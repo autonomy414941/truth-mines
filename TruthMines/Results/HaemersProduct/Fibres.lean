@@ -12,7 +12,7 @@ incidence problems in the same ambient space. -/
 open scoped Classical
 open Module Submodule Finset Matrix
 namespace TruthMines.Results.HaemersProduct
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V W D N : Type} {K : Type*} [Field K]
   {G : SimpleGraph V} {H : SimpleGraph W} [Fintype D] [Fintype N]

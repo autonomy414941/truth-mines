@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.PhaseOverlap.Statement
 public import TruthMines.Results.PhaseOverlap.Bisectors
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # The angular interaction kernel
@@ -50,7 +51,7 @@ private lemma nonzero_pair (p : S × S) :
     ∀ᵐ h ∂stdGaussian E, ⟪(p.1 : E),h⟫ ≠ 0 ∧ ⟪(p.2 : E),h⟫ ≠ 0 := by
   have he (a : S) : (a : E) ≠ 0 := norm_ne_zero_iff.mp
     (by rw [unit_norm]; exact one_ne_zero)
-  exact (ReciprocalIsotropy.ae_inner_ne (he p.1)).and (ReciprocalIsotropy.ae_inner_ne (he p.2))
+  exact (TruthMines.Core.Probability.GaussianProjection.ae_inner_ne (he p.1)).and (TruthMines.Core.Probability.GaussianProjection.ae_inner_ne (he p.2))
 
 private lemma parallel (p : S × S) (hs : sine p = 0) :
     (∫⁻ h, chartKernel h p ∂stdGaussian E) = ∞ := by

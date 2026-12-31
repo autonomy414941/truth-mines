@@ -19,7 +19,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.ContinuedFractions.System
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open MahlerPeriods Filter
+open Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 variable [Sampling] {F : IntermediateField ℚ ℂ} {ι : Type} {x : ι → ℕ → ℚ}
     {A : System F x} {u v : ℕ → ℂ} {w W : ℝ}

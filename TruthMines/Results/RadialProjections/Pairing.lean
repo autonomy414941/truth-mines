@@ -21,7 +21,7 @@ open TruthMines.MomentSlicing hiding loss exponent
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open scoped ContDiff
 
@@ -76,7 +76,7 @@ lemma fixed_test (hf : ContDiff ℝ ∞ f) (hs : HasCompactSupport f) (p : ℕ) 
     have h1 : turn (1:Orth d) ξ = ξ := by rw [turn,inv_one]; exact orthApply_one _
     unfold U V
     rw [h1,SchwartzMap.fourier_coe]
-    unfold phase FourierTransport.residual FourierTransport.error
+    unfold phase TruthMines.Core.Analysis.FourierTransport.residual TruthMines.Core.Analysis.FourierTransport.error
     field_simp
   have hb := spectral_pairing (U := U) (V := V) u.continuous u.integrable hi
     (fun ξ => div_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))

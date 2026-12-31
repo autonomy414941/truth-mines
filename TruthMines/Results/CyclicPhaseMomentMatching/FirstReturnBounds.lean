@@ -1558,7 +1558,7 @@ private lemma mixture_lift_bounds {N : ℕ} (hN : 1 ≤ N)
           P.α i * (((N + 1 : ℝ) / N) * (μ1 i) ^ 2) := by ring
       _ ≤ P.α i * μ2 i := mul_le_mul_of_nonneg_left hi (P.α_nonneg i)
   have hcs1 : P.m1 ^ 2 ≤ s * (∑ i : Fin N, P.α i * (μ1 i) ^ 2) :=
-    Core.weighted_sum_sq_le Finset.univ P.α μ1 (fun i _ => P.α_nonneg i)
+    Core.Analysis.weighted_sum_sq_le Finset.univ P.α μ1 (fun i _ => P.α_nonneg i)
   have hsum_sq_nonneg : 0 ≤ ∑ i : Fin N, P.α i * (μ1 i) ^ 2 :=
     Finset.sum_nonneg (fun i _ => mul_nonneg (P.α_nonneg i) (sq_nonneg _))
   have hs_mul_le : s * (∑ i : Fin N, P.α i * (μ1 i) ^ 2) ≤ ∑ i : Fin N, P.α i * (μ1 i) ^ 2 := by
@@ -1585,7 +1585,7 @@ private lemma mixture_lift_bounds {N : ℕ} (hN : 1 ≤ N)
     have hne : μ1 i ≠ 0 := ne_of_gt (hμ1_pos i)
     field_simp
   have hcs2 : P.m2 ^ 2 ≤ P.m1 * (∑ i : Fin N, P.α i * ((μ2 i) ^ 2 / μ1 i)) := by
-    have h := Core.weighted_sum_sq_le Finset.univ wt rt (fun i _ => hwt_nonneg i)
+    have h := Core.Analysis.weighted_sum_sq_le Finset.univ wt rt (fun i _ => hwt_nonneg i)
     rw [hwt_rt_sum, hwt_sum] at h
     simpa only [hwt_rt2] using h
   have hsum_m3_ge :
@@ -1630,7 +1630,7 @@ private lemma mixture_lift_bounds {N : ℕ} (hN : 1 ≤ N)
       rw [hs_eq1, one_mul, h1]
     have hμ1_const : ∀ i : Fin N, 0 < P.α i → μ1 i = P.m1 := by
       intro i hαi
-      have hc := Core.eq_weighted_mean_of_sq_eq Finset.univ P.α μ1 (fun j _ => P.α_nonneg j)
+      have hc := Core.Analysis.eq_weighted_mean_of_sq_eq Finset.univ P.α μ1 (fun j _ => P.α_nonneg j)
         hs_pos hcs1_eq i (Finset.mem_univ i) hαi
       change μ1 i = P.m1 / s at hc
       rw [hs_eq1, div_one] at hc
@@ -1688,7 +1688,7 @@ private lemma mixture_lift_bounds {N : ℕ} (hN : 1 ≤ N)
       intro i hαi
       have hwti : 0 < wt i := mul_pos hαi (hμ1_pos i)
       have hwt_pos : 0 < ∑ j : Fin N, wt j := by rw [hwt_sum]; exact hPm1_pos
-      have hc := Core.eq_weighted_mean_of_sq_eq Finset.univ wt rt (fun j _ => hwt_nonneg j)
+      have hc := Core.Analysis.eq_weighted_mean_of_sq_eq Finset.univ wt rt (fun j _ => hwt_nonneg j)
         hwt_pos hcs2_eq i (Finset.mem_univ i) hwti
       rw [hwt_rt_sum, hwt_sum] at hc
       exact hc

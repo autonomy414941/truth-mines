@@ -20,7 +20,7 @@ of point representatives.
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
-open Matrix Finset TruthMines.ArcMatrix
+open Matrix Finset TruthMines.Core.LinearAlgebra.ArcMatrix
 open scoped Matrix
 
 variable {F : Type*} [Field F] {m b e : ℕ}

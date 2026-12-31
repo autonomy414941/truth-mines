@@ -55,6 +55,7 @@ open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 namespace TruthMines.SzpiroAndEffectiveShafarevich
 
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 lemma dvr_maximalIdeal_valuation_le_one_iff {K : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) (x : K) :
@@ -948,7 +949,7 @@ theorem exists_integral_shortNF_model_height_le {K : Type*} [Field K] [NumberFie
       (L_norm + S_M) / (n : ℝ)
   let rad_real : InfinitePlace K → ℝ := fun w => Real.exp (B_scale - Real.log (M_arch w))
   obtain ⟨u, hu_ne, hu_in, hu_out, hu_arch⟩ :=
-    TruthMines.Core.exists_minkowski_fractionalIdeal_generator S_W m_exp M_arch hM_pos
+    TruthMines.Core.NumberTheory.exists_minkowski_fractionalIdeal_generator S_W m_exp M_arch hM_pos
   -- 5. Verify `W' = shortModelOfScale W u` is `𝓞 K`-integral and bound `h_K(W'.a₄), h_K(W'.a₆)`
   let W' : WeierstrassCurve K := shortModelOfScale W u
   let C : WeierstrassCurve.VariableChange K := varChangeToShortScale W hu_ne
@@ -1807,7 +1808,7 @@ private lemma exists_twoTorsion_splitting_extension_of_isSplittingField
   have hunram :
       ∀ 𝔓 : IsDedekindDomain.HeightOneSpectrum (𝓞 L),
         𝔓.asIdeal ∣ differentIdeal (𝓞 K) (𝓞 L) →
-        Module.finrank K L < TruthMines.Core.heightOneCharPrime 𝔓 →
+        Module.finrank K L < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 →
         ∃ v_sp ∈ S_bad_spec,
           v_sp.asIdeal = Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal := by
     intro 𝔓 hdvd hlt_p
@@ -1837,8 +1838,8 @@ private lemma exists_twoTorsion_splitting_extension_of_isSplittingField
       exact 𝔓.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h1_in_𝔓)
     -- Case 2: `[L : K] ≥ 2`, so `char(𝔓) > 2`, hence `2 ∉ v`
     · have hm_ge2 : 2 ≤ Module.finrank K L := by omega
-      have hp_gt2 : 2 < TruthMines.Core.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
-      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.heightOneCharPrime_spec 𝔓
+      have hp_gt2 : 2 < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
+      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.NumberTheory.heightOneCharPrime_spec 𝔓
       let v_sp : IsDedekindDomain.HeightOneSpectrum (𝓞 K) :=
         ⟨Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
           Ideal.comap_isPrime (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
@@ -1853,11 +1854,11 @@ private lemma exists_twoTorsion_splitting_extension_of_isSplittingField
       -- Prove `v (2 : K) = 1` from `p = heightOneCharPrime 𝔓 > 2`
       have h2_notMem : (2 : 𝓞 K) ∉ v_sp.asIdeal := by
         intro h2_in
-        have hp_in : ((TruthMines.Core.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
+        have hp_in : ((TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
           change algebraMap (𝓞 K) (𝓞 L) _ ∈ 𝔓.asIdeal
           simpa using hp_mem_𝔓
-        have hq2 := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
-        have hqp := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
+        have hq2 := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
+        have hqp := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
         omega
       have hv2 : v (2 : K) = 1 := by
         have hcoe : (2 : K) = (((2 : 𝓞 K) : K)) := by norm_cast
@@ -2087,8 +2088,8 @@ private lemma exists_twoTorsion_splitting_extension_of_isSplittingField
       have hD_in_𝔓 : algebraMap (𝓞 K) (𝓞 L) D_int ∈ 𝔓.asIdeal :=
         (Ideal.dvd_iff_le.mp hdvd) hD_in_diff
       exact hD_notMem hD_in_𝔓
-  -- Apply `TruthMines.Core.natAbs_discr_le_of_unramified_outside`
-  have hdiscr_L := TruthMines.Core.natAbs_discr_le_of_unramified_outside S_bad_spec hunram
+  -- Apply `TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside`
+  have hdiscr_L := TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside S_bad_spec hunram
   dsimp only at hdiscr_L
   have habs_eq : ∀ z : ℤ, ((z.natAbs : ℕ) : ℝ) = |(z : ℝ)| := fun z => by
     rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]

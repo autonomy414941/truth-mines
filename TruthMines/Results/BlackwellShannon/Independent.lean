@@ -19,10 +19,10 @@ noncomputable section
 
 namespace TruthMines.BMC.Asymmetric
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 
-open Corner Corner.Pairs
+open TruthMines.BMC.Corner TruthMines.BMC.Corner.Pairs
 
 def forward : ℝ := binEntropy (1/32) / 2
 

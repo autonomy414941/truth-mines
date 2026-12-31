@@ -14,7 +14,7 @@ representative in order to count distinct twists.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -22,8 +22,7 @@ noncomputable section
 namespace IntegralOrbits
 
 open ThreeOrbits (substitution)
-open IntegralTwists (box mem_box)
-open RationalTwists (form bin prim)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def base (g : ℕ) := (36*last g)^(2*g+1)
 
@@ -79,7 +78,7 @@ lemma contribute {g k : ℕ} {D : ℝ}
     ⟨_,_,_,_,hy,hw,he,he',by linarith [arg_pos g k],separated h⟩
   refine ⟨d,mem_filter.mpr ⟨hb,hd,hf,ht⟩,by simp [prim],y.natAbs,?_⟩
   have hn : (curve g).natDegree < 2*g+2+1 := by rw [curve,chain_degree]; omega
-  rw [Int.natAbs_sq,he,eval_eq_sum_range' hn]
-  simp [form,bin]
+  rw [Int.natAbs_sq,he]
+  simp [form, bin_one _ (Nat.le_of_lt_succ hn)]
 
 end IntegralOrbits

@@ -772,7 +772,7 @@ theorem aph_to_subsetMixture {n : ℕ} (P : PHRep n) (hacyc : IsAcyclic P.T) :
 lemma subsetM2_ge_b {n : ℕ} (hn : 1 ≤ n) (a : Fin n → ℝ) (S : Finset (Fin n)) :
     ((n + 1 : ℝ) / n) * (subsetM1 a S) ^ 2 ≤ subsetM2 a S := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
-  have hcs := Core.weighted_sum_sq_le S (fun _ => (1 : ℝ)) a (fun _ _ => by norm_num)
+  have hcs := Core.Analysis.weighted_sum_sq_le S (fun _ => (1 : ℝ)) a (fun _ _ => by norm_num)
   simp only [one_mul, Finset.sum_const, nsmul_eq_mul, mul_one] at hcs
   have hcard : (S.card : ℝ) ≤ n := by
     have : S.card ≤ n := by
@@ -792,7 +792,7 @@ lemma subsetM2_ge_b {n : ℕ} (hn : 1 ≤ n) (a : Fin n → ℝ) (S : Finset (Fi
 lemma subsetM3_ratio_ge_c {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 ≤ a i) (S : Finset (Fin n)) :
     ((n + 2 : ℝ) / (n + 1)) * (subsetM2 a S) ^ 2 ≤ (subsetM1 a S) * (subsetM3 a S) := by
   have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-  have hcs1 := Core.weighted_sum_sq_le S (fun _ => (1 : ℝ)) a (fun _ _ => by norm_num)
+  have hcs1 := Core.Analysis.weighted_sum_sq_le S (fun _ => (1 : ℝ)) a (fun _ _ => by norm_num)
   simp only [one_mul, Finset.sum_const, nsmul_eq_mul, mul_one] at hcs1
   have hcard : (S.card : ℝ) ≤ n := by
     have : S.card ≤ n := by
@@ -805,7 +805,7 @@ lemma subsetM3_ratio_ge_c {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 ≤ a i) 
     unfold subsetPowSum at hs2_nonneg ⊢
     simp only [pow_one]
     exact le_trans hcs1 (mul_le_mul_of_nonneg_right hcard hs2_nonneg)
-  have hcs2 := Core.weighted_sum_sq_le S a a (fun i _ => ha i)
+  have hcs2 := Core.Analysis.weighted_sum_sq_le S a a (fun i _ => ha i)
   have hs2_sq_le : (subsetPowSum 2 a S) ^ 2 ≤ (subsetPowSum 1 a S) * (subsetPowSum 3 a S) := by
     unfold subsetPowSum
     have h2 : ∑ i ∈ S, a i * a i = ∑ i ∈ S, (a i) ^ 2 :=
@@ -836,7 +836,7 @@ theorem subsetMixture_variance_bound {n : ℕ} (hn : 1 ≤ n) (M : SubsetMixture
     ((n + 1 : ℝ) / n) * M.m1 ^ 2 ≤ M.m2 := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
   have hb_nonneg : 0 ≤ (n + 1 : ℝ) / n := div_nonneg (by positivity) (le_of_lt hn_pos)
-  have hcs := Core.weighted_sum_sq_le Finset.univ M.w (subsetM1 M.a) (fun S _ => M.w_nonneg S)
+  have hcs := Core.Analysis.weighted_sum_sq_le Finset.univ M.w (subsetM1 M.a) (fun S _ => M.w_nonneg S)
   rw [M.w_sum_one, one_mul] at hcs
   have hsum : ((n + 1 : ℝ) / n) * (∑ S : Finset (Fin n), M.w S * (subsetM1 M.a S) ^ 2) ≤ M.m2 := by
     unfold SubsetMixture.m2
@@ -891,7 +891,7 @@ theorem subsetMixture_ratio_bound {n : ℕ} (M : SubsetMixture n) :
     linarith
   let wt : Finset (Fin n) → ℝ := fun S => M.w S * subsetM1 M.a S
   let rt : Finset (Fin n) → ℝ := fun S => subsetM2 M.a S / subsetM1 M.a S
-  have hcs := Core.weighted_sum_sq_le U wt rt (fun S hSU =>
+  have hcs := Core.Analysis.weighted_sum_sq_le U wt rt (fun S hSU =>
     mul_nonneg (M.w_nonneg S) (le_of_lt (hpos_m1 S hSU)))
   have hwt_rt : ∑ S ∈ U, wt S * rt S = M.m2 := by
     rw [hM2_U]
@@ -1415,7 +1415,7 @@ lemma sum_cubes_cap {N : ℕ} (hN : 2 ≤ N) {x : ℝ} (hx_lo : ((N + 1 : ℝ) /
   -- Cauchy-Schwarz on the other `N - 1` centered variables gives `z i ≤ M`:
   have hzi_le_M : ∀ i : Fin N, z i ≤ M := by
     intro i
-    have hcs := Core.weighted_sum_sq_le (Finset.univ.erase i) (fun _ => (1 : ℝ)) z
+    have hcs := Core.Analysis.weighted_sum_sq_le (Finset.univ.erase i) (fun _ => (1 : ℝ)) z
       (fun _ _ => by norm_num)
     simp only [one_mul, Finset.sum_const, nsmul_eq_mul, mul_one] at hcs
     have hcard : ((Finset.univ.erase i).card : ℝ) = (N : ℝ) - 1 := by

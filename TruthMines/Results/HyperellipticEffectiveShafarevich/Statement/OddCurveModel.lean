@@ -22,6 +22,7 @@ open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial
 open TruthMines.Core
 
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich

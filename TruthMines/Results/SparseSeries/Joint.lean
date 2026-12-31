@@ -17,6 +17,7 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 open scoped Classical Topology
 
 open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions Digits TruthMines.Core.Combinatorics.Words

@@ -19,6 +19,8 @@ open scoped BigOperators Matrix
 open Finset MeasureTheory Classical
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 variable {N : ℕ}
 
 theorem coord_star (t : Torus N) (i : Fin N) : star (coord t i) = (coord t i)⁻¹ := by

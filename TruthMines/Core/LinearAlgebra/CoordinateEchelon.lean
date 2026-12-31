@@ -17,7 +17,7 @@ arithmetic height bounds for this same projection are separate.
 
 noncomputable section
 
-namespace TruthMines.Core.NumberTheory.Arith.Echelon
+namespace TruthMines.Core.LinearAlgebra.Echelon
 
 open Function Module
 open scoped Classical
@@ -92,4 +92,4 @@ include hk hf in
 theorem card : Fintype.card (poles key f) = finrank K V :=
   (finrank_eq_card_basis (Basis.ofEquivFun (eqv hk hf))).symm
 
-end TruthMines.Core.NumberTheory.Arith.Echelon
+end TruthMines.Core.LinearAlgebra.Echelon

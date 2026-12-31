@@ -48,11 +48,11 @@ Take Core’s echelon coordinate set in the reversed order. -/
 def pivotIndices (W : Submodule k (Fin n → k)) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter
-    (fun j => j ∈ Arith.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ) W.subtype)
+    (fun j => j ∈ TruthMines.Core.LinearAlgebra.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ) W.subtype)
 
 /-- Pivot membership before normalizing the pivot coordinate to one. -/
 theorem mem_pivotIndices_iff_poles {W : Submodule k (Fin n → k)} {j : Fin n} :
-    j ∈ pivotIndices W ↔ j ∈ Arith.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ)
+    j ∈ pivotIndices W ↔ j ∈ TruthMines.Core.LinearAlgebra.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ)
       W.subtype := by
   classical
   simp [pivotIndices]
@@ -88,7 +88,7 @@ def restrictToPivots (W : Submodule k (Fin n → k)) : W →ₗ[k] ((pivotIndice
 order; the underlying vector-space projection is not reproved. -/
 theorem restrictToPivots_bijective (W : Submodule k (Fin n → k)) :
     Function.Bijective (restrictToPivots W) := by
-  have h := Arith.Echelon.bijective
+  have h := TruthMines.Core.LinearAlgebra.Echelon.bijective
     (key := (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ)) (f := W.subtype)
     (fun _ _ hij => hij) Subtype.val_injective
   constructor

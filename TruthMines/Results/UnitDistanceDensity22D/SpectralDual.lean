@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity22D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity22D.RotationalAverage
 
 /-!

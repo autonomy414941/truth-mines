@@ -29,6 +29,7 @@ open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open CompactGraph
 open TruthMines.Core.NumberTheory.Transcendence.TPower
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

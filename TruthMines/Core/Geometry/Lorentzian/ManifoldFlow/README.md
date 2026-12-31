@@ -68,3 +68,5 @@ on manifolds with boundary, and smooth time-dependent maximal
 flows are not asserted here.
 
 [CompactEscape.lean](CompactEscape.lean) proves the finite-time escape lemma (Lee 9.19): a phase cluster point at a finite proposed missing time would extend the native maximal flow, so each compact set is eventually escaped. This is used by the [global geodesic completeness section](../GeodesicFlow/README.md).
+
+[GlobalFlow.lean](GlobalFlow.lean) complements the finite-dimensional `𝓘(ℝ, E)` maximal-flow bundle above for arbitrary boundaryless smooth Banach manifolds (`[CompleteSpace E]`, arbitrary `[I.Boundaryless]`): given any global flow `Φ : ℝ → M → M` of a smooth vector field, it proves the exact group law (`globalFlow_add`), automatic joint `C^∞` smoothness (`contMDiff_globalFlow`, via `TruthMines.Core.Analysis.ODE.exists_autonomous_smooth_flow` and clopen continuation in time), and spatial-differential invertibility (`globalFlow_isInvertible_mfderiv`) without `[FiniteDimensional ℝ E]` or Lorentzian chart-connection dependencies.

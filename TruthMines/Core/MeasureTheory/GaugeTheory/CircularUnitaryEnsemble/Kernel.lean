@@ -27,6 +27,7 @@ noncomputable section
 open scoped Matrix BigOperators Topology ComplexOrder
 open Matrix Finset MeasureTheory Filter
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
 
 open UnitaryWeylIntegration

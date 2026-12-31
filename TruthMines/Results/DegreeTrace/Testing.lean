@@ -13,9 +13,9 @@ namespace TruthMines.Results.DegreeTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped Nat
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b L B : ℕ}
@@ -46,8 +46,8 @@ lemma risk_test (P : Experiment Counts) {u v : Counts} (hu : u ≠ v) :
   apply P.lower
   intro a
   by_cases ha : a = u
-  · simp [flag,ha,hu]
-  simp [flag,ha]
+  · simp [ind,ha,hu]
+  simp [ind,ha]
   split <;> norm_num
 
 lemma risk_lower {G F : Graph n} (hne : target G ≠ target F)

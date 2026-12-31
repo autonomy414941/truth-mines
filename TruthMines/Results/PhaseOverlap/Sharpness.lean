@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.PhaseOverlap.Plancherel
 public import TruthMines.Results.PhaseOverlap.Ratio
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Sharpness in every dimension
@@ -52,10 +53,8 @@ lemma uniform_phase (hd : 0 < Module.finrank ℝ E) (a : S) {p : E × E} (hp : G
     (uniform a).map (phase p.1 p.2) = U := by
   let f (x : E) := (⟪p.1,x⟫,⟪p.2,x⟫)
   have he : (stdGaussian E).map f = (gaussianReal 0 1).prod (gaussianReal 0 1) := by
-    have hi := ReciprocalIsotropy.inner_indep hp.2.2
     unfold f
-    rw [hi.map_prod_eq_prod_map_map (by fun_prop) (by fun_prop), ReciprocalIsotropy.map_inner,
-      ReciprocalIsotropy.map_inner, hp.1, hp.2.1, one_pow, Real.toNNReal_one]
+    exact TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair_unit hp.1 hp.2.1 hp.2.2
   rw [uniform, Measure.map_map (measurable_phase _ _) (direction_measurable _),
     ← ratio_law, ← he, Measure.map_map (by fun_prop) (by unfold f; fun_prop)]
   apply Measure.map_congr

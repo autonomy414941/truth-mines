@@ -20,6 +20,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-- Bijection between `Bool` and `ZMod 2`. -/
 def bitEquivZMod2 : Bool ≃ ZMod 2 where

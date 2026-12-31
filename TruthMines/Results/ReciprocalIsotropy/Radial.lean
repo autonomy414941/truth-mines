@@ -5,6 +5,7 @@ public import TruthMines.Results.ReciprocalIsotropy.Arrangement
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Transferring homogeneous identities to surface measure
@@ -18,6 +19,7 @@ to the unit sphere, with a common, strictly positive radial factor.
 
 open MeasureTheory Set Real Finset ProbabilityTheory GaussianFourier
 open scoped RealInnerProductSpace
+open TruthMines.Core.Probability.GaussianProjection
 
 noncomputable section
 

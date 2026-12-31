@@ -67,7 +67,7 @@ theorem unitDistanceSupremeDensity_le_2663_div_4000000_proof :
 theorem upperCubeDensity_le_2663_div_4000000_proof {A : Set Space11}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ (2663 : ℝ) / 4000000 :=
-  (upperCubeDensity_le_unitDistanceSupremeDensity hA_meas hA_avoid).trans
+  (TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_unitDistanceSupremeDensity (d := 11) hA_meas hA_avoid).trans
     unitDistanceSupremeDensity_le_2663_div_4000000_proof
 
 theorem unitDistanceSupremeDensity_lt_one_div_1502_proof :
@@ -82,7 +82,7 @@ theorem unitDistanceSupremeDensity_lt_one_div_1501_proof :
 theorem not_exists_measurableUnitDistanceColoring_of_lt_1503_proof {k : ℕ} (hk : k < 1503) :
     ¬ ∃ c : Space11 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 1502) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 11) (m := 1502) hc
     unitDistanceSupremeDensity_le_2663_div_4000000_proof (by norm_num) (by norm_num)
   exact (Nat.not_le_of_lt hk) hge
 
@@ -90,7 +90,8 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_1503_proof {k : ℕ} (hk
 or more. -/
 theorem measurableChromaticNumber_ge_1503_proof :
     1503 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 1502)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 11) (m := 1502)
     unitDistanceSupremeDensity_le_2663_div_4000000_proof (by norm_num) (by norm_num)
 
 /-! ## Previous bounds and comparisons -/

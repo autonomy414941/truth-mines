@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Combinatorics.GraphConstructions
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import TruthMines.Results.MycielskiHaemers.Layers
 
 /-!
@@ -14,7 +16,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Matrix
+open TruthMines.Core.Combinatorics.FractionalHaemers TruthMines.Core.Combinatorics TruthMines.Core.LinearAlgebra.SplitPair Matrix
 open scoped Kronecker
 namespace Layers
 
@@ -53,18 +55,18 @@ theorem zero_on_edges {v w : V} (h : G.Adj v w) :
 
 variable (c) in
 def apexX : Matrix (Slot c × B) (Fin (c 0) × A) K :=
-  (pick K (slot c 0))ᵀ ⊗ₖ P.X none
+  ((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c 0) id)ᵀ ⊗ₖ P.X none
 
 variable (c) in
 def apexY : Matrix (Fin (c 0) × A) (Slot c × B) K :=
-  pick K (slot c 0) ⊗ₖ P.Y none
+  ((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c 0) id) ⊗ₖ P.Y none
 
 theorem apex_self (c : Fin (r+1) → ℕ) : apexY c P * apexX c P = 1 := by
-  rw [apexY, apexX, ← mul_kronecker_mul, pick_self (slot_inj c 0), P.self, one_kronecker_one]
+  rw [apexY, apexX, ← mul_kronecker_mul, identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (slot_inj c 0), P.self, one_kronecker_one]
 
 theorem unused (v : V) : L.rows P z v * apexX c P = 0 := by
   ext ⟨⟨i,a⟩,u⟩ ⟨b,t⟩
-  change ((L.row z i v ⊗ₖ P.Y (some (i,v))) * ((pick K (slot c 0))ᵀ ⊗ₖ P.X none))
+  change ((L.row z i v ⊗ₖ P.Y (some (i,v))) * (((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c 0) id)ᵀ ⊗ₖ P.X none))
     (a,u) (b,t) = 0
   rw [← mul_kronecker_mul]
   by_cases hi : i.val = 0

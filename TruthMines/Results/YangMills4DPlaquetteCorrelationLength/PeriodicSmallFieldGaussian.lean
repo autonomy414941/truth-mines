@@ -24,15 +24,15 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open scoped ENNReal Matrix Matrix.Norms.L2Operator BigOperators
 
 private theorem opNorm_le_sqrt_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
-    ‖A‖ ≤ Real.sqrt (TruthMines.Core.hsNormSq A) := by
+    ‖A‖ ≤ Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq A) := by
   rw [Matrix.l2_opNorm_def]
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun x => ?_
   let y : EuclideanSpace ℂ (Fin N) := (EuclideanSpace.equiv _ _).symm (A *ᵥ x)
-  change ‖y‖ ≤ Real.sqrt (TruthMines.Core.hsNormSq A) * ‖x‖
+  change ‖y‖ ≤ Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq A) * ‖x‖
   apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
-  rw [mul_pow, Real.sq_sqrt (TruthMines.Core.hsNormSq_nonneg A),
+  rw [mul_pow, Real.sq_sqrt (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg A),
     EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-  rw [TruthMines.Core.hsNormSq, Finset.sum_mul]
+  rw [TruthMines.Core.LinearAlgebra.hsNormSq, Finset.sum_mul]
   apply Finset.sum_le_sum
   intro i _
   have hy : y i = ∑ j, A i j * x j := rfl
@@ -67,7 +67,7 @@ noncomputable def periodicExpChart {N : ℕ} {L : Fin 4 → ℕ} (hN1 : 1 ≤ N)
 
 private theorem curvature_chartSq {N : ℕ} (hN1 : 1 ≤ N) {L : Fin 4 → ℕ}
     (x : PeriodicChartField N L) (p : Plaquette4D L) :
-    TruthMines.Core.hsNormSq (plaquetteLinearCurvature (fun e => suAlgOfCoord N (x e)) p) =
+    TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature (fun e => suAlgOfCoord N (x e)) p) =
       chartSq (periodicCoordinateCoboundary x p) := by
   have h : plaquetteLinearCurvature (fun e => suAlgOfCoord N (x e)) p =
       Complex.I • suAlgOfCoord N (periodicCoordinateCoboundary x p) := by
@@ -78,7 +78,7 @@ private theorem curvature_chartSq {N : ℕ} (hN1 : 1 ≤ N) {L : Fin 4 → ℕ}
       -(Complex.I • suAlgOfCoord N (x (p.1.1, p.1.2.2))) = _
     simp only [periodicCoordinateCoboundary, suAlgOfCoord_sub, suAlgOfCoord_add, smul_sub, smul_add]
     abel
-  rw [h, TruthMines.Core.hsNormSq_smul, Complex.norm_I, one_pow, one_mul,
+  rw [h, TruthMines.Core.LinearAlgebra.hsNormSq_smul, Complex.norm_I, one_pow, one_mul,
     hsNormSq_suAlgOfCoord hN1]
   rfl
 
@@ -88,7 +88,7 @@ private theorem chartPlaquetteBudget_le {N : ℕ} (hN1 : 1 ≤ N) {L : Fin 4 →
     plaquetteExpBudget (fun e => suAlgOfCoord N (x e)) p ≤ 4 * ρ := by
   have ha (e : Link4D L) : ‖suAlgOfCoord N (x e)‖ ≤ ρ := by
     calc
-      _ ≤ Real.sqrt (TruthMines.Core.hsNormSq (suAlgOfCoord N (x e))) := opNorm_le_sqrt_hsNormSq _
+      _ ≤ Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq (suAlgOfCoord N (x e))) := opNorm_le_sqrt_hsNormSq _
       _ ≤ Real.sqrt (ρ ^ 2) := Real.sqrt_le_sqrt (by simpa [chartSq, hsNormSq_suAlgOfCoord hN1] using hx e)
       _ = ρ := Real.sqrt_sq hρ
   unfold plaquetteExpBudget

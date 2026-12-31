@@ -19,7 +19,7 @@ open Set Bundle Filter FiberBundle IsManifold
 open scoped Manifold ContDiff Topology BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian
 
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]

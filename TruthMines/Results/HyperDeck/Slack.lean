@@ -14,10 +14,10 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 variable {n R : ℕ} {S E L : ℝ} {u v w z : ℂ}
-open AverageTrace MultiTrace
+open AverageTrace
 variable {p : Parameter}
 
 lemma norm_cost (h : Horizon p n R S) : base n^R ≤ exp (2*S^5) := by

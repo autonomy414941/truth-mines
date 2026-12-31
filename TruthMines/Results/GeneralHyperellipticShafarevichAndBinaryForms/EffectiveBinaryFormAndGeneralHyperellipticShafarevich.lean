@@ -42,6 +42,7 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial Matrix
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential

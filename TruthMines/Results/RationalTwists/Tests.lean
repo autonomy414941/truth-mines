@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RationalTwists.Grid
-public import TruthMines.Results.RationalTwists.Residue
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormResidues
 
 /-!
 # Congruences and signs on a scaled grid
@@ -14,7 +14,7 @@ preserve this property.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section

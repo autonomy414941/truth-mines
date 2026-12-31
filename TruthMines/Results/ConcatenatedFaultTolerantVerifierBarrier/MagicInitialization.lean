@@ -11,6 +11,7 @@ noncomputable section
 open TruthMines.Results.ABN24SuperpolynomialBarrier
 open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 theorem unitVec_iff_dot_self {ι : Type} [Fintype ι] (v : ι→ℂ) :
     IsUnitVec v ↔ star v⬝ᵥv=1 := by

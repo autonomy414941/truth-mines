@@ -47,10 +47,11 @@ open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.Core
 open TruthMines.SzpiroAndEffectiveShafarevich
+open TruthMines.Core.NumberTheory
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
-export TruthMines.Core (siegelLogConductor_union_le)
+export TruthMines.Core.NumberTheory (siegelLogConductor_union_le)
 
 /-! ## Section 1: Conductor Subadditivity, Shift Subleading Coefficients & Ultrametric Composition -/
 
@@ -896,7 +897,7 @@ theorem exists_integral_depressed_hyperelliptic_model_height_le
       (L_norm + S_M) / (d : ℝ)
   let rad_real : InfinitePlace K → ℝ := fun w => Real.exp (B_scale - Real.log (M_arch w))
   obtain ⟨u_tilde, hu_ne, hu_in, hu_out, hu_arch⟩ :=
-    TruthMines.Core.exists_minkowski_fractionalIdeal_generator S_supp m_exp M_arch hM_pos
+    TruthMines.Core.NumberTheory.exists_minkowski_fractionalIdeal_generator S_supp m_exp M_arch hM_pos
   -- 7. Verify `W' := (toDepressedScale W hu_ne) • W` is depressed, `𝓞 K`-integral, and height-bounded
   let chg : OddHyperellipticChange K g := OddHyperellipticChange.toDepressedScale W hu_ne
   let W' : OddHyperellipticCurve K g := chg • W

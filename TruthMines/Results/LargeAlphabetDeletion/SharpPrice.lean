@@ -17,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -95,7 +95,6 @@ theorem sharp_price (hd : 0 < d) (hd' : d < 1) {ε : ℝ} (he : 0 < ε) :
   apply mul_le_mul_of_nonneg_left _ hs.le
   change swapPrice d * prob d a 0 x + ε*δ + K * avg d x (doubleHit a) ≤ _
   linarith only [mul_le_mul_of_nonneg_left h he.le, mul_nonneg he.le h1, mul_nonneg he.le h2]
-
 
 end
 

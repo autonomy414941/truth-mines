@@ -17,6 +17,7 @@ coefficients is independent of how far along the word we go.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.Combinatorics.Words (along)
 
 export TruthMines.Core.Combinatorics.Words (digit_bounds digitFin digitFin_eq)
 

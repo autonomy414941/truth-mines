@@ -21,8 +21,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.PadicDynamics
 
-open Core Core.NumberTheory Arith Cobham Filter Real
+open Core Core.NumberTheory Arith Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.Analysis
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}
@@ -84,7 +85,7 @@ theorem Large.gap (hy : Large w y τ) (h : Orbit v r t d y) {L : ℕ}
     (hm : ∀ᶠ n in along, m n ≤ L*n) :
     ExpGap w.abv along (fun n => part r t d (τ n) (m n)) (y ∘ τ) := by
   obtain ⟨a,ha,hh⟩ := hy L
-  obtain ⟨C,hC,ht⟩ := BetaExpansions.letter_bound h.finite (fun z => w.abv (t z))
+  obtain ⟨C,hC,ht⟩ := TruthMines.Core.Combinatorics.Words.letter_bound h.finite (fun z => w.abv (t z))
   refine ⟨a/2, half_pos ha,?_⟩
   filter_upwards [hh,hm,(linear_exp (half_pos ha) (L * (2*C))).filter_mono along_le]
     with n hn hm' hl

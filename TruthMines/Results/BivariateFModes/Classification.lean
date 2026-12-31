@@ -59,7 +59,7 @@ namespace TruthMines.Results.BivariateFModes
 
 /-! ## Section 1: Open-Interval FTC, Substitution, and Real Beta Integral Helpers -/
 
-open TruthMines.Core.BetaIntegral hiding real_betaIntegral_eq
+open TruthMines.Core.Analysis.BetaIntegral hiding real_betaIntegral_eq
 
 /-- Change of variables on `(0, 1)` for a strictly increasing `C¹` diffeomorphism `ϕ : [0, 1] → [0, 1]`
 fixing `0` and `1`, handling arbitrary endpoint singularities via compact exhaustion. -/
@@ -189,7 +189,7 @@ lemma integral_Ioo_comp_mul_deriv {ϕ ϕ' g : ℝ → ℝ}
 lemma real_betaIntegral_eq {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     (∫ s in Set.Ioo (0 : ℝ) 1, s ^ (u - 1) * (1 - s) ^ (v - 1)) =
       ProbabilityTheory.beta u v :=
-  TruthMines.Core.BetaIntegral.real_betaIntegral_eq hu hv
+  TruthMines.Core.Analysis.BetaIntegral.real_betaIntegral_eq hu hv
 
 lemma betaPDFReal_eq_on_Ioo {u v t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
     ProbabilityTheory.betaPDFReal u v t =

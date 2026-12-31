@@ -18,13 +18,13 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open Core.Combinatorics.Words
-open BetaExpansions (powers uniform_prefixes)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion (uniform_prefixes)
 
 variable {a K : ℕ} {x D C : ℝ} {T : Type} [Fintype T]
 

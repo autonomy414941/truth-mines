@@ -16,6 +16,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.Combinatorics.Words (along sampling_of_frequently)
 
 open Core.NumberTheory.Transcendence Filter
 

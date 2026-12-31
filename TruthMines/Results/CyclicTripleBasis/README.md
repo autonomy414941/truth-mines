@@ -187,6 +187,6 @@ $$
  n\ge Q(gL^3)^{d_0},\qquad |A|^3\le(t+1)^3 QX^3.
 $$
 
-[Sandwich.lean](Sandwich.lean) fits any sufficiently large budget between
+[Core power-scale counting](../../Core/Combinatorics/PowerScaleCounting.lean) fits any sufficiently large budget between
 consecutive size bounds. Their ratio tends to one for fixed $t,Q$.
 Finally $(t+1)^3/\binom t3$ tends to six.

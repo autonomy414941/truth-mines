@@ -19,6 +19,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-- All-zero computational basis state vector `|0^M⟩ : QubitBasis M → ℂ`. -/
 def allZeroVec (M : ℕ) : QubitBasis M → ℂ :=

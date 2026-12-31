@@ -19,12 +19,12 @@ open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMi
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples

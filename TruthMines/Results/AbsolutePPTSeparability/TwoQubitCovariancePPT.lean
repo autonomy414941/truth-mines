@@ -41,7 +41,7 @@ namespace TruthMines.Results.AbsolutePPTSeparability
 
 /-- Normalized traceless single-qubit Pauli matrices in the order X, Y, Z. -/
 noncomputable def pauli3 (k : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix k.succ
+  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.LinearAlgebra.pauliMatrix k.succ
 
 /-- Entry formulas used in the explicit two-qubit witness computations. -/
 private theorem pauli3_entries (k : Fin 3) (i j : Fin 2) :
@@ -53,7 +53,7 @@ private theorem pauli3_entries (k : Fin 3) (i j : Fin 2) :
         else (if j = 0 then Complex.I * s else 0)
       | ⟨2, _⟩ => if i = 0 then (if j = 0 then s else 0) else (if j = 0 then 0 else -s) := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli3, Core.pauliMatrix, Matrix.smul_apply, smul_eq_mul, mul_comm]
+    simp [pauli3, Core.LinearAlgebra.pauliMatrix, Matrix.smul_apply, smul_eq_mul, mul_comm]
 
 /-- Antisymmetric `2 × 2` symplectic matrix `J₂ = [[0, -1], [1, 0]]`. -/
 def pauliJ2 : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -77,11 +77,11 @@ private theorem sqrt2_pow5 : Real.sqrt 2 ^ 5 = 4 * Real.sqrt 2 := by
 
 theorem pauli3_isHermitian (k : Fin 3) : (pauli3 k).IsHermitian := by
   unfold Matrix.IsHermitian pauli3
-  rw [Matrix.conjTranspose_smul, Core.pauliMatrix_conjTranspose]
+  rw [Matrix.conjTranspose_smul, Core.LinearAlgebra.pauliMatrix_conjTranspose]
   simp
 
 theorem pauli3_trace_eq_zero (k : Fin 3) : (pauli3 k).trace = 0 := by
-  rw [pauli3, Matrix.trace_smul, Core.pauliMatrix_trace_of_ne_zero (Fin.succ_ne_zero k)]
+  rw [pauli3, Matrix.trace_smul, Core.LinearAlgebra.pauliMatrix_trace_of_ne_zero (Fin.succ_ne_zero k)]
   simp
 
 theorem pauli3_tracelessPart (k : Fin 3) : tracelessPart (pauli3 k) = pauli3 k := by
@@ -90,14 +90,14 @@ theorem pauli3_tracelessPart (k : Fin 3) : tracelessPart (pauli3 k) = pauli3 k :
   simp
 
 private theorem normalizedPauli_trace_mul (a b : Fin 4) :
-    ((((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix a) *
-      (((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix b)).trace = if a = b then 1 else 0 := by
+    ((((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.LinearAlgebra.pauliMatrix a) *
+      (((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.LinearAlgebra.pauliMatrix b)).trace = if a = b then 1 else 0 := by
   have hsR : (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2 * 2) = 1 := by
     nlinarith only [sqrt2_sq]
   have hs : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (((Real.sqrt 2 / 2 : ℝ) : ℂ) * 2) = 1 := by
     exact_mod_cast hsR
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
-    Core.pauliMatrix_trace_mul]
+    Core.LinearAlgebra.pauliMatrix_trace_mul]
   by_cases h : a = b
   · simpa only [ite_eq_left h, smul_eq_mul] using hs
   · simp only [ite_eq_right h, smul_zero]
@@ -1405,14 +1405,14 @@ noncomputable def pauliBasis4 (k : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   else pauli3 2
 
 private theorem pauliBasis4_eq_normalized (k : Fin 4) :
-    pauliBasis4 k = ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix k := by
-  fin_cases k <;> simp [pauliBasis4, pauli3, Core.pauliMatrix_zero]
+    pauliBasis4 k = ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.LinearAlgebra.pauliMatrix k := by
+  fin_cases k <;> simp [pauliBasis4, pauli3, Core.LinearAlgebra.pauliMatrix_zero]
 
 theorem pauliBasis4_isOrthonormalHermitianFamily : IsOrthonormalHermitianFamily pauliBasis4 := by
   refine ⟨fun k => ?_, fun a b => ?_⟩
   · rw [pauliBasis4_eq_normalized]
     unfold Matrix.IsHermitian
-    rw [Matrix.conjTranspose_smul, Core.pauliMatrix_conjTranspose]
+    rw [Matrix.conjTranspose_smul, Core.LinearAlgebra.pauliMatrix_conjTranspose]
     simp
   · simpa only [pauliBasis4_eq_normalized] using normalizedPauli_trace_mul a b
 

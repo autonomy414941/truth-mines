@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.SphericalBesselProfiles
-public import TruthMines.Results.UnitDistanceDensity9D.Defs
+public import TruthMines.Results.UnitDistanceDensity9D.Statement
 public import TruthMines.Results.UnitDistanceDensity9D.SphericalProfiles
 
 /-!

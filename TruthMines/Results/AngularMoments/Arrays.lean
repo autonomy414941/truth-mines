@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.AngularMoments.Trays
 public import TruthMines.Results.AngularMoments.Aperture
 public import TruthMines.Results.Zolotarev.Averaging
-public import TruthMines.Results.FourierTransport.Mesh
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
 
 /-!
 # Uniform mixtures of translated rotations with specified carriers
@@ -22,14 +22,14 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.MixedSlicing
 open scoped ContDiff
 
 namespace Fan
 
-open TruthMines.FourierTransport.Sharp TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.FourierTransport.Sharp TruthMines.SlicingSharpness
 open TruthMines.Core.Analysis.RadialDecay
 open TruthMines.Core.Probability.ProbabilityMixtures
 

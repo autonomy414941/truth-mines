@@ -12,7 +12,7 @@ coefficient in the quadratic field. Their sum is a standard coordinate vector.
 
 @[expose] public section
 
-open TruthMines.ArcMatrix
+open TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

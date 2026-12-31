@@ -17,7 +17,8 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ln2_pos)
 open scoped Classical
 
 open scoped Topology
@@ -46,9 +47,9 @@ theorem remainder_zero : Tendsto remainder atTop (𝓝 0) := by
 
 private theorem suitable {c : ℝ} (hc : 1 < c) : ∃ e : ℝ,
     0 < e ∧ e ≤ 1/2 ∧ binEntropy e < log 2 ∧ log 2/(log 2-binEntropy e) < c := by
-  have h₀ : binEntropy 0 < log 2 := by simpa using log_two_pos
+  have h₀ : binEntropy 0 < log 2 := by simpa using ln2_pos
   have h₁ : log 2/(log 2-binEntropy 0) < c := by
-    rwa [binEntropy_zero,sub_zero,div_self log_two_pos.ne']
+    rwa [binEntropy_zero,sub_zero,div_self ln2_pos.ne']
   have hh : ContinuousAt (fun e ↦ log 2/(log 2-binEntropy e)) 0 := by
     fun_prop (disch := exact (sub_pos.mpr h₀).ne')
   have he : ContinuousAt binEntropy 0 := by fun_prop

@@ -16,6 +16,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Gaps
+open TruthMines.Core.Combinatorics.Words (along)
 
 open Core.NumberTheory.Transcendence Filter Finset KaehlerDifferential
 

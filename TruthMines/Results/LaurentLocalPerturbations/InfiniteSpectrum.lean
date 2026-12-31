@@ -220,7 +220,7 @@ theorem ellipseInterior_subset_spectrum :
     norm_lt_one_of_root hμ (by linear_combination (1 / 4 : ℂ) * hs)
   have h₂ : ‖(μ - s) / 2‖ < 1 :=
     norm_lt_one_of_root hμ (by linear_combination (1 / 4 : ℂ) * hs)
-  exact TruthMines.Core.mem_spectrum_of_eigenvector _ (halfChainVector_ne_zero h₁ h₂)
+  exact TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector _ (halfChainVector_ne_zero h₁ h₂)
     (perturbedLaurent_halfChainVector h₁ h₂ (by ring) (by linear_combination (1 / 4 : ℂ) * hs))
 
 end TruthMines.Results.LaurentLocalPerturbations

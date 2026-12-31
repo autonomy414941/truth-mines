@@ -17,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -126,7 +126,6 @@ lemma netRow_step (a : Fin q) (x : Word q) :
   have h : (1-d)*swapPrice d * prob d a 0 x - loss d a x ≤ shortfall d a x := le_max_left _ _
   simp only [adjacentPairs, avg_add, prob] at h ⊢
   linarith
-
 
 end
 

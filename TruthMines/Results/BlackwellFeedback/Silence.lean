@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
@@ -41,12 +41,10 @@ theorem silence_injective : Function.Injective (silence (m := m)) := by
   ext i
   simpa [silence] using congrFun h i
 
-def zeros (w : Word Bool (3*m)) : Finset (Fin (3*m)) := univ.filter (fun i ↦ w i = false)
-
 theorem zeros_output (a b : Source m) :
-    zeros (output (silence a) (silence b)) = a.val ∪ b.val := by
+    silent (output (silence a) (silence b)) = a.val ∪ b.val := by
   ext i
-  by_cases ha : i ∈ a.val <;> by_cases hb : i ∈ b.val <;> simp [ha,hb,zeros,silence,output]
+  by_cases ha : i ∈ a.val <;> by_cases hb : i ∈ b.val <;> simp [ha,hb,silent,silence,output]
 
 def neighbors (U : Finset (Fin (3*m))) (a : Source m) : Finset (Source m) :=
   univ.filter fun b ↦ a.val ∪ b.val = U

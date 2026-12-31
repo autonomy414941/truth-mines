@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.GraphSpectrum.Statement
-import TruthMines.Results.GraphSpectrum.Maximum
+import TruthMines.Core.Combinatorics.GraphSpectrum.Maximum
 
 /-!
 # Proofs for the greatest point of the infinite graph spectrum
@@ -9,25 +9,17 @@ import TruthMines.Results.GraphSpectrum.Maximum
 
 noncomputable section
 
+open TruthMines.Core.Combinatorics.GraphSpectrum
+
 namespace TruthMines.Results.GraphSpectrum
 
-/-- A right adjoint to restriction. In particular every finite point
-has a pointwise greatest extension, given by a single formula. -/
+/-- A right adjoint to restriction, including the existence of a greatest extension. -/
 public theorem greatest_extension : Claim.greatest_extension := by
   intro f hf
-  refine ⟨hf.upper_spectral, fun _ g => hf.upper_eq g, ?_⟩
-  intro F hF
-  constructor
-  · exact fun h G g => (h G g.eligible).trans_eq (hf.upper_eq g)
-  · intro h G g
-    exact Spectral.le_upper g fun T t p => (hF.mono g t.eligible p).trans (h T t)
+  exact ⟨hf.upper_spectral, fun _ g => hf.upper_eq g, hf.upper_adjunction⟩
 
-/-- **Remark 4.6.** The pointwise maximum belongs to the spectrum.
-The witness `upper frac` works simultaneously at every eligible graph. -/
-public theorem spectrum_maximum : Claim.spectrum_maximum := by
-  obtain ⟨spec, _, adj⟩ := greatest_extension finite_spectral
-  refine ⟨spec, fun G g => ⟨upper_frac_eq g, ⟨upper frac, spec, rfl⟩, ?_⟩⟩
-  rintro _ ⟨F, hF, rfl⟩
-  exact (adj F hF).mpr (fun _ s => hF.finite.le_frac s) G g
+/-- Remark 4.6: the same point attains all maxima simultaneously. -/
+public theorem spectrum_maximum : Claim.spectrum_maximum :=
+  TruthMines.Core.Combinatorics.GraphSpectrum.spectrum_maximum
 
 end TruthMines.Results.GraphSpectrum

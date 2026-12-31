@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
 public import TruthMines.Results.HybridDensity.BandShift
 
 /-! # Uniform two-term estimate for the Riesz band of a character -/
@@ -10,8 +9,8 @@ public import TruthMines.Results.HybridDensity.BandShift
 
 namespace TruthMines.Results.HybridDensity
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly)
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly norm_diffPower_le bandNumerator norm_vertical_band_le)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound)
 
 open Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
@@ -31,7 +30,7 @@ theorem norm_residue_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
   have hk' := riesz_decay hk (show -7 / 8 ≤ (1 - s).re by linarith)
   rw [sub_re, one_re] at hn
   rw [sub_im, one_im, zero_sub, abs_neg] at hk'
-  rw [correlationNumerator, add_sub_cancel, norm_mul, norm_mul]
+  rw [correlationNumerator, bandNumerator, add_sub_cancel, norm_mul, norm_mul]
   refine (mul_le_mul
     (mul_le_mul hn (regularL_residue χ) (norm_nonneg _) (by positivity))
     hk' (norm_nonneg _) (by split <;> positivity)).trans ?_
@@ -43,27 +42,15 @@ theorem norm_shifted_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     {M : ℝ} (hM : 0 ≤ M) (hL : ∀ t : ℝ, ‖LFunction χ (s + line (-δ) t)‖ ≤ M * (1 + |t|)) :
     ‖verticalIntegral (correlationIntegrand χ k X Y s) (-δ)‖ ≤
       intBound * (2 / δ * rieszBound k * (X ^ (-δ) * M)) := by
-  have hX0 : 0 < X := by linarith
-  apply norm_vertical_le
+  refine norm_vertical_band_le (F := LFunction χ) (m := 1) (K := 16) hδ (by simp)
+    (by norm_num) (by norm_num; linarith) hk hX hXY hM ?_ (by simpa using hL)
   intro t
-  let z := line (-δ) t
-  have hz : z.re = -δ := line_re _ _
-  have hm : δ ≤ ‖z‖ := by simpa [hz, abs_of_pos hδ] using abs_re_le_norm z
-  have hne : s + z ≠ 1 := by
+  have hne : s + line (-δ) t ≠ 1 := by
     intro h
     have hh := congrArg Complex.re h
-    rw [add_re, one_re, hz] at hh
+    rw [add_re, one_re, line_re] at hh
     linarith
-  have hdp := norm_diffPower_le hX0 (hX0.trans_le hXY) hδ hm
-    (Real.rpow_le_rpow_of_nonpos hX0 hXY (by linarith : z.re ≤ 0)) le_rfl
-  rw [hz] at hdp
-  have hn := riesz_decay hk (show -7 / 8 ≤ z.re by linarith)
-  rw [show z.im = t from line_im _ _] at hn
-  rw [correlation_eq χ k X Y s hne, norm_mul, norm_mul]
-  refine (mul_le_mul (mul_le_mul hdp (hL t) (norm_nonneg _) (by positivity)) hn
-    (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
-  have ht : 0 < 1 + |t| := by positivity
-  field_simp
+  rw [correlation_eq χ k X Y s hne, bandNumerator]
 
 /-- The constants are independent of the common modulus (which may include
 the two separate sets of bad primes), of both cutoffs and of the sample. -/

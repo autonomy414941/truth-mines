@@ -1,16 +1,16 @@
 module
 
 public import TruthMines.Results.UndirectedCirculants.Statement
-public import TruthMines.Results.CirculantBases.Circulants
-public import TruthMines.Results.FixedOrderBases.Limit
-public import TruthMines.Results.FixedOrderBases.Quiet
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Tactic.Positivity
 
 
 /-! # The finite optimization problem and its counting bound -/
 
 @[expose] public section
 
-open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.CirculantBases
 open Filter
 open scoped Classical
 

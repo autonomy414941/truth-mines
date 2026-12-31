@@ -12,7 +12,7 @@ namespace TruthMines.EFunctions
 
 open PowerSeries Filter Finset
 open scoped Nat
-open ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 variable {I : Type} {p : I → Poly} {B H : ℝ} {D : ℕ}
 

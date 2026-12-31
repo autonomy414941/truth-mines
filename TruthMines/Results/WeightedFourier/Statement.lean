@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.SlicingSharpness.Statement
-public import TruthMines.Results.FourierTransport.Statement
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -53,7 +53,7 @@ end TruthMines.WeightedFourier
 namespace TruthMines.Results.WeightedFourier
 
 open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
-open TruthMines.FourierTransport TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.FourierTransport TruthMines.WeightedFourier
 
 def Claim.upper : Prop :=
   ∀ {p : ℝ} (d : ℕ) [NeZero d], 1 ≤ p →

@@ -55,6 +55,7 @@ open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_r
 namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 
 open Polynomial Finset TruthMines.Core
+open TruthMines.Core.NumberTheory
 open scoped BigOperators Classical
 
 private lemma natDegree_linear_le_one {R : Type*} [CommRing R] (a b : R) :

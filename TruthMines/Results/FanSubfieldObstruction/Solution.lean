@@ -45,7 +45,7 @@ public theorem rationalNormalQuarticLiftRigidityGF81 :
   · rintro ⟨y, ⟨C, hne⟩, hmul⟩
     let yExt : Finset (Fin 11) → GaloisField 3 4 := fun S =>
       if hS : S.card = 5 then y ⟨S, hS⟩ else 0
-    have hyExt_eq : (fun R : TruthMines.ArcMatrix.Row 11 5 => yExt R.val) = y := by
+    have hyExt_eq : (fun R : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 11 5 => yExt R.val) = y := by
       funext R
       simp [yExt, R.property]
     have hker : InChowdhuryLeftKernel (NrcSecant.normalLift φ h) 2 yExt := by

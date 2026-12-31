@@ -24,7 +24,7 @@ in `FieldUniformSubexponentialAbc.lean` to `1 + ε` for every `ε > 0`).
 Three refinements of the Blichfeldt–Minkowski pigeonhole argument in
 `TruthMines.UniformAbcAndHyperbolicSiegelSubexponential` combine to reach the `1 + ε` exponent:
 1. **Bounded-Norm Dedekind Ideal Count**
-   (`TruthMines.Core.card_nonzero_ideals_absNorm_le_mul_log_pow`): replaces `B_id ^ (n + 1)` by
+   (`TruthMines.Core.NumberTheory.card_nonzero_ideals_absNorm_le_mul_log_pow`): replaces `B_id ^ (n + 1)` by
    `B_id * (1 + log B_id) ^ (n - 1)` at `B_id = ⌊3^n √|discr F|⌋₊`, reducing the ideal-bucket
    contribution from `|discr F|^{(n + 1)/2}` to `|discr F|^{1/2 + o(1)}`.
 2. **All-Infinite-Place Minkowski Slack Bucketing**: partitions `δ_arch(j, w) ∈ (0, 2n + Δ_F / 2)`
@@ -45,6 +45,7 @@ namespace TruthMines.SzpiroAndEffectiveShafarevich
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
@@ -88,7 +89,7 @@ lemma log_le_inv_mul_rpow {η x : ℝ} (hη : 0 < η) (hx1 : 1 ≤ x) :
 
 set_option maxHeartbeats 800000 in
 /-- **Near-Linear Ideal-Bucket & Slack-Bucketed Adelic Blichfeldt Shell Pigeonhole Theorem**:
-Combines `exists_blichfeldt_integer_shell`, `TruthMines.Core.card_nonzero_ideals_absNorm_le_mul_log_pow`
+Combines `exists_blichfeldt_integer_shell`, `TruthMines.Core.NumberTheory.card_nonzero_ideals_absNorm_le_mul_log_pow`
 (`≤ B_id * (1 + log B_id)^{n - 1}` ideal buckets), all-infinite-place Minkowski slack bucketing
 (`B_δ ^ n` bins independent of `|discr K|`), coprime denominator clearing, and the global Product
 Formula to extract a collision fiber `Jset ⊆ [1, J]` with simultaneous `δ_fin`, `exp(-g_arch)`,

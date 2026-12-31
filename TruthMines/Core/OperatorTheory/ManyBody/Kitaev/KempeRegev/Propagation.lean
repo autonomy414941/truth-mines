@@ -209,7 +209,7 @@ private theorem unguardedHop_legal_entry {n : ℕ} (g : Gate n) (k : Fin T)
     unguardedHop k g (unary t, x) (unary s, y) =
       (-(1 / 2) : ℂ) * ((if t = k.succ ∧ s = k.castSucc then g.onRegister x y else 0) +
         (if s = k.succ ∧ t = k.castSucc then (g.onRegister)ᴴ x y else 0)) := by
-  rw [unguardedHop_eq, TruthMines.Core.kronecker_conjTranspose]
+  rw [unguardedHop_eq, TruthMines.Core.LinearAlgebra.kronecker_conjTranspose]
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.add_apply, Matrix.kronecker_apply,
     Matrix.conjTranspose_apply, physical_ladder_legal_entry, ite_mul, one_mul, zero_mul]
   by_cases h : s = k.succ ∧ t = k.castSucc <;> simp [h]
@@ -371,8 +371,8 @@ private theorem unguardedTensor_contract {n : ℕ} (k : Fin T) (g : Gate n) (v :
     vectorNormSq ((clockLadder k ⊗ₖ g.onRegister) *ᵥ v) ≤ vectorNormSq v := by
   have hu : g.onRegisterᴴ * g.onRegister = 1 :=
     Matrix.mem_unitaryGroup_iff'.mp (Gate.onRegister_unitary g)
-  rw [← energy_gram, TruthMines.Core.kronecker_conjTranspose,
-    TruthMines.Core.kronecker_mul_kronecker, clockLadder_gram, hu, clockMask_tensor_identity,
+  rw [← energy_gram, TruthMines.Core.LinearAlgebra.kronecker_conjTranspose,
+    TruthMines.Core.LinearAlgebra.kronecker_mul_kronecker, clockLadder_gram, hu, clockMask_tensor_identity,
     energy_coordinateMask]
   exact sum_le_sum fun i _ => by split <;> simp
 

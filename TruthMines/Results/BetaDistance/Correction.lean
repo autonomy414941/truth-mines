@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.BetaDistance.Sampling
 public import TruthMines.Results.SparseSeries.Interval
-public import TruthMines.Results.BetaExpansions.Accuracy
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Accuracy
 
 /-!
 # Exact correction of a compressed word
@@ -19,7 +19,8 @@ noncomputable section
 namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology

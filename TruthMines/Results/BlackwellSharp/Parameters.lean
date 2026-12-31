@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 private theorem group_size {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -42,7 +42,7 @@ private theorem parameters {c : ℝ} (hc : c < 1) :
   have hz' : z < 1 := by unfold z; linarith [max_lt hc zero_lt_one]
   have hc' : c < z := by unfold z; linarith [le_max_left c 0]
   let a := (1-z)*log 2
-  have ha : 0 < a := mul_pos (sub_pos.mpr hz') log2pos
+  have ha : 0 < a := mul_pos (sub_pos.mpr hz') ln2_pos
   obtain ⟨l,hl⟩ := exists_nat_gt (8+10/a)
   have hh : (8:ℝ) < l := by linarith [show 0 < 10/a by positivity]
   have hp : (0:ℝ) < l := by linarith

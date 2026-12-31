@@ -17,6 +17,7 @@ second moment (`positiveMoment`), and `Claim.superdiffusive_moment`.
 @[expose] public noncomputable section
 
 open Matrix Finset Complex Filter NormedSpace TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 namespace TruthMines.Results.SpinTransport
 
@@ -30,9 +31,9 @@ inductive Axis where
   deriving DecidableEq
 
 def pauli : Axis → Op (Fin 2)
-  | .x => Core.pauliMatrix 1
-  | .y => Core.pauliMatrix 2
-  | .z => Core.pauliMatrix 3
+  | .x => Core.LinearAlgebra.pauliMatrix 1
+  | .y => Core.LinearAlgebra.pauliMatrix 2
+  | .z => Core.LinearAlgebra.pauliMatrix 3
 
 abbrev Chain (n : ℕ) := Op (Fin n → Fin 2)
 

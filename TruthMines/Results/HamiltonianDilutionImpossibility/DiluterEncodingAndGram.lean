@@ -1005,7 +1005,7 @@ theorem gram_collision_bound {B Idx : Type*} [Fintype B] [Fintype Idx]
           _ = ∑ u : Fin K, star (α u) * α u := rfl
           _ = ∑ u : Fin K, ((‖α u‖ ^ 2 : ℝ) : ℂ) := by
               refine Finset.sum_congr rfl fun u _ =>
-                TruthMines.Core.complex_star_mul_eq_norm_sq (α u)
+                TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (α u)
           _ = (S : ℂ) := by dsimp [S]; push_cast; rfl
       have hcs : S ^ 2 ≤ (∑ x : B, ‖Φ x‖ ^ 2) * (∑ x : B, ‖ψ j x‖ ^ 2) := by
         have h1 := norm_dotProduct_le Φ (ψ j)
@@ -1043,7 +1043,7 @@ theorem gram_collision_bound {B Idx : Type*} [Fintype B] [Fintype Idx]
           intro u v
           by_cases huv : u = v
           · subst huv
-            rw [hg_dot_self u, mul_one, TruthMines.Core.complex_star_mul_eq_norm_sq,
+            rw [hg_dot_self u, mul_one, TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq,
               Complex.ofReal_re, ite_eq_left rfl]
             have : 0 ≤ η_ov * (‖α u‖ * ‖α u‖) := by positivity
             linarith
@@ -2960,7 +2960,7 @@ theorem exists_net_point_of_simulates
           Matrix.vecMulVec_apply, Matrix.one_apply, Pi.star_apply, mul_ite, mul_one, mul_zero]
         rw [Fintype.sum_prod_type_right]
         refine Finset.sum_congr rfl fun α _ => ?_
-        rw [← TruthMines.Core.complex_star_mul_eq_norm_sq]
+        rw [← TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq]
         simp only [star_sum, star_mul, star_star]
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun x₁ _ => ?_

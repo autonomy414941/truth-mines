@@ -14,6 +14,8 @@ centrality query.
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+
 namespace TruthMines.BMC
 
 open scoped Classical

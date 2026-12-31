@@ -20,6 +20,8 @@ open scoped BigOperators Matrix Matrix.Norms.Elementwise
 open Matrix Finset MeasureTheory Set Filter
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 open WilsonLoopEquation WilsonGradient
 
 variable {N : ℕ}

@@ -11,17 +11,11 @@ bound over any field, on all pairs of vertex-transitive graphs. -/
 open scoped Classical
 open Module Submodule Finset
 namespace TruthMines.Results.HaemersProduct
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V W D N : Type} {K : Type*} [Field K]
   {G : SimpleGraph V} {H : SimpleGraph W}
   [Fintype V] [Nonempty V] [Fintype W] [Nonempty W]
-
-omit [Nonempty V] in
-theorem closure_lower : bound G K ≤ bound G (AlgebraicClosure K) := by
-  refine le_csInf (costs_nonempty _ _) ?_
-  rintro _ ⟨A, B, _, _, _, ha, ⟨R⟩, rfl⟩
-  exact bound_le_closure R ha
 
 omit [Nonempty V] in
 theorem has_edge (h : 1 < bound G K) : ∃ u v, G.Adj u v := by

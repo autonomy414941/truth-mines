@@ -12,8 +12,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -73,15 +74,15 @@ lemma skip_safe (p : Parameter) (r : ℕ) {A : Bits → Prop}
   induction x generalizing r with
   | nil =>
     cases r with
-    | zero => simp [prob,skip,flag,show ¬ A y by simpa using h 0 (by simp)]
+    | zero => simp [prob,skip,ind,show ¬ A y by simpa using h 0 (by simp)]
     | succ r =>
       have he : prob (trace p []) (fun u : Bits => u.length < r+1) = 1 := by
-        simp [prob,trace_empty,flag]
+        simp [prob,trace_empty,ind]
       exact (prob_le _ _).trans_eq he.symm
   | cons a x ih =>
     have h₀ : ¬ A (a::(x++y)) := by simpa using h 0 (by simp)
     cases r with
-    | zero => simp [prob,skip,flag,h₀]
+    | zero => simp [prob,skip,ind,h₀]
     | succ r =>
       have hh (i : ℕ) (hi : i ≤ x.length) : ¬ A (x.drop i ++ y) := by
         simpa using h (i+1) (by simpa)
@@ -95,18 +96,18 @@ def visits (p : Parameter) (R : ℕ) (A : Bits → Prop) (x : Bits) :=
 
 lemma visits_step (p : Parameter) (R : ℕ) (A : Bits → Prop) (a : Sym) (x : Bits) :
     visits p (R+1) A (a::x) =
-      flag (A (a::x)) + (visits p R A x - p.d*flag (A x)) +
+      ind (A (a::x)) + (visits p R A x - p.d*ind (A x)) +
         p.d*prob (skip p (R+1) x) A := by
   have he : ∑ r ∈ range (R+1), prob (skip p (r+1) x) A =
-      visits p R A x + prob (skip p (R+1) x) A - flag (A x) := by
+      visits p R A x + prob (skip p (R+1) x) A - ind (A x) := by
     have hh := sum_range_succ' (fun r => prob (skip p r x) A) (R+1)
-    rw [sum_range_succ,show prob (skip p 0 x) A = flag (A x) by rw [prob,skip]; rfl] at hh
+    rw [sum_range_succ,show prob (skip p 0 x) A = ind (A x) by rw [prob,skip]; rfl] at hh
     exact eq_sub_of_add_eq hh.symm
   unfold visits at *
   rw [sum_range_succ']
   simp only [prob,skip_step,sum_add_distrib,← mul_sum] at *
   rw [he,skip,Experiment.point_eval]
-  unfold AverageTrace.rate
+  unfold rate
   ring
 
 /-- Each starting position is reached with probability at least the retention
@@ -118,7 +119,7 @@ lemma visits_cover (p : Parameter) (A : Bits → Prop) (hi : i ≤ R) (h : A (x.
     have he := single_le_sum (f := fun r => prob (skip p r x) A)
       (fun r _ => prob_ge _ _) (mem_range.mpr (by omega : 0 < R+1))
     simp only [List.drop_zero] at h
-    rw [prob,skip,Experiment.point_eval,flag,ite_eq_left h] at he
+    rw [prob,skip,Experiment.point_eval,ind,ite_eq_left h] at he
     exact (rate_lt p).le.trans he
   | succ i ih =>
     cases R with
@@ -129,7 +130,7 @@ lemma visits_cover (p : Parameter) (A : Bits → Prop) (hi : i ≤ R) (h : A (x.
       | cons a x =>
         rw [List.drop_succ_cons] at h
         have h₀ := ih (x := x) (R := R) (by omega) h
-        have hb : flag (A x) ≤ visits p R A x := by
+        have hb : ind (A x) ≤ visits p R A x := by
           have he := single_le_sum (f := fun r => prob (skip p r x) A)
             (fun r _ => prob_ge _ _) (mem_range.mpr (by omega : 0 < R+1))
           rw [prob,skip,Experiment.point_eval] at he
@@ -137,11 +138,11 @@ lemma visits_cover (p : Parameter) (A : Bits → Prop) (hi : i ≤ R) (h : A (x.
         rw [visits_step]
         have he := mul_nonneg p.pos.le (prob_ge (skip p (R+1) x) A)
         by_cases hx : A x
-        · rw [show flag (A x) = 1 by simp [flag,hx]] at hb ⊢
-          unfold AverageTrace.rate
-          linarith [flag_pos (A (a::x))]
-        rw [show flag (A x) = 0 by simp [flag,hx]]
-        linarith [flag_pos (A (a::x))]
+        · rw [show ind (A x) = 1 by simp [ind,hx]] at hb ⊢
+          unfold rate
+          linarith [ind_nonneg (A (a::x))]
+        rw [show ind (A x) = 0 by simp [ind,hx]]
+        linarith [ind_nonneg (A (a::x))]
 
 end
 

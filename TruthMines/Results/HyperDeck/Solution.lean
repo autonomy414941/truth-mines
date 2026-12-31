@@ -10,9 +10,11 @@ import TruthMines.Results.HyperDeck.Deck
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.HyperDeck
 
-open Real Filter AverageTrace MultiTrace HyperTrace
+open Real Filter AverageTrace HyperTrace
 
 /-- Uniform in the dimension and in the grouping of the axes. -/
 public theorem grouped_reconstruction : Claim.grouped_reconstruction := by

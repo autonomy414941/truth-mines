@@ -15,7 +15,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
-open Matrix TruthMines.ArcMatrix
+open Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 /-- Projective change of ambient coordinates with an independent scaling of
 each point representative. Points index the rows. -/

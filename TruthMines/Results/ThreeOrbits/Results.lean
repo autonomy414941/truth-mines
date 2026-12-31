@@ -15,7 +15,7 @@ The exponent in the lower bound is 1/(2g+1) for g ≡ 1 mod 3 and
 
 @[expose] public section
 
-open Polynomial Finset
+open Polynomial Finset TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical
 
 noncomputable section

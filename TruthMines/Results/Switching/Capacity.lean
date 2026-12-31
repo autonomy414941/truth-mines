@@ -13,7 +13,7 @@ We use the existing Shannon capacity definition on the graph complement.
 
 open scoped Classical
 open Finset SimpleGraph
-open TruthMines.Core.Combinatorics TruthMines.Results.HaemersProduct
+open TruthMines.Core.Combinatorics
 namespace TruthMines.Results.Switching
 
 variable {V I : Type} [Fintype V] [Fintype I] {G : SimpleGraph V} {n : ℕ}

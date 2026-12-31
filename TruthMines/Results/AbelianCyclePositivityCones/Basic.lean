@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.AbelianCyclePositivityCones.Statement
-import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Pairing
-import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.PositiveCycleCones.Pairing
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Converse
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -22,15 +22,15 @@ Internal helper module for `TruthMines.Results.AbelianCyclePositivityCones`:
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
 

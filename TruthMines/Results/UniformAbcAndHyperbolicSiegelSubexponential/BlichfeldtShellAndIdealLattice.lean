@@ -566,7 +566,7 @@ theorem card_nonzero_ideals_absNorm_le {K : Type*} [Field K] [NumberField K]
 
 /-! ## Section 3: Exact Finite-Place Valuation via `FractionalIdeal.count` & Adelic Fractional-Power Lattice Approximation -/
 
-export TruthMines.Core (fractionalIdeal_count_coe_eq_multiplicity
+export TruthMines.Core.NumberTheory (fractionalIdeal_count_coe_eq_multiplicity
   finitePlace_eq_absNorm_zpow_neg_count primeUnitIdeal primeUnitIdeal_coe
   count_prod_primeUnitIdeal_zpow absNorm_prod_primeUnitIdeal_zpow
   sum_abs_log_places_eq_two_mul_logHeight₁)

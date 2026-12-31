@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -29,7 +29,7 @@ theorem portion_average [Fintype J] (f : Ω → J) (g : J → ℝ) :
   | inl he => simp [portion]
   | inr hn =>
     apply mul_left_cancel₀ (mass_pos Ω).ne'
-    rw [mul_sum,mass_avg,← Fintype.sum_fiberwise f (g ∘ f)]
+    rw [mul_sum,Fintype.card_mul_expect,← Fintype.sum_fiberwise f (g ∘ f)]
     apply sum_congr rfl
     intro j _
     have h (w : {w // f w = j}) : f w.val = j := w.property
@@ -47,8 +47,8 @@ private theorem balance [Fintype J] (x : Ω → X) (f : Ω → J) (g : J → ℝ
   have hh : (∑ j, portion (fun w ↦ f w = j) * avg (logCount (piece f j x))) =
       avg (logCount x) - avg (surprise f x) := by
     apply mul_left_cancel₀ (mass_pos Ω).ne'
-    rw [mul_sum, mul_sub, mass_avg, mass_avg]
-    simp_rw [← mul_assoc, mass_portion, mass_avg]
+    rw [mul_sum, mul_sub, Fintype.card_mul_expect, Fintype.card_mul_expect]
+    simp_rw [← mul_assoc, mass_portion, Fintype.card_mul_expect]
     exact sum_logCount f x
   simp_rw [mul_sub, sum_sub_distrib, hh]
   ring

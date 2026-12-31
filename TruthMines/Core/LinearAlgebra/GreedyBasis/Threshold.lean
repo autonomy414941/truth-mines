@@ -92,7 +92,7 @@ theorem row_selection (U : Submodule K L) [Module.Finite K U] (M : I → J → L
     refine top_unique ?_
     rw [← (Pi.basisFun L J).span_eq]
     exact Submodule.span_mono fun _ ⟨j,hj⟩ => ⟨.inl j,hj⟩
-  obtain ⟨f,hf,hspan⟩ := Core.greedy_basis (rows M) w (K := L) (J := J)
+  obtain ⟨f,hf,hspan⟩ := Core.LinearAlgebra.greedy_basis (rows M) w (K := L) (J := J)
     (by rw [htop,finrank_top,finrank_pi])
   refine ⟨f,hf,total_gain (finrank K U) (w ∘ f) e u a c fun r => ?_⟩
   let X := {i // u i - a ≤ r ∧ r < u i - c}
@@ -150,8 +150,8 @@ theorem width_gain (v : I → V) (w : I → ℝ) {d : ℝ} (hd : 0 ≤ d)
       (fun i : {i // w i - d ≤ r ∧ r < w i} => v i)) :
     ∃ f g : J → I, LinearIndependent K (v ∘ f) ∧ LinearIndependent K (v ∘ g) ∧
       (Fintype.card I - (Fintype.card J : ℝ)) * d ≤ (∑ j, w (f j)) - ∑ j, w (g j) := by
-  obtain ⟨f,hf,hf'⟩ := Core.greedy_basis v (fun i => -w i) hc
-  obtain ⟨g,hg,hg'⟩ := Core.greedy_basis v w hc
+  obtain ⟨f,hf,hf'⟩ := Core.LinearAlgebra.greedy_basis v (fun i => -w i) hc
+  obtain ⟨g,hg,hg'⟩ := Core.LinearAlgebra.greedy_basis v w hc
   refine ⟨f,g,hf,hg,?_⟩
   suffices ∀ r, below (w ∘ f) r + #{i | w i - d ≤ r ∧ r < w i} ≤
       below (fun j => w (g j) - d) r by

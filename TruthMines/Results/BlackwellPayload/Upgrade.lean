@@ -35,11 +35,11 @@ private theorem estimate {p : ℝ} (hp : p ≤ 2*log 2) {n t m u : ℕ} {r : ℝ
   have hu : (u:ℝ) ≤ 48*n := by
     have ha : (t:ℝ) ≤ n := by exact_mod_cast ht
     have hb : (m:ℝ) ≤ n := by exact_mod_cast hm
-    apply le_of_mul_le_mul_right _ log_two
+    apply le_of_mul_le_mul_right _ ln2_pos
     linarith only [hc,mul_le_mul_of_nonneg_right hr (Nat.cast_nonneg (α := ℝ) u),
-      mul_le_mul_of_nonneg_right ha log_two.le,
+      mul_le_mul_of_nonneg_right ha ln2_pos.le,
       mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg (α := ℝ) m),
-      mul_le_mul_of_nonneg_right hb log_two.le]
+      mul_le_mul_of_nonneg_right hb ln2_pos.le]
   have hg := log_of_bound (Nat.succ_pos n) hn'
   rw [Nat.cast_succ] at hg
   linarith only [hs,hg,hh,hc,mul_le_mul_of_nonneg_right hu (sub_nonneg.mpr hr')]
@@ -55,7 +55,7 @@ theorem fixed_point_of_cost {p : ℝ} (hp : p ≤ 2*log 2)
   let g := log (1 + exp (-p)) - best
   have hg : 0 < g := sub_pos.mpr h
   have hh : max (best - g/100) (log 2 / 3) < best := by
-    exact max_lt (by linarith) (by linarith only [best_lower,log_two])
+    exact max_lt (by linarith) (by linarith only [best_lower,ln2_pos])
   obtain ⟨r,h₁,h₂⟩ := exists_lt_of_lt_csSup (s := rates) ⟨_,base_rate⟩ hh
   have hr : r ≤ best := le_csSup finite_bdd h₁
   obtain ⟨l,a,hl,ha,hc,hx⟩ := h₁
@@ -63,10 +63,10 @@ theorem fixed_point_of_cost {p : ℝ} (hp : p ≤ 2*log 2)
   obtain ⟨K,hK⟩ := exists_nat_gt (30*log 2/g)
   have he := (div_lt_iff₀ hg).mp hK
   have hK' : 0 < K := Nat.cast_pos (α := ℝ) |>.mp
-    ((div_pos (mul_pos (by norm_num) log_two) hg).trans hK)
+    ((div_pos (mul_pos (by norm_num) ln2_pos) hg).trans hK)
   obtain ⟨t,hw⟩ := wide hK' hl
   obtain ⟨m,hm,hs⟩ := select (K*t) p
-  obtain ⟨u,hu,hu'⟩ := build hK' hw hm (by linarith only [h₄,log_two] : 0 < r)
+  obtain ⟨u,hu,hu'⟩ := build hK' hw hm (by linarith only [h₄,ln2_pos] : 0 < r)
     hr hl ha hc hx
   have ht := hw.pos
   have hn := Nat.mul_pos hK' ht
@@ -76,11 +76,11 @@ theorem fixed_point_of_cost {p : ℝ} (hp : p ≤ 2*log 2)
   have hk := mul_lt_mul_of_pos_right he (Nat.cast_pos (α := ℝ) |>.mpr ht)
   rw [Nat.cast_mul] at hq hj
   change (K:ℝ)*t*g ≤ _ at hq
-  linarith only [hq,hj,hk,mul_pos (Nat.cast_pos (α := ℝ) |>.mpr ht) log_two]
+  linarith only [hq,hj,hk,mul_pos (Nat.cast_pos (α := ℝ) |>.mpr ht) ln2_pos]
 
 theorem fixed_point : log (1 + exp (-price best)) ≤ best := by
   have hp : price best ≤ 2*log 2 := (price_upper
-    (by linarith only [log_two,best_lower])).trans (by linarith only [best_le])
+    (by linarith only [ln2_pos,best_lower])).trans (by linarith only [best_le])
   exact fixed_point_of_cost hp fun hK hw hm hr hr' ↦ length hK hw hm hr hr' best_le
 
 end TruthMines.BMC.Payload

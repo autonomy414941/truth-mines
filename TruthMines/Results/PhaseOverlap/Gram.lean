@@ -4,6 +4,7 @@ public import TruthMines.Results.PhaseOverlap.Statement
 public import TruthMines.Results.PhaseOverlap.Orbit
 public import TruthMines.Results.PhaseOverlap.Radial
 public import Mathlib.Analysis.Normed.Module.Normalize
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # A random orthonormal two-frame
@@ -80,7 +81,7 @@ lemma perp_eq {h : E} (hh : h ≠ 0) (g : E) :
 lemma gaussian_ne_zero (hd : 0 < Module.finrank ℝ E) : ∀ᵐ h ∂stdGaussian E, h ≠ 0 := by
   have := Module.nontrivial_of_finrank_pos hd
   obtain ⟨u, hu⟩ := exists_ne (0 : E)
-  filter_upwards [ReciprocalIsotropy.ae_inner_ne hu] with h hh
+  filter_upwards [TruthMines.Core.Probability.GaussianProjection.ae_inner_ne hu] with h hh
   exact fun he => hh (by rw [he, inner_zero_right])
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in

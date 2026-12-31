@@ -143,19 +143,19 @@ arc matrix `M_v^{↑1}` on eight-arcs in `PG(4, K)` in characteristic three, tog
 unconditional full row rank on all eight-arcs outside characteristics two and three. -/
 def Claim.eightArcChowdhuryKernelRigidity : Prop :=
   (∀ (K : Type) [Field K] [CharP K 3] (v : Fin 8 → Fin 5 → K),
-    TruthMines.ArcMatrix.IsArc (Matrix.of v) →
+    TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) →
       ((∃ y : Finset (Fin 8) → K,
-          (∃ C : TruthMines.ArcMatrix.Row 8 4, y C.val ≠ 0) ∧
-          (TruthMines.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
-            (fun C : TruthMines.ArcMatrix.Row 8 4 => y C.val) = 0) ↔
+          (∃ C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4, y C.val ≠ 0) ∧
+          (TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
+            (fun C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 => y C.val) = 0) ↔
         LiesOnNRC v)) ∧
   (∀ (K : Type) [Field K], (2 : K) ≠ 0 → (3 : K) ≠ 0 →
     ∀ (v : Fin 8 → Fin 5 → K),
-      TruthMines.ArcMatrix.IsArc (Matrix.of v) →
+      TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) →
       ∀ (y : Finset (Fin 8) → K),
-        (TruthMines.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
-          (fun C : TruthMines.ArcMatrix.Row 8 4 => y C.val) = 0 →
-        ∀ C : TruthMines.ArcMatrix.Row 8 4, y C.val = 0)
+        (TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
+          (fun C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 => y C.val) = 0 →
+        ∀ C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4, y C.val = 0)
 
 /-- Refutation of proposed three-defect normal-rational-curve stratification for rank-deficient
 `M_v^{↑1}` on twelve-arcs in `PG(6, F)`: it is false that every twelve-arc with nontrivial

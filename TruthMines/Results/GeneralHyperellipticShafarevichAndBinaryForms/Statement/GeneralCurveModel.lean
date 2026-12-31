@@ -22,6 +22,7 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial Matrix
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 

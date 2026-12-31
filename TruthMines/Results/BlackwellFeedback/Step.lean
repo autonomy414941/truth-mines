@@ -60,9 +60,12 @@ theorem Step.enough {C : Type} [Fintype C] [Nonempty C] (h : Step r s w)
     simpa [mul_assoc] using crude (show m ≤ 3*m by omega)
   let : Nonempty (Source m) := source_nonempty m
   have hn := Nat.cast_pos (α := ℝ) |>.mpr (Nat.choose_pos hi')
+  have hsource : 0 < (Fintype.card (Source m) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  have hcap : 0 < (Fintype.card C : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   apply Nat.cast_lt (α := ℝ) |>.mp
-  rw [Nat.cast_mul,Nat.cast_pow,Nat.cast_pow,← log_lt_log_iff (by positivity) (by positivity),
-    log_mul (by positivity) (by positivity),log_pow,log_pow]
+  rw [Nat.cast_mul,Nat.cast_pow,Nat.cast_pow,
+    ← log_lt_log_iff (mul_pos hsource (pow_pos hn _)) (pow_pos hcap _),
+    log_mul hsource.ne' (pow_ne_zero _ hn.ne'),log_pow,log_pow]
   change log (m.choose i) ≤ (m : ℝ) * slope w at hl
   norm_num only [limitSize,Nat.cast_succ,Nat.cast_ofNat]
   linarith only [hc',hl,hp,hs,crude hi']

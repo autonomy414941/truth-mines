@@ -12,7 +12,7 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -23,7 +23,7 @@ open SyncTrace Polynomial
 
 def within (P : Experiment Bits) (n : ℕ) := ∀ x, 0 < P.mass x → x.length ≤ n
 
-lemma within.trace (h : within P n) (p : Parameter) : within (P.bind (AverageTrace.trace p)) n := by
+lemma within.trace (h : within P n) (p : Parameter) : within (P.bind (trace p)) n := by
   intro u hu
   obtain ⟨x,hx,ht⟩ := from_bind hu
   exact (trace_le ht).trans (h _ hx)

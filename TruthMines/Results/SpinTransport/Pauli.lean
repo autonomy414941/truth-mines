@@ -28,17 +28,17 @@ def Axis.pred : Axis → Axis | x => z | y => x | z => y
 
 
 theorem pauli_adj (a : Axis) : (pauli a)ᴴ = pauli a := by
-  cases a <;> exact Core.pauliMatrix_conjTranspose _
+  cases a <;> exact Core.LinearAlgebra.pauliMatrix_conjTranspose _
 
 theorem pauli_tr (a : Axis) : (pauli a).trace = 0 := by
-  cases a <;> exact Core.pauliMatrix_trace_of_ne_zero (by decide)
+  cases a <;> exact Core.LinearAlgebra.pauliMatrix_trace_of_ne_zero (by decide)
 
 theorem pauli_sq (a : Axis) : pauli a * pauli a = 1 := by
-  cases a <;> exact Core.pauliMatrix_sq _
+  cases a <;> exact Core.LinearAlgebra.pauliMatrix_sq _
 
 theorem pauli_cycle (a : Axis) : pauli a * pauli a.succ = I • pauli a.pred := by
   cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli, Core.pauliMatrix, Axis.succ, Axis.pred, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [pauli, Core.LinearAlgebra.pauliMatrix, Axis.succ, Axis.pred, Matrix.mul_apply, Fin.sum_univ_two]
 
 
 
@@ -62,7 +62,7 @@ theorem word_trace (n : ℕ) (f : ℕ → Op (Fin 2)) :
 
 theorem word_orth {n i : ℕ} (hi : i < n) {f g : ℕ → Op (Fin 2)}
     (ht : ((f i)ᴴ * g i).trace = 0) : pair (word n f) (word n g) = 0 := by
-  unfold pair TruthMines.Core.hsInner
+  unfold pair TruthMines.Core.LinearAlgebra.hsInner
   rw [word_adj, word_mul, word_trace, prod_eq_zero (mem_univ (⟨i,hi⟩ : Fin n)) ht]
   simp
 

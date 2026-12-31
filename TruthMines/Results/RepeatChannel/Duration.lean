@@ -16,36 +16,7 @@ namespace TruthMines.Results.RepeatChannel
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion
-
-namespace Experiment
-
-def blend {α : Type} (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (A B : Experiment α) :
-    Experiment α where
-  E f := (1-p)*A.E f + p*B.E f
-  const c := by simp; ring
-  mono h := add_le_add (mul_le_mul_of_nonneg_left (A.mono h) (by linarith))
-    (mul_le_mul_of_nonneg_left (B.mono h) hp)
-  add _ _ := by rw [A.add, B.add]; ring
-  mul _ _ := by rw [A.mul, B.mul]; ring
-  finite := by
-    classical
-    obtain ⟨s,hs⟩ := A.finite
-    obtain ⟨t,ht⟩ := B.finite
-    refine ⟨s ∪ t, fun f g h => ?_⟩
-    rw [hs f g (fun a ha => h a (mem_union_left _ ha)),
-        ht f g (fun a ha => h a (mem_union_right _ ha))]
-
-lemma blend_eval {α : Type} {p : ℝ} {hp : 0 ≤ p} {hp' : p ≤ 1}
-    (A B : Experiment α) (f : α → ℝ) :
-    (blend p hp hp' A B).E f = (1-p)*A.E f + p*B.E f := rfl
-
-lemma mass_le_one {α : Type} (P : Experiment α) (a : α) : P.mass a ≤ 1 := by
-  apply P.upper
-  intro b
-  split <;> norm_num
-
-end Experiment
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real LargeAlphabetDeletion
 
 variable (R : Durations) {q n k : ℕ}
 

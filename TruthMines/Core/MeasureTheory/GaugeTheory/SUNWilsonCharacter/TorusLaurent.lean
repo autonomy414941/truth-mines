@@ -21,6 +21,8 @@ open scoped BigOperators Matrix
 open Finset MeasureTheory Complex
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWilsonCharacter
 
+open TruthMines.Core.LinearAlgebra
+
 open SUNWeylIntegration SUNWeylCharacter CompactGraph CompactHarmonic SU2WilsonBessel
 variable {N : ℕ}
 

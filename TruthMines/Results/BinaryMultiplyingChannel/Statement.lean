@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Statement: Sending 0.631837 bits each way on Blackwell's binary multiplying channel
 
-Specification for `symmetric_rate`, along with the shared `Code`, `mass`, and `Labels`
-definitions used across the binary multiplying channel packages.
+Specification for `symmetric_rate` and its bit-message `Code` predicate,
+using the shared Core channel protocol and error.
 -/
 
 @[expose] public section
@@ -16,17 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset Filter
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-abbrev mass (Ω : Type) [Fintype Ω] : ℝ := Fintype.card Ω
-
-structure Labels where
-  type : Type
-  finite : Fintype type
-  inhabited : Nonempty type
-
-attribute [instance] Labels.finite Labels.inhabited
 
 /-- Both senders have `m` independent uniform message bits. -/
 def Code (m k : ℕ) (ε : ℝ) : Prop :=

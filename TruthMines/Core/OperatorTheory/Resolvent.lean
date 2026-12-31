@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 open scoped Ring
 
-namespace TruthMines.Core
+namespace TruthMines.Core.OperatorTheory
 
 section AlgBasic
 
@@ -321,4 +321,4 @@ theorem mem_spectrum_of_eigenvector (A : E →L[ℂ] E) {a : ℂ} {v : E}
 
 end Operators
 
-end TruthMines.Core
+end TruthMines.Core.OperatorTheory

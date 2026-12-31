@@ -6,16 +6,16 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import TruthMines.Results.AlpernRendezvous.Defs
 public import TruthMines.Results.AlpernRendezvous.LowerCertData
-public import TruthMines.Results.KroneckerSDP.Solution
+public import TruthMines.Core.Verification.KroneckerPackingSoundness
 
 /-!
 # Directed-Line Cholesky Certificate Soundness
 
 This file proves the soundness infrastructure for the pure-kernel `n = 9` (`K = 256`,
 `f = 4199 / 1000`, `B = 100000`) exact integer Cholesky lower-bound certificate by instantiating
-`TruthMines.Results.KroneckerSDP`:
+`TruthMines.Core.Verification.KroneckerPackingSoundness`:
 
-* `alpernSpec_valid`: verifies `TruthMines.Results.KroneckerSDP.ValidSpec alpernSpec`.
+* `alpernSpec_valid`: verifies `TruthMines.Core.Verification.KroneckerPacking.ValidSpec alpernSpec`.
 * `dirHalf_trajOf_eq`, `dirHalf_negTrajOf_eq`: equivalence between the fast shifted-`List ℕ`
   path evaluator and `Defs.dirHalfNat`, `Defs.dirA4`, `Defs.dirC4`.
 * `dirA4_symm`, `dirC4_symm`: symmetry of the finite-horizon directed-line matrices.
@@ -41,7 +41,7 @@ private lemma nat_beq_eq_false (a b : ℕ) : Nat.beq a b = false ↔ a ≠ b := 
 
 /-- Validity of the `n = 9` Alpern Kronecker packing parameters (`K = 256`, `C = 2^20`,
 `R = 2^49`). -/
-theorem alpernSpec_valid : TruthMines.Results.KroneckerSDP.ValidSpec alpernSpec where
+theorem alpernSpec_valid : TruthMines.Core.Verification.KroneckerPacking.ValidSpec alpernSpec where
   dim_pos := by norm_num [alpernSpec, K_DIM]
   bias_lt := by norm_num [alpernSpec, M_BIAS, C_BASE]
   radix_gt := by norm_num [alpernSpec, K_DIM, C_BASE, R_BASE]
@@ -296,10 +296,10 @@ private lemma pair_ineq_C_of_nat (gp gm sp sm c4 : ℕ)
 then BOTH integer Cholesky matrix inequalities (`A` and `C`) hold for `(i, j)` and `(j, i)`. -/
 theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
     (hchk : checkPair (mkRow i.1 cp_i cm_i) (mkRow j.1 cp_j cm_j) = true) :
-    let Lp_i := TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1)
-    let Lp_j := TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1)
-    let Lm_i := TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1)
-    let Lm_j := TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1)
+    let Lp_i := TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1)
+    let Lp_j := TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1)
+    let Lm_i := TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1)
+    let Lm_j := TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1)
     (2 * (1000 : ℤ) * (∑ k : Fin (2 ^ (9 - 1)), Lp_i k * Lp_j k +
                        ∑ k : Fin (2 ^ (9 - 1)), Lm_i k * Lm_j k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirA4 9 i j : ℤ) - if i = j then 0 else 4 * (4199 : ℤ))) ∧
@@ -314,11 +314,11 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirC4 9 j i : ℤ) - 4 * (4199 : ℤ))) := by
   have hi_le : i.1 + 1 ≤ alpernSpec.dim := i.2
   have hj_le : j.1 + 1 ≤ alpernSpec.dim := j.2
-  have hpartsP := TruthMines.Results.KroneckerSDP.kdotSignedParts_eq alpernSpec_valid
+  have hpartsP := TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts_eq alpernSpec_valid
     cp_i (i.1 + 1) cp_j (j.1 + 1) hi_le hj_le
-  have hpartsM := TruthMines.Results.KroneckerSDP.kdotSignedParts_eq alpernSpec_valid
+  have hpartsM := TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts_eq alpernSpec_valid
     cm_i (i.1 + 1) cm_j (j.1 + 1) hi_le hj_le
-  dsimp only [TruthMines.Results.KroneckerSDP.kdotSignedParts] at hpartsP hpartsM
+  dsimp only [TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts] at hpartsP hpartsM
   simp only [nat_add_eq, nat_mul_eq] at hpartsP hpartsM
   have hsame_eq : Nat.beq (mkRow i.1 cp_i cm_i).idx (mkRow j.1 cp_j cm_j).idx = decide (i = j) := by
     simp only [mkRow]
@@ -348,19 +348,19 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
   have hA_ij :
       2 * (1000 : ℤ) *
         (∑ k : Fin (2 ^ (9 - 1)),
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k +
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k +
          ∑ k : Fin (2 ^ (9 - 1)),
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirA4 9 i j : ℤ) - if i = j then 0 else 4 * (4199 : ℤ)) := by
     change 2 * (1000 : ℤ) *
       (∑ k : Fin alpernSpec.dim,
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k +
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k +
        ∑ k : Fin alpernSpec.dim,
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
     rw [← hpartsP, ← hpartsM]
     have h := pair_ineq_A_of_nat (decide (i = j)) _ _ _ _ _ hleA_nat
     simp only [decide_eq_true_eq] at h
@@ -368,36 +368,36 @@ theorem checkPair_sound (i j : Fin (2 ^ (9 - 1))) (cp_i cm_i cp_j cm_j : ℕ)
   have hC_ij :
       2 * (1000 : ℤ) *
         (∑ k : Fin (2 ^ (9 - 1)),
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k -
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k -
          ∑ k : Fin (2 ^ (9 - 1)),
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
-            TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+            TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤
       (100000 : ℤ) ^ 2 * ((1000 : ℤ) * (dirC4 9 i j : ℤ) - 4 * (4199 : ℤ)) := by
     change 2 * (1000 : ℤ) *
       (∑ k : Fin alpernSpec.dim,
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k -
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k -
        ∑ k : Fin alpernSpec.dim,
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k) ≤ _
     rw [← hpartsP, ← hpartsM]
     exact pair_ineq_C_of_nat _ _ _ _ _ hleC_nat
   have hcommP :
       ∑ k : Fin (2 ^ (9 - 1)),
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k =
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k =
       ∑ k : Fin (2 ^ (9 - 1)),
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cp_j (j.1 + 1) k :=
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cp_j (j.1 + 1) k :=
     Finset.sum_congr rfl fun k _ => mul_comm _ _
   have hcommM :
       ∑ k : Fin (2 ^ (9 - 1)),
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k =
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k =
       ∑ k : Fin (2 ^ (9 - 1)),
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_i (i.1 + 1) k *
-          TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec cm_j (j.1 + 1) k :=
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_i (i.1 + 1) k *
+          TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec cm_j (j.1 + 1) k :=
     Finset.sum_congr rfl fun k _ => mul_comm _ _
   refine ⟨hA_ij, ?_, hC_ij, ?_⟩
   · rw [hcommP, hcommM, dirA4_symm 9 j i]
@@ -430,9 +430,9 @@ private lemma indexedRows_getElem (s : ℕ) (xs : List (ℕ × ℕ)) (m : ℕ) (
       have hshift : s + 1 + rem = s + (rem + 1) := by omega
       rw [hshift]
 
-/-- Soundness of sharded `KroneckerSDP.checkUpperRange` over `indexedRows 0 data`. -/
+/-- Soundness of sharded `KroneckerPacking.checkUpperRange` over `indexedRows 0 data`. -/
 theorem checkUpperRange_indexedRows_sound (data : List (ℕ × ℕ)) (lo hi : ℕ)
-    (hchk : TruthMines.Results.KroneckerSDP.checkUpperRange RowData.idx checkPair lo hi
+    (hchk : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange RowData.idx checkPair lo hi
       (indexedRows 0 data) = true)
     {i j : ℕ} (hi_lo : lo ≤ i) (hi_hi : i < hi) (hij : i ≤ j) (hj : j < data.length) :
     checkPair (mkRow i (data.getD i (0, 0)).1 (data.getD i (0, 0)).2)
@@ -443,7 +443,7 @@ theorem checkUpperRange_indexedRows_sound (data : List (ℕ × ℕ)) (lo hi : �
     have hm' : m < data.length := by rwa [indexedRows_length] at hm
     rw [indexedRows_getElem 0 data m hm']
     simp [mkRow]
-  have hpair := TruthMines.Results.KroneckerSDP.checkUpperRange_sound RowData.idx checkPair lo hi
+  have hpair := TruthMines.Core.Verification.KroneckerPacking.checkUpperRange_sound RowData.idx checkPair lo hi
     (indexedRows 0 data) hidx hchk hi_lo hi_hi hij (by rw [indexedRows_length]; exact hj)
   rw [indexedRows_getElem 0 data i hi_lt, indexedRows_getElem 0 data j hj] at hpair
   simp only [Nat.zero_add] at hpair

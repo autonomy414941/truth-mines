@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Payload.Trim
 
-open Finset Real Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Real Feedback
 open scoped Classical BigOperators
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 

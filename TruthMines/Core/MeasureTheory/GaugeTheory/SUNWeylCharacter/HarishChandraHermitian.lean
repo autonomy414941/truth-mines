@@ -18,6 +18,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
 
+open TruthMines.Core.LinearAlgebra
+
 open BigOperators Matrix Finset _root_.MeasureTheory Set Metric
 open scoped Matrix
 open CompactGraph SUNWeylIntegration CompactHarmonic

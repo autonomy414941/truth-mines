@@ -87,7 +87,7 @@ private theorem beta_scaled {r t x : ℝ} (hr : 0 < r) (ht : 0 < t) (hx : 0 < x)
       show r + t - 2 = (r - 1) + (t - 1) by ring, Real.rpow_add hx]
     ring
   rw [heq, intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo,
-    TruthMines.Core.BetaIntegral.real_betaIntegral_eq hr ht,
+    TruthMines.Core.Analysis.BetaIntegral.real_betaIntegral_eq hr ht,
     intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo] at hsub
   rw [show r + t - 1 = (r + t - 2) + 1 by ring, Real.rpow_add hx, Real.rpow_one]
   field_simp [(Real.Gamma_pos_of_pos (by positivity : 0 < r+t)).ne']

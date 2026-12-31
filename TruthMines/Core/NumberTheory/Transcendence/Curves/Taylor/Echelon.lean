@@ -29,6 +29,7 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.Arith.Echelon
 
 open Function Module Real
+open TruthMines.Core.LinearAlgebra.Echelon
 open scoped Classical
 
 variable {K V J S T : Type*} [Field K] [AddCommGroup V] [Module K V] [LinearOrder S]

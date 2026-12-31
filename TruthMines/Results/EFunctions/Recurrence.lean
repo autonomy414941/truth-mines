@@ -10,7 +10,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open PowerSeries Filter Finset
-open ExponentialSubspace (integers clear_den)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers clear_den)
 
 lemma polynomial_coefficients {d : ℕ} (p : Fin d → Poly) :
     ∃ (e : ℕ) (H : ℝ), 0 < e ∧ 0 ≤ H ∧ ∀ i m,

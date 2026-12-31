@@ -49,20 +49,4 @@ theorem fraction_first (ha : 0 < a) (hab : a ≤ b) (r : ℕ) :
   have h : (a : ℝ)^r ≠ 0 := by positivity
   rw [← mul_div_mul_left 1 _ h, mul_one]
 
-variable {V : Type} {G : SimpleGraph V} {K : Type*} [Field K]
-
-theorem one_le_bound (G : SimpleGraph V) (K : Type*) [Field K] [Fintype V] [Nonempty V] :
-    1 ≤ bound G K := by
-  apply le_csInf (costs_nonempty G K)
-  rintro _ ⟨A, B, _, _, _, ha, ⟨R⟩, rfl⟩
-  rw [le_div_iff₀ (by positivity), one_mul]
-  exact_mod_cast R.card_le
-
-open Filter Topology
-
-theorem bound_approx [Fintype V] (G : SimpleGraph V) (K : Type*) [Field K] :
-    ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 (bound G K)) ∧ ∀ n, u n ∈ costs G K := by
-  obtain ⟨u, _, hu, h⟩ := exists_seq_tendsto_sInf (costs_nonempty G K) costs_bdd
-  exact ⟨u, hu, h⟩
-
 end TruthMines.Results.MycielskiHaemers

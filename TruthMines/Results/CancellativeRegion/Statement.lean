@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.CancellativeFamily
-public import TruthMines.Results.BlackwellFeedback.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Card
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Results.CancellativeRegion
 
-open Finset Real TruthMines.BMC.Feedback
+open Finset Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback
 open TruthMines.Core.Combinatorics.CancellativeFamily
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 

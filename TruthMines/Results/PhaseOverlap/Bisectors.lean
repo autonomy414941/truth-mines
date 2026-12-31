@@ -4,7 +4,7 @@ public import TruthMines.Results.PhaseOverlap.Statement
 public import TruthMines.Results.PhaseOverlap.BisectorIntegral
 public import TruthMines.Results.PhaseOverlap.Tests
 public import Mathlib.Analysis.Normed.Module.Normalize
-public import TruthMines.Results.ReciprocalIsotropy.Gaussian
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Resolving the two directions along their angle bisectors
@@ -121,10 +121,8 @@ lemma map_bisectors (p : S × S) (hs : 0 < sine p) :
       inner_sub_right, inner_add_left, real_inner_self_eq_norm_sq, unit_norm,
       real_inner_comm (p.2 : E) (p.1 : E)]
     ring
-  have hi := ReciprocalIsotropy.inner_indep ho
   unfold bisectors
-  rw [hi.map_prod_eq_prod_map_map (by fun_prop) (by fun_prop), ReciprocalIsotropy.map_inner,
-    ReciprocalIsotropy.map_inner, NormedSpace.norm_normalize h₁,
-    NormedSpace.norm_normalize h₂, one_pow, Real.toNNReal_one]
+  exact TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair_unit
+    (NormedSpace.norm_normalize h₁) (NormedSpace.norm_normalize h₂) ho
 
 end TruthMines.PhaseOverlap

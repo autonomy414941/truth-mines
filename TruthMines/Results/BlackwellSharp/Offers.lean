@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -106,7 +106,7 @@ theorem forward_info (b : J → I) (j : R → J) (c : I → D → Bool) :
     (by intro w; simp [a,result,outcome,flipOn]) (fun _ ↦ rfl)
     (by intro w; simp [a,col,forget,actions,g]) (fun _ ↦ rfl)
   apply le_of_mul_le_mul_left _ (mass_pos (Stage T (Rows I U V) (R × D) J))
-  rw [mass_avg,show (offer I U V).forward =
+  rw [Fintype.card_mul_expect,show (offer I U V).forward =
     ent (mass U) (mass V) / mass (Rows I U V) from rfl]
   refine Eq.trans_le ?_ hh
   unfold Stage SourceKeys

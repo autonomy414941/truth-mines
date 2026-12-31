@@ -17,3 +17,14 @@
   theorems directly.
 - [BelyiDivisors](BelyiDivisors.lean): divisor estimates used in the
   distribution bounds.
+
+- [IntegerBoxes](IntegerBoxes.lean): exact finite integer interval
+  membership and cardinality.
+- [BinaryForms](BinaryForms.lean): coprime rational representatives and
+  evaluation of Mathlib's homogeneous polynomial; [BinaryFormMetrics](BinaryFormMetrics.lean)
+  and [BinaryFormDirections](BinaryFormDirections.lean) give the existing
+  real height and transverse-direction bounds.
+- [BinaryFormResidues](BinaryFormResidues.lean) and [BinaryFormIntervals](BinaryFormIntervals.lean):
+  integral residue/content reduction and real interval counts.
+- [FiniteCounting](FiniteCounting.lean): the shared finite-subset covering,
+  product/image and dyadic bounds used in the twist estimates.

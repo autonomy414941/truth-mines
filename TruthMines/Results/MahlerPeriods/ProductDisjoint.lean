@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ProductField
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ProductField
 public import TruthMines.Results.MahlerPeriods.Subseries
 
 /-!
@@ -11,6 +11,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 open Core.NumberTheory.Transcendence
 

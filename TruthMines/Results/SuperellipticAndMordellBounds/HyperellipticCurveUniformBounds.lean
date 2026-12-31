@@ -59,6 +59,7 @@ open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 universe u

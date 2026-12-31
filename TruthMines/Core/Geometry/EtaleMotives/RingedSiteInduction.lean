@@ -38,7 +38,7 @@ abelian sheaf. In particular, no condition on the coefficient ring is needed.
 
 @[expose] public section
 open CategoryTheory CategoryTheory.Functor Limits Opposite Abelian
-open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.GlobalHKR
 universe u v w a b
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives
@@ -190,7 +190,7 @@ end TruthMines.Core.Geometry.EtaleMotives
 
 namespace TruthMines.Core.Geometry.EtaleMotives
 open Opposite CategoryTheory.Functor
-open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.GlobalHKR
 variable {D : Type u} [Category.{v} D] {J : GrothendieckTopology D}
 variable [HasSheafify J Ab.{w}] [J.WEqualsLocallyBijective Ab.{w}]
 variable (S : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

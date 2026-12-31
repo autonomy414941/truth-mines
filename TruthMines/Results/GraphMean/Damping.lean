@@ -14,9 +14,7 @@ namespace TruthMines.Results.GraphMean
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real AverageTrace
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}

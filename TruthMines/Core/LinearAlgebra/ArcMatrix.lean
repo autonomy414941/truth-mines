@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Vandermonde
 
 @[expose] public section
 
-namespace TruthMines.ArcMatrix
+namespace TruthMines.Core.LinearAlgebra.ArcMatrix
 
 open Finset Matrix
 
@@ -75,4 +75,4 @@ theorem minor_normalRationalCurve (x y : Fin m → F) (C : Row m b) (u : Fin m) 
   conv_rhs => rw [← C.val.map_orderEmbOfFin_univ C.property, prod_map]
   rfl
 
-end TruthMines.ArcMatrix
+end TruthMines.Core.LinearAlgebra.ArcMatrix

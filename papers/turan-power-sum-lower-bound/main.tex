@@ -1,0 +1,947 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\hypersetup{
+  pdftitle={An Unconditional Uniform Lower Bound R\_n >= 101/200 for Turan's Pure Power-Sum Constant},
+  pdfauthor={},
+  pdfsubject={11L03, 30C10, 26D05, 65G30, 03B35},
+  pdfkeywords={Turan power sum problem, Erdos problem 519, C42, Newton identities, discrete Gronwall inequality, interval arithmetic, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\SC}{\mathrm{SC}}
+\newcommand{\code}[1]{{\normalfont\ttfamily\nolinkurl{#1}}}
+\newcommand{\hash}[1]{{\normalfont\ttfamily\footnotesize\nolinkurl{#1}}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\textbf{An Unconditional Uniform Lower Bound $R_n \ge \frac{101}{200}$ for Tur\'an's Pure Power-Sum Constant}}
+\author{}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $n \ge 1$ and $z = (z_0,\dots,z_{n-1}) \in \C^n$, let $S_k(z) = \sum_{i=0}^{n-1} z_i^k$, $M(z) = \max_{1 \le k \le n} |S_k(z)|$, $R_n = \inf_{\max_i |z_i| = 1} M(z)$, and $C_{42} = \limsup_{n \to \infty} R_n$ (Tur\'an's First Main Problem; Erd\H{o}s Problem~\#519). We prove unconditionally that
+\[
+M(z) > \frac{101}{200} = 0.505
+\]
+for every $n \ge 1$ and every $z \in \C^n$ with $z_0 = 1$ (and hence every $z$ with $\max_i |z_i| = 1$). Consequently, $R_n \ge 101/200$ uniformly for all $n \ge 1$ and $C_{42} \ge 101/200$ (alongside $R_n \le 1$ and $C_{42} \le 1$). This improves Bir\'o's published bound $C_{42} > 1/2$~(2000), increases the excess above $1/2$ by $50.6\%$ over Du's Lean~4 bound $0.50332$~(December 2026), and surpasses Tiruviluamala's unrefereed Python-only bound $0.5043$~(December 2026) by $0.0007$ ($+16.3\%$ in excess above $1/2$).
+
+Our proof refines Bir\'o's first-escape and summed Newton-identity method at cosine threshold $r = 139/200$ via an $O(t^{3/2})$ harmonic bound on $1/k$, 4- and 3-band piecewise AM--GM moment envelopes with Pythagorean variance centering, a finite-$k$ Chebyshev--telescoping discrete Gronwall coherence bound on $h = |U_k|/V_k$, an exact Apollonius parameterization, three simultaneous complex disk inclusions for the $X$-weighted power-sum mean, and a three-disk Cauchy--Schwarz separation lemma with calculus-free algebraic unit-arc maximizers. The remaining compact parameter region is refuted by a $2^{36}$-scaled integer interval certificate (16 $u$-slices, 192 shard modules, 1{,}164 packed-stream sub-theorems, 400{,}031 inner leaves, 1.98\,MB) checked entirely inside the Lean~4.35.0 kernel via \code{decide +kernel}, with no \code{sorry}, no \code{native_decide}, and standard axioms only.
+\end{abstract}
+
+\begin{tcolorbox}[
+  colback=gray!5,
+  colframe=black!45,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fontupper=\footnotesize
+]
+\textbf{Authorship, AI Disclosure, and Verification Scope.}
+No human author is claimed for this manuscript (\code{humanUnderstanding: none}); the submitting contributor is Toru Tanaka, under CC~BY~4.0. The proof architecture, Lean~4 formalization, certificate design, and manuscript were produced by Gemini (Google), with independent cross-vendor auditing by Codex (OpenAI) and Muse (Muse). All six headline claims are machine-checked end to end in Lean~4.35.0 (Mathlib \code{56a00585}) with no \code{sorry}, no \code{native_decide}, and standard axioms only, pinned at commit \hash{e4fed412dee602b59870558fa36a14864855916f} (package tree SHA \hash{4909253b9f9b3229ed5601909c1ff9a595bc4906}; originally committed December~14, 2026 at \hash{c79bdfb8a11e7d5c9b3668d8d63f60f9d02d917d} and consolidated into \code{TruthMines/Results/TuranPowerSum} on December~28, 2026 at \hash{24c0c8b2490b7f1578da033dc30108b3be7c4b7d})~\cite{TruthMines2026}.
+\end{tcolorbox}
+
+\medskip
+\noindent\textbf{MSC 2020:} Primary 11L03; Secondary 30C10, 26D05, 65G30, 03B35.\\
+\textbf{Keywords:} Tur\'an's pure power-sum problem; Erd\H{o}s Problem \#519; summed Newton identities; discrete Gronwall inequality; Apollonius circle; interval arithmetic; Lean~4.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+In his monograph on the power-sum method~\cite{Turan1953,Turan1984}, P\'al Tur\'an posed the fundamental problem of determining how small the maximum modulus of the first $n$ pure power sums of $n$ complex numbers can be when the largest coordinate has unit modulus. For every integer $n \ge 1$ and every tuple $z = (z_0,\dots,z_{n-1}) \in \C^n$, write
+\[
+S_k(z) := \sum_{i=0}^{n-1} z_i^k \qquad (k \ge 1),
+\qquad
+M(z) := \max_{1 \le k \le n} |S_k(z)|.
+\]
+The $n$-th pure power-sum minimax constant and its asymptotic limit superior are
+\[
+R_n := \inf \bigl\{ M(z) : z \in \C^n,\; \max_{0 \le i < n} |z_i| = 1 \bigr\},
+\qquad
+C_{42} := \limsup_{n \to \infty} R_n.
+\]
+By homogeneity and permutation symmetry, any tuple $z \in \C^n$ with $\max_i |z_i| = 1$ can be rotated and reindexed so that $z_0 = 1$ without changing $M(z)$, while dropping the constraint $|z_i| \le 1$ only enlarges the feasible set; proving a strict lower bound $M(z) > q$ under the weaker hypothesis $z_0 = 1$ therefore yields both $M(z) > q$ for all $\max_i |z_i| = 1$ and $R_n \ge q$ for every $n \ge 1$. Erd\H{o}s asked whether $M(z)$ is bounded below by a positive absolute constant independent of $n$ whenever $z_0 = 1$ (Erd\H{o}s Problem~\#519~\cite{Erdos519}); the optimization of the asymptotic constant $C_{42}$ is catalogued as Constant~42a in Terence Tao's Optimization Problems project~\cite{TaoOpt42a}.
+
+Atkinson~\cite{Atkinson1961} resolved Erd\H{o}s's question by proving $R_n > 1/6$ for all $n \ge 1$, and later improved this to $R_n > \pi/8 \approx 0.39270$~\cite{Atkinson1969}. Bir\'o~\cite{Biro1994} reached the benchmark $R_n \ge 1/2$ and subsequently proved $R_n > c > 1/2$ uniformly for a computable constant $c$ whose numerical value was not made explicit~\cite{Biro2000lower}. On the upper-bound side, Cheer and Goldston~\cite{CheerGoldston1996} carried out numerical investigations for $n \le 55$ suggesting a limit below $0.7$, and Bir\'o~\cite{Biro2000upper} proved $C_{42} \le 5/6$ while reporting G.~Harcos's asymptotic construction $C_{42} \le 0.69368$. In late 2026 (as recorded on~\cite{TaoOpt42a} through December~31, 2026), a rapid sequence of unrefereed computational refinements sharpened both ends of the interval $[1/2, 0.69368]$: upper bounds fell through Bakeas ($0.68637$~\cite{Bakeas2026}) and Vatopoulos ($0.686360751$~\cite{Vatopoulos2026}) to Tiruviluamala ($0.68636074188$~\cite{Tiruviluamala2026ub}), while explicit lower bounds progressed from Pinho ($1/2 + 2^{-4096}$~\cite{Pinho2026lower}), Huang ($501/1000$~\cite{Huang2026}), Feng ($401/800$~\cite{Feng2026}), and Eriksson ($251/500$~\cite{Eriksson2026}) to Du's Lean~4 formalization ($12583/25000 = 0.50332$~\cite{Du2026}), Wright ($0.50391$~\cite{Wright2026lb}), and Tiruviluamala's unrefereed Python-only certificate ($5043/10000 = 0.5043$~\cite{Tiruviluamala2026lb}).
+
+In this paper we establish a new unconditional uniform lower bound $q = 101/200 = 0.505$, fully machine-checked end to end inside the Lean~4 kernel.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+The following six statements hold unconditionally (and are formally verified in \code{TruthMines.Results.TuranPowerSum.Solution}):
+\begin{enumerate}
+\item For every integer $n \ge 1$ and every $z = (z_0,\dots,z_{n-1}) \in \C^n$ with $z_0 = 1$,
+\[
+\max_{1 \le k \le n} \left| \sum_{i=0}^{n-1} z_i^k \right| > \frac{101}{200}.
+\]
+\item For every integer $n \ge 1$ and every $z = (z_0,\dots,z_{n-1}) \in \C^n$ with $\max_{0 \le i < n} |z_i| = 1$,
+\[
+\max_{1 \le k \le n} \left| \sum_{i=0}^{n-1} z_i^k \right| > \frac{101}{200}.
+\]
+\item For every integer $n \ge 1$, $R_n \ge \frac{101}{200}$.
+\item For every integer $n \ge 1$, $R_n \le 1$ (as witnessed by evaluating $M$ at $(1, 0, \dots, 0)$).
+\item $C_{42} = \limsup_{n \to \infty} R_n \ge \frac{101}{200}$.
+\item $C_{42} \le 1$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:history} places Theorem~\ref{thm:main} in historical context as of December~31, 2026. Our bound increases the excess $q - 1/2$ by $42/83 \approx +50.60\%$ over Du's verified Lean~4 bound ($0.50332$) and by $7/43 \approx +16.28\%$ over Tiruviluamala's highest unrefereed Python-only bound ($0.5043$), while maintaining complete end-to-end kernel verification from the complex-analytic definitions to the final contradiction. The Lean~4 formalization was originally committed to the repository on December~14, 2026 (\code{c79bdfb8}) and is pinned at commit \code{e4fed412}~\cite{TruthMines2026}.
+
+\begin{table}[htbp]
+\centering
+\caption{Progression of lower bounds on Tur\'an's pure power-sum constants $R_n$ and $C_{42}$ (with upper-bound context). Entries marked $*$ are unrefereed bounds without independent end-to-end formalization on~\cite{TaoOpt42a} as of December~31, 2026.}
+\label{tab:history}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llllX@{}}
+\toprule
+Lower bound & Decimal & Excess $q - \tfrac{1}{2}$ & Verification & Reference \\
+\midrule
+$1/6$ & $0.16667$ & --- & Published & Atkinson (1961)~\cite{Atkinson1961} \\
+$\pi/8$ & $0.39270$ & --- & Published & Atkinson (1969)~\cite{Atkinson1969} \\
+$1/2$ & $0.50000$ & $0$ & Published & Bir\'o (1994)~\cite{Biro1994} \\
+$> 1/2$ & $> 0.50000$ & $> 0$ (non-explicit) & Published & Bir\'o (2000)~\cite{Biro2000lower} \\
+$1/2 + 2^{-4096}\,{}^{*}$ & $0.50000\ldots$ & $2^{-4096}$ & Unrefereed / partial replay & Pinho (Nov 2026)~\cite{Pinho2026lower} \\
+$501/1000\,{}^{*}$ & $0.50100$ & $0.00100$ & Unrefereed (int / Arb) & Huang (Nov 2026)~\cite{Huang2026} \\
+$401/800\,{}^{*}$ & $0.50125$ & $0.00125$ & Unrefereed (int) & Feng (Dec 2026)~\cite{Feng2026} \\
+$251/500\,{}^{*}$ & $0.50200$ & $0.00200$ & Unrefereed (Lean box only) & Eriksson (Dec 2026)~\cite{Eriksson2026} \\
+$12583/25000$ & $0.50332$ & $0.00332$ & Unrefereed Lean~4 (replayed) & Du (Dec 2026)~\cite{Du2026} \\
+$0.50391\,{}^{*}$ & $0.50391$ & $0.00391$ & Unrefereed Python & Wright (Dec 2026)~\cite{Wright2026lb} \\
+$5043/10000\,{}^{*}$ & $0.50430$ & $0.00430$ & Unrefereed Python & Tiruviluamala (Dec 2026)~\cite{Tiruviluamala2026lb} \\
+\textbf{$\mathbf{101/200}$} & \textbf{$\mathbf{0.50500}$} & \textbf{$\mathbf{0.00500}$} & \textbf{End-to-end Lean~4 kernel} & \textbf{This work (Theorem~\ref{thm:main})} \\
+\midrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{{\emph{Best upper bounds on $C_{42}$:} $5/6$ (Bir\'o 2000), $0.69368$ (Harcos 2000)~\cite{Biro2000upper}; $0.686360751$ (Vatopoulos, replayed)~\cite{Vatopoulos2026}; $0.68636074188^{*}$~\cite{Tiruviluamala2026ub}.}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Overview of the Proof.}
+To prove Theorem~\ref{thm:main}(1), we argue by contradiction: fix $n \ge 1$ and $z \in \C^n$ with $z_0 = 1$ and $|S_\ell(z)| \le q := 101/200$ for every $1 \le \ell \le n$.
+\begin{itemize}
+\item Section~\ref{sec:newton} introduces the quotient polynomial $B(X) = \prod_{i=1}^{n-1}(1 - z_i X) = \sum_{j=0}^{n-1} b_j X^j$, its partial sums $C_j = \sum_{m=0}^j b_m$ and $U_\ell = \sum_{j=0}^{\ell-1} C_j$, and proves Bir\'o's two exact summed Newton identities relating $(b_j, C_j, U_\ell)$ to $S_\ell(z)$.
+\item Section~\ref{sec:escape} extracts the minimal first-escape index $k \in [2, n-1]$ at cosine threshold $r := 139/200$ where $\RePart(b_k \overline{C_{k-1}}) < r |b_k||C_{k-1}|$, proves monotonicity of $\delta_j = |C_j| - r \sum_{m=0}^j |b_m|$, bounds the escape width $t = |C_{k-1}|/\sum_{m=0}^{k-1}|b_m| - r < T_{\max} := 1839/250000$, introduces normalized defect-position coordinates $(u, w, \rho, v) \in [0,1]^4$, and derives both a coarse linear bound and a sharp $O(t^{3/2})$ upper bound on $1/k$ (improving the linear $O(t)$ estimate as $t \to 0$) via the harmonic integrating factor $c_{\mathrm{Harm}}(m) = \prod_{j=1}^{m}(1 + 2/(3j))$.
+\item Section~\ref{sec:moments} proves exact first- and second-moment summation-by-parts identities, Pythagorean variance centering, 4-band and 3-band piecewise AM--GM envelopes for the radial defect sums $L_1$ and $L_2$, two-sided second-moment contraction bounds on $m_2$, pre-escape coherence $|U_j| \ge c V_j$ at $c := 193/200$, and a finite-$k$ backward discrete Gronwall lower bound on $h = |U_k|/V_k$.
+\item Section~\ref{sec:disks} uses conjugation symmetry to assume $\ImPart(\delta_{\mathrm{esc}}) \ge 0$, parameterizes $\delta_{\mathrm{esc}}$ exactly over its Apollonius disk $(\zeta, u_{\mathrm{Re}}) \in [0,1] \times [-1,1]$, derives an outer-arc lower bound on $\RePart(y)$, proves that the $X$-weighted power-sum mean $m$ lies simultaneously inside three explicit complex disks (Disks~\code{2}, \code{1u}, and \code{1s}), and establishes the Three-Disk Cauchy--Schwarz Separation Lemma alongside calculus-free algebraic unit-arc maximizers.
+\item Section~\ref{sec:cert} describes the $2^{36}$-scaled directed-rounding interval evaluator, four $v$-complement root prunings confining $v \in [3/8, 5/8]$, and the 16 $u$-slices (192 shard modules, 1{,}164 packed-stream sub-theorems) verified inside the Lean~4 kernel by \code{decide +kernel}, yielding a contradiction and completing Theorem~\ref{thm:main}. Section~\ref{sec:audit} documents the Lean~4 module inventory, theorem mapping, and verification audit.
+\end{itemize}
+
+\section{Normalization and Bir\'o's Summed Newton Identities}
+\label{sec:newton}
+
+We first record the elementary reductions in Theorem~\ref{thm:main}. For any $n \ge 1$ and $z \in \C^n$ with $\max_{0 \le i < n} |z_i| = 1$, pick an index $i_0$ attaining $|z_{i_0}| = 1$, swap coordinates $0$ and $i_0$, and divide every coordinate by $z_{i_0}$. The resulting tuple $z'$ has $z'_0 = 1$ and $|S_k(z')| = |z_{i_0}^{-k} S_k(z)| = |S_k(z)|$ for every $k$, so $M(z') = M(z)$. Thus Theorem~\ref{thm:main}(1) immediately implies~(2), which implies $R_n \ge 101/200$ for all $n \ge 1$~(3) because the feasible set is nonempty: $e_0 = (1, 0, \dots, 0)$ satisfies $\max_i |(e_0)_i| = 1$ and $M(e_0) = 1$, proving~(4) as well. Since $101/200 \le R_n \le 1$ for every $n \ge 1$, the limit superior $C_{42} = \limsup_{n \to \infty} R_n$ satisfies $101/200 \le C_{42} \le 1$, proving~(5) and~(6).
+
+Fix $n \ge 1$ and $z = (z_0,\dots,z_{n-1}) \in \C^n$ with $z_0 = 1$. Consider the reciprocal generating polynomial
+\[
+P(X) := \prod_{i=0}^{n-1} (1 - z_i X) = (1 - X)\, B(X),
+\qquad
+B(X) := \prod_{i=1}^{n-1} (1 - z_i X) = \sum_{j=0}^{n-1} b_j X^j,
+\]
+where $b_j := [X^j] B(X) \in \C$ for all $j \in \N$. Thus $b_0 = 1$, $b_j = 0$ for all $j \ge n$, and $p_j := [X^j] P(X)$ satisfies $p_0 = 1$ and $p_j = b_j - b_{j-1}$ for all $j \ge 1$.
+
+\begin{definition}[Cumulative Sequences]
+For $j, \ell \in \N$, define
+\begin{align*}
+C_j &:= \sum_{m=0}^{j} b_m, & U_\ell &:= \sum_{j=0}^{\ell-1} C_j, \\
+a_j &:= |b_j|, & A_j &:= \sum_{m=0}^{j} a_m, & X_j &:= |C_j|, & V_\ell &:= \sum_{j=0}^{\ell-1} X_j,
+\end{align*}
+with empty sums equal to $0$. Thus $C_0 = 1$, $a_0 = A_0 = X_0 = 1$, $U_0 = V_0 = 0$, $U_1 = V_1 = 1$, $X_j \le A_j$, and $|U_\ell| \le V_\ell$.
+\end{definition}
+
+Differentiating $\log P(X)$ gives $-P'(X)/P(X) = \sum_{m \ge 1} S_m(z) X^{m-1}$. Matching coefficients yields Bir\'o's two exact summed Newton identities~\cite{Biro1994,Biro2000lower}.
+
+\begin{proposition}[First Summed Newton Identity; \code{biro_newton_first}]
+\label{prop:newton1}
+For every integer $\ell \ge 1$,
+\begin{equation}
+\label{eq:newton1}
+C_{\ell-1} - \ell b_\ell = \sum_{j=0}^{\ell-1} b_j S_{\ell - j}(z).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Comparing the coefficient of $X^{\ell-1}$ in $-P'(X) = P(X) \sum_{m \ge 1} S_m(z) X^{m-1}$ gives the classical Newton identity
+\[
+-\ell p_\ell = \sum_{r=0}^{\ell-1} p_r S_{\ell - r}(z) \qquad (\ell \ge 1).
+\]
+Summing this identity over $m = 1, \dots, \ell$ and substituting $p_m = b_m - b_{m-1}$ telescopes the left-hand side:
+\[
+\sum_{m=1}^{\ell} (-m p_m) = \sum_{m=1}^{\ell} m (b_{m-1} - b_m) = \sum_{j=0}^{\ell-1} b_j - \ell b_\ell = C_{\ell-1} - \ell b_\ell.
+\]
+On the right-hand side, changing the order of summation by $d = m - r$ gives
+\[
+\sum_{m=1}^{\ell} \sum_{r=0}^{m-1} p_r S_{m-r}(z)
+= \sum_{d=1}^{\ell} S_d(z) \sum_{r=0}^{\ell - d} p_r
+= \sum_{d=1}^{\ell} S_d(z) b_{\ell - d}
+= \sum_{j=0}^{\ell-1} b_j S_{\ell - j}(z),
+\]
+because $\sum_{r=0}^{j} p_r = b_0 + \sum_{r=1}^{j} (b_r - b_{r-1}) = b_j$.
+\end{proof}
+
+\begin{proposition}[Second Summed Newton Identity; \code{biro_newton_second}]
+\label{prop:newton2}
+For every integer $\ell \ge 1$,
+\begin{equation}
+\label{eq:newton2}
+2 U_\ell - \ell C_\ell = \sum_{j=0}^{\ell-1} C_j S_{\ell - j}(z).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Sum~\eqref{eq:newton1} over $m = 1, \dots, \ell$. Using $b_m = C_m - C_{m-1}$ for $m \ge 1$, the left-hand side telescopes to
+\[
+\sum_{m=1}^{\ell} (C_{m-1} - m b_m)
+= \sum_{m=1}^{\ell} C_{m-1} - \sum_{m=1}^{\ell} m(C_m - C_{m-1})
+= 2 \sum_{j=0}^{\ell-1} C_j - \ell C_\ell
+= 2 U_\ell - \ell C_\ell.
+\]
+On the right-hand side, reindexing by $d = m - j$ yields
+\[
+\sum_{m=1}^{\ell} \sum_{j=0}^{m-1} b_j S_{m-j}(z)
+= \sum_{d=1}^{\ell} S_d(z) \sum_{j=0}^{\ell - d} b_j
+= \sum_{d=1}^{\ell} S_d(z) C_{\ell - d}
+= \sum_{j=0}^{\ell-1} C_j S_{\ell - j}(z). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Triangle-Inequality Bounds; \code{norm_N1_le}, \code{norm_N2_le}]
+\label{cor:newton-bounds}
+If $|S_\ell(z)| \le q$ for all $1 \le \ell \le n$, then for every $1 \le \ell \le n$,
+\begin{equation}
+\label{eq:newton-norms}
+|C_{\ell-1} - \ell b_\ell| \le q A_{\ell-1}
+\qquad\text{and}\qquad
+|2 U_\ell - \ell C_\ell| \le q V_\ell.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Immediate from Propositions~\ref{prop:newton1} and~\ref{prop:newton2} by the triangle inequality, since $1 \le \ell - j \le n$ whenever $0 \le j < \ell \le n$.
+\end{proof}
+
+\section{First-Escape Extraction, Defect Coordinates, and Sublinear \texorpdfstring{$1/k$}{1/k} Decay}
+\label{sec:escape}
+
+From now on we fix the exact rational parameters
+\begin{equation}
+\label{eq:params}
+q := \frac{101}{200} = 0.505, \quad
+r := \frac{139}{200} = 0.695, \quad
+c := \frac{193}{200} = 0.965, \quad
+T_{\max} := \frac{1839}{250000} = 0.007356,
+\end{equation}
+together with the derived exact rational constants
+\begin{align*}
+\xi &:= \frac{q^2 / r^2 - (1 - r^2)}{2} = \frac{8{,}501{,}041}{1{,}545{,}680{,}000} \approx 0.00549987, \\
+\kappa &:= \frac{q^2 (1 + r)}{r^2} = \frac{3{,}458{,}139}{3{,}864{,}200} \approx 0.89491719, \\
+P_0 &:= q^2 - r^2 (1 - r^2) = \frac{8{,}501{,}041}{1{,}600{,}000{,}000} \approx 0.00531315.
+\end{align*}
+All rational gates used in the analytic arguments hold with explicit rational margin (verified by \code{norm_num} in \code{EscapeAndGrowth.lean}):
+\begin{align}
+q^2 &< 4 c^2 (1 - c^2), & q^2 &< (r + T_{\max})^2 (1 - r^2), \label{eq:gates12} \\
+P_0 &\le (1 - r)^2, & P_0 &\le \bigl(\tfrac{2}{3} - r^2\bigr)^2, \qquad \frac{1}{\tfrac{2}{3} - r^2} \le \frac{11}{2}, \qquad \frac{11}{36} + \frac{q^2}{4 c} \le \frac{2}{5}. \label{eq:gates34}
+\end{align}
+
+Assume for contradiction that $z \in \C^n$ ($n \ge 1$) satisfies $z_0 = 1$ and $|S_\ell(z)| \le q$ for all $1 \le \ell \le n$. Define the alignment deficit and step alignment excess
+\[
+\delta_j := X_j - r A_j \quad (j \ge 0), \qquad
+\eta_j := \frac{\RePart(b_j \overline{C_{j-1}})}{X_{j-1}} - r a_j \quad (j \ge 1,\; X_{j-1} > 0),
+\]
+with $\delta_0 = 1 - r = 61/200 > 0$.
+
+\begin{theorem}[First-Escape Extraction; \code{nonempty_escapeData}]
+\label{thm:escape}
+Under $z_0 = 1$ and $|S_\ell(z)| \le q$ ($1 \le \ell \le n$), there exists a minimal index $k \in \{2, \dots, n-1\}$ such that:
+\begin{enumerate}
+\item For every $1 \le j < k$, $X_{j-1} > 0$ and $\RePart(b_j \overline{C_{j-1}}) \ge r a_j X_{j-1}$ (so $\eta_j \ge 0$), while at $j = k$,
+\[
+0 < \RePart(b_k \overline{C_{k-1}}) < r a_k X_{k-1}.
+\]
+\item For every $1 \le j < k$, $X_j \ge X_{j-1} + r a_j + \eta_j \ge X_{j-1} > 0$, hence $\delta_j - \delta_{j-1} \ge \eta_j \ge 0$ and $\delta_j \ge \delta_0 = 1 - r > 0$.
+\item Defining $A := A_{k-1}$, $X := X_{k-1}$, $s := X/A$, and $t := s - r$, we have
+\begin{equation}
+\label{eq:t-bounds}
+0 < \frac{1 - r}{A} \le t < T_{\max}, \qquad r < s < r + T_{\max}.
+\end{equation}
+\item For every $1 \le j < k$, the radial step deviations satisfy both
+\begin{align}
+\frac{(j a_j - r X_{j-1})^2}{X_{j-1}} &\le 2 \xi X_{j-1} - \kappa \delta_{j-1} + 2 j \eta_j, \label{eq:radial-R1} \\
+(j a_j - r X_{j-1})^2 &\le P_0 A_{j-1}^2 + 2 X_{j-1} j \eta_j. \label{eq:radial-direct}
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Consider the finite set $E := \{j \in \{1,\dots,n\} : \RePart(b_j \overline{C_{j-1}}) < r a_j X_{j-1}\}$. For any $u, v \in \C$ with $|u| > 0$,
+\[
+|u + v| \ge \frac{\RePart((u + v)\overline{u})}{|u|} = |u| + \frac{\RePart(v\overline{u})}{|u|}.
+\]
+If $E$ were empty, induction over $j = 1, \dots, n-1$ would yield $X_j \ge X_{j-1} + r a_j + \eta_j \ge r A_j + (1-r) > 0$ for all $j \le n-1$, so $X_{n-1} \ge r A_{n-1} + (1-r) > q A_{n-1}$ (as $q < r$). Yet $b_n = 0$, so Corollary~\ref{cor:newton-bounds} at $\ell = n$ forces $X_{n-1} = |C_{n-1} - n b_n| \le q A_{n-1}$, a contradiction. Thus $E \neq \emptyset$; let $k = \min E$.
+
+Since $b_n = 0$, $\RePart(b_n \overline{C_{n-1}}) = 0 = r a_n X_{n-1}$, so $n \notin E$ and hence $k \le n - 1$. At $j = 1$, $C_0 = 1$ and $|1 - b_1| \le q$ imply $(1 - \RePart b_1)^2 + (\ImPart b_1)^2 \le q^2$, whence $\RePart(b_1) \ge 1 - q > 0$ and
+\[
+\RePart(b_1)^2 - r^2 |b_1|^2
+= (1 - r^2) \RePart(b_1)^2 - r^2 (\ImPart b_1)^2
+\ge (1 - r^2) \RePart(b_1)^2 - r^2\bigl(q^2 - (1 - \RePart b_1)^2\bigr).
+\]
+Completing the square in $\RePart(b_1)$ shows the right-hand side equals $(\RePart b_1 - r^2)^2 + r^2(1 - r^2 - q^2) > 0$ (since $1 - r^2 = 0.516975 > 0.255025 = q^2$). Hence $\RePart(b_1) > r a_1 = r a_1 X_0$, so $1 \notin E$ and $k \ge 2$.
+
+Minimality of $k$ implies $\eta_j \ge 0$ and $X_j \ge X_{j-1} + r a_j + \eta_j$ for all $1 \le j < k$, giving~(2) and $t = \delta_{k-1}/A \ge (1-r)/A > 0$. At $j = k$, expanding $|C_{k-1} - k b_k|^2 \le q^2 A^2$ and using $\RePart(b_k \overline{C_{k-1}}) < r a_k X_{k-1}$ gives
+\begin{equation}
+\label{eq:escape-sq}
+q^2 A^2 \ge X^2 - 2 k \RePart(b_k \overline{C_{k-1}}) + k^2 a_k^2
+> (k a_k - r X)^2 + (1 - r^2) X^2 \ge (1 - r^2) X^2.
+\end{equation}
+Dividing by $A^2$ gives $(1 - r^2) s^2 < q^2 < (r + T_{\max})^2 (1 - r^2)$ by~\eqref{eq:gates12}, so $s < r + T_{\max}$ and $t < T_{\max}$. If $\RePart(b_k \overline{C_{k-1}}) \le 0$, then $|C_{k-1} - k b_k|^2 \ge X^2 > r^2 A^2 > q^2 A^2$, impossible; hence $\RePart(b_k \overline{C_{k-1}}) > 0$.
+
+For $1 \le j < k$, substituting $\RePart(b_j \overline{C_{j-1}}) = (r a_j + \eta_j) X_{j-1}$ into $|C_{j-1} - j b_j|^2 \le q^2 A_{j-1}^2$ gives
+\begin{equation}
+\label{eq:step-exact}
+(j a_j - r X_{j-1})^2 \le q^2 A_{j-1}^2 - (1 - r^2) X_{j-1}^2 + 2 X_{j-1} j \eta_j.
+\end{equation}
+Using $X_{j-1} \ge r A_{j-1}$ yields~\eqref{eq:radial-direct}. Writing $A_{j-1} = (X_{j-1} - \delta_{j-1})/r$ and noting that $X_{j-1} \le A_{j-1}$ implies $\delta_{j-1} \le (1-r) X_{j-1}$ (so $2 X_{j-1} - \delta_{j-1} \ge (1+r) X_{j-1}$), we obtain
+\[
+A_{j-1}^2 = \frac{X_{j-1}^2 - (2 X_{j-1} - \delta_{j-1})\delta_{j-1}}{r^2}
+\le \frac{X_{j-1}^2 - (1+r) X_{j-1} \delta_{j-1}}{r^2}.
+\]
+Substituting this into~\eqref{eq:step-exact} and dividing by $X_{j-1} > 0$ yields~\eqref{eq:radial-R1}.
+\end{proof}
+
+\begin{definition}[Normalized Defect-Position Coordinates]
+\label{def:coords}
+At the first-escape index $k$, set $W := \sum_{j=0}^{k-1} A_j$, $V := V_k = \sum_{j=0}^{k-1} X_j$, $V_- := \sum_{j=1}^{k-1} X_{j-1} = V - X$, and define
+\[
+v := \frac{V}{k A}, \qquad v_- := \frac{V_-}{k A} = v - \frac{s}{k}, \qquad
+d_V := \frac{V - r W}{k A} = \frac{1}{k A} \sum_{j=0}^{k-1} \delta_j,
+\]
+together with the excess above the initial deficit $(1 - r)/A$:
+\[
+e := t - \frac{1 - r}{A} \ge 0, \qquad d_{V,\mathrm{eff}} := d_V - \frac{1 - r}{A} \ge 0.
+\]
+(Since $1 - r = \delta_0 \le \delta_j \le \delta_{k-1} = t A$ and $0 < X_j \le X = s A$ for all $0 \le j < k$ by Theorem~\ref{thm:escape}(2), averaging over $0 \le j < k$ yields $(1-r)/A \le d_V \le t$, hence $0 \le d_{V,\mathrm{eff}} \le e$, and $0 < v \le s \le 1$.) Define the four normalized outer coordinates $(u, w, \rho, v) \in [0, 1]^4$ by
+\[
+u := \frac{t}{T_{\max}} \in (0, 1), \qquad
+w := \frac{e}{t} \in [0, 1), \qquad
+\rho := \begin{cases} d_{V,\mathrm{eff}}/e & \text{if } e > 0, \\ 0 & \text{if } e = 0, \end{cases} \in [0, 1],
+\]
+and $v \in (0, s] \subset (0, 1]$.
+\end{definition}
+
+Because $\delta_j - \delta_{j-1} \ge \eta_j \ge 0$ for $1 \le j < k$ and $\delta_0 = 1 - r$, telescoping gives the three weighted $\eta$-sum bounds (\code{eta_weighted_sums_w}):
+\begin{align}
+\sum_{j=1}^{k-1} \eta_j &\le \sum_{j=1}^{k-1}(\delta_j - \delta_{j-1}) = \delta_{k-1} - \delta_0 = e A, \label{eq:eta0} \\
+\sum_{j=1}^{k-1} (k - j) \eta_j &\le \sum_{j=1}^{k-1} (k - j)(\delta_j - \delta_{j-1}) = \sum_{j=0}^{k-1} (\delta_j - \delta_0) = k A\, d_{V,\mathrm{eff}} = k A\, \rho e, \label{eq:eta-rev} \\
+\sum_{j=1}^{k-1} j \eta_j &\le \sum_{j=1}^{k-1} j(\delta_j - \delta_{j-1}) = k \delta_{k-1} - \sum_{j=0}^{k-1} \delta_j = k A (t - d_V) = k A (1 - \rho) e. \label{eq:eta-fwd}
+\end{align}
+Thus $(1 - w)t = (1-r)/A$ isolates the initial deficit while $e = w t$, $d_{V,\mathrm{eff}} = \rho e$, and $t - d_V = (1 - \rho) e$ encode the total size and center of mass of the pre-escape angular slack.
+
+\begin{theorem}[Linear and Sublinear $1/k$ Bounds; \code{inv_k_le_coarse_w}, \code{inv_k_le_sublinear_w}]
+\label{thm:invk}
+At the first-escape index $k$,
+\begin{equation}
+\label{eq:invk-coarse}
+\frac{1}{k} \le \frac{(1 - w)t}{1 - r} + \frac{100}{61}\, e.
+\end{equation}
+Moreover, whenever $1 - \frac{397}{65}\, e > 0$, setting
+\[
+Q := \frac{\frac{(1 - w)t}{1 - r} + \frac{3}{2} r t + \frac{60}{13}\, d_{V,\mathrm{eff}}}{1 - \frac{397}{65}\, e},
+\]
+we have the sublinear bound
+\begin{equation}
+\label{eq:invk-sublinear}
+\frac{1}{k} \le \left(\frac{4}{3}\, Q\right)^{3/2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:invk-coarse}, Gate~$P_0 \le (1-r)^2$ in~\eqref{eq:gates34} and $X_{j-1} \le A_{j-1}$ allow completing the square on the right-hand side of~\eqref{eq:radial-direct}:
+\[
+(j a_j - r X_{j-1})^2 \le (1 - r)^2 A_{j-1}^2 + 2 A_{j-1} j \eta_j
+\le \left((1 - r) A_{j-1} + \frac{j \eta_j}{1 - r}\right)^2.
+\]
+Taking square roots and using $r X_{j-1} + (1 - r) A_{j-1} \le A_{j-1}$ and $1/(1-r) = 200/61$ gives $j a_j - A_{j-1} \le \frac{200}{61} j \eta_j$. Since $A_j = A_{j-1} + a_j$ and $j + 1 \ge 2$ for $j \ge 1$,
+\[
+\frac{A_j}{j + 1} - \frac{A_{j-1}}{j}
+= \frac{j a_j - A_{j-1}}{j(j + 1)}
+\le \frac{200}{61(j + 1)} \eta_j
+\le \frac{100}{61} \eta_j.
+\]
+Summing over $1 \le j < k$ telescopes to $\frac{A}{k} - 1 \le \frac{100}{61}\sum_{j=1}^{k-1} \eta_j \le \frac{100}{61} e A$ by~\eqref{eq:eta0}. Dividing by $A$ and substituting $1/A = (1 - w)t/(1 - r)$ yields~\eqref{eq:invk-coarse}.
+
+For~\eqref{eq:invk-sublinear}, introduce the $\alpha_0 = 2/3$ harmonic integrating factor
+\[
+c_{\mathrm{Harm}}(m) := \prod_{i=1}^{m} \left(1 + \frac{2}{3 i}\right) \qquad (m \ge 0).
+\]
+Set $M_* := \frac{2}{3} - r^2 > 0$. By~\eqref{eq:gates34}, $P_0 \le M_*^2$ and $1/M_* \le 11/2$. Completing the square in~\eqref{eq:radial-direct} as above gives $j a_j - r X_{j-1} \le M_* A_{j-1} + j \eta_j / M_*$. Since $r X_{j-1} + M_* A_{j-1} = \frac{2}{3} A_{j-1} + r \delta_{j-1} \le \frac{2}{3} A_{j-1} + r t A$, we obtain
+\[
+j a_j - \frac{2}{3} A_{j-1} \le r t A + \frac{11}{2} j \eta_j \qquad (1 \le j < k).
+\]
+Using the exact identities
+\[
+\frac{A_j}{c_{\mathrm{Harm}}(j)} - \frac{A_{j-1}}{c_{\mathrm{Harm}}(j-1)} = \frac{j a_j - \frac{2}{3} A_{j-1}}{j\, c_{\mathrm{Harm}}(j)},
+\qquad
+\frac{1}{j\, c_{\mathrm{Harm}}(j)} = \frac{3}{2}\left(\frac{1}{c_{\mathrm{Harm}}(j-1)} - \frac{1}{c_{\mathrm{Harm}}(j)}\right),
+\]
+summing over $1 \le j < k$ telescopes to
+\begin{equation}
+\label{eq:charm-tel}
+\frac{A}{c_{\mathrm{Harm}}(k - 1)} - 1 \le \frac{3}{2} r t A \left(1 - \frac{1}{c_{\mathrm{Harm}}(k-1)}\right) + \sum_{j=1}^{k-1} \frac{11/2}{c_{\mathrm{Harm}}(j)}\, \eta_j.
+\end{equation}
+We next majorize the weights $(11/2)/c_{\mathrm{Harm}}(j)$ for $1 \le j < k$ by
+\begin{equation}
+\label{eq:charm-wt}
+\frac{11/2}{c_{\mathrm{Harm}}(j)} \le \frac{60}{13}\left(1 - \frac{j}{k}\right) + \frac{397/65}{c_{\mathrm{Harm}}(k-1)}.
+\end{equation}
+For $j = 1$, $c_{\mathrm{Harm}}(1) = 5/3$, so the left-hand side is $33/10$; this holds directly for $k = 2$ ($\frac{30}{13} + \frac{397}{65}\cdot\frac{3}{5} = \frac{1941}{325} > \frac{33}{10}$) and $k = 3$ ($c_{\mathrm{Harm}}(2) = 20/9$, $\frac{40}{13} + \frac{397}{65}\cdot\frac{9}{20} = \frac{7573}{1300} > \frac{33}{10}$), and follows from $\frac{60}{13}(1 - 1/k) \ge \frac{45}{13} > \frac{33}{10}$ for $k \ge 4$. For $2 \le j < k$, notice that for every $i \ge 1$,
+\[
+\left(\frac{3i+2}{3i}\right)^3 \le \left(\frac{3i+2}{3i-1}\right)^2
+\quad\Longleftrightarrow\quad
+(3i+2)(3i-1)^2 \le 27 i^3
+\quad\Longleftrightarrow\quad
+0 \le 9 i - 2,
+\]
+so induction on $m \ge j$ yields
+\begin{equation}
+\label{eq:charm-quot}
+\left(\frac{c_{\mathrm{Harm}}(m)}{c_{\mathrm{Harm}}(j)}\right)^3 \le \left(\frac{3 m + 2}{3 j + 2}\right)^2 \qquad (0 \le j \le m).
+\end{equation}
+Similarly, $c_{\mathrm{Harm}}(m)^3/(m+1)^2$ is nondecreasing in $m \ge 1$ because $(3m+5)^3(m+1)^2 - (3m+3)^3(m+2)^2 = (m+1)^2(9m+17) = 9m^3 + 35m^2 + 43m + 17 > 0$, giving $c_{\mathrm{Harm}}(k-1)^3 \ge c_{\mathrm{Harm}}(2)^3 (k/3)^2 = \frac{8000}{6561} k^2$ for $k \ge 3$. Setting $\varrho := c_{\mathrm{Harm}}(k-1)/c_{\mathrm{Harm}}(j) \ge 1$,~\eqref{eq:charm-quot} at $m = k - 1$ implies $\varrho^3 (j/k)^2 \le ((3k-1)j/((3j+2)k))^2 < 1$, hence $k^2 \ge j^2 \varrho^3 \ge 4 \varrho^3$ (as $j \ge 2$) and thus $c_{\mathrm{Harm}}(k-1)^3 \ge \frac{32000}{6561}\varrho^3 > \bigl(\frac{8}{5}\varrho\bigr)^3$ (since $\frac{512}{125} < \frac{32000}{6561}$), i.e., $c_{\mathrm{Harm}}(k-1) \ge \frac{8}{5}\varrho$. If $\varrho > 3$, then $(j/k)^2 \le \varrho^{-3} < 1/27 < (1/5)^2$ and $c_{\mathrm{Harm}}(j) \ge c_{\mathrm{Harm}}(2) = 20/9$, so $\frac{11/2}{c_{\mathrm{Harm}}(j)} \le \frac{99}{40} < \frac{48}{13} \le \frac{60}{13}(1 - j/k)$. If $1 \le \varrho \le 3$, then $1 - j/k \ge (1 - (j/k)^2)/2 \ge (\varrho^3 - 1)/(2\varrho^3)$, so multiplying by $c_{\mathrm{Harm}}(k-1)$ and using $c_{\mathrm{Harm}}(k-1) \ge \frac{8}{5}\varrho$ reduces~\eqref{eq:charm-wt} to the exact polynomial identity
+\[
+235 \varrho^3 - 794 \varrho^2 + 480 = -235(\varrho - 1)(\varrho + 1)(3 - \varrho) - \frac{(178\varrho - 235)^2 + 24875}{356} \le 0.
+\]
+Combining~\eqref{eq:charm-tel}, \eqref{eq:charm-wt}, \eqref{eq:eta0}, and~\eqref{eq:eta-rev} yields
+\[
+\frac{A}{c_{\mathrm{Harm}}(k-1)} \left(1 - \frac{397}{65} e\right)
+\le 1 + \frac{3}{2} r t A + \frac{60}{13} d_{V,\mathrm{eff}} A,
+\]
+and dividing by $A(1 - \frac{397}{65}e) > 0$ with $1/A = (1 - w)t/(1 - r)$ gives $1/c_{\mathrm{Harm}}(k-1) \le Q$. Finally, setting $j = 0$ and $m = k - 1$ in~\eqref{eq:charm-quot} yields $c_{\mathrm{Harm}}(k-1)^3 \le \bigl(\frac{3k-1}{2}\bigr)^2 \le \bigl(\frac{4}{3}\bigr)^3 k^2$ (since $\frac{9}{4} < \frac{64}{27}$), whence $(1/k)^2 \le ((4/3)/c_{\mathrm{Harm}}(k-1))^3 \le ((4/3)Q)^3$ and~\eqref{eq:invk-sublinear} follows.
+\end{proof}
+
+\section{Moment Identities, Piecewise AM--GM Envelopes, and Discrete Gronwall Coherence}
+\label{sec:moments}
+
+Define the first and second weighted moments of $(a_j, A_j, X_j)$ over $0 \le j < k$:
+\begin{align*}
+M &:= \sum_{j=0}^{k-1} j a_j, & M_2 &:= \sum_{j=0}^{k-1} j^2 a_j, &
+W^{(1)} &:= \sum_{j=0}^{k-1} j A_j, & V^{(1)} &:= \sum_{j=0}^{k-1} j X_j,
+\end{align*}
+and $V^{(1)}_- := \sum_{j=1}^{k-1} j X_{j-1}$, together with their normalized counterparts
+\[
+m_1 := \frac{M}{k A}, \qquad m_2 := \frac{M_2}{k^2 A}, \qquad
+v_1 := \frac{V^{(1)}}{k^2 A}, \qquad d_{V_1} := \frac{V^{(1)} - r W^{(1)}}{k^2 A},
+\]
+the mean-shift slopes $\gamma := m_1 / v = M / V$ and $\gamma_M := m_1 / v_- = M / V_-$, and the radial defect moments
+\begin{align*}
+L_1 &:= \frac{1}{k A} \sum_{j=1}^{k-1} |j a_j - r X_{j-1}|, &
+L_2 &:= \frac{1}{k^2 A} \sum_{j=1}^{k-1} j |j a_j - r X_{j-1}|, \\
+R_1 &:= \frac{1}{k A} \sum_{j=1}^{k-1} \frac{(j a_j - r X_{j-1})^2}{X_{j-1}}, &
+\tau &:= m_1 - r v = 1 + \frac{d_V}{r} - \left(r + \frac{1}{r}\right) v.
+\end{align*}
+
+\begin{proposition}[Summation-by-Parts, Pythagorean Centering, and Moment Bounds]
+\label{prop:moments}
+At the first-escape index $k$, the following identities and inequalities hold:
+\begin{enumerate}
+\item (\code{W_add_M}, \code{M2_W1_W_eq}) Exact summation by parts:
+\begin{equation}
+\label{eq:sbp}
+W + M = k A, \qquad M_2 + 2 W^{(1)} + W = k^2 A.
+\end{equation}
+In particular $m_1 = (r + d_V - v)/r$, $|\tau| \le r s/k + L_1$, and $m_1^2 \le m_2 \le m_1$.
+\item (\code{R1Sum_le}, \code{pythagorean_centered_R1}) The normalized radial variance satisfies
+\begin{align}
+R_1 &\le 2 \xi v + 2(1 - \rho)e - \kappa \max\bigl(0,\, d_V - t/k\bigr), \label{eq:R1-ub} \\
+\frac{1}{k A}\sum_{j=1}^{k-1} \frac{(j a_j - \gamma_M X_{j-1})^2}{X_{j-1}} &= R_1 - (\gamma_M - r)^2 v_-. \label{eq:pyth}
+\end{align}
+\item (\code{dV1_bounds}, \code{v1_le}, \code{abs_m2_sub_rv1_le}, \code{L2_le_cs}, \code{m2_bounds_of_b2}) The first moment $v_1$ and defect $d_{V_1}$ satisfy $0 \le d_{V_1} \le \min(t/2, d_V)$,
+\[
+0 \le v_1 \le \frac{r}{2}(1 - m_2) + d_{V_1},
+\qquad
+|m_2 - r v_1| \le \frac{r(s - v)}{k} + L_2,
+\]
+with Cauchy--Schwarz bound $L_2 \le \sqrt{v_1\bigl(2\xi v_1 + 2(1-\rho)e\bigr)}$. Moreover, whenever $|m_2 - r v_1| \le b_2$,
+\begin{equation}
+\label{eq:m2-contraction}
+\frac{r^2}{2 + r^2}\left(1 - \frac{1}{k}\right) - \frac{2}{2 + r^2} b_2
+\le m_2 \le
+\frac{r^2}{2 + r^2} + \frac{2}{2 + r^2}\bigl(r\, d_{V_1} + b_2\bigr).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Both identities in~\eqref{eq:sbp} follow by finite induction on $k$ using $A_j = A_{j-1} + a_j$, and substituting $r W = V - k A d_V$ into $W + M = k A$ gives $m_1 = (r + d_V - v)/r$, whence $\tau = m_1 - r v = 1 + d_V/r - (r + 1/r)v$. Since $M - r V_- = \sum_{j=1}^{k-1}(j a_j - r X_{j-1})$ and $v - v_- = s/k$, the triangle inequality gives $|\tau| \le r s/k + L_1$. Cauchy--Schwarz yields $M^2 = (\sum j a_j)^2 \le (\sum a_j)(\sum j^2 a_j) = A M_2$, so $m_1^2 \le m_2$, while $j^2 \le k j$ gives $m_2 \le m_1$.
+
+Summing~\eqref{eq:radial-R1} over $1 \le j < k$ and substituting $V_- \le V$, \eqref{eq:eta-fwd}, and $\sum_{j=1}^{k-1} \delta_{j-1} = k A(d_V - t/k) \ge k A \max(0, d_V - t/k)$ gives~\eqref{eq:R1-ub}. Expanding $(j a_j - r X_{j-1})^2 = ((j a_j - \gamma_M X_{j-1}) + (\gamma_M - r) X_{j-1})^2$ and noting that $\sum_{j=1}^{k-1} (j a_j - \gamma_M X_{j-1}) = M - \gamma_M V_- = 0$ proves~\eqref{eq:pyth}.
+
+For~(3), writing $V^{(1)} - r W^{(1)} = \sum_{j=0}^{k-1} j \delta_j$ with $0 \le \delta_j \le t A$ and $2\sum_{j=0}^{k-1} j = k(k-1) \le k^2$ gives $0 \le d_{V_1} \le \min(t/2, d_V)$. Substituting $r W^{(1)} = V^{(1)} - k^2 A d_{V_1}$ into $M_2 + 2 W^{(1)} + W = k^2 A$ and dividing by $k^2 A$ yields
+\[
+m_2 + \frac{2}{r}(v_1 - d_{V_1}) + \frac{W}{k^2 A} = 1.
+\]
+Dropping $W \ge 0$ gives $v_1 \le \frac{r}{2}(1 - m_2) + d_{V_1}$. By finite induction on $k$, $V^{(1)} - V^{(1)}_- = k X - V = k A(s - v)$ (\code{V1_sub_V1m_eq}), so $m_2 - r v_1 = \frac{1}{k^2 A}\sum_{j=1}^{k-1} j(j a_j - r X_{j-1}) - \frac{r(s-v)}{k}$ yields $|m_2 - r v_1| \le r(s - v)/k + L_2$. Applying Cauchy--Schwarz with weights $j X_{j-1} > 0$, $V^{(1)}_- \le V^{(1)}$ (by $X_{j-1} \le X_j$), \eqref{eq:radial-R1}, and~\eqref{eq:eta-fwd} bounds $L_2 \le \sqrt{v_1(2\xi v_1 + 2(1-\rho)e)}$. Finally, rearranging the moment identity as
+\[
+\left(1 + \frac{2}{r^2}\right) m_2 = 1 - \frac{W}{k^2 A} + \frac{2}{r} d_{V_1} + \frac{2}{r^2}(m_2 - r v_1),
+\]
+multiplying by $\frac{r^2}{2 + r^2}$, and applying $0 \le \frac{W}{k^2 A} \le \frac{1}{k}$ (since $W \le k A$), $d_{V_1} \ge 0$, and $|m_2 - r v_1| \le b_2$ yields both inequalities in~\eqref{eq:m2-contraction}.
+\end{proof}
+
+To bound $L_1$ and $L_2$ much more sharply than raw Cauchy--Schwarz $L_1 \le \sqrt{v R_1}$, we exploit the fact that the weight $j$ in~\eqref{eq:radial-R1} increases linearly with $j/k$ while $X_{j-1} \le s A$ is uniformly bounded. Partitioning $\{1,\dots,k-1\}$ into four bands by $j/k$ (cutoffs $3/5, 17/20, 19/20, 1$) for $L_1$ and three bands (cutoffs $13/20, 22/25, 1$) for $L_2$, and applying the pointwise AM--GM bound $|d| \le \frac{\lambda_b}{2} x + \frac{1}{2 \lambda_b} \frac{d^2}{x}$ with band-dependent multipliers $\lambda_0 \le \lambda_1 \le \lambda_2 \le \lambda_3$ yields two piecewise-linear envelopes verified in \code{MomentsAndGronwall.lean}.
+
+\begin{proposition}[Multi-Band Piecewise AM--GM Envelopes; \code{L1_le_amgm4}, \code{L2_le_amgm3}]
+\label{prop:amgm}
+\leavevmode
+\begin{enumerate}
+\item For any $\mu_g \ge 0$, $\nu_g > 0$, $0 < \lambda_0 \le \lambda_1 \le \lambda_2 \le \lambda_3$, and $\phi_0 \le \phi_1 \le \phi_2 \le \phi_3$ with $\xi/\lambda_b + \lambda_b/2 \le \phi_b$ ($0 \le b \le 3$) satisfying
+\[
+3 \le \lambda_0(2\mu_g + 3\nu_g), \quad
+17 \le \lambda_1(3\mu_g + 17\nu_g), \quad
+19 \le \lambda_2(\mu_g + 19\nu_g), \quad
+1 \le \lambda_3 \nu_g,
+\]
+we have
+\begin{align}
+L_1 &\le \mu_g d_{V,\mathrm{eff}} + \nu_g (1 - \rho)e + \phi_0 v
++ (\phi_1 - \phi_0)\min\bigl(v, \tfrac{2}{5}s\bigr)
++ (\phi_2 - \phi_1)\min\bigl(v, \tfrac{3}{20}s\bigr) \nonumber \\
+&\quad + (\phi_3 - \phi_2)\min\bigl(v, \tfrac{1}{20}s\bigr)
+- \frac{\kappa}{2 \lambda_3}\max\bigl(0,\, d_V - t/k\bigr). \label{eq:L1-amgm4}
+\end{align}
+\item For any $\mu_g \ge 0$, $\nu_g > 0$, $0 < \lambda_0 \le \lambda_1 \le \lambda_2$, and $\phi_0 \le \phi_1 \le \phi_2$ with $\xi/\lambda_b + \lambda_b/2 \le \phi_b$ ($b = 0,1,2$) satisfying
+\[
+169 \le 20 \lambda_0(7\mu_g + 13\nu_g), \qquad
+484 \le 25 \lambda_1(3\mu_g + 22\nu_g), \qquad
+1 \le \lambda_2 \nu_g,
+\]
+we have
+\begin{equation}
+\label{eq:L2-amgm3}
+L_2 \le \mu_g d_{V,\mathrm{eff}} + \nu_g (1 - \rho)e + \phi_0 v_1
++ (\phi_1 - \phi_0)\min\bigl(v_1, \tfrac{7}{20}s\bigr)
++ (\phi_2 - \phi_1)\min\bigl(v_1, \tfrac{3}{25}s\bigr).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $1 \le j < k$ and any $\lambda > 0$, combining $|j a_j - r X_{j-1}| \le \frac{\lambda}{2} X_{j-1} + \frac{1}{2\lambda}\frac{(j a_j - r X_{j-1})^2}{X_{j-1}}$ with~\eqref{eq:radial-R1} gives
+\[
+|j a_j - r X_{j-1}| \le \left(\frac{\xi}{\lambda} + \frac{\lambda}{2}\right) X_{j-1} + \frac{j}{\lambda} \eta_j - \frac{\kappa}{2 \lambda} \delta_{j-1}.
+\]
+Choosing $\lambda = \lambda_b$ on the $b$-th band $(0, \theta_0], (\theta_0, \theta_1], (\theta_1, \theta_2], (\theta_2, 1)$ for $j/k$ (cutoffs $3/5, 17/20, 19/20$ for $L_1$), the function $f_b(x) := \mu_g(1 - x) + \nu_g x - x/\lambda_b$ is affine in $x = j/k$; since $f_b(0) = \mu_g \ge 0$ and the compatibility inequalities state precisely $f_b(\theta_b) \ge 0$ (with $f_3(1) = \nu_g - 1/\lambda_3 \ge 0$), $f_b(x) \ge 0$ throughout $[0, \theta_b]$ and hence $\frac{j}{\lambda_b} \le \mu_g(k - j) + \nu_g j$ throughout band~$b$. For $L_2$ (cutoffs $13/20, 22/25$), $g_b(x) := \mu_g(1 - x) + \nu_g x - x^2/\lambda_b$ is concave in $x = j/k$ with $g_b(0) = \mu_g \ge 0$, and the three compatibility inequalities state $g_0(13/20) \ge 0$, $g_1(22/25) \ge 0$, and $g_2(1) \ge 0$ (using $j^2 \le k j$ on the top band), giving $\frac{j^2}{\lambda_b} \le k(\mu_g(k-j) + \nu_g j)$ throughout band~$b$. Meanwhile, for any cutoff $\theta \in (0, 1)$, the number of integers $j \in \{1,\dots,k-1\}$ with $j > \theta k$ is at most $(1 - \theta)k$ (\code{sum_filter_gt_band_le}), so $\sum_{j > \theta k} X_{j-1} \le \min(V, (1-\theta)k s A)$ and $\sum_{j > \theta k} j X_{j-1} \le \min(V^{(1)}, (1-\theta) k^2 s A)$. Summing by layers using $\phi_b - \phi_{b-1} \ge 0$, $\lambda_b \le \lambda_3$, \eqref{eq:eta-rev}, and~\eqref{eq:eta-fwd} establishes~\eqref{eq:L1-amgm4} and~\eqref{eq:L2-amgm3}.
+\end{proof}
+
+We now turn to the coherence ratio $h := |U_k|/V_k \in (0, 1]$. By~\eqref{eq:gates12}, $q^2 < 4 c^2 (1 - c^2)$ at $c = 193/200$, and by~\eqref{eq:gates34}, $\frac{11}{36} + \frac{q^2}{4c} \le \frac{2}{5}$. Define the exact rational Gronwall coefficients
+\begin{align*}
+\mathrm{coef}_X &:= \frac{1}{6} - \frac{\frac{11}{36} - \frac{q^2}{4}}{1 + r^2} = \frac{7{,}735}{2{,}135{,}556} \approx 0.00362201, \\
+\mathrm{coef}_{SB} &:= \frac{1}{6} - \mathrm{coef}_X = \frac{348{,}191}{2{,}135{,}556} \approx 0.16304466.
+\end{align*}
+
+\begin{theorem}[Pre-Escape Coherence and Finite-$k$ Discrete Gronwall Bound; \code{coherence_prefix}, \code{one_sub_h_le_gronwall}]
+\label{thm:gronwall}
+For every $1 \le m \le k$, $|U_m| \ge c V_m$ (so $h \ge c = 193/200$). Furthermore, setting $V_{\mathrm{eff}} := \frac{5}{3} v$,
+\begin{equation}
+\label{eq:gronwall}
+1 - h \le \frac{5}{3}\,\mathrm{coef}_X + \frac{\mathrm{coef}_{SB}}{v} \left(d_{V,\mathrm{eff}} + r \sqrt{2 V_{\mathrm{eff}} (\xi V_{\mathrm{eff}} + d_{V,\mathrm{eff}})}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First we prove $|U_m| \ge c V_m$ by induction on $m \in \{1,\dots,k\}$. For $m = 1$, $|U_1| = 1 = V_1 > c V_1$. Suppose $1 \le m < k$ and $|U_m| \ge c V_m$. Write $U_{m+1} = U_m + C_m$ and set $y_m := \RePart(C_m \overline{U_m}) / (X_m |U_m|) \in [-1, 1]$. By Corollary~\ref{cor:newton-bounds} at $\ell = m$, $|2 U_m - m C_m|^2 \le q^2 V_m^2$, which expands to
+\[
+(m X_m - 2 |U_m| y_m)^2 + 4 |U_m|^2 (1 - y_m^2) \le q^2 V_m^2.
+\]
+Hence $1 - y_m^2 \le \frac{q^2}{4(|U_m|/V_m)^2} \le \frac{q^2}{4 c^2} < 1 - c^2$ by~\eqref{eq:gates12}. Moreover, if $y_m \le 0$ then $|2 U_m - m C_m|^2 = 4|U_m|^2 + m^2 X_m^2 - 4 m |U_m| X_m y_m \ge 4|U_m|^2 \ge 4 c^2 V_m^2 > q^2 V_m^2$ (since $2c = 1.93 > 0.505 = q$), a contradiction; hence $y_m > 0$ and thus $y_m > c$. Therefore
+\[
+|U_{m+1}| \ge \frac{\RePart((U_m + C_m)\overline{U_m})}{|U_m|} = |U_m| + y_m X_m \ge c V_m + c X_m = c V_{m+1},
+\]
+completing the induction.
+
+For~\eqref{eq:gronwall}, define the angular coherence deficit $D_m := V_m - |U_m| \ge 0$ ($1 \le m \le k$), so $D_1 = 0$, $1 - h = D_k / V_k$, and $0 \le D_m \le (1 - c) V_m = \frac{7}{200} V_m$ for all $1 \le m \le k$. For each $1 \le m < k$, expanding $|2 U_m - m C_m|^2 \le q^2 V_m^2$ gives $2 \RePart(U_m \overline{C_m}) \ge (4|U_m|^2 + m^2 X_m^2 - q^2 V_m^2)/(2m)$, and substituting this into $|U_{m+1}|^2 = |U_m|^2 + X_m^2 + 2 \RePart(U_m \overline{C_m})$ yields
+\[
+|U_{m+1}|^2 \ge |U_m|^2\left(1 + \frac{2}{m}\right) + X_m^2\left(1 + \frac{m}{2}\right) - \frac{q^2 V_m^2}{2 m} =: R_{\mathrm{lb}}.
+\]
+Set $L := |U_m| + \frac{5}{6} X_m - \frac{2}{5 m} D_m + \bigl(\frac{11}{36} - \frac{q^2}{4}\bigr)\frac{V_m}{m}$. If $L \le 0$ then $|U_{m+1}| \ge L$ trivially; if $L > 0$, set $\mathcal{A}_m := m(18 m + 11)/18 > 0$ and $\mathcal{B}_m := (45 q^2 V_m + 17 V_m - 180 m |U_m| - 72 |U_m|)/54$. Substituting $|U_m| = V_m - D_m$ at $q = 101/200$ yields the exact rational sum-of-squares identity (\code{one_sub_h_le_gronwall} in \code{MomentsAndGronwall.lean}):
+\begin{align*}
+4 \mathcal{A}_m \bigl(2 m (R_{\mathrm{lb}} - L^2)\bigr)
+&= (2 \mathcal{A}_m X_m + \mathcal{B}_m)^2
+  + m^2 D_m\Bigl(\tfrac{44191}{90000} V_m - \tfrac{68}{45} D_m\Bigr) \\
+&\quad + (m - 1)\Bigl(\tfrac{245999027519}{259200000000} V_m^2
+  + D_m\bigl(\tfrac{284573}{112500} V_m - \tfrac{968}{225} D_m\bigr)\Bigr) \\
+&\quad + \tfrac{3525082557}{259200000000} V_m^2
+  + D_m\Bigl(\tfrac{632764}{112500} V_m - \tfrac{1544}{225} D_m\Bigr).
+\end{align*}
+Since $m \ge 1$ and $0 \le D_m \le \frac{7}{200} V_m$, each of the three linear differences in $V_m$ and $D_m$ is nonnegative ($\frac{44191}{90000} > \frac{68}{45}\cdot\frac{7}{200}$, $\frac{284573}{112500} > \frac{968}{225}\cdot\frac{7}{200}$, and $\frac{632764}{112500} > \frac{1544}{225}\cdot\frac{7}{200}$), whence $R_{\mathrm{lb}} \ge L^2$ and $|U_{m+1}| \ge L$. Writing $D_{m+1} = V_m + X_m - |U_{m+1}| \le V_m + X_m - L$ yields the exact signed linear step recurrence
+\begin{align}
+D_{m+1} - \left(1 + \frac{2}{5 m}\right) D_m
+&\le \frac{1}{6} X_m - \left(\frac{11}{36} - \frac{q^2}{4}\right)\frac{V_m}{m} \nonumber \\
+&= \mathrm{coef}_X X_m + \frac{\mathrm{coef}_{SB}}{m}\bigl(m X_m - (1 + r^2) V_m\bigr) \qquad (1 \le m < k). \label{eq:gronwall-step}
+\end{align}
+By finite induction on $m \ge 1$ using $\delta_i - \delta_{i-1} = (X_i - X_{i-1}) - r a_i$ and $V_{i+1} = V_i + X_i$, one checks the exact identity
+\begin{equation}
+\label{eq:Xm-id}
+m X_m - (1 + r^2) V_m = \sum_{i=1}^{m} i (\delta_i - \delta_{i-1}) + r \sum_{i=1}^{m} (i a_i - r X_{i-1}).
+\end{equation}
+Introduce the backward discrete Gronwall integrating factor
+\[
+\widehat{g}_k(i) := \prod_{m=i}^{k-1} \left(1 + \frac{2}{5 m}\right) \qquad (1 \le i \le k),
+\]
+so $\widehat{g}_k(k) = 1$ and $\widehat{g}_k(m) = (1 + \frac{2}{5m}) \widehat{g}_k(m+1)$. Multiplying~\eqref{eq:gronwall-step} by $\widehat{g}_k(m+1)$, substituting~\eqref{eq:Xm-id}, telescoping over $1 \le m < k$ (with $D_1 = 0$), and swapping the double sums yields
+\begin{align*}
+D_k &\le \mathrm{coef}_X \sum_{m=1}^{k-1} \widehat{g}_k(m+1) X_m \\
+&\quad + \mathrm{coef}_{SB} \left(\sum_{i=1}^{k-1} i w_G(i)\, (\delta_i - \delta_{i-1}) + r \sum_{i=1}^{k-1} w_G(i)\, (i a_i - r X_{i-1})\right),
+\end{align*}
+where the tail weights satisfy (\code{sum_gHat_div_eq})
+\[
+w_G(i) := \sum_{m=i}^{k-1} \frac{\widehat{g}_k(m+1)}{m} = \frac{5}{2}\bigl(\widehat{g}_k(i) - 1\bigr) > 0 \qquad (1 \le i < k).
+\]
+For every $1 \le m < k$, $\widehat{g}_k(m) = (1 + \frac{2}{5m})\widehat{g}_k(m+1)$ rearranges to the exact telescoping identity (\code{sum_gHat_succ_eq_and_le})
+\[
+\frac{3}{5}\widehat{g}_k(m+1) + \bigl(\widehat{g}_k(m) - \widehat{g}_k(m+1)\bigr)
+= m\,\widehat{g}_k(m+1) - (m - 1)\,\widehat{g}_k(m).
+\]
+Summing over $m = 1, \dots, k - 1$ gives $\frac{3}{5}\sum_{m=1}^{k-1}\widehat{g}_k(m+1) = (k - 1) - (\widehat{g}_k(1) - 1) \le k - 1$ (since every factor $1 + \frac{2}{5m} \ge 1$ implies $\widehat{g}_k(1) \ge 1$), hence
+\[
+\sum_{i=1}^{k-1} w_G(i) = \sum_{m=1}^{k-1} \widehat{g}_k(m+1) \le \frac{5}{3}(k - 1).
+\]
+Furthermore, backward induction on $k - i$ gives $i w_G(i) \le k - i$ for $1 \le i \le k$ (\code{gHat_mul_sub_le}), since $i w_G(i) = 1 + \frac{5i+2}{5(i+1)} (i+1) w_G(i+1) \le 1 + (k - i - 1) = k - i$. We now bound the three sums:
+\begin{itemize}
+\item Since $X_m$ is nondecreasing and $\widehat{g}_k(m+1)$ is nonincreasing on $\{1,\dots,k-1\}$, Chebyshev's sum inequality (\code{chebyshev_sum_Ico}) yields $\sum_{m=1}^{k-1} \widehat{g}_k(m+1) X_m \le \frac{5}{3} \sum_{m=1}^{k-1} X_m \le \frac{5}{3} V_k$.
+\item Since $\delta_i - \delta_{i-1} \ge 0$ and $i w_G(i) \le k - i$, telescoping gives
+\[
+\sum_{i=1}^{k-1} i w_G(i)\, (\delta_i - \delta_{i-1})
+\le \sum_{i=1}^{k-1} (k - i)(\delta_i - \delta_{i-1})
+= \sum_{j=0}^{k-1} (\delta_j - \delta_0) = k A\, d_{V,\mathrm{eff}}.
+\]
+\item Since $w_G(i)$ is nonincreasing and $X_{i-1}$ is nondecreasing, Chebyshev's sum inequality gives $\sum_{i=1}^{k-1} w_G(i) X_{i-1} \le \frac{5}{3} V_- \le k A V_{\mathrm{eff}}$. By~\eqref{eq:radial-R1}, $i w_G(i) \le k - i$, and~\eqref{eq:eta-rev},
+\[
+\sum_{i=1}^{k-1} w_G(i) \frac{(i a_i - r X_{i-1})^2}{X_{i-1}}
+\le 2 \xi \sum_{i=1}^{k-1} w_G(i) X_{i-1} + 2 \sum_{i=1}^{k-1} (k - i) \eta_i
+\le 2 k A (\xi V_{\mathrm{eff}} + d_{V,\mathrm{eff}}).
+\]
+Applying weighted Cauchy--Schwarz (\code{weighted_cs_div_sq}, derived from \code{TruthMines.Core.weighted_sum_sq_le}) with positive weights $w_G(i) X_{i-1}$ gives
+\[
+\sum_{i=1}^{k-1} w_G(i)\, (i a_i - r X_{i-1})
+\le k A \sqrt{2 V_{\mathrm{eff}} (\xi V_{\mathrm{eff}} + d_{V,\mathrm{eff}})}.
+\]
+\end{itemize}
+Combining the three bounds and dividing by $V_k = k A v$ gives~\eqref{eq:gronwall}.
+\end{proof}
+
+\section{Apollonius Parameterization and Three-Disk Separation}
+\label{sec:disks}
+
+At the first-escape index $k$, write the unit directions of $C_{k-1}$ and $U_k$ as
+\[
+x_0 := \frac{C_{k-1}}{X_{k-1}}, \qquad p := \frac{U_k}{|U_k|}, \qquad y := x_0 \overline{p} \in S^1,
+\]
+and define the normalized escape invariants
+\[
+R := \frac{s}{v} = \frac{k X}{V}, \qquad
+P := q^2 - (1 - r^2) s^2 > 0, \qquad
+\delta_{\mathrm{esc}} := \frac{(C_{k-1} - k b_k) \overline{x_0}}{A}, \qquad
+\mu := \frac{\delta_{\mathrm{esc}}}{r}.
+\]
+Note that replacing $z$ by its complex conjugate $\overline{z}$ conjugates $b_j, C_j, U_\ell, x_0, \delta_{\mathrm{esc}}$ while leaving all moduli, $k$, $s, t, v, h, R, P$ invariant (\code{exists_escapeData_im_nonneg}); without loss of generality we assume $\ImPart(\delta_{\mathrm{esc}}) \ge 0$.
+
+\begin{lemma}[Apollonius Circle Parameterization and Outer-Arc Bound; \code{apollonius_param}, \code{four_h_R_re_yUnit_ge}]
+\label{lem:apollonius}
+Assume $\ImPart(\delta_{\mathrm{esc}}) \ge 0$.
+\begin{enumerate}
+\item There exist $\zeta \in [0, 1]$ and $u_{\mathrm{Re}} \in [-1, 1]$ such that
+\begin{align}
+q^2 - |\delta_{\mathrm{esc}}|^2 &= (1 - \zeta^2) P, \label{eq:apoll-norm} \\
+\RePart(\delta_{\mathrm{esc}}) &= (1 - r^2) s + u_{\mathrm{Re}}\, r \zeta \sqrt{P}, \label{eq:apoll-re} \\
+\ImPart(\delta_{\mathrm{esc}}) &= \sqrt{(1 - r^2)\bigl(r s - u_{\mathrm{Re}} \zeta \sqrt{P}\bigr)^2 + (1 - u_{\mathrm{Re}}^2) \zeta^2 P}. \label{eq:apoll-im}
+\end{align}
+\item The unit complex number $y = x_0 \overline{p}$ satisfies the real-part lower bound
+\begin{equation}
+\label{eq:rey-lb}
+4 h R\, \RePart(y) \ge 4 h^2 + R^2 - \left(q + \frac{(1 - q) R}{k}\right)^2.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\beta := k b_k \overline{x_0}/A$, so $\delta_{\mathrm{esc}} = s - \beta$ with $|\delta_{\mathrm{esc}}| \le q$ by Corollary~\ref{cor:newton-bounds} and $0 < \RePart(\beta) < r |\beta|$ by Theorem~\ref{thm:escape}(1). In particular,
+\[
+|\delta_{\mathrm{esc}}|^2 = s^2 - 2 s \RePart(\beta) + |\beta|^2
+\ge s^2 - 2 r s |\beta| + |\beta|^2 = (|\beta| - r s)^2 + (1 - r^2) s^2,
+\]
+so $(|\beta| - r s)^2 \le |\delta_{\mathrm{esc}}|^2 - (1 - r^2) s^2 \le q^2 - (1 - r^2) s^2 = P$. Define $\zeta \in [0, 1]$ by $\zeta^2 := (|\delta_{\mathrm{esc}}|^2 - (1 - r^2) s^2)/P$, which immediately gives~\eqref{eq:apoll-norm} and $\bigl||\beta| - r s\bigr| \le \zeta \sqrt{P}$. Writing $w_\beta := s - \RePart(\delta_{\mathrm{esc}}) = \RePart(\beta)$, the inequality $\RePart(\beta) < r |\beta|$ together with $|\delta_{\mathrm{esc}}|^2 = (s - w_\beta)^2 + \ImPart(\delta_{\mathrm{esc}})^2$ confines $w_\beta - r^2 s$ to $[-r \zeta \sqrt{P}, r \zeta \sqrt{P}]$: indeed, $(w_\beta - r^2 s)^2 \le r^2 \zeta^2 P$ follows from $(s - w_\beta)^2 \le |\delta_{\mathrm{esc}}|^2 = (1 - r^2) s^2 + \zeta^2 P$ and $w_\beta < r |\beta|$ via
+\[
+|\delta_{\mathrm{esc}}|^2 - (s - w_\beta)^2 = \ImPart(\beta)^2 = |\beta|^2 - w_\beta^2 > \frac{1 - r^2}{r^2} w_\beta^2,
+\]
+which rearranges to $(w_\beta - r^2 s)^2 < r^2(|\delta_{\mathrm{esc}}|^2 - (1 - r^2)s^2) = r^2 \zeta^2 P$. Setting $u_{\mathrm{Re}} := (r^2 s - w_\beta)/(r \zeta \sqrt{P}) \in [-1, 1]$ (or $0$ if $\zeta = 0$) gives~\eqref{eq:apoll-re}, and~\eqref{eq:apoll-im} is an exact algebraic identity from $\ImPart(\delta_{\mathrm{esc}}) = \sqrt{|\delta_{\mathrm{esc}}|^2 - \RePart(\delta_{\mathrm{esc}})^2} \ge 0$.
+
+For~\eqref{eq:rey-lb}, apply Proposition~\ref{prop:newton2} at $\ell = k - 1 \ge 1$ and substitute $U_k = U_{k-1} + C_{k-1}$:
+\[
+2 U_k - k C_{k-1} = \bigl(2 U_{k-1} - (k - 1) C_{k-1}\bigr) + C_{k-1}
+= \sum_{j=0}^{k-2} C_j S_{k - 1 - j}(z) + C_{k-1}.
+\]
+By the triangle inequality and $V_{k-1} = V_k - X_{k-1}$,
+\[
+|2 U_k - k C_{k-1}| \le q V_{k-1} + X_{k-1} = q V_k + (1 - q) X_{k-1}.
+\]
+Multiplying $2 U_k - k C_{k-1}$ by $\overline{p}/V_k$ yields $|2 h - R y| \le q + (1 - q) X_{k-1}/V_k = q + (1 - q) R / k$. Squaring both sides and expanding $|2 h - R y|^2 = 4 h^2 + R^2 - 4 h R \RePart(y)$ gives~\eqref{eq:rey-lb}.
+\end{proof}
+
+Now consider the $X$-weighted power-sum mean
+\[
+m := \frac{1}{V_k} \sum_{j=0}^{k-1} X_j S_{k - j}(z) \in \C.
+\]
+By the triangle inequality, $|m| \le q$. The heart of the contradiction is that the two summed Newton identities~\eqref{eq:newton1} and~\eqref{eq:newton2} at $\ell = k$ force $m$ to lie simultaneously inside \emph{three} explicit complex disks whose centers depend on $(\mu, h, R, y, \gamma, \gamma_M)$, with Disks~\code{2} and~\code{1s} carrying variance radii that shrink as $\sqrt{q^2 - |m|^2}$.
+
+\begin{theorem}[Simultaneous Three-Disk Inclusions; \code{disk2_bound}, \code{disk1u_bound}, \code{disk1s_bound}, \code{disk1s_gam_bound}]
+\label{thm:three-disks}
+Let $\Delta_{\mathrm{var}} := \max\bigl(0,\, m_2 - v^2 |R - h y|^2\bigr)$. Then $|m| \le q$ and:
+\begin{enumerate}
+\item \textbf{Disk~\code{2}} (from~\eqref{eq:newton2} at $\ell = k$):
+\begin{equation}
+\label{eq:disk2}
+\left| m - \left(2 - \frac{R}{h} y\right) \right|
+\le \frac{r s + \sqrt{P}}{k v h} + \frac{\sqrt{1 - h^2}}{h} \sqrt{q^2 - |m|^2}.
+\end{equation}
+\item \textbf{Disk~\code{1u}} (unshifted first-Newton disk from~\eqref{eq:newton1} at $\ell = k$):
+\begin{equation}
+\label{eq:disk1u}
+\bigl| m - \mu(R - h y) \bigr|
+\le \frac{\sqrt{(q^2 - |\delta_{\mathrm{esc}}|^2)\,\Delta_{\mathrm{var}}}}{r v} + \frac{q(r/k + L_1)}{r v}.
+\end{equation}
+\item \textbf{Disk~\code{1s}} (shifted first-Newton disks, $\gamma_M$- and $\gamma$-forms):
+\begin{align}
+\left| m - \frac{r}{\gamma_M} \mu(R - h y) \right|
+&\le \frac{\sqrt{(q^2 - |\delta_{\mathrm{esc}}|^2)\,\Delta_{\mathrm{var}}}}{\gamma_M v}
++ \frac{s q}{k v} \nonumber \\
+&\quad + \frac{\sqrt{\max\bigl(0, R_1 - (\gamma_M - r)^2 v_-\bigr)/v}}{\gamma_M} \sqrt{q^2 - |m|^2}, \label{eq:disk1s} \\
+\left| m - \frac{r}{\gamma} \mu(R - h y) \right|
+&\le \frac{\sqrt{(q^2 - |\delta_{\mathrm{esc}}|^2)\,\Delta_{\mathrm{var}}}}{\gamma v}
++ \frac{s q}{k v}\left(1 + \frac{|R - h y|}{\gamma}\right) \nonumber \\
+&\quad + \frac{\sqrt{\max\bigl(0, R_1 - (\tau + r s/k)^2/v\bigr)/v}}{\gamma} \sqrt{q^2 - |m|^2}. \label{eq:disk1s-gam}
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We use two complex weighted Cauchy--Schwarz and variance lemmas (\code{complex_weighted_cs_norm_sq}, \code{complex_nonneg_weighted_cs_norm_sq}, and \code{complex_weighted_variance_eq} in \code{DiskSeparation.lean}): for any strictly positive weights $w_j > 0$ with $W_{\mathrm{tot}} = \sum w_j > 0$ and complex numbers $\alpha_j, \sigma_j$ with $|\sigma_j| \le q$ and mean $\bar{\sigma} = W_{\mathrm{tot}}^{-1} \sum w_j \sigma_j$,
+\begin{equation}
+\label{eq:var-cs}
+\left| \sum_j (\alpha_j - \lambda w_j) \sigma_j - \bar{\sigma} \sum_j (\alpha_j - \lambda w_j) \right|
+\le \sqrt{W_{\mathrm{tot}} (q^2 - |\bar{\sigma}|^2)}\, \sqrt{\sum_j \frac{|\alpha_j - \lambda w_j|^2}{w_j}},
+\end{equation}
+because $\sum w_j |\sigma_j - \bar{\sigma}|^2 = \sum w_j |\sigma_j|^2 - W_{\mathrm{tot}} |\bar{\sigma}|^2 \le W_{\mathrm{tot}} (q^2 - |\bar{\sigma}|^2)$. (When working with the nonnegative weights $a_j \ge 0$ below, Cauchy--Schwarz is applied directly without dividing by $a_j$.)
+
+For~\eqref{eq:disk2}, divide~\eqref{eq:newton2} at $\ell = k$ by $V_k$ and apply $\overline{p}$:
+\[
+2 h - R y - \frac{k b_k \overline{p}}{V_k}
+= \frac{1}{V_k} \sum_{j=0}^{k-1} C_j \overline{p}\, S_{k-j}(z)
+= h m + \frac{1}{V_k} \sum_{j=0}^{k-1} (C_j \overline{p} - h X_j) (S_{k-j}(z) - m),
+\]
+since $\sum_{j=0}^{k-1} (C_j \overline{p} - h X_j) = U_k \overline{p} - h V_k = 0$. Now $\sum_{j=0}^{k-1} |C_j \overline{p} - h X_j|^2 / X_j = (1 - h^2) V_k$ by orthogonality, and $|k b_k| \le (r s + \sqrt{P}) A$ from~\eqref{eq:escape-sq}. Applying~\eqref{eq:var-cs} and dividing by $h > 0$ gives~\eqref{eq:disk2}.
+
+For~\eqref{eq:disk1u}--\eqref{eq:disk1s-gam}, define the unit phases $u_j := b_j / a_j \in S^1$ if $b_j \neq 0$ and $u_j := 1$ if $b_j = 0$, so that $a_j u_j = b_j$ and $\overline{u_j} u_j = 1$. In $L^2(\{0,\dots,k-1\}, a_j)$ (total weight $\sum_{j=0}^{k-1} a_j = A$), consider the two sequences
+\[
+Z_j := u_j S_{k - j}(z), \qquad W_j := j \overline{u_j}.
+\]
+By Proposition~\ref{prop:newton1} at $\ell = k$, the $a_j$-weighted mean of $Z_j$ is
+\[
+\bar{Z} = \frac{1}{A}\sum_{j=0}^{k-1} b_j S_{k-j}(z) = \frac{C_{k-1} - k b_k}{A} = x_0 \delta_{\mathrm{esc}},
+\]
+and $|Z_j| = |S_{k-j}(z)| \le q$, so $\sum_{j=0}^{k-1} a_j |Z_j - \bar{Z}|^2 \le A (q^2 - |\delta_{\mathrm{esc}}|^2)$. By summation by parts, the $a_j$-weighted mean of $W_j$ is
+\[
+\bar{W} = \frac{1}{A}\sum_{j=0}^{k-1} j \overline{b_j} = \frac{k \overline{C_{k-1}} - \overline{U_k}}{A} = k v \bigl(R \overline{x_0} - h \overline{p}\bigr),
+\]
+with variance $\sum_{j=0}^{k-1} a_j |W_j - \bar{W}|^2 = M_2 - A |\bar{W}|^2 = k^2 A \bigl(m_2 - v^2 |R - h y|^2\bigr) \le k^2 A\, \Delta_{\mathrm{var}}$. Since $\sum_{j=0}^{k-1} a_j W_j Z_j = \sum_{j=0}^{k-1} j a_j S_{k-j}(z)$ and $A \bar{W} \bar{Z} = V \delta_{\mathrm{esc}} (R \overline{x_0} x_0 - h x_0 \overline{p}) = r V \mu (R - h y)$, Cauchy--Schwarz on $\sum_{j=0}^{k-1} a_j (W_j - \bar{W})(Z_j - \bar{Z})$ yields (\code{weighted_b_powerSum_bound})
+\begin{equation}
+\label{eq:b-proj}
+\left| \sum_{j=0}^{k-1} j a_j S_{k - j}(z) - r V \mu (R - h y) \right|
+\le k A \sqrt{(q^2 - |\delta_{\mathrm{esc}}|^2)\,\Delta_{\mathrm{var}}}.
+\end{equation}
+On the other hand, because $X_j \ge X_{j-1}$ for all $1 \le j < k$ (Theorem~\ref{thm:escape}(2)), the index shift telescopes in modulus (\code{sum_X_shift_diff_le}):
+\begin{align*}
+\left| V m - \sum_{j=1}^{k-1} X_{j-1} S_{k-j}(z) \right|
+&= \left| X_0 S_k(z) + \sum_{j=1}^{k-1} (X_j - X_{j-1}) S_{k-j}(z) \right| \\
+&\le q \left( X_0 + \sum_{j=1}^{k-1}(X_j - X_{j-1}) \right) = q s A.
+\end{align*}
+Decomposing $r V \bigl(m - \mu(R - h y)\bigr)$ into $r \bigl(V m - \sum_{j=1}^{k-1} X_{j-1} S_{k-j}\bigr) - \sum_{j=1}^{k-1}(j a_j - r X_{j-1}) S_{k-j} + \bigl(\sum_{j=0}^{k-1} j a_j S_{k-j} - r V \mu(R - h y)\bigr)$ and bounding the first two terms by $r q s A + k A q L_1 \le k A q(r/k + L_1)$ (using $s \le 1$) and the third by~\eqref{eq:b-proj}, then dividing by $r V = r k A v$, yields~\eqref{eq:disk1u}. For~\eqref{eq:disk1s}, replace $r$ by $\gamma_M = M / V_-$: since $\sum_{j=1}^{k-1}(j a_j - \gamma_M X_{j-1}) = 0$, we may center $S_{k-j}$ around $m$ as $\sum_{j=1}^{k-1}(j a_j - \gamma_M X_{j-1}) S_{k-j} = \sum_{j=1}^{k-1}(j a_j - \gamma_M X_{j-1})(S_{k-j} - m)$. By Cauchy--Schwarz with strictly positive weights $X_{j-1} > 0$, monotonicity $X_{j-1} \le X_j$ implies
+\[
+\sum_{j=1}^{k-1} X_{j-1} |S_{k-j} - m|^2 \le \sum_{j=0}^{k-1} X_j |S_{k-j} - m|^2 \le V (q^2 - |m|^2),
+\]
+so combining the Pythagorean variance identity~\eqref{eq:pyth}, \eqref{eq:b-proj}, and the shift bound $\gamma_M q s A$, then dividing by $\gamma_M V$, yields~\eqref{eq:disk1s}. Finally, replacing $\gamma_M = \gamma v / v_-$ by $\gamma$ via $\bigl|\frac{1}{\gamma_M} - \frac{1}{\gamma}\bigr| = \frac{s}{k v \gamma}$, $|\mu| = |\delta_{\mathrm{esc}}|/r \le q/r$, and $(\gamma_M - r)^2 v_- = \frac{(\tau + r s/k)^2}{v - s/k} \ge \frac{(\tau + r s/k)^2}{v}$ produces~\eqref{eq:disk1s-gam}.
+\end{proof}
+
+To exclude the simultaneous existence of $m$ inside Disks~\code{1s}, \code{2}, and \code{1u} using real linear projections and algebraic bounds, we project all three centers against an arbitrary complex witness triple $(w_1, w_2, w_3) \in \C^3$.
+
+\begin{theorem}[Three-Disk Cauchy--Schwarz Separation; \code{cs3_projection_le}]
+\label{thm:cs3}
+Let $q \ge 0$, $m, c_{1s}, c_2, c_{1u}, w_1, w_2, w_3 \in \C$, and $B_{1s}, K_{1s}, B_2, K_2, B_{1u} \in \R$ satisfy $|m| \le q$ and
+\begin{align*}
+|m - c_{1s}| &\le B_{1s} + K_{1s} \sqrt{q^2 - |m|^2}, \\
+|m - c_2| &\le B_2 + K_2 \sqrt{q^2 - |m|^2}, \\
+|m - c_{1u}| &\le B_{1u}.
+\end{align*}
+Then
+\begin{align}
+\RePart\bigl(c_{1s}\overline{w_1} + c_2 \overline{w_2} + c_{1u} \overline{w_3}\bigr)
+&\le |w_1| B_{1s} + |w_2| B_2 + |w_3| B_{1u} \nonumber \\
+&\quad + q \sqrt{|w_1 + w_2 + w_3|^2 + \bigl(|w_1| K_{1s} + |w_2| K_2\bigr)^2}. \label{eq:cs3}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Using the identity $c_{1s}\overline{w_1} + c_2 \overline{w_2} + c_{1u}\overline{w_3} = m \overline{(w_1 + w_2 + w_3)} - \bigl((m - c_{1s})\overline{w_1} + (m - c_2)\overline{w_2} + (m - c_{1u})\overline{w_3}\bigr)$ and the triangle inequality,
+\[
+\RePart\bigl(c_{1s}\overline{w_1} + c_2 \overline{w_2} + c_{1u}\overline{w_3}\bigr)
+\le |m|\,|w_1 + w_2 + w_3| + |w_1|\,|m - c_{1s}| + |w_2|\,|m - c_2| + |w_3|\,|m - c_{1u}|.
+\]
+Substituting the three disk bounds and setting $A_w := |w_1 + w_2 + w_3|$, $B_w := |w_1| K_{1s} + |w_2| K_2$, and $S := \sqrt{q^2 - |m|^2}$ leaves $A_w |m| + B_w S \le q \sqrt{A_w^2 + B_w^2}$, which follows from the exact identity $q^2(A_w^2 + B_w^2) - (A_w |m| + B_w S)^2 = (A_w S - B_w |m|)^2 \ge 0$.
+\end{proof}
+
+Finally, on any inner certificate box where $\ImPart(y)$ varies over an interval $[t_L, t_R] \subseteq [-1, 1]$ with $x_L := \sqrt{1 - t_L^2} \ge 0$, $x_R := \sqrt{1 - t_R^2} \ge 0$, and $\RePart(y) = \sqrt{1 - (\ImPart y)^2} \ge 0$, the term on the left-hand side of~\eqref{eq:cs3} linear in $y$ takes the form $b_r x - b_i t$ with $x^2 + t^2 = 1$, $x \ge 0$, and $t \in [t_L, t_R]$. To lower-bound the left-hand side (equivalently upper-bound $-(b_r x - b_i t)$) over the entire circular arc without derivatives or transcendental functions, \code{DiskSeparation.lean} proves three purely algebraic unit-arc maximizers:
+\begin{itemize}
+\item (\code{unit_arc_dot_le_convex}) If $b_r \le 0$, then $b_r x - b_i t \le \max(b_r x_L - b_i t_L,\, b_r x_R - b_i t_R)$ for all $t \in [t_L, t_R]$.
+\item (\code{unit_arc_dot_le_left}, \code{unit_arc_dot_le_right}) If $b_r > 0$ and $x_L > 0$ with $b_r t_L + b_i x_L \ge 0$, then $b_r x - b_i t \le b_r x_L - b_i t_L$ for all $t \ge t_L$; symmetrically, if $x_R > 0$ and $b_r t_R + b_i x_R \le 0$, then $b_r x - b_i t \le b_r x_R - b_i t_R$ for all $t \le t_R$.
+\item (\code{unit_arc_dot_le_hypot}) Unconditionally, $b_r x - b_i t \le \sqrt{b_r^2 + b_i^2}$.
+\end{itemize}
+Each lemma is proved by elementary polynomial inequalities from $x x_L + t t_L \le 1$ (and $x x_R + t t_R \le 1$) together with $(b_r^2 + b_i^2) - (b_r x - b_i t)^2 = (b_r t + b_i x)^2 \ge 0$.
+
+\section{Pure-Kernel Fixed-Point Certificate Architecture}
+\label{sec:cert}
+
+Sections~\ref{sec:newton}--\ref{sec:disks} reduce the existence of a counterexample $z \in \C^n$ ($z_0 = 1$, $M(z) \le 101/200$) to the existence of an 8-tuple of real invariants
+\[
+(u, w, \rho, v;\; \zeta, u_{\mathrm{Re}}, h, \ImPart y)
+\in [0, 1]^3 \times [0, 1] \times [0, 1] \times [-1, 1] \times [c, 1] \times [-1, 1]
+\]
+satisfying the coupled outer inequalities (Theorems~\ref{thm:invk} and~\ref{thm:gronwall}, Propositions~\ref{prop:moments} and~\ref{prop:amgm}), the Apollonius parameterization and outer-arc lower bound (Lemma~\ref{lem:apollonius}), and the three-disk separation inequality~\eqref{eq:cs3} for every complex witness triple $(w_1, w_2, w_3) \in \C^3$ (Theorems~\ref{thm:three-disks} and~\ref{thm:cs3}). We refute this entire compact domain inside the Lean~4 kernel without floating-point arithmetic or external oracles.
+
+\paragraph{Fixed-Point Interval Arithmetic at Scale $\SC = 2^{36}$.}
+\code{CertCore.lean} is a zero-Mathlib kernel module defining closed real intervals $[l/\SC, h/\SC]$ as integer pairs $\langle l, h \rangle \in \Z^2$ with $\SC := 2^{36} = 68{,}719{,}476{,}736$. Floor and ceiling integer divisions (\code{fdiv}, \code{cdiv}) guarantee outward rounding for addition, subtraction, multiplication, squaring, positive division, and square roots (\code{clampSqrtLo}, \code{certSqrtHi}, proved sound in \code{CertSoundness.lean} without calling floating-point primitives).
+
+\paragraph{Outer Evaluator and $v$-Complement Root Prunings.}
+Given an outer 4-box $(I_u, I_w, I_\rho, I_v)$, \code{evalOuter} computes:
+\begin{enumerate}
+\item $s = r + u T_{\max}$, $t = u T_{\max}$, $e = w t$, $d_{V,\mathrm{eff}} = \rho e$, $d_V = (1 - w(1-\rho)) t$, and $1/k \le \min(\text{coarse}, \text{sublinear})$ from Theorem~\ref{thm:invk} (pruning immediately if $q^2 < (1-r^2)s^2$);
+\item five iterations of $v$-root refinement (\code{refineVRoot}) contracting $I_v$ against $|\tau| \le r/k + L_1$ (where \code{getBstarHi} takes the minimum of Cauchy--Schwarz and the 20-grid 4-band AM--GM envelope for $L_1$, $\mu_g \in \{0,2,6,16,36\}$, $\nu_g \in \{1,3,8,18\}$ from Proposition~\ref{prop:amgm}) and intersecting with the input box, returning a certified exclusion (\code{.pruned}) whenever the contracted interval is empty or violates $|\tau| \le r/k + L_1$, and returning \code{.failed} (forcing further bisection) if positivity preconditions ($v > 0$, $v_- > 0$, $m_1 > 0$, $\gamma > 0$) are not yet certified on the box;
+\item two passes of second-moment contraction on $m_2$ via~\eqref{eq:m2-contraction}, combining $m_1^2 \le m_2 \le m_1$, $v_1 \le \frac{r}{2}(1-m_2) + d_{V_1}$, and the minimum of the Cauchy--Schwarz and 12-grid 3-band AM--GM upper bounds on $L_2$ ($\mu_g \in \{0,2,8,20\}$, $\nu_g \in \{1,4,10\}$ in \code{getB2Hi});
+\item the lower bound $h \ge h_{\mathrm{root}}$ from Theorem~\ref{thm:gronwall} (clamped below by $c = 193/200$, pruning if $h_{\mathrm{root}} > 1$), the centered radial variance bound $R_1 - (\tau + r s/k)^2/v$, and the outer-arc right-hand side $q + (1-q)R/k$ from~\eqref{eq:rey-lb}.
+\end{enumerate}
+Before any shard branching, four single-call kernel evaluations (\code{vComp0_pruned}--\code{vComp3_pruned} in \code{MainTheorem.lean}) prune $[0, 1]^3 \times [0, 1/4]$, $[0, 1]^3 \times [1/4, 3/8]$, $[0, 1]^3 \times [5/8, 3/4]$, and $[0, 1]^3 \times [3/4, 1]$ at the root, proving unconditionally that every \code{EscapeData} witness satisfies $v \in [3/8, 5/8]$ (\code{v_in_active}).
+
+\paragraph{Inner Three-Disk Evaluator and Centered-$\mu_0$ Cancellation.}
+On each surviving outer box, \code{checkInnerFuel} branches on $(\zeta, u_{\mathrm{Re}}, h, \ImPart y)$ over $[0,1] \times [-1,1] \times [c, 1] \times [-1, 1]$, dynamically clamping $h$ against $[h_{\mathrm{root}}, 1]$ and $\ImPart y$ against the outer-arc bound~\eqref{eq:rey-lb} at each leaf. Either \code{evalInnerYEmpty} proves that~\eqref{eq:rey-lb} contradicts $y \in S^1$, or \code{evalInnerCs3} tests a 6-byte signed-integer witness $(w_{1r}, w_{1i}, w_{2r}, w_{2i}, w_{3r}, w_{3i}) \in [-128, 127]^6$ against~\eqref{eq:cs3}. Using the identity $\frac{1}{\gamma_M} = \bigl(1 - \frac{s}{k v}\bigr)\frac{1}{\gamma}$, the Disk~\code{1s} center $c_{1s} = \frac{r}{\gamma_M}\mu(R - hy)$ is evaluated via $c_G := \frac{r}{\gamma}\mu(R - hy)$ with the certified projection correction $\RePart(c_{1s}\overline{w_1}) \ge \RePart(c_G\overline{w_1}) - \frac{s}{kv}\max(0, \RePart(c_G\overline{w_1}))$ (\code{shiftLossHi}). To suppress interval dependency wrapping in $c_G\overline{w_1} + c_2 \overline{w_2} + c_{1u}\overline{w_3}$, the evaluator centers $\mu = \mu_0 + \Delta\mu$ around the box midpoint $\mu_0$ and splits the projection into a constant-in-$y$ part, a linear-in-$y$ part bounded sharply via the algebraic unit-arc maximizers of Section~\ref{sec:disks}, and a tiny $\Delta\mu$ remainder. A leaf succeeds when the certified lower bound on the left-hand side of~\eqref{eq:cs3} strictly exceeds the certified upper bound on the right-hand side.
+
+\paragraph{Typeclass-Free Kernel Reduction and Exact Certificate Statistics.}
+The certificate tree is encoded as a compact 256-bit word-packed byte stream (\code{ByteStream.ofWords}), with outer tags \code{0} (outer prune), \code{1--4} (bisect $u, w, \rho, v$), \code{5} (enter inner tree), and inner tags \code{0} (\code{yEmpty}), \code{1--4} (bisect $\zeta, u_{\mathrm{Re}}, h, \ImPart y$), \code{5} (inline 6-byte CS3 witness), \code{6} (push scoped 6-byte witness for a subtree), and \code{7} (reuse scoped witness). To make kernel reduction fast without leaving Lean's trusted kernel, \code{CertFast.lean} mirrors \code{CertCore.lean} using direct \code{Bool} branching (\code{bcond}), primitive kernel \code{Nat} arithmetic (avoiding typeclass dictionary unfolding), strict call-by-value helpers, and lazy tree caches (\code{ZUCache}, \code{HCache}, \code{YCache}, \code{WCache}), proving exact propositional equality (\code{fastCheckShard_eq}) to \code{checkShard} (in \code{CertCore.lean}, namespace \code{TruthMines.TuranPowerSum}) and its derived implication \code{checkShard_of_fast}.
+
+The active domain $[0, 1]^3 \times [3/8, 5/8]$ is partitioned into 16 equal $u$-slices $[i/16, (i+1)/16]$ ($0 \le i \le 15$), distributed across 192 shard modules (\code{CertShard00.lean} through \code{CertShard15_07.lean}) containing 1{,}164 \code{checkShard} sub-theorems, each proved by \code{checkShard_of_fast (by decide +kernel)}. Directly parsing all 192 shard files verifies the exact certificate counts:
+\begin{itemize}
+\item 62{,}623 packed 256-bit words (2{,}003{,}936 bytes packed; 1{,}984{,}628 bytes consumed by the verifier);
+\item 1{,}148 top-level bisections in \code{CertAssembly.lean} ($215$ in $u$, $271$ in $w$, $309$ in $\rho$, $353$ in $v$) plus 9{,}398 stream outer bisections ($1{,}462$ in $u$, $2{,}138$ in $w$, $2{,}766$ in $\rho$, $3{,}032$ in $v$), producing 1{,}239 outer pruned leaves and 9{,}323 outer-to-inner transitions;
+\item 390{,}708 inner bisections ($102{,}603$ in $\zeta$, $71{,}399$ in $u_{\mathrm{Re}}$, $116{,}069$ in $h$, $100{,}637$ in $\ImPart y$), 95{,}003 scoped witness pushes, and \textbf{400{,}031 inner leaves} (3 \code{yEmpty} leaves, 84{,}818 inline CS3 leaves, and 315{,}210 scoped CS3 leaves).
+\end{itemize}
+Combining \code{checkShard_sound} (\code{CertSoundness.lean}), \code{shard00_excluded}--\code{shard15_excluded} (\code{CertAssembly.lean}), and \code{v_in_active} yields \code{no_escapeData} (\code{MainTheorem.lean}), refuting the existence of any \code{EscapeData} witness and completing the proof of Theorem~\ref{thm:main}.
+
+\section{Lean 4 Formalization and Verification Audit}
+\label{sec:audit}
+
+The complete proof is formalized in Lean~4 (\code{leanprover/lean4:v4.35.0}, Mathlib revision \hash{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the \code{TruthMines} repository~\cite{TruthMines2026}, pinned at commit \hash{e4fed412dee602b59870558fa36a14864855916f} with package tree SHA \hash{4909253b9f9b3229ed5601909c1ff9a595bc4906} for \code{TruthMines/Results/TuranPowerSum}.
+
+\paragraph{Static Trust-Boundary Audit.}
+The transitive closure of \code{TruthMines.Results.TuranPowerSum.Solution} within the repository consists of 205 Lean modules totaling 46{,}600 lines (204 package modules totaling 46{,}557 lines plus one shared library module, \code{TruthMines.Core.Analysis.WeightedVariance}, 43 lines; the unimported open-problem file \code{Questions.lean} adds 25 lines). No proof or executable declaration across these 205 transitive modules uses \code{sorry}, \code{admit}, custom axioms, \code{native_decide}, \code{implemented_by}, \code{extern}, or \code{unsafe}.
+
+\paragraph{Kernel Build and Axiom Check.}
+Rebuilding the target cleanly in a detached worktree at pinned commit \code{e4fed412} via
+\begin{verbatim}
+lake build TruthMines.Results.TuranPowerSum.Solution
+\end{verbatim}
+succeeds with zero errors and zero warnings (2{,}155 Lake jobs). Type-checking every exported theorem in \code{Solution.lean} against its independent specification in \code{Statement.lean} (\code{Claim.*}) confirms exact 1-to-1 statement parity (Table~\ref{tab:thms}), and running {\normalfont\ttfamily \#print axioms} on all six exported theorems returns exclusively the three standard Lean axioms:
+\[
+\text{\code{[propext, Classical.choice, Quot.sound]}}.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Exact correspondence between Theorem~\ref{thm:main}, the specification module \code{Statement.lean} (\code{Claim.<name>}), and the verified exports in \code{Solution.lean}.}
+\label{tab:thms}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lL{6.6cm}X@{}}
+\toprule
+Part & Lean identifier (\code{Statement.lean} \& \code{Solution.lean}) & Formalized statement \\
+\midrule
+(1) & \code{maxPowerSum_gt_101_200} & $\forall n \ge 1, z : \mathrm{Fin}\,n \to \C,\; z_0 = 1 \implies \tfrac{101}{200} < M(z)$ \\
+(2) & \code{maxPowerSum_gt_101_200_of_maxCoordNorm} & $\forall n \ge 1, z : \mathrm{Fin}\,n \to \C,\; \max_i |z_i| = 1 \implies \tfrac{101}{200} < M(z)$ \\
+(3) & \code{turanR_ge_101_200} & $\forall n \ge 1,\; \tfrac{101}{200} \le R_n$ \\
+(4) & \code{turanR_le_one} & $\forall n \ge 1,\; R_n \le 1$ \\
+(5) & \code{turanC42_ge_101_200} & $\tfrac{101}{200} \le C_{42}$ \\
+(6) & \code{turanC42_le_one} & $C_{42} \le 1$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:modules} summarizes the complete transitive module inventory.
+
+\begin{table}[htbp]
+\centering
+\caption{Transitive module inventory of \code{TruthMines.Results.TuranPowerSum.Solution} at commit \code{e4fed412} (205 modules, 46{,}600 lines total).}
+\label{tab:modules}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{5.3cm}rX@{}}
+\toprule
+Module(s) & Lines & Role in the formal proof \\
+\midrule
+\code{Core.Analysis.WeightedVariance} & 43 & Weighted Cauchy--Schwarz and variance identities \\
+\code{Statement.lean} & 88 & Definitions (\code{powerSum}, $M(z)$, $R_n$, $C_{42}$) and \code{Claim.*} specs \\
+\code{Definitions.lean} & 142 & Normalization reduction, $R_n \le 1$, and strict-exceedance criterion \\
+\code{NewtonIdentities.lean} & 330 & Quotient polynomial $B(X)$, first and second summed Newton identities \\
+\code{EscapeAndGrowth.lean} & 1{,}341 & First-escape extraction, defect coordinates, coarse and sublinear $1/k$ bounds \\
+\code{MomentsAndGronwall.lean} & 1{,}970 & Moment identities, 4-/3-band AM--GM envelopes, Chebyshev--Gronwall bound \\
+\code{DiskSeparation.lean} & 1{,}547 & Apollonius parameterization, outer-arc bound, three-disk bounds, CS3 lemma \\
+\code{CertCore.lean} & 813 & Zero-Mathlib $2^{36}$-scaled interval arithmetic and byte-stream verifier \\
+\code{CertFast.lean} & 1{,}752 & Typeclass-free tree-cached kernel evaluator and equivalence to \code{CertCore} \\
+\code{CertSoundness.lean} & 3{,}500 & Complete real-number soundness proof (\code{checkShard_sound}) \\
+\code{CertShard00}..\code{CertShard15_07} (192 files) & 34{,}510 & 1{,}164 packed-stream \code{decide +kernel} shard sub-theorems \\
+\code{CertAssembly.lean} & 335 & Top-level bisection assembly of the 16 $u$-slices (\code{shard00_excluded}--\code{shard15_excluded}) \\
+\code{MainTheorem.lean} & 196 & Four $v$-complement prunings, \code{no_escapeData}, and final theorem assembly \\
+\code{Solution.lean} & 33 & Public export matching \code{Statement.lean} 1-to-1 \\
+\midrule
+\textbf{Total (205 transitive modules)} & \textbf{46{,}600} & \textbf{No \code{sorry}, no \code{native_decide}, standard axioms only} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

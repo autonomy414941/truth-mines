@@ -35,7 +35,7 @@ theorem expVal_diagonal_eq {ι : Type} [Fintype ι] [DecidableEq ι]
   refine Finset.sum_congr rfl fun y _ => ?_
   have hmul : star (v y) * (((d y : ℝ) : ℂ) * v y) =
       ((d y : ℝ) : ℂ) * (star (v y) * v y) := by ring
-  rw [hmul, TruthMines.Core.complex_star_mul_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [hmul, TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 theorem eigenvalue_le_of_orthogonal_unit {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Matrix ι ι ℂ) (hH : H.PosSemidef) (ψ : ι→ℂ)

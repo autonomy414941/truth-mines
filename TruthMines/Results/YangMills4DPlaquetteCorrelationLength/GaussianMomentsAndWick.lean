@@ -806,16 +806,16 @@ theorem integral_gaussianHalfNormSq_sq_mul_normSq_le (D : ℕ) {ι : Type*} [Fin
 /-! ## Section 4: Fourth-Moment-Free `L²`-Coupling Plaquette Covariance Lower Bound -/
 
 private theorem hsNormSq_real_add_Expand {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) (t : ℝ) :
-    TruthMines.Core.hsNormSq (((t : ℂ) • A) + B) =
-      t ^ 2 * TruthMines.Core.hsNormSq A + 2 * t * (TruthMines.Core.hsInner A B).re +
-        TruthMines.Core.hsNormSq B := by
+    TruthMines.Core.LinearAlgebra.hsNormSq (((t : ℂ) • A) + B) =
+      t ^ 2 * TruthMines.Core.LinearAlgebra.hsNormSq A + 2 * t * (TruthMines.Core.LinearAlgebra.hsInner A B).re +
+        TruthMines.Core.LinearAlgebra.hsNormSq B := by
   have hre : ∀ M : Matrix (Fin N) (Fin N) ℂ,
-      TruthMines.Core.hsNormSq M = (TruthMines.Core.hsInner M M).re := by
+      TruthMines.Core.LinearAlgebra.hsNormSq M = (TruthMines.Core.LinearAlgebra.hsInner M M).re := by
     intro M
-    have h := congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq M)
+    have h := congrArg Complex.re (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq M)
     simpa using h.symm
   rw [hre, hre, hre]
-  unfold TruthMines.Core.hsInner
+  unfold TruthMines.Core.LinearAlgebra.hsInner
   have hsym : ((Bᴴ * A).trace).re = ((Aᴴ * B).trace).re := by
     have hc : (Aᴴ * B)ᴴ = Bᴴ * A := by
       rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
@@ -830,16 +830,16 @@ private theorem hsNormSq_real_add_Expand {N : ℕ} (A B : Matrix (Fin N) (Fin N)
 
 private theorem abs_hsInner_re_le_sqrt_mul_sqrt {N : ℕ}
     (A B : Matrix (Fin N) (Fin N) ℂ) :
-    |(TruthMines.Core.hsInner A B).re| ≤
-      Real.sqrt (TruthMines.Core.hsNormSq A) * Real.sqrt (TruthMines.Core.hsNormSq B) := by
-  set a : ℝ := TruthMines.Core.hsNormSq A
-  set b : ℝ := TruthMines.Core.hsNormSq B
-  set r : ℝ := (TruthMines.Core.hsInner A B).re
-  have ha : 0 ≤ a := TruthMines.Core.hsNormSq_nonneg A
-  have hb : 0 ≤ b := TruthMines.Core.hsNormSq_nonneg B
+    |(TruthMines.Core.LinearAlgebra.hsInner A B).re| ≤
+      Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq A) * Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq B) := by
+  set a : ℝ := TruthMines.Core.LinearAlgebra.hsNormSq A
+  set b : ℝ := TruthMines.Core.LinearAlgebra.hsNormSq B
+  set r : ℝ := (TruthMines.Core.LinearAlgebra.hsInner A B).re
+  have ha : 0 ≤ a := TruthMines.Core.LinearAlgebra.hsNormSq_nonneg A
+  have hb : 0 ≤ b := TruthMines.Core.LinearAlgebra.hsNormSq_nonneg B
   have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * a + 2 * t * r + b := by
     intro t
-    have h1 := TruthMines.Core.hsNormSq_nonneg (((t : ℂ) • A) + B)
+    have h1 := TruthMines.Core.LinearAlgebra.hsNormSq_nonneg (((t : ℂ) • A) + B)
     rwa [hsNormSq_real_add_Expand] at h1
   have hr_sq : r ^ 2 ≤ a * b := by
     rcases eq_or_lt_of_le ha with ha0 | ha_pos
@@ -861,50 +861,50 @@ private theorem abs_hsInner_re_le_sqrt_mul_sqrt {N : ℕ}
 
 theorem scaled_hsNormSq_comparison {N : ℕ} (hN : 1 ≤ N)
     (U G : Matrix (Fin N) (Fin N) ℂ) :
-    ((1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq G -
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq U ≤
-      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq G) *
-        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq (U - G))) ∧
-    ((1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq U ≤
-      (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq G +
-        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq G) *
-          Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq (U - G)) +
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (U - G)) := by
+    ((1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq G -
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq U ≤
+      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq G) *
+        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (U - G))) ∧
+    ((1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq U ≤
+      (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq G +
+        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq G) *
+          Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (U - G)) +
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (U - G)) := by
   have hNr : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
   let E : Matrix (Fin N) (Fin N) ℂ := U - G
-  have hexp : TruthMines.Core.hsNormSq U =
-      TruthMines.Core.hsNormSq G + 2 * (TruthMines.Core.hsInner G E).re +
-        TruthMines.Core.hsNormSq E := by
+  have hexp : TruthMines.Core.LinearAlgebra.hsNormSq U =
+      TruthMines.Core.LinearAlgebra.hsNormSq G + 2 * (TruthMines.Core.LinearAlgebra.hsInner G E).re +
+        TruthMines.Core.LinearAlgebra.hsNormSq E := by
     have h1 := hsNormSq_real_add_Expand G E 1
     have hU : (((1 : ℝ) : ℂ) • G) + E = U := by simp [E]
     rw [hU] at h1
     linarith
   have hcs := abs_hsInner_re_le_sqrt_mul_sqrt G E
-  have hprod : (1 / (N : ℝ)) * (Real.sqrt (TruthMines.Core.hsNormSq G) *
-      Real.sqrt (TruthMines.Core.hsNormSq E)) =
-      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq G) *
-        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq E) := by
+  have hprod : (1 / (N : ℝ)) * (Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq G) *
+      Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq E)) =
+      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq G) *
+        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq E) := by
     rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity)]
     have hsq : Real.sqrt (1 / (N : ℝ)) * Real.sqrt (1 / (N : ℝ)) = 1 / (N : ℝ) :=
       Real.mul_self_sqrt (by positivity)
     calc
-      1 / (N : ℝ) * (Real.sqrt (TruthMines.Core.hsNormSq G) *
-          Real.sqrt (TruthMines.Core.hsNormSq E))
+      1 / (N : ℝ) * (Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq G) *
+          Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq E))
           = (Real.sqrt (1 / (N : ℝ)) * Real.sqrt (1 / (N : ℝ))) *
-            (Real.sqrt (TruthMines.Core.hsNormSq G) *
-              Real.sqrt (TruthMines.Core.hsNormSq E)) := by rw [hsq]
+            (Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq G) *
+              Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq E)) := by rw [hsq]
       _ = _ := by ring
-  have hinner_bd : |(1 / (N : ℝ)) * (TruthMines.Core.hsInner G E).re| ≤
-      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq G) *
-        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq E) := by
+  have hinner_bd : |(1 / (N : ℝ)) * (TruthMines.Core.LinearAlgebra.hsInner G E).re| ≤
+      Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq G) *
+        Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq E) := by
     rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / (N : ℝ)), ← hprod]
     exact mul_le_mul_of_nonneg_left hcs (by positivity)
-  have hE_nn : 0 ≤ (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq E :=
-    mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg E)
-  have hexp_div : (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq U =
-      (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq G +
-        (1 / (N : ℝ)) * (TruthMines.Core.hsInner G E).re +
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq E := by
+  have hE_nn : 0 ≤ (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq E :=
+    mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg E)
+  have hexp_div : (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq U =
+      (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq G +
+        (1 / (N : ℝ)) * (TruthMines.Core.LinearAlgebra.hsInner G E).re +
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq E := by
     rw [hexp]; field_simp [ne_of_gt hNr]
   constructor
   · have hlow := (abs_le.mp hinner_bd).1
@@ -1007,8 +1007,8 @@ private theorem oneSided_prod_ge_sub {B₀ Br B'₀ B'r Δ₀ Δr : ℝ}
 theorem measurable_hsNormSq_of_entries {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {M : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hM : ∀ j k : Fin N, Measurable (fun ω => M ω j k)) :
-    Measurable (fun ω => TruthMines.Core.hsNormSq (M ω)) := by
-  unfold TruthMines.Core.hsNormSq
+    Measurable (fun ω => TruthMines.Core.LinearAlgebra.hsNormSq (M ω)) := by
+  unfold TruthMines.Core.LinearAlgebra.hsNormSq
   refine Finset.measurable_sum Finset.univ fun j _ =>
     Finset.measurable_sum Finset.univ fun k _ => ?_
   exact (continuous_norm.measurable.comp (hM j k)).pow_const 2
@@ -1064,21 +1064,21 @@ private theorem mp_integral_comp {α β : Type*} [MeasurableSpace α] [Measurabl
   rw [← hmp.map_eq, integral_map hmp.aemeasurable hg.aestronglyMeasurable]
 
 theorem hsNormSq_sub_le_two_mul_add {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (A - B) ≤
-      2 * TruthMines.Core.hsNormSq A + 2 * TruthMines.Core.hsNormSq B := by
+    TruthMines.Core.LinearAlgebra.hsNormSq (A - B) ≤
+      2 * TruthMines.Core.LinearAlgebra.hsNormSq A + 2 * TruthMines.Core.LinearAlgebra.hsNormSq B := by
   have hexp1 := hsNormSq_real_add_Expand A (-B) 1
   have hexp2 := hsNormSq_real_add_Expand A B 1
-  have hneg : TruthMines.Core.hsNormSq (-B) = TruthMines.Core.hsNormSq B := by
-    unfold TruthMines.Core.hsNormSq; simp
+  have hneg : TruthMines.Core.LinearAlgebra.hsNormSq (-B) = TruthMines.Core.LinearAlgebra.hsNormSq B := by
+    unfold TruthMines.Core.LinearAlgebra.hsNormSq; simp
   have h1 : (((1 : ℝ) : ℂ) • A) + (-B) = A - B := by simp [sub_eq_add_neg]
   have h2 : (((1 : ℝ) : ℂ) • A) + B = A + B := by simp
   rw [h1, hneg] at hexp1
   rw [h2] at hexp2
-  have hlin : (TruthMines.Core.hsInner A (-B)).re = -(TruthMines.Core.hsInner A B).re := by
-    unfold TruthMines.Core.hsInner
+  have hlin : (TruthMines.Core.LinearAlgebra.hsInner A (-B)).re = -(TruthMines.Core.LinearAlgebra.hsInner A B).re := by
+    unfold TruthMines.Core.LinearAlgebra.hsInner
     rw [Matrix.mul_neg, Matrix.trace_neg, Complex.neg_re]
   rw [hlin] at hexp1
-  have hnn := TruthMines.Core.hsNormSq_nonneg (A + B)
+  have hnn := TruthMines.Core.LinearAlgebra.hsNormSq_nonneg (A + B)
   linarith
 
 /-- **Master Fourth-Moment-Free `L²`-Coupling Plaquette Covariance Lower Bound**:
@@ -1098,20 +1098,20 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     {ι : Type*} [Fintype ι]
     {π_Z : Ω → (ι × Fin D → ℝ)} (hZ : MeasurePreserving π_Z P (stdNormalPi (ι × Fin D)))
     {Φ : (Fin D → ℝ) → Matrix (Fin N) (Fin N) ℂ} (hΦ_cont : Continuous Φ)
-    (hΦ_iso : ∀ g : Fin D → ℝ, TruthMines.Core.hsNormSq (Φ g) = (N : ℝ) * ∑ a : Fin D, (g a) ^ 2)
+    (hΦ_iso : ∀ g : Fin D → ℝ, TruthMines.Core.LinearAlgebra.hsNormSq (Φ g) = (N : ℝ) * ∑ a : Fin D, (g a) ^ 2)
     {u₀ u_r : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hu₀_meas : ∀ j k : Fin N, Measurable (fun ω => u₀ ω j k))
     (hur_meas : ∀ j k : Fin N, Measurable (fun ω => u_r ω j k))
-    {M_bd : ℝ} (hu₀_bd : ∀ ω, TruthMines.Core.hsNormSq (u₀ ω) ≤ M_bd)
-    (hur_bd : ∀ ω, TruthMines.Core.hsNormSq (u_r ω) ≤ M_bd)
+    {M_bd : ℝ} (hu₀_bd : ∀ ω, TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω) ≤ M_bd)
+    (hur_bd : ∀ ω, TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω) ≤ M_bd)
     {v₀ v_r : ι → ℝ} (hv₀ : ∑ i : ι, (v₀ i) ^ 2 ≤ 1) (hvr : ∑ i : ι, (v_r i) ^ 2 ≤ 1)
     {ε : ℝ} (hε_nn : 0 ≤ ε) (hε_le : ε ≤ 1)
-    (herr₀ : (1 / (N : ℝ)) * (∫ ω, TruthMines.Core.hsNormSq (u₀ ω -
+    (herr₀ : (1 / (N : ℝ)) * (∫ ω, TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω -
         Φ (colorGaussianVec D v₀ (π_Z ω))) ∂P) ≤ ε ^ 2)
-    (herr_r : (1 / (N : ℝ)) * (∫ ω, TruthMines.Core.hsNormSq (u_r ω -
+    (herr_r : (1 / (N : ℝ)) * (∫ ω, TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω -
         Φ (colorGaussianVec D v_r (π_Z ω))) ∂P) ≤ ε ^ 2) :
-    let B₀ : Ω → ℝ := fun ω => (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (u₀ ω)
-    let Br : Ω → ℝ := fun ω => (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (u_r ω)
+    let B₀ : Ω → ℝ := fun ω => (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω)
+    let Br : Ω → ℝ := fun ω => (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω)
     ((D : ℝ) / 2) * (∑ i : ι, v₀ i * v_r i) ^ 2 - 8 * ((D : ℝ) + 1) ^ 2 * ε ≤
       (∫ ω, B₀ ω * Br ω ∂P) - (∫ ω, B₀ ω ∂P) * (∫ ω, Br ω ∂P) := by
   intro B₀ Br
@@ -1129,11 +1129,11 @@ theorem covariance_ge_wick_sub_of_l2Coupling
   have hBr_meas : Measurable Br :=
     measurable_const.mul (measurable_hsNormSq_of_entries hur_meas)
   have hdiff₀_meas : Measurable (fun ω =>
-      TruthMines.Core.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω)))) :=
+      TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω)))) :=
     measurable_hsNormSq_of_entries fun j k =>
       (hu₀_meas j k).sub ((hΦ_entry_cont j k).measurable.comp hG₀_meas)
   have hdiffr_meas : Measurable (fun ω =>
-      TruthMines.Core.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω)))) :=
+      TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω)))) :=
     measurable_hsNormSq_of_entries fun j k =>
       (hur_meas j k).sub ((hΦ_entry_cont j k).measurable.comp hGr_meas)
   let B'₀ : Ω → ℝ := fun ω => gaussianHalfNormSq D (colorGaussianVec D v₀ (π_Z ω))
@@ -1141,9 +1141,9 @@ theorem covariance_ge_wick_sub_of_l2Coupling
   let nG₀ : Ω → ℝ := fun ω => Real.sqrt (∑ a : Fin D, (colorGaussianVec D v₀ (π_Z ω) a) ^ 2)
   let nGr : Ω → ℝ := fun ω => Real.sqrt (∑ a : Fin D, (colorGaussianVec D v_r (π_Z ω) a) ^ 2)
   let e₀ : Ω → ℝ := fun ω =>
-    Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))))
+    Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))))
   let er : Ω → ℝ := fun ω =>
-    Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))))
+    Real.sqrt ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))))
   have hB'₀_meas : Measurable B'₀ := (measurable_gaussianHalfNormSq_color D v₀).comp hZ.measurable
   have hB'r_meas : Measurable B'r := (measurable_gaussianHalfNormSq_color D v_r).comp hZ.measurable
   have hnG₀_meas : Measurable nG₀ :=
@@ -1157,14 +1157,14 @@ theorem covariance_ge_wick_sub_of_l2Coupling
   have hB₀_int : Integrable B₀ P := by
     refine (integrable_const ((1 / (2 * (N : ℝ))) * max 0 M_bd)).mono
       hB₀_meas.aestronglyMeasurable (Eventually.of_forall fun ω => ?_)
-    have hnn : 0 ≤ B₀ ω := mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _)
+    have hnn : 0 ≤ B₀ ω := mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
     rw [Real.norm_of_nonneg hnn,
       Real.norm_of_nonneg (mul_nonneg (by positivity) (le_max_left 0 M_bd))]
     exact mul_le_mul_of_nonneg_left (le_trans (hu₀_bd ω) (le_max_right 0 M_bd)) (by positivity)
   have hBr_int : Integrable Br P := by
     refine (integrable_const ((1 / (2 * (N : ℝ))) * max 0 M_bd)).mono
       hBr_meas.aestronglyMeasurable (Eventually.of_forall fun ω => ?_)
-    have hnn : 0 ≤ Br ω := mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _)
+    have hnn : 0 ≤ Br ω := mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
     rw [Real.norm_of_nonneg hnn,
       Real.norm_of_nonneg (mul_nonneg (by positivity) (le_max_left 0 M_bd))]
     exact mul_le_mul_of_nonneg_left (le_trans (hur_bd ω) (le_max_right 0 M_bd)) (by positivity)
@@ -1172,8 +1172,8 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     let K : ℝ := (1 / (2 * (N : ℝ))) * max 0 M_bd
     refine (integrable_const (K * K)).mono (hB₀_meas.mul hBr_meas).aestronglyMeasurable
       (Eventually.of_forall fun ω => ?_)
-    have h0nn : 0 ≤ B₀ ω := mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _)
-    have hrnn : 0 ≤ Br ω := mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _)
+    have h0nn : 0 ≤ B₀ ω := mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
+    have hrnn : 0 ≤ Br ω := mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
     have hKnn : 0 ≤ K := mul_nonneg (by positivity) (le_max_left 0 M_bd)
     rw [Real.norm_of_nonneg (mul_nonneg h0nn hrnn), Real.norm_of_nonneg (mul_nonneg hKnn hKnn)]
     exact mul_le_mul
@@ -1181,11 +1181,11 @@ theorem covariance_ge_wick_sub_of_l2Coupling
       (mul_le_mul_of_nonneg_left (le_trans (hur_bd ω) (le_max_right 0 M_bd)) (by positivity))
       hrnn hKnn
   have he₀_sq_eq : ∀ ω, (e₀ ω) ^ 2 =
-      (1 / (N : ℝ)) * TruthMines.Core.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))) :=
-    fun ω => Real.sq_sqrt (mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))
+      (1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))) :=
+    fun ω => Real.sq_sqrt (mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))
   have her_sq_eq : ∀ ω, (er ω) ^ 2 =
-      (1 / (N : ℝ)) * TruthMines.Core.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))) :=
-    fun ω => Real.sq_sqrt (mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))
+      (1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))) :=
+    fun ω => Real.sq_sqrt (mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))
   have hB'₀_int : Integrable B'₀ P :=
     hZ.integrable_comp_of_integrable (integrable_gaussianHalfNormSq D v₀)
   have hB'r_int : Integrable B'r P :=
@@ -1200,15 +1200,15 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     have hB'nn : 0 ≤ B'₀ ω := mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     rw [Real.norm_of_nonneg hnn, Real.norm_of_nonneg (by positivity), he₀_sq_eq]
     have hsub := hsNormSq_sub_le_two_mul_add (u₀ ω) (Φ (colorGaussianVec D v₀ (π_Z ω)))
-    have hiso : (1 / (N : ℝ)) * (2 * TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) =
+    have hiso : (1 / (N : ℝ)) * (2 * TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) =
         4 * B'₀ ω := by
       rw [hΦ_iso]; dsimp only [B'₀, gaussianHalfNormSq]; field_simp [ne_of_gt hNr]; ring
     have hm := mul_le_mul_of_nonneg_left hsub (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
-    have h1 : (1 / (N : ℝ)) * (2 * TruthMines.Core.hsNormSq (u₀ ω) +
-        2 * TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) =
-        (2 / (N : ℝ)) * TruthMines.Core.hsNormSq (u₀ ω) + 4 * B'₀ ω := by
+    have h1 : (1 / (N : ℝ)) * (2 * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω) +
+        2 * TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) =
+        (2 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω) + 4 * B'₀ ω := by
       rw [mul_add, hiso]; ring
-    have h2 : (2 / (N : ℝ)) * TruthMines.Core.hsNormSq (u₀ ω) ≤ (2 / (N : ℝ)) * max 0 M_bd :=
+    have h2 : (2 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω) ≤ (2 / (N : ℝ)) * max 0 M_bd :=
       mul_le_mul_of_nonneg_left (le_trans (hu₀_bd ω) (le_max_right 0 M_bd)) (by positivity)
     linarith
   have her2_int : Integrable (fun ω => (er ω) ^ 2) P := by
@@ -1219,15 +1219,15 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     have hB'nn : 0 ≤ B'r ω := mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     rw [Real.norm_of_nonneg hnn, Real.norm_of_nonneg (by positivity), her_sq_eq]
     have hsub := hsNormSq_sub_le_two_mul_add (u_r ω) (Φ (colorGaussianVec D v_r (π_Z ω)))
-    have hiso : (1 / (N : ℝ)) * (2 * TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) =
+    have hiso : (1 / (N : ℝ)) * (2 * TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) =
         4 * B'r ω := by
       rw [hΦ_iso]; dsimp only [B'r, gaussianHalfNormSq]; field_simp [ne_of_gt hNr]; ring
     have hm := mul_le_mul_of_nonneg_left hsub (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
-    have h1 : (1 / (N : ℝ)) * (2 * TruthMines.Core.hsNormSq (u_r ω) +
-        2 * TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) =
-        (2 / (N : ℝ)) * TruthMines.Core.hsNormSq (u_r ω) + 4 * B'r ω := by
+    have h1 : (1 / (N : ℝ)) * (2 * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω) +
+        2 * TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) =
+        (2 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω) + 4 * B'r ω := by
       rw [mul_add, hiso]; ring
-    have h2 : (2 / (N : ℝ)) * TruthMines.Core.hsNormSq (u_r ω) ≤ (2 / (N : ℝ)) * max 0 M_bd :=
+    have h2 : (2 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω) ≤ (2 / (N : ℝ)) * max 0 M_bd :=
       mul_le_mul_of_nonneg_left (le_trans (hur_bd ω) (le_max_right 0 M_bd)) (by positivity)
     linarith
   have he₀2_le : (∫ ω, (e₀ ω) ^ 2 ∂P) ≤ ε ^ 2 := by
@@ -1240,16 +1240,16 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     intro ω
     rcases scaled_hsNormSq_comparison hN (u₀ ω) (Φ (colorGaussianVec D v₀ (π_Z ω))) with ⟨h1, h2⟩
     have hiso1 : (1 / (2 * (N : ℝ))) *
-        TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω))) = B'₀ ω := by
+        TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω))) = B'₀ ω := by
       rw [hΦ_iso]; dsimp only [B'₀, gaussianHalfNormSq]; field_simp [ne_of_gt hNr]
     have hiso2 : Real.sqrt ((1 / (N : ℝ)) *
-        TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) = nG₀ ω := by
+        TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v₀ (π_Z ω)))) = nG₀ ω := by
       rw [hΦ_iso]
       have hmul : (1 / (N : ℝ)) * ((N : ℝ) * ∑ a : Fin D, (colorGaussianVec D v₀ (π_Z ω) a) ^ 2) =
           ∑ a : Fin D, (colorGaussianVec D v₀ (π_Z ω) a) ^ 2 := by field_simp [ne_of_gt hNr]
       rw [hmul]
     have he_half : (1 / (2 * (N : ℝ))) *
-        TruthMines.Core.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))) =
+        TruthMines.Core.LinearAlgebra.hsNormSq (u₀ ω - Φ (colorGaussianVec D v₀ (π_Z ω))) =
         (1 / 2 : ℝ) * (e₀ ω) ^ 2 := by
       rw [he₀_sq_eq]; field_simp [ne_of_gt hNr]
     rw [hiso1, hiso2] at h1 h2
@@ -1261,16 +1261,16 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     intro ω
     rcases scaled_hsNormSq_comparison hN (u_r ω) (Φ (colorGaussianVec D v_r (π_Z ω))) with ⟨h1, h2⟩
     have hiso1 : (1 / (2 * (N : ℝ))) *
-        TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω))) = B'r ω := by
+        TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω))) = B'r ω := by
       rw [hΦ_iso]; dsimp only [B'r, gaussianHalfNormSq]; field_simp [ne_of_gt hNr]
     have hiso2 : Real.sqrt ((1 / (N : ℝ)) *
-        TruthMines.Core.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) = nGr ω := by
+        TruthMines.Core.LinearAlgebra.hsNormSq (Φ (colorGaussianVec D v_r (π_Z ω)))) = nGr ω := by
       rw [hΦ_iso]
       have hmul : (1 / (N : ℝ)) * ((N : ℝ) * ∑ a : Fin D, (colorGaussianVec D v_r (π_Z ω) a) ^ 2) =
           ∑ a : Fin D, (colorGaussianVec D v_r (π_Z ω) a) ^ 2 := by field_simp [ne_of_gt hNr]
       rw [hmul]
     have he_half : (1 / (2 * (N : ℝ))) *
-        TruthMines.Core.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))) =
+        TruthMines.Core.LinearAlgebra.hsNormSq (u_r ω - Φ (colorGaussianVec D v_r (π_Z ω))) =
         (1 / 2 : ℝ) * (er ω) ^ 2 := by
       rw [her_sq_eq]; field_simp [ne_of_gt hNr]
     rw [hiso1, hiso2] at h1 h2
@@ -1335,8 +1335,8 @@ theorem covariance_ge_wick_sub_of_l2Coupling
       have h1 := oneSided_prod_ge_sub
         (B₀ := B₀ ω) (Br := Br ω) (B'₀ := B'₀ ω) (B'r := B'r ω)
         (Δ₀ := nG₀ ω * e₀ ω) (Δr := nGr ω * er ω)
-        (mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))
-        (mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))
+        (mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))
+        (mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))
         (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _))
         (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _))
         (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
@@ -1440,7 +1440,7 @@ theorem covariance_ge_wick_sub_of_l2Coupling
     rw [hrhs] at hmono
     linarith
   have hBr_mean_nn : 0 ≤ ∫ ω, Br ω ∂P :=
-    integral_nonneg fun _ => mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _)
+    integral_nonneg fun _ => mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
   have hB'₀_mean_le : (∫ ω, B'₀ ω ∂P) ≤ (D : ℝ) / 2 := by
     rw [hB'₀_mean_eq]
     have hm := mul_le_mul_of_nonneg_left hv₀ (by positivity : (0 : ℝ) ≤ (D : ℝ) / 2)

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellInterleave
 
-open Filter Real TruthMines.BMC TruthMines.BMC.Corner TruthMines.BMC.Corner.Interleave
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Filter Real TruthMines.BMC TruthMines.BMC.Corner TruthMines.BMC.Corner.Interleave
 open TruthMines.Core.InformationTheory.UniformAverage
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 

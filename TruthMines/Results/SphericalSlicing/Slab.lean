@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Reconstruction
 import Mathlib.Analysis.Real.Pi.Bounds
+import TruthMines.Core.Probability.GaussianProjection
+import Mathlib.Probability.Independence.Basic
 
 /-!
 # A Gaussian estimate for sign separation
@@ -63,11 +65,11 @@ lemma strip_average {u v : E} (hu : ‖u‖ = 1) (ho : ⟪v,u⟫ = 0) :
     refine int_bounded strip_measurable (K := 1) fun z => ?_
     rcases strip_value z.1 z.2 with h|h <;> simp [h]
   have H := IndepFun.map_prod_eq_prod_map_map (by fun_prop) (by fun_prop)
-    (ReciprocalIsotropy.inner_indep ho)
-  rw [inner_unit hu] at H
+    (TruthMines.Core.Probability.GaussianProjection.inner_indep ho)
+  rw [TruthMines.Core.Probability.GaussianProjection.map_inner_unit hu] at H
   have hi' : Integrable (fun t => |t|) Q := by
     rw [show Q = _ from rfl, integrable_map_measure (by fun_prop) hm.aemeasurable]
-    exact (ReciprocalIsotropy.inner_gaussian v).integrable.abs
+    exact (IsGaussian.integrable_dual γ (innerSL ℝ v)).abs
   have hq : (∫ t, |t| ∂Q) = ‖v‖ * moment := by
     rw [show Q = _ from rfl, integral_map hm.aemeasurable (by fun_prop), abs_inner]
   rw [← hq, ← integral_const_mul, ← integral_map

@@ -13,7 +13,7 @@ This is `TruthMines.Results.LexicographicSpectrum.roberson` in
 outer graph and works for **every** inner clique size $d\ge 512^{16}$. The invariant can depend on $d$.
 The two-vertex version allows a different outer graph.
 
-We use [GraphSpectrum](../GraphSpectrum/Statement.lean) with edges denoting
+We use [GraphSpectrum](../../Core/Combinatorics/GraphSpectrum/Definitions.lean) with edges denoting
 distinguishability, as in Fritz. The function takes nonnegative real
 values on finite graphs, respects homomorphisms, takes $K_n$ to $n$,
 adds on joins and multiplies on OR products. The lexicographic product

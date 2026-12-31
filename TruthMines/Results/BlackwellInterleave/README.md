@@ -10,7 +10,7 @@ More explicitly, `interleaving_codes` gives, for every $\epsilon>0$ and all
 sufficiently large $n$, two independent uniform messages each of rate at least
 $0.6331358-\epsilon$ bits per use, with probability of either decoder erring
 at most $\epsilon$. The two terminals see the same AND of their inputs.
-[The code definition](../BinaryMultiplyingChannel/Protocol.lean) allows
+[The code definition](../../Core/InformationTheory/BinaryMultiplyingChannel.lean) allows
 deterministic dependence on the local message and all earlier outputs.
 The length is fixed in advance.
 

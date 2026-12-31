@@ -22,6 +22,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix Kronecker Topology
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 namespace TruthMines.Results.AlmostHadamardAmplification
 

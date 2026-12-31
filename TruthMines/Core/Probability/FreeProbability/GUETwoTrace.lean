@@ -15,6 +15,8 @@ noncomputable section
 open Finset MeasureTheory MvPolynomial
 open scoped BigOperators
 namespace TruthMines.Core.Probability.GaussianWick
+
+open TruthMines.Core.LinearAlgebra
 open Equiv TruthMines.Core.Probability.FreeProbability
 variable {α : Type*} [Fintype α] [LinearOrder α]
 
@@ -395,6 +397,7 @@ namespace TruthMines.Core.Probability.GaussianWick
 open Equiv Matrix Filter MeasureTheory
 open scoped GaussianWick
 open TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.TraceContraction
+open TruthMines.Core.LinearAlgebra
 variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [DecidableEq ι]
 local instance (P : FullPairing (α⊕α)) : Decidable (CrossesSum P) := Classical.propDecidable _
 

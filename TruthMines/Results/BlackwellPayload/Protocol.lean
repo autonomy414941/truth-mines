@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Payload
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Filter Real
 open scoped Classical
 open Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
@@ -41,11 +41,6 @@ theorem announce (E : A → A → Prop) (Z : SetOf n) (p : A → SetOf n)
     simp [ha,hb,hi,read]
   choose f g ht hd using fun w ↦ h (read w)
   exact ⟨_,_,Talk.cascade send send f g ht,fun a b hab ↦ hd _ a b ⟨hab,he a b⟩⟩
-
-private theorem easy {E : A → A → Prop} (ht : ∀ a b, ¬ E a b) (t : ℕ) :
-    On E t :=
-  ⟨_,_,Talk.extend (Talk.done (id : A → _) id) (Nat.zero_le _),
-    fun a b ha ↦ (ht a b ha).elim⟩
 
 /-- A worst-case list resolution budget for the given alphabet. -/
 def Resolve (A : Type) (D t : ℕ) :=
@@ -72,7 +67,7 @@ theorem two_rounds (n m t : ℕ)
     refine ⟨f,g,ht,fun a b hab ↦ he a b ?_⟩
     have hd : q.Edge U V a b := ⟨hab.1.2,hab.2⟩
     exact ⟨(q.neighbor U V).mpr hd,(q.neighbor U V).mpr (q.flip U V hd)⟩
-  apply easy
+  apply On.empty
   intro a b hh
   apply hu
   rw [← hh.2]

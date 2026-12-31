@@ -59,7 +59,7 @@ Choose $n$ such that the minimum $s$ in the formula is at least $F/2$. For $0\le
 $$
 a_i=\frac{(1-2^{-p})w_i^{-u}}{24 Z_n R_i^p w_i}.
 $$
-[Portions](Portions.lean) and [Assembly](Assembly.lean) realize these by retaining a separate fraction of each geometric mass and putting all remaining mass at zero. Put a pair of [compact meshes](../FourierTransport/Mesh.lean) at radii between $4R_i$ and $6R_i$, then shrink the whole construction by six. This ensures $G\le R_i^p w_i$ on that layer. The sum of $a_i R_i^p w_i$ equals $(1-2^{-p})/24$.
+[Portions](Portions.lean) and [Assembly](Assembly.lean) realize these by retaining a separate fraction of each geometric mass and putting all remaining mass at zero. Put a pair of [compact meshes](../../Core/Analysis/TransportDual/Fourier/Mesh.lean) at radii between $4R_i$ and $6R_i$, then shrink the whole construction by six. This ensures $G\le R_i^p w_i$ on that layer. The sum of $a_i R_i^p w_i$ equals $(1-2^{-p})/24$.
 
 [Pitch](Pitch.lean) proves the two identities that make this allocation work. Write $\ell_i=R_i r_i$, so that $\ell_{i+1}\ge2\ell_i$.
 

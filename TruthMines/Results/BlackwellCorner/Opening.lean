@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -115,7 +115,7 @@ theorem opening_forward :
   apply le_of_mul_le_mul_left _ (mass_pos (Root A U))
   have ha := mass_pos A
   have hu := mass_pos U
-  rw [mass_avg,root_mass,mul_div_cancel₀ _ (by positivity)]
+  rw [Fintype.card_mul_expect,root_mass,mul_div_cancel₀ _ (by positivity)]
   rw [show mass Unit = 1 by simp [mass],one_mul,show ent (mass U) (mass A) =
       ent (mass A) (mass U) by unfold ent; rw [add_comm (mass U),add_comm]] at he
   exact he
@@ -133,7 +133,7 @@ theorem opening_reverse :
   have hu := mass_pos U
   apply le_of_mul_le_mul_left _ (mass_pos (Root A U))
   have ha : 0 ≤ mass A := Nat.cast_nonneg _
-  rw [mass_avg,root_mass,show 2*(mass A + mass U)*(mass U * log 2/(mass A+mass U)) =
+  rw [Fintype.card_mul_expect,root_mass,show 2*(mass A + mass U)*(mass U * log 2/(mass A+mass U)) =
     mass U * (2*log 2) by field_simp]
   rw [show mass Unit = 1 by simp [mass],show ent 1 1 = 2 * log 2 by unfold ent; norm_num;ring] at he
   exact he

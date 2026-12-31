@@ -9,12 +9,12 @@ import TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstructi
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open Bundle TruthMines.Core.Geometry.Hodge
+open Bundle TruthMines.Core.AlgebraicGeometry.Hodge
 open scoped BigOperators ContDiff DirectSum ExteriorAlgebra Manifold Matrix Topology TensorProduct
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open scoped TruthMines.Core.Geometry.Hodge.TorusHochschildShortcuts
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open scoped TruthMines.Core.AlgebraicGeometry.Hodge.TorusHochschildShortcuts
 
 /-- A simple rank-four bundle on the central principally polarized abelian
 variety, with horizontal rational Chern classes and weak semiregularity,

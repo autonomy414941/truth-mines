@@ -56,6 +56,7 @@ open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
@@ -1999,7 +2000,7 @@ theorem discr_le_of_isUnramifiedOutside
   let S_spec : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 K)) :=
     T_K.image FinitePlace.equivHeightOneSpectrum
   have hserre :=
-    TruthMines.Core.natAbs_discr_le_of_unramified_outside (K := K) (L := M) S_spec fun 𝔓 hdvd _ => by
+    TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside (K := K) (L := M) S_spec fun 𝔓 hdvd _ => by
       have hv_mem := hunram 𝔓 hdvd
       let w_M : FinitePlace M := FinitePlace.equivHeightOneSpectrum.symm 𝔓
       let v_sp : IsDedekindDomain.HeightOneSpectrum (𝓞 K) :=

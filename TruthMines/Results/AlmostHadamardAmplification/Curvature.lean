@@ -36,6 +36,7 @@ open scoped BigOperators Matrix Kronecker Topology
 namespace TruthMines.Results.AlmostHadamardAmplification
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-! ## Entrywise second-variation curvature along unitary exponential curves -/
 

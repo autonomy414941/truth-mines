@@ -25,7 +25,7 @@ open scoped Matrix.Norms.L2Operator Real Matrix BigOperators
 
 private theorem det_unitaryExp_eq_exp_trace {N : ℕ}
     {B : Matrix (Fin N) (Fin N) ℂ} (hB : B.IsHermitian) (t : ℝ) :
-    (TruthMines.Core.unitaryExp B t).det = Complex.exp ((t : ℂ) * Complex.I * B.trace) := by
+    (TruthMines.Core.LinearAlgebra.unitaryExp B t).det = Complex.exp ((t : ℂ) * Complex.I * B.trace) := by
   let U : Matrix (Fin N) (Fin N) ℂ := (hB.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
   let z : ℂ := (t : ℂ) * Complex.I
   have hUUh : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hB.eigenvectorUnitary.2
@@ -34,8 +34,8 @@ private theorem det_unitaryExp_eq_exp_trace {N : ℕ}
     simp [z, Complex.real_smul, mul_assoc]
   have hsum : (∑ k : Fin N, (hB.eigenvalues k : ℂ)) = B.trace := by
     simpa using hB.trace_eq_sum_eigenvalues.symm
-  unfold TruthMines.Core.unitaryExp
-  rw [hsmul, TruthMines.Core.exp_smul_isHermitian_eq_conj_diagonal hB z,
+  unfold TruthMines.Core.LinearAlgebra.unitaryExp
+  rw [hsmul, TruthMines.Core.LinearAlgebra.exp_smul_isHermitian_eq_conj_diagonal hB z,
     Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh,
     Matrix.det_one, one_mul, Matrix.det_diagonal, ← Complex.exp_sum, ← Finset.mul_sum, hsum]
 
@@ -105,8 +105,8 @@ theorem trace_cfc_log_eq_zero_of_sun_path {N : ℕ} (V : ℝ → SUN N)
   have hperiod (t : ℝ) (ht : t ∈ Set.Icc 0 1) : ∃ n : ℤ, f t = (n : ℝ) * (2 * π) := by
     have he := congrArg (fun v : unitary M => (v : M))
       (expUnitary_argSelfAdjoint (u := U t) (hrad t ht))
-    have hExp : TruthMines.Core.unitaryExp (H t : M) 1 = (V t).1 := by
-      simpa only [H, U, selfAdjoint.expUnitary_coe, TruthMines.Core.unitaryExp, one_smul] using he
+    have hExp : TruthMines.Core.LinearAlgebra.unitaryExp (H t : M) 1 = (V t).1 := by
+      simpa only [H, U, selfAdjoint.expUnitary_coe, TruthMines.Core.LinearAlgebra.unitaryExp, one_smul] using he
     have h := det_unitaryExp_eq_exp_trace (B := (H t : M)) (H t).2 1
     rw [hExp, hrealTrace] at h
     have hdet : (V t).1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp (V t).2).2

@@ -8,7 +8,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 
 @[expose] public section
 
-open Matrix TruthMines.ArcMatrix
+open Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

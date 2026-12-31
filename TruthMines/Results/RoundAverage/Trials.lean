@@ -13,8 +13,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -32,14 +33,14 @@ lemma seed_append (h : seed q₀ y) (x : Bits) : seed q₀ (x++y) := by
   exact ⟨x++a,U,V,w,by rw [List.append_assoc],hu,hv,hd⟩
 
 lemma fail_block (hu : U.length = q₀.D) (hv : V.length = q₀.B+(q₀.m+1)) (x : Bits) :
-    flag (¬ seed q₀ (U++V++x)) ≤ flag (¬ distinct q₀.B q₀.m V)*flag (¬ seed q₀ x) := by
+    ind (¬ seed q₀ (U++V++x)) ≤ ind (¬ distinct q₀.B q₀.m V)*ind (¬ seed q₀ x) := by
   by_cases hh : seed q₀ (U++V++x)
-  · simp only [flag,hh,not_true_eq_false,ite_false]
-    exact mul_nonneg (flag_pos _) (flag_pos _)
+  · simp only [ind,hh,not_true_eq_false,ite_false]
+    exact mul_nonneg (ind_nonneg _) (ind_nonneg _)
   have hn : ¬ distinct q₀.B q₀.m V := fun h =>
     hh ⟨[],U,V,x,by simp,hu,hv,h⟩
   have hx : ¬ seed q₀ x := fun h => hh (seed_append q₀ h _)
-  simp only [flag,ite_eq_left hh,ite_eq_left hn,ite_eq_left hx,mul_one,le_refl]
+  simp only [ind,ite_eq_left hh,ite_eq_left hn,ite_eq_left hx,mul_one,le_refl]
 
 def blockSize := q₀.D + (q₀.B+(q₀.m+1))
 
@@ -58,15 +59,15 @@ lemma trials (hb : ((q₀.B:ℝ)+2)^2*precision q₀.m ≤ A) (hn : r*blockSize 
     have hh := ih (n := r*(q₀.D+(q₀.B+(q₀.m+1)))+m) (Nat.le_add_right _ _)
     let T := source (q₀.B+(q₀.m+1))
     let P := source (r*(q₀.D+(q₀.B+(q₀.m+1)))+m)
-    let F (V : Bits) := flag (¬ distinct q₀.B q₀.m V)
-    let G (x : Bits) := flag (¬ seed q₀ x)
+    let F (V : Bits) := ind (¬ distinct q₀.B q₀.m V)
+    let G (x : Bits) := ind (¬ seed q₀ x)
     refine le_trans (b := T.E fun V => P.E fun x => F V * G x) ?_ ?_
     · apply Experiment.mono_mass
       intro V hv
       apply Experiment.mono
       exact fail_block q₀ (source_len hu) (source_len hv)
     simp only [P.mul,emul_right]
-    exact mul_le_mul ((repeat_bound le_rfl).trans hb) hh (P.nonneg fun _ => flag_pos _) hA
+    exact mul_le_mul ((repeat_bound le_rfl).trans hb) hh (P.nonneg fun _ => ind_nonneg _) hA
 
 open scoped Classical
 

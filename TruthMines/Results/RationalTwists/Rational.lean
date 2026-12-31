@@ -13,14 +13,14 @@ b^(n/2). Squarefreeness of the signed label forces integrality.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (box mem_box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 variable {F : ℤ[X]} {n : ℕ} {a d : ℤ} {D X L : ℝ}
 

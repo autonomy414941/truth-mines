@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 open Sharp
@@ -91,7 +91,7 @@ theorem dropAt_refine [Fintype X] [Fintype Y] (y : Ω → Y) (x : Ω → X)
     rw [← hl,← hz,← log_div (ratio_pos _ _ _).ne' (ratio_pos _ _ _).ne']
     exact log_le_sub_one_of_pos (div_pos (ratio_pos _ _ _) (ratio_pos _ _ _))
   apply le_of_mul_le_mul_left _ (mass_pos W)
-  rw [mass_avg,mass_avg]
+  rw [Fintype.card_mul_expect,Fintype.card_mul_expect]
   have hs := sum_le_sum (s := univ) (fun w _ ↦ hb w)
   rw [sum_sub_distrib,sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul,mul_one] at hs
   have hh := sum_ratio y x e

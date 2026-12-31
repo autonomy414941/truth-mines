@@ -6,8 +6,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Ring.Basic
 public import Mathlib.Data.Fintype.BigOperators
-public import TruthMines.Results.KroneckerSDP.Statement.Core
-public import TruthMines.Results.KroneckerSDP.Statement.Spec
+public import TruthMines.Core.Verification.KroneckerPacking
 
 /-!
 # Statements for `TruthMines.Results.KroneckerSDP`
@@ -20,6 +19,8 @@ range checkers.
 @[expose] public section
 
 namespace TruthMines.Results.KroneckerSDP
+
+open TruthMines.Core.Verification.KroneckerPacking
 
 /-- Universal Kronecker substitution theorem: packing `lhs` ascending and `rhs` descending in
 radix `radix > dim * bound * bound` recovers `∑ k, lhs k * rhs k` at slot `dim - 1` without

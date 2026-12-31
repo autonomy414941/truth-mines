@@ -28,6 +28,7 @@ namespace TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms.Claim
 open scoped NumberField Polynomial
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 
 /-- **Unconditional Class-Number-Free Polynomial `SL₂(𝓞 K)` Binary-Form Discriminant Reduction

@@ -5,7 +5,7 @@ public import TruthMines.Results.LexicographicSpectrum.GraphRing
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 namespace FiniteGraphs
@@ -82,23 +82,10 @@ theorem cl_power {G : Graph} (g : G.Small) (n : ℕ) :
   | zero =>
     rw [pow_zero]
     change cl (G.power 0) _ = cl (Graph.clique 1) _
-    apply cl_eq
-    · refine ⟨fun _ => (0 : Fin 1), ?_⟩
-      rintro x y ⟨i, _⟩
-      exact Fin.elim0 i
-    · exact ⟨fun _ => Fin.elim0, fun i j h => (h.ne (Subsingleton.elim (α := Fin 1) i j)).elim⟩
+    exact cl_eq G.power_zero_maps_clique G.clique_maps_power_zero
   | succ n ih =>
     rw [pow_succ', ← ih, cl_mul]
-    apply cl_eq
-    · refine ⟨fun p => (p 0, fun i => p i.succ), ?_⟩
-      rintro x y ⟨i, hi⟩
-      cases i using Fin.cases with
-      | zero => exact Or.inl hi
-      | succ i => exact Or.inr ⟨i, hi⟩
-    · refine ⟨fun p => Fin.cons (α := fun _ : Fin (n+1) => G.V) p.1 p.2, ?_⟩
-      rintro x y (h|⟨i, h⟩)
-      · exact ⟨0, h⟩
-      · exact ⟨i.succ, h⟩
+    exact cl_eq (G.power_succ_maps_prod n) (G.prod_maps_power_succ n)
 
 /-- Turn separation of graph classes into a point of the ordinary
 finite graph spectrum. Values outside that domain are irrelevant. -/

@@ -22,6 +22,8 @@ noncomputable section
 open scoped BigOperators Matrix Topology ENNReal
 open Matrix Finset MeasureTheory Filter Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
+
+open TruthMines.Core.LinearAlgebra
 open UnitaryWeylIntegration
 
 def circleGeom (u : UN 1) (m : ℕ) : ℂ :=

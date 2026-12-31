@@ -39,48 +39,48 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- Conjugation by a linear isometry equivalence preserves `IsKreissBounded`. -/
 theorem isKreissBounded_conjIsometry (U : E ≃ₗᵢ[ℂ] F) {A : E →L[ℂ] E} {K : ℝ} :
-    IsKreissBounded (TruthMines.Core.conjIsometry U A) K ↔ IsKreissBounded A K := by
+    IsKreissBounded (TruthMines.Core.OperatorTheory.conjIsometry U A) K ↔ IsKreissBounded A K := by
   constructor <;> intro h z hz
   · have ⟨hres, hbound⟩ := h z hz
-    rw [TruthMines.Core.resolventSet_conjIsometry] at hres
-    rw [TruthMines.Core.norm_resolvent_conjIsometry U A hres] at hbound
+    rw [TruthMines.Core.OperatorTheory.resolventSet_conjIsometry] at hres
+    rw [TruthMines.Core.OperatorTheory.norm_resolvent_conjIsometry U A hres] at hbound
     exact ⟨hres, hbound⟩
   · have ⟨hres, hbound⟩ := h z hz
     refine ⟨?_, ?_⟩
-    · rwa [TruthMines.Core.resolventSet_conjIsometry]
-    · rwa [TruthMines.Core.norm_resolvent_conjIsometry U A hres]
+    · rwa [TruthMines.Core.OperatorTheory.resolventSet_conjIsometry]
+    · rwa [TruthMines.Core.OperatorTheory.norm_resolvent_conjIsometry U A hres]
 
 /-- Conjugation by a linear isometry equivalence preserves `kreissConstant`. -/
 theorem kreissConstant_conjIsometry (U : E ≃ₗᵢ[ℂ] F) (A : E →L[ℂ] E) :
-    kreissConstant (TruthMines.Core.conjIsometry U A) = kreissConstant A := by
+    kreissConstant (TruthMines.Core.OperatorTheory.conjIsometry U A) = kreissConstant A := by
   classical
   unfold kreissConstant
-  have hiff : (∀ z : ℂ, 1 < ‖z‖ → z ∈ resolventSet ℂ (TruthMines.Core.conjIsometry U A)) ↔
+  have hiff : (∀ z : ℂ, 1 < ‖z‖ → z ∈ resolventSet ℂ (TruthMines.Core.OperatorTheory.conjIsometry U A)) ↔
       (∀ z : ℂ, 1 < ‖z‖ → z ∈ resolventSet ℂ A) := by
-    simp [TruthMines.Core.resolventSet_conjIsometry]
+    simp [TruthMines.Core.OperatorTheory.resolventSet_conjIsometry]
   by_cases hres : ∀ z : ℂ, 1 < ‖z‖ → z ∈ resolventSet ℂ A
   · rw [ite_eq_left_iff.mpr (fun h => absurd (hiff.2 hres) h),
       ite_eq_left_iff.mpr (fun h => absurd hres h)]
     refine iSup_congr fun z => iSup_congr fun hz => ?_
-    rw [TruthMines.Core.norm_resolvent_conjIsometry U A (hres z hz)]
+    rw [TruthMines.Core.OperatorTheory.norm_resolvent_conjIsometry U A (hres z hz)]
   · rw [ite_eq_right_iff.mpr (fun h => absurd (hiff.1 h) hres),
       ite_eq_right_iff.mpr (fun h => absurd h hres)]
 
 /-- Conjugation by a linear isometry equivalence preserves `powerSup`. -/
 theorem powerSup_conjIsometry (U : E ≃ₗᵢ[ℂ] F) (A : E →L[ℂ] E) :
-    powerSup (TruthMines.Core.conjIsometry U A) = powerSup A := by
+    powerSup (TruthMines.Core.OperatorTheory.conjIsometry U A) = powerSup A := by
   unfold powerSup
   refine iSup_congr fun k => ?_
-  rw [← map_pow, TruthMines.Core.norm_conjIsometry]
+  rw [← map_pow, TruthMines.Core.OperatorTheory.norm_conjIsometry]
 
 /-- Restriction to a finite-dimensional invariant subspace preserves `IsKreissBounded`. -/
 theorem isKreissBounded_restrictInvariant {A : E →L[ℂ] E} {W : Submodule ℂ E}
     [FiniteDimensional ℂ W] (hW : ∀ x ∈ W, A x ∈ W) {K : ℝ} (hK : IsKreissBounded A K) :
-    IsKreissBounded (TruthMines.Core.restrictInvariant A hW) K := by
+    IsKreissBounded (TruthMines.Core.OperatorTheory.restrictInvariant A hW) K := by
   intro z hz
   have ⟨hres, hbound⟩ := hK z hz
-  refine ⟨TruthMines.Core.mem_resolventSet_restrictInvariant A hW hres, ?_⟩
-  have hle := TruthMines.Core.norm_resolvent_restrictInvariant_le A hW hres
+  refine ⟨TruthMines.Core.OperatorTheory.mem_resolventSet_restrictInvariant A hW hres, ?_⟩
+  have hle := TruthMines.Core.OperatorTheory.norm_resolvent_restrictInvariant_le A hW hres
   exact (mul_le_mul_of_nonneg_left hle (by linarith)).trans hbound
 
 end InvarianceProperties

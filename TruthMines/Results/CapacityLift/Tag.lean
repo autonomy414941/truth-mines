@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.CapacityLift.Protection
-public import TruthMines.Results.MycielskiHaemers.Basic
+public import TruthMines.Core.Combinatorics.GraphConstructions
 
 /-! Lifting one entry per column preserves the code across all rows.
 All rows are independent messages, even when their label patterns
@@ -10,7 +10,7 @@ or their local partitions differ. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset SimpleGraph TruthMines.Results.MycielskiHaemers
+open Finset SimpleGraph TruthMines.Core.Combinatorics
 namespace TruthMines.Results.CapacityLift
 
 variable {A J V I R : Type} {d : ℕ} {G : SimpleGraph V}

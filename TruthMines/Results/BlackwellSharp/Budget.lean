@@ -19,6 +19,7 @@ noncomputable section
 namespace TruthMines.BMC.Corner.Sharp
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ln2_pos)
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -30,11 +31,9 @@ def value (q : ℝ) (t : ℕ) (x : ℝ) := max 0 ((x - offset q t) / charge q)
 
 variable {q x : ℝ} {t : ℕ}
 
-theorem log2pos : 0 < log 2 := log_pos (by norm_num)
-
 theorem charge_pos (hq : 0 < q) : 0 < charge q := by
   unfold charge
-  have := log2pos
+  have := ln2_pos
   positivity
 
 theorem credit_nonneg (q : ℝ) (t : ℕ) (x : ℝ) : 0 ≤ value q t x := le_max_left _ _

@@ -26,11 +26,11 @@ open scoped BigOperators
 
 /-! ### Finite-Set Cauchy–Schwarz, Chebyshev, and Band-Tail Helpers -/
 
-/-- Reciprocal-weight Cauchy–Schwarz derived from `TruthMines.Core.weighted_sum_sq_le`. -/
+/-- Reciprocal-weight Cauchy–Schwarz derived from `TruthMines.Core.Analysis.weighted_sum_sq_le`. -/
 theorem weighted_cs_div_sq {ι : Type*} (S : Finset ι) (w f : ι → ℝ)
     (hw : ∀ i ∈ S, 0 < w i) :
     (∑ i ∈ S, f i) ^ 2 ≤ (∑ i ∈ S, w i) * ∑ i ∈ S, f i ^ 2 / w i := by
-  have h0 := TruthMines.Core.weighted_sum_sq_le S w (fun i => f i / w i)
+  have h0 := TruthMines.Core.Analysis.weighted_sum_sq_le S w (fun i => f i / w i)
     (fun i hi => (hw i hi).le)
   have h1 : ∑ i ∈ S, w i * (f i / w i) = ∑ i ∈ S, f i :=
     Finset.sum_congr rfl fun i hi => mul_div_cancel₀ _ (hw i hi).ne'
@@ -735,7 +735,7 @@ theorem m1_sq_le_m2 : E.m1 ^ 2 ≤ E.m2 := by
     unfold A ASeq
     have hk : E.k - 1 + 1 = E.k := by have := E.hk2; omega
     rw [hk]
-  have hcs := TruthMines.Core.weighted_sum_sq_le (Finset.range E.k)
+  have hcs := TruthMines.Core.Analysis.weighted_sum_sq_le (Finset.range E.k)
     (fun j => aSeq hn z j) (fun j => (j : ℝ)) (fun j _ => aSeq_nonneg hn z j)
   have h1 : ∑ j ∈ Finset.range E.k, aSeq hn z j * (j : ℝ) = E.M := by
     unfold M; exact Finset.sum_congr rfl fun _ _ => by ring

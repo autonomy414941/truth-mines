@@ -22,6 +22,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-- Single-site Pauli index string placing `b : Fin 4` on wire `q : Fin M` and `0` (`I`) elsewhere. -/
 def singleSitePauli (M : ℕ) [DecidableEq (Fin M)] (q : Fin M) (b : Fin 4) : Fin M → Fin 4 :=

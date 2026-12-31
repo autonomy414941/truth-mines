@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.ExponentialSubspace.Statement
 public import TruthMines.Results.ExponentialSubspace.Series
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-! # Finite sums of exponentials with rational Taylor derivatives
@@ -18,6 +19,7 @@ noncomputable section
 namespace TruthMines.ExponentialSubspace
 
 open Module Finset
+open TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions (clear_adjoin)
 
 abbrev Distribution := Dual ℂ (ℂ → ℂ)
 
@@ -174,29 +176,6 @@ lemma adjoin_value {x : ℂ} (hx : x ∈ Algebra.adjoin ℚ exponentialValues) :
     refine ⟨(s ×ˢ t).image (fun p => p.1 + p.2), convolve u v, convolve_mem hu hv ?_,
       convolve_exp _ _⟩
     exact fun x hx y hy => mem_image.mpr ⟨(x,y), mem_product.mpr ⟨hx,hy⟩, rfl⟩
-
-/-- Simultaneous denominator clearing for rational expressions in a set. -/
-lemma clear_adjoin {ι : Type} [Fintype ι] {S : Set ℂ} (x : ι → ℂ)
-    (hx : ∀ i, x i ∈ IntermediateField.adjoin ℚ S) :
-    ∃ a : ℂ, a ≠ 0 ∧ ∀ i, a * x i ∈ Algebra.adjoin ℚ S := by
-  classical
-  let E := Algebra.adjoin ℚ S
-  have h (i) : ∃ b : ℂ, b ∈ E ∧ b ≠ 0 ∧ b * x i ∈ E := by
-    obtain ⟨r, hr, s, hs, he⟩ := IntermediateField.mem_adjoin_iff_div.mp (hx i)
-    by_cases hz : s = 0
-    · refine ⟨1, E.one_mem, one_ne_zero, ?_⟩
-      rw [he, hz, div_zero, mul_zero]
-      exact E.zero_mem
-    · refine ⟨s, hs, hz, ?_⟩
-      rw [he, mul_div_cancel₀ _ hz]
-      exact hr
-  choose b hb hn he using h
-  let a := ∏ i, b i
-  have ha (i) : a * x i ∈ E := by
-    unfold a
-    rw [← mul_prod_erase _ b (mem_univ i), mul_right_comm]
-    exact E.mul_mem (he i) (E.prod_mem (fun j _ => hb j))
-  exact ⟨a, prod_ne_zero_iff.mpr (fun i _ => hn i), ha⟩
 
 /-- Clear all denominators at once, retaining a common frequency set. -/
 lemma common_denominator {ι : Type} [Fintype ι] (x : ι → ℂ) (hx : ∀ i, x i ∈ exponentialField) :

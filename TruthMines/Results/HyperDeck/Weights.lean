@@ -15,7 +15,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment Finset Real
 
 variable {n m K : ℕ} {L δ : ℝ} {u z : ℂ}
 

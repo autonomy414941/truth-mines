@@ -33,6 +33,8 @@ open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 /-! ## Jordan–Hahn spectral decomposition and Hermitian trace norm -/
 
 section JordanHahnAndTraceNorm
