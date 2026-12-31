@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.List.OfFn
 
 /-!
@@ -111,10 +112,12 @@ def pulledProperty (n s : ℕ) (P : Set (Table (2 * s + 1))) : Set (Table n) :=
       ∃ hr : r ≤ 2 * s + 1,
         paddedQuotient (s := s) (interpolate (restrictBall (s + 1) y)) pivot hr ∈ P}
 
-/-- A fixed coordinate bijection for the 2^n truth bits. Changing this bijection is a
-zero-gate input permutation in the full binary basis. -/
+/-- The standard little-endian binary place-value indexing of the truth bits.
+It is explicit, not an arbitrary noncomputable permutation: this matters for the uniform
+quotient language used in the NP statement. -/
 def truthAddressEquiv (n : ℕ) : Address n ≃ Fin (2 ^ n) :=
-  Fintype.equivFinOfCardEq (by simp)
+  (Equiv.piCongrRight fun _ : Fin n => (ZMod.finEquiv 2).symm.toEquiv).trans
+    (finFunctionFinEquiv (m := 2) (n := n))
 
 def tableToBits {n : ℕ} (y : Table n) : Fin (2 ^ n) → F :=
   fun i => y ((truthAddressEquiv n).symm i)

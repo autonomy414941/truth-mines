@@ -103,8 +103,8 @@ model is made without further independent review.
    the exact upper sandwich; zero-cost wire fan-out and essential-input
    counting give its lower members. This is the same construction for an
    arbitrary quotient property.
-4. The uniform quotient language checks the prescribed binary input
-   length, reads a polynomial-length XOR–AND circuit witness and verifies
+4. The uniform quotient language uses explicit little-endian binary place-value
+   truth-table indexing, checks the prescribed binary input length, reads a polynomial-length XOR–AND circuit witness and verifies
    all its truth bits. Its actual polynomial-time verifier must be
    connected to the established repository NP predicate, not assumed.
    The outer P/poly definition uses the same genuine full-binary circuit
