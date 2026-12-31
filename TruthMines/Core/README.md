@@ -49,6 +49,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [EllipticRegularity/](Analysis/EllipticRegularity/README.md) — domain Sobolev Hilbert spaces $H^1(U)$ and $H^1_0(U)$, local Sobolev membership $H^2_{\mathrm{loc}}(U)$, divergence-form elliptic operators, Gårding/Poincaré energy estimates, Lax–Milgram weak existence, Caccioppoli inequalities, Nirenberg difference quotients, and interior $H^2$ elliptic regularity (Evans Chs. 5–6; Gilbarg–Trudinger Chs. 7–8)
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
+* [HolderSpaces/](Analysis/HolderSpaces/README.md) — bounded big Hölder Banach spaces with actual Fréchet derivatives, classical max norm, bounded differentiation and closed invariant subspaces
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * [ODE/](Analysis/ODE/README.md) — continuous linear Volterra transport, Banach-space resolvents, and ODE flows
 * [SmoothDivision/](Analysis/SmoothDivision/README.md) — Hadamard smooth division (1D, iterated, multivariate), Émile Borel's theorem, half-line smooth extension, and Whitney's smooth even/odd function theorems
