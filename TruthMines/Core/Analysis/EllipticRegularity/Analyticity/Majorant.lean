@@ -207,10 +207,18 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
   have h12' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t+t*w t) 0 := h1'.add h2'
   have h12 : iteratedDeriv (n+1) (fun t=>t*g t+t*w t) 0 =
       iteratedDeriv (n+1) (fun t=>t*g t) 0+iteratedDeriv (n+1) (fun t=>t*w t) 0 := by
-    simpa only [Pi.add_apply] using iteratedDeriv_add h1' h2'
+    have hh : (fun t=>t*g t+t*w t) = (fun t=>t*g t)+(fun t=>t*w t) := by
+      funext t
+      rw [Pi.add_apply]
+    rw [hh]
+    exact iteratedDeriv_add h1' h2' 
   have h123 : iteratedDeriv (n+1) (fun t=>t*g t+t*w t+t^2*w t) 0 =
       iteratedDeriv (n+1) (fun t=>t*g t+t*w t) 0+iteratedDeriv (n+1) (fun t=>t^2*w t) 0 := by
-    simpa only [Pi.add_apply] using iteratedDeriv_add h12' h3'
+    have hh : (fun t=>t*g t+t*w t+t^2*w t) = (fun t=>t*g t+t*w t)+(fun t=>t^2*w t) := by
+      funext t
+      rw [Pi.add_apply]
+    rw [hh]
+    exact iteratedDeriv_add h12' h3' 
   rw [h123,h12]
   rw [iteratedDeriv_linear_mul hg,iteratedDeriv_linear_mul hw,iteratedDeriv_quadratic_mul hw]
   dsimp [g]
