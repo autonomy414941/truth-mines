@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-114 (`RT-1`..`RT-626`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-115 (`RT-1`..`RT-634`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17887,7 +17887,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 115))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 116))
 
 
 (
@@ -17908,6 +17908,7 @@ def _load_frontier_foils4():
     run_frontier_foils_112,
     run_frontier_foils_113,
     run_frontier_foils_114,
+    run_frontier_foils_115,
 ) = _load_frontier_foils4()
 
 
@@ -19752,8 +19753,19 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 114 suite assertion failed")
 
+    foil115 = run_frontier_foils_115()
+    if not (
+        foil115["rt627_w8b4e_ninemarks_five_thirteenths_strip_floor_flux_shift_and_pick5"]["ninemarks_deficit_and_q_all_even"] == [9, "5/13"]
+        and foil115["rt627_w8b4e_ninemarks_five_thirteenths_strip_floor_flux_shift_and_pick5"]["strip_floor_and_pick_m4_m5_gaps"] == ["19/242", "7/726", "31/968"]
+        and foil115["rt628_w9c5a_twoloop_poles_tile_covariances_bare_momenta_and_c_scope"]["b0_b1_and_51_121"] == ["11/3", "34/3", "51/121"]
+        and foil115["rt629_stage2_allg_pass26_27_frobenius_polar_and_af_rate_matching"]["so3_spread_sq_and_casimir_factor"] == ["9/25", -2]
+        and foil115["rt630_femto_running_claims93_98_diagonal_array_and_all_dim_vmf"]["bare_vs_resummed_exp_and_uv_cancel"] == ["9/2", "3/2", 0]
+        and foil115["rt631_to_rt634_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 115 suite assertion failed")
+
     return {
-        "status": "ALL_114_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_115_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19869,74 +19881,17 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19_audit": foil112,
         "foil113_exp_ordinary_exclusion_two_thirds_gap_odd_harmonic_allg21_and_singlecopy_homogeneity_audit": foil113,
         "foil114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone_audit": foil114,
+        "foil115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running_audit": foil115,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil114-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_114_VERIFIED", "foil114": run_frontier_foils_114()}, indent=2))
-    elif "--foil113-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_113_VERIFIED", "foil113": run_frontier_foils_113()}, indent=2))
-    elif "--foil112-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_112_VERIFIED", "foil112": run_frontier_foils_112()}, indent=2))
-    elif "--foil111-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
-    elif "--foil110-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
-    elif "--foil109-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))
-    elif "--foil108-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
-    elif "--foil107-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
-    elif "--foil106-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_106_VERIFIED", "foil106": run_frontier_foils_106()}, indent=2))
-    elif "--foil105-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_105_VERIFIED", "foil105": run_frontier_foils_105()}, indent=2))
-    elif "--foil104-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_104_VERIFIED", "foil104": run_frontier_foils_104()}, indent=2))
-    elif "--foil103-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_103_VERIFIED", "foil103": run_frontier_foils_103()}, indent=2))
-    elif "--foil102-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_102_VERIFIED", "foil102": run_frontier_foils_102()}, indent=2))
-    elif "--foil101-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_101_VERIFIED", "foil101": run_frontier_foils_101()}, indent=2))
-    elif "--foil100-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_100_VERIFIED", "foil100": run_frontier_foils_100()}, indent=2))
-    elif "--foil99-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_99_VERIFIED", "foil99": run_frontier_foils_99()}, indent=2))
-    elif "--foil98-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_98_VERIFIED", "foil98": run_frontier_foils_98()}, indent=2))
-    elif "--foil97-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_97_VERIFIED", "foil97": run_frontier_foils_97()}, indent=2))
-    elif "--foil96-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_96_VERIFIED", "foil96": run_frontier_foils_96()}, indent=2))
-    elif "--foil95-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_95_VERIFIED", "foil95": run_frontier_foils_95()}, indent=2))
-    elif "--foil94-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_94_VERIFIED", "foil94": run_frontier_foils_94()}, indent=2))
-    elif "--foil93-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_93_VERIFIED", "foil93": run_frontier_foils_93()}, indent=2))
-    elif "--foil92-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_92_VERIFIED", "foil92": run_frontier_foils_92()}, indent=2))
-    elif "--foil91-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_91_VERIFIED", "foil91": run_frontier_foils_91()}, indent=2))
-    elif "--foil90-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_90_VERIFIED", "foil90": run_frontier_foils_90()}, indent=2))
-    elif "--foil89-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_89_VERIFIED", "foil89": run_frontier_foils_89()}, indent=2))
-    elif "--foil88-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_88_VERIFIED", "foil88": run_frontier_foils_88()}, indent=2))
-    elif "--foil87-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_87_VERIFIED", "foil87": run_frontier_foils_87()}, indent=2))
-    elif "--foil86-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_86_VERIFIED", "foil86": run_frontier_foils_86()}, indent=2))
-    elif "--foil85-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_85_VERIFIED", "foil85": run_frontier_foils_85()}, indent=2))
-    elif "--foil84-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_84_VERIFIED", "foil84": run_frontier_foils_84()}, indent=2))
-    elif "--foil83-only" in sys.argv[1:]:
-        print(json.dumps({"status": "FOIL_83_VERIFIED", "foil83": run_frontier_foils_83()}, indent=2))
-    else:
+    _ran_single = False
+    for _k_f in range(115, 82, -1):
+        if f"--foil{_k_f}-only" in sys.argv[1:]:
+            print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
+            _ran_single = True
+            break
+    if not _ran_single:
         print(json.dumps(run_full_redteam_suite(), indent=2))
