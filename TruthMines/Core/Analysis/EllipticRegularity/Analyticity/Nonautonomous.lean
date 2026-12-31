@@ -51,6 +51,7 @@ theorem nonautonomous_semilinear_laplace_analyticAt
     unfold v
     rw [hd]
     simp [A,R,L,S,D]
+    exact ⟨rfl,rfl,by ext y; rfl⟩
   have hvr (x:X) (hx:x∈U) : (v x,fderiv ℝ v x)∈W := by
     change A _∈V
     rw [harg x hx]
