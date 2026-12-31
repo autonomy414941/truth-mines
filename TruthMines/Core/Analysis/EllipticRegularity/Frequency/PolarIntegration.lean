@@ -1,0 +1,153 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.Analysis.EllipticRegularity.Frequency.ConductivityRellich
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+
+/-! # Actual polar integration and derivatives of sphere/ball integrals
+
+The sphere measure is Mathlib's Euclidean Haar surface measure
+`volume.toSphere`, and the radial density is its native polar density.
+No externally chosen boundary functional occurs.
+-/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff ENNReal NNReal RealInnerProductSpace
+namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
+
+variable {n : ℕ}
+
+abbrev UnitSphere (n : ℕ) := sphere (0 : E n) 1
+abbrev surfaceMeasure (n : ℕ) : Measure (UnitSphere n) := (volume : Measure (E n)).toSphere
+
+/-- Sphere integral after the actual scaling parametrization x=rω,
+without the radial surface Jacobian factor. -/
+def sphereIntegral (f : E n → ℝ) (r : ℝ) : ℝ :=
+  ∫ ω : UnitSphere n, f (r • (ω:E n)) ∂surfaceMeasure n
+
+/-- The unnormalized physical sphere surface integral. -/
+def sphereSurfaceIntegral (f : E n → ℝ) (r : ℝ) : ℝ :=
+  r^(n-1) * sphereIntegral f r
+
+/-- Polar Fubini formula for a Bochner-integrable real function. -/
+theorem integral_polar (hn : 0 < n) {f : E n → ℝ} (hf : Integrable f) :
+    ∫ x, f x = ∫ r in Ioi (0:ℝ), r^(n-1) * sphereIntegral f r := by
+  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  letI : Nontrivial (E n) := inferInstance
+  let e := homeomorphUnitSphereProd (E n)
+  let g : UnitSphere n × Ioi (0:ℝ) → ℝ := fun z => f (e.symm z).val
+  have he := (volume : Measure (E n)).measurePreserving_homeomorphUnitSphereProd
+  rw [show Module.finrank ℝ (E n) = n by simp [E]] at he
+  have hf' : Integrable (fun x : ({(0:E n)}ᶜ : Set (E n)) => f x.val)
+      ((volume : Measure (E n)).comap Subtype.val) :=
+    (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).mp hf.integrableOn
+  have hg : Integrable g ((surfaceMeasure n).prod (.volumeIoiPow (n-1))) := by
+    apply (he.integrable_comp_emb e.measurableEmbedding).mp
+    simpa [g] using hf'
+  calc
+    ∫ x, f x = ∫ x : ({(0:E n)}ᶜ : Set (E n)), f x.val ∂(volume.comap Subtype.val) := by
+      rw [integral_subtype_comap (measurableSet_singleton _).compl f,restrict_compl_singleton]
+    _ = ∫ z, g z ∂(surfaceMeasure n).prod (.volumeIoiPow (n-1)) := by
+      simpa [g] using he.integral_comp e.measurableEmbedding g
+    _ = ∫ r : Ioi (0:ℝ), ∫ ω : UnitSphere n, g (ω,r) ∂surfaceMeasure n
+        ∂Measure.volumeIoiPow (n-1) := integral_prod_symm g hg
+    _ = _ := by
+      rw [Measure.volumeIoiPow,integral_withDensity_eq_integral_toReal_smul
+        (by fun_prop) (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+      simp only [ENNReal.toReal_ofReal (pow_nonneg (le_of_lt (Subtype.property _)) _),smul_eq_mul]
+      rw [integral_subtype_comap measurableSet_Ioi]
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro r hr
+      rfl
+
+/-- Sphere integration preserves continuity of a globally continuous
+integrand under radial scaling. -/
+theorem continuous_sphereIntegral {f : E n → ℝ} (hf : Continuous f) :
+    Continuous (sphereIntegral f) := by
+  rw [← continuousOn_univ]
+  apply continuousOn_integral_of_compact_support (k:=univ) isCompact_univ
+  · exact (hf.comp (continuous_fst.smul
+      (continuous_subtype_val.comp continuous_snd))).continuousOn
+  · simp
+
+/-- Differentiate the sphere integral in the radial variable, using the
+genuine derivative of the Euclidean integrand. Compactness provides a
+dominating bound for the parametric integral theorem. -/
+theorem hasDerivAt_sphereIntegral {f : E n → ℝ} (hf : ContDiff ℝ 1 f) (r : ℝ) :
+    HasDerivAt (sphereIntegral f)
+      (∫ ω : UnitSphere n, fderiv ℝ f (r • (ω:E n)) ω ∂surfaceMeasure n) r := by
+  let F (s : ℝ) (ω : UnitSphere n) := f (s • (ω:E n))
+  let F' (s : ℝ) (ω : UnitSphere n) := fderiv ℝ f (s • (ω:E n)) ω
+  have hF (s : ℝ) : Continuous (F s) := hf.continuous.comp (continuous_const.smul continuous_subtype_val)
+  have hc : Continuous (fun z : ℝ × UnitSphere n => F' z.1 z.2) :=
+    ((hf.continuous_fderiv (by simp)).comp
+      (continuous_fst.smul (continuous_subtype_val.comp continuous_snd))).clm_apply
+        (continuous_subtype_val.comp continuous_snd)
+  have hd (s : ℝ) (ω : UnitSphere n) : HasDerivAt (fun t => F t ω) (F' s ω) s := by
+    have h := (hf.differentiable (by simp) (s • (ω:E n))).hasFDerivAt.comp_hasDerivAt s
+      ((hasDerivAt_id s).smul_const (ω:E n))
+    simpa [F,F'] using h
+  let K := Metric.closedBall r 1 ×ˢ (univ : Set (UnitSphere n))
+  obtain ⟨C,hC⟩ := ((isCompact_closedBall r 1).prod isCompact_univ :
+      IsCompact K).exists_bound_of_continuousOn hc.continuousOn
+  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ:=surfaceMeasure n) (F:=F) (F':=F') (bound:=fun _ => C)
+    (Metric.closedBall_mem_nhds r (by norm_num))
+    (Filter.Eventually.of_forall fun s => (hF s).aestronglyMeasurable)
+    ((hF r).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    ((hc.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun ω s hs => hC (s,ω) ⟨hs,mem_univ ω⟩)
+    (integrable_const _) (Filter.Eventually.of_forall fun ω s _ => hd s ω)).2
+
+/-- Ball integral written as the radial integral of its actual surface
+integrals. The center point has zero Euclidean volume. -/
+theorem integral_ball_eq_interval {f : E n → ℝ} (hn : 0 < n)
+    (hf : Continuous f) {r : ℝ} (hr : 0 ≤ r) :
+    ∫ x in ball (0:E n) r, f x = ∫ t in 0..r, sphereSurfaceIntegral f t := by
+  let g := (ball (0:E n) r).indicator f
+  have hg : Integrable g := (integrable_indicator_iff measurableSet_ball).mpr
+    (hf.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
+  rw [← integral_indicator measurableSet_ball,integral_polar hn hg]
+  rw [intervalIntegral.integral_of_le hr,← setIntegral_congr_set Ioo_ae_eq_Ioc,
+    ← integral_indicator measurableSet_Ioo,← setIntegral_indicator measurableSet_Ioi]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro t ht
+  have ht0 : 0 < t := ht
+  by_cases htr : t < r
+  · rw [indicator_of_mem ⟨ht0,htr⟩]
+    unfold sphereIntegral sphereSurfaceIntegral g
+    congr 1
+    apply integral_congr_ae
+    filter_upwards with ω
+    rw [indicator_of_mem]
+    simpa [Metric.mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos ht0] using htr
+  · rw [indicator_of_notMem (fun h => htr h.2)]
+    have hz : sphereIntegral g t = 0 := by
+      unfold sphereIntegral g
+      have he : (fun ω : UnitSphere n => (ball (0:E n) r).indicator f (t • (ω:E n))) =
+          fun _ => (0:ℝ) := by
+        funext ω
+        apply indicator_of_notMem
+        simpa [Metric.mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos ht0] using htr
+      simp [he]
+    rw [hz,mul_zero]
+
+/-- The derivative of a continuous volume density integrated in a ball
+is its true sphere boundary density. -/
+theorem hasDerivAt_ballIntegral {f : E n → ℝ} (hn : 0 < n) (hf : Continuous f)
+    {r : ℝ} (hr : 0 < r) :
+    HasDerivAt (fun t => ∫ x in ball (0:E n) t, f x) (sphereSurfaceIntegral f r) r := by
+  have hc : Continuous (sphereSurfaceIntegral f) :=
+    (continuous_id.pow _).mul (continuous_sphereIntegral hf)
+  have hd := intervalIntegral.integral_hasDerivAt_right
+    (hc.intervalIntegrable 0 r) hc.stronglyMeasurable.aestronglyMeasurable hc.continuousAt
+  apply hd.congr_of_eventuallyEq
+  filter_upwards [Ioi_mem_nhds hr] with t ht
+  exact integral_ball_eq_interval hn hf ht.le
+
+end TruthMines.Core.Analysis.EllipticRegularity.Frequency
+end

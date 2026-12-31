@@ -75,6 +75,12 @@ The independent [Schauder chapter](Schauder/README.md) proves the whole-space sh
 Euclidean Laplacian isomorphism on bounded Hölder Banach spaces, including the actual
 heat-resolvent inverse and full two-derivative norm bound at every finite order.
 
+## Strong unique continuation
+
+The [frequency chapter](Frequency/README.md) establishes the Garofalo--Lin
+scalar conductivity frequency method and strong unique continuation for smooth
+positive conductivity on open preconnected Euclidean domains.
+
 ## License
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).
