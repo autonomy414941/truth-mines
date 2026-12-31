@@ -191,7 +191,9 @@ private theorem prekopaLeindler_one_normalized {f g h : ℝ → ℝ}
 
 /-- The genuine one-dimensional Prékopa–Leindler inequality, for positive
 continuous input densities and a nonnegative continuous majorant. No decay
-hypothesis beyond integrability is required. -/
+hypothesis beyond integrability is required. For nonnegative continuous
+integrable real-line inputs, specialize the general `prekopaLeindler`
+theorem in Euclidean.lean to the real line. -/
 theorem prekopaLeindler_real {f g h : ℝ → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
     (hfi : Integrable f) (hgi : Integrable g) (hhi : Integrable h)

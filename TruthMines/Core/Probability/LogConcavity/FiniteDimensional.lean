@@ -383,8 +383,8 @@ private theorem regularize_integrals_tendsto {n : ℕ} {f : (Fin n → ℝ) → 
 /-- Prékopa–Leindler on every finite Cartesian power of the real line.
 The one-dimensional transport and Fubini steps are proved for Gaussian
 dominated functions, then the domination is removed by truncation and
-dominated convergence. The final inputs are the ordinary Lebesgue integrals
-of continuous integrable densities, not a restricted test family. -/
+dominated convergence. The final inputs are nonnegative continuous integrable functions with
+ordinary Lebesgue integrals. No arbitrary-measurable version is asserted. -/
 theorem prekopaLeindler_fin {n : ℕ} {f g h : (Fin n → ℝ) → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
     (hfi : Integrable f) (hgi : Integrable g) (hhi : Integrable h)

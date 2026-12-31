@@ -291,9 +291,8 @@ private theorem strongLogConcave_variance_centered {V f : E → ℝ} (hVc : Cont
 /-- Sharp Poincaré inequality for a strongly log-concave probability density.
 The potential has a constant positive curvature lower bound in Mathlib's
 `StrongConvexOn` sense. The test is differentiable with bounded Lipschitz
-derivative, and has finite exponential moments. This applies to nonlinear smooth score functions only when their derivative
-bounds and exponential moments have been established (and to their centered
-or linear-subtracted versions under the same hypotheses).
+derivative, and has finite exponential moments. The test may be nonlinear; its derivative bounds and exponential moments
+are genuine hypotheses in this intermediate formulation.
 The right-hand side uses the actual squared norm of the Fréchet derivative. -/
 theorem strongLogConcave_variance {V f : E → ℝ} (hVc : Continuous V) {ρ : ℝ}
     (hρ : 0 < ρ) (hV : StrongConvexOn univ ρ V) (hf : Differentiable ℝ f)

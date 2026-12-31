@@ -56,13 +56,10 @@ variance inequality.
 
 The last inequality is the fixed positive-definite stiffness version;
 in orthonormal coordinates its dual quadratic form is
-$\nabla f^T (A^T A)^{-1}\nabla f$. It is useful, for example, for a
-nonlinear, linear-subtracted score on the finite-dimensional transverse
-subspace of a massive gauge-field model, once the required global
-first- and second-derivative bounds have been established. It does **not** assert the
+$\nabla f^T (A^T A)^{-1}\nabla f$. The required global first- and second-derivative bounds must be
+established independently. The result does **not** assert the
 variable-pointwise inverse-Hessian Brascamp–Lieb inequality or a
-logarithmic Sobolev inequality. No infinite-volume or physical screening
-claim is made here. The Prékopa–Leindler theorem is stated for nonnegative continuous
+logarithmic Sobolev inequality. No infinite-volume claim is made here. The Prékopa–Leindler theorem is stated for nonnegative continuous
 integrable functions, not the full arbitrary-measurable form.
 
 ## Classical sources
@@ -72,7 +69,9 @@ integrable functions, not the full arbitrary-measurable form.
   functions, and with an application to the diffusion equation,”
   *Journal of Functional Analysis* **22** (1976), 366–389,
   [doi:10.1016/0022-1236(76)90004-5](https://doi.org/10.1016/0022-1236(76)90004-5),
-  (classical Prékopa–Leindler and variance inequalities).
+  Theorem 3.3 (zero power-mean parameter, the Prékopa–Leindler case)
+  and Theorem 4.1, (4.5) (variance inequality), which is specialized
+  here to a uniform positive-definite curvature bound.
 * S. G. Bobkov and M. Ledoux, “From Brunn–Minkowski to Brascamp–Lieb and
   to logarithmic Sobolev inequalities,” *Geometric and Functional
   Analysis* **10** (2000), 1028–1052,
@@ -105,9 +104,24 @@ integrable functions, not the full arbitrary-measurable form.
   Brunn–Minkowski and isoperimetry. Its published theorem statement was
   inspected on 2026-12-31, not independently rebuilt. No source or
   dependency from that repository is used.
-* Mathlib's `Measure.tilted` is used directly, including its probability
-  normalization theorem. No alternate normalized tilt definition is
-  introduced.
+* [mrdouglasny/markov-semigroups](https://github.com/mrdouglasny/markov-semigroups)
+  (Apache-2.0) describes a variable-Hessian Brascamp–Lieb theorem and
+  uniform-curvature corollary based on two analytical axioms (resolvent
+  integration by parts and integrated Bochner identity). The project
+  README was checked on 2026-12-31; its kernel proof was not independently
+  audited. This chapter instead proves the fixed-metric result directly
+  by the integral inequality and cumulant limit without those axioms.
+* Mathlib's `Measure.tilted` is used directly by the normalized headline
+  theorems, including its probability normalization theorem. No alternate
+  normalized tilt definition is introduced. The intermediate
+  `expPotentialMeasure` results concern the raw Boltzmann density under
+  an explicit probability-normalization premise.
+* The positive-input real-line declaration `prekopaLeindler_real` is
+  the transport step. For nonnegative continuous integrable real-line
+  inputs, specialize the general `prekopaLeindler` to the real line.
+  The Gaussian equality test is the admissible quadratic potential
+  $V(x)=\rho x^2/2$ and identity observable (first derivative $1$,
+  second derivative $0$).
 
 This is classical foundation mathematics, not a new external result.
 The proofs use Mathlib's Fréchet derivatives, strong convexity, real

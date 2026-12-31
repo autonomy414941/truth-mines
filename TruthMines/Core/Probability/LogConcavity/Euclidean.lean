@@ -20,8 +20,9 @@ noncomputable section
 
 namespace TruthMines.Core.Probability.LogConcavity
 
-/-- Prékopa–Leindler for the canonical Lebesgue measure of any
-finite-dimensional real inner-product space. -/
+/-- Prékopa–Leindler for nonnegative continuous integrable functions and
+the canonical Lebesgue measure of any finite-dimensional real inner-product
+space. It includes the real line, but not arbitrary measurable functions. -/
 theorem prekopaLeindler {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {f g h : E → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)

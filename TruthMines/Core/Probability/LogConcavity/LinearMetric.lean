@@ -9,8 +9,8 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 The constant-curvature theorem is transferred by an arbitrary invertible
 linear coordinate map, including the actual determinant in the Boltzmann
-measure. This is the fixed positive-definite matrix version needed for a
-preconditioned score on a finite-dimensional transverse subspace.
+measure. This is the fixed positive-definite matrix version of the
+constant-curvature variance inequality.
 -/
 
 @[expose] public section
