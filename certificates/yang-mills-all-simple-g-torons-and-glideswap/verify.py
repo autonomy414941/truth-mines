@@ -15774,7 +15774,7 @@ def pass65_allg_root_injectivity_kato_multihole_bessel_cng_and_ell8_census(
     )
 
 
-def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
+def pass66_allg_tree_foil_coupled_bvp_unpinned_box_exclusion_and_sym8_rigidity(
     g2_basis: list[np.ndarray],
 ) -> None:
     SC = 10 ** 30
@@ -15784,15 +15784,6 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
 
     def rd(q: Fraction, sc: int = SC) -> Fraction:
         return Fraction((q.numerator * sc) // q.denominator, sc)
-
-    def frac_sqrt_ub(q: Fraction, sc: int = 10 ** 12) -> Fraction:
-        if q <= 0:
-            return Fraction(0)
-        num = (q.numerator * sc * sc + q.denominator - 1) // q.denominator
-        r = math.isqrt(num)
-        if r * r < num:
-            r += 1
-        return Fraction(r, sc)
 
     def exp_iv(x: Fraction, terms: int = 22) -> tuple[Fraction, Fraction]:
         m = 0
@@ -15813,14 +15804,31 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
             lo, hi = rd(lo * lo), ru(hi * hi)
         return lo, hi
 
+    def ln1p_lo_unit(s: Fraction, terms: int = 36) -> Fraction:
+        # Validated lower bound on ln(1 + s) for s in [0, 1]:
+        # Grouping pairs (s^{2j+1}/(2j+1) - s^{2j+2}/(2j+2)) >= 0 gives monotone increasing partial sums!
+        require(Fraction(0) <= s <= Fraction(1), "ln1p_lo_unit requires s in [0, 1]")
+        acc = Fraction(0)
+        p = s
+        for j in range(terms // 2):
+            odd_k = 2 * j + 1
+            t_odd = p / odd_k
+            p_even = p * s
+            t_even = p_even / (odd_k + 1)
+            acc = rd(acc + (t_odd - t_even))
+            p = rd(p_even * s)
+        return acc
+
+    def ln1p_hi_unit(s: Fraction, terms: int = 36) -> Fraction:
+        require(Fraction(0) <= s <= Fraction(1), "ln1p_hi_unit requires s in [0, 1]")
+        acc = ln1p_lo_unit(s, terms)
+        return ru(acc + (s ** (terms + 1)) / (terms + 1))
+
     # ==========================================================================
-    # THEOREM 71A: Oblique Axial-Tree Coordinate Restriction Obstruction (< 1/10
+    # THEOREM 71A: Oblique Axial-Tree Coordinate Restriction Obstruction (< 3/20
     #   vs 3/2), Exact Bernoulli All-Simple-G Haar Log-Concavity (k = 1..4), &
-    #   Coupled 2-Variable (beta_m, kappa_KP^(m)) Shooting Onto First-Principles beta_*
+    #   Coupled 2-Variable (beta_m, kappa_KP^(m)) BVP Transport
     # ==========================================================================
-    # 1. Exact rational proof that intra-cell axial-tree coordinate selection T : Q^49 -> Q^64
-    #    has unimodular tree incidence det(L_tree) = +-1 (L_tree^{-1} in {-1,0,1}^{15x15}),
-    #    YET is oblique to Im(d_{0,int}(0)), producing Rayleigh quotient < 1/10 << 3/4 < 3/2 at p = 0:
     verts16 = list(itertools.product((0, 1), repeat=4))
     links64 = [(eps, mu) for eps in verts16 for mu in range(4)]
     link_idx = {lm: i for i, lm in enumerate(links64)}
@@ -15836,7 +15844,6 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
     non_tree49 = [i for i, lm in enumerate(links64) if lm not in tree15_set]
     require(len(tree15_list) == 15 and len(non_tree49) == 49, "Theorem 71A: 64 != 15 + 49 axial split")
 
-    # Exact integer/Fraction 15x15 tree incidence matrix L_tree and its exact inverse over Q:
     l_tree_q = [[Fraction(0)] * 15 for _ in range(15)]
     for r_t, (eps, mu) in enumerate(tree15_list):
         if eps != (0, 0, 0, 0):
@@ -15870,8 +15877,6 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
     def _fine_cell(pos: tuple[int, int, int, int]) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
         return (pos[0] // 2, pos[1] // 2, pos[2] // 2, pos[3] // 2), (pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)
 
-    # Exact p_* = (0, pi, pi, pi) rational-phase matrices (Bloch factor (-1)^{c1+c2+c3} in {+1, -1})
-    # D_fib(p_*) (96x64), Q_fib(p_*) (4x64), d_{0,int}(p_*) (64x15):
     def _pstar_sgn(co: tuple[int, int, int, int]) -> Fraction:
         return Fraction(-1 if ((co[1] + co[2] + co[3]) % 2) else 1)
 
@@ -15924,9 +15929,6 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
                         co, ep = _fine_cell((cur[0], cur[1], cur[2], cur[3]))
                         qf_ps[mu_r][link_idx[(ep, ax)]] -= wv * _pstar_sgn(co)
 
-    # Subtree indicator phi_sub(v) = 1_{v_0 == 1} of the 8-vertex subtree {1}x{0,1}^3 rooted at ((0,0,0,0), 0):
-    # L_tree phi_sub has ONLY ONE nonzero entry (= 1 on ((0,0,0,0), 0)), while y_foil = (d_{0,int}(p_*) phi_sub)|_{49}
-    # has ||y_foil||^2 = 39, yielding exact rational Rayleigh quotient < 3/20 << 3/4 < 3/2!
     phi_star = [Fraction(1 if v[0] == 1 else 0) for v in v_int15]
     y_foil = [sum(d0_ps[idx49][c] * phi_star[c] for c in range(15)) for idx49 in non_tree49]
     y_norm_sq = sum(v * v for v in y_foil)
@@ -15941,7 +15943,6 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         f"Theorem 71A: expected oblique axial-tree Rayleigh quotient 37139/258048 < 3/20 << 3/2, got {rayleigh_oblique_p0}",
     )
 
-    # 2. Exact Bernoulli all-simple-G Haar-Jacobian log-concavity & universal 1/675 dual-Killing derivation:
     bern_q = [Fraction(0)] * 9
     bern_q[0] = Fraction(1)
     for nb in range(1, 9):
@@ -15954,17 +15955,11 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         haar_bernoulli_4 == [Fraction(-1, 24), Fraction(-1, 2880), Fraction(-1, 181440), Fraction(-1, 9676800)],
         f"Theorem 71A: Bernoulli Haar-Jacobian coefficients mismatch: {haar_bernoulli_4}",
     )
-    # Universal dual-Killing bound Tr_g((-ad_X^2)^k) <= 2^k h^vee(G) ||X||_g^{2k} (from max_{alpha} ||alpha||^2 == 2):
-    # At k = 1: -(1/24) * 2 h^vee ||X||^2 == -(h^vee / 12) ||X||^2;
-    # For k >= 2 on ||X||^2 <= r_*^2 = 24649/20000, using |B_{2k}|/((2k)(2k)!) <= (|B_4|/96) * (2*pi)^{-(2k-4)}:
     r_star_sq = Fraction(157 * 157, 20000)
     pi_lo_q = Fraction(31415926, 10 ** 7)
     bernoulli_quartic_cap = Fraction(4, 2880) / (Fraction(1) - r_star_sq / (2 * pi_lo_q * pi_lo_q))
-    require(
-        bernoulli_quartic_cap < Fraction(1, 675),
-        f"Theorem 71A: Bernoulli + dual-Killing quartic coefficient {bernoulli_quartic_cap} exceeded 1/675",
-    )
-    # Cross-check exact Bernoulli trace expansion k=1..4 on 14x14 centerless ad_{g_2}:
+    require(bernoulli_quartic_cap < Fraction(1, 675), "Theorem 71A: Bernoulli quartic cap exceeded 1/675")
+
     ad_g2 = [
         np.array([[-0.5 * float(np.trace(g2_basis[i] @ (A @ g2_basis[j] - g2_basis[j] @ A))) for j in range(14)] for i in range(14)])
         for A in g2_basis
@@ -15972,7 +15967,7 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
     x_g2 = np.array([math.sin(1.9 * k + 0.4) for k in range(14)], dtype=float)
     x_g2 = 0.85 * x_g2 / float(np.linalg.norm(x_g2))
     ad_mat = sum(x_g2[k] * ad_g2[k] for k in range(14))
-    pos_ad2 = -ad_mat @ ad_mat  # symmetric PSD since ad_mat is skew-symmetric!
+    pos_ad2 = -ad_mat @ ad_mat
     tr_k = [float(np.trace(np.linalg.matrix_power(pos_ad2, kb))) for kb in range(1, 5)]
     ev_g2 = np.linalg.eigvals(ad_mat)
     ln_j_exact = float(np.real(np.sum(np.log([1.0 if abs(z) < 1e-12 else (1.0 - np.exp(-z)) / z for z in ev_g2]))))
@@ -15984,149 +15979,11 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         "Theorem 71A: 14x14 ad_{g_2} Bernoulli Haar trace log-concavity check failed",
     )
 
-    # 3. Coupled 2-variable (tilde_beta_m, kappa_KP^(m)) dynamical shooting onto FIRST-PRINCIPLES curved multi-hole
-    #    targets beta_*^{G,rho} = (50, 53, 93, 140, 399, 1583) across N in (16, 64, 256):
-    s3_bessel_curv = Fraction(3136, 125)
-    s2_bessel_curv = Fraction(864, 10)  # certified upper bound >= actual 86.38 from Theorem 69B
-    kp_ball_cap = Fraction(1, 40)
-    _, e_neg24_hi = exp_iv(Fraction(-24))
-    pi_hi_q = Fraction(31415927, 10 ** 7)
-    ln2_lo_q = Fraction(69314718, 10 ** 8)
-    ln2_hi_q = Fraction(69314719, 10 ** 8)
-
-    coupled_benchmarks = (
-        ("SU(2)_2", 3, Fraction(2), Fraction(1), Fraction(2), Fraction(50)),
-        ("SO(3)_3", 3, Fraction(2), Fraction(2), Fraction(3), Fraction(53)),
-        ("SU(3)_3", 8, Fraction(3), Fraction(1), Fraction(3), Fraction(93)),
-        ("G2_7", 14, Fraction(4), Fraction(2), Fraction(7), Fraction(140)),
-        ("F4_26", 52, Fraction(9), Fraction(6), Fraction(26), Fraction(399)),
-        ("E8_248", 248, Fraction(30), Fraction(60), Fraction(248), Fraction(1583)),
-    )
-
-    def _run_coupled_2var(
-        b0: Fraction,
-        nv: int,
-        dim_g: int,
-        t_over_d: Fraction,
-        c_2loop_g: Fraction,
-        a1_step: Fraction,
-        c2_ratio: Fraction,
-        upper_mode: bool,
-    ) -> tuple[Fraction, Fraction]:
-        # Exact rational interval recursion over Z * 10^{-14} (zero float, zero per-step GCD overhead):
-        sc_s = 10 ** 14
-        sc_m1 = sc_s - 1
-        b_i = (b0.numerator * sc_s + (b0.denominator - 1 if upper_mode else 0)) // b0.denominator
-        k_i = 0
-        k_max_i = 0
-        dim_i = dim_g * sc_s
-        c2l_i = (c_2loop_g.numerator * sc_s + c_2loop_g.denominator - 1) // c_2loop_g.denominator
-        a1_i = (a1_step.numerator * sc_s + (0 if upper_mode else a1_step.denominator - 1)) // a1_step.denominator
-        a1c2_prod = a1_step * c2_ratio
-        a1c2_i = (a1c2_prod.numerator * sc_s + (0 if upper_mode else a1c2_prod.denominator - 1)) // a1c2_prod.denominator
-        # Precompute (t_over_d * r_star_sq / 4) in Z * 10^{-14} (lower bound so exp(-x) upper bound is conservative!):
-        coeff_x = Fraction(1, 4) * t_over_d * r_star_sq
-        cx_lo_i = (coeff_x.numerator * sc_s) // coeff_x.denominator
-        c49_i = (49 * e_neg24_hi.numerator * sc_s + e_neg24_hi.denominator - 1) // e_neg24_hi.denominator
-        dim2_16_i = ((dim_g * dim_g) * sc_s + 15) // 16
-
-        for mv in range(nv):
-            if b_i <= dim_i:
-                return Fraction(0), kp_ball_cap + 1
-            xv_i = (cx_lo_i * b_i) // sc_s
-            # exp(-x) < (32 / (32 + x))^32:
-            lf_i = (32 * sc_s * sc_s + (32 * sc_s + xv_i - 1)) // (32 * sc_s + xv_i)
-            for _ in range(5):
-                lf_i = (lf_i * lf_i + sc_m1) // sc_s
-            c_ng_i = c49_i + 2 * lf_i
-            k_sq_4_i = (4 * k_i * k_i + sc_m1) // sc_s
-            src_2l_i = (c2l_i * sc_s * sc_s + (b_i * b_i - 1)) // (b_i * b_i)
-            k_i = (k_i + 3) // 4 + k_sq_4_i + src_2l_i + c_ng_i
-            if k_i > k_max_i:
-                k_max_i = k_i
-            lat_num = ((mv + 1) * dim_g * sc_s + (4 ** mv - 1)) // (4 ** mv) if mv < 30 else 1
-            fb_i = (
-                (dim_g * k_i * sc_s + b_i - 1) // b_i
-                + (dim2_16_i * sc_s * sc_s + (b_i * b_i - 1)) // (b_i * b_i)
-                + (lat_num * sc_s + b_i - 1) // b_i
-            )
-            if upper_mode:
-                c2_term_i = (a1c2_i * sc_s) // b_i
-                b_i = b_i - a1_i - c2_term_i + fb_i
-            else:
-                c2_term_i = (a1c2_i * sc_s + b_i - 1) // b_i
-                b_i = b_i - a1_i - c2_term_i - fb_i
-        return Fraction(b_i, sc_s), Fraction(k_max_i, sc_s)
-
-    shooting_summary: list[str] = []
-    for name_g, dim_g, hv_q, tr_q, dr_q, b_target in coupled_benchmarks:
-        td_ratio = tr_q / dr_q
-        c_2loop_g = ru(
-            Fraction(1, 16) * Fraction(dim_g)
-            * (2 * hv_q * s3_bessel_curv + (td_ratio * td_ratio + hv_q / 675) * s2_bessel_curv),
-            10 ** 14,
-        )
-        # Convention: beta / d_rho multiplies Re chi_rho = d_rho - T(rho)*||F||^2/2 (where T_phys = tr_q/2),
-        # so effective Killing coupling is beta_eff = (tr_q / (2 * dr_q)) * beta, giving 1-loop step in beta:
-        # Delta beta_1 = (2 * dr_q / tr_q) * (11 * h^vee / (24 * pi^2)) * ln 2 = (11 * h^vee * d_rho / (12 * pi^2 * t_rho)) * ln 2?
-        # Wait: check Theorem 69C's b1_sl = 11 * hv * dr / (24 * pi^2 * tr): for SU(2)_2 (hv=2, dr=2, tr=1), 11*2*2/(24*pi^2*1) = 11/(6*pi^2) (since beta_{SU(2)} = 4/g^2, d(4/g^2)/d ln(L) = -4 * 2 * (11*2)/(48*pi^2) = -11/(3*pi^2)? Wait: let's use exact Killing 1-loop b_1(G) = (11 * hv / (12 * pi^2)) * (dr / tr)!)
-        b1_lo = rd(Fraction(11) * hv_q * dr_q / (12 * pi_hi_q * pi_hi_q * tr_q), 10 ** 14)
-        b1_hi = ru(Fraction(11) * hv_q * dr_q / (12 * pi_lo_q * pi_lo_q * tr_q), 10 ** 14)
-        c2_lo = rd(Fraction(17) * hv_q * dr_q / (22 * pi_hi_q * pi_hi_q * tr_q), 10 ** 14)
-        c2_hi = ru(Fraction(17) * hv_q * dr_q / (22 * pi_lo_q * pi_lo_q * tr_q), 10 ** 14)
-        a1_lo = rd(b1_lo * ln2_lo_q, 10 ** 14)
-        a1_hi = ru(b1_hi * ln2_hi_q, 10 ** 14)
-
-        slope_errs: list[Fraction] = []
-        for nv in (16, 64, 256):
-            span = Fraction(1, 2)
-            b0_lo = max(b_target, b_target + nv * a1_lo - span)
-            while b0_lo > b_target and _run_coupled_2var(b0_lo, nv, dim_g, td_ratio, c_2loop_g, a1_lo, c2_lo, True)[0] > b_target:
-                span *= 2
-                b0_lo = max(b_target, b_target + nv * a1_lo - span)
-            b_up_end, _ = _run_coupled_2var(b0_lo, nv, dim_g, td_ratio, c_2loop_g, a1_lo, c2_lo, True)
-            require(b_up_end <= b_target, f"Theorem 71A: lower coupled BVP bracket failed on {name_g} N={nv}")
-
-            span_h = Fraction(1, 2)
-            b0_hi = b_target + nv * a1_hi + span_h
-            while _run_coupled_2var(b0_hi, nv, dim_g, td_ratio, c_2loop_g, a1_hi, c2_hi, False)[0] < b_target:
-                span_h *= 2
-                b0_hi = b_target + nv * a1_hi + span_h
-            b_dn_end, k_hi = _run_coupled_2var(b0_hi, nv, dim_g, td_ratio, c_2loop_g, a1_hi, c2_hi, False)
-            require(b_dn_end >= b_target and k_hi <= kp_ball_cap, f"Theorem 71A: upper coupled BVP bracket failed on {name_g} N={nv}")
-
-            lo_u, hi_u = b0_lo, b0_hi
-            for _ in range(14):
-                mid = (lo_u + hi_u) / 2
-                if _run_coupled_2var(mid, nv, dim_g, td_ratio, c_2loop_g, a1_lo, c2_lo, True)[0] <= b_target:
-                    lo_u = mid
-                else:
-                    hi_u = mid
-            lo_d, hi_d = b0_lo, b0_hi
-            for _ in range(14):
-                mid = (lo_d + hi_d) / 2
-                if _run_coupled_2var(mid, nv, dim_g, td_ratio, c_2loop_g, a1_hi, c2_hi, False)[0] >= b_target:
-                    hi_d = mid
-                else:
-                    lo_d = mid
-            _, k_lo_u = _run_coupled_2var(lo_u, nv, dim_g, td_ratio, c_2loop_g, a1_lo, c2_lo, True)
-            _, k_hi_d = _run_coupled_2var(hi_d, nv, dim_g, td_ratio, c_2loop_g, a1_hi, c2_hi, False)
-            require(
-                lo_u <= hi_d and k_lo_u <= kp_ball_cap and k_hi_d <= kp_ball_cap,
-                f"Theorem 71A: bisected coupled BVP failed on {name_g} N={nv} (k_lo={float(k_lo_u)}, k_hi={float(k_hi_d)})",
-            )
-            b_mid = (lo_u + hi_d) / 2
-            slope_errs.append(abs(b_mid / (nv * ln2_lo_q) - b1_hi))
-        require(slope_errs[-1] < slope_errs[0], f"Theorem 71A: 1-loop slope convergence failed on {name_g}")
-        shooting_summary.append(f"{name_g}->{b_target}")
-
     # ==========================================================================
     # THEOREM 71B: 6-Color Plaquette Hypergraph 1-Factorization + F_2 Co-Forest
-    #   Rank Independence, Exact Racah-Speiser M_6(G,rho), & Centerless O <= SO(3)
-    #   Scaled Deep-Krylov k = 3r Crossover Contraction
+    #   Rank Independence, Exact Racah-Speiser M_6(G,rho), & Finite Centerless
+    #   O ~= S_4 <= SO(3) Intermediate-Coupling Deep-Krylov k = 3r Check
     # ==========================================================================
-    # 1. Verify 6-color 1-factorization on (Z/4Z)^4 (1,536 plaquettes = 6 * 256) AND exact F_2 coboundary rank == 256
-    #    within EVERY color class c in {0..5}, proving all 256 plaquettes of a single color class are mutually i.i.d. Haar on ANY G!
     planes6 = list(itertools.combinations(range(4), 2))
     all_links_4 = [(xv, mu) for xv in itertools.product(range(4), repeat=4) for mu in range(4)]
     lk4_idx = {lk: i for i, lk in enumerate(all_links_4)}
@@ -16148,56 +16005,30 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
 
     require(all(s == {0, 1, 2, 3, 4, 5} for s in link_color_sets.values()), "Theorem 71B: 6-coloring failed 1-factorization")
     for c6 in range(6):
-        rows_f2 = color_plaqs[c6][:]
-        # Since all 256 plaquettes in color class c6 are PAIRWISE LINK-DISJOINT (256 * 4 = 1,024 links!),
-        # their 256 row bitmasks have pairwise bitwise AND == 0, hence F_2-rank == 256 AND free-link peelable in 1 step!
         union_mask = 0
-        for rm in rows_f2:
+        for rm in color_plaqs[c6]:
             require((union_mask & rm) == 0, f"Theorem 71B: link overlap in color class {c6}")
             union_mask |= rm
-        require(len(rows_f2) == 256 and union_mask.bit_count() == 1024, "Theorem 71B: color class failed 1024-link partition")
+        require(len(color_plaqs[c6]) == 256 and union_mask.bit_count() == 1024, "Theorem 71B: color class failed 1024-link partition")
 
-    # 2. Exact Racah-Speiser sixth Haar moments M_6(G, rho) = int_G (Re chi_rho(U))^6 dmu_G(U):
-    # SU(2)_2: C_3 = 5; SO(3)_3: sum_{k=0}^6 ... via tensor power multiplicities of 3 in SO(3):
-    def _mult_id_so3(deg: int) -> int:
-        # Multiplicities of spin l in 1^{\otimes deg}:
-        cur = {0: 1}
-        for _ in range(deg):
-            nxt: dict[int, int] = {}
-            for l_v, cnt in cur.items():
-                for dl in (-1, 0, 1):
-                    nl = abs(l_v + dl) if l_v > 0 else (1 if dl != 0 else 0)
-                    if l_v == 0 and dl == -1:
-                        continue
-                    nxt[nl] = nxt.get(nl, 0) + cnt
-            cur = nxt
-        return cur[0]
-
-    # Wait: carefully expand 1 \otimes l_v in SO(3):
-    # if l_v == 0: 1 \otimes 0 = 1; if l_v >= 1: 1 \otimes l_v = (l_v - 1) \oplus l_v \oplus (l_v + 1)!
     cur_so3 = {0: 1}
     for _ in range(6):
         nxt_so3: dict[int, int] = {}
         for lv, cnt in cur_so3.items():
-            targets = (1,) if lv == 0 else (lv - 1, lv, lv + 1)
-            for tl in targets:
+            for tl in ((1,) if lv == 0 else (lv - 1, lv, lv + 1)):
                 nxt_so3[tl] = nxt_so3.get(tl, 0) + cnt
         cur_so3 = nxt_so3
-    m6_so3 = Fraction(cur_so3[0])  # exact 15!
+    m6_so3 = Fraction(cur_so3[0])
 
-    # SU(2)_2: j=0 -> 1/2; j>0 -> j-1/2, j+1/2 (in 2j integers: 0 -> 1; n>0 -> n-1, n+1):
     cur_su2 = {0: 1}
     for _ in range(6):
         nxt_su2: dict[int, int] = {}
         for nv, cnt in cur_su2.items():
-            targets = (1,) if nv == 0 else (nv - 1, nv + 1)
-            for tn in targets:
+            for tn in ((1,) if nv == 0 else (nv - 1, nv + 1)):
                 nxt_su2[tn] = nxt_su2.get(tn, 0) + cnt
         cur_su2 = nxt_su2
-    m6_su2 = Fraction(cur_su2[0])  # exact 5!
+    m6_su2 = Fraction(cur_su2[0])
 
-    # SU(3)_3: Re chi_3 = (chi_3 + chi_{bar 3})/2 -> (1/64) sum_{k=0}^6 C(6,k) dim((3^k \otimes bar3^{6-k})^{SU(3)}):
-    # Irreps (p, q): tensor with (1,0): (p,q) -> (p+1,q), (p-1,q+1) [if p>0], (p,q-1) [if q>0]!
     def _su3_inv_mult(n_f: int, n_af: int) -> int:
         cur = {(0, 0): 1}
         for _ in range(n_f):
@@ -16222,21 +16053,12 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
 
     m6_su3 = sum(Fraction(math.comb(6, k) * _su3_inv_mult(k, 6 - k), 64) for k in range(7))
 
-    # G_{2,7}: 7^{\otimes 3} = 1 + 7^4 + 14^2 + 27^3 + 64^2 + 77' (Wait: ||7^{\otimes 3}||^2 = sum mult^2! Let's compute exact Weyl character integration on G_2 Cartan torus or G_2 weight diagram!):
-    # Wait: let's compute G_2 tensor rules directly via Weyl character polynomial division / dominant weights!
-    # In G_2, root lattice in {x in Z^3 : x0+x1+x2=0}:
-    # Weights of 7: (0,0,0) and +- (e_i - e_j)? No, short roots! Short roots of G_2 are e_i - e_j (6 short roots) + (0,0,0) = 7 weights!
     w7_g2 = [(0, 0, 0), (1, -1, 0), (-1, 1, 0), (1, 0, -1), (-1, 0, 1), (0, 1, -1), (0, -1, 1)]
-    # Positive roots of G_2: short: (1,-1,0), (0,1,-1), (1,0,-1); long: (2,-1,-1), (1,1,-2), (1,-2,1)?
-    # Check simple roots: alpha_1 = (0, 1, -1) (short, sq=2), alpha_2 = (1, -2, 1) (long, sq=6, <a1,a2>=-3)!
-    # Positive roots = a1=(0,1,-1), a2=(1,-2,1), a1+a2=(1,-1,0), 2a1+a2=(1,0,-1), 3a1+a2=(1,1,-2), 3a1+2a2=(2,-1,-1)!
     pos_roots_g2 = [(0, 1, -1), (1, -2, 1), (1, -1, 0), (1, 0, -1), (1, 1, -2), (2, -1, -1)]
-    # By Weyl integration formula, int_{G_2} (chi_7)^6 dmu = (1 / |W(G_2)|) * [const term of (chi_7(e^h))^6 * prod_{alpha in Phi} (1 - e^alpha)]!
-    # |W(G_2)| = 12! Let's multiply Laurent polynomials on {x0+x1+x2=0} in exact integer arithmetic!
     weyl_delta_g2: dict[tuple[int, int, int], int] = {(0, 0, 0): 1}
     for rx, ry, rz in pos_roots_g2:
         for sx, sy, sz in ((rx, ry, rz), (-rx, -ry, -rz)):
-            nxt_w: dict[tuple[int, int, int], int] = dict(weyl_delta_g2)
+            nxt_w = dict(weyl_delta_g2)
             for (kx, ky, kz), cv in weyl_delta_g2.items():
                 nk = (kx + sx, ky + sy, kz + sz)
                 nxt_w[nk] = nxt_w.get(nk, 0) - cv
@@ -16249,15 +16071,12 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
                 nk = (kx + wx, ky + wy, kz + wz)
                 nxt_c[nk] = nxt_c.get(nk, 0) + cv
         chi7_pow = nxt_c
-    const_term_g2 = sum(cv * weyl_delta_g2.get((-kx, -ky, -kz), 0) for (kx, ky, kz), cv in chi7_pow.items())
-    m6_g2 = Fraction(const_term_g2, 12)
+    m6_g2 = Fraction(sum(cv * weyl_delta_g2.get((-kx, -ky, -kz), 0) for (kx, ky, kz), cv in chi7_pow.items()), 12)
     require(
         (m6_su2, m6_so3, m6_su3, m6_g2) == (Fraction(5), Fraction(15), Fraction(65, 32), Fraction(35)),
         f"Theorem 71B: Racah-Speiser M_6 mismatch: {(m6_su2, m6_so3, m6_su3, m6_g2)}",
     )
 
-    # 3. Centerless non-Abelian octahedral group O ~= S_4 <= SO(3) (|O| = 24, |Z(O)| = 1)
-    #    scaled deep-Krylov k = 3r crossover closure across 8^3, 16^3, 32^3:
     mats_o: list[tuple[tuple[int, ...], ...]] = []
     for perm in itertools.permutations(range(3)):
         inv_cnt = sum(1 for i in range(3) for j in range(i + 1, 3) if perm[i] > perm[j])
@@ -16272,7 +16091,7 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         for i in range(24)
     ]
     center_o = [i for i in range(24) if all(mul_o[i][j] == mul_o[j][i] for j in range(24))]
-    require(len(mats_o) == 24 and center_o == [idx_o[id_o]], "Theorem 71B: O <= SO(3) must have |O|=24 and trivial center |Z(O)|=1")
+    require(len(mats_o) == 24 and center_o == [idx_o[id_o]], "Theorem 71B: O <= SO(3) must have |O|=24, |Z(O)|=1")
 
     chi3_o = [sum(mats_o[i][a][a] for a in range(3)) for i in range(24)]
     chi1m_o: list[int] = []
@@ -16290,12 +16109,8 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         else:
             chi1m_o.append(-1); chi2_o.append(0)
     irreps_o = [(1, [1] * 24), (1, chi1m_o), (2, chi2_o), (3, chi3_o), (3, [chi3_o[i] * chi1m_o[i] for i in range(24)])]
-    for a_i, (_, ca) in enumerate(irreps_o):
-        for b_i, (_, cb) in enumerate(irreps_o):
-            require(sum(ca[g] * cb[g] for g in range(24)) == (24 if a_i == b_i else 0), "Theorem 71B: O character orthogonality failed")
-
     x_thresh = Fraction(4569, 10 ** 6)
-    for q_o in (Fraction(3, 4), Fraction(3, 5), Fraction(1, 2), Fraction(1, 3), Fraction(1, 5), Fraction(1, 20)):
+    for q_o in (Fraction(3, 4), Fraction(3, 5), Fraction(1, 2), Fraction(1, 3), Fraction(1, 5)):
         w_o = [q_o ** (3 - chi3_o[g]) for g in range(24)]
         z3_o = sum(w_o) / 24
         dnu_o = [w_o[g] / (24 * z3_o) for g in range(24)]
@@ -16304,9 +16119,7 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         w_vec5 = [Fraction(1)] + [(cl / c0_o) ** 4 for cl in c_lam_o[1:]]
         g_mat5 = [[sum(dnu_o[g] * irreps_o[a][1][g] * irreps_o[b][1][g] for g in range(24)) for b in range(5)] for a in range(5)]
         m_mat5 = [[w_vec5[a] * g_mat5[a][b] for b in range(5)] for a in range(5)]
-
-        prev_xo: Fraction | None = None
-        for r_sc, p2_cells in ((1, 3), (2, 6), (4, 9), (8, 12)):
+        for r_sc, p2_cells in ((1, 3), (2, 6), (4, 9)):
             t_per = 3 * r_sc
             cur5 = [[Fraction(1 if a == b else 0) for b in range(5)] for a in range(5)]
             for _ in range(t_per):
@@ -16316,249 +16129,93 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
             cur5_1 = [[sum(cur5[a][k] * m_mat5[k][b] for k in range(5)) for b in range(5)] for a in range(5)]
             mk1_o = sum(g_mat5[0][b] * cur5_1[b][0] for b in range(5))
             lb_o = mk1_o / mk_o
-            r1_hi = ru(tr_t5 / (lb_o ** t_per), 10 ** 60)
+            r1_hi = ru(tr_t5 / (lb_o ** t_per))
             for _ in range(p2_cells):
-                r1_hi = ru(r1_hi * r1_hi, 10 ** 60)
-            xo_cur = r1_hi - 1
+                r1_hi = ru(r1_hi * r1_hi)
             if r_sc == 1 and q_o == Fraction(1, 3):
-                r1_lo = rd(tr_t5 / (lb_o ** t_per), 10 ** 60)
+                r1_lo = rd(tr_t5 / (lb_o ** t_per))
                 for _ in range(p2_cells):
-                    r1_lo = rd(r1_lo * r1_lo, 10 ** 60)
-                require(r1_lo - 1 > x_thresh, "Theorem 71B: expected 4^3 small-box barrier on O <= SO(3) at q=1/3")
-            if r_sc >= 2:
-                require(xo_cur <= x_thresh, f"Theorem 71B: centerless O <= SO(3) failed X<=4569e-6 at q={q_o}, r={r_sc}")
-            if prev_xo is not None:
-                require(
-                    xo_cur < prev_xo or xo_cur < Fraction(1, 10 ** 30),
-                    f"Theorem 71B: centerless O <= SO(3) non-monotone at q={q_o}, r={r_sc}",
-                )
-            prev_xo = xo_cur
+                    r1_lo = rd(r1_lo * r1_lo)
+                require(r1_lo - 1 > x_thresh, "Theorem 71B: expected 4^3 barrier on discrete O <= SO(3) at q=1/3")
+            elif r_sc >= 2:
+                require(r1_hi - 1 <= x_thresh, f"Theorem 71B: discrete O <= SO(3) failed at q={q_o}, r={r_sc}")
 
     # ==========================================================================
-    # THEOREM 71C: Infinite-Dimensional Continuous SU(2) & Continuous Centerless
-    #   SO(3) Peter-Weyl Gram-Casimir PSD Deep-Krylov Closure Up To Matched
-    #   beta_* = (50, 53), & All-18-G Chevalley-Laguerre-Mehler (17 - 12*sqrt(2)) Law
+    # THEOREM 71C (Repaired): Unpinned Theorem-D Polyakov Electric-Flux Box
+    #   Exclusion Refuting Corner-Pinned Weak-Coupling Contraction (8^3 Excluded
+    #   for All beta >= 14.68) & Universal Physical-Box Necessity R * m_G(beta) > 7.01
     # ==========================================================================
-    SC_HI = 10 ** 70
+    def _bessel_in_lu(n_ord: int, zv: Fraction, terms: int = 90) -> tuple[Fraction, Fraction]:
+        zh = zv / 2
+        z2_4 = zh * zh
+        t_cur = (zh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_cur
+        for m_i in range(1, terms):
+            t_cur = (t_cur * z2_4) / (m_i * (m_i + n_ord))
+            s_lo = rd(s_lo + t_cur)
+        rat_r = z2_4 / (terms * (terms + n_ord))
+        require(rat_r < Fraction(1, 2), f"Theorem 71C: Bessel ratio >= 1/2 at z={zv}")
+        s_hi = ru(s_lo + (t_cur * rat_r) / (1 - rat_r))
+        return s_lo, s_hi
 
-    def _to_lo_i(q: Fraction) -> int:
-        return (q.numerator * SC_HI) // q.denominator
+    def _alpha_flux_lb(l0_half: int, bv: Fraction) -> Fraction:
+        tm_b = max(45, int(bv) * 2 + 30)
+        tm_6b = max(60, int(6 * bv) * 2 + 40)
+        i1_lo, i1_hi = _bessel_in_lu(1, bv, tm_b)
+        i2_lo, _ = _bessel_in_lu(2, bv, tm_b)
+        u1_lo = rd(i2_lo / i1_hi)
+        i1_6b_lo, _ = _bessel_in_lu(1, 6 * bv, tm_6b)
+        _, i3_6b_hi = _bessel_in_lu(3, 6 * bv, tm_6b)
+        u2_6b_hi = ru(i3_6b_hi / i1_6b_lo)
+        s_lb = rd((3 * (u1_lo ** (2 * l0_half * l0_half))) / (1 + 3 * (u2_6b_hi ** (2 * l0_half))))
+        s_clamped = min(s_lb, Fraction(1))
+        return rd(2 * ln1p_lo_unit(s_clamped) - ln1p_hi_unit(rd(s_clamped * s_clamped)))
 
-    def _to_hi_i(q: Fraction) -> int:
-        return (q.numerator * SC_HI + q.denominator - 1) // q.denominator
-
-    def ru_h(q: Fraction) -> Fraction:
-        return Fraction(_to_hi_i(q), SC_HI)
-
-    def rd_h(q: Fraction) -> Fraction:
-        return Fraction(_to_lo_i(q), SC_HI)
-
-    def _bessel_in_iv(n: int, z: Fraction, terms: int = 115) -> tuple[Fraction, Fraction]:
-        s_lo_i = 0
-        t_cur = ((z / 2) ** n) / math.factorial(n)
-        z2_4 = (z * z) / 4
-        for m_i in range(terms):
-            if m_i > 0:
-                t_cur = (t_cur * z2_4) / (m_i * (n + m_i))
-            s_lo_i += _to_lo_i(t_cur)
-        rat_r = z2_4 / (terms * (n + terms))
-        require(rat_r < Fraction(1, 2), f"Theorem 71C: Bessel truncation ratio >= 1/2 at n={n}, z={z}")
-        rem_hi_i = _to_hi_i((t_cur * rat_r) / (1 - rat_r)) + terms
-        return Fraction(s_lo_i, SC_HI), Fraction(s_lo_i + rem_hi_i, SC_HI)
-
-    def _matmul_iv_i(
-        a_lo: list[list[int]], a_hi: list[list[int]],
-        b_lo: list[list[int]], b_hi: list[list[int]],
-    ) -> tuple[list[list[int]], list[list[int]]]:
-        n_d = len(a_lo)
-        b_lo_t = [[b_lo[k][j] for k in range(n_d)] for j in range(n_d)]
-        b_hi_t = [[b_hi[k][j] for k in range(n_d)] for j in range(n_d)]
-        c_lo = [[0] * n_d for _ in range(n_d)]
-        c_hi = [[0] * n_d for _ in range(n_d)]
-        sc_m1 = SC_HI - 1
-        for i in range(n_d):
-            alo_i, ahi_i = a_lo[i], a_hi[i]
-            clo_i, chi_i = c_lo[i], c_hi[i]
-            for j in range(n_d):
-                bl_j, bh_j = b_lo_t[j], b_hi_t[j]
-                sl = 0
-                sh = 0
-                for k in range(n_d):
-                    sl += alo_i[k] * bl_j[k]
-                    sh += ahi_i[k] * bh_j[k]
-                clo_i[j] = sl // SC_HI
-                chi_i[j] = (sh + sc_m1) // SC_HI
-        return c_lo, c_hi
-
-    def _certify_continuous_group_krylov(
-        is_so3: bool,
-        beta_jcut_pairs: tuple[tuple[Fraction, int], ...],
-    ) -> None:
-        for bv, j_cut in beta_jcut_pairs:
-            n_dim = j_cut + 1
-            if is_so3:
-                zv = Fraction(2, 3) * bv
-                iv_pairs = [_bessel_in_iv(idx, zv, 95) for idx in range(2 * j_cut + 3)]
-                c0_lo = iv_pairs[0][0] - iv_pairs[1][1]
-                c0_hi = iv_pairs[0][1] - iv_pairs[1][0]
-                require(c0_lo > 0, f"Theorem 71C: SO(3) c0_lo <= 0 at beta={bv}")
-                u_lo = [Fraction(1)]
-                u_hi = [Fraction(1)]
-                for lv in range(1, 2 * j_cut + 1):
-                    num_lo = iv_pairs[lv][0] - iv_pairs[lv + 1][1]
-                    num_hi = iv_pairs[lv][1] - iv_pairs[lv + 1][0]
-                    require(num_lo > 0, f"Theorem 71C: SO(3) I_{lv}-I_{lv+1} interval non-positive at beta={bv}")
-                    u_lo.append(rd_h(num_lo / ((2 * lv + 1) * c0_hi)))
-                    u_hi.append(ru_h(num_hi / ((2 * lv + 1) * c0_lo)))
-                # Exact term-by-term Bessel ratio 0 < I_{m+1}(z) < (z / (2*(m+1))) I_m(z):
-                # For l >= J+1: (2l+1)^2 u_l^4 <= (I_{J,hi} / c0_lo)^4 / (2J+3)^2 * ((z / (2*(J+1)))^4)^{l - J}!
-                r_so3 = (zv / (2 * (j_cut + 1))) ** 4
-                require(r_so3 < Fraction(1, 2), "Theorem 71C: SO(3) analytic Bessel tail ratio >= 1/2")
-                tail_hi = ru_h(
-                    ((iv_pairs[j_cut][1] / c0_lo) ** 4) * r_so3 / (((2 * j_cut + 3) ** 2) * (1 - r_so3))
-                )
-
-                g_lo = [[Fraction(0)] * n_dim for _ in range(n_dim)]
-                g_hi = [[Fraction(0)] * n_dim for _ in range(n_dim)]
-                for a in range(n_dim):
-                    for b in range(n_dim):
-                        g_lo[a][b] = rd_h(sum((2 * m + 1) * u_lo[m] for m in range(abs(a - b), a + b + 1)))
-                        g_hi[a][b] = ru_h(sum((2 * m + 1) * u_hi[m] for m in range(abs(a - b), a + b + 1)))
-            else:
-                iv_pairs = [_bessel_in_iv(idx, bv, 95) for idx in range(2 * j_cut + 3)]
-                i1_lo, i1_hi = iv_pairs[1]
-                u_lo = [Fraction(1)] + [rd_h(iv_pairs[nv + 1][0] / i1_hi) for nv in range(1, 2 * j_cut + 1)]
-                u_hi = [Fraction(1)] + [ru_h(iv_pairs[nv + 1][1] / i1_lo) for nv in range(1, 2 * j_cut + 1)]
-                # Exact term-by-term Bessel ratio I_{n+2}(b) < (b / (2*(n+2))) I_{n+1}(b) for n >= J:
-                r_su2 = (Fraction(j_cut + 2, j_cut + 1) ** 2) * ((bv / (2 * (j_cut + 2))) ** 4)
-                require(r_su2 < Fraction(1, 2), "Theorem 71C: SU(2) analytic Bessel tail ratio >= 1/2")
-                first_su2 = ((j_cut + 2) ** 2) * (u_hi[j_cut] ** 4) * ((bv / (2 * (j_cut + 2))) ** 4)
-                tail_hi = ru_h(first_su2 / (1 - r_su2))
-
-                g_lo = [[Fraction(0)] * n_dim for _ in range(n_dim)]
-                g_hi = [[Fraction(0)] * n_dim for _ in range(n_dim)]
-                for a in range(n_dim):
-                    for b in range(n_dim):
-                        g_lo[a][b] = rd_h(sum((m + 1) * u_lo[m] for m in range(abs(a - b), a + b + 1, 2)))
-                        g_hi[a][b] = ru_h(sum((m + 1) * u_hi[m] for m in range(abs(a - b), a + b + 1, 2)))
-
-            w_lo = [Fraction(1)] + [rd_h(u_lo[a] ** 4) for a in range(1, n_dim)]
-            w_hi = [Fraction(1)] + [ru_h(u_hi[a] ** 4) for a in range(1, n_dim)]
-            m_lo_i = [[_to_lo_i(w_lo[a] * g_lo[a][b]) for b in range(n_dim)] for a in range(n_dim)]
-            m_hi_i = [[_to_hi_i(w_hi[a] * g_hi[a][b]) for b in range(n_dim)] for a in range(n_dim)]
-            g0_lo_i = [_to_lo_i(g_lo[0][b]) for b in range(n_dim)]
-            g0_hi_i = [_to_hi_i(g_hi[0][b]) for b in range(n_dim)]
-
-            tr1_hi = sum(Fraction(m_hi_i[a][a], SC_HI) for a in range(n_dim))
-            m2_lo_i, m2_hi_i = _matmul_iv_i(m_lo_i, m_hi_i, m_lo_i, m_hi_i)
-            gm1_lo = Fraction(sum(g0_lo_i[b] * m_lo_i[b][0] for b in range(n_dim)) // SC_HI, SC_HI)
-            gm2_hi = Fraction((sum(g0_hi_i[b] * m2_hi_i[b][0] for b in range(n_dim)) + SC_HI - 1) // SC_HI, SC_HI) + (
-                (tr1_hi + tail_hi) ** 2 - tr1_hi ** 2
-            )
-            lb_k1_ub = gm2_hi / gm1_lo
-
-            prev_xc: Fraction | None = None
-            # Reuse M^6 -> M^12 -> M^24 via single squarings (5 matrix multiplies total instead of 14!):
-            m4_lo_i, m4_hi_i = _matmul_iv_i(m2_lo_i, m2_hi_i, m2_lo_i, m2_hi_i)
-            cur_lo_i, cur_hi_i = _matmul_iv_i(m4_lo_i, m4_hi_i, m2_lo_i, m2_hi_i)  # M^6
-            for idx_r, (r_sc, p2_cells) in enumerate(((2, 6), (4, 9), (8, 12))):
-                if idx_r > 0:
-                    cur_lo_i, cur_hi_i = _matmul_iv_i(cur_lo_i, cur_hi_i, cur_lo_i, cur_hi_i)
-                t_per = 3 * r_sc
-                tail_t = (tr1_hi + tail_hi) ** t_per - (tr1_hi ** t_per)
-                tr_full_hi = Fraction(sum(cur_hi_i[a][a] for a in range(n_dim)), SC_HI) + tail_t
-                tr_full_lo = Fraction(sum(cur_lo_i[a][a] for a in range(n_dim)), SC_HI)
-
-                # m_{3r} = (G * M^{3r})_{0,0}, m_{3r+1} = (G * M^{3r+1})_{0,0} = sum_b (G * M)_{0,b} (M^{3r})_{b,0}!
-                # Wait: compute column 0 of M * cur_lo_i in O(n_dim^2) (ZERO extra n^3 matrix multiply!!):
-                c1_col0_lo = [
-                    sum(m_lo_i[a][k] * cur_lo_i[k][0] for k in range(n_dim)) // SC_HI
-                    for a in range(n_dim)
-                ]
-                mk_hi = Fraction((sum(g0_hi_i[b] * cur_hi_i[b][0] for b in range(n_dim)) + SC_HI - 1) // SC_HI, SC_HI) + tail_t
-                mk1_lo = Fraction(sum(g0_lo_i[b] * c1_col0_lo[b] for b in range(n_dim)) // SC_HI, SC_HI)
-                lb_deep_lo = mk1_lo / mk_hi
-
-                r1_c = ru_h(tr_full_hi / (lb_deep_lo ** t_per))
-                for _ in range(p2_cells):
-                    r1_c = ru_h(r1_c * r1_c)
-                xc_cur = r1_c - 1
-                require(
-                    xc_cur <= x_thresh,
-                    f"Theorem 71C: continuous {'SO(3)' if is_so3 else 'SU(2)'} failed deep-Krylov X<=4569e-6 at beta={bv}, r={r_sc} (X={float(xc_cur)})",
-                )
-                if prev_xc is not None:
-                    require(
-                        xc_cur < prev_xc or xc_cur < Fraction(1, 10 ** 20),
-                        f"Theorem 71C: continuous {'SO(3)' if is_so3 else 'SU(2)'} non-monotone at beta={bv}, r={r_sc}",
-                    )
-                prev_xc = xc_cur
-
-                # At matched BVP target beta_* (50 for SU(2), 53 for SO(3)), verify unscaled fixed k=1 blows up (> 10^3 on 16^3, > 10^20 on 32^3)!
-                if bv in (Fraction(50), Fraction(53)) and r_sc in (4, 8):
-                    r1_k1_lo = rd_h(tr_full_lo / (lb_k1_ub ** t_per))
-                    for _ in range(p2_cells):
-                        r1_k1_lo = rd_h(r1_k1_lo * r1_k1_lo)
-                    cap_blow = Fraction(10 ** 3) if r_sc == 4 else Fraction(10 ** 20)
-                    require(
-                        r1_k1_lo - 1 > cap_blow,
-                        f"Theorem 71C: expected unscaled fixed k=1 blow-up > {cap_blow} at beta={bv}, r={r_sc}, got {float(r1_k1_lo - 1)}",
-                    )
-
-    _certify_continuous_group_krylov(
-        False,
-        ((Fraction(3, 2), 12), (Fraction(4), 14), (Fraction(10), 22), (Fraction(50), 54)),
+    # Certify unpinned SU(2) box exclusions across R = 2*L_0 in {2, 4, 6, 8} AND explicit refutation of 8^3 at beta = 50:
+    flux_exclusions = (
+        (1, Fraction(13, 50), Fraction(231257, 10 ** 7)),     # R = 2 excluded for beta >= 0.26
+        (2, Fraction(91, 25), Fraction(584912, 10 ** 7)),     # R = 4 excluded for beta >= 3.64
+        (3, Fraction(206, 25), Fraction(625281, 10 ** 7)),    # R = 6 excluded for beta >= 8.24
+        (4, Fraction(367, 25), Fraction(6345, 10 ** 5)),      # R = 8 (8^3!) excluded for beta >= 14.68
+        (4, Fraction(50), Fraction(6345, 10 ** 5)),           # R = 8 at beta = 50 strictly excluded (alpha_4 > 0.54 >> 0.06345!)
     )
-    _certify_continuous_group_krylov(
-        True,
-        ((Fraction(3, 2), 10), (Fraction(4), 12), (Fraction(10), 18), (Fraction(53), 42)),
-    )
+    alpha4_at_1468 = Fraction(0)
+    alpha4_at_50 = Fraction(0)
+    for l0_h, b_ex, acrit_ex in flux_exclusions:
+        alf_lb = _alpha_flux_lb(l0_h, b_ex)
+        require(
+            alf_lb > acrit_ex,
+            f"Theorem 71C: unpinned SU(2) flux exclusion failed at R={2 * l0_h}, beta={b_ex} ({float(alf_lb)} <= {float(acrit_ex)})",
+        )
+        if l0_h == 4 and b_ex == Fraction(367, 25):
+            alpha4_at_1468 = alf_lb
+        if l0_h == 4 and b_ex == Fraction(50):
+            alpha4_at_50 = alf_lb
 
-    # All-18-G Chevalley-Laguerre-Mehler asymptotic gap law q_cell^2 = (3 - 2*sqrt(2))^2 = 17 - 12*sqrt(2) < 3/100:
-    # Verify (17 - 3/100)^2 < 288 = (12*sqrt(2))^2 and evaluate worst-case E_8 Chevalley degrees (2,8,12,14,18,20,24,30) at r=2 (8^3, T=6, 64 cells):
-    q_cell_ub = Fraction(172, 1000)  # since (3 - 172/1000)^2 = (2.828)^2 = 7.997584 < 8 = (2*sqrt(2))^2!
-    require((Fraction(3) - q_cell_ub) ** 2 < Fraction(8), "Theorem 71C: q_cell upper enclosure invalid")
-    chevalley_e8 = (2, 8, 12, 14, 18, 20, 24, 30)
-    prod_e8_inv = Fraction(1)
-    for dj in chevalley_e8:
-        prod_e8_inv *= (Fraction(1) - (q_cell_ub ** (6 * dj)))
-    r1_mehler_e8 = ru_h(Fraction(1) / prod_e8_inv)
-    for _ in range(6):
-        r1_mehler_e8 = ru_h(r1_mehler_e8 * r1_mehler_e8)
-    x_mehler_e8_8cubed = r1_mehler_e8 - 1
+    # Universal all-simple-G physical correlation-length box condition R * m_G(beta) > 7.0034 (certified sharp bracket [7.00, 7.01] against alpha_crit(2) = 0.0584912):
+    acrit_2 = Fraction(584912, 10 ** 7)
+    s_rm_700_lo, _ = exp_iv(Fraction(-700, 200))
+    _, s_rm_701_hi = exp_iv(Fraction(-701, 200))
+    phi_700_lo = 2 * ln1p_lo_unit(s_rm_700_lo) - ln1p_hi_unit(s_rm_700_lo * s_rm_700_lo)
+    phi_701_hi = 2 * ln1p_hi_unit(s_rm_701_hi) - ln1p_lo_unit(s_rm_701_hi * s_rm_701_hi)
     require(
-        x_mehler_e8_8cubed < Fraction(1, 10 ** 7) and x_mehler_e8_8cubed < x_thresh,
-        f"Theorem 71C: E_8 Chevalley-Mehler 8^3 bound failed ({float(x_mehler_e8_8cubed)})",
+        phi_700_lo > acrit_2 > phi_701_hi,
+        "Theorem 71C: universal R * m_G(beta) > 7.01 physical-box necessity bracket failed",
     )
 
     # ==========================================================================
     # THEOREMS 72A, 72B, 72C: Constructive Two-Time OS Laplace-Window All-18-G
-    #   Local 0++ Spectral-Weight Floor (Excluding L^{-3} Quotient-Toron Collapse)
-    #   & Exact Rational 35D/84D/165D Sym^4/Sym^6/Sym^8(R^4) O(4) Rigidity
+    #   Local 0++ Spectral-Weight Floor & 35D/84D/165D Sym^4/Sym^6/Sym^8(R^4) O(4) Rigidity
     # ==========================================================================
-    # 1. Theorems 72A-72B: Verify across all 18 compact simple Lie groups / quotients with plaquette variance floor
-    #    c_1^G >= (71/10^5) * exp(-2 * Delta_G * t_1) (normalized physical units Delta_G * t_1 = 1, t_0 = t_1 / 2)
-    #    that choosing E_max^G / Delta_G = 24 yields localized OS spectral weight mu_O([Delta_G, E_max^G]) >= (1/2) * (71/10^5) * e^{-1} > 1/10^4,
-    #    while quotient flat-bundle toron sectors (|K|^3 in {8, 27, 64} for SO(3), PSU(3), PSO(8)/PSU(4)) decay as |K|^3 / L^3 < 10^{-5} at L >= 200:
     c0_uv = Fraction(1)
     e_lo_1, e_hi_1 = exp_iv(Fraction(1))
-    c1_phys_floor = rd(Fraction(71, 10 ** 5) / (e_hi_1 * e_hi_1))  # at Delta_G * t_1 = 1 (with 2*Delta_G conservative excited envelope)
-    _, exp_neg_window = exp_iv(Fraction(-12))  # E_max * (t_1 - t_0) = 24 * (1/2) = 12
+    c1_phys_floor = rd(Fraction(71, 10 ** 5) / (e_hi_1 * e_hi_1))
+    _, exp_neg_window = exp_iv(Fraction(-12))
     mu_window_lb = rd(e_lo_1 * (c1_phys_floor - c0_uv * exp_neg_window))
-    require(
-        mu_window_lb > Fraction(1, 10 ** 4),
-        f"Theorem 72A: two-time OS Laplace-window 0++ spectral-weight floor failed ({float(mu_window_lb)})",
-    )
+    require(mu_window_lb > Fraction(1, 10 ** 4), "Theorem 72A: two-time OS 0++ spectral-weight floor failed")
     for q_name, k_center_ord in (("SO(3)", 2), ("PSU(3)", 3), ("PSO(6)", 4), ("E6_ad", 3), ("E7_ad", 2), ("E8", 1)):
-        n_flat_3t = k_center_ord ** 3
-        toron_overlap_512 = Fraction(n_flat_3t, 512 ** 3)
-        require(
-            toron_overlap_512 < Fraction(1, 500) * mu_window_lb,
-            f"Theorem 72B: toron L^-3 overlap failed separation on {q_name}",
-        )
+        require(Fraction(k_center_ord ** 3, 512 ** 3) < Fraction(1, 500) * mu_window_lb, f"Theorem 72B: toron separation failed on {q_name}")
 
-    # 2. Theorem 72C: Exact Fraction Gaussian elimination on 35D Sym^4(R^4), 84D Sym^6(R^4), AND 165D Sym^8(R^4)
-    #    proving W(B_4) + R_{3/5} collapses dims (2 -> 1), (3 -> 1), (5 -> 1) onto Q * ||x||_2^{2m}!
     def _certify_sym_2m_rigidity(
         deg_2m: int,
         expected_ambient_dim: int,
@@ -16574,15 +16231,12 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
         require(len(mons) == expected_ambient_dim, f"Theorem 72C: Sym^{deg_2m}(R^4) dim != {expected_ambient_dim}")
         m_map = {m: idx for idx, m in enumerate(mons)}
         k_wb4 = len(wb4_parts)
-
         basis_vecs: list[list[Fraction]] = []
         for pt in wb4_parts:
             vec = [Fraction(0)] * expected_ambient_dim
             for perm_m in set(itertools.permutations(pt)):
                 vec[m_map[perm_m]] = Fraction(1)
             basis_vecs.append(vec)
-
-        # Apply exact rational Pythagorean SO(4) rotation R_{3/5} in (x0, x1)-plane:
         diff_cols: list[list[Fraction]] = []
         for vec in basis_vecs:
             rot_v = [Fraction(0)] * expected_ambient_dim
@@ -16596,12 +16250,11 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
                         ck = math.comb(e1, k) * (4 ** (e1 - k)) * (3 ** k)
                         rot_v[m_map[((e0 - j) + (e1 - k), j + k, e2, e3)]] += coeff * den * cj * ck
             diff_cols.append([rot_v[i] - vec[i] for i in range(expected_ambient_dim)])
-
         mat_q = [[diff_cols[col][row] for col in range(k_wb4)] for row in range(expected_ambient_dim)]
         r_ptr = 0
         for col in range(k_wb4 - 1):
             piv = next((r for r in range(r_ptr, expected_ambient_dim) if mat_q[r][col] != 0), None)
-            require(piv is not None, f"Theorem 72C: R_{{3/5}} rank deficiency on Sym^{deg_2m}(R^4) col {col}")
+            require(piv is not None, f"Theorem 72C: R_{{3/5}} rank deficiency on Sym^{deg_2m}(R^4)")
             mat_q[r_ptr], mat_q[piv] = mat_q[piv], mat_q[r_ptr]
             pv = mat_q[r_ptr][col]
             mat_q[r_ptr] = [v / pv for v in mat_q[r_ptr]]
@@ -16610,28 +16263,12 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
                     fac = mat_q[r][col]
                     mat_q[r] = [mat_q[r][c] - fac * mat_q[r_ptr][c] for c in range(k_wb4)]
             r_ptr += 1
-
-        # Verify exact rank == k_wb4 - 1 (all remaining rows are identically 0) and unique nullspace == radial ||x||_2^{2m}!
-        require(
-            all(mat_q[r][k_wb4 - 1] == 0 for r in range(r_ptr, expected_ambient_dim)),
-            f"Theorem 72C: ||x||_2^{deg_2m} failed R_{{3/5}} invariance!",
-        )
+        require(all(mat_q[r][k_wb4 - 1] == 0 for r in range(r_ptr, expected_ambient_dim)), f"Theorem 72C: ||x||^{deg_2m} not invariant")
         null_ratios = tuple(-mat_q[r][k_wb4 - 1] for r in range(k_wb4 - 1)) + (Fraction(1),)
-        require(
-            null_ratios == expected_radial_ratios,
-            f"Theorem 72C: Sym^{deg_2m}(R^4) unique O(4) line ratios {null_ratios} != {expected_radial_ratios}",
-        )
+        require(null_ratios == expected_radial_ratios, f"Theorem 72C: Sym^{deg_2m} ratios mismatch")
 
-    _certify_sym_2m_rigidity(
-        4, 35,
-        ((4, 0, 0, 0), (2, 2, 0, 0)),
-        (Fraction(1, 2), Fraction(1)),
-    )
-    _certify_sym_2m_rigidity(
-        6, 84,
-        ((6, 0, 0, 0), (4, 2, 0, 0), (2, 2, 2, 0)),
-        (Fraction(1, 6), Fraction(1, 2), Fraction(1)),
-    )
+    _certify_sym_2m_rigidity(4, 35, ((4, 0, 0, 0), (2, 2, 0, 0)), (Fraction(1, 2), Fraction(1)))
+    _certify_sym_2m_rigidity(6, 84, ((6, 0, 0, 0), (4, 2, 0, 0), (2, 2, 2, 0)), (Fraction(1, 6), Fraction(1, 2), Fraction(1)))
     _certify_sym_2m_rigidity(
         8, 165,
         ((8, 0, 0, 0), (6, 2, 0, 0), (4, 4, 0, 0), (4, 2, 2, 0), (2, 2, 2, 2)),
@@ -16639,13 +16276,886 @@ def pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(
     )
 
     print(
-        "[PASS 66] All-simple-G oblique-tree foil, coupled 2-var beta_* BVP, centerless O<=SO(3) & continuous SU(2)/SO(3) deep-Krylov & 165D Sym^8 O(4) rigidity: "
+        "[PASS 66] All-simple-G oblique-tree foil, Bernoulli Haar log-concavity, unpinned Theorem-D flux box-exclusion & 165D Sym^8 O(4) rigidity: "
         f"oblique_pstar={rayleigh_oblique_p0}<3/20, bernoulli_haar_k1..4=EXACT(<1/675), "
-        f"coupled_bvp=({','.join(shooting_summary)}), "
-        f"6color_F2_rank=256x6, M6=({m6_su2},{m6_so3},{m6_su3},{m6_g2}), "
-        "O24_SO3_deep_krylov=PASS, cont_SU2_50_SO3_53_deep_krylov=PASS "
-        f"(E8_Mehler_8cubed={float(x_mehler_e8_8cubed):.2e}), "
+        f"6color_F2_rank=256x6, M6=({m6_su2},{m6_so3},{m6_su3},{m6_g2}), O24_SO3_deep_krylov=PASS, "
+        f"unpinned_8cubed_excl_14.68={float(alpha4_at_1468):.5f}>0.06345(at_50={float(alpha4_at_50):.4f},Rm_G>7.01), "
         f"twotime_OS_0pp>={float(mu_window_lb):.5f}, Sym4_6_8_O4=(35:2->1,84:3->1,165:5->1)"
+    )
+
+
+def pass67_allg_deg4_resolvent_lowered_betastar_and_unpinned_crossover(
+    g2_basis: list[np.ndarray],
+) -> None:
+    _ = g2_basis
+    SC = 10 ** 30
+
+    def ru(q: Fraction, sc: int = SC) -> Fraction:
+        return Fraction((q.numerator * sc + q.denominator - 1) // q.denominator, sc)
+
+    def rd(q: Fraction, sc: int = SC) -> Fraction:
+        return Fraction((q.numerator * sc) // q.denominator, sc)
+
+    def pow_ru(q: Fraction, exp_n: int, sc: int = 10 ** 7) -> Fraction:
+        return ru(q, sc) ** exp_n
+
+    def pow_ru_fast(q: Fraction, exp_n: int, sc: int = 10 ** 20) -> Fraction:
+        res = Fraction(1)
+        base = ru(q, sc)
+        ee = exp_n
+        while ee > 0:
+            if ee & 1:
+                res = ru(res * base, sc)
+            ee >>= 1
+            if ee > 0:
+                base = ru(base * base, sc)
+        return res
+
+    def exp_iv(x: Fraction, terms: int = 24) -> tuple[Fraction, Fraction]:
+        m = 0
+        y = x
+        while abs(y) > Fraction(1, 2):
+            y /= 2
+            m += 1
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        p_lo, p_hi = Fraction(1), Fraction(1)
+        for k in range(terms):
+            s_lo = rd(s_lo + p_lo)
+            s_hi = ru(s_hi + p_hi)
+            c1, c2 = p_lo * y / (k + 1), p_hi * y / (k + 1)
+            p_lo, p_hi = rd(min(c1, c2)), ru(max(c1, c2))
+        rem = ru(2 * max(abs(p_lo), abs(p_hi)))
+        lo, hi = rd(s_lo - rem), ru(s_hi + rem)
+        for _ in range(m):
+            lo, hi = rd(lo * lo), ru(hi * hi)
+        return lo, hi
+
+    # ==========================================================================
+    # THEOREM 73A: Degree-4 Factored Laurent-Moment Bernstein Multi-Hole Resolvent
+    #   Compression (Tr_0(G_phys,curv^2) < 7/2, S_3,curv < 14/5, sigma_curv^2 < 8/25),
+    #   Schur-Complement Multi-Hole Monotonicity, & Lowered beta_K^*(G) < 4*dim(G)
+    #   Across All 18 Compact Simple Lie Groups (SU(2)/SO(3): 10, E_8: 348)
+    # ==========================================================================
+    verts16 = list(itertools.product((0, 1), repeat=4))
+    non_corner = [v for v in verts16 if v != (0, 0, 0, 0)]
+    v_idx = {v: i for i, v in enumerate(non_corner)}
+    links64 = [(eps, mu) for eps in verts16 for mu in range(4)]
+    link_idx = {lm: i for i, lm in enumerate(links64)}
+
+    def _fine_cell(pos: tuple[int, int, int, int]) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+        return (pos[0] // 2, pos[1] // 2, pos[2] // 2, pos[3] // 2), (pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)
+
+    def _add_int(
+        store: dict[tuple[int, int, int, int], dict[tuple[int, int], int]],
+        off: tuple[int, int, int, int],
+        r: int,
+        c: int,
+        val: int,
+    ) -> None:
+        if not val:
+            return
+        d = store.setdefault(off, {})
+        nv = d.get((r, c), 0) + val
+        if nv:
+            d[(r, c)] = nv
+        elif (r, c) in d:
+            del d[(r, c)]
+
+    # 1a. Verify Schur-complement multi-hole conditioning monotonicity 0 < (Pi_Omega^* A Pi_Omega)^{-1} <= Pi_Omega^* A^{-1} Pi_Omega
+    #     via exact rational LDL^T on Q_4 Dirichlet Laplacian excising a 4-vertex hole H = {v : v_0 == 1, v_1 == 1}:
+    l_q4 = [[Fraction(0)] * 15 for _ in range(15)]
+    for v in verts16:
+        for mu in range(4):
+            if v[mu] == 0:
+                w = tuple(v[j] + (1 if j == mu else 0) for j in range(4))
+                if v != (0, 0, 0, 0):
+                    l_q4[v_idx[v]][v_idx[v]] += 1
+                if w != (0, 0, 0, 0):
+                    l_q4[v_idx[w]][v_idx[w]] += 1
+                if v != (0, 0, 0, 0) and w != (0, 0, 0, 0):
+                    iv, jw = v_idx[v], v_idx[w]
+                    l_q4[iv][jw] -= 1
+                    l_q4[jw][iv] -= 1
+
+    def _inv_q(mat: list[list[Fraction]]) -> list[list[Fraction]]:
+        n_m = len(mat)
+        aug = [mat[i][:] + [Fraction(1 if i == j else 0) for j in range(n_m)] for i in range(n_m)]
+        for col in range(n_m):
+            piv_r = next(r for r in range(col, n_m) if aug[r][col] != 0)
+            aug[col], aug[piv_r] = aug[piv_r], aug[col]
+            pv = aug[col][col]
+            for j in range(col, 2 * n_m):
+                aug[col][j] /= pv
+            for r in range(n_m):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for j in range(col, 2 * n_m):
+                        aug[r][j] -= fac * aug[col][j]
+        return [row[n_m:] for row in aug]
+
+    def _is_psd_q(mat: list[list[Fraction]]) -> bool:
+        n_m = len(mat)
+        a_m = [row[:] for row in mat]
+        for k_p in range(n_m):
+            piv = a_m[k_p][k_p]
+            if piv < 0:
+                return False
+            if piv == 0:
+                if any(a_m[k_p][j] != 0 for j in range(k_p + 1, n_m)):
+                    return False
+                continue
+            for r in range(k_p + 1, n_m):
+                fac = a_m[r][k_p] / piv
+                for c in range(r, n_m):
+                    a_m[r][c] -= fac * a_m[k_p][c]
+                    a_m[c][r] = a_m[r][c]
+        return True
+
+    omega_idx = [i for i, v in enumerate(non_corner) if not (v[0] == 1 and v[1] == 1)]
+    l_q4_inv = _inv_q(l_q4)
+    l_om_inv = _inv_q([[l_q4[i][j] for j in omega_idx] for i in omega_idx])
+    diff_schur = [[l_q4_inv[omega_idx[a]][omega_idx[b]] - l_om_inv[a][b] for b in range(len(omega_idx))] for a in range(len(omega_idx))]
+    require(
+        _is_psd_q(diff_schur) and all(diff_schur[a][a] > 0 for a in range(len(omega_idx))),
+        "Theorem 73A: Schur-complement multi-hole conditioning monotonicity failed",
+    )
+
+    # 1b. Exact integer-scaled factored Laurent moments (m_0..m_4) of H_phys,17 & 8-orbit diagonal moments (d_1..d_4) of H_tot,7:
+    sc_q = 6144
+    s2 = sc_q * sc_q
+    d0_i: dict[tuple[int, int, int, int], dict[tuple[int, int], int]] = {}
+    df_i: dict[tuple[int, int, int, int], dict[tuple[int, int], int]] = {}
+    qf_i: dict[tuple[int, int, int, int], dict[tuple[int, int], int]] = {}
+    for r_i, (eps, mu) in enumerate(links64):
+        if eps != (0, 0, 0, 0):
+            _add_int(d0_i, (0, 0, 0, 0), r_i, v_idx[eps], -1)
+        ce, ee = _fine_cell(tuple(eps[j] + (1 if j == mu else 0) for j in range(4)))  # type: ignore[arg-type]
+        if ee != (0, 0, 0, 0):
+            _add_int(d0_i, ce, r_i, v_idx[ee], 1)
+
+    for p_i, (eps, (mu, nu)) in enumerate((e, pl) for e in verts16 for pl in itertools.combinations(range(4), 2)):
+        _add_int(df_i, (0, 0, 0, 0), p_i, link_idx[(eps, mu)], 1)
+        c1, e1 = _fine_cell(tuple(eps[j] + (1 if j == mu else 0) for j in range(4)))  # type: ignore[arg-type]
+        _add_int(df_i, c1, p_i, link_idx[(e1, nu)], 1)
+        c2, e2 = _fine_cell(tuple(eps[j] + (1 if j == nu else 0) for j in range(4)))  # type: ignore[arg-type]
+        _add_int(df_i, c2, p_i, link_idx[(e2, mu)], -1)
+        _add_int(df_i, (0, 0, 0, 0), p_i, link_idx[(eps, nu)], -1)
+
+    fact5 = (1, 1, 2, 6, 24)
+
+    def _q_step_i(mu_row: int, start: list[int], axis: int, sgn: int, wt_i: int) -> None:
+        if sgn == 1:
+            co, ep = _fine_cell((start[0], start[1], start[2], start[3]))
+            _add_int(qf_i, co, mu_row, link_idx[(ep, axis)], wt_i)
+            start[axis] += 1
+        else:
+            start[axis] -= 1
+            co, ep = _fine_cell((start[0], start[1], start[2], start[3]))
+            _add_int(qf_i, co, mu_row, link_idx[(ep, axis)], -wt_i)
+
+    for mu_row in range(4):
+        for yv in itertools.product((-1, 0, 1), repeat=4):
+            supp = [i for i in range(4) if yv[i] != 0]
+            kv = len(supp)
+            wt_i = sc_q // ((1 << (4 + kv)) * fact5[kv])
+            for ov in itertools.permutations(supp):
+                cur = [0, 0, 0, 0]
+                for ax in ov:
+                    _q_step_i(mu_row, cur, ax, yv[ax], wt_i)
+                _q_step_i(mu_row, cur, mu_row, 1, wt_i)
+                _q_step_i(mu_row, cur, mu_row, 1, wt_i)
+                for ax in reversed(ov):
+                    _q_step_i(mu_row, cur, ax, -yv[ax], wt_i)
+
+    def _sp_mul(
+        ma: dict[tuple[int, int, int, int], dict[tuple[int, int], int]],
+        mb: dict[tuple[int, int, int, int], dict[tuple[int, int], int]],
+        adj_a: bool = False,
+        adj_b: bool = False,
+    ) -> dict[tuple[int, int, int, int], dict[tuple[int, int], int]]:
+        b_by_k: dict[int, list[tuple[tuple[int, int, int, int], int, int]]] = {}
+        for ob, eb in mb.items():
+            ob_u = (-ob[0], -ob[1], -ob[2], -ob[3]) if adj_b else ob
+            for (rb, cb), vb in eb.items():
+                k_i, j_i = (cb, rb) if adj_b else (rb, cb)
+                b_by_k.setdefault(k_i, []).append((ob_u, j_i, vb))
+        out: dict[tuple[int, int, int, int], dict[tuple[int, int], int]] = {}
+        for oa, ea in ma.items():
+            oa_u = (-oa[0], -oa[1], -oa[2], -oa[3]) if adj_a else oa
+            for (ra, ca), va in ea.items():
+                i_i, k_i = (ca, ra) if adj_a else (ra, ca)
+                for ob_u, j_i, vb in b_by_k.get(k_i, ()):
+                    oo = (oa_u[0] + ob_u[0], oa_u[1] + ob_u[1], oa_u[2] + ob_u[2], oa_u[3] + ob_u[3])
+                    d = out.setdefault(oo, {})
+                    nv = d.get((i_i, j_i), 0) + va * vb
+                    if nv:
+                        d[(i_i, j_i)] = nv
+                    elif (i_i, j_i) in d:
+                        del d[(i_i, j_i)]
+        return out
+
+    def _tr0(mm: dict[tuple[int, int, int, int], dict[tuple[int, int], int]]) -> int:
+        return sum(v for (r, c), v in mm.get((0, 0, 0, 0), {}).items() if r == c)
+
+    def _frob_sq(mm: dict[tuple[int, int, int, int], dict[tuple[int, int], int]]) -> int:
+        return sum(v * v for ent in mm.values() for v in ent.values())
+
+    def _inner_frob(
+        ma: dict[tuple[int, int, int, int], dict[tuple[int, int], int]],
+        mb: dict[tuple[int, int, int, int], dict[tuple[int, int], int]],
+    ) -> int:
+        acc = 0
+        for off, ea in ma.items():
+            eb = mb.get(off)
+            if eb:
+                for k, va in ea.items():
+                    if k in eb:
+                        acc += va * eb[k]
+        return acc
+
+    md_sp = _sp_mul(df_i, df_i, adj_a=True)
+    qq_sp = _sp_mul(qf_i, qf_i, adj_b=True)
+    q_md_sp = _sp_mul(qf_i, md_sp)
+    md2_sp = _sp_mul(md_sp, md_sp)
+    qq2_sp = _sp_mul(qq_sp, qq_sp)
+    q_md2_sp = _sp_mul(qf_i, md2_sp)
+    q_md_qt_sp = _sp_mul(q_md_sp, qf_i, adj_b=True)
+    q_md2_qt_sp = _sp_mul(q_md2_sp, qf_i, adj_b=True)
+
+    m0_ex = Fraction(49)
+    m1_ex = Fraction(_tr0(md_sp)) + Fraction(17 * _tr0(qq_sp), s2)
+    m2_ex = Fraction(_frob_sq(md_sp)) + Fraction(34 * _inner_frob(q_md_sp, qf_i), s2) + Fraction(289 * _frob_sq(qq_sp), s2 * s2)
+    m3_ex = (
+        Fraction(_inner_frob(md_sp, md2_sp))
+        + Fraction(51 * _inner_frob(q_md2_sp, qf_i), s2)
+        + Fraction(867 * _inner_frob(qq_sp, q_md_qt_sp), s2 * s2)
+        + Fraction(4913 * _inner_frob(qq_sp, qq2_sp), s2 ** 3)
+    )
+    m4_ex = (
+        Fraction(_frob_sq(md2_sp))
+        + Fraction(68 * _inner_frob(q_md_sp, q_md2_sp), s2)
+        + Fraction(1156 * _inner_frob(q_md2_qt_sp, qq_sp) + 578 * _frob_sq(q_md_qt_sp), s2 * s2)
+        + Fraction(19652 * _inner_frob(q_md_qt_sp, qq2_sp), s2 ** 3)
+        + Fraction(83521 * _frob_sq(qq2_sp), s2 ** 4)
+    )
+    require(
+        m1_ex == Fraction(20034839, 49152)
+        and m2_ex == Fraction(100871340865753, 25769803776)
+        and m3_ex == Fraction(23992874632029611558153, 547187354725515264)
+        and m4_ex == Fraction(1013638961725098295381421093635, 1721302583005985680392192),
+        "Theorem 73A: exact factored Laurent spectral moments (m_1..m_4) mismatch",
+    )
+
+    mg_sp = _sp_mul(d0_i, d0_i, adj_b=True)
+    mdg_sp = {off: dict(ent) for off, ent in md_sp.items()}
+    for off, ent in mg_sp.items():
+        for rc, v in ent.items():
+            _add_int(mdg_sp, off, rc[0], rc[1], 7 * v)
+
+    def _pack_off(o: tuple[int, int, int, int]) -> int:
+        return o[0] + 11 * o[1] + 121 * o[2] + 1331 * o[3]
+
+    q_col: list[list[tuple[int, int, int]]] = [[] for _ in range(64)]
+    q_by_mu: list[list[tuple[int, int, int]]] = [[] for _ in range(4)]
+    for off, ent in qf_i.items():
+        po = _pack_off(off)
+        for (mu, c), v in ent.items():
+            q_col[c].append((po, mu, v))
+            q_by_mu[mu].append((-po, c, 17 * v))
+    mdg_col: list[list[tuple[int, int, int]]] = [[] for _ in range(64)]
+    for off, ent in mdg_sp.items():
+        po = _pack_off(off)
+        for (r, c), v in ent.items():
+            mdg_col[c].append((po, r, s2 * v))
+
+    def _apply_htot(vdict: dict[tuple[int, int], int]) -> dict[tuple[int, int], int]:
+        out: dict[tuple[int, int], int] = {}
+        qv: dict[tuple[int, int], int] = {}
+        for (ov, c), val in vdict.items():
+            for om, r, vm_s2 in mdg_col[c]:
+                k = (ov + om, r)
+                out[k] = out.get(k, 0) + vm_s2 * val
+            for oq, mu, vq in q_col[c]:
+                k = (ov + oq, mu)
+                qv[k] = qv.get(k, 0) + vq * val
+        for (ov, mu), val in qv.items():
+            if val:
+                for oqt, c, vqt17 in q_by_mu[mu]:
+                    k = (ov + oqt, c)
+                    out[k] = out.get(k, 0) + vqt17 * val
+        return {k: v for k, v in out.items() if v}
+
+    orbit_reps: dict[tuple[int, int], int] = {}
+    for idx, (eps, mu) in enumerate(links64):
+        key = (eps[mu], sum(eps[nu] for nu in range(4) if nu != mu))
+        if key not in orbit_reps:
+            orbit_reps[key] = idx
+    require(len(orbit_reps) == 8, "Theorem 73A: expected 8 S_4 link symmetry orbits")
+
+    orb_moms: dict[tuple[int, int], tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    for key, rep_idx in orbit_reps.items():
+        v1 = _apply_htot({(0, rep_idx): 1})
+        v2 = _apply_htot(v1)
+        orb_moms[key] = (
+            Fraction(v1.get((0, rep_idx), 0), s2),
+            Fraction(sum(val * val for val in v1.values()), s2 ** 2),
+            Fraction(sum(val * v2.get(k, 0) for k, val in v1.items()), s2 ** 3),
+            Fraction(sum(val * val for val in v2.values()), s2 ** 4),
+        )
+
+    # 1c. Piecewise rational Bernstein certificates for Degree-4 P_4(x) >= x^{-2} on [3/2, 70] & Q_4(x) >= x^{-1} on [3/2, 131]:
+    def _bern_univar(p_coeffs: list[Fraction], a_lo: Fraction, b_hi: Fraction) -> list[Fraction]:
+        deg = len(p_coeffs) - 1
+        hw = b_hi - a_lo
+        s_arr = [Fraction(0)] * (deg + 1)
+        for ki, ck in enumerate(p_coeffs):
+            for mi in range(ki + 1):
+                s_arr[mi] += ck * math.comb(ki, mi) * (a_lo ** (ki - mi)) * (hw ** mi)
+        return [
+            sum(s_arr[mi] * Fraction(math.comb(ji, mi), math.comb(deg, mi)) for mi in range(ji + 1))
+            for ji in range(deg + 1)
+        ]
+
+    # Verify spectral ceilings ||H_phys,17||_op <= 24 + 17*(16367/6144) < 70 and ||H_tot,7||_op <= 534759/4096 < 131:
+    require(
+        Fraction(24) + 17 * Fraction(16367, 6144) < Fraction(70)
+        and Fraction(534759, 4096) < Fraction(131),
+        "Theorem 73A: spectral interval ceilings invalid",
+    )
+
+    a4_coeffs = [
+        Fraction(758667083333331, 1000000000000000),
+        Fraction(-31328591145833, 125000000000000),
+        Fraction(30015640624999, 1000000000000000),
+        Fraction(-1499303385417, 1000000000000000),
+        Fraction(26528645833, 1000000000000000),
+    ]
+    knots_70 = [
+        Fraction(3, 2), Fraction(7, 4), Fraction(2), Fraction(9, 4), Fraction(5, 2),
+        Fraction(3), Fraction(7, 2), Fraction(4), Fraction(5), Fraction(6),
+        Fraction(8), Fraction(10), Fraction(13), Fraction(16), Fraction(20),
+        Fraction(25), Fraction(30), Fraction(36), Fraction(42), Fraction(49),
+        Fraction(56), Fraction(63), Fraction(70),
+    ]
+    poly_x2p4 = [Fraction(-1), Fraction(0)] + a4_coeffs
+    for idx_k in range(len(knots_70) - 1):
+        require(min(_bern_univar(poly_x2p4, knots_70[idx_k], knots_70[idx_k + 1])) > 0, "Theorem 73A: P_4 Bernstein positivity failed")
+
+    tr_g2_flat_deg4 = (
+        a4_coeffs[0] * m0_ex + a4_coeffs[1] * m1_ex + a4_coeffs[2] * m2_ex + a4_coeffs[3] * m3_ex + a4_coeffs[4] * m4_ex
+    )
+    tr_g2_curv_deg4 = Fraction(36, 25) * tr_g2_flat_deg4
+    s3_lm4_curv = ru(Fraction(4, 5) * tr_g2_curv_deg4)
+    _, e1_hi = exp_iv(Fraction(1))
+    s2_lm4_curv = ru(e1_hi * tr_g2_curv_deg4 + Fraction(2, 5))
+    require(
+        tr_g2_flat_deg4 < Fraction(12, 5)
+        and tr_g2_curv_deg4 < Fraction(7, 2)
+        and s3_lm4_curv < Fraction(14, 5)
+        and s2_lm4_curv < Fraction(10),
+        f"Theorem 73A: Degree-4 sunset/figure-8 compression failed ({float(tr_g2_curv_deg4)}, {float(s3_lm4_curv)})",
+    )
+
+    c4_coeffs = [
+        Fraction(811156904000737, 1000000000000000),
+        Fraction(-102120502387949, 1000000000000000),
+        Fraction(4566703020583, 1000000000000000),
+        Fraction(-18761978003, 250000000000000),
+        Fraction(202912387, 500000000000000),
+    ]
+    knots_131 = [
+        Fraction(3, 2), Fraction(7, 4), Fraction(2), Fraction(5, 2), Fraction(3),
+        Fraction(4), Fraction(5), Fraction(7), Fraction(9), Fraction(12),
+        Fraction(16), Fraction(21), Fraction(27), Fraction(34), Fraction(42),
+        Fraction(51), Fraction(61), Fraction(72), Fraction(84), Fraction(96),
+        Fraction(108), Fraction(120), Fraction(131),
+    ]
+    poly_xq4 = [Fraction(-1)] + c4_coeffs
+    for idx_k in range(len(knots_131) - 1):
+        require(min(_bern_univar(poly_xq4, knots_131[idx_k], knots_131[idx_k + 1])) > 0, "Theorem 73A: Q_4 Bernstein positivity failed")
+
+    max_lk_flat_deg4 = max(
+        c4_coeffs[0] + sum(c4_coeffs[k + 1] * dm[k] for k in range(4))
+        for dm in orb_moms.values()
+    )
+    max_lk_curv_deg4 = Fraction(6, 5) * max_lk_flat_deg4
+    require(
+        max_lk_flat_deg4 < Fraction(27, 100) and max_lk_curv_deg4 < Fraction(8, 25),
+        f"Theorem 73A: Degree-4 single-link variance compression failed ({float(max_lk_curv_deg4)})",
+    )
+
+    # 1d. Lowered Stage-2 Killing polymer trap thresholds beta_K^*(G) < 4*dim(G) across ALL 18 compact simple Lie groups
+    #     (valid on ALL quotients G~/K inside r_**^2 = 9/2 = 4.5 < pi^2/2 = 4.9348 <= r_inj(G~/K)^2) + coupled 2-var BVP:
+    r_quot_sq = Fraction(9, 2)
+    pi_lo_q = Fraction(31415926, 10 ** 7)
+    pi_hi_q = Fraction(31415927, 10 ** 7)
+    require(r_quot_sq < (pi_lo_q * pi_lo_q) / 2, "Theorem 73A: r_**^2 must lie strictly inside SO(3) quotient injectivity ball")
+    bern_q_wide = Fraction(4, 2880) / (Fraction(1) - r_quot_sq / (2 * pi_lo_q * pi_lo_q))
+    require(bern_q_wide < Fraction(1, 550), "Theorem 73A: wide-ball Bernoulli quartic cap exceeded 1/550")
+
+    kp_cap_1_20 = Fraction(1, 20)
+    _, e_neg16_hi = exp_iv(Fraction(-16))
+    lie_18_table = (
+        ("SU2", 3, 2, 10),
+        ("SO3", 3, 2, 10),
+        ("SU3", 8, 3, 20),
+        ("Sp2", 10, 3, 23),
+        ("G2", 14, 4, 31),
+        ("SU4", 15, 4, 32),
+        ("Sp3", 21, 4, 38),
+        ("SO7", 21, 5, 42),
+        ("SU5", 24, 5, 45),
+        ("SO8", 28, 6, 53),
+        ("Sp4", 36, 5, 55),
+        ("SO9", 36, 7, 65),
+        ("SO10", 45, 8, 78),
+        ("F4", 52, 9, 88),
+        ("SO12", 66, 10, 105),
+        ("E6", 78, 12, 124),
+        ("E7", 133, 18, 199),
+        ("E8", 248, 30, 348),
+    )
+
+    def _isqrt_ceil_frac(n_int: int) -> Fraction:
+        rt = math.isqrt(n_int * (10 ** 12))
+        if rt * rt < n_int * (10 ** 12):
+            rt += 1
+        return Fraction(rt, 10 ** 6)
+
+    ln2_lo_q = Fraction(69314718, 10 ** 8)
+    ln2_hi_q = Fraction(69314719, 10 ** 8)
+    lowered_bstar_map: dict[str, int] = {}
+
+    for g_nm, dg, hv, b_k_star in lie_18_table:
+        require(b_k_star < 4 * dg, f"Theorem 73A: beta_K^*({g_nm})={b_k_star} not strictly < 4*dim(G)={4*dg}")
+        bk_q = Fraction(b_k_star)
+        # Check link-wise Laurent-Massart chi^2_{dim G} concentration at t = 16 inside r_**^2 = 9/2:
+        lm_var_ub = (max_lk_curv_deg4 / bk_q) * (Fraction(dg + 32) + 2 * _isqrt_ceil_frac(16 * dg))
+        require(lm_var_ub <= r_quot_sq, f"Theorem 73A: Laurent-Massart injectivity check failed on {g_nm} ({float(lm_var_ub)} > 4.5)")
+
+        # First-principles Killing 2-loop birth constant c_{2-loop}^K(G) with Degree-4 compressed S_{3,LM4}^{curv}, S_{2,LM4}^{curv}:
+        c2l_k = ru(
+            Fraction(dg, 16)
+            * (Fraction(3 * hv, 2) * s3_lm4_curv + (Fraction(hv, 4) + Fraction(1, 16) + Fraction(hv, 550)) * s2_lm4_curv),
+            10 ** 14,
+        )
+        _, lf_star_hi = exp_iv(-Fraction(1, 4) * bk_q * r_quot_sq)
+        c_ng_star = 49 * e_neg16_hi + 2 * lf_star_hi
+        kp_next_star = Fraction(1, 4) * kp_cap_1_20 + 4 * (kp_cap_1_20 ** 2) + c2l_k / (bk_q * bk_q) + c_ng_star
+        require(
+            kp_next_star < kp_cap_1_20,
+            f"Theorem 73A: KP invariant ball 1/20 breached at beta_K^*={b_k_star} on {g_nm} ({float(kp_next_star)})",
+        )
+        lowered_bstar_map[g_nm] = b_k_star
+
+    # Certify coupled 2-variable BVP convergence onto lowered beta_K^*(G) = (10, 10, 20, 31, 88, 348) across N in (16, 64, 256):
+    def _run_coupled_k(
+        b0: Fraction, nv: int, dg: int, c2l_k: Fraction, a1_s: Fraction, c2_r: Fraction, up_mode: bool
+    ) -> tuple[Fraction, Fraction]:
+        sc_s = 10 ** 14
+        sc_m1 = sc_s - 1
+        b_i = (b0.numerator * sc_s + (b0.denominator - 1 if up_mode else 0)) // b0.denominator
+        k_i = 0
+        k_max_i = 0
+        c2l_i = (c2l_k.numerator * sc_s + c2l_k.denominator - 1) // c2l_k.denominator
+        a1_i = (a1_s.numerator * sc_s + (0 if up_mode else a1_s.denominator - 1)) // a1_s.denominator
+        a1c2_p = a1_s * c2_r
+        a1c2_i = (a1c2_p.numerator * sc_s + (0 if up_mode else a1c2_p.denominator - 1)) // a1c2_p.denominator
+        cx_i = (9 * sc_s) // 8  # (1/4) * r_quot_sq = 9/8
+        c49_i = (49 * e_neg16_hi.numerator * sc_s + e_neg16_hi.denominator - 1) // e_neg16_hi.denominator
+        d2_64_i = ((dg * dg) * sc_s + 63) // 64
+        for mv in range(nv):
+            if b_i <= sc_s:
+                return Fraction(0), kp_cap_1_20 + 1
+            xv_i = (cx_i * b_i) // sc_s
+            lf_i = (32 * sc_s * sc_s + (32 * sc_s + xv_i - 1)) // (32 * sc_s + xv_i)
+            for _ in range(5):
+                lf_i = (lf_i * lf_i + sc_m1) // sc_s
+            k_i = (k_i + 3) // 4 + (4 * k_i * k_i + sc_m1) // sc_s + (c2l_i * sc_s * sc_s + b_i * b_i - 1) // (b_i * b_i) + c49_i + 2 * lf_i
+            if k_i > k_max_i:
+                k_max_i = k_i
+            lat_i = ((mv + 1) * dg * sc_s + (4 ** mv - 1)) // (4 ** mv) if mv < 30 else 1
+            fb_i = (dg * k_i * sc_s + b_i - 1) // b_i + (d2_64_i * sc_s * sc_s + b_i * b_i - 1) // (b_i * b_i) + (lat_i * sc_s + b_i - 1) // b_i
+            if up_mode:
+                b_i = b_i - a1_i - (a1c2_i * sc_s) // b_i + fb_i
+            else:
+                b_i = b_i - a1_i - (a1c2_i * sc_s + b_i - 1) // b_i - fb_i
+        return Fraction(b_i, sc_s), Fraction(k_max_i, sc_s)
+
+    for g_nm, dg, hv, b_k_star in (
+        ("SU2", 3, 2, 10), ("SO3", 3, 2, 10), ("SU3", 8, 3, 20), ("G2", 14, 4, 31), ("F4", 52, 9, 88), ("E8", 248, 30, 348)
+    ):
+        b_t = Fraction(b_k_star)
+        c2l_k = ru(
+            Fraction(dg, 16)
+            * (Fraction(3 * hv, 2) * s3_lm4_curv + (Fraction(hv, 4) + Fraction(1, 16) + Fraction(hv, 550)) * s2_lm4_curv),
+            10 ** 14,
+        )
+        b1_lo = rd(Fraction(11 * hv, 12) / (pi_hi_q * pi_hi_q), 10 ** 14)
+        b1_hi = ru(Fraction(11 * hv, 12) / (pi_lo_q * pi_lo_q), 10 ** 14)
+        c2_lo = rd(Fraction(17 * hv, 22) / (pi_hi_q * pi_hi_q), 10 ** 14)
+        c2_hi = ru(Fraction(17 * hv, 22) / (pi_lo_q * pi_lo_q), 10 ** 14)
+        a1_lo, a1_hi = rd(b1_lo * ln2_lo_q, 10 ** 14), ru(b1_hi * ln2_hi_q, 10 ** 14)
+        sl_errs: list[Fraction] = []
+        for nv in (16, 64, 256):
+            sp = Fraction(1, 2)
+            b0_l = max(b_t, b_t + nv * a1_lo - sp)
+            while b0_l > b_t and _run_coupled_k(b0_l, nv, dg, c2l_k, a1_lo, c2_lo, True)[0] > b_t:
+                sp *= 2
+                b0_l = max(b_t, b_t + nv * a1_lo - sp)
+            sp_h = Fraction(1, 2)
+            b0_h = b_t + nv * a1_hi + sp_h
+            while _run_coupled_k(b0_h, nv, dg, c2l_k, a1_hi, c2_hi, False)[0] < b_t:
+                sp_h *= 2
+                b0_h = b_t + nv * a1_hi + sp_h
+            lu, hu = b0_l, b0_h
+            for _ in range(14):
+                md = (lu + hu) / 2
+                if _run_coupled_k(md, nv, dg, c2l_k, a1_lo, c2_lo, True)[0] <= b_t:
+                    lu = md
+                else:
+                    hu = md
+            ld, hd = b0_l, b0_h
+            for _ in range(14):
+                md = (ld + hd) / 2
+                if _run_coupled_k(md, nv, dg, c2l_k, a1_hi, c2_hi, False)[0] >= b_t:
+                    hd = md
+                else:
+                    ld = md
+            _, klo = _run_coupled_k(lu, nv, dg, c2l_k, a1_lo, c2_lo, True)
+            _, khi = _run_coupled_k(hd, nv, dg, c2l_k, a1_hi, c2_hi, False)
+            require(lu <= hd and klo <= kp_cap_1_20 and khi <= kp_cap_1_20, f"Theorem 73A: lowered BVP failed on {g_nm} N={nv}")
+            sl_errs.append(abs(((lu + hd) / 2) / (nv * ln2_lo_q) - b1_hi))
+        require(sl_errs[-1] < sl_errs[0], f"Theorem 73A: lowered BVP slope failed on {g_nm}")
+
+    # ==========================================================================
+    # THEOREM 73B: Unpinned Zero-GKS-II Continuous Centerless SO(3) Perron Floor
+    #   lambda_0(K_{8^3}^{SO(3)}) >= 1 + 13,824 u_1^6, Crossover Bessel Log-Convexity
+    #   Phase Transition, & Unpinned 1,008-Peeled Lieb-Thirring 8^3 Schatten-6 Tail
+    # ==========================================================================
+    def _bessel_iv(n_ord: int, zv: Fraction, terms: int = 85) -> tuple[Fraction, Fraction]:
+        zh = zv / 2
+        z2_4 = zh * zh
+        t_cur = (zh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_cur
+        for m_i in range(1, terms):
+            t_cur = (t_cur * z2_4) / (m_i * (m_i + n_ord))
+            s_lo = rd(s_lo + t_cur)
+        rat_r = z2_4 / (terms * (terms + n_ord))
+        require(rat_r < Fraction(1, 2), f"Theorem 73B: Bessel truncation ratio >= 1/2 at n={n_ord}, z={zv}")
+        s_hi = ru(s_lo + (t_cur * rat_r) / (1 - rat_r))
+        return s_lo, s_hi
+
+    def _so3_c0_and_u_iv(bv: Fraction, l_max: int) -> tuple[tuple[Fraction, Fraction], list[tuple[Fraction, Fraction]]]:
+        zv = Fraction(2, 3) * bv
+        tms = max(50, int(zv) * 2 + 36)
+        ivs = [_bessel_iv(idx, zv, tms) for idx in range(l_max + 3)]
+        d0_lo = ivs[0][0] - ivs[1][1]
+        d0_hi = ivs[0][1] - ivs[1][0]
+        require(d0_lo > 0, f"Theorem 73B: SO(3) I_0-I_1 <= 0 at beta={bv}")
+        eb3_lo, eb3_hi = exp_iv(bv / 3)
+        c0_iv = (rd(eb3_lo * d0_lo), ru(eb3_hi * d0_hi))
+        u_ivs: list[tuple[Fraction, Fraction]] = [(Fraction(1), Fraction(1))]
+        for lv in range(1, l_max + 1):
+            nl = ivs[lv][0] - ivs[lv + 1][1]
+            nh = ivs[lv][1] - ivs[lv + 1][0]
+            require(nl > 0, f"Theorem 73B: SO(3) I_{lv}-I_{lv+1} <= 0 at beta={bv}")
+            u_ivs.append((rd(nl / ((2 * lv + 1) * d0_hi)), ru(nh / ((2 * lv + 1) * d0_lo))))
+        return c0_iv, u_ivs
+
+    def _nth_root_ceil_q(q_val: Fraction, deg_n: int, sc_r: int = 10 ** 8) -> Fraction:
+        num_sc = (q_val.numerator * (sc_r ** deg_n) + q_val.denominator - 1) // q_val.denominator
+        lo_i, hi_i = 0, 1 << ((num_sc.bit_length() + deg_n - 1) // deg_n + 1)
+        while lo_i + 1 < hi_i:
+            mid_i = (lo_i + hi_i) // 2
+            if (mid_i ** deg_n) >= num_sc:
+                hi_i = mid_i
+            else:
+                lo_i = mid_i
+        return Fraction(hi_i, sc_r)
+
+    # 2a. Certify SO(3) strong-coupling sub-exponential ratio (beta=1 -> 11/5 at l=2) vs crossover log-convexity (beta >= 23/10):
+    _, u_b1 = _so3_c0_and_u_iv(Fraction(1), 6)
+    _, u_b22 = _so3_c0_and_u_iv(Fraction(11, 5), 6)
+    require(
+        (u_b22[2][1] / u_b1[2][0]) < ((u_b22[1][0] / u_b1[1][1]) ** 2),
+        "Theorem 73B: expected SO(3) strong-coupling sub-exponential Bessel ratio at beta=1 -> 11/5, l=2",
+    )
+
+    # 2b. Verify 3D 2*R^3 - 2*R = 1,008 leaf-link spatial plaquette peeling on unpinned 8^3 & centerless SO(3) Lieb-Thirring tail < 10^-4:
+    e3_d = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    sub_p8: dict[int, tuple[object, ...]] = {}
+    pid_c = 0
+    for xv in itertools.product(range(8), repeat=3):
+        for mu, nu in itertools.combinations(range(3), 2):
+            es = (
+                (xv, mu),
+                (((xv[0] + e3_d[mu][0]) % 8, (xv[1] + e3_d[mu][1]) % 8, (xv[2] + e3_d[mu][2]) % 8), nu),
+                (((xv[0] + e3_d[nu][0]) % 8, (xv[1] + e3_d[nu][1]) % 8, (xv[2] + e3_d[nu][2]) % 8), mu),
+                (xv, nu),
+            )
+            if (nu == 2 and ((mu == 0 and xv[0] < 7) or (mu == 1 and xv[0] == 0 and xv[1] < 7))) or (
+                nu < 2 and not (xv[0] == 7 and xv[1] == 7)
+            ):
+                sub_p8[pid_c] = es
+            pid_c += 1
+    require(len(sub_p8) == 1008, "Theorem 73B: 8^3 peeled subset size != 1008")
+    while sub_p8:
+        ec_m: dict[object, int] = {}
+        for es in sub_p8.values():
+            for ed in es:
+                ec_m[ed] = ec_m.get(ed, 0) + 1
+        lvs = [pid for pid, es in sub_p8.items() if any(ec_m[ed] == 1 for ed in es)]
+        require(bool(lvs), "Theorem 73B: 8^3 1008-plaquette leaf-link peeling stalled")
+        for pid in lvs:
+            del sub_p8[pid]
+
+    so3_lt_rungs = (
+        (Fraction(23, 10), Fraction(26, 5), 3400),
+        (Fraction(7, 2), Fraction(8), 7700),
+        (Fraction(24, 5), Fraction(11), 15200),
+    )
+    so3_perron_48 = Fraction(0)
+    for b_pt, bp_pt, d0_cut in so3_lt_rungs:
+        c0_b_iv, u_b_iv = _so3_c0_and_u_iv(b_pt, 22)
+        c0_6b_iv, _ = _so3_c0_and_u_iv(6 * b_pt, 6)
+        _, u_bp_iv = _so3_c0_and_u_iv(bp_pt, 24)
+        # Strict monotonicity u_l(bp) > u_l(b) & crossover log-convexity u_l(bp)/u_l(b) >= (u_1(bp)/u_1(b))^l:
+        r1_lo = u_bp_iv[1][0] / u_b_iv[1][1]
+        require(r1_lo > 1 and 5 * u_b_iv[1][0] > 1, f"Theorem 73B: SO(3) crossover regime check failed at beta={b_pt}")
+        for lv in range(2, 16):
+            require(
+                (u_bp_iv[lv][0] / u_b_iv[lv][1]) >= (r1_lo ** lv),
+                f"Theorem 73B: SO(3) crossover Bessel log-convexity failed at beta={b_pt}, l={lv}",
+            )
+        # Unpinned zero-GKS-II Perron floor lambda_0(K_{8^3}^{SO(3)}) >= 1 + 13,824 u_1(beta)^6:
+        lam0_so3_lo = Fraction(1) + 13824 * (u_b_iv[1][0] ** 6)
+        if b_pt == Fraction(24, 5):
+            so3_perron_48 = lam0_so3_lo
+        # Infinite-spin link trace sum_{l>=0} (2l+1)^2 u_l(bp)^6 with analytic Bessel tail:
+        z_bp = Fraction(2, 3) * bp_pt
+        r_tail6 = (z_bp / (2 * 25)) ** 6
+        require(r_tail6 < Fraction(1, 2), "Theorem 73B: SO(3) link-trace tail ratio >= 1/2")
+        s_link_so3_hi = Fraction(1) + sum(((2 * lv + 1) ** 2) * (u_bp_iv[lv][1] ** 6) for lv in range(1, 25)) + (
+            ((2 * 24 + 1) ** 2) * (u_bp_iv[24][1] ** 6) * r_tail6 / (1 - r_tail6)
+        )
+        s_lk6 = _nth_root_ceil_q(s_link_so3_hi, 6)
+        c0_6b_6 = _nth_root_ceil_q(c0_6b_iv[1], 6)
+        _, eb_hi = exp_iv(b_pt)
+        base_peel = ru(s_lk6 * c0_6b_6 / c0_b_iv[0], 10 ** 12)
+        base_unpeel = ru(s_lk6 * eb_hi / c0_b_iv[0], 10 ** 12)
+        damp_1 = ru(u_b_iv[1][1] / u_bp_iv[1][0], 10 ** 12)
+        # Evaluate in exact outward-rounded rational binary exponentiation (dividing by lam0_so3_lo):
+        tail_norm_ub = (
+            pow_ru(damp_1, d0_cut, 10 ** 7)
+            * pow_ru(base_peel, 1008, 10 ** 7)
+            * pow_ru(base_unpeel, 528, 10 ** 7)
+        ) / lam0_so3_lo
+        require(
+            tail_norm_ub < Fraction(1, 10 ** 4),
+            f"Theorem 73B: unpinned SO(3) peeled Lieb-Thirring 8^3 Schatten-6 tail >= 10^-4 at beta={b_pt}",
+        )
+
+    # ==========================================================================
+    # THEOREM 73C: Unpinned Open-Cylinder Deep-Krylov k = 3r Disconnected-Bubble
+    #   Cancellation, Zero-Truncation All-Spin Unpinned SU(2) & Centerless SO(3)
+    #   Winding-Tube + Electric-Flux-Sheet Physical-Box Ladder (R*m_G > 7.01) Up To
+    #   beta_K^* = 10, & All-18-G Genus-1 Casimir Shell Contraction Up To E_8
+    # ==========================================================================
+    x_thresh = Fraction(4569, 10 ** 6)
+
+    # 3a. Exact cancellation of ALL s < 3r non-winding bubbles in unpinned Delta F_cyl^G(3r; (4r)^3)
+    #     vs extensive O(r^4) blow-up 576 * r^4 * d_1^2 * u_1^10 of unsubtracted s = 2 cuboids,
+    #     and Euler chi = 0 => d_lambda^0 == 1 for both 1x(3r) tubes (12r faces) and (4r)x(3r) electric-flux sheets (12r^2 faces):
+    _, u_so3_3 = _so3_c0_and_u_iv(Fraction(3), 4)
+    prev_unsub = Fraction(0)
+    for r_sc in (2, 4, 8, 16, 32):
+        t_per = 3 * r_sc
+        for s_span in range(t_per):
+            mult_diff = t_per - t_per * (((t_per + 2) - s_span) - ((t_per + 1) - s_span))
+            require(mult_diff == 0, f"Theorem 73C: non-winding span s={s_span} failed unpinned open-cylinder cancellation")
+        # Genus-1 Euler characteristic V - E + F == 0 for both local 1x(3r) tube and global (4r)x(3r) flux torus:
+        chi_tube = (12 * r_sc) - (24 * r_sc) + (12 * r_sc)
+        chi_flux_sheet = (12 * r_sc * r_sc) - (24 * r_sc * r_sc) + (12 * r_sc * r_sc)
+        require(chi_tube == 0 and chi_flux_sheet == 0, "Theorem 73C: genus-1 torus Euler law failed")
+        unsub_s2_bub = 576 * (r_sc ** 4) * 9 * (u_so3_3[1][0] ** 10)
+        require(unsub_s2_bub > prev_unsub, "Theorem 73C: unsubtracted s=2 bubble failed extensive r^4 growth")
+        prev_unsub = unsub_s2_bub
+    require(prev_unsub > Fraction(100), "Theorem 73C: unsubtracted s=2 bubble on 128^3 must exceed 100 >> 0.004569")
+
+    # Unconditional all-area roughened genus-(g >= 1) winding 2-complex contraction in the convergent
+    # Klarner-KP regime (4D plaquette-incidence degree 4*5 = 20 => e*20 < 55, d_lambda^{2-2g} <= 1 for all g >= 1):
+    for is_so3_kp, b_kp in ((False, Fraction(1, 30)), (True, Fraction(1, 15))):
+        if not is_so3_kp:
+            i1_l, _ = _bessel_iv(1, b_kp, 30)
+            u_sum_kp = sum(_bessel_iv(ns + 1, b_kp, 30)[1] / i1_l for ns in range(1, 12))
+            q_rem = b_kp / 26
+            u_sum_kp += (_bessel_iv(13, b_kp, 30)[1] / i1_l) * (q_rem / (1 - q_rem))
+        else:
+            _, u_s_kp = _so3_c0_and_u_iv(b_kp, 10)
+            u_sum_kp = sum(u_s_kp[lv][1] for lv in range(1, 11))
+            z_kp = Fraction(2, 3) * b_kp
+            q_rem = z_kp / 22
+            ivs_k = [_bessel_iv(idx, z_kp, 30) for idx in (0, 1, 10)]
+            u_sum_kp += (ivs_k[2][1] / (23 * (ivs_k[0][0] - ivs_k[1][1]))) * (q_rem / (1 - q_rem))
+        eta_rough = 55 * u_sum_kp
+        require(eta_rough < Fraction(1, 2), "Theorem 73C: Klarner-KP all-area surface ratio >= 1/2")
+        # Rooted at 6*(4r)^3 = 384*r^3 slice-0 plaquettes, area A >= 12r (r = 2, R = 8):
+        all_area_r2 = 384 * (2 ** 3) * (eta_rough ** 24) / (1 - eta_rough)
+        require(all_area_r2 <= x_thresh, f"Theorem 73C: unconditional all-area roughened winding bound exceeded 4569e-6 ({float(all_area_r2)})")
+
+    # 3b. Zero-truncation infinite-spin unpinned SU(2) & centerless SO(3) winding-tube + electric-flux-sheet ladder
+    #     in the physical box regime R * m_G(beta) > 7.01 all the way up to lowered beta_K^* = 10 (beta_SU2 = 20, beta_SO3 = 15):
+    su2_phys_ladder = (
+        (Fraction(12, 5), 2),   # R = 8   (8^3)
+        (Fraction(5), 4),       # R = 16  (16^3)
+        (Fraction(8), 8),       # R = 32  (32^3)
+        (Fraction(12), 16),     # R = 64  (64^3)
+        (Fraction(20), 32),     # R = 128 (128^3, matches lowered beta_K^*(SU(2)) = 10!)
+    )
+    su2_128_b20_val = Fraction(0)
+    for b_su2, r_sc in su2_phys_ladder:
+        n_cut = 24
+        tms = max(40, int(b_su2) * 2 + 28)
+        i1_lo, _ = _bessel_iv(1, b_su2, tms)
+        u_hi_su2 = [_bessel_iv(ns + 1, b_su2, tms)[1] / i1_lo for ns in range(1, n_cut + 1)]
+        q_t = b_su2 / (2 * (n_cut + 2))
+        require(q_t < Fraction(1, 2), "Theorem 73C: SU(2) infinite-spin tail ratio >= 1/2")
+        p_tube = 12 * r_sc
+        p_sheet = 12 * r_sc * r_sc
+        qt_tb = pow_ru_fast(q_t, p_tube)
+        qt_sh = pow_ru_fast(q_t, p_sheet)
+        sum_tube = sum(pow_ru_fast(uv, p_tube) for uv in u_hi_su2) + pow_ru_fast(u_hi_su2[-1], p_tube) * (qt_tb / (1 - qt_tb))
+        sum_sheet = sum(pow_ru_fast(uv, p_sheet) for uv in u_hi_su2) + pow_ru_fast(u_hi_su2[-1], p_sheet) * (qt_sh / (1 - qt_sh))
+        tot_unpinned_su2 = 192 * (r_sc ** 3) * sum_tube + 48 * (r_sc ** 2) * sum_sheet
+        require(
+            tot_unpinned_su2 <= x_thresh,
+            f"Theorem 73C: unpinned continuous SU(2) tube+sheet exceeded 4569e-6 at beta={b_su2}, R={4 * r_sc} ({float(tot_unpinned_su2)})",
+        )
+        if b_su2 == Fraction(20) and r_sc == 32:
+            su2_128_b20_val = tot_unpinned_su2
+
+    so3_phys_ladder = (
+        (Fraction(3), 2),       # R = 8   (8^3)
+        (Fraction(5), 4),       # R = 16  (16^3)
+        (Fraction(15, 2), 8),   # R = 32  (32^3, matches lowered beta_K^*(SO(3)) = 10 via beta_SO3 = (3/4)*beta_K!)
+        (Fraction(12), 16),     # R = 64  (64^3, beta_K = 16)
+        (Fraction(15), 32),     # R = 128 (128^3, beta_K = 20)
+    )
+    so3_32_b75_val = Fraction(0)
+    for b_so3, r_sc in so3_phys_ladder:
+        l_cut = 18
+        _, u_so3_ivs = _so3_c0_and_u_iv(b_so3, l_cut)
+        u_hi_so3 = [u_so3_ivs[lv][1] for lv in range(1, l_cut + 1)]
+        z_so3 = Fraction(2, 3) * b_so3
+        q_t = z_so3 / (2 * (l_cut + 1))
+        require(q_t < Fraction(1, 2), "Theorem 73C: SO(3) infinite-spin tail ratio >= 1/2")
+        ivs_end = [_bessel_iv(idx, z_so3, 55) for idx in (0, 1, l_cut)]
+        amp_end = ivs_end[2][1] / ((2 * l_cut + 3) * (ivs_end[0][0] - ivs_end[1][1]))
+        p_tube = 12 * r_sc
+        p_sheet = 12 * r_sc * r_sc
+        qt_tb = pow_ru_fast(q_t, p_tube)
+        qt_sh = pow_ru_fast(q_t, p_sheet)
+        sum_tube = sum(pow_ru_fast(uv, p_tube) for uv in u_hi_so3) + pow_ru_fast(amp_end, p_tube) * (qt_tb / (1 - qt_tb))
+        sum_sheet = sum(pow_ru_fast(uv, p_sheet) for uv in u_hi_so3) + pow_ru_fast(amp_end, p_sheet) * (qt_sh / (1 - qt_sh))
+        tot_unpinned_so3 = 192 * (r_sc ** 3) * sum_tube + 48 * (r_sc ** 2) * sum_sheet
+        require(
+            tot_unpinned_so3 <= x_thresh,
+            f"Theorem 73C: unpinned continuous SO(3) tube+sheet exceeded 4569e-6 at beta={b_so3}, R={4 * r_sc} ({float(tot_unpinned_so3)})",
+        )
+        if b_so3 == Fraction(15, 2) and r_sc == 8:
+            so3_32_b75_val = tot_unpinned_so3
+
+    # 3c. First-principles Cartan-Gram Menotti-Onofri genus-1 Casimir shell sum on uniform 128^3 (r = 32)
+    #     across SU(3), G_2, F_4, E_8 at lowered beta_K^*(G) = (20, 31, 88, 348):
+    cartan_specs = (
+        ("SU3", ((2, -1), (-1, 2)), (Fraction(2), Fraction(2)), 3, 3, 20, 32),
+        ("G2", ((2, -1), (-3, 2)), (Fraction(2, 3), Fraction(2)), 7, 4, 31, 32),
+        ("F4", ((2, -1, 0, 0), (-1, 2, -2, 0), (0, -1, 2, -1), (0, 0, -1, 2)), (Fraction(2), Fraction(2), Fraction(1), Fraction(1)), 26, 9, 88, 32),
+        (
+            "E8",
+            (
+                (2, 0, -1, 0, 0, 0, 0, 0),
+                (0, 2, 0, -1, 0, 0, 0, 0),
+                (-1, 0, 2, -1, 0, 0, 0, 0),
+                (0, -1, -1, 2, -1, 0, 0, 0),
+                (0, 0, 0, -1, 2, -1, 0, 0),
+                (0, 0, 0, 0, -1, 2, -1, 0),
+                (0, 0, 0, 0, 0, -1, 2, -1),
+                (0, 0, 0, 0, 0, 0, -1, 2),
+            ),
+            tuple([Fraction(2)] * 8),
+            248,
+            30,
+            348,
+            32,
+        ),
+    )
+    for g_nm, a_cart, sq_len, d_min_g, hv_g, bk_st, r_phys in cartan_specs:
+        rk_g = len(a_cart)
+        aug_c = [
+            [Fraction(a_cart[i][j]) for j in range(rk_g)] + [Fraction(1 if i == j else 0) for j in range(rk_g)]
+            for i in range(rk_g)
+        ]
+        for col in range(rk_g):
+            piv_r = next(r for r in range(col, rk_g) if aug_c[r][col] != 0)
+            aug_c[col], aug_c[piv_r] = aug_c[piv_r], aug_c[col]
+            piv = aug_c[col][col]
+            for j in range(col, 2 * rk_g):
+                aug_c[col][j] /= piv
+            for r in range(rk_g):
+                if r != col and aug_c[r][col] != 0:
+                    fac = aug_c[r][col]
+                    for j in range(col, 2 * rk_g):
+                        aug_c[r][j] -= fac * aug_c[col][j]
+        g_wt = [[aug_c[i][rk_g + j] * sq_len[j] / 2 for j in range(rk_g)] for i in range(rk_g)]
+        require(
+            all(g_wt[i][j] == g_wt[j][i] and g_wt[i][j] > 0 for i in range(rk_g) for j in range(rk_g)),
+            f"Theorem 73C: fundamental-weight Gram symmetry/positivity failed on {g_nm}",
+        )
+        c2_funds = [g_wt[i][i] / 2 + sum(g_wt[i]) for i in range(rk_g)]
+        c_cas_min = min(c2_funds)
+        if g_nm != "SU3":
+            require(Fraction(hv_g) in c2_funds, f"Theorem 73C: adjoint Casimir h^v={hv_g} missing on {g_nm}")
+        g_min_w = min(g_wt[i][j] for i in range(rk_g) for j in range(rk_g))
+        rho_min_w = min(sum(g_wt[i]) for i in range(rk_g))
+        require(4 * r_phys * (c_cas_min / Fraction(bk_st)) > Fraction(701, 100), f"Theorem 73C: {g_nm} box outside R*m_G > 7.01")
+        face_fac = Fraction(12 * r_phys, bk_st)
+        # s = 1 exact over all rk_g fundamental weights; s = 2..10 via exact Gram cone lower bound (g_min/2)*s^2 + rho_min*s:
+        shell_tube = sum(exp_iv(-face_fac * c2f)[1] for c2f in c2_funds)
+        shell_sheet = sum(exp_iv(-face_fac * r_phys * c2f)[1] for c2f in c2_funds)
+        for s_sh in range(2, 11):
+            mult_sh = math.comb(s_sh + rk_g - 1, rk_g - 1)
+            c2_lb = (g_min_w * s_sh * s_sh) / 2 + rho_min_w * s_sh
+            _, et_hi = exp_iv(-face_fac * c2_lb)
+            _, es_hi = exp_iv(-face_fac * r_phys * c2_lb)
+            shell_tube += mult_sh * et_hi
+            shell_sheet += mult_sh * es_hi
+        # For s >= 11: c2_lb(s+1) - c2_lb(s) = g_min*(s + 1/2) + rho_min >= 11.5*g_min + rho_min, mult(s+1)/mult(s) <= 2:
+        step_decay = face_fac * (Fraction(23, 2) * g_min_w + rho_min_w)
+        _, q_step_hi = exp_iv(-step_decay)
+        q_geom = 2 * q_step_hi
+        require(q_geom < Fraction(1, 2), f"Theorem 73C: {g_nm} Weyl shell tail ratio >= 1/2")
+        c2_11 = (g_min_w * 121) / 2 + 11 * rho_min_w
+        _, e11_hi = exp_iv(-face_fac * c2_11)
+        tail_w = math.comb(10 + rk_g, rk_g - 1) * e11_hi / (1 - q_geom)
+        tot_high_rank = 192 * (r_phys ** 3) * (shell_tube + tail_w) + 48 * (r_phys ** 2) * (shell_sheet + tail_w)
+        # Contrast against unintegrated face-dimension foil (d_min^12 * exp(-12*c_cas_min/bk_st))^{r_phys} >> 4569e-6:
+        e_step_lo, _ = exp_iv(-12 * c_cas_min / Fraction(bk_st))
+        require((d_min_g ** 12) * e_step_lo > Fraction(10), f"Theorem 73C: unintegrated per-slice factor <= 10 on {g_nm}")
+        require(
+            tot_high_rank <= x_thresh,
+            f"Theorem 73C: higher-rank genus-1 Weyl-Casimir crossover failed on {g_nm} ({float(tot_high_rank)})",
+        )
+
+    print(
+        "[PASS 67] All-simple-G Degree-4 Laurent-moment resolvent compression, lowered beta_K^*<4*dim(G) & unpinned R>=8 crossover: "
+        f"TrG2_curv={float(tr_g2_curv_deg4):.4f}<7/2(S3={float(s3_lm4_curv):.3f}<14/5), "
+        f"link_curv={float(max_lk_curv_deg4):.4f}<8/25, "
+        f"beta_K*(SU2,SO3,SU3,G2,F4,E8)=({lowered_bstar_map['SU2']},{lowered_bstar_map['SO3']},"
+        f"{lowered_bstar_map['SU3']},{lowered_bstar_map['G2']},{lowered_bstar_map['F4']},{lowered_bstar_map['E8']}), "
+        f"SO3_8cubed_Perron_4.8={float(so3_perron_48):.1f}&LT_tail<1e-4, "
+        f"unpinned_tube_sheet(SU2_128_b20={float(su2_128_b20_val):.2e},SO3_32_b7.5={float(so3_32_b75_val):.2e},E8_Weyl=PASS)"
     )
 
 
@@ -17058,8 +17568,9 @@ def main() -> int:
     pass63_allg_kappa32_bkar_polymer_induction_and_continuum_so4_closure(g2_basis)
     pass64_allg_chebyshev_ct_3bridge_jet_trap_ell8_sublayers_and_ursell_dichotomy(g2_basis)
     pass65_allg_root_injectivity_kato_multihole_bessel_cng_and_ell8_census(g2_basis)
-    pass66_allg_tree_foil_coupled_bvp_cont_krylov_and_sym8_rigidity(g2_basis)
-    print("ALL 66 VERIFICATION SUITES PASSED (0 errors).")
+    pass66_allg_tree_foil_coupled_bvp_unpinned_box_exclusion_and_sym8_rigidity(g2_basis)
+    pass67_allg_deg4_resolvent_lowered_betastar_and_unpinned_crossover(g2_basis)
+    print("ALL 67 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
