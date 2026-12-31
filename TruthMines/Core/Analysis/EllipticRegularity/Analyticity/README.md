@@ -91,7 +91,7 @@ actual Taylor multilinear series to the solution.
 * Mathlib's `iteratedFDeriv_comp`, `OrderedFinpartition`,
   `iteratedFDeriv_succ_apply_right`, symmetric second derivative,
   `ContDiffBump`, `FormalMultilinearSeries`, and
-  `taylor_mean_remainder_bound` are used directly.
+  `map_add_eq_sum_add_integral_iteratedFDeriv` (in the shared criterion) are used directly.
 * The existing general factorial-jet analyticity criterion is used from
   [`Core.Analysis.AnalyticJetBounds`](../../AnalyticJetBounds.lean),
   moved without changing its proof or old public theorem type from the
