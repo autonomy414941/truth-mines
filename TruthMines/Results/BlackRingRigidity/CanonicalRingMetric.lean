@@ -70,7 +70,7 @@ def sparseMetric (a b c dx dy az : ℝ) : Matrix I I ℝ :=
 
 theorem sparseMetric_det (a b c dx dy az : ℝ) :
     (sparseMetric a b c dx dy az).det = dx*dy*az*(a*c-b^2) := by
-  simp [sparseMetric, Matrix.det_succ_row_zero, Fin.sum_univ_succ, Matrix.det_fin_two, Fin.succAbove]
+  simp [sparseMetric, Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]
   ring
 
 def timeTime (ν ξ η : ℝ) := -F ν η/F ν ξ
@@ -119,7 +119,6 @@ theorem canonical_det_balanced {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rw [canonical_det_raw hFξ hFη hGξ hGη hξη]
   unfold scaleSq angleScaleSq F lam
   field_simp [(sub_pos.mpr hν1).ne',hξη,show 1+ν^2≠0 by positivity]
-  ring
 
 end RingModel
 end TruthMines.Results.BlackRingRigidity

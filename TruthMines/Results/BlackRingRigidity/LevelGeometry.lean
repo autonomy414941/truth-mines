@@ -46,13 +46,14 @@ theorem ringAxis_subset_exterior {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1) :
 theorem rho_below_axis_iff {ν : ℝ} (hν : 0 < ν) (x : E) :
     rho ν x < ν⁻¹ ↔ x ∉ ringAxis := by
   rw [rho_lt_inv_iff hν, mem_ringAxis_iff]
-  exact ⟨fun h => h.ne',fun h => lt_of_le_of_ne (u2_nonneg x) h.symm⟩
+  exact ⟨fun h => h.ne',fun h => lt_of_le_of_ne (u2_nonneg x) (Ne.symm h)⟩
 
 /-- The level identity in factored form. -/
 theorem rho_factored {ν : ℝ} (hν : 0 < ν) (x : E) :
     ((ν * rho ν x)^2) * (u1 x+u2 x+1)^2 =
       (u1 x+u2 x+1)^2 - 4*u2 x := by
-  convert rho_level_identity hν x using 1 <;> ring
+  convert rho_level_identity hν x using 1
+  ring
 
 /-- A strict gap below the axial level bounds the entire spatial radius;
 this bound is independent of the time coordinate. -/
@@ -77,7 +78,8 @@ theorem spatial_sum_le_of_rho_le {ν b : ℝ} (hν : 0 < ν) (hb0 : 0 ≤ b)
   have hbound : d*R^2 ≤ 4*R := hc.trans (mul_le_mul_of_nonneg_left hU (by norm_num))
   have hlast : d*R ≤ 4 := by
     apply (mul_le_mul_iff_of_pos_right hR).mp
-    convert hbound using 1 <;> ring
+    convert hbound using 1
+    ring
   change R ≤ 4/d
   apply (le_div_iff₀ hd).mpr
   nlinarith only [hlast]
@@ -108,15 +110,20 @@ theorem timeZero_shell_compact {ν a b : ℝ} (hν : 0 < ν) (hb0 : 0 ≤ b)
   apply (sq_le_sq₀ (abs_nonneg _) hR).mp
   rw [sq_abs,hR2]
   fin_cases i
-  · rw [hx.1,zero_pow (by decide : (2 : ℕ) ≠ 0)]
+  · change x 0^2 ≤ 4/d
+    rw [hx.1,zero_pow (by decide : (2 : ℕ) ≠ 0)]
     positivity
-  · unfold u1 u2 at hsum
+  · change x 1^2 ≤ 4/d
+    unfold u1 u2 at hsum
     nlinarith only [hsum,sq_nonneg (x 2),sq_nonneg (x 3),sq_nonneg (x 4)]
-  · unfold u1 u2 at hsum
+  · change x 2^2 ≤ 4/d
+    unfold u1 u2 at hsum
     nlinarith only [hsum,sq_nonneg (x 1),sq_nonneg (x 3),sq_nonneg (x 4)]
-  · unfold u1 u2 at hsum
+  · change x 3^2 ≤ 4/d
+    unfold u1 u2 at hsum
     nlinarith only [hsum,sq_nonneg (x 1),sq_nonneg (x 2),sq_nonneg (x 4)]
-  · unfold u1 u2 at hsum
+  · change x 4^2 ≤ 4/d
+    unfold u1 u2 at hsum
     nlinarith only [hsum,sq_nonneg (x 1),sq_nonneg (x 2),sq_nonneg (x 3)]
 
 /-- The reparameterization of the toroidal levels strictly below the
@@ -135,7 +142,7 @@ theorem toroidalRadius_den_pos {ν : ℝ} (hν : 0 < ν) {x : E}
   rw [mul_inv_cancel₀ hν.ne'] at h1
   linarith
 
-theorem toroidalRadius_le_iff {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
+theorem toroidalRadius_le_iff {ν : ℝ} (hν : 0 < ν)
     {S : ℝ} (hS : 0 < S) {x : E} (hx : x ∉ ringAxis) :
     toroidalRadius ν x ≤ S ↔ rho ν x ≤ (1-(1-ν)/S)/ν := by
   rw [toroidalRadius,div_le_iff₀ (toroidalRadius_den_pos hν hx),le_div_iff₀ hν]
