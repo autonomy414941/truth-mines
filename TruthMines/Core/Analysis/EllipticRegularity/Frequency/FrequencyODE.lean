@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -48,8 +49,10 @@ theorem frequency_corrected_monotone
     have he := (((hasDerivAt_id r).const_mul (2*C)).exp)
     have hd := he.mul hN
     convert hd using 1
-    field_simp [(hh r hr).ne',hr.1.ne']
-    ring
+    · rfl
+    · simp only [id_eq,Pi.mul_apply,Pi.div_apply,one_mul,mul_one]
+      field_simp [(hh r hr).ne',hr.1.ne']
+      ring
   apply monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
   · intro r hr
     exact (hD r hr).continuousAt.continuousWithinAt
@@ -94,10 +97,13 @@ theorem height_power_lower {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
     have hd := ((hh' r hr).mul (((hasDerivAt_id r).const_mul (-C)).exp)).div
       ((hasDerivAt_id r).pow (k+1)) (pow_ne_zero _ hr.1.ne')
     convert hd using 1
-    push_cast
-    rw [pow_succ]
-    field_simp [pow_ne_zero k hr.1.ne',hr.1.ne']
-    ring
+    · rfl
+    · simp only [id_eq,Pi.mul_apply,Pi.div_apply,Pi.pow_apply,mul_one,one_mul,
+        Nat.add_sub_cancel]
+      push_cast
+      rw [pow_succ]
+      field_simp [pow_ne_zero k hr.1.ne',hr.1.ne']
+      ring
   have hanti : AntitoneOn g (Ioc (0:ℝ) r₀) := by
     apply antitoneOn_of_deriv_nonpos (convex_Ioc _ _)
     · intro r hr

@@ -74,7 +74,7 @@ theorem partialDeriv_comm_of_smooth {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
   have hd : DifferentiableAt ℝ (fderiv ℝ u) x := hcd.differentiable (by simp) x
   have hsym : IsSymmSndFDerivAt ℝ u x := hu.contDiffAt.isSymmSndFDerivAt (by simp)
   unfold partialDeriv
-  rw [fderiv_clm_apply hd differentiableAt_const, fderiv_clm_apply hd differentiableAt_const]
+  rw [fderiv_clm_apply hd (differentiableAt_const (stdBasis j)), fderiv_clm_apply hd (differentiableAt_const (stdBasis i))]
   simpa [ContinuousLinearMap.flip_apply] using hsym (stdBasis i) (stdBasis j)
 
 theorem partialDeriv_finset_sum {ι : Type*} (s : Finset ι) {f : ι → E n → ℝ}
@@ -90,6 +90,10 @@ theorem partialDeriv_coord (i j : Fin n) (x : E n) :
   change fderiv ℝ (EuclideanSpace.proj (𝕜:=ℝ) j) x (stdBasis i) = _
   rw [ContinuousLinearMap.fderiv]
   simp [stdBasis,PiLp.single_apply,eq_comm]
+
+theorem partialDeriv_proj (i j : Fin n) (x : E n) :
+    partialDeriv i (EuclideanSpace.proj (𝕜:=ℝ) j) x = if i=j then 1 else 0 :=
+  partialDeriv_coord i j x
 
 theorem gradSq_smooth {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) :
     ContDiff ℝ ∞ (gradSq u) :=
@@ -122,8 +126,9 @@ theorem partialDeriv_radialDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (i 
       x j * partialDeriv i (partialDeriv j u) x)
     · apply Finset.sum_congr rfl
       intro j hj
+      change partialDeriv i (fun y => (EuclideanSpace.proj (𝕜:=ℝ) j) y * partialDeriv j u y) x = _
       rw [partialDeriv_mul (EuclideanSpace.proj (𝕜:=ℝ) j).differentiableAt
-        ((partialDeriv_smooth hu j).differentiable (by simp) x),partialDeriv_coord]
+        ((partialDeriv_smooth hu j).differentiable (by simp) x),partialDeriv_proj]
     · rw [Finset.sum_add_distrib]
       simp
   · intro j hj
@@ -196,7 +201,7 @@ theorem rellich_div {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a) (hu : ContDiff
       (hd _ ((contDiff_const.mul (radialDeriv_smooth hu)).mul (ha.mul (partialDeriv_smooth hu i)))),
       partialDeriv_mul (hd _ (ha.mul (gradSq_smooth hu))) (EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt,
       partialDeriv_mul (hd _ ha) (hd _ (gradSq_smooth hu)),
-      partialDeriv_coord,if_pos rfl, partialDeriv_gradSq hu,
+      partialDeriv_proj,if_pos rfl, partialDeriv_gradSq hu,
       partialDeriv_mul (hd _ (contDiff_const.mul (radialDeriv_smooth hu)))
         (hd _ (ha.mul (partialDeriv_smooth hu i))),
       partialDeriv_smul (hd _ (radialDeriv_smooth hu)),partialDeriv_radialDeriv hu]
