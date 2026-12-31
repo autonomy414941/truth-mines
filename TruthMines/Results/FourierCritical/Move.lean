@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.FourierCritical.Pulses
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
+public import TruthMines.Results.SlicingSharpness.Cloud
 
 /-!
 # Separated copies of the unit ball at dyadic radii
@@ -10,6 +11,7 @@ public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

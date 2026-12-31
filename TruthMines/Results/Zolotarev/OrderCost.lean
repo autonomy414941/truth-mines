@@ -25,7 +25,6 @@ open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 
 namespace Examples
 

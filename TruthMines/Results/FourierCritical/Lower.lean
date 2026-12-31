@@ -10,6 +10,7 @@ public import TruthMines.Results.FourierCritical.Dilution
 @[expose] public section
 
 open TruthMines.Core.MeasureTheory.WeakMoment
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace

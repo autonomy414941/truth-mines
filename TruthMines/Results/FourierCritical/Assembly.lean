@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.DiracMixture
-public import TruthMines.Results.SlicingSharpness.Mixture
+public import TruthMines.Core.Analysis.TransportDual.DyadicLayers
 public import TruthMines.Results.FourierCritical.Move
 
 /-!
@@ -11,6 +11,7 @@ public import TruthMines.Results.FourierCritical.Move
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

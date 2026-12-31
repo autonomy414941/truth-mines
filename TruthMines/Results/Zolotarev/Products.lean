@@ -26,7 +26,6 @@ open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 
 variable {d n p : ℕ} {W : Profile} {μ : Measure (Space d)} [IsProbabilityMeasure μ]
 
