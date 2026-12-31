@@ -6,6 +6,7 @@ public import TruthMines.Results.BlackRingRigidity.RingEFPolynomials
 public import TruthMines.Results.BlackRingRigidity.CanonicalRingJets
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -119,7 +120,6 @@ theorem D_arctan_ratio {a b i : I} {x : E} (ha : x a≠0) :
   simp only [_root_.smul_apply,_root_.add_apply,smul_eq_mul,proj,
     ContinuousLinearMap.proj_apply,Function.comp_apply]
   field_simp [ha,show x a^2+x b^2≠0 by positivity]
-  ring
 
 theorem D_chart_time {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I) :
     D i (fun y => chart ν y 0) x=e i 0+efBt ν (ringEta x)*D i ringEta x := by
@@ -136,8 +136,9 @@ theorem D_chart_ring {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I) 
   have hS := (hasDerivAt_angularShift hν hx.2.2.2.1).comp_hasFDerivAt x hd.hasFDerivAt
   have hA : DifferentiableAt ℝ (fun y : E => Real.arctan (y 4/y 3)) x :=
     by
-      have hR : DifferentiableAt ℝ (fun y : E => y 4/y 3) x :=
-        (proj 4).differentiableAt.div (proj 3).differentiableAt hx.2.2.1
+      have h4 : DifferentiableAt ℝ (fun y : E => y 4) x := (proj 4).differentiableAt
+      have h3 : DifferentiableAt ℝ (fun y : E => y 3) x := (proj 3).differentiableAt
+      have hR : DifferentiableAt ℝ (fun y : E => y 4/y 3) x := h4.div h3 hx.2.2.1
       exact (Real.differentiableAt_arctan _).comp x hR
   change Coordinate.partialAlong e i (fun y => Real.arctan (y 4/y 3)+(angularShift ν ∘ ringEta) y) x=_
   rw [Coordinate.partialAlong_add e hA hS.differentiableAt]
