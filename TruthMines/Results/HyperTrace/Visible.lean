@@ -16,7 +16,7 @@ namespace TruthMines.Results.HyperTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace MatrixTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real MatrixTrace
 open scoped ComplexConjugate
 
 variable {p : Parameter} {d n m k : ℕ}

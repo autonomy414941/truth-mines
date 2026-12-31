@@ -11,8 +11,8 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstr
 # Central raw degree-one and degree-two arrays in the true native complex
 -/
 namespace TruthMines.Results.WeakSemiregularityObstruction
-open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
+open Bundle Set Filter Complex TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
 open scoped BigOperators ContDiff Manifold Matrix Topology
 noncomputable section
 local notation "PV" => AbelianCover 3

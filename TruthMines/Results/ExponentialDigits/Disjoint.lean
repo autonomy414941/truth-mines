@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ExponentialDigits.Monomials
-public import TruthMines.Results.MahlerPeriods.ProductField
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ProductField
 
 /-!
 # Disjoint algebraic closures
@@ -17,6 +17,8 @@ noncomputable section
 namespace TruthMines.ExponentialDigits
 
 open Core.NumberTheory.Transcendence MahlerPeriods ExponentialSubspace
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 theorem product_field : ProductField exponentialExtension :=
   ⟨exponentialField, fun [_] => productBound_of_integer integerProduct (fun z => z.property),

@@ -17,7 +17,7 @@ open scoped ContDiff Manifold Topology BigOperators
 open TruthMines.Core.Geometry.Lorentzian TruthMines.BlackHoleUniqueness
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldConnection TruthMines.BlackHoleUniqueness.ManifoldVacuum
 open TruthMines.VacuumTrappedSurfaces.GaussianData
 open TruthMines.VacuumTrappedSurfaces.WaveCoordinates
@@ -32,7 +32,7 @@ local notation "Conn" => CovariantDerivative I₄ Vec4 (TangentSpace I₄ : _ �
 coordinate metric in the open Euclidean model. -/
 theorem native_pair {U : TopologicalSpace.Opens Vec4} (G : LorentzianMetric I₄ U)
     (h : Sym2Field4) (rep : ∀ q : U, ∀ z∈U,metricInChart4 G.toPseudoRiemannianMetric (chartAt Vec4 q) z = h z)
-    (q : U) (v w : Vec4) : G.form q v w = matrixPair4 (h q) v w := by
+    (q : U) (v w : Vec4) : G.form q v w = matrixPair (h q) v w := by
   have pair (i j : Fin 4) : G.form q (basisVec4 i) (basisVec4 j) = h q i j := by
     have E := congrFun (congrFun (rep q q q.2) i) j
     change G.form ((chartAt Vec4 q).symm (chartAt Vec4 q q))
@@ -42,11 +42,11 @@ theorem native_pair {U : TopologicalSpace.Opens Vec4} (G : LorentzianMetric I₄
     exact E
   let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
   have hb (i : Fin 4) : b i = basisVec4 i := EuclideanSpace.basisFun_apply (Fin 4) ℝ i
-  have p (i j : Fin 4) : G.form q (b i) (b j) = matrixPair4 (h q) (b i) (b j) := by
-    rw [hb,hb,pair,matrixPair4_on_basis]
+  have p (i j : Fin 4) : G.form q (b i) (b j) = matrixPair (h q) (b i) (b j) := by
+    rw [hb,hb,pair,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]
   calc
     _ = G.form q (∑ i,b.repr v i • b i) (∑ j,b.repr w j • b j) := by rw [b.sum_repr,b.sum_repr]
-    _ = matrixPair4 (h q) (∑ i,b.repr v i • b i) (∑ j,b.repr w j • b j) := by
+    _ = matrixPair (h q) (∑ i,b.repr v i • b i) (∑ j,b.repr w j • b j) := by
       simp only [map_sum,map_smul,_root_.sum_apply,_root_.smul_apply,smul_eq_mul,p]
     _ = _ := by rw [b.sum_repr,b.sum_repr]
 
@@ -89,7 +89,7 @@ structure IsGaussianBlock (h : Sym2Field4) (O : Set Vec4) : Prop where
   unit : ∀ z∈O,h z 0 0 = -1
   orthogonal : ∀ z∈O,∀ i : Fin 3,h z 0 i.succ = 0
   positive : ∀ z∈O,∀ v : Vec3,v ≠ 0 →
-    0 < matrixPair4 (h z) (splitChart.symm (0,v)) (splitChart.symm (0,v))
+    0 < matrixPair (h z) (splitChart.symm (0,v)) (splitChart.symm (0,v))
 
 /-- The first and signed second forms of the real local Einstein solution
 are unchanged by its genuine Gaussian normal gauge, on a product neighborhood. -/
@@ -122,14 +122,14 @@ theorem local_gaussian_vacuum {g k : Sym2Field3} {Ω : Set Vec3} (oΩ : IsOpen �
   have pf : p∈W := pW
   have sub : W ⊆ Ω := fun y hy => (jet y hy).1
   have pair (z : Vec4) (hz : z∈A.source) (v w : Vec4) :
-      matrixPair4 (Hh z) v w = -((splitChart v).1 * (splitChart w).1) +
+      matrixPair (Hh z) v w = -((splitChart v).1 * (splitChart w).1) +
         G.productSliceMetric e (splitChart z) (splitChart v).2 (splitChart w).2 := by
     have he : splitChart z∈e.target := by simpa only [A,collarChart_source,Set.mem_preimage] using hz
     have dA := (sm.1.contDiffAt (A.open_source.mem_nhds hz)).differentiableAt (by simp)
     have pull := pullbackSym2_4_to_bilinForm4 (g₁ := Hh) (g₂ := h) dA rfl v w
     rw [←matrixPair4_eq_bilinForm4,←matrixPair4_eq_bilinForm4] at pull
     rw [←pull,collarChart_derivative q e H.inverse hz,collarChart_derivative q e H.inverse hz]
-    change matrixPair4 (h (e.symm (splitChart z)))
+    change matrixPair (h (e.symm (splitChart z)))
       (mfderiv Iₚ I₄ e.symm (splitChart z) (splitChart v))
       (mfderiv Iₚ I₄ e.symm (splitChart z) (splitChart w)) = _
     rw [←native_pair G h rep]
@@ -137,10 +137,10 @@ theorem local_gaussian_vacuum {g k : Sym2Field3} {Ω : Set Vec3} (oΩ : IsOpen �
   have blk : IsGaussianBlock Hh A.source := by
     refine ⟨?_,?_,?_⟩
     · intro z hz
-      rw [←matrixPair4_on_basis (Hh z) 0 0,pair z hz,basisVec4,split_time_axis]
+      rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (Hh z) 0 0,pair z hz,basisVec4,split_time_axis]
       simp
     · intro z hz i
-      rw [←matrixPair4_on_basis (Hh z) 0 i.succ,pair z hz,basisVec4,basisVec4,split_time_axis,split_spatial_axis]
+      rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (Hh z) 0 i.succ,pair z hz,basisVec4,basisVec4,split_time_axis,split_spatial_axis]
       simp
     · intro z hz v vn
       rw [pair z hz,splitChart.apply_symm_apply]

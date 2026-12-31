@@ -65,7 +65,7 @@ divergence gives a free ultrafilter along which $p(4n)\le Bn$.
    $4n$ mark the branching words, the initial word and a recurrent
    word. A step from a mark $i$ to the first mark $v\ge i+n$
    has length at most $(B+2)n$. With $u$ the last mark before $v$,
-   [Compression.lean](Compression.lean) gives
+   [Compression.lean](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/BetaExpansion/Compression.lean) gives
    $S_v=S_i+\alpha^i A-\alpha^u E+\alpha^u D$.
    The short segment $[i,u)$ uses two entries determined by its
    endpoint words, since the excesses over its shortest possible
@@ -77,7 +77,7 @@ divergence gives a free ultrafilter along which $p(4n)\le Bn$.
    The number of shifts can depend on the accuracy.
 2. **Transfer between places.** The Cobham field theorem gives
    $y_0=Z\in K$. Include $1$ in the table. At any place $w$ with
-   $|\alpha|_w<1$, [Transfer.lean](Transfer.lean) proves that for
+   $|\alpha|_w<1$, [Transfer.lean](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/BetaExpansion/Transfer.lean) proves that for
    each $R$ some $W$ suffices to send any combination of size
    $O(e^{-Wn})$ at the original place to one of size at most
    $e^{-Rn}$ at $w$, along the filter. Indeed the weighted logarithms
@@ -94,7 +94,7 @@ divergence gives a free ultrafilter along which $p(4n)\le Bn$.
    and the remaining segment contributes $O_w(n)$. At
    $|\alpha|_w\ge1$ the original formula for $r_i$ suffices.
    Outside a fixed finite set every bound is at most one.
-   [Heights.lean](Heights.lean) gives $h(r_i)=O_L(1+\log n)$.
+   [Heights.lean](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/BetaExpansion/Heights.lean) gives $h(r_i)=O_L(1+\log n)$.
 4. **Exact coincidence.** Two equal length-$4n$ blocks start at
    $i<j\le Bn$. Then $r_i-r_j=\alpha^{4n}(r_{i+4n}-r_{j+4n})$.
    If nonzero, the quotient of the two differences has logarithmic

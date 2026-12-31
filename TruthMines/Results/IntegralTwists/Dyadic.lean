@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IntegralTwists.Pairs
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # Summing height intervals
@@ -12,53 +13,12 @@ for a preliminary bound on the largest solution.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
 
 namespace IntegralTwists
-
-def geometric (q : ℝ) := (1-(2 : ℝ)^q)⁻¹
-
-lemma geometric_pos {q : ℝ} (hq : q < 0) : 0 < geometric q :=
-  inv_pos.mpr (sub_pos.mpr (rpow_lt_one_of_one_lt_of_neg (by norm_num) hq))
-
-theorem dyadic_sum {ι : Type*} (w u : ι → ℝ) {q C T : ℝ}
-    (hq : q < 0) (hc : 0 ≤ C) (ht : 1 ≤ T) (S : Finset ι) (h : ∀ i ∈ S, T ≤ u i)
-    (hb : ∀ B : ℝ, T ≤ B → ∀ s ⊆ S, (∀ i ∈ s, B ≤ u i ∧ u i ≤ 2*B) →
-      ∑ i ∈ s, w i ≤ C * B^q) :
-    ∑ i ∈ S, w i ≤ geometric q * C * T^q := by
-  have hg := geometric_pos hq
-  have he : 1 + geometric q * (2 : ℝ)^q = geometric q := by
-    have hu : 0 < 1-(2 : ℝ)^q := sub_pos.mpr (rpow_lt_one_of_one_lt_of_neg (by norm_num) hq)
-    unfold geometric
-    field_simp
-    ring
-  induction S using Finset.strongInductionOn generalizing T with
-  | _ S ih =>
-    rcases S.eq_empty_or_nonempty with h0 | hn
-    · rw [h0,sum_empty]; positivity
-    obtain ⟨i,hi,hu⟩ := S.exists_min_image u hn
-    have ht' := h i hi
-    have hp := ht.trans ht'
-    let f j := u j ≤ 2*u i
-    have hl := hb (u i) ht' (S.filter f) (filter_subset ..) (fun j hj =>
-      ⟨hu j (mem_filter.mp hj).1,(mem_filter.mp hj).2⟩)
-    have hs : S.filter (fun j => ¬f j) ⊂ S :=
-      filter_ssubset.mpr ⟨i,hi,not_not.mpr (by unfold f; linarith)⟩
-    have hr := ih _ hs (T := 2*u i) (by linarith)
-      (fun j hj => le_of_not_ge (mem_filter.mp hj).2)
-      (fun B hB s hsub => hb B (by linarith) s (hsub.trans hs.1))
-    rw [← sum_filter_add_sum_filter_not S f]
-    apply (add_le_add hl hr).trans
-    apply le_trans _ (mul_le_mul_of_nonneg_left
-      (rpow_le_rpow_of_nonpos (zero_lt_one.trans_le ht) ht' hq.le) (mul_nonneg hg.le hc))
-    rw [mul_rpow (by norm_num : (0 : ℝ) ≤ 2) (by linarith : 0 ≤ u i)]
-    apply le_of_eq
-    calc
-      _ = (1 + geometric q * (2 : ℝ)^q) * C * (u i)^q := by ring
-      _ = _ := by rw [he]
 
 variable {F : ℤ[X]} {k : ℕ}
 

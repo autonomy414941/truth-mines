@@ -2,7 +2,7 @@ module
 public import Mathlib.RingTheory.Finiteness.Descent
 public import Mathlib.RingTheory.Flat.LocallyFree
 public import TruthMines.Core.AlgebraicGeometry.AffineQuasicoherentDescent
-public import TruthMines.Core.Geometry.Hodge.HKR.RelativeHochschild
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.RelativeHochschild
 
 /-! # Zariski-local rank one from a faithfully flat affine trivialization
 The actual quasi-coherent section comparison identifies the pullback with scalar
@@ -53,7 +53,7 @@ end TruthMines.Core.Geometry.EtaleMotives.PicardDescent
 
 namespace TruthMines.Core.Geometry.EtaleMotives.PicardDescent
 open TruthMines.Core.AlgebraicGeometry.AffineModuleDescent
-open TruthMines.Core.Geometry.Hodge.Hochschild
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
 open TruthMines.Core.Geometry.EtaleMotives
 open ModuleCat
 open scoped ChangeOfRings

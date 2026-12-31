@@ -27,7 +27,7 @@ open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
 
 open TruthMines.FourierCritical.Examples
-open TruthMines.FourierTransport.Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.SlicingSharpness hiding axis tilt
 open Fan (Model signal spacingFactor cost)
 

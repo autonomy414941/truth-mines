@@ -1,5 +1,19 @@
 # Algebraic geometry
 
+## Hodge theory and Hochschild geometry
+
+[Hodge/](Hodge/README.md) is the shared home for polarized complex tori
+and Riemann period relations, Poincaré reducibility, Dolbeault and de
+Rham calculus, Chern–Weil theory, graded Poincaré duality, geometric
+HKR and Atiyah classes, and semiregularity. These modules retain their
+existing theorem statements and proofs under the
+`TruthMines.Core.AlgebraicGeometry.Hodge` namespace. This places Hodge
+theory alongside the actual scheme-module infrastructure it uses (for
+example, the [geometric Atiyah conormal kernel](Hodge/HKR/GeometricAtiyahConormalKernel.lean)
+uses [scheme-module kernel sections](SchemeModuleKernelSections.lean)).
+The relocation changes the canonical home, not the import graph. See
+the Hodge catalog for the detailed module and declaration index.
+
 ## Blowups of closed subschemes
 
 [Blowup](Blowup/README.md) constructs the Rees blowup of an arbitrary closed subscheme, proves its effective Cartier universal property and flat base change, and identifies its restriction away from the centre.

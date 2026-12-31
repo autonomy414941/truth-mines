@@ -5,7 +5,7 @@ public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
-public import TruthMines.Results.MahlerPeriods.Statement
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Spec
 public import TruthMines.Results.EFunctions.Statement
 public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Results.SparseFractions.Statement
@@ -44,7 +44,8 @@ namespace TruthMines.Results.DyadicFractions
 
 open scoped symmDiff
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.DyadicFractions
 
 def Claim.independent_iff : Prop :=

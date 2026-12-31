@@ -10,7 +10,7 @@ The first Chern action of the tensor line is the sum on every dimension,
 by restriction to integral supports and its actual divisor class. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 open ProjectiveSpace
 open TensorChangeBase

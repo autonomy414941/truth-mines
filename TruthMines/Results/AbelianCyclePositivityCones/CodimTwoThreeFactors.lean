@@ -18,12 +18,12 @@ on `A³` lies in `Semi²_can(A³) \ Strong²(A³)`, and lifts via `liftSemiNotSt
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 
 noncomputable section
 

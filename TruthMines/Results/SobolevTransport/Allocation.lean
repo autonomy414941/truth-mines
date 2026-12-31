@@ -26,7 +26,7 @@ open TruthMines.FourierCritical
 open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 namespace Examples
 

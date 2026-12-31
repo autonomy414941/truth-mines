@@ -4,7 +4,7 @@ public import TruthMines.Results.SparseFractions.Independence
 public import TruthMines.Results.SparseFractions.Necessity
 public import TruthMines.Results.SparseFractions.Complexity
 public import TruthMines.Results.ContinuedFractions.Disjoint
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Exact criteria for joint algebraic independence
@@ -26,6 +26,7 @@ open Filter Finset
 open scoped Classical Topology
 
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 variable {I : Type} {a : ℤ} {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 
@@ -61,7 +62,7 @@ theorem over_of_linear {K : IntermediateField qbar ℂ} (hK : ProductField K)
     have hm (i : I) : (value (d i) : ℂ) ∈ fractionField := by
       obtain ⟨b,hb⟩ := hd i
       exact IntermediateField.subset_adjoin qbar _ ⟨d i,b,hb,hc i,rfl⟩
-    refine algebraicIndependent_of_disjoint (ContinuedFractions.disjoint hK)
+    refine TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint (ContinuedFractions.disjoint hK)
       (fun i => ?_) (h.map' f.injective).algebraicClosure
     exact (le_sup_left.trans (IntermediateField.le_acl _)) (hm i)
 

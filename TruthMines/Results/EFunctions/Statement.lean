@@ -96,6 +96,7 @@ open TruthMines.Core.Combinatorics.Words
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open TruthMines.MahlerPeriods TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.EFunctions
 
 def Claim.subspace_theorem : Prop :=

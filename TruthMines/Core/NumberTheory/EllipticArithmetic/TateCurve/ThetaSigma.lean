@@ -30,7 +30,7 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
-open TruthMines.Core.Geometry.Hodge (pairPeriodLattice countable_pairPeriodLattice
+open TruthMines.Core.AlgebraicGeometry.Hodge (pairPeriodLattice countable_pairPeriodLattice
   mem_pairPeriodLattice_iff_exp isClosed_pairPeriodLattice)
 
 /-- Leading double-pole limit `z² · XE(z) → 1` as `z → 0` (`z ≠ 0`) for any `0 < ω₁` and

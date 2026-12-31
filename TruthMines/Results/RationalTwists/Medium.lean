@@ -14,7 +14,7 @@ The resulting saving Y^(-1/4) is summable on dyadic blocks.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
@@ -89,8 +89,6 @@ private lemma block_bound (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n ≤ F
     hb.trans (scale_bound h6 hx.le hY (Nat.cast_nonneg _) h₄),?_⟩
   rw [Nat.cast_pow]
   exact h₂.trans (pow_le_pow_left₀ hx.le he _)
-
-open IntegralTwists (geometric geometric_pos)
 
 include f in
 theorem medium_tail (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n ≤ F.natDegree+1)

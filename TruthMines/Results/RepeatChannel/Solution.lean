@@ -9,6 +9,8 @@ import TruthMines.Results.RepeatChannel.Main
 
 namespace TruthMines.Results.RepeatChannel
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 /-- At fixed copy law the coefficient of log log q / q is universal. -/
 public theorem capacity_expansion : Claim.capacity_expansion :=
   capacity_expansion_proof

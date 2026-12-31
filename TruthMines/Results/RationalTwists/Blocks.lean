@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.RationalTwists.Counting
-public import TruthMines.Results.RationalTwists.Residue
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormResidues
 public import TruthMines.Results.RationalTwists.ManySquares
 
 /-!
@@ -15,7 +15,7 @@ weighted estimate, summed over possible common divisors.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section

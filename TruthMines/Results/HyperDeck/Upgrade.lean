@@ -18,10 +18,10 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 variable {d n i D K R r : ℕ} {S L E : ℝ} {z : ℂ}
-open AverageTrace MultiTrace HyperTrace
+open AverageTrace HyperTrace
 variable {p : Parameter}
 
 def Varies (n : ℕ) : (d : ℕ) → (Mask → Tensor d) → Prop

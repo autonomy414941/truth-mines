@@ -6,13 +6,13 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-public import TruthMines.Core.Geometry.Hodge.HKR.ExteriorPolyvectorAction
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.ExteriorPolyvectorAction
 
 /-!
 # Exterior-Algebra Hochschild Contraction for Abelian Varieties of Quartic CM Weil Type
 
 This module specializes the shared coordinate Hochschild–Kostant–Rosenberg (HKR) polyvector
-contraction action from `TruthMines.Core.Geometry.Hodge.HKR.ExteriorPolyvectorAction`, modeling
+contraction action from `TruthMines.Core.AlgebraicGeometry.Hodge.HKR.ExteriorPolyvectorAction`, modeling
 the Dolbeault / Hodge cohomology ring `H^*(A) = ⋀^*(H^{1,0}(A) ⊕ H^{0,1}(A))` and the Hochschild
 polyvector algebra `HH^*(A) ≅ HT^*(A) = ⋀^*(H^0(T_A) ⊕ H^{0,1}(A))` of an abelian variety `A`
 of dimension `d` (following Căldăraru 2005, Calaque–Rossi–Van den Bergh 2012, and
@@ -44,7 +44,7 @@ noncomputable section
 
 namespace TruthMines.QuarticCMHochschildRank
 
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 open scoped BigOperators ExteriorAlgebra
 
 section GeneralHochschildExteriorAction

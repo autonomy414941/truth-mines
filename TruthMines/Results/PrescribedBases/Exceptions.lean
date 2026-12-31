@@ -2,12 +2,14 @@ module
 
 public import TruthMines.Results.PrescribedBases.Encoding
 public import TruthMines.Results.FixedOrderBases.Repair
+import TruthMines.Core.NumberTheory.MixedRadix
 
 /-! # Shared radix digits for the discarded cells at any modulus -/
 
 @[expose] public section
 
 open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open TruthMines.Core.NumberTheory.MixedRadix (radix_block)
 open scoped Classical
 
 namespace TruthMines.Results.PrescribedBases

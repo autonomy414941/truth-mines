@@ -19,14 +19,16 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (Powers)
 open scoped Classical Topology
 
 variable {K I J : Type} [Field K] [NumberField K] [Fintype I] [Fintype J]
 
 def inc {J : Type} (a : J → ℕ) (j k : J) : ℕ := a k + if k = j then 1 else 0
 
-theorem inc_box {J : Type} {m : ℕ} (a : Box J m) (j : J) :
-    ∃ b : Box J (m+1), counts b = inc (counts a) j := by
+theorem inc_box {J : Type} {m : ℕ} (a : Powers J m) (j : J) :
+    ∃ b : Powers J (m+1), counts b = inc (counts a) j := by
   refine ⟨fun k => ⟨inc (counts a) j k, ?_⟩, rfl⟩
   have := (a k).isLt
   unfold inc counts

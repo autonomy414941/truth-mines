@@ -19,13 +19,15 @@ public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
 public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
 public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Core.Geometry.Lorentzian.TimelikeFrame
 
 /-!
 # Shared geometric vocabulary for `TruthMines.Results.BlackHoleUniqueness`
 
-Verbatim definitions extracted from `Defs`, `ManifoldConnection`, `OpenMetricRealization`,
-and `IntrinsicSignature` (also imported by `TruthMines.Results.StrongCosmicCensorship.Statement`).
+Definitions from `Defs`, `ManifoldConnection` and `IntrinsicSignature`
+(also imported by `TruthMines.Results.StrongCosmicCensorship.Statement`).
+The open metric realization uses the shared finite-dimensional Core construction.
 -/
 
 @[expose] public noncomputable section
@@ -235,89 +237,12 @@ def metricInChart4 (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorp
 end TruthMines.BlackHoleUniqueness.ManifoldConnection
 end ManifoldConnectionPart
 
-section OpenMetricRealizationPart
-open Set Bundle
-open scoped ContDiff Manifold Topology
-open TopologicalSpace TruthMines.Core.Geometry.Lorentzian
-namespace TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
-local notation "I₄" => 𝓘(ℝ,Vec4)
-variable (U : Opens Vec4)
-
-/-- The Mathlib Gram-matrix equivalence, interpreted as a continuous map to fibre bilinear forms. -/
-def matrixPair4 : (Fin 4 → Fin 4 → ℝ) →L[ℝ] Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ :=
-  let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
-  let c : (Vec4 →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →L[ℝ] ℝ) := LinearMap.toContinuousLinearMap
-  let d : (Vec4 →ₗ[ℝ] Vec4 →L[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) :=
-    LinearMap.toContinuousLinearMap
-  let inner : (Vec4 →ₗ[ℝ] Vec4 →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →ₗ[ℝ] Vec4 →L[ℝ] ℝ) :=
-    LinearEquiv.congrRight c
-  let L : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) :=
-    (((Matrix.toBilin b).trans inner).trans d).toLinearMap
-  (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := Fin 4 → Fin 4 → ℝ)
-    (F' := Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)) L
-
-
-/-- Realize a smooth nondegenerate symmetric matrix field on its actual open manifold.
-The total extension on the ambient vector space can be arbitrary off this domain. -/
-def metricOfComponents (h : Sym2Field4)
-    (hs : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => h z i j) U)
-    (hSym : ∀ z ∈ U, (h z).IsSymm) (hDet : ∀ z ∈ U, (h z).det ≠ 0) : PseudoRiemannianMetric I₄ U where
-  form := fun x => matrixPair4 (h x)
-  smooth_form := by
-    have hopen_triv_inv (p x : U) :
-        (trivializationAt Vec4 (TangentSpace I₄) p).symmL ℝ x = (1 : Vec4 →L[ℝ] Vec4) := by
-      rw [TangentBundle.symmL_trivializationAt_eq_core (show x ∈ (chartAt Vec4 p).source from mem_chart_source Vec4 x)]
-      apply ContinuousLinearMap.ext
-      intro v
-      exact (tangentBundleCore I₄ U).coordChange_self (achart Vec4 x) x (mem_chart_source Vec4 x) v
-    have hopen_smooth_bilinear {A : U → Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ}
-        (hA : ContMDiff I₄ 𝓘(ℝ,Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) ∞ A) :
-        ContMDiff I₄ ((𝓘(ℝ,Vec4)).prod 𝓘(ℝ,Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)) ∞
-          (fun x : U => (TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (A x) :
-              Bundle.TotalSpace (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)
-                (fun z : U => TangentSpace I₄ z →L[ℝ] TangentSpace I₄ z →L[ℝ] ℝ))) := by
-      intro x
-      rw [contMDiffAt_section]
-      convert (hA x) using 1
-      funext y
-      apply ContinuousLinearMap.ext
-      intro u
-      apply ContinuousLinearMap.ext
-      intro v
-      simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply, hopen_triv_inv,
-        Trivialization.linearMapAt_apply]
-      split_ifs with hc
-      · rfl
-      · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
-    apply hopen_smooth_bilinear
-    have hh : ContMDiff I₄ 𝓘(ℝ, Fin 4 → Fin 4 → ℝ) ∞ (fun x : U => fun i j : Fin 4 => h x i j) := by
-      apply contMDiff_pi_module_iff.2; intro i
-      apply contMDiff_pi_module_iff.2; intro j x
-      exact contMDiffAt_subtype_iff.2 (((hs i j).contDiffAt (U.isOpen.mem_nhds x.prop)).contMDiffAt)
-    have hL : ContDiff ℝ ∞ (fun a : Fin 4 → Fin 4 → ℝ => matrixPair4 a) :=
-      ContinuousLinearMap.contDiff _
-    exact hL.contMDiff.comp hh
-  symmetric := by
-    intro x u v
-    exact ((Matrix.isSymm_toBilin_iff_isSymm ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis)).2 (hSym x x.prop)).eq u v
-  nondegenerate := by
-    intro x u v huv
-    have hB := (Matrix.nondegenerate_of_det_ne_zero (hDet x x.prop)).toBilin ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis)
-    apply (LinearMap.ker_eq_bot.mp (LinearMap.separatingLeft_iff_ker_eq_bot.mp hB.1))
-    apply LinearMap.ext
-    intro w
-    exact DFunLike.congr_fun huv w
-
-
-end TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
-end OpenMetricRealizationPart
-
 section IntrinsicSignaturePart
 open Set Bundle
 open scoped Manifold ContDiff Topology
 open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 local notation "I₄" => 𝓘(ℝ,Vec4)
 
 /-- Associate a genuine smooth intrinsic Lorentzian metric to the signed coordinate field.
@@ -329,14 +254,7 @@ def lorentzianOfComponents (U : TopologicalSpace.Opens Vec4) (h : Sym2Field4)
     (fun z hz => ne_of_lt (hL z hz).det_neg)
   index_one := fun x => by
     have hmat_eq (A : Matrix (Fin 4) (Fin 4) ℝ) (v w : Vec4) :
-        matrixPair4 A v w = bilinForm4 A v w := by
-      change (Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis A) v w = _
-      rw [Matrix.toBilin_apply]
-      unfold bilinForm4
-      apply Finset.sum_congr rfl; intro i _
-      apply Finset.sum_congr rfl; intro j _
-      change v i * A i j * w j = A i j * v i * w j
-      ring
+        matrixPair A v w = bilinForm4 A v w := matrixPair_apply A v w
     have hA := hL x x.prop
     let A := h x
     let B := Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis A
@@ -350,10 +268,10 @@ def lorentzianOfComponents (U : TopologicalSpace.Opens Vec4) (h : Sym2Field4)
     have hS (w : Fin 3 → ℝ) (hw : w ≠ 0) : 0 < B (S w) (S w) := by
       have hh : w 0 ≠ 0 ∨ w 1 ≠ 0 ∨ w 2 ≠ 0 := by
         by_contra! hh; apply hw; funext i; fin_cases i <;> simp [hh]
-      change 0 < matrixPair4 A (w 0 • e₁ + w 1 • e₂ + w 2 • e₃) (w 0 • e₁ + w 1 • e₂ + w 2 • e₃)
+      change 0 < matrixPair A (w 0 • e₁ + w 1 • e₂ + w 2 • e₃) (w 0 • e₁ + w 1 • e₂ + w 2 • e₃)
       rw [hmat_eq]; exact he _ _ _ hh
     have hneg : B t t < 0 := by
-      change matrixPair4 A t t < 0; rw [hmat_eq]; exact ht
+      change matrixPair A t t < 0; rw [hmat_eq]; exact ht
     exact Inertia.normalized_timelike_of_spacelike_frame B hB S hd hS hneg
 
 

@@ -11,6 +11,8 @@ import TruthMines.Results.LargeAlphabetDeletion.SharpConverse
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 namespace TruthMines.Results.LargeAlphabetDeletion
 
 open Finset Real Filter Topology

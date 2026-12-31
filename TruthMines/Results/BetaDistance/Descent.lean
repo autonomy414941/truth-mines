@@ -4,7 +4,8 @@ public import TruthMines.Results.BetaDistance.Prefixes
 public import TruthMines.Results.BetaDistance.Shifts
 public import TruthMines.Results.SparseSeries.Prefix
 public import TruthMines.Results.BetaExpansions.Orbits
-public import TruthMines.Results.MahlerPeriods.ProductField
+import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation.GeometricTail
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ProductField
 
 /-!
 # Descent to the field of the base
@@ -22,7 +23,11 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
+open TruthMines.Core.Combinatorics.Words (Sampling along)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation (precision_length)
 open Filter Real Finset
 open scoped Classical Topology
 
@@ -69,7 +74,7 @@ theorem Comparison.definedOver (H : Comparison d) (hd : (Set.range d).Finite)
   have hz' : IsAlgebraic ℚ (series α f d) :=
     mem_algebraicClosure_iff.mp (hE.algebraic_of_action hz act.mem)
   have hb := (H.prefixes hd ha (contracting_pow hα) f).approximable hα hd
-  exact (dichotomy hb.mem).resolve_right (fun h => h
+  exact (dichotomy (approximable_mem_blockField hb)).resolve_right (fun h => h
     (hz'.extendScalars (algebraMap ℚ CurvePeriods.PeriodComplex).injective))
 
 end TruthMines.BetaDistance

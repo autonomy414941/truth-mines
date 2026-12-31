@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.QuarticCMHochschildRank
 
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 variable {K : Type*} [CommRing K] {d : ℕ}
 

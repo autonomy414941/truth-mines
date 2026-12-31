@@ -10,7 +10,7 @@ tensor formula into the ordinary Cauchy product. The source of this character
 is the actual locally free sheaf; no formal decomposition is supplied as data. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open ProjectiveSpace TensorChangeBase
 universe u

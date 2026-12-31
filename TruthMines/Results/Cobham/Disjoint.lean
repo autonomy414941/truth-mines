@@ -51,7 +51,7 @@ theorem blockField_disjoint : LinearDisjointOver K (blockField K) PeriodComplex 
 
 variable {K} {z : ℂ}
 
-theorem Approximable.mem (h : Approximable K z) : z ∈ blockField K :=
+theorem approximable_mem_blockField (h : Approximable K z) : z ∈ blockField K :=
   subset_adjoin K (blockAlgebra K : Set ℂ) h
 
 /-- No additional algebraic values, even with curve periods as coefficients. -/

@@ -17,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -103,7 +103,6 @@ theorem partition (hd : 0 < d) (hd' : d < 1) {ε K : ℝ} (he : 0 < ε) (hk : 0 
   have g := mul_nonneg (slack_pos hd hd' he).le (exp_pos (ε*flag y)).le
   unfold large at hl
   linarith only [hl, exp_le_exp.mpr u, f, g]
-
 
 end
 

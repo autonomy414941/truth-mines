@@ -20,7 +20,7 @@ open TruthMines.MomentSlicing hiding loss exponent
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open scoped ContDiff
 

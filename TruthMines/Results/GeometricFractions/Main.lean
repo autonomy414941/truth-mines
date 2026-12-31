@@ -30,6 +30,7 @@ open TruthMines.SparseFractions
 
 open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 variable {u : ℕ → ℕ} {a : ℤ} {I : Type} {d : I → ℕ → ℤ}
 

@@ -2,10 +2,10 @@ module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
 import TruthMines.Core.Analysis.MatrixSmoothness.Basic
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorDegreeTwo
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
-public import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.BundleChernOperations
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ProjectorDegreeTwo
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.AppellHumbertChern
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HodgeCovectorWedge
 
 /-!
 # Exact Chern Character, Rationality, and Horizontal `(p, p)`-Purity of `E₀` (`Task D3`)
@@ -37,10 +37,10 @@ namespace TruthMines.Results.WeakSemiregularityObstruction
 
 open TruthMines.Core.Analysis.MatrixSmoothness
 
-open Bundle Set Filter TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open Bundle Set Filter TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum ComplexConjugate
 
 noncomputable section

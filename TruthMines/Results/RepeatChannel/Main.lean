@@ -10,6 +10,8 @@ import TruthMines.Results.RepeatChannel.Sufficient
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 namespace TruthMines.Results.RepeatChannel
 
 open Finset Real LargeAlphabetDeletion Filter Topology

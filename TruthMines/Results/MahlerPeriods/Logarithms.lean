@@ -7,6 +7,7 @@ import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 import TruthMines.Core.NumberTheory.Transcendence.Shared.PrimeLogs
 import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodBasic
 import Mathlib.Analysis.Complex.IsIntegral
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Logarithms over all three classes of values
@@ -21,6 +22,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Core.NumberTheory.Transcendence
 
@@ -31,7 +33,7 @@ algebraically independent over the compositum of all three fields. -/
 theorem logs_over_compositum {I : Type} {ℓ : I → ℂ}
     (hm : ∀ i, Complex.exp (ℓ i) ∈ qbar) (hi : LinearIndependent ℚ ℓ) :
     AlgebraicIndependent M ℓ :=
-  algebraicIndependent_of_disjoint combinedField_linearDisjoint.symm
+  TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint combinedField_linearDisjoint.symm
     (fun i => Curves.log_mem_periodField (hm i)) (Exponential.LogAI.assembled I ℓ hm hi)
 
 /-- Mixed independence splits into rational independence of the logarithms

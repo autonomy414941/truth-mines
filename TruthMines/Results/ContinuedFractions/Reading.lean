@@ -20,7 +20,9 @@ open TruthMines.Core.NumberTheory.Arith
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Filter MahlerPeriods
+open Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 variable [Sampling] {F : IntermediateField ℚ ℂ} {ι : Type} {z : ι → ℕ → ℚ}
     {A : System F z}

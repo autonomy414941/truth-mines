@@ -16,7 +16,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -94,7 +94,6 @@ lemma netRow_ge (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (n : ℕ) (z : State q) 
     apply le_trans _ (sum_le_sum (s := univ) (fun a _ => mul_le_mul_of_nonneg_left
       (step a) (sourceK_pos hq hd hd' z a).le))
     rw [← sum_mul, sourceK_sum hq hd hd', one_mul]
-
 
 end
 

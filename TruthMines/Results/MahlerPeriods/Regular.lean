@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.OrbitSystems
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 
 /-!
 # Regular Mahler systems
@@ -15,6 +15,8 @@ identity and absence of poles need only hold at the orbit points.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence Polynomial
 

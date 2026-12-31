@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.DigitIndependence.Models
 public import TruthMines.Results.IndependentBases.Ordinary
-public import TruthMines.Results.BetaExpansions.Coincidence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Compression
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
 
 /-!
 # Selecting two marked occurrences of a repeated word
@@ -17,11 +18,11 @@ noncomputable section
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable {a B n K : ℕ} {x : ℝ} {T : Type}
 

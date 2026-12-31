@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Representations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Representations
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.TraceCoordinates
 
 /-!
@@ -17,6 +17,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Filter Module Core.NumberTheory.Arith Core.NumberTheory.Transcendence
 open scoped NumberField

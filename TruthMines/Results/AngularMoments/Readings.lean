@@ -26,7 +26,7 @@ open scoped ContDiff
 
 namespace Fan
 
-open TruthMines.FourierTransport.Sharp TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.FourierTransport.Sharp TruthMines.SlicingSharpness
 open TruthMines.Core.Analysis.RadialDecay
 open TruthMines.Core.Probability.ProbabilityMixtures
 

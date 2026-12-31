@@ -14,5 +14,5 @@ For analyticity over one field, use
 [AnalyticMatrix](../../NumberTheory/Transcendence/Shared/AnalyticMatrix.lean).
 The real setwise [coordinate calculus](../../Geometry/Lorentzian/CoordinateCalculus.lean)
 also treats arbitrary sets, not just the pointwise or global cases.
-[ChernGramMetric](../../Geometry/Hodge/ChernWeil/ChernGramMetric.lean)
+[ChernGramMetric](../../AlgebraicGeometry/Hodge/ChernWeil/ChernGramMetric.lean)
 uses native smooth inversion of whole Gram-matrix families.

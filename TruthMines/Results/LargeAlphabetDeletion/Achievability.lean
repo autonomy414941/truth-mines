@@ -17,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -107,7 +107,6 @@ theorem capacity_markov (hq : 2 ≤ q) (hd : 0 < d) (hd' : d < 1) (hf : fits q d
     (Set.mem_range_self (f := fun P : Law q (n+1) => information d P / (↑(n+1 : ℕ) : ℝ)) P))
   rw [Nat.cast_add, Nat.cast_one, le_div_iff₀ (by positivity), mul_comm]
   exact information_markov hq' hd hd' hf n
-
 
 end
 

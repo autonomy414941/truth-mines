@@ -23,7 +23,7 @@ open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMi
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
@@ -77,7 +77,7 @@ lemma quadratic (ht : 0 < t) :
   rw [← Real.rpow_sub_one ht.ne' (windowPower d r q),← Real.rpow_mul ht.le,
     ← Real.rpow_sub_one ht.ne',← Real.rpow_add ht,← Real.rpow_mul_natCast ht.le,Nat.cast_ofNat]
   congr 1
-  unfold speed FourierTransport.loss
+  unfold speed TruthMines.Core.Analysis.FourierTransport.loss
   linear_combination 2 * hu + (1-windowPower d r q) * he
 
 end Setting

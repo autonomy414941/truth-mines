@@ -510,7 +510,7 @@ def sitePicardEquivH1 : SitePicardClasses S ≃ (unitSheaf S).H 1 :=
 end TruthMines.Core.Geometry.EtaleMotives
 
 namespace TruthMines.Core.Geometry.EtaleMotives
-open CategoryTheory Limits Opposite CechExt Abelian AlgebraicGeometry TopologicalSpace
+open CategoryTheory Limits Opposite CechExt Abelian _root_.AlgebraicGeometry TopologicalSpace
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 variable {X : Scheme.{u}} (M : X.Modules)
