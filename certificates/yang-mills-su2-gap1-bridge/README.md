@@ -1070,3 +1070,32 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `spectral_window` `W`-exponent hierarchy `31/30`, `10`-node spatial transfer Lagrange remainder, positive-transfer
    endpoint bound (vs folded `M = 4` alias `Foil S101-A3f`), polarized `Gamma(8)` cone law `1/7!`, and `16`-character
    stride-`4` Fejer unfolded collision lower bound.
+102. **`su2-cell2-shape-ranks-chained-renyi2-00539-ln2-ceiling-and-toron-480`**:
+   Zero-assert integer-scaled outward-rounded rational interval certificate for `Cell 2` verifying `ShapeRanks`
+   non-small-defect box normalization `B_A = A^4*[2 + 30*(A - 1)^4]` (`b_4 = 30`), Newton antisymmetrizer exterior traces
+   `F(t) in [0, 1]`, Holder log-convexity `F(t+1)^t <= F(t)^{t+1}`, doubling `F(L)^3 <= F(2L)`, top-rank sandwich,
+   rounded-time progression & Lagrange `l_1 <= (4*j)^j / j!` bounds (vs fractional spectral weight `f = 1/100 > f^2` `Foil
+   S102-A1a` and isolated spectator zero `f(s) = ((s-2)/(s+1))^2` `Foil S102-A1b`); together with the independent elementary
+   `2 -> 3 -> 4` map `Theta_imp` fixed point `alpha^*_imp in (0.0432383, 0.0432384)`, shortest-path integer-box (`<= 16`)
+   chained thresholds `alpha_L <= 0.0468` (`L >= 1`) and `alpha_L <= 0.0539` (even `L >= 2`), the universal reflection-positive
+   `ln 2` ceiling (`Foil S102-A1c`), exact minimal temporal-winding toron counts `(N_2, N_3, N_4) = (480, 1296, 3072)` +
+   slab mass-gap lower bounds `(>= 1.655, >= 0.836, >= 0.2501 > 0.2214)` on `beta <= (0.40, 0.45, 0.50)`, and exact `F_2`
+   hypercube rank `prod_{mu=1}^4 (a_mu - 1)`.
+103. **`su2-cell3-heatbath-running-action-bare-wilson-nogo-and-variational-quadratic-bounds`**:
+   Zero-assert rational and integer-interval certificate for `Cell 3` verifying two-loop discrete RG flow boundedness iff
+   `c = B_1*B_2 = 17/(3*pi^4)` (`in (0.0581738, 0.0581740)` vs naive `B_2` `Foil S102-A2a` and smooth coupling-redefinition
+   invariance), exact `633`-path centered `81`-shift `W(B_4)` heat-bath block gauge & `Z_2`-twist sign covariance, pushed
+   `(12)`-cocycle odd parity (`1` odd coarse plaquette per `(12)`-plane), and `Lemma D` swept-plaquette action domination
+   `max a = 7/24 -> m_a = 8 -> C_1 = 480`; `Prop 3` bare-Wilson + small-`R_1` RG class No-Go at transverse Brillouin corners
+   `((pi,0,0), (pi,pi,0), (pi,pi,pi))` (`K_f = (16, 64, 192)` vs `K_W = (4, 8, 12)`, giving non-constant `K_1/K_W = (4/3,
+   8/9, 16/25)` at `kappa = 8` and strict inequality across all `kappa > 0`, `Foil S102-A2b`); and `Prop 3'` all-`k`
+   running variational quadratic equivalence `[3/16, (pi/2)^20]` with `O(4^{-k})` geometric convergence.
+104. **`su2-cell3-bulk-transfer-boundary-96d3-and-three-window-hausdorff-moments`**:
+   Zero-assert exact rational certificate for `Cell 3` verifying the `4D` open-`d^4`-cube-in-torus boundary plaquette counts
+   `broken = 6*(2*d^3 - d^2)` and `extra = 12*d^3` (`4*(broken + extra) = 96*d^3 - 24*d^2 <= 96*d^3`) across `d = 2..6` and
+   both even/odd ambient horizons `2*d, 2*d + 1` (vs fixed-`p` surface-to-volume cut-cost failure `Foil S102-A3a`), finite
+   cylinder trace inequalities for `T >= 2*n` (vs short-time `T = n` `Foil S102-A3b` and missing-trace vacuum probability
+   `Foil S102-A3c`), exact `SU(n)` adjoint trace normalization `C_A = 2*n^2 -> c = 11*n^2/(12*pi^2)` across `n = 2..23`, and
+   exact rational Hausdorff polynomial moment certificates `Q(t) = t^a*(1 - t)^b*(t - l)*(r - t)` (`Q(0) = Q(1) = 0`,
+   `S_Q = sum_u q_u/(u + 1)^8 > 0`, exact `L^1` error budget `S_Q / (2*sum |q_u|)`, vs broad halved-exponent `S_Q < 0` `Foil
+   S102-A3d`) across three strictly disjoint open energy windows in `1 < m*E < 2`.
