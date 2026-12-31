@@ -1,0 +1,711 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={One irreducible support for geometric coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One irreducible support for coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\On}{\mathcal O}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\pr}{\operatorname{pr}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}One irreducible support\\[4pt]for geometric coniveau}\\[8pt]
+{\small 31 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+On a smooth projective complex $n$-fold and for a fixed
+$c$ between $1$ and $n-1$, one integral subvariety of
+codimension $c$ suffices to support all of rational
+$N^cH^j$ simultaneously for $j>2c$. Its normalization
+is smooth. It has at most $\lfloor n/c\rfloor$
+branches over a point, with transverse multiple points
+away from a controlled critical locus. For $c=1$ it can
+be taken in every sufficiently high power of any given
+ample linear system. We determine the minimum number
+of components if the bottom degree is included. In
+middle degree the resulting restriction map on one
+smooth normalization measures the first-step defect of
+the generalized Hodge conjecture without any assumption
+on algebraic projectors.
+\end{abstract}
+
+\section{Statements}
+Let $X$ be a smooth connected projective variety of
+dimension $n$ over $\C$. Write $H^j$ for rational Betti
+cohomology and $N^c H^j(X)$ for the classes restricting
+to zero off some algebraic subset of codimension at
+least $c$. For $1\le c<n$ put $a=n-c$.
+
+\begin{thm}\label{th:one}
+There is an integral $W\subset X$ of codimension $c$
+with smooth normalization $D$ such that, writing
+$g:D\to X$ for the composite,
+\begin{equation}\label{eq:one}
+                  g_*H^{j-2c}(D)=N^cH^j(X)
+                                  \qquad(2c<j\le 2n).
+\end{equation}
+The normalization is finite and has the following
+properties. For $b\ge1$ and $s_1,\dots,s_b\ge0$, the
+set of $x\in X$ with distinct preimages $z_1,\dots,z_b$
+such that $\dim\ker dg_{z_i}\ge s_i$ has dimension at most
+\begin{equation}\label{eq:multiple}
+                       n-bc-\sum_i s_i(c+s_i).
+\end{equation}
+A negative bound means emptiness. At each point with
+only immersive preimages the branches are smooth and
+mutually transverse. In particular
+$\dim\Sing W\le n-2c$. Outside a closed subset of
+dimension at most $n-2c-1$ the only singularities are
+double crossings of smooth codimension-$c$ branches.
+\end{thm}
+
+\begin{thm}\label{th:degree}
+For $c=1$, given any ample line bundle $A$ on $X$, such
+an integral divisor exists in $|A^d|$ for \emph{every}
+sufficiently large $d$.
+\end{thm}
+
+\begin{thm}\label{th:bottom}
+The minimum number of irreducible components of a
+pure codimension-$c$ closed subset supporting all
+$N^cH^j(X)$, including $j=2c$, is
+\[
+                           \dim N^cH^{2c}(X).
+\]
+One can require each component to satisfy
+Theorem~\ref{th:one} and impose \eqref{eq:multiple}
+and transverse intersections on the disjoint union
+of their normalizations.
+\end{thm}
+
+These statements concern rational coefficients and
+projective varieties. Deligne's theorem identifying
+rational coniveau with strong coniveau, recalled in
+\cite[Theorem 2.1]{BO}, gives a finite collection
+of smooth projective sources by taking bases. The
+new requirements in \eqref{eq:one} are that one
+irreducible image suffice in all the indicated degrees,
+and that the map have the geometry of a normalization
+with the given bounds. We use the Chern class method
+of Kleiman \cite[Section 5]{Kl} on a product containing
+graphs. This avoids needing a smooth embedded generator
+on $X$, an important qualification in view of
+\cite{BV}. The control of the projection is obtained
+by making the sections in the product sufficiently
+positive, even with a prescribed divisor degree downstairs.
+
+For example, if $n=3$ the curve of double points of a
+divisor as in Theorem~\ref{th:degree} is allowed triple
+points and nonimmersive images only at finitely many
+points. Its smooth normalization supplies the whole
+of $N^1 H^3(X)$ from degree one. When $n>2$ and $c=1$
+the result measures the defect in the middle degree by
+a restriction to a single normalization. We spell this
+out in Section~\ref{sec:test}.
+
+\section{A single correspondence}
+Use $\CH$ with integral coefficients unless specified.
+For $A$ as above write $h_X=c_1(A)$. We first produce
+a correspondence before arranging any finiteness.
+
+\begin{lem}\label{lem:graph}
+There are a smooth connected projective $a$-fold $T$
+and an integral cycle class $\Gamma\in\CH^n(X\times T)$
+such that
+\[
+ (\pr_X)_*\Gamma=0,\qquad
+ \Gamma_* H^i(T)=N^c H^{i+2c}(X)\quad(0<i<2a).
+\]
+The action is from $T$ to $X$. The zero in the first
+identity may be replaced by any prescribed integral
+cycle class of codimension $c$.
+\end{lem}
+\begin{proof}
+By the rational coniveau theorem choose finitely many
+maps $f_i:T_i\to X$ from smooth connected projective
+$a$-folds whose pushforwards together supply these
+spaces. In detail, resolve the components of the
+supports for finitely many generating classes and use
+the pure weight in homological localization. For a
+smaller source take a product with a projective space
+and integrate its top class. Include a smooth complete
+intersection of codimension $c$ if necessary to keep
+the list nonempty.
+
+Write $q$ for the number of sources, $H_i$ for very
+ample classes on them, and $V_i=\int_{T_i}H_i^a$.
+For $q=1$ set $T=T_1$. Otherwise take a general
+complete intersection of $m=(q-1)a$ members of
+the product polarization $\sum H_i$ on $\prod T_i$.
+This is smooth connected of dimension $a$. Denote
+the projections by $p_i:T\to T_i$. We claim
+\begin{equation}\label{eq:combine}
+ H^j(T)\longrightarrow\bigoplus_i H^j(T_i),\qquad
+             \beta\longmapsto ((p_i)_*\beta)_i
+             \quad\text{is onto for }0<j<2a .
+\end{equation}
+
+The degree of $p_i$ is
+$d_i=m!\prod_{k\ne i}V_k/(a!)^{q-1}$ by expansion
+of $(\sum H_i)^m$. Test the map on
+$\sum_i p_i^*\beta_i$ and divide row $i$ by $d_i$.
+The diagonal maps are identities. For $i\ne k$
+the map from the $k$-th space to the $i$-th is zero
+for odd $j$. For $j=2s$ it is
+\begin{equation}\label{eq:matrix}
+      \beta_k\longmapsto
+      \binom as\,\frac{\int_{T_k}\beta_k H_k^{a-s}}{V_k}
+                                               H_i^s .
+\end{equation}
+Indeed take $s$ factors from the $i$-th polarization,
+$a-s$ from the $k$-th and $a$ from all others. On
+the kernels of the displayed functionals the full map
+is the identity. On the indicated polarization lines
+the matrix has diagonal one and off-diagonal
+$\binom as$. For $q>1$ its eigenvalues are
+$1+(q-1)\binom as$ and $1-\binom as$. Both are nonzero
+because $0<s<a$. This proves \eqref{eq:combine}.
+At either endpoint the matrix on those lines would
+have rank one.
+
+Let $\Gamma'$ be the sum of the graphs of $f_i p_i$.
+Its action is onto the desired spaces by
+\eqref{eq:combine}. Given the prescribed $C\in\CH^c(X)$,
+take
+\[
+      \Gamma=\Gamma'+\big(C-(\pr_X)_*\Gamma'\big)
+                                      \times[\mathrm{pt}].
+\]
+The correction gives the prescribed pushforward
+without changing the action on positive degrees.
+\end{proof}
+
+\section{Smooth representatives and the projection}
+Fix a very ample $H_T$ on $T$. Use additive notation
+for line bundles on products and omit pullback signs.
+Put $H=h_X+H_T$. By \cite[Theorem 5.2 and Lemmas
+5.3--5.5]{Kl}, applied with a very ample multiple of
+$H$, there is a bundle $E$ of rank at least $n$ on
+$X\times T$ satisfying
+\begin{equation}\label{eq:chern}
+ c_i(E)=b_i H^i\quad(i<n),\qquad
+ c_n(E)=b_n H^n+B\Gamma,\qquad B\ne0 ,
+\end{equation}
+with integer coefficients. One can take $B=(n-1)!$.
+Recall the argument. The lower Chern classes of
+$\On_Z$ for a codimension-$n$ subvariety vanish through
+positive degree $n-1$ and the $n$-th one is
+$(-1)^{n-1}(n-1)![Z]$. A resolution by sums of negative
+line bundles up to a final vector bundle gives the
+assertion up to sign. Taking another kernel reverses
+the sign modulo the polarization powers. Direct sums
+add the classes of interest modulo these powers and
+allow arbitrarily large rank. The splitting principle
+gives
+\begin{equation}\label{eq:twist}
+       c_n(E(tH))=B\Gamma+P(t) H^n
+\end{equation}
+for a nonconstant polynomial $P$ of degree $n$ with
+leading coefficient $\binom{\rk E}n$.
+
+\begin{lem}\label{lem:rank}
+For every sufficiently large integer $t$, the action of
+\eqref{eq:twist} is onto $N^cH^{i+2c}(X)$ from degree
+$i$ of $T$ whenever $0<i<2a$.
+\end{lem}
+\begin{proof}
+The action of any codimension-$n$ correspondence on
+this product lands in $N^c$, by its target projection
+dimension. For $B\Gamma+z H^n$ the rank condition
+holds at $z=0$ by Lemma~\ref{lem:graph}, hence off
+a finite set of scalars by a nonzero maximal minor in
+each degree. Now use the nonconstant $P$.
+\end{proof}
+
+We give the geometric details needed for the projection,
+including the conditions on positivity for later use.
+A first jet means restriction to the first infinitesimal
+neighborhood of a point in the smooth product.
+
+\begin{lem}\label{lem:move}
+Let $\cE$ on $X\times T$ have rank $R\ge n$.
+Suppose global sections generate independent first
+jets at any list of at most $\lfloor n/c\rfloor+1$
+distinct points. Suppose also
+\begin{equation}\label{eq:vanish}
+    H^j(X\times T,\ \textstyle\bigwedge^i\cE
+                    \otimes\omega_{X\times T})=0
+                  \qquad(j>0,\ 1\le i\le R).
+\end{equation}
+A general map
+$\On^{R-n+1}\to\cE$ has rank-drop locus
+$D\subset X\times T$ smooth connected of dimension $a$,
+of class $c_n(\cE)$. Its projection to $X$ is finite
+birational onto the reduced image and satisfies
+\eqref{eq:multiple} and the transversality assertion
+of Theorem~\ref{th:one}. The bounds and transversality
+hold jointly for finitely many such constructions
+with independently general maps, also with different
+source varieties $T$ of the same dimension.
+\end{lem}
+\begin{proof}
+The first rank drop has expected codimension $n$, and
+two or more lost columns cost at least $2(n+1)>n+a$.
+By evaluation and generic smoothness only simple
+rank drop occurs, transversely. Use also the incidence
+of a kernel line in $\PP^{R-n}$. It maps isomorphically
+to the rank-drop locus, with inverse the kernel line
+on the constant-rank locus. On the enlarged product
+the incidence is the zero scheme of a general section
+of $\cE\boxtimes\On(1)$, in expected dimension $a$.
+Its class pushed down is the coefficient of the
+$(R-n)$-th hyperplane power in the top Chern class,
+namely $c_n(\cE)$.
+
+To see connectedness and nonemptiness, use the Koszul
+complex of that section. In exterior degree $i>0$
+the term $\bigwedge^i\cE^\vee\boxtimes\On(-i)$
+has cohomology only possibly in top degree $a+R$,
+by \eqref{eq:vanish}, duality and the cohomology of
+projective space. This also holds for $\PP^0$.
+Its total degrees are therefore at least $a>0$.
+In degree zero only the constants remain. They
+cannot be hit by a differential, and the degree-zero
+Koszul column has no outgoing differential. Thus
+$H^0(D,\On_D)=\C$. Together with smoothness this
+gives irreducibility.
+
+For a multiple point, first fix $x\in X$ and $b$
+points above it with distinct specified coordinates
+in $T$, distinct only within each source if several
+are used. The parameter count in the source is
+$n+ba$, and rank drop at those points costs $bn$.
+At simple rank drop the local defining equations
+are $n$ independent entries after inverting an
+$(R-n)$-minor and clearing the corresponding rows
+and columns. Their first derivatives can be assigned
+freely given the values. On the $T$ directions the
+derivative matrix is of size $n$ by $a$. Nullity at
+least $s_i$ costs $s_i(n-a+s_i)$ more, with the
+condition empty for $s_i>a$. Taking the incidence in
+the map parameters and projecting proves
+\eqref{eq:multiple} for a general choice. Only finitely
+many bounds need checking: at $b=\lfloor n/c\rfloor+1$
+even the unconstrained locus is empty. Thus every
+fiber is finite and the proper projection is finite.
+For $b=2$ the dimension is less than $a$, so each
+projection is generically one-to-one and the images
+of different sources are distinct. In characteristic
+zero this gives birationality onto each image.
+
+At an immersive preimage the $T$ derivative has full
+column rank. Modulo its image, the remaining derivative
+is a freely variable $c$ by $n$ normal matrix in
+the $X$ directions. For $b$ immersive preimages with
+$bc\le n$, failure of independence of the stacked
+normal matrices costs at least $n-bc+1$ beyond the
+value conditions. This exceeds $n-bc$. Hence all
+immersive branches at a common point meet transversely.
+Local analytic immersion, properness and finiteness
+identify these with the entire germ of the reduced
+image when there are no other preimages. For a single
+immersive preimage the image is smooth. The locus of
+nonimmersive images has dimension at most $n-2c-1$
+by $b=1,s_1=1$, and that of triple images has dimension
+at most $n-3c$. These estimates persist on taking
+closures.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:one}]
+Take $\Gamma$ in Lemma~\ref{lem:graph} with $C=0$,
+then $\cE=E(tH)$. The jet hypothesis holds for large
+$t$ by Serre vanishing uniformly over the Hilbert
+schemes of bounded length subschemes, including
+unions of first neighborhoods. Condition
+\eqref{eq:vanish} follows from Serre vanishing on each
+exterior power. Apply Lemmas~\ref{lem:rank} and
+\ref{lem:move}. For the resulting $D$, the action
+on $H^i(T)$ is pullback to $D$ followed by $g_*$.
+Its image contains the required subspace, and the
+whole image of $g_*$ is supported on $W=g(D)$.
+In top degree the pushforward is onto by duality
+with the map on constants. The finite birational
+map is the normalization since $D$ is smooth.
+This proves \eqref{eq:one} and all stated bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:bottom}]
+Classes of subvarieties of codimension $c$ span
+$N^cH^{2c}(X)$. A fixed
+support can supply at most one such class per
+component, by top homology. Take a basis consisting
+of $h_X^c$ and integral cycle classes $C_2,\dots,C_b$.
+Apply the construction first with $C=0$, then with
+$C=C_i$, $2\le i\le b$. The first image has nonzero
+class proportional to $h_X^c$, by \eqref{eq:twist}
+and the pushforward from the product. The other
+images have classes $B_i C_i$ modulo $h_X^c$ with
+$B_i\ne0$, since the projections have degree one.
+Use independent general maps as in Lemma~\ref{lem:move}.
+The union supports the bottom degree as well as all
+higher degrees, and achieves the lower bound.
+\end{proof}
+
+\section{Prescribing the divisor degree}
+Here $c=1$, $a=n-1$. We include the arithmetic of the
+degrees because a twist by one large parameter alone
+would yield only a sparse set of linear systems.
+
+\subsection{Two independently variable summands}
+Use Lemma~\ref{lem:graph} with $C=0$ and take $E$
+as in \eqref{eq:chern} on $X\times T$. Write $r=\rk E$.
+Replace $T$ by the blowup
+$\pi:\widehat T\to T$ at two distinct points, with
+divisors $F_1,F_2$ over them. For $a=1$ take the
+unchanged curve and the two point divisors. We use
+$H_T$ also for its pullback and write $\pi$ for the
+induced map of products. Let $t$ be a sufficiently
+large positive integer, to be fixed. On $X\times\widehat T$
+form the bundle
+\begin{align}
+ \cF={}&\pi^*E(tH-bF_1-b_2F_2)\notag\\
+      &\ \oplus
+       \On(tH-bF_1-b_3F_2)^{\oplus(a-1)} .\label{eq:bundle}
+\end{align}
+Here $\pi^*E(tH-bF_1-b_2F_2)$ means the pullback
+of $E$ tensored with the displayed line bundle on
+the blowup. Put
+\[
+ R_0=r+a-1,\qquad M=\binom{R_0}{a-1}b^{a-1}.
+\]
+Choose $b$ large first, then $b_2,b_3$ large with
+$b_2\equiv0$ and $b_3\equiv1$ modulo $M$.
+When $M=1$ the congruences impose no condition.
+The two final summands are
+\begin{equation}\label{eq:final}
+    \cE=\cF\oplus\On(s_1h_X+D_1)\oplus\On(s_2h_X+D_2),
+ \qquad
+ \begin{cases}
+ D_1=tH_T-zF_1-z'F_2,\\
+ D_2=D_1+F_1 .
+ \end{cases}
+\end{equation}
+Fix $z$ large. The integer $z'$ will range over a
+fixed interval of $M$ consecutive large integers.
+The $s_i$ are independent, sufficiently large
+integers. All the lower bounds required for the fixed
+exceptional coefficients are detailed below.
+
+Let $\cF_x$ be the restriction to a fiber over $X$.
+For the class of the projected degeneracy locus
+we have in $\mathrm{CH}^1(X)=\operatorname{Pic}(X)$
+\begin{equation}\label{eq:degree}
+   (\pr_X)_*c_n(\cE)
+                =(d_0+d_1s_1+d_2s_2)h_X,\qquad
+    d_i=\int_{\widehat T}
+       \big(c_a(\cF_x)+D_{3-i}\,c_{a-1}(\cF_x)\big)
+                                            \quad(i=1,2).
+\end{equation}
+Indeed terms with two $X$ factors from the last lines
+vanish on pushing forward. The remaining constant part
+is an integral multiple of $h_X$: all terms are
+products of $h_X$ with classes on $\widehat T$ except
+the term $B\pi^*\Gamma$, which pushes to zero.
+For that assertion use \eqref{eq:chern} and the
+projection formula for the birational map of smooth
+products. This equality holds at the level of line bundles.
+
+By restriction to the two divisors,
+\[
+  \int_{\widehat T} F_1 c_{a-1}(\cF_x)=M,\qquad
+  \int_{\widehat T} F_2 c_{a-1}(\cF_x)\equiv1\pmod M.
+\]
+On $F_1$ all $R_0$ summands have weight $b$ for the
+positive hyperplane generator. On $F_2$ the first
+$r$ weights vanish modulo $M$ and the last $a-1$
+are one modulo $M$. In dimension one these formulas
+use $c_0=1$. It follows that $d_1-d_2=M$ and that
+varying $z'$ over the indicated interval allows
+$d_2\equiv1\pmod M$. Both degrees are positive for
+large $t$: the leading coefficient in each is
+$\binom{R_0+1}a\int_T H_T^a$ at $t^a$. Thus for the
+chosen $z'$ the two slopes are relatively prime.
+
+\subsection{The positivity conditions}
+We justify the order of the choices. Fix a very ample
+bundle on $X\times\widehat T$ of class
+$mH-F_1-F_2$ for some large $m$. A fixed power of
+it generates all jets required in Lemma~\ref{lem:move}
+by the bounded length argument. Choose all the
+positive exceptional coefficients, including $z-1$
+and the lower endpoint for $z'$, at least that power
+and at least $a$. After removing the fixed jet-generating
+line bundle, all summands in \eqref{eq:bundle} and
+\eqref{eq:final} are globally generated for $t$ large
+and $s_i\ge t$. Indeed over the original product the
+remaining nonpositive exceptional twists are relatively
+generated, by the blowup construction. After twisting
+by a large multiple of $H$ their direct images are
+globally generated. If necessary take $s_i-t$ also
+sufficiently large for generation on $X$. Tensoring
+a bundle generated on the whole product with the
+fixed jet-generating line bundle suffices: the
+evaluation from a trivial bundle is still surjective
+on each finite jet scheme, where global sections
+are exact.
+
+For \eqref{eq:vanish} expand each exterior power.
+At $s_1=s_2=t$ and exterior degree $i>0$ each term
+with the canonical bundle included is the pullback
+of a fixed bundle twisted by $itH$, with an additional
+nonpositive exceptional twist. Here the canonical
+contribution at each exceptional divisor is $a-1$.
+For $\pi$ the higher direct images of these
+nonpositive twists vanish, by the standard blowup
+formula or successively restricting to the exceptional
+projective spaces with nonnegative twists. In the
+curve case the map is the identity. Thus Serre
+vanishing on the original product gives the desired
+vanishing. The same terms have zero higher direct
+images to $X$ for large $t$, by relative Serre
+vanishing for the projection after $\pi$. Increasing
+$s_i$ adds a pullback from $X$ of a nonnegative
+multiple of $h_X$. With $t$ fixed, take both $s_i-t$
+sufficiently large: the terms involving either
+variable then have zero higher cohomology by Serre
+vanishing on $X$, and the other terms are unchanged.
+All choices allow the finitely many $z'$ at once.
+
+\subsection{Keeping the ranks while prescribing the degree}
+\begin{proof}[Proof of Theorem~\ref{th:degree}]
+In the action of $c_n(\cE)$ on positive-degree classes
+pulled back from $T$, all terms with an exceptional
+factor give zero. Indeed the other factors come from
+the product or the exceptional divisors and the input
+class vanishes on those divisors. At $s_1=s_2=t$ the
+action is therefore that for
+\[
+                 (E\oplus\On^{a+1})(tH)
+                           \quad\text{on }X\times T.
+\]
+Its $n$-th Chern class again has form \eqref{eq:twist}
+with nonconstant $P$, independent of $z'$. For $t$
+sufficiently large the ranks in Lemma~\ref{lem:rank}
+are attained. Fix such a $t$ satisfying also the
+positivity and slope conditions, then choose $z'$.
+
+For the variable pair $(s_1,s_2)$ these ranks
+are attained outside the zero set of a single
+nonzero polynomial $Q$ in two variables, by taking
+the product of a suitable minor in each degree.
+The evaluation at $(t,t)$ just served to prove
+nonvanishing of the polynomial. For a prescribed
+integer $d$ take
+\[
+                    d_1s_1+d_2s_2=d-d_0 .
+\]
+Only finitely many of these parallel lines can be
+contained in $V(Q)$. On each remaining line at most
+$\deg Q$ points are excluded. As $d$ tends to infinity
+the number of integer solutions above any fixed
+lower bounds on both variables tends to infinity:
+choose $s_1$ in the prescribed residue class modulo
+$d_2$ between its lower bound and
+$(d-d_0-d_2s_{2,\min})/d_1$. This uses coprimality.
+For every sufficiently large $d$ we can therefore
+satisfy both positivity and the rank conditions.
+Lemma~\ref{lem:move} and the degree-one projection
+give an integral divisor of the required class by
+\eqref{eq:degree}, with \eqref{eq:one} as before.
+\end{proof}
+
+\section{A restriction test for the generalized Hodge conjecture}
+\label{sec:test}
+Let $M^c H^j(X)$ be the largest rational Hodge substructure
+of types $(p,q)$ with $p,q\ge c$. Write
+$P^n=\ker(h_X:H^n(X)\to H^{n+2}(X))$ for the primitive
+middle cohomology and use the cup-product pairing in
+that degree.
+
+\begin{cor}\label{cor:detect}
+If $n>2c$ and $g$ is as in Theorem~\ref{th:one}, then
+\[
+ \ker\big(g^*:H^n(X)\to H^n(D)\big)
+             =\big(N^c H^n(X)\big)^\perp .
+\]
+In particular $g^*$ is injective on $P^n\cap N^cH^n(X)$.
+There is a perfect pairing, with values in $\Q(-n)$,
+\begin{equation}\label{eq:pair}
+    \big(M^c H^n(X)/N^c H^n(X)\big)
+             \ \times\ \big(M^c H^n(X)\cap\ker g^*\big)
+                         \longrightarrow\Q(-n).
+\end{equation}
+For $c=1$ the second factor lies in $P^n$ and maps
+isomorphically onto the first factor by the quotient map.
+\end{cor}
+\begin{proof}
+The equality is adjunction and \eqref{eq:one}, since
+the complementary degree on $D$ is $n-2c$. The cup
+pairing polarizes the primitive part up to sign,
+hence is nondegenerate on its Hodge substructure
+$P^n\cap N^c$. The restriction to $M^c$ is also
+nondegenerate. Indeed the Lefschetz projections
+preserve $M^c$ by maximality, and on each shifted
+primitive summand one again has a polarization up
+to sign. As $N^c\subseteq M^c$, this proves the
+perfect pairing. For $c=1$ the subspace $N^1$ contains
+$h_X H^{n-2}(X)$, so $N^1$ itself is the orthogonal
+sum of that nondegenerate space and its intersection
+with $P^n$. This proves the last assertion.
+\end{proof}
+
+A consequence is the following equivalent formulation
+for arbitrary smooth connected projective $X$ of
+dimension $n\ge3$, with any chosen ample $A$.
+For all sufficiently large $d$ require the existence
+of one integral $W\in|A^d|$ with smooth normalization,
+satisfying \eqref{eq:multiple} for $c=1$ with transverse
+immersive branches, such that
+\begin{equation}\label{eq:target}
+       P^n\cap M^1 H^n(X)\longrightarrow H^n(D)
+                         \quad\text{is injective}.
+\end{equation}
+The corrected generalized Hodge conjecture \cite{Gro} implies
+this by Theorem~\ref{th:degree} and
+Corollary~\ref{cor:detect}. Conversely if such a map
+exists, even for a single $d$ and with no genericity
+conditions on the singularities, its kernel contains
+$(N^1)^\perp$. Thus the first-step defect in middle
+degree is zero. In dimensions at most two that
+assertion follows from the divisor theorem. The
+universal first-step reduction
+\cite[Theorem 1.2]{Test} gives the full conjecture.
+
+The statement about primitive restrictions fits
+Beilinson's question \cite[Section 1]{Bei} on the
+singularities needed for detection. In higher
+codimension the constructed $W$ is itself a support,
+and a hypersurface containing it also detects the
+indicated primitive classes by restriction. Here we
+do not assume that coniveau in general splits under
+primitive projections. The perfect pairing
+\eqref{eq:pair} uses that property for Hodge coniveau
+only. Nor does the existence of the geometric support
+prove \eqref{eq:target}: the missing classes, if any,
+are exactly the ones in the second factor for $c=1$.
+
+There is also an affine interpretation. For any divisor
+as in Theorem~\ref{th:degree}, let $U=X\setminus W$
+and take the cohomology of $\C(X)$ by direct limit
+over smooth opens. Then for every $j>2$ the canonical map
+\[
+                 W_j H^j(U)\longrightarrow
+                      W_j H^j(\C(X))
+\]
+is an isomorphism, where the subscript on $W_j$
+denotes the weight filtration. Indeed $U$ is affine,
+the lowest weight comes from the smooth projective
+model by the weight theorem \cite{Del}, and the two kernels on
+$H^j(X)$ are exactly $N^1$ by \eqref{eq:one} and the
+definition of the limit. Thus one such complement
+realizes all these lowest-weight groups at once.
+Here the weight on the limit is the direct limit of
+the weights on the opens.
+
+\subsection*{Why the dimension bound for divisors is sharp}
+If an integral ample divisor with smooth normalization
+has singular locus of dimension less than $n-2$, it is
+regular in codimension one and satisfies $S_2$ since it
+is Cartier. Thus it is normal, hence smooth. By weak Lefschetz its
+degree $n-2$ has dimension $b_{n-2}(X)$. Already
+$h_X H^{n-2}(X)\subset N^1H^n(X)$ has this dimension,
+by hard Lefschetz. Consequently, if $P^n\cap N^1$ is
+nonzero, dimension
+$n-2$ is necessary for any integral ample divisor
+with smooth normalization satisfying \eqref{eq:one}.
+Here $n\ge3$.
+
+For an example take $X=C\times\PP^1\times\PP^1$ with
+$C$ a smooth connected curve of genus $g>0$ and equal
+polarizations on the two projective lines. Write $h_1,h_2$
+for their point classes. All $4g$ dimensions of $H^3(X)$
+lie in $N^1$, and the $2g$-dimensional
+$H^1(C)\otimes\Q(h_1-h_2)$ is primitive. Theorem~\ref{th:degree}
+gives a single integral ample surface with smooth
+normalization supplying all of $H^3(X)$. No smooth
+ample surface can supply more than $2g$ dimensions by
+weak Lefschetz. The bottom degree has $\dim N^1H^2(X)=3$,
+and three components are necessary and sufficient to
+support all degrees together.
+
+\subsection*{Scope and checks}
+The script \texttt{check\_degrees.py} tests the
+multinomial coefficients of \eqref{eq:matrix} for $630$
+triples $(a,q,s)$, the slope congruences in
+\eqref{eq:degree} for $140$ split examples, and
+avoidance of a fixed quartic on $4150$ degree lines. These calculations are separate from the
+algebro-geometric argument. The statements here concern
+smooth projective complex varieties with rational
+coefficients and do not assert the conjecture in
+general. No priority claim is made.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Bei} A. Beilinson, \emph{A remark on primitive
+cycles and Fourier--Radon transform}, Sections 1 and 5.
+\arx{1011.2446v2}.
+\bibitem{BO} O. Benoist and J. C. Ottem, \emph{Two coniveau
+filtrations}, Theorem 2.1 and discussion of integral
+coefficients. \arx{2003.02199v2}.
+\bibitem{BV} O. Benoist and C. Voisin, \emph{On the
+smoothability problem with rational coefficients},
+Introduction. \arx{2405.12620v2}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Kl} S. L. Kleiman, \emph{Geometry on Grassmannians
+and applications to splitting bundles and smoothing cycles},
+Publ. Math. IH\'ES 36 (1969), 281--297.
+\href{https://www.numdam.org/item/PMIHES_1969__36__281_0/}{Section 5}.
+\bibitem{Test} \emph{Weak Lefschetz for geometric coniveau
+and a Picard number two test}, companion argument, Theorem 1.2.
+\href{https://github.com/autonomy414941/truth-mines/tree/34a8180d9b61004e4599e0444e56979b421b33a3/papers/ghc-rational-tests}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
