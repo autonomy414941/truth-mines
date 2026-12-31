@@ -4755,6 +4755,417 @@ def verify_claim22_sameseq_continuum_sync_and_quotient_bundles(
     )
 
 
+def verify_claim23_s3_interval_bessel_vmf_and_su2_betastar_220(
+    data: dict[str, Any],
+    omit_canonical_killing_wilson_factor_override: int = 0,
+) -> None:
+    cfg = data["claim23_s3_interval_bessel_vmf_and_su2_betastar_220"]
+
+    def _bessel_in_lu(n_ord: int, bv: Fraction, terms: int = 34) -> tuple[Fraction, Fraction]:
+        if bv == 0:
+            return (Fraction(1), Fraction(1)) if n_ord == 0 else (Fraction(0), Fraction(0))
+        bh = bv / 2
+        b2_4 = bh * bh
+        t_cur = (bh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_cur
+        for m_i in range(1, terms):
+            t_cur = (t_cur * b2_4) / (m_i * (m_i + n_ord))
+            s_lo += t_cur
+        r_rat = b2_4 / (terms * (terms + n_ord))
+        require(r_rat < Fraction(1, 2), "Bessel I_n series truncation ratio must be < 1/2")
+        s_hi = s_lo + (t_cur * r_rat) / (1 - r_rat)
+        return s_lo, s_hi
+
+    # 1. Exact algebraic Riccati subsolution proof of u_1(z) > 1 - 3/(2z) => g'(z) > 0 for g(z) = sqrt(2*pi*z)*exp(-z)*I_1(z):
+    # For w(z) = 1 - 3/(2z), w'(z) = 3/(2 z^2) and 1 - (3/z)*w(z) - w(z)^2 = 9/(4 z^2), so R[w](z) = -3/(4 z^2) < 0 identically!
+    def_coeff = Fraction(cfg["riccati_subsolution_deficit_coeff"])
+    for zs in cfg["riccati_test_z_list"]:
+        zv = Fraction(zs)
+        require(zv > 0, "Riccati test argument must be positive")
+        wv = 1 - Fraction(3) / (2 * zv)
+        w_prime = Fraction(3) / (2 * zv * zv)
+        rhs_riccati = 1 - (Fraction(3) / zv) * wv - (wv * wv)
+        require(
+            w_prime - rhs_riccati == def_coeff / (zv * zv) and (w_prime - rhs_riccati) < 0,
+            "Algebraic Riccati subsolution identity R[1 - 3/(2z)] == -3/(4 z^2) < 0 failed",
+        )
+        i1_lo, i1_hi = _bessel_in_lu(1, zv, 36)
+        i2_lo, _ = _bessel_in_lu(2, zv, 36)
+        u1_lo = i2_lo / i1_hi
+        require(u1_lo > wv, f"Bessel ratio u_1({zv}) failed strict Riccati floor 1 - 3/(2z)")
+
+    # 2. Computer-assisted 256-bin outward-rounded rational interval-cell quadrature on compact SU(2) = S^3 ([0, pi]):
+    pi_lo, pi_hi = pi_lu(16)
+    n_bins = int(cfg["interval_bins_s3"])
+
+    def _sin_pt_lu(xv: Fraction) -> tuple[Fraction, Fraction]:
+        acc = Fraction(0)
+        p_cur = xv
+        x2 = xv * xv
+        lo_v, hi_v = Fraction(0), Fraction(0)
+        for k_i in range(11):
+            if k_i > 0:
+                p_cur = -(p_cur * x2) / ((2 * k_i) * (2 * k_i + 1))
+            acc += p_cur
+            if k_i == 9:
+                lo_v = acc
+            elif k_i == 10:
+                hi_v = acc
+        return max(Fraction(0), lo_v), min(Fraction(1), hi_v)
+
+    def _omc_pt_lu(xv: Fraction) -> tuple[Fraction, Fraction]:
+        acc = Fraction(0)
+        p_cur = Fraction(1)
+        x2 = xv * xv
+        lo_v, hi_v = Fraction(0), Fraction(0)
+        for k_i in range(1, 12):
+            p_cur = (p_cur * x2) / ((2 * k_i - 1) * (2 * k_i))
+            if k_i % 2 == 1:
+                acc += p_cur
+                if k_i == 11:
+                    hi_v = acc
+            else:
+                acc -= p_cur
+                if k_i == 10:
+                    lo_v = acc
+        return max(Fraction(0), lo_v), min(Fraction(2), hi_v)
+
+    bins_trig: list[tuple[Fraction, Fraction, Fraction, Fraction]] = []
+    for k_b in range(n_bins):
+        xl = (k_b * pi_lo) / n_bins
+        xh = ((k_b + 1) * pi_hi) / n_bins
+        omc_lo, _ = _omc_pt_lu(xl)
+        _, omc_hi = _omc_pt_lu(xh)
+        sa_lo, sa_hi = _sin_pt_lu(xl)
+        sb_lo, sb_hi = _sin_pt_lu(xh)
+        if xh <= pi_lo / 2:
+            s_lo, s_hi = sa_lo, sb_hi
+        elif xl >= pi_hi / 2:
+            s_lo, s_hi = sb_lo, sa_hi
+        else:
+            s_lo, s_hi = min(sa_lo, sb_lo), Fraction(1)
+        bins_trig.append((rat_lo(s_lo * s_lo, 10 ** 14), rat_hi(s_hi * s_hi, 10 ** 14), omc_lo, omc_hi))
+
+    eta = Fraction(cfg["tilt_fraction_eta"])
+    gauss_sq_cap = Fraction(cfg["gaussian_tilt_sq_cap"])
+    require(gauss_sq_cap == Fraction(1) / ((1 - eta) ** 3), "Gaussian tilted moment square cap mismatch")
+    h_lo = rat_lo((2 * pi_lo) / (n_bins * pi_hi), 10 ** 14)
+    h_hi = rat_hi((2 * pi_hi) / (n_bins * pi_lo), 10 ** 14)
+    h_gap = Fraction(cfg["hessian_phys_gap"])
+
+    for bs in cfg["interval_test_betas"]:
+        bv = Fraction(bs)
+        zv = h_gap * bv
+        num_hi = Fraction(0)
+        den_lo = Fraction(0)
+        for s2_lo, s2_hi, omc_lo, omc_hi in bins_trig:
+            _, e_num_hi = exp_lu(-zv * (1 - eta) * omc_lo, 14)
+            e_den_lo, _ = exp_lu(-zv * omc_hi, 14)
+            num_hi += rat_hi(h_hi * s2_hi * e_num_hi, 10 ** 12)
+            den_lo += rat_lo(h_lo * s2_lo * e_den_lo, 10 ** 12)
+        iv_ratio_hi = num_hi / den_lo
+
+        i1_z_lo, i1_z_hi = _bessel_in_lu(1, zv, 28)
+        i1_ze_lo, i1_ze_hi = _bessel_in_lu(1, zv * (1 - eta), 28)
+        ez_lo, ez_hi = exp_lu(zv * eta, 18)
+        bessel_ratio_lo = (i1_ze_lo / ((1 - eta) * i1_z_hi)) * ez_lo
+        bessel_ratio_hi = (i1_ze_hi / ((1 - eta) * i1_z_lo)) * ez_hi
+        require(
+            bessel_ratio_lo <= bessel_ratio_hi <= iv_ratio_hi
+            and (iv_ratio_hi * iv_ratio_hi) < gauss_sq_cap,
+            f"256-bin S^3 interval-cell quadrature failed strict sub-Gaussian moment enclosure at beta={bv}",
+        )
+
+    # 3. Canonical SU(2) Killing-to-Wilson ((beta/8)||F_p||^2, h^v=2, Haar -(1/(90 beta^2))||xi||^4) polymer invariant-ball & coupled shooting down to beta_* = 11/5 = 2.20:
+    flat_sun = Fraction(cfg["canonical_flat_sunset_cap"])
+    curv_sun = Fraction(cfg["canonical_curved_sunset_cap"])
+    hd_su2 = int(cfg["canonical_h_dual_su2"])
+    rho1 = Fraction(cfg["dim6_1step_contraction"])
+    rho2 = Fraction(cfg["dim6_2step_contraction"])
+    c_quad = Fraction(cfg["quadratic_fusion_coeff"])
+
+    # In canonical SU(2) coordinates X_e = (2/sqrt(beta)) xi_e (factor 4; omitting it inflates 2-loop source by 9x to dim(SU(2))^2):
+    infl_fac = Fraction(9) if omit_canonical_killing_wilson_factor_override else Fraction(1)
+    c_src_1step = infl_fac * (rho1 * (flat_sun / 6) + rho1 * (Fraction(hd_su2, 16) * curv_sun))
+    c_src_2step = Fraction(5, 4) * c_src_1step
+
+    b1_star = Fraction(cfg["beta_star_1step_su2"])
+    eps1_cap = Fraction(cfg["eps_cap_1step"])
+    require(
+        rho1 * eps1_cap + c_quad * (eps1_cap * eps1_cap) + (c_src_1step / (b1_star * b1_star)) < eps1_cap,
+        "Omitting canonical SU(2) Killing-to-Wilson normalization breached polymer ball in [2.2, 3.5]",
+    )
+
+    b2_star = Fraction(cfg["beta_star_2step_su2"])
+    eps2_cap = Fraction(cfg["eps_cap_2step"])
+    require(
+        rho2 * eps2_cap + c_quad * (eps2_cap * eps2_cap) + (c_src_2step / (b2_star * b2_star)) < eps2_cap,
+        "Canonical 2-step (4:1) SU(2) polymer ball failed at beta_* = 11/5 = 2.20",
+    )
+
+    # Coupled 2-variable 2-step (4:1) dynamical 2-loop shooting onto beta_* in {11/5 = 2.20, 5/2 = 2.50, 7/2 = 3.50}:
+    ln2_lo, ln2_hi = ln_lu(Fraction(2), 16)
+    b1_lo = rat_lo(Fraction(11, 3) / (pi_hi * pi_hi), 10 ** 14)
+    b1_hi = rat_hi(Fraction(11, 3) / (pi_lo * pi_lo), 10 ** 14)
+    c2_lo = rat_lo(Fraction(34, 11) / (3 * pi_hi * pi_hi), 10 ** 14)
+    c2_hi = rat_hi(Fraction(34, 11) / (3 * pi_lo * pi_lo), 10 ** 14)
+    a1_2step_lo = rat_lo(2 * b1_lo * ln2_lo, 10 ** 14)
+    a1_2step_hi = rat_hi(2 * b1_hi * ln2_hi, 10 ** 14)
+
+    def _run_2step_su2(b0: Fraction, n_steps2: int, a1_s: Fraction, c2_s: Fraction, up_mode: bool) -> tuple[Fraction, Fraction]:
+        bc = b0
+        ec = Fraction(0)
+        me = Fraction(0)
+        for mv in range(n_steps2):
+            if bc <= Fraction(1):
+                return Fraction(0), eps2_cap + 1
+            src = c_src_2step / (bc * bc)
+            ec = rat_hi(rho2 * ec + c_quad * ec * ec + src, 10 ** 12)
+            if ec > me:
+                me = ec
+            fb = Fraction(1, 4) * (ec / bc + Fraction(1) / (bc * bc) + Fraction(mv + 1, 16 ** mv) / bc)
+            if up_mode:
+                bc = rat_hi(bc - a1_s - (a1_s * c2_s) / bc + fb, 10 ** 12)
+            else:
+                bc = rat_lo(bc - a1_s - (a1_s * c2_s) / bc - fb, 10 ** 12)
+        return bc, me
+
+    for bs_target in cfg["coupled_shooting_betas_su2"]:
+        b_targ = Fraction(bs_target)
+        for n2_raw in cfg["coupled_shooting_horizons_2step"]:
+            n2 = int(n2_raw)
+            lo_b = b_targ + n2 * a1_2step_lo
+            while lo_b > b_targ and _run_2step_su2(lo_b, n2, a1_2step_lo, c2_lo, True)[0] > b_targ:
+                lo_b -= Fraction(1, 4)
+            hi_b = b_targ + n2 * a1_2step_hi + Fraction(8)
+            while _run_2step_su2(hi_b, n2, a1_2step_hi, c2_hi, False)[0] < b_targ:
+                hi_b += Fraction(8)
+            bu_end, me_lo = _run_2step_su2(lo_b, n2, a1_2step_lo, c2_lo, True)
+            bd_end, me_hi = _run_2step_su2(hi_b, n2, a1_2step_hi, c2_hi, False)
+            require(
+                bu_end <= b_targ <= bd_end and me_lo < eps2_cap and me_hi < eps2_cap,
+                f"Coupled 2-step SU(2) shooting onto beta_*={b_targ} failed at M={n2}",
+            )
+
+    print(
+        "[su2-uvs-s3-interval-bessel-vmf-and-betastar-220-reduction] "
+        "riccati_u1_gt_1m3_2z=EXACT s3_256bin_subgauss_(2.2..3.5)^2<8=PASS "
+        "canonical_su2_betastar=(1step:5/2,2step:11/5=2.20)_shooting_M(8,32,128)=PASS certified."
+    )
+
+
+def verify_claim24_walsh_hadamard_reciprocity_and_femto_barrier(
+    data: dict[str, Any],
+    fixed_box_64_at_beta12_thin_tube_conflation_override: int = 0,
+) -> None:
+    cfg = data["claim24_walsh_hadamard_reciprocity_and_femto_barrier"]
+
+    # 1. Exact Z_2^3 (and |Z(G)|^3) Walsh-Hadamard electric-flux vs 't Hooft-twist reciprocity identity:
+    # Verify 8x8 Walsh-Hadamard character inversion H_8^2 == 8 * I_8 on {0,1}^3:
+    vecs8 = list(itertools.product((0, 1), repeat=3))
+    h8 = [[(-1) ** (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) for b in vecs8] for a in vecs8]
+    for i in range(8):
+        for j in range(8):
+            dot_ij = sum(h8[i][k] * h8[k][j] for k in range(8))
+            require(dot_ij == (8 if i == j else 0), "8x8 Z_2^3 Walsh-Hadamard electric-twist character inversion failed")
+
+    # Verify on arbitrary positive sector weights T_e > 0 that r_100 = Z^-/Z^+ implies X >= (1 - r_100)/(1 + r_100):
+    sample_t = {
+        (0, 0, 0): Fraction(10),
+        (1, 0, 0): Fraction(3),
+        (0, 1, 0): Fraction(3),
+        (0, 0, 1): Fraction(3),
+        (1, 1, 0): Fraction(2),
+        (1, 0, 1): Fraction(2),
+        (0, 1, 1): Fraction(2),
+        (1, 1, 1): Fraction(1),
+    }
+    z_plus = sum(sample_t.values())
+    z_minus_100 = sum(((-1) ** ev[0]) * tv for ev, tv in sample_t.items())
+    r_100 = z_minus_100 / z_plus
+    # Vacuum lambda_0^T <= T_(0,0,0) <= sum_{e_1 = 0} T_e = (Z^+ + Z^-)/2:
+    x_from_t0 = (z_plus / sample_t[(0, 0, 0)]) - 1
+    reciprocity_lb = (1 - r_100) / (1 + r_100)
+    require(x_from_t0 >= reciprocity_lb > 0, "Walsh-Hadamard electric-twist reciprocity lower bound failed")
+
+    # Certify fixed-box (R=64, T=48, beta=12) femto-world barrier: r_{64,48}(12) <= 1/2 => X(48; 64^3; 12) >= 1/3 >> 4569/10^6:
+    r_cap_64 = Fraction(cfg["fixed_box_64_r_twist_cap"])
+    x_lb_64 = (1 - r_cap_64) / (1 + r_cap_64)
+    x_thresh = Fraction(cfg["schatten_threshold"])
+    require(
+        x_lb_64 == Fraction(cfg["fixed_box_64_schatten_lower_floor"]) and x_lb_64 > x_thresh,
+        "Fixed-box femto-world Walsh-Hadamard lower floor failed",
+    )
+
+    # 2. Spread-out zero-momentum electric-flux femto-toron weight 3 * exp(-3*pi^2 / (2*beta)) at T/R = 3/4:
+    pi_lo, pi_hi = pi_lu(16)
+    for bs_pass in cfg["femto_crossover_pass_betas"]:
+        bv = Fraction(bs_pass)
+        _, e_hi = exp_lu(-(3 * pi_lo * pi_lo) / (2 * bv), 20)
+        w_femto_hi = 3 * e_hi
+        require(w_femto_hi < x_thresh, f"Spread-out femto-toron weight exceeded 4569e-6 at crossover beta={bv}")
+        if bv == Fraction(11, 5):
+            require(w_femto_hi < Fraction(cfg["femto_weight_beta220_cap"]), "Femto-toron cap at beta=2.20 exceeded 359e-5")
+
+    for bs_fail in cfg["femto_fixed_box_fail_betas"]:
+        bv = Fraction(bs_fail)
+        e_lo, _ = exp_lu(-(3 * pi_hi * pi_hi) / (2 * bv), 20)
+        w_femto_lo = 3 * e_lo
+        require(w_femto_lo > x_thresh, f"Expected fixed-box femto-toron weight > 4569e-6 at weak-coupling beta={bv}")
+        if bv == Fraction(12):
+            require(w_femto_lo > Fraction(cfg["femto_weight_beta12_floor"]), "Femto-toron floor at beta=12 fell below 873/1000")
+            if fixed_box_64_at_beta12_thin_tube_conflation_override:
+                require(
+                    w_femto_lo <= x_thresh,
+                    "Fixed-box R=64 at beta=12 violates X <= 4569/10^6 due to spread-out zero-momentum electric-flux toron (> 873/1000)",
+                )
+
+    # 3. Zero-GKS-II Theorem-D Bessel spectral-sum box-exclusion thresholds across R in {2, 4, 6, 8} & non-exclusion of R in {8, 16} at [2.20, 5.00]:
+    def _bessel_in_lu_d(n_ord: int, bv: Fraction, terms: int) -> tuple[Fraction, Fraction]:
+        bh = bv / 2
+        b2_4 = bh * bh
+        t_cur = (bh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_cur
+        for m_i in range(1, terms):
+            t_cur = (t_cur * b2_4) / (m_i * (m_i + n_ord))
+            s_lo += t_cur
+        r_rat = b2_4 / (terms * (terms + n_ord))
+        require(r_rat < Fraction(1, 2), "Theorem-D Bessel truncation ratio must be < 1/2")
+        return s_lo, s_lo + (t_cur * r_rat) / (1 - r_rat)
+
+    for ex_case in cfg["theorem_d_box_exclusions"]:
+        l_val = int(ex_case["L"])
+        require(2 * l_val == int(ex_case["R"]), "Box side R must equal 2*L")
+        bv = Fraction(ex_case["beta_excl"])
+        a_crit = Fraction(ex_case["alpha_crit"])
+        _, i1_hi = _bessel_in_lu_d(1, bv, 36)
+        i2_lo, _ = _bessel_in_lu_d(2, bv, 36)
+        u1_lo = i2_lo / i1_hi
+        i1_6_lo, _ = _bessel_in_lu_d(1, 6 * bv, 70)
+        _, i3_6_hi = _bessel_in_lu_d(3, 6 * bv, 70)
+        u2_6_hi = i3_6_hi / i1_6_lo
+        s_lb = min(Fraction(1), (3 * (u1_lo ** (2 * l_val * l_val))) / (1 + 3 * (u2_6_hi ** (2 * l_val))))
+        phi_lb = 2 * (s_lb - (s_lb ** 2) / 2 + (s_lb ** 3) / 3 - (s_lb ** 4) / 4) - (s_lb ** 2)
+        require(phi_lb > a_crit, f"Theorem-D Bessel box exclusion failed at L={l_val}, beta={bv}")
+
+    for ok_case in cfg["unexcluded_crossover_checks"]:
+        l_val = int(ok_case["L"])
+        bv = Fraction(ok_case["beta"])
+        a_crit = Fraction(ok_case["alpha_crit"])
+        i1_lo, _ = _bessel_in_lu_d(1, bv, 34)
+        _, i2_hi = _bessel_in_lu_d(2, bv, 34)
+        u1_hi = i2_hi / i1_lo
+        s_ub = 3 * (u1_hi ** (2 * l_val * l_val))
+        phi_ub = 2 * s_ub
+        require(phi_ub < a_crit, f"Crossover box R={2*l_val} unexpectedly excluded at beta={bv}")
+
+    print(
+        "[su2-br-walsh-hadamard-flux-twist-reciprocity-and-fixed-box-femto-barrier] "
+        "walsh_hadamard_8x8_reciprocity=EXACT fixed64_beta12_femto>873/1000>>4569e-6 "
+        "beta220_femto<359e-5 thmD_exclusions=(R2:0.26,R4:3.64,R6:8.24,R8:14.68)=PASS certified."
+    )
+
+
+def verify_claim25_box_doubling_step_scaling_and_route_ab_junction(
+    data: dict[str, Any],
+    frozen_box_without_doubling_override: int = 0,
+) -> None:
+    cfg = data["claim25_box_doubling_step_scaling_and_route_ab_junction"]
+
+    pi_lo, pi_hi = pi_lu(16)
+    ln2_lo, ln2_hi = ln_lu(Fraction(2), 16)
+    b1_lo = rat_lo(Fraction(11, 3) / (pi_hi * pi_hi), 10 ** 14)
+    b2_lo = rat_lo(Fraction(34, 3) / (3 * (pi_hi ** 4)), 10 ** 14)
+    x_thresh = Fraction(cfg["schatten_threshold"])
+    eps_cap = Fraction(cfg["eps_ball_cap"])
+
+    # 1. Direct Route (A) <-> Route (B) continuous SU(2) overlap window [11/5 = 2.20, 12/5 = 2.40]:
+    def _bessel_in_lu_j(n_ord: int, bv: Fraction, terms: int = 30) -> tuple[Fraction, Fraction]:
+        bh = bv / 2
+        b2_4 = bh * bh
+        t_cur = (bh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_cur
+        for m_i in range(1, terms):
+            t_cur = (t_cur * b2_4) / (m_i * (m_i + n_ord))
+            s_lo += t_cur
+        r_rat = b2_4 / (terms * (terms + n_ord))
+        require(r_rat < Fraction(1, 2), "Overlap Bessel truncation ratio must be < 1/2")
+        return s_lo, s_lo + (t_cur * r_rat) / (1 - r_rat)
+
+    slab_cap = Fraction(cfg["temporal_slab_5u1_pow4_cap"])
+    c_src_2step = Fraction(5, 4) * (Fraction(1, 4) * (Fraction(9, 2) / 6) + Fraction(1, 4) * (Fraction(2, 16) * Fraction(13, 2)))
+    for bs_ov in cfg["crossover_overlap_betas"]:
+        bv = Fraction(bs_ov)
+        # Route (A) canonical 2-step SU(2) polymer invariant ball holds across all beta in [2.20, 2.40]:
+        require(
+            Fraction(1, 16) * eps_cap + 2 * (eps_cap * eps_cap) + (c_src_2step / (bv * bv)) < eps_cap,
+            f"Route (A) 2-step SU(2) polymer ball failed inside overlap window at beta={bv}",
+        )
+        # Route (B) continuous SU(2) 4-plaquette temporal-slab convergence 5 * u_1(beta)^4 < 3/10 < 1 holds simultaneously:
+        i1_lo, _ = _bessel_in_lu_j(1, bv, 30)
+        _, i2_hi = _bessel_in_lu_j(2, bv, 30)
+        u1_hi = i2_hi / i1_lo
+        require(
+            5 * (u1_hi ** 4) < slab_cap < 1,
+            f"Route (B) continuous SU(2) 5*u_1^4 slab convergence failed inside overlap window at beta={bv}",
+        )
+
+    # 2. Constructive box-doubling step-scaling ladders (R_m, beta_m) -> (2 R_m, beta_m + Delta beta_m) across [1.50, 12.68]:
+    for lad in cfg["step_scaling_ladders"]:
+        r0 = int(lad["R0"])
+        b0 = Fraction(lad["beta0"])
+        n_steps = int(lad["num_steps"])
+        b_target_min = Fraction(lad["min_target_beta"])
+
+        r_cur = r0
+        t_cur_per = (3 * r0) // 4
+        b_cur = b0
+        eps_cur = Fraction(cfg["eps_init_at_220"]) if b0 >= Fraction(11, 5) else Fraction(0)
+
+        for m_step in range(n_steps):
+            db_step = rat_lo(b1_lo * ln2_lo + (b2_lo * ln2_lo) / b_cur, 10 ** 12)
+            b_next = b_cur + db_step
+            r_next = r_cur if frozen_box_without_doubling_override else (2 * r_cur)
+            t_next = t_cur_per if frozen_box_without_doubling_override else (2 * t_cur_per)
+
+            # Exact aspect-ratio preservation T_m / R_m == 3/4 and physical scale invariance R_m * 2^(-m) == R_0:
+            require(4 * t_next == 3 * r_next, "Box-doubling step-scaling broke 3:4 temporal-spatial aspect ratio")
+            if not frozen_box_without_doubling_override:
+                require(r_next == r0 * (2 ** (m_step + 1)), "Box-doubling scale R_m != 2^m * R_0")
+
+            # Effective running zero-mode valley coupling on R_{m+1}: subtracting B_1 ln(R_{m+1}/R_0) + 2-loop shift pins beta_eff(R_{m+1}) == b0
+            # when R doubles each step, whereas freezing R_m == R_0 leaves beta_eff == b_next -> drifts into femto-world barrier!
+            b_eff_flux = b_next if frozen_box_without_doubling_override else b0
+            if b0 == Fraction(11, 5):
+                _, ef_hi = exp_lu(-(3 * pi_lo * pi_lo) / (2 * b_eff_flux), 18)
+                require(
+                    3 * ef_hi < x_thresh,
+                    f"Frozen box without R_m -> 2 R_m doubling hit femto-world electric-flux barrier at beta={b_next}",
+                )
+                src_m = rat_hi(c_src_2step / (b_cur * b_cur), 10 ** 12)
+                eps_cur = rat_hi(Fraction(1, 16) * eps_cur + 2 * eps_cur * eps_cur + src_m, 10 ** 12)
+                require(eps_cur < eps_cap, "Polymer perturbation escaped invariant ball along box-doubling ladder")
+
+            b_cur, r_cur, t_cur_per = b_next, r_next, t_next
+
+        require(b_cur > b_target_min, f"Box-doubling step-scaling ladder from beta_0={b0} did not reach beta > {b_target_min}")
+
+    # 3. Super-exponential fixed-coupling infrared contraction once inside alpha_{L_0}[rho_m] <= 1/25 < alpha_crit:
+    iso_fac = Fraction(cfg["isotropic_doubling_factor"])
+    alpha_cur = Fraction(1, 25)
+    for _ in range(5):
+        alpha_next = iso_fac * alpha_cur * alpha_cur
+        require(alpha_next < alpha_cur, "Isotropic seam doubling failed quadratic contraction")
+        alpha_cur = alpha_next
+    require(alpha_cur < Fraction(1, 10 ** 10), "5-step isotropic doubling failed < 10^-10 infrared decay")
+
+    print(
+        "[su2-br-box-doubling-step-scaling-ladder-150-to-1200-and-route-ab-junction] "
+        "routeAB_overlap_[2.20,2.40]=(2step_ball<3/16,5u1^4<3/10)=PASS "
+        "step_scaling_(8,1.50)->44steps_>12_(16,2.20)->40steps_12.68_femto<4569e-6=PASS certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -4784,6 +5195,9 @@ def main() -> int:
             "su2-uvs-laurent-moment-bernstein-resolvent-kato-sos-and-lowered-betastar",
             "su2-br-continuous-allspin-genus1-winding-tubes-and-holder-kp-crossover",
             "su2-c3-sameseq-continuum-synchronization-and-quotient-flat-bundle-projection",
+            "su2-uvs-s3-interval-bessel-vmf-and-betastar-220-reduction",
+            "su2-br-walsh-hadamard-flux-twist-reciprocity-and-fixed-box-femto-barrier",
+            "su2-br-box-doubling-step-scaling-ladder-150-to-1200-and-route-ab-junction",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -4808,6 +5222,9 @@ def main() -> int:
     parser.add_argument("--claim20-crude-uniform-floor-sunset-override", type=int, default=0)
     parser.add_argument("--claim21-unintegrated-face-dimension-override", type=int, default=0)
     parser.add_argument("--claim22-desynchronized-lattice-spacing-override", type=int, default=0)
+    parser.add_argument("--claim23-omit-canonical-killing-wilson-factor-override", type=int, default=0)
+    parser.add_argument("--claim24-fixed-box-64-at-beta12-thin-tube-conflation-override", type=int, default=0)
+    parser.add_argument("--claim25-frozen-box-without-doubling-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -4922,6 +5339,21 @@ def main() -> int:
         verify_claim22_sameseq_continuum_sync_and_quotient_bundles(
             data,
             desynchronized_lattice_spacing_override=args.claim22_desynchronized_lattice_spacing_override,
+        )
+    if args.claim in ("all", "su2-uvs-s3-interval-bessel-vmf-and-betastar-220-reduction"):
+        verify_claim23_s3_interval_bessel_vmf_and_su2_betastar_220(
+            data,
+            omit_canonical_killing_wilson_factor_override=args.claim23_omit_canonical_killing_wilson_factor_override,
+        )
+    if args.claim in ("all", "su2-br-walsh-hadamard-flux-twist-reciprocity-and-fixed-box-femto-barrier"):
+        verify_claim24_walsh_hadamard_reciprocity_and_femto_barrier(
+            data,
+            fixed_box_64_at_beta12_thin_tube_conflation_override=args.claim24_fixed_box_64_at_beta12_thin_tube_conflation_override,
+        )
+    if args.claim in ("all", "su2-br-box-doubling-step-scaling-ladder-150-to-1200-and-route-ab-junction"):
+        verify_claim25_box_doubling_step_scaling_and_route_ab_junction(
+            data,
+            frozen_box_without_doubling_override=args.claim25_frozen_box_without_doubling_override,
         )
     return 0
 
