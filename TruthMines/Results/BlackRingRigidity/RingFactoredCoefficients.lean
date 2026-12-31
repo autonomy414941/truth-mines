@@ -171,7 +171,7 @@ private theorem rawMetricScale (ν : ℝ) (z : ℝ) :
 
 macro "factor_coeffs" : tactic => `(tactic|
   simp [factoredMetric,factoredInverse,metricP,inverseP,ReducedExpr.sparse,aP,bP,cP,
-    pure,spin,divEven,ReducedExpr.scale,exprA,exprX,exprY,exprP,exprDelta,
+    ReducedExpr.pure,spin,divEven,ReducedExpr.scale,exprA,exprX,exprY,exprP,exprDelta,
     exprF_value,exprG_value,rawScale,rawMetricScale,F_factor,G_factor,
     difference,RationalExpr.value,crossSquare,scaleSq,angleScaleSq,lam])
 
@@ -181,8 +181,8 @@ private theorem scalarFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x 
     ((metricP ν i j).even.value x,(metricP ν i j).odd.value x) := by
   have h := denominators hν hν1 hx
   fin_cases i <;> fin_cases j <;> factor_coeffs
-  all_goals simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
-  all_goals simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
+  all_goals try simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
+  all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
     h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff] <;> ring
 
@@ -192,8 +192,8 @@ private theorem inverseFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x
     ((inverseP ν i j).even.value x,(inverseP ν i j).odd.value x) := by
   have h := denominators hν hν1 hx
   fin_cases i <;> fin_cases j <;> factor_coeffs
-  all_goals simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
-  all_goals simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
+  all_goals try simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
+  all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
     h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff] <;> ring
 
@@ -203,7 +203,10 @@ theorem factoredMetric_value {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   rw [← metricP_value hν x i j]
   have h := scalarFactorComparison hν hν1 hx i j
   simp only [eval]
-  rw [congrArg Prod.fst h,congrArg Prod.snd h]
+  have he := congrArg Prod.fst h
+  have ho := congrArg Prod.snd h
+  dsimp only at he ho
+  rw [he,ho]
 
 theorem factoredInverse_value {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈belt ν) (i j : I) :
@@ -211,13 +214,16 @@ theorem factoredInverse_value {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   rw [← inverseP_value hν hν1 hx i j]
   have h := inverseFactorComparison hν hν1 hx i j
   simp only [eval]
-  rw [congrArg Prod.fst h,congrArg Prod.snd h]
+  have he := congrArg Prod.fst h
+  have ho := congrArg Prod.snd h
+  dsimp only at he ho
+  rw [he,ho]
 
 theorem factoredMetric_good {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈belt ν) (i j : I) : good (factoredMetric ν i j) x := by
   have h := denominators hν hν1 hx
   fin_cases i <;> fin_cases j <;>
-    simp [factoredMetric,ReducedExpr.sparse,good,pure,spin,fq_good,gq_good,
+    simp [factoredMetric,ReducedExpr.sparse,good,ReducedExpr.pure,spin,fq_good,gq_good,
       bq,aq,cq,yp,dq,difference,mul_ne_zero_iff,
       h.oneMinusV,h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff]
 

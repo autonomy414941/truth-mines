@@ -45,22 +45,28 @@ theorem shearJac_det (ν : ℝ) (x : E) : (shearJac ν x).det=1 := by
 
 theorem chartJac_factor {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) :
     chartJac ν x=shearJac ν x*levelJac x*planarJac x := by
-  ext j i
+  apply Matrix.ext
+  intro j i
   obtain ⟨hi0,hi1,hi2,hi3,hi4⟩ := chartJac_entry hν hx i
   fin_cases j
-  · rw [hi0]
+  · change chartJac ν x 0 i = (shearJac ν x*levelJac x*planarJac x) 0 i
+    rw [hi0]
     fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
       scaledDEta,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
-  · rw [hi1]
+  · change chartJac ν x 1 i = (shearJac ν x*levelJac x*planarJac x) 1 i
+    rw [hi1]
     fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
       scaledDXi,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
-  · rw [hi2]
+  · change chartJac ν x 2 i = (shearJac ν x*levelJac x*planarJac x) 2 i
+    rw [hi2]
     fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
       scaledDEta,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
-  · rw [hi3]
+  · change chartJac ν x 3 i = (shearJac ν x*levelJac x*planarJac x) 3 i
+    rw [hi3]
     fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
       ringOm1,e,Pi.single_apply]
-  · rw [hi4]
+  · change chartJac ν x 4 i = (shearJac ν x*levelJac x*planarJac x) 4 i
+    rw [hi4]
     fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
       scaledDEta,ringDu1,ringDu2,ringOm2,e,Pi.single_apply] <;> ring
 
