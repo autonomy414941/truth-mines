@@ -55,7 +55,10 @@ theorem shellCutoff_deriv (r s t : ℝ) : HasDerivAt (shellCutoff r s) (-shellWe
   have h := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).differentiable (by simp) ((t^2-r^2)/(s^2-r^2))
   have hinner := (((hasDerivAt_id t).pow 2).sub_const (r^2)).div_const (s^2-r^2)
   have hd := (hasDerivAt_const t (1:ℝ)).sub (h.hasDerivAt.comp t hinner)
-  convert hd using 1 <;> simp [shellCutoff,shellWeight] <;> ring
+  convert hd using 1
+  · rfl
+  · simp [shellWeight]
+    ring
 
 theorem shellCutoff_zero_of_ge {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst : s ≤ t) :
     shellCutoff r s t = 0 := by
@@ -121,9 +124,12 @@ is smooth even at zero. -/
 def ballCutoff (r s : ℝ) (x : E n) : ℝ :=
   1 - Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))
 
-theorem ballCutoff_smooth (r s : ℝ) : ContDiff ℝ ∞ (ballCutoff (n:=n) r s) :=
-  contDiff_const.sub (Real.smoothTransition.contDiff.comp
-    (((contDiff_id : ContDiff ℝ ∞ (id:E n→E n)).norm_sq.sub contDiff_const).div_const (s^2-r^2)))
+theorem ballCutoff_smooth (r s : ℝ) : ContDiff ℝ ∞ (ballCutoff (n:=n) r s) := by
+  have hnorm : ContDiff ℝ ∞ (fun y : E n => ‖y‖^2) := by
+    simp_rw [PiLp.norm_sq_eq_of_L2,Real.norm_eq_abs,sq_abs]
+    exact ContDiff.sum fun i _ => ((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff).pow 2
+  exact contDiff_const.sub (Real.smoothTransition.contDiff.comp
+    ((hnorm.sub contDiff_const).div_const (s^2-r^2)))
 
 theorem ballCutoff_eq_radial (r s : ℝ) (x : E n) :
     ballCutoff r s x = shellCutoff r s ‖x‖ := rfl
@@ -138,10 +144,15 @@ private theorem partialDeriv_ballCutoff (r s : ℝ) (x : E n) (i : Fin n) :
       - (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2)) * x i := by
   have hinner : HasFDerivAt (fun y : E n => (‖y‖^2-r^2)/(s^2-r^2))
       ((s^2-r^2)⁻¹ • (2 • (innerSL ℝ) x)) x := by
-    simpa only [div_eq_mul_inv,smul_eq_mul,mul_comm] using
-      ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.sub_const (r^2)).const_smul (s^2-r^2)⁻¹
-  have hd := ((Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).differentiable (by simp) ((‖x‖^2-r^2)/(s^2-r^2))).
-      hasDerivAt.comp_hasFDerivAt x hinner
+    have hnorm : HasFDerivAt (fun y : E n => ‖y‖^2) (2 • (innerSL ℝ) x) x :=
+      (hasStrictFDerivAt_norm_sq x).hasFDerivAt
+    convert (hnorm.sub_const (r^2)).const_smul (s^2-r^2)⁻¹ using 1
+    funext y
+    change _ = (s^2-r^2)⁻¹ * (‖y‖^2-r^2)
+    ring
+  have htrans := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).differentiable
+    (by simp) ((‖x‖^2-r^2)/(s^2-r^2))
+  have hd := htrans.hasDerivAt.comp_hasFDerivAt x hinner
   have he := (hasFDerivAt_const (1:ℝ) x).sub hd
   unfold partialDeriv ballCutoff
   rw [he.fderiv]
@@ -165,7 +176,7 @@ theorem cutoff_div_identity {F : E n → E n} (hF : ContDiff ℝ 1 F) (r s : ℝ
         (2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*(x i*F x i) := by
     change partialDeriv i (fun y => ballCutoff r s y * (EuclideanSpace.proj (𝕜:=ℝ) i) (F y)) x = _
     rw [partialDeriv_mul ((ballCutoff_smooth (n:=n) r s).differentiable (by simp) x)
-      ((EuclideanSpace.proj (𝕜:=ℝ) i).differentiable.comp x (hF.differentiable (by simp) x)),
+      ((EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt.comp x (hF.differentiable (by simp) x)),
       partialDeriv_ballCutoff]
     change -(2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*x i*F x i +
       ballCutoff r s x*partialDeriv i (fun y => F y i) x = _
@@ -228,8 +239,8 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
               (by nlinarith))]
           ring))
         isClosed_closedBall)
-  have hli := hlc.integrable_of_hasCompactSupport hlK
-  have hri := hrc.integrable_of_hasCompactSupport hrK
+  have hli := hlc.integrable_of_hasCompactSupport (μ:=volume) hlK
+  have hri := hrc.integrable_of_hasCompactSupport (μ:=volume) hrK
   have heq : ∫ x, left x = ∫ x, right x := by
     simp_rw [show coordDiv g = fun x => left x-right x by
       funext x; exact cutoff_div_identity (hF.of_le (by simp)) r s x] at hdiv'
@@ -315,10 +326,13 @@ theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff 
     have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t _ => hh t) ((hnegc.add hfc).intervalIntegrable 0 s)
     simp_rw [neg_mul] at hi
+    have hgi : IntervalIntegrable (fun t => -(shellWeight r s t * P t)) volume 0 s :=
+      hgc.neg.intervalIntegrable _ _
+    have hfi : IntervalIntegrable (fun t => shellCutoff r s t*H t) volume 0 s :=
+      hfc.intervalIntegrable _ _
     rw [shellCutoff_zero_of_ge hr.le hrs le_rfl,shellCutoff_zero_center hr hrs,zero_mul,
       show P 0=0 by simp [P],mul_zero,sub_zero,
-      intervalIntegral.integral_add (hgc.neg.intervalIntegrable _ _) (hfc.intervalIntegrable _ _),
-      intervalIntegral.integral_neg] at hi
+      intervalIntegral.integral_add hgi hfi,intervalIntegral.integral_neg] at hi
     simp_rw [mul_sub]
     rw [intervalIntegral.integral_sub (hgc.intervalIntegrable _ _) (hqc.intervalIntegrable _ _)]
     linarith
@@ -334,8 +348,8 @@ theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff 
   have hrs : r < s := by dsimp [s]; linarith
   let W := shellWeight r s
   have hW : Continuous W := shellWeight_continuous r s
-  have hWi := hW.intervalIntegrable 0 s
-  have hJWi := (hW.mul hJ).intervalIntegrable 0 s
+  have hWi : IntervalIntegrable W volume 0 s := hW.intervalIntegrable 0 s
+  have hJWi : IntervalIntegrable (fun t => W t*J t) volume 0 s := (hW.mul hJ).intervalIntegrable 0 s
   have hWint : ∫ t in 0..s,W t = 1 := integral_shellWeight hr hrs
   have hJint := hweak s hrs
   have hbound (t : ℝ) (ht : t ∈ Icc r s) : |J t-J r| < c := by
