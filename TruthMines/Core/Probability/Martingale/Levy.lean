@@ -41,16 +41,18 @@ private theorem bounded_complex_integrable {G : Ω → ℂ}
 
 /-- One conditional characteristic step, allowing an arbitrary bounded
 complex past multiplier and integrating over an arbitrary past event. -/
-theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+theorem characteristic_step_of_remainder_bound {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     {D : Ω → ℝ} {G : Ω → ℂ} (hD : Integrable D μ)
-    (hD2 : Integrable (fun ω ↦ D ω ^ 2) μ) (hD3 : Integrable (fun ω ↦ |D ω| ^ 3) μ)
+    (hD2 : Integrable (fun ω ↦ D ω ^ 2) μ) {B : Ω → ℝ} (hB : Integrable B μ)
     (hG : StronglyMeasurable[m] G) (hGb : ∀ ω, ‖G ω‖ ≤ 1)
     (hMean : μ[D | m] =ᵐ[μ] (0 : Ω → ℝ))
     {d : ℝ} (hd : 0 ≤ d) (hVar : μ[(fun ω ↦ D ω ^ 2) | m] =ᵐ[μ] (fun _ ↦ d))
-    {A : Set Ω} (hA : MeasurableSet[m] A) (u : ℝ) :
+    {A : Set Ω} (hA : MeasurableSet[m] A) (u : ℝ)
+    (hRb : ∀ ω, ‖BoundedContinuousFunction.innerProbChar u (D ω) -
+      (1 + (u * D ω : ℝ) * Complex.I - ((u*D ω)^2/2 : ℝ))‖ ≤ B ω) :
     ‖(∫ ω in A, G ω * BoundedContinuousFunction.innerProbChar u (D ω) ∂μ) -
       (Real.exp (-(u^2*d/2)) : ℝ) • (∫ ω in A, G ω ∂μ)‖ ≤
-      (Real.exp 1+4) * |u|^3 * (∫ ω, |D ω|^3 ∂μ) +
+      (∫ ω, B ω ∂μ) +
       (Real.exp 1+2) * (u^2*d/2)^2 := by
   let _ : MeasurableSpace Ω := mΩ
   let X : Ω → ℂ := fun ω ↦ G ω * BoundedContinuousFunction.innerProbChar u (D ω)
@@ -67,15 +69,14 @@ theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   have hquad := setIntegral_smul_of_condExp_const hm hD2 hG hVar hGb hA
   have hiLin := bounded_smul_integrable hD hGm hGb
   have hiQuad := bounded_smul_integrable hD2 hGm hGb
-  have hRnorm (ω : Ω) : ‖G ω * R ω‖ ≤ (Real.exp 1+4) * |u|^3 * |D ω|^3 := by
+  have hBnonneg (ω : Ω) : 0 ≤ B ω := (norm_nonneg _).trans (hRb ω)
+  have hRnorm (ω : Ω) : ‖G ω * R ω‖ ≤ B ω := by
     rw [norm_mul]
     calc
       _ ≤ 1 * ‖R ω‖ := mul_le_mul_of_nonneg_right (hGb ω) (norm_nonneg _)
-      _ ≤ _ := by
-        rw [one_mul]
-        simpa only [R, abs_mul, mul_pow, mul_assoc] using characteristicPhase_taylor u (D ω)
+      _ ≤ _ := by simpa only [one_mul, R] using hRb ω
   have hRi : Integrable (fun ω ↦ G ω * R ω) μ := by
-    refine (hD3.const_mul ((Real.exp 1+4) * |u|^3)).mono' ?_ (Eventually.of_forall hRnorm)
+    refine hB.mono' ?_ (Eventually.of_forall hRnorm)
     have hDm : AEStronglyMeasurable[mΩ] D μ := hD.aestronglyMeasurable
     unfold R
     simp_rw [innerProbChar_real_apply]
@@ -104,13 +105,10 @@ theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   have hL : ‖L‖ ≤ 1 := by
     refine (norm_integral_le_integral_norm _).trans ?_
     exact ((integral_mono hGi.norm.integrableOn (integrable_const 1).integrableOn hGb).trans (by simp))
-  have hRint : ‖∫ ω in A, G ω * R ω ∂μ‖ ≤
-      (Real.exp 1+4)*|u|^3*(∫ ω, |D ω|^3 ∂μ) := by
-    have hh := integral_mono (hRi.norm.integrableOn (s := A))
-        ((hD3.const_mul ((Real.exp 1+4)*|u|^3)).integrableOn (s := A)) hRnorm
-    refine (norm_integral_le_integral_norm _).trans (hh.trans ?_)
-    rw [integral_const_mul]
-    exact mul_le_mul_of_nonneg_left (setIntegral_le_integral hD3 (Eventually.of_forall fun ω ↦ by positivity)) (by positivity)
+  have hRint : ‖∫ ω in A, G ω * R ω ∂μ‖ ≤ ∫ ω, B ω ∂μ := by
+    have hh := integral_mono (hRi.norm.integrableOn (s := A)) (hB.integrableOn (s := A)) hRnorm
+    exact (norm_integral_le_integral_norm _).trans
+      (hh.trans (setIntegral_le_integral hB (Eventually.of_forall hBnonneg)))
   change ‖(∫ ω in A, X ω ∂μ) - Real.exp (-p) • L‖ ≤ _
   rw [hX, Complex.real_smul]
   have he : (1 - (p : ℂ))*L + (∫ ω in A, G ω * R ω ∂μ) - (Real.exp (-p) : ℂ)*L =
@@ -122,5 +120,23 @@ theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
   exact ((mul_le_mul_of_nonneg_left hL (abs_nonneg _)).trans_eq (mul_one _)).trans
     (gaussianStep_taylor hp)
+
+/-- Cubic-error specialization of the one-step comparison. -/
+theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    {D : Ω → ℝ} {G : Ω → ℂ} (hD : Integrable D μ)
+    (hD2 : Integrable (fun ω ↦ D ω ^ 2) μ) (hD3 : Integrable (fun ω ↦ |D ω| ^ 3) μ)
+    (hG : StronglyMeasurable[m] G) (hGb : ∀ ω, ‖G ω‖ ≤ 1)
+    (hMean : μ[D | m] =ᵐ[μ] (0 : Ω → ℝ))
+    {d : ℝ} (hd : 0 ≤ d) (hVar : μ[(fun ω ↦ D ω ^ 2) | m] =ᵐ[μ] (fun _ ↦ d))
+    {A : Set Ω} (hA : MeasurableSet[m] A) (u : ℝ) :
+    ‖(∫ ω in A, G ω * BoundedContinuousFunction.innerProbChar u (D ω) ∂μ) -
+      (Real.exp (-(u^2*d/2)) : ℝ) • (∫ ω in A, G ω ∂μ)‖ ≤
+      (Real.exp 1+4) * |u|^3 * (∫ ω, |D ω|^3 ∂μ) +
+      (Real.exp 1+2) * (u^2*d/2)^2 := by
+  let _ : MeasurableSpace Ω := mΩ
+  have h := characteristic_step_of_remainder_bound hm hD hD2
+    (hD3.const_mul ((Real.exp 1+4)*|u|^3)) hG hGb hMean hd hVar hA u
+    (fun ω ↦ by simpa only [abs_mul, mul_pow, mul_assoc] using characteristicPhase_taylor u (D ω))
+  simpa only [integral_const_mul] using h
 
 end TruthMines.Core.Probability.Martingale

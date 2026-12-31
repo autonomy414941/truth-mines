@@ -1,167 +1,161 @@
-# Regular continuous-time martingales and deterministic quadratic variation
+# Continuous-time compensated-square martingales and deterministic quadratic variation
 
-This directory gives a regular deterministic-clock specialization of
-Lévy's characterization of Brownian motion. It does not construct the
-quadratic variation of a general continuous local martingale and does
-not claim the full local-martingale theorem.
+This directory proves the scalar deterministic-clock case of Lévy's
+characterization of Brownian motion for true continuous martingales
+using Mathlib's native martingales, conditional expectations, Gaussian
+measures and independence. It does not prove the local-martingale or
+general-bracket versions.
 
-## Main theorem: the compensated-square martingale criterion
+## Main theorem
 
-Let `M : ℝ → Ω → ℝ` be a real Mathlib `Martingale M F μ` under a
-probability measure, with L⁴ coordinates at every real time. Suppose
-`M² − v` is also a native martingale, for a deterministic clock v
-continuous on a bounded interval [a,b]. Assume almost every original
-sample path is continuous on [a,b] and admits a common random envelope
-|G| on that interval with G in L⁴. This envelope is an explicit
-regularity assumption, not a bound by a deterministic constant.
+Let `M : ℝ → Ω → ℝ` and `M² − v` be native Mathlib martingales for the
+same filtration F and probability measure μ, where v is a deterministic
+clock continuous on a bounded interval [a,b]. Assume almost every
+original sample path of M is continuous on that interval. There is no
+additional moment or maximal-envelope hypothesis: square integrability
+of each M_t follows from integrability of the compensated square.
 
-The theorem `levy_of_compensated_square` derives conditional second
-moments, literal mean-square convergence of uniform squared-increment
-sums on every subinterval to the clock increment, and the conditional
-Gaussian law and independence below. In particular it does not assume
-partition convergence or a bound on individual fourth-order mesh
-increments. The proof uses compact uniform continuity of each sample
-path, the L⁴ envelope, and a centered-square martingale difference
-estimate instead of stochastic integration.
-
-## Independent partition criterion
-
-The reusable theorem `levy_deterministic_clock` starts directly with
-mean-square convergence of the uniform squared-increment sums to
-v(t)−v(s) on every subinterval; actual squared-error integrability is
-part of this predicate. Both main theorems prove for every event A in the
-original past sigma-algebra F_s that
+For every s ≤ t in [a,b], `levy_of_compensated_square` proves for every
+event A in the original past sigma-algebra F_s that
 $$
   (M_t-M_s)_*(\mu|_A)
   =\mu(A)\,\mathcal N(0,v(t)-v(s)).
 $$
 It also proves Mathlib's `Indep` between the past filtration and the
 increment sigma-algebra. The unconditional increment law is Gaussian,
-including the variance-zero Dirac case. The clock need not be strictly
-increasing: its monotonicity is derived from the martingale conditional
-second moment. An arbitrary initial martingale value with finite fourth moment is allowed.
+including the variance-zero Dirac case. Clock monotonicity follows
+from the martingale conditional second moment. There is no imposed
+initial value, stochastic integral, Doob maximal inequality, higher
+moment, or quadratic-variation limit.
 
-There is **no separate fourth-increment rate or Lipschitz-clock
-hypothesis**. The total fourth-order mesh error vanishes by the
-centered-square martingale-difference identity:
+The proof uses only finite deterministic meshes and two finite
+first-hit decompositions. Write D_i for the actual increments,
+V=v(t)−v(s), B for the event that some grid value has |M|>K, and C
+for the event that some |D_i|>δ. The conditional variance pays at most
+V times the corresponding event probability after the first hit.
+On a first exit from the K bound, D_i² ≤ 4 M_{i+1}², whose integral on
+the first-exit event is bounded by the terminal M_t² integral on
+that event, using the compensated-square martingale. The exit events
+are disjoint, and K² μ(B) ≤ E M_t². Before either hit both endpoints
+are bounded by K. Thus for any K>0,
+$$
+  \sum_i \mathbf E[D_i^2\mathbf 1_{|D_i|>\delta}]
+  \le (V+4K^2)\mu(C)
+    +(V+4K)\frac{\mathbf E[M_t^2]}{K^2}
+    +4\mathbf E[M_t^2\mathbf 1_{M_t^2>K}].
+$$
+Path continuity on the compact time interval gives μ(C)→0 on
+the uniform mesh; the terminal square is integrable. First fix K,
+refine the mesh, then take K large. This is the genuine Lindeberg
+condition. A global imaginary-axis quadratic Taylor remainder for
+large increments, the cubic bound on small increments, deterministic
+clock continuity, and the bounded characteristic-function telescope
+give the conditional characteristic identity on every past event.
+Uniqueness then gives the actual restricted measure and independence.
+
+## Independent partition criterion and variation estimates
+
+The theorem `levy_deterministic_clock` also obtains the same
+fixed-time conditional laws from L⁴ coordinates and literal mean-square
+convergence of squared-increment sums on every subinterval. Actual
+squared-error integrability is part of the premise. This theorem
+does not assume path continuity or a compensated-square martingale;
+the deterministic conditional variance follows from the partition
+limit. It is particularly useful when a concrete fourth-moment
+calculation already supplies mean-square variation.
+
+No separate fourth-increment-rate or Lipschitz-clock hypothesis is
+needed. The centered squared increments give the exact identity
 $$
   \sum_i \mathbf E(D_i^4)
-    = \mathbf E\left[(S_n-(v(t)-v(s)))^2\right]
-      + \sum_i d_i^2,
+    = \mathbf E[(S_n-(v(t)-v(s)))^2]+\sum_i d_i^2,
 $$
-where D_i is the process increment in a mesh interval, d_i is the
-corresponding clock increment and S_n=Σ D_i². The first term tends to
-zero by the mean-square partition hypothesis; the second by uniform
-continuity and monotonicity of the clock. This identity is separately
-proved in `fourth_sum_eq_variation_error_add_clock`.
+where d_i are the clock increments and S_n=Σ D_i². Continuity
+and monotonicity of the clock make the latter sum vanish. The
+theorem `meanSquareQV_of_compensated` independently proves the
+partition premise when continuous paths have an L⁴ random envelope,
+by dominated convergence of maximal increments and Young's inequality.
+This stronger variation estimate is not a premise of the main
+Lévy theorem.
 
-These are conditional independent increments of the original process,
-not a substitute distribution or a moment-only proxy. The classical continuous-local-martingale theorem is more general.
-The compensated-square criterion assumes path continuity and an L⁴
-envelope; the independent partition criterion assumes actual
-mean-square variation and need not assume path continuity. Neither
-constructs a continuous modification or proves a general Doob maximal
-inequality or localization theorem. Clock continuity is essential: a fair random
-sign revealed at a fixed time gives a martingale with one jump and a
-deterministic step-clock partition variation, but its increment across
-the jump is not Gaussian.
+In the independent partition criterion clock continuity cannot be
+deleted: a fair random sign revealed at a fixed time gives a
+martingale with one jump and deterministic step-clock variation,
+but its increment across the jump is not Gaussian. The main theorem
+retains clock continuity as a standard hypothesis of the
+classical formulation. It assumes actual a.e. path continuity, not
+merely a continuous modification, and makes no local-martingale claim.
 
 ## Proof modules
 
-- `QuadraticVariation.lean`: actual process increments and uniform
-  partition; conditional first moment; set-integral Pythagoras on
-  every past event; genuine mean-absolute partition limit implies
-  the conditional second moment.
-- `CharacteristicFunction.lean`: global imaginary-axis cubic Taylor
-  remainder on Mathlib's native `innerProbChar`, real Gaussian
-  exponential step remainder, and real conditional expectation pulled
-  through a bounded adapted complex test.
-- `Levy.lean`: one-step conditional characteristic comparison.
-- `PartitionLimit.lean`: telescoping on a finite partition, exact
-  clock sums and cubic errors controlled by second and fourth moments.
-- `Clock.lean`: derived nondecreasing clock and vanishing sum of squared
-  clock increments on fine meshes by uniform continuity.
-- `CenteredSquares.lean`: centered-square martingale-difference
-  orthogonality and exact fourth-sum identity above.
-- `GaussianLaw.lean`: actual conditional characteristic identity from
-  the vanishing fourth-order mesh error and a real auxiliary error
-  parameter tending to zero.
-- `ConditionalLaw.lean`: uniqueness of characteristic functions for
-  finite measures yields literal restricted Gaussian law,
-  unconditional law, and native filtration independence. These
-  intermediate law theorems assume vanishing fourth mesh error; the
-  final MeanSquare theorem derives that input.
-- `MeanSquare.lean`: L² integrability of squared-increment sums,
-  mean-square deterministic convergence implies mean-absolute
-  convergence, the total fourth-order error tends to zero, and final
-  combined `levy_deterministic_clock`.
-- `CompensatedSquare.lean`: native conditional variance from the
-  compensating martingale `M² − v`; dominated convergence of the
-  maximal absolute grid increment to zero in L⁴; finite Young’s
-  inequality and the centered-square identity imply genuine L²
-  convergence of the quadratic variation. The theorem
-  `meanSquareQV_of_compensated` supplies the earlier partition
-  criterion and closes `levy_of_compensated_square`.
-
-No assumption of a characteristic function, Gaussianity, independent
-increments, conditional variance or stochastic integral is used.
-The conditional variance is derived either from the compensated-square
-martingale hypothesis or from the partition limit and martingale
-orthogonality.
+- `QuadraticVariation.lean`: native increments, uniform partitions,
+  mean-absolute variation predicate with actual integrability, and
+  set-integral martingale Pythagoras giving conditional first and
+  second moments.
+- `CharacteristicFunction.lean`: Mathlib's native bounded
+  characteristic functions, global cubic and quadratic Taylor
+  estimates, Gaussian-step remainder, conditional pull-out.
+- `Levy.lean`: one-step characteristic estimate with an integrable
+  remainder bound and its cubic specialization.
+- `PartitionLimit.lean`: finite characteristic telescope, exact
+  clock sums, and fourth-moment control of cubic mesh error.
+- `Clock.lean`: monotonicity and vanishing squared clock increments
+  on fine meshes.
+- `CenteredSquares.lean`: exact centered-square orthogonality and
+  fourth-sum identity from conditional variance.
+- `GaussianLaw.lean`: partition-criterion conditional characteristic
+  identity.
+- `ConditionalLaw.lean`: native characteristic uniqueness and
+  independence from restricted Gaussian laws; shared by both proofs.
+- `MeanSquare.lean`: actual L² variation predicate and independent
+  mean-square partition criterion.
+- `CompensatedSquare.lean`: conditional variance from native M²−v
+  martingale; optional L⁴ mean-square variation estimate.
+- `FiniteLindeberg.lean`: derived square integrability, finite-grid
+  first hits, tight large-increment second-moment estimate, vanishing
+  Lindeberg sum.
+- `LindebergCharacteristic.lean`: L² conditional characteristic
+  telescope and the main continuous-martingale theorem.
 
 ## Classical reference and existing formalization
 
 I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*,
-Theorem 3.3.16 (Lévy martingale characterization). See also B. Fehrman,
+Theorem 3.3.16 (Lévy martingale characterization); see also B. Fehrman,
 [Stochastic Differential Equations](https://www.math.lsu.edu/~fehrman/SDENotes.pdf),
 §3.2 (Lévy's characterization) and §3.3 (time change).
 G. Lowther, [Lévy’s Characterization of Brownian Motion](https://almostsuremath.com/2010/04/13/levys-characterization-of-brownian-motion/),
-Theorem 3, gives the classical deterministic continuous covariance
-version. The present theorem proves its scalar deterministic-clock
-regular case with L⁴ coordinates and an L⁴ path envelope, using the
-standard compensated-square martingale premise. Its independent
-partition-moment criterion also derives the same conditional law.
-The proof here does not assume that the standard compensating
-martingale has an externally constructed local bracket, and does not
-claim the unrestricted local-martingale statement.
+Theorem 3 gives the classical deterministic continuous covariance
+version under the compensated-square local-martingale condition.
+The main theorem here is its scalar true-martingale deterministic-clock
+case, with no additional L⁴ or maximal-envelope restriction.
+The proof works directly with finite partitions rather than stochastic
+integration or general local quadratic variation.
 
-Pinned Mathlib provides genuine `Martingale`, `Filtration`,
-conditional expectation (including pull-out), Gaussian measure,
-`charFun`, and `Measure.ext_of_charFun` and independence predicates.
-It does not provide this deterministic-quadratic-variation martingale
-characterization in the pinned Probability tree. We use those native
-APIs without duplicate probability structures or external dependencies.
-The existing Core does not contain this characterization.
+Pinned Mathlib has genuine martingales, conditional expectations,
+Gaussian distributions, characteristic functions and measure uniqueness.
+It does not provide the deterministic-clock martingale characterization
+in its Probability tree. The existing Core does not contain this
+characterization. The native APIs are reused without duplicate
+probability structures or external dependencies.
 
-Closest external formalizations (public source descriptions and displayed
-theorem types checked 2026-12-31; not independently rebuilt):
+Closest external formalizations (public scope and displayed theorem
+types checked 2026-12-31; not independently rebuilt):
 * [Degenne et al., *Formalization of Brownian motion in Lean*](https://arxiv.org/abs/2511.20118)
   and the [BrownianMotion project](https://github.com/RemyDegenne/brownian-motion)
-  construct Brownian paths and develop stochastic integration. The
-  construction of a Brownian process with Gaussian laws is distinct
-  from deriving those laws from a martingale and its deterministic
-  partition variation. The native pinned Mathlib Brownian-motion
-  definitions already give the former.
+  provide Brownian construction and stochastic-integration foundations.
+  Construction of a Gaussian process is distinct from the
+  martingale characterization.
 * [MathFinLib's Lévy characterization](https://formal-applied-math.github.io/mathfinlib/landmarks.html)
-  (`MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale`
-  and `isBrownianReal_of_isLocalBracket`) states the classical
-  continuous local-martingale specialization for clock t on
-  nonnegative time. In contrast, this Core chapter works directly
-  with Mathlib, a general continuous deterministic clock on a real
-  interval, and the explicit regular L⁴ hypotheses above. It derives
-  literal mean-square deterministic partition convergence from the
-  compensated-square martingale. It derives conditional
-  restricted-measure laws without an external local-bracket or
-  stochastic-integral infrastructure. We do not claim priority
-  for the theorem or a stronger result than MathFinLib.
-
+  (`isFilteredPreBrownian_of_localMartingale` and
+  `isBrownianReal_of_isLocalBracket`) states the classical continuous
+  local-martingale unit-clock case. This development uses a true
+  martingale and compensated-square martingale with a general
+  continuous deterministic clock on a real interval, yielding
+  restricted-measure conditional laws without local-bracket machinery.
 * [TauCeti #72936](https://github.com/TauCetiProject/TauCeti/pull/72936)
-  reports scalar and vector continuous local-martingale versions with
-  unit clock and compensated-square conditions, including independence
-  from the filtration. The PR's stated scope and theorem descriptions
-  were checked, not independently rebuilt. We use the regular
-  finite-partition route with an arbitrary continuous deterministic
-  clock and a fourth-integrable path envelope rather than its
-  local-martingale infrastructure.
+  reports scalar and vector continuous local-martingale characterizations
+  at unit clock, including filtration independence.
 
-No external source code or dependency is used.
+No claim of external novelty, priority, or a stronger theorem than
+the unrestricted local-martingale versions is made. No external
+source code or dependency is used.

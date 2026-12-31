@@ -322,22 +322,4 @@ theorem meanSquareQV_of_compensated (hM : Martingale M F μ)
   change Tendsto V atTop (𝓝 0)
   exact squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ sq_nonneg _) hV hFlim
 
-/-- Lévy's deterministic-clock conclusion under the standard
-compensated-square martingale condition, in the continuous regular
-class with a fourth-integrable path envelope. The partition convergence
-is a proved consequence, not a hypothesis of this theorem. -/
-theorem levy_of_compensated_square (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    (hComp : Martingale (fun t ω ↦ (M t ω)^2-v t) F μ)
-    {a b : ℝ} (hclock : ContinuousOn v (Icc a b))
-    (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun r ↦ M r ω) (Icc a b))
-    {G : Ω → ℝ} (hG4 : MemLp G 4 μ)
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|)
-    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
-    (∀ A, MeasurableSet[F s] A →
-      Measure.map (increment M s t) (μ.restrict A) =
-        μ A • gaussianReal 0 ((v t-v s).toNNReal)) ∧
-    Indep (F s) (MeasurableSpace.comap (increment M s t) (borel ℝ)) μ :=
-  levy_deterministic_clock hM h4 hclock (meanSquareQV_of_compensated hM h4 hComp hcont hG4 hG) hs ht hst
-
 end TruthMines.Core.Probability.Martingale

@@ -82,6 +82,33 @@ theorem characteristicPhase_taylor (u x : ℝ) :
     have h := mul_nonneg (Real.exp_pos 1).le (show 0 ≤ r^3 by positivity)
     nlinarith
 
+/-- The same characteristic remainder also has a global quadratic
+bound, allowing deterministic-clock partitions with only L² moments. -/
+theorem characteristicPhase_taylor_quadratic (u x : ℝ) :
+    ‖BoundedContinuousFunction.innerProbChar u x - (1 + (u*x : ℝ) * Complex.I - ((u*x)^2/2 : ℝ))‖ ≤
+      (Real.exp 1 + 4) * |u*x|^2 := by
+  let r : ℝ := |u*x|
+  have hr0 : 0 ≤ r := abs_nonneg _
+  by_cases hr : r ≤ 1
+  · exact (characteristicPhase_taylor u x).trans
+      (mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg (sq_nonneg r) (sub_nonneg.mpr hr)]) (by positivity))
+  · have hr1 : 1 ≤ r := le_of_lt (lt_of_not_ge hr)
+    let z : ℂ := (u*x : ℝ) * Complex.I
+    have hz : ‖z‖ = r := by simp [z, r, Real.norm_eq_abs]
+    have hnorm2 : ‖(((u*x)^2/2 : ℝ) : ℂ)‖ = r^2/2 := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity), ← sq_abs]
+    have ht := norm_sub_le (BoundedContinuousFunction.innerProbChar u x)
+      (1 + z - (((u*x)^2/2 : ℝ) : ℂ))
+    have ht2 := norm_sub_le (1 + z) (((u*x)^2/2 : ℝ) : ℂ)
+    have ht3 := norm_add_le (1 : ℂ) z
+    rw [norm_characteristicPhase] at ht
+    rw [hnorm2] at ht2
+    rw [norm_one, hz] at ht3
+    have hr2 : r ≤ r^2 := by nlinarith
+    have hr3 : 1 ≤ r^2 := by nlinarith
+    change ‖BoundedContinuousFunction.innerProbChar u x - (1 + z - ((u*x)^2/2 : ℝ))‖ ≤ _
+    nlinarith [mul_nonneg (Real.exp_pos 1).le (sq_nonneg r)]
+
 /-- The scalar Gaussian step has a global second-order remainder. -/
 theorem gaussianStep_taylor {a : ℝ} (ha : 0 ≤ a) :
     |Real.exp (-a) - (1-a)| ≤ (Real.exp 1 + 2) * a^2 := by
