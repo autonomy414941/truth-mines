@@ -109,6 +109,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### GameTheory
 
 * [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
+* [NashEquilibrium/](GameTheory/NashEquilibrium/README.md) — closed graph theorems and finite products for correspondences, Berge's Maximum Theorem, Kakutani–Fan–Glicksberg fixed-point theorem, Debreu–Glicksberg–Fan theorem, and Nash's equilibrium existence theorem
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
 ### Geometry
@@ -126,6 +127,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GroupTheory
 
+* [AmalgamatedProduct/](GroupTheory/AmalgamatedProduct/README.md) — indexed amalgamated free products over Mathlib's `Monoid.PushoutI`: cyclically reduced normal forms, Solitar's conjugacy theorem, Serre's torsion and finite-subgroup theorems, center characterization, and the Bass–Serre tree
 * [HallSubgroups/](GroupTheory/HallSubgroups/README.md) — Philip Hall's theorems for finite solvable groups: existence, conjugacy, and containment of Hall $\pi$-subgroups, Sylow bases, and Hall's converse solvability criterion via Burnside's $p^a q^b$ theorem
 * [SL3Kazhdan/](GroupTheory/SL3Kazhdan/README.md) — pure-kernel Kazhdan Property (T) sum-of-squares identity in $\mathbb{R}[\mathrm{SL}_3(\mathbb{Z})]$ and uniform two-sided spectral gap / lazy-walk expander mixing on $\mathrm{SL}_3(\mathbb{F}_p)$
 * **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [CyclicPrimaryParts](GroupTheory/CyclicPrimaryParts.lean), [FiniteAbelianTwoPrimary](GroupTheory/FiniteAbelianTwoPrimary.lean), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean), [NaturalMultiples](GroupTheory/NaturalMultiples.lean) (images and quotients of natural multiplication)
@@ -140,6 +142,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### LinearAlgebra
 
 * [HermitianVariational/](LinearAlgebra/HermitianVariational/README.md) — Courant–Fischer min-max characterization, Cauchy interlacing, Weyl eigenvalue perturbation inequalities, Ky Fan extremal trace/sum principles and eigenvalue-sum super-/subadditivity, and Schur diagonal majorization bounds for symmetric operators and Hermitian matrices over `ℝ` and `ℂ`
+* [Majorization/](LinearAlgebra/Majorization/README.md) — Hardy–Littlewood–Pólya majorization and doubly stochastic matrices over Mathlib's Birkhoff–von Neumann theorem, Schur–Horn theorem, Lidskii–Wielandt eigenvalue majorization, and Hoffman–Wielandt perturbation inequality over `ℝ` and `ℂ`
 * [PerronFrobenius/](LinearAlgebra/PerronFrobenius/README.md) — Perron–Frobenius theory for irreducible and primitive nonnegative matrices: Collatz–Wielandt min-max characterization, positive right/left Perron eigenvectors, geometric and algebraic simplicity of the Perron root, strict monotonicity, rank-`1` ergodic convergence, and unique strictly positive stationary distribution of primitive finite Markov chains (Horn–Johnson Ch. 8; Seneta Ch. 1)
 * [OptimalDesign](LinearAlgebra/OptimalDesign.lean) — finite weighted test design with a cost budget.
 * [TensorPower](LinearAlgebra/Matrix/TensorPower.lean) — finite repeated-factor matrix tensor powers in product coordinates. This MIT module independently generalizes the repeated-product, scalar, and identity proofs originally in `Results/FractionalSpectrum/{Matrices,Regular}.lean` at `bf0ac8054`; the marked Transcendence tensor module retains its attribution and uses the shared construction via definitional equality.
@@ -213,6 +216,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [BorsukUlam/](Topology/BorsukUlam/README.md) — Freund–Todd combinatorial Tucker's lemma, arbitrary-dimensional and coordinate-free Borsuk–Ulam theorem, Lusternik–Schnirelmann closed/open antipodal cover theorems, and Stone–Tukey Ham Sandwich theorem for Borel measures, Lebesgue volumes, and finite point sets
 * [BrouwerDegree/](Topology/BrouwerDegree/README.md) — Brouwer topological degree on bounded open sets in $\mathbb{R}^n$ via the analytic Heinz integral method, all nine degree axioms, and applications including the Hairy Ball Theorem, antipodal degree, Brouwer no-retraction, Poincaré–Bohl, and coercive surjectivity
+* [InvarianceOfDomain/](Topology/InvarianceOfDomain/README.md) — Leray's product formula for Brouwer degree, Brouwer's Invariance of Domain and Invariance of Dimension (Euclidean, finite-dimensional normed spaces, and `ChartedSpace` manifolds), non-separation invariance, Jordan–Brouwer Separation Theorem, and Jordan Curve Theorem
 * [SchauderFixedPoint/](Topology/SchauderFixedPoint/README.md) — nearest-point projection, finite-dimensional compact-convex Brouwer, Schauder ε-net projection, Mazur compactness, Schauder (1930) fixed-point theorems, and Schaefer / Leray–Schauder alternative
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
 * [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
