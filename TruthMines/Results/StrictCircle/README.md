@@ -177,7 +177,7 @@ Taking $m$ large makes $4m(u-1)^2<d/2$. [Rates.lean](Rates.lean)
 then gives $N\le(5ρ)^n$.
 
 Finally [Separation.lean](Separation.lean) uses the existing
-[amplification and separation](../LexicographicSpectrum/Catalyst.lean)
+[amplification and separation](../../Core/Combinatorics/GraphSpectrum/Catalyst.lean)
 to obtain witnesses with uniform slack. To get one point, take an
 ultrafilter limit along the targets with parameters $5j!/(2j!+1)$.
 For fixed $2p<5q$ an equally spaced embedding works whenever $p$

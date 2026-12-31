@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.GraphOrder
+public import TruthMines.Core.Combinatorics.GraphSpectrum.FiniteOrder
 import Mathlib.Tactic.Ring
 
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Core.Combinatorics.GraphSpectrum
-namespace TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Algebra.SemiringSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 /-!
 ## Removing auxiliary graphs
@@ -73,6 +73,42 @@ theorem amplify (hy : order 1 y) (h : ¬Separation.Avoids x y order) (n : ℕ) :
   have v := compat.trans (compat.trans (compat.mul hw _) (repeat_factor q k)) (compat.mul hb _)
   simpa only [one_mul] using v
 
+private theorem scale_value {G : Graph} (g : G.Small) (k : ℕ)
+    {φ : Q → ℝ} {f : Graph → ℝ} (hf : Spectral Graph.Small f)
+    (e : ∀ H (h : H.Small), f H = φ (cl H h)) :
+    k * f G = φ (k * cl G g) := by
+  have p := e ((Graph.clique k).prod G) ((Graph.small_clique k).prod g)
+  rw [hf.mul (Graph.small_clique k) g, hf.norm, ← cl_mul (Graph.small_clique k) g, cl_nat] at p
+  exact p
+
+/-- Failure of all bounded-auxiliary power comparisons of two scaled finite graphs
+produces the opposite weak spectral inequality, with both scales retained. -/
+theorem witness_scaled {G H : Graph} (g : G.Small) (h : H.Small)
+    (above : (Graph.clique 1).Maps H) (s t n : ℕ) (ht : 0 < t)
+    (barrier : ∀ B : ℕ, ¬∀ k : ℕ,
+      ((Graph.clique ((n*s)^k)).prod (G.power k)).Maps
+        ((Graph.clique (B*((n+1)*t)^k)).prod (H.power k))) :
+    ∃ f : Graph → ℝ, Spectral Graph.Small f ∧ t * f H ≤ s * f G := by
+  have avoid : Separation.Avoids (s * cl G g) (t * cl H h) order := by
+    by_contra e
+    have hy₁ : order 1 (cl H h) := above
+    have hy₂ : order 1 (t : Q) := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ht.ne'
+      simpa using compat.plus (bottom (k : Q)) (compat.refl 1)
+    have hy : order 1 ((t : Q) * cl H h) := by
+      simpa only [one_mul] using compat.times hy₂ hy₁
+    obtain ⟨B, hB⟩ := amplify hy e n
+    apply barrier B
+    intro k
+    rw [← order_cl ((Graph.small_clique _).prod (g.power k))
+      ((Graph.small_clique _).prod (h.power k)), ← cl_mul (Graph.small_clique _) (g.power k),
+      ← cl_mul (Graph.small_clique _) (h.power k), cl_power, cl_power, cl_nat, cl_nat]
+    push_cast
+    simpa only [← mul_assoc, mul_pow, Nat.cast_add, Nat.cast_one] using hB k
+  obtain ⟨f, φ, hf, eq, le⟩ := point avoid
+  rw [← scale_value h t hf eq, ← scale_value g s hf eq] at le
+  exact ⟨f, hf, le⟩
+
 /-- An asymptotic failure of graph conversions, with positive rate
 slack, produces a spectral inequality in the opposite direction. -/
 theorem witness {G H : Graph} (g : G.Small) (h : H.Small) (hn : Nonempty H.V)
@@ -81,27 +117,10 @@ theorem witness {G H : Graph} (g : G.Small) (h : H.Small) (hn : Nonempty H.V)
       ((Graph.clique ((n*s)^k)).prod (G.power k)).Maps
         ((Graph.clique (B*(n+1)^k)).prod (H.power k))) :
     ∃ f : Graph → ℝ, Spectral Graph.Small f ∧ f H ≤ s * f G := by
-  have avoid : Separation.Avoids (s * cl G g) (cl H h) order := by
-    by_contra e
-    have hy : order 1 (cl H h) := by
-      obtain ⟨v⟩ := hn
-      change (Graph.clique 1).Maps H
-      exact ⟨fun _ => v, fun a b ha => (ha.ne (Subsingleton.elim (α := Fin 1) a b)).elim⟩
-    obtain ⟨B, r⟩ := amplify hy e n
-    apply barrier B
-    intro k
-    rw [← order_cl ((Graph.small_clique _).prod (g.power k))
-      ((Graph.small_clique _).prod (h.power k)), ← cl_mul (Graph.small_clique _) (g.power k),
-      ← cl_mul (Graph.small_clique _) (h.power k), cl_power, cl_power,
-      cl_nat, cl_nat]
-    push_cast
-    simpa only [← mul_assoc, mul_pow, Nat.cast_add, Nat.cast_one] using r k
-  obtain ⟨f, φ, hf, he, le⟩ := point avoid
-  refine ⟨f, hf, ?_⟩
-  have eq := he ((Graph.clique s).prod G) ((Graph.small_clique s).prod g)
-  rw [hf.mul (Graph.small_clique s) g, hf.norm] at eq
-  rw [eq, he H h]
-  exact le
+  have above : (Graph.clique 1).Maps H := by
+    obtain ⟨v⟩ := hn
+    exact ⟨fun _ => v, fun a b ha => (ha.ne (Subsingleton.elim (α := Fin 1) a b)).elim⟩
+  simpa using witness_scaled g h above s 1 n (by decide) (by simpa using barrier)
 
 end FiniteGraphs
-end TruthMines.Results.LexicographicSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum
