@@ -260,6 +260,7 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
       rw [ballCutoff_eq_radial,norm_smul,Real.norm_eq_abs,abs_of_pos ht]
       simp
     rw [he,integral_const_mul]
+    unfold sphereIntegral
     ring
   have hr' (t : ℝ) (ht : t ∈ Ioi (0:ℝ)) :
       t^(n-1)*sphereIntegral right t = shellWeight r s t * sphereFlux F t := by
@@ -271,8 +272,15 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
         ∑ i : Fin n, F (t • (w:E n)) i * w.val i := by
       funext w
       rw [norm_smul,Real.norm_eq_abs,abs_of_pos ht]
-      simp only [show ‖(w:E n)‖ = 1 from by simpa [mem_sphere,dist_zero_right] using w.property,
-        mul_one,PiLp.smul_apply,smul_eq_mul,← Finset.mul_sum]
+      simp only [show ‖(w:E n)‖ = 1 from by simpa only [mem_sphere,dist_zero_right] using w.property,
+        mul_one,PiLp.smul_apply,smul_eq_mul]
+      have hs : ∑ i : Fin n, (t * (w:E n) i) * F (t • (w:E n)) i =
+          t * ∑ i : Fin n, F (t • (w:E n)) i * (w:E n) i := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      rw [hs]
       ring
     rw [he,integral_const_mul]
     ring
