@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -75,7 +75,7 @@ theorem H.upper [Fintype J] (j : R → J) : H j ≤ log (mass J) := by
   rw [hlog] at hs
   unfold H
   apply le_of_mul_le_mul_left _ (mass_pos R)
-  rw [mul_sub,mass_avg]
+  rw [mul_sub,Fintype.card_mul_expect]
   unfold mass at *
   linarith
 
@@ -96,8 +96,8 @@ theorem H.chain [Fintype I] (j : R → J) (f : R → I) :
   have hl : (∑ i, portion (fun w ↦ f w = i) * avg (logCount (piece f i j))) =
       avg (logCount j) - avg (surprise f j) := by
     apply mul_left_cancel₀ (mass_pos R).ne'
-    rw [mul_sum,mul_sub,mass_avg,mass_avg]
-    simp_rw [← mul_assoc,mass_portion,mass_avg]
+    rw [mul_sum,mul_sub,Fintype.card_mul_expect,Fintype.card_mul_expect]
+    simp_rw [← mul_assoc,mass_portion,Fintype.card_mul_expect]
     exact sum_logCount f j
   have hc : (fun i ↦ log (mass {w // f w = i})) ∘ f = logCount f := by
     funext w

@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.BinaryMultiplyingChannel.Protocol
+public import TruthMines.Results.BinaryMultiplyingChannel.Statement
+public import TruthMines.Results.BinaryMultiplyingChannel.Average
 
 /-!
 # Sending side information through a code for uniform inputs

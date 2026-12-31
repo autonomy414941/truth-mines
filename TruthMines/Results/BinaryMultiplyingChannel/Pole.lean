@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Pole
 
-open Finset
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset
 open scoped Classical
 
 abbrev Stamp (P R : Type) := P ⊕ Bool × R

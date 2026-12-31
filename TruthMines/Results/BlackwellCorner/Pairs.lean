@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 namespace Pairs
@@ -93,11 +93,11 @@ theorem single (P : Point) :
   have hp := mass_pos M
   refine (ask P single_joint query Option.isSome Sum.isLeft (fun _ ↦ rfl)).mono le_rfl ?_ ?_
   · apply le_of_mul_le_mul_left _ (mass_pos (Single M))
-    rw [mass_avg,single_size,ahead,show (2 * mass M + 1) * 2 * (ent (mass M) 1 / (2 * mass M + 1))
+    rw [Fintype.card_mul_expect,single_size,ahead,show (2 * mass M + 1) * 2 * (ent (mass M) 1 / (2 * mass M + 1))
       = 2 * ent (mass M) 1 by field_simp]
     exact forward
   · apply le_of_mul_le_mul_left _ (mass_pos (Single M))
-    rw [mass_avg,single_size,back,show (2 * mass M + 1) * 2 * (2*mass M / (2*mass M+1) * log 2)
+    rw [Fintype.card_mul_expect,single_size,back,show (2 * mass M + 1) * 2 * (2*mass M / (2*mass M+1) * log 2)
       = 2 * mass M * (2 * log 2) by field_simp]
     exact reverse
 

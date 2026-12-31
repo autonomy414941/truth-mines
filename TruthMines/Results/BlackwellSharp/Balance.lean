@@ -18,7 +18,8 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ln2_pos)
 open scoped Classical
 
 def boost (q β x : ℝ) := β*q/(1+q*x)
@@ -82,7 +83,7 @@ theorem balance_reverse (hq : 0 < q) (hb : 0 < β) (hx : 0 < x) (hp : 0 < p)
     field_simp
     ring
   rw [h₀,he]
-  have := log2pos
+  have := ln2_pos
   linarith [show 0 < p*β*x^2*log 2 by positivity]
 
 theorem achieved_square {d : ℝ} (h : Scheme q β d)

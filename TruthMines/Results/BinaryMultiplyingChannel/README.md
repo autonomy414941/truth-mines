@@ -14,10 +14,10 @@ $$
 \Pr[\text{either decoder errs}]\le\varepsilon.
 $$
 
-[Protocol.lean](Protocol.lean) defines `Talk` by induction on $k$. At
+[Core BinaryMultiplyingChannel](../../Core/InformationTheory/BinaryMultiplyingChannel.lean) defines `Talk` by induction on $k$. At
 each node the inputs depend only on the respective messages. The AND
-selects the next node. At a leaf each terminal decodes locally. `Code`
-averages the joint error indicator over both messages.
+selects the next node. At a leaf each terminal decodes locally. [Statement.lean](Statement.lean) defines `Code`
+using the joint error indicator over both messages.
 
 ## Comparison
 
@@ -152,7 +152,7 @@ lengths for all sufficiently large message sizes.
 
 | Step | Lean files |
 | --- | --- |
-| Operational rates and compression | [Protocol](Protocol.lean), [Binning](Binning.lean), [Conditional](Conditional.lean), [Rates](Rates.lean) |
+| Operational rates and compression | [Statement](Statement.lean), [Binning](Binning.lean), [Conditional](Conditional.lean), [Rates](Rates.lean) |
 | Credit and independent inputs | [Exchange](Exchange.lean), [Rectangle](Rectangle.lean) |
 | Conditional subblocks and queries | [Padding](Padding.lean), [Selection](Selection.lean), [Partition](Partition.lean), [Moves](Moves.lean), [Accounting](Accounting.lean) |
 | Reordering with private labels | [Labels](Labels.lean), [Cover](Cover.lean), [Rearrange](Rearrange.lean), [Grouping](Grouping.lean), [GroupedRate](GroupedRate.lean) |

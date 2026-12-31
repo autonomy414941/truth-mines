@@ -29,8 +29,8 @@ private theorem finite_upper {r : ℝ} (h : r ∈ rates) : r ≤ zeroErrorCapaci
   obtain ⟨l,a,hl,ha,hr,hx⟩ := h
   have he : Realized (r / log 2) := by
     refine ⟨l,a,hl,ha,?_,hx⟩
-    rwa [mul_right_comm,div_mul_cancel₀ _ log_two.ne']
-  apply (div_le_iff₀ log_two).mp
+    rwa [mul_right_comm,div_mul_cancel₀ _ ln2_pos.ne']
+  apply (div_le_iff₀ ln2_pos).mp
   exact le_csSup (s := {r | ZeroErrorAchievable r})
     (show BddAbove {r | ZeroErrorAchievable r} from ⟨0.623,fun _ h ↦ ZeroErrorAchievable.le h⟩)
     he.achievable
@@ -48,7 +48,7 @@ theorem best_upper : best ≤ zeroErrorCapacity * log 2 :=
 
 theorem best_le : best ≤ log 2 :=
   best_upper.trans (by
-    linarith only [mul_le_mul_of_nonneg_right zeroErrorCapacity_le log_two.le,log_two])
+    linarith only [mul_le_mul_of_nonneg_right zeroErrorCapacity_le ln2_pos.le,ln2_pos])
 
 theorem code_bound {A : Type} [Fintype A] [Nonempty A] {l : ℕ} (hl : 0 < l)
     (hx : Exact A l) : log (Fintype.card A) ≤ best*l := by

@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.BlackwellConverse.Paths
-public import TruthMines.Results.BlackwellCorner.Rates
 
 /-!
 # Support lines by one-sided input prediction

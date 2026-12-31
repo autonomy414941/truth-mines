@@ -7,7 +7,7 @@ Let F(d) be the supremal forward rate when the reverse rate is at least 1−d, b
     lim    F(d) ln ln(1/d) / (d ln(1/d)) = 1.
     d ↓ 0
 
-`boundary` uses the existing operational closure [ZeroErrorPair](../BlackwellShannon/Statement.lean), converting nats to bits. Every lower bound uses the same [Talk](../BinaryMultiplyingChannel/Protocol.lean) tree as the converse.
+`boundary` uses the existing operational closure [ZeroErrorPair](../../Core/InformationTheory/BinaryMultiplyingChannel/RateDefinitions.lean), converting nats to bits. Every lower bound uses the same [Talk](../../Core/InformationTheory/BinaryMultiplyingChannel.lean) tree as the converse.
 
 ## Context and consequences
 

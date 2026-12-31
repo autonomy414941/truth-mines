@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellConverse.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 public import TruthMines.Results.BlackwellConverse.Success
 public import TruthMines.Results.BlackwellConverse.Certificate
 public import Mathlib.Analysis.Complex.ExponentialBounds
@@ -49,18 +50,6 @@ theorem blackwell_exponential_converse {A B : Type} [Fintype A] [Fintype B]
     mul_le_mul_of_nonneg_left hγ' (mul_nonneg hn (sq_nonneg γ)),
     mul_nonneg hn (sq_nonneg γ)]
 
-private theorem zero_achievable : SymmetricAchievable 0 := by
-  intro ε hε n
-  let x : Fin 1 → Word Bool n := fun _ _ ↦ false
-  have ht := (talk_word n x x).post (fun _ _ ↦ (0 : Fin 1)) (fun _ _ ↦ (0 : Fin 1))
-  have hz : (0 - ε) * n * log 2 ≤ log (↑(1 : ℕ)) := by
-    simp only [Nat.cast_one, log_one, zero_sub, neg_mul, neg_nonpos]
-    exact mul_nonneg (by positivity) (log_pos (by norm_num)).le
-  refine ⟨n, 1, 1, le_rfl, Nat.one_pos, Nat.one_pos, hz, hz, _, _, ht, ?_⟩
-  have h (a b : Fin 1) : ind (0 ≠ b ∨ 0 ≠ a) = 0 :=
-    ind_false (not_or.mpr ⟨not_not.mpr (Subsingleton.elim ..), not_not.mpr (Subsingleton.elim ..)⟩)
-  simpa only [error, h, avg_const] using hε.le
-
 theorem SymmetricAchievable.le {r : ℝ} (hr : SymmetricAchievable r) : r ≤ 0.639083 := by
   by_contra! h
   let γ := min ((r - 0.639083)/2) (1/2)
@@ -87,6 +76,6 @@ theorem SymmetricAchievable.le {r : ℝ} (hr : SymmetricAchievable r) : r ≤ 0.
 
 /-- Blackwell's symmetric capacity is at most 0.639083 bits per use. -/
 theorem symmetricCapacity_le : symmetricCapacity ≤ 0.639083 := by
-  exact csSup_le ⟨0, zero_achievable⟩ (fun _ hr ↦ SymmetricAchievable.le hr)
+  exact csSup_le ⟨0, SymmetricAchievable.zero⟩ (fun _ hr ↦ SymmetricAchievable.le hr)
 
 end TruthMines.BMC

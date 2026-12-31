@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.BlackwellCorner.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Topology.Order.Basic
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Statement: Exact second-order asymptotics of Blackwell's multiplying channel
@@ -15,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Real
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner
 
 /-- Supremal forward rate in nats per channel use, at a reverse
 rate of at least 1−d bits per use. -/

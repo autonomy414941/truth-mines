@@ -65,8 +65,9 @@ theorem message_log (m : ℕ) :
   have hh := Nat.cast_le (α := ℝ) |>.mpr (messages m)
   push_cast at hh
   have he := log_le_log (by positivity) hh
-  rw [log_mul (by positivity) (by positivity),log_mul (by positivity) (by positivity),
-    log_pow,log_pow] at he
+  have hcard : 0 < (Fintype.card (Source m) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  rw [log_mul (by positivity) (mul_ne_zero (pow_ne_zero _ (by norm_num)) hcard.ne'),
+    log_mul (by positivity) hcard.ne', log_pow, log_pow] at he
   push_cast at he
   linarith only [he]
 

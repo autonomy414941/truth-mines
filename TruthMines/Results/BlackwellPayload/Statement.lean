@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackwellPerfect.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Statement: A cubic lower bound for symmetric zero-error feedback capacity
@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellPayload
 
-open Real TruthMines.BMC
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- Every rate strictly below log₂ α is available with fixed-length
 zero-error feedback, where α is the positive root of α³=α+2. -/

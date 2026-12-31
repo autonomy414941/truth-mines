@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -53,7 +53,8 @@ private theorem start_gain :
   have h₁ := Opening.left_info (U := Hub) (T := Thin) (D := Big) (K := Unit)
   have h₂ := Opening.right_info (U := Hub) (T := Thin) (D := Big) (K := Unit)
   unfold info at h₁ h₂
-  rw [← mass_avg,hm,← show opening = Opening.test by rfl] at h₁ h₂
+  rw [← Fintype.card_mul_expect,show (Fintype.card Root : ℝ) = 841 from hm,
+    ← show opening = Opening.test by rfl] at h₁ h₂
   norm_num [mass,Big,Thin,Hub] at h₁ h₂
   refine ⟨_,profitable,hg.mono ?_⟩
   rw [hc]

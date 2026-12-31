@@ -16,6 +16,7 @@ noncomputable section
 namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ZeroErrorPair)
 open scoped Classical
 theorem lower {c : ℝ} (hc : 0 < c) (hc' : c < 1) :
     ∀ᶠ u : ℝ in atTop, ∃ a : ℝ, ZeroErrorPair a ((1-exp (-u))*log 2) ∧

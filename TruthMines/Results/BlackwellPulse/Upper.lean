@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ZeroErrorPair)
 open scoped Classical
 open scoped Topology
 

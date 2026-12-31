@@ -18,6 +18,8 @@ provides a separate gain.
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+
 namespace TruthMines.BMC
 
 private theorem combine {m h l f v j c b : ℝ} (hm : 0 < m) (hl : 0 < l)

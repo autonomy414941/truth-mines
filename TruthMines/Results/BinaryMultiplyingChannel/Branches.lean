@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset
 open scoped Classical
 
 variable {Ω Γ X Y A B : Type} {x : Ω → X} {y : Ω → Y}
@@ -26,15 +26,6 @@ def branchEquiv {P : Ω → Prop} (e : Γ → Ω) (he : Function.Injective e)
   Equiv.ofBijective (fun v ↦ ⟨e v, hp v⟩)
     ⟨fun _ _ h ↦ he (congrArg Subtype.val h), fun w ↦
       (hs w.val w.property).imp (fun _ q ↦ Subtype.ext q)⟩
-
-@[simp] theorem mass_prod (X Y : Type) [Fintype X] [Fintype Y] :
-    mass (X × Y) = mass X * mass Y := by simp [mass]
-
-@[simp] theorem mass_sum (X Y : Type) [Fintype X] [Fintype Y] :
-    mass (X ⊕ Y) = mass X + mass Y := by simp [mass]
-
-theorem mass_equiv [Fintype Ω] [Fintype Γ] (e : Ω ≃ Γ) : mass Ω = mass Γ :=
-  congrArg _ (Fintype.card_congr e)
 
 variable [Fintype Ω] [Fintype X] [Fintype Y]
 
