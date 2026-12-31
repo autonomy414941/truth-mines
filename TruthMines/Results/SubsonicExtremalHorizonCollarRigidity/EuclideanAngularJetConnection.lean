@@ -192,6 +192,6 @@ theorem euclideanConnection_flat_refined {Ω : ℝ} {g : MetricField} {m : ℕ}
   refine hSum.congr_on hO fun x _ => ?_
   unfold christoffel5 Coordinate.christoffel
   simp only [mul_sub, mul_add]
-  
+
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
