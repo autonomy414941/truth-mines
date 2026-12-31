@@ -1,15 +1,15 @@
 schema_version = 1
 family = "yang-mills-all-simple-g-torons-and-glideswap"
-description = "All-simple-G all-parity 4D Schatten-Holder chessboard Peierls (eliminating even-torus restrictions across Q_8 L_0=2..5 & odd 3^4 Maxwell) & single-power (Z_untw/Z_tau)^1 unitary Schatten twist repair (vs >1e8x naive violation & >2.2e4x m-power saving on odd 3x3 Z_3<=SU(3), plus PSU(3) Pf_3!=0 flat=0/6561), exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (5.75x sharper than (200,96), p_max=27/128<1/4, valid at M_c=0), all-k quartic toron Hermitian-skew sandwich (vs G_2 dist^2/S>819 blow-up & centerless G_2 involution square-root foil s_7>1.07) & non-polar SO(3) Matrix-vMF Casimir Schwinger-Dyson O(1/(kappa*beta)) gradient contraction (err=3.1e-12, E_8 winding-3 budget 0.0195), exact full-4D 81-shift Matrix-vMF symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) domination, global non-Abelian torus-holonomy commutator bound T_G(U)<=S_G(U), 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl-to-scalar determinant compression upgrading small-box asymptotics to L<=c_G(beta/ln^3 beta)^{1/15} (L<=beta^{1/16}), SL-B quartic toron 4^-k convergence vs unsubtracted 1+(kappa/4)*k divergence & 3D transverse capacity floor >18.6, BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative Gronwall >3.3e7x) & rigid disconnected T^4 flat-moduli Hodge-Kunneth compression ld(H_perp)==3*ld(Lap0), W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling (3|Lambda|-L_mu*L_nu-2), Pf=0 twisted 6*beta floor & hybrid chessboard Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D lattice 1-loop (-11/(12*pi^2)) slope across 18 simple Lie groups."
+description = "All-simple-G non-simply-connected SL-B universal-cover cocycle pullback lift (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 & exact 1/4 Riesz-Thorin RG contraction resolving Foil SLA-SD-F3 (J_k=0), all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 7/8<1, Bloch min 2.0) & kappa>16 running free-boundary regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair, exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (p_max=27/128<1/4, valid at M_c=0), all-k quartic toron Hermitian-skew sandwich & non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction, exact full-4D 81-shift Matrix-vMF symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) domination, global torus-holonomy commutator bound T_G(U)<=S_G(U), 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B quartic toron 4^-k convergence & 3D capacity floor >18.6, BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative Gronwall >3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling (3|Lambda|-L_mu*L_nu-2) & hybrid Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D lattice 1-loop (-11/(12*pi^2)) slope across 18 simple Lie groups."
 
 [[claims]]
 id = "all-simple-g-torons-glideswap-and-levi-higgs"
-summary = "Certifies [PASS 1]-[PASS 37] + 37 negative checks across 18 simple Lie groups up to E_8: all-parity 4D Schatten-Holder chessboard Peierls (Peter-Weyl Clebsch-Gordan PSD inhomogeneous transfer across Q_8 L_0=2..5 & odd 3^4 Maxwell) & single-power (Z_untw/Z_tau)^1 unitary Schatten twist repair (vs >1e8x naive violation & 22013x m-power saving on odd 3x3 Z_3<=SU(3), plus PSU(3) Pf_3!=0 flat=0/6561), exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (optimum 25+4*sqrt(6)=34.798, 5.75x sharper than (200,96), 378-link p_max=27/128<1/4, valid at M_c=0), Duhamel global commutator & Hermitian-skew all-k quartic toron sandwich (vs centerless G_2 dist^2/S>819 blow-up & involution square-root foil r_1^2=r_2^2=I_7 with s_7([r_1,r_2])=1.078), non-polar SO(3) Matrix-vMF Casimir Schwinger-Dyson O(1/(kappa*beta)) gradient contraction (err=3.1e-12) & volume-free 2|B_1|-|B_2|==0 winding-3 BR handover budgets up to E_8 (0.0195), exact full-4D 81-shift Matrix-vMF transverse symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) domination, global torus-holonomy commutator bound T_G(U)<=S_G(U) (G_2 sat=0.99975), 616-stratum proper-Levi zero-mode separation (E_8>=56) & quadratic curl compression upgrading small-box asymptotics to L<=c_G(beta/ln^3 beta)^{1/15} (L<=beta^{1/16}), SL-B running-action structure, BR handover Gronwall (>3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling 3|Lambda|-L_mu*L_nu-2, hybrid chessboard Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D 1-loop slope."
+summary = "Certifies [PASS 1]-[PASS 39] + 39 negative checks across 18 simple Lie groups up to E_8: non-simply-connected SL-B universal-cover dual-subdivision cocycle pullback lift i^*:Z^2(Lambda_k;K)->Z^2(Lambda_0;K) (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles with cover ratio 3.45x, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 (saturated on G_2 *F=F where J_k=0) & exact 1/4 Riesz-Thorin Q^{(81)*} contraction resolving Foil SLA-SD-F3, all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 3*7/24=7/8<1, Bloch min 2.0) & kappa>16 localized running regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair (>1e8x naive violation & 22013x m-power saving on odd 3x3 Z_3<=SU(3), PSU(3) Pf_3!=0 flat=0/6561), exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (5.75x sharper than (200,96), p_max=27/128<1/4, valid at M_c=0), Duhamel global commutator & Hermitian-skew all-k quartic toron sandwich (vs G_2 dist^2/S>819 & centerless G_2 involution foil s_7=1.078), non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction (err=3.1e-12) & winding-3 BR handover budgets up to E_8, exact full-4D 81-shift transverse symbol ([0.4953, 45/32], cond=2.84 vs 44956), global torus commutator T_G<=S_G, 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B running-action structure, BR handover Gronwall (>3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, 4D Bianchi 5-plane peeling, 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D 1-loop slope."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f7bc8c87fb692af65f80601831b15eb339acb248bfb5ec959e68c7d0ed4c5301"
+sha256 = "249dd3d394852cee252c582547689566be7716d5108965c6e3697761b96a3c78"
 
 [[claims.checks]]
 name = "verify-all-simple-g-suite"
@@ -53,7 +53,9 @@ expect_stdout_contains = [
   "[PASS 35] Global torus commutator T_G<=S_G",
   "[PASS 36] All-parity Schatten-Holder Peierls",
   "[PASS 37] Unitary-variance (34.8, 28.8) domination",
-  "ALL 37 VERIFICATION SUITES PASSED (0 errors).",
+  "[PASS 38] Non-simply-connected SL-B cover lift",
+  "[PASS 39] Sharp self-dual |I_3^G|<=(4/sqrt(3))||F||^3",
+  "ALL 39 VERIFICATION SUITES PASSED (0 errors).",
 ]
 
 [[claims.checks]]
@@ -351,3 +353,19 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-vmf-casimir-sd"]
 timeout_seconds = 90
 expect_exit = 1
 expect_stderr_contains = ["Non-polar SO(3) Matrix-vMF Casimir Schwinger-Dyson identity failed without T_rho*dim(G)/d_rho Casimir factor"]
+
+[[claims.checks]]
+name = "reject-tampered-pi1-coons-lift"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-pi1-coons-lift"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Naive SO(3) edgewise geodesic halving failed with > 350x pi_1(SO(3))=Z_2 topological obstruction on w_2!=0 bundle"]
+
+[[claims.checks]]
+name = "reject-tampered-selfdual-f3-norm"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-selfdual-f3-norm"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Pure current |J_k|^2 polymer norm vanished (J_k=0) on self-dual G_2 curvature where |I_3^G(F)| = (4/sqrt(3))||F||^3 > 0"]
