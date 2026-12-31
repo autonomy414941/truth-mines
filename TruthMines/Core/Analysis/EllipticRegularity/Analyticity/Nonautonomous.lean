@@ -47,12 +47,14 @@ theorem nonautonomous_semilinear_laplace_analyticAt
     exact ((hF (A q) hq).comp (A.analyticAt q)).prod analyticAt_const
   have harg (x:X) (hx:x∈U) : A (v x,fderiv ℝ v x)=(x,u x,fderiv ℝ u x) := by
     have hd := ((hu.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)).fderiv_prodMk differentiableAt_id
+    simp only [id_eq] at hd
     unfold v
     rw [hd]
     simp [A,R,L,S,D]
   have hvr (x:X) (hx:x∈U) : (v x,fderiv ℝ v x)∈W := by
     change A _∈V
-    rwa [harg]
+    rw [harg x hx]
+    exact hRange x hx
   have hve (x:X) (hx:x∈U) : (Δ v) x=G (v x,fderiv ℝ v x) := by
     have hvc : ContDiffAt ℝ 2 v x := (hv.contDiffAt (hU.mem_nhds hx)).of_le (by simp)
     have hl := hvc.laplacian_CLM_comp_left (l:=L)
@@ -62,7 +64,8 @@ theorem nonautonomous_semilinear_laplace_analyticAt
     rw [hvl] at hl
     rw [hvr'] at hr
     have hz : (Δ (fun x:X=>x)) x=0 := by
-      rw [laplace_along contDiff_id]
+      have hs : ContDiff ℝ ∞ (fun x:X=>x) := contDiff_id
+      rw [laplace_along hs]
       have hh (i:Fin d) : along (EuclideanSpace.basisFun (Fin d) ℝ i) (fun x:X=>x)=
           fun _ : X=>EuclideanSpace.basisFun (Fin d) ℝ i := by
         funext y
@@ -71,7 +74,7 @@ theorem nonautonomous_semilinear_laplace_analyticAt
       simp [along]
     rw [hz] at hr
     change (Δ v) x=(F (A (v x,fderiv ℝ v x)),0)
-    rw [harg]
+    rw [harg x hx]
     exact Prod.ext (hl.symm.trans (hEq x hx)) hr.symm
   have ha := autonomous_semilinear_laplace_analyticAt hU hv hg hvr hve hp
   exact (L.analyticAt (v p)).comp ha
