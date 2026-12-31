@@ -159,7 +159,7 @@ theorem ref_inv_form_cont {ν : ℝ} (hν : 0<ν) (hν1 : ν<1)
       (fun x hx => (reference_det_neg hν hν1 hx).ne) i j).mul (hp i)).mul (hq j)
   exact hs.continuousOn
 
-private theorem F_ref_pos {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈ringRegular) :
+theorem F_ref_pos {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈ringRegular) :
     0<F ν (ringXi x) := by
   rw [F_raw]
   exact div_pos ((sq_pos_of_pos (sub_pos.mpr hν1)).trans_le (ring_fx_bounds hν hx).1) (by positivity)
