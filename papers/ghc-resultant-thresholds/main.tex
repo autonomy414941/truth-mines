@@ -1,0 +1,753 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Resultant thresholds and primitive coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Resultant thresholds and coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\On}{\mathcal O}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\lct}{\operatorname{lct}}
+\newcommand{\Tr}{\operatorname{tr}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Resultant thresholds\\[4pt]and primitive coniveau}\\[8pt]
+{\small 31 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+Let $X$ be a smooth projective complex $n$-fold and
+$2c\le n\le 4c+3$, $c\ge1$. In every sufficiently high
+power of a given ample system there is one reduced hypersurface
+of minimal exponent at least $c$ whose restriction detects the
+entire primitive part of $N^cH^n(X,\Q)$. A larger exponent is
+impossible if this part has a type $(c,n-c)$.
+We prove a log canonical threshold estimate for the reduced
+image of a general map, including fibers with a point of
+embedding dimension two and local length three. The latter
+estimate uses a weighted family of three-row minors and a
+determinant integral. It also gives log canonical projection
+pairs in projective space for sufficiently positive embeddings
+of smooth varieties of dimension at most six.
+\end{abstract}
+
+\section{A bound for detecting sections}
+Varieties are over $\C$. Let $X$ be smooth connected projective
+of dimension $n$, $A$ an ample line bundle and $L$ cup product
+with $c_1(A)$. Write $H^j$ for rational Betti cohomology,
+$P^n=\ker(L:H^n(X)\to H^{n+2}(X))$,
+$N^c$ for geometric coniveau and $M^c$ for the maximal rational
+sub-Hodge structure with both indices at least $c$.
+Set $P_N^c=P^n\cap N^cH^n(X)$ and $P_M^c=P^n\cap M^cH^n(X)$.
+For a hypersurface $Y$, write $\widetilde\alpha_Y$ for its
+minimal exponent, the minimum over its germs with the smooth
+value $+\infty$.
+
+\begin{thm}\label{th:sec}
+Suppose $c\ge1$ and $2c\le n\le4c+3$.
+For every sufficiently large integer $d$ there is a reduced
+$Y\in |A^d|$, integral for $n>2$, such that
+\[
+  \widetilde\alpha_Y\ge c,\qquad
+  \rho_Y:P_N^c\longrightarrow H^n(\widetilde Y)
+                                      \quad\text{is injective}.
+\]
+Here $\rho_Y$ denotes restriction to $Y$ followed by pullback
+to any projective resolution. The sections can simultaneously
+satisfy all conclusions of \cite[Theorem 1.1]{Quad}.
+If $(P_N^c)^{c,n-c}\ne0$, the maximum minimal exponent of a
+section detecting $P_N^c$ in that system equals $c$.
+\end{thm}
+
+Thus a single section can attain the geometric lower bound
+for detection while its primitive image comes entirely from
+$P_M^c$. The latter assertion and the strict upper bound are
+consequences of \cite[Theorem 1.2]{Quad}, which applies the
+two Hodge number statements of Friedman--Laza \cite{FL}.
+If $\widetilde\alpha_Y>c$, only the part in $P_M^{c+1}$ can
+contribute, so the $(c,n-c)$ piece restricts to zero.
+This addresses a singularity constraint in Beilinson's
+question \cite[Section 1]{Bei}. Equality of $N^c$ with $M^c$
+is not assumed.
+
+We obtain a second consequence of the local calculation.
+Here $\lct(\mathcal I)$ is the log canonical threshold on
+a smooth ambient space of an ideal sheaf $\mathcal I$.
+
+\begin{cor}\label{cor:project}
+Let $Z$ be smooth connected projective of dimension $a>0$,
+$c\ge1$, $a\le3c+3$. Embed $Z$ by a sufficiently high power
+of any ample line bundle. For the reduced image $W$ of a
+general linear projection to $\PP^{a+c}$ one has
+\[
+                           \lct(\mathcal I_W)=c .
+\]
+In particular for $c=1$, $a\le6$ the pair
+$(\PP^{a+1}, W)$ is log canonical.
+\end{cor}
+
+For comparison, Doherty \cite[Main Theorem]{Doh} proves
+semi-log canonicity for generic projection hypersurfaces
+from dimension at most five under an explicit positivity
+condition, using work of Roberts. His Corollary 4.7 supplies
+a genuine obstruction in high dimension. We make no assertion
+about arbitrary dimensions or an effective embedding degree.
+
+\section{The two local estimates}
+For generators $g_i$ of an ideal $I$ write
+$\|I\|^2=\sum |g_i|^2$ using any fixed finite generating list.
+We use the local integrability criterion
+\[
+          \lct_x(I)\ge b\quad\Longleftrightarrow\quad
+        \|I\|^{-2\lambda}\ \text{is locally integrable at }x
+                         \text{ for all }0<\lambda<b .
+\]
+It follows at once by change of variables on a log resolution.
+It also shows that a product of ideals in disjoint sets of
+variables has threshold at least the minimum of the individual
+thresholds. A subideal gives a lower bound for the threshold
+of the ideal containing it.
+
+\subsection{Curvilinear fibers}
+Let $P$ be a monic polynomial of degree $k\ge1$ in $z$, and
+$F_1,\ldots,F_c$ polynomials of degrees $<k$, with all
+coefficients free. On this parameter space let $J_{k,c}$ be
+the ideal of maximal minors of the homomorphism
+\[
+     \mathcal A^c\longrightarrow\mathcal A,\qquad
+         (h_i)\longmapsto \sum F_i h_i,\qquad
+              \mathcal A=\On[z]/P
+\]
+of free modules over the coefficient ring. This is the zeroth
+Fitting ideal of the common zero algebra and vanishes precisely
+on the common-root locus. This univariate resultant model is
+closely related to the compactification of Hu--Lin--Shao
+\cite[Lemma 5.9 and Theorems 5.11--5.13]{HLS} by successive
+common-factor blowups. We include a local threshold proof.
+
+\begin{lem}\label{lem:uni}
+At every point $\lct(J_{k,c})\ge c$ locally. The same holds
+on setting the next-to-leading coefficient of $P$ to zero.
+\end{lem}
+\begin{proof}
+The last assertion follows by translating the variable, which
+splits off that coefficient as a smooth parameter and changes
+the module bases invertibly. For $k=1$ the ideal is a coordinate
+ideal of codimension $c$. Induct on $k$ and blow up the smooth
+center $F_1=\cdots=F_c=0$ of codimension $kc$. In a chart write
+$F_i=t F'_i$, normalizing one coefficient of $F'_1$ to one
+after relabeling. The total transform is $t^k$ times the
+minor ideal for $(P,F'_1,\ldots,F'_c)$, independent of $t$.
+The Jacobian has order $kc-1$, enough for every $\lambda<c$.
+
+At a point of this chart take the distinct roots of $F'_1$
+common to the list. Near each root factor out its local monic
+factor $P_\nu$ of degree $r_\nu$ by analytic preparation,
+using the full multiplicity in $F'_1$. The sum of the
+$r_\nu$ is at most $k-1$. In the corresponding factor of
+the common zero algebra divide $P,F'_2,\dots,F'_c$ by
+$P_\nu$ and retain their remainders. These give precisely
+the smaller models $J_{r_\nu,c}$. Indeed the finite algebra
+is the direct sum of these local algebras after analytic
+localization at the parameter point. This follows equally
+by separating the roots of the monic $P$ into disjoint
+small discs, then using division by $P_\nu$ in each disc.
+Fitting ideals of direct sums multiply.
+
+All the local monic coefficients and all the remainder
+coefficients so obtained are independent local parameters.
+For $F'_1$, the differential giving the local factors is
+restriction of polynomial variations modulo the powers
+$(z-z_\nu)^{r_\nu}$, followed by division by units.
+It is onto by interpolation, with the scaling direction
+in its kernel, so normalization of one coefficient is
+harmless. With these factors fixed, independent variations
+of $P,F'_2,\ldots,F'_c$ of degree $<k$ give all the
+remainders by the same interpolation. Thus we have a product
+in independent coordinates. The induction and the Jacobian
+estimate apply, also when the common-root list is empty.
+\end{proof}
+
+\subsection{The length-three point of embedding dimension two}
+Let $u,v$ be variables. In the following family use seven
+independent parameters $a,b,f,g,p,q,r$:
+\begin{equation}\label{eq:model}
+ u^2=a u+b v+p,\qquad uv=q,\qquad v^2=f u+g v+r .
+\end{equation}
+Add $c-1$ independent affine linear equations $H_j=0$ in $u,v$.
+The origin in parameter space has common zero algebra
+$\C[u,v]/(u,v)^2$. The omission of the linear part in the
+middle equation is a choice of translation of $u,v$.
+
+\begin{lem}\label{lem:two}
+The reduced locus in this parameter space where there is a
+common solution has ideal of log canonical threshold at least
+$c$ at the origin.
+\end{lem}
+
+\begin{proof}
+On the free module with ordered basis $1,u,v$, let $U,V$
+be the operators of multiplication by the variables followed
+by the substitutions in \eqref{eq:model}. They need not
+commute. Set
+\[
+    A_1=(UV-VU)u,\qquad A_2=(UV-VU)v.
+\]
+We identify an affine linear form with its column in this
+basis. Form the matrix of columns
+\begin{equation}\label{eq:columns}
+ A_i,\ UA_i,\ VA_i\quad(i=1,2),\qquad
+ H_j,\ UH_j,\ VH_j\quad(1\le j<c).
+\end{equation}
+At a common solution, evaluation is a common left
+eigenvector of the two operators and kills all columns.
+Thus every three-row minor belongs to the reduced ideal.
+
+\medskip\noindent
+\textbf{Weights for $c=1,2$.}
+Give $a,b,f,g$ weight one and $p,q,r$ weight two. When
+$c=2$, write $H=h+k u+l v$ and give its coefficients
+weights $8/3,5/3,5/3$ in this order. With $u,v$ of weight
+one, the two $A_i$ have weight three, and $U,V$ raise
+weights by one. A determinant has weight the sum of its
+column weights minus two, accounting for the basis.
+Use only the minors of weight at most eight, generating
+an ideal $I$. The sum of parameter weights is ten for
+$c=1$ and sixteen for $c=2$. Consequently it suffices to
+prove the local bound $c$ for $I$ away from the origin.
+Indeed on disjoint dyadic dilates of a compact weighted
+annulus the volume scales with exponent twice the weight
+sum, while $\|I\|^{-2\lambda}$ grows at most with exponent
+$16\lambda$. The geometric series converges for $\lambda<c$.
+
+These weights and the ideal of selected minors are preserved
+under invertible linear changes of $u,v$ followed by the
+translation restoring the middle equation. To see this, the
+quadratic substitution rule is a symmetric bilinear product
+on the two generators with values in the free module, extended
+by the identity element. After a linear change substitute the
+old rules in the new basis, then translate to remove the two
+mixed linear coefficients. They have weight one. The new
+operators are linear combinations of $U,V$ and scalar
+operators in the changed basis. The commutator is multiplied
+by the determinant of the linear change, kills $1$, and its
+two remaining columns change by an invertible constant
+matrix up to this factor and the basis change. Thus the
+columns of each weight transform by linear combinations of
+those and lower weights, with invertible inverse transformation.
+The basis determinant is constant and nonzero.
+
+\medskip\noindent
+\textbf{Chart 1. Some square has an independent linear term.}
+After a change as above, $b\ne0$. In fact if the linear
+part of the square of every linear form belongs to its
+own span, first test $u,v$, then $u+v,u-v$ in the centered
+basis. This forces $a=b=f=g=0$. Translation changes the
+linear part of a square only by a multiple of the form
+in question, after reverting to the corresponding vector
+coordinates.
+
+Eliminate $v=(u^2-a u-p)/b$ and put
+\[
+  P=u^3-a u^2-p u-bq,\qquad
+  R=v^2-fu-gv-r\pmod P .
+\]
+The three-dimensional free module is identified with
+$\On[u]/P$, in which $U$ is ordinary multiplication by $u$.
+Direct substitution gives $A_1=bR$, $A_2=-uR$.
+The parameters of $P$ and $R$ are independent: hold $b$
+fixed, vary $a,p,q$ for $P$ and $f,g,r$ for $R$ in the
+basis $1,u,v$. The coefficients of $H$, when present, are
+also independent. We show that $I$ contains $J_{3,c}$
+in these parameters.
+
+Write $R_j=U^jR$, $H_j'=U^j H$. The columns $R_0,R_1$
+are available from $A_1,A_2$ and $R_2$ from $UA_2$.
+The column $H'_2$ is available by
+\[
+             U^2H=a UH+b VH+p H+l A_1 .
+\]
+Indeed the discrepancy between $U^2$ and $aU+bV+p$
+vanishes on $1,u$ and equals $A_1$ on $v$. Thus the
+determinants of three $R$ columns, and of three $H'$
+columns, are available: the latter expands using
+$H,UH,VH$ and $H,UH,A_1$. All have weight at most eight
+in the selected list. We explain the mixed determinants
+when $c=2$. In a cubic algebra, the determinants
+\[
+          D_{ij;k}=\det(U^i D,U^j D,U^k E)
+\]
+are generated over the coefficient ring by $D_{01;k}$
+for $k=0,1,2$. Indeed
+\[
+ D_{i+1,j;k}+D_{i,j+1;k}+D_{ij;k+1}=(\Tr U)D_{ij;k}.
+\]
+First obtain $D_{02;k}$ using $(i,j)=(0,1)$, then
+$D_{12;k}$ using $(0,2)$, reducing powers $\ge3$ by
+the cubic. For $(D,E)=(R,H)$ we have all $D_{01;k}$
+by the displayed column formulas. For $(D,E)=(H,R)$
+we have $D_{01;0},D_{01;1},D_{02;1}$ from the selected
+minors. Apply the same trace identity at $(0,1;1)$ to
+recover $D_{01;2}$. The largest column weight sum needed
+in these mixed expansions is at most ten. This proves the
+claimed containment. Lemma~\ref{lem:uni} applies.
+
+\medskip\noindent
+\textbf{Chart 2. No linear terms in the three quadratics,
+nonzero constants.}
+At the point under consideration $a=b=f=g=0$, but the
+symmetric matrix of $p,q,r$ is nonzero. Diagonalize at
+the point so $p\ne0$ and $q=0$. If $r\ne0$, the columns
+$A_1,A_2,UA_2$ already span. Otherwise the first two
+equations have two simple solutions near
+$(\pm\sqrt p,0)$, giving two analytic branches on which
+to impose the remaining equations. No other solutions
+of the whole system can approach this fiber since the
+family of common roots is finite over the coefficients,
+by the reduction of all monomials to $1,u,v$.
+
+For $c=1$ the two remaining scalar conditions are
+independent, as seen by varying $f,r$. For $c=2$ and
+$h=k=0$ the two pairs of conditions are independent by
+also varying $h,k$. Hence the reduced ideal here is the
+product of the two transverse branch ideals. To check
+generation it suffices by Nakayama to check the quadratic
+terms on this normal slice, because the products of the
+independent linear terms form a basis of the ideal modulo
+the maximal ideal times it. Holding $p,l$ fixed when
+present, and varying $f,r,h,k$ as applicable, the columns
+on the slice modulo $A_1=-p v$ are
+\[
+   A_2=\binom{pf}{r},\quad UA_2=\binom{pr}{pf},\quad
+          H=\binom hk,\quad UH=\binom{pk}h .
+\]
+Use $A_1$ and each indicated pair
+\[
+ (A_2,UA_2),\qquad (A_2,H),\qquad (UA_2,H),\qquad (H,UH).
+\]
+For $c=1$ use the first only. For $c=2$ these four
+quadratics are independent and all determinants have
+weight at most eight. If $H$ vanishes at exactly one
+of the two roots, the second and fourth determinants have
+independent linear terms by the same formulas. If $H$
+vanishes at neither, the fourth is a unit. This proves the
+threshold bound throughout this chart.
+
+\medskip\noindent
+\textbf{Chart 3. Only the last linear equation is nonzero.}
+Here $c=2$ and the seven first parameters vanish at the
+point. A nonzero constant term $h$ gives a unit from
+$H,UH,VH$. Otherwise we may assume $H=v$ at the point
+and normalize nearby to $H=v-\mu-\nu u$. Substitute
+$v=\mu+\nu u$ into \eqref{eq:model}. Write $P$ for the
+first monic quadratic moved to the left, and $F=uv-q$,
+$G=v^2-fu-gv-r$ modulo $P$. In the quotient of the
+free module by the column $H$, identified with
+$\On[u]/P$, one has
+\begin{align*}
+ UH&=-F, & VH&=-G+\nu F,\\
+ A_1&=(a-u)F+bG, & A_2&=-uG+(v-g)F .
+\end{align*}
+The four columns therefore generate $F,G,uF,uG$ over
+the coefficient ring. Their pairwise determinants with
+$H$ are all selected, so $I$ contains the univariate
+minor ideal $J_{2,2}$. The coefficients of $P,F,G$
+are independent local parameters by varying
+$a,p,\mu,q,f,r$ at this point. Again use
+Lemma~\ref{lem:uni}. This completes the weighted annulus
+argument.
+
+\medskip\noindent
+\textbf{Adding the remaining equations.}
+Starting with the full matrix in \eqref{eq:columns} for
+$c=2$, append just the free column $H_j$ for each further
+affine equation. Let $D$ denote the old matrix and
+$B=DD^*$, where $*$ is conjugate transpose. The squared
+norm of the maximal minors is $\det B$ by Cauchy--Binet.
+Suppose its threshold is at least $c-1$ with $c\ge3$.
+After adjoining a free column $w\in\C^3$ this squared
+norm becomes
+\[
+       \det(B+ww^*)=\det B\,(1+w^*B^{-1}w)
+\]
+almost everywhere, since the old matrix has full generic
+rank. For $\lambda<c$ sufficiently close to $c$, take
+$t>\max(3,\lambda)$ sufficiently close to $\max(3,\lambda)$
+so that $\lambda(1-1/t)<c-1$. This is possible also for
+$c=3$ since $2\lambda/3<2$. By H\"older's inequality on
+a bounded ball and a linear change of variables,
+\[
+ \int_{\|w\|\le1}(1+w^*B^{-1}w)^{-\lambda}\,dw
+ \ \le\ C_{\lambda,t}
+  \left(\int_{\C^3}(1+w^*B^{-1}w)^{-t}\,dw\right)^{\lambda/t}
+ \ \le\ C'_{\lambda,t}(\det B)^{\lambda/t}.
+\]
+Here $dw$ is real volume and the last integral is finite
+for $t>3$. The remaining integral has exponent
+$\lambda(1-1/t)$ on the old squared norm, and is finite
+by induction. This proves Lemma~\ref{lem:two}.
+\end{proof}
+
+\section{From jets to independent coefficient blocks}
+Let $n=a+c$ with $a>0$. Locally in a smooth target with
+coordinates $x$ of dimension $n$ and an auxiliary smooth
+space with coordinates $z$ of dimension $a$, take $n$
+equations
+\begin{equation}\label{eq:G}
+                            G(x,z)=0 .
+\end{equation}
+The map in question is projection onto $x$.
+We apply the following argument to algebraic families
+with general parameter $\theta$ in a smooth parameter
+space, writing $G=G_\theta$. At a list of at most
+$\lfloor n/c\rfloor+1$ distinct points over the same $x$
+we require that parameter variations of $G$ prescribe
+independent jets through order five in the $z$ variables,
+including values. It suffices to have this surjectivity
+of the differential in local charts at the incidences
+being considered. One can allow disjoint auxiliary spaces
+and independent families for the several sources. Assume
+the projection is proper and the zero set is smooth of
+dimension $a$ for a general choice, as in both applications.
+
+\begin{prop}\label{prop:jet}
+If $n\le4c+3$, a general such projection is finite and the
+reduced image has ideal of local threshold at least $c$
+everywhere. At a point over which the preimages are specified,
+its local branches have the following models in mutually
+independent coordinate blocks up to smooth parameters:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item the common-root model of Lemma~\ref{lem:uni} with
+$1\le k\le4$, with the next-to-leading coefficient of $P$
+removed,
+\item the model of Lemma~\ref{lem:two}.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+At $b$ distinct preimages, the value equations alone give
+dimension bound $n+ba-bn=n-bc$ for the incidence for a
+general parameter. Hence fibers are finite, and properness
+gives finiteness. Let the nullity of $G_z$ be $r$ at a
+preimage. The extra cost of exact nullity $r$ is
+$r(c+r)$ by the rank formula. Thus $r\ge3$ is excluded
+since it requires $n\ge4c+9$. When $r=2$, eliminate
+$a-2$ variables using independent equations. The residual
+$c+2$ equations in two variables at fixed $x$ have vanishing
+first derivatives at the point. Their quadratic terms must
+span the three binary quadratics. Failure costs at least
+$c$ more by the rank formula and jet independence and
+would require $n\ge c+2(c+2)+c=4c+4$.
+
+When $r=1$, eliminate $a-1$ variables in the same way.
+The $c+1$ residual one-variable functions vanish to minimum
+order $k\ge2$. Requiring all of them to vanish through
+order $k-1$ at a specified point, including the value
+conditions on the eliminated equations, costs
+$(a-1)+k(c+1)$. Thus $k\ge5$ is excluded by
+$n<5(c+1)-1$. When $r=0$ the image is a smooth branch
+of codimension $c$, the case $k=1$. These arguments
+are on charts of nonzero minors: with the eliminating
+equations fixed, variations of the remaining equations
+in just the residual variables give arbitrary residual
+jets in the orders used.
+
+We detail the preparation and the submersion assertion,
+since a bound on fiber lengths alone would not justify
+the local thresholds. Fix $x,\theta$ at the point in
+question and use residual variables $w$ centered there.
+For one variable and minimum order $k$ an invertible
+analytic change of generators makes the vector of central
+equations $(w^k,0,\ldots,0)$. For two variables the
+quadratic spanning property makes the vector
+$(u^2,uv,v^2,0,\ldots,0)$ after such a change. Indeed
+expand in these three generators of the square of the
+maximal ideal and invert a coefficient minor which is a
+unit. Denote the central vector by $Q$.
+
+Locally in the parameters $(x,\theta)$ we can write the
+residual equations after this fixed change as
+\begin{equation}\label{eq:prep}
+                (1+M(w))\big(Q(w)+B(w)\big),
+\end{equation}
+with $M$ a small analytic matrix and $B$ a vector of
+polynomials of degrees $<k$ in the first case and
+$\le1$ in the second case. Here $M,B$ vanish at the
+central parameter. For a direct proof take the Banach
+algebra of power series with absolutely summable
+coefficients weighted by $\epsilon^{|\alpha|}$ on a
+small polydisc. Split each high monomial in each row
+as a multiple of the first eligible monomial among the
+nonzero entries of $Q$. Restrict $M$ to this closed
+coordinate subspace. Then
+\[
+                (\dot M,\dot B)\longmapsto \dot M Q+\dot B
+\]
+is a bounded linear isomorphism onto the vector of all
+series, with bounded inverse by monomial division.
+The analytic inverse function theorem gives
+\eqref{eq:prep}, depending analytically on parameters
+after shrinking. The input series depend analytically
+in this norm by convergence on a larger polydisc. The
+matrix factor is invertible as a germ. In particular
+the differential of $B$ is exactly low-degree truncation
+of the varied residual equations in the chosen generators.
+
+Translate the residual variables to remove the coefficient
+of $w^{k-1}$ in the first polynomial, or the two linear
+coefficients in the $uv$ equation, respectively. This
+gives the centered parameters of the two lemmas. In the
+first case there are $k(c+1)-1$ such parameters. In
+the second there are $3(c+2)-2=3c+4$. At the central
+parameter the differential onto these parameters from
+variations of $\theta$ is surjective, jointly over all
+preimages, by the jet hypothesis. Indeed multiplication
+by the fixed change of generators is invertible modulo
+the power of the maximal ideal used in the truncation.
+
+To see that the differential is onto also for $x$ varying
+with general $\theta$ fixed, consider the incidence with
+the preimages marked. In the one-variable chart with
+the same minimum order $k$, locally the marked root is
+unique: the monic polynomial must be the $k$-th power
+of its linear factor, and the other polynomials must
+vanish identically. In the centered chart this means all
+centered parameters vanish and the mark is the origin.
+For the two-variable chart, the vanishing derivatives
+of the centered middle equation force the mark to be
+$(0,0)$, and the remaining values and derivatives then
+give precisely vanishing of all centered parameters.
+The corresponding assertion for a smooth branch is
+ordinary implicit elimination. Thus the joint marked
+incidence is locally the smooth zero locus of these
+parameter blocks on $(x,\theta)$ with the marks recovered
+analytically. It is algebraic and locally closed on
+the original charts by the finite value, rank and
+jet conditions. Generic smoothness of the projection of
+the incidence to $\theta$ gives the asserted submersion
+in $x$: surjectivity onto the $\theta$ tangent directions
+on the joint zero locus, combined with surjectivity of
+the parameter variations onto the blocks, implies
+surjectivity of the $x$ derivative onto them. Only
+finitely many incidence types occur.
+
+The analytic inverse function theorem now gives independent
+blocks. The monic polynomial model and \eqref{eq:model}
+both have all roots tending to the marked point when
+the centered parameters tend to zero, by finiteness and
+their central fibers. Properness rules out further branches.
+The product of the local ideals from the two lemmas is
+contained in the reduced image ideal. Independence of
+coordinates and the two integrability estimates prove
+the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:project}]
+A general linear projection of the embedding is given by
+$n+1$ independent general sections of the high power,
+where $n=a+c$. They have no common zero by dimension.
+In a target affine chart with denominator section nonzero,
+the incidence has equations given by the $n$ numerators
+minus the affine coordinates times the denominator.
+For large powers the numerators give all the independent
+jets required in Proposition~\ref{prop:jet}, by uniform
+Serre vanishing on the Hilbert schemes of subschemes
+of bounded length. The source of the projection is $Z$
+itself. The proposition gives the lower bound, and at
+a smooth point of the reduced image the threshold is
+its codimension $c$. This proves equality.
+\end{proof}
+
+\section{Application to coniveau}
+\begin{proof}[Proof of Theorem~\ref{th:sec}]
+Use the support $W\subset X$ in \cite[Theorems 1.1--1.3]{One}
+with $a=n-c$, using the union there for $n=2c$.
+For $c=1,n>2$ use the degree-prescribed construction.
+We check the extra jet hypothesis. In those constructions
+the source is a simple rank-drop locus in $X\times T$
+of a general map from a trivial bundle to a sufficiently
+positive bundle. Its equations on any chart inverting
+a maximal nonzero minor are the $n$ residual entries of
+one column. Varying these entries while keeping the
+pivot rows and columns fixed prescribes arbitrary jets
+in the equations. At distinct points this can be done
+simultaneously, even when different pivot charts are
+used, by prescribing the original column jets independently.
+The bounded-length jet condition in \cite[Lemma 3.2]{One}
+can be increased from first to fifth order: for the
+one-parameter twist take it sufficiently large by uniform
+Serre vanishing. For the degree-prescribed construction
+of \cite[Section 4]{One}, take the preliminary power of the
+fixed very ample bundle large enough for these same jets,
+then choose the exceptional coefficients at least that
+large as in that proof. All later congruences and the
+two relatively prime slopes are unchanged in form.
+Thus Proposition~\ref{prop:jet} gives
+\begin{equation}\label{eq:lct}
+                         \lct(\mathcal I_W)=c .
+\end{equation}
+
+If $c=1$ the section $Y=W$ has minimal exponent at least
+one by the threshold formula for a reduced hypersurface.
+In dimension two use instead the nodal union in
+\cite[Section 2]{Quad}, where the exponent bound holds
+directly. For $c\ge2$, take a general member $Y$ through
+$W$ in $|A^d|$. Resolve the ideal of $W$ by a log resolution
+$\pi:X'\to X$ isomorphic off $W$, writing
+\[
+       \mathcal I_W\On_{X'}=\On_{X'}(-\sum m_i E_i),\qquad
+       K_{X'/X}=\sum b_i E_i .
+\]
+Take a principalization by centers in the inverse image of
+$W$ so every exceptional component has $m_i>0$.
+For $d$ large, global generation of $\mathcal I_W\otimes A^d$
+makes the transformed system base point free after
+subtracting $\sum m_i E_i$. Its general member is smooth
+and transverse to all strata by Bertini, and contains no
+exceptional component. Thus $\pi$ is a log resolution
+of $Y$ with the same exceptional multiplicities, and is
+an isomorphism away from $Y$. By Musta\c{t}\u{a}--Popa
+\cite[Corollary D]{MPV} and \eqref{eq:lct},
+\[
+          \widetilde\alpha_Y\ \ge\
+             \min_i \frac{b_i+1}{m_i}=c .
+\]
+The global argument ensures the estimate simultaneously
+at all points, avoiding an exchange of general and
+pointwise quantifiers. All other assertions follow by
+the support and section argument of \cite[Sections 2--4]{Quad},
+including the strict upper bound explained after
+Theorem~\ref{th:sec}.
+\end{proof}
+
+\section{A stabilized test in arbitrary dimensions}
+Allow any $n\ge2c\ge2$. Choose $t\ge0$ so
+$n+2t\le4(c+t)+3$. Put
+\[
+ X'=X\times\PP^t\times\PP^t,\quad n'=n+2t,\quad C=c+t,
+ \qquad L'=L+h_1+h_2
+\]
+with $h_i$ the two hyperplane classes. Consider the map of
+Hodge structures with the indicated twist
+\[
+ T:H^n(X)(-t)\longrightarrow H^{n'}(X'),\qquad
+        T\alpha=\alpha\boxtimes\delta_t,\qquad
+        \delta_t=\sum_{i=0}^t(-1)^i h_1^i h_2^{t-i}.
+\]
+
+\begin{cor}\label{cor:stable}
+In every sufficiently high power of this product polarization
+there is a reduced hypersurface $Y\subset X'$ with
+$\widetilde\alpha_Y\ge C$ such that $\rho_Y T$ is injective
+on $P_N^c$ and annihilates the primitive orthogonal complement
+of $P_M^c$, namely $(P_M^c)^{\perp_{P^n}}$. Moreover
+there is a codimension-$C$ support in $X'$ contained in
+$Y$, with smooth normalization $g:D\to X'$ such that
+\[
+         \ker(g^*T)=\big(N^cH^n(X)\big)^\perp
+\]
+on all of $H^n(X)$, with orthogonality taken for cup
+product. One may take $D$ connected when $n>2c$.
+\end{cor}
+\begin{proof}
+The identity $(h_1+h_2)\delta_t=0$ preserves primitivity.
+The correspondence $T$ raises coniveau by $t$ and its
+cup adjoint $T^\dagger$ lowers it by at most $t$, by
+\cite{AK}. They have the same bounds for Hodge coniveau.
+Further
+\[
+       T^\dagger T=\Big(\int_{\PP^t\times\PP^t}\delta_t^2\Big)\id
+                          =(-1)^t(t+1)\id.
+\]
+It follows that $T^\dagger N^C H^{n'}(X')=N^c H^n(X)$.
+For Hodge coniveau the same equality holds and one can
+restrict the adjoint to the primitive spaces after composing
+with primitive projection on $X$. That projection preserves
+$M^c$ by maximality. The first assertion follows by applying
+Theorem~\ref{th:sec} and the orthogonality assertion of
+\cite[Theorem 1.2]{Quad} on $X'$. For the second use the
+support from the construction. By \cite[Theorems 1.1--1.3]{One}
+its normalization has $g_*H^{n'-2C}(D)=N^C H^{n'}(X')$.
+For the surface case one can take the smooth curves in the
+nodal construction. Adjunction proves the equality of kernels.
+\end{proof}
+
+The full generalized Hodge conjecture in all dimensions is
+therefore equivalent to requiring that the indicated $g^*T$
+be injective on $P_M^1$ for every $X$ of dimension $n\ge3$,
+with $c=1$. Indeed $N^1$ contains $L H^{n-2}(X)$, so its orthogonal
+complement lies in $P^n$. The pairing is nondegenerate on
+$M^1$ by Lefschetz decomposition and primitive polarization.
+This gives the middle first-step assertion, sufficient by
+\cite[Theorem 1.2]{Test}, with the low dimensions following
+from the divisor theorem. The hypersurface bound in this
+corollary is on $X'$. No unstabilized bound beyond
+Theorem~\ref{th:sec} or injectivity on the missing Hodge
+classes is inferred.
+
+\subsection*{Scope}
+The two-variable estimate concerns the length-three algebra
+with square-zero maximal ideal. Once $n=4c+4$, the count
+in Proposition~\ref{prop:jet} permits a failure of quadratic
+spanning. The proof would require further local estimates in
+that range. The accompanying \texttt{check\_charts.py} tests
+the three charts by exact polynomial arithmetic, all 84
+minor weights in the nine-column matrix for $c=2$ and the
+dimension bounds for $1\le c\le150$. These checks are
+separate from the proof. We make no claim of priority or of a general solution.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality
+of the coniveau filtration}, Theorem 1.1. \arx{math/0501347}.
+\bibitem{Bei} A. Beilinson, \emph{A remark on primitive
+cycles and Fourier--Radon transform}, Sections 1 and 5.
+\arx{1011.2446v2}.
+\bibitem{Doh} D. C. Doherty,
+\emph{Singularities of generic projection hypersurfaces},
+Main Theorem and Corollary 4.7. \arx{0705.4481v2}.
+\bibitem{FL} R. Friedman and R. Laza, with an appendix by
+M. Saito, \emph{Higher Du Bois and higher rational
+singularities}, Corollaries 1.4 and 1.10. \arx{2205.04729v5}.
+\bibitem{HLS} Y. Hu, J. Lin and Y. Shao,
+\emph{A compactification of the space of algebraic maps
+from $\PP^1$ to $\PP^n$}, Section 5. \arx{math/0701255v4}.
+\bibitem{MPV} M. Musta\c{t}\u{a} and M. Popa,
+\emph{Hodge ideals for $\Q$-divisors, $V$-filtration,
+and minimal exponent}, Corollary D. \arx{1807.01935v5}.
+\bibitem{Test} \emph{Weak Lefschetz for geometric coniveau
+and a Picard number two test}, companion argument, Theorem 1.2.
+\href{https://github.com/autonomy414941/truth-mines/tree/34a8180d9b61004e4599e0444e56979b421b33a3/papers/ghc-rational-tests}{Source}.
+\bibitem{One} \emph{One irreducible support for geometric coniveau}, companion argument, Theorems 1.1--1.3 and Sections 3--4.
+\href{https://github.com/autonomy414941/truth-mines/tree/8380ae6d9782f23f70a9d169f5e76f75bdd5d197/papers/ghc-generic-supports}{Source}.
+\bibitem{Quad} \emph{Quadratic sections and primitive coniveau}, companion argument, Theorems 1.1--1.2.
+\href{https://github.com/autonomy414941/truth-mines/tree/3d687c8a23f69953aa886bfbe87936504be63e25/papers/ghc-quadratic-sections}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
