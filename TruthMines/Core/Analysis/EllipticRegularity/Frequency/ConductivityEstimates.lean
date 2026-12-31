@@ -159,7 +159,8 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
       conv_lhs => rw [show n=(n-1)+1 by omega,pow_succ]
       ring
     rw [hpow]
-    convert hl using 1 <;> ring
+    convert hl using 1
+    ring
   have hmono := frequency_corrected_monotone (R:=R) hC hH hB
     (fun r _ => conductivityHeight_deriv ha hu r)
     (fun r hr => conductivityFlux_deriv hn ha hu hr hpde)

@@ -39,7 +39,7 @@ private theorem ray_iteratedDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
   rw [iteratedDeriv_eq_iteratedFDeriv]
   have he : (fun t : ℝ => u (t • v)) = u ∘ L := by
     funext t
-    simp [L,Function.comp_def]
+    simp [L]
   rw [he,h]
   simp [L,ContinuousMultilinearMap.compContinuousLinearMap_apply]
 
@@ -75,8 +75,7 @@ theorem conductivity_height_flat_upper {a u : E n → ℝ} (ha : ContDiff ℝ �
   refine ⟨1,by norm_num,A,by unfold A; positivity,fun r hr => ?_⟩
   unfold conductivityHeight sphereIntegral
   have hc : Continuous (fun w : UnitSphere n => a (r • (w:E n))*u (r • (w:E n))^2) :=
-    (ha.continuous.comp (continuous_const.smul continuous_subtype_val)).mul
-      ((hu.continuous.comp (continuous_const.smul continuous_subtype_val)).pow 2)
+    (radial_continuous ha.continuous r).mul ((radial_continuous hu.continuous r).pow 2)
   have hle : ∀ w : UnitSphere n, a (r • (w:E n))*u (r • (w:E n))^2 ≤
       max M 0*C^2*r^m := by
     intro w
@@ -144,7 +143,11 @@ theorem conductivityDiv_translate (a u : E n → ℝ) (p x : E n) :
     simp [partialDeriv,fderiv_comp_add_left]
   unfold conductivityDiv
   simp_rw [h]
-  simp [partialDeriv,fderiv_comp_add_left]
+  apply Finset.sum_congr rfl
+  intro i _
+  unfold partialDeriv
+  change fderiv ℝ (fun y => (fun z => a z * fderiv ℝ u z (stdBasis i)) (p+y)) x (stdBasis i) = _
+  rw [fderiv_comp_add_left]
 
 theorem conductivityDiv_sub_const (a u : E n → ℝ) (c : ℝ) :
     conductivityDiv a (fun y => u y-c) = conductivityDiv a u := by
@@ -168,9 +171,12 @@ private theorem smooth_local_extension {U : Set (E n)} (hU : IsOpen U) {p : E n}
     · have hnot : x∉tsupport χ := by
         rw [χ.tsupport_eq]
         exact fun h => hx (hball (Metric.mem_ball.mpr ((Metric.mem_closedBall.mp h).trans_lt (by dsimp [χ]; linarith))))
-      apply contDiffAt_const.congr_of_eventuallyEq
-      filter_upwards [isClosed_tsupport.isOpen_compl.mem_nhds hnot] with y hy
-      have hχ : χ y = 0 := notMem_support.mp (fun h => hy (subset_tsupport χ h))
+      apply (contDiffAt_const (c:=(0:ℝ))).congr_of_eventuallyEq
+      have ho : IsOpen (tsupport (χ : E n → ℝ))ᶜ := isClosed_closure.isOpen_compl
+      filter_upwards [ho.mem_nhds hnot] with y hy
+      have hχ : χ y = 0 := by
+        by_contra hne
+        exact hy (subset_tsupport (χ : E n → ℝ) hne)
       simp [v,hχ]
   · filter_upwards [χ.eventuallyEq_one] with x hx
     simp [v,hx]
@@ -209,9 +215,9 @@ theorem conductivity_locally_zero (hn : 2 ≤ n) {U : Set (E n)} (hU : IsOpen U)
       dsimp [R] at hn
       linarith
     have hea : A =ᶠ[𝓝 (p+x)] a :=
-      (isOpen_ball.mem_nhds hb).mono fun y hy => (hSe hy).1
+      mem_of_superset (isOpen_ball.mem_nhds hb) fun y hy => (hSe hy).1
     have hev : V =ᶠ[𝓝 (p+x)] u :=
-      (isOpen_ball.mem_nhds hb).mono fun y hy => (hSe hy).2.1
+      mem_of_superset (isOpen_ball.mem_nhds hb) fun y hy => (hSe hy).2.1
     rw [conductivityDiv_congr_of_eventuallyEq hea hev]
     exact hpde _ (hSe hb).2.2
   have hf : ∀ j : ℕ, iteratedFDeriv ℝ j (fun y => V (p+y)) 0 = 0 := by
@@ -222,7 +228,8 @@ theorem conductivity_locally_zero (hn : 2 ≤ n) {U : Set (E n)} (hU : IsOpen U)
     (hA.comp (contDiff_const.add contDiff_id))
     (hV.comp (contDiff_const.add contDiff_id)) hR hAp hVp hf
   have ht : Tendsto (fun x : E n => x-p) (𝓝 p) (𝓝 0) := by
-    simpa using (continuous_id.sub continuous_const).continuousAt (x:=p).tendsto
+    have hc : Continuous (fun x : E n => x-p) := continuous_id.sub continuous_const
+    simpa only [sub_self] using hc.continuousAt (x:=p).tendsto
   have hz' : V =ᶠ[𝓝 p] 0 := by
     filter_upwards [ht.eventually hz] with y hy
     simpa [add_comm p,sub_add_cancel] using hy
@@ -254,7 +261,7 @@ theorem conductivity_strong_unique_continuation (hn : 2 ≤ n) {U : Set (E n)} (
     intro j
     apply isClosed_eq _ continuous_const
     have hc := hv.continuousOn_iteratedFDerivWithin (m:=j) (by simp) hU.uniqueDiffOn
-    apply continuousOn_iff_continuous_restrict.mp
+    apply continuousOn_iff_continuous_domRestrict.mp
     apply hc.congr
     intro x hx
     exact (iteratedFDerivWithin_of_isOpen (𝕜:=ℝ) (f:=v) j hU hx).symm
@@ -265,13 +272,13 @@ theorem conductivity_strong_unique_continuation (hn : 2 ≤ n) {U : Set (E n)} (
     obtain ⟨r,hr,hb⟩ := Metric.mem_nhds_iff.mp hh
     have hm : {y : U | (y:E n) ∈ ball (x:E n) r} ∈ 𝓝 x :=
       (isOpen_ball.preimage continuous_subtype_val).mem_nhds (mem_ball_self hr)
-    apply hm.mono
+    apply mem_of_superset hm
     intro y hy j
     have hzero : v =ᶠ[𝓝 (y:E n)] 0 :=
-      (isOpen_ball.mem_nhds hy).mono fun z hz => hb hz
+      mem_of_superset (isOpen_ball.mem_nhds hy) fun z hz => hb hz
     rw [(hzero.iteratedFDeriv ℝ j).eq_of_nhds]
     simp
-  letI : PreconnectedSpace U := isPreconnected_iff_preconnectedSpace.mp hconn
+  have : PreconnectedSpace U := isPreconnected_iff_preconnectedSpace.mp hconn
   have hne : F.Nonempty := ⟨⟨p,hp⟩,hflat⟩
   have hF : F = univ := IsClopen.eq_univ ⟨hclosed,hopen⟩ hne
   intro q hq
