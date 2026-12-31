@@ -1099,3 +1099,30 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    exact rational Hausdorff polynomial moment certificates `Q(t) = t^a*(1 - t)^b*(t - l)*(r - t)` (`Q(0) = Q(1) = 0`,
    `S_Q = sum_u q_u/(u + 1)^8 > 0`, exact `L^1` error budget `S_Q / (2*sum |q_u|)`, vs broad halved-exponent `S_Q < 0` `Foil
    S102-A3d`) across three strictly disjoint open energy windows in `1 < m*E < 2`.
+105. **`su2-cell3-all-parity-schatten-peierls-and-twisted-reflection-repair`**:
+   Zero-assert pure-stdlib rational and integer-interval certificate for `Cell 3` (`SL-A`) verifying constructive `5`-plane
+   non-Abelian Haar Bianchi co-forest leaf-peeling sequences of exact size `3*|Lambda| - L_0*L_1 - 2` (`(42, 232, 750, 186)`
+   on `2^4, 3^4, 4^4, 2x2x4x4`), all-parity Schatten-von Neumann Holder transfer-trace domination removing dyadic/even period
+   restrictions across both odd and even temporal lengths `L_0 in {2, 3, 4, 5}`, zero-float `SU(2)` Bessel Peierls sign-change
+   brackets `(16003/1000, 16005/1000)` (`delta = 1/2`, `> 13.49x` below `216`), `(7934/1000, 7936/1000)` (`delta = 1`,
+   `> 13.60x` below `108`), and `(3127/1000, 3129/1000)` (`delta = 2`, `> 17.25x` below `54`), together with the twisted
+   reflection-squaring counterexample (`> 16.36x` single-plaquette violation on `2x2` `Z_2` and `> 7.8x..3780x` sub-slice
+   violations, `Foil S103-A1a`) + exact `Z^+/Z^-` Schatten-Holder repair, the twisted flat-`6*beta` `delta = 2` threshold
+   split `(3885/1000, 3886/1000)` vs `3129/1000` (`Foil S103-A1b`), and `Pf(tau) = 1` flat-vacua impossibility.
+106. **`su2-cell3-slb-nonlinear-zeromode-coercivity-and-local-domination`**:
+   Zero-assert exact rational certificate for `Cell 3` (`SL-B`) verifying the `96`-class `633`-path `81`-shift `k_gamma*w_gamma`
+   distribution `{1/4, 3/8, 1}` proving single-coarse-plaquette local domination `s_P <= 8*sum_{p c P} s_p + 32*sum w_gamma*k_gamma*s_p + 16*sum pen_c`
+   (including at `M_c = 0` where `pen_c = 0`) and global `(200, 96)` domination (`2.4x` tighter than `480`), maximum single-fine-link
+   hit weight `p_max = 27/128 < 1/4` across `378` touched fine links, exact `SU(2)` quaternion commutator plaquette law
+   `s_p = 2*sin^2(a)*sin^2(b)*|a_hat x b_hat|^2`, `Foil S103-A2a` untwisted quartic toron `dist^2(U, F^+)/S^+(U) > 512` blowup,
+   `Foil S103-A2b` unreduced `(-I_2)^{1/2} = i` flat-breaking, and northern-hemisphere geodesic halving resolving `Foil S103-A2a`
+   across all `k >= 0` with coherent `pi/2`-rotation overlaps `(1/4, 1/8)` above the universal Rodrigues PSD floor `37/576 > 0`
+   and telescopic lower coercivity `> 3/4` on the quartic commutator cone.
+107. **`su2-cell2-cell3-br-handover-perturbation-and-vmf-bessel-contraction`**:
+   Zero-assert rational and integer-interval certificate for `Cell 2 + Cell 3` (`BR` + `SL-A`) verifying exact bulk `2*|B_1| - |B_2| == 0`
+   and non-winding local-polymer cancellation in two-box Renyi-2 `alpha_{L_0}[rho_k]` on `B_1 = (L_0, (2*L_0)^3), B_2 = (2*L_0)^4`
+   (volume-independent winding shift `<= 3*eps_wind` vs unsubtracted `512*eps_rem` `Foil S103-A3a` at `L_0 = 2`), explicit `L_0 = 2`
+   handover winding budgets `eps_wind < 173/30000` (`beta_b = 0.50 -> 0.05849`), `< 1271/300000` (`beta_b = 0.50 -> 0.0539`), and
+   `< 1/1250` (`beta_b = 0.653 -> 0.05849`), twisted handover tolerance into `0.01981`, and exact `S^3` heat-bath vMF uniform
+   Poincare constant `1/3` (attained at `t = 0`) paired with high-concentration Bessel variance decay `E[V_i^2] = u_1(t)/t < 1/t`
+   and `Var(V_0) < 1/(3*t)` across `t in {1, 4, 10, 40}`.

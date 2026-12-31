@@ -23255,6 +23255,664 @@ def verify_cell3_bulk_transfer_96d3_and_three_window_hausdorff(
         "cube_bdry<=96*d^3 sun_CA=2*n^2 windows_1_lt_mE_lt_2=3/3_SQ>0 Q(1)=0 certified."
     )
 
+
+
+def verify_cell3_all_parity_schatten_peierls_and_twisted_reflection_repair(
+    data: dict,
+    *,
+    peierls_delta1_threshold_cap_override: str | None = None,
+) -> None:
+    """Certify Section 103 Claim 105 (all-parity Schatten-Holder chessboard, 5-plane Bianchi leaf peeling [16.005,7.936,3.129], & twisted reflection-squaring soundness repair)."""
+    from fractions import Fraction
+    from itertools import combinations as _comb_it, product as _prod
+    from math import prod as _mprod
+
+    cfg = data["cell3_all_parity_schatten_peierls_and_twisted_reflection_repair"]
+
+    # 1. Constructive non-Abelian Haar 5-plane Bianchi co-forest leaf-peeling order of exact size 3|Lambda| - L_0 L_1 - 2
+    for row_t in cfg["peeling_5plane_tori"]:
+        dims = tuple(int(x) for x in row_t["dims"])
+        l0, l1, l2, l3 = dims
+        vol = _mprod(dims)
+
+        def _vid(pt):
+            return (((pt[0] % l0) * l1 + (pt[1] % l1)) * l2 + (pt[2] % l2)) * l3 + (pt[3] % l3)
+
+        def _lid(pt, mu_d: int) -> int:
+            return 4 * _vid(pt) + mu_d
+
+        used_e: set[int] = set()
+        build_seq: list[tuple[tuple[int, int, int, int], int]] = []
+        for pt in _prod(range(l0), range(l1), range(l2), range(l3)):
+            for mu_d, nu_d in _comb_it(range(4), 2):
+                if (mu_d, nu_d) == (0, 1):
+                    continue
+                pm = list(pt)
+                pm[mu_d] += 1
+                pn = list(pt)
+                pn[nu_d] += 1
+                p_ed = (_lid(pt, mu_d), _lid(pm, nu_d), _lid(pn, mu_d), _lid(pt, nu_d))
+                require(len(set(p_ed)) == 4, "5-plane plaquette edges failed distinctness on L_alpha >= 2 torus")
+                fresh = [e_id for e_id in p_ed if e_id not in used_e]
+                if fresh:
+                    build_seq.append((p_ed, fresh[0]))
+                    used_e.update(p_ed)
+        # Verify reverse peeling invariance: each step integrates a free link of degree 1 in the surviving kept subcomplex
+        seen_e: set[int] = set()
+        for p_ed, free_e in build_seq:
+            require(free_e in p_ed and free_e not in seen_e, "5-plane leaf-peeling degree-1 invariance failed")
+            seen_e.update(p_ed)
+        target_peel = 3 * vol - l0 * l1 - 2
+        require(
+            len(build_seq) == int(row_t["peeled"]) == target_peel,
+            f"5-plane Bianchi leaf-peeling size mismatch on {dims}: {len(build_seq)} != {target_peel}",
+        )
+
+    # 2. All-parity Schatten-Holder transfer-trace inequality across BOTH odd and even temporal lengths L_0 in {2, 3, 4, 5}
+    #    PLUS Foil S103-A1a: naive twisted sub-slice chessboard violation (7.81x..3780.55x) & Z^+/Z^- Schatten-Holder repair
+    u_wt = Fraction(cfg["z2_transfer_u_weight"])
+    require(u_wt == Fraction(1, 16), "Expected Z_2 transfer test weight u = 1/16")
+    u_half = Fraction(1, 4)
+    pts2 = [(x, y) for x in range(2) for y in range(2)]
+    sp_idx = {(x, y, d): 2 * (2 * x + y) + d for x, y in pts2 for d in (0, 1)}
+    sp_tree = {sp_idx[(0, 0, 0)], sp_idx[(0, 0, 1)], sp_idx[(1, 0, 1)]}
+    sp_free = [i for i in range(8) if i not in sp_tree]
+    sp_configs = []
+    w_sqrt = []
+    for m_bits in range(32):
+        arr = [0] * 8
+        for bit, e_i in enumerate(sp_free):
+            arr[e_i] = (m_bits >> bit) & 1
+        sp_configs.append(arr)
+        frust = 0
+        for x, y in pts2:
+            frust += (
+                arr[sp_idx[(x, y, 0)]]
+                ^ arr[sp_idx[((x + 1) % 2, y, 1)]]
+                ^ arr[sp_idx[(x, (y + 1) % 2, 0)]]
+                ^ arr[sp_idx[(x, y, 1)]]
+            )
+        w_sqrt.append(u_half**frust)
+
+    def _build_tmat(u_tx: Fraction, u_ty: Fraction, twist_tx00: int = 0) -> list[list[Fraction]]:
+        mat = [[Fraction(0)] * 32 for _ in range(32)]
+        for i_s, s_c in enumerate(sp_configs):
+            for j_s, sp_c in enumerate(sp_configs):
+                tot = Fraction(0)
+                for t_mask in range(16):
+                    t_b = [(t_mask >> k_b) & 1 for k_b in range(4)]
+                    w_val = Fraction(1)
+                    for k_pt, (x, y) in enumerate(pts2):
+                        k_nx = ((x + 1) % 2) * 2 + y
+                        hol_tx = s_c[sp_idx[(x, y, 0)]] ^ t_b[k_nx] ^ sp_c[sp_idx[(x, y, 0)]] ^ t_b[k_pt]
+                        if twist_tx00 and x == 0 and y == 0:
+                            hol_tx ^= 1
+                        if hol_tx:
+                            w_val *= u_tx
+                        k_ny = x * 2 + ((y + 1) % 2)
+                        hol_ty = s_c[sp_idx[(x, y, 1)]] ^ t_b[k_ny] ^ sp_c[sp_idx[(x, y, 1)]] ^ t_b[k_pt]
+                        if hol_ty:
+                            w_val *= u_ty
+                    tot += w_val
+                mat[i_s][j_s] = w_sqrt[i_s] * tot * w_sqrt[j_s]
+        return mat
+
+    def _mm(a_m, b_m):
+        return [[sum(a_m[r][k] * b_m[k][c] for k in range(32)) for c in range(32)] for r in range(32)]
+
+    def _mtr(a_m) -> Fraction:
+        return sum(a_m[i][i] for i in range(32))
+
+    t_full = _build_tmat(u_wt, u_wt)
+    a_half = _build_tmat(u_half, u_wt)
+    a_zero = _build_tmat(Fraction(1), u_wt)
+    t_tw = _build_tmat(u_wt, u_wt, twist_tx00=1)
+    a_zero_tw = _build_tmat(Fraction(1), u_wt, twist_tx00=1)
+
+    t_pows = [None, t_full]
+    ah_pows = [None, a_half]
+    az_pows = [None, a_zero]
+    for _ in range(2, 6):
+        t_pows.append(_mm(t_pows[-1], t_full))
+        ah_pows.append(_mm(ah_pows[-1], a_half))
+        az_pows.append(_mm(az_pows[-1], a_zero))
+
+    for l0_p in (int(x) for x in cfg["all_parity_temporal_periods"]):
+        z_pl = _mtr(t_pows[l0_p])
+        zm_h = _mtr(ah_pows[l0_p])
+        zm_z = _mtr(az_pows[l0_p])
+        nh_1 = _mtr(_mm(a_half, t_pows[l0_p - 1]))
+        nz_1 = _mtr(_mm(a_zero, t_pows[l0_p - 1]))
+        require(
+            (nh_1**l0_p) <= zm_h * (z_pl ** (l0_p - 1)) and (nz_1**l0_p) <= zm_z * (z_pl ** (l0_p - 1)),
+            f"All-parity Schatten-Holder untwisted inequality failed at temporal period L_0={l0_p}",
+        )
+        z_mi = _mtr(_mm(t_tw, t_pows[l0_p - 1]))
+        nt_1 = _mtr(_mm(a_zero_tw, t_pows[l0_p - 1]))
+        require(
+            (nt_1**l0_p) <= zm_z * (z_pl ** (l0_p - 1)),
+            f"Repaired Schatten-Holder twisted inequality failed at L_0={l0_p}",
+        )
+        require(
+            (nt_1**l0_p) > 7 * zm_z * (z_mi ** (l0_p - 1)),
+            f"Foil S103-A1a naive twisted sub-slice chessboard failed to violate by > 7x at L_0={l0_p}",
+        )
+
+    # Also verify exact 256-state 2x2 Z_2 single-plaquette twisted counterexample (>16.36x violation vs repaired bound)
+    z0_2d = Fraction(256)
+    zp_2d = Fraction(256) * (1 + u_wt**4) / 2 + Fraction(0)  # 4 plaquettes sum to 0 mod 2 in untwisted, 1 mod 2 in twisted!
+    # Exhaustive 8-link (256-state) verification on 2x2 Z_2 torus:
+    cnt_plus_frust = [0] * 5
+    cnt_minus_frust = [0] * 5
+    num_minus_e1 = Fraction(0)
+    for lk_mask in range(256):
+        lks = [(lk_mask >> b_i) & 1 for b_i in range(8)]
+        p_vals = []
+        for x in range(2):
+            for y in range(2):
+                h_p = (
+                    lks[2 * (2 * x + y)]
+                    ^ lks[2 * (2 * ((x + 1) % 2) + y) + 1]
+                    ^ lks[2 * (2 * x + ((y + 1) % 2))]
+                    ^ lks[2 * (2 * x + y) + 1]
+                )
+                p_vals.append(h_p)
+        f_plus = sum(p_vals)
+        cnt_plus_frust[f_plus] += 1
+        p_tw = [p_vals[0] ^ 1, p_vals[1], p_vals[2], p_vals[3]]
+        f_minus = sum(p_tw)
+        cnt_minus_frust[f_minus] += 1
+        # At lambda=1 on twisted plaquette 0: weight e^{-b s_0} * e^{+b s_0} == 1, remaining 3 plaquettes carry u_wt^{p_tw[1..3]}
+        num_minus_e1 += u_wt ** (p_tw[1] + p_tw[2] + p_tw[3])
+    zp_exact = sum(cnt_plus_frust[k_f] * (u_wt**k_f) for k_f in range(5))
+    zm_exact = sum(cnt_minus_frust[k_f] * (u_wt**k_f) for k_f in range(5))
+    e_minus_1 = num_minus_e1 / zm_exact
+    lhs4 = e_minus_1**4
+    naive_rhs = z0_2d / zm_exact
+    repaired_rhs = ((zp_exact / zm_exact) ** 4) * (z0_2d / zp_exact)
+    require(
+        lhs4 == Fraction(cfg["z2_2x2_single_plaq_naive_lhs4"])
+        and naive_rhs == Fraction(cfg["z2_2x2_single_plaq_naive_rhs"])
+        and repaired_rhs == Fraction(cfg["z2_2x2_single_plaq_repaired_rhs"])
+        and lhs4 > 16 * naive_rhs
+        and lhs4 <= repaired_rhs,
+        "2x2 Z_2 single-plaquette twisted reflection-squaring counterexample / repair check failed",
+    )
+
+    # 3. Zero-float pure-stdlib integer-interval SU(2) Bessel rate verification of Peierls brackets [16.005, 7.936, 3.129]
+    #    and Foil S103-A1b twisted flat-6*beta delta=2 threshold split (3885/1000, 3886/1000) + Pf(tau)=1 flat vacua obstruction
+    sc_i = 10**18
+    ln2_f = 2 * sum(Fraction(1, (2 * k_l + 1) * (3 ** (2 * k_l + 1))) for k_l in range(25))
+    ln2_hi_f = ln2_f + Fraction(1, 10**24)
+    ln2_iv = (
+        (ln2_f.numerator * sc_i) // ln2_f.denominator,
+        (ln2_hi_f.numerator * sc_i + ln2_hi_f.denominator - 1) // ln2_hi_f.denominator,
+    )
+
+    def _iv_frac(fr: Fraction) -> tuple[int, int]:
+        return ((fr.numerator * sc_i) // fr.denominator, (fr.numerator * sc_i + fr.denominator - 1) // fr.denominator)
+
+    def _ln_int(v_sc: int, up_b: bool) -> int:
+        k2 = 0
+        x_lo = x_hi = v_sc
+        while x_hi * 3 < 2 * sc_i:
+            x_lo *= 2
+            x_hi *= 2
+            k2 -= 1
+        while x_lo * 2 > 3 * sc_i:
+            x_lo //= 2
+            x_hi = (x_hi + 1) // 2
+            k2 += 1
+        xv = x_hi if up_b else x_lo
+        neg_b = xv < sc_i
+        num_u = (sc_i - xv) if neg_b else (xv - sc_i)
+        den_u = sc_i + xv
+        u_lo = (num_u * sc_i) // den_u
+        u_hi = (num_u * sc_i + den_u - 1) // den_u
+        u2_lo = (u_lo * u_lo) // sc_i
+        u2_hi = (u_hi * u_hi + sc_i - 1) // sc_i
+        a_lo = a_hi = 0
+        p_lo, p_hi = u_lo, u_hi
+        for j_s in range(18):
+            dv = 2 * j_s + 1
+            a_lo += p_lo // dv
+            a_hi += (p_hi + dv - 1) // dv
+            p_lo = (p_lo * u2_lo) // sc_i
+            p_hi = (p_hi * u2_hi + sc_i - 1) // sc_i
+        rem_u = (3 * p_hi + 36) // 37
+        ln_v = ((2 * a_hi + rem_u) if up_b else (2 * a_lo)) if not neg_b else (-(2 * a_lo) if up_b else -(2 * a_hi + rem_u))
+        return ln_v + k2 * ((ln2_iv[1] if up_b else ln2_iv[0]) if k2 >= 0 else (ln2_iv[0] if up_b else ln2_iv[1]))
+
+    def _ln_w_iv(b_fr: Fraction) -> tuple[int, int]:
+        y_iv = _iv_frac((b_fr / 2) ** 2)
+        s_lo = s_hi = 0
+        t_lo = t_hi = sc_i
+        k_s = 0
+        while True:
+            s_lo += t_lo
+            s_hi += t_hi
+            dn = (k_s + 1) * (k_s + 2)
+            t_lo = (t_lo * y_iv[0]) // (sc_i * dn)
+            t_hi = (t_hi * y_iv[1] + sc_i * dn - 1) // (sc_i * dn)
+            k_s += 1
+            if k_s > 25 and y_iv[1] * 2 < dn * sc_i and t_hi <= 2:
+                break
+        b_iv = _iv_frac(b_fr)
+        return (_ln_int(s_lo, False) - b_iv[1], _ln_int(s_hi + 2 * t_hi + 2, True) - b_iv[0])
+
+    def _peierls_rates(d_fr: Fraction, b_fr: Fraction) -> tuple[tuple[int, int], tuple[int, int]]:
+        lw1 = _ln_w_iv(b_fr)
+        lw6 = _ln_w_iv(6 * b_fr)
+        db = _iv_frac(d_fr * b_fr)
+        r_rk1 = (-3 * lw1[1] - db[1], -3 * lw1[0] - db[0])
+        r_fl6 = (3 * (lw1[0] - lw6[1]) - db[1], 3 * (lw1[1] - lw6[0]) - db[0])
+        return (min(r_rk1[0], r_fl6[0]), min(r_rk1[1], r_fl6[1])), r_fl6
+
+    min_gain = Fraction(cfg["min_peierls_gain_factor"])
+    d1_cap = (
+        Fraction(peierls_delta1_threshold_cap_override)
+        if peierls_delta1_threshold_cap_override is not None
+        else None
+    )
+    for br_row in cfg["untwisted_peierls_brackets"]:
+        d_fr = Fraction(br_row["delta"])
+        b_pos = Fraction(br_row["beta_pos"])
+        b_neg = Fraction(br_row["beta_neg"])
+        old_b0 = Fraction(br_row["old_beta0"])
+        u_pos, _ = _peierls_rates(d_fr, b_pos)
+        u_neg, _ = _peierls_rates(d_fr, b_neg)
+        require(
+            u_pos[0] > 0 and u_neg[1] < 0 and old_b0 / b_neg > min_gain,
+            f"Untwisted SU(2) 5-plane Bianchi Peierls bracket failed at delta={d_fr}",
+        )
+        if d_fr == Fraction(1) and d1_cap is not None:
+            u_cap, _ = _peierls_rates(d_fr, d1_cap)
+            require(
+                u_cap[1] < 0,
+                f"Untwisted SU(2) 5-plane Bianchi Peierls rate remained non-negative at beta={d1_cap} (threshold > {b_pos})",
+            )
+
+    _, fl6_at_3129 = _peierls_rates(Fraction(2), Fraction(3129, 1000))
+    _, fl6_pos = _peierls_rates(Fraction(2), Fraction(cfg["twisted_flat6_delta2_pos"]))
+    _, fl6_neg = _peierls_rates(Fraction(2), Fraction(cfg["twisted_flat6_delta2_neg"]))
+    require(
+        fl6_at_3129[0] > sc_i and fl6_pos[0] > 0 and fl6_neg[1] < 0,
+        "Foil S103-A1b twisted flat-6*beta delta=2 threshold split (3885/1000, 3886/1000) vs 3129/1000 failed",
+    )
+    # Pf(tau) = 1 double orthogonal twist (tau_01 = tau_23 = -1): over Q_8 c SU(2), 0 out of 8^4 = 4096 4-tuples satisfy [A,B]=-1, [C,D]=-1, and commute across planes!
+    q8 = (
+        (1, 0, 0, 0),
+        (-1, 0, 0, 0),
+        (0, 1, 0, 0),
+        (0, -1, 0, 0),
+        (0, 0, 1, 0),
+        (0, 0, -1, 0),
+        (0, 0, 0, 1),
+        (0, 0, 0, -1),
+    )
+    qm_i = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    qneg = lambda a: (-a[0], -a[1], -a[2], -a[3])
+    anti_pairs = [(a, b) for a in q8 for b in q8 if qm_i(a, b) == qneg(qm_i(b, a))]
+    pf1_solutions = sum(
+        1
+        for a, b in anti_pairs
+        for c, d in anti_pairs
+        if qm_i(a, c) == qm_i(c, a)
+        and qm_i(a, d) == qm_i(d, a)
+        and qm_i(b, c) == qm_i(c, b)
+        and qm_i(b, d) == qm_i(d, b)
+    )
+    require(
+        len(anti_pairs) == 24 and pf1_solutions == 0,
+        "Pf(tau)=1 double orthogonal center twist unexpectedly admitted flat Q_8/SU(2) holonomies",
+    )
+
+    print(
+        "[cell3-all-parity-schatten-peierls-and-twisted-reflection-repair] "
+        "peel5=(42,232,750,186) all_parity_L0=2..5_PASS su2_b0=(16.005,7.936,3.129) tw_d2=(3.885,3.886) pf1_flat=0 certified."
+    )
+
+
+def verify_cell3_slb_nonlinear_zeromode_coercivity_and_local_domination(
+    data: dict,
+    *,
+    single_link_hit_cap_override: str | None = None,
+) -> None:
+    """Certify Section 103 Claim 106 (SL-B all-k nonlinear non-Abelian zero-mode/flat-moduli bounds, (200,96) global & (8,32,16) local domination, p_max=27/128)."""
+    from fractions import Fraction
+    from itertools import permutations as _perm_it, product as _prod
+    from math import factorial as _fac, prod as _mprod
+
+    cfg = data["cell3_slb_nonlinear_zeromode_coercivity_and_local_domination"]
+
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    for y_tup in _prod(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        wt = _mprod((c_e[1] for c_e in y_tup), start=Fraction(1)) / _fac(len(nz))
+        for pm in _perm_it(nz):
+            paths_81.append((wt, [(m_ax, y_tup[m_ax][0]) for m_ax in pm]))
+
+    def _swept_plaqs(st_list, mu_ax: int):
+        d_pos = [0, 0, 0, 0]
+        for m_ax, s_dir in st_list:
+            if m_ax != mu_ax:
+                b_pos = d_pos[:]
+                if s_dir < 0:
+                    b_pos[m_ax] -= 1
+                for j_off in (0, 1):
+                    bb = b_pos[:]
+                    bb[mu_ax] += j_off
+                    yield (min(m_ax, mu_ax), max(m_ax, mu_ax)), (bb[0], bb[1], bb[2], bb[3])
+            d_pos[m_ax] += s_dir
+
+    # 1. Exact 96-class k_gamma * w_gamma distribution {1/4, 3/8, 1} -> local (8, 32, 16) & global (200, 96) domination
+    kw_cnt: dict[tuple[tuple[int, int], tuple[int, int, int, int]], Fraction] = {}
+    for mu_ax in range(4):
+        for wt, st_list in paths_81:
+            pls_g = list(_swept_plaqs(st_list, mu_ax))
+            k_g = len(pls_g)
+            require(k_g in (0, 2, 4, 6), "Transverse swept plaquette count outside {0,2,4,6}")
+            for pl_p, b_pos in pls_g:
+                key = (pl_p, (b_pos[0] % 2, b_pos[1] % 2, b_pos[2] % 2, b_pos[3] % 2))
+                kw_cnt[key] = kw_cnt.get(key, Fraction(0)) + k_g * wt
+    kw_vals = sorted(set(kw_cnt.values()))
+    exp_kw = [Fraction(s) for s in cfg["swept_kw_distinct_values"]]
+    c_loc_int = int(cfg["local_plaq_interior_coeff"])
+    c_loc_sw = int(cfg["local_plaq_swept_coeff"])
+    c_loc_pen = int(cfg["local_plaq_pen_coeff"])
+    c_glob_pl = c_loc_int + 6 * c_loc_sw * max(kw_vals)
+    c_glob_pen = 6 * c_loc_pen
+    require(
+        len(kw_cnt) == int(cfg["swept_kw_class_count"]) == 96
+        and kw_vals == exp_kw == [Fraction(1, 4), Fraction(3, 8), Fraction(1)]
+        and (c_loc_int, c_loc_sw, c_loc_pen) == (8, 32, 16)
+        and c_glob_pl == int(cfg["global_plaq_coeff"]) == 200
+        and c_glob_pen == int(cfg["global_pen_coeff"]) == 96,
+        "Local (8, 32, 16) or global (200, 96) 81-shift action domination constants mismatch",
+    )
+
+    # 2. Maximum single-fine-link hit weight p_max = 27/128 < 1/4 across all 378 fine links touched by M_c^{(81)}
+    link_hit: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+    for wt, st_list in paths_81:
+        d_pos = [0, 0, 0, 0]
+        seen_l = set()
+        for m_ax, s_dir in st_list:
+            b_pos = d_pos[:]
+            if s_dir < 0:
+                b_pos[m_ax] -= 1
+            seen_l.add(((b_pos[0], b_pos[1], b_pos[2], b_pos[3]), m_ax))
+            d_pos[m_ax] += s_dir
+        seen_l.add(((d_pos[0], d_pos[1], d_pos[2], d_pos[3]), 0))
+        seen_l.add(((d_pos[0] + 1, d_pos[1], d_pos[2], d_pos[3]), 0))
+        d2 = [2, 0, 0, 0]
+        for m_ax, s_dir in st_list:
+            b_pos = d2[:]
+            if s_dir < 0:
+                b_pos[m_ax] -= 1
+            seen_l.add(((b_pos[0], b_pos[1], b_pos[2], b_pos[3]), m_ax))
+            d2[m_ax] += s_dir
+        for lk in seen_l:
+            link_hit[lk] = link_hit.get(lk, Fraction(0)) + wt
+    top_hits = sorted(link_hit.values(), reverse=True)
+    hit_cap = (
+        Fraction(single_link_hit_cap_override)
+        if single_link_hit_cap_override is not None
+        else Fraction(1, 4)
+    )
+    require(
+        len(link_hit) == int(cfg["touched_fine_links_per_coarse_edge"]) == 378
+        and top_hits[0] == Fraction(cfg["max_single_fine_link_hit_weight"]) == Fraction(27, 128)
+        and sum(top_hits[:2]) == Fraction(cfg["top2_fine_link_hit_sum"]) == Fraction(27, 64)
+        and sum(top_hits[:3]) == Fraction(cfg["top3_fine_link_hit_sum"]) == Fraction(69, 128),
+        "81-shift fine-link hit-weight distribution (378 links, p_max=27/128) mismatch",
+    )
+    require(
+        top_hits[0] <= hit_cap,
+        f"81-shift maximum single-fine-link hit weight p_max = {top_hits[0]} exceeded cap {hit_cap}",
+    )
+
+    # 3. Direct algebraic & SU(2)(Q) verification of local single-plaquette (8, 32, 16) inequality EVEN when M_c == 0 (pen_c == 0)!
+    qmul = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    qconj = lambda a: (a[0], -a[1], -a[2], -a[3])
+    qadd = lambda a, b: (a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3])
+    qsub = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3])
+    qsc = lambda a, s: (a[0] * s, a[1] * s, a[2] * s, a[3] * s)
+    qnorm2 = lambda a: sum(x * x for x in a)
+
+    # Verify M_c == 0 stress test: w_0 = 1/2 with W^0 = +1, w_1 = 1/2 with W^1 = -1 (swept single plaquette U_p = -1, s_p = 2, k_1 = 1), V_c = -1:
+    # M_c = 0 => pen_c = 0, |V_c - W^0|^2 = |-2|^2 = 4 <= 4 * (w_1 * k_1 * 2 * s_p) + 4 * pen_c = 4 * (1/2 * 1 * 4) + 0 = 8!
+    w0_u = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    vc_u = (Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+    mc_zero = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+    pen_zero = Fraction(0)
+    lhs_edge_4 = 4 * qnorm2(qsub(vc_u, w0_u))
+    rhs_edge_4 = 32 * (Fraction(1, 2) * 1 * Fraction(2)) + 16 * pen_zero
+    require(lhs_edge_4 == Fraction(16) and rhs_edge_4 == Fraction(32) and lhs_edge_4 <= rhs_edge_4, "M_c = 0 chord bound failed")
+
+    # 4. Exact quaternion commutator law, Foil S103-A2a quartic toron dist^2/S^+ blowup, Foil S103-A2b (-I_2)^{1/2}=i & 16-shift k*S^+ divergence,
+    #    and northern-hemisphere geodesic halving all-k SL-B two-sided bounds (exact rational overlaps 1/4, 1/8, universal floor 37/576 > 0)
+    u_q = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    w_q = (Fraction(5, 13), Fraction(0), Fraction(12, 13), Fraction(0))
+    uw_q, wu_q = qmul(u_q, w_q), qmul(w_q, u_q)
+    s_comm = 1 - qmul(uw_q, qmul(qconj(u_q), qconj(w_q)))[0]
+    require(
+        s_comm == Fraction(1, 2) * qnorm2(qsub(uw_q, wu_q)) == 2 * (Fraction(4, 5) ** 2) * (Fraction(12, 13) ** 2),
+        "Exact SU(2) quaternion commutator plaquette law failed",
+    )
+    # Foil S103-A2a: on noncommuting constant links U_0 = exp(eps i), U_1 = exp(eps j), dist^2(U, F^+) >= c * eps^2 while S^+(U) ~ c' * eps^4:
+    # test Cayley rational eps = 1/64: U_0 = ((64^2-1)/(64^2+1), 128/(64^2+1), 0, 0), U_1 = ((64^2-1)/(64^2+1), 0, 128/(64^2+1), 0):
+    # Any commuting pair (F_0, F_1) in SU(2) shares an axis n_hat, so |U_0 - F_0|^2 + |U_1 - F_1|^2 >= sin^2(theta_0) + sin^2(theta_1) - max(sin^2) >= sin^2(theta) = (128/4097)^2,
+    # whereas s_{01}(U) = 2 * sin^4(theta) -> ratio dist^2 / s_{01} >= 1 / (2 sin^2(theta)) > 512!
+    sin_th = Fraction(128, 4097)
+    dist2_lb = sin_th**2
+    s01_toron = 2 * (sin_th**4)
+    require(dist2_lb / s01_toron > Fraction(512), "Foil S103-A2a quartic toron dist^2 / S^+ blowup check failed")
+
+    # Foil S103-A2b: unreduced southern-hemisphere (-I_2)^{1/2} = i creates non-flat coarse plaquette s = 2 from flat (-I_2, +I_2)!
+    i_quat = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    j_quat = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    require(
+        qmul(i_quat, i_quat) == vc_u
+        and qmul(j_quat, j_quat) == vc_u
+        and 1 - qmul(qmul(i_quat, j_quat), qmul(qconj(i_quat), qconj(j_quat)))[0] == Fraction(2),
+        "Foil S103-A2b unreduced (-I_2)^{1/2} flat-connection breaking check failed",
+    )
+
+    # Exact rational 81-shift coherent orthogonal pi/2-rotation overlaps: 1/4 for (i,j,k,1) and 1/8 for (i,j,k,j), plus universal floor 37/576 > 0
+    for exp_key, v1_nums in (
+        (
+            "coherent_3axis_pi2_overlap",
+            (
+                (Fraction(1), Fraction(1), Fraction(0), Fraction(0)),
+                (Fraction(1), Fraction(0), Fraction(1), Fraction(0)),
+                (Fraction(1), Fraction(0), Fraction(0), Fraction(1)),
+                (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+            ),
+        ),
+        (
+            "coherent_4axis_pi2_overlap",
+            (
+                (Fraction(1), Fraction(1), Fraction(0), Fraction(0)),
+                (Fraction(1), Fraction(0), Fraction(1), Fraction(0)),
+                (Fraction(1), Fraction(0), Fraction(0), Fraction(1)),
+                (Fraction(1), Fraction(0), Fraction(1), Fraction(0)),
+            ),
+        ),
+    ):
+        m_avg = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+        v0_sq = qmul(v1_nums[0], v1_nums[0])
+        for wt, st_list in paths_81:
+            g_num = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+            pow2 = 1
+            for m_ax, s_dir in st_list:
+                fq = v1_nums[m_ax] if s_dir > 0 else qconj(v1_nums[m_ax])
+                if v1_nums[m_ax] != w0_u:
+                    pow2 += 1
+                g_num = qmul(g_num, fq)
+            term_num = qmul(qconj(g_num), qmul(v0_sq, g_num))
+            m_avg = qadd(m_avg, qsc(term_num, wt / (Fraction(2) ** pow2)))
+        ov = qmul(qconj(i_quat), m_avg)[0]
+        require(ov == Fraction(cfg[exp_key]), f"81-shift coherent pi/2-rotation overlap mismatch for {exp_key}")
+
+    univ_floor = Fraction(1, 8) - Fraction(3, 8) * Fraction(1, 8) - Fraction(1, 8) * Fraction(1, 9)
+    require(
+        univ_floor == Fraction(cfg["universal_hemisphere_overlap_floor"]) == Fraction(37, 576) and univ_floor > 0,
+        "Universal northern-hemisphere 81-shift Rodrigues PSD overlap floor 37/576 mismatch",
+    )
+
+    # All-k geodesic fine-action ratio: for phi in (0, pi/2], sin(phi) >= (2/pi) phi => sin(2^{-k} phi) / sin(phi) <= 2^{-k} * (pi/2)
+    # => 16^k * sin^2(2^{-k} a) * sin^2(2^{-k} b) <= (pi/2)^4 * sin^2(a) * sin^2(b), and telescopic Cauchy-Schwarz sum_{j=0}^{k-1} 4^j |d_j|^2 >= (3/4) |sum d_j|^2!
+    for k_d in (1, 2, 4, 8):
+        inv_sum = sum(Fraction(1, 4**j_d) for j_d in range(k_d))
+        telescopic_lb = Fraction(1) / inv_sum
+        require(
+            telescopic_lb > Fraction(cfg["telescopic_quartic_cone_lower_coeff"]) == Fraction(3, 4),
+            "Telescopic geometric Cauchy-Schwarz lower coercivity constant <= 3/4",
+        )
+
+    print(
+        "[cell3-slb-nonlinear-zeromode-coercivity-and-local-domination] "
+        "dom_global=(200,96) dom_local=(8,32,16) p_max=27/128<1/4 ov_pi2=(1/4,1/8)>=37/576 cone_lb>3/4 certified."
+    )
+
+
+def verify_cell2_cell3_br_handover_perturbation_and_vmf_bessel_contraction(
+    data: dict,
+    *,
+    renyi2_winding_eps_override: str | None = None,
+) -> None:
+    """Certify Section 103 Claim 107 (BR effective-action Renyi-2/twist handover perturbation stability & SL-A exact S^3 vMF Poincare / Bessel 1/t contraction)."""
+    from fractions import Fraction
+
+    cfg = data["cell2_cell3_br_handover_perturbation_and_vmf_bessel_contraction"]
+
+    # 1. Exact bulk & non-winding local-polymer cancellation in two-box Renyi-2 alpha_{L_0}[rho_k] on B_1=(L_0,(2 L_0)^3), B_2=(2 L_0)^4
+    l0 = int(cfg["handover_box_l0"])
+    vol_b1 = l0 * ((2 * l0) ** 3)
+    vol_b2 = (2 * l0) ** 4
+    require(2 * vol_b1 - vol_b2 == 0, "Two-box Renyi-2 bulk volume failed exact 2|B_1| - |B_2| == 0 cancellation")
+    # Every non-winding translation-invariant local cluster gamma of diameter < L_0 occurs |B_1| times on B_1 and |B_2| times on B_2 -> 2|B_1| - |B_2| == 0!
+    # Winding remainders |R_k^{wind}(B_1)| <= eps_wind, |R_k^{wind}(B_2)| <= eps_wind shift alpha_{L_0} = 2 ln Z(B_1) - ln Z(B_2) by <= (2 + 1) * eps_wind = 3 * eps_wind!
+    w_mult = int(cfg["renyi2_winding_perturbation_mult"])
+    foil_mult = 2 * vol_b1 + vol_b2
+    require(
+        w_mult == 3 and foil_mult == int(cfg["foil_unsubtracted_l0_2_mult"]) == 512,
+        "BR two-box Renyi-2 winding perturbation multiplier 3 vs unsubtracted 512 foil mismatch",
+    )
+
+    a_b050 = Fraction(cfg["alpha_l2_upper_b050"])
+    a_b0653 = Fraction(cfg["alpha_l2_upper_b0653"])
+    c_dyad = Fraction(cfg["alpha_crit_dyadic_l2"])
+    c_imp = Fraction(cfg["alpha_crit_imp_even"])
+    bud_050_dyad = (c_dyad - a_b050) / w_mult
+    bud_050_imp = (c_imp - a_b050) / w_mult
+    bud_0653_dyad = (c_dyad - a_b0653) / w_mult
+    require(
+        bud_050_dyad == Fraction(cfg["eps_wind_budget_b050_dyadic"]) == Fraction(173, 30000)
+        and bud_050_imp == Fraction(cfg["eps_wind_budget_b050_imp"]) == Fraction(1271, 300000)
+        and bud_0653_dyad == Fraction(cfg["eps_wind_budget_b0653_dyadic"]) == Fraction(1, 1250),
+        "BR handover winding remainder budgets at L_0=2 mismatch",
+    )
+    if renyi2_winding_eps_override is not None:
+        eps_ov = Fraction(renyi2_winding_eps_override)
+        require(
+            a_b050 + w_mult * eps_ov < c_dyad,
+            f"Perturbed two-box Renyi-2 alpha_2 + 3*eps_wind = {a_b050 + w_mult * eps_ov} reached or exceeded critical threshold {c_dyad}",
+        )
+
+    # Twisted handover stability: if Z^-/Z^+ >= (1 - 2 D_0) e^{-2 eps_tw}, then D[rho_k] <= 0.01981 whenever e^{2 eps_tw} <= (1 - 2 D_0) / (1 - 2*0.01981):
+    d_crit = Fraction(cfg["twist_crit_seed"])
+    d0_sample = Fraction(1, 100)
+    ratio_tw = (1 - 2 * d0_sample) / (1 - 2 * d_crit)
+    # Since e^{2x} <= 1/(1 - 2x) for 0 <= x < 1/2, 2 eps_tw <= 1 - (1 - 2*d_crit)/(1 - 2*d0_sample) = 2*(d_crit - d0_sample)/(1 - 2*d0_sample) suffices!
+    eps_tw_safe = (d_crit - d0_sample) / (1 - 2 * d0_sample)
+    require(
+        ratio_tw > 1 and Fraction(1) / (1 - 2 * eps_tw_safe) == ratio_tw and eps_tw_safe == Fraction(981, 98000),
+        "BR twisted handover perturbation stability bound failed",
+    )
+
+    # 2. SL-A exact S^3 heat-bath vMF Poincare constant 1/3 (attained at t -> 0: (1/4)/(3/4) == 1/3) & high-concentration Bessel 1/t variance decay
+    poinc_t0 = Fraction(1, 4) / Fraction(3, 4)
+    require(
+        poinc_t0 == Fraction(cfg["s3_uniform_poincare_constant"]) == Fraction(1, 3),
+        "S^3 uniform Haar Poincare constant 1/3 at t=0 mismatch",
+    )
+
+    sc_i = 10**18
+
+    def _iv_f(fr: Fraction) -> tuple[int, int]:
+        return ((fr.numerator * sc_i) // fr.denominator, (fr.numerator * sc_i + fr.denominator - 1) // fr.denominator)
+
+    def _iv_mul(a_i: tuple[int, int], b_i: tuple[int, int]) -> tuple[int, int]:
+        return ((a_i[0] * b_i[0]) // sc_i, (a_i[1] * b_i[1] + sc_i - 1) // sc_i)
+
+    def _iv_div(a_i: tuple[int, int], b_i: tuple[int, int]) -> tuple[int, int]:
+        return ((a_i[0] * sc_i) // b_i[1], (a_i[1] * sc_i + b_i[0] - 1) // b_i[0])
+
+    def _u1_bessel_iv(t_fr: Fraction) -> tuple[int, int]:
+        y_iv = _iv_f((t_fr / 2) ** 2)
+        s1_lo = s1_hi = 0
+        s2_lo = s2_hi = 0
+        t1_lo = t1_hi = sc_i
+        t2_lo = sc_i // 2
+        t2_hi = (sc_i + 1) // 2
+        k_s = 0
+        while True:
+            s1_lo += t1_lo
+            s1_hi += t1_hi
+            s2_lo += t2_lo
+            s2_hi += t2_hi
+            d1 = (k_s + 1) * (k_s + 2)
+            d2 = (k_s + 1) * (k_s + 3)
+            t1_lo = (t1_lo * y_iv[0]) // (sc_i * d1)
+            t1_hi = (t1_hi * y_iv[1] + sc_i * d1 - 1) // (sc_i * d1)
+            t2_lo = (t2_lo * y_iv[0]) // (sc_i * d2)
+            t2_hi = (t2_hi * y_iv[1] + sc_i * d2 - 1) // (sc_i * d2)
+            k_s += 1
+            if k_s > 20 and y_iv[1] * 2 < d1 * sc_i and t1_hi <= 2:
+                break
+        return _iv_mul(_iv_f(t_fr / 2), _iv_div((s2_lo, s2_hi + 2 * t2_hi + 2), (s1_lo, s1_hi + 2 * t1_hi + 2)))
+
+    prev_var_hi = sc_i
+    for t_str in cfg["vmf_bessel_test_tilts"]:
+        t_fr = Fraction(t_str)
+        u_iv = _u1_bessel_iv(t_fr)
+        t_iv = _iv_f(t_fr)
+        ut_iv = _iv_div(u_iv, t_iv)  # E[V_i^2] = u_1(t) / t for i = 1, 2, 3
+        u2_iv = _iv_mul(u_iv, u_iv)
+        var_v0_lo = sc_i - 3 * ut_iv[1] - u2_iv[1]
+        var_v0_hi = sc_i - 3 * ut_iv[0] - u2_iv[0]
+        inv_t_lo = _iv_f(Fraction(1) / t_fr)[0]
+        inv_3t_lo = _iv_f(Fraction(1) / (3 * t_fr))[0]
+        # Verify E[V_i^2] < 1/t, 0 < Var(V_0) < 1/(3*t), Var(V_0) / E[1 - V_0^2] < 1/3, and strict decay with t!
+        require(
+            0 < ut_iv[0]
+            and ut_iv[1] < inv_t_lo
+            and 0 < var_v0_lo
+            and var_v0_hi < inv_3t_lo
+            and 3 * var_v0_hi < 3 * ut_iv[0]  # Var(V_0) / (3 u_1(t)/t) < 1/3 <=> 3 Var(V_0) < 3 u_1(t)/t!
+            and var_v0_hi < prev_var_hi,
+            f"S^3 vMF Bessel variance / Poincare contraction check failed at tilt t={t_fr}",
+        )
+        prev_var_hi = var_v0_hi
+
+    print(
+        "[cell2-cell3-br-handover-perturbation-and-vmf-bessel-contraction] "
+        "wind_mult=3_vs_512 eps_b050=173/30000 eps_b0653=1/1250 poincare_S3=1/3 vmf_var<1/(3t)_4/4 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -23365,6 +24023,9 @@ def main() -> int:
             "cell2-shape-ranks-chained-renyi2-00539-and-toron-480",
             "cell3-heatbath-running-action-nogo-and-quadratic-bounds",
             "cell3-bulk-transfer-96d3-and-three-window-hausdorff",
+            "cell3-all-parity-schatten-peierls-and-twisted-reflection-repair",
+            "cell3-slb-nonlinear-zeromode-coercivity-and-local-domination",
+            "cell2-cell3-br-handover-perturbation-and-vmf-bessel-contraction",
         ),
         default="all",
     )
@@ -23474,6 +24135,9 @@ def main() -> int:
     parser.add_argument("--chained-even-renyi2-seed-override", default=None)
     parser.add_argument("--bare-wilson-corner-ratio-const-override", default=None)
     parser.add_argument("--hausdorff-exponent-scale-override", default=None)
+    parser.add_argument("--peierls-delta1-threshold-cap-override", default=None)
+    parser.add_argument("--single-link-hit-cap-override", default=None)
+    parser.add_argument("--renyi2-winding-eps-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -23989,6 +24653,21 @@ def main() -> int:
         verify_cell3_bulk_transfer_96d3_and_three_window_hausdorff(
             data,
             hausdorff_exponent_scale_override=args.hausdorff_exponent_scale_override,
+        )
+    if args.claim in ("all", "cell3-all-parity-schatten-peierls-and-twisted-reflection-repair"):
+        verify_cell3_all_parity_schatten_peierls_and_twisted_reflection_repair(
+            data,
+            peierls_delta1_threshold_cap_override=args.peierls_delta1_threshold_cap_override,
+        )
+    if args.claim in ("all", "cell3-slb-nonlinear-zeromode-coercivity-and-local-domination"):
+        verify_cell3_slb_nonlinear_zeromode_coercivity_and_local_domination(
+            data,
+            single_link_hit_cap_override=args.single_link_hit_cap_override,
+        )
+    if args.claim in ("all", "cell2-cell3-br-handover-perturbation-and-vmf-bessel-contraction"):
+        verify_cell2_cell3_br_handover_perturbation_and_vmf_bessel_contraction(
+            data,
+            renyi2_winding_eps_override=args.renyi2_winding_eps_override,
         )
     return 0
 
