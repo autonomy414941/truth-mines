@@ -14,7 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 A genuine Bochner integral operator between two `L²` spaces is bounded by the
 geometric mean of uniform weighted row and column integral bounds. The
 scalar result is Schur's test; the proof applies without change to strongly
-measurable kernels with values in bounded linear maps between normed spaces.
+measurable kernels with values in bounded linear maps between normed spaces
+with complete codomain, so the Bochner integral is genuine.
 See Halmos--Sunder, *Bounded Integral Operators on L² Spaces* (1978), §5,
 Theorem 5.2 (Schur test). See the directly accessible scalar weighted form in
 K. Merz, *Über die Grundzustandsdichte relativistischer Coulomb-Systeme*,
@@ -323,20 +324,20 @@ omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
 /-- A continuous linear map has the actual kernel representation if every
 L² representative has integrable kernel sections almost everywhere and
 the map is represented by those Bochner integrals. -/
-def IsIntegralOperator (K : X × Y → E →L[𝕜] F)
+def IsIntegralOperator [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
     (T : Lp E 2 ν →L[𝕜] Lp F 2 μ) : Prop :=
   ∀ (f : Y → E) (hf : MemLp f 2 ν),
     (∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν) ∧
     (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν
 
 omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
-theorem IsIntegralOperator.integrable_ae {K : X × Y → E →L[𝕜] F}
+theorem IsIntegralOperator.integrable_ae [CompleteSpace F] {K : X × Y → E →L[𝕜] F}
     {T : Lp E 2 ν →L[𝕜] Lp F 2 μ} (h : IsIntegralOperator K T) (f : Lp E 2 ν) :
     ∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν :=
   (h f (Lp.memLp f)).1
 
 omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
-theorem IsIntegralOperator.apply_ae {K : X × Y → E →L[𝕜] F}
+theorem IsIntegralOperator.apply_ae [CompleteSpace F] {K : X × Y → E →L[𝕜] F}
     {T : Lp E 2 ν →L[𝕜] Lp F 2 μ} (h : IsIntegralOperator K T) (f : Lp E 2 ν) :
     (fun x => T f x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν := by
   simpa only [Lp.toLp_coeFn] using (h f (Lp.memLp f)).2
@@ -344,7 +345,7 @@ theorem IsIntegralOperator.apply_ae {K : X × Y → E →L[𝕜] F}
 omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
 /-- The kernel representation fixes the operator independently of the
 numerical constants and the choice of Schur weights. -/
-theorem IsIntegralOperator.unique {K : X × Y → E →L[𝕜] F}
+theorem IsIntegralOperator.unique [CompleteSpace F] {K : X × Y → E →L[𝕜] F}
     {S T : Lp E 2 ν →L[𝕜] Lp F 2 μ}
     (hS : IsIntegralOperator K S) (hT : IsIntegralOperator K T) : S = T := by
   apply ContinuousLinearMap.ext
@@ -352,8 +353,9 @@ theorem IsIntegralOperator.unique {K : X × Y → E →L[𝕜] F}
   exact Lp.ext ((hS.apply_ae f).trans (hT.apply_ae f).symm)
 
 /-- The weighted Schur test with kernel and weights specified only up to
-almost everywhere equality. The bound and representation refer to the
-original measurable versions; the resulting bounded operator is unique. -/
+almost everywhere equality. The bound and representation hold for the given kernel and weights;
+measurable representatives are used only in the proof. The resulting
+bounded operator is unique. -/
 theorem schur_test_ae [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
     (hK : AEStronglyMeasurable K (μ.prod ν))
     (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
@@ -435,6 +437,20 @@ theorem schurOperator_spec [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
       IsIntegralOperator K (schurOperator K hK p q hp hq hp' hq' A B hrow hcol) :=
   (schur_test_ae K hK p q hp hq hp' hq' A B hrow hcol).exists.choose_spec
 
+/-- The canonical Schur operator equals every operator with the same actual
+kernel representation, in particular one obtained using different Schur
+weights or bounds. -/
+theorem schurOperator_eq_of_representation [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
+    (hK : AEStronglyMeasurable K (μ.prod ν))
+    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
+    (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
+    (A B : ℝ≥0)
+    (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
+    (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y)
+    {S : Lp E 2 ν →L[𝕜] Lp F 2 μ} (hS : IsIntegralOperator K S) :
+    schurOperator K hK p q hp hq hp' hq' A B hrow hcol = S :=
+  (schurOperator_spec K hK p q hp hq hp' hq' A B hrow hcol).2.unique hS
+
 /-- Scalar-kernel specialization, also valid for vector-valued input. In
 particular, real and complex scalar kernels need no wrapping in operator
 spaces by the caller. -/
@@ -444,10 +460,8 @@ theorem schur_test_smul [CompleteSpace F] (k : X × Y → 𝕜) (hk : AEStrongly
     (A B : ℝ≥0)
     (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖k (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
     (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖k (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y) :
-    ∃ T : Lp F 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
-      ∀ (f : Y → F) (hf : MemLp f 2 ν),
-        (∀ᵐ x ∂μ, Integrable (fun y => k (x, y) • f y) ν) ∧
-        (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, k (x, y) • f y ∂ν := by
+    ∃! T : Lp F 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
+      IsIntegralOperator (fun z => k z • ContinuousLinearMap.id 𝕜 F) T := by
   let K : X × Y → F →L[𝕜] F := fun z => k z • ContinuousLinearMap.id 𝕜 F
   have hK : AEStronglyMeasurable K (μ.prod ν) := hk.smul_const _
   have hnorm (z : X × Y) : ‖K z‖ₑ ≤ ‖k z‖ₑ := by
@@ -465,18 +479,15 @@ theorem schur_test_smul [CompleteSpace F] (k : X × Y → 𝕜) (hk : AEStrongly
   have hc : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y := by
     filter_upwards [hcol] with y hy
     refine le_trans (lintegral_mono (fun x => mul_le_mul_left (hnorm (x, y)) _)) hy
-  obtain ⟨T, hT⟩ := (schur_test_ae K hK p q hp hq hp' hq' A B hr hc).exists
-  exact ⟨T, hT.1, hT.2⟩
+  exact schur_test_ae K hK p q hp hq hp' hq' A B hr hc
 
 /-- Unweighted scalar-kernel specialization. -/
 theorem schur_test_smul_unweighted [CompleteSpace F] (k : X × Y → 𝕜)
     (hk : AEStronglyMeasurable k (μ.prod ν)) (A B : ℝ≥0)
     (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖k (x, y)‖ₑ ∂ν) ≤ (A : ℝ≥0∞))
     (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖k (x, y)‖ₑ ∂μ) ≤ (B : ℝ≥0∞)) :
-    ∃ T : Lp F 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
-      ∀ (f : Y → F) (hf : MemLp f 2 ν),
-        (∀ᵐ x ∂μ, Integrable (fun y => k (x, y) • f y) ν) ∧
-        (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, k (x, y) • f y ∂ν := by
+    ∃! T : Lp F 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
+      IsIntegralOperator (fun z => k z • ContinuousLinearMap.id 𝕜 F) T := by
   exact schur_test_smul k hk (fun _ => 1) (fun _ => 1) aemeasurable_const aemeasurable_const
     (by simp) (by simp) A B (by simpa using hrow) (by simpa using hcol)
 
