@@ -18,21 +18,21 @@ import Mathlib.SetTheory.Cardinal.Ordinal
 
 This module develops the combinatorial and set-theoretic consequences of Martin's Axiom following
 Martin–Solovay (1970), Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II,
-Thms. 2.15, 2.17, and §5), and Jech (*Set Theory*, Ch. 9 & Ch. 16, Thm. 16.20):
+Lemma 2.17, Thm. 2.18, and §5), and Jech (*Set Theory*, Ch. 9 & Ch. 16, Thms. 16.16, 16.20):
 
 - `IsAlmostDisjoint`, `exists_almostDisjoint_continuum`: almost-disjoint families of infinite
   subsets of `ℕ` and a ZFC construction of a continuum-sized almost-disjoint family via branches
   of the binary tree `2^{<ω}`.
 - `almostDisjoint_coding`: **Almost-disjoint coding** (Martin–Solovay 1970; Kunen Ch. II,
-  Thm. 2.15): under `MA(κ)` (`ℵ₀ ≤ κ`), every subfamily `ℬ ⊆ 𝒜` of an almost-disjoint family
+  Lemma 2.17): under `MA(κ)` (`ℵ₀ ≤ κ`), every subfamily `ℬ ⊆ 𝒜` of an almost-disjoint family
   `𝒜` of cardinality `≤ κ` is coded by a single set `X : Set ℕ` via `A ∈ ℬ ↔ (X ∩ A).Finite`.
-- `cardinal_pow_eq_continuum`: **Martin–Solovay cardinal arithmetic** (Kunen Ch. II, Thm. 2.15;
+- `cardinal_pow_eq_continuum`: **Martin–Solovay cardinal arithmetic** (Kunen Ch. II, Thm. 2.18;
   Jech Thm. 16.20): under `MA(κ)` for any infinite cardinal `κ`, `2 ^ κ = 2 ^ ℵ₀`.
 - `IsTree`, `treeHeight`, `treeLevel`, `IsOmegaOneTree`, `IsAronszajnTree`, `IsSuslinTree`:
   set-theoretic trees, ordinal heights, levels, `ω₁`-trees, Aronszajn trees, and Suslin trees,
   together with the characterization `isSuslinTree_iff_uncountable`.
 - `isCCC_orderDual_of_isTree`, `no_suslinTree_of_martinAxiom_aleph_one`: **Suslin's Hypothesis
-  from `MA(ℵ₁)`** (Kunen Ch. II, Thm. 2.17; Jech Thm. 16.20): pruning a Suslin tree to its
+  from `MA(ℵ₁)`** (Kunen Ch. II, Lemma 5.14; Jech Thm. 16.16): pruning a Suslin tree to its
   uncountable-cone subtree and reversing the order yields a ccc forcing poset whose generic filter
   produces an uncountable chain, so `MA(ℵ₁)` implies there is no Suslin tree.
 -/
@@ -154,7 +154,7 @@ private lemma isSigmaCentered_adForcing (ℬ : Set (Set ℕ)) :
     intro _ _ m hm1 hm2
     exact False.elim (hm2 (hps.symm ▸ hm1))
 
-/-- **Almost-Disjoint Coding Lemma** (Martin–Solovay 1970; Kunen Ch. II, Thm. 2.15):
+/-- **Almost-Disjoint Coding Lemma** (Martin–Solovay 1970; Kunen Ch. II, Lemma 2.17):
 under `MA(κ)` (`ℵ₀ ≤ κ`), if `𝒜` is an almost-disjoint family of infinite subsets of `ℕ` with
 `#𝒜 ≤ κ`, then every subfamily `ℬ ⊆ 𝒜` is separated by a set `X : Set ℕ` that has finite
 intersection with every `A ∈ ℬ` and infinite intersection with every `A ∈ 𝒜 \ ℬ`. -/
@@ -234,7 +234,7 @@ theorem almostDisjoint_coding {κ : Cardinal.{0}} (hκ : ℵ₀ ≤ κ) (hMA : M
     have hn_le : n ≤ m := Finset.le_sup (f := id) hn_mem
     exact Nat.not_succ_le_self m (hge.trans hn_le)
 
-/-- **Martin–Solovay Cardinal Arithmetic Theorem** (Martin–Solovay 1970; Kunen Ch. II, Thm. 2.15;
+/-- **Martin–Solovay Cardinal Arithmetic Theorem** (Martin–Solovay 1970; Kunen Ch. II, Thm. 2.18;
 Jech Thm. 16.20): under `MA(κ)` for any infinite cardinal `κ`, `2 ^ κ = 2 ^ ℵ₀`. -/
 theorem cardinal_pow_eq_continuum {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) (hMA : MartinAxiom κ) :
     (2 : Cardinal.{u}) ^ κ = (2 : Cardinal.{u}) ^ ℵ₀ := by
@@ -535,7 +535,7 @@ theorem isCCC_orderDual_of_isTree {T : Type*} [PartialOrder T] (hT : IsTree T)
     IsCCC Tᵒᵈ :=
   (isCCC_orderDual_iff_of_isTree hT).mpr hanti
 
-/-- **Suslin's Hypothesis from `MA(ℵ₁)`** (Kunen Ch. II, Thm. 2.17; Jech Thm. 16.20):
+/-- **Suslin's Hypothesis from `MA(ℵ₁)`** (Kunen Ch. II, Lemma 5.14; Jech Thm. 16.16):
 `MA(ℵ₁)` implies that there is no Suslin tree. -/
 theorem no_suslinTree_of_martinAxiom_aleph_one (hMA : MartinAxiom.{u} ℵ₁)
     {T : Type u} [PartialOrder T] : ¬ IsSuslinTree T := by

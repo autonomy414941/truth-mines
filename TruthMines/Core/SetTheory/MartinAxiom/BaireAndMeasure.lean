@@ -3,6 +3,9 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.Order.Heyting.Regular
+public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Order.UpperLower.Principal
 public import Mathlib.Topology.Baire.Lemmas
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import Mathlib.Topology.Bases
@@ -17,27 +20,30 @@ import Mathlib.Topology.Separation.Regular
 # Topological Characterization and Baire-Category / Measure Consequences of Martin's Axiom
 
 This module develops the topological and measure-theoretic theory of Martin's Axiom following
-Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, Thms. 2.13, 2.21, 2.22),
+Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, Thms. 2.20, 2.21, 3.4),
 Jech (*Set Theory*, Ch. 16), and Fremlin (*Consequences of Martin's Axiom*):
 
-- `IsCCCTopSpace`, `NonemptyOpen`, `isCCC_nonemptyOpen_iff`: ccc topological spaces and their
-  equivalence with the forcing poset of nonempty open sets.
+- `IsCCCTopSpace`, `NonemptyOpen`, `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_separable`,
+  `isCCCTopSpace_of_secondCountable`: ccc topological spaces and their equivalence with the
+  forcing poset of nonempty open sets.
 - `dense_compl_sUnion_of_isNowhereDense_of_compact_t2`,
   `sUnion_ne_univ_of_isNowhereDense_of_compact_t2`: under `MA(κ)`, no union of `≤ κ` nowhere dense
   sets covers (or even fails to have dense complement in) a compact Hausdorff ccc space.
 - `RegCut`, `martinAxiom_iff_compact_t2_ccc`: **Topological characterization of
-  `MA(κ)`** (Kunen Ch. II, Thm. 2.13): `MA(κ)` holds iff no nonempty compact Hausdorff ccc space
-  is a union of `≤ κ` nowhere dense sets. The reverse direction equips `RegCut P` with its
-  `BooleanAlgebra` structure and applies the Stone space `StoneSpec (RegCut P)` and
-  `stoneRepIso (RegCut P)` from `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality`.
+  `MA(κ)`** (Kunen Ch. II, Thm. 3.4): `MA(κ)` holds iff no nonempty compact Hausdorff ccc space
+  is a union of `≤ κ` nowhere dense sets. The reverse direction realizes `RegCut P` directly as
+  Mathlib's `Heyting.Regular (LowerSet P)` (inheriting `BooleanAlgebra (RegCut P)` from
+  `LowerSet.completelyDistribLattice` and `Heyting.Regular`) and applies the Stone space
+  `StoneSpec (RegCut P)` and `stoneRepIso (RegCut P)` from
+  `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality`.
 - `isMeagre_sUnion_of_isNowhereDense_of_secondCountable`,
   `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`:
-  **Baire category consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.21): in any second-countable
+  **Baire category consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.20): in any second-countable
   space, a union of `≤ κ` meagre sets is meagre (and in any second-countable Baire space—such as
   a Polish or second-countable compact Hausdorff space—its complement is dense).
 - `OpenMeasureLT`, `isCCC_openMeasureLT`, `measure_sUnion_eq_zero_of_outerRegular`,
   `volume_sUnion_eq_zero_real`: **Lebesgue measure consequence of `MA(κ)`** (Kunen Ch. II,
-  Thm. 2.22): for any outer-regular Borel measure on a second-countable space (in particular
+  Thm. 2.21): for any outer-regular Borel measure on a second-countable space (in particular
   Lebesgue measure `volume` on `ℝ`), a union of `≤ κ` null sets has measure `0`.
 -/
 
@@ -115,35 +121,23 @@ theorem isCCC_nonemptyOpen_iff {X : Type*} [TopologicalSpace X] :
       (fun U V h => Subtype.ext (Subtype.ext (congrArg (Subtype.val : 𝒰 → Set X) h)))
     exact Set.countable_coe_iff.mp ‹Countable A›
 
+/-- Every separable topological space satisfies the countable chain condition, proved directly
+via Mathlib's `Set.PairwiseDisjoint.countable_of_isOpen`. -/
+theorem isCCCTopSpace_of_separable (X : Type*) [TopologicalSpace X]
+    [TopologicalSpace.SeparableSpace X] : IsCCCTopSpace X :=
+  fun _ hopen hdisj =>
+    Set.PairwiseDisjoint.countable_of_isOpen (s := id) hdisj
+      (fun U hU => (hopen U hU).1) (fun U hU => (hopen U hU).2)
+
 /-- Every second-countable topological space satisfies the countable chain condition. -/
 theorem isCCCTopSpace_of_secondCountable (X : Type*) [TopologicalSpace X]
-    [SecondCountableTopology X] : IsCCCTopSpace X := by
-  intro 𝒰 hopen hdisj
-  obtain ⟨ℬ, hℬcount, -, hℬbasis⟩ := TopologicalSpace.exists_countable_basis X
-  have hex : ∀ U : 𝒰, ∃ B ∈ ℬ, B.Nonempty ∧ B ⊆ U.1 := by
-    intro U
-    obtain ⟨x, hxU⟩ := (hopen U.1 U.2).2
-    obtain ⟨B, hBℬ, hxB, hBU⟩ := hℬbasis.mem_nhds_iff.mp ((hopen U.1 U.2).1.mem_nhds hxU)
-    exact ⟨B, hBℬ, ⟨x, hxB⟩, hBU⟩
-  choose f hfℬ hfne hfsub using hex
-  have hfinj : Function.Injective f := by
-    intro U V heq
-    by_contra hne
-    have hne' : U.1 ≠ V.1 := fun h => hne (Subtype.ext h)
-    obtain ⟨x, hx⟩ := hfne U
-    have hxU : x ∈ U.1 := hfsub U hx
-    have hxV : x ∈ V.1 := hfsub V (heq ▸ hx)
-    exact Set.disjoint_left.mp (hdisj U.2 V.2 hne') hxU hxV
-  have : Countable ℬ := hℬcount.to_subtype
-  have : Countable 𝒰 := Function.Injective.countable
-    (f := fun U : 𝒰 => (⟨f U, hfℬ U⟩ : ℬ))
-    (fun U V h => hfinj (congrArg Subtype.val h))
-  exact Set.countable_coe_iff.mp ‹Countable 𝒰›
+    [SecondCountableTopology X] : IsCCCTopSpace X :=
+  isCCCTopSpace_of_separable X
 
 /-! ### Direction 1: `MA(κ)` Implies Compact Hausdorff CCC Spaces Are Not `≤ κ`-Meagre -/
 
 /-- Under `MA(κ)`, the complement of any union of `≤ κ` nowhere dense subsets of a compact
-Hausdorff ccc space is dense (Kunen Ch. II, Thm. 2.13, forward direction). -/
+Hausdorff ccc space is dense (Kunen Ch. II, Thm. 3.4, forward direction). -/
 theorem dense_compl_sUnion_of_isNowhereDense_of_compact_t2 {X : Type u}
     [TopologicalSpace X] [CompactSpace X] [T2Space X]
     (hCCC : IsCCCTopSpace X) {κ : Cardinal.{u}} (hMA : MartinAxiom κ)
@@ -195,7 +189,7 @@ theorem dense_compl_sUnion_of_isNowhereDense_of_compact_t2 {X : Type u}
     exact Set.disjoint_left.mp hUdisj (Set.mem_iInter.mp hx ⟨U, hUG⟩) hxN
 
 /-- Under `MA(κ)`, no nonempty compact Hausdorff ccc space is covered by `≤ κ` nowhere dense sets
-(Kunen Ch. II, Thm. 2.13, forward direction). -/
+(Kunen Ch. II, Thm. 3.4, forward direction). -/
 theorem sUnion_ne_univ_of_isNowhereDense_of_compact_t2 {X : Type u}
     [TopologicalSpace X] [CompactSpace X] [T2Space X] [Nonempty X]
     (hCCC : IsCCCTopSpace X) {κ : Cardinal.{u}} (hMA : MartinAxiom κ)
@@ -258,209 +252,101 @@ variable {P : Type u} [PartialOrder P]
 def forcingPerp (A : Set P) : Set P :=
   { p : P | ∀ a ∈ A, Incompatible p a }
 
-lemma forcingPerp_antitone {A B : Set P} (h : A ⊆ B) :
-    forcingPerp B ⊆ forcingPerp A :=
-  fun _ hp a ha => hp a (h ha)
-
 lemma subset_forcingPerp_forcingPerp (A : Set P) :
     A ⊆ forcingPerp (forcingPerp A) :=
   fun a ha _ hp => (hp a ha).symm
 
-lemma forcingPerp_involutive (A : Set P) :
-    forcingPerp (forcingPerp (forcingPerp A)) = forcingPerp A :=
-  Set.Subset.antisymm
-    (forcingPerp_antitone (subset_forcingPerp_forcingPerp A))
-    (subset_forcingPerp_forcingPerp (forcingPerp A))
-
-lemma forcingPerp_empty : forcingPerp (∅ : Set P) = Set.univ := by
-  ext _; simp [forcingPerp]
-
-lemma forcingPerp_univ : forcingPerp (Set.univ : Set P) = ∅ := by
+/-- In the Heyting algebra `LowerSet P` (from `LowerSet.completelyDistribLattice`), the Heyting
+pseudocomplement `Aᶜ` has carrier `forcingPerp A`. -/
+lemma lowerSet_coe_compl (A : LowerSet P) :
+    ((Aᶜ : LowerSet P) : Set P) = forcingPerp (A : Set P) := by
   ext p
-  simp only [forcingPerp, Set.mem_ofPred_eq, Set.mem_univ, forall_const, Set.mem_empty_iff_false,
-    iff_false, not_forall]
-  exact ⟨p, fun h => h (Compatible.refl p)⟩
-
-lemma forcingPerp_downward {A : Set P} {p q : P}
-    (hp : p ∈ forcingPerp A) (hqp : q ≤ p) : q ∈ forcingPerp A :=
-  fun a ha => (hp a ha).mono_left hqp
-
-lemma forcingPerp_union (A B : Set P) :
-    forcingPerp (A ∪ B) = forcingPerp A ∩ forcingPerp B := by
-  ext p
-  simp only [forcingPerp, Set.mem_ofPred_eq, Set.mem_union, Set.mem_inter_iff]
-  exact ⟨fun h => ⟨fun a ha => h a (Or.inl ha), fun b hb => h b (Or.inr hb)⟩,
-    fun ⟨hA, hB⟩ x hx => hx.elim (hA x) (hB x)⟩
-
-lemma inter_eq_empty_iff_subset_forcingPerp {A B : Set P}
-    (hA : ∀ p ∈ A, ∀ q ≤ p, q ∈ A) (hB : ∀ p ∈ B, ∀ q ≤ p, q ∈ B) :
-    A ∩ B = ∅ ↔ A ⊆ forcingPerp B := by
+  rw [SetLike.mem_coe, ← LowerSet.Iic_le, le_compl_iff_disjoint_right, disjoint_iff]
   constructor
-  · intro hempty a ha b hb ⟨r, hra, hrb⟩
-    have hr : r ∈ A ∩ B := ⟨hA a ha r hra, hB b hb r hrb⟩
-    rw [hempty] at hr
+  · intro hbot a ha ⟨r, hrp, hra⟩
+    have hr : r ∈ (LowerSet.Iic p ⊓ A : LowerSet P) := ⟨hrp, A.lower hra ha⟩
+    rw [hbot] at hr
     exact hr
-  · intro hsub
-    rw [Set.eq_empty_iff_forall_notMem]
-    intro p ⟨hpA, hpB⟩
-    exact hsub hpA p hpB (Compatible.refl p)
+  · intro hp
+    rw [← SetLike.coe_set_eq, LowerSet.coe_inf, LowerSet.coe_Iic, LowerSet.coe_bot,
+      Set.eq_empty_iff_forall_notMem]
+    rintro r ⟨hrp, hra⟩
+    exact hp r hra ⟨r, hrp, le_rfl⟩
 
-/-- A **regular cut** in a forcing poset `P` is a subset `A ⊆ P` satisfying `A^⊥⊥ = A`. -/
-@[ext]
-structure RegCut (P : Type u) [PartialOrder P] where
-  carrier : Set P
-  regular : forcingPerp (forcingPerp carrier) = carrier
+/-- A downward-closed subset `A : LowerSet P` is Heyting-regular iff `forcingPerp (forcingPerp A) = A`. -/
+lemma isRegular_lowerSet_iff (A : LowerSet P) :
+    Heyting.IsRegular A ↔ forcingPerp (forcingPerp (A : Set P)) = (A : Set P) := by
+  rw [Heyting.IsRegular, ← SetLike.coe_set_eq, lowerSet_coe_compl, lowerSet_coe_compl]
+
+/-- The Boolean algebra of **regular cuts** in a forcing poset `P`, realized directly via Mathlib's
+`Heyting.Regular (LowerSet P)`. By `isRegular_lowerSet_iff`, its elements are precisely the
+downward-closed subsets `A ⊆ P` satisfying `A^⊥⊥ = A`, and its `BooleanAlgebra` structure is
+inherited directly from Mathlib's `LowerSet.completelyDistribLattice` and `Heyting.Regular`. -/
+abbrev RegCut (P : Type u) [PartialOrder P] :=
+  Heyting.Regular (LowerSet P)
 
 namespace RegCut
 
-lemma downward (a : RegCut P) {p q : P} (hp : p ∈ a.carrier) (hqp : q ≤ p) :
-    q ∈ a.carrier := by
-  rw [← a.regular] at hp ⊢
-  exact forcingPerp_downward hp hqp
+/-- Canonical forcing dense map `p ↦ (↓p)^⊥⊥` of `P` into `RegCut P`. Note that on a general
+non-separative poset `P` (such as a two-element chain), this map need not be injective; it is
+order-preserving, preserves incompatibility (`inf_embed_eq_bot_iff`), and has dense image in
+`RegCut P \ {⊥}`. -/
+def embed (p : P) : RegCut P :=
+  Heyting.Regular.toRegular (LowerSet.Iic p)
 
-/-- The bottom regular cut `∅`. -/
-def bot : RegCut P :=
-  ⟨∅, by rw [forcingPerp_empty, forcingPerp_univ]⟩
+lemma coe_embed (p : P) :
+    (((embed p : RegCut P) : LowerSet P) : Set P) = forcingPerp (forcingPerp {p}) := by
+  rw [embed, Heyting.Regular.coe_toRegular, lowerSet_coe_compl, lowerSet_coe_compl]
+  have h1 : forcingPerp ((LowerSet.Iic p : LowerSet P) : Set P) = forcingPerp {p} := by
+    ext q
+    simp only [forcingPerp, Set.mem_ofPred_eq, LowerSet.coe_Iic, Set.mem_Iic,
+      Set.mem_singleton_iff]
+    exact ⟨fun h a ha => ha ▸ h p le_rfl, fun h a hap => (h p rfl).mono_right hap⟩
+  rw [h1]
 
-/-- The top regular cut `Set.univ`. -/
-def top : RegCut P :=
-  ⟨Set.univ, by rw [forcingPerp_univ, forcingPerp_empty]⟩
-
-/-- Meet of two regular cuts (set intersection). -/
-def inf (a b : RegCut P) : RegCut P where
-  carrier := a.carrier ∩ b.carrier
-  regular := by
-    apply Set.Subset.antisymm
-    · intro p hp
-      exact ⟨a.regular ▸ forcingPerp_antitone (forcingPerp_antitone Set.inter_subset_left) hp,
-        b.regular ▸ forcingPerp_antitone (forcingPerp_antitone Set.inter_subset_right) hp⟩
-    · exact subset_forcingPerp_forcingPerp _
-
-/-- Complement of a regular cut (`a^⊥`). -/
-def compl (a : RegCut P) : RegCut P where
-  carrier := forcingPerp a.carrier
-  regular := forcingPerp_involutive a.carrier
-
-/-- Join of two regular cuts (`(a ∪ b)^⊥⊥`). -/
-def sup (a b : RegCut P) : RegCut P where
-  carrier := forcingPerp (forcingPerp (a.carrier ∪ b.carrier))
-  regular := forcingPerp_involutive (forcingPerp (a.carrier ∪ b.carrier))
-
-instance : BooleanAlgebra (RegCut P) where
-  le a b := a.carrier ⊆ b.carrier
-  le_refl _ := Subset.rfl
-  le_trans _ _ _ h1 h2 := h1.trans h2
-  le_antisymm _ _ h1 h2 := RegCut.ext (Subset.antisymm h1 h2)
-  bot := bot
-  bot_le _ := Set.empty_subset _
-  top := top
-  le_top _ := Set.subset_univ _
-  inf := inf
-  inf_le_left _ _ := Set.inter_subset_left
-  inf_le_right _ _ := Set.inter_subset_right
-  le_inf _ _ _ ha hb := Set.subset_inter ha hb
-  sup := sup
-  le_sup_left _ _ := Set.subset_union_left.trans (subset_forcingPerp_forcingPerp _)
-  le_sup_right _ _ := Set.subset_union_right.trans (subset_forcingPerp_forcingPerp _)
-  sup_le a b c ha hb := by
-    have hsub : a.carrier ∪ b.carrier ⊆ c.carrier := Set.union_subset ha hb
-    have h := forcingPerp_antitone (forcingPerp_antitone hsub)
-    change (sup a b).carrier ⊆ c.carrier
-    simpa only [sup, c.regular] using h
-  le_sup_inf a b c := by
-    intro p ⟨hpab, hpac⟩ q hq ⟨r, hrp, hrq⟩
-    rw [forcingPerp_union] at hq
-    have hra : r ∈ forcingPerp a.carrier := forcingPerp_downward hq.1 hrq
-    have hrbc : r ∈ forcingPerp (b.carrier ∩ c.carrier) := forcingPerp_downward hq.2 hrq
-    have hrab : r ∈ (sup a b).carrier := (sup a b).downward hpab hrp
-    have hrac : r ∈ (sup a c).carrier := (sup a c).downward hpac hrp
-    have hrb : r ∈ b.carrier := by
-      rw [← b.regular]
-      intro x hx ⟨s, hsr, hsx⟩
-      have hsa : s ∈ forcingPerp a.carrier := forcingPerp_downward hra hsr
-      have hsb : s ∈ forcingPerp b.carrier := forcingPerp_downward hx hsx
-      have hsab : s ∈ forcingPerp (a.carrier ∪ b.carrier) := by
-        rw [forcingPerp_union]; exact ⟨hsa, hsb⟩
-      exact hrab s hsab ⟨s, hsr, le_rfl⟩
-    have hrc : r ∈ c.carrier := by
-      rw [← c.regular]
-      intro x hx ⟨s, hsr, hsx⟩
-      have hsa : s ∈ forcingPerp a.carrier := forcingPerp_downward hra hsr
-      have hsc : s ∈ forcingPerp c.carrier := forcingPerp_downward hx hsx
-      have hsac : s ∈ forcingPerp (a.carrier ∪ c.carrier) := by
-        rw [forcingPerp_union]; exact ⟨hsa, hsc⟩
-      exact hrac s hsac ⟨s, hsr, le_rfl⟩
-    exact hrbc r ⟨hrb, hrc⟩ (Compatible.refl r)
-  compl := compl
-  inf_compl_le_bot a := by
-    intro p ⟨hp, hpc⟩
-    exact hpc p hp (Compatible.refl p)
-  top_le_sup_compl a := by
-    have hempty : forcingPerp (a.carrier ∪ forcingPerp a.carrier) = ∅ := by
-      rw [forcingPerp_union, Set.eq_empty_iff_forall_notMem]
-      intro p ⟨h1, h2⟩
-      exact h2 p h1 (Compatible.refl p)
-    intro p _
-    change p ∈ forcingPerp (forcingPerp (a.carrier ∪ forcingPerp a.carrier))
-    rw [hempty, forcingPerp_empty]
-    exact Set.mem_univ p
-  sdiff a b := inf a (compl b)
-  sdiff_eq _ _ := rfl
-  himp a b := sup b (compl a)
-  himp_eq _ _ := rfl
-
-/-- Canonical dense embedding `p ↦ {p}^⊥⊥` of `P` into `RegCut P`. -/
-def embed (p : P) : RegCut P where
-  carrier := forcingPerp (forcingPerp {p})
-  regular := forcingPerp_involutive (forcingPerp {p})
-
-lemma mem_embed_self (p : P) : p ∈ (embed p).carrier :=
-  subset_forcingPerp_forcingPerp {p} (Set.mem_singleton p)
+lemma mem_embed_self (p : P) : p ∈ ((embed p : RegCut P) : LowerSet P) := by
+  change p ∈ (((embed p : RegCut P) : LowerSet P) : Set P)
+  rw [coe_embed]
+  exact subset_forcingPerp_forcingPerp {p} (Set.mem_singleton p)
 
 lemma embed_ne_bot (p : P) : embed p ≠ ⊥ := by
   intro h
-  have : p ∈ (⊥ : RegCut P).carrier := h ▸ mem_embed_self p
+  have : p ∈ ((⊥ : RegCut P) : LowerSet P) := h ▸ mem_embed_self p
+  rw [Heyting.Regular.coe_bot] at this
   exact this
 
-lemma embed_mono {p q : P} (h : p ≤ q) : embed p ≤ embed q := by
-  intro r hr
-  have h1 : forcingPerp {q} ⊆ forcingPerp {p} := by
-    intro x hx a ha
-    rw [Set.mem_singleton_iff.mp ha]
-    exact (hx q (Set.mem_singleton q)).mono_right h
-  exact forcingPerp_antitone h1 hr
+lemma embed_mono {p q : P} (h : p ≤ q) : embed p ≤ embed q :=
+  Heyting.Regular.toRegular.monotone (LowerSet.Iic_le.mpr h)
 
-lemma embed_le_of_mem {a : RegCut P} {p : P} (hp : p ∈ a.carrier) : embed p ≤ a := by
-  have hsub : ({p} : Set P) ⊆ a.carrier := Set.singleton_subset_iff.mpr hp
-  have := forcingPerp_antitone (forcingPerp_antitone hsub)
-  change (embed p).carrier ⊆ a.carrier
-  simpa only [embed, a.regular] using this
+lemma embed_le_of_mem {a : RegCut P} {p : P} (hp : p ∈ (a : LowerSet P)) : embed p ≤ a := by
+  have h := Heyting.Regular.toRegular.monotone (LowerSet.Iic_le.mpr hp)
+  rwa [Heyting.Regular.toRegular_coe] at h
 
 lemma inf_embed_eq_bot_iff {p q : P} : embed p ⊓ embed q = ⊥ ↔ Incompatible p q := by
   constructor
   · intro h ⟨r, hrp, hrq⟩
-    have hr : r ∈ (embed p ⊓ embed q).carrier :=
-      ⟨(embed p).downward (mem_embed_self p) hrp, (embed q).downward (mem_embed_self q) hrq⟩
-    rw [h] at hr
+    have hr : r ∈ ((embed p ⊓ embed q : RegCut P) : LowerSet P) := by
+      rw [Heyting.Regular.coe_inf]
+      exact ⟨((embed p : RegCut P) : LowerSet P).lower hrp (mem_embed_self p),
+        ((embed q : RegCut P) : LowerSet P).lower hrq (mem_embed_self q)⟩
+    rw [h, Heyting.Regular.coe_bot] at hr
     exact hr
   · intro hinc
-    apply RegCut.ext
-    change (embed p).carrier ∩ (embed q).carrier = ∅
-    rw [inter_eq_empty_iff_subset_forcingPerp
-      (fun _ hp _ hq => (embed p).downward hp hq)
-      (fun _ hp _ hq => (embed q).downward hp hq)]
-    intro r hr x hx
-    have hq_sub : ({q} : Set P) ⊆ forcingPerp {p} := by
-      intro y hy z hz
-      rw [Set.mem_singleton_iff.mp hy, Set.mem_singleton_iff.mp hz]
-      exact hinc.symm
-    have hxq : x ∈ forcingPerp {p} := by
-      have := forcingPerp_antitone (forcingPerp_antitone hq_sub) hx
-      rwa [forcingPerp_involutive] at this
-    exact hr x hxq
+    apply Subtype.ext
+    change ((embed p ⊓ embed q : RegCut P) : LowerSet P) = ((⊥ : RegCut P) : LowerSet P)
+    rw [Heyting.Regular.coe_inf, Heyting.Regular.coe_bot, embed, embed,
+      Heyting.Regular.coe_toRegular, Heyting.Regular.coe_toRegular,
+      ← compl_compl_inf_distrib]
+    have hbot : LowerSet.Iic p ⊓ LowerSet.Iic q = (⊥ : LowerSet P) := by
+      rw [← SetLike.coe_set_eq, LowerSet.coe_inf, LowerSet.coe_Iic, LowerSet.coe_Iic,
+        LowerSet.coe_bot, Set.eq_empty_iff_forall_notMem]
+      rintro r ⟨hrp, hrq⟩
+      exact hinc ⟨r, hrp, hrq⟩
+    rw [hbot, compl_bot, compl_top]
 
 end RegCut
 
+open TruthMines.Core.Order.PriestleyStoneDuality in
 open TruthMines.Core.Order.PriestleyStoneDuality in
 /-- Every nonzero regular cut determines a nonempty clopen set in `StoneSpec (RegCut P)`,
 following directly from injectivity of `stoneRepIso`. -/
@@ -502,10 +388,12 @@ lemma exists_stoneRepIso_embed_subset {U : Set (StoneSpec (RegCut P))}
     intro hbot
     rw [hbot, map_bot] at hu_b
     cases hu_b
-  have hb_ne_set : b.carrier.Nonempty := by
+  have hb_ne_set : ((b : LowerSet P) : Set P).Nonempty := by
     by_contra hempty
     rw [Set.not_nonempty_iff_eq_empty] at hempty
-    exact hb_ne (RegCut.ext hempty)
+    apply hb_ne
+    apply Subtype.ext
+    exact SetLike.coe_injective hempty
   obtain ⟨p, hp⟩ := hb_ne_set
   refine ⟨p, ?_⟩
   intro v hv
@@ -566,7 +454,7 @@ lemma nonempty_stoneSpec_regCut [Nonempty P] : Nonempty (StoneSpec (RegCut P)) :
 end StoneOfRegCuts
 
 open TruthMines.Core.Order.PriestleyStoneDuality in
-/-- **Topological / Baire-category characterization of Martin's Axiom** (Kunen Ch. II, Thm. 2.13;
+/-- **Topological / Baire-category characterization of Martin's Axiom** (Kunen Ch. II, Thm. 3.4;
 Fremlin): `MA(κ)` holds iff no nonempty compact Hausdorff ccc topological space (in the same
 universe) is a union of at most `κ` nowhere dense sets. -/
 theorem martinAxiom_iff_compact_t2_ccc {κ : Cardinal.{u}} :
@@ -720,7 +608,7 @@ private lemma isSigmaCentered_meagreForcing {X : Type u} [TopologicalSpace X]
       exact ⟨by rw [hpo], Finset.subset_biUnion_of_mem MeagreForcing.avoids hpF⟩
 
 /-- Under `MA(κ)`, any union of `≤ κ` nowhere dense sets in a second-countable topological space
-is meagre (Kunen Ch. II, Thm. 2.21). -/
+is meagre (Kunen Ch. II, Thm. 2.20). -/
 theorem isMeagre_sUnion_of_isNowhereDense_of_secondCountable {X : Type u}
     [TopologicalSpace X] [SecondCountableTopology X]
     {κ : Cardinal.{u}} (hMA : MartinAxiom κ)
@@ -834,7 +722,7 @@ theorem isMeagre_sUnion_of_isNowhereDense_of_secondCountable {X : Type u}
       refine (isMeagre_iUnion fun n => ?_).mono hcover
       exact (isClosed_compl_and_isNowhereDense_compl.mpr ⟨hW_open n, hW_dense n⟩).2.isMeagre
 
-/-- **Baire category consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.21): in any second-countable
+/-- **Baire category consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.20): in any second-countable
 topological space, any union of `≤ κ` meagre sets is meagre. -/
 theorem isMeagre_sUnion_of_secondCountable {X : Type u}
     [TopologicalSpace X] [SecondCountableTopology X]
@@ -880,7 +768,7 @@ theorem dense_compl_sUnion_of_isMeagre_of_baire {X : Type u}
     Dense (⋃₀ ℱ)ᶜ :=
   dense_of_mem_residual (isMeagre_sUnion_of_secondCountable hMA hℱ_card hℱ_meagre)
 
-/-! ### Measure-Zero Unions under `MA(κ)` (Kunen Ch. II, Thm. 2.22) -/
+/-! ### Measure-Zero Unions under `MA(κ)` (Kunen Ch. II, Thm. 2.21) -/
 
 /-- The forcing poset of open sets of measure strictly less than `ε`, ordered by reverse inclusion
 (`V ≤ U ↔ U ⊆ V`, i.e., `OrderDual` of inclusion on `{ U : Set X // IsOpen U ∧ μ U < ε }`). -/
@@ -890,7 +778,7 @@ abbrev OpenMeasureLT {X : Type u} [TopologicalSpace X] [MeasurableSpace X]
 
 /-- The forcing poset `OpenMeasureLT μ ε` satisfies the countable chain condition whenever `X`
 is second-countable and `μ` is Borel (`OpensMeasurableSpace`) (Kunen Ch. II,
-Lemma 2.22). -/
+Thm. 2.21). -/
 theorem isCCC_openMeasureLT {X : Type u} [TopologicalSpace X] [SecondCountableTopology X]
     [MeasurableSpace X] [OpensMeasurableSpace X] (μ : Measure X) (ε : ℝ≥0∞) :
     IsCCC (OpenMeasureLT μ ε) := by
@@ -1026,7 +914,7 @@ theorem isCCC_openMeasureLT {X : Type u} [TopologicalSpace X] [SecondCountableTo
   let W : OpenMeasureLT μ ε := OrderDual.toDual ⟨Wset, hWopen, hWmeas⟩
   exact hA U₁.2.1 U₂.2.1 hne' ⟨W, Set.subset_union_left, Set.subset_union_right⟩
 
-/-- **Measure-zero union consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.22, general form):
+/-- **Measure-zero union consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.21, general form):
 for any outer-regular Borel measure `μ` on a second-countable topological space `X`, under `MA(κ)`
 every union of `≤ κ` sets of `μ`-measure `0` has `μ`-measure `0`. -/
 theorem measure_sUnion_eq_zero_of_outerRegular {X : Type u}
@@ -1145,7 +1033,7 @@ theorem measure_sUnion_eq_zero_of_outerRegular {X : Type u}
     hle_eps _ (ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top n)) (ENNReal.inv_ne_top.mpr hn_ne)
   exact not_lt_of_ge hle hn
 
-/-- **Lebesgue-null union consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.22): under `MA(κ)`,
+/-- **Lebesgue-null union consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.21): under `MA(κ)`,
 every union of `≤ κ` Lebesgue-null subsets of `ℝ` has Lebesgue measure `0`. -/
 theorem volume_sUnion_eq_zero_real {κ : Cardinal.{0}} (hMA : MartinAxiom κ)
     {𝒜 : Set (Set ℝ)} (h𝒜_card : #𝒜 ≤ κ) (h𝒜_null : ∀ A ∈ 𝒜, volume A = 0) :

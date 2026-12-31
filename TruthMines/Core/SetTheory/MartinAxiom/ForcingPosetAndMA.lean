@@ -17,9 +17,9 @@ import Mathlib.SetTheory.Cardinal.Pigeonhole
 # Forcing Posets, the Countable Chain Condition, and Martin's Axiom
 
 This module develops the order-theoretic foundation of forcing posets and Martin's Axiom `MA(κ)`
-following Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, §§1–2) and Jech
+following Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, §§1–3) and Jech
 (*Set Theory*, Ch. 16), reusing Mathlib's `Order.PFilter`, `Order.Ideal`, `Order.Cofinal`,
-`Order.idealOfCofinals`, `IsCofinal`, and `IsAntichain`, together with
+`Order.idealOfCofinals`, `IsCoinitial`, `IsCofinal`, and `IsAntichain`, together with
 `delta_system_lemma_uncountable` from `TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`.
 
 We follow the standard forcing convention: in a preorder `(P, ≤)`, `q ≤ p` means that `q` is
@@ -152,9 +152,9 @@ theorem isCCC_of_countable [Countable P] : IsCCC P :=
   fun A _ => Set.to_countable A
 
 /-- A subset `D ⊆ P` is **dense** in the forcing preorder `P` if every condition has an extension
-in `D`. -/
-def IsDense (D : Set P) : Prop :=
-  ∀ p : P, ∃ q ∈ D, q ≤ p
+in `D`; this is Mathlib's `IsCoinitial D`. -/
+abbrev IsDense (D : Set P) : Prop :=
+  IsCoinitial D
 
 /-- Dense subsets of `P` are precisely cofinal subsets of the order dual `Pᵒᵈ`. -/
 theorem isDense_iff_isCofinal_dual {D : Set P} :
@@ -426,7 +426,7 @@ theorem MartinAxiom.downLift {κ : Cardinal.{0}}
 
 /-! ### Closure Subposet Reduction (`#Q ≤ κ`) -/
 
-/-- **Closure subposet lemma** (Kunen Ch. II, Lemma 2.5 / Thm. 2.13): given a nonempty ccc
+/-- **Closure subposet lemma** (Kunen Ch. II, Lemma 3.1): given a nonempty ccc
 partial order `P`, an infinite cardinal `κ`, and a family `𝒟` of at most `κ` dense subsets of `P`,
 there is a nonempty subposet `Q ⊆ P` with `#Q ≤ κ` such that compatibility in `Q` agrees with
 compatibility in `P` (hence `Q` is ccc) and every `D ∈ 𝒟` restricts to a dense subset of `Q`. -/
@@ -537,7 +537,7 @@ theorem exists_ccc_subposet_card_le {P : Type u} [PartialOrder P] [Nonempty P]
   exact ⟨Q, hQ_nonempty, hQ_card, hQ_compat, hQ_ccc, hQ_dense⟩
 
 /-- For any infinite cardinal `κ`, `MA(κ)` is equivalent to its restriction to nonempty ccc partial
-orders of cardinality at most `κ` (Kunen Ch. II, Lemma 2.5). -/
+orders of cardinality at most `κ` (Kunen Ch. II, Lemma 3.1). -/
 theorem martinAxiom_iff_card_le {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
     MartinAxiom κ ↔
       ∀ {P : Type u} [PartialOrder P] [Nonempty P], #P ≤ κ → IsCCC P →
