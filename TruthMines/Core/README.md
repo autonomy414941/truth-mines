@@ -203,7 +203,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [ManyBody/](OperatorTheory/ManyBody/README.md) — Detectability Lemma, Gosset–Mozgunov gap, Kitaev & Kempe–Regev Hamiltonians, Lieb–Robinson
 * [OperatorAlgebras/](OperatorTheory/OperatorAlgebras/README.md) — von Neumann bicommutant theorem and discrete group von Neumann algebras $L(\Gamma)$
 * [OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) — OS Hilbert completion, reflection-positive semigroups, spectral reconstruction, gap/clustering
-* **Spectral, integral & shift operators**: [BoundedContinuousHilbertSchmidt](OperatorTheory/BoundedContinuousHilbertSchmidt.lean) (Hilbert–Schmidt compactness for bounded continuous kernels), [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
+* **Spectral, integral & shift operators**: [BoundedContinuousHilbertSchmidt](OperatorTheory/BoundedContinuousHilbertSchmidt.lean) (Hilbert–Schmidt compactness for bounded continuous kernels), [SchurIntegral](OperatorTheory/SchurIntegral.lean) (weighted Schur test for bounded L² Bochner integral operators), [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
 
 ### Order
 
