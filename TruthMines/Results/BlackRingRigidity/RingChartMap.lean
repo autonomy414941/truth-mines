@@ -139,7 +139,9 @@ theorem D_chart_ring {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I) 
       have h4 : DifferentiableAt ℝ (fun y : E => y 4) x := (proj 4).differentiableAt
       have h3 : DifferentiableAt ℝ (fun y : E => y 3) x := (proj 3).differentiableAt
       have hR : DifferentiableAt ℝ (fun y : E => y 4/y 3) x := by
-        simpa only [div_eq_mul_inv] using h4.mul (h3.inv hx.2.2.1)
+        have h := h4.mul (h3.inv hx.2.2.1)
+        change DifferentiableAt ℝ (fun y : E => y 4 * (y 3)⁻¹) x at h
+        simpa only [div_eq_mul_inv] using h
       exact (Real.differentiableAt_arctan _).comp x hR
   change Coordinate.partialAlong e i (fun y => Real.arctan (y 4/y 3)+(angularShift ν ∘ ringEta) y) x=_
   rw [Coordinate.partialAlong_add e hA hS.differentiableAt]
