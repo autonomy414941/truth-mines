@@ -36,13 +36,13 @@ theorem cutoff_zero (P:LocalizedJets ρ u g) {x:E} (hx:x∉P.U) : ρ x=0 :=
 theorem cutoffDerivative_zero (P:LocalizedJets ρ u g) (e:E) {x:E} (hx:x∉P.U) :
     along e ρ x=0 := by
   unfold along
-  rw [fderiv_of_notMem_tsupport ℝ (fun h=>hx (P.support_sub h)),ContinuousLinearMap.zero_apply]
+  rw [fderiv_of_notMem_tsupport ℝ (fun h=>hx (P.support_sub h)),zero_apply]
 
 theorem cutoffSecondDerivative_zero (P:LocalizedJets ρ u g) (e d:E) {x:E} (hx:x∉P.U) :
     along d (along e ρ) x=0 := by
   unfold along
   rw [fderiv_of_notMem_tsupport ℝ (fun h=>hx (P.support_sub (tsupport_fderiv_apply_subset ℝ e h))),
-    ContinuousLinearMap.zero_apply]
+    zero_apply]
 
 theorem fstJet (P:LocalizedJets ρ u g) (n:ℕ) (v:Fin n→E) (x:E) :
     pw ρ n (plainJet u n v) x=(weightedJet ρ g n v x).1 := by
