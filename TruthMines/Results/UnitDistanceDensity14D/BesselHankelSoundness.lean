@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.UnitDistanceDensity12D.BesselHankelSoundness
 public import TruthMines.Results.UnitDistanceDensity14D.Spherical14DProfile
 public import TruthMines.Results.UnitDistanceDensity14D.IntervalChecker
-public import TruthMines.Core.Verification.BesselRecurrenceSoundness
+public import TruthMines.Core.Verification.BesselIntervalSoundness
 
 set_option autoImplicit false
 
@@ -13,7 +13,6 @@ namespace TruthMines.UnitDistanceDensity14D
 
 open TruthMines.UnitDistanceDensity10D (omega10 abs_omega10_le_div_pow_4)
 open TruthMines.UnitDistanceDensity12D (omega12 abs_omega12_le_div_pow_5)
-open TruthMines.Core.Verification.BesselIntervalSoundness (bilinear_err)
 
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.Core.Verification.KernelFixedPoint
@@ -48,15 +47,11 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega12 y - omega10 y| ≤ 1 / 96 := by linarith [abs_sub (omega12 y) (omega10 y)]
     nlinarith
-  rw [TruthMines.UnitDistanceDensity12D.omega12_eq_sphericalOmega] at hom12_err
-  rw [TruthMines.UnitDistanceDensity10D.omega10_eq_sphericalOmega] at hom10_err
-  rw [TruthMines.UnitDistanceDensity12D.omega12_eq_sphericalOmega, TruthMines.UnitDistanceDensity10D.omega10_eq_sphericalOmega] at hdiff_abs
-  rw [TruthMines.UnitDistanceDensity14D.omega14_eq_sphericalOmega]
-  have hstep := TruthMines.Core.Verification.BesselRecurrenceSoundness.sphericalOmegaStep_sound_scale
-    (scale := B_LO) (d := 12) (yMinSq := 256) (by unfold B_LO; omega)
-    (by omega) hy_pos (by norm_num) hom12_err hom10_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
-  simpa only [show 12 * (12 - 2) = 120 by rfl,
-    show 12 + 2 = 14 by rfl] using hstep.trans (by unfold B_LO; norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_LO) (coeff := 120) (yMinSq := 256) (by unfold B_LO; omega)
+    hy_pos (by simpa using sq_mul_omega14_eq_sub y)
+    hom12_err hom10_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_LO; norm_num)
 
 end
 

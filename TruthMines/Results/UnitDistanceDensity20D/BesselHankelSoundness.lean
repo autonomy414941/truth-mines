@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.UnitDistanceDensity18D.BesselHankelSoundness
 public import TruthMines.Results.UnitDistanceDensity20D.Spherical20DProfile
 public import TruthMines.Results.UnitDistanceDensity20D.IntervalChecker
-public import TruthMines.Core.Verification.BesselRecurrenceSoundness
+public import TruthMines.Core.Verification.BesselIntervalSoundness
 
 set_option autoImplicit false
 
@@ -13,7 +13,6 @@ namespace TruthMines.UnitDistanceDensity20D
 
 open TruthMines.UnitDistanceDensity16D (omega16 abs_omega16_le_div_pow_7)
 open TruthMines.UnitDistanceDensity18D (omega18 abs_omega18_le_div_pow_8)
-open TruthMines.Core.Verification.BesselIntervalSoundness (bilinear_err)
 
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.Core.Verification.KernelFixedPoint
@@ -48,15 +47,11 @@ theorem hankelOut_om20_sound {om18 om16 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega18 y - omega16 y| ≤ 1 / 200 := by linarith [abs_sub (omega18 y) (omega16 y)]
     nlinarith
-  rw [TruthMines.UnitDistanceDensity18D.omega18_eq_sphericalOmega] at hom18_err
-  rw [TruthMines.UnitDistanceDensity16D.omega16_eq_sphericalOmega] at hom16_err
-  rw [TruthMines.UnitDistanceDensity18D.omega18_eq_sphericalOmega, TruthMines.UnitDistanceDensity16D.omega16_eq_sphericalOmega] at hdiff_abs
-  rw [TruthMines.UnitDistanceDensity20D.omega20_eq_sphericalOmega]
-  have hstep := TruthMines.Core.Verification.BesselRecurrenceSoundness.sphericalOmegaStep_sound_scale
-    (scale := B_EVAL) (d := 18) (yMinSq := 256) (by unfold B_EVAL; omega)
-    (by omega) hy_pos (by norm_num) hom18_err hom16_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
-  simpa only [show 18 * (18 - 2) = 288 by rfl,
-    show 18 + 2 = 20 by rfl] using hstep.trans (by unfold B_EVAL; norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 288) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega20_eq_sub y)
+    hom18_err hom16_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 end
 

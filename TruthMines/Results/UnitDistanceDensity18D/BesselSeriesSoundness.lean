@@ -18,7 +18,7 @@ open TruthMines.UnitDistanceDensity14D (omega14 abs_omega14_sub_series_le)
 open TruthMines.UnitDistanceDensity16D (omega16 abs_omega16_sub_series_le)
 open TruthMines.Core.Verification.BesselIntervalSoundness
   (realPosHorner errPosHorner rphUbNat errUbNat allGeOne allGeOne_sound realPosHorner_nonneg
-   errPosHorner_nonneg realPosHorner_le_rphUbNat errPosHorner_le_errUbNat realPosHorner_mono
+   realPosHorner_le_rphUbNat errPosHorner_le_errUbNat realPosHorner_mono
    evalPosHorner_sound evenDenList oddDenList besselTerm posHorner_pair_eq_series
    uw_small_bounds factNat factNat_eq)
 

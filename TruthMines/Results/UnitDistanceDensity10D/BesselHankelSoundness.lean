@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Verification.BesselRecurrenceSoundness
+public import TruthMines.Core.Verification.BesselIntervalSoundness
 public import TruthMines.Results.UnitDistanceDensity10D.SphericalProfiles
 public import TruthMines.Results.UnitDistanceDensity10D.IntervalChecker
 
@@ -74,15 +74,11 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega8 y - omega6 y| ≤ 1 / 64 := by linarith [abs_sub (omega8 y) (omega6 y)]
     nlinarith
-  rw [TruthMines.UnitDistanceDensity10D.omega8_eq_sphericalOmega] at hom8_err
-  rw [TruthMines.UnitDistanceDensity10D.omega6_eq_sphericalOmega] at hom6_err
-  rw [TruthMines.UnitDistanceDensity10D.omega8_eq_sphericalOmega, TruthMines.UnitDistanceDensity10D.omega6_eq_sphericalOmega] at hdiff_abs
-  rw [TruthMines.UnitDistanceDensity10D.omega10_eq_sphericalOmega]
-  have hstep := TruthMines.Core.Verification.BesselRecurrenceSoundness.sphericalOmegaStep_sound_scale
-    (scale := B_LO) (d := 8) (yMinSq := 256) (by unfold B_LO; omega)
-    (by omega) hy_pos (by norm_num) hom8_err hom6_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
-  simpa only [show 8 * (8 - 2) = 48 by rfl,
-    show 8 + 2 = 10 by rfl] using hstep.trans (by unfold B_LO; norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_LO) (coeff := 48) (yMinSq := 256) (by unfold B_LO; omega)
+    hy_pos (by simpa using sq_mul_omega10_eq_sub y)
+    hom8_err hom6_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_LO; norm_num)
 
 end
 

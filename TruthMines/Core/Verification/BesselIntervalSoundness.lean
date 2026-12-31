@@ -748,6 +748,76 @@ theorem bilinear_err {x X y Y ex ey bx by_ : ℝ}
         add_le_add (mul_le_mul hx hby (abs_nonneg _) ((abs_nonneg _).trans hx))
                    (mul_le_mul hbX hy (abs_nonneg _) ((abs_nonneg _).trans hbX))
 
+/-- A fixed-point recurrence step at any positive natural scale.
+The recurrence identity belongs to the caller's actual special
+function values; this proof is solely the shared signed arithmetic. -/
+theorem scaledRecurrenceStep_sound {scale coeff invY2 : Nat}
+    {y yMinSq vPrev vCurr vNext ePrev eCurr diffUb : ℝ}
+    (hscale : 1 ≤ scale) (hy_pos : 0 < y)
+    (hrec : y ^ 2 * vNext = (coeff : ℝ) * (vCurr - vPrev))
+    {omPrev omCurr : SInt}
+    (homCurr_err : |omCurr.toReal - (scale : ℝ) * vCurr| ≤ eCurr)
+    (homPrev_err : |omPrev.toReal - (scale : ℝ) * vPrev| ≤ ePrev)
+    (hiy2_hi : (invY2 : ℝ) ≤ (scale : ℝ) / y ^ 2)
+    (hiy2_lo : (scale : ℝ) / y ^ 2 - (invY2 : ℝ) ≤ 2)
+    (hiy2_ub : (invY2 : ℝ) ≤ (scale : ℝ) / yMinSq)
+    (hdiff_ub : |(scale : ℝ) * (vCurr - vPrev)| ≤ diffUb) :
+    |(sTdivNat (sMulNat (sAdd omCurr (sNeg omPrev)) (coeff * invY2)) scale).toReal -
+      (scale : ℝ) * vNext| ≤
+      1 + (coeff : ℝ) *
+        ((eCurr + ePrev) * ((scale : ℝ) / yMinSq) + 2 * diffUb) /
+          (scale : ℝ) := by
+  have hBLO_pos : (0 : ℝ) < (scale : ℝ) := by exact_mod_cast (show 0 < scale by omega)
+  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd omCurr (sNeg omPrev)) (coeff * invY2)) hscale
+  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
+  simp only [Nat.cast_mul] at ht
+  have hdiff_err :
+      |(omCurr.toReal + -omPrev.toReal) -
+        (scale : ℝ) * (vCurr - vPrev)| ≤ eCurr + ePrev := by
+    have h : (omCurr.toReal + -omPrev.toReal) -
+          (scale : ℝ) * (vCurr - vPrev) =
+        (omCurr.toReal - (scale : ℝ) * vCurr) -
+          (omPrev.toReal - (scale : ℝ) * vPrev) := by ring
+    rw [h]
+    linarith [abs_sub (omCurr.toReal - (scale : ℝ) * vCurr)
+      (omPrev.toReal - (scale : ℝ) * vPrev)]
+  have hiy2_err : |(invY2 : ℝ) - (scale : ℝ) / y ^ 2| ≤ 2 := by
+    rw [abs_le]; exact ⟨by linarith, by linarith⟩
+  have hiy2_abs : |(invY2 : ℝ)| ≤ (scale : ℝ) / yMinSq := by
+    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_ub
+  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_ub
+  have hom_id : vNext =
+      (coeff : ℝ) * (vCurr - vPrev) / y ^ 2 := by
+    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, hrec]
+  have hq :
+      |((omCurr.toReal + -omPrev.toReal) * ((coeff : ℝ) * (invY2 : ℝ))) /
+          (scale : ℝ) - (scale : ℝ) * vNext| ≤
+      (coeff : ℝ) *
+        ((eCurr + ePrev) * ((scale : ℝ) / yMinSq) + 2 * diffUb) /
+          (scale : ℝ) := by
+    rw [hom_id]
+    have hrew :
+        ((omCurr.toReal + -omPrev.toReal) * ((coeff : ℝ) * (invY2 : ℝ))) /
+            (scale : ℝ) -
+          (scale : ℝ) * ((coeff : ℝ) *
+            (vCurr - vPrev) / y ^ 2) =
+        (coeff : ℝ) *
+          ((omCurr.toReal + -omPrev.toReal) * (invY2 : ℝ) -
+            ((scale : ℝ) * (vCurr - vPrev)) *
+              ((scale : ℝ) / y ^ 2)) / (scale : ℝ) := by
+      field_simp [hBLO_pos.ne', hy_pos.ne']
+    rw [hrew, abs_div, abs_mul,
+      abs_of_nonneg (Nat.cast_nonneg coeff), abs_of_pos hBLO_pos]
+    have hbi' :
+        |(omCurr.toReal + -omPrev.toReal) * (invY2 : ℝ) -
+          ((scale : ℝ) * (vCurr - vPrev)) *
+            ((scale : ℝ) / y ^ 2)| ≤
+          (eCurr + ePrev) * ((scale : ℝ) / yMinSq) + 2 * diffUb := by
+      linarith [hbi]
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hbi' (Nat.cast_nonneg _)) hBLO_pos.le
+  exact (abs_sub_le _ _ _).trans (add_le_add ht hq)
+
 theorem inv_powers_sound {n dy : Nat} (hdy : 1 ≤ dy) (h16 : 16 * dy ≤ n) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let invY : Nat := (B_LO * dy) / n
@@ -1481,7 +1551,6 @@ theorem hankelOut_om8_of_recurrence (omega6 omega8 : ℝ → ℝ)
     (hiy2_256 : (invY2 : ℝ) ≤ (B_LO : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om6 (sNeg om4)) (24 * invY2)) B_LO).toReal -
       (B_LO : ℝ) * omega8 y| ≤ 25 := by
-  have hBLO_nat : 1 ≤ B_LO := by unfold B_LO; omega
   have hBLO_pos : (0 : ℝ) < (B_LO : ℝ) := by unfold B_LO; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -1494,9 +1563,6 @@ theorem hankelOut_om8_of_recurrence (omega6 omega8 : ℝ → ℝ)
   have hy2_sq_1024 : (1024 : ℝ) ≤ y ^ 2 * Real.sqrt y := by
     calc (1024 : ℝ) = 256 * 4 := by norm_num
       _ ≤ y ^ 2 * Real.sqrt y := mul_le_mul hy2 hsq4 (by norm_num) (sq_nonneg y)
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om6 (sNeg om4)) (24 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom6_decay : |omega6 y| ≤ 8 / 1024 :=
     (hdecay hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy2_sq_1024)
@@ -1507,32 +1573,11 @@ theorem hankelOut_om8_of_recurrence (omega6 omega8 : ℝ → ℝ)
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega6 y - omega4 y| ≤ 1 / 16 := by linarith [abs_sub (omega6 y) (omega4 y)]
     nlinarith
-  have hdiff_err : |(om6.toReal + -om4.toReal) - (B_LO : ℝ) * (omega6 y - omega4 y)| ≤ 39 := by
-    have h : (om6.toReal + -om4.toReal) - (B_LO : ℝ) * (omega6 y - omega4 y) =
-        (om6.toReal - (B_LO : ℝ) * omega6 y) - (om4.toReal - (B_LO : ℝ) * omega4 y) := by ring
-    rw [h]
-    linarith [abs_sub (om6.toReal - (B_LO : ℝ) * omega6 y) (om4.toReal - (B_LO : ℝ) * omega4 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_LO : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_LO : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom8_id : omega8 y = 24 * (omega6 y - omega4 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, hrec]
-  have hq :
-      |((om6.toReal + -om4.toReal) * (24 * (invY2 : ℝ))) / (B_LO : ℝ) -
-        (B_LO : ℝ) * omega8 y| ≤ 7 := by
-    rw [hom8_id]
-    have hrew :
-        ((om6.toReal + -om4.toReal) * (24 * (invY2 : ℝ))) / (B_LO : ℝ) -
-          (B_LO : ℝ) * (24 * (omega6 y - omega4 y) / y ^ 2) =
-        24 * ((om6.toReal + -om4.toReal) * (invY2 : ℝ) -
-          ((B_LO : ℝ) * (omega6 y - omega4 y)) * ((B_LO : ℝ) / y ^ 2)) / (B_LO : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 24),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := scaledRecurrenceStep_sound (scale := B_LO) (coeff := 24)
+    (yMinSq := 256) (by unfold B_LO; omega) hy_pos (by simpa using hrec y)
+    hom6_err hom4_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_LO; norm_num)
+
 
 def evalHankelPQ (invY invY2 invY3 invY4 invY5 : Nat) : SInt × SInt × SInt × SInt :=
   let p1 := sAdd (sOfNat (Nat.add B_LO (Nat.div (Nat.mul 15 invY2) 128)))

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.SphericalBesselChecker
-public import TruthMines.Core.Verification.BesselRecurrenceSoundness
+public import TruthMines.Core.Verification.BesselIntervalSoundness
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-!
@@ -382,7 +382,6 @@ theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
             (realPosHorner ζMax oddDens + zMax * errPosHorner ζMax hwErr oddDens) / (nuPlus1 : ℝ)) /
           (SER_TO_EVAL : ℝ) := by
   have hz2_0 : 0 ≤ z ^ 2 := sq_nonneg z
-  have hζMax_0 : 0 ≤ ζMax := hz2_0.trans hz2
   rcases evalPosHorner_sound hz2_0 hz2 hErr0 hw_hi hw_lo evenDens heven with ⟨hev_hi, hev_lo⟩
   rcases evalPosHorner_sound hz2_0 hz2 hErr0 hw_hi hw_lo oddDens hodd with ⟨hod0_hi, hod0_lo⟩
   unfold evalSeriesUW
@@ -1267,9 +1266,19 @@ theorem sphericalOmegaStep_sound {d invY2 : Nat} {y yMinSq ePrev eCurr diffUb : 
       1 + ((d * (d - 2) : Nat) : ℝ) *
         ((eCurr + ePrev) * ((B_EVAL : ℝ) / yMinSq) + 2 * diffUb + 2 * (eCurr + ePrev)) /
           (B_EVAL : ℝ) := by
-  exact TruthMines.Core.Verification.BesselRecurrenceSoundness.sphericalOmegaStep_sound_scale
-    (scale := B_EVAL) (by unfold B_EVAL; omega) hd hy_pos _hyMinSq_pos
+  have hrec : y ^ 2 * sphericalOmega (d + 2) y =
+      ((d * (d - 2) : Nat) : ℝ) * (sphericalOmega d y - sphericalOmega (d - 2) y) := by
+    rw [sq_mul_sphericalOmega_add_two hd y]
+    push_cast
+    ring
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := d * (d - 2)) (by unfold B_EVAL; omega) hy_pos hrec
     homCurr_err homPrev_err hiy2_hi hiy2_lo hiy2_ub hdiff_ub
+  have he : 0 ≤ eCurr + ePrev :=
+    add_nonneg ((abs_nonneg _).trans homCurr_err) ((abs_nonneg _).trans homPrev_err)
+  refine hstep.trans (add_le_add (le_refl (1 : ℝ)) ?_)
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
 
 /-! ### 4. Dimension-Generic Near-Origin and Second-Derivative Envelopes (`d ≥ 2`) -/
 
