@@ -34,15 +34,22 @@ def HasMeanSquareDeterministicQV (M : ℝ → Ω → ℝ) (μ : Measure Ω)
     Tendsto (fun n : ℕ ↦ ∫ ω, (uniformQuadraticVariation M s t n ω - (v t-v s))^2 ∂μ)
       atTop (𝓝 0)
 
+omit [IsProbabilityMeasure μ] in
 private theorem uniformQuadraticVariation_memLp
     (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) (n : ℕ) :
     MemLp (uniformQuadraticVariation M s t n) 2 μ := by
   unfold uniformQuadraticVariation
-  apply memLp_finsetSum'
+  apply memLp_finsetSum
   intro i _
   let D := increment M (uniformGrid s t n i) (uniformGrid s t n (i+1))
   have hD : MemLp D 4 μ := (h4 _).sub (h4 _)
   simp only [pow_two]
+  have : ENNReal.HolderTriple (4 : ℝ≥0∞) 4 2 := ⟨by
+    have h4 : (4 : ℝ≥0∞)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr (by norm_num)
+    have h2 : (2 : ℝ≥0∞)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr (by norm_num)
+    apply (ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.mpr ⟨h4,h4⟩) h2).mp
+    rw [ENNReal.toReal_add h4 h4]
+    norm_num⟩
   exact hD.mul hD
 
 private theorem meanAbs_le_of_sq {Y : Ω → ℝ} (hY : MemLp Y 2 μ) {ε : ℝ} (hε : 0 < ε) :
@@ -58,11 +65,10 @@ private theorem meanAbs_le_of_sq {Y : Ω → ℝ} (hY : MemLp Y 2 μ) {ε : ℝ}
       linarith [h]
     convert hh using 1
     field_simp [hε.ne']
-    ring
   have h := integral_mono h1 ((integrable_const (ε/2)).add (h2.div_const ε)) hpt
   simp only [Pi.add_apply] at h
-  rw [integral_add (integrable_const (ε/2)) (h2.div_const ε), integral_div] at h
-  simpa using h
+  rw [integral_add (integrable_const (ε/2)) (h2.div_const ε)] at h
+  simpa [integral_div] using h
 
 /-- The mean-square convergence appearing in regular stochastic
 quadratic variation implies the mean-absolute convergence used in the

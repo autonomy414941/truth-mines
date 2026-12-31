@@ -44,7 +44,7 @@ private theorem clock_step_square_sum {a b s t B : ℝ}
     have h := hclock (g i) (g (i+1)) (uniformGrid_mem_Icc hs ht hst hi'.le)
       (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ i))
     rw [show g (i+1)-g i = (t-s)/(n+1) from uniformGrid_step s t n i] at h
-    have h' : 0 ≤ u^2*(v (g (i+1))-v (g i))/2 := by positivity
+    have h' : 0 ≤ u^2*(v (g (i+1))-v (g i))/2 := div_nonneg (mul_nonneg (sq_nonneg _) h.1) (by norm_num)
     have hh : u^2*(v (g (i+1))-v (g i))/2 ≤ u^2*B/2*((t-s)/(n+1)) := by
       have hh := mul_le_mul_of_nonneg_left h.2 (sq_nonneg u)
       linarith only [hh, show u^2*(B*((t-s)/(n+1))) = 2*(u^2*B/2*((t-s)/(n+1))) by ring]
@@ -55,7 +55,6 @@ private theorem clock_step_square_sum {a b s t B : ℝ}
   push_cast
   have hn : (n:ℝ)+1 ≠ 0 := by positivity
   field_simp [hn]
-  ring
 
 /-- The conditional Lévy characteristic-function identity for the regular
 deterministic-clock case. Fourth moments and deterministic quadratic
@@ -87,7 +86,7 @@ theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
     have hpk (k : ℕ) (hk : k < n+1) : 0 ≤ p k := by
       have h := hclock (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
         (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k))
-      dsimp only [p]; positivity
+      exact div_nonneg (mul_nonneg (sq_nonneg _) h.1) (by norm_num)
     have hstep (k : ℕ) (hk : k < n+1) : ‖L (k+1) - Real.exp (-p k) • L k‖ ≤ e k := by
       have hgs : s ≤ g k := by
         calc s = g 0 := (uniformGrid_zero s t n).symm
@@ -112,7 +111,7 @@ theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
           characteristicPhase u (increment M s (g (k+1)) ω) := by
         rw [← characteristicPhase_add]
         congr 1
-        unfold G D increment
+        unfold D increment
         ring
       simp_rw [hphase] at h
       exact h
@@ -120,7 +119,7 @@ theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
     have hpSum : (∑ k ∈ Finset.range (n+1), p k) = u^2*(v t-v s)/2 := by
       simp only [p, ← Finset.sum_div, ← Finset.mul_sum, g, sum_clock_diff, uniformGrid_end]
     have hL0 : L 0 = ((μ.real A : ℝ) : ℂ) := by
-      simp [L, g, uniformGrid_zero, increment, characteristicPhase, integral_const, smul_eq_mul]
+      simp [L, g, uniformGrid_zero, increment, characteristicPhase, integral_const]
     have hLn : L (n+1) = ∫ ω in A, characteristicPhase u (increment M s t ω) ∂μ := by
       simp only [L, g, uniformGrid_end]
     rw [hpSum, hL0, hLn] at htelescope
@@ -142,7 +141,7 @@ theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
     exact le_of_tendsto_of_tendsto tendsto_const_nhds hlim (Eventually.of_forall fun n ↦ hbound n hε)
   have hX : ‖X‖ = 0 := by
     by_contra hne
-    have hx : 0 < ‖X‖ := lt_of_le_of_ne (norm_nonneg _) hne.symm
+    have hx : 0 < ‖X‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
     have hd : 0 ≤ v t-v s := (hclock s t hs ht hst).1
     let ε := ‖X‖/(2*(c1*(v t-v s)+1))
     have hε : 0 < ε := by dsimp [ε]; positivity

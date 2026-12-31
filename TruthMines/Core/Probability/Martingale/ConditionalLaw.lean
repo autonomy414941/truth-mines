@@ -27,6 +27,7 @@ namespace TruthMines.Core.Probability.Martingale
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
 
+omit [IsProbabilityMeasure μ] in
 private theorem increment_measurable (hM : Martingale M F μ) (s t : ℝ) :
     Measurable (increment M s t) :=
   ((hM.stronglyMeasurable t).mono (F.le t)).measurable.sub
@@ -63,9 +64,10 @@ theorem conditional_gaussian_increment_law (hM : Martingale M F μ)
   rw [hscale, show charFun ν u = (Real.exp (-(u^2*(v t-v s)/2)) : ℝ) from ?_]
   · rw [Complex.real_smul, Complex.real_smul, measureReal_def, mul_comm]
   · dsimp only [ν]
-    rw [charFun_gaussianReal, ← Complex.ofReal_exp]
+    rw [charFun_gaussianReal, Complex.ofReal_exp]
+    congr 1
     push_cast
-    rw [Real.coe_toNNReal _ hd]
+    rw [Real.coe_toNNReal _ hd, Complex.ofReal_sub]
     ring
 
 /-- The unconditional Gaussian law, derived from the past event univ. -/
