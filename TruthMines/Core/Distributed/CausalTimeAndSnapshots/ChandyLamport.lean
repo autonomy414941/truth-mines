@@ -16,7 +16,7 @@ namespace TruthMines.Core.Distributed.CausalTimeAndSnapshots
 This module formalizes asynchronous FIFO-channel message-passing transition systems and the
 Chandy–Lamport (1985) distributed global snapshot algorithm following Chandy & Lamport (1985),
 Lynch (*Distributed Algorithms*, Ch. 19), and Raynal (*Distributed Algorithms for
-Message-Passing Systems*, Ch. 12):
+Message-Passing Systems*, Ch. 6):
 
 * **Asynchronous FIFO-Channel Transition System** (`FIFOSystem`, `GlobalState`, `AppAction`,
   `TraceStep`, `AppStep`, `ValidTrace`, `Reachable`): non-deterministic processes communicating
@@ -50,7 +50,7 @@ Message-Passing Systems*, Ch. 12):
 * K. M. Chandy, L. Lamport, *Distributed Snapshots: Determining Global States of Distributed
   Systems*, ACM Transactions on Computer Systems 3(1), 1985, pp. 63–75.
 * N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Chapter 19.
-* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapter 12.
+* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapter 6.
 -/
 
 /-! ### Asynchronous FIFO-Channel Message-Passing Transition System -/
@@ -1057,8 +1057,9 @@ def SnapState.erase {P S M : Type*} (σ : SnapState P S M) : GlobalState P S M w
   proc := σ.proc
   chan := fun p q => eraseMarkers (σ.chan p q)
 
-/-- A snapshot has completed when every process has recorded its local state and every channel
-has received its marker and finished recording. -/
+/-- A snapshot has completed when every process has recorded its local state and every ordered
+channel `(p, q)` in the complete directed network topology (including self-channels `(p, p)`) has
+received its marker and finished recording. -/
 def SnapComplete {P S M : Type*} (σ : SnapState P S M) : Prop :=
   (∀ p, (σ.recordedState p).isSome) ∧ (∀ p q, σ.chanStatus p q = .finished)
 
@@ -1074,7 +1075,7 @@ inductive SnapAction (P S M : Type*) where
   | initiate (p : P)
   | recvMarker (p q : P)
 
-/-- Single-step transition relation of the Chandy–Lamport snapshot algorithm (1985, §3.3):
+/-- Single-step transition relation of the Chandy–Lamport snapshot algorithm (1985, §3.2):
 application steps run unchanged (logging received messages on channels currently in
 `.recording` status), while `initiate` and `recvMarker` implement the Marker-Sending and
 Marker-Receiving Rules. -/
@@ -1169,6 +1170,66 @@ variable {P S M : Type*} [DecidableEq P] {sys : FIFOSystem P S M}
 /-- Underlying application steps of a tagged trace. -/
 def untag (ts : List (TaggedStep P S M)) : List (TraceStep P S M) :=
   ts.map (·.step)
+
+/-- Update the recorded-process predicate along a sequence of Chandy–Lamport snapshot actions:
+a process becomes recorded upon executing `initiate p` or receiving its first marker
+`recvMarker _ q`. -/
+def recordedAfter (rec : P → Bool) : List (SnapAction P S M) → (P → Bool)
+  | [] => rec
+  | .app _ :: rest => recordedAfter rec rest
+  | .initiate p :: rest => recordedAfter (Function.update rec p true) rest
+  | .recvMarker _ q :: rest => recordedAfter (Function.update rec q true) rest
+
+/-- Deterministically tag every application step in `acts` with whether its executing process
+had NOT yet recorded its local state (`isPre = true`) prior to that step in `acts`, starting from
+the recorded-process predicate `rec`. -/
+def tagSnapActionsAux (rec : P → Bool) : List (SnapAction P S M) → List (TaggedStep P S M)
+  | [] => []
+  | .app step :: rest => ⟨step, !rec step.action.proc⟩ :: tagSnapActionsAux rec rest
+  | .initiate p :: rest => tagSnapActionsAux (Function.update rec p true) rest
+  | .recvMarker _ q :: rest => tagSnapActionsAux (Function.update rec q true) rest
+
+/-- Deterministically tag every application step in a Chandy–Lamport snapshot action sequence `acts`
+(starting from the initial state where no process has recorded) with `isPre = true` iff its
+executing process has not yet executed `initiate` or `recvMarker` earlier in `acts`. -/
+def tagSnapActions (acts : List (SnapAction P S M)) : List (TaggedStep P S M) :=
+  tagSnapActionsAux (fun _ => false) acts
+
+theorem recordedAfter_append (rec : P → Bool) (a₁ a₂ : List (SnapAction P S M)) :
+    recordedAfter rec (a₁ ++ a₂) = recordedAfter (recordedAfter rec a₁) a₂ := by
+  induction a₁ generalizing rec with
+  | nil => rfl
+  | cons act rest ih =>
+    cases act <;> simp [recordedAfter, ih]
+
+theorem tagSnapActionsAux_append (rec : P → Bool) (a₁ a₂ : List (SnapAction P S M)) :
+    tagSnapActionsAux rec (a₁ ++ a₂) =
+      tagSnapActionsAux rec a₁ ++ tagSnapActionsAux (recordedAfter rec a₁) a₂ := by
+  induction a₁ generalizing rec with
+  | nil => rfl
+  | cons act rest ih =>
+    cases act <;> simp [tagSnapActionsAux, recordedAfter, ih]
+
+theorem tagSnapActionsAux_untag (rec : P → Bool) (acts : List (SnapAction P S M)) :
+    untag (tagSnapActionsAux rec acts) = extractAppSteps acts := by
+  induction acts generalizing rec with
+  | nil => rfl
+  | cons act rest ih =>
+    cases act with
+    | app step =>
+      simp only [tagSnapActionsAux, extractAppSteps]
+      exact congrArg (step :: ·) (ih rec)
+    | initiate p => exact ih _
+    | recvMarker _ q => exact ih _
+
+theorem tagSnapActions_untag (acts : List (SnapAction P S M)) :
+    untag (tagSnapActions acts) = extractAppSteps acts :=
+  tagSnapActionsAux_untag (fun _ => false) acts
+
+theorem tagSnapActions_length (acts : List (SnapAction P S M)) :
+    (tagSnapActions acts).length = (extractAppSteps acts).length := by
+  have h := congrArg List.length (tagSnapActions_untag acts)
+  simpa [untag] using h
 
 /-- Pre-recording steps of a tagged trace (in execution order). -/
 def preTrace (ts : List (TaggedStep P S M)) : List (TraceStep P S M) :=
@@ -1381,16 +1442,43 @@ private theorem length_preSentOn_le_sentOn (p q : P) (l : List (TaggedStep P S M
           (simp only [untag, preSentOn, preTrace, List.map_cons, List.filter_cons,
             hzb, Bool.false_eq_true, ↓reduceIte, sentOn, haz, hpq]; exact ihr)
 
+private theorem snapStep_recordedAfter {σ₁ σ₂ : SnapState P S M} {act : SnapAction P S M}
+    (hstep : SnapStep sys σ₁ act σ₂) :
+    recordedAfter (fun r => (σ₁.recordedState r).isSome) [act] =
+      fun r => (σ₂.recordedState r).isSome := by
+  cases hstep with
+  | appInternal _ _ => rfl
+  | appSend _ _ => rfl
+  | appRecv _ _ _ => rfl
+  | @initiate p _ =>
+    funext r
+    simp only [recordedAfter, Function.update]
+    split <;> simp
+  | @recvMarkerFirst p q _ _ _ =>
+    funext r
+    simp only [recordedAfter, Function.update]
+    split <;> simp
+  | @recvMarkerSubsequent p q _ s _ hsome =>
+    funext r
+    simp only [recordedAfter, Function.update]
+    split
+    · next h => subst h; simp [hsome]
+    · rfl
+
 private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
     {σ₁ σ₂ : SnapState P S M} {act : SnapAction P S M} {ts : List (TaggedStep P S M)}
     (hinv : SnapInvariant sys G_init σ₁ ts)
     (hstep : SnapStep sys σ₁ act σ₂) :
-    ∃ ts', untag ts' = untag ts ++ extractAppSteps [act] ∧ SnapInvariant sys G_init σ₂ ts' := by
+    SnapInvariant sys G_init σ₂
+      (ts ++ tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome) [act]) := by
   cases hstep with
   | @appInternal p src dst hsrc hsys =>
     let b : Bool := (σ₁.recordedState p).isNone
     let x : TaggedStep P S M := ⟨⟨.internal p, src, dst⟩, b⟩
-    refine ⟨ts ++ [x], by simp [untag, extractAppSteps, x], ?_⟩
+    have htag : tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome)
+        [.app ⟨.internal p, src, dst⟩] = [x] := by
+      simp [tagSnapActionsAux, x, b, AppAction.proc]
+    rw [htag]
     have hvalid : ValidTrace sys G_init (untag (ts ++ [x]))
         ({ σ₁ with proc := Function.update σ₁.proc p dst }).erase := by
       rw [untag_append]
@@ -1440,7 +1528,10 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
   | @appSend p q m src dst hsrc hsys =>
     let b : Bool := (σ₁.recordedState p).isNone
     let x : TaggedStep P S M := ⟨⟨.send p q m, src, dst⟩, b⟩
-    refine ⟨ts ++ [x], by simp [untag, extractAppSteps, x], ?_⟩
+    have htag : tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome)
+        [.app ⟨.send p q m, src, dst⟩] = [x] := by
+      simp [tagSnapActionsAux, x, b, AppAction.proc]
+    rw [htag]
     have hvalid : ValidTrace sys G_init (untag (ts ++ [x]))
         ({ σ₁ with
           proc := Function.update σ₁.proc p dst
@@ -1557,7 +1648,10 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
   | @appRecv p q m src dst rest hsrc hchan hsys =>
     let b : Bool := (σ₁.recordedState q).isNone
     let x : TaggedStep P S M := ⟨⟨.recv p q m, src, dst⟩, b⟩
-    refine ⟨ts ++ [x], by simp [untag, extractAppSteps, x], ?_⟩
+    have htag : tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome)
+        [.app ⟨.recv p q m, src, dst⟩] = [x] := by
+      simp [tagSnapActionsAux, x, b, AppAction.proc]
+    rw [htag]
     have hvalid : ValidTrace sys G_init (untag (ts ++ [x]))
         ({ σ₁ with
           proc := Function.update σ₁.proc q dst
@@ -1724,7 +1818,7 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
         simp only [hac, hac', false_and, ↓reduceIte, hpreSent, hpostSent, hpreRecv_eq]
         exact ⟨hns, hrec, hfin⟩
   | @initiate p hnone =>
-    refine ⟨ts, by simp [extractAppSteps], ?_⟩
+    simp only [tagSnapActionsAux, List.append_nil]
     have herase : ({ σ₁ with
         recordedState := Function.update σ₁.recordedState p (some (σ₁.proc p))
         chan := fun a b => if a = p then σ₁.chan a b ++ [ChannelItem.marker] else σ₁.chan a b
@@ -1821,7 +1915,7 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
       | cons hd tl => simp at hch_pq
     rcases hpreRem_nil with ⟨rfl, hrest_eq⟩
     rw [List.append_nil] at heq_pq
-    refine ⟨ts, by simp [extractAppSteps], ?_⟩
+    simp only [tagSnapActionsAux, List.append_nil]
     have herase : ({ σ₁ with
         recordedState := Function.update σ₁.recordedState q (some (σ₁.proc q))
         chan := fun a b =>
@@ -1946,7 +2040,7 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
       | cons hd tl => simp at hch_pq
     rcases hpreRem_nil with ⟨rfl, hrest_eq⟩
     rw [List.append_nil] at heq_pq
-    refine ⟨ts, by simp [extractAppSteps], ?_⟩
+    simp only [tagSnapActionsAux, List.append_nil]
     have herase : ({ σ₁ with
         chan := fun a b => if a = p ∧ b = q then rest else σ₁.chan a b
         chanStatus := fun a b => if a = p ∧ b = q then .finished else σ₁.chanStatus a b }).erase =
@@ -1980,13 +2074,13 @@ private theorem snapTrace_invariant_step {G_init : GlobalState P S M}
 private theorem snapTrace_invariant {G_init : GlobalState P S M}
     {acts : List (SnapAction P S M)} {σ : SnapState P S M}
     (ht : SnapTrace sys (initSnap G_init) acts σ) :
-    ∃ ts : List (TaggedStep P S M),
-      untag ts = extractAppSteps acts ∧ SnapInvariant sys G_init σ ts := by
+    SnapInvariant sys G_init σ (tagSnapActions acts) := by
   suffices ∀ {σ₁ σ₂ : SnapState P S M} {acts' : List (SnapAction P S M)}
       {ts₁ : List (TaggedStep P S M)},
       SnapInvariant sys G_init σ₁ ts₁ →
       SnapTrace sys σ₁ acts' σ₂ →
-      ∃ ts₂, untag ts₂ = untag ts₁ ++ extractAppSteps acts' ∧ SnapInvariant sys G_init σ₂ ts₂ by
+      SnapInvariant sys G_init σ₂
+        (ts₁ ++ tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome) acts') by
     have hinit : SnapInvariant sys G_init (initSnap G_init) [] := by
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · have heq : (initSnap G_init).erase = G_init :=
@@ -2002,17 +2096,23 @@ private theorem snapTrace_invariant {G_init : GlobalState P S M}
         intro _
         simp [initSnap, preRecvOn, preSentOn, preTrace, recvOn, sentOn, eraseMarkers_map_msg]
       · intro _ _ h; simp [initSnap] at h
-    simpa [untag] using this hinit ht
+    have hrec0 : (fun r : P => ((initSnap G_init).recordedState r).isSome) = (fun _ => false) := by
+      funext r; rfl
+    simpa [tagSnapActions, hrec0] using this hinit ht
   intro σ₁ σ₂ acts' ts₁ hinv htrace
   induction htrace generalizing ts₁ with
-  | nil _ => exact ⟨ts₁, by simp [extractAppSteps], hinv⟩
-  | @cons _ _ _ act rest hstep _ ih =>
-    obtain ⟨ts_mid, hmid_eq, hmid_inv⟩ := snapTrace_invariant_step hinv hstep
-    obtain ⟨ts₂, h₂_eq, h₂_inv⟩ := ih hmid_inv
-    refine ⟨ts₂, ?_, h₂_inv⟩
-    rw [h₂_eq, hmid_eq, List.append_assoc]
-    congr 1
-    cases act <;> simp [extractAppSteps]
+  | nil _ => simpa [tagSnapActionsAux] using hinv
+  | @cons σ₁ σ₂ σ₃ act rest hstep _ ih =>
+    have hmid := snapTrace_invariant_step hinv hstep
+    have h₂ := ih hmid
+    have hrec := snapStep_recordedAfter hstep
+    have happ : ts₁ ++ tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome) (act :: rest) =
+        (ts₁ ++ tagSnapActionsAux (fun r => (σ₁.recordedState r).isSome) [act]) ++
+          tagSnapActionsAux (fun r => (σ₂.recordedState r).isSome) rest := by
+      rw [List.append_assoc, ← hrec, ← tagSnapActionsAux_append]
+      rfl
+    rw [happ]
+    exact h₂
 
 /-! ### Bubble-Sort Reordering of Pre-Recording Steps Before Post-Recording Steps -/
 
@@ -2484,24 +2584,23 @@ theorem chandyLamport_consistentCut
     (ht : SnapTrace sys (initSnap G_init) acts σ_final)
     (hcomp : SnapComplete σ_final) :
     ∃ (hvalid : ValidTrace sys G_init (extractAppSteps acts) σ_final.erase)
-      (C : ConsistentCut (traceExecution hvalid))
-      (ts : List (TaggedStep P S M))
-      (huntag : untag ts = extractAppSteps acts),
+      (C : ConsistentCut (traceExecution hvalid)),
       (∀ (e : (traceExecution hvalid).Event),
-        e ∈ C ↔ (ts[traceIdxOfEvent (extractAppSteps acts) e]'(by
-          have hlen := congrArg List.length huntag
-          simp only [untag, List.length_map] at hlen
-          rw [hlen]
-          exact traceIdxOfEvent_lt _ e)).isPre = true) ∧
+        (e : CausalEvent (traceExecution hvalid)) ∈ C ↔
+          ((tagSnapActions acts)[traceIdxOfEvent (extractAppSteps acts) e]'(by
+            rw [tagSnapActions_length]
+            exact traceIdxOfEvent_lt _ e)).isPre = true) ∧
       (∀ p, (recordedGlobalState σ_final hcomp).proc p =
-        ((localSteps p (preTrace ts)).getLast?.map (·.dst)).getD (G_init.proc p)) ∧
-      (∀ p q, preRecvOn p q ts ++ (recordedGlobalState σ_final hcomp).chan p q =
-        G_init.chan p q ++ preSentOn p q ts) := by
-  obtain ⟨ts, huntag, hinv⟩ := snapTrace_invariant ht
+        ((localSteps p (preTrace (tagSnapActions acts))).getLast?.map (·.dst)).getD
+          (G_init.proc p)) ∧
+      (∀ p q, preRecvOn p q (tagSnapActions acts) ++ (recordedGlobalState σ_final hcomp).chan p q =
+        G_init.chan p q ++ preSentOn p q (tagSnapActions acts)) := by
+  have hinv := snapTrace_invariant ht
+  have huntag : untag (tagSnapActions acts) = extractAppSteps acts := tagSnapActions_untag acts
   have hvalid : ValidTrace sys G_init (extractAppSteps acts) σ_final.erase := huntag ▸ hinv.valid
-  have hlen : ts.length = (extractAppSteps acts).length := by
-    have := congrArg List.length huntag
-    simpa [untag] using this
+  have hlen : (tagSnapActions acts).length = (extractAppSteps acts).length :=
+    tagSnapActions_length acts
+  let ts := tagSnapActions acts
   let S_cut : Set (traceExecution hvalid).Event :=
     { e | (ts[traceIdxOfEvent (extractAppSteps acts) e]'(hlen.symm ▸ traceIdxOfEvent_lt _ e)).isPre = true }
   have hlocal : ∀ p (i j : Fin ((traceExecution hvalid).numEvents p)),
@@ -2540,7 +2639,7 @@ theorem chandyLamport_consistentCut
     intro r s hs hr
     exact traceSenderOf_isPre huntag hinv.localMono hinv.preFifo hs hr
   let C : ConsistentCut (traceExecution hvalid) := ConsistentCut.ofLocalAndMessage S_cut hlocal hmsg
-  refine ⟨hvalid, C, ts, huntag, ?_, ?_, ?_⟩
+  refine ⟨hvalid, C, ?_, ?_, ?_⟩
   · intro e; rfl
   · intro p
     dsimp [recordedGlobalState]
@@ -2552,24 +2651,24 @@ theorem chandyLamport_consistentCut
 
 /-- **Empty-Initial-Channels Exact In-Transit Formula**:
 when all channels start empty (`G_init.chan p q = []`), the recorded channel state `(p, q)`
-of a completed Chandy–Lamport snapshot is literally `(preSentOn p q ts).drop (preRecvOn p q ts).length`
-— the exact FIFO sequence of messages sent before `p`'s cut and not yet received before `q`'s cut. -/
+of a completed Chandy–Lamport snapshot is literally
+`(preSentOn p q (tagSnapActions acts)).drop (preRecvOn p q (tagSnapActions acts)).length`
+— the exact FIFO sequence of messages sent before `p` recorded its local state in `acts` and not
+yet received before `q` recorded its local state in `acts`. -/
 theorem chandyLamport_channel_state_of_empty_init
     {G_init : GlobalState P S M} {acts : List (SnapAction P S M)} {σ_final : SnapState P S M}
     (ht : SnapTrace sys (initSnap G_init) acts σ_final)
     (hcomp : SnapComplete σ_final)
     (hempty : ∀ p q, G_init.chan p q = []) :
-    ∃ ts : List (TaggedStep P S M),
-      untag ts = extractAppSteps acts ∧
-      ∀ p q, (recordedGlobalState σ_final hcomp).chan p q =
-        (preSentOn p q ts).drop (preRecvOn p q ts).length := by
-  obtain ⟨_, _, ts, huntag, _, _, hch⟩ := chandyLamport_consistentCut ht hcomp
-  refine ⟨ts, huntag, fun p q => ?_⟩
+    ∀ p q, (recordedGlobalState σ_final hcomp).chan p q =
+      (preSentOn p q (tagSnapActions acts)).drop (preRecvOn p q (tagSnapActions acts)).length := by
+  obtain ⟨_, _, _, _, hch⟩ := chandyLamport_consistentCut ht hcomp
+  intro p q
   have heq := hch p q
   rw [hempty p q, List.nil_append] at heq
   rw [← heq, List.drop_left]
 
-/-- **Sandwich Reachability Theorem** (Chandy & Lamport 1985, Theorem 1, p. 71):
+/-- **Sandwich Reachability Theorem** (Chandy & Lamport 1985, Theorem 1, p. 72):
 for any execution starting at `G_init` with a completed Chandy–Lamport snapshot recording
 global state `S* = recordedGlobalState σ_final hcomp`, there exist traces `t_pre` and `t_post`
 such that:
@@ -2588,7 +2687,9 @@ theorem chandyLamport_sandwich_reachability
       CausallyEquiv sys G_init σ_final.erase (extractAppSteps acts) (t_pre ++ t_post) ∧
       ValidTrace sys G_init t_pre (recordedGlobalState σ_final hcomp) ∧
       ValidTrace sys (recordedGlobalState σ_final hcomp) t_post σ_final.erase := by
-  obtain ⟨ts, huntag, hinv⟩ := snapTrace_invariant ht
+  have hinv := snapTrace_invariant ht
+  let ts := tagSnapActions acts
+  have huntag : untag ts = extractAppSteps acts := tagSnapActions_untag acts
   obtain ⟨hequiv, hv_split⟩ := reorder_pre_before_post ts hinv.valid hinv.localMono hinv.preFifo
   obtain ⟨G_mid, hpre, hpost⟩ := hv_split.split
   have hmid_eq : G_mid = recordedGlobalState σ_final hcomp := by
@@ -2616,7 +2717,7 @@ theorem chandyLamport_reachable_sandwich
   obtain ⟨t_pre, t_post, _, hpre, hpost⟩ := chandyLamport_sandwich_reachability ht hcomp
   exact ⟨⟨t_pre, hpre⟩, ⟨t_post, hpost⟩⟩
 
-/-- **Stable Property Detection Theorem** (Chandy & Lamport 1985, §1 & §4):
+/-- **Stable Property Detection Theorem** (Chandy & Lamport 1985, §1 & §5):
 for any stable global predicate `Q` preserved by all transitions of `sys` and any completed
 Chandy–Lamport snapshot recording `S*`:
 * if `Q` held initially (`Q G_init`), then `Q` holds in the recorded snapshot (`Q S*`);
@@ -2631,10 +2732,12 @@ theorem chandyLamport_stable_property
   obtain ⟨hreach₁, hreach₂⟩ := chandyLamport_reachable_sandwich ht hcomp
   exact ⟨hQ.preserved_by_reachable hreach₁, hQ.preserved_by_reachable hreach₂⟩
 
-/-- **Non-Vacuity / Snapshot Completion Witness**:
+/-- **Non-Vacuity Witness (Zero-Application-Step Completed Snapshot)**:
 for any finite process type `P` and any initial global state `G_init` with empty channels,
-there exists a completed Chandy–Lamport snapshot run starting from `initSnap G_init`
-(all processes initiate and receive every incoming marker). -/
+there exists a valid completed Chandy–Lamport snapshot run starting from `initSnap G_init`
+(with no interleaved application steps: every process initiates and receives every incoming marker;
+this establishes non-vacuity of `SnapTrace`/`SnapComplete` rather than the §3.3 liveness/termination
+theorem under arbitrary fair schedules). -/
 theorem exists_completed_snapshot [Fintype P] (G_init : GlobalState P S M)
     (hempty : ∀ p q, G_init.chan p q = []) :
     ∃ acts σ_final, SnapTrace sys (initSnap G_init) acts σ_final ∧ SnapComplete σ_final := by

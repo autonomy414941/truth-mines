@@ -8,6 +8,8 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Prod.Lex.Basic
 public import Mathlib.Order.Lattice
 public import Mathlib.Order.BoundedOrder.Basic
+public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Order.UpperLower.Principal
 public import Mathlib.Order.Fin.Basic
 
 set_option autoImplicit false
@@ -21,7 +23,7 @@ namespace TruthMines.Core.Distributed.CausalTimeAndSnapshots
 
 This module formalizes the foundational theory of logical time and causal order in asynchronous
 message-passing systems following Lamport (1978), Mattern (1989), Lynch (*Distributed Algorithms*,
-Ch. 18), and Raynal (*Distributed Algorithms for Message-Passing Systems*, Ch. 2 & 12):
+Ch. 18), and Raynal (*Distributed Algorithms for Message-Passing Systems*, Ch. 6 & 7):
 
 * **`Execution P`**: finite asynchronous message-passing execution over processes `P`, with local
   event histories `Fin (numEvents p)`, an injective send-to-receive message map `senderOf`,
@@ -32,8 +34,9 @@ Ch. 18), and Raynal (*Distributed Algorithms for Message-Passing Systems*, Ch. 2
 * **`Execution.lamportClock`**: Lamport's logical clock construction satisfying the **Clock
   Condition** (`lamportClock_strictMono`), strict monotonicity along local histories and
   send-to-receive edges, and the exact Lamport (1978) recursive update rules.
-* **`ConsistentCut E`**: downward-closed subsets under `HappenedBefore`, forming a bounded
-  distributive lattice (`DistribLattice`, `BoundedOrder` — Mattern 1989), together with cut
+* **`ConsistentCut E`**: Mathlib `LowerSet (CausalEvent E)` under Lamport's causal partial
+  order `E.HappenedBeforeEq`, inheriting `SetLike`, `CompleteLattice`, `BoundedOrder`, and
+  `CompletelyDistribLattice` (hence `DistribLattice` — Mattern 1989), together with cut
   frontiers (`ConsistentCut.frontier`) and their lattice characterization.
 * **`CausalLinearization E`**: existence of a causal linearization extending `HappenedBefore`,
   characterization of consistent cuts as prefixes of causal linearizations, and the **Execution
@@ -46,7 +49,7 @@ Ch. 18), and Raynal (*Distributed Algorithms for Message-Passing Systems*, Ch. 2
 * F. Mattern, *Virtual Time and Global States of Distributed Systems*,
   in Parallel and Distributed Algorithms, North-Holland, 1989, pp. 215–226.
 * N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Chapter 18.
-* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapters 2 & 12.
+* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapters 6 & 7.
 -/
 
 /-- The event type of a system whose process `p` executes `numEvents p` local events. -/
@@ -412,114 +415,73 @@ end Execution
 
 /-! ### Consistent Cuts and the Lattice of Global States (Mattern 1989) -/
 
-/-- A consistent cut (consistent global state) of an execution `E`: a subset of events that is
-downward-closed under Lamport's happened-before relation (Mattern 1989, §3; Raynal Ch. 12). -/
-@[ext]
-structure ConsistentCut {P : Type*} (E : Execution P) where
-  /-- The underlying set of events included in the cut. -/
-  events : Set E.Event
-  /-- Downward closure under `HappenedBefore`. -/
-  downward_closed : ∀ ⦃e e' : E.Event⦄, E.HappenedBefore e e' → e' ∈ events → e ∈ events
+/-- Events of `E` equipped with Lamport's reflexive-transitive causal partial order
+`E.HappenedBeforeEq`. -/
+def CausalEvent {P : Type*} (E : Execution P) : Type _ := E.Event
+
+instance {P : Type*} {E : Execution P} : PartialOrder (CausalEvent E) where
+  le e₁ e₂ := E.HappenedBeforeEq e₁ e₂
+  lt e₁ e₂ := E.HappenedBefore e₁ e₂
+  le_refl e := E.happenedBeforeEq_refl e
+  le_trans _ _ _ h₁₂ h₂₃ := E.happenedBeforeEq_trans h₁₂ h₂₃
+  le_antisymm _ _ h₁₂ h₂₁ := E.happenedBeforeEq_antisymm h₁₂ h₂₁
+  lt_iff_le_not_ge e₁ e₂ := by
+    constructor
+    · intro h
+      refine ⟨Or.inr h, fun h' => ?_⟩
+      rcases h' with rfl | h'
+      · exact E.happenedBefore_irrefl _ h
+      · exact E.happenedBefore_asymm h h'
+    · rintro ⟨rfl | h, hnot⟩
+      · exact (hnot (E.happenedBeforeEq_refl _)).elim
+      · exact h
+
+/-- A consistent cut (consistent global state) of an execution `E`: a Mathlib `LowerSet` under
+Lamport's causal partial order `E.HappenedBeforeEq` (Mattern 1989, §3; Raynal Ch. 6).
+
+By reusing Mathlib's `LowerSet`, `ConsistentCut E` directly inherits `SetLike`, `CompleteLattice`
+(hence `BoundedOrder`), and `CompletelyDistribLattice` (hence `DistribLattice`, recovering
+Mattern's Theorem 1 that consistent cuts form a bounded distributive lattice under union and
+intersection). -/
+abbrev ConsistentCut {P : Type*} (E : Execution P) := LowerSet (CausalEvent E)
 
 namespace ConsistentCut
 
 variable {P : Type*} {E : Execution P}
 
-instance : SetLike (ConsistentCut E) E.Event where
-  coe C := C.events
-  coe_injective C₁ C₂ h := by
-    cases C₁; cases C₂; congr
-
-@[simp]
-theorem mem_mk (s : Set E.Event)
-    (hs : ∀ ⦃e e' : E.Event⦄, E.HappenedBefore e e' → e' ∈ s → e ∈ s) (e : E.Event) :
-    e ∈ (⟨s, hs⟩ : ConsistentCut E) ↔ e ∈ s :=
-  Iff.rfl
-
 theorem mem_of_happenedBefore (C : ConsistentCut E) {e e' : E.Event}
-    (h : E.HappenedBefore e e') (he' : e' ∈ C) : e ∈ C :=
-  C.downward_closed h he'
+    (h : E.HappenedBefore e e') (he' : (e' : CausalEvent E) ∈ C) :
+    (e : CausalEvent E) ∈ C :=
+  C.lower (Or.inr h) he'
 
 theorem mem_of_happenedBeforeEq (C : ConsistentCut E) {e e' : E.Event}
-    (h : E.HappenedBeforeEq e e') (he' : e' ∈ C) : e ∈ C := by
-  rcases h with rfl | h
-  · exact he'
-  · exact C.downward_closed h he'
+    (h : E.HappenedBeforeEq e e') (he' : (e' : CausalEvent E) ∈ C) :
+    (e : CausalEvent E) ∈ C :=
+  C.lower h he'
 
 /-- Characterization of consistent cuts by local prefix closure and message causality closure. -/
 def ofLocalAndMessage (s : Set E.Event)
     (hlocal : ∀ p (i j : Fin (E.numEvents p)), i < j → (⟨p, j⟩ : E.Event) ∈ s → ⟨p, i⟩ ∈ s)
     (hmsg : ∀ ⦃r s' : E.Event⦄, E.senderOf r = some s' → r ∈ s → s' ∈ s) :
     ConsistentCut E where
-  events := s
-  downward_closed := by
-    intro e e' h he'
-    induction h with
-    | single hedge =>
-      cases hedge with
-      | localStep p i j hij => exact hlocal p i j hij he'
-      | message s' r hs => exact hmsg hs he'
-    | tail _ hedge ih =>
-      apply ih
-      cases hedge with
-      | localStep p i j hij => exact hlocal p i j hij he'
-      | message s' r hs => exact hmsg hs he'
+  carrier := s
+  lower' := by
+    intro e' e h he'
+    rcases h with rfl | h
+    · exact he'
+    · induction h with
+      | single hedge =>
+        cases hedge with
+        | localStep p i j hij => exact hlocal p i j hij he'
+        | message s' r hs => exact hmsg hs he'
+      | tail _ hedge ih =>
+        apply ih
+        cases hedge with
+        | localStep p i j hij => exact hlocal p i j hij he'
+        | message s' r hs => exact hmsg hs he'
 
-/-- The lattice of consistent cuts of an execution forms a distributive lattice under set
-union and intersection (Mattern 1989, Theorem 1; Birkhoff's representation theorem). -/
-instance : DistribLattice (ConsistentCut E) where
-  le C₁ C₂ := C₁.events ⊆ C₂.events
-  le_refl _ := Set.Subset.rfl
-  le_trans _ _ _ := Set.Subset.trans
-  le_antisymm _ _ h₁₂ h₂₁ := ConsistentCut.ext (Set.Subset.antisymm h₁₂ h₂₁)
-  sup C₁ C₂ :=
-    { events := C₁.events ∪ C₂.events
-      downward_closed := fun _ _ h he' =>
-        he'.imp (C₁.downward_closed h) (C₂.downward_closed h) }
-  le_sup_left _ _ := Set.subset_union_left
-  le_sup_right _ _ := Set.subset_union_right
-  sup_le _ _ _ := Set.union_subset
-  inf C₁ C₂ :=
-    { events := C₁.events ∩ C₂.events
-      downward_closed := fun _ _ h he' =>
-        ⟨C₁.downward_closed h he'.1, C₂.downward_closed h he'.2⟩ }
-  inf_le_left _ _ := Set.inter_subset_left
-  inf_le_right _ _ := Set.inter_subset_right
-  le_inf _ _ _ := Set.subset_inter
-  le_sup_inf C₁ C₂ C₃ := by
-    change (C₁.events ∪ C₂.events) ∩ (C₁.events ∪ C₃.events) ⊆ C₁.events ∪ C₂.events ∩ C₃.events
-    rw [← Set.union_inter_distrib_left]
-
-/-- Consistent cuts have bottom `∅` (initial global state) and top `Set.univ` (final state). -/
-instance : BoundedOrder (ConsistentCut E) where
-  bot :=
-    { events := ∅
-      downward_closed := fun _ _ _ h => h.elim }
-  bot_le _ := Set.empty_subset _
-  top :=
-    { events := Set.univ
-      downward_closed := fun _ _ _ _ => trivial }
-  le_top _ := Set.subset_univ _
-
-@[simp]
-theorem mem_sup {C₁ C₂ : ConsistentCut E} {e : E.Event} :
-    e ∈ C₁ ⊔ C₂ ↔ e ∈ C₁ ∨ e ∈ C₂ :=
-  Iff.rfl
-
-@[simp]
-theorem mem_inf {C₁ C₂ : ConsistentCut E} {e : E.Event} :
-    e ∈ C₁ ⊓ C₂ ↔ e ∈ C₁ ∧ e ∈ C₂ :=
-  Iff.rfl
-
-@[simp]
-theorem mem_bot {e : E.Event} : e ∈ (⊥ : ConsistentCut E) ↔ False :=
-  Iff.rfl
-
-@[simp]
-theorem mem_top {e : E.Event} : e ∈ (⊤ : ConsistentCut E) ↔ True :=
-  Iff.rfl
-
-theorem le_iff {C₁ C₂ : ConsistentCut E} : C₁ ≤ C₂ ↔ ∀ e, e ∈ C₁ → e ∈ C₂ :=
+theorem le_iff {C₁ C₂ : ConsistentCut E} :
+    C₁ ≤ C₂ ↔ ∀ e : E.Event, (e : CausalEvent E) ∈ C₁ → (e : CausalEvent E) ∈ C₂ :=
   Iff.rfl
 
 /-- The cut frontier at process `p`: the number of events of `p` contained in the cut `C`. -/
@@ -656,19 +618,23 @@ theorem frontier_inf (C₁ C₂ : ConsistentCut E) (p : P) :
 theorem frontier_bot (p : P) : (⊥ : ConsistentCut E).frontier p = 0 := by
   classical
   simp [frontier]
+  intro i
+  exact Set.notMem_empty _
 
 theorem frontier_top (p : P) : (⊤ : ConsistentCut E).frontier p = E.numEvents p := by
   classical
-  simp [frontier]
+  have hmem : ∀ i : Fin (E.numEvents p), ((⟨p, i⟩ : E.Event) : CausalEvent E) ∈ (⊤ : ConsistentCut E) :=
+    fun _ => trivial
+  simp [frontier, hmem]
 
-/-- The reflexive causal past `{x | x ⪯ e}` of any event `e` is a consistent cut. -/
-def causalPastCut (E : Execution P) (e : E.Event) : ConsistentCut E where
-  events := {x | E.HappenedBeforeEq x e}
-  downward_closed := fun _ _ h hx => E.happenedBeforeEq_trans (Or.inr h) hx
+/-- The reflexive causal past `{x | x ⪯ e}` of any event `e` is a consistent cut
+(Mathlib's principal lower set `LowerSet.Iic`). -/
+def causalPastCut (E : Execution P) (e : E.Event) : ConsistentCut E :=
+  LowerSet.Iic (e : CausalEvent E)
 
 @[simp]
 theorem mem_causalPastCut {x e : E.Event} :
-    x ∈ causalPastCut E e ↔ E.HappenedBeforeEq x e :=
+    (x : CausalEvent E) ∈ causalPastCut E e ↔ E.HappenedBeforeEq x e :=
   Iff.rfl
 
 /-- The finite set of events in a consistent cut (when `P` is finite). -/
@@ -707,8 +673,12 @@ def localHistory [DecidableEq P] (σ : CausalLinearization E) (p : P) : List E.E
 
 /-- Every prefix of length `k` of a causal linearization is a consistent cut. -/
 def prefixCut (σ : CausalLinearization E) (k : ℕ) : ConsistentCut E where
-  events := {e | (σ.pos e).val < k}
-  downward_closed := fun _ _ h he' => Nat.lt_trans (σ.respects_hb h) he'
+  carrier := {e : CausalEvent E | (σ.pos e).val < k}
+  lower' := by
+    intro e' e h he'
+    rcases h with rfl | h
+    · exact he'
+    · exact Nat.lt_trans (σ.respects_hb h) he'
 
 @[simp]
 theorem mem_prefixCut (σ : CausalLinearization E) (k : ℕ) (e : E.Event) :
@@ -747,7 +717,7 @@ theorem exists_realizing_cut (E : Execution P) (C : ConsistentCut E) :
   have hmono : ∀ ⦃e e' : E.Event⦄, E.HappenedBefore e e' → key e < key e' := by
     intro e e' h
     by_cases hC' : e' ∈ C
-    · have hC : e ∈ C := C.downward_closed h hC'
+    · have hC : (e : CausalEvent E) ∈ C := C.mem_of_happenedBefore h hC'
       simp only [key, hC, hC', ↓reduceIte]
       refine Prod.Lex.right _ ?_
       exact Prod.Lex.left _ _ (E.lamportClock_strictMono h)

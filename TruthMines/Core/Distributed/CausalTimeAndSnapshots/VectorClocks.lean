@@ -16,7 +16,7 @@ namespace TruthMines.Core.Distributed.CausalTimeAndSnapshots
 This module formalizes vector time and its exact dimension optimality in asynchronous
 message-passing systems following Fidge (1988), Mattern (1988/1989), Charron-Bost (1991),
 Lynch (*Distributed Algorithms*, Ch. 18), and Raynal (*Distributed Algorithms for
-Message-Passing Systems*, Ch. 2):
+Message-Passing Systems*, Ch. 7):
 
 * **`Execution.vectorClock`**: the Mattern–Fidge vector clock `E.Event → (P → ℕ)`, defined as
   the frontier of each event's reflexive causal past and proved identical to the operational
@@ -42,7 +42,7 @@ Message-Passing Systems*, Ch. 2):
 * B. Charron-Bost, *Concerning the Size of Logical Clocks in Distributed Systems*,
   Information Processing Letters 39(1), 1991, pp. 11–16.
 * N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Chapter 18.
-* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapter 2.
+* M. Raynal, *Distributed Algorithms for Message-Passing Systems*, Springer, 2013, Chapter 7.
 -/
 
 namespace Execution
@@ -123,7 +123,7 @@ theorem concurrent_iff_vectorClock_incomparable (e e' : E.Event) :
   unfold Concurrent HappenedBeforeEq
   tauto
 
-/-- **Mattern's `O(1)` Causality Test** (Mattern 1989, §4; Raynal Ch. 2):
+/-- **Mattern's `O(1)` Causality Test** (Mattern 1989, §4; Raynal Ch. 7):
 for distinct events `e ≠ e'`, checking `e ≺ e'` reduces to comparing the single coordinate
 `e.1`: `e ≺ e' ↔ vectorClock e e.1 ≤ vectorClock e' e.1`. -/
 theorem happenedBefore_iff_self_coord_le {e e' : E.Event} (hne : e ≠ e') :
