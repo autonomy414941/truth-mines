@@ -6,6 +6,7 @@
 
 ## Intrinsic connections and chart components
 
+* [OpenMetricRealization.lean](OpenMetricRealization.lean) realizes a smooth symmetric nondegenerate matrix field on a genuine finite-dimensional Euclidean open-subtype manifold, with identity tangent-bundle trivializations, bilinear sections at every differentiability order, native Gram-matrix pairing and exact chart-coefficient recovery. BlackHoleUniqueness, StrongCosmicCensorship, BlackHoleCauchyHorizonInextendibility, VacuumTrappedSurfaces and ParticleHorizonInextendibility use the same construction, replacing the earlier duplicated four-dimensional proofs.
 * [LeviCivitaChart.lean](LeviCivitaChart.lean) defines compatibility via the derivative of the metric pairing. It proves the Koszul identity and uniqueness of a compatible torsion-free Mathlib connection on differentiable fields. The local pairing test also compares two candidate values without requiring globally defined connections.
 * [ChartFrame.lean](ChartFrame.lean) pulls the coordinate fields back through any member of the maximal smooth atlas, proves they commute, and identifies the geometric derivative with the coordinate derivative on its source.
 * [ChartIndex.lean](ChartIndex.lean) uses nondegeneracy, not positivity, to prove that the metric matrix in a finite tangent basis is invertible and raises covector components.

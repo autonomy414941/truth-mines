@@ -21,7 +21,7 @@ open Set Filter Finset Bundle Matrix
 open scoped ContDiff Manifold Topology BigOperators
 open TruthMines.BlackHoleUniqueness TruthMines.Core.Geometry.Lorentzian
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 open TruthMines.VacuumTrappedSurfaces.GaussianData
@@ -33,9 +33,9 @@ variable {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃
 /-- The true pairing with the unit Gaussian normal is minus the time
 component of a tangent vector. -/
 theorem gaussianNormal_pair (m : Mat3) (v : Vec4) :
-    matrixPair4 (border (-1) 0 m) (basisVec4 0) v = -v 0 := by
+    matrixPair (border (-1) 0 m) (basisVec4 0) v = -v 0 := by
   conv_lhs => rw [vec4_eq_sum_basisVec4 v]
-  simp [map_sum,map_smul,smul_eq_mul,matrixPair4_on_basis,GaussianData.split_time]
+  simp [map_sum,map_smul,smul_eq_mul,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,GaussianData.split_time]
 
 namespace WholeSliceRealization
 variable {a : VacuumInitialData Vec3 S} (A : WholeSliceRealization a)

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BlackHoleUniqueness.ManifoldKilling
-public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Results.BlackHoleUniqueness.DistortedExtremalKerrPolarCharts
 
 /-!
@@ -70,7 +70,7 @@ theorem constantField_intrinsicKilling_of_components (U : TopologicalSpace.Opens
   have hfull : c.source ∩ c ⁻¹' (U : Set Vec4) = Set.univ :=
     Set.eq_univ_of_forall fun x : U => ⟨mem_chart_source Vec4 x, x.prop⟩
   have lift_eq : AtlasChart.field c v = (fun _ : U => v) :=
-    funext fun x => OpenModel.open_frame U (p := x₀) (x := x) v
+    funext fun x => TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.open_frame U (p := x₀) (x := x) v
   have hk := intrinsicKilling_of_coordinate_germs g c hc U.isOpen
     (AtlasChart.field c v) (fun x hx => AtlasChart.field_mdifferentiable c hc _ hx.1)
     (k := fun _ => v) (h := h) (fun y hy => fieldInChart4_coordinateFrame c hc _ hy.2)
@@ -103,9 +103,9 @@ theorem exists_polarCollarKillingRealization {a₀ : ℝ} (ha₀ : 0 < a₀) (N 
   let hs := vac.smooth
   have symm (z : Vec4) (hz : z ∈ U) : (h z).IsSymm := (vac.lorentzian z hz).isSymm
   have det (z : Vec4) (hz : z ∈ U) : (h z).det ≠ 0 := ne_of_lt (vac.lorentzian z hz).det_neg
-  let g := OpenModel.metricOfComponents U h hs symm det
+  let g := TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents U h hs symm det
   have rep (x : U) (z : Vec4) (hz : z ∈ U) : metricInChart4 g (chartAt Vec4 x) z = h z :=
-    OpenModel.metricOfComponents_chart U h hs symm det x hz
+    TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h hs symm det x hz
   refine ⟨g, rep, ?_⟩
   have hzero : (0 : Vec4) ∈ U := by change |(0 : Vec4) 1| < r; simpa using hr
   exact constantField_intrinsicKilling_of_components U ⟨0,hzero⟩ (basisVec4 0) g h

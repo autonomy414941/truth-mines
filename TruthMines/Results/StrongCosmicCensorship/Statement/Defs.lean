@@ -62,7 +62,7 @@ open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
@@ -276,14 +276,8 @@ lemma open_continuous_const_vec4 (U : TopologicalSpace.Opens Vec4) (v₀ : Vec4)
       Bundle.TotalSpace Vec4 (TangentSpace I₄ : U → Type _))) =
       (fun y : U => TotalSpace.mk' Vec4 y v₀) := by
     funext y
-    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ := by
-      change (mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y).inverse v₀ = v₀
-      have id_map : mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y = ContinuousLinearMap.id ℝ Vec4 :=
-        mfderiv_extChartAt_self (I := I₄) (x := y)
-      rw [id_map]
-      change (ContinuousLinearMap.id ℝ Vec4).inverse v₀ = v₀
-      rw [ContinuousLinearMap.inverse_id]
-      rfl
+    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ :=
+      open_frame U v₀
     exact congrArg (TotalSpace.mk' Vec4 y) h_frame
   rw [← heq]
   exact hsm.continuousAt
@@ -310,14 +304,10 @@ lemma bilinForm4_diagDoubleNullMat4 (a f₁ f₂ : ℝ) (u v : Vec4) :
 
 
 lemma matrixPair4_diagDoubleNullMat4 (a f₁ f₂ : ℝ) (u v : Vec4) :
-    matrixPair4 (diagDoubleNullMat4 a f₁ f₂) u v =
+    matrixPair (diagDoubleNullMat4 a f₁ f₂) u v =
       -2 * a * (u 0 * v 1 + u 1 * v 0) + f₁ * (u 2 * v 2) + f₂ * (u 3 * v 3) := by
-  rw [show matrixPair4 (diagDoubleNullMat4 a f₁ f₂) u v = bilinForm4 (diagDoubleNullMat4 a f₁ f₂) u v from by
-    change (Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis (diagDoubleNullMat4 a f₁ f₂)) u v = _
-    rw [Matrix.toBilin_apply]; unfold bilinForm4
-    apply Finset.sum_congr rfl; intro i _
-    apply Finset.sum_congr rfl; intro j _
-    change u i * diagDoubleNullMat4 a f₁ f₂ i j * v j = diagDoubleNullMat4 a f₁ f₂ i j * u i * v j; ring,
+  rw [show matrixPair (diagDoubleNullMat4 a f₁ f₂) u v = bilinForm4 (diagDoubleNullMat4 a f₁ f₂) u v from
+    matrixPair_apply _ _ _,
     bilinForm4_diagDoubleNullMat4]
 
 
@@ -459,7 +449,7 @@ def timeOrient (D : DiagDoubleNullData4) : TimeOrientation4 D.metric where
   vec _ := mkVec4 1 1 0 0
   continuous_vec := open_continuous_const_vec4 futureHorizonDomain4 (mkVec4 1 1 0 0)
   timelike x := by
-    change matrixPair4 (D.field x) (mkVec4 1 1 0 0) (mkVec4 1 1 0 0) < 0
+    change matrixPair (D.field x) (mkVec4 1 1 0 0) (mkVec4 1 1 0 0) < 0
     unfold field diagDoubleNullField4
     rw [matrixPair4_diagDoubleNullMat4]
     have hA := D.hA_pos ((x : Vec4) 0) x.2.1 ((x : Vec4) 1) ⟨x.2.2.1, x.2.2.2⟩

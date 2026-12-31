@@ -38,7 +38,7 @@ open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
@@ -80,7 +80,7 @@ def genDoubleNullMat4 (s₀ a f₁ f₂ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
      0, 0, 0, f₂]
 
 lemma matrixPair4_genDoubleNullMat4 (s₀ a f₁ f₂ : ℝ) (u v : Vec4) :
-    matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂) u v =
+    matrixPair (genDoubleNullMat4 s₀ a f₁ f₂) u v =
       s₀ * (u 0 * v 0) - 2 * a * (u 0 * v 1 + u 1 * v 0) +
         f₁ * (u 2 * v 2) + f₂ * (u 3 * v 3) := by
   rw [matrixPair4_eq_bilinForm4]
@@ -90,13 +90,13 @@ lemma matrixPair4_genDoubleNullMat4 (s₀ a f₁ f₂ : ℝ) (u v : Vec4) :
 
 lemma matrixPair4_genDoubleNull_injective {s₀ a f₁ f₂ : ℝ}
     (ha : 0 < a) (hf₁ : 0 < f₁) (hf₂ : 0 < f₂) :
-    Function.Injective (matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂)) := by
+    Function.Injective (matrixPair (genDoubleNullMat4 s₀ a f₁ f₂)) := by
   let M := genDoubleNullMat4 s₀ a f₁ f₂
   intro u₁ u₂ h
-  have hdiff : ∀ v : Vec4, matrixPair4 M (u₁ - u₂) v = 0 := by
+  have hdiff : ∀ v : Vec4, matrixPair M (u₁ - u₂) v = 0 := by
     intro v
     have hv := DFunLike.congr_fun h v
-    have hsub : matrixPair4 M (u₁ - u₂) v = matrixPair4 M u₁ v - matrixPair4 M u₂ v := by
+    have hsub : matrixPair M (u₁ - u₂) v = matrixPair M u₁ v - matrixPair M u₂ v := by
       rw [map_sub]; rfl
     rw [hsub, hv, sub_self]
   let d := u₁ - u₂
@@ -142,9 +142,9 @@ lemma matrixPair4_genDoubleNull_injective {s₀ a f₁ f₂ : ℝ}
 lemma matrixPair4_genDoubleNull_index_one {s₀ a f₁ f₂ : ℝ}
     (ha : 0 < a) (hf₁ : 0 < f₁) (hf₂ : 0 < f₂) :
     ∃ t : Vec4,
-      matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂) t t = -1 ∧
-      ∀ u : Vec4, matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂) t u = 0 → u ≠ 0 →
-        0 < matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂) u u := by
+      matrixPair (genDoubleNullMat4 s₀ a f₁ f₂) t t = -1 ∧
+      ∀ u : Vec4, matrixPair (genDoubleNullMat4 s₀ a f₁ f₂) t u = 0 → u ≠ 0 →
+        0 < matrixPair (genDoubleNullMat4 s₀ a f₁ f₂) u u := by
   let t : Vec4 := mkVec4 1 ((s₀ + 1) / (4 * a)) 0 0
   refine ⟨t, ?_, ?_⟩
   · rw [matrixPair4_genDoubleNullMat4]
@@ -202,10 +202,10 @@ def continuousLorentzianOfGenDoubleNull (U : TopologicalSpace.Opens Vec4)
     (hs₀ : Continuous s₀) (ha : Continuous a) (hf₁ : Continuous f₁) (hf₂ : Continuous f₂)
     (ha_pos : ∀ x : U, 0 < a x) (hf₁_pos : ∀ x : U, 0 < f₁ x) (hf₂_pos : ∀ x : U, 0 < f₂ x) :
     ContinuousLorentzianMetric4 U where
-  form x := matrixPair4 (genDoubleNullMat4 (s₀ x) (a x) (f₁ x) (f₂ x))
+  form x := matrixPair (genDoubleNullMat4 (s₀ x) (a x) (f₁ x) (f₂ x))
   continuous_form := by
-    apply open_continuous_bilinear4
-    refine matrixPair4.continuous.comp (continuous_pi fun i => continuous_pi fun j => ?_)
+    apply open_continuous_bilinear U
+    refine (matrixPair (n := 4)).continuous.comp (continuous_pi fun i => continuous_pi fun j => ?_)
     fin_cases i <;> fin_cases j <;>
       simp only [genDoubleNullMat4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
         Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -227,7 +227,7 @@ def continuousLorentzianOfGenDoubleNull (U : TopologicalSpace.Opens Vec4)
     · exact continuous_const
     · exact hf₂
   symmetric x u v := by
-    change matrixPair4 _ u v = matrixPair4 _ v u
+    change matrixPair _ u v = matrixPair _ v u
     rw [matrixPair4_genDoubleNullMat4, matrixPair4_genDoubleNullMat4]
     ring
   nondegenerate x :=
@@ -2371,7 +2371,7 @@ lemma hasWeakChartDerivatives {D : DiagDoubleNullData4} {p : ℝ}
           have h1 := openAtlasField_eq_fderiv hc hy (basisVec4 μ)
           have h2 := openAtlasField_eq_fderiv hc hy (basisVec4 ν)
           have hform : cMetricInChart4 S.g_ext c y μ ν =
-              matrixPair4
+              matrixPair
                 (genDoubleNullMat4
                   (S.s₀_half (Ψ y 0) (-|Ψ y 1|))
                   (S.A_half (Ψ y 0) (-|Ψ y 1|))
@@ -2506,7 +2506,7 @@ lemma isometry_ι {D : DiagDoubleNullData4} {p : ℝ}
   have hneg_abs : -|w| = w := by rw [abs_of_neg hw.2, neg_neg]
   have hdX := S.coord.mfderiv_ι_apply x X
   have hdY := S.coord.mfderiv_ι_apply x Y
-  change matrixPair4
+  change matrixPair
     (genDoubleNullMat4
       (S.s₀_half ((S.coord.ι x : Vec4) 0) (-|(S.coord.ι x : Vec4) 1|))
       (S.A_half ((S.coord.ι x : Vec4) 0) (-|(S.coord.ι x : Vec4) 1|))
@@ -2514,7 +2514,7 @@ lemma isometry_ι {D : DiagDoubleNullData4} {p : ℝ}
       (S.F₂_half ((S.coord.ι x : Vec4) 0) (-|(S.coord.ι x : Vec4) 1|)))
     (show Vec4 from mfderiv I₄ I₄ S.coord.ι x X)
     (show Vec4 from mfderiv I₄ I₄ S.coord.ι x Y) =
-    matrixPair4 (D.field x) (show Vec4 from X) (show Vec4 from Y)
+    matrixPair (D.field x) (show Vec4 from X) (show Vec4 from Y)
   have hι0 : (S.coord.ι x : Vec4) 0 = u := by simp [HorizonCoordChange4.ι, HorizonCoordChange4.embVec, mkVec4, u]
   have hι1 : (S.coord.ι x : Vec4) 1 = w := by simp [HorizonCoordChange4.ι, HorizonCoordChange4.embVec, mkVec4, u, v, w]
   rw [hι0, hι1, hneg_abs, hdX, hdY, matrixPair4_genDoubleNullMat4]
@@ -2661,7 +2661,7 @@ lemma futureBoundary_nonempty {D : DiagDoubleNullData4} {p : ℝ}
       have hs_le : |S.s₀_half u_s w_s| ≤ |M_s| :=
         (Real.norm_eq_abs _ ▸ hM_s (u_s, w_s) hmemK).trans (le_abs_self _)
       have hs_upper : S.s₀_half u_s w_s ≤ |M_s| := (le_abs_self _).trans hs_le
-      change matrixPair4
+      change matrixPair
         (genDoubleNullMat4 (S.s₀_half u_s w_s) (S.A_half u_s w_s)
           (S.F₁_half u_s w_s) (S.F₂_half u_s w_s))
         (show Vec4 from curveVelocity4 γ s)
@@ -2721,7 +2721,7 @@ lemma futureBoundary_nonempty {D : DiagDoubleNullData4} {p : ℝ}
         (Real.norm_eq_abs _ ▸ hM_s (u_s, w_raw) hmemK).trans (le_abs_self _)
       have hs_upper : S.s₀_half u_s w_raw ≤ |M_s| := (le_abs_self _).trans hs_le
       have hdT := S.coord.mfderiv_ι_apply x (D.timeOrient.vec x)
-      change matrixPair4
+      change matrixPair
         (genDoubleNullMat4 (S.s₀_half u_s (-|w_raw|)) (S.A_half u_s (-|w_raw|))
           (S.F₁_half u_s (-|w_raw|)) (S.F₂_half u_s (-|w_raw|)))
         (show Vec4 from mfderiv I₄ I₄ S.coord.ι x (D.timeOrient.vec x))
