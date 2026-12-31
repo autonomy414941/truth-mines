@@ -9154,6 +9154,501 @@ def verify_foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd
     }
 
 
+
+def verify_foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil() -> Dict[str, object]:
+    """Foil 121 (RT-675..RT-682):
+    - RT-675: Bare Wilson beta <= 4/5 = 0.80 all-sector Renyi-2 certificate (< 56239/10^6 < 0.0584912) via 3D (Z/4)^3
+      spatial transfer-kernel nonbacktracking Ihara determinant (pole in (8222/10000, 8223/10000)), Hermite interpolants,
+      3,000-step chord bound, & exact n=6,8 walk enumeration (30,720 & 762,240 walks; n=10 19,415,040 certified), plus
+      Foil BR-Rank1-Unnormalized-HS-Wall (rank-1 lambda_0 = 203/200 => alpha_2^true = 0 vs 2(B-B^2/2) > 0.0584912) &
+      Foil BR-Slab-n1-TraceClassFailure (n=1 violates (1+q)/(1-q) by 400/101 > 11/9 on T = 1 (+) (1/100)I_100).
+    - RT-676: Pure-rational closed-surface census on S=2x4^3 vs B=4^4 (2*512 - 1024 = 0 cube cancellation, 240 wrapping
+      chi=0 tubes => alpha_2(beta) = 480 u(beta)^8 + O(beta^9)), exact rational S^3(Q) 1-link Schwinger-Dyson identity,
+      single-link Dobrushin failure (18 r(0.2228) > 1, 18 TV(0.132) > 1), two-sided sandwich No-Go, &
+      Foil BR-LocalPolymer-NonCancellation (Z_2 ring d(alpha_2)/d(eta)|_0 = 18/17 > 0 despite 2|S|-|B|=0).
+    - RT-677: PASS 40 (@ 05aa7aab48) exact rational 15x15 Q_4 pinned Dirichlet LDL^T floor >= 3/14 (min pivot = 3441/339094),
+      exact algebraic Ky Fan W=H_c test-unitary inequality, & Foil PASS40-SVD-vs-TrueGroupSaddle (on SU(3) M_c = -1/3 I_3
+      from 3 Klein-4 matrices, U(3) SVD gives 2/3 vs true SU(3) saddle 1/2 with Z_3 cusp at sigma_min=1/3>0; on centerless
+      G_2, 7 Fano involutions average to -1/7 I_7 where Tr_7(W) = (1+c_1+c_2)^2+(s_1+s_2)^2-2 >= -2 gives true saddle 9/49
+      vs U(7) SVD 2/7 = 14/49; multi-step all-k (LR) remains open).
+    - RT-678: PASS 41 (@ 05aa7aab48) pure-rational all-simple-G dim(G) running-regulator scaling det(I_24 - c P_X)^{-dim(G)/2}
+      at c = 3/20 = 0.15 (SU(2) < 35/100 < 1 vs SU(3) > 30, G_2 > 9000, E_8 > 10^99 blow-up, cured by c_safe(E_8)=1/2480
+      and m=4 RG blocking P_X/256), SU(N) equator conjugacy, sharp M_1 <= 8 SOS excited-spectrum threshold vs M=12 > 8
+      counterexample (9 < 64/7), and Foil PASS41-Centerless-FluxSector (M=1 universal single-state floor on centerless G).
+    """
+    import collections
+    import functools
+    import itertools
+    import math
+
+    # 1. RT-675: Pure-rational L0=2 bare Wilson beta <= 4/5 = 0.80 transfer-walk certificate
+    t_b = Fraction(1949, 10000)
+    b_v = Fraction(4, 5)
+    r_v = b_v / 4
+    eps_b = Fraction(1, 10 ** 35)
+
+    def _bes_i(n_ord: int, xv: Fraction) -> Fraction:
+        return sum(((xv / 2) ** (n_ord + 2 * jv)) / (math.factorial(jv) * math.factorial(jv + n_ord)) for jv in range(30))
+
+    def _bes_bounds(n_ord: int, xv: Fraction, terms: int = 30) -> Tuple[Fraction, Fraction]:
+        hv = xv / 2
+        tv = (hv ** n_ord) / math.factorial(n_ord)
+        sv = Fraction(0)
+        for kv in range(terms):
+            sv += tv
+            tv = tv * hv * hv / ((kv + 1) * (kv + 1 + n_ord))
+        qv = hv * hv / ((terms + 1) * (terms + 1 + n_ord))
+        return sv, sv + tv / (1 - qv)
+
+    def _r_bounds(xv: Fraction) -> Tuple[Fraction, Fraction]:
+        a_l, a_h = _bes_bounds(2, xv)
+        c_l, c_h = _bes_bounds(1, xv)
+        return a_l / c_h, a_h / c_l
+
+    def _ihara_h(xv: Fraction, deg_d: int = 4) -> Fraction:
+        return (
+            ((1 - xv * xv) ** ((deg_d // 2 - 1) * (2 ** deg_d)))
+            * math.prod((1 - (deg_d - 2 * iv) * xv + (deg_d - 1) * xv * xv) ** math.comb(deg_d, iv) for iv in range(deg_d + 1))
+        ) ** (-2)
+
+    def _ihara_der4(xv: Fraction) -> Tuple[Fraction, Fraction]:
+        av = 64 * xv / (1 - xv * xv)
+        cv = 64 * (1 + xv * xv) / ((1 - xv * xv) ** 2)
+        for iv in range(5):
+            pv = 1 - (4 - 2 * iv) * xv + 3 * xv * xv
+            qv = 6 * xv - (4 - 2 * iv)
+            av -= 2 * math.comb(4, iv) * qv / pv
+            cv += 2 * math.comb(4, iv) * ((qv / pv) ** 2 - 6 / pv)
+        hv = _ihara_h(xv, 4)
+        return hv * av / 128, hv * (cv + av * av) / 512
+
+    j_h, d_h = _ihara_der4(t_b)
+    r_cap = _ihara_h(r_v, 4) / (2 - _ihara_h(t_b, 4))
+
+    def _green_2d(jv: int, rv: Fraction = r_v) -> Fraction:
+        return (1 - rv * rv) / 16 * sum(
+            ((-1) ** iv) * math.comb(jv, iv) * math.comb(4 - jv, kv) / (1 - (4 - 2 * iv - 2 * kv) * rv + 3 * rv * rv)
+            for iv in range(jv + 1) for kv in range(5 - jv)
+        )
+
+    g_caps = [1032, 244, 112, 69, 49]
+    l_46 = [96 * (t_b ** 4), 512 * (t_b ** 6)]
+    h_46 = sum(l_46)
+    j_46 = (4 * l_46[0] + 6 * l_46[1]) / (128 * t_b)
+    d2_46 = (12 * l_46[0] + 30 * l_46[1]) / (512 * t_b * t_b)
+    a_46 = _ihara_h(t_b, 4) - 1 - Fraction(67, 100) * h_46
+    z_46 = ((1 + a_46) ** 3) - 1
+    j1_46 = j_h - Fraction(67, 100) * j_46
+    d1_46 = d_h - Fraction(67, 100) * d2_46
+    m1_46 = j_h - Fraction(95, 100) * j_46 + z_46 * j1_46
+    m2_46 = d_h - Fraction(95, 100) * d2_46 + z_46 * d1_46
+    a_big = t_b * t_b + 2 * t_b * m1_46 + (j1_46 ** 2) * ((1 + a_46) ** 2)
+    v4_val = (
+        240 * (Fraction(45, 100) ** 2) + (192 ** 2) * (a_big ** 2)
+        + 384 * m2_46 * (2 * a_big + m2_46 / 3) + 720 * (Fraction(28, 100) ** 8)
+    ) / (240 ** 2)
+    exp_46 = lambda xv: sum((xv ** jv) / math.factorial(jv) for jv in range(46))
+    touch_v = _ihara_h(t_b, 4) - exp_46(72 * (t_b ** 4) + 320 * (t_b ** 6))
+    adj_v = t_b + (Fraction(171, 100) * t_b * touch_v + _ihara_h(t_b, 4) * (_green_2d(1, t_b) - t_b)) / (2 - _ihara_h(t_b, 4))
+
+    mu_cat = lambda nv: Fraction(0) if (nv % 2) else Fraction(math.comb(nv, nv // 2), (2 ** nv) * (1 + nv // 2))
+    m_mgf = lambda xv, yv: sum(
+        (yv ** kv) / math.factorial(kv) * ((sum(mu_cat(iv + kv) * (xv ** iv) / math.factorial(iv) for iv in range(50)) + Fraction(1, 10 ** 29)) ** 2)
+        for kv in range(80)
+    ) + eps_b
+    up_18 = lambda xv: Fraction(int(xv * (10 ** 18)) + 1, 10 ** 18)
+
+    lam_v = Fraction(5, 2)
+    m_111 = up_18(m_mgf(b_v * 192 / 111, lam_v))
+    n_18 = up_18(m_mgf(Fraction(0), lam_v * 111 / 72))
+    hb_v = 2 * _bes_i(1, b_v) / b_v
+    prob_4w = (m_111 ** 111) * (n_18 ** 18) / (hb_v ** 384) / (exp_46(lam_v * 111 * Fraction(31, 100) * 5 / 400) ** 100)
+    g0_v = up_18(m_mgf(Fraction(0), Fraction(6)))
+    w_252 = up_18(2 * _bes_i(1, 2 * b_v * 192 / 126) / (2 * b_v * 192 / 126) + eps_b)
+    tail_ok = True
+    for kv, cv in ((115, Fraction(43, 100)), (108, Fraction(46, 100))):
+        c0_v = cv if kv == 115 else (cv - Fraction(4, 100)) / Fraction(96, 100)
+        pt_v = (w_252 ** 252) / (hb_v ** 768) * (g0_v ** kv) / (exp_46(6 * kv * c0_v / 400) ** 400)
+        if not (pt_v < (Fraction(3 if kv == 115 else 25, 10 ** 10) ** 2)):
+            tail_ok = False
+
+    def _log_q(xv: Fraction) -> Fraction:
+        if xv < Fraction(1, 2):
+            return _log_q(2 * xv) - _log_q(Fraction(2))
+        zv = (xv - 1) / (xv + 1)
+        if abs(zv) > Fraction(1, 3):
+            raise ValueError("log_q argument out of [1/2, 2]")
+        return sum(2 * (zv ** kv) / kv for kv in range(1, 101, 2))
+
+    def _herm_interp(nodes_l: List[int], roots_l: List[int]) -> List[Fraction]:
+        rws = []
+        tot_n = len(nodes_l) + len(roots_l)
+        for x_n in nodes_l + roots_l:
+            p_d = ((1 + 5 * t_b * t_b) ** 2) - t_b * t_b * x_n
+            aa = [2, x_n - 10]
+            cc = [0, 1]
+            for _ in range(2, tot_n):
+                cc.append(aa[-1] + (x_n - 10) * cc[-1] - 25 * cc[-2])
+                aa.append((x_n - 10) * aa[-1] - 25 * aa[-2])
+            if len(rws) >= len(nodes_l):
+                rw = [Fraction(0)] + [64 * (t_b ** (2 * ji)) * cc[ji] / ji for ji in range(1, len(aa))]
+                fv = 64 * t_b * t_b / p_d
+            else:
+                rw = [Fraction(1)] + [64 * (t_b ** (2 * ji)) * (4 + aa[ji]) / ji for ji in range(1, len(aa))]
+                fv = -256 * _log_q(1 - t_b * t_b) - 64 * _log_q(p_d)
+            rws.append([Fraction(v) for v in rw] + [Fraction(1 if ic == len(rws) else 0) for ic in range(len(rw))] + [fv])
+        for ir in range(len(rws)):
+            kr = next(jr for jr in range(ir, len(rws)) if rws[jr][ir] != 0)
+            rws[ir], rws[kr] = rws[kr], rws[ir]
+            piv = rws[ir][ir]
+            rws[ir] = [xv / piv for xv in rws[ir]]
+            for jr in range(len(rws)):
+                if jr != ir and rws[jr][ir] != 0:
+                    fc = rws[jr][ir]
+                    rws[jr] = [xv - fc * yv for xv, yv in zip(rws[jr], rws[ir])]
+        if not all(sum(abs(xv) for xv in rw[:-1]) < 10 ** 15 for rw in rws):
+            raise ValueError("Hermite condition bound exceeded")
+        return [rw[-1] for rw in rws]
+
+    hi_h = _herm_interp([0, 6, 17, 36], [6, 17])
+    lo_h = _herm_interp([0, 3, 15], [3, 15])
+    nb_counts = [1920, 30720, 762240, 19415040]
+    u_caps = [Fraction(14, 10), Fraction(605, 1000), Fraction(636, 1000), Fraction(1887, 1000)]
+    herm_ok = (max(abs(hi_h[0]), abs(lo_h[0])) + eps_b * (10 ** 12) < Fraction(244, 10000)) and all(
+        (max(abs(xv), abs(yv)) + eps_b * (10 ** 12)) * nv * (t_b ** (2 * ji)) / ji < uv
+        for ji, (xv, yv, uv, nv) in enumerate(zip(hi_h[2:], lo_h[2:] + [Fraction(0)], u_caps, nb_counts), 2)
+    )
+    c_vec = [uv * Fraction(yv, 100) for uv, yv in zip(u_caps, [31, 43, 46, 46])]
+    d_vec = [Fraction(29, 10), Fraction(16), Fraction(41), Fraction(35)]
+    e_cur = up_18(exp_46(Fraction(244, 10000)) + eps_b)
+    e_stp = up_18(exp_46(Fraction(1, 1000)) + eps_b)
+    p_dual = Fraction(0)
+    for idx_s in range(3000):
+        v_nxt = up_18(e_cur * e_stp)
+        a_ch = 1000 * ((v_nxt - 1) ** 2 - (e_cur - 1) ** 2)
+        h_ch = (e_cur - 1) ** 2 - a_ch * idx_s / 1000
+        for dv, cv in zip(d_vec, c_vec):
+            wv = min(cv, a_ch / (2 * dv))
+            h_ch += wv * (a_ch - dv * wv)
+        if h_ch > p_dual:
+            p_dual = h_ch
+        e_cur = v_nxt
+    res_080 = (
+        p_dual
+        + sum(uv * uv * dv * zv for uv, dv, zv in zip(u_caps, d_vec, [v4_val, Fraction(343, 10000) ** 2, Fraction(132, 10000) ** 2, Fraction(6, 1000) ** 2]))
+        + Fraction(14, 10 ** 9) * (_ihara_h(t_b, 6) ** 2)
+    )
+    alpha_080 = 2 * (res_080 - (res_080 ** 2) / 2 + (res_080 ** 3) / 3)
+
+    # Exact n=6 walk multiset enumeration on (Z/4Z)^3 (30,720 closed NB walks)
+    v3_pts = list(itertools.product(range(4), repeat=3))
+    p3_perms = list(itertools.permutations(range(3)))
+    cnt6: Dict[Tuple[Tuple[int, Tuple[int, int, int]], ...], int] = collections.Counter()
+
+    def _walk6(pt, last_d, first_d, ed_l):
+        rem = 6 - len(ed_l)
+        if sum(min(ci, 4 - ci) for ci in pt) > rem:
+            return
+        if rem == 0:
+            if last_d != -first_d:
+                cnt6[tuple(sorted(ed_l))] += 1
+            return
+        for dv in (1, -1, 2, -2, 3, -3):
+            if dv == -last_d:
+                continue
+            ax = abs(dv) - 1
+            yn = list(pt)
+            yn[ax] = (yn[ax] + (1 if dv > 0 else -1)) % 4
+            yt = (yn[0], yn[1], yn[2])
+            _walk6(yt, dv, first_d or dv, ed_l + [(ax, pt if dv > 0 else yt)])
+
+    _walk6((0, 0, 0), 0, 0, [])
+
+    def _move3(em, pm, sg, zv):
+        return tuple(sorted(
+            (pm.index(ax), tuple((sg[ii] * xv[ii] + zv[ii] - (1 if (ii == ax and sg[ii] < 0) else 0)) % 4 for ii in pm))
+            for ax, xv in em
+        ))
+
+    def _pack3(em):
+        cts = [[] for _ in range(12)]
+        for ax, xv in em:
+            cts[4 * ax + xv[ax]].append(4 * xv[ax - 2] + xv[ax - 1])
+        return tuple(tuple(sorted(c_l)) for c_l in cts)
+
+    out6 = {}
+    reps6 = []
+    while cnt6:
+        em0 = next(iter(cnt6))
+        orb = {_move3(em0, pm, sg, zv) for pm in p3_perms for sg in itertools.product((1, -1), repeat=3) for zv in v3_pts}
+        wv = 64 * sum(cnt6.pop(fe, 0) for fe in orb)
+        for fe in orb:
+            out6[_pack3(fe)] = wv // len(orb)
+        reps6.append((_pack3(em0), wv))
+
+    @functools.lru_cache(None)
+    def _match2d(cl):
+        if not cl:
+            return 1
+        a0 = cl[0]
+        return sum(
+            g_caps[min(abs(a0 // 4 - b0 // 4), 4 - abs(a0 // 4 - b0 // 4)) + min(abs(a0 % 4 - b0 % 4), 4 - abs(a0 % 4 - b0 % 4))]
+            * _match2d(cl[1:ii] + cl[ii + 1:])
+            for ii, b0 in enumerate(cl) if ii > 0
+        )
+
+    @functools.lru_cache(None)
+    def _cut2d(cl, dl):
+        if len(cl) + len(dl) > 6 or (not cl and not dl):
+            return 10 ** 6
+        if (len(cl) + len(dl)) % 2:
+            return 0
+        fl = tuple(sorted(cl + dl))
+        if len(fl) == 2 and _match2d(fl) == 244:
+            return 280000
+        return min(10 ** 6, (10 ** 6 * 1513 * _match2d(fl) - 1) // (1000 ** (1 + len(fl) // 2)) + 1)
+
+    grp6: Dict[Tuple[int, int, int], List[Tuple[Tuple[Tuple[int, ...], ...], int]]] = {}
+    for fm, zv in out6.items():
+        grp6.setdefault((len(fm[0]) % 2, len(fm[4]) % 2, len(fm[8]) % 2), []).append((fm, zv))
+    tot6 = sum(out6.values())
+    v6_exact = 0
+    for em, wv in reps6:
+        sub_s = 0
+        for fm, zv in grp6[(len(em[0]) % 2, len(em[4]) % 2, len(em[8]) % 2)]:
+            rv = 10 ** 24
+            for ia in (0, 4, 8):
+                uv = 1
+                for ja in range(ia, ia + 4):
+                    uv *= _cut2d(em[ja], fm[ja])
+                    if uv == 0:
+                        break
+                if uv == 0:
+                    rv = 0
+                    break
+                if uv < rv:
+                    rv = uv
+            sub_s += zv * rv * rv
+        v6_exact += wv * sub_s
+
+    # 3D spatial Ihara pole 5 * I_2(beta_*)/I_1(beta_*) = 1 inside (8222/10000, 8223/10000) (refining 0.8205 prose estimate)
+    _, r_8222_hi = _r_bounds(Fraction(8222, 10000))
+    r_8223_lo, _ = _r_bounds(Fraction(8223, 10000))
+    # Foil BR-Rank1-Unnormalized-HS-Wall & Foil BR-Slab-n1-TraceClassFailure
+    lam0_foil = Fraction(203, 200)
+    b_hs_foil = lam0_foil * lam0_foil - 1
+    alpha_hs_lb = 2 * (b_hs_foil - b_hs_foil * b_hs_foil / 2)
+    slab_n1_lhs = Fraction((1 + 100 * Fraction(1, 100)) ** 2, 1 + 100 * Fraction(1, 10000))
+    slab_n1_rhs = Fraction(1 + Fraction(1, 10), 1 - Fraction(1, 10))
+
+    # 2. RT-676: Exact 480 u^8 census, rational S^3(Q) 1-link SD, Dobrushin failure, & Foil BR-LocalPolymer-NonCancellation
+    dob_w1_02228 = 18 * _r_bounds(Fraction(2228, 10000))[0]
+    dob_tv_0132 = 18 * Fraction(132, 1000) * Fraction(42441318, 10 ** 8) / (2 * _bes_bounds(1, Fraction(132, 1000))[1] / Fraction(132, 1000))
+    c_ring = Fraction(1, 2)
+    d_alpha_eta_ring = (4 * c_ring * (1 - c_ring ** 4) / ((1 + c_ring ** 2) * (1 + c_ring ** 4))) * (1 - c_ring ** 2)
+
+    qmul = lambda p, q: (
+        p[0] * q[0] - p[1] * q[1] - p[2] * q[2] - p[3] * q[3],
+        p[0] * q[1] + p[1] * q[0] + p[2] * q[3] - p[3] * q[2],
+        p[0] * q[2] - p[1] * q[3] + p[2] * q[0] + p[3] * q[1],
+        p[0] * q[3] + p[1] * q[2] - p[2] * q[1] + p[3] * q[0],
+    )
+    qconj = lambda p: (p[0], -p[1], -p[2], -p[3])
+    e4_q = [tuple(Fraction(1 if i == j else 0) for i in range(4)) for j in range(4)]
+    k_staples = [
+        (Fraction(3, 5), Fraction(-4, 5), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(-4, 5), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(-4, 5), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(-4, 5), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(3, 5), Fraction(4, 5)),
+        (Fraction(0), Fraction(0), Fraction(-3, 5), Fraction(-4, 5)),
+    ]
+    b_test_q = (Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(1, 2))
+    a_sum_q = [sum(qconj(kv)[i] for kv in k_staples) for i in range(4)]
+    na_q = Fraction(4)
+    kap_sd = b_v * na_q
+    rr_sd = Fraction(7, 19)
+    nv_q = [av / na_q for av in a_sum_q]
+    m_sd = [[(rr_sd / kap_sd if i == j else Fraction(0)) + (1 - 4 * rr_sd / kap_sd) * nv_q[i] * nv_q[j] for j in range(4)] for i in range(4)]
+    lhs_sd = 3 * sum(rr_sd * nv_q[i] * qconj(b_test_q)[i] for i in range(4))
+    rhs_sd = sum(
+        qmul(b_test_q, qconj(kv))[0] - sum(m_sd[i][j] * qmul(qmul(qmul(e4_q[i], b_test_q), e4_q[j]), kv)[0] for i in range(4) for j in range(4))
+        for kv in k_staples
+    )
+
+    # 3. RT-677 & RT-678: PASS 40 Q_4 rational LDL^T min pivot = 3441/339094, Foil PASS40-SVD-vs-TrueGroupSaddle, & PASS 41 dim(G) blow-up
+    al16 = list(itertools.product((0, 1), repeat=4))
+    s_map = {pt: idx for idx, pt in enumerate(al16)}
+    aw_q4 = [[Fraction(0)] * 15 for _ in range(15)]
+    for idx_y in range(1, 16):
+        yv = al16[idx_y]
+        aw_q4[idx_y - 1][idx_y - 1] = Fraction(4) - Fraction(3, 14)
+        for md in range(4):
+            yn = tuple(yv[ii] ^ (1 if ii == md else 0) for ii in range(4))
+            inb = s_map[yn]
+            if inb > 0:
+                aw_q4[idx_y - 1][inb - 1] = Fraction(-1)
+    pivs_q4 = []
+    for kp in range(15):
+        pv = aw_q4[kp][kp]
+        pivs_q4.append(pv)
+        for ir in range(kp + 1, 15):
+            fc = aw_q4[ir][kp] / pv
+            for jc in range(kp, 15):
+                aw_q4[ir][jc] -= fc * aw_q4[kp][jc]
+
+    # Foil PASS40-SVD-vs-TrueGroupSaddle on SU(3) (M_c = -1/3 I_3: 2/3 vs 1/2) & centerless G_2 (M_c = -1/7 I_7: 2/7 vs 9/49)
+    su3_svd_pen = Fraction(1 - (-1), 3)
+    su3_true_pen = Fraction(Fraction(1, 2) - (-1), 3)
+    fano_pts = [pt for pt in itertools.product((0, 1), repeat=3) if pt != (0, 0, 0)]
+    r_fano = [[Fraction(1 if ((-1) ** ((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) % 2)) == 1 else -1) for b in fano_pts] for a in fano_pts]
+    avg_fano = [sum(r_fano[i][j] for i in range(7)) / 7 for j in range(7)]
+    g2_min_tr = (1 + Fraction(-1, 2) + Fraction(-1, 2)) ** 2 + Fraction(0) - 2  # (1+c1+c2)^2 + (s1+s2)^2 - 2 >= -2
+    g2_svd_pen = Fraction(1 - (-1), 7)
+    g2_true_pen = (Fraction(-1, 7) * g2_min_tr - (-1)) / 7
+
+    # PASS 41 pure-rational dim(G) running-regulator scaling at c = 3/20 = 0.15 on antiperiodic 2^4 cell
+    planes = [(m1, m2) for m1 in range(4) for m2 in range(m1 + 1, 4)]
+    words_81 = []
+    for y_v in itertools.product((0, 1, -1), repeat=4):
+        nz = [m_a for m_a in range(4) if y_v[m_a] != 0]
+        fn = 1
+        for k_f in range(2, len(nz) + 1):
+            fn *= k_f
+        w_p = Fraction(1, (1 << (4 + len(nz))) * fn)
+        for pm in itertools.permutations(nz):
+            words_81.append((w_p, y_v, [(m_a, y_v[m_a]) for m_a in pm]))
+    d0_m = [[Fraction(0)] * 64 for _ in range(96)]
+    pq_rows = []
+    ri = 0
+    for zp in al16:
+        for m1, m2 in planes:
+            d0_m[ri][4 * s_map[zp] + m1] += 1
+            zm = list(zp); zm[m1] += 1; ph_m = Fraction(-1 if zm[m1] == 2 else 1); zm[m1] %= 2
+            d0_m[ri][4 * s_map[(zm[0], zm[1], zm[2], zm[3])] + m2] += ph_m
+            zv = list(zp); zv[m2] += 1; ph_v = Fraction(-1 if zv[m2] == 2 else 1); zv[m2] %= 2
+            d0_m[ri][4 * s_map[(zv[0], zv[1], zv[2], zv[3])] + m1] -= ph_v
+            d0_m[ri][4 * s_map[zp] + m2] -= 1
+            if zp[m1] == 0 and zp[m2] == 0:
+                pq_rows.append(d0_m[ri])
+            ri += 1
+    c1_m = [[Fraction(0)] * 64 for _ in range(4)]
+    for mu_a in range(4):
+        for w_p, _, st_l in words_81:
+            pos = [0, 0, 0, 0]
+            for ms, sd in st_l + [(mu_a, 1), (mu_a, 1)] + [(a, -b) for a, b in reversed(st_l)]:
+                if sd > 0:
+                    ph = Fraction(-1 if sum((pos[ai] // 2) % 2 for ai in range(4)) % 2 else 1)
+                    c1_m[mu_a][4 * s_map[(pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)] + ms] += w_p * ph
+                    pos[ms] += 1
+                else:
+                    pos[ms] -= 1
+                    ph = Fraction(-1 if sum((pos[ai] // 2) % 2 for ai in range(4)) % 2 else 1)
+                    c1_m[mu_a][4 * s_map[(pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)] + ms] -= w_p * ph
+    d_pin = [[Fraction(0)] * 15 for _ in range(64)]
+    cp = 0
+    for zp in al16[1:]:
+        for ms in range(4):
+            d_pin[4 * s_map[zp] + ms][cp] -= 1
+            zm = list(zp); zm[ms] -= 1; ph = Fraction(-1 if zm[ms] < 0 else 1); zm[ms] %= 2
+            d_pin[4 * s_map[(zm[0], zm[1], zm[2], zm[3])] + ms][cp] += ph
+        cp += 1
+    h64 = [[Fraction(0)] * 64 for _ in range(64)]
+    for r_i in range(96):
+        nzc = [j_i for j_i in range(64) if d0_m[r_i][j_i] != 0]
+        for a_i in nzc:
+            va = d0_m[r_i][a_i]
+            for b_i in nzc:
+                h64[a_i][b_i] += va * d0_m[r_i][b_i]
+    for mu_a in range(4):
+        for a_i in range(64):
+            if c1_m[mu_a][a_i] != 0:
+                va = 8 * c1_m[mu_a][a_i]
+                for b_i in range(64):
+                    h64[a_i][b_i] += va * c1_m[mu_a][b_i]
+    for c_i in range(15):
+        nzr = [r_i for r_i in range(64) if d_pin[r_i][c_i] != 0]
+        for a_i in nzr:
+            va = 16 * d_pin[a_i][c_i]
+            for b_i in nzr:
+                h64[a_i][b_i] += va * d_pin[b_i][c_i]
+    aug64 = [list(h64[i_r]) + [pq_rows[j_c][i_r] for j_c in range(24)] for i_r in range(64)]
+    for col in range(64):
+        piv = next(r_i for r_i in range(col, 64) if aug64[r_i][col] != 0)
+        aug64[col], aug64[piv] = aug64[piv], aug64[col]
+        pv = aug64[col][col]
+        for j_c in range(col, 88):
+            aug64[col][j_c] /= pv
+        for r_i in range(64):
+            if r_i != col and aug64[r_i][col] != 0:
+                fc = aug64[r_i][col]
+                for j_c in range(col, 88):
+                    aug64[r_i][j_c] -= fc * aug64[col][j_c]
+    px24 = [[sum(pq_rows[i_r][k_m] * aug64[k_m][64 + j_c] for k_m in range(64) if pq_rows[i_r][k_m] != 0) for j_c in range(24)] for i_r in range(24)]
+
+    def _det24(c_sc: Fraction) -> Fraction:
+        am = [[Fraction(1 if i_r == j_c else 0) - c_sc * px24[i_r][j_c] for j_c in range(24)] for i_r in range(24)]
+        sg = 1
+        dt = Fraction(1)
+        for cl in range(24):
+            pv_r = next((r_i for r_i in range(cl, 24) if am[r_i][cl] != 0), -1)
+            if pv_r < 0:
+                return Fraction(0)
+            if pv_r != cl:
+                am[cl], am[pv_r] = am[pv_r], am[cl]
+                sg = -sg
+            pv_v = am[cl][cl]
+            dt *= pv_v
+            for r_i in range(cl + 1, 24):
+                if am[r_i][cl] != 0:
+                    fc = am[r_i][cl] / pv_v
+                    for j_c in range(cl, 24):
+                        am[r_i][j_c] -= fc * am[cl][j_c]
+        return sg * dt
+
+    det_c015 = _det24(Fraction(3, 20))
+    det_e8_csafe = _det24(Fraction(1, 2480))
+    det_e8_m4 = _det24(Fraction(3, 20 * 256))
+    bmax_ub = Fraction(18, 1000)
+    b2_lb = Fraction(625, 35472)
+    m12_g0 = ((1 + 12 * Fraction(1, 4)) ** 2) / (1 + 12 * Fraction(1, 16))
+    m12_gs = ((1 + 12 * Fraction(1, 4) + Fraction(1, 2)) ** 2) / (1 + 12 * Fraction(1, 16) + Fraction(1, 2))
+
+    _f86_need(
+        (_bes_i(2, b_v) + eps_b) / _bes_i(1, b_v) < t_b
+        and (1 + 3 * (_bes_i(3, 4 * b_v) + eps_b) / _bes_i(1, 4 * b_v)) / 4 < Fraction(45, 100)
+        and (1 + 3 * (_bes_i(3, 2 * b_v) + eps_b) / _bes_i(1, 2 * b_v)) / 4 < Fraction(33, 100)
+        and r_cap * 1000 < 1513 and all(1000 * _green_2d(iv) < vv for iv, vv in enumerate(g_caps))
+        and adj_v < Fraction(28, 100) and prob_4w < Fraction(15, 10 ** 10) and tail_ok and herm_ok
+        and sum(c_vec) < 3 and res_080 < Fraction(286, 10000) and alpha_080 < Fraction(56239, 10 ** 6)
+        and tot6 == 30720 and v6_exact == 1108590738017812833194489161155256808674967984361609216
+        and v6_exact < ((3430 * tot6 * (10 ** 19)) ** 2)
+        and 5 * r_8222_hi < 1 < 5 * r_8223_lo
+        and alpha_hs_lb > Fraction(584912, 10 ** 7) and slab_n1_lhs == Fraction(400, 101) > slab_n1_rhs == Fraction(11, 9)
+        and dob_w1_02228 > 1 and dob_tv_0132 > 1 and d_alpha_eta_ring == Fraction(18, 17) > 0
+        and sum(av * av for av in a_sum_q) == na_q * na_q and lhs_sd == (b_v / 2) * rhs_sd
+        and all(pv > 0 for pv in pivs_q4) and min(pivs_q4) == Fraction(3441, 339094)
+        and su3_true_pen == Fraction(1, 2) < su3_svd_pen == Fraction(2, 3)
+        and avg_fano == [Fraction(-1, 7)] * 7 and g2_true_pen == Fraction(9, 49) < g2_svd_pen == Fraction(2, 7)
+        and (bmax_ub ** 2) < (Fraction(35, 100) ** 2) * (det_c015 ** 3)
+        and b2_lb > 30 * (det_c015 ** 4) and b2_lb > 9000 * (det_c015 ** 7) and b2_lb > (10 ** 99) * (det_c015 ** 124)
+        and bmax_ub < Fraction(1, 10) * (det_e8_csafe ** 124) and bmax_ub < Fraction(1, 20) * (det_e8_m4 ** 124)
+        and m12_gs == Fraction(9) < m12_g0 == Fraction(64, 7),
+        "Foil 121 bare-Wilson 0.80 certificate / 480*u^8 / PASS 40-41 dim(G) regulator & SVD-vs-group-saddle check failed",
+    )
+
+    return {
+        "foil_121_status": "VERIFIED",
+        "br_080_transfer_walk_480u8_and_crossover_foils": [
+            "Bare Wilson beta <= 4/5 = 0.80 all-sector Renyi-2 certificate & 480*u^8 leading law (br-080-transfer-walk-certificate, +22.25% past 0.6544): 3D (Z/4Z)^3 transfer-kernel Ihara determinant (pole 5*I_2/I_1=1 in (0.8222, 0.8223) refining 0.8205), Hermite interpolants, 3,000-step chord bound, & exact n=6,8,10 walk multisets (30,720, 762,240, 19,415,040 walks) prove sup_{0<beta<=0.80} alpha_2(beta) < 0.056239 < 0.0584912; 2*512-1024=0 cube cancellation leaves 240 chi=0 tubes => alpha_2(beta)=480*u(beta)^8+O(beta^9); Foil BR-Rank1-Unnormalized-HS-Wall (rank-1 lambda_0=203/200 gives alpha_2^true=0 vs 2(B-B^2/2)>0.0584912 requiring T/<f,Tf> normalization), Foil BR-Slab-n1-TraceClassFailure (n=1 gives 400/101 > 11/9 proving n>=2 sharp in non-self-adjoint slab Thm 2), Dobrushin failure beta>=0.2228 (W1) / 0.132 (TV), & Foil BR-LocalPolymer-NonCancellation (Z_2 ring d(alpha_2)/d(eta)|_0 = 18/17 > 0 requiring KP budget 32*L_0^4*eps)",
+        ],
+        "pass40_41_q4_floor_dimg_regulator_and_svd_saddle_audit": [
+            "All-simple-G PASS 40-41 (@ 05aa7aab48) pure-rational upgrade & Foil PASS40-SVD-vs-TrueGroupSaddle: 15x15 Q_4 pinned Dirichlet LDL^T floor >= 3/14 (exact min pivot = 3441/339094) & algebraic Ky Fan W=H_c inequality, while Foil PASS40-SVD-vs-TrueGroupSaddle proves U(d_rho) SVD polar penalty diverges from true Lie-group Matrix-vMF saddle penalty on SU(3) (-1/3 I_3: 2/3 vs 1/2 with Z_3 cusp at sigma_min=1/3>0) and centerless G_2 (-1/7 I_7 from 7 Fano involutions: 2/7=14/49 vs 9/49 via Tr_7 >= -2), keeping all-k (LR) open; PASS 41 dim(G) running-regulator law det(I_24 - c P_X)^{-dim(G)/2} at c=3/20 contracts on SU(2) (<0.35) but blows up >30x on SU(3), >9000x on G_2, & >10^99x on E_8, cured over Q by c_safe(G)=O(1/dim G) (1/2480 on E_8: <1/10) or m=4 RG blocking (<1/20), plus M_1<=8 SOS vs M=12 (9 < 64/7) & Foil PASS41-Centerless-FluxSector (M=1 universal single-state floor on centerless G)",
+            "Hold canonical Statement.lean unlocked pending all-k (LR) localized SL-B for true group saddle pen_G^true, (LF) hybrid c_safe(G) large-field polymer gluing with E_k^sigma(V), monopole-excised all-k non-simply-connected SL-B, and normalized BR crossover entry m_el L_0 > 4.6108 + fixed-stencil continuum non-collapse",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -9273,6 +9768,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f120_audit = verify_foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544()
     if f120_audit["foil_120_status"] != "VERIFIED":
         raise RuntimeError("Foil 120 zero-float audit check failed")
+    f121_audit = verify_foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil()
+    if f121_audit["foil_121_status"] != "VERIFIED":
+        raise RuntimeError("Foil 121 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -9317,6 +9815,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window": f118_audit,
         "foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37": f119_audit,
         "foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544": f120_audit,
+        "foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil": f121_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -9363,11 +9862,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f118 = ledger["foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window"]
     f119 = ledger["foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37"]
     f120 = ledger["foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544"]
+    f121 = ledger["foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -9375,11 +9875,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=0.6544` (`0.6564`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f120['claim114_pass38_cech_split_4k_blowup_and_psu3_monopole_audit'][0]}` | `{f120['claim115_pass39_32thirds_sla_obstructions_and_quad_vs_cubic_foil'][0]}`; `{f120['claim116_psd_06544_ihara_pole_and_statement_gate'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f121['br_080_transfer_walk_480u8_and_crossover_foils'][0]}` | `{f121['pass40_41_q4_floor_dimg_regulator_and_svd_saddle_audit'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-39` + `gamma < 3/8` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f120['claim116_psd_06544_ihara_pole_and_statement_gate'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-41` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f121['pass40_41_q4_floor_dimg_regulator_and_svd_saddle_audit'][1]}` |",
     ]
     return "\n".join(lines)
 

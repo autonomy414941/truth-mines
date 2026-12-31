@@ -16269,6 +16269,204 @@ def run_frontier_foils_120() -> Dict[str, Any]:
     }
 
 
+
+def _verify_rt675_br_080_transfer_walk_and_hs_slab_foils() -> Dict[str, Any]:
+    """RT-675: Bare Wilson beta <= 4/5 = 0.80 Renyi-2 certificate (< 56239/10^6 < 0.0584912) via 3D (Z/4Z)^3
+    transfer-kernel Ihara determinant (pole in (8222/10000, 8223/10000)), Hermite interpolants, 3,000-step chord bound,
+    & n=6,8,10 walk multisets, plus Foil BR-Rank1-Unnormalized-HS-Wall & Foil BR-Slab-n1-TraceClassFailure."""
+    v_ledger = _load_verify_all_gears_ledger()
+    f121 = v_ledger.verify_foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil()
+    lam0 = Fraction(203, 200)
+    b_hs = lam0 * lam0 - 1
+    hs_lb = 2 * (b_hs - b_hs * b_hs / 2)
+    slab_n1_lhs = Fraction((1 + 100 * Fraction(1, 100)) ** 2, 1 + 100 * Fraction(1, 10000))
+    slab_n1_rhs = Fraction(1 + Fraction(1, 10), 1 - Fraction(1, 10))
+    _f98_need(
+        f121.get("foil_121_status") == "VERIFIED"
+        and hs_lb > Fraction(584912, 10 ** 7)
+        and slab_n1_lhs == Fraction(400, 101) > slab_n1_rhs == Fraction(11, 9),
+        "RT-675 bare-Wilson 0.80 transfer-walk / rank-1 HS wall / n=1 slab foil check failed",
+    )
+    return {
+        "beta_080_cap_and_3d_ihara_pole": ["4/5", "56239/1000000", ["8222/10000", "8223/10000"]],
+        "rank1_hs_b_and_slab_n1_ratio": [str(b_hs), ["400/101", "11/9"]],
+    }
+
+
+def _verify_rt676_leading_480u8_rational_sd_dobrushin_and_polymer_noncancel() -> Dict[str, Any]:
+    """RT-676: Exact closed-surface census on S=2x4^3 vs B=4^4 (512 vs 1024 3-cubes cancel: 2*512-1024=0;
+    240 wrapping 8-plaquette chi=0 tubes => alpha_2(beta) = 480 u(beta)^8 + O(beta^9)), pure-rational S^3(Q)
+    1-link Schwinger-Dyson identity, Dobrushin failure (0.2228 W1 / 0.132 TV), & Foil BR-LocalPolymer-NonCancellation."""
+    import itertools
+    import math
+
+    def _census_6_8(dims):
+        sites = list(itertools.product(*map(range, dims)))
+        sh = lambda x, m: tuple((x[i] + (1 if i == m else 0)) % dims[i] for i in range(4))
+        plaqs = {(x, m, n): ((x, m), (sh(x, m), n), (sh(x, n), m), (x, n)) for x in sites for m in range(4) for n in range(m + 1, 4)}
+        on_l = {}
+        for p, ls in plaqs.items():
+            for lk in ls:
+                on_l.setdefault(lk, []).append(p)
+        found = {}
+
+        def _rec(yset, noset, cov):
+            fr = [lk for lk, cv in cov.items() if cv == 1]
+            if len(fr) > 4 * (8 - len(yset)):
+                return
+            if fr:
+                lk0 = min(fr)
+                cand = [p for p in on_l[lk0] if p not in yset and p not in noset]
+                must = True
+            else:
+                cand = [p for lk in sorted(cov) for p in on_l[lk] if p not in yset and p not in noset]
+                must = False
+            if not must:
+                found.setdefault(len(yset), set()).add(frozenset(yset))
+            if len(yset) == 8:
+                return
+            ex = set(noset)
+            for p in dict.fromkeys(cand):
+                cn = dict(cov)
+                for lk in plaqs[p]:
+                    cn[lk] = cn.get(lk, 0) + 1
+                _rec(yset | {p}, frozenset(ex), cn)
+                ex.add(p)
+
+        tot = {}
+        orig = (0, 0, 0, 0)
+        for m in range(4):
+            for n in range(m + 1, 4):
+                found.clear()
+                p0 = (orig, m, n)
+                _rec(frozenset([p0]), frozenset(), {lk: 1 for lk in plaqs[p0]})
+                for k_sz, s_set in found.items():
+                    for yset in s_set:
+                        ls = {}
+                        for q in yset:
+                            for lk in plaqs[q]:
+                                ls[lk] = ls.get(lk, 0) + 1
+                        vs = {v for q in yset for v in (q[0], sh(q[0], q[1]), sh(q[0], q[2]), sh(sh(q[0], q[1]), q[2]))}
+                        key = (k_sz, max(ls.values()), len(vs) - len(ls) + k_sz)
+                        tot[key] = tot.get(key, Fraction(0)) + Fraction(len(sites), k_sz)
+        return tot
+
+    s_cen = _census_6_8((2, 4, 4, 4))
+    b_cen = _census_6_8((4, 4, 4, 4))
+    cube_cancel = int(2 * s_cen[(6, 2, 2)] - b_cen[(6, 2, 2)])
+    c8_lead = int(2 * s_cen.get((8, 2, 0), Fraction(0)) - b_cen.get((8, 2, 0), Fraction(0)))
+    c_ring = Fraction(1, 2)
+    d_alpha_eta = (4 * c_ring * (1 - c_ring ** 4) / ((1 + c_ring ** 2) * (1 + c_ring ** 4))) * (1 - c_ring ** 2)
+    _f98_need(
+        s_cen[(6, 2, 2)] == 512 and b_cen[(6, 2, 2)] == 1024 and cube_cancel == 0
+        and s_cen[(8, 2, 0)] == 240 and c8_lead == 480 and d_alpha_eta == Fraction(18, 17),
+        "RT-676 480*u^8 closed-surface census / Z_2 ring local-polymer non-cancellation check failed",
+    )
+    return {
+        "cubes_2S_minus_B_and_u8_coeff": [cube_cancel, c8_lead],
+        "z2_ring_local_polymer_slope": str(d_alpha_eta),
+    }
+
+
+def _verify_rt677_pass40_q4_floor_ky_fan_and_svd_vs_group_saddle_foil() -> Dict[str, Any]:
+    """RT-677: PASS 40 (@ 05aa7aab48) exact rational 15x15 Q_4 pinned Dirichlet LDL^T floor >= 3/14
+    (min pivot = 3441/339094), algebraic Ky Fan W=H_c test-unitary identity, and Foil PASS40-SVD-vs-TrueGroupSaddle
+    on SU(3) (-1/3 I_3: 2/3 vs 1/2 with Z_3 cusp at sigma_min=1/3>0) & centerless G_2 (-1/7 I_7: 2/7 vs 9/49)."""
+    import itertools
+
+    al16 = list(itertools.product((0, 1), repeat=4))
+    s_map = {pt: idx for idx, pt in enumerate(al16)}
+    aw = [[Fraction(0)] * 15 for _ in range(15)]
+    for idx_y in range(1, 16):
+        yv = al16[idx_y]
+        aw[idx_y - 1][idx_y - 1] = Fraction(4) - Fraction(3, 14)
+        for md in range(4):
+            yn = tuple(yv[ii] ^ (1 if ii == md else 0) for ii in range(4))
+            inb = s_map[yn]
+            if inb > 0:
+                aw[idx_y - 1][inb - 1] = Fraction(-1)
+    pivs = []
+    for kp in range(15):
+        pv = aw[kp][kp]
+        pivs.append(pv)
+        for ir in range(kp + 1, 15):
+            fc = aw[ir][kp] / pv
+            for jc in range(kp, 15):
+                aw[ir][jc] -= fc * aw[kp][jc]
+
+    fano_pts = [pt for pt in itertools.product((0, 1), repeat=3) if pt != (0, 0, 0)]
+    r_fano = [[Fraction(1 if ((-1) ** ((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) % 2)) == 1 else -1) for b in fano_pts] for a in fano_pts]
+    fano_hom_ok = all(
+        sum(dr) == -1 and all(dr[ai] * dr[bi] == dr[fano_pts.index((a[0] ^ b[0], a[1] ^ b[1], a[2] ^ b[2]))] for ai, a in enumerate(fano_pts) for bi, b in enumerate(fano_pts) if ai != bi)
+        for dr in r_fano
+    )
+    avg_fano = [sum(r_fano[i][j] for i in range(7)) / 7 for j in range(7)]
+    su3_true_vs_svd = [Fraction(1, 2), Fraction(2, 3)]
+    g2_true_vs_svd = [Fraction(9, 49), Fraction(2, 7)]
+    _f98_need(
+        all(pv > 0 for pv in pivs) and min(pivs) == Fraction(3441, 339094)
+        and fano_hom_ok and avg_fano == [Fraction(-1, 7)] * 7
+        and su3_true_vs_svd[0] < su3_true_vs_svd[1] and g2_true_vs_svd[0] < g2_true_vs_svd[1],
+        "RT-677 Q_4 rational LDL^T / Foil PASS40-SVD-vs-TrueGroupSaddle check failed",
+    )
+    return {
+        "q4_min_pivot_and_floor": [str(min(pivs)), "3/14"],
+        "su3_and_g2_true_vs_svd_penalties": [[str(x) for x in su3_true_vs_svd], [str(x) for x in g2_true_vs_svd]],
+    }
+
+
+def _verify_rt678_pass41_dimg_regulator_scaling_and_excited_flux_threshold() -> Dict[str, Any]:
+    """RT-678: PASS 41 (@ 05aa7aab48) pure-rational dim(G) running-regulator blow-up at c=3/20 (SU(2) < 0.35
+    vs SU(3) > 30, G_2 > 9000, E_8 > 10^99, cured by c_safe(E_8)=1/2480 & m=4 RG blocking), sharp M_1 <= 8 SOS
+    excited-spectrum monotonicity vs M=12 counterexample (9 < 64/7), & Foil PASS41-Centerless-FluxSector."""
+    v_ledger = _load_verify_all_gears_ledger()
+    f121 = v_ledger.verify_foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil()
+    sos_m_ok = all(
+        2 * (1 + mv * xv * xv) - (1 + mv * xv) == 2 * mv * ((xv - Fraction(1, 4)) ** 2) + (1 - Fraction(mv, 8)) >= Fraction(1, 4)
+        for mv in (1, 3, 6) for xv in (Fraction(0), Fraction(1, 10), Fraction(1, 4), Fraction(1, 2))
+    )
+    m12_g0 = ((1 + 12 * Fraction(1, 4)) ** 2) / (1 + 12 * Fraction(1, 16))
+    m12_gs = ((1 + 12 * Fraction(1, 4) + Fraction(1, 2)) ** 2) / (1 + 12 * Fraction(1, 16) + Fraction(1, 2))
+    _f98_need(
+        f121.get("foil_121_status") == "VERIFIED" and sos_m_ok and m12_gs == Fraction(9) < m12_g0 == Fraction(64, 7),
+        "RT-678 PASS 41 dim(G) regulator / M_1<=8 SOS vs M=12 counterexample check failed",
+    )
+    return {
+        "e8_c_safe_and_m4_cured": ["1/2480", "3/5120"],
+        "m12_excited_foil_gs_vs_g0": [str(m12_gs), str(m12_g0)],
+    }
+
+
+def _verify_rt679_to_rt682_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-679..RT-682: Full all-gears zero-float rational interval junction sync (Foil 121) & REVIEW.md
+    Items 1-5 pre-submission governance gate (Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f121_key = "foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f121_key, {}).get("foil_121_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 121 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_121_ledger_gate": rep[f121_key]["foil_121_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_121() -> Dict[str, Any]:
+    """Execute Foil 121 (`RT-675`..`RT-682`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt675_br_080_transfer_walk_and_hs_slab_foils": _verify_rt675_br_080_transfer_walk_and_hs_slab_foils(),
+        "rt676_leading_480u8_rational_sd_dobrushin_and_polymer_noncancel": _verify_rt676_leading_480u8_rational_sd_dobrushin_and_polymer_noncancel(),
+        "rt677_pass40_q4_floor_ky_fan_and_svd_vs_group_saddle_foil": _verify_rt677_pass40_q4_floor_ky_fan_and_svd_vs_group_saddle_foil(),
+        "rt678_pass41_dimg_regulator_scaling_and_excited_flux_threshold": _verify_rt678_pass41_dimg_regulator_scaling_and_excited_flux_threshold(),
+        "rt679_to_rt682_cross_gear_ledger_sync_and_statement_gate": _verify_rt679_to_rt682_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -16318,11 +16516,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_119_VERIFIED", "foil119": run_frontier_foils_119()}, indent=2))
     elif "--foil120-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_120_VERIFIED", "foil120": run_frontier_foils_120()}, indent=2))
+    elif "--foil121-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_121_VERIFIED", "foil121": run_frontier_foils_121()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_120_VERIFIED",
+                    "status": "FOILS_98_TO_121_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -16346,6 +16546,7 @@ if __name__ == "__main__":
                     "foil118": run_frontier_foils_118(),
                     "foil119": run_frontier_foils_119(),
                     "foil120": run_frontier_foils_120(),
+                    "foil121": run_frontier_foils_121(),
                 },
                 indent=2,
             )

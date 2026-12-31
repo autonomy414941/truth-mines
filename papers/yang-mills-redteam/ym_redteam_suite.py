@@ -17774,7 +17774,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 121))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 122))
 
 
 (
@@ -17801,6 +17801,7 @@ def _load_frontier_foils4():
     run_frontier_foils_118,
     run_frontier_foils_119,
     run_frontier_foils_120,
+    run_frontier_foils_121,
 ) = _load_frontier_foils4()
 
 
@@ -19712,8 +19713,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 120 suite assertion failed")
 
+    foil121 = run_frontier_foils_121()
+    if not (
+        foil121["rt675_br_080_transfer_walk_and_hs_slab_foils"]["beta_080_cap_and_3d_ihara_pole"] == ["4/5", "56239/1000000", ["8222/10000", "8223/10000"]]
+        and foil121["rt676_leading_480u8_rational_sd_dobrushin_and_polymer_noncancel"]["cubes_2S_minus_B_and_u8_coeff"] == [0, 480]
+        and foil121["rt677_pass40_q4_floor_ky_fan_and_svd_vs_group_saddle_foil"]["q4_min_pivot_and_floor"] == ["3441/339094", "3/14"]
+        and foil121["rt678_pass41_dimg_regulator_scaling_and_excited_flux_threshold"]["m12_excited_foil_gs_vs_g0"] == ["9", "64/7"]
+        and foil121["rt679_to_rt682_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 121 suite assertion failed")
+
     return {
-        "status": "ALL_120_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_121_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19835,13 +19846,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window_audit": foil118,
         "foil119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37_audit": foil119,
         "foil120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544_audit": foil120,
+        "foil121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil_audit": foil121,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(120, 82, -1):
+    for _k_f in range(121, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True
