@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AxisAffineIdeal
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Functorial
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RelativeCoordinate
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.RelativeCoordinate
 
 /-! # The extended deformation maps to the zero-time blowup
 
@@ -11,7 +11,7 @@ centre is generated precisely by the regular deformation parameter. -/
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open ChowPush.ProjectiveLine NormalDeformation
 open scoped Polynomial nonZeroDivisors
 set_option backward.isDefEq.respectTransparency false

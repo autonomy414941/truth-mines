@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousLongExact
-public import TruthMines.Core.Geometry.EtaleMotives.NativeDiscreteResolution
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.NativeDiscreteResolution
 
 /-!
 # Acyclicity of the first continuous homogeneous resolution term
@@ -18,7 +18,7 @@ evaluation variable as the first vertex of an equivariant tuple.
 open CategoryTheory TopRep ContRepresentation HomologicalComplex
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.PadicHodge
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 

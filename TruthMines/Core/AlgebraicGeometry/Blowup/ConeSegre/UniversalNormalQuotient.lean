@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedRefinedCone
-public import TruthMines.Core.Geometry.EtaleMotives.WhitneyChowCoefficients
-public import TruthMines.Core.Geometry.EtaleMotives.ZeroSectionProjectiveClass
-public import TruthMines.Core.Geometry.EtaleMotives.HigherChowChernClasses
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.WhitneyChowCoefficients
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ZeroSectionProjectiveClass
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.HigherChowChernClasses
 
 /-! # The top class of the tautological quotient in normal-bundle convention
 
@@ -14,7 +14,7 @@ Chern class, with every coefficient acting on ordinary integral Chow groups.
 -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
-open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u v
 private theorem truncated_step {A : Type v} [AddCommGroup A] (T : A →+ A) (b : ℕ → A) (n : ℕ) :

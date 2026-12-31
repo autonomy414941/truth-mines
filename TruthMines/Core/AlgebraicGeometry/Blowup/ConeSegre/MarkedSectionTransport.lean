@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.MarkedFrameChartPath
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.MarkedFrameChartPath
 public import TruthMines.Core.AlgebraicGeometry.SchemeModuleKernelSections
 /-! # Scheme module isomorphisms respecting a global section
 Elementary bookkeeping for the successive graded, open, and closed chart
 maps below.  The mark need not generate the module. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 set_option backward.isDefEq.respectTransparency false
