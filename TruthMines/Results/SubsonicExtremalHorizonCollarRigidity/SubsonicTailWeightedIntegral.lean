@@ -60,7 +60,7 @@ theorem finite_tail_integral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       ((hEC i sgn hs).mono (hsub i))
   have hGcon(i:Fin p.n):ContinuousOn (G i) (Band i):=
     (((hw.comp (continuous_pi_apply (1:I))).continuousOn.mul
-      (((A i).angularWeight_smooth Γ).continuousOn.mono (hsub i)).pow_two).mul
+      (((A i).angularWeight_smooth Γ).continuousOn.mono (hsub i)).pow 2).mul
         ((hEC i sgn hs).mono (hsub i)))
   have hzero(i:Fin p.n)(z:E)(hz:z∈K i)(hB:z∉Band i):w (z 1)=0:=
     hw0 _ (lt_of_not_ge (fun h=>hB ⟨hz,h⟩))
