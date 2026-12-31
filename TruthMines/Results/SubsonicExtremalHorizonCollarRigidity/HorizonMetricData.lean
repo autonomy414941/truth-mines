@@ -182,7 +182,11 @@ lemma metric_inverse_time_column {Ω : ℝ} {g : MetricField}
     simp only [Matrix.mulVec, dotProduct, e, Pi.single_apply, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [hs]
-    simpa only [e, Pi.single_apply] using c.metric_radial_row hg hz i
+    rw [c.metric_radial_row hg hz]
+    by_cases hi : i = 0
+    · subst i
+      rfl
+    · simp [e, hi, Ne.symm hi]
   rw [← hG, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr
     (c.metric_det_ne_zero hg hz)), Matrix.one_mulVec]
 

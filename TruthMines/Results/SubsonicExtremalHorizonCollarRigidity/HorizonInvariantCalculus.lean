@@ -22,6 +22,8 @@ open scoped ContDiff Topology
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 namespace NormalChart4
 
+open TruthMines.Core.Geometry.Lorentzian
+
 variable {S : HorizonShell4} (c : NormalChart4 S)
 
 /-- Invariance only on the true radius-zero slice. -/
@@ -36,10 +38,10 @@ theorem horizon_timeInvariant_of_D0_zero {f : E → ℝ}
   intro s z hz hr
   let y := proj4 z
   have hy : y ∈ c.coord.target := hz
-  let F := fun v : ℝ => f (c.generatorLine y v)
+  let F := fun v : ℝ => f (generatorLine y v)
   have hd (v : ℝ) : HasDerivAt F 0 v := by
     have hh := c.hasDerivAt_generatorLine hf hy v
-    rw [h _ (c.generatorLine_mem hy v) (show c.generatorLine y v 1 = 0 from hr)] at hh
+    rw [h _ (c.generatorLine_mem hy v) (show generatorLine y v 1 = 0 from hr)] at hh
     exact hh
   have hconst := is_const_of_deriv_eq_zero (fun v => (hd v).differentiableAt)
     (fun v => (hd v).deriv) (z 0 + s) (z 0)
@@ -52,17 +54,17 @@ lemma HorizonTimeInvariant.const (a : ℝ) :
 lemma HorizonTimeInvariant.add {f g : E → ℝ} (hf : c.HorizonTimeInvariant f)
     (hg : c.HorizonTimeInvariant g) : c.HorizonTimeInvariant (fun z => f z + g z) := by
   intro s z hz hr
-  rw [hf s z hz hr, hg s z hz hr]
+  exact congrArg₂ (fun a b : ℝ => a + b) (hf s z hz hr) (hg s z hz hr)
 
 lemma HorizonTimeInvariant.sub {f g : E → ℝ} (hf : c.HorizonTimeInvariant f)
     (hg : c.HorizonTimeInvariant g) : c.HorizonTimeInvariant (fun z => f z - g z) := by
   intro s z hz hr
-  rw [hf s z hz hr, hg s z hz hr]
+  exact congrArg₂ (fun a b : ℝ => a - b) (hf s z hz hr) (hg s z hz hr)
 
 lemma HorizonTimeInvariant.mul {f g : E → ℝ} (hf : c.HorizonTimeInvariant f)
     (hg : c.HorizonTimeInvariant g) : c.HorizonTimeInvariant (fun z => f z * g z) := by
   intro s z hz hr
-  rw [hf s z hz hr, hg s z hz hr]
+  exact congrArg₂ (fun a b : ℝ => a * b) (hf s z hz hr) (hg s z hz hr)
 
 lemma HorizonTimeInvariant.sum {ι : Type*} (t : Finset ι) {f : ι → E → ℝ}
     (hf : ∀ i ∈ t, c.HorizonTimeInvariant (f i)) :
@@ -93,8 +95,8 @@ theorem HorizonTimeInvariant.D_tangential {f : E → ℝ}
     (hf.contDiffAt (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt (by simp)
   have hft : DifferentiableAt ℝ f (T z) :=
     (hf.contDiffAt (c.spacetimeDomain_open.mem_nhds (hmaps hz))).differentiableAt (by simp)
-  have hT := (hs.contDiffAt).differentiableAt (by simp)
-  have hcomp := hft.comp z hT
+  have hT : DifferentiableAt ℝ T z := hs.contDiffAt.differentiableAt (by simp)
+  have hcomp : DifferentiableAt ℝ (fun y => f (T y)) z := hft.comp z hT
   change Coordinate.partialAlong e i (fun y => f (T y) - f y) z = 0 at hd
   rw [Coordinate.partialAlong_sub e hcomp hfz] at hd
   unfold Coordinate.partialAlong at hd
@@ -121,7 +123,7 @@ lemma horizon_angularInverse_invariant {Ω : ℝ} {g : MetricField}
   have he : c.angularMetric g (HorizonShell4.vTranslationFlow s z) = c.angularMetric g z := by
     ext i j
     exact c.horizon_angularMetric_invariant hg hΩ i j s z hz hr
-  rw [he]
+  exact congrArg (fun m : Matrix (Fin 3) (Fin 3) ℝ => m⁻¹ a b) he
 
 lemma horizon_twist_invariant {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0) (a : Fin 3) :
@@ -135,18 +137,12 @@ This real-line version uses the actual period, not a normalized angle. -/
 theorem periodic_constant_derivative_zero {F : ℝ → ℝ} {P d : ℝ}
     (hP : 0 < P) (hper : Function.Periodic F P)
     (hD : ∀ t : ℝ, HasDerivAt F d t) : d = 0 := by
-  let G := fun t : ℝ => F t - d * t
-  have hG (t : ℝ) : HasDerivAt G 0 t := by
-    have hmul : HasDerivAt (fun t : ℝ => d * t) d t := by
-      simpa using (hasDerivAt_id' t).const_mul d
-    simpa [G] using (hD t).sub hmul
-  have hconst := is_const_of_deriv_eq_zero (fun t => (hG t).differentiableAt)
-    (fun t => (hG t).deriv) P 0
+  have hc : ContinuousOn F (Icc 0 P) := fun t _ => (hD t).continuousAt.continuousWithinAt
+  have hd : DifferentiableOn ℝ F (Ioo 0 P) := fun t _ => (hD t).differentiableAt.differentiableWithinAt
+  obtain ⟨t, _, ht⟩ := exists_deriv_eq_slope F hP hc hd
   have hper0 : F P = F 0 := by simpa using hper 0
-  change F P - d * P = F 0 - d * 0 at hconst
-  rw [hper0, mul_zero, sub_zero] at hconst
-  have hdP : d * P = 0 := by linarith
-  exact (mul_eq_zero.mp hdP).resolve_right hP.ne'
+  rw [(hD t).deriv, hper0, sub_self, zero_div] at ht
+  exact ht
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

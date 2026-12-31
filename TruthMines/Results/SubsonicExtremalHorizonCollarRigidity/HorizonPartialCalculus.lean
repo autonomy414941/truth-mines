@@ -55,7 +55,7 @@ lemma D_tangent_zero {U : Set E} (hU : IsOpen U) {f : E → ℝ}
     apply h0 (line t) ht
     change x 1 + t * e i 1 = 0
     rw [hr]
-    simp [e, Pi.single_apply, Ne.symm hi]
+    simp [e, Ne.symm hi]
   have hzero : HasDerivAt (fun t => f (line t)) 0 0 :=
     (hasDerivAt_const 0 0).congr_of_eventuallyEq hev
   have hh := hcomp.unique hzero
@@ -70,7 +70,7 @@ lemma D_const_on_open {U : Set E} (hU : IsOpen U) {f : E → ℝ} {k : ℝ}
     exact h y hy
   rw [D_congr_nhds he]
   unfold D TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong
-  rw [(hasFDerivAt_const k x).fderiv, ContinuousLinearMap.zero_apply]
+  rw [(hasFDerivAt_const k x).fderiv, _root_.zero_apply]
 
 lemma D_commute {U : Set E} (hU : IsOpen U) {f : E → ℝ}
     (h : ContDiffOn ℝ ∞ f U) {x : E} (hx : x ∈ U) (i j : I) :
@@ -86,28 +86,28 @@ defined on all of ℝ. -/
 def generatorLine (y : E4) (v : ℝ) : E := embed4 v y
 
 lemma generatorLine_mem {y : E4} (hy : y ∈ c.coord.target) (v : ℝ) :
-    c.generatorLine y v ∈ c.spacetimeDomain := hy
+    generatorLine y v ∈ c.spacetimeDomain := hy
 
 lemma generatorLine_hasDerivAt (y : E4) (v : ℝ) :
-    HasDerivAt (c.generatorLine y) (e 0) v := by
-  have he : c.generatorLine y = fun t : ℝ => embed4 0 y + t • e 0 := by
+    HasDerivAt (generatorLine y) (e 0) v := by
+  have he : generatorLine y = fun t : ℝ => embed4 0 y + t • e 0 := by
     funext t i
-    refine Fin.cases ?_ (fun a => ?_) i <;> simp [generatorLine, embed4, e, Pi.single_apply]
+    refine Fin.cases ?_ (fun a => ?_) i <;> simp [generatorLine, embed4, e]
   rw [he]
   exact affineLine_hasDerivAt _ _ _
 
 lemma hasDerivAt_generatorLine {f : E → ℝ}
     (hf : ContDiffOn ℝ ∞ f c.spacetimeDomain) {y : E4}
     (hy : y ∈ c.coord.target) (v : ℝ) :
-    HasDerivAt (fun t => f (c.generatorLine y t)) (D 0 f (c.generatorLine y v)) v := by
+    HasDerivAt (fun t => f (generatorLine y t)) (D 0 f (generatorLine y v)) v := by
   have hd := (hf.contDiffAt (c.spacetimeDomain_open.mem_nhds
     (c.generatorLine_mem hy v))).differentiableAt (by simp)
-  exact hd.hasFDerivAt.comp_hasDerivAt v (c.generatorLine_hasDerivAt y v)
+  exact hd.hasFDerivAt.comp_hasDerivAt v (generatorLine_hasDerivAt y v)
 
 lemma metric_generator_periodic {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0) {y : E4}
     (hy : y ∈ c.coord.target) (i j : I) :
-    Function.Periodic (fun v => c.metric g (c.generatorLine y v) i j)
+    Function.Periodic (fun v => c.metric g (generatorLine y v) i j)
       (HorizonShell4.period Ω) := by
   intro v
   have h := c.spacetimeInverse_periodic hg hΩ (c.generatorLine_mem hy v)

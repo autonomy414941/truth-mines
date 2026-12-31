@@ -47,7 +47,7 @@ lemma metric_eq_GN {Ω : ℝ} {g : MetricField}
   fin_cases i <;> fin_cases j <;>
     simp only [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockMat5,
       mixedMetric, angularMetric, angularIndex, Fin.isValue, Fin.zero_eta, Fin.mk_one,
-      Fin.reduceFinMk, Fin.reduceEq]
+      Fin.reduceFinMk]
   all_goals first
     | exact hr _
     | rw [hs _ 1, hr]; rfl
@@ -62,7 +62,7 @@ lemma metric_inverse_eq_GNI {Ω : ℝ} {g : MetricField}
   nth_rw 1 [c.metric_eq_GN hg hz]
   exact TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockMat5_inv_eq _ _ _
     (c.angularMetric_symmetric hg hz) (isUnit_iff_ne_zero.mp
-      (Matrix.isUnit_iff_isUnit_det.mp (c.angularMetric_posDef hg hz).isUnit))
+      ((Matrix.isUnit_iff_isUnit_det _).mp (c.angularMetric_posDef hg hz).isUnit))
 
 lemma metric_inverse_horizon {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) {z : E}
@@ -87,7 +87,7 @@ lemma angularInverse_smooth {Ω : ℝ} {g : MetricField}
     ContDiffOn ℝ ∞ (fun z => (c.angularMetric g z)⁻¹ a b) c.spacetimeDomain :=
   TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv
     (fun i j => c.metric_smooth hg (angularIndex i) (angularIndex j))
-    (fun z hz => isUnit_iff_ne_zero.mp (Matrix.isUnit_iff_isUnit_det.mp
+    (fun _ hz => isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp
       (c.angularMetric_posDef hg hz).isUnit)) a b
 
 /-- The radial inverse coefficient has a double zero at the actual
@@ -114,20 +114,21 @@ lemma metric_inverse_radial_radial_deriv_zero {Ω : ℝ} {g : MetricField}
     filter_upwards [c.spacetimeDomain_open.mem_nhds hz] with y hy
     exact c.metric_inverse_radial_radial hg hy
   have hd (a : Fin 3) : DifferentiableAt ℝ (fun y => ∑ d : Fin 3, A a d y * b d y) z :=
-    DifferentiableAt.sum fun d _ => (hA a d).mul (hb d)
+    DifferentiableAt.fun_sum fun d _ => (hA a d).fun_mul (hb d)
   have hd0 (a : Fin 3) : (∑ d : Fin 3, A a d z * b d z) = 0 := by
     simp [hzero]
   have hm (a : Fin 3) : HasFDerivAt (fun y => b a y * ∑ d : Fin 3, A a d y * b d y)
       (0 : E →L[ℝ] ℝ) z := by
-    have h := (hb a).hasFDerivAt.mul (hd a).hasFDerivAt
-    simpa only [hzero, hd0, zero_smul, add_zero] using h
+    have h := (hb a).hasFDerivAt.fun_mul (hd a).hasFDerivAt
+    rw [hzero a, hd0 a, zero_smul, zero_smul, add_zero] at h
+    exact h
   have hs : HasFDerivAt (fun y => ∑ a : Fin 3, b a y * ∑ d : Fin 3, A a d y * b d y)
       (0 : E →L[ℝ] ℝ) z := by
-    simpa using HasFDerivAt.sum (s := Finset.univ) (fun a _ => hm a)
-  have h := hF.hasFDerivAt.neg.add hs
+    simpa only [Finset.sum_const_zero] using HasFDerivAt.fun_sum (u := Finset.univ) (fun a _ => hm a)
+  have h := hF.hasFDerivAt.fun_neg.fun_add hs
   change D 1 (fun y => (c.metric g y)⁻¹ 1 1) z = 0
   unfold D TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong
-  rw [he.fderiv_eq, h.fderiv, add_zero, ContinuousLinearMap.neg_apply]
+  rw [he.fderiv_eq, h.fderiv, add_zero, _root_.neg_apply]
   exact neg_eq_zero.mpr (c.metric_horizon_radial_lapse_zero hg hz h0)
 
 end NormalChart4

@@ -85,13 +85,13 @@ theorem horizon_angular_radial_generator_zero {Ω : ℝ} {g : MetricField}
   let A := angularIndex a
   let B := angularIndex b
   let f := D 1 (fun y => c.metric g y A B)
-  let F := fun t : ℝ => f (c.generatorLine y t)
-  let K := c.angularHorizonSource g (c.generatorLine y 0) b a
+  let F := fun t : ℝ => f (generatorLine y t)
+  let K := c.angularHorizonSource g (generatorLine y 0) b a
   let P := HorizonShell4.period Ω
-  have hhor (t : ℝ) : c.generatorLine y t 1 = 0 := h0
-  have hsource (t : ℝ) : c.angularHorizonSource g (c.generatorLine y t) b a = K := by
+  have hhor (t : ℝ) : generatorLine y t 1 = 0 := h0
+  have hsource (t : ℝ) : c.angularHorizonSource g (generatorLine y t) b a = K := by
     have h := c.angularHorizonSource_horizonInvariant hg hΩ b a t
-      (c.generatorLine y 0) (c.generatorLine_mem hy 0) (hhor 0)
+      (generatorLine y 0) (c.generatorLine_mem hy 0) (hhor 0)
     simpa only [generatorLine, HorizonShell4.vTranslationFlow, embed4_zero_coord, proj4_embed4,
       zero_add, K] using h
   have hD (t : ℝ) : HasDerivAt F K t := by
@@ -102,12 +102,12 @@ theorem horizon_angular_radial_generator_zero {Ω : ℝ} {g : MetricField}
   have hper : Function.Periodic F P := by
     intro t
     change D 1 (fun y => c.metric g y A B) (HorizonShell4.vTranslationFlow P
-      (c.generatorLine y t)) = D 1 (fun y => c.metric g y A B) (c.generatorLine y t)
+      (generatorLine y t)) = D 1 (fun y => c.metric g y A B) (generatorLine y t)
     exact c.D_periodic_translation (c.metric_smooth hg A B)
       (fun t ht => congrFun (congrFun (c.spacetimeInverse_periodic hg hΩ ht) A) B)
       (c.generatorLine_mem hy t) 1
   have hK := periodic_constant_derivative_zero (HorizonShell4.period_pos hΩ) hper hD
-  have hz' : c.generatorLine y (z 0) = z := embed4_proj4 z
+  have hz' : generatorLine y (z 0) = z := embed4_proj4 z
   have h := c.horizon_angular_Ricci_eq hg hΩ (c.generatorLine_mem hy (z 0)) (hhor (z 0)) b a
   rw [hsource, hK, hz'] at h
   exact h

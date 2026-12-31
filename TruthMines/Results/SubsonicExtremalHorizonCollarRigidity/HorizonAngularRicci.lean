@@ -53,7 +53,7 @@ lemma angularConnection_smooth {Ω : ℝ} {g : MetricField}
     ContDiffOn ℝ ∞ (fun z => c.angularConnection g z a i j) c.spacetimeDomain :=
   Coordinate.smooth_christoffel (fun a : Fin 3 => e (angularIndex a)) c.spacetimeDomain_open
     (fun i j => c.metric_smooth hg (angularIndex i) (angularIndex j))
-    (fun _ hz => isUnit_iff_ne_zero.mp (Matrix.isUnit_iff_isUnit_det.mp
+    (fun _ hz => isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp
       (c.angularMetric_posDef hg hz).isUnit)) a i j
 
 lemma horizonTwist_smooth {Ω : ℝ} {g : MetricField} (hg : GaussianNullVacuumData4 S Ω g)
@@ -73,7 +73,7 @@ lemma horizon_connection_angular_eq {Ω : ℝ} {g : MetricField}
   have hI1 : (c.metric g z)⁻¹ (angularIndex a) 1 = 0 := by
     rw [c.metric_inverse_horizon hg hz h0]
     fin_cases a <;> simp [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockInvMat5,
-      angularIndex, Fin.sum_univ_three]
+      angularIndex]
   have hI (i : Fin 3) : (c.metric g z)⁻¹ (angularIndex a) (angularIndex i) =
       (c.angularMetric g z)⁻¹ a i := by
     rw [c.metric_inverse_horizon hg hz h0]
@@ -83,6 +83,7 @@ lemma horizon_connection_angular_eq {Ω : ℝ} {g : MetricField}
   rw [show (2 : I) = angularIndex 0 from rfl, show (3 : I) = angularIndex 1 from rfl,
     show (4 : I) = angularIndex 2 from rfl]
   simp only [hI0, hI1, zero_mul, zero_add, hI]
+  rfl
 
 lemma horizon_connection_radial_mixed_eq {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) {z : E}
@@ -91,7 +92,7 @@ lemma horizon_connection_radial_mixed_eq {Ω : ℝ} {g : MetricField}
   unfold Γc Coordinate.christoffel horizonTwist
   rw [Fin.sum_univ_five]
   simp only [c.horizon_inverse_radial_row hg hz h0, e, Pi.single_apply, Fin.isValue,
-    Fin.reduceEq, if_true, if_false, one_mul, zero_mul, zero_add, add_zero,
+    Fin.reduceEq, ite_true, ite_false, one_mul, zero_mul, zero_add, add_zero,
     (c.metric_radial_deriv_zero hg hz (angularIndex a) 0).1,
     (c.metric_radial_deriv_zero hg hz 0 (angularIndex a)).2,
     c.metric_deriv_symm hg hz 1 (angularIndex a) 0, sub_zero]
@@ -134,15 +135,13 @@ lemma horizon_radial_inverse_mixed_deriv {Ω : ℝ} {g : MetricField}
   have hs : D 1 (fun y => ∑ d : Fin 3, b d y * A d y) z =
       ∑ d : Fin 3, c.horizonTwist g d z * A d z := by
     change Coordinate.partialAlong e 1 (fun y => ∑ d : Fin 3, b d y * A d y) z = _
-    rw [Coordinate.partialAlong_sum e Finset.univ (fun d _ => (hb d).mul (hA d))]
+    rw [Coordinate.partialAlong_sum e Finset.univ (fun d _ => (hb d).fun_mul (hA d))]
     simp_rw [Coordinate.partialAlong_mul e (hb _) (hA _)]
-    change (∑ d : Fin 3, D 1 (b d) z * A d z + b d z * D 1 (A d) z) = _
+    change (∑ d : Fin 3, (D 1 (b d) z * A d z + b d z * D 1 (A d) z)) = _
     simp only [hd, hzero, zero_mul, add_zero]
-  have hsd : DifferentiableAt ℝ (fun y => ∑ d : Fin 3, b d y * A d y) z :=
-    DifferentiableAt.sum fun d _ => (hb d).mul (hA d)
   rw [D_congr_nhds he]
   unfold D Coordinate.partialAlong
-  rw [fderiv_fun_neg hsd, ContinuousLinearMap.neg_apply]
+  rw [fderiv_fun_neg, _root_.neg_apply]
   exact congrArg Neg.neg hs
 
 /-- Radial derivative of the upper-radial angular connection at the
@@ -170,9 +169,11 @@ lemma horizon_radial_deriv_angular_connection {Ω : ℝ} {g : MetricField}
   have hF0 : F 0 z = 0 := by
     have hq : D 0 (fun y => c.metric g y A B) z = 0 :=
       congrFun (congrFun (c.angularTimeDerivative_horizon_zero hg hΩ hz h0) a) b
-    simp [F, c.metric_deriv_symm hg hz A B 0, c.metric_deriv_symm hg hz B A 0,
-      (c.metric_horizon_time_tangent_deriv_zero hg hz h0 hA).2 b,
-      (c.metric_horizon_time_tangent_deriv_zero hg hz h0 hB).2 a, hq]
+    have hAB : D A (fun y => c.metric g y 0 B) z = 0 :=
+      (c.metric_horizon_time_tangent_deriv_zero hg hz h0 hA).2 b
+    have hBA : D B (fun y => c.metric g y 0 A) z = 0 :=
+      (c.metric_horizon_time_tangent_deriv_zero hg hz h0 hB).2 a
+    simp [F, c.metric_deriv_symm hg hz A B 0, c.metric_deriv_symm hg hz B A 0, hq, hAB, hBA]
   have hGsm (i j l : I) : ContDiffOn ℝ ∞ (D i (fun y => c.metric g y j l)) c.spacetimeDomain :=
     D_smooth c.spacetimeDomain_open (c.metric_smooth hg j l) i
   have hGd (i j l : I) : DifferentiableAt ℝ (D i (fun y => c.metric g y j l)) z :=
@@ -201,7 +202,7 @@ lemma horizon_radial_deriv_angular_connection {Ω : ℝ} {g : MetricField}
     rw [D_congr_nhds he]
     change Coordinate.partialAlong e 1 (fun y => D A (fun x => c.metric g x 0 B) y +
         D B (fun x => c.metric g x 0 A) y - D 0 (fun x => c.metric g x A B) y) z = T
-    rw [Coordinate.partialAlong_sub e ((hGd A 0 B).add (hGd B 0 A)) (hGd 0 A B),
+    rw [Coordinate.partialAlong_sub e ((hGd A 0 B).fun_add (hGd B 0 A)) (hGd 0 A B),
       Coordinate.partialAlong_add e (hGd A 0 B) (hGd B 0 A)]
     change D 1 (D A (fun x => c.metric g x 0 B)) z +
       D 1 (D B (fun x => c.metric g x 0 A)) z -
@@ -223,22 +224,25 @@ lemma horizon_radial_deriv_angular_connection {Ω : ℝ} {g : MetricField}
     ring
   have hsum : D 1 (fun y => ∑ i : I, M i y * F i y) z = T - 2 * C := by
     change Coordinate.partialAlong e 1 (fun y => ∑ i : I, M i y * F i y) z = _
-    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hDM i).mul (hDF i))]
+    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hDM i).fun_mul (hDF i))]
     simp_rw [Coordinate.partialAlong_mul e (hDM _) (hDF _)]
-    change (∑ i : I, D 1 (M i) z * F i z + M i z * D 1 (F i) z) = _
-    rw [Fin.sum_add_distrib]
-    simp only [hMz, e, Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true, hDF0]
-    rw [Fin.sum_univ_five, show (2 : I) = angularIndex 0 from rfl,
-      show (3 : I) = angularIndex 1 from rfl, show (4 : I) = angularIndex 2 from rfl]
-    simp only [hF0, hDM1, zero_mul, mul_zero, zero_add, add_zero]
-    rw [← Fin.sum_univ_three, hsumA]
+    change (∑ i : I, (D 1 (M i) z * F i z + M i z * D 1 (F i) z)) = _
+    rw [Finset.sum_add_distrib]
+    have hfirst : (∑ i : I, D 1 (M i) z * F i z) = -2 * C := by
+      rw [Fin.sum_univ_five, show (2 : I) = angularIndex 0 from rfl,
+        show (3 : I) = angularIndex 1 from rfl, show (4 : I) = angularIndex 2 from rfl]
+      simp only [hF0, hDM1, mul_zero, zero_mul, zero_add]
+      simpa only [Fin.sum_univ_three] using hsumA
+    have hsecond : (∑ i : I, M i z * D 1 (F i) z) = T := by
+      rw [Fin.sum_univ_five]
+      simp [hMz, e, hDF0]
+    rw [hfirst, hsecond]
     ring
   have hs : DifferentiableAt ℝ (fun y => ∑ i : I, M i y * F i y) z :=
-    DifferentiableAt.sum fun i _ => (hDM i).mul (hDF i)
+    DifferentiableAt.fun_sum fun i _ => (hDM i).fun_mul (hDF i)
   change D 1 (fun y => (1 / 2 : ℝ) * ∑ i : I, M i y * F i y) z = (1 / 2 : ℝ) * T - C
   change Coordinate.partialAlong e 1 (fun y => (1 / 2 : ℝ) * ∑ i : I, M i y * F i y) z = _
-  rw [Coordinate.partialAlong_mul e differentiableAt_const hs, Coordinate.partialAlong_const]
+  rw [Coordinate.partialAlong_mul e (differentiableAt_const _) hs, Coordinate.partialAlong_const]
   change 0 * (∑ i : I, M i z * F i z) + (1 / 2 : ℝ) * D 1 (fun y => ∑ i : I, M i y * F i y) z = _
   rw [hsum]
   ring
@@ -286,7 +290,7 @@ theorem horizon_angular_Ricci_eq {Ω : ℝ} {g : MetricField}
       (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt (by simp)
     change Coordinate.partialAlong e 0 (fun y => -(1 / 2 : ℝ) *
       D 1 (fun x => c.metric g x B A) y) z = _
-    rw [Coordinate.partialAlong_mul e differentiableAt_const hd, Coordinate.partialAlong_const,
+    rw [Coordinate.partialAlong_mul e (differentiableAt_const _) hd, Coordinate.partialAlong_const,
       zero_mul, zero_add]
     rfl
   have hd1 : D 1 (fun y => c.Γc g y 1 B A) z = (1 / 2 : ℝ) * (T - P) - C := by
@@ -325,12 +329,14 @@ theorem horizon_angular_Ricci_eq {Ω : ℝ} {g : MetricField}
     rw [Fin.sum_univ_five, show (2 : I) = angularIndex 0 from rfl,
       show (3 : I) = angularIndex 1 from rfl, show (4 : I) = angularIndex 2 from rfl]
     rw [show (∑ i : I, c.Γc g z i i 0) = c.generatorExpansion g z from rfl]
-    simp only [c.horizon_expansion_zero hg hΩ hz h0, c.horizon_connection_radial_angular_zero hg hΩ hz h0,
+    simp only [A, B, c.horizon_expansion_zero hg hΩ hz h0,
+      c.horizon_connection_radial_angular_zero hg hΩ hz h0,
       zero_mul, mul_zero, zero_add, c.horizon_angular_trace_eq hg hz h0,
       c.horizon_connection_angular_eq hg hz h0]
     unfold P1
     rw [Finset.sum_comm, Fin.sum_univ_three]
     simp_rw [← Finset.sum_mul]
+    simp only [Fin.sum_univ_three]
   have hprod2 : (∑ i : I, ∑ j : I, c.Γc g z i B j * c.Γc g z j i A) =
       (1 / 2 : ℝ) * c.horizonTwist g a z * c.horizonTwist g b z + P2 := by
     have h1 (d : Fin 3) : c.Γc g z 1 1 (angularIndex d) =
@@ -357,7 +363,7 @@ theorem horizon_angular_Ricci_eq {Ω : ℝ} {g : MetricField}
     simp_rw [Fin.sum_univ_five]
     rw [show (2 : I) = angularIndex 0 from rfl, show (3 : I) = angularIndex 1 from rfl,
       show (4 : I) = angularIndex 2 from rfl]
-    simp only [h1, h2, h3, h4, h5, h6, c.horizon_connection_time_radial_zero hg hz,
+    simp only [A, B, h1, h2, h3, h4, h5, h6, c.horizon_connection_time_radial_zero hg hz,
       c.horizon_connection_radial_time_zero hg hz h0, c.horizon_connection_radial_angular_zero hg hΩ hz h0,
       c.horizon_connection_angular_time_zero hg hΩ hz h0,
       c.horizon_connection_radial_mixed_eq hg hz h0, c.horizon_connection_angular_eq hg hz h0,
@@ -370,9 +376,9 @@ theorem horizon_angular_Ricci_eq {Ω : ℝ} {g : MetricField}
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
     ring
   have hvac := c.metric_vacuum hg hz A B
-  change (∑ i : I, (D i (fun y => c.Γc g y i B A) z - D B (fun y => c.Γc g y i i A) z) +
+  change (∑ i : I, ((D i (fun y => c.Γc g y i B A) z - D B (fun y => c.Γc g y i i A) z) +
       ∑ j : I, (c.Γc g z i i j * c.Γc g z j B A -
-        c.Γc g z i B j * c.Γc g z j i A)) = 0 at hvac
+        c.Γc g z i B j * c.Γc g z j i A))) = 0 at hvac
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, hDsum, htraceD, hprod1, hprod2] at hvac
   change P = c.angularRicci g z a b + (1 / 2 : ℝ) * T - C -
     (1 / 2 : ℝ) * c.horizonTwist g a z * c.horizonTwist g b z

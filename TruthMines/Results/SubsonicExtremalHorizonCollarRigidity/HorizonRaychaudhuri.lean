@@ -54,7 +54,7 @@ lemma metric_deriv_symm {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (a i j : I) :
     D a (fun y => c.metric g y i j) z = D a (fun y => c.metric g y j i) z :=
-  Coordinate.partial_symm e c.spacetimeDomain_open (c.metric_symmetric hg) hz a i j
+  Coordinate.partial_symm e c.spacetimeDomain_open (fun _ h => c.metric_symmetric hg h) hz a i j
 
 lemma horizon_metric_lapse_derivatives {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) {z : E}
@@ -92,7 +92,7 @@ lemma horizon_inverse_radial_row {Ω : ℝ} {g : MetricField}
     (c.metric g z)⁻¹ 1 i = (e i) 0 := by
   rw [c.metric_inverse_horizon hg hz h0]
   fin_cases i <;> simp [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockInvMat5,
-    e, Pi.single_apply, Fin.sum_univ_three]
+    e]
 
 lemma horizon_connection_radial_time_zero {Ω : ℝ} {g : MetricField}
     (hg : GaussianNullVacuumData4 S Ω g) {z : E}
@@ -101,7 +101,7 @@ lemma horizon_connection_radial_time_zero {Ω : ℝ} {g : MetricField}
   unfold Γc Coordinate.christoffel
   rw [Fin.sum_univ_five]
   simp only [c.horizon_inverse_radial_row hg hz h0, e, Pi.single_apply, Fin.isValue,
-    Fin.reduceEq, if_true, if_false, one_mul, zero_mul, add_zero,
+    Fin.reduceEq, ite_true, ite_false, zero_mul, add_zero,
     c.horizon_metric_lapse_derivatives hg hz h0,
     c.metric_deriv_symm hg hz 0 j 0, sub_self, mul_zero]
 
@@ -113,11 +113,11 @@ lemma horizon_connection_time_radial_zero {Ω : ℝ} {g : MetricField}
     rw [c.metric_inverse_eq_GNI hg hz]
     intro i
     fin_cases i <;> simp [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockInvMat5,
-      e, Pi.single_apply]
+      e]
   unfold Γc Coordinate.christoffel
   rw [Fin.sum_univ_five]
-  simp only [hI, e, Pi.single_apply, Fin.isValue, Fin.reduceEq, if_true, if_false,
-    one_mul, zero_mul, add_zero, zero_add, c.metric_radial_deriv_zero hg hz j 1,
+  simp only [hI, e, Pi.single_apply, Fin.isValue, Fin.reduceEq, ite_true, ite_false,
+    zero_mul, add_zero, c.metric_radial_deriv_zero hg hz j 1,
     c.metric_radial_deriv_zero hg hz 1 j, sub_zero, mul_zero]
 
 lemma horizon_connection_upper_angular {Ω : ℝ} {g : MetricField}
@@ -130,7 +130,7 @@ lemma horizon_connection_upper_angular {Ω : ℝ} {g : MetricField}
   have hI1 : (c.metric g z)⁻¹ (angularIndex a) 1 = 0 := by
     rw [c.metric_inverse_horizon hg hz h0]
     fin_cases a <;> simp [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockInvMat5,
-      angularIndex, Fin.sum_univ_three]
+      angularIndex]
   have hIa (d : Fin 3) : (c.metric g z)⁻¹ (angularIndex a) (angularIndex d) =
       (c.angularMetric g z)⁻¹ a d := by
     rw [c.metric_inverse_horizon hg hz h0]
@@ -142,11 +142,20 @@ lemma horizon_connection_upper_angular {Ω : ℝ} {g : MetricField}
     ⟨(c.metric_horizon_time_tangent_deriv_zero hg hz h0 (hz0 b)).2 d,
       (c.metric_horizon_time_tangent_deriv_zero hg hz h0 (hz0 d)).2 b⟩
   unfold Γc Coordinate.christoffel opticalMatrix angularTimeDerivative
-  rw [Fin.sum_univ_five, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_three]
+  change (1 / 2 : ℝ) * (∑ i : I, (c.metric g z)⁻¹ (angularIndex a) i *
+    (D 0 (fun y => c.metric g y (angularIndex b) i) z +
+      D (angularIndex b) (fun y => c.metric g y 0 i) z -
+      D i (fun y => c.metric g y 0 (angularIndex b)) z)) =
+    (1 / 2 : ℝ) * ∑ d : Fin 3, (c.angularMetric g z)⁻¹ a d *
+      D 0 (fun y => c.metric g y (angularIndex d) (angularIndex b)) z
+  rw [Fin.sum_univ_five, Fin.sum_univ_three]
   rw [show (2 : I) = angularIndex 0 from rfl, show (3 : I) = angularIndex 1 from rfl,
     show (4 : I) = angularIndex 2 from rfl]
   simp only [hI0, hI1, zero_mul, zero_add, hIa, (hb 0).1, (hb 0).2, (hb 1).1,
-    (hb 1).2, (hb 2).1, (hb 2).2, add_zero, sub_zero, smul_eq_mul]
+    (hb 1).2, (hb 2).1, (hb 2).2, add_zero, sub_zero]
+  rw [c.metric_deriv_symm hg hz 0 (angularIndex b) (angularIndex 0),
+    c.metric_deriv_symm hg hz 0 (angularIndex b) (angularIndex 1),
+    c.metric_deriv_symm hg hz 0 (angularIndex b) (angularIndex 2)]
 
 /-- In the radial derivative of the affine generator connection,
 all terms containing a derivative of the inverse multiply zero.
@@ -183,17 +192,17 @@ lemma horizon_connection_radial_deriv_zero {Ω : ℝ} {g : MetricField}
   have hMrow (i : I) : M i z = e i 0 := c.horizon_inverse_radial_row hg hz h0 i
   have hsum : D 1 (fun y => ∑ i : I, M i y * F i y) z = 0 := by
     change Coordinate.partialAlong e 1 (fun y => ∑ i : I, M i y * F i y) z = 0
-    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hD_M i).mul (hD_F i))]
+    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hD_M i).fun_mul (hD_F i))]
     simp_rw [Coordinate.partialAlong_mul e (hD_M _) (hD_F _)]
-    change (∑ i : I, D 1 (M i) z * F i z + M i z * D 1 (F i) z) = 0
+    change (∑ i : I, (D 1 (M i) z * F i z + M i z * D 1 (F i) z)) = 0
     simp only [hF0, mul_zero, zero_add, hMrow, e, Pi.single_apply]
     rw [Fin.sum_univ_five]
     simp [hF_0]
   have hs : DifferentiableAt ℝ (fun y => ∑ i : I, M i y * F i y) z :=
-    DifferentiableAt.sum fun i _ => (hD_M i).mul (hD_F i)
+    DifferentiableAt.fun_sum fun i _ => (hD_M i).fun_mul (hD_F i)
   change D 1 (fun y => (1 / 2 : ℝ) * ∑ i : I, M i y * F i y) z = 0
   change Coordinate.partialAlong e 1 (fun y => (1 / 2 : ℝ) * ∑ i : I, M i y * F i y) z = 0
-  rw [Coordinate.partialAlong_mul e differentiableAt_const hs, Coordinate.partialAlong_const]
+  rw [Coordinate.partialAlong_mul e (differentiableAt_const _) hs, Coordinate.partialAlong_const]
   change 0 * (∑ i : I, M i z * F i z) + (1 / 2 : ℝ) * D 1 (fun y => ∑ i : I, M i y * F i y) z = 0
   rw [hsum, mul_zero, zero_mul, zero_add]
 
@@ -213,7 +222,7 @@ theorem horizon_expansion_derivative {Ω : ℝ} {g : MetricField}
   have hs0 : (∑ i : I, D i (fun y => c.Γc g y i 0 0) z) = 0 :=
     Finset.sum_eq_zero fun i _ => hd0 i
   have hs (i j a : I) : c.Γc g z a i j = c.Γc g z a j i :=
-    Coordinate.christoffel_symm e c.spacetimeDomain_open (c.metric_symmetric hg) hz a i j
+    Coordinate.christoffel_symm e c.spacetimeDomain_open (fun _ h => c.metric_symmetric hg h) hz a i j
   have htraceD : D 0 (c.generatorExpansion g) z = ∑ i : I,
       D 0 (fun y => c.Γc g y i i 0) z :=
     Coordinate.partialAlong_sum e Finset.univ (fun i _ =>
@@ -236,9 +245,9 @@ theorem horizon_expansion_derivative {Ω : ℝ} {g : MetricField}
       Matrix.mul_apply, Fin.sum_univ_three]
   have hvac := c.metric_vacuum hg hz 0 0
   change (∑ i : I,
-    (D i (fun y => c.Γc g y i 0 0) z - D 0 (fun y => c.Γc g y i i 0) z) +
+    ((D i (fun y => c.Γc g y i 0 0) z - D 0 (fun y => c.Γc g y i i 0) z) +
       ∑ j : I, (c.Γc g z i i j * c.Γc g z j 0 0 -
-        c.Γc g z i 0 j * c.Γc g z j i 0)) = 0 at hvac
+        c.Γc g z i 0 j * c.Γc g z j i 0))) = 0 at hvac
   simp only [c.horizon_connection_generator_zero hg hz h0, mul_zero, zero_sub,
     Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, hs0, hL,
     ← htraceD] at hvac
@@ -316,10 +325,10 @@ theorem angularTimeDerivative_horizon_zero {Ω : ℝ} {g : MetricField}
     c.angularTimeDerivative g z = 0 := by
   let y := proj4 z
   have hy : y ∈ c.coord.target := hz
-  let θ := fun t : ℝ => c.generatorExpansion g (c.generatorLine y t)
-  let B := fun t : ℝ => Matrix.trace (c.opticalMatrix g (c.generatorLine y t) *
-    c.opticalMatrix g (c.generatorLine y t))
-  have hhor (t : ℝ) : c.generatorLine y t 1 = 0 := h0
+  let θ := fun t : ℝ => c.generatorExpansion g (generatorLine y t)
+  let B := fun t : ℝ => Matrix.trace (c.opticalMatrix g (generatorLine y t) *
+    c.opticalMatrix g (generatorLine y t))
+  have hhor (t : ℝ) : generatorLine y t 1 = 0 := h0
   have hθ (t : ℝ) : HasDerivAt θ (-B t) t := by
     have h := c.hasDerivAt_generatorLine (c.expansion_smooth hg) hy t
     rw [c.horizon_expansion_derivative hg (c.generatorLine_mem hy t) (hhor t)] at h
@@ -327,15 +336,15 @@ theorem angularTimeDerivative_horizon_zero {Ω : ℝ} {g : MetricField}
   have hper : Function.Periodic θ (HorizonShell4.period Ω) := by
     intro t
     change c.generatorExpansion g (HorizonShell4.vTranslationFlow (HorizonShell4.period Ω)
-      (c.generatorLine y t)) = c.generatorExpansion g (c.generatorLine y t)
+      (generatorLine y t)) = c.generatorExpansion g (generatorLine y t)
     unfold generatorExpansion
     simp only [c.connection_periodic_translation hg hΩ (c.generatorLine_mem hy t)]
   have hB (t : ℝ) : 0 ≤ B t :=
     (c.optical_trace_nonneg_and_eq_zero hg (c.generatorLine_mem hy t)).1
   have h := periodic_negative_derivative_zero (HorizonShell4.period_pos hΩ) hper hθ hB (z 0)
-  have hz' : c.generatorLine y (z 0) = z := embed4_proj4 z
-  change Matrix.trace (c.opticalMatrix g (c.generatorLine y (z 0)) *
-    c.opticalMatrix g (c.generatorLine y (z 0))) = 0 at h
+  have hz' : generatorLine y (z 0) = z := embed4_proj4 z
+  change Matrix.trace (c.opticalMatrix g (generatorLine y (z 0)) *
+    c.opticalMatrix g (generatorLine y (z 0))) = 0 at h
   rw [hz'] at h
   exact (c.optical_trace_nonneg_and_eq_zero hg hz).2.mp h
 

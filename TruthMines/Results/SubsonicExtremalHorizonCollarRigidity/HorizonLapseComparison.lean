@@ -80,7 +80,10 @@ lemma radial_lapse_second_deriv {Ω : ℝ} {g : MetricField}
     D 1 (D 1 (fun y => c.metric g y 0 0)) z =
       S.radialDeriv (S.radialDeriv (fun y => g y 0 0)) (c.spacetimeInverse z) := by
   have hs : ContDiffOn ℝ ∞ (S.radialDeriv (fun y => g y 0 0)) (S.collar S.r₀) := by
-    simp_rw [S.radialDeriv_eq_fderiv]
+    have he : S.radialDeriv (fun y => g y 0 0) =
+        fun y => fderiv ℝ (fun z => g z 0 0) y (S.radialDir y) :=
+      funext (S.radialDeriv_eq_fderiv (fun y => g y 0 0))
+    rw [he]
     exact ((hg.smooth 0 0).fderiv_of_isOpen (S.collar_isOpen S.r₀) (by simp)).clm_apply
       (S.radialDir_contDiffOn S.r₀)
   have he : D 1 (fun y => c.metric g y 0 0) =ᶠ[𝓝 z]
@@ -145,15 +148,15 @@ lemma horizon_twist_comparison_at_time_zero {Ω : ℝ} {g g' : MetricField}
     filter_upwards [c.spacetimeDomain_open.mem_nhds hz] with y hy
     unfold M P B F V metric
     rw [c.spacetimeInverse_fderiv_time hy, form_time_eq_sum, form_time_eq_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
+    exact Finset.sum_congr rfl fun i _ => by simp only [Function.comp_apply]; ring
   have hDPQ : D 1 P z = D 1 Q z := by
     change Coordinate.partialAlong e 1 P z = Coordinate.partialAlong e 1 Q z
     unfold P Q
-    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hB i).mul (hV i)),
-      Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hB i).mul differentiableAt_const)]
+    rw [Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hB i).fun_mul (hV i)),
+      Coordinate.partialAlong_sum e Finset.univ (fun i _ => (hB i).fun_mul (differentiableAt_const _))]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Coordinate.partialAlong_mul e (hB i) (hV i), Coordinate.partialAlong_mul e (hB i) differentiableAt_const,
-      hzero i, zero_mul, zero_mul, add_zero, add_zero]
+    rw [Coordinate.partialAlong_mul e (hB i) (hV i), Coordinate.partialAlong_mul e (hB i) (differentiableAt_const _),
+      hzero i, zero_mul, zero_mul, add_zero]
   obtain ⟨w, hw, htw, _⟩ := c.inverse_fderiv_angular hz (e A)
     (by simp [A, e, angularIndex]) (by fin_cases a <;> simp [A, e, angularIndex])
   let q := c.coord.symm (proj4 z)
@@ -177,11 +180,11 @@ lemma horizon_twist_comparison_at_time_zero {Ω : ℝ} {g g' : MetricField}
   have hDM : D 1 M z = c.horizonTwist g a z - c.horizonTwist g' a z := by
     change Coordinate.partialAlong e 1 M z = _
     unfold M
-    rw [Coordinate.partialAlong_sub e
-      ((c.metric_smooth hg 0 A).contDiffAt (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt
-        (by simp)
-      ((c.metric_smooth hg' 0 A).contDiffAt (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt
-        (by simp)]
+    have hd : DifferentiableAt ℝ (fun y => c.metric g y 0 A) z :=
+      ((c.metric_smooth hg 0 A).contDiffAt (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt (by simp)
+    have hd' : DifferentiableAt ℝ (fun y => c.metric g' y 0 A) z :=
+      ((c.metric_smooth hg' 0 A).contDiffAt (c.spacetimeDomain_open.mem_nhds hz)).differentiableAt (by simp)
+    rw [Coordinate.partialAlong_sub e hd hd']
     rfl
   have hD := (D_congr_nhds he 1).trans hDPQ
   rw [hDM, hQ, c.radial_deriv_composed (hfs.sub hfs') hz] at hD
@@ -190,7 +193,7 @@ lemma horizon_twist_comparison_at_time_zero {Ω : ℝ} {g g' : MetricField}
   rw [S.radialDeriv_eq_fderiv, fderiv_fun_sub
     ((hfs.contDiffAt ((S.collar_isOpen S.r₀).mem_nhds hxc)).differentiableAt (by simp))
     ((hfs'.contDiffAt ((S.collar_isOpen S.r₀).mem_nhds hxc)).differentiableAt (by simp)),
-    ContinuousLinearMap.sub_apply, ← S.radialDeriv_eq_fderiv, ← S.radialDeriv_eq_fderiv, hx,
+    _root_.sub_apply, ← S.radialDeriv_eq_fderiv, ← S.radialDeriv_eq_fderiv, hx,
     hh q hq' w htw', sub_self] at hD
   exact sub_eq_zero.mp hD
 
@@ -212,9 +215,11 @@ theorem horizon_lapse_comparison_chart {Ω : ℝ} {g g' : MetricField}
     have hy0 : y 1 = 0 := hx0
     have hyt : y 0 = 0 := by simp [y, HorizonShell4.vTranslationFlow]
     ext a b
-    rw [← c.horizon_angularMetric_invariant hg hΩ a b (-x 0) x hx hx0,
-      ← c.horizon_angularMetric_invariant hg' hΩ a b (-x 0) x hx hx0]
-    exact c.horizon_angularMetric_comparison_at_time_zero hq hy hy0 hyt a b
+    have h1 := c.horizon_angularMetric_invariant hg hΩ a b (-x 0) x hx hx0
+    have h2 := c.horizon_angularMetric_invariant hg' hΩ a b (-x 0) x hx hx0
+    change c.angularMetric g y a b = c.angularMetric g x a b at h1
+    change c.angularMetric g' y a b = c.angularMetric g' x a b at h2
+    exact h1.symm.trans ((c.horizon_angularMetric_comparison_at_time_zero hq hy hy0 hyt a b).trans h2)
   have hct (x : E) (hx : x ∈ c.spacetimeDomain) (hx0 : x 1 = 0) (a : Fin 3) :
       c.horizonTwist g a x = c.horizonTwist g' a x := by
     let y := HorizonShell4.vTranslationFlow (-x 0) x
