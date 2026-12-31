@@ -17,7 +17,7 @@ Answers Problem 7.1 of de Boer, Buys and Zuiddam (arXiv:2404.16763).
 noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum
+open Finset TruthMines.Results.FractionalSpectrum TruthMines.Core.Combinatorics.GraphSpectrum
   TruthMines.Results.GraphCompleteness Filter Topology
 
 namespace TruthMines.Results.StrictCircle

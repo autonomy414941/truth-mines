@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Factor
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Factor
 
 /-!
 # Greatest extensions of spectral points
@@ -11,7 +11,7 @@ finite targets. The two factorizations give the required lower bounds.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {S T : Set ℝ} {z : ℝ}
 
@@ -103,6 +103,15 @@ theorem upper_spectral : Spectral Graph.Eligible (upper f) where
   add := hf.upper_add
   mul := hf.upper_mul
 
+/-- Greatest-extension comparison is the right adjoint of restriction to finite graphs. -/
+theorem upper_adjunction (F : Graph → ℝ) (hF : Spectral Graph.Eligible F) :
+    (∀ G : Graph, G.Eligible → F G ≤ upper f G) ↔
+      (∀ G : Graph, G.Small → F G ≤ f G) := by
+  constructor
+  · exact fun h G g => (h G g.eligible).trans_eq (hf.upper_eq g)
+  · intro h G g
+    exact Spectral.le_upper g fun T t p => (hF.mono g t.eligible p).trans (h T t)
+
 end Spectral
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

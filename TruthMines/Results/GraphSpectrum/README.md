@@ -12,6 +12,10 @@ optimisation model is given.
 
 ## Model and statement
 
+The reusable model, finite palettes, extension, and maximum proofs live in
+[Core.Combinatorics.GraphSpectrum](../../Core/Combinatorics/GraphSpectrum/README.md).
+The result's Statement and Solution retain both headline claims.
+
 Work in the authors' class of graphs on at most continuum many vertices
 with finite clique cover. Write $G\le H$ for a homomorphism of their
 complements. The Lean structure `Graph` stores the complement, so edges
@@ -30,13 +34,13 @@ $$
 
 - `greatest_extension` in [Solution.lean](Solution.lean) (specified as
   `Claim.greatest_extension` in [Statement.lean](Statement.lean), using
-  [Extension.lean](Extension.lean)) proves that $f^+$ is spectral and
+  [Extension.lean](../../Core/Combinatorics/GraphSpectrum/Extension.lean)) proves that $f^+$ is spectral and
   equals $f$ on finite graphs. For every infinite spectral point $F$,
   the inequality $F\le f^+$ holds exactly when its restriction to finite
   graphs is at most $f$.
 - `spectrum_maximum` in [Solution.lean](Solution.lean) (specified as
   `Claim.spectrum_maximum` in [Statement.lean](Statement.lean), using
-  [Maximum.lean](Maximum.lean)) applies this to the finite fractional
+  [Maximum.lean](../../Core/Combinatorics/GraphSpectrum/Maximum.lean)) applies this to the finite fractional
   clique cover and proves that the resulting point is greatest. It also
   identifies its value with the infimum of $a/b$ for finite palettes of
   $a$ colours assigning at least $b>0$ colours to every vertex, with
@@ -58,7 +62,7 @@ $B$ to $C$, since an edge in either factor forces the chosen entries
 to be adjacent. Hence $f(C)\ge f(A)f(B)\ge f^+(G)f^+(H)$. Taking
 the infimum proves the harder direction of multiplicativity. Products
 of separate maps give the other direction. The analogous argument for
-joins uses the two induced images. See [Factor.lean](Factor.lean).
+joins uses the two induced images. See [Factor.lean](../../Core/Combinatorics/GraphSpectrum/Factor.lean).
 
 To make the maximum theorem unconditional the development reproves
 the finite maximum. First take the infimum of palette costs. For

@@ -16,7 +16,7 @@ family of vectors. Different copies have mutually orthogonal spans.
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 open Finset
