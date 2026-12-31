@@ -1,10 +1,14 @@
 # Smooth Five-Dimensional Pure-Vacuum Black Lens Non-Existence
 
-This package proves unconditional non-existence of smooth (`C^∞`) five-dimensional
-asymptotically flat stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) single-horizon black
-lenses (`L(p, q)` with `p ≥ 2`, `gcd(p, q) = 1`) across both surface-gravity regimes
-(`κ > 0` nondegenerate and `κ = 0` degenerate), directly from intrinsic Lorentzian manifold
-hypotheses.
+This package proves non-existence of smooth (`C^∞`) five-dimensional asymptotically flat
+stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) single-horizon black lenses
+(`L(p, q)` with `p ≥ 2`, `gcd(p, q) = 1`) across both surface-gravity regimes
+(`κ > 0` nondegenerate and `κ = 0` degenerate), within the explicitly defined
+`SmoothVacuumBlackHoleExterior` class. In particular the exterior is assumed globally
+hyperbolic and simply connected, with the regular-orbit Gram signature, a transverse
+spacelike section having finitely many torus fixed points and a smooth equivariant horizon
+collar, and a connected future Killing horizon. There is no assumed Weyl-chart reduction,
+rod classification, or spectral or puncture data.
 
 ## Headline Claim
 
@@ -156,6 +160,40 @@ classification (`LensTopology.lean`):
 * `Reduction/InfinityAndCorners.lean` & `Reduction/InfinityAndCorners/` (8 modules) — Seam C3.
 * `Reduction/DegenerateHorizonBridge.lean` & `Reduction/DegenerateHorizonBridge/` (4 modules) —
   Seam C4.
+
+## Prior results and the precise contribution
+
+The external question is the arbitrary-rod pure-vacuum conjecture in the discussion of
+[Armas, arXiv:2612.22142v1](https://arxiv.org/html/2612.22142v1). The scope was checked
+against the following public sources on 31 December 2026.
+
+| Source | Scope and starting data |
+| --- | --- |
+| [Lucietti–Tomlinson, arXiv:2012.00381v2](https://arxiv.org/abs/2012.00381) | Simplest nondegenerate `L(n,1)` diagram, analytic exclusions in two singly spinning cases and numerical evidence for generic spins. |
+| [IRSI, uniform algebraic obstruction (2026)](https://irsi.ai/notes/physics-black-lens/) | Exact necessary-system obstruction for the four-rod nondegenerate class and both spins; not a machine-checked geometric reduction. |
+| [Medrov, PC-3473](https://github.com/Medrov/PC-3473) | Lean algebraic obstruction for the capped four-rod `n = 1` system, with the spacetime reduction external to the kernel proof. |
+| [Brofos, 5d-vacuum-black-holes](https://github.com/JamesBrofos/5d-vacuum-black-holes) | Analytic nondegenerate single-horizon class, arbitrary rod lists and a stronger exterior isometry conclusion; the general spacetime-to-boundary-data reduction and geometric comparison are outside its Lean proof. |
+| [Wen, A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses, v1](https://www.alphaxiv.org/abs/2612.determinant-obstruction-vacuum-black-lenses) | Same-day preprint, dated 31 December 2026. Its abstract claims arbitrary-rod exclusion for both surface gravities, assuming the torus horizon orbit interval with collapsing pole circles, finite axes, compact orbit-space core, elementary flatness and smooth unimodular corners. This overlaps the determinant conclusion. Full text was not accessible during this check; independent proof validity, exact hypothesis implication, and any Lean verification have not been established. |
+| [Merged WeylBlackLens, #1848](https://github.com/tomato414941/truth-mines/pull/1848) | Both surface gravities, actual coordinate vacuum Ricci equations and Weyl boundary conditions. The chart-to-spacetime and horizon-topology identification are explicitly outside that theorem. |
+| This package | Both surface gravities, smooth intrinsic single-horizon exterior class as specified above; no rod or Weyl data assumed. The C1–C4 reduction, boundary estimates, equivariant horizon homeomorphism and final topological conclusion are proved in Lean. No stronger metric-isometry classification is claimed. |
+
+Armas constructs regular lenses in minimal supergravity and obtains conditional vacuum
+obstructions in the supplementary discussion; the additional-rod vacuum case remains a
+conjecture there. The regular lenses of Khuri–Rainone (arXiv:2212.06762) carry Kaluza–Klein
+matter. Neither family is a five-dimensional pure-vacuum counterexample.
+
+The precise formal advance over the chart-level theorem is the **derived** geometry.
+`rodChainData_exists` and `degenerateCollarData_exists` produce the circle stabilizers,
+ordered primitive rod chains, their unimodular corners and equatorial-to-pole
+horizon data. `exists_rawGlobalWeylDiffeo` and `exists_rawHorizonBoundaryData`
+derive actual area/conjugate coordinates and their boundary identification; the
+C3/C4 theorems prove the required corner and uniform degenerate pole estimates.
+The two topological output classes are identified by the actual torus gluing, not
+by an assumed topology label. The package does not derive topological censorship
+or the general Killing-Gram sign theorem (cf. Chruściel, arXiv:0812.3424,
+Theorem 5.1); simple connectedness and the regular Gram signature are explicit
+geometric inputs. A definitive mathematical priority comparison with Wen's
+unverified full manuscript remains open, not a basis for claiming priority here.
 
 ## References
 

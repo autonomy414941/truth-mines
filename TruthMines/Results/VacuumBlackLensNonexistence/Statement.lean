@@ -5,8 +5,11 @@ public import TruthMines.Results.VacuumBlackLensNonexistence.Statement.Spacetime
 /-!
 # Smooth Five-Dimensional Pure-Vacuum Black Lens Non-Existence
 
-Formal specification of unconditional smooth (`C^∞`) five-dimensional asymptotically flat
-stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) black-lens non-existence (`p ≥ 2`).
+Formal specification of smooth (`C^∞`) five-dimensional asymptotically flat stationary
+bi-axisymmetric pure-vacuum (`Ric(g) = 0`) black-lens non-existence (`p ≥ 2`) under the
+explicit geometric hypotheses of `SmoothVacuumBlackHoleExterior` (in particular simply
+connected globally hyperbolic exterior, regular-orbit Gram signature, finite torus fixed
+points on a transverse spacelike section and its smooth horizon collar).
 
 `Claim.vacuumBlackLensNonexistence` is stated purely at the smooth Lorentzian manifold level
 (`SmoothVacuumBlackHoleExterior`, without Weyl coordinates, rod diagrams, spectral data, or
@@ -29,8 +32,9 @@ namespace TruthMines.Results.VacuumBlackLensNonexistence
 
 noncomputable section
 
-/-- Unconditional smooth five-dimensional pure-vacuum black-lens non-existence, with built-in
-non-vacuity witnesses in both surface-gravity regimes (`κ > 0` and `κ = 0`).
+/-- Smooth five-dimensional pure-vacuum black-lens non-existence within the explicitly
+specified `SmoothVacuumBlackHoleExterior` class, with built-in non-vacuity witnesses in
+both surface-gravity regimes (`κ > 0` and `κ = 0`). No chart-level reduction is assumed.
 
 Every smooth five-dimensional asymptotically flat stationary bi-axisymmetric pure-vacuum
 (`Ric(g) = 0`) single-horizon black hole exterior `S` (satisfying the Hollands–Yazadjiev /
