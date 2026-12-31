@@ -133,6 +133,7 @@ theorem conductivityHeight_deriv {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a)
   filter_upwards with w
   have hp := ((ha.differentiable (by simp) (r • (w:E n))).hasFDerivAt.mul
     ((hu.differentiable (by simp) (r • (w:E n))).hasFDerivAt.pow 2)).fderiv
+  change _ = fderiv ℝ (a * fun x => u x^2) (r • (w:E n)) w
   rw [hp]
   simp [normalDerivative]
   ring
@@ -216,16 +217,16 @@ theorem conductivityFlux_deriv (hn : 2 ≤ n) {a u : E n → ℝ}
     fun x hx => hpde x (ball_subset_ball ht.2.le hx)
   have hg := conductivityEnergy_eq_flux (by omega : 0 < n) ha hu hr.1 (hp r hr)
   have hrel := conductivityRellich_integral hn ha hu hr.1 (hp r hr)
-  have hd := (conductivityEnergy_deriv (by omega : 0 < n) ha hu hr.1).div
-    ((hasDerivAt_id r).pow (n-1)) (pow_ne_zero _ hr.1.ne')
+  have hpw : HasDerivAt (fun t : ℝ => t^(n-1)) (((n-1:ℕ):ℝ)*r^(n-2)) r := by
+    simpa [show n-1-1=n-2 by omega] using (hasDerivAt_id r).fun_pow (n-1)
+  have hd := (conductivityEnergy_deriv (by omega : 0 < n) ha hu hr.1).div hpw (pow_ne_zero _ hr.1.ne')
   have hd' : HasDerivAt (fun t => conductivityEnergy a u t / t^(n-1))
       (2*conductivitySurfaceEnergy a u r-conductivityFlux a u r/r+energyError a u r/r^n) r := by
-    convert hd using 1
-    simp only [id_eq,mul_one,Pi.pow_apply]
+    apply hd.congr_deriv
     have hS : sphereSurfaceIntegral (fun x => a x*gradSq u x) r =
         (((n:ℝ)-2)*conductivityEnergy a u r+2*r^n*conductivitySurfaceEnergy a u r+energyError a u r)/r :=
       (eq_div_iff hr.1.ne').mpr (by nlinarith [hrel])
-    rw [hS,hg,show n-1-1=n-2 by omega,Nat.cast_sub (by omega : 1 ≤ n)]
+    rw [hS,hg,Nat.cast_sub (by omega : 1 ≤ n)]
     norm_num
     have hn1 : r^n = r^(n-1)*r := by conv_lhs => rw [show n=(n-1)+1 by omega,pow_succ]
     have hn2 : r^(n-1) = r^(n-2)*r := by
@@ -262,7 +263,9 @@ theorem conductivityFlux_cauchy (a u : E n → ℝ) (ha : ContDiff ℝ ∞ a) (h
       sphere_integrable (continuous_const.mul ((hcA.mul hcv).mul hcw))
     have h3 : Integrable (fun w : UnitSphere n => A w*(D w)^2) (surfaceMeasure n) :=
       sphere_integrable (hcA.mul (hcw.pow 2))
-    rw [integral_add (h1.sub h2) h3,integral_sub h1 h2,integral_const_mul,integral_const_mul]
+    have h12 : Integrable (fun w : UnitSphere n => t^2*(A w*v w^2)-(2*t)*(A w*v w*D w)) (surfaceMeasure n) :=
+      h1.sub h2
+    rw [integral_add h12 h3,integral_sub h1 h2,integral_const_mul,integral_const_mul]
     rfl
   rw [he] at hi
   unfold t at hi
