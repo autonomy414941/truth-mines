@@ -25,20 +25,6 @@ open TruthMines.Core.Geometry.Lorentzian
 namespace NormalChart4
 variable {S:HorizonShell4} (c:NormalChart4 S)
 
-lemma chartCalibration_D_time_shift {Γ:E4→ℝ} (s:ℝ) {z:E}
-    (hf:DifferentiableAt ℝ (c.chartCalibration Γ) (z+s • e 0)) (i:I) :
-    D i (c.chartCalibration Γ) (z+s • e 0)=D i (c.chartCalibration Γ) z := by
-  let F:=c.chartCalibration Γ
-  let T:=fun y:E=>y+s • e 0
-  have ht:DifferentiableAt ℝ T z:=differentiableAt_id.add (differentiableAt_const _)
-  have he:F∘T=F:=funext (c.chartCalibration_add_time Γ s)
-  have h:=fderiv_comp z hf ht
-  have ht':fderiv ℝ T z=ContinuousLinearMap.id ℝ E:=by
-    change fderiv ℝ (fun y:E=>id y+s • e 0) z=_
-    rw [fderiv_add_const,fderiv_id]
-  rw [he,ht',ContinuousLinearMap.comp_id] at h
-  exact congrArg (fun L:E→L[ℝ]ℝ=>L (e i)) h.symm
-
 lemma radialCylinder_time_shift {U:Set E} {R:ℝ}
     (htrans:∀ z:E,∀ s:ℝ,z∈U↔z+s • e 0∈U)
     {z:E} (hz:z∈radialCylinder U R) (s:ℝ) :
@@ -55,17 +41,16 @@ lemma chartScaledBlock_periodic_of_radial_ne_zero {Ω δ:ℝ} {g:MetricField} {�
     c.chartScaledBlock g Γ (z+HorizonShell4.period Ω • e 0)=c.chartScaledBlock g Γ z := by
   let P:=HorizonShell4.period Ω
   let z':=z+P • e 0
-  have hz':z'∈radialCylinder U R:=c.radialCylinder_time_shift htrans hz P
+  have hz':z'∈radialCylinder U R:=NormalChart4.radialCylinder_time_shift htrans hz P
   have hr':z' 1=z 1:=by simp [z',e]
-  have hΓ:=c.chartCalibration_add_time Γ P z
+  have hΓ:c.chartCalibration Γ z'=c.chartCalibration Γ z:=c.chartCalibration_add_time Γ P z
   have hsm:=c.chartCalibration_smooth hg.smooth_Γ hsub
   have hD(i:I):D i (c.chartCalibration Γ) z'=D i (c.chartCalibration Γ) z:=
-    c.chartCalibration_D_time_shift P
+    c.chartCalibration_D_time_shift Γ z P
       ((hsm.contDiffAt ((radialCylinder_open hU R).mem_nhds hz')).differentiableAt (by simp)) i
   have hF(i:I):c.chartScaledFrame Γ z' i=c.chartScaledFrame Γ z i := by
     unfold chartScaledFrame
-    rw [hr']
-    simp only [z',hΓ,hD]
+    simp only [hr',hΓ,hD]
   have hM:c.metric g z'=c.metric g z := by
     change c.metric g (z+P • e 0)=_
     rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add P) z]
@@ -107,7 +92,7 @@ def asPreparedPiece:p.PreparedPiece (g:=g) Ω i where
   eta_pos:=A.eta_pos
   sub:=B.sub.trans A.sub
   overlap:=fun s hs=>B.sub.trans (A.overlap s hs)
-  maps:=fun s hs z hz=>A.maps s hs (B.sub hz)
+  maps:=fun s hs _z hz=>A.maps s hs (B.sub hz)
   time_invariant:=B.time_invariant
 
 def compactTube:Set E := B.asPreparedPiece.compactTube
@@ -175,21 +160,25 @@ theorem exists_positiveCylinder {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     ((p.baseSpacetime_compact i).prod isCompact_Icc).image (continuous_fst.add (continuous_snd.smul continuous_const))
   have hKsub:Ktime⊆radialCylinder A.U A.R:=by
     rintro z ⟨⟨b,v⟩,⟨hb,_⟩,rfl⟩
+    have hb1:b 1=0:=(p.baseSpacetime_zero i hb).2
     have hbase: b∈radialCylinder A.U A.R := by
       refine ⟨?_,?_⟩
-      · have he:radialScale 0 b=b:=by simp [radialScale,(p.baseSpacetime_zero i hb).2]
+      · have he:radialScale 0 b=b:=by simp [radialScale,hb1]
         rw [he];exact A.contains_base hb
-      · simpa [(p.baseSpacetime_zero i hb).2] using A.R_pos
-    exact c.radialCylinder_time_shift A.time_invariant hbase v
+      · change |b 1|<A.R
+        rw [hb1,abs_zero]
+        exact A.R_pos
+    exact NormalChart4.radialCylinder_time_shift A.time_invariant hbase v
   have hK0(z:E)(hz:z∈Ktime):z 1=0:=by
     rcases hz with ⟨⟨b,v⟩,⟨hb,_⟩,rfl⟩
-    simp [e,(p.baseSpacetime_zero i hb).2]
+    have hb1:b 1=0:=(p.baseSpacetime_zero i hb).2
+    simp [e,hb1]
   obtain ⟨ε,hε,hεpos⟩:=c.chartScaledPrincipal_positive_tube hg hΩ A.open_U hsub htrans hKtime hKsub hK0
   let O:=radialCylinder A.U A.R
   let F:E→ℝ:=fun y=>(c.chartScaledBlock g Γ y)⁻¹ 1 1
   let T:=O∩F⁻¹' Ioi (0:ℝ)
   have hF:ContinuousOn F O :=
-    (regularMatrix_inverse_smooth (radialCylinder_open A.open_U A.R)
+    (NormalChart4.regularMatrix_inverse_smooth (radialCylinder_open A.open_U A.R)
       (c.chartScaledBlock_smooth hg A.open_U hsub)
       (fun z hz=>(c.chartScaledBlock_det_neg hg hsub hz).ne) 1 1).continuousOn
   have hTo:IsOpen T:=hF.isOpen_inter_preimage (radialCylinder_open A.open_U A.R) isOpen_Ioi
@@ -217,9 +206,10 @@ theorem exists_positiveCylinder {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have htime(z:E)(v:ℝ):z∈U↔z+v • e 0∈U:=by
     change z∈A.U ∧ embed4 0 (proj4 z)∈B↔(z+v • e 0)∈A.U ∧ embed4 0 (proj4 (z+v • e 0))∈B
     rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add v) z]
-    simp only [HorizonShell4.vTranslationFlow,proj4_embed4]
-    rw [←HorizonShell4.vTranslationFlow_eq_add]
-    exact and_congr_left' (A.time_invariant z v)
+    have hproj:proj4 (HorizonShell4.vTranslationFlow v z)=proj4 z:=by
+      simp only [HorizonShell4.vTranslationFlow,proj4_embed4]
+    rw [hproj]
+    exact and_congr_left' (htrans v z)
   refine ⟨⟨U,R,hU,hbase,hR,hRle,hsubset,htime,?_⟩⟩
   intro z hz
   have hzO:=hsubset hz
@@ -237,7 +227,8 @@ theorem exists_positiveCylinder {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       have h2:z 0<((n:ℝ)+1)*P:=(div_lt_iff₀ hP).mp hn'
       exact ⟨by unfold v;linarith,by unfold v;nlinarith⟩
     have hpv:(b+v • e 0+z 1 • e 1)∈T:=
-      htube ⟨hIV ⟨hv,(abs_le.mp hRε.le)⟩,hb⟩
+      show H ((v,z 1),b)∈T from
+        htube (show ((v,z 1),b)∈V×ˢ B from ⟨hIV ⟨hv,(abs_le.mp hRε.le)⟩,hb⟩)
     have he:b+v • e 0+z 1 • e 1=embed4 v (proj4 z):=by
       funext a
       refine Fin.cases ?_ (fun a=>?_) a
@@ -257,7 +248,7 @@ theorem exists_positiveCylinder {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         refine Fin.cases ?_ (fun j=>?_) a
         · simp [e]
         · simp [e,proj4,Fin.succ_ne_zero]
-      rw [he'];exact c.radialCylinder_time_shift A.time_invariant hzO _
+      rw [he'];exact NormalChart4.radialCylinder_time_shift A.time_invariant hzO _
     have hper:Function.Periodic (fun t=>c.chartScaledBlock g Γ (embed4 t (proj4 z))) P :=by
       intro t
       have he':embed4 (t+P) (proj4 z)=embed4 t (proj4 z)+P • e 0:=by
@@ -265,6 +256,7 @@ theorem exists_positiveCylinder {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         · simp [e]
         · change z j.succ=z j.succ+P*e 0 j.succ
           simp [e]
+      change c.chartScaledBlock g Γ (embed4 (t+P) (proj4 z))=c.chartScaledBlock g Γ (embed4 t (proj4 z))
       rw [he']
       exact c.chartScaledBlock_periodic_of_radial_ne_zero hg hΩ A.open_U hsub A.time_invariant (htime0 t) hr
     have hEq:c.chartScaledBlock g Γ (embed4 v (proj4 z))=c.chartScaledBlock g Γ z:=by

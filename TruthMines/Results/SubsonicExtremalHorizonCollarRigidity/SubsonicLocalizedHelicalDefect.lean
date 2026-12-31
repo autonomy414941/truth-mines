@@ -33,7 +33,7 @@ lemma helical_energy_with_source_bound {Ω C:ℝ} (hΩ:Ω≠0) (hC:0≤C)
     (U:=U) (V:=fun k i=>V k i-Esource k i) (W:=W) (fun k i=>by linarith only [he k i])
   apply h.trans
   apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply add_le_add_right
+  apply add_le_add _ le_rfl
   unfold curvatureComponentEnergy
   rw [Finset.mul_sum,Finset.mul_sum,←Finset.sum_add_distrib]
   apply Finset.sum_le_sum
@@ -88,8 +88,10 @@ lemma chartHorizonAngularVector_rot_eq {z:E} (hz:c.helicalStripPoint z) :
     exact ((ContinuousLinearMap.proj a:E4→L[ℝ]ℝ).contDiff.comp hR).differentiable (by simp) 0 |>.hasDerivAt
   have hC: DifferentiableAt ℝ (c.coord:E4→E4) q :=
     ((c.smooth.contDiffAt (c.coord.open_source.mem_nhds hsource)).differentiableAt (by simp))
-  have hc:=hC.hasFDerivAt.comp_hasDerivAt 0 hRv
-  rw [hR0] at hc
+  have hC':HasFDerivAt (c.coord:E4→E4) (fderiv ℝ (c.coord:E4→E4) q) (S.rotFlow 0 q):=by
+    rw [hR0]
+    exact hC.hasFDerivAt
+  have hc:=hC'.comp_hasDerivAt 0 hRv
   funext a
   have hproj:HasDerivAt (fun θ:ℝ=>c.coord (S.rotFlow θ q) a.succ)
       (fderiv ℝ (c.coord:E4→E4) q (S.rotGen q) a.succ) 0:=by
@@ -97,8 +99,11 @@ lemma chartHorizonAngularVector_rot_eq {z:E} (hz:c.helicalStripPoint z) :
   have hlocal:(fun θ:ℝ=>c.coord (S.rotFlow θ q) a.succ)=ᶠ[𝓝 0]
       (fun θ:ℝ=>S.rotFlow θ q (c.index.succAbove a)):=by
     have hs:∀ᶠ θ in 𝓝 (0:ℝ),S.rotFlow θ q∈c.coord.source:=by
-      have h:=hR.continuous.continuousAt
-      exact h (by rw [hR0];exact c.coord.open_source.mem_nhds hsource)
+      have h:ContinuousAt (fun θ:ℝ=>S.rotFlow θ q) 0:=hR.continuous.continuousAt
+      exact h (by
+        change c.coord.source∈𝓝 (S.rotFlow 0 q)
+        rw [hR0]
+        exact c.coord.open_source.mem_nhds hsource)
     filter_upwards [hs] with θ hθ
     have hsec:=uniform_rot_section S θ hq
     rw [c.fromNormal,S.normalCoordinates_succ,S.normalProjection_section hsec]
@@ -138,7 +143,7 @@ def localizedHelicalSource (Ω:ℝ) (Γ:E4→ℝ) (sgn:ℝ) (z:E)
 
 theorem localizedHelicalDefect_bound {Ω δ η:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0) (hη:0<η)
-    {U:Set E} {R:ℝ} (hR:0<R) (hU:IsOpen U) (hsub:radialCylinder U R⊆c.spacetimeDomain)
+    {U:Set E} {R:ℝ} (hR:0<R) (_hU:IsOpen U) (hsub:radialCylinder U R⊆c.spacetimeDomain)
     {W:Set E} (hWo:IsOpen W) (hstrip:∀ z∈W,c.helicalStripPoint z)
     {K:Set E} (hK:IsCompact K) (hKW:K⊆W) :
     ∃ T≥0,∃ A≥1,∃ C≥0,∀ sgn,(sgn=1∨sgn= -1)→∀ z,
