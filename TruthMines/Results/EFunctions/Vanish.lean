@@ -16,7 +16,7 @@ namespace TruthMines.EFunctions
 
 open Matrix Filter Finset
 open scoped Nat
-open ExponentialSubspace (integers integer_small)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers integer_small)
 
 variable {L : Type} [Fintype L] {d B : ℕ} {A : Matrix (Fin d) (Fin d) Poly}
     {g : Poly} {f : L → Test (Fin d)} {w : L → ℕ} {u : Fin d → L}

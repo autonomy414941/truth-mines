@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ExponentialSubspace.Moments
-import Mathlib.Analysis.SpecificLimits.Normed
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-! # Enlarging the frequency set with arbitrarily small relative dimension cost -/
 
@@ -35,36 +35,18 @@ lemma grid_add (s : Finset ℂ) (D : ℕ) (a : ℂ) (ha : a ∈ s) (x : ℂ) (hx
   exact mem_image.mpr ⟨k', mem_univ _, by
     simp [k', add_smul, sum_add_distrib, ite_smul, i]⟩
 
-/-- A positive sequence with a polynomial upper bound has an arbitrarily small
-relative growth step. -/
-lemma small_step (r : ℕ → ℕ) (k u v : ℕ) (hu : u < v)
-    (h0 : 0 < r 0) (h : ∀ n, r n ≤ (n+1)^k) :
-    ∃ n, u * r (n+1) < v * r n := by
-  by_cases hz : u = 0
-  · exact ⟨0, by simpa [hz] using Nat.mul_pos (Nat.zero_lt_of_lt hu) h0⟩
-  have hp : (0 : ℝ) < u := by exact_mod_cast Nat.pos_of_ne_zero hz
-  let a := (v : ℝ) / u
-  have ha : 1 < a := (one_lt_div hp).mpr (by exact_mod_cast hu)
-  have he := (tendsto_pow_const_div_const_pow_of_one_lt k ha).eventually
-    (gt_mem_nhds (show (0 : ℝ) < 1 / a from by positivity))
-  obtain ⟨n, hn⟩ := ((tendsto_add_atTop_nat 1).eventually he).exists
-  change ((↑(n+1) : ℝ) ^ k / a^(n+1)) < 1 / a at hn
-  rw [div_lt_div_iff₀ (by positivity) (by positivity), one_mul, pow_succ] at hn
-  have hn' := lt_of_mul_lt_mul_right hn (by positivity : 0 ≤ a)
-  by_contra! h'
-  suffices hh : ∀ m : ℕ, a^m ≤ (r m : ℝ) from
-    hn'.not_ge ((hh n).trans (by exact_mod_cast h n))
-  intro m
-  induction m with
-  | zero => rw [pow_zero]; exact_mod_cast h0
-  | succ m ih =>
-    rw [pow_succ', show a = (v : ℝ) / u from rfl, div_mul_eq_mul_div, div_le_iff₀ hp, mul_comm _ (u : ℝ)]
-    exact (mul_le_mul_of_nonneg_left ih (Nat.cast_nonneg v)).trans (by exact_mod_cast h' m)
-
 lemma exists_grid (s : Finset ℂ) {u v : ℕ} (h : u < v) :
-    ∃ D, u * finrank ℚ (space (grid s (D+1))) < v * finrank ℚ (space (grid s D)) :=
-  small_step (fun n => finrank ℚ (space (grid s n))) s.card u v h
-    (space_rank_pos (zero_mem_grid s 0))
-    (fun n => (space_rank_le _).trans (grid_card_le s n))
+    ∃ D, u * finrank ℚ (space (grid s (D+1))) < v * finrank ℚ (space (grid s D)) := by
+  let a := fun n => finrank ℚ (space (grid s n))
+  have ha (n : ℕ) : 0 < a n := space_rank_pos (zero_mem_grid s n)
+  have hb (n : ℕ) : a n ≤ (n + 1)^s.card :=
+    (space_rank_le _).trans (grid_card_le s n)
+  have huv : (u : ℝ) < v := by exact_mod_cast h
+  obtain ⟨D,hD⟩ := TruthMines.Core.Analysis.exists_slow_step
+    (g := fun n => (a n : ℝ)) (fun n => by exact_mod_cast ha n)
+    (d := s.card) (fun n => by exact_mod_cast hb n)
+    (C := (v : ℝ)) (δ := (v : ℝ) - u) (by positivity) (sub_pos.mpr huv) 1
+  have he : (u : ℝ) * a (D+1) < (v : ℝ) * a D := by nlinarith only [hD]
+  exact ⟨D, by exact_mod_cast he⟩
 
 end TruthMines.ExponentialSubspace
