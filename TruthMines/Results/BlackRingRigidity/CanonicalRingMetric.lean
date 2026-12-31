@@ -106,7 +106,6 @@ theorem canonical_det_raw {ν ξ η : ℝ} (hFξ : F ν ξ ≠ 0)
   rw [canonical,sparseMetric_det,block_delta hFξ hFη hξη]
   unfold latLat radialRadial azAz
   field_simp [hFξ,hGξ,hGη,hξη]
-  ring
 
 theorem canonical_det_balanced {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
     (hξ1 : -1 < ξ) (hξ2 : ξ < 1) (hη : η < -1)
@@ -119,6 +118,7 @@ theorem canonical_det_balanced {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rw [canonical_det_raw hFξ hFη hGξ hGη hξη]
   unfold scaleSq angleScaleSq F lam
   field_simp [(sub_pos.mpr hν1).ne',hξη,show 1+ν^2≠0 by positivity]
+  ring
 
 end RingModel
 end TruthMines.Results.BlackRingRigidity

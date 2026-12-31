@@ -32,16 +32,18 @@ private def du2 (x : E) : E →L[ℝ] ℝ :=
 private theorem hasFDerivAt_u1 (x : E) : HasFDerivAt u1 (du1 x) x := by
   convert (((coordProj 1).hasFDerivAt (x := x)).pow 2).add
       (((coordProj 2).hasFDerivAt (x := x)).pow 2) using 1
-  ext y
-  simp [u1,du1,coordProj,two_nsmul]
-  ring
+  · rfl
+  · ext y
+    simp [du1,coordProj]
+    ring
 
 private theorem hasFDerivAt_u2 (x : E) : HasFDerivAt u2 (du2 x) x := by
   convert (((coordProj 3).hasFDerivAt (x := x)).pow 2).add
       (((coordProj 4).hasFDerivAt (x := x)).pow 2) using 1
-  ext y
-  simp [u2,du2,coordProj,two_nsmul]
-  ring
+  · rfl
+  · ext y
+    simp [du2,coordProj]
+    ring
 
 theorem D_u1 (x : E) (i : I) :
     D i u1 x = 2*x 1*e i 1 + 2*x 2*e i 2 := by
@@ -73,7 +75,7 @@ private theorem hasFDerivAt_ringFraction (x : E) :
     x (hR.pow 2)
   convert hU.mul hInv using 1
   · ext y
-    simp [ringFraction,div_eq_mul_inv]
+    simp [ringFraction]
   · ext y
     simp [div_eq_mul_inv,two_nsmul]
     ring
@@ -84,10 +86,9 @@ theorem D_ringFraction (x : E) (i : I) :
         2*u2 x*(D i u1 x + D i u2 x))/(u1 x+u2 x+1)^3 := by
   simp only [D,Coordinate.partialAlong,(hasFDerivAt_ringFraction x).fderiv,
     (hasFDerivAt_u1 x).fderiv,(hasFDerivAt_u2 x).fderiv]
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.sub_apply, _root_.add_apply,
+    _root_.smul_apply, smul_eq_mul]
   field_simp [(sum_u_add_one_pos x).ne']
-  ring
 
 theorem D_rho_fraction_relation {ν : ℝ} (hν : 0 < ν) {x : E}
     (hx : x ∈ ringRegular) (i : I) :
@@ -98,10 +99,10 @@ theorem D_rho_fraction_relation {ν : ℝ} (hν : 0 < ν) {x : E}
   have eq : (fun y => (ν*rho ν y)^2) = (fun y => 1-ringFraction y) :=
     funext (rho_squared_fraction hν)
   rw [eq] at hleft
-  have hright := (hasFDerivAt_const x (1:ℝ)).sub (hasFDerivAt_ringFraction x)
+  have hright := (hasFDerivAt_const (1:ℝ) x).sub (hasFDerivAt_ringFraction x)
   have he := hleft.unique hright
   have he' := congrArg (fun f : E →L[ℝ] ℝ => f (e i)) he
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+  simp only [_root_.smul_apply, _root_.sub_apply,
     ContinuousLinearMap.zero_apply, smul_eq_mul, zero_sub, Nat.cast_ofNat, pow_one, two_nsmul] at he'
   simp only [D,Coordinate.partialAlong,(hasFDerivAt_ringFraction x).fderiv]
   linear_combination he'

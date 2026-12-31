@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.LevelGeometry
-import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Tactic.FinCases
