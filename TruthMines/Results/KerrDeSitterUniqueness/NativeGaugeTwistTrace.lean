@@ -29,7 +29,7 @@ variable (F:JointRegularFamily)
 
 def rawTwist (J:ℝ)(z:JointPoint):ℝ:=referenceTwist J z.2+(Real.sin z.2.2)^4*F.W z
 
-theorem rawTwist_smooth (J:ℝ):ContDiff ℝ ∞ (F.rawTwist J):=
+theorem rawTwist_profile_smooth (J:ℝ):ContDiff ℝ ∞ (F.rawTwist J):=
   ((referenceTwist_smooth J).comp contDiff_snd).add
     (((Real.contDiff_sin.comp (contDiff_snd.comp contDiff_snd)).pow 4).mul F.W_smooth)
 
@@ -80,8 +80,8 @@ theorem moving_twist_normal (S:Space)(Q:GlobalTwist S){t:ℝ}(h:F.AtNative S Q t
     d S.μ 0 (physicalTwistVariation S (F.regularVariation t)) (x,y)=
       F.movingShift S.μ t x*d S.μ 0 (d S.μ 0 Q.Y) (x,y):=by
   rw [←F.moving_twist_rate_eq S Q h,F.physicalTwist_moving S.Λ Q.J]
-  have D:=F.movingRate_normal S.μ S.μ_pos.ne' (F.rawTwist_smooth Q.J) h.scale_one x y
-    (reflected_normal_zero S.μ (F.rawTwist_smooth Q.J) (F.rawTwist_reflected hrefl Q.J) hx y)
+  have D:=F.movingRate_normal S.μ S.μ_pos.ne' (F.rawTwist_profile_smooth Q.J) h.scale_one x y
+    (reflected_normal_zero S.μ (F.rawTwist_profile_smooth Q.J) (F.rawTwist_reflected hrefl Q.J) hx y)
   rwa [F.rawTwist_atNative S Q h] at D
 
 end JointRegularFamily
