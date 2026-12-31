@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Boxes
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Boxes
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -19,7 +19,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along_le)
 
 open Core.NumberTheory.Transcendence Filter Finset
 
@@ -138,4 +140,4 @@ theorem HeightBound.prod [Sampling] {I J : Type} {x : I → ℕ → ℚ} {z : J 
     Pi.mul_apply, mul_mul_mul_comm, norm_mul]
   exact ⟨rfl, mul_le_mul (hn.2.2 a.1).2 (hm.2.2 a.2).2 (norm_nonneg _) (scale_pos _ n).le⟩
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

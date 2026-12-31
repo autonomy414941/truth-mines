@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.SampleRank
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.SampleRank
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.LinearHeight
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.GermBasis
 
 /-!
 # Rational coordinates of exponential height
@@ -18,21 +19,13 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along_le)
 
 open Filter
 
 variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ}
-
-/-- Exponents in the closed box of side length `D`. -/
-abbrev Box (ι : Type) (D : ℕ) := ι → Fin (D + 1)
-
-/-- Evaluate a monomial pointwise on the given rational sequences. -/
-def monomial (x : ι → ℕ → ℚ) {D : ℕ} (a : Box ι D) : ℕ → ℚ :=
-  ∏ i, x i ^ (a i).val
-
-@[simp] theorem monomial_zero (x : ι → ℕ → ℚ) (D : ℕ) :
-    monomial x (0 : Box ι D) = 1 := by simp [monomial]
 
 theorem scale_sum {κ : Type} (s : Finset κ) (f : κ → ℝ) (n : ℕ) :
     scale (∑ i ∈ s, f i) n = ∏ i ∈ s, scale (f i) n := by
@@ -44,7 +37,7 @@ theorem scale_box {B : ι → ℝ} (n D : ℕ) :
   exact scale_mono (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one)
     (Nat.cast_nonneg _)) _
 
-private theorem clear_monomial {D : ℕ} (a : Box ι D) (y : ι → ℚ) (p d : ι → ℤ)
+private theorem clear_monomial {D : ℕ} (a : Powers ι D) (y : ι → ℚ) (p d : ι → ℤ)
     (h : ∀ i, (p i : ℚ) = d i * y i) :
     ((∏ i, p i ^ (a i).val * d i ^ (D - (a i).val) : ℤ) : ℚ) =
       ((∏ i, d i ^ D : ℤ) : ℚ) * ∏ i, y i ^ (a i).val := by
@@ -53,7 +46,7 @@ private theorem clear_monomial {D : ℕ} (a : Box ι D) (y : ι → ℚ) (p d : 
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [h, mul_pow, mul_right_comm, ← pow_add, Nat.add_sub_of_le (Nat.le_of_lt_succ (a i).isLt)]
 
-private theorem bound_monomial {D : ℕ} (a : Box ι D) (p d : ι → ℤ) (m : ι → ℝ)
+private theorem bound_monomial {D : ℕ} (a : Powers ι D) (p d : ι → ℤ) (m : ι → ℝ)
     (h : ∀ i, ‖p i‖ ≤ m i ∧ ‖d i‖ ≤ m i) :
     ‖∏ i, p i ^ (a i).val * d i ^ (D - (a i).val)‖ ≤ ∏ i, m i ^ D := by
   rw [norm_prod]
@@ -68,7 +61,7 @@ private theorem bound_monomial {D : ℕ} (a : Box ι D) (p d : ι → ℤ) (m : 
 variable [Sampling]
 
 theorem height_monomials (hx : ∀ i, LinearHeight (x i)) :
-    ∃ H : ℝ, 0 < H ∧ ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H) := by
+    ∃ H : ℝ, 0 < H ∧ ∀ D : ℕ, HeightBound (fun a : Powers ι D => powerProduct x _ a) (D * H) := by
   have hx' (i : ι) : ∃ (B : ℝ), 0 ≤ B ∧ ∃ (p d : ℕ → ℤ), ∀ᶠ n in atTop,
       d n ≠ 0 ∧ (p n : ℚ) = d n * x i n ∧ ‖p n‖ ≤ scale B n ∧ ‖d n‖ ≤ scale B n :=
     linearHeight_iff_representatives.mp (hx i)
@@ -87,7 +80,7 @@ theorem height_monomials (hx : ∀ i, LinearHeight (x i)) :
   · intro a
     refine ⟨?_, (bound_monomial a (fun i => p i n) (fun i => d i n)
       (fun i => scale (B i) n) (fun i => (hn i).2.2)).trans (scale_box (B := B) n D)⟩
-    simp only [monomial, Finset.prod_apply, Pi.pow_apply]
+    simp only [powerProduct, Finset.prod_apply, Pi.pow_apply]
     exact clear_monomial a (fun i => x i n) (fun i => p i n) (fun i => d i n)
       (fun i => (hn i).2.1)
 
@@ -107,4 +100,4 @@ theorem HeightBound.growth {H : ℝ} (h : HeightBound x H) (i : ι) :
   rw [← norm_mul, he, Complex.norm_intCast, ← Int.norm_eq_abs]
   exact (hn.2.2 i).2
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

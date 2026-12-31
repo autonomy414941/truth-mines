@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open MahlerPeriods Core.Combinatorics.Words
+open Core.Combinatorics.Words
 
 variable {b i j n : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 

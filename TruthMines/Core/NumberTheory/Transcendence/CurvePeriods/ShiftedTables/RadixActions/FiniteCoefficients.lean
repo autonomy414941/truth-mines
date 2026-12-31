@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-!
@@ -15,7 +15,9 @@ number of multiplication steps in the transfer argument.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence IntermediateField
 
@@ -160,28 +162,4 @@ theorem finite_sup {A : I → IntermediateField ℚ ℂ}
     have := hf i
     infer_instance
 
-theorem common_field [Fintype I] (hy : ∀ i, FiniteRep (y i)) :
-    ∃ F : IntermediateField ℚ ℂ, Module.Finite ℚ F ∧ ∀ i, Representable (y i) F := by
-  classical
-  choose F hf h using hy
-  exact ⟨_, finite_sup hf Finset.univ, fun i => (h i).mono (Finset.le_sup (Finset.mem_univ _))⟩
-
-/-- A product estimate in the coefficient field suffices. That field
-need not contain all algebraic numbers. -/
-theorem finite_linearIndependent {E : Type} [Field E] [CharZero E] [Algebra E ℂ]
-    (hsub : ProductBound E) (h : ∀ i, y i ∈ finiteApproximationField)
-    (hy : LinearIndependent qbar y) : LinearIndependent E y := by
-  refine independent_adjoin (A := finiteRepresented) ?_ h hy
-  intro J _ z hz hz'
-  obtain ⟨F, hf, hF⟩ := common_field (y := z) hz
-  exact independent_of_finite_representable hsub hF hz'
-
-theorem finite_algebraicIndependent {E : Type} [Field E] [CharZero E] [Algebra E ℂ]
-    (hsub : ProductBound E) (h : ∀ i, y i ∈ finiteApproximationField)
-    (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent E y := by
-  rw [monomials_iff] at hy ⊢
-  exact finite_linearIndependent hsub
-    (fun n => finiteApproximationField.prod_mem fun i _ =>
-      finiteApproximationField.pow_mem (h i) (n i)) hy
-
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

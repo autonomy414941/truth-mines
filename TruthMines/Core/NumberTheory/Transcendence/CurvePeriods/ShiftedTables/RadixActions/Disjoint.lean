@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Representations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Representations
 public import Mathlib.FieldTheory.LinearDisjoint
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 
@@ -14,7 +14,9 @@ independence transfer for the resulting representable numbers.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Module Core.NumberTheory.Transcendence
 
@@ -77,4 +79,4 @@ theorem approximationField_linearDisjoint :
   exact b.linearIndependent.map' approximationField.val.toLinearMap
     (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

@@ -23,6 +23,8 @@ namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Core.NumberTheory.Transcendence MahlerPeriods Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling sampling_of_frequently)
 
 theorem fractionField_le [Sampling] : fractionField ≤ actionField := by
   apply IntermediateField.adjoin_le_iff.mpr

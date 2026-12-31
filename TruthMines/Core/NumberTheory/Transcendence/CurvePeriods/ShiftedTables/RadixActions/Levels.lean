@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Coordinates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Coordinates
 public import Mathlib.Algebra.Algebra.Operations
 
 /-!
@@ -18,7 +18,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -123,4 +125,4 @@ theorem truncate_level {H w : ℝ} {J : ℕ} {R : Submodule F (ℕ → ℂ)}
     rw [Submodule.mem_comap, LinearMap.restrictScalars_apply, sample_eq_zero.mpr hsmall]
     exact Submodule.zero_mem _
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

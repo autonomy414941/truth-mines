@@ -20,7 +20,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Filter MahlerPeriods Matrix Core.NumberTheory.Transcendence.CurvePeriods
+open Filter Matrix Core.NumberTheory.Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
 open scoped Topology
 
 def P (d : ℕ → ℤ) (i : ℕ) := (word d 0 i 1 0 : ℝ)

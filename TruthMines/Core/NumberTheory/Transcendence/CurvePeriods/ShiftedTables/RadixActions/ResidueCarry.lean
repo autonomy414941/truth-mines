@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ShiftSpace
 
 /-!
 # Carrying into small parameters
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 open Core.NumberTheory.Transcendence Filter Finset
 
@@ -110,4 +112,4 @@ theorem carry (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x)
   rw [carry_eq, ← sub_mul]
   simpa only [add_zero] using growth.mul he (residue_growth B (s + t))
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

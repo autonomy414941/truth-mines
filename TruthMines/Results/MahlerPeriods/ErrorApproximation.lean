@@ -19,6 +19,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 open Filter Finset Core.NumberTheory.Transcendence
 

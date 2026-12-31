@@ -16,7 +16,9 @@ noncomputable section
 namespace TruthMines.ContinuedFractions.TraceScale
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Filter MahlerPeriods Finset
+open Filter Finset
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 variable [Sampling] {κ : Type} [Fintype κ] {P : TraceScale} {f : κ → ℕ → ℕ}
     {r : ℕ} {a : Coeff κ} {s : ℕ → ℕ}

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Pencil
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Pencil
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.GaloisOrbit
 
 /-!
@@ -16,7 +16,7 @@ then contradicts rational independence.
 public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Module Core.NumberTheory.Transcendence
 
@@ -113,4 +113,4 @@ theorem rational_rank_increment {L : Type} [Field L] [Algebra ℚ L] [Algebra L 
   funext k
   simpa [Finset.sum_apply, Algebra.smul_def] using congrArg (algebraMap L ℂ) (congrFun hb k)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

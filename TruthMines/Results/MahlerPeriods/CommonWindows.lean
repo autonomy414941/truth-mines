@@ -16,6 +16,8 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le sampling_of_frequently)
 
 open Core.NumberTheory.Transcendence Filter Finset
 

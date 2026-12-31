@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open scoped Classical
 
 open Core.Combinatorics.Words

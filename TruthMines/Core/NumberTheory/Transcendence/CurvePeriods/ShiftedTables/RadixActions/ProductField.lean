@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
-public import TruthMines.Results.MahlerPeriods.ActionAlgebra
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ActionAlgebra
 
 /-!
 # Disjointness by transfer from a smaller field
@@ -15,7 +14,9 @@ hypotheses on the generators before algebraic extension.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -58,4 +59,4 @@ theorem ProductField.algebraic_of_approximation (hK : ProductField K) [Sampling]
     (ha : IsAlgebraic K z) (h : z ∈ finiteApproximationField) : z ∈ qbar := by
   exact hK.algebraic_of_action ha (finiteApproximationField_le_actionField h)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
