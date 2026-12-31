@@ -27,8 +27,7 @@ open Metric
 
 variable {ι : Type}
 
-export TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk (Regular Represents Companion)
-export TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace (adj fourth doubled)
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
 
 /-- The standard factors and Rankin products for separate fourth powers.
 All products of traces are pointwise. -/

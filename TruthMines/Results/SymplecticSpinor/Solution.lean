@@ -10,7 +10,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymplecticSpinor
 
-open Filter Topology Fourfold SymmetricTensor
+open Filter Topology TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk SymmetricTensor
 
 public theorem symplecticSpinor : Claim.symplecticSpinor := by
   intro ι m L μ a s₁ s₂ z f hm hL hsys h hh hh' hz

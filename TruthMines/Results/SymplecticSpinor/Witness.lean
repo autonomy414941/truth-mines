@@ -27,7 +27,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymplecticSpinor.Witness
 
-open Fourfold SymmetricTensor Metric Finset Real
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk SymmetricTensor Metric Finset Real
 
 variable {q : ℕ}
 

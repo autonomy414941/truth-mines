@@ -23,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.Results.Fourfold.Examples
 
-open Metric
+open Metric TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
 
 def target (w : ℂ) := w + 5
 

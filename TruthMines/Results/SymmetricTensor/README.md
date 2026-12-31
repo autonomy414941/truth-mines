@@ -62,7 +62,7 @@ large and the second side has a nonalgebraic input.
   uniformly in $m$. Even this weaker count suffices.
 * `Weights` and `Margin` bound the weighted terms and prove a strict
   contradiction for every positive average obeying the required bounds.
-* `Sample` applies the disk bounds from `Fourfold.Remove`. Finite partial
+* `Sample` applies the shared Core `EulerHalfDisk` disk bounds. Finite partial
   sums give the positive averages simultaneously for all required
   characters. `Solution` sets the sampling point and assembles the proof.
 

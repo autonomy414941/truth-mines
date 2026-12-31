@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SymmetricTensor.Statement
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
 
 /-!
 # Zero exclusion for symmetric powers and Maaß adjoints against symplectic spinor lifts
@@ -27,7 +28,7 @@ envelope `4 (3 - 2 w) Q ≤ 27` (ratio `9/4 = 2.25`), which strictly exceeds the
 uniformly across all `m ≥ 1` using `a⁶` and a six-character square.
 
 We use the disk coordinate `w = 200 (s - 1)` and pole-cleared representations
-from `TruthMines.Results.Fourfold`.
+from the shared Core Euler-half-disk estimates.
 
 * `Claim.symplecticSpinor` covers all symmetric-power degrees `m ≥ 1`
   (including `m = 1`, Furusawa's degree-eight `GL₂ × GSp₄` spinor
@@ -45,7 +46,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymplecticSpinor
 
-open Fourfold SymmetricTensor
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk SymmetricTensor
 
 variable {ι : Type}
 

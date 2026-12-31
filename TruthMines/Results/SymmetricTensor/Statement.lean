@@ -10,7 +10,7 @@ Theorem 1.1 and Corollary 1.2 (arXiv:2404.06482v2), and Thorner–Zhao,
 arXiv:2601.04189v1, Theorem 1.3.
 
 Use the disk coordinate w = 200 (s - 1). The functions in
-'Fourfold.Represents' are pole-cleared. Only the right open half
+'EulerHalfDisk.Represents' are pole-cleared. Only the right open half
 of the disk is required to be free of zeros.
 -/
 

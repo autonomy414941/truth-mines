@@ -131,7 +131,7 @@ Euler factor is $1$, matching $z_{(v,k)} = 0$ in `SpinorSystem` and
 $\lambda_{(v,k)} = 0$ in `AdjointSystem`.
 
 To establish the uniform relative disk bound
-$\sup_{|w - 1| \le 12} |f(w)| \le e^B |f(1)|$ (`Fourfold.BoundedAt 1 12 B f`) for
+$\sup_{|w - 1| \le 12} |f(w)| \le e^B |f(1)|$ (the growth conjunct of `EulerHalfDisk.Regular B f`) for
 $f(w) = w^r L^{\mathcal{S}}(1 + w/200, D_0)$ (where $D_0$ has degree $K$ and is
 entire except for a pole of order $r \in \{0, 1\}$ at $s = 1$), we follow the
 two-step argument of [papers/symmetric-tensor/main.tex, §4](../../../papers/symmetric-tensor/main.tex):
@@ -217,7 +217,7 @@ Applying steps 1 and 2 to the two systems gives the stated budgets:
   by Bushnell–Henniart conductor bounds, and diagonal upper bounds
   $\log L^{\mathcal{S}}(s_0, \sigma \times \widetilde{\sigma}) \ll_F \log(e C_\pi C_\Sigma)$
   for $\sigma \in \{\mathbf{1}, \rho_1, \rho_2, \Sigma, W_5\}$, so steps 1 and 2
-  establish `Fourfold.BoundedAt 1 12 L f` for all nine functions with an
+  establish the growth conjunct of `EulerHalfDisk.Regular L f` for all nine functions with an
   effective logarithmic budget
   $$
   L = C'_F \log\bigl(e C_\pi C_\Sigma C_\chi (3 + |t|)^{[F:\mathbb{Q}]}\bigr)

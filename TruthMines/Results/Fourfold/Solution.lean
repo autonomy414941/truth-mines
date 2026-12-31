@@ -7,6 +7,8 @@ import TruthMines.Results.Fourfold.Costs
 
 namespace TruthMines.Results.Fourfold
 
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk
+
 public theorem fourfold : Claim.fourfold := by
   intro ι L m x z f hL hs h hh hh' hz
   obtain ⟨hm,hx,hp,hf,h₁,ha,haa,hs⟩ := hs

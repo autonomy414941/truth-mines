@@ -26,7 +26,7 @@ In the disk coordinate `w = 200(s - 1)` with disk growth parameter `L ≥ 1`, ev
 2. **Two-form `GL₂ × Sym⁵` and `Sym² × Sym⁵` (`StandardFifth.lean`, `AdjointFifth.lean`)**:
    - `StandardFifth.lean` gives an exact 25-square rational `LDLᵀ` decomposition on `u = √x₀ ≥ 0, v = ±√x₁ ∈ ℝ` using `MixedTensor.BaseSystem` (`n = 2`) alone (requiring neither `eighthQuot` nor fourth-power separation), with exact pole weight `9692933 / 10000000 < 1`.
    - `AdjointFifth.lean` gives an exact 21-square Positivstellensatz certificate `(1 + x₀ + v²) P(x₀, v) ≥ 0` on `TakedaBase` when `D₀(4) ≠ D₁(4)` (exact pole weight `15671 / 16000 < 1`), together with an exact 5-square univariate certificate on `x₀ = x₁ = v²` under `CoincidentPair (x 0) (x 1)` (exact pole weight `81627 / 100000 < 1`, reducing identically to `1/20 > 0` on the conjugate-icosahedral branch `x₀ + x₁ = 3, x₀ x₁ = 1`).
-   - All certificates feed directly into `Fourfold.Means.{companion_bound, target_bound, Bound.reject}` at `u = 1 / (10^8 * L)`.
+   - All certificates feed directly into `EulerHalfDisk.{companion_bound, target_bound, Bound.reject}` at `u = 1 / (10^8 * L)`.
    - `Witness.lean` reuses `MixedTensor.WitnessQuadrature` directly via `eighthQuot = fourth² - (adj - 1) * fourth`, verifying non-vacuity across all three branches of `SixthSystem` and both fourth-power branches of `StandardFifthSystem` and `AdjointFifthSystem`.
 
 ## Translating to automorphic inputs (analytic justification, not additional Lean output)

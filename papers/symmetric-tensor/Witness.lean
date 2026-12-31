@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymmetricTensor.Quadrature
 
-open Fourfold Metric Finset Real
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk Metric Finset Real
 
 variable {q : ℕ}
 
