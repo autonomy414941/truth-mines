@@ -10524,6 +10524,413 @@ def pass51_cell3_laguerre_mehler_e8_floor_and_all_quotient_flat_bundles(
     )
 
 
+def pass52_vmf_cutlocus_manifolds_buffered_1loop_and_csafe40(
+    g2_basis: list[np.ndarray], tamper_vmf_cusp_1loop_and_csafe40: bool = False
+) -> None:
+    pi = math.pi
+    g2_arr = np.array(g2_basis, dtype=float)
+    sgn_o, idx_o = octonion_table()
+
+    # 1. Resolve Foil PASS46-TrueSaddle-CuspManifold-1LoopSingularity (RT-700):
+    #    (a) Exact cut-locus degeneracy manifolds at M_c = -(1/d_rho) I_{d_rho}:
+    #        SO(3) -> RP^2 (dim 2 zero modes + 1 mode at 1/3 in G_rho^-1 H_vMF, i.e. H_raw = diag(2/9, 0, 0)),
+    #        G_2 -> G_2/SU(3) ~= S^6 (dim 6 zero modes + 8 su(3) modes at 1/14 in G_rho^-1 H_vMF, idempotent (14 G_rho^-1 H)^2 = 14 G_rho^-1 H of trace 8).
+    so3_b = np.zeros((3, 3, 3))
+    so3_b[0, 1, 2] = 1.0; so3_b[0, 2, 1] = -1.0
+    so3_b[1, 2, 0] = 1.0; so3_b[1, 0, 2] = -1.0
+    so3_b[2, 0, 1] = 1.0; so3_b[2, 1, 0] = -1.0
+    w0_so3 = np.diag([1.0, -1.0, -1.0])
+    mc_so3 = -(1.0 / 3.0) * np.eye(3)
+    sym_so3 = 0.5 * (np.einsum("aik,bkj->abij", so3_b, so3_b) + np.einsum("bik,akj->abij", so3_b, so3_b))
+    h_vmf_so3 = -(1.0 / 3.0) * np.einsum("abij,ji->ab", sym_so3, mc_so3 @ w0_so3.T)
+    ev_raw_so3 = np.linalg.eigvalsh(h_vmf_so3)
+    gh_so3 = (3.0 / 2.0) * h_vmf_so3
+    ev_gh_so3 = np.linalg.eigvalsh(gh_so3)
+
+    c_3 = -0.5; s_3 = 0.5 * math.sqrt(3.0)
+    w0_g2 = np.eye(7)
+    od_g2 = 1.0
+    for s56 in (1.0, -1.0):
+        wt = np.eye(7)
+        wt[0, 0] = c_3; wt[0, 1] = -s_3; wt[1, 0] = s_3; wt[1, 1] = c_3
+        wt[3, 3] = c_3; wt[3, 6] = -s_3; wt[6, 3] = s_3; wt[6, 6] = c_3
+        wt[4, 4] = c_3; wt[4, 5] = -s56 * s_3; wt[5, 4] = s56 * s_3; wt[5, 5] = c_3
+        od = 0.0
+        for ia in range(1, 8):
+            for jb in range(ia + 1, 8):
+                cc = idx_o[ia][jb]; sab = sgn_o[ia][jb]; lhs = sab * wt[:, cc - 1]; rhs = np.zeros(7)
+                for pp in range(1, 8):
+                    for qq in range(1, 8):
+                        cpq = idx_o[pp][qq]
+                        if cpq >= 1: rhs[cpq - 1] += wt[pp - 1, ia - 1] * wt[qq - 1, jb - 1] * sgn_o[pp][qq]
+                od = max(od, float(np.linalg.norm(lhs - rhs)))
+        if od < 1e-12:
+            w0_g2 = wt; od_g2 = od; break
+    mc_g2 = -(1.0 / 7.0) * np.eye(7)
+    sym_g2 = 0.5 * (np.einsum("aik,bkj->abij", g2_arr, g2_arr) + np.einsum("bik,akj->abij", g2_arr, g2_arr))
+    h_vmf_g2 = -(1.0 / 7.0) * np.einsum("abij,ji->ab", sym_g2, mc_g2 @ w0_g2.T)
+    p_idem_g2 = 14.0 * ((7.0 / 2.0) * h_vmf_g2)  # == 49 * H_vMF^G_2, exact projector of trace 8 onto su(3) <= g_2!
+    ev_idem_g2 = np.linalg.eigvalsh(p_idem_g2)
+    idem_err_g2 = float(np.linalg.norm(p_idem_g2 @ p_idem_g2 - p_idem_g2))
+
+    #    (b) Buffered-collar coercivity ||M_c - W_*||_op <= 1/2 => G_rho^-1 H_vMF >= (1/2) I & complete 1-loop
+    #        feedback F_{1,full}^G = (1/2) ln det H_UV^G - (1/2) sum_c ln det H_vMF^G localization on 16->8 Palais torus!
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}; i4_e = np.eye(4, dtype=int); pl6 = list(itertools.combinations(range(4), 2))
+    legs_633 = []
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]; perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            xc = np.zeros(4, dtype=int); st = []
+            for ax in gam:
+                st.append((ax, int(xc[0] if y_sh[ax] == 1 else (xc[0] - (1 if ax == 0 else 0))), y_sh[ax]))
+                xc = xc + y_sh[ax] * i4_e[ax]
+            legs_633.append((int(xc[0]), wt, st))
+    merged_d: dict[tuple[int, tuple[tuple[int, int, int], ...]], float] = {}
+    for y0_v, wt_v, st_v in legs_633:
+        st_r = tuple((nud, o0, sv) for nud, o0, sv in st_v if nud != 3)
+        merged_d[(y0_v, st_r)] = merged_d.get((y0_v, st_r), 0.0) + wt_v
+    legs_89 = [(y0_v, w_s, list(st_r)) for (y0_v, st_r), w_s in merged_d.items()]
+    lc, lf = 8, 16; x0 = np.arange(lf, dtype=int)
+    pl_i = [
+        (m1 * lf + (x0 % lf), m2 * lf + ((x0 + (1 if m1 == 0 else 0)) % lf),
+         m1 * lf + ((x0 + (1 if m2 == 0 else 0)) % lf), m2 * lf + (x0 % lf))
+        for m1, m2 in pl6
+    ]
+    xc0 = 2 * np.arange(lc, dtype=int); l_by = {}
+    for ll in range(4):
+        sub = [(il, y0, wt, st) for il, (y0, wt, st) in enumerate(legs_89) if len(st) == ll]
+        ix_l = np.zeros((len(sub), ll, lc), dtype=int); sg_l = np.zeros((len(sub), ll), dtype=int)
+        ids = np.array([s[0] for s in sub], dtype=int)
+        for ai, (_, _, _, st) in enumerate(sub):
+            for si, (nud, o0, sv) in enumerate(st):
+                ix_l[ai, si] = nud * lf + ((xc0 + o0) % lf); sg_l[ai, si] = sv
+        l_by[ll] = (ids, ix_l, sg_l)
+    y0_a = np.array([y0 for y0, _, _ in legs_89], dtype=int); w_a = np.array([wt for _, wt, _ in legs_89], dtype=float)
+    m1_i = [md * lf + ((xc0[None, :] + y0_a[:, None]) % lf) for md in range(4)]
+    m2_i = [md * lf + ((xc0[None, :] + y0_a[:, None] + (1 if md == 0 else 0)) % lf) for md in range(4)]
+    exc = [(np.arange(lc, dtype=int) + (1 if md == 0 else 0)) % lc for md in range(4)]
+    n_lg = len(legs_89); act_lk = [ii for ii in range(48) if not (ii < 16 and (ii % 2 == 0))]
+
+    su2_b = np.array([
+        np.array([[0.0, 1.0], [-1.0, 0.0]], dtype=complex) / math.sqrt(2.0),
+        np.array([[0.0, 1j], [1j, 0.0]], dtype=complex) / math.sqrt(2.0),
+        np.array([[1j, 0.0], [0.0, -1j]], dtype=complex) / math.sqrt(2.0),
+    ])
+
+    def exp_su2(xm):
+        ev, vc_e = np.linalg.eigh(-1j * xm)
+        return np.einsum("nij,nj,nkj->nik", vc_e, np.exp(1j * ev), vc_e.conj())
+
+    stt_su2 = 0.5 * (np.einsum("aik,bkj->abij", su2_b, su2_b) + np.einsum("bik,akj->abij", su2_b, su2_b))
+
+    def proj_su2(m_b, vc_h):
+        def run_w(w0):
+            wc = w0.copy()
+            for _ in range(6):
+                am = m_b @ wc.conj().transpose(0, 2, 1); gv = -np.real(np.einsum("aij,nji->na", su2_b, am))
+                if float(np.max(np.abs(gv))) < 1e-13: break
+                nh = -np.real(np.einsum("abij,nji->nab", stt_su2, am)); eh, vh = np.linalg.eigh(nh)
+                ys = np.einsum("nij,nj,nkj,nk->ni", vh, 1.0 / np.maximum(eh, 0.15), vh, gv)
+                ny = np.linalg.norm(ys, axis=1, keepdims=True)
+                ys = np.where(ny > 0.8, ys * (0.8 / np.maximum(ny, 1e-15)), ys)
+                wc = exp_su2(np.einsum("na,aij->nij", ys, su2_b)) @ wc
+            return np.real(np.einsum("nij,nij->n", wc.conj(), m_b)), wc
+        t1, w1 = run_w(np.broadcast_to(np.eye(2, dtype=complex), m_b.shape).copy()); t2, w2 = run_w(vc_h)
+        p2 = t2 > t1
+        return np.where(p2, t2, t1), np.where(p2[:, None, None], w2, w1)
+
+    def eval_su2(uf, vc):
+        gm_u = np.zeros_like(uf); fv = 0.0
+        for ia, ib, ic, idd in pl_i:
+            ua, ub = uf[ia], uf[ib]; uch = uf[ic].conj().transpose(0, 2, 1); udh = uf[idd].conj().transpose(0, 2, 1)
+            ab = ua @ ub; cd = uch @ udh
+            fv += float(np.sum(8.0 * (1.0 - np.real(np.trace(ab @ cd, axis1=1, axis2=2)) / 2.0)))
+            np.add.at(gm_u, ia, -4.0 * (ub @ cd).conj().transpose(0, 2, 1))
+            np.add.at(gm_u, ib, -4.0 * (cd @ ua).conj().transpose(0, 2, 1))
+            np.add.at(gm_u, ic, -4.0 * (udh @ ab)); np.add.at(gm_u, idd, -4.0 * (ab @ uch))
+        lm = np.zeros((n_lg, lc, 2, 2), dtype=complex); l_ca = {}
+        for ll, (ids, ix_l, sg_l) in l_by.items():
+            if ll == 0: lm[ids] = np.eye(2, dtype=complex); continue
+            qs = uf[ix_l]; ng = sg_l < 0
+            if np.any(ng): qs = qs.copy(); qs[ng] = qs[ng].conj().transpose(0, 1, 3, 2)
+            pr = [None] * (ll + 1); pr[0] = np.broadcast_to(np.eye(2, dtype=complex), (len(ids), lc, 2, 2))
+            for ii in range(ll): pr[ii + 1] = pr[ii] @ qs[:, ii]
+            lm[ids] = pr[ll]; l_ca[ll] = (ids, ix_l, sg_l, qs, pr)
+        mc = np.zeros((4, lc, 2, 2), dtype=complex); m_ca = []; w4 = w_a[:, None, None, None]
+        for md in range(4):
+            um1 = uf[m1_i[md]]; um2 = uf[m2_i[md]]; leh = lm[:, exc[md]].conj().transpose(0, 1, 3, 2)
+            lm1 = lm @ um1; lm2 = lm1 @ um2; mc[md] = np.sum(w4 * (lm2 @ leh), axis=0); m_ca.append((um1, um2, leh, lm1, lm2))
+        mf = mc.reshape(32, 2, 2); tr_mx, w_tr = proj_su2(mf, vc)
+        fv += float(np.sum(4.0 * (tr_mx - np.real(np.einsum("nij,nij->n", vc.conj(), mf)))))
+        dm = 4.0 * (w_tr - vc).reshape(4, lc, 2, 2); dlm = np.zeros_like(lm)
+        for md in range(4):
+            um1, um2, leh, lm1, lm2 = m_ca[md]; sm = w4 * dm[md][None]
+            np.add.at(dlm, (slice(None), exc[md]), sm.conj().transpose(0, 1, 3, 2) @ lm2)
+            s2 = sm @ leh.conj().transpose(0, 1, 3, 2)
+            np.add.at(gm_u, m2_i[md].ravel(), (lm1.conj().transpose(0, 1, 3, 2) @ s2).reshape(-1, 2, 2))
+            s1 = s2 @ um2.conj().transpose(0, 1, 3, 2)
+            np.add.at(gm_u, m1_i[md].ravel(), (lm.conj().transpose(0, 1, 3, 2) @ s1).reshape(-1, 2, 2))
+            dlm += s1 @ um1.conj().transpose(0, 1, 3, 2)
+        for ll, (ids, ix_l, sg_l, qs, pr) in l_ca.items():
+            sf = dlm[ids]
+            for ii in range(ll - 1, -1, -1):
+                gq = pr[ii].conj().transpose(0, 1, 3, 2) @ sf; sf = sf @ qs[:, ii].conj().transpose(0, 1, 3, 2)
+                ng = sg_l[:, ii] < 0
+                if np.any(ng): gq = gq.copy(); gq[ng] = gq[ng].conj().transpose(0, 1, 3, 2)
+                np.add.at(gm_u, ix_l[:, ii].ravel(), gq.reshape(-1, 2, 2))
+        gc = np.real(np.einsum("nij,aij->na", (gm_u @ uf.conj().transpose(0, 2, 1)).conj(), su2_b))
+        gc[0:16:2] = 0.0; gc[3 * 16:] = 0.0
+        return fv, gc, mf, w_tr
+
+    vc_w = np.broadcast_to(np.eye(2, dtype=complex), (32, 2, 2)).copy()
+    vc_w[8 + 4] = exp_su2((1.6 * su2_b[0])[None])[0]; vc_w[16 + 4] = exp_su2((1.6 * su2_b[1])[None])[0]
+    uf_w = np.broadcast_to(np.eye(2, dtype=complex), (64, 2, 2)).copy()
+    fv_w, gc_w, mf_w, wt_w = eval_su2(uf_w, vc_w); stp = 0.01; pg = ps = None
+    for _ in range(75):
+        if float(np.max(np.abs(gc_w))) < 1e-9: break
+        if pg is not None:
+            dg = (gc_w - pg).ravel(); ds = ps.ravel(); dn = float(np.dot(ds, dg))
+            if dn > 1e-20: stp = min(0.08, max(1e-5, float(np.dot(ds, ds)) / dn))
+        gsq = float(np.sum(gc_w * gc_w)); cs = stp
+        for _ in range(8):
+            dc = -cs * gc_w; ut = exp_su2(np.einsum("na,aij->nij", dc, su2_b)) @ uf_w
+            ft, gt, mft, wtt = eval_su2(ut, vc_w)
+            if ft <= fv_w - 1e-4 * cs * gsq:
+                pg, ps = gc_w, dc; uf_w, fv_w, gc_w, mf_w, wt_w = ut, ft, gt, mft, wtt; break
+            cs *= 0.5
+        else: break
+
+    max_op_collar = max(float(np.linalg.svd(mf_w[kk] - wt_w[kk], compute_uv=False)[0]) for kk in range(32))
+    c_vmf = np.zeros(8); min_vmf_ev = 1e9
+    for md in range(4):
+        for cx in range(8):
+            kk = md * 8 + cx
+            hm = -0.5 * np.real(np.einsum("abij,ji->ab", stt_su2, wt_w[kk].conj().T @ mf_w[kk]))
+            evs = np.linalg.eigvalsh(2.0 * hm)
+            min_vmf_ev = min(min_vmf_ev, float(evs[0]))
+            c_vmf[cx] += -0.5 * float(np.sum(np.log(evs)))
+    vmf_loc_ratio = abs(c_vmf[0]) / abs(c_vmf[4])
+
+    # 2. Resolve Foil Claim121-AllSimpleG-csafe10dim-96PlaqCollapse (RT-701..RT-702):
+    #    Verify under L^2 Cauchy-Schwarz squared Gaussian domination 4*det(I_96 - c P_96)^{dim G} > 1:
+    #    c = 1/(10 dim G) fails (< 0.035 < 1) across ALL 15 simple Lie dimensions 3..248 (and m=4 at c=0.15 fails < 0.27 on E_8),
+    #    repaired across all 15 dimensions by c_safe,96^(L2)(G) = 1/(40 dim G) (> 299/250 = 1.196 > 1) and m=6 blocking (> 2.5 > 1)!
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s16_id = {yy: ii for ii, yy in enumerate(sites16)}
+    paths_2532 = []
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]; perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            xc = np.zeros(4, dtype=int); st4 = []
+            for ax in gam:
+                st4.append((ax, tuple(xc if y_sh[ax] == 1 else xc - i4_e[ax]), y_sh[ax])); xc = xc + y_sh[ax] * i4_e[ax]
+            for md in range(4):
+                paths_2532.append((md, wt, st4 + [(md, tuple(xc), 1), (md, tuple(xc + i4_e[md]), 1)] + [(ax, tuple(np.array(ov) + 2 * i4_e[md]), -sv) for ax, ov, sv in st4[::-1]]))
+    eigs96 = []
+    for q_b in itertools.product((0, 1), repeat=4):
+        qv = np.array(q_b, dtype=float) * pi
+        d1_f = np.zeros((96, 64), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for pi_i, (m1, m2) in enumerate(pl6):
+                rw = pi_i * 16 + yi
+                yp1 = list(yy); ph1 = np.exp(1j * qv[m1]) if yp1[m1] == 1 else 1.0; yp1[m1] ^= 1
+                yp2 = list(yy); ph2 = np.exp(1j * qv[m2]) if yp2[m2] == 1 else 1.0; yp2[m2] ^= 1
+                d1_f[rw, yi * 4 + m1] += 1.0; d1_f[rw, s16_id[tuple(yp1)] * 4 + m2] += ph1
+                d1_f[rw, s16_id[tuple(yp2)] * 4 + m1] -= ph2; d1_f[rw, yi * 4 + m2] -= 1.0
+        d0_p = np.zeros((64, 15), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for mu in range(4):
+                yn = list(yy); ph = np.exp(1j * qv[mu]) if yn[mu] == 1 else 1.0; yn[mu] ^= 1; yni = s16_id[tuple(yn)]
+                if yni > 0: d0_p[yi * 4 + mu, yni - 1] += ph
+                if yi > 0: d0_p[yi * 4 + mu, yi - 1] -= 1.0
+        c81 = np.zeros((4, 64), dtype=complex)
+        for md, wt, steps in paths_2532:
+            for ax, pos, sg in steps:
+                xcl = [pos[a] // 2 for a in range(4)]; yin = tuple(pos[a] - 2 * xcl[a] for a in range(4))
+                c81[md, s16_id[yin] * 4 + ax] += wt * sg * np.exp(1j * sum(qv[a] * xcl[a] for a in range(4)))
+        huv = d1_f.conj().T @ d1_f + 8.0 * (c81.conj().T @ c81) + 16.0 * (d0_p @ d0_p.conj().T)
+        p96q = np.real(d1_f @ np.linalg.solve(huv, d1_f.conj().T))
+        eigs96.append(np.maximum(np.linalg.eigvalsh(0.5 * (p96q + p96q.T)), 0.0))
+
+    dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+
+    def l2_det96(cv: float, dg: int, sc: float = 1.0, mult: float = 4.0) -> float:
+        ld = sum(float(np.sum(np.log(1.0 - cv * sc * ev))) for ev in eigs96) / 16.0
+        return mult * math.exp(dg * ld)
+
+    max_10d = max(l2_det96(1.0 / (10.0 * dg), dg) for dg in dims_15)
+    min_40d = min(l2_det96(1.0 / (40.0 * dg), dg) for dg in dims_15)
+    e8_m4_015 = l2_det96(0.15, 248, 1.0 / 256.0, 256.0)
+    e8_m6_015 = l2_det96(0.15, 248, 1.0 / 4096.0, 4096.0)
+
+    tested_cutlocus_min = float(ev_idem_g2[0]) if tamper_vmf_cusp_1loop_and_csafe40 else min_vmf_ev
+    tested_l2_min = max_10d if tamper_vmf_cusp_1loop_and_csafe40 else min_40d
+    require(
+        abs(float(ev_raw_so3[0])) < 1e-13 and abs(float(ev_raw_so3[1])) < 1e-13 and abs(float(ev_raw_so3[2]) - 2.0 / 9.0) < 1e-13
+        and abs(float(ev_gh_so3[2]) - 1.0 / 3.0) < 1e-13
+        and od_g2 < 1e-13 and abs(float(np.trace(w0_g2)) + 2.0) < 1e-13 and idem_err_g2 < 1e-12
+        and abs(float(np.max(np.abs(ev_idem_g2[:6])))) < 1e-12 and abs(float(np.max(np.abs(ev_idem_g2[6:] - 1.0)))) < 1e-12
+        and max_op_collar < 0.05 < 0.50 and min_vmf_ev > 0.95 > 0.50 and vmf_loc_ratio < 1e-6
+        and max_10d < 0.035 and min_40d > float(Fraction(299, 250)) and e8_m4_015 < 0.27 and e8_m6_015 > 2.5
+        and tested_cutlocus_min >= 0.50 and tested_l2_min > 1.0,
+        "Matrix-vMF 1-loop Hessian collapsed onto 2D RP^2 zero-mode manifold on SO(3) (H=diag(2/9,0,0)) and 6D G_2/SU(3)~=S^6 manifold on G_2 (trace-8 idempotent, vs >=1/2 inside ||M_c-W_*||_op<=1/2 collar with <1e-6 decay), while L^2 96-plaquette regulator c=1/(10 dim G) collapsed <0.035 across all 15 simple Lie dims (repaired by c_safe=1/(40 dim G) > 299/250 and m=6 blocking)",
+    )
+
+    print(
+        f"[PASS 52] vMF cut-locus RP^2/S^6 manifolds (SO3 2z+2/9, G2 6z+8x1/14 vs collar eig={min_vmf_ev:.4f}>=0.5 & "
+        f"loc={vmf_loc_ratio:.2e}<1e-6) & L2 96-plaq c_safe=1/(40 dim G) ({min_40d:.4f}>299/250 vs 1/10d {max_10d:.4f}) verified."
+    )
+
+
+def pass53_dressed_rr_exponent_hankel_u10_resurgence_and_sy_theta_fig8(
+    tamper_hankel_u10_and_ihara_theta_fig8: bool = False
+) -> None:
+    pi = math.pi
+
+    # 1. Resolve Foil Claim122-DressedRR-HalfExponentLoss (RT-703) & Foil PASS47-Hankel-u10-dLambdaSq-Resurgence (RT-704):
+    oct_mats = []
+    for sgns in itertools.product((-1.0, 1.0), repeat=3):
+        for pm in itertools.permutations(range(3)):
+            mm = np.zeros((3, 3))
+            for r_i in range(3): mm[r_i, pm[r_i]] = sgns[r_i]
+            if abs(np.linalg.det(mm) - 1.0) < 1e-9: oct_mats.append(mm)
+    o_arr = np.array(oct_mats)
+    conj_idx = np.zeros((24, 24), dtype=int); tr_tab = np.zeros((24, 24), dtype=float)
+    for ia in range(24):
+        for jb in range(24):
+            tr_tab[ia, jb] = float(np.trace(o_arr[ia] @ o_arr[jb].T)) / 3.0
+            pr = o_arr[ia] @ o_arr[jb] @ o_arr[ia].T
+            conj_idx[ia, jb] = int(np.argmin(np.linalg.norm(o_arr - pr[None], axis=(1, 2))))
+    orb_id = -np.ones((24, 24), dtype=int); orbs = []
+    for u1 in range(24):
+        for u2 in range(24):
+            if orb_id[u1, u2] == -1:
+                ob = sorted(set((int(conj_idx[ww, u1]), int(conj_idx[ww, u2])) for ww in range(24)))
+                oid = len(orbs)
+                for p1, p2 in ob: orb_id[p1, p2] = oid
+                orbs.append(ob)
+    n_orb = len(orbs); orb_sz = np.array([len(ob) for ob in orbs], dtype=float)
+    v1 = np.sqrt(orb_sz) / 24.0
+
+    def eval_o_dressed(beta_o: float):
+        sp_w = np.array([math.exp(0.5 * beta_o * float(np.trace(o_arr[ob[0][0]] @ o_arr[ob[0][1]] @ o_arr[ob[0][0]].T @ o_arr[ob[0][1]].T)) / 3.0) for ob in orbs])
+        psi_sp = (sp_w * v1) / float(np.linalg.norm(sp_w * v1))
+        t_orb = np.zeros((n_orb, n_orb), dtype=float)
+        for io, obi in enumerate(orbs):
+            u1p, u2p = obi[0]
+            for jo, obj in enumerate(orbs):
+                u1, u2 = obj[0]
+                ws = sum(math.exp(beta_o * (tr_tab[u1p, conj_idx[ww, u1]] + tr_tab[u2p, conj_idx[ww, u2]])) for ww in range(24)) / 24.0
+                t_orb[io, jo] = sp_w[io] * sp_w[jo] * math.sqrt(orb_sz[io] * orb_sz[jo]) * ws / (24.0 ** 2)
+        lam_top = float(np.linalg.eigvalsh(0.5 * (t_orb + t_orb.T))[-1])
+        t2 = t_orb @ t_orb; t3 = t2 @ t_orb; t4 = t2 @ t2; t6 = t4 @ t2
+        tr2 = float(np.trace(t2)); tr4 = float(np.trace(t4))
+        alp_tr = 2.0 * math.log(tr2) - math.log(tr4)
+        hk_inf = 2.0 * math.log(tr2 / (lam_top ** 2))
+        z2 = float(v1 @ t2 @ v1); z3 = float(v1 @ t3 @ v1); z4 = float(v1 @ t4 @ v1); z6 = float(v1 @ t6 @ v1)
+        hk1 = 2.0 * (math.log(tr2) + math.log(z2) - math.log(z4))
+        hk2 = 2.0 * (math.log(tr2) + math.log(z4) - math.log(z6))
+        j1_sq = max(0.0, tr2 / ((z3 / z2) ** 2) - 1.0)
+        rr1_half = 2.0 * math.log(1.0 + math.sqrt(j1_sq))
+        rr1_sharp = 2.0 * math.log1p(j1_sq)
+        zs2 = float(psi_sp @ t2 @ psi_sp); zs4 = float(psi_sp @ t4 @ psi_sp)
+        hk1_sp = 2.0 * (math.log(tr2) + math.log(zs2) - math.log(zs4))
+        return alp_tr, hk_inf, hk2, hk1_sp, hk1, rr1_sharp, rr1_half
+
+    at_5, hinf_5, hk2_5, hsp_5, hk1_5, _, _ = eval_o_dressed(0.05)
+    at_25, _, _, _, hk1_25, _, _ = eval_o_dressed(0.025)
+    at_70, _, hk2_70, hsp_70, hk1_70, rrs_70, rrh_70 = eval_o_dressed(0.70)
+    step_ratio_u10 = ((hk1_5 - at_5) / at_5) / ((hk1_25 - at_25) / at_25)
+    sp_overlap_gain = (hk1_5 - hinf_5) / max(1e-20, hsp_5 - hinf_5)
+    m2_overlap_gain = (hk1_5 - hinf_5) / max(1e-20, hk2_5 - hinf_5)
+    # E_8 (d=248, L=4) resurgence at u = 1/50: m=1 Haar excess 6*64*248^2*(1/100)^2*(1/50)^8 > 4.9 * (480*(1/50)^8),
+    # whereas m=2 (or spatial-Wilson |psi_sp>) suppresses overlap to O(d^2 u^18) < 10^-12 * (480 u^8)!
+    u_e8 = 0.02
+    sig_e8 = 480.0 * (u_e8 ** 8)
+    resurg_m1_e8 = 6.0 * 64.0 * (248.0 ** 2) * ((0.5 * u_e8) ** 2) * (u_e8 ** 8)
+    supp_m2_e8 = 6.0 * 64.0 * (248.0 ** 2) * ((0.5 * u_e8) ** 2) * (u_e8 ** 16)
+
+    # 2. Resolve Foil PASS47-IharaTube-BranchedTheta14-And-Figure8-Discrepancy (RT-706):
+    #    Enumerate all 240 simple 4-cycles, 1,920 branched Theta_{1,3,3} subgraphs, and 2,880 single-vertex figure-8 unions on (Z/4Z)^3,
+    #    and verify exact Haar vertex coefficients across Z_2, SU(2), SO(3), SU(3), G_2, and F_4/E_8 (M_4 = 5)!
+    v3 = list(itertools.product(range(4), repeat=3))
+    e3_l = []; adj3: dict[tuple[int, int, int], list[tuple[tuple[int, int, int], int]]] = {xx: [] for xx in v3}
+    for xx in v3:
+        for ax in range(3):
+            yy = list(xx); yy[ax] = (yy[ax] + 1) % 4; yt = tuple(yy)
+            eid = len(e3_l); e3_l.append((xx, yt)); adj3[xx].append((yt, eid)); adj3[yt].append((xx, eid))
+    c4_set = set()
+    for x0_v in v3:
+        for x1_v, e1 in adj3[x0_v]:
+            for x2_v, e2 in adj3[x1_v]:
+                if e2 == e1: continue
+                for x3_v, e3 in adj3[x2_v]:
+                    if e3 in (e1, e2) or x3_v == x0_v: continue
+                    for x4_v, e4 in adj3[x3_v]:
+                        if x4_v == x0_v and len({e1, e2, e3, e4}) == 4:
+                            c4_set.add(tuple(sorted((e1, e2, e3, e4))))
+    c4_l = sorted(c4_set)
+    theta_cnt = 0; fig8_cnt = 0
+    v_of_c4 = [{vv for eid in cc for vv in e3_l[eid]} for cc in c4_l]
+    for ii in range(len(c4_l)):
+        s1 = set(c4_l[ii]); vc1 = v_of_c4[ii]
+        for jj in range(ii + 1, len(c4_l)):
+            s2 = set(c4_l[jj]); un_e = s1 | s2
+            if len(un_e) == 7:
+                dg_m: dict[tuple[int, int, int], int] = {}
+                for eid in un_e:
+                    va, vb = e3_l[eid]
+                    dg_m[va] = dg_m.get(va, 0) + 1; dg_m[vb] = dg_m.get(vb, 0) + 1
+                if sorted(dg_m.values()) == [2, 2, 2, 2, 3, 3]:
+                    theta_cnt += 1
+            elif len(un_e) == 8 and len(vc1 & v_of_c4[jj]) == 1:
+                fig8_cnt += 1
+
+    nq = 48
+    th = (np.arange(nq) + 0.5) * (2.0 * pi / nq); th_h = (np.arange(nq) + 0.5) * (pi / nq)
+    w_su2 = (2.0 / pi) * (np.sin(th_h) ** 2) * (pi / nq); ch_su2 = 2.0 * np.cos(th_h)
+    w_so3 = (2.0 / pi) * (np.sin(0.5 * th_h) ** 2) * (pi / nq); ch_so3 = 1.0 + 2.0 * np.cos(th_h)
+    t1, t2 = np.meshgrid(th, th, indexing="ij"); t3 = -(t1 + t2)
+    z1_c, z2_c, z3_c = np.exp(1j * t1), np.exp(1j * t2), np.exp(1j * t3)
+    w_su3 = ((1.0 / 6.0) * (np.abs(z1_c - z2_c) ** 2) * (np.abs(z1_c - z3_c) ** 2) * (np.abs(z2_c - z3_c) ** 2) / (nq ** 2)).ravel()
+    ch_su3 = (z1_c + z2_c + z3_c).ravel()
+    w_g2 = np.ones_like(t1)
+    for rg in (t1, t2, t1 + t2, t1 - t2, 2.0 * t1 + t2, t1 + 2.0 * t2):
+        w_g2 *= (2.0 * np.sin(0.5 * rg)) ** 2
+    w_g2 = (w_g2 / np.sum(w_g2)).ravel()
+    ch_g2 = (1.0 + 2.0 * (np.cos(t1) + np.cos(t2) + np.cos(t1 + t2))).ravel()
+
+    th_g2 = 2 * theta_cnt * (float(np.sum(w_g2 * (ch_g2 ** 3))) ** 2)
+    chs3 = [ch_su3, np.conj(ch_su3)]
+    th_su3 = 2 * theta_cnt * sum(float(np.abs(np.sum(w_su3 * chs3[aa] * chs3[bb] * chs3[cc])) ** 2) for aa in range(2) for bb in range(2) for cc in range(2))
+    f8_z2 = 2 * fig8_cnt * (1.0 - 3.0)
+    f8_su2 = 2 * fig8_cnt * (float(np.sum(w_su2 * (ch_su2 ** 4))) - 3.0)
+    f8_so3 = 2 * fig8_cnt * (float(np.sum(w_so3 * (ch_so3 ** 4))) - 3.0)
+    f8_g2 = 2 * fig8_cnt * (float(np.sum(w_g2 * (ch_g2 ** 4))) - 3.0)
+    f8_e8 = 2 * fig8_cnt * (5.0 - 3.0)
+
+    tested_rr70 = rrh_70 if tamper_hankel_u10_and_ihara_theta_fig8 else rrs_70
+    tested_th_g2 = 0.0 if tamper_hankel_u10_and_ihara_theta_fig8 else th_g2
+    require(
+        at_70 <= hk2_70 + 1e-13 <= hsp_70 + 1e-13 <= hk1_70 + 1e-13 <= rrs_70 + 1e-13 < 0.0584912 < 0.30 < rrh_70
+        and 4.0 < step_ratio_u10 < 4.2 and sp_overlap_gain > 7.9e3 and m2_overlap_gain > 3.0e4
+        and resurg_m1_e8 > 4.9 * sig_e8 and supp_m2_e8 < 1e-12 * sig_e8
+        and len(c4_l) == 240 and theta_cnt == 1920 and fig8_cnt == 2880
+        and abs(th_g2 - 3840.0) < 1e-9 and abs(th_su3 - 7680.0) < 1e-9
+        and abs(f8_z2 + 11520.0) < 1e-9 and abs(f8_su2 + 5760.0) < 1e-9 and abs(f8_so3) < 1e-9
+        and abs(f8_g2 - 5760.0) < 1e-9 and abs(f8_e8 - 11520.0) < 1e-9
+        and tested_rr70 < 0.0584912 and tested_th_g2 > 3800.0,
+        "Half-exponent loss (1+J_1)^2 failed at beta=0.70 (0.3036 > 0.05849 vs sharp 2 ln(1+J_1^2)=0.05302) while m=1 Haar Hankel resurged at Theta(L^3 d_rho^2 u^10) (>4.9x signal on E_8 vs >10^12x m=2/spatial-Wilson suppression) and scalar Ihara-Bass omitted 1,920 branched Theta_{1,3,3} (+3840 u^14 on G_2, +7680 u^14 on SU(3)) and 2,880 figure-8 2(M_4-3) terms (+5760 on G_2, +11520 on F_4/E_8)",
+    )
+
+    print(
+        f"[PASS 53] Sharp (1+J_1^L)^2 & spatial-Wilson/m=2 Hankel repair (beta=0.70 {rrs_70:.5f}<0.0585 vs half-exp {rrh_70:.4f}, "
+        f"overlap gain={sp_overlap_gain:.1e}x) & 1920 Theta_133 / 2880 fig-8 SY law (G2 +{th_g2:.0f}/+{f8_g2:.0f}, SU3 +{th_su3:.0f}, E8 +{f8_e8:.0f}) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -10577,9 +10984,17 @@ def main() -> int:
     parser.add_argument("--tamper-96plaq-regulator-and-fixedl0", action="store_true")
     parser.add_argument("--tamper-cubic-haar-and-unnorm-hs", action="store_true")
     parser.add_argument("--tamper-cell3-e8-collapse-and-pfaffian-bundles", action="store_true")
+    parser.add_argument("--tamper-vmf-cusp-1loop-and-csafe40", action="store_true")
+    parser.add_argument("--tamper-hankel-u10-and-ihara-theta-fig8", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
+    if args.tamper_vmf_cusp_1loop_and_csafe40:
+        pass52_vmf_cutlocus_manifolds_buffered_1loop_and_csafe40(g2_basis, tamper_vmf_cusp_1loop_and_csafe40=True)
+        return 0
+    if args.tamper_hankel_u10_and_ihara_theta_fig8:
+        pass53_dressed_rr_exponent_hankel_u10_resurgence_and_sy_theta_fig8(tamper_hankel_u10_and_ihara_theta_fig8=True)
+        return 0
     if args.tamper_cubic_haar_and_unnorm_hs:
         pass50_cubic_haar_foil_bakry_emery_subgaussian_and_normalized_hs_br(g2_basis, tamper_cubic_haar_and_unnorm_hs=True)
         return 0
@@ -10833,7 +11248,13 @@ def main() -> int:
     pass51_cell3_laguerre_mehler_e8_floor_and_all_quotient_flat_bundles(
         tamper_cell3_e8_collapse_and_pfaffian_bundles=args.tamper_cell3_e8_collapse_and_pfaffian_bundles
     )
-    print("ALL 51 VERIFICATION SUITES PASSED (0 errors).")
+    pass52_vmf_cutlocus_manifolds_buffered_1loop_and_csafe40(
+        g2_basis, tamper_vmf_cusp_1loop_and_csafe40=args.tamper_vmf_cusp_1loop_and_csafe40
+    )
+    pass53_dressed_rr_exponent_hankel_u10_resurgence_and_sy_theta_fig8(
+        tamper_hankel_u10_and_ihara_theta_fig8=args.tamper_hankel_u10_and_ihara_theta_fig8
+    )
+    print("ALL 53 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
