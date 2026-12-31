@@ -14,7 +14,7 @@ including auxiliary copies on both sides. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.StrictCircle
 
 variable {n a b p q : ℕ}

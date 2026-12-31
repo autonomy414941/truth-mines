@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Statement
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 
 /-!
 # The graph spectrum in the distinguishability convention
@@ -15,9 +15,16 @@ See de Boer, Buys and Zuiddam (arXiv:2404.16763), §§2 and 4.
 
 open scoped Cardinal Classical
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace Graph
+
+/-- The bundled induced graph, using Mathlib's native restriction. -/
+def induced (G : Graph) (S : Set G.V) : Graph :=
+  ⟨S, G.D.induce S⟩
+
+theorem induced_maps (G : Graph) (S : Set G.V) : (G.induced S).Maps G :=
+  ⟨Subtype.val, fun _ _ h => h⟩
 
 theorem Maps.refl (G : Graph) : G.Maps G := ⟨id, fun _ _ h => h⟩
 
@@ -96,4 +103,4 @@ theorem Spectral.finite {f : Graph → ℝ} (h : Spectral Graph.Eligible f) :
   add g k := h.add g.eligible k.eligible
   mul g k := h.mul g.eligible k.eligible
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

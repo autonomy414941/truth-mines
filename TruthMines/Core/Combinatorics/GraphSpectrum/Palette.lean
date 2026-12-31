@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Extension
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Extension
 public import Mathlib.Data.Finset.Sum
 public import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -19,7 +19,7 @@ infimum of palette size divided by multiplicity as our finite point.
 open Finset
 open scoped Classical
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {G H : Graph}
 
@@ -87,4 +87,4 @@ theorem frac_clique (n : ℕ) : frac (.clique n) = n := by
     apply (le_div_iff₀ (Nat.cast_pos.mpr P.pos)).mpr
     exact_mod_cast h
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

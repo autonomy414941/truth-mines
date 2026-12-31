@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Maximum
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Maximum
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
@@ -16,7 +16,7 @@ which there are finitely many even on an infinite alphabet.
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum Finset
+open TruthMines.Core.Combinatorics.GraphSpectrum Finset
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness

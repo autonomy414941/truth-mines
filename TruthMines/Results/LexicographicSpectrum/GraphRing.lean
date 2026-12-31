@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Powers
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
 public import TruthMines.Results.LexicographicSpectrum.Separate
 
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 /-!

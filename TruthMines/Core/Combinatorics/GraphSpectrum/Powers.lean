@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Palette
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Palette
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -16,7 +16,7 @@ ordinary colouring. Count lists missing some vertex by a union bound.
 open Finset
 open scoped Classical
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {G : Graph}
 
@@ -105,4 +105,4 @@ theorem hit [Fintype G.V] (P : Palette G) {t : ℕ}
 
 end Palette
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Maximum
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Maximum
 public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
