@@ -42,16 +42,16 @@ theorem periodic_cylinder_eq_zero {T:ℝ} (hT:0<T) {O:Set E4} (hO:IsOpen O)
     rw [←Measure.prod_restrict]
     exact hae
   have hzero:EqOn F (fun _=>0) A:=
-    MeasureTheory.eqOn_of_ae_eq he hc continuousOn_const hA
+    Measure.eqOn_of_ae_eq he hc continuousOn_const hA
   intro z hz
   let y:=proj4 z
   let q:=toIcoMod hT 0 (z 0)
   let n:=toIcoDiv hT 0 (z 0)
   have hq:q∈Ico 0 T:=toIcoMod_mem_Ico' hT _
-  have hq0:f (embed4 q y)=0:=hzero ⟨hq.1,hq.2.le,hz⟩
+  have hq0:f (embed4 q y)=0:=hzero (show (q,y)∈A from ⟨⟨hq.1,hq.2.le⟩,hz⟩)
   have hp:Function.Periodic (fun v=>f (embed4 v y)) T:=fun v=>hper v y hz
   have hqeq:q=z 0-n • T:=rfl
-  have h:=hp.sub_zsmul_eq (z 0) n
+  have h:=hp.sub_zsmul_eq n (z 0)
   change f (embed4 (z 0-n • T) y)=f (embed4 (z 0) y) at h
   rw [←hqeq,embed4_proj4] at h
   exact h.symm.trans hq0

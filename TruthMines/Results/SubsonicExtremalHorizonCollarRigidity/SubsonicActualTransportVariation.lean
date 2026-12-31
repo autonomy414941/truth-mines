@@ -226,7 +226,7 @@ lemma differentiatedTransport_controlled {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       have hval:cylDirection (X 1) (cylDirection (X a) (D 0 f)) z=
         cylDirection (X a) (D 0 rhs) z+cylDirection (X 0) (D 0 f) z := by linarith only [hc]
       rw [hval,add_mul]
-      exact (abs_add _ _).trans (by
+      exact (abs_add_le _ _).trans (by
         simpa only [add_comm] using add_le_add (hGb.2.2.2 a) (hFb.2.2.2 0))
     · have hb:cylDirection (cylBracket (X 1) (X a)) (D 0 f) z=0 :=by
         unfold cylDirection

@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicPreparedRadialFrame
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingWaveAlgebra5
 
 /-!
 # The actual finite jet of the regular frame
@@ -23,6 +24,8 @@ open scoped ContDiff Topology
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 open TruthMines.Core.Geometry.Lorentzian
+open NormalChart4
+open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
 lemma D0_invariant_line {f:E→ℝ} {z:E} (hf:DifferentiableAt ℝ f z)
     (h:∀ s:ℝ,f (z+s • e 0)=f z) : D 0 f z=0 := by
@@ -41,6 +44,7 @@ lemma radialScale_zero_time_add (z:E) (s:ℝ) :
   by_cases hi:i=1
   · subst i;simp [e]
   · rw [Pi.add_apply,radialScale_other 0 _ hi,radialScale_other 0 _ hi]
+    rfl
 
 namespace PreparedRadialFrame
 variable {S:HorizonShell4} {c:NormalChart4 S} {g:MetricField} (P:PreparedRadialFrame c g)

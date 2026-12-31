@@ -71,16 +71,16 @@ lemma add (hV:IsOpen V) {f g:E→ℝ}
   intro z hz hv
   obtain ⟨hf0,hf1,hf2,hf3⟩:=hFb z hz hv
   obtain ⟨hg0,hg1,hg2,hg3⟩:=hGb z hz hv
-  refine ⟨(abs_add _ _).trans (add_le_add hf0 hg0),?_,?_,?_⟩
+  refine ⟨(abs_add_le _ _).trans (add_le_add hf0 hg0),?_,?_,?_⟩
   · intro a
     rw [cylDirection_add hV hf hg hv]
-    exact (abs_add _ _).trans (add_le_add (hf1 a) (hg1 a))
+    exact (abs_add_le _ _).trans (add_le_add (hf1 a) (hg1 a))
   · rw [D0_add hV hf hg hv,add_mul]
-    exact (abs_add _ _).trans (add_le_add hf2 hg2)
+    exact (abs_add_le _ _).trans (add_le_add hf2 hg2)
   · intro a
     rw [direction_congr hV (fun _ hy=>D0_add hV hf hg hy) hv a,
       cylDirection_add hV (D_smooth hV hf 0) (D_smooth hV hg 0) hv,add_mul]
-    exact (abs_add _ _).trans (add_le_add (hf3 a) (hg3 a))
+    exact (abs_add_le _ _).trans (add_le_add (hf3 a) (hg3 a))
 
 lemma mul (hV:IsOpen V) (hw:∀ z∈K,z∈V→0≤w z) {f g:E→ℝ}
     (hf:GeneratorControlled V K X w f) (hg:GeneratorControlled V K X w g) :
@@ -108,17 +108,17 @@ lemma mul (hV:IsOpen V) (hw:∀ z∈K,z∈V→0≤w z) {f g:E→ℝ}
   refine ⟨(hb hf0 hg0).trans (by linarith),?_,?_,?_⟩
   · intro a
     rw [cylDirection_mul hV hf hg hv]
-    exact (abs_add _ _).trans ((add_le_add (hb (hf1 a) hg0) (hb hf0 (hg1 a))).trans (by linarith))
+    exact (abs_add_le _ _).trans ((add_le_add (hb (hf1 a) hg0) (hb hf0 (hg1 a))).trans (by linarith))
   · rw [hd]
-    exact (abs_add _ _).trans ((add_le_add (hL hf2 hg0) (hR hf0 hg2)).trans (by
+    exact (abs_add_le _ _).trans ((add_le_add (hL hf2 hg0) (hR hf0 hg2)).trans (by
       nlinarith only [mul_nonneg (show 0≤F*G by linarith) hw0]))
   · intro a
     rw [direction_congr hV (fun _ hy=>D0_mul hV hf hg hy) hv a,
       cylDirection_add hV (hfd.mul hg) (hf.mul hgd) hv,
       cylDirection_mul hV hfd hg hv,cylDirection_mul hV hf hgd hv]
-    exact (abs_add _ _).trans ((add_le_add
-      ((abs_add _ _).trans (add_le_add (hL (hf3 a) hg0) (hL hf2 (hg1 a))))
-      ((abs_add _ _).trans (add_le_add (hR (hf1 a) hg2) (hR hf0 (hg3 a))))).trans (by ring_nf))
+    exact (abs_add_le _ _).trans ((add_le_add
+      ((abs_add_le _ _).trans (add_le_add (hL (hf3 a) hg0) (hL hf2 (hg1 a))))
+      ((abs_add_le _ _).trans (add_le_add (hR (hf1 a) hg2) (hR hf0 (hg3 a))))).trans (by ring_nf))
 
 lemma neg (hV:IsOpen V) (hw:∀ z∈K,z∈V→0≤w z) {f:E→ℝ}
     (hf:GeneratorControlled V K X w f) :

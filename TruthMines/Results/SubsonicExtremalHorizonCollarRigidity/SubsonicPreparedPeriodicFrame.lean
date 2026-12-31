@@ -36,7 +36,7 @@ def Periodic (P:PreparedRadialFrame c g) (Ω:ℝ) : Prop :=
 theorem exists_periodic {Ω:ℝ} (hg:GaussianNullVacuumData4 S Ω g) (hΩ:Ω≠0)
     {K:Set E4} (hK:IsCompact K) (hKc:K⊆c.coord.target):
     ∃ P:PreparedRadialFrame c g,P.Periodic Ω ∧
-      (∀ z:E,proj4 (radialScale 0 z)∈K→radialScale 0 z∈P.U) ∧
+      (∀ z:E,proj4 (radialScale 0 z)∈K → radialScale 0 z∈P.U) ∧
       ∃ F:ℝ→E→FrameColumns,P.F=periodicRadialFrame (HorizonShell4.period_pos hΩ) F := by
   let T:=HorizonShell4.period Ω
   let L:=Icc (-T) (2*T)

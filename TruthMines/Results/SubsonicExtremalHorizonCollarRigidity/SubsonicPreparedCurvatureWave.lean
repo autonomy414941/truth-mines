@@ -165,14 +165,19 @@ theorem preparedCurvature_wave {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     c.scaledFrameMatrix_gram hg P.open_U P.W_sub hz.1 hz.2,←P.jet_principal hg hz] at hS
   have hE (s:I):cylDirection (frameColumn (c.scaledFrameMatrix Γ) s) t z=J.ET s i j :=
     (c.regularScaledDerivative_eq P.open_U (P.curv_flat hg hΩ i j) hz.1 hz.2 s).symm
-  simp_rw [←P.jet_scaledConnection hg hΩ hz,hE] at hS
-  change coordinateScalarWave (c.metric g) t z=∑ a:I,∑ b:I,J.Q a b*
-    (cylDirection (fun y=>c.chartScaledFrame Γ y a)
-      (cylDirection (fun y=>c.chartScaledFrame Γ y b) t) z-
-      ∑ s:I,J.scaledConn a s b*J.ET s i j) at hS
+  have hSC:coordinateScalarWave (c.metric g) t z=∑ a:I,∑ b:I,J.Q a b*
+      (cylDirection (fun y=>c.chartScaledFrame Γ y a)
+        (cylDirection (fun y=>c.chartScaledFrame Γ y b) t) z-
+        ∑ s:I,J.scaledConn a s b*J.ET s i j) :=by
+    rw [hS]
+    refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+    congr 1
+    congr 1
+    refine Finset.sum_congr rfl fun s _=>?_
+    rw [←P.jet_scaledConnection hg hΩ hz a,hE s]
   unfold SubsonicWaveJet.waveRhs
-  simp only [mul_sub,Finset.sum_sub_distrib] at hS
-  linarith only [hW,hS]
+  simp only [mul_sub,Finset.sum_sub_distrib] at hSC
+  linarith only [hW,hSC]
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

@@ -69,6 +69,7 @@ theorem linearOverlap_value_derivative_bound {ι:Type*} [Fintype ι]
     exact Finset.sum_congr rfl fun i _=>by
       rw [cylDirection_mul hU (ha i) ((hg i).comp hΦ hm) hz,
         cylDirection_comp hU hV hΦ hm (hg i) X hz]
+      rfl
   constructor
   · rw [he z hz]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -81,7 +82,7 @@ theorem linearOverlap_value_derivative_bound {ι:Type*} [Fintype ι]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     calc
       _≤∑ i:ι,(C+C^2)*W:=Finset.sum_le_sum fun i _=>by
-        refine (abs_add _ _).trans ?_
+        refine (abs_add_le _ _).trans ?_
         have h1:|cylDirection X (a i) z*g i (Φ z)|≤C*W:=by
           rw [abs_mul]
           exact mul_le_mul (hdA i) (hG i) (abs_nonneg _) (by linarith)

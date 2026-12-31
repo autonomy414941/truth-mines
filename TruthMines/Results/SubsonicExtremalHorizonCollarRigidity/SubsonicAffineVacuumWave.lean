@@ -181,9 +181,10 @@ theorem affineFrameRiemann_scalar_wave {Ω:ℝ} {g B:MetricField}
       funext fun k=>funext fun l=>hDT s k l
     unfold frameTensorWaveError5 affineTensorWaveError
     dsimp only
-    rw [hA,htx,hCeq b,hCeq a,hE a,hE b]
+    have hCc(s:I):movingFrameConnection5 G F x s=directionalMovingConnection (c.metric g) B s z:=hCeq s
+    rw [hA,htx,hCc b,hCc a,hE a,hE b]
     congr 1
-    exact Finset.sum_congr rfl fun s _=>by rw [hCeq a,hCeq s]
+    exact Finset.sum_congr rfl fun s _=>by rw [hCc s]
   have hScalar:componentScalarWave G F (fun y=>te y i j) x=
       coordinateScalarWave (c.metric g) (fun y=>t y i j) z := by
     let ff:E→ℝ:=fun y=>t y i j

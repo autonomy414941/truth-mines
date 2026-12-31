@@ -71,6 +71,23 @@ theorem coordinateScalarWave_product {V:Set E} (hV:IsOpen V)
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _=>by ring
   simp only [he,he',mul_sub,Finset.sum_sub_distrib]
+  simp only [←Finset.sum_add_distrib,←Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>by ring
+
+/-- Scaling a diagonal inverse entry changes only the two matching
+first derivatives, not the scalar-wave product identity. -/
+lemma coordinateScalarWave_product_scaled {V:Set E} (hV:IsOpen V)
+    (M:MetricField) {f g:E→ℝ} (hf:ContDiffOn ℝ ∞ f V) (hg:ContDiffOn ℝ ∞ g V)
+    {z:E} (hz:z∈V) (Q:Matrix I I ℝ) (d:I→ℝ)
+    (hQ:(M z)⁻¹=Matrix.diagonal d*Q*Matrix.diagonal d):
+    coordinateScalarWave M (fun y=>f y*g y) z=
+      g z*coordinateScalarWave M f z+f z*coordinateScalarWave M g z+
+        ∑ a:I,∑ b:I,Q a b*((d a*D a f z)*(d b*D b g z)+(d a*D a g z)*(d b*D b f z)) :=by
+  rw [coordinateScalarWave_product hV M hf hg hz]
+  congr 1
+  rw [hQ]
+  refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+  rw [Matrix.mul_diagonal,Matrix.diagonal_mul]
   ring
 
 namespace NormalChart4
@@ -90,12 +107,8 @@ theorem chartLogScalarWave_product {Ω δ:ℝ} {m:MetricField} {Γ:E4→ℝ} {k:
       g z*coordinateScalarWave M f z+f z*coordinateScalarWave M g z+
         ∑ a:I,∑ b:I,Q a b*(Dsc a f*Dsc b g+Dsc a g*Dsc b f) :=by
   intro M Q Dsc
-  rw [coordinateScalarWave_product (c.chartLogDomain_open hg.smooth_Γ hR hU hsub) M hf hG hz]
-  congr 1
-  rw [show (M z)⁻¹=Matrix.diagonal (logBasisScale z)*Q*Matrix.diagonal (logBasisScale z)
-    from c.chartLogMetric_inverse hg hR hsub htrans hs hz]
-  simp only [Matrix.diagonal_mul,Matrix.mul_diagonal]
-  exact Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>by unfold Dsc;ring
+  exact coordinateScalarWave_product_scaled (c.chartLogDomain_open hg.smooth_Γ hR hU hsub)
+    M hf hG hz Q (logBasisScale z) (c.chartLogMetric_inverse hg hR hsub htrans hs hz)
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

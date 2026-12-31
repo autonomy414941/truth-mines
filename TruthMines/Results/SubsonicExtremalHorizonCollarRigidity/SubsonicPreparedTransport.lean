@@ -75,7 +75,7 @@ lemma inverseColumn_transport {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     funext a
     change (∑ b:I,Y z b*D b (fun _ :E=>(-e 1:E) a) z)=0
     simp only [show ∀ b:I,D b (fun _ :E=>(-e 1:E) a) z=0 from
-      fun b=>Coordinate.partialAlong_const e b _ z,mul_zero,Finset.sum_const_zero,Pi.zero_apply]
+      fun b=>Coordinate.partialAlong_const e b _ z,mul_zero,Finset.sum_const_zero]
   have hbr:frameComponents (P.boost Γ) (cylBracket X Y) z=
       ∑ l:I,scaledStructure 1 i l • P.inverseColumn Γ l z := by
     unfold frameComponents
@@ -115,15 +115,16 @@ lemma conn_transport_scaled {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (fun a b=>c.regularScaledDerivative Γ 1 (fun y=>P.conn Γ i y a b) z : Matrix I I ℝ) := by
     ext a b
     exact (c.regularScaledDerivative_eq P.open_U (P.conn_flat hg hΩ i a b) hz.1 hz.2 1).symm
-  rw [hA]
-  unfold regularScaledCurvature
-  change _=P.conn Γ i z*radialBoostConnection-radialBoostConnection*P.conn Γ i z+
+  let DA:Matrix I I ℝ:=fun a b=>c.regularScaledDerivative Γ 1 (fun y=>P.conn Γ i y a b) z
+  let DB:Matrix I I ℝ:=fun a b=>c.regularScaledDerivative Γ i (fun y=>P.conn Γ 1 y a b) z
+  have hDA:matrixDirection (fun y=>c.chartScaledFrame Γ y 1) (P.conn Γ i) z=DA:=hA
+  have hDB:DB=0:=hD'
+  rw [hDA]
+  change DA=P.conn Γ i z*radialBoostConnection-radialBoostConnection*P.conn Γ i z+
     (∑ l:I,scaledStructure 1 i l • P.conn Γ l z)+
-    ((fun a b=>c.regularScaledDerivative Γ 1 (fun y=>P.conn Γ i y a b) z : Matrix I I ℝ)-
-      (fun a b=>c.regularScaledDerivative Γ i (fun y=>P.conn Γ 1 y a b) z : Matrix I I ℝ)+
-      P.conn Γ 1 z*P.conn Γ i z-P.conn Γ i z*P.conn Γ 1 z-
+    (DA-DB+P.conn Γ 1 z*P.conn Γ i z-P.conn Γ i z*P.conn Γ 1 z-
       ∑ l:I,scaledStructure 1 i l • P.conn Γ l z)
-  rw [hD',(P.radial_geom hg hΩ z hz).1]
+  rw [hDB,(P.radial_geom hg hΩ z hz).1]
   abel
 
 /-- The contracted scaled curvature is obtained by inverse basis
@@ -153,6 +154,7 @@ lemma scaledCurvature_from_curv {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       _=_:=by rw [hLT,hBL,one_mul,mul_one]
   have he:=congrFun (congrFun hR i) j
   change (Lᵀ*T*L) i j=R i j at he
+  change R i j=∑ l:I,∑ m:I,L l i*L m j*T l m
   rw [←he]
   simp only [Matrix.mul_apply,Matrix.transpose_apply,Finset.sum_mul]
   rw [Finset.sum_comm]

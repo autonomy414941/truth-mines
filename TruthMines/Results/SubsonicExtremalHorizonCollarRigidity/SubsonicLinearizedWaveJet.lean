@@ -73,11 +73,19 @@ lemma linearizedJet_basisD (v:SubsonicWaveJet) (w:SubsonicVariation) (a i j:I) :
   simp only [Matrix.neg_apply,Matrix.add_apply,Matrix.mul_apply,DL,EDL,Finset.sum_mul,
     add_mul,Finset.sum_add_distrib]
   congr 1
-  have h (A B C:Matrix I I ℝ):
-      (∑ q:I,∑ p:I,A i p*B p q*C q j)=∑ p:I,∑ q:I,A i p*C q j*B p q := by
+  have h1:(∑ q:I,∑ p:I,v.EP a i p*w (.invBasis p q)*v.P q j)=
+      ∑ p:I,∑ q:I,v.EP a i p*v.P q j*w (.invBasis p q) := by
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun p _=>Finset.sum_congr rfl fun q _=>by ring
-  rw [h,h,h]
+  have h2:(∑ q:I,∑ p:I,v.P i p*w (.invBasisD a p q)*v.P q j)=
+      ∑ p:I,∑ q:I,v.P i p*v.P q j*w (.invBasisD a p q) := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun p _=>Finset.sum_congr rfl fun q _=>by ring
+  have h3:(∑ q:I,∑ p:I,v.P i p*w (.invBasis p q)*v.EP a q j)=
+      ∑ p:I,∑ q:I,v.P i p*v.EP a q j*w (.invBasis p q) := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun p _=>Finset.sum_congr rfl fun q _=>by ring
+  rw [h1,h2,h3]
   ring
 
 lemma linearizedJet_component_continuous (w:SubsonicVariation) (s:SubsonicWaveJetIndex) :
@@ -127,8 +135,10 @@ lemma linearizedJet_compact_bound {K:Set SubsonicWaveJet} (hK:IsCompact K) :
   have hw:(∑ s:SubsonicVariationIndex,w s • Pi.single s (1:ℝ))=w := by
     funext s
     simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.single_apply,mul_ite,mul_one,mul_zero,
-      Finset.sum_ite_eq',Finset.mem_univ,ite_true]
-  rw [←hw,map_sum]
+      Finset.sum_ite_eq,Finset.mem_univ,ite_true]
+  have hsum:linearizedJet v w=∑ s:SubsonicVariationIndex,linearizedJet v (w s • Pi.single s 1):=by
+    rw [←map_sum,hw]
+  rw [hsum]
   refine (norm_sum_le _ _).trans ?_
   have hterm(s:SubsonicVariationIndex):
       ‖linearizedJet v (w s • Pi.single s 1)‖≤M*|w s| := by

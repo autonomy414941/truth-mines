@@ -61,11 +61,16 @@ lemma chartScaledFrame_D0_zero {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
     simpa only [zero_smul,add_zero] using hf.hasFDerivAt
   have hline:HasDerivAt (fun s:ℝ=>c.chartScaledFrame Γ (z+s • e 0) i a)
     (D 0 (fun y=>c.chartScaledFrame Γ y i a) z) 0 :=
-    hd.comp_hasDerivAt 0 (affineLine_hasDerivAt z (e 0) 0)
+    by
+      have h:=hd.comp_hasDerivAt 0 (affineLine_hasDerivAt z (e 0) 0)
+      change HasDerivAt ((fun y=>c.chartScaledFrame Γ y i a) ∘ (fun s:ℝ=>z+s • e 0))
+        (fderiv ℝ (fun y=>c.chartScaledFrame Γ y i a) z (e 0)) 0
+      exact h
   have hnear:∀ᶠ s:ℝ in 𝓝 0,z+s • e 0∈V := by
     have hc:Continuous (fun s:ℝ=>z+s • e 0):=continuous_const.add (continuous_id.smul continuous_const)
-    exact hc.continuousAt.tendsto.eventually (by
-      simpa only [zero_smul,add_zero] using hV.mem_nhds hzV)
+    have hn:V∈𝓝 (z+(0:ℝ) • e 0):=by
+      simpa only [zero_smul,add_zero] using hV.mem_nhds hzV
+    exact hc.continuousAt.tendsto.eventually (show ∀ᶠ y in 𝓝 (z+(0:ℝ) • e 0),y∈V from hn)
   have he:(fun s:ℝ=>c.chartScaledFrame Γ (z+s • e 0) i a)=ᶠ[𝓝 0]
       (fun _=>c.chartScaledFrame Γ z i a) := by
     filter_upwards [hnear] with s hs

@@ -24,7 +24,7 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 theorem lintegral_overlap_le {E:Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (μ:Measure E) [IsAddHaarMeasure μ]
+    (μ:Measure E) [Measure.IsAddHaarMeasure μ]
     {s:Set E} (hs:MeasurableSet s) {f:E→E} {f':E→E→L[ℝ]E}
     (hF:∀ x∈s,HasFDerivWithinAt f (f' x) s x) (hinj:InjOn f s)
     {d:ℝ} (hd:0<d) (hdet:∀ x∈s,d≤|(f' x).det|) (G:E→ℝ≥0∞):

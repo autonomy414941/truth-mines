@@ -24,9 +24,9 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 lemma finite_abs_sum_sq_bound {ι:Type*} [Fintype ι] (f:ι→ℝ):
     (∑ i:ι,|f i|)^2≤(Fintype.card ι:ℝ)*∑ i:ι,(f i)^2 :=by
-  simpa only [one_mul,one_pow,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one,abs_sq]
-    using (Finset.sum_mul_sq_le_sq_mul_sq (R:=ℝ) (Finset.univ:Finset ι)
-      (fun _=>1) (fun i=>|f i|))
+  have h:=Finset.sum_mul_sq_le_sq_mul_sq (R:=ℝ) (Finset.univ:Finset ι)
+      (fun _=>1) (fun i=>|f i|)
+  simpa only [one_mul,one_pow,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one,sq_abs] using h
 
 theorem angular_partition_overlap_energy {ι:Type*} [Fintype ι]
     (χ energy:ι→ℝ) (support:ι→Prop) [DecidablePred support]
@@ -54,7 +54,10 @@ theorem angular_partition_overlap_energy {ι:Type*} [Fintype ι]
         by_cases hj:χ j=0
         · simp [hj]
         · have h:=mul_le_mul_of_nonneg_right (hcomp i j hi (hactive j hj)) (sq_nonneg (χ j))
-          simpa only [mul_comm (energy i),mul_assoc,mul_left_comm,mul_comm] using h
+          calc
+            energy i*(χ j)^2=energy i*(χ j)^2:=rfl
+            _≤(C*energy j)*(χ j)^2:=h
+            _=C*((χ j)^2*energy j):=by ring
     calc
       energy i=energy i*1:=by ring
       _≤energy i*(n*Q):=mul_le_mul_of_nonneg_left hq (henergy i)
