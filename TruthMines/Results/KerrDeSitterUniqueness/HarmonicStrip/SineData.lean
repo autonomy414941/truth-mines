@@ -141,7 +141,7 @@ private theorem coeff_rapid {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f)
       rw [coeff_iterated hf hp hz, norm_mul, norm_pow, norm_mul, Complex.norm_I,
         one_mul, Complex.norm_intCast, ← Int.cast_abs, ← Nat.cast_natAbs, ← frequency_eq hz] at H
       exact H.trans (le_max_right C0 C)
-  unfold integerFourierWeight
+  unfold TruthMines.Core.Analysis.integerFourierWeight
   rw [mul_one_div]
   apply (le_div_iff₀ (by positivity : 0 < (1 + (n.natAbs : ℝ))^2)).2
   calc
