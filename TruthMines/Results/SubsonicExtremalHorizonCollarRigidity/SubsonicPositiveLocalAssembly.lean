@@ -22,19 +22,21 @@ open Set Filter Finset Matrix
 open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-open NormalChart4
+open NormalChart4 HorizonShell4.AngularPartition.PreparedPiece
 
 lemma boundaryIndicator_actual (T:ℝ) (N:ℕ) (z:E):
     boundaryIndicator T N z=actualCutoffBand T N (z 1):=by
-  unfold boundaryIndicator actualCutoffBand radialBoundarySet
-  by_cases h:z 1∈Icc T (T+1)∪Icc ((N:ℝ)-1) N <;> simp [h]
+  have hm:z∈radialBoundarySet T N↔z 1∈Icc T (T+1)∪Icc ((N:ℝ)-1) N:=Iff.rfl
+  by_cases h:z 1∈Icc T (T+1)∪Icc ((N:ℝ)-1) N
+  · rw [boundaryIndicator,actualCutoffBand,Set.indicator_of_mem (hm.mpr h),Set.indicator_of_mem h]
+  · rw [boundaryIndicator,actualCutoffBand,Set.indicator_of_notMem (fun hz=>h (hm.mp hz)),Set.indicator_of_notMem h]
 
 namespace HorizonShell4.AngularPartition.PreparedPiece.PositiveCylinder
 variable {S:HorizonShell4} {p:S.AngularPartition} {Ω:ℝ} {g:MetricField} {i:Fin p.n}
     {A:p.PreparedPiece (g:=g) Ω i} {Γ:E4→ℝ}
     (B:A.PositiveCylinder Γ)
 
-theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→ℝ}
+theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
     (hη:0<η) (hηδ:η≤δ/8) (hη8:η≤1/8):
     ∃ T₀≥0,∃ L₀≥1,∃ C₀≥1,∀ T≥T₀,∀ L≥L₀,
@@ -59,7 +61,7 @@ theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→ℝ}
     intro z hz
     have hzero:radialScale 0 z∈radialCylinder B.U B.R:=
       ⟨by simpa only [radialScale_zero_scale] using hz.1,by simpa using B.R_pos⟩
-    exact ⟨(A'.sub hzero).1,hz.2.trans_le A'.R_le⟩
+    exact ⟨by simpa only [A',PositiveCylinder.asPreparedPiece,radialScale_zero_scale] using (A'.sub hzero).1,hz.2.trans_le A'.R_le⟩
   obtain ⟨T₁,hT₁,hready⟩:=B.exists_logTail hg
   obtain ⟨Cj,hCj,hjets⟩:=p.calibration_tailCutoff_jets i
   obtain ⟨Cc,hCc,hcomm⟩:=p.calibration_tailCutoff_commutator_uniform i hg hΩ
@@ -84,7 +86,7 @@ theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→ℝ}
         Cj*(|tailCutoff T N (z 1)|+actualCutoffBand T N (z 1)):=(hjets T N z hD).1 j
     rw [←boundaryIndicator_actual T N z] at hh
     have hsq:=pow_le_pow_left₀ (abs_nonneg _) hh 2
-    rw [sq_abs,mul_pow] at hsq
+    simp only [sq_abs,mul_pow] at hsq
     have he:=cutoff_two_term_square |tailCutoff T N (z 1)| (boundaryIndicator T N z)
     rw [sq_abs,boundaryIndicator_square] at he
     exact hsq.trans (by
@@ -96,7 +98,7 @@ theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→ℝ}
     intro sgn hs T N z hz hzP hy q
     have h:=hcomm sgn hs T N z hz hy (A.P.logVariation Γ sgn (.curv q.1 q.2))
       ((A.P.logVariation_smooth hg hΩ A.periodic hs _).mono hdomsub)
-    simpa only [←boundaryIndicator_actual T N z,localCutoff,angularWeight,cylScaledPartial] using h
+    simpa only [A',PositiveCylinder.asPreparedPiece,←boundaryIndicator_actual T N z,localCutoff,angularWeight,cylScaledPartial] using h
   · refine ⟨Th,hTh,Lh,hLh,Ch*Ω^2*Cj^2,by positivity,?_⟩
     intro α β ε hα hβ hε T N sgn hs us hu z hz hzP hy ht ha
     let slope:=subsonicLogSlope α β ε (z 1)
@@ -113,9 +115,7 @@ theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→ℝ}
           er*Ω*rot*A'.P.logVariation Γ sgn (.curv q.1 q.2) z:=by
       have he:=A'.localizedCurvature_helical_eq hg hΩ hs α β ε hε T N us hu hzP
         (B.compactTube_sub hy) q.1 q.2
-      change _=_ at he
       unfold localizedHelicalSource
-      change _=_
       rw [he,hre]
       unfold er b
       ring

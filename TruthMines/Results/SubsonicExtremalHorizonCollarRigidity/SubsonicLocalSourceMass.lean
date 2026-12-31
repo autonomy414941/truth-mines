@@ -101,9 +101,9 @@ theorem local_source_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hzint:(∫ z in K,Zden z)=Z:=by
     unfold Z curvatureTailMass
     have hz0(t:ℝ)(ht:(N:ℝ)<t):subsonicLogSlope α β ε t*w t=0:=by
+      unfold w
       rw [cutoffPhaseWeight_zero_upper α β ε T N ht,mul_zero]
     rw [A.cutoff_tail_integral_band hz0]
-    rfl
   have hleft:mμ*P≤∫ z in K,μ z*PD z:=by
     rw [←integral_const_mul]
     apply integral_mono_ae (hPDint.const_mul mμ) hμPDint

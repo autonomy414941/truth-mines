@@ -85,35 +85,39 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   obtain ⟨Tₕ,hTₕ,Lₕ,hLₕ,Cₕ,hCₕ,hdef'⟩:=hdef
   obtain ⟨B₀,hB₀,hcut'⟩:=hcut
   obtain ⟨B₁,hB₁,hcomm'⟩:=hcomm
-  obtain ⟨T𝑐,hT𝑐,L𝑐,hL𝑐,m,hm,hCar⟩:=c.chartLogCarleman_local_signed (ι:=CurvatureIndex)
+  obtain ⟨Tc₀,hTc₀,Lc₀,hLc₀,m,hm,hCar⟩:=c.chartLogCarleman_local_signed (ι:=CurvatureIndex)
     hg hΩ hg.margin_pos hη hηδ hη8 A.R_pos A.open_U hsub htrans hp A.compactTube_compact A.compactTube_sub_piece
   obtain ⟨Cw,hCw,hrawWave⟩:=A.normalizedSourceEnergy_bound hg hΩ hp
   obtain ⟨Ct,hCt,hrawTrans⟩:=A.P.logSourceEnergy_bound hg hΩ A.periodic A.compactTube_compact A.compactTube_sub
   obtain ⟨Cη,hCη,hcutη⟩:=tailCutoff_deriv_bound
   obtain ⟨mμ,hmμ,Mμ,hMμ,hdens⟩:=A.sectionDensity_tail_bound hg hΩ
-  let T₀:=max Tᵣ (max Tₕ T𝑐)
-  let L₀:=max Lₕ L𝑐
+  let T₀:=max Tᵣ (max Tₕ Tc₀)
+  let L₀:=max Lₕ Lc₀
   let Csrc:=2*(Cw+12*(Fintype.card CurvatureIndex:ℝ)*B₁^2)+2*(Ct+Cη^2)+Cₕ
   let C₀:=1+Csrc+2*Mμ*Csrc/(m*mμ)+Mμ*Csrc/(m*mμ)+16+15*B₀
   have hCsrc:0≤Csrc:=by positivity
   have hM0:0≤Mμ:=by linarith
   have hmden:0<m*mμ:=mul_pos hm hmμ
-  have hC₀:1≤C₀:=by unfold C₀;positivity
+  have hterm1:0≤2*Mμ*Csrc/(m*mμ):=div_nonneg (by positivity) hmden.le
+  have hterm2:0≤Mμ*Csrc/(m*mμ):=div_nonneg (mul_nonneg hM0 hCsrc) hmden.le
+  have hC₀:1≤C₀:=by unfold C₀;linarith
   refine ⟨T₀,hTᵣ.trans (le_max_left _ _),L₀,hLₕ.trans (le_max_left _ _),C₀,hC₀,?_⟩
   intro T hT L hL α β ε hα hβ hε hβP hfloor N hN sgn hs w a X Xχ R U Uχ Z Zχ
   let Ksp:=A.spatialBand T N
   let K:=A.bandRegion T N
   have hTready:Tᵣ≤T:=(le_max_left _ _).trans hT
   have hThel:Tₕ≤T:=((le_max_left _ _).trans (le_max_right _ _)).trans hT
-  have hTcar:T𝑐≤T:=((le_max_right _ _).trans (le_max_right _ _)).trans hT
+  have hTcar:Tc₀≤T:=((le_max_right _ _).trans (le_max_right _ _)).trans hT
   have hLhel:Lₕ≤L:=(le_max_left _ _).trans hL
-  have hLcar:L𝑐≤L:=(le_max_right _ _).trans hL
+  have hLcar:Lc₀≤L:=(le_max_right _ _).trans hL
   have hL1:1≤L:=hLₕ.trans hLhel
   have hKready(z:E)(hz:z∈K):z∈c.chartLogDomain Γ A.U A.R∧z∈A.P.logDomain Γ∧
         c.chartAffineFromLog Γ sgn z∈A.compactTube:=
     hready' z ⟨hz.1.1,hz.1.2.1,hTready.trans hz.1.2.2⟩ sgn hs
   have hKspBand(z:E)(hz:proj4 z∈Ksp)(hv:z 0∈Icc (0:ℝ) (HorizonShell4.period Ω)):
-      z∈K:=by rw [A.bandRegion_strip];exact ⟨hv,hz⟩
+      z∈K:=by
+    change z∈A.bandRegion T N
+    rw [A.bandRegion_strip];exact ⟨hv,hz⟩
   have hKsp₁:Ksp⊆c.chartLogSpatialDomain Γ A.U A.R:=by
     intro y hy
     exact (hKready (embed4 0 y) (hKspBand (embed4 0 y) (by rwa [proj4_embed4])
@@ -164,14 +168,13 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hdet(z:E)(hz:z∈W):(M z).det≠0:=(c.chartLogMetric_det_neg hg A.R_pos hsub htrans hs hz).ne
   have hμsm:ContDiffOn ℝ (↑(⊤ : ℕ∞)) μ W:=(c.chartSectionDensity_smooth hg.toGaussianNullVacuumData4).mono
     (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have hQsm:=fun i j=>(c.chartLeadingAngularPrincipal_smooth hg i j).mono
-    (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have hKsm:=fun j=>(c.chartLeadingDrift_smooth (contDiffOn_pi.mpr hg.smooth_k) j).mono
-    (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
+  have hWh:W⊆c.chartHorizonDomain:=fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz
+  have hQsm:=fun i j=>(c.chartLeadingAngularPrincipal_smooth hg i j).mono hWh
+  have hKsm:=fun j=>(c.chartLeadingDrift_smooth (contDiffOn_pi.mpr hg.smooth_k) j).mono hWh
   have hal:ContDiff ℝ (↑(⊤ : ℕ∞)) al:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
   have hf:ContDiff ℝ (↑(⊤ : ℕ∞)) f:=(cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth
   have hWave:ContinuousOn Wave K:=by
-    refine continuousOn_finset_sum _ fun q _=>?_
+    refine continuousOn_finsetSum _ fun q _=>?_
     have hws:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun y=>Real.exp (-f y)*us q y) W:=
       ((hf.neg.exp).mul (cylTestFn_property (us q)).smooth).contDiffOn
     have hi:=Coordinate.smooth_inv hM hdet 1 1
@@ -180,7 +183,7 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     exact ((hμsm.mul ((((hf.exp).contDiffOn).mul
       ((coordinateScalarWave_smooth ho hM hdet hws).div hi (fun z hz=>(hpos z hz).ne'))).pow 2)).continuousOn.mono
         (fun z hz=>(hKready z hz).1))
-  have hDef:ContinuousOn Def K:=continuousOn_finset_sum _ fun q _=>
+  have hDef:ContinuousOn Def K:=continuousOn_finsetSum _ fun q _=>
     (cylTwistDefect_smooth_local ho hμsm hal.contDiffOn hQsm hKsm
       (cylTestFn_property (us q)).smooth.contDiffOn).continuousOn.mono (fun z hz=>(hKready z hz).1)
   have hμb(z:E)(hz:z∈K):mμ≤μ z∧μ z≤Mμ:=hdens T z hz.1
@@ -197,13 +200,15 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have hnon:0≤A.sourceBandWeight α β ε T N z*A.P.logFieldEnergy Γ sgn z:=
       mul_nonneg (A.sourceBandWeight_nonneg _ _ _ _ _ _) (A.P.logFieldEnergy_nonneg Γ sgn z)
     refine (mul_le_mul_of_nonneg_left hh (hμn z hz)).trans ?_
-    unfold sourceBandWeight ephase f
-    convert mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hCw' hnon) (hμn z hz) using 1 <;> ring
+    convert mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hCw' hnon) (hμn z hz) using 1 <;> unfold sourceBandWeight <;> ring
   have hDefPt(z:E)(hz:z∈K):Def z≤μ z*Csrc*(al z*w (z 1)*A.P.logCurvatureEnergy Γ sgn z):=by
     obtain ⟨hz₁,hz₂,hz₃⟩:=hKready z hz
     have hh:=hdef' α β ε hα hβ hε T N sgn hs (fun q=>us q) hu z hz₁ hz₂ hz₃
       (hThel.trans hz.1.2.2) (hLhel.trans (hfloor _ hz.1.2.2))
-    have hCdef:Cₕ≤Csrc:=by unfold Csrc;positivity
+    have hCdef:Cₕ≤Csrc:=by
+      have h₁:0≤2*(Cw+12*(Fintype.card CurvatureIndex:ℝ)*B₁^2):=by positivity
+      have h₂:0≤2*(Ct+Cη^2):=by positivity
+      unfold Csrc;linarith
     exact hh.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hCdef (hμn z hz))
       (mul_nonneg (mul_nonneg
@@ -220,15 +225,17 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have hη2:(deriv (tailCutoff T N) (z 1))^2≤Cη^2*boundaryIndicator T N z:=by
       by_cases h:z∈radialBoundarySet T N
       · rw [boundaryIndicator,Set.indicator_of_mem h,mul_one]
-        simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (hcutη T N (z 1)).1 2
+        simpa only [sq_abs] using (pow_le_pow_left₀ (abs_nonneg _) (hcutη T N (z 1)).1 2)
       · rw [boundaryIndicator,Set.indicator_of_notMem h,mul_zero,
           (tailCutoff_deriv_support T N (z 1) h).1];norm_num
-    have hCtras:2*(Ct+Cη^2)≤Csrc:=by unfold Csrc;nlinarith only [hCw,hCₕ,
-      mul_nonneg (Nat.cast_nonneg (Fintype.card CurvatureIndex)) (sq_nonneg B₁)]
+    have hCtras:2*(Ct+Cη^2)≤Csrc:=by
+      have h₁:0≤2*(Cw+12*(Fintype.card CurvatureIndex:ℝ)*B₁^2):=by positivity
+      unfold Csrc;linarith
     have hcoef:Ct*(tailCutoff T N (z 1))^2+(deriv (tailCutoff T N) (z 1))^2≤
         (Ct+Cη^2)*((tailCutoff T N (z 1))^2+boundaryIndicator T N z):=by
-      nlinarith only [hη2,mul_nonneg (show 0≤Ct by linarith) (boundaryIndicator_nonneg T N z),
-        mul_nonneg (sq_nonneg Cη) (sq_nonneg (tailCutoff T N (z 1)))]
+      have h₁:=mul_nonneg (show 0≤Ct by linarith) (boundaryIndicator_nonneg T N z)
+      have h₂:=mul_nonneg (sq_nonneg Cη) (sq_nonneg (tailCutoff T N (z 1)))
+      nlinarith only [hη2,h₁,h₂]
     refine hh.trans ?_
     calc
       _≤2*Real.exp (f z)^2*((Ct+Cη^2)*((tailCutoff T N (z 1))^2+boundaryIndicator T N z))*
@@ -257,20 +264,24 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (A.P.logCurvatureEnergy_nonneg Γ sgn z))
   have hC0a:2*Mμ*Csrc/(m*mμ)≤C₀:=by unfold C₀;nlinarith only [hCsrc,div_nonneg (mul_nonneg hM0 hCsrc) hmden.le,hB₀]
   have hC0b:Mμ*Csrc/(m*mμ)≤C₀:=by unfold C₀;nlinarith only [hCsrc,div_nonneg (mul_nonneg (by positivity:0≤2*Mμ) hCsrc) hmden.le,hB₀]
-  have hC0c:Csrc≤C₀:=by unfold C₀;positivity
-  have hC0d:16≤C₀:=by unfold C₀;positivity
-  have hC0e:15*B₀≤C₀:=by unfold C₀;positivity
+  have hC0c:Csrc≤C₀:=by unfold C₀;linarith
+  have hC0d:16≤C₀:=by unfold C₀;linarith
+  have hC0e:15*B₀≤C₀:=by unfold C₀;linarith
   refine ⟨P,hP0,Q,hQ0,?_,?_,?_,hU,hZ⟩
   · exact hPsrc.trans (by
       have h₁:=mul_le_mul_of_nonneg_right hC0a (add_nonneg hX0 hR0)
       have h₂:=mul_le_mul_of_nonneg_right hC0b hZ0
       linarith only [h₁,h₂])
   · exact hQsrc.trans (mul_le_mul_of_nonneg_right hC0c (add_nonneg hX0 hR0))
-  · exact hMass.trans (by
-      have h₁:=mul_le_mul_of_nonneg_right hC0d (div_nonneg hP0 (by linarith:hL1≤L))
-      have h₂:=mul_le_mul_of_nonneg_right hC₀ (div_nonneg hQ0 (sq_nonneg L))
-      have h₃:=mul_le_mul_of_nonneg_right hC0e (add_nonneg hU0 hR0)
-      linarith only [h₁,h₂,h₃])
+  · change Xχ≤16*P/L+Q/L^2+15*B₀*(U+R) at hMass
+    refine hMass.trans ?_
+    have h₁:=mul_le_mul_of_nonneg_right hC0d (div_nonneg hP0 (by linarith:0≤L))
+    have h₂:=mul_le_mul_of_nonneg_right hC₀ (div_nonneg hQ0 (sq_nonneg L))
+    have h₃:=mul_le_mul_of_nonneg_right hC0e (add_nonneg hU0 hR0)
+    calc
+      _=16*(P/L)+1*(Q/L^2)+15*B₀*(U+R):=by ring
+      _≤C₀*(P/L)+C₀*(Q/L^2)+C₀*(U+R):=add_le_add (add_le_add h₁ h₂) h₃
+      _=_:=by ring
 
 end HorizonShell4.AngularPartition.PreparedPiece
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

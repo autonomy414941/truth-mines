@@ -192,7 +192,8 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     exact h.trans (by
       have h₁:=mul_le_mul_of_nonneg_left hU0bound (by norm_num:0≤(16:ℝ))
       have h₂:=mul_le_mul_of_nonneg_left hSsrc (show 0≤15*B by positivity)
-      linarith only [h₁,h₂,hW0bound])
+      rw [show (16*P)/L=16*(P/L) by ring]
+      exact add_le_add (add_le_add h₁ hW0bound) h₂)
   have hmass0(z:E)(hz:z∈K):
       M0 z=w (z 1)*(A.angularWeight z)^2*U z:=by
     have he(q:CurvatureIndex):(us q z)^2=

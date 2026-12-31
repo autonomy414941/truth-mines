@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicPointwiseTailVanishing
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicLogVanishingToMetric
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicFiniteCollarExtraction
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicCollarPackaging
 
@@ -38,9 +39,10 @@ theorem collar_time_zero_of_tail_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let Tfin:=max (T+1) (∑ i:Fin p.n,(T₀ i+∑ j:Fin p.n,T₁ i j))
   have hTf:T+1≤Tfin:=le_max_left _ _
   have hTi(i:Fin p.n):T₀ i≤Tfin:=by
-    refine (le_add_of_nonneg_right (Finset.sum_nonneg fun j _=>hT₁ i j)).trans ?_
-    exact (Finset.single_le_sum (fun x _=>add_nonneg (hT₀ x) (Finset.sum_nonneg fun y _=>hT₁ x y))
-      (Finset.mem_univ i)).trans (le_max_right _ _)
+    have hh:T₀ i≤T₀ i+∑ j:Fin p.n,T₁ i j:=
+      le_add_of_nonneg_right (Finset.sum_nonneg fun j _=>hT₁ i j)
+    exact hh.trans ((Finset.single_le_sum (fun x _=>add_nonneg (hT₀ x)
+      (Finset.sum_nonneg fun y _=>hT₁ x y)) (Finset.mem_univ i)).trans (le_max_right _ _))
   have hTij(i j:Fin p.n):T₁ i j≤Tfin:=by
     refine (Finset.single_le_sum (fun x _=>hT₁ i x) (Finset.mem_univ j)).trans ?_
     exact ((le_add_of_nonneg_left (hT₀ i)).trans (Finset.single_le_sum
@@ -106,7 +108,7 @@ theorem collar_time_zero_of_tail_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have hp:Function.Periodic (fun v=> (A i).P.logFieldEnergy Γ sgn (embed4 v (proj4 z'))) P:=
       (A i).logField_periodic hg hΩ hs hy
     have hshift: v'=v-n • P:=rfl
-    have hper:=hp.sub_zsmul_eq n v
+    have hper:=hp.sub_zsmul_eq (x:=v) n
     have he₁:embed4 v' (proj4 z')=z':=by
       rw [←show z' 0=v' by simp [z',hb0,e],embed4_proj4]
     have he₂:embed4 v (proj4 z')=z:=by
@@ -117,7 +119,7 @@ theorem collar_time_zero_of_tail_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     rw [←hshift,he₁,he₂,hzero] at hper
     exact hper.symm
   exact p.finiteCollar_time_zero hg hΩ
-    (fun i=>(A i).logTail_to_piece_time_zero hg (fun b hb v t ht sgn hs=>hall i b hb v t ht sgn hs))
+    (fun i=>p.logTail_to_piece_time_zero (A i) hg hΩ (fun b hb v t ht sgn hs=>hall i b hb v t ht sgn hs))
 
 end HorizonShell4.AngularPartition
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

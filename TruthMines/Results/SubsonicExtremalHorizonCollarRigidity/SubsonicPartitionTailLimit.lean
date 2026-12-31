@@ -53,8 +53,8 @@ theorem partition_tail_limit_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     refine lt_of_eq_of_lt ?_ (hpoly i n)
     apply lintegral_congr_ae
     filter_upwards [ae_restrict_mem (μ:=volume) ((A i).tailRegion_measurable T)] with z hz
+    unfold G
     rw [p.totalTailEnergy_on A sgn T i hz]
-    rfl
   have hcut':∀ α≥0,∀ᶠ n:ℕ in atTop,∀ᶠ N:ℕ in atTop,
       let F:=logShiftEnergy (fun x=>Real.exp (t x)) G α β n
       (∫⁻ x,ENNReal.ofReal ((tailCutoff T N (t x))^2)*F x ∂μ)≤
@@ -65,16 +65,18 @@ theorem partition_tail_limit_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     let F:=logShiftEnergy (fun x:Fin p.n×E=>Real.exp (t x)) G α β n
     let H:=p.tailPhaseEnergy A Γ sgn α β (β/(n:ℝ))
     have he(i:Fin p.n)(z:E)(hz:z∈(A i).tailRegion T):F (i,z)=H i z:=by
-      unfold F H logShiftEnergy tailPhaseEnergy
-      rw [p.totalTailEnergy_on A sgn T i hz,←ENNReal.ofReal_mul (by positivity)]
+      unfold F H G logShiftEnergy tailPhaseEnergy
+      rw [p.totalTailEnergy_on A sgn T i hz,←ENNReal.ofReal_mul (by
+        exact mul_nonneg (Real.exp_pos _).le (pow_nonneg (by positivity) _))]
       congr 1
       rw [subsonicLogPhase_sequence hβ hn0]
-      rfl
     have hlowerEq:
         (∫⁻ x in {x:Fin p.n×E|T≤t x∧t x≤T+1},F x ∂μ)=
           ∑ i:Fin p.n,∫⁻ z in ((A i).tailRegion T∩{z:E|z 1≤T+1}),H i z:=by
-      rw [p.totalTail_setLIntegral A T _
-        ((measurableSet_le measurable_const ht).inter (measurableSet_le ht measurable_const))]
+      have hm:MeasurableSet {x:Fin p.n×E|T≤t x∧t x≤T+1}:=
+        (measurableSet_le measurable_const ht).inter (measurableSet_le ht measurable_const)
+      unfold μ
+      rw [p.totalTail_setLIntegral A T _ hm]
       refine Finset.sum_congr rfl fun i _=>?_
       have hset:(A i).tailRegion T∩Prod.mk i ⁻¹' {x:Fin p.n×E|T≤t x∧t x≤T+1}=
         (A i).tailRegion T∩{z:E|z 1≤T+1}:=by
@@ -89,7 +91,7 @@ theorem partition_tail_limit_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       ∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T,ENNReal.ofReal (tailCutoff T N (z 1)^2)*H i z:=by
       rw [p.totalTail_lintegral]
       exact Finset.sum_congr rfl fun i _=>setLIntegral_congr_fun ((A i).tailRegion_measurable T)
-        (fun z hz=>by rw [he i z hz];rfl)
+        (fun z hz=>by rw [he i z hz])
     have hupperEq:(∫⁻ x in {x:Fin p.n×E|(N:ℝ)-1≤t x},F x ∂μ)=
       ∑ i:Fin p.n,∫⁻ z in ((A i).tailRegion T∩{z:E|(N:ℝ)-1≤z 1}),H i z:=by
       rw [p.totalTail_setLIntegral A T _ (measurableSet_le measurable_const ht)]
