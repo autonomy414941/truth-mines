@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.TransportDual.Fourier.CarrierCost
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Means
-public import TruthMines.Results.SlicingSharpness.Cloud
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 
 /-!
 # Sharpness on the unit ball, even with pointwise Fourier data
@@ -57,8 +57,8 @@ theorem quadratic_lower (d : ℕ) [NeZero d] :
   obtain ⟨c,hc,h⟩ := sharp_examples d (by norm_num : (0:ℝ) < 2)
   refine ⟨c^2,by positivity,fun D hD hu => ?_⟩
   obtain ⟨μ,ν,hμ,hν,hi,hj,he,ha⟩ := h D hD hu
-  have h₁ : Second μ := SlicingSharpness.Inside.int hi (by fun_prop)
-  have h₂ : Second ν := SlicingSharpness.Inside.int hj (by fun_prop)
+  have h₁ : Second μ := TruthMines.Core.Analysis.SlicedTransport.Inside.int hi (by fun_prop)
+  have h₂ : Second ν := TruthMines.Core.Analysis.SlicedTransport.Inside.int hj (by fun_prop)
   refine ⟨μ,ν,hμ,hν,hi,hj,he.same_mean h₁ h₂,he.le,fun η hη hl hr => ?_⟩
   have ht : 2 / (loss d + 2) = 4/(4+d:ℝ) := by unfold loss; field_simp; ring
   simpa only [Real.rpow_two,ht] using (ha η hη hl hr).2 2 (by norm_num)

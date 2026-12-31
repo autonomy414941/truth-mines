@@ -15,6 +15,8 @@ $u^{-1}(z+(t+v)/u)/(z^2-\delta)$. This transports the full Chowdhury kernel.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity

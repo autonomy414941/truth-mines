@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Core.Analysis.TransportDual.Sliced
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
 public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 
 /-!
 # Statement: Critical sliced transport requires a loss under weak moment bounds
 
-Specification for `critical_loss` and shared `Inside` and `radius` definitions.
+Specification for `critical_loss`.
 -/
 
 @[expose] public section
@@ -16,19 +16,9 @@ open Set MeasureTheory Real
 
 noncomputable section
 
-namespace TruthMines.SlicingSharpness
-
-open TruthMines.Core.Analysis.SlicedTransport
-
-def Inside {d : ℕ} (P : Measure (Space d)) (B : ℝ) := ∀ᵐ x ∂P, ‖x‖ ≤ B
-
-def radius (i : ℕ) := (2:ℝ)^i
-
-end TruthMines.SlicingSharpness
-
 namespace TruthMines.Results.SlicingSharpness
 
-open Set MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
+open Set MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport
 
 def Claim.critical_loss : Prop :=
   ∀ {d m : ℕ} [NeZero d] {V : Submodule ℝ (Space d)} {q : ℝ},

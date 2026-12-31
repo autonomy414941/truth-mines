@@ -20,7 +20,7 @@ open. The point obtained by separation need not minimize either evaluation.
 
 In the paper $E_{p/q}$ has residues modulo $p$ as vertices and distinct
 residues at circular distance less than $q$ are confusable. As in
-[GraphSpectrum](../GraphSpectrum/Statement.lean), we store the complement.
+[GraphSpectrum](../../Core/Combinatorics/GraphSpectrum/Definitions.lean), we store the complement.
 In [Statement.lean](Statement.lean) (with helpers in [Fractions.lean](Fractions.lean))
 adjacency means both arcs have length at least $q$. A comparison is a homomorphism in this convention.
 The two operations are join and OR product. A spectral point is a
@@ -28,7 +28,7 @@ nonnegative, monotone, additive and multiplicative real function taking
 the distinguishability clique of size $a$ to $a$.
 The [distance](../GraphCompleteness/Statement.lean) allows the whole
 infinite graph spectrum. Every finite point extends by
-[the finite-target formula](../GraphSpectrum/Extension.lean).
+[the finite-target formula](../../Core/Combinatorics/GraphSpectrum/Extension.lean).
 
 The paper proves right continuity, relates left continuity to asymptotic
 equivalence of open and closed circle graphs in Theorem 4.12, and rules
@@ -177,7 +177,7 @@ Taking $m$ large makes $4m(u-1)^2<d/2$. [Rates.lean](Rates.lean)
 then gives $N\le(5ρ)^n$.
 
 Finally [Separation.lean](Separation.lean) uses the existing
-[amplification and separation](../LexicographicSpectrum/Catalyst.lean)
+[amplification and separation](../../Core/Combinatorics/GraphSpectrum/Catalyst.lean)
 to obtain witnesses with uniform slack. To get one point, take an
 ultrafilter limit along the targets with parameters $5j!/(2j!+1)$.
 For fixed $2p<5q$ an equally spaced embedding works whenever $p$

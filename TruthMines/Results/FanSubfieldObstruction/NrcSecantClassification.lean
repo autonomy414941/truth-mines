@@ -8,6 +8,8 @@ public import TruthMines.Results.FanSubfieldObstruction.NrcSecantCremona
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open TruthMines.ArcMatrixKernelRigidity

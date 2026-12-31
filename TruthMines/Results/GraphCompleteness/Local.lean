@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Maximum
-public import TruthMines.Results.GraphSpectrum.Solution
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Maximum
 import Mathlib.Data.Set.Finite.Range
 
 /-!
@@ -15,17 +14,10 @@ We use this least extension as in the Oli Research density argument.
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness
-
-def restrict (G : Graph) (S : Set G.V) : Graph :=
-  ⟨S, ⟨fun x y => G.D.Adj x.val y.val, ⟨fun _ _ h => G.D.symm.symm _ _ h⟩,
-    ⟨fun x => G.D.loopless.irrefl x.val⟩⟩⟩
-
-theorem incl (G : Graph) (S : Set G.V) : (restrict G S).Maps G :=
-  ⟨Subtype.val, fun _ _ h => h⟩
 
 def sources (G : Graph) : Set ℝ :=
   {z | ∃ T : Graph, T.Small ∧ T.Maps G ∧ frac T = z}
@@ -64,21 +56,21 @@ private theorem local_join (g : G.Eligible) (h : H.Eligible) :
     have : Finite T.V := t
     let L : Set G.V := Sum.inl ⁻¹' (Set.range f : Set (G.V ⊕ H.V))
     let R : Set H.V := Sum.inr ⁻¹' (Set.range f : Set (G.V ⊕ H.V))
-    have l : (restrict G L).Small :=
+    have l : (Graph.induced G L).Small :=
       Set.finite_coe_iff.mpr ((Set.finite_range f).preimage Sum.inl_injective.injOn)
-    have r : (restrict H R).Small :=
+    have r : (Graph.induced H R).Small :=
       Set.finite_coe_iff.mpr ((Set.finite_range f).preimage Sum.inr_injective.injOn)
     let w : ∀ x : G.V ⊕ H.V, x ∈ Set.range f → L ⊕ R
       | .inl a, e => .inl ⟨a,e⟩
       | .inr a, e => .inr ⟨a,e⟩
-    have p : T.Maps ((restrict G L).join (restrict H R)) := by
+    have p : T.Maps ((Graph.induced G L).join (Graph.induced H R)) := by
       have aux (x y : G.V ⊕ H.V) (a : x ∈ Set.range f) (b : y ∈ Set.range f)
           (e : (G.join H).D.Adj x y) :
-          ((restrict G L).join (restrict H R)).D.Adj (w x a) (w y b) := by
+          ((Graph.induced G L).join (Graph.induced H R)).D.Adj (w x a) (w y b) := by
         cases x <;> cases y <;> exact e
       exact ⟨fun x => w (f x) ⟨x, rfl⟩, fun _ _ e => aux _ _ _ _ (hf e)⟩
     exact (frac_mono (l.join r) p).trans <| (finite_spectral.add l r).le.trans
-      (add_le_add (le_localCost g l (incl _ _)) (le_localCost h r (incl _ _)))
+      (add_le_add (le_localCost g l (Graph.induced_maps _ _)) (le_localCost h r (Graph.induced_maps _ _)))
   · apply le_sub_iff_add_le.mp
     apply localCost_le
     intro A a p
@@ -104,12 +96,12 @@ private theorem local_prod (g : G.Eligible) (h : H.Eligible) :
     have : Finite T.V := t
     let L := Set.range fun x => (f x).1
     let R := Set.range fun x => (f x).2
-    have l : (restrict G L).Small := Set.finite_coe_iff.mpr (Set.finite_range _)
-    have r : (restrict H R).Small := Set.finite_coe_iff.mpr (Set.finite_range _)
-    have p : T.Maps ((restrict G L).prod (restrict H R)) :=
+    have l : (Graph.induced G L).Small := Set.finite_coe_iff.mpr (Set.finite_range _)
+    have r : (Graph.induced H R).Small := Set.finite_coe_iff.mpr (Set.finite_range _)
+    have p : T.Maps ((Graph.induced G L).prod (Graph.induced H R)) :=
       ⟨fun x => (⟨(f x).1,x,rfl⟩, ⟨(f x).2,x,rfl⟩), fun _ _ e => hf e⟩
     exact (frac_mono (l.prod r) p).trans <| (finite_spectral.mul l r).le.trans
-      (mul_le_mul (le_localCost g l (incl _ _)) (le_localCost h r (incl _ _))
+      (mul_le_mul (le_localCost g l (Graph.induced_maps _ _)) (le_localCost h r (Graph.induced_maps _ _))
         (frac_nonneg r) (localCost_nonneg g))
   · have u := localCost_nonneg (g.prod h)
     apply local_mul_right (localCost_nonneg h) u

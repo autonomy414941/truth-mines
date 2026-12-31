@@ -9,6 +9,8 @@ import TruthMines.Results.ArcMatrixKernelRigidity.Main
 
 set_option autoImplicit false
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.Results.ArcMatrixKernelRigidity
 
 open Matrix TruthMines.ArcMatrixKernelRigidity

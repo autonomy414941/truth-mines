@@ -16,7 +16,7 @@ Unselected pieces are kept as isolated vertices.
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum Finset
+open TruthMines.Core.Combinatorics.GraphSpectrum Finset
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness

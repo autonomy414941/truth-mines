@@ -15,6 +15,8 @@ second boundary with pair `{4, 5}`.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset GlynnBoundary TruthMines.ArcMatrixKernelRigidity

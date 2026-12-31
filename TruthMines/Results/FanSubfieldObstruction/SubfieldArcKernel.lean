@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 public import TruthMines.Results.ArcMatrixKernelRigidity.ChowdhuryMatrix
 
 /-!
@@ -32,6 +32,8 @@ arbitrary extension fields of an odd finite field `F`:
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 namespace TruthMines.FanSubfieldObstruction
 
