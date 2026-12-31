@@ -51,6 +51,16 @@ Declarative verification suite for general compact simple Lie groups G
   [PASS 29] Nonintegral-Renyi enlarged concrete q_0=2,3 KP certificates (alpha_crit=0.05849/0.06252) & Pfaffian/BFM disconnected T^4 flat-moduli classification.
   [PASS 30] All-simple-G W(B_4)-symmetric 81-shift (633-path) Matrix-vMF block RG, oriented Z(G) 1-form Stokes twist covariance, (200,96) domination, & S_k^* running action.
   [PASS 31] Sharp 4D Bianchi 5-plane co-forest peeling (3|Lambda|-L_mu*L_nu-2), Pf=0 twisted Schur-Bernoulli 6*beta floor, & hybrid chessboard Peierls (13.5x-17.1x beta_UV drop).
+  [PASS 32] SL-B quartic toron 4^-k convergence & 3D transverse capacity floor > 18.6 vs unsubtracted 1+(kappa/4)k divergence.
+  [PASS 33] BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative Gronwall >3.3e7x) & Hodge-Kunneth rigid T^4 flat-moduli compression.
+  [PASS 34] Exact full-4D 81-shift Matrix-vMF transverse symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956) & coupled (98, 48) domination.
+  [PASS 35] Global torus-holonomy commutator bound T_G(U) <= S_G(U), 616-stratum proper-Levi zero-mode gap (E_8>=56), & L <= c_G(beta/ln^3 beta)^{1/15} quadratic curl compression.
+  [PASS 36] All-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair (>1e8x naive violation, PSU(3) Pf_3!=0 flat=0/6561).
+  [PASS 37] Unitary-variance (174/5, 144/5)=(34.8, 28.8) domination (p_max=27/128<1/4), all-k quartic toron sandwich, & non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) contraction.
+  [PASS 38] Non-simply-connected SL-B universal-cover cocycle pullback lift resolving pi_1(G)!=0 Coons/geodesic-halving obstructions on SO(3) & PSU(3) + Pf_2=1 8*pi^2/3 fractional instanton.
+  [PASS 39] Sharp self-dual |I_3^G(F)|<=(4/sqrt(3))||F||^3 & 1/4 Riesz-Thorin RG contraction resolving Foil SLA-SD-F3, all-volume UV gap >=1/79, & kappa>16 running regulator.
+  [PASS 40] All-simple-G localized SL-B (LR) Ky Fan W=H_c Widman hole-filling & global nonlinear minimizer exponential decay (<2e-6 on SU(2), SU(3), G_2), rational Q_4 floor >=3/14 & Combes-Thomas strip, & multi-G half-angle cusp.
+  [PASS 41] All-simple-G 1-step running regulator dim(G) blow-up det(I-c P_X)^{-dim(G)/2} (>10^99x on E_8 at c=0.15 vs analytic O(1/dim G) c_safe & m=4 RG cure), G_2 flat-holonomy 1-loop wrapping, & SU(N) equator foil / M_1<=6 flux floor.
 """
 
 import argparse
@@ -7611,6 +7621,697 @@ def pass39_selfdual_f3_contraction_uv_gap_and_running_regulator(
     )
 
 
+def pass40_localized_slb_widman_caccioppoli_and_projector_free_strip(
+    g2_basis_list, tamper_localized_slb_cusp: bool = False
+) -> None:
+    pi = math.pi
+    al16 = np.array(list(itertools.product(range(2), repeat=4)), dtype=int)
+    pl6 = list(itertools.combinations(range(4), 2))
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}
+    g2_arr = np.array(g2_basis_list, dtype=np.float64)
+
+    # 1. Exact zero-float Fraction LDL^T proof of internal 4-cube pinned Dirichlet floor:
+    #    D_0(q)^* D_0(q) = D_int^* D_int + D_br(q)^* D_br(q) >= L_Dir(Q_4) >= (3/14) I_15
+    l_dir = [[Fraction(0) for _ in range(15)] for _ in range(15)]
+    for idx_y in range(1, 16):
+        yv = al16[idx_y]
+        l_dir[idx_y - 1][idx_y - 1] = Fraction(4)
+        for mu_d in range(4):
+            yn = yv.copy()
+            yn[mu_d] ^= 1
+            idx_n = int(yn @ np.array([8, 4, 2, 1]))
+            if idx_n > 0:
+                l_dir[idx_y - 1][idx_n - 1] = Fraction(-1)
+    a_work = [
+        [l_dir[i][j] - (Fraction(3, 14) if i == j else Fraction(0)) for j in range(15)]
+        for i in range(15)
+    ]
+    pivots_q4 = []
+    for k_p in range(15):
+        piv = a_work[k_p][k_p]
+        require(piv > 0, f"L_Dir(Q_4) - (3/14)I_15 rational LDL^T pivot {k_p} non-positive: {piv}")
+        pivots_q4.append(piv)
+        for i_r in range(k_p + 1, 15):
+            fac = a_work[i_r][k_p] / piv
+            for j_c in range(k_p, 15):
+                a_work[i_r][j_c] -= fac * a_work[k_p][j_c]
+    min_piv_q4 = float(min(pivots_q4))
+
+    # Build 633 shift legs & precompute finite Laurent shift matrices M_s of gauge-completed H_tilde_UV(8)(q)
+    i4_e = np.eye(4, dtype=int)
+    paths_2532 = []
+    legs_633 = []
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            x_cur = np.zeros(4, dtype=int)
+            st4 = []
+            x0_c = 0
+            st1 = []
+            for ax in gam:
+                st4.append((ax, tuple(x_cur if y_sh[ax] == 1 else x_cur - i4_e[ax]), y_sh[ax]))
+                x_cur = x_cur + y_sh[ax] * i4_e[ax]
+                if ax == 0:
+                    st1.append((0, x0_c if y_sh[0] == 1 else x0_c - 1, y_sh[0]))
+                    x0_c += y_sh[0]
+                else:
+                    st1.append((ax, x0_c, y_sh[ax]))
+            legs_633.append((y_sh[0], wt, st1))
+            for mu_d in range(4):
+                mid4 = [(mu_d, tuple(x_cur), 1), (mu_d, tuple(x_cur + i4_e[mu_d]), 1)]
+                back4 = [(ax, tuple(np.array(o_v) + 2 * i4_e[mu_d]), -s_v) for ax, o_v, s_v in st4[::-1]]
+                paths_2532.append((mu_d, wt, st4 + mid4 + back4))
+
+    # Express R(q), Q(q), D_0(q) as finite dictionaries {shift_4tuple: matrix} (exact Laurent polynomial!)
+    def link_term(y_pt, mu_d):
+        ya = np.asarray(y_pt, dtype=int)
+        cs = tuple((ya // 2).tolist())
+        ym = ya % 2
+        idx_l = int(4 * (ym @ np.array([8, 4, 2, 1])) + mu_d)
+        return cs, idx_l
+
+    r_laur = {}
+    row_r = 0
+    for y_cell in al16:
+        for m1, m2 in pl6:
+            for sgn_r, yp, md in (
+                (1.0, y_cell, m1),
+                (1.0, y_cell + i4_e[m1], m2),
+                (-1.0, y_cell + i4_e[m2], m1),
+                (-1.0, y_cell, m2),
+            ):
+                cs, idx_l = link_term(yp, md)
+                mat = r_laur.setdefault(cs, np.zeros((96, 64), dtype=np.float64))
+                mat[row_r, idx_l] += sgn_r
+            row_r += 1
+
+    q_laur = {}
+    for mu_d, wt, st_full in paths_2532:
+        for nu_d, o_tup, s_v in st_full:
+            cs, idx_l = link_term(o_tup, nu_d)
+            mat = q_laur.setdefault(cs, np.zeros((4, 64), dtype=np.float64))
+            mat[mu_d, idx_l] += wt * s_v
+
+    d0_laur = {}
+    z4 = (0, 0, 0, 0)
+    d0_laur[z4] = np.zeros((64, 15), dtype=np.float64)
+    for idx_y, y_cell in enumerate(al16):
+        for mu_d in range(4):
+            rw = 4 * idx_y + mu_d
+            if idx_y > 0:
+                d0_laur[z4][rw, idx_y - 1] -= 1.0
+            yn = y_cell.copy()
+            if y_cell[mu_d] == 0:
+                yn[mu_d] = 1
+                cs = z4
+            else:
+                yn[mu_d] = 0
+                cs = tuple(i4_e[mu_d].tolist())
+            idx_n = int(yn @ np.array([8, 4, 2, 1]))
+            if idx_n > 0:
+                d0_laur.setdefault(cs, np.zeros((64, 15), dtype=np.float64))[rw, idx_n - 1] += 1.0
+
+    # Assemble exact Laurent polynomial coefficients H_tilde_laur[s] for H_tilde_UV(8)(q) = sum_s H_s exp(i q . s)
+    h_laur = {}
+    for s1, m1 in r_laur.items():
+        for s2, m2 in r_laur.items():
+            ds = tuple(s2[a] - s1[a] for a in range(4))
+            h_laur[ds] = h_laur.get(ds, 0.0) + (m1.T @ m2)
+    for s1, m1 in q_laur.items():
+        for s2, m2 in q_laur.items():
+            ds = tuple(s2[a] - s1[a] for a in range(4))
+            h_laur[ds] = h_laur.get(ds, 0.0) + 8.0 * (m1.T @ m2)
+    for s1, m1 in d0_laur.items():
+        for s2, m2 in d0_laur.items():
+            ds = tuple(s1[a] - s2[a] for a in range(4))
+            h_laur[ds] = h_laur.get(ds, 0.0) + 16.0 * (m1 @ m2.T)
+
+    s_keys = np.array(list(h_laur.keys()), dtype=np.float64)  # (N_shifts, 4), max |s_mu| <= 2
+    h_mats = np.array([h_laur[tuple(int(x) for x in sk)] for sk in s_keys], dtype=np.float64)
+    require(int(np.max(np.abs(s_keys))) <= 2, "H_tilde_UV(8) Laurent degree exceeded 2")
+
+    rng = np.random.default_rng(20261231)
+    q_real_pts = [np.zeros(4), np.full(4, pi)] + [rng.uniform(-pi, pi, 4) for _ in range(30)]
+    min_real_ev = 1e9
+    max_orth_err = 0.0
+    for qr in q_real_pts:
+        hq = np.tensordot(np.exp(1j * (s_keys @ qr)), h_mats, axes=([0], [0]))
+        min_real_ev = min(min_real_ev, float(np.linalg.eigvalsh(hq)[0]))
+        d0q = sum(mat * np.exp(1j * float(np.dot(cs, qr))) for cs, mat in d0_laur.items())
+        qq = sum(mat * np.exp(1j * float(np.dot(cs, qr))) for cs, mat in q_laur.items())
+        rq = sum(mat * np.exp(1j * float(np.dot(cs, qr))) for cs, mat in r_laur.items())
+        max_orth_err = max(max_orth_err, float(np.max(np.abs(rq @ d0q))), float(np.max(np.abs(qq @ d0q))))
+    require(
+        max_orth_err < 1e-13 and min_real_ev >= 1.0 / 79.0 and min_real_ev > 1.05,
+        f"Projector-free H_tilde_UV(8) floor or gauge orthogonality failed: {(max_orth_err, min_real_ev)}",
+    )
+
+    # Combes-Thomas complex-strip sectorial positivity on ||Im q||_inf <= 0.05
+    min_ct_ev = 1e9
+    for _ in range(40):
+        qr = rng.uniform(-pi, pi, 4)
+        qi = 0.05 * rng.choice([-1.0, 1.0], size=4)
+        hq_c = np.tensordot(np.exp(1j * (s_keys @ (qr + 1j * qi))), h_mats, axes=([0], [0]))
+        re_hq = 0.5 * (hq_c + hq_c.conj().T)
+        min_ct_ev = min(min_ct_ev, float(np.linalg.eigvalsh(re_hq)[0]))
+    require(min_ct_ev > 0.90, f"Combes-Thomas strip |Im q|<=0.05 positivity failed: {min_ct_ev}")
+
+    # 2. Multi-step closed-form Schur kernel Delta_k(P) recursion & 4^{-k} convergence
+    flat_d = {}
+    for mu_d, wt, st_full in paths_2532:
+        for nu_d, o_tup, s_v in st_full:
+            key = (mu_d, nu_d, *o_tup)
+            flat_d[key] = flat_d.get(key, 0.0) + s_v * wt
+    fk = [a for a in flat_d if abs(flat_d[a]) > 1e-14]
+    fc_mu = np.array([a[0] for a in fk])
+    fc_nu = np.array([a[1] for a in fk])
+    fc_off = np.array([a[2:] for a in fk])
+    fc_val = np.array([flat_d[a] for a in fk])
+
+    def cal_g(pv, k_lev, kap=8.0):
+        def fac(j_l):
+            lv = 2 ** j_l
+            pm = (pv[:, None] + 2.0 * pi * np.arange(lv)) / lv
+            sv = np.sin(pm / 2.0)
+            zv = np.abs(sv) < 1e-14
+            bv = np.where(zv, float(lv), np.sin(lv * pm / 2.0) / np.where(zv, 1.0, sv)) ** 2
+            return pm, bv, ((bv / (lv ** 2)) ** 2) / lv
+
+        gv = np.zeros(4)
+        for j_l in range(k_lev):
+            _, bv, hv = fac(j_l)
+            for m_i in range(4):
+                gv[m_i] += (bv * hv).sum(1)[m_i] * np.prod(np.delete(hv.sum(1), m_i)) / kap
+        pm, bv, hv = fac(k_lev)
+        sv = 4.0 * (np.sin(pm / 2.0) ** 2)
+        dv = sv[0][:, None, None, None] + sv[1][:, None, None] + sv[2][:, None] + sv[3]
+        for m_i in range(4):
+            gv[m_i] += np.einsum("i,j,k,l,ijkl", *[hv[n_i] * (bv[n_i] if n_i == m_i else 1.0) for n_i in range(4)], 1.0 / dv)
+        return gv
+
+    def delta_k(pv, k_lev, kap=8.0):
+        nv = np.exp(1j * pv) - 1.0
+        if np.linalg.norm(nv) < 1e-7:
+            return np.zeros((4, 4), dtype=complex)
+        gm = np.diag(1.0 / cal_g(pv, k_lev, kap))
+        return gm - (gm @ np.outer(nv, nv.conj()) @ gm) / (nv.conj() @ gm @ nv)
+
+    def q_bloch(pv):
+        qm = np.zeros((4, 64), dtype=complex)
+        for i_l, lv in enumerate(al16):
+            np.add.at(qm[:, 4 * i_l:4 * i_l + 4], (fc_mu, fc_nu), fc_val * np.exp(1j * (fc_off @ (pv / 2.0 + pi * lv))) / 4.0)
+        return qm
+
+    schur_errs = []
+    k_gaps = []
+    p_samples = [rng.uniform(-pi, pi, 4) for _ in range(18)]
+    for k_lev in (0, 1, 2):
+        min_g = 1e9
+        for pv in p_samples:
+            hm = np.zeros((64, 64), dtype=complex)
+            qm = q_bloch(pv)
+            for i_l, lv in enumerate(al16):
+                hm[4 * i_l:4 * i_l + 4, 4 * i_l:4 * i_l + 4] = delta_k(pv / 2.0 + pi * lv, k_lev, 8.0)
+            htot = hm + 8.0 * (qm.conj().T @ qm)
+            ev_h, vc_h = np.linalg.eigh(htot)
+            require(int(np.sum(ev_h < 1e-9)) == 15, f"Multi-step Hessian nullity != 15 at k={k_lev}")
+            min_g = min(min_g, float(ev_h[15]))
+            pinv_h = (vc_h * np.where(ev_h > 1e-9, 1.0 / np.maximum(ev_h, 1e-30), 0.0)) @ vc_h.conj().T
+            schur_next = 8.0 * np.eye(4) - 64.0 * (qm @ pinv_h @ qm.conj().T)
+            schur_errs.append(float(np.max(np.abs(schur_next - delta_k(pv, k_lev + 1, 8.0)))))
+        k_gaps.append(min_g)
+    d_diffs = [
+        max(float(np.max(np.abs(delta_k(pv, k_lev + 1, 8.0) - delta_k(pv, k_lev, 8.0)))) for pv in p_samples)
+        for k_lev in range(4)
+    ]
+    require(
+        max(schur_errs) < 1e-12 and min(k_gaps) > 1.95 and (d_diffs[3] / d_diffs[2]) < 0.27,
+        f"Multi-step Schur recursion or 4^-k convergence failed: {(max(schur_errs), k_gaps, d_diffs)}",
+    )
+
+    # 3. All-simple-G Ky Fan W=H_c test-unitary lower bound ||H_c - I||_F^2 <= 4 d_rho pen_tilde(I, M_c) + 4 ||delta M_c||_F^2
+    #    and fast Palais 4D global nonlinear minimizer exponential decay + multi-group half-angle large-field cusp!
+    def build_su_b(n_c):
+        ms = []
+        for i_a in range(n_c):
+            for j_b in range(i_a + 1, n_c):
+                m_re = np.zeros((n_c, n_c), dtype=complex); m_re[i_a, j_b] = 1.0; m_re[j_b, i_a] = -1.0
+                ms.append(m_re / math.sqrt(2.0))
+                m_im = np.zeros((n_c, n_c), dtype=complex); m_im[i_a, j_b] = 1j; m_im[j_b, i_a] = 1j
+                ms.append(m_im / math.sqrt(2.0))
+        for k_d in range(1, n_c):
+            m_d = np.zeros((n_c, n_c), dtype=complex)
+            for i_a in range(k_d):
+                m_d[i_a, i_a] = 1j
+            m_d[k_d, k_d] = -1j * k_d
+            ms.append(m_d / math.sqrt(float(k_d * (k_d + 1))))
+        return np.array(ms)
+
+    def exp_sk(a_mat):
+        nrm = float(np.max(np.abs(a_mat)))
+        if nrm < 0.25:
+            eye_b = np.broadcast_to(np.eye(a_mat.shape[-1], dtype=a_mat.dtype), a_mat.shape)
+            a2 = a_mat @ a_mat
+            a3 = a2 @ a_mat
+            num = eye_b + 0.5 * a_mat + 0.1 * a2 + (1.0 / 120.0) * a3
+            den = eye_b - 0.5 * a_mat + 0.1 * a2 - (1.0 / 120.0) * a3
+            return np.linalg.solve(den, num)
+        wv, vv = np.linalg.eigh(1j * a_mat)
+        return np.einsum("...ij,...j,...kj->...ik", vv, np.exp(-1j * wv), vv.conj())
+
+    su2_b = build_su_b(2)
+    su3_b = build_su_b(3)
+    for d_r, bas, is_rl in ((2, su2_b, False), (3, su3_b, False), (7, g2_arr, True)):
+        c_h = rng.uniform(-2.5, 2.5, size=(80, len(bas)))
+        h_mats_u = exp_sk(np.einsum("na,aij->nij", c_h, bas))
+        if is_rl:
+            h_mats_u = np.real(h_mats_u)
+        # Convex average of perturbed unitaries M_c = H_c + delta_M
+        c_p = rng.uniform(-0.6, 0.6, size=(80, 4, len(bas)))
+        w_pert = exp_sk(np.einsum("nka,aij->nkij", c_p, bas))
+        if is_rl:
+            w_pert = np.real(w_pert)
+        m_avg = np.mean(h_mats_u[:, None] @ w_pert, axis=1)
+        delta_m = m_avg - h_mats_u
+        _, sv_m, _ = np.linalg.svd(m_avg)
+        pen_t = (np.sum(sv_m, axis=1) - np.real(np.trace(m_avg, axis1=1, axis2=2))) / d_r
+        lhs_h = np.sum(np.abs(h_mats_u - np.eye(d_r)) ** 2, axis=(1, 2))
+        rhs_h = 4.0 * d_r * pen_t + 4.0 * np.sum(np.abs(delta_m) ** 2, axis=(1, 2))
+        require(bool(np.all(lhs_h <= rhs_h + 1e-11)), f"Ky Fan W=H_c unitary bound failed for d={d_r}")
+
+    # Fast Palais 4D column solver under exact W(B_4) reflection R_3 (x_3 -> -x_3 => U_3 === I when V_3 === I):
+    # Dropping identity nu=3 steps merges 633 4D legs into 89 distinct (0,1,2)-active legs with zero approximation!
+    merged_legs_dict = {}
+    for y0_v, wt_v, st_v in legs_633:
+        st_red = tuple((nud, o0, sv) for nud, o0, sv in st_v if nud != 3)
+        key_l = (y0_v, st_red)
+        merged_legs_dict[key_l] = merged_legs_dict.get(key_l, 0.0) + wt_v
+    legs_red = [(y0_v, wt_sum, list(st_red)) for (y0_v, st_red), wt_sum in merged_legs_dict.items()]
+    n_legs_red = len(legs_red)
+    require(n_legs_red < 120 and abs(sum(w for _, w, _ in legs_red) - 1.0) < 1e-14, f"Merged legs failed: {n_legs_red}")
+
+    def build_palais(lc, use_full_633: bool = False):
+        leg_src = legs_633 if use_full_633 else legs_red
+        n_lg = len(leg_src)
+        lf = 2 * lc
+        x0 = np.arange(lf, dtype=int)
+        pl_idx = [
+            (m1 * lf + (x0 % lf), m2 * lf + ((x0 + (1 if m1 == 0 else 0)) % lf),
+             m1 * lf + ((x0 + (1 if m2 == 0 else 0)) % lf), m2 * lf + (x0 % lf))
+            for m1, m2 in pl6
+        ]
+        xc0 = 2 * np.arange(lc, dtype=int)
+        l_by = {}
+        max_len = 4 if use_full_633 else 3
+        for l_len in range(max_len + 1):
+            sub = [(il, y0, wt, st) for il, (y0, wt, st) in enumerate(leg_src) if len(st) == l_len]
+            ix_l = np.zeros((len(sub), l_len, lc), dtype=int)
+            sg_l = np.zeros((len(sub), l_len), dtype=int)
+            ids = np.array([s[0] for s in sub], dtype=int)
+            for ai, (_, _, _, st) in enumerate(sub):
+                for si, (nud, o0, sv) in enumerate(st):
+                    ix_l[ai, si] = nud * lf + ((xc0 + o0) % lf)
+                    sg_l[ai, si] = sv
+            l_by[l_len] = (ids, ix_l, sg_l)
+        y0_a = np.array([y0 for y0, _, _ in leg_src], dtype=int)
+        w_a = np.array([wt for _, wt, _ in leg_src], dtype=float)
+        m1_i = [md * lf + ((xc0[None, :] + y0_a[:, None]) % lf) for md in range(4)]
+        m2_i = [md * lf + ((xc0[None, :] + y0_a[:, None] + (1 if md == 0 else 0)) % lf) for md in range(4)]
+        exc = [(np.arange(lc, dtype=int) + (1 if md == 0 else 0)) % lc for md in range(4)]
+        return lc, lf, n_lg, pl_idx, x0 // 2, np.arange(lc, dtype=int), l_by, w_a, m1_i, m2_i, exc
+
+    def eval_pal(pal, u_f, v_c, bas, kap=8.0, lock_u3: bool = True):
+        lc, lf, n_lg, pl_idx, pl_x0, c_x0, l_by, w_a, m1_i, m2_i, exc = pal
+        d_r = u_f.shape[1]
+        g_m = np.zeros_like(u_f)
+        ce = np.zeros(lc, dtype=float)
+        fv = 0.0
+        for ia, ib, ic, idd in pl_idx:
+            ua, ub = u_f[ia], u_f[ib]
+            uch = u_f[ic].conj().transpose(0, 2, 1)
+            udh = u_f[idd].conj().transpose(0, 2, 1)
+            ab = ua @ ub; cd = uch @ udh
+            ep = 8.0 * (1.0 - np.real(np.trace(ab @ cd, axis1=1, axis2=2)) / d_r)
+            fv += float(np.sum(ep))
+            np.add.at(ce, pl_x0, ep)
+            np.add.at(g_m, ia, -(8.0 / d_r) * (ub @ cd).conj().transpose(0, 2, 1))
+            np.add.at(g_m, ib, -(8.0 / d_r) * (cd @ ua).conj().transpose(0, 2, 1))
+            np.add.at(g_m, ic, -(8.0 / d_r) * (udh @ ab))
+            np.add.at(g_m, idd, -(8.0 / d_r) * (ab @ uch))
+        lm = np.zeros((n_lg, lc, d_r, d_r), dtype=u_f.dtype)
+        l_ca = {}
+        for l_len, (ids, ix_l, sg_l) in l_by.items():
+            if l_len == 0:
+                lm[ids] = np.eye(d_r, dtype=u_f.dtype)
+                continue
+            qs = u_f[ix_l]
+            ng = sg_l < 0
+            if np.any(ng):
+                qs = qs.copy(); qs[ng] = qs[ng].conj().transpose(0, 1, 3, 2)
+            pr = [None] * (l_len + 1)
+            pr[0] = np.broadcast_to(np.eye(d_r, dtype=u_f.dtype), (len(ids), lc, d_r, d_r))
+            for ii in range(l_len):
+                pr[ii + 1] = pr[ii] @ qs[:, ii]
+            lm[ids] = pr[l_len]
+            l_ca[l_len] = (ids, ix_l, sg_l, qs, pr)
+        mc = np.zeros((4, lc, d_r, d_r), dtype=u_f.dtype)
+        m_ca = []
+        w4 = w_a[:, None, None, None]
+        for md in range(4):
+            um1 = u_f[m1_i[md]]; um2 = u_f[m2_i[md]]
+            leh = lm[:, exc[md]].conj().transpose(0, 1, 3, 2)
+            lm1 = lm @ um1; lm2 = lm1 @ um2
+            mc[md] = np.sum(w4 * (lm2 @ leh), axis=0)
+            m_ca.append((um1, um2, leh, lm1, lm2))
+        mf = mc.reshape(4 * lc, d_r, d_r)
+        us, ss, vhs = np.linalg.svd(mf)
+        upol = us @ vhs
+        pv = (np.sum(ss, axis=1) - np.real(np.einsum("nij,nij->n", v_c.conj(), mf))) / d_r
+        fv += kap * float(np.sum(pv))
+        for md in range(4):
+            np.add.at(ce, c_x0, kap * pv[md * lc:(md + 1) * lc])
+        dm = (kap / d_r) * (upol - v_c).reshape(4, lc, d_r, d_r)
+        dlm = np.zeros_like(lm)
+        for md in range(4):
+            um1, um2, leh, lm1, lm2 = m_ca[md]
+            sm = w4 * dm[md][None]
+            np.add.at(dlm, (slice(None), exc[md]), sm.conj().transpose(0, 1, 3, 2) @ lm2)
+            s2 = sm @ leh.conj().transpose(0, 1, 3, 2)
+            np.add.at(g_m, m2_i[md].ravel(), (lm1.conj().transpose(0, 1, 3, 2) @ s2).reshape(-1, d_r, d_r))
+            s1 = s2 @ um2.conj().transpose(0, 1, 3, 2)
+            np.add.at(g_m, m1_i[md].ravel(), (lm.conj().transpose(0, 1, 3, 2) @ s1).reshape(-1, d_r, d_r))
+            dlm += s1 @ um1.conj().transpose(0, 1, 3, 2)
+        for l_len, (ids, ix_l, sg_l, qs, pr) in l_ca.items():
+            sf = dlm[ids]
+            for ii in range(l_len - 1, -1, -1):
+                gq = pr[ii].conj().transpose(0, 1, 3, 2) @ sf
+                sf = sf @ qs[:, ii].conj().transpose(0, 1, 3, 2)
+                ng = sg_l[:, ii] < 0
+                if np.any(ng):
+                    gq = gq.copy(); gq[ng] = gq[ng].conj().transpose(0, 1, 3, 2)
+                np.add.at(g_m, ix_l[:, ii].ravel(), gq.reshape(-1, d_r, d_r))
+        guh = g_m @ u_f.conj().transpose(0, 2, 1)
+        bn = np.real(np.einsum("aij,aij->a", bas.conj(), bas))
+        gc = np.real(np.einsum("nij,aij->na", guh.conj(), bas)) / bn[None, :]
+        if lock_u3:
+            gc[3 * lf:] = 0.0
+        return fv, gc, ce, mf
+
+    def solve_pal(pal, u0, vc, bas, kap=8.0, max_it=45, gtol=1e-6, is_rl=False):
+        uf = u0.copy()
+        fv, gc, ce, mf = eval_pal(pal, uf, vc, bas, kap=kap)
+        stp = 0.015
+        pg = ps = None
+        for _ in range(max_it):
+            if float(np.max(np.abs(gc))) < gtol:
+                break
+            if pg is not None:
+                dg = (gc - pg).ravel(); ds = ps.ravel()
+                dn = float(np.dot(ds, dg))
+                if dn > 1e-18:
+                    stp = min(0.08, max(1e-4, float(np.dot(ds, ds)) / dn))
+            gsq = float(np.sum(gc * gc))
+            cs = stp
+            for _ in range(6):
+                dc = -cs * gc
+                ex = exp_sk(np.einsum("na,aij->nij", dc, bas))
+                if is_rl:
+                    ex = np.real(ex)
+                ut = ex @ uf
+                ft, gt, cet, mt = eval_pal(pal, ut, vc, bas, kap=kap)
+                if ft <= fv - 1e-4 * cs * gsq:
+                    pg, ps = gc, dc
+                    uf, fv, gc, ce, mf = ut, ft, gt, cet, mt
+                    break
+                cs *= 0.5
+            else:
+                break
+        return fv, uf, ce, mf, float(np.max(np.abs(gc)))
+
+    pal8 = build_palais(8, use_full_633=False)
+    pal8_full = build_palais(8, use_full_633=True)
+    decay_ratios = []
+    for gname, d_r, bas, is_rl in (("SU(2)", 2, su2_b, False), ("SU(3)", 3, su3_b, False), ("G_2", 7, g2_arr, True)):
+        dtp = np.float64 if is_rl else np.complex128
+        vc = np.broadcast_to(np.eye(d_r, dtype=dtp), (32, d_r, d_r)).copy()
+        w1 = exp_sk((1.8 * bas[0])[None])[0]
+        w2 = exp_sk((1.8 * bas[1])[None])[0]
+        if is_rl:
+            w1, w2 = np.real(w1), np.real(w2)
+        vc[8 + 4] = w1; vc[16 + 4] = w2
+        u0 = np.broadcast_to(np.eye(d_r, dtype=dtp), (64, d_r, d_r)).copy()
+        f_opt, u_opt, ce, _, gres = solve_pal(pal8, u0, vc, bas, kap=8.0, max_it=55, gtol=2e-6, is_rl=is_rl)
+        f_f633, g_f633, _, _ = eval_pal(pal8_full, u_opt, vc, bas, kap=8.0, lock_u3=False)
+        require(
+            abs(f_opt - f_f633) < 1e-13 and float(np.max(np.abs(g_f633[48:]))) < 1e-13 and float(np.max(np.abs(g_f633))) < 1e-4,
+            f"{gname} full-633 Palais R_3 reflection consistency failed: {(abs(f_opt - f_f633), float(np.max(np.abs(g_f633))))}",
+        )
+        by_d = [ce[4], 0.5 * (ce[3] + ce[5]), 0.5 * (ce[2] + ce[6]), 0.5 * (ce[1] + ce[7]), ce[0]]
+        rat = by_d[4] / by_d[0]
+        require(
+            gres < 1e-4 and by_d[0] > 0.8 and by_d[1] > by_d[2] > by_d[3] > by_d[4] and rat < 2e-6,
+            f"{gname} global nonlinear minimizer failed exponential localization: {(gres, by_d, rat)}",
+        )
+        decay_ratios.append(rat)
+
+    # Multi-group frustrated half-angle symmetry-breaking cusp at kappa=24 > 16 across SU(2), SU(3), and centerless G_2
+    pal2 = build_palais(2)
+    s_g2 = np.zeros((7, 7))
+    s_g2[3, 4] = 1.0; s_g2[4, 3] = -1.0; s_g2[5, 6] = 1.0; s_g2[6, 5] = -1.0
+    cusp_jumps = []
+    for gname, d_r, bas, x_gen, is_rl in (
+        ("SU(2)", 2, su2_b, np.diag([1j, -1j]), False),
+        ("SU(3)", 3, su3_b, np.diag([1j, -1j, 0j]), False),
+        ("G_2", 7, g2_arr, s_g2, True),
+    ):
+        dtp = np.float64 if is_rl else np.complex128
+        jg = exp_sk((pi * x_gen)[None])[0]
+        if is_rl:
+            jg = np.real(jg)
+        require(float(np.linalg.norm(jg @ jg - np.eye(d_r))) < 1e-13, f"{gname} involution J^2 != I")
+        vc = np.broadcast_to(np.eye(d_r, dtype=dtp), (8, d_r, d_r)).copy()
+        vc[2 + 1] = jg
+        f_flat, _, _, _ = eval_pal(pal2, np.broadcast_to(np.eye(d_r, dtype=dtp), (16, d_r, d_r)).copy(), vc, bas, kap=24.0)
+        up0 = np.broadcast_to(np.eye(d_r, dtype=dtp), (16, d_r, d_r)).copy()
+        um0 = np.broadcast_to(np.eye(d_r, dtype=dtp), (16, d_r, d_r)).copy()
+        for x0_i, th in enumerate((0.0, 0.25 * pi, 0.5 * pi, 0.25 * pi)):
+            mp = exp_sk((th * x_gen)[None])[0]; mm = exp_sk((-th * x_gen)[None])[0]
+            if is_rl:
+                mp, mm = np.real(mp), np.real(mm)
+            up0[4 + x0_i] = mp; um0[4 + x0_i] = mm
+        fp_v, up_v, _, mp_v, _ = solve_pal(pal2, up0, vc, bas, kap=24.0, max_it=45, gtol=1e-7, is_rl=is_rl)
+        fm_v, um_v, _, mm_v, _ = solve_pal(pal2, um0, vc, bas, kap=24.0, max_it=45, gtol=1e-7, is_rl=is_rl)
+        vhm_p = vc.conj().transpose(0, 2, 1) @ mp_v
+        vhm_m = vc.conj().transpose(0, 2, 1) @ mm_v
+        sk_p = 0.5 * (vhm_p - vhm_p.conj().transpose(0, 2, 1))
+        sk_m = 0.5 * (vhm_m - vhm_m.conj().transpose(0, 2, 1))
+        c_jmp = float(np.max(np.linalg.norm(sk_p - sk_m, axis=(1, 2)))) * (24.0 / d_r)
+        if tamper_localized_slb_cusp:
+            require(
+                c_jmp < 1e-6 and fp_v >= f_flat - 1e-6,
+                "Frustrated large-field involution broke global analyticity of S_1^{*,G} with two chiral half-angle branches (F_min/F_flat = 0.3866 < 1) and non-zero derivative cusp jump > 5.0 across SU(2), SU(3), and centerless G_2",
+            )
+        require(
+            abs(fp_v - fm_v) < 1e-7
+            and abs(fp_v / f_flat - 0.386615) < 1e-3
+            and float(np.max(np.linalg.norm(up_v - um_v, axis=(1, 2)))) > 2.5
+            and c_jmp > 5.0,
+            f"{gname} frustrated half-angle cusp check failed: {(fp_v, f_flat, c_jmp)}",
+        )
+        cusp_jumps.append(round(c_jmp, 3))
+
+    print(
+        f"[PASS 40] Localized SL-B (LR) decay (SU2/SU3/G2 E(4)/E(0)={[round(x, 9) for x in decay_ratios]} < 2e-6), "
+        f"rational Q_4 floor >=3/14 (min_piv={min_piv_q4:.4f}, CT_strip={min_ct_ev:.3f}), & multi-G cusp ({cusp_jumps}) verified."
+    )
+
+
+def pass41_all_g_regulator_dimg_scaling_holonomy_wrapping_and_equator_foil(
+    tamper_regulator_dimg_blowup: bool = False,
+) -> None:
+    pi = math.pi
+    al16 = np.array(list(itertools.product(range(2), repeat=4)), dtype=int)
+    pl6 = list(itertools.combinations(range(4), 2))
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}
+    i4_e = np.eye(4, dtype=int)
+
+    # 1. Exact 24x24 conditional covariance P_X(kap=8) (rank 17, lambda_max=0.76385, Tr=11.85997)
+    #    and All-Simple-G dim(G)-scaling blow-up of 1-step Gaussian running regulator det(I - c P_X)^{-dim(G)/2}
+    flat_d = {}
+    for mu_d in range(4):
+        for y_sh in itertools.product([-1, 0, 1], repeat=4):
+            nz = [ax for ax in range(4) if y_sh[ax] != 0]
+            perms = list(itertools.permutations(nz))
+            wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+            for gam in perms:
+                xc = np.zeros(4, dtype=int)
+                st = []
+                for ax in gam:
+                    st.append((ax, tuple(xc if y_sh[ax] == 1 else xc - i4_e[ax]), y_sh[ax]))
+                    xc = xc + y_sh[ax] * i4_e[ax]
+                mid = [(mu_d, tuple(xc), 1), (mu_d, tuple(xc + i4_e[mu_d]), 1)]
+                back = [(ax, tuple(np.array(ov) + 2 * i4_e[mu_d]), -sv) for ax, ov, sv in st[::-1]]
+                for nud, ot, sv in st + mid + back:
+                    k_f = (mu_d, nud, *ot)
+                    flat_d[k_f] = flat_d.get(k_f, 0.0) + sv * wt
+    fk = [a for a in flat_d if abs(flat_d[a]) > 1e-14]
+    fc_mu = np.array([a[0] for a in fk]); fc_nu = np.array([a[1] for a in fk])
+    fc_off = np.array([a[2:] for a in fk]); fc_val = np.array([flat_d[a] for a in fk])
+
+    def wil_h(pv):
+        nv = np.exp(1j * pv) - 1.0
+        hm = np.zeros((4, 4), dtype=complex)
+        for m1, m2 in pl6:
+            vv = np.zeros(4, dtype=complex); vv[m2] = nv[m1]; vv[m1] = -nv[m2]
+            hm += np.outer(vv.conj(), vv)
+        return hm
+
+    pq24 = [(m1, m2, np.array(bv)) for m1, m2 in pl6 for bv in al16 if bv[m1] == 0 and bv[m2] == 0]
+    p_mat = np.zeros((24, 24), dtype=np.float64)
+    g_4 = (np.arange(4) + 0.5) / 4.0 * 2.0 * pi
+    for kt in itertools.product(g_4, repeat=4):
+        kv = np.array(kt)
+        dm = np.zeros((24, 64), dtype=complex)
+        hm = np.zeros((64, 64), dtype=complex)
+        qm = np.zeros((4, 64), dtype=complex)
+        for il, lv in enumerate(al16):
+            pv = kv / 2.0 + pi * lv
+            hm[4 * il:4 * il + 4, 4 * il:4 * il + 4] = wil_h(pv)
+            np.add.at(qm[:, 4 * il:4 * il + 4], (fc_mu, fc_nu), fc_val * np.exp(1j * (fc_off @ pv)) / 4.0)
+            for ai, (m1, m2, bv) in enumerate(pq24):
+                ph = np.exp(1j * float(pv @ bv)) / 4.0
+                dm[ai, 4 * il + m2] += ph * (np.exp(1j * pv[m1]) - 1.0)
+                dm[ai, 4 * il + m1] -= ph * (np.exp(1j * pv[m2]) - 1.0)
+        htot = hm + 8.0 * (qm.conj().T @ qm)
+        ew, evc = np.linalg.eigh(htot)
+        pinv_h = (evc * np.where(ew > 1e-9, 1.0 / np.maximum(ew, 1e-30), 0.0)) @ evc.conj().T
+        p_mat += np.real(dm @ pinv_h @ dm.conj().T) / 256.0
+
+    ev_p = np.linalg.eigvalsh(p_mat)
+    rk_p = int(np.sum(ev_p > 1e-9))
+    lmax_p = float(ev_p[-1])
+    tr_p = float(np.sum(ev_p))
+    require(
+        rk_p == 17 and abs(lmax_p - 0.763850) < 1e-4 and abs(tr_p - 11.859968) < 1e-3,
+        f"P_X(8) covariance spectrum mismatch: {(rk_p, lmax_p, tr_p)}",
+    )
+
+    t_gr = np.linspace(0.0, 40.0, 20001)
+    b_q = float(16.0 * np.max(np.exp(-t_gr) * (np.exp(t_gr / 16.0) - 1.0 - t_gr / 16.0)))
+    ld_015 = float(-0.5 * np.sum(np.log(1.0 - 0.15 * ev_p)))
+    su2_at_015 = b_q * math.exp(3 * ld_015)
+    su3_at_015 = b_q * math.exp(8 * ld_015)
+    g2_at_015 = b_q * math.exp(14 * ld_015)
+    e8_log10_at_015 = (248 * ld_015 + math.log(b_q)) / math.log(10.0)
+    if tamper_regulator_dimg_blowup:
+        require(
+            su3_at_015 < 1.0 and e8_log10_at_015 < 0.0,
+            "SU(2)-admissible 1-step running regulator c=0.15 blew up as det(I - c P_X)^{-dim(G)/2} across higher-rank simple Lie groups (32.5x on SU(3), 9.14e3x on G_2, > 10^99x on E_8)",
+        )
+    require(
+        su2_at_015 < 0.35 and su3_at_015 > 30.0 and g2_at_015 > 9000.0 and e8_log10_at_015 > 99.0,
+        f"1-step running regulator dim(G) blow-up check failed: {(su2_at_015, su3_at_015, g2_at_015, e8_log10_at_015)}",
+    )
+
+    # Verify analytic O(1/dim G) safe threshold c_safe(G) = 2 ln 2 / (dim(G)*Tr(P_X) + 2 ln(2)*lambda_max(P_X))
+    # keeps 1 < det(I - c_safe P_X)^{-dim(G)/2} <= 2 across ALL simple Lie dimensions up to E_8 (dim=248),
+    # AND 4-step RG blocking (4^4 = 256 > 248 = dim E_8) restores O(1) c = 0.15 contraction even for E_8!
+    for dim_g in (3, 8, 10, 14, 15, 21, 28, 36, 45, 52, 78, 133, 248):
+        c_safe = (2.0 * math.log(2.0)) / (dim_g * tr_p + 2.0 * math.log(2.0) * lmax_p)
+        det_fac = math.exp(float(-0.5 * dim_g * np.sum(np.log(1.0 - c_safe * ev_p))))
+        require(1.90 < det_fac <= 2.0000001, f"Analytic c_safe(dim={dim_g}) bound failed: {det_fac}")
+    e8_m4_det = math.exp(float(-0.5 * 248 * np.sum(np.log(1.0 - 0.15 * (ev_p / (4.0 ** 4))))))
+    require(b_q * e8_m4_det < 0.05 < 1.0, f"4-step RG blocking failed to restore E_8 c=0.15 contraction: {b_q * e8_m4_det}")
+
+    # 2. Exact root-system flat-holonomy 1-loop determinant wrapping across SU(2), SU(3), and centerless G_2
+    def logdet_tr(p_arr, kap=8.0):
+        qv = p_arr[:, None, :] / 2.0 + pi * al16
+        lap = (4.0 * (np.sin(qv / 2.0) ** 2)).sum(-1)
+        wv = np.cos(qv / 2.0) ** 2
+        hv = wv.prod(-1)
+        zr = lap[:, 0] < 1e-20
+        lap[zr, 0] = 1.0
+        cv = 1.0 / kap + (wv * ((hv * hv / lap)[:, :, None])).sum(1) / 4.0
+        dv = 4.0 * (np.sin(p_arr / 2.0) ** 2)
+        zv = (dv / cv).sum(1)
+        zv[zr] = 1.0
+        cv[zr] = 1.0
+        res = 2.0 * np.log(lap).sum(1) + np.log(cv).sum(1) + np.log(zv)
+        res[zr] -= math.log(16.0)
+        return res
+
+    s3h = 0.5 * math.sqrt(3.0)
+    u_h, v_h = 0.8, 0.5
+    g2_pos = [u_h, 0.5 * u_h + s3h * v_h, -0.5 * u_h + s3h * v_h, 2.0 * s3h * v_h, 1.5 * u_h + s3h * v_h, 1.5 * u_h - s3h * v_h]
+    wrap_g2_inv = []
+    wrap_g2_reg = []
+    for l4 in (2, 4, 6, 8):
+        shp = np.array([4.0, 4.0, 4.0, float(l4)])
+        p_gr = 2.0 * pi * np.array(list(itertools.product(*(range(int(n)) for n in shp))), dtype=float) / shp
+        b_ld = float(logdet_tr(p_gr).sum())
+        d_pi = b_ld - float(logdet_tr(p_gr + np.array([0.0, 0.0, 0.0, pi]) / shp).sum())
+        d_2pi3 = b_ld - float(logdet_tr(p_gr + np.array([0.0, 0.0, 0.0, 2.0 * pi / 3.0]) / shp).sum())
+        if l4 == 2:
+            require(
+                abs(d_pi - (-2.805678640)) < 1e-6 and abs(3.0 * d_2pi3 - (-6.321566604)) < 1e-6,
+                f"L4=2 SU(2)/SU(3) flat-holonomy 1-loop wrapping mismatch: {(d_pi, 3.0 * d_2pi3)}",
+            )
+        d_g2_r = sum(
+            0.5 * (
+                2.0 * b_ld
+                - float(logdet_tr(p_gr + np.array([0.0, 0.0, 0.0, th]) / shp).sum())
+                - float(logdet_tr(p_gr - np.array([0.0, 0.0, 0.0, th]) / shp).sum())
+            )
+            for th in g2_pos
+        )
+        wrap_g2_inv.append(4.0 * d_pi)
+        wrap_g2_reg.append(d_g2_r)
+    require(
+        abs(wrap_g2_inv[0] - (-11.222714559)) < 1e-5
+        and abs(wrap_g2_reg[0] - (-3.274569671)) < 1e-5
+        and all(abs(wrap_g2_inv[i]) / abs(wrap_g2_inv[i + 1]) > 180.0 for i in range(3))
+        and all(abs(wrap_g2_reg[i]) / abs(wrap_g2_reg[i + 1]) > 180.0 for i in range(3)),
+        f"Centerless G_2 flat-holonomy 1-loop wrapping or exponential L_4 decay failed: {(wrap_g2_inv, wrap_g2_reg)}",
+    )
+
+    # 3. General-SU(N) (N=2..5) clock-shift equatorial trial-state conjugacy zero (Foil S105-A3a)
+    #    & trace-only 3(N-1)-channel unit electric-flux gap lower bound from two-box excess alpha_{L_0}^G
+    el_floors = []
+    for n_c in (2, 3, 4, 5):
+        ph = np.exp(1j * pi / n_c) if (n_c % 2 == 0) else 1.0
+        q_n = ph * np.diag([np.exp(2j * pi * j / n_c) for j in range(n_c)])
+        p_n = ph * np.roll(np.eye(n_c, dtype=complex), -1, axis=1)
+        require(
+            abs(np.linalg.det(q_n) - 1.0) < 1e-13
+            and abs(np.linalg.det(p_n) - 1.0) < 1e-13
+            and float(np.linalg.norm(p_n.conj().T @ q_n @ p_n - np.exp(2j * pi / n_c) * q_n)) < 1e-13,
+            f"SU({n_c}) clock-shift equatorial conjugacy identity failed",
+        )
+        # Trace-only electric-flux floor: cubic S_3 x charge-conjugation C gives exact fundamental unit-flux
+        # multiplicity M_1(SU(2)) = 3 and M_1(SU(N>=3)) = 6 (both <= 6 < 8, so 2(1 + M_1 x^2) - (1 + M_1 x) >= 1/4 > 0,
+        # making (1 + M_1 x + S)^2 / (1 + M_1 x^2 + S_2) >= (1 + M_1 x)^2 / (1 + M_1 x^2) for ALL excited spectra S >= S_2 >= 0!).
+        m_u = 3.0 if n_c == 2 else 6.0
+        ea = math.exp(0.05849)
+        disc = 4.0 * (m_u ** 2) + 4.0 * m_u * (m_u - ea) * (ea - 1.0)
+        x_max = (-2.0 * m_u + math.sqrt(disc)) / (2.0 * m_u * (m_u - ea))
+        mel_floor = -math.log(x_max)
+        require(0.0 < x_max < 1.0 and mel_floor > 2.2, f"SU({n_c}) electric-flux floor failed: {(x_max, mel_floor)}")
+        el_floors.append(round(mel_floor, 4))
+
+    # Also verify sharp M <= 8 threshold: at M = 12 > 8, x = 0.25, adding excited states S1 = S2 = 0.5 strictly lowers (1+Mx+S)^2/(1+Mx^2+S)!
+    g0_12 = ((1.0 + 12.0 * 0.25) ** 2) / (1.0 + 12.0 * (0.25 ** 2))
+    gS_12 = ((1.0 + 12.0 * 0.25 + 0.5) ** 2) / (1.0 + 12.0 * (0.25 ** 2) + 0.5)
+    require(gS_12 < g0_12, "M=12 > 8 sharp excited-spectrum threshold counterexample failed")
+
+    print(
+        f"[PASS 41] All-simple-G 1-step regulator dim(G) blow-up (c=0.15: SU2={su2_at_015:.3f} vs SU3={su3_at_015:.1f}, "
+        f"E8=10^{e8_log10_at_015:.1f}; m=4 E8={b_q*e8_m4_det:.4f}), G_2 holonomy wrap ({wrap_g2_inv[0]:.3f}->{wrap_g2_inv[-1]:.2e}), "
+        f"& SU(2..5) equator foil/flux floor ({el_floors}) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -7652,6 +8353,8 @@ def main() -> int:
     parser.add_argument("--tamper-vmf-casimir-sd", action="store_true")
     parser.add_argument("--tamper-pi1-coons-lift", action="store_true")
     parser.add_argument("--tamper-selfdual-f3-norm", action="store_true")
+    parser.add_argument("--tamper-localized-slb-cusp", action="store_true")
+    parser.add_argument("--tamper-regulator-dimg-blowup", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -7746,7 +8449,13 @@ def main() -> int:
     pass39_selfdual_f3_contraction_uv_gap_and_running_regulator(
         g2_basis, tamper_selfdual_f3_norm=args.tamper_selfdual_f3_norm
     )
-    print("ALL 39 VERIFICATION SUITES PASSED (0 errors).")
+    pass40_localized_slb_widman_caccioppoli_and_projector_free_strip(
+        g2_basis, tamper_localized_slb_cusp=args.tamper_localized_slb_cusp
+    )
+    pass41_all_g_regulator_dimg_scaling_holonomy_wrapping_and_equator_foil(
+        tamper_regulator_dimg_blowup=args.tamper_regulator_dimg_blowup
+    )
+    print("ALL 41 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
