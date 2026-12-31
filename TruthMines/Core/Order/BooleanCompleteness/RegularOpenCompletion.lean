@@ -3,8 +3,11 @@ module
 
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.Completion
+public import Mathlib.Order.Heyting.Regular
 public import Mathlib.Order.Hom.BoundedLattice
 public import TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality
+
+import Mathlib.Topology.Closure
 
 set_option autoImplicit false
 
@@ -15,16 +18,21 @@ namespace TruthMines.Core.Order.BooleanCompleteness
 /-!
 # Regular Open Complete Boolean Algebras and the Completion of a Boolean Algebra
 
-This module constructs the complete Boolean algebra of regular open subsets of any topological
-space and establishes the existence, canonical Stone-space representation, universal property, and
-uniqueness of the completion (Dedekind–MacNeille / regular-open completion) of an arbitrary Boolean
-algebra (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1 Ex. 1.24 and §4 Thm. 4.17 &
-4.21; Sikorski, *Boolean Algebras*, §35):
+This module equips Mathlib's Heyting-regular elements `Heyting.Regular α` of any frame
+(`Order.Frame α`)—and in particular `RegularOpen X := Heyting.Regular (TopologicalSpace.Opens X)`—
+with their `CompleteBooleanAlgebra` structure via `Heyting.Regular.gi.liftCompleteLattice`, and
+establishes the existence, canonical Stone-space representation, universal property, and uniqueness
+of the completion (Dedekind–MacNeille / regular-open completion) of an arbitrary Boolean algebra
+(Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Thm. 1.37, Thm. 4.19, Prop. 7.17; Sikorski,
+*Boolean Algebras*, §35):
 
-- `IsRegularOpen`, `RegularOpen X`: regular open subsets `interior (closure U) = U` of a
-  topological space `X`, equipped with their `CompleteBooleanAlgebra` instance (complementing
-  Mathlib's `Heyting.Regular (TopologicalSpace.Opens X)`, which provides the finite Boolean
-  algebra of regular open sets without `CompleteBooleanAlgebra`).
+- `instCompleteBooleanAlgebra` (scoped): lifts `CompleteBooleanAlgebra` to `Heyting.Regular α` for
+  any `Order.Frame α` via `Heyting.Regular.gi.liftCompleteLattice`, reusing Mathlib's
+  `Heyting.Regular.instBooleanAlgebra` directly without redefining finite Boolean operations or
+  declaring a global orphan instance.
+- `IsRegularOpen`, `RegularOpen X := Heyting.Regular (TopologicalSpace.Opens X)`: set-level
+  characterizations of regular open subsets `interior (closure U) = U` and all complete Boolean
+  operations (`⊥`, `⊤`, `⊓`, `ᶜ`, `⊔`, `sSup`, `sInf`).
 - `IsDenseMap`: order-density of a map `f : B → C` between orders with `⊥`; proved to imply
   preservation of all existing suprema and infima for injective Boolean homomorphisms
   (`IsDenseMap.isLUB_image`, `IsDenseMap.isGLB_image`).
@@ -46,6 +54,22 @@ universe u v w
 
 section RegularOpen
 
+/-- Complete Boolean algebra structure on the Heyting-regular elements of any frame
+(`Order.Frame α`, including `TopologicalSpace.Opens X`), lifting `sSup` and `sInf` along
+`Heyting.Regular.gi` while retaining the exact `BooleanAlgebra` operations from Mathlib's
+`Heyting.Regular.instBooleanAlgebra`.
+
+Declared as a `scoped instance` to avoid declaring a global orphan instance on `Heyting.Regular`. -/
+noncomputable scoped instance instCompleteBooleanAlgebra {α : Type u} [Order.Frame α] :
+    CompleteBooleanAlgebra (Heyting.Regular α) := by
+  let cl : CompleteLattice (Heyting.Regular α) := Heyting.Regular.gi.liftCompleteLattice
+  exact
+    { (inferInstance : BooleanAlgebra (Heyting.Regular α)) with
+      sSup := cl.sSup
+      sInf := cl.sInf
+      isLUB_sSup := cl.isLUB_sSup
+      isGLB_sInf := cl.isGLB_sInf }
+
 variable {X : Type u} [TopologicalSpace X]
 
 /-- A subset `U` of a topological space `X` is **regular open** if `interior (closure U) = U`. -/
@@ -62,10 +86,8 @@ theorem isRegularOpen_empty : IsRegularOpen (∅ : Set X) := by
 theorem isRegularOpen_univ : IsRegularOpen (Set.univ : Set X) := by
   simp [IsRegularOpen]
 
-theorem isRegularOpen_interior_closure (s : Set X) : IsRegularOpen (interior (closure s)) := by
-  apply Set.Subset.antisymm
-  · exact interior_mono (closure_minimal interior_subset isClosed_closure)
-  · exact interior_maximal subset_closure isOpen_interior
+theorem isRegularOpen_interior_closure (s : Set X) : IsRegularOpen (interior (closure s)) :=
+  interior_closure_idem
 
 theorem isRegularOpen_of_isClosed_interior {F : Set X} (hF : IsClosed F) :
     IsRegularOpen (interior F) := by
@@ -96,215 +118,139 @@ theorem isRegularOpen_interior_sInter {S : Set (Set X)} (hS : ∀ U ∈ S, IsReg
     rwa [hS U hUS] at hx'
   · exact interior_maximal subset_closure isOpen_interior
 
-/-- The complete Boolean algebra of regular open subsets of a topological space `X`
-(Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1, Ex. 1.24). -/
-structure RegularOpen (X : Type u) [TopologicalSpace X] where
-  /-- The underlying set of a regular open subset. -/
-  carrier : Set X
-  /-- Regularity witness: `interior (closure carrier) = carrier`. -/
-  isRegularOpen' : IsRegularOpen carrier
+/-- In the frame `TopologicalSpace.Opens X`, Heyting double complement is `interior ∘ closure`. -/
+theorem opens_coe_compl_compl (U : Opens X) :
+    ((Uᶜᶜ : Opens X) : Set X) = interior (closure (U : Set X)) := by
+  rw [Opens.coe_compl_eq_interior_compl, Opens.coe_compl_eq_interior_compl,
+    interior_compl (s := (U : Set X)), compl_compl]
+
+/-- An open set `U : Opens X` is Heyting-regular if and only if its underlying set is regular open
+(`interior (closure U) = U`). -/
+theorem isRegular_opens_iff (U : Opens X) :
+    Heyting.IsRegular U ↔ IsRegularOpen (U : Set X) := by
+  rw [Heyting.IsRegular, IsRegularOpen, ← Opens.coe_inj, opens_coe_compl_compl]
+
+/-- The complete Boolean algebra of regular open subsets of a topological space `X`, realized
+directly on Mathlib's `Heyting.Regular (TopologicalSpace.Opens X)` (Koppelberg, *Handbook of
+Boolean Algebras*, Vol. 1, Thm. 1.37). -/
+abbrev RegularOpen (X : Type u) [TopologicalSpace X] :=
+  Heyting.Regular (TopologicalSpace.Opens X)
 
 namespace RegularOpen
 
-instance : SetLike (RegularOpen X) X where
-  coe := RegularOpen.carrier
-  coe_injective U V h := by
-    cases U
-    cases V
-    congr
-
 @[ext]
-theorem ext {U V : RegularOpen X} (h : (U : Set X) = V) : U = V :=
-  SetLike.coe_injective h
+theorem ext {U V : RegularOpen X}
+    (h : ((U : Opens X) : Set X) = ((V : Opens X) : Set X)) : U = V :=
+  Heyting.Regular.coe_injective (Opens.ext h)
 
-theorem isRegularOpen (U : RegularOpen X) : IsRegularOpen (U : Set X) :=
-  U.isRegularOpen'
+theorem isRegularOpen (U : RegularOpen X) : IsRegularOpen ((U : Opens X) : Set X) :=
+  (isRegular_opens_iff (U : Opens X)).mp U.prop
 
-theorem isOpen (U : RegularOpen X) : IsOpen (U : Set X) :=
-  U.isRegularOpen.isOpen
+theorem isOpen (U : RegularOpen X) : IsOpen ((U : Opens X) : Set X) :=
+  (U : Opens X).isOpen
 
 /-- Regularization `s ↦ interior (closure s)` taking any subset of `X` to a regular open set. -/
 def reg (s : Set X) : RegularOpen X :=
-  ⟨interior (closure s), isRegularOpen_interior_closure s⟩
+  ⟨⟨interior (closure s), isOpen_interior⟩,
+    (isRegular_opens_iff _).mpr (isRegularOpen_interior_closure s)⟩
 
 @[simp]
-theorem coe_reg (s : Set X) : (reg s : Set X) = interior (closure s) :=
+theorem coe_reg (s : Set X) : ((reg s : Opens X) : Set X) = interior (closure s) :=
   rfl
 
-theorem subset_reg_of_isOpen {s : Set X} (hs : IsOpen s) : s ⊆ (reg s : Set X) :=
+theorem subset_reg_of_isOpen {s : Set X} (hs : IsOpen s) :
+    s ⊆ ((reg s : Opens X) : Set X) :=
   interior_maximal subset_closure hs
 
-theorem reg_subset_of_subset {s : Set X} {V : RegularOpen X} (h : s ⊆ V) :
-    (reg s : Set X) ⊆ V := by
+theorem reg_subset_of_subset {s : Set X} {V : RegularOpen X}
+    (h : s ⊆ ((V : Opens X) : Set X)) :
+    ((reg s : Opens X) : Set X) ⊆ ((V : Opens X) : Set X) := by
   calc
-    interior (closure s) ⊆ interior (closure (V : Set X)) := interior_mono (closure_mono h)
-    _ = V := V.isRegularOpen
-
-instance : CompleteLattice (RegularOpen X) where
-  le U V := (U : Set X) ⊆ V
-  le_refl _ := Set.Subset.rfl
-  le_trans _ _ _ := Set.Subset.trans
-  le_antisymm _ _ h₁ h₂ := ext (Set.Subset.antisymm h₁ h₂)
-  sup U V := reg ((U : Set X) ∪ V)
-  le_sup_left U V :=
-    Set.subset_union_left.trans (subset_reg_of_isOpen (U.isOpen.union V.isOpen))
-  le_sup_right U V :=
-    Set.subset_union_right.trans (subset_reg_of_isOpen (U.isOpen.union V.isOpen))
-  sup_le _ _ _ hUW hVW := reg_subset_of_subset (Set.union_subset hUW hVW)
-  inf U V := ⟨(U : Set X) ∩ V, U.isRegularOpen.inter V.isRegularOpen⟩
-  inf_le_left _ _ := Set.inter_subset_left
-  inf_le_right _ _ := Set.inter_subset_right
-  le_inf _ _ _ hWU hWV := Set.subset_inter hWU hWV
-  top := ⟨Set.univ, isRegularOpen_univ⟩
-  le_top _ := Set.subset_univ _
-  bot := ⟨∅, isRegularOpen_empty⟩
-  bot_le _ := Set.empty_subset _
-  sSup S := reg (⋃ U ∈ S, (U : Set X))
-  isLUB_sSup S :=
-    ⟨fun U hU =>
-        (Set.subset_biUnion_of_mem hU).trans
-          (subset_reg_of_isOpen (isOpen_biUnion fun V _ => V.isOpen)),
-      fun _ hW => reg_subset_of_subset (Set.iUnion₂_subset hW)⟩
-  sInf S :=
-    ⟨interior (⋂₀ ((fun U : RegularOpen X => (U : Set X)) '' S)),
-      isRegularOpen_interior_sInter (by rintro _ ⟨U, _, rfl⟩; exact U.isRegularOpen)⟩
-  isGLB_sInf S :=
-    ⟨fun U hU x hx => (interior_subset hx) _ ⟨U, hU, rfl⟩,
-      fun W hW => by
-        apply interior_maximal _ W.isOpen
-        rintro x hx _ ⟨U, hU, rfl⟩
-        exact hW hU hx⟩
+    interior (closure s) ⊆ interior (closure ((V : Opens X) : Set X)) :=
+      interior_mono (closure_mono h)
+    _ = ((V : Opens X) : Set X) := V.isRegularOpen
 
 @[simp]
-theorem coe_le_coe {U V : RegularOpen X} : (U : Set X) ⊆ V ↔ U ≤ V :=
+theorem coe_le_coe {U V : RegularOpen X} :
+    ((U : Opens X) : Set X) ⊆ ((V : Opens X) : Set X) ↔ U ≤ V :=
   Iff.rfl
 
 @[simp]
-theorem coe_bot : ((⊥ : RegularOpen X) : Set X) = ∅ :=
+theorem coe_bot : (((⊥ : RegularOpen X) : Opens X) : Set X) = ∅ :=
   rfl
 
 @[simp]
-theorem coe_top : ((⊤ : RegularOpen X) : Set X) = Set.univ :=
+theorem coe_top : (((⊤ : RegularOpen X) : Opens X) : Set X) = Set.univ :=
   rfl
 
 @[simp]
-theorem coe_inf (U V : RegularOpen X) : ((U ⊓ V : RegularOpen X) : Set X) = (U : Set X) ∩ V :=
+theorem coe_inf (U V : RegularOpen X) :
+    (((U ⊓ V : RegularOpen X) : Opens X) : Set X) =
+      ((U : Opens X) : Set X) ∩ ((V : Opens X) : Set X) :=
   rfl
+
+@[simp]
+theorem coe_compl (U : RegularOpen X) :
+    (((Uᶜ : RegularOpen X) : Opens X) : Set X) = interior ((U : Opens X) : Set X)ᶜ :=
+  Opens.coe_compl_eq_interior_compl
 
 @[simp]
 theorem coe_sup (U V : RegularOpen X) :
-    ((U ⊔ V : RegularOpen X) : Set X) = interior (closure ((U : Set X) ∪ V)) :=
+    (((U ⊔ V : RegularOpen X) : Opens X) : Set X) =
+      interior (closure (((U : Opens X) : Set X) ∪ ((V : Opens X) : Set X))) := by
+  change (((((U : Opens X) ⊔ (V : Opens X))ᶜᶜ : Opens X)) : Set X) = _
+  rw [opens_coe_compl_compl]
   rfl
 
 @[simp]
 theorem coe_sSup (S : Set (RegularOpen X)) :
-    ((sSup S : RegularOpen X) : Set X) = interior (closure (⋃ U ∈ S, (U : Set X))) :=
-  rfl
+    (((sSup S : RegularOpen X) : Opens X) : Set X) =
+      interior (closure (⋃ U ∈ S, ((U : Opens X) : Set X))) := by
+  have hlub : IsLUB S (reg (⋃ U ∈ S, ((U : Opens X) : Set X))) :=
+    ⟨fun U hU =>
+      (Set.subset_biUnion_of_mem hU).trans
+        (subset_reg_of_isOpen (isOpen_biUnion fun V _ => V.isOpen)),
+      fun _ hW => reg_subset_of_subset (Set.iUnion₂_subset hW)⟩
+  rw [hlub.sSup_eq, coe_reg]
 
 @[simp]
 theorem coe_sInf (S : Set (RegularOpen X)) :
-    ((sInf S : RegularOpen X) : Set X) = interior (⋂ U ∈ S, (U : Set X)) := by
-  change interior (⋂₀ ((fun U : RegularOpen X => (U : Set X)) '' S)) = _
+    (((sInf S : RegularOpen X) : Opens X) : Set X) =
+      interior (⋂ U ∈ S, ((U : Opens X) : Set X)) := by
+  let W : RegularOpen X :=
+    ⟨⟨interior (⋂₀ ((fun U : RegularOpen X => ((U : Opens X) : Set X)) '' S)), isOpen_interior⟩,
+      (isRegular_opens_iff _).mpr
+        (isRegularOpen_interior_sInter (by rintro _ ⟨U, _, rfl⟩; exact U.isRegularOpen))⟩
+  have hglb : IsGLB S W :=
+    ⟨fun U hU x hx => (interior_subset hx) _ ⟨U, hU, rfl⟩,
+      fun V hV => by
+        apply interior_maximal _ V.isOpen
+        rintro x hx _ ⟨U, hU, rfl⟩
+        exact hV hU hx⟩
+  rw [hglb.sInf_eq]
+  change interior (⋂₀ ((fun U : RegularOpen X => ((U : Opens X) : Set X)) '' S)) = _
   rw [Set.sInter_image]
 
-instance : Compl (RegularOpen X) where
-  compl U := ⟨interior (U : Set X)ᶜ, isRegularOpen_of_isClosed_interior U.isOpen.isClosed_compl⟩
+end RegularOpen
+
+/-- Embed a clopen set `U : Clopens X` as a regular open set. -/
+def RegularOpen.ofClopen (U : Clopens X) : RegularOpen X :=
+  ⟨⟨(U : Set X), U.isClopen.isOpen⟩,
+    (isRegular_opens_iff _).mpr (isRegularOpen_of_isClopen U.isClopen)⟩
 
 @[simp]
-theorem coe_compl (U : RegularOpen X) :
-    ((Uᶜ : RegularOpen X) : Set X) = interior (U : Set X)ᶜ :=
+theorem RegularOpen.coe_ofClopen (U : Clopens X) :
+    (((RegularOpen.ofClopen U : RegularOpen X) : Opens X) : Set X) = U :=
   rfl
-
-private theorem compl_compl_eq (U : RegularOpen X) : Uᶜᶜ = U := by
-  apply ext
-  change interior (interior (U : Set X)ᶜ)ᶜ = (U : Set X)
-  rw [interior_compl (s := (U : Set X)), compl_compl]
-  exact U.isRegularOpen
-
-private theorem inf_eq_bot_iff_le_compl (U V : RegularOpen X) : U ⊓ V = ⊥ ↔ V ≤ Uᶜ := by
-  constructor
-  · intro h
-    have hdisj : (U : Set X) ∩ V = ∅ := congrArg SetLike.coe h
-    have hsub : (V : Set X) ⊆ (U : Set X)ᶜ := by
-      intro x hxV hxU
-      have : x ∈ (∅ : Set X) := hdisj ▸ ⟨hxU, hxV⟩
-      exact this
-    exact interior_maximal hsub V.isOpen
-  · intro h
-    apply ext
-    ext x
-    simp only [coe_inf, coe_bot, Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hxU hxV
-    exact interior_subset (h hxV) hxU
-
-private theorem le_iff_inf_compl_eq_bot (U V : RegularOpen X) : U ≤ V ↔ U ⊓ Vᶜ = ⊥ := by
-  rw [inf_comm, inf_eq_bot_iff_le_compl, compl_compl_eq]
-
-private theorem inf_sup_distrib_le (U V W : RegularOpen X) :
-    U ⊓ (V ⊔ W) ≤ (U ⊓ V) ⊔ (U ⊓ W) := by
-  have hadj : ∀ A B C : RegularOpen X, A ⊓ B ≤ C ↔ B ≤ (A ⊓ Cᶜ)ᶜ := by
-    intro A B C
-    rw [le_iff_inf_compl_eq_bot]
-    have hassoc : A ⊓ B ⊓ Cᶜ = (A ⊓ Cᶜ) ⊓ B := by
-      rw [inf_assoc, inf_comm B Cᶜ, ← inf_assoc]
-    rw [hassoc, inf_eq_bot_iff_le_compl]
-  rw [hadj]
-  apply sup_le
-  · rw [← hadj]
-    exact le_sup_left
-  · rw [← hadj]
-    exact le_sup_right
-
-instance : CompleteBooleanAlgebra (RegularOpen X) where
-  __ := (inferInstance : CompleteLattice (RegularOpen X))
-  compl := Compl.compl
-  sdiff U V := U ⊓ Vᶜ
-  himp U V := V ⊔ Uᶜ
-  le_sup_inf U V W := by
-    have h1 : (U ⊔ V) ⊓ (U ⊔ W) ≤ ((U ⊔ V) ⊓ U) ⊔ ((U ⊔ V) ⊓ W) :=
-      inf_sup_distrib_le (U ⊔ V) U W
-    have h2 : (U ⊔ V) ⊓ U = U := inf_eq_right.mpr le_sup_left
-    have h3 : (U ⊔ V) ⊓ W ≤ (W ⊓ U) ⊔ (W ⊓ V) := by
-      rw [inf_comm]
-      exact inf_sup_distrib_le W U V
-    calc
-      (U ⊔ V) ⊓ (U ⊔ W) ≤ ((U ⊔ V) ⊓ U) ⊔ ((U ⊔ V) ⊓ W) := h1
-      _ ≤ U ⊔ ((W ⊓ U) ⊔ (W ⊓ V)) := by
-        rw [h2]
-        exact sup_le_sup_left h3 U
-      _ ≤ U ⊔ (V ⊓ W) := by
-        refine sup_le le_sup_left (sup_le ?_ ?_)
-        · exact inf_le_right.trans le_sup_left
-        · rw [inf_comm]
-          exact le_sup_right
-  inf_compl_le_bot U := by
-    rw [(inf_eq_bot_iff_le_compl U Uᶜ).mpr le_rfl]
-  top_le_sup_compl U := by
-    rw [le_iff_inf_compl_eq_bot, top_inf_eq]
-    have hle : (U ⊔ Uᶜ)ᶜ ≤ Uᶜ := by
-      rw [← inf_eq_bot_iff_le_compl]
-      have hsub : U ⊓ (U ⊔ Uᶜ)ᶜ ≤ (U ⊔ Uᶜ) ⊓ (U ⊔ Uᶜ)ᶜ := inf_le_inf_right _ le_sup_left
-      exact le_bot_iff.mp (hsub.trans (by rw [(inf_eq_bot_iff_le_compl _ _).mpr le_rfl]))
-    have hle2 : (U ⊔ Uᶜ)ᶜ ≤ Uᶜᶜ := by
-      rw [← inf_eq_bot_iff_le_compl]
-      have hsub : Uᶜ ⊓ (U ⊔ Uᶜ)ᶜ ≤ (U ⊔ Uᶜ) ⊓ (U ⊔ Uᶜ)ᶜ := inf_le_inf_right _ le_sup_right
-      exact le_bot_iff.mp (hsub.trans (by rw [(inf_eq_bot_iff_le_compl _ _).mpr le_rfl]))
-    have hboth : (U ⊔ Uᶜ)ᶜ ≤ U ⊓ Uᶜ := by
-      rw [compl_compl_eq] at hle2
-      exact le_inf hle2 hle
-    exact le_bot_iff.mp (hboth.trans (by rw [(inf_eq_bot_iff_le_compl U Uᶜ).mpr le_rfl]))
-  sdiff_eq _ _ := rfl
-  himp_eq _ _ := rfl
-
-end RegularOpen
 
 /-- Canonical Boolean embedding of `Clopens X` into `RegularOpen X`. -/
 def clopensToRegularOpen (X : Type u) [TopologicalSpace X] :
     BoundedLatticeHom (Clopens X) (RegularOpen X) where
-  toFun U := ⟨U, isRegularOpen_of_isClopen U.isClopen⟩
+  toFun := RegularOpen.ofClopen
   map_sup' U V := by
     apply RegularOpen.ext
-    change ((U : Set X) ∪ V) = interior (closure ((U : Set X) ∪ V))
+    rw [RegularOpen.coe_ofClopen, RegularOpen.coe_sup, RegularOpen.coe_ofClopen,
+      RegularOpen.coe_ofClopen]
     exact (isRegularOpen_of_isClopen (U.isClopen.union V.isClopen)).symm
   map_inf' _ _ := rfl
   map_top' := rfl
@@ -312,7 +258,7 @@ def clopensToRegularOpen (X : Type u) [TopologicalSpace X] :
 
 @[simp]
 theorem coe_clopensToRegularOpen (U : Clopens X) :
-    ((clopensToRegularOpen X U : RegularOpen X) : Set X) = U :=
+    (((clopensToRegularOpen X U : RegularOpen X) : Opens X) : Set X) = U :=
   rfl
 
 theorem clopensToRegularOpen_le_iff {U V : Clopens X} :
@@ -322,15 +268,14 @@ theorem clopensToRegularOpen_le_iff {U V : Clopens X} :
 theorem clopensToRegularOpen_injective : Function.Injective (clopensToRegularOpen X) := by
   intro U V h
   apply SetLike.coe_injective
-  exact congrArg (fun W : RegularOpen X => (W : Set X)) h
+  exact congrArg (fun W : RegularOpen X => ((W : Opens X) : Set X)) h
 
 end RegularOpen
 
 section DenseEmbeddings
 
 /-- A map `f : B → C` between orders with `⊥` is **order-dense** (dense in the Boolean algebra
-sense) if every nonzero element of `C` dominates a nonzero element `f b` of the image
-(Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1, Def. 1.33). -/
+sense) if every nonzero element of `C` dominates a nonzero element `f b` of the image. -/
 def IsDenseMap {B : Type u} {C : Type v} [PartialOrder B] [Bot B] [PartialOrder C] [Bot C]
     (f : B → C) : Prop :=
   ∀ c : C, c ≠ ⊥ → ∃ b : B, f b ≠ ⊥ ∧ f b ≤ c
@@ -339,17 +284,10 @@ def IsDenseMap {B : Type u} {C : Type v} [PartialOrder B] [Bot B] [PartialOrder 
 theorem BoundedLatticeHom.le_iff_of_injective {B : Type u} {C : Type v}
     [BooleanAlgebra B] [BooleanAlgebra C] {f : BoundedLatticeHom B C}
     (hf : Function.Injective f) {a b : B} :
-    f a ≤ f b ↔ a ≤ b := by
-  constructor
-  · intro h
-    have hinf : f (a ⊓ b) = f a := by
-      rw [map_inf, inf_eq_left.mpr h]
-    exact inf_eq_left.mp (hf hinf)
-  · intro h
-    exact OrderHomClass.mono f h
+    f a ≤ f b ↔ a ≤ b :=
+  (orderEmbeddingOfInjective f hf).le_iff_le
 
-/-- A dense Boolean embedding preserves all existing suprema (`IsLUB`)
-(Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1, Prop. 1.35). -/
+/-- A dense Boolean embedding preserves all existing suprema (`IsLUB`). -/
 theorem IsDenseMap.isLUB_image {B : Type u} {C : Type v}
     [BooleanAlgebra B] [BooleanAlgebra C]
     {f : BoundedLatticeHom B C} (hf : Function.Injective f) (hd : IsDenseMap f)
@@ -508,7 +446,7 @@ variable (B : Type u) [BooleanAlgebra B]
 
 /-- The **regular-open completion** (Dedekind–MacNeille completion) of a Boolean algebra `B`,
 realized as the complete Boolean algebra `RegularOpen (StoneSpec B)` of regular open subsets of
-the Stone space of `B` (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §4, Thm. 4.17;
+the Stone space of `B` (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Thm. 4.19 & Prop. 7.17;
 Sikorski, *Boolean Algebras*, §35). -/
 abbrev BooleanCompletion := RegularOpen (StoneSpec B)
 
@@ -524,7 +462,7 @@ theorem toCompletion_apply (a : B) :
 
 @[simp]
 theorem mem_toCompletion (a : B) (p : StoneSpec B) :
-    p ∈ toCompletion B a ↔ p.toHom a = true :=
+    p ∈ ((toCompletion B a : Opens (StoneSpec B)) : Set (StoneSpec B)) ↔ p.toHom a = true :=
   Iff.rfl
 
 theorem toCompletion_le_iff {a b : B} :
@@ -536,16 +474,14 @@ theorem toCompletion_injective : Function.Injective (toCompletion B) :=
   clopensToRegularOpen_injective.comp (stoneRepIso B).injective
 
 /-- Bundled order embedding `B ↪o BooleanCompletion B`. -/
-noncomputable def toCompletionOrderEmbedding : B ↪o BooleanCompletion B where
-  toFun := toCompletion B
-  inj' := toCompletion_injective B
-  map_rel_iff' := toCompletion_le_iff B
+noncomputable def toCompletionOrderEmbedding : B ↪o BooleanCompletion B :=
+  orderEmbeddingOfInjective (toCompletion B) (toCompletion_injective B)
 
 /-- The canonical embedding `toCompletion B : B → BooleanCompletion B` is order-dense in
 `BooleanCompletion B`. -/
 theorem toCompletion_isDenseMap : IsDenseMap (toCompletion B) := by
   intro u hu
-  have hne : (u : Set (StoneSpec B)).Nonempty := by
+  have hne : ((u : Opens (StoneSpec B)) : Set (StoneSpec B)).Nonempty := by
     by_contra hemp
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     exact hu (RegularOpen.ext hemp)
@@ -553,8 +489,9 @@ theorem toCompletion_isDenseMap : IsDenseMap (toCompletion B) := by
   obtain ⟨b, hxb, hbu⟩ := exists_mem_stoneRepIso_subset_of_isOpen u.isOpen hx
   refine ⟨b, ?_, hbu⟩
   intro hbot
-  have h0 : ((toCompletion B b : RegularOpen (StoneSpec B)) : Set (StoneSpec B)) = ∅ :=
-    congrArg SetLike.coe hbot
+  have h0 : ((toCompletion B b : Opens (StoneSpec B)) : Set (StoneSpec B)) = ∅ :=
+    congrArg (fun W : RegularOpen (StoneSpec B) => ((W : Opens (StoneSpec B)) : Set (StoneSpec B)))
+      hbot
   have hx' : x ∈ (∅ : Set (StoneSpec B)) := h0 ▸ hxb
   exact hx'
 
@@ -655,7 +592,7 @@ theorem completionExtendFun_map_sSup {B : Type u} {C : Type v} {D : Type w}
     exact le_sSup ⟨b, hbx.trans (le_sSup hxS), rfl⟩
 
 /-- **Universal Property of the Completion** (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1,
-Ch. 1 §4, Thm. 4.17 & 4.21; Sikorski, *Boolean Algebras*, §35): every complete Boolean homomorphism
+Thm. 4.19 & 4.21; Sikorski, *Boolean Algebras*, §35): every complete Boolean homomorphism
 `f : B → D` into a complete Boolean algebra `D` extends uniquely along any dense embedding
 `e : B → C` into a complete Boolean algebra `C` to a complete Boolean homomorphism `F : C → D`. -/
 noncomputable def completionExtend {B : Type u} {C : Type v} {D : Type w}
@@ -735,7 +672,7 @@ theorem completionExtend_unique {B : Type u} {C : Type v} {D : Type w}
     exact ⟨e b, ⟨b, hb, rfl⟩, hG_eq b⟩
 
 /-- **Uniqueness of the Completion of a Boolean Algebra** (Koppelberg, *Handbook of Boolean
-Algebras*, Vol. 1, Ch. 1 §4, Thm. 4.17; Sikorski, *Boolean Algebras*, §35): any two completions
+Algebras*, Vol. 1, Thm. 4.19; Sikorski, *Boolean Algebras*, §35): any two completions
 `(C₁, e₁)` and `(C₂, e₂)` of a Boolean algebra `B` are canonically order-isomorphic (hence
 isomorphic as complete Boolean algebras) via an isomorphism fixing `B`. -/
 noncomputable def completionIso {B : Type u} {C₁ : Type v} {C₂ : Type w}
