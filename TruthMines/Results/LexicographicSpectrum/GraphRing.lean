@@ -129,6 +129,7 @@ theorem times_one (x : Q) : 1 * x = x := by
   change cl ((Graph.clique 1).prod G) _ = cl G g
   apply iso (Equiv.uniqueProd G.V (Fin 1))
   rintro ⟨i, a⟩ ⟨j, b⟩
+  change ((Graph.clique 1).D.Adj i j ∨ G.D.Adj a b) ↔ G.D.Adj a b
   exact ⟨fun h => h.resolve_left (fun e => e.ne (Subsingleton.elim (α := Fin 1) i j)), Or.inr⟩
 
 theorem times_zero (x : Q) : 0 * x = 0 := by
