@@ -55,7 +55,9 @@ def eval (ν : ℝ) (p : ReducedExpr) (x : E) : ℝ := p.even.value x+cross ν*p
 
 def good (p : ReducedExpr) (x : E) : Prop := p.even.defined x ∧ p.odd.defined x
 
-@[simp] theorem eval_zero (ν : ℝ) (x : E) : eval ν 0 x=0 := by simp [eval,pure]
+@[simp] theorem even_zero : (0:ReducedExpr).even=0 := rfl
+@[simp] theorem odd_zero : (0:ReducedExpr).odd=0 := rfl
+@[simp] theorem eval_zero (ν : ℝ) (x : E) : eval ν 0 x=0 := by simp [eval]
 @[simp] theorem eval_pure (ν : ℝ) (p : RationalExpr) (x : E) : eval ν (pure p) x=p.value x := by simp [eval,pure]
 @[simp] theorem eval_spin (ν : ℝ) (p : RationalExpr) (x : E) : eval ν (spin p) x=cross ν*p.value x := by simp [eval,spin]
 @[simp] theorem eval_add (ν : ℝ) (p q : ReducedExpr) (x : E) :
@@ -87,9 +89,11 @@ theorem eval_diff (ν : ℝ) (p : ReducedExpr) {x : E} (h : good p x) (i : I) :
   have hq := differentiable_at p.odd h.2
   change (deriv i p.even).value x+cross ν*(deriv i p.odd).value x =
     Coordinate.partialAlong e i (fun y => p.even.value y+cross ν*p.odd.value y) x
+  have hc : DifferentiableAt ℝ (fun _ : E => cross ν) x := differentiableAt_const _
+  have hm : DifferentiableAt ℝ (fun y => cross ν*p.odd.value y) x := hq.const_mul _
   rw [eval_deriv _ _ h.1,eval_deriv _ _ h.2,
-    Coordinate.partialAlong_add e hp ((differentiableAt_const _).mul hq),
-    Coordinate.partialAlong_mul e (differentiableAt_const _) hq,
+    Coordinate.partialAlong_add e hp hm,
+    Coordinate.partialAlong_mul e hc hq,
     Coordinate.partialAlong_const]
   simp [D]
 

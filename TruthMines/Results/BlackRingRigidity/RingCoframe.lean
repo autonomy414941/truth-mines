@@ -207,7 +207,7 @@ private theorem D_div_sigma {f : E → ℝ} {x : E} (hσ : 0 < sigma0 x)
   rw [Coordinate.partialAlong_mul e hf hI.differentiableAt]
   unfold Coordinate.partialAlong
   rw [hI.fderiv]
-  simp only [_root_.smul_apply,smul_eq_mul,one_div]
+  simp only [_root_.smul_apply,smul_eq_mul,Function.comp_apply]
   ring
 
 theorem D_ringXi {x : E} (hσ : 0 < sigma0 x) (i : I) :
@@ -222,7 +222,7 @@ theorem D_ringXi {x : E} (hσ : 0 < sigma0 x) (i : I) :
     have hUV : DifferentiableAt ℝ (fun y => u1 y+u2 y) x := (diff_u1 x).add (diff_u2 x)
     have hc : DifferentiableAt ℝ (fun _ : E => (1:ℝ)) x := differentiableAt_const _
     rw [fderiv_fun_neg,fderiv_fun_sub hUV hc,
-      fderiv_fun_add (diff_u1 x) (diff_u2 x),fderiv_const]
+      fderiv_fun_add (diff_u1 x) (diff_u2 x)]
     simp
   rw [hD,D_u1_coframe,D_u2_coframe,D_sigma0 hσ]
   unfold scaledDXi
@@ -242,7 +242,7 @@ theorem D_ringEta {x : E} (hσ : 0 < sigma0 x) (i : I) :
     have hUV : DifferentiableAt ℝ (fun y => u1 y+u2 y) x := (diff_u1 x).add (diff_u2 x)
     have hc : DifferentiableAt ℝ (fun _ : E => (1:ℝ)) x := differentiableAt_const _
     rw [fderiv_fun_neg,fderiv_fun_add hUV hc,
-      fderiv_fun_add (diff_u1 x) (diff_u2 x),fderiv_const]
+      fderiv_fun_add (diff_u1 x) (diff_u2 x)]
     simp
   rw [hD,D_u1_coframe,D_u2_coframe,D_sigma0 hσ]
   unfold scaledDEta

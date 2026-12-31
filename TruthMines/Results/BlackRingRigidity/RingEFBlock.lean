@@ -36,7 +36,8 @@ theorem ringRing_factor {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rw [cross_sq hν,F_raw,F_raw]
   unfold scaleSq angleScaleSq G
   field_simp [hrawξ,hrawη,h1ν,hν2,hξη]
-  linear_combination psiPositivePoly_factor ν ξ η
+  unfold rawF psiPositivePoly
+  ring
 
 def etaEtaEF (ν ξ η : ℝ) :=
     radialRadial ν ξ η + timeTime ν ξ η*(efBt ν η)^2 +
@@ -87,8 +88,10 @@ theorem ef_spatial_block_det_factor {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν <
   unfold G
   have hfact : 1-η^2 = -(η-1)*(η+1) := by ring
   rw [hfact]
-  field_simp [(sub_pos.mpr hν1).ne',hrawξ,hξη,hη₁,hη₂,hη3,show 1+ν^2≠0 by positivity]
-  linear_combination detPositivePoly_factor ν ξ η
+  have hη3' : 1+η*ν≠0 := by simpa [mul_comm] using hη3
+  field_simp [(sub_pos.mpr hν1).ne',hrawξ,hξη,hη₁,hη₂,hη3,hη3',show 1+ν^2≠0 by positivity]
+  unfold psiPositivePoly detPositivePoly
+  ring
 
 theorem ef_psi_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
     (hξ₁ : -1 < ξ) (hξ₂ : ξ < 1) (hη : η < -1)
@@ -99,7 +102,8 @@ theorem ef_psi_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
     nlinarith [mul_lt_mul_of_pos_left hξ₁ hν,sq_pos_of_pos (sub_pos.mpr hν1)]
   rw [ringRing_factor hν hν1 hf.ne' hFη (by linarith : 0<ξ-η).ne']
   exact div_pos (mul_pos_of_neg_of_neg (neg_lt_zero.mpr
-    (psiPositivePoly_pos hν hν1 hξ₁.le hξ₂.le hη.le)) (by linarith)) (by positivity)
+    (psiPositivePoly_pos hν hν1 hξ₁.le hξ₂.le hη.le)) (by linarith))
+      (mul_pos (mul_pos (sq_pos_of_pos (sub_pos.mpr hν1)) hraw) (sq_pos_of_pos (by linarith)))
 
 theorem ef_spatial_block_det_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
     (hξ₁ : -1 < ξ) (hξ₂ : ξ < 1) (hη : η < -1)
@@ -109,7 +113,8 @@ theorem ef_spatial_block_det_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rw [ef_spatial_block_det_factor hν hν1 hf.ne' hFη hGη
     (by linarith : 0<ξ-η).ne' hη]
   exact div_pos_of_neg_of_neg (neg_lt_zero.mpr (detPositivePoly_pos hν hν1 hξ₁.le hξ₂.le hη.le))
-    (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (by linarith)) (by positivity))
+    (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (pow_pos (sub_pos.mpr hν1) _) (by linarith))
+      (pow_pos (by linarith : 0<ξ-η) _))
 
 /-- Positive definiteness of the actual two-dimensional spatial block,
 proved by completing the square, without imposing any frame normalization. -/
