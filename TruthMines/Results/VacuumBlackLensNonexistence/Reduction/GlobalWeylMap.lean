@@ -11,14 +11,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Seam C2: Global Weyl Map, Harmonic Conjugate, Chart Regularity & Canonical Orientation
 
-Assembles the unconditional theorem
-
-```lean
-theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManifoldData S) :
-    Nonempty (GlobalWeylMapData S c1)
-```
-
-from the modular components under `Reduction/GlobalWeylMap/`:
+Constructs `GlobalWeylMapData S c1` and identifies every ordinary axis corner
+with a site of the normalized Weyl pattern, using the modular components under `Reduction/GlobalWeylMap/`:
 - `GlobalDiffeo.exists_rawGlobalWeylDiffeo` & `transformed_weyl_package`: global `C^∞` Weyl
   diffeomorphism `c1.B_reg ≃ₘ^∞ ℍ₊`, chart-consistent `hodge_on_chart`, interior smoothness,
   and all 25 coordinate vacuum Ricci equations.
@@ -521,11 +515,40 @@ private lemma torusGlued_reflect_canon_symm_act (vL vR : ℤ × ℤ) (ψ₁ ψ�
 
 /-! ## 4. Main Exported Theorem: `globalWeylMapData_exists` -/
 
+private theorem rawCorner_mem_unreflSites {S : SmoothVacuumBlackHoleExterior}
+    {c1 : OrbitManifoldData S} {raw : RawGlobalWeylDiffeo S c1}
+    (bd : RawHorizonBoundaryData raw) {p : S.M} (hp : p ∈ axisCorners S) :
+    let e := unreflPattern bd
+    ∃ d : End, ∃ i ∈ (e.chain d).sites.erase e.h,
+      (orbitMapRaw raw p).2 - bd.x_min = d.height e.h i := by
+  intro e
+  let x := (orbitMapRaw raw p).2
+  have hx : x ∈ rawAllCorners raw :=
+    (mem_rawAllCorners_iff raw x).mpr ⟨p, hp, Prod.ext (axisCorner_orbitMapRaw_fst raw hp) rfl⟩
+  rcases rawAllCorners_disjoint_horizon bd hx with hleft | hright
+  · refine ⟨.left, bd.x_max - x, Finset.mem_erase.mpr ⟨?_, ?_⟩, ?_⟩
+    · change bd.x_max - x ≠ bd.x_max - bd.x_min
+      linarith
+    · change bd.x_max - x ∈ unreflLeftSites bd
+      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
+        ⟨x, Finset.mem_filter.mpr ⟨hx, hleft⟩, rfl⟩)
+    · change x - bd.x_min = bd.x_max - bd.x_min - (bd.x_max - x)
+      ring
+  · refine ⟨.right, x - bd.x_min, Finset.mem_erase.mpr ⟨?_, ?_⟩, rfl⟩
+    · change x - bd.x_min ≠ bd.x_max - bd.x_min
+      linarith
+    · change x - bd.x_min ∈ unreflRightSites bd
+      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
+        ⟨x, Finset.mem_filter.mpr ⟨hx, hright⟩, rfl⟩)
+
 /-- **Seam C2 Master Theorem**:
 Every smooth 5D vacuum black hole exterior `S` equipped with `OrbitManifoldData S` admits a
-canonical orientation-normalized `GlobalWeylMapData S c1`. -/
+canonical orientation-normalized `GlobalWeylMapData S c1`, in which every slice torus fixed
+point is represented by an ordinary axis site. -/
 theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManifoldData S) :
-    Nonempty (GlobalWeylMapData S c1) := by
+    ∃ c2 : GlobalWeylMapData S c1, ∀ p ∈ axisCorners S,
+      ∃ d : End, ∃ i ∈ (c2.e.chain d).sites.erase c2.e.h,
+        c2.orbitMap p = (0, d.height c2.e.h i) := by
   obtain ⟨raw⟩ := exists_rawGlobalWeylDiffeo S c1
   obtain ⟨bd⟩ := exists_rawHorizonBoundaryData raw
   set e₀ : Pattern := unreflPattern bd
@@ -540,7 +563,7 @@ theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : Orbit
   · -- **Case 1 (Unreflected)**: `τ = 1`, `x₀ = -bd.x_min`, `basis = 1`, `e = e₀`
     refine ⟨buildGlobalWeylMapData raw bd (τ := 1) (x₀ := -bd.x_min) (Or.inl rfl)
       1 (Or.inl rfl) e₀ rfl rfl (fun _ => rfl) ?_ ?_ hH₀ ?_
-      h_start₀ h_last₀ h_bounds₀ h_far₀ h_prim₀ h_basis₀ ?_ ?_ ?_ ?_⟩
+      h_start₀ h_last₀ h_bounds₀ h_far₀ h_prim₀ h_basis₀ ?_ ?_ ?_ ?_, ?_⟩
     · -- `generator_eq`
       rw [killingBasisMatrix_one_eq, Matrix.one_mulVec]; rfl
     · -- `openRods`
@@ -611,6 +634,11 @@ theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : Orbit
         · have h1 := (tendsto_sub_const_germ_left bd.x_min bd.x_min).comp hgr
           rw [sub_self] at h1
           exact h1.congr fun ρ => by dsimp only [Function.comp_def]; ring
+    · intro p hp
+      obtain ⟨d, i, hi, heq⟩ := rawCorner_mem_unreflSites bd hp
+      refine ⟨d, i, hi, Prod.ext (axisCorner_orbitMapRaw_fst raw hp) ?_⟩
+      change (1 : ℝ) * (orbitMapRaw raw p).2 + -bd.x_min = d.height e₀.h i
+      linarith
   · -- **Case 2 (Reflected)**: `τ = -1`, `x₀ = bd.x_max`, `basis = Bridges.angularSwapMat`, `e = reflPattern bd`
     set e₁ : Pattern := reflPattern bd
     let hH₁ :=
@@ -628,7 +656,7 @@ theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : Orbit
       exact hH₀_equiv ψ₂ ψ₁ q
     refine ⟨buildGlobalWeylMapData raw bd (τ := -1) (x₀ := bd.x_max) (Or.inr rfl)
       Bridges.angularSwapMat (Or.inr rfl) e₁ rfl rfl (fun _ => rfl) ?_ ?_ hH₁ ?_
-      ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_⟩
+      ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_, ?_⟩
     · -- `generator_eq`
       exact killingBasisMatrix_swap_mulVec_gen S.Ω₂ S.Ω₁
     · -- `openRods`
@@ -797,6 +825,21 @@ theorem globalWeylMapData_exists (S : SmoothVacuumBlackHoleExterior) (c1 : Orbit
           exact h1.congr fun ρ => by dsimp only [Function.comp_def]; ring
         · have h1 := (tendsto_sub_germ_left bd.x_min bd.x_max).comp hgr
           exact h1.congr fun ρ => by dsimp only [Function.comp_def]; ring
+    · intro p hp
+      obtain ⟨d, i, hi, heq⟩ := rawCorner_mem_unreflSites bd hp
+      cases d with
+      | left =>
+        refine ⟨.right, i, hi, Prod.ext (axisCorner_orbitMapRaw_fst raw hp) ?_⟩
+        change (-1 : ℝ) * (orbitMapRaw raw p).2 + bd.x_max = i
+        change (orbitMapRaw raw p).2 - bd.x_min = h - i at heq
+        dsimp only [h] at heq
+        linarith
+      | right =>
+        refine ⟨.left, i, hi, Prod.ext (axisCorner_orbitMapRaw_fst raw hp) ?_⟩
+        change (-1 : ℝ) * (orbitMapRaw raw p).2 + bd.x_max = h - i
+        change (orbitMapRaw raw p).2 - bd.x_min = i at heq
+        dsimp only [h]
+        linarith
 
 end
 

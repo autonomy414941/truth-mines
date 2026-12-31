@@ -8,7 +8,10 @@ stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) single-horizon black lense
 hyperbolic and simply connected, with the regular-orbit Gram signature, a transverse
 spacelike section having finitely many torus fixed points and a smooth equivariant horizon
 collar, and a connected future Killing horizon. There is no assumed Weyl-chart reduction,
-rod classification, or spectral or puncture data.
+rod classification, or spectral or puncture data. Every spherical horizon has zero
+slice torus fixed points, and every ring horizon has exactly one, in either
+surface-gravity regime. Thus both classes exclude configurations with additional
+ordinary exterior axis corners.
 
 ## Headline Claim
 
@@ -21,10 +24,15 @@ def Claim.vacuumBlackLensNonexistence : Prop :=
   (∃ S : SmoothVacuumBlackHoleExterior, 0 < S.κ ∧ Nonempty (S.H ≃ₜ S3)) ∧
   (∃ S : SmoothVacuumBlackHoleExterior, S.κ = 0 ∧ Nonempty (S.H ≃ₜ S3)) ∧
   ∀ S : SmoothVacuumBlackHoleExterior,
-    (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+    (let corners : Set S.M := {p ∈ S.slice | S.Φ₁ p = 0 ∧ S.Φ₂ p = 0}
+     (Nonempty (S.H ≃ₜ S3) ∧ Nat.card corners = 0) ∨
+       (Nonempty (S.H ≃ₜ S1xS2) ∧ Nat.card corners = 1)) ∧
     ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
       ¬ Nonempty (S.H ≃ₜ LensSpace p q)
 ```
+
+The field `axis_corners_finite` ensures that `Nat.card` is the cardinality of a
+finite set of slice points.
 
 `Statement.lean` depends only on `Statement/Spacetime.lean`, `Statement/Lens.lean`, Mathlib,
 and `TruthMines.Core.Geometry.Lorentzian.*`; it does not import `WeylBlackLens` or expose any
@@ -115,13 +123,15 @@ classification (`LensTopology.lean`):
    radially blown-up Weyl conjugate coordinates, proving the uniform near-horizon `PolarBounds`
    estimate, one-sided Gram puncture limits, and the near-puncture squared-lapse bound
    `≤ 1 / 2`.
-5. **Weyl Exclusion & Horizon Topology (`Reduction/Assembly.lean`, `LensTopology.lean`):**
-   Composes Seams C1–C4 through `WeylMap.exterior_bridge` into a geometrically faithful
-   `WeylReductionData`, applies `WeylBlackLens.vacuumLens` to force
-   `|det(v_L, v_R)| ∈ {0, 1}`, constructs explicit homeomorphisms `TorusGluedSpace v_L v_R ≃ₜ S³`
-   (`|det| = 1`) and `TorusGluedSpace v_L v_R ≃ₜ S¹ × S²` (`det = 0`), and excludes every
-   lens space `L(p, q)` (`p ≥ 2`, `gcd(p, q) = 1`) by fundamental groups
-   (`π₁(S³) = 1`, `π₁(S¹ × S²) ≅ ℤ`, `π₁(L(p, q)) ≅ ℤ/pℤ`).
+5. **Weyl exclusion, corner count, and horizon topology** (`Reduction/Assembly.lean`,
+   `LensTopology.lean`): the normalized Weyl map gives a bijection between the slice
+   torus fixed points and the ordinary sites on the two axis chains. The bijection uses
+   coverage in both directions and injectivity on torus orbits in the slice. The full
+   diagrams in `WeylBlackLens.vacuumLens` give axis-list lengths `(1, 1)` and `(2, 1)`.
+   Each list includes its horizon-adjacent site, so the ordinary corner counts are zero
+   and one, respectively. The determinant identifies the corresponding torus gluing
+   with `S³` or `S¹ × S²`. Fundamental groups separate both from every nontrivial lens
+   space.
 
 ## Module Map
 
@@ -173,27 +183,50 @@ against the following public sources on 31 December 2026.
 | [IRSI, uniform algebraic obstruction (2026)](https://irsi.ai/notes/physics-black-lens/) | Exact necessary-system obstruction for the four-rod nondegenerate class and both spins; not a machine-checked geometric reduction. |
 | [Medrov, PC-3473](https://github.com/Medrov/PC-3473) | Lean algebraic obstruction for the capped four-rod `n = 1` system, with the spacetime reduction external to the kernel proof. |
 | [Brofos, 5d-vacuum-black-holes](https://github.com/JamesBrofos/5d-vacuum-black-holes) | Analytic nondegenerate single-horizon class, arbitrary rod lists and a stronger exterior isometry conclusion; the general spacetime-to-boundary-data reduction and geometric comparison are outside its Lean proof. |
-| [Wen, A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses, v1](https://www.alphaxiv.org/abs/2612.determinant-obstruction-vacuum-black-lenses) | Same-day preprint, dated 31 December 2026. Its abstract claims arbitrary-rod exclusion for both surface gravities, assuming the torus horizon orbit interval with collapsing pole circles, finite axes, compact orbit-space core, elementary flatness and smooth unimodular corners. This overlaps the determinant conclusion. Full text was not accessible during this check; independent proof validity, exact hypothesis implication, and any Lean verification have not been established. |
+| [Wen, A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses, v1](https://www.alphaxiv.org/abs/2612.determinant-obstruction-vacuum-black-lenses.pdf) | Theorem 1 gives `p = 1` for `d₀ = 0` and `p = 0` for `d₀ ≥ 1` in both surface-gravity regimes. The full manuscript and supplement provide a paper proof under H1–H5. The ring branch admits every positive corner count at the level of this conclusion. |
 | [Merged WeylBlackLens, #1848](https://github.com/tomato414941/truth-mines/pull/1848) | Both surface gravities, actual coordinate vacuum Ricci equations and Weyl boundary conditions. The chart-to-spacetime and horizon-topology identification are explicitly outside that theorem. |
-| This package | Both surface gravities, smooth intrinsic single-horizon exterior class as specified above; no rod or Weyl data assumed. The C1–C4 reduction, boundary estimates, equivariant horizon homeomorphism and final topological conclusion are proved in Lean. No stronger metric-isometry classification is claimed. |
+| This package | Both surface gravities, smooth intrinsic single-horizon exterior class as specified above; no rod or Weyl data assumed. The C1–C4 reduction, boundary estimates, equivariant horizon homeomorphism, and exact ordinary exterior corner count are proved in Lean. |
 
 Armas constructs regular lenses in minimal supergravity and obtains conditional vacuum
 obstructions in the supplementary discussion; the additional-rod vacuum case remains a
 conjecture there. The regular lenses of Khuri–Rainone (arXiv:2212.06762) carry Kaluza–Klein
 matter. Neither family is a five-dimensional pure-vacuum counterexample.
 
-The precise formal advance over the chart-level theorem is the **derived** geometry.
-`rodChainData_exists` and `degenerateCollarData_exists` produce the circle stabilizers,
-ordered primitive rod chains, their unimodular corners and equatorial-to-pole
-horizon data. `exists_rawGlobalWeylDiffeo` and `exists_rawHorizonBoundaryData`
-derive actual area/conjugate coordinates and their boundary identification; the
-C3/C4 theorems prove the required corner and uniform degenerate pole estimates.
-The two topological output classes are identified by the actual torus gluing, not
-by an assumed topology label. The package does not derive topological censorship
-or the general Killing-Gram sign theorem (cf. Chruściel, arXiv:0812.3424,
-Theorem 5.1); simple connectedness and the regular Gram signature are explicit
-geometric inputs. A definitive mathematical priority comparison with Wen's
-unverified full manuscript remains open, not a basis for claiming priority here.
+### Hypotheses and scope of Wen's manuscript
+
+The full 28-page manuscript, including Supplement §§S1–S7, was checked against the
+formal statement. Wen's Proposition 2 and §S1 use a standard asymptotically flat end
+with the differentiated stationary expansion of Lucietti–Tomlinson, arXiv:2008.12761,
+equations (194)–(199). The paper derives simple connectedness by topological censorship,
+global timelikeness of the projected stationary field `X_⊥`, Killing horizon structure,
+and the global Weyl chart in that setting. H3 assumes the horizon section has a torus
+orbit interval with primitive circle collapses at its two poles. H4 assumes a compact
+orbit-surface core after attaching the horizon collar and truncating the flat end,
+using a topological interval attachment before the conformal collapse at extremality.
+H5 assumes a finite axis diagram, elementary flatness with period `2π`, smooth
+unimodular ordinary corners, and absence of exceptional orbits. For `κ = 0`,
+§III.C and §S2.4 use the near-horizon coordinates of Figueras–Lucietti,
+arXiv:0906.5565, equations (14)–(22), to obtain uniform transport through both poles.
+§S5.2 supplies the topological conclusion. The manuscript is a paper proof and no
+Lean verification of that proof was identified.
+
+The formal model assumes simple connectedness of the exterior, the regular-orbit
+Killing-Gram signature, a transverse partial Cauchy slice with a smooth equivariant
+horizon collar, and a connected future Killing horizon. Its differentiated Cartesian
+decay supplies the sector limits through `Reduction/InfinityAndCorners/SpatialInfinity.lean`.
+`OrbitQuotient.lean` and `BoundaryAndRods.lean` derive the trivial regular stabilizers,
+primitive rod chains, smooth unimodular corners, and equivariant horizon gluing carried
+by `Reduction/Interfaces.lean`. The global Weyl map and `DegenerateHorizonBridge.lean`
+supply the boundary identification and the uniform degenerate pole estimates in Lean.
+These choices of starting data differ from Wen's H1–H5.
+
+For the mathematical comparison, Wen's Section V and §S5.1 force determinant zero
+whenever at least one ordinary corner is present. Their estimate does not bound the
+number of ordinary corners in that determinant-zero branch. The full diagram theorem
+in #1848, coupled to the bijection on the actual spacelike slice, gives exactly one
+ordinary corner for a ring horizon even when `κ = 0`. The conclusion counts the
+ordinary corners of the actual exterior axis-rod diagram.
+
 
 ## References
 

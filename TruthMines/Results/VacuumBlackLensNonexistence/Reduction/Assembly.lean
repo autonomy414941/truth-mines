@@ -24,6 +24,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.VacuumBlackLensNonexistence.Reduction
 
 open TruthMines.Results.WeylBlackLens
+open GlobalWeylMap
 open TruthMines.Results.VacuumBlackLensNonexistence
 
 noncomputable section
@@ -109,42 +110,124 @@ def weylReductionData_of_seams {S : SmoothVacuumBlackHoleExterior}
   horizonHomeo := c2.horizonHomeo
   horizon_equivariant := c2.horizon_equivariant
 
+private theorem axisCorners_card {S : SmoothVacuumBlackHoleExterior} {c1 : OrbitManifoldData S}
+    (c2 : GlobalWeylMapData S c1)
+    (cover : ∀ p ∈ axisCorners S, ∃ d : End, ∃ i ∈ (c2.e.chain d).sites.erase c2.e.h,
+      c2.orbitMap p = (0, d.height c2.e.h i)) :
+    Nat.card (axisCorners S) =
+      (c2.e.left.sites.erase c2.e.h).card + (c2.e.right.sites.erase c2.e.h).card := by
+  classical
+  have sameCorner {p p' : S.M} (hp : p ∈ axisCorners S) (hp' : p' ∈ axisCorners S)
+      (heq : c2.orbitMap p = c2.orbitMap p') : p = p' := by
+    obtain ⟨t, θ₁, θ₂, ht⟩ := (c2.orbitMap_fiber_eq p (axisCorner_mem_exterior (c1 := c1) hp)
+      p' (axisCorner_mem_exterior (c1 := c1) hp')).mp heq
+    have h₁ : S.axialFlow θ₁ 0 p = p := by
+      simpa using axialFlow_fixed_of_vec_zero S p (1, 0) (by simp [hp.2.1]) θ₁
+    have h₂ : S.axialFlow 0 θ₂ p = p := by
+      simpa using axialFlow_fixed_of_vec_zero S p (0, 1) (by simp [hp.2.2]) θ₂
+    have haxial : S.axialFlow θ₁ θ₂ p = p := by
+      simpa [h₁, h₂] using S.axial_add θ₁ 0 0 θ₂ p
+    rw [haxial] at ht
+    have hex := S.slice_meets_orbits p (axisCorner_mem_exterior (c1 := c1) hp)
+    have ht0 : t = 0 :=
+      hex.unique (ht.symm ▸ hp'.1) (by simpa only [S.station_zero] using hp.1)
+    simpa only [ht0, S.station_zero] using ht
+  let Left := ↥(c2.e.left.sites.erase c2.e.h)
+  let Right := ↥(c2.e.right.sites.erase c2.e.h)
+  let cornerAt (d : End) (i : ℝ) (hi : i ∈ (c2.e.chain d).sites.erase c2.e.h) : axisCorners S :=
+    ⟨(c2.corners_correspondence d i hi).choose, (c2.corners_correspondence d i hi).choose_spec.1⟩
+  have horbit (d : End) (i : ℝ) (hi : i ∈ (c2.e.chain d).sites.erase c2.e.h) :
+      c2.orbitMap (cornerAt d i hi) = (0, d.height c2.e.h i) :=
+    (c2.corners_correspondence d i hi).choose_spec.2
+  let f : Left ⊕ Right → axisCorners S :=
+    Sum.elim (fun i => cornerAt .left i i.2) (fun i => cornerAt .right i i.2)
+  have hf : Function.Injective f := by
+    have left_ne_right (i : Left) (j : Right) : f (.inl i) ≠ f (.inr j) := by
+      intro heq
+      have hheight := congrArg (fun p : axisCorners S => (c2.orbitMap p).2) heq
+      change (c2.orbitMap (cornerAt .left i i.2)).2 =
+        (c2.orbitMap (cornerAt .right j j.2)).2 at hheight
+      rw [horbit .left i i.2, horbit .right j j.2] at hheight
+      change c2.e.h - i.val = j.val at hheight
+      have hi := Finset.mem_erase.mp i.2
+      have hj := Finset.mem_erase.mp j.2
+      have hleft := lt_of_le_of_ne (c2.ends_bounds .left i hi.2).1 (Ne.symm hi.1)
+      have hright := lt_of_le_of_ne (c2.ends_bounds .right j hj.2).1 (Ne.symm hj.1)
+      linarith [c2.length]
+    intro a b heq
+    rcases a with i | i <;> rcases b with j | j
+    · congr 1
+      apply Subtype.ext
+      have hheight := congrArg (fun p : axisCorners S => (c2.orbitMap p).2) heq
+      change (c2.orbitMap (cornerAt .left i i.2)).2 =
+        (c2.orbitMap (cornerAt .left j j.2)).2 at hheight
+      rw [horbit .left i i.2, horbit .left j j.2] at hheight
+      change c2.e.h - i.val = c2.e.h - j.val at hheight
+      linarith
+    · exact (left_ne_right i j heq).elim
+    · exact (left_ne_right j i heq.symm).elim
+    · congr 1
+      apply Subtype.ext
+      have hheight := congrArg (fun p : axisCorners S => (c2.orbitMap p).2) heq
+      change (c2.orbitMap (cornerAt .right i i.2)).2 =
+        (c2.orbitMap (cornerAt .right j j.2)).2 at hheight
+      rw [horbit .right i i.2, horbit .right j j.2] at hheight
+      exact hheight
+  have hsurj : Function.Surjective f := by
+    intro p
+    obtain ⟨d, i, hi, heq⟩ := cover p p.2
+    have h := sameCorner (cornerAt d i hi).2 p.2 ((horbit d i hi).trans heq.symm)
+    cases d
+    · exact ⟨.inl ⟨i, hi⟩, Subtype.ext h⟩
+    · exact ⟨.inr ⟨i, hi⟩, Subtype.ext h⟩
+  rw [← Nat.card_congr (Equiv.ofBijective f ⟨hf, hsurj⟩), Nat.card_sum]
+  change Nat.card ↥(c2.e.left.sites.erase c2.e.h) + Nat.card ↥(c2.e.right.sites.erase c2.e.h) = _
+  simp only [Nat.card_eq_fintype_card, Fintype.card_coe]
+
 /-- Conditional manifold-to-Weyl reduction assembled from the four reduction seams. -/
 theorem weylReduction_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
-    (h2 : ∀ S (c1 : OrbitManifoldData S), Nonempty (GlobalWeylMapData S c1))
+    (h2 : ∀ S (c1 : OrbitManifoldData S), ∃ c2 : GlobalWeylMapData S c1,
+      ∀ p ∈ axisCorners S, ∃ d : End, ∃ i ∈ (c2.e.chain d).sites.erase c2.e.h,
+        c2.orbitMap p = (0, d.height c2.e.h i))
     (h3 : ∀ S c1 (c2 : GlobalWeylMapData S c1), Nonempty (InfinityAndCornersData S c1 c2))
     (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1) (c3 : InfinityAndCornersData S c1 c2), S.κ = 0 →
       Nonempty (DegenerateHorizonData S c1 c2 c3)) :
-    ∀ S : SmoothVacuumBlackHoleExterior, ∃ w e, WeylReduction S w e := by
+    ∀ S : SmoothVacuumBlackHoleExterior, ∃ w e, WeylReduction S w e ∧
+      Nat.card (axisCorners S) = (e.left.sites.erase e.h).card + (e.right.sites.erase e.h).card := by
   intro S
   obtain ⟨c1⟩ := h1 S
-  obtain ⟨c2⟩ := h2 S c1
+  obtain ⟨c2, cover⟩ := h2 S c1
   obtain ⟨c3⟩ := h3 S c1 c2
-  exact ⟨c2.w, c2.e, ⟨weylReductionData_of_seams c2 c3 (h4 S c1 c2 c3)⟩⟩
+  exact ⟨c2.w, c2.e, ⟨weylReductionData_of_seams c2 c3 (h4 S c1 c2 c3)⟩,
+    axisCorners_card c2 cover⟩
 
 /-- Flagship black-lens non-existence theorem assembled from the four reduction seams via
 `weylReduction_of_seams` and `weylLensExclusion_proof`. -/
 theorem vacuumBlackLensNonexistence_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
-    (h2 : ∀ S (c1 : OrbitManifoldData S), Nonempty (GlobalWeylMapData S c1))
+    (h2 : ∀ S (c1 : OrbitManifoldData S), ∃ c2 : GlobalWeylMapData S c1,
+      ∀ p ∈ axisCorners S, ∃ d : End, ∃ i ∈ (c2.e.chain d).sites.erase c2.e.h,
+        c2.orbitMap p = (0, d.height c2.e.h i))
     (h3 : ∀ S c1 (c2 : GlobalWeylMapData S c1), Nonempty (InfinityAndCornersData S c1 c2))
     (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1) (c3 : InfinityAndCornersData S c1 c2), S.κ = 0 →
       Nonempty (DegenerateHorizonData S c1 c2 c3)) :
     ∀ S : SmoothVacuumBlackHoleExterior,
-      (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+      ((Nonempty (S.H ≃ₜ S3) ∧ Nat.card (axisCorners S) = 0) ∨
+        (Nonempty (S.H ≃ₜ S1xS2) ∧ Nat.card (axisCorners S) = 1)) ∧
       ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
         ¬ Nonempty (S.H ≃ₜ LensSpace p q) := by
   intro S
-  obtain ⟨w, e, hred⟩ := weylReduction_of_seams h1 h2 h3 h4 S
-  exact weylLensExclusion_proof S w e hred
+  obtain ⟨w, e, hred, hcornerCard⟩ := weylReduction_of_seams h1 h2 h3 h4 S
+  exact weylLensExclusion_proof S w e hred hcornerCard
 
 /-- Unconditional smooth 5D pure-vacuum horizon topology classification and black-lens
 exclusion (`p ≥ 2`), discharged by composing Seams C1–C4 (`orbitManifoldData_exists`,
 `globalWeylMapData_exists`, `infinityAndCornersData_exists`, `degenerateHorizonData_exists`). -/
 theorem vacuumBlackLensNonexistence_unconditional :
     ∀ S : SmoothVacuumBlackHoleExterior,
-      (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+      ((Nonempty (S.H ≃ₜ S3) ∧ Nat.card (axisCorners S) = 0) ∨
+        (Nonempty (S.H ≃ₜ S1xS2) ∧ Nat.card (axisCorners S) = 1)) ∧
       ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
         ¬ Nonempty (S.H ≃ₜ LensSpace p q) :=
   vacuumBlackLensNonexistence_of_seams

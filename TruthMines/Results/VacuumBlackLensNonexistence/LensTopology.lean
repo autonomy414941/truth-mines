@@ -39,8 +39,8 @@ Proves the topological bridge `B3` connecting the merged Weyl rod-diagram exclus
    homeomorphisms of `TorusGluedSpace v_L v_R` with `S³` when `|det(v_L, v_R)| = 1` and
    with `S¹ × S²` when `det(v_L, v_R) = 0` (for primitive `v_L, v_R`).
 6. `weylLensExclusion_proof`: combines the above with `WeylBlackLens.vacuumLens` to prove
-   horizon topology classification (`S³` or `S¹ × S²`) and nontrivial lens-space exclusion
-   from `WeylReduction`.
+   horizon topology, slice torus fixed-point counts, and nontrivial lens-space exclusion
+   from `WeylReduction` and the correspondence of ordinary sites to slice torus fixed points.
 -/
 
 @[expose] public section
@@ -1680,39 +1680,56 @@ end TorusGluingHomeomorphisms
 
 /-! ## Section 4: Connection to `WeylBlackLens.vacuumLens` and Horizon Topology Exclusion -/
 
-/-- `B3` topological bridge from `WeylBlackLens.vacuumLens` and `WeylReduction` to horizon
-cross-section topology (`S³` or `S¹ × S²`) and nontrivial lens-space exclusion (`p ≥ 2`). -/
-theorem weylLensExclusion_proof :
-    ∀ (S : SmoothVacuumBlackHoleExterior)
-      (w : WeylBlackLens.Weyl) (e : WeylBlackLens.Pattern),
-      WeylReduction S w e →
-        (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
-        ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
-          ¬ Nonempty (S.H ≃ₜ LensSpace p q) := by
-  intro S w e ⟨red⟩
+/-- Connect the full Weyl rod diagram to the horizon topology and ordinary corner count,
+and exclude nontrivial lens spaces. -/
+theorem weylLensExclusion_proof
+    (S : SmoothVacuumBlackHoleExterior)
+    (w : WeylBlackLens.Weyl) (e : WeylBlackLens.Pattern)
+    (hred : WeylReduction S w e)
+    (hcornerCard : Nat.card ({p ∈ S.slice | S.Φ₁ p = 0 ∧ S.Φ₂ p = 0} : Set S.M) =
+      (e.left.sites.erase e.h).card + (e.right.sites.erase e.h).card) :
+    (let corners : Set S.M := {p ∈ S.slice | S.Φ₁ p = 0 ∧ S.Φ₂ p = 0}
+     (Nonempty (S.H ≃ₜ S3) ∧ Nat.card corners = 0) ∨
+       (Nonempty (S.H ≃ₜ S1xS2) ∧ Nat.card corners = 1)) ∧
+    ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
+      ¬ Nonempty (S.H ≃ₜ LensSpace p q) := by
+  obtain ⟨red⟩ := hred
   have hdiag := (WeylBlackLens.vacuumLens (decide (e.h = 0))).2
     ⟨w, e, red.exterior, by simp, rfl⟩
-  have hidx : VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) = 1 ∨
-      VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) = 0 := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hdiag
-    rcases hdiag with h1 | h0
-    · left; exact congrArg (fun t => t.2.2) h1
-    · right; exact congrArg (fun t => t.2.2) h0
   have hL_prim : PrimitiveLatticeVec (e.left.rod e.h) :=
     ((red.exterior.ends .left).primitive e.h (red.exterior.ends .left).start).1
   have hR_prim : PrimitiveLatticeVec (e.right.rod e.h) :=
     ((red.exterior.ends .right).primitive e.h (red.exterior.ends .right).start).1
-  have hdet_eq : (latticeDet (e.left.rod e.h) (e.right.rod e.h)).natAbs =
-      VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) := rfl
-  rw [← hdet_eq] at hidx
-  rcases hidx with h1 | h0
-  · obtain ⟨eS3⟩ := torusGluedSpace_homeomorph_S3 h1
-    refine ⟨Or.inl ⟨red.horizonHomeo.trans eS3⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
-    exact not_homeomorph_S3_lensSpace hp hc ⟨(red.horizonHomeo.trans eS3).symm.trans eL⟩
-  · have hdet0 : latticeDet (e.left.rod e.h) (e.right.rod e.h) = 0 := Int.natAbs_eq_zero.mp h0
-    obtain ⟨eRing⟩ := torusGluedSpace_homeomorph_S1xS2 hL_prim hR_prim hdet0
-    refine ⟨Or.inr ⟨red.horizonHomeo.trans eRing⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
-    exact not_homeomorph_S1xS2_lensSpace hp hc ⟨(red.horizonHomeo.trans eRing).symm.trans eL⟩
+  have hleft_mem : e.h ∈ e.left.sites := (red.exterior.ends .left).start
+  have hright_mem : e.h ∈ e.right.sites := (red.exterior.ends .right).start
+  rw [Finset.card_erase_of_mem hleft_mem, Finset.card_erase_of_mem hright_mem] at hcornerCard
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hdiag
+  rcases hdiag with hS3 | hRing
+  · have hleft : e.left.sites.card = 1 := by
+      simpa only [WeylBlackLens.Pattern.diagram, List.length_map, Finset.length_sort,
+        List.length_cons, List.length_nil] using congrArg (fun d => d.1.length) hS3
+    have hright : e.right.sites.card = 1 := by
+      simpa only [WeylBlackLens.Pattern.diagram, List.length_map, Finset.length_sort,
+        List.length_cons, List.length_nil] using congrArg (fun d => d.2.1.length) hS3
+    have hdet : (latticeDet (e.left.rod e.h) (e.right.rod e.h)).natAbs = 1 :=
+      congrArg (fun d => d.2.2) hS3
+    obtain ⟨homeo⟩ := torusGluedSpace_homeomorph_S3 hdet
+    let horizon := red.horizonHomeo.trans homeo
+    exact ⟨Or.inl ⟨⟨horizon⟩, by simpa [hleft, hright] using hcornerCard⟩,
+      fun p q _ hp hc ⟨lens⟩ => not_homeomorph_S3_lensSpace hp hc ⟨horizon.symm.trans lens⟩⟩
+  · have hleft : e.left.sites.card = 2 := by
+      simpa only [WeylBlackLens.Pattern.diagram, List.length_map, Finset.length_sort,
+        List.length_cons, List.length_nil] using congrArg (fun d => d.1.length) hRing
+    have hright : e.right.sites.card = 1 := by
+      simpa only [WeylBlackLens.Pattern.diagram, List.length_map, Finset.length_sort,
+        List.length_cons, List.length_nil] using congrArg (fun d => d.2.1.length) hRing
+    have hdet : (latticeDet (e.left.rod e.h) (e.right.rod e.h)).natAbs = 0 :=
+      congrArg (fun d => d.2.2) hRing
+    obtain ⟨homeo⟩ := torusGluedSpace_homeomorph_S1xS2 hL_prim hR_prim (Int.natAbs_eq_zero.mp hdet)
+    let horizon := red.horizonHomeo.trans homeo
+    exact ⟨Or.inr ⟨⟨horizon⟩, by simpa [hleft, hright] using hcornerCard⟩,
+      fun p q _ hp hc ⟨lens⟩ =>
+        not_homeomorph_S1xS2_lensSpace hp hc ⟨horizon.symm.trans lens⟩⟩
 
 end
 

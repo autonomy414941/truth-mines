@@ -19,9 +19,9 @@ uncoupled horizon gluing labels) and combines:
   Schwarzschild–Tangherlini with horizon cross-section `H ≃ₜ S³`);
 * non-vacuity in the degenerate surface-gravity regime (`κ = 0`, realized by 5D extremal
   equal-spin Myers–Perry with horizon cross-section `H ≃ₜ S³`);
-* unconditional horizon topology classification and nontrivial lens-space exclusion for every
-  `S : SmoothVacuumBlackHoleExterior`: `H` is homeomorphic to `S³` or `S¹ × S²`, and cannot
-  be homeomorphic to any lens space `L(p, q)` with `p ≥ 2` and `gcd(p, q) = 1`.
+* horizon topology and slice torus fixed-point classification: a spherical horizon has no
+  ordinary exterior corners and a ring horizon has exactly one;
+* exclusion of every lens space `L(p, q)` with `p ≥ 2` and `gcd(p, q) = 1`.
 -/
 
 @[expose] public section
@@ -39,14 +39,17 @@ both surface-gravity regimes (`κ > 0` and `κ = 0`). No chart-level reduction i
 Every smooth five-dimensional asymptotically flat stationary bi-axisymmetric pure-vacuum
 (`Ric(g) = 0`) single-horizon black hole exterior `S` (satisfying the Hollands–Yazadjiev /
 Chruściel Def. 4.1 hypotheses in `SmoothVacuumBlackHoleExterior`) has compact connected
-horizon cross-section `S.H` homeomorphic to `S³` or `S¹ × S²`, and never homeomorphic to any
-nontrivial lens space `L(p, q)` (`p ≥ 2`, `Nat.Coprime p q`). Both surface-gravity regimes
-are realized (`κ > 0` and `κ = 0`, each with `S.H ≃ₜ S³`). -/
+horizon cross-section `S.H` homeomorphic to `S³` with no torus fixed points on the slice, or
+to `S¹ × S²` with exactly one torus fixed point on the slice. Nontrivial lens spaces
+`L(p, q)` (`p ≥ 2`, `Nat.Coprime p q`) are excluded. Both surface-gravity regimes are realized
+(`κ > 0` and `κ = 0`, each with `S.H ≃ₜ S³`). -/
 def Claim.vacuumBlackLensNonexistence : Prop :=
   (∃ S : SmoothVacuumBlackHoleExterior, 0 < S.κ ∧ Nonempty (S.H ≃ₜ S3)) ∧
   (∃ S : SmoothVacuumBlackHoleExterior, S.κ = 0 ∧ Nonempty (S.H ≃ₜ S3)) ∧
   ∀ S : SmoothVacuumBlackHoleExterior,
-    (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+    (let corners : Set S.M := {p ∈ S.slice | S.Φ₁ p = 0 ∧ S.Φ₂ p = 0}
+     (Nonempty (S.H ≃ₜ S3) ∧ Nat.card corners = 0) ∨
+       (Nonempty (S.H ≃ₜ S1xS2) ∧ Nat.card corners = 1)) ∧
     ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
       ¬ Nonempty (S.H ≃ₜ LensSpace p q)
 

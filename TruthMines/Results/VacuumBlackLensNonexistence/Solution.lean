@@ -10,8 +10,8 @@ import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Assembly
 Exports the sole public theorem `vacuumBlackLensNonexistence : Claim.vacuumBlackLensNonexistence`:
 * nondegenerate (`κ > 0`) witness: 5D Schwarzschild–Tangherlini (`mpWitness 0`);
 * degenerate (`κ = 0`) witness: 5D extremal equal-spin Myers–Perry (`mpWitness 1`);
-* unconditional horizon classification (`S³` or `S¹ × S²`) and nontrivial lens-space
-  exclusion (`¬ Nonempty (S.H ≃ₜ LensSpace p q)` for coprime `p ≥ 2`) assembled from the
+* horizon classification (`S³` with no slice torus fixed points or `S¹ × S²` with one)
+  and nontrivial lens-space exclusion (`¬ Nonempty (S.H ≃ₜ LensSpace p q)` for coprime `p ≥ 2`) assembled from the
   four manifold-to-Weyl reduction seams and `TruthMines.Results.WeylBlackLens.vacuumLens`.
 -/
 
