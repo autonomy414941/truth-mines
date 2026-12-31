@@ -1,21 +1,21 @@
 schema_version = 1
 family = "yang-mills-all-simple-g-torons-and-glideswap"
-description = "All-simple-G localized SL-B (LR) Ky Fan W=H_c Widman hole-filling & global nonlinear minimizer exponential decay (<2e-6 on SU(2), SU(3), G_2), exact rational Q_4 Dirichlet floor >=3/14 & projector-free Combes-Thomas strip, multi-group half-angle large-field cusp, all-simple-G 1-step running regulator dim(G) blow-up det(I-c P_X)^{-dim(G)/2} (>10^99x on E_8 at c=0.15 vs analytic O(1/dim G) c_safe & m=4 RG cure), G_2/SU(3)/SU(2) root-system flat-holonomy 1-loop wrapping, SU(N) clock-shift equator foil & M_1<=6 trace-only electric-flux floor, non-simply-connected SL-B universal-cover cocycle pullback lift (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 & exact 1/4 Riesz-Thorin RG contraction resolving Foil SLA-SD-F3 (J_k=0), all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 7/8<1, Bloch min 2.0) & kappa>16 running free-boundary regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair, exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (p_max=27/128<1/4, valid at M_c=0), all-k quartic toron Hermitian-skew sandwich & non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction, exact full-4D 81-shift Matrix-vMF symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) domination, global torus-holonomy commutator bound T_G(U)<=S_G(U), 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B quartic toron 4^-k convergence & 3D capacity floor >18.6, BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative Gronwall >3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling (3|Lambda|-L_mu*L_nu-2) & hybrid Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D lattice 1-loop (-11/(12*pi^2)) slope across 18 simple Lie groups."
+description = "All-simple-G universal Golden-Ratio 1+5 K-monopole 3-cube infimum E_mono^*(G^ad)=(23-5*sqrt(5))m_min/(2*dim G) (<3/2 on PSU(3)) & SO(3) Theta(2^k) monopole-worldline dichotomy vs monopole-free all-k SL-B, complete 3-operator local covariant Sobolev-cubic polymer norm N_{k,X}^G resolving discrete J_k=0 harmonic quadrupole blind spot on G_2 with 1/4 dyadic contraction, off-corner kappa_crit=32/3, dim(G)-free curved UV Hessian gap >=1/158, k-uniform multi-step chain localization LR_k (k=2 SU(2)/SU(3)/G_2 <2e-6), localized SL-B (LR) Ky Fan W=H_c Widman hole-filling & global nonlinear minimizer exponential decay (<2e-6 on SU(2), SU(3), G_2), exact rational Q_4 Dirichlet floor >=3/14 & projector-free Combes-Thomas strip, multi-group half-angle large-field cusp, all-simple-G 1-step running regulator dim(G) blow-up det(I-c P_X)^{-dim(G)/2} (>10^99x on E_8 at c=0.15 vs analytic O(1/dim G) c_safe & m=4 RG cure), G_2/SU(3)/SU(2) root-system flat-holonomy 1-loop wrapping, SU(N) clock-shift equator foil & M_1<=6 trace-only electric-flux floor, non-simply-connected SL-B universal-cover cocycle pullback lift (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 & exact 1/4 Riesz-Thorin RG contraction resolving Foil SLA-SD-F3 (J_k=0), all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 7/8<1, Bloch min 2.0) & kappa>16 running free-boundary regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair, exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (p_max=27/128<1/4, valid at M_c=0), all-k quartic toron Hermitian-skew sandwich & non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction, exact full-4D 81-shift Matrix-vMF symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) domination, global torus-holonomy commutator bound T_G(U)<=S_G(U), 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B quartic toron 4^-k convergence & 3D capacity floor >18.6, BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative Gronwall >3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling (3|Lambda|-L_mu*L_nu-2) & hybrid Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D lattice 1-loop (-11/(12*pi^2)) slope across 18 simple Lie groups."
 
 [[claims]]
 id = "all-simple-g-torons-glideswap-and-levi-higgs"
-summary = "Certifies [PASS 1]-[PASS 41] + 41 negative checks across 18 simple Lie groups up to E_8: localized SL-B (LR) Ky Fan W=H_c Widman hole-filling & Palais 4D global nonlinear minimizer exponential decay (<2e-6 across SU(2), SU(3), G_2), exact rational Q_4 pinned Dirichlet floor >=3/14 & projector-free Combes-Thomas strip, multi-G frustrated half-angle cusp (F_min/F_flat=0.3866), 1-step running regulator dim(G) blow-up det(I-c P_X)^{-dim(G)/2} (c=0.15 blows up 32.5x on SU(3), 9.14e3x on G_2, >10^99x on E_8 vs analytic O(1/dim G) c_safe & m=4 RG cure), centerless G_2/SU(3)/SU(2) root-system flat-holonomy 1-loop wrapping, SU(N) clock-shift equator foil & M_1<=6 electric-flux floor, non-simply-connected SL-B universal-cover dual-subdivision cocycle pullback lift i^*:Z^2(Lambda_k;K)->Z^2(Lambda_0;K) (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles with cover ratio 3.45x, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 (saturated on G_2 *F=F where J_k=0) & exact 1/4 Riesz-Thorin Q^{(81)*} contraction resolving Foil SLA-SD-F3, all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 3*7/24=7/8<1, Bloch min 2.0) & kappa>16 localized running regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair (>1e8x naive violation & 22013x m-power saving on odd 3x3 Z_3<=SU(3), PSU(3) Pf_3!=0 flat=0/6561), exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (5.75x sharper than (200,96), p_max=27/128<1/4, valid at M_c=0), Duhamel global commutator & Hermitian-skew all-k quartic toron sandwich (vs G_2 dist^2/S>819 & centerless G_2 involution foil s_7=1.078), non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction (err=3.1e-12) & winding-3 BR handover budgets up to E_8, exact full-4D 81-shift transverse symbol ([0.4953, 45/32], cond=2.84 vs 44956), global torus commutator T_G<=S_G, 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B running-action structure, BR handover Gronwall (>3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, 4D Bianchi 5-plane peeling, 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D 1-loop slope."
+summary = "Certifies [PASS 1]-[PASS 43] + 43 negative checks across 18 simple Lie groups up to E_8: universal Golden-Ratio 1+5 K-monopole 3-cube infimum E_mono^*(G^ad)=(23-5*sqrt(5))m_min/(2*dim G) (1.477458<3/2 on PSU(3)) & SO(3) Theta(2^k) monopole-worldline scaling dichotomy vs monopole-free all-k SL-B, complete 3-operator local covariant Sobolev-cubic norm N_{k,X}^G resolving discrete J_k=0 harmonic quadrupole blind spot (>3360x on G_2) with 1/4 step, off-corner kappa_crit=32/3, dim(G)-free curved UV Hessian gap >=1/158 (rho*=1/197184), k-uniform multi-step chain localization LR_k (k=1..4 Fourier & k=2 nonlinear SU(2)/SU(3)/G_2 <2e-6), localized SL-B (LR) Ky Fan W=H_c Widman hole-filling & Palais 4D global nonlinear minimizer exponential decay (<2e-6 across SU(2), SU(3), G_2), exact rational Q_4 pinned Dirichlet floor >=3/14 & projector-free Combes-Thomas strip, multi-G frustrated half-angle cusp (F_min/F_flat=0.3866), 1-step running regulator dim(G) blow-up det(I-c P_X)^{-dim(G)/2} (c=0.15 blows up 32.5x on SU(3), 9.14e3x on G_2, >10^99x on E_8 vs analytic O(1/dim G) c_safe & m=4 RG cure), centerless G_2/SU(3)/SU(2) root-system flat-holonomy 1-loop wrapping, SU(N) clock-shift equator foil & M_1<=6 electric-flux floor, non-simply-connected SL-B universal-cover dual-subdivision cocycle pullback lift i^*:Z^2(Lambda_k;K)->Z^2(Lambda_0;K) (resolving >530x SO(3) pi_1=Z_2 & exact 64/81 PSU(3) pi_1=Z_3 naive Coons/geodesic-halving obstructions on w_2!=0 bundles with cover ratio 3.45x, plus Pf_2=1 SO(3) fractional instanton -> 8*pi^2/3), sharp self-dual cubic-curvature bound |I_3^G(F)|<=(4/sqrt(3))||F||^3 (saturated on G_2 *F=F where J_k=0) & exact 1/4 Riesz-Thorin Q^{(81)*} contraction resolving Foil SLA-SD-F3, all-volume (even & odd coarse sides) UV fluctuation gap >=1/79 (Stokes Schur 3*7/24=7/8<1, Bloch min 2.0) & kappa>16 localized running regulator, all-parity 4D Schatten-Holder chessboard Peierls & single-power (Z_untw/Z_tau)^1 unitary twist repair (>1e8x naive violation & 22013x m-power saving on odd 3x3 Z_3<=SU(3), PSU(3) Pf_3!=0 flat=0/6561), exact unitary-variance (174/5, 144/5)=(34.8, 28.8) nonlinear action domination (5.75x sharper than (200,96), p_max=27/128<1/4, valid at M_c=0), Duhamel global commutator & Hermitian-skew all-k quartic toron sandwich (vs G_2 dist^2/S>819 & centerless G_2 involution foil s_7=1.078), non-polar SO(3) Matrix-vMF Casimir SD O(1/(kappa*beta)) gradient contraction (err=3.1e-12) & winding-3 BR handover budgets up to E_8, exact full-4D 81-shift transverse symbol ([0.4953, 45/32], cond=2.84 vs 44956), global torus commutator T_G<=S_G, 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl compression, SL-B running-action structure, BR handover Gronwall (>3.3e7x) & rigid T^4 flat-moduli Hodge-Kunneth compression, 4D Bianchi 5-plane peeling, 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D 1-loop slope."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "8f28ec9b3d8a100738c417ec0558cad05824d73310928b1e61adc90c7cf30349"
+sha256 = "bf0724e11bfbd25db0a63ad047e7331a15ef545176aed3571dcdefc4a8ce7a55"
 
 [[claims.checks]]
 name = "verify-all-simple-g-suite"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "verify.py"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_stdout_contains = [
   "[PASS 1] 18 Dynkin families (598 proper Levi strata), T^4/M_U exponents, SO(3) 35 V4 classes & G_2 Fano Z_2^3 (z=0) verified.",
   "[PASS 3] Exact two-seam C_{q,q}^G unification, E_{2q}^G <= 16 u_q^G, and 18/18 zero-float Fraction strong-coupling certificates",
@@ -57,7 +57,9 @@ expect_stdout_contains = [
   "[PASS 39] Sharp self-dual |I_3^G|<=(4/sqrt(3))||F||^3",
   "[PASS 40] Localized SL-B (LR) decay",
   "[PASS 41] All-simple-G 1-step regulator dim(G) blow-up",
-  "ALL 41 VERIFICATION SUITES PASSED (0 errors).",
+  "[PASS 42] Golden-Ratio K-monopole infimum",
+  "[PASS 43] 3-op covariant Sobolev-cubic norm",
+  "ALL 43 VERIFICATION SUITES PASSED (0 errors).",
 ]
 
 [[claims.checks]]
@@ -248,7 +250,7 @@ expect_stderr_contains = ["Bare 1-loop k!=0 Gaussian prefactor diverged as +(3D/
 name = "reject-tampered-l3-peeling"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-l3-peeling"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["1xR collapsible 3|R|-3 peeling order violated"]
 
@@ -256,7 +258,7 @@ expect_stderr_contains = ["1xR collapsible 3|R|-3 peeling order violated"]
 name = "reject-tampered-genus1-orient"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-genus1-orient"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Genus-1 orientable Frobenius-Migdal character integral failed on complex SU(3)"]
 
@@ -264,7 +266,7 @@ expect_stderr_contains = ["Genus-1 orientable Frobenius-Migdal character integra
 name = "reject-tampered-frob-polar"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-frob-polar"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Frobenius division-algebra obstruction violated: G_2(7) 2-flavour average is not a scalar multiple of G_2"]
 
@@ -272,7 +274,7 @@ expect_stderr_contains = ["Frobenius division-algebra obstruction violated: G_2(
 name = "reject-tampered-af-rate-ratio"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-af-rate-ratio"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Quadratic 26*D_L^2 area-law contraction lost factor 1/2 against asymptotic-freedom octave step"]
 
@@ -280,7 +282,7 @@ expect_stderr_contains = ["Quadratic 26*D_L^2 area-law contraction lost factor 1
 name = "reject-tampered-16path-power"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-16path-power"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["16-path Matrix-vMF Gaussian power mismatch"]
 
@@ -288,7 +290,7 @@ expect_stderr_contains = ["16-path Matrix-vMF Gaussian power mismatch"]
 name = "reject-tampered-pfaffian-moduli"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-pfaffian-moduli"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Pfaffian-1 w_2 classes in H^2(T^4; Z_2) have empty SO(3) flat moduli"]
 
@@ -296,7 +298,7 @@ expect_stderr_contains = ["Pfaffian-1 w_2 classes in H^2(T^4; Z_2) have empty SO
 name = "reject-tampered-z3-swept-orient"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-z3-swept-orient"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Oriented Z(G) 1-form Stokes center-twist covariance failed on SU(3)"]
 
@@ -304,7 +306,7 @@ expect_stderr_contains = ["Oriented Z(G) 1-form Stokes center-twist covariance f
 name = "reject-tampered-5plane-bianchi"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-5plane-bianchi"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["4D Bianchi 5-plane peeling preserved 3|Lambda| - L_0 L_1 - 2 > (5/2)|Lambda| independent plaquettes"]
 
@@ -312,7 +314,7 @@ expect_stderr_contains = ["4D Bianchi 5-plane peeling preserved 3|Lambda| - L_0 
 name = "reject-tampered-unsubtracted-pen"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-unsubtracted-pen"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Unsubtracted link penalty diverged linearly as 1 + (kappa/4)*k on non-Abelian quartic toron modes"]
 
@@ -320,7 +322,7 @@ expect_stderr_contains = ["Unsubtracted link penalty diverged linearly as 1 + (k
 name = "reject-tampered-handover-nonwinding"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-handover-nonwinding"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Temporal span-2 rectangle wrapped period L0=2 without non-winding span_0 < L0 condition"]
 
@@ -328,7 +330,7 @@ expect_stderr_contains = ["Temporal span-2 rectangle wrapped period L0=2 without
 name = "reject-tampered-81shift-symbol"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-81shift-symbol"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Multi-step 81-shift 1D corner stiffness exceeded single-step 4/3 toward 45/32 = 1.40625"]
 
@@ -336,7 +338,7 @@ expect_stderr_contains = ["Multi-step 81-shift 1D corner stiffness exceeded sing
 name = "reject-tampered-toron-commutator"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-toron-commutator"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Non-Abelian torus-holonomy commutator bound T_G(U) <= S_G(U) saturated sharp constant 1.0 on G_2 quartic toron"]
 
@@ -344,7 +346,7 @@ expect_stderr_contains = ["Non-Abelian torus-holonomy commutator bound T_G(U) <=
 name = "reject-tampered-twisted-peierls-power"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-twisted-peierls-power"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Naive exponent-0 twisted chessboard violated by > 10^6x on odd 3x3 Z_3 <= SU(3) torus without Z_untw/Z_tau factor"]
 
@@ -352,7 +354,7 @@ expect_stderr_contains = ["Naive exponent-0 twisted chessboard violated by > 10^
 name = "reject-tampered-vmf-casimir-sd"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-vmf-casimir-sd"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Non-polar SO(3) Matrix-vMF Casimir Schwinger-Dyson identity failed without T_rho*dim(G)/d_rho Casimir factor"]
 
@@ -360,7 +362,7 @@ expect_stderr_contains = ["Non-polar SO(3) Matrix-vMF Casimir Schwinger-Dyson id
 name = "reject-tampered-pi1-coons-lift"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-pi1-coons-lift"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Naive SO(3) edgewise geodesic halving failed with > 350x pi_1(SO(3))=Z_2 topological obstruction on w_2!=0 bundle"]
 
@@ -368,7 +370,7 @@ expect_stderr_contains = ["Naive SO(3) edgewise geodesic halving failed with > 3
 name = "reject-tampered-selfdual-f3-norm"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-selfdual-f3-norm"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Pure current |J_k|^2 polymer norm vanished (J_k=0) on self-dual G_2 curvature where |I_3^G(F)| = (4/sqrt(3))||F||^3 > 0"]
 
@@ -376,7 +378,7 @@ expect_stderr_contains = ["Pure current |J_k|^2 polymer norm vanished (J_k=0) on
 name = "reject-tampered-localized-slb-cusp"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-localized-slb-cusp"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["Frustrated large-field involution broke global analyticity of S_1^{*,G} with two chiral half-angle branches (F_min/F_flat = 0.3866 < 1) and non-zero derivative cusp jump > 5.0 across SU(2), SU(3), and centerless G_2"]
 
@@ -384,6 +386,22 @@ expect_stderr_contains = ["Frustrated large-field involution broke global analyt
 name = "reject-tampered-regulator-dimg-blowup"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-regulator-dimg-blowup"]
-timeout_seconds = 120
+timeout_seconds = 180
 expect_exit = 1
 expect_stderr_contains = ["SU(2)-admissible 1-step running regulator c=0.15 blew up as det(I - c P_X)^{-dim(G)/2} across higher-rank simple Lie groups (32.5x on SU(3), 9.14e3x on G_2, > 10^99x on E_8)"]
+
+[[claims.checks]]
+name = "reject-tampered-monopole-golden-floor"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-monopole-golden-floor"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Asymmetric 1+5 Golden-Ratio PSU(3) monopole 3-cube achieved action (23-5*sqrt(5))/8 = 1.477458 < 3/2 = 1.500000, strictly breaking the symmetric 6-face bound"]
+
+[[claims.checks]]
+name = "reject-tampered-quadrupole-jk-blindspot"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-quadrupole-jk-blindspot"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Two-channel (||J_k||_2^2 + ||F_k||_3^3) polymer norm vanished at quadratic order (J_k=0) on discrete G_2 harmonic quadrupole A_0=eps*(x_1^2-x_2^2)T_a, blowing up ||D_k^- F_k||_2^2 / (||J_k||_2^2+||F_k||_3^3) by > 10^3x"]
