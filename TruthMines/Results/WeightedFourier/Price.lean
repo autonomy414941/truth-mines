@@ -21,8 +21,7 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
-
+open TruthMines.FourierCritical
 open Finset
 
 variable {d k : ℕ} {p m D F K L : ℝ} {μ ν : Measure (Space d)}

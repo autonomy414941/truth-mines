@@ -22,7 +22,6 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Zify
 public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
 public import TruthMines.Results.ArcMatrixKernelRigidity.ChowdhuryMatrix
-public import TruthMines.Results.ArcMatrixKernelRigidity.H4StarFiveRigidity
 
 /-!
 # Projected-NRC Obstruction and Unconditional Refutation of Conjecture D(j)
@@ -59,6 +58,8 @@ and proves three main theorems:
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 namespace TruthMines.ArcMatrixKernelRigidity
 

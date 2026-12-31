@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 @[expose] public noncomputable section
 
 open scoped Classical
-namespace TruthMines.Results.LexicographicSpectrum
+namespace TruthMines.Core.Algebra.SemiringSpectrum
 
 /-!
 ## A separating total preorder
@@ -114,4 +114,4 @@ theorem total_extension [NoZeroDivisors S]
   exact (choose_direction hn hz.1.1 hz.1.2 a b).imp (force a b) (force b a)
 
 end Separation
-end TruthMines.Results.LexicographicSpectrum
+end TruthMines.Core.Algebra.SemiringSpectrum

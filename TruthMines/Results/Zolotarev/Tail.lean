@@ -9,6 +9,7 @@ public import TruthMines.Results.Zolotarev.Moment
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -24,7 +25,7 @@ open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
-open TruthMines.WeightedFourier TruthMines.SlicingSharpness
+open TruthMines.WeightedFourier
 
 variable {d p k : ℕ} {W : Profile} {μ ν : Measure (Space d)}
     {f g χ : Space d → ℝ} {F L K : ℝ}
