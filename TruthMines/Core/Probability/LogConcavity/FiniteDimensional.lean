@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Probability.LogConcavity.Real
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
@@ -213,6 +214,125 @@ private theorem gaussianProduct_logConcave {n : ℕ} {c : ℝ} (hc : 0 ≤ c)
   have := mul_le_mul_of_nonpos_left hsum (neg_nonpos.mpr hc)
   linarith
 
+private theorem prekopaLeindler_fin_gaussian_nonnegative {n : ℕ}
+    {f g h : (Fin n → ℝ) → ℝ} (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
+    (hp : ∀ x, 0 ≤ f x) (hq : ∀ x, 0 ≤ g x) (hr : ∀ x, 0 ≤ h x)
+    {C c : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+    (hfB : ∀ x, f x ≤ C * gaussianProduct c x)
+    (hgB : ∀ x, g x ≤ C * gaussianProduct c x)
+    (hhB : ∀ x, h x ≤ C * gaussianProduct c x)
+    {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hst : s + t = 1)
+    (H : ∀ x y, f x ^ s * g y ^ t ≤ h (s • x + t • y)) :
+    (∫ x, f x) ^ s * (∫ x, g x) ^ t ≤ ∫ x, h x := by
+  let G := @gaussianProduct n c
+  let D (ε : ℝ) := C ^ s * ε ^ t + ε ^ s * C ^ t + ε
+  have hGs : ∀ x, 0 < G x := gaussianProduct_pos _
+  have hGc : Continuous G := gaussianProduct_continuous _
+  have hGi : Integrable G := gaussianProduct_integrable hc
+  have hfi := integrable_of_gaussianProduct_le hf hp hc hfB
+  have hgi := integrable_of_gaussianProduct_le hg hq hc hgB
+  have hhi := integrable_of_gaussianProduct_le hh hr hc hhB
+  have hs₁ : s ≤ 1 := by linarith
+  have ht₁ : t ≤ 1 := by linarith
+  have hε (ε : ℝ) (he : 0 < ε) :
+      ((∫ x, f x) + ε * ∫ x, G x) ^ s * ((∫ x, g x) + ε * ∫ x, G x) ^ t ≤
+      (∫ x, h x) + D ε * ∫ x, G x := by
+    have hD : 0 ≤ D ε := by
+      dsimp [D]
+      exact add_nonneg (add_nonneg (mul_nonneg (Real.rpow_nonneg hC _) (Real.rpow_nonneg he.le _))
+        (mul_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg hC _))) he.le
+    let F (x : Fin n → ℝ) := f x + ε * G x
+    let J (x : Fin n → ℝ) := g x + ε * G x
+    let W (x : Fin n → ℝ) := h x + D ε * G x
+    let A := C + ε + D ε
+    have ha : 0 ≤ A := add_nonneg (add_nonneg hC he.le) hD
+    have hF (x : Fin n → ℝ) : F x ≤ A * G x := by
+      dsimp [F, A]
+      have h := hfB x
+      change f x ≤ C * G x at h
+      nlinarith only [h, mul_nonneg hD (hGs x).le]
+    have hJ (x : Fin n → ℝ) : J x ≤ A * G x := by
+      dsimp [J, A]
+      have h := hgB x
+      change g x ≤ C * G x at h
+      nlinarith only [h, mul_nonneg hD (hGs x).le]
+    have hW (x : Fin n → ℝ) : W x ≤ A * G x := by
+      dsimp [W, A]
+      have hbnd := hhB x
+      change h x ≤ C * G x at hbnd
+      nlinarith only [hbnd, mul_nonneg he.le (hGs x).le]
+    have hI (x y : Fin n → ℝ) : F x ^ s * J y ^ t ≤ W (s • x + t • y) := by
+      let z := s • x + t • y
+      have hGlog : G x ^ s * G y ^ t ≤ G z := gaussianProduct_logConcave hc.le hs.le ht.le hst x y
+      have hF' : F x ^ s ≤ f x ^ s + ε ^ s * G x ^ s := by
+        dsimp [F]
+        have h := Real.rpow_add_le_add_rpow (hp x) (mul_nonneg he.le (hGs x).le) hs.le hs₁
+        rw [Real.mul_rpow he.le (hGs x).le] at h
+        exact h
+      have hJ' : J y ^ t ≤ g y ^ t + ε ^ t * G y ^ t := by
+        dsimp [J]
+        have h := Real.rpow_add_le_add_rpow (hq y) (mul_nonneg he.le (hGs y).le) ht.le ht₁
+        rw [Real.mul_rpow he.le (hGs y).le] at h
+        exact h
+      have hf' : f x ^ s ≤ C ^ s * G x ^ s := by
+        rw [← Real.mul_rpow hC (hGs x).le]
+        exact Real.rpow_le_rpow (hp _) (hfB _) hs.le
+      have hg' : g y ^ t ≤ C ^ t * G y ^ t := by
+        rw [← Real.mul_rpow hC (hGs y).le]
+        exact Real.rpow_le_rpow (hq _) (hgB _) ht.le
+      have hcross₁ : f x ^ s * (ε ^ t * G y ^ t) ≤ C ^ s * ε ^ t * G z := by
+        calc
+          _ ≤ (C ^ s * G x ^ s) * (ε ^ t * G y ^ t) :=
+            mul_le_mul_of_nonneg_right hf' (mul_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg (hGs _).le _))
+          _ = (C ^ s * ε ^ t) * (G x ^ s * G y ^ t) := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left hGlog (mul_nonneg (Real.rpow_nonneg hC _) (Real.rpow_nonneg he.le _))
+      have hcross₂ : (ε ^ s * G x ^ s) * g y ^ t ≤ ε ^ s * C ^ t * G z := by
+        calc
+          _ ≤ (ε ^ s * G x ^ s) * (C ^ t * G y ^ t) :=
+            mul_le_mul_of_nonneg_left hg' (mul_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg (hGs _).le _))
+          _ = (ε ^ s * C ^ t) * (G x ^ s * G y ^ t) := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left hGlog (mul_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg hC _))
+      have hcross₃ : (ε ^ s * G x ^ s) * (ε ^ t * G y ^ t) ≤ ε * G z := by
+        calc
+          _ = (ε ^ s * ε ^ t) * (G x ^ s * G y ^ t) := by ring
+          _ = ε * (G x ^ s * G y ^ t) := by rw [← Real.rpow_add he, hst, Real.rpow_one]
+          _ ≤ _ := mul_le_mul_of_nonneg_left hGlog he.le
+      have hb : F x ^ s * J y ^ t ≤
+          (f x ^ s + ε ^ s * G x ^ s) * (g y ^ t + ε ^ t * G y ^ t) :=
+        mul_le_mul hF' hJ' (Real.rpow_nonneg (add_nonneg (hq _) (mul_nonneg he.le (hGs _).le)) _)
+          (add_nonneg (Real.rpow_nonneg (hp _) _) (mul_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg (hGs _).le _)))
+      change _ ≤ W z
+      dsimp [W, D]
+      have hmain : f x ^ s * g y ^ t ≤ h z := H x y
+      nlinarith only [hb, hcross₁, hcross₂, hcross₃, hmain]
+    have hh' := prekopaLeindler_fin_gaussian n F J W
+      (hf.add (hGc.const_mul ε)) (hg.add (hGc.const_mul ε)) (hh.add (hGc.const_mul (D ε)))
+      (fun x ↦ add_pos_of_nonneg_of_pos (hp _) (mul_pos he (hGs _)))
+      (fun x ↦ add_pos_of_nonneg_of_pos (hq _) (mul_pos he (hGs _)))
+      (fun x ↦ add_nonneg (hr _) (mul_nonneg hD (hGs _).le))
+      A c ha hc hF hJ hW s t hs ht hst hI
+    dsimp [F, J, W] at hh'
+    rw [integral_add hfi (hGi.const_mul ε), integral_add hgi (hGi.const_mul ε),
+      integral_add hhi (hGi.const_mul (D ε))] at hh'
+    simp only [integral_const_mul] at hh'
+    exact hh'
+  have hD0 : ContinuousAt D 0 := by
+    dsimp [D]
+    exact ((Real.continuousAt_rpow_const 0 t (Or.inr ht.le)).const_mul _).add
+      ((Real.continuousAt_rpow_const 0 s (Or.inr hs.le)).mul_const _) |>.add continuousAt_id
+  have hA0 : ContinuousAt (fun ε : ℝ ↦ ((∫ x, f x) + ε * ∫ x, G x) ^ s *
+      ((∫ x, g x) + ε * ∫ x, G x) ^ t) 0 :=
+    (continuousAt_const.add (continuousAt_id.mul_const _)).rpow_const (Or.inr hs.le) |>.mul
+      ((continuousAt_const.add (continuousAt_id.mul_const _)).rpow_const (Or.inr ht.le))
+  have hB0 : ContinuousAt (fun ε : ℝ ↦ (∫ x, h x) + D ε * ∫ x, G x) 0 :=
+    continuousAt_const.add (hD0.mul_const _)
+  have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
+  have he := le_of_tendsto_of_tendsto
+    (hA0.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ))))
+    (hB0.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ))))
+    (hpos.mono (fun ε he ↦ hε ε he))
+  simpa only [D, Real.zero_rpow hs.ne', Real.zero_rpow ht.ne', mul_zero, zero_mul, add_zero] using he
+
 private def regularize {n : ℕ} (k : ℕ) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   min (f x) ((k : ℝ) + 1) * gaussianProduct (((k : ℝ) + 1)⁻¹) x
 
@@ -223,10 +343,6 @@ private theorem regularize_continuous {n : ℕ} {f : (Fin n → ℝ) → ℝ} (h
 private theorem regularize_nonneg {n : ℕ} {f : (Fin n → ℝ) → ℝ} (hf : ∀ x, 0 ≤ f x)
     (k : ℕ) (x : Fin n → ℝ) : 0 ≤ regularize k f x :=
   mul_nonneg (le_min (hf x) (by positivity)) (gaussianProduct_pos _ _).le
-
-private theorem regularize_pos {n : ℕ} {f : (Fin n → ℝ) → ℝ} (hf : ∀ x, 0 < f x)
-    (k : ℕ) (x : Fin n → ℝ) : 0 < regularize k f x :=
-  mul_pos (lt_min (hf x) (by positivity)) (gaussianProduct_pos _ _)
 
 private theorem regularize_le {n : ℕ} {f : (Fin n → ℝ) → ℝ} (hf : ∀ x, 0 ≤ f x)
     (k : ℕ) (x : Fin n → ℝ) : regularize k f x ≤ f x := by
@@ -272,28 +388,28 @@ of continuous integrable densities, not a restricted test family. -/
 theorem prekopaLeindler_fin {n : ℕ} {f g h : (Fin n → ℝ) → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
     (hfi : Integrable f) (hgi : Integrable g) (hhi : Integrable h)
-    (hp : ∀ x, 0 < f x) (hq : ∀ x, 0 < g x) (hr : ∀ x, 0 ≤ h x)
+    (hp : ∀ x, 0 ≤ f x) (hq : ∀ x, 0 ≤ g x) (hr : ∀ x, 0 ≤ h x)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hst : s + t = 1)
     (H : ∀ x y, f x ^ s * g y ^ t ≤ h (s • x + t • y)) :
     (∫ x, f x) ^ s * (∫ x, g x) ^ t ≤ ∫ x, h x := by
   have Hk (k : ℕ) : (∫ x, regularize k f x) ^ s * (∫ x, regularize k g x) ^ t ≤
       ∫ x, regularize k h x := by
-    apply prekopaLeindler_fin_gaussian n (regularize k f) (regularize k g) (regularize k h)
+    apply prekopaLeindler_fin_gaussian_nonnegative
       (regularize_continuous hf k) (regularize_continuous hg k) (regularize_continuous hh k)
-      (regularize_pos hp k) (regularize_pos hq k) (regularize_nonneg hr k)
-      ((k : ℝ) + 1) (((k : ℝ) + 1)⁻¹) (by positivity) (by positivity)
+      (regularize_nonneg hp k) (regularize_nonneg hq k) (regularize_nonneg hr k)
+      (C := (k : ℝ) + 1) (c := ((k : ℝ) + 1)⁻¹) (by positivity) (by positivity)
       (regularize_gaussian_bound f k) (regularize_gaussian_bound g k) (regularize_gaussian_bound h k)
-      s t hs ht hst
+      hs ht hst
     intro x y
     let C : ℝ := (k : ℝ) + 1
     have hC : 0 < C := by dsimp [C]; positivity
-    have hfp := le_min (hp x).le hC.le
-    have hgp := le_min (hq y).le hC.le
+    have hfp := le_min (hp x) hC.le
+    have hgp := le_min (hq y) hC.le
     have hM : min (f x) C ^ s * min (g y) C ^ t ≤ min (h (s • x + t • y)) C := by
       apply le_min
       · exact (mul_le_mul (Real.rpow_le_rpow hfp (min_le_left _ _) hs.le)
           (Real.rpow_le_rpow hgp (min_le_left _ _) ht.le) (Real.rpow_nonneg hgp _)
-          (Real.rpow_nonneg (hp x).le _)).trans (H x y)
+          (Real.rpow_nonneg (hp x) _)).trans (H x y)
       · calc
           _ ≤ C ^ s * C ^ t :=
             mul_le_mul (Real.rpow_le_rpow hfp (min_le_right _ _) hs.le)
@@ -312,8 +428,8 @@ theorem prekopaLeindler_fin {n : ℕ} {f g h : (Fin n → ℝ) → ℝ}
             (Real.rpow_nonneg (gaussianProduct_pos _ _).le _))
           (le_min (hr _) hC.le)
   exact le_of_tendsto_of_tendsto'
-    (((regularize_integrals_tendsto hf (fun x ↦ (hp x).le) hfi).rpow_const
-      (Or.inr hs.le)).mul ((regularize_integrals_tendsto hg (fun x ↦ (hq x).le) hgi).rpow_const
+    (((regularize_integrals_tendsto hf (fun x ↦ hp x) hfi).rpow_const
+      (Or.inr hs.le)).mul ((regularize_integrals_tendsto hg (fun x ↦ hq x) hgi).rpow_const
       (Or.inr ht.le))) (regularize_integrals_tendsto hh hr hhi) Hk
 
 end TruthMines.Core.Probability.LogConcavity

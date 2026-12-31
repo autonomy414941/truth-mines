@@ -26,7 +26,7 @@ theorem prekopaLeindler {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {f g h : E → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
     (hfi : Integrable f) (hgi : Integrable g) (hhi : Integrable h)
-    (hp : ∀ x, 0 < f x) (hq : ∀ x, 0 < g x) (hr : ∀ x, 0 ≤ h x)
+    (hp : ∀ x, 0 ≤ f x) (hq : ∀ x, 0 ≤ g x) (hr : ∀ x, 0 ≤ h x)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hst : s + t = 1)
     (H : ∀ x y, f x ^ s * g y ^ t ≤ h (s • x + t • y)) :
     (∫ x, f x) ^ s * (∫ x, g x) ^ t ≤ ∫ x, h x := by

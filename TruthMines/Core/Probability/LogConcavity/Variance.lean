@@ -92,7 +92,7 @@ private theorem interpolation_bound {V f : E → ℝ} {ρ : ℝ}
     apply (le_div_iff₀ hc).mpr
     nlinarith only [hsq]
   change _ / 2 ≤ t ^ 2 / (2 * c) * ‖D‖ ^ 2 - V z
-  have he : t ^ 2 / (2 * c) * ‖D‖ ^ 2 = (t ^ 2 / c * ‖D‖ ^ 2) / 2 := by ring
+  have he : t ^ 2 / (2 * c) * ‖D‖ ^ 2 = (t ^ 2 / c * ‖D‖ ^ 2) / 2 := by ring_nf
   rw [he]
   dsimp [c] at hcomplete
   linarith
@@ -203,8 +203,8 @@ private theorem cgf_interpolation {V f : E → ℝ} (hVc : Continuous V) {ρ : �
   have hBi : Integrable B := (expPotential_integrable_iff hVc _).mp (hExp (-t))
   have hCi : Integrable C := (expPotential_integrable_iff hVc _).mp (hExpG a)
   have hPL := prekopaLeindler hAc hBc hCc hAi hBi hCi
-    (fun x ↦ mul_pos (Real.exp_pos _) (Real.exp_pos _))
-    (fun x ↦ mul_pos (Real.exp_pos _) (Real.exp_pos _))
+    (fun x ↦ mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+    (fun x ↦ mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
     (fun x ↦ mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
     (s := (1 / 2 : ℝ)) (t := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
     (by
@@ -291,8 +291,9 @@ private theorem strongLogConcave_variance_centered {V f : E → ℝ} (hVc : Cont
 /-- Sharp Poincaré inequality for a strongly log-concave probability density.
 The potential has a constant positive curvature lower bound in Mathlib's
 `StrongConvexOn` sense. The test is differentiable with bounded Lipschitz
-derivative, and has finite exponential moments. This includes nonlinear
-smooth score functions (and their centered or linear-subtracted versions).
+derivative, and has finite exponential moments. This applies to nonlinear smooth score functions only when their derivative
+bounds and exponential moments have been established (and to their centered
+or linear-subtracted versions under the same hypotheses).
 The right-hand side uses the actual squared norm of the Fréchet derivative. -/
 theorem strongLogConcave_variance {V f : E → ℝ} (hVc : Continuous V) {ρ : ℝ}
     (hρ : 0 < ρ) (hV : StrongConvexOn univ ρ V) (hf : Differentiable ℝ f)

@@ -162,9 +162,9 @@ theorem brascampLieb_uniform_metric {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
     (hH : ∀ x v : E, ρ * ‖A v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v)
     (hf : ContDiff ℝ 2 f) {K M : ℝ≥0}
     (hK : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ K) (hM : ∀ x, ‖fderiv ℝ f x‖ ≤ M) :
-    Var[f; normalizedExpPotentialMeasure V] ≤
+    Var[f; (volume : Measure E).tilted (fun x ↦ -V x)] ≤
       (∫ x, ‖(fderiv ℝ f x).comp A.symm.toContinuousLinearMap‖ ^ 2
-        ∂normalizedExpPotentialMeasure V) / ρ := by
+        ∂((volume : Measure E).tilted (fun x ↦ -V x))) / ρ := by
   let R := max 1 ‖A.symm.toContinuousLinearMap‖
   have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   have hρ' : 0 < ρ / R ^ 2 := div_pos hρ (by positivity)
@@ -186,10 +186,14 @@ theorem brascampLieb_uniform_metric {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
   have hWD : fderiv ℝ W = fderiv ℝ V :=
     funext fun x ↦ ((hV.differentiable (by norm_num) x).hasFDerivAt.add_const _).fderiv
   have hWH (x v : E) : ρ * ‖A v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ W) x v v := by rw [hWD]; exact hH x v
-  have : IsProbabilityMeasure (expPotentialMeasure W) :=
-    normalizedExpPotentialMeasure_isProbabilityMeasure hV.continuous
-      (strongConvex_integrable_density hρ' hV.continuous (strongConvexOn_of_hessian_lower hV hHV)
-        (hV.differentiable (by norm_num) 0))
+  have hi := strongConvex_integrable_density hρ' hV.continuous
+    (strongConvexOn_of_hessian_lower hV hHV) (hV.differentiable (by norm_num) 0)
+  have he : (volume : Measure E).tilted (fun x ↦ -V x) = expPotentialMeasure W :=
+    tilted_eq_expPotentialMeasure_shift hi
+  have : IsProbabilityMeasure (expPotentialMeasure W) := by
+    rw [← he]
+    exact isProbabilityMeasure_tilted hi
+  rw [he]
   exact brascampLieb_metric_aux hρ A hW hWH hf hK hM
 
 end TruthMines.Core.Probability.LogConcavity
