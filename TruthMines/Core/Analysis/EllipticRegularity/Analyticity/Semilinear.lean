@@ -96,8 +96,9 @@ theorem semilinear_laplace_analyticAt
       rw [show ext x=χ x • (raw x-raw p) by rfl,norm_smul,Real.norm_of_nonneg χ.nonneg]
       exact (mul_le_of_le_one_left (norm_nonneg _) χ.le_one).trans hy.le
     · have hzero:χ x=0:=notMem_support.mp (fun h=>hx (subset_tsupport _ h))
-      rw [show ext x=χ x • (raw x-raw p) from rfl,hzero]
-      have hz : (0:ℝ) • (raw x-raw p)=0 := zero_smul ℝ _
+      have hz : ext x=0 := by
+        rw [show ext x=χ x • (raw x-raw p) from rfl,hzero]
+        exact zero_smul ℝ (raw x-raw p)
       rw [hz,norm_zero]
       exact hR.le
   obtain ⟨M,hM,hJ⟩:=compactJet_HBound hextc hexts 0
