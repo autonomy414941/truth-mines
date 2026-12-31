@@ -38,7 +38,7 @@ theorem along_plainJet {f:E→F} (hf:ContDiff ℝ ∞ f) {n:ℕ} (v:Fin n→E) (
   funext x
   symm
   simpa only [plainJet,along,Fin.tail_cons,Fin.cons_zero] using
-    (hf.differentiable_iteratedFDeriv (n:=n) (by simp) x).iteratedFDeriv_succ_apply_left'
+    (hf.differentiable_iteratedFDeriv (m:=n) (by simp) x).iteratedFDeriv_succ_apply_left'
       (m:=Fin.cons e v)
 
 theorem plainJet_smooth {f:E→F} (hf:ContDiff ℝ ∞ f) (n:ℕ) (v:Fin n→E) :
@@ -67,7 +67,7 @@ theorem along_pow {a:E→ℝ} (ha:ContDiff ℝ ∞ a) (e:E) (n:ℕ) :
     along e (fun x=>a x^n)=fun x=>(n:ℝ)*a x^(n-1)*along e a x := by
   funext x
   unfold along
-  rw [fderiv_pow n (ha.differentiable (by simp) x)]
+  rw [fderiv_fun_pow n (ha.differentiable (by simp) x)]
   simp [smul_eq_mul,mul_comm,mul_left_comm,mul_assoc]
 
 theorem along_comm {f:E→F} (hf:ContDiff ℝ ∞ f) (e d:E) :
@@ -77,8 +77,8 @@ theorem along_comm {f:E→F} (hf:ContDiff ℝ ∞ f) (e d:E) :
   have he := hf.contDiffAt (x:=x)
   have hs := he.isSymmSndFDerivAt (by simp)
   unfold along
-  rw [fderiv_clm_apply hd differentiableAt_const, fderiv_const]
-  rw [fderiv_clm_apply hd differentiableAt_const, fderiv_const]
+  rw [fderiv_clm_apply hd (differentiableAt_const d), fderiv_const]
+  rw [fderiv_clm_apply hd (differentiableAt_const e), fderiv_const]
   simpa using hs e d
 
 theorem along_sum {ι:Type*} (s:Finset ι) {f:ι→E→F}
@@ -86,7 +86,7 @@ theorem along_sum {ι:Type*} (s:Finset ι) {f:ι→E→F}
     along e (fun x=>∑ i∈s,f i x)=fun x=>∑ i∈s,along e (f i) x := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [along]
+  | empty => funext x; simp [along]
   | insert i s hi ih =>
     simp only [Finset.sum_insert hi]
     have hs : ContDiff ℝ ∞ (fun x=>∑ j∈s,f j x) :=
@@ -102,7 +102,7 @@ theorem laplace_along {f:EuclideanSpace ℝ (Fin d)→F}
     (hf:ContDiff ℝ ∞ f) :
     Δ f = fun x=>∑ i : Fin d, along (EuclideanSpace.basisFun (Fin d) ℝ i)
       (along (EuclideanSpace.basisFun (Fin d) ℝ i) f) x := by
-  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis (EuclideanSpace.basisFun (Fin d) ℝ)]
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis (EuclideanSpace.basisFun (Fin d) ℝ)]
   funext x
   apply Finset.sum_congr rfl
   intro i _
@@ -150,13 +150,13 @@ theorem compactJet_HBound {f:E→F} (hcomp:HasCompactSupport f)
   have hb : ∀ x,‖iteratedFDeriv ℝ j f x‖≤(D:ℝ) := fun x=>
     (hbound j (by omega) x).trans hD
   have hL : LipschitzWith D (iteratedFDeriv ℝ j f) := by
-    apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) (hf.differentiable_iteratedFDeriv (by simp))
+    apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) (hf.differentiable_iteratedFDeriv (m:=j) (by simp))
     intro x
     rw [← NNReal.coe_le_coe,coe_nnnorm,fderiv_iteratedFDeriv,Function.comp_apply,LinearIsometryEquiv.norm_map]
     exact (hbound (j+1) (by omega) x).trans hD
   have hh := TruthMines.Core.Analysis.HolderSpaces.BoundedHolder.holderWith_of_lipschitz_bounded hL hb
     (show halfHolder≤1 by norm_num [halfHolder])
-  exact HBound.ofHolder (by
+  exact HBound.ofHolder (by positivity : 0≤2*(D:ℝ)) (by
     intro x
     exact (hb x).trans (by push_cast; linarith)) hh
 
