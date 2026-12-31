@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.MixedSlicing.Statement
 public import TruthMines.Results.MixedSlicing.Rates
 public import TruthMines.Results.CriticalFourierDisk.Plan
+public import TruthMines.Results.MomentSlicing.PowerPlan
 
 /-!
 # A common range of growth for the critical distance costs
