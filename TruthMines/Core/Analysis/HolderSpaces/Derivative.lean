@@ -15,6 +15,8 @@ canonical norm on the Banach spaces.
 
 @[expose] public noncomputable section
 
+set_option backward.isDefEq.respectTransparency false
+
 open scoped NNReal Topology
 
 namespace TruthMines.Core.Analysis.HolderSpaces.BoundedHolder
@@ -48,7 +50,7 @@ private theorem fderiv_bound_data (u : BoundedHolder E F (m+1) α) :
 
 /-- The actual derivative as an element of the lower-order Hölder
 space. Its output value is a continuous linear map at each point. -/
-def fderivHolder (u : BoundedHolder E F (m+1) α) : BoundedHolder E (E →L[ℝ] F) m α :=
+@[no_expose] def fderivHolder (u : BoundedHolder E F (m+1) α) : BoundedHolder E (E →L[ℝ] F) m α :=
   ofBound (fderiv ℝ (u : E → F)) (fderiv_bound_data u).1 ‖u‖₊
     (fderiv_bound_data u).2.1 (fderiv_bound_data u).2.2
 
@@ -67,14 +69,16 @@ def fderivCLM : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder E (E →L[ℝ
        intro u v
        apply BoundedHolder.ext
        intro x
-       have hu := (u.contDiff.differentiable (by exact_mod_cast Nat.one_le_succ m)) x
-       have hv := (v.contDiff.differentiable (by exact_mod_cast Nat.one_le_succ m)) x
+       have hu : DifferentiableAt ℝ (u : E → F) x :=
+         (u.contDiff.differentiable (by simp)) x
+       have hv : DifferentiableAt ℝ (v : E → F) x :=
+         (v.contDiff.differentiable (by simp)) x
        change (fderivHolder (u+v)) x = (fderivHolder u + fderivHolder v) x
        rw [BoundedHolder.add_apply, coe_fderivHolder, coe_fderivHolder, coe_fderivHolder]
-       have he : ((u+v) : BoundedHolder E F (m+1) α) = u + v := rfl
        have hfun : ((u+v : BoundedHolder E F (m+1) α) : E → F) =
            (fun y => u y + v y) := funext (fun y => add_apply u v y)
-       rw [hfun, fderiv_fun_add hu hv]
+       rw [hfun]
+       exact fderiv_fun_add hu hv
      map_smul' := by
        intro c u
        apply BoundedHolder.ext
@@ -82,18 +86,20 @@ def fderivCLM : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder E (E →L[ℝ
        rw [BoundedHolder.smul_apply, coe_fderivHolder, coe_fderivHolder]
        have hfun : ((c • u : BoundedHolder E F (m+1) α) : E → F) = c • (u : E → F) :=
          funext (fun y => smul_apply c u y)
-       rw [hfun, fderiv_const_smul_field] } :
+       rw [hfun, fderiv_const_smul_field]
+       simp only [Pi.smul_apply, RingHom.id_apply] } :
     BoundedHolder E F (m+1) α →ₗ[ℝ] BoundedHolder E (E →L[ℝ] F) m α).mkContinuous 1
-  (by intro u; simpa using norm_fderivHolder_le u)
+  (by intro u; change ‖fderivHolder u‖ ≤ 1 * ‖u‖; simpa only [one_mul] using norm_fderivHolder_le u)
 
 @[simp] theorem fderivCLM_apply (u : BoundedHolder E F (m+1) α) (x : E) :
-    fderivCLM u x = fderiv ℝ (u : E → F) x :=
-  congrFun (coe_fderivHolder u) x
+    fderivCLM u x = fderiv ℝ (u : E → F) x := by
+  change fderivHolder u x = _
+  exact congrFun (coe_fderivHolder u) x
 
 theorem norm_fderivCLM_le :
     ‖(fderivCLM : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder E (E →L[ℝ] F) m α)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-    (by intro u; simpa using norm_fderivHolder_le u)
+    (by intro u; change ‖fderivHolder u‖ ≤ 1 * ‖u‖; simpa only [one_mul] using norm_fderivHolder_le u)
 
 private theorem postcomp_bound (L : F →L[ℝ] G) (u : BoundedHolder E F m α) :
     ContDiff ℝ m (L ∘ (u : E → F)) ∧
@@ -126,7 +132,7 @@ private theorem postcomp_bound (L : F →L[ℝ] G) (u : BoundedHolder E F m α) 
 
 /-- Values of a bounded Hölder function can be mapped by any continuous
 linear map, with the same differentiability order and Hölder exponent. -/
-def postcompHolder (L : F →L[ℝ] G) (u : BoundedHolder E F m α) :
+@[no_expose] def postcompHolder (L : F →L[ℝ] G) (u : BoundedHolder E F m α) :
     BoundedHolder E G m α :=
   ofBound (L ∘ (u : E → F)) (postcomp_bound L u).1 (‖L‖₊ * ‖u‖₊)
     (postcomp_bound L u).2.1 (postcomp_bound L u).2.2
@@ -152,7 +158,8 @@ def postcompCLM (L : F →L[ℝ] G) : BoundedHolder E F m α →L[ℝ] BoundedHo
        intro c u
        apply BoundedHolder.ext
        intro x
-       simp only [coe_postcompHolder, BoundedHolder.smul_apply, Function.comp_apply, map_smul] } :
+       simp only [coe_postcompHolder, BoundedHolder.smul_apply, Function.comp_apply, map_smul,
+         RingHom.id_apply] } :
     BoundedHolder E F m α →ₗ[ℝ] BoundedHolder E G m α).mkContinuous ‖L‖
   (norm_postcompHolder_le L)
 

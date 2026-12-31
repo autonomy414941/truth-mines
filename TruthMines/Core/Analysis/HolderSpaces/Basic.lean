@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Analysis.HolderSpaces.JetGraph
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-! # The function interface and norm of bounded Hölder spaces
 
@@ -12,6 +13,8 @@ of the derivative sup norms and the Hölder seminorm.
 
 @[expose] public noncomputable section
 
+set_option backward.isDefEq.respectTransparency false
+
 open Filter Set
 open scoped NNReal Topology BoundedContinuousFunction
 
@@ -20,6 +23,7 @@ namespace TruthMines.Core.Analysis.HolderSpaces
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+omit [NormedSpace ℝ E] in
 /-- An upper bound on the ordinary Hölder difference quotient is
 equivalent to Mathlib's Hölder-continuity predicate. -/
 theorem holderWith_iff_differenceQuotient_le (C α : ℝ≥0) (f : E → F) :
@@ -69,29 +73,12 @@ variable {m : ℕ} {α : ℝ≥0}
 def toFun (u : BoundedHolder E F m α) : E → F :=
   fun x => continuousMultilinearCurryFin0 ℝ E F (u.val.1 0 x)
 
-instance : CoeFun (BoundedHolder E F m α) (fun _ => E → F) :=
-  ⟨toFun⟩
-
-@[simp] theorem coe_toFun (u : BoundedHolder E F m α) : u.toFun = u := rfl
-
-@[simp] theorem zero_apply (x : E) : (0 : BoundedHolder E F m α) x = 0 := by
-  change continuousMultilinearCurryFin0 ℝ E F 0 = 0
-  exact map_zero _
-
-@[simp] theorem add_apply (u v : BoundedHolder E F m α) (x : E) :
-    (u + v) x = u x + v x := by
-  exact map_add _ _ _
-
-@[simp] theorem smul_apply (c : ℝ) (u : BoundedHolder E F m α) (x : E) :
-    (c • u) x = c • u x := by
-  exact map_smul _ _ _
-
 /-- Each component of the stored jet is the actual iterated Fréchet
 derivative of the underlying function. -/
-theorem iteratedFDeriv_eq_jet (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
-    iteratedFDeriv ℝ j.val (u : E → F) = (u.val.1 j : E → DerivativeValue E F j.val) := by
+theorem iteratedFDeriv_eq_jet_toFun (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
+    iteratedFDeriv ℝ j.val u.toFun = (u.val.1 j : E → DerivativeValue E F j.val) := by
   have hi : ∀ n : ℕ, ∀ h : n ≤ m,
-      iteratedFDeriv ℝ n (u : E → F) =
+      iteratedFDeriv ℝ n u.toFun =
         (u.val.1 ⟨n, Nat.lt_succ_of_le h⟩ : E → DerivativeValue E F n) := by
     intro n
     induction n with
@@ -105,7 +92,7 @@ theorem iteratedFDeriv_eq_jet (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
     | succ n ih =>
       intro hn
       let i : Fin m := ⟨n, by omega⟩
-      have he : (fun y => u.val.1 i.castSucc y) = iteratedFDeriv ℝ n (u : E → F) :=
+      have he : (fun y => u.val.1 i.castSucc y) = iteratedFDeriv ℝ n u.toFun :=
         (ih (by omega)).symm
       funext x
       have hd := u.property.1 i x
@@ -116,33 +103,64 @@ theorem iteratedFDeriv_eq_jet (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
   exact hi j.val (by omega)
 
 /-- The underlying function of every member is genuinely C^m. -/
-theorem contDiff (u : BoundedHolder E F m α) : ContDiff ℝ m (u : E → F) := by
+theorem contDiff (u : BoundedHolder E F m α) : ContDiff ℝ m u.toFun := by
   apply contDiff_nat_iff_continuous_differentiable.2
   constructor
   · intro n hn
-    rw [iteratedFDeriv_eq_jet u ⟨n, Nat.lt_succ_of_le hn⟩]
+    rw [iteratedFDeriv_eq_jet_toFun u ⟨n, Nat.lt_succ_of_le hn⟩]
     exact (u.val.1 ⟨n, Nat.lt_succ_of_le hn⟩).continuous
   · intro n hn x
     let j : Fin m := ⟨n, hn⟩
-    rw [iteratedFDeriv_eq_jet u j.castSucc]
+    have hh : iteratedFDeriv ℝ n u.toFun =
+        (u.val.1 j.castSucc : E → DerivativeValue E F n) :=
+      iteratedFDeriv_eq_jet_toFun u j.castSucc
+    rw [hh]
     exact (u.property.1 j x).differentiableAt
 
 /-- Equality in the Banach space is equality of the underlying functions. -/
-@[ext] theorem ext {u v : BoundedHolder E F m α} (h : ∀ x : E, u x = v x) : u = v := by
-  have hfun : (u : E → F) = (v : E → F) := funext h
+theorem toFun_injective : Function.Injective (toFun (E := E) (F := F) (m := m) (α := α)) := by
+  intro u v hfun
   apply Subtype.ext
   apply Prod.ext
   · funext j
     apply BoundedContinuousFunction.ext
     intro x
-    have hu := congrFun (iteratedFDeriv_eq_jet u j) x
-    have hv := congrFun (iteratedFDeriv_eq_jet v j) x
+    have hu := congrFun (iteratedFDeriv_eq_jet_toFun u j) x
+    have hv := congrFun (iteratedFDeriv_eq_jet_toFun v j) x
     rw [← hu, ← hv, hfun]
   · apply BoundedContinuousFunction.ext
     intro z
     rw [u.property.2 z, v.property.2 z]
     congr 1
-    rw [← iteratedFDeriv_eq_jet u (Fin.last m), ← iteratedFDeriv_eq_jet v (Fin.last m), hfun]
+    rw [← iteratedFDeriv_eq_jet_toFun u (Fin.last m), ← iteratedFDeriv_eq_jet_toFun v (Fin.last m), hfun]
+
+instance : FunLike (BoundedHolder E F m α) E F where
+  coe := toFun
+  coe_injective := toFun_injective
+
+/-- The actual derivative, expressed in the function interface. -/
+theorem iteratedFDeriv_eq_jet (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
+    iteratedFDeriv ℝ j.val (u : E → F) = (u.val.1 j : E → DerivativeValue E F j.val) :=
+  iteratedFDeriv_eq_jet_toFun u j
+
+theorem iteratedFDeriv_eq_topJet (u : BoundedHolder E F m α) :
+    iteratedFDeriv ℝ m (u : E → F) = (u.val.1 (Fin.last m) : E → DerivativeValue E F m) :=
+  iteratedFDeriv_eq_jet u (Fin.last m)
+
+@[ext] theorem ext {u v : BoundedHolder E F m α} (h : ∀ x : E, u x = v x) : u = v :=
+  DFunLike.ext u v h
+
+@[simp] theorem zero_apply (x : E) : (0 : BoundedHolder E F m α) x = 0 := by
+  change continuousMultilinearCurryFin0 ℝ E F 0 = 0
+  exact map_zero _
+
+@[simp] theorem add_apply (u v : BoundedHolder E F m α) (x : E) :
+    (u + v) x = u x + v x := by
+  exact (continuousMultilinearCurryFin0 ℝ E F).map_add _ _
+
+@[simp] theorem smul_apply (c : ℝ) (u : BoundedHolder E F m α) (x : E) :
+    (c • u) x = c • u x := by
+  exact (continuousMultilinearCurryFin0 ℝ E F).map_smul _ _
 
 /-- The inherited max norm is bounded by C exactly when all derivative
 sup norms and the top Hölder seminorm are bounded by C. -/
@@ -161,7 +179,7 @@ theorem norm_le_iff (u : BoundedHolder E F m α) (C : ℝ≥0) :
       exact (BoundedContinuousFunction.norm_le C.coe_nonneg).1 (h.1 ⟨n, Nat.lt_succ_of_le hn⟩) x
     · apply (holderWith_iff_differenceQuotient_le C α _).2
       intro z
-      rw [iteratedFDeriv_eq_jet u (Fin.last m), ← u.property.2 z]
+      rw [iteratedFDeriv_eq_topJet u, ← u.property.2 z]
       exact h.2 z
   · intro h
     constructor
@@ -171,17 +189,49 @@ theorem norm_le_iff (u : BoundedHolder E F m α) (C : ℝ≥0) :
       rw [← iteratedFDeriv_eq_jet u j]
       exact h.1 j.val (by omega) x
     · intro z
-      rw [u.property.2 z, ← iteratedFDeriv_eq_jet u (Fin.last m)]
+      rw [u.property.2 z, ← iteratedFDeriv_eq_topJet u]
       exact (holderWith_iff_differenceQuotient_le C α _).1 h.2 z
 
 /-- Every member has actual bounded Hölder regularity. -/
 theorem hasBoundedHolder (u : BoundedHolder E F m α) : HasBoundedHolder m α (u : E → F) :=
   ⟨u.contDiff, ‖u‖₊, (u.norm_le_iff ‖u‖₊).1 le_rfl⟩
 
+/-- The stored difference quotient has precisely the least native Hölder
+constant, rather than merely an upper bound. -/
+theorem norm_topQuotient (u : BoundedHolder E F m α) :
+    ‖u.val.2‖₊ = nnHolderNorm α (iteratedFDeriv ℝ m (u : E → F)) := by
+  have hH : HolderWith ‖u.val.2‖₊ α (iteratedFDeriv ℝ m (u : E → F)) := by
+    apply (holderWith_iff_differenceQuotient_le _ α _).2
+    intro z
+    rw [iteratedFDeriv_eq_topJet u, ← u.property.2 z]
+    exact (BoundedContinuousFunction.norm_le (norm_nonneg _)).1 le_rfl z
+  apply le_antisymm _ hH.nnholderNorm_le
+  apply (BoundedContinuousFunction.nnnorm_le _ _).2
+  intro z
+  rw [u.property.2 z, ← iteratedFDeriv_eq_topJet u]
+  exact_mod_cast (holderWith_iff_differenceQuotient_le _ α _).1 hH.memHolder.holderWith z
+
+/-- The norm is the maximum of the sup norms of the derivatives of
+orders zero through m and the actual top Hölder seminorm. -/
+theorem norm_eq_max (u : BoundedHolder E F m α) :
+    ‖u‖ = max
+      (↑(Finset.univ.sup fun j : Fin (m+1) =>
+        ⨆ x : E, ‖iteratedFDeriv ℝ j.val (u : E → F) x‖₊) : ℝ)
+      (nnHolderNorm α (iteratedFDeriv ℝ m (u : E → F)) : ℝ) := by
+  change ‖u.val‖ = _
+  have hJ : ‖u.val.1‖ = (↑(Finset.univ.sup fun j : Fin (m+1) =>
+        ⨆ x : E, ‖iteratedFDeriv ℝ j.val (u : E → F) x‖₊) : ℝ) := by
+    rw [Pi.norm_def]
+    congr 2
+    funext j
+    rw [BoundedContinuousFunction.nnnorm_eq_iSup_nnnorm, iteratedFDeriv_eq_jet]
+  rw [Prod.norm_def, hJ, ← norm_topQuotient u]
+  rw [coe_nnnorm]
+
 /-- Point evaluation has operator norm at most one. -/
 theorem norm_apply_le (u : BoundedHolder E F m α) (x : E) : ‖u x‖ ≤ ‖u‖ := by
   have h := (u.norm_le_iff ‖u‖₊).1 le_rfl
-  simpa only [norm_iteratedFDeriv_zero] using h.1 0 (Nat.zero_le _) x
+  simpa only [norm_iteratedFDeriv_zero, coe_nnnorm] using h.1 0 (Nat.zero_le _) x
 
 /-- Continuous linear evaluation at a point. -/
 def evalCLM (x : E) : BoundedHolder E F m α →L[ℝ] F :=
@@ -210,7 +260,7 @@ def ofBound (f : E → F) (hf : ContDiff ℝ m f) (C : ℝ≥0)
   refine ⟨(J,Q), ?_⟩
   constructor
   · intro j x
-    have hd := ((hf.differentiable_iteratedFDeriv
+    have hd := ((hf.differentiable_iteratedFDeriv (m := j.val)
       (by exact_mod_cast j.isLt)) x).hasFDerivAt
     rw [fderiv_iteratedFDeriv, Function.comp_apply] at hd
     exact hd
@@ -266,16 +316,21 @@ private theorem const_bound_data (c : F) :
       exact HolderWith.const
 
 /-- The bounded Hölder function that is constantly c. -/
-def const (c : F) : BoundedHolder E F m α :=
-  ofBound (fun _ => c) contDiff_const ‖c‖₊ (const_bound_data (E := E) c).1
+@[no_expose] def const (c : F) : BoundedHolder E F m α :=
+  ofBound (fun _ => c) contDiff_const ‖c‖₊ (const_bound_data (E := E) (m := m) (α := α) c).1
     (const_bound_data (E := E) (m := m) (α := α) c).2
 
 @[simp] theorem const_apply (c : F) (x : E) : (const (E := E) (m := m) (α := α) c) x = c :=
   congrFun (coe_ofBound _ _ _ _ _) x
 
 @[simp] theorem norm_const (c : F) : ‖const (E := E) (m := m) (α := α) c‖ = ‖c‖ := by
-  apply le_antisymm (norm_ofBound_le _ _ _ _ _)
-  simpa only [const_apply] using norm_apply_le (const (E := E) (m := m) (α := α) c) (0 : E)
+  refine le_antisymm ?_ ?_
+  · unfold const
+    simpa only [coe_nnnorm] using
+      norm_ofBound_le (m := m) (α := α) (fun _ : E => c) contDiff_const ‖c‖₊
+        (const_bound_data (E := E) (m := m) (α := α) c).1
+        (const_bound_data (E := E) (m := m) (α := α) c).2
+  · simpa only [const_apply] using norm_apply_le (const (E := E) (m := m) (α := α) c) (0 : E)
 
 /-- The graph representation is equivalent to the ordinary class of
 bounded Hölder functions, with no extra jet choices. -/
@@ -283,7 +338,7 @@ def functionEquiv : BoundedHolder E F m α ≃ {f : E → F // HasBoundedHolder 
   toFun u := ⟨u, u.hasBoundedHolder⟩
   invFun f := ofFun f f.property
   left_inv := ofFun_coe
-  right_inv f := Subtype.ext (coe_ofFun _ _)
+  right_inv _ := Subtype.ext (coe_ofFun _ _)
 
 end BoundedHolder
 

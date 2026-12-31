@@ -10,6 +10,8 @@ linear constraint, since evaluation at a point is continuous. In
 particular, the separately even and separately 2π-periodic global Hölder
 functions on ℝ² form a Banach space with their inherited Hölder norm.
 This represents the even-even torus Hölder space by its periodic lift.
+The product norm on ℝ × ℝ is the maximum norm, equivalent to the
+Euclidean norm (not numerically identical).
 -/
 
 @[expose] public noncomputable section
@@ -46,7 +48,7 @@ theorem invariantSubmodule_isClosed (S : Set (E → E)) :
       Set (BoundedHolder E F m α)) =
     ⋂ (g : E → E), ⋂ (_ : g ∈ S), ⋂ (x : E), {u | u (g x) = u x} := by
     ext u
-    simp only [SetLike.mem_coe, mem_invariantSubmodule_iff, Set.mem_iInter, Set.mem_setOf_eq]
+    simp only [SetLike.mem_coe, mem_invariantSubmodule_iff, Set.mem_iInter, Set.mem_ofPred_eq]
   rw [hset]
   apply isClosed_iInter
   intro g
@@ -118,8 +120,9 @@ instance evenPeriodic2_completeSpace (m : ℕ) (α : ℝ≥0) :
 
 namespace EvenPeriodic2
 
-instance : CoeFun (EvenPeriodic2 m α) (fun _ => (ℝ × ℝ) → ℝ) :=
-  ⟨fun u => u.val⟩
+instance : FunLike (EvenPeriodic2 m α) (ℝ × ℝ) ℝ where
+  coe u := u.val
+  coe_injective _ _ h := Subtype.ext (BoundedHolder.toFun_injective h)
 
 theorem contDiff (u : EvenPeriodic2 m α) : ContDiff ℝ m (u : (ℝ × ℝ) → ℝ) :=
   u.val.contDiff

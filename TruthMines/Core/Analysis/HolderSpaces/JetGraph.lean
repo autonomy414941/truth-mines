@@ -2,6 +2,8 @@
 module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import Mathlib.Analysis.Normed.Group.Submodule
+public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.MetricSpace.HolderNorm
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
@@ -17,8 +19,11 @@ not merely formal coefficients. Uniform limits of compatible jets remain
 compatible, so this is a closed linear subspace of a product of spaces of
 bounded continuous functions.
 
-This is the max-norm convention for `C_b^{m,α}` in Nenning--Rainer,
-*On groups of Hölder diffeomorphisms*, §2.1 (on the whole domain).
+For 0 < α ≤ 1 this is the max-norm convention for `C_b^{m,α}` in
+Nenning--Rainer, *On groups of Hölder diffeomorphisms and their
+regularity*, §2.1 (on the whole domain). The quotient formula also
+defines a norm for other nonnegative exponents; at α = 0 the difference
+term measures oscillation.
 -/
 
 @[expose] public noncomputable section
@@ -64,6 +69,16 @@ abbrev JetAmbient (m : ℕ) :=
   (Π j : Fin (m + 1), E →ᵇ DerivativeValue E F j.val) ×
     (OffDiagonal E →ᵇ DerivativeValue E F m)
 
+instance instNormedAddCommGroupJetAmbient (m : ℕ) :
+    NormedAddCommGroup (JetAmbient E F m) := by
+  unfold JetAmbient
+  infer_instance
+
+instance instNormedSpaceJetAmbient (m : ℕ) :
+    NormedSpace ℝ (JetAmbient E F m) := by
+  unfold JetAmbient
+  infer_instance
+
 /-- Compatibility in this ambient space: adjacent jets are true
 derivatives, and the final component is exactly the difference quotient. -/
 def JetCompatible (m : ℕ) (α : ℝ≥0) (u : JetAmbient E F m) : Prop :=
@@ -85,7 +100,9 @@ def holderJetSubmodule (m : ℕ) (α : ℝ≥0) : Submodule ℝ (JetAmbient E F 
       rw [(continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j.val + 1) => E) F).map_zero]
       exact hasFDerivAt_const (0 : DerivativeValue E F j.val) x
     · intro z
-      simp [differenceQuotient]
+      change (0 : DerivativeValue E F m) =
+        (dist z.val.1 z.val.2 ^ (α : ℝ))⁻¹ • ((0 : DerivativeValue E F m) - 0)
+      simp
   add_mem' := by
     intro u v hu hv
     constructor
@@ -135,7 +152,7 @@ private theorem jet_derivative_limit {m : ℕ} (j : Fin m)
   let C := continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j.val + 1) => E) F
   have hs'' : TendstoUniformly (fun n y => C ((u n).1 j.succ y))
       (fun y => C (v.1 j.succ y)) atTop :=
-    C.isometry.uniformContinuous.comp_tendstoUniformly hs' 
+    C.isometry.uniformContinuous.comp_tendstoUniformly hs'
   have hleft : Tendsto (fun n => (u n).1 j.castSucc) atTop (𝓝 (v.1 j.castSucc)) :=
     ((continuous_apply j.castSucc).comp continuous_fst).continuousAt.tendsto.comp hv
   have hleft' : TendstoUniformly (fun n y => (u n).1 j.castSucc y)
@@ -178,6 +195,20 @@ theorem holderJetSubmodule_isClosed (m : ℕ) (α : ℝ≥0) :
 norms and the top Hölder seminorm. The underlying function is recovered
 from its zeroth derivative (see the function interface). -/
 abbrev BoundedHolder (m : ℕ) (α : ℝ≥0) := ↥(holderJetSubmodule E F m α)
+
+instance instNormedAddCommGroupBoundedHolder (m : ℕ) (α : ℝ≥0) :
+    NormedAddCommGroup (BoundedHolder E F m α) :=
+  by
+    unfold BoundedHolder
+    exact Submodule.normedAddCommGroup (𝕜 := ℝ) (E := JetAmbient E F m)
+      (holderJetSubmodule E F m α)
+
+instance instNormedSpaceBoundedHolder (m : ℕ) (α : ℝ≥0) :
+    NormedSpace ℝ (BoundedHolder E F m α) :=
+  by
+    unfold BoundedHolder
+    exact Submodule.normedSpace (𝕜 := ℝ) (R := ℝ) (E := JetAmbient E F m)
+      (holderJetSubmodule E F m α)
 
 /-- The bounded Hölder space is complete when the codomain is Banach. -/
 instance instCompleteSpaceBoundedHolder (m : ℕ) (α : ℝ≥0) [CompleteSpace F] :
