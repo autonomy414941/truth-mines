@@ -38,7 +38,7 @@ theorem along_plainJet {f:E→F} (hf:ContDiff ℝ ∞ f) {n:ℕ} (v:Fin n→E) (
   funext x
   symm
   simpa only [plainJet,along,Fin.tail_cons,Fin.cons_zero] using
-    (hf.differentiable_iteratedFDeriv (m:=n) (by simp) x).iteratedFDeriv_succ_apply_left'
+    (hf.differentiable_iteratedFDeriv (m:=n) (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n) x).iteratedFDeriv_succ_apply_left'
       (m:=Fin.cons e v)
 
 theorem plainJet_smooth {f:E→F} (hf:ContDiff ℝ ∞ f) (n:ℕ) (v:Fin n→E) :
@@ -110,7 +110,7 @@ theorem laplace_along {f:EuclideanSpace ℝ (Fin d)→F}
   rw [h,along_plainJet hf]
   congr 2
   funext j
-  fin_cases j <;> rfl
+  fin_cases j
 
 theorem laplace_smooth {f:EuclideanSpace ℝ (Fin d)→F}
     (hf:ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (Δ f) := by
@@ -148,7 +148,7 @@ theorem compactJet_HBound {f:E→F} (hcomp:HasCompactSupport f)
   refine ⟨2*(D:ℝ),by linarith,fun j hj=>?_⟩
   have hb : ∀ x,‖iteratedFDeriv ℝ j f x‖≤(D:ℝ) := fun x=>
     (hbound j (by omega) x).trans hD
-  have hdj : Differentiable ℝ (iteratedFDeriv ℝ j f) := hf.differentiable_iteratedFDeriv (m:=j) (by simp)
+  have hdj : Differentiable ℝ (iteratedFDeriv ℝ j f) := hf.differentiable_iteratedFDeriv (m:=j) (ENat.natCast_lt_of_coe_top_le_withTop le_rfl j)
   have hL : LipschitzWith D (iteratedFDeriv ℝ j f) := by
     apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) hdj
     intro x
