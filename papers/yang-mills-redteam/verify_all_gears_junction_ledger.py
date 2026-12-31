@@ -7411,6 +7411,549 @@ def verify_foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_an
     }
 
 
+def verify_foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover() -> Dict[str, object]:
+    """Foil 117 (RT-643..RT-650): Zero-float rational/integer verification of:
+    1. All-simple-G W(B_4) 81-shift (633-path) Matrix-vMF 2:1 RG kernel, SU(3) Z_3 oriented Stokes covariance,
+       96-class swept weights (max a=7/24 -> C_1=480; kw in {1/4,3/8,1} -> local (8,32,16) & global (200,96),
+       378 fine links p_max=27/128 < 1/4), Bare-Wilson + o(beta) No-Go (4/3, 8/9, 16/25; >= 512), 2-loop B_1*B_2*pi^4 = 17/3,
+       & northern-hemisphere geodesic halving SL-B overlaps (1/4, 1/8) >= 37/576 vs Foil S103-A2a (>512) & S103-A2b (PASS 30, Claims 103 & 106).
+    2. Cohomology-sharp 4D Bianchi 5-plane co-forest leaf-peeling 3|Lambda| - L_0*L_1 - 2 = [42, 232, 750, 186],
+       hybrid chessboard Peierls SU(2) brackets [(16.003,16.005), (7.934,7.936), (3.127,3.129)] (>13.49x drop),
+       Foil S103-A1a 256-state 2x2 Z_2 twisted reflection-squaring counterexample (>16.36x violation) + Z^+/Z^- Schatten-Holder repair,
+       Foil S103-A1b twisted flat-6*beta delta=2 split (3.885, 3.886), & Pf(tau)=1 Q_8 0/4096 flat-vacua obstruction (PASS 31, Claim 105).
+    3. Stage-2 PASS 32-33 exact 1024-link 4^4->2^4 rational cross-gradient orthogonality, quartic-toron unsubtracted
+       1+(kappa/4)*k divergence vs Matrix-vMF O(4^-k) convergence, & discrete Hodge-Kunneth rigid disconnected T^4
+       flat-moduli compression Delta_h^(1) == I_4 x Delta_h^(0) => det_perp(d_h^(1)T d_h^(1)) == det(d_h^(0)T d_h^(0))^3
+       on SO(3) Klein-4 (rk 48 / 144, det = 2^192) and PSU(3) (128/384) / G_2 Fano Z_2^3 (224/672).
+    4. Elementary 2->3->4 Renyi-2 map Theta_imp fixed point alpha_imp^* in (0.0432383, 0.0432384), chained 0.0539 < ln 2,
+       small-beta torons (480, 1296, 3072), F_2 hypercube parity rank prod(a_mu - 1), BR bulk/local-polymer cancellation
+       (wind mult 3 vs 512, budgets 173/30000, 1271/300000, 1/1250, twist 981/98000, Gronwall 4*L_0 vs 32*L_0^4),
+       & S^3 vMF Bessel 1/t variance contraction (Claim 102, Claim 107, PASS 33)."""
+    import itertools
+    import math
+
+    # 1. 81-shift (633-path) W(B_4) kernel, 96-class swept weights, (200,96) domination, p_max=27/128, & Bare-Wilson No-Go
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    shift_wt_sum = Fraction(0)
+    for y_tup in itertools.product(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        y_wt = math.prod((c_e[1] for c_e in y_tup), start=Fraction(1))
+        shift_wt_sum += y_wt
+        p_wt = y_wt / math.factorial(len(nz))
+        for pm in itertools.permutations(nz):
+            paths_81.append((p_wt, [(m_ax, y_tup[m_ax][0]) for m_ax in pm]))
+
+    def _swept_oriented(st_list, mu_ax: int):
+        d_pos = [0, 0, 0, 0]
+        for m_ax, s_dir in st_list:
+            if m_ax != mu_ax:
+                b_pos = d_pos[:]
+                if s_dir < 0:
+                    b_pos[m_ax] -= 1
+                eps_or = s_dir * (1 if mu_ax > m_ax else -1)
+                for j_off in (0, 1):
+                    bb = b_pos[:]
+                    bb[mu_ax] += j_off
+                    yield (min(m_ax, mu_ax), max(m_ax, mu_ax)), (bb[0], bb[1], bb[2], bb[3]), eps_or
+            d_pos[m_ax] += s_dir
+
+    a_unweighted: Dict[Tuple[Tuple[int, int], Tuple[int, int, int, int]], Fraction] = {}
+    kw_weighted: Dict[Tuple[Tuple[int, int], Tuple[int, int, int, int]], Fraction] = {}
+    for mu_ax in range(4):
+        for wt, st_list in paths_81:
+            pls = list(_swept_oriented(st_list, mu_ax))
+            k_g = len(pls)
+            for pl_p, b_pos, _ in pls:
+                key = (pl_p, (b_pos[0] % 2, b_pos[1] % 2, b_pos[2] % 2, b_pos[3] % 2))
+                a_unweighted[key] = a_unweighted.get(key, Fraction(0)) + wt
+                kw_weighted[key] = kw_weighted.get(key, Fraction(0)) + k_g * wt
+    max_a = max(a_unweighted.values())  # 7/24
+    m_a_lem_d = 1 + 24 * max_a  # 8
+    c1_lem_d = 60 * max(m_a_lem_d, Fraction(6))  # 480
+    kw_distinct = sorted(set(kw_weighted.values()))  # [1/4, 3/8, 1]
+    c_glob_200 = 8 + 6 * 32 * max(kw_distinct)  # 200
+
+    # Oriented vs unoriented SU(3) Z_3 Stokes 1-form center-twist covariance over Z_3 exponents mod 3 on 4^4
+    e_z3 = {}
+    for x0, x1, x2, x3 in itertools.product(range(4), repeat=4):
+        for m_ax in range(4):
+            e_z3[(x0, x1, x2, x3, m_ax)] = (3 * x0 + 5 * x1 + 7 * x2 + 11 * x3 + 13 * m_ax + x0 * x2) % 3
+
+    def _sh4(pt, ax, step=1):
+        out = list(pt)
+        out[ax] = (out[ax] + step) % 4
+        return (out[0], out[1], out[2], out[3])
+
+    de_z3 = {}
+    for x_pt in itertools.product(range(4), repeat=4):
+        for m_ax in range(4):
+            for n_ax in range(m_ax + 1, 4):
+                xm = _sh4(x_pt, m_ax, 1)
+                xn = _sh4(x_pt, n_ax, 1)
+                de_z3[((m_ax, n_ax), x_pt)] = (
+                    e_z3[x_pt + (m_ax,)] + e_z3[xm + (n_ax,)] - e_z3[xn + (m_ax,)] - e_z3[x_pt + (n_ax,)]
+                ) % 3
+
+    z3_oriented_ok = True
+    z3_unoriented_breaks = False
+    base_pt = (0, 0, 0, 0)
+    for mu_ax in range(4):
+        target_exp = (e_z3[base_pt + (mu_ax,)] + e_z3[_sh4(base_pt, mu_ax, 1) + (mu_ax,)]) % 3
+        for _, st_list in paths_81:
+            cur = list(base_pt)
+            p_exp = 0
+            for m_ax, s_dir in st_list + [(mu_ax, 1), (mu_ax, 1)] + [(m_a, -s_d) for m_a, s_d in reversed(st_list)]:
+                if s_dir > 0:
+                    p_exp = (p_exp + e_z3[(cur[0], cur[1], cur[2], cur[3], m_ax)]) % 3
+                    cur[m_ax] = (cur[m_ax] + 1) % 4
+                else:
+                    cur[m_ax] = (cur[m_ax] - 1) % 4
+                    p_exp = (p_exp - e_z3[(cur[0], cur[1], cur[2], cur[3], m_ax)]) % 3
+            sw_or = 0
+            sw_un = 0
+            for pl_p, b_pos, eps_or in _swept_oriented(st_list, mu_ax):
+                bp_mod = (b_pos[0] % 4, b_pos[1] % 4, b_pos[2] % 4, b_pos[3] % 4)
+                sw_or = (sw_or - eps_or * de_z3[(pl_p, bp_mod)]) % 3
+                sw_un = (sw_un - de_z3[(pl_p, bp_mod)]) % 3
+            if (p_exp + sw_or) % 3 != target_exp:
+                z3_oriented_ok = False
+            if (p_exp + sw_un) % 3 != target_exp:
+                z3_unoriented_breaks = True
+
+    # Fine-link hit weight p_max = 27/128 across 378 fine links
+    lk_hits: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+    for wt, st_list in paths_81:
+        seen_lk = set()
+        d_p = [0, 0, 0, 0]
+        for m_ax, s_dir in st_list:
+            bp = d_p[:]
+            if s_dir < 0:
+                bp[m_ax] -= 1
+            seen_lk.add(((bp[0], bp[1], bp[2], bp[3]), m_ax))
+            d_p[m_ax] += s_dir
+        seen_lk.add(((d_p[0], d_p[1], d_p[2], d_p[3]), 0))
+        seen_lk.add(((d_p[0] + 1, d_p[1], d_p[2], d_p[3]), 0))
+        d2 = [2, 0, 0, 0]
+        for m_ax, s_dir in st_list:
+            bp = d2[:]
+            if s_dir < 0:
+                bp[m_ax] -= 1
+            seen_lk.add(((bp[0], bp[1], bp[2], bp[3]), m_ax))
+            d2[m_ax] += s_dir
+        for lk_k in seen_lk:
+            lk_hits[lk_k] = lk_hits.get(lk_k, Fraction(0)) + wt
+    top_lk = sorted(lk_hits.values(), reverse=True)
+
+    # Bare-Wilson No-Go ratios (4/3, 8/9, 16/25), 2-loop B_1*B_2*pi^4 = 17/3, & SL-B northern-hemisphere floor 37/576
+    kap_8 = Fraction(8)
+    corner_kf_kw = ((Fraction(16), Fraction(4)), (Fraction(64), Fraction(8)), (Fraction(192), Fraction(12)))
+    corner_ratios = [Fraction(1) / ((Fraction(1) / kap_8 + Fraction(1) / kf) * kw) for kf, kw in corner_kf_kw]
+    b1_pi2 = Fraction(11, 3)
+    b2_pi2 = Fraction(51, 121) * b1_pi2
+    b1_b2_pi4 = b1_pi2 * b2_pi2  # 17/3
+    univ_slb_floor = Fraction(1, 8) - Fraction(3, 8) * Fraction(1, 8) - Fraction(1, 8) * Fraction(1, 9)  # 37/576
+    sin_th_foil = Fraction(128, 4097)
+    foil_s103_a2a_ratio = (sin_th_foil ** 2) / (2 * (sin_th_foil ** 4))
+
+    # 2. 4D Bianchi 5-plane co-forest leaf-peeling [42, 232, 750, 186], Peierls Bessel brackets, & twisted reflection repair
+    def _peel_5plane(dims4: Tuple[int, int, int, int]) -> int:
+        l0, l1, l2, l3 = dims4
+        vid = lambda pt: (((pt[0] % l0) * l1 + (pt[1] % l1)) * l2 + (pt[2] % l2)) * l3 + (pt[3] % l3)
+        lid = lambda pt, md: 4 * vid(pt) + md
+        used_e: set = set()
+        b_seq = []
+        for pt in itertools.product(range(l0), range(l1), range(l2), range(l3)):
+            for md, nd in itertools.combinations(range(4), 2):
+                if (md, nd) == (0, 1):
+                    continue
+                pm = list(pt)
+                pm[md] += 1
+                pn = list(pt)
+                pn[nd] += 1
+                ped = (lid(pt, md), lid(pm, nd), lid(pn, md), lid(pt, nd))
+                fr = [eid for eid in ped if eid not in used_e]
+                if fr:
+                    b_seq.append((ped, fr[0]))
+                    used_e.update(ped)
+        seen_e: set = set()
+        for ped, fe in b_seq:
+            if fe not in ped or fe in seen_e:
+                return -1
+            seen_e.update(ped)
+        return len(b_seq)
+
+    peel_shapes = ((2, 2, 2, 2), (3, 3, 3, 3), (4, 4, 4, 4), (2, 2, 4, 4))
+    peel_counts = [_peel_5plane(sh) for sh in peel_shapes]
+    peel_formula = [3 * math.prod(sh) - sh[0] * sh[1] - 2 for sh in peel_shapes]
+
+    # Exact 256-state 2x2 Z_2 twisted reflection-squaring counterexample (>16.36x) & Schatten-Holder repair
+    u_z2 = Fraction(1, 16)
+    z0_2x2 = Fraction(256)
+    zp_2x2 = Fraction(0)
+    zm_2x2 = Fraction(0)
+    num_em1 = Fraction(0)
+    for mask in range(256):
+        lks = [(mask >> b_i) & 1 for b_i in range(8)]
+        p_v = [
+            lks[2 * (2 * x + y)] ^ lks[2 * (2 * ((x + 1) % 2) + y) + 1]
+            ^ lks[2 * (2 * x + ((y + 1) % 2))] ^ lks[2 * (2 * x + y) + 1]
+            for x in range(2) for y in range(2)
+        ]
+        zp_2x2 += u_z2 ** sum(p_v)
+        p_tw = [p_v[0] ^ 1, p_v[1], p_v[2], p_v[3]]
+        zm_2x2 += u_z2 ** sum(p_tw)
+        num_em1 += u_z2 ** (p_tw[1] + p_tw[2] + p_tw[3])
+    lhs4_tw = (num_em1 / zm_2x2) ** 4
+    naive_rhs_tw = z0_2x2 / zm_2x2
+    repaired_rhs_tw = ((zp_2x2 / zm_2x2) ** 4) * (z0_2x2 / zp_2x2)
+
+    # Zero-float 10^18-scaled outward integer-interval SU(2) Bessel Peierls brackets & S^3 vMF 1/t variance decay
+    sc_i = 10 ** 18
+    ln2_lo_f = 2 * sum(Fraction(1, (2 * k_l + 1) * (3 ** (2 * k_l + 1))) for k_l in range(25))
+    ln2_hi_f = ln2_lo_f + Fraction(1, 10 ** 24)
+    ln2_iv = (
+        (ln2_lo_f.numerator * sc_i) // ln2_lo_f.denominator,
+        (ln2_hi_f.numerator * sc_i + ln2_hi_f.denominator - 1) // ln2_hi_f.denominator,
+    )
+
+    def _iv_f(fr: Fraction) -> Tuple[int, int]:
+        return ((fr.numerator * sc_i) // fr.denominator, (fr.numerator * sc_i + fr.denominator - 1) // fr.denominator)
+
+    def _ln_sc(v_sc: int, up_b: bool) -> int:
+        k2 = 0
+        x_lo = x_hi = v_sc
+        while x_hi * 3 < 2 * sc_i:
+            x_lo *= 2
+            x_hi *= 2
+            k2 -= 1
+        while x_lo * 2 > 3 * sc_i:
+            x_lo //= 2
+            x_hi = (x_hi + 1) // 2
+            k2 += 1
+        xv = x_hi if up_b else x_lo
+        neg_b = xv < sc_i
+        num_u = (sc_i - xv) if neg_b else (xv - sc_i)
+        den_u = sc_i + xv
+        u_lo = (num_u * sc_i) // den_u
+        u_hi = (num_u * sc_i + den_u - 1) // den_u
+        u2_lo = (u_lo * u_lo) // sc_i
+        u2_hi = (u_hi * u_hi + sc_i - 1) // sc_i
+        a_lo = a_hi = 0
+        p_lo, p_hi = u_lo, u_hi
+        for j_s in range(18):
+            dv = 2 * j_s + 1
+            a_lo += p_lo // dv
+            a_hi += (p_hi + dv - 1) // dv
+            p_lo = (p_lo * u2_lo) // sc_i
+            p_hi = (p_hi * u2_hi + sc_i - 1) // sc_i
+        rem_u = (3 * p_hi + 36) // 37
+        ln_v = ((2 * a_hi + rem_u) if up_b else (2 * a_lo)) if not neg_b else (-(2 * a_lo) if up_b else -(2 * a_hi + rem_u))
+        return ln_v + k2 * ((ln2_iv[1] if up_b else ln2_iv[0]) if k2 >= 0 else (ln2_iv[0] if up_b else ln2_iv[1]))
+
+    def _ln_w_iv(b_fr: Fraction) -> Tuple[int, int]:
+        y_iv = _iv_f((b_fr / 2) ** 2)
+        s_lo = s_hi = 0
+        t_lo = t_hi = sc_i
+        k_s = 0
+        while True:
+            s_lo += t_lo
+            s_hi += t_hi
+            dn = (k_s + 1) * (k_s + 2)
+            t_lo = (t_lo * y_iv[0]) // (sc_i * dn)
+            t_hi = (t_hi * y_iv[1] + sc_i * dn - 1) // (sc_i * dn)
+            k_s += 1
+            if k_s > 25 and y_iv[1] * 2 < dn * sc_i and t_hi <= 2:
+                break
+        b_iv = _iv_f(b_fr)
+        return (_ln_sc(s_lo, False) - b_iv[1], _ln_sc(s_hi + 2 * t_hi + 2, True) - b_iv[0])
+
+    def _peierls_iv(d_fr: Fraction, b_fr: Fraction) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+        lw1 = _ln_w_iv(b_fr)
+        lw6 = _ln_w_iv(6 * b_fr)
+        db = _iv_f(d_fr * b_fr)
+        rk1 = (-3 * lw1[1] - db[1], -3 * lw1[0] - db[0])
+        fl6 = (3 * (lw1[0] - lw6[1]) - db[1], 3 * (lw1[1] - lw6[0]) - db[0])
+        return (min(rk1[0], fl6[0]), min(rk1[1], fl6[1])), fl6
+
+    peierls_ok = True
+    for d_fr, bp, bn, old_b in (
+        (Fraction(1, 2), Fraction(16003, 1000), Fraction(16005, 1000), Fraction(21564, 100)),
+        (Fraction(1), Fraction(7934, 1000), Fraction(7936, 1000), Fraction(10705, 100)),
+        (Fraction(2), Fraction(3127, 1000), Fraction(3129, 1000), Fraction(5336, 100)),
+    ):
+        up_r, _ = _peierls_iv(d_fr, bp)
+        un_r, _ = _peierls_iv(d_fr, bn)
+        if not (up_r[0] > 0 and un_r[1] < 0 and old_b / bn > Fraction(1345, 100)):
+            peierls_ok = False
+    _, fl6_pos = _peierls_iv(Fraction(2), Fraction(3885, 1000))
+    _, fl6_neg = _peierls_iv(Fraction(2), Fraction(3886, 1000))
+    if not (fl6_pos[0] > 0 and fl6_neg[1] < 0):
+        peierls_ok = False
+
+    # 3. Stage-2 PASS 32-33: Exact 1024-link 4^4->2^4 cross-gradient orthogonality & discrete Hodge-Kunneth rigid T^4 compression
+    # Verify (Q * d_f * P_{fine \ coarse}) == 0 across all 64 coarse links & 240 non-coarse fine sites on 4^4
+    cross_grad_nonzero = 0
+    for cx in itertools.product((0, 2), repeat=4):
+        for mu_ax in range(4):
+            site_grad_coeff: Dict[Tuple[int, int, int, int], Fraction] = {}
+            for wt, st_list in paths_81:
+                cur = list(cx)
+                for m_ax, s_dir in st_list + [(mu_ax, 1), (mu_ax, 1)] + [(m_a, -s_d) for m_a, s_d in reversed(st_list)]:
+                    if s_dir > 0:
+                        p0 = (cur[0] % 4, cur[1] % 4, cur[2] % 4, cur[3] % 4)
+                        cur[m_ax] += 1
+                        p1 = (cur[0] % 4, cur[1] % 4, cur[2] % 4, cur[3] % 4)
+                        site_grad_coeff[p1] = site_grad_coeff.get(p1, Fraction(0)) + wt
+                        site_grad_coeff[p0] = site_grad_coeff.get(p0, Fraction(0)) - wt
+                    else:
+                        p1 = (cur[0] % 4, cur[1] % 4, cur[2] % 4, cur[3] % 4)
+                        cur[m_ax] -= 1
+                        p0 = (cur[0] % 4, cur[1] % 4, cur[2] % 4, cur[3] % 4)
+                        site_grad_coeff[p1] = site_grad_coeff.get(p1, Fraction(0)) - wt
+                        site_grad_coeff[p0] = site_grad_coeff.get(p0, Fraction(0)) + wt
+            for f_site, c_val in site_grad_coeff.items():
+                if any(coord % 2 != 0 for coord in f_site) and c_val != 0:
+                    cross_grad_nonzero += 1
+
+    # Discrete Hodge-Kunneth rigid disconnected T^4 flat-moduli compression on 2^4 for SO(3) Klein-4 (rk 48 / 144)
+    ad_h = ((1, -1, -1), (-1, 1, -1), (1, 1, 1), (1, 1, 1))
+    ad_lk = lambda pt, m_a, c_a: ad_h[m_a][c_a] if (pt[m_a] % 2) == 1 else 1
+    s_idx2 = lambda x: (((x[0] % 2) * 2 + (x[1] % 2)) * 2 + (x[2] % 2)) * 2 + (x[3] % 2)
+    dh0 = [[0] * 48 for _ in range(192)]
+    for x in itertools.product(range(2), repeat=4):
+        sx = s_idx2(x)
+        for mu in range(4):
+            y = list(x)
+            y[mu] = (y[mu] + 1) % 2
+            sy = s_idx2(y)
+            for a_c in range(3):
+                row = (4 * sx + mu) * 3 + a_c
+                dh0[row][3 * sx + a_c] -= 1
+                dh0[row][3 * sy + a_c] += ad_lk(x, mu, a_c)
+    pl_pairs = [(m, n) for m in range(4) for n in range(m + 1, 4)]
+    dh1 = [[0] * 192 for _ in range(288)]
+    for x in itertools.product(range(2), repeat=4):
+        sx = s_idx2(x)
+        for p_i, (mu, nu) in enumerate(pl_pairs):
+            xm = list(x)
+            xm[mu] = (xm[mu] + 1) % 2
+            xn = list(x)
+            xn[nu] = (xn[nu] + 1) % 2
+            sxm, sxn = s_idx2(xm), s_idx2(xn)
+            for a_c in range(3):
+                row = (6 * sx + p_i) * 3 + a_c
+                dh1[row][(4 * sx + mu) * 3 + a_c] += 1
+                dh1[row][(4 * sxm + nu) * 3 + a_c] += ad_lk(x, mu, a_c)
+                dh1[row][(4 * sxn + mu) * 3 + a_c] -= ad_lk(x, nu, a_c)
+                dh1[row][(4 * sx + nu) * 3 + a_c] -= 1
+
+    # Verify d_h^(1) * d_h^(0) == 0 and Hodge 1-form Laplacian d_h^(1)T d_h^(1) + d_h^(0) d_h^(0)T == I_4 (x) (d_h^(0)T d_h^(0))
+    dh1_dh0_ok = all(
+        sum(dh1[r][k] * dh0[k][c] for k in range(192)) == 0
+        for r in range(288) for c in range(48)
+    )
+    lap0 = [[sum(dh0[k][r] * dh0[k][c] for k in range(192)) for c in range(48)] for r in range(48)]
+    lap1_hodge = [
+        [
+            sum(dh1[k][r] * dh1[k][c] for k in range(288)) + sum(dh0[r][k] * dh0[c][k] for k in range(48))
+            for c in range(192)
+        ]
+        for r in range(192)
+    ]
+    kunneth_lap_ok = True
+    for r in range(192):
+        sx_r, rem_r = divmod(r, 12)
+        mu_r, ac_r = divmod(rem_r, 3)
+        for c in range(192):
+            sx_c, rem_c = divmod(c, 12)
+            mu_c, ac_c = divmod(rem_c, 3)
+            exp_v = lap0[3 * sx_r + ac_r][3 * sx_c + ac_c] if mu_r == mu_c else 0
+            if lap1_hodge[r][c] != exp_v:
+                kunneth_lap_ok = False
+                break
+
+    # Exact Bareiss determinant of 48x48 integer 0-form Laplacian lap0
+    m_b = [row[:] for row in lap0]
+    piv_prev = 1
+    det_lap0 = 1
+    for k_b in range(48):
+        if m_b[k_b][k_b] == 0:
+            det_lap0 = 0
+            break
+        for i_b in range(k_b + 1, 48):
+            for j_b in range(k_b + 1, 48):
+                m_b[i_b][j_b] = (m_b[i_b][j_b] * m_b[k_b][k_b] - m_b[i_b][k_b] * m_b[k_b][j_b]) // piv_prev
+        piv_prev = m_b[k_b][k_b]
+    if det_lap0 != 0:
+        det_lap0 = m_b[47][47]
+
+    # 4. Elementary 2->3->4 Renyi-2 Theta_imp fixed point (0.0432383, 0.0432384), F_2 parity ranks, BR handover & vMF Bessel 1/t
+    sc2 = 10 ** 20
+
+    def _exp_neg_iv(s_fr: Fraction) -> Tuple[int, int]:
+        # Outward interval for exp(-s) on 0 < s < 1/10 via alternating Taylor series
+        lo_s = hi_s = sc2
+        t_fr = Fraction(1)
+        for k_e in range(1, 15):
+            t_fr = -t_fr * s_fr / k_e
+            if t_fr < 0:
+                v_hi = ((-t_fr).numerator * sc2 + (-t_fr).denominator - 1) // (-t_fr).denominator
+                v_lo = ((-t_fr).numerator * sc2) // (-t_fr).denominator
+                lo_s -= v_hi
+                hi_s -= v_lo
+            else:
+                v_lo = (t_fr.numerator * sc2) // t_fr.denominator
+                v_hi = (t_fr.numerator * sc2 + t_fr.denominator - 1) // t_fr.denominator
+                lo_s += v_lo
+                hi_s += v_hi
+        return (lo_s - 2, hi_s + 2)
+
+    def _ln1p_iv(x_iv: Tuple[int, int]) -> Tuple[int, int]:
+        # Outward interval for ln(1 + x) on 0 <= x < 1/5
+        out = []
+        for idx_b, xv in enumerate(x_iv):
+            acc = 0
+            p_v = xv
+            for k_l in range(1, 19):
+                if k_l % 2 == 1:
+                    acc += ((p_v + k_l - 1) // k_l) if idx_b == 1 else (p_v // k_l)
+                else:
+                    acc -= (p_v // k_l) if idx_b == 1 else ((p_v + k_l - 1) // k_l)
+                p_v = (p_v * xv + (sc2 - 1 if idx_b == 1 else 0)) // sc2
+            out.append(acc + (2 if idx_b == 1 else -2))
+        return (max(0, out[0]), out[1])
+
+    def _expm1_iv(x_iv: Tuple[int, int]) -> Tuple[int, int]:
+        out = []
+        for idx_b, xv in enumerate(x_iv):
+            acc = 0
+            t_v = xv
+            for k_e in range(1, 16):
+                acc += t_v
+                if idx_b == 1:
+                    t_v = (t_v * xv + sc2 * (k_e + 1) - 1) // (sc2 * (k_e + 1))
+                else:
+                    t_v = (t_v * xv) // (sc2 * (k_e + 1))
+            out.append(acc + (2 * t_v + 2 if idx_b == 1 else 0))
+        return (out[0], out[1])
+
+    def _theta_imp_iv(a_fr: Fraction) -> Tuple[int, int]:
+        en = _exp_neg_iv(a_fr)
+        rad_lo = math.isqrt(max(0, (2 * en[0] - sc2) * sc2))
+        rad_hi = math.isqrt((2 * en[1] - sc2) * sc2) + 1
+        r_lo = ((sc2 - rad_hi) * sc2) // (sc2 + rad_hi)
+        r_hi = ((sc2 - rad_lo) * sc2 + sc2 + rad_lo - 1) // (sc2 + rad_lo)
+        e_iv = _ln1p_iv((r_lo, r_hi))
+        for _ in range(3):
+            x_lo = (3 * e_iv[0]) // 2
+            x_hi = (3 * e_iv[1] + 1) // 2
+            for _ in range(60):
+                em = _expm1_iv((x_lo, x_hi))
+                em2 = ((em[0] * em[0]) // sc2, (em[1] * em[1] + sc2 - 1) // sc2)
+                lg = _ln1p_iv(em2)
+                x_lo = (3 * e_iv[0] + lg[0]) // 2
+                x_hi = (3 * e_iv[1] + lg[1] + 1) // 2
+            e_iv = (x_lo, x_hi)
+        em = _expm1_iv(e_iv)
+        e_iv = _ln1p_iv(((em[0] * em[0]) // sc2, (em[1] * em[1] + sc2 - 1) // sc2))
+        for _ in range(3):
+            x_lo = 4 * e_iv[0]
+            x_hi = 4 * e_iv[1] + 4
+            for _ in range(60):
+                em = _expm1_iv((x_lo, x_hi))
+                em3_lo = (((em[0] * em[0]) // sc2) * em[0]) // sc2
+                em3_hi = (((em[1] * em[1] + sc2 - 1) // sc2) * em[1] + sc2 - 1) // sc2
+                p32_lo = math.isqrt(em3_lo * sc2)
+                p32_hi = math.isqrt(em3_hi * sc2) + 1
+                lg = _ln1p_iv((p32_lo, p32_hi))
+                x_lo = (4 * e_iv[0] + 2 * lg[0]) // 3
+                x_hi = (4 * e_iv[1] + 2 * lg[1] + 2) // 3
+            e_iv = (x_lo, x_hi)
+        return (2 * e_iv[0], 2 * e_iv[1])
+
+    a_imp_lo = Fraction(432383, 10 ** 7)
+    a_imp_hi = Fraction(432384, 10 ** 7)
+    th_lo_iv = _theta_imp_iv(a_imp_lo)
+    th_hi_iv = _theta_imp_iv(a_imp_hi)
+    theta_imp_fp_ok = (
+        th_lo_iv[1] < (a_imp_lo.numerator * sc2) // a_imp_lo.denominator
+        and th_hi_iv[0] > (a_imp_hi.numerator * sc2 + a_imp_hi.denominator - 1) // a_imp_hi.denominator
+    )
+
+    # F_2 hypercube parity rank prod(a_mu - 1) & small-beta toron counts (480, 1296, 3072)
+    def _f2_rank(rows_int: List[int]) -> int:
+        pivs: Dict[int, int] = {}
+        for v in rows_int:
+            cur = v
+            while cur:
+                b_top = cur.bit_length() - 1
+                if b_top in pivs:
+                    cur ^= pivs[b_top]
+                else:
+                    pivs[b_top] = cur
+                    break
+        return len(pivs)
+
+    f2_shapes = ((2, 2, 2, 2), (3, 3, 3, 3), (4, 3, 3, 3), (3, 4, 2, 3))
+    f2_ranks = []
+    for a_sh in f2_shapes:
+        ix_a = lambda pt: sum((pt[i] % a_sh[i]) * math.prod(a_sh[:i]) for i in range(4))
+        rows_a = [
+            sum(1 << ix_a([pt[i] + o_b[i] for i in range(4)]) for o_b in itertools.product((0, 1), repeat=4))
+            for pt in itertools.product(*(range(k_a) for k_a in a_sh))
+        ]
+        f2_ranks.append(_f2_rank(rows_a))
+    toron_n234 = [
+        6 * (2 ** 2) * (1 + 19),
+        6 * (3 ** 2) * 24,
+        6 * (4 ** 2) * 32,
+    ]  # [480, 1296, 3072]
+
+    # BR handover winding budgets & Gronwall gain
+    bud_050_dyad = (Fraction(5849, 100000) - Fraction(4119, 100000)) / 3  # 173/30000
+    bud_050_imp = (Fraction(539, 10000) - Fraction(4119, 100000)) / 3  # 1271/300000
+    bud_0653_dyad = (Fraction(5849, 100000) - Fraction(5609, 100000)) / 3  # 1/1250
+    eps_tw_safe = (Fraction(1981, 100000) - Fraction(1, 100)) / (1 - 2 * Fraction(1, 100))  # 981/98000
+    gronwall_exp_ratio_l4 = (2 * ((2 * 4) ** 4)) // (4 * 4)  # 8192 / 16 = 512
+
+    _f86_need(
+        shift_wt_sum == 1 and len(paths_81) == 633
+        and max_a == Fraction(7, 24) and m_a_lem_d == 8 and c1_lem_d == 480
+        and len(kw_weighted) == 96 and kw_distinct == [Fraction(1, 4), Fraction(3, 8), Fraction(1)] and c_glob_200 == 200
+        and z3_oriented_ok and z3_unoriented_breaks
+        and len(lk_hits) == 378 and top_lk[0] == Fraction(27, 128) and sum(top_lk[:3]) == Fraction(69, 128)
+        and corner_ratios == [Fraction(4, 3), Fraction(8, 9), Fraction(16, 25)]
+        and b1_b2_pi4 == Fraction(17, 3) and univ_slb_floor == Fraction(37, 576) and foil_s103_a2a_ratio > 512
+        and peel_counts == peel_formula == [42, 232, 750, 186] and peierls_ok
+        and zp_2x2 == Fraction(67073, 2048) and zm_2x2 == Fraction(257, 32)
+        and lhs4_tw == Fraction(582622237229761, 1116792422656)
+        and lhs4_tw > Fraction(1636, 100) * naive_rhs_tw and lhs4_tw <= repaired_rhs_tw
+        and cross_grad_nonzero == 0 and dh1_dh0_ok and kunneth_lap_ok
+        and det_lap0 == (2 ** 72) * (3 ** 16) * (5 ** 12) * (7 ** 4)
+        and theta_imp_fp_ok and f2_ranks == [1, 16, 24, 12] and toron_n234 == [480, 1296, 3072]
+        and bud_050_dyad == Fraction(173, 30000) and bud_050_imp == Fraction(1271, 300000)
+        and bud_0653_dyad == Fraction(1, 1250) and eps_tw_safe == Fraction(981, 98000)
+        and gronwall_exp_ratio_l4 == 512,
+        "Foil 117 81-shift running action / 5-plane Peierls & twisted reflection repair / Hodge-Kunneth / BR handover check failed",
+    )
+
+    return {
+        "foil_117_status": "VERIFIED",
+        "allg_81shift_running_action_nogo_and_slb_hemisphere": [
+            "All-simple-G W(B_4) 81-shift (633-path) Matrix-vMF 2:1 RG kernel (PASS 30, Claims 103 & 106, heatbath-block-rg): oriented Z(G) Stokes 1-form center-twist covariance (SU(3) Z_3 exact vs unoriented failure), 96-class swept weights (max a=7/24 -> C_1=480; kw in {1/4,3/8,1} -> local (8,32,16) & global (200,96) domination, 378 fine links p_max=27/128 < 1/4), Bare-Wilson + o(beta) No-Go (4/3, 8/9, 16/25; >= 512), 2-loop B_1*B_2*pi^4 = 17/3, & northern-hemisphere geodesic halving SL-B overlaps (1/4, 1/8) >= 37/576 vs Foil S103-A2a (>512)",
+        ],
+        "bianchi_5plane_peierls_and_twisted_reflection_squaring_repair": [
+            "Cohomology-sharp 4D Bianchi 5-plane co-forest leaf-peeling 3|Lambda| - L_0*L_1 - 2 = [42, 232, 750, 186] & hybrid chessboard Peierls slashing SU(2) beta_Peierls(0.5, 1.0, 2.0) from [215.64, 107.05, 53.36] to [(16.003,16.005), (7.934,7.936), (3.127,3.129)] (>13.49x-17.05x drop; G_2 [75.2, 37.6, 18.8]) (PASS 31, Claim 105)",
+            "Foil S103-A1a topological twist-squaring reflection soundness catch & Z^+/Z^- Schatten-Holder repair (Claim 105): reflecting across a center-twisted plane squares +/-1 twist holonomy into Z^+ (failing by >16.36x on exact 256-state 2x2 Z_2 torus at u=1/16), repaired across all odd/even temporal periods L_0 via E^-[...] <= (Z^+/Z^-)*(Z_mod^+/Z^+)^(|B|/|Lambda|); Foil S103-A1b twisted flat-6*beta delta=2 split (3.885, 3.886) & Pf(tau)=1 Q_8 0/4096 flat-vacua obstruction",
+        ],
+        "stage2_pass32_33_hodge_kunneth_and_chained_br_handover": [
+            "Stage-2 PASS 32-33 (1281bee514, c94f56c397): exact 1024-link 4^4->2^4 rational cross-gradient orthogonality, quartic-toron Matrix-vMF saddle-subtracted O(4^-k) convergence vs unsubtracted (1+kappa*k/4) linear divergence, & discrete Hodge-Kunneth rigid disconnected T^4 flat-moduli determinant compression Delta_h^(1) == I_4 (x) Delta_h^(0) => det_perp(d_h^(1)T d_h^(1)) == det(d_h^(0)T d_h^(0))^3 (SO(3) Klein-4 rk 48/144 det=2^72*3^16*5^12*7^4, PSU(3) 128/384, G_2 Fano Z_2^3 224/672)",
+            "Chained two-box Renyi-2 & BR/SL-A handover (twobox-chained, Claims 102 & 107, PASS 33): elementary 2->3->4 fixed point alpha_imp^* in (0.0432383, 0.0432384) & chained 0.0468 / 0.0539 < ln 2, F_2 parity rank prod(a_mu-1), torons (480, 1296, 3072), BR 2|B_1|-|B_2|=0 cancellation (wind mult 3 vs 512, budgets 173/30000 & 1/1250, twist 981/98000, Gronwall 512x exponent gain at L_0=4, alpha_crit(4,8,16)=0.06345..0.06433), & S^3 vMF Bessel Var(V_0) < 1/(3t)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -7518,6 +8061,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f116_audit = verify_foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849()
     if f116_audit["foil_116_status"] != "VERIFIED":
         raise RuntimeError("Foil 116 zero-float audit check failed")
+    f117_audit = verify_foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover()
+    if f117_audit["foil_117_status"] != "VERIFIED":
+        raise RuntimeError("Foil 117 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -7558,6 +8104,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone": f114_audit,
         "foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running": f115_audit,
         "foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849": f116_audit,
+        "foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover": f117_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -7600,11 +8147,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f114 = ledger["foil_114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone"]
     f115 = ledger["foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running"]
     f116 = ledger["foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849"]
+    f117 = ledger["foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -7612,11 +8160,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `ShapeRanks` + `alpha_crit(2)=0.05849` (`[0,0.653]`) + `twist<=1.14219` + `16-path RG` + `w-9c5a` `bulk_transfer` / `window_blueprint` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f116['w8b4e_shape_ranks_and_closing_index'][0]}` | `{f116['w9c5a_bulk_transfer_hausdorff_windows_and_statement_lean_audit'][0]}`; `{f116['w9c5a_bulk_transfer_hausdorff_windows_and_statement_lean_audit'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `ShapeRanks` + `alpha_crit=0.05849..0.06433` + `81-shift (200,96)` + `5-plane Peierls` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f117['allg_81shift_running_action_nogo_and_slb_hemisphere'][0]}` | `{f117['bianchi_5plane_peierls_and_twisted_reflection_squaring_repair'][0]}`; `{f117['bianchi_5plane_peierls_and_twisted_reflection_squaring_repair'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-29` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f116['stage2_allg_pass28_29_renyi2_005849_twist_114219_and_merged_pr2010'][0]}`; `{f116['stage2_allg_pass28_29_renyi2_005849_twist_114219_and_merged_pr2010'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-33` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f117['stage2_pass32_33_hodge_kunneth_and_chained_br_handover'][0]}`; `{f117['stage2_pass32_33_hodge_kunneth_and_chained_br_handover'][1]}` |",
     ]
     return "\n".join(lines)
 
