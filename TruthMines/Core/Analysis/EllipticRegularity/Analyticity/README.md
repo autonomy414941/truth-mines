@@ -4,19 +4,19 @@ The principal theorem, `semilinear_laplace_analyticAt` in
 [`Semilinear.lean`](Semilinear.lean), proves the following classical
 interior regularity result.
 
-Let (U\subset\mathbb R^d) be open and (u:U\to\mathbb R^m) be
-smooth. Let (F) be real analytic in a neighborhood of each point
-((u(x),Du(x))), (x\in U). If
-[
+Let $U\subset\mathbb R^d$ be open and $u:U\to\mathbb R^m$ be
+smooth. Let $F$ be real analytic in a neighborhood of each point
+$(u(x),Du(x))$, $x\in U$. If
+$$
   \Delta u(x)=F(u(x),Du(x))\qquad(x\in U),
-]
-then (u) is real analytic at every point of (U). Dimensions (d,m)
+$$
+then $u$ is real analytic at every point of $U$. Dimensions $d,m$
 are arbitrary finite natural numbers. The Laplacian is Mathlib's
 actual Euclidean Laplacian, the derivative is `fderiv ℝ`, and
 the conclusion is Mathlib's `AnalyticAt ℝ` (convergent power-series
 representation), not a derivative-growth predicate in place of
 analyticity. `AnalyticOnNhd ℝ F V` with the actual jet image in
-(V) suffices; the set (V) need not itself be open.
+$V$ suffices; the set $V$ need not itself be open.
 
 This is the constant-principal, first-order semilinear case of the
 classical analytic regularity theorem for elliptic systems. It does
@@ -42,34 +42,34 @@ or weak-solution/boundary problems.
 
 The proof is local. A smooth bump extends the actual first-order
 phase field into a closed ball on which the nonlinearity has
-factorial-geometric derivative estimates. A second cutoff (\rho)
+factorial-geometric derivative estimates. A second cutoff $\rho$
 is supported in the region where this extension is exactly
-((u,Du)). In the global Hölder norm of exponent (1/2), test each
-actual (n)-th jet in arbitrary fixed unit-bounded directions
-and weight it by (\rho^n).
+$(u,Du)$. In the global Hölder norm of exponent $1/2$, test each
+actual $n$-th jet in arbitrary fixed unit-bounded directions
+and weight it by $\rho^n$.
 
-The commutator of (1-\Delta) with (\rho^{n+1}) contains the
-first and second derivatives of (\rho), with the coefficients
-(n+1) and (n(n+1)) including the zero-order case. The existing
+The commutator of $1-\Delta$ with $\rho^{n+1}$ contains the
+first and second derivatives of $\rho$, with the coefficients
+$n+1$ and (n$n+1$) including the zero-order case. The existing
 whole-space resolvent provides the two-derivative bound for the
 compactly supported weighted test. Reassembling the actual value
 and gradient jets yields the recursion
-[
-  a_{n+1}=C(n+1)
+$$
+  a_{n+1}=C$n+1$
   \bigl(B_n(a)+a_n+n a_{n-1}\bigr),
   \qquad a_0=M.
-]
-Here (B_n) is the nonnegative order-(n) chain-rule polynomial,
+$$
+Here $B_n$ is the nonnegative order-$n$ chain-rule polynomial,
 expressed via Mathlib's ordered finite partitions, with coefficient
-bound (A B^k k!); the last summand is zero for (n=0).
+bound $A B^k k!$; the last summand is zero for $n=0$.
 The majorant is given separately by the derivatives of an explicit
-analytic scalar germ (w) satisfying
-[
+analytic scalar germ $w$ satisfying
+$$
   w=M+Ct\left(\frac{A}{1-B(w-M)}+w+tw\right).
-]
+$$
 It comes from the analytic quadratic root with the prescribed value
-(w(0)=M). Its derivatives are nonnegative and bounded by
-(K D^n n!). On the smaller ball the cutoff is one, so the
+$w(0)=M$. Its derivatives are nonnegative and bounded by
+$K D^n n!$. On the smaller ball the cutoff is one, so the
 usual Taylor remainder along line segments proves convergence of the
 actual Taylor multilinear series to the solution.
 

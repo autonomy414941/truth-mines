@@ -211,14 +211,14 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
       funext t
       rw [Pi.add_apply]
     rw [hh]
-    exact iteratedDeriv_add h1' h2' 
+    exact iteratedDeriv_add h1' h2'
   have h123 : iteratedDeriv (n+1) (fun t=>t*g t+t*w t+t^2*w t) 0 =
       iteratedDeriv (n+1) (fun t=>t*g t+t*w t) 0+iteratedDeriv (n+1) (fun t=>t^2*w t) 0 := by
     have hh : (fun t=>t*g t+t*w t+t^2*w t) = (fun t=>t*g t+t*w t)+(fun t=>t^2*w t) := by
       funext t
       rw [Pi.add_apply]
     rw [hh]
-    exact iteratedDeriv_add h12' h3' 
+    exact iteratedDeriv_add h12' h3'
   rw [h123,h12]
   rw [iteratedDeriv_linear_mul hg,iteratedDeriv_linear_mul hw,iteratedDeriv_quadratic_mul hw]
   dsimp [g]
