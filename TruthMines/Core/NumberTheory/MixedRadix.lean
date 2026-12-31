@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
@@ -73,23 +74,17 @@ section FixedBase
 
 variable {a k c y : ℕ}
 
-private lemma radix_digits (ha : 0 < a) (hy : y < a ^ k) :
-    ∃ x : Fin k → Fin a, ∑ i, a ^ i.val * (x i).val = y := by
-  induction k generalizing y with
-  | zero =>
-    rw [pow_zero] at hy
-    exact ⟨Fin.elim0, by simp; omega⟩
-  | succ k ih =>
-    rw [pow_succ'] at hy
-    obtain ⟨x, hx⟩ := ih (Nat.div_lt_of_lt_mul hy)
-    refine ⟨Fin.cons (⟨y % a, Nat.mod_lt _ ha⟩ : Fin a) x, ?_⟩
-    rw [Fin.sum_univ_succ]
-    simp only [Fin.cons_zero, Fin.val_zero, pow_zero, one_mul, Fin.cons_succ, Fin.val_succ,
-      pow_succ', mul_assoc, ← mul_sum, hx, Nat.mod_add_div]
-
+/-- Split an integer below the block size into the leading quotient and
+a fixed-length radix expansion, using Mathlib's digit-vector equivalence. -/
 lemma radix_block (ha : 0 < a) (hy : y < a ^ k * c) :
     ∃ (j : Fin c) (x : Fin k → Fin a), a ^ k * j.val + (∑ i, a ^ i.val * (x i).val) = y := by
-  obtain ⟨x, hx⟩ := radix_digits (k := k) ha (Nat.mod_lt y (pow_pos ha _))
+  let b : Fin (a ^ k) := ⟨y % a ^ k, Nat.mod_lt y (pow_pos ha _)⟩
+  let x := (finFunctionFinEquiv (m := a) (n := k)).symm b
+  have he : (finFunctionFinEquiv x : ℕ) = b.val :=
+    congrArg Fin.val ((finFunctionFinEquiv (m := a) (n := k)).apply_symm_apply b)
+  have hx : ∑ i, a ^ i.val * (x i).val = y % a ^ k := by
+    rw [finFunctionFinEquiv_apply] at he
+    simpa only [b, mul_comm] using he
   exact ⟨⟨y / a ^ k, Nat.div_lt_of_lt_mul hy⟩, x, by
     rw [hx, add_comm]; exact Nat.mod_add_div ..⟩
 
