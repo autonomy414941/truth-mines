@@ -28,8 +28,9 @@ distributed impossibility theorem or a new operational protocol model.
 
 Current consumers:
 [SetAgreement](../../../Results/SetAgreement/README.md),
-[ReadableSwap](../../../Results/ReadableSwap/README.md), and
-[Interference](../../../Results/Interference/README.md). All use the same
+[ReadableSwap](../../../Results/ReadableSwap/README.md),
+[Interference](../../../Results/Interference/README.md), and its downstream
+[ReadNext](../../../Results/ReadNext/README.md). All use the same
 product-box parity and chain calculus. The first two use the same
 priority-ordered write-cell machinery and cone/ring evaluation.
 Interference uses a different event-batch cell complex, sharing the
