@@ -19,7 +19,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.CriticalFourierDisk
 open scoped ContDiff
@@ -28,7 +28,7 @@ variable {d n k : ℕ} {a s t u x y r L B R : ℝ} {e : Space d}
 variable [NeZero d] {μ ν : Measure (Disk d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
   {u v : Orth d → ℝ} {M N H b K : ℝ} {f : Test d}
 
-def squareOrder (d : ℕ) := 1 + FourierTransport.loss d
+def squareOrder (d : ℕ) := 1 + TruthMines.Core.Analysis.FourierTransport.loss d
 
 lemma rescale_uniform (d : ℕ) [NeZero d] (t : ℝ) (B H U : ℝ) :
     B * (11*(1/t))^(d-1) * H * (2/(1*t)) * U =
@@ -42,7 +42,7 @@ lemma rescale_square (d : ℕ) (ht : 0 < t) (hH : 0 ≤ H) (C V : ℝ) :
     C * (2/(1*t)) * √((2/t)^d * (H^2 * b)) * V =
       (C * (2:ℝ)^squareOrder d) * H * (V / t^squareOrder d * √b) := by
   have he : ((2/t)^loss d)^2 = (2/t)^d := by
-    rw [← Real.rpow_mul_natCast (by positivity),FourierTransport.loss]
+    rw [← Real.rpow_mul_natCast (by positivity),TruthMines.Core.Analysis.FourierTransport.loss]
     push_cast
     rw [div_mul_cancel₀ _ (by norm_num),Real.rpow_natCast]
   rw [← he,Real.sqrt_mul (by positivity),Real.sqrt_sq (by positivity),

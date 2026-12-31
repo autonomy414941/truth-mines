@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexGroupLaw
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortHomothety
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.GenusOne
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 
 /-! # Scaled complex elliptic parametrization
@@ -28,7 +28,7 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 local notation "periodLattice" => (fun (a : ℝ) (b : ℂ) =>
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (a : ℂ) b : Set ℂ))
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (a : ℂ) b : Set ℂ))
 
 /-- Exponential uniformizing coordinate `u(z) = exp(2 π i z / ω₁)`. -/
 def uParam (ω₁ : ℝ) (z : ℂ) : ℂ :=
@@ -109,7 +109,7 @@ theorem ZE_neg {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {z : ℂ
   have hu1 : uParam ω₁ z ≠ 1 := by
     intro h1
     apply hz
-    apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    apply (TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr
     refine ⟨0, ?_⟩
     change (cexp (2 * Real.pi * I * (τ : ℂ))) ^ (0 : ℤ) * uParam ω₁ z = 1
@@ -123,7 +123,7 @@ theorem XE_add_period {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
   have hq0 : q ≠ 0 := Complex.exp_ne_zero _
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  obtain ⟨m, hm⟩ := (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+  obtain ⟨m, hm⟩ := (TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mp hw
   have huw : uParam ω₁ w = q ^ (-m) := by
     rw [_root_.zpow_neg]
@@ -140,7 +140,7 @@ theorem YE_add_period {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
   have hq0 : q ≠ 0 := Complex.exp_ne_zero _
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  obtain ⟨m, hm⟩ := (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+  obtain ⟨m, hm⟩ := (TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mp hw
   have huw : uParam ω₁ w = q ^ (-m) := by
     rw [_root_.zpow_neg]
@@ -163,7 +163,7 @@ theorem YE_sq_eq_cubic {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) 
   have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   have hu_not_pow : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-    hz ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    hz ((TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
   have hcub := complex_tateShortY_sq_eq_cubic hq0 hq1 (uParam_ne_zero ω₁ z) hu_not_pow
   unfold XE YE
@@ -198,7 +198,7 @@ theorem ellipticParamPoint_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : 
   unfold ellipticParamPoint
   dsimp only
   rw [AddEquiv.map_eq_zero_iff, complexTateShortPoint_eq_zero_iff]
-  exact (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+  exact (TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
     (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).symm
 
 theorem ellipticParamPoint_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
@@ -223,7 +223,7 @@ theorem ellipticParamPoint_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : U
   unfold ellipticParamPoint
   dsimp only
   have hu : ∀ m : ℤ, (cexp (2 * Real.pi * I * (τ : ℂ))) ^ m * ((uParamUnit ω₁ z : ℂˣ) : ℂ) ≠ 1 :=
-    fun m hm ↦ hz ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    fun m hm ↦ hz ((TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
   rw [complexTateShortPoint_of_not_pow _ _ hu]
   simp [shortHomothetyEquiv, affineCurveEqPointEquiv, variableChangePointEquiv,
@@ -247,7 +247,7 @@ def ellipticParamAddHom {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
     (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) :
     ℂ →+ (shortWeierstrassCurve A B).toAffine.Point where
   toFun := ellipticParamPoint hω₁ τ hA hB
-  map_zero' := (ellipticParamPoint_eq_zero_iff hω₁ τ hA hB 0).mpr ((TruthMines.Core.Geometry.Hodge.pairPeriodLattice _ _).zero_mem)
+  map_zero' := (ellipticParamPoint_eq_zero_iff hω₁ τ hA hB 0).mpr ((TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice _ _).zero_mem)
   map_add' := ellipticParamPoint_add hω₁ τ hA hB
 
 theorem ellipticParamPoint_nsmul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
@@ -274,7 +274,7 @@ theorem hasDerivAt_ZE_and_XE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfP
   set u := uParam ω₁ z
   have hu0 : u ≠ 0 := uParam_ne_zero ω₁ z
   have hu_not_pow : ∀ m : ℤ, q ^ m * u ≠ 1 := fun m hm ↦
-    hz ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    hz ((TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
   obtain ⟨δ, M, hδ_pos, _, hM_pos, happrox⟩ :=
     complex_tateZeta_and_tateShortX_mul_one_add_approx hq1 hu0 hu_not_pow
@@ -438,7 +438,7 @@ theorem differentiableOn_YE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPl
     DifferentiableOn ℂ (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))))
       (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ := by
   set U := (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ
-  have hU_open : IsOpen U := (TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice
+  have hU_open : IsOpen U := (TruthMines.Core.AlgebraicGeometry.Hodge.isClosed_pairPeriodLattice
       (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ).isOpen_compl
   have hder : DifferentiableOn ℂ (deriv (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))))) U :=
     (differentiableOn_XE hω₁ τ).deriv hU_open
@@ -458,12 +458,12 @@ theorem hasDerivAt_YE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {
   have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   have hu : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-    hz ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    hz ((TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
   have hu2 : ∀ m : ℤ, q ^ m * (uParam ω₁ z * uParam ω₁ z) ≠ 1 := by
     intro m hm
     apply h2z
-    apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    apply (TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
       (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (2 * z)).mpr
     refine ⟨m, ?_⟩
     change q ^ m * uParam ω₁ (2 * z) = 1
@@ -473,7 +473,7 @@ theorem hasDerivAt_YE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {
   have hYE_ne0 : YE ω₁ q z ≠ 0 :=
     mul_ne_zero (pow_ne_zero 3 (scaleLam_ne_zero hω₁)) hy_s_ne0
   have hU_open : IsOpen (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ :=
-    (TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice
+    (TruthMines.Core.AlgebraicGeometry.Hodge.isClosed_pairPeriodLattice
       (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ).isOpen_compl
   have hdY : DifferentiableAt ℂ (YE ω₁ q) z :=
     (differentiableOn_YE hω₁ τ).differentiableAt (hU_open.mem_nhds hz)
@@ -554,7 +554,7 @@ theorem im_XE_and_YE_ofReal {ω₁ q_r : ℝ} (_hω₁ : 0 < ω₁) (hq_abs : |q
 
 /-- The scaled odd coordinate vanishes at every half-period, by parity and periodicity. -/
 theorem YE_eq_zero_of_two_mul_mem_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {w : ℂ} (h2 : 2 * w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))) :
+    {w : ℂ} (h2 : 2 * w ∈ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))) :
     YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w = 0 := by
   let q := cexp (2 * Real.pi * I * (τ : ℂ))
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ

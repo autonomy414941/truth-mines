@@ -7,7 +7,7 @@ public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
-public import TruthMines.Core.Geometry.Hodge.HKR.DenseModuleSite
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.DenseModuleSite
 /-!
 # Grothendieck categories on an essentially small ringed site
 
@@ -75,10 +75,10 @@ theorem denseSmallModuleGrothendieck {C E : Type v} [Category.{u} C] [Category.{
     [EssentiallySmall.{u} C] [HasSheafify K Ab.{u}] [K.WEqualsLocallyBijective Ab.{u}]
     [HasSheafify L Ab.{u}] [L.WEqualsLocallyBijective Ab.{u}] (T : Sheaf L RingCat.{u}) :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} T) := by
-  let e := TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.denseModuleSheafEquiv
+  let e := TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.denseModuleSheafEquiv
     (J := K) G T
   letI : IsGrothendieckAbelian.{u} (SheafOfModules.{u}
-      (TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.smallRing
+      (TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.smallRing
         (J := K) G T)) := ringedSiteModuleGrothendieck _
   exact IsGrothendieckAbelian.of_equivalence e
 

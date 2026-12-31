@@ -10,7 +10,7 @@ The Cartier divisor of a rational section of a rank-one locally free scheme modu
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Order
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable section
 universe u

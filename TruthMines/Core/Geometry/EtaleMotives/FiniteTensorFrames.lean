@@ -11,7 +11,7 @@ The chart product therefore satisfies descent and identifies with the restrictio
 of the sheafified tensor, including either rank zero. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry Opposite
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 open scoped MonoidalCategory
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 universe u

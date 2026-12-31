@@ -75,7 +75,7 @@ moment by one smooth function.
 * [Projected](../Zolotarev/Projection.lean) bounds the absolute expectation
   gap for every scalar smooth test with derivative bound $L$ by $LD$,
   including $L=0$. This is the homogeneous form of the unit-test bound.
-  The two spectral hypotheses are [Uniform and Angular](../FourierTransport/Order.lean).
+  The two spectral hypotheses are [Uniform and Angular](../../Core/Analysis/TransportDual/Fourier/Basic.lean).
   `Projected.uniform` and `Uniform.angular` give the implications.
   Angular averaging uses Haar rotations of a fixed frequency vector.
 * [Recovers](Recovery.lean) bounds every coordinate test and supplies an

@@ -17,9 +17,9 @@ namespace TruthMines.Results.WeakSemiregularityObstruction
 open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Bundle Set Filter Complex
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
 open scoped Manifold ContDiff ComplexConjugate Topology Matrix
 
 noncomputable section

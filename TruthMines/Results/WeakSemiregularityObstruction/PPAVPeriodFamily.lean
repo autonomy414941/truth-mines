@@ -1,9 +1,9 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.Statement
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Poincare
-public import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Converse
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Poincare
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HodgeCovectorWedge
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
@@ -37,9 +37,9 @@ namespace TruthMines.Results.WeakSemiregularityObstruction
 
 open Complex Set Filter
 open scoped BigOperators ContDiff Manifold Matrix Topology
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
 
 noncomputable section
 

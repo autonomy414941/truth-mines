@@ -15,7 +15,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Bundle FiberBundle Filter IsManifold
 open scoped ContDiff Manifold Topology
 namespace TruthMines.Core.Geometry.Lorentzian
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 variable {X E S M : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace X] [CompleteSpace E]
   [FiniteDimensional ℝ X] [FiniteDimensional ℝ E]

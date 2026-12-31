@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.PPAVPeriodFamily
 import TruthMines.Core.Analysis.MatrixSmoothness.Basic
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbert
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.AppellHumbert
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.BundleChernOperations
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.SpecificLimits.Normed
@@ -45,7 +45,7 @@ open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 noncomputable section
 

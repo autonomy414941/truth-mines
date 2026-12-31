@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.NormalMetricChart
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.SmoothForm
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -21,7 +21,7 @@ open Bundle Filter Set IsManifold
 open scoped Manifold ContDiff BigOperators Topology
 namespace TruthMines.Core.Geometry.Lorentzian
 
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [CompleteSpace E] [FiniteDimensional ℝ E]

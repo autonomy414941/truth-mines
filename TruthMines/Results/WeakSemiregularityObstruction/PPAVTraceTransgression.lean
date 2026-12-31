@@ -1,5 +1,5 @@
 module
-import all TruthMines.Core.Geometry.Hodge.Semiregularity.Nonvanishing
+import all TruthMines.Core.AlgebraicGeometry.Hodge.Semiregularity.Nonvanishing
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVGeneralEndD
 
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeWedge
@@ -9,12 +9,12 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAmbientAtiyah
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVMatrixProducts
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeExtComparison
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceGluing
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceLocal
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernTraceGluing
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernTraceLocal
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernConnectionLocal
 
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
-import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DeRhamAveraging
 
 import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
@@ -22,10 +22,10 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstr
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open Bundle Set Filter Complex TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra Matrix.Norms.Operator
 noncomputable section
 
