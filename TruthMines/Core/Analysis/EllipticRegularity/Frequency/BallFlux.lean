@@ -155,6 +155,8 @@ private theorem partialDeriv_ballCutoff (r s : ℝ) (x : E n) (i : Fin n) :
   have hd := htrans.hasDerivAt.comp_hasFDerivAt x hinner
   have he := (hasFDerivAt_const (1:ℝ) x).sub hd
   unfold partialDeriv ballCutoff
+  change fderiv ℝ ((fun _ : E n => (1:ℝ)) -
+    Real.smoothTransition ∘ fun y => (‖y‖^2-r^2)/(s^2-r^2)) x (stdBasis i) = _
   rw [he.fderiv]
   simp [stdBasis,EuclideanSpace.inner_single_right]
   ring
@@ -174,9 +176,11 @@ theorem cutoff_div_identity {F : E n → E n} (hF : ContDiff ℝ 1 F) (r s : ℝ
   have hp (i : Fin n) : partialDeriv i (fun y => (ballCutoff r s y • F y) i) x =
       ballCutoff r s x * partialDeriv i (fun y => F y i) x -
         (2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*(x i*F x i) := by
-    change partialDeriv i (fun y => ballCutoff r s y * (EuclideanSpace.proj (𝕜:=ℝ) i) (F y)) x = _
+    have hcom : DifferentiableAt ℝ (fun y => F y i) x :=
+      (EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt.comp x (hF.differentiable (by simp) x)
+    change partialDeriv i (fun y => ballCutoff r s y * F y i) x = _
     rw [partialDeriv_mul ((ballCutoff_smooth (n:=n) r s).differentiable (by simp) x)
-      ((EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt.comp x (hF.differentiable (by simp) x)),
+      hcom,
       partialDeriv_ballCutoff]
     change -(2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*x i*F x i +
       ballCutoff r s x*partialDeriv i (fun y => F y i) x = _
@@ -251,7 +255,7 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
       t^(n-1)*sphereIntegral left t = shellCutoff r s t * sphereSurfaceIntegral (coordDiv F) t := by
     unfold sphereIntegral sphereSurfaceIntegral left C
     have he : (fun w : UnitSphere n => ballCutoff r s (t • (w:E n)) *
-        coordDiv F (t • (w:E n))) = fun w => shellCutoff r s t * coordDiv F (t • (w:E n)) := by
+        coordDiv F (t • (w:E n))) = fun w : UnitSphere n => shellCutoff r s t * coordDiv F (t • (w:E n)) := by
       funext w
       rw [ballCutoff_eq_radial,norm_smul,Real.norm_eq_abs,abs_of_pos ht]
       simp
@@ -263,7 +267,7 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
     have he : (fun w : UnitSphere n =>
         (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖t • (w:E n)‖^2-r^2)/(s^2-r^2)) *
           ∑ i : Fin n, (t • (w:E n)) i * F (t • (w:E n)) i) =
-      fun w => ((2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))) *
+      fun w : UnitSphere n => ((2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))) *
         ∑ i : Fin n, F (t • (w:E n)) i * w.val i := by
       funext w
       rw [norm_smul,Real.norm_eq_abs,abs_of_pos ht]
@@ -273,10 +277,19 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
     rw [he,integral_const_mul]
     ring
   rw [setIntegral_congr_fun measurableSet_Ioi hl,setIntegral_congr_fun measurableSet_Ioi hr'] at heq
-  rw [← setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
-    (fun t ht => by rw [shellCutoff_zero_of_ge hr.le hrs (by simpa [mem_Ioi,mem_Ioc] using ht.2),zero_mul]),
-    ← setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
-    (fun t ht => by rw [shellWeight_zero_of_gt hr.le hrs (by simpa [mem_Ioi,mem_Ioc] using ht.2),zero_mul])] at heq
+  have hleft : (∫ t in Ioi (0:ℝ), shellCutoff r s t*sphereSurfaceIntegral (coordDiv F) t) =
+      ∫ t in Ioc (0:ℝ) s, shellCutoff r s t*sphereSurfaceIntegral (coordDiv F) t := by
+    apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
+    intro t ht
+    have hst : s < t := lt_of_not_ge (fun h => ht.2 ⟨ht.1,h⟩)
+    rw [shellCutoff_zero_of_ge hr.le hrs hst.le,zero_mul]
+  have hright : (∫ t in Ioi (0:ℝ), shellWeight r s t*sphereFlux F t) =
+      ∫ t in Ioc (0:ℝ) s, shellWeight r s t*sphereFlux F t := by
+    apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
+    intro t ht
+    have hst : s < t := lt_of_not_ge (fun h => ht.2 ⟨ht.1,h⟩)
+    rw [shellWeight_zero_of_gt hr.le hrs hst,zero_mul]
+  rw [hleft,hright] at heq
   simpa [intervalIntegral.integral_of_le (hr.trans hrs).le] using heq
 
 /-- Continuity of the physical flux as the radius varies. -/
@@ -334,7 +347,11 @@ theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff 
       show P 0=0 by simp [P],mul_zero,sub_zero,
       intervalIntegral.integral_add hgi hfi,intervalIntegral.integral_neg] at hi
     simp_rw [mul_sub]
-    rw [intervalIntegral.integral_sub (hgc.intervalIntegrable _ _) (hqc.intervalIntegrable _ _)]
+    have hpi : IntervalIntegrable (fun t => shellWeight r s t*P t) volume 0 s :=
+      hgc.intervalIntegrable _ _
+    have hqi : IntervalIntegrable (fun t => shellWeight r s t*Q t) volume 0 s :=
+      hqc.intervalIntegrable _ _
+    rw [intervalIntegral.integral_sub hpi hqi]
     linarith
   by_contra hne
   let J (t : ℝ) := P t-Q t
