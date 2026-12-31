@@ -407,13 +407,15 @@
     ],
     "ursell4_conformal_per_dim": "231361/3417187500"
   },
-  "claim17_tree49_ct_haar_and_coupled_shooting": {
+  "claim17_orthogonal64_ct_haar_and_coupled_shooting": {
+    "alpha_gf": "7",
     "bernoulli_haar_coeffs_expected": [
       "-1/24",
       "-1/2880",
       "-1/181440",
       "-1/9676800"
     ],
+    "beta_star_dim_mult": 4,
     "coupled_eps_ball_cap": "1/40",
     "coupled_fb_coeff": "1/2",
     "coupled_jet_coeff": "1/16",
@@ -422,6 +424,8 @@
       64,
       256
     ],
+    "d0_gershgorin_row_max": "16",
+    "d0_op_cap": "4",
     "df_gershgorin_row_max": "24",
     "df_op_cap": "5",
     "kappas_checked": [
@@ -429,7 +433,7 @@
       "1552/93",
       "17"
     ],
-    "l1_green_gain_ratio_min": "26",
+    "l1_green_gain_ratio_min": "18/5",
     "lie_groups_18": [
       {
         "dim": 3,
@@ -522,9 +526,63 @@
         "name": "E8"
       }
     ],
-    "mu_inf_tree49": "1/104",
+    "mu_inf_orth64": "1/180",
     "mu_l1_old_64": "1/500",
-    "mu_l1_tree49": "1/220",
+    "mu_l1_orth64": "1/360",
+    "oblique_tree49_pi4_rayleigh_cap": "1/5",
+    "oblique_tree49_pi4_rayleigh_exact": "65843/415744",
+    "oblique_tree49_pi4_vector": [
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      3,
+      0,
+      3,
+      0,
+      0,
+      1,
+      3,
+      0,
+      1,
+      4,
+      1,
+      1,
+      1,
+      -1,
+      -2,
+      1,
+      0,
+      -3,
+      -2,
+      1,
+      -3,
+      -2,
+      1,
+      -4,
+      -4,
+      -2,
+      -4,
+      -3,
+      -5,
+      1,
+      -5,
+      -3,
+      -5,
+      -6,
+      -3,
+      -6,
+      -6,
+      -7
+    ],
+    "orth64_pi4_same_vec_rayleigh_exact": "22910259/415744",
     "perturbation_cap": "3/4",
     "qf_gershgorin_row_max": "127163/49152",
     "qf_op_cap": "13/8",
@@ -670,6 +728,419 @@
     "star_l1_contraction_cap": "110592/22665187",
     "star_top_multiplier_floor": "283/48",
     "weight_denom": 6144
+  },
+  "claim20_laurent_moment_bernstein_resolvent_kato_and_betastar": {
+    "avg49_bernstein_coeffs": [
+      "4334017/5000000",
+      "-1433477/10000000",
+      "66673/10000000"
+    ],
+    "avg49_fluc_cap": "21/100",
+    "beta_star_dim_mult_lowered": 4,
+    "crude_uniform_floor_sunset": "784/25",
+    "curved_neumann_factor": "36/25",
+    "curved_sunset_cap": "13/2",
+    "flat_knots_68": [
+      "3/2",
+      "2",
+      "3",
+      "4",
+      "6",
+      "8",
+      "10",
+      "13",
+      "16",
+      "20",
+      "26",
+      "34",
+      "44",
+      "56",
+      "68"
+    ],
+    "flat_sunset_bernstein_coeffs": [
+      "3039443/5000000",
+      "-1175673/10000000",
+      "7223/1250000"
+    ],
+    "flat_sunset_cap": "9/2",
+    "kato_frustrated_gap_floor": "7/20",
+    "kato_trivial_gap_floor": "3/14",
+    "kp_ball_cap_lowered": "1/20",
+    "lie_groups_18": [
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SU2"
+      },
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SO3"
+      },
+      {
+        "dim": 8,
+        "h_dual": 3,
+        "name": "SU3"
+      },
+      {
+        "dim": 10,
+        "h_dual": 3,
+        "name": "Sp4"
+      },
+      {
+        "dim": 14,
+        "h_dual": 4,
+        "name": "G2"
+      },
+      {
+        "dim": 15,
+        "h_dual": 4,
+        "name": "SU4"
+      },
+      {
+        "dim": 21,
+        "h_dual": 4,
+        "name": "Sp6"
+      },
+      {
+        "dim": 21,
+        "h_dual": 5,
+        "name": "SO7"
+      },
+      {
+        "dim": 24,
+        "h_dual": 5,
+        "name": "SU5"
+      },
+      {
+        "dim": 36,
+        "h_dual": 5,
+        "name": "Sp8"
+      },
+      {
+        "dim": 28,
+        "h_dual": 6,
+        "name": "SO8"
+      },
+      {
+        "dim": 36,
+        "h_dual": 7,
+        "name": "SO9"
+      },
+      {
+        "dim": 45,
+        "h_dual": 8,
+        "name": "SO10"
+      },
+      {
+        "dim": 52,
+        "h_dual": 9,
+        "name": "F4"
+      },
+      {
+        "dim": 66,
+        "h_dual": 10,
+        "name": "SO12"
+      },
+      {
+        "dim": 78,
+        "h_dual": 12,
+        "name": "E6"
+      },
+      {
+        "dim": 133,
+        "h_dual": 18,
+        "name": "E7"
+      },
+      {
+        "dim": 248,
+        "h_dual": 30,
+        "name": "E8"
+      }
+    ],
+    "link_knots_112": [
+      "3/2",
+      "2",
+      "3",
+      "5",
+      "8",
+      "12",
+      "18",
+      "26",
+      "38",
+      "54",
+      "78",
+      "112"
+    ],
+    "link_var_bernstein_coeffs": [
+      "1745397/2500000",
+      "-211657/10000000",
+      "1659/10000000"
+    ],
+    "link_var_cap": "23/50",
+    "m0_exact": "49",
+    "m1_exact": "20034839/49152",
+    "m2_exact": "100871340865753/25769803776",
+    "pythagorean_cos": "3/5",
+    "pythagorean_sin": "4/5",
+    "scale_q_int": 6144
+  },
+  "claim21_continuous_allspin_genus1_tubes_and_holder_kp": {
+    "bessel_spin_cutoff": 16,
+    "box_scales_r": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "kp_allpolymer_betas": [
+      "1/100",
+      "1/50",
+      "1/40"
+    ],
+    "kp_l6_beats_linf_witness_beta": "1/40",
+    "kp_size_weight": "1/22",
+    "plaquette_conflict_degree": 21,
+    "schatten_threshold": "4569/1000000",
+    "winding_tube_64_beta12_cap": "11/1000000",
+    "winding_tube_ladder": [
+      {
+        "beta": "3/2",
+        "passing_boxes": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "beta": "12/5",
+        "passing_boxes": [
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "beta": "5",
+        "passing_boxes": [
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "beta": "8",
+        "passing_boxes": [
+          32,
+          64
+        ]
+      },
+      {
+        "beta": "12",
+        "passing_boxes": [
+          64
+        ]
+      }
+    ]
+  },
+  "claim22_sameseq_continuum_sync_and_quotient_bundles": {
+    "beta_star_dim_mult": 4,
+    "box_ell0": 64,
+    "lie_groups_18": [
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SU2"
+      },
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SO3"
+      },
+      {
+        "dim": 8,
+        "h_dual": 3,
+        "name": "SU3"
+      },
+      {
+        "dim": 10,
+        "h_dual": 3,
+        "name": "Sp4"
+      },
+      {
+        "dim": 14,
+        "h_dual": 4,
+        "name": "G2"
+      },
+      {
+        "dim": 15,
+        "h_dual": 4,
+        "name": "SU4"
+      },
+      {
+        "dim": 21,
+        "h_dual": 4,
+        "name": "Sp6"
+      },
+      {
+        "dim": 21,
+        "h_dual": 5,
+        "name": "SO7"
+      },
+      {
+        "dim": 24,
+        "h_dual": 5,
+        "name": "SU5"
+      },
+      {
+        "dim": 36,
+        "h_dual": 5,
+        "name": "Sp8"
+      },
+      {
+        "dim": 28,
+        "h_dual": 6,
+        "name": "SO8"
+      },
+      {
+        "dim": 36,
+        "h_dual": 7,
+        "name": "SO9"
+      },
+      {
+        "dim": 45,
+        "h_dual": 8,
+        "name": "SO10"
+      },
+      {
+        "dim": 52,
+        "h_dual": 9,
+        "name": "F4"
+      },
+      {
+        "dim": 66,
+        "h_dual": 10,
+        "name": "SO12"
+      },
+      {
+        "dim": 78,
+        "h_dual": 12,
+        "name": "E6"
+      },
+      {
+        "dim": 133,
+        "h_dual": 18,
+        "name": "E7"
+      },
+      {
+        "dim": 248,
+        "h_dual": 30,
+        "name": "E8"
+      }
+    ],
+    "meff_floor": "1/10",
+    "o4_defect_prefactor": "288/625",
+    "physical_scale_r_star": "1",
+    "quotient_classifications": [
+      {
+        "cartan_matrix": [
+          [
+            2
+          ]
+        ],
+        "center_generators_coweight_indices": [
+          0
+        ],
+        "center_moduli": [
+          2
+        ],
+        "expected_fractional_bundles": 28,
+        "expected_integer_bundles": 36,
+        "name": "SO3",
+        "total_bundles": 64
+      },
+      {
+        "cartan_matrix": [
+          [
+            2,
+            -1
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "center_generators_coweight_indices": [
+          0
+        ],
+        "center_moduli": [
+          3
+        ],
+        "expected_fractional_bundles": 468,
+        "expected_integer_bundles": 261,
+        "name": "PSU3",
+        "total_bundles": 729
+      },
+      {
+        "cartan_matrix": [
+          [
+            2,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            2,
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            2,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            2
+          ]
+        ],
+        "center_generators_coweight_indices": [
+          2,
+          3
+        ],
+        "center_moduli": [
+          2,
+          2
+        ],
+        "expected_fractional_bundles": 2016,
+        "expected_integer_bundles": 2080,
+        "name": "PSO8",
+        "total_bundles": 4096
+      }
+    ],
+    "sync_horizons": [
+      16,
+      64,
+      256
+    ],
+    "twotime_window": {
+      "C0": "2",
+      "E_max": "6",
+      "c1": "1/5",
+      "delta": "1/10",
+      "min_weight_floor": "1/8",
+      "t0": "1/4",
+      "t1": "1"
+    },
+    "ursell4_per_dim": "231361/3417187500"
   },
   "claim2_twoloop_rg_transport": {
     "jacobian_ceiling": "6/5",
