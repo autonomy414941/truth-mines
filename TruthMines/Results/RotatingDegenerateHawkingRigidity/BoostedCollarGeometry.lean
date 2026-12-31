@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.MixedTensorPullback4
-import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
+public import TruthMines.Core.Geometry.Lorentzian.CoordinatePartialJets
 
 /-!
 # Step 4D: Universal Boosted Collar Curvature, Connection, and Null-Generator Bounds
@@ -68,46 +68,37 @@ def iterPderiv4 : List (Fin 4) → (Vec4 → ℝ) → Vec4 → ℝ
 @[simp] lemma iterPderiv4_cons (μ : Fin 4) (α : List (Fin 4)) (f : Vec4 → ℝ) :
     iterPderiv4 (μ :: α) f = pderiv4 μ (iterPderiv4 α f) := rfl
 
+/-- Exact compatibility of the retained published word-derivative definition
+with the shared coordinate jet. -/
+lemma iterPderiv4_eq_core (L : List (Fin 4)) (f : Vec4 → ℝ) :
+    iterPderiv4 L f = Coordinate.iterPartialAlong basisVec4 L f := by
+  induction L with
+  | nil => rfl
+  | cons i L ih =>
+    rw [iterPderiv4, Coordinate.iterPartialAlong_cons, ih]
+    rfl
+
 lemma iterPderiv4_append (α β : List (Fin 4)) (f : Vec4 → ℝ) :
     iterPderiv4 (α ++ β) f = iterPderiv4 α (iterPderiv4 β f) := by
-  induction α with
-  | nil => rfl
-  | cons μ α ih => simp [ih]
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_append basisVec4 α β f
 
 lemma contDiffOn_iterPderiv4 {V : Set Vec4} (hOpen : IsOpen V)
     {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V) (α : List (Fin 4)) :
     ContDiffOn ℝ (⊤ : ℕ∞) (iterPderiv4 α f) V := by
-  induction α with
-  | nil => exact hf
-  | cons μ α ih => exact contDiffOn_pderiv4_of_isOpen hOpen ih μ
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.contDiffOn_iterPartialAlong basisVec4 hOpen hf α
 
 lemma iterPderiv4_congr_nhds (α : List (Fin 4)) {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
     (h : f₁ =ᶠ[nhds z] f₂) :
     iterPderiv4 α f₁ z = iterPderiv4 α f₂ z := by
-  induction α generalizing z with
-  | nil => exact h.self_of_nhds
-  | cons μ α ih =>
-      have hev : iterPderiv4 α f₁ =ᶠ[nhds z] iterPderiv4 α f₂ := by
-        rcases eventually_nhds_iff.mp h with ⟨W, hW_eq, hOpenW, hzW⟩
-        exact eventually_nhds_iff.mpr ⟨W, fun w hw => ih (eventually_nhds_iff.mpr ⟨W, hW_eq, hOpenW, hw⟩),
-          hOpenW, hzW⟩
-      unfold iterPderiv4 pderiv4
-      rw [hev.fderiv_eq]
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_congr_nhds basisVec4 α h
 
 lemma iterPderiv4_const (α : List (Fin 4)) (c : ℝ) (z : Vec4) :
     iterPderiv4 α (fun _ => c) z = if α = [] then c else 0 := by
-  induction α generalizing z with
-  | nil => simp
-  | cons μ α ih =>
-      cases α with
-      | nil =>
-          simp only [iterPderiv4, reduceCtorEq, ↓reduceIte, pderiv4]
-          simp
-      | cons ν β =>
-          have hfn : iterPderiv4 (ν :: β) (fun _ => c) = fun _ => (0 : ℝ) := by
-            ext w; simpa using ih w
-          simp only [iterPderiv4_cons, hfn, reduceCtorEq, ↓reduceIte, pderiv4]
-          simp
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_const basisVec4 α c z
 
 lemma pderiv4_add_of_contDiffOn {V : Set Vec4} (hOpen : IsOpen V)
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (hf₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V)
@@ -123,70 +114,36 @@ lemma iterPderiv4_add {V : Set Vec4} (hOpen : IsOpen V)
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (hf₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V)
     (α : List (Fin 4)) {z : Vec4} (hz : z ∈ V) :
     iterPderiv4 α (fun w => f₁ w + f₂ w) z = iterPderiv4 α f₁ z + iterPderiv4 α f₂ z := by
-  induction α generalizing z with
-  | nil => rfl
-  | cons μ α ih =>
-      have hev : iterPderiv4 α (fun w => f₁ w + f₂ w) =ᶠ[nhds z]
-          fun w => iterPderiv4 α f₁ w + iterPderiv4 α f₂ w := by
-        filter_upwards [hOpen.mem_nhds hz] with w hw using ih hw
-      simp only [iterPderiv4_cons]
-      have hcongr : pderiv4 μ (iterPderiv4 α (fun w => f₁ w + f₂ w)) z =
-          pderiv4 μ (fun w => iterPderiv4 α f₁ w + iterPderiv4 α f₂ w) z := by
-        unfold pderiv4; rw [hev.fderiv_eq]
-      rw [hcongr]
-      exact pderiv4_add_of_contDiffOn hOpen (contDiffOn_iterPderiv4 hOpen hf₁ α)
-        (contDiffOn_iterPderiv4 hOpen hf₂ α) hz μ
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_add basisVec4 hOpen hf₁ hf₂ α hz
 
 lemma iterPderiv4_const_mul {V : Set Vec4} (hOpen : IsOpen V) (c : ℝ)
     {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
     (α : List (Fin 4)) {z : Vec4} (hz : z ∈ V) :
     iterPderiv4 α (fun w => c * f w) z = c * iterPderiv4 α f z := by
-  induction α generalizing z with
-  | nil => rfl
-  | cons μ α ih =>
-      have hev : iterPderiv4 α (fun w => c * f w) =ᶠ[nhds z]
-          fun w => c * iterPderiv4 α f w := by
-        filter_upwards [hOpen.mem_nhds hz] with w hw using ih hw
-      simp only [iterPderiv4_cons]
-      have hcongr : pderiv4 μ (iterPderiv4 α (fun w => c * f w)) z =
-          pderiv4 μ (fun w => c * iterPderiv4 α f w) z := by
-        unfold pderiv4; rw [hev.fderiv_eq]
-      rw [hcongr]
-      exact pderiv4_const_mul c
-        (((contDiffOn_iterPderiv4 hOpen hf α).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)) μ
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_const_mul basisVec4 hOpen c hf α hz
 
 lemma iterPderiv4_neg {V : Set Vec4} (hOpen : IsOpen V)
     {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
     (α : List (Fin 4)) {z : Vec4} (hz : z ∈ V) :
     iterPderiv4 α (fun w => -f w) z = -iterPderiv4 α f z := by
-  have hrew : (fun w => -f w) = fun w => (-1 : ℝ) * f w := by ext w; ring
-  rw [hrew, iterPderiv4_const_mul hOpen (-1) hf α hz]; ring
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_neg basisVec4 hOpen hf α hz
 
 lemma iterPderiv4_sub {V : Set Vec4} (hOpen : IsOpen V)
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (hf₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V)
     (α : List (Fin 4)) {z : Vec4} (hz : z ∈ V) :
     iterPderiv4 α (fun w => f₁ w - f₂ w) z = iterPderiv4 α f₁ z - iterPderiv4 α f₂ z := by
-  have hrew : (fun w => f₁ w - f₂ w) = fun w => f₁ w + (-f₂ w) := by ext w; ring
-  rw [hrew, iterPderiv4_add hOpen hf₁ hf₂.neg α hz, iterPderiv4_neg hOpen hf₂ α hz]; ring
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_sub basisVec4 hOpen hf₁ hf₂ α hz
 
 lemma iterPderiv4_sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
     {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ s, ContDiffOn ℝ (⊤ : ℕ∞) (f i) V)
     (α : List (Fin 4)) {z : Vec4} (hz : z ∈ V) :
     iterPderiv4 α (fun w => ∑ i ∈ s, f i w) z = ∑ i ∈ s, iterPderiv4 α (f i) z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simp only [Finset.sum_empty]
-      rw [iterPderiv4_const]
-      split_ifs <;> rfl
-  | @insert a s ha ih =>
-      have hrew : (fun w => ∑ i ∈ insert a s, f i w) =
-          fun w => f a w + ∑ i ∈ s, f i w := by
-        ext w; exact Finset.sum_insert ha
-      rw [hrew, iterPderiv4_add hOpen (hf a (Finset.mem_insert_self a s))
-          (ContDiffOn.sum fun i hi => hf i (Finset.mem_insert_of_mem hi)) α hz,
-          ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)),
-          Finset.sum_insert ha]
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_sum basisVec4 s hOpen hf α hz
 
 /-- Permutation invariance of `iterPderiv4 α f z` for any smooth function `f` on an open set `V`
 (Schwarz's theorem iterated via `List.Perm`). -/
@@ -194,19 +151,9 @@ lemma iterPderiv4_perm {V : Set Vec4} (hOpen : IsOpen V)
     {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
     {α β : List (Fin 4)} (hperm : α.Perm β) :
     EqOn (iterPderiv4 α f) (iterPderiv4 β f) V := by
-  induction hperm with
-  | nil => exact fun _ _ => rfl
-  | @cons μ l₁ l₂ _ ih =>
-      intro z hz
-      have hev : iterPderiv4 l₁ f =ᶠ[nhds z] iterPderiv4 l₂ f := by
-        filter_upwards [hOpen.mem_nhds hz] with w hw using ih hw
-      simp only [iterPderiv4_cons, pderiv4]
-      rw [hev.fderiv_eq]
-  | swap μ ν l =>
-      intro z hz
-      exact pderiv4_comm_of_contDiffOn hOpen (contDiffOn_iterPderiv4 hOpen hf l) hz ν μ
-  | trans _ _ ih₁ ih₂ =>
-      exact fun z hz => (ih₁ hz).trans (ih₂ hz)
+  intro z hz
+  simpa only [iterPderiv4_eq_core] using
+    Coordinate.iterPartialAlong_perm basisVec4 hOpen hf hperm hz
 
 /-- Pointwise Leibniz bound `|iterPderiv4 α (f₁ * f₂) z| ≤ 2 ^ α.length * M₁ * M₂` from bounds on
 all partial derivatives up to order `α.length` at the single point `z ∈ V`. -/
@@ -224,18 +171,8 @@ lemma abs_iterPderiv4_mul_le {V : Set Vec4} (hOpen : IsOpen V)
       have h_eq : iterPderiv4 (μ :: α) (fun w => f₁ w * f₂ w) z =
           iterPderiv4 α (fun w => pderiv4 μ f₁ w * f₂ w) z +
           iterPderiv4 α (fun w => f₁ w * pderiv4 μ f₂ w) z := by
-        have hperm : (μ :: α).Perm (α ++ [μ]) := (List.perm_append_singleton μ α).symm
-        rw [iterPderiv4_perm hOpen (hf₁.mul hf₂) hperm hz, iterPderiv4_append]
-        have hev : iterPderiv4 [μ] (fun w => f₁ w * f₂ w) =ᶠ[nhds z]
-            fun w => pderiv4 μ f₁ w * f₂ w + f₁ w * pderiv4 μ f₂ w := by
-          filter_upwards [hOpen.mem_nhds hz] with w hw
-          have hd₁ : DifferentiableAt ℝ f₁ w := (hf₁.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-          have hd₂ : DifferentiableAt ℝ f₂ w := (hf₂.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-          simpa [iterPderiv4] using pderiv4_mul hd₁ hd₂ μ
-        rw [iterPderiv4_congr_nhds α hev]
-        exact iterPderiv4_add hOpen
-          ((contDiffOn_pderiv4_of_isOpen hOpen hf₁ μ).mul hf₂)
-          (hf₁.mul (contDiffOn_pderiv4_of_isOpen hOpen hf₂ μ)) α hz
+        simpa only [iterPderiv4_eq_core, pderiv4, Coordinate.partialAlong] using
+          Coordinate.iterPartialAlong_cons_mul basisVec4 hOpen μ α hf₁ hf₂ hz
       rw [h_eq]
       have hdf₁ := contDiffOn_pderiv4_of_isOpen hOpen hf₁ μ
       have hdf₂ := contDiffOn_pderiv4_of_isOpen hOpen hf₂ μ
