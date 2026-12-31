@@ -19,13 +19,13 @@ Riemann-orthonormal basis `u` of `(V, R)`, every `1 ≤ k ≤ g`, and every
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set Polynomial
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
 

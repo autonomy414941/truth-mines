@@ -30,7 +30,7 @@ open TruthMines.SlicingSharpness hiding axis
 
 namespace Examples
 
-open TruthMines.FourierTransport.Sharp TruthMines.Core.Probability.ProbabilityMixtures
+open TruthMines.Core.Analysis.FourierTransport.Sharp TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d n p : ℕ}
 

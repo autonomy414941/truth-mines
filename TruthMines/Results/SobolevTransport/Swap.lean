@@ -20,12 +20,12 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
 open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 namespace Examples
 
@@ -71,7 +71,7 @@ lemma orient_density (U : ℕ → Pair d) (N : ℕ) (h : ℝ) (hp : 0 < p)
         (law (fun i => (orient (U i) (e i)).r) p t N) h =
       fun ξ => ‖signed (fun i => signal h (mass p i * t i) i (U i)) e N ξ‖^2 := by
   funext ξ
-  unfold density FourierTransport.residual error law shrink
+  unfold density TruthMines.Core.Analysis.FourierTransport.residual error law shrink
   rw [charFun_map_smul,charFun_map_smul,smul_smul,base_diff _ _ _ hp ht,← factor_sq,
     Finset.smul_sum,signed]
   congr 2

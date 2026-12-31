@@ -12,7 +12,7 @@ Two sheaf adjunctions give the comparison whose effect on sections is
 the tensor of their inverse images. This does not assume flatness. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TensorProduct TopologicalSpace
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.TensorChangeBase
 universe u
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (E F : Y.Modules)

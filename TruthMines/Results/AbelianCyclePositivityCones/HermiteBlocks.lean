@@ -18,13 +18,13 @@ This module develops two foundational tools shared by `HigherCodimStrongNotSym` 
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
 

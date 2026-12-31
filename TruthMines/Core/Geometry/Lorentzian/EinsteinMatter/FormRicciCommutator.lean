@@ -20,7 +20,7 @@ open Bundle Set Filter IsManifold
 open scoped ContDiff Manifold Topology BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian
 
-open TruthMines.Core.Geometry.Hodge SpacelikeMarking CurvatureOperator
+open TruthMines.Core.AlgebraicGeometry.Hodge SpacelikeMarking CurvatureOperator
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)

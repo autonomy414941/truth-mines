@@ -14,7 +14,7 @@ chart. An étale morphism has pure relative dimension zero. We obtain the
 canonical Chow degree from the true residue-field dimension function. -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

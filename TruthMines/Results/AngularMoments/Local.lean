@@ -20,7 +20,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
@@ -39,7 +39,7 @@ lemma local_square (ht : 0 < t) (hR : t ≤ R) (hH : 0 < H)
   have hg := compact_sq (pack (supp hx) hu) (by positivity : 0 < 11*(R/t))
     (L := H) (fun x => by simpa using view_bound hf t x) (fun x hx' => by simp [hx x hx'])
   have he : ((R/t)^loss d)^2 = (R/t)^d := by
-    rw [← Real.rpow_mul_natCast (by positivity),FourierTransport.loss]
+    rw [← Real.rpow_mul_natCast (by positivity),TruthMines.Core.Analysis.FourierTransport.loss]
     push_cast
     rw [div_mul_cancel₀ _ (by norm_num),Real.rpow_natCast]
   simp only [pack_eq,Complex.norm_real,Real.norm_eq_abs,sq_abs] at hg

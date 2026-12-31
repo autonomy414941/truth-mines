@@ -1,7 +1,7 @@
 module
 
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
-import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DeRhamAveraging
 
 import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
@@ -9,10 +9,10 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstr
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open Bundle Set Filter Complex TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra
 noncomputable section
 
@@ -122,7 +122,7 @@ private theorem ttD_smooth {F : ttForm g m n k}
       (fun z=>hp z a b)
   rw [he]
   exact ((boundedWeight (E:=PV) (k:=k+1) 0).restrictScalars ℝ).contDiff.comp
-    (TruthMines.Core.Geometry.Hodge.DeRham.extDeriv_contDiff (hs a b))
+    (TruthMines.Core.AlgebraicGeometry.Hodge.DeRham.extDeriv_contDiff (hs a b))
 
 private theorem ttD_pure {F : ttForm g m n k}
     (hs : ∀ a b, ContDiff ℝ ∞ (fun y=>F y a b)) (hp : ttPure F) :

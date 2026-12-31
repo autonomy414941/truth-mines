@@ -6,8 +6,8 @@ public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Differential
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
-import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.FourierAnalysis
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.FourierSynthesis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -178,7 +178,7 @@ theorem mFourierCoeff_toContinuousMapCLM (hs : (d : ℝ) < 2 * s) (f : PeriodicS
     rw [← (hasSum_toContinuousMapCLM_apply hs f x).tsum_eq]
     exact tsum_congr fun n => by simp only [smul_eq_mul, mul_comm]
   rw [hfun]
-  exact TruthMines.Core.Geometry.Hodge.TorusFourierCoefficients.fourierCoeff_series
+  exact TruthMines.Core.AlgebraicGeometry.Hodge.TorusFourierCoefficients.fourierCoeff_series
     f.coeff (summable_norm_coeff hs f) k
 
 theorem toContinuousMapCLM_injective (hs : (d : ℝ) < 2 * s) :
@@ -391,12 +391,12 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
         (partialDerivCLM i (s - 1) (by rwa [sub_add_cancel])) x) 0 := by
   have heq : liftReal hs f = fun y : Space d =>
       ∑' m : Fin d → ℤ,
-        TruthMines.Core.Geometry.Hodge.ExponentialSeries.term (freqLinear m) (f.coeff m) y := by
+        TruthMines.Core.AlgebraicGeometry.Hodge.ExponentialSeries.term (freqLinear m) (f.coeff m) y := by
     funext y
     unfold liftReal
     rw [← (hasSum_toContinuousMapCLM_apply hs f (torusProj y)).tsum_eq]
     refine tsum_congr fun m => ?_
-    simp only [TruthMines.Core.Geometry.Hodge.ExponentialSeries.term, mFourier_torusProj_eq_exp,
+    simp only [TruthMines.Core.AlgebraicGeometry.Hodge.ExponentialSeries.term, mFourier_torusProj_eq_exp,
       smul_eq_mul, mul_comm]
   have hre : ∀ (m : Fin d → ℤ) (y : Space d), (freqLinear m y).re = 0 := fun m y => by
     simp [freqLinear_apply]
@@ -421,7 +421,7 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
       liftReal (by linarith : (d : ℝ) < 2 * (s - 1))
         (partialDerivCLM i (s - 1) (by rwa [sub_add_cancel])) x := by
     rw [heq]
-    have hmap := TruthMines.Core.Geometry.Hodge.ExponentialSeries.map_fderiv_series
+    have hmap := TruthMines.Core.AlgebraicGeometry.Hodge.ExponentialSeries.map_fderiv_series
       freqLinear f.coeff hre (summable_norm_coeff hs f) h1
       (ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i (1 : ℝ))) x
     simp only [ContinuousLinearMap.apply_apply] at hmap
@@ -429,8 +429,8 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
     unfold liftReal
     rw [← (hasSum_toContinuousMapCLM_apply (by linarith : (d : ℝ) < 2 * (s - 1)) _ (torusProj x)).tsum_eq]
     refine tsum_congr fun m => ?_
-    simp only [TruthMines.Core.Geometry.Hodge.ExponentialSeries.term,
-      TruthMines.Core.Geometry.Hodge.ExponentialSeries.derivativeCoefficient,
+    simp only [TruthMines.Core.AlgebraicGeometry.Hodge.ExponentialSeries.term,
+      TruthMines.Core.AlgebraicGeometry.Hodge.ExponentialSeries.derivativeCoefficient,
       smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
       freqLinear_apply,
       EuclideanSpace.inner_single_right, conj_trivial, one_mul, coeff_partialDerivCLM,

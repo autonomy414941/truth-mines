@@ -25,7 +25,7 @@ open TruthMines.FourierTransport
 
 namespace Examples
 
-open Sharp Finset
+open TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d N : ℕ} [NeZero d] {q t : ℝ} {M : ℕ → Law d}
 

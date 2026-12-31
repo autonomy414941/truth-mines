@@ -127,7 +127,7 @@ end TruthMines.Core.Geometry.EtaleMotives
 
 
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
-open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace SymmetricAlgebra
+open _root_.AlgebraicGeometry CategoryTheory Opposite TopologicalSpace SymmetricAlgebra
 open Projectivization
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false

@@ -85,7 +85,7 @@ Choose a prefix whose minimum $s$ is at least $F/2$. For $i\le n$ use relative m
 $$
 a_i=\frac{(1-2^{-p})\lambda z_i^2}{Z_n R_i^p w_i}.
 $$
-Here $0<\lambda\le1$ depends only on $d,h$. [Allocation](Allocation.lean) puts the unused mass at zero. Each side of the [mesh](../FourierTransport/Mesh.lean) is moved to the annulus $2R_i/3\le |x|\le R_i$. The total charged moment is $\sum_i a_i R_i^p w_i=(1-2^{-p})\lambda$. Separation holds against the entire opposite support, even if the two sides are swapped independently in every layer. The transport cost is therefore bounded below by a constant times $\sum_i a_i\ell_i^p=s(1-2^{-p})\lambda$.
+Here $0<\lambda\le1$ depends only on $d,h$. [Allocation](Allocation.lean) puts the unused mass at zero. Each side of the [mesh](../../Core/Analysis/TransportDual/Fourier/Mesh.lean) is moved to the annulus $2R_i/3\le |x|\le R_i$. The total charged moment is $\sum_i a_i R_i^p w_i=(1-2^{-p})\lambda$. Separation holds against the entire opposite support, even if the two sides are swapped independently in every layer. The transport cost is therefore bounded below by a constant times $\sum_i a_i\ell_i^p=s(1-2^{-p})\lambda$.
 
 [Radial](Radial.lean) and [Signal](Signal.lean) use cancellation through order $\lceil h+m\rceil$ and the uniform Fourier bound for the mesh. The squared energy of the signed contribution of a single layer is at most a constant times $A_i^2$, where [Amplitude](Amplitude.lean) proves
 $$

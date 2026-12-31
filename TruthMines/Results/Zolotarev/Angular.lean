@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Average
+public import TruthMines.Results.FourierTransport.Bump
 
 /-!
 # One rotation for an entire finite family of smoothing radii
@@ -19,7 +20,8 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.Core.Analysis.FourierTransport
+open TruthMines.FourierTransport (bell)
 open Finset
 open scoped ContDiff
 

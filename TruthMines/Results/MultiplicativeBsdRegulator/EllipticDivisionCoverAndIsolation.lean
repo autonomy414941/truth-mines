@@ -390,7 +390,7 @@ theorem ellDivPhi_and_PsiSq_analytic_props {A B : ℤ}
   have hS_bad_count : S_bad.Countable := by
     refine (Finset.countable_toSet _).biUnion fun k hk ↦ ?_
     have hk_ne : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := (Finset.mem_Icc.mp hk).1; omega)
-    exact (TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))).preimage
+    exact (TruthMines.Core.AlgebraicGeometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))).preimage
       (mul_right_injective₀ hk_ne)
   have hH_eq : ∀ z ∈ U_dom, ΦC.eval (XE ω₁ q z) =
       XE ω₁ q ((m : ℂ) * z) * ΨC.eval (XE ω₁ q z) := by

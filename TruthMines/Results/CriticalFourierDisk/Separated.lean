@@ -24,7 +24,7 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples
@@ -53,18 +53,18 @@ lemma target_full (c : ℕ → Space d) (hN : 0 < N) :
   filter_upwards [full c hN j (M j)] with y hy using Or.inr ⟨j,hj,hy⟩
 
 def distance (d N : ℕ) (p b : ℝ) (i : ℕ) :=
-  Sharp.spacing d ⌈p⌉₊ * (side d N * pitch b N i)
+  TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈p⌉₊ * (side d N * pitch b N i)
 
 lemma distance_pos (d : ℕ) [NeZero d] (hN : 0 < N) (p b : ℝ) (i : ℕ) :
     0 < distance d N p b i :=
-  mul_pos (Sharp.spacing_pos _ _) (mul_pos (side_pos _ hN) (pitch_pos ..))
+  mul_pos (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing_pos _ _) (mul_pos (side_pos _ hN) (pitch_pos ..))
 
 lemma distance_double (d : ℕ) [NeZero d] (hN : 0 < N) (p : ℝ)
     (hb : 0 < b) (hu : b ≤ 1) (i : ℕ) :
     2 * distance d N p b i ≤ distance d N p b (i+1) := by
   rw [distance,distance,mul_left_comm 2,mul_left_comm 2]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    (pitch_double hb hu N i) (side_pos d hN).le) (Sharp.spacing_pos ..).le
+    (pitch_double hb hu N i) (side_pos d hN).le) (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing_pos ..).le
 
 lemma away (C : Cells c N) (H : Pattern U p (pitch b N) N) (hi : i < N)
     {x y : Space d} (hx : x ∈ region c N i (U i).l)

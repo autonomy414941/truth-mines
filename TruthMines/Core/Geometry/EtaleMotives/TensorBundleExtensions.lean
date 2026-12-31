@@ -9,7 +9,7 @@ Both genuine sheaf tensor functors are additive. Their commutation with
 open restriction transports the local splitting, without any global split. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry Opposite TensorProduct
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.TensorChangeBase
 universe u
 variable {X Y : Scheme.{u}}

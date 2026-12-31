@@ -19,7 +19,7 @@ open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMi
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
@@ -62,7 +62,7 @@ lemma spectral_identity (d : ℕ) (h H D : ℝ) {B : ℝ} (hB : 0 < B) (hr : 0 <
     ((2/r)^d * H^2) * (factor d h B * (D*(2/(1*r))^h)^2) =
       (spectralCost d h B * D * (H / r^(h+loss d)))^2 := by
   have he : ((2/r)^loss d)^2 = (2/r)^d := by
-    rw [← Real.rpow_mul_natCast (by positivity),FourierTransport.loss]
+    rw [← Real.rpow_mul_natCast (by positivity),TruthMines.Core.Analysis.FourierTransport.loss]
     push_cast
     rw [div_mul_cancel₀ _ (by norm_num),Real.rpow_natCast]
   rw [← he,one_mul,Real.div_rpow (by norm_num) hr.le,Real.div_rpow (by norm_num) hr.le,

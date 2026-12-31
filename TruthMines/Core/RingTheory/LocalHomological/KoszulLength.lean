@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
-public import TruthMines.Core.Geometry.Hodge.HKR.CoordinateKoszulContraction
-public import TruthMines.Core.Geometry.Hodge.HKR.KoszulContractionCocycle
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.CoordinateKoszulContraction
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.KoszulContractionCocycle
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
@@ -19,8 +19,8 @@ namespace TruthMines.Core.RingTheory.LocalHomological
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Module
 open ComplexTensor
-open TruthMines.Core.Geometry.Hodge.Hochschild
-open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
+open TruthMines.Core.AlgebraicGeometry.Hodge.PolynomialHKR.Koszul
 open scoped TensorProduct
 
 universe u
