@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.PhaseOverlap.Tests
 public import TruthMines.Results.PhaseOverlap.Scale
 public import TruthMines.Results.PhaseOverlap.Weight
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Transport of the overlap and the charges
@@ -105,7 +106,7 @@ lemma typical_admissible (μ : Measure (sphere (0 : E) 1)) [IsFiniteMeasure μ] 
   refine ae_of_all _ fun a => ?_
   have h : (a : E) ≠ 0 := norm_ne_zero_iff.mp
     (by rw [ReciprocalCapacity.unit_norm]; exact one_ne_zero)
-  exact (Measure.quasiMeasurePreserving_fst.ae (ReciprocalIsotropy.ae_inner_ne h))
+  exact (Measure.quasiMeasurePreserving_fst.ae (TruthMines.Core.Probability.GaussianProjection.ae_inner_ne h))
 
 theorem transport_change (l r : Label (sphere (0 : E) 1)) {p : E × E}
     (hp : p.1 ≠ 0 ∧ perp p ≠ 0)

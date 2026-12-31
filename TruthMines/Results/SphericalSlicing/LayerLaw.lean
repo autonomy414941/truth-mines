@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SphericalSlicing.Coordinates
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Projected contrast as a one-dimensional Gaussian convolution
@@ -60,8 +61,8 @@ local notation "γ" => stdGaussian E
 
 private lemma coord_law {u v : E} (hv : ‖v‖ = 1) (ho : ⟪u,v⟫ = 0) :
     (γ).map (fun x => (⟪u,x⟫,⟪v,x⟫)) = ((N).map (fun z => ‖u‖*z)).prod N := by
-  rw [(ReciprocalIsotropy.inner_indep ho).map_prod_eq_prod_map_map (by fun_prop) (by fun_prop),
-    inner_unit hv, ReciprocalIsotropy.map_inner, gaussianReal_map_const_mul, mul_zero, mul_one]
+  rw [TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair ho, hv, one_pow,
+    Real.toNNReal_one, gaussianReal_map_const_mul, mul_zero, mul_one]
   have h : (‖u‖^2).toNNReal = NNReal.mk (‖u‖^2) (sq_nonneg _) := by
     ext; simp
   rw [h]
