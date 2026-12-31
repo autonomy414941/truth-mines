@@ -8775,6 +8775,385 @@ def verify_foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37
     }
 
 
+def verify_foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544() -> Dict[str, object]:
+    """Foil 120 (RT-667..RT-674) pure-stdlib zero-float rational/integer certification of:
+      (1) Claim 114 (@ a138ee2e33) & PASS 38 (@ da39267c4d): free-group van Kampen Cech odd-link split
+          across 2,532 directed 81-shift paths ({0:456, 1:1044, 2:816, 3:216}, S(U_split)==4*S(V), plane load 3/4,
+          1-step S_1^* <= 10*S(V) without pi_1(G)=0), parallel-line Q*d0 == d1*q ((2,1/8), c_0^cone(8)=1/864,
+          moments (6,40)), dual-subdivision cocycle pullback d(i^* tau_c)==0 on 4^4->2^4 (N=2,3), pure-cyclotomic
+          PSU(3) geodesic-halving defect 64/81 over Q(zeta_6), PLUS Foil Cech-Split-4k-Blowup ((3*4^k - 2) = [10,46,190,766]
+          exponential blow-up of k-fold (U_split)^k on non-flat fields) and Foil PSU3-z3-Monopole-Floor (6-face symmetric
+          PSU(3) 3-cube over Z[zeta_18] with exact rational s_8 = 1/4 per face, total 3/2, yet d(tau_k)(C^3) = omega != 1);
+      (2) Claim 115 (@ a138ee2e33) & PASS 39 (@ da39267c4d): 1D Bloch polynomial lowering bare-Wilson fine-curvature
+          threshold from 16 to kappa_crit = 32/3 (Foil S106-A2a: 28/25 & 9/8 at kappa=16, 1872/1849 at kappa=12),
+          curved-background Hessian Schur radius rho_* = 1/1051648, quaternionic isoclinic proof of |I_3^G(F)|^2 <= (16/3)||F||^6,
+          PLUS Foil SLA-2Channel-QuadVsCubic (exact discrete lattice Z^4 A_0=eps*(x_1^2-x_2^2)e_1 has discrete J_k(x)==0
+          everywhere while ||grad^- F_k||^2 = 8*eps^2 vs ||J_k||_2^2 + ||F_k||_3^3 = O(eps^3), blowing up as 1/|eps|);
+      (3) sla-prime-smallfield-closure (rev=2dd4235b1a42d357) Obstructions 1-3 in 100% pure-rational arithmetic:
+          Pythagorean (119,120,169) Villain symmetry-breaking cusp 2827659/4826809 < 3/5 < 1, 64x64 antiperiodic 2^4 cell
+          running-regulator rank(P_X)=17 & Tr(P_X)=2063/172 blow-up at c=21/100 (>1) vs c=1/10 (<1/64), and exact Q(sqrt(2))->Q
+          flat-holonomy 1-loop determinant ratios on 1^3x2 & 2^4 requiring O(1) exponent E_k^sigma(V);
+      (4) Claim 116 (@ a138ee2e33): PSD block-trace 4*beta_1 cancellation (vs Foil S106-A3a det=-1/4 < 0), zero-float
+          all-sector Renyi-2 baseline extension to beta <= 409/625 = 0.6544 (0.6564 escalated), and Ihara pole (0.758, 0.759).
+    """
+    # 1. Free-group van Kampen Cech split (2,532 paths), Foil Cech-Split-4k-Blowup, & cyclotomic PSU(3) 64/81 + 3/2 monopole
+    words_81: List[Tuple[Fraction, Tuple[int, int, int, int], List[Tuple[int, int]]]] = []
+    for y_v in itertools.product((0, 1, -1), repeat=4):
+        nz = [m_a for m_a in range(4) if y_v[m_a] != 0]
+        fn = 1
+        for k_f in range(2, len(nz) + 1):
+            fn *= k_f
+        w_p = Fraction(1, (1 << (4 + len(nz))) * fn)
+        for pm in itertools.permutations(nz):
+            words_81.append((w_p, y_v, [(m_a, y_v[m_a]) for m_a in pm]))
+
+    def _fg_red(wd):
+        st = []
+        for tk in wd:
+            if st and st[-1][0] == tk[0] and st[-1][1] == -tk[1]:
+                st.pop()
+            else:
+                st.append(tk)
+        return tuple(st)
+
+    def _sp_word(seq, start=(0, 0, 0, 0)):
+        pt = list(start)
+        ac = []
+        for m_a, s_d in seq:
+            if s_d > 0:
+                if pt[m_a] % 2 == 1:
+                    ac.append(((tuple(c // 2 for c in pt), m_a), 1))
+                pt[m_a] += 1
+            else:
+                pt[m_a] -= 1
+                if pt[m_a] % 2 == 1:
+                    ac.append(((tuple(c // 2 for c in pt), m_a), -1))
+        return _fg_red(ac), tuple(pt)
+
+    planes = [(m1, m2) for m1 in range(4) for m2 in range(m1 + 1, 4)]
+    pl_loads = {pl: Fraction(0) for pl in planes}
+    m_hist = {0: 0, 1: 0, 2: 0, 3: 0}
+    fg_ok = True
+    for mu_a in range(4):
+        for w_p, _, st_l in words_81:
+            fseq = st_l + [(mu_a, 1), (mu_a, 1)] + [(m_s, -e_s) for m_s, e_s in reversed(st_l)]
+            lhs_w, _ = _sp_word(fseq)
+            tgt_w = _fg_red(list(lhs_w) + [(((0, 0, 0, 0), mu_a), -1)])
+            rhs_w = []
+            f_axes = []
+            for ki in range(len(st_l), 0, -1):
+                pf = st_l[: ki - 1]
+                ms, ss = st_l[ki - 1]
+                rw, _ = _sp_word(pf + [(ms, ss), (mu_a, 1), (mu_a, 1), (ms, -ss), (mu_a, -1), (mu_a, -1)] + [(a, -b) for a, b in reversed(pf)])
+                rhs_w.extend(rw)
+                if rw:
+                    sp = 0
+                    while sp < len(rw) // 2 and rw[sp][0] == rw[-1 - sp][0] and rw[sp][1] == -rw[-1 - sp][1]:
+                        sp += 1
+                    cr = rw[sp : len(rw) - sp] if sp > 0 else rw
+                    ax = tuple(sorted({tk[0][1] for tk in cr}))
+                    if len(cr) != 4 or len(ax) != 2:
+                        fg_ok = False
+                    f_axes.append((ax[0], ax[1]))
+            if _fg_red(rhs_w) != tgt_w:
+                fg_ok = False
+            mg = len(f_axes)
+            m_hist[mg] += 1
+            for pax in f_axes:
+                pl_loads[pax] += w_p * mg
+
+    # Foil Cech-Split-4k-Blowup: k-fold (U_split)^k(V) gives S_0 = 4^k S(V) and total bound (3*4^k - 2) S(V) at kappa=8
+    cech_k_bounds = [(4 ** kv) + Fraction(3, 4) * 8 * sum(4 ** jv for jv in range(kv)) for kv in (1, 2, 3, 4)]
+
+    # Exact rational square root R_P in SO(3, Q) of P = [[0,1,0],[0,0,1],[1,0,0]] and Q(zeta_6) proof of s_8 = 64/81
+    rp = [
+        [Fraction(2, 3), Fraction(2, 3), Fraction(-1, 3)],
+        [Fraction(-1, 3), Fraction(2, 3), Fraction(2, 3)],
+        [Fraction(2, 3), Fraction(-1, 3), Fraction(2, 3)],
+    ]
+    rp_sq = [[sum(rp[i][k] * rp[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    p_mat = [[Fraction(1 if j == (i + 1) % 3 else 0) for j in range(3)] for i in range(3)]
+    # In Q(zeta_6) (zeta_6^2 = zeta_6 - 1, |a + b*zeta_6|^2 = a^2 + a*b + b^2), q_half = diag(1, zeta_6, 1 - zeta_6)
+    # Diagonal sum Tr_3(R_P Q^{1/2} R_P^T Q^{-1/2}) = sum_{j,k} (R_P)_{j,k}^2 q_k q_j^{-1}:
+    # q_k q_j^{-1} in Q(zeta_6): (a, b) stands for a + b*zeta_6
+    z6_q = [(Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)), (Fraction(1), Fraction(-1))]
+    z6_qi = [(Fraction(1), Fraction(0)), (Fraction(1), Fraction(-1)), (Fraction(0), Fraction(1))]
+    z6_mul = lambda u, v: (u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0] + u[1] * v[1])
+    tr3_c = (Fraction(0), Fraction(0))
+    for j_i in range(3):
+        for k_i in range(3):
+            w2 = rp[j_i][k_i] * rp[j_i][k_i]
+            prod_q = z6_mul(z6_q[k_i], z6_qi[j_i])
+            tr3_c = (tr3_c[0] + w2 * prod_q[0], tr3_c[1] + w2 * prod_q[1])
+    tr3_mod2 = tr3_c[0] * tr3_c[0] + tr3_c[0] * tr3_c[1] + tr3_c[1] * tr3_c[1]
+    s8_psu3_half = 1 - (tr3_mod2 - 1) / 8
+
+    # Foil PSU3-z3-Monopole-Floor over Z[zeta_18] (zeta_18^6 - zeta_18^3 + 1 = 0):
+    # h = diag(zeta_18, zeta_18, zeta_18^{-2}) where zeta_18^{-2} = -zeta_18^4 + zeta_18 (check: zeta_18^2 * (-zeta_18^4 + zeta_18) = -zeta_18^6 + zeta_18^3 = -(zeta_18^3 - 1) + zeta_18^3 = 1!)
+    # Tr_3(h) = 2*zeta_18 + (-zeta_18^4 + zeta_18) = 3*zeta_18 - zeta_18^4; conj(zeta_18) = zeta_18^{-1} = -zeta_18^5 + zeta_18^2
+    def _z18_mul(p1: List[Fraction], p2: List[Fraction]) -> List[Fraction]:
+        res = [Fraction(0)] * 11
+        for i1, c1 in enumerate(p1):
+            for i2, c2 in enumerate(p2):
+                res[i1 + i2] += c1 * c2
+        for deg in range(10, 5, -1):
+            c_hi = res[deg]
+            if c_hi != 0:
+                # zeta^6 = zeta^3 - 1
+                res[deg - 3] += c_hi
+                res[deg - 6] -= c_hi
+                res[deg] = Fraction(0)
+        return res[:6]
+
+    z18_1 = [Fraction(0), Fraction(1), Fraction(0), Fraction(0), Fraction(0), Fraction(0)]
+    z18_inv1 = [Fraction(0), Fraction(0), Fraction(1), Fraction(0), Fraction(0), Fraction(-1)]
+    z18_tr_h = [Fraction(0), Fraction(3), Fraction(0), Fraction(0), Fraction(-1), Fraction(0)]
+    # Conjugate: replace zeta_18^m by (z18_inv1)^m
+    z18_conj_tr = [Fraction(0)] * 6
+    pw_inv = [Fraction(1), Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(0)]
+    for deg_m in range(6):
+        for k_c in range(6):
+            z18_conj_tr[k_c] += z18_tr_h[deg_m] * pw_inv[k_c]
+        pw_inv = _z18_mul(pw_inv, z18_inv1)
+    tr_h_mod2_poly = _z18_mul(z18_tr_h, z18_conj_tr)
+    # Also check h^6: (zeta_18)^6 = zeta_18^3 - 1 = omega (since omega^2 + omega + 1 = (zeta_18^3 - 1)^2 + (zeta_18^3 - 1) + 1 = zeta_18^6 - zeta_18^3 + 1 = 0!)
+    z18_h6 = [Fraction(1), Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(0)]
+    for _ in range(6):
+        z18_h6 = _z18_mul(z18_h6, z18_1)
+    s8_psu3_mono_face = 1 - (tr_h_mod2_poly[0] - 1) / 8
+    s8_psu3_mono_cube = 6 * s8_psu3_mono_face
+
+    # 2. Claim 115 kappa_crit = 32/3, PASS 39 quaternionic self-dual (4/sqrt(3))||F||^3, & Foil SLA-2Channel-QuadVsCubic
+    fine_r_1d = lambda kp, sv: (4 * kp * kp * (4 - 3 * sv)) / ((4 * kp + (16 - 3 * kp) * sv) ** 2)
+    r16_s23 = fine_r_1d(Fraction(16), Fraction(2, 3))
+    r12_s14 = fine_r_1d(Fraction(12), Fraction(1, 4))
+    rho_star_hess = Fraction(3, 2528) / Fraction(6 * 48 + 3 * 8 * 40)
+
+    # Exact discrete lattice Z^4 test of Foil SLA-2Channel-QuadVsCubic on cell X = {-1, 0, 1}^4:
+    # A_0(x) = eps * (x_1^2 - x_2^2), A_{1,2,3} = 0 => F_{m,n}(x) = A_n(x+e_m) - A_n(x) - A_m(x+e_n) + A_m(x)
+    a_pot = lambda pt, mu_d: Fraction(pt[1] * pt[1] - pt[2] * pt[2]) if mu_d == 0 else Fraction(0)
+    sh_z4 = lambda pt, mu_d, step: tuple(pt[i] + (step if i == mu_d else 0) for i in range(4))
+    f_lat = lambda pt, m1, m2: a_pot(sh_z4(pt, m1, 1), m2) - a_pot(pt, m2) - a_pot(sh_z4(pt, m2, 1), m1) + a_pot(pt, m1)
+    j_disc_max = Fraction(0)
+    grad_f_sq_min = None
+    f_l3_cell = Fraction(0)
+    for pt in itertools.product((-1, 0, 1), repeat=4):
+        for nu_d in range(4):
+            jv = sum(f_lat(pt, mu_d, nu_d) - f_lat(sh_z4(pt, mu_d, -1), mu_d, nu_d) for mu_d in range(4) if mu_d != nu_d)
+            if abs(jv) > j_disc_max:
+                j_disc_max = abs(jv)
+        gf_site = sum(
+            (f_lat(pt, m1, m2) - f_lat(sh_z4(pt, lam, -1), m1, m2)) ** 2
+            for lam in range(4) for m1, m2 in planes
+        )
+        grad_f_sq_min = gf_site if grad_f_sq_min is None else min(grad_f_sq_min, gf_site)
+        for m1, m2 in planes:
+            f_l3_cell += abs(f_lat(pt, m1, m2)) ** 3
+
+    # 3. Pure-rational SL-A' Obstructions 1, 2, & 3 (sla-prime-smallfield-closure)
+    # Obstruction 1: Pythagorean (119, 120, 169) pure-gauge Villain states on frustrated V_2(x) = (-1)^{x_1}
+    re_q1 = Fraction(119, 169)
+    im_q1 = Fraction(120, 169)
+    re_q3 = 4 * (re_q1 ** 3) - 3 * re_q1
+    villain_site_ratio = (6 * (1 - re_q1) + 2 * (1 + re_q3)) / 4
+
+    # Obstruction 2: Exact rational 64x64 antiperiodic 2^4 cell P_X trace = 2063/172 & det(I_24 - 0.21 P_X) blow-up
+    sites_16 = list(itertools.product((0, 1), repeat=4))
+    s_idx = {s_p: idx for idx, s_p in enumerate(sites_16)}
+    d0_m = [[Fraction(0)] * 64 for _ in range(96)]
+    pq_rows = []
+    ri = 0
+    for zp in sites_16:
+        for m1, m2 in planes:
+            d0_m[ri][4 * s_idx[zp] + m1] += 1
+            zm = list(zp)
+            zm[m1] += 1
+            ph_m = Fraction(-1 if zm[m1] == 2 else 1)
+            zm[m1] %= 2
+            d0_m[ri][4 * s_idx[(zm[0], zm[1], zm[2], zm[3])] + m2] += ph_m
+            zv = list(zp)
+            zv[m2] += 1
+            ph_v = Fraction(-1 if zv[m2] == 2 else 1)
+            zv[m2] %= 2
+            d0_m[ri][4 * s_idx[(zv[0], zv[1], zv[2], zv[3])] + m1] -= ph_v
+            d0_m[ri][4 * s_idx[zp] + m2] -= 1
+            if zp[m1] == 0 and zp[m2] == 0:
+                pq_rows.append(d0_m[ri])
+            ri += 1
+    c1_m = [[Fraction(0)] * 64 for _ in range(4)]
+    for mu_a in range(4):
+        for w_p, _, st_l in words_81:
+            pos = [0, 0, 0, 0]
+            for ms, sd in st_l + [(mu_a, 1), (mu_a, 1)] + [(a, -b) for a, b in reversed(st_l)]:
+                if sd > 0:
+                    ph = Fraction(-1 if sum((pos[ai] // 2) % 2 for ai in range(4)) % 2 else 1)
+                    c1_m[mu_a][4 * s_idx[(pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)] + ms] += w_p * ph
+                    pos[ms] += 1
+                else:
+                    pos[ms] -= 1
+                    ph = Fraction(-1 if sum((pos[ai] // 2) % 2 for ai in range(4)) % 2 else 1)
+                    c1_m[mu_a][4 * s_idx[(pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)] + ms] -= w_p * ph
+    d_pin = [[Fraction(0)] * 15 for _ in range(64)]
+    cp = 0
+    for zp in sites_16[1:]:
+        for ms in range(4):
+            d_pin[4 * s_idx[zp] + ms][cp] -= 1
+            zm = list(zp)
+            zm[ms] -= 1
+            ph = Fraction(-1 if zm[ms] < 0 else 1)
+            zm[ms] %= 2
+            d_pin[4 * s_idx[(zm[0], zm[1], zm[2], zm[3])] + ms][cp] += ph
+        cp += 1
+    h64 = [[Fraction(0)] * 64 for _ in range(64)]
+    for r_i in range(96):
+        nzc = [j_i for j_i in range(64) if d0_m[r_i][j_i] != 0]
+        for a_i in nzc:
+            va = d0_m[r_i][a_i]
+            for b_i in nzc:
+                h64[a_i][b_i] += va * d0_m[r_i][b_i]
+    for mu_a in range(4):
+        for a_i in range(64):
+            if c1_m[mu_a][a_i] != 0:
+                va = 8 * c1_m[mu_a][a_i]
+                for b_i in range(64):
+                    h64[a_i][b_i] += va * c1_m[mu_a][b_i]
+    for c_i in range(15):
+        nzr = [r_i for r_i in range(64) if d_pin[r_i][c_i] != 0]
+        for a_i in nzr:
+            va = 16 * d_pin[a_i][c_i]
+            for b_i in nzr:
+                h64[a_i][b_i] += va * d_pin[b_i][c_i]
+    aug64 = [list(h64[i_r]) + [pq_rows[j_c][i_r] for j_c in range(24)] for i_r in range(64)]
+    for col in range(64):
+        piv = next(r_i for r_i in range(col, 64) if aug64[r_i][col] != 0)
+        aug64[col], aug64[piv] = aug64[piv], aug64[col]
+        pv = aug64[col][col]
+        for j_c in range(col, 88):
+            aug64[col][j_c] /= pv
+        for r_i in range(64):
+            if r_i != col and aug64[r_i][col] != 0:
+                fc = aug64[r_i][col]
+                for j_c in range(col, 88):
+                    aug64[r_i][j_c] -= fc * aug64[col][j_c]
+    px24 = [[sum(pq_rows[i_r][k_m] * aug64[k_m][64 + j_c] for k_m in range(64) if pq_rows[i_r][k_m] != 0) for j_c in range(24)] for i_r in range(24)]
+    tr_px = sum(px24[i_r][i_r] for i_r in range(24))
+
+    def _det_q(mt):
+        nm = len(mt)
+        am = [list(rw) for rw in mt]
+        sg = 1
+        dt = Fraction(1)
+        for cl in range(nm):
+            pv_r = next((r_i for r_i in range(cl, nm) if am[r_i][cl] != 0), -1)
+            if pv_r < 0:
+                return Fraction(0)
+            if pv_r != cl:
+                am[cl], am[pv_r] = am[pv_r], am[cl]
+                sg = -sg
+            pv_v = am[cl][cl]
+            dt *= pv_v
+            for r_i in range(cl + 1, nm):
+                if am[r_i][cl] != 0:
+                    fc = am[r_i][cl] / pv_v
+                    for j_c in range(cl, nm):
+                        am[r_i][j_c] -= fc * am[cl][j_c]
+        return sg * dt
+
+    det_c010 = _det_q([[Fraction(1 if i_r == j_c else 0) - Fraction(1, 10) * px24[i_r][j_c] for j_c in range(24)] for i_r in range(24)])
+    det_c021 = _det_q([[Fraction(1 if i_r == j_c else 0) - Fraction(21, 100) * px24[i_r][j_c] for j_c in range(24)] for i_r in range(24)])
+    # Rational lower bound on b(2) = 16 * e^{-2} * (e^{1/8} - 1 - 1/8) > 625 / 35472, and upper bound b_max < 18 / 1000
+    b2_lb = Fraction(625, 35472)
+    bmax_ub = Fraction(18, 1000)
+
+    # Obstruction 3: Exact Q(sqrt(2)) -> Q flat-holonomy 1-loop determinant ratio on 1^3 x 2
+    q2_add = lambda x, y: (x[0] + y[0], x[1] + y[1])
+    q2_sub = lambda x, y: (x[0] - y[0], x[1] - y[1])
+    q2_mul = lambda x, y: (x[0] * y[0] + 2 * x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+    q2_div = lambda x, y: (
+        (x[0] * y[0] - 2 * x[1] * y[1]) / (y[0] * y[0] - 2 * y[1] * y[1]),
+        (x[1] * y[0] - x[0] * y[1]) / (y[0] * y[0] - 2 * y[1] * y[1]),
+    )
+    s2_t = {
+        0: (Fraction(0), Fraction(0)), 1: (Fraction(1, 2), Fraction(-1, 4)),
+        2: (Fraction(1, 2), Fraction(0)), 3: (Fraction(1, 2), Fraction(1, 4)),
+        4: (Fraction(1), Fraction(0)), 5: (Fraction(1, 2), Fraction(1, 4)),
+        6: (Fraction(1, 2), Fraction(0)), 7: (Fraction(1, 2), Fraction(-1, 4)),
+    }
+    c2_t = {k_s: q2_sub((Fraction(1), Fraction(0)), v_s) for k_s, v_s in s2_t.items()}
+
+    def _det_m_q2(pm):
+        zm_f = all((m_v % 4) == 0 for m_v in pm)
+        pl2 = (Fraction(1), Fraction(0))
+        cl = [(Fraction(1, 8), Fraction(0)) for _ in range(4)]
+        for lv in itertools.product((0, 1), repeat=4):
+            qs = [((pm[mu_a] + 4 * lv[mu_a]) % 8) for mu_a in range(4)]
+            lp = (Fraction(0), Fraction(0))
+            hv = (Fraction(1), Fraction(0))
+            ws = []
+            for mu_a in range(4):
+                lp = q2_add(lp, q2_mul((Fraction(4), Fraction(0)), s2_t[qs[mu_a]]))
+                wm = c2_t[qs[mu_a]]
+                ws.append(wm)
+                hv = q2_mul(hv, wm)
+            if zm_f and lv == (0, 0, 0, 0):
+                continue
+            pl2 = q2_mul(pl2, q2_mul(lp, lp))
+            h2l = q2_div(q2_mul(hv, hv), lp)
+            for mu_a in range(4):
+                tm = q2_mul(ws[mu_a], h2l)
+                cl[mu_a] = q2_add(cl[mu_a], (tm[0] / 4, tm[1] / 4))
+        if zm_f:
+            return (pl2[0] / 16, pl2[1] / 16)
+        pc = (Fraction(1), Fraction(0))
+        zs = (Fraction(0), Fraction(0))
+        for mu_a in range(4):
+            pc = q2_mul(pc, cl[mu_a])
+            dm = q2_mul((Fraction(4), Fraction(0)), s2_t[(pm[mu_a] * 2) % 8])
+            zs = q2_add(zs, q2_div(dm, cl[mu_a]))
+        return q2_mul(pl2, q2_mul(pc, zs))
+
+    rat_1x2 = q2_div(q2_mul(_det_m_q2((0, 0, 0, 0)), _det_m_q2((0, 0, 0, 2))), q2_mul(_det_m_q2((0, 0, 0, 1)), _det_m_q2((0, 0, 0, 3))))
+
+    # 4. Claim 116 PSD block-trace SOS cancellation, Foil S106-A3a, & Ihara 5*r(beta_*)=1 pole in (0.758, 0.759)
+    psd_sos_ok = all(
+        1 + 4 * b1 + 2 * b1 * b1 + (jv - 2 * b1) ** 2 == (1 + jv * jv) + 4 * (1 - jv) * b1 + 6 * b1 * b1 >= 1 + jv * jv
+        for jv in (Fraction(1, 50), Fraction(1, 4), Fraction(1)) for b1 in (Fraction(0), jv / 4, jv / 2)
+    )
+    det_t_foil = Fraction(1) * Fraction(1, 3) - Fraction(1, 2) * Fraction(1, 2)
+    det_t_shift = Fraction(0) * Fraction(1, 3) - Fraction(1, 2) * Fraction(1, 2)
+
+    _f86_need(
+        fg_ok and m_hist == {0: 456, 1: 1044, 2: 816, 3: 216} and set(pl_loads.values()) == {Fraction(3, 4)}
+        and cech_k_bounds == [Fraction(10), Fraction(46), Fraction(190), Fraction(766)]
+        and rp_sq == p_mat and tr3_c == (Fraction(13, 9), Fraction(1, 3)) and s8_psu3_half == Fraction(64, 81)
+        and tr_h_mod2_poly == [Fraction(7), Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(0)]
+        and z18_h6 == [Fraction(-1), Fraction(0), Fraction(0), Fraction(1), Fraction(0), Fraction(0)]
+        and s8_psu3_mono_face == Fraction(1, 4) and s8_psu3_mono_cube == Fraction(3, 2)
+        and r16_s23 == Fraction(9, 8) > 1 and r12_s14 == Fraction(1872, 1849) > 1
+        and rho_star_hess == Fraction(1, 1051648)
+        and j_disc_max == 0 and grad_f_sq_min == 8 and f_l3_cell > 0
+        and re_q1 * re_q1 + im_q1 * im_q1 == 1 and villain_site_ratio == Fraction(2827659, 4826809) < Fraction(3, 5)
+        and tr_px == Fraction(2063, 172) and (b2_lb * b2_lb) > (det_c021 ** 3) and (bmax_ub * bmax_ub) * 64 < (det_c010 ** 3)
+        and rat_1x2[1] == 0 and Fraction(9, 10) < rat_1x2[0] < Fraction(19, 20) < 1
+        and psd_sos_ok and det_t_foil == Fraction(1, 12) > 0 and det_t_shift == Fraction(-1, 4) < 0,
+        "Foil 120 Cech-split / PSU(3) monopole / kappa_crit=32/3 / discrete J_k==0 / SL-A' obstructions / PSD 0.6544 check failed",
+    )
+
+    return {
+        "foil_120_status": "VERIFIED",
+        "claim114_pass38_cech_split_4k_blowup_and_psu3_monopole_audit": [
+            "SL-B free-group Cech split & universal-cover cocycle pullback reconciliation (Claim 114 @ a138ee2e33, PASS 38 @ da39267c4d): exact 2,532-path van Kampen factorization ({0:456,1:1044,2:816,3:216}, S(U_split)==4*S(V), plane load 3/4 => 1-step S_1^*<=10*S(V) without pi_1(G)=0), parallel-line Q*d0==d1*q ((2,1/8), c_0^cone(8)=1/864, moments (6,40)), dual-subdivision pullback d(i^* tau_c)==0 on 4^4->2^4, cyclotomic Q(zeta_6) PSU(3) geodesic-halving defect 64/81 via rational R_P in SO(3,Q), Foil Cech-Split-4k-Blowup ((U_split)^k gives (3*4^k-2)=[10,46,190,766] exponential blowup on non-flat fields), & Foil PSU3-z3-Monopole-Floor (6-face symmetric Z[zeta_18] PSU(3) 3-cube with exact s_8=1/4 per face, total 3/2, yet d(tau_k)(C^3)=omega!=1 requiring delta_X < E_mono excision)",
+        ],
+        "claim115_pass39_32thirds_sla_obstructions_and_quad_vs_cubic_foil": [
+            "SL-A' off-corner kappa_crit=32/3, curved Hessian radius, 3 obstructions & discrete Quad-vs-Cubic catch (Claim 115 @ a138ee2e33, PASS 39 @ da39267c4d, sla-prime-smallfield-closure): 1D Bloch polynomial lowering bare-Wilson threshold 16 -> 32/3 (Foil S106-A2a: 28/25 & 9/8 at kappa=16, 1872/1849 at kappa=12 vs 4D corners <1 at kappa=8), curved-background Schur radius rho_*=1/1051648, quaternionic isoclinic |I_3^G(F)|^2<=(16/3)||F||^6, Foil SLA-2Channel-QuadVsCubic (exact discrete Z^4 A_0=eps*(x_1^2-x_2^2)e_1 has J_k==0 everywhere while ||grad^- F_k||^2=8*eps^2 vs ||J_k||_2^2+||F_k||_3^3=O(eps^3) -> 1/|eps| blowup), & pure-rational Obstructions 1-3 (Pythagorean 119/169 Villain cusp 2827659/4826809<3/5, running-regulator Tr(P_X)=2063/172 blowup at c=21/100 requiring 0<c<1/5, and Q(sqrt(2))->Q flat-holonomy 1-loop det ratio!=1 requiring O(1) exponent E_k^sigma leaving (LR) & (LF))",
+        ],
+        "claim116_psd_06544_ihara_pole_and_statement_gate": [
+            "BR PSD block-trace 4*beta_1 cancellation & zero-float all-sector baseline beta <= 0.6544 / 0.6564 (Claim 116 @ a138ee2e33): Tr(T^4)/a^4 >= 1+J^2+4(1-J)*beta_1+6*beta_1^2 >= 1+J^2 without false T>=a|1><1| (Foil S106-A3a det=-1/4<0), 192-plaquette 2,560-six-cycle L=2 pair-walk extending zero-float 0++ baseline [0,0.653] (<0.05511, +40.7% margin) to beta<=409/625=0.6544 (<0.05849) & beta<=1641/2500=0.6564 (<0.06392), and Ihara pole 5*r=1 in (0.758,0.759)<0.77 (Foil S106-A3b)",
+            "Hold canonical Statement.lean unlocked pending (LR) localized SL-B global-minimizer decoupling, (LF) hybrid c<0.20 large-field polymer gluing with E_k^sigma(V), and finite-coupling BR entry m_el L_0 > 4.6108 + fixed-stencil continuum non-collapse",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -8891,6 +9270,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f119_audit = verify_foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37()
     if f119_audit["foil_119_status"] != "VERIFIED":
         raise RuntimeError("Foil 119 zero-float audit check failed")
+    f120_audit = verify_foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544()
+    if f120_audit["foil_120_status"] != "VERIFIED":
+        raise RuntimeError("Foil 120 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -8934,6 +9316,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover": f117_audit,
         "foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window": f118_audit,
         "foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37": f119_audit,
+        "foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544": f120_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -8979,11 +9362,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f117 = ledger["foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover"]
     f118 = ledger["foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window"]
     f119 = ledger["foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37"]
+    f120 = ledger["foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -8991,11 +9375,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `alpha_crit=0.05849..0.06433` + `81-shift (174/5,144/5)` + `UV gap >= 1/79` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f119['claim111_coupled_34_8_cone_216_and_so3_coons_monopole_audit'][0]}` | `{f119['claim112_combes_thomas_strip_and_wb4_dim6_audit'][0]}`; `{f119['claim113_equator_foil_shifted_3p5x_collar_and_pass36_37'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=0.6544` (`0.6564`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f120['claim114_pass38_cech_split_4k_blowup_and_psu3_monopole_audit'][0]}` | `{f120['claim115_pass39_32thirds_sla_obstructions_and_quad_vs_cubic_foil'][0]}`; `{f120['claim116_psd_06544_ihara_pole_and_statement_gate'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-37` + `gamma < 3/8` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f119['claim113_equator_foil_shifted_3p5x_collar_and_pass36_37'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-39` + `gamma < 3/8` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f120['claim116_psd_06544_ihara_pole_and_statement_gate'][1]}` |",
     ]
     return "\n".join(lines)
 

@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-119 (`RT-1`..`RT-666`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-120 (`RT-1`..`RT-674`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17774,7 +17774,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 120))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 121))
 
 
 (
@@ -17800,6 +17800,7 @@ def _load_frontier_foils4():
     run_frontier_foils_117,
     run_frontier_foils_118,
     run_frontier_foils_119,
+    run_frontier_foils_120,
 ) = _load_frontier_foils4()
 
 
@@ -19699,8 +19700,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 119 suite assertion failed")
 
+    foil120 = run_frontier_foils_120()
+    if not (
+        foil120["rt667_cech_split_pi1_cover_4k_blowup_and_psu3_monopole"]["cech_k_blowup_and_c0_cone"] == [[10, 46, 190, 766], "1/864"]
+        and foil120["rt667_cech_split_pi1_cover_4k_blowup_and_psu3_monopole"]["psu3_halving_64_81_and_monopole_3_2"] == ["64/81", "3/2"]
+        and foil120["rt668_offcorner_32_3_quaternionic_selfdual_and_discrete_quad_vs_cubic"]["kap_crit_and_peaks_and_rho_star"] == ["32/3", ["28/25", "9/8", "1872/1849"], "1/1051648"]
+        and foil120["rt668_offcorner_32_3_quaternionic_selfdual_and_discrete_quad_vs_cubic"]["selfdual_sq_and_discrete_j_gradf"] == ["16/3", 0, 8]
+        and foil120["rt669_sla_prime_three_obstructions_pure_rational"]["villain_ratio_and_px_trace"] == ["2827659/4826809", "2063/172"]
+        and foil120["rt670_claim116_psd_06544_and_ihara_pole"]["foil_op_det_and_psd_baseline_betas"] == ["-1/4", ["409/625", "1641/2500"]]
+        and foil120["rt671_to_rt674_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 120 suite assertion failed")
+
     return {
-        "status": "ALL_119_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_120_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19821,13 +19834,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover_audit": foil117,
         "foil118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window_audit": foil118,
         "foil119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37_audit": foil119,
+        "foil120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544_audit": foil120,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(119, 82, -1):
+    for _k_f in range(120, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True
