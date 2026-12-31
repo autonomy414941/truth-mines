@@ -24,6 +24,18 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
+open NormalChart4
+
+/-- Differentiation of a fixed lower-slot pullback is a finite
+linear operation. Keeping the slot index generic avoids expanding
+the complete mixed-tensor coordinate basis during elaboration. -/
+lemma lowerPull_hasDerivAt_const {ι κ:Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ]
+    (J:ι→ι→ℝ) {T:ℝ→ι→(κ→ι)→ℝ} {T':ι→(κ→ι)→ℝ} {t:ℝ}
+    (k:ι) (l:κ→ι) (h:∀ j:κ→ι,HasDerivAt (fun s=>T s k j) (T' k j) t):
+    HasDerivAt (fun s=>lowerPull J (T s) k l) (lowerPull J T' k l) t:=by
+  unfold lowerPull
+  exact HasDerivAt.fun_sum (u:=(univ:Finset (κ→ι))) (fun j _=>(h j).const_mul (lowerWeight J l j))
 
 namespace PreparedRadialFrame
 variable {S:HorizonShell4} {c d:NormalChart4 S} {g:MetricField}
@@ -59,6 +71,8 @@ theorem generatorOverlap_curvature {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hrel(y:E)(hy:y∈U):
       vectorPush (fun a b=>c.helicalJacobian d Ω s y a b) (T y)=
       lowerPull (fun a b=>c.helicalJacobian d Ω s y a b) (T' (F y)):=by
+    change vectorPush (fun a b=>c.helicalJacobian d Ω s y a b) (P.curv Γ y)=
+      lowerPull (fun a b=>c.helicalJacobian d Ω s y a b) (Q.curv Γ (F y))
     rw [P.curv_eq hg hΩ y (hUP hy),Q.curv_eq hg hΩ _ (hm hy)]
     exact c.helical_affineFrameRiemann_intertwine d hg.toGaussianNullVacuumData4 s (hov hy)
       (P.boost_det hg y (hUP hy)) (Q.boost_det hg _ (hm hy))
@@ -85,12 +99,11 @@ theorem generatorOverlap_curvature {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (ordinaryGeneratorDerivative_hasDerivAt (hT z (hUP hz) i b)).const_mul (J a i))
     change HasDerivAt (fun t=>vectorPush (fun a b=>J a b) (T (γ t)) a b)
       (vectorPush (fun a b=>J a b) (ordinaryGeneratorDerivative T z) a b) 0 at hL
-    have hR:=HasDerivAt.sum (u:=(univ:Finset (Fin 3→I))) (fun j _=>
-      (ordinaryGeneratorDerivative_hasDerivAt (hT' w (hm hz) a j)).const_mul
-        (lowerWeight (fun a b=>J a b) b j))
-    change HasDerivAt
-      (fun t=>lowerPull (fun a b=>J a b) (T' (HorizonShell4.vTranslationFlow t w)) a b)
-      (lowerPull (fun a b=>J a b) (ordinaryGeneratorDerivative T' w) a b) 0 at hR
+    have hR:HasDerivAt
+        (fun t=>lowerPull (fun a b=>J a b) (T' (HorizonShell4.vTranslationFlow t w)) a b)
+        (lowerPull (fun a b=>J a b) (ordinaryGeneratorDerivative T' w) a b) 0 :=
+      lowerPull_hasDerivAt_const _ a b (fun j=>
+        ordinaryGeneratorDerivative_hasDerivAt (hT' w (hm hz) a j))
     have he:(fun t=>vectorPush (fun a b=>J a b) (T (γ t)) a b)=ᶠ[𝓝 0]
       (fun t=>lowerPull (fun a b=>J a b) (T' (HorizonShell4.vTranslationFlow t w)) a b):=by
       filter_upwards [hnear] with t ht

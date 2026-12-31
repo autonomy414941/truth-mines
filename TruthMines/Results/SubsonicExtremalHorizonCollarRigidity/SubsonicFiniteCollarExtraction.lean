@@ -36,7 +36,10 @@ theorem finiteCollar_time_zero {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
   choose r hr hzero using hpiece
   let M:ℝ:=1+p.radius⁻¹+∑ i:Fin p.n,(r i)⁻¹
   let ε:=M⁻¹
-  have hM:0<M:=by unfold M;positivity
+  have hM:0<M:=by
+    have hs:0≤∑ i:Fin p.n,(r i)⁻¹:=Finset.sum_nonneg fun i _=>inv_nonneg.mpr (hr i).le
+    unfold M
+    linarith [inv_pos.mpr p.rad_pos]
   have hε:0<ε:=inv_pos.mpr hM
   have hεp:ε≤p.radius:=by
     have h:=Finset.sum_nonneg (s:=univ) (f:=fun i:Fin p.n=>(r i)⁻¹) (fun i _=>inv_nonneg.mpr (hr i).le)
@@ -75,14 +78,16 @@ theorem finiteCollar_time_zero {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
     rw [proj4_embed4]
     exact c.coord.map_source hsrc
   have hxinv:c.spacetimeInverse z=x:=by
-    unfold z NormalChart4.spacetimeInverse X
-    simp only [embed4_zero_coord,proj4_embed4,c.coord.left_inv hsrc,embed4_proj4]
+    change embed4 (x 0) (c.coord.symm (c.coord X))=x
+    rw [c.coord.left_inv hsrc]
+    exact embed4_proj4 x
   have hchart:∀ a b:I,D 0 (fun y=>c.metric g y a b) z=0:=by
     intro a b
     by_cases h:t=0
     · have hz0:z 1=0:=by
         change c.coord X 0=0
-        rw [c.fromNormal,S.normalCoordinates_zero,h]
+        rw [c.fromNormal,S.normalCoordinates_zero]
+        exact h
       have hf:=c.chartMetric_allGeneratorFlat hg.toGaussianNullVacuumData4 hΩ a b
       exact ((allGeneratorFlat_iff c.spacetimeDomain_open).mp hf).2 0 z hz hz0
     · have hh:=hzero i q hqS t hR hP h (x 0) a b

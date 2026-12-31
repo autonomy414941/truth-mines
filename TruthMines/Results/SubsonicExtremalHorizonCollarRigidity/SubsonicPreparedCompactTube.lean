@@ -51,6 +51,7 @@ lemma compactTube_sub_piece: A.compactTube⊆radialCylinder A.U A.R :=by
   · rw [h0]
     exact (A.time_invariant b v).mp (A.contains_base hb)
   · have hrad:(b+v • e 0+r • e 1) 1=r:=by simp [hb1,e]
+    change |(b+v • e 0+r • e 1) 1|<A.R
     rw [hrad,abs_lt]
     exact ⟨by linarith [hr.1,A.R_pos],by linarith [hr.2,A.R_pos]⟩
 
@@ -101,7 +102,7 @@ theorem exists_logTail {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       abs_of_pos hpos,abs_of_pos (Real.exp_pos _)]
   have hr:r∈Icc (-A.R/2) (A.R/2):=by
     have h:=abs_lt.mp (habs.symm ▸ hsmall)
-    exact ⟨h.1.le,h.2.le⟩
+    exact ⟨by linarith [h.1],h.2.le⟩
   have hv':sgn*v∈Icc (-HorizonShell4.period Ω) (HorizonShell4.period Ω):=by
     rcases hs with rfl|rfl
     · simpa only [one_mul] using hv
@@ -112,7 +113,7 @@ theorem exists_logTail {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     refine Fin.cases ?_ (fun b' =>?_) a
     · simp [z,hb0,e]
     · refine Fin.cases ?_ (fun j=>?_) b'
-      · rw [c.chartAffineFromLog_radial,hG]
+      · rw [show (0:I4).succ=(1:I) by decide,c.chartAffineFromLog_radial,hG]
         have hz1:z 1=t:=by simp [z,hb1,e]
         simp [hz1,hb1,e,r]
       · rw [c.chartAffineFromLog_angular _ _ _ (by fin_cases j <;> decide) (by fin_cases j <;> decide)]

@@ -91,13 +91,19 @@ theorem baseOverlap_linear_relation {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hL':matrixPartial 0 (P.invBasis Γ) z=
       J⁻¹*matrixPartial 0 (Q.invBasis Γ) w*J:=by
     have h:=congrArg (fun A:Matrix I I ℝ=>J⁻¹*A) hL
-    simpa only [Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hd),←Matrix.mul_assoc]
-      using h
+    change J⁻¹*(J*matrixPartial 0 (P.invBasis Γ) z)=
+      J⁻¹*(matrixPartial 0 (Q.invBasis Γ) w*J) at h
+    rw [←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hd),Matrix.one_mul,
+      ←Matrix.mul_assoc] at h
+    exact h
   have hA'(l:I):matrixPartial 0 (P.conn Γ l) z=
       J⁻¹*(∑ m:I,J m l • matrixPartial 0 (Q.conn Γ m) w)*J:=by
     have h:=congrArg (fun A:Matrix I I ℝ=>J⁻¹*A) (hA l)
-    simpa only [Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hd),←Matrix.mul_assoc]
-      using h
+    change J⁻¹*(J*matrixPartial 0 (P.conn Γ l) z)=
+      J⁻¹*((∑ m:I,J m l • matrixPartial 0 (Q.conn Γ m) w)*J) at h
+    rw [←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hd),Matrix.one_mul,
+      ←Matrix.mul_assoc] at h
+    exact h
   have hT:=P.generatorOverlap_curvature Q hg hΩ s hU hUP hm hov hframe hz
   rcases i with ⟨i,j⟩|r
   · have he:=congrFun (congrFun hL' i) j
@@ -120,11 +126,10 @@ theorem baseOverlap_linear_relation {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       smul_eq_mul,Finset.sum_mul,Finset.mul_sum]
     rw [Finset.sum_comm]
     calc
-      _=∑ a:I,∑ m:I,∑ b:I,
+      _=∑ m:I,∑ a:I,∑ b:I,
         J⁻¹ i a*(J m l*matrixPartial 0 (Q.conn Γ m) w a b)*J b j:=by
-        exact Finset.sum_congr rfl fun a _=>Finset.sum_comm
+        exact Finset.sum_congr rfl fun m _=>Finset.sum_comm
       _=_:=by
-        rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun m _=>Finset.sum_congr rfl fun a _=>
           Finset.sum_congr rfl fun b _=>by
             unfold baseVariation baseVariationIndex variation matrixPartial

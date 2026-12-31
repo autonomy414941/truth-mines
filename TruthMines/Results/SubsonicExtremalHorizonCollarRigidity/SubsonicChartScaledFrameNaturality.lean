@@ -47,7 +47,7 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
     (hov:U⊆c.helicalOverlap d Ω s)
     (hm:MapsTo (c.helicalChartMap d Ω s) U V)
     (hstrip:∀ z∈U,c.helicalStripPoint z) (hstrip':∀ z∈V,d.helicalStripPoint z)
-    (hc:ContDiffOn ℝ ∞ (c.chartCalibration Γ) U)
+    (_hc:ContDiffOn ℝ ∞ (c.chartCalibration Γ) U)
     (hd:ContDiffOn ℝ ∞ (d.chartCalibration Γ) V)
     {z:E} (hz:z∈U) :
     c.helicalJacobian d Ω s z*c.scaledFrameMatrix Γ z=
@@ -73,20 +73,21 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
       (((c.helicalChartMap_smooth d Ω s).contDiffAt
         ((c.helicalOverlap_open d Ω s).mem_nhds (hov hz))).differentiableAt (by simp))
       (((hd.contDiffAt (hV.mem_nhds (hm hz))).differentiableAt (by simp)))]
+    rfl
   ext a i
   change (∑ b:I,J a b*c.chartScaledFrame Γ z i b)=
     ∑ b:I,d.chartScaledFrame Γ w b a*J b i
   by_cases hi:i=0
   · subst i
-    simp only [chartScaledFrame,ite_true,Pi.smul_apply,smul_eq_mul,hG,←hr,h0c,e,Pi.single_apply]
-    simp [Finset.sum_ite_eq',Finset.sum_ite_eq,eq_comm]
+    simp only [chartScaledFrame,ite_true,Pi.smul_apply,smul_eq_mul,←hr,h0c,e,Pi.single_apply]
+    simp [Finset.sum_ite_eq']
     change J a 0*(G z/w 1)=H w/w 1*e 0 a
     rw [h0c,hG]
     ring
   · by_cases hj:i=1
     · subst i
       simp only [chartScaledFrame,hi,ite_false,ite_true,Pi.smul_apply,smul_eq_mul,←hr,h1c,e,Pi.single_apply]
-      simp [Finset.sum_ite_eq',Finset.sum_ite_eq,eq_comm]
+      simp [Finset.sum_ite_eq',eq_comm]
       change J a 1*w 1=w 1*e 1 a
       rw [h1c]
       ring
@@ -97,7 +98,7 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
         simp only [mul_add,Finset.sum_add_distrib,e,Pi.single_apply,mul_ite,mul_one,mul_zero]
         simp only [Finset.sum_ite_eq',Finset.mem_univ,ite_true]
         rw [h1c]
-        by_cases ha:a=1 <;> simp [e,Pi.single_apply,ha]
+        by_cases ha:a=1 <;> simp [e,ha]
       rw [show c.chartScaledFrame Γ z i=e i+(z 1/G z*D i G z) • e 1 from by simp [chartScaledFrame,hi,hj,G]]
       simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul]
       rw [hsum,hG,←hr,hD]
@@ -112,7 +113,7 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
       rw [hR]
       simp only [add_mul,Finset.sum_add_distrib]
       have hE:(∑ b:I,e b a*J b i)=J a i:=by
-        simp [e,Pi.single_apply,Finset.sum_ite_eq',Finset.sum_ite_eq,eq_comm]
+        simp [e,Pi.single_apply,Finset.sum_ite_eq]
       rw [hE,Finset.mul_sum,Finset.sum_mul]
       congr 1
       exact Finset.sum_congr rfl fun _ _=>by ring

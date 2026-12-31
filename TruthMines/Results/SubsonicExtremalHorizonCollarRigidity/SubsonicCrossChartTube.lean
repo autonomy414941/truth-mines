@@ -51,7 +51,8 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
     (hKQ:MapsTo (c.helicalChartMap d Ω 0) K Q.W):
     ∃ U:Set E,IsOpen U ∧ K⊆U ∧ ∃ R:ℝ,0<R ∧ R≤P.R ∧ R≤Q.R ∧
       radialCylinder U R⊆P.W ∧ radialCylinder U R⊆c.helicalOverlap d Ω 0 ∧
-      MapsTo (c.helicalChartMap d Ω 0) (radialCylinder U R) Q.W :=by
+      MapsTo (c.helicalChartMap d Ω 0) (radialCylinder U R) Q.W ∧
+      (∀ z:E,∀ v:ℝ,z∈U↔z+v • e 0∈U) :=by
   let F:=c.helicalChartMap d Ω 0
   let A:=c.helicalOverlap d Ω 0∩F ⁻¹' Q.W
   let B:=A∩P.W
@@ -64,6 +65,7 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
   have hC:IsOpen C:=hB.preimage (continuous_snd.add (continuous_fst.smul continuous_const))
   have hC0:({0}:Set ℝ)×ˢ K⊆C:=by
     rintro ⟨t,z⟩ ⟨ht,hz⟩
+    change t=0 at ht
     subst t
     simpa [C,L] using hKB hz
   obtain ⟨T,V,hT,hV,h0,hKV,hTV⟩:=generalized_tube_lemma isCompact_singleton hK hC hC0
@@ -99,7 +101,10 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
       refine Fin.cases ?_ (fun b =>?_) a
       · simp [z₀,e]
       · refine Fin.cases ?_ (fun j=>?_) b
-        · simp [z₀,proj4,e]
+        · rw [show (0:I4).succ=(1:I) by decide]
+          simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,z₀,embed4_succ_coord,proj4]
+          rw [show (0:I4).succ=(1:I) by decide,radialScale_radial]
+          simp [e]
         · change radialScale 0 z j.succ.succ+z 1 • e 1 j.succ.succ=z j.succ.succ
           rw [radialScale_other 0 _ (by fin_cases j <;> decide)]
           simp [e,show j.succ.succ≠(1:I) by fin_cases j <;> decide]
@@ -116,13 +121,18 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
       have he:F z=F w+z 0 • e 0:=by
         rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add (z 0)) (F w)]
         unfold F
-        rw [←c.helicalChartMap_time_cross d,HorizonShell4.vTranslationFlow_eq_add,htime]
+        rw [←c.helicalChartMap_time_cross d,congrFun (HorizonShell4.vTranslationFlow_eq_add (z 0)) w]
+        change c.helicalChartMap d Ω 0 z=c.helicalChartMap d Ω 0 (w+z 0 • e 0)
+        rw [show w+z 0 • e 0=z from htime z]
       rw [he]
       exact (Q.W_time hQ _ _).mp h2
     · exact htime z ▸ (P.W_time hP w (z 0)).mp h3
   exact ⟨U,hU,hKU,R,hR,(min_le_right _ _).trans (min_le_left _ _),
     (min_le_right _ _).trans (min_le_right _ _),fun z hz=>(hfinal z hz).2,
-    fun z hz=>(hfinal z hz).1.1,fun z hz=>(hfinal z hz).1.2⟩
+    fun z hz=>(hfinal z hz).1.1,fun z hz=>(hfinal z hz).1.2,?_⟩
+  intro z v
+  rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add v) z]
+  simp [U,HorizonShell4.vTranslationFlow]
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

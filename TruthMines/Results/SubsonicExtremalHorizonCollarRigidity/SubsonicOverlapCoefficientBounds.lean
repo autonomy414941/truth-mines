@@ -39,8 +39,8 @@ lemma baseOverlapCoeff_smooth {Ω:ℝ} {g:MetricField}
       (fun a b=>(hJ a b).contDiffAt ((c.helicalOverlap_open d Ω s).mem_nhds hz))
       (c.helicalJacobian_det_ne_zero d hg s hz) i j).contDiffWithinAt
   have hW(i j:Fin 3→I):ContDiffOn ℝ ∞ (fun z=>lowerWeight (fun a b=>J z a b) i j) U:=by
-    unfold lowerWeight
-    exact ContDiffOn.prod fun l _=>hJ (j l) (i l)
+    simp only [lowerWeight,Fin.prod_univ_three]
+    exact ((hJ (j 0) (i 0)).mul (hJ (j 1) (i 1))).mul (hJ (j 2) (i 2))
   rcases a with ⟨i,j⟩|a
   · rcases b with ⟨a,b⟩|b
     · exact (hInv i a).mul (hJ b j)
@@ -70,7 +70,9 @@ lemma baseOverlapCoeff_D0_zero {Ω:ℝ} {g:MetricField}
   have h:=hfd.comp_hasDerivAt 0 (affineLine_hasDerivAt z (e 0) 0)
   have hnear:∀ᶠ t:ℝ in 𝓝 0,z+t • e 0∈U:=by
     have hc:Continuous (fun t:ℝ=>z+t • e 0):=continuous_const.add (continuous_id.smul continuous_const)
-    exact hc.continuousAt.tendsto.eventually (by simpa only [zero_smul,add_zero] using hU.mem_nhds hz)
+    have hn:U∈𝓝 (z+(0:ℝ) • e 0):=by
+      simpa only [zero_smul,add_zero] using hU.mem_nhds hz
+    exact hc.continuousAt.tendsto.eventually (show ∀ᶠ y in 𝓝 (z+(0:ℝ) • e 0),y∈U from hn)
   have he:(fun t:ℝ=>f (z+t • e 0))=ᶠ[𝓝 0](fun _=>f z):=by
     filter_upwards [hnear] with t ht
     have ha:angularProjectionCLM (e 0)=0:=by

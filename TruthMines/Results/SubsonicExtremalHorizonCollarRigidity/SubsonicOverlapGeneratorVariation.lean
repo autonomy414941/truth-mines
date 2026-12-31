@@ -48,7 +48,9 @@ lemma helicalJacobian_D0_zero {Ω:ℝ} {g:MetricField}
   have h:=hd.comp_hasDerivAt 0 (affineLine_hasDerivAt z (e 0) 0)
   have hnear:∀ᶠ t:ℝ in 𝓝 0,z+t • e 0∈U:=by
     have hc:Continuous (fun t:ℝ=>z+t • e 0):=continuous_const.add (continuous_id.smul continuous_const)
-    exact hc.continuousAt.tendsto.eventually (by simpa only [zero_smul,add_zero] using hU.mem_nhds hz)
+    have hn:U∈𝓝 (z+(0:ℝ) • e 0):=by
+      simpa only [zero_smul,add_zero] using hU.mem_nhds hz
+    exact hc.continuousAt.tendsto.eventually (show ∀ᶠ y in 𝓝 (z+(0:ℝ) • e 0),y∈U from hn)
   have he:(fun t:ℝ=>f (z+t • e 0))=ᶠ[𝓝 0](fun _=>f z):=by
     filter_upwards [hnear] with t ht
     have ha:angularProjectionCLM (e 0)=0:=by
@@ -74,6 +76,7 @@ lemma matrixPartial_helical_time {Ω:ℝ} {g:MetricField}
   unfold D Coordinate.partialAlong
   rw [fderiv_comp z hD hF,ContinuousLinearMap.comp_apply,
     c.helicalChartMap_fderiv d hg s hU hstrip hz,c.helicalBlockDerivative_time d Ω s]
+  rfl
 
 end NormalChart4
 
@@ -113,8 +116,11 @@ theorem generatorOverlap_inverse_connection {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     ((allGeneratorFlat_iff Q.W_open).mp (Q.invBasis_flat hg hΩ a b)).1.mono inter_subset_left
   constructor
   · have hd:=matrixPartial_congr hU (fun y hy=>(hrel y hy).1) hz 0
-    rw [matrixPartial_mul hU hJ hL hz,
-      matrixPartial_mul hU (fun a b=>(hL' a b).comp hF hm) hJ hz,
+    rw [matrixPartial_mul hU hJ hL hz] at hd
+    change _=matrixPartial 0 (fun y=>(Q.invBasis Γ∘F) y*J y) z at hd
+    have hLf(a b:I):ContDiffOn ℝ ∞ (fun y=>(Q.invBasis Γ∘F) y a b) U:=
+      (hL' a b).comp hF hm
+    rw [matrixPartial_mul hU hLf hJ hz,
       c.matrixPartial_helical_time d hg.toGaussianNullVacuumData4 s hU Q.V_open hov hstrip hm hL' hz,
       hJ0 z hz,zero_mul,mul_zero,zero_add,add_zero] at hd
     exact hd
@@ -133,8 +139,9 @@ theorem generatorOverlap_inverse_connection {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
       unfold K
       simp only [Matrix.sum_apply,Matrix.smul_apply,smul_eq_mul]
       exact ContDiffOn.sum fun l _=>(hJ l i).mul ((hA' l a b).comp hF hm)
-    have hKJ(a b:I):ContDiffOn ℝ ∞ (fun y=>(K y*J y) a b) U:=
-      ContDiffOn.sum fun l _=>(hK a l).mul (hJ l b)
+    have hKJ(a b:I):ContDiffOn ℝ ∞ (fun y=>(K y*J y) a b) U:=by
+      change ContDiffOn ℝ ∞ (fun y=>∑ l:I,K y a l*J y l b) U
+      exact ContDiffOn.sum fun l _=>(hK a l).mul (hJ l b)
     have hDX0:matrixPartial 0 (matrixDirection X J) z=0:=by
       ext a b
       change D 0 (cylDirection X (fun y=>J y a b)) z=0
@@ -157,7 +164,9 @@ theorem generatorOverlap_inverse_connection {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
             ((hA' l a b).comp hF hm)).contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)) 0]
       apply Finset.sum_congr rfl
       intro l _
-      rw [D_product hU (hJ l i) ((hA' l a b).comp hF hm) hz,
+      have hs:ContDiffOn ℝ ∞ ((fun y=>Q.conn Γ l y a b)∘F) U:=(hA' l a b).comp hF hm
+      change D 0 (fun y=>J y l i*((fun y=>Q.conn Γ l y a b)∘F) y) z=_
+      rw [D_product hU (hJ l i) hs hz,
         c.helicalJacobian_D0_zero d hg.toGaussianNullVacuumData4 s hU hov hstrip hz l i,zero_mul,zero_add]
       have hd:=congrFun (congrFun (c.matrixPartial_helical_time d hg.toGaussianNullVacuumData4
         s hU Q.V_open hov hstrip hm (hA' l) hz) a) b
@@ -165,7 +174,7 @@ theorem generatorOverlap_inverse_connection {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     have hd:=matrixPartial_congr hU (fun y hy=>(hrel y hy).2 i) hz 0
     rw [matrixPartial_mul hU hJ hA hz,matrixPartial_add hU hDX hKJ hz,
       matrixPartial_mul hU hK hJ hz,hJ0 z hz,hDX0,hDK,zero_mul,zero_add,mul_zero,add_zero] at hd
-    exact hd
+    simpa only [zero_add] using hd
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

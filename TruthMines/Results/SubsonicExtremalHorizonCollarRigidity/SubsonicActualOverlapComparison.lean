@@ -91,7 +91,8 @@ theorem variation_overlap_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         congr 1
         funext b
         rw [←c.helicalJacobian_entry d Ω s (hov hy.1) b a]
-        simp [Matrix.mulVec,dotProduct,e]
+        simp [Matrix.mulVec,dotProduct,e,Pi.single_apply]
+        rfl
     rw [hh]
     funext a
     have he:=congrFun (congrFun (hE y hy) a) i
@@ -106,7 +107,10 @@ theorem variation_overlap_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let C:=1+m*n*(M+M^2)
   have hn:0≤n:=Nat.cast_nonneg _
   have hm':0≤m:=Nat.cast_nonneg _
-  have hC:1≤C:=by unfold C;positivity
+  have hC:1≤C:=by
+    unfold C
+    exact le_add_of_nonneg_right (mul_nonneg (mul_nonneg hm' hn)
+      (add_nonneg (by linarith) (sq_nonneg M)))
   refine ⟨C,hC,?_⟩
   intro z hz hr
   have hv:z∈V:=⟨hKW hz,hr⟩

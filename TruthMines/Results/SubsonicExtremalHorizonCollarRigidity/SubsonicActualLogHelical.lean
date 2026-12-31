@@ -62,7 +62,7 @@ variable {S:HorizonShell4} {c:NormalChart4 S} {g:MetricField} (P:PreparedRadialF
 
 lemma calibration_rotation_deriv_zero {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
-    {U:Set E} {R η:ℝ} (hR:0<R) (hη:0<η)
+    {U:Set E} {R η:ℝ} (_hR:0<R) (hη:0<η)
     (hWP:radialCylinder U R⊆P.W)
     (hWQ:∀ s∈Ioo (-η) η,MapsTo (c.helicalChartMap c Ω s) (radialCylinder U R) P.W)
     (hov:∀ s∈Ioo (-η) η,radialCylinder U R⊆c.helicalOverlap c Ω s)

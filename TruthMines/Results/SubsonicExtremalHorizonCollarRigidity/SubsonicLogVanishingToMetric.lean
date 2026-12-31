@@ -35,7 +35,7 @@ theorem logTail_to_piece_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     {T:ℝ}
     (hTail:∀ b∈p.baseSpacetime i,∀ v:ℝ,∀ t>T,∀ sgn:ℝ,sgn=1∨sgn= -1→
       A.P.logFieldEnergy Γ sgn (b+v • e 0+t • e 1)=0):
-    ∃ rᵢ>0,∀ q∈p.supportSection i,∀ r:ℝ,|r|<rᵢ→|r|<p.radius→r≠0→
+    ∃ rᵢ>0,∀ q∈p.supportSection i,∀ r:ℝ,|r|<rᵢ → |r|<p.radius → r≠0 →
       ∀ v:ℝ,∀ a b:I,
       D 0 (fun y=>(p.chart i).metric g y a b)
         (embed4 v ((p.chart i).coord (S.normalRay r q)))=0 :=by
@@ -94,7 +94,7 @@ theorem logTail_to_piece_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     refine Fin.cases ?_ (fun l=>?_) j
     · simp [z,w,hb0,e,←mul_assoc,hss]
     · refine Fin.cases ?_ (fun l=>?_) l
-      · rw [c.chartAffineFromLog_radial,hGz,hsz,hrt]
+      · rw [show (0:I4).succ=(1:I) by decide,c.chartAffineFromLog_radial,hGz,hsz,hrt]
         simp [w,hb1,e]
       · rw [c.chartAffineFromLog_angular _ _ _ (by fin_cases l <;> decide) (by fin_cases l <;> decide)]
         simp [z,w,e,show l.succ.succ≠(0:I) by fin_cases l <;> decide,
@@ -119,7 +119,7 @@ theorem logTail_to_piece_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hL(a b:I):A.P.variation Γ w (.invBasis a b)=0:=by
     have h:=Finset.single_le_sum (s:=Finset.univ)
       (f:=fun a:SubsonicVariationIndex=>(A.P.variation Γ w a)^2)
-      (fun a _=>sq_nonneg _) (mem_univ (.invBasis a b))
+      (fun a _=>sq_nonneg _) (mem_univ (SubsonicVariationIndex.invBasis a b))
     rw [hE] at h
     nlinarith only [h,sq_nonneg (A.P.variation Γ w (.invBasis a b))]
   have hzmetric:=A.P.metric_D0_zero_of_inverseBasis hg hΩ hwV hL a b
@@ -137,6 +137,8 @@ theorem logTail_to_piece_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     · simp [e]
     · refine Fin.cases ?_ (fun b=>?_) a
       · simp [e]
+        rw [show (1:I)=(0:I4).succ by decide,embed4_succ_coord,embed4_succ_coord]
+        simp
       · simp [e,show b.succ.succ≠(0:I) by fin_cases b <;> decide,
           show b.succ.succ≠(1:I) by fin_cases b <;> decide]
   rwa [he] at hzmetric
