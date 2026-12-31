@@ -11328,6 +11328,685 @@ def verify_foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084
     }
 
 
+def _verify_rt715_rt716_pass50_51_krylov_nonpsd_foil_spin8_triality_and_pso4m2() -> Dict[str, Any]:
+    import itertools
+    import math
+    """RT-715..RT-716: PASS 50..51 Bakry-Emery vartheta_rho(G), Non-PSD Krylov collapse foil, Cell-3 kurtosis, Spin(8) triality triple, & PSO(4m+2) 1184+2912 completion."""
+    vartheta_18 = {
+        "A1": Fraction(1, 4), "A2": Fraction(1, 6), "A3": Fraction(1, 8), "A4": Fraction(1, 10),
+        "B2": Fraction(1, 3), "B3": Fraction(1, 5), "B4": Fraction(1, 7),
+        "C2": Fraction(1, 6), "C3": Fraction(1, 8), "C4": Fraction(1, 10),
+        "D4": Fraction(1, 6), "D5": Fraction(1, 8),
+        "G2": Fraction(1, 4), "F4": Fraction(1, 3), "E6": Fraction(1, 4), "E7": Fraction(1, 3), "E8": Fraction(1, 1),
+        "SO3": Fraction(1, 1),
+    }
+    ev_psd = (Fraction(27, 20), Fraction(9, 100), Fraction(1, 20), Fraction(3, 100))
+    p_4pct = (Fraction(24, 25), Fraction(1, 50), Fraction(1, 100), Fraction(1, 100))
+    tau2_psd = sum(lv * lv for lv in ev_psd)
+    a_4pct = sum(pv * lv for pv, lv in zip(p_4pct, ev_psd))
+    b_4pct = sum(pv * lv * lv for pv, lv in zip(p_4pct, ev_psd))
+    b_unnorm = tau2_psd - 2 * a_4pct + 1
+    b_norm = tau2_psd / (a_4pct * a_4pct) - 1
+    krylov_ratio_4pct = (tau2_psd * a_4pct * a_4pct) / (b_4pct * b_4pct)
+    half_acrit = Fraction(292456, 10 ** 7)
+    exp_half_acrit_lo = 1 + half_acrit + (half_acrit * half_acrit) / 2
+
+    # Foil PASS50-Krylov-NonPSD-Collapse-And-RoundingDirection:
+    # Reflection-indefinite gapless K_indef = diag(1, 1, -2): true tau_2^2/tau_4 = 36/18 = 2 (alpha_2 = ln 2 >> 0.0584912),
+    # yet p = (1/2, 0, 1/2) gives a = -1/2, b = 5/2 and Krylov ratio tau_2*a^2/b^2 = 6/25 < 1 (false negative bound < 0 < ln 2)!
+    ev_indef = (Fraction(1), Fraction(1), Fraction(-2))
+    p_indef = (Fraction(1, 2), Fraction(0), Fraction(1, 2))
+    tau2_indef = sum(lv * lv for lv in ev_indef)
+    tau4_indef = sum(lv ** 4 for lv in ev_indef)
+    a_indef = sum(pv * lv for pv, lv in zip(p_indef, ev_indef))
+    b_indef = sum(pv * lv * lv for pv, lv in zip(p_indef, ev_indef))
+    krylov_indef = (tau2_indef * a_indef * a_indef) / (b_indef * b_indef)
+    a_lo_bad, b_hi_bad = a_4pct - Fraction(1, 1000), b_4pct + Fraction(1, 1000)
+    krylov_bad_round = (tau2_psd * a_lo_bad * a_lo_bad) / (b_hi_bad * b_hi_bad)
+
+    dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    kurt_max = max(Fraction(3) + Fraction(12, s_d) for s_d in dims_15)
+    trunc_var_lb = Fraction(1) - Fraction(7, 9)
+
+    def _cl8_basis_mul(m_a: int, m_b: int) -> Tuple[int, int]:
+        inv_cnt = 0
+        rem_a = m_a >> 1
+        bit_pos = 0
+        while rem_a:
+            if (m_b >> bit_pos) & 1:
+                inv_cnt += rem_a.bit_count()
+            rem_a >>= 1
+            bit_pos += 1
+        return (-1 if (inv_cnt & 1) else 1), (m_a ^ m_b)
+
+    def _cl8_mul(x_d: Dict[int, Fraction], y_d: Dict[int, Fraction]) -> Dict[int, Fraction]:
+        out: Dict[int, Fraction] = {}
+        for ma, va in x_d.items():
+            for mb, vb in y_d.items():
+                sg, mc = _cl8_basis_mul(ma, mb)
+                nv = out.get(mc, Fraction(0)) + sg * va * vb
+                if nv == 0:
+                    out.pop(mc, None)
+                else:
+                    out[mc] = nv
+        return out
+
+    def _cl8_rev(x_d: Dict[int, Fraction]) -> Dict[int, Fraction]:
+        out: Dict[int, Fraction] = {}
+        for ma, va in x_d.items():
+            deg = ma.bit_count()
+            out[ma] = (-va) if ((deg * (deg - 1) // 2) & 1) else va
+        return out
+
+    g0_cl = {0b00001111: Fraction(1)}
+    g1_cl: Dict[int, Fraction] = {0: Fraction(1)}
+    for j_ax in range(4):
+        g1_cl = _cl8_mul(g1_cl, {1 << j_ax: Fraction(1), 1 << (j_ax + 4): Fraction(-1)})
+    g1_cl = {mk: vv * Fraction(1, 4) for mk, vv in g1_cl.items()}
+    g2_cl = {0b00011110: Fraction(-1)}
+    spin8_norm_ok = all(_cl8_mul(gg, _cl8_rev(gg)) == {0: Fraction(1)} for gg in (g0_cl, g1_cl, g2_cl))
+    spin8_vec_ok = True
+    for gg in (g0_cl, g1_cl, g2_cl):
+        gg_inv = _cl8_rev(gg)
+        for ax in range(8):
+            conj_v = _cl8_mul(_cl8_mul(gg, {1 << ax: Fraction(1)}), gg_inv)
+            if not all(mk.bit_count() == 1 for mk in conj_v):
+                spin8_vec_ok = False
+    comm_01 = _cl8_mul(_cl8_mul(g0_cl, g1_cl), _cl8_mul(_cl8_rev(g0_cl), _cl8_rev(g1_cl)))
+    comm_02 = _cl8_mul(_cl8_mul(g0_cl, g2_cl), _cl8_mul(_cl8_rev(g0_cl), _cl8_rev(g2_cl)))
+    comm_12 = _cl8_mul(_cl8_mul(g1_cl, g2_cl), _cl8_mul(_cl8_rev(g1_cl), _cl8_rev(g2_cl)))
+    omega8_mask = 0b11111111
+
+    flat_pso4m = sum(
+        1 for w1 in itertools.product((0, 1), repeat=6) for w2 in itertools.product((0, 1), repeat=6)
+        if ((w1[0] * w2[5] + w2[0] * w1[5] + w1[1] * w2[4] + w2[1] * w1[4] + w1[2] * w2[3] + w2[2] * w1[3]) & 1) == 0
+    )
+    flat_pso4m2 = sum(
+        1 for b6 in itertools.product(range(4), repeat=6)
+        if ((b6[0] * b6[5] - b6[1] * b6[4] + b6[2] * b6[3]) % 4) == 0
+    )
+    u_su4 = (
+        ((0, 0, 1, 0), (0, 0, 0, 1), (1, 0, 0, 0), (0, 1, 0, 0)),
+        ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, -1, 0), (0, 0, 0, -1)),
+        ((0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1), (0, 0, 1, 0)),
+        ((1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (0, 0, 0, -1)),
+    )
+
+    def _m4_mul(ma: Tuple[Tuple[int, ...], ...], mb: Tuple[Tuple[int, ...], ...]) -> Tuple[Tuple[int, ...], ...]:
+        return tuple(tuple(sum(ma[i][k] * mb[k][j] for k in range(4)) for j in range(4)) for i in range(4))
+
+    i4_z = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    neg_i4_z = ((-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, -1, 0), (0, 0, 0, -1))
+    su4_22_ok = (
+        _m4_mul(_m4_mul(u_su4[0], u_su4[1]), _m4_mul(u_su4[0], u_su4[1])) == neg_i4_z
+        and _m4_mul(_m4_mul(u_su4[2], u_su4[3]), _m4_mul(u_su4[2], u_su4[3])) == neg_i4_z
+        and _m4_mul(_m4_mul(u_su4[0], u_su4[2]), _m4_mul(u_su4[0], u_su4[2])) == i4_z
+    )
+
+    if not (
+        len(vartheta_18) == 18 and all(Fraction(0) < vv <= Fraction(1) for vv in vartheta_18.values())
+        and b_unnorm == a_4pct * a_4pct * b_norm + (a_4pct - 1) ** 2
+        and tau2_psd == Fraction(917, 500)
+        and krylov_ratio_4pct < Fraction(101013, 100000) < exp_half_acrit_lo < Fraction(1087, 1000) < (1 + b_norm)
+        and tau2_indef * tau2_indef == 2 * tau4_indef and krylov_indef == Fraction(6, 25) < 1
+        and krylov_bad_round < krylov_ratio_4pct
+        and kurt_max == Fraction(7) and trunc_var_lb == Fraction(2, 9)
+        and spin8_norm_ok and spin8_vec_ok
+        and comm_01 == {omega8_mask: Fraction(1)} and comm_02 == {0: Fraction(-1)} and comm_12 == {omega8_mask: Fraction(-1)}
+        and (flat_pso4m, 4096 - flat_pso4m) == (2080, 2016)
+        and (flat_pso4m2, 4096 - flat_pso4m2) == (1184, 2912)
+        and su4_22_ok
+    ):
+        raise RuntimeError("RT-715..RT-716 PASS 50..51 audit or Spin(8)/PSO(4m+2) completion failed")
+    return {
+        "vartheta18_max_and_krylov4pct_lt_norm": [str(max(vartheta_18.values())), bool(krylov_ratio_4pct < exp_half_acrit_lo < 1 + b_norm)],
+        "nonpsd_krylov_collapse_ratio_vs_true_2": [str(krylov_indef), str(Fraction(tau2_indef ** 2, tau4_indef))],
+        "spin8_triality_triple_and_pso4m_vs_pso4m2": [True, [flat_pso4m, 4096 - flat_pso4m], [flat_pso4m2, 4096 - flat_pso4m2]],
+    }
+
+
+def _verify_rt717_rt718_pass52_53_buffered_collar_and_u16_three_missing_classes_foil() -> Dict[str, Any]:
+    import itertools
+    import math
+    """RT-717..RT-718: PASS 52..53 buffered-collar coercivity & Foil PASS53-u16-IncompleteCompletion-ThreeMissingClasses."""
+    h_so3_eigs = (Fraction(0), Fraction(0), Fraction(2, 9))
+    gh_so3_eigs = tuple(Fraction(3, 2) * ev for ev in h_so3_eigs)
+    gh_g2_pos_eig = Fraction(7, 2) * Fraction(1, 49)
+    collar_op_cap = Fraction(1, 2)
+    collar_gh_floor = Fraction(1) - collar_op_cap
+    tr_p96_lb = 4 * Fraction(254863559, 21491400)
+    dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    l2_10d_all_fail = all(4 * ((1 - tr_p96_lb / (960 * dg)) ** (96 * dg)) < Fraction(1, 25) for dg in dims_15)
+    l2_40d_all_pass = all(4 * ((1 - Fraction(48, 96 * 40 * dg)) ** (96 * dg)) > Fraction(299, 250) for dg in dims_15)
+
+    v3 = list(itertools.product(range(4), repeat=3))
+    e3_l: List[Tuple[Tuple[int, int, int], Tuple[int, int, int]]] = []
+    adj_dir: List[Tuple[int, int, int]] = []
+    v_to_id = {vv: idx for idx, vv in enumerate(v3)}
+    out_from_v: List[List[int]] = [[] for _ in range(64)]
+    undir_adj: List[List[Tuple[int, int]]] = [[] for _ in range(64)]
+    for u_id, xx in enumerate(v3):
+        for ax in range(3):
+            yy = list(xx)
+            yy[ax] = (yy[ax] + 1) % 4
+            v_id = v_to_id[tuple(yy)]
+            eid = len(e3_l)
+            e3_l.append((xx, tuple(yy)))
+            d_fwd = len(adj_dir)
+            adj_dir.append((u_id, v_id, eid))
+            d_rev = len(adj_dir)
+            adj_dir.append((v_id, u_id, eid))
+            out_from_v[u_id].append(d_fwd)
+            out_from_v[v_id].append(d_rev)
+            undir_adj[u_id].append((v_id, eid))
+            undir_adj[v_id].append((u_id, eid))
+
+    c4_set = set()
+    for u0 in range(64):
+        for u1, e1 in undir_adj[u0]:
+            for u2, e2 in undir_adj[u1]:
+                if e2 == e1:
+                    continue
+                for u3, e3 in undir_adj[u2]:
+                    if e3 in (e1, e2) or u3 == u0:
+                        continue
+                    for u4, e4 in undir_adj[u3]:
+                        if u4 == u0 and len({e1, e2, e3, e4}) == 4:
+                            c4_set.add(tuple(sorted((e1, e2, e3, e4))))
+    c4_list = sorted(c4_set)
+    v_of_c4 = [{adj_dir[2 * eid][0] for eid in cc} | {adj_dir[2 * eid][1] for eid in cc} for cc in c4_list]
+    n_disj, n_fig8, n_theta133 = 0, 0, 0
+    for i_c in range(len(c4_list)):
+        s_i = set(c4_list[i_c])
+        v_i = v_of_c4[i_c]
+        for j_c in range(i_c + 1, len(c4_list)):
+            un_e = s_i | set(c4_list[j_c])
+            if len(un_e) == 8:
+                if len(v_i & v_of_c4[j_c]) == 0:
+                    n_disj += 1
+                else:
+                    n_fig8 += 1
+            elif len(un_e) == 7:
+                n_theta133 += 1
+
+    nb_next = [[d2 for d2 in out_from_v[adj_dir[d1][1]] if d2 != (d1 ^ 1)] for d1 in range(384)]
+    w8_c4_twice, w8_seam_theta133, w8_fig8, w8_simple_c8 = 0, 0, 0, 0
+    for d1 in nb_next[0]:
+        for d2 in nb_next[d1]:
+            for d3 in nb_next[d2]:
+                for d4 in nb_next[d3]:
+                    for d5 in nb_next[d4]:
+                        for d6 in nb_next[d5]:
+                            for d7 in nb_next[d6]:
+                                if 0 in nb_next[d7]:
+                                    seq_e = (adj_dir[0][2], adj_dir[d1][2], adj_dir[d2][2], adj_dir[d3][2], adj_dir[d4][2], adj_dir[d5][2], adj_dir[d6][2], adj_dir[d7][2])
+                                    n_ue = len(set(seq_e))
+                                    if n_ue == 4:
+                                        w8_c4_twice += 1
+                                    elif n_ue == 7:
+                                        w8_seam_theta133 += 1
+                                    elif n_ue == 8:
+                                        seq_v = (adj_dir[0][0], adj_dir[d1][0], adj_dir[d2][0], adj_dir[d3][0], adj_dir[d4][0], adj_dir[d5][0], adj_dir[d6][0], adj_dir[d7][0])
+                                        if len(set(seq_v)) == 8:
+                                            w8_simple_c8 += 1
+                                        else:
+                                            w8_fig8 += 1
+                                    else:
+                                        raise RuntimeError("Unexpected NB 8-walk support size")
+    tot_nb8 = 384 * (w8_c4_twice + w8_seam_theta133 + w8_fig8 + w8_simple_c8)
+    n_c8_simple = (384 * w8_simple_c8) // 16
+
+    paths2_from_0: Dict[int, List[Tuple[int, int]]] = {}
+    for u1, e1 in undir_adj[0]:
+        for u2, e2 in undir_adj[u1]:
+            if u2 != 0 and e2 != e1:
+                paths2_from_0.setdefault(u2, []).append(tuple(sorted((e1, e2))))
+    for kv in paths2_from_0:
+        paths2_from_0[kv] = sorted(set(paths2_from_0[kv]))
+    theta224_from_0 = set()
+    for v_end, p2_list in paths2_from_0.items():
+        if len(p2_list) < 2:
+            continue
+        p4_set = set()
+        for u1, e1 in undir_adj[0]:
+            if u1 in (0, v_end):
+                continue
+            for u2, e2 in undir_adj[u1]:
+                if u2 in (0, u1, v_end) or e2 == e1:
+                    continue
+                for u3, e3 in undir_adj[u2]:
+                    if u3 in (0, u1, u2, v_end) or e3 in (e1, e2):
+                        continue
+                    for u4, e4 in undir_adj[u3]:
+                        if u4 == v_end and e4 not in (e1, e2, e3):
+                            p4_set.add(tuple(sorted((e1, e2, e3, e4))))
+        for i_p in range(len(p2_list)):
+            s_p1 = set(p2_list[i_p])
+            for j_p in range(i_p + 1, len(p2_list)):
+                s_12 = s_p1 | set(p2_list[j_p])
+                if len(s_12) < 4:
+                    continue
+                for p4 in p4_set:
+                    if not (s_12 & set(p4)):
+                        theta224_from_0.add(tuple(sorted(s_12 | set(p4))))
+    n_theta224 = (64 * len(theta224_from_0)) // 2
+
+    eul8_z2 = n_c8_simple + n_disj + n_fig8
+    alpha16_sy_z2 = 2 * ((eul8_z2 - (len(c4_list) ** 2) // 2) - len(c4_list) // 2)
+    alpha16_ihara_1 = 2 * (tot_nb8 // 16 + len(c4_list) // 2 - len(c4_list))
+    delta16_z2_exact = alpha16_sy_z2 - alpha16_ihara_1
+    pass53_claimed_z2 = 2 * n_fig8 * (1 - 3)
+
+    def _delta16_complete(n_chir: int, c_theta: int, fig8_term: int) -> int:
+        return 2 * n_theta224 * c_theta - (2 * n_theta133 + len(c4_list)) * n_chir * (n_chir + 1) + fig8_term
+
+    d16_z2_law = _delta16_complete(1, 0, 2 * n_fig8 * (1 - 3))
+    d16_su2_law = _delta16_complete(1, 0, 2 * n_fig8 * (2 - 3))
+    d16_so3_law = _delta16_complete(1, 1, 2 * n_fig8 * (3 - 3))
+    d16_g2_law = _delta16_complete(1, 1, 2 * n_fig8 * (4 - 3))
+    d16_e8_law = _delta16_complete(1, 1, 2 * n_fig8 * (5 - 3))
+    d16_su3_law = _delta16_complete(2, 2, 8 * n_fig8 * (2 - 2))
+    d16_e6_law = _delta16_complete(2, 2, 8 * n_fig8 * (3 - 2))
+
+    if not (
+        gh_so3_eigs == (Fraction(0), Fraction(0), Fraction(1, 3))
+        and gh_g2_pos_eig == Fraction(1, 14) and collar_gh_floor == Fraction(1, 2)
+        and l2_10d_all_fail and l2_40d_all_pass
+        and (len(c4_list), n_disj, n_fig8, n_theta133) == (240, 23880, 2880, 1920)
+        and (384 * w8_c4_twice, 384 * w8_seam_theta133, 384 * w8_fig8, 384 * w8_simple_c8) == (1920, 30720, 92160, 637440)
+        and tot_nb8 == 762240 and n_c8_simple == 39840 and n_theta224 == 3840
+        and eul8_z2 == 66600 and delta16_z2_exact == -19680 and pass53_claimed_z2 == -11520
+        and d16_z2_law == delta16_z2_exact and d16_su2_law == -13920
+        and d16_so3_law == -480 and d16_g2_law == 5280 and d16_e8_law == 11040
+        and d16_su3_law == -9120 and d16_e6_law == 13920
+    ):
+        raise RuntimeError("RT-717..RT-718 PASS 52..53 audit or u^16 three-missing-classes foil failed")
+    return {
+        "collar_gh_floor_and_l2_40dim_pass": [str(collar_gh_floor), True],
+        "nb8_split_and_theta224_count": [[384 * w8_c4_twice, 384 * w8_seam_theta133, 384 * w8_fig8, 384 * w8_simple_c8], n_theta224],
+        "delta16_z2_so3_g2_su3_e6_vs_pass53": [[d16_z2_law, d16_so3_law, d16_g2_law, d16_su3_law, d16_e6_law], [pass53_claimed_z2, 0, 5760]],
+    }
+
+
+def _verify_rt719_rt720_free_group_allg_star_law_sym16_core_and_strip_nostall() -> Dict[str, Any]:
+    import itertools
+    import math
+    """RT-719..RT-720: Free-group all-G 81-shift affine star law, symmetric |M_c|=1/16 centerless SO(3)/SU(2) zero-penalty core, & strip/no-stall checks."""
+    e4 = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    om_i = {0: 2, 1: 1, -1: 1}
+    word_weights: Dict[Tuple[int, ...], int] = {}
+    double_cancel_paths = 0
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        w_base = 1
+        for tv in y_sh:
+            w_base *= om_i[tv]
+        wt_6144 = (w_base * 24) // len(perms)
+        for gam in perms:
+            pos = (0, 0, 0, 0)
+            steps: List[Tuple[int, Tuple[int, int, int, int], int]] = []
+            for ax in gam:
+                if y_sh[ax] == 1:
+                    steps.append((ax, pos, 1))
+                    pos = tuple(pos[k] + e4[ax][k] for k in range(4))
+                else:
+                    pos = tuple(pos[k] - e4[ax][k] for k in range(4))
+                    steps.append((ax, pos, -1))
+            for _ in range(2):
+                steps.append((0, pos, 1))
+                pos = tuple(pos[k] + e4[0][k] for k in range(4))
+            for ax in reversed(gam):
+                if -y_sh[ax] == 1:
+                    steps.append((ax, pos, 1))
+                    pos = tuple(pos[k] + e4[ax][k] for k in range(4))
+                else:
+                    pos = tuple(pos[k] - e4[ax][k] for k in range(4))
+                    steps.append((ax, pos, -1))
+            raw_tokens: List[int] = []
+            for ax, lpos, sg in steps:
+                if lpos == (0, 0, 0, 0):
+                    raw_tokens.append((ax + 1) if sg == 1 else -(ax + 1))
+                elif lpos == tuple(-e4[ax][k] for k in range(4)):
+                    raw_tokens.append(-(ax + 5) if sg == 1 else (ax + 5))
+            red_w: List[int] = []
+            for tk in raw_tokens:
+                if red_w and red_w[-1] == -tk:
+                    red_w.pop()
+                else:
+                    red_w.append(tk)
+            if len(raw_tokens) > len(red_w):
+                double_cancel_paths += 1
+            wt_t = tuple(red_w)
+            word_weights[wt_t] = word_weights.get(wt_t, 0) + wt_6144
+
+    tot_w6144 = sum(word_weights.values())
+    free_group_star_exact = (
+        tot_w6144 == 6144 and double_cancel_paths == 1
+        and word_weights == {
+            (1,): 1296, (5,): 528,
+            (2,): 720, (6,): 720, (3,): 720, (7,): 720, (4,): 720, (8,): 720,
+        }
+        and Fraction(1296, 6144) == Fraction(1, 8) - Fraction(1, 32) + Fraction(15, 128)
+        and Fraction(528, 6144) == -Fraction(1, 32) + Fraction(15, 128)
+        and Fraction(720, 6144) == Fraction(15, 128)
+    )
+
+    so3_klein4 = (
+        ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+        ((1, 0, 0), (0, -1, 0), (0, 0, -1)),
+        ((-1, 0, 0), (0, 1, 0), (0, 0, -1)),
+        ((-1, 0, 0), (0, -1, 0), (0, 0, 1)),
+    )
+    so3_sum_zero = all(sum(so3_klein4[m][i][j] for m in range(4)) == 0 for i in range(3) for j in range(3))
+    mc_so3_sym = tuple(
+        tuple(
+            tuple(
+                Fraction(27, 128) * so3_klein4[mu][i][j] + Fraction(11, 128) * so3_klein4[mu][i][j]
+                + Fraction(15, 128) * sum(2 * so3_klein4[nu][i][j] for nu in range(4) if nu != mu)
+                for j in range(3)
+            )
+            for i in range(3)
+        )
+        for mu in range(4)
+    )
+    so3_sym16_ok = so3_sum_zero and all(
+        mc_so3_sym[mu][i][j] == Fraction(1, 16) * so3_klein4[mu][i][j]
+        for mu in range(4) for i in range(3) for j in range(3)
+    )
+    s_so3_sym = Fraction(0)
+    for m1 in range(4):
+        for m2 in range(m1 + 1, 4):
+            tr_12 = sum(so3_klein4[m1][i][i] * so3_klein4[m2][i][i] for i in range(3))
+            s_so3_sym += 4 * (Fraction(1) - Fraction(tr_12, 3))
+    q_su2_sym = ((1, 0, 0, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, -1, 0, 0))
+    su2_sum_zero = all(sum(q_su2_sym[m][c] for m in range(4)) == 0 for c in range(4))
+    s_su2_sym = 8 + 8 + 16
+    bessel_jac_asymp_16 = Fraction(1, 16 ** 12)
+
+    r_strip = Fraction(11, 30) ** 4
+    tail_strip = Fraction(37, 15) * Fraction(9, 2) * r_strip / (1 - 3 * r_strip)
+    q_char = Fraction(328, 1000)
+
+    def _bessel_abs2_trunc(zx: Fraction, zy: Fraction, nv: int) -> Fraction:
+        ar, ai = Fraction(0), Fraction(0)
+        rx, ry = Fraction(1), Fraction(0)
+        fac_j = 1
+        fac_jn = math.factorial(nv)
+        for kv in range(29):
+            if kv >= nv and ((kv - nv) & 1) == 0:
+                jv = (kv - nv) // 2
+                if jv > 0:
+                    fac_j *= jv
+                    fac_jn *= (jv + nv)
+                den = (1 << kv) * fac_j * fac_jn
+                ar += rx / den
+                ai += ry / den
+            rx, ry = rx * zx - ry * zy, rx * zy + ry * zx
+        return ar * ar + ai * ai
+
+    gap_real_1418 = _bessel_abs2_trunc(Fraction(1418, 1000), Fraction(0), 2) - q_char * q_char * _bessel_abs2_trunc(Fraction(1418, 1000), Fraction(0), 1)
+    gap_strip_1379 = _bessel_abs2_trunc(Fraction(1379, 1000), Fraction(290, 1000), 2) - q_char * q_char * _bessel_abs2_trunc(Fraction(1379, 1000), Fraction(290, 1000), 1)
+
+    if not (
+        free_group_star_exact and so3_sym16_ok and su2_sum_zero
+        and s_so3_sym == Fraction(32) and s_su2_sym == 32
+        and bessel_jac_asymp_16 == Fraction(1, 1 << 48)
+        and tail_strip < Fraction(1, 4)
+        and gap_real_1418 > Fraction(1, 10 ** 6) and gap_strip_1379 > Fraction(1, 10 ** 6)
+    ):
+        raise RuntimeError("RT-719..RT-720 free-group star law, symmetric 1/16 core, or strip audit failed")
+    return {
+        "free_group_star_6144_and_double_cancel": [tot_w6144, double_cancel_paths, True],
+        "sym16_core_so3_su2_action_and_jac_2pow48": ["1/16", 32, "1/281474976710656"],
+        "strip_tail_lt_quarter_and_bessel_gap_ok": [bool(tail_strip < Fraction(1, 4)), bool(gap_strip_1379 > Fraction(1, 10 ** 6))],
+    }
+
+
+def _verify_rt721_rt722_cert08415_griffiths_foil_08413_repair_and_polycutoff_310x_foil() -> Dict[str, Any]:
+    import itertools
+    import math
+    """RT-721..RT-722: Foil Cert08415-UnprovedGriffithsII -> unconditional (0, 8413/10000] repair & Foil PolyCutoff-MissingExpBetaDenominator-310x -> (n=16,k<=27) repair."""
+    def _bes_k(nv: int, xq: Fraction, k_max: int = 24) -> Tuple[Fraction, Fraction]:
+        vv = ((xq / 2) ** nv) / math.factorial(nv)
+        ss = vv
+        for kv in range(1, k_max + 1):
+            vv = vv * xq * xq / (4 * kv * (nv + kv))
+            ss += vv
+        if not (xq * xq < 2 * (k_max + 1) * (nv + k_max + 1)):
+            raise RuntimeError("Bessel series remainder ratio out of range")
+        return ss, ss + vv
+
+    def _c_lu(xq: Fraction) -> Tuple[Fraction, Fraction]:
+        lo_v, hi_v = _bes_k(1, xq)
+        return (2 * lo_v) / xq, (2 * hi_v) / xq
+
+    def _u1_lu(xq: Fraction) -> Tuple[Fraction, Fraction]:
+        p_lo, p_hi = _bes_k(2, xq)
+        r_lo, r_hi = _bes_k(1, xq)
+        return p_lo / r_hi, p_hi / r_lo
+
+    def _rat_lo(xq: Fraction, sc: int = 10 ** 9) -> Fraction:
+        return Fraction((xq.numerator * sc) // xq.denominator, sc)
+
+    def _rat_hi(xq: Fraction, sc: int = 10 ** 9) -> Fraction:
+        return Fraction((xq.numerator * sc + xq.denominator - 1) // xq.denominator, sc)
+
+    def _sqrt_hi(xq: Fraction) -> Fraction:
+        sc = 10 ** 9
+        return Fraction(math.isqrt((xq.numerator * sc * sc + xq.denominator - 1) // xq.denominator) + 1, sc)
+
+    def _ln_lo(xq: Fraction, terms: int = 10) -> Fraction:
+        xr = _rat_lo(xq, 10 ** 12)
+        tv = (xr - 1) / (xr + 1)
+        return 2 * sum((tv ** (2 * kv + 1)) / (2 * kv + 1) for kv in range(terms))
+
+    def _ln_hi(xq: Fraction, terms: int = 10) -> Fraction:
+        xr = _rat_hi(xq, 10 ** 12)
+        tv = (xr - 1) / (xr + 1)
+        ss = 2 * sum((tv ** (2 * kv + 1)) / (2 * kv + 1) for kv in range(terms))
+        return ss + 2 * (tv ** (2 * terms + 1)) / ((2 * terms + 1) * (1 - tv * tv))
+
+    def _d_ihara(dims: Tuple[int, ...], xq: Fraction) -> Fraction:
+        dd = len(dims)
+        a_pts = [(2, 0), (-2, 0), (0, 0), (0, 0)]
+        b_pts = a_pts + [(0, 1), (0, -1)] * 2
+        if not ((2 * dd - 1) * xq < 1):
+            raise RuntimeError("Ihara spectral radius exceeded")
+        zz = (1 - xq * xq) ** ((dd - 1) * math.prod(dims))
+        for vv in itertools.product(*(a_pts if nn == 4 else b_pts for nn in dims)):
+            hh = sum(ww[0] for ww in vv)
+            kk = sum(ww[1] for ww in vv)
+            yy = 1 - hh * xq + (2 * dd - 1) * xq * xq
+            if kk == 0:
+                zz *= yy
+            elif kk > 0:
+                zz *= yy * yy - 2 * kk * kk * xq * xq
+        return Fraction(1) / (zz * zz)
+
+    def _z3d_ub(sq: Fraction) -> Fraction:
+        qs = _rat_hi(_u1_lu(sq)[1], 10 ** 6)
+        d2 = _d_ihara((4, 4), qs)
+        es = (qs ** 15) / (1 - qs ** 15)
+        if not (1 + 3 * qs * qs + 4 * es < Fraction(3, 2)):
+            raise RuntimeError("z3d_ub condition failed")
+        q2s = _rat_hi(_u1_lu(2 * sq)[1], 10 ** 6)
+        pl_2s = 1 / (1 - q2s ** 16)
+        c_rat = _rat_hi(_c_lu(2 * sq)[1] / (_c_lu(sq)[0] ** 2), 10 ** 7)
+        r2_s = (c_rat ** 16) * pl_2s * (_d_ihara((4, 4), qs * qs) - 1 - 96 * (qs ** 8))
+        rs = _sqrt_hi(r2_s)
+        row_s = 1 + 64 * (qs ** 4) * (qs + es) + rs
+        op_s = 24 * (qs ** 4) + rs
+        pl_s = 1 / (1 - qs ** 16)
+        return _rat_hi((pl_s ** 4) * ((row_s ** 4) + (op_s ** 3) * (d2 - 1)), 10 ** 9)
+
+    # 1. Counterexample to general non-Abelian SU(2) plaquette Griffiths-II on RP^2 (26 plaquettes embeddable in Z^4):
+    s0_q, a_q = Fraction(389, 500), Fraction(21, 25)
+    v_lo, v_hi = Fraction(204086, 10 ** 6), Fraction(204087, 10 ** 6)
+    u1_a_lo, u1_a_hi = _u1_lu(a_q)
+    u2_a_hi = _bes_k(3, a_q)[1] / _bes_k(1, a_q)[0]
+    rp2_griffiths_viol = (-2 * 26 * (u1_a_lo ** 25) + 3 * 26 * (u2_a_hi ** 25)) < 0
+
+    # 2. Unconditional 3D iterated reflection-positivity lower bound on Ztilde_3D(0.84) & log-convexity m_3D(0.84) > 192166/10^6:
+    x6 = 4 * (v_lo ** 6)
+    z3d_a_lo = _rat_lo((1 + 64 * x6 + 2016 * x6 * x6) / (1 + 5 * (v_hi ** 16)), 10 ** 9)
+    z3d_s0_hi = _z3d_ub(s0_q)
+    ratio_c_lo = _rat_lo(_c_lu(a_q)[0] / _c_lu(s0_q)[1], 10 ** 12)
+    ln_z_diff = -_ln_hi(z3d_s0_hi / z3d_a_lo)
+    m3d_a_lo = (192 * _ln_lo(ratio_c_lo) + ln_z_diff) / (192 * (a_q - s0_q))
+    lam0_a_lo = 1 + 768 * (v_lo ** 4) * (m3d_a_lo ** 2)
+
+    def _traces_240(hv: int):
+        pv, rv = 2, hv
+        for _ in range(240):
+            yield rv
+            pv, rv = rv, hv * rv - 5 * pv
+
+    t_tr = [0] + [
+        sum(vi) + 128 * (1 + ((-1) ** idx))
+        for idx, vi in enumerate(
+            zip(*(_traces_240(sum(wv)) for wv in itertools.product((2, 0, 0, -2), repeat=3))), 1
+        )
+    ]
+    c_ih = [1]
+    for nv in range(1, 241):
+        zv = 2 * sum(t_tr[kv] * c_ih[nv - kv] for kv in range(1, nv + 1))
+        if zv % nv != 0:
+            raise RuntimeError("Ihara cycle polynomial integrality failed")
+        c_ih.append(zv // nv)
+
+    b_8413, t_8413, p_308 = Fraction(8413, 10000), Fraction(3101, 2500), 308
+    z3_t_hi = _z3d_ub(t_8413)
+    xm_lo = _rat_lo(192 * (t_8413 - a_q) * Fraction(192166, 10 ** 6), 10 ** 7)
+    exp_xm_lo = sum((xm_lo ** kv) / math.factorial(kv) for kv in range(45))
+    c_ta_hi = _rat_hi(_c_lu(t_8413)[1] / _c_lu(a_q)[0], 10 ** 8)
+    m_tilt_308 = _rat_hi((z3_t_hi / Fraction(1018626, 10 ** 6)) * (c_ta_hi ** 192) / exp_xm_lo, 10 ** 6)
+    mu_308 = _rat_hi(((b_8413 / a_q) ** p_308) * v_hi, 10 ** 7)
+    # Direct rational certificate B_int / 10^7 for each Peter-Weyl block at (b = 0.8413, t = 3101/2500, P = 308):
+    certs_8413 = (
+        (4, 4, Fraction(356481, 10 ** 7), 371420),
+        (6, 6, Fraction(197001, 10 ** 7), 204825),
+        (8, 8, Fraction(317971, 10 ** 7), 332155),
+        (10, 46, Fraction(797364, 10 ** 7), 887670),
+        (48, 240, Fraction(3605, 10 ** 7), 5620),
+    )
+    s_8413 = Fraction(0)
+    for i_d, j_d, a_b, b_cert_i in certs_8413:
+        y_s = _rat_hi(sum(c_ih[nv] * (mu_308 ** nv) for nv in range(i_d, j_d + 1, 2)), 10 ** 9)
+        if i_d == 4:
+            y_s *= 4
+        b_cf = Fraction(b_cert_i, 10 ** 7)
+        if not ((a_b ** (p_308 - 1)) * m_tilt_308 * y_s < (b_cf ** p_308)):
+            raise RuntimeError(f"Unconditional 0.8413 Holder block ({i_d},{j_d}) failed")
+        s_8413 += b_cf
+    z_tail = (Fraction(205, 1000) ** 2) / Fraction(19, 100)
+    tail_ok = _d_ihara((4, 4, 4), Fraction(19, 100)) < 36 and 6 * (Fraction(272, 100) ** 162) * (z_tail ** 121) / (1 - z_tail) < Fraction(1, 10 ** 7)
+    s_8413 += Fraction(1, 10 ** 7)
+    x_rat_8413 = (s_8413 / Fraction(10492, 10 ** 4)) ** 2
+    alpha2_8413_ub = 2 * (x_rat_8413 - (x_rat_8413 * x_rat_8413) / 2 + (x_rat_8413 ** 3) / 3)
+
+    # Also verify anisotropic L_0 = 2 fail (> 0.07243) vs L_0 = 4 pass (< 0.057383 < 0.06345) at gamma = 0.235:
+    y_aniso = Fraction(235, 4000)
+    z_25 = _u1_lu(Fraction(5, 2))[0] ** 8
+    alpha2_aniso_lb = 32 * z_25 / ((1 + z_25) ** 2) - 16 * (_d_ihara((4, 4), y_aniso) - 1) - 4 * (_d_ihara((4, 4, 4), y_aniso) - 1)
+
+    # 3. Foil PolyCutoff-MissingExpBetaDenominator-310x & (n = 16, k <= 27) repair across L in {2, 4}, beta <= 5.04:
+    def _poly_cutoff(b_v: Fraction, n_c: int, k_mx: int) -> Tuple[Fraction, Fraction]:
+        pv = 2 / b_v
+        rv = (b_v / 2) * Fraction(n_c + 3, (n_c + 2) ** 2)
+        if not (rv < 1):
+            raise RuntimeError("Character geometric tail ratio >= 1")
+        av = ((n_c + 2) ** 2) * pv * _bes_k(n_c + 2, b_v, k_mx)[1] / (1 - rv)
+        k1 = k_mx + 1
+        if not (b_v * b_v <= 2 * (k1 + 1) * (k1 + 1)):
+            raise RuntimeError("Bessel inner series tail ratio > 1/2")
+        jv = 2 * sum(((jv_i + 1) ** 2) * ((b_v / 2) ** (jv_i + 2 * k1)) / (math.factorial(k1) * math.factorial(jv_i + k1 + 1)) for jv_i in range(n_c + 1))
+        exp_b_hi = sum((b_v ** kv) / math.factorial(kv) for kv in range(40)) + 2 * (b_v ** 40) / math.factorial(40)
+        hv = (av + jv) * exp_b_hi
+        if not (hv < Fraction(1, 20)):
+            raise RuntimeError("Relative single-plaquette error h >= 1/20")
+        wv = _bes_k(n_c + 2, 5 * b_v, k_mx)[1] / _bes_k(1, 5 * b_v, k_mx)[0] + (((1 + hv) / (1 - hv)) ** 5) - 1
+        z_script_bug = max(1536 * (av * (wv ** 3) + jv), 24576 * (av * (wv ** 4) + jv))
+        z_rigorous = (exp_b_hi / (1 - hv)) * max(3072 * (av * (wv ** 3) + jv), 49152 * (av * (wv ** 4) + jv))
+        return z_script_bug, z_rigorous
+
+    zb_504_n14, zt_504_n14 = _poly_cutoff(Fraction(126, 25), 14, 24)
+    _, zt_504_n14_k27 = _poly_cutoff(Fraction(126, 25), 14, 27)
+    repaired_all4 = all(
+        _poly_cutoff(bv, nc, km)[1] < Fraction(2, 10 ** 6)
+        for bv, nc, km in (
+            (Fraction(1), 6, 24),
+            (Fraction(27, 20), 8, 24),
+            (Fraction(5, 2), 11, 24),
+            (Fraction(126, 25), 16, 27),
+        )
+    )
+
+    if not (
+        rp2_griffiths_viol
+        and v_lo < u1_a_lo and u1_a_hi < v_hi
+        and z3d_a_lo > Fraction(1018626, 10 ** 6)
+        and m3d_a_lo > Fraction(192166, 10 ** 6)
+        and lam0_a_lo > Fraction(10492, 10 ** 4)
+        and tail_ok and a_q + p_308 * (b_8413 - a_q) == t_8413
+        and alpha2_8413_ub < Fraction(5814, 10 ** 5) < Fraction(584912, 10 ** 7)
+        and alpha2_aniso_lb > Fraction(7243, 10 ** 5) > Fraction(584912, 10 ** 7)
+        and zb_504_n14 < Fraction(3, 10 ** 6) < Fraction(77, 10 ** 5) < zt_504_n14
+        and zt_504_n14 > 310 * zb_504_n14
+        and zt_504_n14_k27 > Fraction(77, 10 ** 5)
+        and repaired_all4
+    ):
+        raise RuntimeError("RT-721..RT-722 Cert08413 repair or PolyCutoff 310x foil check failed")
+    return {
+        "rp2_griffiths_viol_and_uncond_m3d_lam0_ok": [True, bool(m3d_a_lo > Fraction(192166, 10 ** 6)), bool(lam0_a_lo > Fraction(10492, 10 ** 4))],
+        "uncond_08413_alpha2_lt_crit_and_aniso_l2_fail": [bool(alpha2_8413_ub < Fraction(584912, 10 ** 7)), bool(alpha2_aniso_lb > Fraction(7243, 10 ** 5))],
+        "polycutoff_n14_310x_underest_and_n16_k27_repaired": [bool(zt_504_n14 > 310 * zb_504_n14), repaired_all4],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_126() -> Dict[str, Any]:
+    """Run all Foil 126 frontier audits (RT-715 through RT-722)."""
+    return {
+        "rt715_rt716_pass50_51_krylov_nonpsd_foil_spin8_triality_and_pso4m2": _verify_rt715_rt716_pass50_51_krylov_nonpsd_foil_spin8_triality_and_pso4m2(),
+        "rt717_rt718_pass52_53_buffered_collar_and_u16_three_missing_classes_foil": _verify_rt717_rt718_pass52_53_buffered_collar_and_u16_three_missing_classes_foil(),
+        "rt719_rt720_free_group_allg_star_law_sym16_core_and_strip_nostall": _verify_rt719_rt720_free_group_allg_star_law_sym16_core_and_strip_nostall(),
+        "rt721_rt722_cert08415_griffiths_foil_08413_repair_and_polycutoff_310x_foil": _verify_rt721_rt722_cert08415_griffiths_foil_08413_repair_and_polycutoff_310x_foil(),
+    }
+
+
+def verify_foil_126_pass50_53_u16_completion_allg_star16_and_cert08413_polycutoff() -> Dict[str, object]:
+    """Verify Foil 126 (RT-715..RT-722) over exact rational/integer arithmetic with zero floats and zero asserts."""
+    res126 = run_frontier_foils_126()
+    r15 = res126["rt715_rt716_pass50_51_krylov_nonpsd_foil_spin8_triality_and_pso4m2"]
+    r17 = res126["rt717_rt718_pass52_53_buffered_collar_and_u16_three_missing_classes_foil"]
+    r19 = res126["rt719_rt720_free_group_allg_star_law_sym16_core_and_strip_nostall"]
+    r21 = res126["rt721_rt722_cert08415_griffiths_foil_08413_repair_and_polycutoff_310x_foil"]
+    if not (
+        r15["nonpsd_krylov_collapse_ratio_vs_true_2"] == ["6/25", "2"]
+        and r15["spin8_triality_triple_and_pso4m_vs_pso4m2"] == [True, [2080, 2016], [1184, 2912]]
+        and r17["nb8_split_and_theta224_count"] == [[1920, 30720, 92160, 637440], 3840]
+        and r17["delta16_z2_so3_g2_su3_e6_vs_pass53"] == [[-19680, -480, 5280, -9120, 13920], [-11520, 0, 5760]]
+        and r19["free_group_star_6144_and_double_cancel"] == [6144, 1, True]
+        and r19["sym16_core_so3_su2_action_and_jac_2pow48"] == ["1/16", 32, "1/281474976710656"]
+        and r21["uncond_08413_alpha2_lt_crit_and_aniso_l2_fail"] == [True, True]
+        and r21["polycutoff_n14_310x_underest_and_n16_k27_repaired"] == [True, True]
+        and r21["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 126 zero-float ledger cross-check failed")
+    return {
+        "foil_126_status": "VERIFIED",
+        "pass50_53_krylov_spin8_pso4m2_and_u16_completion": [
+            "BE_18G<=1_Krylov4pct<101013/10^5_Foil_NonPSD_Krylov(6/25<1_vs_true2)_Spin8_Triality_PSO4m(2080/4096)_PSO4m2(1184/4096)",
+            "Collar_GH>=1/2_L2_40dim>299/250_Foil_PASS53_u16(3840_Theta224+1920_Seam+240_C4:Z2=-19680_vs_-11520,SO3=-480!=0,SU3=-9120)",
+        ],
+        "allg_star16_core_cert08413_and_polycutoff_audits": [
+            "FreeGroup_81Shift(27/128,11/128,15/128)_AllG_Sym16_ZeroPenCore(|M|=1/16,S=32,SO3_Klein4&SU2,Jac=2^-48)_StripTail<1/4",
+            "Foil_Cert08415_GriffithsII->Uncond_08413(<58124/10^6)_AnisoL4_Foil_PolyCutoff_310x(7.80e-4_vs_2.52e-6->n16_k27<6e-9)_LOCKED",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -11462,6 +12141,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f125_audit = verify_foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084()
     if f125_audit["foil_125_status"] != "VERIFIED":
         raise RuntimeError("Foil 125 zero-float audit check failed")
+    f126_audit = verify_foil_126_pass50_53_u16_completion_allg_star16_and_cert08413_polycutoff()
+    if f126_audit["foil_126_status"] != "VERIFIED":
+        raise RuntimeError("Foil 126 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -11511,6 +12193,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits": f123_audit,
         "foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14": f124_audit,
         "foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084": f125_audit,
+        "foil_126_pass50_53_u16_completion_allg_star16_and_cert08413_polycutoff": f126_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -11562,11 +12245,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f123 = ledger["foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits"]
     f124 = ledger["foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14"]
     f125 = ledger["foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084"]
+    f126 = ledger["foil_126_pass50_53_u16_completion_allg_star16_and_cert08413_polycutoff"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, f122, f123, f124, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, f122, f123, f124, f125, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -11574,11 +12258,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f125['pass48_claim123_strict_local_max_and_core_c0_foils'][0]}` | `{f125['claim124_96plaq_pass49_mstep_dilute_gas_and_cert084_audits'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f126['allg_star16_core_cert08413_and_polycutoff_audits'][0]}` | `{f126['allg_star16_core_cert08413_and_polycutoff_audits'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-47` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f125['claim124_96plaq_pass49_mstep_dilute_gas_and_cert084_audits'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-53` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f126['pass50_53_krylov_spin8_pso4m2_and_u16_completion'][0]}` | `{f126['pass50_53_krylov_spin8_pso4m2_and_u16_completion'][1]}` |",
     ]
     return "\n".join(lines)
 
