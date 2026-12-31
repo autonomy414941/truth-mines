@@ -114,7 +114,7 @@ def pulledProperty (n s : ℕ) (P : Set (Table (2 * s + 1))) : Set (Table n) :=
 /-- A fixed coordinate bijection for the 2^n truth bits. Changing this bijection is a
 zero-gate input permutation in the full binary basis. -/
 def truthAddressEquiv (n : ℕ) : Address n ≃ Fin (2 ^ n) :=
-  Fintype.equivFinOfCardEq (by simp [Fintype.card_fun])
+  Fintype.equivFinOfCardEq (by simp)
 
 def tableToBits {n : ℕ} (y : Table n) : Fin (2 ^ n) → F :=
   fun i => y ((truthAddressEquiv n).symm i)
@@ -170,6 +170,8 @@ def finiteSubtableSandwich : Prop :=
       (∀ P : Set (Table (2 * s + 1)), recognitionSize (pulledProperty n s P) ≤
         recognitionSize P + ((s + 3) * 2 ^ n - (2 * s + 2 * n + 4)) +
           extractionBudget a k n s) ∧
+      D n s ≤ D (2 * s + 1) s + ((s + 3) * 2 ^ n - (2 * s + 2 * n + 4)) +
+        extractionBudget a k n s ∧
       2 ^ n - 1 ≤ D n s ∧
       (2 * s + 1 ≤ n → D (2 * s + 1) s ≤ D n s)
 
