@@ -16,8 +16,17 @@ geometric mean of uniform weighted row and column integral bounds. The
 scalar result is Schur's test; the proof applies without change to strongly
 measurable kernels with values in bounded linear maps between normed spaces.
 See Halmos--Sunder, *Bounded Integral Operators on L² Spaces* (1978), §5,
-Example 5.3 (Schur test); Toland--Williams, J. Funct. Anal. 160 (1998),
-543--560, general Schur sufficiency, doi:10.1006/jfan.1998.3319.
+Theorem 5.2 (Schur test). See the directly accessible scalar weighted form in
+K. Merz, *Über die Grundzustandsdichte relativistischer Coulomb-Systeme*,
+Lemma 7.3.2 (take its exponent to be 2 and weight to be (q/p)²).
+Toland--Williams, J. Funct. Anal. 160 (1998), 543--560,
+doi:10.1006/jfan.1998.3319, discusses general Schur sufficiency and converses
+for positive kernels; only sufficiency is proved here.
+
+For operator-valued kernels, the hypothesis is strong measurability in the
+operator norm, rather than merely measurability of each evaluation.
+S-finite measures include Lebesgue measure and counting measure on countable
+spaces. The exceptional set for the integral formula may depend on the input.
 -/
 
 @[expose] public noncomputable section
@@ -233,9 +242,9 @@ weighted row and column bounds, the actual kernel determines a bounded
 linear map on the Mathlib L² spaces, with norm at most `√(A B)`.
 The representation holds for every `MemLp` representative, and in particular
 the integrals asserted by the formula exist almost everywhere. This allows
-distinct measure spaces, including continuous and counting measures, and
+distinct measure spaces, including continuous measures and countable counting measures, and
 kernels valued in bounded linear maps. -/
-theorem schur_test [CompleteSpace F] (K : X × Y → E →L[𝕜] F) (hK : StronglyMeasurable K)
+private theorem schur_test_strong [CompleteSpace F] (K : X × Y → E →L[𝕜] F) (hK : StronglyMeasurable K)
     (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : Measurable p) (hq : Measurable q)
     (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
     (A B : ℝ≥0)
@@ -310,71 +319,127 @@ theorem schur_test [CompleteSpace F] (K : X × Y → E →L[𝕜] F) (hK : Stron
     exact hx.trans (integral_congr_ae (hcongr x))
 
 
-/-- The Schur test for kernels defined only up to product-measure almost
-everywhere equality. A strongly measurable version is used to construct the
-operator, but the assertion refers to the original kernel. -/
+omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
+/-- A continuous linear map has the actual kernel representation if every
+L² representative has integrable kernel sections almost everywhere and
+the map is represented by those Bochner integrals. -/
+def IsIntegralOperator (K : X × Y → E →L[𝕜] F)
+    (T : Lp E 2 ν →L[𝕜] Lp F 2 μ) : Prop :=
+  ∀ (f : Y → E) (hf : MemLp f 2 ν),
+    (∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν) ∧
+    (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν
+
+omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
+theorem IsIntegralOperator.integrable_ae {K : X × Y → E →L[𝕜] F}
+    {T : Lp E 2 ν →L[𝕜] Lp F 2 μ} (h : IsIntegralOperator K T) (f : Lp E 2 ν) :
+    ∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν :=
+  (h f (Lp.memLp f)).1
+
+omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
+theorem IsIntegralOperator.apply_ae {K : X × Y → E →L[𝕜] F}
+    {T : Lp E 2 ν →L[𝕜] Lp F 2 μ} (h : IsIntegralOperator K T) (f : Lp E 2 ν) :
+    (fun x => T f x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν := by
+  simpa only [Lp.toLp_coeFn] using (h f (Lp.memLp f)).2
+
+omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
+/-- The kernel representation fixes the operator independently of the
+numerical constants and the choice of Schur weights. -/
+theorem IsIntegralOperator.unique {K : X × Y → E →L[𝕜] F}
+    {S T : Lp E 2 ν →L[𝕜] Lp F 2 μ}
+    (hS : IsIntegralOperator K S) (hT : IsIntegralOperator K T) : S = T := by
+  apply ContinuousLinearMap.ext
+  intro f
+  exact Lp.ext ((hS.apply_ae f).trans (hT.apply_ae f).symm)
+
+/-- The weighted Schur test with kernel and weights specified only up to
+almost everywhere equality. The bound and representation refer to the
+original measurable versions; the resulting bounded operator is unique. -/
 theorem schur_test_ae [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
     (hK : AEStronglyMeasurable K (μ.prod ν))
-    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : Measurable p) (hq : Measurable q)
+    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
     (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
     (A B : ℝ≥0)
     (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
     (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y) :
-    ∃ T : Lp E 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
-      ∀ (f : Y → E) (hf : MemLp f 2 ν),
-        (∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν) ∧
-        (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν := by
+    ∃! T : Lp E 2 ν →L[𝕜] Lp F 2 μ,
+      ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧ IsIntegralOperator K T := by
   let K' := hK.mk K
+  let p0 := hp.mk p
+  let q0 := hq.mk q
+  have hpe : p =ᵐ[μ] p0 := hp.ae_eq_mk
+  have hqe : q =ᵐ[ν] q0 := hq.ae_eq_mk
+  have hp0 : ∀ᵐ x ∂μ, 0 < p0 x ∧ p0 x < ∞ := by
+    filter_upwards [hp', hpe] with x hx he
+    rwa [← he]
+  have hq0 : ∀ᵐ y ∂ν, 0 < q0 y ∧ q0 y < ∞ := by
+    filter_upwards [hq', hqe] with y hy he
+    rwa [← he]
   have hsame : K =ᵐ[μ.prod ν] K' := hK.ae_eq_mk
   have hx : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, K (x, y) = K' (x, y) :=
     Measure.ae_ae_of_ae_prod hsame
   have hy : ∀ᵐ y ∂ν, ∀ᵐ x ∂μ, K (x, y) = K' (x, y) :=
-    Measure.ae_ae_of_ae_prod ((Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving.ae_eq_comp hsame)
-  have hrow' : ∀ᵐ x ∂μ, (∫⁻ y, ‖K' (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x := by
-    filter_upwards [hrow, hx] with x hr he
-    have eq : (∫⁻ y, ‖K' (x, y)‖ₑ * q y ∂ν) = ∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν := by
+    Measure.ae_ae_of_ae_prod
+      ((Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving.ae_eq_comp hsame)
+  have hrow' : ∀ᵐ x ∂μ, (∫⁻ y, ‖K' (x, y)‖ₑ * q0 y ∂ν) ≤ (A : ℝ≥0∞) * p0 x := by
+    filter_upwards [hrow, hx, hpe] with x hr he hpx
+    have eq : (∫⁻ y, ‖K' (x, y)‖ₑ * q0 y ∂ν) = ∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν := by
       apply lintegral_congr_ae
+      filter_upwards [he, hqe] with y h hq'
+      rw [h, hq']
+    rw [eq, ← hpx]
+    exact hr
+  have hcol' : ∀ᵐ y ∂ν, (∫⁻ x, ‖K' (x, y)‖ₑ * p0 x ∂μ) ≤ (B : ℝ≥0∞) * q0 y := by
+    filter_upwards [hcol, hy, hqe] with y hr he hqy
+    have eq : (∫⁻ x, ‖K' (x, y)‖ₑ * p0 x ∂μ) = ∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ := by
+      apply lintegral_congr_ae
+      filter_upwards [he, hpe] with x h hp'
+      rw [h, hp']
+    rw [eq, ← hqy]
+    exact hr
+  obtain ⟨T, hT, hTf⟩ := schur_test_strong K' hK.stronglyMeasurable_mk p0 q0
+    hp.measurable_mk hq.measurable_mk hp0 hq0 A B hrow' hcol'
+  have hrep : IsIntegralOperator K T := by
+    intro f hf
+    constructor
+    · filter_upwards [(hTf f hf).1, hx] with x hi he
+      apply hi.congr
       filter_upwards [he] with y h
       rw [h]
-    rw [eq]
-    exact hr
-  have hcol' : ∀ᵐ y ∂ν, (∫⁻ x, ‖K' (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y := by
-    filter_upwards [hcol, hy] with y hr he
-    have eq : (∫⁻ x, ‖K' (x, y)‖ₑ * p x ∂μ) = ∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ := by
-      apply lintegral_congr_ae
-      filter_upwards [he] with x h
+    · filter_upwards [(hTf f hf).2, hx] with x hi he
+      refine hi.trans (integral_congr_ae ?_)
+      filter_upwards [he] with y h
       rw [h]
-    rw [eq]
-    exact hr
-  obtain ⟨T, hT, hTf⟩ := schur_test K' hK.stronglyMeasurable_mk p q hp hq hp' hq' A B hrow' hcol'
-  refine ⟨T, hT, fun f hf => ?_⟩
-  constructor
-  · filter_upwards [(hTf f hf).1, hx] with x hi he
-    apply hi.congr
-    filter_upwards [he] with y h
-    rw [h]
-  · filter_upwards [(hTf f hf).2, hx] with x hi he
-    refine hi.trans (integral_congr_ae ?_)
-    filter_upwards [he] with y h
-    rw [h]
+  exact ⟨T, ⟨hT, hrep⟩, fun S hS => hS.2.unique hrep⟩
 
-omit [SFinite μ] [SFinite ν] [SMulCommClass ℝ 𝕜 F] in
-/-- An operator with the asserted integral representation is unique,
-independently of the numerical constants and the choice of Schur weights. -/
-theorem integralKernel_operator_unique [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
-    {S T : Lp E 2 ν →L[𝕜] Lp F 2 μ}
-    (hS : ∀ f : Lp E 2 ν, (fun x => S f x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν)
-    (hT : ∀ f : Lp E 2 ν, (fun x => T f x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν) :
-    S = T := by
-  apply ContinuousLinearMap.ext
-  intro f
-  exact Lp.ext ((hS f).trans (hT f).symm)
+/-- The canonical integral operator given the weighted Schur bounds.
+Its integral representation determines it independently of the choices
+used in this construction (see `IsIntegralOperator.unique`). -/
+def schurOperator [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
+    (hK : AEStronglyMeasurable K (μ.prod ν))
+    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
+    (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
+    (A B : ℝ≥0)
+    (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
+    (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y) :
+    Lp E 2 ν →L[𝕜] Lp F 2 μ :=
+  (schur_test_ae K hK p q hp hq hp' hq' A B hrow hcol).exists.choose
+
+theorem schurOperator_spec [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
+    (hK : AEStronglyMeasurable K (μ.prod ν))
+    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
+    (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
+    (A B : ℝ≥0)
+    (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖K (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
+    (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y) :
+    ‖schurOperator K hK p q hp hq hp' hq' A B hrow hcol‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
+      IsIntegralOperator K (schurOperator K hK p q hp hq hp' hq' A B hrow hcol) :=
+  (schur_test_ae K hK p q hp hq hp' hq' A B hrow hcol).exists.choose_spec
 
 /-- Scalar-kernel specialization, also valid for vector-valued input. In
 particular, real and complex scalar kernels need no wrapping in operator
 spaces by the caller. -/
 theorem schur_test_smul [CompleteSpace F] (k : X × Y → 𝕜) (hk : AEStronglyMeasurable k (μ.prod ν))
-    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : Measurable p) (hq : Measurable q)
+    (p : X → ℝ≥0∞) (q : Y → ℝ≥0∞) (hp : AEMeasurable p μ) (hq : AEMeasurable q ν)
     (hp' : ∀ᵐ x ∂μ, 0 < p x ∧ p x < ∞) (hq' : ∀ᵐ y ∂ν, 0 < q y ∧ q y < ∞)
     (A B : ℝ≥0)
     (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖k (x, y)‖ₑ * q y ∂ν) ≤ (A : ℝ≥0∞) * p x)
@@ -400,7 +465,8 @@ theorem schur_test_smul [CompleteSpace F] (k : X × Y → 𝕜) (hk : AEStrongly
   have hc : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ * p x ∂μ) ≤ (B : ℝ≥0∞) * q y := by
     filter_upwards [hcol] with y hy
     refine le_trans (lintegral_mono (fun x => mul_le_mul_left (hnorm (x, y)) _)) hy
-  exact schur_test_ae K hK p q hp hq hp' hq' A B hr hc
+  obtain ⟨T, hT⟩ := (schur_test_ae K hK p q hp hq hp' hq' A B hr hc).exists
+  exact ⟨T, hT.1, hT.2⟩
 
 /-- Unweighted scalar-kernel specialization. -/
 theorem schur_test_smul_unweighted [CompleteSpace F] (k : X × Y → 𝕜)
@@ -411,7 +477,7 @@ theorem schur_test_smul_unweighted [CompleteSpace F] (k : X × Y → 𝕜)
       ∀ (f : Y → F) (hf : MemLp f 2 ν),
         (∀ᵐ x ∂μ, Integrable (fun y => k (x, y) • f y) ν) ∧
         (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, k (x, y) • f y ∂ν := by
-  exact schur_test_smul k hk (fun _ => 1) (fun _ => 1) measurable_const measurable_const
+  exact schur_test_smul k hk (fun _ => 1) (fun _ => 1) aemeasurable_const aemeasurable_const
     (by simp) (by simp) A B (by simpa using hrow) (by simpa using hcol)
 
 /-- The unweighted test is obtained by taking both Schur weights to be one. -/
@@ -420,13 +486,10 @@ theorem schur_test_unweighted [CompleteSpace F] (K : X × Y → E →L[𝕜] F)
     (A B : ℝ≥0)
     (hrow : ∀ᵐ x ∂μ, (∫⁻ y, ‖K (x, y)‖ₑ ∂ν) ≤ (A : ℝ≥0∞))
     (hcol : ∀ᵐ y ∂ν, (∫⁻ x, ‖K (x, y)‖ₑ ∂μ) ≤ (B : ℝ≥0∞)) :
-    ∃ T : Lp E 2 ν →L[𝕜] Lp F 2 μ, ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧
-      ∀ (f : Y → E) (hf : MemLp f 2 ν),
-        (∀ᵐ x ∂μ, Integrable (fun y => K (x, y) (f y)) ν) ∧
-        (fun x => T (hf.toLp f) x) =ᵐ[μ] fun x => ∫ y, K (x, y) (f y) ∂ν := by
-  exact schur_test_ae K hK (fun _ => 1) (fun _ => 1) measurable_const measurable_const
+    ∃! T : Lp E 2 ν →L[𝕜] Lp F 2 μ,
+      ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) ∧ IsIntegralOperator K T := by
+  exact schur_test_ae K hK (fun _ => 1) (fun _ => 1) aemeasurable_const aemeasurable_const
     (by simp) (by simp) A B (by simpa using hrow) (by simpa using hcol)
 
 end TruthMines.Core.OperatorTheory
 end
-
