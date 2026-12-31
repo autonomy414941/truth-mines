@@ -66,6 +66,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Combinatorics
 
+* **Flows, matchings & posets**: [MaxFlowMinCut/](Combinatorics/MaxFlowMinCut/README.md) (Edmonds–Karp shortest-augmenting-path termination, Ford–Fulkerson real and integral Max-Flow Min-Cut, König–Egerváry matching–vertex-cover duality, and Dilworth's & Mirsky's poset theorems)
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity), [GraphConstructions](Combinatorics/GraphConstructions.lean) (categorical products and generalized Mycielski graphs), [FractionalHaemers/](Combinatorics/FractionalHaemers/README.md) (complementary fractional Haemers representations and scalar descent)
 * **Hypercubes**: [Hypercube/](Combinatorics/Hypercube/) (native graphs and oriented subcubes, graph masks and automorphisms, exact incidence and Gram averaging).
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
@@ -92,6 +93,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Dynamics
 
 * [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
+* [Sharkovsky/](Dynamics/Sharkovsky/README.md) — canonical Sharkovsky linear order on $\mathbb{N}_+$, interval Markov-graph periodic-orbit realization, Štefan's odd-period theorem, periodic-point half of Li–Yorke Period-3, and Sharkovsky's forcing theorem on $\mathbb{R}$ and $[a, b]$
 
 ### FieldTheory
 
@@ -195,6 +197,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Topology
 
+* [BorsukUlam/](Topology/BorsukUlam/README.md) — Freund–Todd combinatorial Tucker's lemma, arbitrary-dimensional and coordinate-free Borsuk–Ulam theorem, Lusternik–Schnirelmann closed/open antipodal cover theorems, and Stone–Tukey Ham Sandwich theorem for Borel measures, Lebesgue volumes, and finite point sets
 * [SchauderFixedPoint/](Topology/SchauderFixedPoint/README.md) — nearest-point projection, finite-dimensional compact-convex Brouwer, Schauder ε-net projection, Mazur compactness, Schauder (1930) fixed-point theorems, and Schaefer / Leray–Schauder alternative
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
 * [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
