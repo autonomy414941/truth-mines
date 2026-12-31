@@ -45,6 +45,10 @@ theory and infinite two-player games:
 This package builds directly on Mathlib v4.35.0 without duplicating existing infrastructure or
 declaring global orphan instances:
 
+- **Streams and list chains** (`Mathlib.Data.Stream.Defs`, `Mathlib.Data.Stream.Init`,
+  `List.IsChain`): directly reuses `Stream'.take`, `Stream'.appendStream'`, `Stream'.drop`, and
+  `List.IsChain` for finite play prefixes, concatenation, tail shifts, and legal Banach–Mazur
+  chains.
 - **Product and discrete topologies** (`Mathlib.Topology.Constructions`,
   `Mathlib.Topology.DiscreteQuotient`): directly reuses `Pi.topologicalSpace`, `DiscreteTopology`,
   `isOpen_pi_iff`, and `continuous_pi_iff` on `ℕ → α`.
@@ -64,14 +68,17 @@ declaring global orphan instances:
 Mathlib v4.35.0 and `TruthMines/Core/` do not contain infinite perfect-information games on
 `ℕ → α`, Gale–Stewart open/closed determinacy, Wolfe's $\Sigma^0_2$/$\Pi^0_2$ determinacy theorem,
 the Banach–Mazur game, Oxtoby's residual/Baire-space game characterizations, or Banach–Mazur
-determinacy of Baire-measurable sets.
+determinacy of Baire-measurable sets. (Note: `TruthMines/Results/Martin/` develops Martin's
+Borel determinacy as a result-specific package, whereas this `Core/` package provides a
+general-purpose foundation directly over Mathlib's `Pi.topologicalSpace`, `IsGδ`, `residual`,
+`IsMeagre`, `BaireSpace`, and `BaireMeasurableSet`.)
 
 ## Modules and Main Declarations
 
 | Module | Main declarations | Standard references |
 |---|---|---|
-| `InfiniteGames.lean` | `StrategyI`, `StrategyII`, `play`, `ConsistentI`, `ConsistentII`, `IsWinningStrategyI`, `IsWinningStrategyII`, `HasWinningStrategyI`, `HasWinningStrategyII`, `IsDetermined`, `not_both_winning`, `concatPlay`, `shiftSet`, `isDetermined_of_forall_shiftCompl`, `HasWinningStrategyIFrom`, `HasWinningStrategyIIFrom`, `IsDeterminedFrom`, `gale_stewart_open`, `gale_stewart_closed`, `gale_stewart_of_isOpen_or_isClosed`, `gale_stewart_from_open`, `gale_stewart_from_closed` | Gale & Stewart (1953); Kechris, GTM 156, §20.A, Thm. 20.1 |
-| `SigmaTwoDeterminacy.lean` | `Avoids`, `wolfe_avoid_step`, `wolfe_sigmaTwo_determinacy`, `wolfe_piTwo_determinacy`, `wolfe_isGδ_determinacy`, `isOpen_eq_iUnion_isClopen`, `isDetermined_diff_of_isClosed`, `isDetermined_inter_of_isClosed_isOpen`, `isDetermined_union_of_isClosed_isOpen`, `isDetermined_isLocallyClosed`, `isDetermined_iUnion_isLocallyClosed` | Wolfe (1955); Kechris, GTM 156, §20.B, Thm. 20.6 |
+| `InfiniteGames.lean` | `StrategyI`, `StrategyII`, `play`, `ConsistentI`, `ConsistentII`, `IsWinningStrategyI`, `IsWinningStrategyII`, `HasWinningStrategyI`, `HasWinningStrategyII`, `IsDetermined`, `not_both_winning`, `shiftSet`, `isDetermined_of_forall_shiftCompl`, `HasWinningStrategyIFrom`, `HasWinningStrategyIIFrom`, `IsDeterminedFrom`, `gale_stewart_open`, `gale_stewart_closed`, `gale_stewart_of_isOpen_or_isClosed`, `gale_stewart_from_open`, `gale_stewart_from_closed` | Gale & Stewart (1953); Kechris, GTM 156, §20.B, Thm. 20.1 |
+| `SigmaTwoDeterminacy.lean` | `Avoids`, `wolfe_avoid_step`, `wolfe_sigmaTwo_determinacy`, `wolfe_piTwo_determinacy`, `wolfe_isGδ_determinacy`, `isOpen_eq_iUnion_isClopen`, `isDetermined_diff_of_isClosed`, `isDetermined_inter_of_isClosed_isOpen`, `isDetermined_union_of_isClosed_isOpen`, `isDetermined_isLocallyClosed`, `isDetermined_iUnion_isLocallyClosed` | Wolfe (1955) |
 | `BanachMazur.lean` | `BMOpen`, `IsBMChain`, `BMStrategyI`, `BMStrategyII`, `bmPlay`, `bmInter`, `IsBMWinningI`, `IsBMWinningII`, `HasBMWinningI`, `HasBMWinningII`, `IsBMDetermined`, `not_both_bmWinning`, `HasBMWinningI_Empty`, `exists_maximal_disjoint_responses`, `hasBMWinningII_iff_mem_residual`, `hasBMWinningII_iff_isMeagre_compl`, `baireSpace_iff_forall_bmOpen_not_isMeagre`, `hasBMWinningI_empty_iff_exists_isMeagre`, `baireSpace_iff_not_hasBMWinningI_empty`, `exists_isMeagre_inter_of_hasBMWinningI`, `hasBMWinningI_of_exists_isMeagre_inter`, `hasBMWinningI_iff_exists_isMeagre_inter`, `isBMDetermined_of_baireMeasurableSet`, `isBMDetermined_of_measurableSet` | Oxtoby (1957), Thms. 1–2; Oxtoby, *Measure and Category*, Ch. 6; Kechris, GTM 156, §8.H, Thms. 8.11 & 8.33 |
 
 ## References
@@ -87,7 +94,7 @@ determinacy of Baire-measurable sets.
 - J. C. Oxtoby, *Measure and Category*, 2nd ed., Graduate Texts in Mathematics **2**, Springer,
   1980 (Chapter 6).
 - A. S. Kechris, *Classical Descriptive Set Theory*, Graduate Texts in Mathematics **156**,
-  Springer, 1995 (§8.H, Theorems 8.11 and 8.33; §20.A–B, Theorems 20.1 and 20.6).
+  Springer, 1995 (§8.H, Theorems 8.11 and 8.33; §20.B, Theorem 20.1).
 
 ## License
 

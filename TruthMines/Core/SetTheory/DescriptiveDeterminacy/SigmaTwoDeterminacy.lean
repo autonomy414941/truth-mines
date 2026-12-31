@@ -9,8 +9,7 @@ import Mathlib.Data.Nat.Pairing
 /-!
 # Wolfe's Determinacy Theorem for $\Sigma^0_2$ ($F_\sigma$) and $\Pi^0_2$ ($G_\delta$) Games
 
-This module proves **Wolfe's Determinacy Theorem** (Wolfe 1955; Kechris, *Classical Descriptive Set
-Theory*, GTM 156, §20.B, Theorem 20.6) for infinite two-player games on `ℕ → α` with an arbitrary
+This module proves **Wolfe's Determinacy Theorem** (Wolfe 1955) for infinite two-player games on `ℕ → α` with an arbitrary
 discrete move type `α`:
 
 - `wolfe_sigmaTwo_determinacy`: every $F_\sigma$ ($\Sigma^0_2$) payoff set `⋃ n : ℕ, F n`
@@ -38,24 +37,24 @@ variable {α : Type*}
 
 /-- The set of finite positions `p` that have no infinite extension inside `C`. -/
 def Avoids (C : Set (ℕ → α)) : Set (List α) :=
-  { p | ∀ y : ℕ → α, prefixOf y p.length = p → y ∉ C }
+  { p | ∀ y : ℕ → α, Stream'.take p.length y = p → y ∉ C }
 
-theorem not_mem_of_prefixOf_mem_avoids {C : Set (ℕ → α)} {x : ℕ → α} {k : ℕ}
-    (h : prefixOf x k ∈ Avoids C) : x ∉ C :=
-  h x (by simp)
+theorem not_mem_of_streamTake_mem_avoids {C : Set (ℕ → α)} {x : ℕ → α} {k : ℕ}
+    (h : Stream'.take k x ∈ Avoids C) : x ∉ C :=
+  h x (by simp [streamTake_length])
 
 theorem mem_of_forall_not_mem_avoids [TopologicalSpace α] [DiscreteTopology α]
     {C : Set (ℕ → α)} (hC : IsClosed C) {x : ℕ → α} (m : ℕ)
-    (h : ∀ k : ℕ, m ≤ k → prefixOf x k ∉ Avoids C) : x ∈ C := by
+    (h : ∀ k : ℕ, m ≤ k → Stream'.take k x ∉ Avoids C) : x ∈ C := by
   by_contra hx
   obtain ⟨N, hN⟩ := isOpen_pi_discrete_iff.mp hC.isOpen_compl x hx
-  have hav : prefixOf x (max m N) ∈ Avoids C := by
+  have hav : Stream'.take (max m N) x ∈ Avoids C := by
     intro y hy
-    have hyN : prefixOf y N = prefixOf x N := by
+    have hyN : Stream'.take N y = Stream'.take N x := by
       have htake := congrArg (List.take N) hy
       have hle : N ≤ max m N := le_max_right m N
-      simp only [prefixOf_length] at htake
-      rwa [prefixOf_take y hle, prefixOf_take x hle] at htake
+      simp only [streamTake_length, streamTake_take, Nat.min_eq_right hle] at htake
+      exact htake
     exact hN y hyN
   exact h (max m N) (le_max_left m N) hav
 
@@ -68,13 +67,13 @@ theorem wolfe_avoid_step [TopologicalSpace α] [DiscreteTopology α]
     (hp : ¬ HasWinningStrategyIFrom p (⋃ m : ℕ, F m)) :
     ∃ τ : StrategyII α, ∀ x : ℕ → α, ConsistentIIFrom p τ x →
       ∃ k : ℕ, p.length < k ∧
-        ¬ HasWinningStrategyIFrom (prefixOf x k) (⋃ m : ℕ, F m) ∧
-        prefixOf x k ∈ Avoids (F n) := by
+        ¬ HasWinningStrategyIFrom (Stream'.take k x) (⋃ m : ℕ, F m) ∧
+        Stream'.take k x ∈ Avoids (F n) := by
   classical
   let A : Set (ℕ → α) := ⋃ m : ℕ, F m
   let L : Set (List α) := { q | ¬ HasWinningStrategyIFrom q A }
   let T : Set (List α) := { q | p.length < q.length ∧ q ∈ L ∧ q ∈ Avoids (F n) }
-  let B : Set (ℕ → α) := ({ x : ℕ → α | ∃ k : ℕ, prefixOf x k ∈ T })ᶜ
+  let B : Set (ℕ → α) := ({ x : ℕ → α | ∃ k : ℕ, Stream'.take k x ∈ T })ᶜ
   have hB : IsClosed B := isClosed_compl_reach T
   rcases gale_stewart_from_closed p hB with hI | hII
   · exfalso
@@ -94,51 +93,53 @@ theorem wolfe_avoid_step [TopologicalSpace α] [DiscreteTopology α]
       else
         σp s
     refine ⟨σ, fun x hx => ?_⟩
-    by_cases hexX : ∃ k : ℕ, p.length ≤ k ∧ HasWinningStrategyIFrom (prefixOf x k) A
+    by_cases hexX : ∃ k : ℕ, p.length ≤ k ∧ HasWinningStrategyIFrom (Stream'.take k x) A
     · let k₀ := Nat.find hexX
-      have hk₀ : p.length ≤ k₀ ∧ HasWinningStrategyIFrom (prefixOf x k₀) A :=
+      have hk₀ : p.length ≤ k₀ ∧ HasWinningStrategyIFrom (Stream'.take k₀ x) A :=
         Nat.find_spec hexX
-      have hmin : ∀ j : ℕ, j < k₀ → ¬ (p.length ≤ j ∧ HasWinningStrategyIFrom (prefixOf x j) A) :=
+      have hmin : ∀ j : ℕ, j < k₀ →
+          ¬ (p.length ≤ j ∧ HasWinningStrategyIFrom (Stream'.take j x) A) :=
         fun j hj => Nat.find_min hexX hj
-      apply hwinI (prefixOf x k₀) hk₀.2 x
-      refine ⟨by simp, fun m hm hev => ?_⟩
-      have hm' : k₀ ≤ m := by simpa using hm
+      apply hwinI (Stream'.take k₀ x) hk₀.2 x
+      refine ⟨by simp [streamTake_length], fun m hm hev => ?_⟩
+      have hm' : k₀ ≤ m := by simpa [streamTake_length] using hm
       have hpm : p.length ≤ m := le_trans hk₀.1 hm'
       have hstep := hx.2 m hpm hev
-      have hexS : ∃ k : ℕ, p.length ≤ k ∧ k ≤ (prefixOf x m).length ∧
-          HasWinningStrategyIFrom ((prefixOf x m).take k) A := by
-        refine ⟨k₀, hk₀.1, by simpa using hm', ?_⟩
-        rw [prefixOf_take x hm']
+      have hexS : ∃ k : ℕ, p.length ≤ k ∧ k ≤ (Stream'.take m x).length ∧
+          HasWinningStrategyIFrom ((Stream'.take m x).take k) A := by
+        refine ⟨k₀, hk₀.1, by simpa [streamTake_length] using hm', ?_⟩
+        rw [streamTake_take, Nat.min_eq_right hm']
         exact hk₀.2
       have hfind : Nat.find hexS = k₀ := by
         rw [Nat.find_eq_iff]
-        refine ⟨⟨hk₀.1, by simpa using hm', by rw [prefixOf_take x hm']; exact hk₀.2⟩, ?_⟩
+        refine ⟨⟨hk₀.1, by simpa [streamTake_length] using hm',
+          by rw [streamTake_take, Nat.min_eq_right hm']; exact hk₀.2⟩, ?_⟩
         intro j hj ⟨hjp, hjm, hjw⟩
-        have hjm' : j ≤ m := by simpa using hjm
-        rw [prefixOf_take x hjm'] at hjw
+        have hjm' : j ≤ m := by simpa [streamTake_length] using hjm
+        rw [streamTake_take, Nat.min_eq_right hjm'] at hjw
         exact hmin j hj ⟨hjp, hjw⟩
       rw [hstep]
       simp only [σ, dite_eq_left hexS]
-      have htake : (prefixOf x m).take (Nat.find hexS) = prefixOf x k₀ := by
-        rw [hfind, prefixOf_take x hm']
+      have htake : (Stream'.take m x).take (Nat.find hexS) = Stream'.take k₀ x := by
+        rw [hfind, streamTake_take, Nat.min_eq_right hm']
       have hcongr : ∀ (q₁ q₂ : List α) (h1 : HasWinningStrategyIFrom q₁ A)
           (h2 : HasWinningStrategyIFrom q₂ A), q₁ = q₂ →
-          winI q₁ h1 ⟨prefixOf x m, by simpa using hev⟩ =
-            winI q₂ h2 ⟨prefixOf x m, by simpa using hev⟩ := by
+          winI q₁ h1 ⟨Stream'.take m x, by simpa [streamTake_length] using hev⟩ =
+            winI q₂ h2 ⟨Stream'.take m x, by simpa [streamTake_length] using hev⟩ := by
         rintro q _ h1 h2 rfl
         rfl
       exact hcongr _ _ _ _ htake
-    · have hallL : ∀ k : ℕ, p.length ≤ k → prefixOf x k ∈ L := by
+    · have hallL : ∀ k : ℕ, p.length ≤ k → Stream'.take k x ∈ L := by
         intro k hk hwin
         exact hexX ⟨k, hk, hwin⟩
       have hconsP : ConsistentIFrom p σp x := by
         refine ⟨hx.1, fun m hm hev => ?_⟩
         have hstep := hx.2 m hm hev
-        have hnoS : ¬ ∃ k : ℕ, p.length ≤ k ∧ k ≤ (prefixOf x m).length ∧
-            HasWinningStrategyIFrom ((prefixOf x m).take k) A := by
+        have hnoS : ¬ ∃ k : ℕ, p.length ≤ k ∧ k ≤ (Stream'.take m x).length ∧
+            HasWinningStrategyIFrom ((Stream'.take m x).take k) A := by
           rintro ⟨k, hpk, hkm, hkw⟩
-          have hkm' : k ≤ m := by simpa using hkm
-          rw [prefixOf_take x hkm'] at hkw
+          have hkm' : k ≤ m := by simpa [streamTake_length] using hkm
+          rw [streamTake_take, Nat.min_eq_right hkm'] at hkw
           exact hexX ⟨k, hpk, hkw⟩
         rw [hstep]
         simp only [σ, dite_eq_right hnoS]
@@ -148,7 +149,7 @@ theorem wolfe_avoid_step [TopologicalSpace α] [DiscreteTopology α]
         intro k hk hav
         apply hxB
         refine ⟨k, ?_, hallL k (by omega), hav⟩
-        simp only [prefixOf_length]
+        simp only [streamTake_length]
         omega
       exact Set.mem_iUnion.mpr ⟨n, hmemFn⟩
   · obtain ⟨τ, hτ⟩ := hII
@@ -156,7 +157,7 @@ theorem wolfe_avoid_step [TopologicalSpace α] [DiscreteTopology α]
     have hnotB : x ∉ B := hτ x hx
     simp only [B, Set.mem_compl_iff, Set.mem_ofPred_eq, not_not] at hnotB
     obtain ⟨k, hlt, hL, hav⟩ := hnotB
-    exact ⟨k, by simpa using hlt, hL, hav⟩
+    exact ⟨k, by simpa [streamTake_length] using hlt, hL, hav⟩
 
 /-- Left-to-right stage/checkpoint tracker for Wolfe's Player II strategy. -/
 noncomputable def wolfeState (L : Set (List α)) (F : ℕ → Set (ℕ → α)) (s : List α) :
@@ -190,9 +191,8 @@ section WolfeDeterminacy
 
 variable {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
 
-/-- **Wolfe's Determinacy Theorem ($\Sigma^0_2$ / $F_\sigma$ Games)** (Wolfe 1955; Kechris,
-GTM 156, Theorem 20.6): every countable union of closed sets `⋃ n : ℕ, F n` in `ℕ → α` is
-determined. -/
+/-- **Wolfe's Determinacy Theorem ($\Sigma^0_2$ / $F_\sigma$ Games)** (Wolfe 1955): every
+countable union of closed sets `⋃ n : ℕ, F n` in `ℕ → α` is determined. -/
 theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : ℕ, IsClosed (F n)) :
     IsDetermined (⋃ n : ℕ, F n) := by
   by_cases hI : HasWinningStrategyI (⋃ n : ℕ, F n)
@@ -208,7 +208,7 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
       fun n p hp => Classical.choose (wolfe_avoid_step hF n hp)
     have hτStep : ∀ (n : ℕ) (p : List α) (hp : p ∈ L) (x : ℕ → α),
         ConsistentIIFrom p (τStep n p hp) x →
-        ∃ k : ℕ, p.length < k ∧ prefixOf x k ∈ L ∧ prefixOf x k ∈ Avoids (F n) :=
+        ∃ k : ℕ, p.length < k ∧ Stream'.take k x ∈ L ∧ Stream'.take k x ∈ Avoids (F n) :=
       fun n p hp => Classical.choose_spec (wolfe_avoid_step hF n hp)
     let τ : StrategyII α := fun s =>
       let st := wolfeState L F s.1
@@ -217,17 +217,17 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
       else
         s.1.head (by intro hempty; have hs := s.2; simp [hempty] at hs)
     refine ⟨τ, (isWinningStrategyII_iff_consistentII A τ).mpr fun x hx => ?_⟩
-    let st : ℕ → ℕ × List α := fun k => wolfeState L F (prefixOf x k)
+    let st : ℕ → ℕ × List α := fun k => wolfeState L F (Stream'.take k x)
     have hst_zero : st 0 = (0, []) := by
-      simp [st, wolfeState_nil]
+      simp [st, streamTake_zero, wolfeState_nil]
     have hst_succ : ∀ k : ℕ,
         st (k + 1) =
-          if prefixOf x (k + 1) ∈ L ∧ prefixOf x (k + 1) ∈ Avoids (F (st k).1) then
-            ((st k).1 + 1, prefixOf x (k + 1))
+          if Stream'.take (k + 1) x ∈ L ∧ Stream'.take (k + 1) x ∈ Avoids (F (st k).1) then
+            ((st k).1 + 1, Stream'.take (k + 1) x)
           else
             st k := by
       intro k
-      simp only [st, prefixOf_succ, wolfeState_concat]
+      simp only [st, streamTake_succ, wolfeState_concat]
       split_ifs <;> rfl
     have hst_inL : ∀ k : ℕ, (st k).2 ∈ L := by
       intro k
@@ -261,12 +261,12 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
         obtain ⟨k₀, hk₀, hk₀_min⟩ :
             ∃ k₀ : ℕ, (st k₀).1 = N ∧ ∀ j : ℕ, j < k₀ → (st j).1 ≠ N :=
           ⟨Nat.find ih, Nat.find_spec ih, fun j hj => Nat.find_min ih hj⟩
-        have hp₀ : (st k₀).2 = prefixOf x k₀ := by
+        have hp₀ : (st k₀).2 = Stream'.take k₀ x := by
           cases k₀ with
-          | zero => simp [hst_zero]
+          | zero => simp [hst_zero, streamTake_zero]
           | succ j =>
             have hj_ne : (st j).1 ≠ N := hk₀_min j (Nat.lt_succ_self j)
-            have hstep_eq : st (j + 1) = ((st j).1 + 1, prefixOf x (j + 1)) := by
+            have hstep_eq : st (j + 1) = ((st j).1 + 1, Stream'.take (j + 1) x) := by
               rw [hst_succ j] at hk₀ ⊢
               split_ifs with hcond
               · rfl
@@ -291,7 +291,7 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
               · omega
               · exfalso
                 exact hno ⟨k + 1, by omega⟩
-        have hconst : ∀ k : ℕ, k₀ ≤ k → st k = (N, prefixOf x k₀) := by
+        have hconst : ∀ k : ℕ, k₀ ≤ k → st k = (N, Stream'.take k₀ x) := by
           intro k hk
           induction k with
           | zero =>
@@ -301,34 +301,35 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
           | succ k ihk =>
             rcases eq_or_lt_of_le hk with rfl | hlt
             · exact Prod.ext hk₀ hp₀
-            · have hprev : st k = (N, prefixOf x k₀) := ihk (Nat.lt_succ_iff.mp hlt)
+            · have hprev : st k = (N, Stream'.take k₀ x) := ihk (Nat.lt_succ_iff.mp hlt)
               have hnext_fst : (st (k + 1)).1 = N := hconst_fst (k + 1) (Nat.le_of_lt hlt)
               rw [hst_succ k] at hnext_fst ⊢
               split_ifs with hcond
               · rw [hprev] at hcond
                 simp [hprev, hcond] at hnext_fst
               · exact hprev
-        have hp₀L : prefixOf x k₀ ∈ L := hp₀ ▸ hst_inL k₀
-        have hcons : ConsistentIIFrom (prefixOf x k₀) (τStep N (prefixOf x k₀) hp₀L) x := by
-          refine ⟨by simp, fun m hm hod => ?_⟩
-          have hm' : k₀ ≤ m := by simpa using hm
+        have hp₀L : Stream'.take k₀ x ∈ L := hp₀ ▸ hst_inL k₀
+        have hcons : ConsistentIIFrom (Stream'.take k₀ x) (τStep N (Stream'.take k₀ x) hp₀L) x := by
+          refine ⟨by simp [streamTake_length], fun m hm hod => ?_⟩
+          have hm' : k₀ ≤ m := by simpa [streamTake_length] using hm
           have hstep := hx m hod
-          have hstm : wolfeState L F (prefixOf x m) = (N, prefixOf x k₀) := hconst m hm'
+          have hstm : wolfeState L F (Stream'.take m x) = (N, Stream'.take k₀ x) := hconst m hm'
           rw [hstep]
           simp only [τ]
-          change (if hp : (wolfeState L F (prefixOf x m)).2 ∈ L then
-              τStep (wolfeState L F (prefixOf x m)).1 (wolfeState L F (prefixOf x m)).2 hp
-                ⟨prefixOf x m, by simpa using hod⟩
+          change (if hp : (wolfeState L F (Stream'.take m x)).2 ∈ L then
+              τStep (wolfeState L F (Stream'.take m x)).1 (wolfeState L F (Stream'.take m x)).2 hp
+                ⟨Stream'.take m x, by simpa [streamTake_length] using hod⟩
             else _) = _
           simp only [hstm, dite_eq_left hp₀L]
-        obtain ⟨k, hlt, hkL, hkav⟩ := hτStep N (prefixOf x k₀) hp₀L x hcons
-        have hlt' : k₀ < k := by simpa using hlt
+        obtain ⟨k, hlt, hkL, hkav⟩ := hτStep N (Stream'.take k₀ x) hp₀L x hcons
+        have hlt' : k₀ < k := by simpa [streamTake_length] using hlt
         obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := Nat.exists_eq_succ_of_ne_zero (by omega)
         have hjk₀ : k₀ ≤ j := by omega
-        have hstj : st j = (N, prefixOf x k₀) := hconst j hjk₀
+        have hstj : st j = (N, Stream'.take k₀ x) := hconst j hjk₀
         have hnext := hst_succ j
         rw [hstj] at hnext
-        have hcond : prefixOf x (j + 1) ∈ L ∧ prefixOf x (j + 1) ∈ Avoids (F N) := ⟨hkL, hkav⟩
+        have hcond : Stream'.take (j + 1) x ∈ L ∧ Stream'.take (j + 1) x ∈ Avoids (F N) :=
+          ⟨hkL, hkav⟩
         rw [ite_eq_left hcond] at hnext
         have hN1 : (st (j + 1)).1 = N + 1 := congrArg Prod.fst hnext
         exact hno ⟨j + 1, hN1⟩
@@ -346,28 +347,29 @@ theorem wolfe_sigmaTwo_determinacy {F : ℕ → Set (ℕ → α)} (hF : ∀ n : 
     have hle := hst_step_le j
     rw [← hj, hk₁] at hle
     have hj_eq : (st j).1 = N := by omega
-    have hcond : prefixOf x (j + 1) ∈ L ∧ prefixOf x (j + 1) ∈ Avoids (F N) := by
+    have hcond : Stream'.take (j + 1) x ∈ L ∧ Stream'.take (j + 1) x ∈ Avoids (F N) := by
       by_contra hnot
       have hnext := hst_succ j
       rw [hj_eq, ite_eq_right hnot] at hnext
       have hEq : (st (j + 1)).1 = N := by rw [hnext, hj_eq]
       rw [← hj, hk₁] at hEq
       omega
-    exact not_mem_of_prefixOf_mem_avoids hcond.2
+    exact not_mem_of_streamTake_mem_avoids hcond.2
 
-/-- **Wolfe's Determinacy Theorem ($\Pi^0_2$ / $G_\delta$ Games)** (Wolfe 1955; Kechris,
-GTM 156, Theorem 20.6): every countable intersection of open sets `⋂ n : ℕ, U n` in `ℕ → α` is
-determined. -/
+/-- **Wolfe's Determinacy Theorem ($\Pi^0_2$ / $G_\delta$ Games)** (Wolfe 1955): every countable
+intersection of open sets `⋂ n : ℕ, U n` in `ℕ → α` is determined. -/
 theorem wolfe_piTwo_determinacy {U : ℕ → Set (ℕ → α)} (hU : ∀ n : ℕ, IsOpen (U n)) :
     IsDetermined (⋂ n : ℕ, U n) := by
   apply isDetermined_of_forall_shiftCompl
   intro a
-  have heq : { y : ℕ → α | concatPlay [a] y ∉ ⋂ n : ℕ, U n } =
-      ⋃ n : ℕ, (concatPlay [a]) ⁻¹' (U n)ᶜ := by
+  have heq : { y : ℕ → α | Stream'.appendStream' [a] y ∉ ⋂ n : ℕ, U n } =
+      ⋃ n : ℕ, (fun (y : ℕ → α) (k : ℕ) => Stream'.appendStream' [a] y k) ⁻¹' (U n)ᶜ := by
     ext y
+    change (fun k : ℕ => Stream'.appendStream' [a] y k) ∉ ⋂ n : ℕ, U n ↔ _
     simp
   rw [heq]
-  exact wolfe_sigmaTwo_determinacy fun n => (hU n).isClosed_compl.preimage (continuous_concatPlay [a])
+  exact wolfe_sigmaTwo_determinacy fun n =>
+    (hU n).isClosed_compl.preimage (continuous_appendStream' [a])
 
 /-- Every $G_\delta$ payoff set (`IsGδ`) in `ℕ → α` is determined. -/
 theorem wolfe_isGδ_determinacy {A : Set (ℕ → α)} (hA : IsGδ A) : IsDetermined A := by
@@ -384,7 +386,7 @@ variable {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
 sets. -/
 theorem isOpen_eq_iUnion_isClopen {U : Set (ℕ → α)} (hU : IsOpen U) :
     ∃ C : ℕ → Set (ℕ → α), (∀ k : ℕ, IsClopen (C k)) ∧ U = ⋃ k : ℕ, C k := by
-  let C : ℕ → Set (ℕ → α) := fun k => { x | ∀ y : ℕ → α, prefixOf y k = prefixOf x k → y ∈ U }
+  let C : ℕ → Set (ℕ → α) := fun k => { x | ∀ y : ℕ → α, Stream'.take k y = Stream'.take k x → y ∈ U }
   refine ⟨C, fun k => ⟨?_, ?_⟩, ?_⟩
   · rw [← isOpen_compl_iff, isOpen_pi_discrete_iff]
     intro x hx
