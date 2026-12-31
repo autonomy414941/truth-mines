@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
 public import TruthMines.Results.HybridDensity.RatioShift
 
 /-! # A power saving after subtraction of the complex residue -/
@@ -10,8 +9,8 @@ public import TruthMines.Results.HybridDensity.RatioShift
 
 namespace TruthMines.Results.HybridDensity.LogFree
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly)
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly bandNumerator norm_vertical_band_le)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound)
 
 open HybridDensity Complex DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
@@ -24,28 +23,18 @@ private theorem norm_ratioInt_le {q : ℕ} [NeZero q] (χ : DirichletCharacter �
       invChar χ (s + line (-(1/8)) t + h)‖ ≤ M * (1 + |t|)^2) :
     ‖verticalIntegral (ratioInt χ h k X Y s) (-(1/8))‖ ≤
       intBound * (16 * rieszBound k * (X ^ (-(1/8):ℝ) * M)) := by
-  have hX0 : 0 < X := by linarith
-  apply norm_vertical_le
-  intro t
-  let z := line (-(1/8)) t
-  have hz : z.re = -(1/8) := line_re _ _
-  have hm : 1/8 ≤ ‖z‖ := by simpa [hz] using abs_re_le_norm z
-  have hne : s + z ≠ 1 := by
-    intro he
-    have h' := congrArg Complex.re he
-    rw [add_re,one_re,hz] at h'
-    linarith
-  have hdp := norm_diffPower_le hX0 (hX0.trans_le hXY) (by norm_num : (0:ℝ) < 1/8) hm
-    (Real.rpow_le_rpow_of_nonpos hX0 hXY (by linarith : z.re ≤ 0)) le_rfl
-  rw [hz] at hdp
-  have hn := riesz_decay hk (show -7/8 ≤ z.re by linarith)
-  rw [show z.im = t from line_im _ _] at hn
-  rw [ratioInt_eq χ h k X Y s hne,norm_mul,norm_mul]
-  refine (mul_le_mul (mul_le_mul hdp (hL t) (norm_nonneg _) (by positivity)) hn
-    (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
-  have ht : 0 < 1 + |t| := by positivity
-  field_simp
-  ring
+  have he : ∀ t : ℝ, ratioInt χ h k X Y s (line (-(1/8)) t) =
+      bandNumerator (fun w => LFunction χ w * invChar χ (w + h)) k X Y s (line (-(1/8)) t) := by
+    intro t
+    have hne : s + line (-(1/8)) t ≠ 1 := by
+      intro he
+      have h' := congrArg Complex.re he
+      rw [add_re, one_re, line_re] at h'
+      linarith
+    rw [ratioInt_eq χ h k X Y s hne, bandNumerator]
+  have hn := norm_vertical_band_le (m := 2) (K := 16) (by norm_num : (0:ℝ) < 1/8)
+    (by norm_num) (by norm_num) (by norm_num) hk hX hXY hM he hL
+  rwa [show (2:ℝ) / (1/8) = 16 by norm_num] at hn
 
 theorem ratio_error {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1) {k : ℕ} (hk : 6 ≤ k) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),

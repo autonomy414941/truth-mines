@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.Riesz
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
 public import TruthMines.Results.HybridDensity.Average
 public import TruthMines.Results.HybridDensity.RatioBound
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -16,6 +16,7 @@ to the pole. This permits summation in the scaled ordinate.
 
 namespace TruthMines.Results.HybridDensity.LogFree
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (diffPower_eq norm_diffPower_le bandNumerator)
 open HybridDensity Complex MeasureTheory DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
@@ -35,7 +36,7 @@ theorem residue_dilate (hX : 0 < X) (hY : 0 < Y) (b v h : ℝ) (k : ℕ)
     (s : ℂ) (hz : z ≠ 0) :
     ratioNum χ h k (dilate X b v) (dilate Y b v) s z =
       ratioNum χ h k X Y s z * Complex.exp ((b * z) * v) := by
-  rw [ratioNum,ratioNum,diffPower_eq _ _ hz, diffPower_eq _ _ hz,
+  rw [ratioNum,ratioNum,bandNumerator,bandNumerator,diffPower_eq _ _ hz, diffPower_eq _ _ hz,
     cpow_dilate hX,cpow_dilate hY]
   ring
 
@@ -79,7 +80,7 @@ theorem residue_average (k : ℕ) :
   rw [pow_zero,div_one] at hR
   have hres : ‖ratioNum ψ h k X Y s (1-s)‖ ≤
       2 * Y^(1-s).re / ‖1-s‖ * (if ψ = 1 then A*h else 0) * rieszBound k := by
-    rw [ratioNum,add_sub_cancel,norm_mul,norm_mul]
+    rw [ratioNum,bandNumerator,add_sub_cancel,norm_mul,norm_mul]
     exact mul_le_mul (mul_le_mul hdp (hr Q ψ h hh) (norm_nonneg _) (by positivity))
       hR (norm_nonneg _) (by split <;> positivity)
   refine (mul_le_mul hres (integral_exp_bound hb hz) (norm_nonneg _)
