@@ -926,6 +926,175 @@ theorem exists_D_pos_radius (gn : SmoothGaussianNullCollar) :
     push Not at hle
     exact hne ⟨(r, s), ⟨hr, hs⟩, hle⟩
 
+/-- Exact 2D orbit-metric cross-term
+`η(r, s) = h_s(Γ(s) r, s) - h_s(0, s) - (aᵀ f C)(Γ(s) r, s)`
+obtained by completing the square in `(dφ₁, dφ₂, dv)` on `SmoothGaussianNullCollar.metricGN`
+under the normalized radial substitution `λ = Γ(s) r`. -/
+def orbitEta (gn : SmoothGaussianNullCollar) (r s : ℝ) : ℝ :=
+  let l := gn.Γ s * r
+  let fC0 := gn.f l s 0 0 * gn.C l s 0 + gn.f l s 0 1 * gn.C l s 1
+  let fC1 := gn.f l s 1 0 * gn.C l s 0 + gn.f l s 1 1 * gn.C l s 1
+  gn.hs l s - gn.hs 0 s - (gn.a l s 0 * fC0 + gn.a l s 1 * fC1)
+
+lemma orbitEta_horizon (gn : SmoothGaussianNullCollar) {s : ℝ} (hs : s ∈ Icc 0 gn.L) :
+    gn.orbitEta 0 s = 0 := by
+  have hC0 : gn.C 0 s = 0 := gn.C_horizon s hs
+  have hc0 : gn.C 0 s 0 = 0 := congrFun hC0 0
+  have hc1 : gn.C 0 s 1 = 0 := congrFun hC0 1
+  simp [orbitEta, hc0, hc1]
+
+/-- Exact algebraic Schur-complement identity certifying that completing the square in
+`(dφ₁, dφ₂, dv)` on `gn.metricGN (Γ(s) r, s)` with `dλ = Γ(s) (dr - h_s(0, s) r ds)` yields
+the 2D orbit metric `q_orb = D⁻¹ ((dr / r + orbitEta(r, s) ds)² + β D ds²)`. -/
+private lemma metricGN_schur_alg (Γ r F hs hs0 a0 a1 β c0 c1 f00 f01 f11 dv dr ds dφ0 dφ1 : ℝ)
+    (hΓ : Γ ≠ 0) (hr : r ≠ 0)
+    (hD : a0 * (f00 * a0 + f01 * a1) + a1 * (f01 * a0 + f11 * a1) - F ≠ 0) :
+    let l := Γ * r
+    let fa0 := f00 * a0 + f01 * a1
+    let fa1 := f01 * a0 + f11 * a1
+    let fC0 := f00 * c0 + f01 * c1
+    let fC1 := f01 * c0 + f11 * c1
+    let gss := β + c0 * fC0 + c1 * fC1
+    let D := a0 * fa0 + a1 * fa1 - F
+    let η := hs - hs0 - (a0 * fC0 + a1 * fC1)
+    let dl := Γ * (dr - hs0 * r * ds)
+    let ψ0 := dφ0 + l * a0 * dv + c0 * ds
+    let ψ1 := dφ1 + l * a1 * dv + c1 * ds
+    let ωv := dv - (dr / r + η * ds) / (l * D)
+    dv * (l ^ 2 * F * dv + dl + l * hs * ds + l * fa0 * dφ0 + l * fa1 * dφ1) +
+      dl * dv +
+      ds * (l * hs * dv + gss * ds + fC0 * dφ0 + fC1 * dφ1) +
+      dφ0 * (l * fa0 * dv + fC0 * ds + f00 * dφ0 + f01 * dφ1) +
+      dφ1 * (l * fa1 * dv + fC1 * ds + f01 * dφ0 + f11 * dφ1) =
+      (ψ0 * (f00 * ψ0 + f01 * ψ1) + ψ1 * (f01 * ψ0 + f11 * ψ1)) -
+      l ^ 2 * D * ωv ^ 2 +
+      (1 / D) * ((dr / r + η * ds) ^ 2 + (β * D) * ds ^ 2) := by
+  dsimp only
+  set l := Γ * r
+  set fa0 := f00 * a0 + f01 * a1
+  set fa1 := f01 * a0 + f11 * a1
+  set fC0 := f00 * c0 + f01 * c1
+  set fC1 := f01 * c0 + f11 * c1
+  set gss := β + c0 * fC0 + c1 * fC1
+  set D := a0 * fa0 + a1 * fa1 - F
+  set η := hs - hs0 - (a0 * fC0 + a1 * fC1)
+  set dl := Γ * (dr - hs0 * r * ds)
+  set ψ0 := dφ0 + l * a0 * dv + c0 * ds
+  set ψ1 := dφ1 + l * a1 * dv + c1 * ds
+  set A := dr / r + η * ds
+  have hl : l ≠ 0 := mul_ne_zero hΓ hr
+  have hstep1 :
+      -l ^ 2 * D * (dv - A / (l * D)) ^ 2 + (1 / D) * (A ^ 2 + (β * D) * ds ^ 2) =
+      -l ^ 2 * D * dv ^ 2 + 2 * l * dv * A + β * ds ^ 2 := by
+    field_simp [hl, hD]
+    ring
+  have hstep2 : l * A = Γ * dr + l * η * ds := by
+    change (Γ * r) * (dr / r + η * ds) = Γ * dr + (Γ * r) * η * ds
+    field_simp [hr]
+  calc dv * (l ^ 2 * F * dv + dl + l * hs * ds + l * fa0 * dφ0 + l * fa1 * dφ1) +
+        dl * dv +
+        ds * (l * hs * dv + gss * ds + fC0 * dφ0 + fC1 * dφ1) +
+        dφ0 * (l * fa0 * dv + fC0 * ds + f00 * dφ0 + f01 * dφ1) +
+        dφ1 * (l * fa1 * dv + fC1 * ds + f01 * dφ0 + f11 * dφ1)
+      = (ψ0 * (f00 * ψ0 + f01 * ψ1) + ψ1 * (f01 * ψ0 + f11 * ψ1)) +
+        (-l ^ 2 * D * dv ^ 2 + 2 * dv * (Γ * dr + l * η * ds) + β * ds ^ 2) := by
+          simp only [ψ0, ψ1, gss, D, η, dl, fa0, fa1, fC0, fC1, l]
+          ring
+    _ = (ψ0 * (f00 * ψ0 + f01 * ψ1) + ψ1 * (f01 * ψ0 + f11 * ψ1)) +
+        (-l ^ 2 * D * dv ^ 2 + 2 * l * dv * A + β * ds ^ 2) := by
+          rw [← hstep2]; ring
+    _ = (ψ0 * (f00 * ψ0 + f01 * ψ1) + ψ1 * (f01 * ψ0 + f11 * ψ1)) -
+        l ^ 2 * D * (dv - A / (l * D)) ^ 2 +
+        (1 / D) * (A ^ 2 + (β * D) * ds ^ 2) := by
+          linarith [hstep1]
+
+lemma metricGN_schur_orbitEta (gn : SmoothGaussianNullCollar) {r s : ℝ}
+    (hr : r ≠ 0) (hD : gn.D (gn.Γ s * r) s ≠ 0)
+    (dv dr ds dφ0 dφ1 : ℝ) :
+    let l := gn.Γ s * r
+    let dl := gn.Γ s * (dr - gn.hs 0 s * r * ds)
+    let u : Slot5 → ℝ := ![dv, dl, ds, dφ0, dφ1]
+    let ψ0 := dφ0 + l * gn.a l s 0 * dv + gn.C l s 0 * ds
+    let ψ1 := dφ1 + l * gn.a l s 1 * dv + gn.C l s 1 * ds
+    let ωv := dv - (dr / r + gn.orbitEta r s * ds) / (l * gn.D l s)
+    u ⬝ᵥ (gn.metricGN (l, s) *ᵥ u) =
+      (ψ0 * (gn.f l s 0 0 * ψ0 + gn.f l s 0 1 * ψ1) +
+        ψ1 * (gn.f l s 1 0 * ψ0 + gn.f l s 1 1 * ψ1)) -
+      l ^ 2 * gn.D l s * ωv ^ 2 +
+      (1 / gn.D l s) * ((dr / r + gn.orbitEta r s * ds) ^ 2 +
+        (gn.β l s * gn.D l s) * ds ^ 2) := by
+  have hΓ : gn.Γ s ≠ 0 := (gn.Γ_pos s).ne'
+  have hf10 : gn.f (gn.Γ s * r) s 1 0 = gn.f (gn.Γ s * r) s 0 1 := gn.f_symm (gn.Γ s * r) s
+  have hD' :
+      gn.a (gn.Γ s * r) s 0 *
+          (gn.f (gn.Γ s * r) s 0 0 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 1) +
+        gn.a (gn.Γ s * r) s 1 *
+          (gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 1 1 * gn.a (gn.Γ s * r) s 1) -
+        gn.F (gn.Γ s * r) s ≠ 0 := by
+    simpa [SmoothGaussianNullCollar.D, hf10] using hD
+  have h := metricGN_schur_alg (gn.Γ s) r (gn.F (gn.Γ s * r) s) (gn.hs (gn.Γ s * r) s)
+    (gn.hs 0 s) (gn.a (gn.Γ s * r) s 0) (gn.a (gn.Γ s * r) s 1) (gn.β (gn.Γ s * r) s)
+    (gn.C (gn.Γ s * r) s 0) (gn.C (gn.Γ s * r) s 1) (gn.f (gn.Γ s * r) s 0 0)
+    (gn.f (gn.Γ s * r) s 0 1) (gn.f (gn.Γ s * r) s 1 1) dv dr ds dφ0 dφ1 hΓ hr hD'
+  have hdot5 : ∀ (a00 a01 a02 a03 a04 a10 a11 a12 a13 a14
+      a20 a21 a22 a23 a24 a30 a31 a32 a33 a34 a40 a41 a42 a43 a44 u0 u1 u2 u3 u4 : ℝ),
+      (![u0, u1, u2, u3, u4] : Slot5 → ℝ) ⬝ᵥ
+        ((!![a00, a01, a02, a03, a04;
+             a10, a11, a12, a13, a14;
+             a20, a21, a22, a23, a24;
+             a30, a31, a32, a33, a34;
+             a40, a41, a42, a43, a44] : Matrix Slot5 Slot5 ℝ) *ᵥ
+          (![u0, u1, u2, u3, u4] : Slot5 → ℝ)) =
+        u0 * (a00 * u0 + a01 * u1 + a02 * u2 + a03 * u3 + a04 * u4) +
+        u1 * (a10 * u0 + a11 * u1 + a12 * u2 + a13 * u3 + a14 * u4) +
+        u2 * (a20 * u0 + a21 * u1 + a22 * u2 + a23 * u3 + a24 * u4) +
+        u3 * (a30 * u0 + a31 * u1 + a32 * u2 + a33 * u3 + a34 * u4) +
+        u4 * (a40 * u0 + a41 * u1 + a42 * u2 + a43 * u3 + a44 * u4) := by
+    intros
+    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_five]
+    rfl
+  have hlhs :
+      (![dv, gn.Γ s * (dr - gn.hs 0 s * r * ds), ds, dφ0, dφ1] : Slot5 → ℝ) ⬝ᵥ
+        (gn.metricGN (gn.Γ s * r, s) *ᵥ
+          (![dv, gn.Γ s * (dr - gn.hs 0 s * r * ds), ds, dφ0, dφ1] : Slot5 → ℝ)) =
+      dv * ((gn.Γ s * r) ^ 2 * gn.F (gn.Γ s * r) s * dv +
+          gn.Γ s * (dr - gn.hs 0 s * r * ds) +
+          gn.Γ s * r * gn.hs (gn.Γ s * r) s * ds +
+          gn.Γ s * r * (gn.f (gn.Γ s * r) s 0 0 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 1) * dφ0 +
+          gn.Γ s * r * (gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 1 1 * gn.a (gn.Γ s * r) s 1) * dφ1) +
+        gn.Γ s * (dr - gn.hs 0 s * r * ds) * dv +
+        ds * (gn.Γ s * r * gn.hs (gn.Γ s * r) s * dv +
+          (gn.β (gn.Γ s * r) s +
+            gn.C (gn.Γ s * r) s 0 * (gn.f (gn.Γ s * r) s 0 0 * gn.C (gn.Γ s * r) s 0 +
+              gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 1) +
+            gn.C (gn.Γ s * r) s 1 * (gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 0 +
+              gn.f (gn.Γ s * r) s 1 1 * gn.C (gn.Γ s * r) s 1)) * ds +
+          (gn.f (gn.Γ s * r) s 0 0 * gn.C (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 1) * dφ0 +
+          (gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 1 1 * gn.C (gn.Γ s * r) s 1) * dφ1) +
+        dφ0 * (gn.Γ s * r * (gn.f (gn.Γ s * r) s 0 0 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 1) * dv +
+          (gn.f (gn.Γ s * r) s 0 0 * gn.C (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 1) * ds +
+          gn.f (gn.Γ s * r) s 0 0 * dφ0 + gn.f (gn.Γ s * r) s 0 1 * dφ1) +
+        dφ1 * (gn.Γ s * r * (gn.f (gn.Γ s * r) s 0 1 * gn.a (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 1 1 * gn.a (gn.Γ s * r) s 1) * dv +
+          (gn.f (gn.Γ s * r) s 0 1 * gn.C (gn.Γ s * r) s 0 +
+            gn.f (gn.Γ s * r) s 1 1 * gn.C (gn.Γ s * r) s 1) * ds +
+          gn.f (gn.Γ s * r) s 0 1 * dφ0 + gn.f (gn.Γ s * r) s 1 1 * dφ1) := by
+    unfold SmoothGaussianNullCollar.metricGN
+    rw [hdot5]
+    simp only [hf10]
+    ring
+  dsimp only
+  rw [hlhs]
+  simpa only [SmoothGaussianNullCollar.D, SmoothGaussianNullCollar.orbitEta, hf10] using h
+
 /-- Smooth boundary regularity and 2D `q_orb`-harmonicity data on a shrunk collar radius `r₀ > 0`
 for a `SmoothGaussianNullCollar`, closing Bridge 2(b) to `NormalizedCollar` and `Harmonic`. -/
 structure CollarHarmonicData (gn : SmoothGaussianNullCollar) where
@@ -953,13 +1122,13 @@ structure CollarHarmonicData (gn : SmoothGaussianNullCollar) where
   Sform_r_cont : ContinuousOn (fun p : ℝ × ℝ => Sform_r p.1 p.2) (Icc 0 r₀ ×ˢ Icc 0 gn.L)
   Q_hasDeriv_s : ∀ r ∈ Icc 0 r₀, ∀ s ∈ Icc 0 gn.L,
     let B (u t : ℝ) := Real.sqrt (gn.β (gn.Γ t * u) t * gn.D (gn.Γ t * u) t)
-    let η (u t : ℝ) := gn.hs (gn.Γ t * u) t - gn.hs 0 t
+    let η (u t : ℝ) := gn.orbitEta u t
     let Y (u t : ℝ) := 2 * gn.Γ t * Real.sqrt (gn.D (gn.Γ t * u) t * (gn.f (gn.Γ t * u) t).det)
     let Q (u t : ℝ) := (Ys u t - η u t * (Y u t + u * Yr u t)) / B u t
     HasDerivWithinAt (fun t => Q r t) (Qs r s) (Icc 0 gn.L) s
   Sform_hasDeriv_r : ∀ r ∈ Icc 0 r₀, ∀ s ∈ Icc 0 gn.L,
     let B (u t : ℝ) := Real.sqrt (gn.β (gn.Γ t * u) t * gn.D (gn.Γ t * u) t)
-    let η (u t : ℝ) := gn.hs (gn.Γ t * u) t - gn.hs 0 t
+    let η (u t : ℝ) := gn.orbitEta u t
     let Y (u t : ℝ) := 2 * gn.Γ t * Real.sqrt (gn.D (gn.Γ t * u) t * (gn.f (gn.Γ t * u) t).det)
     let P (u t : ℝ) := Y u t + u * Yr u t
     let Q (u t : ℝ) := (Ys u t - η u t * P u t) / B u t
@@ -971,7 +1140,7 @@ structure CollarHarmonicData (gn : SmoothGaussianNullCollar) where
   y_harmonic : ∀ r ∈ Ioo 0 r₀, ∀ s ∈ Ioo 0 gn.L,
     let D (u t : ℝ) := gn.D (gn.Γ t * u) t
     let B (u t : ℝ) := Real.sqrt (gn.β (gn.Γ t * u) t * D u t)
-    let η (u t : ℝ) := gn.hs (gn.Γ t * u) t - gn.hs 0 t
+    let η (u t : ℝ) := gn.orbitEta u t
     let Y (u t : ℝ) := 2 * gn.Γ t * Real.sqrt (D u t * (gn.f (gn.Γ t * u) t).det)
     let yr (u t : ℝ) := Y u t + u * Yr u t
     let ys (u t : ℝ) := u * Ys u t
@@ -994,13 +1163,13 @@ def toNormalizedCollar {gn : SmoothGaussianNullCollar} (hd : gn.CollarHarmonicDa
   L_pos := gn.L_pos
   Y := fun r s => 2 * gn.Γ s * Real.sqrt (gn.D (gn.Γ s * r) s * (gn.f (gn.Γ s * r) s).det)
   B := fun r s => Real.sqrt (gn.β (gn.Γ s * r) s * gn.D (gn.Γ s * r) s)
-  η := fun r s => gn.hs (gn.Γ s * r) s - gn.hs 0 s
+  η := gn.orbitEta
   Yr := hd.Yr
   Ys := hd.Ys
   B_pos := fun r hr s hs => Real.sqrt_pos.mpr
     (mul_pos (gn.β_pos _ ⟨mul_nonneg (gn.Γ_pos s).le hr.1, hd.Γr_le r hr s hs⟩ s hs)
       (hd.D_pos r hr s hs))
-  η_horizon := fun s _ => by simp
+  η_horizon := fun s hs => gn.orbitEta_horizon hs
   Y_axis_left := fun r hr => by
     rw [gn.detf_axis_left _ ⟨mul_nonneg (gn.Γ_pos 0).le hr.1, hd.Γr_le r hr 0 ⟨le_rfl, gn.L_pos.le⟩⟩]
     simp
@@ -1104,7 +1273,19 @@ def toNormalizedCollar {gn : SmoothGaussianNullCollar} (hd : gn.CollarHarmonicDa
     have hmaps : MapsTo (fun p : ℝ × ℝ => (gn.Γ p.2 * p.1, p.2))
         (Icc 0 hd.r₀ ×ˢ Icc 0 gn.L) (Icc 0 gn.l₀ ×ˢ Icc 0 gn.L) :=
       fun p hp => ⟨⟨mul_nonneg (gn.Γ_pos p.2).le hp.1.1, hd.Γr_le p.1 hp.1 p.2 hp.2⟩, hp.2⟩
-    exact (gn.hs_cont.comp hmap hmaps).sub (gn.hs0_cont.comp continuousOn_snd (fun p hp => hp.2))
+    have hfe : ∀ i j : Fin 2,
+        ContinuousOn (fun p : ℝ × ℝ => gn.f p.1 p.2 i j) (Icc 0 gn.l₀ ×ˢ Icc 0 gn.L) := fun i j =>
+      continuousOn_pi.mp (continuousOn_pi.mp gn.f_cont i) j
+    have haFC_ls : ContinuousOn
+        (fun p : ℝ × ℝ =>
+          gn.a p.1 p.2 0 * (gn.f p.1 p.2 0 0 * gn.C p.1 p.2 0 + gn.f p.1 p.2 0 1 * gn.C p.1 p.2 1) +
+          gn.a p.1 p.2 1 * (gn.f p.1 p.2 1 0 * gn.C p.1 p.2 0 + gn.f p.1 p.2 1 1 * gn.C p.1 p.2 1))
+        (Icc 0 gn.l₀ ×ˢ Icc 0 gn.L) :=
+      ((gn.a_cont 0).mul (((hfe 0 0).mul (gn.C_cont 0)).add ((hfe 0 1).mul (gn.C_cont 1)))).add
+        ((gn.a_cont 1).mul (((hfe 1 0).mul (gn.C_cont 0)).add ((hfe 1 1).mul (gn.C_cont 1))))
+    unfold orbitEta
+    exact ((gn.hs_cont.comp hmap hmaps).sub
+      (gn.hs0_cont.comp continuousOn_snd (fun p hp => hp.2))).sub (haFC_ls.comp hmap hmaps)
   Yr_cont := hd.Yr_cont
   Ys_cont := hd.Ys_cont
 

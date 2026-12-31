@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Geometry.Manifold.SmoothEmbedding
 import Mathlib.Topology.MetricSpace.Bounded
@@ -2179,6 +2180,462 @@ def mpKillingHorizon (a : ℝ) : KillingHorizon (X := ℝ × Vec3) (mpMetric a) 
     have hpos : (1 + a ^ 2 : ℝ) ≠ 0 := by positivity
     simp [mul_eq_zero, hpos]
 
+
+/-- Smooth two-sided `U(1)²`-equivariant spacelike collar map `HorizonCylinder S3 → mpOpen`
+sending `(ρ, y) ↦ (0, exp(ρ) y)`. -/
+def mpSliceCollarMap (z : HorizonCylinder S3) : mpOpen :=
+  ⟨![0, Real.exp z.1 * z.2.1 0, Real.exp z.1 * z.2.1 1,
+      Real.exp z.1 * z.2.1 2, Real.exp z.1 * z.2.1 3], by
+    change 0 < spatialRadius _
+    rw [spatialRadius_eq_r]
+    have hy : ‖z.2.1‖ = 1 := by simp
+    have hysq : z.2.1 0 ^ 2 + z.2.1 1 ^ 2 + z.2.1 2 ^ 2 + z.2.1 3 ^ 2 = 1 := by
+      have h1 := EuclideanSpace.norm_sq_eq z.2.1
+      rw [hy, one_pow] at h1
+      simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
+    unfold r
+    have hsum : ∑ j : Fin 4, ((![0, Real.exp z.1 * z.2.1 0, Real.exp z.1 * z.2.1 1,
+        Real.exp z.1 * z.2.1 2, Real.exp z.1 * z.2.1 3] : Coord5) j.succ) ^ 2 =
+        (Real.exp z.1) ^ 2 := by
+      simp only [Fin.sum_univ_four]
+      change (Real.exp z.1 * z.2.1 0) ^ 2 + (Real.exp z.1 * z.2.1 1) ^ 2 +
+        (Real.exp z.1 * z.2.1 2) ^ 2 + (Real.exp z.1 * z.2.1 3) ^ 2 = (Real.exp z.1) ^ 2
+      linear_combination (Real.exp z.1) ^ 2 * hysq
+    rw [hsum, Real.sqrt_sq (Real.exp_pos z.1).le]
+    exact Real.exp_pos z.1⟩
+
+lemma mpSliceCollarMap_val (z : HorizonCylinder S3) :
+    (mpSliceCollarMap z).1 =
+      ![0, Real.exp z.1 * z.2.1 0, Real.exp z.1 * z.2.1 1,
+        Real.exp z.1 * z.2.1 2, Real.exp z.1 * z.2.1 3] := rfl
+
+lemma mpSliceCollarMap_r (z : HorizonCylinder S3) :
+    r (mpSliceCollarMap z).1 = Real.exp z.1 := by
+  rw [mpSliceCollarMap_val]
+  have hy : ‖z.2.1‖ = 1 := by simp
+  have hysq : z.2.1 0 ^ 2 + z.2.1 1 ^ 2 + z.2.1 2 ^ 2 + z.2.1 3 ^ 2 = 1 := by
+    have h1 := EuclideanSpace.norm_sq_eq z.2.1
+    rw [hy, one_pow] at h1
+    simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
+  unfold r
+  have hsum : ∑ j : Fin 4, ((![0, Real.exp z.1 * z.2.1 0, Real.exp z.1 * z.2.1 1,
+      Real.exp z.1 * z.2.1 2, Real.exp z.1 * z.2.1 3] : Coord5) j.succ) ^ 2 =
+      (Real.exp z.1) ^ 2 := by
+    simp only [Fin.sum_univ_four]
+    change (Real.exp z.1 * z.2.1 0) ^ 2 + (Real.exp z.1 * z.2.1 1) ^ 2 +
+      (Real.exp z.1 * z.2.1 2) ^ 2 + (Real.exp z.1 * z.2.1 3) ^ 2 = (Real.exp z.1) ^ 2
+    linear_combination (Real.exp z.1) ^ 2 * hysq
+  rw [hsum, Real.sqrt_sq (Real.exp_pos z.1).le]
+
+private def mpCollarEquiv : (HorizonCylinder S3 × ℝ) ≃ₜ mpOpen where
+  toFun q := mpPolarEquiv (prodToCyl (q.2, (cylToProd q.1).2),
+    ⟨Real.exp (cylToProd q.1).1 - 1,
+      by change -1 < Real.exp (cylToProd q.1).1 - 1; linarith [Real.exp_pos (cylToProd q.1).1]⟩)
+  invFun p := (prodToCyl (Real.log (r p.1), (cylToProd (mpPolarEquiv.symm p).1).2), p.1 0)
+  left_inv q := by
+    rcases q with ⟨z, s⟩
+    let ρ : ℝ := (cylToProd z).1
+    let y : S3 := (cylToProd z).2
+    let arg : HorizonCylinder S3 × IoiOpen :=
+      (prodToCyl (s, y), ⟨Real.exp ρ - 1, by change -1 < Real.exp ρ - 1; linarith [Real.exp_pos ρ]⟩)
+    have hinv : mpPolarEquiv.symm (mpPolarEquiv arg) = arg := mpPolarEquiv.symm_apply_apply arg
+    have hr_eq : r (mpPolarEquiv arg).1 = Real.exp ρ := by
+      have h2 := congrArg (fun u => u.2.1) hinv
+      change r (mpPolarEquiv arg).1 - 1 = Real.exp ρ - 1 at h2
+      linarith
+    have hy_eq : (cylToProd (mpPolarEquiv.symm (mpPolarEquiv arg)).1).2 = y := by
+      rw [hinv]; rfl
+    apply Prod.ext
+    · change prodToCyl (Real.log (r (mpPolarEquiv arg).1),
+        (cylToProd (mpPolarEquiv.symm (mpPolarEquiv arg)).1).2) = z
+      rw [hr_eq, Real.log_exp, hy_eq]
+      rfl
+    · rfl
+  right_inv p := by
+    have hx : 0 < r p.1 := by rw [← spatialRadius_eq_r]; exact p.2
+    have hexp : Real.exp (Real.log (r p.1)) - 1 = (mpPolarEquiv.symm p).2.1 := by
+      rw [Real.exp_log hx]; rfl
+    have hpair : (prodToCyl (p.1 0, (cylToProd (mpPolarEquiv.symm p).1).2),
+        (⟨Real.exp (Real.log (r p.1)) - 1,
+          by change -1 < Real.exp (Real.log (r p.1)) - 1; linarith [Real.exp_pos (Real.log (r p.1))]⟩ :
+          IoiOpen)) = mpPolarEquiv.symm p := by
+      apply Prod.ext
+      · rfl
+      · exact Subtype.ext hexp
+    change mpPolarEquiv (prodToCyl (p.1 0, (cylToProd (mpPolarEquiv.symm p).1).2),
+        ⟨Real.exp (Real.log (r p.1)) - 1, _⟩) = p
+    rw [hpair, mpPolarEquiv.apply_symm_apply]
+  continuous_toFun := by
+    refine mpPolarEquiv.continuous.comp ?_
+    have h1 : Continuous (fun q : HorizonCylinder S3 × ℝ => prodToCyl (q.2, (cylToProd q.1).2)) :=
+      continuous_snd.prodMk (continuous_snd.comp continuous_fst)
+    have h2 : Continuous (fun q : HorizonCylinder S3 × ℝ =>
+        (⟨Real.exp (cylToProd q.1).1 - 1,
+          by change -1 < Real.exp (cylToProd q.1).1 - 1; linarith [Real.exp_pos (cylToProd q.1).1]⟩ :
+          IoiOpen)) :=
+      Continuous.subtype_mk
+        ((Real.continuous_exp.comp (continuous_fst.comp continuous_fst)).sub continuous_const) _
+    exact h1.prodMk h2
+  continuous_invFun := by
+    have hr_cont : Continuous (fun p : mpOpen => r p.1) := Ref.continuous_r.comp continuous_subtype_val
+    have hr_ne : ∀ p : mpOpen, r p.1 ≠ 0 := fun p => by
+      have hx : 0 < r p.1 := by rw [← spatialRadius_eq_r]; exact p.2
+      exact hx.ne'
+    have hlog : Continuous (fun p : mpOpen => Real.log (r p.1)) :=
+      Continuous.log hr_cont hr_ne
+    have hS3 : Continuous (fun p : mpOpen => (cylToProd (mpPolarEquiv.symm p).1).2) :=
+      continuous_snd.comp (continuous_fst.comp mpPolarEquiv.symm.continuous)
+    have h0 : Continuous (fun p : mpOpen => p.1 0) :=
+      (continuous_apply 0).comp continuous_subtype_val
+    exact (hlog.prodMk hS3).prodMk h0
+
+private lemma contMDiff_mpCollarEquiv :
+    ContMDiff (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, Coord5) ∞ mpCollarEquiv := by
+  have h1 : ContMDiff (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ × Vec3) ∞
+      (fun q : HorizonCylinder S3 × ℝ => prodToCyl (q.2, (cylToProd q.1).2)) :=
+    contMDiff_prodToCyl.comp
+      (contMDiff_snd.prodMk ((contMDiff_snd.comp contMDiff_cylToProd).comp contMDiff_fst))
+  have h2 : ContMDiff (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) ∞
+      (fun q : HorizonCylinder S3 × ℝ =>
+        (⟨Real.exp (cylToProd q.1).1 - 1,
+          by change -1 < Real.exp (cylToProd q.1).1 - 1; linarith [Real.exp_pos (cylToProd q.1).1]⟩ :
+          IoiOpen)) := by
+    intro q
+    have hval : ContMDiffAt (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) ∞
+        (fun z : HorizonCylinder S3 × ℝ => Real.exp (cylToProd z.1).1 - 1) q :=
+      (Real.contDiff_exp.contMDiff.comp
+        ((contMDiff_fst.comp contMDiff_cylToProd).comp contMDiff_fst) q).sub contMDiffAt_const
+    let pt : IoiOpen :=
+      ⟨Real.exp (cylToProd q.1).1 - 1,
+        by change -1 < Real.exp (cylToProd q.1).1 - 1; linarith [Real.exp_pos (cylToProd q.1).1]⟩
+    have htgt : (chartAt ℝ pt).target = Set.Ioi (-1 : ℝ) := by
+      ext y; constructor
+      · intro hy
+        have hinv := (chartAt ℝ pt).right_inv hy
+        change ((chartAt ℝ pt).symm y).1 = y at hinv
+        rw [← hinv]; exact ((chartAt ℝ pt).symm y).2
+      · intro hy
+        exact (chartAt ℝ pt).map_source (⟨trivial, mem_chart_source ℝ y⟩ : (⟨y, hy⟩ : IoiOpen) ∈ (chartAt ℝ pt).source)
+    have hc : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ (chartAt ℝ pt).symm (Real.exp (cylToProd q.1).1 - 1) :=
+      contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas pt)
+        (by rw [htgt]; exact pt.2)
+    refine (hc.comp q hval).congr_of_eventuallyEq ?_
+    filter_upwards with z
+    have hz : (⟨Real.exp (cylToProd z.1).1 - 1,
+        by change -1 < Real.exp (cylToProd z.1).1 - 1; linarith [Real.exp_pos (cylToProd z.1).1]⟩ : IoiOpen) ∈
+        (chartAt ℝ pt).source := ⟨trivial, mem_chart_source ℝ (Real.exp (cylToProd z.1).1 - 1)⟩
+    exact ((chartAt ℝ pt).left_inv hz).symm
+  exact contMDiff_mpPolarEquiv.comp (h1.prodMk h2)
+
+private lemma contMDiff_mpCollarEquiv_symm :
+    ContMDiff 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞ mpCollarEquiv.symm := by
+  have hdom : (mpOpen : Set Coord5) = {x : Coord5 | 0 < r x} := by
+    ext x; change 0 < spatialRadius x ↔ 0 < r x; rw [spatialRadius_eq_r]
+  have hr_md : ContMDiff 𝓘(ℝ, Coord5) 𝓘(ℝ, ℝ) ∞ (fun p : mpOpen => r p.1) :=
+    contMDiff_mpOpen_of_contDiffOn (by rw [hdom]; exact Ref.smooth_r)
+  have hlog_md : ContMDiff 𝓘(ℝ, Coord5) 𝓘(ℝ, ℝ) ∞ (fun p : mpOpen => Real.log (r p.1)) := by
+    intro p
+    have hx : 0 < r p.1 := by rw [← spatialRadius_eq_r]; exact p.2
+    exact (Real.contDiffAt_log.mpr hx.ne').contMDiffAt.comp p (hr_md p)
+  have hS3_md : ContMDiff 𝓘(ℝ, Coord5) 𝓘(ℝ, Vec3) ∞
+      (fun p : mpOpen => (cylToProd (mpPolarEquiv.symm p).1).2) :=
+    (contMDiff_snd.comp contMDiff_cylToProd).comp (contMDiff_fst.comp contMDiff_mpPolarEquiv_symm)
+  have h0_md : ContMDiff 𝓘(ℝ, Coord5) 𝓘(ℝ, ℝ) ∞ (fun p : mpOpen => p.1 0) :=
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) 0).contDiff.contMDiff.comp
+      (contMDiff_subtype_val (U := mpOpen) (n := ∞))
+  exact (contMDiff_prodToCyl.comp (hlog_md.prodMk hS3_md)).prodMk h0_md
+
+lemma mpSliceCollarMap_smoothEmbedding :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) ∞ mpSliceCollarMap := by
+  have hfactor : ∀ z : HorizonCylinder S3, mpSliceCollarMap z = mpCollarEquiv (z, 0) := fun z => by
+    apply Subtype.ext; ext i; fin_cases i <;>
+      simp [mpSliceCollarMap, mpCollarEquiv, mpPolarEquiv, prodToCyl, cylToProd]
+  have hemb : Topology.IsEmbedding mpSliceCollarMap := by
+    have heq : mpSliceCollarMap = mpCollarEquiv ∘ fun z : HorizonCylinder S3 => (z, (0 : ℝ)) :=
+      funext hfactor
+    rw [heq]
+    have he1 : Topology.IsEmbedding (fun z : HorizonCylinder S3 => (z, (0 : ℝ))) :=
+      ⟨Topology.IsInducing.of_comp (continuous_id.prodMk continuous_const)
+          continuous_fst Topology.IsInducing.id,
+        fun _ _ h => congrArg Prod.fst h⟩
+    exact mpCollarEquiv.isEmbedding.comp he1
+  have himm : Manifold.IsImmersionOfComplement ℝ 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) ∞ mpSliceCollarMap := by
+    intro z
+    let domC : OpenPartialHomeomorph (HorizonCylinder S3) (ℝ × Vec3) := chartAt (ℝ × Vec3) z
+    let realC : OpenPartialHomeomorph ℝ ℝ := OpenPartialHomeomorph.refl ℝ
+    let codC : OpenPartialHomeomorph mpOpen Coord5 :=
+      (mpCollarEquiv.symm.transOpenPartialHomeomorph (domC.prod realC)).transHomeomorph cylSplitCLE.toHomeomorph
+    have hdom_mem : z ∈ domC.source := mem_chart_source _ z
+    have hcod_mem : mpSliceCollarMap z ∈ codC.source := by
+      simp [codC, realC, hfactor z, hdom_mem]
+    have hdom_atlas : domC ∈ IsManifold.maximalAtlas 𝓘(ℝ, ℝ × Vec3) ∞ (HorizonCylinder S3) :=
+      IsManifold.chart_mem_maximalAtlas z
+    have hreal_atlas : realC ∈ IsManifold.maximalAtlas 𝓘(ℝ, ℝ) ∞ ℝ :=
+      IsManifold.chart_mem_maximalAtlas (0 : ℝ)
+    have hcod_atlas : codC ∈ IsManifold.maximalAtlas 𝓘(ℝ, Coord5) ∞ mpOpen := by
+      refine codC.mem_maximalAtlas_of_contMDiffOn ?_ ?_
+      · have hprod_cd : ContMDiffOn (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ))
+            (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞ (domC.prod realC) (domC.prod realC).source :=
+          (contMDiffOn_of_mem_maximalAtlas hdom_atlas).prodMap
+            (contMDiffOn_of_mem_maximalAtlas hreal_atlas)
+        have h1 : ContMDiffOn 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞
+            ((domC.prod realC) ∘ mpCollarEquiv.symm) codC.source :=
+          hprod_cd.comp contMDiff_mpCollarEquiv_symm.contMDiffOn (fun p hp => hp)
+        let L₁ : (ℝ × Vec3) →L[ℝ] Coord5 :=
+          cylSplitCLE.toContinuousLinearMap.comp (.inl ℝ (ℝ × Vec3) ℝ)
+        let L₂ : ℝ →L[ℝ] Coord5 :=
+          cylSplitCLE.toContinuousLinearMap.comp (.inr ℝ (ℝ × Vec3) ℝ)
+        have hL : ContMDiff (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, Coord5) ∞ cylSplitCLE :=
+          ((L₁.contDiff.contMDiff.comp contMDiff_fst).add
+            (L₂.contDiff.contMDiff.comp contMDiff_snd)).congr fun ⟨a, b⟩ => by
+              change cylSplitCLE (a, b) = L₁ a + L₂ b
+              simp [L₁, L₂, ← map_add]
+        exact hL.comp_contMDiffOn h1
+      · have hprod_symm : ContMDiffOn (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ))
+            (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞ (domC.prod realC).symm (domC.prod realC).target :=
+          (contMDiffOn_symm_of_mem_maximalAtlas hdom_atlas).prodMap
+            (contMDiffOn_symm_of_mem_maximalAtlas hreal_atlas)
+        have hL_symm : ContMDiff 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞ cylSplitCLE.symm :=
+          (((ContinuousLinearMap.fst ℝ (ℝ × Vec3) ℝ).comp
+              cylSplitCLE.symm.toContinuousLinearMap).contDiff.contMDiff).prodMk
+            (((ContinuousLinearMap.snd ℝ (ℝ × Vec3) ℝ).comp
+              cylSplitCLE.symm.toContinuousLinearMap).contDiff.contMDiff)
+        have h1 : ContMDiffOn 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) ∞
+            ((domC.prod realC).symm ∘ cylSplitCLE.symm) codC.target :=
+          hprod_symm.comp hL_symm.contMDiffOn (fun y hy => hy)
+        exact contMDiff_mpCollarEquiv.comp_contMDiffOn h1
+    refine Manifold.IsImmersionAtOfComplement.mk_of_continuousAt
+      hemb.continuous.continuousAt cylSplitCLE domC codC hdom_mem hcod_mem hdom_atlas hcod_atlas ?_
+    intro w hw
+    simp only [OpenPartialHomeomorph.extend_target, modelWithCornersSelf_coe, range_id, inter_univ] at hw
+    simp only [OpenPartialHomeomorph.extend_coe, OpenPartialHomeomorph.extend_coe_symm,
+      modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_apply, id_eq]
+    have hinv : domC (domC.symm w) = w := domC.right_inv hw
+    rw [hfactor (domC.symm w)]
+    change cylSplitCLE ((domC.prod realC) (mpCollarEquiv.symm (mpCollarEquiv (domC.symm w, 0)))) =
+      cylSplitCLE (w, 0)
+    rw [mpCollarEquiv.symm_apply_apply]
+    change cylSplitCLE (domC (domC.symm w), (0 : ℝ)) = cylSplitCLE (w, 0)
+    rw [hinv]
+  exact ⟨himm.isImmersion, hemb⟩
+
+private lemma mfderiv_mpSliceCollarMap_zero (z : HorizonCylinder S3) (v : ℝ × Vec3) :
+    (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z v : Coord5) 0 = 0 := by
+  let proj0 : Coord5 →L[ℝ] ℝ := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) 0
+  let vT : TangentSpace 𝓘(ℝ, ℝ × Vec3) z := v
+  have hmd1 : MDifferentiableAt 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z :=
+    (mpSliceCollarMap_smoothEmbedding.contMDiff z).mdifferentiableAt (by simp)
+  have hmd2 : MDifferentiableAt 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (Subtype.val : mpOpen → Coord5)
+      (mpSliceCollarMap z) :=
+    (contMDiff_subtype_val (U := mpOpen) (n := ∞)).mdifferentiable (by simp) (mpSliceCollarMap z)
+  have hmd3 : MDifferentiableAt 𝓘(ℝ, Coord5) 𝓘(ℝ, ℝ) proj0 (mpSliceCollarMap z).1 :=
+    proj0.differentiableAt.mdifferentiableAt
+  have hcomp_const : ((proj0 ∘ (Subtype.val : mpOpen → Coord5)) ∘ mpSliceCollarMap) = fun _ => (0 : ℝ) := by
+    funext w; rfl
+  have h1 := DFunLike.congr_fun (mfderiv_comp z (hmd3.comp (mpSliceCollarMap z) hmd2) hmd1) vT
+  have h2 := DFunLike.congr_fun (mfderiv_comp (mpSliceCollarMap z) hmd3 hmd2)
+    (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z vT)
+  rw [hcomp_const] at h1
+  have hz : mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, ℝ) (fun _ : HorizonCylinder S3 => (0 : ℝ)) z vT = 0 := by
+    rw [mfderiv_const]; rfl
+  rw [hz] at h1
+  let w : Coord5 := mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z vT
+  have hval := mfderiv_mpOpen_val_apply (mpSliceCollarMap z) w
+  have h3 : mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, ℝ) proj0 (mpSliceCollarMap z).1
+      (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (Subtype.val : mpOpen → Coord5) (mpSliceCollarMap z) w) =
+      proj0 w := by
+    rw [hval, mfderiv_eq_fderiv, proj0.fderiv]
+    rfl
+  simp only [ContinuousLinearMap.comp_apply] at h1 h2
+  exact h3.symm.trans (h2.symm.trans h1.symm)
+
+private lemma mfderiv_mpSliceCollarMap_injective (z : HorizonCylinder S3) :
+    Function.Injective (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z) := by
+  intro v₁ v₂ hEq
+  have hmd1 : MDifferentiableAt 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z :=
+    (mpSliceCollarMap_smoothEmbedding.contMDiff z).mdifferentiableAt (by simp)
+  have hmd2 : MDifferentiableAt 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ))
+      mpCollarEquiv.symm (mpSliceCollarMap z) :=
+    (contMDiff_mpCollarEquiv_symm (mpSliceCollarMap z)).mdifferentiableAt (by simp)
+  have hmd3 : MDifferentiableAt (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ × Vec3)
+      Prod.fst (mpCollarEquiv.symm (mpSliceCollarMap z)) :=
+    (hasMFDerivAt_fst (I := 𝓘(ℝ, ℝ × Vec3)) (I' := 𝓘(ℝ, ℝ))
+      (mpCollarEquiv.symm (mpSliceCollarMap z))).mdifferentiableAt
+  have hfactor : ∀ w : HorizonCylinder S3, mpSliceCollarMap w = mpCollarEquiv (w, 0) := fun w => by
+    apply Subtype.ext; ext i; fin_cases i <;>
+      simp [mpSliceCollarMap, mpCollarEquiv, mpPolarEquiv, prodToCyl, cylToProd]
+  have hid : ((Prod.fst ∘ mpCollarEquiv.symm) ∘ mpSliceCollarMap) = id := by
+    funext w; change (mpCollarEquiv.symm (mpSliceCollarMap w)).1 = w
+    rw [hfactor w, mpCollarEquiv.symm_apply_apply]
+  have hL (v : TangentSpace 𝓘(ℝ, ℝ × Vec3) z) :
+      mfderiv (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ × Vec3) Prod.fst
+        (mpCollarEquiv.symm (mpSliceCollarMap z))
+        (mfderiv 𝓘(ℝ, Coord5) (𝓘(ℝ, ℝ × Vec3).prod 𝓘(ℝ, ℝ)) mpCollarEquiv.symm
+          (mpSliceCollarMap z) (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z v)) = v := by
+    have ha := DFunLike.congr_fun (mfderiv_comp z (hmd3.comp (mpSliceCollarMap z) hmd2) hmd1) v
+    have hb := DFunLike.congr_fun (mfderiv_comp (mpSliceCollarMap z) hmd3 hmd2)
+      (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z v)
+    rw [hid, mfderiv_id] at ha
+    exact hb.symm.trans ha.symm
+  rw [← hL v₁, ← hL v₂, hEq]
+
+private lemma mfderiv_mpSliceCollarMap_radial (q : S3) :
+    (mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap (prodToCyl (0, q))
+      ((1 : ℝ), (0 : Vec3)) : Coord5) = ![0, q.1 0, q.1 1, q.1 2, q.1 3] := by
+  let z0 : HorizonCylinder S3 := prodToCyl (0, q)
+  let γ0 : ℝ → ℝ × S3 := fun ρ => (ρ, q)
+  let γ : ℝ → HorizonCylinder S3 := prodToCyl ∘ γ0
+  have hγ0_md : MDifferentiableAt 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) γ0 0 :=
+    (hasMFDerivAt_id (I := 𝓘(ℝ, ℝ)) (x := (0 : ℝ))).mdifferentiableAt.prodMk
+      (hasMFDerivAt_const (I := 𝓘(ℝ, ℝ)) (I' := 𝓘(ℝ, Vec3)) (c := q) (x := (0 : ℝ))).mdifferentiableAt
+  have hpc_md : MDifferentiableAt (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) 𝓘(ℝ, ℝ × Vec3) prodToCyl (0, q) :=
+    (contMDiff_prodToCyl (0, q)).mdifferentiableAt (by simp)
+  have hpc_mfderiv (w : ℝ × Vec3) :
+      mfderiv (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) 𝓘(ℝ, ℝ × Vec3) prodToCyl (0, q) w = w := by
+    have hcast : ∀ {I₁ I₂ : ModelWithCorners ℝ (ℝ × Vec3) (ℝ × Vec3)}, I₁ = I₂ →
+        mfderiv (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) I₁ prodToCyl (0, q) w = w →
+        mfderiv (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) I₂ prodToCyl (0, q) w = w := by
+      rintro _ _ rfl h; exact h
+    exact hcast (modelWithCornersSelf_prod (𝕜 := ℝ) (E := ℝ) (F := Vec3)).symm
+      (DFunLike.congr_fun (mfderiv_id (I := 𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) (x := ((0 : ℝ), q))) w)
+  let e1 : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+  let v10 : TangentSpace 𝓘(ℝ, ℝ × Vec3) z0 := ((1 : ℝ), (0 : Vec3))
+  let v10p : TangentSpace (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) (γ0 0) := ((1 : ℝ), (0 : Vec3))
+  have hγ_deriv : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) γ 0 e1 = v10 := by
+    have hc := DFunLike.congr_fun (mfderiv_comp (0 : ℝ) hpc_md hγ0_md) e1
+    have hmk : HasMFDerivAt 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) γ0 0
+        ((ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ))).prod
+          (0 : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) →L[ℝ] TangentSpace 𝓘(ℝ, Vec3) q)) :=
+      (hasMFDerivAt_id (I := 𝓘(ℝ, ℝ)) (x := (0 : ℝ))).prodMk
+        (hasMFDerivAt_const (I := 𝓘(ℝ, ℝ)) (I' := 𝓘(ℝ, Vec3)) (c := q) (x := (0 : ℝ)))
+    have h1 : mfderiv 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) γ0 0 e1 = v10p := by
+      rw [hmk.mfderiv]; rfl
+    change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) γ 0 e1 =
+      mfderiv (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) 𝓘(ℝ, ℝ × Vec3) prodToCyl (0, q)
+        (mfderiv 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec3)) γ0 0 e1) at hc
+    rw [hc, h1]
+    exact hpc_mfderiv ((1 : ℝ), (0 : Vec3))
+  have hmd_col : MDifferentiableAt 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z0 :=
+    (mpSliceCollarMap_smoothEmbedding.contMDiff z0).mdifferentiableAt (by simp)
+  have hmd_sub : MDifferentiableAt 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (Subtype.val : mpOpen → Coord5)
+      (mpSliceCollarMap z0) :=
+    (contMDiff_subtype_val (U := mpOpen) (n := ∞)).mdifferentiable (by simp) _
+  have hmd_γ : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) γ 0 := hpc_md.comp (0 : ℝ) hγ0_md
+  have hchain := DFunLike.congr_fun (mfderiv_comp (0 : ℝ) (hmd_sub.comp z0 hmd_col) hmd_γ) e1
+  have hchain2_raw := DFunLike.congr_fun (mfderiv_comp z0 hmd_sub hmd_col) v10
+  have hchain2 : mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5)
+      ((Subtype.val : mpOpen → Coord5) ∘ mpSliceCollarMap) z0 v10 =
+      mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap z0 v10 :=
+    hchain2_raw.trans (mfderiv_mpOpen_val_apply (mpSliceCollarMap z0) _)
+  change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Coord5) (((Subtype.val : mpOpen → Coord5) ∘ mpSliceCollarMap) ∘ γ) 0 e1 =
+    mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) ((Subtype.val : mpOpen → Coord5) ∘ mpSliceCollarMap) z0
+      (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Vec3) γ 0 e1) at hchain
+  rw [hγ_deriv] at hchain
+  have hfun : (((Subtype.val : mpOpen → Coord5) ∘ mpSliceCollarMap) ∘ γ) =
+      fun ρ : ℝ => ![0, Real.exp ρ * q.1 0, Real.exp ρ * q.1 1,
+        Real.exp ρ * q.1 2, Real.exp ρ * q.1 3] := by
+    funext ρ; rfl
+  have hfd : HasDerivAt (fun ρ : ℝ => ![0, Real.exp ρ * q.1 0, Real.exp ρ * q.1 1,
+      Real.exp ρ * q.1 2, Real.exp ρ * q.1 3]) ![0, q.1 0, q.1 1, q.1 2, q.1 3] 0 := by
+    rw [hasDerivAt_pi]
+    intro i
+    fin_cases i
+    · simpa using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+    · simpa using (Real.hasDerivAt_exp 0).mul_const (q.1 0)
+    · simpa using (Real.hasDerivAt_exp 0).mul_const (q.1 1)
+    · simpa using (Real.hasDerivAt_exp 0).mul_const (q.1 2)
+    · simpa using (Real.hasDerivAt_exp 0).mul_const (q.1 3)
+  have hlhs : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Coord5) (((Subtype.val : mpOpen → Coord5) ∘ mpSliceCollarMap) ∘ γ) 0 e1 =
+      ![0, q.1 0, q.1 1, q.1 2, q.1 3] := by
+    rw [hfun, mfderiv_eq_fderiv, hfd.hasFDerivAt.fderiv]
+    change ContinuousLinearMap.toSpanSingleton ℝ ![0, q.1 0, q.1 1, q.1 2, q.1 3] (1 : ℝ) =
+      ![0, q.1 0, q.1 1, q.1 2, q.1 3]
+    simp
+  exact (hchain2.symm.trans hchain.symm).trans hlhs
+
+/-- Smooth two-sided `U(1)²`-equivariant spacelike collar extending `mpSlice` across `H = S³`. -/
+def mpSliceCollar (a : ℝ) : SpacelikeMarking (mpMetric a) (ℝ × Vec3) (HorizonCylinder S3) where
+  map := mpSliceCollarMap
+  embedded := mpSliceCollarMap_smoothEmbedding
+  normal s :=
+    (Real.sqrt (1 + Ref.mass a a / Ref.omega a a (mpSliceCollarMap s).1))⁻¹ •
+      mpTimeVec a (mpSliceCollarMap s).1
+  smoothNormal := by
+    have hdom : (mpOpen : Set Coord5) = {x : Coord5 | 0 < r x} := by
+      ext x; change 0 < spatialRadius x ↔ 0 < r x; rw [spatialRadius_eq_r]
+    have hsm_n : ContDiffOn ℝ ∞ Ref.n {x : Coord5 | 0 < r x} := by
+      refine contDiffOn_pi.mpr fun i => ?_
+      by_cases hi : i = 0
+      · simp [Ref.n, hi]; exact contDiffOn_const
+      · simp only [Ref.n, ite_eq_right hi]
+        exact ((ContinuousLinearMap.proj (R := ℝ) i).contDiff.contDiffOn).div Ref.smooth_r
+          fun x hx => hx.ne'
+    have hsm_ω : ContDiffOn ℝ ∞ (Ref.omega a a) {x : Coord5 | 0 < r x} :=
+      ((Ref.smooth_r.pow 2).add contDiffOn_const).congr fun x hx => omega_equal a hx
+    have hω_ne : ∀ x ∈ {x : Coord5 | 0 < r x}, Ref.omega a a x ≠ 0 := fun x hx =>
+      (Ref.omega_pos hx a a).ne'
+    have htv : ContDiffOn ℝ ∞ (mpTimeVec a) {x : Coord5 | 0 < r x} := by
+      unfold mpTimeVec
+      exact ((contDiffOn_const.add (contDiffOn_const.div hsm_ω hω_ne)).smul contDiffOn_const).sub
+        ((contDiffOn_const.div hsm_ω hω_ne).smul hsm_n)
+    have hc_pos : ∀ x ∈ {x : Coord5 | 0 < r x}, 0 < 1 + Ref.mass a a / Ref.omega a a x := fun x hx => by
+      have hm : 0 < Ref.mass a a := by unfold Ref.mass; positivity
+      have hω : 0 < Ref.omega a a x := Ref.omega_pos hx a a
+      positivity
+    let F : Coord5 → Coord5 :=
+      fun x => (Real.sqrt (1 + Ref.mass a a / Ref.omega a a x))⁻¹ • mpTimeVec a x
+    have hnorm_cd : ContDiffOn ℝ ∞ F (mpOpen : Set Coord5) := by
+      rw [hdom]
+      have hc_sm : ContDiffOn ℝ ∞ (fun x => 1 + Ref.mass a a / Ref.omega a a x) {x : Coord5 | 0 < r x} :=
+        contDiffOn_const.add (contDiffOn_const.div hsm_ω hω_ne)
+      have hsq_sm : ContDiffOn ℝ ∞ (fun x => Real.sqrt (1 + Ref.mass a a / Ref.omega a a x))
+          {x : Coord5 | 0 < r x} :=
+        fun x hx => (Real.contDiffAt_sqrt (hc_pos x hx).ne').comp_contDiffWithinAt x (hc_sm x hx)
+      exact (hsq_sm.inv fun x hx => (Real.sqrt_pos.mpr (hc_pos x hx)).ne').smul htv
+    exact (contMDiff_mpOpen_tangentField (X := fun p => F p.1) (fun _ => rfl) hnorm_cd).comp
+      mpSliceCollarMap_smoothEmbedding.contMDiff
+  unit s := by
+    have hx : 0 < r (mpSliceCollarMap s).1 := (spatialRadius_eq_r (mpSliceCollarMap s).1) ▸ (mpSliceCollarMap s).2
+    have hm : 0 < Ref.mass a a := by unfold Ref.mass; positivity
+    have hω : 0 < Ref.omega a a (mpSliceCollarMap s).1 := Ref.omega_pos hx a a
+    let c : ℝ := 1 + Ref.mass a a / Ref.omega a a (mpSliceCollarMap s).1
+    have hc : 0 < c := by positivity
+    change matCLM (reference a a (mpSliceCollarMap s).1)
+        ((Real.sqrt c)⁻¹ • mpTimeVec a (mpSliceCollarMap s).1)
+        ((Real.sqrt c)⁻¹ • mpTimeVec a (mpSliceCollarMap s).1) = -1
+    rw [matCLM_apply]
+    simp only [Ref.form_dot, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul]
+    rw [← Ref.form_dot, form_mpTimeVec_self a hx]
+    have hsq : Real.sqrt c ^ 2 = c := Real.sq_sqrt hc.le
+    have hne : Real.sqrt c ≠ 0 := (Real.sqrt_pos.mpr hc).ne'
+    calc (Real.sqrt c)⁻¹ * ((Real.sqrt c)⁻¹ * -(1 + Ref.mass a a / Ref.omega a a (mpSliceCollarMap s).1))
+        = -(c / Real.sqrt c ^ 2) := by dsimp [c]; field_simp [hne]
+      _ = -1 := by rw [hsq, div_self hc.ne']
+  orth s v := by
+    have hx : 0 < r (mpSliceCollarMap s).1 := (spatialRadius_eq_r (mpSliceCollarMap s).1) ▸ (mpSliceCollarMap s).2
+    let w : Coord5 := mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap s v
+    change matCLM (reference a a (mpSliceCollarMap s).1)
+        ((Real.sqrt (1 + Ref.mass a a / Ref.omega a a (mpSliceCollarMap s).1))⁻¹ •
+          mpTimeVec a (mpSliceCollarMap s).1) w = 0
+    rw [matCLM_apply, Ref.form_dot, smul_dotProduct, smul_eq_mul, ← Ref.form_dot,
+      form_mpTimeVec a hx]
+    dsimp only [w]
+    rw [mfderiv_mpSliceCollarMap_zero s v]
+    ring
+  spacelike s v hv := by
+    have hx : 0 < r (mpSliceCollarMap s).1 := (spatialRadius_eq_r (mpSliceCollarMap s).1) ▸ (mpSliceCollarMap s).2
+    unfold LorentzianMetric.sliceFlat
+    simp only [ContinuousLinearMap.comp_apply]
+    let w : Coord5 := mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap s v
+    change 0 < matCLM (reference a a (mpSliceCollarMap s).1) w w
+    rw [matCLM_apply]
+    refine Ref.spatial a a hx w (mfderiv_mpSliceCollarMap_zero s v) ?_
+    intro h0
+    have h0' : mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap s v =
+        mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap s 0 := by
+      rw [map_zero]; exact h0
+    exact hv (mfderiv_mpSliceCollarMap_injective s h0')
+
 end SliceAndHorizon
 
 /-! ## Section 4: Regular-orbit Gram signature and assembling `mpWitness` -/
@@ -2604,6 +3061,38 @@ def mpWitness (a : ℝ) (ha : a = 0 ∨ a = 1) : SmoothVacuumBlackHoleExterior w
       refine ⟨⟨y, hy⟩, ?_⟩
       apply Subtype.ext; ext i
       fin_cases i <;> simp [mpSliceMap, y, hp0]
+  slice_T_transverse q := by
+    have hx : 0 < r (mpSliceMap q).1 := (spatialRadius_eq_r (mpSliceMap q).1) ▸ (mpSliceMap q).2
+    have hm : 0 < Ref.mass a a := by unfold Ref.mass; positivity
+    have hω : 0 < Ref.omega a a (mpSliceMap q).1 := Ref.omega_pos hx a a
+    let c : ℝ := 1 + Ref.mass a a / Ref.omega a a (mpSliceMap q).1
+    have hc : 0 < c := by positivity
+    change matCLM (reference a a (mpSliceMap q).1)
+        ((Real.sqrt c)⁻¹ • mpTimeVec a (mpSliceMap q).1) (Pi.single 0 1) ≠ 0
+    rw [matCLM_apply, Ref.form_dot, smul_dotProduct, smul_eq_mul, ← Ref.form_dot,
+      form_mpTimeVec a hx]
+    simp only [Pi.single_eq_same, mul_neg, mul_one, neg_ne_zero]
+    exact inv_ne_zero (Real.sqrt_pos.mpr hc).ne'
+  slice_end_compat := by
+    unfold endRegionOf
+    rw [mpEndRegion_eq a]
+    ext p; constructor
+    · rintro ⟨⟨hp0, _⟩, hpr⟩
+      have hrinv : r (mpEndChartInv a p) = r p.1 := by
+        rw [← spatialRadius_eq_r, ← spatialRadius_eq_r]
+        exact spatialRadius_axialRot5 (a / r p.1) (a / r p.1) p.1
+      refine ⟨mpEndChartInv a p, ⟨?_, ?_⟩, mpEndChart_right_inv a hpr⟩
+      · change 2 < spatialRadius (mpEndChartInv a p)
+        rw [spatialRadius_eq_r, hrinv]; exact hpr
+      · change (axialRot5 (a / r p.1) (a / r p.1) p.1) 0 = 0
+        simp [axialRot5, hp0]
+    · rintro ⟨x, ⟨hx2, hx0⟩, rfl⟩
+      have hval := mpEndChart_val_of_mem a hx2
+      have hrx : 2 < r (mpEndChart a x).1 := by
+        rw [hval, r_mpEndChartFun, ← spatialRadius_eq_r]; exact hx2
+      refine ⟨⟨?_, by linarith⟩, hrx⟩
+      rw [hval]; change (axialRot5 (-a / r x) (-a / r x) x) 0 = 0
+      simp [axialRot5, hx0]
   axis_corners_finite := by
     have hempty : {p ∈ mpSlice | mpΦ₁ p = 0 ∧ mpΦ₂ p = 0} = ∅ := by
       ext p; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
@@ -2733,6 +3222,96 @@ def mpWitness (a : ℝ) (ha : a = 0 ∨ a = 1) : SmoothVacuumBlackHoleExterior w
         (-2 * if a = 0 then 1 else 0) * ((1 / (1 + a ^ 2)) * (Ref.n p.1 ⬝ᵥ vC)) := by
       rcases ha with rfl | rfl <;> norm_num
     exact hcalc
+  horizon_generator_future z := by
+    have hx : 0 < r (mpHorizonFlowMap z).1 := by rw [mpHorizonFlowMap_r z]; norm_num
+    let gq : Coord5 := mpHorizonGen a (mpHorizonFlowMap z)
+    change matCLM (reference a a (mpHorizonFlowMap z).1)
+        (mpTimeVec a (mpHorizonFlowMap z).1) gq < 0
+    rw [matCLM_apply, form_mpTimeVec a hx]
+    have h0 : gq 0 = 1 := by
+      change (Pi.single (0 : Fin 5) (1 : ℝ) : Coord5) 0 +
+          (a / (1 + a ^ 2)) * (0 : ℝ) + (a / (1 + a ^ 2)) * (0 : ℝ) = 1
+      simp
+    rw [h0]; norm_num
+  sliceCollar := mpSliceCollar a
+  sliceCollar_zero q := by
+    apply Subtype.ext
+    ext i; fin_cases i <;> simp [mpSliceCollar, mpSliceCollarMap, mpHorizonEmb]
+  sliceCollar_mem_slice_iff ρ q := by
+    let z : HorizonCylinder S3 := prodToCyl (ρ, q)
+    change (mpSliceCollarMap z).1 0 = 0 ∧ 1 ≤ r (mpSliceCollarMap z).1 ↔ 0 ≤ ρ
+    rw [mpSliceCollarMap_r z]
+    change (0 : ℝ) = 0 ∧ 1 ≤ Real.exp ρ ↔ 0 ≤ ρ
+    simp [Real.one_le_exp_iff]
+  sliceCollar_pos_mem_exterior ρ q hρ := by
+    rw [mpExterior_eq a ha]
+    let z : HorizonCylinder S3 := prodToCyl (ρ, q)
+    change 1 < r (mpSliceCollarMap z).1
+    rw [mpSliceCollarMap_r z]
+    exact Real.one_lt_exp_iff.mpr hρ
+  sliceCollar_nhds := by
+    refine ⟨Set.univ, isOpen_univ, Set.subset_univ _, fun p hp => ?_⟩
+    rcases hp with ⟨_, hp0, _⟩
+    let z : HorizonCylinder S3 := prodToCyl (Real.log (r p.1), (cylToProd (mpPolarEquiv.symm p).1).2)
+    refine ⟨z, ?_⟩
+    have hfactor : mpSliceCollarMap z = mpCollarEquiv (z, p.1 0) := by
+      apply Subtype.ext; ext i; fin_cases i <;>
+        simp [mpSliceCollarMap, mpCollarEquiv, mpPolarEquiv, prodToCyl, cylToProd, hp0]
+    change mpSliceCollarMap z = p
+    rw [hfactor]
+    exact mpCollarEquiv.apply_symm_apply p
+  sliceCollar_axial θ₁ θ₂ ρ q q' h := by
+    have hval := congrArg Subtype.val h
+    have h1 := congrFun hval 1
+    have h2 := congrFun hval 2
+    have h3 := congrFun hval 3
+    have h4 := congrFun hval 4
+    simp only [mpAxialFlow, mpHorizonEmb, axialRot5, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val] at h1 h2 h3 h4
+    apply Subtype.ext
+    ext i
+    change axialRot5 θ₁ θ₂ (mpSliceCollarMap (prodToCyl (ρ, q))).1 i =
+      (mpSliceCollarMap (prodToCyl (ρ, q'))).1 i
+    fin_cases i
+    · rfl
+    · change Real.cos θ₁ * (Real.exp ρ * q.1 0) - Real.sin θ₁ * (Real.exp ρ * q.1 1) =
+        Real.exp ρ * q'.1 0
+      linear_combination Real.exp ρ * h1
+    · change Real.sin θ₁ * (Real.exp ρ * q.1 0) + Real.cos θ₁ * (Real.exp ρ * q.1 1) =
+        Real.exp ρ * q'.1 1
+      linear_combination Real.exp ρ * h2
+    · change Real.cos θ₂ * (Real.exp ρ * q.1 2) - Real.sin θ₂ * (Real.exp ρ * q.1 3) =
+        Real.exp ρ * q'.1 2
+      linear_combination Real.exp ρ * h3
+    · change Real.sin θ₂ * (Real.exp ρ * q.1 2) + Real.cos θ₂ * (Real.exp ρ * q.1 3) =
+        Real.exp ρ * q'.1 3
+      linear_combination Real.exp ρ * h4
+  sliceCollar_transverse q := by
+    have hr1 : r (mpHorizonEmb q).1 = 1 := mpHorizonEmb_r q
+    have hderiv := mfderiv_mpSliceCollarMap_radial q
+    have hy : ‖q.1‖ = 1 := by simp
+    have hysq : q.1 0 ^ 2 + q.1 1 ^ 2 + q.1 2 ^ 2 + q.1 3 ^ 2 = 1 := by
+      have h1 := EuclideanSpace.norm_sq_eq q.1
+      rw [hy, one_pow] at h1
+      simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
+    let v : Coord5 := mfderiv 𝓘(ℝ, ℝ × Vec3) 𝓘(ℝ, Coord5) mpSliceCollarMap (prodToCyl (0, q))
+      ((1 : ℝ), (0 : Vec3))
+    let gp : Coord5 := mpHorizonGen a (mpHorizonEmb q)
+    change matCLM (reference a a (mpHorizonEmb q).1) gp v ≠ 0
+    rw [matCLM_apply]
+    have hdual : form (reference a a (mpHorizonEmb q).1) gp v =
+        (1 / (1 + a ^ 2)) * (Ref.n (mpHorizonEmb q).1 ⬝ᵥ v) :=
+      mpHorizonGenerator_dual a hr1 v
+    rw [hdual]
+    dsimp only [v]
+    rw [hderiv]
+    have hdot : Ref.n (mpHorizonEmb q).1 ⬝ᵥ ![0, q.1 0, q.1 1, q.1 2, q.1 3] = 1 := by
+      simp only [dotProduct, Fin.sum_univ_five, Ref.n, hr1, div_one, Fin.reduceEq, ↓reduceIte,
+        zero_mul, zero_add]
+      change q.1 0 * q.1 0 + q.1 1 * q.1 1 + q.1 2 * q.1 2 + q.1 3 * q.1 3 = 1
+      linear_combination hysq
+    rw [hdot, mul_one]
+    positivity
   regular_orbit_gram p hp hind := by
     rw [mpExterior_eq a ha] at hp
     exact mpRegularOrbitGram a ha p hp hind
