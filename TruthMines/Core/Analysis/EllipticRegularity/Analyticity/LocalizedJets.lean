@@ -59,7 +59,7 @@ theorem sndJet (P:LocalizedJets ρ u g) (n:ℕ) (v:Fin (n+1)→E) {x:E} (hx:x∈
     filter_upwards [P.open_U.mem_nhds hx] with y hy
     exact (P.snd_eq y hy).symm
   unfold pw plainJet weightedJet
-  rw [iteratedFDeriv_succ_apply_right,he.iteratedFDeriv_eq n,L.iteratedFDeriv_comp_left P.smooth_g.contDiffAt (by simp)]
+  rw [iteratedFDeriv_succ_apply_right,(he.iteratedFDeriv (𝕜:=ℝ) n).eq_of_nhds,L.iteratedFDeriv_comp_left P.smooth_g.contDiffAt (by simp)]
   rfl
 
 theorem fstBound (P:LocalizedJets ρ u g) {n:ℕ} {A:ℝ}
