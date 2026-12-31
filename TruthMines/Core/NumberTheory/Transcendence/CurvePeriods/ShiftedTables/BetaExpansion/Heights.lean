@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Local
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Local
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 import TruthMines.Core.NumberTheory.ABC.HeightBounds
 
@@ -11,12 +11,12 @@ There are finitely many relevant places. The choice of approximation
 at a place has disappeared from the bound except for a constant.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
@@ -49,13 +49,6 @@ theorem HasPrefixes.height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
     (log_nonneg (one_le_mul_of_one_le_of_one_le (hc v) hn₁)) ?_) v.val.weight_pos.le
   exact (hn v i hi).trans (le_exp_log _)
 
-theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
-    (hz : series α f d = algebraMap K ℂ Z) (L : ℕ) :
-    ∃ C D : ℝ, ∀ᶠ n in along, ∀ i ≤ L*n,
-      height (remainder α f d Z i) ≤ C + D * log n :=
-  HasPrefixes.height_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz L
-
 theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ n : ℕ in along, C + D * log n < n * a := by
   have hl : Tendsto (fun n : ℕ => log n / n) along (𝓝 0) := by
@@ -69,4 +62,4 @@ theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
   rw [mul_comm (n : ℝ), ← div_lt_iff₀ (by positivity : 0 < (n : ℝ)), add_div, mul_div_assoc]
   exact hn
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

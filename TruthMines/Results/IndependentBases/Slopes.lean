@@ -4,7 +4,7 @@ public import TruthMines.Results.IndependentBases.Statement
 public import TruthMines.Results.IndependentBases.Approximation
 public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 public import TruthMines.Core.NumberTheory.Arith.Place.RationalPadic
-public import TruthMines.Results.BetaExpansions.Powers
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Powers
 
 /-!
 # Prime factors and multiplicative independence
@@ -24,7 +24,7 @@ open Core.NumberTheory Arith Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
-open BetaExpansions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable {a b p : ℕ}
 

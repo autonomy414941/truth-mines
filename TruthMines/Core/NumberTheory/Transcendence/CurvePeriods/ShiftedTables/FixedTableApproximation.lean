@@ -15,9 +15,7 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.Cobham
-
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open Filter
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
@@ -110,4 +108,4 @@ theorem tendsto_approx {p : ℕ → K} {w : ℝ} (hw : 1 ≤ w)
   have ht := growth.tendsto_zero (growth.mono (neg_le_neg hw) h)
   simpa only [Pi.sub_apply, sub_add_cancel, zero_add] using ht.add_const z
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

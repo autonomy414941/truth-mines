@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Heights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Heights
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -11,14 +11,14 @@ difference after a common block is a power of the base. Its logarithmic
 height would grow linearly in the block length.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real
+open Core.NumberTheory Arith Core.Combinatorics.Words Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -47,28 +47,7 @@ private theorem cost (ha : α ≠ 0) (h : block d m i = block d m j)
     (height (r (i+m)) + height (r (j+m)))
   linarith only [height_sub_le (r i) (r j), height_sub_le (r (i+m)) (r (j+m))]
 
-theorem repeated_block (hd : (Set.range d).Finite) {N : ℕ} (hm : words d m ≤ N) :
-    ∃ i j, i < j ∧ j ≤ N ∧ block d m i = block d m j := by
-  let U := Set.range (block d m)
-  let : Fintype U := (finite_blocks hd m).fintype
-  let g (i : Fin (N+1)) : U := ⟨_,Set.mem_range_self i.val⟩
-  have hc : Fintype.card U ≤ N := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-    exact hm
-  obtain ⟨i,j,hij,he⟩ := Fintype.exists_ne_map_eq_of_card_lt g (by rw [Fintype.card_fin]; omega)
-  rcases lt_or_gt_of_ne (show i.val ≠ j.val from fun h => hij (Fin.ext h)) with h | h
-  · exact ⟨i,j,h,by omega,congrArg Subtype.val he⟩
-  · exact ⟨j,i,h,by omega,congrArg Subtype.val he.symm⟩
-
 variable [Algebra K ℂ] [Sampling] {B : ℕ}
-
-omit [Sampling] in
-theorem contracting_height (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1) :
-    0 < height α := by
-  let v : Place K := .inf (.mk (algebraMap K ℂ))
-  have hneg : localSize v α < 0 :=
-    mul_neg_of_pos_of_neg v.weight_pos (log_neg (v.abv.pos ha) hα)
-  exact neg_neg_iff_pos.mp ((localSize_height v α).1.trans_lt hneg)
 
 /-- The coincident pair may be constrained by any auxiliary condition
 as long as pairs occur at the sampled scales. -/
@@ -101,4 +80,4 @@ theorem coincidence (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
       exact ⟨i,j,hij,by rw [add_mul]; omega,trivial,he⟩)
   exact ⟨i,j,hij,he⟩
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

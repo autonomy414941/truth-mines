@@ -37,7 +37,7 @@ variable (K) [NumberField K]
 theorem morphicField_le [Sampling] : morphicField K ≤ blockField K := by
   refine sup_le (base_le K) (adjoin_le_iff.mpr ?_)
   rintro _ ⟨A,B,hA,σ,a,code,d,r,t,he,hg,hn,hr,rfl⟩
-  exact (hg.approximable r t he hn hr).mem
+  exact approximable_mem_blockField (hg.approximable r t he hn hr)
 
 /-- Extending scalars from K to all curve periods creates no new
 linear relations in the joint field of morphic affine codings. -/

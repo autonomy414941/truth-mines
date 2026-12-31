@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Blocks
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Blocks
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
 
 /-!
 # Short transitions in a contracting base
@@ -14,7 +17,7 @@ transitions between these endpoints.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Core.Combinatorics.Words
 open scoped Classical
@@ -95,4 +98,4 @@ theorem short (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
     ring
   · exact ⟨0,0,by rwa [height_zero],by rwa [height_zero],fun j s hs => (he ⟨s,j,hs⟩).elim⟩
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

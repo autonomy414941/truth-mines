@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Powers
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Powers
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -13,12 +13,12 @@ apply the independence theorem at the second place to restrictions
 defined using the first.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
@@ -65,4 +65,4 @@ theorem compare_restrictions {w : Place K} {c : ℝ} (hc : 0 < c)
       (add_le_add (mul_le_mul_of_nonneg_left hl hc.le)
         (mul_le_mul_of_nonneg_left hj' (by positivity)))
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

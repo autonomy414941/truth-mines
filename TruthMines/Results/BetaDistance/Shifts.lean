@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.Extension
-public import TruthMines.Results.BetaExpansions.Coincidence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Powers
 
 /-!
 # Power shifts as monomials in a prescribed range
@@ -17,7 +17,7 @@ noncomputable section
 namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology

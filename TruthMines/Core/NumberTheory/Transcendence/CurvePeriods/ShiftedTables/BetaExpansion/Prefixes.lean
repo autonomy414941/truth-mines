@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Compression
-public import TruthMines.Results.BetaExpansions.Powers
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Compression
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Powers
 
 /-!
 # Reading arbitrarily long prefixes from the same table
@@ -10,14 +10,14 @@ The ultrafilter fixes the three keys used by any given step. For each
 fixed number of steps the shift exponents remain linear in the scale.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently letter_bound)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
-open Core.NumberTheory Arith Cobham Filter
+open Core.NumberTheory Arith Filter
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -122,4 +122,4 @@ theorem prefixes (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
         ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f d 0 (i n) :=
   varying_prefixes (e := fun _ => d) ha hα f hd (fun _ _ => Set.mem_range_self _) hw
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

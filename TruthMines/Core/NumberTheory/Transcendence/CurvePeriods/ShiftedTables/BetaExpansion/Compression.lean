@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Short
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Short
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # A finite table at a low-complexity scale
@@ -13,7 +16,7 @@ in the table, multiplied by powers of the base.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Core.Combinatorics.Words
 open scoped Classical
@@ -25,17 +28,12 @@ abbrev Pair (B : ℕ) := Fin (B+2) × Fin (B+2)
 abbrev Key (d : ℕ → ℤ) (B : ℕ) :=
   Pair B ⊕ Pair B ⊕ (Fin (B+2) × Set.range d)
 
-/-- Prefix update from one marked position to the first mark at least n steps ahead. -/
+/-- Prefix update to an eligible marked position within the specified length bounds. -/
 def Updates {T : Type} (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : T → K)
     (P : ℕ → Prop) : Prop :=
   ∀ i, P i → ∃ (c e g : T) (v u : ℕ),
     i+n ≤ v ∧ v ≤ i+(B+2)*n ∧ u ≤ v ∧ P v ∧
     chunk α f d 0 v = chunk α f d 0 i + z c * α^i - z e * α^u + z g * α^u
-
-/-- The table indexed by the letters occurring in the word itself. -/
-def Steps (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : Key d B → K)
-    (P : ℕ → Prop) : Prop :=
-  Updates α f d B n z P
 
 /-- The selected long step ends at the first eligible mark.
 For shorter distances the same table can stop at any prescribed mark. -/
@@ -112,10 +110,4 @@ theorem compress_over {d₀ : ℕ → ℤ} (he : ∀ i, d i ∈ Set.range d₀)
   obtain ⟨c,e,g,v,u,hv,hv',hu,hP,-,he⟩ := h.step i hi
   exact ⟨c,e,g,v,u,hv,hv',hu,hP,he⟩
 
-theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
-    (hd : (Set.range d).Finite) (hn : 0 < n) (hw : words d (4*n) ≤ B*n) :
-    ∃ (z : Key d B → K) (P : ℕ → Prop),
-      (∀ a, height (z a) ≤ (6 + (B+1 : ℝ)) * C * n) ∧ P 0 ∧ Steps α f d B n z P :=
-  compress_over (fun _ => Set.mem_range_self _) hb ha hd hn hw
-
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

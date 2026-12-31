@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Comparison
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Comparison
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 
@@ -12,14 +12,14 @@ at the first place suffices. The choice is uniform over the entire
 linear span of the power shifts of a fixed finite set of blocks.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
@@ -79,4 +79,4 @@ theorem transfer (hα : α ≠ 0) (hα' : ‖algebraMap K ℂ α‖ < 1)
   have hle : w ≤ B := precision_at hc heq hx hx' hH.le hh hp hl h
   exact (not_lt_of_ge hle) ((le_max_right 0 B).trans_lt (lt_add_one _))
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
