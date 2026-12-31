@@ -1,21 +1,23 @@
 module
 
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Algebra.Order.Ring.Pow
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Find
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Find
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Finite counting at prescribed powers and scales
 
 The shared finite power comparison, eventual absorption of a fixed additive
 overhead, factorial-normalized label selection, and bracketing by arithmetic
-progressions of powers used in the cyclic basis results. The estimates use
+progressions of powers for finite counting. The estimates use
 Mathlib's Bernoulli inequality, descending factorial and least-witness API.
 -/
 
@@ -76,8 +78,7 @@ theorem choose_labels (h : ℕ) {u : ℝ} (hu : (h.factorial : ℝ) < u) :
     ((mul_le_mul_of_nonneg_left hm (hf.trans hu).le).trans (by ring_nf; exact le_rfl))
 
 /-- Fit a budget between consecutive shifted powers on a positive arithmetic
-progression of scales. Both zero offset and unit offset are used in the
-existing fixed-order basis constructions. -/
+progression of scales, with a fixed nonnegative shift. -/
 theorem power_progression {C p k : ℕ} (hC : 0 < C) (hp : 0 < p) (hk : 0 < k)
     (M offset : ℕ) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ L ≥ M, p ∣ L ∧ C * (L + offset) ^ k ≤ n ∧

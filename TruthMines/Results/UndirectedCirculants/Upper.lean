@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.UndirectedCirculants.Holes
-public import TruthMines.Core.Combinatorics.PowerScaleCounting
 
 
 /-! # A uniform upper bound for circulants with missing targets -/

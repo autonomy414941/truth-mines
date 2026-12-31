@@ -13,7 +13,8 @@ The integer place weights are successive products of the preceding radices.
 The additive encoding records arbitrary signed integer coordinates modulo
 the product of the radices, without requiring coprimality or digit bounds.
 For positive radices, if all earlier coordinates vanish and the encoding
-is zero, the next coordinate is divisible by its radix. Extracted from the existing
+is zero, the next coordinate is divisible by its radix. Fixed-base bounded
+integer expansions into digits and a leading block are also provided. Extracted from the existing
 cyclic-basis constructions.
 -/
 
@@ -67,5 +68,31 @@ theorem read_pack (hr : ∀ i, 0 < r i) (x : ι → ℤ) (hx : pack r x = 0)
   rw [← sum_erase_add univ f (mem_univ j), add_sub_cancel_left] at h
   have hp : 0 < place r j := prod_pos fun i _ => by exact_mod_cast hr i
   exact (mul_dvd_mul_iff_left hp.ne').mp h
+
+section FixedBase
+
+variable {a k c y : ℕ}
+
+private lemma radix_digits (ha : 0 < a) (hy : y < a ^ k) :
+    ∃ x : Fin k → Fin a, ∑ i, a ^ i.val * (x i).val = y := by
+  induction k generalizing y with
+  | zero =>
+    rw [pow_zero] at hy
+    exact ⟨Fin.elim0, by simp; omega⟩
+  | succ k ih =>
+    rw [pow_succ'] at hy
+    obtain ⟨x, hx⟩ := ih (Nat.div_lt_of_lt_mul hy)
+    refine ⟨Fin.cons (⟨y % a, Nat.mod_lt _ ha⟩ : Fin a) x, ?_⟩
+    rw [Fin.sum_univ_succ]
+    simp only [Fin.cons_zero, Fin.val_zero, pow_zero, one_mul, Fin.cons_succ, Fin.val_succ,
+      pow_succ', mul_assoc, ← mul_sum, hx, Nat.mod_add_div]
+
+lemma radix_block (ha : 0 < a) (hy : y < a ^ k * c) :
+    ∃ (j : Fin c) (x : Fin k → Fin a), a ^ k * j.val + (∑ i, a ^ i.val * (x i).val) = y := by
+  obtain ⟨x, hx⟩ := radix_digits (k := k) ha (Nat.mod_lt y (pow_pos ha _))
+  exact ⟨⟨y / a ^ k, Nat.div_lt_of_lt_mul hy⟩, x, by
+    rw [hx, add_comm]; exact Nat.mod_add_div ..⟩
+
+end FixedBase
 
 end TruthMines.Core.NumberTheory.MixedRadix
