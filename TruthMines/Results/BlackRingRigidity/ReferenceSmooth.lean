@@ -75,7 +75,9 @@ theorem contDiffOn_reference {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1) (i j : I)
     fun x hx => mul_ne_zero (mul_ne_zero hνm (heneg x hx)) (hF x hx)
   have hD : ∀ x ∈ ringRegular, (ν-1)*(1+2*ν*ringXi x+ν^2) ≠ 0 :=
     fun x hx => mul_ne_zero hνm' (hF x hx)
-  simp only [reference, ← ringXi, ← ringEta]
+  have eξ (x : E) : -(u1 x+u2 x-1)*(1/sigma0 x)=ringXi x := rfl
+  have eη (x : E) : -(u1 x+u2 x+1)*(1/sigma0 x)=ringEta x := rfl
+  simp only [reference,eξ,eη]
   fun_prop (disch := assumption)
 
 end TruthMines.Results.BlackRingRigidity
