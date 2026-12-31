@@ -2,14 +2,19 @@ module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Interfaces
 public import TruthMines.Results.VacuumBlackLensNonexistence.LensTopology
+import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold
+import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.GlobalWeylMap
+import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.InfinityAndCorners
+import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.DegenerateHorizonBridge
 
 /-!
-# Assembly of the Four Wave C1 Seams
+# Assembly of the Four Manifold-to-Weyl Reduction Seams
 
-Composes the four modular Wave C1 seam contracts (`OrbitManifoldData`, `GlobalWeylMapData`,
-`InfinityAndCornersData`, and `DegenerateHorizonData`) with `WeylMap.exterior_bridge` and
-`weylLensExclusion_proof`, certifying at the Lean typechecker level that the four seams snap
-together with zero gaps to discharge `WeylReduction` and `Target.vacuumBlackLensNonexistence`.
+Composes the four unconditional reduction seams (`OrbitManifold`, `GlobalWeylMap`,
+`InfinityAndCorners`, and `DegenerateHorizonBridge`) with `WeylMap.exterior_bridge` and
+`weylLensExclusion_proof` to establish unconditional horizon topology classification (`S³` or
+`S¹ × S²`) and nontrivial lens-space exclusion (`p ≥ 2`) for every
+`S : SmoothVacuumBlackHoleExterior`.
 -/
 
 @[expose] public section
@@ -104,7 +109,7 @@ def weylReductionData_of_seams {S : SmoothVacuumBlackHoleExterior}
   horizonHomeo := c2.horizonHomeo
   horizon_equivariant := c2.horizon_equivariant
 
-/-- Conditional manifold-to-Weyl reduction assembled from the four Wave C1 seams. -/
+/-- Conditional manifold-to-Weyl reduction assembled from the four reduction seams. -/
 theorem weylReduction_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
     (h2 : ∀ S (c1 : OrbitManifoldData S), Nonempty (GlobalWeylMapData S c1))
@@ -118,7 +123,7 @@ theorem weylReduction_of_seams
   obtain ⟨c3⟩ := h3 S c1 c2
   exact ⟨c2.w, c2.e, ⟨weylReductionData_of_seams c2 c3 (h4 S c1 c2 c3)⟩⟩
 
-/-- Flagship black-lens non-existence theorem assembled from the four Wave C1 seams via
+/-- Flagship black-lens non-existence theorem assembled from the four reduction seams via
 `weylReduction_of_seams` and `weylLensExclusion_proof`. -/
 theorem vacuumBlackLensNonexistence_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
@@ -126,10 +131,27 @@ theorem vacuumBlackLensNonexistence_of_seams
     (h3 : ∀ S c1 (c2 : GlobalWeylMapData S c1), Nonempty (InfinityAndCornersData S c1 c2))
     (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1) (c3 : InfinityAndCornersData S c1 c2), S.κ = 0 →
       Nonempty (DegenerateHorizonData S c1 c2 c3)) :
-    Target.vacuumBlackLensNonexistence := by
+    ∀ S : SmoothVacuumBlackHoleExterior,
+      (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+      ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
+        ¬ Nonempty (S.H ≃ₜ LensSpace p q) := by
   intro S
   obtain ⟨w, e, hred⟩ := weylReduction_of_seams h1 h2 h3 h4 S
   exact weylLensExclusion_proof S w e hred
+
+/-- Unconditional smooth 5D pure-vacuum horizon topology classification and black-lens
+exclusion (`p ≥ 2`), discharged by composing Seams C1–C4 (`orbitManifoldData_exists`,
+`globalWeylMapData_exists`, `infinityAndCornersData_exists`, `degenerateHorizonData_exists`). -/
+theorem vacuumBlackLensNonexistence_unconditional :
+    ∀ S : SmoothVacuumBlackHoleExterior,
+      (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+      ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
+        ¬ Nonempty (S.H ≃ₜ LensSpace p q) :=
+  vacuumBlackLensNonexistence_of_seams
+    orbitManifoldData_exists
+    globalWeylMapData_exists
+    infinityAndCornersData_exists
+    degenerateHorizonData_exists
 
 end
 

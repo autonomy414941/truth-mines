@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumBlackLensNonexistence.Statement
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.WeylReduction
 public import TruthMines.Results.VacuumBlackLensNonexistence.WeylMap.ExteriorBridge
 public import TruthMines.Results.VacuumBlackLensNonexistence.Bridges.HorizonEquivariant
 public import TruthMines.Results.VacuumBlackLensNonexistence.OrbitSpace.TorusQuotient

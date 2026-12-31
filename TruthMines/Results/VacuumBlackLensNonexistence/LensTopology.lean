@@ -3,7 +3,7 @@ module
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Topology.Covering.Quotient
-public import TruthMines.Results.VacuumBlackLensNonexistence.Statement
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.WeylReduction
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Geometry.Manifold.Instances.Sphere
@@ -39,7 +39,8 @@ Proves the topological bridge `B3` connecting the merged Weyl rod-diagram exclus
    homeomorphisms of `TorusGluedSpace v_L v_R` with `S³` when `|det(v_L, v_R)| = 1` and
    with `S¹ × S²` when `det(v_L, v_R) = 0` (for primitive `v_L, v_R`).
 6. `weylLensExclusion_proof`: combines the above with `WeylBlackLens.vacuumLens` to prove
-   `Claim.weylLensExclusion`.
+   horizon topology classification (`S³` or `S¹ × S²`) and nontrivial lens-space exclusion
+   from `WeylReduction`.
 -/
 
 @[expose] public section
@@ -1677,10 +1678,17 @@ theorem torusGluedSpace_homeomorph_S1xS2 {v_L v_R : ℤ × ℤ}
 
 end TorusGluingHomeomorphisms
 
-/-! ## Section 4: Connection to `WeylBlackLens.vacuumLens` and `Claim.weylLensExclusion` -/
+/-! ## Section 4: Connection to `WeylBlackLens.vacuumLens` and Horizon Topology Exclusion -/
 
-/-- `B3` topological bridge from `WeylBlackLens.vacuumLens` to `Claim.weylLensExclusion`. -/
-theorem weylLensExclusion_proof : Claim.weylLensExclusion := by
+/-- `B3` topological bridge from `WeylBlackLens.vacuumLens` and `WeylReduction` to horizon
+cross-section topology (`S³` or `S¹ × S²`) and nontrivial lens-space exclusion (`p ≥ 2`). -/
+theorem weylLensExclusion_proof :
+    ∀ (S : SmoothVacuumBlackHoleExterior)
+      (w : WeylBlackLens.Weyl) (e : WeylBlackLens.Pattern),
+      WeylReduction S w e →
+        (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+        ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
+          ¬ Nonempty (S.H ≃ₜ LensSpace p q) := by
   intro S w e ⟨red⟩
   have hdiag := (WeylBlackLens.vacuumLens (decide (e.h = 0))).2
     ⟨w, e, red.exterior, by simp, rfl⟩

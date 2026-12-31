@@ -1,28 +1,25 @@
 module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Statement
-import TruthMines.Results.VacuumBlackLensNonexistence.LensTopology
-import TruthMines.Results.VacuumBlackLensNonexistence.WitnessReductions
+import TruthMines.Results.VacuumBlackLensNonexistence.Witnesses
+import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Assembly
 
 /-!
-# Smooth Five-Dimensional Pure-Vacuum Black Lens Non-Existence: Exported Theorems
+# Smooth Five-Dimensional Pure-Vacuum Black Lens Non-Existence: Exported Theorem
 
-Exports the verified `Claim.*` theorems for `VacuumBlackLensNonexistence`:
-* `weylLensExclusion`: proves `Claim.weylLensExclusion` (`B3` cohomogeneity-one `T²`
-  solid-torus gluing and Weyl lens-exclusion bridge).
-* `nonvacuousWitnesses`: proves `Claim.nonvacuousWitnesses` (joint non-vacuity of both
-  `SmoothVacuumBlackHoleExterior` and the geometrically faithful `WeylReduction` across
-  both nondegenerate `κ > 0` Tangherlini and degenerate `κ = 0` extremal Myers–Perry).
+Exports the sole public theorem `vacuumBlackLensNonexistence : Claim.vacuumBlackLensNonexistence`:
+* nondegenerate (`κ > 0`) witness: 5D Schwarzschild–Tangherlini (`mpWitness 0`);
+* degenerate (`κ = 0`) witness: 5D extremal equal-spin Myers–Perry (`mpWitness 1`);
+* unconditional horizon classification (`S³` or `S¹ × S²`) and nontrivial lens-space
+  exclusion (`¬ Nonempty (S.H ≃ₜ LensSpace p q)` for coprime `p ≥ 2`) assembled from the
+  four manifold-to-Weyl reduction seams and `TruthMines.Results.WeylBlackLens.vacuumLens`.
 -/
-
-@[expose] public section
 
 namespace TruthMines.Results.VacuumBlackLensNonexistence
 
-theorem weylLensExclusion : Claim.weylLensExclusion :=
-  weylLensExclusion_proof
-
-theorem nonvacuousWitnesses : Claim.nonvacuousWitnesses :=
-  nonvacuousWitnesses_proof
+public theorem vacuumBlackLensNonexistence : Claim.vacuumBlackLensNonexistence :=
+  ⟨⟨mpWitness 0 (Or.inl rfl), by simp [mpWitness], ⟨Homeomorph.refl S3⟩⟩,
+   ⟨mpWitness 1 (Or.inr rfl), by simp [mpWitness], ⟨Homeomorph.refl S3⟩⟩,
+   Reduction.vacuumBlackLensNonexistence_unconditional⟩
 
 end TruthMines.Results.VacuumBlackLensNonexistence

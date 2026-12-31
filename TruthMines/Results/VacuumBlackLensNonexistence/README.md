@@ -1,138 +1,161 @@
 # Smooth Five-Dimensional Pure-Vacuum Black Lens Non-Existence
 
-Formalization of the manifold-level specification, cohomogeneity-one `T²` solid-torus
-gluing and lens-exclusion bridge (`B3`), and joint non-vacuity witnesses (`κ > 0` and
-`κ = 0`, including explicit geometrically faithful Weyl reductions) for smooth (`C^∞`)
-five-dimensional asymptotically flat stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`)
-black-lens non-existence (`p ≥ 2`).
+This package proves unconditional non-existence of smooth (`C^∞`) five-dimensional
+asymptotically flat stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) single-horizon black
+lenses (`L(p, q)` with `p ≥ 2`, `gcd(p, q) = 1`) across both surface-gravity regimes
+(`κ > 0` nondegenerate and `κ = 0` degenerate), directly from intrinsic Lorentzian manifold
+hypotheses.
 
-## Scope and Results
+## Headline Claim
 
-* **Flagship target (`Statement.lean`):** `Target.vacuumBlackLensNonexistence` states that
-  every smooth 5D asymptotically flat stationary bi-axisymmetric pure-vacuum black hole
-  exterior `S : SmoothVacuumBlackHoleExterior` has horizon cross-section homeomorphic to
-  `S³` or `S¹ × S²`, and never homeomorphic to any lens space `L(p, q)` with `p ≥ 2` and
-  `gcd(p, q) = 1`. It is structured to become the sole `Claim.*` upon Stage 2 closure of
-  the manifold-to-Weyl reduction.
-* **`B3` Weyl lens-exclusion bridge (`Claim.weylLensExclusion`, proved in `LensTopology.lean`):**
-  Every `S : SmoothVacuumBlackHoleExterior` admitting a geometrically faithful
-  `WeylReduction S w e` into `TruthMines.Results.WeylBlackLens.VacuumExterior w e`
-  satisfies `|det(v_L, v_R)| ∈ {0, 1}` (via `TruthMines.Results.WeylBlackLens.Claim.vacuumLens`),
-  has horizon cross-section homeomorphic to `S³` (when `|det| = 1`) or `S¹ × S²`
-  (when `det = 0`), and cannot be homeomorphic to any lens space `L(p, q)` with `p ≥ 2`
-  and `gcd(p, q) = 1` (separated via fundamental groups `π₁(S³) ≃ 1`, `π₁(S¹ × S²) ≃ ℤ`,
-  and `π₁(L(p, q)) ≃ ℤ/pℤ`).
-* **Joint non-vacuity (`Claim.nonvacuousWitnesses`, proved in `WitnessBase.lean`,
-  `Witnesses.lean`, and `WitnessReductions.lean`):**
-  Both `SmoothVacuumBlackHoleExterior` and the tightened `WeylReduction` interface are
-  unconditionally inhabited in both surface-gravity regimes on the open manifold
-  `{x ∈ ℝ⁵ | 0 < r(x)}` equipped with the Kerr–Schild equal-spin Myers–Perry family
-  (`MyersPerryRigidity.reference a a`):
-  * **`a = 0` (5D Schwarzschild–Tangherlini):** nondegenerate future horizon (`κ = 1 > 0`,
-    `Ω₁ = Ω₂ = 0`, `H ≃ₜ S³`) with explicit `WeylReduction` onto
-    `WeylBlackLens.Tangherlini.field` / `Tangherlini.rods` (`timeScale = 1`, `basis = I₂`).
-  * **`a = 1` (5D extremal equal-spin Myers–Perry):** degenerate future horizon (`κ = 0`,
-    `Ω₁ = Ω₂ = 1 / 2`, `H ≃ₜ S³`) with explicit `WeylReduction` onto
-    `WeylBlackLens.ExtremeMP.field` / `ExtremeMP.rods` (`timeScale = 1`, `basis = -I₂`).
+The sole claim in `Statement.lean` (proved by the sole public theorem
+`TruthMines.Results.VacuumBlackLensNonexistence.vacuumBlackLensNonexistence` in `Solution.lean`)
+is:
 
-## Geometric Formulation in `Statement/Spacetime.lean` and `Statement.lean`
+```lean
+def Claim.vacuumBlackLensNonexistence : Prop :=
+  (∃ S : SmoothVacuumBlackHoleExterior, 0 < S.κ ∧ Nonempty (S.H ≃ₜ S3)) ∧
+  (∃ S : SmoothVacuumBlackHoleExterior, S.κ = 0 ∧ Nonempty (S.H ≃ₜ S3)) ∧
+  ∀ S : SmoothVacuumBlackHoleExterior,
+    (Nonempty (S.H ≃ₜ S3) ∨ Nonempty (S.H ≃ₜ S1xS2)) ∧
+    ∀ (p q : ℕ) [NeZero p], 2 ≤ p → Nat.Coprime p q →
+      ¬ Nonempty (S.H ≃ₜ LensSpace p q)
+```
 
-`SmoothVacuumBlackHoleExterior` and `WeylReductionData` encode the standard geometric
-hypotheses faithfully without vacuous-hypothesis pitfalls or multi-horizon loopholes:
+`Statement.lean` depends only on `Statement/Spacetime.lean`, `Statement/Lens.lean`, Mathlib,
+and `TruthMines.Core.Geometry.Lorentzian.*`; it does not import `WeylBlackLens` or expose any
+Weyl-chart, rod-diagram, or spectral assumptions.
 
-* **Manifold and global regularity:** 5D smooth second-countable Hausdorff manifold with
-  a globally defined smooth `ℝ_t × U(1)²` Killing isometry action (`T, Φ₁, Φ₂`), pure-vacuum
-  Ricci flatness (`Ric(g) = 0`), a smooth time orientation (`TimeOrientation`), and an
-  `ℝ_t × U(1)²`-equivariant asymptotically flat end diffeomorphism (`endChart` /
-  `endChartInv`) with standard 5D Newtonian differentiated falloff `g_{ij} - η_{ij} = O_∞(r^{-α})`
-  for `α ≥ 2`.
-* **Global hyperbolicity and topology of the domain of outer communications:**
-  `ℰ = I⁺(ℳ_ext) ∩ I⁻(ℳ_ext)` is strongly causal with compact causal diamonds (`J⁺(p) ∩ J⁻(q)`)
-  and simply connected (`SimplyConnectedSpace ℰ`).
-* **Chruściel Def. 4.1 slice regularity & single connected smooth embedded event horizon:**
-  A closed connected `U(1)²`-invariant acausal partial Cauchy slice `Σ ⊆ ℰ ∪ ℋ⁺` with a
-  smooth embedded `SpacelikeMarking` on `Σ ∩ ℰ` everywhere transverse to `T` (`slice_T_transverse`,
-  valid inside ergoregions), asymptotically flat end compatibility `Σ ∩ ℳ_ext = endChart '' {x⁰ = 0}`
-  (`slice_end_compat`, ruling out asymptotically null graphs), a smooth `U(1)²`-equivariant
-  two-sided spacelike collar (`sliceCollar`) extending `Σ` across the compact connected
-  3-manifold boundary `H = Σ ∩ ∂ℰ` transversely to `ℋ⁺`, and an intrinsic `KillingHorizon`
-  (`HorizonGeometry.lean`) on `ℝ × H` parameterized by `stationFlow` covering the entire future
-  event horizon `ℋ⁺ = ∂ℰ ∩ I⁺(ℳ_ext)` with future-directed null generator
-  (`horizon_generator_future`) and constant surface gravity `κ ≥ 0` everywhere on `ℋ⁺`.
-* **Explicitly recorded classical interior hypotheses:**
-  `exterior_simplyConnected` (`SimplyConnectedSpace ℰ`), `regular_orbit_gram` (`det G < 0` and
-  positive-definite `2 × 2` axial Gram block on regular interior orbits), and
-  `axis_corners_finite` (finitely many torus fixed points `Φ₁ = Φ₂ = 0` on `Σ`, allowing
-  arbitrary finite rod structures while excluding `C^∞` infinite corner accumulation) are
-  stated explicitly as fields of `SmoothVacuumBlackHoleExterior`.
-* **Geometrically faithful `WeylReductionData`:** Rather than storing an uncoupled
-  torus-gluing structure inside `SmoothVacuumBlackHoleExterior`, `WeylReductionData S w e`
-  ties `S` directly to `(w, e)` via an `ℝ_t × U(1)²`-invariant orbit map
-  `orbitMap : S.M → Plane` on `S.exterior` (continuous on `ℰ`, smooth on `{y > 0}`,
-  surjective onto `{y > 0}`) pulling back `w.g` to `S.killingGram` up to `timeScale > 0`
-  and a unimodular angular lattice basis change `basis ∈ GL(2, ℤ)`, matching
-  `e.generator` to `T + Ω₁ Φ₁ + Ω₂ Φ₂`, and equipping `S.H` with a `U(1)²`-equivariant
-  homeomorphism onto `TorusGluedSpace (e.left.rod e.h) (e.right.rod e.h)`.
+## Geometric Hypotheses (`SmoothVacuumBlackHoleExterior`)
 
-## Module Layout
+`Statement/Spacetime.lean` encodes the standard smooth manifold-level setting of
+Hollands–Yazadjiev (`arXiv:0707.2775`), Chruściel (`arXiv:0812.3424`, Def. 4.1),
+Figueras–Lucietti (`arXiv:0906.5565`), and Lucietti–Tomlinson (`arXiv:2012.00381`):
 
-* `Statement/Lens.lean` — `S³`, `S¹ × S²`, `LensSpace p q`, `TorusGluedSpace v_L v_R`,
+* **Smooth 5D vacuum spacetime with `ℝ_t × U(1)²` isometries:** `(M, g)` is a smooth
+  Hausdorff second-countable 5D Lorentzian manifold satisfying the intrinsic vacuum Einstein
+  equation `g.IsVacuum` (`Ric(g) = 0`), with global time orientation `timeOrient` and smooth
+  commuting stationary (`ℝ_t`) and `2π`-periodic bi-axial (`U(1)²`) isometry flows generated by
+  intrinsic Killing vector fields `T, Φ₁, Φ₂`.
+* **Asymptotically flat end (`ℳ_ext`):** a `C^∞` diffeomorphism `endChart` from
+  `{x ∈ ℝ⁵ | R_end < r(x)}` onto the open end `ℳ_ext`, intertwining `timeShift5` and
+  `axialRot5` with `stationFlow` and `axialFlow`, with differentiated 5D Newtonian metric
+  falloff `O_∞(r^{-α})` (`α ≥ 2`) to Minkowski `η` at all derivative orders and `T`
+  future-directed timelike on `ℳ_ext`.
+* **Globally hyperbolic, simply connected exterior (`ℰ`):** `ℰ = I⁻(ℳ_ext) ∩ I⁺(ℳ_ext)` is
+  strongly causal with compact causal diamonds (`exterior_stronglyCausal`,
+  `exterior_compactDiamonds`) and simply connected (`SimplyConnectedSpace ℰ`).
+* **Partial Cauchy slice `Σ` and Chruściel Def. 4.1 collar:** `Σ ⊆ ℰ ∪ ℋ⁺` is closed,
+  connected, `U(1)²`-invariant, acausal, has compact core `Σ \ ℳ_ext`, meets every stationary
+  orbit in `ℰ` uniquely, carries a smooth embedded spacelike 4-manifold structure
+  (`SpacelikeMarking`) on `Σ ∩ ℰ` everywhere transverse to `T`, coincides with `{x⁰ = 0}` in
+  `ℳ_ext`, has finitely many torus fixed points (`Φ₁ = Φ₂ = 0`, permitting arbitrary finite
+  rod structures while preventing infinite turning-point accumulation), and extends smoothly
+  across `H = Σ ∩ ∂ℰ` via a `U(1)²`-equivariant two-sided spacelike collar `sliceCollar`
+  transverse to `ℋ⁺`.
+* **Single connected future Killing horizon (`ℋ⁺`):** `ℋ⁺ = ∂ℰ ∩ I⁺(ℳ_ext)` is globally
+  realized as an intrinsic smooth embedded null `KillingHorizon` on `ℝ × H`, swept out
+  bijectively by `stationFlow` from the compact connected smooth 3-manifold cross-section `H`,
+  generated by the future-directed null field `K_H = T + Ω₁ Φ₁ + Ω₂ Φ₂` with constant
+  surface gravity `κ ≥ 0` (`d(g(K_H, K_H)) = -2 κ g(K_H, ·)` on `ℋ⁺`).
+* **Regular interior orbit Gram signature (`regular_orbit_gram`):** on regular interior orbits
+  away from rotation axes (`Φ₁, Φ₂` linearly independent), the `2 × 2` axial Gram block is
+  positive definite and the `3 × 3` Killing Gram matrix has strictly negative determinant.
+
+No Weyl chart, rod diagram, spectral monodromy data, `PolarBounds` estimate, or uncoupled
+torus-gluing label is assumed in `SmoothVacuumBlackHoleExterior`.
+
+## Built-In Non-Vacuity Witnesses
+
+Both surface-gravity regimes in `Claim.vacuumBlackLensNonexistence` are unconditionally
+witnessed in `WitnessBase.lean` and `Witnesses.lean` via the 5D equal-spin Myers–Perry family
+in Kerr–Schild coordinates (`TruthMines.Results.MyersPerryRigidity.ReferenceWitness`):
+
+* **Nondegenerate (`κ > 0`):** `mpWitness 0` — 5D Schwarzschild–Tangherlini (`κ = 1 > 0`,
+  `Ω₁ = Ω₂ = 0`, `H = S³`).
+* **Degenerate (`κ = 0`):** `mpWitness 1` — 5D extremal equal-spin Myers–Perry (`κ = 0`,
+  `Ω₁ = Ω₂ = 1 / 2`, `H = S³`).
+
+Both witnesses verify intrinsic vacuum `Ric(g) = 0`, `O_∞(r⁻²)` asymptotic flatness, global
+hyperbolicity and simple connectedness of `ℰ = {r > 1}`, the embedded spacelike slice
+`Σ = {x₀ = 0, r ≥ 1}` with smooth two-sided collar, and the intrinsic `KillingHorizon` on
+`ℝ × S³`.
+
+## Proof Architecture
+
+The unconditional manifold-to-Weyl-to-topology proof decomposes into four modular seams
+(`Reduction/Interfaces.lean`) composed in `Reduction/Assembly.lean` with the merged chart-level
+Weyl exclusion (`TruthMines.Results.WeylBlackLens.vacuumLens`) and the solid-torus gluing
+classification (`LensTopology.lean`):
+
+1. **Seam C1 (`Reduction/OrbitManifold.lean` — `orbitManifoldData_exists`):**
+   Derives intrinsic 5D vacuum circularity from `g.IsVacuum`, constructs the smooth simply
+   connected 2D orbit-space interior `B_reg`, builds an asymptotically circularized end
+   diffeomorphism, extracts the finite ordered unimodular rod chains with circularized
+   axis-corner and open-axis Bochner charts, proves the `U(1)²`-equivariant horizon
+   homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor`, and (when `S.κ = 0`) constructs a
+   smooth circular 5D Gaussian-null collar around the degenerate horizon.
+2. **Seam C2 (`Reduction/GlobalWeylMap.lean` — `globalWeylMapData_exists`):**
+   Constructs the harmonic doubled-area coordinate and its global harmonic conjugate, proving
+   a global `C^∞` Weyl diffeomorphism `B_reg ≃ₘ^∞ ℍ₊`, establishing all 25 coordinate vacuum
+   Ricci equations, extending the orbit map continuously across axes and horizon, constructing
+   the Hestenes `C¹`-extended `Weyl.Chart`, normalizing primitive rod directions, and selecting
+   the canonical orientation (`τ = ±1`).
+3. **Seam C3 (`Reduction/InfinityAndCorners.lean` — `infinityAndCornersData_exists`):**
+   Transfers differentiated 5D asymptotic flatness to `Weyl.Asymptotic`, `TimeSlices.far`, and
+   outer standard rod vectors; proves global squared-lapse bounds; establishes geodesic
+   axis-axis corner regularity and slope bounds (`first`, `next`); and (when `S.κ > 0`) proves
+   nondegenerate horizon segment regularity and bounded currents.
+4. **Seam C4 (`Reduction/DegenerateHorizonBridge.lean` — `degenerateHorizonData_exists`):**
+   In the degenerate (`S.κ = 0`) regime, transfers the oriented Gaussian-null collar into
+   radially blown-up Weyl conjugate coordinates, proving the uniform near-horizon `PolarBounds`
+   estimate, one-sided Gram puncture limits, and the near-puncture squared-lapse bound
+   `≤ 1 / 2`.
+5. **Weyl Exclusion & Horizon Topology (`Reduction/Assembly.lean`, `LensTopology.lean`):**
+   Composes Seams C1–C4 through `WeylMap.exterior_bridge` into a geometrically faithful
+   `WeylReductionData`, applies `WeylBlackLens.vacuumLens` to force
+   `|det(v_L, v_R)| ∈ {0, 1}`, constructs explicit homeomorphisms `TorusGluedSpace v_L v_R ≃ₜ S³`
+   (`|det| = 1`) and `TorusGluedSpace v_L v_R ≃ₜ S¹ × S²` (`det = 0`), and excludes every
+   lens space `L(p, q)` (`p ≥ 2`, `gcd(p, q) = 1`) by fundamental groups
+   (`π₁(S³) = 1`, `π₁(S¹ × S²) ≅ ℤ`, `π₁(L(p, q)) ≅ ℤ/pℤ`).
+
+## Module Map
+
+* `Statement/Lens.lean` — `S1`, `S2`, `S3`, `S1xS2`, `LensSpace p q`, `TorusGluedSpace`,
   `torusGluedAct`, `PrimitiveLatticeVec`, and `latticeDet`.
 * `Statement/Spacetime.lean` — `SmoothVacuumBlackHoleExterior`, `SmoothAsymptoticDecay`,
   `HorizonCylinder`, `endRegionOf`, `exteriorOf`, and `futureHorizonOf`.
-* `Statement.lean` — `killingBasisMatrix`, `WeylReductionData`, `WeylReduction`,
-  `Target.vacuumBlackLensNonexistence`, `Claim.weylLensExclusion`, and
-  `Claim.nonvacuousWitnesses`.
+* `Statement.lean` — Sole public claim `Claim.vacuumBlackLensNonexistence`.
+* `Solution.lean` — Sole public theorem `vacuumBlackLensNonexistence`.
+* `WitnessBase.lean`, `Witnesses.lean` — Full `SmoothVacuumBlackHoleExterior` witnesses
+  `mpWitness 0` (5D Schwarzschild–Tangherlini, `κ = 1`) and `mpWitness 1` (5D extremal
+  equal-spin Myers–Perry, `κ = 0`).
 * `LensTopology.lean` — Fundamental-group separation of `S³`, `S¹ × S²`, and `L(p, q)`,
-  explicit homeomorphisms `TorusGluedSpace v_L v_R ≃ₜ S³` (`|det| = 1`) and
-  `TorusGluedSpace v_L v_R ≃ₜ S¹ × S²` (`det = 0`), `U(1)²`-equivariant
-  `torusGlued01_10_equiv_S3`, `simplyConnectedSpace_S3`, and `weylLensExclusion_proof`.
-* `WitnessBase.lean` — Core geometry of the equal-spin Myers–Perry family on
-  `mpOpen = {x ∈ ℝ⁵ | 0 < r(x)}`: intrinsic Ricci flatness, Killing fields, untwisted
-  `O_∞(r⁻²)` asymptotically flat end diffeomorphism `mpEndChart` / `mpEndChartInv`,
-  exact causal domains (`ℰ = {r > 1}`, `ℋ⁺ = {r = 1}`), and exact Killing Gram entries.
-* `Witnesses.lean` — Full verification of `mpWitness a ha : SmoothVacuumBlackHoleExterior`
-  for `a = 0` and `a = 1`, including global hyperbolicity (`mpExterior_stronglyCausal`,
-  `mpExterior_compactDiamonds`), `SimplyConnectedSpace ℰ`, embedded `SpacelikeMarking` on
-  `Σ ∩ ℰ`, and intrinsic `KillingHorizon` on `ℝ × S³`.
-* `WitnessReductions.lean` — Explicit `WeylReductionData` proofs
-  `mpWitness_weylReduction_zero` (against `WeylBlackLens.Tangherlini`) and
-  `mpWitness_weylReduction_one` (against `WeylBlackLens.ExtremeMP`), discharging
-  `nonvacuousWitnesses_proof`.
-* `Solution.lean` — Public entry point re-exporting `weylLensExclusion` and
-  `nonvacuousWitnesses`.
-* `OrbitSpace/` (`Circularity.lean`, `TimelikeSpan.lean`, `TorusQuotient.lean`) — 5D vacuum
-  circularity, `U(1)²` orbit-space quotient, and exceptional-stabilizer exclusion.
-* `Bridges/` (`CausalCensorship.lean`, `FrobeniusCircularity.lean`, `HadamardCovering.lean`,
-  `HorizonEquivariant.lean`, `PoincareHarmonic.lean`) — Local Frobenius circularity, global
-  harmonic conjugate, Hadamard covering diffeomorphism, and `U(1)²`-equivariant horizon
-  gluing bridge.
+  solid-torus gluing homeomorphisms, and `weylLensExclusion_proof`.
+* `OrbitSpace/` (`Causality.lean`, `Circularity.lean`, `TimelikeSpan.lean`,
+  `TorusQuotient.lean`) — Causality helpers, 5D vacuum circularity, timelike span, and
+  `U(1)²` orbit-space quotient.
+* `Bridges/` (`FrobeniusCircularity.lean`, `HadamardCovering.lean`, `HorizonEquivariant.lean`,
+  `PoincareHarmonic.lean`) — Local Frobenius circularity, global harmonic conjugate, Hadamard
+  covering diffeomorphism, and `U(1)²`-equivariant horizon gluing bridge.
 * `WeylMap/` (`HarmonicArea.lean`, `OpenRods.lean`, `GlobalBijection.lean`,
-  `ExteriorBridge.lean`) — Doubled-area harmonicity, open-rod `RodFactorization`, Weyl
-  orientation dichotomy, and modular `VacuumExterior` bridge.
+  `ExteriorBridge.lean`) — Doubled-area harmonicity, open-rod factorization, orientation
+  dichotomy, and `WeylBlackLens.VacuumExterior` bridge.
 * `Asymptotics/` (`Decay.lean`, `RotationPlanes.lean`, `MixedDecay.lean`,
-  `WeylAsymptotics.lean`, `AsymptoticClosure.lean`, `Witnesses.lean`) — Differentiated 5D
-  asymptotic flatness (`O_∞(r^{-α})`, `α > 0`) to `Weyl.Asymptotic`, `TimeSlices.far`, and
-  outer standard rod vectors.
+  `WeylAsymptotics.lean`, `AsymptoticClosure.lean`) — Differentiated 5D asymptotic flatness
+  closure and Weyl infinity transfer.
 * `DegenerateHorizon.lean`, `DegenerateHorizonLimit.lean`, `WeylConjugate.lean`,
-  `PolarBounds.lean`, `CollarInversion.lean`, `CornerSlope.lean`,
-  `ExtremalMPCalibration.lean` — Near-horizon `κ = 0` Gaussian-null collar analysis
-  (including the exact Schur-complement orbit cross-term `orbitEta`), radially blown-up
-  conjugate coordinates, `Weyl.PolarBounds` + `puncture` closure, geodesic axis-axis corner
-  slope limits, and extremal Myers–Perry calibration.
-* `Reduction/` (`Interfaces.lean`, `Assembly.lean`) — Four modular, non-circular seam
-  contracts (`OrbitManifoldData`, `GlobalWeylMapData`, `InfinityAndCornersData`,
-  `DegenerateHorizonData`) and unconditional assembly theorems (`weylReduction_of_seams`,
-  `vacuumBlackLensNonexistence_of_seams`) closing `Target.vacuumBlackLensNonexistence` from
-  the four seams.
-
-## Connection to Manifold-to-Weyl Reduction (`B1`/`B2`)
-
-`Reduction/Interfaces.lean` and `Reduction/Assembly.lean` decompose the Stage 2
-manifold-to-Weyl reduction into four disjoint seams (`OrbitManifoldData`,
-`GlobalWeylMapData`, `InfinityAndCornersData`, `DegenerateHorizonData`) whose unconditional
-composition with `WeylMap.exterior_bridge` and `weylLensExclusion_proof` discharges
-`Target.vacuumBlackLensNonexistence`.
+  `PolarBounds.lean`, `CollarInversion.lean`, `CornerSlope.lean` — Near-horizon `κ = 0`
+  Gaussian-null collar analysis, blown-up conjugate coordinates, `PolarBounds` + puncture
+  closure, and geodesic axis-axis corner slope limits.
+* `Reduction/WeylReduction.lean`, `Reduction/Interfaces.lean`, `Reduction/Assembly.lean` —
+  Internal `WeylReductionData` interface, four seam contracts, and unconditional assembly
+  `vacuumBlackLensNonexistence_unconditional`.
+* `Reduction/OrbitManifold.lean` & `Reduction/OrbitManifold/` (18 modules) — Seam C1.
+* `Reduction/GlobalWeylMap.lean` & `Reduction/GlobalWeylMap/` (16 modules) — Seam C2.
+* `Reduction/InfinityAndCorners.lean` & `Reduction/InfinityAndCorners/` (8 modules) — Seam C3.
+* `Reduction/DegenerateHorizonBridge.lean` & `Reduction/DegenerateHorizonBridge/` (4 modules) —
+  Seam C4.
 
 ## References
 
@@ -140,10 +163,18 @@ composition with `WeylMap.exterior_bridge` and `weylLensExclusion_proof` dischar
   axial Killing fields*, Commun. Math. Phys. 283 (2008), 749–768 (`arXiv:0707.2775`).
 * P. T. Chruściel, *On higher dimensional black holes with abelian isometry group*,
   J. Math. Phys. 50 (2009), 052501 (`arXiv:0812.3424`).
+* P. Figueras and J. Lucietti, *On the uniqueness of extremal vacuum black holes*,
+  Class. Quantum Grav. 27 (2010), 095001 (`arXiv:0906.5565`).
+* M. Khuri, G. Weinstein, and S. Yamada, *Stationary vacuum black holes in 5 dimensions*,
+  Differential Geom. Appl. 57 (2018), 23–64 (`arXiv:1711.05229`).
 * J. Lucietti and F. Tomlinson, *Moduli space of stationary vacuum black holes from
   integrability*, Adv. Theor. Math. Phys. 26 (2022) (`arXiv:2008.12761`).
 * J. Lucietti and F. Tomlinson, *On the nonexistence of a vacuum black lens*,
   JHEP 02 (2021) 005 (`arXiv:2012.00381`).
-* Merged chart-level Weyl exclusion: `TruthMines.Results.WeylBlackLens.Claim.vacuumLens`.
+* M. A. Khuri and J. F. Rainone, *Black Lenses in Kaluza-Klein Matter*,
+  Phys. Rev. Lett. 131 (2023), 041402 (`arXiv:2212.06762`).
+* J. Armas, *A non-extremal Black Lens in Minimal Supergravity*, `arXiv:2612.22142v1` (2026).
+* Merged chart-level Weyl exclusion: `TruthMines.Results.WeylBlackLens.Claim.vacuumLens`
+  (PR `#1848`).
 * Merged 5D Myers–Perry Kerr–Schild reference exterior:
   `TruthMines.Results.MyersPerryRigidity.ReferenceWitness`.
