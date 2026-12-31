@@ -159,6 +159,7 @@ private theorem integrand_hasFDerivAt_fixed (p : M) (hfix : ∀ g : G, g • p =
   rw [hmul] at hd
   exact hd
 
+omit [T2Space G] in
 include hAct hG in
 /-- The genuine averaged coordinate map has identity derivative at the fixed point. -/
 theorem hasFDerivAt_averagedChart_fixed (p : M) (hfix : ∀ g : G, g • p = p) :
