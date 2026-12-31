@@ -7,6 +7,8 @@
 \]
 For \(G=\operatorname{Gal}(L/K)=S_3\), the 3-primary equivariant Tamagawa number equality for the Tate motive \(h^0(L)(-1)\) over \(K\) holds over the order \(\mathbf Z_3[G]\), with the Beilinson regulator and the compactly supported étale determinant. The computation uses the actual phase congruence at 3. We give a research proof below. The scripts check its explicit arithmetic inputs, and [the Lean statements](Statement.lean) specify the absolute values, oriented residue tests and cyclic unit lifting. The passage to the conjecture uses external comparison theorems and has not been formalized.
 
+The [signed presentation audit](audit.md) recovers the same residue test directly from the torsion action, constructs an explicit unit over the full order, and gives a comparison criterion at every higher even weight. It includes [four independent residue calculations](checks/sign.py) and a [multiplicity determinant check](checks/presentation.py).
+
 Let \(C=K(t)\) with \(t^2=3y,\ \Im t>0\), and let \(F=K(z)\) for the real root \(z\) of \(P\) at this embedding. Write \(z_+\) for the root with positive imaginary part. The fields \(C,F\) each have one complex place. The result uses
 \[
  \zeta'_C(-1)=D_C/(30\pi),\qquad
