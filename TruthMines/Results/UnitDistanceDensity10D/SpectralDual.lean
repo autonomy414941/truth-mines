@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity10D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity10D.RotationalAverage
 
 /-!
@@ -19,6 +19,8 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.UnitDistanceDensity10D
+
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 
 noncomputable section
 

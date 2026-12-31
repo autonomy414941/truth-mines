@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
-public import TruthMines.Results.UnitDistanceDensity14D.Defs
+public import TruthMines.Results.UnitDistanceDensity14D.Statement
 public import TruthMines.Results.UnitDistanceDensity14D.Spherical14DProfile
 
 /-!

@@ -38,7 +38,7 @@ theorem unitDistanceSupremeDensity_le_1143_div_125000_aux :
 theorem upperCubeDensity_le_1143_div_125000_aux {A : Set Space7}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ (1143 : ℝ) / 125000 :=
-  (upperCubeDensity_le_unitDistanceSupremeDensity hA_meas hA_avoid).trans
+  (TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_unitDistanceSupremeDensity (d := 7) hA_meas hA_avoid).trans
     unitDistanceSupremeDensity_le_1143_div_125000_aux
 
 /-! ## Previous bounds and comparisons -/
@@ -73,7 +73,7 @@ distance `1` has centered-cube upper density at most `1833 / 200000`. -/
 theorem upperCubeDensity_le_1833_div_200000_aux {A : Set Space7}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ (1833 : ℝ) / 200000 :=
-  (upperCubeDensity_le_unitDistanceSupremeDensity hA_meas hA_avoid).trans
+  (TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_unitDistanceSupremeDensity (d := 7) hA_meas hA_avoid).trans
     unitDistanceSupremeDensity_le_1833_div_200000_aux
 
 /-- **Pointwise Measurable Set Upper Density Bound `917 / 100000 = 0.009170` in `ℝ⁷`**. -/
@@ -88,13 +88,13 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_110_aux {k : ℕ} (hk : 
   have hk_le : k ≤ 109 := by omega
   have hkR : (k : ℝ) ≤ 109 := by exact_mod_cast hk_le
   have hkB : (k : ℝ) * ((1833 : ℝ) / 200000) < 1 := by linarith
-  exact not_exists_measurable_coloring_of_lt unitDistanceSupremeDensity_le_1833_div_200000_aux hkB
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 7) unitDistanceSupremeDensity_le_1833_div_200000_aux hkB
 
 /-- **Main Measurable Chromatic Number Lower Bound (`χ_m(ℝ⁷) ≥ 110`)**:
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ⁷` requires at least `110` colors. -/
 theorem measurableChromaticNumber_ge_110_aux :
     110 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 109)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 7) (m := 109)
     unitDistanceSupremeDensity_le_1833_div_200000_aux
     (by norm_num : (0 : ℝ) ≤ (1833 : ℝ) / 200000)
     (by norm_num : ((109 : ℕ) : ℝ) * ((1833 : ℝ) / 200000) < 1)

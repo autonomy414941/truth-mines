@@ -117,7 +117,7 @@ private theorem cert17D_bBound_eq :
 Every compact subset `K ⊆ [-L/2, L/2]¹⁷` (`L > 0`) avoiding unit distances satisfies
 `vol(K) ≤ (2310589 / 200000000000) * (L + 2)¹⁷`. -/
 theorem compact_volume_le_2310589_div_200000000000 {L : ℝ} (hL : 0 < L) {K : Set Space17}
-    (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L)
+    (hK_comp : IsCompact K) (hK_cube : K ⊆ TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 17 L)
     (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ (2310589 / 200000000000 : ℝ) * (L + 2) ^ 17 := by
   rw [← cert17D_bBound_eq]
@@ -188,16 +188,18 @@ theorem unitDistanceSupremeDensity_lt_davies_crocker :
 
 /-- **Exclusion of Measurable `k`-Colorings of `ℝ¹⁷` for `k < 86559`**. -/
 theorem not_exists_measurableUnitDistanceColoring_of_lt_86559 {k : ℕ} (hk : k < 86559) :
-    ¬ ∃ c : Space17 → Fin k, IsMeasurableUnitDistanceColoring k c := by
-  refine not_exists_measurableUnitDistanceColoring_of_supreme_le
-    unitDistanceSupremeDensity_le_2310589_div_200000000000 (by norm_num) ?_
+    ¬ ∃ c : Space17 → Fin k,
+      TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 17) k c := by
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 17)
+    unitDistanceSupremeDensity_le_2310589_div_200000000000 ?_
   have hle : (k : ℝ) ≤ 86558 := by exact_mod_cast Nat.lt_succ_iff.mp hk
   nlinarith
 
 /-- **Unconditional Measurable Chromatic Number Lower Bound `χ_m(ℝ¹⁷) ≥ 86559`**. -/
 theorem measurableChromaticNumber_ge_86559 :
     86559 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 86558)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 17) (m := 86558)
     unitDistanceSupremeDensity_le_2310589_div_200000000000 (by norm_num) (by norm_num)
 
 end

@@ -77,21 +77,22 @@ theorem upperCubeDensity_lt_rational {A : Set Space9}
 /-- **No Proper Lebesgue-Measurable `356`-Coloring of `ℝ⁹` Exists**. -/
 theorem not_exists_measurable_coloring_356 :
     ¬ ∃ c : Space9 → Fin 356, IsMeasurableUnitDistanceColoring 356 c :=
-  not_exists_measurable_coloring_of_lt
+  TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 9)
     unitDistanceSupremeDensity_lt_rational.le (by norm_num)
 
 /-- Every proper Lebesgue-measurable `k`-coloring of `ℝ⁹` requires at least `357` colors. -/
 theorem card_ge_357_of_measurable_coloring {k : ℕ} {c : Space9 → Fin k}
     (hc : IsMeasurableUnitDistanceColoring k c) :
     357 ≤ k :=
-  card_ge_of_measurable_coloring (m := 356) hc
+  TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 9) (m := 356) hc
     unitDistanceSupremeDensity_lt_rational.le (by norm_num) (by norm_num)
 
 /-- **Measurable Chromatic Number Lower Bound for Nine-Dimensional Euclidean Space**:
 `357 ≤ measurableChromaticNumber` (`χ_m(ℝ⁹) ≥ 357`). -/
 theorem measurableChromaticNumber_ge_357 :
     357 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 356)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 9) (m := 356)
     unitDistanceSupremeDensity_lt_rational.le (by norm_num) (by norm_num)
 
 end TruthMines.Results.UnitDistanceDensity9D

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity7D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity7D.RotationalAverage
 
 /-!
@@ -18,6 +18,8 @@ This module instantiates the dimension-generic spectral dual framework in
 set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity7D
+
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 
 noncomputable section
 

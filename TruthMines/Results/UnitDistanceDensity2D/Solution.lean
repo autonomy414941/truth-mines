@@ -17,7 +17,8 @@ open TruthMines.UnitDistanceDensity2D
 public theorem falconerMeasurableChromaticDensityBound_proved :
     Claim.falconerMeasurableChromaticDensityBound_proved :=
   fun _ C hC_meas hC_avoid hC_cover =>
-    one_le_card_mul_unitDistanceSupremeDensity_of_cover C hC_meas hC_avoid hC_cover
+    TruthMines.Core.Geometry.EuclideanPeriodization.one_le_card_mul_unitDistanceSupremeDensity_of_cover
+      (d := 2) C hC_meas hC_avoid hC_cover
 
 /-- Machine-checked proof of the `O(2) ⋉ 𝕋²` congruence + Boolean-cut spectral dual reduction
 for `m₁(ℝ²)`. -/
