@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ShellAndSymmetry
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -75,40 +76,14 @@ lemma mpRadius_smooth {r₀ : ℝ} (hr : r₀ < 1) : ContDiffOn ℝ ∞ mpRadius
 
 lemma mpRadius_partial {X : E4} (hx : 0 < mpRho X) (i : I4) :
     D4 i mpRadius X = X i / mpRho X := by
-  have hsq : DifferentiableAt ℝ mpRhoSq X := mpRhoSq_smooth.differentiable (by simp) X
-  have hline : HasDerivAt (fun t : ℝ => mpRhoSq (X + t • e4 i))
-      (2 * X i) 0 := by
-    have hfun : (fun t : ℝ => mpRhoSq (X + t • e4 i)) =
-        fun t : ℝ => mpRhoSq X + 2 * X i * t + t^2 := by
-      funext t
-      rw [mpRhoSq, mpRhoSq]
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, e4]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      have he : ∑ j ∈ Finset.univ.erase i, (X j + t * Pi.single i 1 j)^2 =
-          ∑ j ∈ Finset.univ.erase i, (X j)^2 := by
-        refine Finset.sum_congr rfl fun j hj => ?_
-        simp [Pi.single_eq_of_ne (Finset.ne_of_mem_erase hj)]
-      rw [he]
-      simp
-      ring
-    rw [hfun]
-    convert ((hasDerivAt_const 0 (mpRhoSq X)).add
-      ((hasDerivAt_id (0 : ℝ)).const_mul (2 * X i))).add
-      ((hasDerivAt_id (0 : ℝ)).pow 2) using 1 <;> simp
-  have h0 : mpRhoSq X ≠ 0 := by
-    rw [← mpRho_sq]; exact pow_ne_zero _ hx.ne'
-  have hline' := (hline.sqrt (by simpa using h0)).sub_const 1
-  have hf : DifferentiableAt ℝ mpRadius X := by
-    exact ((((hsq.hasFDerivAt.sqrt h0).sub_const 1).differentiableAt))
-  have hl := hf.hasFDerivAt.comp_hasDerivAt 0
-    ((hasDerivAt_const 0 X).add ((hasDerivAt_id (0 : ℝ)).smul_const (e4 i)))
-  have hl' : HasDerivAt (fun t : ℝ => mpRadius (X + t • e4 i))
-      (D4 i mpRadius X) 0 := by
-    simpa [D4, Coordinate.partialAlong] using hl
-  rw [hl'.unique hline']
-  unfold mpRho
-  ring
+  have hp (j : I4) := hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : I4 => ℝ) j X
+  have hs : 0 < mpRhoSq X := Real.sqrt_pos.mp hx
+  have hd := HasFDerivAt.fun_sum (u := Finset.univ)
+    (A := fun (j : I4) (Y : E4) => Y j ^ 2) (fun j _ => (hp j).pow 2)
+  unfold D4 Coordinate.partialAlong mpRadius mpRho mpRhoSq
+  rw [((hd.sqrt hs.ne').sub_const 1).fderiv]
+  simp only [_root_.smul_apply, smul_eq_mul, Fin.sum_univ_four]
+  fin_cases i <;> norm_num [e4, Pi.single_apply, mpRho, mpRhoSq, Fin.sum_univ_four] <;> ring
 
 lemma mpGrad (r₀ : ℝ) (hr : r₀ < 1) {X : E4} (hX : X ∈ mpShellDomain r₀) :
     (fun a => D4 a mpRadius X) = (mpRho X)⁻¹ • X := by
@@ -128,7 +103,7 @@ lemma mpGrad_unit (r₀ : ℝ) (hr : r₀ < 1) {X : E4} (hX : X ∈ mpShellDomai
 lemma mpSection_eq (r₀ : ℝ) (hr : 0 < r₀) :
     {X ∈ mpShellDomain r₀ | mpRadius X = 0} = {X : E4 | mpRho X = 1} := by
   ext X
-  simp only [Set.mem_setOf_eq, mpRadius, sub_eq_zero, mpShellDomain]
+  simp only [Set.mem_ofPred_eq, mpRadius, sub_eq_zero, mpShellDomain]
   exact ⟨fun h => h.2, fun h => ⟨⟨by linarith, by linarith⟩, h⟩⟩
 
 lemma mpSection_image :
@@ -150,7 +125,7 @@ lemma mpSection_image :
     rw [Metric.mem_sphere, dist_zero_right, ← hnorm, L.apply_symm_apply]
     exact h
   · rintro ⟨Y, hY, rfl⟩
-    rw [Set.mem_setOf_eq, hnorm]
+    rw [Set.mem_ofPred_eq, hnorm]
     simpa [Metric.mem_sphere, dist_zero_right] using hY
 
 lemma mpSection_compact (r₀ : ℝ) (hr : 0 < r₀) :
@@ -162,7 +137,7 @@ lemma mpSection_connected (r₀ : ℝ) (hr : 0 < r₀) :
     IsConnected {X ∈ mpShellDomain r₀ | mpRadius X = 0} := by
   rw [mpSection_eq r₀ hr, mpSection_image]
   have hdim : 1 < Module.rank ℝ (EuclideanSpace ℝ I4) := by
-    apply one_lt_rank_of_one_lt_finrank
+    apply Module.one_lt_rank_of_one_lt_finrank
     simp
   exact (isConnected_sphere hdim (0 : EuclideanSpace ℝ I4) (by norm_num : (0:ℝ) ≤ 1)).image _
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : I4 => ℝ)).continuous.continuousOn
@@ -178,8 +153,15 @@ lemma mpRot_smooth : ContDiff ℝ ∞ (fun p : ℝ × E4 => mpRot p.1 p.2) := by
   unfold mpRot
   apply contDiff_pi.2
   intro i
-  fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-    Fin.isValue] <;> fun_prop
+  fin_cases i
+  · change ContDiff ℝ ∞ (fun p : ℝ × E4 => Real.cos p.1*p.2 0-Real.sin p.1*p.2 1)
+    fun_prop
+  · change ContDiff ℝ ∞ (fun p : ℝ × E4 => Real.sin p.1*p.2 0+Real.cos p.1*p.2 1)
+    fun_prop
+  · change ContDiff ℝ ∞ (fun p : ℝ × E4 => Real.cos p.1*p.2 2-Real.sin p.1*p.2 3)
+    fun_prop
+  · change ContDiff ℝ ∞ (fun p : ℝ × E4 => Real.sin p.1*p.2 2+Real.cos p.1*p.2 3)
+    fun_prop
 
 lemma mpRot_zero (X : E4) : mpRot 0 X = X := by
   ext i
@@ -270,7 +252,7 @@ lemma mpShell_collar {r₀ : ℝ} (h₀ : 0 < r₀) (h₁ : r₀ < 1) {ε : ℝ}
     (mpShell r₀ h₀ h₁).collar ε = mpCollar ε := by
   ext x
   simp only [HorizonShell4.collar, mpShell, mpRadius, mpRho_proj4, mpShellDomain, mpCollar,
-    Set.mem_setOf_eq, abs_lt]
+    Set.mem_ofPred_eq, abs_lt]
   constructor
   · rintro ⟨_, hl, hu⟩
     exact ⟨by linarith, by linarith⟩
@@ -281,7 +263,7 @@ lemma mpShell_horizon {r₀ : ℝ} (h₀ : 0 < r₀) (h₁ : r₀ < 1) :
     (mpShell r₀ h₀ h₁).horizon = mpHorizon := by
   ext x
   simp only [HorizonShell4.horizon, mpShell, mpRadius, mpShellDomain, mpRho_proj4,
-    mpHorizon, Set.mem_setOf_eq, sub_eq_zero]
+    mpHorizon, Set.mem_ofPred_eq, sub_eq_zero]
   exact ⟨fun h => h.2, fun h => ⟨⟨by linarith, by linarith⟩, h⟩⟩
 
 lemma mpShell_flow5 {r₀ : ℝ} (h₀ : 0 < r₀) (h₁ : r₀ < 1) (θ : ℝ) :
@@ -303,7 +285,7 @@ lemma mpShell_radialDir {r₀ : ℝ} (h₀ : 0 < r₀) (h₁ : r₀ < 1) {x : E}
   refine Fin.cases ?_ (fun a => ?_) i
   · rfl
   · simp only [HorizonShell4.radialDir, HorizonShell4.gradR, mpShell, embed4, Fin.cases_succ,
-      mpRadialDir, Fin.succ_ne_zero, if_false, mpRadius_partial (mpRho_pos_of_mem h₁ hx),
+      mpRadialDir, Fin.succ_ne_zero, ite_false, mpRadius_partial (mpRho_pos_of_mem h₁ hx),
       mpRho_proj4, proj4]
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

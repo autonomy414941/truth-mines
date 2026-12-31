@@ -110,14 +110,14 @@ lemma mpRho4_smooth : ContDiffOn ℝ ∞ rho4 mpPositiveDomain := by
 lemma mpN_smooth (i : I) : ContDiffOn ℝ ∞ (fun x => mpN x i) mpPositiveDomain := by
   by_cases h : i=0
   · subst i; simpa only [mpN_time] using (contDiffOn_const (c := (0:ℝ)) (s := mpPositiveDomain))
-  · simp only [mpN,mpRadialDir,h,if_false]
+  · simp only [mpN,mpRadialDir,h,ite_false]
     exact (by fun_prop : ContDiffOn ℝ ∞ (fun x : E => x i) mpPositiveDomain).div
       mpRho4_smooth (fun _ hx => hx.ne')
 
 lemma mpDN_smooth (i j : I) : ContDiffOn ℝ ∞ (fun x => mpDN x i j) mpPositiveDomain := by
   by_cases h : i=0
   · subst i; simp [mpDN,contDiffOn_const]
-  · simp only [mpDN,h,if_false]
+  · simp only [mpDN,h,ite_false]
     exact (contDiffOn_const.sub ((mpN_smooth i).mul (mpN_smooth j))).div
       mpRho4_smooth (fun _ hx => hx.ne')
 
@@ -178,12 +178,14 @@ lemma referenceMP_smooth {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (i j : I) :
   have hF := mpF_smooth ha hb
   have hAW (i : I) : ContDiffOn ℝ ∞ (fun x => mpAW a b x i) mpPositiveDomain :=
     (contDiffOn_const.mul (mpW1_smooth i)).add (contDiffOn_const.mul (mpW2_smooth i))
-  apply ContDiffOn.add _ (((contDiffOn_const.div (mpU_smooth a b) hU).mul (hAW i)).mul (hAW j))
-  exact ((((((contDiffOn_const.mul (hN j)).add ((hN i).mul contDiffOn_const)).add
-    ((((hr.pow 2).mul hF).mul contDiffOn_const).mul contDiffOn_const)).add
-    (hr.mul ((contDiffOn_const.mul (hH j)).add ((hH i).mul contDiffOn_const)))).add
-    (contDiffOn_const.mul (((hDN 1 i).mul (hDN 1 j)).add ((hDN 2 i).mul (hDN 2 j))))).add
-    (contDiffOn_const.mul (((hDN 3 i).mul (hDN 3 j)).add ((hDN 4 i).mul (hDN 4 j))))
+  have h0 := (contDiffOn_const (c:=e 0 i)).mul (hN j)
+  have h1 := (hN i).mul (contDiffOn_const (c:=e 0 j))
+  have h2 := (((hr.pow 2).mul hF).mul (contDiffOn_const (c:=e 0 i))).mul (contDiffOn_const (c:=e 0 j))
+  have h3 := hr.mul (((contDiffOn_const (c:=e 0 i)).mul (hH j)).add ((hH i).mul (contDiffOn_const (c:=e 0 j))))
+  have h4 := (contDiffOn_const (c:=(a+b)*a)).mul (((hDN 1 i).mul (hDN 1 j)).add ((hDN 2 i).mul (hDN 2 j)))
+  have h5 := (contDiffOn_const (c:=(a+b)*b)).mul (((hDN 3 i).mul (hDN 3 j)).add ((hDN 4 i).mul (hDN 4 j)))
+  have h6 := (((contDiffOn_const (c:=a+b)).div (mpU_smooth a b) hU).mul (hAW i)).mul (hAW j)
+  exact (((((h0.add h1).add h2).add h3).add h4).add h5).add h6
 
 lemma referenceMP_symm (a b : ℝ) (x : E) : (referenceMP a b x).IsSymm := by
   ext i j
@@ -201,12 +203,8 @@ lemma mpCov_mpN {x : E} (hx : 0 < rho4 x) : mpCov (mpN x) (mpN x)=1 := by
 
 lemma mpCov_dn {x : E} (i : I) (hi : i≠0) (w : E) :
     mpCov (mpDN x i) w = (w i-mpN x i*mpCov (mpN x) w)/rho4 x := by
-  simp only [mpCov,mpDN,hi,if_false,sub_div,mul_div_assoc,div_mul_eq_mul_div]
-  rw [Finset.sum_sub_distrib,← Finset.sum_div]
-  have h₁ : ∑ j : I, (if j=i then (1:ℝ) else 0)*w j = w i := by simp
-  have h₂ : ∑ j : I, mpN x i*mpN x j*w j = mpN x i*∑ j : I, mpN x j*w j := by
-    simp [Finset.mul_sum,mul_assoc]
-  rw [h₁,h₂,← sub_div]
+  fin_cases i <;>
+    simp [mpCov,mpDN,Fin.sum_univ_five] at hi ⊢ <;> ring
 
 lemma mpCov_dn_radial {x : E} (hx : 0 < rho4 x) (i : I) :
     mpCov (mpDN x i) (mpN x)=0 := by

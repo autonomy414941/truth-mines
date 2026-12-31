@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.Statement
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
@@ -39,7 +41,7 @@ def K (c : ℝ) : RefBeltJet U where
   diff _ _ := differentiableAt_const _
   rate x _ i := by simp [D,Coordinate.partialAlong_const]
 
-instance : OfNat (RefBeltJet U) n := ⟨K n⟩
+instance (n : Nat) : OfNat (RefBeltJet U) n := ⟨K n⟩
 
 def add (p q : RefBeltJet U) : RefBeltJet U where
   f x := p.f x+q.f x
@@ -95,38 +97,49 @@ def R : RefBeltJet U where
   f x := x 1
   dr _ := 1
   dz _ := 0
-  smooth := (contDiff_apply ℝ ℝ 1).contDiffOn
-  diff _ _ := differentiableAt_apply 1
+  smooth := (contDiff_apply ℝ (fun _ : I => ℝ) (1:I)).contDiffOn
+  diff x _ := differentiableAt_apply (𝕜:=ℝ) (F':=fun _ : I=>ℝ) (1:I) x
   rate x _ i := by
     unfold D Coordinate.partialAlong
     rw [(hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : I => ℝ) 1 x).fderiv]
-    simp [e]
+    simp [e,Pi.single_apply,eq_comm]
 
 def Z : RefBeltJet U where
   f x := x 2
   dr _ := 0
   dz _ := 1
-  smooth := (contDiff_apply ℝ ℝ 2).contDiffOn
-  diff _ _ := differentiableAt_apply 2
+  smooth := (contDiff_apply ℝ (fun _ : I => ℝ) (2:I)).contDiffOn
+  diff x _ := differentiableAt_apply (𝕜:=ℝ) (F':=fun _ : I=>ℝ) (2:I) x
   rate x _ i := by
     unfold D Coordinate.partialAlong
     rw [(hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : I => ℝ) 2 x).fderiv]
-    simp [e]
+    simp [e,Pi.single_apply,eq_comm]
 
 def quot (p q : RefBeltJet U) (hn : ∀ x∈U, q.f x≠0) : RefBeltJet U where
   f x := p.f x/q.f x
   dr x := (p.dr x*q.f x-p.f x*q.dr x)/q.f x^2
   dz x := (p.dz x*q.f x-p.f x*q.dz x)/q.f x^2
   smooth := p.smooth.div q.smooth hn
-  diff x hx := (p.diff x hx).div (q.diff x hx) (hn x hx)
+  diff x hx := by
+    have hInv := (hasDerivAt_inv (hn x hx)).comp_hasFDerivAt x (q.diff x hx).hasFDerivAt
+    have h := (p.diff x hx).hasFDerivAt.fun_mul hInv
+    simpa only [div_eq_mul_inv,Function.comp_def] using h.differentiableAt
   rate x hx i := by
     have hp := p.rate x hx i
     have hq := q.rate x hx i
-    let h := ((p.diff x hx).hasFDerivAt.div (q.diff x hx).hasFDerivAt (hn x hx))
+    have hinv := (hasDerivAt_inv (hn x hx)).comp_hasFDerivAt x (q.diff x hx).hasFDerivAt
+    have h := (p.diff x hx).hasFDerivAt.fun_mul hinv
+    have he : (fun y=>p.f y/q.f y)=(fun y=>p.f y*(q.f y)⁻¹) := by
+      funext y
+      exact div_eq_mul_inv _ _
+    rw [he]
     unfold D Coordinate.partialAlong at *
-    rw [h.fderiv]
-    simp only [_root_.smul_apply, _root_.sub_apply, smul_eq_mul]
+    have h' := h.fderiv
+    simp only [Function.comp_def] at h'
+    rw [h']
+    simp only [_root_.smul_apply, _root_.add_apply,smul_eq_mul]
     rw [hp,hq]
+    field_simp [hn x hx]
     ring
 
 @[simp] lemma f_K (c : ℝ) (x : E) : (K (U:=U) c).f x=c := rfl
@@ -147,8 +160,8 @@ def quot (p q : RefBeltJet U) (hn : ∀ x∈U, q.f x≠0) : RefBeltJet U where
 @[simp] lemma dz_mul (p q : RefBeltJet U) (x : E) :
     (p*q).dz x=p.dz x*q.f x+p.f x*q.dz x := rfl
 @[simp] lemma f_neg (p : RefBeltJet U) (x : E) : (-p).f x= -p.f x := by
-  change 0-p.f x=_
-  ring
+  change ((0:Nat):ℝ)-p.f x=_
+  simp
 @[simp] lemma dr_neg (p : RefBeltJet U) (x : E) : (-p).dr x= -p.dr x := by
   change 0-p.dr x=_
   ring
@@ -157,14 +170,18 @@ def quot (p q : RefBeltJet U) (hn : ∀ x∈U, q.f x≠0) : RefBeltJet U where
   ring
 @[simp] lemma f_pow (p : RefBeltJet U) (n : Nat) (x : E) : (p^n).f x=p.f x^n := by
   induction n with
-  | zero => rfl
+  | zero =>
+    change ((1:Nat):ℝ)=p.f x^0
+    simp
   | succ n ih =>
     change (p^n).f x*p.f x=_
     rw [ih,pow_succ]
 @[simp] lemma dr_pow (p : RefBeltJet U) (n : Nat) (x : E) :
     (p^n).dr x=(n:ℝ)*p.f x^(n-1)*p.dr x := by
   induction n with
-  | zero => rfl
+  | zero =>
+    change (0:ℝ)=((0:Nat):ℝ)*p.f x^(0-1:Nat)*_
+    simp
   | succ n ih =>
     change (p^n).dr x*p.f x+(p^n).f x*p.dr x=_
     rw [ih,f_pow]
@@ -174,7 +191,9 @@ def quot (p q : RefBeltJet U) (hn : ∀ x∈U, q.f x≠0) : RefBeltJet U where
 @[simp] lemma dz_pow (p : RefBeltJet U) (n : Nat) (x : E) :
     (p^n).dz x=(n:ℝ)*p.f x^(n-1)*p.dz x := by
   induction n with
-  | zero => rfl
+  | zero =>
+    change (0:ℝ)=((0:Nat):ℝ)*p.f x^(0-1:Nat)*_
+    simp
   | succ n ih =>
     change (p^n).dz x*p.f x+(p^n).f x*p.dz x=_
     rw [ih,f_pow]
@@ -251,10 +270,10 @@ theorem christoffel_scaled (hd : ∀ x∈U,d.f x≠0)
   let g := metric G d x
   let p : E := fun l => c.f x * Coordinate.christoffel D (metric G d) x l i j
   let q : E := fun l => (C l i j).f x
-  have hg := isUnit_iff_ne_zero.mpr (hdet x hx)
+  have hg : IsUnit g.det := isUnit_iff_ne_zero.mpr (hdet x hx)
   suffices he : g *ᵥ p = g *ᵥ q by
     have hf := congrArg g⁻¹.mulVec he
-    simp only [mulVec_mulVec,nonsing_inv_mul _ hg,one_mulVec] at hf
+    rw [mulVec_mulVec,mulVec_mulVec,nonsing_inv_mul _ hg,one_mulVec,one_mulVec] at hf
     exact congrFun hf l
   ext k
   change (∑ l, (G k l).f x/d.f x*(c.f x*Coordinate.christoffel D (metric G d) x l i j))=
@@ -286,7 +305,6 @@ theorem christoffel_scaled (hd : ∀ x∈U,d.f x≠0)
     _ = _ := by
       rw [h1,h2,h3,← h]
       field_simp [hd x hx]
-      ring
 
 theorem ricci_eq_zero (ho : IsOpen U) (hd : ∀ x∈U,d.f x≠0)
     (hc : ∀ x∈U,c.f x≠0)
@@ -295,14 +313,14 @@ theorem ricci_eq_zero (ho : IsOpen U) (hd : ∀ x∈U,d.f x≠0)
     (hzero : ∀ x∈U,∀ i j, ricciNumerator C c x i j=0)
     {x : E} (hx : x∈U) (i j : I) :
     Coordinate.ricci (Coordinate.riemann D (Coordinate.christoffel D (metric G d))) x i j=0 := by
-  have hg := christoffel_scaled G d C c hd hdet hlower
+  have hg {y : E} (hy : y∈U) (l i j : I) := christoffel_scaled G d C c hd hdet hlower hy l i j
   have hD (k l i j : I) : c.f x^2 * D k (fun y=>Coordinate.christoffel D (metric G d) y l i j) x=
       derivNum (C l i j) c x k := by
     have he : (fun y=>Coordinate.christoffel D (metric G d) y l i j)=ᶠ[𝓝 x]
         fun y=>(C l i j).f y/c.f y := by
       filter_upwards [ho.mem_nhds hx] with y hy
       exact (eq_div_iff (hc y hy)).mpr ((mul_comm _ _).trans (hg hy l i j))
-    unfold D
+    change c.f x^2 * Coordinate.partialAlong e k (fun y=>Coordinate.christoffel D (metric G d) y l i j) x=_
     rw [Coordinate.partialAlong_congr_nhds e he]
     exact deriv_quot_scaled (C l i j) c hc hx k
   have hprod (l k a b p q : I) :
@@ -311,7 +329,7 @@ theorem ricci_eq_zero (ho : IsOpen U) (hd : ∀ x∈U,d.f x≠0)
       (C l a b).f x*(C k p q).f x := by
     rw [← hg hx l a b,← hg hx k p q]
     ring
-  apply mul_left_cancel₀ (pow_ne_zero _ (hc x hx))
+  apply mul_left_cancel₀ (pow_ne_zero 2 (hc x hx))
   unfold Coordinate.ricci Coordinate.riemann
   rw [mul_zero]
   simp only [Finset.mul_sum,mul_add,mul_sub,hD,hprod]
