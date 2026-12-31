@@ -140,7 +140,6 @@ theorem analyticAt_of_factorial_bound {u:E→F} (hu:ContDiff ℝ ∞ u) {p:E}
     refine hh.trans_eq ?_
     rw [Nat.factorial_succ,Nat.cast_mul,Nat.cast_add,Nat.cast_one]
     field_simp [Nat.factorial_ne_zero]
-    <;> ring
   have hlim : Tendsto (fun n:ℕ=>K*((n:ℝ)+1)*q^(n+1)) atTop (𝓝 0) := by
     have hh:=(tendsto_const_nhds (x:=K)).mul
       ((tendsto_self_mul_const_pow_of_lt_one hq hq1).comp (tendsto_add_atTop_nat 1))

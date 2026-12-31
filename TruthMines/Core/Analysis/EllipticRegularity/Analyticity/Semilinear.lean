@@ -49,11 +49,11 @@ theorem semilinear_laplace_analyticAt
   let ρ:ContDiffBump p:={rIn:=s/8,rOut:=s/4,rIn_pos:=by positivity,rIn_lt_rOut:=by linarith}
   let W:=Metric.ball p (s/2)
   have hW:IsOpen W:=Metric.isOpen_ball
-  have hχsub:tsupport χ⊆Metric.ball p s := by
+  have hχsub:tsupport (χ:X→ℝ)⊆Metric.ball p s := by
     rw [χ.tsupport_eq]
     intro x hx
     exact Metric.mem_ball.2 ((Metric.mem_closedBall.1 hx).trans_lt (by dsimp [χ];linarith))
-  have hρsub:tsupport ρ⊆W := by
+  have hρsub:tsupport (ρ:X→ℝ)⊆W := by
     rw [ρ.tsupport_eq]
     intro x hx
     exact Metric.mem_ball.2 ((Metric.mem_closedBall.1 hx).trans_lt (by dsimp [ρ];linarith))
@@ -89,7 +89,7 @@ theorem semilinear_laplace_analyticAt
     rw [Metric.mem_closedBall,dist_eq_norm]
     have hh:g x-raw p=ext x:=by dsimp [g];abel
     rw [hh]
-    by_cases hx:x∈tsupport χ
+    by_cases hx:x∈tsupport (χ:X→ℝ)
     · have hy:‖raw x-raw p‖<R:=by simpa [Metric.mem_ball,dist_eq_norm] using (hsball (hχsub hx)).2
       rw [show ext x=χ x • (raw x-raw p) by rfl,norm_smul,Real.norm_of_nonneg χ.nonneg]
       exact (mul_le_of_le_one_left (norm_nonneg _) χ.le_one).trans hy.le
