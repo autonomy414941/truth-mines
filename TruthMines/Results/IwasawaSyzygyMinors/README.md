@@ -88,3 +88,9 @@ Thus the last inequality of (2) lets us partition the factors of \(\tau^b\) amon
 The three types of triangles have respectively zero, one and two vertices in \(P\), so they cannot repeat across the blocks. This completes the triangular construction and the proof of Theorem 1.
 
 The proof also explains a minimal obstruction to using the undeleted tensor differential. With \(r=3\), the three pure triangle variables each occur in just the same single row. In particular a pure product \(\tau_1\tau_2\) cannot occur in a 2-minor. It has admissible norm part, but misses the support bound. The [checks](checks/minors.py) include an actual group-ring separation for this example.
+
+## Higher twists and the failure of all proper quotient tests
+
+Take \(G=C_p^r,\ r\ge3\), and specialize \(T\) at any nonzero element of \(p\mathbf Z_p\). The [proper quotient calculation](orders.md) gives an exact elementary abelian defect for testing ideal membership after projection onto **every** proper quotient order. It vanishes precisely when \(r\ge2p-2\). For the [arithmetic family](quotients.md) this same threshold holds inside the integral group ring for the Fitting ideal of the contragredient dual of the \(p\)-part of \(K_{2n-2}\), for all positive multiples \(n\) of \(p-1\).
+
+At \(p=3,r=3\), the missed class has order three at every even \(n\ge2\). Examples include a degree-135 field with a totally real quintic subfield of discriminant 24217 and a compositum of cubic fields of conductors 79, 97 and 337. See the [arithmetic statement targets](../HigherTameOrder/Statement.lean), the [quintic check](checks/quintic.py), the [Bernoulli and lattice check](checks/bernoulli.py) and the [projection checks](checks/quotients.py).
