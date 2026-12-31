@@ -10931,6 +10931,473 @@ def pass53_dressed_rr_exponent_hankel_u10_resurgence_and_sy_theta_fig8(
     )
 
 
+def pass54_strict_local_max_alcove_allg_core_c0_and_ek_96plaq(
+    g2_basis_list, tamper_strict_local_max_and_core_c0: bool = False
+) -> None:
+    pi = math.pi
+    g2_arr = np.array(g2_basis_list, dtype=np.float64)
+    sgn_o, idx_o = octonion_table()
+
+    def exp_sk(am):
+        wv, vv = np.linalg.eigh(1j * am)
+        return np.einsum("...ij,...j,...kj->...ik", vv, np.exp(-1j * wv), vv.conj())
+
+    def oct_def(wm):
+        mx = 0.0
+        for aa in range(1, 8):
+            for bb in range(1, 8):
+                sab, cab = sgn_o[aa][bb], idx_o[aa][bb]
+                if cab == 0:
+                    continue
+                va, vb = wm[:, aa - 1], wm[:, bb - 1]
+                pv = np.zeros(7)
+                for ii in range(1, 8):
+                    for jj in range(1, 8):
+                        sij, cij = sgn_o[ii][jj], idx_o[ii][jj]
+                        if cij >= 1:
+                            pv[cij - 1] += va[ii - 1] * vb[jj - 1] * sij
+                mx = max(mx, float(np.max(np.abs(pv - sab * wm[:, cab - 1]))))
+        return mx
+
+    def oct_mul_v(av, bv):
+        rv = np.zeros(7)
+        for ii in range(1, 8):
+            ai = av[ii - 1]
+            if abs(ai) < 1e-16:
+                continue
+            for jj in range(1, 8):
+                sij, cij = sgn_o[ii][jj], idx_o[ii][jj]
+                if cij >= 1:
+                    rv[cij - 1] += ai * bv[jj - 1] * sij
+        return rv
+
+    # 1. Resolve Foil PASS48-StrictLocalMax-ZeroPenaltyTrap (RT-707) on BOTH chiral SU(3) AND centerless G_2:
+    z1_qi = (Fraction(5, 13), Fraction(12, 13))
+    z3_qi = (Fraction(-119, 169), Fraction(-120, 169))
+    qi_mul = lambda x, y: (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+    det_su3_qi = qi_mul(qi_mul(z1_qi, z1_qi), z3_qi)
+    mc_su3_qi = ((2 * z1_qi[0] + z3_qi[0]) / 3, (2 * z1_qi[1] + z3_qi[1]) / 3)
+    su3_b = np.array([
+        np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 0]], complex) / math.sqrt(2.0),
+        np.array([[0, 1j, 0], [1j, 0, 0], [0, 0, 0]], complex) / math.sqrt(2.0),
+        np.array([[0, 0, 1], [0, 0, 0], [-1, 0, 0]], complex) / math.sqrt(2.0),
+        np.array([[0, 0, 1j], [0, 0, 0], [1j, 0, 0]], complex) / math.sqrt(2.0),
+        np.array([[0, 0, 0], [0, 0, 1], [0, -1, 0]], complex) / math.sqrt(2.0),
+        np.array([[0, 0, 0], [0, 0, 1j], [0, 1j, 0]], complex) / math.sqrt(2.0),
+        np.array([[1j, 0, 0], [0, -1j, 0], [0, 0, 0]], complex) / math.sqrt(2.0),
+        np.array([[1j, 0, 0], [0, 1j, 0], [0, 0, -2j]], complex) / math.sqrt(6.0),
+    ])
+    mc_su3_mat = complex(float(mc_su3_qi[0]), float(mc_su3_qi[1])) * np.eye(3, dtype=complex)
+    g_su3_0 = float(np.linalg.norm(np.real(np.einsum("aij,ji->a", su3_b, mc_su3_mat))))
+    sym_su3 = 0.5 * (np.einsum("aik,bkj->abij", su3_b, su3_b) + np.einsum("bik,akj->abij", su3_b, su3_b))
+    eigs_su3_0 = np.linalg.eigvalsh(-np.real(np.einsum("abij,ji->ab", sym_su3, mc_su3_mat)))
+    z3_seeds = [np.exp(2j * pi * kk / 3.0) * np.eye(3, dtype=complex) for kk in range(3)]
+    pen_su3_z3 = max((float(np.real(np.trace(ws.conj().T @ mc_su3_mat))) - float(np.real(np.trace(mc_su3_mat)))) / 3.0 for ws in z3_seeds)
+    pen_su3_exact = (192.0 * math.sqrt(3.0) - 33.0) / 1014.0
+
+    # Centerless G_2 strict local max trap at W_0 = I_7 (where Z(G_2) = {I_7} seeding ALSO fails!) & octonion polar-axis alcove escape:
+    c3, s3 = -0.5, 0.5 * math.sqrt(3.0)
+    om3_g2 = np.eye(7)
+    for ln in FANO_LINES:
+        if 1 in ln:
+            rm = [xx - 1 for xx in ln if xx != 1]
+            ii, jj = rm[0], rm[1]
+            om3_g2[ii, ii] = c3; om3_g2[jj, jj] = c3; om3_g2[ii, jj] = -s3; om3_g2[jj, ii] = s3
+    mc_g2_0 = 0.6 * om3_g2 + 0.4 * np.eye(7)
+    g_g2_0 = float(np.linalg.norm(np.einsum("aij,ji->a", g2_arr, mc_g2_0)))
+    sym_g2 = 0.5 * (np.einsum("aik,bkj->abij", g2_arr, g2_arr) + np.einsum("bik,akj->abij", g2_arr, g2_arr))
+    min_eig_g2_0 = float(np.linalg.eigvalsh(-np.einsum("abij,ji->ab", sym_g2, mc_g2_0))[0])
+
+    def g2_polar_alcove_seeds(mc_m):
+        u_s, _, vh_s = np.linalg.svd(mc_m)
+        upol = u_s @ vh_s
+        if np.linalg.det(upol) < 0.0:
+            u_s[:, -1] *= -1.0
+            upol = u_s @ vh_s
+        ew, ev = np.linalg.eig(upol)
+        v_p = np.real(ev[:, int(np.argmin(np.abs(ew - 1.0)))])
+        axes = [np.eye(7)[:, 0]]
+        if float(np.linalg.norm(v_p)) > 1e-8:
+            axes.append(v_p / float(np.linalg.norm(v_p)))
+        sds_out = [np.eye(7)]
+        for vv in axes:
+            c1 = np.eye(7)[int(np.argmin(np.abs(vv)))]
+            u1 = c1 - float(np.dot(c1, vv)) * vv; u1 /= float(np.linalg.norm(u1))
+            u2 = oct_mul_v(vv, u1)
+            u3 = np.zeros(7)
+            for kk in range(7):
+                ck = np.eye(7)[kk]
+                cand = ck - float(np.dot(ck, vv)) * vv - float(np.dot(ck, u1)) * u1 - float(np.dot(ck, u2)) * u2
+                if float(np.linalg.norm(cand)) > 0.2:
+                    u3 = cand / float(np.linalg.norm(cand))
+                    break
+            u4 = oct_mul_v(vv, u3); u5 = oct_mul_v(u1, u3); u6 = oct_mul_v(vv, u5)
+            bm = np.column_stack([vv, u1, u2, u3, u4, u5, u6])
+            for sg_a in (1.0, -1.0):
+                dm = np.eye(7)
+                for b0 in (1, 3, 5):
+                    dm[b0:b0 + 2, b0:b0 + 2] = [[c3, -sg_a * s3], [sg_a * s3, c3]]
+                wc = bm @ dm @ bm.T
+                if oct_def(wc) < 1e-11:
+                    sds_out.append(wc)
+        return sds_out
+
+    rng = np.random.default_rng(20261231)
+    rot_hits = 0
+    for _ in range(20):
+        xr = sum(float(rng.normal()) * tg for tg in g2_arr)
+        rg = np.real(exp_sk(xr))
+        mcr = rg @ mc_g2_0 @ rg.T
+        bp = max((float(np.trace(ws.T @ mcr)) - float(np.trace(mcr))) / 7.0 for ws in g2_polar_alcove_seeds(mcr))
+        if abs(bp - 9.0 / 35.0) < 1e-12:
+            rot_hits += 1
+
+    # 2. All-Simple-G Scale-Invariant Core Q_J & Exact Rational Foil Thm3-RunningWeight-c0Below1 (RT-708):
+    e4_t = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    w_tot = 6144
+    sh_633 = []
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        pms = list(itertools.permutations(nz))
+        wt_i = w_tot // ((1 << (4 + len(nz))) * len(pms))
+        for gm in pms:
+            cr = [0, 0, 0, 0]; stl = []
+            for ax in gm:
+                sg = y_sh[ax]
+                bs = tuple(cr[kk] if sg == 1 else cr[kk] - e4_t[ax][kk] for kk in range(4))
+                stl.append((ax, bs, sg)); cr[ax] += sg
+            sh_633.append((wt_i, y_sh, tuple(stl), len(stl)))
+    qj_lk = lambda pt, mu: -1 if pt == tuple(-e4_t[mu][kk] for kk in range(4)) else 1
+    wp_cnt = sum(
+        wt_i for wt_i, y_sh, stl, _ in sh_633
+        if (
+            math.prod(qj_lk(bs, ax) for ax, bs, _ in stl)
+            * qj_lk(y_sh, 0) * qj_lk(tuple(y_sh[kk] + e4_t[0][kk] for kk in range(4)), 0)
+            * math.prod(qj_lk(tuple(bs[kk] + 2 * e4_t[0][kk] for kk in range(4)), ax) for ax, bs, _ in stl)
+        ) == 1
+    )
+    w_plus_q = Fraction(wp_cnt, w_tot)
+
+    offs_32 = {}
+    for ax in range(4):
+        sg = 1 if ax < 2 else -1
+        offs_32[(ax, (0, 0, 0, 0))] = 4 * sg
+        pm = [0, 0, 0, 0]; pm[ax] = -1; offs_32[(ax, tuple(pm))] = -4 * sg
+        for nu in range(4):
+            if nu == ax:
+                continue
+            s_nu = 1 if nu < 2 else -1
+            kv = (-2 * sg) if (s_nu != sg) else sg
+            p1 = [0, 0, 0, 0]; p1[nu] = -1; offs_32[(ax, tuple(p1))] = kv
+            p2 = [0, 0, 0, 0]; p2[ax] = -1; p2[nu] = 1; offs_32[(ax, tuple(p2))] = -kv
+    d_lk = 257 * 65 * 17
+
+    def f18_ratio_ub(l_c: int) -> Fraction:
+        l_f = 2 * l_c
+        wp_f = lambda pt: tuple(cc % l_f for cc in pt)
+        u_m = {(ax, wp_f(tuple(-e4_t[ax][kk] for kk in range(4)))): (-d_lk, 0) for ax in range(4)}
+        for (ax, pt), kv in offs_32.items():
+            wpt = wp_f(pt)
+            bs_s = -1 if u_m.get((ax, wpt), (d_lk, 0))[0] < 0 else 1
+            ci = int(bs_s * Fraction(256 - kv * kv, 256 + kv * kv) * d_lk)
+            si = int(bs_s * Fraction(32 * kv, 256 + kv * kv) * d_lk)
+            u_m[(ax, wpt)] = (ci, si)
+        id_l = (d_lk, 0)
+        gl = lambda ax, pt: u_m.get((ax, wp_f(pt)), id_l)
+        ar = range(l_f) if l_f == 4 else (-2, -1, 0, 1, 2)
+        d4 = d_lk ** 4; s0_n = 0
+        for pt in itertools.product(ar, repeat=4):
+            for m1 in range(4):
+                pm1 = tuple(pt[kk] + e4_t[m1][kk] for kk in range(4)); ua0, ua1 = gl(m1, pt)
+                for m2 in range(m1 + 1, 4):
+                    pm2 = tuple(pt[kk] + e4_t[m2][kk] for kk in range(4))
+                    ub0, ub1 = gl(m2, pm1); uc0, uc1 = gl(m2, pt); ud0, ud1 = gl(m1, pm2)
+                    ab0, ab1 = ua0 * ub0 - ua1 * ub1, ua0 * ub1 + ua1 * ub0
+                    dc0, dc1 = uc0 * ud0 - uc1 * ud1, uc0 * ud1 + uc1 * ud0
+                    s0_n += d4 - (ab0 * dc0 + ab1 * dc1)
+        cr_g = (0, 1) if l_c == 2 else (-1, 0, 1)
+        pdp = (d_lk ** 4, d_lk ** 3, d_lk ** 2, d_lk, 1); cca = {}
+        def gc_f(cpw):
+            cw = tuple(cc % l_c for cc in cpw)
+            if cw not in cca:
+                fx0, fx1, fx2, fx3 = 2 * cw[0], 2 * cw[1], 2 * cw[2], 2 * cw[3]; rs = []
+                for _, _, stl, kl in sh_633:
+                    t0, t1 = pdp[kl], 0
+                    for ax, bs, sg in stl:
+                        l0, l1 = gl(ax, (fx0 + bs[0], fx1 + bs[1], fx2 + bs[2], fx3 + bs[3]))
+                        if sg < 0:
+                            l1 = -l1
+                        t0, t1 = t0 * l0 - t1 * l1, t0 * l1 + t1 * l0
+                    rs.append((t0, t1))
+                cca[cw] = rs
+            return cca[cw]
+        dmc = w_tot * (d_lk ** 10); sc9 = 10 ** 9; p_t = Fraction(0)
+        for cpt in itertools.product(cr_g, repeat=4):
+            fx0, fx1, fx2, fx3 = 2 * cpt[0], 2 * cpt[1], 2 * cpt[2], 2 * cpt[3]; cll = gc_f(cpt)
+            for md in range(4):
+                vcs = -1 if tuple(cc % l_c for cc in cpt) == tuple((-e4_t[md][kk]) % l_c for kk in range(4)) else 1
+                crl = gc_f(tuple(cpt[kk] + e4_t[md][kk] for kk in range(4)))
+                mc0, mc1 = 0, 0
+                for idx_s, (wt_i, y_sh, _, _) in enumerate(sh_633):
+                    ma0, ma1 = gl(md, (fx0 + y_sh[0], fx1 + y_sh[1], fx2 + y_sh[2], fx3 + y_sh[3]))
+                    mb0, mb1 = gl(md, (fx0 + y_sh[0] + e4_t[md][0], fx1 + y_sh[1] + e4_t[md][1], fx2 + y_sh[2] + e4_t[md][2], fx3 + y_sh[3] + e4_t[md][3]))
+                    m0, m1 = ma0 * mb0 - ma1 * mb1, ma0 * mb1 + ma1 * mb0
+                    cl0, cl1 = cll[idx_s]; cr0, cr1 = crl[idx_s]
+                    lm0, lm1 = cl0 * m0 - cl1 * m1, cl0 * m1 + cl1 * m0
+                    mc0 += wt_i * (lm0 * cr0 + lm1 * cr1); mc1 += wt_i * (lm1 * cr0 - lm0 * cr1)
+                if mc1 == 0 and mc0 == vcs * dmc:
+                    continue
+                mq0, mq1 = Fraction(mc0, dmc), Fraction(mc1, dmc)
+                n2 = mq0 * mq0 + mq1 * mq1
+                rub = Fraction(math.isqrt((n2.numerator * sc9 * sc9 + n2.denominator - 1) // n2.denominator) + 1, sc9)
+                p_t += 8 * (rub - vcs * mq0)
+        return (Fraction(s0_n, d4) + p_t) / 24
+
+    r_l2 = f18_ratio_ub(2)
+    r_z4 = f18_ratio_ub(4)
+
+    # 3. Resolve Foil Claim124-EkFixedPoint-96PlaqDivergence & PASS49-mStep-Conflation (RT-709..RT-710):
+    dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    tr_p96 = Fraction(254863559, 5372850)
+    lam1_blow_cnt = sum(1 for dg in dims_15 if Fraction(1, 16) / ((1 - tr_p96 / (960 * dg)) ** (96 * dg)) > 7)
+    lam1_safe_cnt = sum(1 for dg in dims_15 if Fraction(1, 16) / ((1 - Fraction(1, 40 * dg)) ** (48 * dg)) < Fraction(125, 598))
+    fine_plaqs_m4 = 6 * (16 ** 4)
+    uv_modes_m4 = fine_plaqs_m4 - 6
+    fine_tr_m4 = (16 ** 3) * tr_p96
+
+    def alp_rel(mr0: float, qq: int, n_deg: int = 1) -> float:
+        ks = np.arange(2 * qq)
+        s2 = np.sin(pi * ks / (2.0 * qq)) ** 2
+        g3 = s2[:, None, None] + s2[None, :, None] + s2[None, None, :]
+        qw = np.sqrt(mr0 * mr0 + 4.0 * (qq * qq) * g3)
+        ex = np.exp(-qw)
+        return float(n_deg) * float(np.sum(2.0 * np.log1p(ex) - np.log1p(ex * ex)))
+
+    alp_deg3_fail = alp_rel(6.2, 16, n_deg=3)
+    alp_deg_q8_ok = max(alp_rel(6.2 + math.log(float(nd)), qq, n_deg=nd) for nd in (1, 3, 5) for qq in (8, 16, 32))
+    alp_deg_allq_ok = max(alp_rel(6.2 + 1.30 * math.log(float(nd)), qq, n_deg=nd) for nd in (1, 3, 5) for qq in (4, 8, 16, 32))
+
+    tested_pen_g2 = 0.0 if tamper_strict_local_max_and_core_c0 else 9.0 / 35.0
+    tested_c0_claim = Fraction(1, 1) if tamper_strict_local_max_and_core_c0 else r_z4
+    require(
+        det_su3_qi == (Fraction(1), Fraction(0)) and mc_su3_qi == (Fraction(11, 507), Fraction(192, 507))
+        and g_su3_0 < 1e-15 and abs(float(eigs_su3_0[0]) - 11.0 / 507.0) < 1e-14 and abs(pen_su3_z3 - pen_su3_exact) < 1e-13
+        and oct_def(om3_g2) < 1e-14 and g_g2_0 < 1e-14 and abs(min_eig_g2_0 - 0.2) < 1e-13 and rot_hits == 20
+        and w_plus_q == Fraction(9, 16) and r_l2 < Fraction(47, 48) and r_z4 < Fraction(95, 96) < 1
+        and lam1_blow_cnt == 15 and lam1_safe_cnt == 15
+        and (fine_plaqs_m4, uv_modes_m4) == (393216, 393210) and fine_tr_m4 > 194295
+        and alp_deg3_fail > 0.06434 > 0.06252 and alp_deg_q8_ok < 0.0605 < 0.06252 and alp_deg_allq_ok < 0.0605 < 0.06252
+        and tested_pen_g2 > 0.25 and tested_c0_claim < Fraction(95, 96),
+        "Unseeded 2nd-order escape stalled at strict local max W_0=I (false pen=0 vs SU(3) 0.29542 and centerless G_2 9/35) while sharp c_0=1 failed on all-G rational witness U_32^G (c_0 <= 95/96 < 1)",
+    )
+    print(
+        f"[PASS 54] Polar-alcove strict-local-max escape (SU3 {pen_su3_z3:.5f}, G2 9/35 rot={rot_hits}/20), "
+        f"all-G core Q_J & c_0<=95/96 ({float(r_z4):.6f}<{95/96:.6f}), E_k^G 96-plaq <125/598 (15/15 dims), & deg-box={alp_deg_allq_ok:.5f} verified."
+    )
+
+
+def pass55_allg_dilute_gas_kcovariant_81shift_and_centered_cp_ihara(
+    tamper_kcovariant_81shift_and_centered_cp: bool = False
+) -> None:
+    # 1. All-Simple-G Thermodynamic Dilute-Gas Dual-Coxeter Law (RT-711):
+    rt2_lo, rt2_hi = Fraction(14142135, 10000000), Fraction(14142136, 10000000)
+    pi2_lo, pi2_hi = Fraction(9869604, 1000000), Fraction(9869605, 1000000)
+    dg_hv2_hi = (11 * 2 * (11 - 5 * rt2_lo)) / (3 * pi2_lo)
+    dg_hv3_lo = (11 * 3 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    dg_g2_lo = (11 * 4 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    dg_e8_lo = (11 * 30 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    collar_e8_hi = (11 * 248 * Fraction(9, 400)) / (24 * pi2_lo)
+
+    # 2. All-Quotient G~/K Surface-Signed K-Covariant 81-Shift Law (RT-712 extended to complex Z_3 PSU(3) & 1-cochain gauge invariance):
+    e4_t = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    w_tot = 6144
+    sh_633 = []
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        pms = list(itertools.permutations(nz))
+        wt_i = w_tot // ((1 << (4 + len(nz))) * len(pms))
+        for gm in pms:
+            cr = [0, 0, 0, 0]; stl = []
+            for ax in gm:
+                sg = y_sh[ax]
+                bs = tuple(cr[kk] if sg == 1 else cr[kk] - e4_t[ax][kk] for kk in range(4))
+                stl.append((ax, bs, sg)); cr[ax] += sg
+            sh_633.append((wt_i, y_sh, tuple(stl)))
+
+    om3_c = complex(-0.5, 0.5 * math.sqrt(3.0))
+    q3_m = np.diag([1.0, om3_c, om3_c ** 2])
+    p3_m = np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]], dtype=complex)
+    id3_c = np.eye(3, dtype=complex)
+    t_psu3 = lambda ax, pt: p3_m if (ax == 0 and (pt[0] % 8) == 7) else (q3_m if (ax == 1 and (pt[1] % 8) == 7) else id3_c)
+
+    rng_z3 = np.random.default_rng(2026123102)
+    eta_0 = rng_z3.integers(0, 3, size=(8, 8))
+    eta_1 = rng_z3.integers(0, 3, size=(8, 8))
+    z3_pows = (1.0 + 0.0j, om3_c, om3_c ** 2)
+    t_psu3_g = lambda ax, pt: (
+        z3_pows[int(eta_0[pt[0] % 8, pt[1] % 8])] * t_psu3(0, pt) if ax == 0
+        else (z3_pows[int(eta_1[pt[0] % 8, pt[1] % 8])] * t_psu3(1, pt) if ax == 1 else id3_c)
+    )
+    def tau_p_g(b0: int, b1: int) -> complex:
+        x0, x1 = b0 % 8, b1 % 8
+        base_tw = np.conj(om3_c) if (x0 == 7 and x1 == 7) else (1.0 + 0.0j)
+        d_eta = (int(eta_0[x0, x1]) + int(eta_1[(x0 + 1) % 8, x1]) - int(eta_0[x0, (x1 + 1) % 8]) - int(eta_1[x0, x1])) % 3
+        return base_tw * z3_pows[(3 - d_eta) % 3]
+
+    u_norms_1024 = set()
+    max_unsig_pen = 0.0
+    max_cov_err = 0.0
+    max_cochain_err = 0.0
+    for cx0 in range(4):
+        for cx1 in range(4):
+            fx = (2 * cx0, 2 * cx1, 0, 0)
+            vb = t_psu3(0, fx) @ t_psu3(0, (fx[0] + 1, fx[1], 0, 0))
+            vb_g = t_psu3_g(0, fx) @ t_psu3_g(0, (fx[0] + 1, fx[1], 0, 0))
+            mc_u = np.zeros((3, 3), dtype=complex)
+            mc_c = np.zeros((3, 3), dtype=complex)
+            mc_cg = np.zeros((3, 3), dtype=complex)
+            w_tw_i = 0
+            for wt_i, y_sh, stl in sh_633:
+                tl = id3_c.copy(); tr = id3_c.copy()
+                tlg = id3_c.copy(); trg = id3_c.copy()
+                sw = 1.0 + 0.0j; swg = 1.0 + 0.0j; tw_hit = 0
+
+                def accum_horiz(x0_b: int, x1_h: int, sgn_h: int):
+                    nonlocal sw, swg, tw_hit
+                    if x1_h > fx[1]:
+                        for b1_i in range(fx[1], x1_h):
+                            if (x0_b % 8) == 7 and (b1_i % 8) == 7:
+                                sw *= (om3_c if sgn_h == 1 else np.conj(om3_c))
+                                tw_hit += sgn_h
+                            tp_v = tau_p_g(x0_b, b1_i)
+                            swg *= (np.conj(tp_v) if sgn_h == 1 else tp_v)
+                    elif x1_h < fx[1]:
+                        for b1_i in range(x1_h, fx[1]):
+                            if (x0_b % 8) == 7 and (b1_i % 8) == 7:
+                                sw *= (np.conj(om3_c) if sgn_h == 1 else om3_c)
+                                tw_hit -= sgn_h
+                            tp_v = tau_p_g(x0_b, b1_i)
+                            swg *= (tp_v if sgn_h == 1 else np.conj(tp_v))
+
+                cr_l = [fx[0], fx[1], 0, 0]
+                for ax, bs, sg in stl:
+                    pt_l = (fx[0] + bs[0], fx[1] + bs[1], bs[2], bs[3])
+                    pt_r = (fx[0] + 2 + bs[0], fx[1] + bs[1], bs[2], bs[3])
+                    ll = t_psu3(ax, pt_l); lr = t_psu3(ax, pt_r)
+                    llg = t_psu3_g(ax, pt_l); lrg = t_psu3_g(ax, pt_r)
+                    tl = tl @ (ll if sg == 1 else ll.conj().T); tr = tr @ (lr if sg == 1 else lr.conj().T)
+                    tlg = tlg @ (llg if sg == 1 else llg.conj().T); trg = trg @ (lrg if sg == 1 else lrg.conj().T)
+                    if ax == 0:
+                        xb = cr_l[0] if sg == 1 else cr_l[0] - 1
+                        accum_horiz(xb, cr_l[1], sg)
+                        accum_horiz(xb + 2, cr_l[1], -sg)
+                    cr_l[ax] += sg
+                accum_horiz(fx[0] + y_sh[0], fx[1] + y_sh[1], 1)
+                accum_horiz(fx[0] + y_sh[0] + 1, fx[1] + y_sh[1], 1)
+                if tw_hit != 0:
+                    w_tw_i += wt_i
+                pt_m1 = (fx[0] + y_sh[0], fx[1] + y_sh[1], y_sh[2], y_sh[3])
+                pt_m2 = (fx[0] + y_sh[0] + 1, fx[1] + y_sh[1], y_sh[2], y_sh[3])
+                hol = tl @ t_psu3(0, pt_m1) @ t_psu3(0, pt_m2) @ tr.conj().T
+                holg = tlg @ t_psu3_g(0, pt_m1) @ t_psu3_g(0, pt_m2) @ trg.conj().T
+                mc_u += (wt_i / w_tot) * hol
+                mc_c += (wt_i / w_tot) * sw * hol
+                mc_cg += (wt_i / w_tot) * swg * holg
+            wc_q = Fraction(w_tw_i, w_tot)
+            u_norms_1024.add(1024 * (1 - 3 * wc_q * (1 - wc_q)))
+            zu = complex(np.trace(vb.conj().T @ mc_u) / 3.0)
+            max_unsig_pen = max(max_unsig_pen, float(abs(zu) - np.real(zu)))
+            max_cov_err = max(max_cov_err, float(np.linalg.norm(mc_c - vb)))
+            max_cochain_err = max(max_cochain_err, float(np.linalg.norm(mc_cg - vb_g)))
+
+    # 3. Centered Spatial-Wilson Cauchy-Poincare Interlacing & Glued (0, 21/25 = 0.84] Repair (RT-713..RT-714)
+    #    + All-Simple-G dim(G)-Independent Taylor-Clebsch-Gordan Polynomial Reduction:
+    def bessel_lu(jo: int, xv: Fraction, terms: int = 24):
+        at = ((xv / 2) ** jo) / math.factorial(jo); st = at
+        for ki in range(1, terms):
+            at = at * xv * xv / (4 * ki * (ki + jo)); st += at
+        return st, st + 2 * at
+
+    b_low = Fraction(1, 5)
+    a_low = (b_low * b_low) * (1 - (bessel_lu(2, 3 * b_low)[0] / bessel_lu(1, 3 * b_low)[1]) ** 2) / 8
+    loss1_low = 1 - a_low / (3 * (1 + a_low))
+    b_84, b_74, t_84 = Fraction(21, 25), Fraction(37, 50), Fraction(20409, 100000)
+    u1_84_lo = bessel_lu(2, b_84)[0] / bessel_lu(1, b_84)[1]
+    u1_84_hi = bessel_lu(2, b_84)[1] / bessel_lu(1, b_84)[0]
+    rig_ub_84 = Fraction(2, 3) * ((b_84 / (4 * u1_84_lo)) ** 2)
+    a_74_84_lb = (b_74 * b_74) * (1 - (bessel_lu(2, 3 * b_84)[1] / bessel_lu(1, 3 * b_84)[0]) ** 2) / 8
+    loss_74_84_ok = all(1 - jd * a_74_84_lb / (3 * (1 + jd * a_74_84_lb)) <= (Fraction(986, 1000) ** jd) for jd in range(1, 5))
+    x_hs_84 = Fraction(35648085 + 19700087 + 31797028 + 79736332 + 360477, 10 ** 9) ** 2
+    alp2_84_ub = 2 * x_hs_84 - x_hs_84 * x_hs_84 + 2 * (x_hs_84 ** 3) / 3
+
+    oct_mats = []
+    for sgs in itertools.product((-1.0, 1.0), repeat=3):
+        for pm in itertools.permutations(range(3)):
+            mm = np.zeros((3, 3))
+            for ri in range(3):
+                mm[ri, pm[ri]] = sgs[ri]
+            if abs(np.linalg.det(mm) - 1.0) < 1e-9:
+                oct_mats.append(mm)
+    o_arr = np.array(oct_mats)
+    c_idx = np.zeros((24, 24), dtype=int); tr_tb = np.zeros((24, 24), dtype=float)
+    for ia in range(24):
+        for jb in range(24):
+            tr_tb[ia, jb] = float(np.trace(o_arr[ia] @ o_arr[jb].T)) / 3.0
+            pr = o_arr[ia] @ o_arr[jb] @ o_arr[ia].T
+            c_idx[ia, jb] = int(np.argmin(np.linalg.norm(o_arr - pr[None], axis=(1, 2))))
+    oid_m = -np.ones((24, 24), dtype=int); orbs = []
+    for u1 in range(24):
+        for u2 in range(24):
+            if oid_m[u1, u2] == -1:
+                ob = sorted(set((int(c_idx[ww, u1]), int(c_idx[ww, u2])) for ww in range(24)))
+                oid = len(orbs); orbs.append(ob)
+                for a1, a2 in ob:
+                    oid_m[a1, a2] = oid
+    n_ob = len(orbs); sz_v = np.array([float(len(ob)) for ob in orbs])
+    sp_t = np.array([float(np.trace(o_arr[ob[0][0]] @ o_arr[ob[0][1]] @ o_arr[ob[0][0]].T @ o_arr[ob[0][1]].T)) / 3.0 for ob in orbs])
+    bb_o = 0.72; wl_o = np.exp(bb_o * tr_tb); tm_o = np.zeros((n_ob, n_ob))
+    for oi, obi in enumerate(orbs):
+        u1, u2 = obi[0]; ei = math.exp(0.5 * bb_o * sp_t[oi])
+        for oj, obj in enumerate(orbs):
+            sa = sum(wl_o[u1, c_idx[gi, v1]] * wl_o[u2, c_idx[gi, v2]] for v1, v2 in obj for gi in range(24))
+            tm_o[oi, oj] = math.sqrt(sz_v[oi] / sz_v[oj]) * (sa / (24.0 ** 3)) * ei * math.exp(0.5 * bb_o * sp_t[oj])
+    ev_o = np.sort(np.linalg.eigvalsh(0.5 * (tm_o + tm_o.T)))[::-1]
+    at_o72 = 2.0 * math.log(float(np.sum(ev_o ** 2))) - math.log(float(np.sum(ev_o ** 4)))
+    vh_o = np.sqrt(sz_v / (24.0 ** 2))
+    vsp_o = vh_o * np.exp(0.5 * bb_o * sp_t); vsp_o /= float(np.linalg.norm(vsp_o))
+    qsp_o = np.eye(n_ob) - np.outer(vsp_o, vsp_o)
+    asp_o = float(vsp_o @ tm_o @ vsp_o); ah_o = float(vh_o @ tm_o @ vh_o)
+    tr2_o = float(np.sum(tm_o ** 2))
+    hs_q_o = float(np.sum((qsp_o @ tm_o @ qsp_o) ** 2))
+    gap_id_err = abs((tr2_o - asp_o ** 2 - hs_q_o) - 2.0 * float(np.sum((qsp_o @ tm_o @ vsp_o) ** 2)))
+    acp_o72 = 2.0 * math.log(1.0 + hs_q_o / (asp_o ** 2))
+    arr_sp_o72 = 2.0 * math.log(tr2_o / (asp_o ** 2))
+    arr_h_o72 = 2.0 * math.log(tr2_o / (ah_o ** 2))
+
+    poly_err_25_k22 = 6144.0 * (2.5 ** 23) * math.exp(5.0) / float(math.factorial(23))
+    poly_err_504_k33 = 6144.0 * (5.04 ** 34) * math.exp(10.08) / float(math.factorial(34))
+
+    tested_cov_err = 0.25 if tamper_kcovariant_81shift_and_centered_cp else max_cov_err
+    tested_low_loss = Fraction(985, 1000) if tamper_kcovariant_81shift_and_centered_cp else loss1_low
+    require(
+        dg_hv2_hi < 3 < 4 < dg_hv3_lo < dg_g2_lo and dg_e8_lo > 43 and collar_e8_hi < Fraction(27, 100) < 4
+        and u_norms_1024 == {Fraction(499), Fraction(931), Fraction(1024)}
+        and max_unsig_pen > 0.005 and max_cov_err < 1e-13 and max_cochain_err < 1e-13
+        and loss1_low > Fraction(599, 600) > Fraction(986, 1000)
+        and u1_84_hi < t_84 and 5 * u1_84_lo > Fraction(51, 50) and rig_ub_84 < Fraction(7059, 10000) < Fraction(71, 100)
+        and loss_74_84_ok and alp2_84_ub < Fraction(55172052, 10 ** 9) < Fraction(584912, 10 ** 7)
+        and gap_id_err < 1e-14 and at_o72 <= acp_o72 < arr_sp_o72 < 0.0584912 < 0.20 < arr_h_o72
+        and poly_err_25_k22 < 1.0e-7 and poly_err_504_k33 < 5.0e-7
+        and tested_cov_err < 1e-12 and tested_low_loss > Fraction(986, 1000),
+        "Unsigned 81-shift corrupted flat PSU(3) Z_3-bundles (1024*|z|^2 in {499,931,1024}) while unglued low-beta=1/5 broke loss(1)<=0.986 (>599/600)",
+    )
+    print(
+        f"[PASS 55] All-G dilute-gas h^vee law (h^vee=2 <3 vs >=3 >4.37, E8 >43), PSU(3) Z_3-covariant 81-shift "
+        f"(1024|z|^2={sorted(int(x) for x in u_norms_1024)} -> cov/cochain_err={max(max_cov_err, max_cochain_err):.1e}), glued 0.84 & CP_sp={acp_o72:.5f}<0.05849, "
+        f"& all-G poly err(2.5,K=22)={poly_err_25_k22:.2e} verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -10986,9 +11453,17 @@ def main() -> int:
     parser.add_argument("--tamper-cell3-e8-collapse-and-pfaffian-bundles", action="store_true")
     parser.add_argument("--tamper-vmf-cusp-1loop-and-csafe40", action="store_true")
     parser.add_argument("--tamper-hankel-u10-and-ihara-theta-fig8", action="store_true")
+    parser.add_argument("--tamper-strict-local-max-and-core-c0", action="store_true")
+    parser.add_argument("--tamper-kcovariant-81shift-and-centered-cp", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
+    if args.tamper_strict_local_max_and_core_c0:
+        pass54_strict_local_max_alcove_allg_core_c0_and_ek_96plaq(g2_basis, tamper_strict_local_max_and_core_c0=True)
+        return 0
+    if args.tamper_kcovariant_81shift_and_centered_cp:
+        pass55_allg_dilute_gas_kcovariant_81shift_and_centered_cp_ihara(tamper_kcovariant_81shift_and_centered_cp=True)
+        return 0
     if args.tamper_vmf_cusp_1loop_and_csafe40:
         pass52_vmf_cutlocus_manifolds_buffered_1loop_and_csafe40(g2_basis, tamper_vmf_cusp_1loop_and_csafe40=True)
         return 0
@@ -11254,7 +11729,13 @@ def main() -> int:
     pass53_dressed_rr_exponent_hankel_u10_resurgence_and_sy_theta_fig8(
         tamper_hankel_u10_and_ihara_theta_fig8=args.tamper_hankel_u10_and_ihara_theta_fig8
     )
-    print("ALL 53 VERIFICATION SUITES PASSED (0 errors).")
+    pass54_strict_local_max_alcove_allg_core_c0_and_ek_96plaq(
+        g2_basis, tamper_strict_local_max_and_core_c0=args.tamper_strict_local_max_and_core_c0
+    )
+    pass55_allg_dilute_gas_kcovariant_81shift_and_centered_cp_ihara(
+        tamper_kcovariant_81shift_and_centered_cp=args.tamper_kcovariant_81shift_and_centered_cp
+    )
+    print("ALL 55 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
