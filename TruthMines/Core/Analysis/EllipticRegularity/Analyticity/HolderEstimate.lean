@@ -37,33 +37,40 @@ def HBound (f : E → F) (C : ℝ) : Prop :=
 namespace HBound
 variable {f g : E → F} {C D : ℝ}
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem mono (h : HBound f C) (hCD : C ≤ D) : HBound f D :=
   ⟨h.1.trans hCD, fun x => (h.2.1 x).trans hCD,
     fun x y => (h.2.2 x y).trans (mul_le_mul_of_nonneg_right hCD (Real.rpow_nonneg dist_nonneg _))⟩
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem zero : HBound (fun _ : E => (0:F)) 0 := by
   simp [HBound]
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem constant (v : F) : HBound (fun _ : E => v) ‖v‖ := by
   refine ⟨norm_nonneg _,fun _ => le_rfl,?_⟩
   intro x y
   simp [mul_nonneg (norm_nonneg v) (Real.rpow_nonneg dist_nonneg _)]
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem add (hf : HBound f C) (hg : HBound g D) : HBound (fun x => f x+g x) (C+D) := by
   refine ⟨add_nonneg hf.1 hg.1, fun x => (norm_add_le _ _).trans (add_le_add (hf.2.1 x) (hg.2.1 x)),?_⟩
   intro x y
   rw [show f x+g x-(f y+g y)= (f x-f y)+(g x-g y) by abel]
   exact (norm_add_le _ _).trans ((add_le_add (hf.2.2 x y) (hg.2.2 x y)).trans_eq (by ring))
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem neg (hf : HBound f C) : HBound (fun x => -f x) C := by
   refine ⟨hf.1,fun x => by simpa using hf.2.1 x,?_⟩
   intro x y
   rw [show -f x - -f y= -(f x-f y) by abel,norm_neg]
   exact hf.2.2 x y
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem sub (hf : HBound f C) (hg : HBound g D) : HBound (fun x => f x-g x) (C+D) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
 
+omit [NormedSpace ℝ E] in
 theorem const_smul (hf : HBound f C) (a : ℝ) : HBound (fun x => a • f x) (‖a‖*C) := by
   refine ⟨mul_nonneg (norm_nonneg _) hf.1,fun x => ?_,?_⟩
   · rw [norm_smul]
@@ -74,6 +81,7 @@ theorem const_smul (hf : HBound f C) (a : ℝ) : HBound (fun x => a • f x) (�
     gcongr
     exact hf.2.2 x y
 
+omit [NormedSpace ℝ E] in
 theorem map (L : F →L[ℝ] G) (hf : HBound f C) : HBound (fun x => L (f x)) (‖L‖*C) := by
   refine ⟨mul_nonneg (norm_nonneg _) hf.1,fun x => (L.le_opNorm _).trans ?_,?_⟩
   · gcongr
@@ -82,8 +90,11 @@ theorem map (L : F →L[ℝ] G) (hf : HBound f C) : HBound (fun x => L (f x)) (�
     rw [← map_sub,mul_assoc]
     exact (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left (hf.2.2 x y) (norm_nonneg _))
 
+omit [NormedSpace ℝ E] in
 theorem smul {a : E → ℝ} {A : ℝ} (ha : HBound a A) (hf : HBound f C) :
     HBound (fun x => a x • f x) (2*A*C) := by
+  have hA := ha.1
+  have hC := hf.1
   refine ⟨by positivity,fun x => ?_,?_⟩
   · rw [norm_smul]
     exact (mul_le_mul (ha.2.1 x) (hf.2.1 x) (norm_nonneg _) ha.1).trans (by nlinarith [mul_nonneg ha.1 hf.1])
@@ -97,6 +108,7 @@ theorem smul {a : E → ℝ} {A : ℝ} (ha : HBound a A) (hf : HBound f C) :
           (mul_le_mul (ha.2.1 y) (hf.2.2 x y) (norm_nonneg _) ha.1)
       _ = _ := by ring
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] [NormedSpace ℝ G] in
 theorem prodMk {v : E → G} (hf : HBound f C) (hv : HBound v D) :
     HBound (fun x => (f x,v x)) (max C D) := by
   refine ⟨hf.1.trans (le_max_left _ _),fun x => ?_,?_⟩
@@ -107,6 +119,7 @@ theorem prodMk {v : E → G} (hf : HBound f C) (hv : HBound v D) :
     exact max_le ( (hf.2.2 x y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)))
       ((hv.2.2 x y).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem sum {ι : Type*} (s : Finset ι) {v : ι → E → F} {b : ι → ℝ}
     (h : ∀ i∈s, HBound (v i) (b i)) : HBound (fun x => ∑ i∈s,v i x) (∑ i∈s,b i) := by
   classical
@@ -118,30 +131,32 @@ theorem sum {ι : Type*} (s : Finset ι) {v : ι → E → F} {b : ι → ℝ}
 
 /-- A multilinear field applied to several Hölder fields. The factor counts
 one variation of the coefficient field and one variation of each argument. -/
+omit [NormedSpace ℝ E] in
 theorem evalMulti {k : ℕ} {A : E → F [×k]→L[ℝ] G} {v : Fin k → E → F}
     {B : ℝ} {b : Fin k→ℝ} (hA : HBound A B) (hv : ∀ i, HBound (v i) (b i)) :
     HBound (fun x => A x (fun i => v i x)) (((k:ℝ)+1)*B*(∏ i,b i)) := by
   classical
+  have hB := hA.1
   have hb : ∀ i, 0≤b i := fun i => (hv i).1
   have hp : 0≤∏ i,b i := Finset.prod_nonneg (fun i _ => hb i)
   refine ⟨by positivity,fun x => ?_,?_⟩
   · calc
       _ ≤ ‖A x‖ * ∏ i, ‖v i x‖ := (A x).le_opNorm _
       _ ≤ B * ∏ i,b i := mul_le_mul (hA.2.1 x)
-        (Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => (hv i).2.1 x)) (by positivity) hA.1
+        (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => (hv i).2.1 x)) (by positivity) hA.1
       _ ≤ _ := by nlinarith [mul_nonneg hA.1 hp, mul_nonneg (Nat.cast_nonneg k) (mul_nonneg hA.1 hp)]
   · intro x y
     let d := dist x y ^ (halfHolder:ℝ)
     have hd : 0≤d := Real.rpow_nonneg dist_nonneg _
     have hα : ‖(A x-A y) (fun i=>v i x)‖ ≤ B*d*(∏ i,b i) := by
       exact ((A x-A y).le_opNorm _).trans (mul_le_mul (hA.2.2 x y)
-        (Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => (hv i).2.1 x)) (by positivity) (by positivity))
-    have hsum : ∑ i:Fin k, ∏ j:Fin k, if j=i then ‖v i x-v i y‖ else max ‖v j x‖ ‖v j y‖ ≤ (k:ℝ)*((∏ j,b j)*d) := by
+        (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => (hv i).2.1 x)) (by positivity) (by positivity))
+    have hsum : (∑ i:Fin k, ∏ j:Fin k, (if j=i then ‖v i x-v i y‖ else max ‖v j x‖ ‖v j y‖)) ≤ (k:ℝ)*((∏ j,b j)*d) := by
       calc
         _ ≤ ∑ i:Fin k, ∏ j:Fin k, if j=i then b j*d else b j := by
           apply Finset.sum_le_sum
           intro i _
-          apply Finset.prod_le_prod
+          apply Finset.prod_le_prod₀
           · intro j _
             split <;> positivity
           · intro j _
@@ -153,31 +168,33 @@ theorem evalMulti {k : ℕ} {A : E → F [×k]→L[ℝ] G} {v : Fin k → E → 
           apply Finset.sum_congr rfl
           intro i _
           rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-          simp only [if_pos rfl]
+          simp only [ite_true]
           have he : ∏ j ∈ (Finset.univ.erase i), (if j=i then b j*d else b j) = ∏ j ∈ (Finset.univ.erase i), b j := by
             apply Finset.prod_congr rfl
             intro j hj
-            rw [if_neg (Finset.ne_of_mem_erase hj)]
+            rw [ite_eq_right (Finset.ne_of_mem_erase hj)]
           rw [he]
           ring
         _ = _ := by simp [nsmul_eq_mul]
     have hβ : ‖A y (fun i=>v i x)-A y (fun i=>v i y)‖ ≤ B*(k:ℝ)*((∏ i,b i)*d) := by
       have hh := (A y).norm_image_sub_le' (fun i=>v i x) (fun i=>v i y)
       exact hh.trans ((mul_le_mul (hA.2.1 y) hsum (by positivity) hA.1).trans_eq (by ring))
-    rw [show A x (fun i=>v i x)-A y (fun i=>v i y) = (A x-A y) (fun i=>v i x)+(A y (fun i=>v i x)-A y (fun i=>v i y)) by simp; abel]
+    rw [show A x (fun i=>v i x)-A y (fun i=>v i y) = (A x-A y) (fun i=>v i x)+(A y (fun i=>v i x)-A y (fun i=>v i y)) by simp]
     exact (norm_add_le _ _).trans ((add_le_add hα hβ).trans_eq (by dsimp [d]; ring))
 
 /-- Convert the pointwise bound into Mathlib's actual Hölder predicate. -/
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem holderWith (hf : HBound f C) : HolderWith ⟨C,hf.1⟩ halfHolder f := by
   apply (holderWith_iff_differenceQuotient_le _ _ _).2
   intro z
   have hd : 0 < dist z.val.1 z.val.2 ^ (halfHolder : ℝ) := Real.rpow_pos_of_pos (dist_pos.mpr z.property) _
   change ‖(dist z.val.1 z.val.2 ^ (halfHolder:ℝ))⁻¹ • (f z.val.1-f z.val.2)‖ ≤ C
-  rw [norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr hd.le),mul_comm,←div_eq_inv_mul]
+  rw [norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr hd.le),mul_comm,←div_eq_mul_inv]
   exact (div_le_iff₀ hd).2 (hf.2.2 _ _)
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem ofHolder (hC : 0≤C) (hs : ∀x, ‖f x‖≤C) (hh : HolderWith ⟨C,hC⟩ halfHolder f) : HBound f C :=
-  ⟨hC,hs,fun x y => by simpa only [dist_eq_norm] using hh.dist_le x y⟩
+  ⟨hC,hs,fun x y => by simpa only [dist_eq_norm,NNReal.coe_mk] using hh.dist_le x y⟩
 
 end HBound
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
