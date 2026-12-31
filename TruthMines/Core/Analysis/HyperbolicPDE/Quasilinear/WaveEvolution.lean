@@ -2,6 +2,7 @@ module
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.FramedReduction
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.PhysicalConsistency
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.LocalCoefficients
+public import TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4
 public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -32,18 +33,11 @@ abbrev StateIndex (m:ℕ) := Option (Option (Fin 3)) × Fin m
 /-- The ordinary time--space Cartesian splitting of the same Euclidean
 spacetime chart used by the second-order equation. -/
 def splitChart : ST ≃L[ℝ] ℝ × X :=
-  let e := (LinearEquiv.piCongrLeft ℝ (fun _ : Option (Fin 3) => ℝ) (finSuccEquiv 3)).trans
-    (LinearEquiv.piOptionEquivProd ℝ)
-  ((PiLp.continuousLinearEquiv 2 ℝ (fun _:Fin 4=>ℝ)).trans e.toContinuousLinearEquiv).trans
-    ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (PiLp.continuousLinearEquiv 2 ℝ (fun _:Fin 3=>ℝ)).symm)
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatialCLE4.symm
 
-@[simp] theorem split_time (x:ST) : (splitChart x).1=x 0 := by
-  change x ((finSuccEquiv 3).symm none)=x 0
-  rw [finSuccEquiv_symm_none]
+@[simp] theorem split_time (x:ST) : (splitChart x).1=x 0 := rfl
 
-@[simp] theorem split_space (x:ST) (j:Fin 3) : (splitChart x).2 j=x j.succ := by
-  change x ((finSuccEquiv 3).symm (some j))=x j.succ
-  rw [finSuccEquiv_symm_some]
+@[simp] theorem split_space (x:ST) (j:Fin 3) : (splitChart x).2 j=x j.succ := rfl
 
 @[simp] theorem split_initial (x:X) : splitChart (initialSlice x)=((0:ℝ),x) := by
   apply Prod.ext

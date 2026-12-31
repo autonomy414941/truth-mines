@@ -40,6 +40,11 @@ open scoped Manifold ContDiff Matrix BigOperators Classical
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_spatialProj4 norm_sq_vec4_split
+  contDiff_spatialProj4 continuous_spatialProj4 contDiff_joinTimeSpatial4
+  continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
@@ -58,60 +63,8 @@ def basisVec3 (i : Fin 3) : Vec3 :=
     basisVec3 i j = if j = i then 1 else 0 := by
   simp [basisVec3, PiLp.single_apply]
 
-@[simp] lemma spatialProj4_apply (y : Vec4) (i : Fin 3) :
-    spatialProj4 y i = y i.succ := rfl
-
-@[simp] lemma joinTimeSpatial4_zero (t : ℝ) (x : Vec3) :
-    joinTimeSpatial4 t x 0 = t := rfl
-
-@[simp] lemma joinTimeSpatial4_succ (t : ℝ) (x : Vec3) (i : Fin 3) :
-    joinTimeSpatial4 t x i.succ = x i := rfl
-
-@[simp] lemma spatialProj4_joinTimeSpatial4 (t : ℝ) (x : Vec3) :
-    spatialProj4 (joinTimeSpatial4 t x) = x := by
-  ext i; rfl
-
-@[simp] lemma joinTimeSpatial4_spatialProj4 (y : Vec4) :
-    joinTimeSpatial4 (y 0) (spatialProj4 y) = y := by
-  ext a; fin_cases a <;> rfl
-
-@[simp] lemma spatialProj4_zero : spatialProj4 (0 : Vec4) = 0 := by
-  ext i; rfl
-
-@[simp] lemma joinTimeSpatial4_zero_zero : joinTimeSpatial4 0 (0 : Vec3) = 0 := by
-  ext a; fin_cases a <;> rfl
-
-lemma norm_sq_vec4_split (y : Vec4) :
-    ‖y‖ ^ 2 = (y 0) ^ 2 + ‖spatialProj4 y‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
-  simp [Real.norm_eq_abs, sq_abs]
-
-lemma contDiff_spatialProj4 : ContDiff ℝ (⊤ : ℕ∞) spatialProj4 := by
-  let L : Vec4 →ₗ[ℝ] Vec3 :=
-    { toFun := spatialProj4
-      map_add' := fun x y => by ext i; rfl
-      map_smul' := fun c x => by ext i; rfl }
-  exact L.toContinuousLinearMap.contDiff
-
-lemma continuous_spatialProj4 : Continuous spatialProj4 :=
-  contDiff_spatialProj4.continuous
-
-lemma contDiff_joinTimeSpatial4 :
-    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) := by
-  let L : (ℝ × Vec3) →ₗ[ℝ] Vec4 :=
-    { toFun := fun p => joinTimeSpatial4 p.1 p.2
-      map_add' := fun p q => by ext a; fin_cases a <;> rfl
-      map_smul' := fun c p => by ext a; fin_cases a <;> rfl }
-  exact L.toContinuousLinearMap.contDiff
-
-lemma continuous_joinTimeSpatial4 :
-    Continuous (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) :=
-  contDiff_joinTimeSpatial4.continuous
-
 def coordCLM4 (ν : Fin 4) : Vec4 →L[ℝ] ℝ :=
-  ({ toFun := fun w : Vec4 => w ν
-     map_add' := fun _ _ => rfl
-     map_smul' := fun _ _ => rfl } : Vec4 →ₗ[ℝ] ℝ).toContinuousLinearMap
+  PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 4 => ℝ) ν
 
 @[simp] lemma coordCLM4_apply (ν : Fin 4) (w : Vec4) : coordCLM4 ν w = w ν := rfl
 
@@ -153,41 +106,6 @@ lemma cylSet4_subset_ball {ε₀ ε₁ R₀ : ℝ} (_h₀ : 0 < ε₀) (_h₁ : 
   nlinarith [norm_nonneg y]
 
 /-! ### 2. Continuous Lorentzian Frames and Pullback Charts -/
-
-lemma continuousMetric_positive_perpendicular
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t u : TangentSpace I₄ x}
-    (ht : g_ext.form x t t < 0) (hu : u ≠ 0) (horth : g_ext.form x t u = 0) :
-    0 < g_ext.form x u u := g_ext.positive_perpendicular ht hu horth
-
-lemma continuousMetric_timelike_same_cone
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t v₁ v₂ : TangentSpace I₄ x}
-    (ht : g_ext.form x t t < 0) (hv₁ : g_ext.form x v₁ v₁ < 0) (hv₂ : g_ext.form x v₂ v₂ < 0)
-    (htv₁ : g_ext.form x t v₁ < 0) (hv₁v₂ : g_ext.form x v₁ v₂ < 0) :
-    g_ext.form x t v₂ < 0 := g_ext.timelike_same_cone ht hv₁ hv₂ htv₁ hv₁v₂
-
-lemma exists_continuousObserverBasis4
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t : TangentSpace I₄ x} (ht : g_ext.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ (TangentSpace I₄ x),
-      b 0 = t ∧
-      ∀ i j : Fin 4, g_ext.form x (b i) (b j) = minkowskiMat4 i j := by
-  obtain ⟨b, hb0, hb⟩ := g_ext.observer_basis_signed_indexed (0 : Fin 4)
-    (by simp [Vec4]) ht
-  refine ⟨b, hb0, fun i j => ?_⟩
-  rw [hb]
-  fin_cases i <;> fin_cases j <;> rfl
-
-lemma cMetricInChart4_continuousOn
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext)
-    (c : OpenPartialHomeomorph M_ext Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
-    (i j : Fin 4) :
-    ContinuousOn (fun y => cMetricInChart4 g_ext c y i j) c.target := C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 i j
 
 abbrev pullbackChartInvFun4
     {M : Type*} {M_ext : Type*} [TopologicalSpace M_ext] (ι : M → M_ext)
@@ -347,7 +265,8 @@ theorem exists_alignedNearlyMinkowskiChart4
     have hsq : c_vel ^ 2 = -g_ext.form p v_raw v_raw :=
       Real.sq_sqrt (neg_nonneg.mpr hγ_time1.le)
     field_simp [hc_vel_pos.ne']; linarith [hsq]
-  obtain ⟨b, hb0, hb_orth⟩ := exists_continuousObserverBasis4 g_ext ht₀
+  obtain ⟨b, hb0, hb_orth⟩ := g_ext.observer_basis_signed_indexed (0 : Fin 4)
+    (by simp [Vec4]) ht₀
   obtain ⟨J₀, hJ₀⟩ := AtlasConnection.mvfderiv_chart_isInvertible c₀ hc₀ hp₀
   let b_vec : Module.Basis (Fin 4) ℝ Vec4 := b.map J₀.toLinearEquiv
   let e_std : Module.Basis (Fin 4) ℝ Vec4 := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
@@ -662,7 +581,8 @@ theorem exists_alignedNearlyMinkowskiChart4
     have hsymm0 : c_al.symm 0 = p := by rw [← hc_al_zero, c_al.left_inv hp_al]
     dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
     rw [hsymm0, hfield_al i, hfield_al j]
-    exact hb_orth i j
+    rw [hb_orth]
+    fin_cases i <;> fin_cases j <;> rfl
   -- Continuity of cMetricInChart4 g_ext c_al at 0 gives ball 0 R₀ ⊆ c_al.target with |g̃ - η| ≤ 1/500
   have hnhds_M : ∀ᶠ y in 𝓝 (0 : Vec4),
       y ∈ c_al.target ∧
@@ -670,7 +590,7 @@ theorem exists_alignedNearlyMinkowskiChart4
     refine Filter.eventually_and.mpr ⟨c_al.open_target.mem_nhds h0_al_tgt, ?_⟩
     rw [Filter.eventually_all]; intro a; rw [Filter.eventually_all]; intro b
     have hcont : ContinuousAt (fun y => cMetricInChart4 g_ext c_al y a b) 0 :=
-      (cMetricInChart4_continuousOn g_ext c_al hc_al_atlas a b).continuousAt
+      (C0ExtensionChart.chartComponents_continuousOn g_ext c_al hc_al_atlas basisVec4 a b).continuousAt
         (c_al.open_target.mem_nhds h0_al_tgt)
     have h0_eq : cMetricInChart4 g_ext c_al 0 a b = minkowskiMat4 a b :=
       congrFun (congrFun hmetric_al0 a) b

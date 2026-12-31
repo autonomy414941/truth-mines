@@ -46,7 +46,7 @@ lemma aligned (H : IsProperC0Extension4 G G' ι) (h : OpticalPatch g G Φ)
       (notMem_empty _) zero_lt_one
   have hz0 : (0:Vec4) ∈ c.target := hz' ▸ c.map_source hz
   obtain ⟨r,hr,hk,C,hC,ht⟩ := shrink (b := cMetricInChart4 G' c) c.open_target hz0
-    (fun z h i j => (cMetricInChart4_continuousOn G' c hc i j).continuousAt
+    (fun z h i j => (C0ExtensionChart.chartComponents_continuousOn G' c hc basisVec4 i j).continuousAt
       (c.open_target.mem_nhds h)) hm (fun _ _ _ => G'.symmetric _ _ _)
   refine ⟨c,hc,scaled r hr,C,hk,hz,hz',hC,ht,?_⟩
   have hscale : Tendsto (fun t : ℝ => r*t) (𝓝[<] 0) (𝓝 0) := by

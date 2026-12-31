@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4
+
 public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetric
 
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
@@ -148,13 +150,7 @@ abbrev Vec3 : Type := EuclideanSpace ℝ (Fin 3)
 noncomputable def basisVec4 (μ : Fin 4) : Vec4 :=
   EuclideanSpace.single μ (1 : ℝ)
 
-/-- Spatial projection `(y₀, y₁, y₂, y₃) ↦ (y₁, y₂, y₃)` from `Vec4` to `Vec3`. -/
-noncomputable def spatialProj4 (y : Vec4) : Vec3 :=
-  WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
-
-/-- Insertion `(t, x) ↦ (t, x₀, x₁, x₂) ∈ Vec4` of a time coordinate and spatial vector. -/
-noncomputable def joinTimeSpatial4 (t : ℝ) (x : Vec3) : Vec4 :=
-  WithLp.toLp 2 (Fin.cases t (fun i : Fin 3 => x i))
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (spatialProj4 joinTimeSpatial4)
 
 /-- Matrix-valued `(0, 2)` tensor components on `Vec4`. -/
 abbrev Sym2Field4 : Type := Vec4 → Matrix (Fin 4) (Fin 4) ℝ
