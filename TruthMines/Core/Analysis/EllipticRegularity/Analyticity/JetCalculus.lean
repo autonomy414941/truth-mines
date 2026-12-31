@@ -36,8 +36,9 @@ theorem plainJet_zero (f:E→F) (v:Fin 0→E) : plainJet f 0 v=f := by
 theorem along_plainJet {f:E→F} (hf:ContDiff ℝ ∞ f) {n:ℕ} (v:Fin n→E) (e:E) :
     along e (plainJet f n v) = plainJet f (n+1) (Fin.cons e v) := by
   funext x
+  unfold along plainJet
   symm
-  simpa only [plainJet,along,Fin.tail_cons,Fin.cons_zero] using
+  simpa only [Fin.tail_cons,Fin.cons_zero] using
     (hf.differentiable_iteratedFDeriv (m:=n) (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n) x).iteratedFDeriv_succ_apply_left'
       (m:=Fin.cons e v)
 
@@ -111,6 +112,7 @@ theorem laplace_along {f:EuclideanSpace ℝ (Fin d)→F}
   congr 2
   funext j
   fin_cases j
+  rfl
 
 theorem laplace_smooth {f:EuclideanSpace ℝ (Fin d)→F}
     (hf:ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (Δ f) := by
@@ -158,6 +160,6 @@ theorem compactJet_HBound {f:E→F} (hcomp:HasCompactSupport f)
     (show halfHolder≤1 by norm_num [halfHolder])
   exact HBound.ofHolder (by positivity : 0≤2*(D:ℝ)) (by
     intro x
-    exact (hb x).trans (by push_cast; linarith)) hh
+    exact (hb x).trans (by linarith)) hh
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
