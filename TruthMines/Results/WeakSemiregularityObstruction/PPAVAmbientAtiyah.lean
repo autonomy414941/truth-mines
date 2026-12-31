@@ -5,7 +5,7 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeExtCompari
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
 
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
-import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DeRhamAveraging
 
 import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
@@ -13,10 +13,10 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstr
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open Bundle Set Filter Complex TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra
 noncomputable section
 

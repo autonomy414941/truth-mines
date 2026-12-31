@@ -7,8 +7,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open scoped TensorProduct
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.Hochschild
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

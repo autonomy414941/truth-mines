@@ -8,7 +8,7 @@ Both filtrations consist of actual locally split short exact sequences of
 sheaves; the sheaves are not assumed isomorphic to sums of their lines. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 open TensorChangeBase ProjectiveSpace
 universe u

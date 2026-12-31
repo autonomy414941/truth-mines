@@ -7,7 +7,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TruthMines.Core.AlgebraicTopology.ClosedOneForm.LocallyExact
 public import TruthMines.Core.AlgebraicTopology.ClosedOneForm.PoincareLemma
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.SmoothForm
 
 /-!
 # Closed 1-Forms, Local Exactness, Line Integrals, and Periods on Smooth Manifolds
@@ -21,7 +21,7 @@ A `1`-form (covector field) on a boundaryless manifold `M` with model `I : Model
 `ω : (x : M) → TangentSpace I x →L[ℝ] ℝ`, matching the exact codomain of Mathlib's
 `mfderiv I 𝓘(ℝ, ℝ) f x`. This covector-field presentation handles arbitrary boundaryless models `I`
 and finite regularity `C^n` (`1 ≤ n ≤ ∞`). When `I = 𝓘(ℝ, E)` and `n = ∞`, Section
-`SmoothFormBridge` establishes the canonical equivalence with `TruthMines.Core.Geometry.Hodge`'s
+`SmoothFormBridge` establishes the canonical equivalence with `TruthMines.Core.AlgebraicGeometry.Hodge`'s
 `CoefficientFormField E M ℝ 1`, `chartForm`, `coefficientSmoothFormSubmodule E M ℝ 1`, and
 `CoefficientSmoothForm.exteriorDerivative`.
 
@@ -842,16 +842,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
 /-- Convert a covector field `ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ` to a real-valued
-`1`-form field `TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1`. -/
+`1`-form field `TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1`. -/
 noncomputable def toAltOneFormField
     (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) :
-    TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1 :=
+    TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1 :=
   fun x => ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1) (ω x)
 
-/-- Convert a real-valued `1`-form field `TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1`
+/-- Convert a real-valued `1`-form field `TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1`
 to a covector field `(x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ`. -/
 noncomputable def fromAltOneFormField
-    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) :
+    (α : TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1) :
     (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ :=
   fun x =>
     (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).symm (α x)
@@ -864,7 +864,7 @@ lemma toAltOneFormField_apply (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L
 
 @[simp]
 lemma fromAltOneFormField_apply
-    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) (x : M) (v : E) :
+    (α : TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1) (x : M) (v : E) :
     fromAltOneFormField α x v = α x (fun _ => v) :=
   rfl
 
@@ -877,7 +877,7 @@ lemma fromAltOneFormField_toAltOneFormField (ω : (x : M) → TangentSpace 𝓘(
 
 @[simp]
 lemma toAltOneFormField_fromAltOneFormField
-    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) :
+    (α : TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientFormField E M ℝ 1) :
     toAltOneFormField (fromAltOneFormField α) = α := by
   funext x
   ext v
@@ -886,21 +886,21 @@ lemma toAltOneFormField_fromAltOneFormField
   rw [hv]
 
 /-- For `I = 𝓘(ℝ, E)`, the alternating chart pullback `toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p)`
-agrees identically with `TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p`. -/
+agrees identically with `TruthMines.Core.AlgebraicGeometry.Hodge.chartForm (toAltOneFormField ω) p`. -/
 theorem toAltOneForm_chartOneForm_eq_chartForm
     (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) (p : M) :
     toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p) =
-      TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p := by
+      TruthMines.Core.AlgebraicGeometry.Hodge.chartForm (toAltOneFormField ω) p := by
   funext y
   ext v
   rfl
 
 /-- For `I = 𝓘(ℝ, E)`, smoothness (`IsSmoothOneForm 𝓘(ℝ, E) (⊤ : ℕ∞)`) is equivalent to membership
-in `TruthMines.Core.Geometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1`. -/
+in `TruthMines.Core.AlgebraicGeometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1`. -/
 theorem isSmoothOneForm_iff_mem_coefficientSmoothFormSubmodule
     (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) :
     IsSmoothOneForm 𝓘(ℝ, E) (⊤ : ℕ∞) ω ↔
-      toAltOneFormField ω ∈ TruthMines.Core.Geometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1 := by
+      toAltOneFormField ω ∈ TruthMines.Core.AlgebraicGeometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1 := by
   let e := ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
   have htarget : ∀ p : M, (extChartAt 𝓘(ℝ, E) p).target = (chartAt E p).target := fun p => by
     simp [extChartAt]
@@ -910,15 +910,15 @@ theorem isSmoothOneForm_iff_mem_coefficientSmoothFormSubmodule
       e.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.comp_contDiffOn
         (by simpa [htarget p] using h p)
     have heq : (fun y => e (chartOneForm 𝓘(ℝ, E) ω p y)) =
-        TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p :=
+        TruthMines.Core.AlgebraicGeometry.Hodge.chartForm (toAltOneFormField ω) p :=
       toAltOneForm_chartOneForm_eq_chartForm ω p
     simpa [heq] using hcomp
   · intro h p
     have hcomp : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun y => e.symm (TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p y))
+        (fun y => e.symm (TruthMines.Core.AlgebraicGeometry.Hodge.chartForm (toAltOneFormField ω) p y))
         (chartAt E p).target :=
       e.symm.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.comp_contDiffOn (h p)
-    have heq : (fun y => e.symm (TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p y)) =
+    have heq : (fun y => e.symm (TruthMines.Core.AlgebraicGeometry.Hodge.chartForm (toAltOneFormField ω) p y)) =
         chartOneForm 𝓘(ℝ, E) ω p := by
       rw [← toAltOneForm_chartOneForm_eq_chartForm ω p]
       exact fromAltOneForm_toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p)
@@ -926,16 +926,16 @@ theorem isSmoothOneForm_iff_mem_coefficientSmoothFormSubmodule
 
 /-- For a smooth real-valued `1`-form `α : CoefficientSmoothForm E M ℝ 1` on a smooth manifold
 modeled on `𝓘(ℝ, E)`, closedness `IsClosedOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field)` is
-equivalent to vanishing of `TruthMines.Core.Geometry.Hodge`'s intrinsic exterior derivative
+equivalent to vanishing of `TruthMines.Core.AlgebraicGeometry.Hodge`'s intrinsic exterior derivative
 `α.exteriorDerivative.field = 0`. -/
 theorem isClosedOneForm_iff_exteriorDerivative_eq_zero [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
-    (α : TruthMines.Core.Geometry.Hodge.CoefficientSmoothForm E M ℝ 1) :
+    (α : TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientSmoothForm E M ℝ 1) :
     IsClosedOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field) ↔ α.exteriorDerivative.field = 0 := by
   have htarget : ∀ p : M, (extChartAt 𝓘(ℝ, E) p).target = (chartAt E p).target := fun p => by
     simp [extChartAt]
   have hchart : ∀ p : M,
       toAltOneForm (chartOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field) p) =
-        TruthMines.Core.Geometry.Hodge.chartForm α.field p := fun p => by
+        TruthMines.Core.AlgebraicGeometry.Hodge.chartForm α.field p := fun p => by
     rw [toAltOneForm_chartOneForm_eq_chartForm, toAltOneFormField_fromAltOneFormField]
   constructor
   · intro hclosed
@@ -943,15 +943,15 @@ theorem isClosedOneForm_iff_exteriorDerivative_eq_zero [IsManifold 𝓘(ℝ, E) 
     ext v
     let y : E := chartAt E p p
     have hy : y ∈ (chartAt E p).target := (chartAt E p).map_source (mem_chart_source E p)
-    have h0 : TruthMines.Core.Geometry.Hodge.chartForm α.exteriorDerivative.field p y = 0 := by
-      change TruthMines.Core.Geometry.Hodge.chartForm
-        (TruthMines.Core.Geometry.Hodge.exteriorDerivativeField α) p y = 0
-      rw [TruthMines.Core.Geometry.Hodge.chartForm_exteriorDerivativeField α p hy, ← hchart p]
+    have h0 : TruthMines.Core.AlgebraicGeometry.Hodge.chartForm α.exteriorDerivative.field p y = 0 := by
+      change TruthMines.Core.AlgebraicGeometry.Hodge.chartForm
+        (TruthMines.Core.AlgebraicGeometry.Hodge.exteriorDerivativeField α) p y = 0
+      rw [TruthMines.Core.AlgebraicGeometry.Hodge.chartForm_exteriorDerivativeField α p hy, ← hchart p]
       exact hclosed p y (by simpa [htarget p] using hy)
     let w : Fin 2 → E := fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p : M → E) p (v i)
-    have h0w : TruthMines.Core.Geometry.Hodge.chartForm α.exteriorDerivative.field p y w = 0 := by
+    have h0w : TruthMines.Core.AlgebraicGeometry.Hodge.chartForm α.exteriorDerivative.field p y w = 0 := by
       simp [h0]
-    rw [TruthMines.Core.Geometry.Hodge.chartForm_apply] at h0w
+    rw [TruthMines.Core.AlgebraicGeometry.Hodge.chartForm_apply] at h0w
     have hinv : (chartAt E p).symm y = p := (chartAt E p).left_inv (mem_chart_source E p)
     have hcomp : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E p).symm : E → M) y).comp
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p : M → E) p) = ContinuousLinearMap.id ℝ E :=
@@ -963,8 +963,8 @@ theorem isClosedOneForm_iff_exteriorDerivative_eq_zero [IsManifold 𝓘(ℝ, E) 
     exact h0w
   · intro hd p y hy
     have hy' : y ∈ (chartAt E p).target := by simpa [htarget p] using hy
-    have hd' : TruthMines.Core.Geometry.Hodge.exteriorDerivativeField α = 0 := hd
-    rw [hchart p, ← TruthMines.Core.Geometry.Hodge.chartForm_exteriorDerivativeField α p hy', hd']
+    have hd' : TruthMines.Core.AlgebraicGeometry.Hodge.exteriorDerivativeField α = 0 := hd
+    rw [hchart p, ← TruthMines.Core.AlgebraicGeometry.Hodge.chartForm_exteriorDerivativeField α p hy', hd']
     ext v
     rfl
 

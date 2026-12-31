@@ -23,9 +23,9 @@ This file establishes:
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 /-! ### 1. `2 × 2` determinant, Boolean product summation, and double-site involutions -/
 

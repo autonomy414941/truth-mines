@@ -96,12 +96,12 @@ theorem realCubic_shortWeierstrass (A B : ℤ) (x : ℝ) :
 
 private theorem XE_eq_implies_add_or_sub_mem_periodLattice
     {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z w : ℂ} (hz : z ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
-    (hw : w ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
+    {z w : ℂ} (hz : z ∉ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
+    (hw : w ∉ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
     (hEq : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z =
       XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w) :
-    z + w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) ∨
-      z - w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) := by
+    z + w ∈ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) ∨
+      z - w ∈ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) := by
   by_contra hnot
   push Not at hnot
   obtain ⟨hadd, hsub⟩ := hnot
@@ -327,7 +327,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       (if 4 * A ^ 3 + 27 * B ^ 2 < 0 then (2 : ℝ) else 1) * ω₁ := by
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+  set Λ := TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
   have hq_ne0 : q_r ≠ 0 := abs_pos.mp hq0
   have hqC1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq1
   have hA_τ : scaleLam ω₁ ^ 4 * tateShortA q = (A : ℂ) := by

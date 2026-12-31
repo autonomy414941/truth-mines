@@ -187,7 +187,7 @@ Every closed smooth real-valued `1`-form `α : CoefficientSmoothForm E M ℝ 1`
 (`α.exteriorDerivative.field = 0`) on a simply connected smooth manifold `M` admits a smooth global
 primitive `f : M → ℝ` whose differential equals `α`. -/
 theorem exists_primitive_of_simplyConnected_coefficientSmoothForm [SimplyConnectedSpace M]
-    (α : TruthMines.Core.Geometry.Hodge.CoefficientSmoothForm E M ℝ 1)
+    (α : TruthMines.Core.AlgebraicGeometry.Hodge.CoefficientSmoothForm E M ℝ 1)
     (hclosed : α.exteriorDerivative.field = 0) :
     ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (⊤ : ℕ∞) f ∧
       toAltOneFormField (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f) = α.field := by

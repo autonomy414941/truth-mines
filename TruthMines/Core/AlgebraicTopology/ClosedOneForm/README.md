@@ -29,7 +29,7 @@ homotopy (`Path.Homotopic`, `FundamentalGroup`, `SimplyConnectedSpace`), group a
 `TruthMines.Core.AlgebraicTopology.SeifertVanKampen.Subdivision`, and `C^∞` alternating
 differential forms on `𝓘(ℝ, E)`-modeled manifolds (`CoefficientFormField`, `chartForm`,
 `coefficientSmoothFormSubmodule`, `CoefficientSmoothForm`, `exteriorDerivative`) live in
-`TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm`.
+`TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.SmoothForm`.
 
 All of these Mathlib and `Core` definitions and theorems are reused directly (with an explicit
 equivalence bridge to `SmoothForm.lean` when `I = 𝓘(ℝ, E)` and `n = ∞`, while keeping the covector
