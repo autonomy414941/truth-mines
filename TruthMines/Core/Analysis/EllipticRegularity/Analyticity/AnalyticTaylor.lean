@@ -51,7 +51,7 @@ private theorem line_iteratedDeriv {u:E→F} (hu:ContDiff ℝ ∞ u) (p v:E) (n:
   let u' := fun z:E=>u (p+z)
   let L:ℝ→L[ℝ]E := (ContinuousLinearMap.id ℝ ℝ).smulRight v
   have hu' : ContDiff ℝ ∞ u' := hu.comp (contDiff_const.add contDiff_id)
-  have he : (fun s:ℝ=>u (p+s • v))=u'∘L := by
+  have he : (fun s:ℝ=>u (p+s • v)) = u' ∘ L := by
     funext s
     simp [u',L]
   rw [he,iteratedDeriv_eq_iteratedFDeriv,L.iteratedFDeriv_comp_right hu' t (i:=n) (by simp)]
@@ -94,7 +94,7 @@ theorem analyticAt_of_factorial_bound {u:E→F} (hu:ContDiff ℝ ∞ u) {p:E}
   refine ⟨P,(r:ℝ≥0∞),⟨hradius,by exact_mod_cast hr,?_⟩⟩
   intro y hy
   have hy' : ‖y‖<(r:ℝ) := by
-    rw [Metric.mem_eball_zero_iff] at hy
+    rw [mem_eball_zero_iff] at hy
     exact_mod_cast hy
   let q:=D*‖y‖
   have hq:0≤q:=mul_nonneg hD.le (norm_nonneg _)
@@ -118,7 +118,7 @@ theorem analyticAt_of_factorial_bound {u:E→F} (hu:ContDiff ℝ ∞ u) {p:E}
       rw [hwithin _ _ ht]
       calc
         _ ≤ ‖iteratedFDeriv ℝ (n+1) u (p+t • y)‖*‖y‖^(n+1) := by
-          simpa only [Finset.prod_const,Fintype.card_fin] using
+          simpa only [Finset.prod_const,Finset.card_univ,Fintype.card_fin] using
             (iteratedFDeriv ℝ (n+1) u (p+t • y)).le_opNorm (fun _=>y)
         _ ≤ (K*D^(n+1)*((n+1).factorial:ℝ))*‖y‖^(n+1) :=
           mul_le_mul_of_nonneg_right (hb _ (hray t ht) _) (by positivity)
