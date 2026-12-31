@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SlicingSharpness.Holes
-public import TruthMines.Results.SlicingSharpness.Adjustment
+public import TruthMines.Core.Analysis.TransportDual.DiracMixture
 public import TruthMines.Results.SlicingSharpness.CostLower
 
 /-!
@@ -23,7 +23,7 @@ open scoped InnerProductSpace
 variable {d m N : ℕ} [NeZero d] {q t : ℝ} {γ : Measure (Space d × Space d)}
 
 theorem plan_cost (hm : 0 < m) (hq : 1 < q) [IsProbabilityMeasure γ]
-    (hl : γ.fst = pile d m q N true) (hr : γ.snd = adjust (pile d m q N false) t) :
+    (hl : γ.fst = pile d m q N true) (hr : γ.snd = diracMixture (pile d m q N false) t) :
     Integrable (fun z => dist z.1 z.2 ^ critical m q) γ ∧
       costRate m q * (N:ℝ) * level m q N ^ mix m q ≤
         ∫ z, dist z.1 z.2 ^ critical m q ∂γ := by
@@ -31,10 +31,10 @@ theorem plan_cost (hm : 0 < m) (hq : 1 < q) [IsProbabilityMeasure γ]
   have hc : Continuous (fun x : Space d => witness m q N (coord x)) :=
     (witness_cont hm hq N).comp coord_cont
   refine Inside.cost_lower (pile_inside d m hq N true)
-    (adjust_inside (pile_inside d m hq N false) (mul_pos (extent_pos _) (radius_pos' _)).le)
+    (diracMixture_ae_norm_le (pile_inside d m hq N false) (mul_pos (extent_pos _) (radius_pos' _)).le)
     hh hl hr hc (source_lower d hm hq N) ?_
-  have hy : ∀ᵐ y ∂adjust (pile d m q N false) t, coord y ∈ allowed m q N :=
-    adjust_ae (avoids d m hq N) (by rw [coord_zero]; exact allowed_zero m hq N)
+  have hy : ∀ᵐ y ∂diracMixture (pile d m q N false) t, coord y ∈ allowed m q N :=
+    diracMixture_ae (avoids d m hq N) (by rw [coord_zero]; exact allowed_zero m hq N)
   filter_upwards [hy] with y hz
   intro x
   refine Real.rpow_le_rpow infDist_nonneg ((infDist_le_dist_of_mem hz).trans ?_) hh

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Analysis.TransportDual.DiracMixture
+public import TruthMines.Results.SlicingSharpness.Mixture
 public import TruthMines.Results.CriticalFourierDisk.Allocation
 
 /-!
@@ -65,12 +67,12 @@ lemma place_dist (v : Space d) (hL : 0 < L) {x : Space d} (hx : ‖x‖ ≤ 1) :
   exact mul_le_of_le_one_right hL.le hx
 
 def mixture (c : ℕ → Space d) (M : ℕ → Law d) (N : ℕ) (q t : ℝ) :=
-  adjust (layers (fun i => copy (c i) (side d N) (M i)) q N) t
+  diracMixture (layers (fun i => copy (c i) (side d N) (M i)) q N) t
 
 lemma mixture_prob (c : ℕ → Space d) (M : ℕ → Law d) (N : ℕ)
     (hq : 0 < q) (ht : t ∈ Icc (0:ℝ) 1) : IsProbabilityMeasure (mixture c M N q t) := by
   have := layers_prob (fun i => copy (c i) (side d N) (M i)) hq N
-  exact adjust_prob ht
+  exact diracMixture_prob ht
 
 variable (C : Cells c N) (H : FourierCritical.Examples.Bounded M N)
 
@@ -85,7 +87,7 @@ lemma copy_inside (i : ℕ) (hi : i < N) : Inside (copy (c i) (side d N) (M i)) 
   linarith [C.small i hi,side_le d C.pos]
 
 lemma mixture_inside : Inside (mixture c M N q t) 1 :=
-  adjust_inside (ae_layers _ (by simp) (copy_inside C H)) zero_le_one
+  diracMixture_ae_norm_le (ae_layers _ (by simp) (copy_inside C H)) zero_le_one
 
 end Examples
 

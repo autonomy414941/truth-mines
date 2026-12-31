@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SlicingSharpness.Adjustment
+public import TruthMines.Core.Analysis.TransportDual.DiracMixture
+public import TruthMines.Results.SlicingSharpness.PileBounds
 
 /-!
 # A uniform lower bound at the far end of the adjustment
@@ -56,7 +57,7 @@ theorem anchor (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m)
   have hμ := pile_prob d m hq N true
   have h₁ := pile_tails d m hq N true
   have h₂ : Tails (Measure.dirac (0:Space d)) q (extent (2*m)^q) := by
-    simpa [adjust] using (adjust_tails h₁ (show (0:ℝ) ∈ Icc 0 1 by simp))
+    simpa [diracMixture] using (diracMixture_tails h₁ (show (0:ℝ) ∈ Icc 0 1 by simp))
   obtain ⟨γ,hγ,hl,hr,hw⟩ := weak_endpoint hm hd hv hq h₁ h₂
   have h0 : ∀ᵐ z ∂γ, z.2 = 0 := by
     apply ae_of_ae_map measurable_snd.aemeasurable (p := fun y => y = 0)

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.FourierCritical.Pulses
 public import TruthMines.Results.FourierTransport.Mesh
-public import TruthMines.Results.SlicingSharpness.Adjustment
 
 /-!
 # Separated copies of the unit ball at dyadic radii

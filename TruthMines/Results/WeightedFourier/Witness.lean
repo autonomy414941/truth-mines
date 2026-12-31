@@ -41,7 +41,7 @@ lemma witness_zero (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) : witness U N p 0
 lemma against_target (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) (t : ℕ → ℝ) :
     ∀ᵐ y ∂law (fun i => (U i).r) p t N, ∀ x, witness U N p x ≤ dist x y ^ p := by
   have he : ∀ᵐ y ∂base (fun i => (U i).r) p t N, y ∈ targetSet U N := by
-    refine ae_layers _ (zero_target U N) fun i hi => adjust_ae ?_ (zero_target U N)
+    refine ae_layers _ (zero_target U N) fun i hi => diracMixture_ae ?_ (zero_target U N)
     filter_upwards [(move i (U i).r).full] with y hy using Or.inr ⟨i,hi,hy⟩
   have hc : IsClosed {y | ∀ x, witness U N p x ≤ dist x y ^ p} := by
     rw [ofPred_forall]

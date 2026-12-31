@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Analysis.TransportDual.DiracMixture
+public import TruthMines.Results.SlicingSharpness.Mixture
 public import TruthMines.Results.FourierCritical.Move
 
 /-!
@@ -28,12 +30,12 @@ open Sharp Finset
 variable {d N : ℕ} [NeZero d] {q t : ℝ} {M : ℕ → Law d}
 
 def blend (M : ℕ → Law d) (q t : ℝ) (N : ℕ) :=
-  adjust (layers (fun i => (move i (M i)).μ) q N) t
+  diracMixture (layers (fun i => (move i (M i)).μ) q N) t
 
 lemma blend_prob (M : ℕ → Law d) (N : ℕ) (hq : 0 < q) (ht : t ∈ Icc (0:ℝ) 1) :
     IsProbabilityMeasure (blend M q t N) := by
   have := layers_prob (fun i => (move i (M i)).μ) hq N
-  exact adjust_prob ht
+  exact diracMixture_prob ht
 
 def Bounded (M : ℕ → Law d) (N : ℕ) : Prop :=
   ∀ i < N, ∀ x ∈ (M i).region, ‖x‖ ≤ 1
@@ -46,11 +48,11 @@ lemma support : Inside (layers (fun i => (move i (M i)).μ) q N) (6 * radius N) 
   layers_inside _ (by norm_num) (fun i hi => moved_inside i (h i hi))
 
 lemma blend_inside : Inside (blend M q t N) (6 * radius N) :=
-  adjust_inside (support h) (mul_nonneg (by norm_num) (radius_pos' _).le)
+  diracMixture_ae_norm_le (support h) (mul_nonneg (by norm_num) (radius_pos' _).le)
 
 lemma blend_tails (hq : 0 < q) (ht : 0 ≤ t) :
     Tails (blend M q t N) q (t * 6^q) :=
-  adjust_tails_scaled (layers_tails (fun i => (move i (M i)).μ) hq
+  diracMixture_tails_scaled (layers_tails (fun i => (move i (M i)).μ) hq
     (by norm_num : (0:ℝ) < 6) (fun i hi => moved_inside i (h i hi))) ht
 
 lemma blend_integral (hq : 0 < q) (ht : 0 ≤ t) {f : Space d → ℝ} (hc : Continuous f) (hf : f 0 = 0) :
@@ -59,7 +61,7 @@ lemma blend_integral (hq : 0 < q) (ht : 0 ≤ t) {f : Space d → ℝ} (hc : Con
   have := layers_prob (fun i => (move i (M i)).μ) hq N
   have he := layers_integral (fun i => (move i (M i)).μ) (N := N) hq
     (fun i hi => (moved_inside i (h i hi)).int hc)
-  rw [blend,adjust_integral ((support h).int hc) ht,he]
+  rw [blend,diracMixture_integral ((support h).int hc) ht,he]
   simp only [smul_eq_mul,hf,mul_zero,add_zero]
 
 lemma blend_moment (hq : 0 < q) (ht : t ∈ Icc (0:ℝ) 1) :

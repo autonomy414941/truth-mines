@@ -41,7 +41,7 @@ lemma cell_mass (M : ℕ → Law d) (c : ℕ → Space d) (hi : i < N) (ht : 0 �
     rw [← measure_univ (μ := F i)]
     apply measure_mono_ae
     filter_upwards [full c (by omega : 0 < N) i (M i)] with x hx using fun _ => hx
-  simp only [mixture,adjust,layers,Measure.add_apply,Measure.smul_apply,Measure.finsetSum_apply,
+  simp only [mixture,diracMixture,layers,Measure.add_apply,Measure.smul_apply,Measure.finsetSum_apply,
     smul_eq_mul,ENNReal.ofReal_mul ht]
   apply le_add_right
   apply mul_le_mul_right
