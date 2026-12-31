@@ -6,6 +6,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.RingTheory.DedekindDomain.Different
 public import TruthMines.Results.NumberFieldNonWieferich.CyclotomicPlaceOrder
 public import TruthMines.Results.NumberFieldSubexponentialAbc.Questions
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Adelic Product-Formula Height Bounds, Masser `abc` Equivalence, and Cyclotomic Unitary Mass
@@ -44,6 +45,8 @@ place/product-formula/height-budget core (`FinPlace.abv`, `FinPlace.abv_eq_step`
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
 
 namespace TruthMines.NumberFieldNonWieferich
 

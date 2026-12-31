@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.NumberFieldLucasNonWieferich.LucasPlaceOrder
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # `S`-Truncated Adelic Logarithmic Norm and Homogeneous Cyclotomic Unitary Mass
@@ -29,6 +30,8 @@ hypothesis), this module establishes:
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
 
 namespace TruthMines.NumberFieldLucasNonWieferich
 

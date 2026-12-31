@@ -3,7 +3,8 @@ module
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.RingTheory.Norm.Defs
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Statement
+public import TruthMines.Core.Analysis.SubexponentialGrowth
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 set_option autoImplicit false
 
@@ -14,6 +15,8 @@ Public definitions and claim statements for `TruthMines.Results.DecomposableForm
 -/
 
 @[expose] public section
+
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
 
 namespace TruthMines.DecomposableFormSubexponential
 
@@ -135,7 +138,6 @@ open scoped Classical Polynomial
 open NumberField
 open TruthMines.Core
 open TruthMines.Core.NumberTheory
-open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.DecomposableFormSubexponential
 
 /-- **Sub-Exponential Affine Height Bound for `m`-Variable `(𝒢, ℋ)`-Connected Decomposable Forms**:
