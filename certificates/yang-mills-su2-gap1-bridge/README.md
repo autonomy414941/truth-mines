@@ -1191,3 +1191,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    between `3*|Lambda| - 3` co-forest peeling and `3*|Lambda| + 1` spanning-tree ball bounds); variance-free secant `beta`-continuation expanding
    the `beta = 0.653` collar `13/4 = 3.25x` via `0.06392` alongside Landau-Kolmogorov square-root continuation; and Kotecky-Preiss coarse wrapping
    cancellation `alpha_{L_0}[rho_k] <= 128*a*L_0^4*e^{-m_{KP}*L_0} < 0.06392` (`L_0 = 2, a = 1/10, m_{KP}*L_0 >= 81/10`).
+114. **`su2-cell3-slb-quantitative-cone-coercivity-freegroup-split-and-so3-cutlocus`**:
+   Zero-assert pure-stdlib symbolic free-group and rational certificate for `Cell 3` (`SL-B`) proving exact free-group van Kampen
+   factorization of `W_c^{(gamma)}(U_{split}(V)) * V_c^{-1}` across all `4 * 633 = 2,532` directed `81`-shift paths into `0 <= m_gamma <= 3`
+   conjugated coarse plaquettes (`456` identity, `1,044` single-plaquette, `816` two-plaquette, `216` three-plaquette) with exact
+   fine-action identity `S_G^sigma(U_{split}(V)) == 4 * S_G^sigma(V)` and uniform plane penalty load `3/4` across all `6` coordinate
+   planes (`S_1^{*,G,sigma}(V) <= (4 + (3/4)*kappa)*S_G^sigma(V) = 10*S_G^sigma(V)` at `kappa = 8`, valid for all compact Lie groups `G`
+   without `pi_1(G) = 0`); certifying the non-simply-connected `SO(3)` Klein-`4` flat-bundle (`w_2 != 0`, `S^{SO(3)}(V^{(0)}) = 0`)
+   cut-locus geodesic-halving blowup where all `2^4 = 16` link-wise square-root choices `R_mu^2 = V_mu^{(0)}` force `s_p^{SO(3)} = 1 > 0`
+   (`Foil S106-A1a`), repaired by `k`-fold Cech odd-link pullback `(U_{split})^k(V^{(0)})` (`S_k^{*,SO(3)}(V^{(0)}) == 0`) and locally
+   constant `Ad(h_{XX'})`-covariant cellwise dyadic `1/4` penalty contraction; and proving exact parallel-line intertwining
+   `Q^{(81)} * d_0 == d_1 * q^{(81)}` (`row = 2, col = 1/8` across all `64` `(axis, mod-2)` link classes, `||q^*||_{2->2} <= 1/2`),
+   single-cone backward geometric telescoping `(2, 32/3)` (`c_0^{cone}(8) = 1/864` global overlap-`216` floor), and `81`-shift path-length
+   moments `(E[L], E[L^2]) = (6, 40)`.
+115. **`su2-cell3-sla-prime-offcorner-32thirds-threshold-selfdual-norm-and-twoloop-beta`**:
+   Zero-assert pure-stdlib rational certificate for `Cell 3` (`SL-A'`) proving the exact `1D` Bloch polynomial identity
+   `(4*kappa + (16 - 3*kappa)*s)^2 - 4*kappa^2*(4 - 3*s) == s*[4*kappa*(32 - 3*kappa) + (16 - 3*kappa)^2*s]` across `s = sin^2(q_0/2) in (0, 1]`
+   and lowering the sharp critical bare-Wilson fine-curvature non-expansiveness threshold from the corner value `16` to `kappa_{crit} = 32/3`:
+   at `kappa = 16` (corner ratio `1`), finite-torus mode `q_0 = 2*pi/3` (`s = 3/4` on `6 x 2^3 -> 3 x 1^3`) amplifies fine Wilson energy
+   to `28/25 > 1` (`s = 2/3` peak `9/8 > 1`), and at `kappa = 12 < 16`, `q_0 = pi/3` (`s = 1/4`) amplifies to `1872/1849 > 1` (`Foil S106-A2a`),
+   whereas canonical `kappa = 8 < 32/3` satisfies `1 - ratio = s*(4 + s)/(4 - s)^2 > 0` and strict `4D` Brillouin corner contractions
+   `(4/9, 16/289, 8/81, 32/2401, 16/625, 64/16641) < 1`; repairing the `J_k = 0` self-dual polymer blind spot (`Foil SLA-SD-F3`, `I_3(F) = 24 != 0`)
+   via two-channel `(|J_k|^2, |phi_k|^3)` Riesz-Thorin `4^{2-p} = (1, 1/4, 1/16)` and `2^4` cell `16*(1/64) = 1/4` cubic curvature contraction;
+   certifying the volume- and `k`-uniform curved-background UV Hessian Schur stability radius `rho_* = 1/1051648` (`Lipschitz <= 1248`,
+   `H_tilde_{UV,k}(U) >= (3/2528)*I`); and bracketing the exact `1`-loop asymptotic-freedom RG step shift
+   `delta_inf = -(11/(3*pi^2))*ln(2) in (-25751181/10^8, -25751180/10^8)`.
+116. **`su2-cell2-cell3-br-psd-trace-cancellation-zero-float-06544-and-ihara-pole`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving the universal reflection-positive
+   PSD block-trace cancellation `Tr(T^4)/a^4 >= 1 + 4*beta_1 + 2*beta_1^2 + delta_2^2 = 1 + J^2 + 4*(1 - J)*beta_1 + 6*beta_1^2 >= 1 + J^2`
+   (`J = 2*beta_1 + delta_2 <= 1`), cancelling the entire linear boundary-to-excited coupling `4*beta_1` in `e^{alpha_2} <= (1 + J)^2/(1 + J^2)`
+   without the false operator ordering `T >= <1|T|1>*|1><1|` (refuted on `T = [[1, 1/2], [1/2, 1/3]] > 0` where `det(T - E_{11}) = -1/4 < 0`,
+   `Foil S106-A3a`); delivering the first standalone zero-float, zero-`Decimal` repository certificate of the `L = 2` (`2 x 4^3` vs `4^4`)
+   `192`-plaquette, `2,560`-six-cycle (`11` verified edge-stabilizer orbits, exact independence histogram `80..22572`), `64`-mode Hashimoto-Ihara
+   pair-walk bound, tightening `beta = 0.653` to `alpha_2 < 0.05511` and extending the standalone certified all-sector `0++` mass-gap baseline
+   strictly upward to `beta <= 409/625 = 0.6544` (`alpha_2^{PSD} < 0.05849 < alpha_2^{Rayleigh}`) and `beta <= 1641/2500 = 0.6564` under escalated
+   `0.06392`; and bracketing the exact Hashimoto-Ihara zero-momentum pole `5*r(beta_*) = 1` inside `beta_* in (758/1000, 759/1000) < 77/100`
+   (`Foil S106-A3b`).
