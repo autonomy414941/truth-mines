@@ -14,6 +14,8 @@ restricted cell exactly unchanged.
 
 namespace TruthMines.Results.SetAgreement.Space.Marked
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [Fintype P] [DecidableEq P] [DecidableEq A] [DecidableEq S]
@@ -87,7 +89,7 @@ theorem Context.restore (h : Context W B M x) (g : B.Good M) (ha : a ∈ x.disk.
       (Disk.same_cut (core_same (Disk.mem_cuts.mp ha).1) (core_same he))).trans
       (Disk.graft_out hn _ _).symm
   have hn : j ∉ (x.cut a).crew := fun hj => he (crew_sub _ _ hj)
-  exact ((Disk.graft_out he _ _).trans (Disk.cut_outside g h.fit h.sub h.idle ha he).symm).trans
+  exact ((Disk.graft_out he _ _).trans (RegisterDisk.cut_outside g h.fit h.sub h.idle ha he).symm).trans
     (Disk.graft_out hn _ _).symm
 
 theorem Context.level (h : Context W B M x) (g : B.Good M) {z : Disk P A V S}

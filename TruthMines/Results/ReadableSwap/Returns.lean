@@ -16,7 +16,7 @@ omitted. The final swap then restores the required bank.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]

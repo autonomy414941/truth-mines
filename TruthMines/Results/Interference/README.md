@@ -135,7 +135,7 @@ $\mathbb F_2$.
    If each required cycle fills there, the lifted fillings move the
    input chains to terminal chains. Cone from fixed decisions to label
    those chains. Every label set has one joint witness execution.
-   The existing [input-box obstruction](../SetAgreement/Boxes.lean)
+   The existing [input-box obstruction](../../Core/Distributed/ExecutionCells/Boxes.lean)
    then contradicts safety.
 4. Thus [Critical.lean](Critical.lean) finds a reachable state in which,
    after excluding $f$ processes, all remaining processes are active and

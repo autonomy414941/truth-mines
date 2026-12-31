@@ -16,7 +16,7 @@ link to cancel the new part without changing the boundary.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind cancel pt_bind add_bind zero_bind bind_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind cancel pt_bind add_bind zero_bind bind_bind)
 
 namespace Graph
 
@@ -24,7 +24,7 @@ variable {E : Type} [DecidableEq E] {n : ℕ} {s A : Finset E}
   {i j : E} {C : E → E → Prop}
 
 open Simplex
-open SetAgreement.Space (keep)
+open TruthMines.Core.Distributed.ExecutionCells.Space (keep)
 
 def attach (i j : E) (s : Finset E) := pt (insert i (insert j s))
 

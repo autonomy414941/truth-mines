@@ -159,6 +159,6 @@ Every resulting set of labels has a witness in which all those
 decisions occur together, since fixed decisions persist under cuts.
 The induced labeling of input boxes satisfies validity, commutes with
 the augmented boundary and has at most $k$ labels in each term.
-The [product-box parity theorem](../SetAgreement/Boxes.lean) forces
+The [product-box parity theorem](../../Core/Distributed/ExecutionCells/Boxes.lean) forces
 at most $k$ possible proposals, a contradiction. See [Stages](Stages.lean),
 [Initial](Initial.lean), [Decisions](Decisions.lean) and [Lower](Lower.lean).

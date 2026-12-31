@@ -16,16 +16,16 @@ input assignments.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk On Ch pt bind pt_bind add_bind sum_bind sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk On Ch pt bind pt_bind add_bind sum_bind sum_eval)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Model P A V S D} {B : Box P D} {x y : Cell P A V S D}
   {i p : P} {a : A} {s t : Local D S} {c : Cut P D S} {k n : ℕ}
 
-open SetAgreement (Chain boundary unitTerm)
-open SetAgreement.Space (ringChain aug cone cone_boundary)
+open TruthMines.Core.Distributed.ExecutionCells (Chain boundary unitTerm)
+open TruthMines.Core.Distributed.ExecutionCells.Space (ringChain aug cone cone_boundary ring_sum_of_square)
 
 noncomputable def labels (M : Model P A V S D) (x : Cell P A V S D) : Chain D := by
   classical
@@ -79,14 +79,8 @@ theorem labels_faces {x : Cell P A V S D} (hx : Fits M B x) (h : Done M x) (R : 
     sum_eq_zero fun _ _ => by simp [unitTerm]
   unfold boundary ringChain
   rw [sum_add_distrib,e,zero_add,sum_comm]
-  have hs : (∑ c ∈ x.cuts univ, ringChain (x.cut c) (labels M) Q) = 0 := by
-    unfold ringChain
-    have hu : (∑ c ∈ x.cuts univ, unitTerm ((x.cut c).dim univ) Q) = 0 :=
-      Box.cuts_unit x.box Q
-    rw [sum_add_distrib,hu,zero_add]
-    simpa only [Disk.bd,sum_bind,pt_bind,sum_eval,pt,Pi.zero_apply] using
-      congrFun hx.shape.square (fun y => labels M y Q)
-  exact Eq.trans (sum_congr rfl fun c hc => labels_faces (hx.cut hc) (h.cut hc) Q) hs
+  exact Eq.trans (sum_congr rfl fun c hc => labels_faces (hx.cut hc) (h.cut hc) Q)
+    (ring_sum_of_square x hx.shape.square (labels M) Q)
 termination_by x.dim univ
 decreasing_by have := Disk.dim_cut hc; omega
 
@@ -99,7 +93,7 @@ omit [Fintype D] in
 theorem decode_support (hs : M.Safe k) (h : On (fun x => Fits M B x ∧ Done M x) z)
     {O : Finset D} (hne : decode M z O ≠ 0) : O.card ≤ k ∧ ∀ d ∈ O, ∃ i, d ∈ B i := by
   by_contra hn
-  refine hne (eval_zero h _ fun x hx => ?_)
+  refine hne (On.eval_zero h _ fun x hx => ?_)
   by_contra he
   obtain ⟨y,hy,_,hd⟩ := joint hx.1 hx.2 he
   exact hn (hy.safe hs O hd)

@@ -14,6 +14,8 @@ reduction both for cycles and for primitives.
 
 namespace TruthMines.Results.SetAgreement.Space.Scene
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset
 
 variable {P A V S D : Type} [DecidableEq P] [DecidableEq A] [DecidableEq S]

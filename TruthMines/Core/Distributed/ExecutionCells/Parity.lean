@@ -12,7 +12,7 @@ face. The boundary test at the empty face counts the vertices.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement
+namespace TruthMines.Core.Distributed.ExecutionCells
 
 open Finset
 
@@ -22,4 +22,4 @@ abbrev Chain (Y : Type) := Finset Y → ZMod 2
 def boundary {Y : Type} [DecidableEq Y] [Fintype Y] (z : Chain Y) (R : Finset Y) :
     ZMod 2 := ∑ i ∈ univ \ R, z (insert i R)
 
-end TruthMines.Results.SetAgreement
+end TruthMines.Core.Distributed.ExecutionCells

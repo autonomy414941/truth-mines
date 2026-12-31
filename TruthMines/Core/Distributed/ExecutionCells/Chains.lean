@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Parity
+public import TruthMines.Core.Distributed.ExecutionCells.Parity
 
 /-!
 # Finite mod-two chains and passage through a filtration
@@ -12,7 +12,7 @@ the tests arbitrary lets us compare boundaries by evaluating them.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Space
+namespace TruthMines.Core.Distributed.ExecutionCells.Space
 
 open Finset
 
@@ -174,4 +174,22 @@ The hypothesis on the boundary is needed only at the input. -/
 def Move (D : X → Ch X) (P L B : X → Prop) : Prop :=
   ∀ z, On P z → On B (bind z D) → ∃ w, On L w ∧ On B (z + bind w D)
 
-end TruthMines.Results.SetAgreement.Space
+namespace On
+
+theorem eval_eq {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
+    (f g : Test X) (e : ∀ x, Q x → f x = g x) : z f = z g := by
+  induction h with
+  | zero => rfl
+  | atom hx => exact e _ hx
+  | add _ _ h g => rw [Pi.add_apply, Pi.add_apply, h, g]
+
+theorem eval_zero {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
+    (f : Test X) (e : ∀ x, Q x → f x = 0) : z f = 0 := by
+  induction h with
+  | zero => rfl
+  | atom hx => exact e _ hx
+  | add _ _ h g => rw [Pi.add_apply, h, g, zero_add]
+
+end On
+
+end TruthMines.Core.Distributed.ExecutionCells.Space

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Boxes
+public import TruthMines.Core.Distributed.ExecutionCells.Boxes
 
 /-!
 # Faces of products of local state spaces
@@ -12,7 +12,7 @@ two admissible cuts, even for removals at the same process.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Box
+namespace TruthMines.Core.Distributed.ExecutionCells.Box
 
 open Finset Function
 
@@ -143,4 +143,17 @@ theorem cuts_unit (B : Box P X) {D : Type} [DecidableEq D] (R : Finset D) :
     · simp [unitTerm, show dim B - 1 ≠ 0 by omega]
   · simp
 
-end TruthMines.Results.SetAgreement.Box
+end TruthMines.Core.Distributed.ExecutionCells.Box
+
+namespace TruthMines.Core.Distributed.ExecutionCells.Space
+
+open Finset Function
+
+variable {P D : Type} [DecidableEq P] [DecidableEq D]
+
+theorem box_sub (B : Box P D) (a : Box.Place P D) (i : P) : Box.cut B a i ⊆ B i := by
+  by_cases e : i = a.1
+  · subst i; simp [Box.cut]; exact erase_subset ..
+  simp [Box.cut,e]
+
+end TruthMines.Core.Distributed.ExecutionCells.Space

@@ -15,8 +15,8 @@ stop the path at the first swap outside J or at a decision.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk Post)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk Post)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]

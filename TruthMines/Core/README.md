@@ -100,6 +100,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [FLPImpossibility/](Distributed/FLPImpossibility/README.md) — Fischer–Lynch–Paterson (1985) impossibility of deterministic asynchronous binary consensus with one crash fault via bivalence, and the Pease–Shostak–Lamport / Fischer–Lynch–Merritt synchronous unauthenticated Byzantine agreement resilience lower bound ($n \ge 3f + 1$)
 * **Consensus & wait-free protocols**: [LinearizableObjects](Distributed/LinearizableObjects.lean) (`DLSA`), [SharedMemory](Distributed/SharedMemory.lean), [WaitFreeSystems](Distributed/WaitFreeSystems.lean) (Kőnig depth bounds, split configs)
+* [ExecutionCells/](Distributed/ExecutionCells/README.md) — finite mod-two execution chains, product-box parity, priority-ordered write cells and prism boundaries shared by read/write, readable-swap and RMW contention proofs
 
 ### Dynamics
 

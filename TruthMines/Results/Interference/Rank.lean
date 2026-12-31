@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.Interference.Refine
 public import TruthMines.Results.Interference.Homology
-public import TruthMines.Results.SetAgreement.Space.Filtration
+public import TruthMines.Core.Distributed.ExecutionCells.Filtration
 
 /-!
 # Separating the pending boundary
@@ -17,9 +17,9 @@ the simplicial boundary on pending events survives.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind pt_bind sum_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind pt_bind sum_bind)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -28,7 +28,7 @@ variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempt
 
 variable [DecidableEq D]
 
-open SetAgreement.Space (Move)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Move)
 open Batch
 
 variable {N k n : ℕ}

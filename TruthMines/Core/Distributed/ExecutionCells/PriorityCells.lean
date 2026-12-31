@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.SetAgreement.Space.Filtration
-public import TruthMines.Results.SetAgreement.Cell
+public import TruthMines.Core.Distributed.ExecutionCells.Filtration
+public import TruthMines.Core.Distributed.ExecutionCells.BoxFaces
 public import Mathlib.Algebra.Order.Field.Rat
 
 /-!
@@ -15,7 +15,7 @@ available. Priority numbers serve only to order simultaneous writes.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Space
+namespace TruthMines.Core.Distributed.ExecutionCells.Space
 
 open Finset Function
 
@@ -278,4 +278,43 @@ theorem dim_union {U : Finset P} (h : Disjoint T U) (x : Disk P A V S) :
 
 end Disk
 
-end TruthMines.Results.SetAgreement.Space
+namespace Disk
+
+variable {P A V S : Type}
+
+def select (x : Disk P A V S) (i : P) (s : S) : Prop :=
+  match x.act i with
+  | none => s ∈ x.box i
+  | some u => s = u.src
+
+def Same (x y : Disk P A V S) (i : P) : Prop := x.box i = y.box i ∧ x.act i = y.act i
+
+theorem Same.symm {x y : Disk P A V S} {i : P} (h : x.Same y i) : y.Same x i :=
+  ⟨h.1.symm,h.2.symm⟩
+
+theorem Same.trans {x y z : Disk P A V S} {i : P} (h : x.Same y i) (g : y.Same z i) :
+    x.Same z i := ⟨h.1.trans g.1,h.2.trans g.2⟩
+
+theorem Same.select {x y : Disk P A V S} {i : P} (h : x.Same y i) (s : S) :
+    x.select i s ↔ y.select i s := by simp only [Disk.select,h.1,h.2]
+
+theorem fixed_away [DecidableEq P] [DecidableEq A] [DecidableEq S]
+    {T : Finset P} {x : Disk P A V S} {a : Place P S} (ha : a ∈ x.cuts T)
+    {i : P} {s : S} (h : x.box i = {s}) : (x.cut a).box i = {s} := by
+  apply (cut_away _).trans h
+  rintro rfl
+  have hc := (mem_cuts.mp ha).2.1
+  simp [h] at hc
+
+variable [Fintype P] [DecidableEq P] [DecidableEq A] [DecidableEq S] {x : Disk P A V S}
+
+theorem has_cut_dim {a : Disk.Place P S} (ha : a ∈ x.cuts univ) :
+    0 < x.dim univ := by have := Disk.dim_cut ha; omega
+
+theorem no_cuts (h : ¬ 0 < x.dim univ) : Disk.bd univ x = 0 := by
+  unfold Disk.bd
+  exact sum_eq_zero fun _ ha => (h (Disk.has_cut_dim ha)).elim
+
+end Disk
+
+end TruthMines.Core.Distributed.ExecutionCells.Space

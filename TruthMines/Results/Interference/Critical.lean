@@ -19,9 +19,9 @@ participant per nonempty compatible batch suffices for r = 1.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells.Space (sum_eval)
 
-open SetAgreement (Box unitTerm)
+open TruthMines.Core.Distributed.ExecutionCells (Box unitTerm)
 open Cell
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [Fintype D] [DecidableEq U]
@@ -48,7 +48,7 @@ theorem carrier_bound [LinearOrder D] [Nonempty D] (hs : M.Safe k)
     refine ⟨hb.1,card,fun d hd' => ?_⟩
     obtain ⟨i,hid⟩ := valid d hd'
     exact ⟨i,hid ▸ ha.sub i (hi i)⟩
-  apply SetAgreement.BoxLabeling.bound (g := out)
+  apply TruthMines.Core.Distributed.ExecutionCells.BoxLabeling.bound (g := out)
   refine ⟨supp,?_⟩
   intro B O full size
   have hb : ok B := ⟨full,size⟩
@@ -60,7 +60,7 @@ theorem carrier_bound [LinearOrder D] [Nonempty D] (hs : M.Safe k)
     · subst O
       simpa [f,unitTerm,aug] using augEq
     rw [show unitTerm B.dim O = 0 by simp [unitTerm,hr]]
-    exact test_zero sub (fun _ _ => by simp [unitTerm,hr])
+    exact On.eval_zero sub _ (fun _ _ => by simp [unitTerm,hr])
   unfold f at unit
   rw [eq,read_bd sub O,unit,bd,← Box.to_boxFaces (fun C => out C O) (fun _ e => (supp e).1)]
   refine congrArg (unitTerm B.dim O + ·) ?_

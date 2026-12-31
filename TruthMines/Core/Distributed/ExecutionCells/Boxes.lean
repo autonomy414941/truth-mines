@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Split
+public import TruthMines.Core.Distributed.ExecutionCells.Diagonal
 
 /-!
 # An obstruction with all processes present
@@ -19,7 +19,7 @@ then counting the coefficient of a simplex on this diagonal.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement
+namespace TruthMines.Core.Distributed.ExecutionCells
 
 open Finset Function
 
@@ -252,4 +252,4 @@ theorem bound {g : Box P D â†’ Chain D} (h : BoxLabeling k g) : Fintype.card D â
 
 end BoxLabeling
 
-end TruthMines.Results.SetAgreement
+end TruthMines.Core.Distributed.ExecutionCells

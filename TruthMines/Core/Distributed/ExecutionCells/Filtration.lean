@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Space.Chains
+public import TruthMines.Core.Distributed.ExecutionCells.Chains
 
 /-!
 # Removing one level at a time
@@ -13,7 +13,7 @@ lower levels.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Space
+namespace TruthMines.Core.Distributed.ExecutionCells.Space
 
 open Finset
 
@@ -165,4 +165,4 @@ theorem pieces (rank : X → ℕ)
 
 end Move
 
-end TruthMines.Results.SetAgreement.Space
+end TruthMines.Core.Distributed.ExecutionCells.Space

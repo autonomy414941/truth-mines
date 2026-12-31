@@ -14,6 +14,8 @@ exterior cut. Those extra boundary terms therefore cancel.
 
 namespace TruthMines.Results.SetAgreement.Space
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 theorem On.over_sum {X Y I : Type} {P : X → Prop} {z : Ch X}
@@ -97,7 +99,7 @@ theorem Law.pad_boundary (l : Law W M H x.core) (h : Context W B M x) (g : B.Goo
       bind (extend x z) (Disk.bd B.team) =
         bind (Disk.bd x.crew z) (extend x) + ∑ a ∈ x.disk.cuts U, G a z := by
     unfold extend
-    rw [pt_bind,Disk.bd_graft g (h.graft g hz.1) h.sub h.idle]
+    rw [pt_bind,RegisterDisk.bd_graft g (h.graft g hz.1) h.sub h.idle]
     congr 1
     refine sum_congr rfl fun a ha => ?_
     have hn := (mem_sdiff.mp (Disk.mem_cuts.mp ha).1).2

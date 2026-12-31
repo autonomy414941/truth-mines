@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Parity
+public import TruthMines.Core.Distributed.ExecutionCells.Parity
 public import Mathlib.Data.Finset.Max
 
 /-!
@@ -14,7 +14,7 @@ smaller set. Deletions of v telescope, leaving only empty end faces.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Split
+namespace TruthMines.Core.Distributed.ExecutionCells.Split
 
 open Finset
 
@@ -112,4 +112,4 @@ theorem boundary (U : Finset D) (hl : f ∅ U = 0) (hr : f U ∅ = 0) :
     rintro ⟨a,b⟩ h
     exact mem_sigma.mpr (flip (mem_sigma.mp h).1 (mem_sigma.mp h).2)
 
-end TruthMines.Results.SetAgreement.Split
+end TruthMines.Core.Distributed.ExecutionCells.Split

@@ -16,35 +16,23 @@ gives the *augmented* boundary relation used in the diagonal argument.
 
 namespace TruthMines.Results.SetAgreement.Space
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset
 
 variable {P A V S D : Type} [Fintype P] [Fintype A] [DecidableEq P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Protocol P A V S D} {B : Box P D} {k : ℕ}
 
-private theorem zero_test {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
-    (f : Test X) (e : ∀ x, Q x → f x = 0) : z f = 0 := by
-  induction h with
-  | zero => rfl
-  | atom hx => exact e _ hx
-  | add _ _ h g => rw [Pi.add_apply, h, g, zero_add]
-
-def aug (R : Finset D) (x : Disk P A V S) := unitTerm (x.dim univ) R
-
-omit [Fintype A] in
-theorem aug_bd (R : Finset D) (x : Disk P A V S) : Disk.bd univ x (aug R) = 0 := by
-  simp only [Disk.bd,sum_eval,pt,aug]
-  exact Box.cuts_unit x.box R
-
 theorem Regular.Correction.aug_result {g : Regular M} {H : MapChain P A V S D}
     (h : g.Correction H B) (ih : ∀ a ∈ Box.cuts B, g.Correction H (Box.cut B a))
     (R : Finset D) : g.result H B (aug R) = unitTerm (Box.dim B) R := by
   have he : sides H B (aug R) = 0 := by
     rw [sides, sum_eval]
-    exact sum_eq_zero fun a ha => zero_test (ih a ha).positive _ fun _ hx =>
+    exact sum_eq_zero fun a ha => On.eval_zero (ih a ha).positive _ fun _ hx =>
       by simp [aug,unitTerm,ne_of_gt hx]
   have hw : bind (H B) (Disk.bd univ) (aug R) = 0 :=
-    zero_test h.level _ fun x _ => aug_bd R x
+    On.eval_zero h.level _ fun x _ => aug_bd R x
   rw [result,rim, Pi.add_apply, Pi.add_apply, he, hw, add_zero, add_zero, pt, aug, g.dim]
 
 noncomputable def decode (M : Protocol P A V S D) (z : Ch (Disk P A V S)) : Chain D :=
@@ -54,7 +42,7 @@ theorem decode_support [Nonempty S] (g : Regular M) (hs : M.Safe k)
     {z : Ch (Disk P A V S)} (h : On (OutputCell M B) z) {O : Finset D}
     (hne : decode M z O ≠ 0) : O.card ≤ k ∧ ∀ d ∈ O, ∃ i, d ∈ B i := by
   by_contra hn
-  refine hne (zero_test h _ fun x hx => ?_)
+  refine hne (On.eval_zero h _ fun x hx => ?_)
   by_contra he
   obtain ⟨y,hy,_,hd⟩ := labels_support g hx.2 he B hx.1
   exact hn (hy.safe hs O hd)
