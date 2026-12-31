@@ -53,7 +53,7 @@ theorem orbD_logAxial {p:OrbitPlane}(hp:p∈Exterior)(j:OrbitSlot):
   exact sineExp_ratio F.a_smooth 1 j (p:=p)
     (Real.sin_pos_of_pos_of_lt_pi hp.2.1 hp.2.2).ne'
 
-private theorem twist_rates (J:ℝ)(p:OrbitPlane):
+theorem twist_rates (J:ℝ)(p:OrbitPlane):
     orbD 0 (F.twist J) p=(Real.sin p.2)^4*orbD 0 F.W p ∧
     orbD 1 (F.twist J) p=(Real.sin p.2)^3*twistRegularPolar J F.W p:=by
   have si:ContDiff ℝ ∞ (fun q:OrbitPlane=>Real.sin q.2):=sineCoord_smooth 1
@@ -70,7 +70,7 @@ private theorem twist_rates (J:ℝ)(p:OrbitPlane):
     norm_num
     ring
 
-private theorem rho_x (p:OrbitPlane):
+theorem rho_x (p:OrbitPlane):
     orbD 0 F.rho p=Real.sin p.2*orbD 0 F.H p:=by
   unfold rho
   have si:ContDiff ℝ ∞ (fun q:OrbitPlane=>Real.sin q.2):=sineCoord_smooth 1
@@ -90,7 +90,7 @@ private theorem H_y (p:OrbitPlane):orbD 1 F.H p=F.H p*orbD 1 F.r p:=by
   simp
   ring
 
-private theorem rho_xy (p:OrbitPlane):
+theorem rho_xy (p:OrbitPlane):
     orbD 0 (orbD 1 F.rho) p=Real.cos p.2*orbD 0 F.H p+
       Real.sin p.2*orbD 0 (orbD 1 F.H) p:=by
   have si:ContDiff ℝ ∞ (fun q:OrbitPlane=>Real.sin q.2):=sineCoord_smooth 1
