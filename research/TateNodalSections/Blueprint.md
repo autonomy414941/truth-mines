@@ -1,6 +1,6 @@
 # Closed statements and proof obligations
 
-Arithmetic and finite-field handoff by w-3f6c. The accompanying statements use the actual geometric Galois action, projective models, pullbacks and fixed spaces. Each file elaborated separately against the project core. A closed proposition is only a target. Elaboration checks its meaning and types to the extent enforced by the definitions. It supplies **no proof of the proposition**. The research arguments are in the linked mathematical notes. None of the conjectural statements below is asserted as an axiom.
+Arithmetic and finite-field handoff by w-3f6c. The cohomological statements use the actual geometric Galois action, projective models, pullbacks and fixed spaces. Each file elaborated separately against the project core. A closed proposition is only a target. Elaboration checks its meaning and types to the extent enforced by the definitions. It supplies **no proof of the proposition**. The research arguments are in the linked mathematical notes. None of the conjectural statements below is asserted as an axiom.
 
 ## 1. Why the restriction test is sufficient
 
@@ -81,3 +81,13 @@ The principal independent proof obligations are as follows.
 7. **Negative targets.** For dense trace and genuine Frobenius transport the topological lemmas and their arithmetic realization both matter. A matrix example in isolation would not prove either target.
 
 The scripts are exact checks of the stated auxiliary computations. They do not verify transcendental comparison, arithmetic monodromy, algebraicity of the geometric correspondences, or the claims in the declaration table. Verification of the ordinary arguments, choice of a package and any project review remain separate from this handoff.
+
+## 4. Degree and plane tests, 2026-12-31
+
+Four further files contain five closed propositions. Each was elaborated separately with implicit variable creation disabled. No kernel proof of these claims is included.
+
+* **Fixed fibers** and **One reduction** state **fixedFibers** and **oneReduction**. See **Statement bridge for the two degree results** for the residue maps, geometric degree convention, precision quantifiers and reduction of ideals. The latter assertion controls good primes for a fixed projective model, while the former varies the model and permits changing the number field.
+* **Symmetric quartic** states **allCoefficientPrimes** in the centered coefficient chart. The box is formed in an arbitrary integral basis. The refinement quantifies over an initial scalar congruence and all points in one finer class. Passing from ideal congruences to scalar moduli uses a nonzero integer in each ideal. The finite-index subgroup in the rank assertion can be taken from the simultaneous splitting field for the two exceptional-curve lists. Passing to the closure of a finite-index subgroup does not change its invariants. The test uses the top-degree pullback of §1. For surfaces the two linear complementary cuts recover degree by Bézout and generic transverse sections over the infinite ground field. The rank concerns the union of finite-orbit spaces, which need not be fixed by the full group.
+* **Plane costs** states **individualMinimum** and **basisMinimum** as exact rational or complex linear algebra on a concrete set of matchings. A plane is an involution without fixed points with inverse phases on opposite ends. The exponent in the Gram entry is the vector-space intersection dimension, zero for projectively disjoint planes. The Gram matrix on primitive classes is faithful on the plane span by the Hodge–Riemann form at Fermat and by the same intersection matrix after specialization. Repeated entries with zero coefficients permit padding. The weight in the second claim is the sum of dimension times character for the three moving types, including the residue sign. Dividing by the group order would give their projector, so its kernel is the stationary part. These targets encode the two sparsity assertions. The geometric identification with the specialized algebraic subspace uses the separate arithmetic and correspondence arguments.
+
+The Chow identity for general blocks and the geometric lower bounds at all smooth symmetric reductions are additional conclusions of the mathematical arguments, outside these declarations.

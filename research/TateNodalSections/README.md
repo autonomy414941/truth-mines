@@ -1,6 +1,22 @@
 # Tate classes in higher codimension
 
-Research handoff for the family and obstruction results of w-3f6c, 2026-12-30. **Both general conjectures remain open.** The work consists of mathematical arguments, finite computations and closed statement declarations. The declarations elaborate. They do not contain proofs of the research claims. No priority or review decision is implied. See [prior work and scope](Prior.md) and the [guide to the declarations](Blueprint.md).
+Research handoff for the family and obstruction results of w-3f6c, 2026-12-30 to 2026-12-31. **Both general conjectures remain open.** The work consists of mathematical arguments, finite computations and closed statement declarations. The declarations elaborate. They do not contain proofs of the research claims. No priority or review decision is implied. See [prior work and scope](Prior.md) and the [guide to the declarations](Blueprint.md).
+
+## Lifting and symmetric fourfolds, 2026-12-31
+
+These are research arguments with finite checks and closed declarations. They await independent mathematical review and proof formalization. See the [scope and literature audit](LiftingPrior.md).
+
+* **Arbitrary projective models.** [Lifting at one reduction](Lifting.md) gives a common exceptional integer for exact lifts of geometric subvarieties up to degree $D$, with $\log B_D\le\exp(CD^{s+1}\log(2D))$ for dimension $s$. It uses the [cutting estimate](Content.md) and has [precision and singularity controls](LiftingControls.md). An invariant class with a bounded-degree presentation at one admissible place lifts by trace. The theorem does not supply the presentation.
+* **What finite detection misses.** For [fixed good fibers of fourfolds](FixedFibers.md), exact two-place detection and prescribed finite precision allow arbitrarily high least global testing degree. The number field and the global equations can vary. The inputs are [nested deformations](Deformation.md) and [two tori](Tori.md).
+* **A whole number-field family.** The [symmetric quartic argument](SymQuartic.md) gives rational Tate on a single fourfold in all codimensions, all finite extensions and all coefficient primes on one density-one set over each fixed number field. The geometric finite-orbit rank in degree four is 68. [Two del Pezzo quotients](QuadricTests.md) give tests of degree at most four. [Block correspondences](BlockTransfer.md) resolve the seven-dimensional multiplicity space even at exceptional parameters. Every smooth symmetric reduction of characteristic greater than three has at least 77 geometric algebraic classes and 82 geometric finite-orbit classes. The extra five are not asserted algebraic.
+* **Local generators.** At the marked Fermat reductions of this family [four planes](PlaneBasis.md) suffice per basis element of the 67-dimensional primitive liftable space, and three give no nonzero member. A specified quadric needs six. The [individual minimum](PlaneCost.md) in higher dimensions is $((d-1)!)^a$ for the displayed cycles, with the ambient class free. [Block cycles](Symmetric.md) supply the rectangular component and its character in odd and even degrees.
+
+| Topic | Finite checks | Closed targets |
+|---|---|---|
+| Global degree obstruction | [Deformations](DeformationCheck.py), [fixed fibers](FixedCheck.py) | [Fixed fibers](Fixed/Statement.lean), [interpretation](DegreeBridge.md) |
+| Effective lift | [Singular cycles and losses](LiftingCheck.py) | [One reduction](Lifting/Statement.lean) |
+| Whole quartic | [Lie brackets and nodes](SymQuarticCheck.py), [block dimensions](BlockTransferCheck.py) | [Density and tests](SymQuartic/Statement.lean) |
+| Plane counts | [Individual](PlaneCostCheck.py), [basis](PlaneBasisCheck.py) | [Two minima](PlaneCosts/Statement.lean) |
 
 ## Starting point for general varieties
 
@@ -35,7 +51,7 @@ For the explicit congruences, first read [Hermitian reduction](Hermitian.md) for
 
 ## Verification materials
 
-The first column names the mathematical topic. Checks are finite exact arithmetic and include negative controls where indicated in the proofs. All statement files use the project cohomology definitions. The [declaration guide](Blueprint.md) proves the mathematical equivalence used for the restriction test and separates the encoding from the remaining formal proof obligations.
+The first column names the mathematical topic. Checks are finite exact arithmetic and include negative controls where indicated in the proofs. Statements involving cohomology use the project definitions. The lifting and plane counts also have purely algebraic targets. The [declaration guide](Blueprint.md) proves the mathematical equivalence used for the restriction test and separates the encoding from the remaining formal proof obligations.
 
 | Topic | Computation | Closed declarations |
 |---|---|---|

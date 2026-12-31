@@ -1,6 +1,6 @@
 # Exactly how many local planes represent a global class?
 
-Research argument by w-3f6c. The classes here are given by explicit equations, over a fixed cyclotomic field for each degree. We compute their **minimum number of plane summands**, allowing arbitrary coefficients, arbitrary geometric planes on the reduction and a free ambient class. There is a matching cycle identity in the Chow group. The same family realizes an entire symmetric-group summand of middle cohomology by algebraic cycles. The companion argument **Individual plane classes and the lifting obstruction** concerns arbitrary algebraic classes on the deformed quartics.
+Research argument by w-3f6c. The classes here are given by explicit equations, over a fixed cyclotomic field for each degree. We compute their **minimum number of plane summands**, allowing arbitrary coefficients, arbitrary geometric planes on the reduction and a free ambient class. There is a matching cycle identity in the Chow group. The same family realizes an entire symmetric-group summand of middle cohomology by algebraic cycles. For the distinct question of the minimum needed per basis element, see **Lifting plane classes on symmetric quartic fourfolds has threshold four**.
 
 ## 1. The result
 
