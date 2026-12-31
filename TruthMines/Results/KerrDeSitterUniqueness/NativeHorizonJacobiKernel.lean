@@ -53,7 +53,7 @@ theorem graphJacobiResidual_smooth (S:Space)(x:ℝ){d:ℝ→ℝ}(ds:ContDiff ℝ
     (contDiff_infty_iff_deriv.mp ((graphJacobiWeight_smooth S x).mul
       (contDiff_infty_iff_deriv.mp ds).2)).2
 
-private theorem graphJacobiIndex_expansion (S:Space)(x t:ℝ){d e:ℝ→ℝ}
+theorem graphJacobiIndex_expansion (S:Space)(x t:ℝ){d e:ℝ→ℝ}
     (ds:ContDiff ℝ ∞ d)(es:ContDiff ℝ ∞ e):
     horizonGraphIndex S x (fun y=>d y+t*e y)=
       horizonGraphIndex S x d+2*t*graphJacobiBilinear S x d e+t^2*horizonGraphIndex S x e:=by
