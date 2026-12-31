@@ -3,14 +3,14 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalDecomposition
 
-/-! The result-specific Möbius product and reduced global count decomposition. -/
+/-! The finite-place Möbius product and reduced global count decomposition. -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function
 open scoped BigOperators Classical Polynomial
 open TruthMines.Core.NumberTheory.Arith
@@ -222,4 +222,4 @@ theorem globalReducedIdealCoeff_eq_prod (n : ℕ) (a : Fin (n - 1) → 𝓞 K)
       rw [localMoebius_sum]
       cases h : e v <;> rfl
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

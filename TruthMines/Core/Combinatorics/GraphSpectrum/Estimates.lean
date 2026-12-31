@@ -17,7 +17,7 @@ needed to remove the polynomial loss in the number of blocks.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 private theorem half {a b s : ℕ} (p : 0 < b) (h : b ≤ a) (hs : (a : ℝ) / b ≤ s) :
     2 * (a-b)^s ≤ a^s := by
@@ -98,4 +98,4 @@ theorem strip_linear {x y : ℝ} (m : ℕ) (hy : 0 < y)
   have big := mul_lt_mul_of_pos_left hr' (by linarith : 0 < (r : ℝ))
   nlinarith
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

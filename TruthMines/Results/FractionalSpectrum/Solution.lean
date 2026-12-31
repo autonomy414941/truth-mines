@@ -24,7 +24,7 @@ open Finset Matrix
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
-open TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.LexicographicSpectrum
 open TruthMines.Results.LexicographicSpectrum.FiniteGraphs
 
 private theorem reverse_map (d : ℕ) : (target d).Maps (source d) := by

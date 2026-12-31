@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Palette
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Palette
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.FieldSimp
 
@@ -16,7 +16,7 @@ arbitrary palette on the OR product and use a row of minimum size.
 open Finset Function
 open scoped Classical
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {G H : Graph}
 
@@ -139,4 +139,4 @@ theorem finite_spectral : Spectral Graph.Small frac where
       exact (P.prod Q).bound.trans_eq (P.prod_cost Q)
     · exact le_frac (g.prod h) (Palette.mul_bound g h)
 
-end TruthMines.Results.GraphSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

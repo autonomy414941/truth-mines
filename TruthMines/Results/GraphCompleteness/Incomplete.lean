@@ -17,7 +17,7 @@ classes at distance zero does not change either metric assertion.
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness

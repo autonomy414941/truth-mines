@@ -16,7 +16,7 @@ Edges in all graphs stand for distinguishability.
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open Finset TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.LexicographicSpectrum
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 

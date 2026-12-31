@@ -16,7 +16,7 @@ open Finset Matrix
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 abbrev Input (d a n : ℕ) := Fin a × Word (X d) n
 abbrev Output (d b n : ℕ) := Fin b × Word (Y d) n

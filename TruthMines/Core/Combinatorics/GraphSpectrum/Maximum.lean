@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Operations
-public import TruthMines.Results.GraphSpectrum.Powers
-public import TruthMines.Results.GraphSpectrum.Estimates
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Operations
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Estimates
 import Mathlib.Data.Finset.Powerset
 
 /-!
@@ -18,7 +18,7 @@ de Boer, Buys and Zuiddam (arXiv:2404.16763).
 open Finset
 open scoped Classical
 
-namespace TruthMines.Results.GraphSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {G : Graph} {f : Graph → ℝ}
 
@@ -80,4 +80,14 @@ theorem upper_frac_eq (g : G.Eligible) : upper frac G = frac G := by
   obtain ⟨T, t, p, ht⟩ := Q.finite_target
   exact (finite_spectral.upper_le t p).trans ht
 
-end TruthMines.Results.GraphSpectrum
+/-- The finite-target extension of fractional colouring is a single greatest
+spectral point, simultaneously on every eligible graph. -/
+theorem spectrum_maximum : Spectral Graph.Eligible (upper frac) ∧
+    ∀ G : Graph, G.Eligible → upper frac G = frac G ∧
+      IsGreatest (values G) (upper frac G) := by
+  have spec := finite_spectral.upper_spectral
+  refine ⟨spec, fun G g => ⟨upper_frac_eq g, ⟨upper frac, spec, rfl⟩, ?_⟩⟩
+  rintro _ ⟨F, hF, rfl⟩
+  exact (finite_spectral.upper_adjunction F hF).mpr (fun _ s => hF.finite.le_frac s) G g
+
+end TruthMines.Core.Combinatorics.GraphSpectrum

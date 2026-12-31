@@ -1,21 +1,22 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIdealZeta
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeEulerProduct
 public import TruthMines.Core.Analysis.FinsuppEuler
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
+open TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology
@@ -166,4 +167,4 @@ theorem globalSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     idealExponents_from, ideal_weight_eq_prod, ← Finset.prod_mul_distrib]
   rfl
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

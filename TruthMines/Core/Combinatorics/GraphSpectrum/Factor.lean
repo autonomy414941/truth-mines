@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Basic
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Basic
 import Mathlib.Basic.Finite.Set
 
 /-!
@@ -15,21 +15,17 @@ required, without any commuting diagram.
 
 open scoped Classical
 
-namespace TruthMines.Results.GraphSpectrum.Graph
+namespace TruthMines.Core.Combinatorics.GraphSpectrum.Graph
 
 variable {G H A B C : Graph}
-
-private def imageGraph (C : Graph) (s : Set C.V) : Graph :=
-  ⟨s, ⟨fun x y => C.D.Adj x.1 y.1, ⟨fun _ _ h => C.D.symm.symm _ _ h⟩,
-    ⟨fun x => C.D.loopless.irrefl x.1⟩⟩⟩
 
 theorem join_factor (c : C.Small) (p : (G.join H).Maps C) :
     ∃ A B : Graph, A.Small ∧ B.Small ∧ G.Maps A ∧ H.Maps B ∧ (A.join B).Maps C := by
   obtain ⟨f, hf⟩ := p
   let L : G.V → C.V := fun x => f (.inl x)
   let R : H.V → C.V := fun y => f (.inr y)
-  let A := imageGraph C (Set.range L)
-  let B := imageGraph C (Set.range R)
+  let A := C.induced (Set.range L)
+  let B := C.induced (Set.range R)
   have : Finite C.V := c
   refine ⟨A, B, inferInstanceAs (Finite (Set.range L)),
     inferInstanceAs (Finite (Set.range R)),
@@ -99,4 +95,4 @@ theorem prod_factor (g : G.Eligible) (h : H.Eligible) (c : C.Small)
     · exact e.2 _ (ht u v).1 _ (ht u' v').1
     · exact e.2 _ (ht u v).2 _ (ht u' v').2
 
-end TruthMines.Results.GraphSpectrum.Graph
+end TruthMines.Core.Combinatorics.GraphSpectrum.Graph
