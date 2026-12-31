@@ -19,6 +19,7 @@ open Set Filter Finset MeasureTheory Matrix
 open scoped ContDiff Topology ENNReal
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open PreparedRadialFrame
 
 namespace HorizonShell4.AngularPartition.PreparedPiece
 variable {S:HorizonShell4} {p:S.AngularPartition} {Ω:ℝ} {g:MetricField} {i:Fin p.n}
@@ -70,7 +71,7 @@ theorem local_source_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let Zden:=fun z:E=>a z*w (z 1)*U z
   have hk:=A.bandRegion_compact T N
   have hkm:=hk.measurableSet
-  have ha:ContDiff ℝ ∞ a:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
+  have ha:ContDiff ℝ (↑(⊤ : ℕ∞)) a:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
   have hμcont:ContinuousOn μ K:=by
     apply ((p.chart i).chartSectionDensity_smooth hg.toGaussianNullVacuumData4).continuousOn.mono
     intro z hz
@@ -88,7 +89,7 @@ theorem local_source_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hDint:IntegrableOn Def K volume:=hDef.integrableOn_compact hk
   have hSint:IntegrableOn Src K volume:=A.sourceBand_integrable hε hgcont
   have hZint:IntegrableOn Zden K volume:=
-    ((ha.continuous.mul (hwc.comp (continuous_pi_apply (1:I)))).continuousOn.mul hucont).integrableOn_compact hk
+    ((ha.continuous.mul (hwc.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous))).continuousOn.mul hucont).integrableOn_compact hk
   have ha0(z:E):0≤a z:=(subsonicLogSlope_bounds (t:=z 1) hα hβ hε.le).1.le
   have hPD0(z:E):0≤PD z:=curvatureTestDensity_nonneg ha0 _ _
   have hSrc0(z:E):0≤Src z:=mul_nonneg (A.sourceBandWeight_nonneg _ _ _ _ _ _)

@@ -104,7 +104,7 @@ theorem partition_tail_lintegral_compare_of_component_energy {δ:ℝ} {Γ:E4→�
         (le_add_of_nonneg_left zero_le_one))
   let c₀:=ENNReal.ofReal (n*C₀)
   let D:=ENNReal.ofReal D₀
-  refine ⟨T,hT,(Fintype.card (Fin p.n):ℝ≥0∞)*c₀*D,by simp [c₀,D],?_⟩
+  refine ⟨T,hT,(Fintype.card (Fin p.n):ℝ≥0∞)*c₀*D,ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top,?_⟩
   intro T' hT' w hw hwp sgn hs
   let K:=fun i=>(A i).tailRegion T'
   let O:=fun i j=>(A i).overlapRegion (j:=j) T'
@@ -117,8 +117,8 @@ theorem partition_tail_lintegral_compare_of_component_energy {δ:ℝ} {Γ:E4→�
   have hKdom(i:Fin p.n):K i⊆(A i).P.logDomain Γ:=fun z hz=>
     (htail i z ⟨hz.1,hz.2.1,(hTi i |>.trans hT' |>.trans hz.2.2)⟩ sgn hs).1
   have hHC(i:Fin p.n):ContinuousOn (RealH i) (K i):=
-    (((hw.comp (continuous_pi_apply (1:I))).continuousOn.mul
-      (((A i).angularWeight_smooth Γ).continuousOn.mono (hKdom i)).pow 2).mul
+    (((hw.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous)).continuousOn.mul
+      ((((A i).angularWeight_smooth Γ).continuousOn.mono (hKdom i)).pow 2)).mul
         ((hEC i sgn hs).mono (hKdom i)))
   have hmap(i j:Fin p.n):MapsTo (F i j) (O i j) (K j):=
     ((A i).overlapRegion_maps (A j) hg T').mono_right ((A j).overlapRegion_subset T')

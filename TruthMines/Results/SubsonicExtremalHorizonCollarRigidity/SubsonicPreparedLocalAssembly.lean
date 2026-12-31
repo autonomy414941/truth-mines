@@ -22,6 +22,7 @@ open Set Filter Finset Matrix MeasureTheory
 open scoped ContDiff Topology ENNReal
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open PreparedRadialFrame
 open TruthMines.Core.Geometry.Lorentzian NormalChart4
 
 namespace HorizonShell4.AngularPartition.PreparedPiece
@@ -78,7 +79,7 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let V:=radialCylinder A.U A.R
   have hsub:V⊆c.spacetimeDomain:=A.sub.trans A.P.W_sub
   have htrans:∀ s:ℝ,∀ x:E,x∈A.U↔HorizonShell4.vTranslationFlow s x∈A.U:=by
-    intro s x;rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
+    intro s x;rw [congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
     exact A.time_invariant x s
   obtain ⟨Tᵣ,hTᵣ,hready'⟩:=hready
   obtain ⟨Tₕ,hTₕ,Lₕ,hLₕ,Cₕ,hCₕ,hdef'⟩:=hdef
@@ -123,7 +124,7 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     exact (hKready (embed4 0 y) (hKspBand (embed4 0 y) (by rwa [proj4_embed4])
       (by simpa using (show (0:ℝ)∈Icc (0:ℝ) (HorizonShell4.period Ω) from
         ⟨le_rfl,(HorizonShell4.period_pos hΩ).le⟩)))).2.1
-  have hphase:ContDiff ℝ ∞ (subsonicLogPhase α β ε):=by
+  have hphase:ContDiff ℝ (↑(⊤ : ℕ∞)) (subsonicLogPhase α β ε):=by
     unfold subsonicLogPhase
     exact (contDiff_const.mul Real.contDiff_exp).add (contDiff_const.mul
       ((contDiff_const.add (contDiff_const.mul Real.contDiff_exp)).log
@@ -161,17 +162,17 @@ theorem prepared_local_coupled_estimates {δ η:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have ho:=c.chartLogDomain_open hg.smooth_Γ A.R_pos A.open_U hsub
   have hM:=c.chartLogMetric_smooth hg A.R_pos A.open_U hsub htrans hs
   have hdet(z:E)(hz:z∈W):(M z).det≠0:=(c.chartLogMetric_det_neg hg A.R_pos hsub htrans hs hz).ne
-  have hμsm:ContDiffOn ℝ ∞ μ W:=(c.chartSectionDensity_smooth hg.toGaussianNullVacuumData4).mono
+  have hμsm:ContDiffOn ℝ (↑(⊤ : ℕ∞)) μ W:=(c.chartSectionDensity_smooth hg.toGaussianNullVacuumData4).mono
     (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
   have hQsm:=fun i j=>(c.chartLeadingAngularPrincipal_smooth hg i j).mono
     (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
   have hKsm:=fun j=>(c.chartLeadingDrift_smooth (contDiffOn_pi.mpr hg.smooth_k) j).mono
     (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have hal:ContDiff ℝ ∞ al:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
-  have hf:ContDiff ℝ ∞ f:=(cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth
+  have hal:ContDiff ℝ (↑(⊤ : ℕ∞)) al:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
+  have hf:ContDiff ℝ (↑(⊤ : ℕ∞)) f:=(cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth
   have hWave:ContinuousOn Wave K:=by
     refine continuousOn_finset_sum _ fun q _=>?_
-    have hws:ContDiffOn ℝ ∞ (fun y=>Real.exp (-f y)*us q y) W:=
+    have hws:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun y=>Real.exp (-f y)*us q y) W:=
       ((hf.neg.exp).mul (cylTestFn_property (us q)).smooth).contDiffOn
     have hi:=Coordinate.smooth_inv hM hdet 1 1
     have hpos(z:E)(hz:z∈W):0<(M z)⁻¹ 1 1:=

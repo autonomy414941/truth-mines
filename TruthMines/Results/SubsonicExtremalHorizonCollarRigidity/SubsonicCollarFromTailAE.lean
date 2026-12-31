@@ -35,7 +35,7 @@ theorem collar_time_zero_of_tail_ae {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   classical
   choose T₀ hT₀ hdom using fun i:Fin p.n=>(A i).tailRegion_logTail hg hΩ
   choose T₁ hT₁ C hC hcomp using fun i j:Fin p.n=>(A i).overlapRegion_energy_bound (A j) hg hΩ
-  let Tfin:=max (T+1) (∑ i:Fin p.n,T₀ i+∑ j:Fin p.n,T₁ i j)
+  let Tfin:=max (T+1) (∑ i:Fin p.n,(T₀ i+∑ j:Fin p.n,T₁ i j))
   have hTf:T+1≤Tfin:=le_max_left _ _
   have hTi(i:Fin p.n):T₀ i≤Tfin:=by
     refine (le_add_of_nonneg_right (Finset.sum_nonneg fun j _=>hT₁ i j)).trans ?_

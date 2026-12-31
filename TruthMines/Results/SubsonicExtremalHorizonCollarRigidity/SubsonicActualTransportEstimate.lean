@@ -20,6 +20,7 @@ open Set Filter Finset Matrix MeasureTheory
 open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open PreparedRadialFrame
 open TruthMines.Core.Geometry.Lorentzian
 
 theorem radialTransport_unweighted {P α β ε:ℝ} (hP:0<P) (hα:0≤α) (hβ:0<β) (hε:0≤ε)
@@ -53,7 +54,7 @@ theorem localizedTransport_pointwise {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     {sgn:ℝ} (hs:sgn=1∨sgn= -1) (α β ε:ℝ) (hε:0<ε)
     (T:ℝ) (N:ℕ) (ws:TransportedIndex→E→ℝ)
     (hw:∀ q,EqOn (ws q) (A.localizedVariation Γ sgn T N (subsonicLogPhase α β ε) q.toVariation) (A.P.logDomain Γ))
-    {z:E} (hz:z∈A.P.logDomain Γ) (ht:z∈A.tailRegion T) {C:ℝ} (hC:0≤C)
+    {z:E} (hz:z∈A.P.logDomain Γ) (ht:z∈A.tailRegion T) {C:ℝ} (_hC:0≤C)
     (hsource:A.P.logTransportSourceEnergy Γ sgn z≤C*A.P.logFieldEnergy Γ sgn z):
     let er:=Real.exp (subsonicLogPhase α β ε (z 1))
     let a:=subsonicLogSlope α β ε (z 1)
@@ -94,7 +95,7 @@ theorem localizedTransport_pointwise {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     _≤∑ q:TransportedIndex,2*er^2*(b^2*(v' q)^2+b'^2*(v q)^2):=
       Finset.sum_le_sum fun q _=>hterm q
     _=2*er^2*(b^2*(∑ q:TransportedIndex,(v' q)^2)+b'^2*(∑ q:TransportedIndex,(v q)^2)):=by
-      simp only [Finset.mul_sum,Finset.sum_add_distrib]
+      rw [←Finset.mul_sum,Finset.sum_add_distrib,←Finset.mul_sum,←Finset.mul_sum]
     _≤2*er^2*(b^2*(C*F)+b'^2*F):=
       mul_le_mul_of_nonneg_left
         (add_le_add (mul_le_mul_of_nonneg_left hv' (sq_nonneg b))

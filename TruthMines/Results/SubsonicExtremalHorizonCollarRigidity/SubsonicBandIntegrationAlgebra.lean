@@ -30,7 +30,7 @@ theorem cylIntegral_sum_band {ι:Type*} [Fintype ι] {T N:ℝ} (F:ι→E→ℝ)
     (∑ q:ι,cylIntegral (HorizonShell4.period Ω) (F q))=
       ∫ z in A.bandRegion T N,∑ q:ι,F q z:=by
   simp_rw [A.cylIntegral_eq_band (hF _) (hz _)]
-  rw [integral_finset_sum _ (fun q _=>(hF q).integrableOn_compact (A.bandRegion_compact T N))]
+  rw [integral_finsetSum _ (fun q _=>(hF q).integrableOn_compact (A.bandRegion_compact T N))]
 
 def radialBoundarySet (T N:ℝ):Set E:={z:E|z 1∈Icc T (T+1)∪Icc (N-1) N}
 
@@ -87,17 +87,16 @@ theorem boundaryIntegral_le_two_annuli {T N:ℝ} (hN:T+1≤N-1) {F:E→ℝ}
   have hi:IntegrableOn F (A.bandRegion T N) volume:=hF.integrableOn_compact (A.bandRegion_compact T N)
   have hiL:Integrable (L.indicator F) (volume.restrict (A.bandRegion T N)):=by
     apply IntegrableOn.integrable_indicator _ hL
-    exact hi.mono_measure Measure.restrict_le_self
+    exact Integrable.integrableOn hi
   have hiU:Integrable (U.indicator F) (volume.restrict (A.bandRegion T N)):=by
     apply IntegrableOn.integrable_indicator _ hU
-    exact hi.mono_measure Measure.restrict_le_self
+    exact Integrable.integrableOn hi
   have hmon:∀ᵐ z∂volume.restrict (A.bandRegion T N),
       boundaryIndicator T N z*F z≤L.indicator F z+U.indicator F z:=by
     filter_upwards [ae_restrict_mem (μ:=volume) hB] with z hz
     have hzF:=hpos z hz
     by_cases hl:z∈L <;> by_cases hu:z∈U
     · by_cases h:z∈radialBoundarySet T N <;> simp [boundaryIndicator,hl,hu,h,hzF]
-      linarith
     · by_cases h:z∈radialBoundarySet T N <;> simp [boundaryIndicator,hl,hu,h,hzF]
     · by_cases h:z∈radialBoundarySet T N <;> simp [boundaryIndicator,hl,hu,h,hzF]
     · have h:z∉radialBoundarySet T N:=by
@@ -107,6 +106,8 @@ theorem boundaryIntegral_le_two_annuli {T N:ℝ} (hN:T+1≤N-1) {F:E→ℝ}
         · exact hu h
       simp [boundaryIndicator,hl,hu,h]
   have h:=integral_mono_ae (A.boundaryIndicator_mul_integrable hF) (hiL.add hiU) hmon
+  change (∫ z in A.bandRegion T N,boundaryIndicator T N z*F z)≤
+    (∫ z in A.bandRegion T N,L.indicator F z+U.indicator F z) at h
   rw [integral_add hiL hiU,integral_indicator hL,integral_indicator hU,
     Measure.restrict_restrict hL,Measure.restrict_restrict hU,inter_comm L,inter_comm U,
     hLeq,hUeq] at h

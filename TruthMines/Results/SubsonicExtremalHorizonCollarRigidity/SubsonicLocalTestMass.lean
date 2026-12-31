@@ -22,6 +22,7 @@ open Set Filter Finset MeasureTheory
 open scoped ContDiff Topology ENNReal
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open PreparedRadialFrame
 
 def curvatureTestDensity (a:E→ℝ) (us:CurvatureIndex→E→ℝ) (z:E):ℝ:=
   a z*(∑ q:CurvatureIndex,((∑ j:I,(cylScaledPartial j (us q) z)^2)+(a z)^2*(us q z)^2))
@@ -33,17 +34,17 @@ lemma curvatureTestDensity_nonneg {a:E→ℝ} (ha:∀ z,0≤a z) (us:CurvatureIn
     0≤curvatureTestDensity a us z:=mul_nonneg (ha _) (Finset.sum_nonneg fun _ _=>
       add_nonneg (Finset.sum_nonneg fun _ _=>sq_nonneg _) (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
 
-lemma curvatureTestDensity_smooth {a:E→ℝ} (ha:ContDiff ℝ ∞ a) {us:CurvatureIndex→E→ℝ}
-    (hu:∀ q,ContDiff ℝ ∞ (us q)):
-    ContDiff ℝ ∞ (curvatureTestDensity a us):=by
+lemma curvatureTestDensity_smooth {a:E→ℝ} (ha:ContDiff ℝ (↑(⊤ : ℕ∞)) a) {us:CurvatureIndex→E→ℝ}
+    (hu:∀ q,ContDiff ℝ (↑(⊤ : ℕ∞)) (us q)):
+    ContDiff ℝ (↑(⊤ : ℕ∞)) (curvatureTestDensity a us):=by
   unfold curvatureTestDensity cylScaledPartial
   exact ha.mul (ContDiff.sum fun q _=>(ContDiff.sum fun j _=>
     ((cylScale_smooth j).mul (contDiffOn_univ.mp (D_smooth isOpen_univ (hu q).contDiffOn j))).pow 2).add
       ((ha.pow 2).mul ((hu q).pow 2)))
 
-lemma transportTestDensity_smooth {a:E→ℝ} (ha:ContDiff ℝ ∞ a) {ws:TransportedIndex→E→ℝ}
-    (hw:∀ q,ContDiff ℝ ∞ (ws q)):
-    ContDiff ℝ ∞ (transportTestDensity a ws):=by
+lemma transportTestDensity_smooth {a:E→ℝ} (ha:ContDiff ℝ (↑(⊤ : ℕ∞)) a) {ws:TransportedIndex→E→ℝ}
+    (hw:∀ q,ContDiff ℝ (↑(⊤ : ℕ∞)) (ws q)):
+    ContDiff ℝ (↑(⊤ : ℕ∞)) (transportTestDensity a ws):=by
   unfold transportTestDensity
   exact ContDiff.sum fun q _=>((contDiffOn_univ.mp (D_smooth isOpen_univ (hw q).contDiffOn 1)).sub
     (ha.mul (hw q))).pow 2
@@ -61,7 +62,7 @@ theorem transportTest_band_mass {α β ε T:ℝ} {N:ℕ}
       ∫ z in A.bandRegion T N,transportTestDensity a (fun q=>ws q) z:=by
   intro a
   let P:=HorizonShell4.period Ω
-  have ha:ContDiff ℝ ∞ a:=(cylLogSlope_coeff (P:=P) (α:=α) (β:=β) hε.le).smooth
+  have ha:ContDiff ℝ (↑(⊤ : ℕ∞)) a:=(cylLogSlope_coeff (P:=P) (α:=α) (β:=β) hε.le).smooth
   let F:=fun q:TransportedIndex=>fun z:E=>(a z)^2*(ws q z)^2
   let G:=fun q:TransportedIndex=>fun z:E=>(D 1 (ws q) z-a z*ws q z)^2
   have hF(q:TransportedIndex):ContinuousOn (F q) (A.bandRegion T N):=
@@ -116,7 +117,7 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let U:=A.P.logCurvatureEnergy Γ sgn
   let Ssrc:=fun z:E=>A.sourceBandWeight α β ε T N z*U z
   have hL0:0<L:=by linarith
-  have ha:ContDiff ℝ ∞ a:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
+  have ha:ContDiff ℝ (↑(⊤ : ℕ∞)) a:=(cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth
   have ha0(z:E):0≤a z:=(subsonicLogSlope_bounds (t:=z 1) hα hβ hε.le).1.le
   have haL(z:E)(hz:z∈K):L≤a z:=hfloor z hz
   have hwc:Continuous w:=(cutoffPhaseWeight_smooth α β ε T N hε).continuous
@@ -127,10 +128,10 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (A.logFieldEnergy_continuousOn hg hΩ hs).mono hdom
   have hχcont:ContinuousOn A.angularWeight K:=((A.angularWeight_smooth Γ).continuousOn.mono hdom)
   have hPD:Continuous PD:=(curvatureTestDensity_smooth ha (fun q=>(cylTestFn_property (us q)).smooth)).continuous
-  have hM0:Continuous M0:=continuous_finset_sum _ fun q _=>(cylTestFn_property (us q)).smooth.continuous.pow 2
-  have hW0:Continuous W0:=continuous_finset_sum _ fun q _=>(cylTestFn_property (ws q)).smooth.continuous.pow 2
-  have hU0:Continuous U0:=continuous_finset_sum _ fun q _=>
-    (continuous_finset_sum _ fun j _=>((cylScale_smooth j).mul
+  have hM0:Continuous M0:=continuous_finsetSum _ fun q _=>(cylTestFn_property (us q)).smooth.continuous.pow 2
+  have hW0:Continuous W0:=continuous_finsetSum _ fun q _=>(cylTestFn_property (ws q)).smooth.continuous.pow 2
+  have hU0:Continuous U0:=continuous_finsetSum _ fun q _=>
+    (continuous_finsetSum _ fun j _=>((cylScale_smooth j).mul
       (contDiffOn_univ.mp (D_smooth isOpen_univ (cylTestFn_property (us q)).smooth.contDiffOn j))).continuous.pow 2).add
         ((ha.continuous.pow 2).mul ((cylTestFn_property (us q)).smooth.continuous.pow 2))
   have hWD:Continuous WD:=(ha.continuous.pow 2).mul hW0
@@ -140,7 +141,7 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hW0int:IntegrableOn W0 K volume:=hW0.continuousOn.integrableOn_compact hkc
   have hM0int:IntegrableOn M0 K volume:=hM0.continuousOn.integrableOn_compact hkc
   have hEχint:IntegrableOn Eχ K volume:=
-    (((hwc.comp (continuous_pi_apply (1:I))).continuousOn).mul ((hχcont.pow 2).mul hGcont)).integrableOn_compact hkc
+    (((hwc.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous)).continuousOn).mul ((hχcont.pow 2).mul hGcont)).integrableOn_compact hkc
   have hSsrcint:IntegrableOn Ssrc K volume:=A.sourceBand_integrable hε hUcont
   have hPnonneg:∀ z,0≤PD z:=curvatureTestDensity_nonneg ha0 _
   have hU0n(z:E):0≤U0 z:=Finset.sum_nonneg fun _ _=>add_nonneg
@@ -150,19 +151,21 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have h:=A.transportTest_band_mass (HorizonShell4.period_pos hΩ) hα hβ hε ws hwz
     simpa only [WD,W0,Finset.mul_sum] using h
   have hU0bound:(∫ z in K,U0 z)≤P/L:=by
-    rw [←integral_const_mul]
-    refine integral_mono_ae hU0int (hPDint.const_mul _) ?_
+    apply (le_div_iff₀ hL0).2
+    change (∫ z in K,U0 z)*L≤∫ z in K,PD z
+    rw [mul_comm,←integral_const_mul]
+    refine integral_mono_ae (hU0int.const_mul _) hPDint ?_
     filter_upwards [ae_restrict_mem (μ:=volume) hkm] with z hz
     rw [hePD]
-    exact (le_div_iff₀ hL0).2 (by nlinarith only [mul_le_mul_of_nonneg_right (haL z hz) (hU0n z)])
+    exact mul_le_mul_of_nonneg_right (haL z hz) (hU0n z)
   have hW0bound:(∫ z in K,W0 z)≤Q/L^2:=by
     have h0:(∫ z in K,W0 z)≤(∫ z in K,WD z)/L^2:=by
-      rw [←integral_const_mul]
-      apply integral_mono_ae hW0int (hWDint.const_mul _)
+      apply (le_div_iff₀ (sq_pos_of_pos hL0)).2
+      rw [mul_comm,←integral_const_mul]
+      apply integral_mono_ae (hW0int.const_mul _) hWDint
       filter_upwards [ae_restrict_mem (μ:=volume) hkm] with z hz
-      have hsq:=pow_le_pow_left₀ hL0.le (haL z hz) 2
-      exact (le_div_iff₀ (sq_pos_of_pos hL0)).mpr
-        (by unfold WD;rw [mul_comm];exact mul_le_mul_of_nonneg_right hsq (Finset.sum_nonneg fun _ _=>sq_nonneg _))
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hL0.le (haL z hz) 2)
+        (Finset.sum_nonneg fun _ _=>sq_nonneg _)
     exact h0.trans (div_le_div_of_nonneg_right hmass (sq_nonneg L))
   have hSsrc:(∫ z in K,Ssrc z)≤A.curvatureTailMass Γ sgn T w+A.tailBoundaryEnergy Γ sgn α β ε T N:=
     A.sourceBand_integral_bound hg hΩ hs hε hN hdom hUcont
@@ -179,8 +182,13 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       15*B*(A.curvatureTailMass Γ sgn T w+A.tailBoundaryEnergy Γ sgn α β ε T N):=by
     have h:=integral_mono_ae hEχint ((hU0int.const_mul 16).add hW0int |>.add (hSsrcint.const_mul (15*B)))
       ((ae_restrict_mem (μ:=volume) hkm).mono (fun z hz=>hpoint z hz))
-    rw [integral_add ((hU0int.const_mul 16).add hW0int) (hSsrcint.const_mul (15*B)),
-      integral_add (hU0int.const_mul 16) hW0int,integral_const_mul,integral_const_mul] at h
+    change (∫ z in K,Eχ z)≤∫ z in K,(16*U0 z+W0 z)+15*B*Ssrc z at h
+    have hsplit:(∫ z in K,(16*U0 z+W0 z)+15*B*Ssrc z)=
+        (∫ z in K,16*U0 z+W0 z)+(∫ z in K,15*B*Ssrc z):=
+      integral_add ((hU0int.const_mul 16).add hW0int) (hSsrcint.const_mul (15*B))
+    have hsplit':(∫ z in K,16*U0 z+W0 z)=
+        (∫ z in K,16*U0 z)+(∫ z in K,W0 z):=integral_add (hU0int.const_mul 16) hW0int
+    rw [hsplit,hsplit',integral_const_mul,integral_const_mul] at h
     exact h.trans (by
       have h₁:=mul_le_mul_of_nonneg_left hU0bound (by norm_num:0≤(16:ℝ))
       have h₂:=mul_le_mul_of_nonneg_left hSsrc (show 0≤15*B by positivity)
@@ -194,8 +202,10 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     unfold M0 U PreparedRadialFrame.logCurvatureEnergy
     simp_rw [he,Finset.mul_sum]
   have hM0bound:(∫ z in K,M0 z)≤P/L^3:=by
-    rw [←integral_const_mul]
-    refine integral_mono_ae hM0int (hPDint.const_mul _) ?_
+    apply (le_div_iff₀ (pow_pos hL0 3)).2
+    change (∫ z in K,M0 z)*L^3≤∫ z in K,PD z
+    rw [mul_comm,←integral_const_mul]
+    refine integral_mono_ae (hM0int.const_mul _) hPDint ?_
     filter_upwards [ae_restrict_mem (μ:=volume) hkm] with z hz
     have hm: a z^2*M0 z≤U0 z:=by
       unfold U0 M0;rw [Finset.mul_sum]
@@ -204,11 +214,12 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       rw [←mul_assoc,←pow_succ']
       exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hL0.le (haL z hz) 3)
         (Finset.sum_nonneg fun _ _=>sq_nonneg _)
-    exact (le_div_iff₀ (pow_pos hL0 3)).mpr
-      (by rw [mul_comm];exact h₁.trans (mul_le_mul_of_nonneg_left hm (ha0 z)))
+    exact h₁.trans (mul_le_mul_of_nonneg_left hm (ha0 z))
   have hMa: (∫ z in K,a z*M0 z)≤P/L^2:=by
-    rw [←integral_const_mul]
-    refine integral_mono_ae ((ha.continuous.mul hM0).continuousOn.integrableOn_compact hkc) (hPDint.const_mul _) ?_
+    apply (le_div_iff₀ (sq_pos_of_pos hL0)).2
+    change (∫ z in K,a z*M0 z)*L^2≤∫ z in K,PD z
+    rw [mul_comm,←integral_const_mul]
+    refine integral_mono_ae (((ha.continuous.mul hM0).continuousOn.integrableOn_compact hkc).const_mul _) hPDint ?_
     filter_upwards [ae_restrict_mem (μ:=volume) hkm] with z hz
     have hm: a z^2*M0 z≤U0 z:=by
       unfold U0 M0;rw [Finset.mul_sum]
@@ -218,19 +229,26 @@ theorem local_cutoff_mass_estimates {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
         (pow_le_pow_left₀ hL0.le (haL z hz) 2)
         (Finset.sum_nonneg fun _ _=>sq_nonneg _)) (ha0 z)
-    exact (le_div_iff₀ (sq_pos_of_pos hL0)).mpr
-      (by rw [mul_comm];exact h₁.trans (mul_le_mul_of_nonneg_left hm (ha0 z)))
+    exact h₁.trans (mul_le_mul_of_nonneg_left hm (ha0 z))
   refine ⟨?_,?_,?_⟩
   · unfold weightedFullTailMass
-    rw [A.cutoff_tail_integral_band (cutoffPhaseWeight_zero_upper α β ε T N)]
-    exact hXint
+    simp only [mul_assoc]
+    rw [A.cutoff_tail_integral_band (fun t ht=>cutoffPhaseWeight_zero_upper α β ε T N ht)]
+    simpa only [Eχ,w,K,mul_assoc] using hXint
   · unfold weightedCurvatureTailMass
-    rw [A.cutoff_tail_integral_band (cutoffPhaseWeight_zero_upper α β ε T N)]
-    exact (setIntegral_congr_fun hkm (fun z hz=>(hmass0 z hz).symm)).trans_le hM0bound
+    simp only [mul_assoc]
+    rw [A.cutoff_tail_integral_band (fun t ht=>cutoffPhaseWeight_zero_upper α β ε T N ht)]
+    refine (setIntegral_congr_fun hkm (fun z hz=>?_)).trans_le hM0bound
+    rw [hmass0 z hz];ring
   · unfold weightedCurvatureTailMass
     have hz'(t:ℝ)(ht:(N:ℝ)<t):subsonicLogSlope α β ε t*w t=0:=by
+      unfold w
       rw [cutoffPhaseWeight_zero_upper α β ε T N ht,mul_zero]
-    rw [A.cutoff_tail_integral_band hz']
+    have hre:(fun z:E=>(subsonicLogSlope α β ε (z 1)*w (z 1))*(A.angularWeight z)^2*U z)=
+        (fun z:E=>(subsonicLogSlope α β ε (z 1)*w (z 1))*((A.angularWeight z)^2*U z)):=by
+      funext z;ring
+    change (∫ z in A.tailRegion T,(subsonicLogSlope α β ε (z 1)*w (z 1))*(A.angularWeight z)^2*U z)≤_
+    rw [hre,A.cutoff_tail_integral_band (w:=fun t=>subsonicLogSlope α β ε t*w t) hz']
     refine (setIntegral_congr_fun hkm (fun z hz=>?_)).trans_le hMa
     rw [hmass0 z hz];ring
 

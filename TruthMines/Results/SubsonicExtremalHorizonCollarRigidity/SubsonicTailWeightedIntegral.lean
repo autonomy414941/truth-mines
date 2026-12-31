@@ -30,7 +30,7 @@ theorem finite_tail_integral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (Energy:Fin p.n→ℝ→E→ℝ)
     (hE0:∀ i sgn z,0≤Energy i sgn z)
     (hEC:∀ i sgn,sgn=1∨sgn= -1→ContinuousOn (Energy i sgn) ((A i).P.logDomain Γ))
-    (hEcmp:∃ T≥0,∃ C:ℝ≥0∞,C≠∞∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
+    (hEcmp:∃ T≥0,∃ C:ℝ≥0∞,C≠(⊤:ℝ≥0∞)∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
       ∀ sgn:ℝ,sgn=1∨sgn= -1→
       (∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',ENNReal.ofReal (w (z 1)*Energy i sgn z))≤
       C*(∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
@@ -56,11 +56,11 @@ theorem finite_tail_integral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hsub(i:Fin p.n):Band i⊆(A i).P.logDomain Γ:=
     fun z hz=>(htail i z ⟨hz.1.1,hz.1.2.1,((hTi i).trans ht).trans hz.1.2.2⟩ sgn hs).1
   have hFcon(i:Fin p.n):ContinuousOn (F i) (Band i):=
-    (hw.comp (continuous_pi_apply (1:I))).continuousOn.mul
+    (hw.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous)).continuousOn.mul
       ((hEC i sgn hs).mono (hsub i))
   have hGcon(i:Fin p.n):ContinuousOn (G i) (Band i):=
-    (((hw.comp (continuous_pi_apply (1:I))).continuousOn.mul
-      (((A i).angularWeight_smooth Γ).continuousOn.mono (hsub i)).pow 2).mul
+    (((hw.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous)).continuousOn.mul
+      ((((A i).angularWeight_smooth Γ).continuousOn.mono (hsub i)).pow 2)).mul
         ((hEC i sgn hs).mono (hsub i)))
   have hzero(i:Fin p.n)(z:E)(hz:z∈K i)(hB:z∉Band i):w (z 1)=0:=
     hw0 _ (lt_of_not_ge (fun h=>hB ⟨hz,h⟩))

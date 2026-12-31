@@ -41,11 +41,11 @@ lemma radialInsertEquiv_add (t:ℝ) (a:E4):
     radialInsertEquiv (t,a)=radialInsertEquiv (0,a)+t • e 1:=by
   funext j
   have h:∀ j:I,radialInsertEquiv (t,a) j=(radialInsertEquiv (0,a)+t • e 1) j:=by
-    apply (Fin.forall_iff_succAbove (1:I)).mpr
+    rw [Fin.forall_iff_succAbove (1:I)]
     refine ⟨?_,?_⟩
     · simp [radialInsertEquiv_apply_radial,e]
     · intro b
-      simp [radialInsertEquiv_apply_others,e,Pi.single_apply,Fin.succAbove_ne]
+      simp [radialInsertEquiv_apply_others,e,Fin.succAbove_ne]
   exact h j
 
 lemma radialInsertEquiv_symm_radial (z:E):(radialInsertEquiv.symm z).1=z 1:=by
@@ -54,7 +54,7 @@ lemma radialInsertEquiv_symm_radial (z:E):(radialInsertEquiv.symm z).1=z 1:=by
 
 lemma radialInsertEquiv_zero_of_radial_zero {z:E} (hz:z 1=0):
     radialInsertEquiv (0,(radialInsertEquiv.symm z).2)=z:=by
-  rw [←hz,←radialInsertEquiv_symm_radial]
+  rw [←hz,←radialInsertEquiv_symm_radial z]
   exact radialInsertEquiv.apply_symm_apply z
 
 namespace HorizonShell4.AngularPartition.PreparedPiece
@@ -70,7 +70,8 @@ lemma transverseStrip_compact:IsCompact A.transverseStrip:=
 
 lemma transverseStrip_radial {z:E} (hz:z∈A.transverseStrip):z 1=0:=by
   rcases hz with ⟨⟨b,v⟩,⟨hb,_⟩,rfl⟩
-  simp [(p.baseSpacetime_zero i hb).2,e]
+  have h:b 1=0:=(p.baseSpacetime_zero i hb).2
+  simp [h,e]
 
 lemma transverseStrip_in_regular:A.transverseStrip⊆A.P.W:=by
   rintro z ⟨⟨b,v⟩,⟨hb,_⟩,rfl⟩
@@ -83,7 +84,7 @@ lemma transverseCoords_compact:IsCompact A.transverseCoords:=by
     apply continuous_pi
     intro a
     change Continuous (fun z:E=>z ((1:I).succAbove a))
-    exact continuous_pi_apply _
+    exact continuous_apply _
   exact A.transverseStrip_compact.image hc
 
 lemma transverseCoords_inverse {y:E4} (hy:y∈A.transverseCoords):
@@ -105,8 +106,8 @@ lemma tailRegion_preimage_radial (T:ℝ):
     have hb:b=A.logBase z+z 0 • e 0:=by
       have hh:=A.logBase_reconstruct z
       have hzr:z 1=t:=radialInsertEquiv_apply_radial t y
-      rw [hzr,hz] at hh
-      exact (add_right_cancel hh).symm
+      rw [hzr] at hh
+      exact (add_right_cancel (hh.trans hz)).symm
     refine ⟨?_,?_⟩
     · exact (radialInsertEquiv_apply_radial t y) ▸ h.2.2
     · have hB:b∈A.transverseStrip:=by
@@ -120,8 +121,10 @@ lemma tailRegion_preimage_radial (T:ℝ):
     rw [hzz]
     refine ⟨?_,?_,?_⟩
     · rwa [A.logBase_reconstruct_coordinates hb₀]
-    · simpa [cylStrip,(p.baseSpacetime_zero i hb₀).1,e] using hv
-    · simpa [(p.baseSpacetime_zero i hb₀).2,e] using ht
+    · have h:b₀ 0=0:=(p.baseSpacetime_zero i hb₀).1
+      simpa [cylStrip,h,e] using hv
+    · have h:b₀ 1=0:=(p.baseSpacetime_zero i hb₀).2
+      simpa [h,e] using ht
 
 theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
@@ -135,7 +138,7 @@ theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let C:=A.transverseCoords
   let K₀:=A.transverseStrip
   let ν:Measure E4:=volume.restrict C
-  letI:IsFiniteMeasure ν:=⟨A.transverseCoords_compact.measure_lt_top⟩
+  let _ : IsFiniteMeasure ν:=⟨by unfold ν;rw [Measure.restrict_apply MeasurableSet.univ,univ_inter];exact A.transverseCoords_compact.measure_lt_top⟩
   by_cases hne:K₀.Nonempty
   · obtain ⟨b₀,hb₀⟩:=hne
     let b:E4→E:=C.piecewise (fun y=>radialInsertEquiv (0,y)) (fun _=>b₀)
@@ -143,9 +146,9 @@ theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (radialInsertEquiv.measurable.comp (measurable_const.prodMk measurable_id)) measurable_const
     have hbK(y:E4):b y∈K₀:=by
       by_cases hy:y∈C
-      · rw [show b y=radialInsertEquiv (0,y) from Set.piecewise_of_mem C _ _ hy]
+      · rw [show b y=radialInsertEquiv (0,y) from by simp [b,hy]]
         exact A.transverseCoords_inverse hy
-      · rw [show b y=b₀ from Set.piecewise_of_notMem C _ _ hy];exact hb₀
+      · rw [show b y=b₀ from by simp [b,hy]];exact hb₀
     have hbR(y:E4):b y 1=0:=A.transverseStrip_radial (hbK y)
     have hφ(t:ℝ)(ht:T'≤t)(a:E4):
         (p.chart i).chartAffineFromLog Γ sgn (b a+t • e 1)∈A.compactTube:=by
@@ -169,7 +172,7 @@ theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
           apply (Measure.ae_prod_iff_ae_ae (A.transverseCoords_compact.measurableSet.preimage measurable_snd)).2
           exact ae_of_all _ fun _=>ae_restrict_mem (μ:=volume) A.transverseCoords_compact.measurableSet
         filter_upwards [hAE] with x hx
-        have hbe:b x.2=radialInsertEquiv (0,x.2):=Set.piecewise_of_mem C _ _ hx
+        have hbe:b x.2=radialInsertEquiv (0,x.2):=by simp [b,hx]
         rw [show radialInsertEquiv x 1=x.1 from radialInsertEquiv_apply_radial x.1 x.2,
           hbe,←radialInsertEquiv_add x.1 x.2]
       rw [lintegral_congr_ae he]
@@ -190,10 +193,10 @@ theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       have hc:ContinuousOn f (A.tailRegion T'):=by
         have hr:ContinuousOn (fun z:E=>((1+Real.exp (z 1))^n)*
           ((A.P.logVariation Γ sgn q z)^2)) (A.tailRegion T'):=
-          ((continuous_const.add (Real.continuous_exp.comp (continuous_pi_apply (1:I)))).pow n).continuousOn.mul
+          ((continuous_const.add (Real.continuous_exp.comp ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous))).pow n).continuousOn.mul
             (((A.P.logVariation_smooth hg hΩ A.periodic hs q).continuousOn.mono hdom).pow 2)
         refine (ENNReal.continuous_ofReal.comp_continuousOn hr).congr fun z _=>?_
-        exact ENNReal.ofReal_mul (by positivity)
+        exact (ENNReal.ofReal_mul (show 0≤(1+Real.exp (z 1))^n by positivity)).symm
       have hm:Measurable ((A.tailRegion T').indicator f):=
         hc.measurable_piecewise continuous_zero.continuousOn (A.tailRegion_measurable T')
       exact hm.aemeasurable.congr (by

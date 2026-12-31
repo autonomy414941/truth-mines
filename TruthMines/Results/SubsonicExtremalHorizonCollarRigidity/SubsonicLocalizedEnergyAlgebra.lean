@@ -124,7 +124,7 @@ theorem localized_full_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (T:ℝ) (N:ℕ) (us:CurvatureIndex→E→ℝ) (ws:TransportedIndex→E→ℝ)
     (hu:∀ q,EqOn (us q) (A.localizedVariation Γ sgn T N (subsonicLogPhase α β ε) (.curv q.1 q.2)) (A.P.logDomain Γ))
     (hw:∀ q,EqOn (ws q) (A.localizedVariation Γ sgn T N (subsonicLogPhase α β ε) q.toVariation) (A.P.logDomain Γ))
-    {z:E} (hz:z∈A.P.logDomain Γ) {J B:ℝ} (hB:0≤B) (hJ:0≤J)
+    {z:E} (hz:z∈A.P.logDomain Γ) {J B:ℝ} (_hB:0≤B) (_hJ:0≤J)
     (ha:1≤subsonicLogSlope α β ε (z 1))
     (hcut:∀ a:I,(logBasisScale z a*D a (A.localCutoff T N) z)^2≤B*J):
     let er:=Real.exp (subsonicLogPhase α β ε (z 1))

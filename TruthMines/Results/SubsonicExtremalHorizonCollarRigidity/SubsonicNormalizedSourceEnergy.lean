@@ -41,7 +41,7 @@ theorem normalizedSourceEnergy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have ho:=radialCylinder_open A.open_U A.R
   have hsub:W⊆c.spacetimeDomain:=A.sub.trans A.P.W_sub
   have htrans:∀ s:ℝ,∀ x:E,x∈A.U↔HorizonShell4.vTranslationFlow s x∈A.U:=by
-    intro s x;rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
+    intro s x;rw [congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
     exact A.time_invariant x s
   have hsm:=regularMatrix_inverse_smooth ho (c.chartScaledBlock_smooth hg A.open_U hsub)
     (fun z hz=>(c.chartScaledBlock_det_neg hg hsub hz).ne) 1 1
@@ -70,8 +70,7 @@ theorem normalizedSourceEnergy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     _≤∑ q:CurvatureIndex,B'^2*(coordinateScalarWave M (A.P.logVariation Γ sgn (.curv q.1 q.2)) z)^2:=
       Finset.sum_le_sum fun q _=>by
         rw [div_eq_mul_inv,mul_pow,mul_comm]
-        exact mul_le_mul_of_nonneg_right (by simpa only [sq_abs] using pow_le_pow_left₀
-          (abs_nonneg _) hrec 2) (sq_nonneg _)
+        exact mul_le_mul_of_nonneg_right (by simpa only [sq_abs] using (pow_le_pow_left₀ (abs_nonneg _) hrec 2)) (sq_nonneg _)
     _=B'^2*A.P.logWaveSourceEnergy Γ sgn z:=by rw [←Finset.mul_sum,hsum]
     _≤B'^2*(C*A.P.logFieldEnergy Γ sgn z):=mul_le_mul_of_nonneg_left hW (sq_nonneg _)
     _=_:=by ring

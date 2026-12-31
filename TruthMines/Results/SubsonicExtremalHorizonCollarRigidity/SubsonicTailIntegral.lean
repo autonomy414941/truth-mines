@@ -81,7 +81,7 @@ lemma spatialBand_iff (T N:ℝ) (z:E):
 lemma bandRegion_strip (T N:ℝ):
     A.bandRegion T N=cylStrip (HorizonShell4.period Ω)∩(proj4 ⁻¹' A.spatialBand T N):=by
   ext z
-  simp only [bandRegion,tailRegion,Set.mem_inter_iff,Set.mem_setOf_eq,Set.mem_preimage,A.spatialBand_iff,Set.mem_Icc]
+  simp only [bandRegion,tailRegion,Set.mem_inter_iff,Set.mem_ofPred_eq,Set.mem_preimage,A.spatialBand_iff,Set.mem_Icc]
   tauto
 
 lemma finiteBand_integrable {T N:ℝ} {f:E→ℝ}
@@ -100,7 +100,7 @@ lemma finiteBand_integrable {T N:ℝ} {f:E→ℝ}
   · rw [Set.indicator_of_notMem hb,hzero z hz hb]
 
 lemma cylIntegral_eq_band {T N:ℝ} {f:E→ℝ}
-    (hf:ContinuousOn f (A.bandRegion T N))
+    (_hf:ContinuousOn f (A.bandRegion T N))
     (hzero:∀ z∈cylStrip (HorizonShell4.period Ω),z∉A.bandRegion T N→f z=0):
     cylIntegral (HorizonShell4.period Ω) f=∫ z in A.bandRegion T N,f z:=by
   rw [cylIntegral_eq_strip]

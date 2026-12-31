@@ -22,10 +22,10 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 open TruthMines.Core.Geometry.Lorentzian NormalChart4
 
 lemma coordinateScalarWave_smooth {V:Set E} (ho:IsOpen V) {M:MetricField}
-    (hm:∀ i j,ContDiffOn ℝ ∞ (fun z=>M z i j) V)
+    (hm:∀ i j,ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z=>M z i j) V)
     (hd:∀ z∈V,(M z).det≠0)
-    {u:E→ℝ} (hu:ContDiffOn ℝ ∞ u V):
-    ContDiffOn ℝ ∞ (coordinateScalarWave M u) V:=by
+    {u:E→ℝ} (hu:ContDiffOn ℝ (↑(⊤ : ℕ∞)) u V):
+    ContDiffOn ℝ (↑(⊤ : ℕ∞)) (coordinateScalarWave M u) V:=by
   unfold coordinateScalarWave
   exact ContDiffOn.sum fun i _=>ContDiffOn.sum fun j _=>
     (Coordinate.smooth_inv hm hd i j).mul ((D_smooth ho (D_smooth ho hu j) i).sub
@@ -40,15 +40,15 @@ lemma coordinateScalarWave_zero_of_locally_zero {V:Set E} (ho:IsOpen V)
   simp [hD2,fun i=>hD i z hz]
 
 lemma cylQuadratic_smooth_local {V:Set E} (ho:IsOpen V) {Q:MetricField}
-    (hQ:∀ i j,ContDiffOn ℝ ∞ (fun z=>Q z i j) V) {u:E→ℝ} (hu:ContDiffOn ℝ ∞ u V):
-    ContDiffOn ℝ ∞ (cylQuadratic Q u) V:=by
+    (hQ:∀ i j,ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z=>Q z i j) V) {u:E→ℝ} (hu:ContDiffOn ℝ (↑(⊤ : ℕ∞)) u V):
+    ContDiffOn ℝ (↑(⊤ : ℕ∞)) (cylQuadratic Q u) V:=by
   unfold cylQuadratic
   exact ContDiffOn.sum fun i _=>ContDiffOn.sum fun j _=>
     ((hQ i j).mul (D_smooth ho hu j)).mul (D_smooth ho hu i)
 
 lemma cylLogFullEnergy_smooth_local {V:Set E} (ho:IsOpen V) {μ a u:E→ℝ}
-    (hμ:ContDiffOn ℝ ∞ μ V) (ha:ContDiffOn ℝ ∞ a V) (hu:ContDiffOn ℝ ∞ u V):
-    ContDiffOn ℝ ∞ (cylLogFullEnergy μ a u) V:=by
+    (hμ:ContDiffOn ℝ (↑(⊤ : ℕ∞)) μ V) (ha:ContDiffOn ℝ (↑(⊤ : ℕ∞)) a V) (hu:ContDiffOn ℝ (↑(⊤ : ℕ∞)) u V):
+    ContDiffOn ℝ (↑(⊤ : ℕ∞)) (cylLogFullEnergy μ a u) V:=by
   unfold cylLogFullEnergy cylScaledPartial
   exact (hμ.mul ha).mul ((ContDiffOn.sum fun j _=>
     ((cylScale_smooth j).contDiffOn.mul (D_smooth ho hu j)).pow 2).add
@@ -56,12 +56,12 @@ lemma cylLogFullEnergy_smooth_local {V:Set E} (ho:IsOpen V) {μ a u:E→ℝ}
 
 lemma cylTwistDefect_smooth_local {V:Set E} (ho:IsOpen V) {μ a u:E→ℝ}
     {Q:MetricField} {K:E→E} {δ η:ℝ}
-    (hμ:ContDiffOn ℝ ∞ μ V) (ha:ContDiffOn ℝ ∞ a V)
-    (hQ:∀ i j,ContDiffOn ℝ ∞ (fun z=>Q z i j) V)
-    (hK:∀ i,ContDiffOn ℝ ∞ (fun z=>K z i) V)
-    (hu:ContDiffOn ℝ ∞ u V):
-    ContDiffOn ℝ ∞ (cylTwistDefect μ a Q K δ η u) V:=by
-  have hV:ContDiffOn ℝ ∞ (fun z:E=>Real.exp (z 1)*D 0 u z) V:=
+    (hμ:ContDiffOn ℝ (↑(⊤ : ℕ∞)) μ V) (ha:ContDiffOn ℝ (↑(⊤ : ℕ∞)) a V)
+    (hQ:∀ i j,ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z=>Q z i j) V)
+    (hK:∀ i,ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z=>K z i) V)
+    (hu:ContDiffOn ℝ (↑(⊤ : ℕ∞)) u V):
+    ContDiffOn ℝ (↑(⊤ : ℕ∞)) (cylTwistDefect μ a Q K δ η u) V:=by
+  have hV:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z:E=>Real.exp (z 1)*D 0 u z) V:=
     (cylScale_smooth 0).contDiffOn.mul (D_smooth ho hu 0)
   unfold cylTwistDefect
   exact hμ.mul ((contDiffOn_const.mul ha).mul
@@ -129,23 +129,21 @@ theorem compact_curvature_carleman_to_band {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hsub:=A.sub.trans A.P.W_sub
   have ho:=c.chartLogDomain_open hg.smooth_Γ A.R_pos A.open_U hsub
   have htrans:∀ s:ℝ,∀ x:E,x∈A.U↔HorizonShell4.vTranslationFlow s x∈A.U:=by
-    intro s x;rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
+    intro s x;rw [congrFun (HorizonShell4.vTranslationFlow_eq_add s) x]
     exact A.time_invariant x s
   have hM:=c.chartLogMetric_smooth hg A.R_pos A.open_U hsub htrans hs
   have hmd(z:E)(hz:z∈V):((c.chartLogMetric g Γ sgn) z).det≠0:=
     (c.chartLogMetric_det_neg hg A.R_pos hsub htrans hs hz).ne
   have hinv:=Coordinate.smooth_inv hM hmd
-  have hμ:= (c.chartSectionDensity_smooth hg.toGaussianNullVacuumData4).mono
-    (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have hQ:=fun i j=>(c.chartLeadingAngularPrincipal_smooth hg i j).mono
-    (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have hK:=fun i=>(c.chartLeadingDrift_smooth (contDiffOn_pi.mpr hg.smooth_k) i).mono
-    (fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz)
-  have ha:ContDiffOn ℝ ∞ (fun z:E=>subsonicLogSlope α β ε (z 1)) V:=
+  have hV:V⊆c.chartHorizonDomain:=fun z hz=>c.chartLogDomain_horizonDomain A.R_pos hsub hz
+  have hμ:= (c.chartSectionDensity_smooth hg.toGaussianNullVacuumData4).mono hV
+  have hQ:=fun i j=>(c.chartLeadingAngularPrincipal_smooth hg i j).mono hV
+  have hK:=fun i=>(c.chartLeadingDrift_smooth (contDiffOn_pi.mpr hg.smooth_k) i).mono hV
+  have ha:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z:E=>subsonicLogSlope α β ε (z 1)) V:=
     (cylLogSlope_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε.le).smooth.contDiffOn
-  have hf:ContDiffOn ℝ ∞ (fun z:E=>subsonicLogPhase α β ε (z 1)) V:=
+  have hf:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun z:E=>subsonicLogPhase α β ε (z 1)) V:=
     (cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth.contDiffOn
-  have hu(q:CurvatureIndex):ContDiffOn ℝ ∞ (us q:E→ℝ) V:=
+  have hu(q:CurvatureIndex):ContDiffOn ℝ (↑(⊤ : ℕ∞)) (us q:E→ℝ) V:=
     (cylTestFn_property (us q)).smooth.contDiffOn
   let W:=proj4 ⁻¹' (A.spatialBand T N)ᶜ
   have hWo:IsOpen W:=A.compactTest_open_exterior
@@ -163,7 +161,7 @@ theorem compact_curvature_carleman_to_band {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hfullcont(q:CurvatureIndex):ContinuousOn (Efull q) (A.bandRegion T N):=
     (cylLogFullEnergy_smooth_local ho hμ ha (hu q)).continuousOn.mono hdom
   have hsrccont(q:CurvatureIndex):ContinuousOn (Src q) (A.bandRegion T N):=by
-    have hw:ContDiffOn ℝ ∞ (fun y=>Real.exp (-f y)*us q y) V:=
+    have hw:ContDiffOn ℝ (↑(⊤ : ℕ∞)) (fun y=>Real.exp (-f y)*us q y) V:=
       (hf.neg.exp).mul (hu q)
     have hn(z:E)(hz:z∈V):0<(M z)⁻¹ 1 1:=
       c.chartLogMetric_radialInverse_pos hg A.R_pos hsub htrans hp hs hz

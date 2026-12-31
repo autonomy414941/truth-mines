@@ -37,7 +37,7 @@ lemma activeSpatialTail_open {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (contDiff_embed4.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
       (fun y hy=>hy)
   exact (hc.isOpen_inter_preimage (A.P.logSpatialDomain_open hg) isOpen_ne).inter
-    (isOpen_lt continuous_const (continuous_pi_apply (0:I4)))
+    (isOpen_lt continuous_const (continuous_apply (0:I4)))
 
 lemma activeSpatialTail_strip_subset {Γ:E4→ℝ} {T:ℝ} {z:E}
     (hz:proj4 z∈A.activeSpatialTail Γ (T+1)) (hv:z∈cylStrip (HorizonShell4.period Ω)):
@@ -51,7 +51,7 @@ lemma activeSpatialTail_strip_subset {Γ:E4→ℝ} {T:ℝ} {z:E}
       HorizonShell4.vTranslationFlow,proj4_embed4,embed4_zero_coord,zero_add,embed4_proj4] at h
     exact h
   exact ⟨A.angularWeight_active Γ hd (he.symm ▸ hz.1.2),hv,by
-    change T+1<z 1 at hz
+    have ht:T+1<z 1:=hz.2
     linarith⟩
 
 lemma logField_periodic {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
@@ -60,11 +60,12 @@ lemma logField_periodic {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     Function.Periodic (fun v=>A.P.logFieldEnergy Γ sgn (embed4 v y)) (HorizonShell4.period Ω):=by
   intro v
   have hz:embed4 v y∈A.P.logDomain Γ:=by
-    rw [A.P.logDomain_eq_preimage A.periodic Γ];simpa only [mem_preimage,proj4_embed4] using hy
+    rw [A.P.logDomain_eq_preimage A.periodic Γ];simpa only [Set.mem_preimage,proj4_embed4] using hy
   have he:embed4 (v+HorizonShell4.period Ω) y=embed4 v y+HorizonShell4.period Ω • e 0:=by
     rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add _) (embed4 v y),
       HorizonShell4.vTranslationFlow,embed4_zero_coord,proj4_embed4]
   unfold PreparedRadialFrame.logFieldEnergy
+  dsimp only
   rw [he]
   exact Finset.sum_congr rfl fun q _=>by rw [A.P.logVariation_periodic hg hΩ A.periodic hs hz]
 
@@ -95,7 +96,9 @@ theorem activeTail_field_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have hh:∀ᵐ z∂((volume.restrict (Icc 0 P)).prod (volume.restrict O)).map embed4Equiv,
         A.P.logFieldEnergy Γ sgn z=0:=heq.symm ▸ hKae
     have h:=embed4Equiv.measurableEmbedding.ae_map_iff.mp hh
-    simpa only [embed4Equiv_apply] using h
+    filter_upwards [h] with x hx
+    rw [embed4Equiv_apply] at hx
+    exact hx
   exact periodic_cylinder_eq_zero (HorizonShell4.period_pos hΩ) hO
     ((A.logFieldEnergy_continuousOn hg hΩ hs).mono (fun z hz=>by
       rw [A.P.logDomain_eq_preimage A.periodic Γ]

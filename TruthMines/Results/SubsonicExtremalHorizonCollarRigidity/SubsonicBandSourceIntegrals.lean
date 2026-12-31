@@ -42,12 +42,13 @@ lemma sourceBand_integrable {T:ℝ} {N:ℕ} {α β ε:ℝ} (hε:0<ε)
   have hphase:Continuous Ephase:=
     (((cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth.exp).pow 2).continuous
   have hcut:Continuous (fun z:E=>cutoffPhaseWeight α β ε T N (z 1)):=
-    (cutoffPhaseWeight_smooth α β ε T N hε).continuous.comp (continuous_pi_apply _)
+    (cutoffPhaseWeight_smooth α β ε T N hε).continuous.comp (continuous_apply _)
   have h₁:IntegrableOn (fun z=>cutoffPhaseWeight α β ε T N (z 1)*F z) B volume:=
     (hcut.continuousOn.mul hF).integrableOn_compact (A.bandRegion_compact T N)
   have h₂:IntegrableOn (fun z=>boundaryIndicator T N z*(Ephase z*F z)) B volume:=
     A.boundaryIndicator_mul_integrable (hphase.continuousOn.mul hF)
   refine (h₁.add h₂).congr (ae_of_all _ fun z=>?_)
+  change cutoffPhaseWeight α β ε T N (z 1)*F z+boundaryIndicator T N z*(Ephase z*F z)=_
   unfold sourceBandWeight cutoffPhaseWeight Ephase
   ring
 
@@ -66,7 +67,7 @@ theorem sourceBand_integral_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hphase:Continuous Ephase:=
     (((cylLogPhase_coeff (P:=HorizonShell4.period Ω) (α:=α) (β:=β) hε).smooth.exp).pow 2).continuous
   have hcut:Continuous (fun z:E=>cutoffPhaseWeight α β ε T N (z 1)):=
-    (cutoffPhaseWeight_smooth α β ε T N hε).continuous.comp (continuous_pi_apply _)
+    (cutoffPhaseWeight_smooth α β ε T N hε).continuous.comp (continuous_apply _)
   have hG:ContinuousOn G B:=(A.logFieldEnergy_continuousOn hg hΩ hs).mono hdom
   have h₁:IntegrableOn (fun z=>cutoffPhaseWeight α β ε T N (z 1)*F z) B volume:=
     (hcut.continuousOn.mul hF).integrableOn_compact (A.bandRegion_compact T N)
@@ -85,8 +86,8 @@ theorem sourceBand_integral_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (boundaryIndicator_nonneg _ _ _)
   have hR:=A.boundaryIntegral_le_two_annuli hN (hphase.continuousOn.mul hG)
     (fun z _=>mul_nonneg (sq_nonneg _) (A.P.logFieldEnergy_nonneg Γ sgn z))
-  rw [hre,integral_add h₁ h₂,←A.cutoff_tail_integral_band (cutoffPhaseWeight_zero_upper α β ε T N)]
-  exact add_le_add_left (hbnd.trans hR) _
+  rw [hre,integral_add h₁ h₂,←A.cutoff_tail_integral_band (fun t ht=>cutoffPhaseWeight_zero_upper α β ε T N ht)]
+  exact add_le_add_right (hbnd.trans hR) _
 
 end HorizonShell4.AngularPartition.PreparedPiece
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

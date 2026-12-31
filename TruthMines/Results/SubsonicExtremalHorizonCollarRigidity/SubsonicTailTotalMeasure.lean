@@ -58,7 +58,7 @@ lemma totalTailEnergy_measurable {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hd:∀ i:Fin p.n,(A i).tailRegion T⊆(A i).P.logDomain Γ):
     Measurable (p.totalTailEnergy A Γ sgn T):=by
   classical
-  apply measurable_from_prod_countable_left
+  apply measurable_from_prod_countable_right
   intro i
   have h:ContinuousOn (fun z=>ENNReal.ofReal ((A i).P.logFieldEnergy Γ sgn z)) ((A i).tailRegion T):=
     ENNReal.continuous_ofReal.comp_continuousOn (((A i).logFieldEnergy_continuousOn hg hΩ hs).mono (hd i))

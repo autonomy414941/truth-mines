@@ -32,8 +32,8 @@ lemma cutoffPhaseWeight_zero_upper (α β ε T:ℝ) (N:ℕ) {t:ℝ} (h:(N:ℝ)<t
   rw [cutoffPhaseWeight,tailCutoff_zero_upper h.le];ring
 
 lemma cutoffPhaseWeight_smooth (α β ε T:ℝ) (N:ℕ) (hε:0<ε):
-    ContDiff ℝ ∞ (cutoffPhaseWeight α β ε T N):=by
-  have hs:ContDiff ℝ ∞ (subsonicLogPhase α β ε):=by
+    ContDiff ℝ (↑(⊤ : ℕ∞)) (cutoffPhaseWeight α β ε T N):=by
+  have hs:ContDiff ℝ (↑(⊤ : ℕ∞)) (subsonicLogPhase α β ε):=by
     unfold subsonicLogPhase
     exact (contDiff_const.mul Real.contDiff_exp).add
       (contDiff_const.mul ((contDiff_const.add (contDiff_const.mul Real.contDiff_exp)).log

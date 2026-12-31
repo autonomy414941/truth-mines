@@ -55,7 +55,7 @@ theorem localizedWave_pointwise {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (us:CurvatureIndex→E→ℝ)
     (hu:∀ q,EqOn (us q) (A.localizedVariation Γ sgn T N (subsonicLogPhase α β ε) (.curv q.1 q.2)) (A.P.logDomain Γ))
     {z:E} (hz:z∈A.P.logDomain Γ) (ht:z∈A.tailRegion T)
-    {C B bnd:ℝ} (hC:0≤C) (hB:0≤B) (hbnd:0≤bnd) (hbnd2:bnd^2=bnd)
+    {C B bnd:ℝ} (_hC:0≤C) (_hB:0≤B) (hbnd:0≤bnd) (hbnd2:bnd^2=bnd)
     (hsrc:let M:=(p.chart i).chartLogMetric g Γ sgn
       (∑ q:CurvatureIndex,(coordinateScalarWave M (A.P.logVariation Γ sgn (.curv q.1 q.2)) z/(M z)⁻¹ 1 1)^2)≤
         C*A.P.logFieldEnergy Γ sgn z)
@@ -124,7 +124,8 @@ theorem localizedWave_pointwise {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       Finset.sum_le_sum fun q _=>mul_le_mul_of_nonneg_left
         (by simpa only [mul_pow] using cutoff_two_term_square (φ*W q) (D q)) (sq_nonneg er)
     _=er^2*2*(φ^2*∑ q:CurvatureIndex,(W q)^2+∑ q:CurvatureIndex,(D q)^2):=by
-      simp only [Finset.mul_sum,Finset.sum_add_distrib];ring
+      rw [←Finset.mul_sum,←Finset.mul_sum,Finset.sum_add_distrib,←Finset.mul_sum]
+      ring
     _≤er^2*2*(J*(C*G)+12*(Fintype.card CurvatureIndex:ℝ)*B^2*J*G):=
       mul_le_mul_of_nonneg_left
         (add_le_add (mul_le_mul hφ hW (Finset.sum_nonneg fun _ _=>sq_nonneg _) hJ) hDsum)
