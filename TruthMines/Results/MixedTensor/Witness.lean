@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.Witness
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset Metric
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset Metric
 
 
 abbrev Label := WitnessQuadrature.Node ⊕ (Fin 3 × Bool)

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.SixthAndFifthTensor.Statement
 import TruthMines.Results.SixthAndFifthTensor.Sixth
-import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -18,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Results.SixthAndFifthTensor
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 variable {ι : Type}
 

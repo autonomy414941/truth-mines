@@ -25,6 +25,8 @@ and adele ring.
   `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
   weight. For a Core finite place the ordered uniformizer exponents are
   unique by `Spherical.diagonal_exponents_unique`.
+- [GL2Trace.lean](GL2Trace.lean) supplies the shared normalized adjoint, fourth-power and
+  doubled-parameter trace polynomials for the fourfold and mixed tensor systems.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.

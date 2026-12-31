@@ -13,7 +13,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.CompactTrace
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset Set Filter Topology
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset Set Filter Topology
 
 abbrev Flags (n : ℕ) := Fin n → Fin n → Bool
 abbrev Point (n : ℕ) := ℝ × (Fin n → ℝ) × ℝ

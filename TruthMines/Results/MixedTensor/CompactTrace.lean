@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.CompactTrace
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 /-- Degree of the squared dominating trace. -/
 def weight : MixedKind → ℕ

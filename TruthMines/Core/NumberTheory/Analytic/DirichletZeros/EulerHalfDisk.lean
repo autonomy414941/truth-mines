@@ -39,8 +39,9 @@ def Regular (L : ℝ) (f : ℂ → ℂ) : Prop :=
   (∀ w ∈ closedBall (1 : ℂ) 12, 0 < w.re → f w ≠ 0) ∧
   ∀ w ∈ closedBall (1 : ℂ) 12, ‖f w‖ ≤ Real.exp L * ‖f 1‖
 
-/-- An absolutely convergent logarithmic derivative with common
-nonnegative weights m and pole allowance r. -/
+/-- An absolutely convergent logarithmic-derivative representation with
+common weights m and pole allowance r. Sign constraints on weights belong
+to the systems using this definition. -/
 def Represents (L : ℝ) (m : ℝ → ι → ℝ) (Y : ι → ℝ) (r : ℝ)
     (f : ℂ → ℂ) : Prop :=
   Regular L f ∧ ∀ u : ℝ, 0 < u → u ≤ 1 →
@@ -57,7 +58,7 @@ variable {f : ℂ → ℂ} {L : ℝ}
 
 /-- The numerical specialization of the canonical zero-free disk
 bound, retaining the original constant for all downstream estimates. -/
-lemma small_log_derivative (hf : Regular L f) (hL : 0 < L)
+private lemma small_log_derivative (hf : Regular L f) (hL : 0 < L)
     (hn : ∀ z ∈ ball (1 : ℂ) 4, f z ≠ 0) {w : ℂ} (hw : dist w 1 ≤ 1) :
     -(10 * L) ≤ (deriv f w / f w).re := by
   have hsub : ball (1 : ℂ) 4 ⊆ closedBall 1 12 :=
@@ -169,14 +170,14 @@ private lemma point {u : ℝ} (hu : 0 < u) (hu' : u ≤ 1) : dist (u : ℂ) 1 �
 
 /-- The upper bound on a negative logarithmic derivative does not
 require any zero-free information on or to the left of the boundary. -/
-public lemma log_estimate (hf : Regular L f) (hL : 0 < L) {u : ℝ}
+lemma log_estimate (hf : Regular L f) (hL : 0 < L) {u : ℝ}
     (hu : 0 < u) (hu' : u ≤ 1) : -(10 * L) ≤ (deriv f (u : ℂ) / f u).re := by
   obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt (Real.exp L) (by norm_num : (1 : ℝ) < 2)
   exact budget_bound hL (point hu hu') hu n hf (fun z hz =>
     (hf.2.2 z hz).trans (mul_le_mul_of_nonneg_right hn.le (norm_nonneg _)))
 
 /-- A real zero gives the full reciprocal-distance improvement. -/
-public lemma zero_estimate (hf : Regular L f) (hL : 0 < L) {u h : ℝ}
+lemma zero_estimate (hf : Regular L f) (hL : 0 < L) {u h : ℝ}
     (hu : 0 < u) (hu' : u ≤ 1) (hh : 0 ≤ h) (hh' : h ≤ 1) (hz : f (-(h : ℂ)) = 0) :
     1 / (u + h) - 10 * L ≤ (deriv f (u : ℂ) / f u).re := by
   have hx : -(h : ℂ) ∈ ball (1 : ℂ) 4 := by
@@ -197,23 +198,23 @@ variable {ι : Type} {w X Y : ι → ℝ} {A B : ℝ}
 def Bound (w X : ι → ℝ) (A : ℝ) : Prop :=
   ∃ r : ℝ, HasSum (fun j => w j * X j) r ∧ r ≤ A
 
-public lemma Bound.add (hx : Bound w X A) (hy : Bound w Y B) :
+lemma Bound.add (hx : Bound w X A) (hy : Bound w Y B) :
     Bound w (fun j => X j + Y j) (A+B) := by
   obtain ⟨a,ha,ha'⟩ := hx
   obtain ⟨b,hb,hb'⟩ := hy
   exact ⟨a+b,(ha.add hb).congr_fun (fun i => mul_add _ _ _),add_le_add ha' hb'⟩
 
-public lemma Bound.scale (hx : Bound w X A) (c : ℝ) (hc : 0 ≤ c) :
+lemma Bound.scale (hx : Bound w X A) (c : ℝ) (hc : 0 ≤ c) :
     Bound w (fun j => c * X j) (c*A) := by
   obtain ⟨a,ha,ha'⟩ := hx
   exact ⟨c*a,(ha.mul_left c).congr_fun (fun i => mul_left_comm _ _ _),
     mul_le_mul_of_nonneg_left ha' hc⟩
 
-public lemma Bound.constant (hx : Bound w 1 A) (c : ℝ) (hc : 0 ≤ c) :
+lemma Bound.constant (hx : Bound w 1 A) (c : ℝ) (hc : 0 ≤ c) :
     Bound w (fun _ => c) (c*A) := by
   simpa only [Pi.one_apply,mul_one] using hx.scale c hc
 
-public lemma Bound.reject (hx : Bound w X A) (hw : ∀ j, 0 ≤ w j) (hX : ∀ j, 0 ≤ X j)
+lemma Bound.reject (hx : Bound w X A) (hw : ∀ j, 0 ≤ w j) (hX : ∀ j, 0 ≤ X j)
     (hA : A < 0) : False := by
   obtain ⟨a,ha,ha'⟩ := hx
   exact (ha.nonneg (fun j => mul_nonneg (hw j) (hX j))).not_gt (ha'.trans_lt hA)
@@ -221,7 +222,7 @@ public lemma Bound.reject (hx : Bound w X A) (hw : ∀ j, 0 ≤ w j) (hX : ∀ j
 variable {L : ℝ} {m : ℝ → ι → ℝ} {u h : ℝ} {f : ℂ → ℂ}
 
 /-- Bounds for all the auxiliary functions at the same sampling point. -/
-public lemma companion_bound (hL : 1 ≤ L) (hu : 0 < u) (hu' : u ≤ 1)
+lemma companion_bound (hL : 1 ≤ L) (hu : 0 < u) (hu' : u ≤ 1)
     (huL : u * L = 1 / 100000000) {r : ℝ} (hx : Companion L m X r) :
     Bound (fun j => u*m u j) X (r + 1 / 1000000) := by
   obtain ⟨g,hg,hh⟩ := hx
@@ -232,7 +233,7 @@ public lemma companion_bound (hL : 1 ≤ L) (hu : 0 < u) (hu' : u ≤ 1)
 
 /-- Sampling at a distance 10⁻⁸/L, a zero at distance at most 10⁻¹⁴/L
 would give almost a full negative unit on the target trace. -/
-public lemma target_bound (hL : 1 ≤ L) (hu : 0 < u) (hu' : u ≤ 1)
+lemma target_bound (hL : 1 ≤ L) (hu : 0 < u) (hu' : u ≤ 1)
     (huL : u * L = 1 / 100000000) (hh : 0 ≤ h) (hh' : h ≤ 1 / (10^14*L))
     (hf : Represents L m X 0 f) (hz : f (-(h : ℂ)) = 0) :
     Bound (fun j => u*m u j) X (-(999998 / 1000000)) := by

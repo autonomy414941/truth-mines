@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
-public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2TracePolynomials
+public import TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 /-!
 # A zero-free interval for fourfold products
@@ -23,11 +23,9 @@ noncomputable section
 
 namespace TruthMines.Results.Fourfold
 
-open Metric
-
 variable {ι : Type}
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 /-- The standard factors and Rankin products for separate fourth powers.
 All products of traces are pointwise. -/

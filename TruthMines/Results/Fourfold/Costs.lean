@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.Fourfold.Positive
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
-public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2TracePolynomials
+public import TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 /-! # Comparing the pole contributions to the forced zero contribution -/
 
@@ -12,7 +12,7 @@ namespace TruthMines.Results.Fourfold
 
 variable {ι : Type} {L : ℝ} {m : ℝ → ι → ℝ} {w z : ι → ℝ} {x : Fin 4 → ι → ℝ}
 
-open Trace TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+open Trace TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 /-- Adding the six pair terms and four single terms in (8).
 The strict inequality uses the collected constant and all four poles. -/

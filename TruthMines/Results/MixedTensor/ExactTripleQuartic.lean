@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset
 
 private def quarticPoly (b : ℝ) : ℝ :=
   5 * b ^ 9 - 21 * b ^ 8 - 6 * b ^ 7 + 75 * b ^ 6 + 20 * b ^ 5 -

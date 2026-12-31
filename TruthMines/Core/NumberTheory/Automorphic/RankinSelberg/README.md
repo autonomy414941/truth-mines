@@ -410,5 +410,3 @@ functions" on $\mathrm{GL}_n$ over $\mathfrak{p}$-adic fields*, Proc. Japan
 Acad. 52 (1976); H. Jacquet, I. I. Piatetski-Shapiro, and J. A. Shalika,
 *Conducteur des représentations du groupe linéaire*, Math. Ann. 256 (1981),
 §2.7; D. Bump, *Automorphic Forms and Representations*, Theorem 4.6.7.
-
-[GL2TracePolynomials.lean](GL2TracePolynomials.lean) supplies the shared pointwise normalized adjoint, fourth-power and doubled-parameter trace polynomials for the fourfold and mixed tensor systems.

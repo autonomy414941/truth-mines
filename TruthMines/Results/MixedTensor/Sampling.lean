@@ -11,7 +11,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace CompactTrace Filter Finset Topology
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace CompactTrace Filter Finset Topology
 open SymmetricTensor (sample sample_bound)
 
 private def pattern {n : ℕ} {ι : Type} (x : Fin n → ι → ℝ) : Flags n :=

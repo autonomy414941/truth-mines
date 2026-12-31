@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.CompactTrace
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset
 
 private theorem scale_admissible {k : MixedKind} {e : Flags k.arity} {x : Fin k.arity → ℝ}
     {t : ℝ} (hp : Admissible k e (1,x,t)) {s : ℝ} (hs : 0 ≤ s) :

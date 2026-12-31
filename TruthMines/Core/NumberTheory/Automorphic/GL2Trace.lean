@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Real.Basic
 
 /-! # Normalized trace polynomials of two-dimensional parameters
 
@@ -10,7 +10,7 @@ symmetric-power tensor systems. The variable is the squared absolute
 trace of the original two-dimensional parameter.
 -/
 @[expose] public noncomputable section
-namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+namespace TruthMines.Core.NumberTheory.Automorphic.GL2Trace
 
 variable {ι : Type}
 
@@ -23,4 +23,4 @@ def fourth (x : ι → ℝ) (j : ι) : ℝ := x j ^ 2 - 3 * x j + 1
 /-- Replacing a two-dimensional local parameter by its square. -/
 def doubled (x : ι → ℝ) (j : ι) : ℝ := (x j - 2) ^ 2
 
-end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
+end TruthMines.Core.NumberTheory.Automorphic.GL2Trace

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset
 
 private lemma i01 : (0 : Fin 4) < (1 : Fin 4) := Nat.zero_lt_one
 private lemma i02 : (0 : Fin 4) < (2 : Fin 4) := Nat.zero_lt_succ 1

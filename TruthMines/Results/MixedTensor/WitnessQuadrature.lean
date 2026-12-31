@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.WitnessQuadrature
 
-open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.GL2Trace Finset
 
 abbrev Node := Fin 5 × Fin 3 × Fin 3
 def prob₅ : Fin 5 → ℝ := ![1/60,15/60,20/60,12/60,12/60]
