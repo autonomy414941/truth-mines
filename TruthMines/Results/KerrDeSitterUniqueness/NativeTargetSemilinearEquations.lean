@@ -66,8 +66,10 @@ private theorem targetTwist_flux_expand {z : OrbitPlane}
     unfold e
     have e0 : ContDiffAt ℝ ∞ (fun q ↦ Real.exp (-2*A.p q)) z :=
       Real.contDiff_exp.comp_contDiffAt z (contDiffAt_const.mul ps)
+    have pd2 : DifferentiableAt ℝ (fun q : OrbitPlane ↦ -2*A.p q) z :=
+      (differentiableAt_const (c:=(-2:ℝ))).mul (ps.differentiableAt (by simp))
     rw [d_scale μ i (1/2:ℝ) (e0.differentiableAt (by simp)),
-      d_exponential μ i ((differentiableAt_const (c:=(-2:ℝ))).mul (ps.differentiableAt (by simp))),
+      d_exponential μ i pd2,
       d_scale μ i (-2) (ps.differentiableAt (by simp))]
     ring
   have eB (i : Fin 2) : targetB μ A i = fun q ↦ e q*d μ i A.Y q := funext (targetB_eq μ A i)
@@ -106,7 +108,6 @@ theorem targetEquations_semilinear {z : OrbitPlane}
     laplacian μ A.Y z = -targetGradientDot μ A.ρ A.Y z/A.ρ z +
       4*targetGradientDot μ A.p A.Y z := by
   rcases heq with ⟨hR,hP,hY,hQ⟩
-  have hR' := eq_neg_of_add_eq_zero_left hR
   have hP' := hP
   rw [targetDivergence_expand μ A ρs ps,← targetTwistEnergy_eq_sum_B μ A z] at hP'
   have hp :

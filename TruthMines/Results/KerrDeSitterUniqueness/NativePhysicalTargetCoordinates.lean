@@ -60,14 +60,15 @@ theorem physicalTargetScalar_partial (S : Space) {f : OrbitPlane → ℝ} {z : E
     (hf.hasFDerivAt.comp (euclideanPlane z) (horizonOrbit_hasFDerivAt S false _)).differentiableAt
   change partialDeriv i ((f∘horizonOrbit S false)∘euclideanPlane) z = _
   rw [plane_partial hfd i,horizonOrbitD S false i hf]
-  fin_cases i
-  · simp only [ite_true,orbitNormalScale,Bool.false_eq_true,ite_false]
-    unfold d directional orbD physicalTargetPoint
-    simp only [ite_true]
+  have h01 : i = 0 ∨ i = 1 := by omega
+  rcases h01 with rfl | rfl
+  · change S.μ⁻¹ * fderiv ℝ f (physicalTargetPoint S z) (planarBasis 0) =
+      fderiv ℝ f (physicalTargetPoint S z) ((S.μ⁻¹,0):OrbitPlane)
     rw [show ((S.μ⁻¹,0):OrbitPlane) = S.μ⁻¹ • planarBasis 0 by ext <;> simp [planarBasis],
       map_smul,smul_eq_mul]
-  · simp only [show (1:Fin 2) ≠ 0 by decide,ite_false,one_mul]
-    rfl
+  · change (1:ℝ) * fderiv ℝ f (physicalTargetPoint S z) (planarBasis 1) =
+      fderiv ℝ f (physicalTargetPoint S z) (planarBasis 1)
+    exact one_mul _
 
 theorem physicalTargetScalar_partial_partial (S : Space) (f : OrbitPlane → ℝ)
     (hf : ContDiffOn ℝ ∞ f Exterior) {z : E₂} (hz : z ∈ interiorDomain2 S) (i : Fin 2) :
