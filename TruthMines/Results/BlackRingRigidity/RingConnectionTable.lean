@@ -41,7 +41,7 @@ instance : Pow RationalExpr ℕ := ⟨rPow⟩
   | succ n ih => exact ⟨h,ih⟩
 
 def connectionFormula {A : Type*} [Add A] [Sub A] [Mul A] [Div A]
-    [Neg A] [Pow A ℕ] (k : ℕ → A) (v x y : A) : I → I → I → A × A
+    [Neg A] [Pow A ℕ] (k : ℕ → A) (v x y : A) : ℕ → ℕ → ℕ → A × A
   | 0, 0, 1 | 0, 1, 0 => (((-v) / ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1)))), (k 0))
   | 0, 0, 2 | 0, 2, 0 => (((v * (((((-(v ^ (3:ℕ))) * (x ^ (2:ℕ))) + (((((k 2) * (v ^ (3:ℕ))) * x) * y) + (-((v ^ (3:ℕ)) * y)))) + (((((k 2) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y) + ((-(((k 2) * (v ^ (2:ℕ))) * (x ^ (2:ℕ)))) + ((v ^ (2:ℕ)) * y)))) + (((-(v ^ (2:ℕ))) + ((v * (x ^ (2:ℕ))) + ((((k 2) * v) * x) * y))) + (((-(((k 4) * v) * x)) + (v * y)) + (y + (-(k 1))))))) / (((y + (-(k 1))) * ((v * y) + (k 1))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))), (k 0))
   | 0, 1, 4 | 0, 4, 1 => ((k 0), (((-((v ^ (2:ℕ)) + (k 1))) * (y + (k 1))) / ((x + (-y)) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))))
@@ -68,185 +68,185 @@ def connectionFormula {A : Type*} [Add A] [Sub A] [Mul A] [Div A]
   | _,_,_ => (k 0,k 0)
 
 def gammaSimple (ν : ℝ) (a i j : I) : ReducedExpr :=
-  let p := connectionFormula (fun n => const (n:ℝ)) (const ν) (coord 1) (coord 2) a i j
+  let p := connectionFormula (fun n => const (n:ℝ)) (const ν) (coord 1) (coord 2) a.val i.val j.val
   ⟨p.1,p.2⟩
 
 def gammaReal (ν : ℝ) (x : E) (a i j : I) : ℝ × ℝ :=
-  connectionFormula (fun n => (n:ℝ)) ν (x 1) (x 2) a i j
+  connectionFormula (fun n => (n:ℝ)) ν (x 1) (x 2) a.val i.val j.val
 
 private theorem gammaReal_00 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 0 0 j).even.value x,(gammaSimple ν 0 0 j).odd.value x) =
       gammaReal ν x 0 0 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_01 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 0 1 j).even.value x,(gammaSimple ν 0 1 j).odd.value x) =
       gammaReal ν x 0 1 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_02 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 0 2 j).even.value x,(gammaSimple ν 0 2 j).odd.value x) =
       gammaReal ν x 0 2 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_03 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 0 3 j).even.value x,(gammaSimple ν 0 3 j).odd.value x) =
       gammaReal ν x 0 3 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_04 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 0 4 j).even.value x,(gammaSimple ν 0 4 j).odd.value x) =
       gammaReal ν x 0 4 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_10 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 1 0 j).even.value x,(gammaSimple ν 1 0 j).odd.value x) =
       gammaReal ν x 1 0 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_11 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 1 1 j).even.value x,(gammaSimple ν 1 1 j).odd.value x) =
       gammaReal ν x 1 1 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_12 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 1 2 j).even.value x,(gammaSimple ν 1 2 j).odd.value x) =
       gammaReal ν x 1 2 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_13 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 1 3 j).even.value x,(gammaSimple ν 1 3 j).odd.value x) =
       gammaReal ν x 1 3 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_14 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 1 4 j).even.value x,(gammaSimple ν 1 4 j).odd.value x) =
       gammaReal ν x 1 4 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_20 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 2 0 j).even.value x,(gammaSimple ν 2 0 j).odd.value x) =
       gammaReal ν x 2 0 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_21 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 2 1 j).even.value x,(gammaSimple ν 2 1 j).odd.value x) =
       gammaReal ν x 2 1 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_22 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 2 2 j).even.value x,(gammaSimple ν 2 2 j).odd.value x) =
       gammaReal ν x 2 2 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_23 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 2 3 j).even.value x,(gammaSimple ν 2 3 j).odd.value x) =
       gammaReal ν x 2 3 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_24 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 2 4 j).even.value x,(gammaSimple ν 2 4 j).odd.value x) =
       gammaReal ν x 2 4 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_30 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 3 0 j).even.value x,(gammaSimple ν 3 0 j).odd.value x) =
       gammaReal ν x 3 0 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_31 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 3 1 j).even.value x,(gammaSimple ν 3 1 j).odd.value x) =
       gammaReal ν x 3 1 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_32 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 3 2 j).even.value x,(gammaSimple ν 3 2 j).odd.value x) =
       gammaReal ν x 3 2 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_33 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 3 3 j).even.value x,(gammaSimple ν 3 3 j).odd.value x) =
       gammaReal ν x 3 3 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_34 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 3 4 j).even.value x,(gammaSimple ν 3 4 j).odd.value x) =
       gammaReal ν x 3 4 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_40 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 4 0 j).even.value x,(gammaSimple ν 4 0 j).odd.value x) =
       gammaReal ν x 4 0 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_41 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 4 1 j).even.value x,(gammaSimple ν 4 1 j).odd.value x) =
       gammaReal ν x 4 1 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_42 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 4 2 j).even.value x,(gammaSimple ν 4 2 j).odd.value x) =
       gammaReal ν x 4 2 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_43 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 4 3 j).even.value x,(gammaSimple ν 4 3 j).odd.value x) =
       gammaReal ν x 4 3 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_44 (ν : ℝ) (x : E) (j : I) :
     ((gammaSimple ν 4 4 j).even.value x,(gammaSimple ν 4 4 j).odd.value x) =
       gammaReal ν x 4 4 j := by
   fin_cases j <;>
-    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
+    simp [gammaSimple,gammaReal,connectionFormula,value_add,value_mul,
       value_div,value_neg,value_const,value_coord,expr_pow_value]
 
 private theorem gammaReal_row_0 (ν : ℝ) (x : E) (i j : I) :

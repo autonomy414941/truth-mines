@@ -132,7 +132,7 @@ private theorem gamma_even_00 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -151,7 +151,7 @@ private theorem gamma_even_01 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -170,7 +170,7 @@ private theorem gamma_even_02 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -189,7 +189,7 @@ private theorem gamma_even_03 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -208,7 +208,7 @@ private theorem gamma_even_04 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -227,7 +227,7 @@ private theorem gamma_even_10 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -246,7 +246,7 @@ private theorem gamma_even_11 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -265,7 +265,7 @@ private theorem gamma_even_12 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -284,7 +284,7 @@ private theorem gamma_even_13 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -303,7 +303,7 @@ private theorem gamma_even_14 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -322,7 +322,7 @@ private theorem gamma_even_20 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -341,7 +341,7 @@ private theorem gamma_even_21 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -360,7 +360,7 @@ private theorem gamma_even_22 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -379,7 +379,7 @@ private theorem gamma_even_23 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -398,7 +398,7 @@ private theorem gamma_even_24 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -417,7 +417,7 @@ private theorem gamma_even_30 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -436,7 +436,7 @@ private theorem gamma_even_31 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -455,7 +455,7 @@ private theorem gamma_even_32 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -474,7 +474,7 @@ private theorem gamma_even_33 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -493,7 +493,7 @@ private theorem gamma_even_34 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -512,7 +512,7 @@ private theorem gamma_even_40 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -531,7 +531,7 @@ private theorem gamma_even_41 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -550,7 +550,7 @@ private theorem gamma_even_42 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -569,7 +569,7 @@ private theorem gamma_even_43 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -588,7 +588,7 @@ private theorem gamma_even_44 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_even_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -637,7 +637,7 @@ private theorem gamma_odd_00 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -656,7 +656,7 @@ private theorem gamma_odd_01 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -675,7 +675,7 @@ private theorem gamma_odd_02 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -694,7 +694,7 @@ private theorem gamma_odd_03 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -713,7 +713,7 @@ private theorem gamma_odd_04 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -732,7 +732,7 @@ private theorem gamma_odd_10 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -751,7 +751,7 @@ private theorem gamma_odd_11 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -770,7 +770,7 @@ private theorem gamma_odd_12 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -789,7 +789,7 @@ private theorem gamma_odd_13 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -808,7 +808,7 @@ private theorem gamma_odd_14 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -827,7 +827,7 @@ private theorem gamma_odd_20 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -846,7 +846,7 @@ private theorem gamma_odd_21 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -865,7 +865,7 @@ private theorem gamma_odd_22 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -884,7 +884,7 @@ private theorem gamma_odd_23 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -903,7 +903,7 @@ private theorem gamma_odd_24 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -922,7 +922,7 @@ private theorem gamma_odd_30 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -941,7 +941,7 @@ private theorem gamma_odd_31 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -960,7 +960,7 @@ private theorem gamma_odd_32 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -979,7 +979,7 @@ private theorem gamma_odd_33 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -998,7 +998,7 @@ private theorem gamma_odd_34 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -1017,7 +1017,7 @@ private theorem gamma_odd_40 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -1036,7 +1036,7 @@ private theorem gamma_odd_41 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -1055,7 +1055,7 @@ private theorem gamma_odd_42 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -1074,7 +1074,7 @@ private theorem gamma_odd_43 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
@@ -1093,7 +1093,7 @@ private theorem gamma_odd_44 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have hg21 := (mul_ne_zero_iff.mp hg2).1
   have hg22 := (mul_ne_zero_iff.mp hg2).2
   rw [gammaSimple_odd_real]
-  fin_cases j <;> simp only [gammaReal,connectionFormula] <;> ring_conn_simp
+  fin_cases j <;> simp [gammaReal,connectionFormula] <;> ring_conn_simp
   all_goals simp only [hfRaw,hgRaw, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, ← sub_eq_add_neg, ← add_assoc]
   all_goals simp only [div_eq_mul_inv, mul_inv, inv_inv, inv_neg, inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
