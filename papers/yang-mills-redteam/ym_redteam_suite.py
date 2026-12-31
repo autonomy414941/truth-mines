@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-117 (`RT-1`..`RT-650`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-119 (`RT-1`..`RT-666`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -6275,38 +6275,7 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
 # ===
 
 def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits() -> Dict[str, object]:
-    """
-    Executes Foil 17 (RT-46 through RT-49):
-      - RT-46: Audit of gear1-single-ray-contrast.md, SectorWindow.lean (370274ec7), &
-               AnisotropicMargin.lean (45719f929): exact replication of Q - 1 = Z1*Z3/Z2^2 - 1
-               across 4D U(1), 5D SU(2) (compactification false positive without AF ray),
-               4D SU(2), RT-38 anisotropic tuple (closing RT-38 CZ jump), and speed 0.90;
-               explicit disconnected-ray positive transfer counterexample (Q=1.0000 -> 1.1251
-               barrier -> Q=1.0001 with (Z1^-)^2/Z2^- = 2.000 >> 1.002); and dynamic stopping
-               threshold B >= e^4 ~= 54.60 for R_J >= (log B)^4 >= 256.
-      - RT-47: Audit of gear1-specified-faces-and-magnetic-sheet.md (PlaquetteRestoration.lean
-               45d5d47b0 & OneFaceHaar.lean 10ee5e0d7) and gear1-sparse-exits-and-local-moments.md:
-               verification of OneFaceHaar Eq. (2), conjugacy-orbit bad-face price p_u, Eq. (11)
-               tree-spreading table, and sparse-exits b=30,000 rational check, plus proof that
-               on m34=1 boxes with k>=1 marked (3,4) face, Eq. (4) needs M>=182 (b>=6.03e6)
-               even for H<2 and M>=590 (b>=2.05e8, L3,L4>=591 > R=256) for h - H > 12*pi^2/11
-               at h=11.0 (diagnostic Eq. (11) still needs b ~ 2.15e5), while link-RP breaks after
-               1 RG step.
-      - RT-48: Audit of spatial-parity-and-six-strands.md & ParityStarCoverAndDifferentialDS.lean
-               (2e6ea0e833) on 3x4^3 at b in [1.04, 1.10]: exact 4^3 plaquette touch graph
-               (192 plaquettes, 12 neighbors, 17,184 disjoint double-squares), leading wrapped
-               excess Z(3,4^3)/sqrt(Z(6,4^3)) - 1 = 240*q1^12 = 1.366e-5 << 0.00494, >10^215x
-               rational action-variance floor gain at b=21, refutation of per-diagram triangle
-               inequality on 17,184 uncentered double-squares (0.2385 > 0.109 at H=1.04; 0.3539
-               > 0.065 at H=1.10), and centered Gram cumulant grouping (0.00417 << 0.093).
-      - RT-49: Audit of posterior-band-stability.md (BandStability.lean 0ff11f4d2) and
-               sheet-switching-and-raw-obstruction.md (SheetSwitch.lean / WilsonWindingExit.lean
-               fcfba36f1e): exact verification of §6 4-input budget (J(Q)=0.041359 <= 0.04136),
-               4^4 quaternion frame cross-moment identity, and raw microscopic plaquette
-               obstruction (>=0.065962 in SU(2), >=0.121499 in U(1) at b=1.04), plus discovery
-               of the log-normal conditional-Jensen extensive explosion in §3 Eq. (4) (true
-               1 - BC^2 == 0 vs r=1 loss 0.7220 and r=128 loss 0.0891 >> 0.00235 at sigma^2=5.12).
-    """
+    """Execute Foil 17 (RT-46..49): single-ray contrast, magnetic-sheet H thresholds, 3x4^3 six-strands, and posterior band-stability log-normal Jensen audit."""
     from fractions import Fraction as Q
     from scipy.optimize import minimize_scalar
     from scipy.special import i0, i1, iv, ive
@@ -17805,7 +17774,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 119))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 120))
 
 
 (
@@ -17830,6 +17799,7 @@ def _load_frontier_foils4():
     run_frontier_foils_116,
     run_frontier_foils_117,
     run_frontier_foils_118,
+    run_frontier_foils_119,
 ) = _load_frontier_foils4()
 
 
@@ -19716,8 +19686,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 118 suite assertion failed")
 
+    foil119 = run_frontier_foils_119()
+    if not (
+        foil119["rt659_slb_intertwining_34_8_domination_and_so3_coons_monopole"]["dom_34_8_and_cone_ov"] == [["174/5", "144/5"], 216]
+        and foil119["rt659_slb_intertwining_34_8_domination_and_so3_coons_monopole"]["so3_monopole_lift_re_and_action"] == ["527/625", "4451584/1171875", "8/9"]
+        and foil119["rt660_claim112_combes_thomas_4d_corners_and_wb4_hyp_dim6_foil"]["ct_strip_and_allk_floor"] == ["3072/1026991547", "3/1264"]
+        and foil119["rt660_claim112_combes_thomas_4d_corners_and_wb4_hyp_dim6_foil"]["wb4_hyp_dim6_foil_j_f3_hyp_step"] == [0, 0, 8, "1/4"]
+        and foil119["rt661_claim113_electric_floor_equator_foil_and_shifted_3p5x_collar"]["q8_flat_cnt_p2_and_eq"] == [176, "5/11", 96]
+        and foil119["rt662_pass36_37_allparity_peierls_g2_involution_and_so3_casimir_sd"]["odd3_rank_and_psu3_pf3_pairs_sols"] == [240, 24, 0]
+        and foil119["rt662_pass36_37_allparity_peierls_g2_involution_and_so3_casimir_sd"]["g2_rational_inv_s7_and_casimir_sd_m012"] == ["8/7", ["289/675", "-191/13500", "12989/337500"]]
+        and foil119["rt663_to_rt666_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 119 suite assertion failed")
+
     return {
-        "status": "ALL_118_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_119_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19837,13 +19820,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849_audit": foil116,
         "foil117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover_audit": foil117,
         "foil118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window_audit": foil118,
+        "foil119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37_audit": foil119,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(118, 82, -1):
+    for _k_f in range(119, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True

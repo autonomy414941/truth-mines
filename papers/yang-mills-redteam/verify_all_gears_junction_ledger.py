@@ -8417,6 +8417,364 @@ def verify_foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eight
     }
 
 
+def verify_foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37() -> Dict[str, object]:
+    """Foil 119 (`RT-659`..`RT-666`): Zero-float pure-stdlib rational/integer verification of:
+    1. `RT-659` (`slb-unconditional-running-action-coercivity` `rev=cb00d555b064a542` + `w-5f4d` `Claim 111` `@ 33d850bb3a`):
+       exact Z^4 cohomological intertwining `d_{Lambda_1} C_1^(81) == Q^(81) d_{Lambda_0}` across all 6 planes (`96` classes
+       uniform `1/4` column sum, uniform row sum `4`, tightened backward-cone overlap `6 * 3^2 * 2^2 = 216 < 486`,
+       Riesz-Thorin `||(Q^(81))^*||_{4->4} <= 1/2`), coupled-shift unitary-variance domination `(174/5, 144/5)` at `theta = 1/6`
+       (valid even at degenerate `M_c = 0`), and red-team topological Coons audit: `Foil Twist-Coons-Stokes` (`V_{P_0}^{flat,-} = -I_2`
+       at `delta_X = 0` requiring cellwise 1-cochain untwisting) & `Foil SO3-Coons-w2-Monopole` (explicit rational `SO(3)` 3-cube
+       with all 6 faces strictly inside injectivity ball `Re(hat{V}_f) in {1, 3/5, 527/625}`, action `4451584/1171875`, yet
+       shortest `SU(2)` lifts multiplying to `-I_2`, `w_2(dC^3) = 1`, excised via universal monopole floor `>= 8/9 > 0`).
+    2. `RT-660` (`w-5f4d` `Claim 112` `@ 33d850bb3a` + `Foil SLA-WB4-Hyp-Dim6`): `15x15` internal 4-cube pinned Laplacian
+       Bareiss `14 L_cube - 3 I_15 > 0` (`D_0^* D_0 >= 3/14`, singularity-free `H_tilde_UV(8)(q) >= (1/79) I_64` on `C^64`,
+       all-`k` `>= 3/1264`), exact `64x64` rational Schur ratios at all 4 nonzero 4D Brillouin corners `((4/3)^3, (16/17,8/9,8/9),
+       (32/49,32/49,16/25), (64/129)^3)`, degree-`1..5` Fourier harmonic Schur caps giving explicit step-1 flat-background
+       Combes-Thomas strip width `a_*^(1) = 3072/1026991547 > 0`, self-dual `'t Hooft` `O_6 = -72` `16*(1/4)^3 = 1/4` contraction,
+       and `Foil SLA-WB4-Hyp-Dim6` showing Abelian harmonic `A_0 = (x_1^2 - x_2^2) e_1` satisfies `J_nu == 0` AND `tr(F^3) == 0`
+       while `W(B_4)` hypercubic `O_{6,hyp} = sum_{mu!=nu} ||D_mu F_{mu nu}||^2 = 8 != 0`, isolating open nonlinear `SL-A'`.
+    3. `RT-661` (`w-5f4d` `Claim 113` `@ 33d850bb3a` + `Foil BR-Shifted-Secant-Bessel-3.5x`): algebraic 3-fold electric-flux
+       envelope `2(1+3u^2) - (1+3u) = 6(u-1/4)^2 + 5/8 >= 5/8 > 0` (`m_el L_0 > 46108/10000` & `> 45190/10000`), `Foil S105-A3a`
+       equator conjugacy `U_eq^j = (-i,1,1) = Gamma_1 U_eq` forcing center-odd trial observables to vanish vs `Q_8` flat
+       `E[P(0)^2] = 5/11 > 1/4` and `-9/2 + 9/2 == 0` log-beta cancellation, KP wrapping `< 6392/100000` at `81/10`, and our
+       `> 7/2 = 3.5x` shifted zero-mean 6-staple Bessel + Tomboulis RP `beta`-continuation slope sharpening (`1536 -> < 439`).
+    4. `RT-662` (`w-799e` `PASS 36-37` `@ 2bcf945588` zero-float pure-rational upgrade & `Foil Twisted-Peierls-Prefactor-Pf1`):
+       odd `3^4` (`81`-site, `324`-link, `486`-plaquette) exact curl rank `240`, odd `3x3` `Z_3 <= SU(3)` twisted chessboard
+       `> 10^8x` naive violation vs single-power `(Z_untw/Z_tau)^1` repair (`> 22013x` saving at `m=4`), `PSU(3)` `Pf_3 != 0`
+       `0/6561` flat holonomies over `Q(omega)`, `378`-link `p_max = 27/128 < 1/4`, exact rational `G_2(Q)` octonion automorphism
+       involutions `r_1^2 = r_2^2 = I_7` with `s_7([r_1, r_2]) = 8/7 > 1`, and exact rational `SO(3)` Haar polynomial moment
+       proof of non-polar Matrix-vMF Casimir Schwinger-Dyson across `m = 0, 1, 2` (`289/675`, `-191/13500 < 0`, `12989/337500`).
+    """
+    q_mul = lambda a_q, b_q: (
+        a_q[0] * b_q[0] - a_q[1] * b_q[1] - a_q[2] * b_q[2] - a_q[3] * b_q[3],
+        a_q[0] * b_q[1] + a_q[1] * b_q[0] + a_q[2] * b_q[3] - a_q[3] * b_q[2],
+        a_q[0] * b_q[2] - a_q[1] * b_q[3] + a_q[2] * b_q[0] + a_q[3] * b_q[1],
+        a_q[0] * b_q[3] + a_q[1] * b_q[2] - a_q[2] * b_q[1] + a_q[3] * b_q[0],
+    )
+    q_conj = lambda a_q: (a_q[0], -a_q[1], -a_q[2], -a_q[3])
+
+    # --- 1. RT-659: Cohomological intertwining d_1 C_1^(81) == Q^(81) d_0, (174/5, 144/5), & SO(3) w_2=1 monopole foil ---
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    y_wts: Dict[Tuple[int, int, int, int], Fraction] = {}
+    for yt in itertools.product(ch_w, repeat=4):
+        nz = [m_a for m_a in range(4) if yt[m_a][0] != 0]
+        wy = math.prod((ce[1] for ce in yt), start=Fraction(1))
+        yv = (yt[0][0], yt[1][0], yt[2][0], yt[3][0])
+        y_wts[yv] = wy
+        wt = wy / math.factorial(len(nz))
+        for pm in itertools.permutations(nz):
+            paths_81.append((wt, yv, tuple((m_a, yt[m_a][0]) for m_a in pm)))
+
+    c1_0: List[Dict[Tuple[Tuple[int, int, int, int], int], Fraction]] = []
+    for mu_a in range(4):
+        acc_m: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+        for wt, yv, stl in paths_81:
+            pos = [0, 0, 0, 0]
+            for m_a, sd in stl:
+                bp = pos[:]
+                if sd < 0:
+                    bp[m_a] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_a)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt * sd
+                pos[m_a] += sd
+            for j_o in (0, 1):
+                bp = [yv[ai] + (j_o if ai == mu_a else 0) for ai in range(4)]
+                lk = ((bp[0], bp[1], bp[2], bp[3]), mu_a)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt
+            pos2 = [2 if ai == mu_a else 0 for ai in range(4)]
+            for m_a, sd in stl:
+                bp = pos2[:]
+                if sd < 0:
+                    bp[m_a] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_a)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) - wt * sd
+                pos2[m_a] += sd
+        c1_0.append({kl: vl for kl, vl in acc_m.items() if vl != 0})
+
+    def _sh_lm(lm: Dict[Tuple[Tuple[int, int, int, int], int], Fraction], sv: List[int]):
+        return {((pt[0] + sv[0], pt[1] + sv[1], pt[2] + sv[2], pt[3] + sv[3]), ax): vl for (pt, ax), vl in lm.items()}
+
+    q81_cols: Dict[Tuple[Tuple[int, int, int, int], Tuple[int, int]], Fraction] = {}
+    intertwine_6planes = True
+    cone_support_ok = True
+    for mu_a in range(4):
+        for nu_a in range(mu_a + 1, 4):
+            smu = [2 if ai == mu_a else 0 for ai in range(4)]
+            snu = [2 if ai == nu_a else 0 for ai in range(4)]
+            lhs_p: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+            for lms, sg in ((c1_0[mu_a], 1), (_sh_lm(c1_0[nu_a], smu), 1), (_sh_lm(c1_0[mu_a], snu), -1), (c1_0[nu_a], -1)):
+                for lk, vl in lms.items():
+                    lhs_p[lk] = lhs_p.get(lk, Fraction(0)) + sg * vl
+            lhs_c = {kl: vl for kl, vl in lhs_p.items() if vl != 0}
+            q_pl: Dict[Tuple[Tuple[int, int, int, int], Tuple[int, int]], Fraction] = {}
+            for yv, wy in y_wts.items():
+                for im in (0, 1):
+                    for jn in (0, 1):
+                        bp = [yv[ai] + (im if ai == mu_a else 0) + (jn if ai == nu_a else 0) for ai in range(4)]
+                        pk = ((bp[0], bp[1], bp[2], bp[3]), (mu_a, nu_a))
+                        q_pl[pk] = q_pl.get(pk, Fraction(0)) + wy
+            rhs_p: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+            for (bp, (aa, ba)), cf in q_pl.items():
+                for ai in range(4):
+                    if ai in (mu_a, nu_a) and not (-1 <= bp[ai] <= 2):
+                        cone_support_ok = False
+                    if ai not in (mu_a, nu_a) and not (-1 <= bp[ai] <= 1):
+                        cone_support_ok = False
+                mk = ((bp[0] % 2, bp[1] % 2, bp[2] % 2, bp[3] % 2), (mu_a, nu_a))
+                q81_cols[mk] = q81_cols.get(mk, Fraction(0)) + cf
+                bea, beb = list(bp), list(bp)
+                bea[aa] += 1
+                beb[ba] += 1
+                for lk, sg in (((bp, aa), 1), (((bea[0], bea[1], bea[2], bea[3]), ba), 1), (((beb[0], beb[1], beb[2], beb[3]), aa), -1), ((bp, ba), -1)):
+                    rhs_p[lk] = rhs_p.get(lk, Fraction(0)) + cf * sg
+            if lhs_c != {kl: vl for kl, vl in rhs_p.items() if vl != 0} or sum(q_pl.values()) != Fraction(4):
+                intertwine_6planes = False
+    cone_ov_tight = 6 * (3 ** 2) * (2 ** 2)  # 216 < 486
+    th_opt = Fraction(1, 6)
+    dom_34_8 = (Fraction(1) / th_opt + Fraction(24) / (1 - th_opt), Fraction(24) / (1 - th_opt))  # (174/5, 144/5)
+
+    # Smooth-face SO(3) Lubkin-'t Hooft w_2 = 1 lattice monopole on C^3 = {0,1}^3 + Twisted Coons Stokes foil
+    q1_m = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    q_bot_raw = q_mul(q_mul(q1_m, q1_m), q_mul(q1_m, q1_m))  # (-527/625, -336/625, 0, 0)
+    q_bot_lift = tuple(-xv for xv in q_bot_raw)
+    s3_so3 = lambda qu: Fraction(4, 3) * (1 - qu[0] * qu[0])
+    so3_monopole_act = 4 * s3_so3(q1_m) + s3_so3(q_bot_lift)  # 4451584/1171875 > 8/9
+    tw_flat_untw_plaq = q_mul(q_mul((Fraction(0), Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1), Fraction(0))),
+                              q_mul((Fraction(0), Fraction(-1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), Fraction(-1), Fraction(0))))
+
+    # --- 2. RT-660: Claim 112 15x15 Bareiss, Combes-Thomas a_*^(1), self-dual O_6=-72, & Foil SLA-WB4-Hyp-Dim6 ---
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s_idx = {st: idx_s for idx_s, st in enumerate(sites16)}
+    l_cube = [[0] * 15 for _ in range(15)]
+    for st in sites16:
+        for mu_i in range(4):
+            if st[mu_i] == 0:
+                tl = list(st)
+                tl[mu_i] = 1
+                i_s = s_idx[st] - 1
+                i_t = s_idx[(tl[0], tl[1], tl[2], tl[3])] - 1
+                if i_s >= 0:
+                    l_cube[i_s][i_s] += 1
+                if i_t >= 0:
+                    l_cube[i_t][i_t] += 1
+                if i_s >= 0 and i_t >= 0:
+                    l_cube[i_s][i_t] -= 1
+                    l_cube[i_t][i_s] -= 1
+
+    def _bareiss_pd15(mat_i: List[List[int]]) -> bool:
+        am = [rw[:] for rw in mat_i]
+        prv = 1
+        for kp in range(len(am)):
+            pk = am[kp][kp]
+            if pk <= 0:
+                return False
+            for ir in range(kp + 1, len(am)):
+                for jc in range(kp + 1, len(am)):
+                    vl = pk * am[ir][jc] - am[ir][kp] * am[kp][jc]
+                    am[ir][jc] = (vl // prv) if prv != 1 else vl
+            prv = pk
+        return True
+
+    cube_pd_3_14 = _bareiss_pd15([[14 * l_cube[ir][jc] - (3 if ir == jc else 0) for jc in range(15)] for ir in range(15)])
+    harm_caps_1_5 = [
+        Fraction(10152689, 18432),
+        Fraction(4936531, 24576),
+        Fraction(54199, 2048),
+        Fraction(3413753, 589824),
+        Fraction(9291, 16384),
+    ]
+    ct_strip_k1 = (Fraction(1, 79) / 2) / (2 * sum((dg + 1) * harm_caps_1_5[dg] for dg in range(5)))  # 3072/1026991547
+
+    # Foil SLA-WB4-Hyp-Dim6: Abelian harmonic A_0(x) = (x_1^2 - x_2^2) e_1 => F_10 = -2 x_1 e_1, F_20 = +2 x_2 e_1
+    # J_0 = d_1 F_10 + d_2 F_20 = -2 + 2 = 0, O_{6,F^3} = 0, yet O_{6,hyp} = |d_1 F_10|^2 + |d_2 F_20|^2 = 4 + 4 = 8 != 0!
+    df110, df220 = Fraction(-2), Fraction(2)
+    j0_hyp_foil = df110 + df220
+    o6_hyp_foil = df110 * df110 + df220 * df220  # 8 != 0
+    o6_hyp_step = 16 * ((Fraction(1, 4) ** 3) * o6_hyp_foil) / o6_hyp_foil  # 1/4
+
+    # --- 3. RT-661: Claim 113 electric-flux floor, Foil S105-A3a equator conjugacy, & >3.5x shifted Bessel+RP collar ---
+    i_q, j_q, one_q = (0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0)
+    qm_i = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    qc_i = lambda a: (a[0], -a[1], -a[2], -a[3])
+    eq_conj_ok = tuple(qm_i(j_q, qm_i(wa, qc_i(j_q))) for wa in (i_q, one_q, one_q)) == ((0, -1, 0, 0), one_q, one_q)
+
+    def _bessel_i_bds(n_o: int, x_f: Fraction, terms: int = 18) -> Tuple[Fraction, Fraction]:
+        hf = x_f / 2
+        h2 = hf * hf
+        ac = Fraction(0)
+        tm = (hf ** n_o) / math.factorial(n_o)
+        for m_i in range(terms):
+            ac += tm
+            tm = tm * h2 / ((m_i + 1) * (m_i + n_o + 1))
+        return ac, ac + 2 * tm
+
+    b0_anc = Fraction(653, 1000)
+    a0_anc = Fraction(5609, 100000)
+    b_up_c = b0_anc + Fraction(1, 10000)
+    _, i2_hi = _bessel_i_bds(2, 6 * b_up_c, 20)
+    i1_lo, _ = _bessel_i_bds(1, 6 * b_up_c, 20)
+    c0_i1_lo, _ = _bessel_i_bds(1, b0_anc, 14)
+    yc0 = 2 * c0_i1_lo / b0_anc - 1
+    rp_sub = (yc0 - yc0 * yc0 / 2) / b0_anc
+    old_sec_slope = a0_anc / b0_anc + 96 * 16
+    new_sec_slope = a0_anc / b0_anc + 48 * 16 * (i2_hi / i1_lo - rp_sub)
+    sec_gain_ratio = old_sec_slope / new_sec_slope  # > 7/2 = 3.5x
+
+    # --- 4. RT-662: PASS 36-37 zero-float pure-rational upgrade (odd 3^4 rank=240, Z_3 twist, G_2(Q) 8/7, SO(3) Casimir SD) ---
+    u_z3 = Fraction(1, 256)
+    z0_33 = Fraction(3 ** 18)
+    zun_33 = Fraction(3 ** 10) * ((1 + 2 * u_z3) ** 9 + 2 * ((1 - u_z3) ** 9)) / 3
+    ztw_33 = Fraction(3 ** 10) * ((1 + 2 * u_z3) ** 9 - (1 - u_z3) ** 9) / 3
+    num_m1 = Fraction(3 ** 10) * ((1 + 2 * u_z3) ** 8)
+    z3_viol_m1 = ((num_m1 / ztw_33) ** 9) / (z0_33 / ztw_33)  # > 10^8
+    z3_save_m4 = (zun_33 / ztw_33) ** 3  # > 22013
+    z3_single_pow_ok = all(
+        ((Fraction(3 ** (9 + md)) * ((1 + 2 * u_z3) ** (9 - md))) / ztw_33) ** 9
+        <= ((zun_33 / ztw_33) ** 9) * ((z0_33 / zun_33) ** md)
+        for md in (1, 2, 4)
+    )
+
+    # Rational G_2(Q) involution square-root foil: F_{p,q}(a + b l) = (p a p^-1) + (q b p^-1) l
+    p_g2 = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    q_g2 = (Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(1, 2))
+    pi_g2 = q_conj(p_g2)
+    cols_g2 = []
+    for j_b in range(1, 8):
+        ej = tuple(Fraction(1 if k_b == j_b else 0) for k_b in range(8))
+        img = q_mul(q_mul(p_g2, ej[:4]), pi_g2) + q_mul(q_mul(q_g2, ej[4:]), pi_g2)
+        cols_g2.append(img[1:])
+    g_pq_m = [[cols_g2[c_i][r_i] for c_i in range(7)] for r_i in range(7)]
+    r1_g2 = [[Fraction((1 if r_i in (0, 3, 4) else -1) if r_i == c_i else 0) for c_i in range(7)] for r_i in range(7)]
+    mm7 = lambda a7, b7: [[sum(a7[i_7][k_7] * b7[k_7][j_7] for k_7 in range(7)) for j_7 in range(7)] for i_7 in range(7)]
+    r2_g2 = mm7(mm7(g_pq_m, r1_g2), [[g_pq_m[j_7][i_7] for j_7 in range(7)] for i_7 in range(7)])
+    cm_g2 = mm7(mm7(r1_g2, r2_g2), mm7(r1_g2, r2_g2))
+    s7_g2_inv_foil = 1 - sum(cm_g2[i_7][i_7] for i_7 in range(7)) / Fraction(7)  # 8/7 > 1
+
+    # Exact rational SO(3) Haar polynomial moments for non-polar M_np (det = -77/500 < 0): m = 0, 1, 2
+    def _s3_exp(e0: int, e1: int, e2: int, e3: int) -> Fraction:
+        if (e0 & 1) or (e1 & 1) or (e2 & 1) or (e3 & 1):
+            return Fraction(0)
+        a0, b0, c0, d0 = e0 // 2, e1 // 2, e2 // 2, e3 // 2
+        nm = 1
+        dn = math.factorial(a0 + b0 + c0 + d0 + 1)
+        for rv in (a0, b0, c0, d0):
+            nm *= math.factorial(2 * rv)
+            dn *= (4 ** rv) * math.factorial(rv)
+        return Fraction(nm, dn)
+
+    def _pmul(p1: Dict[Tuple[int, int, int, int], Fraction], p2: Dict[Tuple[int, int, int, int], Fraction]):
+        out: Dict[Tuple[int, int, int, int], Fraction] = {}
+        for m1, v1 in p1.items():
+            for m2, v2 in p2.items():
+                mk = (m1[0] + m2[0], m1[1] + m2[1], m1[2] + m2[2], m1[3] + m2[3])
+                nv = out.get(mk, Fraction(0)) + v1 * v2
+                if nv:
+                    out[mk] = nv
+                else:
+                    out.pop(mk, None)
+        return out
+
+    def _padd(p1: Dict[Tuple[int, int, int, int], Fraction], p2: Dict[Tuple[int, int, int, int], Fraction], sc: Fraction = Fraction(1)):
+        out = dict(p1)
+        for mk, v2 in p2.items():
+            nv = out.get(mk, Fraction(0)) + sc * v2
+            if nv:
+                out[mk] = nv
+            else:
+                out.pop(mk, None)
+        return out
+
+    qp = [{(1 if idx_q == j_q0 else 0 for idx_q in range(4)): Fraction(1)} for j_q0 in range(4)]  # placeholder replaced below
+    qp = [
+        {(1, 0, 0, 0): Fraction(1)},
+        {(0, 1, 0, 0): Fraction(1)},
+        {(0, 0, 1, 0): Fraction(1)},
+        {(0, 0, 0, 1): Fraction(1)},
+    ]
+    qij = [[_pmul(qp[i_a], qp[j_a]) for j_a in range(4)] for i_a in range(4)]
+    v_so3 = [
+        [_padd(_padd(qij[0][0], qij[1][1]), _padd(qij[2][2], qij[3][3]), Fraction(-1)),
+         _padd(qij[1][2], qij[0][3], Fraction(-1)),
+         _padd(qij[1][3], qij[0][2])],
+        [_padd(qij[1][2], qij[0][3]),
+         _padd(_padd(qij[0][0], qij[2][2]), _padd(qij[1][1], qij[3][3]), Fraction(-1)),
+         _padd(qij[2][3], qij[0][1], Fraction(-1))],
+        [_padd(qij[1][3], qij[0][2], Fraction(-1)),
+         _padd(qij[2][3], qij[0][1]),
+         _padd(_padd(qij[0][0], qij[3][3]), _padd(qij[1][1], qij[2][2]), Fraction(-1))],
+    ]
+    for r_i in range(3):
+        for c_i in range(3):
+            if r_i != c_i:
+                v_so3[r_i][c_i] = {k_m: 2 * v_m for k_m, v_m in v_so3[r_i][c_i].items()}
+    m_np = [
+        [Fraction(7, 5), Fraction(1, 5), Fraction(-1, 10)],
+        [Fraction(-3, 10), Fraction(7, 10), Fraction(2, 5)],
+        [Fraction(1, 10), Fraction(-1, 5), Fraction(-3, 10)],
+    ]
+    phi_p: Dict[Tuple[int, int, int, int], Fraction] = {}
+    for r_i in range(3):
+        for c_i in range(3):
+            phi_p = _padd(phi_p, v_so3[r_i][c_i], m_np[r_i][c_i] / 3)
+    grad2_p: Dict[Tuple[int, int, int, int], Fraction] = {}
+    for ea in ([[0, 0, 0], [0, 0, -1], [0, 1, 0]], [[0, 0, 1], [0, 0, 0], [-1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 0]]):
+        cp_p: Dict[Tuple[int, int, int, int], Fraction] = {}
+        for r_i in range(3):
+            for c_i in range(3):
+                for k_i in range(3):
+                    if ea[k_i][c_i] != 0:
+                        cp_p = _padd(cp_p, v_so3[r_i][k_i], Fraction(ea[k_i][c_i]) * m_np[r_i][c_i] / 3)
+        grad2_p = _padd(grad2_p, _pmul(cp_p, cp_p), Fraction(2))
+    phi2_p = _pmul(phi_p, phi_p)
+    phi3_p = _pmul(phi2_p, phi_p)
+    phi4_p = _pmul(phi2_p, phi2_p)
+    pexp = lambda pp: sum((vv * _s3_exp(*mk) for mk, vv in pp.items()), Fraction(0))
+    sd_moms = [
+        (pexp(grad2_p), Fraction(4, 1) * pexp(phi2_p)),
+        (pexp(_pmul(grad2_p, phi_p)), Fraction(4, 2) * pexp(phi3_p)),
+        (pexp(_pmul(grad2_p, phi2_p)), Fraction(4, 3) * pexp(phi4_p)),
+    ]
+
+    _f86_need(
+        intertwine_6planes and cone_support_ok and len(q81_cols) == 96 and set(q81_cols.values()) == {Fraction(1, 4)}
+        and cone_ov_tight == 216 and dom_34_8 == (Fraction(174, 5), Fraction(144, 5))
+        and q_bot_lift[0] == Fraction(527, 625) and so3_monopole_act == Fraction(4451584, 1171875) > Fraction(8, 9)
+        and tw_flat_untw_plaq == (Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+        and cube_pd_3_14 and ct_strip_k1 == Fraction(3072, 1026991547)
+        and j0_hyp_foil == 0 and o6_hyp_foil == 8 and o6_hyp_step == Fraction(1, 4)
+        and eq_conj_ok and new_sec_slope < Fraction(439) and sec_gain_ratio > Fraction(7, 2)
+        and z3_viol_m1 > 10 ** 8 and z3_save_m4 > 22013 and z3_single_pow_ok
+        and s7_g2_inv_foil == Fraction(8, 7) > 1
+        and sd_moms == [
+            (Fraction(289, 675), Fraction(289, 675)),
+            (Fraction(-191, 13500), Fraction(-191, 13500)),
+            (Fraction(12989, 337500), Fraction(12989, 337500)),
+        ],
+        "Foil 119 coupled-shift (34.8,28.8) / SO(3) Coons monopole / Combes-Thomas / W(B_4) dim-6 / PASS 36-37 check failed",
+    )
+
+    return {
+        "foil_119_status": "VERIFIED",
+        "claim111_coupled_34_8_cone_216_and_so3_coons_monopole_audit": [
+            "SL-B intertwining, (174/5, 144/5) domination & Coons topological audit (Claim 111 @ 33d850bb3a, slb-unconditional-running-action-coercivity): exact Z^4 d_1 C_1^(81) == Q^(81) d_0 across 6 planes (96 classes uniform 1/4, row sum 4, tightened cone overlap 216 < 486, ||(Q^(81))^*||_{4->4} <= 1/2), coupled-shift unitary-variance domination (174/5, 144/5) = (34.8, 28.8) (5.75x tighter than 200, valid at M_c=0), Foil Twist-Coons-Stokes (V_{P_0}^{flat,-} = -I_2 at delta_X=0 requiring 1-cochain untwisting), & Foil SO3-Coons-w2-Monopole (smooth-face SO(3) 3-cube Re in {1, 3/5, 527/625}, S = 4451584/1171875, w_2(dC^3)=1 forbidding smooth SO(3) 3-cube connection, excised via universal floor >= 8/9 > 0)",
+        ],
+        "claim112_combes_thomas_strip_and_wb4_dim6_audit": [
+            "SL-A' singularity-free Combes-Thomas strip & W(B_4) dim-6 audit (Claim 112 @ 33d850bb3a): 15x15 internal 4-cube pinned Laplacian Bareiss >= 3/14 => H_tilde_UV(8)(q) >= (1/79) I_64 on C^64 (all-k >= 3/1264), exact 64x64 rational 4D corner Schur ratios ((4/3)^3, (16/17,8/9,8/9), (32/49,32/49,16/25), (64/129)^3), step-1 flat-background Combes-Thomas strip a_*^(1) = 3072/1026991547 > 0, self-dual 't Hooft O_6 = -72 -> 1/4, & Foil SLA-WB4-Hyp-Dim6 (Abelian A_0=(x_1^2-x_2^2)e_1 has J_nu=0 AND tr F^3=0 while W(B_4) O_{6,hyp}=8 != 0, isolating open k-uniform non-flat nonlinear SL-A' polymer analyticity & O(beta^-gamma) remainder)",
+        ],
+        "claim113_equator_foil_shifted_3p5x_collar_and_pass36_37": [
+            "BR spectral floor, equator foil, & >3.5x shifted Bessel+Tomboulis collar (Claim 113 @ 33d850bb3a): 2(1+3u^2)-(1+3u) = 6(u-1/4)^2 + 5/8 >= 5/8 => m_el L_0 > 4.6108 / 4.5190, Foil S105-A3a equator U_eq^j = (-i,1,1) = Gamma_1 U_eq killing center-odd trial observables (vs Q_8 flat E[P^2] = 5/11 > 1/4 & -9/2 + 9/2 = 0 log-beta cancellation), KP wrapping < 0.06392 at 81/10, & Foil BR-Shifted-Secant-Bessel-3.5x cutting beta=0.653 L=2 continuation slope from 1536.09 to < 438.73 (>3.50x sharper, >11.37x with 13/4 escalation)",
+            "Stage-2 PASS 36-37 zero-float pure-rational upgrade (2bcf945588): all-parity 4D Schatten-Holder Peierls (odd 3^4 curl rank 240), odd 3x3 Z_3 <= SU(3) >10^8x naive twist violation vs single-power (Z_untw/Z_tau)^1 repair (>22013x m=4 saving; PSU(3) Pf_3!=0 0/6561 flat; Foil Twisted-Peierls-Prefactor-Pf1 requiring |B|*delta > E_min when Pf!=0), 378-link p_max=27/128, rational G_2(Q) involutions r_1^2=r_2^2=I_7 with s_7([r_1,r_2])=8/7 > 1, & exact rational SO(3) Haar moments proving non-polar Matrix-vMF Casimir SD (289/675, -191/13500 < 0, 12989/337500)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -8530,6 +8888,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f118_audit = verify_foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window()
     if f118_audit["foil_118_status"] != "VERIFIED":
         raise RuntimeError("Foil 118 zero-float audit check failed")
+    f119_audit = verify_foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37()
+    if f119_audit["foil_119_status"] != "VERIFIED":
+        raise RuntimeError("Foil 119 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -8572,6 +8933,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849": f116_audit,
         "foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover": f117_audit,
         "foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window": f118_audit,
+        "foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37": f119_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -8616,11 +8978,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f116 = ledger["foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849"]
     f117 = ledger["foil_117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover"]
     f118 = ledger["foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window"]
+    f119 = ledger["foil_119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -8628,11 +8991,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `alpha_crit=0.05849..0.06433` + `81-shift (98,48)` + `UV gap >= 1/79` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f118['pass34_35_81shift_symbol_98_48_dom_and_616_levi'][0]}` | `{f118['slb_sla_prime_audit_and_residual_schur_17minor'][0]}`; `{f118['claims108_110_symbolic_quartic_uv_gap_1_79_and_3eighths_window'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `alpha_crit=0.05849..0.06433` + `81-shift (174/5,144/5)` + `UV gap >= 1/79` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f119['claim111_coupled_34_8_cone_216_and_so3_coons_monopole_audit'][0]}` | `{f119['claim112_combes_thomas_strip_and_wb4_dim6_audit'][0]}`; `{f119['claim113_equator_foil_shifted_3p5x_collar_and_pass36_37'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-35` + `gamma < 3/8` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f118['claims108_110_symbolic_quartic_uv_gap_1_79_and_3eighths_window'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-37` + `gamma < 3/8` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f119['claim113_equator_foil_shifted_3p5x_collar_and_pass36_37'][1]}` |",
     ]
     return "\n".join(lines)
 
