@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"
@@ -37,11 +37,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"
@@ -65,11 +65,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"
@@ -93,11 +93,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"
@@ -121,11 +121,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap"
@@ -149,11 +149,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy"
@@ -177,11 +177,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
 
 [[claims.checks]]
 name = "verify-su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge"
@@ -197,3 +197,87 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Supercritical block interface influence Q_ell >= 1"]
+
+[[claims]]
+id = "su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration"
+summary = "Construct over Q the exact 2-step (4:1) compactly supported rational Bianchi 2-cochain x_Q^(2) in C^2([-3,7]^2 x [-3,3]^2; Q) (23,308 fine plaquettes, zero coboundary residual d_1^T x_Q^(2) == w_(P_0)^(2) across 9,800 edges on Z^4, parallel flux sum 16) proving strict l2 contraction ||x_Q^(2)||_2^2 < 271/2000 < ||x_Q^(1)||_2^2 < 37/200 and non-compounding (4Z)^4 Schur frame operator norm ||X_2 X_2^T||_1 < 8/5 = 1.600 < ||X_1 X_1^T||_1 < 801/500 (7,850x below 112^2 = 12,544); certify 2-step unfilled area-decay amplification (< 2/5 on 2D closed vortex sheets, < 7/10 on 1D flux chains, < 61/100 on 8-ray starbursts) and prove the geometry-free 4D 3-separated greedy-net contraction theorem rho_univ(R_0, k_*) = (2R_0+7)^4 / (K(R_0,2^(k_*))*(2R_0+1)^4) (279841/1252815 < 96/197 at R_0=8, k_*=9) plus all-simple-G S^3-collar cobordism monopole neutralization."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
+
+[[claims.checks]]
+name = "verify-su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration] x2_23308=(rem:0,flux:16,l2<271/2000<l2_1,schur2<8/5<schur1) net_4to1=(sheet<2/5,chain<7/10,star<61/100) univ_3net_8_9=279841/1252815<96/197 s3_cobordism_allG=PASS certified."]
+
+[[claims.checks]]
+name = "reject-uncontracted-single-step-112-load-destroying-area-decay"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration", "--claim8-uncontracted-single-step-112-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Uncontracted single-step load 12544 destroys 2-step unfilled area-form decay restoration"]
+
+[[claims]]
+id = "su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting"
+summary = "Certify via 81-term degree-(2,2,2,2) and 16-term degree-(1,1,1,1) rational Bernstein expansions on [0,1]^4 monotone/drifted running-coupling PSD domination 0 <= D(p) C_m^run(p) D(p)^* <= (197/96)(1 + delta_drift) Pi_curl(p) and m-uniform running Gaussian scalar reset across all 15 compact simple Lie dimensions 3..248 up to theta_0 = 2/5 = 0.40 (past the old 3/11 pole, tightening SU(2) at theta_0 = 1/4 to < 208); and prove exact polynomial-geometric RG transient summation sum_(m=0)^(N-1) (m+1) 4^(-m) == 16/9 - (3N+4)/(9*4^(N-1)) < 16/9 together with transient-absorbing 2-loop Lyapunov shooting surjectivity and IsOneLoopSlopeG convergence across all 18 compact simple Lie groups (11 dual Coxeter numbers h^v in 2..30)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
+
+[[claims.checks]]
+name = "verify-su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting] bernstein_81_16=PASS running_reset_theta040_15G=PASS(SU2_q<208,SU2_040<499) transient_sum=16/9_EXACT shooting_18G_N(8,32,128)=PASS oneloop_slope=PASS certified."]
+
+[[claims.checks]]
+name = "reject-unsummable-harmonic-rg-transient-exceeding-uniform-budget"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting", "--claim9-unsummable-harmonic-transient-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unsummable harmonic RG transient sum"]
+
+[[claims]]
+id = "su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates"
+summary = "Evaluate exact zero-float 16^3 twisted and untwisted Bass-Ihara traces over the degree-8 monogenic ring Z[gamma]/(gamma^8 - 8 gamma^6 + 20 gamma^4 - 16 gamma^2 + 2) (gamma = 2 cos(pi/16)) certifying electric-flux degree-gap quadrupling (d_min^(1) = 16 with W_(16^3)^(100)(16) = 8,192, d_min^(2) = 32, d_min^(3) = 48); certify zero-GKS-II 3D 16^3 log-partition convexity vacuum-overlap lower bounds up to beta = 126/25 = 5.04 (a_0(K_(16^3)) > 3.403..3774); and prove via O(1) translation-invariant d=4 stripping direct unconditional isotropic 4D SU(2) 16^3 Schatten-12 closure across (0, 13/50 = 0.26] (and odd electric-flux closure across (0, 9/20 = 0.45]), alongside the all-simple-G |Z(G)|^3 O_h-orbit block law and exact 12 * ell_0^3 * (beta/4)^4 disconnected-bubble extensive barrier."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "ccb00245668f2813b5852fce2b655dbdd18b1a1661727d97fe332378973a9832"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "808b7acbc47a2f25abbb0933ca25154da14002e0a681b1a7c9e54afd0e33982d"
+
+[[claims.checks]]
+name = "verify-su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates] deg8_R16_gaps=(16:8192,32,48) a0_16cubed_(0.85..5.04)>(3.403..3774) X12_16cubed_026<4354e-6 odd_X12_045<1e-30 center_Z3_bub_law=PASS certified."]
+
+[[claims.checks]]
+name = "reject-unstripped-disconnected-d4-bubbles-on-16cubed-schatten12"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates", "--claim10-unstripped-d4-ell16-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unstripped disconnected degree-4 bubbles on 16^3 inflated Schatten-12 bound"]

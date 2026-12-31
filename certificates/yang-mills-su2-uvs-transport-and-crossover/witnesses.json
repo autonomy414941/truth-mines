@@ -1,4 +1,55 @@
 {
+  "claim10_ell16_monogenic_ihara_and_bubble_barrier": {
+    "beta_all_16": "13/50",
+    "beta_odd_16": "9/20",
+    "bubble_boxes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "center_orders": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "convexity_16cubed_checks": [
+      {
+        "a0_floor": "3403/1000",
+        "b_ref": "1/2",
+        "beta": "17/20",
+        "m_floor": "1641/10000"
+      },
+      {
+        "a0_floor": "4344/100",
+        "b_ref": "3/4",
+        "beta": "3/2",
+        "m_floor": "2481/10000"
+      },
+      {
+        "a0_floor": "3088/10",
+        "b_ref": "1",
+        "beta": "23/10",
+        "m_floor": "3445/10000"
+      },
+      {
+        "a0_floor": "3774",
+        "b_ref": "1",
+        "beta": "126/25",
+        "m_floor": "5324/10000"
+      }
+    ],
+    "cut16": 220,
+    "d4_neutral_16cubed": 49152,
+    "t_par_16": "3/20",
+    "w000_4": 98304,
+    "w100_16": 8192,
+    "w110_32": 9848101109760,
+    "w111_48": 44411960177656302217789440,
+    "x12_gate_16": "4354/1000000",
+    "x12_odd_cap": "1/1000000000000000000000000000000"
+  },
   "claim1_allscale_cone_and_em": {
     "birth_surplus_coeff_su2": "3808/7740",
     "c1_diag": "771/4096",
@@ -701,6 +752,124 @@
         "ell0": 4
       }
     ]
+  },
+  "claim8_twostep_bianchi_and_universal_area": {
+    "bernstein_const": "197/96",
+    "chain256_ratio": "569297/1341249",
+    "d1_denom": 98304,
+    "hi1_box": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "hi2_box": [
+      7,
+      7,
+      3,
+      3
+    ],
+    "l2_x1_cap": "37/200",
+    "l2_x2_cap": "271/2000",
+    "link_peak_step1_per_len": "27/256",
+    "link_peak_step2_per_len": "275/8192",
+    "lo1_box": [
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "lo2_box": [
+      -3,
+      -3,
+      -3,
+      -3
+    ],
+    "n_edges_w1": 288,
+    "n_edges_w2": 9800,
+    "n_plaqs_x1": 724,
+    "n_plaqs_x2_nonzero": 23308,
+    "net_chain_cap": "7/10",
+    "net_sheet_cap": "2/5",
+    "net_star_cap": "61/100",
+    "quotient_cyclic_orders": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "r0_radius": 8,
+    "schur1_cap": "801/500",
+    "schur2_cap": "8/5",
+    "sheet64_ratio": "442225/1896129",
+    "sobolev_test_loads": [
+      2,
+      8,
+      32,
+      112
+    ],
+    "star96_ratio": "1447249/3856705",
+    "uncontracted_a_star": 112,
+    "univ_k_bernstein": 9,
+    "univ_r0": 8,
+    "univ_rho_8_9": "279841/1252815"
+  },
+  "claim9_running_bernstein_and_transient_twoloop": {
+    "a_2": "1",
+    "a_tr": "1/4",
+    "bernstein_cap": "197/96",
+    "drift_eps": "1/500",
+    "e8_extended_cell_cap": "41200",
+    "h_dual_all18": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      18,
+      30
+    ],
+    "lie_dimensions": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "shooting_horizons": [
+      8,
+      32,
+      128
+    ],
+    "su2_extended_cell_cap": "499",
+    "su2_quarter_cell_cap": "208",
+    "theta_extended": "2/5",
+    "theta_quarter": "1/4",
+    "transient_check_horizons": [
+      1,
+      2,
+      8,
+      32,
+      128,
+      512
+    ],
+    "transient_closed_form_limit": "16/9"
   },
   "family": "yang-mills-su2-uvs-transport-and-crossover",
   "schema_version": 1
