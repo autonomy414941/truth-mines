@@ -20,23 +20,6 @@ namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.Analysis.EllipticRegularity
 variable {n : ℕ}
 
-private theorem sphereInt {f : UnitSphere n → ℝ} (hf : Continuous f) :
-    Integrable f (surfaceMeasure n) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-private theorem ballInt {f : E n → ℝ} (hf : Continuous f) (r : ℝ) :
-    IntegrableOn f (ball (0:E n) r) :=
-  (hf.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
-
-private theorem scaled_continuous {u : E n → ℝ} (hu : Continuous u) (r : ℝ) :
-    Continuous (fun w : UnitSphere n => u (r • (w:E n))) :=
-  hu.comp (continuous_const.smul continuous_subtype_val)
-
-private theorem nd_continuous {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (r : ℝ) :
-    Continuous (normalDerivative u r) :=
-  ((hu.continuous_fderiv (by simp)).comp (continuous_const.smul continuous_subtype_val)).clm_apply
-    continuous_subtype_val
-
 theorem gradSq_nonneg (u : E n → ℝ) (x : E n) : 0 ≤ gradSq u x :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
@@ -68,9 +51,9 @@ theorem constant_on_ball_of_zero_energy {a u : E n → ℝ} (ha : ContDiff ℝ �
     (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun x hx =>
       mul_nonneg (hpos x hx).le (gradSq_nonneg u x))
   have hz : F =ᵐ[volume.restrict (ball (0:E n) r)] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae hb (ballInt hc r)).mp hE
+    (integral_eq_zero_iff_of_nonneg_ae hb (ball_integrable hc r)).mp hE
   have heq : EqOn F 0 (ball (0:E n) r) :=
-    eqOn_open_of_ae_eq hz isOpen_ball hc.continuousOn continuous_const.continuousOn
+    Measure.eqOn_open_of_ae_eq hz isOpen_ball hc.continuousOn continuous_const.continuousOn
   intro x hx
   apply (convex_ball (0:E n) r).is_const_of_fderivWithin_eq_zero
     (hu.differentiable (by simp)).differentiableOn _ hx (mem_ball_self hr)
@@ -89,12 +72,12 @@ theorem constant_on_ball_of_zero_height (hn : 0 < n) {a u : E n → ℝ}
     (hH : conductivityHeight a u r = 0) :
     ∀ x ∈ ball (0:E n) r, u x = u 0 := by
   let F (w : UnitSphere n) := a (r • (w:E n)) * u (r • (w:E n))^2
-  have hc : Continuous F := (scaled_continuous ha.continuous r).mul ((scaled_continuous hu.continuous r).pow 2)
+  have hc : Continuous F := (radial_continuous ha.continuous r).mul ((radial_continuous hu.continuous r).pow 2)
   have hp (w : UnitSphere n) : 0 < a (r • (w:E n)) :=
     hpos _ (smul_unitSphere_mem_closedBall w hr.le le_rfl)
   have hz : F =ᵐ[surfaceMeasure n] 0 :=
     (integral_eq_zero_iff_of_nonneg (fun w => mul_nonneg (hp w).le (sq_nonneg _))
-      (sphereInt hc)).mp hH
+      (sphere_integrable hc)).mp hH
   have hF : F = 0 := (hc.ae_eq_iff_eq (surfaceMeasure n) continuous_const).mp hz
   have hv (w : UnitSphere n) : u (r • (w:E n)) = 0 := by
     have hw : F w = 0 := congrFun hF w
@@ -142,13 +125,14 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     rw [hGreen r hr] at hE
     exact nonneg_of_mul_nonneg_right hE (pow_pos hr.1 _)
   have heta r (hr : r ∈ Ioo (0:ℝ) R) : heightError a u r ≤ C*conductivityHeight a u r := by
-    unfold heightError conductivityHeight sphereIntegral
+    unfold heightError conductivityHeight sphere_integrableegral
     rw [← integral_const_mul]
-    apply integral_mono (sphereInt ((nd_continuous ha r).mul ((scaled_continuous hu.continuous r).pow 2)))
-      (sphereInt (continuous_const.mul ((scaled_continuous ha.continuous r).mul ((scaled_continuous hu.continuous r).pow 2))))
+    apply integral_mono (sphere_integrable ((normalDerivative_continuous ha r).mul ((radial_continuous hu.continuous r).pow 2)))
+      (sphere_integrable (continuous_const.mul ((radial_continuous ha.continuous r).mul ((radial_continuous hu.continuous r).pow 2))))
     intro w
     have hb := hbound _ (smul_unitSphere_mem_closedBall w hr.1.le hr.2.le) (w:E n)
     rw [unitSphere_norm,mul_one] at hb
+    change normalDerivative a r w * u (r • (w:E n))^2 ≤ C*(a (r • (w:E n))*u (r • (w:E n))^2)
     exact (mul_le_mul_of_nonneg_right ((le_abs_self _).trans hb) (sq_nonneg _)).trans_eq (by ring)
   have hxi r (hr : r ∈ Ioo (0:ℝ) R) :
       -(C*conductivityFlux a u r) ≤ energyError a u r/r^n := by
@@ -156,8 +140,8 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     have hl : (-C*r)*conductivityEnergy a u r ≤ energyError a u r := by
       unfold conductivityEnergy energyError
       rw [← integral_const_mul]
-      apply setIntegral_mono_on (ballInt (continuous_const.mul (ha.continuous.mul (gradSq_smooth hu).continuous)) r)
-        (ballInt ((radialDeriv_smooth ha).continuous.mul (gradSq_smooth hu).continuous) r) measurableSet_ball
+      apply setIntegral_mono_on (ball_integrable (continuous_const.mul (ha.continuous.mul (gradSq_smooth hu).continuous)) r)
+        (ball_integrable ((radialDeriv_smooth ha).continuous.mul (gradSq_smooth hu).continuous) r) measurableSet_ball
       intro x hx
       have hxnorm : ‖x‖ < r := by simpa [Metric.mem_ball,dist_zero_right] using hx
       have hab := hbound x (closedBall_subset_closedBall hr.2.le (ball_subset_closedBall hx)) x
@@ -167,7 +151,9 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
         have hl := (neg_le_abs (radialDeriv a x)).trans hab
         have hmul := mul_le_mul_of_nonneg_left hxnorm.le (mul_nonneg hC hp'.le)
         nlinarith
-      nlinarith [mul_le_mul_of_nonneg_right hrad (gradSq_nonneg u x)]
+      change (-C*r)*(a x*gradSq u x) ≤ radialDeriv a x*gradSq u x
+      exact (show (-C*r)*(a x*gradSq u x) = ((-C*r)*a x)*gradSq u x by ring).le.trans
+        (mul_le_mul_of_nonneg_right hrad (gradSq_nonneg u x))
     rw [hGreen r hr] at hl
     have hpow : r^n = r*r^(n-1) := by
       conv_lhs => rw [show n=(n-1)+1 by omega,pow_succ]

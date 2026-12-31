@@ -72,20 +72,20 @@ def heightError (a u : E n → ℝ) (r : ℝ) : ℝ :=
 def energyError (a u : E n → ℝ) (r : ℝ) : ℝ :=
   ∫ x in ball (0:E n) r, radialDeriv a x * gradSq u x
 
-private theorem sphere_integrable {f : UnitSphere n → ℝ} (hf : Continuous f) :
+theorem sphere_integrable {f : UnitSphere n → ℝ} (hf : Continuous f) :
     Integrable f (surfaceMeasure n) :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-private theorem radial_continuous {u : E n → ℝ} (hu : Continuous u) (r : ℝ) :
+theorem radial_continuous {u : E n → ℝ} (hu : Continuous u) (r : ℝ) :
     Continuous (fun w : UnitSphere n => u (r • (w:E n))) :=
   hu.comp ((continuous_const : Continuous (fun _ : UnitSphere n => r)).smul continuous_subtype_val)
 
-private theorem normalDerivative_continuous {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (r : ℝ) :
+theorem normalDerivative_continuous {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (r : ℝ) :
     Continuous (normalDerivative u r) :=
   ((hu.continuous_fderiv (by simp)).comp ((continuous_const : Continuous (fun _ : UnitSphere n => r)).smul continuous_subtype_val)).clm_apply
     continuous_subtype_val
 
-private theorem ball_integrable {f : E n → ℝ} (hf : Continuous f) (r : ℝ) :
+theorem ball_integrable {f : E n → ℝ} (hf : Continuous f) (r : ℝ) :
     IntegrableOn f (ball (0:E n) r) :=
   (hf.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
 
