@@ -19,6 +19,7 @@ local notation "X" => EuclideanSpace ℝ (Fin d)
 theorem halfHolder_pos : 0<halfHolder := by norm_num [halfHolder]
 theorem halfHolder_lt_one : halfHolder<1 := by norm_num [halfHolder]
 
+omit [CompleteSpace F] in
 theorem HBound.jetZero {f:X→F} {C:ℝ} (h:HBound f C) :
     HBound (iteratedFDeriv ℝ 0 f) C := by
   refine ⟨h.1,fun x=>by simpa only [norm_iteratedFDeriv_zero] using h.2.1 x,fun x y=>?_⟩
@@ -53,7 +54,9 @@ theorem compact_shifted_laplace_HBound :
     exact ⟨fun i hi x=>by
       have : i=0 := by omega
       subst i
-      simpa only [norm_iteratedFDeriv_zero] using hr.2.1 x,
+      rw [norm_iteratedFDeriv_zero]
+      change ‖w x-(Δ w) x‖≤R
+      exact hr.2.1 x,
       hr.jetZero.holderWith⟩
   have hnorm : ‖W‖≤S*R := by
     rw [← heatResolvent_shiftedLaplace (by norm_num : (0:ℝ)<1) halfHolder_pos halfHolder_lt_one W]
