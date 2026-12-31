@@ -24,7 +24,6 @@ theorem rho_eta_product {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) :
   have hσ : 0<sigma0 x := hx
   unfold ringEta rho
   field_simp [hν.ne',hσ.ne',(sum_u_add_one_pos x).ne']
-  ring
 
 theorem D_rho_eta {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) (i : I) :
     D i (rho ν) x= D i ringEta x/(ν*(ringEta x)^2) := by
@@ -47,8 +46,7 @@ theorem D_rho_eta {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) (i : I)
 
 theorem form_dot (m : Matrix I I ℝ) (u v : E) :
     form m u v=u ⬝ᵥ (m *ᵥ v) := by
-  unfold form dotProduct mulVec
-  simp only [Finset.mul_sum]
+  simp only [form,mulVec,dotProduct,Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
@@ -96,7 +94,7 @@ theorem canonical_inv_radial {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {y : E} (hy :
   have ht := table_value ν y 2 2
   change (exprY ν).value y=radialRadial ν (y 1) (y 2) at ht
   change ((exprY ν)⁻¹).value y=(metric ν y)⁻¹ 2 2 at h
-  rw [value_inv,ht] at h
+  rw [RationalExpr.value_inv,ht] at h
   exact h.symm
 
 theorem canonical_inv_time_radial {ν : ℝ} (hν : 0<ν) (hν1 : ν<1)
@@ -113,8 +111,7 @@ theorem normalNorm_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈
   rw [← chart_pullback hν hν1 hx,rhoCov_chart hν hx,inverse_pullback _ _ hJ]
   unfold form
   simp [e,Fin.sum_univ_five,canonical_inv_radial hν hν1 (chart_mapsTo hν hν1 hx)]
-  change ((radialRadial ν (ringXi x) (ringEta x))⁻¹) *
-    (1/(ν*(ringEta x)^2))*(1/(ν*(ringEta x)^2)) = _
+  rw [show chart ν x 1=ringXi x from rfl,show chart ν x 2=ringEta x from rfl]
   have hprod := rho_eta_product hν hx.1
   have hρ : 0<rho ν x := (rho_pos_iff hν x).mpr hx.1
   have hη := strict_eta hx
@@ -138,6 +135,7 @@ theorem normalTime_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈
   unfold form
   simp [e,Fin.sum_univ_five,canonical_inv_radial hν hν1 (chart_mapsTo hν hν1 hx),
     canonical_inv_time_radial hν hν1 (chart_mapsTo hν hν1 hx)]
+  rw [show chart ν x 1=ringXi x from rfl,show chart ν x 2=ringEta x from rfl]
   have hF := (F_latitude_pos hν hν1 (strict_latitude hx).1).ne'
   have hR : scaleSq ν≠0 := (nonzero_scales hν hν1).1
   have hd : ringXi x-ringEta x≠0 := (by linarith [(strict_latitude hx).1,strict_eta hx] : 0<ringXi x-ringEta x).ne'
@@ -206,7 +204,7 @@ theorem reference_normalNorm {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx :
 
 theorem reference_normalTime {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈ringRegular) :
     form (reference ν x)⁻¹ (e 0) (rhoCov ν x)=normalTime ν x :=
-  extend_slit_eq hν (ref_inv_form_cont hν hν1 (fun _ => contDiffOn_const) (rhoCov_smooth hν))
+  extend_slit_eq hν (ref_inv_form_cont hν hν1 (p:=fun _=>e 0) (q:=rhoCov ν) (fun _ => contDiffOn_const) (rhoCov_smooth hν))
     (normalTime_cont hν hν1) (fun x hx => normalTime_slit hν hν1 hx) hx
 
 theorem reference_null {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : rho ν x=1) :
