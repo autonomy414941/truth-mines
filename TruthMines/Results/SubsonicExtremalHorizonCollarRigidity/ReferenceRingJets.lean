@@ -95,10 +95,11 @@ lemma ringLine_F {x : E} (hx : x∈ringFullDomain) {t : ℝ}
 
 lemma ringLine_near {x : E} (hx : x∈ringFullDomain) :
     {t : ℝ | 1/2<ringR x+t ∧ ringR x+t<3/2}∈𝓝 0 := by
-  apply IsOpen.mem_nhds ((isOpen_lt continuous_const (by fun_prop)).inter
-    (isOpen_lt (by fun_prop) continuous_const))
+  have h : IsOpen ({t : ℝ | 1/2<ringR x+t}∩{t:ℝ | ringR x+t<3/2}) :=
+    (isOpen_lt continuous_const (by fun_prop)).inter (isOpen_lt (by fun_prop) continuous_const)
+  apply h.mem_nhds
   change 1/2<ringR x+0 ∧ ringR x+0<3/2
-  simpa using hx
+  simpa only [add_zero] using (show 1/2<ringR x ∧ ringR x<3/2 from hx)
 
 lemma ringReference00 (b ell : ℝ) (x : E) :
     referenceTwistedNHEKRing b ell x 0 0=(ringR x-1)^2*ringF x := by
@@ -178,6 +179,7 @@ lemma ringReference_radial0w (free : Bool) (b ell : ℝ) {x w : E}
     apply DifferentiableAt.fun_sum
     intro i _
     apply DifferentiableAt.mul_const
+    change DifferentiableAt ℝ ((fun y=>ringH b y i) ∘ ringNormalLine x) 0
     apply DifferentiableAt.comp
     · rw [hzero]
       exact ((ringH_smooth b i).contDiffAt

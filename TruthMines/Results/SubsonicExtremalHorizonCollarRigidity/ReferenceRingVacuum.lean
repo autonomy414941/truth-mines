@@ -46,7 +46,7 @@ lemma ringBeltMetric_explicit (ell : ℝ) {w : E} (hw : w∈ringBelt) :
 lemma ringGammaD (w : E) (i : I) : D i (fun y=>ringGammaZ (y 2)) w=w 2*e i 2 := by
   have d := hasFDerivAt_apply (𝕜:=ℝ) (F':=fun _ : I=>ℝ) 2 w
   have h := (((d.pow 2).const_add 1).const_mul (1/2:ℝ))
-  have he : (fun y:E=>ringGammaZ (y 2))=fun y:E=>(1/2:ℝ)*(y 2^2+1) := by
+  have he : (fun y:E=>ringGammaZ (y 2))=fun y:E=>(1/2:ℝ)*(1+y 2^2) := by
     funext y
     unfold ringGammaZ
     ring
@@ -128,7 +128,7 @@ lemma ringChart_dense (b : ℝ) : ringFullDomain ⊆ closure (ringChart b '' rin
     change embed4 (x 0) (ringTube (ringRho2 X) (ringUnit3 X) (ringUnit2 X))=x
     rw [ringTube_reconstruct hx,embed4_proj4]
   have hF : Continuous F := by
-    apply continuous_pi.2
+    apply continuous_pi
     intro i
     fin_cases i
     · exact continuous_const
@@ -142,6 +142,7 @@ lemma ringChart_dense (b : ℝ) : ringFullDomain ⊆ closure (ringChart b '' rin
       unfold zt;fun_prop
   have him : F '' Ioo (0:ℝ) 1 ⊆ ringChart b '' ringChartDom := by
     rintro _ ⟨t,ht,rfl⟩
+    change 0<t ∧ t<1 at ht
     have hzlo : -1<zt t := by
       unfold zt
       nlinarith [mul_nonneg (sub_nonneg.mpr ht.2.le) (show 0≤z+1 by linarith)]
@@ -153,11 +154,11 @@ lemma ringChart_dense (b : ℝ) : ringFullDomain ⊆ closure (ringChart b '' rin
     refine ⟨w,?_,?_⟩
     · refine ⟨⟨hzlo,hzhi⟩,?_⟩
       change |ringGammaZ (zt t)*((R-1)/ringGammaZ (zt t))|<1/2
-      rw [mul_div_cancel_left₀ _ hg.ne']
+      rw [← mul_div_assoc,mul_div_cancel_left₀ _ hg.ne']
       exact abs_lt.mpr ⟨by linarith [hR.1],by linarith [hR.2]⟩
     · have hro : 1+ringGammaZ (w 2)*w 1=R := by
         change 1+ringGammaZ (zt t)*((R-1)/ringGammaZ (zt t))=R
-        rw [mul_div_cancel_left₀ _ hg.ne']
+        rw [← mul_div_assoc,mul_div_cancel_left₀ _ hg.ne']
         ring
       have hang : w 3-b*w 4=θ := by change θ+b*ψ-b*ψ=θ;ring
       have hn' : ringPolar b w=nt t := by
@@ -171,8 +172,8 @@ lemma ringChart_dense (b : ℝ) : ringFullDomain ⊆ closure (ringChart b '' rin
       unfold ringChart F
       rw [hro,hn',hc']
       rfl
-  have ht0 : (0:ℝ)∈closure (Ioo (0:ℝ) 1) := by rw [closure_Ioo zero_lt_one];exact ⟨le_rfl,zero_le_one⟩
-  have hh := hF.continuousAt.mem_closure_image ht0
+  have ht0 : (0:ℝ)∈closure (Ioo (0:ℝ) 1) := by rw [closure_Ioo (zero_ne_one : (0:ℝ)≠1)];exact ⟨le_rfl,zero_le_one⟩
+  have hh := mem_closure_image hF.continuousAt ht0
   rw [hF0] at hh
   exact closure_mono him hh
 
@@ -192,6 +193,6 @@ theorem referenceRing_vacuum (b : ℝ) {ell : ℝ} (he : ell≠0) {x : E} (hx : 
     (fun y hy=>ringChart_pullback b ell hy)
     (fun _ hy=>ringBelt_det_ne he hy.1)
     (fun _ hy=>referenceRing_det_ne b he hy)
-    (fun _ hy=>ringBelt_ricci_zero he hy.1) hx
+    (fun _ hy=>ringBelt_ricci_zero he hy.1) x hx
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

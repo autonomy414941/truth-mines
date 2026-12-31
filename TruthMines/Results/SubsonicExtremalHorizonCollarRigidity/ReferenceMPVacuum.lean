@@ -44,7 +44,7 @@ lemma refForm_nondegenerate {m : Matrix I I ℝ} {n : E}
     rw [dotProduct_sub,dotProduct_smul]
     change mpCov n z-c*mpCov n n=0
     rw [hn,mul_one]
-    rfl
+    exact sub_self _
   have hz' : z=c • n+w := by unfold w; abel
   have hwform : form m w w=0 := by
     have h := hf w
@@ -73,8 +73,8 @@ lemma refAngle_exists (u v R : ℝ) (hR : 0≤R) (h : u^2+v^2=R^2) :
     have he := Complex.sq_norm z
     simp [z,Complex.normSq_apply] at he
     nlinarith [norm_nonneg z]
-  exact ⟨z.arg, by rw [← hn,Complex.norm_mul_cos_arg]; rfl,
-    by rw [← hn,Complex.norm_mul_sin_arg]; rfl⟩
+  exact ⟨z.arg, by rw [← hn,Complex.norm_mul_cos_arg],
+    by rw [← hn,Complex.norm_mul_sin_arg]⟩
 
 lemma mpChart_dense {a b : ℝ} (ha : 0<a) (hb : 0<b) :
     mpPositiveDomain ⊆ closure (mpChart a b '' mpChartDom a b) := by
@@ -94,7 +94,7 @@ lemma mpChart_dense {a b : ℝ} (ha : 0<a) (hb : 0<b) :
   let F := fun t : ℝ => ![x 0,ρ*Real.sqrt (yt t)*Real.cos θ,ρ*Real.sqrt (yt t)*Real.sin θ,
       ρ*Real.sqrt (1-yt t)*Real.cos φ,ρ*Real.sqrt (1-yt t)*Real.sin φ]
   have hc : Continuous F := by
-    apply continuous_pi.2
+    apply continuous_pi
     intro i
     fin_cases i
     · change Continuous (fun _ : ℝ=>x 0); exact continuous_const
@@ -114,21 +114,22 @@ lemma mpChart_dense {a b : ℝ} (ha : 0<a) (hb : 0<b) :
     · change ρ*Real.sqrt (yt 0)*Real.cos θ=x 1
       rw [hyt,mul_assoc,hθc]
       simp [ρ,mpN,mpRadialDir]
-      field_simp [hx.ne']
+      field_simp [show rho4 x≠0 from hρ.ne']
     · change ρ*Real.sqrt (yt 0)*Real.sin θ=x 2
       rw [hyt,mul_assoc,hθs]
       simp [ρ,mpN,mpRadialDir]
-      field_simp [hx.ne']
+      field_simp [show rho4 x≠0 from hρ.ne']
     · change ρ*Real.sqrt (1-yt 0)*Real.cos φ=x 3
       rw [hyt,mul_assoc,hφc]
       simp [ρ,mpN,mpRadialDir]
-      field_simp [hx.ne']
+      field_simp [show rho4 x≠0 from hρ.ne']
     · change ρ*Real.sqrt (1-yt 0)*Real.sin φ=x 4
       rw [hyt,mul_assoc,hφs]
       simp [ρ,mpN,mpRadialDir]
-      field_simp [hx.ne']
+      field_simp [show rho4 x≠0 from hρ.ne']
   have hm : F '' Ioo (0:ℝ) 1 ⊆ mpChart a b '' mpChartDom a b := by
     rintro _ ⟨t,ht,rfl⟩
+    change 0<t ∧ t<1 at ht
     have hyt₁ : 0<yt t := by unfold yt; nlinarith [mul_nonneg (sub_nonneg.mpr ht.2.le) hy₁]
     have hyt₂ : yt t<1 := by unfold yt; nlinarith [mul_nonneg (sub_nonneg.mpr ht.2.le) (sub_nonneg.mpr hy₂)]
     have hΓ := mpGammaZ_pos ha hb hyt₁.le hyt₂.le
@@ -138,18 +139,24 @@ lemma mpChart_dense {a b : ℝ} (ha : 0<a) (hb : 0<b) :
     refine ⟨w,?_,?_⟩
     · refine ⟨⟨hyt₁,hyt₂⟩,?_⟩
       change 0<1+mpGammaZ a b (yt t)*((ρ-1)/mpGammaZ a b (yt t))
-      rw [mul_div_cancel_left₀ _ hΓ.ne']
+      rw [← mul_div_assoc,mul_div_cancel_left₀ _ hΓ.ne']
       linarith
     · have hsc : 1+mpGammaZ a b (w 2)*w 1=ρ := by
         change 1+mpGammaZ a b (yt t)*((ρ-1)/mpGammaZ a b (yt t))=ρ
-        rw [mul_div_cancel_left₀ _ hΓ.ne']
+        rw [← mul_div_assoc,mul_div_cancel_left₀ _ hΓ.ne']
         ring
-      have hθ : mpAngle1 a b*w 3=θ := by change mpAngle1 a b*(θ/mpAngle1 a b)=θ; exact mul_div_cancel_left₀ _ hα.ne'
-      have hφ : mpAngle2 a b*w 4=φ := by change mpAngle2 a b*(φ/mpAngle2 a b)=φ; exact mul_div_cancel_left₀ _ hβ.ne'
+      have hθ : mpAngle1 a b*w 3=θ := by change mpAngle1 a b*(θ/mpAngle1 a b)=θ; rw [← mul_div_assoc,mul_div_cancel_left₀ _ hα.ne']
+      have hφ : mpAngle2 a b*w 4=φ := by change mpAngle2 a b*(φ/mpAngle2 a b)=φ; rw [← mul_div_assoc,mul_div_cancel_left₀ _ hβ.ne']
       ext i
-      fin_cases i <;> simp only [mpChart,embed4,Fin.cases_zero,Fin.cases_succ,hsc,mpPolar,hθ,hφ] <;> rfl
-  have ht0 : (0:ℝ)∈closure (Ioo (0:ℝ) 1) := by rw [closure_Ioo zero_lt_one]; exact ⟨le_rfl,zero_le_one⟩
-  have hh := hc.continuousAt.mem_closure_image ht0
+      refine Fin.cases ?_ (fun k=>?_) i
+      · rfl
+      · change (1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w k.succ=F t k.succ
+        rw [hsc]
+        -- The chart scale is simplified before evaluation of the polar coordinates.
+        fin_cases k <;> simp only [mpPolar,hθ,hφ,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val]
+        all_goals first | rfl | (simp [F,w] <;> ring) | ring
+  have ht0 : (0:ℝ)∈closure (Ioo (0:ℝ) 1) := by rw [closure_Ioo (zero_ne_one : (0:ℝ)≠1)]; exact ⟨le_rfl,zero_le_one⟩
+  have hh := mem_closure_image hc.continuousAt ht0
   rw [h0] at hh
   exact closure_mono hm hh
 
@@ -164,6 +171,6 @@ theorem referenceMP_vacuum {a b : ℝ} (ha : 0<a) (hb : 0<b) {x : E} (hx : 0<rho
     (fun y hy=>mpChart_pullback ha hb hy)
     (fun _ hy=>mpBelt_det_ne ha hb hy.1)
     (fun _ hy=>referenceMP_det_ne ha hb hy)
-    (fun _ hy=>mpBelt_ricci_zero ha hb hy.1) hx
+    (fun _ hy=>mpBelt_ricci_zero ha hb hy.1) x hx
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

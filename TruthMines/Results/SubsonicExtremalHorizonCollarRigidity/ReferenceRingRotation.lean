@@ -127,7 +127,7 @@ lemma ringStationary_eq (free : Bool) (Ω s : ℝ) :
       if free then mpShiftRot 0 (s*Ω) s else mpShiftRot (s*Ω) 0 s := by
   funext x
   cases free <;> ext i <;> fin_cases i <;>
-    simp [HorizonShell4.stationaryFlow,ringShell,ringRot,mpShiftRot,mpRotVec,embed4,proj4,e,Pi.single_apply]
+    simp [HorizonShell4.stationaryFlow,ringShell,ringRot,mpShiftRot,mpRotVec,embed4,proj4,e,Pi.single_apply] <;> rfl
 
 theorem referenceRing_stationary (free : Bool) (b ell Ω s : ℝ) (x u v : E) :
     form (referenceTwistedNHEKRing b ell ((ringShell free).stationaryFlow Ω s x))

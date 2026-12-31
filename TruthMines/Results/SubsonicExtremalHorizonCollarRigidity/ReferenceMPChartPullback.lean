@@ -57,11 +57,15 @@ lemma mpBeltMetric_explicit {a b : ℝ} (ha : 0<a) (hb : 0<b) {w : E} (hw : w∈
     norm_num [mpBeltMetric,RefBelt.metric,mpBeltGNum,mpBeltGDen,mpBeltExplicit,
       mpBeltP,mpBeltQ,mpBeltT,mpBeltH,mpGammaZ,mpBeltU] <;>
     field_simp [hz,hz',hU',hUe,show 1-w 2≠0 from (sub_pos.mpr hw.2).ne']
+  all_goals ring_nf
   all_goals
-    ring_nf
-    try unfold mpBeltU at hU
-    field_simp (disch := first | assumption | (intro h; linarith [hU]))
-    ring
+    have hn1 : -a+a*w 2-b*w 2= -(mpBeltU a b (w 2)) := by unfold mpBeltU;ring
+    have hn2 : -a+a*w 2-w 2*b= -(mpBeltU a b (w 2)) := by unfold mpBeltU;ring
+    have hn3 : w 2*a-w 2*b-a= -(mpBeltU a b (w 2)) := by unfold mpBeltU;ring
+    have hp : -(w 2*a)+w 2*b+a=mpBeltU a b (w 2) := by unfold mpBeltU;ring
+    simp only [hn1,hn2,hn3,hp,inv_neg]
+    field_simp [hU.ne']
+  all_goals first | (simp only [mpBeltU] <;> ring) | ring
 
 lemma mpCov_H_difference (a b : ℝ) (x w : E) :
     mpCov (mpH a b x) w=(mpCov (mpKFlat a b x) w-mpCov (mpDGamma a b x) w)/mpGamma a b x := by
@@ -140,13 +144,9 @@ lemma mpChart_pullback {a b : ℝ} (ha : 0<a) (hb : 0<b) {w : E} (hw : w∈mpCha
   have hc := Real.sq_sqrt (mul_nonneg ha.le hb.le)
   fin_cases i <;> fin_cases j <;>
     norm_num [mpBeltExplicit,e,Pi.single_apply,mpBeltP,mpBeltQ,mpBeltT,mpBeltH]
-  all_goals
-    simp only [mpAngle1,mpAngle2]
-    field_simp [ha.ne',hb.ne',hΓ.ne',hU.ne',hw.1.1.ne',(sub_pos.mpr hw.1.2).ne']
-    ring_nf
-  all_goals
-    try rw [hc]
-    simp only [mpGammaZ,mpBeltU]
-    ring
+  all_goals first | simp only [mpAngle1,mpAngle2] | skip
+  all_goals field_simp [ha.ne',hb.ne',hΓ.ne',hU.ne',hw.1.1.ne',(sub_pos.mpr hw.1.2).ne']
+  all_goals ring_nf
+  all_goals first | (simp only [hc,mpGammaZ,mpBeltU] <;> ring) | ring
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

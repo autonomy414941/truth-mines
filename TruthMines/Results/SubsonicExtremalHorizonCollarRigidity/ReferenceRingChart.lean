@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceRingDifferential
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceRingRotation
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceMPChart
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceRingBeltVacuum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -49,14 +50,14 @@ lemma ringPolarCircle_norm (w : E) : ringPolarCircle w 0^2+ringPolarCircle w 1^2
 
 lemma ringChart_R {b : ℝ} {w : E} (hw : w∈ringChartDom) :
     ringR (ringChart b w)=1+ringGammaZ (w 2)*w 1 := by
-  have hb := abs_lt.mp hw.2
+  have hb := abs_lt.mp (show |ringGammaZ (w 2)*w 1|<1/2 from hw.2)
   unfold ringR ringChart
   rw [proj4_embed4]
   exact ringTube_rho2 (by linarith [hb.1]) (by linarith [hb.2]) (ringPolar_norm b hw.1) (ringPolarCircle_norm w)
 
 lemma ringChart_P {b : ℝ} {w : E} (hw : w∈ringChartDom) :
     ringP (ringChart b w)=2+(1+ringGammaZ (w 2)*w 1)*w 2 := by
-  have hb := abs_lt.mp hw.2
+  have hb := abs_lt.mp (show |ringGammaZ (w 2)*w 1|<1/2 from hw.2)
   unfold ringP ringChart
   rw [proj4_embed4,ringTube_rho34 (by linarith [hb.1]) (by linarith [hb.2])
     (ringPolar_norm b hw.1) (ringPolarCircle_norm w)]
@@ -64,7 +65,7 @@ lemma ringChart_P {b : ℝ} {w : E} (hw : w∈ringChartDom) :
 
 lemma ringChart_N {b : ℝ} {w : E} (hw : w∈ringChartDom) :
     ringN (ringChart b w)=ringPolar b w := by
-  have hb := abs_lt.mp hw.2
+  have hb := abs_lt.mp (show |ringGammaZ (w 2)*w 1|<1/2 from hw.2)
   unfold ringN ringChart
   rw [proj4_embed4]
   exact (ringTube_units (by linarith [hb.1]) (by linarith [hb.2]) (ringPolar_norm b hw.1) (ringPolarCircle_norm w)).1
@@ -72,7 +73,7 @@ lemma ringChart_N {b : ℝ} {w : E} (hw : w∈ringChartDom) :
 lemma ringChart_mapsTo (b : ℝ) : MapsTo (ringChart b) ringChartDom ringFullDomain := by
   intro w hw
   have hr := ringChart_R (b:=b) hw
-  have hb := abs_lt.mp hw.2
+  have hb := abs_lt.mp (show |ringGammaZ (w 2)*w 1|<1/2 from hw.2)
   change 1/2<ringR (ringChart b w) ∧ ringR (ringChart b w)<3/2
   rw [hr]
   exact ⟨by linarith [hb.1],by linarith [hb.2]⟩
@@ -129,28 +130,40 @@ lemma ringChartJ_dR {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
     mpCov (ringDR (ringChart b w)) (fun k=>ringChartJ b w k i)=
       D i (fun y=>1+ringGammaZ (y 2)*y 1) w := by
   have hx := ringChart_mapsTo b hw
-  simp_rw [← ringR_partial hx]
+  have he : ringDR (ringChart b w)=(fun l=>D l ringR (ringChart b w)) := by
+    funext l;exact (ringR_partial hx l).symm
+  rw [he]
+  unfold ringChartJ
   rw [refD_chain ringChartDom_open ringFullDomain_open (ringChart_smooth b) (ringChart_mapsTo b) ringR_smooth hw i]
   exact refD_loc ringChartDom_open (fun _ hy=>ringChart_R hy) hw i
 
 lemma ringChartJ_dN1 {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
     mpCov (ringDN1 (ringChart b w)) (fun k=>ringChartJ b w k i)=D i (fun y=>ringPolar b y 0) w := by
   have hx := ringChart_mapsTo b hw
-  simp_rw [← ringN_partial1 hx]
+  have he : ringDN1 (ringChart b w)=(fun l=>D l (fun y=>ringN y 0) (ringChart b w)) := by
+    funext l;exact (ringN_partial1 hx l).symm
+  rw [he]
+  unfold ringChartJ
   rw [refD_chain ringChartDom_open ringFullDomain_open (ringChart_smooth b) (ringChart_mapsTo b) (ringN_smooth 0) hw i]
   exact refD_loc ringChartDom_open (fun _ hy=>congrFun (ringChart_N hy) 0) hw i
 
 lemma ringChartJ_dN2 {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
     mpCov (ringDN2 (ringChart b w)) (fun k=>ringChartJ b w k i)=D i (fun y=>ringPolar b y 1) w := by
   have hx := ringChart_mapsTo b hw
-  simp_rw [← ringN_partial2 hx]
+  have he : ringDN2 (ringChart b w)=(fun l=>D l (fun y=>ringN y 1) (ringChart b w)) := by
+    funext l;exact (ringN_partial2 hx l).symm
+  rw [he]
+  unfold ringChartJ
   rw [refD_chain ringChartDom_open ringFullDomain_open (ringChart_smooth b) (ringChart_mapsTo b) (ringN_smooth 1) hw i]
   exact refD_loc ringChartDom_open (fun _ hy=>congrFun (ringChart_N hy) 1) hw i
 
 lemma ringChartJ_dN3 {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
     mpCov (ringDN3 (ringChart b w)) (fun k=>ringChartJ b w k i)=e i 2 := by
   have hx := ringChart_mapsTo b hw
-  simp_rw [← ringN_partial3 hx]
+  have he : ringDN3 (ringChart b w)=(fun l=>D l (fun y=>ringN y 2) (ringChart b w)) := by
+    funext l;exact (ringN_partial3 hx l).symm
+  rw [he]
+  unfold ringChartJ
   rw [refD_chain ringChartDom_open ringFullDomain_open (ringChart_smooth b) (ringChart_mapsTo b) (ringN_smooth 2) hw i]
   rw [refD_loc ringChartDom_open (fun _ hy=>congrFun (ringChart_N hy) 2) hw i]
   exact refD_coord i 2 w
@@ -172,13 +185,15 @@ lemma ringPolar_partial {b : ℝ} {w : E} (hw : w∈ringBelt) (i : I) (k : Fin 3
   have hcos := (Real.hasDerivAt_cos (w 3-b*w 4)).comp_hasFDerivAt w hangle
   fin_cases k
   · change (fderiv ℝ (fun y:E=>Real.sqrt (1-y 2^2)*Real.cos (y 3-b*y 4)) w) (e i)=_
-    have hd := h.fun_mul hcos
-    rw [hd.fderiv]
+    have hd := (h.fun_mul hcos).fderiv
+    simp only [Function.comp_def] at hd
+    rw [hd]
     simp [ringPolarRate]
     ring
   · change (fderiv ℝ (fun y:E=>Real.sqrt (1-y 2^2)*Real.sin (y 3-b*y 4)) w) (e i)=_
-    have hd := h.fun_mul hsin
-    rw [hd.fderiv]
+    have hd := (h.fun_mul hsin).fderiv
+    simp only [Function.comp_def] at hd
+    rw [hd]
     simp [ringPolarRate]
     ring
   · exact refD_coord i 2 w
@@ -202,10 +217,10 @@ lemma ringPolarRate_area {b : ℝ} {w : E} (hw : w∈ringBelt) (i : I) :
   have hr := Real.sqrt_pos.mpr hs
   have hc := Real.cos_sq_add_sin_sq (w 3-b*w 4)
   simp only [ringPolar,ringPolarRate,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
-  field_simp [hr.ne']
-  linear_combination Real.sqrt (1-w 2^2)*(1-w 2^2)*(e i 3-b*e i 4)*hc+
-    Real.sqrt (1-w 2^2)*(e i 3-b*e i 4)*(Real.cos (w 3-b*w 4)^2+Real.sin (w 3-b*w 4)^2)*
-      Real.sq_sqrt hs.le
+  calc
+    _ = (Real.sqrt (1-w 2^2))^2*(Real.cos (w 3-b*w 4)^2+Real.sin (w 3-b*w 4)^2)*(e i 3-b*e i 4) := by
+      field_simp [hr.ne'];ring
+    _ = _ := by rw [Real.sq_sqrt hs.le,hc];ring
 
 lemma ringChartJ_w {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
     mpCov (ringW (ringChart b w)) (fun k=>ringChartJ b w k i)=(1-w 2^2)*(e i 3-b*e i 4) := by
@@ -223,23 +238,33 @@ lemma ringChartJ_dPsi {b : ℝ} {w : E} (hw : w∈ringChartDom) (i : I) :
   have h3 : ringChartJ b w 3 i=D i P w*Real.cos (w 4)-P w*Real.sin (w 4)*e i 4 := by
     change D i (fun y=>P y*Real.cos (y 4)) w=_
     unfold D Coordinate.partialAlong
-    rw [(hd.hasFDerivAt.fun_mul hc).fderiv]
+    have hh := (hd.hasFDerivAt.fun_mul hc).fderiv
+    simp only [Function.comp_def] at hh
+    rw [hh]
     simp [D,Coordinate.partialAlong]
     ring
   have h4 : ringChartJ b w 4 i=D i P w*Real.sin (w 4)+P w*Real.cos (w 4)*e i 4 := by
     change D i (fun y=>P y*Real.sin (y 4)) w=_
     unfold D Coordinate.partialAlong
-    rw [(hd.hasFDerivAt.fun_mul hs).fderiv]
+    have hh := (hd.hasFDerivAt.fun_mul hs).fderiv
+    simp only [Function.comp_def] at hh
+    rw [hh]
     simp [D,Coordinate.partialAlong]
     ring
-  have hp : 0<P w := by rw [← ringChart_P hw]; exact ringP_pos (ringChart_mapsTo b hw)
+  have hp : 0<P w := by
+    change 0<2+(1+ringGammaZ (w 2)*w 1)*w 2
+    rw [← ringChart_P hw]; exact ringP_pos (ringChart_mapsTo b hw)
   have ha : ringChart b w 3=P w*Real.cos (w 4) := rfl
   have hb : ringChart b w 4=P w*Real.sin (w 4) := rfl
-  simp [mpCov,ringDPsi,Fin.sum_univ_five]
-  rw [ha,hb,h3,h4]
-  rw [show (P w*Real.cos (w 4))^2+(P w*Real.sin (w 4))^2=P w^2 by
-    linear_combination P w^2*Real.cos_sq_add_sin_sq (w 4)]
+  rw [ringDPsi_cov,ha,hb,h3,h4]
+  have hnorm : (P w*Real.cos (w 4))^2+(P w*Real.sin (w 4))^2=P w^2 := by
+    linear_combination P w^2*Real.cos_sq_add_sin_sq (w 4)
+  have hnum : P w*Real.cos (w 4)*(D i P w*Real.sin (w 4)+P w*Real.cos (w 4)*e i 4)-
+      P w*Real.sin (w 4)*(D i P w*Real.cos (w 4)-P w*Real.sin (w 4)*e i 4)=P w^2*e i 4 := by
+    calc
+      _ = P w^2*(Real.cos (w 4)^2+Real.sin (w 4)^2)*e i 4 := by ring
+      _ = _ := by rw [Real.cos_sq_add_sin_sq, mul_one]
+  rw [hnorm,hnum]
   field_simp [hp.ne']
-  linear_combination P w^2*e i 4*Real.cos_sq_add_sin_sq (w 4)
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
