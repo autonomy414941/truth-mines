@@ -1,11 +1,10 @@
 # Étale cohomology, algebraic cycles, and integral Chow groups
 
-Maintainer-approved Core foundation track: `padic-hodge-and-motives`
-(Track 12, items 2–3 in [Core/README.md](../../README.md)).
+Part of the [algebraic geometry Core catalog](../README.md).
 
 ## Scope
 
-This package establishes the first stage of Track 12.2 directly on Mathlib's
+The étale cohomology foundation below is built directly on Mathlib's
 `AlgebraicGeometry.Scheme`, `Scheme.smallEtaleTopology`, `StandardEtalePair`,
 `CategoryTheory.Sheaf.H`, and `groupCohomology` (unlike Core's universe-0 pointed
 site [`EtSite`](../../NumberTheory/Transcendence/Deep/Et/Site.lean) and root-extraction
@@ -68,7 +67,7 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
     (`H¹_ét(Spec ℚ, μ₂)` is nontrivial, witnessed by `-1`) and vanishing witness
     `subsingleton_etaleH1_mu_of_isSepClosed` (`H¹_ét(Spec Ω, μ_n) = 0` for all
     `n : ℕ`).
-- [TateModuleBridge.lean](TateModuleBridge.lean) (Core integration with Track 12.1
+- [TateModuleBridge.lean](TateModuleBridge.lean) (Core integration with
   [PadicHodge/TateGenerator.lean](../../NumberTheory/PadicHodge/TateGenerator.lean)):
   - Power transition morphisms `muPowTransition X m d : muSheaf X (m * d) ⟶ muSheaf X m`
     and the `p`-adic Tate module of global sections
