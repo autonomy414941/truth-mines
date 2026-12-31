@@ -2,13 +2,14 @@ module
 
 public import TruthMines.Results.UndirectedCirculants.Graph
 public import TruthMines.Results.UndirectedCirculants.Rates
+public import TruthMines.Core.Combinatorics.PowerScaleCounting
 
 
 /-! # All large degrees attain every coefficient below the template supremum -/
 
 @[expose] public section
 
-open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis TruthMines.Core.Combinatorics.PowerScaleCounting
 open Filter
 open scoped Classical
 

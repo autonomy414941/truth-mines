@@ -1,51 +1,15 @@
 module
 
 public import TruthMines.Results.CyclicTripleBasis.LiftBound
-public import TruthMines.Results.CyclicTripleBasis.Sandwich
+public import TruthMines.Core.Combinatorics.PowerScaleCounting
 
 /-! # Passing to the counting constant at every sufficiently large degree -/
 
 @[expose] public section
 
+open TruthMines.Core.Combinatorics.PowerScaleCounting
+
 namespace TruthMines.Results.CyclicTripleBasis
-
-private lemma absorb (d k : ℕ) {u v : ℝ} (hu : 0 < u) (hv : u < v) :
-    ∃ n : ℕ, ∀ L : ℕ, n < L → u * ((L : ℝ) + k) ^ d ≤ v * (L : ℝ) ^ d := by
-  have v0 := hu.trans hv
-  let δ := 1 - u / v
-  have hd : 0 < δ := sub_pos.mpr ((div_lt_one v0).mpr hv)
-  obtain ⟨n, hn⟩ := exists_nat_gt ((d : ℝ) * k / δ)
-  refine ⟨n, fun L hL => ?_⟩
-  have h : (0 : ℝ) < L := by exact_mod_cast (Nat.zero_le n).trans_lt hL
-  have hx : (d : ℝ) * ((L : ℝ) + k - L) ≤ δ * (L + k) := by
-    rw [add_sub_cancel_left, mul_comm δ]
-    rw [div_lt_iff₀ hd] at hn
-    have := (Nat.cast_lt (α := ℝ)).mpr hL
-    exact hn.le.trans (mul_le_mul_of_nonneg_right (by linarith) hd.le)
-  have he := power_fraction (by positivity) h.le hx
-  rw [show 1 - δ = u / v by unfold δ; ring, div_mul_eq_mul_div, div_le_iff₀ v0,
-    mul_comm _ v] at he
-  exact he
-
-theorem choose_labels {u : ℝ} (hu : 6 < u) :
-    ∃ t : ℕ, 3 ≤ t ∧ (t + 1 : ℝ) ^ 3 ≤ u * t.choose 3 := by
-  obtain ⟨n, hn⟩ := absorb 3 3 (by norm_num : (0 : ℝ) < 6) hu
-  let m := n + 1
-  let t := m + 2
-  have hx : m ^ 3 ≤ 6 * t.choose 3 := by
-    have h := Nat.descFactorial_eq_factorial_mul_choose t 3
-    rw [show Nat.factorial 3 = 6 by decide] at h
-    rw [← h, Nat.descFactorial_succ, Nat.descFactorial_succ, Nat.descFactorial_succ,
-      Nat.descFactorial_zero, mul_one]
-    rw [pow_succ', pow_two]
-    exact Nat.mul_le_mul (by unfold t; omega) (Nat.mul_le_mul (by unfold t; omega)
-      (by unfold t; omega))
-  have hm : (m : ℝ) ^ 3 ≤ 6 * (t.choose 3 : ℝ) := by exact_mod_cast hx
-  have he := hn m (Nat.lt_succ_self _)
-  have ht : (t : ℝ) + 1 = (m : ℝ) + (3 : ℕ) := by unfold t; push_cast; ring
-  refine ⟨t, by unfold t m; omega, ?_⟩
-  rw [ht]
-  nlinarith [mul_le_mul_of_nonneg_left hm (show 0 ≤ u by linarith)]
 
 open Design
 
@@ -92,7 +56,7 @@ theorem lift_to_constant {V S : Type} [Fintype V] [Fintype S] [Nonempty S] {q t 
     unfold C copies
     rw [mul_pow (g ^ q), ← pow_mul, ← pow_mul, mul_assoc ((t+1)^3 * q)]
   obtain ⟨m, hm⟩ := absorb (dim q * 3) (p+1) hu hv
-  obtain ⟨N, hN⟩ := sandwich hc hp (show 0 < dim q * 3 by unfold dim; omega) (max M (m+1))
+  obtain ⟨N, hN⟩ := sandwich (by decide : 3 ≠ 0) hc hp (show 0 < dim q * 3 by unfold dim; omega) (max M (m+1))
   refine ⟨N, fun d hd => ?_⟩
   obtain ⟨L, hL, hdiv, h₁, h₂⟩ := hN d hd
   obtain ⟨n, hn, hsize, B, hB, hcard⟩ := H L (by omega) hdiv
