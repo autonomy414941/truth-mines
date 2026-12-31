@@ -36,8 +36,8 @@ endpoint compatibility conditions for all derivatives in the angular
 direction.
 
 The Lean proof uses both signs of the integer Fourier index without
-reindexing; `frequency n = max 1 n.natAbs` (the original Fourier
-coefficient used in the zero sine mode is zero). With
+reindexing; `frequency n = max 1 n.natAbs` (the constructed sine
+coefficient at the zero index is set to zero). With
 `q = exp(−m μτ)`, each pair of sine coefficients `a,b` determines
 two complex decaying mode coefficients
 `A=(q b−a)/(1−q²)`, `B=(b−q a)/(1−q²)`.
