@@ -43,6 +43,10 @@ lemma move_reading (i : ℕ) {P : Law d} (hP : Inside P.μ 1) (e : Space d) (p :
   intro a
   rw [move,integral_map (measurable_shift i).aemeasurable (by fun_prop)]
   simp only [shift,real_inner_smul_left,inner_add_left]
+  have ha : a = 5 * ⟪e0 d,e⟫ := by
+    change ⟪(5 : ℝ) • e0 d,e⟫ = _
+    rw [real_inner_smul_left]
+  rw [← ha]
   have hc : Continuous (fun x : Space d => ⟪x,e⟫) := by fun_prop
   exact Fan.affine_reading hP hc p (radius_pos' i) a
 
