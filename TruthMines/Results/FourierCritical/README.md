@@ -38,7 +38,7 @@ Choose $L=(B/(D H))^{1/(q-p)}$ and work in coordinates $x/L$. Send the part outs
 
 ## Lower bound
 
-Take $N=\lfloor H/(2q)\rfloor$, $E=D H/B$, $t=B/(H(24+6^q))$. At radius $R_i=2^i$, $0\le i<N$, give each law a layer of mass $t(1-2^{-q})R_i^{-q}$, filling out each probability at zero. The [mixture estimates](../SlicingSharpness/Mixture.lean) also serve the sliced examples in [SlicingSharpness](../SlicingSharpness). The two constructions have different constraints on their observations.
+Take $N=\lfloor H/(2q)\rfloor$, $E=D H/B$, $t=B/(H(24+6^q))$. At radius $R_i=2^i$, $0\le i<N$, give each law a layer of mass $t(1-2^{-q})R_i^{-q}$, filling out each probability at zero. The [mixture estimates](../../Core/Analysis/TransportDual/DyadicLayers.lean) also serve the sliced examples in [SlicingSharpness](../SlicingSharpness). The two constructions have different constraints on their observations.
 
 [Grid](Grid.lean) and [Choice](Choice.lean) use the compact [Fourier mesh](../../Core/Analysis/TransportDual/Fourier/Mesh.lean) in the unit ball with relative spacing $r_i=(E R_i^{q-p})^{1/(m+p)}$. [Schedule](Schedule.lean) ensures $r_i\le1$. Dilate by $R_i$ and put the two carriers in the same annulus of radii $4R_i$ to $6R_i$. Write $\ell_i=R_i r_i$.
 

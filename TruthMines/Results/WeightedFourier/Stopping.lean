@@ -20,8 +20,7 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
-
+open TruthMines.FourierCritical
 open Finset
 
 /-- At the last radius the weighted moment controls the tail. Every earlier

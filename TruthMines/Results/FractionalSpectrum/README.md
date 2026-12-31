@@ -137,7 +137,7 @@ gives $a/b\le r^n(3+b/a)$.
 
 Finally, choose $c$ with $r(1+1/c)^4<1$. The obstruction rules out
 maps $(c^2)^nG^n\to B((c+1)^2)^nH^n$ for all $n$ at any fixed $B$.
-[Amplification](../LexicographicSpectrum/Catalyst.lean) and
-[separation](../LexicographicSpectrum/GraphOrder.lean) then give a
+[Amplification](../../Core/Combinatorics/GraphSpectrum/Catalyst.lean) and
+[separation](../../Core/Combinatorics/GraphSpectrum/FiniteOrder.lean) then give a
 point with $(c+1)f(H)\le cf(G)$. Since $f(H)\ge1$, this is strict
 on the original pair.

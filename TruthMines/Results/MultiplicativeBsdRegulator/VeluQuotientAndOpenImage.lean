@@ -5,7 +5,10 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
-public import TruthMines.Results.MultiplicativeBsdRegulator.MultiplicativeBorelAndSl2
+public import TruthMines.Core.GroupTheory.SL2
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Algebra.Polynomial.Roots
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Automorphism
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 public import TruthMines.Core.NumberTheory.Arith.Local.Unramified
@@ -40,8 +43,37 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+open TruthMines.Core.GroupTheory.SL2
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
+
+/-- **Eventual Exponential-vs-Polynomial Vélu Cutoff**:
+For `p ≥ 2`, `n_p ≥ 1`, any exponent `d : ℕ`, and any constant `M : ℝ`, for all sufficiently large
+`ℓ : ℕ`, `M * (ℓ : ℝ) ^ d < (p : ℝ) ^ (n_p * ℓ)`. -/
+theorem eventually_const_mul_pow_lt_exp_mul {p n_p d : ℕ} (hp : 2 ≤ p) (hnp : 1 ≤ n_p)
+    (M : ℝ) :
+    ∀ᶠ ℓ : ℕ in atTop, M * (ℓ : ℝ) ^ d < (p : ℝ) ^ (n_p * ℓ) := by
+  set r : ℝ := (p : ℝ) ^ n_p
+  have hr_gt_one : 1 < r := by
+    dsimp only [r]
+    have hp_gt : (1 : ℝ) < (p : ℝ) := by exact_mod_cast (show 1 < p by omega)
+    exact one_lt_pow₀ hp_gt (by omega : n_p ≠ 0)
+  have hr_pos : 0 < r := zero_lt_one.trans hr_gt_one
+  let M' : ℝ := max M 1
+  have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
+  have hlim : Tendsto (fun ℓ : ℕ ↦ (ℓ : ℝ) ^ d / r ^ ℓ) atTop (nhds 0) :=
+    tendsto_pow_const_div_const_pow_of_one_lt d hr_gt_one
+  filter_upwards [hlim.eventually (gt_mem_nhds (one_div_pos.mpr hM'_pos))] with ℓ hℓ
+  have h1 : (ℓ : ℝ) ^ d < (1 / M') * r ^ ℓ :=
+    (div_lt_iff₀ (pow_pos hr_pos ℓ)).mp hℓ
+  have h2 : M' * (ℓ : ℝ) ^ d < r ^ ℓ := by
+    calc M' * (ℓ : ℝ) ^ d < M' * ((1 / M') * r ^ ℓ) :=
+          mul_lt_mul_of_pos_left h1 hM'_pos
+      _ = r ^ ℓ := by field_simp [hM'_pos.ne']
+  calc M * (ℓ : ℝ) ^ d ≤ M' * (ℓ : ℝ) ^ d :=
+        mul_le_mul_of_nonneg_right (le_max_left M 1) (pow_nonneg (Nat.cast_nonneg ℓ) d)
+    _ < r ^ ℓ := h2
+    _ = (p : ℝ) ^ (n_p * ℓ) := by dsimp only [r]; rw [← pow_mul]
 
 /-! ## Section 1: Weierstrass `VariableChange` Point Group Isomorphism and Short Integral Scaling -/
 
@@ -5178,12 +5210,12 @@ private theorem sl2_of_transvection_and_move
     {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact (Nat.Prime ℓ)] (hℓ_ge5 : 5 ≤ ℓ)
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     {σ_trans σ_move : GQ}
-    (hσ_trans_rep : galoisTorsionRep Ψ σ_trans = sl2ToGL (upperTransvection (1 : ZMod ℓ)))
+    (hσ_trans_rep : galoisTorsionRep Ψ σ_trans = Matrix.SpecialLinearGroup.toGL (upperTransvection (1 : ZMod ℓ)))
     (hσ_move : (galoisTorsionRep Ψ σ_move : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 0 ≠ 0) :
     ∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
-      ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s := by
+      ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = Matrix.SpecialLinearGroup.toGL s := by
   let G_ℓ := (galoisTorsionRep Ψ).range
-  let H_sl2 : Subgroup SL(2, ZMod ℓ) := G_ℓ.comap sl2ToGL
+  let H_sl2 : Subgroup SL(2, ZMod ℓ) := G_ℓ.comap Matrix.SpecialLinearGroup.toGL
   have hT_mem : upperTransvection (1 : ZMod ℓ) ∈ H_sl2 :=
     ⟨σ_trans, hσ_trans_rep⟩
   have hU_mem : ∀ b : ZMod ℓ, upperTransvection b ∈ H_sl2 :=
@@ -5208,9 +5240,9 @@ private theorem sl2_of_transvection_and_move
       rw [← Matrix.det_mul, hgg, Matrix.det_one]
     let s_conj : SL(2, ZMod ℓ) := ⟨M_conj, hM_det⟩
     have hs_mem : s_conj ∈ H_sl2 := by
-      change sl2ToGL s_conj ∈ G_ℓ
-      have heq : sl2ToGL s_conj =
-          g_gl * sl2ToGL (upperTransvection (1 : ZMod ℓ)) * g_gl⁻¹ := by
+      change Matrix.SpecialLinearGroup.toGL s_conj ∈ G_ℓ
+      have heq : Matrix.SpecialLinearGroup.toGL s_conj =
+          g_gl * Matrix.SpecialLinearGroup.toGL (upperTransvection (1 : ZMod ℓ)) * g_gl⁻¹ := by
         ext i j; rfl
       rw [heq]
       exact mul_mem (mul_mem ⟨σ_move, rfl⟩ ⟨σ_trans, hσ_trans_rep⟩) (inv_mem ⟨σ_move, rfl⟩)
@@ -5266,7 +5298,7 @@ private theorem sl2_of_transvection_and_move
     change M_conj 1 0 ≠ 0
     dsimp only [M_conj]
     rw [hM_eta, hginv]
-    simp only [upperTransvection, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+    simp only [upperTransvection_coe, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
     have hentry : (c * 1 + d * 0) * (Δ_g⁻¹ * d) + (c * 1 + d * 1) * -(Δ_g⁻¹ * c) =
         -(Δ_g⁻¹ * c ^ 2) := by ring
@@ -5274,12 +5306,12 @@ private theorem sl2_of_transvection_and_move
     exact neg_ne_zero.mpr (mul_ne_zero (inv_ne_zero hΔg_ne0) (pow_ne_zero 2 hσ_move))
   have hH_top : H_sl2 = ⊤ :=
     sl2_eq_top_of_upperTransvections_and_not_fixing_e0 H_sl2 hU_mem hmove_sl2
-  have hsl2_range : ∀ s : SL(2, ZMod ℓ), sl2ToGL s ∈ (galoisTorsionRep Ψ).range := by
+  have hsl2_range : ∀ s : SL(2, ZMod ℓ), Matrix.SpecialLinearGroup.toGL s ∈ (galoisTorsionRep Ψ).range := by
     intro s
     have hm : s ∈ H_sl2 := by rw [hH_top]; trivial
     exact hm
   have hsl2_derived : ∀ k : ℕ,
-      sl2ToGL.range ≤ (derivedSeries GQ k).map (galoisTorsionRep Ψ) := by
+      Matrix.SpecialLinearGroup.toGL.range ≤ (derivedSeries GQ k).map (galoisTorsionRep Ψ) := by
     intro k
     induction k with
     | zero =>
@@ -5289,22 +5321,9 @@ private theorem sl2_of_transvection_and_move
       exact ⟨σ, trivial, hσ⟩
     | succ k ih =>
       rw [derivedSeries_succ, Subgroup.map_commutator]
-      have hcomm_sl2 :
-          ⁅(⊤ : Subgroup SL(2, ZMod ℓ)), (⊤ : Subgroup SL(2, ZMod ℓ))⁆ = ⊤ :=
-        sl2_zmod_commutator_eq_top hℓ_ge5
-      rintro _ ⟨s, rfl⟩
-      have hs_comm :
-          s ∈ ⁅(⊤ : Subgroup SL(2, ZMod ℓ)), (⊤ : Subgroup SL(2, ZMod ℓ))⁆ := by
-        rw [hcomm_sl2]; trivial
-      have himg_comm : sl2ToGL s ∈
-          (⁅(⊤ : Subgroup SL(2, ZMod ℓ)), (⊤ : Subgroup SL(2, ZMod ℓ))⁆).map sl2ToGL :=
-        ⟨s, hs_comm, rfl⟩
-      have htop_map : (⊤ : Subgroup SL(2, ZMod ℓ)).map sl2ToGL = sl2ToGL.range := by
-        ext x; simp
-      rw [Subgroup.map_commutator, htop_map] at himg_comm
-      exact Subgroup.commutator_mono ih ih himg_comm
+      exact sl2_range_le_commutator hℓ_ge5 ih
   intro k H hH_le s
-  have hmem : sl2ToGL s ∈ H.map (galoisTorsionRep Ψ) :=
+  have hmem : Matrix.SpecialLinearGroup.toGL s ∈ H.map (galoisTorsionRep Ψ) :=
     Subgroup.map_mono hH_le (hsl2_derived k ⟨s, rfl⟩)
   obtain ⟨σ, hσH, hσ_eq⟩ := hmem
   exact ⟨σ, hσH, hσ_eq⟩
@@ -5609,7 +5628,7 @@ private theorem exists_local_kummer_transvection_on_basis
           (tateShortTorsionGridHom hq_cp0 hq_cp1
             (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v)) :
     ∃ σ_trans : GQ,
-      galoisTorsionRep Ψ σ_trans = sl2ToGL (upperTransvection (1 : ZMod ℓ)) := by
+      galoisTorsionRep Ψ σ_trans = Matrix.SpecialLinearGroup.toGL (upperTransvection (1 : ZMod ℓ)) := by
   have : Fact (1 < ℓ) := ⟨hℓ.one_lt⟩
   let ι_cp : qbar →ₐ[ℚ] ℂ_[p] := ((algebraMap (Qpbar p) ℂ_[p]).comp ι).toRatAlgHom
   change ∀ v : Fin 2 → ZMod ℓ,
@@ -5716,7 +5735,7 @@ private theorem exists_local_kummer_transvection_on_basis
     apply hact_on; apply Units.ext
     change aut_g ((ζ_cp ^ (![0, 1] 0 : ZMod ℓ).val * q_rt_cp ^ (![0, 1] 1 : ZMod ℓ).val : (ℂ_[p])ˣ) : ℂ_[p]) = _
     simp [hv1, haut_g_qrt]
-  have hsl2_coe : ((sl2ToGL (upperTransvection (1 : ZMod ℓ)) :
+  have hsl2_coe : ((Matrix.SpecialLinearGroup.toGL (upperTransvection (1 : ZMod ℓ)) :
       Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) =
       (upperTransvection (1 : ZMod ℓ) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) := rfl
   ext i j
@@ -5724,10 +5743,10 @@ private theorem exists_local_kummer_transvection_on_basis
   fin_cases j
   · have h0 := congrFun he0 i
     fin_cases i <;>
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, upperTransvection] using h0
+      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, upperTransvection_coe] using h0
   · have h1 := congrFun he1 i
     fin_cases i <;>
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, upperTransvection] using h1
+      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, upperTransvection_coe] using h1
 
 private theorem exists_global_velu_non_borel_on_basis
     (W : WeierstrassCurve ℚ)
@@ -5963,7 +5982,7 @@ cutoff `L₀ : ℕ` (depending only on `(W, p)`) such that for **every** prime `
 `SL₂(𝔽_ℓ)` is realized inside every subgroup `H ≤ GQ` containing `derivedSeries GQ k` (`k : ℕ`,
 including `GQ` itself at `k = 0`, `cycHat.ker = Gal(qbar / ℚ^ab)`, and `GK K` for every abelian or
 solvable extension `K / ℚ`):
-`∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s`. -/
+`∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = Matrix.SpecialLinearGroup.toGL s`. -/
 theorem multiplicative_sl2_open_image (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [hp : Fact p.Prime]
     (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
@@ -5972,7 +5991,7 @@ theorem multiplicative_sl2_open_image (W : WeierstrassCurve ℚ) [W.IsElliptic]
       ∃ Ψ : (Fin 2 → ZMod ℓ) ≃+
           torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ,
         ∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
-          ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s := by
+          ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = Matrix.SpecialLinearGroup.toGL s := by
   let : DecidableEq ℂ_[p] := Classical.decEq _
   set A_Z : ℤ := shortIntegralA W
   set B_Z : ℤ := shortIntegralB W

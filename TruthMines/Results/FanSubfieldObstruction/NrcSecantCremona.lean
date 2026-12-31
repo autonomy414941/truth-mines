@@ -7,6 +7,8 @@ public import TruthMines.Results.FanSubfieldObstruction.NrcSecantFrame
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary

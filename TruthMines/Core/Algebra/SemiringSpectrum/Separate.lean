@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.Evaluation
+public import TruthMines.Core.Algebra.SemiringSpectrum.Evaluation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 @[expose] public noncomputable section
 
 open scoped Classical
-namespace TruthMines.Results.LexicographicSpectrum.Separation
+namespace TruthMines.Core.Algebra.SemiringSpectrum.Separation
 
 variable {S : Type*} [CommSemiring S] {r : S → S → Prop} {x y : S}
 
@@ -87,4 +87,4 @@ theorem separate [Nontrivial S] [NoZeroDivisors S]
   exact ⟨Scale.eval z, s.nonneg, s.nat, fun _ _ h' => s.mono (he _ _ h'),
     s.eval_add, s.eval_mul, s.mono ((ht x y).resolve_left ne)⟩
 
-end TruthMines.Results.LexicographicSpectrum.Separation
+end TruthMines.Core.Algebra.SemiringSpectrum.Separation

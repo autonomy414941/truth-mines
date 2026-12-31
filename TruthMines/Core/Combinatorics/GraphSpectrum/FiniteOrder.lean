@@ -1,12 +1,14 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.GraphRing
+public import TruthMines.Core.Combinatorics.GraphSpectrum.FiniteSemiring
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
+public import TruthMines.Core.Algebra.SemiringSpectrum.Separate
 
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Core.Combinatorics.GraphSpectrum
-namespace TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Algebra.SemiringSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace FiniteGraphs
 
@@ -115,4 +117,4 @@ theorem point {x y : Q} (h : Separation.Avoids x y order) :
     exact hl (cl G g) (cl H k)
 
 end FiniteGraphs
-end TruthMines.Results.LexicographicSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

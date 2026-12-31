@@ -95,6 +95,9 @@ theorem Eligible.prod (g : G.Eligible) (h : H.Eligible) : (G.prod H).Eligible :=
 
 end Graph
 
+theorem small_lex {G H : Graph} (g : G.Small) (h : H.Small) : (lex G H).Small :=
+  g.prod h
+
 theorem Spectral.finite {f : Graph → ℝ} (h : Spectral Graph.Eligible f) :
     Spectral Graph.Small f where
   nonneg g := h.nonneg g.eligible

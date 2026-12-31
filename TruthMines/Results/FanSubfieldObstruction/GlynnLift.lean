@@ -15,6 +15,8 @@ the Chowdhury matrix only indexes distinct arguments.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
