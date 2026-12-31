@@ -102,19 +102,19 @@ theorem uniform_horizon_form_time {S : HorizonShell4} {Ω : ℝ} {g : MetricFiel
     have hv := congrArg proj4 hV
     rw [c.spacetimeInverse_fderiv hz,proj4_embed4,proj4_embed4] at hv
     have hj := c.inverse_fderiv_tangent hz (proj4 V)
-    rw [hv] at hj
-    change dot4 (S.gradR (c.coord.symm (proj4 z))) v=V 1 at hj
-    rw [show proj4 z=y from proj4_embed4 0 y,hi,ht] at hj
-    refine ⟨hv0,hj.symm,?_⟩
-    rw [c.spacetimeInverse_fderiv hz',show proj4 z'=proj4 z by
-      simp only [z,z',proj4_embed4],hv,hv0]
+    have hzproj : proj4 z=y := proj4_embed4 0 y
+    have hz'proj : proj4 z'=y := proj4_embed4 s y
+    rw [hzproj,hv,proj4_embed4,hi,ht] at hj
+    have hv1 : V 1=0 := hj.symm
+    refine ⟨hv0,hv1,?_⟩
+    rw [c.spacetimeInverse_fderiv hz',hz'proj,hv,hv0,proj4_embed4]
   have hU' := hUV u U hU hu
   have hW' := hUV w W hW hw
   have hM (a b : Fin 3) : c.metric g z' (angularIndex a) (angularIndex b)=
       c.metric g z (angularIndex a) (angularIndex b) := by
     have hh := c.horizon_angularMetric_invariant hg hΩ a b s z hz hq0
     change c.metric g (HorizonShell4.vTranslationFlow s z) (angularIndex a) (angularIndex b)=_ at hh
-    simpa only [HorizonShell4.vTranslationFlow,z,z',embed4_zero_coord,proj4_embed4,zero_add] using hh
+    simpa only [HorizonShell4.vTranslationFlow,NormalChart4.angularMetric,z,z',embed4_zero_coord,proj4_embed4,zero_add] using hh
   have he := uniform_form_angular_eq hU'.1 hU'.2.1 hW'.1 hW'.2.1 hM
   rw [c.metric_form_eq g hz',c.metric_form_eq g hz,hIz',hIz,hU'.2.2,hW'.2.2,hU,hW] at he
   exact he
@@ -138,9 +138,17 @@ lemma uniform_stationary_fderiv_spatial (S : HorizonShell4) (Ω s : ℝ) {q : E4
     simp [HorizonShell4.stationaryFlow,uniformEmbed4_apply]
   have hpair := (hasFDerivAt_const s q).prodMk hF.hasFDerivAt
   have h' := embed4CLM.hasFDerivAt.comp q hpair
-  have hh := congrArg (fun L:E4→L[ℝ]E=>L u) (hf.fderiv.symm.trans (he ▸ h'.fderiv))
+  have he' : (⇑embed4CLM ∘ fun x : E4 => (s,S.rotFlow (s*Ω) x)) =
+      fun x=>embed4 s (S.rotFlow (s*Ω) x) := by
+    funext x
+    exact embed4CLM_apply _
+  have h1 := hf.fderiv
+  have h2 := h'.fderiv
+  rw [he] at h1
+  rw [he'] at h2
+  have hh := congrArg (fun L:E4→L[ℝ]E=>L u) (h1.symm.trans h2)
   simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.zero_apply,embed4CLM_apply,uniformEmbed4_apply] at hh
+    _root_.zero_apply,embed4CLM_apply,uniformEmbed4_apply] at hh
   exact hh
 
 theorem uniform_section_rot_isometry {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}

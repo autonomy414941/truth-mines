@@ -28,7 +28,7 @@ lemma uniform_axis_B_tangent (S : HorizonShell4) {q u : E4}
     dot4 (S.gradR q) (fderiv ℝ S.rotGen q u)=0 := by
   let L : E4→L[ℝ]ℝ := ∑ i:I4,S.gradR q i • ContinuousLinearMap.proj i
   have hL (w : E4) : L w=dot4 (S.gradR q) w := by
-    simp [L,dot4,ContinuousLinearMap.sum_apply,smul_eq_mul]
+    simp [L,dot4,smul_eq_mul]
   have h := L.hasFDerivAt.comp_hasDerivAt 0 (uniform_variational_zero S hq.1 u)
   have he : (fun t=>L (fderiv ℝ (S.rotFlow t) q u))=fun _ : ℝ=>0 := by
     funext t
@@ -36,8 +36,9 @@ lemma uniform_axis_B_tangent (S : HorizonShell4) {q u : E4}
     have ht := uniform_rot_deriv_tangent S t hq.1 u
     rw [uniform_axis_fixed S hq.1 hz t] at ht
     exact ht.trans hu
-  simp only [Function.comp_def,he,hL] at h
-  exact h.unique (hasDerivAt_const 0 _)
+  change HasDerivAt (fun t=>L (fderiv ℝ (S.rotFlow t) q u)) _ 0 at h
+  rw [he,hL] at h
+  exact h.unique (hasDerivAt_const (0:ℝ) (0:ℝ))
 
 lemma uniform_axis_Bk_zero {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
     {Γ : E4→ℝ} {k : E4→E4} (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ)
@@ -71,11 +72,6 @@ lemma uniform_section_pair_deriv {g : MetricField} {q u v u' v' : E4}
   unfold sectionForm form
   convert h using 1
   simp only [hU0,hV0,← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
 
 lemma uniform_axis_B_skew {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
     {Γ : E4→ℝ} {k : E4→E4} (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ)

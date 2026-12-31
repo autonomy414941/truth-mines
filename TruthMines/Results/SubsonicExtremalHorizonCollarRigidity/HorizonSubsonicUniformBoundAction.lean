@@ -49,8 +49,8 @@ lemma uniform_rotGen_smooth (S : HorizonShell4) :
     ContDiffOn ℝ ∞ S.rotGen S.U_shell := by
   have hD := (uniformJoint_smooth S).fderiv_of_isOpen (m:=∞) (uniformJoint_open S) (by simp)
   have h := (hD.comp (contDiffOn_const.prodMk contDiffOn_id)
-    (show MapsTo (fun x : E4=>(0:ℝ,x)) S.U_shell (uniformJointDomain S) from
-      fun _ hx=>⟨mem_univ _,hx⟩)).clm_apply contDiffOn_const
+    (show MapsTo (fun x : E4=>((0:ℝ),x)) S.U_shell (uniformJointDomain S) from
+      fun _ hx=>⟨mem_univ _,hx⟩)).clm_apply (contDiffOn_const (c:=((1:ℝ),(0:E4))))
   exact h.congr (fun x hx=>uniform_rotGen_joint S hx)
 
 lemma uniform_rotGen_hasDerivAt (S : HorizonShell4) {q : E4} (hq : q∈S.U_shell) :
@@ -62,9 +62,7 @@ lemma uniform_time_deriv (S : HorizonShell4) (θ : ℝ) {q : E4} (hq : q∈S.U_s
     HasDerivAt (fun t=>S.rotFlow t q) (S.rotGen (S.rotFlow θ q)) θ := by
   have hh := uniform_rotGen_hasDerivAt S (S.rot_mapsTo θ hq)
   have hd : HasDerivAt (fun t=>t-θ) 1 θ := (hasDerivAt_id θ).sub_const θ
-  have hh' : HasDerivAt (fun t=>S.rotFlow t (S.rotFlow θ q)) (S.rotGen (S.rotFlow θ q))
-      ((fun t=>t-θ) θ) := by simpa only [sub_self] using hh
-  have h := hh'.comp θ hd
+  have h := HasDerivAt.scomp_of_eq (h:=fun t : ℝ=>t-θ) θ hh hd (by simp)
   have he : (fun t=>S.rotFlow (t-θ) (S.rotFlow θ q))=fun t=>S.rotFlow t q := by
     funext t;rw [← S.rot_add (t-θ) θ q hq,sub_add_cancel]
   simpa only [Function.comp_def,he,one_smul] using h
@@ -78,9 +76,7 @@ lemma uniform_time_deriv_push (S : HorizonShell4) (θ : ℝ) {q : E4} (hq : q∈
     funext t;exact (S.rot_add θ t q hq).symm
   simp only [Function.comp_def,hfun,S.rot_zero q hq] at h
   have line : HasDerivAt (fun t=>t-θ) 1 θ := (hasDerivAt_id θ).sub_const θ
-  have hh : HasDerivAt (fun t=>S.rotFlow (θ+t) q) (fderiv ℝ (S.rotFlow θ) q (S.rotGen q))
-      ((fun t=>t-θ) θ) := by simpa only [sub_self] using h
-  have h' := hh.comp θ line
+  have h' := HasDerivAt.scomp_of_eq (h:=fun t : ℝ=>t-θ) θ h line (by simp)
   have he : (fun t=>S.rotFlow (θ+(t-θ)) q)=fun t=>S.rotFlow t q := by funext t;rw [add_sub_cancel]
   simpa only [Function.comp_def,he,one_smul] using h'
 

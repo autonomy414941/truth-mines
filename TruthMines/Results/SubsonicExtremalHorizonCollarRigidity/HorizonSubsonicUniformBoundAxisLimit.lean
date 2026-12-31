@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.HorizonSubsonicUniformBoundAxisLinear
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.MPHorizonSpecializationTwist
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -48,17 +49,6 @@ lemma uniform_section_symm {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
     · rw [proj4_embed4,hq.2,abs_zero];exact S.rad_pos
   exact form_symm (hg.symmetric _ hx) _ _
 
-lemma uniform_section_sub_left (g : MetricField) (q u v w : E4) :
-    sectionForm g q (u-v) w=sectionForm g q u w-sectionForm g q v w := by
-  unfold sectionForm
-  rw [sub_eq_add_neg,← neg_one_smul ℝ v,embed4_zero_add,embed4_zero_smul,form_add_left,form_smul_left]
-  ring
-
-lemma uniform_section_smul_left (g : MetricField) (q u w : E4) (c : ℝ) :
-    sectionForm g q (c • u) w=c*sectionForm g q u w := by
-  unfold sectionForm
-  rw [embed4_zero_smul,form_smul_left]
-
 lemma uniform_section_tendsto {α : Type*} {l : Filter α} {S : HorizonShell4} {Ω δ : ℝ}
     {g : MetricField} {Γ : E4→ℝ} {k : E4→E4} (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ)
     {q : E4} (hq : q∈S.crossSection) {Q U V : α→E4} {u v : E4}
@@ -78,9 +68,9 @@ lemma uniform_section_tendsto {α : Type*} {l : Filter α} {S : HorizonShell4} {
   have hY (i : I) : Tendsto (fun t=>embed4 0 (V t) i) l (𝓝 (embed4 0 v i)) :=
     (continuous_apply i).continuousAt.tendsto.comp (emb hV)
   unfold sectionForm form
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro i _
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro j _
   exact ((hG i j).mul (hX i)).mul (hY j)
 
@@ -88,13 +78,13 @@ lemma uniform_axis_curve (S : HorizonShell4) {q u : E4} (hq : q∈S.crossSection
     (hu : dot4 (S.gradR q) u=0) :
     HasDerivAt (fun t : ℝ=>S.normalProjection (q+t • u)) u 0 := by
   have hline : HasDerivAt (fun t : ℝ=>q+t • u) u 0 := by
-    simpa only [one_smul] using (((hasDerivAt_id (0:ℝ)).smul_const u).const_add q)
-  have hN : HasFDerivAt S.normalProjection (S.normalProjectionDerivative q) (q+0 • u) := by
+    simpa only [id_eq,one_smul] using (((hasDerivAt_id (0:ℝ)).smul_const u).const_add q)
+  have hN : HasFDerivAt S.normalProjection (S.normalProjectionDerivative q) (q+(0:ℝ) • u) := by
     simpa only [zero_smul,add_zero] using S.normalProjection_hasFDerivAt_section hq
   have h := hN.comp_hasDerivAt 0 hline
   have he : S.normalProjectionDerivative q u=u := by
     unfold HorizonShell4.normalProjectionDerivative
-    simp only [ContinuousLinearMap.sub_apply,ContinuousLinearMap.id_apply,
+    simp only [_root_.sub_apply,ContinuousLinearMap.id_apply,
       ContinuousLinearMap.smulRight_apply,S.gradR_fderiv_apply,hu,zero_smul,sub_zero]
   rwa [he] at h
 
@@ -130,8 +120,7 @@ lemma uniform_exists_perp (S : HorizonShell4) (g : MetricField) (q Z : E4) :
     intro hi
     have hh := LinearMap.finrank_le_finrank_of_injective hi
     norm_num [E4,I4,Module.finrank_fintype_fun_eq_card,Module.finrank_prod,Module.finrank_self] at hh
-  push_neg at h
-  obtain ⟨u,v,huv,hne⟩ := h
+  obtain ⟨u,v,huv,hne⟩ := Function.not_injective_iff.mp h
   have hzero : F (u-v)=0 := by rw [map_sub,huv,sub_self]
   exact ⟨u-v,sub_ne_zero.mpr hne,congrArg Prod.fst hzero,congrArg Prod.snd hzero⟩
 
@@ -163,7 +152,7 @@ theorem uniform_axis_k_norm {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
     rwa [hQ0] at h
   have hQmem : ∀ᶠ t in l, Q t∈S.crossSection := by
     have hc : ContinuousAt (fun t:ℝ=>q+t • u) 0 := by fun_prop
-    have hmem := hc.preimage_mem_nhds (show S.U_shell∈𝓝 (q+0 • u) from
+    have hmem : ∀ᶠ t : ℝ in 𝓝 0,q+t • u∈S.U_shell := hc.preimage_mem_nhds (show S.U_shell∈𝓝 (q+(0:ℝ) • u) from
       by simpa only [zero_smul,add_zero] using S.isOpen_shell.mem_nhds hq.1)
     filter_upwards [hmem.filter_mono (show l≤𝓝 (0:ℝ) from nhdsWithin_le_nhds)] with t ht
     exact S.normalProjection_mem ht
@@ -185,7 +174,8 @@ theorem uniform_axis_k_norm {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
   have hat : Tendsto a l (𝓝 0) := by
     have h := (uniform_section_tendsto hg hq hQt hkt hVt).div
       (uniform_section_tendsto hg hq hQt hVt hVt) hBV.ne'
-    simpa only [a,hBk,zero_div] using h
+    change Tendsto a l _ at h
+    simpa only [hBk,zero_div] using h
   let W := fun t=>k (Q t)-a t • V t
   have hWt : Tendsto W l (𝓝 (k q)) := by
     simpa only [W,zero_smul,sub_zero] using hkt.sub (hat.smul hVt)
@@ -208,7 +198,7 @@ theorem uniform_axis_k_norm {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
     have hWV : sectionForm g x v w=0 := by
       rw [uniform_section_symm hg hqt v w]
       change sectionForm g x (k x-a t • v) v=0
-      rw [uniform_section_sub_left,uniform_section_smul_left]
+      rw [sectionForm_sub_left,sectionForm_smul_left]
       change sectionForm g x (k x) v-
         (sectionForm g x (k x) v/sectionForm g x v v)*sectionForm g x v v=0
       rw [div_mul_cancel₀ _ hvpos.ne',sub_self]
@@ -217,11 +207,12 @@ theorem uniform_axis_k_norm {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField}
       rw [smul_smul,mul_inv_cancel₀ ht,one_smul]
     have hZ0 : S.rotGen x≠0 := fun h=>hv (by dsimp [v,V,x];rw [h,smul_zero])
     have hZw : sectionForm g x (S.rotGen x) w=0 := by
-      rw [hZv,uniform_section_smul_left,hWV,mul_zero]
+      rw [hZv,sectionForm_smul_left,hWV,mul_zero]
     exact hg.subsonic_perp_twist x hqt hZ0 w hwT hZw
   have hlim := le_of_tendsto_of_tendsto
     ((uniform_section_tendsto hg hq hQt hkt hWt).pow 2)
-    ((tendsto_const_nhds.mul hΓt).mul (uniform_section_tendsto hg hq hQt hWt hWt)) hineq
+    (((tendsto_const_nhds : Tendsto (fun _ : ℝ=>1-δ) l (𝓝 (1-δ))).mul hΓt).mul
+      (uniform_section_tendsto hg hq hQt hWt hWt)) hineq
   by_cases hk0 : k q=0
   · have hδle := uniform_margin_le_one hg
     rw [hk0]

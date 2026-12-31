@@ -35,15 +35,19 @@ lemma uniform_half_trivial_jet_local (S : HorizonShell4) {q : E4} (hq : q∈S.U_
   have hA : ContDiffAt ℝ ∞ A q := (contDiffAt_id.add hs).const_smul _
   have hφD : HasFDerivAt φ (fderiv ℝ φ q) q := (hs.differentiableAt (by simp)).hasFDerivAt
   have hd := ((hasFDerivAt_id q).add hφD).const_smul (1/2:ℝ)
-  have hder : HasFDerivAt A (ContinuousLinearMap.id ℝ E4) q := by
-    convert hd using 1
+  have hD' : fderiv ℝ φ q=ContinuousLinearMap.id ℝ E4 := hD
+  have hlin : (1/2:ℝ) • (ContinuousLinearMap.id ℝ E4+fderiv ℝ φ q)=
+      ContinuousLinearMap.id ℝ E4 := by
+    rw [hD']
     ext v i
-    rw [hD]
-    simp only [ContinuousLinearMap.smul_apply,ContinuousLinearMap.add_apply,ContinuousLinearMap.id_apply,
+    simp only [_root_.smul_apply,_root_.add_apply,ContinuousLinearMap.id_apply,
       Pi.smul_apply,Pi.add_apply,smul_eq_mul]
     ring
+  have hder : HasFDerivAt A (ContinuousLinearMap.id ℝ E4) q := by
+    rw [hlin] at hd
+    exact hd
   let e := hA.toOpenPartialHomeomorph A (f':=ContinuousLinearEquiv.refl ℝ E4) hder (by simp)
-  have hqE : q∈e.source := hA.mem_toOpenPartialHomeomorph_source A hder (by simp)
+  have hqE : q∈e.source := hA.mem_toOpenPartialHomeomorph_source (f':=ContinuousLinearEquiv.refl ℝ E4) hder (by simp)
   have hφqE : φ q∈e.source := by
     change S.rotFlow Real.pi q ∈ e.source
     rw [hfix]
@@ -60,7 +64,7 @@ theorem uniform_half_no_identity_jet (S : HorizonShell4) {q : E4}
     (hq : q∈S.crossSection) (hfix : S.rotFlow Real.pi q=q)
     (hD : fderiv ℝ (S.rotFlow Real.pi) q=ContinuousLinearMap.id ℝ E4) : False := by
   let X := S.crossSection
-  letI : ConnectedSpace X := isConnected_iff_connectedSpace.mp S.connected_section
+  let : ConnectedSpace X := isConnected_iff_connectedSpace.mp S.connected_section
   let φ := S.rotFlow Real.pi
   let J := fderiv ℝ φ
   let F : Set X := {x | φ x.val=x.val ∧ J x.val=ContinuousLinearMap.id ℝ E4}
@@ -68,7 +72,7 @@ theorem uniform_half_no_identity_jet (S : HorizonShell4) {q : E4}
   have hφcont : Continuous (fun x : X=>φ x.val) :=
     (hs.continuousOn.mono (show X⊆S.U_shell from fun _ h=>h.1)).domRestrict
   have hJcont : Continuous (fun x : X=>J x.val) :=
-    (((hs.fderiv_of_isOpen S.isOpen_shell (by simp)).continuousOn).mono
+    (((hs.fderiv_of_isOpen (m:=∞) S.isOpen_shell (by simp)).continuousOn).mono
       (show X⊆S.U_shell from fun _ h=>h.1)).domRestrict
   have hclosed : IsClosed F := (isClosed_eq hφcont continuous_subtype_val).inter
     (isClosed_eq hJcont continuous_const)

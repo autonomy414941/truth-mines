@@ -83,10 +83,11 @@ theorem horizon_subsonic_uniform_bound {S : HorizonShell4} {Ω δ : ℝ} {g : Me
     have hq : p.1∈S.U_shell := hp.1.1
     have hG := (S.gradR_contDiffOn.continuousOn.continuousAt (S.isOpen_shell.mem_nhds hq)).comp
       continuous_fst.continuousAt
-    have h := hG.continuousWithinAt
+    have h : Tendsto (fun x : E4×E4=>S.gradR x.1) (𝓝[K] p) (𝓝 (S.gradR p.1)) :=
+      hG.tendsto.mono_left nhdsWithin_le_nhds
     change Tendsto D (𝓝[K] p) (𝓝 (D p))
     unfold D dot4
-    apply tendsto_finset_sum
+    apply tendsto_finsetSum
     intro i _
     exact ((continuous_apply i).continuousAt.tendsto.comp h).mul
       (((continuous_apply i).continuousAt.tendsto.comp continuous_snd.continuousAt.tendsto).mono_left nhdsWithin_le_nhds)
@@ -153,11 +154,11 @@ theorem horizon_subsonic_uniform_bound {S : HorizonShell4} {Ω δ : ℝ} {g : Me
     C*(sectionForm g q (S.rotGen q) v)^2 at hh
   have hsmulR (u : E4) : sectionForm g q u v=c*sectionForm g q u w := by
     unfold v
-    rw [uniform_section_symm hg hq u (c • w),uniform_section_smul_left,uniform_section_symm hg hq w u]
+    rw [uniform_section_symm hg hq u (c • w),sectionForm_smul_left,uniform_section_symm hg hq w u]
   have hww : sectionForm g q v v=c^2*sectionForm g q w w := by
     rw [hsmulR v]
     unfold v
-    rw [uniform_section_smul_left]
+    rw [sectionForm_smul_left]
     ring
   rw [hsmulR (k q),hww,hsmulR (S.rotGen q)] at hh
   have hscaled : c^2 * (sectionForm g q (k q) w)^2 ≤
