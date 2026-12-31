@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CriticalFourierDisk.Aperture
+public import TruthMines.Results.CramerWold.Smoothing
 
 /-!
 # Passing the squared norm bound through compact averages
@@ -17,10 +18,8 @@ namespace TruthMines.CriticalFourierDisk
 
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 open Finset
 
 variable {d : ℕ} {R B : ℝ} {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]

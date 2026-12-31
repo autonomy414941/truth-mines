@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.WeightedFourier.Band
+public import TruthMines.Core.Analysis.GeometricBand
+public import TruthMines.Results.WeightedFourier.Stopping
 
 /-!
 # Choosing a dyadic window at each transport scale

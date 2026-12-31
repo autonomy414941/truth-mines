@@ -10,6 +10,7 @@ public import TruthMines.Results.WeightedFourier.Frequencies
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_sum size total total_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
