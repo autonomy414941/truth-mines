@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Lexicographic
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Statements for failure of lexicographic multiplicativity in the graph spectrum
 
-Declares `lex`, `contexts`, `ctx`, `base`, and the headline theorems
+Declares `contexts`, `ctx`, `base`, and the headline theorems
 `Claim.strict_blowup` and `Claim.roberson`, answering Roberson's question
 (Fritz, arXiv:1901.01090, Problem 6.10).
 -/
@@ -17,16 +17,6 @@ open scoped Classical
 open TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace TruthMines.Results.LexicographicSpectrum
-
-def lex (G H : Graph) : Graph where
-  V := G.V × H.V
-  D := {
-    Adj := fun x y => G.D.Adj x.1 y.1 ∨ (x.1 = y.1 ∧ H.D.Adj x.2 y.2)
-    symm := ⟨fun _ _ h => h.imp SimpleGraph.Adj.symm (fun p => ⟨p.1.symm, p.2.symm⟩)⟩
-    loopless := ⟨by
-      rintro x (h|⟨_,h⟩)
-      · exact h.ne rfl
-      · exact h.ne rfl⟩ }
 
 def contexts : Fin 18 → Fin 9 × Fin 9 :=
   ![(0,1), (0,4), (0,2), (0,6), (1,4), (1,7),

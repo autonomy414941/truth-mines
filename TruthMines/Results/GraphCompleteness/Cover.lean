@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 public import TruthMines.Core.Combinatorics.GraphSpectrum.Estimates
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

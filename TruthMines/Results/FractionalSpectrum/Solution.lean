@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.FractionalSpectrum.Statement
 import TruthMines.Results.FractionalSpectrum.Barrier
-import TruthMines.Results.LexicographicSpectrum.Catalyst
+import TruthMines.Core.Combinatorics.GraphSpectrum.Catalyst
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -24,8 +24,8 @@ open Finset Matrix
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
-open TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.LexicographicSpectrum
-open TruthMines.Results.LexicographicSpectrum.FiniteGraphs
+open TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Core.Algebra.SemiringSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum.FiniteGraphs
 
 private theorem reverse_map (d : ℕ) : (target d).Maps (source d) := by
   let e : Fin d × Fin 2 ≃ Token d := Fintype.equivOfCardEq (by simp [Nat.mul_comm])

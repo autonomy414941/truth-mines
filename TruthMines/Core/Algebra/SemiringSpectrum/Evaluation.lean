@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.Maximal
+public import TruthMines.Core.Algebra.SemiringSpectrum.Maximal
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -9,7 +9,7 @@ import Mathlib.Tactic.Ring
 @[expose] public noncomputable section
 
 open scoped Classical
-namespace TruthMines.Results.LexicographicSpectrum.Separation
+namespace TruthMines.Core.Algebra.SemiringSpectrum.Separation
 
 /-!
 ## Real evaluation of a total extension
@@ -111,4 +111,4 @@ theorem bracket (x : S) (n : ℕ) : ∃ k : ℕ, r k (n*x) ∧ r (n*x) ((k+1 : �
     exact (s.total _ _).resolve_right (fun g => (Nat.find_min e (show k-1 < k by omega)) g)
 
 end Scale
-end TruthMines.Results.LexicographicSpectrum.Separation
+end TruthMines.Core.Algebra.SemiringSpectrum.Separation

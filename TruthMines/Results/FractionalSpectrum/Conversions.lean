@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FractionalSpectrum.Stars
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Contexts
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 import Mathlib.Algebra.Order.Field.Power
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.Pentagon
-public import TruthMines.Results.LexicographicSpectrum.Contexts
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Lexicographic
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.BigOperators
@@ -16,7 +16,7 @@ Edges in all graphs stand for distinguishability.
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open Finset TruthMines.Core.Combinatorics.GraphSpectrum
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 

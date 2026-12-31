@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.GraphOrder
+public import TruthMines.Core.Combinatorics.GraphSpectrum.FiniteOrder
 import Mathlib.Tactic.Ring
 
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Core.Combinatorics.GraphSpectrum
-namespace TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Algebra.SemiringSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 /-!
 ## Removing auxiliary graphs
@@ -104,4 +104,4 @@ theorem witness {G H : Graph} (g : G.Small) (h : H.Small) (hn : Nonempty H.V)
   exact le
 
 end FiniteGraphs
-end TruthMines.Results.LexicographicSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

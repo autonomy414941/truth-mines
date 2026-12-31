@@ -1,13 +1,15 @@
 module
 
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
-public import TruthMines.Results.LexicographicSpectrum.Separate
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Basic
+public import Mathlib.Algebra.Ring.Basic
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Logic.Equiv.Prod
+import Mathlib.Logic.Equiv.Sum
 
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Core.Combinatorics.GraphSpectrum
-namespace TruthMines.Results.LexicographicSpectrum
+namespace TruthMines.Core.Combinatorics.GraphSpectrum
 
 /-!
 ## The semiring of homomorphism classes
@@ -172,4 +174,4 @@ instance : CommSemiring Q where
 theorem cl_nat (n : ℕ) : cl _ (Graph.small_clique n) = (n : Q) := rfl
 
 end FiniteGraphs
-end TruthMines.Results.LexicographicSpectrum
+end TruthMines.Core.Combinatorics.GraphSpectrum

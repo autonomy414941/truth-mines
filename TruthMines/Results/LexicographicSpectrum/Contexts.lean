@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Statement
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 
@@ -21,9 +20,6 @@ open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 open Finset
-
-theorem small_lex {G H : Graph} (g : G.Small) (h : H.Small) : (lex G H).Small :=
-  g.prod h
 
 def ray : Fin 18 → Fin 4 → ℤ :=
   ![![0,0,0,1], ![0,0,1,0], ![1,1,0,0], ![1,-1,0,0],

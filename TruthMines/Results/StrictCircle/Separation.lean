@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.StrictCircle.Barrier
-public import TruthMines.Results.LexicographicSpectrum.Catalyst
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Catalyst
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -17,7 +17,7 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.GraphSpectrum Filter Topology
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Results.LexicographicSpectrum TruthMines.Results.LexicographicSpectrum.FiniteGraphs
+open TruthMines.Core.Algebra.SemiringSpectrum TruthMines.Core.Combinatorics.GraphSpectrum.FiniteGraphs
 
 private theorem scale_value {G : Graph} (g : G.Small) (k : ℕ)
     {φ : Q → ℝ} {f : Graph → ℝ} (hf : Spectral Graph.Small f)
