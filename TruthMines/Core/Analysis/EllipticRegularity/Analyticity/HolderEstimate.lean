@@ -129,9 +129,9 @@ theorem sum {ι : Type*} (s : Finset ι) {v : ι → E → F} {b : ι → ℝ}
     simp only [Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self _ _)).add (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
 
+omit [NormedSpace ℝ E] in
 /-- A multilinear field applied to several Hölder fields. The factor counts
 one variation of the coefficient field and one variation of each argument. -/
-omit [NormedSpace ℝ E] in
 theorem evalMulti {k : ℕ} {A : E → F [×k]→L[ℝ] G} {v : Fin k → E → F}
     {B : ℝ} {b : Fin k→ℝ} (hA : HBound A B) (hv : ∀ i, HBound (v i) (b i)) :
     HBound (fun x => A x (fun i => v i x)) (((k:ℝ)+1)*B*(∏ i,b i)) := by
@@ -183,7 +183,6 @@ theorem evalMulti {k : ℕ} {A : E → F [×k]→L[ℝ] G} {v : Fin k → E → 
     exact (norm_add_le _ _).trans ((add_le_add hα hβ).trans_eq (by dsimp [d]; ring))
 
 /-- Convert the pointwise bound into Mathlib's actual Hölder predicate. -/
-omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem holderWith (hf : HBound f C) : HolderWith ⟨C,hf.1⟩ halfHolder f := by
   apply (holderWith_iff_differenceQuotient_le _ _ _).2
   intro z
@@ -194,7 +193,10 @@ theorem holderWith (hf : HBound f C) : HolderWith ⟨C,hf.1⟩ halfHolder f := b
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 theorem ofHolder (hC : 0≤C) (hs : ∀x, ‖f x‖≤C) (hh : HolderWith ⟨C,hC⟩ halfHolder f) : HBound f C :=
-  ⟨hC,hs,fun x y => by simpa only [dist_eq_norm,NNReal.coe_mk] using hh.dist_le x y⟩
+  ⟨hC,hs,fun x y => by
+    have h := hh.dist_le x y
+    change dist (f x) (f y) ≤ C * dist x y ^ (halfHolder:ℝ) at h
+    simpa only [dist_eq_norm] using h⟩
 
 end HBound
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
