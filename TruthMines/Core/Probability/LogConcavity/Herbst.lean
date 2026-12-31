@@ -75,7 +75,6 @@ private theorem herbst_cgf_differential {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < 
   have hdt : HasDerivAt (fun s : ℝ ↦ t * s) t 1 := by
     simpa only [mul_one, id_eq] using (hasDerivAt_id (1 : ℝ)).const_mul t
   have hdc := HasDerivAt.comp_of_eq (x := (1 : ℝ)) hd hdt (by simp)
-  simp only [Function.comp_apply] at hdc
   have hder : deriv (cgf g μ) 1 = deriv (cgf f μ) t * t := by
     rw [hcgf]
     exact hdc.deriv
@@ -105,7 +104,8 @@ private theorem herbst_cgf_positive {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
       trivial
     have h := (analyticAt_cgf hInt).differentiableAt.hasDerivAt
     have hh := (((hasDerivAt_id s).const_mul c).sub (h.div (hasDerivAt_id s) hs.ne'))
-    simpa only [id_eq, mul_one] using hh
+    simp only [id_eq, mul_one] at hh
+    exact hh.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)
   have hm : MonotoneOn F (Ioi 0) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ioi _)
     · exact fun s hs ↦ (hder s hs).continuousAt.continuousWithinAt
@@ -121,7 +121,7 @@ private theorem herbst_cgf_positive {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
   have hlin := cgf_linear_limit hExp
   have hzero : Tendsto (fun s : ℝ ↦ c * s) (𝓝[>] 0) (𝓝 0) := by
     have hh : Continuous (fun s : ℝ ↦ c * s) := continuous_const.mul continuous_id
-    simpa only [mul_zero] using hh.continuousAt.tendsto.mono_left
+    simpa only [mul_zero] using (hh.continuousAt (x := (0 : ℝ))).tendsto.mono_left
       (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
   have hlim : Tendsto F (𝓝[>] 0) (𝓝 (-(∫ x, f x ∂μ))) := by
     simpa only [zero_sub] using hzero.sub hlin
@@ -207,10 +207,11 @@ theorem herbst_subgaussian {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
     have hm : mgf (fun x ↦ f x - a) μ t = Real.exp (-(t * a)) * mgf f μ t := by
       simp_rw [mgf, hexp, integral_const_mul]
     change mgf (fun x ↦ f x - a) μ t ≤ Real.exp ((_ : ℝ≥0) * t ^ 2 / 2)
-    rw [hm, ← Real.exp_log hmgf, ← Real.exp_add]
+    rw [hm, ← Real.exp_log hmgf, ← Real.exp_add, ← sub_eq_neg_add]
     apply Real.exp_le_exp.mpr
     change cgf f μ t - t * a ≤ (↑(((M : ℝ) ^ 2 / ρ).toNNReal) : ℝ) * t ^ 2 / 2
     rw [Real.coe_toNNReal _ (by positivity)]
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
 
 end TruthMines.Core.Probability.LogConcavity

@@ -3,7 +3,10 @@
 This directory formalizes the finite-dimensional Prékopa–Leindler integral
 inequality and the constant-positive-curvature case of the Brascamp–Lieb
 variance inequality, together with the uniform-curvature logarithmic Sobolev
-inequality and Herbst concentration.
+inequality (compactly supported C² square tests and exponential tests
+with bounded Lipschitz derivative of the log-observable) and Herbst
+concentration for differentiable observables with bounded Lipschitz
+derivative.
 
 ## Mathematical scope
 
@@ -63,8 +66,9 @@ inequality and Herbst concentration.
       \int e^f\|Df\|^2\,d\mu.
   $$
   The potential is continuous, strongly convex with positive constant
-  $\rho$, and differentiable at zero. The exponential observable is
-  differentiable with globally bounded, Lipschitz derivative. All needed
+  $\rho$, and differentiable at zero. The log-observable $f$ is
+  differentiable with globally bounded, Lipschitz derivative; the derivative
+  of $e^f$ need not be bounded. All needed
   moments of its exponential tilts follow from quadratic coercivity.
   Logarithmic regularization of a compactly supported $C^2$ function
   gives the standard square-test form `logSobolev_normalized`:
@@ -81,7 +85,7 @@ inequality and Herbst concentration.
   the actual Gibbs law; when $\|Df\|\le M$ its variance proxy is
   $M^2/\rho$. All real exponential moments are part of the conclusion.
   Mathlib's existing subgaussian tail lemmas apply directly. The
-  regularity of the exponential observable is as above, not a claim
+  regularity of $f$ is as above, not a claim
   for every measurable or Lipschitz observable.
 
 The variance inequality above is the fixed positive-definite stiffness version;
@@ -109,7 +113,9 @@ integrable functions, not the full arbitrary-measurable form.
   (1.1) (Prékopa–Leindler), (1.6) (uniform-curvature variance),
   §2, Proposition 2.1 and its interpolation argument (2.1–2.4);
   §3, Proposition 3.1 and (3.1–3.3) (logarithmic Sobolev),
-  and (1.7). The constant-curvature variance proof uses symmetric
+  and (1.7); §4, Corollary 4.1 ($p=2$), for Herbst. The preceding
+  calculation in §3 gives $1/(2\rho)$ in the exponential form (the final
+  display omits the curvature denominator). The constant-curvature variance proof uses symmetric
   tilts, while the logarithmic Sobolev proof uses asymmetric tilts;
   both employ the elementary quadratic remainder bound.
 
@@ -144,6 +150,13 @@ integrable functions, not the full arbitrary-measurable form.
   directory's finite-dimensional logarithmic Sobolev and Herbst
   arguments use neither the external sources nor their axioms. This chapter instead proves the fixed-metric result directly
   by the integral inequality and cumulant limit without those axioms.
+* [YuanheZ/lean-stat-learning-theory](https://github.com/YuanheZ/lean-stat-learning-theory)
+  (Apache-2.0) lists Gaussian and Bernoulli log-Sobolev results and
+  Gaussian Lipschitz concentration, including `gaussian_logSobolev_W12_pi`
+  and `gaussian_lipschitz_concentration`. Its README was checked on
+  2026-12-31, not independently rebuilt. Those Gaussian/discrete laws
+  differ from the general strongly convex potential here; no external
+  code or dependency is used.
 * Mathlib's `Measure.tilted` is used directly by the normalized headline
   theorems, including its probability normalization theorem. No alternate
   normalized tilt definition is introduced. The intermediate

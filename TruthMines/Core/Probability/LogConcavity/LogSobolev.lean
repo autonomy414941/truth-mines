@@ -265,8 +265,10 @@ theorem logSobolev_cgf {V f : E → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
     exact mul_le_mul_of_nonneg_left (sub_le_sub_right h _) (inv_nonneg.mpr hη.le)
   exact le_of_tendsto_of_tendsto hdF.tendsto_slope_zero_right hdR.tendsto_slope_zero_right hi
 
-/-- The standard functional entropy of a nonnegative function with respect
-to a probability measure (with the convention `log 0 = 0`). -/
+/-- Real-valued functional entropy on the domain of nonnegative functions
+`F` with both `F` and `F * log F` integrable under a probability measure.
+Uses the convention `log 0 = 0`. This is not extended-valued entropy:
+outside that domain Bochner integrals need not have an entropy meaning. -/
 def functionalEntropy (μ : Measure E) (F : E → ℝ) : ℝ :=
   (∫ x, F x * Real.log (F x) ∂μ) -
     (∫ x, F x ∂μ) * Real.log (∫ x, F x ∂μ)
@@ -344,22 +346,22 @@ private theorem compact_continuous_bound {F : Type*} [NormedAddCommGroup F] {g :
   obtain ⟨M, hM⟩ := hs.exists_bound_of_continuous hg
   exact ⟨M.toNNReal, fun x ↦ (hM x).trans (Real.le_coe_toNNReal M)⟩
 
+private theorem compact_C1_derivative_bound {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {g : X → Y} (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) :
+    ∃ M : ℝ≥0, ∀ x, ‖fderiv ℝ g x‖ ≤ (M : ℝ) :=
+  compact_continuous_bound (contDiff_one_iff_fderiv.mp hg).2 (HasCompactSupport.fderiv ℝ hs)
+
 private theorem compact_test_first_bound {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {g : X → ℝ} (hg : ContDiff ℝ 2 g) (hs : HasCompactSupport g) :
-    ∃ M : ℝ≥0, ∀ x, ‖fderiv ℝ g x‖ ≤ (M : ℝ) := by
-  have hc : ContDiff ℝ (1 + 1) g := hg
-  have h1 : ContDiff ℝ 1 (fderiv ℝ g) := (contDiff_succ_iff_fderiv.mp hc).2.2
-  exact compact_continuous_bound h1.continuous (HasCompactSupport.fderiv ℝ hs)
+    ∃ M : ℝ≥0, ∀ x, ‖fderiv ℝ g x‖ ≤ (M : ℝ) :=
+  compact_C1_derivative_bound (hg.of_le (by norm_num)) hs
 
 private theorem compact_test_second_bound {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {g : X → ℝ} (hg : ContDiff ℝ 2 g) (hs : HasCompactSupport g) :
     ∃ K : ℝ≥0, ∀ x, ‖fderiv ℝ (fderiv ℝ g) x‖ ≤ (K : ℝ) := by
   have hc : ContDiff ℝ (1 + 1) g := hg
-  have h1 : ContDiff ℝ 1 (fderiv ℝ g) := (contDiff_succ_iff_fderiv.mp hc).2.2
-  have h2 : Continuous (fderiv ℝ (fderiv ℝ g)) := (contDiff_one_iff_fderiv.mp h1).2
-  have hs1 : HasCompactSupport (fderiv ℝ g) := HasCompactSupport.fderiv ℝ hs
-  have hs2 : HasCompactSupport (fderiv ℝ (fderiv ℝ g)) := HasCompactSupport.fderiv ℝ hs1
-  exact compact_continuous_bound h2 hs2
+  exact compact_C1_derivative_bound (contDiff_succ_iff_fderiv.mp hc).2.2 (HasCompactSupport.fderiv ℝ hs)
 
 private theorem lipschitz_of_norm_fderiv_bound {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
