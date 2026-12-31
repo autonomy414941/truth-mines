@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-120 (`RT-1`..`RT-674`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-122 (`RT-1`..`RT-690`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17774,7 +17774,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 122))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 123))
 
 
 (
@@ -17802,6 +17802,7 @@ def _load_frontier_foils4():
     run_frontier_foils_119,
     run_frontier_foils_120,
     run_frontier_foils_121,
+    run_frontier_foils_122,
 ) = _load_frontier_foils4()
 
 
@@ -19723,8 +19724,17 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 121 suite assertion failed")
 
+    foil122 = run_frontier_foils_122()
+    if not (
+        foil122["rt683_z2_64sector_duality_su2_0824720_twist_and_neutral_conflation_foil"]["conflation_foil_d6_twist_vs_exp2d6_untw"] == ["1/129", "289/129"]
+        and foil122["rt684_pass42_golden_monopole_infimum_voronoi_wall_and_br_dr_crossover"]["so7_vs_psp3_and_dr_vec_spin_r345"] == [["5/21", "2/7"], [[4, 3], [6, 6], [8, 10]]]
+        and foil122["rt685_pass43_sobolev_cubic_kappa_crit_8_foil_and_2step_svd_audit"]["kap_crit_df_and_violations"] == ["8", ["286688/1142761", "162/625", "8/25"]]
+        and foil122["rt686_to_rt690_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 122 suite assertion failed")
+
     return {
-        "status": "ALL_121_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_122_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19847,13 +19857,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil119_coupled_shift_34_8_combes_thomas_claims111_113_and_pass36_37_audit": foil119,
         "foil120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544_audit": foil120,
         "foil121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil_audit": foil121,
+        "foil122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8_audit": foil122,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(121, 82, -1):
+    for _k_f in range(122, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True

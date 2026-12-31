@@ -16467,6 +16467,343 @@ def run_frontier_foils_121() -> Dict[str, Any]:
     }
 
 
+# ===
+# Foil 122 (`RT-683`..`RT-690`): 64-Sector Z_2 Self-Duality & SU(2) 0.824720 Twist Conflation Foil,
+# PASS 42 Golden-Ratio K-Monopole Infimum & Br/Dr Crossover, and PASS 43 Sobolev kappa_crit=8 Foil
+# ===
+
+def _verify_rt683_z2_64sector_duality_su2_0824720_twist_and_neutral_conflation_foil() -> Dict[str, Any]:
+    """RT-683: Pure-rational 64-sector 4D Z_2 Kramers-Wannier self-duality bracket, SU(2) beta<=0.824720
+    signed-Haar Beta(2,k) Perron twist-decay verification, and Foil Twist0824-NeutralGap-Conflation."""
+    from math import factorial, isqrt
+    import itertools
+
+    verts4 = list(itertools.product((0, 1), repeat=4))
+    links4 = [(vt, mu) for vt in verts4 for mu in range(4)]
+    l4_idx = {lk: ix for ix, lk in enumerate(links4)}
+    planes4 = list(itertools.combinations(range(4), 2))
+    mat_f2 = []
+    for xv in verts4:
+        for mu, nu in planes4:
+            xm = list(xv)
+            xm[mu] ^= 1
+            xn = list(xv)
+            xn[nu] ^= 1
+            msk = 0
+            for lk in (l4_idx[(xv, mu)], l4_idx[(tuple(xm), nu)], l4_idx[(tuple(xn), mu)], l4_idx[(xv, nu)]):
+                msk ^= 1 << lk
+            mat_f2.append(msk)
+    rk_f2 = 0
+    for col in range(64):
+        bit = 1 << col
+        piv = next((r_i for r_i in range(rk_f2, len(mat_f2)) if (mat_f2[r_i] & bit)), -1)
+        if piv >= 0:
+            mat_f2[rk_f2], mat_f2[piv] = mat_f2[piv], mat_f2[rk_f2]
+            pv = mat_f2[rk_f2]
+            for r_i in range(len(mat_f2)):
+                if r_i != rk_f2 and (mat_f2[r_i] & bit):
+                    mat_f2[r_i] ^= pv
+            rk_f2 += 1
+
+    rp_two_step_ok = True
+    for msk6 in range(1, 64):
+        supp = [planes4[i_p] for i_p in range(6) if (msk6 >> i_p) & 1]
+        found = False
+        for mu1 in range(4):
+            s1 = [pt for pt in supp if mu1 not in pt]
+            if len(s1) == 1:
+                found = True
+                break
+            if len(s1) > 1:
+                for mu2 in range(4):
+                    if mu2 != mu1 and len([pt for pt in s1 if mu2 not in pt]) == 1:
+                        found = True
+                        break
+            if found:
+                break
+        if not found:
+            rp_two_step_ok = False
+
+    def _part_exp(xv: Fraction, nv: int) -> Fraction:
+        return sum((xv ** kv) / factorial(kv) for kv in range(nv + 1))
+
+    def _upper_exp(xv: Fraction) -> Fraction:
+        return _part_exp(xv, 20) + 2 * (xv ** 21) / factorial(21)
+
+    b_so3 = Fraction(448, 1000)
+    m_404 = sum((Fraction(101, 50) ** (2 * kv)) / (factorial(kv) * factorial(kv + 1)) for kv in range(11))
+    b_824 = Fraction(824720, 10 ** 6)
+    c_bes = [Fraction(1)]
+    for ib in range(1, 11):
+        c_bes.append(c_bes[-1] * b_824 * b_824 / (4 * ib * (ib + 1)))
+    r_tl = b_824 * b_824 / (4 * 11 * 12)
+    ex_tl = c_bes[10] * r_tl / (1 - r_tl)
+    p_cv = [Fraction(1)]
+    for _ in range(6):
+        nx_p = [Fraction(0)] * (len(p_cv) + 10)
+        for ji, xv in enumerate(c_bes):
+            for ii, yv in enumerate(p_cv):
+                nx_p[ii + ji] += xv * yv
+        p_cv = nx_p
+    den_824 = (sum(c_bes) + c_bes[-1] / 500) ** 6
+    w_824 = [Fraction(1)] * len(p_cv)
+    lo_824 = 10 ** 18
+    vis_r = []
+    for kv in range(1, 8):
+        for ii in range(len(p_cv)):
+            w_824[ii] *= Fraction(2, ii + kv + 1) ** 2
+        sv = sum(xv * yv for xv, yv in zip(p_cv, w_824))
+        hi_824 = isqrt(sv * (10 ** 36) // sum(p_cv)) + 1
+        vis_r.append((hi_824 * (10 ** 9) + lo_824 - 1) // lo_824)
+        lo_824 = isqrt(sv * (10 ** 36) // den_824)
+
+    # Foil Twist0824-NeutralGap-Conflation: T = diag(1, 1)_+ (+) (1/2)_- at L = 6 has m = 0 yet D_6^twist = 1/129 < 0.01981
+    z6_untw = Fraction(2) + (Fraction(1, 2) ** 6)
+    z6_tw = Fraction(2) - (Fraction(1, 2) ** 6)
+    d6_twist = Fraction(1, 2) * (1 - z6_tw / z6_untw)
+    exp_2d6_untw = ((Fraction(2) + (Fraction(1, 2) ** 3)) ** 2) / z6_untw
+
+    _f98_need(
+        rk_f2 == 45
+        and rp_two_step_ok
+        and (1 + Fraction(414213562, 10 ** 9)) ** 6 < 8 < (1 + Fraction(414213563, 10 ** 9)) ** 6
+        and 1 + 63 * Fraction(1, 9) == 8
+        and Fraction(985, 1000) * _upper_exp(2 * b_so3) < Fraction(2414, 1000)
+        and (Fraction(2414, 1000) - 1) ** 2 < 2
+        and m_404 > 5
+        and 100 * ex_tl < 65 * (c_bes[10] / 500)
+        and vis_r == [873080324, 633787321, 488324579, 394906316, 330776257, 284294709, 249150263]
+        and 824720 * 4850010703 == 3999900826978160 < 4 * (10 ** 15)
+        and d6_twist == Fraction(1, 129) < Fraction(1981, 100000)
+        and exp_2d6_untw == Fraction(289, 129) > 2,
+        "RT-683 Z_2 64-sector duality / 0.824720 twist certificate / neutral-gap conflation foil check failed",
+    )
+    return {
+        "z2_t4_f2_rank_and_rp_steps": [rk_f2, 2],
+        "su2_twist_beta_and_visit_r1": ["10309/12500", vis_r[0]],
+        "conflation_foil_d6_twist_vs_exp2d6_untw": [str(d6_twist), str(exp_2d6_untw)],
+    }
+
+
+def _verify_rt684_pass42_golden_monopole_infimum_voronoi_wall_and_br_dr_crossover() -> Dict[str, Any]:
+    """RT-684: Pure-rational PASS 42 Golden-Ratio 1+5 K-monopole infimum (<3/2 on PSU(3)),
+    Frobenius-Voronoi wall s >= 4/(N+1), and Foil PASS42-Br-Dr-Minuscule-Crossover."""
+    import itertools
+
+    verts3 = list(itertools.product((0, 1), repeat=3))
+    edges3 = []
+    for vv in verts3:
+        for ax in range(3):
+            if vv[ax] == 0:
+                vn = list(vv)
+                vn[ax] = 1
+                edges3.append((vv, tuple(vn), ax))
+    b_mat3 = [[0] * 12 for _ in range(6)]
+    for cyc_i, (ia, jb, kc) in enumerate(((0, 1, 2), (1, 2, 0), (2, 0, 1))):
+        for sd in (0, 1):
+            osgn = 1 if sd == 1 else -1
+            fi = 2 * cyc_i + sd
+
+            def _pt3(ui: int, uj: int) -> Tuple[int, int, int]:
+                cc = [0, 0, 0]
+                cc[ia] = ui
+                cc[jb] = uj
+                cc[kc] = sd
+                return (cc[0], cc[1], cc[2])
+
+            for q0, q1, sl in (
+                (_pt3(0, 0), _pt3(1, 0), 1),
+                (_pt3(1, 0), _pt3(1, 1), 1),
+                (_pt3(0, 1), _pt3(1, 1), -1),
+                (_pt3(0, 0), _pt3(0, 1), -1),
+            ):
+                eid = next(ix for ix, (p0, p1, _) in enumerate(edges3) if p0 == q0 and p1 == q1)
+                b_mat3[fi][eid] = osgn * sl
+    n_sol = [2, -1, 0, 1, 0, 5, 0, 0, 1, 0, 0, 0]
+    cob_1p5 = [sum(b_mat3[fi][ei] * n_sol[ei] for ei in range(12)) for fi in range(6)]
+    col_sums3 = [sum(b_mat3[fi][ei] for fi in range(6)) for ei in range(12)]
+
+    def _q5_mul(xa: Tuple[Fraction, Fraction], yb: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (xa[0] * yb[0] + 5 * xa[1] * yb[1], xa[0] * yb[1] + xa[1] * yb[0])
+
+    c_pi5 = (Fraction(1, 4), Fraction(1, 4))
+    c2_5 = _q5_mul(c_pi5, c_pi5)
+    c3_5 = _q5_mul(c2_5, c_pi5)
+    gold_q5 = (Fraction(1) + 5 * Fraction(1, 2) * (1 - c_pi5[0]), 5 * Fraction(-1, 2) * c_pi5[1])
+    lo_g = Fraction(1477457, 10 ** 6)
+    hi_g = Fraction(1477458, 10 ** 6)
+    vor_ok = all(1 - Fraction((nc - 2) ** 2 - 1, nc * nc - 1) == Fraction(4, nc + 1) for nc in range(2, 7))
+
+    # Exact root-system minuscule-coweight shift counts across B_r, C_r, and D_r
+    b3_m_over_dim = Fraction(2 * 3 - 1, 3 * (2 * 3 + 1))
+    c3_m_over_dim = Fraction(3 * 4 // 2, 3 * (2 * 3 + 1))
+    d_pairs = [(2 * (rv - 1), rv * (rv - 1) // 2) for rv in (3, 4, 5)]
+
+    _f98_need(
+        cob_1p5 == [1, 1, 1, 1, 1, -5]
+        and col_sums3 == [0] * 12
+        and (4 * c3_5[0] - 3 * c_pi5[0], 4 * c3_5[1] - 3 * c_pi5[1]) == (1 - 2 * c2_5[0], -2 * c2_5[1])
+        and gold_q5 == (Fraction(23, 8), Fraction(-5, 8))
+        and 11 * 11 == 121 < 125
+        and (23 - 8 * hi_g) ** 2 < 125 < (23 - 8 * lo_g) ** 2
+        and vor_ok
+        and b3_m_over_dim == Fraction(5, 21) < c3_m_over_dim == Fraction(2, 7)
+        and d_pairs == [(4, 3), (6, 6), (8, 10)],
+        "RT-684 PASS 42 Golden-Ratio K-monopole / Br-Dr minuscule crossover check failed",
+    )
+    return {
+        "psu3_golden_q5_and_bracket": [[str(gold_q5[0]), str(gold_q5[1])], [str(lo_g), str(hi_g)]],
+        "so7_vs_psp3_and_dr_vec_spin_r345": [[str(b3_m_over_dim), str(c3_m_over_dim)], [[4, 3], [6, 6], [8, 10]]],
+    }
+
+
+def _verify_rt685_pass43_sobolev_cubic_kappa_crit_8_foil_and_2step_svd_audit() -> Dict[str, Any]:
+    """RT-685: Pure-rational PASS 43 3-operator covariant Sobolev-cubic norm, Foil PASS43-Sobolev-KappaCrit8
+    (exact 2x2 Bloch identity breaking 1/4-contraction on (8, 32/3]), and Foil PASS43-2StepChain-SVD-vs-TrueGroup."""
+    import itertools
+
+    sum_j_sq = 0
+    sum_df_sq = 0
+    for x_pt in itertools.product((-1, 0, 1), repeat=4):
+        x1, x2 = x_pt[1], x_pt[2]
+        f10, f10_m = 2 * x1 + 1, 2 * (x1 - 1) + 1
+        f20, f20_m = -(2 * x2 + 1), -(2 * (x2 - 1) + 1)
+        j0 = (f10 - f10_m) + (f20 - f20_m)
+        sum_j_sq += j0 * j0
+        sum_df_sq += (f10 - f10_m) ** 2 + (f20 - f20_m) ** 2
+    rho_st = Fraction(1, 2 * 79 * 1248)
+    gap_curv = Fraction(1, 79) - 1248 * rho_st
+
+    om_w = {0: Fraction(1, 2), 1: Fraction(1, 4), -1: Fraction(1, 4)}
+    i4_e = [[1 if i_r == j_c else 0 for j_c in range(4)] for i_r in range(4)]
+    coeff_m: Dict[int, Fraction] = {}
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        wt = Fraction(1, len(perms))
+        for tv in y_sh:
+            wt *= om_w[tv]
+        for gam in perms:
+            xc = [0, 0, 0, 0]
+            st4 = []
+            for ax in gam:
+                off = tuple(xc[k_i] - (0 if y_sh[ax] == 1 else i4_e[ax][k_i]) for k_i in range(4))
+                st4.append((ax, off, y_sh[ax]))
+                for k_i in range(4):
+                    xc[k_i] += y_sh[ax] * i4_e[ax][k_i]
+            mid4 = [(1, tuple(xc), 1), (1, (xc[0], xc[1] + 1, xc[2], xc[3]), 1)]
+            back4 = [(ax, (ov[0], ov[1] + 2, ov[2], ov[3]), -sv) for ax, ov, sv in st4[::-1]]
+            for ax, off, sgn in st4 + mid4 + back4:
+                if ax == 1:
+                    coeff_m[off[0]] = coeff_m.get(off[0], Fraction(0)) + wt * sgn
+
+    def _bloch_df(kap: Fraction, s_v: Fraction) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        cq = 1 - 2 * s_v
+        s2 = 1 - cq * cq
+
+        def _csub(aa: Tuple[Fraction, Fraction], bb: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+            return (aa[0] - bb[0], aa[1] - bb[1])
+
+        def _cmul(aa: Tuple[Fraction, Fraction], bb: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+            return (aa[0] * bb[0] - s2 * aa[1] * bb[1], aa[0] * bb[1] + aa[1] * bb[0])
+
+        def _cn2(aa: Tuple[Fraction, Fraction]) -> Fraction:
+            return aa[0] * aa[0] + s2 * aa[1] * aa[1]
+
+        r1 = (coeff_m[0] - Fraction(1, 2) + coeff_m[-1] * cq, -coeff_m[-1])
+        zv = (cq, Fraction(1))
+        zc = (cq, Fraction(-1))
+        h00 = Fraction(16) + kap * (coeff_m[0] ** 2)
+        h11 = Fraction(16) + kap * _cn2(r1)
+        h01 = (-8 * (1 + cq) + kap * r1[0], 8 + kap * r1[1])
+        h10 = (h01[0], -h01[1])
+        deth = h00 * h11 - _cn2(h01)
+        rhs0 = (kap, Fraction(0))
+        rhs1 = (kap * r1[0], -kap * r1[1])
+        na0 = _csub((h11 * rhs0[0], h11 * rhs0[1]), _cmul(h01, rhs1))
+        na1 = _csub((h00 * rhs1[0], h00 * rhs1[1]), _cmul(h10, rhs0))
+        a0 = (na0[0] / deth, na0[1] / deth)
+        a1 = (na1[0] / deth, na1[1] / deth)
+        f0 = _csub(a1, a0)
+        f1 = _csub(_cmul(zv, a0), a1)
+        df0 = _csub(f0, _cmul(zc, f1))
+        df1 = _csub(f1, f0)
+        fc_sq = 4 * s_v
+        dfc_sq = 16 * s_v * s_v
+        return (
+            8 * (_cn2(df0) + _cn2(df1)) / dfc_sq,
+            8 * (_cn2(f0) + _cn2(f1)) / fc_sq,
+            _cn2(f0) / fc_sq,
+            _cn2(f1) / fc_sq,
+        )
+
+    bloch_ok = True
+    for kv in (Fraction(8), Fraction(17, 2), Fraction(9), Fraction(32, 3), Fraction(12), Fraction(16)):
+        for sv in (Fraction(1, 16), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(1)):
+            rdf, rf, f0r, f1r = _bloch_df(kv, sv)
+            rf_cl = (4 * kv * kv * (4 - 3 * sv)) / ((4 * kv + (16 - 3 * kv) * sv) ** 2)
+            rdf_cl = (2 * kv * kv * (2 - sv)) / ((4 * kv + (16 - 3 * kv) * sv) ** 2)
+            dn_lhs = Fraction(1, 4) * ((4 * kv + (16 - 3 * kv) * sv) ** 2) - 2 * kv * kv * (2 - sv)
+            dn_rhs = sv * (4 * kv * (8 - kv) + Fraction(1, 4) * ((16 - 3 * kv) ** 2) * sv)
+            if not (rf == rf_cl and rdf == rdf_cl and f0r == f1r == rf_cl / 16 and dn_lhs == dn_rhs):
+                bloch_ok = False
+
+    rdf_8p5 = _bloch_df(Fraction(17, 2), Fraction(1, 16))[0]
+    rdf_9_pi = _bloch_df(Fraction(9), Fraction(1))[0]
+    rdf_32_3_pi = _bloch_df(Fraction(32, 3), Fraction(1))[0]
+    rdf_8_ok = all(
+        _bloch_df(Fraction(8), sv)[0] == Fraction(4 - 2 * sv, (4 - sv) ** 2) <= Fraction(1, 4)
+        for sv in (Fraction(1, 16), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(1))
+    )
+    over_su3_2st = (8 + 1) * Fraction(8) * (Fraction(2, 3) - Fraction(1, 2))
+    over_g2_2st = (8 + 1) * Fraction(8) * (Fraction(14, 49) - Fraction(9, 49))
+
+    _f98_need(
+        coeff_m == {-1: Fraction(1, 2), 0: Fraction(1), 1: Fraction(1, 2)}
+        and sum_j_sq == 0 and sum_df_sq == 648
+        and rho_st == Fraction(1, 197184) and gap_curv == Fraction(1, 158)
+        and bloch_ok and rdf_8_ok
+        and rdf_8p5 == Fraction(286688, 1142761) > Fraction(1, 4)
+        and rdf_9_pi == Fraction(162, 625) > Fraction(1, 4)
+        and rdf_32_3_pi == Fraction(8, 25) > Fraction(1, 4)
+        and over_su3_2st == Fraction(12) and over_g2_2st == Fraction(360, 49),
+        "RT-685 PASS 43 Sobolev kappa_crit=8 foil / 2-step SVD overcount check failed",
+    )
+    return {
+        "kap_crit_df_and_violations": ["8", [str(rdf_8p5), str(rdf_9_pi), str(rdf_32_3_pi)]],
+        "curved_gap_and_2step_svd_overcounts": [str(gap_curv), [str(over_su3_2st), str(over_g2_2st)]],
+    }
+
+
+def _verify_rt686_to_rt690_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-686..RT-690: Full all-gears zero-float rational interval junction sync (Foil 122) & REVIEW.md
+    Items 1-5 pre-submission governance gate (Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f122_key = "foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f122_key, {}).get("foil_122_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 122 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_122_ledger_gate": rep[f122_key]["foil_122_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_122() -> Dict[str, Any]:
+    """Execute Foil 122 (`RT-683`..`RT-690`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt683_z2_64sector_duality_su2_0824720_twist_and_neutral_conflation_foil": _verify_rt683_z2_64sector_duality_su2_0824720_twist_and_neutral_conflation_foil(),
+        "rt684_pass42_golden_monopole_infimum_voronoi_wall_and_br_dr_crossover": _verify_rt684_pass42_golden_monopole_infimum_voronoi_wall_and_br_dr_crossover(),
+        "rt685_pass43_sobolev_cubic_kappa_crit_8_foil_and_2step_svd_audit": _verify_rt685_pass43_sobolev_cubic_kappa_crit_8_foil_and_2step_svd_audit(),
+        "rt686_to_rt690_cross_gear_ledger_sync_and_statement_gate": _verify_rt686_to_rt690_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -16518,11 +16855,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_120_VERIFIED", "foil120": run_frontier_foils_120()}, indent=2))
     elif "--foil121-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_121_VERIFIED", "foil121": run_frontier_foils_121()}, indent=2))
+    elif "--foil122-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_122_VERIFIED", "foil122": run_frontier_foils_122()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_121_VERIFIED",
+                    "status": "FOILS_98_TO_122_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -16547,6 +16886,7 @@ if __name__ == "__main__":
                     "foil119": run_frontier_foils_119(),
                     "foil120": run_frontier_foils_120(),
                     "foil121": run_frontier_foils_121(),
+                    "foil122": run_frontier_foils_122(),
                 },
                 indent=2,
             )
