@@ -122,7 +122,8 @@ private lemma level_change {r s t a : ℝ} (hs : 0 < s) (ht : 0 < t)
   refine (mul_le_of_le_one_right (by positivity : 0 ≤ a/(1+a)) ((min_le_left ..).trans u)).trans ?_
   linarith [mul_nonneg (sub_nonneg.mpr u) (sub_nonneg.mpr v)]
 
-/-- A telescoping upper bound for every positive geometrically separated sequence. -/
+/-- A telescoping upper bound for every positive geometrically separated sequence.
+The summand and bound are the unfolded `band` and `total` respectively. -/
 lemma geometric_total {t a : ℝ} (ht : 0 < t) (ha : 0 < a)
     (u : ℕ → ℝ) (hu : ∀ i, 0 < u i) (h : ∀ i, (1+a)*u (i+1) ≤ u i) (N : ℕ) :
     (∑ i ∈ range (N+1), min (t/u i) (u i/t)) ≤ 2 * (1+a) / a := by

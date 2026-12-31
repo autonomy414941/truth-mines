@@ -9,7 +9,6 @@ public import TruthMines.Results.RadialProjections.Rounding
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
-open TruthMines.Core.Analysis.GeometricBand (size size_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

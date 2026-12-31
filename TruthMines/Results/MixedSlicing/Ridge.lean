@@ -10,7 +10,6 @@ public import Mathlib.Analysis.Calculus.ParametricIntegral
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
-open TruthMines.Core.Analysis.GeometricBand (scale)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

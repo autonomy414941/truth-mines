@@ -10,9 +10,6 @@ public import TruthMines.Results.CriticalFourierDisk.Schur
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
-open TruthMines.CramerWold
-open TruthMines.FourierTransport
-open TruthMines.MomentSlicing
 open TruthMines.Core.Analysis.GeometricBand (scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
@@ -20,10 +17,11 @@ noncomputable section
 
 namespace TruthMines.CriticalFourierDisk
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
+open TruthMines.CramerWold
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 
 variable {d : ℕ} {p : ℝ} {a t : ℕ → ℝ}

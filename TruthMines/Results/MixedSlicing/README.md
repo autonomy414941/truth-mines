@@ -93,7 +93,7 @@ itself only gives a square-root logarithm for the strong moment.
    \sum_h B_h^2\lesssim \frac{D^2}{2-r}.
    $$
 
-   See [Truncation](Truncation.lean), [Rates](Rates.lean), and
+   See [Truncation](Truncation.lean) using the [shared geometric sum](../../Core/Analysis/GeometricBand.lean), [Rates](Rates.lean), and
    [Dependence](Dependence.lean). Taking $D$ down to the actual norm at
    the end also covers norm zero.
 
