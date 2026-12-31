@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.Galois.Basic
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.EffectiveHyperellipticShafarevich
 public import TruthMines.Results.GeneralHyperellipticShafarevichAndBinaryForms.BinaryFormsAndGeneralHyperellipticCurves
 public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Four-Root Cross-Ratio Klein-Four (`V₄`) Subextensions and Polynomial Height Bounds
@@ -56,6 +57,8 @@ open TruthMines.SzpiroAndEffectiveShafarevich
 open TruthMines.HyperellipticEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (prod_root_diffs_eq_sign_mul_discr)
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
 
 namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 

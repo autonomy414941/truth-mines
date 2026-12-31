@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SuperellipticAndMordellBounds.SuperellipticAndMordellUniformBounds
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Named Questions and Frontier for Curve- and Field-Uniform Superelliptic, Hyperelliptic, and Mordell Bounds
@@ -40,6 +41,8 @@ bounded-degree number fields.
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 
