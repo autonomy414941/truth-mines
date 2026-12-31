@@ -10,8 +10,8 @@ public import Mathlib.Topology.Connected.Clopen
 /-! # Strong unique continuation for smooth scalar conductivity equations
 
 If a scalar smooth solution of div(a grad u)=0 with smooth positive
-coefficient a is flat at an interior point, it vanishes on its connected
-domain. This is the isotropic smooth-coefficient case of the frequency
+coefficient a has a flat centered jet at an interior point, the solution
+is constant on its connected domain. This is the isotropic smooth-coefficient case of the frequency
 method of Garofalo--Lin (1986, Theorem 1.2(i) and §3, via Theorem 2.1 in §2): the frequency is bounded at small
 radii, giving finite power lower bounds for the true height, whereas a
 vanishing Taylor jet gives arbitrarily high power upper bounds.
@@ -44,9 +44,10 @@ private theorem ray_iteratedDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
   rw [he,h]
   simp [L,ContinuousMultilinearMap.compContinuousLinearMap_apply]
 
-/-- Uniform Taylor bound on every unit radial direction at a flat point. -/
-theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
-    (hflat : ∀ j : ℕ, iteratedFDeriv ℝ j u 0 = 0) {R : ℝ} (hR : 0 < R) (k : ℕ) :
+/-- Uniform Taylor bound on every unit radial direction when the jets
+through order k vanish at the origin. -/
+theorem uniform_ray_power_upper_of_jets {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
+    {R : ℝ} (hR : 0 < R) (k : ℕ) (hflat : ∀ j ≤ k, iteratedFDeriv ℝ j u 0 = 0) :
     ∃ C ≥ 0, ∀ r ∈ Icc (0:ℝ) R, ∀ w : UnitSphere n, |u (r • (w:E n))| ≤ C*r^(k+1) := by
   have hc := hu.continuous_iteratedFDeriv (m:=k+1) (by simp)
   obtain ⟨M,hM⟩ := (isCompact_closedBall (0:E n) R).exists_bound_of_continuousOn hc.continuousOn
@@ -55,8 +56,8 @@ theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
   have hv : ‖v‖ = 1 := unitSphere_norm w
   have hcu : ContDiff ℝ (k+1:ℕ) (fun t : ℝ => u (t • v)) :=
     (hu.comp (contDiff_id.smul contDiff_const)).of_le (by simp)
-  have hzero j (_ : j ≤ k) : iteratedDeriv j (fun t : ℝ => u (t • v)) 0 = 0 := by
-    rw [ray_iteratedDeriv hu,zero_smul,hflat j]
+  have hzero j (hj : j ≤ k) : iteratedDeriv j (fun t : ℝ => u (t • v)) 0 = 0 := by
+    rw [ray_iteratedDeriv hu,zero_smul,hflat j hj]
     rfl
   have hb (t : ℝ) (ht : t ∈ Icc (0:ℝ) R) : ‖iteratedDeriv (k+1) (fun s : ℝ => u (s • v)) t‖ ≤ max M 0 := by
     rw [ray_iteratedDeriv hu]
@@ -65,6 +66,12 @@ theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
     exact hop.trans ((hM _ (smul_unitSphere_mem_closedBall w ht.1 ht.2)).trans (le_max_left _ _))
   exact TruthMines.Core.Analysis.FlatTaylor.norm_le_mul_pow_of_zero_jets hR
     (le_max_right _ _) hcu hr hzero hb
+
+/-- Uniform Taylor bound on every unit radial direction at a flat point. -/
+theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
+    (hflat : ∀ j : ℕ, iteratedFDeriv ℝ j u 0 = 0) {R : ℝ} (hR : 0 < R) (k : ℕ) :
+    ∃ C ≥ 0, ∀ r ∈ Icc (0:ℝ) R, ∀ w : UnitSphere n, |u (r • (w:E n))| ≤ C*r^(k+1) :=
+  uniform_ray_power_upper_of_jets hu hR k (fun j _ => hflat j)
 
 theorem conductivity_height_flat_upper {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a)
     (hu : ContDiff ℝ ∞ u) (hflat : ∀ j : ℕ, iteratedFDeriv ℝ j u 0 = 0) :
@@ -161,7 +168,8 @@ theorem conductivityDiv_sub_const (a u : E n → ℝ) (c : ℝ) :
   funext x
   simp [conductivityDiv,h]
 
-private theorem smooth_local_extension {U : Set (E n)} (hU : IsOpen U) {p : E n}
+/-- A locally smooth scalar germ has a globally smooth extension agreeing near the base point. -/
+theorem smooth_local_extension {U : Set (E n)} (hU : IsOpen U) {p : E n}
     (hp : p∈U) {u : E n → ℝ} (hu : ContDiffOn ℝ ∞ u U) :
     ∃ v : E n → ℝ, ContDiff ℝ ∞ v ∧ v =ᶠ[𝓝 p] u := by
   obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.mp hU p hp
