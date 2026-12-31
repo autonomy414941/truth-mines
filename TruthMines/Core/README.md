@@ -39,6 +39,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Analysis
 
+* [EllipticPDE/](Analysis/EllipticPDE/README.md) — Gilbarg–Trudinger Ch. 3 weak and strong maximum principles, comparison principle, Dirichlet uniqueness, global $C^0$ a priori estimate, and Hopf boundary-point lemma (with harmonic specializations)
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
@@ -179,6 +180,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### RepresentationTheory
 
+* [Burnside/](RepresentationTheory/Burnside/README.md) — finite-group complex character theory (class-function basis, `#Irr(G) = #ConjClasses(G)`, second orthogonality, central character integrality, `deg χ ∣ |G|`) and Burnside's $p^a q^b$ solvability theorem
 * [CompactBicommutant](RepresentationTheory/CompactBicommutant.lean) — auxiliary geometric argument giving nonzero irreducible summands for a separating compact integrated action in a unitary representation
 * [FiniteAdjoint/](RepresentationTheory/FiniteAdjoint/README.md) — native first group cohomology of the trace-zero adjoint representation of finite $\mathrm{SL}_2$
 
@@ -190,6 +192,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Topology
 
+* [SchauderFixedPoint/](Topology/SchauderFixedPoint/README.md) — nearest-point projection, finite-dimensional compact-convex Brouwer, Schauder ε-net projection, Mazur compactness, Schauder (1930) fixed-point theorems, and Schaefer / Leray–Schauder alternative
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
 * [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
 
