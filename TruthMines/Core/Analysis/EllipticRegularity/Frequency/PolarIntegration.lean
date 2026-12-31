@@ -36,8 +36,8 @@ def sphereSurfaceIntegral (f : E n → ℝ) (r : ℝ) : ℝ :=
 /-- Polar Fubini formula for a Bochner-integrable real function. -/
 theorem integral_polar (hn : 0 < n) {f : E n → ℝ} (hf : Integrable f) :
     ∫ x, f x = ∫ r in Ioi (0:ℝ), r^(n-1) * sphereIntegral f r := by
-  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  letI : Nontrivial (E n) := inferInstance
+  haveI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  haveI : Nontrivial (E n) := inferInstance
   let e := homeomorphUnitSphereProd (E n)
   let g : UnitSphere n × Ioi (0:ℝ) → ℝ := fun z => f (e.symm z).val
   have he := (volume : Measure (E n)).measurePreserving_homeomorphUnitSphereProd
@@ -49,7 +49,7 @@ theorem integral_polar (hn : 0 < n) {f : E n → ℝ} (hf : Integrable f) :
       ((surfaceMeasure n).prod (.volumeIoiPow (n-1))) := he
   have hcomp : g ∘ e = fun x : ({(0:E n)}ᶜ : Set (E n)) => f x.val := by
     funext x
-    simp [g,Function.comp_def]
+    simp [g]
   have hg : Integrable g ((surfaceMeasure n).prod (.volumeIoiPow (n-1))) := by
     apply (he'.integrable_comp_emb e.measurableEmbedding).mp
     rw [hcomp]
@@ -58,17 +58,22 @@ theorem integral_polar (hn : 0 < n) {f : E n → ℝ} (hf : Integrable f) :
     ∫ x, f x = ∫ x : ({(0:E n)}ᶜ : Set (E n)), f x.val ∂(volume.comap Subtype.val) := by
       rw [integral_subtype_comap (measurableSet_singleton _).compl f,restrict_compl_singleton]
     _ = ∫ z, g z ∂(surfaceMeasure n).prod (.volumeIoiPow (n-1)) := by
-      simpa only [hcomp] using he'.integral_comp e.measurableEmbedding g
+      have h := he'.integral_comp e.measurableEmbedding g
+      change (∫ x : ({(0:E n)}ᶜ : Set (E n)), (g ∘ e) x ∂volume.comap Subtype.val) = _ at h
+      rw [hcomp] at h
+      exact h
     _ = ∫ r : Ioi (0:ℝ), (∫ w : UnitSphere n, g (w,r) ∂surfaceMeasure n)
         ∂Measure.volumeIoiPow (n-1) := integral_prod_symm g hg
     _ = _ := by
       rw [Measure.volumeIoiPow,integral_withDensity_eq_integral_toReal_smul
         (by fun_prop) (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
-      simp only [ENNReal.toReal_ofReal (pow_nonneg (le_of_lt (Subtype.property _)) _),smul_eq_mul]
-      rw [integral_subtype_comap measurableSet_Ioi]
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro r hr
-      rfl
+      simp only [smul_eq_mul]
+      trans ∫ r : Ioi (0:ℝ), sphereSurfaceIntegral f r ∂volume.comap Subtype.val
+      · apply integral_congr_ae
+        filter_upwards with r
+        rw [ENNReal.toReal_ofReal (pow_nonneg (le_of_lt r.property) _)]
+        rfl
+      · exact integral_subtype_comap measurableSet_Ioi (sphereSurfaceIntegral f)
 
 /-- Sphere integration preserves continuity of a globally continuous
 integrand under radial scaling. -/
@@ -89,7 +94,10 @@ theorem hasDerivAt_sphereIntegral {f : E n → ℝ} (hf : ContDiff ℝ 1 f) (r :
       (∫ w : UnitSphere n, fderiv ℝ f (r • (w:E n)) w ∂surfaceMeasure n) r := by
   let F (s : ℝ) (w : UnitSphere n) := f (s • (w:E n))
   let F' (s : ℝ) (w : UnitSphere n) := fderiv ℝ f (s • (w:E n)) w
-  have hF (s : ℝ) : Continuous (F s) := hf.continuous.comp (continuous_const.smul continuous_subtype_val)
+  have hF (s : ℝ) : Continuous (F s) := by
+    have hsc : Continuous (fun w : UnitSphere n => s • (w:E n)) :=
+      (continuous_const : Continuous (fun _ : UnitSphere n => s)).smul continuous_subtype_val
+    exact hf.continuous.comp hsc
   have hc : Continuous (fun z : ℝ × UnitSphere n => F' z.1 z.2) :=
     ((hf.continuous_fderiv (by simp)).comp
       (continuous_fst.smul (continuous_subtype_val.comp continuous_snd))).clm_apply
@@ -127,14 +135,14 @@ theorem integral_ball_eq_interval {f : E n → ℝ} (hn : 0 < n)
   · rw [indicator_of_mem ht]
     have ht0 : 0 < t := ht
     by_cases htr : t < r
-    · rw [indicator_of_mem ⟨ht0,htr⟩]
+    · rw [indicator_of_mem (show t ∈ Ioo (0:ℝ) r from ⟨ht0,htr⟩)]
       unfold sphereIntegral sphereSurfaceIntegral g
       congr 1
       apply integral_congr_ae
       filter_upwards with w
       rw [indicator_of_mem]
       have hw : ‖(w:E n)‖ = 1 := by
-        simpa [Metric.mem_sphere,dist_zero_right] using w.property
+        simpa only [Metric.mem_sphere,dist_zero_right] using w.property
       simpa [Metric.mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos ht0,hw] using htr
     · rw [indicator_of_notMem (fun h : t ∈ Ioo 0 r => htr h.2)]
       have hz : sphereIntegral g t = 0 := by
@@ -144,7 +152,7 @@ theorem integral_ball_eq_interval {f : E n → ℝ} (hn : 0 < n)
           funext w
           apply indicator_of_notMem
           have hw : ‖(w:E n)‖ = 1 := by
-            simpa [Metric.mem_sphere,dist_zero_right] using w.property
+            simpa only [Metric.mem_sphere,dist_zero_right] using w.property
           simpa [Metric.mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos ht0,hw] using htr
         simp [he]
       rw [hz,mul_zero]
