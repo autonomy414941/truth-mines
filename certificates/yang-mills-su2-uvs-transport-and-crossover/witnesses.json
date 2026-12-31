@@ -50,6 +50,169 @@
     "x12_gate_16": "4354/1000000",
     "x12_odd_cap": "1/1000000000000000000000000000000"
   },
+  "claim11_stiffness_and_zero_grid_hessian": {
+    "b80_at_16": "-1/24",
+    "b80_at_32": "89/192",
+    "e8_cell_at_080_cap": "38350",
+    "hessian_49_gap_lb": "3/2",
+    "htr_gap_lb": "7/4",
+    "kappa_critical_exact": "1552/93",
+    "kappa_subcritical": "16",
+    "kappa_supercritical_list": [
+      "17",
+      "24",
+      "32"
+    ],
+    "lie_dimensions": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "pinned_ct_shift": 19,
+    "su2_cell_at_080_cap": "465",
+    "theta_extended_cap1": "4/5",
+    "univariate_min_bern": "95833/3145728",
+    "wlong_sq_lb": "4",
+    "wperp_sq_bern_cap": "5/8"
+  },
+  "claim12_diagonal_dim6_and_oneloop": {
+    "diamagnetic_4d_gluon_pols": 4,
+    "diamagnetic_fp_ghosts": 2,
+    "dim6_checks": [
+      {
+        "dir": "axis",
+        "expected": "-1/48",
+        "kappa": "8",
+        "m": 1
+      },
+      {
+        "dir": "diag4",
+        "expected": "1/6",
+        "kappa": "8",
+        "m": 1
+      },
+      {
+        "dir": "diag4",
+        "expected": "31/96",
+        "kappa": "8",
+        "m": 3
+      },
+      {
+        "dir": "axis",
+        "expected": "7/96",
+        "kappa": "32",
+        "m": 1
+      },
+      {
+        "dir": "diag4",
+        "expected": "55/24",
+        "kappa": "32",
+        "m": 3
+      }
+    ],
+    "h_dual_all18": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      18,
+      30
+    ],
+    "oneloop_universal_ratio": "-11/3",
+    "paramagnetic_coeff": "-4",
+    "pythagorean_fine_phases": [
+      [
+        "3/5",
+        "4/5"
+      ],
+      [
+        "5/13",
+        "-12/13"
+      ],
+      [
+        "-8/17",
+        "15/17"
+      ],
+      [
+        "7/25",
+        "24/25"
+      ]
+    ],
+    "pythagorean_rot_den": 5,
+    "pythagorean_rot_num": [
+      [
+        3,
+        -4
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "stiffnesses": [
+      "8",
+      "32"
+    ]
+  },
+  "claim13_running_crossover_bridge": {
+    "bare_anchor_alpha_crit": "6345/100000",
+    "bare_anchor_alpha_ref": "2500/100000",
+    "bare_anchor_ell0": 4,
+    "bare_anchor_wrap_rem": "1200/100000",
+    "running_crossover_rungs": [
+      {
+        "alpha_crit": "6414/100000",
+        "beta_tilde": "126/25",
+        "delta_int": "1/10",
+        "ell0": 8,
+        "eps_sf": "1/16",
+        "kappa0": "1/4",
+        "m_eff": "3/2",
+        "q_local": "1/5",
+        "r0": 2
+      },
+      {
+        "alpha_crit": "6433/100000",
+        "beta_tilde": "20",
+        "delta_int": "1/12",
+        "ell0": 16,
+        "eps_sf": "1/32",
+        "kappa0": "1/4",
+        "m_eff": "1",
+        "q_local": "1/6",
+        "r0": 2
+      },
+      {
+        "alpha_crit": "6438/100000",
+        "beta_tilde": "70",
+        "delta_int": "1/16",
+        "ell0": 32,
+        "eps_sf": "1/64",
+        "kappa0": "1/4",
+        "m_eff": "5/8",
+        "q_local": "1/8",
+        "r0": 2
+      }
+    ],
+    "tamper_winding_amp": "1/10"
+  },
   "claim1_allscale_cone_and_em": {
     "birth_surplus_coeff_su2": "3808/7740",
     "c1_diag": "771/4096",
