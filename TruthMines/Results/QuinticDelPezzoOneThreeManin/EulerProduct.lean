@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.Analysis.ContourShift.Rectangle
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -48,6 +49,7 @@ open Finset Filter MeasureTheory Set Polynomial
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Prime
+open TruthMines.Core.Analysis.ContourShift.Rectangle
 open scoped Topology Classical BigOperators NumberField Interval
 
 @[expose] public section
@@ -536,175 +538,6 @@ theorem exists_bad_index_nuCubic_eq_card_ones {c : CubicCoeffs} (hc : NoRatRoot 
 
 /-! ### Section 2: Rectangular Newman Contour Tauberian Theorem and `eulerProductAdic` -/
 
-private def rectBoundary (f : ℂ → ℂ) (a b T : ℝ) : ℂ :=
-  (∫ x : ℝ in a..b, f ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)) -
-    (∫ x : ℝ in a..b, f ((x : ℂ) + (T : ℂ) * Complex.I)) +
-    Complex.I • (∫ y : ℝ in (-T)..T, f ((b : ℂ) + (y : ℂ) * Complex.I)) -
-    Complex.I • (∫ y : ℝ in (-T)..T, f ((a : ℂ) + (y : ℂ) * Complex.I))
-
-private def rectBorder (a b T : ℝ) : Set ℂ :=
-  {z : ℂ | (z.re ∈ uIcc a b ∧ (z.im = -T ∨ z.im = T)) ∨
-    ((z.re = a ∨ z.re = b) ∧ z.im ∈ uIcc (-T) T)}
-
-private lemma rectBorder_subset_uIcc {a b T : ℝ} :
-    rectBorder a b T ⊆ Set.uIcc a b ×ℂ Set.uIcc (-T) T := by
-  intro z hz
-  rcases hz with ⟨hre, him | him⟩ | ⟨hre | hre, him⟩
-  · exact ⟨hre, him ▸ Set.left_mem_uIcc⟩
-  · exact ⟨hre, him ▸ Set.right_mem_uIcc⟩
-  · exact ⟨hre ▸ Set.left_mem_uIcc, him⟩
-  · exact ⟨hre ▸ Set.right_mem_uIcc, him⟩
-
-private lemma zero_not_mem_rectBorder {a b T : ℝ} (ha : a < 0) (hb : 0 < b) (hT : 0 < T) :
-    (0 : ℂ) ∉ rectBorder a b T := by
-  intro hmem
-  rcases hmem with ⟨_, him | him⟩ | ⟨hre | hre, _⟩ <;> simp at * <;> linarith
-
-private lemma continuousOn_horiz_of_rectBorder {f : ℂ → ℂ} {a b T : ℝ}
-    (hf : ContinuousOn f (rectBorder a b T)) :
-    ContinuousOn (fun x : ℝ => f ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)) (uIcc a b) ∧
-      ContinuousOn (fun x : ℝ => f ((x : ℂ) + (T : ℂ) * Complex.I)) (uIcc a b) := by
-  have h1 : Continuous (fun x : ℝ => (x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) :=
-    Complex.continuous_ofReal.add continuous_const
-  have h2 : Continuous (fun x : ℝ => (x : ℂ) + (T : ℂ) * Complex.I) :=
-    Complex.continuous_ofReal.add continuous_const
-  refine ⟨hf.comp h1.continuousOn (fun x hx => Or.inl ⟨by simpa using hx, Or.inl (by simp)⟩),
-    hf.comp h2.continuousOn (fun x hx => Or.inl ⟨by simpa using hx, Or.inr (by simp)⟩)⟩
-
-private lemma continuousOn_vert_of_rectBorder {f : ℂ → ℂ} {a b T : ℝ}
-    (hf : ContinuousOn f (rectBorder a b T)) :
-    ContinuousOn (fun y : ℝ => f ((a : ℂ) + (y : ℂ) * Complex.I)) (uIcc (-T) T) ∧
-      ContinuousOn (fun y : ℝ => f ((b : ℂ) + (y : ℂ) * Complex.I)) (uIcc (-T) T) := by
-  have h1 : Continuous (fun y : ℝ => (a : ℂ) + (y : ℂ) * Complex.I) :=
-    continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
-  have h2 : Continuous (fun y : ℝ => (b : ℂ) + (y : ℂ) * Complex.I) :=
-    continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
-  refine ⟨hf.comp h1.continuousOn (fun y hy => Or.inr ⟨Or.inl (by simp), by simpa using hy⟩),
-    hf.comp h2.continuousOn (fun y hy => Or.inr ⟨Or.inr (by simp), by simpa using hy⟩)⟩
-
-private lemma rectBoundary_congr {f g : ℂ → ℂ} {a b T : ℝ}
-    (heq : ∀ z ∈ rectBorder a b T, f z = g z) :
-    rectBoundary f a b T = rectBoundary g a b T := by
-  unfold rectBoundary
-  rw [intervalIntegral.integral_congr
-      (fun x hx => heq _ (Or.inl ⟨by simpa using hx, Or.inl (by simp)⟩)),
-    intervalIntegral.integral_congr
-      (fun x hx => heq _ (Or.inl ⟨by simpa using hx, Or.inr (by simp)⟩)),
-    intervalIntegral.integral_congr
-      (fun y hy => heq _ (Or.inr ⟨Or.inr (by simp), by simpa using hy⟩)),
-    intervalIntegral.integral_congr
-      (fun y hy => heq _ (Or.inr ⟨Or.inl (by simp), by simpa using hy⟩))]
-
-private lemma rectBoundary_add {f g : ℂ → ℂ} {a b T : ℝ}
-    (hf : ContinuousOn f (rectBorder a b T)) (hg : ContinuousOn g (rectBorder a b T)) :
-    rectBoundary (fun z => f z + g z) a b T = rectBoundary f a b T + rectBoundary g a b T := by
-  obtain ⟨hfh1, hfh2⟩ := continuousOn_horiz_of_rectBorder hf
-  obtain ⟨hgh1, hgh2⟩ := continuousOn_horiz_of_rectBorder hg
-  obtain ⟨hfv1, hfv2⟩ := continuousOn_vert_of_rectBorder hf
-  obtain ⟨hgv1, hgv2⟩ := continuousOn_vert_of_rectBorder hg
-  unfold rectBoundary
-  rw [intervalIntegral.integral_add hfh1.intervalIntegrable hgh1.intervalIntegrable,
-    intervalIntegral.integral_add hfh2.intervalIntegrable hgh2.intervalIntegrable,
-    intervalIntegral.integral_add hfv2.intervalIntegrable hgv2.intervalIntegrable,
-    intervalIntegral.integral_add hfv1.intervalIntegrable hgv1.intervalIntegrable]
-  simp only [smul_eq_mul]
-  ring
-
-private lemma rectBoundary_const_mul (d : ℂ) (f : ℂ → ℂ) (a b T : ℝ) :
-    rectBoundary (fun z => d * f z) a b T = d * rectBoundary f a b T := by
-  unfold rectBoundary
-  simp only [intervalIntegral.integral_const_mul, smul_eq_mul]
-  ring
-
-private lemma rectBoundary_eq_zero_of_differentiableOn {f : ℂ → ℂ} {U : Set ℂ}
-    {a b T : ℝ}
-    (hsub : uIcc a b ×ℂ uIcc (-T) T ⊆ U) (hf : DifferentiableOn ℂ f U) :
-    rectBoundary f a b T = 0 := by
-  let z : ℂ := (a : ℂ) + ((-T : ℝ) : ℂ) * Complex.I
-  let w : ℂ := (b : ℂ) + (T : ℂ) * Complex.I
-  have hz_re : z.re = a := by simp [z]
-  have hz_im : z.im = -T := by simp [z]
-  have hw_re : w.re = b := by simp [w]
-  have hw_im : w.im = T := by simp [w]
-  have hrect : DifferentiableOn ℂ f ([[z.re, w.re]] ×ℂ [[z.im, w.im]]) := by
-    rw [hz_re, hw_re, hz_im, hw_im]
-    exact hf.mono hsub
-  have h0 := Complex.integral_boundary_rect_eq_zero_of_differentiableOn f z w hrect
-  simpa only [rectBoundary, hz_re, hz_im, hw_re, hw_im] using h0
-
-private lemma vertical_inv_integral {δ : ℝ} (hδ : δ ≠ 0) (T : ℝ) :
-    (∫ y : ℝ in (-T)..T, ((δ : ℂ) + (y : ℂ) * Complex.I)⁻¹) =
-      ((2 * Real.arctan (T / δ) : ℝ) : ℂ) := by
-  have hden_pos : ∀ y : ℝ, 0 < δ ^ 2 + y ^ 2 := fun y =>
-    add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hδ) (sq_nonneg y)
-  have hinv_eq : ∀ y : ℝ,
-      ((δ : ℂ) + (y : ℂ) * Complex.I)⁻¹ =
-        ((δ / (δ ^ 2 + y ^ 2) : ℝ) : ℂ) -
-          Complex.I * ((y / (δ ^ 2 + y ^ 2) : ℝ) : ℂ) := by
-    intro y
-    have hden_ne_c : ((δ ^ 2 + y ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (hden_pos y).ne'
-    have hmul :
-        ((δ : ℂ) + (y : ℂ) * Complex.I) *
-          (((δ / (δ ^ 2 + y ^ 2) : ℝ) : ℂ) -
-            Complex.I * ((y / (δ ^ 2 + y ^ 2) : ℝ) : ℂ)) = 1 := by
-      push_cast
-      have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-      calc ((δ : ℂ) + (y : ℂ) * Complex.I) *
-            ((δ : ℂ) / ((δ ^ 2 : ℂ) + (y ^ 2 : ℂ)) -
-              Complex.I * ((y : ℂ) / ((δ ^ 2 : ℂ) + (y ^ 2 : ℂ))))
-          = ((δ : ℂ) ^ 2 - (y : ℂ) ^ 2 * (Complex.I * Complex.I)) /
-              ((δ ^ 2 : ℂ) + (y ^ 2 : ℂ)) := by ring
-        _ = ((δ : ℂ) ^ 2 + (y : ℂ) ^ 2) / ((δ ^ 2 : ℂ) + (y ^ 2 : ℂ)) := by rw [hI2]; ring
-        _ = 1 := div_self (by simpa using hden_ne_c)
-    have hne_z : (δ : ℂ) + (y : ℂ) * Complex.I ≠ 0 := fun h0 => by
-      rw [h0, zero_mul] at hmul; exact zero_ne_one hmul
-    apply mul_left_cancel₀ hne_z
-    rw [mul_inv_cancel₀ hne_z, hmul]
-  simp_rw [hinv_eq]
-  have hc1 : Continuous (fun y : ℝ => ((δ / (δ ^ 2 + y ^ 2) : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp
-      (continuous_const.div (continuous_const.add (continuous_pow 2)) fun y => (hden_pos y).ne')
-  have hc2 : Continuous (fun y : ℝ => Complex.I * ((y / (δ ^ 2 + y ^ 2) : ℝ) : ℂ)) :=
-    continuous_const.mul (Complex.continuous_ofReal.comp
-      (continuous_id.div (continuous_const.add (continuous_pow 2)) fun y => (hden_pos y).ne'))
-  rw [intervalIntegral.integral_sub (hc1.intervalIntegrable _ _) (hc2.intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul]
-  have hint_re :
-      (∫ y : ℝ in (-T)..T, ((δ / (δ ^ 2 + y ^ 2) : ℝ) : ℂ)) =
-        ((2 * Real.arctan (T / δ) : ℝ) : ℂ) := by
-    have hreal : (∫ y : ℝ in (-T)..T, δ / (δ ^ 2 + y ^ 2)) = 2 * Real.arctan (T / δ) := by
-      have hInt : IntervalIntegrable (fun y : ℝ => δ / (δ ^ 2 + y ^ 2)) volume (-T) T :=
-        (continuous_const.div (continuous_const.add (continuous_pow 2))
-          fun y => (hden_pos y).ne').intervalIntegrable _ _
-      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (f := fun y : ℝ => Real.arctan (y / δ))
-        (f' := fun y : ℝ => δ / (δ ^ 2 + y ^ 2))
-        (fun y _ => by
-          have hd := ((hasDerivAt_id' y).div_const δ).arctan
-          refine hd.congr_deriv ?_
-          field_simp [hδ, (hden_pos y).ne'])
-        hInt
-      rw [hftc, neg_div, Real.arctan_neg]; ring
-    rw [intervalIntegral.integral_ofReal, hreal]
-  have hint_im : (∫ y : ℝ in (-T)..T, ((y / (δ ^ 2 + y ^ 2) : ℝ) : ℂ)) = 0 := by
-    have hreal : (∫ y : ℝ in (-T)..T, y / (δ ^ 2 + y ^ 2)) = 0 := by
-      have hInt : IntervalIntegrable (fun y : ℝ => y / (δ ^ 2 + y ^ 2)) volume (-T) T :=
-        (continuous_id.div (continuous_const.add (continuous_pow 2))
-          fun y => (hden_pos y).ne').intervalIntegrable _ _
-      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (f := fun y : ℝ => (1 / 2 : ℝ) * Real.log (δ ^ 2 + y ^ 2))
-        (f' := fun y : ℝ => y / (δ ^ 2 + y ^ 2))
-        (fun y _ => by
-          have hpoly : HasDerivAt (fun u : ℝ => δ ^ 2 + u ^ 2) (2 * y) y := by
-            simpa using ((hasDerivAt_pow 2 y).const_add (δ ^ 2))
-          have hd := (hpoly.log (hden_pos y).ne').const_mul (1 / 2 : ℝ)
-          refine hd.congr_deriv ?_
-          field_simp [(hden_pos y).ne'])
-        hInt
-      rw [hftc, neg_sq, sub_self]
-    rw [intervalIntegral.integral_ofReal, hreal, Complex.ofReal_zero]
-  rw [hint_re, hint_im, mul_zero, sub_zero]
-
 private lemma horiz_inv_diff_integral (a b : ℝ) {T : ℝ} (hT : T ≠ 0) :
     (∫ x : ℝ in a..b, ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)⁻¹) -
       (∫ x : ℝ in a..b, ((x : ℂ) + (T : ℂ) * Complex.I)⁻¹) =
@@ -797,7 +630,8 @@ private lemma rectBoundary_newman_residue {U : Set ℂ} {δ R : ℝ} (hδ : 0 < 
   let R_hol (z : ℂ) : ℂ := dslope F 0 z + F z * (z / (R : ℂ) ^ 2)
   have hR_diff : DifferentiableOn ℂ R_hol U :=
     hdslope.add (hF.mul (differentiableOn_id.div_const ((R : ℂ) ^ 2)))
-  have hnot := zero_not_mem_rectBorder (by linarith : -δ < 0) hR hR
+  have hnot : (0 : ℂ) ∉ rectBorder (-δ) R R := by
+    simpa using not_mem_rectBorder_of_real (by linarith : -δ < (0 : ℝ)) hR hR
   have hcongr : rectBoundary (fun z : ℂ => F z * (z⁻¹ + z / (R : ℂ) ^ 2)) (-δ) R R =
       rectBoundary (fun z : ℂ => F 0 * z⁻¹ + R_hol z) (-δ) R R := by
     refine rectBoundary_congr fun z hz => ?_
