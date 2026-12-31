@@ -25,8 +25,8 @@ namespace TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 open TruthMines.Core.Analysis.HolderSpaces
 
-universe u
-variable {E F : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+universe u v
+variable {E : Type u} {F : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {m : ℕ} {α : ℝ≥0}
@@ -121,6 +121,7 @@ theorem shiftedLaplaceCLM_decomp (lam : ℝ) (hα : α ≤ 1)
     shiftedLaplaceCLM lam hα U = lam • BoundedHolder.lowerCLM (by omega : m ≤ m+2) hα U - laplaceCLM U := by
   rfl
 
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
 theorem shiftedLaplaceCLM_apply (lam : ℝ) (hα : α ≤ 1)
     (U : BoundedHolder E F (m+2) α) (x : E) :
     shiftedLaplaceCLM lam hα U x = lam • U x - (Δ (U : E → F)) x := by

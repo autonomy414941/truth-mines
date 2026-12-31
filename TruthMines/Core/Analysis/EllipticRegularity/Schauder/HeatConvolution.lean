@@ -30,6 +30,14 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def heatConvolve (t : ℝ) (f : E → F) (x : E) : F :=
   ∫ y : E, heatKernel t (x-y) • f y
 
+omit [CompleteSpace F] in
+/-- The kernel-centered expression is exactly Mathlib's native scalar
+convolution, by its existing swap theorem. -/
+theorem heatConvolve_eq_convolution (t : ℝ) (f : E → F) :
+    heatConvolve t f = convolution (heatKernel t) f (ContinuousLinearMap.lsmul ℝ ℝ) volume := by
+  funext x
+  exact (convolution_lsmul_swap (f := heatKernel (E := E) t) (g := f) (μ := (volume : Measure E))).symm
+
 /-- The integrand for an n-th spatial derivative of heat convolution. -/
 def heatJetIntegrand (t : ℝ) (n : ℕ) (f : E → F) (x y : E) :
     E [×n]→L[ℝ] F :=

@@ -28,12 +28,8 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 omit [CompleteSpace F] in
 theorem heatConvolve_translate (t : ℝ) (f : E → F) (x : E) :
     heatConvolve t f x = ∫ y : E, heatKernel t y • f (x-y) := by
-  let g : E → F := fun y => heatKernel t (x-y) • f y
-  change (∫ y, g y) = _
-  rw [← integral_sub_left_eq_self g volume x]
-  congr 1
-  funext y
-  simp [g]
+  rw [heatConvolve_eq_convolution]
+  rfl
 
 omit [CompleteSpace F] in
 theorem heatConvolve_hasFDerivAt_input {t : ℝ} (ht : 0 < t)

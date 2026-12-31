@@ -21,11 +21,11 @@ namespace TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 open TruthMines.Core.Analysis.HolderSpaces
 
-universe u
+universe u v
 
 variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-  {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
 /-- A common constant for the zeroth, first, second and highest Hölder
 derivative estimates. -/
@@ -116,9 +116,9 @@ private theorem resolvent_base_data {lam : ℝ} (hlam : 0 < lam)
 
 /-- The genuine heat resolvent gains two derivatives with the original
 Hölder exponent and a uniform norm bound at each finite order. -/
-theorem resolvent_bounded_data {lam : ℝ} (hlam : 0 < lam)
+private theorem resolvent_bounded_data_large {lam : ℝ} (hlam : 0 < lam)
     {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1) (m : ℕ) :
-    ∀ (F : Type u) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    ∀ (F : Type (max u v)) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
       (U : BoundedHolder E F m α),
       ContDiff ℝ (m+2:ℕ) (heatResolvent lam (U : E → F)) ∧
       (∀ n : ℕ, n ≤ m+2 → ∀ x : E,
@@ -173,6 +173,62 @@ theorem resolvent_bounded_data {lam : ℝ} (hlam : 0 < lam)
       refine hh.trans ?_
       gcongr
       exact_mod_cast hvnorm
+
+/-- The Schauder gain holds for independent source and target universes.
+The induction above uses codomains large enough to contain the space of
+continuous linear maps from E. Native isometric lifting and descent of
+values removes that bookkeeping restriction without changing the norm or
+the heat-resolvent formula. -/
+theorem resolvent_bounded_data {lam : ℝ} (hlam : 0 < lam)
+    {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1) (m : ℕ)
+    (F : Type v) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    (U : BoundedHolder E F m α) :
+    ContDiff ℝ (m+2:ℕ) (heatResolvent lam (U : E → F)) ∧
+    (∀ n : ℕ, n ≤ m+2 → ∀ x : E,
+      ‖iteratedFDeriv ℝ n (heatResolvent lam (U : E → F)) x‖ ≤ schauderBound E lam α * ‖U‖) ∧
+    HolderWith (schauderNNBound E hlam hα₀ hα₁ * ‖U‖₊) α
+      (iteratedFDeriv ℝ (m+2) (heatResolvent lam (U : E → F))) := by
+  let L : ULift.{u} F ≃ₗᵢ[ℝ] F := LinearIsometryEquiv.ulift ℝ F
+  let T : F →L[ℝ] ULift.{u} F := L.symm.toContinuousLinearEquiv.toContinuousLinearMap
+  let S : ULift.{u} F →L[ℝ] F := L.toContinuousLinearEquiv.toContinuousLinearMap
+  let V := BoundedHolder.postcompHolder T U
+  have hT : ‖T‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one (by
+    intro z
+    change ‖L.symm z‖ ≤ 1 * ‖z‖
+    rw [L.symm.norm_map, one_mul])
+  have hS : ‖S‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one (by
+    intro z
+    change ‖L z‖ ≤ 1 * ‖z‖
+    rw [L.norm_map, one_mul])
+  have hv : ‖V‖ ≤ ‖U‖ := (BoundedHolder.norm_postcompHolder_le T U).trans (by
+    calc
+      _ ≤ 1 * ‖U‖ := mul_le_mul_of_nonneg_right hT (norm_nonneg U)
+      _ = _ := one_mul _)
+  have hV : (V : E → ULift.{u} F) = T ∘ (U : E → F) :=
+    BoundedHolder.coe_postcompHolder T U
+  have h := resolvent_bounded_data_large (E := E) hlam hα₀ hα₁ m (ULift.{u} F) V
+  let W : BoundedHolder E (ULift.{u} F) (m+2) α :=
+    BoundedHolder.ofBound (heatResolvent lam V) h.1
+      (schauderNNBound E hlam hα₀ hα₁ * ‖V‖₊) h.2.1 h.2.2
+  have hw : ‖W‖ ≤ schauderBound E lam α * ‖V‖ := BoundedHolder.norm_ofBound_le _ _ _ _ _
+  have hW : (W : E → ULift.{u} F) = heatResolvent lam V := BoundedHolder.coe_ofBound _ _ _ _ _
+  let Z := BoundedHolder.postcompHolder S W
+  have hz : ‖Z‖ ≤ schauderBound E lam α * ‖U‖ := by
+    have h' := BoundedHolder.norm_postcompHolder_le S W
+    refine h'.trans ((mul_le_mul_of_nonneg_right hS (norm_nonneg W)).trans ?_)
+    rw [one_mul]
+    exact hw.trans (mul_le_mul_of_nonneg_left hv (schauderBound_terms (E := E) hlam hα₀ hα₁).1)
+  have hZ : (Z : E → F) = heatResolvent lam U := by
+    rw [show (Z : E → F) = S ∘ (W : E → ULift.{u} F) from BoundedHolder.coe_postcompHolder _ _,
+      hW, hV]
+    funext x
+    rw [Function.comp_apply, heatResolvent_postcomp hlam T U.contDiff.continuous
+      (norm_nonneg U) U.norm_apply_le x]
+    exact L.apply_symm_apply _
+  have hd := Z.contDiff
+  have hdata := (Z.norm_le_iff (schauderNNBound E hlam hα₀ hα₁ * ‖U‖₊)).1 hz
+  rw [hZ] at hd hdata
+  exact ⟨hd,hdata⟩
 
 /-- The whole-space heat resolvent as an actual bounded Hölder function. -/
 @[no_expose] def heatResolventHolder {lam : ℝ} (hlam : 0 < lam) {α : ℝ≥0}

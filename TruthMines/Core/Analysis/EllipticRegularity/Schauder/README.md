@@ -8,6 +8,11 @@ Banach space, m is a natural number, lam > 0 and 0 < α < 1. The norm
 is the canonical maximum of the derivative sup norms and the top
 Hölder seminorm. The isomorphism is continuous linear in both directions.
 
+There is no shared-universe constraint on E and F: the induction admits the
+continuous-linear-map codomain in a sufficiently large universe, and the
+native isometric ULift of the values transports the result to any codomain
+universe.
+
 The inverse acts by the Bochner integral
 
     R_lam f(x) = ∫₀^∞ e^(−lam t) ∫_E K_t(x−y) f(y) dy dt,
@@ -35,7 +40,7 @@ solvability.
 | Module | Declarations |
 | --- | --- |
 | `HeatKernel`, `HeatKernelMoments`, `HeatKernelDomination`, `HeatEquation` | Gaussian normalization, weighted derivative moments, compact-positive-time envelopes, actual Laplacian and time derivative |
-| `HeatConvolution`, `HeatEstimates`, `HeatTime` | `heatConvolve`, `iteratedFDeriv_heatConvolve`, `norm_heatJet_succ_le`, `heatConvolve_hasDerivAt_time` |
+| `HeatConvolution`, `HeatEstimates`, `HeatTime` | `heatConvolve_eq_convolution`, `iteratedFDeriv_heatConvolve`, `norm_heatJet_succ_le`, `heatConvolve_hasDerivAt_time` |
 | `ResolventJet`, `ResolventHolder`, `ResolventEquation` | `heatResolvent`, `resolventJet_two_holderWith`, `heatResolvent_eq` |
 | `ResolventCommutation`, [`HolderSpaces.Inclusion`](../../HolderSpaces/Inclusion.lean), `ResolventHigher` | genuine derivative commutation, successive-order inclusion, `resolvent_bounded_data`, `heatResolventHolder` |
 | `EuclideanResolvent` | `shiftedLaplaceCLM`, `heatResolventCLM`, both inverse identities, `euclideanSchauderEquiv`, and pointwise formulas for it and its inverse |
@@ -47,25 +52,39 @@ and exponential time moments. All source and target spaces are
 
 ## Literature and prior formalizations
 
-The classical Euclidean argument and heat-resolvent representation
-are described in A. Lunardi,
+A. Lunardi gives the classical scalar whole-space regularity estimate
+and heat-resolvent representation in
 [*How to use interpolation in PDE’s* (Helsinki, August 2003), Lecture 2,
 Theorem 2.0.5 and equation (2.1), p. 19](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/Helsinki2003.pdf#page=19).
-The present proof uses the same whole-space resolvent representation and
-a direct distance-dependent split for the endpoint Hölder estimate.
+Theorem 2.0.5 is a scalar regularity estimate, not itself the isomorphism
+statement. Its equation (2.1) supplies the representation. The actual scalar
+whole-space shifted-Laplacian inverse on Hölder spaces follows from
+[*Linear and nonlinear diffusion problems* (Cortona, July 2004),
+Proposition 3.1.4, Example 3.1.7 and the explicit operator statement on p. 40](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/Cortona2004.pdf#page=40),
+where the part of the Laplacian in the Hölder space has domain two orders
+higher and retains the positive resolvent set. This chapter proves the
+corresponding classical isomorphism directly, including finite higher orders
+and Banach-valued functions, using the distance-dependent time split.
 
 Mathlib supplies Euclidean volume, Gaussian integration, its native
 Laplacian, iterated Fréchet calculus, Hölder predicates, Bochner dominated
-differentiation, and the improper-integral fundamental theorem.
+differentiation, and the improper-integral fundamental theorem. The actual kernel-centered
+convolution is identified with Mathlib’s scalar convolution by
+`heatConvolve_eq_convolution`, using `convolution_lsmul_swap`.
 TruthMines already supplies shifted Gaussian integrability and the
 bounded Hölder Banach spaces. Neither existing layer provided this
 whole-space Schauder inverse. The adjacent weak `H²` and maximum
-principle chapters do not establish the bounded Hölder resolvent.
+principle chapters do not establish the bounded Hölder resolvent. The
+abstract strongly continuous contraction-semigroup resolvent in Core
+`C0Semigroup/Generator.lean` also does not supply the Hölder gain. Heat
+evolution is not strongly continuous on every bounded continuous function
+in the sup norm or on the full big Hölder space in its own norm; here the
+time integral is taken pointwise and regularity is proved directly. The
+Fourier heat multiplier in `Results/NavierStokes/StrongBKM.lean` concerns the
+3-torus rather than Euclidean heat convolution.
 
 External formalization work includes the Tau Ceti Schauder theory,
-in particular its Laplacian and interior Hessian estimates under
-`TauCeti/Analysis/PDE/Regularity/Hessian/Schauder` (listed by
-[ModernMath](https://modernmath.com/partial-differential-equations/schauder-estimates/))
+in particular its [scalar Laplacian Hessian estimate](https://github.com/TauCetiProject/TauCeti/blob/f98bd9c3c208db35fc8f57a4d28b8c152fb83008/TauCeti/Analysis/PDE/Regularity/Hessian/Schauder/Laplacian.lean#L107-L120)
 and the documented
 [Tau Ceti variable-coefficient parabolic Cauchy isomorphism](https://github.com/TauCetiProject/TauCeti/blob/cd41bffcb343151b3e58c89392e206b11fe78c1c/TauCeti/Analysis/PDE/Parabolic/Holder/CauchyProblem.lean).
 This is an independent MIT implementation on the existing TruthMines
@@ -73,7 +92,9 @@ spaces, not a first-formalization claim or a dependency on that library.
 
 Scope: this chapter covers the constant-coefficient whole-space shifted
 Laplacian, not the variable-coefficient, boundary, compact-manifold or
-weighted radial sphere-product Fredholm theorems. Those require separate
-analytic and geometric comparisons.
+weighted radial sphere-product Fredholm theorems. Uniqueness is proved
+in the indicated bounded Hölder target space, not a separate regularity
+theorem for every bounded classical or distributional solution. Those
+stronger statements require separate comparisons.
 
 Released under the MIT License.
