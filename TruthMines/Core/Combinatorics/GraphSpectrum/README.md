@@ -13,10 +13,10 @@ over Mathlib's `SimpleGraph.induce`.
 - Factor and Extension: finite-target factorization, greatest extension, and
   restriction/extension adjunction.
 - Palette, Operations, Powers and Estimates: finite palette costs, arithmetic,
-  rounding via colour trials, and removal of the polynomial overhead.
+  shared zero/successor-power homomorphisms, rounding via colour trials, and removal of the polynomial overhead.
 - Maximum: the simultaneous maximum of the infinite graph spectrum, using finite palettes.
 
 The original GraphSpectrum result retains its two Claim wrappers. GraphCompleteness
 and LexicographicSpectrum directly import the shared Core modules;
-FractionalSpectrum and StrictCircle use the same vocabulary. This is a consolidation
+FractionalSpectrum and StrictCircle directly import Definitions for the same vocabulary. This is a consolidation
 of existing results, with no new mathematical headline.

@@ -1,8 +1,6 @@
 module
 
 public import TruthMines.Core.Combinatorics.GraphSpectrum.Extension
-public import Mathlib.Data.Finset.Sum
-public import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
 

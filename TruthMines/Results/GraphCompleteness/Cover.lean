@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Maximum
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Estimates
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
@@ -39,31 +40,15 @@ theorem power_eval (s : Spectral Graph.Eligible F) (g : G.Eligible) (n : ℕ) :
     F (G.power n) = F G ^ n := by
   induction n with
   | zero =>
-    have u : (Graph.power G 0).Maps (.clique 1) := by
-      refine ⟨fun _ => (0 : Fin 1), ?_⟩
-      rintro _ _ ⟨i, _⟩
-      exact Fin.elim0 i
-    have v : (Graph.clique 1).Maps (G.power 0) := by
-      exact ⟨fun _ => Fin.elim0, fun x y e => False.elim
-        (e.ne (Subsingleton.elim (α := Fin 1) x y))⟩
     have a := (Graph.small_clique 1).eligible
-    have eq := (s.mono (power_eligible g 0) a u).antisymm (s.mono a (power_eligible g 0) v)
+    have eq := (s.mono (power_eligible g 0) a G.power_zero_maps_clique).antisymm
+      (s.mono a (power_eligible g 0) G.clique_maps_power_zero)
     simpa [s.norm] using eq
   | succ n ih =>
-    have u : (G.power (n+1)).Maps (G.prod (G.power n)) := by
-      refine ⟨fun x => (x 0, fun i => x i.succ), ?_⟩
-      rintro x y ⟨i, e⟩
-      cases i using Fin.cases with
-      | zero => exact Or.inl e
-      | succ i => exact Or.inr ⟨i, e⟩
-    have v : (G.prod (G.power n)).Maps (G.power (n+1)) := by
-      refine ⟨fun x => Fin.cons (α := fun _ => G.V) x.1 x.2, ?_⟩
-      rintro x y (e|⟨i,e⟩)
-      · exact ⟨0,e⟩
-      · exact ⟨i.succ,e⟩
     have a := power_eligible g (n+1)
     have b := g.prod (power_eligible g n)
-    rw [(s.mono a b u).antisymm (s.mono b a v), s.mul g (power_eligible g n), ih, pow_succ']
+    rw [(s.mono a b (G.power_succ_maps_prod n)).antisymm
+      (s.mono b a (G.prod_maps_power_succ n)), s.mul g (power_eligible g n), ih, pow_succ']
 
 private abbrev Pattern (C : Type) (b : ℕ) := {u : Finset C // b ≤ #u}
 

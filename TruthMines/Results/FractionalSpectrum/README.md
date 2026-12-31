@@ -12,7 +12,7 @@ $$
 Edges denote distinguishability. Arrows are graph homomorphisms and
 $\circ$ is the lexicographic product. Fritz asks whether a homomorphism between
 blow-ups of the same positive order forces $f(G)\le f(H)$. The proof
-uses order two. The [spectral point](../GraphSpectrum/Statement.lean) takes
+uses order two. The [spectral point](../../Core/Combinatorics/GraphSpectrum/Definitions.lean) takes
 nonnegative real values on finite graphs, respects homomorphisms, takes
 $K_n$ to $n$, adds on joins and multiplies on OR products.
 
