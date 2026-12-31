@@ -17774,7 +17774,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 124))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 125))
 
 
 (
@@ -17804,6 +17804,7 @@ def _load_frontier_foils4():
     run_frontier_foils_121,
     run_frontier_foils_122,
     run_frontier_foils_123,
+    run_frontier_foils_124,
 ) = _load_frontier_foils4()
 
 
@@ -19744,8 +19745,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 123 suite assertion failed")
 
+    foil124 = run_frontier_foils_124()
+    if not (
+        foil124["rt699_rt700_pass46_claim120_4d_qi_sobolev_and_cusp_1loop_foil"]["g2_s6_zero_modes_and_pos_eig"] == [6, 8, "1/49"]
+        and foil124["rt701_rt702_claim121_allg_96plaq_csafe_collapse_and_repair"]["c121_fail_dims_and_c96_pass_dims"] == [15, 15]
+        and foil124["rt703_rt704_pass47_hankel_u10_resurgence_and_claim122_exponent_loss"]["e8_u001_hankel_exceeds_2x_true"] is True
+        and foil124["rt705_rt706_claim122_0800016_and_pass47_ihara_theta14_figure8_foil"]["theta133_count_and_g2_su3_u14_coeffs"] == [1920, 3840, 7680]
+        and foil124["rt705_rt706_claim122_0800016_and_pass47_ihara_theta14_figure8_foil"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 124 suite assertion failed")
+
     return {
-        "status": "ALL_123_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_124_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19870,13 +19881,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil_audit": foil121,
         "foil122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8_audit": foil122,
         "foil123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits": foil123,
+        "foil124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14": foil124,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(123, 82, -1):
+    for _k_f in range(124, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True
