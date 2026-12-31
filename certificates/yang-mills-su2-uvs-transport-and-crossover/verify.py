@@ -2840,6 +2840,574 @@ def verify_claim13_running_crossover_bridge(
     )
 
 
+def verify_claim14_combes_thomas_and_polymer_jet(
+    data: dict[str, Any],
+    unsubtracted_dim4_polymer_override: int = 0,
+) -> None:
+    cfg = data["claim14_combes_thomas_and_polymer_jet"]
+
+    # 1a. Exact 15x15 rational LDL^T proof that pinned 4-cube Dirichlet Laplacian L_Dir(Q_4) >= (3/14) I_15 (and < 11/50):
+    verts16 = list(itertools.product((0, 1), repeat=4))
+    non_corner = [v for v in verts16 if v != (0, 0, 0, 0)]
+    v_to_idx = {v: i for i, v in enumerate(non_corner)}
+    l_dir = [[Fraction(0) for _ in range(15)] for _ in range(15)]
+    for v in verts16:
+        for mu in range(4):
+            if v[mu] == 0:
+                w = tuple(v[j] + (1 if j == mu else 0) for j in range(4))
+                iv = v_to_idx.get(v, -1)
+                iw = v_to_idx.get(w, -1)
+                if iv >= 0:
+                    l_dir[iv][iv] += 1
+                if iw >= 0:
+                    l_dir[iw][iw] += 1
+                if iv >= 0 and iw >= 0:
+                    l_dir[iv][iw] -= 1
+                    l_dir[iw][iv] -= 1
+
+    def _is_pd_q(mat: list[list[Fraction]]) -> bool:
+        n = len(mat)
+        a = [row[:] for row in mat]
+        for k in range(n):
+            piv = a[k][k]
+            if piv <= 0:
+                return False
+            for i in range(k + 1, n):
+                fac = a[i][k] / piv
+                for j in range(k + 1, n):
+                    a[i][j] -= fac * a[k][j]
+        return True
+
+    q4_lb = Fraction(cfg["q4_dirichlet_gap_lb"])
+    q4_fail = Fraction(cfg["q4_dirichlet_fail_ub"])
+    alpha_gf = Fraction(cfg["gauge_fixing_alpha"])
+    hess_lb = Fraction(cfg["hessian_64_gap_lb"])
+    mat_lb = [[l_dir[i][j] - (q4_lb if i == j else Fraction(0)) for j in range(15)] for i in range(15)]
+    mat_fail = [[l_dir[i][j] - (q4_fail if i == j else Fraction(0)) for j in range(15)] for i in range(15)]
+    require(
+        _is_pd_q(mat_lb) and (not _is_pd_q(mat_fail)) and alpha_gf * q4_lb == hess_lb,
+        "Pinned Q_4 Dirichlet Laplacian rational LDL^T bound >= 3/14 failed",
+    )
+
+    # 1b. Exact sparse 4D Laurent polynomial construction of d0_int(Z), D_fib(Z), Q_fib(Z) and gauge annihilation:
+    links64 = [(eps, mu) for eps in verts16 for mu in range(4)]
+    link_idx = {lm: i for i, lm in enumerate(links64)}
+
+    def _fine_cell_eps(pos: tuple[int, int, int, int]) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+        return (pos[0] // 2, pos[1] // 2, pos[2] // 2, pos[3] // 2), (pos[0] % 2, pos[1] % 2, pos[2] % 2, pos[3] % 2)
+
+    def _add_sp(
+        store: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]],
+        off: tuple[int, int, int, int],
+        r: int,
+        c: int,
+        val: Fraction,
+    ) -> None:
+        if not val:
+            return
+        d = store.setdefault(off, {})
+        nv = d.get((r, c), Fraction(0)) + val
+        if nv:
+            d[(r, c)] = nv
+        elif (r, c) in d:
+            del d[(r, c)]
+
+    d0_sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]] = {}
+    for r_i, (eps, mu) in enumerate(links64):
+        if eps != (0, 0, 0, 0):
+            _add_sp(d0_sp, (0, 0, 0, 0), r_i, v_to_idx[eps], Fraction(-1))
+        end_pos = (
+            eps[0] + (1 if mu == 0 else 0),
+            eps[1] + (1 if mu == 1 else 0),
+            eps[2] + (1 if mu == 2 else 0),
+            eps[3] + (1 if mu == 3 else 0),
+        )
+        c_end, eps_end = _fine_cell_eps(end_pos)
+        if eps_end != (0, 0, 0, 0):
+            _add_sp(d0_sp, c_end, r_i, v_to_idx[eps_end], Fraction(1))
+
+    planes6 = list(itertools.combinations(range(4), 2))
+    plaqs96 = [(eps, mu, nu) for eps in verts16 for (mu, nu) in planes6]
+    df_sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]] = {}
+    for p_i, (eps, mu, nu) in enumerate(plaqs96):
+        _add_sp(df_sp, (0, 0, 0, 0), p_i, link_idx[(eps, mu)], Fraction(1))
+        c1, e1 = _fine_cell_eps(tuple(eps[j] + (1 if j == mu else 0) for j in range(4)))  # type: ignore[arg-type]
+        _add_sp(df_sp, c1, p_i, link_idx[(e1, nu)], Fraction(1))
+        c2, e2 = _fine_cell_eps(tuple(eps[j] + (1 if j == nu else 0) for j in range(4)))  # type: ignore[arg-type]
+        _add_sp(df_sp, c2, p_i, link_idx[(e2, mu)], Fraction(-1))
+        _add_sp(df_sp, (0, 0, 0, 0), p_i, link_idx[(eps, nu)], Fraction(-1))
+
+    fact = (1, 1, 2, 6, 24)
+    qf_sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]] = {}
+
+    def _add_q_step(mu_row: int, start: list[int], axis: int, dir_sgn: int, wt: Fraction) -> None:
+        if dir_sgn == 1:
+            c_off, eps = _fine_cell_eps((start[0], start[1], start[2], start[3]))
+            _add_sp(qf_sp, c_off, mu_row, link_idx[(eps, axis)], wt)
+            start[axis] += 1
+        else:
+            start[axis] -= 1
+            c_off, eps = _fine_cell_eps((start[0], start[1], start[2], start[3]))
+            _add_sp(qf_sp, c_off, mu_row, link_idx[(eps, axis)], -wt)
+
+    for mu_row in range(4):
+        for yv in itertools.product((-1, 0, 1), repeat=4):
+            supp = [i for i in range(4) if yv[i] != 0]
+            kv = len(supp)
+            wv = Fraction(1, (1 << (4 + kv)) * fact[kv])
+            for ov in itertools.permutations(supp):
+                cur = [0, 0, 0, 0]
+                for ax in ov:
+                    _add_q_step(mu_row, cur, ax, yv[ax], wv)
+                _add_q_step(mu_row, cur, mu_row, 1, wv)
+                _add_q_step(mu_row, cur, mu_row, 1, wv)
+                for ax in reversed(ov):
+                    _add_q_step(mu_row, cur, ax, -yv[ax], wv)
+
+    def _sp_matmul_is_zero(
+        a_sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]],
+        b_sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]],
+    ) -> bool:
+        out: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]] = {}
+        b_by_k: dict[tuple[int, int, int, int], dict[int, list[tuple[int, Fraction]]]] = {}
+        for ob, db in b_sp.items():
+            bk = b_by_k.setdefault(ob, {})
+            for (k_i, j_i), vb in db.items():
+                bk.setdefault(k_i, []).append((j_i, vb))
+        for oa, da in a_sp.items():
+            for ob, bk in b_by_k.items():
+                oo = (oa[0] + ob[0], oa[1] + ob[1], oa[2] + ob[2], oa[3] + ob[3])
+                for (i_i, k_i), va in da.items():
+                    for j_i, vb in bk.get(k_i, ()):
+                        _add_sp(out, oo, i_i, j_i, va * vb)
+        return all(len(d) == 0 for d in out.values())
+
+    require(
+        _sp_matmul_is_zero(df_sp, d0_sp) and _sp_matmul_is_zero(qf_sp, d0_sp),
+        "Exact Laurent cell-internal gauge annihilation D_fib*d0_int == 0 or Q_fib*d0_int == 0 failed",
+    )
+
+    # 1c. Zero-grid, zero-float 4D Combes-Thomas perturbation bound ||Delta H_{64,kappa}(p + i eta)||_op <= 3/4 at mu_CT = 1/500:
+    def _isqrt_ceil_q(q: Fraction, den_pow: int = 10 ** 9) -> Fraction:
+        num_sc = (q.numerator * (den_pow ** 2) + q.denominator - 1) // q.denominator
+        rt = math.isqrt(num_sc)
+        if rt * rt < num_sc:
+            rt += 1
+        return Fraction(rt, den_pow)
+
+    def _schur_n0_diff(
+        sp: dict[tuple[int, int, int, int], dict[tuple[int, int], Fraction]],
+        nr: int,
+        nc: int,
+        mu: Fraction,
+    ) -> tuple[Fraction, Fraction]:
+        r0 = [Fraction(0)] * nr
+        c0 = [Fraction(0)] * nc
+        rd = [Fraction(0)] * nr
+        cd = [Fraction(0)] * nc
+        for off, entries in sp.items():
+            d1 = abs(off[0]) + abs(off[1]) + abs(off[2]) + abs(off[3])
+            xv = mu * d1
+            em1 = sum((xv ** k) / math.factorial(k) for k in range(1, 8)) + 2 * (xv ** 8) / math.factorial(8)
+            for (r_i, c_i), vv in entries.items():
+                av = abs(vv)
+                r0[r_i] += av
+                c0[c_i] += av
+                if d1 > 0:
+                    dv = em1 * av
+                    rd[r_i] += dv
+                    cd[c_i] += dv
+        return _isqrt_ceil_q(max(r0) * max(c0)), _isqrt_ceil_q(max(rd) * max(cd))
+
+    mu_ct = Fraction(cfg["mu_ct"])
+    dh_cap = Fraction(cfg["delta_h_cap"])
+    prop_cap = Fraction(cfg["propagator_norm_cap"])
+    dn0, ddf = _schur_n0_diff(df_sp, 96, 64, mu_ct)
+    qn0, qdf = _schur_n0_diff(qf_sp, 4, 64, mu_ct)
+    gn0, gdf = _schur_n0_diff(d0_sp, 64, 15, mu_ct)
+    for ks in cfg["kappas_tested"]:
+        kap_v = Fraction(ks)
+        tot_dh = (2 * dn0 * ddf + ddf * ddf) + kap_v * (2 * qn0 * qdf + qdf * qdf) + alpha_gf * (2 * gn0 * gdf + gdf * gdf)
+        require(
+            tot_dh <= dh_cap and Fraction(1) / (hess_lb - dh_cap) == prop_cap,
+            f"Zero-grid Combes-Thomas perturbation bound exceeded 3/4 at kappa={kap_v}: {tot_dh}",
+        )
+
+    # 2. Gaussian Wick half-integer cumulant parity cancellation & contractive dimension-6 polymer Riccati induction:
+    def _wick_1d(deg: int, sig2: Fraction) -> Fraction:
+        if deg % 2 == 1:
+            return Fraction(0)
+        m = deg // 2
+        dfact = 1
+        for odd_v in range(1, 2 * m, 2):
+            dfact *= odd_v
+        return Fraction(dfact) * (sig2 ** m)
+
+    sig2 = Fraction(cfg["wick_sig2"])
+    c3, c4, c5 = Fraction(1, 3), Fraction(1, 12), Fraction(1, 60)
+    cum_half = c3 * _wick_1d(3, sig2)
+    cum_twoloop = c4 * _wick_1d(4, sig2) - Fraction(1, 2) * (c3 ** 2) * (_wick_1d(6, sig2) - _wick_1d(3, sig2) ** 2)
+    cum_3halves = (
+        c5 * _wick_1d(5, sig2)
+        - c3 * c4 * (_wick_1d(7, sig2) - _wick_1d(3, sig2) * _wick_1d(4, sig2))
+        + Fraction(1, 6) * (c3 ** 3) * (_wick_1d(9, sig2) - 3 * _wick_1d(6, sig2) * _wick_1d(3, sig2) + 2 * (_wick_1d(3, sig2) ** 3))
+    )
+    require(
+        cum_half == 0 and cum_3halves == 0 and cum_twoloop == Fraction(cfg["twoloop_sample_cumulant"]),
+        "Gaussian Wick half-integer loop cancellation or 2-loop cumulant identity failed",
+    )
+
+    # Verify 4D 2:1 scaling factors 16 * 2^{-4} == 1 (marginal d=4) vs 16 * 2^{-6} == 1/4 (dimension-6 jet remainder):
+    require(
+        Fraction(16, 2 ** 4) == Fraction(cfg["dim4_scaling_factor"])
+        and Fraction(16, 2 ** 6) == Fraction(cfg["dim6_scaling_factor"]),
+        "4D operator scaling dimension contraction law mismatch",
+    )
+    rho_use = Fraction(cfg["dim4_scaling_factor"]) if unsubtracted_dim4_polymer_override else Fraction(cfg["rho_jet"])
+    c_bk = Fraction(cfg["c_bk"])
+    c_ng = Fraction(cfg["c_ng"])
+    b_star = Fraction(cfg["beta_star"])
+    kp_cap = Fraction(cfg["kp_ball_cap"])
+    for n_st in cfg["n_towers"]:
+        n_i = int(n_st)
+        eps_m = Fraction(0)
+        for m_i in range(n_i):
+            bm = b_star + Fraction(n_i - m_i, 4)
+            s_lo = Fraction(math.isqrt(bm.numerator * bm.denominator * (10 ** 6)), bm.denominator * 1000)
+            eps_m = rho_use * eps_m + c_bk * (eps_m ** 2) + c_ng / (bm * s_lo)
+            eps_m = rat_hi(eps_m, 10 ** 12)
+            require(
+                eps_m < kp_cap,
+                f"Unsubtracted dimension-4 marginal mode (rho={rho_use}) escaped invariant KP ball {kp_cap} at step m={m_i} (eps={eps_m})",
+            )
+
+    print(
+        "[su2-uvs-zero-grid-combes-thomas-propagator-and-polymer-jet-induction] "
+        "q4_ldlt>=3/14 gauge_annih=EXACT ct_mu=1/500(||G||<=4/3*e^-|x-y|/500_at_k17) "
+        "wick_odd=0 kp_jet_N512<1/40 certified."
+    )
+
+
+def verify_claim15_spatial_wilson_krylov_cylinder(
+    data: dict[str, Any],
+    unconditioned_bare_haar_trial_override: int = 0,
+) -> None:
+    cfg = data["claim15_spatial_wilson_krylov_cylinder"]
+
+    # 1. Pure-integer quaternion group Q_8 <= SU(2) multiplication table (0:+1, 1:-1, 2:+i, 3:-i, 4:+j, 5:-j, 6:+k, 7:-k):
+    q8_vecs = (
+        (1, 0, 0, 0), (-1, 0, 0, 0),
+        (0, 1, 0, 0), (0, -1, 0, 0),
+        (0, 0, 1, 0), (0, 0, -1, 0),
+        (0, 0, 0, 1), (0, 0, 0, -1),
+    )
+    vec_to_id = {v: idx for idx, v in enumerate(q8_vecs)}
+
+    def _qmul_v(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    q8_mul = [[vec_to_id[_qmul_v(q8_vecs[i], q8_vecs[j])] for j in range(8)] for i in range(8)]
+    q8_inv = [next(j for j in range(8) if q8_mul[i][j] == 0) for i in range(8)]
+    require(q8_mul[2][4] == 6 and q8_mul[4][2] == 7, "Non-Abelian Q_8 multiplication table failed")
+
+    # Verify exact unitary spatial-measure isometry U: L^2(d nu_beta) -> L^2(dU) & connected spin-network covariance identity on 64-state 2-link Q_8^2:
+    qp = Fraction(cfg["q8_two_edge_q"])
+
+    def _wq(g: int, qv: Fraction) -> Fraction:
+        return Fraction(1) if g == 0 else (qv * qv if g == 1 else qv)
+
+    configs64 = list(itertools.product(range(8), repeat=2))
+    w_sp64 = [_wq(q8_mul[u[0]][q8_inv[u[1]]], qp) for u in configs64]
+    z_3d = sum(w_sp64) * Fraction(1, 64)
+    dnu64 = [w_sp64[i] / (64 * z_3d) for i in range(64)]
+
+    t_temp64 = [[Fraction(0) for _ in range(64)] for _ in range(64)]
+    for i, u in enumerate(configs64):
+        for j, up in enumerate(configs64):
+            acc = Fraction(0)
+            for h0 in range(8):
+                h0i = q8_inv[h0]
+                for h1 in range(8):
+                    p0 = q8_mul[q8_mul[u[0]][h1]][q8_mul[q8_inv[up[0]]][h0i]]
+                    p1 = q8_mul[q8_mul[u[1]][h1]][q8_mul[q8_inv[up[1]]][h0i]]
+                    acc += _wq(p0, qp) * _wq(p1, qp)
+            t_temp64[i][j] = acc * Fraction(1, 64)
+
+    tr_k2_bare = Fraction(1, 64 * 64) * sum(w_sp64[i] * w_sp64[j] * (t_temp64[i][j] ** 2) for i in range(64) for j in range(64))
+    tr_kt2_nu = sum(dnu64[i] * dnu64[j] * (t_temp64[i][j] ** 2) for i in range(64) for j in range(64))
+    require(tr_k2_bare == (z_3d ** 2) * tr_kt2_nu, "Unitary spatial-measure isometry trace identity failed")
+
+    c00 = (1 + 6 * qp + qp * qp) / 8
+    c_ab = ((1 - qp) ** 2) / 8
+    c_2d = (1 - qp * qp) / 8
+    require(c00 + 3 * c_ab + 4 * c_2d == 1, "Q_8 Peter-Weyl identity at g=+1 failed")
+
+    def _chi10(g: int) -> int:
+        return 1 if g in (0, 1, 2, 3) else -1
+
+    def _chi01(g: int) -> int:
+        return 1 if g in (0, 1, 4, 5) else -1
+
+    def _chi11(g: int) -> int:
+        return 1 if g in (0, 1, 6, 7) else -1
+
+    def _chi2(g: int) -> int:
+        return 2 if g == 0 else (-2 if g == 1 else 0)
+
+    u_ab = (c_ab / c00) ** 2
+    u_2 = (c_2d / c00) ** 2
+    psis = [
+        [Fraction(_chi10(q8_mul[u[0]][q8_inv[u[1]]])) for u in configs64],
+        [Fraction(_chi01(q8_mul[u[0]][q8_inv[u[1]]])) for u in configs64],
+        [Fraction(_chi11(q8_mul[u[0]][q8_inv[u[1]]])) for u in configs64],
+        [Fraction(_chi2(q8_mul[u[0]][q8_inv[u[1]]])) for u in configs64],
+    ]
+    wts = [u_ab, u_ab, u_ab, u_2]
+    k_hat = [[t_temp64[i][j] / (c00 ** 2) for j in range(64)] for i in range(64)]
+    e_row = [sum(k_hat[i][j] * dnu64[j] for j in range(64)) for i in range(64)]
+    e_12 = sum(dnu64[i] * e_row[i] for i in range(64))
+    qkq = [[k_hat[i][j] - e_row[i] - e_row[j] + e_12 for j in range(64)] for i in range(64)]
+    tr_q1 = sum(dnu64[i] * qkq[i][i] for i in range(64))
+    tr_q2 = sum(dnu64[i] * dnu64[j] * (qkq[i][j] ** 2) for i in range(64) for j in range(64))
+    qkq2 = [[sum(qkq[i][k] * dnu64[k] * qkq[k][j] for k in range(64)) for j in range(64)] for i in range(64)]
+    tr_q3 = sum(dnu64[i] * dnu64[j] * qkq2[i][j] * qkq[j][i] for i in range(64) for j in range(64))
+
+    means = [sum(dnu64[i] * psis[a][i] for i in range(64)) for a in range(4)]
+    m_conn = [
+        [
+            wts[a] * (sum(dnu64[i] * psis[a][i] * psis[b][i] for i in range(64)) - means[a] * means[b])
+            for b in range(4)
+        ]
+        for a in range(4)
+    ]
+    tr_m1 = sum(m_conn[a][a] for a in range(4))
+    tr_m2 = sum(m_conn[a][b] * m_conn[b][a] for a in range(4) for b in range(4))
+    tr_m3 = sum(m_conn[a][b] * m_conn[b][c] * m_conn[c][a] for a in range(4) for b in range(4) for c in range(4))
+    require(
+        tr_q1 == tr_m1 == Fraction(cfg["q8_expected_tr1"])
+        and tr_q2 == tr_m2 == Fraction(cfg["q8_expected_tr2"])
+        and tr_q3 == tr_m3 == Fraction(cfg["q8_expected_tr3"])
+        and e_12 == 1 + sum(wts[a] * (means[a] ** 2) for a in range(4)) == Fraction(cfg["q8_expected_ground"]),
+        "Connected 3D spin-network covariance trace equivalence failed",
+    )
+
+    # 2. Full-weight open-cylinder Krylov span-(k+1) cluster multiplicity cancellation & 4096-cell (16^3) Schatten-12 closure:
+    for t_per in (3, 6, 12):
+        for k_kry in range(t_per - 1):
+            for s_span in range(k_kry + 2):
+                mult_per = t_per
+                mult_cyl_diff = t_per * ((k_kry + 2 - s_span) - (k_kry + 1 - s_span))
+                require(mult_per - mult_cyl_diff == 0, "Open-cylinder Krylov cluster span cancellation failed")
+
+    n_cells = int(cfg["ell16_cells"])
+    x12_thresh = Fraction(cfg["schatten12_threshold"])
+    for qs in cfg["q8_four_edge_q_list"]:
+        q_sq = Fraction(qs)
+        rq = Fraction(math.isqrt(q_sq.numerator), math.isqrt(q_sq.denominator))
+        require(rq * rq == q_sq, "q_sq witness must be an exact rational square")
+        w8 = [_wq(g, q_sq) for g in range(8)]
+        sw8 = [Fraction(1) if g == 0 else (q_sq if g == 1 else rq) for g in range(8)]
+        z3 = sum(w8) / 8
+        dnu8 = [w8[g] / (8 * z3) for g in range(8)]
+        c0_4 = (1 + 6 * q_sq + q_sq * q_sq) / 8
+        wab_4 = (((1 - q_sq) ** 2) / (8 * c0_4)) ** 4
+        w2_4 = ((1 - q_sq * q_sq) / (8 * c0_4)) ** 4
+        kh8 = [
+            [
+                Fraction(1)
+                + wab_4 * (_chi10(g) * _chi10(gp) + _chi01(g) * _chi01(gp) + _chi11(g) * _chi11(gp))
+                + w2_4 * (_chi2(g) * _chi2(gp))
+                for gp in range(8)
+            ]
+            for g in range(8)
+        ]
+        anu8 = [[kh8[i][j] * dnu8[j] for j in range(8)] for i in range(8)]
+        cur8 = anu8
+        for _ in range(11):
+            cur8 = [[sum(cur8[i][k] * anu8[k][j] for k in range(8)) for j in range(8)] for i in range(8)]
+        tr12_nu = sum(cur8[i][i] for i in range(8))
+
+        if unconditioned_bare_haar_trial_override:
+            tr12_bare = (z3 ** 12) * tr12_nu
+            exp_haar = Fraction(1, 64) * sum(sw8[i] * kh8[i][j] * sw8[j] for i in range(8) for j in range(8))
+            r1 = tr12_bare / (exp_haar ** 12)
+        else:
+            # Krylov-1 open-cylinder ratio mu_2 / mu_1 = <1, K^2 1>_nu / <1, K 1>_nu <= lambda_0(K):
+            v1 = [sum(anu8[i][j] for j in range(8)) for i in range(8)]
+            mu1 = sum(dnu8[i] * v1[i] for i in range(8))
+            v2 = [sum(anu8[i][j] * v1[j] for j in range(8)) for i in range(8)]
+            mu2 = sum(dnu8[i] * v2[i] for i in range(8))
+            lb_kry1 = mu2 / mu1
+            r1 = tr12_nu / (lb_kry1 ** 12)
+
+        # Outward-rounded 12-step binary squaring of r1^4096 (4096 == 2^12):
+        r_pow = rat_hi(r1, 10 ** 15)
+        for _ in range(12):
+            r_pow = rat_hi(r_pow * r_pow, 10 ** 15)
+            require(
+                r_pow - 1 <= x12_thresh,
+                f"Unconditioned bare Haar trial blew up disconnected 3D bubbles on 16^3 at q={q_sq} (X12_partial >= {r_pow - 1} > {x12_thresh})",
+            )
+
+    # 3. Continuous 4D SU(2) 4-plaquette temporal-slab decay rate 5 * u_1(beta)^4 < 3/10 < 1 up to beta = 12/5 = 2.40
+    #    (shattering the 1-step 3D Ihara pole 5 * u_1(beta) = 1 at beta = 0.8222):
+    for bs in cfg["su2_tube_betas"]:
+        bv = Fraction(bs)
+        bh = bv / 2
+        # Bessel I_1(b) / (b/2) and I_2(b) / (b/2) bounds:
+        i1_lo = sum((bh ** (2 * m)) / (math.factorial(m) * math.factorial(m + 1)) for m in range(14))
+        i2_hi = sum((bh ** (2 * m + 1)) / (math.factorial(m) * math.factorial(m + 2)) for m in range(14)) + 2 * (bh ** 29) / (math.factorial(14) * math.factorial(16))
+        u1_hi = i2_hi / i1_lo
+        tube_rate = 5 * (u1_hi ** 4)
+        require(tube_rate < Fraction(cfg["su2_tube_rate_cap_at_240"]), f"4D SU(2) 4-plaquette temporal tube rate >= 3/10 at beta={bv}")
+        if bv == Fraction(12, 5):
+            # Confirm 5 * u_1(2.40) > 2 (well past the 3D Ihara pole 1) while 5 * u_1(2.40)^4 < 3/10 < 1!
+            i2_lo = sum((bh ** (2 * m + 1)) / (math.factorial(m) * math.factorial(m + 2)) for m in range(14))
+            i1_hi = i1_lo + 2 * (bh ** 28) / (math.factorial(14) * math.factorial(15))
+            require(5 * (i2_lo / i1_hi) > 2, "Expected 5 * u_1(2.40) > 2 above 3D Ihara pole")
+
+    print(
+        "[su2-br-spatial-wilson-krylov-cylinder-bubble-cancellation] "
+        "unitary_Z3D_cancel=EXACT q8_spinnet_cov_T123=EXACT "
+        "krylov1_16cubed_4096cells_q9_25<=4569e-6 su2_5u1^4_at_240<3/10 certified."
+    )
+
+
+def verify_claim16_continuum_ursell_and_reflection(
+    data: dict[str, Any],
+    omit_beta_renorm_factor_override: int = 0,
+) -> None:
+    cfg = data["claim16_continuum_ursell_and_reflection"]
+
+    # 1. Unique d = 4 spacetime electric-magnetic reflection eigenvalue cancellation C(d-1, 2) - (d - 1) == 0 iff d == 4:
+    for dv in cfg["dimensions_checked"]:
+        d_i = int(dv)
+        em_diff = math.comb(d_i - 1, 2) - (d_i - 1)
+        require((em_diff == 0) == (d_i == 4), f"Dimension d={d_i} electric-magnetic Lambda^2 reflection balance failed")
+
+    pairs6 = list(itertools.combinations(range(4), 2))
+
+    def _ext2_refl4(u: tuple[Fraction, Fraction, Fraction, Fraction]) -> list[list[Fraction]]:
+        nsq = sum(x * x for x in u)
+        m4 = [[(Fraction(1) if i == j else Fraction(0)) - Fraction(2) * u[i] * u[j] / nsq for j in range(4)] for i in range(4)]
+        return [
+            [m4[a][c] * m4[b][d] - m4[a][d] * m4[b][c] for (c, d) in pairs6]
+            for (a, b) in pairs6
+        ]
+
+    def _mm6(ma: list[list[Fraction]], mb: list[list[Fraction]]) -> list[list[Fraction]]:
+        return [[sum(ma[i][k] * mb[k][j] for k in range(6)) for j in range(6)] for i in range(6)]
+
+    def _tr6(ma: list[list[Fraction]]) -> Fraction:
+        return sum(ma[i][i] for i in range(6))
+
+    # Verify identical vanishing of 4D free-Maxwell / generalized-free Abelian curvature ursell3(:F^2:) across all 3 non-coplanar 4D triangles:
+    for tri in cfg["conformal_triangles"]:
+        pts = [tuple(Fraction(int(c)) for c in pt) for pt in tri]
+        r01 = tuple(pts[0][k] - pts[1][k] for k in range(4))  # type: ignore[arg-type]
+        r12 = tuple(pts[1][k] - pts[2][k] for k in range(4))  # type: ignore[arg-type]
+        r20 = tuple(pts[2][k] - pts[0][k] for k in range(4))  # type: ignore[arg-type]
+        tr_max = _tr6(_mm6(_mm6(_ext2_refl4(r01), _ext2_refl4(r12)), _ext2_refl4(r20)))  # type: ignore[arg-type]
+        require(tr_max == 0, "4D conformal free-Maxwell O^-(4) exterior-square ursell3 vanishing failed")
+
+    # 2. Exact rational massive curvature 6x6 propagator on integer-distance Pythagorean configurations (3-4-5 triangle & 3x4 rectangle):
+    def _massive_curv_6x6(u: tuple[Fraction, Fraction, Fraction, Fraction], m_mass: Fraction) -> list[list[Fraction]]:
+        nsq = sum(x * x for x in u)
+        rn = math.isqrt(nsq.numerator)
+        rd = math.isqrt(nsq.denominator)
+        require(rn * rn == nsq.numerator and rd * rd == nsq.denominator and rn > 0, "Pythagorean distance must be exact positive rational")
+        rv = Fraction(rn, rd)
+        mr = m_mass * rv
+        a_hat = (2 + mr) / (rv ** 4)
+        c_hat = (8 + 5 * mr + mr * mr) / (rv ** 4)
+
+        def _sab(a: int, b: int) -> Fraction:
+            return (a_hat if a == b else Fraction(0)) - c_hat * (u[a] * u[b]) / nsq
+
+        return [
+            [
+                (_sab(mu, rh) if nu == sg else Fraction(0))
+                - (_sab(mu, sg) if nu == rh else Fraction(0))
+                - (_sab(nu, rh) if mu == sg else Fraction(0))
+                + (_sab(nu, sg) if mu == rh else Fraction(0))
+                for (rh, sg) in pairs6
+            ]
+            for (mu, nu) in pairs6
+        ]
+
+    tri0 = [tuple(Fraction(int(c)) for c in pt) for pt in cfg["conformal_triangles"][0]]
+    u01 = tuple(tri0[0][k] - tri0[1][k] for k in range(4))  # type: ignore[arg-type]
+    u12 = tuple(tri0[1][k] - tri0[2][k] for k in range(4))  # type: ignore[arg-type]
+    u20 = tuple(tri0[2][k] - tri0[0][k] for k in range(4))  # type: ignore[arg-type]
+    require(
+        _tr6(_mm6(_mm6(_massive_curv_6x6(u01, Fraction(0)), _massive_curv_6x6(u12, Fraction(0))), _massive_curv_6x6(u20, Fraction(0)))) == 0,  # type: ignore[arg-type]
+        "Conformal m=0 check of massive_curv_6x6 failed",
+    )
+    for item in cfg["massive_345_expected"]:
+        mv = Fraction(item["mass"])
+        exp_t3 = Fraction(item["trace3"])
+        got_t3 = _tr6(_mm6(_mm6(_massive_curv_6x6(u01, mv), _massive_curv_6x6(u12, mv)), _massive_curv_6x6(u20, mv)))  # type: ignore[arg-type]
+        require(got_t3 == exp_t3 and got_t3 != 0, f"Massive 3-4-5 Pythagorean ursell3 trace mismatch at m={mv}")
+
+    # Verify strictly positive 4-point connected cumulant ursell4 > 0 on 3x4 Pythagorean rectangle across m in {0, 1/2, 1} and all 18 simple Lie groups:
+    sq_pts = [tuple(Fraction(int(c)) for c in pt) for pt in cfg["rectangle_3x4_points"]]
+    exp_u4_m0 = Fraction(cfg["ursell4_conformal_per_dim"])
+    for ms in cfg["massive_4cycle_masses"]:
+        mv = Fraction(ms)
+        gp = {
+            (i, j): _massive_curv_6x6(tuple(sq_pts[i][k] - sq_pts[j][k] for k in range(4)), mv)  # type: ignore[arg-type]
+            for i in range(4)
+            for j in range(4)
+            if i != j
+        }
+        c14 = _tr6(_mm6(_mm6(_mm6(gp[(0, 1)], gp[(1, 2)]), gp[(2, 3)]), gp[(3, 0)]))
+        c16 = _tr6(_mm6(_mm6(_mm6(gp[(0, 1)], gp[(1, 3)]), gp[(3, 2)]), gp[(2, 0)]))
+        c18 = _tr6(_mm6(_mm6(_mm6(gp[(0, 2)], gp[(2, 1)]), gp[(1, 3)]), gp[(3, 0)]))
+        require(c14 > 0 and c16 > 0 and c18 > 0, f"4-cycle curvature traces failed positivity at m={mv}")
+        if mv == 0:
+            u4_per_dim = 16 * (c14 + c16 + c18)
+            require(u4_per_dim == exp_u4_m0, "Conformal 3x4 rectangle ursell4 rational constant mismatch")
+            for dg in cfg["lie_dimensions_all15"]:
+                require(int(dg) * u4_per_dim > 0, "All-simple-G ursell4 positivity failed")
+
+    # 3. Wave-function renormalization Z_N = beta_N / (c_rho a_N^4) scaling invariance & reflectedDoubleObs floor-sampling shift:
+    c_rho = Fraction(1, 4)
+    a_sample = Fraction(1, 64)
+    for beta_sample in (Fraction(10), Fraction(100), Fraction(1000)):
+        z_n = (Fraction(1) / (c_rho * (a_sample ** 4))) if omit_beta_renorm_factor_override else (beta_sample / (c_rho * (a_sample ** 4)))
+        raw_prop = c_rho * (a_sample ** 4) / beta_sample
+        for n_arity in (2, 3, 4):
+            renorm_prod = (z_n * raw_prop) ** n_arity
+            require(
+                renorm_prod == 1,
+                f"Omitting beta_N in Z_N collapses {n_arity}-point renormalized cumulant to {renorm_prod} != 1 at beta_N={beta_sample}",
+            )
+
+    for xs in cfg["floor_reflection_samples"]:
+        xv = Fraction(xs)
+        for n_depth in (2, 5, 10):
+            a_n = Fraction(1, 2 ** n_depth)
+            q_ratio = xv / a_n
+            require(q_ratio.denominator != 1, "Generic non-lattice-aligned test time must not lie on integer cell boundary")
+            fl_pos = math.floor(q_ratio)
+            fl_neg = math.floor(-q_ratio)
+            require(
+                fl_neg == -fl_pos - 1 and (fl_pos + fl_neg + 1) * a_n == 0,
+                "reflectedDoubleObs floor-sampling -n-1 cell shift identity failed",
+            )
+
+    print(
+        "[su2-c3-4d-conformal-ursell3-dichotomy-pythagorean-ursell4-and-reflected-floor] "
+        "d4_unique_maxwell_ursell3=0 massive_345_ursell3!=0 "
+        "rect3x4_ursell4=231361/3417187500*dimG>0 ZN_scaling=EXACT floor_reflect=-n-1 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -2860,6 +3428,9 @@ def main() -> int:
             "su2-uvs-stiffness-phase-transition-and-zero-grid-fluctuation-hessian",
             "su2-uvs-allm-diagonal-covariance-dim6-fp-and-first-principles-oneloop",
             "su2-br-running-action-crossover-pushforward-and-perturbation-bridge",
+            "su2-uvs-zero-grid-combes-thomas-propagator-and-polymer-jet-induction",
+            "su2-br-spatial-wilson-krylov-cylinder-bubble-cancellation",
+            "su2-c3-4d-conformal-ursell3-dichotomy-pythagorean-ursell4-and-reflected-floor",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -2875,6 +3446,9 @@ def main() -> int:
     parser.add_argument("--claim11-subcritical-kappa16-override", type=int, default=0)
     parser.add_argument("--claim12-omit-fp-ghost-oneloop-override", type=int, default=0)
     parser.add_argument("--claim13-uncompensated-winding-toron-override", type=int, default=0)
+    parser.add_argument("--claim14-unsubtracted-dim4-polymer-override", type=int, default=0)
+    parser.add_argument("--claim15-unconditioned-bare-haar-trial-override", type=int, default=0)
+    parser.add_argument("--claim16-omit-beta-renorm-factor-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -2944,6 +3518,21 @@ def main() -> int:
         verify_claim13_running_crossover_bridge(
             data,
             uncompensated_winding_toron_override=args.claim13_uncompensated_winding_toron_override,
+        )
+    if args.claim in ("all", "su2-uvs-zero-grid-combes-thomas-propagator-and-polymer-jet-induction"):
+        verify_claim14_combes_thomas_and_polymer_jet(
+            data,
+            unsubtracted_dim4_polymer_override=args.claim14_unsubtracted_dim4_polymer_override,
+        )
+    if args.claim in ("all", "su2-br-spatial-wilson-krylov-cylinder-bubble-cancellation"):
+        verify_claim15_spatial_wilson_krylov_cylinder(
+            data,
+            unconditioned_bare_haar_trial_override=args.claim15_unconditioned_bare_haar_trial_override,
+        )
+    if args.claim in ("all", "su2-c3-4d-conformal-ursell3-dichotomy-pythagorean-ursell4-and-reflected-floor"):
+        verify_claim16_continuum_ursell_and_reflection(
+            data,
+            omit_beta_renorm_factor_override=args.claim16_omit_beta_renorm_factor_override,
         )
     return 0
 

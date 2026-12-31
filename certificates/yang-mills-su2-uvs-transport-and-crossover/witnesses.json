@@ -213,6 +213,200 @@
     ],
     "tamper_winding_amp": "1/10"
   },
+  "claim14_combes_thomas_and_polymer_jet": {
+    "beta_star": "5",
+    "c_bk": "4",
+    "c_ng": "1/10",
+    "delta_h_cap": "3/4",
+    "dim4_scaling_factor": "1",
+    "dim6_scaling_factor": "1/4",
+    "gauge_fixing_alpha": "7",
+    "hessian_64_gap_lb": "3/2",
+    "kappas_tested": [
+      "16",
+      "1552/93",
+      "17"
+    ],
+    "kp_ball_cap": "1/40",
+    "mu_ct": "1/500",
+    "n_towers": [
+      8,
+      32,
+      128,
+      512
+    ],
+    "propagator_norm_cap": "4/3",
+    "q4_dirichlet_fail_ub": "11/50",
+    "q4_dirichlet_gap_lb": "3/14",
+    "rho_jet": "1/2",
+    "twoloop_sample_cumulant": "-11/81",
+    "wick_sig2": "2/3"
+  },
+  "claim15_spatial_wilson_krylov_cylinder": {
+    "ell16_cells": 4096,
+    "q8_expected_ground": "83848/83521",
+    "q8_expected_tr1": "3600/83521",
+    "q8_expected_tr2": "8233728/6975757441",
+    "q8_expected_tr3": "22835171328/582622237229761",
+    "q8_four_edge_q_list": [
+      "9/16",
+      "4/9",
+      "25/64",
+      "9/25"
+    ],
+    "q8_two_edge_q": "1/2",
+    "schatten12_threshold": "4569/1000000",
+    "su2_tube_betas": [
+      "4/5",
+      "1",
+      "3/2",
+      "2",
+      "12/5"
+    ],
+    "su2_tube_rate_cap_at_240": "3/10"
+  },
+  "claim16_continuum_ursell_and_reflection": {
+    "conformal_triangles": [
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          4
+        ]
+      ]
+    ],
+    "dimensions_checked": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "floor_reflection_samples": [
+      "1/3",
+      "7/5",
+      "13/9",
+      "103/17"
+    ],
+    "lie_dimensions_all15": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "massive_345_expected": [
+      {
+        "mass": "1/2",
+        "trace3": "-93499/2592000000"
+      },
+      {
+        "mass": "1",
+        "trace3": "-16979/20250000"
+      },
+      {
+        "mass": "2",
+        "trace3": "-631283/20250000"
+      }
+    ],
+    "massive_4cycle_masses": [
+      "0",
+      "1/2",
+      "1"
+    ],
+    "rectangle_3x4_points": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "ursell4_conformal_per_dim": "231361/3417187500"
+  },
   "claim1_allscale_cone_and_em": {
     "birth_surplus_coeff_su2": "3808/7740",
     "c1_diag": "771/4096",
