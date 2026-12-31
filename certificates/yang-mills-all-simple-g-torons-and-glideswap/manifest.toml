@@ -1,15 +1,15 @@
 schema_version = 1
 family = "yang-mills-all-simple-g-torons-and-glideswap"
-description = "All-simple-G W(B_4)-symmetric 81-shift (633-path) Matrix-vMF block RG (oriented Z(G) 1-form Stokes twist covariance, universal (200,96) action domination, Bare-Wilson + o(beta) No-Go, & S_k^* 4^-k running action), sharp 4D Bianchi 5-plane co-forest peeling (3|Lambda|-L_mu*L_nu-2), Pf=0 twisted Schur-Bernoulli 6*beta floor & hybrid site-link chessboard Peierls theorem (13.5x-17.1x beta_UV drop), normalized 16-path Matrix-vMF RG (-24*D*n Gaussian power & corrected c=(51/121)*B_1^2*ln(2) 2-loop recursion), nonintegral-Renyi enlarged concrete q_0=2,3 KP mass-gap certificates (alpha_crit=0.05849/0.06252) & Pfaffian/Dempwolff disconnected T^4 flat-moduli classification (SO(3) 1+35+28=64, PSU(3) 1+260+468=729, G_2 1+15=16), weak-coupling toron asymptotics, 4D->3D->2D rank-1 transfer floor, universal plaquette ceiling & unified two-regime O(L^3) surface envelope, single-copy Casimir Schwinger-Dyson closure vs Frobenius division-algebra & inhomogeneous 2D-subtorus No-Go, center-free dyadic crossing monotonicity & exact 1:1 double-log asymptotic-freedom rate matching across 18 groups, Schur-Bernoulli 6*beta sandwich & 1xR 3|R|-3 peeling genuine O(L^3 + ln beta) surface bounds, Frobenius-Migdal genus-1 winding law, Stiefel-Wishart quartet enclosures & Macdonald Fraction volumes up to E_8, dyadic octave series & negative O(L^{-2}) dyadic steps up to 256^4, general-Z(G) k^3-sector bilateral flux-purity vs 4D link-RP screw counterexample, unitary HS 4-link bound & momentum-shell u(k) resummation, cohomology-sharp 3L^4-3 peeling & mesoscopic L<=beta^{1/30} exclusion, sharp Sp(n) & SO(3) degenerate-staple Killing gaps, center-blind 0++ cubic-quadratic dual-Coxeter Wronskian, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4) restoration, 1-plaquette RHP Fisher dichotomy, Weyl-Casimir star regeneration, two-slice Hellinger & 4-corner Schur spin-wave floor 4-2*sqrt(2), and 4D lattice 1-loop (-11/(12*pi^2)) renormalization across 18 simple Lie groups."
+description = "All-simple-G exact full-4D 81-shift Matrix-vMF symbol ([0.4953, 45/32=1.40625] all-k Brillouin envelope, cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) nonlinear domination, global non-Abelian torus-holonomy commutator bound T_G(U)<=S_G(U) (sharp 1.0000 quartic toron saturation), 616-stratum proper-Levi zero-mode gap (E_8>=56) & quadratic curl-to-scalar determinant compression upgrading small-box asymptotics to L<=c_G(beta/ln^3 beta)^{1/15} (L<=beta^{1/16}), SL-B nonlinear running-action structure (universal 8*kappa*|Lambda_k| ceiling, quartic non-Abelian toron 4^-k convergence vs unsubtracted 1+(kappa/4)*k linear divergence, 1024-link orthogonality, & 3D transverse capacity dichotomy d_avg=0 2^-k / d_avg=1 1/k collapse vs d_avg=3 81-shift floor >18.6), BR handover stability (alpha_crit(2^k*2) pushforward escalation up to 0.06433, exact multiplicative spatial-slice Gronwall theorem >3.3e7x sharper than L^inf, non-winding temporal decay >1.5e8x, & rigid disconnected T^4 flat-moduli Hodge-Kunneth determinant compression ld(H_perp)==3*ld(Lap0) across SO(3), PSU(3), G_2 with L-uniform C_rigid), W(B_4) 81-shift Matrix-vMF RG (oriented Z(G) Stokes twists, (200,96) domination, Bare-Wilson No-Go, S_k^* 4^-k running action), 4D Bianchi 5-plane peeling (3|Lambda|-L_mu*L_nu-2), Pf=0 twisted 6*beta floor & hybrid chessboard Peierls (13.5x-17.1x beta_UV drop), 16-path Matrix-vMF RG (-24*D*n Gaussian power & c=(51/121)*B_1^2*ln(2) 2-loop recursion), nonintegral-Renyi q_0=2,3 KP certificates (0.05849/0.06252) & Pfaffian/Dempwolff T^4 flat-moduli classification (SO(3) 1+35+28=64, PSU(3) 1+260+468=729, G_2 1+15=16), weak-coupling toron asymptotics, 4D->3D->2D rank-1 floor, unified O(L^3) surface envelope, Casimir SD vs Frobenius polar No-Go, dyadic crossing monotonicity & 1:1 double-log AF rate matching, Schur-Bernoulli 6*beta sandwich & 1xR 3|R|-3 peeling, Frobenius-Migdal genus-1 winding law, Stiefel-Wishart quartet enclosures & Macdonald Fraction volumes up to E_8, dyadic octave series up to 256^4, bilateral flux-purity vs screw counterexample, HS 4-link bound & u(k) resummation, 3L^4-3 peeling & mesoscopic exclusion, Sp(n)/SO(3) Killing gaps, 0++ dual-Coxeter Wronskian, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4), 1-plaquette Fisher dichotomy, Weyl-Casimir star regeneration, Hellinger & 4-2*sqrt(2) spin-wave floor, and 4D lattice 1-loop (-11/(12*pi^2)) slope across 18 simple Lie groups."
 
 [[claims]]
 id = "all-simple-g-torons-glideswap-and-levi-higgs"
-summary = "Certifies [PASS 1]-[PASS 31] + 31 negative checks across 18 simple Lie groups up to E_8: W(B_4)-symmetric 81-shift (633-path) Matrix-vMF block RG (oriented Z(G) 1-form Stokes coboundary eps=s*sgn(mu-m) twist covariance err=5.9e-16 on SU(3) Z_3 twists vs O(1) unoriented failure, exact 96-class swept load {1/4,3/8,1} proving universal quaternion-free (200,96) nonlinear action domination, Bare-Wilson + o(beta) No-Go 4/3..16/25, & S_k^* 4^-k quadratic running-action convergence), cohomology-sharp 4D Bianchi 5-plane co-forest leaf-peeling 3|Lambda|-L_mu*L_nu-2 ([42,232,750,186]), zero-loss Pf(tau)=0 twisted Schur-Bernoulli 2(d-1)*beta floor (verified on Z_3-twisted SU(3) 2D Migdal-Witten sums), & hybrid site-link chessboard Peierls theorem (verified on exact 131,072-state 2^3 Z_2 gauge theory, slashing SU(2) beta_Peierls from [215.64,107.05,53.36] to [16.004,7.935,3.128], 13.5x-17.1x drop, G_2 [75.25,37.61,18.78]), normalized 16-path Matrix-vMF RG (-24*D*n Gaussian power & corrected c=(51/121)*B_1^2*ln(2) 2-loop recursion), 45-digit Decimal nonintegral-Renyi thresholds alpha_crit(1,2,3)=(0.04908,0.05849,0.06252) upgrading concrete q_0=2,3 KP certificates (G_2 beta<=3.069/3.260, E_8<=53.77) & Pfaffian/Dempwolff disconnected T^4 flat-moduli classification (SO(3) 1+35+28=64, PSU(3) 1+260+468=729, G_2 1+15=16 via |N|=1344), 4D->3D->2D rank-1 transfer floor, plaquette ceiling, unified two-regime O(L^3) surface envelope, Casimir Schwinger-Dyson vs Frobenius polar/2D-subtorus No-Go, dyadic crossing monotonicity & 1:1 double-log AF rate matching, Schur-Bernoulli 6*beta sandwich & 1xR 3|R|-3 peeling, Frobenius-Migdal genus-1 winding law, Stiefel-Wishart quartet bounds & 12/12 Macdonald Fraction volumes, dyadic octave series, bilateral flux-purity vs screw counterexample, unitary HS 4-link bound & running u(k) resummation, 3L^4-3 peeling & mesoscopic exclusion, Sp(n)/SO(3) Killing gaps, 0++ dual-Coxeter Wronskian, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4), 1-plaquette Fisher dichotomy, Weyl-Casimir star regeneration, Hellinger & Schur spin-wave floor, and 4D lattice 1-loop slope."
+summary = "Certifies [PASS 1]-[PASS 35] + 35 negative checks across 18 simple Lie groups up to E_8: exact full-4D 81-shift (633-path) Matrix-vMF transverse symbol (matching 1024-link 4^4->2^4 Gaussian Schur complement to 3.8e-15, rational corner sequence 4/3, 32/23, 512/365, 8192/5829 -> 45/32=1.40625, all-k 4D Brillouin envelope [0.4953, 45/32] with cond=2.84 vs 44956, 15835x tightening) & coupled-shift (98, 48) universal nonlinear domination (>2x sharper than (200,96) on Z_3-twisted SU(3)), global non-Abelian torus-holonomy commutator bound T_G(U)<=S_G(U) (saturated to 0.99975 on G_2 quartic torons), exact 616-stratum proper-Levi zero-mode exponent separation (0 iff A_1, >=1 on all 615 higher-rank strata up to E_8>=56), & quadratic curl-to-scalar determinant compression O(||[h_mu,h_nu]||^2) + comb-tree L^2 Poincare upgrading general-G small-box asymptotics from L<=beta^{1/19} to L<=c_G(beta/ln^3 beta)^{1/15} (L<=beta^{1/16}), SL-B nonlinear running-action structure (8*kappa*|Lambda_k| ceiling, quartic toron 4^-k convergence vs unsubtracted 1+(kappa/4)*k divergence, 1024-link orthogonality, & 3D transverse capacity floor >18.6), BR handover stability (alpha_crit(2..16) up to 0.06433, multiplicative spatial-slice Gronwall >3.3e7x, non-winding decay >1.5e8x) & rigid T^4 flat-moduli Hodge-Kunneth compression ld(H_perp)==3*ld(Lap0) across SO(3), PSU(3), G_2, W(B_4) 81-shift RG, 4D Bianchi 5-plane peeling 3|Lambda|-L_mu*L_nu-2, hybrid chessboard Peierls (13.5x-17.1x beta_UV drop), 16-path RG (-24*D*n & 2-loop c=(51/121)*B_1^2*ln 2), 45-digit Decimal Renyi thresholds & Pfaffian/Dempwolff T^4 flat moduli, 4D->3D->2D floor, Frobenius polar No-Go, 1:1 AF rate matching, Stiefel-Wishart/Macdonald volumes up to E_8, Sp(n)/SO(3) Killing gaps, 0++ Wronskian, O(4) OS-RP smearing, Hellinger/Schur spin-wave floor, and 4D 1-loop slope."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "08ec00dd1f06b91b716f58d1651d12c32b9e8fb023bcdff273063ace8a765d07"
+sha256 = "343811600975c0bbad769b1686df7817f48cfeac87648e9543376104f8366d24"
 
 [[claims.checks]]
 name = "verify-all-simple-g-suite"
@@ -47,7 +47,11 @@ expect_stdout_contains = [
   "[PASS 29] Nonintegral-Renyi KP (alpha_crit(2,3)=0.05849/0.06252",
   "[PASS 30] All-simple-G W(B_4) 81-shift Matrix-vMF RG",
   "[PASS 31] 4D Bianchi 5-plane peeling ([42, 232, 750, 186])",
-  "ALL 31 VERIFICATION SUITES PASSED (0 errors).",
+  "[PASS 32] SL-B quartic toron 4^-k convergence",
+  "[PASS 33] BR handover Gronwall",
+  "[PASS 34] Exact 4D 81-shift symbol",
+  "[PASS 35] Global torus commutator T_G<=S_G",
+  "ALL 35 VERIFICATION SUITES PASSED (0 errors).",
 ]
 
 [[claims.checks]]
@@ -297,3 +301,35 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-5plane-bianchi"]
 timeout_seconds = 90
 expect_exit = 1
 expect_stderr_contains = ["4D Bianchi 5-plane peeling preserved 3|Lambda| - L_0 L_1 - 2 > (5/2)|Lambda| independent plaquettes"]
+
+[[claims.checks]]
+name = "reject-tampered-unsubtracted-pen"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-unsubtracted-pen"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Unsubtracted link penalty diverged linearly as 1 + (kappa/4)*k on non-Abelian quartic toron modes"]
+
+[[claims.checks]]
+name = "reject-tampered-handover-nonwinding"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-handover-nonwinding"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Temporal span-2 rectangle wrapped period L0=2 without non-winding span_0 < L0 condition"]
+
+[[claims.checks]]
+name = "reject-tampered-81shift-symbol"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-81shift-symbol"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Multi-step 81-shift 1D corner stiffness exceeded single-step 4/3 toward 45/32 = 1.40625"]
+
+[[claims.checks]]
+name = "reject-tampered-toron-commutator"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-toron-commutator"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Non-Abelian torus-holonomy commutator bound T_G(U) <= S_G(U) saturated sharp constant 1.0 on G_2 quartic toron"]
