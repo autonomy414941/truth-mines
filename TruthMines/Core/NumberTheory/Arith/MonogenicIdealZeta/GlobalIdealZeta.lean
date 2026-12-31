@@ -3,9 +3,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.ReducedCoefficientDecomposition
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
-public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
-public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 /-! # The all-rank global averaged monogenic ideal-zeta series -/
 
@@ -14,7 +11,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology

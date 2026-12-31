@@ -5,6 +5,7 @@ public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIdealZ
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeEulerProduct
 public import TruthMines.Core.Analysis.FinsuppEuler
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
@@ -15,7 +16,7 @@ namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
+open TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology

@@ -10,7 +10,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function
 open scoped BigOperators Classical Polynomial
 open TruthMines.Core.NumberTheory.Arith
