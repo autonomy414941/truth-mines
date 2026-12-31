@@ -31,10 +31,15 @@ def Claim.vacuumBlackLensNonexistence : Prop :=
       ¬ Nonempty (S.H ≃ₜ LensSpace p q)
 ```
 
-The set counted by `Nat.card` is finite by `axisCorners_finite` in
-`Reduction/OrbitManifold/BoundaryAndRods.lean`. It is closed in the compact slice core and
-each point is isolated by an equivariant Bochner chart. No torus fixed point lies on the
-horizon cross-section or in the asymptotic end.
+The set counted by `Nat.card` is finite by
+`Reduction.OrbitManifold.axisCorners_finite`. To use the finiteness proof directly,
+import `TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.BoundaryAndRods`.
+The set is closed in the compact slice core and each point is isolated by an
+equivariant Bochner chart (compare Chruściel, arXiv:0812.3424, Lemma 6.5, and
+Hollands–Yazadjiev, arXiv:0707.2775, Proposition 1). No torus fixed point lies on
+the horizon cross-section or in the asymptotic end. This standard consequence
+recovers the former finiteness field from the retained fields, so deleting it
+does not change the class of exteriors or the logical content of the Claim.
 
 `Statement.lean` depends only on `Statement/Spacetime.lean`, `Statement/Lens.lean`, Mathlib,
 and `TruthMines.Core.Geometry.Lorentzian.*`; it does not import `WeylBlackLens` or expose any
@@ -234,17 +239,19 @@ are also inputs. Hollands–Ishibashi–Wald
 give Killing horizon rigidity in the analytic nondegenerate setting. For a given Killing horizon, the zeroth-law identity is discussed by Rácz–Wald
 ([arXiv:gr-qc/9507055](https://arxiv.org/abs/gr-qc/9507055), §2, equation (3) and Theorem 2.1);
 its arbitrary-dimensional vacuum implication also follows from the Core theorem
-`KillingHorizon.surfaceGravity_const_of_einstein`. Containment in Wen's full H1–H5 class with precisely his asymptotic expansion remains
-open in the formal development.
+`KillingHorizon.surfaceGravity_const_of_einstein`. Containment in Wen's full H1–H5 class with precisely his asymptotic expansion
+is not formalized here.
 
 Wen's Theorem 1 treats the determinant-zero case for both surface-gravity regimes,
 leaving any positive ordinary corner count possible in the theorem's conclusion. For example,
 the lattice list `e₂, (1,1), H, (1,1), e₁` has determinant zero at the horizon and two
 ordinary unimodular junctions. This is an example of rod labels, without asserting that
-a smooth metric realizes them. In Wen §S6.2, the one-sided estimates (S25)–(S26) restrict
-the horizon-length parameter when a prefix or suffix minor satisfies `|P_J| ≥ 1`. The
-bound `η < 1/6` leaves `η = 0` possible and does not rule out these minors in the
-determinant-zero branch.
+a smooth metric realizes them. In Wen §S6.2, for positive Weyl horizon length, the one-sided estimates
+(S25)–(S26) restrict the horizon-length parameter when a prefix or suffix minor
+satisfies `|P_J| ≥ 1`; they do not bound the number of ordinary corners in the
+determinant-zero branch. These estimates are not stated for the extremal
+puncture. At extremality the comparison is instead with Theorem 1, whose
+determinant-zero conclusion does not bound the positive ordinary corner count.
 
 For `κ > 0`, the ordinary corner count at the rod level is already in Brofos's
 classification. The contribution here is a machine-checked reduction from the smooth
