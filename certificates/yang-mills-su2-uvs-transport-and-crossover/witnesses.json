@@ -485,6 +485,223 @@
       }
     ]
   },
+  "claim5_running_gaussian_reset_and_bootstrap": {
+    "all_15_simple_lie_dims": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "bianchi_rank_cap": 3,
+    "chessboard_ell": 4,
+    "chessboard_q": "9/64",
+    "chessboard_q_ell4": 36,
+    "haar_ball_coeff_lb": "1/2",
+    "haar_ball_r_max": "1/24",
+    "hybrid_bootstrap": {
+      "C0_prime": "4",
+      "C_star": "2",
+      "R0": 2,
+      "c0_slb": "1/4",
+      "eps1": "1/2",
+      "kappa_area": "1/10",
+      "lemma4_A_star": 112,
+      "theta0_hybrid": "1/300000"
+    },
+    "operator_cap_11_3": "11/3",
+    "operator_cap_corner": "101/50",
+    "pythagorean_quaternions": [
+      [
+        "2/3",
+        "2/3",
+        "1/3",
+        "0"
+      ],
+      [
+        "6/7",
+        "2/7",
+        "3/7",
+        "0"
+      ],
+      [
+        "2/3",
+        "0",
+        "2/3",
+        "1/3"
+      ],
+      [
+        "6/7",
+        "3/7",
+        "0",
+        "2/7"
+      ]
+    ],
+    "running_beta_trajectories": [
+      [
+        "53/5",
+        "51/5",
+        "10"
+      ],
+      [
+        "25",
+        "99/4",
+        "49/2"
+      ],
+      [
+        "100",
+        "397/4",
+        "197/2"
+      ]
+    ],
+    "su2_gauss_hm_quarter_cap": "203",
+    "theta0_gauss": "1/4"
+  },
+  "claim6_minkowski_polymer_and_abel_star": {
+    "abel_test_betas": [
+      "15",
+      "29/2",
+      "14",
+      "27/2"
+    ],
+    "abel_test_increments": [
+      "4",
+      "3/2",
+      "5/4",
+      "2"
+    ],
+    "extended_polymer_contraction_cap": "3/4",
+    "fiber_1d_gaps": [
+      "1/3",
+      "3/2",
+      "4",
+      "7/5",
+      "11/2"
+    ],
+    "fiber_1d_halfwidth": "2",
+    "filled_vortex_side_R": 12,
+    "polymer_R0": 8,
+    "polymer_cases_exact_ratios": {
+      "1D_line_M20": "61731/83521",
+      "2D_sheet_6x6": "1343281/3006756",
+      "4D_clique_16": "531441/1336336",
+      "8_ray_star_M6": "418399/584647",
+      "single_pt": "130321/83521"
+    },
+    "q_sym_action": 32,
+    "q_sym_bessel_jacobian": "1/281474976710656",
+    "q_sym_linear_multiplier": 16,
+    "q_sym_mc_norm": "1/16",
+    "q_sym_nonflat_plaqs": 24,
+    "so3_klein4_diags": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1
+      ]
+    ],
+    "star_weights_128": [
+      "27/128",
+      "11/128",
+      "15/128"
+    ]
+  },
+  "claim7_isotropic_seam_and_block_influence": {
+    "bipartite_catalan_invariants": [
+      1,
+      1,
+      2,
+      5
+    ],
+    "bipartite_star_bounds": [
+      {
+        "beta_prime": "6/5",
+        "hi": "1425/1000",
+        "lo": "1423/1000"
+      },
+      {
+        "beta_prime": "3/2",
+        "hi": "2024/1000",
+        "lo": "2023/1000"
+      },
+      {
+        "beta_prime": "9/5",
+        "hi": "3173/1000",
+        "lo": "3171/1000"
+      },
+      {
+        "beta_prime": "21/10",
+        "hi": "5272/1000",
+        "lo": "5268/1000"
+      }
+    ],
+    "d0_seed_threshold": "1/100",
+    "gap_ln2_half_lb_num": "34657/100000",
+    "intermediate_block_rungs": [
+      {
+        "C_int": "2",
+        "beta": "3/2",
+        "ell0": 4,
+        "m_int": "2"
+      },
+      {
+        "C_int": "2",
+        "beta": "126/25",
+        "ell0": 8,
+        "m_int": "5/4"
+      },
+      {
+        "C_int": "2",
+        "beta": "20",
+        "ell0": 16,
+        "m_int": "3/4"
+      },
+      {
+        "C_int": "2",
+        "beta": "70",
+        "ell0": 32,
+        "m_int": "9/20"
+      }
+    ],
+    "isotropic_contraction_cap": "19/2",
+    "isotropic_exact_factor": "224492601/24492601",
+    "s1_root_cap": "51/5000",
+    "strong_coupling_nonvacuity": [
+      {
+        "beta": "1/1000000",
+        "ell0": 2
+      },
+      {
+        "beta": "1/100000000",
+        "ell0": 4
+      }
+    ]
+  },
   "family": "yang-mills-su2-uvs-transport-and-crossover",
   "schema_version": 1
 }

@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
 
 [[claims.checks]]
 name = "verify-su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"
@@ -37,11 +37,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
 
 [[claims.checks]]
 name = "verify-su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"
@@ -65,11 +65,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
 
 [[claims.checks]]
 name = "verify-su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"
@@ -93,11 +93,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
 
 [[claims.checks]]
 name = "verify-su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"
@@ -113,3 +113,87 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fixed small box ell_0 = 4 (L_0 = 2) fails contraction at intermediate coupling s = 5/2 = 2.50"]
+
+[[claims]]
+id = "su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap"
+summary = "Prove over Q(i) exact Bianchi rank-3 annihilation (B(p)D(p)==0, D(p)f(p)==0) and running-coupling multiscale covariance dominance Lambda_1^run = 2 + (beta^(1)/beta_0)/64 < 129/64 and Lambda_2^run < 7409655/3670016 < 101/50 < 11/3, establishing the all-scale all-volume running Gaussian scalar reset h_m^Gauss(theta_0) <= -96*(dim G)*ln(1 - (11/3)*theta_0) across all 15 simple Lie dimensions 3..248 (< 203 on SU(2) at theta_0 = 1/4) with zero 16^m UV leakage; and certify the SU(2) Haar-ball volume lower bound > (1/2)*r^(3/2) and non-Abelian hybrid running-action + unfilled area-form polymer Cauchy-Schwarz bootstrap H(m) => (R_m) => (EM_(m+1)), (B_(m+1))."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+
+[[claims.checks]]
+name = "verify-su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap] bianchi_rank=3 running_Lam12<101/50<11/3 gauss_reset_15G=PASS haar_ball>(1/2)r^1.5 hybrid_CR<2600 chess_q=9/64_area_bootstrap=PASS certified."]
+
+[[claims.checks]]
+name = "reject-inverted-ir-divergent-running-coupling-exceeding-gaussian-reset-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap", "--claim5-inverted-running-beta-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Inverted IR-divergent running coupling beta_0 < beta^(m) violates PSD dominance"]
+
+[[claims]]
+id = "su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy"
+summary = "Prove fiberwise 1D Fubini-Minkowski volume non-expansion Vol_4((1/2)A + [-R,R]^4) <= Vol_4(A + [-R,R]^4) and certify via exact 4D coordinate-compressed lattice-cube unions (R_0 = 8) strict coarse cell-volume contraction <= 3/4 across extended unfilled polymers (61731/83521 on 1D flux chains, 418399/584647 on 8-ray starbursts, 1343281/3006756 < 1/2 on 2D closed vortex sheets, 531441/1336336 < 2/5 on 16-corner 4D cliques); and prove exact running-weight Abel summation-by-parts coercivity, the 633-path free-group all-simple-G star law (27/128, 11/128, 15/128), and the centerless SO(3) Klein-4 symmetric zero-sum star core Q_sym (|M_c| = 1/16, pen = 0, S = 32, Bessel Jacobian 2^-48)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+
+[[claims.checks]]
+name = "verify-su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy] fubini_1d=PASS ext_4d_ratios=(61731/83521,418399/584647,1343281/3006756,531441/1336336)<=3/4 abel_sbp=EXACT free_group_star=(27,11,15)/128 so3_qsym=(|M|=1/16,S=32,J=2^-48) certified."]
+
+[[claims.checks]]
+name = "reject-filled-volume-polymer-hull-on-closed-center-vortex-sheet"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy", "--claim6-filled-hull-volume-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Filled-volume (B-vol) polymer hull on closed 2D center-vortex sheet of side R=20 forces 3D volume |X| >= R^3 = 8000 > 6 R^2 = 2400"]
+
+[[claims]]
+id = "su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge"
+summary = "Prove over Q the exact 3-axis isotropic doubling identity D_0(2 L_0) == 8 d(L_0^3, 4 L_0) + 4 s_1 + 2 s_2 + s_3 and the sharp small-defect temporal quadratic contraction D_0(2 L_0) <= (224492601/24492601) D_0(L_0)^2 < (19/2) D_0(L_0)^2 whenever D_0(L_0) <= 1/100 and E_seam(L_0) <= D_0(L_0)^2; certify the finite-block Dobrushin-Shlosman interface-influence mass-gap theorem (Q_ell <= 1/2 => gap >= ln(2)/(2*ell) > 34657/(10^5*ell)) across strong-coupling nonvacuity and the 4-rung intermediate-coupling box ladder ell_0 in {4, 8, 16, 32}; and certify the bipartite orthogonal-projection Peter-Weyl bound and exact 6-fold Clebsch-Gordan 6-edge star enclosures S_star(beta') across beta' in {6/5, 3/2, 9/5, 21/10}."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "bda2b37f0b88b53afc559a8134ae07b55428a6400c481d847841bea4bfd86959"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "8a9f17fb2871087fe9184518a68a3fea593f699666a367e5d5c680cca8066486"
+
+[[claims.checks]]
+name = "verify-su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge] iso_doubling_id=EXACT quad_factor=224492601/24492601<19/2 block_Q_ell=(4,8,16,32)<=1/2 gap_lb>34657/(10^5*ell) bipartite_star_CG=(6/5,3/2,9/5,21/10)=PASS certified."]
+
+[[claims.checks]]
+name = "reject-supercritical-massless-gaussian-block-interface-influence-q-ge-1"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge", "--claim7-supercritical-block-q-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Supercritical block interface influence Q_ell >= 1"]
