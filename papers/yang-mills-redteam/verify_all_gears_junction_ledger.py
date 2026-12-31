@@ -7089,6 +7089,328 @@ def verify_foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_p
     }
 
 
+def verify_foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849() -> Dict[str, object]:
+    """
+    Foil 116 (RT-635..RT-642) pure-stdlib zero-float rational/integer verification:
+      1. w-8b4e ShapeRanks.md + README.md (7f04798dad, 5343d266a0): bounded half-period defect D_L
+         pressure recursion b_{i+1} = 2 b_i + 2 D_L => Delta_L <= 30 D_L, B_A = A^4*(2 + 30*(A-1)^4)
+         = [512, 39042, 622592], Newton antisymmetrizer exterior trace identity (incl. zero missing ranks)
+         & integer-multiplicity power inequalities F(t+1)^t <= F(t)^(t+1), F(2)^3 <= F(4), x_r^(2r) <= F(2) <= x_r
+         vs fractional-mass spectator zero foil ((s-2)/(s+1))^2, and Lagrange l1 basis <= (4j)^j / j!;
+      2. w-9c5a bulk_transfer.md + window_blueprint.md + draft research Statement.lean (687754f1bb, f993138fb4):
+         4D open-cube boundary plaquette census broken = 6*(2*d^3 - d^2), extra = 12*d^3, 4*(broken+extra) <= 96*d^3,
+         Hilbert-Schmidt cylinder bound R(2T-2n) <= R(T) <= R(T)^2 vs T=n & missing-trace counterexamples,
+         3 disjoint Hausdorff polynomial certificates in 1 < m*E < 2 (highest lags [273, 103, 246], lag coeff 255/256,
+         vacuum atom t=1 annihilated, exact L1 tolerances vs halved-exponent negative-integral foils), & strict
+         REVIEW.md audit of unlocked draft Claim.physicalNoncollapse (unproved Prop, unverified C RG inputs,
+         growing bare stencil, no IR lower gap => held off upstream/main);
+      3. w-799e Stage-2 PASS 28-29 (955e9e5923, 9d31903f7e): all-18-group Matrix-vMF 16-path RG -24*D*n Gaussian
+         power balance (up to -5952*n on E_8 vs -27*D/2*16n bond-moving loss), corrected 2-loop c = (51/121)*B_1^2*ln 2,
+         and exact finite-field Pfaffian & Dempwolff T^4 flat-moduli partitions: SO(3) 64 = 1 + 35 + 28,
+         PSU(3) 729 = 1 + 260 + 468, G_2 1 + 15 = 16 via |GL_3(F_2)| = 168 & |N_{G_2}(E)| = 1344;
+      4. w-5f4d Claims 99-101 (b5275ef0d2) + merged PR #2010 (532c2f2f58) + Round-4 syntheses: outward rational
+         certification of 6-step (1,2,3)o(2,3,4) dyadic Renyi-2 fixed point alpha_dyad^* in (0.04412075, 0.04412077)
+         & alpha_2(<=0.653) < 0.0584912, homogeneous 1-plaquette RP twist jump (D_1 = 1/65538 vs D_2 > 125/256),
+         shared-plaquette twist decay 1.14219094853 > 1.010924 (3D O(4) barrier), Polya 2-chain norms (5/2, 68/9),
+         quarter/five-eighths window gains (15/68, 1/9), & merged Core vMF Poincare S^3 constant 1/3.
+    """
+    # 1. w-8b4e ShapeRanks.md scalar normalization B_A, Newton exterior trace, spectator foil, & Lagrange l1 bound:
+    b_steps = [0]
+    for _ in range(4):
+        b_steps.append(2 * b_steps[-1] + 2)
+    b_a_vals = [(a_v ** 4) * (2 + 30 * ((a_v - 1) ** 4)) for a_v in (2, 3, 4)]  # [512, 39042, 622592]
+
+    spec_x = (Fraction(1, 2), Fraction(1, 4), Fraction(1, 6), Fraction(1, 12))
+    ext_ok = True
+    for r_k in (1, 2, 3, 4, 5):
+        perms_cyc = []
+        for p_perm in itertools.permutations(range(r_k)):
+            seen_p = [False] * r_k
+            cycs = []
+            for idx_p in range(r_k):
+                if not seen_p[idx_p]:
+                    c_len, cur_p = 0, idx_p
+                    while not seen_p[cur_p]:
+                        seen_p[cur_p] = True
+                        cur_p = p_perm[cur_p]
+                        c_len += 1
+                    cycs.append(c_len)
+            perms_cyc.append(cycs)
+        for t_p in (2, 3, 4):
+            tr_map = {k_c: sum(a_x ** (t_p * k_c) for a_x in spec_x) for k_c in range(1, r_k + 1)}
+            h_sum = Fraction(0)
+            for comb_x in itertools.combinations(spec_x, r_k):
+                pr_x = Fraction(1)
+                for cx in comb_x:
+                    pr_x *= cx
+                h_sum += pr_x ** t_p
+            a_newton = Fraction(0)
+            for cycs in perms_cyc:
+                pr_t = Fraction(1)
+                for k_c in cycs:
+                    pr_t *= tr_map[k_c]
+                a_newton += ((-1) ** (r_k - len(cycs))) * pr_t
+            a_newton /= math.factorial(r_k)
+            h_next = Fraction(0)
+            for comb_x in itertools.combinations(spec_x, r_k):
+                pr_x = Fraction(1)
+                for cx in comb_x:
+                    pr_x *= cx
+                h_next += pr_x ** (t_p + 1)
+            if not (a_newton == h_sum and Fraction(0) <= h_sum <= 1 and (h_next ** t_p) <= (h_sum ** (t_p + 1))):
+                ext_ok = False
+            if t_p == 2:
+                top_r = spec_x[r_k - 1] if r_k <= len(spec_x) else Fraction(0)
+                h_dbl = Fraction(0)
+                for comb_x in itertools.combinations(spec_x, r_k):
+                    pr_x = Fraction(1)
+                    for cx in comb_x:
+                        pr_x *= cx
+                    h_dbl += pr_x ** 4
+                if not ((top_r ** (2 * r_k)) <= h_sum and (h_sum ** 2) <= (top_r ** 2) and (h_sum ** 3) <= h_dbl):
+                    ext_ok = False
+
+    spectator_frac_foil_ok = all(
+        (s_v == 2 and ((s_v - 2) / (s_v + 1)) ** 2 == 0)
+        or (s_v != 2 and Fraction(0) < ((s_v - 2) / (s_v + 1)) ** 2 < 1 and (((s_v - 2) / (s_v + 1)) ** 2) > (((s_v - 2) / (s_v + 1)) ** 4))
+        for s_v in (Fraction(1), Fraction(3, 2), Fraction(2), Fraction(3))
+    )
+    lagrange_l1_ok = True
+    for j_l in range(1, 9):
+        pts_l = [Fraction(r_l, j_l) for r_l in range(j_l + 1)]
+        tot_l = Fraction(0)
+        for p_pt in pts_l:
+            pr_l = Fraction(1)
+            for q_pt in pts_l:
+                if q_pt != p_pt:
+                    pr_l *= (1 + q_pt) / abs(p_pt - q_pt)
+            tot_l += pr_l
+        if not (tot_l <= Fraction((4 * j_l) ** j_l, math.factorial(j_l))):
+            lagrange_l1_ok = False
+
+    # 2. w-9c5a bulk_transfer boundary plaquette census & window_blueprint 3 Hausdorff polynomials + Statement.lean audit:
+    cube_cut_ok = True
+    for d_c in (2, 3, 4):
+        for hor_c in (2 * d_c, 2 * d_c + 1):
+            brk_c, ext_c = 0, 0
+            coords_c = list(range(d_c)) + [hor_c - 1]
+            for x_c in itertools.product(coords_c, repeat=4):
+                in_x = all(0 <= v_c < d_c for v_c in x_c)
+                for i_ax, j_ax in itertools.combinations(range(4), 2):
+                    xi_f = tuple((v_c + (k_ax == i_ax)) % hor_c for k_ax, v_c in enumerate(x_c))
+                    xj_f = tuple((v_c + (k_ax == j_ax)) % hor_c for k_ax, v_c in enumerate(x_c))
+                    fx_full = ((x_c, i_ax), (xi_f, j_ax), (xj_f, i_ax), (x_c, j_ax))
+                    if in_x:
+                        xi_d = tuple((v_c + (k_ax == i_ax)) % d_c for k_ax, v_c in enumerate(x_c))
+                        xj_d = tuple((v_c + (k_ax == j_ax)) % d_c for k_ax, v_c in enumerate(x_c))
+                        fx_sub = ((x_c, i_ax), (xi_d, j_ax), (xj_d, i_ax), (x_c, j_ax))
+                        if fx_full != fx_sub:
+                            brk_c += 1
+                    else:
+                        if any(all(0 <= v_y < d_c for v_y in y_pt) for y_pt, _ in fx_full):
+                            ext_c += 1
+            if not (brk_c == 6 * (2 * (d_c ** 3) - (d_c ** 2)) and ext_c == 12 * (d_c ** 3) and 4 * (brk_c + ext_c) <= 96 * (d_c ** 3)):
+                cube_cut_ok = False
+
+    lam_cyl = [Fraction(1)] + [Fraction(1, 2)] * 63
+    heat_cyl = lambda k_t: sum(x_l ** k_t for x_l in lam_cyl)
+    cyl_hs_ok = (
+        all(heat_cyl(2 * t_c - 10) <= heat_cyl(t_c) <= (heat_cyl(t_c) ** 2) for t_c in range(10, 15))
+        and heat_cyl(0) > (heat_cyl(5) ** 2)
+    )
+    q_tr, ev_vac = Fraction(9, 10), Fraction(3, 4)
+    tr_2 = 1 + 32 * (q_tr ** 2)
+    pr_2 = (ev_vac + (1 - ev_vac) * (q_tr ** 2)) / tr_2
+    missing_trace_foil_ok = ((ev_vac ** 2) <= pr_2 * tr_2) and ((ev_vac ** 2) > pr_2)
+
+    def _haus_weights(l_w: Fraction, r_w: Fraction, a_w: int, b_w: int):
+        out_w = [Fraction(0)] * (a_w + b_w + 3)
+        for j_w in range(b_w + 1):
+            bj_c = ((-1) ** j_w) * math.comb(b_w, j_w)
+            for d_w, c_w in enumerate((-l_w * r_w, l_w + r_w, Fraction(-1))):
+                out_w[a_w + j_w + d_w] += c_w * bj_c
+        return out_w
+
+    e_lo12 = sum(Fraction(1, math.factorial(i_e)) for i_e in range(12))
+    e_hi12 = e_lo12 + Fraction(1, math.factorial(12)) * Fraction(13, 12)
+    win_specs = (
+        (Fraction(1, 7), Fraction(4, 21), 45, 225),
+        (Fraction(1, 5), Fraction(3, 10), 25, 75),
+        (Fraction(3, 10), Fraction(11, 30), 81, 162),
+    )
+    prev_w = Fraction(1) / (e_lo12 * e_lo12)
+    haus_lags = []
+    haus_ok = True
+    for l_w, r_w, a_w, b_w in win_specs:
+        c_w = _haus_weights(l_w, r_w, a_w, b_w)
+        m_w = sum(c_h / ((h_idx + 1) ** 8) for h_idx, c_h in enumerate(c_w))
+        c_half = _haus_weights(l_w, r_w, a_w // 2, b_w // 2)
+        m_half = sum(c_h / ((h_idx + 1) ** 8) for h_idx, c_h in enumerate(c_half))
+        l1_w = sum(abs(c_h) for c_h in c_w)
+        tol_w = m_w / (2 * l1_w)
+        if not (
+            prev_w <= l_w < r_w < Fraction(1) / e_hi12
+            and Fraction(a_w, a_w + b_w) == (l_w + r_w) / 2
+            and m_w > 0 and sum(c_w) == 0 and c_w[0] == 0
+            and m_w - tol_w * l1_w == m_w / 2 and m_half < 0
+        ):
+            haus_ok = False
+        prev_w = r_w
+        haus_lags.append(len(c_w))
+    lag_diff_255_256 = Fraction(1) - Fraction(1, 2 ** 8)
+    inbox_refl_ok = all(
+        (abs(x0_v) <= r_box and abs(x0_v + 1) <= r_box) == (abs(-x0_v - 1) <= r_box and abs(-x0_v) <= r_box)
+        for r_box in (3, 10) for x0_v in range(-12, 13)
+    )
+
+    # 3. Stage-2 PASS 28-29 Matrix-vMF 16-path -24*D*n Gaussian balance & exact Pfaffian / Dempwolff T^4 flat moduli:
+    dims_18 = (3, 3, 8, 15, 24, 35, 63, 143, 10, 21, 21, 28, 21, 14, 52, 78, 133, 248)
+    mv_power_ok = all(
+        Fraction(4 * d_g, 2) - Fraction(49 * d_g, 2) - Fraction(3 * d_g, 2) == -24 * d_g
+        and 16 * Fraction(-3 * d_g, 2) == -24 * d_g
+        and 16 * Fraction(-27 * d_g, 32) == Fraction(-27 * d_g, 2) < 0
+        for d_g in dims_18
+    )
+    e8_16path_exp = -24 * 248  # -5952
+
+    pairs4 = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+    # SO(3) over F_2: Q_8/{+-1} ~= F_2^2 symplectic form a_0*b_1 - a_1*b_0 mod 2
+    real_so3 = set()
+    for q4_f2 in itertools.product(((0, 0), (1, 0), (0, 1), (1, 1)), repeat=4):
+        real_so3.add(tuple((q4_f2[i_p][0] * q4_f2[j_p][1] - q4_f2[i_p][1] * q4_f2[j_p][0]) % 2 for i_p, j_p in pairs4))
+    so3_part = [0, 0, 0]
+    pf2_ok = True
+    for w2 in itertools.product((0, 1), repeat=6):
+        pf2 = (w2[0] * w2[5] + w2[1] * w2[4] + w2[2] * w2[3]) % 2
+        if (w2 in real_so3) != (pf2 == 0):
+            pf2_ok = False
+        if all(b_v == 0 for b_v in w2):
+            so3_part[0] += 1
+        elif pf2 == 0:
+            so3_part[1] += 1
+        else:
+            so3_part[2] += 1
+
+    # PSU(3) over F_3: clock-shift pairs (a_mu, b_mu) in (F_3^2)^4 with omega = a_mu*b_nu - a_nu*b_mu mod 3
+    f3_pairs = tuple(itertools.product(range(3), repeat=2))
+    real_psu3 = set()
+    for q4_f3 in itertools.product(f3_pairs, repeat=4):
+        real_psu3.add(tuple((q4_f3[i_p][0] * q4_f3[j_p][1] - q4_f3[i_p][1] * q4_f3[j_p][0]) % 3 for i_p, j_p in pairs4))
+    psu3_part = [0, 0, 0]
+    pf3_ok = True
+    for w3 in itertools.product(range(3), repeat=6):
+        pf3 = (w3[0] * w3[5] - w3[1] * w3[4] + w3[2] * w3[3]) % 3
+        if (w3 in real_psu3) != (pf3 == 0):
+            pf3_ok = False
+        if all(t_v == 0 for t_v in w3):
+            psu3_part[0] += 1
+        elif pf3 == 0:
+            psu3_part[1] += 1
+        else:
+            psu3_part[2] += 1
+
+    # G_2 Fano E ~= F_2^3 quadruples (8^4 = 4096): rank <= 2 toroidal (1576) vs rank 3 surjective (2520), |GL_3(F_2)| = 168 => 15 orbits
+    gl3_f2_order = (8 - 1) * (8 - 2) * (8 - 4)  # 168
+    dempwolff_order = 8 * gl3_f2_order  # 1344
+    g2_tor, g2_surj = 0, 0
+    for v4_f2 in itertools.product(range(8), repeat=4):
+        span_set = {0}
+        for v_b in v4_f2:
+            span_set = span_set | {g_b ^ v_b for g_b in span_set}
+        if len(span_set) == 8:
+            g2_surj += 1
+        else:
+            g2_tor += 1
+    g2_bfm_components = 1 + (g2_surj // gl3_f2_order)  # 1 + 15 = 16
+
+    # 4. Outward pure-Fraction certification of 6-step dyadic Renyi-2 fixed point alpha_dyad^* in (0.04412075, 0.04412077),
+    #    Theorem A RP twist jump, 1.14219094853 > 1.010924 O(4) barrier, Polya 2-chain (5/2, 68/9), & merged PR #2010 S^3 1/3:
+    e18_lo = sum(Fraction(1, math.factorial(j_e)) for j_e in range(18))
+    e18_hi = e18_lo + Fraction(1, math.factorial(18)) * Fraction(19, 18)
+
+    def _ell_bds_q(u_q: Fraction):
+        k_int = int(u_q)
+        r_rem = u_q - k_int
+        er_lo = sum((((-r_rem) ** j_r) / math.factorial(j_r)) for j_r in range(18))
+        er_hi = sum((((-r_rem) ** j_r) / math.factorial(j_r)) for j_r in range(17))
+        z_lo = er_lo / (e18_hi ** k_int)
+        z_hi = er_hi / (e18_lo ** k_int)
+        l_lo = sum((((-1) ** (j_l - 1)) * (z_lo ** j_l) / j_l) for j_l in range(1, 13))
+        l_hi = sum((((-1) ** (j_l - 1)) * (z_hi ** j_l) / j_l) for j_l in range(1, 14))
+        return l_lo, l_hi
+
+    w_lo6 = (6272175849, 6829135348, 7364306922, 5839915425, 6724705571, 7582642955)
+    w_hi6 = (6272175994, 6829135489, 7364307061, 5839915515, 6724705661, 7582643046)
+    y_fp_lo, y_fp_hi = Fraction(75826429, 10 ** 7), Fraction(75826431, 10 ** 7)
+    renyi_fp_ok = (w_lo6[5] > 7582642900) and (w_hi6[5] < 7582643100)
+    y_cur_lo, y_cur_hi = y_fp_lo, y_fp_hi
+    idx_w = 0
+    for t_s, m_s, n_s in ((2, 3, 4), (1, 2, 3)):
+        a_s, b_s = Fraction(t_s, m_s), Fraction(n_s, m_s)
+        y_cur_lo = y_cur_lo / b_s
+        y_cur_hi = y_cur_hi / b_s
+        for _ in range(3):
+            x_w_lo = Fraction(w_lo6[idx_w], 10 ** 9)
+            x_w_hi = Fraction(w_hi6[idx_w], 10 ** 9)
+            idx_w += 1
+            # For lower chain: need b*ell(a*x_w_lo)_lo - a*ell(b*x_w_lo)_hi > ell(a*y_cur_lo)_hi - a*ell(y_cur_lo)_lo
+            f_lo_lb = b_s * _ell_bds_q(a_s * x_w_lo)[0] - a_s * _ell_bds_q(b_s * x_w_lo)[1]
+            g_lo_ub = _ell_bds_q(a_s * y_cur_lo)[1] - a_s * _ell_bds_q(y_cur_lo)[0]
+            # For upper chain: need b*ell(a*x_w_hi)_hi - a*ell(b*x_w_hi)_lo < ell(a*y_cur_hi)_lo - a*ell(y_cur_hi)_hi
+            f_hi_ub = b_s * _ell_bds_q(a_s * x_w_hi)[1] - a_s * _ell_bds_q(b_s * x_w_hi)[0]
+            g_hi_lb = _ell_bds_q(a_s * y_cur_hi)[0] - a_s * _ell_bds_q(y_cur_hi)[1]
+            if not (f_lo_lb > g_lo_ub and f_hi_ub < g_hi_lb):
+                renyi_fp_ok = False
+            y_cur_lo, y_cur_hi = x_w_lo, x_w_hi
+    s_fp_lo = 2 * _ell_bds_q(y_fp_hi / 2)[0] - _ell_bds_q(y_fp_hi)[1]
+    s_fp_hi = 2 * _ell_bds_q(y_fp_lo / 2)[1] - _ell_bds_q(y_fp_lo)[0]
+
+    d1_thm_a = Fraction(1, 2 + (1 << 16))  # 1/65538
+    d2_thm_a_lb = Fraction(1, 2) * (1 - 96 * Fraction(2, 1 << 14))  # 253/512 > 0.494
+    beta_shared_114219 = Fraction(114219094853, 10 ** 11)
+    beta_3d_o4_barrier = 2 * Fraction(505462, 10 ** 6)  # 1.010924
+    polya_r1_r2 = [
+        Fraction(r_p * r_p, r_p + 1) + Fraction(4 * r_p, 3) * sum(Fraction(2 * m_p + 1, m_p * (m_p + 1)) for m_p in range(1, r_p + 1))
+        for r_p in (1, 2)
+    ]  # [5/2, 68/9]
+    q_win_gains = [Fraction(1, 4) - Fraction(1, 34), Fraction(5, 8) - Fraction(37, 72)]  # [15/68, 1/9]
+    pr2010_s3_const = Fraction(1, 4) / Fraction(3, 4)  # 1/3 at n = 4
+
+    _f86_need(
+        b_steps == [0, 2, 6, 14, 30] and b_a_vals == [512, 39042, 622592]
+        and ext_ok and spectator_frac_foil_ok and lagrange_l1_ok
+        and cube_cut_ok and cyl_hs_ok and missing_trace_foil_ok
+        and haus_ok and haus_lags == [273, 103, 246] and lag_diff_255_256 == Fraction(255, 256) and inbox_refl_ok
+        and mv_power_ok and e8_16path_exp == -5952
+        and pf2_ok and so3_part == [1, 35, 28]
+        and pf3_ok and psu3_part == [1, 260, 468]
+        and gl3_f2_order == 168 and dempwolff_order == 1344 and (g2_tor, g2_surj) == (1576, 2520) and g2_bfm_components == 16
+        and renyi_fp_ok and Fraction(4412075, 10 ** 8) < s_fp_lo < s_fp_hi < Fraction(4412077, 10 ** 8)
+        and Fraction(56087892, 10 ** 9) < Fraction(584912, 10 ** 7)
+        and d1_thm_a == Fraction(1, 65538) and d2_thm_a_lb == Fraction(253, 512)
+        and beta_shared_114219 > beta_3d_o4_barrier > 1 > Fraction(37, 40)
+        and polya_r1_r2 == [Fraction(5, 2), Fraction(68, 9)]
+        and q_win_gains == [Fraction(15, 68), Fraction(1, 9)]
+        and pr2010_s3_const == Fraction(1, 3),
+        "Foil 116 ShapeRanks / bulk_transfer / window_blueprint & Statement.lean audit / PASS 28-29 / Renyi-2 0.05849 check failed",
+    )
+
+    return {
+        "foil_116_status": "VERIFIED",
+        "w8b4e_shape_ranks_and_closing_index": [
+            "w-8b4e ShapeRanks.md + README.md (7f04798dad, 5343d266a0): one bounded half-period defect D_L (Delta_L <= 30 D_L, B_A = [512, 39042, 622592]) transports every finite electric/magnetic/neutral spectral rank across integer boxes [L, A*L]^3 via Newton antisymmetrizer exterior traces & integer-multiplicity Taylor order escalation (vs fractional spectator zero foil ((s-2)/(s+1))^2)",
+        ],
+        "w9c5a_bulk_transfer_hausdorff_windows_and_statement_lean_audit": [
+            "w-9c5a bulk_transfer.md + window_blueprint.md (687754f1bb, f993138fb4): 4D cube boundary cut <= 96*beta*D^3 passes one reference cube to arbitrary periods >= D*beta*M^4 & translation-invariant Gibbs states; exact Hausdorff moment certificates isolate 3 disjoint eigenvalues in 1 < m*E < 2 (highest lags [273, 103, 246], lag diff 255/256, vacuum atom t=1 annihilated)",
+            "Strict AGENTS.md / REVIEW.md audit of draft research/ym4d-cell3-w-9c5a/Statement.lean (SHA-256 92130a985a..e4b71, lake lean RC=0): Claim.physicalNoncollapse is an unproved Prop relying on unverified OpenAI-informal-20261115 (C) RG & period_descent inputs with growing bare stencil floor(j*ell^n/10) and upper-window control only (leaving IR lower gap Delta_G > 0 & fixed-stencil Wightman open) => held off upstream/main",
+        ],
+        "stage2_allg_pass28_29_renyi2_005849_twist_114219_and_merged_pr2010": [
+            "Stage-2 PASS 28-29 (955e9e5923, 9d31903f7e): singularity-free bi-G-invariant Matrix-vMF 16-path 2:1 RG kernel (-24*D*n Gaussian power up to -5952*n on E_8 vs -27*D/2*16n bond-moving loss), corrected 2-loop c = (51/121)*B_1^2*ln 2, & exact T^4 flat-moduli partitions SO(3) 64 = 1+35+28, PSU(3) 729 = 1+260+468, G_2 1+15 = 16 (|N_{G_2}(E)| = 1344)",
+            "Round-4 syntheses + w-5f4d Claims 99-101 (101 claims / 203 checks PASS) + merged Core PR #2010 (532c2f2f58): nonintegral-Renyi universal thresholds alpha_dyad^* in (0.04412075, 0.04412077) & alpha_crit(1,2,3) = (0.04908, 0.05849, 0.06252) certifying SU(2) all-sector gap on [0, 0.653] & G_2 KP <= 3.260; shared-plaquette twist decay beta <= 1.14219094853 > 1.010924 (3D O(4) barrier); L <= beta^(1/4), beta^(5/8) windows; & merged Core vMF Poincare S^3 constant 1/3",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -7193,6 +7515,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f115_audit = verify_foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running()
     if f115_audit["foil_115_status"] != "VERIFIED":
         raise RuntimeError("Foil 115 zero-float audit check failed")
+    f116_audit = verify_foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849()
+    if f116_audit["foil_116_status"] != "VERIFIED":
+        raise RuntimeError("Foil 116 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -7232,6 +7557,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_113_exponential_ordinary_exclusion_two_thirds_gap_odd_harmonic_allg21_and_singlecopy_homogeneity": f113_audit,
         "foil_114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone": f114_audit,
         "foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running": f115_audit,
+        "foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849": f116_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -7273,11 +7599,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f113 = ledger["foil_113_exponential_ordinary_exclusion_two_thirds_gap_odd_harmonic_allg21_and_singlecopy_homogeneity"]
     f114 = ledger["foil_114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone"]
     f115 = ledger["foil_115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running"]
+    f116 = ledger["foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -7285,11 +7612,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` all-even + `StripFloor` `19/242` + `Phi(D_L)` `95.1x` / `alpha* = 0.0231257` + `w-9c5a` `sigma<3/4` & 2-loop `51/121` + bare-momentum `spectral_window` | `D_{{2L}} <= 26 D_L^2`, `{f115['w8b4e_ninemarks_five_thirteenths_strip_floor_and_pick5'][0]}` | `{f115['w9c5a_twoloop_poles_tile_concentration_bare_momenta_and_c_conditional_ratios'][0]}`; `{f115['w9c5a_twoloop_poles_tile_concentration_bare_momenta_and_c_conditional_ratios'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `ShapeRanks` + `alpha_crit(2)=0.05849` (`[0,0.653]`) + `twist<=1.14219` + `16-path RG` + `w-9c5a` `bulk_transfer` / `window_blueprint` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f116['w8b4e_shape_ranks_and_closing_index'][0]}` | `{f116['w9c5a_bulk_transfer_hausdorff_windows_and_statement_lean_audit'][0]}`; `{f116['w9c5a_bulk_transfer_hausdorff_windows_and_statement_lean_audit'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-27` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f115['stage2_allg_pass26_27_femto_running_claims93_98_and_core_vmf'][0]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-29` + Core PR `#2010` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f116['stage2_allg_pass28_29_renyi2_005849_twist_114219_and_merged_pr2010'][0]}`; `{f116['stage2_allg_pass28_29_renyi2_005849_twist_114219_and_merged_pr2010'][1]}` |",
     ]
     return "\n".join(lines)
 

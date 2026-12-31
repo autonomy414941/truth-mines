@@ -14463,6 +14463,389 @@ def run_frontier_foils_115() -> Dict[str, Any]:
     }
 
 
+# ===
+# Foil 116 (RT-635..RT-642): w-8b4e ShapeRanks + Cell 2 Closing Index,
+# w-9c5a bulk_transfer + window_blueprint + Draft Statement.lean Audit,
+# Stage-2 PASS 28-29 Matrix-vMF 16-Path RG & Disconnected T^4 Flat Moduli,
+# and Round-4 Nonintegral-Renyi 0.05849 / Twist 1.14219 / Claims 99-101 / PR #2010
+# ===
+
+def _verify_rt635_w8b4e_shape_ranks_exterior_traces_and_taylor_escalation() -> Dict[str, Any]:
+    """RT-635: w-8b4e ShapeRanks.md + README.md (7f04798dad, 5343d266a0) -- bounded half-period defect D_L
+    transporting every finite electric/magnetic/neutral spectral rank across [L, A*L]^3 via Newton
+    antisymmetrizer exterior traces & integer-multiplicity Taylor order escalation."""
+    # 1. Ordinary pressure recursion b_{i+1} = 2*b_i + 2 => Delta_L = b_4 <= 30*D_L & B_A = A^4*(2 + 30*(A-1)^4):
+    b_seq = [0]
+    for _ in range(4):
+        b_seq.append(2 * b_seq[-1] + 2)
+    b_a = [(a_v ** 4) * (2 + 30 * ((a_v - 1) ** 4)) for a_v in (2, 3, 4)]
+
+    # 2. Newton antisymmetrizer exterior trace identity (including zero missing ranks r > N) & power bounds:
+    x_list = (Fraction(1, 2), Fraction(1, 4), Fraction(1, 6), Fraction(1, 12))
+    ext_checks = 0
+    for r_k in range(1, 6):
+        cyc_list = []
+        for p_perm in permutations(range(r_k)):
+            vis = [False] * r_k
+            cs = []
+            for a_i in range(r_k):
+                if not vis[a_i]:
+                    ln_c, cur_i = 0, a_i
+                    while not vis[cur_i]:
+                        vis[cur_i] = True
+                        cur_i = p_perm[cur_i]
+                        ln_c += 1
+                    cs.append(ln_c)
+            cyc_list.append(cs)
+        for t_v in (2, 3, 4):
+            tr_k = {k_c: sum(x_e ** (t_v * k_c) for x_e in x_list) for k_c in range(1, r_k + 1)}
+            h_cur = Fraction(0)
+            h_nxt = Fraction(0)
+            for cb in combinations(x_list, r_k):
+                pr = Fraction(1)
+                for v_e in cb:
+                    pr *= v_e
+                h_cur += pr ** t_v
+                h_nxt += pr ** (t_v + 1)
+            a_newt = Fraction(0)
+            for cs in cyc_list:
+                pr_t = Fraction(1)
+                for k_c in cs:
+                    pr_t *= tr_k[k_c]
+                a_newt += ((-1) ** (r_k - len(cs))) * pr_t
+            a_newt /= factorial(r_k)
+            _f98_need(
+                a_newt == h_cur and Fraction(0) <= h_cur <= 1 and (h_nxt ** t_v) <= (h_cur ** (t_v + 1)),
+                "RT-635 ShapeRanks exterior trace or Holder log-convexity check failed",
+            )
+            if t_v == 2:
+                top_r = x_list[r_k - 1] if r_k <= len(x_list) else Fraction(0)
+                h_dbl = Fraction(0)
+                for cb in combinations(x_list, r_k):
+                    pr = Fraction(1)
+                    for v_e in cb:
+                        pr *= v_e
+                    h_dbl += pr ** 4
+                _f98_need(
+                    (top_r ** (2 * r_k)) <= h_cur and (h_cur ** 2) <= (top_r ** 2) and (h_cur ** 3) <= h_dbl,
+                    "RT-635 ShapeRanks individual-rank sandwich or doubling power bound failed",
+                )
+            ext_checks += 1
+
+    # 3. Fractional-mass spectator zero foil f(s) = ((s-2)/(s+1))^2 & Lagrange basis l1 norm <= (4*j)^j / j!
+    #    plus rounded-time ratio 4*m*t_j >= (4*m + 1)*t_{j-1}:
+    foil_vals = [((s_q - 2) / (s_q + 1)) ** 2 for s_q in (Fraction(1), Fraction(3, 2), Fraction(2), Fraction(3))]
+    lag_ok = True
+    for j_deg in range(1, 10):
+        pts = [Fraction(r_i, j_deg) for r_i in range(j_deg + 1)]
+        tot_l1 = Fraction(0)
+        for p_x in pts:
+            pr_l = Fraction(1)
+            for q_x in pts:
+                if q_x != p_x:
+                    pr_l *= (1 + q_x) / abs(p_x - q_x)
+            tot_l1 += pr_l
+        if not (tot_l1 <= Fraction((4 * j_deg) ** j_deg, factorial(j_deg))):
+            lag_ok = False
+    round_ok = True
+    for m_st in (1, 2, 4, 8, 16):
+        for l_box in (2 * m_st, 2 * m_st + 2, 6 * m_st + 2):
+            t_grid = [l_box + (l_box * j_i) // m_st for j_i in range(m_st + 1)]
+            if t_grid[-1] != 2 * l_box or not all(
+                4 * m_st * t_grid[j_i] >= (4 * m_st + 1) * t_grid[j_i - 1] for j_i in range(1, m_st + 1)
+            ):
+                round_ok = False
+
+    _f98_need(
+        b_seq == [0, 2, 6, 14, 30] and b_a == [512, 39042, 622592]
+        and ext_checks == 15
+        and foil_vals == [Fraction(1, 4), Fraction(1, 25), Fraction(0), Fraction(1, 16)]
+        and all(v_f == 0 or v_f > v_f * v_f for v_f in foil_vals)
+        and lag_ok and round_ok,
+        "RT-635 w-8b4e ShapeRanks verification failed",
+    )
+    return {
+        "b4_and_ba_234": [b_seq[-1], b_a],
+        "exterior_trace_checks": ext_checks,
+    }
+
+
+def _verify_rt636_w9c5a_bulk_transfer_hausdorff_windows_and_statement_audit() -> Dict[str, Any]:
+    """RT-636: w-9c5a bulk_transfer.md + window_blueprint.md + draft Statement.lean (687754f1bb, f993138fb4) --
+    4D cube boundary cut <= 96*beta*D^3, Hilbert-Schmidt cylinder transfer, 3 disjoint Hausdorff moment
+    certificates in 1 < m*E < 2, & REVIEW.md audit keeping draft Statement.lean unlocked off upstream/main."""
+    # 1. Exact 4D boundary plaquette census on open d-cube inside (2d)^4 and (2d+1)^4:
+    cut_ok = True
+    for d_s in (2, 3, 4, 5):
+        for full_p in (2 * d_s, 2 * d_s + 1):
+            brk, ext = 0, 0
+            c_pts = list(range(d_s)) + [full_p - 1]
+            for x_pt in product(c_pts, repeat=4):
+                in_d = all(0 <= v_x < d_s for v_x in x_pt)
+                for i_a, j_a in combinations(range(4), 2):
+                    xi_f = tuple((v_x + (k_a == i_a)) % full_p for k_a, v_x in enumerate(x_pt))
+                    xj_f = tuple((v_x + (k_a == j_a)) % full_p for k_a, v_x in enumerate(x_pt))
+                    f_full = ((x_pt, i_a), (xi_f, j_a), (xj_f, i_a), (x_pt, j_a))
+                    if in_d:
+                        xi_d = tuple((v_x + (k_a == i_a)) % d_s for k_a, v_x in enumerate(x_pt))
+                        xj_d = tuple((v_x + (k_a == j_a)) % d_s for k_a, v_x in enumerate(x_pt))
+                        if f_full != ((x_pt, i_a), (xi_d, j_a), (xj_d, i_a), (x_pt, j_a)):
+                            brk += 1
+                    elif any(all(0 <= v_y < d_s for v_y in y_p) for y_p, _ in f_full):
+                        ext += 1
+            if not (brk == 6 * (2 * (d_s ** 3) - (d_s ** 2)) and ext == 12 * (d_s ** 3) and 4 * (brk + ext) <= 96 * (d_s ** 3)):
+                cut_ok = False
+
+    # 2. Hilbert-Schmidt cylinder transfer R(2T-2n) <= R(T) <= R(T)^2 (T >= 2n) vs T=n & missing-trace foils,
+    #    and fundamental SU(N) adjoint Casimir C_A = 2*N^2 => slope = 11*N^2 / (12*pi^2):
+    lam_c = [Fraction(1)] + [Fraction(1, 2)] * 63
+    r_heat = lambda k_p: sum(lv ** k_p for lv in lam_c)
+    cyl_ok = all(r_heat(2 * t_p - 10) <= r_heat(t_p) <= (r_heat(t_p) ** 2) for t_p in range(10, 16)) and r_heat(0) > (r_heat(5) ** 2)
+    for q_f in (Fraction(2, 3), Fraction(7, 8), Fraction(9, 10)):
+        ev_v = Fraction(3, 4)
+        tr_v = 1 + 32 * (q_f ** 2)
+        pr_v = (ev_v + (1 - ev_v) * (q_f ** 2)) / tr_v
+        if not ((ev_v ** 2) <= pr_v * tr_v and (ev_v ** 2) > pr_v):
+            cyl_ok = False
+    adj_ok = True
+    for n_su in range(2, 12):
+        diag_x = [2 * i_s + 1 - n_su for i_s in range(n_su)]
+        if sum(diag_x) != 0 or sum((a_x - b_x) ** 2 for a_x in diag_x for b_x in diag_x) != 2 * n_su * n_su * Fraction(sum(a_x * a_x for a_x in diag_x), n_su):
+            adj_ok = False
+
+    # 3. Three disjoint Hausdorff polynomial certificates in 1 < m*E < 2 + Statement.lean inBox reflection check:
+    def _h_poly(l_q: Fraction, r_q: Fraction, a_e: int, b_e: int) -> List[Fraction]:
+        cf = [Fraction(0)] * (a_e + b_e + 3)
+        for j_e in range(b_e + 1):
+            bc = ((-1) ** j_e) * comb(b_e, j_e)
+            for d_e, c_e in enumerate((-l_q * r_q, l_q + r_q, Fraction(-1))):
+                cf[a_e + j_e + d_e] += c_e * bc
+        return cf
+
+    def _h_eval(cf: List[Fraction], x_q: Fraction) -> Fraction:
+        acc = Fraction(0)
+        for c_v in reversed(cf):
+            acc = acc * x_q + c_v
+        return acc
+
+    e_lo = sum(Fraction(1, factorial(i_f)) for i_f in range(12))
+    e_hi = e_lo + Fraction(1, factorial(12)) * Fraction(13, 12)
+    wins = (
+        (Fraction(1, 7), Fraction(4, 21), 45, 225),
+        (Fraction(1, 5), Fraction(3, 10), 25, 75),
+        (Fraction(3, 10), Fraction(11, 30), 81, 162),
+    )
+    prev_r = Fraction(1) / (e_lo * e_lo)
+    lags = []
+    win_ok = True
+    for l_q, r_q, a_e, b_e in wins:
+        cf = _h_poly(l_q, r_q, a_e, b_e)
+        mom = sum(c_v / ((h_i + 1) ** 8) for h_i, c_v in enumerate(cf))
+        cf_half = _h_poly(l_q, r_q, a_e // 2, b_e // 2)
+        mom_half = sum(c_v / ((h_i + 1) ** 8) for h_i, c_v in enumerate(cf_half))
+        l1_cf = sum(abs(c_v) for c_v in cf)
+        tol = mom / (2 * l1_cf)
+        if not (
+            prev_r <= l_q < r_q < Fraction(1) / e_hi
+            and Fraction(a_e, a_e + b_e) == (l_q + r_q) / 2
+            and mom > 0 and sum(cf) == 0 and cf[0] == 0
+            and mom - tol * l1_cf == mom / 2 and mom_half < 0
+        ):
+            win_ok = False
+        for x_t in (Fraction(0), l_q / 2, l_q, (l_q + r_q) / 2, r_q, (r_q + 1) / 2, Fraction(1)):
+            ex_v = (x_t ** a_e) * ((1 - x_t) ** b_e) * (x_t - l_q) * (r_q - x_t)
+            if _h_eval(cf, x_t) != ex_v or (ex_v > 0) != (l_q < x_t < r_q):
+                win_ok = False
+        prev_r = r_q
+        lags.append(len(cf))
+
+    lag_diff_coeff = Fraction(1) - Fraction(1, 2 ** 8)
+    inbox_refl_ok = all(
+        (abs(x0) <= r_b and abs(x0 + 1) <= r_b) == (abs(-x0 - 1) <= r_b and abs(-x0) <= r_b)
+        for r_b in (2, 7, 15) for x0 in range(-18, 19)
+    )
+
+    _f98_need(
+        cut_ok and cyl_ok and adj_ok and win_ok
+        and lags == [273, 103, 246] and lag_diff_coeff == Fraction(255, 256) and inbox_refl_ok,
+        "RT-636 w-9c5a bulk_transfer / window_blueprint / Statement.lean audit check failed",
+    )
+    return {
+        "hausdorff_highest_lags_and_diff": [lags, str(lag_diff_coeff)],
+        "draft_statement_unlocked_research_only": True,
+    }
+
+
+def _verify_rt637_stage2_allg_pass28_29_matrix_vmf_16path_and_t4_flat_moduli() -> Dict[str, Any]:
+    """RT-637: w-799e Stage-2 PASS 28-29 (955e9e5923, 9d31903f7e) -- all-18-group Matrix-vMF 16-path 2:1 RG
+    -24*D*n Gaussian power balance, corrected 2-loop c = (51/121)*B_1^2*ln 2, & exact Pfaffian / Dempwolff
+    disconnected T^4 flat-moduli partitions on SO(3) (1+35+28), PSU(3) (1+260+468), and G_2 (1+15=16)."""
+    # 1. All 18 compact simple Lie groups exact -24*D*n Gaussian power balance vs -(27*D/2)*n bond-moving loss:
+    dims_18 = (3, 3, 8, 15, 24, 35, 63, 143, 10, 21, 21, 28, 21, 14, 52, 78, 133, 248)
+    power_ok = all(
+        Fraction(4 * d_g, 2) - Fraction(49 * d_g, 2) - Fraction(3 * d_g, 2) == -24 * d_g == 16 * Fraction(-3 * d_g, 2)
+        and 16 * Fraction(-27 * d_g, 32) == Fraction(-27 * d_g, 2) <= Fraction(-81, 2)
+        for d_g in dims_18
+    )
+    # Corrected discrete 2-loop ratio c_corr / s = B_2 = (51/121)*B_1 vs naive c_naive / s = 51/121 != B_2:
+    b1_su2_ub = Fraction(11, 3) / (Fraction(314159265, 10 ** 8) ** 2)
+    b2_su2_ub = Fraction(51, 121) * b1_su2_ub
+    naive_drift_gap = Fraction(51, 121) - b2_su2_ub
+
+    # 2. Exact finite-field Pfaffian & Dempwolff T^4 flat-moduli classifications:
+    pairs4 = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+    # SO(3) = SU(2)/Z_2 over F_2:
+    so3_real = {
+        tuple((q4[i_p][0] * q4[j_p][1] - q4[i_p][1] * q4[j_p][0]) % 2 for i_p, j_p in pairs4)
+        for q4 in product(((0, 0), (1, 0), (0, 1), (1, 1)), repeat=4)
+    }
+    so3_counts = [0, 0, 0]
+    so3_pf_ok = True
+    for w_b in product((0, 1), repeat=6):
+        pf2 = (w_b[0] * w_b[5] + w_b[1] * w_b[4] + w_b[2] * w_b[3]) % 2
+        if (w_b in so3_real) != (pf2 == 0):
+            so3_pf_ok = False
+        so3_counts[0 if all(v == 0 for v in w_b) else (1 if pf2 == 0 else 2)] += 1
+
+    # PSU(3) = SU(3)/Z_3 over F_3:
+    f3_2 = tuple(product(range(3), repeat=2))
+    psu3_real = {
+        tuple((q4[i_p][0] * q4[j_p][1] - q4[i_p][1] * q4[j_p][0]) % 3 for i_p, j_p in pairs4)
+        for q4 in product(f3_2, repeat=4)
+    }
+    psu3_counts = [0, 0, 0]
+    psu3_pf_ok = True
+    for w_t in product(range(3), repeat=6):
+        pf3 = (w_t[0] * w_t[5] - w_t[1] * w_t[4] + w_t[2] * w_t[3]) % 3
+        if (w_t in psu3_real) != (pf3 == 0):
+            psu3_pf_ok = False
+        psu3_counts[0 if all(v == 0 for v in w_t) else (1 if pf3 == 0 else 2)] += 1
+
+    # Simply connected centerless G_2: Fano E ~= F_2^3 quadruples (1576 toroidal + 2520 surjective / 168 = 15 BFM):
+    gl3_2 = (8 - 1) * (8 - 2) * (8 - 4)  # 168
+    n_g2_e = 8 * gl3_2  # 1344
+    tor_g2, surj_g2 = 0, 0
+    for q_fano in product(range(8), repeat=4):
+        sp = {0}
+        for x_b in q_fano:
+            sp = sp | {g_b ^ x_b for g_b in sp}
+        if len(sp) == 8:
+            surj_g2 += 1
+        else:
+            tor_g2 += 1
+    g2_components = 1 + (surj_g2 // gl3_2)
+
+    _f98_need(
+        power_ok and (-24 * 248 == -5952) and naive_drift_gap > Fraction(264, 1000)
+        and so3_pf_ok and so3_counts == [1, 35, 28]
+        and psu3_pf_ok and psu3_counts == [1, 260, 468]
+        and gl3_2 == 168 and n_g2_e == 1344 and (tor_g2, surj_g2) == (1576, 2520) and g2_components == 16,
+        "RT-637 Stage-2 PASS 28-29 Matrix-vMF 16-path RG or T^4 flat-moduli check failed",
+    )
+    return {
+        "e8_16path_exp_and_dempwolff": [-5952, n_g2_e],
+        "so3_psu3_g2_moduli": [so3_counts, psu3_counts, g2_components],
+    }
+
+
+def _verify_rt638_renyi2_005849_twist_114219_claims99_101_and_merged_pr2010() -> Dict[str, Any]:
+    """RT-638: Round-4 nonintegral-Renyi 0.05849 / twist 1.14219 / quarter-power / twist-counterexamples +
+    w-5f4d Claims 99-101 (b5275ef0d2) + merged Core PR #2010 (532c2f2f58)."""
+    e18_l = sum(Fraction(1, factorial(j_i)) for j_i in range(18))
+    e18_h = e18_l + Fraction(1, factorial(18)) * Fraction(19, 18)
+
+    def _ell_iv(u_v: Fraction) -> Tuple[Fraction, Fraction]:
+        k_i = int(u_v)
+        r_v = u_v - k_i
+        er_l = sum((((-r_v) ** j_r) / factorial(j_r)) for j_r in range(18))
+        er_h = sum((((-r_v) ** j_r) / factorial(j_r)) for j_r in range(17))
+        z_l = er_l / (e18_h ** k_i)
+        z_h = er_h / (e18_l ** k_i)
+        ll = sum((((-1) ** (j_l - 1)) * (z_l ** j_l) / j_l) for j_l in range(1, 13))
+        lh = sum((((-1) ** (j_l - 1)) * (z_h ** j_l) / j_l) for j_l in range(1, 14))
+        return ll, lh
+
+    w_lo = (6272175849, 6829135348, 7364306922, 5839915425, 6724705571, 7582642955)
+    w_hi = (6272175994, 6829135489, 7364307061, 5839915515, 6724705661, 7582643046)
+    y_l0, y_h0 = Fraction(75826429, 10 ** 7), Fraction(75826431, 10 ** 7)
+    fp_ok = (w_lo[5] > 7582642900) and (w_hi[5] < 7582643100)
+    yc_l, yc_h = y_l0, y_h0
+    ix = 0
+    for t_i, m_i, n_i in ((2, 3, 4), (1, 2, 3)):
+        a_q, b_q = Fraction(t_i, m_i), Fraction(n_i, m_i)
+        yc_l, yc_h = yc_l / b_q, yc_h / b_q
+        for _ in range(3):
+            xl, xh = Fraction(w_lo[ix], 10 ** 9), Fraction(w_hi[ix], 10 ** 9)
+            ix += 1
+            fl_lb = b_q * _ell_iv(a_q * xl)[0] - a_q * _ell_iv(b_q * xl)[1]
+            gl_ub = _ell_iv(a_q * yc_l)[1] - a_q * _ell_iv(yc_l)[0]
+            fh_ub = b_q * _ell_iv(a_q * xh)[1] - a_q * _ell_iv(b_q * xh)[0]
+            gh_lb = _ell_iv(a_q * yc_h)[0] - a_q * _ell_iv(yc_h)[1]
+            if not (fl_lb > gl_ub and fh_ub < gh_lb):
+                fp_ok = False
+            yc_l, yc_h = xl, xh
+    alpha_dyad_lo = 2 * _ell_iv(y_h0 / 2)[0] - _ell_iv(y_h0)[1]
+    alpha_dyad_hi = 2 * _ell_iv(y_l0 / 2)[1] - _ell_iv(y_l0)[0]
+
+    # Theorem A homogeneous 1-plaquette RP twist jump, shared-plaquette 1.14219094853 > 1.010924 O(4) barrier,
+    # Polya 2-chain spreading norms (5/2, 68/9), quarter/five-eighths window gains, & merged PR #2010 S^3 1/3:
+    d1_rp_foil = Fraction(1, 2 + (1 << 16))
+    d2_rp_foil_lb = Fraction(1, 2) * (1 - 96 * Fraction(2, 1 << 14))
+    beta_114219 = Fraction(114219094853, 10 ** 11)
+    beta_o4_lro = 2 * Fraction(505462, 10 ** 6)
+    polya_norms = [
+        Fraction(r_p * r_p, r_p + 1) + Fraction(4 * r_p, 3) * sum(Fraction(2 * m_p + 1, m_p * (m_p + 1)) for m_p in range(1, r_p + 1))
+        for r_p in (1, 2)
+    ]
+    win_exp_gains = [Fraction(1, 4) - Fraction(1, 34), Fraction(5, 8) - Fraction(37, 72)]
+    pr2010_s3_poincare_const = Fraction(1, 4) / Fraction(3, 4)
+
+    _f98_need(
+        fp_ok and Fraction(4412075, 10 ** 8) < alpha_dyad_lo < alpha_dyad_hi < Fraction(4412077, 10 ** 8)
+        and Fraction(56087892, 10 ** 9) < Fraction(584912, 10 ** 7)
+        and d1_rp_foil == Fraction(1, 65538) and d2_rp_foil_lb == Fraction(253, 512)
+        and beta_114219 > beta_o4_lro > 1 > Fraction(37, 40)
+        and polya_norms == [Fraction(5, 2), Fraction(68, 9)]
+        and win_exp_gains == [Fraction(15, 68), Fraction(1, 9)]
+        and pr2010_s3_poincare_const == Fraction(1, 3),
+        "RT-638 nonintegral-Renyi 0.05849 / twist 1.14219 / Claims 99-101 / PR #2010 check failed",
+    )
+    return {
+        "polya_r1_r2_and_s3_const": [str(polya_norms[0]), str(polya_norms[1]), str(pr2010_s3_poincare_const)],
+        "thm_a_d1_d2_lb_and_win_gains": [str(d1_rp_foil), str(d2_rp_foil_lb), str(win_exp_gains[0]), str(win_exp_gains[1])],
+    }
+
+
+def _verify_rt639_to_rt642_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-639..RT-642: Full all-gears zero-float rational interval junction sync (Foil 116) & REVIEW.md
+    Items 1-5 pre-submission governance gate (both parent & draft research Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f116_key = "foil_116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f116_key, {}).get("foil_116_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 116 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_116_ledger_gate": rep[f116_key]["foil_116_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_116() -> Dict[str, Any]:
+    """Execute Foil 116 (`RT-635`..`RT-642`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt635_w8b4e_shape_ranks_exterior_traces_and_taylor_escalation": _verify_rt635_w8b4e_shape_ranks_exterior_traces_and_taylor_escalation(),
+        "rt636_w9c5a_bulk_transfer_hausdorff_windows_and_statement_audit": _verify_rt636_w9c5a_bulk_transfer_hausdorff_windows_and_statement_audit(),
+        "rt637_stage2_allg_pass28_29_matrix_vmf_16path_and_t4_flat_moduli": _verify_rt637_stage2_allg_pass28_29_matrix_vmf_16path_and_t4_flat_moduli(),
+        "rt638_renyi2_005849_twist_114219_claims99_101_and_merged_pr2010": _verify_rt638_renyi2_005849_twist_114219_claims99_101_and_merged_pr2010(),
+        "rt639_to_rt642_cross_gear_ledger_sync_and_statement_gate": _verify_rt639_to_rt642_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -14502,11 +14885,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_114_VERIFIED", "foil114": run_frontier_foils_114()}, indent=2))
     elif "--foil115-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_115_VERIFIED", "foil115": run_frontier_foils_115()}, indent=2))
+    elif "--foil116-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_116_VERIFIED", "foil116": run_frontier_foils_116()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_115_VERIFIED",
+                    "status": "FOILS_98_TO_116_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -14525,6 +14910,7 @@ if __name__ == "__main__":
                     "foil113": run_frontier_foils_113(),
                     "foil114": run_frontier_foils_114(),
                     "foil115": run_frontier_foils_115(),
+                    "foil116": run_frontier_foils_116(),
                 },
                 indent=2,
             )

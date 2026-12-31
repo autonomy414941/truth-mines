@@ -17887,7 +17887,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 116))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 117))
 
 
 (
@@ -17909,6 +17909,7 @@ def _load_frontier_foils4():
     run_frontier_foils_113,
     run_frontier_foils_114,
     run_frontier_foils_115,
+    run_frontier_foils_116,
 ) = _load_frontier_foils4()
 
 
@@ -19764,8 +19765,19 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 115 suite assertion failed")
 
+    foil116 = run_frontier_foils_116()
+    if not (
+        foil116["rt635_w8b4e_shape_ranks_exterior_traces_and_taylor_escalation"]["b4_and_ba_234"] == [30, [512, 39042, 622592]]
+        and foil116["rt636_w9c5a_bulk_transfer_hausdorff_windows_and_statement_audit"]["hausdorff_highest_lags_and_diff"] == [[273, 103, 246], "255/256"]
+        and foil116["rt636_w9c5a_bulk_transfer_hausdorff_windows_and_statement_audit"]["draft_statement_unlocked_research_only"] is True
+        and foil116["rt637_stage2_allg_pass28_29_matrix_vmf_16path_and_t4_flat_moduli"]["so3_psu3_g2_moduli"] == [[1, 35, 28], [1, 260, 468], 16]
+        and foil116["rt638_renyi2_005849_twist_114219_claims99_101_and_merged_pr2010"]["polya_r1_r2_and_s3_const"] == ["5/2", "68/9", "1/3"]
+        and foil116["rt639_to_rt642_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 116 suite assertion failed")
+
     return {
-        "status": "ALL_115_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_116_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19882,13 +19894,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil113_exp_ordinary_exclusion_two_thirds_gap_odd_harmonic_allg21_and_singlecopy_homogeneity_audit": foil113,
         "foil114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone_audit": foil114,
         "foil115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running_audit": foil115,
+        "foil116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849_audit": foil116,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(115, 82, -1):
+    for _k_f in range(116, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True
