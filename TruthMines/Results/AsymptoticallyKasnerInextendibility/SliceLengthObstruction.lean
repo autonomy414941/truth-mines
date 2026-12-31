@@ -51,6 +51,11 @@ open scoped Manifold ContDiff Matrix BigOperators Classical
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero joinTimeSpatial4_succ
+  spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4 continuous_joinTimeSpatial4
+  joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.ScreenFields4
+
 public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetric
 
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -662,54 +664,8 @@ structure IntrinsicDoubleNullTidalStructure4
 
 
 -- From UnpolarizedTidalPropagation
-section UnpolarizedTidalPart
-/-- Two-element screen frame selector `0 ↦ E₁`, `1 ↦ E₂`. -/
-def screenField4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
-    (E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) :
-    Fin 2 → PseudoRiemannianMetric.TangentField I₄ M
-  | 0 => E₁
-  | 1 => E₂
-
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-
-
-/-- Smoothness on `U ⊆ M` of a tangent vector field `X` on a 4-manifold `M`. -/
-abbrev SmoothTangentFieldOn4
-    (U : Set M) (X : PseudoRiemannianMetric.TangentField I₄ M) : Prop :=
-  ContMDiffOn (𝓘(ℝ, Vec4)) (𝓘(ℝ, Vec4)).tangent ∞
-    (fun q => TotalSpace.mk' Vec4 (E := TangentSpace (𝓘(ℝ, Vec4))) q (X q)) U
-
-
-/-- Screen spin connection coefficient `ω_spin(p) = g(∇_{e₄} E₁, E₂)(p)` along `e₄`. -/
-def omegaSpin4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (p : M) : ℝ :=
-  g.form p (along D e₄ E₁ p) (E₂ p)
-
-
-/-- Null tidal curvature matrix `α_{AB}(p) = g(R(e₄, E_A) e₄, E_B)(p)` built from the intrinsic
-fibrewise `curvatureTensor` in `TruthMines.Core.Geometry.Lorentzian.CurvatureTensor`. -/
-def alphaTidal4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
-    (ht : D.torsion = 0)
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (A B : Fin 2) (p : M) : ℝ :=
-  g.form p (curvatureTensor D hs ht p (e₄ p) (screenField4 E₁ E₂ A p) (e₄ p))
-    (screenField4 E₁ E₂ B p)
-
-
-/-- Complex trace-free tidal curvature scalar
-`Ψ_α^{tf}(p) = (1/2)(α₁₁ - α₂₂) + i · (1/2)(α₁₂ + α₂₁)`. In 4D Einstein vacuum (`Ric(e₄, e₄) = 0`),
-`α` is already symmetric and trace-free so `Ψ_α^{tf} = α₁₁ + i α₁₂`. -/
-def psiAlphaTf4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
-    (ht : D.torsion = 0)
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (p : M) : ℂ :=
-  ⟨(1 / 2 : ℝ) * (alphaTidal4 g D hs ht e₄ E₁ E₂ 0 0 p - alphaTidal4 g D hs ht e₄ E₁ E₂ 1 1 p),
-   (1 / 2 : ℝ) * (alphaTidal4 g D hs ht e₄ E₁ E₂ 0 1 p + alphaTidal4 g D hs ht e₄ E₁ E₂ 1 0 p)⟩
-
-end UnpolarizedTidalPart
+-- Native screen components, shared with the black-hole Cauchy-horizon package.
+export TruthMines.Core.Geometry.Lorentzian.NullOptics (screenField4 SmoothTangentFieldOn4 omegaSpin4 alphaTidal4 psiAlphaTf4)
 
 -- From CauchyHorizonScreenCurrentBase
 /-- Coordinate `4 × 4` symmetric matrix of the standard unpolarized double-null metric

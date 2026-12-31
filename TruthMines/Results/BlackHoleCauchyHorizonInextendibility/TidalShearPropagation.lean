@@ -44,6 +44,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  chiScreen4 trChi4 chiHat11_4 chiHat12_4 omegaSpin4 psiChi4 psiAlphaTf4
+  hasDerivAt_psiChi4_along_scaled_null)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
