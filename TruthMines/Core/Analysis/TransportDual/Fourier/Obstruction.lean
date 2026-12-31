@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.FourierTransport.Mesh
-public import TruthMines.Results.FourierTransport.Quadratic
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
 
 /-!
 # A uniform Fourier bound at prescribed accuracy
@@ -14,14 +13,11 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
-open TruthMines.Core.Probability.ProbabilityMixtures
 
 namespace Sharp
 
@@ -72,4 +68,4 @@ theorem obstruction (d : ℕ) [NeZero d] (hp : 0 < p) (hD : 0 < D) (hu : D ≤ 1
 
 end Sharp
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

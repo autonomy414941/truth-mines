@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.FourierTransport.Order
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Radial majorants for squared Schwartz functions
@@ -13,12 +15,10 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
-open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
+open scoped InnerProductSpace SchwartzMap
 
 variable {d : ℕ} {p : ℝ}
 
@@ -54,10 +54,10 @@ lemma decay_bound (f : 𝓢(Space d,ℂ)) (p : ℝ) :
     (f.norm_le_seminorm ℝ _) (norm_nonneg _) hC).trans (le_add_of_nonneg_right zero_le_one)
 
 lemma decay_absorb (hp : 0 ≤ p) (ξ : Space d) :
-    decay p ξ * (freq ξ ^ p)^2 ≤ ((2*π)^p)^2 * decay 0 ξ := by
+    decay p ξ * ((2 * π * ‖ξ‖) ^ p)^2 ≤ ((2*π)^p)^2 * decay 0 ξ := by
   have ha := norm_nonneg ξ
   have he : 0 < 1+‖ξ‖ := by positivity
-  rw [freq, Real.mul_rpow (by positivity) ha, mul_pow]
+  rw [Real.mul_rpow (by positivity) ha, mul_pow]
   unfold decay
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity) (Real.rpow_le_rpow ha (le_add_of_nonneg_left zero_le_one) hp) 2)
@@ -67,4 +67,4 @@ lemma decay_absorb (hp : 0 ≤ p) (ξ : Space d) :
   push_cast
   ring
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

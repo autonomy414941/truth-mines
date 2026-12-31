@@ -21,11 +21,11 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.SlicingSharpness
-open TruthMines.FourierTransport
+open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples
 
-open Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 
 variable {d N : ℕ} [NeZero d] {p q E s t A : ℝ} {U : ℕ → Pair d}
 

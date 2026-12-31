@@ -1,7 +1,9 @@
 module
 
-public import TruthMines.Results.FourierTransport.Statement
-public import TruthMines.Results.FourierTransport.Decay
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Decay
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # From spherical mean squares to weighted Fourier energy
@@ -14,12 +16,10 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
 variable {d : ℕ} {p D : ℝ} (μ ν : Measure (Space d))
 
@@ -43,8 +43,10 @@ theorem Angular.radial (h : Angular μ ν p D) (hp : 0 ≤ p) :
   have hi : Integrable (Function.uncurry F) ((orthHaar d).prod volume) := by
     refine (((decay_int hp).mul_const (2^2)).comp_snd (orthHaar d)).mono' ?_
       (ae_of_all _ fun z => ?_)
-    · unfold Function.uncurry F
-      fun_prop
+    · have ht : Continuous (fun z : Orth d × Space d => turn z.1 z.2) :=
+        continuous_orthApply.comp (continuous_fst.inv.prodMk continuous_snd)
+      exact ((decay_cont p).comp continuous_snd).aestronglyMeasurable.mul
+        (((residual_cont μ ν).comp ht).pow 2).aestronglyMeasurable
     simp only [Function.uncurry,F,Real.norm_of_nonneg (mul_nonneg (decay_nn ..) (sq_nonneg _))]
     exact mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (norm_nonneg _) (error_le ..) _) (decay_nn ..)
@@ -67,4 +69,4 @@ theorem Angular.radial (h : Angular μ ν p D) (hp : 0 ≤ p) :
       exact mul_le_mul_of_nonneg_right (decay_absorb hp ξ) (sq_nonneg _)
     _ = _ := by rw [integral_mul_const,integral_const_mul,volumeFactor]
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

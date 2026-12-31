@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FourierCritical.Pulses
-public import TruthMines.Results.FourierTransport.Mesh
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
 
 /-!
 # Separated copies of the unit ball at dyadic radii
@@ -24,7 +24,7 @@ open TruthMines.FourierTransport
 
 namespace Examples
 
-open Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 
 variable {d : ℕ} [NeZero d] {i j : ℕ}
 

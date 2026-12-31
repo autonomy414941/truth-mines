@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.FourierTransport.Order
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # The order-two Fourier distance and common barycentres
@@ -13,12 +15,10 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
 
 lemma small_wave (t : ℝ) :
@@ -47,9 +47,8 @@ def secondSize (μ : Measure (Space d)) := 3 * ∫ x, ‖x‖ ^ (2:ℕ) ∂μ
 lemma Second.expansion (hμ : Second μ) (ξ : Space d) :
     ‖charFun μ ξ - 1 - ↑⟪ξ,∫ x, x ∂μ⟫ * Complex.I‖ ≤ secondSize μ * ‖ξ‖^2 := by
   have h := hμ.first
-  have hi : Integrable (fun x => Complex.exp (↑⟪x,ξ⟫ * Complex.I)) μ := by
-    exact Integrable.of_bound (by fun_prop) 1
-      (ae_of_all _ fun x => (Complex.norm_exp_ofReal_mul_I _).le)
+  have hi : Integrable (fun x => Complex.exp (↑⟪x,ξ⟫ * Complex.I)) μ :=
+    (BoundedContinuousFunction.innerProbChar ξ).integrable μ
   have hj : Integrable (fun x => (⟪ξ,x⟫:ℂ) * Complex.I) μ :=
     ((h.const_inner (𝕜 := ℝ) ξ).ofReal).mul_const _
   rw [charFun_apply,← integral_inner (𝕜 := ℝ) h,← integral_complex_ofReal,← integral_mul_const,
@@ -106,4 +105,4 @@ lemma Uniform.same_mean {D : ℝ} (h : Uniform μ ν 2 D) (hμ : Second μ) (hν
   have hm : 0 < ‖m‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hn)
   nlinarith [mul_lt_mul_of_pos_right he (by positivity : 0 < r * ‖m‖^2)]
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

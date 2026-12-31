@@ -138,7 +138,7 @@ The hypotheses only constrain support and Fourier discrepancy.
 1. [Volume](Volume.lean) and [Cells](Cells.lean) pack N centers inside
    the ball of radius 1/2, separated from one another and the origin by
    at least 4L, where L = 1/(16 N^(1/d)). In particular N Lᵐ = 16^(−m) √N.
-2. In cell i, scale the [Fourier meshes](../FourierTransport/Mesh.lean)
+2. In cell i, scale the [Fourier meshes](../../Core/Analysis/TransportDual/Fourier/Mesh.lean)
    by L about the chosen center. The relative pitch is
    rᵢ = (2ⁱ/2ᴺ)^(1/b). Use the same mass on both sides,
 

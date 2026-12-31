@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
+open TruthMines.Core.Analysis.FourierTransport
+
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
@@ -60,7 +62,7 @@ theorem same_order (d : ℕ) [NeZero d] (hp : 1 ≤ p) (hq : p < q) :
   have A := parameters d hp hq
   have hv := A.point_gt
   have hu : Scaling.power p (loss d) q p = 2*p/(2*p+d) := by
-    rw [Scaling.power,min_eq_left ((A.power_le p).mpr hv.le),loss]
+    rw [Scaling.power,min_eq_left ((A.power_le p).mpr hv.le),TruthMines.Core.Analysis.FourierTransport.loss]
     have := A.pos
     field_simp
     ring

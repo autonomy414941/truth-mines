@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Results.FourierTransport.Differences
-public import TruthMines.Results.FourierTransport.Flatten
-public import TruthMines.Results.FourierTransport.Threshold
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Differences
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Flatten
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Separated laws at arbitrary spatial resolution
@@ -15,14 +16,11 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
-open TruthMines.Core.Probability.ProbabilityMixtures
 
 namespace Sharp
 
@@ -111,4 +109,4 @@ theorem mesh (d k : ℕ) [NeZero d] (hr : 0 < r) (hu : r ≤ 1) :
 
 end Sharp
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

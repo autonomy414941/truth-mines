@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.SlicingSharpness.Statement
-public import TruthMines.Results.FourierTransport.Statement
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import TruthMines.Results.WeightedFourier.Statement
 
 /-!
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.SobolevTransport
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness TruthMines.FourierTransport
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness TruthMines.Core.Analysis.FourierTransport
 
 section EnergyDefs
 
@@ -56,7 +56,7 @@ end TruthMines.SobolevTransport
 namespace TruthMines.Results.SobolevTransport
 
 open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
-open TruthMines.FourierTransport TruthMines.SobolevTransport
+open TruthMines.Core.Analysis.FourierTransport TruthMines.SobolevTransport
 
 def Claim.upper : Prop :=
   ∀ {p h : ℝ} (d : ℕ) [NeZero d], 1 ≤ p → 0 < h → p < h + loss d →

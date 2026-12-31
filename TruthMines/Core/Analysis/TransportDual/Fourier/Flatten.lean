@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FourierTransport.Boxes
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Boxes
 
 /-!
 # Rudin–Shapiro cancellation in all spatial directions
@@ -13,14 +13,11 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
-open TruthMines.Core.Probability.ProbabilityMixtures
 
 namespace Sharp
 
@@ -72,4 +69,4 @@ theorem flatten (hh : 0 ≤ h) (hP : Good P h (fun _ => R)) (n : ℕ) :
 
 end Sharp
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.SlicingSharpness.Statement
-public import TruthMines.Results.FourierTransport.Statement
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import TruthMines.Results.WeightedFourier.Statement
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
@@ -25,7 +25,7 @@ namespace TruthMines.Zolotarev
 
 open TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.CramerWold (gap axis)
-open TruthMines.FourierTransport TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.FourierTransport TruthMines.WeightedFourier
 
 /-- Test functions with derivative of order `p` bounded in operator norm. -/
 structure Smooth {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -72,7 +72,7 @@ namespace TruthMines.Results.Zolotarev
 
 open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.CramerWold (gap)
-open TruthMines.SlicingSharpness TruthMines.WeightedFourier TruthMines.FourierTransport
+open TruthMines.SlicingSharpness TruthMines.WeightedFourier TruthMines.Core.Analysis.FourierTransport
 open TruthMines.Zolotarev
 
 def Claim.weighted : Prop :=
