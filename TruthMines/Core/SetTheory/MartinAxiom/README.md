@@ -1,0 +1,104 @@
+# Martin's Axiom and Consequences
+
+`TruthMines.Core.SetTheory.MartinAxiom` formalizes **Martin's Axiom** `MA(κ)`, its forcing-poset
+foundations, its topological Baire-category equivalence, and its classical consequences for Baire
+category, Lebesgue measure, cardinal arithmetic, and Suslin's Hypothesis.
+
+## Overview
+
+The package is organized into three modules:
+
+1. **`ForcingPosetAndMA.lean`** — Forcing preorders and partial orders (`Compatible`,
+   `Incompatible`, `IsForcingAntichain`, `IsCCC`, `IsDense`, `IsGeneric`), the Rasiowa–Sikorski
+   lemma (`rasiowa_sikorski_mem`, `rasiowa_sikorski`), Martin's Axiom `MartinAxiom κ`, basic
+   properties (`martinAxiom_aleph0`, `martinAxiom_mono`, pointed/preorder/universe transfer),
+   the closure-subposet reduction to posets of cardinality `≤ κ` (`exists_ccc_subposet_card_le`,
+   `martinAxiom_iff_card_le`), failure of `MA(2^{ℵ₀})` via Cohen forcing `FinPartialFun ℕ Bool`
+   (`not_martinAxiom_continuum`, `MartinAxiom.lt_continuum`), strengthening criteria (`IsLinked`,
+   `IsCentered`, `IsSigmaLinked`, `IsSigmaCentered`, `IsKnaster`, binary and finite products),
+   and ccc / Knaster preservation for finite-support products (`FinSuppProd`) and finite
+   partial-function forcing `Fn(I, J)` (`isKnaster_finSuppProd`, `isCCC_finSuppProd`,
+   `isKnaster_finPartialFun`, `isCCC_finPartialFun`) proved via Shanin's Δ-system lemma.
+2. **`BaireAndMeasure.lean`** — CCC topological spaces (`IsCCCTopSpace`, `NonemptyOpen`,
+   `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_secondCountable`), the topological / Baire-category
+   characterization of `MA(κ)` (`martinAxiom_iff_compact_t2_ccc`: `MA(κ)` holds iff no nonempty
+   compact Hausdorff ccc space is a union of `≤ κ` nowhere dense sets, via the Stone space
+   `StoneReg P` of regular cuts `RegCut P`), Baire-category additivity in second-countable spaces
+   and second-countable Baire spaces (`isMeagre_sUnion_of_isNowhereDense_of_secondCountable`,
+   `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`, plus
+   `dense_compl_sUnion_of_isMeagre_of_compact_t2`), and measure-zero union additivity for
+   outer-regular Borel measures on second-countable spaces (`OpenMeasureLT`, `isCCC_openMeasureLT`,
+   `measure_sUnion_eq_zero_of_outerRegular`), specialized to Lebesgue measure `volume` on `ℝ`
+   (`volume_sUnion_eq_zero_real`).
+3. **`SuslinAndCombinatorics.lean`** — Almost-disjoint families (`IsAlmostDisjoint`,
+   `exists_almostDisjoint_continuum`), Martin–Solovay almost-disjoint coding
+   (`almostDisjoint_coding`), Martin–Solovay cardinal arithmetic (`cardinal_pow_eq_continuum`:
+   under `MA(κ)` for infinite `κ`, `2 ^ κ = 2 ^ ℵ₀`), set-theoretic trees, heights, levels,
+   `ω₁`-trees, Aronszajn trees, and Suslin trees (`IsTree`, `treeHeight`, `treeLevel`,
+   `IsOmegaOneTree`, `IsAronszajnTree`, `IsSuslinTree`, `isSuslinTree_iff_uncountable`,
+   `isCCC_orderDual_iff_of_isTree`), and Suslin's Hypothesis from `MA(ℵ₁)`
+   (`no_suslinTree_of_martinAxiom_aleph_one`: `MA(ℵ₁)` implies there is no Suslin tree).
+
+## Reuse and Gap in Mathlib v4.35.0 and `TruthMines/Core/`
+
+This package builds directly on Mathlib v4.35.0 and pure-MIT `TruthMines/Core/` without
+duplicating existing infrastructure or declaring global orphan instances:
+
+- **Order filters, ideals, cofinal sets, and Rasiowa–Sikorski** (`Mathlib.Order.PFilter`,
+  `Mathlib.Order.Ideal`, `Mathlib.Order.Antisymmetrization`, `Mathlib.Order.Antichain`,
+  `Mathlib.Order.Preorder.Chain`): directly reuses `Order.PFilter` as forcing filters,
+  `IsAntichain` for forcing antichains (`IsForcingAntichain A := IsAntichain Compatible A`) and
+  tree antichains, `IsChain` for tree chains, `IsCofinal` on `Pᵒᵈ` for dense sets,
+  `Order.idealOfCofinals` for `rasiowa_sikorski_mem` and `martinAxiom_aleph0`,
+  `Order.Ideal.IsProper.exists_le_maximal` for nonemptiness of clopen sets in `StoneReg P`,
+  and `Antisymmetrization` to lift `MA(κ)` from partial orders to arbitrary ccc preorders.
+- **Δ-System Lemma** (`TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`): directly
+  imports pure-MIT `delta_system_lemma_uncountable` to establish Knaster's property and the ccc
+  for `FinSuppProd` and `FinPartialFun`.
+- **Topology, Baire category, and compactness** (`Mathlib.Topology.Baire.Lemmas`,
+  `Mathlib.Topology.Baire.LocallyCompactRegular`, `Mathlib.Topology.Bases`,
+  `Mathlib.Topology.Compactness.Compact`, `Mathlib.Topology.Separation.Regular`): directly reuses
+  `IsNowhereDense`, `IsMeagre`, `residual`, `BaireSpace`, `CompactSpace`, `T2Space`,
+  `SecondCountableTopology`, `TopologicalSpace.exists_countable_basis`,
+  `TopologicalSpace.isOpen_sUnion_countable`, `closed_nhds_basis`, and
+  `IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`.
+- **Measure theory** (`Mathlib.MeasureTheory.Measure.Lebesgue.Basic`,
+  `Mathlib.MeasureTheory.Measure.Regular`, `Mathlib.MeasureTheory.Measure.Continuity`):
+  directly reuses `MeasureTheory.Measure`, `Measure.OuterRegular`, `Set.exists_isOpen_lt_of_lt`,
+  `tendsto_measure_iUnion_atTop`, and Lebesgue measure `volume` on `ℝ`.
+- **Cardinals and ordinals** (`Mathlib.SetTheory.Cardinal.{Aleph,Arithmetic,Continuum,Ordinal,Regular}`,
+  `Mathlib.SetTheory.Cardinal.Cofinality.Ordinal`, `Mathlib.SetTheory.Ordinal.Basic`):
+  directly reuses `Cardinal.aleph`, `Cardinal.isRegular_aleph_one`, `Ordinal.type`,
+  `Ordinal.typein`, `Ordinal.typein_surj`, `Ordinal.card_type`, `Cardinal.lt_ord`, and
+  `Ordinal.iSup_add_one_lt_of_lt_cof`.
+
+Mathlib v4.35.0 and `TruthMines/Core/` do not contain Martin's Axiom, ccc forcing posets or
+Knaster's property, the Stone-space / Baire-category equivalence of `MA(κ)`, `≤ κ`-additivity of
+meagre or Lebesgue-null ideals under `MA(κ)`, almost-disjoint coding and `2 ^ κ = 2 ^ ℵ₀`, or
+set-theoretic trees, Aronszajn/Suslin trees, and Suslin's Hypothesis from `MA(ℵ₁)`.
+
+## Modules and Main Declarations
+
+| Module | Main declarations | Standard references |
+|---|---|---|
+| `ForcingPosetAndMA.lean` | `Compatible`, `Incompatible`, `IsForcingAntichain`, `IsCCC`, `IsDense`, `IsGeneric`, `rasiowa_sikorski_mem`, `rasiowa_sikorski`, `MartinAxiom`, `martinAxiom_aleph0`, `martinAxiom_mono`, `MartinAxiom.exists_generic_mem`, `MartinAxiom.exists_generic_preorder_mem`, `exists_ccc_subposet_card_le`, `martinAxiom_iff_card_le`, `FinPartialFun`, `not_martinAxiom_continuum`, `MartinAxiom.lt_continuum`, `IsLinked`, `IsCentered`, `IsSigmaLinked`, `IsSigmaCentered`, `IsKnaster`, `IsKnaster.prod`, `isKnaster_pi_finset`, `FinSuppProd`, `isKnaster_finSuppProd`, `isCCC_finSuppProd`, `isKnaster_finPartialFun`, `isCCC_finPartialFun` | Kunen, Ch. II, §§1–2 (Lemmas 1.7, 2.5; Thm. 2.2); Jech, Ch. 16 |
+| `BaireAndMeasure.lean` | `IsCCCTopSpace`, `NonemptyOpen`, `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_secondCountable`, `dense_compl_sUnion_of_isNowhereDense_of_compact_t2`, `sUnion_ne_univ_of_isNowhereDense_of_compact_t2`, `dense_compl_sUnion_of_isMeagre_of_compact_t2`, `forcingPerp`, `RegCut`, `StoneReg`, `martinAxiom_iff_compact_t2_ccc`, `isMeagre_sUnion_of_isNowhereDense_of_secondCountable`, `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`, `OpenMeasureLT`, `isCCC_openMeasureLT`, `measure_sUnion_eq_zero_of_outerRegular`, `volume_sUnion_eq_zero_real` | Kunen, Ch. II, Thms. 2.13, 2.21, 2.22; Fremlin, §§11–13, 41; Jech, Ch. 16, Thm. 16.20 |
+| `SuslinAndCombinatorics.lean` | `IsAlmostDisjoint`, `exists_almostDisjoint_continuum`, `almostDisjoint_coding`, `cardinal_pow_eq_continuum`, `IsTree`, `treeHeight`, `treeLevel`, `treeHeight_strictMono`, `isAntichain_treeLevel`, `exists_lt_treeHeight_eq`, `IsOmegaOneTree`, `IsAronszajnTree`, `IsSuslinTree`, `isSuslinTree_iff_uncountable`, `isForcingAntichain_orderDual_iff_of_isTree`, `isCCC_orderDual_iff_of_isTree`, `no_suslinTree_of_martinAxiom_aleph_one` | Martin–Solovay (1970); Kunen, Ch. II, Thms. 2.15, 2.17 & §5 (Defs. 5.5, 5.10); Jech, Ch. 9 & Ch. 16, Thm. 16.20 |
+
+## References
+
+- D. A. Martin and R. M. Solovay, *Internal Cohen Extensions*, Annals of Mathematical Logic **2**
+  (1970), 143–178.
+- K. Kunen, *Set Theory: An Introduction to Independence Proofs*, North-Holland, 1980
+  (Chapter II, Sections 1, 2, and 5, including Lemma 1.7, Lemma 2.5, Theorems 2.2, 2.13, 2.15,
+  2.17, 2.21, 2.22, and Definitions 5.5, 5.10).
+- T. Jech, *Set Theory*, 3rd Millennium Edition, Springer, 2003 (Chapter 9 and Chapter 16,
+  Theorem 16.20).
+- D. H. Fremlin, *Consequences of Martin's Axiom*, Cambridge Tracts in Mathematics **84**,
+  Cambridge University Press, 1984.
+
+## License
+
+All Lean files in this directory carry `/- SPDX-License-Identifier: MIT -/` and are pure MIT files
+with zero Apache-2.0 `TruthMines/Core/` imports: all external imports are standard Mathlib
+modules or pure-MIT `TruthMines/Core/` modules (`TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`).
