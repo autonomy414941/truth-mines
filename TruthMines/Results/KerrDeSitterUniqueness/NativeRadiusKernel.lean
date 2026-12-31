@@ -22,11 +22,11 @@ open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-theorem integral_divergence_zero_boundary (μ:ℝ)(flux:Fin 2→OrbitPlane→ℝ)
-    (fs:∀i,ContDiff ℝ ∞ (flux i))
-    (h0:∀y∈Icc (0:ℝ) Real.pi,flux 0 (Real.pi,y)=flux 0 (0,y))
-    (h1:∀x∈Icc (0:ℝ) Real.pi,flux 1 (x,Real.pi)=flux 1 (x,0)):
-    (∫p in closedOrbitRect2,divergence μ flux p)=0:=by
+theorem integral_divergence_boundary (μ:ℝ)(flux:Fin 2→OrbitPlane→ℝ)
+    (fs:∀i,ContDiff ℝ ∞ (flux i)):
+    (∫p in closedOrbitRect2,divergence μ flux p)=
+      μ⁻¹*(∫y in (0:ℝ)..Real.pi,flux 0 (Real.pi,y)-flux 0 (0,y))+
+      (∫x in (0:ℝ)..Real.pi,flux 1 (x,Real.pi)-flux 1 (x,0)):=by
   have D:closedOrbitRect2=orbitRect (0:ℝ) Real.pi 0 Real.pi:=rfl
   have X:=rect_integral_dxConformal_eq_boundary (U:=Set.univ) Real.pi_pos.le Real.pi_pos.le
     isOpen_univ (subset_univ _) (G:=flux 0) ((fs 0).of_le (by simp)).contDiffOn
@@ -45,6 +45,13 @@ theorem integral_divergence_zero_boundary (μ:ℝ)(flux:Fin 2→OrbitPlane→ℝ
     funext p
     unfold divergence
     simp only [Fin.sum_univ_two,d0,d1]
+  rw [ex,integral_add Xc Yc,integral_const_mul,X,Y]
+
+theorem integral_divergence_zero_boundary (μ:ℝ)(flux:Fin 2→OrbitPlane→ℝ)
+    (fs:∀i,ContDiff ℝ ∞ (flux i))
+    (h0:∀y∈Icc (0:ℝ) Real.pi,flux 0 (Real.pi,y)=flux 0 (0,y))
+    (h1:∀x∈Icc (0:ℝ) Real.pi,flux 1 (x,Real.pi)=flux 1 (x,0)):
+    (∫p in closedOrbitRect2,divergence μ flux p)=0:=by
   have X0:(∫y in (0:ℝ)..Real.pi,flux 0 (Real.pi,y)-flux 0 (0,y))=0:=by
     calc _=∫y in (0:ℝ)..Real.pi,(0:ℝ):=by
           apply intervalIntegral.integral_congr
@@ -57,7 +64,7 @@ theorem integral_divergence_zero_boundary (μ:ℝ)(flux:Fin 2→OrbitPlane→ℝ
           intro x hx
           exact sub_eq_zero.mpr (h1 x (by simpa [uIcc_of_le Real.pi_pos.le] using hx))
       _=0:=intervalIntegral.integral_zero
-  rw [ex,integral_add Xc Yc,integral_const_mul,X,Y,X0,Y0,mul_zero,add_zero]
+  rw [integral_divergence_boundary μ flux fs,X0,Y0,mul_zero,add_zero]
 
 theorem nativeRadius_dirichlet_kernel (S:Space)(Q:GlobalTwist S)(L:RegularVariation)
     (hBoundary:∀y∈Icc (0:ℝ) Real.pi,L.v (0,y)=0∧L.v (Real.pi,y)=0)
