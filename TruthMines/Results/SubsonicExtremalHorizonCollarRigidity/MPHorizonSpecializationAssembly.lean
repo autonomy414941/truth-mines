@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.MPHorizonSpecializationFlow
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.MPHorizonSpecializationBound
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceMPVacuum
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.EntryGeometry
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -140,16 +141,13 @@ lemma mpShell_lapse_ref {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {
   unfold mpF mpCalGamma
   ring
 
-theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
-    (ha : 0<a) (hb : 0<b) (hg : ExtremalMPHorizonCollarVacuum a b Ω r₀ g)
-    (hLapse : ∀ q∈(mpShell r₀ hg.rad_pos hg.rad_lt_one).crossSection,
-      (1/2:ℝ)*(mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv
-        ((mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv (fun y=>g y 0 0)) (embed4 0 q)=
-      (sectionForm g q (mpCalK a b q) (mpCalK a b q)-mpCalGamma a b q)/(mpCalGamma a b q)^2) :
-    SubsonicExtremalCollarVacuum (mpShell r₀ hg.rad_pos hg.rad_lt_one) Ω g
-      (mpCalGamma a b) (mpCalK a b) (mpMargin a b) := by
+/-- The nine actual affine Gaussian-null and vacuum entry facts
+for an arbitrary Myers-Perry-matched collar. No lapse calibration
+enters this structure. -/
+theorem mpExtremal_gaussianNull {a b Ω r₀ : ℝ} {g : MetricField}
+    (hg : ExtremalMPHorizonCollarVacuum a b Ω r₀ g) :
+    GaussianNullVacuumData4 (mpShell r₀ hg.rad_pos hg.rad_lt_one) Ω g := by
   let S := mpShell r₀ hg.rad_pos hg.rad_lt_one
-  have hm := mpExtremal_sectionMatch hg
   have hc : S.collar r₀=mpCollar r₀ := mpShell_collar hg.rad_pos hg.rad_lt_one le_rfl
   have hh : S.horizon=mpHorizon := mpShell_horizon hg.rad_pos hg.rad_lt_one
   have hs i j : ContDiffOn ℝ ∞ (fun x=>g x i j) (S.collar r₀) := by rw [hc];exact hg.smooth i j
@@ -162,19 +160,7 @@ theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
     gaussian_null := ?_
     horizon_null := fun x hx=>hg.horizon_null x (hh ▸ hx)
     horizon_orthog := ?_
-    zero_surface_gravity := ?_
-    smooth_Γ := mpCalGamma_smooth a b r₀ hg.rad_lt_one
-    smooth_k := fun i=>(contDiff_pi.1 (mpCalK_smooth a b) i).contDiffOn
-    pos_Γ := fun q hq=>mpCalGamma_pos ha hb hg.rad_lt_one hq.1
-    tangent_k := fun X hX=>mpCalK_tangent a b r₀ hg.rad_lt_one hX
-    rot_invariant_Γ := fun θ q _=>mpCalGamma_rot_invariance a b r₀ hg.rad_pos hg.rad_lt_one θ q
-    rot_equivariant_k := fun θ q _=>mpCalK_rot_equivariance a b r₀ hg.rad_pos hg.rad_lt_one θ q
-    k_preserves_Γ := fun q hq=>mpCalK_preserves_Gamma hg.rad_lt_one hq.1
-    k_killing_section := fun q hq u w hu hw=>mpCalK_killing_of_match hs hm hq u w hu hw
-    twist_calibration := ?_
-    lapse_calibration := hLapse
-    margin_pos := mpMargin_pos ha hb
-    subsonic_perp_twist := ?_ }
+    zero_surface_gravity := ?_ }
   · intro x hx w ht hn
     apply hg.section_spacelike x (hc ▸ hx) (embed4 0 w) rfl
     · exact (mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hx.1 w).symm ▸ ht
@@ -192,6 +178,40 @@ theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
   · intro x hx
     rw [mpShell_radialDeriv hg.rad_pos hg.rad_lt_one hx.1]
     exact hg.zero_surface_gravity x (hh ▸ hx)
+
+theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
+    (ha : 0<a) (hb : 0<b) (hg : ExtremalMPHorizonCollarVacuum a b Ω r₀ g)
+    (hLapse : ∀ q∈(mpShell r₀ hg.rad_pos hg.rad_lt_one).crossSection,
+      (1/2:ℝ)*(mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv
+        ((mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv (fun y=>g y 0 0)) (embed4 0 q)=
+      (sectionForm g q (mpCalK a b q) (mpCalK a b q)-mpCalGamma a b q)/(mpCalGamma a b q)^2) :
+    SubsonicExtremalCollarVacuum (mpShell r₀ hg.rad_pos hg.rad_lt_one) Ω g
+      (mpCalGamma a b) (mpCalK a b) (mpMargin a b) := by
+  let S := mpShell r₀ hg.rad_pos hg.rad_lt_one
+  have hm := mpExtremal_sectionMatch hg
+  have hG := mpExtremal_gaussianNull hg
+  refine {
+    smooth := hG.smooth
+    symmetric := hG.symmetric
+    section_spacelike := hG.section_spacelike
+    stationary_isometry := hG.stationary_isometry
+    vacuum := hG.vacuum
+    gaussian_null := hG.gaussian_null
+    horizon_null := hG.horizon_null
+    horizon_orthog := hG.horizon_orthog
+    zero_surface_gravity := hG.zero_surface_gravity
+    smooth_Γ := mpCalGamma_smooth a b r₀ hg.rad_lt_one
+    smooth_k := fun i=>(contDiff_pi.1 (mpCalK_smooth a b) i).contDiffOn
+    pos_Γ := fun q hq=>mpCalGamma_pos ha hb hg.rad_lt_one hq.1
+    tangent_k := fun X hX=>mpCalK_tangent a b r₀ hg.rad_lt_one hX
+    rot_invariant_Γ := fun θ q _=>mpCalGamma_rot_invariance a b r₀ hg.rad_pos hg.rad_lt_one θ q
+    rot_equivariant_k := fun θ q _=>mpCalK_rot_equivariance a b r₀ hg.rad_pos hg.rad_lt_one θ q
+    k_preserves_Γ := fun q hq=>mpCalK_preserves_Gamma hg.rad_lt_one hq.1
+    k_killing_section := fun q hq u w hu hw=>mpCalK_killing_of_match hG.smooth hm hq u w hu hw
+    twist_calibration := ?_
+    lapse_calibration := hLapse
+    margin_pos := mpMargin_pos ha hb
+    subsonic_perp_twist := ?_ }
   · intro q hq w hw
     have hk := mpCalK_tangent a b r₀ hg.rad_lt_one hq.1
     rw [mpExtremal_twistMatch hg q hq w hw,hm q hq _ _ hk hw]
