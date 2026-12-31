@@ -197,7 +197,7 @@ theorem lagrangeMat_det_ne_zero {k : ℕ} (hk : 1 ≤ k) {a : Fin k → K}
     simp only [mul_one, Matrix.diagonal_apply]
     by_cases hir : i = r
     · subst hir; simp
-    · rw [if_neg hir]
+    · rw [ite_eq_right hir]
       exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hir, Finset.mem_univ r⟩) (sub_self _)
   have hdet : (lagrangeMat a * Vᵀ).det ≠ 0 := by
     rw [hprod, Matrix.det_diagonal]
@@ -262,7 +262,7 @@ theorem exists_standard_frame {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin
     by_cases hr : r = j
     · subst hr; simp [h0]
     · simp only [hr, ↓reduceIte, hw_basis r, Pi.single_apply]
-      rw [if_neg (Ne.symm hr)]
+      rw [ite_eq_right (Ne.symm hr)]
   let D : Matrix (Fin k) (Fin k) K := Matrix.diagonal (fun j => (w ⟨k, by omega⟩ j)⁻¹)
   have hD : D.det ≠ 0 := by
     rw [Matrix.det_diagonal]
@@ -314,7 +314,7 @@ theorem framed_arc_coords_ne_zero {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m →
   by_cases hc : c = j
   · subst hc; simp [h0]
   · simp only [hc, ↓reduceIte, hfr.1 c, Pi.single_apply]
-    rw [if_neg (Ne.symm hc)]
+    rw [ite_eq_right (Ne.symm hc)]
 
 theorem framed_arc_coords_injective {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin k → K}
     (hv : ProjectiveArcs.IsArc v) (hfr : IsFramed hkm v) {r : Fin m} (hr : k + 1 ≤ r.val) :
@@ -334,8 +334,8 @@ theorem framed_arc_coords_injective {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m �
       by_cases h1 : c = j₁
       · exact Or.inl ⟨h1, by dsimp only [idx]; simp [h1]⟩
       · by_cases h2 : c = j₂
-        · exact Or.inr (Or.inl ⟨h1, h2, by dsimp only [idx]; rw [if_neg h1, if_pos h2]⟩)
-        · exact Or.inr (Or.inr ⟨h1, h2, by dsimp only [idx]; rw [if_neg h1, if_neg h2]⟩)
+        · exact Or.inr (Or.inl ⟨h1, h2, by dsimp only [idx]; rw [ite_eq_right h1, ite_eq_left h2]⟩)
+        · exact Or.inr (Or.inr ⟨h1, h2, by dsimp only [idx]; rw [ite_eq_right h1, ite_eq_right h2]⟩)
     have ha_lt : a.val < k := a.isLt
     have hb_lt : b.val < k := b.isLt
     rcases hcase a with ⟨ha1, hxa⟩ | ⟨_, ha2, hxa⟩ | ⟨_, _, hxa⟩ <;>
@@ -359,7 +359,7 @@ theorem framed_arc_coords_injective {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m �
   · by_cases hc2 : c = j₂
     · subst hc2; simp [hc1, heq]
     · simp only [hc1, hc2, ↓reduceIte, hfr.1 c, Pi.single_apply]
-      rw [if_neg (Ne.symm hc1), if_neg (Ne.symm hc2)]
+      rw [ite_eq_right (Ne.symm hc1), ite_eq_right (Ne.symm hc2)]
 
 theorem framed_arc_not_proportional {m k : ℕ} (hk : 2 ≤ k) (hkm : k + 1 ≤ m)
     {v : Fin m → Fin k → K} (hv : ProjectiveArcs.IsArc v) {r₁ r₂ : Fin m} (hr : r₁ ≠ r₂) (c : K) :
@@ -754,7 +754,7 @@ theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm :
         exact sub_ne_zero.mpr (ha_inj.ne (by
           intro h; apply hij; exact Fin.ext (congrArg (Fin.val : Fin k → ℕ) h)))
       · by_cases hj2 : j.val = k
-        · simp [u, w, hi1, hj1, hj2]
+        · simp [u, w, hi1, hj2]
         · have hj3 : k + 1 ≤ j.val := by omega
           simp only [u, w, hi1, hj1, hj2, ↓reduceDIte, ↓reduceIte, mul_one]
           intro h0
@@ -766,7 +766,7 @@ theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm :
           simp only [a] at this
           linear_combination -this
       · by_cases hi2 : i.val = k
-        · simp [u, w, hi1, hi2, hj1]
+        · simp [u, w, hi2, hj1]
         · have hi3 : k + 1 ≤ i.val := by omega
           simp only [u, w, hi1, hi2, hj1, ↓reduceDIte, ↓reduceIte, mul_one]
           intro h0
@@ -780,9 +780,9 @@ theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm :
       · by_cases hi2 : i.val = k <;> by_cases hj2 : j.val = k
         · exact (hij (Fin.ext (hi2.trans hj2.symm))).elim
         · have hj3 : k + 1 ≤ j.val := by omega
-          simp [u, w, hi1, hi2, hj1, hj2, hβ_ne j hj3]
+          simp [u, w, hi2, hj1, hj2, hβ_ne j hj3]
         · have hi3 : k + 1 ≤ i.val := by omega
-          simp [u, w, hi1, hi2, hj1, hj2, hβ_ne i hi3]
+          simp [u, w, hi1, hi2, hj2, hβ_ne i hi3]
         · have hi3 : k + 1 ≤ i.val := by omega
           have hj3 : k + 1 ≤ j.val := by omega
           simp only [u, w, hi1, hi2, hj1, hj2, ↓reduceDIte, ↓reduceIte]
@@ -821,7 +821,7 @@ theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm :
         refine Finset.prod_ne_zero_iff.mpr fun l hl => ?_
         exact sub_ne_zero.mpr (ha_inj.ne (Finset.mem_erase.mp hl).1.symm)
       · by_cases h2 : i.val = k
-        · simp [s, h1, h2]
+        · simp [s, h2]
         · have h3 : k + 1 ≤ i.val := by omega
           simp only [s, h1, h2, ↓reduceDIte, ↓reduceIte]
           refine Finset.prod_ne_zero_iff.mpr fun l _ => ?_
@@ -839,13 +839,13 @@ theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm :
         simp only [s, u, w, h1, ↓reduceDIte, hv_i, Pi.single_apply, mul_one]
         by_cases hj : j = ⟨i.val, h1⟩
         · subst hj; simp
-        · rw [if_neg hj, mul_zero]
+        · rw [ite_eq_right hj, mul_zero]
           symm
           exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hj, Finset.mem_univ _⟩) (sub_self _)
       · by_cases h2 : i.val = k
         · have hi_eq : i = ⟨k, by omega⟩ := Fin.ext h2
           rw [hi_eq, hfr.2]
-          simp [s, u, w, h1, h2]
+          simp [s, u, w]
         · have h3 : k + 1 ≤ i.val := by omega
           simp only [s, u, w, h1, h2, ↓reduceDIte, ↓reduceIte]
           have hfac : ∀ l : Fin k, α i - a l * β i = α i + β i * y l := by
@@ -994,7 +994,7 @@ theorem nrc_gluing_of_two_projections {m k : ℕ} (hk : 3 ≤ k) (hkm : k + 2 �
       simp only [Pi.single_apply]
       by_cases hcj : c = j
       · subst hcj; simp
-      · rw [if_neg hcj, if_neg (fun h => hcj (Fin.succAbove_right_injective h))]
+      · rw [ite_eq_right hcj, ite_eq_right (fun h => hcj (Fin.succAbove_right_injective h))]
     · funext c
       simp only [w1]
       have hidx : (⟨1, by omega⟩ : Fin (m + 1)).succAbove ⟨k, by omega⟩ = ⟨k + 1, by omega⟩ := by

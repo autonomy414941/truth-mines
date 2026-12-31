@@ -202,7 +202,7 @@ theorem elimCoord_smul {k : ℕ} (u₀ : Fin (k + 1) → K) (c₀ : Fin (k + 1))
 theorem elimCoord_stdBasis_zero {k : ℕ} (u : Fin (k + 1) → K) :
     elimCoord (Pi.single (0 : Fin (k + 1)) (1 : K)) 0 u = fun j => u j.succ := by
   funext j
-  simp [elimCoord, Pi.single_apply, Fin.succAbove_zero, Fin.succ_ne_zero]
+  simp [elimCoord, Fin.succ_ne_zero]
 
 /-- Exact determinant identity for `elimCoord`: eliminating coordinate `c₀` via `u₀` multiplies the
 determinant of `(u₀, w_0, ..., w_{k-1})` by `(-1)^{c₀} * (u₀ c₀)⁻¹`. -/
@@ -227,7 +227,7 @@ theorem det_elimCoord {k : ℕ} {u₀ : Fin (k + 1) → K} {c₀ : Fin (k + 1)} 
       have hjr : j ≠ r.succ := by intro h; subst h; exact lt_irrefl _ hij
       simp [E', hj0, hjr]
   have hE'_det : E'.det = 1 := by
-    rw [Matrix.det_of_lowerTriangular E' hE'_tri]
+    rw [Matrix.det_of_isLowerTriangular E' hE'_tri]
     refine Finset.prod_eq_one fun i _ => ?_
     refine Fin.cases ?_ ?_ i
     · simp [E']
@@ -416,7 +416,7 @@ theorem projectFrom_eq_elimCoord {m k : ℕ} {v : Fin (m + 1) → Fin (k + 1) �
   obtain ⟨Q, hQ, hQeq⟩ := elimCoord_equiv (P := (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) K))
     (by simp) hc (by simpa using hc')
   refine ⟨Q, hQ, fun i => ?_⟩
-  simp only [projectFrom, dif_pos hex]
+  simp only [projectFrom, dite_eq_left hex]
   simpa using hQeq (v (x₀.succAbove i))
 
 theorem isArc_elimCoord {m k : ℕ} {v : Fin (m + 1) → Fin (k + 1) → K}
