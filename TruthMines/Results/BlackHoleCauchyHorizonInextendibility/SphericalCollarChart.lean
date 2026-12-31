@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.ScreenFields4
+
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.Statement
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.BoundaryBoxChart
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureTensor
@@ -40,6 +42,9 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  SmoothTangentFieldOn4 MDiffTangentFieldAt4 chiScreen4 psiAlphaTf4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -62,18 +67,6 @@ def mkVec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 :=
 /-- Coordinate directional derivative `∂_μ f(x)` along `basisVec4 μ`. -/
 def pderiv4 (μ : Fin 4) (f : Vec4 → ℝ) (x : Vec4) : ℝ :=
   fderiv ℝ f x (basisVec4 μ)
-
-/-- Smoothness on `U ⊆ M` of a tangent vector field `X` on a 4-manifold `M`. -/
-abbrev SmoothTangentFieldOn4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    (U : Set M) (X : PseudoRiemannianMetric.TangentField I₄ M) : Prop :=
-  ContMDiffOn I₄ (𝓘(ℝ, Vec4)).tangent ∞
-    (fun q => TotalSpace.mk' Vec4 (E := TangentSpace I₄) q (X q)) U
-
-/-- Differentiability at `p ∈ M` of a tangent vector field `X` on a 4-manifold `M`. -/
-abbrev MDiffTangentFieldAt4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    (X : PseudoRiemannianMetric.TangentField I₄ M) (p : M) : Prop :=
-  MDifferentiableAt I₄ (𝓘(ℝ, Vec4)).tangent
-    (fun q => TotalSpace.mk' Vec4 (E := TangentSpace I₄) q (X q)) p
 
 /-- Metric coefficients in an atlas chart `c : OpenPartialHomeomorph M Vec4`. -/
 def metricInChart4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]

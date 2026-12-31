@@ -9,7 +9,7 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.Spherical
 Constructs the collar parameterization `ΦWit : ℝ → ℝ → S2Wit → MWit` of `(MWit, gWit, TWit)`,
 verifies the double-null metric relations (`hmetric_ΦWit`), and evaluates the screen tidal
 Riemann curvature components `R(E₄, ·, E₄, ·)` on `(MWit, gWit, cLCWit)` via
-`CollarShearBridge.tidal_riccati_component4` in the `SO(2)`-adapted principal orthonormal screen
+`NullOptics.tidal_riccati_component4` in the `SO(2)`-adapted principal orthonormal screen
 frame `(E_θ, E_φ)`. In particular:
 - the Raychaudhuri trace `R₁₁ + R₂₂ = 0` vanishes identically across all of `S2Wit` (including
   both poles);
@@ -23,6 +23,12 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
+
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  scalarRate4 SmoothTangentFieldOn4 MDiffTangentFieldAt4 tidal_riccati_component4)
+
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4)
 
 open MeasureTheory Filter Topology Set Bundle Function
 open scoped ENNReal Topology Manifold ContDiff InnerProductSpace

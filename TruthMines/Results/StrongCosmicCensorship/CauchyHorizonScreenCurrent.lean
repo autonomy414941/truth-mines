@@ -35,6 +35,10 @@ open TruthMines.BlackHoleUniqueness
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4
+  continuous_joinTimeSpatial4 norm_joinTimeSpatial4_le)
+
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 open scoped Classical in
@@ -3733,22 +3737,7 @@ theorem cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp
       have hdecomp : y = joinTimeSpatial4 (y 0) (spatialProj4 y) :=
         (joinTimeSpatial4_spatialProj4 y).symm
       have h1 : ‖joinTimeSpatial4 (y 0) (spatialProj4 y)‖ ≤ |y 0| + ‖spatialProj4 y‖ := by
-        have heq_add : joinTimeSpatial4 (y 0) (spatialProj4 y) =
-            (y 0) • basisVec4 0 + joinTimeSpatial4 0 (spatialProj4 y) := by
-          ext i; fin_cases i <;> simp [joinTimeSpatial4, basisVec4_apply]
-        have hsp_norm : ‖joinTimeSpatial4 0 (spatialProj4 y)‖ = ‖spatialProj4 y‖ := by
-          rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
-            EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-          simp [Fin.sum_univ_four, Fin.sum_univ_three, joinTimeSpatial4, spatialProj4]
-        calc ‖joinTimeSpatial4 (y 0) (spatialProj4 y)‖
-            ≤ ‖(y 0) • basisVec4 0‖ + ‖joinTimeSpatial4 0 (spatialProj4 y)‖ := by
-              rw [heq_add]; exact norm_add_le _ _
-          _ ≤ |y 0| + ‖spatialProj4 y‖ := by
-              rw [hsp_norm, norm_smul, Real.norm_eq_abs]
-              have hb0 : ‖basisVec4 0‖ = 1 := by
-                rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.norm_sq_eq]
-                simp [basisVec4]
-              rw [hb0, mul_one]
+        exact TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.norm_joinTimeSpatial4_le _ _
       rw [← hdecomp] at h1
       linarith only [h1, hy0_abs, hy'_lt, hr_small, hτ_RU, hτ_pos]
     have hy_ball0 : y ∈ Metric.ball (0 : Vec4) R_0 :=

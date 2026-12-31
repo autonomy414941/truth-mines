@@ -27,20 +27,18 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
 open TruthMines.StrongCosmicCensorship hiding ContinuousLorentzianMetric4 IsProperC0Extension4 Vec3
-  joinTimeSpatial4 spatialProj4
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 local notation "I₂" => 𝓘(ℝ, Vec2)
 
 /-! ## Section 4: Helpers & Terminal Angular Pushforward Domination -/
-
-lemma scc_joinTimeSpatial4_eq (t : ℝ) (x : Vec3) :
-    StrongCosmicCensorship.joinTimeSpatial4 t x = joinTimeSpatial4 t x := by
-  ext μ; fin_cases μ <;> rfl
 
 /-- Global domination `angularCone2 J (Λ * M) F₀ η ≤ F₀ η` when `F₀ ≥ 0` is globally
 `(c₀ * M)`-Lipschitz on `ℝ × ℝ` with `c₀ ≤ Λ` and `0 ≤ M`. -/
@@ -255,7 +253,7 @@ lemma exists_limiting_ang_measure_and_density_spot4
     intro n
     let map_n : Vec3 → Vec4 := fun x => joinTimeSpatial4 (B.f x - s_seq n) x
     have hmap_c : Continuous map_n :=
-      AsymptoticallyKasnerInextendibility.joinTimeSpatialCLE4.continuous.comp
+      joinTimeSpatialCLE4.continuous.comp
         ((B.hf_lip.continuous.sub continuous_const).prodMk continuous_id)
     have h23_c : ContinuousOn (fun w : Vec4 => ((Φ w) 2, (Φ w) 3))
         (collarUnderGraphOpen4 B H i) :=
@@ -399,7 +397,7 @@ lemma exists_limiting_ang_measure_and_density_spot4
       rw [MeasureTheory.Measure.prod_prod, Real.volume_Ioo, sub_zero]
     have hS_sub_U : S_4D ⊆ collarUnderGraphOpen4 B H i := by
       rintro _ ⟨⟨s, x⟩, ⟨hs, hxA⟩, rfl⟩
-      rw [graphShearEquiv4_apply, scc_joinTimeSpatial4_eq]
+      rw [graphShearEquiv4_apply]
       exact (hray x hxA.2 s ⟨hs.1, hs.2.le.trans hsr_le_τ⟩).1
     have hjac_lo : ENNReal.ofReal (c_jac * s_r) * volume A ≤ volume (Φ '' S_4D) := by
       have hΦ_fd : ∀ q ∈ S_4D, HasFDerivWithinAt Φ (fderiv ℝ Φ q) S_4D q := fun q hq =>
@@ -408,7 +406,7 @@ lemma exists_limiting_ang_measure_and_density_spot4
       rw [← lintegral_abs_det_fderiv_eq_addHaar_image volume hS_meas hΦ_fd (hbij.mono hS_sub_U)]
       have hdet_ge : ∀ q ∈ S_4D, ENNReal.ofReal c_jac ≤ ENNReal.ofReal |(fderiv ℝ Φ q).det| := by
         rintro _ ⟨⟨s, x⟩, ⟨hs, hxA⟩, rfl⟩
-        rw [graphShearEquiv4_apply, scc_joinTimeSpatial4_eq]
+        rw [graphShearEquiv4_apply]
         exact ENNReal.ofReal_le_ofReal (hray x hxA.2 s ⟨hs.1, hs.2.le.trans hsr_le_τ⟩).2.1
       calc ENNReal.ofReal (c_jac * s_r) * volume A
           = ENNReal.ofReal c_jac * (ENNReal.ofReal s_r * volume A) := by
@@ -425,7 +423,7 @@ lemma exists_limiting_ang_measure_and_density_spot4
         (isClosed_Icc.measurableSet.prod Metric.isClosed_closedBall.measurableSet)
     have himg_sub : Φ '' S_4D ⊆ splitSliceVEquiv4 ⁻¹' Box_r := by
       rintro _ ⟨_, ⟨⟨s, x⟩, ⟨hs, hxA⟩, rfl⟩, rfl⟩
-      rw [graphShearEquiv4_apply, scc_joinTimeSpatial4_eq]
+      rw [graphShearEquiv4_apply]
       have hs_Ioc : s ∈ Set.Ioc (0 : ℝ) τ_small := ⟨hs.1, hs.2.le.trans hsr_le_τ⟩
       obtain ⟨_, _, hu_z, _, _, _, hv_lo, hv_hi⟩ := hray x hxA.2 s hs_Ioc
       let z := Φ (joinTimeSpatial4 (B.f x - s) x)
@@ -2591,7 +2589,7 @@ lemma sph_ray_tube_vitali_lower_bound4
       have hv_col : ψ s ∈ I_V0 := hIoo_sub hsv
       have hmem_UV2 : (ψ s, Y_inf x) ∈ U_V2 := ⟨hv_col, trivial⟩
       have he_eq : e_sh (s, x) = w := by
-        rw [graphShearEquiv4_apply, scc_joinTimeSpatial4_eq]
+        rw [graphShearEquiv4_apply]
       have hmem_Sray : (s, x) ∈ S_ray_prod := by
         refine ⟨⟨hs, hx⟩, ?_⟩
         simp only [Set.mem_preimage, he_eq]

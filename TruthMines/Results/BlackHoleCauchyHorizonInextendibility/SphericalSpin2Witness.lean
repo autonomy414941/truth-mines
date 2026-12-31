@@ -32,6 +32,9 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators InnerProductSpace Real
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
