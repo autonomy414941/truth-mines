@@ -19,6 +19,10 @@ $$
 Here positive type is the existing Core `CompactHarmonic.IsPositiveType`
 on the multiplicative wrapper of the additive lattice. In particular,
 every finite matrix with entries φ(x_j−x_i) is positive semidefinite.
+The opposite displacement convention gives its transpose, hence the
+same positivity condition. We use the positive-exponential characters
+χ_k(z) = exp(2πi Σ_j k_j z_j), not the negative-frequency convention
+for Fourier coefficients.
 The representing measure is the actual native `MeasureTheory.FiniteMeasure`,
 not a finite atomic surrogate, density assumption or family of
 abstract moments. Neither positivity of φ(0) nor a normalization
@@ -72,11 +76,14 @@ The classical integer theorem originates in G. Herglotz,
 *[Über Potenzreihen mit positivem, reellen Teil im Einheitskreis](https://archiv.saw-leipzig.de/saw-archive/publikationen-quellen/publikationen/berichte-ueber-die-verhandlungen-der-koeniglich-saechsischen-gesellschaft-der-wissenschaften-zu-leipzig-mathematisch-physische-klasse-bd-1/berichte-ueber-die-verhandlungen-der-koeniglich-saechsischen-gesellschaft-der-wissenschaften-zu-leipzig-mathematisch-physische-klasse-bd-63/ueber-potenzreihen-mit-positivem-reellen-teil-im-einheitskreis)*,
 Ber. Verh. Sächs. Akad. Wiss. Leipzig 63 (1911), 501–511.
 W. Rudin, *[Fourier Analysis on Groups](https://onlinelibrary.wiley.com/doi/book/10.1002/9781118165621)*,
-Interscience (1962), §1.4, gives Bochner's theorem on locally compact
-abelian groups. Also see C. McMullen's
+Interscience (1962), Theorem 1.4.3, gives Bochner's theorem on locally
+compact abelian groups. The existence and uniqueness statement is
+also explicit in D. H. Fremlin, *[Measure Theory, Vol. 4, §445N](https://www1.essex.ac.uk/maths/people/fremlin/chap44.pdf#page=80)*.
+Also see C. McMullen's
 *[Ergodic Theory](https://people.math.harvard.edu/~ctm/papers/home/text/class/notes/ergodic/course.pdf)*,
-Appendix A, Theorem A.2 (one-dimensional Herglotz); the product-box
-proof here treats arbitrary finite rank.
+Appendix A, Theorem A.2 (one-dimensional Herglotz existence);
+the product-box proof here treats arbitrary finite rank and includes
+uniqueness.
 
 Mathlib already supplies the native `UnitAddTorus.mFourier` monomial
 family, orthogonality, the dense span, weak finite-measure convergence,
@@ -89,14 +96,20 @@ It supplies reusable spectral-measure infrastructure for stationary
 lattice correlations and spectral domination.
 
 External prior formalizations include TauCeti's
-*[Herglotz documentation](https://taucetiproject.org/docs/TauCeti/Analysis/Bochner/Herglotz.html)*,
-which states the Z theorem and identifies it as a specialization of
-`isPositiveDefiniteSub_iff_exists_pontryaginMeasureTransform_eq` for
-discrete groups. Its
-*[functional analysis roadmap](https://taucetiproject.org/structure.html?area=math.FA)*
-also reports the full locally compact abelian Bochner theorem,
-including uniqueness. These public scopes were checked, not
-independently rebuilt. The present chapter independently formalizes
+*[Herglotz source](https://raw.githubusercontent.com/TauCetiProject/TauCeti/main/TauCeti/Analysis/Bochner/Herglotz.lean)*,
+which proves the ℤ existence theorem
+`exists_isFiniteMeasure_integral_zpow_eq` and moment uniqueness via
+`Measure.ext_of_forall_integral_circle_zpow_eq`.
+Its broader
+*[discrete-group theorem](https://raw.githubusercontent.com/TauCetiProject/TauCeti/main/TauCeti/Analysis/Bochner/DiscreteGroup.lean)*
+`isPositiveDefiniteSub_iff_exists_pontryaginMeasureTransform_eq`
+characterizes positive-definite functions by existence of a finite
+inner regular measure on the Pontryagin dual.
+The
+*[locally compact abelian theorem](https://raw.githubusercontent.com/TauCetiProject/TauCeti/main/TauCeti/Analysis/Bochner/LocallyCompactGroup.lean)*
+`continuous_and_isPositiveDefiniteSub_iff_existsUnique_innerRegular_pontryaginMeasureTransform_eq`
+also includes uniqueness without countability assumptions. These
+public statements were checked, not independently rebuilt. The present chapter independently formalizes
 the complete integer-lattice case using Mathlib's native unit torus
 rather than an external Pontryagin dual infrastructure. It does not
 claim external novelty, priority, or stronger scope than these

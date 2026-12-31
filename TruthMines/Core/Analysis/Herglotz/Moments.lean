@@ -31,11 +31,14 @@ open TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
 
 variable {d : Type*} [Fintype d]
 
-/-- Existing group positive type, on the additive integer lattice. -/
+/-- Existing group positive type on the additive integer lattice, with Gram entries
+`φ (xⱼ - xᵢ)`. The reversed displacement convention gives the transposed Gram matrix
+and is equivalent. -/
 abbrev IsLatticePositiveType (φ : (d → ℤ) → ℂ) : Prop :=
   IsPositiveType (fun x : Multiplicative (d → ℤ) ↦ φ (Multiplicative.toAdd x))
 
-/-- The Fourier–Stieltjes moments with the positive character convention. -/
+/-- Fourier–Stieltjes moments with the positive character convention
+`χₖ(z) = exp(2πi ∑ⱼ kⱼ zⱼ)`, rather than the negative sign of Fourier coefficients. -/
 def latticeMoment (μ : FiniteMeasure (UnitAddTorus d)) (k : d → ℤ) : ℂ :=
   ∫ z, mFourier k z ∂(μ : Measure (UnitAddTorus d))
 
