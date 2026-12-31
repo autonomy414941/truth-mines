@@ -18,7 +18,7 @@ type over a number field `F` (with central characters normalized to be
 trivial on the diagonally embedded `ℝ_{>0}`, so that poles of `GL₁`-twists occur only at `s = 1`, i.e.
 `w = 0`, never at shifted imaginary points inside `closedBall 1 12`).
 
-In the `TruthMines.Results.Fourfold` disk coordinate `w = 200 (s - 1)` with
+In the shared `EulerHalfDisk` coordinate `w = 200 (s - 1)` with
 disk growth budget `L ≥ 1` (requiring neither Ramanujan–Petersson temperedness
 nor regular algebraicity), the systems below model **entire** Rankin–Selberg
 products, with the `Regular` and logarithmic-derivative conditions stated explicitly,

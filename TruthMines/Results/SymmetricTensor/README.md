@@ -14,7 +14,7 @@ representing $z$ has no real zero on $[-10^{-18}/L,0]$.
 
 The definition `System` specifies all functions and budgets required.
 It uses the disk and the notion of representation from
-[Fourfold](../Fourfold/Statement.lean). Only $z$, the diagonal $Q$,
+[EulerHalfDisk](../../Core/NumberTheory/Analytic/DirichletZeros/EulerHalfDisk.lean). Only $z$, the diagonal $Q$,
 the even characters $U_j=V_{2j}(a)$ and products $AU_j$ are needed.
 The companion representing $AU_j$ has no pole. The growth cost of each
 $U_j$ and $AU_j$ is $L/(m+1)$. The functions may vanish on or to the

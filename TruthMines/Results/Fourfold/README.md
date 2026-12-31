@@ -43,17 +43,17 @@ degree-two factors give a pair of varying cuspidal degree-four transfers.
 
 ## Proof map
 
-* `Primitive` constructs a normalized logarithm and bounds its derivative.
-  `Remove` halves the relative growth bound at each zero removed. This
-  proves the one-sided estimates, including the full contribution of
-  a hypothetical zero.
+* Core [EulerHalfDisk](../../Core/NumberTheory/Analytic/DirichletZeros/EulerHalfDisk.lean)
+  uses the canonical quantitative Borel–Carathéodory estimate and halves the
+  relative growth budget at each zero removed. It proves the one-sided
+  estimates, including the full contribution of a hypothetical zero.
 * `Pairs` uses all three complementary pairings to control a cubic sum.
   `Positive` proves the two polynomial inequalities for unbounded inputs.
   After collecting the terms in (8), the coefficient of the constant
   is $5999874$. Four diagonal squares cost one additional pole each.
   The coefficient of the target is $6000000$, leaving a gap of $122$.
   The coincidence case uses (10) multiplied by twelve.
-* `Means` retains convergence under weighted addition of signed traces.
+* Core `EulerHalfDisk.Bound` retains convergence under weighted addition of signed traces.
   `Costs` sums the pointwise inequalities and proves the two strict
   contradictions. `Solution` uses the single sample $u=10^{-8}/L$.
 

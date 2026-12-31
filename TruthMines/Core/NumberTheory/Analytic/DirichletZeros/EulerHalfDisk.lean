@@ -21,7 +21,7 @@ nonnegative at a positive real point. Common weighted sums retain their
 actual convergence together with their upper bounds.
 
 This is the shared analytic argument of the fourfold, symmetric tensor,
-mixed tensor and sixth/fifth tensor zero-exclusion proofs. The fixed
+mixed tensor, sixth/fifth tensor and symplectic spinor zero-exclusion proofs. The fixed
 sampling constants below are retained from those adopted results.
 -/
 @[expose] public noncomputable section

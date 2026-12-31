@@ -16,7 +16,7 @@ transfer `πᵢ boxtimes πₖ`, and Kim–Shahidi's `GL₂ × GL₃ → GL₆` 
 `πᵢ boxtimes Dₖ(2)`.
 
 Using the disk coordinate `w = 200 (s - 1)` and the pole-cleared logarithmic-
-derivative representation framework of `TruthMines.Results.Fourfold` (with
+derivative representation framework of Core `EulerHalfDisk` (with
 arbitrary label type `ι`, arbitrary nonnegative common weights `m`, and
 unbounded nonnegative squared two-dimensional traces `xᵢ ≥ 0`, requiring
 neither temperedness nor regular algebraicity), this module specifies four
