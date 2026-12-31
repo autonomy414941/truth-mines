@@ -12,7 +12,7 @@ public import Mathlib.Topology.Connected.Clopen
 If a scalar smooth solution of div(a grad u)=0 with smooth positive
 coefficient a is flat at an interior point, it vanishes on its connected
 domain. This is the isotropic smooth-coefficient case of the frequency
-method of Garofalo--Lin (1986, §2): the frequency is bounded at small
+method of Garofalo--Lin (1986, Theorem 1.2(i) and §3, via Theorem 2.1 in §2): the frequency is bounded at small
 radii, giving finite power lower bounds for the true height, whereas a
 vanishing Taylor jet gives arbitrarily high power upper bounds.
 
@@ -28,6 +28,7 @@ open scoped Topology ENNReal NNReal ContDiff
 namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.MeasureTheory.SphereMeasure
 variable {n : ℕ}
 
 private theorem ray_iteratedDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)

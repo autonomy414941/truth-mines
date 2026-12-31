@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Analysis.EllipticRegularity.Frequency.BallFlux
+public import TruthMines.Core.MeasureTheory.SphereMeasure.BallFlux
+public import TruthMines.Core.Analysis.EllipticRegularity.Frequency.ConductivityRellich
 public import TruthMines.Core.Analysis.EllipticRegularity.Frequency.FrequencyODE
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
@@ -20,6 +21,7 @@ open scoped Topology ENNReal NNReal ContDiff RealInnerProductSpace
 namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.MeasureTheory.SphereMeasure
 variable {n : ℕ}
 
 /-- Derivative in the outward unit direction at a radial point. -/

@@ -18,6 +18,7 @@ open scoped Topology ENNReal NNReal ContDiff
 namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.MeasureTheory.SphereMeasure
 variable {n : ℕ}
 
 theorem gradSq_nonneg (u : E n → ℝ) (x : E n) : 0 ≤ gradSq u x :=
@@ -97,9 +98,9 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     (hpos : ∀ x ∈ closedBall (0:E n) R, 0 < a x)
     (hpde : ∀ x ∈ ball (0:E n) R, conductivityDiv a u x = 0)
     (hnonconstant : ∀ r ∈ Ioo (0:ℝ) R, ∃ x ∈ ball (0:E n) r, u x ≠ u 0) :
-    ∃ C ≥ 0, ∀ r ∈ Ioo (0:ℝ) R, 0 < conductivityHeight a u r ∧
+    ∃ C ≥ 0, (∀ r ∈ Ioo (0:ℝ) R, 0 < conductivityHeight a u r ∧
       0 ≤ conductivityFlux a u r ∧
-      heightError a u r ≤ C*conductivityHeight a u r ∧
+      heightError a u r ≤ C*conductivityHeight a u r) ∧
       MonotoneOn (fun t => Real.exp (2*C*t) *
         frequency (conductivityHeight a u) (conductivityFlux a u) t) (Ioo 0 R) := by
   obtain ⟨C,hC,hbound⟩ := exists_conductivity_derivative_bound ha hR hpos
@@ -167,7 +168,7 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     (fun r hr => conductivityFlux_cauchy a u ha hu r
       (fun w => (hp r hr _ (smul_unitSphere_mem_closedBall w hr.1.le le_rfl)).le) (hH r hr))
     heta hxi
-  exact ⟨C,hC,fun r hr => ⟨hH r hr,hB r hr,heta r hr,hmono⟩⟩
+  exact ⟨C,hC,fun r hr => ⟨hH r hr,hB r hr,heta r hr⟩,hmono⟩
 
 theorem conductivity_height_power_lower (hn : 2 ≤ n) {a u : E n → ℝ}
     (ha : ContDiff ℝ ∞ a) (hu : ContDiff ℝ ∞ u) {R : ℝ} (hR : 0 < R)
@@ -175,10 +176,10 @@ theorem conductivity_height_power_lower (hn : 2 ≤ n) {a u : E n → ℝ}
     (hpde : ∀ x ∈ ball (0:E n) R, conductivityDiv a u x = 0)
     (hnonconstant : ∀ r ∈ Ioo (0:ℝ) R, ∃ x ∈ ball (0:E n) r, u x ≠ u 0) :
     ∃ r₀ ∈ Ioo (0:ℝ) R, ∃ k : ℕ, ∃ d > 0, ∀ r ∈ Ioc 0 r₀, d*r^k ≤ conductivityHeight a u r := by
-  obtain ⟨C,hC,h⟩ := conductivity_frequency_monotone hn ha hu hR hpos hpde hnonconstant
+  obtain ⟨C,hC,h,hmono⟩ := conductivity_frequency_monotone hn ha hu hR hpos hpde hnonconstant
   exact height_power_lower hR hC (fun r hr => (h r hr).1) (fun r hr => (h r hr).2.1)
-    (fun r _ => conductivityHeight_deriv ha hu r) (fun r hr => (h r hr).2.2.1)
-    (h (R/2) ⟨by positivity,by linarith⟩).2.2.2
+    (fun r _ => conductivityHeight_deriv ha hu r) (fun r hr => (h r hr).2.2)
+    hmono
 
 end TruthMines.Core.Analysis.EllipticRegularity.Frequency
 end

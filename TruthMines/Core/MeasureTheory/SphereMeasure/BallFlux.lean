@@ -1,8 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Analysis.EllipticRegularity.Frequency.PolarIntegration
-public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.LocalDivergence
+public import TruthMines.Core.MeasureTheory.SphereMeasure.PolarIntegration
+public import TruthMines.Core.Analysis.EllipticRegularity.Sobolev
+public import TruthMines.Core.Analysis.CompactTests
+public import TruthMines.Core.Topology.BrouwerDegree.PiolaDivergence
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -26,32 +28,48 @@ boundary functional.
 set_option autoImplicit false
 open Set Filter Metric MeasureTheory
 open scoped Topology ContDiff RealInnerProductSpace
-namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
+namespace TruthMines.Core.MeasureTheory.SphereMeasure
 
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Topology.BrouwerDegree
+open TruthMines.Core.Analysis
 variable {n : ℕ}
 
-/-- The physical sphere flux of a vector field through the sphere of radius r. -/
-def sphereFlux (F : E n → E n) (r : ℝ) : ℝ :=
-  r^(n-1) * ∫ w : UnitSphere n, ∑ i : Fin n, F (r • (w:E n)) i * w.val i ∂surfaceMeasure n
+private theorem divergence_eq_sum_partial_local
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {x : EuclideanSpace ℝ (Fin n)} (hF : DifferentiableAt ℝ F x) :
+    divergence F x = ∑ i : Fin n, partialDeriv i (fun y => F y i) x :=
+  divergence_eq_sum_fderiv_coord hF
 
-def shellCutoff (r s t : ℝ) : ℝ :=
+private theorem continuous_divergence_local
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    (hF : ContDiff ℝ ∞ F) : Continuous (divergence F) := by
+  rw [show divergence F = (fun x => ∑ i : Fin n, partialDeriv i (fun y => F y i) x) from
+    funext fun x => divergence_eq_sum_partial_local (hF.differentiable (by simp) x)]
+  exact continuous_finsetSum _ fun i _ =>
+    ((((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hF).continuous_fderiv (by simp)).clm_apply continuous_const)
+
+/-- The physical sphere flux of a vector field through the sphere of radius r. -/
+def sphereFlux (F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))) (r : ℝ) : ℝ :=
+  r^(n-1) * ∫ w : UnitSphere n, ∑ i : Fin n, F (r • (w:(EuclideanSpace ℝ (Fin n)))) i * w.val i ∂surfaceMeasure n
+
+private def shellCutoff (r s t : ℝ) : ℝ :=
   1 - Real.smoothTransition ((t^2-r^2)/(s^2-r^2))
 
-def shellWeight (r s t : ℝ) : ℝ :=
+private def shellWeight (r s t : ℝ) : ℝ :=
   (2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))
 
-theorem shellCutoff_smooth (r s : ℝ) : ContDiff ℝ ∞ (shellCutoff r s) :=
+private theorem shellCutoff_smooth (r s : ℝ) : ContDiff ℝ ∞ (shellCutoff r s) :=
   contDiff_const.sub (Real.smoothTransition.contDiff.comp
     (((contDiff_id.pow 2).sub contDiff_const).div_const (s^2-r^2)))
 
-theorem shellWeight_continuous (r s : ℝ) : Continuous (shellWeight r s) := by
+private theorem shellWeight_continuous (r s : ℝ) : Continuous (shellWeight r s) := by
   unfold shellWeight
   exact ((continuous_const.mul continuous_id).div_const _).mul
     (((Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).continuous_deriv (by simp)).comp
       (((continuous_id.pow 2).sub continuous_const).div_const _))
 
-theorem shellCutoff_deriv (r s t : ℝ) : HasDerivAt (shellCutoff r s) (-shellWeight r s t) t := by
+private theorem shellCutoff_deriv (r s t : ℝ) : HasDerivAt (shellCutoff r s) (-shellWeight r s t) t := by
   have h := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).differentiable (by simp) ((t^2-r^2)/(s^2-r^2))
   have hinner := (((hasDerivAt_id t).pow 2).sub_const (r^2)).div_const (s^2-r^2)
   have hd := (hasDerivAt_const t (1:ℝ)).sub (h.hasDerivAt.comp t hinner)
@@ -60,7 +78,7 @@ theorem shellCutoff_deriv (r s t : ℝ) : HasDerivAt (shellCutoff r s) (-shellWe
   · simp [shellWeight]
     ring
 
-theorem shellCutoff_zero_of_ge {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst : s ≤ t) :
+private theorem shellCutoff_zero_of_ge {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst : s ≤ t) :
     shellCutoff r s t = 0 := by
   unfold shellCutoff
   rw [Real.smoothTransition.one_of_one_le]
@@ -68,14 +86,14 @@ theorem shellCutoff_zero_of_ge {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst :
   · have hden : 0 < s^2-r^2 := by nlinarith [sq_nonneg (s-r)]
     exact (le_div_iff₀ hden).mpr (by nlinarith)
 
-theorem shellCutoff_zero_center {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
+private theorem shellCutoff_zero_center {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
     shellCutoff r s 0 = 1 := by
   unfold shellCutoff
   rw [Real.smoothTransition.zero_of_nonpos]
   · ring
   · apply div_nonpos_of_nonpos_of_nonneg <;> nlinarith [sq_nonneg (s-r),sq_nonneg r]
 
-theorem shellWeight_nonneg {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (ht : 0 ≤ t) :
+private theorem shellWeight_nonneg {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (ht : 0 ≤ t) :
     0 ≤ shellWeight r s t := by
   unfold shellWeight
   exact mul_nonneg (div_nonneg (mul_nonneg (by norm_num) ht) (by nlinarith [sq_nonneg (s-r)]))
@@ -95,7 +113,7 @@ private theorem transition_deriv_zero_of_gt_one {x : ℝ} (hx : 1 < x) :
     exact Real.smoothTransition.one_of_one_le hy.le
   rw [he.deriv_eq,deriv_const]
 
-theorem shellWeight_zero_of_lt {r s t : ℝ} (ht : 0 ≤ t) (htr : t < r) (hrs : r < s) :
+private theorem shellWeight_zero_of_lt {r s t : ℝ} (ht : 0 ≤ t) (htr : t < r) (hrs : r < s) :
     shellWeight r s t = 0 := by
   unfold shellWeight
   rw [transition_deriv_zero_of_neg]
@@ -103,14 +121,14 @@ theorem shellWeight_zero_of_lt {r s t : ℝ} (ht : 0 ≤ t) (htr : t < r) (hrs :
   · exact div_neg_of_neg_of_pos (by nlinarith [sq_nonneg (r-t)])
       (by nlinarith [sq_nonneg (s-r)])
 
-theorem shellWeight_zero_of_gt {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst : s < t) :
+private theorem shellWeight_zero_of_gt {r s t : ℝ} (hr : 0 ≤ r) (hrs : r < s) (hst : s < t) :
     shellWeight r s t = 0 := by
   unfold shellWeight
   rw [transition_deriv_zero_of_gt_one]
   · ring
   · exact (lt_div_iff₀ (by nlinarith [sq_nonneg (s-r)])).mpr (by nlinarith)
 
-theorem integral_shellWeight {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
+private theorem integral_shellWeight {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
     ∫ t in 0..s, shellWeight r s t = 1 := by
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun t _ => shellCutoff_deriv r s t)
@@ -119,32 +137,21 @@ theorem integral_shellWeight {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
     shellCutoff_zero_of_ge hr.le hrs le_rfl] at h
   linarith
 
-/-- The radial cutoff is globally smooth, since the squared Euclidean norm
-is smooth even at zero. -/
-def ballCutoff (r s : ℝ) (x : E n) : ℝ :=
-  1 - Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))
+/-- Radial expression for the existing concentric cutoff at center zero. -/
+private theorem ballCutoff_eq_radial (r s : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
+    ballCutoff 0 r s x = shellCutoff r s ‖x‖ := by simp [ballCutoff,shellCutoff]
 
-theorem ballCutoff_smooth (r s : ℝ) : ContDiff ℝ ∞ (ballCutoff (n:=n) r s) := by
-  have hnorm : ContDiff ℝ ∞ (fun y : E n => ‖y‖^2) := by
-    simp_rw [PiLp.norm_sq_eq_of_L2,Real.norm_eq_abs,sq_abs]
-    exact ContDiff.sum fun i _ => ((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff).pow 2
-  exact contDiff_const.sub (Real.smoothTransition.contDiff.comp
-    ((hnorm.sub contDiff_const).div_const (s^2-r^2)))
+private theorem ballCutoff_zero {r s : ℝ} (hr : 0 ≤ r) (hrs : r < s)
+    {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ closedBall (0:EuclideanSpace ℝ (Fin n)) s) :
+    ballCutoff 0 r s x = 0 :=
+  ballCutoff_eq_zero_of_le_dist hr hrs (le_of_lt (by simpa [mem_closedBall] using hx))
 
-theorem ballCutoff_eq_radial (r s : ℝ) (x : E n) :
-    ballCutoff r s x = shellCutoff r s ‖x‖ := rfl
-
-theorem ballCutoff_zero {r s : ℝ} (hr : 0 ≤ r) (hrs : r < s) {x : E n}
-    (hx : x ∉ closedBall (0:E n) s) : ballCutoff r s x = 0 := by
-  apply shellCutoff_zero_of_ge hr hrs
-  exact le_of_lt (by simpa [Metric.mem_closedBall,dist_zero_right] using hx)
-
-private theorem partialDeriv_ballCutoff (r s : ℝ) (x : E n) (i : Fin n) :
-    partialDeriv i (ballCutoff r s) x =
+private theorem partialDeriv_ballCutoff (r s : ℝ) (x : (EuclideanSpace ℝ (Fin n))) (i : Fin n) :
+    partialDeriv i (ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s) x =
       - (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2)) * x i := by
-  have hinner : HasFDerivAt (fun y : E n => (‖y‖^2-r^2)/(s^2-r^2))
+  have hinner : HasFDerivAt (fun y : (EuclideanSpace ℝ (Fin n)) => (‖y‖^2-r^2)/(s^2-r^2))
       ((s^2-r^2)⁻¹ • (2 • (innerSL ℝ) x)) x := by
-    have hnorm : HasFDerivAt (fun y : E n => ‖y‖^2) (2 • (innerSL ℝ) x) x :=
+    have hnorm : HasFDerivAt (fun y : (EuclideanSpace ℝ (Fin n)) => ‖y‖^2) (2 • (innerSL ℝ) x) x :=
       (hasStrictFDerivAt_norm_sq x).hasFDerivAt
     convert (hnorm.sub_const (r^2)).const_smul (s^2-r^2)⁻¹ using 1
     funext y
@@ -155,35 +162,36 @@ private theorem partialDeriv_ballCutoff (r s : ℝ) (x : E n) (i : Fin n) :
   have hd := htrans.hasDerivAt.comp_hasFDerivAt x hinner
   have he := (hasFDerivAt_const (1:ℝ) x).sub hd
   unfold partialDeriv ballCutoff
-  change fderiv ℝ ((fun _ : E n => (1:ℝ)) -
+  simp only [sub_zero]
+  change fderiv ℝ ((fun _ : (EuclideanSpace ℝ (Fin n)) => (1:ℝ)) -
     Real.smoothTransition ∘ fun y => (‖y‖^2-r^2)/(s^2-r^2)) x (stdBasis i) = _
   rw [he.fderiv]
   simp [stdBasis,EuclideanSpace.inner_single_right]
   ring
 
 /-- The derivative term of the cut off vector field. -/
-def cutoffRadialTerm (r s : ℝ) (F : E n → E n) (x : E n) : ℝ :=
+private def cutoffRadialTerm (r s : ℝ) (F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))) (x : (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2)) *
     ∑ i : Fin n, x i * F x i
 
-theorem cutoff_div_identity {F : E n → E n} (hF : ContDiff ℝ 1 F) (r s : ℝ) (x : E n) :
-    coordDiv (fun y => ballCutoff r s y • F y) x =
-      ballCutoff r s x * coordDiv F x - cutoffRadialTerm r s F x := by
-  have hd : DifferentiableAt ℝ (fun y => ballCutoff r s y • F y) x :=
-    ((ballCutoff_smooth (n:=n) r s).differentiable (by simp) x).smul
+private theorem cutoff_div_identity {F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))} (hF : ContDiff ℝ 1 F) (r s : ℝ) (x : (EuclideanSpace ℝ (Fin n))) :
+    divergence (fun y => ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s y • F y) x =
+      ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s x * divergence F x - cutoffRadialTerm r s F x := by
+  have hd : DifferentiableAt ℝ (fun y => ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s y • F y) x :=
+    ((ballCutoff_contDiff (0:EuclideanSpace ℝ (Fin n)) r s).differentiable (by simp) x).smul
       (hF.differentiable (by simp) x)
-  rw [coordDiv_eq_sum_partial hd,coordDiv_eq_sum_partial (hF.differentiable (by simp) x)]
-  have hp (i : Fin n) : partialDeriv i (fun y => (ballCutoff r s y • F y) i) x =
-      ballCutoff r s x * partialDeriv i (fun y => F y i) x -
+  rw [divergence_eq_sum_partial_local hd,divergence_eq_sum_partial_local (hF.differentiable (by simp) x)]
+  have hp (i : Fin n) : partialDeriv i (fun y => (ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s y • F y) i) x =
+      ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s x * partialDeriv i (fun y => F y i) x -
         (2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*(x i*F x i) := by
     have hcom : DifferentiableAt ℝ (fun y => F y i) x :=
       (EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt.comp x (hF.differentiable (by simp) x)
-    change partialDeriv i (fun y => ballCutoff r s y * F y i) x = _
-    rw [partialDeriv_mul ((ballCutoff_smooth (n:=n) r s).differentiable (by simp) x)
+    change partialDeriv i (fun y => ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s y * F y i) x = _
+    rw [partialDeriv_mul ((ballCutoff_contDiff (0:EuclideanSpace ℝ (Fin n)) r s).differentiable (by simp) x)
       hcom,
       partialDeriv_ballCutoff]
     change -(2/(s^2-r^2))*deriv Real.smoothTransition ((‖x‖^2-r^2)/(s^2-r^2))*x i*F x i +
-      ballCutoff r s x*partialDeriv i (fun y => F y i) x = _
+      ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s x*partialDeriv i (fun y => F y i) x = _
     ring
   simp_rw [hp]
   unfold cutoffRadialTerm
@@ -192,31 +200,31 @@ theorem cutoff_div_identity {F : E n → E n} (hF : ContDiff ℝ 1 F) (r s : ℝ
 /-- Exact weak shell identity from compact support divergence and polar
 Fubini. All functions in this statement are actual volume or sphere
 integrals of the vector field. -/
-theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ ∞ F)
+private theorem integral_shell_flux {F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))} (hn : 0 < n) (hF : ContDiff ℝ ∞ F)
     {r s : ℝ} (hr : 0 < r) (hrs : r < s) :
-    (∫ t in 0..s, shellCutoff r s t * sphereSurfaceIntegral (coordDiv F) t) =
+    (∫ t in 0..s, shellCutoff r s t * sphereSurfaceIntegral (divergence F) t) =
       ∫ t in 0..s, shellWeight r s t * sphereFlux F t := by
-  let C := ballCutoff (n:=n) r s
-  let g := fun x : E n => C x • F x
-  have hg : ContDiff ℝ 1 g := ((ballCutoff_smooth r s).smul hF).of_le (by simp)
+  let C := ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s
+  let g := fun x : (EuclideanSpace ℝ (Fin n)) => C x • F x
+  have hg : ContDiff ℝ 1 g := ((ballCutoff_contDiff (0:EuclideanSpace ℝ (Fin n)) r s).smul hF).of_le (by simp)
   have hgK : HasCompactSupport g :=
-    (isCompact_closedBall (0:E n) s).of_isClosed_subset isClosed_closure
+    (isCompact_closedBall (0:(EuclideanSpace ℝ (Fin n))) s).of_isClosed_subset isClosed_closure
       (closure_minimal (fun x hx => by
         by_contra h
         exact hx (show g x = 0 by simp [g,C,ballCutoff_zero hr.le hrs h]))
         isClosed_closedBall)
-  have hdiv := TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.integral_divergence_eq_zero_of_hasCompactSupport g hg hgK
-  have hdiv' : ∫ x, coordDiv g x = 0 := by
-    simp_rw [coordDiv_eq_sum_partial (hg.differentiable (by simp) _)]
-    exact hdiv
-  have hcdiv : Continuous (coordDiv F) := by
-    rw [show coordDiv F = (fun x => ∑ i : Fin n, partialDeriv i (fun y => F y i) x) from
-      funext fun x => coordDiv_eq_sum_partial (hF.differentiable (by simp) x)]
-    exact continuous_finsetSum _ fun i _ => (partialDeriv_smooth
-      ((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hF) i).continuous
-  let left := fun x : E n => C x * coordDiv F x
+  have hdiv' : ∫ x, divergence g x = 0 := by
+    simp_rw [divergence_eq_sum_partial_local (hg.differentiable (by simp) _)]
+    have hφ : ∀ i : Fin n, IsC1TestOn univ (fun z => g z i) := fun i =>
+      ⟨(EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hg,
+        hgK.comp_left (g:=fun v : EuclideanSpace ℝ (Fin n) => v.ofLp i) rfl,subset_univ _⟩
+    unfold partialDeriv stdBasis
+    rw [integral_finsetSum Finset.univ fun i _ => (hφ i).integrable_fderiv (EuclideanSpace.single i 1)]
+    exact Finset.sum_eq_zero fun i _ => (hφ i).integral_fderiv_eq_zero (EuclideanSpace.single i 1)
+  have hcdiv : Continuous (divergence F) := continuous_divergence_local hF
+  let left := fun x : (EuclideanSpace ℝ (Fin n)) => C x * divergence F x
   let right := cutoffRadialTerm r s F
-  have hlc : Continuous left := (ballCutoff_smooth r s).continuous.mul hcdiv
+  have hlc : Continuous left := (ballCutoff_contDiff (0:EuclideanSpace ℝ (Fin n)) r s).continuous.mul hcdiv
   have hrc : Continuous right := by
     unfold right cutoffRadialTerm
     have hd : Continuous (deriv Real.smoothTransition) :=
@@ -226,13 +234,13 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
       (continuous_finsetSum _ fun i _ => (EuclideanSpace.proj (𝕜:=ℝ) i).continuous.mul
         ((EuclideanSpace.proj (𝕜:=ℝ) i).continuous.comp hF.continuous))
   have hlK : HasCompactSupport left :=
-    (isCompact_closedBall (0:E n) s).of_isClosed_subset isClosed_closure
+    (isCompact_closedBall (0:(EuclideanSpace ℝ (Fin n))) s).of_isClosed_subset isClosed_closure
       (closure_minimal (fun x hx => by
         by_contra h
         exact hx (show left x = 0 by simp [left,C,ballCutoff_zero hr.le hrs h]))
         isClosed_closedBall)
   have hrK : HasCompactSupport right :=
-    (isCompact_closedBall (0:E n) s).of_isClosed_subset isClosed_closure
+    (isCompact_closedBall (0:(EuclideanSpace ℝ (Fin n))) s).of_isClosed_subset isClosed_closure
       (closure_minimal (fun x hx => by
         by_contra h
         have hsx : s < ‖x‖ := by simpa [Metric.mem_closedBall,dist_zero_right] using h
@@ -246,16 +254,16 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
   have hli := hlc.integrable_of_hasCompactSupport (μ:=volume) hlK
   have hri := hrc.integrable_of_hasCompactSupport (μ:=volume) hrK
   have heq : ∫ x, left x = ∫ x, right x := by
-    simp_rw [show coordDiv g = fun x => left x-right x by
+    simp_rw [show divergence g = fun x => left x-right x by
       funext x; exact cutoff_div_identity (hF.of_le (by simp)) r s x] at hdiv'
     rw [integral_sub hli hri] at hdiv'
     linarith
   rw [integral_polar hn hli,integral_polar hn hri] at heq
   have hl (t : ℝ) (ht : t ∈ Ioi (0:ℝ)) :
-      t^(n-1)*sphereIntegral left t = shellCutoff r s t * sphereSurfaceIntegral (coordDiv F) t := by
+      t^(n-1)*sphereIntegral left t = shellCutoff r s t * sphereSurfaceIntegral (divergence F) t := by
     unfold sphereIntegral sphereSurfaceIntegral left C
-    have he : (fun w : UnitSphere n => ballCutoff r s (t • (w:E n)) *
-        coordDiv F (t • (w:E n))) = fun w : UnitSphere n => shellCutoff r s t * coordDiv F (t • (w:E n)) := by
+    have he : (fun w : UnitSphere n => ballCutoff (0:EuclideanSpace ℝ (Fin n)) r s (t • (w:(EuclideanSpace ℝ (Fin n)))) *
+        divergence F (t • (w:(EuclideanSpace ℝ (Fin n))))) = fun w : UnitSphere n => shellCutoff r s t * divergence F (t • (w:(EuclideanSpace ℝ (Fin n)))) := by
       funext w
       rw [ballCutoff_eq_radial,norm_smul,Real.norm_eq_abs,abs_of_pos ht]
       simp
@@ -266,16 +274,16 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
       t^(n-1)*sphereIntegral right t = shellWeight r s t * sphereFlux F t := by
     unfold sphereIntegral sphereFlux right cutoffRadialTerm shellWeight
     have he : (fun w : UnitSphere n =>
-        (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖t • (w:E n)‖^2-r^2)/(s^2-r^2)) *
-          ∑ i : Fin n, (t • (w:E n)) i * F (t • (w:E n)) i) =
+        (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖t • (w:(EuclideanSpace ℝ (Fin n)))‖^2-r^2)/(s^2-r^2)) *
+          ∑ i : Fin n, (t • (w:(EuclideanSpace ℝ (Fin n)))) i * F (t • (w:(EuclideanSpace ℝ (Fin n)))) i) =
       fun w : UnitSphere n => ((2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))) *
-        ∑ i : Fin n, F (t • (w:E n)) i * w.val i := by
+        ∑ i : Fin n, F (t • (w:(EuclideanSpace ℝ (Fin n)))) i * w.val i := by
       funext w
       rw [norm_smul,Real.norm_eq_abs,abs_of_pos ht]
-      simp only [show ‖(w:E n)‖ = 1 from by simpa only [mem_sphere,dist_zero_right] using w.property,
+      simp only [show ‖(w:(EuclideanSpace ℝ (Fin n)))‖ = 1 from by simpa only [mem_sphere,dist_zero_right] using w.property,
         mul_one,PiLp.smul_apply,smul_eq_mul]
-      have hs : ∑ i : Fin n, (t * (w:E n) i) * F (t • (w:E n)) i =
-          t * ∑ i : Fin n, F (t • (w:E n)) i * (w:E n) i := by
+      have hs : ∑ i : Fin n, (t * (w:(EuclideanSpace ℝ (Fin n))) i) * F (t • (w:(EuclideanSpace ℝ (Fin n)))) i =
+          t * ∑ i : Fin n, F (t • (w:(EuclideanSpace ℝ (Fin n)))) i * (w:(EuclideanSpace ℝ (Fin n))) i := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro i _
@@ -285,8 +293,8 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
     rw [he,integral_const_mul]
     ring
   rw [setIntegral_congr_fun measurableSet_Ioi hl,setIntegral_congr_fun measurableSet_Ioi hr'] at heq
-  have hleft : (∫ t in Ioi (0:ℝ), shellCutoff r s t*sphereSurfaceIntegral (coordDiv F) t) =
-      ∫ t in Ioc (0:ℝ) s, shellCutoff r s t*sphereSurfaceIntegral (coordDiv F) t := by
+  have hleft : (∫ t in Ioi (0:ℝ), shellCutoff r s t*sphereSurfaceIntegral (divergence F) t) =
+      ∫ t in Ioc (0:ℝ) s, shellCutoff r s t*sphereSurfaceIntegral (divergence F) t := by
     apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
     intro t ht
     have hst : s < t := lt_of_not_ge (fun h => ht.2 ⟨ht.1,h⟩)
@@ -301,7 +309,7 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
   simpa [intervalIntegral.integral_of_le (hr.trans hrs).le] using heq
 
 /-- Continuity of the physical flux as the radius varies. -/
-theorem sphereFlux_continuous {F : E n → E n} (hF : Continuous F) :
+theorem sphereFlux_continuous {F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))} (hF : Continuous F) :
     Continuous (sphereFlux F) := by
   unfold sphereFlux
   apply (continuous_id.pow _).mul
@@ -315,17 +323,13 @@ theorem sphereFlux_continuous {F : E n → E n} (hF : Continuous F) :
 
 /-- Divergence theorem for Euclidean balls with the actual radial surface
 measure and arbitrary globally smooth Euclidean vector field. -/
-theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ ∞ F)
+theorem integral_ball_div_eq_flux {F : (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n))} (hn : 0 < n) (hF : ContDiff ℝ ∞ F)
     {r : ℝ} (hr : 0 < r) :
-    ∫ x in ball (0:E n) r, coordDiv F x = sphereFlux F r := by
-  let H := sphereSurfaceIntegral (coordDiv F)
+    ∫ x in ball (0:(EuclideanSpace ℝ (Fin n))) r, divergence F x = sphereFlux F r := by
+  let H := sphereSurfaceIntegral (divergence F)
   let P (t : ℝ) := ∫ a in 0..t, H a
   let Q := sphereFlux F
-  have hcdiv : Continuous (coordDiv F) := by
-    rw [show coordDiv F = (fun x => ∑ i : Fin n, partialDeriv i (fun y => F y i) x) from
-      funext fun x => coordDiv_eq_sum_partial (hF.differentiable (by simp) x)]
-    exact continuous_finsetSum _ fun i _ => (partialDeriv_smooth
-      ((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hF) i).continuous
+  have hcdiv : Continuous (divergence F) := continuous_divergence_local hF
   have hH : Continuous H := (continuous_id.pow _).mul (continuous_sphereIntegral hcdiv)
   have hP (t : ℝ) : HasDerivAt P (H t) t :=
     intervalIntegral.integral_hasDerivAt_right (hH.intervalIntegrable _ _) (hH.stronglyMeasurableAtFilter _ _) hH.continuousAt
@@ -411,5 +415,5 @@ theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff 
     rw [hJint,intervalIntegral.integral_const_mul,hWint,mul_one] at hint
     linarith
 
-end TruthMines.Core.Analysis.EllipticRegularity.Frequency
+end TruthMines.Core.MeasureTheory.SphereMeasure
 end

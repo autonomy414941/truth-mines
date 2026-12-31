@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Analysis.EllipticRegularity.Sobolev
+public import TruthMines.Core.Analysis.EllipticRegularity.DivergenceOperator
+public import TruthMines.Core.Analysis.CompactTests
 public import TruthMines.Core.Topology.BrouwerDegree.PiolaDivergence
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -21,6 +22,8 @@ open scoped Topology ContDiff RealInnerProductSpace
 namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis
+open MeasureTheory Set
 
 abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
@@ -32,15 +35,8 @@ abbrev coordDiv := TruthMines.Core.Topology.BrouwerDegree.divergence (n:=n)
 /-- Express the actual divergence in terms of the scalar coordinate derivatives. -/
 theorem coordDiv_eq_sum_partial {F : E n → E n} {x : E n}
     (hF : DifferentiableAt ℝ F x) :
-    coordDiv F x = ∑ i : Fin n, partialDeriv i (fun y => F y i) x := by
-  unfold coordDiv TruthMines.Core.Topology.BrouwerDegree.divergence
-  apply Finset.sum_congr rfl
-  intro i _
-  have h := ((EuclideanSpace.proj (𝕜:=ℝ) i).hasFDerivAt.comp x hF.hasFDerivAt).fderiv
-  unfold partialDeriv stdBasis
-  change _ = fderiv ℝ ((EuclideanSpace.proj (𝕜:=ℝ) i) ∘ F) x (EuclideanSpace.single i 1)
-  rw [h]
-  rfl
+    coordDiv F x = ∑ i : Fin n, partialDeriv i (fun y => F y i) x :=
+  TruthMines.Core.Topology.BrouwerDegree.divergence_eq_sum_fderiv_coord hF
 
 /-- Scalar conductivity divergence, div(a grad u). -/
 def conductivityDiv (a u : E n → ℝ) (x : E n) : ℝ :=
@@ -241,6 +237,62 @@ theorem rellich_div {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a) (hu : ContDiff
   rw [hsum,hcross]
   unfold radialDeriv
   ring
+
+
+/-- The existing divergence-form operator with scalar conductivity matrix
+a(x)I and zero lower-order terms. Its sign is negative divergence. -/
+def scalarConductivityOperator (a : E n → ℝ) : DivergenceEllipticOp n where
+  a := fun x i j => if i=j then a x else 0
+  b := fun _ _ => 0
+  c := fun _ => 0
+
+theorem scalarConductivity_bilinearIntegrand (a u v : E n → ℝ) (x : E n) :
+    (scalarConductivityOperator a).bilinearIntegrand u (fun i => partialDeriv i u) v
+      (fun j => partialDeriv j v) x =
+    ∑ i : Fin n, a x*partialDeriv i u x*partialDeriv i v x := by
+  unfold scalarConductivityOperator DivergenceEllipticOp.bilinearIntegrand
+  simp only [zero_mul,Finset.sum_const_zero,add_zero]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp [ite_mul]
+
+/-- The classical equation agrees with the existing weak divergence-form
+operator, whenever the function has the required H¹ weak gradient.
+This compatibility is not a hypothesis of strong unique continuation. -/
+theorem scalarConductivity_weakSolution_of_classical {a u : E n → ℝ}
+    (ha : ContDiff ℝ ∞ a) (hu : ContDiff ℝ ∞ u) {U : Set (E n)} (hU : IsOpen U)
+    (hH1 : HasH1GradOn U u (fun i => partialDeriv i u))
+    (hpde : ∀ x∈U, conductivityDiv a u x = 0) :
+    (scalarConductivityOperator a).IsWeakSolutionWithGradOn U 0 u
+      (fun i => partialDeriv i u) := by
+  refine ⟨hH1,fun φ hφ => ?_⟩
+  have hI (i : Fin n) : IntegrableOn (fun x => a x*partialDeriv i u x*partialDeriv i φ x) U :=
+    ((hφ.partialDeriv_test i).mul_left_of_contDiff (ha.mul (partialDeriv_smooth hu i))).integrable.integrableOn
+  have hJ (i : Fin n) : IntegrableOn (fun x => partialDeriv i (fun y => a y*partialDeriv i u y) x*φ x) U :=
+    (hφ.mul_left_of_contDiff (partialDeriv_smooth (ha.mul (partialDeriv_smooth hu i)) i)).integrable.integrableOn
+  have hφ' : IsC1TestOn U φ := ⟨hφ.contDiff_one,hφ.2.1,hφ.2.2⟩
+  have hIBP (i : Fin n) :
+      (∫ x in U, a x*partialDeriv i u x*partialDeriv i φ x) =
+      -(∫ x in U, partialDeriv i (fun y => a y*partialDeriv i u y) x*φ x) := by
+    rw [hφ.integral_mul_partialDeriv_eq,hφ.integral_restrict_eq]
+    exact hφ'.integral_mul_fderiv (μ:=volume) ((ha.mul (partialDeriv_smooth hu i)).of_le (by simp)) (stdBasis i)
+  refine ⟨?_,?_,?_⟩
+  · simp_rw [scalarConductivity_bilinearIntegrand]
+    exact integrable_finsetSum _ fun i _ => hI i
+  · simp
+  · unfold DivergenceEllipticOp.bilinearFormOn
+    simp_rw [scalarConductivity_bilinearIntegrand]
+    rw [integral_finsetSum _ (fun i _ => hI i)]
+    simp_rw [hIBP]
+    rw [← Finset.sum_neg_distrib,← integral_finsetSum _ (fun i _ => hJ i),← Finset.sum_mul]
+    have hz : (∫ x in U, conductivityDiv a u x*φ x) = 0 := by
+      trans ∫ _ : E n in U, (0:ℝ)
+      · apply setIntegral_congr_fun hU.measurableSet
+        intro x hx
+        rw [hpde x hx,zero_mul]
+      · simp
+    change -(∫ x in U, conductivityDiv a u x*φ x) = _
+    simp [hz]
 
 end TruthMines.Core.Analysis.EllipticRegularity.Frequency
 end
