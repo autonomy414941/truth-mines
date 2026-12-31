@@ -69,7 +69,8 @@ theorem covered_cutoff_to_lintegral {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         ((hGc i).mono inter_subset_left))
       (fun z hz hb=>by
         have ht:(N:ℝ)<z 1:=lt_of_not_ge (fun hh=>hb ⟨hz,hh⟩)
-        rw [cutoffPhaseWeight_zero_upper α β ε T N ht,mul_zero])
+        unfold w
+        rw [cutoffPhaseWeight_zero_upper α β ε T N ht,zero_mul])
       (fun z _=>mul_nonneg (hw0 _) (hG0 i z))
     refine (lintegral_congr fun z=>?_).trans h
     unfold F tailPhaseEnergy w cutoffPhaseWeight
@@ -84,12 +85,14 @@ theorem covered_cutoff_to_lintegral {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     exact ((A i).bandRegion_compact T N).inter_right
       (isClosed_le continuous_const (ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).continuous)
   have hLeq(i:Fin p.n):(∫⁻ z in L i,F i z)=ENNReal.ofReal (Rl i):=by
-    have hi:=((hE.continuousOn).mul ((hGc i).mono (show L i⊆(A i).tailRegion T from inter_subset_left))).integrableOn_compact (hL i)
+    have hi:IntegrableOn (fun z=>Ephase z*G i z) (L i) volume:=
+      ((hE.continuousOn).mul ((hGc i).mono (show L i⊆(A i).tailRegion T from inter_subset_left))).integrableOn_compact (hL i)
     have hn:0≤ᵐ[volume.restrict (L i)] (fun z=>Ephase z*G i z):=
       ae_of_all _ fun z=>mul_nonneg (sq_nonneg _) (hG0 i z)
     exact (ofReal_integral_eq_lintegral_ofReal hi hn).symm
   have hUeq(i:Fin p.n):(∫⁻ z in U i,F i z)=ENNReal.ofReal (Ru i):=by
-    have hi:=((hE.continuousOn).mul ((hGc i).mono (show U i⊆(A i).tailRegion T from inter_subset_left))).integrableOn_compact (hU i)
+    have hi:IntegrableOn (fun z=>Ephase z*G i z) (U i) volume:=
+      ((hE.continuousOn).mul ((hGc i).mono (show U i⊆(A i).tailRegion T from inter_subset_left))).integrableOn_compact (hU i)
     have hn:0≤ᵐ[volume.restrict (U i)] (fun z=>Ephase z*G i z):=
       ae_of_all _ fun z=>mul_nonneg (sq_nonneg _) (hG0 i z)
     exact (ofReal_integral_eq_lintegral_ofReal hi hn).symm
@@ -104,8 +107,9 @@ theorem covered_cutoff_to_lintegral {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   rw [←show (∑ i:Fin p.n,∫⁻ z in L i,F i z)=(∑ i:Fin p.n,ENNReal.ofReal (Rl i)) from Finset.sum_congr rfl fun i _=>hLeq i,
     ←show (∑ i:Fin p.n,∫⁻ z in U i,F i z)=(∑ i:Fin p.n,ENNReal.ofReal (Ru i)) from Finset.sum_congr rfl fun i _=>hUeq i] at h
   exact h.trans (mul_le_mul_of_nonneg_left (add_le_add_right (Finset.sum_le_sum fun i _=>
-    lintegral_mono_measure (Measure.restrict_mono (show U i⊆Up i from fun _ hz=>⟨hz.1,hz.2.1⟩) le_rfl)) _) zero_le)
+    lintegral_mono' (Measure.restrict_mono (show U i⊆Up i from fun _ hz=>⟨hz.1,hz.2.1⟩) le_rfl) le_rfl) _) zero_le)
 
+include A in
 theorem prepared_cover_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
     ∃ ε:ℝ,0<ε∧ε≤S.r₀∧∀ x∈S.collar ε,∀ a b:I,D 0 (fun y=>g y a b) x=0:=by
