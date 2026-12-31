@@ -39,6 +39,10 @@ The family can occur as high-weight amplification tests. For example, the parity
 
 The communication budget concerns any cross-label computation selecting a term, including preprocessing. An unrestricted compiler can read both masks, evaluate their inner product, and output the scalar zero or identity. A compiler may also choose highly input-dependent auxiliary proofs. [A four-local construction](escape.md) does exactly this with exact normalized gap $1/13$. Its verification uses the masks separately. The example uses a large proof table and is intended to exhibit the role of the witness hypothesis. Neither this example nor the lower bound decides the constant-gap quantum PCP conjecture.
 
+## Tests of individual logical sectors
+
+One can instead redesign all checks for each requested logical parity while keeping a fixed data encoding. If every logical $Z$ and $X$ parity sector has such a test, the full complement gap satisfies $b n^2<448(3K+4)^2$. See [the qLTC application and two-basis readout bound](logical.md) and [exact checks](logical_checks.py).
+
 ## Proof and verification map
 
 * [Spectral and factorization proof](proof.md) gives the exact overlap bound, the finite inequality, and quantitative consequences for encoding information.
