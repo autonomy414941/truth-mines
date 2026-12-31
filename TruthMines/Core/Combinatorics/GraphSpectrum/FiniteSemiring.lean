@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Combinatorics.GraphSpectrum.Basic
 public import Mathlib.Algebra.Ring.Basic
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fintype.Sum
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Logic.Equiv.Sum
 

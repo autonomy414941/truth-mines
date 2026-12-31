@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Statement
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Linarith
 
 /-!
 # An alphabet from the eighteen-ray configuration

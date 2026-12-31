@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.Pentagon
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 public import TruthMines.Results.StrictCircle.Rates
 public import TruthMines.Results.StrictCircle.Fractions
 import Mathlib.Tactic.FieldSimp

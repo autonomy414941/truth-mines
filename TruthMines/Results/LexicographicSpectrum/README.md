@@ -83,7 +83,7 @@ The finite graph semiring, catalytic amplification and algebraic separation are 
 The generic preorder separation is in
 [Core.Algebra.SemiringSpectrum](../../Core/Algebra/SemiringSpectrum/README.md).
 
-The proof includes the needed separation argument. Compare
+The shared separation argument follows the algebraic maximal-preorder route. Compare
 [Fritz, Corollary 2.18 and Remark 2.19](https://arxiv.org/abs/1810.08667).
 Work modulo mutual homomorphisms and set $X=(d-1)D$, $Y=H$.
 

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 public import TruthMines.Core.Combinatorics.GraphSpectrum.Estimates
 import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
 

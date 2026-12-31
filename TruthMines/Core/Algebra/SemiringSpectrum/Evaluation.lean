@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.Algebra.SemiringSpectrum.Maximal
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 

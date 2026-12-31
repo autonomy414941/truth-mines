@@ -1,10 +1,12 @@
 # Weak spectral separation of commutative semirings
 
 The algebraic maximal-preorder construction yields weak separation by nonnegative
-real-valued monotone semiring homomorphisms. It is formulated for a commutative semiring,
-an arbitrary compatible comparison relation, reflection of the natural-number order
-in the total extension, and the hypotheses of `Separation.separate`.
-In particular this is not a claim of full Strassen duality for every preorder.
+real-valued monotone semiring homomorphisms. The inputs to `Separation.separate` are
+a nontrivial commutative semiring without zero divisors, the specified nonvanishing-sum
+property, a compatible bounded comparison with zero below every element, and exclusion
+of the chosen comparison by `Avoids`. Natural-number order reflection in the total extension
+is derived by `scale_of_avoid`. The resulting homomorphism satisfies the weak reverse inequality
+`f y ≤ f x`; this is not full Strassen duality for every preorder.
 
 - Maximal: compatibility with addition and multiplication, exclusion of a comparison
   with any nonzero common multiplier and common summand (`Avoids`), and the separating
