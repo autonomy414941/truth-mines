@@ -1,13 +1,15 @@
 module
 
 public import TruthMines.Results.UndirectedCirculants.Repetitions
+public import TruthMines.Core.Combinatorics.PowerScaleCounting
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 
 /-! # The relative cost of vanishing fractions of holes -/
 
 @[expose] public section
 
-open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis TruthMines.Core.Combinatorics.PowerScaleCounting
 open Filter
 open scoped Classical
 

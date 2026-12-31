@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.UndirectedCirculants.Statement
 public import TruthMines.Results.CirculantBases.Circulants
-public import TruthMines.Results.FixedOrderBases.Limit
 public import TruthMines.Results.FixedOrderBases.Quiet
 
 

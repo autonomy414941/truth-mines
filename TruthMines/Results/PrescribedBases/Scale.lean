@@ -1,34 +1,18 @@
 module
 
 public import TruthMines.Results.PrescribedBases.Accuracy
-public import TruthMines.Results.FixedOrderBases.Limit
+public import TruthMines.Core.Combinatorics.PowerScaleCounting
 
 /-! # Fitting a prescribed integer between successive scales -/
 
 @[expose] public section
 
-open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis TruthMines.Core.Combinatorics.PowerScaleCounting
 open scoped Classical
 
 namespace TruthMines.Results.PrescribedBases
 
 variable {q k d g : ℕ}
-
-private lemma progression {C p : ℕ} (hc : 0 < C) (hp : 0 < p) (hd : 0 < d) (K : ℕ) :
-    ∃ N : ℕ, ∀ n ≥ N, ∃ x ≥ K, d ∣ x ∧ C * x ^ p ≤ n ∧ n < C * (x+d) ^ p := by
-  refine ⟨C * (d*K)^p, fun n hn => ?_⟩
-  have H : ∃ r : ℕ, n < C * (d*r)^p := by
-    refine ⟨n+1, ?_⟩
-    exact (Nat.lt_succ_self _).trans_le (((Nat.le_mul_of_pos_left _ hd).trans
-      (Nat.le_self_pow hp.ne' _)).trans (Nat.le_mul_of_pos_left _ hc))
-  let r := Nat.find H
-  have hr : n < C * (d*r)^p := Nat.find_spec H
-  have hl : K < r := by
-    by_contra! h
-    exact hr.not_ge ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ h) _)).trans hn)
-  refine ⟨d*(r-1), (show K ≤ r-1 by omega).trans (Nat.le_mul_of_pos_left _ hd),
-    dvd_mul_right .., le_of_not_gt (Nat.find_min H (m := r-1) (by change r-1 < r; omega)), ?_⟩
-  rwa [← Nat.mul_succ, show (r-1).succ = r by omega]
 
 lemma bracket (hq : 0 < q) (hg : 0 < g) (hd : 0 < d) (k K : ℕ) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ x ≥ K, d ∣ x ∧
@@ -36,8 +20,9 @@ lemma bracket (hq : 0 < q) (hg : 0 < g) (hd : 0 < d) (k K : ℕ) :
   have he (x : ℕ) : q * (g * x^(k+1)) ^ dim q k =
       q * g ^ dim q k * x ^ ((k+1) * dim q k) := by
     rw [mul_pow, pow_mul, mul_assoc]
-  obtain ⟨N,hN⟩ := progression (show 0 < q * g ^ dim q k by positivity)
-    (show 0 < (k+1)*dim q k by unfold dim; positivity) hd K
+  obtain ⟨N,hN⟩ := power_progression (show 0 < q * g ^ dim q k by positivity)
+    hd (show 0 < (k+1)*dim q k by unfold dim; positivity) K 0
+  simp only [Nat.add_zero] at hN
   refine ⟨N, fun n hn => ?_⟩
   obtain ⟨x,hx,hdiv,h₁,h₂⟩ := hN n hn
   exact ⟨x,hx,hdiv,by rwa [he],by rw [he]; exact h₂.le⟩
