@@ -81,6 +81,10 @@ private theorem phase_smooth : ContDiff ℝ ∞ phase := by
   exact (Complex.ofRealCLM.contDiff.comp Real.contDiff_cos).sub
     ((Complex.ofRealCLM.contDiff.comp Real.contDiff_sin).mul contDiff_const)
 
+private theorem phase_periodic : Periodic phase (2 * Real.pi) := by
+  intro x
+  simp [phase, Real.cos_add_two_pi, Real.sin_add_two_pi]
+
 private theorem phase_derivatives_bounded (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t, ‖iteratedDeriv k phase t‖ ≤ C := by
   have hp : Periodic (iteratedDeriv k phase) (2 * Real.pi) := by
