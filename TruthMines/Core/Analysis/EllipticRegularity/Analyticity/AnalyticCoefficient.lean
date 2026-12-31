@@ -30,7 +30,7 @@ variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private theorem norm_iteratedFDeriv_series {f : F→G} {x : F}
     {p : FormalMultilinearSeries ℝ F G} {r : ℝ≥0∞} (hp : HasFPowerSeriesOnBall f p x r) (n : ℕ) :
     ‖iteratedFDeriv ℝ n f x‖≤(n.factorial:ℝ)*‖p n‖ := by
-  apply ContinuousMultilinearMap.opNorm_le_bound _ (by positivity)
+  apply ContinuousMultilinearMap.opNorm_le_bound (by positivity)
   intro v
   rw [hp.iteratedFDeriv_eq_sum_of_completeSpace]
   calc
@@ -75,8 +75,8 @@ theorem analyticAt_uniform_factorial {f : F→G} {p : F} (h : AnalyticAt ℝ f p
   have hyq : (‖y‖₊:ℝ≥0∞)<q.radius := hy'.trans_le hq.r_le
   have hco : ‖q.changeOrigin y k‖₊*a^k ≤ T := by
     calc
-      _ ≤ (∑' i:I k, ‖q (k+i.1)‖₊*‖y‖₊^i.1)*a^k := mul_le_mul_right' (q.nnnorm_changeOrigin_le k hyq) _
-      _ = ∑' i:I k, (‖q (k+i.1)‖₊*‖y‖₊^i.1)*a^k := (NNReal.tsum_mul_right).symm
+      _ ≤ (∑' i:I k, ‖q (k+i.1)‖₊*‖y‖₊^i.1)*a^k := mul_le_mul_of_nonneg_right (q.nnnorm_changeOrigin_le k hyq) (by positivity)
+      _ = ∑' i:I k, (‖q (k+i.1)‖₊*‖y‖₊^i.1)*a^k := (NNReal.tsum_mul_right _ _).symm
       _ ≤ S k := by
         apply Summable.tsum_le_tsum
         · intro i
@@ -84,15 +84,15 @@ theorem analyticAt_uniform_factorial {f : F→G} {p : F} (h : AnalyticAt ℝ f p
           gcongr
         · exact (q.changeOriginSeries_summable_aux₂ hyq k).mul_right _
         · exact (NNReal.summable_sigma.1 hp).1 k
-      _ ≤ T := hS.le_tsum k (fun _ _ => zero_le _)
+      _ ≤ T := hS.le_tsum k (fun _ _ => by positivity)
   have hcore : ‖q.changeOrigin y k‖*(a:ℝ)^k ≤ (T:ℝ) := by exact_mod_cast hco
   have haq : 0<(a:ℝ)^k := by positivity
   have hcoef : ‖q.changeOrigin y k‖≤ ((T:ℝ)+1)*(a:ℝ)⁻¹^k := by
     have hh := (le_div_iff₀ haq).2 (hcore.trans (le_add_of_nonneg_right zero_le_one))
     simpa [div_eq_mul_inv,inv_pow] using hh
-  exact (norm_iteratedFDeriv_series hq' k).trans ((mul_le_mul_of_nonneg_left hcoef (by positivity)).trans_eq (by ring))
+  exact (norm_iteratedFDeriv_series hq' k).trans ((mul_le_mul_of_nonneg_left hcoef (by positivity)).trans_eq (by push_cast; ring))
 
-private theorem succ_le_two_pow_real (n : ℕ) : (n:ℝ)+1≤2^n := by
+theorem succ_le_two_pow_real (n : ℕ) : (n:ℝ)+1≤2^n := by
   induction n with
   | zero => norm_num
   | succ n ih => push_cast; rw [pow_succ]; have hn : 1≤(2:ℝ)^n := one_le_pow₀ (by norm_num); linarith
@@ -116,7 +116,8 @@ theorem analytic_coefficient_holder {f : F→G} {p : F} {R A B : ℝ}
   · intro x y
     have hdiff : ∀ z∈Metric.closedBall p R, DifferentiableAt ℝ (iteratedFDeriv ℝ k f) z := by
       intro z hz
-      exact ((hf z hz).1.contDiffAt.of_le (by simp : ((k+1:ℕ):ℕ∞ω)≤ω)).differentiable_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_self k)
+      have hh : ContDiffAt ℝ ((k+1:ℕ):ℕ∞ω) f z := (hf z hz).1.contDiffAt
+      exact hh.differentiableAt_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_self k)
     have hd : ∀ z∈Metric.closedBall p R, ‖fderiv ℝ (iteratedFDeriv ℝ k f) z‖≤A*B^(k+1)*((k+1).factorial:ℝ) := by
       intro z hz
       rw [norm_fderiv_iteratedFDeriv]

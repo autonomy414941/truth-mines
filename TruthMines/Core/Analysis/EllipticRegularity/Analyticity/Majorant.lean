@@ -93,16 +93,16 @@ private theorem iteratedDeriv_monomial_mul {w : ℝ→ℝ} (hw : AnalyticAt ℝ 
       if m≤n then (n.choose m:ℝ)*(m.factorial:ℝ)*iteratedDeriv (n-m) w 0 else 0 := by
   change iteratedDeriv n ((fun t:ℝ => t^m)*w) 0 = _
   have hp : ContDiffAt ℝ (n:ℕ∞ω) (fun t:ℝ=>t^m) 0 := by fun_prop
-  rw [iteratedDeriv_mul hp (hw.contDiffAt.of_le (by simp))]
+  rw [iteratedDeriv_mul hp (hw.contDiffAt)]
   simp only [iteratedDeriv_fun_pow_zero]
   by_cases h : m≤n
-  · rw [if_pos h,Finset.sum_eq_single m]
+  · rw [ite_eq_left h,Finset.sum_eq_single m]
     · simp
     · intro b _ hb
       simp [hb]
     · intro hm
       exact False.elim (hm (Finset.mem_range.mpr (Nat.lt_succ_of_le h)))
-  · rw [if_neg h,Finset.sum_eq_zero]
+  · rw [ite_eq_right h,Finset.sum_eq_zero]
     intro b hb
     have hn : b≤n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hb)
     have hb' : b≠m := by omega
@@ -202,9 +202,9 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
       _ = _ := by ring
   rw [he.iteratedDeriv_eq (n+1),iteratedDeriv_const_add (by omega : 0<n+1),iteratedDeriv_const_mul_field]
   change C * iteratedDeriv (n+1) (((fun t=>t*g t)+(fun t=>t*w t))+(fun t=>t^2*w t)) 0 = _
-  have h1' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t) 0 := h1.contDiffAt.of_le (by simp)
-  have h2' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*w t) 0 := h2.contDiffAt.of_le (by simp)
-  have h3' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t^2*w t) 0 := h3.contDiffAt.of_le (by simp)
+  have h1' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t) 0 := h1.contDiffAt
+  have h2' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*w t) 0 := h2.contDiffAt
+  have h3' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t^2*w t) 0 := h3.contDiffAt
   rw [iteratedDeriv_add (h1'.add h2') h3',iteratedDeriv_add h1' h2']
   rw [iteratedDeriv_linear_mul hg,iteratedDeriv_linear_mul hw,iteratedDeriv_quadratic_mul hw]
   dsimp [g]
