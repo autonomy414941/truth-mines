@@ -36,8 +36,8 @@ def sphereSurfaceIntegral (f : E n → ℝ) (r : ℝ) : ℝ :=
 /-- Polar Fubini formula for a Bochner-integrable real function. -/
 theorem integral_polar (hn : 0 < n) {f : E n → ℝ} (hf : Integrable f) :
     ∫ x, f x = ∫ r in Ioi (0:ℝ), r^(n-1) * sphereIntegral f r := by
-  haveI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  haveI : Nontrivial (E n) := inferInstance
+  have : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  have : Nontrivial (E n) := inferInstance
   let e := homeomorphUnitSphereProd (E n)
   let g : UnitSphere n × Ioi (0:ℝ) → ℝ := fun z => f (e.symm z).val
   have he := (volume : Measure (E n)).measurePreserving_homeomorphUnitSphereProd
@@ -103,9 +103,12 @@ theorem hasDerivAt_sphereIntegral {f : E n → ℝ} (hf : ContDiff ℝ 1 f) (r :
       (continuous_fst.smul (continuous_subtype_val.comp continuous_snd))).clm_apply
         (continuous_subtype_val.comp continuous_snd)
   have hd (s : ℝ) (w : UnitSphere n) : HasDerivAt (fun t => F t w) (F' s w) s := by
-    have h := (hf.differentiable (by simp) (s • (w:E n))).hasFDerivAt.comp_hasDerivAt s
-      ((hasDerivAt_id s).smul_const (w:E n))
-    simpa [F,F'] using h
+    let L : ℝ →L[ℝ] E n := (ContinuousLinearMap.id ℝ ℝ).smulRight (w:E n)
+    have h₁ : HasFDerivAt f (fderiv ℝ f (L s)) (L s) :=
+      (hf.differentiable (by simp) (L s)).hasFDerivAt
+    have h₂ : HasFDerivAt (fun t : ℝ => f (L t)) ((fderiv ℝ f (L s)).comp L) s :=
+      h₁.comp s L.hasFDerivAt
+    simpa [F,F',L] using h₂.hasDerivAt
   let K := Metric.closedBall r 1 ×ˢ (univ : Set (UnitSphere n))
   obtain ⟨C,hC⟩ := ((isCompact_closedBall r 1).prod isCompact_univ :
       IsCompact K).exists_bound_of_continuousOn hc.continuousOn
