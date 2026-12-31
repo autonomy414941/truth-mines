@@ -7,10 +7,10 @@ public import Mathlib.Topology.Baire.Lemmas
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import Mathlib.Topology.Bases
 public import Mathlib.Topology.Compactness.Compact
+public import TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality
 public import TruthMines.Core.SetTheory.MartinAxiom.ForcingPosetAndMA
 
 import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.Order.Ideal
 import Mathlib.Topology.Separation.Regular
 
 /-!
@@ -25,10 +25,11 @@ Jech (*Set Theory*, Ch. 16), and Fremlin (*Consequences of Martin's Axiom*):
 - `dense_compl_sUnion_of_isNowhereDense_of_compact_t2`,
   `sUnion_ne_univ_of_isNowhereDense_of_compact_t2`: under `MA(κ)`, no union of `≤ κ` nowhere dense
   sets covers (or even fails to have dense complement in) a compact Hausdorff ccc space.
-- `RegCut`, `StoneReg`, `martinAxiom_iff_compact_t2_ccc`: **Topological characterization of
+- `RegCut`, `martinAxiom_iff_compact_t2_ccc`: **Topological characterization of
   `MA(κ)`** (Kunen Ch. II, Thm. 2.13): `MA(κ)` holds iff no nonempty compact Hausdorff ccc space
-  is a union of `≤ κ` nowhere dense sets. The reverse direction constructs the Stone space of
-  regular cuts of a closure subposet of cardinality `≤ κ`.
+  is a union of `≤ κ` nowhere dense sets. The reverse direction equips `RegCut P` with its
+  `BooleanAlgebra` structure and applies the Stone space `StoneSpec (RegCut P)` and
+  `stoneRepIso (RegCut P)` from `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality`.
 - `isMeagre_sUnion_of_isNowhereDense_of_secondCountable`,
   `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`:
   **Baire category consequence of `MA(κ)`** (Kunen Ch. II, Thm. 2.21): in any second-countable
@@ -312,12 +313,6 @@ structure RegCut (P : Type u) [PartialOrder P] where
 
 namespace RegCut
 
-instance : PartialOrder (RegCut P) where
-  le a b := a.carrier ⊆ b.carrier
-  le_refl _ := Subset.rfl
-  le_trans _ _ _ h1 h2 := h1.trans h2
-  le_antisymm _ _ h1 h2 := RegCut.ext (Subset.antisymm h1 h2)
-
 lemma downward (a : RegCut P) {p q : P} (hp : p ∈ a.carrier) (hqp : q ≤ p) :
     q ∈ a.carrier := by
   rw [← a.regular] at hp ⊢
@@ -330,14 +325,6 @@ def bot : RegCut P :=
 /-- The top regular cut `Set.univ`. -/
 def top : RegCut P :=
   ⟨Set.univ, by rw [forcingPerp_univ, forcingPerp_empty]⟩
-
-instance : OrderBot (RegCut P) where
-  bot := bot
-  bot_le _ := Set.empty_subset _
-
-instance : OrderTop (RegCut P) where
-  top := top
-  le_top _ := Set.subset_univ _
 
 /-- Meet of two regular cuts (set intersection). -/
 def inf (a b : RegCut P) : RegCut P where
@@ -358,6 +345,69 @@ def compl (a : RegCut P) : RegCut P where
 def sup (a b : RegCut P) : RegCut P where
   carrier := forcingPerp (forcingPerp (a.carrier ∪ b.carrier))
   regular := forcingPerp_involutive (forcingPerp (a.carrier ∪ b.carrier))
+
+instance : BooleanAlgebra (RegCut P) where
+  le a b := a.carrier ⊆ b.carrier
+  le_refl _ := Subset.rfl
+  le_trans _ _ _ h1 h2 := h1.trans h2
+  le_antisymm _ _ h1 h2 := RegCut.ext (Subset.antisymm h1 h2)
+  bot := bot
+  bot_le _ := Set.empty_subset _
+  top := top
+  le_top _ := Set.subset_univ _
+  inf := inf
+  inf_le_left _ _ := Set.inter_subset_left
+  inf_le_right _ _ := Set.inter_subset_right
+  le_inf _ _ _ ha hb := Set.subset_inter ha hb
+  sup := sup
+  le_sup_left _ _ := Set.subset_union_left.trans (subset_forcingPerp_forcingPerp _)
+  le_sup_right _ _ := Set.subset_union_right.trans (subset_forcingPerp_forcingPerp _)
+  sup_le a b c ha hb := by
+    have hsub : a.carrier ∪ b.carrier ⊆ c.carrier := Set.union_subset ha hb
+    have h := forcingPerp_antitone (forcingPerp_antitone hsub)
+    change (sup a b).carrier ⊆ c.carrier
+    simpa only [sup, c.regular] using h
+  le_sup_inf a b c := by
+    intro p ⟨hpab, hpac⟩ q hq ⟨r, hrp, hrq⟩
+    rw [forcingPerp_union] at hq
+    have hra : r ∈ forcingPerp a.carrier := forcingPerp_downward hq.1 hrq
+    have hrbc : r ∈ forcingPerp (b.carrier ∩ c.carrier) := forcingPerp_downward hq.2 hrq
+    have hrab : r ∈ (sup a b).carrier := (sup a b).downward hpab hrp
+    have hrac : r ∈ (sup a c).carrier := (sup a c).downward hpac hrp
+    have hrb : r ∈ b.carrier := by
+      rw [← b.regular]
+      intro x hx ⟨s, hsr, hsx⟩
+      have hsa : s ∈ forcingPerp a.carrier := forcingPerp_downward hra hsr
+      have hsb : s ∈ forcingPerp b.carrier := forcingPerp_downward hx hsx
+      have hsab : s ∈ forcingPerp (a.carrier ∪ b.carrier) := by
+        rw [forcingPerp_union]; exact ⟨hsa, hsb⟩
+      exact hrab s hsab ⟨s, hsr, le_rfl⟩
+    have hrc : r ∈ c.carrier := by
+      rw [← c.regular]
+      intro x hx ⟨s, hsr, hsx⟩
+      have hsa : s ∈ forcingPerp a.carrier := forcingPerp_downward hra hsr
+      have hsc : s ∈ forcingPerp c.carrier := forcingPerp_downward hx hsx
+      have hsac : s ∈ forcingPerp (a.carrier ∪ c.carrier) := by
+        rw [forcingPerp_union]; exact ⟨hsa, hsc⟩
+      exact hrac s hsac ⟨s, hsr, le_rfl⟩
+    exact hrbc r ⟨hrb, hrc⟩ (Compatible.refl r)
+  compl := compl
+  inf_compl_le_bot a := by
+    intro p ⟨hp, hpc⟩
+    exact hpc p hp (Compatible.refl p)
+  top_le_sup_compl a := by
+    have hempty : forcingPerp (a.carrier ∪ forcingPerp a.carrier) = ∅ := by
+      rw [forcingPerp_union, Set.eq_empty_iff_forall_notMem]
+      intro p ⟨h1, h2⟩
+      exact h2 p h1 (Compatible.refl p)
+    intro p _
+    change p ∈ forcingPerp (forcingPerp (a.carrier ∪ forcingPerp a.carrier))
+    rw [hempty, forcingPerp_empty]
+    exact Set.mem_univ p
+  sdiff a b := inf a (compl b)
+  sdiff_eq _ _ := rfl
+  himp a b := sup b (compl a)
+  himp_eq _ _ := rfl
 
 /-- Canonical dense embedding `p ↦ {p}^⊥⊥` of `P` into `RegCut P`. -/
 def embed (p : P) : RegCut P where
@@ -386,10 +436,10 @@ lemma embed_le_of_mem {a : RegCut P} {p : P} (hp : p ∈ a.carrier) : embed p �
   change (embed p).carrier ⊆ a.carrier
   simpa only [embed, a.regular] using this
 
-lemma inf_embed_eq_bot_iff {p q : P} : inf (embed p) (embed q) = ⊥ ↔ Incompatible p q := by
+lemma inf_embed_eq_bot_iff {p q : P} : embed p ⊓ embed q = ⊥ ↔ Incompatible p q := by
   constructor
   · intro h ⟨r, hrp, hrq⟩
-    have hr : r ∈ (inf (embed p) (embed q)).carrier :=
+    have hr : r ∈ (embed p ⊓ embed q).carrier :=
       ⟨(embed p).downward (mem_embed_self p) hrp, (embed q).downward (mem_embed_self q) hrq⟩
     rw [h] at hr
     exact hr
@@ -409,260 +459,48 @@ lemma inf_embed_eq_bot_iff {p q : P} : inf (embed p) (embed q) = ⊥ ↔ Incompa
       rwa [forcingPerp_involutive] at this
     exact hr x hxq
 
-lemma le_sup_left (a b : RegCut P) : a ≤ sup a b :=
-  Set.subset_union_left.trans (subset_forcingPerp_forcingPerp _)
-
-lemma le_sup_right (a b : RegCut P) : b ≤ sup a b :=
-  Set.subset_union_right.trans (subset_forcingPerp_forcingPerp _)
-
-lemma sup_le {a b c : RegCut P} (ha : a ≤ c) (hb : b ≤ c) : sup a b ≤ c := by
-  have hsub : a.carrier ∪ b.carrier ⊆ c.carrier := Set.union_subset ha hb
-  have := forcingPerp_antitone (forcingPerp_antitone hsub)
-  change (sup a b).carrier ⊆ c.carrier
-  simpa only [sup, c.regular] using this
-
-lemma inf_le_left (a b : RegCut P) : inf a b ≤ a := Set.inter_subset_left
-lemma inf_le_right (a b : RegCut P) : inf a b ≤ b := Set.inter_subset_right
-
-lemma le_inf {a b c : RegCut P} (ha : c ≤ a) (hb : c ≤ b) : c ≤ inf a b :=
-  Set.subset_inter ha hb
-
-lemma sup_compl_eq_top (a : RegCut P) : sup a (compl a) = ⊤ := by
-  apply RegCut.ext
-  change forcingPerp (forcingPerp (a.carrier ∪ forcingPerp a.carrier)) = Set.univ
-  have hempty : forcingPerp (a.carrier ∪ forcingPerp a.carrier) = ∅ := by
-    rw [forcingPerp_union, Set.eq_empty_iff_forall_notMem]
-    intro p ⟨h1, h2⟩
-    exact h2 p h1 (Compatible.refl p)
-  rw [hempty, forcingPerp_empty]
-
-lemma compl_le_of_sup_eq_top {a m : RegCut P} (h : sup m a = ⊤) : compl a ≤ m := by
-  have hempty : forcingPerp m.carrier ∩ forcingPerp a.carrier = ∅ := by
-    have h1 : forcingPerp (sup m a).carrier = ∅ := by
-      rw [h]; exact forcingPerp_univ
-    have h2 : forcingPerp (sup m a).carrier = forcingPerp (m.carrier ∪ a.carrier) :=
-      forcingPerp_involutive _
-    rw [h2, forcingPerp_union] at h1
-    exact h1
-  have hsub : forcingPerp a.carrier ⊆ forcingPerp (forcingPerp m.carrier) := by
-    have hcomm : forcingPerp a.carrier ∩ forcingPerp m.carrier = ∅ := by
-      rwa [Set.inter_comm]
-    exact (inter_eq_empty_iff_subset_forcingPerp
-      (fun _ hp _ hq => forcingPerp_downward hp hq)
-      (fun _ hp _ hq => forcingPerp_downward hp hq)).mp hcomm
-  change (compl a).carrier ⊆ m.carrier
-  simpa only [compl, m.regular] using hsub
-
-lemma compl_ne_top_of_ne_bot {a : RegCut P} (ha : a ≠ ⊥) : compl a ≠ ⊤ := by
-  intro htop
-  apply ha
-  apply RegCut.ext
-  have : forcingPerp a.carrier = Set.univ := congrArg RegCut.carrier htop
-  rw [← a.regular, this, forcingPerp_univ]
-  rfl
-
 end RegCut
 
-/-- The **Stone space of regular cuts** of `P`: Boolean homomorphisms `RegCut P → Bool`,
-equipped with the subspace topology inherited from `RegCut P → Bool`. -/
-abbrev StoneReg (P : Type u) [PartialOrder P] : Type u :=
-  { u : RegCut P → Bool //
-      u ⊥ = false ∧ u ⊤ = true ∧
-      (∀ a b, u (RegCut.inf a b) = (u a && u b)) ∧
-      (∀ a, u (RegCut.compl a) = !u a) }
+open TruthMines.Core.Order.PriestleyStoneDuality in
+/-- Every nonzero regular cut determines a nonempty clopen set in `StoneSpec (RegCut P)`,
+following directly from injectivity of `stoneRepIso`. -/
+lemma nonempty_stoneRepIso_of_ne_bot {a : RegCut P} (ha : a ≠ ⊥) :
+    (stoneRepIso (RegCut P) a : Set (StoneSpec (RegCut P))).Nonempty := by
+  by_contra hempty
+  rw [Set.not_nonempty_iff_eq_empty] at hempty
+  have hbot : stoneRepIso (RegCut P) a = ⊥ := SetLike.ext' hempty
+  rw [← map_bot (stoneRepIso (RegCut P))] at hbot
+  exact ha ((stoneRepIso (RegCut P)).injective hbot)
 
-namespace StoneReg
-
-/-- The basic clopen set `[a]` in `StoneReg P`. -/
-def clopen (a : RegCut P) : Set (StoneReg P) :=
-  { u : StoneReg P | u.1 a = true }
-
-lemma isClosed_stoneReg_set :
-    IsClosed { u : RegCut P → Bool |
-      u ⊥ = false ∧ u ⊤ = true ∧
-      (∀ a b, u (RegCut.inf a b) = (u a && u b)) ∧
-      (∀ a, u (RegCut.compl a) = !u a) } := by
-  have h1 : IsClosed { u : RegCut P → Bool | u ⊥ = false } :=
-    isClosed_eq (continuous_apply ⊥) continuous_const
-  have h2 : IsClosed { u : RegCut P → Bool | u ⊤ = true } :=
-    isClosed_eq (continuous_apply ⊤) continuous_const
-  have h3 : IsClosed { u : RegCut P → Bool | ∀ a b, u (RegCut.inf a b) = (u a && u b) } := by
-    have : { u : RegCut P → Bool | ∀ a b, u (RegCut.inf a b) = (u a && u b) } =
-        ⋂ a : RegCut P, ⋂ b : RegCut P, { u | u (RegCut.inf a b) = (u a && u b) } := by
-      ext u; simp
-    rw [this]
-    refine isClosed_iInter fun a => isClosed_iInter fun b => ?_
-    have hcont : Continuous (fun u : RegCut P → Bool => u a && u b) := by
-      change Continuous ((fun xy : Bool × Bool => xy.1 && xy.2) ∘ fun u : RegCut P → Bool => (u a, u b))
-      exact continuous_of_discreteTopology.comp ((continuous_apply a).prodMk (continuous_apply b))
-    exact isClosed_eq (continuous_apply _) hcont
-  have h4 : IsClosed { u : RegCut P → Bool | ∀ a, u (RegCut.compl a) = !u a } := by
-    have : { u : RegCut P → Bool | ∀ a, u (RegCut.compl a) = !u a } =
-        ⋂ a : RegCut P, { u | u (RegCut.compl a) = !u a } := by
-      ext u; simp
-    rw [this]
-    refine isClosed_iInter fun a => ?_
-    exact isClosed_eq (continuous_apply _)
-      (continuous_of_discreteTopology.comp (continuous_apply a))
-  exact h1.inter (h2.inter (h3.inter h4))
-
-lemma compactSpace : CompactSpace (StoneReg P) :=
-  isCompact_iff_compactSpace.mp isClosed_stoneReg_set.isCompact
-
-lemma isOpen_clopen (a : RegCut P) : IsOpen (clopen a) := by
-  have : clopen a = (fun u : StoneReg P => u.1 a) ⁻¹' {true} := by
-    ext u; simp [clopen]
-  rw [this]
-  exact (isOpen_discrete {true}).preimage ((continuous_apply a).comp continuous_subtype_val)
-
-lemma clopen_bot : clopen (⊥ : RegCut P) = ∅ := by
-  ext u
-  simp [clopen, u.2.1]
-
-lemma clopen_inf (a b : RegCut P) : clopen (RegCut.inf a b) = clopen a ∩ clopen b := by
-  ext u
-  simp [clopen, u.2.2.2.1]
-
-lemma clopen_compl (a : RegCut P) : clopen (RegCut.compl a) = (clopen a)ᶜ := by
-  ext u
-  simp [clopen, u.2.2.2.2]
-
-lemma clopen_mono {a b : RegCut P} (h : a ≤ b) : clopen a ⊆ clopen b := by
-  intro u hu
-  have hinf : RegCut.inf a b = a := RegCut.ext (Set.inter_eq_left.mpr h)
-  have h1 := u.2.2.2.1 a b
-  rw [hinf, hu] at h1
-  change u.1 b = true
-  simpa using h1.symm
-
-/-- Every nonzero regular cut determines a nonempty clopen set in `StoneReg P`, proved via
-Mathlib's `Order.Ideal.IsProper.exists_le_maximal`. -/
-lemma nonempty_clopen_of_ne_bot {a : RegCut P} (ha : a ≠ ⊥) : (clopen a).Nonempty := by
-  classical
-  have hprop : (Order.Ideal.principal (RegCut.compl a)).IsProper := by
-    rw [Order.Ideal.isProper_iff_top_notMem, Order.Ideal.mem_principal]
-    intro htop
-    exact RegCut.compl_ne_top_of_ne_bot ha (le_antisymm le_top htop)
-  obtain ⟨M, hle, hmax⟩ := hprop.exists_le_maximal
-  have hM_proper : M.IsProper := hmax.1
-  have hM_top : (⊤ : RegCut P) ∉ M := Order.Ideal.isProper_iff_top_notMem.mp hM_proper
-  have hM_bot : (⊥ : RegCut P) ∈ M := by
-    obtain ⟨m, hm⟩ := M.nonempty
-    exact M.lower bot_le hm
-  have hM_prime : ∀ x : RegCut P, x ∉ M → RegCut.compl x ∈ M := by
-    intro x hxM
-    let I_set : Set (RegCut P) := { y : RegCut P | ∃ m ∈ M, y ≤ RegCut.sup m x }
-    have hI_ideal : Order.IsIdeal I_set := by
-      refine ⟨?_, ?_, ?_⟩
-      · rintro y₁ y₂ hle ⟨m, hm, hym⟩
-        exact ⟨m, hm, hle.trans hym⟩
-      · exact ⟨⊥, ⊥, hM_bot, bot_le⟩
-      · rintro y₁ ⟨m₁, hm₁, hy₁⟩ y₂ ⟨m₂, hm₂, hy₂⟩
-        obtain ⟨m, hm, hm₁m, hm₂m⟩ := M.directed m₁ hm₁ m₂ hm₂
-        refine ⟨RegCut.sup m x, ⟨m, hm, le_rfl⟩, ?_, ?_⟩
-        · exact hy₁.trans (RegCut.sup_le (hm₁m.trans (RegCut.le_sup_left m x))
-            (RegCut.le_sup_right m x))
-        · exact hy₂.trans (RegCut.sup_le (hm₂m.trans (RegCut.le_sup_left m x))
-            (RegCut.le_sup_right m x))
-    let I : Order.Ideal (RegCut P) := hI_ideal.toIdeal
-    have hMI : M ≤ I := fun m hm => ⟨m, hm, RegCut.le_sup_left m x⟩
-    have hxI : x ∈ I := ⟨⊥, hM_bot, RegCut.le_sup_right ⊥ x⟩
-    have hne : M ≠ I := fun heq => hxM (heq ▸ hxI)
-    have hlt : M < I := lt_of_le_of_ne hMI hne
-    have hItop : (I : Set (RegCut P)) = Set.univ := hmax.2 hlt
-    have htopI : (⊤ : RegCut P) ∈ I := by
-      rw [← SetLike.mem_coe, hItop]
-      exact Set.mem_univ _
-    obtain ⟨m, hmM, htop_le⟩ := htopI
-    have hsup_top : RegCut.sup m x = ⊤ := le_antisymm le_top htop_le
-    exact M.lower (RegCut.compl_le_of_sup_eq_top hsup_top) hmM
-  let u : RegCut P → Bool := fun x => decide (x ∉ M)
-  have hu_bot : u ⊥ = false := by simp [u, hM_bot]
-  have hu_top : u ⊤ = true := by simp [u, hM_top]
-  have hu_compl : ∀ x, u (RegCut.compl x) = !u x := by
-    intro x
-    by_cases hx : x ∈ M
-    · have hcnot : RegCut.compl x ∉ M := by
-        intro hc
-        obtain ⟨m, hm, hxm, hcm⟩ := M.directed x hx (RegCut.compl x) hc
-        have htop_le : (⊤ : RegCut P) ≤ m :=
-          (RegCut.sup_compl_eq_top x) ▸ RegCut.sup_le hxm hcm
-        exact hM_top (M.lower htop_le hm)
-      simp [u, hx, hcnot]
-    · have hc : RegCut.compl x ∈ M := hM_prime x hx
-      simp [u, hx, hc]
-  have hu_inf : ∀ x y, u (RegCut.inf x y) = (u x && u y) := by
-    intro x y
-    by_cases hx : x ∈ M
-    · have hxy : RegCut.inf x y ∈ M := M.lower (RegCut.inf_le_left x y) hx
-      simp [u, hx, hxy]
-    · by_cases hy : y ∈ M
-      · have hxy : RegCut.inf x y ∈ M := M.lower (RegCut.inf_le_right x y) hy
-        simp [u, hy, hxy]
-      · have hxy : RegCut.inf x y ∉ M := by
-          intro hmem
-          have hcx : RegCut.compl x ∈ M := hM_prime x hx
-          have hcy : RegCut.compl y ∈ M := hM_prime y hy
-          obtain ⟨m₁, hm₁, hcx_m₁, hcy_m₁⟩ := M.directed _ hcx _ hcy
-          obtain ⟨m₂, hm₂, hm₁_m₂, hxy_m₂⟩ := M.directed _ hm₁ _ hmem
-          have hperp_empty : forcingPerp m₂.carrier = ∅ := by
-            rw [Set.eq_empty_iff_forall_notMem]
-            intro p hp
-            have hpx : p ∈ x.carrier := by
-              rw [← x.regular]
-              intro q hq
-              exact hp q (hm₁_m₂ (hcx_m₁ hq))
-            have hpy : p ∈ y.carrier := by
-              rw [← y.regular]
-              intro q hq
-              exact hp q (hm₁_m₂ (hcy_m₁ hq))
-            have hpm : p ∈ m₂.carrier := hxy_m₂ ⟨hpx, hpy⟩
-            exact hp p hpm (Compatible.refl p)
-          have hm₂_top : m₂ = ⊤ := by
-            apply RegCut.ext
-            rw [← m₂.regular, hperp_empty, forcingPerp_empty]
-            rfl
-          exact hM_top (hm₂_top ▸ hm₂)
-        simp [u, hx, hy, hxy]
-  have ha_notM : a ∉ M := by
-    intro haM
-    have hca : RegCut.compl a ∈ M := hle (Order.Ideal.mem_principal.mpr le_rfl)
-    obtain ⟨m, hm, ham, hcam⟩ := M.directed a haM (RegCut.compl a) hca
-    have htop_le : (⊤ : RegCut P) ≤ m :=
-      (RegCut.sup_compl_eq_top a) ▸ RegCut.sup_le ham hcam
-    exact hM_top (M.lower htop_le hm)
-  refine ⟨⟨u, hu_bot, hu_top, hu_inf, hu_compl⟩, ?_⟩
-  change decide (a ∉ M) = true
-  simp [ha_notM]
-
-/-- Every nonempty open set in `StoneReg P` contains `clopen (RegCut.embed p)` for some `p : P`. -/
-lemma exists_clopen_embed_subset {U : Set (StoneReg P)} (hUopen : IsOpen U) (hUne : U.Nonempty) :
-    ∃ p : P, clopen (RegCut.embed p) ⊆ U := by
+open TruthMines.Core.Order.PriestleyStoneDuality in
+/-- Every nonempty open set in `StoneSpec (RegCut P)` contains the clopen image of `RegCut.embed p`
+for some `p : P`, proved via `PriestleySpec.isInducing_toFun`. -/
+lemma exists_stoneRepIso_embed_subset {U : Set (StoneSpec (RegCut P))}
+    (hUopen : IsOpen U) (hUne : U.Nonempty) :
+    ∃ p : P, (stoneRepIso (RegCut P) (RegCut.embed p) : Set (StoneSpec (RegCut P))) ⊆ U := by
   classical
   obtain ⟨u, huU⟩ := hUne
-  rw [isOpen_induced_iff] at hUopen
+  rw [(PriestleySpec.isInducing_toFun (L := RegCut P)).isOpen_iff] at hUopen
   obtain ⟨V, hVopen, rfl⟩ := hUopen
   rw [isOpen_pi_iff] at hVopen
-  obtain ⟨I, t, ht_mem, ht_sub⟩ := hVopen u.1 huU
-  have : Std.Commutative (RegCut.inf (P := P)) := ⟨fun x y => RegCut.ext (Set.inter_comm x.carrier y.carrier)⟩
-  have : Std.Associative (RegCut.inf (P := P)) := ⟨fun x y z => RegCut.ext (Set.inter_assoc x.carrier y.carrier z.carrier)⟩
+  obtain ⟨I, t, ht_mem, ht_sub⟩ := hVopen u.toFun huU
   let pick : RegCut P → RegCut P := fun a =>
-    if u.1 a = true then a else RegCut.compl a
-  let b : RegCut P := I.fold RegCut.inf ⊤ pick
-  have hu_b : u.1 b = true := by
-    have : ∀ (s : Finset (RegCut P)), u.1 (s.fold RegCut.inf ⊤ pick) = true := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simpa using u.2.2.1
-      | @insert a s ha ih =>
-        rw [Finset.fold_insert ha]
-        rw [u.2.2.2.1, ih, Bool.and_true]
-        simp only [pick]
-        cases h : u.1 a <;> simp [u.2.2.2.2, h]
-    exact this I
+    if u.toHom a = true then a else aᶜ
+  let b : RegCut P := I.inf pick
+  have hu_b : u.toHom b = true := by
+    have htop : (⊤ : Bool) ≤ u.toHom (I.inf pick) := by
+      rw [map_finset_inf]
+      refine Finset.le_inf fun a _ => ?_
+      change (⊤ : Bool) ≤ u.toHom (pick a)
+      rw [top_le_iff]
+      simp only [pick]
+      cases h : u.toHom a
+      · simp [h]
+      · simp [h]
+    exact top_le_iff.mp htop
   have hb_ne : b ≠ ⊥ := by
     intro hbot
-    rw [hbot, u.2.1] at hu_b
+    rw [hbot, map_bot] at hu_b
     cases hu_b
   have hb_ne_set : b.carrier.Nonempty := by
     by_contra hempty
@@ -671,48 +509,45 @@ lemma exists_clopen_embed_subset {U : Set (StoneReg P)} (hUopen : IsOpen U) (hUn
   obtain ⟨p, hp⟩ := hb_ne_set
   refine ⟨p, ?_⟩
   intro v hv
-  have hvb : v.1 b = true := clopen_mono (RegCut.embed_le_of_mem hp) hv
-  have hv_all : ∀ a ∈ I, v.1 a = u.1 a := by
-    have hfold : ∀ (s : Finset (RegCut P)), v.1 (s.fold RegCut.inf ⊤ pick) = true →
-        ∀ a ∈ s, v.1 a = u.1 a := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => intro _ _ h; exact False.elim (Finset.notMem_empty _ h)
-      | @insert c s hc ih =>
-        intro hval a ha
-        rw [Finset.fold_insert hc, v.2.2.2.1] at hval
-        have ⟨hvc, hvs⟩ := Bool.and_eq_true _ _ |>.mp hval
-        rcases Finset.mem_insert.mp ha with rfl | has
-        · simp only [pick] at hvc
-          cases hu : u.1 a
-          · simp only [hu, Bool.false_eq_true, ↓reduceIte, v.2.2.2.2, Bool.not_eq_true'] at hvc
-            exact hvc
-          · simp only [hu, ↓reduceIte] at hvc
-            exact hvc
-        · exact ih hvs a has
-    exact hfold I hvb
+  have hvb : v.toHom b = true :=
+    (stoneRepIso (RegCut P)).monotone (RegCut.embed_le_of_mem hp) hv
   apply ht_sub
   intro a ha
-  rw [hv_all a ha]
+  have hvp : v.toHom (pick a) = true := by
+    have hle : v.toHom b ≤ v.toHom (pick a) := OrderHomClass.mono v.toHom (Finset.inf_le ha)
+    rw [hvb] at hle
+    exact top_le_iff.mp hle
+  have hvu : v.toHom a = u.toHom a := by
+    simp only [pick] at hvp
+    cases hu : u.toHom a
+    · simp only [hu, Bool.false_eq_true, ↓reduceIte, map_compl'] at hvp
+      simpa using hvp
+    · simp only [hu, ↓reduceIte] at hvp
+      exact hvp
+  change v.toHom a ∈ t a
+  rw [hvu]
   exact (ht_mem a ha).2
 
-/-- If `P` is ccc, then `StoneReg P` is a ccc topological space. -/
-lemma isCCCTopSpace (hCCC : IsCCC P) : IsCCCTopSpace (StoneReg P) := by
+open TruthMines.Core.Order.PriestleyStoneDuality in
+/-- If `P` is ccc, then `StoneSpec (RegCut P)` is a ccc topological space. -/
+lemma isCCCTopSpace_stoneSpec_regCut (hCCC : IsCCC P) :
+    IsCCCTopSpace (StoneSpec (RegCut P)) := by
   intro 𝒰 hopen hdisj
-  choose f hf using fun U : 𝒰 => exists_clopen_embed_subset (hopen U.1 U.2).1 (hopen U.1 U.2).2
+  choose f hf using fun U : 𝒰 =>
+    exists_stoneRepIso_embed_subset (hopen U.1 U.2).1 (hopen U.1 U.2).2
   have hrange_anti : IsForcingAntichain (Set.range f) := by
     rintro _ ⟨U, rfl⟩ _ ⟨V, rfl⟩ hne hc
     have hUV : U.1 ≠ V.1 := fun h => hne (congrArg f (Subtype.ext h))
-    have hinf_ne : RegCut.inf (RegCut.embed (f U)) (RegCut.embed (f V)) ≠ ⊥ :=
+    have hinf_ne : RegCut.embed (f U) ⊓ RegCut.embed (f V) ≠ ⊥ :=
       fun heq => RegCut.inf_embed_eq_bot_iff.mp heq hc
-    obtain ⟨w, hw⟩ := nonempty_clopen_of_ne_bot hinf_ne
-    rw [clopen_inf] at hw
+    obtain ⟨w, hw⟩ := nonempty_stoneRepIso_of_ne_bot hinf_ne
+    rw [map_inf] at hw
     exact Set.disjoint_left.mp (hdisj U.2 V.2 hUV) (hf U hw.1) (hf V hw.2)
   have hfinj : Function.Injective f := by
     intro U V heq
     by_contra hne
     have hUV : U.1 ≠ V.1 := fun h => hne (Subtype.ext h)
-    obtain ⟨w, hw⟩ := nonempty_clopen_of_ne_bot (RegCut.embed_ne_bot (f U))
+    obtain ⟨w, hw⟩ := nonempty_stoneRepIso_of_ne_bot (RegCut.embed_ne_bot (f U))
     exact Set.disjoint_left.mp (hdisj U.2 V.2 hUV) (hf U hw) (hf V (heq ▸ hw))
   have hcount : (Set.range f).Countable := hCCC _ hrange_anti
   have : Countable (Set.range f) := hcount.to_subtype
@@ -721,15 +556,16 @@ lemma isCCCTopSpace (hCCC : IsCCC P) : IsCCCTopSpace (StoneReg P) := by
     (fun U V h => hfinj (congrArg Subtype.val h))
   exact Set.countable_coe_iff.mp ‹Countable 𝒰›
 
-lemma nonempty [Nonempty P] : Nonempty (StoneReg P) := by
+open TruthMines.Core.Order.PriestleyStoneDuality in
+/-- If `P` is nonempty, then `StoneSpec (RegCut P)` is nonempty. -/
+lemma nonempty_stoneSpec_regCut [Nonempty P] : Nonempty (StoneSpec (RegCut P)) := by
   obtain ⟨p⟩ := ‹Nonempty P›
-  obtain ⟨u, -⟩ := nonempty_clopen_of_ne_bot (RegCut.embed_ne_bot p)
+  obtain ⟨u, -⟩ := nonempty_stoneRepIso_of_ne_bot (RegCut.embed_ne_bot p)
   exact ⟨u⟩
-
-end StoneReg
 
 end StoneOfRegCuts
 
+open TruthMines.Core.Order.PriestleyStoneDuality in
 /-- **Topological / Baire-category characterization of Martin's Axiom** (Kunen Ch. II, Thm. 2.13;
 Fremlin): `MA(κ)` holds iff no nonempty compact Hausdorff ccc topological space (in the same
 universe) is a union of at most `κ` nowhere dense sets. -/
@@ -773,30 +609,31 @@ theorem martinAxiom_iff_compact_t2_ccc {κ : Cardinal.{u}} :
       · exact fun p => ⟨p, Set.mem_univ p, le_rfl⟩
       · exact h𝒟dense D hD
       · exact hE_dense pq
-    have : CompactSpace (StoneReg P) := StoneReg.compactSpace
-    have : Nonempty (StoneReg P) := StoneReg.nonempty
-    have hStoneCCC : IsCCCTopSpace (StoneReg P) := StoneReg.isCCCTopSpace hPccc
-    let openOf : Set P → Set (StoneReg P) := fun D =>
-      ⋃ p ∈ D, StoneReg.clopen (RegCut.embed p)
-    let nwdOf : Set P → Set (StoneReg P) := fun D => (openOf D)ᶜ
+    have : Nonempty (StoneSpec (RegCut P)) := nonempty_stoneSpec_regCut
+    have hStoneCCC : IsCCCTopSpace (StoneSpec (RegCut P)) :=
+      isCCCTopSpace_stoneSpec_regCut hPccc
+    let openOf : Set P → Set (StoneSpec (RegCut P)) := fun D =>
+      ⋃ p ∈ D, (stoneRepIso (RegCut P) (RegCut.embed p) : Set (StoneSpec (RegCut P)))
+    let nwdOf : Set P → Set (StoneSpec (RegCut P)) := fun D => (openOf D)ᶜ
     have hnwd : ∀ D ∈ 𝒟', IsNowhereDense (nwdOf D) := by
       intro D hD
       refine (isClosed_compl_and_isNowhereDense_compl.mpr ⟨?_, ?_⟩).2
-      · exact isOpen_biUnion fun p _ => StoneReg.isOpen_clopen (RegCut.embed p)
+      · exact isOpen_biUnion fun p _ =>
+          (stoneRepIso (RegCut P) (RegCut.embed p)).isClopen.isOpen
       · rw [dense_iff_inter_open]
         intro U hUopen hUne
-        obtain ⟨p, hpU⟩ := StoneReg.exists_clopen_embed_subset hUopen hUne
+        obtain ⟨p, hpU⟩ := exists_stoneRepIso_embed_subset hUopen hUne
         obtain ⟨q, hqD, hqp⟩ := h𝒟'_dense D hD p
-        obtain ⟨w, hw⟩ := StoneReg.nonempty_clopen_of_ne_bot (RegCut.embed_ne_bot q)
-        exact ⟨w, hpU (StoneReg.clopen_mono (RegCut.embed_mono hqp) hw),
+        obtain ⟨w, hw⟩ := nonempty_stoneRepIso_of_ne_bot (RegCut.embed_ne_bot q)
+        exact ⟨w, hpU ((stoneRepIso (RegCut P)).monotone (RegCut.embed_mono hqp) hw),
           Set.mem_biUnion hqD hw⟩
-    let ℱ : Set (Set (StoneReg P)) := nwdOf '' 𝒟'
+    let ℱ : Set (Set (StoneSpec (RegCut P))) := nwdOf '' 𝒟'
     have hℱ_card : #ℱ ≤ κ := (Cardinal.mk_image_le).trans h𝒟'_card
     have hℱ_nwd : ∀ N ∈ ℱ, IsNowhereDense N := by
       rintro _ ⟨D, hD, rfl⟩
       exact hnwd D hD
     have hne_univ : ⋃₀ ℱ ≠ Set.univ := hTop hStoneCCC ℱ hℱ_card hℱ_nwd
-    have hex_u : ∃ u : StoneReg P, u ∉ ⋃₀ ℱ := by
+    have hex_u : ∃ u : StoneSpec (RegCut P), u ∉ ⋃₀ ℱ := by
       by_contra hall
       push Not at hall
       exact hne_univ (Set.eq_univ_of_forall hall)
@@ -805,7 +642,7 @@ theorem martinAxiom_iff_compact_t2_ccc {κ : Cardinal.{u}} :
       intro D hD
       by_contra hnot
       exact hu (Set.mem_sUnion.mpr ⟨nwdOf D, ⟨D, hD, rfl⟩, hnot⟩)
-    let S : Set P := { p : P | u.1 (RegCut.embed p) = true }
+    let S : Set P := { p : P | u.toHom (RegCut.embed p) = true }
     have hS_pfilter : Order.IsPFilter S := by
       refine Order.IsPFilter.of_def ?_ ?_ ?_
       · obtain ⟨p, -, hp⟩ := Set.mem_iUnion₂.mp (hu_open Set.univ (Set.mem_insert _ _))
@@ -815,11 +652,11 @@ theorem martinAxiom_iff_compact_t2_ccc {κ : Cardinal.{u}} :
           Set.mem_iUnion₂.mp (hu_open (E (p, q)) (Set.mem_insert_of_mem _ (Or.inr ⟨(p, q), rfl⟩)))
         have hcompat : ∀ a ∈ S, ∀ b ∈ S, Compatible a b := by
           intro a ha b hb
-          have hinf_true : u.1 (RegCut.inf (RegCut.embed a) (RegCut.embed b)) = true := by
-            rw [u.2.2.2.1, ha, hb]; rfl
-          have hinf_ne : RegCut.inf (RegCut.embed a) (RegCut.embed b) ≠ ⊥ := by
+          have hinf_true : u.toHom (RegCut.embed a ⊓ RegCut.embed b) = true := by
+            rw [map_inf, ha, hb]; rfl
+          have hinf_ne : RegCut.embed a ⊓ RegCut.embed b ≠ ⊥ := by
             intro hbot
-            rw [hbot, u.2.1] at hinf_true
+            rw [hbot, map_bot] at hinf_true
             cases hinf_true
           by_contra hinc
           exact hinf_ne (RegCut.inf_embed_eq_bot_iff.mpr hinc)
@@ -828,7 +665,7 @@ theorem martinAxiom_iff_compact_t2_ccc {κ : Cardinal.{u}} :
         · exact False.elim (hincp (hcompat r hru p hp))
         · exact False.elim (hincq (hcompat r hru q hq))
       · intro x y hxy hx
-        exact StoneReg.clopen_mono (RegCut.embed_mono hxy) hx
+        exact (stoneRepIso (RegCut P)).monotone (RegCut.embed_mono hxy) hx
     refine ⟨hS_pfilter.toPFilter, ?_⟩
     intro D hD
     obtain ⟨p, hpD, hpu⟩ :=

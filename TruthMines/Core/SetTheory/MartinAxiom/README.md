@@ -23,7 +23,7 @@ The package is organized into three modules:
    `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_secondCountable`), the topological / Baire-category
    characterization of `MA(κ)` (`martinAxiom_iff_compact_t2_ccc`: `MA(κ)` holds iff no nonempty
    compact Hausdorff ccc space is a union of `≤ κ` nowhere dense sets, via the Stone space
-   `StoneReg P` of regular cuts `RegCut P`), Baire-category additivity in second-countable spaces
+   `StoneSpec (RegCut P)` of the Boolean algebra `RegCut P` of regular cuts), Baire-category additivity in second-countable spaces
    and second-countable Baire spaces (`isMeagre_sUnion_of_isNowhereDense_of_secondCountable`,
    `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`, plus
    `dense_compl_sUnion_of_isMeagre_of_compact_t2`), and measure-zero union additivity for
@@ -50,8 +50,12 @@ duplicating existing infrastructure or declaring global orphan instances:
   `IsAntichain` for forcing antichains (`IsForcingAntichain A := IsAntichain Compatible A`) and
   tree antichains, `IsChain` for tree chains, `IsCofinal` on `Pᵒᵈ` for dense sets,
   `Order.idealOfCofinals` for `rasiowa_sikorski_mem` and `martinAxiom_aleph0`,
-  `Order.Ideal.IsProper.exists_le_maximal` for nonemptiness of clopen sets in `StoneReg P`,
   and `Antisymmetrization` to lift `MA(κ)` from partial orders to arbitrary ccc preorders.
+- **Stone duality** (`TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality`): directly
+  imports pure-MIT `StoneSpec`, `stoneRepIso` (with its `CompactSpace` and `T2Space`
+  instances), and `PriestleySpec.isInducing_toFun` to realize the Stone space of the Boolean
+  algebra `RegCut P` of regular cuts in `martinAxiom_iff_compact_t2_ccc` without duplicating
+  Stone-space constructions.
 - **Δ-System Lemma** (`TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`): directly
   imports pure-MIT `delta_system_lemma_uncountable` to establish Knaster's property and the ccc
   for `FinSuppProd` and `FinPartialFun`.
@@ -82,7 +86,7 @@ set-theoretic trees, Aronszajn/Suslin trees, and Suslin's Hypothesis from `MA(�
 | Module | Main declarations | Standard references |
 |---|---|---|
 | `ForcingPosetAndMA.lean` | `Compatible`, `Incompatible`, `IsForcingAntichain`, `IsCCC`, `IsDense`, `IsGeneric`, `rasiowa_sikorski_mem`, `rasiowa_sikorski`, `MartinAxiom`, `martinAxiom_aleph0`, `martinAxiom_mono`, `MartinAxiom.exists_generic_mem`, `MartinAxiom.exists_generic_preorder_mem`, `exists_ccc_subposet_card_le`, `martinAxiom_iff_card_le`, `FinPartialFun`, `not_martinAxiom_continuum`, `MartinAxiom.lt_continuum`, `IsLinked`, `IsCentered`, `IsSigmaLinked`, `IsSigmaCentered`, `IsKnaster`, `IsKnaster.prod`, `isKnaster_pi_finset`, `FinSuppProd`, `isKnaster_finSuppProd`, `isCCC_finSuppProd`, `isKnaster_finPartialFun`, `isCCC_finPartialFun` | Kunen, Ch. II, §§1–2 (Lemmas 1.7, 2.5; Thm. 2.2); Jech, Ch. 16 |
-| `BaireAndMeasure.lean` | `IsCCCTopSpace`, `NonemptyOpen`, `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_secondCountable`, `dense_compl_sUnion_of_isNowhereDense_of_compact_t2`, `sUnion_ne_univ_of_isNowhereDense_of_compact_t2`, `dense_compl_sUnion_of_isMeagre_of_compact_t2`, `forcingPerp`, `RegCut`, `StoneReg`, `martinAxiom_iff_compact_t2_ccc`, `isMeagre_sUnion_of_isNowhereDense_of_secondCountable`, `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`, `OpenMeasureLT`, `isCCC_openMeasureLT`, `measure_sUnion_eq_zero_of_outerRegular`, `volume_sUnion_eq_zero_real` | Kunen, Ch. II, Thms. 2.13, 2.21, 2.22; Fremlin, §§11–13, 41; Jech, Ch. 16, Thm. 16.20 |
+| `BaireAndMeasure.lean` | `IsCCCTopSpace`, `NonemptyOpen`, `isCCC_nonemptyOpen_iff`, `isCCCTopSpace_of_secondCountable`, `dense_compl_sUnion_of_isNowhereDense_of_compact_t2`, `sUnion_ne_univ_of_isNowhereDense_of_compact_t2`, `dense_compl_sUnion_of_isMeagre_of_compact_t2`, `forcingPerp`, `RegCut`, `isCCCTopSpace_stoneSpec_regCut`, `nonempty_stoneSpec_regCut`, `martinAxiom_iff_compact_t2_ccc`, `isMeagre_sUnion_of_isNowhereDense_of_secondCountable`, `isMeagre_sUnion_of_secondCountable`, `dense_compl_sUnion_of_isMeagre_of_baire`, `OpenMeasureLT`, `isCCC_openMeasureLT`, `measure_sUnion_eq_zero_of_outerRegular`, `volume_sUnion_eq_zero_real` | Kunen, Ch. II, Thms. 2.13, 2.21, 2.22; Fremlin, §§11–13, 41; Jech, Ch. 16, Thm. 16.20 |
 | `SuslinAndCombinatorics.lean` | `IsAlmostDisjoint`, `exists_almostDisjoint_continuum`, `almostDisjoint_coding`, `cardinal_pow_eq_continuum`, `IsTree`, `treeHeight`, `treeLevel`, `treeHeight_strictMono`, `isAntichain_treeLevel`, `exists_lt_treeHeight_eq`, `IsOmegaOneTree`, `IsAronszajnTree`, `IsSuslinTree`, `isSuslinTree_iff_uncountable`, `isForcingAntichain_orderDual_iff_of_isTree`, `isCCC_orderDual_iff_of_isTree`, `no_suslinTree_of_martinAxiom_aleph_one` | Martin–Solovay (1970); Kunen, Ch. II, Thms. 2.15, 2.17 & §5 (Defs. 5.5, 5.10); Jech, Ch. 9 & Ch. 16, Thm. 16.20 |
 
 ## References
@@ -101,4 +105,5 @@ set-theoretic trees, Aronszajn/Suslin trees, and Suslin's Hypothesis from `MA(�
 
 All Lean files in this directory carry `/- SPDX-License-Identifier: MIT -/` and are pure MIT files
 with zero Apache-2.0 `TruthMines/Core/` imports: all external imports are standard Mathlib
-modules or pure-MIT `TruthMines/Core/` modules (`TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`).
+modules or pure-MIT `TruthMines/Core/` modules (`TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`
+and `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality`).
