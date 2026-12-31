@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.BlackRingRigidity.RingChartDensity
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
@@ -115,7 +116,7 @@ theorem reference_spatial_posDef_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x :
     rw [spatialJac_det hx.1 (u1_pos_of_slit hx).ne' (u2_pos_of_slit hx).ne']
     exact neg_ne_zero.mpr (pow_ne_zero _ (div_ne_zero (by norm_num) (show 0<sigma0 x from hx.1).ne'))
   simpa using hP.conjTranspose_mul_mul_same (B := spatialJac x)
-    (Matrix.mulVec_injective_of_isUnit (Matrix.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hd)))
+    (Matrix.mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det (spatialJac x)).mpr (isUnit_iff_ne_zero.mpr hd)))
 
 theorem spatial_det_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈slit ν) :
     (spatialRestrict (reference ν x)).det =
@@ -136,7 +137,6 @@ theorem spatial_det_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x�
   rw [F_raw,ringXi_eta_diff]
   field_simp [hσ.ne',(sub_pos.mpr hν1).ne',hG,show (1+ν^2)≠0 by positivity,
     show ringEta x-1≠0 by linarith]
-  ring
 
 /-- Extension of a scalar equality from the actual dense slit. -/
 theorem extend_slit_eq {ν : ℝ} (hν : 0<ν) {f g : E → ℝ}
@@ -220,7 +220,7 @@ theorem reference_spatial_posDef {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (
       intro j hj
       exact (contDiffOn_reference hν hν1 i.succ j.succ).continuousOn.mul continuousOn_const
     have hd := ringRegular_closure_slit hν hx
-    letI : NeBot (𝓝[slit ν] x) := mem_closure_iff_nhdsWithin_neBot.mp hd
+    let : NeBot (𝓝[slit ν] x) := mem_closure_iff_nhdsWithin_neBot.mp hd
     have hp : ∀ᶠ y in 𝓝[slit ν] x, (0:ℝ)≤f y := by
       filter_upwards [self_mem_nhdsWithin] with y hy
       exact (reference_spatial_posDef_slit hν hν1 hy).posSemidef.dotProduct_mulVec_nonneg v

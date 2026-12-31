@@ -224,7 +224,7 @@ private theorem inverseFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x
   all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
     h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff,hx1,hx2] <;> try ring
-  all_goals ring_nf
+  all_goals try ring_nf
   all_goals rw [show -1-ν*x 1*2-ν^2= -(1+ν*x 1*2+ν^2) by ring,inv_neg]
   all_goals ring
 
