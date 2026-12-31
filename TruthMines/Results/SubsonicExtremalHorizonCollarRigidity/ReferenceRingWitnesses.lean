@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceRingCalibration
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.ReferenceRingVacuum
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.MPHorizonSpecializationTwist
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -24,19 +25,19 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 lemma ringKFlow_zero (q : E4) : mpPairRot 0 0 q=q := by
   ext i
-  fin_cases i <;> simp [mpPairRot,mpRotVec,proj4,embed4]
+  fin_cases i <;> simp [mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4]
 
 lemma ringKFlow_deriv (q : E4) :
     HasDerivAt (fun t : ℝ=>mpPairRot t 0 q) (ringCalK q) 0 := by
   apply hasDerivAt_pi.2
   intro i
   fin_cases i
-  · simpa [mpPairRot,mpRotVec,proj4,embed4,ringCalK,mpJ1] using
+  · simpa [mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,ringCalK,mpJ1] using
       ((Real.hasDerivAt_cos 0).mul_const (q 0)).fun_sub ((Real.hasDerivAt_sin 0).mul_const (q 1))
-  · simpa [mpPairRot,mpRotVec,proj4,embed4,ringCalK,mpJ1] using
+  · simpa [mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,ringCalK,mpJ1] using
       ((Real.hasDerivAt_sin 0).mul_const (q 0)).fun_add ((Real.hasDerivAt_cos 0).mul_const (q 1))
-  · simpa [mpPairRot,mpRotVec,proj4,embed4,ringCalK,mpJ1] using hasDerivAt_const (0:ℝ) (q 2)
-  · simpa [mpPairRot,mpRotVec,proj4,embed4,ringCalK,mpJ1] using hasDerivAt_const (0:ℝ) (q 3)
+  · simpa [mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,ringCalK,mpJ1] using hasDerivAt_const (0:ℝ) (q 2)
+  · simpa [mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,ringCalK,mpJ1] using hasDerivAt_const (0:ℝ) (q 3)
 
 lemma ringCalK_killing {free : Bool} (b ell : ℝ) {q : E4}
     (hq : q∈(ringShell free).crossSection) (u w : E4) :
@@ -62,17 +63,18 @@ lemma ringCalK_killing {free : Bool} (b ell : ℝ) {q : E4}
 lemma ringReference_section_positive {free : Bool} {b ell : ℝ} (he : ell≠0) {q w : E4}
     (hq : q∈(ringShell free).crossSection) (hw : dot4 ((ringShell free).gradR q) w=0) (hn : w≠0) :
     0<sectionForm (referenceTwistedNHEKRing b ell) q w w := by
-  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using hq.1
+  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using (show q∈ringShellDomain from hq.1)
   have ht : mpCov (ringDR (embed4 0 q)) (embed4 0 w)=0 := by
     rw [← ringShell_tangent_cov free hx,proj4_embed4];exact hw
-  exact referenceRing_section_pos he hx rfl ht (fun h=>hn (by simpa using congrArg proj4 h))
+  exact referenceRing_section_pos he hx rfl ht (fun h=>hn (by have he := congrArg proj4 h; rw [proj4_embed4] at he; exact he.trans rfl))
 
 lemma ringZ_tangent {q : E4} (hq : q∈(ringShell true).crossSection) :
     dot4 ((ringShell true).gradR q) (mpJ2 q)=0 := by
-  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using hq.1
+  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using (show q∈ringShellDomain from hq.1)
   rw [← proj4_embed4 0 q,ringShell_tangent_cov true hx,proj4_embed4,
     ringDR_cov_split,ringDP_cov]
-  simp [mpJ2,embed4]
+  change ringN (embed4 0 q) 0*0+ringN (embed4 0 q) 1*0+
+    ringN (embed4 0 q) 2*((q 2*(-q 3)+q 3*q 2)/ringP (embed4 0 q))=0
   ring
 
 lemma ringZ_DN {q : E4} (hq : q∈(ringShell true).crossSection) :
@@ -80,7 +82,7 @@ lemma ringZ_DN {q : E4} (hq : q∈(ringShell true).crossSection) :
     mpCov (ringDN2 (embed4 0 q)) (embed4 0 (mpJ2 q))=0 ∧
     mpCov (ringDN3 (embed4 0 q)) (embed4 0 (mpJ2 q))=0 ∧
     mpCov (ringDPsi (embed4 0 q)) (embed4 0 (mpJ2 q))=1 := by
-  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using hq.1
+  have hx : embed4 0 q∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using (show q∈ringShellDomain from hq.1)
   have ht : mpCov (ringDR (embed4 0 q)) (embed4 0 (mpJ2 q))=0 := by
     rw [← ringShell_tangent_cov true hx,proj4_embed4];exact ringZ_tangent hq
   have hp := ringP_pos hx
@@ -89,15 +91,18 @@ lemma ringZ_DN {q : E4} (hq : q∈(ringShell true).crossSection) :
     change ringP (embed4 0 q)^2=q 2^2+q 3^2 at h
     rw [← h];exact pow_ne_zero _ hp.ne'
   rw [ringDN1_cov,ringDN2_cov,ringDN3_cov,ht,ringDP_cov,ringDPsi_cov]
-  simp only [mpJ2,embed4_succ_coord,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,
-    Fin.isValue,mul_zero,sub_zero,zero_div]
+  simp only [mul_zero,sub_zero]
   constructor
-  · rfl
+  · change (0:ℝ)/ringR (embed4 0 q)=0
+    exact zero_div _
   constructor
-  · rfl
+  · change (0:ℝ)/ringR (embed4 0 q)=0
+    exact zero_div _
   constructor
-  · ring
-  · field_simp [hp2];ring
+  · change ((q 2*(-q 3)+q 3*q 2)/ringP (embed4 0 q))/ringR (embed4 0 q)=0
+    ring
+  · change (q 2*q 2-q 3*(-q 3))/(q 2^2+q 3^2)=1
+    field_simp [hp2];ring
 
 lemma ringFree_gram {q : E4} (hq : q∈(ringShell true).crossSection) :
     let γ := sectionForm (referenceTwistedNHEKRing 2 1) q
@@ -129,7 +134,7 @@ lemma ringFree_margin {q : E4} (hq : q∈(ringShell true).crossSection) :
   dsimp only
   let x := embed4 0 q
   let s := ringSinSq x
-  have hx : x∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using hq.1
+  have hx : x∈ringFullDomain := by change proj4 (embed4 0 q)∈ringShellDomain;simpa using (show q∈ringShellDomain from hq.1)
   have hs : 0≤s := by unfold s ringSinSq; positivity
   have hn := ringN_sq hx
   change s+ringN x 2^2=1 at hn
@@ -172,8 +177,9 @@ lemma ringFree_subsonic {q w : E4} (hq : q∈(ringShell true).crossSection)
   have hsmul (c : ℝ) (u w : E4) : γ (c • u) w=c*γ u w := sectionForm_smul_left _ _ _ _ _
   let c := (2*A)/(4*A+1)
   let W := k-c • Z
-  have hWZ : γ W Z=0 := by unfold W c;rw [hsub,hsmul,hkZ,hZZ];field_simp [hZpos.ne']
-  have hWw : γ W w=γ k w := by unfold W;rw [hsub,hsmul,hZw];ring
+  have hWZ : γ W Z=0 := by unfold W c;rw [hsub,hsmul,hkZ,hZZ];field_simp [hZpos.ne'];ring
+  have hZw' : γ Z w=0 := hZw
+  have hWw : γ W w=γ k w := by unfold W;rw [hsub,hsmul,hZw'];ring
   have hWW : γ W W=A/(4*A+1) := by
     calc
       γ W W=γ W k-c*γ W Z := by
@@ -216,7 +222,7 @@ theorem referenceRing_subsonic_of_margin (free : Bool) (b ell Ω δ : ℝ)
   section_spacelike x hx w ht hn := by
     have hx' : x∈ringFullDomain := hx.1
     rw [ringShell_tangent_cov free hx'] at ht
-    exact referenceRing_section_pos he hx' rfl ht (fun h=>hn (by simpa using congrArg proj4 h))
+    exact referenceRing_section_pos he hx' rfl ht (fun h=>hn (by have he := congrArg proj4 h; rw [proj4_embed4] at he; exact he.trans rfl))
   stationary_isometry s x _ u v := referenceRing_stationary free b ell Ω s x u v
   vacuum x hx i j := referenceRing_vacuum b he hx.1 i j
   gaussian_null x hx w := by rw [← ringDR_eq free hx.1];exact referenceRing_gaussian_null b ell hx.1 w

@@ -16,8 +16,8 @@ explicit input to the internal bridge. The reference metric itself
 satisfies that calibration by its actual radial second derivative.
 -/
 @[expose] public noncomputable section
-open Set Matrix Finset TruthMines.Core.Geometry.Lorentzian
-open scoped ContDiff
+open Set Matrix Finset Filter TruthMines.Core.Geometry.Lorentzian
+open scoped ContDiff Topology
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 lemma mpCollar_rho_pos {r₀ : ℝ} (hr : r₀<1) {x : E} (hx : x∈mpCollar r₀) :
@@ -74,7 +74,7 @@ lemma mpExtremal_sectionMatch {a b Ω r₀ : ℝ} {g : MetricField}
   intro q hq u w hu hw
   let S := mpShell r₀ hg.rad_pos hg.rad_lt_one
   have hq0 : rho4 (embed4 0 q)=1 := by rw [mpRho_embed,mpSection_rho hq]
-  have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using hq.1
+  have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using (show q∈mpShellDomain r₀ from hq.1)
   have hu' := mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hproj u
   have hw' := mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hproj w
   rw [proj4_embed4] at hu' hw'
@@ -90,7 +90,7 @@ lemma mpExtremal_twistMatch {a b Ω r₀ : ℝ} {g : MetricField}
       (mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv
         (fun y=>form (referenceMP a b y) (e 0) (embed4 0 w)) (embed4 0 q) := by
   intro q hq w hw
-  have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using hq.1
+  have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using (show q∈mpShellDomain r₀ from hq.1)
   have hq0 : rho4 (embed4 0 q)=1 := by rw [mpRho_embed,mpSection_rho hq]
   have htw := mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hproj w
   rw [proj4_embed4] at htw
@@ -106,7 +106,7 @@ lemma mpShell_twist_ref {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {
       (sectionForm (referenceMP a b) q (mpCalK a b q) w-∑ i : I4,w i*D4 i (mpCalGamma a b) q)/
         mpCalGamma a b q := by
   have hx : rho4 (embed4 0 q)=1 := by rw [mpRho_embed,mpSection_rho hq]
-  have hp : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using hq.1
+  have hp : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using (show q∈mpShellDomain r₀ from hq.1)
   rw [mpShell_radialDeriv h₀ h₁ hp,mpReference_radial0w ha hb hx rfl,
     mpCov_H_difference,mpCalKFlat_eq ha hb hq hw,mpCalGamma_deriv h₁ hq.1]
   rfl
@@ -117,13 +117,14 @@ lemma mpShell_radial_radial_eq {r₀ : ℝ} (h₀ : 0<r₀) (h₁ : r₀<1)
       mpRadialDeriv (mpRadialDeriv f) x := by
   rw [mpShell_radialDeriv h₀ h₁ hx.1]
   have he : (mpShell r₀ h₀ h₁).radialDeriv f=ᶠ[𝓝 x] mpRadialDeriv f := by
-    filter_upwards [(collar_isOpen _ _).mem_nhds hx] with y hy
+    filter_upwards [((mpShell r₀ h₀ h₁).collar_isOpen r₀).mem_nhds hx] with y hy
     exact mpShell_radialDeriv h₀ h₁ hy.1 f
   unfold mpRadialDeriv
   apply Finset.sum_congr rfl
   intro i _
   rw [show D i ((mpShell r₀ h₀ h₁).radialDeriv f) x=D i (mpRadialDeriv f) x from
     Coordinate.partialAlong_congr_nhds e he i]
+  rfl
 
 lemma mpShell_lapse_ref {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {h₁ : r₀<1}
     {q : E4} (hq : q∈(mpShell r₀ h₀ h₁).crossSection) :
@@ -132,7 +133,7 @@ lemma mpShell_lapse_ref {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {
       (sectionForm (referenceMP a b) q (mpCalK a b q) (mpCalK a b q)-mpCalGamma a b q)/
         (mpCalGamma a b q)^2 := by
   have hm : embed4 0 q∈(mpShell r₀ h₀ h₁).collar r₀ :=
-    ⟨by simpa using hq.1,by simpa [hq.2] using h₀⟩
+    ⟨by rw [proj4_embed4];exact hq.1,by simpa [hq.2] using h₀⟩
   have hx : 0<rho4 (embed4 0 q) := by rw [mpRho_embed,mpSection_rho hq];norm_num
   rw [mpShell_radial_radial_eq h₀ h₁ hm,mpReference_radial_radial00 ha hb hx,
     mpCalKK_eq ha hb hq]
@@ -178,7 +179,7 @@ theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
     apply hg.section_spacelike x (hc ▸ hx) (embed4 0 w) rfl
     · exact (mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hx.1 w).symm ▸ ht
     · intro he
-      exact hn (by simpa using congrArg proj4 he)
+      exact hn (by have h := congrArg proj4 he;rw [proj4_embed4] at h;exact h.trans rfl)
   · intro s x hx u v
     rw [mpShell_stationary hg.rad_pos hg.rad_lt_one Ω s]
     exact hg.stationary_isometry s x (hc ▸ hx) u v

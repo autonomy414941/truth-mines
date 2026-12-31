@@ -91,7 +91,6 @@ lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀
     change γ (J+L) (J+L)=_
     rw [hadd,hsym J (J+L),hsym L (J+L),hadd,hadd,hsym L J]
     ring
-  have hDen : 0<γ J J+2*γ J L+γ L L := by rw [← hZsum];exact hZZpos
   have hWW : γ W W=(γ J J*γ L L-(γ J L)^2)/γ Z Z := by
     have h1 : γ W W=γ J J-c*γ J Z := by
       calc
@@ -99,11 +98,12 @@ lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀
           change γ (J-c • Z) W=_
           rw [hsub,hsmul,hsym J W,hsym Z W]
         _ = γ J J-c*γ J Z := by rw [hWZ,mul_zero,sub_zero];unfold W;rw [hsub,hsmul,hsym Z J]
+    apply (eq_div_iff hZZpos.ne').2
     rw [h1]
     unfold c
-    rw [hJZ,hZsum]
-    field_simp [hDen.ne']
-    ring
+    calc
+      _ = γ J J*γ Z Z-γ J Z*((γ J Z/γ Z Z)*γ Z Z) := by ring
+      _ = _ := by rw [div_mul_cancel₀ _ hZZpos.ne',hJZ,hZsum];ring
   have htJ : dot4 ((mpShell r₀ h₀ h₁).gradR q) J=0 := mpJ1_tangent hq
   have htL : dot4 ((mpShell r₀ h₀ h₁).gradR q) L=0 := mpJ2_tangent hq
   have htW : dot4 ((mpShell r₀ h₀ h₁).gradR q) W=0 := by
