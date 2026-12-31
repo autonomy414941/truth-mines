@@ -1227,7 +1227,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    optimized Hermite parameters `(t, l) = (8/5, 47/100)`, tightening `beta = 0.653` to `alpha_2 < 0.05584` and extending the standalone
    arbitrary-rank certified all-sector `0++` mass-gap baseline strictly upward to `beta <= 327/500 = 0.6540` (`alpha_2 < 0.05849`) and
    `beta <= 6561/10000 = 0.6561` (`alpha_2 < 0.06392`); and bracketing the exact Hashimoto-Ihara zero-momentum pole `5*r(beta_*) = 1`
-   inside `beta_* in (758/1000, 759/1000) < 77/100` (`Foil S106-A3b`).
+   inside `beta_* in (758/1000, 759/1000) < 77/100` (`Foil S106-A3b`; note `J` denotes the squared ratio `J^{sq} = Tr(T^2)/a^2 - 1 = (J^{norm})^2`, disambiguated in Claim 128).
 117. **`su2-cell3-slb-localized-hole-filling-twist-untwisting-and-sharp-monopole-kkt`**:
    Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-B` & `(LR)`) computing exact `F_2` coboundary ranks
    `(rank d_0, rank d_1, rank d_2) = (15, 17, 7)` on the contractible coarse `4`-cube `[0, 1]^4` (`16` vertices, `32` edges, `24` faces,
@@ -1238,7 +1238,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    sharper than Jordan's `8/9`, while refuting naive Jensen convexity `S = 2` on `[0, pi/2]^6` via `(23 - 12)^2 = 121 < 125`, `Foil S107-A1b`);
    and contrasting the nonlocal global-`SL-B` functional `S_tilde = S + (1/2)*S^2/(S + |Lambda|)` (`3/8` local first-variation shift as
    `|Lambda| -> inf`, `Foil S107-A1c`) against step-`1` cell-disjoint `15`-tree Caccioppoli Hole-Filling contraction
-   `theta_1(8) = 3002/3003 < 1` independent of torus volume and exterior large fields.
+   `theta_1(8) = 3002/3003 < 1` inside a buffered small-field collar domain (see Claim 127 for the `48`-cell connector support and `28` strictly cell-internal zero modes outside buffered collars).
 118. **`su2-cell3-sla-prime-wb4-3op-dim6-regulator-c020-and-holonomy-wrapping`**:
    Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-A'`) proving in exact symbolic polynomial arithmetic over
    `[-1, 1]^3` on compactly supported non-Abelian `su(2)` fields the Bianchi-Weitzenbock identity
@@ -1252,7 +1252,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    contraction) and the `3`-step `2^{-6}*det(I - c*P_X)^{-3/2} < 1` threshold `c_{crit}^{(64)} in (1/5, 11/50)`; and certifying non-flat
    Combes-Thomas strip persistence `a_*^{curved} = 2784/1026991547 > 0` across `|U_e - I| <= 1/1051648` alongside exact rational
    flat-holonomy `49 x 49` `1`-loop determinant wrapping `det H_{49}(0,0,0,pi)/det H_{49}(0,0,0,0) = 1281979248046875/2^{50} > 1` at
-   `S^+ = S_1^{*,+} = 0` (`Foil S107-A2c`), necessitating the `O(1)` local `1`-loop exponent `E_k^sigma(V)`.
+   `S^+ = S_1^{*,+} = 0` (`Foil S107-A2c`), necessitating the `O(1)` local `1`-loop exponent `E_k^sigma(V)` (internal-`24` `P_X` model; upgraded to full-`96`-plaquette `P_{96}` with `Tr(P_{96}) = 4*Tr(P_X)` in Claim 127).
 119. **`su2-cell2-cell3-br-shifted-bessel-collar-landau-kolmogorov-and-6cubed-foil`**:
    Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) applying the zero-Haar-mean shifted
    `6`-staple `S^3` Bessel + Tomboulis reflection-positive continuation collar (`slope < 439` vs `> 1536`, `> 7/2 = 3.50x` sharper and
@@ -1289,7 +1289,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`RT-680`), and certifying over `Q` across all `15` simple Lie dimensions `3..248` up to `E_8` both `1`-step group-scaled
    `c_{safe}(G) = 1/(10*dim G)` (`4*det(I_{24} - c_{safe}*P_X)^{dim G} > 1`, single-step factor `< 1/2`) and `m = 4`-step blocking
    (`P_X/256` at fixed `c = 3/20`, `65536*det^{dim G} > 1`); and establishing hybrid small/large-field `(LF)` cellwise action retention
-   `(1 - c_{safe}(G))*theta_1(8) >= 43529/45045 > 96/100` while preserving the flat-holonomy `1`-loop exponent `E_k^sigma(V)`.
+   `(1 - c_{safe}(G))*theta_1(8) >= 43529/45045 > 96/100` while preserving the flat-holonomy `1`-loop exponent `E_k^sigma(V)` (internal-`24` `P_X` calibration; upgraded to full-`96`-plaquette `c_{safe,96}(G) = 1/(40*dim G)` and `m = 6` blocking across all `15` simple Lie dimensions in Claim 127).
 122. **`su2-cell2-cell3-br-dressed-rayleigh-slab-n2-and-zero-float-0800016`**:
    Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving ground-shift stripping
    `J_0(K) = (B - (a_0 - 1)^2)/a_0^2 <= B` and the `1`-step dressed trial-vacuum Rayleigh-Ritz bound `a_1(K) = <1|K^3|1>/<1|K^2|1> >= a_0(K)`
@@ -1302,7 +1302,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    wrapping `chi = 0` tori giving `480*u(beta)^8`, Ihara-Bloch counts `[0, 1920, 30720, 762240, 19415040]`, `n = 6, 8` orbit moments,
    `alpha_2(4/5) < 56239/10^6`, `3D` Ihara pole in `(8222/10000, 8223/10000)`), combined with the shifted `6`-staple Bessel + Tomboulis RP
    collar at `beta_0 = 4/5` (`slope < 469` vs `> 1536`, `> 16/5 = 3.20x` sharper) to extend the certified zero-float all-sector mass-gap
-   baseline strictly past `0.80` to `beta <= 2000011/2500000 = 0.8000044` (`< 0.05849`) and `beta <= 50001/62500 = 0.800016` (`< 0.06392`).
+   baseline strictly past `0.80` to `beta <= 2000011/2500000 = 0.8000044` (`< 0.05849`) and `beta <= 50001/62500 = 0.800016` (`< 0.06392`; here `J_m` denotes `J_m^{sq} = Tr(K^2)/a_m^2 - 1 = (J_m^{norm})^2`, disambiguated and pushed past the `3D` Ihara `5*u_1 = 1` pole to `0.8418002 / 0.8442006` in Claim 128).
 123. **`su2-cell3-slb-allrank-minuscule-monopole-table-and-2step-true-saddle`**:
    Zero-assert pure-stdlib zero-float rational and algebraic (`Q(sqrt(5))`) certificate for `Cell 3` (`SL-B` & multi-step `(LR)_k`)
    verifying the exact `12`-edge `3`-cube coboundary witness `n_sol = [2, -1, 0, 1, 0, 5, 0, 0, 1, 0, 0, 0]` (`B_mat @ n_sol == [1, 1, 1, 1, 1, -5]`,
@@ -1338,3 +1338,46 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    bare-Wilson all-sector mass-gap baseline from `0.8000` to `beta <= 401/500 = 0.8020` (`alpha_2 < 5813/100000 < 0.05849`, extended via shifted
    Bessel collar `< 470` to `beta <= 10025009/12500000 = 0.80200072`) and `beta <= 502/625 = 0.8032` (`alpha_2 < 6377/100000 < 0.06392`, extended
    via shifted Bessel collar `< 470` to `beta <= 8032003/10000000 = 0.8032003`).
+126. **`su2-cell3-slb-action24-core-cusp-1loop-zeromodes-and-g2-geodesic-saddle`**:
+   Zero-assert pure-stdlib zero-float rational and algebraic (`H(Q)`, `H(Q[eps]/(eps^2))`, `Q(sqrt(3))`) certificate for `Cell 3`
+   (`SL-B` & buffered `(LR)_k`) verifying on `4^4 -> 2^4` and `8^4 -> 4^4` over `H(Q)` (for both center-valued `u_mu = 1` and
+   non-commuting Pythagorean `u_mu in SU(2)(Q)`) that the antipodal star core `Q` (`U(0, e_mu) = u_mu`, `U(-e_mu, e_mu) = -u_mu^dag`)
+   has `S(Q_f) = S(Q_c) = 24`, `M_c(Q_f) = (1/8)*Q_c` on all `8` core links, `M_c(Q_f) = 1` outside, and `pen(Q_c, M(Q_f)) == 0`
+   across all depths `k` (refuting naive per-scale `e^{-c*beta}` `(LF)` while saturating the running-weight Peierls telescoping bound
+   `beta_0*S(U_0) + kappa*sum beta_j*pen_j >= c_0*[beta_k*S(U_k) + sum (beta_{j-1} - beta_j)*S(U_j)]` with equality at `c_0 = 1`);
+   deriving via exact dual-number differentiation over `H(Q[eps]/(eps^2))` the closed-form `8 x 8` core tangent Jacobian
+   `J_{core} = (15/16)*1_8*1_8^T + (3/4)*I_8 - (1/4)*(sigma_x x I_4)` (`Tr = 27/2`) with exact spectrum `{8^1, 1^4, (1/2)^3}`;
+   resolving `RT-691` (`Foil PASS44-Newton-AntipodalOpenConeTrap`) on `G_2 subset SO(7)` by proving the continuous maximal-torus
+   reciprocal-triangle global saddle `15081032/75746475` strictly exceeds all `7` Fano involution saddles `278/1435`; and certifying
+   exact cut-locus `1`-loop zero-mode counts (`2` on `SO(3)` `RP^2` at `M_c = -(1/3)*I_3`, `H_{vMF} = diag(2/9, 0, 0)`, and `6` on
+   `G_2` `S^6 = G_2/SU(3)` at `M_c = -(1/7)*I_7` via the exact rational idempotent `(49*G^{-1}*H)^2 == 49*G^{-1}*H` of trace `8`
+   around `W_0 in G_2(Q(sqrt(3)))`, `RT-700`), restricting `1`-loop expansion to the buffered small-field collar `||M_c - W_*||_{op} <= 1/2`.
+127. **`su2-cell3-sla-prime-48cell-28zeromodes-full96-regulator-all15g-and-qi-4d-hodge`**:
+   Zero-assert pure-stdlib zero-float rational and `Q(i)` certificate for `Cell 3` (`SL-A'` `(LF)`) auditing and upgrading Claims
+   `117, 118, 121` (`RT-693..702`): proving `(C_1(U)_{0,mu})_{mu=0}^3` touches `48` coarse cells in `{-1, 0, 1}^4` while strictly
+   cell-internal `49 x 49` stiffness `H_{int,24} + 8*C_0^T*C_0` has exact rank `21` and `28` zero modes (enforcing buffered small-field
+   hole domains); proving across the `5` `S_4` Bloch orbits `[1, 4, 6, 4, 1]` on `4^4 -> 2^4` that full-`96`-plaquette conditional
+   covariance `P_{96}` satisfies `Tr(P_{96}) == 4*Tr(P_X) = 254863559/5372850 < 48`, shifting exact `49 x 49` integer-cleared Bareiss
+   `SU(2)` thresholds to `1`-step `(19/1000, 1/50)` and `3`-step `(11/200, 29/500)` (`> 121,481x` blow-up at `c = 1/5`); proving by
+   exact AM-GM that internal-`24` `c_{safe}(G) = 1/(10*dim G)` fails `4*det(I_{96} - c*P_{96})^{dim G} > 1` (`< 35/1000`) across all
+   `15/15` simple Lie dimensions `3..248` (`m = 4` on `E_8` `< 27/100`), and certifying `c_{safe,96}(G) = 1/(40*dim G)` (`> 299/250 > 1`
+   both by universal convex-chord bounds and exact `49 x 49` Bareiss determinants, `m = 6` `> 5/2 > 1`) with upgraded `(LF)` retention
+   `(1 - 1/120)*(3002/3003) = 178619/180180 > 99/100`; and verifying over `Q(i)` the exact zero-error full-`4D` `64 x 64` discrete
+   Hodge-connector factorization (`L_B == R_B` at `e^{i*q_0/4} = (4 + 3*i)/5, q_1 = q_2 = pi, q_3 = 0`) with positive Hermitian
+   Sylvester minors certifying `R_{DF}^{4D}(8, q) <= 1/4`.
+128. **`su2-cell2-cell3-br-cauchy-poincare-crossing-ihara-08418-08442-and-proportional-casimir`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) disambiguating and verifying
+   `(1 + (J_m^{sq})^{L/2})^2 == (1 + (J_m^{norm})^L)^2` (`J_m^{sq} = Tr(K^2)/a_m^2 - 1 = (J_m^{norm})^2`) on the `43`-orbit
+   integer-cleared Gram-positive RP transfer matrix of centerless `O ~= S_4 <= SO(3)` at `beta = 7/10` (`1 + J_1^{sq} < 102966/100000`
+   passing `< 0.0584912` alongside Stieltjes Hankel `z_3^2 <= z_2*z_4` vs half-exponent `(1 + J_1^{norm})^2 > 289/225`, `RT-703`),
+   together with `O <= SO(3)` `Theta(L^3*d_rho^2*u_rho^{10})` Hankel excess scaling (`4 < ratio < 21/5` on `1/20 -> 1/40`, `E_8`
+   `61504/60500 > 1` at `u = 1/110`, `RT-704`), fixed-`L_0` gapped Casimir foil `T_6 = diag(1, 1/4)^{x 216}`
+   (`alpha_3(T_6) >= 111504384/16785409 > 6 >> ln 2`, enforcing proportional-aspect `L = kappa_{asp}*L_0`, `RT-692`), and `(Z/4Z)^3`
+   `240` `4`-cycles, `1,920` branched `7`-edge `Theta_{1,3,3}` surfaces, and `2,880` figure-`8` subgraphs (`RT-706`); and proving
+   arbitrary-rank Cauchy-Poincare subspace centering `e^{alpha_2(K)} <= (1 + ||Q*K*Q||_{HS}^2)^2` (`Q = I - |1><1|`, `a_0 >= 1`,
+   separated on `3 x 3` PSD `K_3` with `1/80` vs `13/400`), evaluated via the `218,912`-state `Q_6` Mehler cycle-profile topological
+   DAG (`N <= 46`) and `N >= 48` tail to cross the `3D` Ihara `5*u_1(beta) = 1` pole (`(0.8222, 0.8223)`) across `(0, 21/25 = 0.8400]`
+   (`sum = 166970797/10^9`, `alpha_2 < 5500/100000 < 0.05849`), `(0, 4209/5000 = 0.8418]` (`sum = 172085347/10^9`,
+   `alpha_2 < 5837/100000 < 0.05849`, extended via shifted-Bessel RP collar `< 476` to `beta <= 4209001/5000000 = 0.8418002`), and
+   `(0, 4221/5000 = 0.8442]` (`sum = 179769508/10^9`, `alpha_2 < 6362/100000 < 0.06392 < 0.06414`, extended via shifted-Bessel RP
+   collar `< 476` to `beta <= 4221003/5000000 = 0.8442006`).

@@ -5371,5 +5371,57 @@
     "cert_b08032_alpha_cap": "6377/100000",
     "extended_beta_05849": "10025009/12500000",
     "extended_beta_06392": "8032003/10000000"
+  },
+  "cell3_slb_action24_core_cusp_1loop_zeromodes_and_g2_geodesic_saddle": {
+    "core_wilson_action": 24,
+    "core_active_links": 8,
+    "jcore_trace": "27/2",
+    "jcore_multiplicities": [
+      1,
+      4,
+      3
+    ],
+    "g2_fano_involution_saddle_pen": "278/1435",
+    "g2_maximal_torus_global_pen": "15081032/75746475",
+    "so3_cusp_rp2_zeromodes": 2,
+    "g2_cusp_s6_zeromodes": 6
+  },
+  "cell3_sla_prime_48cell_28zeromodes_full96_regulator_all15g_and_qi_4d_hodge": {
+    "connector_touched_coarse_cells": 48,
+    "strict_cell0_zeromodes": 28,
+    "tr_p96": "254863559/5372850",
+    "csafe96_denom_mult": 40,
+    "all_simple_g_dims": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "lf_retention_96_su2": "178619/180180"
+  },
+  "cell2_cell3_br_cauchy_poincare_crossing_ihara_08418_08442_and_proportional_casimir": {
+    "centerless_octahedral_orbits": 43,
+    "fixed_l0_casimir_t6_floor": "111504384/16785409",
+    "branched_theta133_count": 1920,
+    "figure8_subgraph_count": 2880,
+    "cert_b08400": "21/25",
+    "cert_b08400_alpha_cap": "5500/100000",
+    "cert_b08418": "4209/5000",
+    "cert_b08418_alpha_cap": "5837/100000",
+    "cert_b08442": "4221/5000",
+    "cert_b08442_alpha_cap": "6362/100000",
+    "extended_beta_05849": "4209001/5000000",
+    "extended_beta_06392": "4221003/5000000"
   }
 }
