@@ -5423,5 +5423,128 @@
     "cert_b08442_alpha_cap": "6362/100000",
     "extended_beta_05849": "4209001/5000000",
     "extended_beta_06392": "4221003/5000000"
+  },
+  "cell3_slb_running_c0_below1_center_covariant_81shift_and_core_8inv3_instability": {
+    "involution_core_weights": [
+      "9/16",
+      "7/16"
+    ],
+    "involution_core_actions_su2_su3_g2": [
+      "24",
+      "16",
+      "96/7"
+    ],
+    "u32_pythagorean_denom": 283985,
+    "u32_s1star_4to2_cap": "47/2",
+    "u32_s1star_8to4_cap": "95/4",
+    "global_running_c0_cap": "95/96",
+    "global_running_c0_floor": "1/864",
+    "off_even_nontrivial_links": [
+      15,
+      28,
+      52,
+      96
+    ],
+    "off_even_1step_action_cap": "1/10",
+    "j24_universal_trace": "81/2",
+    "j24_equal_u_top_product": 512,
+    "su3_qi_strict_local_max_mc": [
+      "11/507",
+      "192/507"
+    ],
+    "su3_true_center_pen_interval": [
+      "295417/1000000",
+      "295418/1000000"
+    ],
+    "unsigned_toron_jacobian_ratio": "2460375/16777216"
+  },
+  "cell3_sla_prime_full96_ek_fp_all15g_hdual_dilute_gas_and_allquotient_t4_torons": {
+    "all_simple_g_dims": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "full96_ek_lam1_sq_cap": "125/598",
+    "m4_fine_plaquettes": 393216,
+    "m4_uv_kernel_plaquettes": 393210,
+    "m4_fine_trace_floor": 194295,
+    "ndeg3_proportional_alpha_floor": "6434/100000",
+    "all_18_hdual_values": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      18,
+      30
+    ],
+    "e8_collar_eps001_ratio_cap": "27/100",
+    "frozen_corridor_beta10_chain_floor": "1/5",
+    "t4_toron_splits": {
+      "so3_e7ad_z2": [
+        36,
+        28
+      ],
+      "psu3_e6ad_z3": [
+        261,
+        468
+      ],
+      "psp2_so5_z2_integer": [
+        64,
+        0
+      ],
+      "pso8_z2xz2_triality": [
+        2304,
+        1792
+      ]
+    }
+  },
+  "cell2_cell3_br_nonabelian_gks2_foil_chained_08435_08455_and_polynomial_cutoff": {
+    "q8_3plaq_b0_mean": "3/17",
+    "q8_3plaq_b_mean": "33/235",
+    "q8_3plaq_gks2_drop": "-144/3995",
+    "su2_3plaq_b084_b2_cap": "171/1000",
+    "su2_1plaq_b084_floor": "204/1000",
+    "krylov_4rung_ladder": [
+      "81/64",
+      "9/4",
+      "6561/2500",
+      "289/100"
+    ],
+    "chained_800_840_sum": 164763194,
+    "chained_800_840_alpha_cap": "5320/100000",
+    "chained_840_8435_b": "1687/2000",
+    "chained_840_8435_sum": 174251306,
+    "chained_840_8435_a0_floor": "10233/10000",
+    "chained_840_8435_alpha_cap": "5720/100000",
+    "extended_beta_05849": "4217513/5000000",
+    "chained_8435_8455_b": "1691/2000",
+    "chained_8435_8455_sum": 183676266,
+    "chained_8435_8455_a0_floor": "10245/10000",
+    "chained_8435_8455_alpha_cap": "6330/100000",
+    "extended_beta_06392": "4227506/5000000",
+    "anisotropic_l4_alpha_caps": [
+      "21017/1000000",
+      "57383/1000000"
+    ],
+    "anisotropic_l2_fail_floor": "7243/100000",
+    "poly_cutoff_max_err_1e9": 2516
   }
 }

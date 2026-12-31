@@ -1325,7 +1325,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `s in [0, 1]` iff `kappa <= 8 = kappa_{crit}^{(DF)}` (`1/4 - R_{DF}(8, s) = s^2/(4*(4 - s)^2) > 0`); and certifying across all `15` simple Lie
    dimensions `3..248` at `kappa = 8, c_{safe}(G) = 1/(10*dim G)` both a `k`-uniform `O(1)` fixed-point ceiling for retained `E_k^G(V)`
    (`lambda_1(G)^2 < 1/4 => lambda_1(G) < 1/2`) and explicit rational `(LF)` Kotecky-Preiss thresholds achieving `eps_{KP} <= 10^{-5}`
-   (`32*2^4*10^{-5} = 16/3125`).
+   (`32*2^4*10^{-5} = 16/3125`; internal-`24` `P_X` `E_k^G` calibration, upgraded to full-`96`-plaquette `c_{safe,96}(G) = 1/(40*dim G)` with `lambda_1^{(96)}(G)^2 < 125/598 < 1/4` across all `15` simple Lie dimensions in Claim 130).
 125. **`su2-cell2-cell3-br-twist-conflation-vmf-groundshift-and-zero-float-08020`**:
    Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) verifying exact `F_2`-rank `45` of
    `partial_2 : F_2^{96} -> F_2^{64}` on `T^4 = (Z/2Z)^4` with `<= 2`-step orthogonal time-axis RP reduction across all `63` non-trivial twist
@@ -1344,7 +1344,7 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    non-commuting Pythagorean `u_mu in SU(2)(Q)`) that the antipodal star core `Q` (`U(0, e_mu) = u_mu`, `U(-e_mu, e_mu) = -u_mu^dag`)
    has `S(Q_f) = S(Q_c) = 24`, `M_c(Q_f) = (1/8)*Q_c` on all `8` core links, `M_c(Q_f) = 1` outside, and `pen(Q_c, M(Q_f)) == 0`
    across all depths `k` (refuting naive per-scale `e^{-c*beta}` `(LF)` while saturating the running-weight Peierls telescoping bound
-   `beta_0*S(U_0) + kappa*sum beta_j*pen_j >= c_0*[beta_k*S(U_k) + sum (beta_{j-1} - beta_j)*S(U_j)]` with equality at `c_0 = 1`);
+   `beta_0*S(U_0) + kappa*sum beta_j*pen_j >= c_0*[beta_k*S(U_k) + sum (beta_{j-1} - beta_j)*S(U_j)]` with equality at `c_0 = 1` along the fixed replica chain `(Q_0, ..., Q_k)`, while unconstrained fine minimization satisfies `1/864 <= c_0(8) <= 95/96 < 1` in Claim 129);
    deriving via exact dual-number differentiation over `H(Q[eps]/(eps^2))` the closed-form `8 x 8` core tangent Jacobian
    `J_{core} = (15/16)*1_8*1_8^T + (3/4)*I_8 - (1/4)*(sigma_x x I_4)` (`Tr = 27/2`) with exact spectrum `{8^1, 1^4, (1/2)^3}`;
    resolving `RT-691` (`Foil PASS44-Newton-AntipodalOpenConeTrap`) on `G_2 subset SO(7)` by proving the continuous maximal-torus
@@ -1380,4 +1380,40 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`sum = 166970797/10^9`, `alpha_2 < 5500/100000 < 0.05849`), `(0, 4209/5000 = 0.8418]` (`sum = 172085347/10^9`,
    `alpha_2 < 5837/100000 < 0.05849`, extended via shifted-Bessel RP collar `< 476` to `beta <= 4209001/5000000 = 0.8418002`), and
    `(0, 4221/5000 = 0.8442]` (`sum = 179769508/10^9`, `alpha_2 < 6362/100000 < 0.06392 < 0.06414`, extended via shifted-Bessel RP
-   collar `< 476` to `beta <= 4221003/5000000 = 0.8442006`).
+   collar `< 476` to `beta <= 4221003/5000000 = 0.8442006`; `[37/50, b]` glued onto Claim 125's `(0, 401/500]`, upgraded via zero-GKS-II chained Matrix-vMF `a_0(K)` division to `0.8435026` and `0.8455012` in Claim 131).
+129. **`su2-cell3-slb-running-c0-below1-center-covariant-81shift-and-core-8inv3-instability`**:
+   Zero-assert pure-stdlib zero-float rational and algebraic (`H(Q)`, `Q(i)`) certificate for `Cell 3` (`SL-B`, `(LR)`, and `(UVS)` core
+   instability) verifying across all `18` compact simple Lie families that every order-`2` involution `J in G \ {I}` forms a zero-penalty
+   `633`-path core `Q_J` with weights `(9/16, 7/16)` (`S_G = 24, 16, 96/7` on `SU(2), SU(3), G_2`), while the `32`-link `Z_2 x (S_2 x S_2)`
+   Pythagorean `U(1)_i` relaxation witness `U_{32}` (`d_{lk} = 283985`) proves `S(U_{32}) + 8*pen(Q_{cen}, M(U_{32})) < 47/2 < 24` on
+   `4^4 -> 2^4` and `< 95/4 < 24` on `8^4 -> 4^4` (`1/864 <= c_0(8) <= 95/96 < 1` globally, `RT-708`); proving over `H(Q)` across `8`
+   non-commuting Pythagorean unit quaternions the exact `633`-path affine star identity `M_{+-mu} = a_{+-mu}/8 - d_mu/32 + (15/128)*D`,
+   `1`-step collapse of off-even cores (`k_{odd} = 1..4` non-trivial coarse links `[15, 28, 52, 96]` with `S(V_1) < 1/10 << 24`), and
+   universal `24 x 24` core tangent Jacobian trace `81/2` (`8^3 = 512` top product driving `8^{-3} = 1/512` per-scale `L^1` core extinction);
+   and certifying `Foil PASS48-StrictLocalMax-ZeroPenaltyTrap` on `SU(3)(Q(i))` (`M_c = ((11 + 192*i)/507)*I_3`, `-H(I_3) = (11/507)*I_8 > 0`
+   vs center-seeded `pen in (295417/10^6, 295418/10^6)`, `RT-707`) alongside surface-signed center-covariant `81`-shift restoration
+   `|M_c^{cov}(T)|^2 == 1` vs unsigned `2460375/16777216 < 3/20` on `'t Hooft`-twisted flat torons (`RT-712`).
+130. **`su2-cell3-sla-prime-full96-ek-fp-all15g-hdual-dilute-gas-and-allquotient-t4-torons`**:
+   Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-A'` `(LF)` + `(UVS)`) and `Stage 2` upgrading Claim `124`'s
+   multi-step `E_k^G` fixed-point recursion from internal-`24` `1/(10*dim G)` (which diverges `> 7 > 1/4` on full `96`-plaquette `P_{96}`)
+   to `c_{safe,96}(G) = 1/(40*dim G)`, proving `lambda_1^{(96)}(G)^2 < 125/598 < 1/4` across all `15` simple Lie dimensions `3..248` (`RT-709`),
+   together with `m = 4` (`16:1`) `393,216`-plaquette fine trace `> 194,295` and `N_{deg} = 3` proportional-box mass-threshold shift
+   (`3*alpha > 6434/100000 > 0.06252`, `RT-710`); proving via derived Machin `pi^2` and rational `sqrt(2)` enclosures the all-simple-`G`
+   dual-Coxeter `h^v(G)` dilute large-field gas dichotomy (`R_{star}(G) < 3 < 4` iff `h^v = 2` vs `> 4` for all `h^v >= 3` and `> 43` on `E_8`,
+   while `eps_1 = 1/100` collar defects satisfy `< 27/100 < 4` across all `18` simple Lie families up to `E_8`, `RT-711`), Bessel Jacobian
+   monotonicity (`J(8) < J(1)` and `512*J(8)^2 > J(1)^2`), and uncollared frozen-corridor `+1,+1,-1,-1` `1D`-chain decoupling
+   (`u_1(10)^{10} > 1/5`); and enumerating exact `T^4` Pontryagin flat-bundle / fractional-instanton splits `(36, 28)` on `SO(3)/E_7^{ad}`,
+   `(261, 468)` on `PSU(3)/E_6^{ad}`, `(64, 0)` on `PSp(2) = SO(5)`, and `(2304, 1792)` on `PSO(8)`.
+131. **`su2-cell2-cell3-br-nonabelian-gks2-foil-chained-08435-08455-and-polynomial-cutoff`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) discovering and proving
+   `Foil NonAbelian-SU2-GKS2-EquatorialEntropyTrap`: on the `3`-plaquette untwisted bipartite `2`-complex
+   `{e_1 e_4^{-1}, e_1 e_3^{-1} e_2 e_4^{-1}, e_2 e_1^{-1} e_3 e_4^{-1}}`, turning on positive untwisted coupling `B > 0` strictly
+   decreases `E[Re(e_1 e_4^{-1})]` below the `1`-plaquette baseline on both `Q_8` (`33/235 - 3/17 = -144/3995 < 0`) and continuous `SU(2)`
+   (`< 171/1000 < 204/1000 < u_1(21/25)` at `beta_0 = 21/25, B = 2` via equatorial `S^2` entropy at `e_1^2 = -1`, refuting unproved GKS-II
+   invocations on `SU(2)`), alongside the `4`-rung Krylov-Rayleigh-Ritz PSD ladder `81/64 < 9/4 < 6561/2500 < 289/100 <= 4`; chaining
+   Claim `122`'s `(0, 4/5]` with subinterval-anchored Cauchy-Poincare `Q_6` Mehler DAG + certified zero-GKS-II `4`-link Matrix-vMF
+   ground-shift division `a_0(K) >= 1 + 768*u_1^4*m_{3D}^2` (`RT-714`) across `[4/5, 21/25]` (`< 0.05320`), `[21/25, 1687/2000 = 0.8435]`
+   (`< 0.05720 < 0.05849`, extended to `4217513/5000000 = 0.8435026`), and `[1687/2000, 1691/2000 = 0.8455]` (`< 0.06330 < 0.06392`,
+   extended to `4227506/5000000 = 0.8455012`); and certifying `2`-step `L_0 = 4` crossover on interacting `4D` anisotropic Wilson
+   (`< 0.021017 < alpha_*` and `< 0.057383 < 0.06345` vs `L_0 = 2` `> 0.07243`) plus exact spin-`j` polynomial character cutoff
+   (`j <= 5..14` up to `beta = 126/25 = 5.04` within `2516 * 10^{-9}`).
