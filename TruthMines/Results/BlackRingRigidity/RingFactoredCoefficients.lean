@@ -180,22 +180,47 @@ private theorem scalarFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x 
     ((factoredMetric ν i j).even.value x,(factoredMetric ν i j).odd.value x) =
     ((metricP ν i j).even.value x,(metricP ν i j).odd.value x) := by
   have h := denominators hν hν1 hx
+  have hx1 : 1-x 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x1m))
+  have hx2 : 1-x 2≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x2m))
   fin_cases i <;> fin_cases j <;> factor_coeffs
-  all_goals try simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
+  all_goals try simp only [← sub_eq_add_neg]
   all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
-    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff] <;> ring
+    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff,hx1,hx2] <;> ring
 
 private theorem inverseFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈belt ν) (i j : I) :
     ((factoredInverse ν i j).even.value x,(factoredInverse ν i j).odd.value x) =
     ((inverseP ν i j).even.value x,(inverseP ν i j).odd.value x) := by
   have h := denominators hν hν1 hx
-  fin_cases i <;> fin_cases j <;> factor_coeffs
-  all_goals try simp only [hfRaw,hgRaw,← sub_eq_add_neg,← add_assoc]
+  have ha : (aP ν).even.value x=(-fq ν 2/fq ν 1).value x :=
+    congrArg Prod.fst (scalarFactorComparison hν hν1 hx 0 0).symm
+  have hb : (bP ν).odd.value x=(cq ν*yp/fq ν 1).value x :=
+    congrArg Prod.snd (scalarFactorComparison hν hν1 hx 0 4).symm
+  have hc : (cP ν).even.value x=
+      (-aq ν*yp*yp/(bq ν*bq ν*fq ν 1*fq ν 2) +
+        fq ν 1*gq ν 2/(bq ν*dq*dq*fq ν 2)).value x :=
+    congrArg Prod.fst (scalarFactorComparison hν hν1 hx 4 4).symm
+  have hX : (exprX ν).value x=(-fq ν 1/(bq ν*dq*dq*gq ν 1)).value x :=
+    congrArg Prod.fst (scalarFactorComparison hν hν1 hx 1 1).symm
+  have hY : (exprY ν).value x=(fq ν 1/(bq ν*dq*dq*gq ν 2)).value x :=
+    congrArg Prod.fst (scalarFactorComparison hν hν1 hx 2 2).symm
+  have hP : (exprP ν).value x=(-gq ν 1/(bq ν*dq*dq)).value x :=
+    congrArg Prod.fst (scalarFactorComparison hν hν1 hx 3 3).symm
+  have hΔ : (exprDelta ν).value x=(-(x 2-1)*(x 2+1)*(ν*x 2+1))/((1-ν)*(x 1-x 2)^2) := by
+    rw [exprDelta_value,rawScale,G_factor]
+    ring
+  have hx1 : 1-x 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x1m))
+  have hx2 : 1-x 2≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x2m))
+  fin_cases i <;> fin_cases j <;>
+    simp [factoredInverse,inverseP,ReducedExpr.sparse,ReducedExpr.pure,spin,divEven,
+      ReducedExpr.scale,value_div,value_mul,value_inv,value_neg,ha,hb,hc,hX,hY,hP,hΔ,
+      show ∀ z, (const z).value x=z by intro; rfl,
+      show ∀ i, (coord i).value x=x i by intro; rfl]
+  all_goals try simp only [← sub_eq_add_neg,← add_assoc]
   all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
-    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff] <;> ring
+    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff,hx1,hx2] <;> ring
 
 theorem factoredMetric_value {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈belt ν) (i j : I) :
@@ -224,7 +249,7 @@ theorem factoredMetric_good {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   have h := denominators hν hν1 hx
   fin_cases i <;> fin_cases j <;>
     simp [factoredMetric,ReducedExpr.sparse,good,ReducedExpr.pure,spin,fq_good,gq_good,
-      bq,aq,cq,yp,dq,difference,mul_ne_zero_iff,
+      bq,aq,cq,yp,dq,difference,RationalExpr.value,mul_ne_zero_iff,
       h.oneMinusV,h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff]
 
 theorem factoredMetric_diff {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}

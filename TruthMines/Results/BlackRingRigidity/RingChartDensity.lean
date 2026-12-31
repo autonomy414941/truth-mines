@@ -41,14 +41,15 @@ theorem slitBase_open : IsOpen slitBase :=
 theorem ringRegular_closure_slitBase : ringRegular⊆closure slitBase := by
   have hd := (dense_coord_nonzero 1).inter_of_isOpen_right (dense_coord_nonzero 3)
     (isOpen_ne_fun (continuous_apply 3) continuous_const)
-  simpa [slitBase,inter_comm] using hd.open_subset_closure_inter ringRegular_open
+  have he : slitBase=ringRegular∩({x:E|x 1≠0}∩{x:E|x 3≠0}) := rfl
+  rw [he]
+  exact hd.open_subset_closure_inter ringRegular_open
 
 theorem D_ringEta_ne_zero {x : E} (hx : x∈slitBase) : D 1 ringEta x≠0 := by
   have hσ : 0<sigma0 x := hx.1
   have h2 : 0<u2 x := add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hx.2.2) (sq_nonneg _)
   have he : scaledDEta x 1=4*u2 x*x 1*(1/sigma0 x)^2 := by
     simp [scaledDEta,ringDu1,ringDu2,e]
-    ring
   rw [D_ringEta hσ,he]
   exact mul_ne_zero (div_ne_zero (by norm_num) hσ.ne')
     (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) h2.ne') hx.2.1)
