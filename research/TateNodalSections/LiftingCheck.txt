@@ -1,0 +1,18 @@
+chain 2 m 4 e 3 precision 81 distance valuation 1
+chain 3 m 4 e 3 precision 81 distance valuation 1
+chain 5 m 4 e 3 precision 81 distance valuation 1
+branching cut 5 exceptional product 600
+branching cut 11 exceptional product 14520
+branching cut 17 exceptional product 83232
+surface cone degree 3 unknowns 132 division degree bound 16
+surface cone degree 4 unknowns 207 division degree bound 25
+surface cone degree 5 unknowns 312 division degree bound 36
+surface cone degree 6 unknowns 452 division degree bound 49
+surface cone degree 8 unknowns 857 division degree bound 81
+surface cone degree 12 unknowns 2307 division degree bound 169
+surface cone degree 16 unknowns 4877 division degree bound 289
+symbolic cones 56 including inseparable-projection controls
+omitted monic equation 5 generic degree 3, open graph degree 2, residual line samples 5
+omitted monic equation 7 generic degree 3, open graph degree 2, residual line samples 7
+omitted monic equation 11 generic degree 3, open graph degree 2, residual line samples 11
+omitted monic equation 13 generic degree 3, open graph degree 2, residual line samples 13
