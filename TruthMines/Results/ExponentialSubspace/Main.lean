@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ExponentialSubspace.Rounding
+public import TruthMines.Results.ExponentialSubspace.Boxes
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # The Subspace Theorem for values of rational Taylor exponential sums
@@ -19,74 +19,6 @@ open Matrix Module Finset Filter
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {ι : Type} [Fintype ι] {M : Matrix ι ι ℂ}
-
-private lemma forms_bound (x : ι → ℤ) (i : ι) (h : ∑ j, ‖M i j‖ ≤ ‖x‖) :
-    ‖(M *ᵥ fun j => x j) i‖ ≤ ‖x‖^2 := by
-  rw [sq]
-  refine (norm_sum_le _ (fun j => M i j * (x j : ℂ))).trans ?_
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right h (norm_nonneg _))
-  rw [sum_mul]
-  refine sum_le_sum fun j _ => ?_
-  rw [norm_mul, Complex.norm_intCast, ← Int.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left (norm_le_pi_norm x j) (norm_nonneg _)
-
-private lemma power_saving {H ε P : ℝ} {k L : ℕ} (hH : 1 < H) (hL : (k : ℝ) < ε * L)
-    (hp : P ≤ H^(-ε)) : (H^((L : ℝ)⁻¹))^k * P < 1 := by
-  have hH' : 0 < H := zero_lt_one.trans hH
-  have hL' : (0 : ℝ) < L := by
-    by_contra! h
-    have hz := le_antisymm h (Nat.cast_nonneg _)
-    rw [hz, mul_zero] at hL
-    exact (Nat.cast_nonneg _).not_gt hL
-  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left hp (by positivity)) ?_
-  rw [Real.rpow_neg hH'.le, ← div_eq_mul_inv, div_lt_one (by positivity),
-    ← Real.rpow_mul_natCast hH'.le, inv_mul_eq_div]
-  exact Real.rpow_lt_rpow_of_exponent_lt hH ((div_lt_iff₀ hL').mpr hL)
-
-private lemma large_vectors (hD : DiscreteBoxes M) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (W : Finset (Submodule ℚ (ι → ℚ))) (H : ℝ), (∀ w ∈ W, w ≠ ⊤) ∧
-      ∀ x : ι → ℤ, H ≤ ‖x‖ → (∏ i, ‖(M *ᵥ fun j => x j) i‖) ≤ ‖x‖ ^ (-ε) →
-        ∃ w ∈ W, (fun j => (x j : ℚ)) ∈ w := by
-  let k := 2 * Fintype.card ι
-  obtain ⟨L, hL⟩ := exists_nat_gt ((k : ℝ) / ε)
-  have hL' : 0 < L := by exact_mod_cast lt_of_le_of_lt (by positivity : 0 ≤ (k : ℝ) / ε) hL
-  have hL'' : (k : ℝ) < ε * L := by rw [mul_comm]; exact (div_lt_iff₀ hε).mp hL
-  obtain ⟨W, hW, h⟩ := hD.product_boxes (2*L)
-  have hh := (tendsto_rpow_atTop (by positivity : 0 < (L : ℝ)⁻¹)).eventually h
-  have hm := eventually_all.mpr fun i => eventually_ge_atTop (∑ j, ‖M i j‖)
-  obtain ⟨H, hH⟩ := eventually_atTop.1 ((eventually_gt_atTop (1 : ℝ)).and (hm.and hh))
-  refine ⟨W, H, hW, fun x hx hp => ?_⟩
-  obtain ⟨h1, hm', hh'⟩ := hH ‖x‖ hx
-  refine hh' x (fun i => ?_) (power_saving h1 hL'' hp)
-  rw [mul_comm 2 L, pow_mul, Real.rpow_inv_natCast_pow (norm_nonneg _) hL'.ne']
-  exact forms_bound x i (hm' i)
-
-/-- Discrete weighted boxes imply the Archimedean product inequality. -/
-theorem DiscreteBoxes.subspace_theorem (hD : DiscreteBoxes M) (hd : 2 ≤ Fintype.card ι) {ε : ℝ} (hε : 0 < ε) :
-    ∃ W : Finset (Submodule ℚ (ι → ℚ)), (∀ w ∈ W, w ≠ ⊤) ∧
-      ∀ x : ι → ℤ, x ≠ 0 → (∏ i, ‖(M *ᵥ fun j => x j) i‖) ≤ ‖x‖ ^ (-ε) →
-        ∃ w ∈ W, (fun j => (x j : ℚ)) ∈ w := by
-  classical
-  obtain ⟨W, H, hW, h⟩ := large_vectors hD hε
-  let T := (isCompact_closedBall (0 : ι → ℤ) H).finite_of_discrete.toFinset
-  let V (x : ι → ℤ) : Submodule ℚ (ι → ℚ) := ℚ ∙ (fun j => (x j : ℚ))
-  refine ⟨W ∪ T.image V, ?_, ?_⟩
-  · intro w hw
-    rcases mem_union.mp hw with hw|hw
-    · exact hW w hw
-    obtain ⟨x, _, rfl⟩ := mem_image.mp hw
-    have hs : finrank ℚ (V x) ≤ 1 :=
-      finrank_span_le_card ({fun j => (x j : ℚ)} : Set (ι → ℚ))
-    intro he
-    rw [he, finrank_top] at hs
-    have : Fintype.card ι ≤ 1 := by simpa using hs
-    omega
-  · intro x _ hp
-    rcases le_total H ‖x‖ with hx|hx
-    · obtain ⟨w, hw, hmem⟩ := h x hx hp
-      exact ⟨w, mem_union_left _ hw, hmem⟩
-    · have ht : x ∈ T := by simpa [T, Metric.mem_closedBall] using hx
-      exact ⟨V x, mem_union_right _ (mem_image_of_mem V ht), Submodule.mem_span_singleton_self _⟩
 
 /-- The Archimedean Subspace Theorem for the field of rational Taylor
 exponential sums. There is no independence condition on the frequencies. -/

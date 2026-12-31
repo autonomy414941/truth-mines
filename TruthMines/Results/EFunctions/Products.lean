@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.EFunctions.Transport
-import TruthMines.Results.ExponentialSubspace.Growth
+import TruthMines.Core.NumberTheory.Transcendence.Shared.PolynomialGrowth
 
 /-!
 # Products in the dual fundamental matrix
@@ -68,7 +68,7 @@ lemma rank_pos (D : ℕ) : 0 < finrank Poly (H.space D) := by
 
 theorem step {u v : ℕ} (h : u < v) :
     ∃ D : ℕ, u * finrank Poly (H.space (D+1)) < v * finrank Poly (H.space D) :=
-  ExponentialSubspace.small_step _ _ _ _ h (H.rank_pos _) H.rank_bound
+  TruthMines.Core.NumberTheory.Transcendence.Shared.PolynomialGrowth.small_step _ _ _ _ h (H.rank_pos _) H.rank_bound
 
 lemma mul_mem {D : ℕ} {x : Series} (hx : x ∈ H.space D) (i j : α) :
     H.mat i j * x ∈ H.space (D+1) := by

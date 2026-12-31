@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.EFunctions.Statement
 public import TruthMines.Results.EFunctions.Orders
-public import TruthMines.Results.ExponentialSubspace.Counting
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 import Mathlib.Tactic.GCongr
 
 /-! # Rational Taylor derivatives and their arithmetic bounds -/
@@ -14,7 +14,7 @@ namespace TruthMines.EFunctions
 
 open PowerSeries Finset
 open scoped Nat
-open ExponentialSubspace (integers clear_den)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers clear_den)
 
 lemma jet_apply (n : ℕ) (f : Series) : jet n f = (n ! : ℚ) * coeff n f := rfl
 

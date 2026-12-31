@@ -51,7 +51,7 @@ algebraic Taylor coefficients, or finite places.
 
 ## Proof
 
-1. **Boxes.** [Rounding](Rounding.lean) reduces the inequality for large
+1. **Boxes.** [Rounding](../../Core/NumberTheory/Transcendence/Shared/DiscreteLinearForms.lean) reduces the inequality for large
    $x$ to finitely many choices of integers $B,b_i\ge0$ with
    $\sum_i(b_i+1)<Bd$. For a scale $q$ tending to infinity with $\|x\|$,
    the box is $q^B|L_i(x)|\le q^{b_i}$. Round each upper bound to the

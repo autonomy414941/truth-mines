@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.EFunctions.Field
 public import TruthMines.Results.EFunctions.OrdinaryBoxes
+public import TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions
 
 /-!
 # The Archimedean Subspace Theorem for E-functions
@@ -23,9 +24,9 @@ open Core.NumberTheory.Transcendence.CurvePeriods
 variable {ι : Type} [Fintype ι] {M : Matrix ι ι ℂ}
 
 theorem discrete_boxes (hM : LinearIndependent ℂ M.row) (hE : ∀ i j, M i j ∈ eField) :
-    ExponentialSubspace.DiscreteBoxes M := by
-  obtain ⟨X,hX,hx⟩ := ExponentialSubspace.inverse_over (E := eField) M hM hE
-  obtain ⟨a,ha,he⟩ := ExponentialSubspace.clear_adjoin (S := eValues)
+    TruthMines.Core.NumberTheory.Transcendence.Shared.DiscreteBoxes M := by
+  obtain ⟨X,hX,hx⟩ := TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions.inverse_over (E := eField) M hM hE
+  obtain ⟨a,ha,he⟩ := TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions.clear_adjoin (S := eValues)
     (fun p : ι × ι => X p.1 p.2) (fun _ => hX _ _)
   obtain ⟨d,g,A,F,c,hg,hs,hf,hc⟩ := common_system _ he
   refine ordinary_boxes (c := fun l i => c (i,l)) (a := a) hg hs hf ?_

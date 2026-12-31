@@ -1,18 +1,26 @@
 module
 
-public import TruthMines.Results.ExponentialSubspace.Lattice
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.IntegerSiegel
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
 
-/-! # Siegel's lemma for linearly growing dimensions -/
+/-!
+# Rational integer constraints and linearly growing Siegel systems
+
+The existing finite rational matrix reduction to the native integer Siegel bound.
+The row and column counts may grow linearly, with a uniform exponential bound.
+-/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ExponentialSubspace
+namespace TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
 
-open Finset
-open TruthMines.Core.NumberTheory.Transcendence.Shared
+open Finset TruthMines.Core.NumberTheory.Transcendence.Shared
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 
 private lemma count_bound {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ t : ℕ, 0 < t →
@@ -69,4 +77,4 @@ lemma small_solution {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
   · simp_rw [← hz]
     exact_mod_cast hzx i
 
-end TruthMines.ExponentialSubspace
+end TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
