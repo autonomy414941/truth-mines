@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFinitePlaceFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
@@ -54,6 +55,8 @@ open TruthMines.Core.LinearAlgebra.QuadraticCentralizer
 open scoped Matrix BigOperators Polynomial Topology
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.CmNumberFieldBsdRegulator
 

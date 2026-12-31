@@ -4,6 +4,7 @@ public import TruthMines.Results.ThreeDimDirichletEigenvalueRatios.Statement
 public import TruthMines.Results.ThreeDimDirichletEigenvalueRatios.Statement.Bessel
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Bessel
+import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
@@ -338,64 +339,34 @@ theorem besselJ_three_halves_eq_zero_iff {x : ℝ} (hx : 0 < x) :
 
 /-! ### Alternating partial-sum inequalities -/
 
-private lemma sum_range_2_mul {g : ℕ → ℝ} (M : ℕ) :
-    ∑ i ∈ Finset.range (2 * M), g i = ∑ j ∈ Finset.range M, (g (2 * j) + g (2 * j + 1)) := by
-  induction M with
-  | zero => simp
-  | succ M ih =>
-    have h2 : 2 * (M + 1) = 2 * M + 1 + 1 := by omega
-    rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ]
-    ring
-
-private lemma tsum_nonneg_of_even_pair_nonneg {g : ℕ → ℝ} (hg : Summable g)
-    (hpair : ∀ j : ℕ, 0 ≤ g (2 * j) + g (2 * j + 1)) :
-    0 ≤ ∑' i : ℕ, g i := by
-  have hlim : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, g i) atTop (𝓝 (∑' i : ℕ, g i)) :=
-    hg.hasSum.tendsto_sum_nat
-  have hmul : Tendsto (fun M : ℕ => 2 * M) atTop atTop :=
-    tendsto_atTop_atTop_of_monotone (fun a b hab => by omega) (fun b => ⟨b, by omega⟩)
-  have hsub : Tendsto (fun M : ℕ => ∑ i ∈ Finset.range (2 * M), g i) atTop (𝓝 (∑' i : ℕ, g i)) :=
-    hlim.comp hmul
-  refine ge_of_tendsto' hsub (fun M => ?_)
-  rw [sum_range_2_mul]
-  exact Finset.sum_nonneg (fun j _ => hpair j)
-
-private lemma tsum_nonpos_of_even_pair_nonpos {g : ℕ → ℝ} (hg : Summable g)
-    (hpair : ∀ j : ℕ, g (2 * j) + g (2 * j + 1) ≤ 0) :
-    ∑' i : ℕ, g i ≤ 0 := by
-  have hneg : 0 ≤ ∑' i : ℕ, (-g i) :=
-    tsum_nonneg_of_even_pair_nonneg hg.neg (fun j => by linarith [hpair j])
-  rw [tsum_neg] at hneg
-  linarith
-
 theorem besselHalfReducedSeries_ge_even_partial (m M : ℕ) {y : ℝ} (hy0 : 0 ≤ y)
     (hy : 2 * y ≤ ((2 * M + 1 : ℕ) : ℝ) * ((2 * (2 * M + m + 1) + 1 : ℕ) : ℝ)) :
     ∑ k ∈ Finset.range (2 * M), besselHalfSeriesTerm m y k ≤ besselHalfReducedSeries m y := by
   have hsum := summable_besselHalfSeriesTerm m y
   rw [besselHalfReducedSeries, ← hsum.sum_add_tsum_nat_add (2 * M)]
-  suffices htail : 0 ≤ ∑' i : ℕ, besselHalfSeriesTerm m y (i + 2 * M) by linarith
-  refine tsum_nonneg_of_even_pair_nonneg
-    (hsum.comp_injective (add_left_injective (2 * M))) (fun j => ?_)
-  have hev : (-1 : ℝ) ^ (2 * j + 2 * M) = 1 := by
-    have h : Even (2 * j + 2 * M) := ⟨j + M, by omega⟩
-    exact h.neg_one_pow
-  have hod : (-1 : ℝ) ^ (2 * j + 1 + 2 * M) = -1 := by
-    have h : Odd (2 * j + 1 + 2 * M) := ⟨j + M, by omega⟩
-    exact h.neg_one_pow
-  rw [besselHalfSeriesTerm, besselHalfSeriesTerm, hev, hod, one_mul, neg_one_mul]
-  have hidx : 2 * j + 1 + 2 * M = (2 * j + 2 * M) + 1 := by omega
-  rw [hidx]
-  have hbound :
-      2 * y ≤ ((2 * j + 2 * M + 1 : ℕ) : ℝ) *
-        ((2 * (2 * j + 2 * M + m + 1) + 1 : ℕ) : ℝ) := by
-    have h1 : ((2 * M + 1 : ℕ) : ℝ) ≤ ((2 * j + 2 * M + 1 : ℕ) : ℝ) := by
-      exact_mod_cast (by omega)
-    have h2 :
-        ((2 * (2 * M + m + 1) + 1 : ℕ) : ℝ) ≤
-          ((2 * (2 * j + 2 * M + m + 1) + 1 : ℕ) : ℝ) := by
-      exact_mod_cast (by omega)
-    exact hy.trans (mul_le_mul h1 h2 (by positivity) (by positivity))
-  linarith [besselHalfAbsTerm_succ_le m hy0 hbound]
+  suffices htail : 0 ≤ ∑' i : ℕ, besselHalfSeriesTerm m y (i + (2 * M)) by linarith
+  have hanti : Antitone (fun i : ℕ => besselHalfAbsTerm m y (i + (2 * M))) := by
+    apply antitone_nat_of_succ_le
+    intro i
+    have h1 : ((2 * M + 1 : ℕ) : ℝ) ≤ ((i + (2 * M) + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    have h2 : ((2 * (2 * M + m + 1) + 1 : ℕ) : ℝ) ≤ ((2 * (i + (2 * M) + m + 1) + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    have hbound : 2 * y ≤ ((i + (2 * M) + 1 : ℕ) : ℝ) * ((2 * (i + (2 * M) + m + 1) + 1 : ℕ) : ℝ) :=
+      hy.trans (mul_le_mul h1 h2 (by positivity) (by positivity))
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+      besselHalfAbsTerm_succ_le m hy0 hbound
+  have hsign : (-1 : ℝ) ^ (2 * M) = 1 :=
+    (show Even (2 * M) from ⟨M, by omega⟩).neg_one_pow
+  have hseries (i : ℕ) :
+      besselHalfSeriesTerm m y (i + (2 * M)) =
+        (-1 : ℝ) ^ i * besselHalfAbsTerm m y (i + (2 * M)) := by
+    rw [besselHalfSeriesTerm, pow_add, hsign, mul_one]
+  have hshift : Summable (fun i : ℕ => besselHalfSeriesTerm m y (i + (2 * M))) :=
+    hsum.comp_injective (add_left_injective (2 * M))
+  have hlim : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n,
+      (-1 : ℝ) ^ i * besselHalfAbsTerm m y (i + (2 * M))) atTop
+      (𝓝 (∑' i : ℕ, besselHalfSeriesTerm m y (i + (2 * M)))) := by
+    simpa only [hseries] using hshift.hasSum.tendsto_sum_nat
+  simpa using hanti.alternating_series_le_tendsto hlim 0
 
 theorem besselHalfReducedSeries_le_odd_partial (m M : ℕ) {y : ℝ} (hy0 : 0 ≤ y)
     (hy : 2 * y ≤ ((2 * M + 2 : ℕ) : ℝ) * ((2 * (2 * M + 1 + m + 1) + 1 : ℕ) : ℝ)) :
@@ -403,28 +374,29 @@ theorem besselHalfReducedSeries_le_odd_partial (m M : ℕ) {y : ℝ} (hy0 : 0 �
   have hsum := summable_besselHalfSeriesTerm m y
   rw [besselHalfReducedSeries, ← hsum.sum_add_tsum_nat_add (2 * M + 1)]
   suffices htail : ∑' i : ℕ, besselHalfSeriesTerm m y (i + (2 * M + 1)) ≤ 0 by linarith
-  refine tsum_nonpos_of_even_pair_nonpos
-    (hsum.comp_injective (add_left_injective (2 * M + 1))) (fun j => ?_)
-  have hod : (-1 : ℝ) ^ (2 * j + (2 * M + 1)) = -1 := by
-    have h : Odd (2 * j + (2 * M + 1)) := ⟨j + M, by omega⟩
-    exact h.neg_one_pow
-  have hev : (-1 : ℝ) ^ (2 * j + 1 + (2 * M + 1)) = 1 := by
-    have h : Even (2 * j + 1 + (2 * M + 1)) := ⟨j + M + 1, by omega⟩
-    exact h.neg_one_pow
-  rw [besselHalfSeriesTerm, besselHalfSeriesTerm, hod, hev, neg_one_mul, one_mul]
-  have hidx : 2 * j + 1 + (2 * M + 1) = (2 * j + (2 * M + 1)) + 1 := by omega
-  rw [hidx]
-  have hbound :
-      2 * y ≤ ((2 * j + (2 * M + 1) + 1 : ℕ) : ℝ) *
-        ((2 * (2 * j + (2 * M + 1) + m + 1) + 1 : ℕ) : ℝ) := by
-    have h1 : ((2 * M + 2 : ℕ) : ℝ) ≤ ((2 * j + (2 * M + 1) + 1 : ℕ) : ℝ) := by
-      exact_mod_cast (by omega)
-    have h2 :
-        ((2 * (2 * M + 1 + m + 1) + 1 : ℕ) : ℝ) ≤
-          ((2 * (2 * j + (2 * M + 1) + m + 1) + 1 : ℕ) : ℝ) := by
-      exact_mod_cast (by omega)
-    exact hy.trans (mul_le_mul h1 h2 (by positivity) (by positivity))
-  linarith [besselHalfAbsTerm_succ_le m hy0 hbound]
+  have hmono : Monotone (fun i : ℕ => -besselHalfAbsTerm m y (i + (2 * M + 1))) := by
+    apply monotone_nat_of_le_succ
+    intro i
+    have h1 : ((2 * M + 2 : ℕ) : ℝ) ≤ ((i + (2 * M + 1) + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    have h2 : ((2 * (2 * M + 1 + m + 1) + 1 : ℕ) : ℝ) ≤ ((2 * (i + (2 * M + 1) + m + 1) + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    have hbound : 2 * y ≤ ((i + (2 * M + 1) + 1 : ℕ) : ℝ) * ((2 * (i + (2 * M + 1) + m + 1) + 1 : ℕ) : ℝ) :=
+      hy.trans (mul_le_mul h1 h2 (by positivity) (by positivity))
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm, neg_le_neg_iff] using
+      besselHalfAbsTerm_succ_le m hy0 hbound
+  have hsign : (-1 : ℝ) ^ (2 * M + 1) = -1 :=
+    (show Odd (2 * M + 1) from ⟨M, by omega⟩).neg_one_pow
+  have hseries (i : ℕ) :
+      besselHalfSeriesTerm m y (i + (2 * M + 1)) =
+        (-1 : ℝ) ^ i * (-besselHalfAbsTerm m y (i + (2 * M + 1))) := by
+    rw [besselHalfSeriesTerm, pow_add, hsign]
+    ring
+  have hshift : Summable (fun i : ℕ => besselHalfSeriesTerm m y (i + (2 * M + 1))) :=
+    hsum.comp_injective (add_left_injective (2 * M + 1))
+  have hlim : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n,
+      (-1 : ℝ) ^ i * (-besselHalfAbsTerm m y (i + (2 * M + 1)))) atTop
+      (𝓝 (∑' i : ℕ, besselHalfSeriesTerm m y (i + (2 * M + 1)))) := by
+    simpa only [hseries] using hshift.hasSum.tendsto_sum_nat
+  simpa using hmono.tendsto_le_alternating_series hlim 0
 
 /-! ### Quantitative rational enclosures for $\pi = j_{1/2, 1}$ and $j_{3/2, 1}$ -/
 

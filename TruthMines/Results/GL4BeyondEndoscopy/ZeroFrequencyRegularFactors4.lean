@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticAveragedZeroMode4
 public import TruthMines.Results.GL4BeyondEndoscopy.MellinKernelDecay4
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # The exact analytic arithmetic and Gamma factors at the dual central pole
@@ -19,7 +19,6 @@ set_option autoImplicit false
 
 open Filter Set
 open scoped Classical BigOperators Topology
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -41,29 +40,29 @@ theorem qBinom_one_choose4 (e m : ℕ) :
 
 def zeroFreqRegZero4 (p k : ℕ) (s : ℂ) : ℂ :=
   6*((riemannZeta (2*s)*riemannZeta (3*s)*riemannZeta (4*s))/
-    (zetaMulSubOne (1+s)*zetaMulSubOne (1+2*s)*zetaMulSubOne (1+3*s)))*
+    (riemannZeta₁ (1+s)*riemannZeta₁ (1+2*s)*riemannZeta₁ (1+3*s)))*
       qBinom k 3 ((p:ℂ)^(-s))
 
 /-- Exact threefold regularization at every point where the normalized
 denominator is nonzero and s is not zero. -/
 theorem zeroFreqZeta_regularZero4 (p k : ℕ) (s : ℂ) (hs : s≠0)
-    (h₁ : zetaMulSubOne (1+s)≠0) (h₂ : zetaMulSubOne (1+2*s)≠0)
-    (_h₃ : zetaMulSubOne (1+3*s)≠0) :
+    (h₁ : riemannZeta₁ (1+s)≠0) (h₂ : riemannZeta₁ (1+2*s)≠0)
+    (_h₃ : riemannZeta₁ (1+3*s)≠0) :
     zeroFreqZetaSeries4 p k s=s^3*zeroFreqRegZero4 p k s := by
   have hn₁ : 1+s≠1 := by intro h; apply hs; linear_combination h
   have hn₂ : 1+2*s≠1 := by intro h; apply hs; linear_combination h/2
   have hn₃ : 1+3*s≠1 := by intro h; apply hs; linear_combination h/3
   unfold zeroFreqZetaSeries4 zeroFreqRegZero4
   rw [add_comm s 1,add_comm (2*s) 1,add_comm (3*s) 1,
-    riemannZeta_eq_zetaMulSubOne_div hn₁,riemannZeta_eq_zetaMulSubOne_div hn₂,
-    riemannZeta_eq_zetaMulSubOne_div hn₃]
+    ((riemannZeta_eq_inv_sub_mul hn₁).trans (inv_mul_eq_div _ _)),((riemannZeta_eq_inv_sub_mul hn₂).trans (inv_mul_eq_div _ _)),
+    ((riemannZeta_eq_inv_sub_mul hn₃).trans (inv_mul_eq_div _ _))]
   simp only [add_sub_cancel_left]
   field_simp [hs,h₁,h₂,_h₃]
   ring
 
 theorem zeroFreqRegZero4_atZero (p k : ℕ) :
     zeroFreqRegZero4 p k 0= -(3/4:ℂ)*(Nat.choose (k+3) 3:ℂ) := by
-  simp [zeroFreqRegZero4,zetaMulSubOne_one,riemannZeta_zero,qBinom_one_choose4]
+  simp [zeroFreqRegZero4,riemannZeta₁_one,riemannZeta_zero,qBinom_one_choose4]
   ring
 
 theorem zeroFreqRegZero4_differentiableAt (p k : ℕ) (hp : p.Prime) :
@@ -74,18 +73,18 @@ theorem zeroFreqRegZero4_differentiableAt (p k : ℕ) (hp : p.Prime) :
     ((differentiableAt_riemannZeta (by norm_num : (3:ℂ)*0≠1)).comp (0:ℂ) (by fun_prop))
   have h₃ : DifferentiableAt ℂ (fun s : ℂ=>riemannZeta (4*s)) 0 :=
     ((differentiableAt_riemannZeta (by norm_num : (4:ℂ)*0≠1)).comp (0:ℂ) (by fun_prop))
-  have hd₁ : DifferentiableAt ℂ (fun s : ℂ=>zetaMulSubOne (1+s)) 0 :=
-    differentiable_zetaMulSubOne.differentiableAt.comp (0:ℂ) (by fun_prop)
-  have hd₂ : DifferentiableAt ℂ (fun s : ℂ=>zetaMulSubOne (1+2*s)) 0 :=
-    differentiable_zetaMulSubOne.differentiableAt.comp (0:ℂ) (by fun_prop)
-  have hd₃ : DifferentiableAt ℂ (fun s : ℂ=>zetaMulSubOne (1+3*s)) 0 :=
-    differentiable_zetaMulSubOne.differentiableAt.comp (0:ℂ) (by fun_prop)
+  have hd₁ : DifferentiableAt ℂ (fun s : ℂ=>riemannZeta₁ (1+s)) 0 :=
+    differentiable_riemannZeta₁.differentiableAt.comp (0:ℂ) (by fun_prop)
+  have hd₂ : DifferentiableAt ℂ (fun s : ℂ=>riemannZeta₁ (1+2*s)) 0 :=
+    differentiable_riemannZeta₁.differentiableAt.comp (0:ℂ) (by fun_prop)
+  have hd₃ : DifferentiableAt ℂ (fun s : ℂ=>riemannZeta₁ (1+3*s)) 0 :=
+    differentiable_riemannZeta₁.differentiableAt.comp (0:ℂ) (by fun_prop)
   have hQ : DifferentiableAt ℂ (fun s : ℂ=>qBinom k 3 ((p:ℂ)^(-s))) 0 := by
     simp_rw [←eval_qBinomPoly]
     apply (qBinomPoly ℂ k 3).differentiable.differentiableAt.comp 0
     exact differentiableAt_id.neg.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hp.ne_zero))
   exact ((((h₁.mul h₂).mul h₃).div ((hd₁.mul hd₂).mul hd₃)
-    (by simp [zetaMulSubOne_one])).const_mul 6).mul hQ
+    (by simp [riemannZeta₁_one])).const_mul 6).mul hQ
 
 def gammaScaledAtZero4 (s : ℂ) : ℂ := 2*(Real.pi:ℂ)*Complex.Gammaℝ (s+2)
 
@@ -139,8 +138,8 @@ theorem gammaRatioRegZero4_differentiableAt (r : ℕ) :
   exact (((h₁.pow (3-r)).mul (differentiableAt_id.pow r)).mul (h₂.pow r)).mul h₃
 
 theorem zeroFrequencyDual_regularZero4 (p k r : ℕ) (hr : r≤3) (s : ℂ) (hs : s≠0)
-    (h₁ : zetaMulSubOne (1+s)≠0) (h₂ : zetaMulSubOne (1+2*s)≠0)
-    (h₃ : zetaMulSubOne (1+3*s)≠0) :
+    (h₁ : riemannZeta₁ (1+s)≠0) (h₂ : riemannZeta₁ (1+2*s)≠0)
+    (h₃ : riemannZeta₁ (1+3*s)≠0) :
     zeroFreqZetaSeries4 p k s*(quarticYunGamma r s/quarticYunGamma r (1-s))=
       zeroFreqRegZero4 p k s*gammaRatioRegZero4 r s := by
   rw [zeroFreqZeta_regularZero4 p k s hs h₁ h₂ h₃,gammaRatioRegZero4_eq r hr s hs]

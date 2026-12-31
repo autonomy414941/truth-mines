@@ -7,7 +7,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-!
 # Meromorphic Laurent-Order Extraction and Mellin–Barnes Pole-Cancellation Engine
@@ -36,6 +36,7 @@ Statement-independent complex-analytic and Mellin–Barnes rescaling lemmas esta
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (exists_riemannZeta₁_ball_bounds norm_riemannZeta_one_add_le_log)
 
 open Filter MeasureTheory Set Complex
 open scoped BigOperators Topology ComplexConjugate Real
@@ -928,7 +929,7 @@ private lemma exists_rescaled_zeta_factor_bounds (K : ℝ) (hK : 1 ≤ K) :
         (1 ≤ |m| → 1 ≤ K * |ε * u| →
           ‖(ε : ℂ) * riemannZeta (1 + (ε : ℂ) - Complex.I * ((m * ε * u : ℝ) : ℂ))‖ ≤
             (C₁ * K) * ε * (1 + Real.log (1 + K * |u|))) := by
-  obtain ⟨M₂, _, hM₂_ge1, _, hM₂⟩ := exists_zetaMulSubOne_ball_bounds 2 (by norm_num)
+  obtain ⟨M₂, _, hM₂_ge1, _, hM₂⟩ := exists_riemannZeta₁_ball_bounds 2 (by norm_num)
   let C₁ : ℝ := max M₂ 6
   have hC₁_ge1 : 1 ≤ C₁ := le_trans hM₂_ge1 (le_max_left _ _)
   have hC₁_geM : M₂ ≤ C₁ := le_max_left _ _
@@ -966,8 +967,8 @@ private lemma exists_rescaled_zeta_factor_bounds (K : ℝ) (hK : 1 ≤ K) :
       apply hs_ne
       rw [hs_eq, h0, add_zero]
     have hmul_eq : (ε : ℂ) * riemannZeta s =
-        zetaMulSubOne (1 + z) / (1 - Complex.I * ((m * u : ℝ) : ℂ)) := by
-      rw [hs_eq, riemannZeta_eq_zetaMulSubOne_div (by rw [← hs_eq]; exact hs_ne)]
+        riemannZeta₁ (1 + z) / (1 - Complex.I * ((m * u : ℝ) : ℂ)) := by
+      rw [hs_eq, ((riemannZeta_eq_inv_sub_mul (by rw [← hs_eq]; exact hs_ne)).trans (inv_mul_eq_div _ _))]
       have hsub : 1 + z - 1 = (ε : ℂ) * (1 - Complex.I * ((m * u : ℝ) : ℂ)) := by
         dsimp [z]; ring
       rw [hsub]
@@ -1070,7 +1071,7 @@ private lemma tendsto_rescaled_symZetaVerticalProd (k : ℕ) (u : ℝ) :
       (fun ε : ℝ => ((ε : ℂ) ^ (k + 1)) * symZetaVerticalProd k (1 + (ε : ℂ)) (ε * u)) =ᶠ[𝓝[>] 0]
         fun ε : ℝ =>
           ∏ j : Fin (k + 1),
-            (zetaMulSubOne (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))) /
+            (riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))) /
               (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))) := by
     filter_upwards [self_mem_nhdsWithin] with ε hε
     have hε0 : (0 : ℝ) < ε := hε
@@ -1089,8 +1090,8 @@ private lemma tendsto_rescaled_symZetaVerticalProd (k : ℕ) (u : ℝ) :
     have hs_eq : s = 1 + (ε : ℂ) * (1 - Complex.I * (a : ℂ)) := by
       dsimp [s, a]; push_cast; ring
     change (ε : ℂ) * riemannZeta s =
-      zetaMulSubOne (1 + (ε : ℂ) * (1 - Complex.I * (a : ℂ))) / (1 - Complex.I * (a : ℂ))
-    rw [riemannZeta_eq_zetaMulSubOne_div hs_ne, hs_eq]
+      riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * (a : ℂ))) / (1 - Complex.I * (a : ℂ))
+    rw [((riemannZeta_eq_inv_sub_mul hs_ne).trans (inv_mul_eq_div _ _)), hs_eq]
     have hden_ne : (1 : ℂ) - Complex.I * (a : ℂ) ≠ 0 := by
       intro h0
       have hre := congrArg Complex.re h0
@@ -1103,19 +1104,19 @@ private lemma tendsto_rescaled_symZetaVerticalProd (k : ℕ) (u : ℝ) :
       Tendsto
         (fun ε : ℝ =>
           ∏ j : Fin (k + 1),
-            (zetaMulSubOne (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))) /
+            (riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))) /
               (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))))
         (𝓝[>] 0)
         (𝓝 (∏ j : Fin (k + 1),
           ((1 : ℂ) / (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))))) := by
     refine tendsto_finsetProd Finset.univ (fun j _ => ?_)
     have hcont : Continuous (fun ε : ℝ =>
-        zetaMulSubOne (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ)))) :=
-      continuous_zetaMulSubOne.comp (by fun_prop)
+        riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ)))) :=
+      differentiable_riemannZeta₁.continuous.comp (by fun_prop)
     have hnum : Tendsto (fun ε : ℝ =>
-        zetaMulSubOne (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))))
+        riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * ((((k : ℝ) - 2 * (j.val : ℝ)) * u : ℝ) : ℂ))))
         (𝓝[>] 0) (𝓝 1) := by
-      simpa [zetaMulSubOne_one] using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+      simpa [riemannZeta₁_one] using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
     exact hnum.div_const _
   have htarget :
       (∏ j : Fin (k + 1),
@@ -1433,7 +1434,7 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
         (𝓝[>] 0)
         (𝓝 (((1 / (2 * Real.pi)) * ∫ t : ℝ,
           K_even t * ‖riemannZeta (1 + Complex.I * ((2*t : ℝ) : ℂ))‖^2 : ℝ) : ℂ)) := by
-  obtain ⟨M₂, _, hM₂_ge1, _, hM₂⟩ := exists_zetaMulSubOne_ball_bounds 2 (by norm_num)
+  obtain ⟨M₂, _, hM₂_ge1, _, hM₂⟩ := exists_riemannZeta₁_ball_bounds 2 (by norm_num)
   let bound : ℝ → ℝ := fun t =>
     C * (M₂ ^ 2) * ((1 + t ^ 2)⁻¹) +
       (36 * C) * ((1 + Real.log (1 + 2 * |t|)) ^ 2 / (1 + t ^ 2))
@@ -1524,7 +1525,7 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
             rw [← him]; exact Complex.abs_im_le_norm z
           have harg_eq : (1 : ℂ) + (ε : ℂ) - Complex.I * ((2 * t : ℝ) : ℂ) = 1 + z := by
             dsimp [z]; ring
-          rw [harg_eq, riemannZeta_eq_zetaMulSubOne_div hne, add_sub_cancel_left, norm_div]
+          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _)), add_sub_cancel_left, norm_div]
           exact div_le_div₀ (by positivity) (hM₂ z hznorm).1
             (mul_pos two_pos (abs_pos.mpr ht0)) hden
         have hz_plus : ‖riemannZeta (1 + (ε : ℂ) + Complex.I * ((2 * t : ℝ) : ℂ))‖ ≤ M₂ / (2 * |t|) := by
@@ -1543,7 +1544,7 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
             rw [← him]; exact Complex.abs_im_le_norm z
           have harg_eq : (1 : ℂ) + (ε : ℂ) + Complex.I * ((2 * t : ℝ) : ℂ) = 1 + z := by
             dsimp [z]; ring
-          rw [harg_eq, riemannZeta_eq_zetaMulSubOne_div hne, add_sub_cancel_left, norm_div]
+          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _)), add_sub_cancel_left, norm_div]
           exact div_le_div₀ (by positivity) (hM₂ z hznorm).1
             (mul_pos two_pos (abs_pos.mpr ht0)) hden
         have ht2_pos : 0 < t ^ 2 := sq_pos_of_ne_zero ht0
