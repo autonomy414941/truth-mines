@@ -82,27 +82,26 @@ theorem ergoregionCubic_neg {ν η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
       apply mul_neg_of_neg_of_pos
       · nlinarith [mul_pos (by linarith : 0 < -1-B) (by linarith : 0 < 1-B)]
       · nlinarith [mul_pos (sub_pos.mpr hBA) hν,show ν*A = -1 by
-          dsimp [A]; field_simp [hν.ne']; ring]
+          dsimp [A]; field_simp [hν.ne']]
     rw [ergoregionCubic_derivative_factor,hH,zero_mul,sub_zero]
     exact mul_neg_of_pos_of_neg (by positivity) hG
   · let s := (1-ν)/ν
     let u := (η-A)/(B-η)
     have hs : 0 < s := div_pos (sub_pos.mpr hν1) hν
-    have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr hη1) (sub_nonneg.mpr hl)
+    have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr hη1) (sub_nonneg.mpr hl.le)
     have eS : 1+s=ν⁻¹ := by dsimp [s]; field_simp [hν.ne']; ring
-    have eA : -(1+s)=A := by rw [eS]; rfl
+    have eA : -(1+s)=A := by rw [eS]; simp [A,div_eq_mul_inv]
     have eB : -((1+s)^2+1)/(2*(1+s))=B := by
       rw [eS]
       dsimp [B]
       field_simp [hν.ne']
-      ring
     have eU : (A+u*B)/(1+u)=η := by
       apply (div_eq_iff (by positivity : 1+u≠0)).mpr
-      dsimp [u]
-      field_simp [ne_of_gt (sub_pos.mpr hl)]
-      ring
+      have hd : 0 < B-η := sub_pos.mpr hl
+      have hEq : u*(B-η)=η-A := div_mul_cancel₀ _ hd.ne'
+      linear_combination hEq
     have h := ergoregionCertificate_pos hs hu
-    rw [← ergoregionCertificate_identity hs hu,eA,eB,eU,eS,one_div_inv] at h
+    rw [← ergoregionCertificate_identity hs hu,eA,eB,eU,eS,one_div,inv_inv] at h
     have hp : 0 < 4*(ν⁻¹)^5*(1+u)^3 := by positivity
     by_contra! hn
     have hh := mul_nonneg hp.le hn

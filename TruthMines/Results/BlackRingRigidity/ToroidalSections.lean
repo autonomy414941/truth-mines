@@ -99,7 +99,7 @@ def embed (α : ℝ) (p : V3 × V2) : E :=
 theorem continuous_embed (α : ℝ) : Continuous (embed α) := by
   apply continuous_pi
   intro i
-  fin_cases i <;> simp only [embed,Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.head_cons]
+  fin_cases i <;> simp only [embed]
   all_goals fun_prop
 
 theorem section_image {ν c : ℝ} (hν : 0 < ν) (hc : 0 < c) (hc1 : ν*c < 1) :
@@ -129,12 +129,12 @@ theorem section_image {ν c : ℝ} (hν : 0 < ν) (hc : 0 < c) (hc1 : ν*c < 1) 
         nlinarith only [hp3sq,sq_nonneg (p.1 0),sq_nonneg (p.1 1)]
       linarith [neg_abs_le (p.1 2)]
     have hu2 : u2 (embed α p)=(C+p.1 2)^2 := by
-      simp only [u2,embed,Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.head_cons]
+      change ((C+p.1 2)*p.2 0)^2+((C+p.1 2)*p.2 1)^2=(C+p.1 2)^2
       linear_combination -(C+p.1 2)^2*hp2sq
     refine ⟨rfl,(rho_eq_iff hν hc hc1 _).mpr ?_⟩
     change u1 (embed α p)+(Real.sqrt (u2 (embed α p))-C)^2=r^2
     rw [hu2,Real.sqrt_sq_eq_abs,abs_of_pos hpos]
-    simp only [u1,embed,Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.head_cons]
+    change p.1 0^2+p.1 1^2+(C+p.1 2-C)^2=r^2
     linarith [show (C+p.1 2-C)^2=(p.1 2)^2 by ring]
   · rintro ⟨h0,hρ⟩
     have hρ' : rho ν x < ν⁻¹ := by

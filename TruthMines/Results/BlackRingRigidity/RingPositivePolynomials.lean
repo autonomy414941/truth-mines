@@ -166,8 +166,8 @@ theorem psiPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rcases eq_or_lt_of_le hξ1 with he | hl
   · have hp := psi_axis_certificate_pos hs hu
     rw [← psi_axis_certificate_identity hs] at hp
-    have hh := pos_of_mul_pos_left hp (by positivity : 0 ≤ (1+s)^4)
-    rwa [eν,← he,eη] at hh
+    have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^4)
+    simpa only [eν,he,eη] using hh
   · let t := (1-ξ)/(1+ξ)
     have ht : 0 ≤ t := div_nonneg (sub_nonneg.mpr hξ2) (by linarith)
     have eξ : (1-t)/(1+t)=ξ := by
@@ -176,7 +176,7 @@ theorem psiPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
       ring
     have hp := psi_certificate_pos hs ht hu
     rw [← psi_certificate_identity hs ht] at hp
-    have hh := pos_of_mul_pos_left hp (by positivity : 0 ≤ (1+s)^4*(1+t)^2)
+    have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^4*(1+t)^2)
     rwa [eν,eξ,eη] at hh
 
 theorem det_certificate_identity {s t u : ℝ} (hs : 0 < s) (ht : 0 ≤ t) :
@@ -220,8 +220,8 @@ theorem detPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   rcases eq_or_lt_of_le hξ1 with he | hl
   · have hp := det_axis_certificate_pos hs hu
     rw [← det_axis_certificate_identity hs] at hp
-    have hh := pos_of_mul_pos_left hp (by positivity : 0 ≤ (1+s)^6)
-    rwa [eν,← he,eη] at hh
+    have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^6)
+    simpa only [eν,he,eη] using hh
   · let t := (1-ξ)/(1+ξ)
     have ht : 0 ≤ t := div_nonneg (sub_nonneg.mpr hξ2) (by linarith)
     have eξ : (1-t)/(1+t)=ξ := by
@@ -230,7 +230,7 @@ theorem detPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
       ring
     have hp := det_certificate_pos hs ht hu
     rw [← det_certificate_identity hs ht] at hp
-    have hh := pos_of_mul_pos_left hp (by positivity : 0 ≤ (1+s)^6*(1+t)^2)
+    have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^6*(1+t)^2)
     rwa [eν,eξ,eη] at hh
 
 end RingModel

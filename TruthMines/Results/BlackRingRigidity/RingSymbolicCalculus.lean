@@ -16,6 +16,7 @@ unverified primitive. -/
 @[expose] public noncomputable section
 
 open Set TruthMines.Core.Geometry.Lorentzian
+open scoped ContDiff
 namespace TruthMines.Results.BlackRingRigidity.RingModel
 
 inductive RationalExpr where
@@ -150,15 +151,15 @@ theorem eval_deriv (i : I) (p : RationalExpr) {x : E} (h : defined p x) :
     ring
   | neg p hp =>
     simp only [deriv,value,hp h,D,Coordinate.partialAlong]
-    rw [fderiv_neg]
+    rw [fderiv_fun_neg]
     rfl
   | inv p hp =>
     have hd := (hasDerivAt_inv h.2).comp_hasFDerivAt x
       (differentiable_at p h.1).hasFDerivAt
     change -((p.value x)⁻¹*(p.value x)⁻¹*value (deriv i p) x) =
-      fderiv ℝ (fun y => (p.value y)⁻¹) x (e i)
+      fderiv ℝ ((fun y : ℝ => y⁻¹) ∘ p.value) x (e i)
     rw [hp h.1,hd.fderiv]
-    simp only [D,Coordinate.partialAlong,ContinuousLinearMap.smul_apply,smul_eq_mul,neg_mul]
+    simp only [D,Coordinate.partialAlong,_root_.smul_apply,smul_eq_mul,neg_mul]
     rw [← mul_inv,← pow_two]
 
 theorem eval_second (i j : I) (p : RationalExpr) {U : Set E} (ho : IsOpen U)
