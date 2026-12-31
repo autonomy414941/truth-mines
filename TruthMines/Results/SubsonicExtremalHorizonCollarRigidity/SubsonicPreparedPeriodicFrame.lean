@@ -44,7 +44,7 @@ theorem exists_periodic {Ω:ℝ} (hg:GaussianNullVacuumData4 S Ω g) (hΩ:Ω≠0
   have hC:IsCompact C:=(isCompact_Icc.prod hK).image contDiff_embed4.continuous
   have hCc:C⊆c.spacetimeDomain:=by
     rintro _ ⟨⟨v,y⟩,hy,rfl⟩
-    simpa only [NormalChart4.spacetimeDomain,mem_preimage,proj4_embed4] using hKc hy.2
+    simpa only [NormalChart4.spacetimeDomain,Set.mem_preimage,proj4_embed4] using hKc hy.2
   obtain ⟨R,hR,W,hW,hCW,_,F,hF,hinit,hdom,hode⟩:=c.exists_radial_parallel_frame hg hC hCc
   let W':=(fun q:ℝ×E4=>embed4 q.1 q.2) ⁻¹' W
   have hW':IsOpen W':=hW.preimage contDiff_embed4.continuous

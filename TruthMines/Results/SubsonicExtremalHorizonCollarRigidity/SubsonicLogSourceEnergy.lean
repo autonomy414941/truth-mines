@@ -52,7 +52,9 @@ theorem logSourceEnergy_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hn:0≤n:=Nat.cast_nonneg _
   have hm:0≤m:=by unfold m;positivity
   have hk':0≤k':=Nat.cast_nonneg _
-  have hC:1≤C:=by unfold C;positivity
+  have hC:1≤C:=by
+    unfold C
+    exact le_add_of_nonneg_right (mul_nonneg (add_nonneg hm hk') (mul_nonneg (sq_nonneg A) hn))
   refine ⟨C,hC,?_⟩
   intro sgn hs z hz hk
   let f:=fun s=>P.logVariation Γ sgn s z

@@ -72,11 +72,12 @@ theorem normalProjection_chart_radialCylinder {U:Set E} {R:ℝ} (hR:0<R)
       (abs_lt.mp hz.2) h0
   have hzadd:z₀+z 1 • e 1=z:=radialScale_add_self z
   have hq:c.horizonSectionPoint z∈S.crossSection:=c.horizonSectionPoint_mem hsub hz
-  have hz0:z₀+0 • e 1=z₀:=by simp
   change S.normalProjection (c.coord.symm (proj4 (z₀+z 1 • e 1)))=
     S.normalProjection (c.coord.symm (proj4 (z₀+0 • e 1))) at he
-  rw [hzadd,hz0,show c.coord.symm (proj4 z₀)=c.horizonSectionPoint z from rfl,
-    S.normalProjection_section hq] at he
+  simp only [hzadd,zero_smul,add_zero] at he
+  change S.normalProjection (c.coord.symm (proj4 z))=
+    S.normalProjection (c.horizonSectionPoint z) at he
+  rw [S.normalProjection_section hq] at he
   simpa only [spacetimeInverse,proj4_embed4] using he
 
 theorem radialCylinder_is_helicalStrip {U:Set E} {R:ℝ} (hR:0<R)

@@ -31,12 +31,15 @@ variable {S:HorizonShell4} {c:NormalChart4 S} {g:MetricField} (P:PreparedRadialF
 
 def variationWeight (Γ:E4→ℝ) (z:E):ℝ := SubsonicVariation.l1 (P.variation Γ z)
 
-lemma variationWeight_nonneg (Γ:E4→ℝ) (z:E):0≤P.variationWeight Γ z :=
-  Finset.sum_nonneg fun _ _=>abs_nonneg _
+lemma variationWeight_nonneg (Γ:E4→ℝ) (z:E):0≤P.variationWeight Γ z :=by
+  change 0≤∑ s:SubsonicVariationIndex,|P.variation Γ z s|
+  exact Finset.sum_nonneg fun _ _=>abs_nonneg _
 
 lemma variation_abs_le (Γ:E4→ℝ) (z:E) (s:SubsonicVariationIndex):
-    |P.variation Γ z s|≤P.variationWeight Γ z :=
-  Finset.single_le_sum (fun _ _=>abs_nonneg _) (Finset.mem_univ s)
+    |P.variation Γ z s|≤P.variationWeight Γ z :=by
+  change |P.variation Γ z s|≤∑ r:SubsonicVariationIndex,|P.variation Γ z r|
+  exact Finset.single_le_sum (f:=fun r:SubsonicVariationIndex=>|P.variation Γ z r|)
+    (fun _ _=>abs_nonneg _) (Finset.mem_univ s)
 
 abbrev Controlled (Γ:E4→ℝ) (K:Set E) (f:E→ℝ):Prop :=
   GeneratorControlled P.V K (fun a y=>c.chartScaledFrame Γ y a) (P.variationWeight Γ) f
@@ -49,7 +52,7 @@ lemma controlled_from_flat {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (h1:∀ z∈P.V,∀ a:I,|c.regularScaledDerivative Γ a (D 0 f) z|≤P.variationWeight Γ z) :
     P.Controlled Γ K f := by
   have hs:=((allGeneratorFlat_iff P.W_open).mp hf).1
-  obtain ⟨A,hA,hAb⟩:=hK.exists_bound_of_continuousOn (hs.continuousOn.mono hKW)
+  obtain ⟨A,hAb⟩:=hK.exists_bound_of_continuousOn (hs.continuousOn.mono hKW)
   obtain ⟨B,hB,hBb⟩:=finite_continuous_uniform_bound hK
     (f:=fun a=>c.regularScaledDerivative Γ a f)
     (fun a=>(((allGeneratorFlat_iff P.W_open).mp
@@ -208,20 +211,22 @@ lemma differentiatedTransport_controlled {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         cylDirection (X a) (D 0 rhs) z := by
       have he:cylDirection (X 1) (D 0 f)=ᶠ[𝓝 z]D 0 rhs:=by
         filter_upwards [P.V_open.mem_nhds hv] with y hy;exact hfirst y hy
-      unfold cylDirection
-      simp_rw [D_congr_nhds he]
+      change (∑ b:I,X a z b*D b (cylDirection (X 1) (D 0 f)) z)=
+        ∑ b:I,X a z b*D b (D 0 rhs) z
+      exact Finset.sum_congr rfl fun b _=>by rw [D_congr_nhds he b]
     have hbr:cylBracket (X 1) (X a) z=if a=0 then X 0 z else 0 :=by
       rw [c.chartScaledFrame_bracket hg P.open_U P.W_sub hv.1 hv.2]
       by_cases ha:a=0
       · subst a
         simp [scaledStructure,e,Pi.single_apply]
+        rfl
       · simp [scaledStructure,ha]
     rw [hdir] at hc
     by_cases ha:a=0
     · have hb:cylDirection (cylBracket (X 1) (X a)) (D 0 f) z=
           cylDirection (X 0) (D 0 f) z :=by
         unfold cylDirection
-        rw [hbr,if_pos ha]
+        rw [hbr,ite_eq_left ha]
       rw [hb] at hc
       have hval:cylDirection (X 1) (cylDirection (X a) (D 0 f)) z=
         cylDirection (X a) (D 0 rhs) z+cylDirection (X 0) (D 0 f) z := by linarith only [hc]
@@ -230,7 +235,7 @@ lemma differentiatedTransport_controlled {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         simpa only [add_comm] using add_le_add (hGb.2.2.2 a) (hFb.2.2.2 0))
     · have hb:cylDirection (cylBracket (X 1) (X a)) (D 0 f) z=0 :=by
         unfold cylDirection
-        rw [hbr,if_neg ha]
+        rw [hbr,ite_eq_right ha]
         simp
       rw [hb] at hc
       have hval:cylDirection (X 1) (cylDirection (X a) (D 0 f)) z=
@@ -282,8 +287,9 @@ theorem transported_radial_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       cylDirection (fun y=>c.chartScaledFrame Γ y a) (D 0 f):=by
       filter_upwards [P.V_open.mem_nhds hz] with y hy
       exact c.regularScaledDerivative_eq P.open_U (hf.D P.W_open 0) hy.1 hy.2 a
-    unfold cylDirection
-    simp_rw [D_congr_nhds he]
+    change (∑ b:I,X z b*D b (c.regularScaledDerivative Γ a (D 0 f)) z)=
+      ∑ b:I,X z b*D b (cylDirection (fun y=>c.chartScaledFrame Γ y a) (D 0 f)) z
+    exact Finset.sum_congr rfl fun b _=>by rw [D_congr_nhds he b]
   have h(s:TransportedIndex):∃ C≥0,∀ z∈K∩P.V,
       |cylDirection X (P.transported Γ s) z|≤C*P.variationWeight Γ z :=by
     cases s with

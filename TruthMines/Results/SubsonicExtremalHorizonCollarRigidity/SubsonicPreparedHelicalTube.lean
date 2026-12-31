@@ -51,8 +51,12 @@ lemma helicalJoint_continuous (Ω:ℝ):
           (fun _ hp=>hp))) (fun p hp=>⟨mem_univ _,c.inverse_mem_shell hp⟩)
   have hC:ContinuousOn (fun p:ℝ×E=>c.coord (c.helicalSpatial Ω p.1 p.2)) H:=
     c.smooth.continuousOn.comp (hsp.mono fun _ hp=>hp.1) (fun _ hp=>hp.2)
-  exact contDiff_embed4.continuous.comp_continuousOn
-    (((continuous_apply (0:I)).comp continuous_snd |>.add continuous_fst).continuousOn.prodMk hC)
+  have htime:Continuous (fun p:ℝ×E=>p.2 0+p.1):=
+    ((continuous_apply (0:I)).comp continuous_snd).add continuous_fst
+  have hpair:ContinuousOn (fun p:ℝ×E=>(p.2 0+p.1,c.coord (c.helicalSpatial Ω p.1 p.2))) H:=
+    htime.continuousOn.prodMk hC
+  change ContinuousOn (fun p:ℝ×E=>embed4 (p.2 0+p.1) (c.coord (c.helicalSpatial Ω p.1 p.2))) H
+  exact contDiff_embed4.continuous.comp_continuousOn hpair
 
 lemma helicalOverlap_time (Ω s t:ℝ) (z:E):
     z∈c.helicalOverlap c Ω s↔z+t • e 0∈c.helicalOverlap c Ω s :=by
@@ -78,6 +82,7 @@ theorem exists_compact_helical_tube {Ω:ℝ} (hP:P.Periodic Ω)
     (c.helicalJoint_overlap_open Ω) P.W_open
   have hsub:({0}:Set ℝ)×ˢ K⊆A:=by
     rintro ⟨s,z⟩ ⟨hs,hz⟩
+    change s=0 at hs
     subst s
     have hd:=P.W_sub (hKW hz)
     refine ⟨⟨hd,?_⟩,?_⟩
@@ -100,6 +105,7 @@ theorem exists_compact_helical_tube {Ω:ℝ} (hP:P.Periodic Ω)
   have hC:IsOpen C:=(hB.inter P.W_open).preimage hL
   have hC0:({0}:Set ℝ)×ˢ K⊆C:=by
     rintro ⟨t,z⟩ ⟨ht,hz⟩
+    change t=0 at ht
     subst t
     simpa [C,L] using (show z∈B∩P.W from ⟨hKB hz,hKW hz⟩)
   obtain ⟨A₂,B₂,hA₂,hB₂,h00,hKB₂,hA₂B₂⟩:=generalized_tube_lemma isCompact_singleton hK hC hC0
@@ -131,7 +137,9 @@ theorem exists_compact_helical_tube {Ω:ℝ} (hP:P.Periodic Ω)
       refine Fin.cases ?_ (fun a=>?_) i
       · simp [z₀,e]
       · refine Fin.cases ?_ (fun b=>?_) a
-        · simp [z₀,proj4,e]
+        · simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,z₀,embed4_succ_coord,proj4]
+          rw [show (0:I4).succ=(1:I) by decide,radialScale_radial]
+          simp [e]
         · change radialScale 0 z b.succ.succ+z 1 • e 1 b.succ.succ=z b.succ.succ
           rw [radialScale_other 0 _ (by fin_cases b <;> decide)]
           simp [e,show b.succ.succ≠(1:I) by fin_cases b <;> decide]
@@ -157,7 +165,9 @@ theorem exists_compact_helical_tube {Ω:ℝ} (hP:P.Periodic Ω)
           c.helicalChartMap c Ω s z'+z 0 • e 0:=by
         rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add (z 0))
           (c.helicalChartMap c Ω s z'),←c.helicalChartMap_time_translate,
-          HorizonShell4.vTranslationFlow_eq_add,htime]
+          HorizonShell4.vTranslationFlow_eq_add]
+        change c.helicalChartMap c Ω s z=c.helicalChartMap c Ω s (z'+z 0 • e 0)
+        rw [show z'+z 0 • e 0=z from htime z]
       rw [he]
       exact (P.W_time hP _ (z 0)).mp hW
   refine ⟨U,hU,hKU,R,η,hR,min_le_right _ _,hη,hWP,

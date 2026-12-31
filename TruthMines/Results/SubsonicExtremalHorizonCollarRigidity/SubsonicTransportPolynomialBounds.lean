@@ -33,7 +33,7 @@ variable {V K:Set E} {X:I→E→E} {w:E→ℝ}
 
 lemma const (hw:∀ z∈K,z∈V→0≤w z) (a:ℝ) :
     GeneratorControlled V K X w (fun _=>a) := by
-  refine ⟨contDiffOn_const,1+|a|,by positivity,fun z hz hv=>?_⟩
+  refine ⟨contDiffOn_const,1+|a|,by linarith [abs_nonneg a],fun z hz hv=>?_⟩
   have hc(i:I):D i (fun _ :E=>a) z=0:=Coordinate.partialAlong_const e i a z
   have hh:D 0 (fun _ :E=>a)=(fun _=>0):=funext fun y=>Coordinate.partialAlong_const e 0 a y
   have h0(i:I):D i (fun _ :E=>(0:ℝ)) z=0:=Coordinate.partialAlong_const e i 0 z
@@ -118,7 +118,7 @@ lemma mul (hV:IsOpen V) (hw:∀ z∈K,z∈V→0≤w z) {f g:E→ℝ}
       cylDirection_mul hV hfd hg hv,cylDirection_mul hV hf hgd hv]
     exact (abs_add_le _ _).trans ((add_le_add
       ((abs_add_le _ _).trans (add_le_add (hL (hf3 a) hg0) (hL hf2 (hg1 a))))
-      ((abs_add_le _ _).trans (add_le_add (hR (hf1 a) hg2) (hR hf0 (hg3 a))))).trans (by ring_nf))
+      ((abs_add_le _ _).trans (add_le_add (hR (hf1 a) hg2) (hR hf0 (hg3 a))))).trans (by ring_nf; exact le_rfl))
 
 lemma neg (hV:IsOpen V) (hw:∀ z∈K,z∈V→0≤w z) {f:E→ℝ}
     (hf:GeneratorControlled V K X w f) :

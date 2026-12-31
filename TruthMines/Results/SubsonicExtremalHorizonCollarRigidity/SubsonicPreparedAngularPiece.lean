@@ -96,9 +96,22 @@ theorem exists_preparedPiece {Ω:ℝ} {g:MetricField}
   obtain ⟨U,hU,hKU,R,η,hR,hRP,hη,hsub,hov,hm,hU_time⟩:=
     P.exists_compact_helical_tube hP (p.baseSpacetime_compact i) hKW
       (fun z hz=>(p.baseSpacetime_zero i hz).1)
-  exact ⟨{P:=P,periodic:=hP,U:=U,open_U:=hU,contains_base:=hKU,
-    R:=R,eta:=η,R_pos:=hR,R_le:=hRP,eta_pos:=hη,sub:=hsub,overlap:=hov,maps:=hm,
-    time_invariant:=hU_time}⟩
+  exact ⟨{
+    P:=P
+    periodic:=hP
+    U:=U
+    open_U:=hU
+    contains_base:=hKU
+    R:=R
+    eta:=η
+    R_pos:=hR
+    R_le:=hRP
+    eta_pos:=hη
+    sub:=hsub
+    overlap:=hov
+    maps:=hm
+    time_invariant:=hU_time }⟩
+
 
 end HorizonShell4.AngularPartition
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

@@ -65,7 +65,7 @@ theorem helical_connection_full {Ω:ℝ} {g:MetricField}
       (d.metric_det_ne_zero hg (c.helicalChartMap_mapsTo d Ω s hz)) a i b
   ext a b
   unfold matrixDirection cylDirection C C' connectionAlong coordinateLCMatrix
-  simp only [Matrix.sub_apply,Matrix.mul_apply,Matrix.mulVec,dotProduct,h,Finset.mul_sum,
+  simp only [Matrix.sub_apply,Matrix.mulVec,dotProduct,h,Finset.mul_sum,
     Finset.sum_mul,Finset.sum_sub_distrib,mul_sub]
   have h1:
       (∑ i:I,∑ t:I,X z i*(J z a t*c.Γc g z t i b))=
@@ -84,6 +84,13 @@ theorem helical_connection_full {Ω:ℝ} {g:MetricField}
         exact Finset.sum_congr rfl fun m _=>Finset.sum_congr rfl fun l _=>
           Finset.sum_congr rfl fun i _=>by ring
   rw [h1,h2]
+  congr 1
+  · change (∑ t:I,∑ i:I,J z a t*(X z i*c.Γc g z t i b))=
+      ∑ t:I,J z a t*(∑ i:I,X z i*c.Γc g z t i b)
+    simp_rw [Finset.mul_sum]
+  · change (∑ m:I,∑ l:I,∑ i:I,(J z l i*X z i)*d.Γc g (F z) a l m*J z m b)=
+      ∑ m:I,(∑ l:I,∑ i:I,J z l i*X z i*d.Γc g (F z) a l m)*J z m b
+    simp_rw [Finset.sum_mul]
 
 /-- For a genuine chart change and any actual frames satisfying the
 matrix intertwiner on an open overlap, their moving connections
@@ -121,11 +128,13 @@ theorem helical_moving_connection {Ω:ℝ} {g:MetricField}
       congr 1
       funext b
       rw [←c.helicalJacobian_entry d Ω s (hov hz) b a]
-      simp [Matrix.mulVec,dotProduct,e]
+      simp [Matrix.mulVec,dotProduct,e,Pi.single_apply]
+      rfl
   have hD:=matrixDirection_congr hU (X:=X) hrel hz
-  rw [matrixDirection_mul hU hJ hB hz,
-    matrixDirection_mul hU hCf hQ hz,
-    matrixDirection_comp hU hV hF hm hC X hz,hJX] at hD
+  rw [matrixDirection_mul hU hJ hB hz,matrixDirection_mul hU hCf hQ hz] at hD
+  change matrixDirection X J z*B z+J z*matrixDirection X B z=
+    matrixDirection X (C∘F) z*Q z+C (F z)*matrixDirection X Q z at hD
+  rw [matrixDirection_comp hU hV hF hm hC X hz,hJX] at hD
   let K:=connectionAlong (coordinateLCMatrix (c.metric g)) X z
   let K':=connectionAlong (coordinateLCMatrix (d.metric g)) (fun _=>J z *ᵥ X z) (F z)
   let Y:=fun _ :E=>J z *ᵥ X z
@@ -146,7 +155,11 @@ theorem helical_moving_connection {Ω:ℝ} {g:MetricField}
       _=C (F z)*matrixDirection X Q z+(matrixDirection Y C (F z)+K'*C (F z))*Q z:=by noncomm_ring
       _=_:=by rw [←hA'];noncomm_ring
   have h:=congrArg (fun A:Matrix I I ℝ=>(C (F z))⁻¹*A) hh
-  simpa only [Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr (hdC _ (hm hz)))] using h
+  change (C (F z))⁻¹*(C (F z)*(Q z*A))=
+    (C (F z))⁻¹*(C (F z)*(matrixDirection X Q z+A'*Q z)) at h
+  rw [←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (hdC _ (hm hz))),Matrix.one_mul,
+    ←Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (hdC _ (hm hz))),Matrix.one_mul] at h
+  exact h
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

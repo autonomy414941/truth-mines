@@ -36,8 +36,11 @@ lemma tailCutoff_nonneg (T:ℝ) (N:ℕ) (t:ℝ):0≤tailCutoff T N t :=by
 
 lemma tailCutoff_le_one (T:ℝ) (N:ℕ) (t:ℝ):tailCutoff T N t≤1 :=by
   unfold tailCutoff nativeLogCutoff5
-  exact mul_le_one₀ (Real.smoothTransition.le_one _)
-    (sub_nonneg.mpr (Real.smoothTransition.le_one _)) (by linarith [Real.smoothTransition.nonneg (-t-(-T-1))])
+  calc
+    _≤1*(1-Real.smoothTransition (-t-(-T-1))):=
+      mul_le_mul_of_nonneg_right (Real.smoothTransition.le_one _)
+        (sub_nonneg.mpr (Real.smoothTransition.le_one _))
+    _≤1:=by rw [one_mul];linarith [Real.smoothTransition.nonneg (-t-(-T-1))]
 
 lemma tailCutoff_one {T t:ℝ} {N:ℕ} (hT:T+1≤t) (hN:t≤(N:ℝ)-1):
     tailCutoff T N t=1 :=

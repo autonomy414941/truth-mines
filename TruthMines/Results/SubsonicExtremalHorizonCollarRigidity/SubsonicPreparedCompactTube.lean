@@ -24,7 +24,7 @@ open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
-namespace HorizonShell4.AngularPartition
+namespace HorizonShell4.AngularPartition.PreparedPiece
 variable {S:HorizonShell4} {p:S.AngularPartition} {Ω:ℝ} {g:MetricField} {i:Fin p.n}
     (A:p.PreparedPiece (g:=g) Ω i)
 
@@ -59,8 +59,8 @@ lemma compactTube_sub: A.compactTube⊆A.P.W :=
 
 theorem exists_logTail {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) :
-    ∃ t₀≥0,∀ b∈p.baseSpacetime i,∀ v∈Icc (-HorizonShell4.period Ω) (HorizonShell4.period Ω),
-      ∀ t≥t₀,∀ sgn:ℝ,sgn=1∨sgn= -1→
+    ∃ t₀:ℝ,0≤t₀ ∧ ∀ b∈p.baseSpacetime i,∀ v∈Icc (-HorizonShell4.period Ω) (HorizonShell4.period Ω),
+      ∀ t:ℝ,t≥t₀ → ∀ sgn:ℝ,sgn=1∨sgn= -1→
       let z:=b+v • e 0+t • e 1
       z∈A.P.logDomain Γ ∧
         (p.chart i).chartAffineFromLog Γ sgn z∈A.compactTube :=by
@@ -141,5 +141,5 @@ theorem exists_logTail {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   · rw [he]
     exact ⟨(b,sgn*v,r),⟨hb,hv',hr⟩,rfl⟩
 
-end HorizonShell4.AngularPartition
+end HorizonShell4.AngularPartition.PreparedPiece
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

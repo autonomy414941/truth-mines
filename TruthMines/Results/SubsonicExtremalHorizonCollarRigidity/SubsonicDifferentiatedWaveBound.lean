@@ -30,7 +30,8 @@ lemma finite_family_bound {ι:Type*} [Fintype ι] {K:Set E} {w:E→ℝ} {f:ι→
     ∃ C≥1,∀ i:ι,∀ z∈K,|f i z|≤C*w z := by
   choose C hC hb using h
   let M:=1+∑ i:ι,C i
-  have hM:1≤M:=by unfold M;linarith [Finset.sum_nonneg fun i _=>hC i]
+  have hsum:0≤∑ i:ι,C i:=Finset.sum_nonneg fun i _=>hC i
+  have hM:1≤M:=by unfold M;linarith
   refine ⟨M,hM,?_⟩
   intro i z hz
   have h0:C i≤M:=by
@@ -109,8 +110,10 @@ theorem generatorCurvature_principal_wave {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     filter_upwards [P.V_open.mem_nhds hz] with y hy
     have h:=P.preparedCurvature_wave hg hΩ hy i j
     change (∑ a:I,∑ b:I,Q y a b*F a b y)=(P.jet Γ y).waveRhs i j
-    simp_rw [F,P.regularSecond_eq hg hf hy]
-    exact h
+    rw [←h]
+    refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+    congr 1
+    exact P.regularSecond_eq hg hf hy a b
   have hQ(a b:I):ContDiffOn ℝ ∞ (fun y=>Q y a b) P.W:=
     (SubsonicWaveJet.Q_smooth a b).contDiffOn.comp (P.jet_smooth hg hΩ) (fun _ _=>mem_univ _)
   have hsd(a b:I):DifferentiableAt ℝ (fun y=>Q y a b) z:=
@@ -121,13 +124,14 @@ theorem generatorCurvature_principal_wave {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hd:=D_congr_nhds he 0
   rw [show D 0 (fun y=>∑ a:I,∑ b:I,Q y a b*F a b y) z=
       ∑ a:I,D 0 (fun y=>∑ b:I,Q y a b*F a b y) z from
-        Coordinate.partialAlong_sum e univ (fun a _=>DifferentiableAt.sum
-          fun b _=>(hsd a b).fun_mul (hFd a b)) 0] at hd
+        Coordinate.partialAlong_sum e univ (f:=fun a y=>∑ b:I,Q y a b*F a b y)
+          (fun a _=>DifferentiableAt.fun_sum
+            fun b _=>(hsd a b).fun_mul (hFd a b)) 0] at hd
   have hinner(a:I):D 0 (fun y=>∑ b:I,Q y a b*F a b y) z=
       ∑ b:I,(D 0 (fun y=>Q y a b) z*F a b z+Q z a b*D 0 (F a b) z) := by
     rw [show D 0 (fun y=>∑ b:I,Q y a b*F a b y) z=
       ∑ b:I,D 0 (fun y=>Q y a b*F a b y) z from
-        Coordinate.partialAlong_sum e univ (fun b _=>(hsd a b).fun_mul (hFd a b)) 0]
+        Coordinate.partialAlong_sum e univ (f:=fun b y=>Q y a b*F a b y) (fun b _=>(hsd a b).fun_mul (hFd a b)) 0]
     exact Finset.sum_congr rfl fun b _=>Coordinate.partialAlong_mul e (hsd a b) (hFd a b) 0
   simp only [hinner,Finset.sum_add_distrib] at hd
   have hD(a b:I):D 0 (F a b) z=
@@ -184,7 +188,11 @@ theorem generatorCurvature_scalarWave_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     exact hh.trans ((mul_le_mul_of_nonneg_left (hJb _ ⟨z,hz.1,rfl⟩ _) hB).trans_eq (by ring))
   obtain ⟨B,hB,hDb⟩:=finite_family_bound (K:=K') (w:=L) (fun z _=>hL z) hDQ
   let H:=1+C+25*B*M+125*N*A
-  have hH:1≤H:=by unfold H;positivity
+  have hH:1≤H:=by
+    unfold H
+    have h1:0≤25*B*M:=by positivity
+    have h2:0≤125*N*A:=by positivity
+    linarith
   refine ⟨H,hH,?_⟩
   intro z hz hzV
   have hu:=hf.D P.W_open 0
@@ -203,19 +211,37 @@ theorem generatorCurvature_scalarWave_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     (cylDirection (frameColumn (c.scaledFrameMatrix Γ) b) u) z=
       c.regularScaledDerivative Γ a (c.regularScaledDerivative Γ b u) z:=
     (P.regularSecond_eq hg hu hzV a b).symm
-  rw [←show (fun a=>directionalMovingConnection (c.metric g) (c.scaledFrameMatrix Γ) a z)=
-      (fun a=>c.regularScaledConnection g Γ a z) from funext fun a=>
-        c.regularScaledConnection_eq hg hΩ P.open_U P.W_sub hzV.1 hzV.2 a] at hS
-  simp_rw [hE2,hE] at hS
-  simp only [mul_sub,Finset.sum_sub_distrib] at hS
-  rw [P.generatorCurvature_principal_wave hg hΩ hzV i j] at hS
+  have hSC:coordinateScalarWave (c.metric g) u z=
+      ∑ a:I,∑ b:I,Q z a b*
+        (c.regularScaledDerivative Γ a (c.regularScaledDerivative Γ b u) z-
+          ∑ s:I,c.regularScaledConnection g Γ a z s b*c.regularScaledDerivative Γ s u z) :=by
+    change coordinateScalarWave (c.metric g) u z=∑ a:I,∑ b:I,Q z a b*
+      (cylDirection (frameColumn (c.scaledFrameMatrix Γ) a)
+        (cylDirection (frameColumn (c.scaledFrameMatrix Γ) b) u) z-
+        ∑ s:I,directionalMovingConnection (c.metric g) (c.scaledFrameMatrix Γ) a z s b*
+          cylDirection (frameColumn (c.scaledFrameMatrix Γ) s) u z) at hS
+    rw [hS]
+    refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+    congr 1
+    rw [hE2 a b]
+    congr 1
+    refine Finset.sum_congr rfl fun s _=>?_
+    rw [hE s,c.regularScaledConnection_eq hg hΩ P.open_U P.W_sub hzV.1 hzV.2 a]
+  simp only [mul_sub,Finset.sum_sub_distrib] at hSC
+  have hPr:(∑ a:I,∑ b:I,Q z a b*
+      c.regularScaledDerivative Γ a (c.regularScaledDerivative Γ b u) z)=
+      D 0 (fun y=>(P.jet Γ y).waveRhs i j) z-
+        ∑ a:I,∑ b:I,D 0 (fun y=>Q y a b) z*F a b z:=
+    P.generatorCurvature_principal_wave hg hΩ hzV i j
+  rw [hPr] at hSC
   have huv (s:I):|c.regularScaledDerivative Γ s u z|≤L z := by
     change |P.variation Γ z (.curvD s i j)|≤∑ r:SubsonicVariationIndex,|P.variation Γ z r|
-    exact Finset.single_le_sum (fun _ _=>abs_nonneg _) (Finset.mem_univ _)
+    exact Finset.single_le_sum (f:=fun r:SubsonicVariationIndex=>|P.variation Γ z r|)
+      (fun _ _=>abs_nonneg _) (Finset.mem_univ (SubsonicVariationIndex.curvD s i j))
   have hDterm (a b:I):|D 0 (fun y=>Q y a b) z*F a b z|≤B*M*L z := by
     rw [abs_mul]
     have h1:=mul_le_mul_of_nonneg_right (hDb (a,b) z ⟨hz,hzV⟩) (abs_nonneg (F a b z))
-    have h2:=mul_le_mul_of_nonneg_left (hFb (a,b) z hz) (show 0≤B*L z by positivity)
+    have h2:=mul_le_mul_of_nonneg_left (hFb (a,b) z hz) (mul_nonneg (show 0≤B by linarith) (hL z))
     exact h1.trans (h2.trans_eq (by ring))
   have hCterm(a b s:I):
       |Q z a b*c.regularScaledConnection g Γ a z s b*c.regularScaledDerivative Γ s u z|≤
@@ -245,9 +271,10 @@ theorem generatorCurvature_scalarWave_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     D 0 (fun y=>(P.jet Γ y).waveRhs i j) z-
       (∑ a:I,∑ b:I,D 0 (fun y=>Q y a b) z*F a b z)-
       (∑ a:I,∑ b:I,Q z a b*(∑ s:I,c.regularScaledConnection g Γ a z s b*
-        c.regularScaledDerivative Γ s u z)) at hS
-  rw [hS]
-  exact (abs_sub _ _).trans ((add_le_add ((abs_sub _ _).trans
+        c.regularScaledDerivative Γ s u z)) at hSC
+  rw [hSC]
+  have ha (x y:ℝ):|x-y|≤|x|+|y|:=by simpa only [←sub_eq_add_neg,abs_neg] using abs_add_le x (-y)
+  exact (ha _ _).trans ((add_le_add ((ha _ _).trans
     (add_le_add (hCb z hz hzV) hsumD)) hsumC).trans (by
       unfold H
       nlinarith only [hL z]))

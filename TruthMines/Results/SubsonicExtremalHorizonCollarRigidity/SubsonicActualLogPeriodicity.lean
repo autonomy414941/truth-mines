@@ -21,6 +21,7 @@ open Set Filter Finset Matrix MeasureTheory
 open scoped ContDiff Topology Interval
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open NormalChart4
 
 namespace NormalChart4
 variable {S:HorizonShell4} (c:NormalChart4 S)
@@ -35,7 +36,8 @@ lemma chartAffineFromLog_time_add (Γ:E4→ℝ) (sgn:ℝ) (z:E) (v:ℝ):
   · simp only [chartAffineFromLog_time,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
     simp [e];ring
   · refine Fin.cases ?_ (fun b=>?_) a
-    · simp only [chartAffineFromLog_radial,hG,hr,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
+    · rw [show (0:I4).succ=(1:I) by decide]
+      simp only [chartAffineFromLog_radial,hG,hr,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
       simp [e]
     · have h0:b.succ.succ≠(0:I):=by fin_cases b <;> decide
       have h1:b.succ.succ≠(1:I):=by fin_cases b <;> decide
@@ -72,7 +74,9 @@ lemma logDomain_eq_preimage {Ω:ℝ} (hP:P.Periodic Ω) (Γ:E4→ℝ):
     · simp [e]
     · simp [proj4,e,Fin.succ_ne_zero]
   change z∈P.logDomain Γ↔embed4 0 (proj4 z)∈P.logDomain Γ
-  rw [←he,P.logDomain_time hP Γ (embed4 0 (proj4 z)) (z 0)]
+  have hh:=P.logDomain_time hP Γ (embed4 0 (proj4 z)) (z 0)
+  rw [he] at hh
+  exact hh.symm
 
 lemma variation_periodic_signed {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0) (hP:P.Periodic Ω)

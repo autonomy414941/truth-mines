@@ -29,7 +29,7 @@ variable {S:HorizonShell4} (p:S.AngularPartition)
 theorem finiteCollar_time_zero {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
     (hpiece:∀ i:Fin p.n,∃ rᵢ>0,∀ q∈p.supportSection i,
-      ∀ r:ℝ,|r|<rᵢ→|r|<p.radius→r≠0→∀ v:ℝ,∀ a b:I,
+      ∀ r:ℝ,|r|<rᵢ → |r|<p.radius → r≠0 → ∀ v:ℝ,∀ a b:I,
       D 0 (fun y=>(p.chart i).metric g y a b)
         (embed4 v ((p.chart i).coord (S.normalRay r q)))=0):
     ∃ ε:ℝ,0<ε∧ε≤S.r₀∧∀ x∈S.collar ε,∀ a b:I,D 0 (fun y=>g y a b) x=0 :=by

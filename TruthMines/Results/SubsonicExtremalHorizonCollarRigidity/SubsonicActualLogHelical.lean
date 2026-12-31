@@ -24,6 +24,8 @@ open scoped ContDiff Topology Interval
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 open TruthMines.Core.Geometry.Lorentzian
+open NormalChart4
+open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
 namespace NormalChart4
 variable {S:HorizonShell4} (c:NormalChart4 S)
@@ -41,7 +43,7 @@ lemma chartRotGenerator_affineFromLog (Γ:E4→ℝ) (sgn:ℝ) (z:E):
 
 lemma helicalGamma_invariant {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (s:ℝ) {z:E}
-    (hz:c.helicalOverlap c Ω s) (hstrip:c.helicalStripPoint z)
+    (hz:z∈c.helicalOverlap c Ω s) (hstrip:c.helicalStripPoint z)
     (hstrip':c.helicalStripPoint (c.helicalChartMap c Ω s z)):
     c.chartCalibration Γ (c.helicalChartMap c Ω s z)=c.chartCalibration Γ z :=by
   rw [c.chartCalibration_eq_projected_on_strip Γ hstrip',
@@ -127,7 +129,7 @@ lemma log_rotation_direction {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have h0:angularIndex a≠0:=by fin_cases a <;> decide
     have h1:angularIndex a≠1:=by fin_cases a <;> decide
     rw [cylDirection_eq_fderiv] at h
-    simp only [logBasisScale,h0,if_false,one_mul,chartScaledFrame,h1,map_add,map_smul,smul_eq_mul] at h
+    simp only [logBasisScale,h0,ite_false,one_mul,chartScaledFrame,h1,map_add,map_smul,smul_eq_mul] at h
     exact h
   rw [←c.chartRotGenerator_affineFromLog Γ sgn z]
   simp only [hd,mul_add,Finset.sum_add_distrib]
@@ -159,7 +161,7 @@ theorem logCurvature_helical {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (fun _ ht=>c.radialCylinder_is_helicalStrip P.pos_R P.W_sub (hWP ht))
     (fun s hs _ ht=>c.radialCylinder_is_helicalStrip P.pos_R P.W_sub (hWQ s hs ht))
     hy hv.2 i j
-  have hf:=P.variation_smoothOn hg hΩ (.curv i j)
+  have hf:ContDiffOn ℝ ∞ (P.generatorCurvature Γ i j) P.V:=P.variation_smoothOn hg hΩ (.curv i j)
   change sgn*D 0 (P.generatorCurvature Γ i j∘c.chartAffineFromLog Γ sgn) z+
     Ω*∑ a:Fin 3,c.chartRotGenerator z a*
       D (angularIndex a) (P.generatorCurvature Γ i j∘c.chartAffineFromLog Γ sgn) z=_

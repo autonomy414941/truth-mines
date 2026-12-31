@@ -70,8 +70,8 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
       filter_upwards [hU.mem_nhds hz] with y hy
       exact (c.calibration_helical_cross d hg s (hov hy) (hstrip _ hy) (hstrip' _ (hm hy))).symm
     rw [D_congr_nhds he,chartD_comp
-      ((c.helicalChartMap_smooth d Ω s).contDiffAt
-        ((c.helicalOverlap_open d Ω s).mem_nhds (hov hz))).differentiableAt
+      (((c.helicalChartMap_smooth d Ω s).contDiffAt
+        ((c.helicalOverlap_open d Ω s).mem_nhds (hov hz))).differentiableAt (by simp))
       (((hd.contDiffAt (hV.mem_nhds (hm hz))).differentiableAt (by simp)))]
   ext a i
   change (∑ b:I,J a b*c.chartScaledFrame Γ z i b)=
@@ -80,20 +80,24 @@ theorem scaledFrame_helical_cross {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
   · subst i
     simp only [chartScaledFrame,ite_true,Pi.smul_apply,smul_eq_mul,hG,←hr,h0c,e,Pi.single_apply]
     simp [Finset.sum_ite_eq',Finset.sum_ite_eq,eq_comm]
+    change J a 0*(G z/w 1)=H w/w 1*e 0 a
+    rw [h0c,hG]
+    ring
   · by_cases hj:i=1
     · subst i
       simp only [chartScaledFrame,hi,ite_false,ite_true,Pi.smul_apply,smul_eq_mul,←hr,h1c,e,Pi.single_apply]
       simp [Finset.sum_ite_eq',Finset.sum_ite_eq,eq_comm]
+      change J a 1*w 1=w 1*e 1 a
+      rw [h1c]
+      ring
     · have hJ0:J 0 i=0:=by rw [h0r];simp [e,hi]
       have hJ1:J 1 i=0:=by rw [h1r];simp [e,hj]
       have hsum:(∑ b:I,J a b*(e i b+(z 1/G z*D i G z)*e 1 b))=
           J a i+(z 1/G z*D i G z)*e 1 a:=by
         simp only [mul_add,Finset.sum_add_distrib,e,Pi.single_apply,mul_ite,mul_one,mul_zero]
         simp only [Finset.sum_ite_eq',Finset.mem_univ,ite_true]
-        rw [Finset.sum_eq_single 1]
-        · simp [h1c,e];ring
-        · intro b _ hb;simp [hb,Ne.symm hb]
-        · simp
+        rw [h1c]
+        by_cases ha:a=1 <;> simp [e,Pi.single_apply,ha]
       rw [show c.chartScaledFrame Γ z i=e i+(z 1/G z*D i G z) • e 1 from by simp [chartScaledFrame,hi,hj,G]]
       simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul]
       rw [hsum,hG,←hr,hD]

@@ -64,8 +64,9 @@ theorem metric_D0_zero_of_inverseBasis {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       (fun _ hy=>P.W_sub hy.1)
   have hBs:=P.boost_smooth hg hΩ
   have hBts(i j:I):ContDiffOn ℝ ∞ (fun y=>(B y)ᵀ i j) P.V:=hBs j i
-  have hprod(i j:I):ContDiffOn ℝ ∞ (fun y=>((B y)ᵀ*m y) i j) P.V:=
-    ContDiffOn.sum fun a _=>(hBts i a).mul (hg0 a j)
+  have hprod(i j:I):ContDiffOn ℝ ∞ (fun y=>((B y)ᵀ*m y) i j) P.V:=by
+    change ContDiffOn ℝ ∞ (fun y=>∑ a:I,(B y)ᵀ i a*m y a j) P.V
+    exact ContDiffOn.sum fun a _=>(hBts i a).mul (hg0 a j)
   have hN':matrixPartial 0 (fun y=>(B y)ᵀ*m y*B y) z=0:=
     (matrixPartial_congr P.V_open (fun y hy=>P.gram_eq hg y hy) hz 0).trans hN
   rw [matrixPartial_mul P.V_open hprod hBs hz,matrixPartial_mul P.V_open hBts hg0 hz,
@@ -74,7 +75,9 @@ theorem metric_D0_zero_of_inverseBasis {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hBt:(B z).transpose.det≠0:=by rw [Matrix.det_transpose];exact hdet
   have h':matrixPartial 0 m z=0:=by
     have hr:=congrArg (fun A:Matrix I I ℝ=>(B z).transpose⁻¹*A*(B z)⁻¹) hN'
-    change (B z).transpose⁻¹*((B z).transpose*matrixPartial 0 m z*B z)*(B z)⁻¹=0 at hr
+    change (B z).transpose⁻¹*((B z).transpose*matrixPartial 0 m z*B z)*(B z)⁻¹=
+      (B z).transpose⁻¹*(0:Matrix I I ℝ)*(B z)⁻¹ at hr
+    rw [mul_zero,zero_mul] at hr
     calc
       _=((B z).transpose⁻¹*(B z).transpose)*matrixPartial 0 m z*(B z*(B z)⁻¹) := by
         rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hBt),

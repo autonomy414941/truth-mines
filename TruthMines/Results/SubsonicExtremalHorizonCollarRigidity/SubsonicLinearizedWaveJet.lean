@@ -59,7 +59,7 @@ def linearizedJet (v:SubsonicWaveJet) : SubsonicVariation→ₗ[ℝ] SubsonicWav
 lemma linearizedJet_basis (v:SubsonicWaveJet) (w:SubsonicVariation) (i j:I) :
     linearizedJet v w (.basis i j)= -(v.P*w.DL*v.P) i j := by
   change -(∑ a:I,∑ b:I,(v.P i a*v.P b j)*w (.invBasis a b))=_
-  simp only [Matrix.neg_apply,Matrix.mul_apply,DL,Finset.sum_mul]
+  simp only [Matrix.mul_apply,DL,Finset.sum_mul]
   congr 1
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun b _=>Finset.sum_congr rfl fun a _=>by ring
@@ -70,7 +70,7 @@ lemma linearizedJet_basisD (v:SubsonicWaveJet) (w:SubsonicVariation) (a i j:I) :
   change -(∑ p:I,∑ q:I,
       ((v.EP a i p*v.P q j+v.P i p*v.EP a q j)*w (.invBasis p q)+
         v.P i p*v.P q j*w (.invBasisD a p q)))=_
-  simp only [Matrix.neg_apply,Matrix.add_apply,Matrix.mul_apply,DL,EDL,Finset.sum_mul,
+  simp only [Matrix.add_apply,Matrix.mul_apply,DL,EDL,Finset.sum_mul,
     add_mul,Finset.sum_add_distrib]
   congr 1
   have h1:(∑ q:I,∑ p:I,v.EP a i p*w (.invBasis p q)*v.P q j)=
@@ -95,8 +95,8 @@ lemma linearizedJet_component_continuous (w:SubsonicVariation) (s:SubsonicWaveJe
   | basis i j=>
     change Continuous (fun v:SubsonicWaveJet=> -(∑ a:I,∑ b:I,
       (v.P i a*v.P b j)*w (.invBasis a b)))
-    exact Continuous.neg (continuous_finset_sum univ fun a _=>
-      continuous_finset_sum univ fun b _=>
+    exact Continuous.neg (continuous_finsetSum univ fun a _=>
+      continuous_finsetSum univ fun b _=>
         (((SubsonicWaveJet.P_smooth i a).continuous.mul
           (SubsonicWaveJet.P_smooth b j).continuous).mul continuous_const))
   | inverseBasis i j=>exact continuous_const
@@ -105,8 +105,8 @@ lemma linearizedJet_component_continuous (w:SubsonicVariation) (s:SubsonicWaveJe
     change Continuous (fun v:SubsonicWaveJet=> -(∑ p:I,∑ q:I,
       ((v.EP a i p*v.P q j+v.P i p*v.EP a q j)*w (.invBasis p q)+
         v.P i p*v.P q j*w (.invBasisD a p q))))
-    exact Continuous.neg (continuous_finset_sum univ fun p _=>
-      continuous_finset_sum univ fun q _=>
+    exact Continuous.neg (continuous_finsetSum univ fun p _=>
+      continuous_finsetSum univ fun q _=>
         ((((SubsonicWaveJet.EP_smooth a i p).continuous.mul
           (SubsonicWaveJet.P_smooth q j).continuous).add
           ((SubsonicWaveJet.P_smooth i p).continuous.mul

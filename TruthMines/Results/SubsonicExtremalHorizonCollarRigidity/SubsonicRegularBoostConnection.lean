@@ -107,7 +107,7 @@ theorem regularBoostConnection_allGeneratorFlat {Ω δ:ℝ} {g:MetricField} {Γ:
   have hI:=c.regularInverseBasis_allGeneratorFlat hg hU hsub hF h0 h1 hdP
   have hC:=c.regularScaledConnection_allGeneratorFlat hg hΩ hU hsub
   unfold regularBoostConnection
-  simp only [Matrix.mul_apply,Matrix.add_apply]
+  simp only [Matrix.mul_apply]
   exact AllGeneratorFlat.sum ho univ (fun l _=>(hI a l).mul ho
     ((c.regularScaledDerivative_flat hg hU hsub (hP l b) i).add ho
       (AllGeneratorFlat.sum ho univ fun j _=>(hC i l j).mul ho (hP j b))))
@@ -164,7 +164,7 @@ theorem boostedFrame_scaled_components {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ}
     (h0:∀ z∈radialCylinder U R,z 1=0→F z=e)
     (h1:∀ z∈radialCylinder U R,z 1=0→D 1 (fun y=>F y 0 1) z=0)
     {z:E} (hz:z∈radialCylinder U R) (hr:z 1≠0)
-    (hdP:(c.regularParallelBasis Γ F z).det≠0) (i:I) :
+    (_hdP:(c.regularParallelBasis Γ F z).det≠0) (i:I) :
     frameComponents (c.boostedParallelFrame Γ F) (fun y=>c.chartScaledFrame Γ y i) z=
       c.regularInverseBasis Γ F z *ᵥ e i := by
   have hdA:=c.scaledFrameMatrix_det_ne_zero hr (c.chartCalibration_pos hg hsub hz).ne'

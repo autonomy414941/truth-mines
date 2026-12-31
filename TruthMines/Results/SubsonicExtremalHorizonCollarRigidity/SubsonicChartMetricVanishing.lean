@@ -33,7 +33,7 @@ lemma inverseJacobian_smooth (a b:I):
     ((ContinuousLinearMap.proj a:E→L[ℝ]ℝ).contDiff.comp_contDiffOn
       ((c.spacetimeInverse_smooth.fderiv_of_isOpen c.spacetimeDomain_open (by simp)).clm_apply
         contDiffOn_const))
-  exact hf.congr (fun z hz=>(c.jacobian_spacetimeInverse hz a b).symm)
+  exact hf.congr (fun z hz=>c.jacobian_spacetimeInverse hz a b)
 
 lemma inverseJacobian_time {z:E} (hz:z∈c.spacetimeDomain) (s:ℝ):
     c.inverseJacobian (z+s • e 0)=c.inverseJacobian z :=by
@@ -63,8 +63,9 @@ theorem chartMetric_D0_zero_to_original {Ω:ℝ} {g:MetricField}
   have hG(a b:I):ContDiffOn ℝ ∞ (fun y=>G y a b) c.spacetimeDomain:=
     (hg.smooth a b).comp c.spacetimeInverse_smooth c.spacetimeInverse_mapsTo
   have hJt(a b:I):ContDiffOn ℝ ∞ (fun y=>(J y)ᵀ a b) c.spacetimeDomain:=hJ b a
-  have hprod(a b:I):ContDiffOn ℝ ∞ (fun y=>((J y)ᵀ*G y) a b) c.spacetimeDomain:=
-    ContDiffOn.sum fun l _=>(hJt a l).mul (hG l b)
+  have hprod(a b:I):ContDiffOn ℝ ∞ (fun y=>((J y)ᵀ*G y) a b) c.spacetimeDomain:=by
+    change ContDiffOn ℝ ∞ (fun y=>∑ l:I,(J y)ᵀ a l*G y l b) c.spacetimeDomain
+    exact ContDiffOn.sum fun l _=>(hJt a l).mul (hG l b)
   have h0:matrixPartial 0 (c.metric g) z=0:=by ext a b;exact hzero a b
   rw [matrixPartial_congr c.spacetimeDomain_open
     (fun y hy=>c.metric_eq_pullback_matrix g hy) hz 0] at h0
@@ -76,7 +77,9 @@ theorem chartMetric_D0_zero_to_original {Ω:ℝ} {g:MetricField}
   have hdt:(J z).transpose.det≠0:=by rw [Matrix.det_transpose];exact hdet
   have hG0:matrixPartial 0 G z=0:=by
     have h:=congrArg (fun A:Matrix I I ℝ=>(J z).transpose⁻¹*A*(J z)⁻¹) h0
-    change (J z).transpose⁻¹*((J z).transpose*matrixPartial 0 G z*J z)*(J z)⁻¹=0 at h
+    change (J z).transpose⁻¹*((J z).transpose*matrixPartial 0 G z*J z)*(J z)⁻¹=
+      (J z).transpose⁻¹*(0:Matrix I I ℝ)*(J z)⁻¹ at h
+    rw [mul_zero,zero_mul] at h
     calc
       _=((J z).transpose⁻¹*(J z).transpose)*matrixPartial 0 G z*(J z*(J z)⁻¹):=by
         rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdt),

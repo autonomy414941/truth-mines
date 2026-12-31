@@ -26,6 +26,7 @@ open scoped ContDiff Topology ENNReal
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 open TruthMines.Core.Geometry.Lorentzian
+open NormalChart4
 
 namespace PreparedRadialFrame
 variable {S:HorizonShell4} {c:NormalChart4 S} {g:MetricField} (P:PreparedRadialFrame c g)
@@ -148,13 +149,14 @@ theorem logSystem_pointwise_bounds {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   · intro i j
     change |coordinateScalarWave (c.chartLogMetric g Γ sgn)
       (P.generatorCurvature Γ i j∘c.chartAffineFromLog Γ sgn) z|≤(A+B)*P.variationWeight Γ y
-    have hf:=P.variation_smoothOn hg hΩ (.curv i j)
+    have hf:ContDiffOn ℝ ∞ (P.generatorCurvature Γ i j) P.V:=P.variation_smoothOn hg hΩ (.curv i j)
     rw [P.log_scalar_wave hg hP hs hf hz]
     exact (hBb (i,j) y ⟨hk,hv⟩).trans (mul_le_mul_of_nonneg_right (by linarith) hw)
   · intro q
     change |D 1 (P.transported Γ q∘c.chartAffineFromLog Γ sgn) z|≤(A+B)*P.variationWeight Γ y
-    have hd:=P.log_direction hg hP hs (P.variation_smoothOn hg hΩ q.toVariation) hz 1
-    simp only [logBasisScale,show (1:I)≠0 by decide,if_false,one_mul] at hd
+    have hf:ContDiffOn ℝ ∞ (P.transported Γ q) P.V:=P.variation_smoothOn hg hΩ q.toVariation
+    have hd:=P.log_direction hg hP hs hf hz 1
+    simp only [logBasisScale,show (1:I)≠0 by decide,ite_false,one_mul] at hd
     rw [hd]
     exact (hAb q y hk hv).trans (mul_le_mul_of_nonneg_right (by linarith) hw)
 
@@ -169,7 +171,7 @@ theorem logVariation_polynomial_moments {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (s:SubsonicVariationIndex) (n:ℕ):
     (∫⁻ p:ℝ×α,ENNReal.ofReal ((1+Real.exp p.1)^n)*
       ENNReal.ofReal ((P.logVariation Γ sgn s (b p.2+p.1 • e 1))^2)
-      ∂((volume.restrict (Ici t₀)).prod ν))<∞ :=by
+      ∂((volume.restrict (Ici t₀)).prod ν))<(⊤:ℝ≥0∞) :=by
   obtain ⟨f,hf,he⟩:=P.variation_flat_extension hg hΩ s
   exact c.chartAffineFromLog_flat_moments hg P.open_U P.W_sub hf
     (fun y hy hr=>he y ⟨hy,hr⟩) ν ht₀ hK₀ hK₀V b hb hbK hb0 hs hK hKV hφ n

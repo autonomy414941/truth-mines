@@ -39,6 +39,7 @@ lemma D_translate_on_open {U:Set E} (hU:IsOpen U) {b:E} {f:E→ℝ}
   unfold D Coordinate.partialAlong at h ⊢
   have hd':fderiv ℝ (fun y:E=>f (y+b)) z=
       fderiv ℝ f (z+b):=by
+    change fderiv ℝ (f ∘ (fun y:E=>y+b)) z=fderiv ℝ f (z+b)
     simpa only [ContinuousLinearMap.comp_id] using (hd.comp z hb).fderiv
   rw [hd'] at h
   exact h
@@ -85,6 +86,8 @@ lemma invBasis_periodic {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have h:=congrFun (P.inverseColumn_eq hg (P.periodShift Ω z) (P.periodShift_mem hP hz) j) i
   have h0:=congrFun (P.inverseColumn_eq hg z hz j) i
   unfold frameComponents at h h0
+  change ((P.boost Γ (P.periodShift Ω z))⁻¹ *ᵥ c.chartScaledFrame Γ (P.periodShift Ω z) j) i=
+    P.inverseColumn Γ j (P.periodShift Ω z) i at h
   rw [P.boost_periodic hP Γ z,P.scaledField_periodic hg hP hz j,
     P.inverseColumn_entry] at h
   rw [P.inverseColumn_entry] at h0
@@ -121,6 +124,7 @@ lemma conn_periodic {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     exact c.connection_periodic_translation hg.toGaussianNullVacuumData4 hΩ (P.W_sub hz.1) i j l
   unfold connectionAlong coordinateMovingConnection
   simp only [P.scaledField_periodic hg hP hz a,P.boost_periodic hP Γ z,hD,hLC]
+  rfl
 
 lemma curv_periodic {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0) (hP:P.Periodic Ω)
@@ -142,7 +146,7 @@ theorem variation_periodic {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       D 0 f (P.periodShift Ω z)=D 0 f z ∧
       (∀ a:I,c.regularScaledDerivative Γ a (D 0 f) (P.periodShift Ω z)=
         c.regularScaledDerivative Γ a (D 0 f) z) := by
-    have hs:=((allGeneratorFlat_iff P.W_open).mp hf).1.mono inter_subset_left
+    have hs:ContDiffOn ℝ ∞ f P.V:=((allGeneratorFlat_iff P.W_open).mp hf).1.mono inter_subset_left
     refine ⟨P.D_periodic hP hs h hz 0,?_⟩
     intro a
     have hv:=P.periodShift_mem hP hz

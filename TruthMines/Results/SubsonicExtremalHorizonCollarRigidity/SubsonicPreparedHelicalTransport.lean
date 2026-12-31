@@ -50,9 +50,13 @@ lemma chartCalibration_eq_projected_on_strip (Γ:E4→ℝ) {z:E}
   have hqr:c.spacetimeInverse z=embed4 (z 0) (S.normalRay (z 1) q):=by
     have h:=c.helicalStripPoint_coordinate hz
     change embed4 (z 0) (Fin.cases (z 1) (fun a:Fin 3=>q (c.index.succAbove a)))=z at h
-    unfold spacetimeInverse
-    rw [←h,proj4_embed4,c.inverse_on_normalRay (c.helicalStripPoint_base hz) hz.2.1 hz.2.2,
-      embed4_zero_coord]
+    calc
+      c.spacetimeInverse z=c.spacetimeInverse (embed4 (z 0)
+        (Fin.cases (z 1) (fun a:Fin 3=>q (c.index.succAbove a)))):=congrArg c.spacetimeInverse h.symm
+      _=embed4 (z 0) (S.normalRay (z 1) q):=by
+        unfold spacetimeInverse
+        rw [proj4_embed4,c.inverse_on_normalRay (c.helicalStripPoint_base hz) hz.2.1 hz.2.2,
+          embed4_zero_coord]
   unfold chartCalibration projectedCalibration
   rw [hq,hqr,proj4_embed4,S.normalProjection_normalRay (c.helicalStripPoint_base hz) hz.2.1]
 
@@ -118,7 +122,7 @@ theorem preparedBoost_helical {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   rw [hzadd] at hframe
   have hwadd:w=w₀+z 1 • e 1:=by
     calc
-      w=c.helicalChartMap d Ω s (z₀+z 1 • e 1):=congrArg _ hzadd.symm
+      w=c.helicalChartMap d Ω s (z₀+z 1 • e 1):=congrArg (c.helicalChartMap d Ω s) hzadd.symm
       _=_:=c.helicalChartMap_radial_add d hg.toGaussianNullVacuumData4 s _ (hstrip _ hz₀)
         (hstrip _ (hzline _ hr))
   have hwr:w 1=z 1:=by rw [hwadd];simp [hw₀r,e]

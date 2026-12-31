@@ -47,7 +47,7 @@ lemma frameTensor_curvature_matrices (B:Matrix I I ℝ) (C:I→I→Matrix I I �
     rw [sum_fin_cons]
     apply Finset.sum_congr rfl
     intro b _
-    simp [lowerWeight,Fin.prod_univ_three,Fin.cons_zero,Fin.cons_succ]
+    simp [lowerWeight,Fin.prod_univ_three,Fin.cons_zero]
     rfl
   unfold frameTensor mixedPull vectorPush
   simp only [he]

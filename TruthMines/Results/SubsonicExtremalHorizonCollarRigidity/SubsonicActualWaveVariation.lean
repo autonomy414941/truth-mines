@@ -60,10 +60,12 @@ lemma variation_D0_basisD {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hL (i j:I):ContDiffOn ℝ ∞ (fun y=>L y i j) P.W:=
     ((allGeneratorFlat_iff P.W_open).mp (P.invBasis_flat hg hΩ i j)).1
   have hDL(i j:I):ContDiffOn ℝ ∞ (fun y=>DL y i j) P.W:=D_smooth P.W_open (hL i j) 0
-  have hMul(i j:I):ContDiffOn ℝ ∞ (fun y=>(B y*DL y) i j) P.W:=
-    ContDiffOn.sum fun r _=>(hB i r).mul (hDL r j)
-  have hProd(i j:I):ContDiffOn ℝ ∞ (fun y=>(B y*DL y*B y) i j) P.W:=
-    ContDiffOn.sum fun r _=>(hMul i r).mul (hB r j)
+  have hMul(i j:I):ContDiffOn ℝ ∞ (fun y=>(B y*DL y) i j) P.W:=by
+    change ContDiffOn ℝ ∞ (fun y=>∑ r:I,B y i r*DL y r j) P.W
+    exact ContDiffOn.sum fun r _=>(hB i r).mul (hDL r j)
+  have hProd(i j:I):ContDiffOn ℝ ∞ (fun y=>(B y*DL y*B y) i j) P.W:=by
+    change ContDiffOn ℝ ∞ (fun y=>∑ r:I,(B y*DL y) i r*B y r j) P.W
+    exact ContDiffOn.sum fun r _=>(hMul i r).mul (hB r j)
   have hE:=matrixDirection_congr P.W_open (X:=X) (fun y hy=>P.basis_D0_eq hg hΩ hy) hz.1
   change matrixDirection X (matrixPartial 0 B) z=
     matrixDirection X (fun y=> -(B y*DL y*B y)) z at hE
@@ -108,11 +110,13 @@ theorem variation_jet_D0 {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   | inverseBasis i j=>rfl
   | conn a i j=>rfl
   | basisD a i j=>exact P.variation_D0_basisD hg hΩ hz a i j
-  | connD a b i j=>exact c.generator_regularScaledDerivative_commute hg P.open_U P.W_sub
-      (P.conn_flat hg hΩ b i j) hz.1 hz.2 a
+  | connD a b i j=>
+      exact c.generator_regularScaledDerivative_commute hg P.open_U P.W_sub
+        (P.conn_flat hg hΩ b i j) hz.1 hz.2 a
   | curvature i j=>rfl
-  | curvatureD a i j=>exact c.generator_regularScaledDerivative_commute hg P.open_U P.W_sub
-      (P.curv_flat hg hΩ i j) hz.1 hz.2 a
+  | curvatureD a i j=>
+      exact c.generator_regularScaledDerivative_commute hg P.open_U P.W_sub
+        (P.curv_flat hg hΩ i j) hz.1 hz.2 a
 
 /-- Every independently differentiated component is flat to any
 radial order, or agrees off the horizon with such a flat field. -/

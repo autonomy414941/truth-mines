@@ -51,8 +51,7 @@ theorem periodic_cylinder_eq_zero {T:ℝ} (hT:0<T) {O:Set E4} (hO:IsOpen O)
   have hq0:f (embed4 q y)=0:=hzero (show (q,y)∈A from ⟨⟨hq.1,hq.2.le⟩,hz⟩)
   have hp:Function.Periodic (fun v=>f (embed4 v y)) T:=fun v=>hper v y hz
   have hqeq:q=z 0-n • T:=rfl
-  have h:=hp.sub_zsmul_eq n (z 0)
-  change f (embed4 (z 0-n • T) y)=f (embed4 (z 0) y) at h
+  have h:f (embed4 (z 0-n • T) y)=f (embed4 (z 0) y):=hp.sub_zsmul_eq n
   rw [←hqeq,embed4_proj4] at h
   exact h.symm.trans hq0
 

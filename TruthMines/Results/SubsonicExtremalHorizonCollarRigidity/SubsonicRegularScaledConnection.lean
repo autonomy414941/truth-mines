@@ -43,7 +43,7 @@ lemma scaledFrameMatrix_det_ne_zero {Γ:E4→ℝ} {z:E}
     rw [show (∑ k:I,c.chartScaledFrame Γ z k i*c.scaledCoordinateComponents Γ z (e j) k)=
       ∑ k:I,c.scaledCoordinateComponents Γ z (e j) k*c.chartScaledFrame Γ z k i from
         Finset.sum_congr rfl fun k _=>mul_comm _ _,he]
-    simp [e,Matrix.one_apply,Pi.single_apply,eq_comm]
+    simp [e,Matrix.one_apply,Pi.single_apply]
   have h:=congrArg Matrix.det hMN
   rw [Matrix.det_mul,Matrix.det_one] at h
   exact left_ne_zero_of_mul (by rw [h];norm_num)
@@ -63,13 +63,13 @@ lemma scaledFrameMatrix_smooth {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
   change ContDiffOn ℝ ∞ (fun z=>c.chartScaledFrame Γ z i a) V
   by_cases hi:i=0
   · subst i
-    simp only [chartScaledFrame,if_true,Pi.smul_apply,smul_eq_mul]
+    simp only [chartScaledFrame,ite_true,Pi.smul_apply,smul_eq_mul]
     exact (hGV.div hr (fun _ hy=>hy.2)).mul contDiffOn_const
   · by_cases hj:i=1
     · subst i
-      simp only [chartScaledFrame,hi,if_false,if_true,Pi.smul_apply,smul_eq_mul]
+      simp only [chartScaledFrame,hi,ite_false,ite_true,Pi.smul_apply,smul_eq_mul]
       exact hr.neg.mul contDiffOn_const
-    · simp only [chartScaledFrame,hi,hj,if_false,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
+    · simp only [chartScaledFrame,hi,hj,ite_false,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
       exact contDiffOn_const.add (((hr.div hGV (fun z hz=>(c.chartCalibration_pos hg hsub hz.1).ne')).mul
         ((D_smooth ho hG i).mono inter_subset_left)).mul contDiffOn_const)
 
