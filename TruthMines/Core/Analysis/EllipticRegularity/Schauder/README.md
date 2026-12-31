@@ -62,7 +62,10 @@ whole-space shifted-Laplacian inverse on Hölder spaces follows from
 [*Linear and nonlinear diffusion problems* (Cortona, July 2004),
 Proposition 3.1.4, Example 3.1.7 and the explicit operator statement on p. 40](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/Cortona2004.pdf#page=40),
 where the part of the Laplacian in the Hölder space has domain two orders
-higher and retains the positive resolvent set. This chapter proves the
+higher and retains the positive resolvent set. The explicit positive-shift
+heat transform is on [p. 39](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/Cortona2004.pdf#page=39).
+The scalar higher-order regularity extension is stated on [Helsinki p. 20](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/Helsinki2003.pdf#page=20).
+This chapter proves the
 corresponding classical isomorphism directly, including finite higher orders
 and Banach-valued functions, using the distance-dependent time split.
 
@@ -80,7 +83,7 @@ abstract strongly continuous contraction-semigroup resolvent in Core
 evolution is not strongly continuous on every bounded continuous function
 in the sup norm or on the full big Hölder space in its own norm; here the
 time integral is taken pointwise and regularity is proved directly. The
-Fourier heat multiplier in `Results/NavierStokes/StrongBKM.lean` concerns the
+Fourier heat multiplier in [`Core/Analysis/FluidKinetic/NavierStokes/StrongBKM.lean`](../../FluidKinetic/NavierStokes/StrongBKM.lean) concerns the
 3-torus rather than Euclidean heat convolution.
 
 External formalization work includes the Tau Ceti Schauder theory,
