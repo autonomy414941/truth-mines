@@ -19,42 +19,42 @@ open RationalExpr
 
 theorem exprF_deriv2 (ν : ℝ) (x : E) :
     (RationalExpr.deriv 2 (exprF ν (coord 2))).value x=lam ν := by
-  simp [exprF,e,Pi.single_apply]
+  simp [exprF,e]
 
 theorem exprF_deriv1_const (ν : ℝ) (x : E) :
     (RationalExpr.deriv 2 (exprF ν (coord 1))).value x=0 := by
-  simp [exprF,e,Pi.single_apply]
+  simp [exprF,e]
 
 theorem exprG_deriv2 (ν : ℝ) (x : E) :
     (RationalExpr.deriv 2 (exprG ν (coord 2))).value x=Gprime ν (x 2) := by
-  simp [exprG,e,Pi.single_apply,Gprime]
+  simp [exprG,e,Gprime]
   ring
 
 theorem exprG_deriv1_const (ν : ℝ) (x : E) :
     (RationalExpr.deriv 2 (exprG ν (coord 1))).value x=0 := by
-  simp [exprG,e,Pi.single_apply]
+  simp [exprG,e]
 
 theorem diff_deriv2 (x : E) :
-    (RationalExpr.deriv 2 difference).value x= -1 := by simp [difference,e,Pi.single_apply]
+    (RationalExpr.deriv 2 difference).value x= -1 := by simp [difference,e]
 
 theorem dRingRing_expr {ν : ℝ} {x : E}
     (hFξ : F ν (x 1)≠0) (hFη : F ν (x 2)≠0) (hd : x 1-x 2≠0) :
     (RationalExpr.deriv 2 (exprC ν)).value x=dRingRing ν (x 1) (x 2) := by
   simp [exprC,exprF_value,exprG_value,exprF_deriv2,exprF_deriv1_const,
-    exprG_deriv2,exprG_deriv1_const,diff_deriv2,difference,dRingRing,e,Pi.single_apply]
+    exprG_deriv2,difference,dRingRing,e]
   field_simp [hFξ,hFη,hd]
   ring
 
 theorem dLatLat_expr {ν : ℝ} {x : E} (hG : G ν (x 1)≠0) (hd : x 1-x 2≠0) :
     (RationalExpr.deriv 2 (exprX ν)).value x=2*latLat ν (x 1) (x 2)/(x 1-x 2) := by
   simp [exprX,exprF_value,exprG_value,exprF_deriv1_const,exprG_deriv1_const,
-    difference,latLat,e,Pi.single_apply]
+    difference,latLat,e]
   field_simp [hG,hd]
   ring
 
 theorem dAzAz_expr {ν : ℝ} {x : E} (hd : x 1-x 2≠0) :
     (RationalExpr.deriv 2 (exprP ν)).value x=2*azAz ν (x 1) (x 2)/(x 1-x 2) := by
-  simp [exprP,exprG_value,exprG_deriv1_const,difference,azAz,e,Pi.single_apply]
+  simp [exprP,exprG_value,exprG_deriv1_const,difference,azAz,e]
   field_simp [hd]
   ring
 
