@@ -69,6 +69,12 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_of_lipschitz` | special case of Gilbarg–Trudinger §8.3, Theorem 8.8 | Interior `H²` regularity and quantitative `L²`-based `H²` estimate for uniformly Lipschitz principal coefficients |
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_evans`, `memH2LocOn_of_weakSolution` | Evans §6.3.1, Theorem 1 | Interior `H²` regularity (`u ∈ H²_loc(U)`) and `‖u‖²_{H²(V)} ≤ C (‖f‖²_{L²(U)} + ‖u‖²_{L²(U)})` for `C¹(U)` principal coefficients |
 
+## Classical Hölder regularity
+
+The independent [Schauder chapter](Schauder/README.md) proves the whole-space shifted
+Euclidean Laplacian isomorphism on bounded Hölder Banach spaces, including the actual
+heat-resolvent inverse and full two-derivative norm bound at every finite order.
+
 ## License
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).
