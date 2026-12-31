@@ -22,6 +22,7 @@ def pw (ρ:E→ℝ) (n:ℕ) (f:E→F) (x:E) : F := (ρ x)^n • f x
 theorem pw_smooth {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:ContDiff ℝ ∞ f) (n:ℕ) :
     ContDiff ℝ ∞ (pw ρ n f) := (hρ.pow n).smul hf
 
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 theorem pw_succ (ρ:E→ℝ) (n:ℕ) (f:E→F) (x:E) :
     pw ρ (n+1) f x=ρ x • pw ρ n f x := by simp [pw,pow_succ,mul_comm,mul_smul]
 
@@ -41,10 +42,10 @@ theorem along_pw {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:ContDiff �
 
 theorem along_pw_succ {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:ContDiff ℝ ∞ f) (e:E) (n:ℕ) :
     along e (pw ρ (n+1) f) = fun x=>pw ρ (n+1) (along e f) x+
-      (n+1:ℕ) • (along e ρ x • pw ρ n f x) := by
+      ((n:ℝ)+1) • (along e ρ x • pw ρ n f x) := by
   rw [along_pw hρ hf]
   funext x
-  simp only [Nat.add_sub_cancel, Nat.cast_add,Nat.cast_one,Nat.cast_smul_eq_nsmul]
+  simp only [Nat.add_sub_cancel, Nat.cast_add,Nat.cast_one]
 
 /-- The full two-derivative product error (the final term vanishes at n=0). -/
 def cutoffSecondError (ρ:E→ℝ) (n:ℕ) (f:E→F) (e d:E) (x:E) : F :=
@@ -59,8 +60,11 @@ theorem along2_pw_succ {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:Cont
       ((n:ℝ)+1) • (along e ρ x • pw ρ n f x) := by
     rw [along_pw hρ hf]
     simp only [Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel]
-  rw [h1,along_add (pw_smooth hρ (along_smooth hf e) _) 
-    (contDiff_const.smul ((along_smooth hρ e).smul (pw_smooth hρ hf n))),
+  have hc : ContDiff ℝ ∞ (fun x=>along e ρ x • pw ρ n f x) :=
+    (along_smooth hρ e).smul (pw_smooth hρ hf n)
+  have hcc : ContDiff ℝ ∞ (fun x=>((n:ℝ)+1) • (along e ρ x • pw ρ n f x)) :=
+    contDiff_const.smul hc
+  rw [h1,along_add (pw_smooth hρ (along_smooth hf e) _) hcc,
     along_pw hρ (along_smooth hf e),along_const_smul ((along_smooth hρ e).smul (pw_smooth hρ hf n)),
     along_smul (along_smooth hρ e) (pw_smooth hρ hf n),along_pw hρ hf]
   funext x
@@ -70,17 +74,18 @@ theorem along2_pw_succ {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:Cont
 theorem HBound.evalFixed {k:ℕ} {A:E→F [×k]→L[ℝ] G} {C:ℝ}
     (h:HBound A C) (v:Fin k→F) (hv:∀ i,‖v i‖≤1) :
     HBound (fun x=>A x v) C := by
-  have hp : ∏ i,‖v i‖≤1 := Finset.prod_le_one (fun i _=>norm_nonneg _) (fun i _=>hv i)
+  have hp : ∏ i,‖v i‖≤1 := Finset.prod_le_one (fun i _=>hv i)
   refine ⟨h.1,fun x=>?_,fun x y=>?_⟩
   · exact ((A x).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hp).trans (h.2.1 x))
   · rw [← ContinuousMultilinearMap.sub_apply]
     exact ((A x-A y).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hp).trans (h.2.2 x y))
 
+omit [NormedSpace ℝ E] in
 theorem HBound.evalLinearFixed {L:E→F→L[ℝ] G} {C:ℝ} (h:HBound L C) (v:F) (hv:‖v‖≤1) :
     HBound (fun x=>L x v) C := by
   refine ⟨h.1,fun x=>?_,fun x y=>?_⟩
   · exact ((L x).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hv).trans (h.2.1 x))
-  · rw [← ContinuousLinearMap.sub_apply]
+  · rw [← sub_apply]
     exact ((L x-L y).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hv).trans (h.2.2 x y))
 
 private theorem opNorm_le_of_unit {L:F→L[ℝ] G} {C:ℝ} (hC:0≤C) (h:∀ e,‖e‖≤1→‖L e‖≤C) :
@@ -95,12 +100,13 @@ private theorem opNorm_le_of_unit {L:F→L[ℝ] G} {C:ℝ} (hC:0≤C) (h:∀ e,�
   rw [map_smul,norm_smul,Real.norm_of_nonneg (by positivity)] at hh
   exact (div_le_iff₀ hp).1 (by simpa [div_eq_mul_inv,mul_comm] using hh)
 
+omit [NormedSpace ℝ E] in
 theorem HBound.ofLinearFixed {L:E→F→L[ℝ] G} {C:ℝ} (hC:0≤C)
     (h:∀ v:F,‖v‖≤1→HBound (fun x=>L x v) C) : HBound L C := by
   refine ⟨hC,fun x=>opNorm_le_of_unit hC (fun v hv=>(h v hv).2.1 x),fun x y=>?_⟩
   apply opNorm_le_of_unit (by positivity)
   intro v hv
-  rw [ContinuousLinearMap.sub_apply]
+  rw [sub_apply]
   exact (h v hv).2.2 x y
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
