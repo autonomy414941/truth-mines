@@ -116,7 +116,17 @@ open scoped Topology ContDiff BigOperators ENNReal NNReal
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AnalyticRepresentative
 
-export TruthMines.Core.Analysis.AnalyticJetBounds (analyticOnNhd_of_local_jet_bound)
+variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+
+/-- Compatibility entry for the analytic representative criterion, now
+proved in the shared real analytic jet chapter. -/
+theorem analyticOnNhd_of_local_jet_bound {f : E → G} {U : Set E}
+    (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U)
+    {C A : ℝ} (hC : 0 ≤ C) (hA : 0 < A)
+    (hD : ∀ k (x : E), x ∈ U → ‖iteratedFDeriv ℝ k f x‖ ≤ C*A^k*(k.factorial : ℝ)) :
+    AnalyticOnNhd ℝ f U :=
+  TruthMines.Core.Analysis.AnalyticJetBounds.analyticOnNhd_of_local_jet_bound hU hf hC hA hD
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AnalyticRepresentative
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ActualAnalyticSeed
