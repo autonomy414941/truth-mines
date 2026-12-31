@@ -108,7 +108,7 @@ theorem upperCubeDensity_le_23_div_250000000 {A : Set Space24}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_10869566 {k : ℕ} (hk : k < 10869566) :
     ¬ ∃ c : Space24 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 10869565) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 24) (m := 10869565) hc
     unitDistanceSupremeDensity_le_23_div_250000000
     (by norm_num : (0 : ℝ) ≤ (23 : ℝ) / 250000000)
     (by norm_num : ((10869565 : ℕ) : ℝ) * ((23 : ℝ) / 250000000) < 1)
@@ -117,7 +117,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_10869566 {k : ℕ} (hk :
 /-- **Main Measurable Chromatic Number Lower Bound (`χ_m(ℝ²⁴) ≥ 10,869,566`)**. -/
 theorem measurableChromaticNumber_ge_10869566 :
     10869566 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 10869565)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 24) (m := 10869565)
     unitDistanceSupremeDensity_le_23_div_250000000
     (by norm_num : (0 : ℝ) ≤ (23 : ℝ) / 250000000)
     (by norm_num : ((10869565 : ℕ) : ℝ) * ((23 : ℝ) / 250000000) < 1)

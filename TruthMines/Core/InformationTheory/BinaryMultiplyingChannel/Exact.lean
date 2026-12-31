@@ -79,6 +79,10 @@ theorem On.mono {E : A → A → Prop} (h : On E k) (hk : k ≤ n) : On E n := b
   obtain ⟨f,g,ht,he⟩ := h
   exact ⟨f,g,Talk.extend ht hk,he⟩
 
+/-- A vacuous promise can be met in any fixed number of channel uses. -/
+theorem On.empty {E : A → A → Prop} (h : ∀ a b, ¬ E a b) : On E n :=
+  ⟨_,_,Talk.extend (Talk.done (id : A → _) id) (Nat.zero_le _),fun a b he ↦ (h a b he).elim⟩
+
 /-- Announce a public binary AND word and select a fixed-length continuation. -/
 theorem Talk.cascade (u v : A → Word Bool n) (f g : Word Bool n → A → A → B)
     (h : ∀ w, Talk k (f w) (g w)) :

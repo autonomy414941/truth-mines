@@ -27,12 +27,11 @@ The main Lean theorem is `TruthMines.Results.MycielskiHaemers.csonka` in
 allows every positive number of layers. The nonempty vertex assumption
 ensures $t\ge1$. For the null graph the proposed denominator can vanish.
 
-* [Statement.lean](Statement.lean) (with helper lemmas in
-  [Basic.lean](Basic.lean)) defines `mycielski` with the numbering in
+* [Core GraphConstructions](../../Core/Combinatorics/GraphConstructions.lean) defines `mycielski` with the numbering in
   Csonka's Definition 1 reversed. Layer 0 touches the apex. Layer $r$
   induces $G$. Between successive layers there are edges exactly for
   adjacent labels in $G$.
-* `Rep` and `bound` in [Statement.lean](Statement.lean) use the factorized definition of
+* `Rep` and `bound` in [Core Definitions](../../Core/Combinatorics/FractionalHaemers/Definitions.lean) use the factorized definition of
   [Bukh and Cox, Proposition 5](https://arxiv.org/abs/1802.00476)
   applied to the complement. Each vertex $v$ gets an $n\times d$
   matrix $X_v$ and a $d\times n$ matrix $Y_v$, with $Y_vX_v=I$
@@ -82,7 +81,8 @@ The goal is a representation of $G$ of size $(Sn-c_0d,Sd)$.
 Thus $t+c_0/S\le n/d$. The fraction $c_0/S$ is the reciprocal of
 $\sum_{i=0}^{m-1}(q-1)^i$. Taking $q\to t$ and then the infimum of
 $n/d$ proves the lower bound. The construction and the passage to
-the infimum are checked in `Compression.lean`, `Descent.lean`,
+the infimum are checked in `Compression.lean`,
+[Core FieldExtension](../../Core/Combinatorics/FractionalHaemers/FieldExtension.lean),
 `Widths.lean`, `Series.lean` and `Lower.lean`.
 
 ## Upper bound

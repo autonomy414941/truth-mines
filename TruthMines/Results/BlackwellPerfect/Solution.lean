@@ -12,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellPerfect
 
-open TruthMines.BMC
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel TruthMines.BMC
 
 /-- For every pair of finite nonempty alphabets and every block length,
 perfect decoding forces a sum rate at most 1.246 bits per use. -/

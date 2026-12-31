@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.HaemersProduct.Disjoint
-public import TruthMines.Results.MycielskiHaemers.Descent
-public import TruthMines.Results.MycielskiHaemers.Series
+public import TruthMines.Results.HaemersProduct.Compression
+public import TruthMines.Core.Combinatorics.FractionalHaemers.FieldExtension
 import Mathlib.Tactic.FieldSimp
 
 /-! Scale up the auxiliary representation and limit its demand so
@@ -15,7 +14,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers Matrix
+open TruthMines.Core.Combinatorics.FractionalHaemers Matrix
 
 variable {V A B D N : Type} {K : Type*} [Field K] {G : SimpleGraph V} {m : ℕ}
   [Fintype B] [Fintype A] [DecidableEq A] [Fintype N]

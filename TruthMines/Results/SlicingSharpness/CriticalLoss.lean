@@ -53,12 +53,12 @@ theorem critical_loss (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m) 
   have hν := pile_prob d m hq N false
   have h₃ := pile_tails d m hq N true
   have h₄ := pile_tails d m hq N false
-  obtain ⟨t,ht',he⟩ := prescribe V (h₃.first hq) (h₄.first hq)
+  obtain ⟨t,ht',he⟩ := diracMixture_prescribe_average V (h₃.first hq) (h₄.first hq)
     ((pile_average V hm hv hq N).trans hs) (h₁.le.trans (anchor hm hd hv hq hN))
-  have hx : Inside (adjust (pile d m q N false) t) (extent (2*m)*radius N) :=
-    adjust_inside (pile_inside d m hq N false) (mul_pos (extent_pos _) (radius_pos' _)).le
-  refine ⟨pile d m q N true,adjust (pile d m q N false) t,extent (2*m)*radius N,
-    hμ,adjust_prob ht',pile_inside d m hq N true,hx,h₃,adjust_tails h₄ ht',he,?_⟩
+  have hx : Inside (diracMixture (pile d m q N false) t) (extent (2*m)*radius N) :=
+    diracMixture_ae_norm_le (pile_inside d m hq N false) (mul_pos (extent_pos _) (radius_pos' _)).le
+  refine ⟨pile d m q N true,diracMixture (pile d m q N false) t,extent (2*m)*radius N,
+    hμ,diracMixture_prob ht',pile_inside d m hq N true,hx,h₃,diracMixture_tails h₄ ht',he,?_⟩
   intro γ hγ hl hr
   obtain ⟨hi,hc⟩ := plan_cost hm hq hl hr
   have hb := loss_bound m q hB ha hu hN hS ht.le hs hs'

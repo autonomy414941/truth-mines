@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.BlackwellCorner.Rates
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
+public import TruthMines.Results.BinaryMultiplyingChannel.Branches
 
 /-!
 # Extra independent data in a protocol
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 

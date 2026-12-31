@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
@@ -18,16 +18,6 @@ namespace TruthMines.BMC
 
 open Finset Real
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-/-- Equal rates in the closure, permitting arbitrarily large block lengths.
-The two finite message sets are independent and uniform. -/
-def SymmetricAchievable (r : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n a b : ℕ, N ≤ n ∧ 0 < a ∧ 0 < b ∧
-    (r - ε) * n * log 2 ≤ log a ∧ (r - ε) * n * log 2 ≤ log b ∧
-    ∃ (f : Fin a → Fin b → Fin b) (g : Fin a → Fin b → Fin a),
-      Talk n f g ∧ error f g ≤ ε
-
-def symmetricCapacity : ℝ := sSup {r | SymmetricAchievable r}
 
 namespace Parallel
 

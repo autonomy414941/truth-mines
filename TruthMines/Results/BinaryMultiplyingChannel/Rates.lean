@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BinaryMultiplyingChannel.Tasks
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 
 /-!
 # Time per nat and simultaneous compression
@@ -21,7 +22,19 @@ open Finset Filter Real Topology
 open TruthMines.Core.InformationTheory.UniformAverage
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
-theorem ln2_pos : 0 < log 2 := log_pos (by norm_num)
+/-- An asymptotic upper bound in channel uses per message bit per terminal. -/
+def TimeBound (r : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,
+    ∃ k : ℕ, (k : ℝ) ≤ m * (r + ε) ∧ Code m k ε
+
+theorem TimeBound.trivial : TimeBound 2 := by
+  intro ε hε
+  filter_upwards with m
+  refine ⟨m + m, ?_, fun _ b ↦ b, fun a _ ↦ a, ?_, ?_⟩
+  · push_cast
+    nlinarith [(show (0 : ℝ) ≤ m by positivity)]
+  · simpa [Exact, two_mul] using Exact.bits m
+  · simpa [error, ind] using hε.le
 
 theorem TimeBound.nonneg {r : ℝ} (h : TimeBound r) : 0 ≤ r := by
   by_contra! hr
@@ -53,31 +66,6 @@ theorem price_possible : TimeBound (price * log 2) := by
   refine ⟨k, hk.trans ?_, p, q, h, by linarith⟩
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg m)
   linarith
-
-theorem scale_tendsto {s : ℝ} (hs : 0 < s) :
-    Tendsto (fun n : ℕ ↦ ⌈n * s⌉₊) atTop atTop :=
-  tendsto_nat_ceil_atTop.comp (tendsto_natCast_atTop_atTop.atTop_mul_const hs)
-
-theorem round_budget {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * b < r) :
-    ∃ s t : ℝ, a < s ∧ b < t ∧
-      ∀ᶠ n : ℕ in atTop, (⌈n * s⌉₊ : ℝ) * t ≤ n * r := by
-  have hc : Continuous (fun z : ℝ ↦ (a + z) * (b + z)) := by fun_prop
-  have hh := (hc.continuousWithinAt (x := 0) (s := Set.Ioi 0)).eventually
-    (gt_mem_nhds (show (a + 0) * (b + 0) < r by simpa using h))
-  obtain ⟨z, hz, hz'⟩ := (eventually_mem_nhdsWithin.and hh).exists
-  have hp : 0 < z := hz
-  let s := a + z
-  let t := b + z
-  have hs : 0 < s := by unfold s; linarith
-  have ht : 0 < t := by unfold t; linarith
-  have hst : s * t < r := hz'
-  refine ⟨s, t, by unfold s; linarith, by unfold t; linarith, ?_⟩
-  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const
-    (sub_pos.mpr hst)).eventually (eventually_ge_atTop t)] with n hn
-  have h' := mul_lt_mul_of_pos_right
-    (Nat.ceil_lt_add_one (mul_nonneg (Nat.cast_nonneg n) hs.le)) ht
-  change t ≤ n * (r - s * t) at hn
-  nlinarith
 
 theorem price_codes {a r ε : ℝ} (ha : 0 ≤ a) (hr : price * a < r) (hε : 0 < ε) :
     ∃ s : ℝ, a < s ∧ ∀ᶠ n : ℕ in atTop,

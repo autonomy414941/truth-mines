@@ -6,7 +6,7 @@ uniform messages on nonempty finite sets $A,B$, write $P_s$ for the probability
 that **both** terminals correctly recover the other's message.
 
 [Solution.lean](Solution.lean) (via [Capacity.lean](Capacity.lean), specified in [Statement.lean](Statement.lean)) proves `blackwell_exponential_converse` in the
-[existing feedback code model](../BinaryMultiplyingChannel/Protocol.lean).
+[existing feedback code model](../../Core/InformationTheory/BinaryMultiplyingChannel.lean).
 For every $n$-use code and $0\le\gamma\le 1$,
 
 $$

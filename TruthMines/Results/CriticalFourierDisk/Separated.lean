@@ -48,7 +48,7 @@ omit [NeZero d] in
 lemma target_full (c : ℕ → Space d) (hN : 0 < N) :
     ∀ᵐ y ∂mixture c M N q t, y ∈ supportSet c N M := by
   have hz : (0:Space d) ∈ supportSet c N M := Or.inl rfl
-  refine adjust_ae (ae_layers _ hz ?_) hz
+  refine diracMixture_ae (ae_layers _ hz ?_) hz
   intro j hj
   filter_upwards [full c hN j (M j)] with y hy using Or.inr ⟨j,hj,hy⟩
 

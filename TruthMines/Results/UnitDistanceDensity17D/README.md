@@ -17,7 +17,7 @@ $$m_1(\mathbb{R}^{17}) \le \frac{2310589}{200000000000} = 0.000011552945 < \frac
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.Geometry.EuclideanPeriodization` to $d = 17$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{17}$ into $(\mathbb{R}/\mathbb{Z})^{17}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Nine-Rung Odd-Dimensional Radial-Derivative Ladder (`SpectralDual.lean`, `SphericalProfiles.lean`)**:
    Instantiates `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual` at $d = 17$, propagating thickened-shell vanishing across eight successive radial scale-derivative transfers

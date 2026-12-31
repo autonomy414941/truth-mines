@@ -34,7 +34,7 @@ lemma zero_target (U : ℕ → Pair d) (N : ℕ) : (0:Space d) ∈ targetSet U N
 
 lemma target_full (U : ℕ → Pair d) (N : ℕ) :
     ∀ᵐ y ∂blend (fun i => (U i).r) q t N, y ∈ targetSet U N := by
-  refine adjust_ae (ae_layers _ (zero_target U N) ?_) (zero_target U N)
+  refine diracMixture_ae (ae_layers _ (zero_target U N) ?_) (zero_target U N)
   intro j hj
   filter_upwards [(move j (U j).r).full] with y hy using Or.inr ⟨j,hj,hy⟩
 

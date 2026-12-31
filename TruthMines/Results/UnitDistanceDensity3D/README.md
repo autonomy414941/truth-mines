@@ -45,7 +45,7 @@ verification trust base:
 | Distinct positive radii | $806$ | $702$ (organized into $26$ prefix tiers) |
 | Cosine multiplier $b$ in embedded certificate | $-259767347 / 5000000000000 \approx -5.195 \times 10^{-5}$ | $0$ (`certHeader.cosAbsNum = 0`; the analytic framework and verifier also support arbitrary $b \in \mathbb{R}$) |
 | Finite frequency domain & tail cutoff | $34{,}757$ Arb intervals on $(0, 32768]$, tail $t \ge 32768$ | Near-origin Lipschitz bound on $(0, 1/4]$, $3{,}401$ degree-9 macro blocks across $16$ contiguous bands on $[1/4, 10432]$, tail $t \ge 10432$ |
-| Analytic reduction | Prose argument (compact inner regularity, periodization, radial derivative) | Machine-checked in Lean 4 for all `NullMeasurableSet A volume` (`Defs`, `Periodization`, `RotationalAverage`, `SpectralDual`) |
+| Analytic reduction | Prose argument (compact inner regularity, periodization, radial derivative) | Machine-checked in Lean 4 for all `NullMeasurableSet A volume` (`TruthMines.Core.Geometry.EuclideanPeriodization`, `RotationalAverage`, `SpectralDual`) |
 | Certificate checker trust base | Python + `python-flint 0.9.0` (Arb interval arithmetic) | Pure Lean 4 kernel (`decide +kernel`, zero `native_decide`, standard 3 axioms only) |
 
 Both bounds remain above $1/7 \approx 0.142857$, so the measurable eight-coloring threshold
@@ -55,7 +55,7 @@ $m_1(\mathbb{R}^3) < 1/7$ stays open in `Questions.lean`.
 
 ### 1. Analytic & Spectral Dual Foundation (Zero External Assumptions)
 
-- `Defs.lean` — Defines `Space3 = EuclideanSpace ℝ (Fin 3)`, `centeredCube L = [-L/2, L/2]³`,
+- `Statement.lean` and `TruthMines.Core.Geometry.EuclideanPeriodization` — Provide `Space3 = EuclideanSpace ℝ (Fin 3)`, `centeredCube L = [-L/2, L/2]³`,
   `IsUnitDistanceAvoiding`, `cubeDensityAt`, `upperCubeDensity`, `unitDistanceDensitySet` (over
   all `NullMeasurableSet A volume`), and `unitDistanceSupremeDensity`. Proves the
   Borel-subset-of-equal-measure reduction (`exists_measurable_subset_avoiding_eq_density`) and
@@ -63,8 +63,7 @@ $m_1(\mathbb{R}^3) < 1/7$ stays open in `Questions.lean`.
   `upperCubeDensity_le_of_compact_volume_bound`,
   `unitDistanceSupremeDensity_le_of_compact_volume_bound`) from arbitrary Lebesgue-measurable
   unit-distance-avoiding sets in `ℝ³` to compact subsets `K ⊆ [-L/2, L/2]³` inside a periodized box
-  of side `L + 2`.
-- `Periodization.lean` — Proves `exists_thickened_unit_distance_gap` (upgrading unit-distance
+  of side `L + 2`. The same Core module proves `exists_thickened_unit_distance_gap` (upgrading unit-distance
   avoidance on compact `K` to avoidance of `(1 - η, 1 + η)` with `0 < η < 1 / 2`), embeds
   `(L + 2)⁻¹ • K` into `UnitAddTorus (Fin 3) = (ℝ / ℤ)³`, proves exact Haar probability volume
   `integral_indicator_scaledTorusSet` (`(volume K).toReal / (L + 2)³`), and proves periodic torus

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity13D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity13D.RotationalAverage
 
 /-!
@@ -19,6 +19,8 @@ and the six-rung spherical Bessel ladder
 set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity13D
+
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 
 noncomputable section
 

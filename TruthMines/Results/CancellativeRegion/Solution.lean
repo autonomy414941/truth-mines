@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.CancellativeRegion.Statement
 import TruthMines.Results.CancellativeRegion.Corner
-import TruthMines.Results.BlackwellFeedback.Separation
+import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 
 /-!
 # Application to nonadaptive fixed-length zero-error codes
@@ -19,7 +19,7 @@ namespace TruthMines.Results.CancellativeRegion
 open Finset Filter Real TruthMines.Cancellative
 open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.BMC TruthMines.BMC.Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 section Helpers
@@ -30,24 +30,24 @@ private def family (u : A → Word Bool n) : Finset (Finset (Fin n)) :=
   univ.image (silent ∘ u)
 
 private theorem from_code {u : A → Word Bool n} {v : B → Word Bool n}
-    (h : ∀ b, Function.Injective (fun a ↦ output (v b) (u a))) :
+    (h : ∀ b, Function.Injective (fun a ↦ silent (u a) \ silent (v b))) :
     Decodes (family u) (family v) := by
   intro s hs s' hs' t ht e
   obtain ⟨a,_,rfl⟩ := mem_image.mp hs
   obtain ⟨a',_,rfl⟩ := mem_image.mp hs'
   obtain ⟨b,_,rfl⟩ := mem_image.mp ht
-  have he : a = a' := h b (Feedback.cancel e)
+  have he : a = a' := h b e
   rw [he]
 
 omit [Fintype B] in
 private theorem size_code [Nonempty B] {u : A → Word Bool n} {v : B → Word Bool n}
-    (h : ∀ b, Function.Injective (fun a ↦ output (v b) (u a))) :
+    (h : ∀ b, Function.Injective (fun a ↦ silent (u a) \ silent (v b))) :
     (family u).card = Fintype.card A := by
   obtain ⟨b⟩ := ‹Nonempty B›
   unfold family
   rw [card_image_of_injective,card_univ]
   intro a a' e
-  exact h b (Feedback.cancel (congrArg (fun s ↦ s \ silent (v b)) e))
+  exact h b (congrArg (fun s ↦ s \ silent (v b)) e)
 
 end Helpers
 
@@ -63,17 +63,12 @@ public theorem corner_bound_nat.{u} : Claim.corner_bound_nat.{u} :=
 101d/42. The inequality is homogeneous in the block length. -/
 public theorem no_feedback_corner : Claim.no_feedback_corner := by
   intro A B _ _ n _ _ u v h
-  have hl (b : B) : Function.Injective (fun a ↦ output (v b) (u a)) := by
-    intro a a' e
-    apply h.2 b
-    funext j
-    simpa [output,Bool.and_comm] using congrFun e j
   have hu : family u ⊆ (univ : Finset (Fin n)).powerset :=
     fun _ _ ↦ mem_powerset.mpr (subset_univ _)
   have hv : family v ⊆ (univ : Finset (Fin n)).powerset :=
     fun _ _ ↦ mem_powerset.mpr (subset_univ _)
-  have hh := Cancellative.corner_bound (from_code hl) (from_code h.1) hu hv
+  have hh := Cancellative.corner_bound (from_code h.silent_left) (from_code h.silent_right) hu hv
     (univ_nonempty.image _) (univ_nonempty.image _)
-  rwa [size_code hl,size_code h.1,card_univ,Fintype.card_fin] at hh
+  rwa [size_code h.silent_left,size_code h.silent_right,card_univ,Fintype.card_fin] at hh
 
 end TruthMines.Results.CancellativeRegion

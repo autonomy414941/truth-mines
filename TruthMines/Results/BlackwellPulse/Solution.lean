@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Results.BlackwellPulse
 
 open Finset Filter Real TruthMines.BMC TruthMines.BMC.Pulse
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ZeroErrorPair)
 open scoped Classical Topology
 
 private theorem upper_bits {c : ℝ} (hc : 1 < c) :

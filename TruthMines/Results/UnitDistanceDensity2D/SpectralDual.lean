@@ -38,6 +38,21 @@ noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj torusProj_sub exists_thickened_unit_distance_gap
+  scaledTorusSet measurableSet_scaledTorusSet integral_indicator_scaledTorusSet
+  scaledTorusSet_disjoint_shift)
+
+/-- Convenient specialization of `scaledTorusSet_disjoint_shift` at exact unit norm `‖h‖ = 1`. -/
+theorem scaledTorusSet_disjoint_unit_shift {L η : ℝ} (hL : 0 < L) (hη_pos : 0 < η)
+    (hη_lt : η < 1 / 2) {K : Set Space2} (hK_sq : K ⊆ centeredSquare L)
+    (hK_gap : ∀ ⦃x : Space2⦄, x ∈ K → ∀ ⦃y : Space2⦄, y ∈ K →
+      dist x y ∉ Set.Ioo (1 - η) (1 + η))
+    {h : Space2} (hh : ‖h‖ = 1)
+    {u : UnitAddTorus (Fin 2)} (hu : u ∈ scaledTorusSet L K) :
+    u + torusProj ((L + 2)⁻¹ • h) ∉ scaledTorusSet L K := by
+  refine scaledTorusSet_disjoint_shift hL hη_lt hK_sq hK_gap ?_ hu
+  rw [hh]
+  exact ⟨by linarith, by linarith⟩
 
 /-- First standard basis vector `e₀ = (1, 0)` in `ℝ²`. -/
 def e0 : Space2 := mk2 1 0
@@ -243,7 +258,7 @@ theorem intervalIntegrable_torus_prod_indicator {S : Set (UnitAddTorus (Fin 2))}
   have hjoint_meas : Measurable joint := by
     refine Finset.measurable_prod _ fun a _ => hfR_meas.comp ?_
     refine measurable_snd.add ?_
-    exact (continuous_torusProj.comp
+    exact ((TruthMines.Core.Geometry.EuclideanPeriodization.continuous_torusProj 2).comp
       ((continuous_const_smul c).comp
         (continuous_orthoMap_angle σ (p a)))).measurable.comp measurable_fst
   have hjoint_int : Integrable joint (μI.prod volume) := by
@@ -1286,7 +1301,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t)
     {A : Set Space2} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperSquareDensity A ≤ cert.bound :=
-  upperSquareDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
     hA_meas hA_avoid
@@ -1294,7 +1309,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
 theorem unitDistanceSupremeDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t) :
     unitDistanceSupremeDensity ≤ cert.bound :=
-  unitDistanceSupremeDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
 

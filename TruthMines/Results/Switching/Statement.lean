@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.StrongProductCapacity
-public import TruthMines.Results.HaemersProduct.Statement
+public import TruthMines.Core.Combinatorics.GraphConstructions
 
 /-!
 # Statements for failure of the Shannon OR-capacity product rule at exactly six
@@ -13,7 +13,7 @@ Section 6 of Zeiss (arXiv:2610.41977).
 @[expose] public noncomputable section
 
 open scoped Classical
-open SimpleGraph TruthMines.Core.Combinatorics TruthMines.Results.HaemersProduct
+open SimpleGraph TruthMines.Core.Combinatorics
 
 namespace TruthMines.Results.Switching
 

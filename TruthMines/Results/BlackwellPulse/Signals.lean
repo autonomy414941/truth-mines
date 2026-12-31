@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-public import TruthMines.Results.BlackwellFeedback.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Control words in a fixed-length exchange
@@ -19,7 +18,7 @@ namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
 open scoped Classical
-open Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {A B C D : Type} {L r t k : ℕ}

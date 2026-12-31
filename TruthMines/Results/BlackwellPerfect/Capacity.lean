@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPerfect.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 public import TruthMines.Results.BlackwellPerfect.Bound
 
 /-!
@@ -30,33 +31,16 @@ theorem blackwell_zero_error_converse {A B : Type} [Fintype A] [Fintype B]
   convert Perfect.sum_rate talk he using 1
   ring
 
-private theorem zero_perfect : ZeroErrorAchievable 0 := by
-  intro ε hε n
-  let x : Fin 1 → Word Bool n := fun _ _ ↦ false
-  have ht := (talk_word n x x).post (fun _ _ ↦ (0 : Fin 1)) (fun _ _ ↦ (0 : Fin 1))
-  have hz : (0 - ε) * n * log 2 ≤ log (↑(1 : ℕ)) := by
-    simp only [Nat.cast_one, log_one, zero_sub, neg_mul, neg_nonpos]
-    exact mul_nonneg (by positivity) (log_pos (by norm_num)).le
-  exact ⟨n,1,1,le_rfl,Nat.one_pos,Nat.one_pos,hz,hz,_,_,ht,
-    fun _ _ ↦ ⟨Subsingleton.elim ..,Subsingleton.elim ..⟩⟩
-
 theorem ZeroErrorAchievable.le {r : ℝ} (h : ZeroErrorAchievable r) : r ≤ 0.623 := by
-  by_contra! hr
-  let ε := (r-0.623)/2
-  have hε : 0 < ε := by unfold ε; linarith
-  obtain ⟨n,a,b,hn,ha,hb,h₁,h₂,f,g,ht,he⟩ := h ε hε 1
+  refine SymmetricRate.le_of_sum_bound h ?_
+  intro ε n a b _ ha hb hcode
+  obtain ⟨f,g,ht,he⟩ := hcode
   let _ : NeZero a := ⟨ha.ne'⟩
   let _ : NeZero b := ⟨hb.ne'⟩
-  have hc := blackwell_zero_error_converse ht he
-  rw [Fintype.card_fin,Fintype.card_fin] at hc
-  have hp : (0 : ℝ) < n := by exact_mod_cast (show 0 < n from hn)
-  have he' : 0.623 < r-ε := by unfold ε; linarith
-  have hl := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right he' hp)
-    (log_pos (show (1 : ℝ) < 2 by norm_num))
-  linarith
+  simpa only [Fintype.card_fin] using Perfect.sum_rate ht he
 
 theorem zeroErrorCapacity_le : zeroErrorCapacity ≤ 0.623 :=
-  csSup_le ⟨0,zero_perfect⟩ (fun _ hr ↦ ZeroErrorAchievable.le hr)
+  csSup_le ⟨0,ZeroErrorAchievable.zero⟩ (fun _ hr ↦ ZeroErrorAchievable.le hr)
 
 
 

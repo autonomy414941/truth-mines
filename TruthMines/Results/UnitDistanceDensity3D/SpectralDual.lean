@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity3D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity3D.RotationalAverage
 
 /-!
@@ -18,6 +18,9 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity3D
 
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj
+  exists_thickened_unit_distance_gap scaledTorusSet
+  measurableSet_scaledTorusSet)
 noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
@@ -350,7 +353,7 @@ theorem upperCubeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (a b : ℝ)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B a b cuts t)
     {A : Set Space3} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ B :=
-  upperCubeDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_of_compact_volume_bound (d := 3)
     (fun hL _ hK_comp hK_cube hK_avoid =>
       compact_volume_le_of_dualProfile hB a b cuts h_zero h_pos hL hK_comp hK_cube hK_avoid)
     hA_meas hA_avoid
@@ -360,7 +363,7 @@ theorem unitDistanceSupremeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (a
     (h_zero : 1 ≤ dualProfile B a b cuts 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B a b cuts t) :
     unitDistanceSupremeDensity ≤ B :=
-  unitDistanceSupremeDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity_le_of_compact_volume_bound (d := 3)
     (fun hL _ hK_comp hK_cube hK_avoid =>
       compact_volume_le_of_dualProfile hB a b cuts h_zero h_pos hL hK_comp hK_cube hK_avoid)
 

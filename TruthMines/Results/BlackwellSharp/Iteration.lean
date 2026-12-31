@@ -66,7 +66,7 @@ private theorem light (ih : Returns I U V J P q n (t+1)) (j : R → J)
     rcases s with ⟨i,u⟩|v
     · exact cost_forced j (fun a ↦ f a = i) (c i) (hf i) hq hl (hc i)
     · rw [H.chain,H.extra,H.const (e (.inr v)) (fun _ _ ↦ rfl)]
-      have := log2pos
+      have := ln2_pos
       linarith [avg_nonneg (surprise_nonneg (e (.inr v)) (forget (Fin m) j)),mul_pos hq this,
         sq_nonneg q]
   have hb : value q t (H j) ≤ 1 + avg (fun s ↦ avg (fun r ↦ g s (e s r))) := by

@@ -11,9 +11,9 @@ $$
 [Solution.lean](Solution.lean) (specified in [Statement.lean](Statement.lean)) proves `TruthMines.Results.BlackwellSharp.corner_limit`.
 The formal forward rate and entropy are in nats, so the limit there is
 one. The deficit $d$ is in bits throughout. Both sides of the limit use
-the same [operational region](../BlackwellCorner/Rates.lean). Two
+the same [operational region](../../Core/InformationTheory/BinaryMultiplyingChannel/RateDefinitions.lean). Two
 independent uniform messages must be recovered with vanishing joint
-error by deterministic, fixed-length [feedback codes](../BinaryMultiplyingChannel/Protocol.lean).
+error by deterministic, fixed-length [feedback codes](../../Core/InformationTheory/BinaryMultiplyingChannel.lean).
 The only physical channel use is a pair of simultaneously chosen bits
 whose AND is observed by both terminals.
 

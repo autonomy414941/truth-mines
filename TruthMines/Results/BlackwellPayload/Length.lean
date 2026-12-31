@@ -78,7 +78,7 @@ theorem length (hK : 0 < K) (hw : Width K t l) (hm : m ≤ K*t)
   let B := (↑(K*t) : ℝ)*log 2 + m*price R + 13*t*log 2
   have hp : 0 ≤ price R := by linarith only [price_lower R,hr,hrR]
   have ht := hw.pos
-  have hB : 0 ≤ B := by unfold B; have := log_two; positivity
+  have hB : 0 ≤ B := by unfold B; have := ln2_pos; positivity
   refine ⟨⌊B/r⌋₊,?_,two_rounds _ _ _ ?_⟩
   · rw [mul_comm]
     exact (le_div_iff₀ hr).mp (Nat.floor_le (div_nonneg hB hr.le))
@@ -92,7 +92,7 @@ theorem length (hK : 0 < K) (hw : Width K t l) (hm : m ≤ K*t)
   rw [Nat.cast_succ] at hg
   rw [Nat.cast_add,Nat.cast_add]
   unfold B
-  linarith only [hs,hg,hu,mul_le_mul_of_nonneg_right ht' log_two.le,
+  linarith only [hs,hg,hu,mul_le_mul_of_nonneg_right ht' ln2_pos.le,
     mul_le_mul_of_nonneg_left hrR (show (0:ℝ) ≤ m+(j:ℝ) by positivity)]
 
 

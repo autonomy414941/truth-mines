@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset
 open scoped Classical
 
 abbrev Turn := Fin 3 × Bool

@@ -5,12 +5,13 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Copy.Bounds
 import all TruthMines.Core.NumberTheory.Transcendence.TensorRate.MeanWidth
 public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.MeanWidth
+import TruthMines.Core.Probability.GaussianProjection
 
 /-
 Includes material adapted from OpenAI's November release,
 openai/math 231fff3d84657fd4e36282e32c099d048bbe6b68,
 under the Apache License 2.0; see LICENSE.
-* OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean (`regular`)
+* OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean (former `regular`, now shared GaussianProjection.ae_inner_ne)
 * OAI/LinearAlgebra/SpectralBooks/Width.lean via `MeanWidth` (pole limit)
 -/
 
@@ -51,18 +52,6 @@ variable [BorelSpace E]
 theorem gaussian : Represents (stdGaussian E) (Real.sqrt (2 * Real.pi)) :=
   ⟨IsGaussian.integrable_fun_id, fun _ h => W_eq h⟩
 
-theorem regular {x : E} (hx : x ≠ 0) : ∀ᵐ g ∂stdGaussian E, ⟪x, g⟫ ≠ 0 := by
-  let L : StrongDual ℝ E := innerSL ℝ x
-  have : NullSingletonClass ((stdGaussian E).map L) := by
-    rw [IsGaussian.map_eq_gaussianReal]
-    apply nullSingletonClass_gaussianReal
-    rw [variance_dual_stdGaussian, ne_eq, Real.toNNReal_eq_zero, not_le]
-    simpa only [L, innerSL_apply_norm] using sq_pos_of_pos (norm_pos_iff.mpr hx)
-  have hzero := measure_singleton (μ := (stdGaussian E).map L) (0 : ℝ)
-  rw [Measure.map_apply L.continuous.measurable (measurableSet_singleton _)] at hzero
-  simp only [ae_iff, not_not]
-  exact hzero
-
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem continuous_support (s : Finset E) (h : s.Nonempty) : Continuous (support s h) := by
   unfold support; fun_prop
@@ -79,7 +68,7 @@ theorem assemblyStepAngular : Copy.AngularLaw := by
   let μ := stdGaussian E
   have hn : ∀ᵐ g ∂μ, g ≠ 0 := by
     obtain ⟨x, hx⟩ := exists_ne (0:E)
-    filter_upwards [regular hx] with g hg using by rintro rfl; simp at hg
+    filter_upwards [TruthMines.Core.Probability.GaussianProjection.ae_inner_ne hx] with g hg using by rintro rfl; simp at hg
   let σ := μ.withDensity w
   have lift {P : E → Prop} (hP : MeasurableSet {g | P g}) (h : ∀ᵐ g ∂μ, P (p g)) :
       ∀ᵐ g ∂σ.map p, P g :=
@@ -93,7 +82,7 @@ theorem assemblyStepAngular : Copy.AngularLaw := by
     filter_upwards [hn] with g hg using NormedSpace.norm_normalize hg
   · intro x hx
     apply lift (measurableSet_eq_fun (by fun_prop) measurable_const).compl
-    filter_upwards [hn, regular hx] with g hg hn
+    filter_upwards [hn, TruthMines.Core.Probability.GaussianProjection.ae_inner_ne hx] with g hg hn
     simpa [p, NormedSpace.normalize, real_inner_smul_right, hg] using hn
   · intro f
     have mf := f.continuous.measurable

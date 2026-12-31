@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PhaseOverlap.Overlap
-public import TruthMines.Results.ReciprocalIsotropy.Arrangement
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Gaussian linear projections
@@ -63,7 +63,7 @@ theorem linear_transverse (p : E × E) :
     simp only [gap, linear, mem_ofPred_eq, mem_preimage, mem_ball, dist_zero_right, inner_sub_left,
       Real.dist_eq, Real.norm_eq_abs]
   rw [he, ← Measure.map_apply (by fun_prop) measurableSet_ball,
-    ReciprocalIsotropy.map_inner, gaussianReal_apply _ hn, kernel, dist_eq_norm, width,
+    TruthMines.Core.Probability.GaussianProjection.map_inner, gaussianReal_apply _ hn, kernel, dist_eq_norm, width,
     ← Real.volume_ball 0 s, ← setLIntegral_const]
   exact lintegral_mono (normal_bound hp)
 

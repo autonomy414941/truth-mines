@@ -12,7 +12,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Matrix
+open TruthMines.Core.Combinatorics.FractionalHaemers TruthMines.Core.Combinatorics TruthMines.Core.LinearAlgebra.SplitPair TruthMines.Core.LinearAlgebra.PolynomialFamilies Matrix
 namespace Layers
 
 variable {V A B : Type} [Fintype A] [Fintype B] [DecidableEq A] {G : SimpleGraph V}
@@ -26,17 +26,12 @@ theorem one_vertex (v : V) :
       diagonal (fun s : Slot c × A => a s.1.1) := by
     ext ⟨⟨i,x⟩,u⟩ ⟨⟨j,y⟩,t⟩
     rw [show (⟨i,x⟩ : Slot c) = slot c i x from rfl,
-      show (⟨j,y⟩ : Slot c) = slot c j y from rfl, entry,
-      (h i).2.2, (h j).2.1, Matrix.smul_mul]
-    by_cases he : i = j
-    · subst j
-      rw [pick_self (slot_inj c i), P.self, Matrix.smul_apply, Matrix.one_apply,
-        Matrix.one_apply, Matrix.diagonal_apply]
-      by_cases hx : x = y <;> by_cases hu : u = t <;> simp [hx, hu, slot]
-    · have hne : ∀ b d, slot c i b ≠ slot c j d :=
-        fun _ _ e => he (Sigma.mk.inj e).1
-      rw [pick_disjoint hne, smul_zero, Matrix.zero_apply, zero_mul,
-        Matrix.diagonal_apply_ne _ (fun e => hne x y (congrArg Prod.fst e))]
+      show (⟨j,y⟩ : Slot c) = slot c j y from rfl, entry, (h i).2.2, (h j).2.1]
+    have he := selectedTensorEntry (fun s : Slot c => s) Function.injective_id
+      (fun i j => P.Y (some (i,v)) * P.X (some (j,v))) (fun i => P.self _) a i j x y u t
+    have hs (k : Fin (r+1)) : slot c k = (fun a : Fin (c k) => (⟨k,a⟩ : Slot c)) := rfl
+    rw [hs i, hs j]
+    simpa [Matrix.diagonal_apply, Prod.mk.injEq] using he
   refine ⟨z, ?_⟩
   rw [eq, det_diagonal]
   exact prod_ne_zero_iff.mpr fun s _ => (h s.1.1).1

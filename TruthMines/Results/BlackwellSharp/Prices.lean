@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellSharp.Support
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 
 /-!
 # From forecasts to directional rate bounds
@@ -17,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 
 open Converse
@@ -43,7 +44,7 @@ private theorem kraft_average {z : A → ℝ} {g : A → A} (hz : ∀ a, 0 ≤ z
       linarith
   have hs := avg_mono hh
   rw [avg_const_mul,avg_sub (fun _ ↦ 1) (fun a ↦ ind (E a)),avg_const,avg_add z,
-    avg_const_mul,mass_avg] at hs
+    avg_const_mul,Fintype.card_mul_expect] at hs
   unfold Fits at h
   linarith
 
@@ -61,7 +62,7 @@ theorem Support.finite (r : Support ν L C) (hν : 0 ≤ ν) (hL : 0 ≤ L)
     (by simpa [group] using h₂.1 a ()) (E a) (fun _ h ↦ not_ne_iff.mp (fun he ↦ h (.inl he))))
   have hw (a : A) : avg (weighted ν L S T a) ≤ n*C := by
     apply le_of_mul_le_mul_left _ (mass_pos B)
-    rw [mass_avg]
+    rw [Fintype.card_mul_expect]
     simpa [group,mass] using hb a ()
   have h := avg_mono hw
   unfold weighted at h

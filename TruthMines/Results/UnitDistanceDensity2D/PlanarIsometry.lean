@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.UnitDistanceDensity2D.BesselKernels
-public import TruthMines.Results.UnitDistanceDensity2D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-!
 # Planar `O(2)` Isometry Extension and `O(2) ⋉ 𝕋²` Congruence Moment Invariance
@@ -29,11 +29,8 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 
-local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
+open scoped TruthMines.Core.Geometry.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj torusProj_add)
 
 @[simp]
 theorem orthoMap_false_zero (v : Space2) : orthoMap false 0 v = v := by

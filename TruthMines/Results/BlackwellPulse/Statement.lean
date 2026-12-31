@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackwellShannon.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Topology.Order.Basic
 
 /-!
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Pulse
 
-open Real
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- Supremal forward rate in bits per use when the reverse
 rate is at least 1−d, in the closure of perfectly decoded

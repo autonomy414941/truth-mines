@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPulse.Matrix
-public import TruthMines.Results.BlackwellShannon.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Finite operating points
@@ -40,7 +40,9 @@ private theorem reverse_log [NeZero t] [NeZero r] (hL : 2*L ≤ 2^t) (ht : 2*t �
     ((n:ℝ) - (r+2))*log 2 ≤
       log (Fintype.card (Payload L r t × Word Bool (n-duration L r t))) := by
   have hp : (0:ℝ) < Fintype.card (Payload L r t) := Nat.cast_pos.mpr Fintype.card_pos
-  rw [Fintype.card_prod,Nat.cast_mul,log_mul hp.ne' (by positivity)]
+  have hword : 0 < (Fintype.card (Word Bool (n-duration L r t)) : ℝ) :=
+    Nat.cast_pos.mpr Fintype.card_pos
+  rw [Fintype.card_prod,Nat.cast_mul,log_mul hp.ne' hword.ne']
   have hw (k : ℕ) : Fintype.card (Word Bool k) = 2^k := by simp [Word]
   rw [hw,Nat.cast_pow,Nat.cast_ofNat,log_pow,Nat.cast_sub hn,duration]
   push_cast

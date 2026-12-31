@@ -112,7 +112,7 @@ theorem upperCubeDensity_le_527_div_400000 {A : Set Space10}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_760 {k : ℕ} (hk : k < 760) :
     ¬ ∃ c : Space10 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 759) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 10) (m := 759) hc
     unitDistanceSupremeDensity_le_527_div_400000
     (by norm_num : (0 : ℝ) ≤ (527 : ℝ) / 400000)
     (by norm_num : ((759 : ℕ) : ℝ) * ((527 : ℝ) / 400000) < 1)
@@ -122,7 +122,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_760 {k : ℕ} (hk : k < 
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹⁰` requires at least `760` colors. -/
 theorem measurableChromaticNumber_ge_760 :
     760 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 759)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 10) (m := 759)
     unitDistanceSupremeDensity_le_527_div_400000
     (by norm_num : (0 : ℝ) ≤ (527 : ℝ) / 400000)
     (by norm_num : ((759 : ℕ) : ℝ) * ((527 : ℝ) / 400000) < 1)

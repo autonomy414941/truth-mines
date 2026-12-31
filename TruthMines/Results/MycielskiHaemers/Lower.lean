@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MycielskiHaemers.Series
-public import TruthMines.Results.MycielskiHaemers.Descent
+public import TruthMines.Core.Combinatorics.FractionalHaemers.FieldExtension
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -13,7 +13,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Filter
+open TruthMines.Core.Combinatorics.FractionalHaemers TruthMines.Core.Combinatorics Filter
 
 variable {V A B D N : Type} [Fintype V] [Nonempty V]
   [Fintype A] [Fintype B] [DecidableEq A] [Fintype D] [Fintype N] [DecidableEq D]

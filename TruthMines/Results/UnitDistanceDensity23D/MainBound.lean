@@ -129,9 +129,8 @@ theorem unitDistanceSupremeDensity_lt_crocker :
 theorem not_exists_measurableUnitDistanceColoring_of_lt_5882353 {k : ℕ} (hk : k < 5882353) :
     ¬ ∃ c : Space23 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   have hk_le : (k : ℝ) ≤ 5882352 := by exact_mod_cast Nat.lt_succ_iff.mp hk
-  refine not_exists_measurableUnitDistanceColoring_of_supreme_le
-    unitDistanceSupremeDensity_le_17_div_100000000
-    (by norm_num : (0 : ℝ) ≤ (17 : ℝ) / 100000000) ?_
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 23)
+    unitDistanceSupremeDensity_le_17_div_100000000 ?_
   calc (k : ℝ) * ((17 : ℝ) / 100000000)
     _ ≤ 5882352 * ((17 : ℝ) / 100000000) := by linarith
     _ < 1 := by norm_num
@@ -141,7 +140,8 @@ Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ²³` requires 
 colors. -/
 theorem measurableChromaticNumber_ge_5882353 :
     5882353 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 5882352)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 23) (m := 5882352)
     unitDistanceSupremeDensity_le_17_div_100000000
     (by norm_num : (0 : ℝ) ≤ (17 : ℝ) / 100000000)
     (by norm_num : ((5882352 : ℕ) : ℝ) * ((17 : ℝ) / 100000000) < 1)

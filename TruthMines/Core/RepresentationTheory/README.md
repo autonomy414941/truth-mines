@@ -18,3 +18,7 @@ actual fixed-character adelic cuspidal spectrum in
 [Global/CuspidalSpectrum](../NumberTheory/Automorphic/Global/CuspidalSpectrum/README.md),
 corresponding to Goldfeld–Jacquet §8, the spectral conclusion after
 Theorem 8.3.
+
+## Finite-Group Complex Character Theory and Burnside's $p^a q^b$ Theorem
+
+* [Burnside/](Burnside/README.md) — complete complex character theory of finite groups (orthonormal basis of class functions, `#Irr(G) = #ConjClasses(G)`, sum of squares, second/column orthogonality, central character integrality, `dim V ∣ |G|`) and Burnside's $p^a q^b$ solvability theorem.

@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Geometry.QuaternionRotation
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 public import TruthMines.Results.UnitDistanceDensity4D.BesselKernels
-public import TruthMines.Results.UnitDistanceDensity4D.Defs
+public import TruthMines.Results.UnitDistanceDensity4D.Statement
 
 /-!
 # Exact Unit-Quaternion Rotational Averaging on `ℝ⁴`

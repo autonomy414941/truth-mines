@@ -129,7 +129,7 @@ theorem upperCubeDensity_le_327_div_1000000000 {A : Set Space22}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_3058104 {k : ℕ} (hk : k < 3058104) :
     ¬ ∃ c : Space22 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 3058103) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 22) (m := 3058103) hc
     unitDistanceSupremeDensity_le_327_div_1000000000
     (by norm_num : (0 : ℝ) ≤ (327 : ℝ) / 1000000000)
     (by norm_num : ((3058103 : ℕ) : ℝ) * ((327 : ℝ) / 1000000000) < 1)
@@ -138,7 +138,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_3058104 {k : ℕ} (hk : 
 /-- **Main Measurable Chromatic Number Lower Bound (`χ_m(ℝ²²) ≥ 3,058,104`)**. -/
 theorem measurableChromaticNumber_ge_3058104 :
     3058104 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 3058103)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 22) (m := 3058103)
     unitDistanceSupremeDensity_le_327_div_1000000000
     (by norm_num : (0 : ℝ) ≤ (327 : ℝ) / 1000000000)
     (by norm_num : ((3058103 : ℕ) : ℝ) * ((327 : ℝ) / 1000000000) < 1)

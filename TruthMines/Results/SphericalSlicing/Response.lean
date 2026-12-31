@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SphericalSlicing.Approximation
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Integrability and the single-scale representation
