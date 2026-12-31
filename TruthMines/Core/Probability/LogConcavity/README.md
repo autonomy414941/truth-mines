@@ -1,8 +1,12 @@
-# Log-concavity and variance inequalities
+# Log-concavity, variance, and logarithmic Sobolev inequalities
 
 This directory formalizes the finite-dimensional Prékopa–Leindler integral
 inequality and the constant-positive-curvature case of the Brascamp–Lieb
-variance inequality.
+variance inequality, together with the uniform-curvature logarithmic Sobolev
+inequality (compactly supported C² square tests and exponential tests
+with bounded Lipschitz derivative of the log-observable) and Herbst
+concentration for differentiable observables with bounded Lipschitz
+derivative.
 
 ## Mathematical scope
 
@@ -54,12 +58,41 @@ variance inequality.
   Mathlib's real Gaussian of reciprocal curvature. The identity test
   achieves equality, so the universal coefficient cannot be reduced.
 
-The last inequality is the fixed positive-definite stiffness version;
+* `LogSobolev.lean`: asymmetric Prékopa–Leindler interpolation and
+  the first derivative of the actual normalized tilted cumulant,
+  proving `logSobolev_exp_normalized`:
+  $$
+    \mathrm{Ent}_\mu(e^f) \leq \frac{1}{2\rho}
+      \int e^f\|Df\|^2\,d\mu.
+  $$
+  The potential is continuous, strongly convex with positive constant
+  $\rho$, and differentiable at zero. The log-observable $f$ is
+  differentiable with globally bounded, Lipschitz derivative; the derivative
+  of $e^f$ need not be bounded. All needed
+  moments of its exponential tilts follow from quadratic coercivity.
+  Logarithmic regularization of a compactly supported $C^2$ function
+  gives the standard square-test form `logSobolev_normalized`:
+  $$
+    \mathrm{Ent}_\mu(g^2) \leq \frac{2}{\rho}
+      \int \|Dg\|^2\,d\mu.
+  $$
+  The proof allows zeros of $g$ through continuity of $s\log s$
+  and dominated convergence. There is no assumed entropy estimate,
+  diffusion semigroup, or PDE solvability.
+* `Herbst.lean`: integrate the log-Sobolev cumulant differential
+  inequality from zero. `herbst_subgaussian` gives Mathlib's
+  `HasSubgaussianMGF` for the centered nonlinear observable under
+  the actual Gibbs law; when $\|Df\|\le M$ its variance proxy is
+  $M^2/\rho$. All real exponential moments are part of the conclusion.
+  Mathlib's existing subgaussian tail lemmas apply directly. The
+  regularity of $f$ is as above, not a claim
+  for every measurable or Lipschitz observable.
+
+The variance inequality above is the fixed positive-definite stiffness version;
 in orthonormal coordinates its dual quadratic form is
 $\nabla f^T (A^T A)^{-1}\nabla f$. The required global first- and second-derivative bounds must be
 established independently. The result does **not** assert the
-variable-pointwise inverse-Hessian Brascamp–Lieb inequality or a
-logarithmic Sobolev inequality. No infinite-volume claim is made here. The Prékopa–Leindler theorem is stated for nonnegative continuous
+variable-pointwise inverse-Hessian Brascamp–Lieb inequality. No infinite-volume claim is made here. The Prékopa–Leindler theorem is stated for nonnegative continuous
 integrable functions, not the full arbitrary-measurable form.
 
 ## Classical sources
@@ -79,9 +112,12 @@ integrable functions, not the full arbitrary-measurable form.
   [author copy](https://www.math.univ-toulouse.fr/~ledoux/BrunnMinkowski.pdf),
   (1.1) (Prékopa–Leindler), (1.6) (uniform-curvature variance),
   §2, Proposition 2.1 and its interpolation argument (2.1–2.4);
-  §3, (3.1), uniform quadratic convexity.
-  The constant-curvature specialization here uses symmetric tilts and
-  the elementary quadratic remainder bound.
+  §3, Proposition 3.1 and (3.1–3.3) (logarithmic Sobolev),
+  and (1.7); §4, Corollary 4.1 ($p=2$), for Herbst. The preceding
+  calculation in §3 gives $1/(2\rho)$ in the exponential form (the final
+  display omits the curvature denominator). The constant-curvature variance proof uses symmetric
+  tilts, while the logarithmic Sobolev proof uses asymmetric tilts;
+  both employ the elementary quadratic remainder bound.
 
 ## Existing formalizations and scope
 
@@ -109,8 +145,18 @@ integrable functions, not the full arbitrary-measurable form.
   uniform-curvature corollary based on two analytical axioms (resolvent
   integration by parts and integrated Bochner identity). The project
   README was checked on 2026-12-31; its kernel proof was not independently
-  audited. This chapter instead proves the fixed-metric result directly
+  audited. The same README describes an abstract Bakry–Émery criterion
+  and a Herbst concentration conclusion using a textbook axiom. This
+  directory's finite-dimensional logarithmic Sobolev and Herbst
+  arguments use neither the external sources nor their axioms. This chapter instead proves the fixed-metric result directly
   by the integral inequality and cumulant limit without those axioms.
+* [YuanheZ/lean-stat-learning-theory](https://github.com/YuanheZ/lean-stat-learning-theory)
+  (Apache-2.0) lists Gaussian and Bernoulli log-Sobolev results and
+  Gaussian Lipschitz concentration, including `gaussian_logSobolev_W12_pi`
+  and `gaussian_lipschitz_concentration`. Its README was checked on
+  2026-12-31, not independently rebuilt. Those Gaussian/discrete laws
+  differ from the general strongly convex potential here; no external
+  code or dependency is used.
 * Mathlib's `Measure.tilted` is used directly by the normalized headline
   theorems, including its probability normalization theorem. No alternate
   normalized tilt definition is introduced. The intermediate
