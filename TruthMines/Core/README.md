@@ -49,6 +49,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [EllipticRegularity/](Analysis/EllipticRegularity/README.md) — domain Sobolev Hilbert spaces $H^1(U)$ and $H^1_0(U)$, local Sobolev membership $H^2_{\mathrm{loc}}(U)$, divergence-form elliptic operators, Gårding/Poincaré energy estimates, Lax–Milgram weak existence, Caccioppoli inequalities, Nirenberg difference quotients, and interior $H^2$ elliptic regularity (Evans Chs. 5–6; Gilbarg–Trudinger Chs. 7–8)
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
+* [HarmonicStrip/](Analysis/HarmonicStrip/README.md) — smooth odd periodic Fourier inversion and the two-end Dirichlet problem with a genuine harmonic conjugate and ambient smooth extension at the corners
 * [HolderSpaces/](Analysis/HolderSpaces/README.md) — bounded big Hölder Banach spaces with actual Fréchet derivatives, classical max norm, bounded differentiation and closed invariant subspaces
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * [ODE/](Analysis/ODE/README.md) — continuous linear Volterra transport, Banach-space resolvents, and ODE flows
