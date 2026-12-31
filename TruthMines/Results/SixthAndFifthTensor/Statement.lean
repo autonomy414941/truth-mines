@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.Fourfold.Statement
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2TracePolynomials
 public import TruthMines.Results.MixedTensor.Statement
 
 /-!
@@ -75,7 +76,7 @@ noncomputable section
 
 namespace TruthMines.Results.SixthAndFifthTensor
 
-open Fourfold MixedTensor
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace MixedTensor
 
 variable {ι : Type}
 

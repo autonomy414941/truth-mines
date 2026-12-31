@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.CompactTrace
 
-open Fourfold Finset Set Filter Topology
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset Set Filter Topology
 
 private theorem fourth_identity (k : MixedKind) (i : Fin k.arity) (p : Point k.arity) :
     (p.2.1 i)^4 = 13 * moment k .mass p + 21 * moment k (.adj i) p +

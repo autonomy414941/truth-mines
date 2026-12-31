@@ -12,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open Fourfold Filter Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Filter Finset
 
 private def Excludes (k : MixedKind) (c : ℝ) : Prop :=
   ∀ {ι : Type} {L : ℝ} {m : ℝ → ι → ℝ} {x : Fin k.arity → ι → ℝ}

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MixedTensor.ExactModel
-import TruthMines.Results.Fourfold.Means
+import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open Fourfold
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
 
 /-- Pointwise `7 < 8` certificate for `twoQuarticCoincident`. -/
 lemma twoQuartic_nonneg {ι : Type} {x : Fin 2 → ι → ℝ} {t : ι → ℝ}

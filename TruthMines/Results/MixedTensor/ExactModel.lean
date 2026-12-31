@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open Fourfold Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
 
 /-- Exact finite positive-weight expectation satisfying all companion upper bounds
 at zero tolerance together with `E(targetTrace) ≤ -1`. -/

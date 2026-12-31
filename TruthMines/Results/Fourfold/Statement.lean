@@ -1,8 +1,7 @@
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2TracePolynomials
 
 /-!
 # A zero-free interval for fourfold products
@@ -28,32 +27,8 @@ open Metric
 
 variable {ι : Type}
 
-/-- A holomorphic function with growth measured relative to its central
-value. Nonvanishing is required only in the open Euler half-plane. -/
-def Regular (L : ℝ) (f : ℂ → ℂ) : Prop :=
-  DifferentiableOn ℂ f (closedBall 1 12) ∧
-  (∀ w ∈ closedBall (1 : ℂ) 12, 0 < w.re → f w ≠ 0) ∧
-  ∀ w ∈ closedBall (1 : ℂ) 12, ‖f w‖ ≤ Real.exp L * ‖f 1‖
-
-/-- An absolutely convergent logarithmic derivative with common
-nonnegative weights m and pole allowance r. -/
-def Represents (L : ℝ) (m : ℝ → ι → ℝ) (Y : ι → ℝ) (r : ℝ)
-    (f : ℂ → ℂ) : Prop :=
-  Regular L f ∧ ∀ u : ℝ, 0 < u → u ≤ 1 →
-    HasSum (fun j => m u j * Y j) (r / u - (deriv f (u : ℂ) / f u).re)
-
-/-- Existence of a companion function for a specified trace. -/
-def Companion (L : ℝ) (m : ℝ → ι → ℝ) (Y : ι → ℝ) (r : ℝ) : Prop :=
-  ∃ f, Represents L m Y r f
-
-/-- The normalized second symmetric power. -/
-def adj (x : ι → ℝ) (j : ι) : ℝ := x j - 1
-
-/-- The normalized fourth symmetric power. -/
-def fourth (x : ι → ℝ) (j : ι) : ℝ := x j ^ 2 - 3 * x j + 1
-
-/-- Replacing a two-dimensional local parameter by its square. -/
-def doubled (x : ι → ℝ) (j : ι) : ℝ := (x j - 2) ^ 2
+export TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk (Regular Represents Companion)
+export TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace (adj fourth doubled)
 
 /-- The standard factors and Rankin products for separate fourth powers.
 All products of traces are pointwise. -/

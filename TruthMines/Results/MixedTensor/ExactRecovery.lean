@@ -13,7 +13,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor.CompactTrace
 
-open Fourfold Finset
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace Finset
 
 /-- Discarding the boundary cannot violate any one-sided pole bound,
 including the upper bound on a possibly negative target trace. -/

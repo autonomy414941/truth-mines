@@ -35,7 +35,7 @@ noncomputable section
 
 namespace TruthMines.Results.SixthAndFifthTensor.Witness
 
-open Fourfold MixedTensor Finset Metric
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace MixedTensor Finset Metric
 
 lemma eighthQuot_decomp {ι : Type} (u : ι → ℝ) :
     eighthQuot u = fun j => fourth u j * fourth u j - ((adj u j - 1) * fourth u j) := by

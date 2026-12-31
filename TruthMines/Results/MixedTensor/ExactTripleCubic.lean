@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open Fourfold
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
 
 lemma E_xx_le {k : MixedKind} {α : Type} [Fintype α]
     (M : ExactAvg k α) {i q : Fin k.arity} (hiq : i < q) :

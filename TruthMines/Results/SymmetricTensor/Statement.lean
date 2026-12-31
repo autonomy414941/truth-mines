@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Fourfold.Statement
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
 
 /-!
 # Uniform zero exclusion with one sequence of symmetric powers
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymmetricTensor
 
-open Fourfold
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk
 
 /-- Character of the symmetric power on a determinant-one parameter of trace t. -/
 def V (t : ℝ) : ℕ → ℝ

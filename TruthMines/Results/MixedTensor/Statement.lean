@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.Fourfold.Statement
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2TracePolynomials
 
 /-!
 # Zero-free intervals without Landau–Siegel exceptions for mixed symmetric-power tensor products
@@ -46,7 +47,7 @@ noncomputable section
 
 namespace TruthMines.Results.MixedTensor
 
-open Fourfold
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.GL2Trace
 
 variable {ι : Type}
 

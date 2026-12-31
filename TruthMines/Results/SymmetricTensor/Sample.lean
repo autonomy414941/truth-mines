@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SymmetricTensor.Margin
-public import TruthMines.Results.Fourfold.Remove
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.EulerHalfDisk
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 /-! # Simultaneous finite averages for all the logarithmic derivatives -/
@@ -10,7 +10,7 @@ noncomputable section
 
 namespace TruthMines.Results.SymmetricTensor
 
-open Fourfold Filter Finset Topology
+open TruthMines.Core.NumberTheory.Analytic.EulerHalfDisk Filter Finset Topology
 
 variable {ι : Type} {w : ι → ℝ} {μ : ℝ → ι → ℝ} {L u h r ε : ℝ}
     {Y : ι → ℝ} {f : ℂ → ℂ}
