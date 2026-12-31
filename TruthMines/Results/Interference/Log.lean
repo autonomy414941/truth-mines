@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Interference.Differential
-public import TruthMines.Results.SetAgreement.Cell
+public import TruthMines.Core.Distributed.ExecutionCells.BoxFaces
 
 /-!
 # Execution logs as a chain complex
@@ -15,9 +15,9 @@ of a process and the update to shared memory that it proposes.
 namespace TruthMines.Results.Interference
 
 open Finset
-open SetAgreement.Space (Ch On pt bind pt_bind sum_bind sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind pt_bind sum_bind sum_eval)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 open Batch
 
 inductive Log (P D E : Type)

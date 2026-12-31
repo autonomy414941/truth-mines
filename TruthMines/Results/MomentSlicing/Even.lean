@@ -12,6 +12,7 @@ A linear isometry then identifies the enlarged fiber with the given one.
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

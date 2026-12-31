@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Parity
+public import TruthMines.Core.Distributed.ExecutionCells.Parity
 public import Mathlib.Data.Finset.Max
 
 /-!
@@ -14,7 +14,7 @@ smaller set. Deletions of v telescope, leaving only empty end faces.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Split
+namespace TruthMines.Core.Distributed.ExecutionCells.Split
 
 open Finset
 
@@ -54,7 +54,7 @@ private theorem cuts (U : Finset D) :
     (∑ v ∈ U, (f ((lo U v).erase v) (hi U v) + f (lo U v) ((hi U v).erase v))) =
       f ∅ U + f U ∅ := by
   induction U using induction_on_min generalizing f with
-  | empty => exact (sum_empty).trans ((by decide : ∀ a : ZMod 2, a + a = 0) _).symm
+  | empty => exact (sum_empty).trans (CharTwo.add_self_eq_zero _).symm
   | insert p U hp ih =>
     have hn : p ∉ U := fun h => (hp p h).false
     have ep : lo (insert p U) p = {p} := by
@@ -79,7 +79,7 @@ private theorem cuts (U : Finset D) :
       simp only [lo, hi, filter_insert, e.le, e.not_ge, ite_true, ite_false,
         erase_insert_of_ne e.ne]
     rw [es, add_assoc, ← add_assoc (f {p} U)]
-    rw [show insert p (∅ : Finset D) = {p} from rfl, (by decide : ∀ a : ZMod 2, a + a = 0),
+    rw [show insert p (∅ : Finset D) = {p} from rfl, CharTwo.add_self_eq_zero,
       zero_add]
 
 private theorem at_split (U : Finset D) (v : D) (hv : v ∈ U) :
@@ -112,4 +112,4 @@ theorem boundary (U : Finset D) (hl : f ∅ U = 0) (hr : f U ∅ = 0) :
     rintro ⟨a,b⟩ h
     exact mem_sigma.mpr (flip (mem_sigma.mp h).1 (mem_sigma.mp h).2)
 
-end TruthMines.Results.SetAgreement.Split
+end TruthMines.Core.Distributed.ExecutionCells.Split

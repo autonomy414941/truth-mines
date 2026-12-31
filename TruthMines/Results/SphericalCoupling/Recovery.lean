@@ -9,6 +9,7 @@ public import TruthMines.Results.SphericalCoupling.Bump
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_anti scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

@@ -57,7 +57,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [FiniteDimensionalIsometry/](Analysis/FiniteDimensionalIsometry/README.md) — dimension-controlled invariant forms, Euclidean models, isometry averaging, and rank bounds
 * [MatrixSmoothness/](Analysis/MatrixSmoothness/README.md) — componentwise determinants and nonsingular inverse entries, in normed and manifold charts
 * **Local vanishing, Taylor, growth & series estimates**: [VanishingOrder](Analysis/VanishingOrder.lean) (native Big-O powers, radial and Euler bounds), [FlatTaylor](Analysis/FlatTaylor.lean) (zero jets and quantitative Taylor estimates), [PolynomialExponentialDecay](Analysis/PolynomialExponentialDecay.lean), [PolynomialGrowth](Analysis/PolynomialGrowth.lean) *(Apache-2.0)*, [FiniteProductSeries](Analysis/FiniteProductSeries.lean), [FiniteProductSum](Analysis/FiniteProductSum.lean), [FinsuppEuler](Analysis/FinsuppEuler.lean)
-* **Optimal transport & inequalities**: [TransportDual](Analysis/TransportDual.lean) / [TransportDual/](Analysis/TransportDual), [BoundedSupport](Analysis/TransportDual/BoundedSupport.lean) (continuous observables and coupling costs), [DyadicWeights](Analysis/TransportDual/DyadicWeights.lean) and [DyadicLayers](Analysis/TransportDual/DyadicLayers.lean) (telescoping dyadic mixtures and weak moment tails; MIT), [TransportGauge](Analysis/TransportGauge.lean), [TransportPlans](Analysis/TransportPlans.lean), [ReverseMinkowski](Analysis/ReverseMinkowski.lean), [WeightedVariance](Analysis/WeightedVariance.lean), [ExponentialGap](Analysis/ExponentialGap.lean) *(Apache-2.0)*
+* **Optimal transport & inequalities**: [TransportDual](Analysis/TransportDual.lean) / [TransportDual/](Analysis/TransportDual), [BoundedSupport](Analysis/TransportDual/BoundedSupport.lean) (continuous observables and coupling costs), [GeometricBand](Analysis/GeometricBand.lean) (finite sums over separated scales), [DyadicWeights](Analysis/TransportDual/DyadicWeights.lean) and [DyadicLayers](Analysis/TransportDual/DyadicLayers.lean) (telescoping dyadic mixtures and weak moment tails; MIT), [TransportGauge](Analysis/TransportGauge.lean), [TransportPlans](Analysis/TransportPlans.lean), [ReverseMinkowski](Analysis/ReverseMinkowski.lean), [WeightedVariance](Analysis/WeightedVariance.lean), [ExponentialGap](Analysis/ExponentialGap.lean) *(Apache-2.0)*
 
 ### Automata
 
@@ -100,6 +100,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [FLPImpossibility/](Distributed/FLPImpossibility/README.md) — Fischer–Lynch–Paterson (1985) impossibility of deterministic asynchronous binary consensus with one crash fault via bivalence, and the Pease–Shostak–Lamport / Fischer–Lynch–Merritt synchronous unauthenticated Byzantine agreement resilience lower bound ($n \ge 3f + 1$)
 * **Consensus & wait-free protocols**: [LinearizableObjects](Distributed/LinearizableObjects.lean) (`DLSA`), [SharedMemory](Distributed/SharedMemory.lean), [WaitFreeSystems](Distributed/WaitFreeSystems.lean) (Kőnig depth bounds, split configs)
+* [ExecutionCells/](Distributed/ExecutionCells/README.md) — finite mod-two execution chains, product-box parity, priority-ordered write cells and prism boundaries shared by read/write, readable-swap and RMW contention proofs
 
 ### Dynamics
 

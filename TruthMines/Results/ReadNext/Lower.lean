@@ -15,7 +15,7 @@ open scoped Classical
 open Finset Function
 
 open Interference
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P A W D S : Type} {E : A → A → Prop} [DecidableEq A]
   [LinearOrder P] {M : Program P D S E W} {k d : ℕ}
@@ -50,7 +50,7 @@ theorem budget (h : NoShort E d) (l : History P A W D)
   induction l with
   | start B =>
     refine Nat.mul_le_mul ?_ (Nat.sub_le _ _)
-    simp only [Log.frozen,Log.dim,Box.dim,SetAgreement.weight]
+    simp only [Log.frozen,Log.dim,Box.dim,TruthMines.Core.Distributed.ExecutionCells.weight]
     generalize (univ : Finset P) = K
     induction K using Finset.induction_on with
     | empty => simp

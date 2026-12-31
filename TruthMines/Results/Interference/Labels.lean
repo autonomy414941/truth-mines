@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Interference.Carrier
-public import TruthMines.Results.SetAgreement.Space.Decisions
+public import TruthMines.Core.Distributed.ExecutionCells.Augmentation
 
 /-!
 # Coning a terminal cell from a fixed decision
@@ -16,9 +16,9 @@ every original fixed decision, including the cone point.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On bind add_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On bind add_bind)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -27,17 +27,11 @@ variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempt
 
 variable [DecidableEq D]
 
-open SetAgreement (Chain unitTerm boundary)
-open SetAgreement.Space (cone cone_boundary)
+open TruthMines.Core.Distributed.ExecutionCells (Chain unitTerm boundary)
+open TruthMines.Core.Distributed.ExecutionCells.Space (cone cone_boundary)
 open Cell
 
 variable {X : Type} {k : ℕ}
-
-theorem witness {Q : X → Prop} {z : Ch X} (h : On Q z)
-    {u : X → ZMod 2} (e : z u ≠ 0) : ∃ x, Q x ∧ u x ≠ 0 := by
-  classical
-  by_contra! h'
-  exact e (test_zero h h')
 
 namespace Cell
 
@@ -60,7 +54,7 @@ theorem label_eq (h : c.Terminal M R) : label R c = cone h.choose (rim R (label 
   funext O
   unfold rim
   apply congrArg (unitTerm c.dim O + ·)
-  apply tests (faces R.prior c)
+  apply On.eval_eq (faces R.prior c)
   intro y hy
   rw [← hy.degree]
 
@@ -77,7 +71,7 @@ theorem joint {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R)
       by_cases e : O.erase g.choose = ∅
       · exact ⟨c,h,fun _ hh => hh,by simp [e]⟩
       simp only [rim,unitTerm,e,and_false,ite_false,zero_add] at ne
-      obtain ⟨f,hf,he⟩ := witness (faces R.prior c) ne
+      obtain ⟨f,hf,he⟩ := On.exists_eval_ne_zero (faces R.prior c) ne
       obtain ⟨y,hy,hp,ho⟩ := joint (h.face hf) (h.terminal hf g) he
       exact ⟨y,hy,fun d hg => hp d (h.preserve hf hg),ho⟩
     obtain ⟨y,hy,hp,ho⟩ := w
@@ -91,17 +85,6 @@ decreasing_by have := hf.degree; omega
 
 variable [Fintype D]
 
-omit [Nonempty D] in
-theorem distribute {Q : X → Prop} {z : Ch X} (h : On Q z)
-    (u : X → Chain D) (O : Finset D) :
-    boundary (fun A => z (fun y => u y A)) O = z (fun y => boundary (u y) O) := by
-  induction h with
-  | zero => simp [boundary]
-  | atom => rfl
-  | add _ _ u v =>
-    simp only [boundary,Pi.add_apply,sum_add_distrib] at *
-    rw [u,v]
-
 theorem label_bd {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R)
     (O : Finset D) :
     boundary (label R c) O = rim R (label R) c O := by
@@ -113,9 +96,9 @@ theorem label_bd {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R
       boundary (unitTerm c.dim) Q +
       boundary (fun A => bd R.prior c (fun y => label R y A)) Q := by
     simp [boundary,rim,sum_add_distrib]
-  rw [eq,e,zero_add,distribute (faces R.prior c)]
-  refine Eq.trans (tests (faces R.prior c)
-    (v := fun y => rim R (label R) y Q)
+  rw [eq,e,zero_add,On.boundary_eval (faces R.prior c)]
+  refine Eq.trans (On.eval_eq (faces R.prior c) _
+    (fun y => rim R (label R) y Q)
     (fun y hy => label_bd (h.face hy) (h.terminal hy g) Q)) ?_
   have split : bd R.prior c (fun y => rim R (label R) y Q) =
       bd R.prior c (fun y => unitTerm y.dim Q) +
@@ -129,7 +112,7 @@ theorem label_bd {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R
   rw [split,square,Pi.zero_apply,add_zero]
   by_cases a : Q = ∅
   · subst Q; simpa [unitTerm,aug] using augmented R.prior c
-  exact test_zero (faces R.prior c) fun _ _ => by simp [unitTerm,a]
+  exact On.eval_zero (faces R.prior c) _ fun _ _ => by simp [unitTerm,a]
 termination_by c.dim
 decreasing_by have := hy.degree; omega
 
@@ -137,11 +120,8 @@ theorem read_bd {z : Ch (Cell P D (P × U))}
     (h : On (fun x => x.Valid M R B ∧ x.Terminal M R) z) (O : Finset D) :
     boundary (fun Q => z (fun y => label R y Q)) O =
     z (fun y => unitTerm y.dim O) + bind z (bd R.prior) (fun y => label R y O) := by
-  rw [distribute h]
-  induction h with
-  | zero => simp
-  | atom hx => exact label_bd hx.1 hx.2 O
-  | add _ _ u v => simp only [Pi.add_apply,add_bind,u,v,add_add_add_comm]
+  exact On.decode_boundary h (bd R.prior) (label R) (fun y Q => unitTerm y.dim Q)
+    (fun x hx Q => label_bd hx.1 hx.2 Q) O
 
 end Cell
 

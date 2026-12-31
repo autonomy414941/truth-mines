@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CriticalFourierDisk.Average
+public import TruthMines.Results.FourierTransport.Zoom
 
 /-!
 # Scaling the second moment of the smoothed test
@@ -20,7 +21,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
-open TruthMines.WeightedFourier
 open Finset
 
 variable {d : ℕ} {f : Test d} {r : ℝ}

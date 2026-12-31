@@ -9,6 +9,7 @@ public import TruthMines.Results.EvenSlicing.Support
 @[expose] public section
 
 open Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_anti scale_pos scale_step)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

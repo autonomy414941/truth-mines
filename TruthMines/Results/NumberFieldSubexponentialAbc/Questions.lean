@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.NumberFieldSubexponentialAbc.SubexponentialBound
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Named Questions and Frontier for the Sub-Exponential `abc` Inequality over Number Fields
@@ -36,6 +37,8 @@ together with the remaining open tightenings:
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical)
 
 namespace TruthMines.NumberFieldSubexponentialAbc
 

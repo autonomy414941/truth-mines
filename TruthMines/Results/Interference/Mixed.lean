@@ -16,7 +16,7 @@ block otherwise.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch)
 
 namespace Batch
 

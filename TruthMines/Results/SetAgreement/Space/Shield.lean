@@ -15,6 +15,8 @@ fixed mark at an address rules out all unmarked active writes there.
 
 namespace TruthMines.Results.SetAgreement.Space.Marked
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [DecidableEq P] [DecidableEq A] [DecidableEq S]
@@ -35,7 +37,7 @@ def Locked (x : Marked P A V S) (c : A) :=
 
 def Witness (W : Scene P A V S) (M : Protocol P A V S D) (L : Finset P)
     (x : Marked P A V S) (c : A) :=
-  x.Locked c ∨ ∃ i ∈ W.team, i ∉ W.probe ∧ i ∉ L ∧ x.disk.Ready M i c
+  x.Locked c ∨ ∃ i ∈ W.team, i ∉ W.probe ∧ i ∉ L ∧ RegisterDisk.Ready x.disk M i c
 
 structure Progress (W : Scene P A V S) (M : Protocol P A V S D) (L : Finset P)
     (x : Marked P A V S) : Prop extends Safe W M x where

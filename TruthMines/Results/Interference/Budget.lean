@@ -16,7 +16,7 @@ namespace TruthMines.Results.Interference
 
 open Finset Function
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -57,7 +57,7 @@ theorem count (cost : Budget R r) (hl : l.Legal M R) : (l.frozen M R).card ≤ r
   induction l with
   | start B =>
     apply le_trans _ (Nat.le_mul_of_pos_left _ cost.1)
-    simp only [frozen,dim,Box.dim,SetAgreement.weight]
+    simp only [frozen,dim,Box.dim,TruthMines.Core.Distributed.ExecutionCells.weight]
     generalize (univ : Finset P) = K
     induction K using Finset.induction_on with
     | empty => simp

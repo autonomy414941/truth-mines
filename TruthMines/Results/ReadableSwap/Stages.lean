@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ReadableSwap.Correction
-public import TruthMines.Results.SetAgreement.Space.Output
+public import TruthMines.Core.Distributed.ExecutionCells.Augmentation
 
 /-!
 # Composition of the stage maps
@@ -16,30 +16,16 @@ through r + 1 stages to a chain supported on cells with a decision.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk On Ch Test pt bind pt_bind sum_bind sum_eval bind_bind zero_bind)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk On Ch Test pt bind pt_bind sum_bind sum_eval bind_bind zero_bind)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Model P A V S D} {B : Box P D} {x y : Cell P A V S D}
   {i p : P} {a : A} {s t : Local D S} {c : Cut P D S} {k n : ℕ}
 
-open SetAgreement (unitTerm)
-open SetAgreement.Space (aug aug_bd)
-
-theorem eval_eq {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
-    (f g : Test X) (e : ∀ x, Q x → f x = g x) : z f = z g := by
-  induction h with
-  | zero => rfl
-  | atom hx => exact e _ hx
-  | add _ _ h g => rw [Pi.add_apply, Pi.add_apply, h, g]
-
-theorem eval_zero {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
-    (f : Test X) (e : ∀ x, Q x → f x = 0) : z f = 0 := by
-  induction h with
-  | zero => rfl
-  | atom hx => exact e _ hx
-  | add _ _ h g => rw [Pi.add_apply, h, g, zero_add]
+open TruthMines.Core.Distributed.ExecutionCells (unitTerm)
+open TruthMines.Core.Distributed.ExecutionCells.Space (aug aug_bd)
 
 variable [Fintype A] {H : Map P A V S D}
 
@@ -52,13 +38,13 @@ theorem Correct.augment (hc : Correct M k n H x) (h : Input M k (n+1) x)
     rw [pt_bind]
     by_cases hn : Stage M k n (x.cut c)
     · rw [(ih c ha).idle hn]; rfl
-    apply eval_zero ((ih c ha).fill (h.cut ha) hn)
+    apply On.eval_zero ((ih c ha).fill (h.cut ha) hn)
     intro y hy
     simp [aug,unitTerm,hy.dim]
   have hw : bind (H x) (Disk.bd univ) (aug R) = 0 := by
     by_cases hn : Stage M k n x
     · rw [hc.idle hn,zero_bind]; rfl
-    exact eval_zero (hc.fill h hn) _ fun y _ => aug_bd R y
+    exact On.eval_zero (hc.fill h hn) _ fun y _ => aug_bd R y
   rw [result,rim, Pi.add_apply,Pi.add_apply,he,hw,add_zero,add_zero]
   rfl
 
@@ -86,7 +72,7 @@ theorem chain_map (g : M.ObstructionFree) (ht : threshold k (Fintype.card A) ≤
         (G := fun y => bind (Disk.bd univ y) F) (fun y hy => (hF y hy.1).faces),
         ← bind_bind,hc.faces h,bind_bind]
     intro R
-    exact (eval_eq hc.next (fun y => F y (aug R)) (aug R) fun y hy =>
+    exact (On.eval_eq hc.next (fun y => F y (aug R)) (aug R) fun y hy =>
       (hF y hy.1).unit R).trans (hc.augment h (fun _ ha => corr _ (h.cut ha)) R)
 
 end TruthMines.Results.ReadableSwap
