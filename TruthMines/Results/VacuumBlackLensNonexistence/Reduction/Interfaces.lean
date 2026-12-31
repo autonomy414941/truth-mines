@@ -34,7 +34,7 @@ via the verified Wave B2/B3/B4 analytic and topological engines:
    `orbitMap : S.M → Plane` on `S.exterior`, open-rod `RodFactorization` and `w.Chart e.endpoints`
    (`WeylMap/OpenRods`), canonical Weyl orientation (`WeylMap.orientation_dichotomy` +
    `Bridges.torusGluedSpace_reflect_weyl`), nondegenerate horizon-pole Gram pullback
-   (`gram_pullback_horizon_poles`), signed axis-germ correspondence (`horizon_pole_sides`), and
+   (`gram_pullback_horizon_poles`), coupled horizon-pole / signed axis-germ orientation (`horizon_poles`), and
    the interior, pullback, Gram, generator, and equivariant horizon fields of `WeylReductionData`
    and `B1WeylChartData`.
 3. `InfinityAndCornersData S c1 c2` (Seam C3):
@@ -44,7 +44,7 @@ via the verified Wave B2/B3/B4 analytic and topological engines:
    boundedness (`lapseBounded`), unconditional away-from-horizon current bounds
    (`away_currentBound`, shared into Seam C4), and the nondegenerate horizon package (`0 < S.κ`).
 4. `DegenerateHorizonData S c1 c2 c3` (Seam C4):
-   When `S.κ = 0` (`e.h = 0`), consumes `c1.degCollar`, `c2.horizon_pole_sides`, and
+   When `S.κ = 0` (`e.h = 0`), consumes `c1.degCollar`, `c2.horizon_poles`, and
    `c3.away_currentBound` to prove `CollarHarmonicData` and `CollarPoleRegularity` feeding
    `CollarInversion.end_to_end_B2_polarBounds_and_puncture`, together with near-puncture lapse
    control (`lapseSq ≤ 1/2`), discharging `HorizonPackage.degenerate`.
@@ -614,34 +614,27 @@ structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManif
     ∀ x : Coord5, R_e < spatialRadius x → R_W < rad 0 (orbitMap (S.endChart x))
   horizon_limit : ∀ q : S.H, ∃ x_H ∈ Set.Icc 0 e.h,
     Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, x_H))
-  /-- Horizon pole correspondence matching `c1.horizonMeridian.s = 0, L_H` to the Weyl horizon
-  endpoints `(0, 0)` and `(0, e.h)` (swapped when `basis = Bridges.angularSwapMat`). -/
-  horizon_limit_poles :
-    (basis = 1 ∧
-      (∀ q : S.H, c1.horizonMeridian.s q = 0 →
+  /-- Coupled horizon-pole limit and signed axis-germ orientation identifying which horizon pole
+  (`s = 0` vs `s = L_H`) lies at `(0, 0) / End.left` versus `(0, e.h) / End.right`, decoupled
+  from `basis` so reversed meridians on `S¹ × S²` black rings (`vL_hor = ±vR_hor`) are handled
+  cleanly. -/
+  horizon_poles :
+    ((∀ q : S.H, c1.horizonMeridian.s q = 0 →
         Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, 0))) ∧
-      (∀ q : S.H, c1.horizonMeridian.s q = c1.horizonMeridian.L_H →
-        Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, e.h)))) ∨
-    (basis = Bridges.angularSwapMat ∧
-      (∀ q : S.H, c1.horizonMeridian.s q = 0 →
+     (∀ q : S.H, c1.horizonMeridian.s q = c1.horizonMeridian.L_H →
         Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, e.h))) ∧
-      (∀ q : S.H, c1.horizonMeridian.s q = c1.horizonMeridian.L_H →
-        Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, 0))))
-  /-- Signed axis-germ correspondence along `S.sliceCollar` at the two horizon poles
-  `s = 0` (`hm.γ 0`) and `s = L_H` (`hm.γ L_H`), identifying which open Weyl axis ray
-  (`End.left.germ 0 = 𝓝[<] 0` vs `End.right.germ e.h = 𝓝[>] e.h`) each pole ray approaches as
-  `ρ → 0⁺`, uniquely fixing the signed axis orientation even when `e.h = 0`. -/
-  horizon_pole_sides :
-    (basis = 1 ∧
-      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
-        (𝓝[>] 0) (End.left.germ 0) ∧
-      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
-        (𝓝[>] 0) (End.right.germ e.h)) ∨
-    (basis = Bridges.angularSwapMat ∧
-      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
-        (𝓝[>] 0) (End.right.germ e.h) ∧
-      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
-        (𝓝[>] 0) (End.left.germ 0))
+     Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
+       (𝓝[>] 0) (End.left.germ 0) ∧
+     Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
+       (𝓝[>] 0) (End.right.germ e.h)) ∨
+    ((∀ q : S.H, c1.horizonMeridian.s q = 0 →
+        Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, e.h))) ∧
+     (∀ q : S.H, c1.horizonMeridian.s q = c1.horizonMeridian.L_H →
+        Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, 0))) ∧
+     Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
+       (𝓝[>] 0) (End.right.germ e.h) ∧
+     Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
+       (𝓝[>] 0) (End.left.germ 0))
 
 /-! ## Seam C3: Asymptotics at Infinity, Smooth Corners, Local Lapse & Nondegenerate Horizon -/
 
@@ -681,7 +674,7 @@ structure InfinityAndCornersData (S : SmoothVacuumBlackHoleExterior)
 
 /-- **Seam C4 (`DegenerateHorizonData S c1 c2 c3`)**:
 In the degenerate surface-gravity regime (`S.κ = 0`, hence `c2.e.h = 0` via `c2.degenerate_iff`),
-consumes `c1.degCollar`, `c2.horizon_pole_sides`, and `c3.away_currentBound` to build
+consumes `c1.degCollar`, `c2.horizon_poles`, and `c3.away_currentBound` to build
 `CollarHarmonicData` and `CollarPoleRegularity` feeding
 `CollarInversion.end_to_end_B2_polarBounds_and_puncture`, together with near-puncture lapse
 control (`lapseSq ≤ 1/2`), discharging `HorizonPackage.degenerate`. -/
