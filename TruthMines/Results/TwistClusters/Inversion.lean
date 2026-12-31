@@ -1,19 +1,16 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszSmoothing
 public import TruthMines.Results.TwistClusters.Average
-public import TruthMines.Results.HybridDensity.Reflection
-import all TruthMines.Results.HybridDensity.Smoothing
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand stripPolynomial smooth_shift smooth_error)
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
-open HybridDensity Complex Finset MeasureTheory
+open Complex Finset MeasureTheory
 open scoped Classical
 
 /-! # Riesz inversion with a logarithmically averaged length -/
@@ -68,11 +65,9 @@ theorem inversion (hf : Differentiable ℂ f) (hg : stripPolynomial f m)
   filter_upwards [ae_restrict_mem (μ := volume) (s := Set.Ioc (0:ℝ) 1) measurableSet_Ioc]
     with w hw
   obtain ⟨hW,hW'⟩ := len_bounds hρ hα hw
-  have hv := (smooth_shift hf hg hk hW hs hs' hu hu').2
-  have hp := (smooth_right ha hseries (by omega : 2 ≤ k) (len_pos ρ α w)
-    (hW'.trans hN) (by linarith : 0 ≤ s.re)).2
-  rw [hp,show s.re-α-s.re = -α by ring] at hv
-  refine (sub_eq_of_eq_add hv).trans ?_
+  have hv := (smooth_error hf hg ha hseries hk hW (hW'.trans hN) hs hs' hu hu').2
+  rw [show s.re-α-s.re = -α by ring] at hv
+  refine hv.trans ?_
   unfold verticalIntegral
   congr 1
   apply integral_congr_ae

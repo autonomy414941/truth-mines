@@ -1,3 +1,4 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
@@ -14,20 +15,22 @@ No approximation to a dual polynomial is needed.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.HybridDensity
+namespace TruthMines.Core.NumberTheory.Analytic.RieszPolynomial
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand smooth_right)
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im line_translate height_add intBound intBound_nonneg sum_norm_vertical_le)
 
 open Complex Finset MeasureTheory Set
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 
+/-- Polynomial growth on the fixed closed strip `1/8 ≤ re z ≤ 3`. -/
 def stripPolynomial (F : ℂ → ℂ) (m : ℕ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ w : ℂ, 1 / 8 ≤ w.re → w.re ≤ 3 →
     ‖F w‖ ≤ C * (1 + |w.im|) ^ m
 
-private theorem smooth_shift {F : ℂ → ℂ} (hf : Differentiable ℂ F)
+/-- Shift from the right line to `u - s.re` with `1/8 ≤ u < 1/2 < s.re ≤ 1`.
+This fixed range stays at least `1/8` away from the next kernel pole at -1. -/
+theorem smooth_shift {F : ℂ → ℂ} (hf : Differentiable ℂ F)
     {m k : ℕ} (hg : stripPolynomial F m) (hk : m + 2 ≤ k)
     {Y : ℝ} (hY : 1 ≤ Y) {s : ℂ} (hs : 1 / 2 < s.re) (hs' : s.re ≤ 1)
     {u : ℝ} (hu : 1 / 8 ≤ u) (hu' : u < 1 / 2) :
@@ -64,6 +67,19 @@ private theorem smooth_shift {F : ℂ → ℂ} (hf : Differentiable ℂ F)
   rw [heq, he, hzero]
   exact ⟨hi, rfl⟩
 
+/-- The exact smoothed polynomial remainder on the left vertical line. -/
+theorem smooth_error {a : ℕ → ℂ} {F : ℂ → ℂ} {m k N : ℕ} {Y u : ℝ} {s : ℂ}
+    (hf : Differentiable ℂ F) (hg : stripPolynomial F m) (ha : a 0 = 0)
+    (hseries : ∀ w : ℂ, 1 < w.re → LSeriesHasSum a w (F w)) (hk : m + 2 ≤ k)
+    (hY : 1 ≤ Y) (hN : Y ≤ N) (hs : 1 / 2 < s.re) (hs' : s.re ≤ 1)
+    (hu : 1 / 8 ≤ u) (hu' : u < 1 / 2) :
+    Integrable (fun t : ℝ => smoothIntegrand F k s Y (line (u - s.re) t)) ∧
+      poly a N (cutoff k Y) s - F s = verticalIntegral (smoothIntegrand F k s Y) (u - s.re) := by
+  obtain ⟨hi, hv⟩ := smooth_shift hf hg hk hY hs hs' hu hu'
+  rw [(smooth_right ha hseries (by omega : 2 ≤ k) (by linarith : 0 < Y) hN
+    (by linarith : 0 ≤ s.re)).2] at hv
+  exact ⟨hi, sub_eq_of_eq_add hv⟩
+
 private theorem pointwise_decay (F : ℂ → ℂ) {k r : ℕ} (hk : r + 2 ≤ k)
     {Y : ℝ} (hY : 1 ≤ Y) {s : ℂ} {σ u : ℝ} {b : ℝ} (hb0 : 1 / 2 < b) (hσ : b ≤ σ) (hs : σ ≤ s.re)
     (hs' : s.re ≤ 1) (hu : 1 / 8 ≤ u) (hu' : u ≤ 1 - b) (t : ℝ) :
@@ -94,6 +110,7 @@ private theorem pointwise_decay (F : ℂ → ℂ) {k r : ℕ} (hk : r + 2 ≤ k)
     (by positivity) (by positivity)).trans (le_of_eq ?_)
   field_simp
 
+/-- The first-moment constant including the reciprocal pole gap `(2 * b - 1)⁻¹`. -/
 def smoothingConstant (k : ℕ) (b : ℝ) : ℝ := (2 * b - 1)⁻¹ * intBound * rieszBound k
 
 theorem smoothingConstant_nonneg (k : ℕ) {b : ℝ} (hb : 1 / 2 < b) : 0 ≤ smoothingConstant k b :=
@@ -118,11 +135,8 @@ theorem sum_smooth_error {ι : Type*} (J : Finset ι) (F : ι → ℂ → ℂ)
       Integrable (fun t : ℝ => H j (line (l j) t)) ∧
         poly (a j) N (cutoff k Y) (s j) - F j (s j) = verticalIntegral (H j) (l j) := by
     obtain ⟨h1, h2⟩ := hs j hj
-    obtain ⟨hi, hv⟩ := smooth_shift (hf j hj) (hg j hj) hk hY (by linarith) h2 hu (by linarith)
-    obtain ⟨_, hr⟩ := smooth_right (ha j hj) (hseries j hj) (by omega : 2 ≤ k)
-      (by linarith : 0 < Y) hN (by linarith : 0 ≤ (s j).re)
-    rw [hr] at hv
-    exact ⟨hi, sub_eq_of_eq_add hv⟩
+    exact smooth_error (hf j hj) (hg j hj) (ha j hj) (hseries j hj) hk
+      hY hN (by linarith) h2 hu (by linarith)
   have hp : (∑ j ∈ J, ‖poly (a j) N (cutoff k Y) (s j) - F j (s j)‖) =
       ∑ j ∈ J, ‖verticalIntegral (H j) (l j)‖ :=
     sum_congr rfl (fun j hj => congrArg norm (he j hj).2)
@@ -141,4 +155,4 @@ theorem sum_smooth_error {ι : Type*} (J : Finset ι) (F : ι → ℂ → ℂ)
   rw [pow_add]
   field_simp
 
-end TruthMines.Results.HybridDensity
+end TruthMines.Core.NumberTheory.Analytic.RieszPolynomial

@@ -13,6 +13,8 @@ square of its length.
 
 namespace TruthMines.Results.TwistDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothingConstant smoothingConstant_nonneg)
+
 open HybridDensity Finset
 
 variable {d k : ℕ} {σ p ε T A R : ℝ} {F : Family d} {S : Finset Mark}

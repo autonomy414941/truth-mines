@@ -9,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace TruthMines.Results.HybridDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothingConstant smoothingConstant_nonneg)
+
 open Filter
 open scoped Topology
 

@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Series
-public import TruthMines.Results.HybridDensity.Smoothing
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszSmoothing
 import Mathlib.Algebra.Order.Ring.Pow
 
 /-!
@@ -17,7 +16,7 @@ end of the band, where its weight is small.
 
 namespace TruthMines.Results.HybridDensity
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_vanish poly)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_vanish poly stripPolynomial)
 
 open Complex Finset
 
@@ -54,7 +53,7 @@ theorem detector_identity {a b : ArithmeticFunction ℂ} (hab : a * b = 1)
     · simp [twist, remainderCoeff, hn, band,
         cutoff_vanish hk (by linarith : 0 < X) (not_le.mp h).le]
 
-theorem stripPolynomial.moll {f : ℂ → ℂ} {m : ℕ} (hf : stripPolynomial f m)
+theorem stripPolynomial_moll {f : ℂ → ℂ} {m : ℕ} (hf : stripPolynomial f m)
     {b : ArithmeticFunction ℂ} (hb : finiteMean (absolute b)) {X : ℝ} (hX : 0 ≤ X) (x : Twist) :
     stripPolynomial (fun s => f s * moll b x X s) m := by
   obtain ⟨C, hc, h⟩ := hf
