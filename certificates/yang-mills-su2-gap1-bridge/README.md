@@ -1264,3 +1264,42 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    pinned in `6` edge-stabilizer orbits `[16, 8, 8, 4, 8, 1]`), integer-Bloch `[-6..6]` certificate (`alpha_3(3/5) < 0.0042`,
    `alpha_3(161/250 = 0.644) < 0.06252`) contrasted against extensive spatial-volume `2`-copy Hilbert-Schmidt blowup at `beta = 653/1000`
    (`alpha_3^{HS}(0.653) > 11/100 > 0.06252`, `Foil S107-A3b`).
+120. **`su2-cell3-slb-true-group-saddle-allk-ct-strip-and-monopole-worldline`**:
+   Zero-assert pure-stdlib zero-float rational and cyclotomic certificate for `Cell 3` (`SL-B` & all-`k` `(LR)_k`) proving in exact
+   algebraic arithmetic (`Z[zeta_6]` and `Q(sqrt(3))`) that ambient `U(d_rho)` SVD polar penalties strictly overstate the true Lie-group
+   Matrix-vMF saddle `pen_G^{true}(V_c, M_c)` at `M_c = -(1/d_rho)*I` (`sigma_min = 1/d_rho > 0`: `2/3` vs `1/2` on `SU(3)`, and `14/49`
+   vs `9/49` on centerless `G_2` via `Tr_7(W) + 2 = (1 + c_1 + c_2)^2 + (s_1 - s_2)^2 >= 0`, `RT-677` / `Foil PASS40-SVD-vs-TrueGroupSaddle`),
+   while establishing the inhomogeneous SVD-free tree-holonomy competitor inequality
+   `||H_c - V_c||_F^2 <= 4*d_rho*pen_G^{true}(V_c, M_c) + 4*||M_c - H_c||_F^2` across all `G subset U(d_rho)` (`8 <= 50/3` at the `SU(3)`
+   involution cusp; `16 <= 228/7` at the `G_2` involution cusp); proving via dyadic coarse-Bloch phase attenuation
+   `sum_{j=0}^{k-1} 2^{-(k-1-j)} = 2 - 2^{1-k} < 2` (`||d_P H|| <= 12999893/6144`) and all-`k` curved-collar UV gap `3/1264` a
+   `k`-uniform coarse-unit Combes-Thomas analyticity strip width `a_*^{(all-k)} = 288/1026991547 > 0` for multi-step `(LR)_k`; and
+   certifying in `Z[zeta_{18}]/(z^6 - z^3 + 1)` the symmetric `PSU(3)` `3`-cube monopole witness `h = diag(z, z, z - z^4)`
+   (`det h = 1`, `|Tr_3(h)|^2 = 7`, `s_8(h) = 1/4`, `6`-face action `3/2 > (23 - 5*sqrt(5))/8`, `(d tau)(C^3) = omega*I_3 != I_3`)
+   together with discrete Bianchi coboundary slice conservation on `2^k x 2^k x 2^k` subdivisions forcing `>= 2^k` fine monopole
+   `3`-cubes per coarse dual worldline edge (`Theta(2^k)` vs `(U_{split})^k` `(3*4^k - 2) = [10, 46, 190, 766]` blowup, `RT-667`).
+121. **`su2-cell3-sla-prime-discrete-quadrupole-allg-regulator-and-lf-gluing`**:
+   Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-A'` `(LF)`) verifying on `[-2, 2]^4 subset Z^4` that the
+   discrete lattice connection `A_0(x) = x_1^2 - x_2^2` (`A_{1,2,3} = 0`) satisfies exact discrete lattice divergence `(d_0^* F_0)(x) == 0`
+   at all `2,500` site-direction pairs while `sum_{lambda, mu < nu} (partial_lambda^- F_{mu,nu}(0))^2 = 8 > 0` (`RT-668`, sending the
+   `2`-channel quadratic-vs-cubic ratio `>= O(|eps|^{-1}) -> inf` as `eps -> 0`), repaired by `1/4` dyadic contraction of the `3`-channel
+   local Sobolev-cubic norm `||J_k||_2^2 + ||nabla_k^- F_k||_2^2 + ||F_k||_3^3`; proving over `Q` on the exact `24 x 24` rank-`17`
+   conditional covariance `P_X` (`Tr = 254863559/21491400`) that unscaled `c = 3/20` passes `3`-step `4096*det(I_{24} - c*P_X)^{dim G} > 1`
+   on `SU(2)` (`dim = 3`) but fails across `SU(3)` (`dim = 8`), `G_2` (`14`), `F_4` (`52`), `E_6` (`78`), `E_7` (`133`), and `E_8` (`248`)
+   (`RT-680`), and certifying over `Q` across all `15` simple Lie dimensions `3..248` up to `E_8` both `1`-step group-scaled
+   `c_{safe}(G) = 1/(10*dim G)` (`4*det(I_{24} - c_{safe}*P_X)^{dim G} > 1`, single-step factor `< 1/2`) and `m = 4`-step blocking
+   (`P_X/256` at fixed `c = 3/20`, `65536*det^{dim G} > 1`); and establishing hybrid small/large-field `(LF)` cellwise action retention
+   `(1 - c_{safe}(G))*theta_1(8) >= 43529/45045 > 96/100` while preserving the flat-holonomy `1`-loop exponent `E_k^sigma(V)`.
+122. **`su2-cell2-cell3-br-dressed-rayleigh-slab-n2-and-zero-float-0800016`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving ground-shift stripping
+   `J_0(K) = (B - (a_0 - 1)^2)/a_0^2 <= B` and the `1`-step dressed trial-vacuum Rayleigh-Ritz bound `a_1(K) = <1|K^3|1>/<1|K^2|1> >= a_0(K)`
+   (`e^{alpha_L(K)} <= (1 + J_1(K)^{L/2})^2 <= (1 + J_0(K)^{L/2})^2`), reducing `RT-675`'s tilted rank-`1` wall `K = (203/200)*|v_0><v_0|`
+   from `B = J_0 = 1209/40000` (failing `< 0.0584912`) to `J_1(K) == 0` (`alpha_2^{dressed} == 0`); proving exact non-self-adjoint
+   `n = 2` block-trace and Schur-resolvent slab contraction `alpha_{L_0} <= ln((1 + q^n)/(1 - q^n))` without reflection positivity vs the
+   `n = 1` Hilbert-Schmidt counterexample `T = 1 (+) (1/100)*I_{100}` (`400/101 > 11/9` at `q = 1/10`, `RT-676`) and exact spin-ring
+   local-polymer non-cancellation `d_eta alpha_2|_{0} = 72/85 > 0` (`RT-678`); and delivering the standalone zero-float repository
+   certificate of the `3D` `(Z/4Z)^3` transfer-kernel `beta_0 = 4/5 = 0.80` bound (`2*512 - 1024 == 0` `3`-cube cancellation, `240`
+   wrapping `chi = 0` tori giving `480*u(beta)^8`, Ihara-Bloch counts `[0, 1920, 30720, 762240, 19415040]`, `n = 6, 8` orbit moments,
+   `alpha_2(4/5) < 56239/10^6`, `3D` Ihara pole in `(8222/10000, 8223/10000)`), combined with the shifted `6`-staple Bessel + Tomboulis RP
+   collar at `beta_0 = 4/5` (`slope < 469` vs `> 1536`, `> 16/5 = 3.20x` sharper) to extend the certified zero-float all-sector mass-gap
+   baseline strictly past `0.80` to `beta <= 2000011/2500000 = 0.8000044` (`< 0.05849`) and `beta <= 50001/62500 = 0.800016` (`< 0.06392`).
