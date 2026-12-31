@@ -253,7 +253,7 @@ theorem exists_ellipticMajorant {A B C M : ℝ} (hA : 0≤A) (hB : 0≤B) (hC : 
   have h' (n : ℕ) : ‖iteratedDeriv n w 0‖≤K*D^n*(n.factorial:ℝ) := by
     rw [←norm_iteratedFDeriv_eq_norm_iteratedDeriv]
     exact (h 0 (Metric.mem_closedBall_self hR.le)).2 n
-  exact ⟨a,ha0,ha,hrec,K,hK,D,hD,fun n=>(le_abs_self _).trans (by simpa [a,Real.norm_eq_abs] using h n)⟩
+  exact ⟨a,ha0,ha,hrec,K,hK,D,hD,fun n=>(le_abs_self _).trans (by simpa [a,Real.norm_eq_abs] using h' n)⟩
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
 end

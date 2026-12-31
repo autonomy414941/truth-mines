@@ -50,15 +50,14 @@ private theorem multilinear_norm_le_of_unit {n:ℕ} {T:E [×n]→L[ℝ] F} {C:�
 
 end Norm
 
-variable {d m:ℕ}
+variable {d:ℕ} {Z:Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [CompleteSpace Z]
 local notation "X" => EuclideanSpace ℝ (Fin d)
-local notation "Z" => EuclideanSpace ℝ (Fin m)
 
-/-- A smooth solution of an analytic semilinear elliptic system with
+/-- A smooth solution of an autonomous analytic semilinear elliptic system with
 constant principal part is analytic at every interior point. The
 nonlinearity is only required to be analytic in a neighborhood of every point in a set containing
 the actual first-order jet of the solution. -/
-theorem semilinear_laplace_analyticAt
+theorem autonomous_semilinear_laplace_analyticAt
     {U:Set X} (hU:IsOpen U) {u:X→Z} (hu:ContDiffOn ℝ ∞ u U)
     {V:Set (Z×(X→L[ℝ]Z))} {F:Z×(X→L[ℝ]Z)→Z}
     (hF:AnalyticOnNhd ℝ F V) (hRange:∀ x∈U,(u x,fderiv ℝ u x)∈V)
@@ -193,5 +192,15 @@ theorem semilinear_laplace_analyticAt
     filter_upwards [Metric.ball_mem_nhds p (by positivity : 0<s/2)] with x hx
     exact (hu₀eq hx).symm
   exact hout.congr he.symm
+
+/-- The finite-dimensional Euclidean codomain special case. -/
+theorem semilinear_laplace_analyticAt {m:ℕ}
+    {U:Set X} (hU:IsOpen U) {u:X→EuclideanSpace ℝ (Fin m)} (hu:ContDiffOn ℝ ∞ u U)
+    {V:Set (EuclideanSpace ℝ (Fin m)×(X→L[ℝ]EuclideanSpace ℝ (Fin m)))}
+    {F:EuclideanSpace ℝ (Fin m)×(X→L[ℝ]EuclideanSpace ℝ (Fin m))→EuclideanSpace ℝ (Fin m)}
+    (hF:AnalyticOnNhd ℝ F V) (hRange:∀ x∈U,(u x,fderiv ℝ u x)∈V)
+    (hEq:∀ x∈U,(Δ u) x=F (u x,fderiv ℝ u x)) {p:X} (hp:p∈U) :
+    AnalyticAt ℝ u p :=
+  autonomous_semilinear_laplace_analyticAt hU hu hF hRange hEq hp
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
