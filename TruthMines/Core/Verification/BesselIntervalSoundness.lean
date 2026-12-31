@@ -222,6 +222,125 @@ theorem evalPosHorner_sound {w : Nat} {ζ : ℝ} (hζ0 : 0 ≤ ζ) (hζ : ζ ≤
     · linarith [hdiv.1, hquot_hi]
     · linarith [hdiv.2, hquot_lo]
 
+/-- Combine arbitrary positive Horner enclosures at source scale `S`,
+then truncate the exact signed difference by `T`. This is the arithmetic
+shared by the low, middle and high precision Bessel evaluators. -/
+theorem combinePositiveHorner_sound {S T out nuPlus1 u ev od0 : Nat}
+    (hS : 1 ≤ S) (hT : 1 ≤ T) (hscale : (S : ℝ) / (T : ℝ) = (out : ℝ))
+    (hnu : 1 ≤ nuPlus1) {z zMax evenValue oddValue oddBound evenError oddError : ℝ}
+    (hz0 : 0 ≤ z) (hz : z ≤ zMax)
+    (hu_hi : (u : ℝ) ≤ (S : ℝ) * z) (hu_lo : (S : ℝ) * z - (u : ℝ) ≤ 1)
+    (hev_hi : (ev : ℝ) ≤ (S : ℝ) * evenValue)
+    (hev_lo : (S : ℝ) * evenValue - (ev : ℝ) ≤ evenError)
+    (hod0_hi : (od0 : ℝ) ≤ (S : ℝ) * oddValue)
+    (hod0_lo : (S : ℝ) * oddValue - (od0 : ℝ) ≤ oddError)
+    (hRodd_nn : 0 ≤ oddValue) (hRodd_le : oddValue ≤ oddBound) :
+    let od := (u * od0) / (nuPlus1 * S)
+    |(if Nat.ble od ev then sOfNat ((ev - od) / T)
+        else (⟨true, (od - ev) / T⟩ : SInt)).toReal -
+      (out : ℝ) * (evenValue - (z / (nuPlus1 : ℝ)) * oddValue)| ≤
+      1 + (evenError + 1 + (oddBound + zMax * oddError) / (nuPlus1 : ℝ)) / (T : ℝ) := by
+  dsimp only
+  generalize hod_eq : (u * od0) / (nuPlus1 * S) = od
+  have hBS_pos : (0 : ℝ) < (S : ℝ) := by exact_mod_cast (show 0 < S by omega)
+  have hnu_pos : (0 : ℝ) < (nuPlus1 : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hnu)
+  have hnuBS_pos : (0 : ℝ) < (nuPlus1 : ℝ) * (S : ℝ) := mul_pos hnu_pos hBS_pos
+  have hnuBS_nat : 1 ≤ nuPlus1 * S := Nat.mul_pos (by omega) (by omega)
+  have hdiv_od := nat_div_sub_le_one (u * od0) (nuPlus1 * S) hnuBS_nat
+  rw [hod_eq] at hdiv_od
+  simp only [Nat.cast_mul] at hdiv_od
+  have hod_hi : (od : ℝ) ≤ (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) := by
+    have hprod : (u : ℝ) * (od0 : ℝ) ≤
+        ((S : ℝ) * z) * ((S : ℝ) * oddValue) :=
+      mul_le_mul hu_hi hod0_hi (Nat.cast_nonneg _) (mul_nonneg hBS_pos.le hz0)
+    have hq : ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (S : ℝ)) ≤
+        (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) := by
+      calc ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (S : ℝ))
+        _ ≤ (((S : ℝ) * z) * ((S : ℝ) * oddValue)) /
+              ((nuPlus1 : ℝ) * (S : ℝ)) :=
+            div_le_div_of_nonneg_right hprod hnuBS_pos.le
+        _ = (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) := by
+            field_simp [hBS_pos.ne', hnu_pos.ne']
+    linarith [hdiv_od.1, hq]
+  have hod_lo :
+      (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) - (od : ℝ) ≤
+        1 + (oddBound + zMax * oddError) / (nuPlus1 : ℝ) := by
+    have hprod_lo :
+        ((S : ℝ) * z) * ((S : ℝ) * oddValue) - (u : ℝ) * (od0 : ℝ) ≤
+          1 * ((S : ℝ) * oddBound) +
+            ((S : ℝ) * zMax) * oddError := by
+      have hid :
+          ((S : ℝ) * z) * ((S : ℝ) * oddValue) - (u : ℝ) * (od0 : ℝ) =
+          ((S : ℝ) * z - (u : ℝ)) * ((S : ℝ) * oddValue) +
+            (u : ℝ) * ((S : ℝ) * oddValue - (od0 : ℝ)) := by ring
+      rw [hid]
+      have ht1 : ((S : ℝ) * z - (u : ℝ)) * ((S : ℝ) * oddValue) ≤
+          1 * ((S : ℝ) * oddBound) :=
+        mul_le_mul hu_lo (mul_le_mul_of_nonneg_left hRodd_le hBS_pos.le)
+          (mul_nonneg hBS_pos.le hRodd_nn) zero_le_one
+      have hu_max : (u : ℝ) ≤ (S : ℝ) * zMax :=
+        hu_hi.trans (mul_le_mul_of_nonneg_left hz hBS_pos.le)
+      have ht2 : (u : ℝ) * ((S : ℝ) * oddValue - (od0 : ℝ)) ≤
+          ((S : ℝ) * zMax) * oddError :=
+        mul_le_mul hu_max hod0_lo (sub_nonneg.mpr hod0_hi)
+          (mul_nonneg hBS_pos.le (hz0.trans hz))
+      linarith
+    have hq_lo :
+        (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) -
+          ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (S : ℝ)) ≤
+        (oddBound + zMax * oddError) / (nuPlus1 : ℝ) := by
+      have hrew :
+          (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue) -
+            ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (S : ℝ)) =
+          (((S : ℝ) * z) * ((S : ℝ) * oddValue) - (u : ℝ) * (od0 : ℝ)) /
+            ((nuPlus1 : ℝ) * (S : ℝ)) := by
+        field_simp [hBS_pos.ne', hnu_pos.ne']
+      rw [hrew]
+      calc (((S : ℝ) * z) * ((S : ℝ) * oddValue) - (u : ℝ) * (od0 : ℝ)) /
+              ((nuPlus1 : ℝ) * (S : ℝ))
+        _ ≤ (1 * ((S : ℝ) * oddBound) +
+              ((S : ℝ) * zMax) * oddError) / ((nuPlus1 : ℝ) * (S : ℝ)) :=
+            div_le_div_of_nonneg_right hprod_lo hnuBS_pos.le
+        _ = (oddBound + zMax * oddError) / (nuPlus1 : ℝ) := by
+            field_simp [hBS_pos.ne', hnu_pos.ne']
+    linarith [hdiv_od.2, hq_lo]
+  have hres_div :
+      |(if Nat.ble od ev then sOfNat ((ev - od) / T)
+        else (⟨true, (od - ev) / T⟩ : SInt)).toReal -
+        ((ev : ℝ) - (od : ℝ)) / (T : ℝ)| ≤ 1 := by
+    have he : (if Nat.ble od ev then sOfNat ((ev - od) / T)
+        else (⟨true, (od - ev) / T⟩ : SInt)) = sTdivNat (sDiffNat ev od) T := by
+      unfold sDiffNat
+      split_ifs <;> rfl
+    rw [he, ← sDiffNat_toReal]
+    exact abs_sTdivNat_sub_div_le _ hT
+  have hSTL_pos : (0 : ℝ) < (T : ℝ) := by exact_mod_cast (show 0 < T by omega)
+  have hzMax_0 : 0 ≤ zMax := hz0.trans hz
+  have hdiff_err :
+      |((ev : ℝ) - (od : ℝ)) / (T : ℝ) -
+        (out : ℝ) * (evenValue -
+          (z / (nuPlus1 : ℝ)) * oddValue)| ≤
+      (evenError + 1 +
+        (oddBound + zMax * oddError) / (nuPlus1 : ℝ)) /
+        (T : ℝ) := by
+    have hrew :
+        ((ev : ℝ) - (od : ℝ)) / (T : ℝ) -
+          (out : ℝ) * (evenValue -
+            (z / (nuPlus1 : ℝ)) * oddValue) =
+        (((ev : ℝ) - (S : ℝ) * evenValue) -
+          ((od : ℝ) - (S : ℝ) * ((z / (nuPlus1 : ℝ)) * oddValue))) /
+          (T : ℝ) := by
+      rw [← hscale]; field_simp [hSTL_pos.ne', hnu_pos.ne']; ring
+    rw [hrew, abs_div, abs_of_pos hSTL_pos]
+    refine div_le_div_of_nonneg_right ?_ hSTL_pos.le
+    have hE1 : 0 ≤ evenError := by linarith
+    have hEodd : 0 ≤ oddError := by linarith
+    have hB : 0 ≤ oddBound := hRodd_nn.trans hRodd_le
+    have hE2 : 0 ≤ (oddBound + zMax * oddError) / (nuPlus1 : ℝ) := by positivity
+    rw [abs_le]
+    exact ⟨by linarith, by linarith⟩
+  exact (abs_sub_le _ _ _).trans (add_le_add hres_div hdiff_err)
+
 theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
     {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 64)
     (hu_hi : (u : ℝ) ≤ (B_SER : ℝ) * z) (hu_lo : (B_SER : ℝ) * z - (u : ℝ) ≤ 1)
@@ -243,120 +362,13 @@ theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
   generalize hev_eq : evalPosHorner w evenDens = ev at hev_hi hev_lo ⊢
   generalize hod0_eq : evalPosHorner w oddDens = od0 at hod0_hi hod0_lo ⊢
   simp only [nat_mul_def, nat_div_def, nat_sub_def]
-  generalize hod_eq : (u * od0) / (nuPlus1 * B_SER) = od
-  have hBS_pos : (0 : ℝ) < (B_SER : ℝ) := by unfold B_SER; positivity
-  have hnu_pos : (0 : ℝ) < (nuPlus1 : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hnu)
-  have hnuBS_pos : (0 : ℝ) < (nuPlus1 : ℝ) * (B_SER : ℝ) := mul_pos hnu_pos hBS_pos
-  have hnuBS_nat : 1 ≤ nuPlus1 * B_SER := by unfold B_SER; omega
-  have hdiv_od := nat_div_sub_le_one (u * od0) (nuPlus1 * B_SER) hnuBS_nat
-  rw [hod_eq] at hdiv_od
-  simp only [Nat.cast_mul] at hdiv_od
-  have hRodd_nn : 0 ≤ realPosHorner (z ^ 2) oddDens := realPosHorner_nonneg hz2_0 oddDens
-  have hRodd_le : realPosHorner (z ^ 2) oddDens ≤ realPosHorner 4096 oddDens :=
-    realPosHorner_mono hz2_0 hz2_le oddDens
-  have hod_hi : (od : ℝ) ≤ (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-    have hprod : (u : ℝ) * (od0 : ℝ) ≤
-        ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) :=
-      mul_le_mul hu_hi hod0_hi (Nat.cast_nonneg _) (mul_nonneg hBS_pos.le hz0)
-    have hq : ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) ≤
-        (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-      calc ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ))
-        _ ≤ (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens)) /
-              ((nuPlus1 : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod hnuBS_pos.le
-        _ = (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-            field_simp [hBS_pos.ne', hnu_pos.ne']
-    linarith [hdiv_od.1, hq]
-  have hod_lo :
-      (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) - (od : ℝ) ≤
-        1 + (realPosHorner 4096 oddDens + 64 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-    have hprod_lo :
-        ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ) ≤
-          1 * ((B_SER : ℝ) * realPosHorner 4096 oddDens) +
-            ((B_SER : ℝ) * 64) * errPosHorner oddDens := by
-      have hid :
-          ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ) =
-          ((B_SER : ℝ) * z - (u : ℝ)) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) +
-            (u : ℝ) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens - (od0 : ℝ)) := by ring
-      rw [hid]
-      have ht1 : ((B_SER : ℝ) * z - (u : ℝ)) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) ≤
-          1 * ((B_SER : ℝ) * realPosHorner 4096 oddDens) :=
-        mul_le_mul hu_lo (mul_le_mul_of_nonneg_left hRodd_le hBS_pos.le)
-          (mul_nonneg hBS_pos.le hRodd_nn) zero_le_one
-      have hu_64 : (u : ℝ) ≤ (B_SER : ℝ) * 64 :=
-        hu_hi.trans (mul_le_mul_of_nonneg_left hz hBS_pos.le)
-      have ht2 : (u : ℝ) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens - (od0 : ℝ)) ≤
-          ((B_SER : ℝ) * 64) * errPosHorner oddDens :=
-        mul_le_mul hu_64 hod0_lo (by linarith) (by positivity)
-      linarith
-    have hq_lo :
-        (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) -
-          ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) ≤
-        (realPosHorner 4096 oddDens + 64 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-      have hrew :
-          (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) -
-            ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) =
-          (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ)) /
-            ((nuPlus1 : ℝ) * (B_SER : ℝ)) := by
-        field_simp [hBS_pos.ne', hnu_pos.ne']
-      rw [hrew]
-      calc (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ)) /
-              ((nuPlus1 : ℝ) * (B_SER : ℝ))
-        _ ≤ (1 * ((B_SER : ℝ) * realPosHorner 4096 oddDens) +
-              ((B_SER : ℝ) * 64) * errPosHorner oddDens) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod_lo hnuBS_pos.le
-        _ = (realPosHorner 4096 oddDens + 64 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-            field_simp [hBS_pos.ne', hnu_pos.ne']
-    linarith [hdiv_od.2, hq_lo]
-  have hres_div :
-      |(if Nat.ble od ev then sOfNat ((ev - od) / SER_TO_LO)
-        else (⟨true, (od - ev) / SER_TO_LO⟩ : SInt)).toReal -
-        ((ev : ℝ) - (od : ℝ)) / (SER_TO_LO : ℝ)| ≤ 1 := by
-    have hSTL : 1 ≤ SER_TO_LO := by unfold SER_TO_LO; omega
-    by_cases hle : od ≤ ev
-    · have hble : Nat.ble od ev = true := Nat.ble_eq.mpr hle
-      simp only [hble, ↓reduceIte, sOfNat_toReal]
-      have hdiv := nat_div_sub_le_one (ev - od) SER_TO_LO hSTL
-      rw [Nat.cast_sub hle] at hdiv
-      rw [abs_le]
-      exact ⟨by linarith [hdiv.2], by linarith [hdiv.1]⟩
-    · have hble : Nat.ble od ev = false := Bool.eq_false_iff.mpr fun h => hle (Nat.ble_eq.mp h)
-      simp only [hble, Bool.false_eq_true, ↓reduceIte, SInt.toReal]
-      have hle' : ev ≤ od := Nat.le_of_lt (Nat.lt_of_not_le hle)
-      have hdiv := nat_div_sub_le_one (od - ev) SER_TO_LO hSTL
-      rw [Nat.cast_sub hle'] at hdiv
-      have hneg : ((ev : ℝ) - (od : ℝ)) / (SER_TO_LO : ℝ) =
-          -(((od : ℝ) - (ev : ℝ)) / (SER_TO_LO : ℝ)) := by ring
-      rw [hneg, abs_le]
-      exact ⟨by linarith [hdiv.1], by linarith [hdiv.2]⟩
-  have hscale : (B_SER : ℝ) / (SER_TO_LO : ℝ) = (B_LO : ℝ) := by
-    unfold B_SER SER_TO_LO B_LO; norm_num
-  have hSTL_pos : (0 : ℝ) < (SER_TO_LO : ℝ) := by unfold SER_TO_LO; positivity
-  have hdiff_err :
-      |((ev : ℝ) - (od : ℝ)) / (SER_TO_LO : ℝ) -
-        (B_LO : ℝ) * (realPosHorner (z ^ 2) evenDens -
-          (z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens)| ≤
-      (errPosHorner evenDens + 1 +
-        (realPosHorner 4096 oddDens + 64 * errPosHorner oddDens) / (nuPlus1 : ℝ)) /
-        (SER_TO_LO : ℝ) := by
-    have hrew :
-        ((ev : ℝ) - (od : ℝ)) / (SER_TO_LO : ℝ) -
-          (B_LO : ℝ) * (realPosHorner (z ^ 2) evenDens -
-            (z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) =
-        (((ev : ℝ) - (B_SER : ℝ) * realPosHorner (z ^ 2) evenDens) -
-          ((od : ℝ) - (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens))) /
-          (SER_TO_LO : ℝ) := by
-      rw [← hscale]; field_simp [hSTL_pos.ne', hnu_pos.ne']; ring
-    rw [hrew, abs_div, abs_of_pos hSTL_pos]
-    refine div_le_div_of_nonneg_right ?_ hSTL_pos.le
-    have hE1 : 0 ≤ errPosHorner evenDens := errPosHorner_nonneg evenDens
-    have hE2 : 0 ≤ (realPosHorner 4096 oddDens + 64 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-      have h1 := realPosHorner_nonneg (by norm_num : (0 : ℝ) ≤ 4096) oddDens
-      have h2 := errPosHorner_nonneg oddDens
-      positivity
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
-  exact (abs_sub_le _ _ _).trans (add_le_add hres_div hdiff_err)
+  exact combinePositiveHorner_sound
+    (S := B_SER) (T := SER_TO_LO) (out := B_LO) (zMax := 64)
+    (oddBound := realPosHorner 4096 oddDens)
+    (by unfold B_SER; omega) (by unfold SER_TO_LO; omega)
+    (by unfold B_SER SER_TO_LO B_LO; norm_num) hnu hz0 hz hu_hi hu_lo
+    hev_hi hev_lo hod0_hi hod0_lo
+    (realPosHorner_nonneg hz2_0 oddDens) (realPosHorner_mono hz2_0 hz2_le oddDens)
 
 def checkSeriesErrUb (nuPlus1 : Nat) (evenDens oddDens : List Nat) : Bool :=
   Nat.ble
