@@ -98,8 +98,8 @@ theorem conductivity_height_flat_upper {a u : E n → ℝ} (ha : ContDiff ℝ �
         mul_le_mul_of_nonneg_right ha' (sq_nonneg _)
       _ ≤ max M 0*(C^2*r^m) := mul_le_mul_of_nonneg_left hs (le_max_right _ _)
       _ = _ := by ring
-  have hi := integral_mono (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-    (integrable_const (max M 0*C^2*r^m)) hle
+  have hi := integral_mono (sphere_integrable hc)
+    (integrable_const (μ:=surfaceMeasure n) (max M 0*C^2*r^m)) hle
   rw [integral_const,smul_eq_mul] at hi
   convert hi using 1 <;> unfold A <;> ring
 
@@ -147,7 +147,8 @@ theorem conductivityDiv_translate (a u : E n → ℝ) (p x : E n) :
   intro i _
   unfold partialDeriv
   change fderiv ℝ (fun y => (fun z => a z * fderiv ℝ u z (stdBasis i)) (p+y)) x (stdBasis i) = _
-  rw [fderiv_comp_add_left]
+  exact congrArg (fun L : E n →L[ℝ] ℝ => L (stdBasis i))
+    (fderiv_comp_add_left (𝕜:=ℝ) (f:=fun z => a z * fderiv ℝ u z (stdBasis i)) (x:=x) p)
 
 theorem conductivityDiv_sub_const (a u : E n → ℝ) (c : ℝ) :
     conductivityDiv a (fun y => u y-c) = conductivityDiv a u := by
