@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import Mathlib.Basic.PEquiv
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Card
 
@@ -19,8 +20,8 @@ A Study in Game-Theoretic Modeling and Analysis*, Cambridge Econometric Society 
   and each receiver `w : W` holds a strict total preference order (`LinearOrder (Option M)`) over
   `Option M`. In both orders, higher elements are more preferred (`x < y` means `y` is strictly
   preferred to `x`), and `none` represents remaining unmatched.
-- `Matching M W`: a partial bijection between `M` and `W` represented symmetrically by
-  `toW : M → Option W` and `toM : W → Option M` satisfying `toW m = some w ↔ toM w = some m`.
+- `Matching M W`: a partial bijection between `M` and `W`, defined directly as Mathlib's
+  `PEquiv M W` (`M ≃. W`) with domain-specific accessors `toW`, `toM`, and `match_iff`.
 - `Market.IndividuallyRational`, `Market.Blocks`, `Market.IsStable`: individual rationality,
   blocking pairs, and stability.
 - `Market.swap` and `Matching.swap`: role-reversal involution exchanging proposers and receivers
@@ -46,57 +47,34 @@ structure Market (M W : Type*) where
   unmatched). -/
   prefW : W → LinearOrder (Option M)
 
-/-- A one-to-one partial matching between proposer set `M` and receiver set `W`. -/
-structure Matching (M W : Type*) where
-  /-- Partner assigned to each proposer (`none` if unmatched). -/
-  toW : M → Option W
-  /-- Partner assigned to each receiver (`none` if unmatched). -/
-  toM : W → Option M
-  /-- Consistency of the two partner maps. -/
-  match_iff : ∀ m w, toW m = some w ↔ toM w = some m
+/-- A one-to-one partial matching between proposer set `M` and receiver set `W`, represented
+directly as a Mathlib partial equivalence `PEquiv M W` (`M ≃. W`). -/
+abbrev Matching (M W : Type*) := PEquiv M W
 
 namespace Matching
 
 variable {M W : Type*}
 
+/-- Partner assigned to each proposer (`none` if unmatched). -/
+abbrev toW (μ : Matching M W) : M → Option W := μ.toFun
+
+/-- Partner assigned to each receiver (`none` if unmatched). -/
+abbrev toM (μ : Matching M W) : W → Option M := μ.invFun
+
+/-- Consistency of the proposer-to-receiver and receiver-to-proposer partner maps. -/
+theorem match_iff (μ : Matching M W) (m : M) (w : W) :
+    μ.toW m = some w ↔ μ.toM w = some m :=
+  (μ.inv m w).symm
+
 /-- Two matchings with the same proposer-to-receiver map are equal. -/
-@[ext]
-theorem ext_toW {μ ν : Matching M W} (h : ∀ m, μ.toW m = ν.toW m) : μ = ν := by
-  cases μ with
-  | mk toW₁ toM₁ h₁ =>
-    cases ν with
-    | mk toW₂ toM₂ h₂ =>
-      have htoW : toW₁ = toW₂ := funext h
-      have htoM : toM₁ = toM₂ := by
-        funext w
-        cases hw₁ : toM₁ w with
-        | none =>
-          cases hw₂ : toM₂ w with
-          | none => rfl
-          | some m =>
-            have hm₂ : toW₂ m = some w := (h₂ m w).mpr hw₂
-            have hm₁ : toW₁ m = some w := (h m).trans hm₂
-            have hcontr : toM₁ w = some m := (h₁ m w).mp hm₁
-            simp [hw₁] at hcontr
-        | some m =>
-          have hm₁ : toW₁ m = some w := (h₁ m w).mpr hw₁
-          have hm₂ : toW₂ m = some w := (h m).symm.trans hm₁
-          exact ((h₂ m w).mp hm₂).symm
-      subst htoW
-      subst htoM
-      rfl
+theorem ext_toW {μ ν : Matching M W} (h : ∀ m, μ.toW m = ν.toW m) : μ = ν :=
+  PEquiv.ext h
 
-/-- The empty matching in which every agent is unmatched. -/
-def empty : Matching M W where
-  toW _ := none
-  toM _ := none
-  match_iff _ _ := by simp
+/-- The empty matching in which every agent is unmatched (`⊥ : M ≃. W`). -/
+def empty : Matching M W := ⊥
 
-/-- Role-reversal of a matching, swapping proposers and receivers. -/
-def swap (μ : Matching M W) : Matching W M where
-  toW := μ.toM
-  toM := μ.toW
-  match_iff w m := (μ.match_iff m w).symm
+/-- Role-reversal of a matching, swapping proposers and receivers (`PEquiv.symm`). -/
+def swap (μ : Matching M W) : Matching W M := μ.symm
 
 @[simp]
 theorem swap_toW (μ : Matching M W) (w : W) : μ.swap.toW w = μ.toM w := rfl
@@ -105,24 +83,20 @@ theorem swap_toW (μ : Matching M W) (w : W) : μ.swap.toW w = μ.toM w := rfl
 theorem swap_toM (μ : Matching M W) (m : M) : μ.swap.toM m = μ.toW m := rfl
 
 @[simp]
-theorem swap_swap (μ : Matching M W) : μ.swap.swap = μ := by
-  ext m
-  rfl
+theorem swap_swap (μ : Matching M W) : μ.swap.swap = μ :=
+  PEquiv.symm_symm μ
 
 /-- Two matchings with the same receiver-to-proposer map are equal. -/
-theorem ext_toM {μ ν : Matching M W} (h : ∀ w, μ.toM w = ν.toM w) : μ = ν := by
-  have hswap : μ.swap = ν.swap := ext_toW h
-  simpa using congrArg swap hswap
+theorem ext_toM {μ ν : Matching M W} (h : ∀ w, μ.toM w = ν.toM w) : μ = ν :=
+  PEquiv.symm_injective (PEquiv.ext (f := μ.symm) (g := ν.symm) h)
 
 theorem toW_inj (μ : Matching M W) {m₁ m₂ : M} {w : W}
-    (h₁ : μ.toW m₁ = some w) (h₂ : μ.toW m₂ = some w) : m₁ = m₂ := by
-  have h₁' := (μ.match_iff m₁ w).mp h₁
-  have h₂' := (μ.match_iff m₂ w).mp h₂
-  exact Option.some.inj (h₁'.symm.trans h₂')
+    (h₁ : μ.toW m₁ = some w) (h₂ : μ.toW m₂ = some w) : m₁ = m₂ :=
+  μ.inj h₁ h₂
 
 theorem toM_inj (μ : Matching M W) {w₁ w₂ : W} {m : M}
     (h₁ : μ.toM w₁ = some m) (h₂ : μ.toM w₂ = some m) : w₁ = w₂ :=
-  μ.swap.toW_inj h₁ h₂
+  μ.symm.inj h₁ h₂
 
 /-- The set of matched proposers under `μ`. -/
 def matchedM (μ : Matching M W) : Set M := {m | μ.toW m ≠ none}

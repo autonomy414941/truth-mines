@@ -268,12 +268,12 @@ theorem daStep_daFinalAvail [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq
 /-- The proposer-proposing Gale–Shapley Deferred Acceptance matching. -/
 def daProposer [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
     (P : Market M W) : Matching M W where
-  toW m := bestOption P m (daFinalAvail P m)
-  toM w := hold P (daFinalAvail P) w
-  match_iff m w := by
+  toFun m := bestOption P m (daFinalAvail P m)
+  invFun w := hold P (daFinalAvail P) w
+  inv m w := by
     constructor
-    · exact (daStep_eq_self_iff P (daFinalAvail P)).mp (daStep_daFinalAvail P) m w
     · exact bestOption_eq_some_of_hold_eq_some P (daFinalAvail P)
+    · exact (daStep_eq_self_iff P (daFinalAvail P)).mp (daStep_daFinalAvail P) m w
 
 /-- The receiver-proposing Gale–Shapley Deferred Acceptance matching, defined by role-reversal
 duality. -/

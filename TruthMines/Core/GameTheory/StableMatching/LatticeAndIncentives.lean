@@ -181,9 +181,9 @@ Theorem 2.16): every proposer takes their more-preferred partner and every recei
 less-preferred partner. -/
 def joinMatching [Fintype M] [Fintype W] (P : Market M W) {μ ν : Matching M W}
     (hμ : P.IsStable μ) (hν : P.IsStable ν) : Matching M W where
-  toW := joinToW P μ ν
-  toM := joinToM P μ ν
-  match_iff := joinToW_eq_some_iff_joinToM_eq_some P hμ hν
+  toFun := joinToW P μ ν
+  invFun := joinToM P μ ν
+  inv m w := (joinToW_eq_some_iff_joinToM_eq_some P hμ hν m w).symm
 
 @[simp]
 theorem joinMatching_toW [Fintype M] [Fintype W] (P : Market M W) {μ ν : Matching M W}
@@ -286,10 +286,10 @@ theorem le_iff_leW (P : Market M W) (μ ν : StableMatching P) :
     μ ≤ ν ↔ P.LeW ν.matching μ.matching :=
   P.leM_iff_leW_of_isStable μ.stable ν.stable
 
-/-- **Conway–Knuth Distributive Lattice Theorem** (Knuth 1976; Blair 1984; Roth & Sotomayor 1990,
-Theorems 2.16 and 3.8): the set of stable matchings of a finite market forms a distributive
-lattice under proposer-side preference dominance, with pointwise `max` as join and pointwise
-`min` as meet. -/
+/-- **Conway–Knuth Distributive Lattice Theorem** (Knuth 1976/1997; Roth & Sotomayor 1990,
+Theorems 2.16 and 3.8; see Blair 1984 for the converse representation theorem): the set of stable
+matchings of a finite market forms a distributive lattice under proposer-side preference
+dominance, with pointwise `max` as join and pointwise `min` as meet. -/
 instance instDistribLattice [Fintype M] [Fintype W] (P : Market M W) :
     DistribLattice (StableMatching P) where
   sup μ ν := ⟨joinMatching P μ.stable ν.stable, isStable_joinMatching P μ.stable ν.stable⟩
@@ -1238,8 +1238,9 @@ private theorem ttcAux_not_weaklyBlocked [DecidableEq A] (H : HousingMarket A) :
       (T \ cycleAgents H S hS) y hTdiff_ne hTdiff_sub hy_Tdiff hTdiff_inj
       hTdiff_weak hTdiff_strict
 
-/-- **Shapley–Scarf Strict-Core Existence Theorem (1974)**: the Top Trading Cycles allocation
-always lies in the strict core of a finite housing market. -/
+/-- **Roth–Postlewaite Strict-Core Existence Theorem** (Roth & Postlewaite 1977, Theorem 2;
+building on Shapley & Scarf 1974 for the core): the Top Trading Cycles allocation always lies in
+the strict core of a finite housing market with strict preferences. -/
 theorem isStrictCore_ttc [Fintype A] [DecidableEq A] (H : HousingMarket A) :
     H.IsStrictCore (ttc H) := by
   intro T y ⟨hTne, hyT, hyInj, hweak, hstrict⟩
@@ -1364,8 +1365,8 @@ theorem strong_group_strategyProof_ttc [Fintype A] [DecidableEq A]
   rw [heq] at hlt
   exact ((H.lt_iff_le_ne i₀).mp hlt).2 rfl
 
-/-- **Group Strategy-Proofness of TTC** (Roth 1982; Bird 1984; Roth & Sotomayor 1990,
-Theorem 4.17): no nonempty coalition can misreport preferences so that every member strictly
+/-- **Group Strategy-Proofness of TTC** (Roth 1982; Bird 1984; Sandholtz & Tai 2024,
+Theorems 1–2): no nonempty coalition can misreport preferences so that every member strictly
 improves. -/
 theorem group_strategyProof_ttc [Fintype A] [DecidableEq A]
     (H H' : HousingMarket A) (K : Set A) (hK : K.Nonempty)
