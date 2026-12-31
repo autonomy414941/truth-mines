@@ -34,7 +34,7 @@ Myers–Perry, `κ = 0`), establishing all strengthened V2 spacetime hypotheses:
    and `GeodesicExponential.exists_compact_weight_graph`).
 2. Simple connectedness `SimplyConnectedSpace ℰ` (`mpExterior_simplyConnected`).
 3. Closed connected partial Cauchy slice `Σ = {x₀ = 0, r ≥ 1}` with smooth embedded
-   `SpacelikeMarking` on `Σ ∩ ℰ` and empty torus-fixed-point set `axis_corners_finite`.
+   `SpacelikeMarking` on `Σ ∩ ℰ`.
 4. Full 4D future event horizon `ℋ⁺ ≃ ℝ × S³` as an intrinsic `KillingHorizon`
    (`HorizonGeometry.lean`) with constant surface gravity `κ` everywhere on `ℋ⁺`.
 -/
@@ -3093,20 +3093,6 @@ def mpWitness (a : ℝ) (ha : a = 0 ∨ a = 1) : SmoothVacuumBlackHoleExterior w
       refine ⟨⟨?_, by linarith⟩, hrx⟩
       rw [hval]; change (axialRot5 (-a / r x) (-a / r x) x) 0 = 0
       simp [axialRot5, hx0]
-  axis_corners_finite := by
-    have hempty : {p ∈ mpSlice | mpΦ₁ p = 0 ∧ mpΦ₂ p = 0} = ∅ := by
-      ext p; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
-      intro hp h1 h2
-      have h1' : (mpΦ₁ p : Coord5) = (0 : Coord5) := h1
-      have h2' : (mpΦ₂ p : Coord5) = (0 : Coord5) := h2
-      have hx1 : p.1 1 = 0 := by have := congrFun h1' 2; simpa [mpΦ₁, Pi.zero_apply] using this
-      have hx2 : p.1 2 = 0 := by have := congrFun h1' 1; simp [mpΦ₁] at this; exact this
-      have hx3 : p.1 3 = 0 := by have := congrFun h2' 4; simpa [mpΦ₂, Pi.zero_apply] using this
-      have hx4 : p.1 4 = 0 := by have := congrFun h2' 3; simp [mpΦ₂] at this; exact this
-      have hsq := Ref.r_sq p.1
-      rw [hx1, hx2, hx3, hx4] at hsq
-      nlinarith [hp.2]
-    rw [hempty]; exact finite_empty
   H := S3
   Ω₁ := a / (1 + a ^ 2)
   Ω₂ := a / (1 + a ^ 2)
