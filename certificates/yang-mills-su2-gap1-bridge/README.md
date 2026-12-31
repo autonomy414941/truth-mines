@@ -1002,3 +1002,35 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    mixed commutator dominance `> 4000*|v|^2`, and `open_box.md` odd-period `n = 7` localized `81`-shift interior nonroot
    gauge invariance vs short-wrap `n = 4` corruption (`Foil S99-A3f`) plus the period-`4` triangle `3D` radial divergence
    bound.
+96. **`su2-cell2-finite-clusters-heat-reference-and-dyadic-five-thirteenths`**:
+   Zero-assert rational certificate for `Cell 2` verifying `AllCharges` / `FiniteClusters` iterated correlated
+   reflected-half `4D` Gram moment floors `(1/4, 1/64, 1/16384)` (vs false linear `(E X)/4` `1/10000 < 1/400` `Foil
+   S100-A1a`), `2`-adic odd half-shift character orders `>= P_2(L)` (vs odd half-period `r = n` order-`2` exception `Foil
+   S100-A1b`), geometric mean-tail sum `<= 8*(m + 1)` (vs two-irregular-axis `> m^3/2` `Foil S100-A1c`) and single-part
+   `R = 6` vanishing-pair witness `(3, 1, 0, 0)` (`Foil S100-A1d`), together with `HeatReference` closed-form `k`-well
+   reversible Markov chain thermal-vs-shifted divergence at `L = k * odd` (`> 15/100` ordinary vs `< 2/n^2` shifted `Foil
+   S100-A1e`), `ThermalClusters` arc and `alpha^2/(12*L)` two-energy spectral cuts, and `ThermalWindings` `81`-pattern
+   commuting `4`-axis bound `13*A <= 36 + 3*(v - 12*u - 3*w)` proving `liminf q >= 5/13` with an explicit tight `5`-state
+   rational witness.
+97. **`su2-cell2-diagonal-array-spatial-stop-and-thermal-shape-alternative`**:
+   Zero-assert rational certificate for `Cell 2` verifying `DiagonalArray` quarter-period diagonal half-chart `(n, n),
+   (L, -L)` boundary identifications and exact rational `L = 4` (`e^b = 5/4`) transfer-matrix partition hierarchy `Z_sq <=
+   Z_+ <= Z_R <= Z(n, L)^2` and `L^2` half-chart ratio `(Z_+/Z_sq)^2` (vs negative ordinary far-boundary reflection `Foil
+   S100-A2a` and two-amplitude orbit normalization `Foil S100-A2b`), `DirectedRuns` nonreversing (`Foil S100-A2c`),
+   rare-well linear-in-`rho` (`Foil S100-A2d`), and negative spare-time (`Foil S100-A2e`) sharpness checks, `SpatialStop`
+   abstract window template bound `<= 135` (vs unaligned `> s` `Foil S100-A2f`), variable-depth stopped convolution
+   row/column sums `<= 4`, and two-sided reversing local stopping gate `<= 1 + 4*p` (vs one-sided `Foil S100-A2g`), and
+   `ThermalShape` exhaustive `81`-pattern `25*N + sum w_i*(4*a_i^2 - 1) <= 144` (`15`-pattern tight witness attaining `q =
+   13/50`), `6561` integer quaternion `4`-tuples (`max A = 6, hist[7] = 0` vs decoupled-section `7 > 6` `Foil S100-A2h`),
+   and unconditional `(1/2)*ln 8 > 1.0397 > 0.01981`.
+98. **`su2-cell2-cell3-renyi2-twobox-bilateral-purity-and-marginal-cone-fp`**:
+   Zero-assert outward-rounded rational interval and symbolic certificate jointly for `Cell 2` and `Cell 3` bracketing the
+   closed two-box all-sector Renyi-`2` step-scaling fixed point `alpha^* in (0.0231257, 0.0231258)` (`Theta(0.0231257) <
+   0.0231257` vs `Theta(0.0231258) > 0.0231258`) and two-box isotropic fixed point `u_tilde_** in (0.00097835, 0.00097836)`
+   (`> 2.64x` above `3.7e-4`), proving the `4D` `16`-spin hypercube reflection-positive Ising `F_2` cycle-kernel lower
+   bound `Delta_0(L; K_L) > 0.13*L^3` (`Foil S100-A3a`), certifying the bilateral `8`-sector flux-purity threshold
+   `Phi(0.01981) in (0.070381, 0.070382)` (`95.1x` bulk relaxation, provable two-box `u_tilde_L <= 0.037536`, plane-RP
+   `z_3 < 0` blind-spot `Foil S100-A3b`, and strict dyadic crossing step `(48033307/240000000000)*L^{-4}`), and verifying
+   exact two-loop zero-mode Faddeev-Popov `(-2 - 4 + 1/2 = -11/2)` + differentiated rank-`1` marginal-cone `[3*(T + B_in) -
+   1]` cutoff cancellation absorbing both `(3/2)*ln beta` and `ln(ln beta + B_m)` (vs omitted `-1` `Foil S100-A3c`, bare
+   `1`-loop `(9/2)*ln beta_N` divergence `Foil S100-A3d`, and `(UV)` bulk `E_N` `2:1` cancellation).

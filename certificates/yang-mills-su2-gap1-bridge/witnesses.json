@@ -2794,5 +2794,37 @@
     "hall_foil_rayleigh_cap": "-8",
     "odd_box_period": 7,
     "short_wrap_foil_period": 4
+  },
+  "cell2_finite_clusters_heat_reference_and_dyadic_five_thirteenths": {
+    "iterated_moment_floors": [
+      "1/4",
+      "1/64",
+      "1/16384"
+    ],
+    "dyadic_twist_q_floor": "5/13",
+    "heat_ref_rare_ordinary_floor": "15/100",
+    "spectral_cut_denominator_coeff": 12
+  },
+  "cell2_diagonal_array_spatial_stop_and_thermal_shape_alternative": {
+    "rational_ising_exp_b": "5/4",
+    "window_template_cap": 135,
+    "stopped_conv_row_col_cap": 4,
+    "thermal_shape_rhs_cap": 144,
+    "expected_tight_pattern_count": 15,
+    "general_even_twist_q_floor": "13/50",
+    "ordinary_eight_sector_floor": "10397/10000"
+  },
+  "cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp": {
+    "renyi2_alpha_star_lower": "231257/10000000",
+    "renyi2_alpha_star_upper": "231258/10000000",
+    "utilde_star_lower": "97835/100000000",
+    "utilde_star_upper": "97836/100000000",
+    "hypercube_rp_cubic_coeff_floor": "13/100",
+    "bilateral_phi_d0_lower": "70381/1000000",
+    "bilateral_phi_d0_upper": "70382/1000000",
+    "bilateral_utilde_sufficient": "37536/1000000",
+    "strict_dyadic_step_coeff": "48033307/240000000000",
+    "twoloop_zero_mode_fp_sum": "-11/2",
+    "bare_oneloop_log_beta_coeff": "9/2"
   }
 }

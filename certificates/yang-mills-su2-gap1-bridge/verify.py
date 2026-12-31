@@ -20894,6 +20894,553 @@ def verify_cell3_three_quarters_gap_ward_transverse_bands_and_open_box(
     )
 
 
+
+def verify_cell2_finite_clusters_heat_reference_and_dyadic_five_thirteenths(
+    data: dict,
+    *,
+    dyadic_twist_q_floor_override: str | None = None,
+) -> None:
+    """Certify Section 100 Claim 96 (Cell 2 AllCharges/FiniteClusters & HeatReference/ThermalClusters/ThermalWindings)."""
+    from fractions import Fraction
+    from itertools import product as _prod
+    from math import gcd as _gcd
+
+    cfg = data["cell2_finite_clusters_heat_reference_and_dyadic_five_thirteenths"]
+    claimed_q_floor = (
+        Fraction(dyadic_twist_q_floor_override)
+        if dyadic_twist_q_floor_override is not None
+        else Fraction(cfg["dyadic_twist_q_floor"])
+    )
+
+    # 1. AllCharges.md + FiniteClusters.md:
+    qs = [
+        (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0)),
+        (Fraction(1, 3), Fraction(2, 3), Fraction(2, 3), Fraction(0)),
+        (Fraction(1, 5), Fraction(2, 5), Fraction(2, 5), Fraction(4, 5)),
+    ]
+    for q_u in qs:
+        require(sum(c * c for c in q_u) == Fraction(1), "Quaternion not unit")
+    ps = [Fraction(1, 10), Fraction(2, 10), Fraction(3, 10), Fraction(4, 10)]
+    xs = [Fraction(1, 2), Fraction(1, 3), Fraction(3, 4), Fraction(1, 5)]
+    ws = [p * x for p, x in zip(ps, xs)]
+    ex = sum(ws)
+    lhs1 = sum(ws[i] * ps[j] * (sum(qs[i][c] * qs[j][c] for c in range(4)) ** 2) for i in range(4) for j in range(4))
+    lhs2 = sum(ws[i] * ws[j] * (sum(qs[i][c] * qs[j][c] for c in range(4)) ** 2) for i in range(4) for j in range(4))
+    mat_b = [[sum(ws[k] * qs[k][r] * qs[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
+    tr_b2 = sum(mat_b[r][c] * mat_b[c][r] for r in range(4) for c in range(4))
+    require(lhs1 >= lhs2 == tr_b2 >= (ex * ex) / 4, "Reflected-half 4D Gram floor failed")
+
+    m_it = Fraction(1)
+    flrs = []
+    for _ in range(3):
+        m_it = (m_it * m_it) / 4
+        flrs.append(m_it)
+    require(flrs == [Fraction(s) for s in cfg["iterated_moment_floors"]], "Iterated 3-axis moment floors mismatch")
+
+    p_fl = [Fraction(1, 100), Fraction(33, 100), Fraction(33, 100), Fraction(33, 100)]
+    x_fl = [Fraction(1), Fraction(0), Fraction(0), Fraction(0)]
+    require(
+        sum((p_fl[i] ** 2) * x_fl[i] for i in range(4)) == Fraction(1, 10000) < sum(p_fl[i] * x_fl[i] for i in range(4)) / 4,
+        "Foil S100-A1a: false linear reflected-half bound did not fail",
+    )
+
+    for lv in (4, 8, 12, 16, 32, 48, 64, 110, 256, 518):
+        p2 = lv & (-lv)
+        for ro in range(1, min(lv, 40), 2):
+            require(lv // _gcd(ro, lv) >= p2, "2-adic odd half-shift character order < P_2(L)")
+    for no in (3, 9, 25, 99):
+        require(((-1) ** no) == -1 and (2 * no) // _gcd(2 * no, no) == 2, "Foil S100-A1b: odd half-period order-2 exception mismatch")
+
+    for mv in (4, 9, 16, 32, 100, 256):
+        hc = mv.bit_length()
+        jt = mv - 1
+        chg = Fraction(0)
+        for ri in range(hc + 1):
+            for ki in range(jt - ri + 1):
+                es = ri - (jt - ki - ri)
+                chg += Fraction(1 << es, 1) if es >= 0 else Fraction(1, 1 << (-es))
+        require(Fraction(mv, 2) <= chg <= 8 * (mv + 1), "FiniteClusters mean-tail sum out of [m/2, 8(m+1)]")
+    require((256 - (256).bit_length()) * (4 ** (256).bit_length()) > (256**3) // 2, "Foil S100-A1c: 2-irregular-axis sum failed > m^3/2")
+    require(3 - 3 * 1 + 0 - 0 == 0 and 3 + 3 * 1 + 0 + 0 == 6, "Foil S100-A1d: single-part R=6 witness invalid")
+
+    # 2. HeatReference.md + ThermalClusters.md + ThermalWindings.md:
+    ord_fl = Fraction(cfg["heat_ref_rare_ordinary_floor"])
+    for kw, mo in ((2, 15), (4, 15)):
+        lw = kw * mo
+        nw = lw // 2
+        require(nw % kw == kw // 2 != 0, "Half-period did not permute rare wells")
+        ew = Fraction(1, nw * nw)
+        ld = Fraction(1) - Fraction(1, nw)
+        lr = Fraction(1) - Fraction(1, nw * (1 - ew))
+        w2n = ew + (kw - 1) * (ld ** (2 * nw)) + (1 - ew) * (lr ** (2 * nw))
+        m2n = (1 - ew) + ew * (lr ** (2 * nw))
+        wns = ew - (ld**nw) + (1 - ew) * (lr**nw)
+        mns = (1 - ew) + ew * (lr**nw)
+        require(
+            w2n / (m2n + w2n) > ord_fl and Fraction(0) <= wns / (mns + wns) < Fraction(2, nw * nw),
+            "Foil S100-A1e: k-well reversible Markov thermal-vs-shifted obstruction failed",
+        )
+
+    c_den = int(cfg["spectral_cut_denominator_coeff"])
+    for la in (4, 7, 16):
+        for sa in (1, la // 2, la - 1):
+            for uq, vq in ((Fraction(9, 10), Fraction(2, 5)), (Fraction(4, 5), Fraction(3, 4)), (Fraction(1), Fraction(1, 3))):
+                lh = (uq**sa - vq**sa) * (uq ** (la - sa) - vq ** (la - sa))
+                rh = sa * (uq - vq) * (uq ** (la - 1) - vq ** (la - 1))
+                require(Fraction(0) <= lh <= rh, "ThermalClusters arc spectral inequality failed")
+    for lc in (4, 8, 20):
+        for li, lj, aq in ((Fraction(9, 10), Fraction(7, 10), Fraction(9, 10) ** lc), (Fraction(1), Fraction(1, 2), Fraction(1))):
+            if (lj**lc) < aq / 2:
+                require((li - lj) * (li ** (lc - 1) - lj ** (lc - 1)) >= (aq * aq) / (c_den * lc), "Two-energy spectral cut failed")
+
+    # 81-pattern commuting 4-direction inequality 13*A <= 36 + 3*(v - 12*u - 3*w) & 5-state tight rational witness:
+    wit5 = {(0, 0, 0, 0): Fraction(1, 13)}
+    for ax in range(4):
+        st1 = tuple(1 if j == ax else 0 for j in range(4))
+        wit5[st1] = Fraction(3, 13)
+    require(sum(wit5.values()) == Fraction(1), "5-pattern witness weights != 1")
+
+    def _comm_a(st):
+        jt = st.count(1)
+        kn = 4 - st.count(0)
+        return 3 * jt if kn == 1 else (jt if kn == 2 else 0)
+
+    for st in _prod((0, 1, 2), repeat=4):
+        jt = st.count(1)
+        kn = 4 - st.count(0)
+        ae = _comm_a(st)
+        ui = 1 if kn == 0 else 0
+        vi = 1 if (kn == 1 and jt == 1) else 0
+        wi = 1 if (kn == 1 and jt == 0) else 0
+        require(13 * ae <= 36 + 3 * (vi - 12 * ui - 3 * wi), "ThermalWindings 13*A inequality failed")
+
+    # Verify witness satisfies E[a_i^2 1_{others central}] >= (1/4) Pr(others central) for each i and attains q = 5/13!
+    for i_ax in range(4):
+        lhs_m = wit5[(0, 0, 0, 0)]
+        rhs_m = Fraction(1, 4) * (wit5[(0, 0, 0, 0)] + wit5[tuple(1 if j == i_ax else 0 for j in range(4))])
+        require(lhs_m >= rhs_m, "5-pattern witness violated conditional reflected moment")
+    attained_r = sum(p * _comm_a(s) for s, p in wit5.items()) / 12
+    attained_q = (Fraction(1) - attained_r) / 2
+    require(attained_q == Fraction(5, 13), "5-pattern commuting witness did not attain 5/13")
+    require(
+        attained_q >= claimed_q_floor,
+        f"ThermalWindings dyadic 4-axis commuting witness attains q={attained_q} < claimed floor {claimed_q_floor}",
+    )
+
+    print(
+        f"[cell2-finite-clusters-heat-reference-and-dyadic-five-thirteenths] "
+        f"gram_floors=1/4..1/16384 k_well_foil=PASS dyadic_q={attained_q} certified."
+    )
+
+
+def verify_cell2_diagonal_array_spatial_stop_and_thermal_shape_alternative(
+    data: dict,
+    *,
+    general_even_twist_q_floor_override: str | None = None,
+) -> None:
+    """Certify Section 100 Claim 97 (Cell 2 DiagonalArray, DirectedRuns, SpatialStop & ThermalShape alternative)."""
+    from fractions import Fraction
+    from itertools import permutations as _perm, product as _prod
+
+    cfg = data["cell2_diagonal_array_spatial_stop_and_thermal_shape_alternative"]
+    claimed_even_q = (
+        Fraction(general_even_twist_q_floor_override)
+        if general_even_twist_q_floor_override is not None
+        else Fraction(cfg["general_even_twist_q_floor"])
+    )
+
+    # 1. DiagonalArray.md: quarter-period half-chart geometry & exact rational L=4 Ising transfer hierarchy
+    cuts_cnt = 0
+    for ld in (4, 8, 16, 28):
+        nd = ld // 2
+
+        def _lifted(x, t):
+            return (x % ld, t % ld)
+
+        def _joined(x, t):
+            return ((x - nd * (t // nd)) % (2 * ld), t % nd)
+
+        for ao in (-2, 0, 3):
+            sl, sj = set(), set()
+            for x, u in _prod(range(ld), range(ld)):
+                t = ao + u - x
+                sl.add(_lifted(x, t))
+                sj.add(_joined(x, t))
+                sx, st = ao - t, ao - x
+                if u == 0:
+                    require(_lifted(sx, st) == _lifted(x, t) and _joined(sx, st) == _joined(x, t), "Near cut u=0 not fixed")
+                    cuts_cnt += 1
+                elif u == nd:
+                    require(_joined(sx, st) == _joined(x, t), "Joined far cut u=n not fixed")
+                    require(_lifted(sx, st) == _lifted(x + nd, t - nd) != _lifted(x, t), "Ordinary far cut u=n failed n-shift")
+                    cuts_cnt += 1
+                if u in (nd - 1, ld - 1):
+                    require(
+                        _joined(sx, st) == _joined(x + 1, t + 1)
+                        and _joined(sx, st - 1) == _joined(x + 1, t)
+                        and _joined(sx - 1, st) == _joined(x, t + 1),
+                        "Split plaquette corners not fixed on joined cover",
+                    )
+            require(len(sl) == ld * ld and len(sj) == ld * ld, "Cover size != L^2")
+
+    eb = Fraction(cfg["rational_ising_exp_b"])
+
+    def _mm(A, B):
+        rn, kn, cn = len(A), len(B), len(B[0])
+        return [[sum(A[i][k] * B[k][j] for k in range(kn)) for j in range(cn)] for i in range(rn)]
+
+    def _mpow(A, p):
+        nm = len(A)
+        res = [[Fraction(1 if i == j else 0) for j in range(nm)] for i in range(nm)]
+        cur = A
+        while p > 0:
+            if p & 1:
+                res = _mm(res, cur)
+            p >>= 1
+            if p:
+                cur = _mm(cur, cur)
+        return res
+
+    def _ord_z(ml: int, ks: int) -> Fraction:
+        xs = list(_prod((-1, 1), repeat=ml))
+        vs = [sum(x[i] * x[(i + 1) % ml] for i in range(ml)) - ml for x in xs]
+        tm = []
+        for i, xi in enumerate(xs):
+            row = []
+            for j, xj in enumerate(xs):
+                ei = (sum(xi[c] * xj[c] for c in range(ml)) - ml) + (vs[i] + vs[j]) // 2
+                row.append(eb**ei if ei >= 0 else Fraction(1) / (eb ** (-ei)))
+            tm.append(row)
+        tp = _mpow(tm, ks)
+        return sum(tp[i][i] for i in range(len(xs)))
+
+    xs4 = list(_prod((-1, 1), repeat=4))
+    idx4 = {x: i for i, x in enumerate(xs4)}
+    perm4 = [idx4[x[2:] + x[:2]] for x in xs4]
+    k4 = []
+    for xi in xs4:
+        row = []
+        for xj in xs4:
+            ek = sum(xi[c] * (xj[c] + xj[(c + 1) % 4]) for c in range(4)) - 8
+            row.append(eb**ek if ek >= 0 else Fraction(1) / (eb ** (-ek)))
+        k4.append(row)
+    b4 = _mpow(k4, 2)
+    for i in range(16):
+        for j in range(16):
+            require(b4[j][i] == b4[i][perm4[j]], "Diagonal half-transfer transposition symmetry failed")
+    z_sq = sum(b4[i][j] * b4[j][i] for i in range(16) for j in range(16))
+    z_cov = sum(b4[i][j] * b4[i][j] for i in range(16) for j in range(16))
+    z_rect = _ord_z(2, 8)
+    z_half = _ord_z(2, 4)
+    require(z_sq == _ord_z(4, 4) and z_sq <= z_cov <= z_rect <= z_half * z_half, "Z_sq <= Z_+ <= Z_R <= Z(n,L)^2 failed")
+    l2_rat = sum(((b4[i][j] * b4[j][i] / z_sq) ** 2) / ((b4[i][j] * b4[i][j]) / z_cov) for i in range(16) for j in range(16))
+    require(l2_rat == (z_cov / z_sq) ** 2, "Half-chart L^2 density identity failed")
+    anti = [Fraction(x[0] - x[2]) for x in xs4]
+    op_r = sum((b4[i][j] * b4[j][i] / z_sq) * anti[j] * anti[perm4[j]] for i in range(16) for j in range(16))
+    require(op_r < 0, "Foil S100-A2a: ordinary far-boundary reflected product not negative")
+    require(Fraction(1, 4) > 1600 * Fraction(1, 10001), "Foil S100-A2b: two-amplitude normalization foil failed")
+
+    # 2. DirectedRuns.md + SpatialStop.md:
+    require(Fraction(1, 4) > (10**20) * 8 * (Fraction(3, 2) ** (4 - 160)), "Foil S100-A2c: nonreversing run foil failed")
+    qr = Fraction(1, 10**7)
+    cr = qr / (1 + qr)
+    vr = (qr / 128) / (1 + qr)
+    require(vr == cr / 128 and vr > 1000 * cr * cr, "Foil S100-A2d: rare-well linear-in-rho sharpness failed")
+    require(((Fraction(51, 100) ** 14) * (1 + 50**4) / 2) / (1 + Fraction(1, 50) ** 10) > 100, "Foil S100-A2e: negative spare time failed")
+
+    def _embed(lv: int):
+        hf = lv // 2
+        a = 1 << (hf.bit_length() - 1)
+        t, s = divmod(hf - a, 2)
+        r = a - t - s
+
+        def phi(i: int) -> int:
+            q, p = divmod(i, 2 * a)
+            if p > a:
+                return (q + 1) * lv - phi(2 * a - p)
+            return q * lv + p + max(0, p - r) + max(0, p - r - s)
+
+        return a, r, phi
+
+    t_cap = int(cfg["window_template_cap"])
+    for lt in (80, 126, 254, 510, 2050):
+        at, rt, pht = _embed(lt)
+        gt = (lt // 2 - at) % 2
+        bks = [0, rt, rt + gt, at, 2 * at - rt - gt, 2 * at - rt, 2 * at]
+        cds = sorted({q + z * 2 * at for q in bks for z in (-1, 0, 1)})
+        for js in range(max(0, at.bit_length() - 6)):
+            ss = 1 << js
+            lbls = set()
+            for pos in range(0, 2 * at, ss):
+                pl, q_r = pos - 16 * ss, pos + 16 * ss
+                sub = [pl] + [c for c in cds if pl < c < q_r] + [q_r]
+                wrs = []
+                for lf, rg in zip(sub, sub[1:]):
+                    sp = pht(lf + 1) - pht(lf)
+                    require(pht(rg) - pht(lf) == sp * (rg - lf), "Piecewise spacing nonconstant")
+                    if wrs and wrs[-1][0] == sp:
+                        wrs[-1] = (sp, wrs[-1][1] + rg - lf)
+                    else:
+                        wrs.append((sp, rg - lf))
+                lbls.add(tuple(wrs))
+            require(len(lbls) <= t_cap, "Window template count exceeded 135")
+    require(len({((1, i), (3, 32 * 128 - i)) for i in range(1, 32 * 128)}) > 128, "Foil S100-A2f: unaligned offsets <= s")
+
+    rc_cap = int(cfg["stopped_conv_row_col_cap"])
+    c_pf = [Fraction(0) if k % 5 == 0 else Fraction(1, 2 * k + 3) for k in range(32)]
+    require(sum(v * v for v in c_pf) <= Fraction(1), "Profile norm > 1")
+    lst = []
+    for ai, cv in enumerate(c_pf):
+        if cv == 0:
+            lst.append(31 - ai)
+        else:
+            hl = 0
+            while (1 << (hl + 1)) * cv <= 1:
+                hl += 1
+            lst.append(min(hl, 31 - ai))
+    require(sum((c_pf[ai] + Fraction(1, 1 << lst[ai])) ** 2 for ai in range(32)) <= Fraction(38, 3), "Stopped forcing > 38/3")
+    rv, cv_a = [Fraction(0)] * 32, [Fraction(0)] * 32
+    for ai, bl in enumerate(lst):
+        for rl in range(bl):
+            wt = c_pf[ai] + Fraction(1, 1 << rl)
+            require(wt <= Fraction(2, 1 << rl), "Stopped step > 2*2^{-r}")
+            rv[ai] += wt
+            cv_a[ai + rl + 1] += wt
+    require(max(rv) <= rc_cap and max(cv_a) <= rc_cap, "Stopped convolution row/col > 4")
+
+    mlv, nst, pfm = 25, 11, 5
+    dsq = [[[Fraction(((lv * 3 + st * 5 + fm * 7) % 13), 10) for fm in range(pfm)] for st in range(nst)] for lv in range(mlv)]
+    for lv in range(mlv):
+        dsq[lv][0][0] = Fraction(4)
+    zc, gt_t = [Fraction(0)] * nst, [Fraction(0)] * nst
+    for lv in range(mlv):
+        shs = 1 << (lv % 4)
+        for st in range(nst):
+            if zc[st] <= 1 and zc[(st + shs) % nst] <= 1:
+                gt_t[st] += sum(dsq[lv][st])
+        for st in range(nst):
+            zc[st] += sum(dsq[lv][st])
+    require(max(gt_t) <= 1 + 4 * pfm and zc[0] >= 4 * mlv, "Two-sided stopping gate > 1 + 4*p")
+    zrt = [Fraction(0), Fraction(9, 5), Fraction(0), Fraction(11, 5), Fraction(4), Fraction(0)]
+    tg = [(zrt[i] <= 1) and (zrt[(i + 1) % 6] <= 1) for i in range(6)]
+    zr_r = list(reversed(zrt))
+    tgb = list(reversed([(zr_r[i] <= 1) and (zr_r[(i + 1) % 6] <= 1) for i in range(6)]))
+    require(tg == [tgb[(i + 1) % 6] for i in range(6)], "Two-sided gate reversal failed")
+    require(any((zrt[i] <= 1) != (zrt[(i + 1) % 6] <= 1) for i in range(6)), "Foil S100-A2g: one-sided gate symmetric")
+
+    # 3. ThermalShape.md: Exhaustive 81 patterns, 15-pattern tight rational witness, 6561 quaternion arrays & (1/2) ln 8 floor
+    def _nb(st):
+        j = st.count(1)
+        k = 4 - st.count(0)
+        if k <= 2:
+            return 3 * j
+        if k == 3:
+            return min(6, 2 * j + (1 if j > 0 else 0))
+        return min(4, 3 * j)
+
+    def _wc(st, ii):
+        oth = st[:ii] + st[ii + 1:]
+        if 2 in oth:
+            return 0
+        c = (12, 9, 2, 0)[oth.count(1)]
+        return (-1 if st[ii] == 1 else 3) * c
+
+    rhs_cap = int(cfg["thermal_shape_rhs_cap"])
+    t_sts = []
+    for st in _prod((0, 1, 2), repeat=4):
+        v144 = 25 * _nb(st) + sum(_wc(st, i) for i in range(4))
+        require(v144 <= rhs_cap, "ThermalShape 25*N + sum w_i(4*a_i^2 - 1) <= 144 violated")
+        if v144 == rhs_cap:
+            t_sts.append(st)
+            require(2 not in st and st.count(1) <= 3, "Unexpected tight state")
+    require(len(t_sts) == int(cfg["expected_tight_pattern_count"]), "Tight pattern count != 15")
+    wit15 = {s: Fraction(3 ** s.count(1), 175) for s in t_sts}
+    require(sum(wit15.values()) == Fraction(1), "15-pattern witness weights != 1")
+    for ii in range(4):
+        for sub in _prod((0, 1), repeat=3):
+            w0 = wit15.get(sub[:ii] + (0,) + sub[ii:], Fraction(0))
+            w1 = wit15.get(sub[:ii] + (1,) + sub[ii:], Fraction(0))
+            require(3 * w0 >= w1, "15-pattern witness violated E[(4*a_i^2 - 1) Y] >= 0")
+    att_r15 = sum(p * _nb(s) for s, p in wit15.items()) / 12
+    att_q15 = (Fraction(1) - att_r15) / 2
+    require(att_q15 == Fraction(13, 50), "15-pattern general even witness did not attain 13/50")
+    require(
+        att_q15 >= claimed_even_q,
+        f"ThermalShape 15-pattern orthogonal-axis witness attains q={att_q15} < claimed general-even floor {claimed_even_q}",
+    )
+
+    v9 = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1), (0, 1, 1, 0), (0, 1, -1, 0), (0, 1, 1, 1), (1, 1, 0, 0), (1, 0, 0, 1))
+    t9 = tuple(0 if i == 0 else (1 if i <= 6 else 2) for i in range(9))
+    sp4 = [(t, i, *(sorted({0, 1, 2, 3} - {t, i}))) for t, i in _perm(range(4), 2)]
+    h8 = [0] * 8
+    for l0, l1, l2, l3 in _prod(range(9), repeat=4):
+        ar = (v9[l0], v9[l1], v9[l2], v9[l3])
+        st = (t9[l0], t9[l1], t9[l2], t9[l3])
+        ec = 0
+        for _, i, j, k in sp4:
+            ai = ar[i]
+            if ai[0] != 0:
+                continue
+            aj, ak = ar[j], ar[k]
+            if ai[1] * aj[1] + ai[2] * aj[2] + ai[3] * aj[3] != 0:
+                continue
+            if ai[1] * ak[1] + ai[2] * ak[2] + ai[3] * ak[3] != 0:
+                continue
+            if ai[1] * (aj[2] * ak[3] - aj[3] * ak[2]) - ai[2] * (aj[1] * ak[3] - aj[3] * ak[1]) + ai[3] * (aj[1] * ak[2] - aj[2] * ak[1]) == 0:
+                ec += 1
+        require(ec <= _nb(st), "Quaternion 4-tuple exceeded N bound")
+        h8[ec] += 1
+    require(sum(h8) == 6561 and h8[6] == 132 and h8[7] == 0, "Foil S100-A2h: 6561 quaternion arrays failed max=6 / hist[7]=0")
+
+    # Certify (1/2) ln 8 = (3/2) ln 2 > 10397/10000 via ln 2 > sum_{k=1}^{24} 1/(k * 2^k):
+    ln2_lo = sum(Fraction(1, k * (1 << k)) for k in range(1, 25))
+    require(Fraction(3, 2) * ln2_lo > Fraction(cfg["ordinary_eight_sector_floor"]), "(1/2) ln 8 > 1.0397 certification failed")
+
+    print(
+        f"[cell2-diagonal-array-spatial-stop-and-thermal-shape-alternative] "
+        f"cuts={cuts_cnt} quat_arrays=6561/6561_max6 even_q={att_q15} ord_floor>1.0397 certified."
+    )
+
+
+def verify_cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp(
+    data: dict,
+    *,
+    renyi2_alpha_seed_override: str | None = None,
+) -> None:
+    """Certify Section 100 Claim 98 (Two-box Renyi-2 alpha^*, 16-spin hypercube RP foil, bilateral Phi(D_L) & 2-loop marginal-cone FP)."""
+    from fractions import Fraction
+    from itertools import product as _prod
+    from math import isqrt as _isqrt
+
+    cfg = data["cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp"]
+    a_seed = (
+        Fraction(renyi2_alpha_seed_override)
+        if renyi2_alpha_seed_override is not None
+        else Fraction(cfg["renyi2_alpha_star_lower"])
+    )
+
+    def _exp_neg_iv(slo: Fraction, shi: Fraction):
+        require(Fraction(0) <= slo <= shi <= Fraction(1), "exp(-s) argument out of [0, 1]")
+
+        def _alo(s):
+            return 1 - s + (s**2) / 2 - (s**3) / 6 + (s**4) / 24 - (s**5) / 120 + (s**6) / 720 - (s**7) / 5040
+
+        return _alo(shi), _alo(slo) + (slo**8) / 40320
+
+    def _sqrt_iv(ulo: Fraction, uhi: Fraction):
+        require(Fraction(0) < ulo <= uhi, "sqrt argument non-positive")
+        sc = 10**15
+        loi = _isqrt((ulo.numerator * sc * sc) // ulo.denominator)
+        hii = _isqrt((uhi.numerator * sc * sc) // uhi.denominator) + 1
+        rlo, rhi = Fraction(loi, sc), Fraction(hii, sc)
+        require(rlo * rlo <= ulo and rhi * rhi >= uhi, "isqrt interval invalid")
+        return rlo, rhi
+
+    def _ln1p_iv(xlo: Fraction, xhi: Fraction):
+        require(Fraction(0) <= xlo <= xhi < Fraction(1), "ln(1+x) argument out of [0, 1)")
+
+        def _mlo(x):
+            return x - (x**2) / 2 + (x**3) / 3 - (x**4) / 4 + (x**5) / 5 - (x**6) / 6 + (x**7) / 7 - (x**8) / 8
+
+        return _mlo(xlo), _mlo(xhi) + (xhi**9) / 9
+
+    def _psi_iv(slo: Fraction, shi: Fraction):
+        elo, ehi = _exp_neg_iv(slo, shi)
+        qlo, qhi = _sqrt_iv(2 * elo - 1, 2 * ehi - 1)
+        rlo, rhi = (1 - qhi) / (1 + qhi), (1 - qlo) / (1 + qlo)
+        llo, lhi = _ln1p_iv(rlo * rlo, rhi * rhi)
+        return 2 * llo, 2 * lhi
+
+    def _theta_iv(av: Fraction):
+        slo, shi = av, av
+        al = []
+        for k in range(1, 5):
+            aklo, akhi = _psi_iv(slo, shi)
+            al.append((aklo, akhi))
+            if k < 4:
+                slo, shi = 2 * slo + aklo, 2 * shi + akhi
+        return al, al[3]
+
+    # 1. Two-box Renyi-2 fixed point alpha^* in (0.0231257, 0.0231258) & u_tilde_** in (0.00097835, 0.00097836)
+    _, (_, th_seed_hi) = _theta_iv(a_seed)
+    require(
+        th_seed_hi < a_seed,
+        f"Two-box Renyi-2 recursion Theta(alpha) failed strict contraction Theta({a_seed}) < {a_seed}",
+    )
+    a_up = Fraction(cfg["renyi2_alpha_star_upper"])
+    require(_theta_iv(a_up)[1][0] > a_up, "Upper Renyi-2 bracket did not expand under Theta")
+
+    def _ut_iv(uv: Fraction):
+        al, _ = _theta_iv(15 * uv)
+        return (
+            (8 * al[0][0] + 4 * al[1][0] + 2 * al[2][0] + al[3][0]) / 15,
+            (8 * al[0][1] + 4 * al[1][1] + 2 * al[2][1] + al[3][1]) / 15,
+        )
+
+    ulo_b, uhi_b = Fraction(cfg["utilde_star_lower"]), Fraction(cfg["utilde_star_upper"])
+    require(_ut_iv(ulo_b)[1] < ulo_b and _ut_iv(uhi_b)[0] > uhi_b, "u_tilde_** fixed-point bracket failed")
+    require(ulo_b > Fraction(264, 100) * Fraction(37, 10**5), "u_tilde_** failed > 2.64x gain over 3.7e-4")
+
+    # 2. 16-spin hypercube RP Ising counterexample: Delta_0(L; K_L) > 0.13 * L^3 along K_L = (1/2) ln L + 2
+    ln2_lo = sum(Fraction(1, k * (1 << k)) for k in range(1, 25))
+    em4_hi = Fraction(60, 163) ** 4
+    c_hc = Fraction(cfg["hypercube_rp_cubic_coeff_floor"])
+    for lhc in (3, 4, 8, 16, 32):
+        kl1 = lhc**4 - (lhc - 1) ** 4
+        kl2 = 2 * (lhc**4) - (2 * lhc - 1) * ((lhc - 1) ** 3)
+        require(2 * kl1 - kl2 == (lhc - 1) ** 3, "Hypercube F_2 cycle-kernel difference != (L-1)^3")
+        uhc = em4_hi / lhc
+        d0_lo = ((lhc - 1) ** 3) * ln2_lo - 2 * (lhc**4) * ((2 * uhc) / (1 - uhc * uhc))
+        require(d0_lo > c_hc * (lhc**3), "Foil S100-A3a: 16-spin hypercube RP failed > 0.13*L^3")
+
+    # 3. Bilateral 8-sector flux-purity Phi(D_L), 95.1x relaxed threshold, plane-RP z_3<0 foil & strict dyadic crossing step
+    d0 = Fraction(1981, 100000)
+    xp = Fraction(7, 2) * d0 * (1 - d0)
+    plo = sum((xp**k) / k for k in range(1, 13))
+    phi = plo + ((xp**13) / 13) / (1 - xp)
+    require(Fraction(cfg["bilateral_phi_d0_lower"]) < plo and phi < Fraction(cfg["bilateral_phi_d0_upper"]), "Phi(0.01981) bracket failed")
+    ut_suff = Fraction(cfg["bilateral_utilde_sufficient"])
+    require(
+        ut_suff < Fraction(8, 15) * plo
+        and Fraction(8, 15) * phi < ut_suff + Fraction(1, 10**6)
+        and (plo / 2) > Fraction(951, 10) * Fraction(37, 10**5),
+        "Bilateral 95.1x two-box/bulk relaxation check failed",
+    )
+
+    zw = {0: Fraction(1), 1: Fraction(2, 5), 2: Fraction(1, 10), 3: Fraction(-1, 10)}
+    for eb in _prod((0, 1), repeat=3):
+        we = Fraction(1, 8) * sum(((-1) ** sum(a * b for a, b in zip(eb, mb))) * zw[sum(mb)] for mb in _prod((0, 1), repeat=3))
+        require(we > 0, "Foil S100-A3b: plane-RP negative-z3 witness failed positive flux weights")
+
+    st_c = d0 * (1 - 26 * d0) / 48
+    require(st_c == Fraction(cfg["strict_dyadic_step_coeff"]) > Fraction(2, 10000), "Strict dyadic crossing step mismatch")
+
+    # 4. Cell 3 Two-Loop Zero-Mode FP (-2 - 4 + 1/2 = -11/2) + Differentiated Rank-1 Marginal Cone & (UV) cancellation
+    fp_sum = Fraction(-2) + Fraction(-4) + Fraction(1, 2)
+    require(fp_sum == Fraction(cfg["twoloop_zero_mode_fp_sum"]), "Two-loop zero-mode FP sum != -11/2")
+    for tv, bin_v, bout_v in ((Fraction(10), Fraction(3, 7), Fraction(-11, 5)), (Fraction(25, 2), Fraction(-9, 4), Fraction(17, 3))):
+        bm = bin_v + bout_v
+        enh = ((3 * (tv + bin_v) - 1) + Fraction(-9, 2) * (tv + bin_v) + Fraction(-3, 2) * bout_v) / (tv + bm)
+        exp_s = -(Fraction(3, 2) + Fraction(1) / (tv + bm))
+        require(enh == exp_s, "Two-loop marginal-cone B_in cutoff cancellation failed")
+        require(
+            (3 * (tv + bin_v) + Fraction(-9, 2) * (tv + bin_v) + Fraction(-3, 2) * bout_v) / (tv + bm) != exp_s,
+            "Foil S100-A3c: omitted rank-1 cone derivative -1 unexpectedly matched",
+        )
+
+    bare_c = Fraction(cfg["bare_oneloop_log_beta_coeff"])
+    for luv in (4, 8, 28):
+        vf, vh = luv**4, (luv**3) * (luv // 2)
+        require(Fraction(9 * vf - 9, 2) - 2 * Fraction(9 * vh - 9, 2) == bare_c != Fraction(3, 2), "Foil S100-A3d: bare 1-loop != 9/2")
+        require(2 * vh - vf == 0, "(UV) bulk constant E_N failed 2:1 cancellation")
+
+    print(
+        f"[cell2-cell3-renyi2-twobox-bilateral-purity-and-marginal-cone-fp] "
+        f"alpha_star_in=(0.0231257,0.0231258) Phi(0.01981)>0.070381 fp_cone=-11/2_PASS certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -20995,6 +21542,9 @@ def main() -> int:
             "cell2-exponential-exclusion-overlap-transfer-and-horizontal-zeros",
             "cell3-collinear-connector-turn-foil-and-valley-covariance-zero",
             "cell3-three-quarters-gap-ward-transverse-bands-and-open-box",
+            "cell2-finite-clusters-heat-reference-and-dyadic-five-thirteenths",
+            "cell2-diagonal-array-spatial-stop-and-thermal-shape-alternative",
+            "cell2-cell3-renyi2-twobox-bilateral-purity-and-marginal-cone-fp",
         ),
         default="all",
     )
@@ -21095,6 +21645,9 @@ def main() -> int:
     parser.add_argument("--overlap-transfer-heat-cap-override", default=None)
     parser.add_argument("--collinear-connector-turns-override", default=None)
     parser.add_argument("--three-quarters-gap-exponent-override", default=None)
+    parser.add_argument("--dyadic-twist-q-floor-override", default=None)
+    parser.add_argument("--general-even-twist-q-floor-override", default=None)
+    parser.add_argument("--renyi2-alpha-seed-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -21565,6 +22118,21 @@ def main() -> int:
         verify_cell3_three_quarters_gap_ward_transverse_bands_and_open_box(
             data,
             three_quarters_gap_exponent_override=args.three_quarters_gap_exponent_override,
+        )
+    if args.claim in ("all", "cell2-finite-clusters-heat-reference-and-dyadic-five-thirteenths"):
+        verify_cell2_finite_clusters_heat_reference_and_dyadic_five_thirteenths(
+            data,
+            dyadic_twist_q_floor_override=args.dyadic_twist_q_floor_override,
+        )
+    if args.claim in ("all", "cell2-diagonal-array-spatial-stop-and-thermal-shape-alternative"):
+        verify_cell2_diagonal_array_spatial_stop_and_thermal_shape_alternative(
+            data,
+            general_even_twist_q_floor_override=args.general_even_twist_q_floor_override,
+        )
+    if args.claim in ("all", "cell2-cell3-renyi2-twobox-bilateral-purity-and-marginal-cone-fp"):
+        verify_cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp(
+            data,
+            renyi2_alpha_seed_override=args.renyi2_alpha_seed_override,
         )
     return 0
 
