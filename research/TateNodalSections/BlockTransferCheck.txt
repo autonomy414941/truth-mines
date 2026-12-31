@@ -1,0 +1,12 @@
+degree 4 tested 40
+degree 5 tested 41
+degree 6 tested 43
+degree 7 tested 42
+degree 8 tested 44
+degree 9 tested 42
+degree 10 tested 44
+degree 11 tested 42
+degree 12 tested 44
+signed invariant multiplicities [0, 0, 1]
+residual primitive pieces [(-4, 1), (0, 19), (4, 1)]
+stationary primitive dimensions inside quotient 14
