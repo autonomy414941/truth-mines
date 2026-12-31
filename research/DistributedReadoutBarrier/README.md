@@ -19,7 +19,7 @@ These are restrictions on particular reductions. They leave the general constant
 
 ## Verification and handoff
 
-The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/Statement.lean) imports closed propositions. Its proof modules live beside it. The package was checked with Lean 4.35.0. The final combined build completed 3,041 jobs. The axiom audit for all 47 public results named `verified` or ending in `_verified` used only the standard axioms of Lean. Each manuscript distinguishes the formal statements from their interpretations. The block contraction argument and the original two-outcome operator inequality were verified in a subsequent build.
+The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/Statement.lean) defines the closed propositions. Its proof modules live beside it. The package was checked with Lean 4.35.0. The axiom audit for all 51 public results named `verified` or ending in `_verified` used only the standard axioms of Lean. Each manuscript distinguishes the formal statements from their interpretations.
 
 | Reading order | Formal anchors | Independent checks |
 |---|---|---|
@@ -33,4 +33,4 @@ The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/S
 
 The fourteen computations are standalone standard-library scripts. Assertions must be enabled. They exercise examples and boundary cases. The universal statements are justified in their respective proofs.
 
-For packaging, the finite sign comparison and its sharp examples form a natural first unit. The private-program application has additional hypotheses on local access and the dressed kernel. The independent two-layer proposition should stay separate until formalized. No general compiler, complexity-class separation or resolution of the parent conjecture is asserted.
+For packaging, the finite sign comparison and its sharp examples form a natural first unit. The private-program application has additional hypotheses on local access and the dressed kernel. The independent two-layer result has its own four formal proofs. No general compiler, complexity-class separation or resolution of the parent conjecture is asserted.
