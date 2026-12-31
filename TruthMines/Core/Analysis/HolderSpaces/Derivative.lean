@@ -179,6 +179,22 @@ def directionalCLM (v : E) : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder 
     directionalCLM v u x = fderiv ℝ (u : E → F) x v := by
   simp [directionalCLM]
 
+theorem norm_directionalCLM_le (v : E) :
+    ‖(directionalCLM v : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder E F m α)‖ ≤ ‖v‖ := by
+  have hv : ‖ContinuousLinearMap.apply ℝ F v‖ ≤ ‖v‖ :=
+    ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) (fun A => by
+      rw [mul_comm]
+      exact A.le_opNorm v)
+  let P : BoundedHolder E (E →L[ℝ] F) m α →L[ℝ] BoundedHolder E F m α :=
+    postcompCLM (ContinuousLinearMap.apply ℝ F v)
+  let D : BoundedHolder E F (m+1) α →L[ℝ] BoundedHolder E (E →L[ℝ] F) m α := fderivCLM
+  have hP : ‖P‖ ≤ ‖v‖ := (norm_postcompCLM_le _).trans hv
+  have hD : ‖D‖ ≤ 1 := norm_fderivCLM_le
+  change ‖P.comp D‖ ≤ ‖v‖
+  calc
+    _ ≤ ‖P‖ * ‖D‖ := ContinuousLinearMap.opNorm_comp_le _ _
+    _ ≤ ‖v‖ * 1 := mul_le_mul hP hD (norm_nonneg _) (norm_nonneg _)
+    _ = ‖v‖ := mul_one _
+
 end TruthMines.Core.Analysis.HolderSpaces.BoundedHolder
 end
-

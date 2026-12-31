@@ -103,7 +103,7 @@ theorem iteratedFDeriv_eq_jet_toFun (u : BoundedHolder E F m α) (j : Fin (m + 1
   exact hi j.val (by omega)
 
 /-- The underlying function of every member is genuinely C^m. -/
-theorem contDiff (u : BoundedHolder E F m α) : ContDiff ℝ m u.toFun := by
+theorem contDiff_toFun (u : BoundedHolder E F m α) : ContDiff ℝ m u.toFun := by
   apply contDiff_nat_iff_continuous_differentiable.2
   constructor
   · intro n hn
@@ -137,6 +137,10 @@ theorem toFun_injective : Function.Injective (toFun (E := E) (F := F) (m := m) (
 instance : FunLike (BoundedHolder E F m α) E F where
   coe := toFun
   coe_injective := toFun_injective
+
+/-- The underlying function is genuinely C^m. -/
+theorem contDiff (u : BoundedHolder E F m α) : ContDiff ℝ m (u : E → F) :=
+  contDiff_toFun u
 
 /-- The actual derivative, expressed in the function interface. -/
 theorem iteratedFDeriv_eq_jet (u : BoundedHolder E F m α) (j : Fin (m + 1)) :
@@ -243,6 +247,11 @@ def evalCLM (x : E) : BoundedHolder E F m α →L[ℝ] F :=
 @[simp] theorem evalCLM_apply (x : E) (u : BoundedHolder E F m α) :
     evalCLM (E := E) (F := F) (m := m) (α := α) x u = u x := rfl
 
+theorem norm_evalCLM_le (x : E) :
+    ‖evalCLM (E := E) (F := F) (m := m) (α := α) x‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    (fun u => by simpa only [evalCLM_apply, one_mul] using norm_apply_le u x)
+
 /-- Construct a member from a genuine C^m function with a uniform
 derivative bound and a Hölder constant for the top derivative. -/
 def ofBound (f : E → F) (hf : ContDiff ℝ m f) (C : ℝ≥0)
@@ -344,4 +353,3 @@ end BoundedHolder
 
 end TruthMines.Core.Analysis.HolderSpaces
 end
-

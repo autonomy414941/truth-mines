@@ -23,7 +23,8 @@ For 0 < α ≤ 1 this is the max-norm convention for `C_b^{m,α}` in
 Nenning--Rainer, *On groups of Hölder diffeomorphisms and their
 regularity*, §2.1 (on the whole domain). The quotient formula also
 defines a norm for other nonnegative exponents; at α = 0 the difference
-term measures oscillation.
+term measures oscillation. Exponents above one give a degenerate
+class, not a notation for higher differentiability.
 -/
 
 @[expose] public noncomputable section
@@ -197,18 +198,16 @@ from its zeroth derivative (see the function interface). -/
 abbrev BoundedHolder (m : ℕ) (α : ℝ≥0) := ↥(holderJetSubmodule E F m α)
 
 instance instNormedAddCommGroupBoundedHolder (m : ℕ) (α : ℝ≥0) :
-    NormedAddCommGroup (BoundedHolder E F m α) :=
-  by
-    unfold BoundedHolder
-    exact Submodule.normedAddCommGroup (𝕜 := ℝ) (E := JetAmbient E F m)
-      (holderJetSubmodule E F m α)
+    NormedAddCommGroup (BoundedHolder E F m α) := by
+  unfold BoundedHolder
+  exact Submodule.normedAddCommGroup (𝕜 := ℝ) (E := JetAmbient E F m)
+    (holderJetSubmodule E F m α)
 
 instance instNormedSpaceBoundedHolder (m : ℕ) (α : ℝ≥0) :
-    NormedSpace ℝ (BoundedHolder E F m α) :=
-  by
-    unfold BoundedHolder
-    exact Submodule.normedSpace (𝕜 := ℝ) (R := ℝ) (E := JetAmbient E F m)
-      (holderJetSubmodule E F m α)
+    NormedSpace ℝ (BoundedHolder E F m α) := by
+  unfold BoundedHolder
+  exact Submodule.normedSpace (𝕜 := ℝ) (R := ℝ) (E := JetAmbient E F m)
+    (holderJetSubmodule E F m α)
 
 /-- The bounded Hölder space is complete when the codomain is Banach. -/
 instance instCompleteSpaceBoundedHolder (m : ℕ) (α : ℝ≥0) [CompleteSpace F] :
@@ -217,4 +216,3 @@ instance instCompleteSpaceBoundedHolder (m : ℕ) (α : ℝ≥0) [CompleteSpace 
 
 end TruthMines.Core.Analysis.HolderSpaces
 end
-
