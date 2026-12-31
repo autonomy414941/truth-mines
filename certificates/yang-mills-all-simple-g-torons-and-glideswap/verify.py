@@ -9979,6 +9979,325 @@ def pass47_twist_conflation_foil_hankel_br_and_ihara_tubes(
     )
 
 
+def pass48_antipodal_cone_geodesic_escape_reciprocal_triangle_and_28zeromodes(
+    g2_basis_list, tamper_antipodal_cone_and_fano_saddle: bool = False
+) -> None:
+    pi = math.pi
+    g2_arr = np.array(g2_basis_list, dtype=np.float64)
+    sgn_o, idx_o = octonion_table()
+
+    def build_su_b(n_c):
+        ms = []
+        for ia in range(n_c):
+            for jb in range(ia + 1, n_c):
+                mr = np.zeros((n_c, n_c), dtype=complex); mr[ia, jb] = 1.0; mr[jb, ia] = -1.0
+                ms.append(mr / math.sqrt(2.0))
+                mi = np.zeros((n_c, n_c), dtype=complex); mi[ia, jb] = 1j; mi[jb, ia] = 1j
+                ms.append(mi / math.sqrt(2.0))
+        for kd in range(1, n_c):
+            md = np.zeros((n_c, n_c), dtype=complex)
+            for ia in range(kd): md[ia, ia] = 1j
+            md[kd, kd] = -1j * kd
+            ms.append(md / math.sqrt(float(kd * (kd + 1))))
+        return np.array(ms)
+
+    def exp_sk_exact(am):
+        wv, vv = np.linalg.eigh(1j * am)
+        return np.einsum("...ij,...j,...kj->...ik", vv, np.exp(-1j * wv), vv.conj())
+
+    def project_true_group_global(m_batch, vc_hint, basis, extra_seeds, is_real: bool = False, n_iters: int = 18):
+        n_b, d_r, _ = m_batch.shape
+        sym_tt = 0.5 * (np.einsum("aik,bkj->abij", basis, basis) + np.einsum("bik,akj->abij", basis, basis))
+
+        def opt_seed(w0):
+            wc = w0.copy()
+            for _ in range(n_iters):
+                am = m_batch @ wc.conj().transpose(0, 2, 1)
+                gv = -np.real(np.einsum("aij,nji->na", basis, am))
+                nh = -np.real(np.einsum("abij,nji->nab", sym_tt, am))
+                eh, vh = np.linalg.eigh(nh)
+                g_mx = np.max(np.abs(gv), axis=1)
+                me_v = eh[:, 0]
+                if float(np.max(g_mx)) < 1e-13 and float(np.min(me_v)) >= -1e-9:
+                    break
+                ys = np.zeros_like(gv)
+                for bi in range(n_b):
+                    if g_mx[bi] < 1e-7 and me_v[bi] < -1e-9:
+                        vmin = vh[bi, :, 0]
+                        ymat = np.tensordot(vmin, basis, axes=([0], [0]))
+                        op_n = float(np.linalg.norm(ymat, ord=2))
+                        ys[bi] = (pi / max(op_n, 1e-12)) * vmin
+                    else:
+                        shf = max(0.0, 0.15 - float(me_v[bi]))
+                        ys[bi] = (vh[bi] * (1.0 / (eh[bi] + shf))[None, :]) @ (vh[bi].T @ gv[bi])
+                        ny = float(np.linalg.norm(ys[bi]))
+                        if ny > 0.9:
+                            ys[bi] *= 0.9 / ny
+                dw = exp_sk_exact(np.einsum("na,aij->nij", ys, basis))
+                if is_real:
+                    dw = np.real(dw)
+                wcand = dw @ wc
+                tro = np.real(np.einsum("nij,nij->n", wc.conj(), m_batch))
+                trn = np.real(np.einsum("nij,nij->n", wcand.conj(), m_batch))
+                for _ in range(5):
+                    bad = trn < tro - 1e-14
+                    if not np.any(bad):
+                        break
+                    ys[bad] *= 0.5
+                    dwb = exp_sk_exact(np.einsum("na,aij->nij", ys[bad], basis))
+                    if is_real:
+                        dwb = np.real(dwb)
+                    wcand[bad] = dwb @ wc[bad]
+                    trn[bad] = np.real(np.einsum("nij,nij->n", wcand[bad].conj(), m_batch[bad]))
+                wc = wcand
+            am = m_batch @ wc.conj().transpose(0, 2, 1)
+            mef = np.linalg.eigvalsh(-np.real(np.einsum("abij,nji->nab", sym_tt, am)))[:, 0]
+            return np.real(np.einsum("nij,nij->n", wc.conj(), m_batch)), wc, mef
+
+        sds = [np.broadcast_to(np.eye(d_r, dtype=m_batch.dtype), m_batch.shape).copy(), vc_hint]
+        for es in extra_seeds:
+            sds.append(np.broadcast_to(es.astype(m_batch.dtype), m_batch.shape).copy())
+        btr = np.full(n_b, -1e300); bw = sds[0].copy(); bme = np.full(n_b, -1e300)
+        for sd in sds:
+            trs, ws, mes = opt_seed(sd)
+            imp = trs > btr + 1e-14
+            btr = np.where(imp, trs, btr); bw = np.where(imp[:, None, None], ws, bw); bme = np.where(imp, mes, bme)
+        return btr, bw, bme
+
+    # 1. Resolve Foil PASS44-Newton-AntipodalOpenConeTrap (RT-691):
+    #    (a) SU(3) witness M_c = diag(-3/5, -3/10, -1/10): 1st-order gradient vanishes at global min W_0=I_3 (min_eig(-H) < 0),
+    #        while 2nd-order geodesic-escape solver (even with ZERO extra seeds!) escapes to exact global max pen = 3/5!
+    su3_b = build_su_b(3)
+    m_su3_t = np.diag([-3.0 / 5.0, -3.0 / 10.0, -1.0 / 10.0]).astype(complex)
+    g_su3_i = -np.real(np.einsum("aij,ji->a", su3_b, m_su3_t))
+    tr3_e, _, me3_e = project_true_group_global(m_su3_t[None], np.eye(3, dtype=complex)[None], su3_b, [], is_real=False, n_iters=22)
+    pen3_e = (float(tr3_e[0]) - float(np.real(np.trace(m_su3_t)))) / 3.0
+    require(
+        float(np.linalg.norm(g_su3_i)) < 1e-14 and abs(pen3_e - float(Fraction(3, 5))) < 1e-10 and float(me3_e[0]) > 0.05,
+        f"SU(3) antipodal trap 2nd-order geodesic escape failed: {(pen3_e, me3_e)}",
+    )
+
+    #    (b) Centerless G_2 witness M_c = -diag(10/41, 7/41, 4/41, 63/410, 1/10, 51/410, 9/82):
+    #        Prove ALL 7 Fano involutions J_1..J_7 have ||g(J_l)|| == 0 AND min_eig(-H(J_l)) <= -0.041 < 0 (strict saddles,
+    #        trapping 1st-order Fano-seeded Newton at suboptimal 278/1435 = 0.19372822!), while continuous maximal-torus
+    #        reciprocal-triangle Law of Cosines gives EXACT rational global max 15081032 / 75746475 = 0.19909880 > 278/1435,
+    #        found to 10+ digits by our 2nd-order geodesic-escape solver!
+    m_g2_t = -np.diag([10.0 / 41.0, 7.0 / 41.0, 4.0 / 41.0, 63.0 / 410.0, 1.0 / 10.0, 51.0 / 410.0, 9.0 / 82.0])
+    fano7 = []
+    for ia, jb, kc in FANO_LINES:
+        dv = -np.ones(7); dv[ia - 1] = dv[jb - 1] = dv[kc - 1] = 1.0
+        fano7.append(np.diag(dv))
+    sym_g2 = 0.5 * (np.einsum("aik,bkj->abij", g2_arr, g2_arr) + np.einsum("bik,akj->abij", g2_arr, g2_arr))
+    fano_max_g = 0.0; fano_max_me = -1e9; fano_max_pen = 0.0
+    for jf in fano7:
+        am = m_g2_t @ jf.T
+        fano_max_g = max(fano_max_g, float(np.linalg.norm(-np.einsum("aij,ji->a", g2_arr, am))))
+        fano_max_me = max(fano_max_me, float(np.min(np.linalg.eigvalsh(-np.einsum("abij,ji->ab", sym_g2, am)))))
+        fano_max_pen = max(fano_max_pen, (float(np.trace(jf.T @ m_g2_t)) - float(np.trace(m_g2_t))) / 7.0)
+
+    af, bf, cf, m3f = Fraction(170, 410), Fraction(108, 410), Fraction(92, 410), Fraction(-40, 410)
+    tr_mf = -Fraction(10, 41) - Fraction(7, 41) - Fraction(4, 41) - Fraction(63, 410) - Fraction(1, 10) - Fraction(51, 410) - Fraction(9, 82)
+    pen_g2_exact = (m3f + Fraction(1, 2) * (af * bf / cf + bf * cf / af + cf * af / bf) - tr_mf) / 7
+    trg_v, wg_v, meg_v = project_true_group_global(m_g2_t[None], np.eye(7)[None], g2_arr, fano7, is_real=True, n_iters=22)
+    pen_g2_num = (float(trg_v[0]) - float(np.trace(m_g2_t))) / 7.0
+    ws = wg_v[0]
+    oct_def = 0.0
+    for ia in range(1, 8):
+        for jb in range(ia + 1, 8):
+            cc = idx_o[ia][jb]; sab = sgn_o[ia][jb]; lhs = sab * ws[:, cc - 1]; rhs = np.zeros(7)
+            for pp in range(1, 8):
+                for qq in range(1, 8):
+                    cpq = idx_o[pp][qq]
+                    if cpq >= 1: rhs[cpq - 1] += ws[pp - 1, ia - 1] * ws[qq - 1, jb - 1] * sgn_o[pp][qq]
+            oct_def = max(oct_def, float(np.linalg.norm(lhs - rhs)))
+
+    tested_pen_g2 = fano_max_pen if tamper_antipodal_cone_and_fano_saddle else pen_g2_num
+    require(
+        fano_max_g < 1e-14 and fano_max_me < -0.04 and abs(fano_max_pen - float(Fraction(278, 1435))) < 1e-12
+        and pen_g2_exact == Fraction(15081032, 75746475) > Fraction(278, 1435)
+        and abs(tested_pen_g2 - float(pen_g2_exact)) < 1e-9 and float(meg_v[0]) > 0.004 and oct_def < 1e-13,
+        "First-order Newton trapped at W=I (pen=0) and at all 7 diagonal Fano involutions on G_2 (min_eig(-H)<=-0.0416<0, suboptimal pen=278/1435=0.193728 < 15081032/75746475=0.199099 continuous maximal-torus global maximum)",
+    )
+
+    #    (c) 25 random 28D negative-definite open-cone trials M_c = -S < 0 on centerless G_2:
+    rng = np.random.default_rng(202648)
+    am_r = rng.normal(size=(25, 7, 7))
+    s_pd = np.einsum("nij,nkj->nik", am_r, am_r) + 0.2 * np.eye(7)[None]
+    s_pd /= np.trace(s_pd, axis1=1, axis2=2)[:, None, None]
+    tr_cone, _, me_cone = project_true_group_global(-s_pd, np.broadcast_to(np.eye(7), s_pd.shape).copy(), g2_arr, fano7, is_real=True, n_iters=18)
+    require(
+        float(np.min((tr_cone + 1.0) / 7.0)) > 0.12 and float(np.min(me_cone)) >= -1e-7,
+        f"G_2 28D open-cone -S<0 2nd-order escape batch check failed: {(np.min((tr_cone + 1.0) / 7.0), np.min(me_cone))}",
+    )
+
+    # 2. Certify 48-coarse-cell support of (C_1(U)_{0,mu})_{mu=0}^3 & 28 zero modes of strictly cell-0 stiffness (RT-693..RT-695):
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s16_id = {yy: ii for ii, yy in enumerate(sites16)}
+    pl6 = list(itertools.combinations(range(4), 2))
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}
+    i4_e = np.eye(4, dtype=int)
+    paths_2532 = []; t_cells = set()
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            xc = np.zeros(4, dtype=int); st4 = []
+            for ax in gam:
+                st4.append((ax, tuple(xc if y_sh[ax] == 1 else xc - i4_e[ax]), y_sh[ax]))
+                xc = xc + y_sh[ax] * i4_e[ax]
+            for md in range(4):
+                fp = st4 + [(md, tuple(xc), 1), (md, tuple(xc + i4_e[md]), 1)] + [(ax, tuple(np.array(ov) + 2 * i4_e[md]), -sv) for ax, ov, sv in st4[::-1]]
+                paths_2532.append((md, wt, fp))
+                for _, pos, _ in fp:
+                    t_cells.add(tuple(pos[a] // 2 for a in range(4)))
+    tr15 = set()
+    for yy in sites16:
+        if yy == (0, 0, 0, 0): continue
+        lnz = max(a for a in range(4) if yy[a] == 1)
+        yp = list(yy); yp[lnz] = 0
+        tr15.add(s16_id[tuple(yp)] * 4 + lnz)
+    nt49 = [ee for ee in range(64) if ee not in tr15]
+    d1_24 = []
+    for yi, yy in enumerate(sites16):
+        for m1, m2 in pl6:
+            if yy[m1] == 0 and yy[m2] == 0:
+                rw = np.zeros(64); yp1 = list(yy); yp1[m1] = 1; yp2 = list(yy); yp2[m2] = 1
+                rw[yi * 4 + m1] += 1.0; rw[s16_id[tuple(yp1)] * 4 + m2] += 1.0
+                rw[s16_id[tuple(yp2)] * 4 + m1] -= 1.0; rw[yi * 4 + m2] -= 1.0
+                d1_24.append(rw)
+    d1_24 = np.array(d1_24)[:, nt49]
+    c0_c = np.zeros((4, 64))
+    for md, wt, steps in paths_2532:
+        for ax, pos, sg in steps:
+            if all((pos[a] // 2) == 0 for a in range(4)):
+                c0_c[md, s16_id[pos] * 4 + ax] += wt * sg
+    rk24 = int(np.linalg.matrix_rank(d1_24))
+    rk_c0 = int(np.linalg.matrix_rank(d1_24.T @ d1_24 + 8.0 * (c0_c[:, nt49].T @ c0_c[:, nt49])))
+    require(
+        len(t_cells) == 48 and rk24 == 17 and rk_c0 == 21 and (49 - rk_c0) == 28,
+        f"Cell-0 48-cell support / 28-zero-mode structure check failed: {(len(t_cells), rk24, rk_c0)}",
+    )
+
+    print(
+        f"[PASS 48] 2nd-order geodesic-escape global saddle (SU3=3/5, G_2=15081032/75746475={pen_g2_num:.6f}>278/1435 Fano saddle, "
+        f"25/25 28D cone escaped) & 48-cell / 28-zero-mode cell-0 structure verified."
+    )
+
+
+def pass49_full96_regulator_4x_trace_e8_scaling_and_proportional_casimir(
+    tamper_96plaq_regulator_and_fixedl0: bool = False
+) -> None:
+    pi = math.pi
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s16_id = {yy: ii for ii, yy in enumerate(sites16)}
+    pl6 = list(itertools.combinations(range(4), 2))
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}
+    i4_e = np.eye(4, dtype=int)
+
+    # 1. All-Simple-G Full-96-Plaquette Running Regulator 4x Trace Law Tr(P_96) == 4*Tr(P_24) & E_8 > 10^48x Blow-Up Repair (RT-696..RT-698):
+    paths_2532 = []
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            xc = np.zeros(4, dtype=int); st4 = []
+            for ax in gam:
+                st4.append((ax, tuple(xc if y_sh[ax] == 1 else xc - i4_e[ax]), y_sh[ax]))
+                xc = xc + y_sh[ax] * i4_e[ax]
+            for md in range(4):
+                fp = st4 + [(md, tuple(xc), 1), (md, tuple(xc + i4_e[md]), 1)] + [(ax, tuple(np.array(ov) + 2 * i4_e[md]), -sv) for ax, ov, sv in st4[::-1]]
+                paths_2532.append((md, wt, fp))
+
+    int_r24 = [pi_i * 16 + yi for yi, yy in enumerate(sites16) for pi_i, (m1, m2) in enumerate(pl6) if yy[m1] == 0 and yy[m2] == 0]
+    tr24 = 0.0; tr96 = 0.0; lmax96 = 0.0; eigs96 = []
+    for q_b in itertools.product((0, 1), repeat=4):
+        qv = np.array(q_b, dtype=float) * pi
+        d1_f = np.zeros((96, 64), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for pi_i, (m1, m2) in enumerate(pl6):
+                rw = pi_i * 16 + yi
+                yp1 = list(yy); ph1 = np.exp(1j * qv[m1]) if yp1[m1] == 1 else 1.0; yp1[m1] ^= 1
+                yp2 = list(yy); ph2 = np.exp(1j * qv[m2]) if yp2[m2] == 1 else 1.0; yp2[m2] ^= 1
+                d1_f[rw, yi * 4 + m1] += 1.0; d1_f[rw, s16_id[tuple(yp1)] * 4 + m2] += ph1
+                d1_f[rw, s16_id[tuple(yp2)] * 4 + m1] -= ph2; d1_f[rw, yi * 4 + m2] -= 1.0
+        d0_p = np.zeros((64, 15), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for mu in range(4):
+                yn = list(yy); ph = np.exp(1j * qv[mu]) if yn[mu] == 1 else 1.0; yn[mu] ^= 1
+                yni = s16_id[tuple(yn)]
+                if yni > 0: d0_p[yi * 4 + mu, yni - 1] += ph
+                if yi > 0: d0_p[yi * 4 + mu, yi - 1] -= 1.0
+        c81 = np.zeros((4, 64), dtype=complex)
+        for md, wt, steps in paths_2532:
+            for ax, pos, sg in steps:
+                xcl = [pos[a] // 2 for a in range(4)]; yin = tuple(pos[a] - 2 * xcl[a] for a in range(4))
+                c81[md, s16_id[yin] * 4 + ax] += wt * sg * np.exp(1j * sum(qv[a] * xcl[a] for a in range(4)))
+        huv = d1_f.conj().T @ d1_f + 8.0 * (c81.conj().T @ c81) + 16.0 * (d0_p @ d0_p.conj().T)
+        p96q = np.real(d1_f @ np.linalg.solve(huv, d1_f.conj().T))
+        evq = np.linalg.eigvalsh(0.5 * (p96q + p96q.T))
+        eigs96.append(evq)
+        lmax96 = max(lmax96, float(np.max(evq)))
+        tr96 += float(np.trace(p96q)) / 16.0
+        tr24 += float(np.trace(p96q[np.ix_(int_r24, int_r24)])) / 16.0
+
+    def det_cell96(cv: float, dg: int, sc: float = 1.0) -> float:
+        ld = sum(float(np.sum(np.log(1.0 - cv * sc * np.maximum(ev, 0.0)))) for ev in eigs96) / 16.0
+        return math.exp(-0.5 * dg * ld)
+
+    su2_3s_c020 = (1.0 / 64.0) * det_cell96(0.20, 3)
+    su2_1s_019 = 0.25 * det_cell96(0.019, 3)
+    su2_1s_020 = 0.25 * det_cell96(0.020, 3)
+    su2_3s_055 = (1.0 / 64.0) * det_cell96(0.055, 3)
+    su2_3s_058 = (1.0 / 64.0) * det_cell96(0.058, 3)
+    e8_1s_019 = 0.25 * det_cell96(0.019, 248)
+    c_safe96_e8 = (2.0 * math.log(2.0)) / (248.0 * tr96 + 2.0 * math.log(2.0) * lmax96)
+    e8_1s_safe = 0.25 * det_cell96(c_safe96_e8, 248)
+    e8_m3_055 = 0.25 * det_cell96(0.055, 248, 1.0 / 64.0)
+    e8_m4_055 = 0.25 * det_cell96(0.055, 248, 1.0 / 256.0)
+    e8_m5_055 = 0.25 * det_cell96(0.055, 248, 1.0 / 1024.0)
+
+    require(
+        abs(tr24 - float(Fraction(254863559, 21491400))) < 1e-11
+        and abs(tr96 - 4.0 * tr24) < 1e-12 and abs(lmax96 - 1.0) < 1e-12
+        and su2_3s_c020 > 121481.0 and su2_1s_019 < 1.0 < su2_1s_020 and su2_3s_055 < 1.0 < su2_3s_058
+        and e8_1s_019 > 1e48 and e8_1s_safe <= 0.5 and e8_m3_055 > 35.0 and e8_m4_055 < 1.0 and e8_m5_055 < 0.35,
+        f"Full-96-plaquette 4x trace law or E_8 regulator scaling check failed: {(tr96, su2_3s_c020, e8_1s_019, e8_1s_safe)}",
+    )
+
+    # 2. Proportional-Box Relativistic vs. Fixed-L0 Thermal Casimir Trichotomy (resolving RT-692 Foil BR-ExtensiveThermalCasimir-FixedL0):
+    alp_fixed_t6 = 216.0 * math.log(4225.0 / 4097.0)
+    tubes_2x6 = 2 * 3 * (6 ** 3)
+
+    def alp_rel_prop(ql: int, mr0: float, inc0: bool) -> float:
+        ks = np.arange(2 * ql)
+        s1 = 4.0 * (np.sin(pi * ks / (2.0 * ql)) ** 2)
+        om = ql * np.sqrt((mr0 / ql) ** 2 + s1[:, None, None] + s1[None, :, None] + s1[None, None, :])
+        if not inc0:
+            om[0, 0, 0] = 1e9
+        xx = np.exp(-om)
+        return float(np.sum(np.log1p(xx) - np.log1p(-xx)))
+
+    rel_m0 = [alp_rel_prop(qt, 0.0, False) for qt in (4, 8, 16, 32)]
+    rel_mass = [alp_rel_prop(qt, 6.2, True) for qt in (4, 8, 16, 32)]
+    dust_32 = ((2 * 32) ** 3) * math.log(((1.0 + math.exp(-6.2)) ** 2) / (1.0 + math.exp(-12.4)))
+    tested_e8_reg = e8_1s_019 if tamper_96plaq_regulator_and_fixedl0 else e8_1s_safe
+    tested_casimir = alp_fixed_t6 if tamper_96plaq_regulator_and_fixedl0 else max(rel_mass)
+    require(
+        alp_fixed_t6 > 6.64 and tubes_2x6 == 1296 and dust_32 > 1000.0
+        and all(v > 0.97 for v in rel_m0) and all(v < 0.057 for v in rel_mass) and rel_mass[-1] < 0.043
+        and tested_e8_reg < 1.0 and tested_casimir < 0.06252,
+        "Full-96-plaquette regulator Tr(P_96)=4*Tr(P_24)=47.4355 blew up >121,481x on SU(2) at c=0.20 and >10^48x on E_8 at SU(2)-safe c=0.019 (repaired by c_safe,96(E_8)=1.18e-4 or m>=4 blocking), while fixed-L0 gapped T_6 blew up to 6.6459 > 0.06252 vs UV-finite proportional q*(2q)^3 relativistic decay < 0.057",
+    )
+
+    print(
+        f"[PASS 49] Full-96-plaquette 4x trace law (Tr={tr96:.4f}==4*{tr24:.4f}, SU2 c=0.20 {su2_3s_c020:.1f}x, "
+        f"E8 c=0.019 {e8_1s_019:.2e}x -> c_safe={e8_1s_safe:.4f}, m=5 {e8_m5_055:.4f}) & proportional-box Casimir "
+        f"(fixed-L0 T6={alp_fixed_t6:.3f} vs rel m=0 {rel_m0[-1]:.4f}>0.0625 & mr0=6.2 max={max(rel_mass):.4f}<0.0625) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -10028,9 +10347,17 @@ def main() -> int:
     parser.add_argument("--tamper-centerless-gap-and-480-chirality", action="store_true")
     parser.add_argument("--tamper-sobolev-kappacrit8-and-quotients", action="store_true")
     parser.add_argument("--tamper-twist-conflation-and-hankel-br", action="store_true")
+    parser.add_argument("--tamper-antipodal-cone-and-fano-saddle", action="store_true")
+    parser.add_argument("--tamper-96plaq-regulator-and-fixedl0", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
+    if args.tamper_antipodal_cone_and_fano_saddle:
+        pass48_antipodal_cone_geodesic_escape_reciprocal_triangle_and_28zeromodes(g2_basis, tamper_antipodal_cone_and_fano_saddle=True)
+        return 0
+    if args.tamper_96plaq_regulator_and_fixedl0:
+        pass49_full96_regulator_4x_trace_e8_scaling_and_proportional_casimir(tamper_96plaq_regulator_and_fixedl0=True)
+        return 0
     if args.tamper_z3_swept_orient:
         pass30_wb4_81shift_matrix_vmf_rg_and_running_action(g2_basis, tamper_z3_swept_orient=True)
         return 0
@@ -10260,7 +10587,13 @@ def main() -> int:
     pass47_twist_conflation_foil_hankel_br_and_ihara_tubes(
         tamper_twist_conflation_and_hankel_br=args.tamper_twist_conflation_and_hankel_br
     )
-    print("ALL 47 VERIFICATION SUITES PASSED (0 errors).")
+    pass48_antipodal_cone_geodesic_escape_reciprocal_triangle_and_28zeromodes(
+        g2_basis, tamper_antipodal_cone_and_fano_saddle=args.tamper_antipodal_cone_and_fano_saddle
+    )
+    pass49_full96_regulator_4x_trace_e8_scaling_and_proportional_casimir(
+        tamper_96plaq_regulator_and_fixedl0=args.tamper_96plaq_regulator_and_fixedl0
+    )
+    print("ALL 49 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
