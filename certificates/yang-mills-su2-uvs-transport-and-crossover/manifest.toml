@@ -1,0 +1,115 @@
+schema_version = 1
+family = "yang-mills-su2-uvs-transport-and-crossover"
+description = "Constructive pure-stdlib zero-float certificates for 4D Yang-Mills UVS multiscale reflection-cone invariance and two-regime running-action (EM_m) propagation, perturbed 2-loop RG coupling transport and shooting surjectivity across all 18 compact simple Lie groups, higher-time Schatten-T contraction thresholds on boxes ell_0 in {4, 8, 16}, and 4-rung intermediate-to-weak coupling box escalation [1.50, 70.0] with Kotecky-Preiss wrapping cancellation and frustrated-denominator spin-cutoff repair."
+
+[[claims]]
+id = "su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"
+summary = "Prove over all 633 81-shift paths (weight sum 6144) that open half-torus coarse links x_0 in [1, H_m-1-delta_{mu,0}] have m-step backward cones strictly inside [1, 2^m H_m - 1] (0 reflection-plane touches for all m>=1), preserving Osterwalder-Seiler site-reflection positivity and period-(4,4,2,2) 64-cell / 384-class chessboard factorization at all scales; certify over symbolic Q(sqrt(2), i) exact corner coercivity Lambda_1 = 129/64 and Lambda_2 = 7409655/3670016 < 101/50; and establish two-regime running-action (EM_m) balance with full-96-plaquette c_safe_96(G) = 1/(40*dim G) across all 15 simple Lie dims 3..248, birth surplus 3808/7740 > 49/100, 2^{-d} sheet coarsening, and (48/283)^3 = 110592/22665187 < 1/204 star L^1 contraction."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+
+[[claims.checks]]
+name = "verify-su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-allscale-reflection-cone-and-two-regime-em-transport] cone=[1,2^m*H_m-1]_invariant chessboard=(64,384) Lambda=(1,129/64,7409655/3670016<101/50) ek96_all15<125/598 birth_surplus=3808/7740>49/100 star_l1=110592/22665187<1/204 certified."]
+
+[[claims.checks]]
+name = "reject-reflection-plane-straddling-coarse-link-in-backward-cone"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-allscale-reflection-cone-and-two-regime-em-transport", "--claim1-boundary-link-x0-override", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Coarse link x_0 <= 0 or x_0 + delta_{mu,0} >= H_m violates open half-torus backward-cone invariance [1, 2^m H_m - 1] across fine site-reflection hyperplane Pi_0 = {0, 2^m H_m}"]
+
+[[claims]]
+id = "su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"
+summary = "Prove exact algebraic 2-loop Lyapunov drift cancellation Phi'(beta)*delta(beta) == a_1 for Phi(beta) = beta - c*ln(beta + c) across all 18 compact simple Lie groups (h^v in {2..30}); certify for the full perturbed recursion beta^(m+1) = beta^(m) - a_1 - d_m - (a_1*c + e_m)/beta^(m) + r_m(beta^(m)) (|d_m|,|e_m| <= (1/2)*(26/100)^m, |r_m| <= beta^-2) the N-uniform summability bound sum (beta^(m))^-2 < 401/(100*beta_min), rigorous shooting brackets F_N(beta_0,under) < 10 < F_N(beta_0,over) across N in {8, 32, 128}, and two-sided Jacobian stability d beta^(N)/d beta_0 in (9/10, 6/5)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+
+[[claims.checks]]
+name = "verify-su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity] lyapunov_exact_18G=PASS sum_inv_b2_cap<401/(100*b_min) shooting_N=(8,32,128)_brackets_10 jacobian_in=(9/10,6/5) certified."]
+
+[[claims.checks]]
+name = "reject-unshifted-logarithmic-potential-missing-twoloop-c-shift"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity", "--claim2-unshifted-log-lyapunov-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unshifted logarithmic potential Phi_0(beta) = beta - c*ln(beta) fails exact 2-loop drift cancellation"]
+
+[[claims]]
+id = "su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"
+summary = "Certify in 100% pure-stdlib zero-float rational interval arithmetic the symmetric (T;(2T)^3) doubling fixed point X_* >= 117514/10^7 (alpha_* >= 231257/10^7) and five higher-time Schatten-T aspect-extension contraction thresholds across boxes ell_0 in {4, 8, 16}: X(3;4^3) <= 4569/10^6, X(4;8^3) <= 2950/10^5, X(5;8^3) <= 1222/10^5, X(6;8^3) <= 4518/10^6, and X(12;16^3) <= 4354/10^6, together with rank-1 vacuum-stripping trace-power positivity and Turan-Bessel temporal inflation monotonicity."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+
+[[claims.checks]]
+name = "verify-su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16] sym_fp=117514/10^7 paths=((3,4):4569e-6,(4,8):2950e-5,(5,8):1222e-5,(6,8):4518e-6,(12,16):4354e-6) vacuum_strip_T2346=PASS turan_bessel_n2..8=PASS certified."]
+
+[[claims.checks]]
+name = "reject-trace-power-extension-at-unit-aspect-ratio-q-le-1"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16", "--claim3-violate-q-gt-1-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: One-axis trace-power extension requires spatial/temporal ratio q = a/T > 1"]
+
+[[claims]]
+id = "su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"
+summary = "Prove from first principles via Rusakov 2D SU(2) torus series and s-independent direction-{2,3} staple bounds the 4-rung intermediate-to-weak coupling box escalation ladder across [1.50, 70.0] (ell_0=4 passes at s=3/2=1.50 and fails at s=5/2=2.50; ell_0=8 passes up to s=126/25=5.04 and fails at s=12; ell_0=16 passes up to s=20 and fails at s=45; ell_0=32 passes up to s=70 and fails at s=180), Kotecky-Preiss non-wrapping cancellation |alpha_{L_0}| <= 32*a*L_0^4*exp(-m_KP*L_0) < alpha_crit(L_0) across L_0 in {4, 8, 16}, and frustrated-denominator exp(beta)/(1-h) spin-cutoff repair (n,k_max) = (6,24),(8,24),(11,24),(16,27) (< 2e-6 up to beta = 5.04)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7de498b6233771ee8767fc98e6857e614624950d2a886db350d4a28da83988c2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "6af71b9bcdb424ee0233a74a4017125eba85970e4666e98bec3d15d3a290cb2e"
+
+[[claims.checks]]
+name = "verify-su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200] rungs=(ell4:1.50_pass/2.50_fail,ell8:5.04_pass/12_fail,ell16:20_pass/45_fail,ell32:70_pass/180_fail) kp_wrap_32aL4=(L4,L8,L16)<alpha_crit poly_expbeta_repair_(6,8,11,16)<2e-6 certified."]
+
+[[claims.checks]]
+name = "reject-unscaled-small-box-ell4-at-intermediate-coupling-250"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200", "--claim4-small-box-l2-at-250-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Fixed small box ell_0 = 4 (L_0 = 2) fails contraction at intermediate coupling s = 5/2 = 2.50"]
