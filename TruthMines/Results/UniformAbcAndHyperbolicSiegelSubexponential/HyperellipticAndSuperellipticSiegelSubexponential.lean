@@ -3,6 +3,9 @@ module
 public import Mathlib.RingTheory.FractionalIdeal.Operations
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Fixed-Kummer Descent and Sub-Exponential Siegel Bounds for Hyperelliptic and Superelliptic Curves
@@ -39,6 +42,10 @@ set_option autoImplicit false
 @[expose] public section
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi subexpPsi_ge_2 subexpPsi_mono subexpPsi_affine_le)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
@@ -267,7 +274,7 @@ abbrev KummerMaxField {L : Type*} [Field L] [NumberField L]
 instance instCharZeroKummerMaxField {L : Type*} [Field L] [NumberField L]
     (N : ℕ) (S_bad : Finset (FinitePlace L)) :
     CharZero (KummerMaxField N S_bad) :=
-  charZero_of_ringHom (algebraMap L (KummerMaxField N S_bad))
+  charZero_of_injective_ringHom (algebraMap L (KummerMaxField N S_bad)).injective
 
 instance instNumberFieldKummerMaxField {L : Type*} [Field L] [NumberField L]
     (N : ℕ) (S_bad : Finset (FinitePlace L)) :
@@ -887,7 +894,7 @@ theorem superelliptic_siegel_subexponential
         max (absoluteLogHeight x) (absoluteLogHeight y) ≤
           C₀ * Real.exp (C₁ * subexpPsi W₀) := by
   let L := f.SplittingField
-  have : CharZero L := charZero_of_ringHom (algebraMap K L)
+  have : CharZero L := charZero_of_injective_ringHom (algebraMap K L).injective
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   have : NumberField L := {}
@@ -1596,7 +1603,7 @@ theorem short_hyperelliptic_siegel_subexponential
         max (absoluteLogHeight x) (absoluteLogHeight y) ≤
           C₀ * Real.exp (C₁ * subexpPsi W₀) := by
   let L := f.SplittingField
-  have : CharZero L := charZero_of_ringHom (algebraMap K L)
+  have : CharZero L := charZero_of_injective_ringHom (algebraMap K L).injective
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   have : NumberField L := {}

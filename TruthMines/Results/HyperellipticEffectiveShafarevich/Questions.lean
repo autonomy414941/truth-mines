@@ -52,6 +52,7 @@ namespace TruthMines.HyperellipticEffectiveShafarevich
 open scoped Classical BigOperators NumberField Polynomial
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
+open TruthMines.Core.NumberTheory
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 /-! ## Settled questions -/

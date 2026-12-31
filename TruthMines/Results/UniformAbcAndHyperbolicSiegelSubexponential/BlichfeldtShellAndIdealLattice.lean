@@ -6,6 +6,7 @@ public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import TruthMines.Results.NumberFieldSubexponentialAbc.MinkowskiShellAndGenerators
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Blichfeldt Difference-Body Shells, Bounded-Norm Ideal Counts, and Adelic Fractional-Power Lattices
@@ -39,6 +40,8 @@ of numbers over an arbitrary algebraic number field `K` (`[Field K] [NumberField
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

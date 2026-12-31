@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Named Questions and Frontier for Field-Uniform Sub-Exponential `abc` and Hyperbolic Siegel Bounds
@@ -54,6 +56,9 @@ hyperelliptic and superelliptic `S`-integral curves.
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

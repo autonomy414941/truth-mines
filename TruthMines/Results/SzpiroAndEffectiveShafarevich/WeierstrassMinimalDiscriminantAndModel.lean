@@ -8,8 +8,9 @@ public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 public import Mathlib.FieldTheory.SplittingField.Construction
 public import TruthMines.Core.NumberTheory.DedekindIdealAndDiscriminantBounds
 public import TruthMines.Core.NumberTheory.MinkowskiFractionalIdealAndCovering
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
 
 /-!
 # Weierstrass Minimal Discriminants, Class-Number-Free Integral Short Models & `2`-Torsion Extensions
@@ -51,6 +52,9 @@ open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
 open NumberField Polynomial MeasureTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
 
 namespace TruthMines.SzpiroAndEffectiveShafarevich
 
