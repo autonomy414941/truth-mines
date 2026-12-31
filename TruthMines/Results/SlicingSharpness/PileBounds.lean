@@ -41,7 +41,7 @@ lemma pile_direction (m N : ℕ) (hq : 1 < q) (g : Orth d) :
   have hi' := Finset.mem_range.mp hi
   exact mul_le_mul_of_nonneg_left (le_ciSup (pair_bdd V
     (component_inside d m hq hi' true).first (component_inside d m hq hi' false).first g) p)
-    (mass_pos hq i).le
+    (mass_pos_of_pos (zero_lt_one.trans hq) i).le
 
 theorem pile_average (hm : 0 < m) (hv : Module.finrank ℝ V = m) (hq : 1 < q) (N : ℕ) :
     average (pile d m q N true) (pile d m q N false) V ≤
@@ -61,7 +61,7 @@ theorem pile_average (hm : 0 < m) (hv : Module.finrank ℝ V = m) (hq : 1 < q) (
       refine Finset.sum_le_sum fun i _ => ?_
       rw [integral_const_mul,← balance_slice m q N i,mul_left_comm]
       exact mul_le_mul_of_nonneg_left (band_average V hm hv (radius_pos' _) (spacing_pos ..))
-        (mass_pos hq _).le
+        (mass_pos_of_pos (zero_lt_one.trans hq) _).le
     _ = _ := by rw [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; ring
 
 end TruthMines.SlicingSharpness

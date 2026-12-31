@@ -19,7 +19,6 @@ namespace TruthMines.FourierCritical
 open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.SlicingSharpness
 open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples

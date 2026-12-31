@@ -87,7 +87,7 @@ theorem lower (A : Setting d r q) :
   intro s
   have hw : 0 < spacingFactor d := Fan.shrink_pos _
   have hq := zero_lt_one.trans A.tail
-  have hc := share_pos A.tail
+  have hc := share_pos_of_pos (zero_lt_one.trans A.tail)
   have hv := divisor_pos q
   have ha := allowance_pos A
   refine ⟨spacingFactor d ^ s * share q / (4*q*divisor q*(1+allowance d r q)),by positivity,?_⟩

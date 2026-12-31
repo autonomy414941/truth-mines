@@ -66,7 +66,7 @@ lemma witness_nn (m : ℕ) (q : ℝ) (N : ℕ) (u : ℝ) : 0 ≤ witness m q N u
 def costRate (m : ℕ) (q : ℝ) := share q / (2:ℝ)^(2*m)
 
 lemma costRate_pos (m : ℕ) (hq : 1 < q) : 0 < costRate m q :=
-  div_pos (share_pos hq) (by positivity)
+  div_pos (share_pos_of_pos (zero_lt_one.trans hq)) (by positivity)
 
 lemma source_lower (d : ℕ) [NeZero d] (hm : 0 < m) (hq : 1 < q) (N : ℕ) :
     costRate m q * (N:ℝ) * level m q N ^ mix m q ≤
@@ -84,7 +84,7 @@ lemma source_lower (d : ℕ) [NeZero d] (hm : 0 < m) (hq : 1 < q) (N : ℕ) :
         (le_infDist ⟨0,allowed_zero m hq N⟩).mpr fun _ hu => hu i (Finset.mem_range.mp hi)
       rw [← balance_cost m hq N i,mul_div_assoc]
       refine mul_le_mul_of_nonneg_left (le_trans ?_
-        (band_atom d (radius i) (spacing m q N i) (2*m) hc (witness_nn m q N))) (mass_pos hq i).le
+        (band_atom d (radius i) (spacing m q N i) (2*m) hc (witness_nn m q N))) (mass_pos_of_pos (zero_lt_one.trans hq) i).le
       exact div_le_div_of_nonneg_right (Real.rpow_le_rpow (spacing_pos ..).le he
         (by linarith [critical_gt hm hq])) (by positivity)
 

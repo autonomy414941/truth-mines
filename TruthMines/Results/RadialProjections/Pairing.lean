@@ -27,7 +27,6 @@ open scoped ContDiff
 
 open TruthMines.WeightedFourier
 open TruthMines.Zolotarev
-open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d n p : ℕ} {q D s A H t : ℝ} {μ ν : Measure (Space d)} {W : Profile} {f : Space d → ℝ} {M r L : ℝ}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

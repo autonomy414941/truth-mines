@@ -23,7 +23,6 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness
 open TruthMines.WeightedFourier
 
 open Examples TruthMines.Core.Analysis.FourierTransport.Sharp

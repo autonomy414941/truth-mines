@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.CriticalFourierDisk.Mass
-public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 
 /-!
 # Summing tail lower bounds with bounded overlap
@@ -21,7 +20,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding noise
 open TruthMines.WeightedFourier
 open Finset
 

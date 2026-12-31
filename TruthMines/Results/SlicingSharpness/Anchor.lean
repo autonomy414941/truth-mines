@@ -34,7 +34,7 @@ lemma unit_mass (d m : ℕ) [NeZero d] (hq : 1 < q) (hN : 0 < N) :
   rw [pile_real m N hq true _ (by simp)]
   refine le_trans ?_ (Finset.single_le_sum (f := fun i =>
     mass q i * (component d m q N i true).real {x | 1 ≤ ‖x‖})
-    (fun i _ => mul_nonneg (mass_pos hq i).le measureReal_nonneg) (Finset.mem_range.mpr hN))
+    (fun i _ => mul_nonneg (mass_pos_of_pos (zero_lt_one.trans hq) i).le measureReal_nonneg) (Finset.mem_range.mpr hN))
   simp [he,mass,residue,radius]
 
 def basePrice (m : ℕ) (q : ℝ) :=
@@ -50,7 +50,7 @@ lemma basePrice_pos (m : ℕ) (hq : 1 < q) : 0 < basePrice m q := by
 def limitSize (m : ℕ) (q : ℝ) := (share q / basePrice m q) ^ (mix m q)⁻¹
 
 lemma limitSize_pos (m : ℕ) (hq : 1 < q) : 0 < limitSize m q :=
-  Real.rpow_pos_of_pos (div_pos (share_pos hq) (basePrice_pos m hq)) _
+  Real.rpow_pos_of_pos (div_pos (share_pos_of_pos (zero_lt_one.trans hq)) (basePrice_pos m hq)) _
 
 theorem anchor (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m)
     (hq : 1 < q) (hN : 0 < N) :
@@ -72,7 +72,7 @@ theorem anchor (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m)
     simp [hz]
   have h := hw 1 one_pos
   rw [Real.one_rpow,one_mul,← hM] at h
-  rw [limitSize,Real.rpow_inv_le_iff_of_pos (div_pos (share_pos hq) (basePrice_pos m hq)).le
+  rw [limitSize,Real.rpow_inv_le_iff_of_pos (div_pos (share_pos_of_pos (zero_lt_one.trans hq)) (basePrice_pos m hq)).le
     (average_nn V (h₁.first hq) (h₂.first hq)) (mix_pos m hq),div_le_iff₀' (basePrice_pos m hq)]
   exact (unit_mass d m hq hN).trans h
 

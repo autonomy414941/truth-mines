@@ -7,7 +7,7 @@ public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 /-!
 # Statement: Critical sliced transport requires a loss under weak moment bounds
 
-Specification for `critical_loss` and the shared bounded-support vocabulary.
+Specification for `critical_loss`.
 -/
 
 @[expose] public section

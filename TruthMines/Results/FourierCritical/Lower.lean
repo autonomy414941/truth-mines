@@ -25,7 +25,7 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
-open Examples SlicingSharpness
+open Examples
 
 variable {p q : ℝ}
 

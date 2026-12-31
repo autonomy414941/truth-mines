@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -44,11 +44,6 @@ lemma share_pos_of_pos (hq : 0 < q) : 0 < share q := by
 
 lemma mass_pos_of_pos (hq : 0 < q) (i : ℕ) : 0 < mass q i :=
   mul_pos (share_pos_of_pos hq) (residue_pos ..)
-
-lemma share_pos (hq : 1 < q) : 0 < share q := share_pos_of_pos (zero_lt_one.trans hq)
-
-lemma mass_pos (hq : 1 < q) (i : ℕ) : 0 < mass q i :=
-  mass_pos_of_pos (zero_lt_one.trans hq) i
 
 lemma mass_eq (q : ℝ) (i : ℕ) : mass q i = residue q i - residue q (i+1) := by
   rw [mass,share,residue,residue,radius,radius,pow_succ',Real.mul_rpow (by norm_num)
