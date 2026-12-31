@@ -117,7 +117,6 @@ theorem coef_timeTime {ν ξ η : ℝ} (hf : rawF ν ξ≠0) :
   unfold timeTime
   rw [F_raw,F_raw]
   field_simp [hf,show 1+ν^2≠0 by positivity]
-  ring
 
 theorem coef_timeOm {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈slit ν) :
     timeRing ν (ringXi x) (ringEta x)/u2 x=refTimeOm ν x := by
@@ -145,7 +144,6 @@ theorem coef_timeEta {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈sli
   rw [timeEtaEF_factor hν hν1 hF hx.2.2.2.1]
   unfold refTimeEta
   field_simp [hf,hσ.ne',(sub_neg.mpr hν1).ne]
-  ring
 
 theorem coef_omEta {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈slit ν) :
     psiEtaEF ν (ringXi x) (ringEta x)*(2/sigma0 x)/u2 x=refOmEta ν x := by
@@ -164,7 +162,6 @@ theorem coef_omEta {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈slit 
   unfold refOmEta
   field_simp [hf,hσ.ne',hd,(sub_pos.mpr hν1).ne',(Real.sqrt_pos_of_pos hB).ne',
     show ringEta x-1≠0 by linarith,show ringEta x+1≠0 by linarith]
-  ring
 
 /-- The frozen pole-free reference is the actual pullback of the
 canonical balanced black-ring metric, not just at sample points. -/
@@ -217,7 +214,10 @@ theorem chart_pullback {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈s
   rw [ht,hto',hψ,hlat',haz,hy',hte',hoe'']
   have hξn : 1-ξ^2≠0 := by nlinarith [mul_pos (by linarith : 0<1+ξ) (sub_pos.mpr hξ₂)]
   have hηn : η^2-1≠0 := by nlinarith [mul_pos (by linarith : 0< -1-η) (by linarith : 0<1-η)]
-  field_simp [hu1,hu2,hd,hξn,hηn]
-  ring
+  simp only [← show d=2/sigma0 x from rfl, ← show ξ=ringXi x from rfl,
+    ← show η=ringEta x from rfl]
+  rw [h1,h2]
+  field_simp [hd,hξn,hηn,hf]
+  <;> ring
 
 end TruthMines.Results.BlackRingRigidity.RingModel
