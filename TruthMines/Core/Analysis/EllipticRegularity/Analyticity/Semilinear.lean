@@ -28,11 +28,11 @@ local notation "Z" => EuclideanSpace ℝ (Fin m)
 
 /-- A smooth solution of an analytic semilinear elliptic system with
 constant principal part is analytic at every interior point. The
-nonlinearity is only required to be analytic on an open set containing
+nonlinearity is only required to be analytic in a neighborhood of every point in a set containing
 the actual first-order jet of the solution. -/
 theorem semilinear_laplace_analyticAt
     {U:Set X} (hU:IsOpen U) {u:X→Z} (hu:ContDiffOn ℝ ∞ u U)
-    {V:Set (Z×(X→L[ℝ]Z))} (hV:IsOpen V) {F:Z×(X→L[ℝ]Z)→Z}
+    {V:Set (Z×(X→L[ℝ]Z))} {F:Z×(X→L[ℝ]Z)→Z}
     (hF:AnalyticOnNhd ℝ F V) (hRange:∀ x∈U,(u x,fderiv ℝ u x)∈V)
     (hEq:∀ x∈U,(Δ u) x=F (u x,fderiv ℝ u x))
     {p:X} (hp:p∈U) : AnalyticAt ℝ u p := by
@@ -65,7 +65,7 @@ theorem semilinear_laplace_analyticAt
     intro x hx
     by_contra hno
     have hzero:χ x=0:=notMem_support.mp (fun h=>hno (subset_tsupport _ h))
-    exact hx (by simp [ext,hzero])
+    exact hx (by rw [show ext x=χ x • (raw x-raw p) from rfl,hzero,zero_smul])
   have hexts:ContDiff ℝ ∞ ext:=by
     rw [contDiff_iff_contDiffAt]
     intro x
@@ -76,14 +76,13 @@ theorem semilinear_laplace_analyticAt
         notMem_tsupport_iff_eventuallyEq.1 (fun hh=>hx (hsball (hχsub hh)).1)
       have he : ext=ᶠ[𝓝 x] fun _=>0 := by
         filter_upwards [hzero] with y hy
-        simp [ext,hy]
+        rw [show ext y=χ y • (raw y-raw p) from rfl,hy,zero_smul]
       exact contDiffAt_const.congr_of_eventuallyEq he
   let g:=fun x=>raw p+ext x
   have hgs:ContDiff ℝ ∞ g:=contDiff_const.add hexts
   have hgraw:∀ x∈W,g x=raw x:=by
     intro x hx
     simp [g,ext,hχone x hx]
-    abel
   have hgrange:∀ x,g x∈Metric.closedBall (raw p) R := by
     intro x
     rw [Metric.mem_closedBall,dist_eq_norm]
@@ -94,7 +93,8 @@ theorem semilinear_laplace_analyticAt
       rw [show ext x=χ x • (raw x-raw p) by rfl,norm_smul,Real.norm_of_nonneg χ.nonneg]
       exact (mul_le_of_le_one_left (norm_nonneg _) χ.le_one).trans hy.le
     · have hzero:χ x=0:=notMem_support.mp (fun h=>hx (subset_tsupport _ h))
-      simp [ext,hzero,hR.le]
+      rw [show ext x=χ x • (raw x-raw p) from rfl,hzero,zero_smul,norm_zero]
+      exact hR.le
   obtain ⟨M,hM,hJ⟩:=compactJet_HBound hextc hexts 0
   have hExt : HBound ext M := by
     have he: HBound (plainJet ext 0 (fun _=>0)) M:=(hJ 0 le_rfl).evalFixed _ (fun i=>Fin.elim0 i)
@@ -116,7 +116,7 @@ theorem semilinear_laplace_analyticAt
     smooth_u:=hu₀
     smooth_g:=hgs
     fst_eq:=fun _=>rfl
-    snd_eq:=fun x hx=>by rw [hgraw x hx,hfderiv_eq x hx];rfl}
+    snd_eq:=fun x hx=>by rw [hgraw x hx,hfderiv_eq x hx]}
   have hpde:EqOn (Δ u₀) (F∘g) W:=by
     intro x hx
     have he:u₀=ᶠ[𝓝 x]u:=by
@@ -124,8 +124,9 @@ theorem semilinear_laplace_analyticAt
       exact hu₀eq hy
     have hd:(Δ u₀) x=(Δ u) x:=by
       rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u₀ (EuclideanSpace.basisFun (Fin d) ℝ),
-        InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u (EuclideanSpace.basisFun (Fin d) ℝ),
-        (he.iteratedFDeriv ℝ 2).eq_of_nhds]
+        InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u (EuclideanSpace.basisFun (Fin d) ℝ)]
+      dsimp only
+      rw [(he.iteratedFDeriv ℝ 2).eq_of_nhds]
     rw [hd,hEq x (hWU hx)]
     simp only [Function.comp_apply,hgraw x hx,raw]
   obtain ⟨K,hK,D,hD,hcoeff⟩:=analytic_coefficient_holder hA hB hFa hg0 hgrange
@@ -143,7 +144,7 @@ theorem semilinear_laplace_analyticAt
           hK.le hD.le hcoeff (fun j _=>ha j) hsmall
         have hb:=bellMajorant_nonneg hK.le (by positivity : 0≤2*D) (m:=a) (n:=n) (fun j _=>ha j)
         rw [hrec n]
-        exact hstep n a _ ha hb hsmall hComp
+        simpa only [Nat.cast_add,Nat.cast_one] using hstep n a _ ha hb hsmall hComp
   have hfinal (x:X) (hx:x∈Metric.ball p (s/8)) (n:ℕ):
       ‖iteratedFDeriv ℝ n u₀ x‖≤C*Q^n*(n.factorial:ℝ) := by
     have hρone:ρ x=1:=ρ.one_of_mem_closedBall (Metric.mem_closedBall.2 (Metric.mem_ball.1 hx).le)
@@ -155,6 +156,6 @@ theorem semilinear_laplace_analyticAt
   have he:u=ᶠ[𝓝 p]u₀:=by
     filter_upwards [Metric.ball_mem_nhds p (by positivity : 0<s/2)] with x hx
     exact (hu₀eq hx).symm
-  exact hout.congr he
+  exact hout.congr he.symm
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
