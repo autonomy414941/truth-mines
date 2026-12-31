@@ -30,13 +30,13 @@ def dRingRing (ν ξ η : ℝ) :=
 
 theorem dTimeTime_expr {ν : ℝ} {x : E} (hF : F ν (x 1)≠0) :
     (deriv 2 (exprA ν)).value x=dTimeTime ν (x 1) := by
-  simp [exprA,exprF,deriv,value,dTimeTime,e,Pi.single_apply,F,lam]
+  simp [exprA,exprF,RationalExpr.deriv,RationalExpr.value,dTimeTime,e,Pi.single_apply,F,lam]
   field_simp [hF]
   ring
 
 theorem dTimeRing_expr {ν : ℝ} {x : E} (hF : F ν (x 1)≠0) :
     (deriv 2 (exprB ν)).value x=dTimeRing ν (x 1) := by
-  simp [exprB,exprF,deriv,value,dTimeRing,e,Pi.single_apply,F,lam]
+  simp [exprB,exprF,RationalExpr.deriv,RationalExpr.value,dTimeRing,e,Pi.single_apply,F,lam]
   field_simp [hF]
   ring
 
@@ -95,7 +95,9 @@ theorem stationary_null_hessian_scalar {ν ξ η W U : ℝ}
         dRingRing ν ξ η*(F ν η*U)^2 =
         -scaleSq ν*angleScaleSq ν*F ν ξ*
           ((Gprime ν η*F ν η-G ν η*lam ν)/(ξ-η)^2)*U^2 := by
-    linear_combination hD
+    linear_combination (norm := skip) hD
+    field_simp [hd]
+    ring
   rw [hsum]
   have hC : Gprime ν η*F ν η-G ν η*lam ν=
       -ergoregionCubic ν η/(1+ν^2) :=
@@ -104,7 +106,6 @@ theorem stationary_null_hessian_scalar {ν ξ η W U : ℝ}
   unfold radialRadial angleScaleSq
   have hR : scaleSq ν≠0 := div_ne_zero (by positivity) (sub_pos.mpr hν1).ne'
   field_simp [hd,hFξ,hGη,hR,show 1+ν^2≠0 by positivity]
-  ring
 
 theorem cubic_at_horizon {ν : ℝ} (hν : 0<ν) :
     ergoregionCubic ν (-1/ν)= -(1-ν^2)^2/ν := by
@@ -119,7 +120,8 @@ theorem horizon_divided_scalar {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) (T : ℝ) :
     (1/(ν*η^2))*(η^2-1)*ergoregionCubic ν η/(2*(1+ν^2)^2) *
         (T/(cross ν*(1+η)))^2 = -(1-ν)^3/(4*ν^2)*T^2 := by
   dsimp only
-  rw [cubic_at_horizon hν,div_pow,mul_pow,cross_sq hν]
+  rw [cubic_at_horizon hν]
+  simp only [div_pow,mul_pow,cross_sq hν]
   have h1 : 1-ν≠0 := (sub_pos.mpr hν1).ne'
   have hp : 1+ν≠0 := by positivity
   have h2 : 1+(-1/ν)≠0 := by

@@ -18,7 +18,9 @@ open RationalExpr ReducedExpr
 @[simp] theorem RationalExpr.deriv_pow_value (i : I) (p : RationalExpr) (n : ℕ) (x : E) :
     (deriv i (p^n)).value x=(n:ℝ)*(p.value x)^(n-1)*(deriv i p).value x := by
   induction n with
-  | zero => simp [HPow.hPow,Pow.pow,rPow]
+  | zero =>
+    change (deriv i (rPow p 0)).value x=_
+    simp [rPow]
   | succ n ih =>
     change (deriv i (p*rPow p n)).value x=_
     rw [deriv_mul_value,rPow_value,show (deriv i (rPow p n)).value x=_
