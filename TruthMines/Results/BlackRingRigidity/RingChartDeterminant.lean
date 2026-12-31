@@ -47,9 +47,22 @@ theorem chartJac_factor {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) :
     chartJac ν x=shearJac ν x*levelJac x*planarJac x := by
   ext j i
   obtain ⟨hi0,hi1,hi2,hi3,hi4⟩ := chartJac_entry hν hx i
-  fin_cases j <;> fin_cases i <;>
-    simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,hi0,hi1,hi2,hi3,hi4,
-      scaledDXi,scaledDEta,ringDu1,ringDu2,ringOm1,ringOm2,e,Pi.single_apply] <;> ring
+  fin_cases j
+  · rw [hi0]
+    fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
+      scaledDEta,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
+  · rw [hi1]
+    fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
+      scaledDXi,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
+  · rw [hi2]
+    fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
+      scaledDEta,ringDu1,ringDu2,e,Pi.single_apply] <;> ring
+  · rw [hi3]
+    fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
+      ringOm1,e,Pi.single_apply]
+  · rw [hi4]
+    fin_cases i <;> simp [shearJac,levelJac,planarJac,Matrix.mul_apply,Fin.sum_univ_five,
+      scaledDEta,ringDu1,ringDu2,ringOm2,e,Pi.single_apply] <;> ring
 
 theorem chartJac_det {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) :
     (chartJac ν x).det= -(2/sigma0 x)^4 := by
@@ -74,6 +87,5 @@ theorem reference_det_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x
   rw [← hp]
   unfold rawF
   field_simp [hσ.ne',(sub_pos.mpr hν1).ne']
-  ring
 
 end TruthMines.Results.BlackRingRigidity.RingModel
