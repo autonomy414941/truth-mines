@@ -1,0 +1,19 @@
+# What a single auxiliary prime repairs
+
+We give an exact comparison with one common way of avoiding torsion. Work in the setting of [the theorem](README.md). Choose a finite place \(v\notin S\) such that \(a=\ell(\operatorname{Fr}_v)\) is a unit of \(\mathbf Z_p\), using arithmetic Frobenius. There are infinitely many by Chebotarev on the quotient modulo \(p\). Write \(\lambda=\overline{\operatorname{Fr}}_v\in H\) and
+\[
+                    \delta_v=(1+X)^a\lambda^{-1}-1.
+\]
+Modify the global complex by taking the mapping fiber of localization to the unramified residue-field complex at \(v\), using all places over \(v\) on the \(E\)-side. This is the one-place modification, with no enlargement of \(S\). Denote the new degree-one cohomology by \(W^{(v)}\), also using a subscript \(n\) for the specialized version.
+
+**Proposition.** These modified modules are free of rank \(r\) over the respective orders and the modified complexes have no other cohomology. In the original determinant coordinate the map forgetting the modification on top exterior biduals has image
+\[
+               \delta_v R,\qquad \delta_v(x_n) S_H .
+\]
+Consequently, if after specialization one divides by the individual Euler factor \(\delta_v(x_i)\), a finite tuple \(t_iN\) in the original invariant lattices occurs if and only if the interpolation polynomial \(g\) in (2) is integral. If one requires membership in the original invariant lattice at **every** allowed weight after division, the possible normalized families are exactly \(XN\Lambda\). In particular the unavoidable loss in that problem is again \(s_i\) at weight \(n_i\), even with this division allowed.
+
+**Proof.** Use the actual Frobenius as the first free generator. Its image is primitive on the \(\mathbf Z_p\)-line. Choose the remaining generators in the kernel of \(\ell\) as in [the column proof](lattices.md). The first row is now \(\delta_v\) and the local complex has just that row. Indeed localization on the Shapiro complex in degree zero is the identity and on generator values is projection to the value at Frobenius. The pro-\(p\) quotient of the residue Galois group suffices by the same residual comparison, or by the two-term formula for procyclic cohomology. The map of complexes is termwise onto. Its kernel is the last \(r\) coordinates in degree one. Adjoining the global column to their basis gives determinant \(\delta_v\). The computation works over every weight ring. A different choice of free generators only changes the common determinant coordinate by an order unit, since it changes bases of a minimal free complex over a local ring. Alternatively the transition between cocycle values on the two free generating sets is linear and invertible over \(R\) and respects coboundaries.
+
+The element \(\delta_v(x_n)\) is regular, since \(1+x_n\) is a nontrivial principal unit of infinite order and \(a\ne0\). Thus dividing a specialized modified class by it fills precisely the specializations of \(R\). Normalizing instead with \(1-(1+X)^a\lambda^{-1}\) only changes sign. The finite criterion follows from (10) without the kernel condition. For infinitely many invariant specializations the family in \(R\) must be \(N G(X)\) by the identity principle. The requirement at every weight includes \(n=(p-1)p^j\) for unbounded \(j\). There \(x_n\to0\) and \(d_n-s_n\to\infty\), forcing \(G(0)=0\). Conversely \(G\in X\Lambda\) suffices by (1).
+
+For the mixed-signature cubic, two weights with \(d_1=d_2=1\) illustrate the distinction. With the division one can realize the same primitive \(N\) at both by the constant polynomial one. The same constant fails integrality already at \(n=6\). Thus the two-weight obstruction in the unmodified lattice cannot be quoted unchanged as an obstruction to divided interpolation over a finite range. The obstruction over the whole range survives this particular modification.
