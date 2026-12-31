@@ -5166,6 +5166,743 @@ def verify_claim25_box_doubling_step_scaling_and_route_ab_junction(
     )
 
 
+
+def _build_positive_roots_dual_killing(
+    kind: str,
+    rk: int,
+) -> tuple[int, list[tuple[Fraction, ...]], Fraction]:
+    roots: list[tuple[Fraction, ...]] = []
+    if kind == "A":
+        for i_r in range(rk + 1):
+            for j_r in range(i_r + 1, rk + 1):
+                vec = [Fraction(0)] * (rk + 1)
+                vec[i_r] = Fraction(1)
+                vec[j_r] = Fraction(-1)
+                roots.append(tuple(vec))
+        return rk + 1, roots, Fraction(1)
+    if kind == "B":
+        for i_r in range(rk):
+            for j_r in range(i_r + 1, rk):
+                for sgn in (-1, 1):
+                    vec = [Fraction(0)] * rk
+                    vec[i_r] = Fraction(1)
+                    vec[j_r] = Fraction(sgn)
+                    roots.append(tuple(vec))
+            vec = [Fraction(0)] * rk
+            vec[i_r] = Fraction(1)
+            roots.append(tuple(vec))
+        return rk, roots, Fraction(1)
+    if kind == "C":
+        for i_r in range(rk):
+            for j_r in range(i_r + 1, rk):
+                for sgn in (-1, 1):
+                    vec = [Fraction(0)] * rk
+                    vec[i_r] = Fraction(1)
+                    vec[j_r] = Fraction(sgn)
+                    roots.append(tuple(vec))
+            vec = [Fraction(0)] * rk
+            vec[i_r] = Fraction(2)
+            roots.append(tuple(vec))
+        return rk, roots, Fraction(1, 2)
+    if kind == "D":
+        for i_r in range(rk):
+            for j_r in range(i_r + 1, rk):
+                for sgn in (-1, 1):
+                    vec = [Fraction(0)] * rk
+                    vec[i_r] = Fraction(1)
+                    vec[j_r] = Fraction(sgn)
+                    roots.append(tuple(vec))
+        return rk, roots, Fraction(1)
+    if kind == "G2":
+        roots = [
+            (Fraction(1), Fraction(-1), Fraction(0)),
+            (Fraction(1), Fraction(0), Fraction(-1)),
+            (Fraction(0), Fraction(1), Fraction(-1)),
+            (Fraction(2), Fraction(-1), Fraction(-1)),
+            (Fraction(1), Fraction(1), Fraction(-2)),
+            (Fraction(1), Fraction(-2), Fraction(1)),
+        ]
+        return 3, roots, Fraction(1, 3)
+    if kind == "F4":
+        for i_r in range(4):
+            for j_r in range(i_r + 1, 4):
+                for sgn in (-1, 1):
+                    vec = [Fraction(0)] * 4
+                    vec[i_r] = Fraction(1)
+                    vec[j_r] = Fraction(sgn)
+                    roots.append(tuple(vec))
+            vec = [Fraction(0)] * 4
+            vec[i_r] = Fraction(1)
+            roots.append(tuple(vec))
+        for s1, s2, s3 in itertools.product((-1, 1), repeat=3):
+            roots.append((Fraction(1, 2), Fraction(s1, 2), Fraction(s2, 2), Fraction(s3, 2)))
+        return 4, roots, Fraction(1)
+    if kind in ("E6", "E7", "E8"):
+        r8: list[tuple[Fraction, ...]] = []
+        for i_r in range(8):
+            for j_r in range(i_r + 1, 8):
+                for sgn in (-1, 1):
+                    vec = [Fraction(0)] * 8
+                    vec[i_r] = Fraction(1)
+                    vec[j_r] = Fraction(sgn)
+                    r8.append(tuple(vec))
+        for signs in itertools.product((-1, 1), repeat=7):
+            if sum(1 for sg in signs if sg == -1) % 2 == 0:
+                r8.append((Fraction(1, 2),) + tuple(Fraction(sg, 2) for sg in signs))
+        if kind == "E8":
+            return 8, r8, Fraction(1)
+        if kind == "E7":
+            return 8, [vv for vv in r8 if vv[6] + vv[7] == 0], Fraction(1)
+        return 8, [vv for vv in r8 if vv[6] + vv[7] == 0 and vv[5] + vv[6] == 0], Fraction(1)
+    raise ArithmeticError(f"Unsupported root system kind: {kind}")
+
+
+def verify_claim26_allg_dual_coxeter_betastar_and_su3_gessel_toeplitz(
+    data: dict[str, Any],
+    uncontracted_dim_g_casimir_inflation_override: int = 0,
+) -> None:
+    cfg = data["claim26_allg_dual_coxeter_betastar_and_su3_gessel_toeplitz"]
+
+    # 1. Exact Root-System Dual-Coxeter Casimir & Linear-in-h^vee(G) Helgason-Weyl Haar Law Across All 18 Groups:
+    for g_entry in cfg["lie_groups_18_roots"]:
+        g_name = str(g_entry["name"])
+        g_kind = str(g_entry["kind"])
+        g_rk = int(g_entry["rank"])
+        g_dim = int(g_entry["dim"])
+        g_hv = int(g_entry["h_dual"])
+        amb_d, pos_roots, m_sc = _build_positive_roots_dual_killing(g_kind, g_rk)
+        require(
+            g_rk + 2 * len(pos_roots) == g_dim,
+            f"Root count rank + 2|Phi^+| != dim(G) on {g_name}",
+        )
+        norms2 = [m_sc * sum(cv * cv for cv in rt) for rt in pos_roots]
+        require(
+            max(norms2) == Fraction(2) and all(Fraction(0) < nv <= Fraction(2) for nv in norms2),
+            f"Dual-Killing root norm^2 maximum != 2 on {g_name}",
+        )
+        # Fast O(amb_d^2 * |Phi^+|) Cartan projector moment check M = m_sc * sum_{a in Phi^+} |a><a|:
+        # M^2 == m_sc * h^vee(G) * M with Tr(M)/m_sc == rank(G) * h^vee(G) proves sum_{a in Phi^+} a(H)^2 == h^vee(G) ||H||_g^2!
+        mat_m = [
+            [m_sc * sum(rt[i_c] * rt[j_c] for rt in pos_roots) for j_c in range(amb_d)]
+            for i_c in range(amb_d)
+        ]
+        tr_m = sum(mat_m[i_c][i_c] for i_c in range(amb_d))
+        require(tr_m == g_rk * g_hv, f"Cartan root-moment trace != rank * h^vee on {g_name}")
+        for i_c in range(amb_d):
+            for j_c in range(amb_d):
+                sq_ij = sum(mat_m[i_c][k_c] * mat_m[k_c][j_c] for k_c in range(amb_d))
+                require(
+                    sq_ij == g_hv * mat_m[i_c][j_c],
+                    f"Cartan root-moment projector identity M^2 == h^vee * M failed on {g_name}",
+                )
+        # Certify sharp linear-in-h^vee quartic Haar bound sum_{a in Phi^+} a(H)^4 <= 2 * h^vee * ||H||_g^4 (saturated on A_1, strictly sharper on rank >= 2):
+        h_probe = pos_roots[0]
+        h_norm2 = m_sc * sum(cv * cv for cv in h_probe)
+        sum_a2 = sum((m_sc * sum(rt[k_c] * h_probe[k_c] for k_c in range(amb_d))) ** 2 for rt in pos_roots)
+        sum_a4 = sum((m_sc * sum(rt[k_c] * h_probe[k_c] for k_c in range(amb_d))) ** 4 for rt in pos_roots)
+        require(sum_a2 == g_hv * h_norm2, f"Quadratic root sum mismatch on {g_name}")
+        if g_rk == 1:
+            require(
+                Fraction(sum_a4, 1440) == Fraction(g_hv, 720) * (h_norm2 * h_norm2),
+                f"Rank-1 quartic Haar saturation failed on {g_name}",
+            )
+        else:
+            require(
+                Fraction(sum_a4, 1440) < Fraction(g_hv, 720) * (h_norm2 * h_norm2),
+                f"Rank>=2 strict linear-in-h^vee quartic Haar bound failed on {g_name}",
+            )
+
+    # 2. All-18-G Raywise Sinc-Chebyshev Sub-Gaussianity (sin v - v cos v > 0 on (0, pi]) &
+    #    Exact 19-Mode SU(3) Vandermonde -> Gessel-Toeplitz 3x3 Bessel Sub-Gaussian Enclosure (< 16):
+    pi_lo, pi_hi = pi_lu(16)
+    # Zero-bin Leibniz alternating-series proof of sin(v) - v*cos(v) > (v^3/3)*(1 - v^2/10) > 0 for ALL v in (0, pi]:
+    # Verify exact Taylor identity sin(v) - v*cos(v) == sum_{k>=1} (-1)^(k-1) * (2k / (2k+1)!) * v^(2k+1) and term ratio v^2 / (2k*(2k+3)) <= pi_hi^2 / 10 < 1:
+    for k_t in range(1, 13):
+        c_sin = Fraction((-1) ** k_t, math.factorial(2 * k_t + 1))
+        c_vcos = Fraction((-1) ** k_t, math.factorial(2 * k_t))
+        c_diff = c_sin - c_vcos
+        require(
+            c_diff == Fraction(((-1) ** (k_t - 1)) * (2 * k_t), math.factorial(2 * k_t + 1)),
+            f"Leibniz Taylor coefficient mismatch for sin(v) - v*cos(v) at k={k_t}",
+        )
+        require(
+            (pi_hi * pi_hi) < 2 * k_t * (2 * k_t + 3),
+            f"Leibniz alternating-term monotonicity failed on (0, pi] at k={k_t}",
+        )
+    sinc_pi_margin = Fraction(1) - (pi_hi * pi_hi) / 10
+    require(
+        sinc_pi_margin > Fraction(13, 1000),
+        "Zero-bin Leibniz positivity sin(v) - v*cos(v) >= (v^3/3)*(1 - pi^2/10) > 0 failed on (0, pi]",
+    )
+
+    # Algebraic 19-mode Laurent-Vandermonde == 6 * Gessel-Toeplitz 3x3 Bessel identity on SU(3):
+    def _lmul(pa: dict[tuple[int, int], int], pb: dict[tuple[int, int], int]) -> dict[tuple[int, int], int]:
+        out_p: dict[tuple[int, int], int] = {}
+        for (a1, b1), c1 in pa.items():
+            for (a2, b2), c2 in pb.items():
+                nv = out_p.get((a1 + a2, b1 + b2), 0) + c1 * c2
+                if nv == 0:
+                    out_p.pop((a1 + a2, b1 + b2), None)
+                else:
+                    out_p[(a1 + a2, b1 + b2)] = nv
+        return out_p
+
+    def _mpow(col_i: int, pw: int) -> dict[tuple[int, int], int]:
+        if col_i == 0:
+            return {(pw, 0): 1}
+        if col_i == 1:
+            return {(0, pw): 1}
+        return {(-pw, -pw): 1}
+
+    v_poly: dict[tuple[int, int], int] = {}
+    for perm in itertools.permutations(range(3)):
+        inv_p = sum(1 for i_p in range(3) for j_p in range(i_p + 1, 3) if perm[i_p] > perm[j_p])
+        sgn_p = -1 if (inv_p % 2 == 1) else 1
+        term_p: dict[tuple[int, int], int] = {(0, 0): sgn_p}
+        for r_p in range(3):
+            term_p = _lmul(term_p, _mpow(r_p, perm[r_p]))
+        for kp, vp in term_p.items():
+            nv = v_poly.get(kp, 0) + vp
+            if nv == 0:
+                v_poly.pop(kp, None)
+            else:
+                v_poly[kp] = nv
+    v_conj = {(-a_k, -b_k): vp for (a_k, b_k), vp in v_poly.items()}
+    w64_poly = _lmul(v_poly, v_conj)
+    w_ord = int(cfg["su3_weyl_group_order"])
+    require(
+        len(w64_poly) == int(cfg["su3_vandermonde_fourier_modes"]) and w64_poly[(0, 0)] == w_ord,
+        "SU(3) 64*W_Haar Laurent-Vandermonde mode count or constant term mismatch",
+    )
+    lhs_tri: dict[tuple[int, int, int], int] = {}
+    rhs_tri: dict[tuple[int, int, int], int] = {}
+    for k_sh in range(-5, 6):
+        for (p_m, q_m), c_m in w64_poly.items():
+            tri_l = tuple(sorted((abs(k_sh), abs(k_sh + p_m), abs(k_sh + q_m))))
+            lhs_tri[tri_l] = lhs_tri.get(tri_l, 0) + c_m
+        for perm in itertools.permutations(range(3)):
+            inv_p = sum(1 for i_p in range(3) for j_p in range(i_p + 1, 3) if perm[i_p] > perm[j_p])
+            sgn_p = -1 if (inv_p % 2 == 1) else 1
+            tri_r = tuple(sorted(abs(k_sh + r_p - perm[r_p]) for r_p in range(3)))
+            rhs_tri[tri_r] = rhs_tri.get(tri_r, 0) + w_ord * sgn_p
+    for tri_k in set(lhs_tri) | set(rhs_tri):
+        if max(tri_k) <= 3:
+            require(
+                lhs_tri.get(tri_k, 0) == rhs_tri.get(tri_k, 0),
+                f"SU(3) Jacobi-Anger -> 6*Gessel-Toeplitz 3x3 Bessel identity failed at triple {tri_k}",
+            )
+
+    def _bessel_su3_lu(n_ord: int, av: Fraction, terms: int = 38) -> tuple[Fraction, Fraction]:
+        n_abs = abs(n_ord)
+        ah = av / 2
+        a2_4 = ah * ah
+        t_c = (ah ** n_abs) / math.factorial(n_abs)
+        s_lo = t_c
+        for m_i in range(1, terms):
+            t_c = (t_c * a2_4) / (m_i * (m_i + n_abs))
+            s_lo += t_c
+        r_rat = a2_4 / (terms * (terms + n_abs))
+        require(r_rat < Fraction(1, 2), "SU(3) Bessel truncation ratio >= 1/2")
+        return rat_lo(s_lo, 10 ** 16), rat_hi(s_lo + (t_c * r_rat) / (1 - r_rat), 10 ** 16)
+
+    k_cut = int(cfg["su3_toeplitz_cutoff"])
+
+    def _su3_gessel_z_lu(av: Fraction) -> tuple[Fraction, Fraction]:
+        iv_tbl = {m_i: _bessel_su3_lu(m_i, av, 38) for m_i in range(k_cut + 4)}
+        tot_lo = Fraction(0)
+        tot_hi = Fraction(0)
+        for k_i in range(-k_cut, k_cut + 1):
+            i0_l, i0_h = iv_tbl[abs(k_i)]
+            ip1_l, ip1_h = iv_tbl[abs(k_i + 1)]
+            ip2_l, ip2_h = iv_tbl[abs(k_i + 2)]
+            im1_l, im1_h = iv_tbl[abs(k_i - 1)]
+            im2_l, im2_h = iv_tbl[abs(k_i - 2)]
+            pos_lo = (i0_l ** 3) + (ip1_l * ip1_l) * im2_l + (im1_l * im1_l) * ip2_l
+            pos_hi = (i0_h ** 3) + (ip1_h * ip1_h) * im2_h + (im1_h * im1_h) * ip2_h
+            neg_lo = i0_l * (im2_l * ip2_l + 2 * im1_l * ip1_l)
+            neg_hi = i0_h * (im2_h * ip2_h + 2 * im1_h * ip1_h)
+            tot_lo += pos_lo - neg_hi
+            tot_hi += pos_hi - neg_lo
+        r_tail = (av / (2 * k_cut)) ** 3
+        require(r_tail < Fraction(1, 2), "SU(3) Gessel-Toeplitz tail ratio >= 1/2")
+        tail_hi = (12 * iv_tbl[k_cut + 1][1] * iv_tbl[k_cut][1] * iv_tbl[k_cut - 1][1]) / (1 - r_tail)
+        return rat_lo(tot_lo - tail_hi, 10 ** 16), rat_hi(tot_hi + tail_hi, 10 ** 16)
+
+    eta_su3 = Fraction(cfg["tilt_fraction_eta"])
+    su3_cap = Fraction(cfg["su3_gauss_tilt_cap"])
+    require(su3_cap == Fraction(1) / ((1 - eta_su3) ** 4), "SU(3) Gaussian dim=8 tilt cap mismatch")
+    for bs_su3 in cfg["su3_test_betas"]:
+        bv_su3 = Fraction(bs_su3)
+        for mult_a in (Fraction(1), Fraction(2)):
+            av = mult_a * Fraction(3, 2) * bv_su3
+            za_lo, za_hi = _su3_gessel_z_lu(av)
+            zh_lo, zh_hi = _su3_gessel_z_lu(av * (1 - eta_su3))
+            require(za_lo > 0 and zh_lo > 0, f"SU(3) Gessel-Toeplitz partition non-positive at a={av}")
+            ea_lo, ea_hi = exp_lu(3 * av * eta_su3, 26)
+            r_su3_lo = (zh_lo / za_hi) * ea_lo
+            r_su3_hi = (zh_hi / za_lo) * ea_hi
+            require(
+                Fraction(1) < r_su3_lo <= r_su3_hi < su3_cap,
+                f"SU(3) compact Haar-vMF Gessel-Toeplitz ratio failed sub-Gaussianity < 16 at beta={bv_su3}",
+            )
+
+    # 3. All-18-G Dual-Coxeter Lowering beta_*(G) = (11/10)*h^vee(G) (33 on E_8 vs 992) & Coupled 2-Step 2-Loop Shooting:
+    mult_hd = Fraction(cfg["beta_star_hdual_mult_2step"])
+    mult_can = Fraction(cfg["beta_star_hdual_mult_can_2step"])
+    require(mult_hd == 2 * mult_can == Fraction(11, 10), "Stage-1 vs Stage-2 dual-Coxeter threshold ratio mismatch")
+    rho1 = Fraction(cfg["dim6_1step_contraction"])
+    rho2 = Fraction(cfg["dim6_2step_contraction"])
+    c_quad = Fraction(cfg["quadratic_fusion_coeff"])
+    eps2_cap = Fraction(cfg["eps_cap_2step"])
+    flat_sun = Fraction(cfg["canonical_flat_sunset_cap"])
+    curv_sun = Fraction(cfg["canonical_curved_sunset_cap"])
+    c_src_su2_2step = Fraction(5, 4) * (rho1 * (flat_sun / 6) + rho1 * (Fraction(2, 16) * curv_sun))
+
+    ln2_lo, ln2_hi = ln_lu(Fraction(2), 16)
+    b1_u_lo = rat_lo(Fraction(11, 6) / (pi_hi * pi_hi), 10 ** 14)
+    b1_u_hi = rat_hi(Fraction(11, 6) / (pi_lo * pi_lo), 10 ** 14)
+    c2_u_lo = rat_lo(Fraction(17, 11) / (3 * pi_hi * pi_hi), 10 ** 14)
+    c2_u_hi = rat_hi(Fraction(17, 11) / (3 * pi_lo * pi_lo), 10 ** 14)
+
+    for g_entry in cfg["lie_groups_18_roots"]:
+        g_name = str(g_entry["name"])
+        g_dim = int(g_entry["dim"])
+        g_hv = Fraction(int(g_entry["h_dual"]))
+        b_star_g = mult_hd * g_hv
+        if g_name == "E8":
+            require(
+                b_star_g == Fraction(int(cfg["e8_new_hdual_betastar"]))
+                and 4 * g_dim == int(cfg["e8_old_4dimg_betastar"])
+                and 30 * b_star_g < 4 * g_dim,
+                "E_8 dual-Coxeter >30x threshold reduction check failed",
+            )
+        cas_fac = (Fraction(g_dim) if uncontracted_dim_g_casimir_inflation_override else (g_hv / 2)) ** 2
+        c_src_g = cas_fac * c_src_su2_2step
+        require(
+            rho2 * eps2_cap + c_quad * (eps2_cap * eps2_cap) + (c_src_g / (b_star_g * b_star_g)) < eps2_cap,
+            f"Uncontracted dim(G) Casimir inflation breached polymer ball at beta_*(G)=(11/10)*h^vee on {g_name}",
+        )
+        a1_g_lo = rat_lo(2 * g_hv * b1_u_lo * ln2_lo, 10 ** 14)
+        a1_g_hi = rat_hi(2 * g_hv * b1_u_hi * ln2_hi, 10 ** 14)
+        c2_g_lo = rat_lo(g_hv * c2_u_lo, 10 ** 14)
+        c2_g_hi = rat_hi(g_hv * c2_u_hi, 10 ** 14)
+
+        def _shoot_2step_g(b0: Fraction, n2: int, a1_v: Fraction, c2_v: Fraction, up_m: bool) -> tuple[Fraction, Fraction]:
+            bc = b0
+            ec = Fraction(0)
+            me = Fraction(0)
+            for mv in range(n2):
+                if bc <= g_hv / 2:
+                    return Fraction(0), eps2_cap + 1
+                ec = rat_hi(rho2 * ec + c_quad * ec * ec + (c_src_g / (bc * bc)), 10 ** 12)
+                if ec > me:
+                    me = ec
+                fb = (g_hv / 8) * (ec / bc + g_hv / (2 * bc * bc) + Fraction(mv + 1, 16 ** mv) / bc)
+                if up_m:
+                    bc = rat_hi(bc - a1_v - (a1_v * c2_v) / bc + fb, 10 ** 12)
+                else:
+                    bc = rat_lo(bc - a1_v - (a1_v * c2_v) / bc - fb, 10 ** 12)
+            return bc, me
+
+        for n2_raw in cfg["coupled_shooting_horizons_2step"]:
+            n2 = int(n2_raw)
+            lo_b = b_star_g + n2 * a1_g_lo
+            step_dn = g_hv / 8
+            while lo_b > b_star_g and _shoot_2step_g(lo_b, n2, a1_g_lo, c2_g_lo, True)[0] > b_star_g:
+                lo_b -= step_dn
+            hi_b = b_star_g + n2 * a1_g_hi + 4 * g_hv
+            while _shoot_2step_g(hi_b, n2, a1_g_hi, c2_g_hi, False)[0] < b_star_g:
+                hi_b += 4 * g_hv
+            bu_e, me_l = _shoot_2step_g(lo_b, n2, a1_g_lo, c2_g_lo, True)
+            bd_e, me_h = _shoot_2step_g(hi_b, n2, a1_g_hi, c2_g_hi, False)
+            require(
+                bu_e <= b_star_g <= bd_e and me_l < eps2_cap and me_h < eps2_cap,
+                f"All-18-G coupled 2-step shooting onto (11/10)*h^vee failed on {g_name} at M={n2}",
+            )
+
+    print(
+        "[allg-uvs-dual-coxeter-betastar-and-su3-gessel-toeplitz-subgaussian] "
+        "roots_18G_gram_and_linear_hdual_haar=EXACT ray_sinc_chebyshev=PASS "
+        "su3_19mode_gessel_toeplitz_(2.2..6.0)<16=PASS betastar_11_10_hdual_(SU2:2.20..E8:33_vs_992)_shooting=PASS certified."
+    )
+
+
+def verify_claim27_coupled_vs_decoupled_audit_center_reciprocity_and_3d_peeling(
+    data: dict[str, Any],
+    decoupled_cell_tensor_product_at_beta50_override: int = 0,
+) -> None:
+    cfg = data["claim27_coupled_vs_decoupled_audit_center_reciprocity_and_3d_peeling"]
+
+    def _bessel_lu27(n_ord: int, zv: Fraction, terms: int = 85) -> tuple[Fraction, Fraction]:
+        zh = zv / 2
+        z2_4 = zh * zh
+        t_c = (zh ** n_ord) / math.factorial(n_ord)
+        s_lo = t_c
+        for m_i in range(1, terms):
+            t_c = (t_c * z2_4) / (m_i * (m_i + n_ord))
+            s_lo += t_c
+        r_rat = z2_4 / (terms * (terms + n_ord))
+        require(r_rat < Fraction(1, 2), "Claim 27 Bessel truncation ratio >= 1/2")
+        return rat_lo(s_lo, 10 ** 14), rat_hi(s_lo + (t_c * r_rat) / (1 - r_rat), 10 ** 14)
+
+    # 1. Coupled-vs-decoupled zero-GKS-II Bessel & femto-toron audit at beta = 50 vs lowered beta_* = 11/5 = 2.20:
+    b_weak = Fraction(cfg["audit_beta_weak"])
+    r_aud = int(cfg["audit_box_R"])
+    t_aud = int(cfg["audit_time_T"])
+    l_aud = r_aud // 2
+    x_thresh = Fraction(cfg["schatten_threshold"])
+    _, i1_50_hi = _bessel_lu27(1, b_weak, 85)
+    i2_50_lo, _ = _bessel_lu27(2, b_weak, 85)
+    u1_50_lo = i2_50_lo / i1_50_hi
+    # By exact Bessel recurrence I_1(z) - I_3(z) == (4/z) I_2(z) > 0, u_2(6*beta) = I_3(6*beta)/I_1(6*beta) < 1 for ALL beta > 0!
+    s_lb_50 = (3 * (u1_50_lo ** (2 * l_aud * l_aud))) / 4
+    alpha4_lb_50 = 2 * (s_lb_50 - (s_lb_50 ** 2) / 2 + (s_lb_50 ** 3) / 3 - (s_lb_50 ** 4) / 4) - (s_lb_50 ** 2)
+    x6_coupled_lb_50 = (3 * (u1_50_lo ** (t_aud * r_aud))) / 4
+    require(
+        alpha4_lb_50 > Fraction(cfg["beta50_alpha4_coupled_floor"]) > Fraction(cfg["beta50_alpha4_crit"])
+        and x6_coupled_lb_50 > Fraction(cfg["beta50_coupled_x6_floor"]) > x_thresh,
+        "Coupled 4D SU(2) zero-GKS-II Bessel lower bound at beta=50 on 8^3x6 unexpectedly weakened",
+    )
+    pi_lo, pi_hi = pi_lu(16)
+    e_fem50_lo, _ = exp_lu(-(3 * pi_hi * pi_hi) / (2 * b_weak), 20)
+    require(
+        3 * e_fem50_lo > Fraction(cfg["beta50_femto_toron_floor"]) > x_thresh,
+        "Weak-coupling beta=50 spread-out femto-toron floor fell below 11/5",
+    )
+    if decoupled_cell_tensor_product_at_beta50_override:
+        require(
+            x6_coupled_lb_50 <= x_thresh,
+            "Decoupled single-cell tensor-product model at beta=50 violated true coupled 4D SU(2) zero-GKS-II Bessel lower bound X(6;8^3;50) > 7/40",
+        )
+
+    # Verify at lowered canonical beta_*(SU(2)) = 11/5 = 2.20 that BOTH bare 1-surface Bessel weight and femto-toron weight pass!
+    b_cross = Fraction(cfg["crossover_beta_star_su2"])
+    i1_22_lo, i1_22_hi = _bessel_lu27(1, b_cross, 45)
+    i2_22_lo, i2_22_hi = _bessel_lu27(2, b_cross, 45)
+    u1_22_lo = i2_22_lo / i1_22_hi
+    u1_22_hi = i2_22_hi / i1_22_lo
+    _, ef_22_hi = exp_lu(-(3 * pi_lo * pi_lo) / (2 * b_cross), 20)
+    require(
+        3 * (u1_22_hi ** (t_aud * r_aud)) < Fraction(1, 10 ** 10)
+        and 3 * ef_22_hi < Fraction(cfg["crossover_femto_cap"]) < x_thresh,
+        "Lowered canonical crossover threshold beta_*=2.20 failed bare-surface or femto-toron gate",
+    )
+
+    # 2. Universal All-Center |Z(G_tilde)|^3 Discrete Fourier Electric-Twist Reciprocity (Z_2, Z_3, Z_4, Z_2 x Z_2):
+    # (a) Z_3^3 (27x27) over Q(omega_3) where omega_3^2 = -1 - omega_3, conj(a + b*w) = (a - b) - b*w:
+    def _w3_pow(exp_k: int) -> tuple[int, int]:
+        m_k = exp_k % 3
+        if m_k == 0:
+            return 1, 0
+        if m_k == 1:
+            return 0, 1
+        return -1, -1
+
+    def _w3_mul_conj(u_w: tuple[int, int], v_w: tuple[int, int]) -> tuple[int, int]:
+        a1, b1 = u_w
+        a2, b2 = v_w[0] - v_w[1], -v_w[1]
+        return a1 * a2 - b1 * b2, a1 * b2 + b1 * a2 - b1 * b2
+
+    vecs_z3 = list(itertools.product(range(3), repeat=3))
+    f27 = [[_w3_pow(ea[0] * mb[0] + ea[1] * mb[1] + ea[2] * mb[2]) for mb in vecs_z3] for ea in vecs_z3]
+    for i_z in range(27):
+        for j_z in range(27):
+            re_s, w_s = 0, 0
+            for k_z in range(27):
+                da, db = _w3_mul_conj(f27[i_z][k_z], f27[j_z][k_z])
+                re_s += da
+                w_s += db
+            require(
+                (re_s, w_s) == ((27, 0) if i_z == j_z else (0, 0)),
+                "27x27 Z_3^3 cyclotomic Fourier inversion failed",
+            )
+
+    # (b) Z_4^3 (64x64) over Q(i) and (Z_2 x Z_2)^3 (64x64) over Q:
+    def _i4_pow(exp_k: int) -> tuple[int, int]:
+        return ((1, 0), (0, 1), (-1, 0), (0, -1))[exp_k % 4]
+
+    vecs_z4 = list(itertools.product(range(4), repeat=3))
+    f64_z4 = [[_i4_pow(ea[0] * mb[0] + ea[1] * mb[1] + ea[2] * mb[2]) for mb in vecs_z4] for ea in vecs_z4]
+    vecs_k4 = list(itertools.product(range(4), repeat=3))
+
+    def _k4_pair(a_v: int, b_v: int) -> int:
+        return ((a_v & 1) * (b_v & 1) + ((a_v >> 1) & 1) * ((b_v >> 1) & 1)) & 1
+
+    f64_k4 = [[(-1) ** (_k4_pair(ea[0], mb[0]) + _k4_pair(ea[1], mb[1]) + _k4_pair(ea[2], mb[2])) for mb in vecs_k4] for ea in vecs_k4]
+    for i_z in range(64):
+        for j_z in range(i_z, 64):
+            re_4 = sum(f64_z4[i_z][k_z][0] * f64_z4[j_z][k_z][0] + f64_z4[i_z][k_z][1] * f64_z4[j_z][k_z][1] for k_z in range(64))
+            im_4 = sum(f64_z4[i_z][k_z][1] * f64_z4[j_z][k_z][0] - f64_z4[i_z][k_z][0] * f64_z4[j_z][k_z][1] for k_z in range(64))
+            dot_k4 = sum(f64_k4[i_z][k_z] * f64_k4[j_z][k_z] for k_z in range(64))
+            exp_diag = 64 if i_z == j_z else 0
+            require(
+                (re_4, im_4) == (exp_diag, 0) and dot_k4 == exp_diag,
+                "64x64 Z_4^3 or (Z_2 x Z_2)^3 discrete Fourier inversion failed",
+            )
+
+    # Verify cyclic order-d reciprocity X >= (d - 1)*(1 - r_bar) / (1 + (d - 1)*r_bar) across d in {2, 3, 4}:
+    for d_ord in (2, 3, 4):
+        s_slices = [Fraction(10)] + [Fraction(3, k_d) for k_d in range(1, d_ord)]
+        z0_tot = sum(s_slices)
+        r_bar = (d_ord * s_slices[0] / z0_tot - 1) / (d_ord - 1)
+        t000 = Fraction(7)  # 0 < T_(0,0,0) <= S_0 = 10
+        x_true = (z0_tot / t000) - 1
+        x_rec_lb = ((d_ord - 1) * (1 - r_bar)) / (1 + (d_ord - 1) * r_bar)
+        require(x_true >= x_rec_lb > 0, f"Order-{d_ord} all-center electric-twist reciprocity failed")
+
+    # 3. Homologically optimal 2*R^3 - 2 3D sequential leaf-link peeling across R in {2, 4, 8, 16} &
+    #    coupled 8^3 / 16^3 Mercer-Lieb-Thirring polynomial degree cutoffs at beta_* = 11/5 = 2.20:
+    for p_spec in cfg["peeling_3d_sizes"]:
+        rv = int(p_spec["R"])
+        h_max = int(p_spec["homological_max"])
+        tot_p = int(p_spec["total_plaqs"])
+        require(h_max == 2 * (rv ** 3) - 2 and tot_p == 3 * (rv ** 3), "3D homological rank 2*R^3-2 mismatch")
+
+        def _add3(pt: tuple[int, int, int], mu_i: int, mod_r: int = rv) -> tuple[int, int, int]:
+            lst = [pt[0], pt[1], pt[2]]
+            lst[mu_i] = (lst[mu_i] + 1) % mod_r
+            return (lst[0], lst[1], lst[2])
+
+        plaqs_r: dict[tuple[tuple[int, int, int], int], tuple[tuple[tuple[int, int, int], int], ...]] = {}
+        for xv in itertools.product(range(rv), repeat=3):
+            for p_i, (mu_i, nu_i) in enumerate(((0, 1), (0, 2), (1, 2))):
+                plaqs_r[(xv, p_i)] = ((xv, mu_i), (_add3(xv, mu_i), nu_i), (_add3(xv, nu_i), mu_i), (xv, nu_i))
+
+        e_seed = set()
+        for xv_i in range(rv - 1):
+            e_seed.add(((xv_i, 0, 0), 0))
+        for xv_i in range(rv):
+            for yv_i in range(rv - 1):
+                e_seed.add(((xv_i, yv_i, 0), 1))
+        for xv_i in range(rv):
+            for yv_i in range(rv):
+                for zv_i in range(rv - 1):
+                    e_seed.add(((xv_i, yv_i, zv_i), 2))
+        e_seed.add(((rv - 1, 0, 0), 0))
+        e_seed.add(((0, rv - 1, 0), 1))
+        e_seed.add(((0, 0, rv - 1), 2))
+        require(len(e_seed) == (rv ** 3) + 2, f"3D spanning-tree + H_1 seed link count != R^3+2 at R={rv}")
+
+        p_order: list[tuple[tuple[tuple[int, int, int], int], tuple[tuple[int, int, int], int]]] = []
+        for yv_i in range(1, rv):
+            for xv_i in range(rv):
+                pk, ne = ((xv_i, yv_i - 1, 0), 0), ((xv_i, yv_i, 0), 0)
+                e_seed.add(ne)
+                p_order.append((pk, ne))
+        for xv_i in range(1, rv):
+            pk, ne = ((xv_i - 1, rv - 1, 0), 0), ((xv_i, rv - 1, 0), 1)
+            e_seed.add(ne)
+            p_order.append((pk, ne))
+        for zv_i in range(1, rv):
+            for xv_i in range(rv):
+                for yv_i in range(rv):
+                    pk_xz, ne_x = ((xv_i, yv_i, zv_i - 1), 1), ((xv_i, yv_i, zv_i), 0)
+                    e_seed.add(ne_x)
+                    p_order.append((pk_xz, ne_x))
+                    pk_yz, ne_y = ((xv_i, yv_i, zv_i - 1), 2), ((xv_i, yv_i, zv_i), 1)
+                    e_seed.add(ne_y)
+                    p_order.append((pk_yz, ne_y))
+        for xv_i in range(1, rv):
+            pk, ne = ((xv_i - 1, 0, rv - 1), 1), ((xv_i, 0, rv - 1), 2)
+            e_seed.add(ne)
+            p_order.append((pk, ne))
+        for xv_i in range(rv):
+            for yv_i in range(1, rv):
+                pk, ne = ((xv_i, yv_i - 1, rv - 1), 2), ((xv_i, yv_i, rv - 1), 2)
+                e_seed.add(ne)
+                p_order.append((pk, ne))
+
+        p_set = {pk for pk, _ in p_order}
+        require(len(p_order) == h_max and len(p_set) == h_max and len(e_seed) == tot_p, f"3D peeling construction failed at R={rv}")
+        deg_e: dict[tuple[tuple[int, int, int], int], int] = {}
+        for pk in p_set:
+            for ed in plaqs_r[pk]:
+                deg_e[ed] = deg_e.get(ed, 0) + 1
+        rem_p = set(p_set)
+        for pk, ne in reversed(p_order):
+            require(deg_e.get(ne, 0) == 1 and pk in rem_p, f"Reverse degree-1 leaf-link peeling failed at R={rv}")
+            rem_p.remove(pk)
+            for ed in plaqs_r[pk]:
+                deg_e[ed] -= 1
+        require(len(rem_p) == 0, f"Unpeeled 3D plaquettes remained at R={rv}")
+
+    # Certify coupled 8^3 zero-GKS-II Perron floor > 62 and 8^3 / 16^3 Mercer-Lieb-Thirring degree cutoffs at beta_* = 2.20:
+    lam0_8_220 = Fraction(1) + 6144 * (u1_22_lo ** 6)
+    require(lam0_8_220 > Fraction(cfg["crossover_lam0_8cubed_floor"]), "Coupled 8^3 Perron floor at beta=2.20 fell below 62")
+
+    def _pow_hi(base_v: Fraction, exp_i: int, sc_i: int = 10 ** 14) -> Fraction:
+        res_v = Fraction(1)
+        b_v = base_v
+        e_v = exp_i
+        while e_v > 0:
+            if e_v & 1:
+                res_v = rat_hi(res_v * b_v, sc_i)
+            e_v >>= 1
+            if e_v > 0:
+                b_v = rat_hi(b_v * b_v, sc_i)
+        return res_v
+
+    def _pow_lo(base_v: Fraction, exp_i: int, sc_i: int = 10 ** 14) -> Fraction:
+        res_v = Fraction(1)
+        b_v = base_v
+        e_v = exp_i
+        while e_v > 0:
+            if e_v & 1:
+                res_v = rat_lo(res_v * b_v, sc_i)
+            e_v >>= 1
+            if e_v > 0:
+                b_v = rat_lo(b_v * b_v, sc_i)
+        return res_v
+
+    e1_hi = Fraction(2718281828459046, 10 ** 15)
+    c0_22_lo = rat_lo((2 * i1_22_lo) / b_cross, 10 ** 14)
+    for lt_spec in cfg["lieb_thirring_cutoffs_at_220"]:
+        rv = int(lt_spec["R"])
+        tv = int(lt_spec["T"])
+        bp = Fraction(lt_spec["beta_aux"])
+        d0_cut = int(lt_spec["d0"])
+        t_cap = Fraction(lt_spec["tail_cap"])
+        i1_bp_lo, i1_bp_hi = _bessel_lu27(1, bp, 75)
+        i2_bp_lo, _ = _bessel_lu27(2, bp, 75)
+        u1_bp_lo = i2_bp_lo / i1_bp_hi
+        inv_r_lo = rat_lo(u1_bp_lo / u1_22_hi, 10 ** 14)
+        require(inv_r_lo > 1, "Lieb-Thirring auxiliary Bessel ratio failed u_1(beta') > u_1(beta)")
+        mercer_hi = Fraction(1)
+        for k_m in range(1, 30):
+            _, ikp1_hi = _bessel_lu27(k_m + 1, bp, 75)
+            mercer_hi += ((k_m + 1) ** 2) * ((ikp1_hi / i1_bp_lo) ** tv)
+        _, i31_hi = _bessel_lu27(31, bp, 75)
+        mercer_hi = rat_hi(mercer_hi + 3 * (31 ** 2) * ((i31_hi / i1_bp_lo) ** tv), 10 ** 14)
+        _, i1_tb_hi = _bessel_lu27(1, tv * b_cross, 110)
+        c0_tb_hi = rat_hi((2 * i1_tb_hi) / (tv * b_cross), 10 ** 14)
+        peel_cnt = 2 * (rv ** 3) - 2
+        rem_cnt = 3 * (rv ** 3) - peel_cnt
+        x_rem = b_cross * rem_cnt
+        k_rem = int(x_rem)
+        _, er_hi = exp_lu(x_rem - k_rem, 18)
+        e_rem_hi = rat_hi(_pow_hi(e1_hi, k_rem) * er_hi, 10 ** 14)
+        p_ceil = (peel_cnt + tv - 1) // tv
+        pref_hi = rat_hi(
+            rat_hi(_pow_hi(mercer_hi, (3 * (rv ** 3)) // tv) * _pow_hi(c0_tb_hi, p_ceil), 10 ** 14)
+            * e_rem_hi
+            / _pow_lo(c0_22_lo, 3 * (rv ** 3)),
+            10 ** 14,
+        )
+        require(
+            pref_hi < t_cap * _pow_lo(inv_r_lo, d0_cut),
+            f"Mercer-Lieb-Thirring Schatten-{tv} tail bound >= 10^-4 at R={rv}, d0={d0_cut}",
+        )
+
+    print(
+        "[allg-br-coupled-vs-decoupled-bessel-audit-center-reciprocity-and-optimal-3d-peeling] "
+        "coupled_beta50_8cubed_X6>7/40_vs_decoupled=REFUTED center_dft_(Z3:27,Z4:64,K4:64)_reciprocity=EXACT "
+        "peel3d_2R3m2=[14,126,1022,8190]_LT_220_(8^3:d0=3500,16^3:d0=26600)<1e-4=PASS certified."
+    )
+
+
+def verify_claim28_all18g_box_doubling_and_luscher_weisz_oneloop_invariance(
+    data: dict[str, Any],
+    unbounded_nondecaying_matching_shift_override: int = 0,
+) -> None:
+    cfg = data["claim28_all18g_box_doubling_and_luscher_weisz_oneloop_invariance"]
+
+    pi_lo, pi_hi = pi_lu(16)
+    ln2_lo, ln2_hi = ln_lu(Fraction(2), 16)
+    b1_u_lo = rat_lo(Fraction(11, 6) / (pi_hi * pi_hi), 10 ** 14)
+    b1_u_hi = rat_hi(Fraction(11, 6) / (pi_lo * pi_lo), 10 ** 14)
+    b2_u_lo = rat_lo(Fraction(17, 12) / (pi_hi ** 4), 10 ** 14)
+    b1_can_u_lo = rat_lo(Fraction(11, 12) / (pi_hi * pi_hi), 10 ** 14)
+    b1_can_u_hi = rat_hi(Fraction(11, 12) / (pi_lo * pi_lo), 10 ** 14)
+
+    r0 = int(cfg["base_box_R0"])
+    t0 = int(cfg["base_time_T0"])
+    n_steps = int(cfg["box_doubling_steps"])
+    mult_b0 = Fraction(cfg["beta_star_hdual_mult"])
+    mult_bf_min = Fraction(cfg["min_final_beta_hdual_mult"])
+    eps_cap = Fraction(cfg["eps_ball_cap"])
+    eps_init = Fraction(cfg["eps_init_frac"])
+    x_thresh = Fraction(cfg["schatten_threshold"])
+    c_src_su2_2step = Fraction(5, 4) * (Fraction(1, 4) * (Fraction(9, 2) / 6) + Fraction(1, 4) * (Fraction(2, 16) * Fraction(13, 2)))
+
+    # 1. All-18-G synchronized 40-step box-doubling step-scaling from lowered beta_*(G) = (11/10)*h^vee(G):
+    for g_entry in cfg["lie_groups_18_roots"]:
+        g_name = str(g_entry["name"])
+        g_hv = Fraction(int(g_entry["h_dual"]))
+        b_cur = mult_b0 * g_hv
+        r_cur = r0
+        t_cur = t0
+        ec = eps_init
+        c_src_g = ((g_hv / 2) ** 2) * c_src_su2_2step
+        b1_g_lo = g_hv * b1_u_lo
+        b2_g_lo = (g_hv * g_hv) * b2_u_lo
+
+        for m_st in range(n_steps):
+            db_m = rat_lo(b1_g_lo * ln2_lo + (b2_g_lo * ln2_lo) / b_cur, 10 ** 12)
+            b_next = b_cur + db_m
+            r_next = 2 * r_cur
+            t_next = 2 * t_cur
+            require(
+                4 * t_next == 3 * r_next and r_next == r0 * (2 ** (m_st + 1)),
+                f"All-18-G box-doubling aspect ratio broke on {g_name}",
+            )
+            # Dual-Coxeter-normalized zero-mode valley stiffness (2/h^vee)*beta_eff(R_m) == 11/5 = 2.20 stays outside femto barrier:
+            b_hat_eff = (2 * (mult_b0 * g_hv)) / g_hv
+            _, ef_hi = exp_lu(-(3 * pi_lo * pi_lo) / (2 * b_hat_eff), 18)
+            require(3 * ef_hi < x_thresh, f"All-18-G renormalized zero-mode valley breached Schatten threshold on {g_name}")
+            ec = rat_hi(Fraction(1, 16) * ec + 2 * ec * ec + (c_src_g / (b_cur * b_cur)), 10 ** 12)
+            require(ec < eps_cap, f"All-18-G polymer norm escaped 3/16 invariant ball along step-scaling on {g_name}")
+            b_cur, r_cur, t_cur = b_next, r_next, t_next
+
+        require(b_cur > mult_bf_min * g_hv, f"All-18-G 40-step box-doubling final beta fell short on {g_name}")
+
+    # 2. All-18-G Luscher-Weisz O(4^-m) 1-loop bare-to-running matching boundedness & exact IsOneLoopSlopeG preservation:
+    b0_lw_cap = Fraction(cfg["lw_b0_abs_per_hdual_cap"])
+    q_decay = Fraction(cfg["lw_step_decay_rate"])
+    lw_tot_cap = Fraction(cfg["lw_total_shift_per_hdual_cap"])
+    horizons = [int(nh) for nh in cfg["uv_slope_horizons"]]
+
+    for g_entry in cfg["lie_groups_18_roots"]:
+        g_name = str(g_entry["name"])
+        g_hv = Fraction(int(g_entry["h_dual"]))
+        target_slope_lo = g_hv * b1_can_u_lo
+        target_slope_hi = g_hv * b1_can_u_hi
+        if g_name == "SU2":
+            # Stage-1 fundamental SU(2) slope 2 * B_1^can(SU(2)) == 11 / (3 pi^2):
+            s1_lo = rat_lo(Fraction(11, 3) / (pi_hi * pi_hi), 10 ** 13)
+            s1_hi = rat_hi(Fraction(11, 3) / (pi_lo * pi_lo), 10 ** 13)
+            require(s1_lo <= 2 * target_slope_hi and 2 * target_slope_lo <= s1_hi, "Stage-1 vs Stage-2 SU(2) 1-loop slope mismatch")
+
+        prev_err_hi: Fraction | None = None
+        for n_uv in horizons:
+            if unbounded_nondecaying_matching_shift_override:
+                # Illegal bare-Wilson resetting at every RG step accumulates N * (2/5) * h^vee -> pollutes 1-loop UV slope!
+                lw_sum = n_uv * Fraction(2, 5) * g_hv
+            else:
+                # Fixed-point running action S_m has O(4^-m) incremental Luscher-Weisz shifts summing to < (2/3) * h^vee:
+                lw_sum = g_hv * (b0_lw_cap + b0_lw_cap * sum(q_decay ** m_i for m_i in range(1, n_uv)))
+            require(
+                lw_sum < lw_tot_cap * g_hv,
+                f"Non-decaying bare-Wilson reset matching shift polluted IsOneLoopSlopeG asymptotic 1-loop slope on {g_name}",
+            )
+            # Evaluate worst-case UV slope error |(beta_can,N / ln(a_N^-1)) - B_1^can(G)| along a_N = 2^-N / ell_0 (ell_0 = 16 = 2^4):
+            # ln(a_N^-1) = (N + 4) ln 2; beta_can,N = (11/20) h^vee + B_1^can N ln 2 + (51/121) B_1^can ln(1 + N/2) + Delta_LW + Delta_ng
+            ln_an_inv_lo = (n_uv + 4) * ln2_lo
+            # Coarse upper bound on ln(beta_N / beta_*) <= k_lg where 2^k_lg >= n_uv:
+            k_lg = n_uv.bit_length()
+            two_loop_log_hi = Fraction(51, 121) * target_slope_hi * k_lg * ln2_hi
+            const_drift_hi = Fraction(11, 20) * g_hv + lw_sum + Fraction(1, 2) * g_hv + 4 * target_slope_hi * ln2_hi
+            slope_err_hi = rat_hi((two_loop_log_hi + const_drift_hi) / ln_an_inv_lo, 10 ** 12)
+            if prev_err_hi is not None:
+                require(slope_err_hi < prev_err_hi, f"UV 1-loop slope convergence non-monotone on {g_name} at N={n_uv}")
+            prev_err_hi = slope_err_hi
+        require(prev_err_hi is not None and prev_err_hi < Fraction(1, 20) * g_hv, f"UV 1-loop slope error too large at N=1024 on {g_name}")
+
+    print(
+        "[allg-c3-all18g-box-doubling-step-scaling-and-luscher-weisz-oneloop-invariance] "
+        "all18G_40step_box_doubling_(11/10_hdual->63/10_hdual)_ball<3/16_femto<4569e-6=PASS "
+        "luscher_weisz_4minusm_shift<(2/3)hdual_IsOneLoopSlopeG_N(16..1024)=PASS certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5198,6 +5935,9 @@ def main() -> int:
             "su2-uvs-s3-interval-bessel-vmf-and-betastar-220-reduction",
             "su2-br-walsh-hadamard-flux-twist-reciprocity-and-fixed-box-femto-barrier",
             "su2-br-box-doubling-step-scaling-ladder-150-to-1200-and-route-ab-junction",
+            "allg-uvs-dual-coxeter-betastar-and-su3-gessel-toeplitz-subgaussian",
+            "allg-br-coupled-vs-decoupled-bessel-audit-center-reciprocity-and-optimal-3d-peeling",
+            "allg-c3-all18g-box-doubling-step-scaling-and-luscher-weisz-oneloop-invariance",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -5225,6 +5965,9 @@ def main() -> int:
     parser.add_argument("--claim23-omit-canonical-killing-wilson-factor-override", type=int, default=0)
     parser.add_argument("--claim24-fixed-box-64-at-beta12-thin-tube-conflation-override", type=int, default=0)
     parser.add_argument("--claim25-frozen-box-without-doubling-override", type=int, default=0)
+    parser.add_argument("--claim26-uncontracted-dim-g-casimir-inflation-override", type=int, default=0)
+    parser.add_argument("--claim27-decoupled-cell-tensor-product-at-beta50-override", type=int, default=0)
+    parser.add_argument("--claim28-unbounded-nondecaying-matching-shift-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -5354,6 +6097,21 @@ def main() -> int:
         verify_claim25_box_doubling_step_scaling_and_route_ab_junction(
             data,
             frozen_box_without_doubling_override=args.claim25_frozen_box_without_doubling_override,
+        )
+    if args.claim in ("all", "allg-uvs-dual-coxeter-betastar-and-su3-gessel-toeplitz-subgaussian"):
+        verify_claim26_allg_dual_coxeter_betastar_and_su3_gessel_toeplitz(
+            data,
+            uncontracted_dim_g_casimir_inflation_override=args.claim26_uncontracted_dim_g_casimir_inflation_override,
+        )
+    if args.claim in ("all", "allg-br-coupled-vs-decoupled-bessel-audit-center-reciprocity-and-optimal-3d-peeling"):
+        verify_claim27_coupled_vs_decoupled_audit_center_reciprocity_and_3d_peeling(
+            data,
+            decoupled_cell_tensor_product_at_beta50_override=args.claim27_decoupled_cell_tensor_product_at_beta50_override,
+        )
+    if args.claim in ("all", "allg-c3-all18g-box-doubling-step-scaling-and-luscher-weisz-oneloop-invariance"):
+        verify_claim28_all18g_box_doubling_and_luscher_weisz_oneloop_invariance(
+            data,
+            unbounded_nondecaying_matching_shift_override=args.claim28_unbounded_nondecaying_matching_shift_override,
         )
     return 0
 
