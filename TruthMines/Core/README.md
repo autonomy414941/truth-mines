@@ -109,6 +109,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### GameTheory
 
 * [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
+* [CooperativeGames/](GameTheory/CooperativeGames/README.md) — finite cooperative transferable-utility (TU) games: unanimity basis & Möbius inversion, Shapley (1953) and Young (1985) value axiomatizations, Bondareva–Shapley core nonemptiness theorem, Shapley–Ichiishi convex-game characterization, and Edmonds–Shapley core vertex theorem
 * [NashEquilibrium/](GameTheory/NashEquilibrium/README.md) — closed graph theorems and finite products for correspondences, Berge's Maximum Theorem, Kakutani–Fan–Glicksberg fixed-point theorem, Debreu–Glicksberg–Fan theorem, and Nash's equilibrium existence theorem
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
@@ -153,6 +154,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [MonodromyWeightFiltration/](LinearAlgebra/MonodromyWeightFiltration/README.md) — Deligne's monodromy weight filtration theorem (*Weil II*, Prop. 1.6.1 & §§1.6.2–1.6.9): existence/uniqueness, explicit formulas, Lefschetz primitive decomposition, duality and polarized Lefschetz bilinear forms, Jacobson–Morozov and `𝔰𝔩₂` characterization over arbitrary `CharZero` fields, tensor/internal `Hom` compatibility, and sharp characteristic-`2` counterexamples.
 * **Operators, permanents & arcs**: [PauliOperators](LinearAlgebra/PauliOperators.lean), [Unitary](LinearAlgebra/Unitary.lean) (Hilbert–Schmidt, holonomy), [UnitarySpectrum](LinearAlgebra/UnitarySpectrum.lean) (unitary spectral theorem), [Permanent](LinearAlgebra/Permanent.lean), [RegularMatrixDecomposition](LinearAlgebra/RegularMatrixDecomposition.lean), [ArcMatrix](LinearAlgebra/ArcMatrix.lean) (projective Vandermonde)
 
+### Logic
+
+* [GentzenCutElimination/](Logic/GentzenCutElimination/README.md) — Gentzen's cut-elimination theorem (`Hauptsatz`) for first-order classical logic with equality (`G3c=`), purely syntactic consistency, subformula property, Herbrand's theorem (prenex universal and existential forms, with equality), and Gödel–Gentzen cut-free completeness over Mathlib's `FirstOrder.Language`
+
 ### MeasureTheory
 
 * [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block and explicit single-link heat-bath, spin dual, Wilson flow, Dobrushin
@@ -187,6 +192,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) — OS Hilbert completion, reflection-positive semigroups, spectral reconstruction, gap/clustering
 * **Spectral, integral & shift operators**: [BoundedContinuousHilbertSchmidt](OperatorTheory/BoundedContinuousHilbertSchmidt.lean) (Hilbert–Schmidt compactness for bounded continuous kernels), [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
 
+### Order
+
+* [PriestleyStoneDuality/](Order/PriestleyStoneDuality/README.md) — prime-pair / `Bool`-homomorphism bijections and separation, Priestley's representation theorem and categorical Priestley duality (`BddDistLatᵒᵖ ≌ PriestleyCat`), functorial Birkhoff duality (`FinBddDistLatᵒᵖ ≌ FinPartOrd`), and Stone's representation theorem & categorical Stone duality (`BoolAlgᵒᵖ ≌ Profinite`)
+
 ### Probability
 
 * [FreeProbability/](Probability/FreeProbability/README.md) — free cumulants, free independence, and the free central limit theorem (Nica–Speicher)
@@ -212,6 +221,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [LocalHomological/](RingTheory/LocalHomological/README.md) — native local minimal free resolutions over commutative Noetherian local rings
 * **Localization, normality & homological algebra**: [LocalPrincipalIdeal](RingTheory/LocalPrincipalIdeal.lean) (spreading principal ideals from prime localizations), [NormalHeightOne](RingTheory/NormalHeightOne.lean) (intersection of height-one localizations of a normal Noetherian domain), [PeriodicResolution](RingTheory/PeriodicResolution.lean) (2-periodic free resolutions and Tor), [AdditivePolynomial](RingTheory/AdditivePolynomial.lean) *(Apache-2.0)* (additive polynomials in positive characteristic)
 
+### SetTheory
+
+* [PartitionCalculus/](SetTheory/PartitionCalculus/README.md) — Shanin's finite and general cardinal $\Delta$-system lemmas via Fodor's pressing-down lemma, infinite Ramsey theorem and full iterated Erdős–Rado partition theorem $\exp_r(\kappa)^+ \to (\kappa^+)^{r+1}_\kappa$, and Ulam matrices, stationary splitting, $\kappa^+$-saturated ideals, and atomless measure nonexistence
+
 ### Topology
 
 * [BorsukUlam/](Topology/BorsukUlam/README.md) — Freund–Todd combinatorial Tucker's lemma, arbitrary-dimensional and coordinate-free Borsuk–Ulam theorem, Lusternik–Schnirelmann closed/open antipodal cover theorems, and Stone–Tukey Ham Sandwich theorem for Borel measures, Lebesgue volumes, and finite point sets
@@ -232,4 +245,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`Computability`, `Condensed`, `Logic`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`Computability`, `Condensed` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
