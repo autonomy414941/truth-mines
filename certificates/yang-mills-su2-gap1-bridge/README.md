@@ -1217,13 +1217,50 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `H_tilde_{UV,k}(U) >= (3/2528)*I`); and bracketing the exact `1`-loop asymptotic-freedom RG step shift
    `delta_inf = -(11/(3*pi^2))*ln(2) in (-25751181/10^8, -25751180/10^8)`.
 116. **`su2-cell2-cell3-br-psd-trace-cancellation-zero-float-06544-and-ihara-pole`**:
-   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving the universal reflection-positive
-   PSD block-trace cancellation `Tr(T^4)/a^4 >= 1 + 4*beta_1 + 2*beta_1^2 + delta_2^2 = 1 + J^2 + 4*(1 - J)*beta_1 + 6*beta_1^2 >= 1 + J^2`
-   (`J = 2*beta_1 + delta_2 <= 1`), cancelling the entire linear boundary-to-excited coupling `4*beta_1` in `e^{alpha_2} <= (1 + J)^2/(1 + J^2)`
-   without the false operator ordering `T >= <1|T|1>*|1><1|` (refuted on `T = [[1, 1/2], [1/2, 1/3]] > 0` where `det(T - E_{11}) = -1/4 < 0`,
-   `Foil S106-A3a`); delivering the first standalone zero-float, zero-`Decimal` repository certificate of the `L = 2` (`2 x 4^3` vs `4^4`)
-   `192`-plaquette, `2,560`-six-cycle (`11` verified edge-stabilizer orbits, exact independence histogram `80..22572`), `64`-mode Hashimoto-Ihara
-   pair-walk bound, tightening `beta = 0.653` to `alpha_2 < 0.05511` and extending the standalone certified all-sector `0++` mass-gap baseline
-   strictly upward to `beta <= 409/625 = 0.6544` (`alpha_2^{PSD} < 0.05849 < alpha_2^{Rayleigh}`) and `beta <= 1641/2500 = 0.6564` under escalated
-   `0.06392`; and bracketing the exact Hashimoto-Ihara zero-momentum pole `5*r(beta_*) = 1` inside `beta_* in (758/1000, 759/1000) < 77/100`
-   (`Foil S106-A3b`).
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving the arbitrary-dimension
+   reflection-positive Rayleigh-Ritz PSD bound `lambda_0 >= <1|T|1> = a => Tr(T^4) >= a^4 => e^{alpha_2(T)} <= (1 + J)^2` without the
+   false operator ordering `T >= <1|T|1>*|1><1|` (refuted on `T = [[1, 1/2], [1/2, 1/3]] > 0` where `det(T - E_{11}) = -1/4 < 0`,
+   `Foil S106-A3a`), while contrasting rank-`1` excited-block `4*beta_1` cancellation `e^{alpha_2} <= (1 + J)^2/(1 + J^2)` against the
+   exact `3 x 3` rank-`2` counterexample `T_3 = diag(1, 1/2, 1/2)` (`e^{alpha_2(T_3)} = 2 > 9/5 = (1 + J)^2/(1 + J^2)`); delivering the
+   standalone zero-float, zero-`Decimal` repository certificate of the `L = 2` (`2 x 4^3` vs `4^4`) `192`-plaquette, `2,560`-six-cycle
+   (`11` verified edge-stabilizer orbits, exact independence histogram `80..22572`), `64`-mode Hashimoto-Ihara pair-walk bound with
+   optimized Hermite parameters `(t, l) = (8/5, 47/100)`, tightening `beta = 0.653` to `alpha_2 < 0.05584` and extending the standalone
+   arbitrary-rank certified all-sector `0++` mass-gap baseline strictly upward to `beta <= 327/500 = 0.6540` (`alpha_2 < 0.05849`) and
+   `beta <= 6561/10000 = 0.6561` (`alpha_2 < 0.06392`); and bracketing the exact Hashimoto-Ihara zero-momentum pole `5*r(beta_*) = 1`
+   inside `beta_* in (758/1000, 759/1000) < 77/100` (`Foil S106-A3b`).
+117. **`su2-cell3-slb-localized-hole-filling-twist-untwisting-and-sharp-monopole-kkt`**:
+   Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-B` & `(LR)`) computing exact `F_2` coboundary ranks
+   `(rank d_0, rank d_1, rank d_2) = (15, 17, 7)` on the contractible coarse `4`-cube `[0, 1]^4` (`16` vertices, `32` edges, `24` faces,
+   `8` `3`-cubes) to prove `H^2([0, 1]^4; Z_2) = 0` (`dim Z^2 = dim B^2 = 17`) and local `1`-cochain untwisting `tau|_X = d eta_X`
+   mapping `'t Hooft`-twisted flat `V^{flat,-} = (i, j)` from untwisted face holonomy `-I_2` (`Foil S107-A1a` / `Twist-Coons-Stokes`) to
+   `+I_2` with `S^+ == S^- == 0`; certifying the rational `SO(3)` `w_2(dC^3) = 1` `3`-cube monopole witness (`S_{SO(3)} = 4451584/1171875`)
+   and proving the sharp `6`-angle KKT monopole action floor `S_* = (23 - 5*sqrt(5))/6 in (1969943/10^6, 1969944/10^6)` (`> 277/125 = 2.216x`
+   sharper than Jordan's `8/9`, while refuting naive Jensen convexity `S = 2` on `[0, pi/2]^6` via `(23 - 12)^2 = 121 < 125`, `Foil S107-A1b`);
+   and contrasting the nonlocal global-`SL-B` functional `S_tilde = S + (1/2)*S^2/(S + |Lambda|)` (`3/8` local first-variation shift as
+   `|Lambda| -> inf`, `Foil S107-A1c`) against step-`1` cell-disjoint `15`-tree Caccioppoli Hole-Filling contraction
+   `theta_1(8) = 3002/3003 < 1` independent of torus volume and exterior large fields.
+118. **`su2-cell3-sla-prime-wb4-3op-dim6-regulator-c020-and-holonomy-wrapping`**:
+   Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-A'`) proving in exact symbolic polynomial arithmetic over
+   `[-1, 1]^3` on compactly supported non-Abelian `su(2)` fields the Bianchi-Weitzenbock identity
+   `int sum ||D_lambda F_{mu,nu}||^2 == 2*int sum ||D^mu F_{mu,nu}||^2 - 2*int sum <F_{mu,nu}, [F_{nu,rho}, F_{rho,mu}]>`
+   (`3042873801785344/11509459436475`), establishing the complete `3`-operator `W(B_4)` dimension-`6` basis
+   `(O_{EOM}, O_{cubic}, O_{hyp})` with `3 x 3` witness matrix `[[4, 0, 4], [0, 24, 0], [0, 0, 8]]` (`det = 768 != 0`, repairing the
+   `J_nu == 0` and `tr F^3 == 0` Abelian harmonic quadrupole blind spot `O_{6,hyp} = 8 != 0`, `Foil S107-A2a` / `SLA-WB4-Hyp-Dim6`) and
+   exact `16*(1/4)^3 = 1/4` step contraction; constructing the exact `24 x 24` rational `1`-step conditional covariance `P_X` of internal
+   `[0, 1]^4` fine plaquettes on `4^4 -> 2^4` at `kappa = 8` (`rank = 17`, `Tr(P_X) = 254863559/21491400`) and bracketing both the
+   single-step `(1/4)*det(I - c*P_X)^{-3/2} < 1` threshold `c_{crit}^{(4)} in (3/40, 2/25)` (`Foil S107-A2b`: `c = 1/10` fails `1`-step
+   contraction) and the `3`-step `2^{-6}*det(I - c*P_X)^{-3/2} < 1` threshold `c_{crit}^{(64)} in (1/5, 11/50)`; and certifying non-flat
+   Combes-Thomas strip persistence `a_*^{curved} = 2784/1026991547 > 0` across `|U_e - I| <= 1/1051648` alongside exact rational
+   flat-holonomy `49 x 49` `1`-loop determinant wrapping `det H_{49}(0,0,0,pi)/det H_{49}(0,0,0,0) = 1281979248046875/2^{50} > 1` at
+   `S^+ = S_1^{*,+} = 0` (`Foil S107-A2c`), necessitating the `O(1)` local `1`-loop exponent `E_k^sigma(V)`.
+119. **`su2-cell2-cell3-br-shifted-bessel-collar-landau-kolmogorov-and-6cubed-foil`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) applying the zero-Haar-mean shifted
+   `6`-staple `S^3` Bessel + Tomboulis reflection-positive continuation collar (`slope < 439` vs `> 1536`, `> 7/2 = 3.50x` sharper and
+   `> 113/10 = 11.30x` wider under `261/80` escalation) to both `beta = 653/1000` and the new zero-float anchor `beta = 327/500 = 0.6540`
+   (continuously extending `< 0.05849` to `16350011/25000000`); certifying bipartite temporal sign-flip evenness `Z_L(-beta) == Z_L(beta)`
+   and the Landau-Kolmogorov vs shifted-Bessel crossover threshold `alpha_{cross} = S_{sh}^2/(4*M) < 17/100` (`Foil S107-A3a`); and
+   proving the general-`L` arbitrary-rank Rayleigh-Ritz PSD bound `e^{alpha_L(T)} <= (1 + J^{L/2})^2` together with a standalone zero-float
+   `6^3` (`L = 3`, `3 x 6^3` vs `6^4`) `648`-plaquette (`100%` `4`-cycles, `6 x 108` edge-disjoint coloring), `4,860`-six-cycle (`45`
+   pinned in `6` edge-stabilizer orbits `[16, 8, 8, 4, 8, 1]`), integer-Bloch `[-6..6]` certificate (`alpha_3(3/5) < 0.0042`,
+   `alpha_3(161/250 = 0.644) < 0.06252`) contrasted against extensive spatial-volume `2`-copy Hilbert-Schmidt blowup at `beta = 653/1000`
+   (`alpha_3^{HS}(0.653) > 11/100 > 0.06252`, `Foil S107-A3b`).

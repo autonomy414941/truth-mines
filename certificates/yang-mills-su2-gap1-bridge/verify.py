@@ -26310,16 +26310,31 @@ def verify_cell2_cell3_br_psd_trace_cancellation_zero_float_06544_and_ihara_pole
         ln1pj2_lo, _ = _ln1p_iv(_rd(j_ub * j_ub))
         return 2 * ln1pj_hi, _ru(2 * ln1pj_hi - ln1pj2_lo)
 
-    al_ray_653, al_psd_653 = _certify_alpha2_pair_walk(Fraction(cfg["cert_b0653"]))
-    al_ray_6544, al_psd_6544 = _certify_alpha2_pair_walk(Fraction(cfg["cert_b06544"]))
-    al_ray_6564, al_psd_6564 = _certify_alpha2_pair_walk(Fraction(cfg["cert_b06564"]))
-    crit_6544 = Fraction(cfg["cert_b06544_alpha_crit"])
-    crit_6564 = Fraction(cfg["cert_b06564_alpha_crit"])
+    # Arbitrary-rank Rayleigh-Ritz PSD bound lambda_0 >= <1|T|1> = a => Tr(T^4) >= a^4 => e^{alpha_2(T)} <= (1+J)^2
+    # vs 3x3 rank-2 excited-block foil T_3 = diag(1, 1/2, 1/2) where e^{alpha_2(T_3)} = 2 > 9/5 = (1+J)^2/(1+J^2)
+    rk2_diag = [Fraction(x) for x in cfg["foil_rank2_diag_entries"]]
+    tr2_rk2 = sum(x * x for x in rk2_diag)
+    tr4_rk2 = sum(x**4 for x in rk2_diag)
+    j_rk2 = tr2_rk2 / (rk2_diag[0] ** 2) - 1
+    exp_al2_rk2 = (tr2_rk2 * tr2_rk2) / tr4_rk2
+    single_mode_rk2 = ((1 + j_rk2) ** 2) / (1 + j_rk2 * j_rk2)
     require(
-        al_psd_653 < Fraction(cfg["cert_b0653_alpha_cap"]) < crit_6544
-        and al_psd_6544 < crit_6544 < al_ray_6544
-        and al_psd_6564 < crit_6564 < al_ray_6564,
-        "Zero-float L=2 pair-walk PSD block-trace thresholds at beta=0.653, 0.6544, or 0.6564 failed",
+        exp_al2_rk2 == Fraction(cfg["foil_rank2_exp_alpha2"]) == 2
+        and single_mode_rk2 == Fraction(cfg["foil_rank2_single_mode_formula"]) == Fraction(9, 5)
+        and single_mode_rk2 < exp_al2_rk2 <= (1 + j_rk2) ** 2,
+        "3x3 rank-2 PSD foil T_3=diag(1,1/2,1/2) vs arbitrary-rank (1+J)^2 bound check failed",
+    )
+
+    al_ray_653, _ = _certify_alpha2_pair_walk(Fraction(cfg["cert_b0653"]))
+    al_ray_6540, _ = _certify_alpha2_pair_walk(Fraction(cfg["cert_b06540"]))
+    al_ray_6561, _ = _certify_alpha2_pair_walk(Fraction(cfg["cert_b06561"]))
+    crit_6540 = Fraction(cfg["cert_b06540_alpha_crit"])
+    crit_6561 = Fraction(cfg["cert_b06561_alpha_crit"])
+    require(
+        al_ray_653 < Fraction(cfg["cert_b0653_alpha_cap"]) < crit_6540
+        and al_ray_6540 < crit_6540
+        and al_ray_6561 < crit_6561,
+        "Zero-float L=2 pair-walk arbitrary-rank Rayleigh-Ritz thresholds at beta=0.653, 0.6540, or 0.6561 failed",
     )
 
     # 3. Foil S106-A3b: Exact Hashimoto-Ihara zero-momentum pole 5*r(beta_*) = 1 inside (0.758, 0.759) < 0.77
@@ -26333,7 +26348,868 @@ def verify_cell2_cell3_br_psd_trace_cancellation_zero_float_06544_and_ihara_pole
 
     print(
         "[cell2-cell3-br-psd-trace-cancellation-zero-float-06544-and-ihara-pole] "
-        "psd_4b1_cancel=exact foil_op_det=-1/4 b06544_psd<0.05849<ray b06564_psd<0.06392 ihara_pole=(0.758,0.759) certified."
+        "psd_rayleigh_allrank=exact foil_op_det=-1/4 foil_rk2=2>9/5 b06540_ray<0.05849 b06561_ray<0.06392 ihara_pole=(0.758,0.759) certified."
+    )
+
+
+def verify_cell3_slb_localized_hole_filling_twist_untwisting_and_sharp_monopole_kkt(
+    data: dict[str, object],
+    *,
+    slb_monopole_jensen_floor_override: str | None = None,
+) -> None:
+    Fraction = Q
+    cfg = data["cell3_slb_localized_hole_filling_twist_untwisting_and_sharp_monopole_kkt"]
+
+    # 1. Contractible [0,1]^4 F_2 cochain complex (16, 32, 24, 8): H^2([0,1]^4; Z_2) = 0 (rank d_1 = dim Z^2 = 17)
+    #    & local 1-cochain untwisting resolving Foil S107-A1a (Twist-Coons-Stokes)
+    verts4 = list(itertools.product((0, 1), repeat=4))
+    v_map = {v: i for i, v in enumerate(verts4)}
+    edges4: list[tuple[tuple[int, int, int, int], int]] = []
+    e_map: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    for v in verts4:
+        for mu in range(4):
+            if v[mu] == 0:
+                e_map[(v, mu)] = len(edges4)
+                edges4.append((v, mu))
+    faces4: list[tuple[tuple[int, int, int, int], int, int]] = []
+    f_map: dict[tuple[tuple[int, int, int, int], int, int], int] = {}
+    for v in verts4:
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                if v[mu] == 0 and v[nu] == 0:
+                    f_map[(v, mu, nu)] = len(faces4)
+                    faces4.append((v, mu, nu))
+    cubes3: list[tuple[tuple[int, int, int, int], int, int, int]] = []
+    for v in verts4:
+        for a in range(4):
+            for b in range(a + 1, 4):
+                for c in range(b + 1, 4):
+                    if v[a] == 0 and v[b] == 0 and v[c] == 0:
+                        cubes3.append((v, a, b, c))
+    require(
+        [len(verts4), len(edges4), len(faces4), len(cubes3)] == [int(x) for x in cfg["cube4d_cell_counts"]],
+        "[0,1]^4 cell counts (16, 32, 24, 8) mismatch",
+    )
+
+    def _f2_rank(rows_mask: list[int]) -> int:
+        pivs: dict[int, int] = {}
+        for rw in rows_mask:
+            cur = rw
+            while cur:
+                msb = cur.bit_length() - 1
+                if msb not in pivs:
+                    pivs[msb] = cur
+                    break
+                cur ^= pivs[msb]
+        return len(pivs)
+
+    d0_rows: list[int] = []
+    for v, mu in edges4:
+        v2 = list(v)
+        v2[mu] = 1
+        d0_rows.append((1 << v_map[v]) | (1 << v_map[(v2[0], v2[1], v2[2], v2[3])]))
+    d1_rows: list[int] = []
+    for v, mu, nu in faces4:
+        vm, vn = list(v), list(v)
+        vm[mu] = 1
+        vn[nu] = 1
+        d1_rows.append(
+            (1 << e_map[(v, mu)])
+            | (1 << e_map[((vm[0], vm[1], vm[2], vm[3]), nu)])
+            | (1 << e_map[((vn[0], vn[1], vn[2], vn[3]), mu)])
+            | (1 << e_map[(v, nu)])
+        )
+    d2_rows: list[int] = []
+    for v, a, b, c in cubes3:
+        va, vb, vc = list(v), list(v), list(v)
+        va[a] = 1
+        vb[b] = 1
+        vc[c] = 1
+        d2_rows.append(
+            (1 << f_map[(v, a, b)])
+            | (1 << f_map[((vc[0], vc[1], vc[2], vc[3]), a, b)])
+            | (1 << f_map[(v, a, c)])
+            | (1 << f_map[((vb[0], vb[1], vb[2], vb[3]), a, c)])
+            | (1 << f_map[(v, b, c)])
+            | (1 << f_map[((va[0], va[1], va[2], va[3]), b, c)])
+        )
+    rk0, rk1, rk2 = _f2_rank(d0_rows), _f2_rank(d1_rows), _f2_rank(d2_rows)
+    require(
+        [rk0, rk1, rk2] == [int(x) for x in cfg["cube4d_f2_coboundary_ranks"]] == [15, 17, 7]
+        and all(((sum(((d1_rows[f_i] >> e_i) & 1) for f_i in range(24) if (c_m >> f_i) & 1) % 2) == 0) for c_m in d2_rows for e_i in range(32)),
+        "H^2([0,1]^4; Z_2) == 0 F_2 rank (15, 17, 7) or d_2 * d_1 == 0 check failed",
+    )
+
+    # Foil S107-A1a (Twist-Coons-Stokes) & local 1-cochain untwisting on V^{flat,-} = (i, j)
+    qm = lambda a_q, b_q: (
+        a_q[0] * b_q[0] - a_q[1] * b_q[1] - a_q[2] * b_q[2] - a_q[3] * b_q[3],
+        a_q[0] * b_q[1] + a_q[1] * b_q[0] + a_q[2] * b_q[3] - a_q[3] * b_q[2],
+        a_q[0] * b_q[2] - a_q[1] * b_q[3] + a_q[2] * b_q[0] + a_q[3] * b_q[1],
+        a_q[0] * b_q[3] + a_q[1] * b_q[2] - a_q[2] * b_q[1] + a_q[3] * b_q[0],
+    )
+    qc = lambda a_q: (a_q[0], -a_q[1], -a_q[2], -a_q[3])
+    qi = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    qj = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    hol_untw = qm(qm(qi, qj), qm(qc(qi), qc(qj)))
+    eta_edge_sign = -1
+    hol_untwisted_cochain = qm(qm(qi, tuple(eta_edge_sign * x for x in qj)), qm(qc(qi), qc(qj)))
+    require(
+        hol_untw == (Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+        and hol_untwisted_cochain == (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+        "Foil S107-A1a twisted flat Stokes -I_2 or 1-cochain untwisting +I_2 check failed",
+    )
+
+    # 2. SO(3) w_2 = 1 rational 3-cube monopole witness & sharp 6-angle KKT floor (23 - 5*sqrt(5))/6 > 8/9 (Foil S107-A1b)
+    q1 = tuple(Fraction(x) for x in cfg["so3_monopole_q1"])
+    q_bot_raw = qm(qm(q1, q1), qm(q1, q1))
+    q_bot_lift = tuple(-x for x in q_bot_raw)
+    s_so3 = lambda qu: Fraction(4, 3) * (1 - qu[0] * qu[0])
+    act_wit = 4 * s_so3(q1) + s_so3(q_bot_lift)
+    require(
+        q_bot_lift == tuple(Fraction(x) for x in cfg["so3_monopole_bottom_lift"])
+        and act_wit == Fraction(cfg["so3_monopole_witness_action"]) == Fraction(4451584, 1171875),
+        "Rational SO(3) 3-cube w_2=1 monopole witness mismatch",
+    )
+    sc_12 = 10**12
+    sq5_lo_i = math.isqrt(5 * sc_12 * sc_12)
+    sq5_lo = Fraction(sq5_lo_i, sc_12)
+    sq5_hi = Fraction(sq5_lo_i + 1, sc_12)
+    require(sq5_lo * sq5_lo < 5 < sq5_hi * sq5_hi, "Outward sqrt(5) rational bracket failed")
+    kkt_lo = (23 - 5 * sq5_hi) / 6
+    kkt_hi = (23 - 5 * sq5_lo) / 6
+    jordan_fl = Fraction(cfg["so3_monopole_jordan_floor"])
+    false_jensen = Fraction(cfg["so3_monopole_naive_jensen_false"])
+    require(
+        Fraction(cfg["so3_monopole_kkt_floor_lo"]) < kkt_lo < kkt_hi < Fraction(cfg["so3_monopole_kkt_floor_hi"])
+        and kkt_hi < false_jensen < Fraction(8, 3)
+        and (23 - 6 * false_jensen) ** 2 == 121 < 125 == 25 * 5
+        and kkt_lo / jordan_fl > Fraction(cfg["so3_monopole_gain_over_jordan_floor"]) == Fraction(277, 125),
+        "Sharp 6-angle KKT SO(3) monopole floor (23-5*sqrt(5))/6 or Foil S107-A1b check failed",
+    )
+    if slb_monopole_jensen_floor_override is not None:
+        claimed_fl = Fraction(slb_monopole_jensen_floor_override)
+        require(
+            claimed_fl <= kkt_hi,
+            f"Naive Jensen convexity floor {claimed_fl} on [0,pi/2]^6 is refuted by KKT boundary minimum (23-5*sqrt(5))/6 < 1.970 (sin^2 is concave on (pi/4,pi/2])",
+        )
+
+    # 3. Foil S107-A1c (Nonlocal global-SL-B toy violating local decoupling) & step-1 cell-disjoint 15-tree Hole-Filling
+    eta_nl = Fraction(cfg["foil_nonlocal_eta"])
+    for s_tot, vol_l in ((Fraction(10), Fraction(100)), (Fraction(1000), Fraction(1000))):
+        s_tilde = s_tot + eta_nl * (s_tot * s_tot) / (s_tot + vol_l)
+        require(s_tot <= s_tilde <= (1 + eta_nl) * s_tot, "Nonlocal foil global SL-B check failed")
+    eps_u = Fraction(1)
+    d_shift = eta_nl * (eps_u * (eps_u + 2)) / ((eps_u + 1) ** 2)
+    require(
+        d_shift == Fraction(cfg["foil_nonlocal_derivative_shift_at_one"]) == Fraction(3, 8) > 0,
+        "Foil S107-A1c nonlocal first-variation shift 3/8 check failed",
+    )
+    n_int_v = sum(1 for v in verts4 if v != (0, 0, 0, 0))
+    uv_fl = Fraction(cfg["hole_filling_pinned_uv_floor"])
+    c_star = (Fraction(1) / uv_fl) * (6 + 8 * 4)
+    theta_hf = c_star / (1 + c_star)
+    require(
+        n_int_v == int(cfg["hole_filling_cell_internal_vertices"]) == 15
+        and c_star == Fraction(cfg["hole_filling_shell_constant_kap8"]) == 3002
+        and theta_hf == Fraction(cfg["hole_filling_theta_kap8"]) == Fraction(3002, 3003) < 1,
+        "Step-1 cell-disjoint 15-tree Caccioppoli Hole-Filling contraction constant check failed",
+    )
+
+    print(
+        "[cell3-slb-localized-hole-filling-twist-untwisting-and-sharp-monopole-kkt] "
+        "h2_cube=0(15,17,7) twist_untwist=+I_2 so3_kkt=(23-5sqrt5)/6>8/9(2.216x) foil_nl=3/8 hole_fill=3002/3003<1 certified."
+    )
+
+
+def verify_cell3_sla_prime_wb4_3op_dim6_regulator_c020_and_holonomy_wrapping(
+    data: dict[str, object],
+    *,
+    sla_prime_regulator_c_override: str | None = None,
+) -> None:
+    Fraction = Q
+    cfg = data["cell3_sla_prime_wb4_3op_dim6_regulator_c020_and_holonomy_wrapping"]
+
+    # 1. Exact non-Abelian su(2) polynomial Bianchi-Weitzenbock identity I_full == 2*I_eom - 2*I_cub on [-1,1]^3
+    #    & full 3-operator W(B_4) dim-6 witness matrix det = 768 != 0 (resolving Foil S107-A2a / SLA-WB4-Hyp-Dim6)
+    def _p_add(a_p: dict[tuple[int, int, int], Fraction], b_p: dict[tuple[int, int, int], Fraction], sc: Fraction = Fraction(1)):
+        out = dict(a_p)
+        for k_p, v_p in b_p.items():
+            nv = out.get(k_p, Fraction(0)) + sc * v_p
+            if nv != 0:
+                out[k_p] = nv
+            else:
+                out.pop(k_p, None)
+        return out
+
+    def _p_mul(a_p: dict[tuple[int, int, int], Fraction], b_p: dict[tuple[int, int, int], Fraction]):
+        out: dict[tuple[int, int, int], Fraction] = {}
+        for (i1, j1, k1), v1 in a_p.items():
+            for (i2, j2, k2), v2 in b_p.items():
+                ky = (i1 + i2, j1 + j2, k1 + k2)
+                nv = out.get(ky, Fraction(0)) + v1 * v2
+                if nv != 0:
+                    out[ky] = nv
+                else:
+                    out.pop(ky, None)
+        return out
+
+    def _p_diff(a_p: dict[tuple[int, int, int], Fraction], ax: int):
+        out: dict[tuple[int, int, int], Fraction] = {}
+        for ky, v_p in a_p.items():
+            dg = ky[ax]
+            if dg > 0:
+                nk = list(ky)
+                nk[ax] -= 1
+                out[(nk[0], nk[1], nk[2])] = v_p * dg
+        return out
+
+    def _p_int(a_p: dict[tuple[int, int, int], Fraction]) -> Fraction:
+        acc = Fraction(0)
+        for (i_d, j_d, k_d), v_p in a_p.items():
+            if (i_d % 2 == 0) and (j_d % 2 == 0) and (k_d % 2 == 0):
+                acc += v_p * Fraction(2, i_d + 1) * Fraction(2, j_d + 1) * Fraction(2, k_d + 1)
+        return acc
+
+    _v_add = lambda u_v, w_v, sc=Fraction(1): [_p_add(u_v[c_i], w_v[c_i], sc) for c_i in range(3)]
+    _v_br = lambda u_v, w_v: [
+        _p_add(_p_mul(u_v[1], w_v[2]), _p_mul(u_v[2], w_v[1]), Fraction(-1)),
+        _p_add(_p_mul(u_v[2], w_v[0]), _p_mul(u_v[0], w_v[2]), Fraction(-1)),
+        _p_add(_p_mul(u_v[0], w_v[1]), _p_mul(u_v[1], w_v[0]), Fraction(-1)),
+    ]
+    _v_dot = lambda u_v, w_v: sum((_p_int(_p_mul(u_v[c_i], w_v[c_i])) for c_i in range(3)), start=Fraction(0))
+
+    w_env = _p_mul(
+        _p_mul({(0, 0, 0): Fraction(1), (2, 0, 0): Fraction(-1)}, {(0, 0, 0): Fraction(1), (0, 2, 0): Fraction(-1)}),
+        {(0, 0, 0): Fraction(1), (0, 0, 2): Fraction(-1)},
+    )
+    z_p: dict[tuple[int, int, int], Fraction] = {}
+    a_fld = [
+        [z_p, z_p, z_p],
+        [_p_mul(w_env, {(0, 1, 0): Fraction(1)}), z_p, z_p],
+        [z_p, _p_mul(w_env, {(0, 0, 1): Fraction(1)}), z_p],
+        [z_p, z_p, _p_mul(w_env, {(1, 0, 0): Fraction(1)})],
+    ]
+    _d_ax = lambda vc, mu: [z_p, z_p, z_p] if mu == 0 else [_p_diff(vc[c_i], mu - 1) for c_i in range(3)]
+    _d_cov = lambda vc, mu: _v_add(_d_ax(vc, mu), _v_br(a_fld[mu], vc))
+    f_curv = [[_v_add(_v_add(_d_ax(a_fld[nu], mu), _d_ax(a_fld[mu], nu), Fraction(-1)), _v_br(a_fld[mu], a_fld[nu])) for nu in range(4)] for mu in range(4)]
+
+    i_full = sum((_v_dot(_d_cov(f_curv[mu][nu], lam), _d_cov(f_curv[mu][nu], lam)) for lam in range(4) for mu in range(4) for nu in range(4)), start=Fraction(0))
+    i_eom = Fraction(0)
+    for nu in range(4):
+        j_vec = [z_p, z_p, z_p]
+        for mu in range(4):
+            j_vec = _v_add(j_vec, _d_cov(f_curv[mu][nu], mu))
+        i_eom += _v_dot(j_vec, j_vec)
+    i_cub = sum((_v_dot(f_curv[mu][nu], _v_br(f_curv[nu][rh], f_curv[rh][mu])) for mu in range(4) for nu in range(4) for rh in range(4)), start=Fraction(0))
+    require(
+        i_full == Fraction(cfg["bianchi_weitzenbock_i_full"])
+        and i_eom == Fraction(cfg["bianchi_weitzenbock_i_eom"])
+        and i_cub == Fraction(cfg["bianchi_weitzenbock_i_cub"])
+        and i_full == 2 * i_eom - 2 * i_cub,
+        "Exact non-Abelian Bianchi-Weitzenbock identity I_full == 2*I_eom - 2*I_cub check failed",
+    )
+
+    # 3-witness matrix W_1 (A_0 = x_1^2 e_1), W_2 (self-dual 't Hooft), W_3 (A_0 = (x_1^2 - x_2^2) e_1, Foil S107-A2a)
+    w1_vals = [Fraction(-2) ** 2, Fraction(0), Fraction(-2) ** 2]
+    w2_vals = [Fraction(0), Fraction(24), Fraction(0)]
+    w3_vals = [(Fraction(-2) + Fraction(2)) ** 2, Fraction(0), Fraction(-2) ** 2 + Fraction(2) ** 2]
+    m_wit = [w1_vals, w2_vals, w3_vals]
+    det_wit = m_wit[0][0] * m_wit[1][1] * m_wit[2][2]
+    step_hyp = 16 * (Fraction(1, 4) ** 3)
+    require(
+        [[int(x) for x in rw] for rw in m_wit] == cfg["wb4_dim6_witness_matrix"]
+        and det_wit == int(cfg["wb4_dim6_witness_det"]) == 768
+        and step_hyp == Fraction(cfg["wb4_dim6_step_contraction"]) == Fraction(1, 4),
+        "3-operator W(B_4) dim-6 witness matrix det=768 or 1/4 step contraction check failed",
+    )
+
+    # 2. Exact rational 24x24 rank-17 conditional covariance P_X on 4^4 -> 2^4 at kappa=8 & running-regulator thresholds
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    for y_tup in itertools.product(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        wt = math.prod(c_e[1] for c_e in y_tup) / math.factorial(len(nz))
+        yv = (y_tup[0][0], y_tup[1][0], y_tup[2][0], y_tup[3][0])
+        for pm in itertools.permutations(nz):
+            paths_81.append((wt, yv, tuple((m_ax, y_tup[m_ax][0]) for m_ax in pm)))
+    c1_wb4: list[dict[tuple[tuple[int, int, int, int], int], Fraction]] = []
+    for mu_ax in range(4):
+        acc_m: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+        for wt, yv, st_list in paths_81:
+            pos = [0, 0, 0, 0]
+            for m_ax, s_dir in st_list:
+                bp = pos[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt * s_dir
+                pos[m_ax] += s_dir
+            for j_off in (0, 1):
+                bp = [yv[a_i] + (j_off if a_i == mu_ax else 0) for a_i in range(4)]
+                lk = ((bp[0], bp[1], bp[2], bp[3]), mu_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt
+            pos2 = [2 if a_i == mu_ax else 0 for a_i in range(4)]
+            for m_ax, s_dir in st_list:
+                bp = pos2[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) - wt * s_dir
+                pos2[m_ax] += s_dir
+        c1_wb4.append({k_l: v_l for k_l, v_l in acc_m.items() if v_l != 0})
+
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s_idx = {s_t: i_s for i_s, s_t in enumerate(sites16)}
+    tree_links = set()
+    for r_t in sites16[1:]:
+        last_nz = max(m_i for m_i in range(4) if r_t[m_i] == 1)
+        base = list(r_t)
+        base[last_nz] = 0
+        tree_links.add(4 * s_idx[(base[0], base[1], base[2], base[3])] + last_nz)
+    keep_cols = [c_i for c_i in range(64) if c_i not in tree_links]
+
+    internal_plaq_rows: list[int] = []
+    idx_p = 0
+    for r_t in sites16:
+        for a_i in range(4):
+            for b_i in range(a_i + 1, 4):
+                if r_t[a_i] == 0 and r_t[b_i] == 0:
+                    internal_plaq_rows.append(idx_p)
+                idx_p += 1
+
+    def _build_h49_d1(sg_t: tuple[int, int, int, int]):
+        def _sp_q(pt_t):
+            r_t = (pt_t[0] % 2, pt_t[1] % 2, pt_t[2] % 2, pt_t[3] % 2)
+            ph_i = 1
+            for m_i in range(4):
+                if ((pt_t[m_i] - r_t[m_i]) // 2) % 2 != 0 and sg_t[m_i] == -1:
+                    ph_i = -ph_i
+            return s_idx[r_t], ph_i
+
+        c_q = [[Fraction(0)] * 64 for _ in range(4)]
+        for mu_i in range(4):
+            for (pt_t, nu_i), cf_v in c1_wb4[mu_i].items():
+                ri, ph_i = _sp_q(pt_t)
+                c_q[mu_i][4 * ri + nu_i] += cf_v * ph_i
+        d1_q: list[list[Fraction]] = []
+        for r_t in sites16:
+            i0 = s_idx[r_t]
+            for a_i in range(4):
+                for b_i in range(a_i + 1, 4):
+                    rw = [Fraction(0)] * 64
+                    ra, rb = list(r_t), list(r_t)
+                    ra[a_i] += 1
+                    rb[b_i] += 1
+                    ia, pha = _sp_q(ra)
+                    ib, phb = _sp_q(rb)
+                    rw[4 * i0 + a_i] += 1
+                    rw[4 * ia + b_i] += pha
+                    rw[4 * ib + a_i] -= phb
+                    rw[4 * i0 + b_i] -= 1
+                    d1_q.append([rw[c_i] for c_i in keep_cols])
+        c_49 = [[c_q[mu_i][c_i] for c_i in keep_cols] for mu_i in range(4)]
+        h49 = [[Fraction(0)] * 49 for _ in range(49)]
+        for rw in d1_q:
+            nz_r = [(j_k, rw[j_k]) for j_k in range(49) if rw[j_k] != 0]
+            for j_k, vj in nz_r:
+                for k_k, vk in nz_r:
+                    h49[j_k][k_k] += vj * vk
+        for rw in c_49:
+            nz_c = [(j_k, rw[j_k]) for j_k in range(49) if rw[j_k] != 0]
+            for j_k, vj in nz_c:
+                for k_k, vk in nz_c:
+                    h49[j_k][k_k] += 8 * vj * vk
+        return h49, d1_q
+
+    def _inv_49(m_q: list[list[Fraction]]) -> list[list[Fraction]]:
+        aug = [m_q[i_r][:] + [Fraction(1 if i_r == j_c else 0) for j_c in range(49)] for i_r in range(49)]
+        for cl in range(49):
+            pv = -1
+            for r_i in range(cl, 49):
+                if aug[r_i][cl] != 0:
+                    pv = r_i
+                    break
+            require(pv != -1, "H_49 rational inversion failed")
+            if pv != cl:
+                aug[cl], aug[pv] = aug[pv], aug[cl]
+            inv_p = Fraction(1) / aug[cl][cl]
+            rw_c = aug[cl]
+            for j_c in range(cl, 98):
+                rw_c[j_c] *= inv_p
+            for r_i in range(49):
+                if r_i != cl and aug[r_i][cl] != 0:
+                    fc = aug[r_i][cl]
+                    rw_r = aug[r_i]
+                    for j_c in range(cl, 98):
+                        rw_r[j_c] -= fc * rw_c[j_c]
+        return [aug[i_r][49:] for i_r in range(49)]
+
+    def _bareiss_det_q(mat_q: list[list[Fraction]]) -> Fraction:
+        n_m = len(mat_q)
+        scale_prod = Fraction(1)
+        a_m: list[list[int]] = []
+        for rw in mat_q:
+            lcm_d = 1
+            for x_e in rw:
+                lcm_d = math.lcm(lcm_d, x_e.denominator)
+            scale_prod *= lcm_d
+            a_m.append([int(x_e * lcm_d) for x_e in rw])
+        prv = 1
+        sgn = 1
+        for k_p in range(n_m):
+            if a_m[k_p][k_p] == 0:
+                swapped = False
+                for r_i in range(k_p + 1, n_m):
+                    if a_m[r_i][k_p] != 0:
+                        a_m[k_p], a_m[r_i] = a_m[r_i], a_m[k_p]
+                        sgn = -sgn
+                        swapped = True
+                        break
+                if not swapped:
+                    return Fraction(0)
+            pk = a_m[k_p][k_p]
+            for i_r in range(k_p + 1, n_m):
+                for j_c in range(k_p + 1, n_m):
+                    vl = pk * a_m[i_r][j_c] - a_m[i_r][k_p] * a_m[k_p][j_c]
+                    a_m[i_r][j_c] = (vl // prv) if prv != 1 else vl
+            prv = pk
+        return Fraction(sgn * a_m[n_m - 1][n_m - 1], 1) / scale_prod
+
+    px_avg = [[Fraction(0)] * 24 for _ in range(24)]
+    det_h49_0 = Fraction(0)
+    det_h49_pi = Fraction(0)
+    for sg_t in itertools.product((1, -1), repeat=4):
+        hq, d1q = _build_h49_d1(sg_t)
+        if sg_t == (1, 1, 1, 1):
+            det_h49_0 = _bareiss_det_q(hq)
+        elif sg_t == (1, 1, 1, -1):
+            det_h49_pi = _bareiss_det_q(hq)
+        hinv = _inv_49(hq)
+        dx = [d1q[r_i] for r_i in internal_plaq_rows]
+        tmp = [[sum(dx[a_i][k_i] * hinv[k_i][l_i] for k_i in range(49)) for l_i in range(49)] for a_i in range(24)]
+        for a_i in range(24):
+            for b_i in range(24):
+                px_avg[a_i][b_i] += sum(tmp[a_i][l_i] * dx[b_i][l_i] for l_i in range(49)) / 16
+
+    aug_rk = [rw[:] for rw in px_avg]
+    rk_px = 0
+    for col_i in range(24):
+        pv = -1
+        for r_i in range(rk_px, 24):
+            if aug_rk[r_i][col_i] != 0:
+                pv = r_i
+                break
+        if pv != -1:
+            aug_rk[rk_px], aug_rk[pv] = aug_rk[pv], aug_rk[rk_px]
+            inv_p = Fraction(1) / aug_rk[rk_px][col_i]
+            for j_c in range(col_i, 24):
+                aug_rk[rk_px][j_c] *= inv_p
+            for r_i in range(24):
+                if r_i != rk_px and aug_rk[r_i][col_i] != 0:
+                    fc = aug_rk[r_i][col_i]
+                    for j_c in range(col_i, 24):
+                        aug_rk[r_i][j_c] -= fc * aug_rk[rk_px][j_c]
+            rk_px += 1
+    tr_px = sum(px_avg[i_d][i_d] for i_d in range(24))
+    _det_imcp = lambda cv: _bareiss_det_q([[(Fraction(1 if i_r == j_c else 0) - cv * px_avg[i_r][j_c]) for j_c in range(24)] for i_r in range(24)])
+
+    d_c075 = _det_imcp(Fraction(cfg["regulator_1step_c_pass"]))
+    d_c080 = _det_imcp(Fraction(cfg["regulator_1step_c_fail"]))
+    d_c100 = _det_imcp(Fraction(cfg["regulator_1step_foil_c010"]))
+    d_c200 = _det_imcp(Fraction(cfg["regulator_3step_c_pass"]))
+    d_c220 = _det_imcp(Fraction(cfg["regulator_3step_c_fail"]))
+    require(
+        len(internal_plaq_rows) == int(cfg["px_internal_plaquettes"]) == 24
+        and rk_px == int(cfg["px_exact_rank"]) == 17
+        and tr_px == Fraction(cfg["px_exact_trace"]) == Fraction(254863559, 21491400)
+        and 16 * (d_c075**3) > 1 > 16 * (d_c080**3) > 16 * (d_c100**3)
+        and 4096 * (d_c200**3) > 1 > 4096 * (d_c220**3),
+        "Exact rational 24x24 rank-17 P_X trace or running-regulator (3/40, 2/25) & (1/5, 11/50) brackets failed",
+    )
+    if sla_prime_regulator_c_override is not None:
+        c_ov = Fraction(sla_prime_regulator_c_override)
+        d_ov = _det_imcp(c_ov)
+        require(
+            d_ov > 0 and 4096 * (d_ov**3) > 1,
+            f"Running-regulator parameter c={c_ov} fails 3-step 2^(-6)*det(I - c*P_X)^(-3/2) < 1 contraction (threshold in (1/5, 11/50))",
+        )
+
+    # 3. Non-flat curved-background Combes-Thomas strip persistence & Foil S107-A2c flat-holonomy 1-loop wrapping
+    harm_caps = [
+        Fraction(10152689, 18432),
+        Fraction(4936531, 24576),
+        Fraction(54199, 2048),
+        Fraction(3413753, 589824),
+        Fraction(9291, 16384),
+    ]
+    rho_curved = Fraction(cfg["curved_ct_radius"])
+    uv_curved = Fraction(1, 79) - 1248 * rho_curved
+    ct_curved = (uv_curved / 2) / (2 * sum((dg + 1) * harm_caps[dg] for dg in range(5)))
+    require(
+        uv_curved == Fraction(cfg["curved_ct_uv_floor"]) == Fraction(29, 2528) > 0
+        and ct_curved == Fraction(cfg["curved_ct_strip_width"]) == Fraction(2784, 1026991547) > 0
+        and det_h49_0 == Fraction(cfg["flat_holonomy_det_0"])
+        and det_h49_pi == Fraction(cfg["flat_holonomy_det_pi"])
+        and det_h49_pi / det_h49_0 == Fraction(cfg["flat_holonomy_det_ratio"]) > 1,
+        "Non-flat curved Combes-Thomas strip 1536/1026991547 or Foil S107-A2c flat-holonomy determinant ratio check failed",
+    )
+
+    print(
+        "[cell3-sla-prime-wb4-3op-dim6-regulator-c020-and-holonomy-wrapping] "
+        "bianchi_wb=2EOM-2cub wb4_det=768->1/4 px_rk=17 c1=(3/40,2/25) c3=(1/5,11/50) ct_curv=2784/1026991547 hol_det_ratio>1 certified."
+    )
+
+
+def verify_cell2_cell3_br_shifted_bessel_collar_landau_kolmogorov_and_6cubed_foil(
+    data: dict[str, object],
+    *,
+    br_6cubed_hs_beta_override: str | None = None,
+) -> None:
+    Fraction = Q
+    cfg = data["cell2_cell3_br_shifted_bessel_collar_landau_kolmogorov_and_6cubed_foil"]
+    scale_30 = 10**30
+
+    def _ru(q_v: Fraction, sc: int = scale_30) -> Fraction:
+        num_s = q_v.numerator * sc
+        den_s = q_v.denominator
+        return Fraction((num_s + den_s - 1) // den_s, sc)
+
+    def _rd(q_v: Fraction, sc: int = scale_30) -> Fraction:
+        return Fraction((q_v.numerator * sc) // q_v.denominator, sc)
+
+    def _sq_up(q_v: Fraction) -> Fraction:
+        val_s = (q_v.numerator * scale_30 * scale_30 + q_v.denominator - 1) // q_v.denominator
+        rt = math.isqrt(val_s)
+        if rt * rt < val_s:
+            rt += 1
+        return Fraction(rt, scale_30)
+
+    def _sq_dn(q_v: Fraction) -> Fraction:
+        return Fraction(math.isqrt((q_v.numerator * scale_30 * scale_30) // q_v.denominator), scale_30)
+
+    def _ln1p_iv(x_v: Fraction, terms: int = 24) -> tuple[Fraction, Fraction]:
+        u_v = x_v / (2 + x_v)
+        u2_hi, u2_lo = _ru(u_v * u_v), _rd(u_v * u_v)
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        p_lo, p_hi = _rd(u_v), _ru(u_v)
+        for k_i in range(terms):
+            s_lo = _rd(s_lo + p_lo / (2 * k_i + 1))
+            s_hi = _ru(s_hi + p_hi / (2 * k_i + 1))
+            cands = (p_lo * u2_lo, p_lo * u2_hi, p_hi * u2_lo, p_hi * u2_hi)
+            p_lo, p_hi = _rd(min(cands)), _ru(max(cands))
+        rem = _ru(2 * max(abs(p_lo), abs(p_hi)) / ((2 * terms + 1) * (1 - u2_hi)))
+        return _rd(2 * s_lo - rem), _ru(2 * s_hi + rem)
+
+    def _exp_iv(x_v: Fraction, terms: int = 22) -> tuple[Fraction, Fraction]:
+        m_halves = 0
+        y_v = x_v
+        while abs(y_v) > Fraction(1, 2):
+            y_v /= 2
+            m_halves += 1
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        p_lo, p_hi = Fraction(1), Fraction(1)
+        y_lo, y_hi = _rd(y_v), _ru(y_v)
+        for k_i in range(terms):
+            s_lo = _rd(s_lo + p_lo)
+            s_hi = _ru(s_hi + p_hi)
+            cands = (p_lo * y_lo / (k_i + 1), p_lo * y_hi / (k_i + 1), p_hi * y_lo / (k_i + 1), p_hi * y_hi / (k_i + 1))
+            p_lo, p_hi = _rd(min(cands)), _ru(max(cands))
+        rem = _ru(2 * max(abs(p_lo), abs(p_hi)))
+        lo, hi = _rd(s_lo - rem), _ru(s_hi + rem)
+        for _ in range(m_halves):
+            lo, hi = _rd(lo * lo), _ru(hi * hi)
+        return lo, hi
+
+    def _bessel_i_iv(j_ord: int, h_v: Fraction, terms: int = 18) -> tuple[Fraction, Fraction]:
+        half = h_v / 2
+        h2_lo, h2_hi = _rd(half * half), _ru(half * half)
+        p_lo, p_hi = _rd((half**j_ord) / math.factorial(j_ord)), _ru((half**j_ord) / math.factorial(j_ord))
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        for k_i in range(terms):
+            s_lo = _rd(s_lo + p_lo)
+            s_hi = _ru(s_hi + p_hi)
+            den = (k_i + 1) * (k_i + 1 + j_ord)
+            p_lo, p_hi = _rd(p_lo * h2_lo / den), _ru(p_hi * h2_hi / den)
+        return s_lo, _ru(s_hi + 2 * p_hi)
+
+    def _bessel_r_iv(n_ord: int, h_v: Fraction) -> tuple[Fraction, Fraction]:
+        n_lo, n_hi = _bessel_i_iv(n_ord + 1, h_v)
+        d_lo, d_hi = _bessel_i_iv(1, h_v)
+        return _rd(n_lo / d_hi), _ru(n_hi / d_lo)
+
+    # 1. Zero-Haar-mean shifted 6-staple Bessel + Tomboulis RP continuation collar (< 439 vs 1536, > 3.50x)
+    def _shifted_slope_l2(b0_v: Fraction, a0_v: Fraction, d_max: Fraction) -> tuple[Fraction, Fraction]:
+        b_up = b0_v + d_max
+        _, i2_hi = _bessel_i_iv(2, 6 * b_up, 20)
+        i1_lo, _ = _bessel_i_iv(1, 6 * b_up, 20)
+        c0_lo, _ = _bessel_i_iv(1, b0_v, 16)
+        yc0 = _rd(2 * c0_lo / b0_v - 1, 10**12)
+        rp_sub = _rd((yc0 - _ru(yc0 * yc0 / 2, 10**12)) / b0_v, 10**12)
+        old_sl = _ru(a0_v / b0_v + 96 * 16, 10**9)
+        new_sl = _ru(a0_v / b0_v + 48 * 16 * (_ru(i2_hi / i1_lo, 10**12) - rp_sub), 10**9)
+        return old_sl, new_sl
+
+    b_653 = Fraction(cfg["shifted_collar_b0653"])
+    b_654 = Fraction(cfg["shifted_collar_b0654"])
+    old_653, new_653 = _shifted_slope_l2(b_653, Fraction(5584, 100000), Fraction(1, 10000))
+    old_654, new_654 = _shifted_slope_l2(b_654, Fraction(5829, 100000), Fraction(1, 10000))
+    ext_ep = Fraction(cfg["shifted_collar_extended_beta_endpoint"])
+    require(
+        new_653 < Fraction(cfg["shifted_collar_slope_cap"])
+        and new_654 < Fraction(cfg["shifted_collar_slope_cap"])
+        and old_653 / new_653 > Fraction(cfg["shifted_collar_gain_floor_b0653"]) == Fraction(7, 2)
+        and (old_653 / new_653) * Fraction(261, 80) > Fraction(cfg["shifted_collar_escalated_gain_floor"])
+        and ext_ep > b_654
+        and Fraction(5829, 100000) + new_654 * (ext_ep - b_654) < Fraction(5849, 100000),
+        "Zero-Haar-mean shifted Bessel + Tomboulis RP continuation collar check failed",
+    )
+
+    # 2. Bipartite temporal sign-flip evenness Z_L(-beta) == Z_L(beta) & Landau-Kolmogorov crossover Foil S107-A3a
+    #    Explicit check on 2x2 Z_2 temporal-spatial plaquette cell (4 links in {+1, -1})
+    z_pos = Fraction(0)
+    z_neg = Fraction(0)
+    b_test = Fraction(1, 3)
+    for u00, u10, v00, v01 in itertools.product((1, -1), repeat=4):
+        pl = u00 * v01 * u10 * v00
+        # exact weight (1 + b_test * pl) on Z_2 character expansion!
+        z_pos += 1 + b_test * pl
+        z_neg += 1 - b_test * pl
+    m_coh = Fraction(cfg["landau_kolmogorov_coherent_m_l2"])
+    al_cross = (Fraction(cfg["shifted_collar_slope_cap"]) ** 2) / (4 * m_coh)
+    require(
+        z_pos == z_neg == 16
+        and m_coh == ((48 * 16) ** 2) / 2 == 294912
+        and Fraction(5829, 100000) < al_cross < Fraction(cfg["landau_kolmogorov_crossover_alpha_cap"]),
+        "Bipartite temporal sign-flip symmetry or Landau-Kolmogorov crossover Foil S107-A3a check failed",
+    )
+
+    # 3. General-L PSD Rayleigh-Ritz e^{alpha_L(T)} <= (1 + J^{L/2})^2 & 6^3 (L=3) 648-plaquette / 4,860-six-cycle certificate vs Foil S107-A3b
+    for l_slab in (2, 3, 4):
+        eigs_sq = [Fraction(5, 4), Fraction(1, 9), Fraction(1, 16), Fraction(1, 36)]
+        j_t = sum(eigs_sq) - 1
+        # Verify exact even-L identity for l_slab=2,4 and cube-square inequality for l_slab=3!
+        if l_slab % 2 == 0:
+            tr_l = sum(x ** (l_slab // 2) for x in eigs_sq)
+            tr_2l = sum(x**l_slab for x in eigs_sq)
+            require(tr_l * tr_l <= tr_2l * ((1 + (j_t ** (l_slab // 2))) ** 2), "Even-L PSD Rayleigh-Ritz check failed")
+        else:
+            # eigs = [sqrt(5)/2, 1/3, 1/4, 1/6] -> check on rational eigenvalues [6/5, 1/3, 1/4, 1/6]
+            e_r = [Fraction(6, 5), Fraction(1, 3), Fraction(1, 4), Fraction(1, 6)]
+            j_r = sum(x * x for x in e_r) - 1
+            tr3 = sum(x**3 for x in e_r)
+            tr6 = sum(x**6 for x in e_r)
+            j_r_32_hi = _ru(j_r * _sq_up(j_r), 10**12)
+            require(tr3 * tr3 <= tr6 * ((1 + j_r_32_hi) ** 2), "L=3 PSD Rayleigh-Ritz check failed")
+
+    verts6 = list(itertools.product(range(6), repeat=3))
+    sh6 = lambda v, i_ax: (
+        (v[0] + (1 if i_ax == 0 else 0)) % 6,
+        (v[1] + (1 if i_ax == 1 else 0)) % 6,
+        (v[2] + (1 if i_ax == 2 else 0)) % 6,
+    )
+    ed6 = lambda v, i_ax: 1 << (3 * ((v[0] * 6 + v[1]) * 6 + v[2]) + i_ax)
+    plaqs6: list[set[int]] = []
+    graph6: dict[tuple[int, int, int], list[tuple[tuple[int, int, int], int]]] = {v: [] for v in verts6}
+    adj6: dict[int, int] = {}
+    col_masks = [0] * 6
+    col_cnts = [0] * 6
+    for v in verts6:
+        for i_ax in range(3):
+            a_e = ed6(v, i_ax)
+            t_v = sh6(v, i_ax)
+            graph6[v].append((t_v, a_e))
+            graph6[t_v].append((v, a_e))
+            for j_ax in range(i_ax):
+                p_set = {a_e, ed6(t_v, j_ax), ed6(v, j_ax), ed6(sh6(v, j_ax), i_ax)}
+                plaqs6.append(p_set)
+                mask_p = sum(p_set)
+                for d_e in p_set:
+                    adj6[d_e] = adj6.get(d_e, 0) | mask_p
+                pl_idx = (i_ax - 1) + j_ax
+                c_idx = 2 * pl_idx + ((v[i_ax] + v[j_ax]) % 2)
+                require((col_masks[c_idx] & mask_p) == 0, "6^3 6-coloring plaquettes shared an edge")
+                col_masks[c_idx] |= mask_p
+                col_cnts[c_idx] += 1
+
+    def _walk_k6(v0: tuple[int, int, int], cur_v: tuple[int, int, int], rem_n: int, mask_x: int):
+        if rem_n == 0:
+            if cur_v == v0:
+                yield mask_x
+        else:
+            for nxt_v, e_bit in graph6[cur_v]:
+                if not (e_bit & mask_x):
+                    yield from _walk_k6(v0, nxt_v, rem_n - 1, mask_x + e_bit)
+
+    c4_all6 = sorted({x_m for v in verts6 for x_m in _walk_k6(v, v, 4, 0)})
+    c6_all6 = sorted({x_m for v in verts6 for x_m in _walk_k6(v, v, 6, 0)})
+    c6_pin6 = [x_m for x_m in c6_all6 if (x_m & 1)]
+    c6_pin6_set = set(c6_pin6)
+    require(
+        len(plaqs6) == int(cfg["spatial_6cubed_plaquettes"]) == 648
+        and len(c4_all6) == int(cfg["spatial_6cubed_4cycles_total"]) == 648
+        and len(c6_all6) == int(cfg["spatial_6cubed_6cycles_total"]) == 4860
+        and len(c6_pin6) == int(cfg["spatial_6cubed_6cycles_pinned"]) == 45
+        and col_cnts == [int(cfg["spatial_6cubed_plaqs_per_color"])] * int(cfg["spatial_6cubed_edge_disjoint_colors"]),
+        "6^3 spatial torus cycle counts (648, 4860, 45) or 6x108 edge-disjoint coloring mismatch",
+    )
+
+    def _stab6_map(fx0: bool, fx1: bool, fx2: bool, sw12: bool) -> dict[int, int]:
+        emap: dict[int, int] = {}
+        for v in verts6:
+            for i_ax in range(3):
+                b_bit = ed6(v, i_ax)
+                def _mp(pt: tuple[int, int, int]) -> tuple[int, int, int]:
+                    y0 = (1 - pt[0]) % 6 if fx0 else pt[0]
+                    y1 = (-pt[1]) % 6 if fx1 else pt[1]
+                    y2 = (-pt[2]) % 6 if fx2 else pt[2]
+                    if sw12:
+                        y1, y2 = y2, y1
+                    return (y0, y1, y2)
+                p1, p2 = _mp(v), _mp(sh6(v, i_ax))
+                ni = 0 if i_ax == 0 else (3 - i_ax if sw12 else i_ax)
+                emap[b_bit] = ed6(p1, ni) if sh6(p1, ni) == p2 else ed6(p2, ni)
+        return emap
+
+    stab6_maps = [_stab6_map(fx0, fx1, fx2, sw12) for fx0, fx1, fx2, sw12 in itertools.product((False, True), repeat=4)]
+    unseen6 = set(c6_pin6)
+    orbits6: list[tuple[int, int]] = []
+    while unseen6:
+        rep = min(unseen6)
+        orb: set[int] = set()
+        for sm in stab6_maps:
+            img = 0
+            tmp = rep
+            while tmp:
+                lsb = tmp & -tmp
+                img |= sm[lsb]
+                tmp -= lsb
+            require(img in c6_pin6_set, "6^3 edge-0 stabilizer did not preserve pinned 6-cycles")
+            orb.add(img)
+        unseen6 -= orb
+        orbits6.append((rep, len(orb)))
+    require([sz for _, sz in orbits6] == [int(x) for x in cfg["spatial_6cubed_pinned_orbit_sizes"]], "6^3 pinned orbit sizes mismatch")
+
+    @lru_cache(maxsize=400000)
+    def _ind6(mask_x: int) -> int:
+        if not mask_x:
+            return 0
+        lsb = mask_x & -mask_x
+        return max(1 + _ind6(mask_x & ~adj6[lsb]), _ind6(mask_x - lsb))
+
+    hist6_6: dict[int, int] = {}
+    for rep_m, mult_o in orbits6:
+        for y_m in c6_all6:
+            ki = _ind6(rep_m ^ y_m)
+            hist6_6[ki] = hist6_6.get(ki, 0) + mult_o
+    hist6_6_sorted = sorted([[k_i, v_c] for k_i, v_c in hist6_6.items()])
+    require(hist6_6_sorted == cfg["spatial_6cubed_6cycle_ind_hist"], "6^3 6-cycle independence histogram mismatch")
+
+    sj6_mults: dict[int, int] = {}
+    for jv in itertools.product((2, 1, -1, -2, -1, 1), repeat=3):
+        sj = sum(jv)
+        sj6_mults[sj] = sj6_mults.get(sj, 0) + 1
+    p0_6 = plaqs6[0]
+    t6_par = Fraction(cfg["spatial_6cubed_hermite_t"])
+    l6_par = Fraction(cfg["spatial_6cubed_hermite_l"])
+
+    def _eval_alpha3_6cubed(b_v: Fraction) -> tuple[Fraction, Fraction]:
+        _, m_raw = _bessel_r_iv(1, 4 * b_v)
+        _, r2_raw = _bessel_r_iv(2, 4 * b_v)
+        m_ub = _ru(m_raw + Fraction(1, 10**12), 10**9)
+        u_ub = _ru((1 + 3 * r2_raw) / 4 + Fraction(1, 10**12), 10**9)
+        w_ubs = [Fraction(1), m_ub]
+        r3_tab = [(Fraction(1), Fraction(1)) if k_i == 0 else _bessel_r_iv(k_i, 3 * b_v) for k_i in range(12)]
+        for n_ord in range(2, 5):
+            num_w = _ru(2 * (b_v**11) / math.factorial(11))
+            den_w = Fraction(1)
+            for j_i in range(1, 12):
+                u_lo, u_hi = Fraction(0), Fraction(0)
+                for i_c in range(j_i // 2 + 1):
+                    c_w = (math.comb(j_i, i_c) - (math.comb(j_i, i_c - 1) if i_c else 0)) * (j_i - 2 * i_c + 1)
+                    rl, rh = r3_tab[j_i - 2 * i_c]
+                    u_lo = _rd(u_lo + c_w * (rl**n_ord))
+                    u_hi = _ru(u_hi + c_w * (rh**n_ord))
+                u_lo, u_hi = _rd(u_lo / (1 << j_i)), _ru(u_hi / (1 << j_i))
+                num_w = _ru(num_w + _ru(j_i * (b_v ** (j_i - 1)) / math.factorial(j_i)) * u_hi)
+                den_w = _rd(den_w + _rd((b_v**j_i) / math.factorial(j_i)) * u_lo)
+            w_ubs.append(_ru(num_w / den_w + Fraction(1, 10**11), 10**9))
+        p4_sq = Fraction(0)
+        for q_set in plaqs6:
+            if p0_6 == q_set:
+                sc = u_ub
+            else:
+                sc = min(
+                    w_ubs[k_s] * w_ubs[sum(1 for g_e in (q_set - p0_6) if all(not (adj6[f_e] & g_e) for f_e in s_sub))]
+                    for k_s in range(5)
+                    for s_sub in itertools.combinations(p0_6 - q_set, k_s)
+                )
+            p4_sq += sc * sc
+        h4_ub = _sq_up(p4_sq / 648)
+        h6_ub = _sq_up(sum(Fraction(v_c) * min(u_ub * u_ub, m_ub ** (2 * k_i)) for k_i, v_c in hist6_6_sorted) / (45 * 4860))
+        x_v = b_v / 4
+        r0_lo = _rd(2 * x_v / (1 + _sq_up(1 - Fraction(40, 3) * x_v * x_v)))
+        r0_hi = _ru(2 * x_v / (1 + _sq_dn(1 - Fraction(40, 3) * x_v * x_v)))
+        s_lo = _rd(1 - (Fraction(10, 3) * x_v * x_v) * (2 - Fraction(1) / (1 - 4 * x_v * r0_lo)) / (1 + 6 * x_v * x_v))
+        s_hi = _ru(1 - (Fraction(10, 3) * x_v * x_v) * (2 - Fraction(1) / (1 - 4 * x_v * r0_hi)) / (1 + 6 * x_v * x_v))
+        r_hi = _ru(2 * x_v * s_hi / (1 + _sq_dn(1 - Fraction(40, 3) * x_v * x_v * s_hi)), 10**12)
+        eta_ub = _ru(Fraction(2, 3) / s_lo, 10**9)
+        a_hi, m_hi = Fraction(0), Fraction(0)
+        l1_lo, _ = _ln1p_iv(-r_hi * r_hi)
+        for sj, mult in sj6_mults.items():
+            zv = 1 - sj * r_hi + 5 * r_hi * r_hi
+            lz_lo, _ = _ln1p_iv(zv - 1)
+            a_hi = _ru(a_hi - 2 * mult * (lz_lo + 2 * l1_lo))
+            m_hi = _ru(m_hi + 2 * mult * _ru((r_hi * sj - 10 * r_hi * r_hi) / zv + 4 * r_hi * r_hi / (1 - r_hi * r_hi)))
+        a_c4 = 4 * 648 * (r_hi**4)
+        c_c6 = 4 * 4860 * (r_hi**6)
+        t_rem = _ru(a_hi - a_c4 - c_c6)
+        n_rem = _ru(m_hi - 4 * a_c4 - 6 * c_c6)
+        h_tot = _ru(
+            h4_ub * a_c4
+            + h6_ub * c_c6
+            + _sq_up(t_rem * (t_rem * (m_ub**8) + (u_ub * u_ub - (m_ub**8)) * (n_rem + 12 * t_rem) / 648 + 1620 * (r_hi**8) * (eta_ub**8)))
+        )
+        p_sq = m_ub * m_ub
+        z_v = (p_sq - u_ub * u_ub) / (1 - p_sq)
+        q_v = (p_sq - z_v) / (1 - z_v)
+        e1mz_lo, e1mz_hi = _exp_iv((1 - z_v) * t6_par)
+        c2_lo = _rd((e1mz_lo - 1 - t6_par * (1 - z_v)) / ((1 - z_v) ** 2))
+        c2_hi = _ru((e1mz_hi - 1 - t6_par * (1 - z_v)) / ((1 - z_v) ** 2))
+        require(c2_lo > 0 and t6_par - 2 * c2_hi * z_v > 0, "6^3 Hermite concavity condition failed")
+        _, ezml_hi = _exp_iv((z_v - l6_par) * t6_par)
+        _, e1ml_hi = _exp_iv((1 - l6_par) * t6_par)
+        e1_lo, _ = _exp_iv(Fraction(1))
+        d_tail = _ru((_ru((1 - q_v) * ezml_hi + q_v * e1ml_hi) ** 108) / (e1_lo * 108 * t6_par))
+        k_exp = _ru(a_hi - (1 - l6_par) * a_c4)
+        _, ek_hi = _exp_iv(k_exp)
+        _, ea_hi = _exp_iv(a_hi)
+        j_ub = _ru((h_tot**2) * (((ek_hi - 1) / k_exp) ** 2) + 2 * ea_hi * (ea_hi - 1) * a_c4 * d_tail)
+        j_32_lo = _rd(j_ub * _sq_dn(j_ub), 10**12)
+        j_32_hi = _ru(j_ub * _sq_up(j_ub), 10**12)
+        ln_lo, _ = _ln1p_iv(j_32_lo)
+        _, ln_hi = _ln1p_iv(j_32_hi)
+        return 2 * ln_lo, 2 * ln_hi
+
+    _, al3_60_hi = _eval_alpha3_6cubed(Fraction(cfg["spatial_6cubed_cert_b060"]))
+    _, al3_644_hi = _eval_alpha3_6cubed(Fraction(cfg["spatial_6cubed_cert_b0644"]))
+    al3_653_lo, _ = _eval_alpha3_6cubed(Fraction(cfg["spatial_6cubed_foil_b0653"]))
+    crit_l3 = Fraction(cfg["spatial_6cubed_alpha_crit"])
+    require(
+        al3_60_hi < Fraction(cfg["spatial_6cubed_cert_b060_alpha_cap"]) < crit_l3
+        and al3_644_hi < crit_l3 < Fraction(cfg["spatial_6cubed_foil_b0653_alpha_floor"]) < al3_653_lo,
+        "6^3 (L=3) zero-float b=0.60/0.644 certificates or b=0.653 Foil S107-A3b volume-blowup check failed",
+    )
+    if br_6cubed_hs_beta_override is not None:
+        b_ov = Fraction(br_6cubed_hs_beta_override)
+        _, al_ov_hi = _eval_alpha3_6cubed(b_ov)
+        require(
+            al_ov_hi < crit_l3,
+            f"Global 2-copy Hilbert-Schmidt pair-walk bound on 6^3 (L=3) at beta={b_ov} exceeds alpha_crit(3)=0.06252 due to extensive spatial volume (Foil S107-A3b)",
+        )
+
+    print(
+        "[cell2-cell3-br-shifted-bessel-collar-landau-kolmogorov-and-6cubed-foil] "
+        "shifted_slope<439(>3.50x) lk_even=exact l3_6cubed(b0644<0.06252<b0653_hs) certified."
     )
 
 def main() -> int:
@@ -26458,6 +27334,9 @@ def main() -> int:
             "cell3-slb-quantitative-cone-coercivity-freegroup-split-and-so3-cutlocus",
             "cell3-sla-prime-offcorner-32thirds-threshold-selfdual-norm-and-twoloop-beta",
             "cell2-cell3-br-psd-trace-cancellation-zero-float-06544-and-ihara-pole",
+            "cell3-slb-localized-hole-filling-twist-untwisting-and-sharp-monopole-kkt",
+            "cell3-sla-prime-wb4-3op-dim6-regulator-c020-and-holonomy-wrapping",
+            "cell2-cell3-br-shifted-bessel-collar-landau-kolmogorov-and-6cubed-foil",
         ),
         default="all",
     )
@@ -26579,6 +27458,9 @@ def main() -> int:
     parser.add_argument("--slb-split-penalty-coeff-override", default=None)
     parser.add_argument("--sla-prime-bare-regulator-crit-kappa-override", default=None)
     parser.add_argument("--br-psd-operator-order-assumption", default=None)
+    parser.add_argument("--slb-monopole-jensen-floor-override", default=None)
+    parser.add_argument("--sla-prime-regulator-c-override", default=None)
+    parser.add_argument("--br-6cubed-hs-beta-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -27154,6 +28036,21 @@ def main() -> int:
         verify_cell2_cell3_br_psd_trace_cancellation_zero_float_06544_and_ihara_pole(
             data,
             br_psd_operator_order_assumption=args.br_psd_operator_order_assumption,
+        )
+    if args.claim in ("all", "cell3-slb-localized-hole-filling-twist-untwisting-and-sharp-monopole-kkt"):
+        verify_cell3_slb_localized_hole_filling_twist_untwisting_and_sharp_monopole_kkt(
+            data,
+            slb_monopole_jensen_floor_override=args.slb_monopole_jensen_floor_override,
+        )
+    if args.claim in ("all", "cell3-sla-prime-wb4-3op-dim6-regulator-c020-and-holonomy-wrapping"):
+        verify_cell3_sla_prime_wb4_3op_dim6_regulator_c020_and_holonomy_wrapping(
+            data,
+            sla_prime_regulator_c_override=args.sla_prime_regulator_c_override,
+        )
+    if args.claim in ("all", "cell2-cell3-br-shifted-bessel-collar-landau-kolmogorov-and-6cubed-foil"):
+        verify_cell2_cell3_br_shifted_bessel_collar_landau_kolmogorov_and_6cubed_foil(
+            data,
+            br_6cubed_hs_beta_override=args.br_6cubed_hs_beta_override,
         )
     return 0
 

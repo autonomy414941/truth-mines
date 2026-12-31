@@ -4992,16 +4992,184 @@
         22572
       ]
     ],
-    "hermite_chernoff_t": "17/10",
-    "hermite_chernoff_l": "12/25",
+    "hermite_chernoff_t": "8/5",
+    "hermite_chernoff_l": "47/100",
     "cert_b0653": "653/1000",
-    "cert_b0653_alpha_cap": "5511/100000",
+    "cert_b0653_alpha_cap": "5584/100000",
     "cert_b06544": "409/625",
     "cert_b06544_alpha_crit": "5849/100000",
     "cert_b06564": "1641/2500",
     "cert_b06564_alpha_crit": "6392/100000",
     "ihara_pole_beta_lo": "758/1000",
     "ihara_pole_beta_hi": "759/1000",
-    "external_page_unverified_beta": "77/100"
+    "external_page_unverified_beta": "77/100",
+    "cert_b06540": "327/500",
+    "cert_b06540_alpha_crit": "5849/100000",
+    "cert_b06561": "6561/10000",
+    "cert_b06561_alpha_crit": "6392/100000",
+    "foil_rank2_diag_entries": [
+      "1",
+      "1/2",
+      "1/2"
+    ],
+    "foil_rank2_exp_alpha2": "2",
+    "foil_rank2_single_mode_formula": "9/5"
+  },
+  "cell3_slb_localized_hole_filling_twist_untwisting_and_sharp_monopole_kkt": {
+    "cube4d_cell_counts": [
+      16,
+      32,
+      24,
+      8
+    ],
+    "cube4d_f2_coboundary_ranks": [
+      15,
+      17,
+      7
+    ],
+    "so3_monopole_q1": [
+      "3/5",
+      "4/5",
+      "0",
+      "0"
+    ],
+    "so3_monopole_bottom_lift": [
+      "527/625",
+      "336/625",
+      "0",
+      "0"
+    ],
+    "so3_monopole_witness_action": "4451584/1171875",
+    "so3_monopole_jordan_floor": "8/9",
+    "so3_monopole_kkt_floor_lo": "1969943/1000000",
+    "so3_monopole_kkt_floor_hi": "1969944/1000000",
+    "so3_monopole_naive_jensen_false": "2",
+    "so3_monopole_gain_over_jordan_floor": "277/125",
+    "foil_nonlocal_eta": "1/2",
+    "foil_nonlocal_derivative_shift_at_one": "3/8",
+    "hole_filling_cell_internal_vertices": 15,
+    "hole_filling_pinned_uv_floor": "1/79",
+    "hole_filling_shell_constant_kap8": "3002",
+    "hole_filling_theta_kap8": "3002/3003"
+  },
+  "cell3_sla_prime_wb4_3op_dim6_regulator_c020_and_holonomy_wrapping": {
+    "bianchi_weitzenbock_i_full": "3042873801785344/11509459436475",
+    "bianchi_weitzenbock_i_eom": "67673284329414656/517925674641375",
+    "bianchi_weitzenbock_i_cub": "-46551541809152/30466216155375",
+    "wb4_dim6_witness_matrix": [
+      [
+        4,
+        0,
+        4
+      ],
+      [
+        0,
+        24,
+        0
+      ],
+      [
+        0,
+        0,
+        8
+      ]
+    ],
+    "wb4_dim6_witness_det": 768,
+    "wb4_dim6_step_contraction": "1/4",
+    "px_internal_plaquettes": 24,
+    "px_exact_rank": 17,
+    "px_exact_trace": "254863559/21491400",
+    "regulator_1step_c_pass": "3/40",
+    "regulator_1step_c_fail": "2/25",
+    "regulator_1step_foil_c010": "1/10",
+    "regulator_3step_c_pass": "1/5",
+    "regulator_3step_c_fail": "11/50",
+    "curved_ct_radius": "1/1051648",
+    "curved_ct_uv_floor": "29/2528",
+    "curved_ct_strip_width": "2784/1026991547",
+    "flat_holonomy_det_0": "126908196839865312243955531776",
+    "flat_holonomy_det_pi": "144501010939772928000000000000",
+    "flat_holonomy_det_ratio": "1281979248046875/1125899906842624"
+  },
+  "cell2_cell3_br_shifted_bessel_collar_landau_kolmogorov_and_6cubed_foil": {
+    "shifted_collar_b0653": "653/1000",
+    "shifted_collar_b0654": "327/500",
+    "shifted_collar_slope_cap": "439",
+    "shifted_collar_gain_floor_b0653": "7/2",
+    "shifted_collar_escalated_gain_floor": "113/10",
+    "shifted_collar_extended_beta_endpoint": "16350011/25000000",
+    "landau_kolmogorov_coherent_m_l2": "294912",
+    "landau_kolmogorov_crossover_alpha_cap": "17/100",
+    "spatial_6cubed_plaquettes": 648,
+    "spatial_6cubed_4cycles_total": 648,
+    "spatial_6cubed_6cycles_total": 4860,
+    "spatial_6cubed_6cycles_pinned": 45,
+    "spatial_6cubed_pinned_orbit_sizes": [
+      16,
+      8,
+      8,
+      4,
+      8,
+      1
+    ],
+    "spatial_6cubed_edge_disjoint_colors": 6,
+    "spatial_6cubed_plaqs_per_color": 108,
+    "spatial_6cubed_6cycle_ind_hist": [
+      [
+        0,
+        45
+      ],
+      [
+        1,
+        96
+      ],
+      [
+        2,
+        936
+      ],
+      [
+        3,
+        864
+      ],
+      [
+        4,
+        139308
+      ],
+      [
+        5,
+        61200
+      ],
+      [
+        6,
+        6836
+      ],
+      [
+        7,
+        456
+      ],
+      [
+        8,
+        7320
+      ],
+      [
+        9,
+        1536
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        12,
+        91
+      ]
+    ],
+    "spatial_6cubed_hermite_t": "11/10",
+    "spatial_6cubed_hermite_l": "39/100",
+    "spatial_6cubed_cert_b060": "3/5",
+    "spatial_6cubed_cert_b060_alpha_cap": "42/10000",
+    "spatial_6cubed_cert_b0644": "161/250",
+    "spatial_6cubed_alpha_crit": "6252/100000",
+    "spatial_6cubed_foil_b0653": "653/1000",
+    "spatial_6cubed_foil_b0653_alpha_floor": "11/100"
   }
 }
