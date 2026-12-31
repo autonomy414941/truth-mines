@@ -102,8 +102,8 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
       · simp [z₀,e]
       · refine Fin.cases ?_ (fun j=>?_) b
         · rw [show (0:I4).succ=(1:I) by decide]
-          simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,z₀,embed4_succ_coord,proj4]
-          rw [show (0:I4).succ=(1:I) by decide,radialScale_radial]
+          change radialScale 0 z 1+z 1*e 1 1=z 1
+          rw [radialScale_radial]
           simp [e]
         · change radialScale 0 z j.succ.succ+z 1 • e 1 j.succ.succ=z j.succ.succ
           rw [radialScale_other 0 _ (by fin_cases j <;> decide)]
@@ -122,12 +122,11 @@ theorem exists_crossChart_tube {Ω:ℝ} (hP:P.Periodic Ω) (hQ:Q.Periodic Ω)
         rw [←congrFun (HorizonShell4.vTranslationFlow_eq_add (z 0)) (F w)]
         unfold F
         rw [←c.helicalChartMap_time_cross d,congrFun (HorizonShell4.vTranslationFlow_eq_add (z 0)) w]
-        change c.helicalChartMap d Ω 0 z=c.helicalChartMap d Ω 0 (w+z 0 • e 0)
         rw [show w+z 0 • e 0=z from htime z]
       rw [he]
       exact (Q.W_time hQ _ _).mp h2
     · exact htime z ▸ (P.W_time hP w (z 0)).mp h3
-  exact ⟨U,hU,hKU,R,hR,(min_le_right _ _).trans (min_le_left _ _),
+  refine ⟨U,hU,hKU,R,hR,(min_le_right _ _).trans (min_le_left _ _),
     (min_le_right _ _).trans (min_le_right _ _),fun z hz=>(hfinal z hz).2,
     fun z hz=>(hfinal z hz).1.1,fun z hz=>(hfinal z hz).1.2,?_⟩
   intro z v

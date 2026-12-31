@@ -28,10 +28,18 @@ lemma affineFromLog_decompose (Γ:E4→ℝ) (sgn:ℝ) (z:E):
     (p.chart i).chartAffineFromLog Γ sgn z=
       A.logBase z+(sgn*z 0) • e 0+
         (sgn*(p.chart i).chartCalibration Γ (A.logBase z)*Real.exp (-z 1)) • e 1:=by
-  unfold chartAffineFromLog
-  rw [A.calibration_base]
-  conv_lhs => congr 1; congr 1; rw [←A.logBase_reconstruct z]
-  module
+  have hb:=A.logBase_coord_zero z
+  funext a
+  refine Fin.cases ?_ (fun b=>?_) a
+  · simp [hb.1,e]
+  · refine Fin.cases ?_ (fun j=>?_) b
+    · rw [show (0:I4).succ=(1:I) by decide,(p.chart i).chartAffineFromLog_radial,A.calibration_base]
+      simp [hb.2,e]
+    · rw [(p.chart i).chartAffineFromLog_angular Γ sgn _ (by fin_cases j <;> decide) (by fin_cases j <;> decide)]
+      have he:=congrFun (A.angularProjection_base z) j
+      change A.logBase z j.succ.succ=z j.succ.succ at he
+      simp [he,e,show j.succ.succ≠(0:I) by fin_cases j <;> decide,
+        show j.succ.succ≠(1:I) by fin_cases j <;> decide]
 
 theorem overlapRegion_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):

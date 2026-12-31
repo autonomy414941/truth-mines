@@ -42,7 +42,8 @@ lemma basePoint_horizon (i:Fin p.n) {q:E4} (hq:q∈p.supportSection i):
     (p.chart i).horizonSectionPoint (embed4 0 ((p.chart i).coord q))=q:=by
   have hr:((p.chart i).coord q) 0=0:=p.baseCoordinates_radial_zero i ⟨q,hq,rfl⟩
   have he:radialScale 0 (embed4 0 ((p.chart i).coord q))=embed4 0 ((p.chart i).coord q):=by
-    simp [radialScale,hr]
+    have hz:(embed4 0 ((p.chart i).coord q)) 1=0:=hr
+    simp [radialScale,hz]
   rw [horizonSectionPoint,he,proj4_embed4,(p.chart i).coord.left_inv (p.supportSection_in_source i hq)]
 
 lemma commonBase_overlap (i j:Fin p.n) (Ω:ℝ):
@@ -61,7 +62,7 @@ lemma basePoint_chartMap (i j:Fin p.n) (Ω:ℝ) {q:E4}
     (hq:q∈p.supportSection i∩p.supportSection j):
     (p.chart i).helicalChartMap (p.chart j) Ω 0 (embed4 0 ((p.chart i).coord q))=
       embed4 0 ((p.chart j).coord q):=by
-  simp only [helicalChartMap,embed4_zero_coord,zero_add,helicalSpatial,zero_mul,proj4_embed4,
+  simp only [helicalChartMap,embed4_zero_coord,zero_add,zero_mul,proj4_embed4,
     (p.chart i).coord.left_inv (p.supportSection_in_source i hq.1),S.rot_zero q hq.1.1.1]
 
 lemma commonBase_chartMap (i j:Fin p.n) (Ω:ℝ):
@@ -108,12 +109,12 @@ lemma blockMap_base {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   refine Fin.cases ?_ (fun b' =>?_) a
   · simp [helicalBlockMap,h0.1,e]
   · refine Fin.cases ?_ (fun j'=>?_) b'
-    · change (Fin.cases (z 1) (c.helicalAngularMap d Ω 0 (angularProjectionCLM z))) 0=_
-      simp [helicalBlockMap,h0.2,e]
+    · change z 1=(b 1+z 0*e 0 1)+z 1*e 1 1
+      simp [h0.2,e]
     · change c.helicalAngularMap d Ω 0 (angularProjectionCLM z) j'=_
       rw [←hangle]
-      simp [helicalBlockMap,e,show (angularIndex j')≠(0:I) by fin_cases j' <;> decide,
-        show (angularIndex j')≠(1:I) by fin_cases j' <;> decide]
+      simp [helicalBlockMap,e,show j'.succ.succ≠(1:I) by fin_cases j' <;> decide]
+      rfl
 
 lemma logBase_reconstruct_coordinates {b:E} (hb:b∈p.baseSpacetime i) (v t:ℝ):
     A.logBase (b+v • e 0+t • e 1)=b:=by
@@ -138,6 +139,7 @@ lemma logOverlap_base {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   exact B.logBase_reconstruct_coordinates
     (p.commonBase_sub j i (p.commonBase_chartMap i j Ω hb)) _ _
 
+include B in
 lemma logOverlap_calibration {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z:E}
     (hb:A.logBase z∈p.commonBase i j) (γ:E4→ℝ):
@@ -149,6 +151,7 @@ lemma logOverlap_calibration {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   unfold chartCalibration
   rw [p.basePoint_horizon i hq.1,p.basePoint_horizon j hq.2]
 
+include B in
 theorem logOverlap_affine {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z:E}
     (hb:A.logBase z∈p.commonBase i j) (sgn:ℝ)

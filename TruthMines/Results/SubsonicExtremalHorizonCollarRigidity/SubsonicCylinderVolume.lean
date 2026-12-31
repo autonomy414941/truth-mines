@@ -34,8 +34,8 @@ lemma embed4Equiv_apply (x:ℝ×E4):embed4Equiv x=embed4 x.1 x.2:=by
   refine Fin.cases ?_ (fun b=>?_) a
   · simp [embed4Equiv,embed4]
   · change _=x.2 b
-    change (0:I).insertNth x.1 x.2 b.succ=x.2 b
-    exact Fin.insertNth_apply_succAbove (0:I) x.1 x.2 b
+    change Fin.insertNth (α:=fun _:I=>ℝ) (0:I) x.1 x.2 b.succ=x.2 b
+    exact Fin.insertNth_apply_succAbove (α:=fun _:I=>ℝ) (0:I) x.1 x.2 b
 
 lemma embed4Equiv_preserving:MeasurePreserving embed4Equiv (volume:Measure (ℝ×E4)) (volume:Measure E):=
   (volume_preserving_piFinSuccAbove (fun _:I=>ℝ) 0).symm _
