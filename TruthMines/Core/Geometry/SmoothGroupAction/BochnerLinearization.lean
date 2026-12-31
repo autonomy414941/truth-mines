@@ -172,7 +172,9 @@ theorem bochner_linearization (p : M) (hfix : ∀ g : G, g • p = p) :
     have hxu : c x ∈ U := hxs.2.2
     have hgs : g • x ∈ e₀.source := (hsource g hx).1
     change ψ (c (g • x)) = fixedPointDerivative (E:=E) p g (ψ (c x))
-    rw [hψeq _ hgs.2.1,hψeq _ hxs.2.1]
+    have hgψ : c (g • x) ∈ ψ.source := hgs.2.1
+    have hxψ : c x ∈ ψ.source := hxs.2.1
+    rw [hψeq _ hgψ,hψeq _ hxψ]
     have he := averagedChart_equivariant (F:=F) μ p hfix g hxu
     rw [chartAction,c.left_inv hxs.1] at he
     exact he
