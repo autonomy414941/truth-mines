@@ -3,23 +3,27 @@ module
 
 public import TruthMines.Results.BlackRingRigidity.RingReducedCurvature
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! Reduced connection coefficient polynomials, obtained by exact
-symbolic elimination of the squared spin coefficient. Every equality
-to the native connection must be proved by Lean rational identities.
-The two finite tables are symmetric in the lower indices. -/
+/-! The two-component reduced connection formula is written once over
+a type equipped with arithmetic operations. The same table is interpreted
+in the rational-expression derivative syntax and in the real field.
+-/
 
 @[expose] public noncomputable section
-open Set Matrix
 namespace TruthMines.Results.BlackRingRigidity.RingModel
 open RationalExpr ReducedExpr
+
+@[simp] theorem RationalExpr.value_const (a : ℝ) (x : E) :
+    (const a).value x=a := rfl
+@[simp] theorem RationalExpr.value_coord (i : I) (x : E) :
+    (coord i).value x=x i := rfl
 
 def rPow (p : RationalExpr) : ℕ → RationalExpr
   | 0 => 1
   | n+1 => p*rPow p n
+
+instance : Pow RationalExpr ℕ := ⟨rPow⟩
 
 @[simp] theorem rPow_value (p : RationalExpr) (n : ℕ) (x : E) :
     (rPow p n).value x=(p.value x)^n := by
@@ -27,36 +31,100 @@ def rPow (p : RationalExpr) : ℕ → RationalExpr
   | zero => rfl
   | succ n ih => simp [rPow,ih,pow_succ,mul_comm]
 
+@[simp] theorem expr_pow_value (p : RationalExpr) (n : ℕ) (x : E) :
+    (p^n).value x=(p.value x)^n := rPow_value p n x
+
 @[simp] theorem rPow_defined (p : RationalExpr) (n : ℕ) {x : E} (h : p.defined x) :
     (rPow p n).defined x := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨h,ih⟩
 
-def gammaSimple (ν : ℝ) : I → I → I → ReducedExpr
-  | 0, 0, 1 | 0, 1, 0 => pure ((-(const ν)) / ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))))
-  | 0, 0, 2 | 0, 2, 0 => pure (((const ν) * (((((-(rPow (const ν) 3)) * (rPow (coord 1) 2)) + (((((const 2) * (rPow (const ν) 3)) * (coord 1)) * (coord 2)) + (-((rPow (const ν) 3) * (coord 2))))) + (((((const 2) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (coord 2)) + ((-(((const 2) * (rPow (const ν) 2)) * (rPow (coord 1) 2))) + ((rPow (const ν) 2) * (coord 2))))) + (((-(rPow (const ν) 2)) + (((const ν) * (rPow (coord 1) 2)) + ((((const 2) * (const ν)) * (coord 1)) * (coord 2)))) + (((-(((const 4) * (const ν)) * (coord 1))) + ((const ν) * (coord 2))) + ((coord 2) + (-(const 1))))))) / ((((coord 2) + (-(const 1))) * (((const ν) * (coord 2)) + (const 1))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | 0, 1, 4 | 0, 4, 1 => spin (((-((rPow (const ν) 2) + (const 1))) * ((coord 2) + (const 1))) / (((coord 1) + (-(coord 2))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 0, 2, 4 | 0, 4, 2 => spin (((((rPow (const ν) 2) + (const 1)) * ((coord 2) + (const 1))) * ((((((((const 2) * (rPow (const ν) 3)) * (coord 1)) * (coord 2)) + (-((rPow (const ν) 3) * (coord 1)))) + ((-((rPow (const ν) 3) * (coord 2))) + (((const 2) * (rPow (const ν) 2)) * (rPow (coord 1) 3)))) + ((((((const 2) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (coord 2)) + (-(((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 2)))) + (((rPow (const ν) 2) * (coord 1)) + ((rPow (const ν) 2) * (coord 2))))) + ((((-((const 2) * (rPow (const ν) 2))) + (((const 4) * (const ν)) * (rPow (coord 1) 2))) + (((((const 2) * (const ν)) * (coord 1)) * (coord 2)) + (-(((const 7) * (const ν)) * (coord 1))))) + ((((const ν) * (coord 2)) + (coord 1)) + ((coord 2) + (-(const 2))))))) / (((((const 2) * ((coord 1) + (-(coord 2)))) * ((coord 2) + (-(const 1)))) * (((const ν) * (coord 2)) + (const 1))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | 1, 0, 0 => pure ((((((((-(const ν)) * ((const ν) + (-(const 1)))) * ((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * (rPow ((coord 1) + (-(coord 2))) 2)) * (((const ν) * (coord 1)) + (const 1))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 2)) + (const 1)))) / (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 3))
-  | 1, 0, 4 | 1, 4, 0 => spin (((((((((const ν) * ((const ν) + (-(const 1)))) * ((rPow (const ν) 2) + (const 1))) * ((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * (rPow ((coord 1) + (-(coord 2))) 2)) * ((coord 2) + (const 1))) * (((const ν) * (coord 1)) + (const 1))) / (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 3))
-  | 1, 1, 1 => pure ((-((((((const 5) * (rPow (const ν) 3)) * (rPow (coord 1) 3)) + ((-((((const 3) * (rPow (const ν) 3)) * (rPow (coord 1) 2)) * (coord 2))) + (-(((const 3) * (rPow (const ν) 3)) * (coord 1))))) + ((((rPow (const ν) 3) * (coord 2)) + (((const 8) * (rPow (const ν) 2)) * (rPow (coord 1) 4))) + ((-((((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 3)) * (coord 2))) + (-((((const 2) * (rPow (const ν) 2)) * (coord 1)) * (coord 2)))))) + ((((-((const 2) * (rPow (const ν) 2))) + (((const 11) * (const ν)) * (rPow (coord 1) 3))) + ((-((((const 5) * (const ν)) * (rPow (coord 1) 2)) * (coord 2))) + (-(((const 5) * (const ν)) * (coord 1))))) + (((-((const ν) * (coord 2))) + ((const 4) * (rPow (coord 1) 2))) + ((-(((const 2) * (coord 1)) * (coord 2))) + (-(const 2))))))) / ((((((const 2) * ((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * ((coord 1) + (-(coord 2)))) * (((const ν) * (coord 1)) + (const 1))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 1, 1, 2 | 1, 2, 1 => pure ((const 1) / ((coord 1) + (-(coord 2))))
-  | 1, 2, 2 => pure (((((-((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * (((const ν) * (coord 1)) + (const 1))) * (((rPow (const ν) 2) + ((const ν) * (coord 1))) + (((const ν) * (coord 2)) + (const 1)))) / ((((((coord 1) + (-(coord 2))) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 1, 3, 3 => pure (((((-((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * (((const ν) * (coord 1)) + (const 1))) * ((((const ν) * (rPow (coord 1) 3)) + ((-((((const 3) * (const ν)) * (rPow (coord 1) 2)) * (coord 2))) + ((const ν) * (coord 1)))) + (((const ν) * (coord 2)) + ((-(((const 2) * (coord 1)) * (coord 2))) + (const 2))))) / (((const 2) * ((coord 1) + (-(coord 2)))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 1, 4, 4 => pure ((((((-((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * ((coord 2) + (const 1))) * (((const ν) * (coord 1)) + (const 1))) * (((((((rPow (const ν) 6) * (rPow (coord 2) 2)) + (-((rPow (const ν) 6) * (coord 2)))) + (((((const 5) * (rPow (const ν) 5)) * (coord 1)) * (rPow (coord 2) 2)) + ((-((((const 5) * (rPow (const ν) 5)) * (coord 1)) * (coord 2))) + (-((rPow (const ν) 5) * (rPow (coord 2) 3)))))) + (((((const 2) * (rPow (const ν) 5)) * (coord 2)) + ((-(rPow (const ν) 5)) + ((((const 2) * (rPow (const ν) 4)) * (rPow (coord 1) 3)) * (coord 2)))) + ((((const 2) * (rPow (const ν) 4)) * (rPow (coord 1) 3)) + (((((const 2) * (rPow (const ν) 4)) * (rPow (coord 1) 2)) * (rPow (coord 2) 2)) + (-((((const 14) * (rPow (const ν) 4)) * (rPow (coord 1) 2)) * (coord 2))))))) + (((((((const 7) * (rPow (const ν) 4)) * (coord 1)) * (rPow (coord 2) 2)) + ((((const 10) * (rPow (const ν) 4)) * (coord 1)) * (coord 2))) + ((-(((const 5) * (rPow (const ν) 4)) * (coord 1))) + ((-(((const 3) * (rPow (const ν) 4)) * (rPow (coord 2) 3))) + (-(((const 2) * (rPow (const ν) 4)) * (coord 2)))))) + (((rPow (const ν) 4) + ((-((((const 2) * (rPow (const ν) 3)) * (rPow (coord 1) 3)) * (coord 2))) + (((const 6) * (rPow (const ν) 3)) * (rPow (coord 1) 3)))) + ((-((((const 2) * (rPow (const ν) 3)) * (rPow (coord 1) 2)) * (rPow (coord 2) 2))) + ((-((((const 2) * (rPow (const ν) 3)) * (rPow (coord 1) 2)) * (coord 2))) + (-(((const 8) * (rPow (const ν) 3)) * (rPow (coord 1) 2)))))))) + ((((((((const 11) * (rPow (const ν) 3)) * (coord 1)) * (rPow (coord 2) 2)) + (-((((const 4) * (rPow (const ν) 3)) * (coord 1)) * (coord 2)))) + ((((const 5) * (rPow (const ν) 3)) * (coord 1)) + ((-(((const 3) * (rPow (const ν) 3)) * (rPow (coord 2) 3))) + (-(((const 2) * (rPow (const ν) 3)) * (rPow (coord 2) 2)))))) + (((((const 3) * (rPow (const ν) 3)) * (coord 2)) + ((-((const 2) * (rPow (const ν) 3))) + (-((((const 8) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (coord 2))))) + ((((const 8) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) + ((((rPow (const ν) 2) * (coord 1)) * (rPow (coord 2) 2)) + ((((const 4) * (rPow (const ν) 2)) * (coord 1)) * (coord 2)))))) + ((((-(((const 5) * (rPow (const ν) 2)) * (coord 1))) + (-((rPow (const ν) 2) * (rPow (coord 2) 3)))) + (((rPow (const ν) 2) * (rPow (coord 2) 2)) + ((-(((const 2) * (rPow (const ν) 2)) * (coord 2))) + ((const 2) * (rPow (const ν) 2))))) + (((-((((const 5) * (const ν)) * (coord 1)) * (coord 2))) + ((((const 5) * (const ν)) * (coord 1)) + ((const ν) * (coord 2)))) + ((-(const ν)) + ((-(coord 2)) + (const 1)))))))) / ((((const ν) + (-(const 1))) * ((coord 1) + (-(coord 2)))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 3)))
-  | 2, 0, 0 => pure (((((((-(const ν)) * ((const ν) + (-(const 1)))) * (rPow ((coord 1) + (-(coord 2))) 2)) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) / (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2))
-  | 2, 0, 4 | 2, 4, 0 => spin ((((((((const ν) + (-(const 1))) * ((rPow (const ν) 2) + (const 1))) * (rPow ((coord 1) + (-(coord 2))) 2)) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) / ((const 2) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | 2, 1, 1 => pure (((((coord 2) + (-(const 1))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) / (((((coord 1) + (-(const 1))) * ((coord 1) + (const 1))) * ((coord 1) + (-(coord 2)))) * (((const ν) * (coord 1)) + (const 1))))
-  | 2, 1, 2 | 2, 2, 1 => pure ((-(((rPow (const ν) 2) + ((const ν) * (coord 1))) + (((const ν) * (coord 2)) + (const 1)))) / (((coord 1) + (-(coord 2))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 2, 2, 2 => pure ((-((((((const 3) * (const ν)) * (coord 1)) * (rPow (coord 2) 2)) + ((-((const ν) * (coord 1))) + (-(((const 5) * (const ν)) * (rPow (coord 2) 3))))) + (((((const 3) * (const ν)) * (coord 2)) + (((const 2) * (coord 1)) * (coord 2))) + ((-((const 4) * (rPow (coord 2) 2))) + (const 2))))) / (((((const 2) * ((coord 1) + (-(coord 2)))) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))))
-  | 2, 3, 3 => pure ((((((((coord 1) + (-(const 1))) * ((coord 1) + (const 1))) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 1)) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) / (((coord 1) + (-(coord 2))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 2, 4, 4 => pure (((((-((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) * (((((((((const 3) * (rPow (const ν) 4)) * (coord 1)) * (rPow (coord 2) 2)) + (-((rPow (const ν) 4) * (coord 1)))) + ((-((rPow (const ν) 4) * (rPow (coord 2) 3))) + (-((rPow (const ν) 4) * (coord 2))))) + ((((((const 4) * (rPow (const ν) 3)) * (rPow (coord 1) 3)) * (coord 2)) + (((const 4) * (rPow (const ν) 3)) * (rPow (coord 1) 3))) + ((-((((const 12) * (rPow (const ν) 3)) * (rPow (coord 1) 2)) * (coord 2))) + (-(((const 4) * (rPow (const ν) 3)) * (rPow (coord 1) 2)))))) + (((((((const 9) * (rPow (const ν) 3)) * (coord 1)) * (rPow (coord 2) 2)) + ((((const 2) * (rPow (const ν) 3)) * (coord 1)) * (coord 2))) + (((rPow (const ν) 3) * (coord 1)) + (-(((const 3) * (rPow (const ν) 3)) * (rPow (coord 2) 3))))) + ((((rPow (const ν) 3) * (coord 2)) + (-((const 2) * (rPow (const ν) 3)))) + ((-((((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 3)) * (coord 2))) + (((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 3)))))) + (((((-((((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (coord 2))) + (((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 2))) + (((((const 9) * (rPow (const ν) 2)) * (coord 1)) * (rPow (coord 2) 2)) + (-((((const 2) * (rPow (const ν) 2)) * (coord 1)) * (coord 2))))) + (((-(((const 7) * (rPow (const ν) 2)) * (coord 1))) + (-(((const 3) * (rPow (const ν) 2)) * (rPow (coord 2) 3)))) + (((rPow (const ν) 2) * (coord 2)) + ((const 2) * (rPow (const ν) 2))))) + ((((-((((const 8) * (const ν)) * (rPow (coord 1) 2)) * (coord 2))) + ((((const 3) * (const ν)) * (coord 1)) * (rPow (coord 2) 2))) + (((((const 2) * (const ν)) * (coord 1)) * (coord 2)) + (((const 7) * (const ν)) * (coord 1)))) + (((-((const ν) * (rPow (coord 2) 3))) + (-((const ν) * (coord 2)))) + ((-((const 2) * (const ν))) + ((-(((const 2) * (coord 1)) * (coord 2))) + (const 2)))))))) / ((((const 2) * ((const ν) + (-(const 1)))) * ((coord 1) + (-(coord 2)))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | 3, 1, 3 | 3, 3, 1 => pure (((((const ν) * (rPow (coord 1) 3)) + ((-((((const 3) * (const ν)) * (rPow (coord 1) 2)) * (coord 2))) + ((const ν) * (coord 1)))) + (((const ν) * (coord 2)) + ((-(((const 2) * (coord 1)) * (coord 2))) + (const 2)))) / (((((const 2) * ((coord 1) + (-(const 1)))) * ((coord 1) + (const 1))) * ((coord 1) + (-(coord 2)))) * (((const ν) * (coord 1)) + (const 1))))
-  | 3, 2, 3 | 3, 3, 2 => pure ((const 1) / ((coord 1) + (-(coord 2))))
-  | 4, 0, 2 | 4, 2, 0 => spin ((((-(rPow ((const ν) + (-(const 1))) 3)) * ((rPow (const ν) 2) + (const 1))) * (rPow ((coord 1) + (-(coord 2))) 2)) / (((((const 2) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | 4, 1, 4 | 4, 4, 1 => pure ((-(((rPow (const ν) 2) + ((const ν) * (coord 1))) + (((const ν) * (coord 2)) + (const 1)))) / (((coord 1) + (-(coord 2))) * ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1)))))
-  | 4, 2, 4 | 4, 4, 2 => pure ((((((((((const 3) * (rPow (const ν) 5)) * (coord 1)) * (rPow (coord 2) 2)) + (-((rPow (const ν) 5) * (coord 1)))) + ((-((rPow (const ν) 5) * (rPow (coord 2) 3))) + (-((rPow (const ν) 5) * (coord 2))))) + ((((((const 2) * (rPow (const ν) 4)) * (rPow (coord 1) 3)) * (coord 2)) + (((const 2) * (rPow (const ν) 4)) * (rPow (coord 1) 3))) + (((((const 6) * (rPow (const ν) 4)) * (rPow (coord 1) 2)) * (rPow (coord 2) 2)) + (-((((const 6) * (rPow (const ν) 4)) * (rPow (coord 1) 2)) * (coord 2)))))) + ((((-(((const 4) * (rPow (const ν) 4)) * (rPow (coord 1) 2))) + ((((const 6) * (rPow (const ν) 4)) * (coord 1)) * (rPow (coord 2) 2))) + ((-(((const 2) * (rPow (const ν) 4)) * (rPow (coord 2) 3))) + (-(((const 2) * (rPow (const ν) 4)) * (rPow (coord 2) 2))))) + (((-((const 2) * (rPow (const ν) 4))) + ((((const 8) * (rPow (const ν) 3)) * (rPow (coord 1) 3)) * (rPow (coord 2) 2))) + (((((const 4) * (rPow (const ν) 3)) * (coord 1)) * (rPow (coord 2) 2)) + ((-(((const 8) * (rPow (const ν) 3)) * (coord 1))) + (-(((const 4) * (rPow (const ν) 3)) * (coord 2)))))))) + ((((((((const 6) * (rPow (const ν) 2)) * (rPow (coord 1) 3)) * (coord 2)) + (-(((const 2) * (rPow (const ν) 2)) * (rPow (coord 1) 3)))) + (((((const 10) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (rPow (coord 2) 2)) + ((((const 6) * (rPow (const ν) 2)) * (rPow (coord 1) 2)) * (coord 2)))) + (((-(((const 4) * (rPow (const ν) 2)) * (rPow (coord 1) 2))) + (-((((const 6) * (rPow (const ν) 2)) * (coord 1)) * (rPow (coord 2) 2)))) + ((-((((const 10) * (rPow (const ν) 2)) * (coord 1)) * (coord 2))) + (((const 2) * (rPow (const ν) 2)) * (rPow (coord 2) 3))))) + ((((((const 2) * (rPow (const ν) 2)) * (rPow (coord 2) 2)) + (-((const 4) * (rPow (const ν) 2)))) + (((((const 8) * (const ν)) * (rPow (coord 1) 2)) * (coord 2)) + (((const ν) * (coord 1)) * (rPow (coord 2) 2)))) + (((-(((const 7) * (const ν)) * (coord 1))) + ((const ν) * (rPow (coord 2) 3))) + ((-(((const 3) * (const ν)) * (coord 2))) + ((((const 2) * (coord 1)) * (coord 2)) + (-(const 2)))))))) / ((((((const 2) * ((coord 1) + (-(coord 2)))) * ((coord 2) + (-(const 1)))) * ((coord 2) + (const 1))) * (((const ν) * (coord 2)) + (const 1))) * (rPow ((rPow (const ν) 2) + ((((const 2) * (const ν)) * (coord 1)) + (const 1))) 2)))
-  | _,_,_ => 0
+def connectionFormula {A : Type*} [Add A] [Sub A] [Mul A] [Div A]
+    [Neg A] [Pow A ℕ] (k : ℕ → A) (v x y : A) : I → I → I → A × A
+  | 0, 0, 1 | 0, 1, 0 => (((-v) / ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1)))), (k 0))
+  | 0, 0, 2 | 0, 2, 0 => (((v * (((((-(v ^ (3:ℕ))) * (x ^ (2:ℕ))) + (((((k 2) * (v ^ (3:ℕ))) * x) * y) + (-((v ^ (3:ℕ)) * y)))) + (((((k 2) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y) + ((-(((k 2) * (v ^ (2:ℕ))) * (x ^ (2:ℕ)))) + ((v ^ (2:ℕ)) * y)))) + (((-(v ^ (2:ℕ))) + ((v * (x ^ (2:ℕ))) + ((((k 2) * v) * x) * y))) + (((-(((k 4) * v) * x)) + (v * y)) + (y + (-(k 1))))))) / (((y + (-(k 1))) * ((v * y) + (k 1))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))), (k 0))
+  | 0, 1, 4 | 0, 4, 1 => ((k 0), (((-((v ^ (2:ℕ)) + (k 1))) * (y + (k 1))) / ((x + (-y)) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))))
+  | 0, 2, 4 | 0, 4, 2 => ((k 0), (((((v ^ (2:ℕ)) + (k 1)) * (y + (k 1))) * ((((((((k 2) * (v ^ (3:ℕ))) * x) * y) + (-((v ^ (3:ℕ)) * x))) + ((-((v ^ (3:ℕ)) * y)) + (((k 2) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))))) + ((((((k 2) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y) + (-(((k 4) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))))) + (((v ^ (2:ℕ)) * x) + ((v ^ (2:ℕ)) * y)))) + ((((-((k 2) * (v ^ (2:ℕ)))) + (((k 4) * v) * (x ^ (2:ℕ)))) + (((((k 2) * v) * x) * y) + (-(((k 7) * v) * x)))) + (((v * y) + x) + (y + (-(k 2))))))) / (((((k 2) * (x + (-y))) * (y + (-(k 1)))) * ((v * y) + (k 1))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))))
+  | 1, 0, 0 => (((((((((-v) * (v + (-(k 1)))) * (x + (-(k 1)))) * (x + (k 1))) * ((x + (-y)) ^ (2:ℕ))) * ((v * x) + (k 1))) * ((v ^ (2:ℕ)) + ((((k 2) * v) * y) + (k 1)))) / (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (3:ℕ))), (k 0))
+  | 1, 0, 4 | 1, 4, 0 => ((k 0), ((((((((v * (v + (-(k 1)))) * ((v ^ (2:ℕ)) + (k 1))) * (x + (-(k 1)))) * (x + (k 1))) * ((x + (-y)) ^ (2:ℕ))) * (y + (k 1))) * ((v * x) + (k 1))) / (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (3:ℕ))))
+  | 1, 1, 1 => (((-((((((k 5) * (v ^ (3:ℕ))) * (x ^ (3:ℕ))) + ((-((((k 3) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))) * y)) + (-(((k 3) * (v ^ (3:ℕ))) * x)))) + ((((v ^ (3:ℕ)) * y) + (((k 8) * (v ^ (2:ℕ))) * (x ^ (4:ℕ)))) + ((-((((k 4) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))) * y)) + (-((((k 2) * (v ^ (2:ℕ))) * x) * y))))) + ((((-((k 2) * (v ^ (2:ℕ)))) + (((k 11) * v) * (x ^ (3:ℕ)))) + ((-((((k 5) * v) * (x ^ (2:ℕ))) * y)) + (-(((k 5) * v) * x)))) + (((-(v * y)) + ((k 4) * (x ^ (2:ℕ)))) + ((-(((k 2) * x) * y)) + (-(k 2))))))) / ((((((k 2) * (x + (-(k 1)))) * (x + (k 1))) * (x + (-y))) * ((v * x) + (k 1))) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 1, 1, 2 | 1, 2, 1 => (((k 1) / (x + (-y))), (k 0))
+  | 1, 2, 2 => ((((((-(x + (-(k 1)))) * (x + (k 1))) * ((v * x) + (k 1))) * (((v ^ (2:ℕ)) + (v * x)) + ((v * y) + (k 1)))) / (((((x + (-y)) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 1, 3, 3 => ((((((-(x + (-(k 1)))) * (x + (k 1))) * ((v * x) + (k 1))) * (((v * (x ^ (3:ℕ))) + ((-((((k 3) * v) * (x ^ (2:ℕ))) * y)) + (v * x))) + ((v * y) + ((-(((k 2) * x) * y)) + (k 2))))) / (((k 2) * (x + (-y))) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 1, 4, 4 => (((((((-(x + (-(k 1)))) * (x + (k 1))) * (y + (k 1))) * ((v * x) + (k 1))) * (((((((v ^ (6:ℕ)) * (y ^ (2:ℕ))) + (-((v ^ (6:ℕ)) * y))) + (((((k 5) * (v ^ (5:ℕ))) * x) * (y ^ (2:ℕ))) + ((-((((k 5) * (v ^ (5:ℕ))) * x) * y)) + (-((v ^ (5:ℕ)) * (y ^ (3:ℕ))))))) + (((((k 2) * (v ^ (5:ℕ))) * y) + ((-(v ^ (5:ℕ))) + ((((k 2) * (v ^ (4:ℕ))) * (x ^ (3:ℕ))) * y))) + ((((k 2) * (v ^ (4:ℕ))) * (x ^ (3:ℕ))) + (((((k 2) * (v ^ (4:ℕ))) * (x ^ (2:ℕ))) * (y ^ (2:ℕ))) + (-((((k 14) * (v ^ (4:ℕ))) * (x ^ (2:ℕ))) * y)))))) + (((((((k 7) * (v ^ (4:ℕ))) * x) * (y ^ (2:ℕ))) + ((((k 10) * (v ^ (4:ℕ))) * x) * y)) + ((-(((k 5) * (v ^ (4:ℕ))) * x)) + ((-(((k 3) * (v ^ (4:ℕ))) * (y ^ (3:ℕ)))) + (-(((k 2) * (v ^ (4:ℕ))) * y))))) + (((v ^ (4:ℕ)) + ((-((((k 2) * (v ^ (3:ℕ))) * (x ^ (3:ℕ))) * y)) + (((k 6) * (v ^ (3:ℕ))) * (x ^ (3:ℕ))))) + ((-((((k 2) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))) * (y ^ (2:ℕ)))) + ((-((((k 2) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))) * y)) + (-(((k 8) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))))))))) + ((((((((k 11) * (v ^ (3:ℕ))) * x) * (y ^ (2:ℕ))) + (-((((k 4) * (v ^ (3:ℕ))) * x) * y))) + ((((k 5) * (v ^ (3:ℕ))) * x) + ((-(((k 3) * (v ^ (3:ℕ))) * (y ^ (3:ℕ)))) + (-(((k 2) * (v ^ (3:ℕ))) * (y ^ (2:ℕ))))))) + (((((k 3) * (v ^ (3:ℕ))) * y) + ((-((k 2) * (v ^ (3:ℕ)))) + (-((((k 8) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y)))) + ((((k 8) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) + ((((v ^ (2:ℕ)) * x) * (y ^ (2:ℕ))) + ((((k 4) * (v ^ (2:ℕ))) * x) * y))))) + ((((-(((k 5) * (v ^ (2:ℕ))) * x)) + (-((v ^ (2:ℕ)) * (y ^ (3:ℕ))))) + (((v ^ (2:ℕ)) * (y ^ (2:ℕ))) + ((-(((k 2) * (v ^ (2:ℕ))) * y)) + ((k 2) * (v ^ (2:ℕ)))))) + (((-((((k 5) * v) * x) * y)) + ((((k 5) * v) * x) + (v * y))) + ((-v) + ((-y) + (k 1)))))))) / (((v + (-(k 1))) * (x + (-y))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (3:ℕ)))), (k 0))
+  | 2, 0, 0 => ((((((((-v) * (v + (-(k 1)))) * ((x + (-y)) ^ (2:ℕ))) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) / (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ))), (k 0))
+  | 2, 0, 4 | 2, 4, 0 => ((k 0), (((((((v + (-(k 1))) * ((v ^ (2:ℕ)) + (k 1))) * ((x + (-y)) ^ (2:ℕ))) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) / ((k 2) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))))
+  | 2, 1, 1 => (((((y + (-(k 1))) * (y + (k 1))) * ((v * y) + (k 1))) / ((((x + (-(k 1))) * (x + (k 1))) * (x + (-y))) * ((v * x) + (k 1)))), (k 0))
+  | 2, 1, 2 | 2, 2, 1 => (((-(((v ^ (2:ℕ)) + (v * x)) + ((v * y) + (k 1)))) / ((x + (-y)) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 2, 2, 2 => (((-((((((k 3) * v) * x) * (y ^ (2:ℕ))) + ((-(v * x)) + (-(((k 5) * v) * (y ^ (3:ℕ)))))) + (((((k 3) * v) * y) + (((k 2) * x) * y)) + ((-((k 4) * (y ^ (2:ℕ)))) + (k 2))))) / (((((k 2) * (x + (-y))) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1)))), (k 0))
+  | 2, 3, 3 => ((((((((x + (-(k 1))) * (x + (k 1))) * (y + (-(k 1)))) * (y + (k 1))) * ((v * x) + (k 1))) * ((v * y) + (k 1))) / ((x + (-y)) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 2, 4, 4 => ((((((-(y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) * (((((((((k 3) * (v ^ (4:ℕ))) * x) * (y ^ (2:ℕ))) + (-((v ^ (4:ℕ)) * x))) + ((-((v ^ (4:ℕ)) * (y ^ (3:ℕ)))) + (-((v ^ (4:ℕ)) * y)))) + ((((((k 4) * (v ^ (3:ℕ))) * (x ^ (3:ℕ))) * y) + (((k 4) * (v ^ (3:ℕ))) * (x ^ (3:ℕ)))) + ((-((((k 12) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))) * y)) + (-(((k 4) * (v ^ (3:ℕ))) * (x ^ (2:ℕ))))))) + (((((((k 9) * (v ^ (3:ℕ))) * x) * (y ^ (2:ℕ))) + ((((k 2) * (v ^ (3:ℕ))) * x) * y)) + (((v ^ (3:ℕ)) * x) + (-(((k 3) * (v ^ (3:ℕ))) * (y ^ (3:ℕ)))))) + ((((v ^ (3:ℕ)) * y) + (-((k 2) * (v ^ (3:ℕ))))) + ((-((((k 4) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))) * y)) + (((k 4) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))))))) + (((((-((((k 4) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y)) + (((k 4) * (v ^ (2:ℕ))) * (x ^ (2:ℕ)))) + (((((k 9) * (v ^ (2:ℕ))) * x) * (y ^ (2:ℕ))) + (-((((k 2) * (v ^ (2:ℕ))) * x) * y)))) + (((-(((k 7) * (v ^ (2:ℕ))) * x)) + (-(((k 3) * (v ^ (2:ℕ))) * (y ^ (3:ℕ))))) + (((v ^ (2:ℕ)) * y) + ((k 2) * (v ^ (2:ℕ)))))) + ((((-((((k 8) * v) * (x ^ (2:ℕ))) * y)) + ((((k 3) * v) * x) * (y ^ (2:ℕ)))) + (((((k 2) * v) * x) * y) + (((k 7) * v) * x))) + (((-(v * (y ^ (3:ℕ)))) + (-(v * y))) + ((-((k 2) * v)) + ((-(((k 2) * x) * y)) + (k 2)))))))) / ((((k 2) * (v + (-(k 1)))) * (x + (-y))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))), (k 0))
+  | 3, 1, 3 | 3, 3, 1 => (((((v * (x ^ (3:ℕ))) + ((-((((k 3) * v) * (x ^ (2:ℕ))) * y)) + (v * x))) + ((v * y) + ((-(((k 2) * x) * y)) + (k 2)))) / (((((k 2) * (x + (-(k 1)))) * (x + (k 1))) * (x + (-y))) * ((v * x) + (k 1)))), (k 0))
+  | 3, 2, 3 | 3, 3, 2 => (((k 1) / (x + (-y))), (k 0))
+  | 4, 0, 2 | 4, 2, 0 => ((k 0), ((((-((v + (-(k 1))) ^ (3:ℕ))) * ((v ^ (2:ℕ)) + (k 1))) * ((x + (-y)) ^ (2:ℕ))) / (((((k 2) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))))
+  | 4, 1, 4 | 4, 4, 1 => (((-(((v ^ (2:ℕ)) + (v * x)) + ((v * y) + (k 1)))) / ((x + (-y)) * ((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))))), (k 0))
+  | 4, 2, 4 | 4, 4, 2 => (((((((((((k 3) * (v ^ (5:ℕ))) * x) * (y ^ (2:ℕ))) + (-((v ^ (5:ℕ)) * x))) + ((-((v ^ (5:ℕ)) * (y ^ (3:ℕ)))) + (-((v ^ (5:ℕ)) * y)))) + ((((((k 2) * (v ^ (4:ℕ))) * (x ^ (3:ℕ))) * y) + (((k 2) * (v ^ (4:ℕ))) * (x ^ (3:ℕ)))) + (((((k 6) * (v ^ (4:ℕ))) * (x ^ (2:ℕ))) * (y ^ (2:ℕ))) + (-((((k 6) * (v ^ (4:ℕ))) * (x ^ (2:ℕ))) * y))))) + ((((-(((k 4) * (v ^ (4:ℕ))) * (x ^ (2:ℕ)))) + ((((k 6) * (v ^ (4:ℕ))) * x) * (y ^ (2:ℕ)))) + ((-(((k 2) * (v ^ (4:ℕ))) * (y ^ (3:ℕ)))) + (-(((k 2) * (v ^ (4:ℕ))) * (y ^ (2:ℕ)))))) + (((-((k 2) * (v ^ (4:ℕ)))) + ((((k 8) * (v ^ (3:ℕ))) * (x ^ (3:ℕ))) * (y ^ (2:ℕ)))) + (((((k 4) * (v ^ (3:ℕ))) * x) * (y ^ (2:ℕ))) + ((-(((k 8) * (v ^ (3:ℕ))) * x)) + (-(((k 4) * (v ^ (3:ℕ))) * y))))))) + ((((((((k 6) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))) * y) + (-(((k 2) * (v ^ (2:ℕ))) * (x ^ (3:ℕ))))) + (((((k 10) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * (y ^ (2:ℕ))) + ((((k 6) * (v ^ (2:ℕ))) * (x ^ (2:ℕ))) * y))) + (((-(((k 4) * (v ^ (2:ℕ))) * (x ^ (2:ℕ)))) + (-((((k 6) * (v ^ (2:ℕ))) * x) * (y ^ (2:ℕ))))) + ((-((((k 10) * (v ^ (2:ℕ))) * x) * y)) + (((k 2) * (v ^ (2:ℕ))) * (y ^ (3:ℕ)))))) + ((((((k 2) * (v ^ (2:ℕ))) * (y ^ (2:ℕ))) + (-((k 4) * (v ^ (2:ℕ))))) + (((((k 8) * v) * (x ^ (2:ℕ))) * y) + ((v * x) * (y ^ (2:ℕ))))) + (((-(((k 7) * v) * x)) + (v * (y ^ (3:ℕ)))) + ((-(((k 3) * v) * y)) + ((((k 2) * x) * y) + (-(k 2)))))))) / ((((((k 2) * (x + (-y))) * (y + (-(k 1)))) * (y + (k 1))) * ((v * y) + (k 1))) * (((v ^ (2:ℕ)) + ((((k 2) * v) * x) + (k 1))) ^ (2:ℕ)))), (k 0))
+  | _,_,_ => (k 0,k 0)
+
+def gammaSimple (ν : ℝ) (a i j : I) : ReducedExpr :=
+  let p := connectionFormula (fun n => const (n:ℝ)) (const ν) (coord 1) (coord 2) a i j
+  ⟨p.1,p.2⟩
+
+def gammaReal (ν : ℝ) (x : E) (a i j : I) : ℝ × ℝ :=
+  connectionFormula (fun n => (n:ℝ)) ν (x 1) (x 2) a i j
+
+private theorem gammaReal_row_0 (ν : ℝ) (x : E) (i j : I) :
+    ((gammaSimple ν 0 i j).even.value x,(gammaSimple ν 0 i j).odd.value x) =
+      gammaReal ν x 0 i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_sub,value_mul,
+      value_div,value_neg,value_const,value_coord,expr_pow_value]
+
+private theorem gammaReal_row_1 (ν : ℝ) (x : E) (i j : I) :
+    ((gammaSimple ν 1 i j).even.value x,(gammaSimple ν 1 i j).odd.value x) =
+      gammaReal ν x 1 i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_sub,value_mul,
+      value_div,value_neg,value_const,value_coord,expr_pow_value]
+
+private theorem gammaReal_row_2 (ν : ℝ) (x : E) (i j : I) :
+    ((gammaSimple ν 2 i j).even.value x,(gammaSimple ν 2 i j).odd.value x) =
+      gammaReal ν x 2 i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_sub,value_mul,
+      value_div,value_neg,value_const,value_coord,expr_pow_value]
+
+private theorem gammaReal_row_3 (ν : ℝ) (x : E) (i j : I) :
+    ((gammaSimple ν 3 i j).even.value x,(gammaSimple ν 3 i j).odd.value x) =
+      gammaReal ν x 3 i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_sub,value_mul,
+      value_div,value_neg,value_const,value_coord,expr_pow_value]
+
+private theorem gammaReal_row_4 (ν : ℝ) (x : E) (i j : I) :
+    ((gammaSimple ν 4 i j).even.value x,(gammaSimple ν 4 i j).odd.value x) =
+      gammaReal ν x 4 i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [gammaSimple,gammaReal,connectionFormula,value_add,value_sub,value_mul,
+      value_div,value_neg,value_const,value_coord,expr_pow_value]
+
+theorem gammaReal_eq (ν : ℝ) (x : E) (a i j : I) :
+    ((gammaSimple ν a i j).even.value x,(gammaSimple ν a i j).odd.value x)=
+      gammaReal ν x a i j := by
+  fin_cases a
+  · exact gammaReal_row_0 ν x i j
+  · exact gammaReal_row_1 ν x i j
+  · exact gammaReal_row_2 ν x i j
+  · exact gammaReal_row_3 ν x i j
+  · exact gammaReal_row_4 ν x i j
+
+theorem gammaSimple_even_real (ν : ℝ) (x : E) (a i j : I) :
+    (gammaSimple ν a i j).even.value x=(gammaReal ν x a i j).1 :=
+  congrArg Prod.fst (gammaReal_eq ν x a i j)
+
+theorem gammaSimple_odd_real (ν : ℝ) (x : E) (a i j : I) :
+    (gammaSimple ν a i j).odd.value x=(gammaReal ν x a i j).2 :=
+  congrArg Prod.snd (gammaReal_eq ν x a i j)
 
 end TruthMines.Results.BlackRingRigidity.RingModel
