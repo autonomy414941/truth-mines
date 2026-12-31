@@ -1,0 +1,626 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Quadratic sections and primitive coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quadratic sections and coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\On}{\mathcal O}
+\newcommand{\Sing}{\operatorname{Sing}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Quadratic sections and\\[4pt]primitive coniveau}\\[8pt]
+{\small 31 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+Given a smooth complex projective $n$-fold and $0<2c\le n$,
+one sufficiently positive hypersurface detects the entire
+primitive part of $N^cH^n$ by restriction. The singular locus
+has dimension at most $n-2c$ and is transversally nodal off a
+smaller set. For $n=2c+1$ we give a complete list of three
+analytic models, a resolution by at most two blowups along
+smooth curves when $c\ge2$, and an upper bound in terms of
+the double covers of the singular curves defined by the two
+rulings of the transverse quadrics. For these sections in
+dimensions $2c$ and $2c+1$ the minimal exponent is at least
+$c$. A strict inequality excludes detection of any primitive
+class in the indicated coniveau step in those dimensions.
+\end{abstract}
+
+\section{A simultaneous restriction problem}
+All varieties are over $\C$ and cohomology is rational Betti
+cohomology. Let $X$ be smooth connected projective of dimension
+$n$, $A$ an ample line bundle and $L$ cup product with $c_1(A)$.
+We use
+\[
+ P^n=\ker(L:H^n(X)\longrightarrow H^{n+2}(X)),\qquad
+ P_N^c=P^n\cap N^cH^n(X),\qquad P_M^c=P^n\cap M^cH^n(X).
+\]
+Here $N^c$ consists of classes supported in codimension at least
+$c$ and $M^c$ is the largest rational Hodge substructure having
+only types $(p,q)$ with $p,q\ge c$. We have $N^c\subset M^c$.
+We address Beilinson's question \cite[Section 1]{Bei} about
+the singularities needed to detect a primitive class of given
+coniveau. In the algebraic middle degree Thomas
+\cite[Theorems 1.1 and 4.2]{Tho} obtained detection with nodes.
+See also Saito \cite{Sai} on relations of vanishing cycles. Here
+we allow the detecting section to depend on $X,A,c$ but require
+it to work for all classes at once.
+
+Write $Q_r$ for a nondegenerate quadratic form in $r$ variables,
+with $Q_0=0$. In each sum of functions the variable blocks are
+disjoint. For $1\le c\le n/2$ put $s=n-2c$.
+
+\begin{thm}\label{th:detect}
+For every sufficiently large $d$ there is a reduced
+$Y\in|A^d|$, integral if $n>2$, with the following properties.
+For any projective resolution, let $f:\widetilde Y\to X$ be
+the composite.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The map $P_N^c\to H^n(\widetilde Y)$ is injective.
+In particular $P_N^c\to H^n(Y)$ is injective.
+\item For $j>2c$ and $u\ge0$ simultaneously one has
+\begin{equation}\label{eq:full}
+  f_* N^{c-1+u} H^{j-2}(\widetilde Y)
+                             = N^{c+u} H^j(X).
+\end{equation}
+When $s=0$ this holds also for $j=2c$.
+\item $\dim\Sing Y\le s$. Off a closed subset of dimension
+$\le s-1$, every singular point is analytically $Q_{2c}=0$
+times $s$ free parameters. In particular for $s=0$ there are
+only ordinary double points.
+\item For $s=1$ every singular germ has one of the models
+\begin{align}
+ Q_{2c}&=0 \qquad\text{with one free parameter}, \label{eq:q}\\
+ Q_{2c-2}+xyz&=0, \label{eq:t}\\
+ Q_{2c-1}+zt^2&=0 .\label{eq:p}
+\end{align}
+The last model can be omitted for even $c$. For $c=1$ the
+normalization is smooth. For $c\ge2$ a resolution is obtained
+by at most two blowups with smooth, possibly disconnected,
+curve centers.
+\end{enumerate}
+\end{thm}
+
+Consider more generally any reduced $Y\in|A^d|$, $d>0$. Write
+$\rho_Y$ for restriction on $P^n$ followed by pullback to a
+resolution. Its kernel equals that of restriction to $H^n(Y)$.
+Indeed the image in $H^n(Y)$ is pure of weight $n$ by strictness,
+and the kernel of pullback to a resolution has weights at most
+$n-1$ \cite{Del}. Denote the smallest minimal exponent of the
+hypersurface germs by $\widetilde\alpha_Y$, with value $+\infty$
+for a smooth hypersurface.
+
+\begin{thm}\label{th:bound}
+Suppose $|A^d|$ has a smooth member. For every reduced $Y$ in
+the system,
+\begin{align*}
+ \widetilde\alpha_Y\ge c\quad&\Longrightarrow\quad
+                 \rho_Y(P^n)=\rho_Y(P_M^c),\\
+ \widetilde\alpha_Y>c\quad&\Longrightarrow\quad
+                 \rho_Y(P^n)=\rho_Y(P_M^{c+1}).
+\end{align*}
+In each case the orthogonal complement in $P^n$ of the indicated
+Hodge substructure restricts to zero. For $s=0,1$ the sections
+in Theorem~\ref{th:detect} have $\widetilde\alpha_Y\ge c$. In
+these dimensions if $P_N^c\ne0$, the largest possible minimal
+exponent of a section detecting $P_N^c$ in a sufficiently
+high system is exactly $c$.
+\end{thm}
+
+In Section~\ref{sec:prym} we refine this bound for $s=1$ by
+expressing the detectable Hodge structure as a subquotient
+of a sum of anti-invariant parts of the first cohomology of
+double covers. The geometric lower bound in
+Theorem~\ref{th:detect} and the Hodge upper bound in
+Theorem~\ref{th:bound} need not agree by any argument given here.
+Their equality for all $c,X$ at the level of the two input
+filtrations would imply the generalized Hodge conjecture.
+
+\section{The support and the hypersurface}
+We recall the input from \cite[Theorems 1.1--1.3]{One}.
+For $s>0$ take a single integral subvariety $W$ of codimension
+$c$ with smooth normalization $D$, writing $g:D\to X$ for the
+map. For $s=0$ take the reduced union in the bottom-degree
+version, with $D$ the disjoint union of normalizations. Thus
+\begin{equation}\label{eq:g}
+       g_* N^u H^{j-2c}(D)= N^{c+u} H^j(X)
+\end{equation}
+in all the indices of \eqref{eq:full}. At a point with all
+preimages immersive, the branches are smooth and mutually
+transverse. The dimension of the locus with $b$ distinct
+preimages of respective differential nullities at least
+$r_1,\ldots,r_b$ is bounded by
+\begin{equation}\label{eq:count}
+                  n-bc-\sum_i r_i(c+r_i).
+\end{equation}
+In particular the images of nonimmersions have dimension
+at most $s-1$ and the triple locus has dimension at most $s-c$.
+For $c=1,s>0$ take $Y=W$ directly in the required system,
+by the prescribed-degree theorem in \cite{One}. For $c=1,s=0$
+take a basis of the rational divisor class space in cohomology
+represented by smooth very ample curves. Such a basis exists by
+twisting by high powers of a fixed very ample bundle, keeping
+its own class as one basis element. Take general transverse
+members and add a general smooth residual curve to obtain
+$Y\in|A^d|$. There are no triple points.
+
+For $c\ge2$ take a general section of $\mathcal I_W\otimes A^d$.
+For large $d$ this sheaf is globally generated, and the
+hypersurface is smooth away from $W$ by Bertini. On the smooth
+part of $W$, the linear term normal to $W$ is a section of the
+twisted conormal bundle of rank $c$. It is transverse to zero,
+so its zeros form a smooth locus of dimension $s$, possibly
+empty. Locally write the hypersurface equation as
+$\sum_{i=1}^c x_i b_i$ in normal coordinates $x_i$.
+At those zeros the $x_i,b_i$ form part of a coordinate system.
+This gives the transverse quadratic model.
+
+At a point with two immersive preimages and no others, write
+the two branches as $x=0$ and $y=0$, with two disjoint blocks
+of $c$ coordinates each. Their ideal is the product of these
+two ideals. A local equation is therefore $x^t B y$ where the
+matrix $B$ on the intersection is intrinsic in these coordinates.
+On this smooth double stratum its corank-$e$ locus is smooth
+of codimension $e^2$ if nonempty. Indeed the classes of
+$x_i y_j$ are a basis of the fiber of the ideal, so evaluation
+is onto the matrix space and generic smoothness applies to
+each exact rank stratum. One can work on the ordered double
+locus to choose the branches. The same evaluation argument
+justifies conormal transversality above. In both cases the
+strata and bundles are algebraic, or can be described in
+\'etale coordinates. After analytic row and column operations
+the matrix has a unit block of size $c-e$ and an $e$ by $e$
+Schur complement. Absorb those operations in the $x,y$
+coordinates. The entries $Z_{ij}$ of the latter block are
+independent parameters on the intersection by transversality.
+The inverse function theorem gives the model
+\begin{equation}\label{eq:matrix}
+          Q_{2c-2e}+\sum_{i,j=1}^e x'_i Z_{ij} y'_j=0
+                  \quad\text{with }s-e^2\text{ free parameters}.
+\end{equation}
+This proves the generic singularity assertion using
+\eqref{eq:count}. For $c\ge2$ the singular set has codimension
+at least three in the hypersurface. Serre's criterion gives
+normality and ample connectedness gives integrality.
+
+To prove \eqref{eq:full}, first note that $W$ is generically
+in the smooth locus of $Y$ on each component. A resolution of
+the strict transform of $W$ in a resolution isomorphic over
+this locus gives maps to $D$ and to $\widetilde Y$. More
+generally take a component over each component of $W$ in
+$D\times_X\widetilde Y$ dominating the corresponding part of
+$D$, cut by general ample divisors to obtain a generically
+finite multisection, and resolve. If $p:B\to D$,
+$q:B\to\widetilde Y$ are the resulting maps, then
+$f_*q_*p^*=g_*p_*p^*$, and $p_*p^*$ on each component is
+multiplication by its positive degree. By functoriality of
+coniveau \cite{AK}, $q_*p^*$ sends $N^u$ to $N^{u+c-1}$.
+This proves surjectivity in \eqref{eq:full} by \eqref{eq:g}.
+The reverse inclusion is the pushforward bound. In degree
+$n$, a primitive class in $N^c$ restricting to zero is
+orthogonal to $P_N^c$ by adjunction. The primitive polarization
+is nondegenerate on this Hodge substructure, proving (i).
+
+\section{The case of a singular curve}\label{sec:models}
+Assume $s=1$. If $c\ge2$ there are no triple images of $D$.
+At double points \eqref{eq:matrix} allows only $e=0,1$, giving
+\eqref{eq:q} and \eqref{eq:t}. In the second case the double
+curve of $W$ is the $z$-axis of \eqref{eq:t}. When $c=1$ there
+may be transverse triple points, again giving \eqref{eq:t}.
+
+\subsection{The critical points of the normalization}
+By \eqref{eq:count}, every nonimmersive preimage has
+differential nullity one and lies alone in its fiber. These
+points are finite in number. We record why the nullity-one
+stratum is cut out transversely for the choices in \cite{One}.
+In that construction $D$ is locally given by $n$ equations
+in $X\times T$, with $T$ smooth of dimension $a=n-c$.
+The equations are the residual entries at simple rank drop
+of a general bundle map. The values and then first derivatives
+of these entries vary freely in the parameter space, by the
+jet hypothesis of \cite[Lemma 3.2]{One}. On the incidence
+of zero values the derivative matrix along $T$ is therefore
+transverse to each rank stratum. Generic smoothness of that
+stratum over the parameters gives transversality for the
+chosen $D$. The degeneracy ideals coincide with those for
+$dg$ by eliminating the full-rank blocks in the local
+equations, or by using the common presentation of the
+relative differentials.
+
+Here is the resulting analytic germ explicitly. Use the
+$n-(c+1)=c$ independent coordinates of the map and write it
+\[
+             (u,v)\longmapsto (u,F(u,v)),\quad
+                   u\in\C^c,\quad F\in\C^{c+1}.
+\]
+The components of $F_v$ form a coordinate system at the
+point. In particular $F_{vv}\ne0$ there. The one-variable
+Morse lemma with parameters and a change of target
+coordinates put the first residual coordinate in the form
+$z=v^2$. Subtracting even parts of the other coordinates
+leaves $v h_i(u,v^2)$, $1\le i\le c$. Transversality now says
+that $(\partial h_i/\partial u_j)(0,0)$ is invertible.
+Using $h$ instead of $u$ both on source and target gives
+\begin{equation}\label{eq:cross}
+              (u,v)\longmapsto(u,z,y)=(u,v^2,vu).
+\end{equation}
+The ideal of the reduced image is generated by
+\begin{equation}\label{eq:generators}
+           y_i y_j-z u_i u_j,\qquad y_i u_j-y_j u_i .
+\end{equation}
+Indeed modulo the first relations a function reduces to
+$a(u,z)+\sum y_i b_i(u,z)$, by division by the monic
+relations for the squares and then reduction of cross terms.
+The even and odd parts on the source show $a=0$ and
+$\sum u_i b_i=0$. The Koszul relations of the regular
+sequence $u_i$ give the second generators. These generators
+with $i\le j$ and $i<j$ respectively have independent initial
+quadratics.
+
+For $c=1$ this gives \eqref{eq:p} for $Y=W$. For $c\ge2$
+a general containing hypersurface has local equation
+\begin{equation}\label{eq:AB}
+         y^t B_1 y-z u^t B_1 u + y^t B_2 u=0
+\end{equation}
+with $B_1$ symmetric and $B_2$ skew, both analytic matrices.
+Their constant values are general by global generation
+and the independence just checked. The entire $z$-axis
+is singular. For even $c$, $B_2(0)$ is invertible, so the
+normal quadratic form is nondegenerate and the Morse lemma
+with parameter $z$ gives \eqref{eq:q}. For odd $c$, $B_2(0)$
+has a one-dimensional kernel spanned by $w$, and
+$w^t B_1(0)w\ne0$. The quadratic radical in the $(u,y)$
+directions is exactly $(tw,0)$. Indeed the equation from
+differentiating in $u$ forces $y$ into the kernel, and that
+from $y$, paired against $w$, then gives $y=0$.
+
+Split off the nondegenerate $2c-1$ variables, retaining $t,z$.
+In the remaining function $h(t,z)$ we have $h(0,z)=h_t(0,z)=0$,
+since the transverse critical point over $(0,z)$ is at the
+origin in the split variables. Thus $h=t^2 b(t,z)$.
+Its cubic term is $-zt^2 w^t B_1(0)w$: the implicit critical
+variables eliminated in the splitting have order at least two
+in the radical coordinates, so substitution does not change
+the restricted cubic. Hence $b_z(0,0)\ne0$ and using $b$
+as parameter gives \eqref{eq:p} with the singular axis
+preserved.
+
+\subsection{Resolution in codimension at least two}
+The closure $C$ of the double locus of $W$ is a smooth curve
+if nonempty. At \eqref{eq:cross} the missing point completes
+the $z$-axis, and elsewhere the assertion follows from
+transversality and the absence of triple images of $D$.
+Blow up $Y$ along $C$. This resolves the transverse
+quadratic model along $C$. At \eqref{eq:p} the chart led
+by $t$ has equation $Q_{2c-1}(w')+z=0$. In a chart led
+by one quadratic variable, the strict transform is smooth
+as well: using diagonal squares, a singular point would have
+all the other normalized quadratic variables and the
+normalized $t$ zero, contradicting the constant term one.
+
+At \eqref{eq:t} write $Q_{2c-2}=Q(w)$ and blow up the ideal
+$(w,x,y)$. In the chart led by $x$ one obtains
+\[
+                         Q(w')+y'z=0
+\]
+with $x$ free. This has a smooth singular axis, the strict
+transform of the old $x$-axis. The chart led by $y$ gives
+the disjoint transform of the other axis. The charts led by
+quadratic variables are smooth: at a critical point all
+other quadratic coordinates vanish and the residual product
+$x'y'z$ must vanish, inconsistent with the equation.
+These strict transform computations give the blowup itself,
+since the chart equations after removing the exceptional
+factor have no component supported in the exceptional locus.
+The remaining singular locus is a smooth curve, transverse
+quadratic everywhere. Blowing it up resolves $Y$. Empty
+centers are omitted. This proves Theorem~\ref{th:detect}.
+
+\section{The sharp Hodge bound}
+\begin{proof}[Proof of Theorem~\ref{th:bound}]
+Let $i:Y\hookrightarrow X$. Since $f_*f^*=dL$ and
+$L^2:H^{n-2}(X)\to H^{n+2}(X)$ is bijective, the restriction
+of $LH^{n-2}(X)$ is injective even on the resolution and has
+zero intersection with $\rho_Y(P^n)$. The same directness
+holds in $H^n(Y)$. For a smooth member $Y'$ the former
+space supplies all $H^n(Y')$ by weak Lefschetz and duality.
+
+For $k=c-1$, the weak and strict inequalities on the minimal
+exponent are respectively the $k$-Du Bois and $k$-rational
+conditions on a hypersurface \cite[Theorem E and discussion
+after it]{MP}. Use the pencil to a smooth member, a flat
+proper family of effective Cartier divisors. By Friedman--Laza
+\cite[Corollary 1.4]{FL}, in the first case
+\[
+ \dim\operatorname{Gr}_F^p H^n(Y)
+       =\dim\operatorname{Gr}_F^p H^n(Y')\quad(0\le p<c).
+\]
+These dimensions are exhausted by $i^*(LH^{n-2}(X))$.
+By strictness and conjugation the primitive image therefore
+has only types with $p,q\ge c$. In the strict case the
+additional equalities in \cite[Corollary 1.10]{FL} apply to
+$p'=c-1,\ q'=n-c-1$ on a fiber of dimension $n-1$. They give
+equality also on $\operatorname{Gr}_F^{n-c} H^n$, since
+$(n-1-p',n-1-q')=(n-c,c)$. This eliminates both frontier
+types by purity of the primitive image. Here we use
+conjugation only on the pure image.
+
+The Hodge orthogonal complement of the kernel in the
+polarized primitive space maps isomorphically to the
+image, so is contained in $P_M^c$ or $P_M^{c+1}$ respectively.
+For the three models, use the additive Thom--Sebastiani
+formula for the minimal exponent \cite[Example 6.7]{MPV}.
+A square contributes $1/2$, $xyz$ contributes $1$ and
+$zt^2$ contributes $1/2$, by the one-variable and monomial
+Bernstein--Sato formulas. Thus each singular model has
+exponent $c$, including the isolated $Q_{2c}$ for $s=0$.
+For $n=2c$ or $2c+1$, $P_M^{c+1}=0$. This proves sharpness.
+\end{proof}
+
+For example let $X=B\times\PP^c\times\PP^c$ with $B$ a
+smooth curve of positive genus and use equal polarizations
+on the projective factors with hyperplane classes $h_1,h_2$.
+Then
+\[
+   H^1(B)\otimes\Q\Big(\sum_{i=0}^c(-1)^i h_1^i h_2^{c-i}\Big)
+                       \subseteq P_N^c
+\]
+by telescoping and the support of the monomials. A section
+having only isolated ordinary double points has minimal
+exponent $c+1/2$, so cannot detect even one nonzero vector
+of this subspace. More generally, the strict bound in the
+theorem rules out detecting any simple primitive Hodge
+structure with a nonzero $(c,n-c)$ piece.
+
+\section{Which curves can contribute?}\label{sec:prym}
+Take $n=2c+1$ and the particular resolution in
+Section~\ref{sec:models}, using normalization for $c=1$.
+Put $S=(\Sing Y)_{\rm red}$. Denote the components of its
+normalization by $B_i$. On the open curve of type \eqref{eq:q},
+the projectivized transverse quadric has dimension $2c-2$.
+The two families of maximal $(c-1)$-planes define a double
+cover there. Let $\widehat B_i$ be the smooth projective
+completion, allowing a disconnected cover. Write a superscript
+$-$ for the anti-invariants of the involution. For $c=1$ this
+is the cover by the two branches of $Y$. The covers ramify
+exactly over the points of type \eqref{eq:p}. Indeed, for a
+smooth even-dimensional quadric the two families are exchanged
+by the determinant $-1$ component of the orthogonal group.
+Thus the cover locally adjoins a square root of the determinant
+of the transverse quadratic matrix. On each axis at
+\eqref{eq:t} that determinant has order two, and at
+\eqref{eq:p} it has order one.
+
+\begin{thm}\label{th:prym}
+There are algebraic correspondences with rational coefficients
+from $\widehat B_i$ to $\widetilde Y$ whose images on the
+anti-invariants satisfy
+\begin{equation}\label{eq:prym}
+ \rho_Y(P^n)\ \subseteq\
+ \sum_i (\Gamma_i)_* H^1(\widehat B_i)^-(-c)\
+                    \subseteq\ N^c H^n(\widetilde Y).
+\end{equation}
+In particular for the constructed $Y$,
+\[
+     \dim P_N^c\le \dim\rho_Y(P^n)
+          \le \sum_i 2\big(g(\widehat B_i)-g(B_i)\big),
+\]
+where genus is summed over connected components. With an
+empty singular locus the right hand side is zero.
+\end{thm}
+
+\begin{proof}
+Set $V=\widetilde Y$, $m=2c-1$, $E=(f^{-1}S)_{\rm red}$.
+For a projective modification that is an isomorphism off
+$S$, proper descent gives the exact sequence of mixed Hodge
+structures
+\begin{equation}\label{eq:descent}
+ H^m(Y)\longrightarrow H^m(V)\oplus H^m(S)
+       \longrightarrow H^m(E)
+\end{equation}
+with the difference of the two restrictions as second map.
+One can also obtain this sequence by comparing the two
+localization sequences for the common open complement.
+It stays exact on taking $\operatorname{Gr}_m^W$. The map
+$H^m(X)\to H^m(Y)$ is an isomorphism: $X\setminus Y$ is
+smooth affine of dimension $n$, hence its compactly supported
+cohomology vanishes below $n$ and $m=n-2$.
+
+We construct an algebraic map on cohomology
+\[
+        R:H^m(V)\longrightarrow
+               \bigoplus_i H^1(\widehat B_i)^-(-(c-1)).
+\]
+Over the open curve in $\widehat B_i$ choose a family of
+maximal planes in the selected ruling, allowing a finite cover
+and averaging. Concretely choose a closed point over each
+generic field of the relative variety of such planes, spread
+and take the closure of the incidence cycle in
+$\widehat B_i\times V$, divided by the degree of that point.
+Here the quadrics are the exceptional fibers over the open
+curve, or the pairs of branches for $c=1$. Pair with this
+cycle by pulling back from $V$ and integrating to $\widehat B_i$,
+then apply $(1-\iota_i^*)/2$ for the covering involution
+$\iota_i$. This defines $R$.
+
+We prove
+\begin{equation}\label{eq:kernel}
+ \ker R\ \subseteq\
+   \{\beta\in H^m(V):\ f_*\beta\in L H^{n-2}(X)\}.
+\end{equation}
+For $c=1$, the normalization of $E$ is the union of the
+$\widehat B_i$, up to possible zero-dimensional components.
+In degree one, $\operatorname{Gr}_1^W$ of a projective curve
+is the first cohomology of its normalization, by the
+normalization sequence. Thus if $R\beta=0$, the restriction
+of $\beta$ on this graded piece comes from
+$\operatorname{Gr}_1^W H^1(S)$, by the invariant part of the
+finite double cover. Exactness of \eqref{eq:descent} on the
+graded pieces shows that $\beta=f^*\gamma$ for some
+$\gamma\in H^1(X)$. Now $f_*\beta=dL\gamma$.
+
+For $c\ge2$ let $E_i$ be the exceptional divisor dominating
+$B_i$, with inclusion $j_i:E_i\hookrightarrow V$ and projection
+$p_i:E_i\to B_i$. We give details of two facts used below:
+the $E_i$ are smooth and exhaust $E$, and for a sufficiently
+small nonempty affine open $U_i\subset B_i$ in the quadratic
+locus the map
+\begin{equation}\label{eq:open}
+       H^m(E_i)\longrightarrow H^m(p_i^{-1}U_i)
+                                 \quad\text{is injective}.
+\end{equation}
+Over the smooth transverse locus the exceptional divisor is
+a smooth quadric bundle. At a pinch \eqref{eq:p} the exceptional
+divisor is the family $Q_{2c-1}(w)+zt^2=0$ in projective
+coordinates $[w:t]$. The total space is smooth, with special
+fiber a quadric cone. At \eqref{eq:t} the first exceptional
+divisor is $Q_{2c-2}(w)+xyz=0$ in $[w:x:y]$ with parameter
+$z$. Its two singular points in the special fiber are nodes,
+at the $x$ and $y$ coordinate points. In the $x$-chart of
+the first blowup the model is a product of the $x$-line
+with a node, and the exceptional divisor is its slice $x=0$.
+Thus the second blowup resolves this divisor by blowing up
+the two nodes. The new divisors are smooth quadric bundles
+over the separated curves. This also shows there are no
+additional components over the exceptional points. Each
+divisor factors through the indicated normalization by
+normality and dominance.
+
+All the fibers just described have $H_m=0$. For smooth
+or singular projective quadrics this follows from their
+affine pavings, or by removing the vertex and using the
+vector bundle over the smooth base of a cone. For the
+modified special fiber at \eqref{eq:t}, off the two points
+it is the old quadric with two points removed. Its
+Borel--Moore homology in degree $m$ vanishes by localization
+since $m\ge3$ is odd. Over the two points one inserts smooth
+projective quadrics, again with zero $H_m$. Localization
+proves the assertion. As $\dim E_i=m$, duality with
+supports and localization now give \eqref{eq:open}.
+
+Shrink $U_i$ as needed for the incidence cycles. Since an
+affine smooth curve has cohomological dimension one for
+local systems and the fibers have no odd cohomology, Leray gives
+\[
+ H^m(p_i^{-1}U_i)=H^1(U_i,R^{2c-2}(p_i)_*\Q).
+\]
+Middle cohomology on the quadric has basis the two ruling
+classes. Their sum is the $(c-1)$-st power of the hyperplane
+class $h$, and their difference spans the sign local system.
+For clarity, a linear section of the split quadric can
+degenerate to the union of one plane from each ruling.
+The two classes are independent by the two middle cells
+in the usual quadric decomposition and the intersection
+pairing: a general pair of maximal planes meets in a
+point for one choice of relative ruling and is disjoint
+for the other. Consequently integration over the planes
+followed by the anti-invariant projection detects exactly
+the sign component. The map is the restriction of $R$ by
+the construction of the cycles and functoriality of Leray
+on the open curve. Restriction from a smooth complete curve
+to an open is injective in degree one.
+
+If $R\beta=0$, the restriction of $\beta$ to
+$p_i^{-1}U_i$ is therefore of the form
+$p_i^*\eta_i\, h^{c-1}$ with $\eta_i\in H^1(U_i)$.
+In fact $\eta_i$ comes from $H^1(B_i)$: intersect on $E_i$
+with $h_i^{c-1}$ and push to $B_i$, dividing by two, where
+$h_i=-c_1(\On_V(E_i)|_{E_i})$ extends $h$.
+Write $\eta_i$ also for this lift. Set
+\[
+       \beta'=\beta+\sum_i(j_i)_*
+                      (p_i^*\eta_i\, h_i^{c-2}).
+\]
+Self-intersection contributes $-h$ on each open bundle and
+the other exceptional divisors are disjoint there. Thus
+$\beta'$ restricts to zero on every $E_i$ by \eqref{eq:open}.
+The map $\operatorname{Gr}^W_m H^m(E)\to\bigoplus H^m(E_i)$
+is injective by the weight theorem \cite{Del}, or by
+Mayer--Vietoris and the upper weight bound in degree $m-1$.
+Since $H^m(S)=0$, \eqref{eq:descent} gives $\beta'=f^*\gamma$.
+The corrections push to zero on $X$: their images have support
+of dimension at most one, so homology in degree $n>2$ there
+vanishes. Hence $f_*\beta=dL\gamma$, proving \eqref{eq:kernel}.
+
+Now $\rho_Y(P^n)$ annihilates $\ker R$ by adjunction and
+primitivity. By Poincar\'e duality on $V$ and the covering
+curves, this annihilator is precisely the image of the
+transpose correspondence with the anti-invariant projectors.
+These are the $\Gamma_i$ in \eqref{eq:prym}. Their supports
+in $V$ have dimension at most $1+(c-1)=c$, proving the
+second inclusion. The dimension assertion follows from the
+invariant part of the covers and Theorem~\ref{th:detect}.
+\end{proof}
+
+The conclusion concerns the pullbacks on $V$. Pushing them
+straight back to $X$ gives $dL$ on primitive classes, hence
+zero. In particular the ruling correspondences alone do not
+show that the primitive classes they detect belong to $N^c$
+on $X$. That distinction matters even when all the local
+quadrics and their double covers are explicit.
+
+\subsection*{Checks and scope}
+The accompanying \texttt{check\_models.py} checks exact ranks
+for 104 pairs of skew and quadratic matrices in sizes $1$ to
+$13$. It also compares the Koszul dimension count for the odd
+part of \eqref{eq:cross} in 234 cases. These tests do not
+certify the geometric arguments. We make no priority claim
+or claim of a proof of the general conjecture.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality
+of the coniveau filtration}, Theorem 1.1. \arx{math/0501347}.
+\bibitem{Bei} A. Beilinson, \emph{A remark on primitive
+cycles and Fourier--Radon transform}, Sections 1 and 5.
+\arx{1011.2446v2}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{FL} R. Friedman and R. Laza, with an appendix by
+M. Saito, \emph{Higher Du Bois and higher rational
+singularities}, Corollaries 1.4 and 1.10. \arx{2205.04729v5}.
+\bibitem{MPV} M. Musta\c{t}\u{a} and M. Popa,
+\emph{Hodge ideals for $\Q$-divisors, $V$-filtration,
+and minimal exponent}, Example 6.7. \arx{1807.01935v5}.
+\bibitem{MP} M. Musta\c{t}\u{a} and M. Popa,
+\emph{On $k$-rational and $k$-Du Bois local complete
+intersections}, Theorem E. \arx{2207.08743v3}.
+\bibitem{Sai} M. Saito,
+\emph{Generalized Thomas hyperplane sections and relations
+between vanishing cycles}, Introduction. \arx{0806.1461v5}.
+\bibitem{Tho} R. P. Thomas, \emph{Nodes and the Hodge
+conjecture}, Theorems 1.1 and 4.2. \arx{math/0212216v2}.
+\bibitem{One} \emph{One irreducible support for geometric coniveau}, companion argument, Theorems 1.1--1.3 and Lemma 3.2.
+\href{https://github.com/autonomy414941/truth-mines/tree/8380ae6d9782f23f70a9d169f5e76f75bdd5d197/papers/ghc-generic-supports}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
