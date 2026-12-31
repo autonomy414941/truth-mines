@@ -28,9 +28,9 @@ namespace TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.Analysis.EllipticRegularity
 variable {n : ℕ}
 
-/-- The physical sphere flux of a vector field through the sphere rω. -/
+/-- The physical sphere flux of a vector field through the sphere rw. -/
 def sphereFlux (F : E n → E n) (r : ℝ) : ℝ :=
-  r^(n-1) * ∫ ω : UnitSphere n, ∑ i : Fin n, F (r • (ω:E n)) i * ω.val i ∂surfaceMeasure n
+  r^(n-1) * ∫ w : UnitSphere n, ∑ i : Fin n, F (r • (w:E n)) i * w.val i ∂surfaceMeasure n
 
 def shellCutoff (r s t : ℝ) : ℝ :=
   1 - Real.smoothTransition ((t^2-r^2)/(s^2-r^2))
@@ -224,9 +224,9 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
   have hl (t : ℝ) (ht : t ∈ Ioi (0:ℝ)) :
       t^(n-1)*sphereIntegral left t = shellCutoff r s t * sphereSurfaceIntegral (coordDiv F) t := by
     unfold sphereIntegral sphereSurfaceIntegral left C
-    have he : (fun ω : UnitSphere n => ballCutoff r s (t • (ω:E n)) *
-        coordDiv F (t • (ω:E n))) = fun ω => shellCutoff r s t * coordDiv F (t • (ω:E n)) := by
-      funext ω
+    have he : (fun w : UnitSphere n => ballCutoff r s (t • (w:E n)) *
+        coordDiv F (t • (w:E n))) = fun w => shellCutoff r s t * coordDiv F (t • (w:E n)) := by
+      funext w
       rw [ballCutoff_eq_radial,norm_smul,Real.norm_eq_abs,abs_of_pos ht]
       simp
     rw [he,integral_const_mul]
@@ -234,14 +234,14 @@ theorem integral_shell_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff ℝ �
   have hr' (t : ℝ) (ht : t ∈ Ioi (0:ℝ)) :
       t^(n-1)*sphereIntegral right t = shellWeight r s t * sphereFlux F t := by
     unfold sphereIntegral sphereFlux right cutoffRadialTerm shellWeight
-    have he : (fun ω : UnitSphere n =>
-        (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖t • (ω:E n)‖^2-r^2)/(s^2-r^2)) *
-          ∑ i : Fin n, (t • (ω:E n)) i * F (t • (ω:E n)) i) =
-      fun ω => ((2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))) *
-        ∑ i : Fin n, F (t • (ω:E n)) i * ω.val i := by
-      funext ω
+    have he : (fun w : UnitSphere n =>
+        (2/(s^2-r^2)) * deriv Real.smoothTransition ((‖t • (w:E n)‖^2-r^2)/(s^2-r^2)) *
+          ∑ i : Fin n, (t • (w:E n)) i * F (t • (w:E n)) i) =
+      fun w => ((2*t/(s^2-r^2)) * deriv Real.smoothTransition ((t^2-r^2)/(s^2-r^2))) *
+        ∑ i : Fin n, F (t • (w:E n)) i * w.val i := by
+      funext w
       rw [norm_smul,Real.norm_eq_abs,abs_of_pos ht]
-      simp only [show ‖(ω:E n)‖ = 1 from by simpa [mem_sphere,dist_zero_right] using ω.property,
+      simp only [show ‖(w:E n)‖ = 1 from by simpa [mem_sphere,dist_zero_right] using w.property,
         mul_one,PiLp.smul_apply,smul_eq_mul,← Finset.mul_sum]
       ring
     rw [he,integral_const_mul]
@@ -280,7 +280,7 @@ theorem integral_ball_div_eq_flux {F : E n → E n} (hn : 0 < n) (hF : ContDiff 
       ((EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hF) i).continuous
   have hH : Continuous H := (continuous_id.pow _).mul (continuous_sphereIntegral hcdiv)
   have hP (t : ℝ) : HasDerivAt P (H t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hH.intervalIntegrable _ _) hH.aestronglyMeasurable hH.continuousAt
+    intervalIntegral.integral_hasDerivAt_right (hH.intervalIntegrable _ _) (hH.stronglyMeasurableAtFilter _ _) hH.continuousAt
   have hQ : Continuous Q := sphereFlux_continuous hF.continuous
   rw [integral_ball_eq_interval hn hcdiv hr.le]
   change P r=Q r

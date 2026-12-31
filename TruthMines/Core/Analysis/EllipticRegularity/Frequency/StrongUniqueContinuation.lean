@@ -46,12 +46,12 @@ private theorem ray_iteratedDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
 /-- Uniform Taylor bound on every unit radial direction at a flat point. -/
 theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
     (hflat : ∀ j : ℕ, iteratedFDeriv ℝ j u 0 = 0) {R : ℝ} (hR : 0 < R) (k : ℕ) :
-    ∃ C ≥ 0, ∀ r ∈ Icc (0:ℝ) R, ∀ ω : UnitSphere n, |u (r • (ω:E n))| ≤ C*r^(k+1) := by
+    ∃ C ≥ 0, ∀ r ∈ Icc (0:ℝ) R, ∀ w : UnitSphere n, |u (r • (w:E n))| ≤ C*r^(k+1) := by
   have hc := hu.continuous_iteratedFDeriv (m:=k+1) (by simp)
   obtain ⟨M,hM⟩ := (isCompact_closedBall (0:E n) R).exists_bound_of_continuousOn hc.continuousOn
-  refine ⟨max M 0,le_max_right _ _,fun r hr ω => ?_⟩
-  let v : E n := ω
-  have hv : ‖v‖ = 1 := unitSphere_norm ω
+  refine ⟨max M 0,le_max_right _ _,fun r hr w => ?_⟩
+  let v : E n := w
+  have hv : ‖v‖ = 1 := unitSphere_norm w
   have hcu : ContDiff ℝ (k+1:ℕ) (fun t : ℝ => u (t • v)) :=
     (hu.comp (contDiff_id.smul contDiff_const)).of_le (by simp)
   have hzero j (_ : j ≤ k) : iteratedDeriv j (fun t : ℝ => u (t • v)) 0 = 0 := by
@@ -61,7 +61,7 @@ theorem uniform_ray_power_upper {u : E n → ℝ} (hu : ContDiff ℝ ∞ u)
     rw [ray_iteratedDeriv hu]
     have hop := (iteratedFDeriv ℝ (k+1) u (t • v)).le_opNorm (fun _ => v)
     simp only [hv,Finset.prod_const_one,mul_one] at hop
-    exact hop.trans ((hM _ (smul_unitSphere_mem_closedBall ω ht.1 ht.2)).trans (le_max_left _ _))
+    exact hop.trans ((hM _ (smul_unitSphere_mem_closedBall w ht.1 ht.2)).trans (le_max_left _ _))
   exact TruthMines.Core.Analysis.FlatTaylor.norm_le_mul_pow_of_zero_jets hR
     (le_max_right _ _) hcu hr hzero hb
 
@@ -74,28 +74,28 @@ theorem conductivity_height_flat_upper {a u : E n → ℝ} (ha : ContDiff ℝ �
   let A := (surfaceMeasure n).real univ * (max M 0 * C^2)
   refine ⟨1,by norm_num,A,by unfold A; positivity,fun r hr => ?_⟩
   unfold conductivityHeight sphereIntegral
-  have hc : Continuous (fun ω : UnitSphere n => a (r • (ω:E n))*u (r • (ω:E n))^2) :=
+  have hc : Continuous (fun w : UnitSphere n => a (r • (w:E n))*u (r • (w:E n))^2) :=
     (ha.continuous.comp (continuous_const.smul continuous_subtype_val)).mul
       ((hu.continuous.comp (continuous_const.smul continuous_subtype_val)).pow 2)
-  have hle : ∀ ω : UnitSphere n, a (r • (ω:E n))*u (r • (ω:E n))^2 ≤
+  have hle : ∀ w : UnitSphere n, a (r • (w:E n))*u (r • (w:E n))^2 ≤
       max M 0*C^2*r^m := by
-    intro ω
-    have hx := smul_unitSphere_mem_closedBall ω hr.1.le hr.2
-    have ha' : a (r • (ω:E n)) ≤ max M 0 :=
+    intro w
+    have hx := smul_unitSphere_mem_closedBall w hr.1.le hr.2
+    have ha' : a (r • (w:E n)) ≤ max M 0 :=
       (le_abs_self _).trans ((hM _ hx).trans (le_max_left _ _))
-    have hu' := hb r ⟨hr.1.le,hr.2⟩ ω
+    have hu' := hb r ⟨hr.1.le,hr.2⟩ w
     have hp : r^(m+1) ≤ r^m := by rw [pow_succ]; exact mul_le_of_le_one_right (pow_nonneg hr.1.le _) hr.2
     have hp' : r^(m+1) ≤ 1 := (pow_le_one₀ hr.1.le hr.2)
-    have hs : u (r • (ω:E n))^2 ≤ C^2*r^m := by
+    have hs : u (r • (w:E n))^2 ≤ C^2*r^m := by
       have huv := calc
-        |u (r • (ω:E n))|^2 ≤ (C*r^(m+1))^2 := by
+        |u (r • (w:E n))|^2 ≤ (C*r^(m+1))^2 := by
           exact pow_le_pow_left₀ (abs_nonneg _) hu' 2
         _ = C^2*(r^(m+1)*r^(m+1)) := by ring
         _ ≤ C^2*r^m := mul_le_mul_of_nonneg_left
           ((mul_le_of_le_one_right (pow_nonneg hr.1.le _) hp').trans hp) (sq_nonneg _)
       simpa [sq_abs] using huv
     calc
-      a (r • (ω:E n))*u (r • (ω:E n))^2 ≤ max M 0 * u (r • (ω:E n))^2 :=
+      a (r • (w:E n))*u (r • (w:E n))^2 ≤ max M 0 * u (r • (w:E n))^2 :=
         mul_le_mul_of_nonneg_right ha' (sq_nonneg _)
       _ ≤ max M 0*(C^2*r^m) := mul_le_mul_of_nonneg_left hs (le_max_right _ _)
       _ = _ := by ring

@@ -29,7 +29,7 @@ private theorem ballInt {f : E n → ℝ} (hf : Continuous f) (r : ℝ) :
   (hf.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
 
 private theorem scaled_continuous {u : E n → ℝ} (hu : Continuous u) (r : ℝ) :
-    Continuous (fun ω : UnitSphere n => u (r • (ω:E n))) :=
+    Continuous (fun w : UnitSphere n => u (r • (w:E n))) :=
   hu.comp (continuous_const.smul continuous_subtype_val)
 
 private theorem nd_continuous {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (r : ℝ) :
@@ -88,17 +88,17 @@ theorem constant_on_ball_of_zero_height (hn : 0 < n) {a u : E n → ℝ}
     (hpde : ∀ x ∈ ball (0:E n) r, conductivityDiv a u x = 0)
     (hH : conductivityHeight a u r = 0) :
     ∀ x ∈ ball (0:E n) r, u x = u 0 := by
-  let F (ω : UnitSphere n) := a (r • (ω:E n)) * u (r • (ω:E n))^2
+  let F (w : UnitSphere n) := a (r • (w:E n)) * u (r • (w:E n))^2
   have hc : Continuous F := (scaled_continuous ha.continuous r).mul ((scaled_continuous hu.continuous r).pow 2)
-  have hp (ω : UnitSphere n) : 0 < a (r • (ω:E n)) :=
-    hpos _ (smul_unitSphere_mem_closedBall ω hr.le le_rfl)
+  have hp (w : UnitSphere n) : 0 < a (r • (w:E n)) :=
+    hpos _ (smul_unitSphere_mem_closedBall w hr.le le_rfl)
   have hz : F =ᵐ[surfaceMeasure n] 0 :=
-    (integral_eq_zero_iff_of_nonneg (fun ω => mul_nonneg (hp ω).le (sq_nonneg _))
+    (integral_eq_zero_iff_of_nonneg (fun w => mul_nonneg (hp w).le (sq_nonneg _))
       (sphereInt hc)).mp hH
   have hF : F = 0 := (hc.ae_eq_iff_eq (surfaceMeasure n) continuous_const).mp hz
-  have hv (ω : UnitSphere n) : u (r • (ω:E n)) = 0 := by
-    have hw : F ω = 0 := congrFun hF ω
-    have hsq := (mul_eq_zero.mp hw).resolve_left (hp ω).ne'
+  have hv (w : UnitSphere n) : u (r • (w:E n)) = 0 := by
+    have hw : F w = 0 := congrFun hF w
+    have hsq := (mul_eq_zero.mp hw).resolve_left (hp w).ne'
     nlinarith
   have hB : conductivityFlux a u r = 0 := by
     simp [conductivityFlux,hv]
@@ -127,8 +127,8 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
       ∀ x ∈ ball (0:E n) r, conductivityDiv a u x = 0 :=
     fun x hx => hpde x (ball_subset_ball hr.2.le hx)
   have hH r (hr : r ∈ Ioo (0:ℝ) R) : 0 < conductivityHeight a u r := by
-    have h0 : 0 ≤ conductivityHeight a u r := integral_nonneg fun ω =>
-      mul_nonneg (hp r hr _ (smul_unitSphere_mem_closedBall ω hr.1.le le_rfl)).le (sq_nonneg _)
+    have h0 : 0 ≤ conductivityHeight a u r := integral_nonneg fun w =>
+      mul_nonneg (hp r hr _ (smul_unitSphere_mem_closedBall w hr.1.le le_rfl)).le (sq_nonneg _)
     apply lt_of_le_of_ne h0
     intro he
     obtain ⟨x,hx,hx'⟩ := hnonconstant r hr
@@ -146,8 +146,8 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     rw [← integral_const_mul]
     apply integral_mono (sphereInt ((nd_continuous ha r).mul ((scaled_continuous hu.continuous r).pow 2)))
       (sphereInt (continuous_const.mul ((scaled_continuous ha.continuous r).mul ((scaled_continuous hu.continuous r).pow 2))))
-    intro ω
-    have hb := hbound _ (smul_unitSphere_mem_closedBall ω hr.1.le hr.2.le) (ω:E n)
+    intro w
+    have hb := hbound _ (smul_unitSphere_mem_closedBall w hr.1.le hr.2.le) (w:E n)
     rw [unitSphere_norm,mul_one] at hb
     exact (mul_le_mul_of_nonneg_right ((le_abs_self _).trans hb) (sq_nonneg _)).trans_eq (by ring)
   have hxi r (hr : r ∈ Ioo (0:ℝ) R) :
@@ -178,7 +178,7 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     (fun r _ => conductivityHeight_deriv ha hu r)
     (fun r hr => conductivityFlux_deriv hn ha hu hr hpde)
     (fun r hr => conductivityFlux_cauchy a u ha hu r
-      (fun ω => (hp r hr _ (smul_unitSphere_mem_closedBall ω hr.1.le le_rfl)).le) (hH r hr))
+      (fun w => (hp r hr _ (smul_unitSphere_mem_closedBall w hr.1.le le_rfl)).le) (hH r hr))
     heta hxi
   exact ⟨C,hC,fun r hr => ⟨hH r hr,hB r hr,heta r hr,hmono⟩⟩
 
