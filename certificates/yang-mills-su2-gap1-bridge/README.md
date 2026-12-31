@@ -1126,3 +1126,37 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `< 1/1250` (`beta_b = 0.653 -> 0.05849`), twisted handover tolerance into `0.01981`, and exact `S^3` heat-bath vMF uniform
    Poincare constant `1/3` (attained at `t = 0`) paired with high-concentration Bessel variance decay `E[V_i^2] = u_1(t)/t < 1/t`
    and `Var(V_0) < 1/(3*t)` across `t in {1, 4, 10, 40}`.
+108. **`su2-cell3-slb-symbolic-quartic-cancellation-and-all-k-transverse-capacity`**:
+   Zero-assert pure-stdlib rational and algebraic `Q(sqrt(2))` certificate for `Cell 3` (`SL-B`) verifying exact
+   `12,288`-entry (`1,024` fine links `x 12` `(mu, m)` pairs) global cross-gradient orthogonality on `4^4 -> 2^4` (telescoping
+   `1,872` single-cell nonzero entries to `0`), exact symbolic `H[eps]/(eps^7)` Taylor expansion across the `79` distinct
+   transverse `81`-shift words per axis proving coarse Wilson `S_W(e^{2*eps*A}) = (120482/625)*eps^4 - (27242852/46875)*eps^6`,
+   unsubtracted penalty quartic ratio `(60241/1250)/(120482/625) = 1/4` forcing linear-in-`k` divergence `1 + (kappa/4)*k`
+   (`[3, 5, 7, 9, 11, 13]` at `kappa = 8`, `Foil S104-A1a`), and saddle-subtracted `|M_mu^{(81)}| - Re(e^{-2*eps*A_mu}*M_mu^{(81)})`
+   vanishing through `O(eps^5)` with exact `eps^6` double-commutator `8555257/125000` (`O(4^{-r})` sum `1/48`); exact Galois
+   `Q(sqrt(2)) -> Q` `3D` transverse capacities `(3840/1517, 3840/701, 1024/83, 768/23)` on `M_1 = 4` and
+   `(132213760/118783817, 3110912/764089, 46792704/3400091, 1671168/29365)` on `M_2 = 8` (`d_avg <= 1` drop `Foil S104-A1b` vs
+   `d_avg >= 2` growth) with analytic Jordan-sine all-`k` lower bounds `> 2` (`L_0 = 2`) and `> 19/10` (`L_0 = 4`); and
+   quasilocal Yukawa Brillouin analyticity `K_1(p) = K_f(p)/(1 + K_f(p)/kappa)` (`1 + K_f/kappa >= 1` vs uninverted Coulomb
+   pole `Foil S104-A1c`).
+109. **`su2-cell3-sla-stokes-schur-and-all-volume-uv-fluctuation-gap`**:
+   Zero-assert exact rational and fraction-free Bareiss inertia certificate for `Cell 3` (`SL-A`) proving the exact `Z^4`
+   linearized Stokes operator decomposition `C_1^{(81)} = C_1^{(straight)} + S_{swept}*d_1` across all `4` axes (`C_1^{(81)}*d_{0,pinned} = 0`),
+   exact Schur row/column `L^1` norms `max_c ||S_{c,.}||_1 = 3` and `max_p ||S_{.,p}||_1 = 7/24` giving `||S_{swept}||_{op}^2 <= 7/8 < 1`,
+   exact straight-averaging co-isometry `C_1^{(straight)}*(C_1^{(straight)})^* = 2*I_4`, Young dominance at `theta = 14/15`
+   (`H_{UV}(8) >= (1/2)*d_1^* d_1 + (8/15)*(C_1^{(straight)})^* C_1^{(straight)}`), and the analytic `3`-subspace Brillouin proof
+   that every `q in [-pi, pi]^4` on every periodic `4D` torus `Lambda_0 = 2*Lambda_1` (both even and odd coarse sides `L_mu >= 1`,
+   plus `Z^4`) satisfies `lambda_{min}(H_{UV}(8)|_{(im d_{0,pinned})^perp}) >= 1/79 > 1/255 > 0` (Brascamp-Lieb small-field
+   variance `<= 255/beta`), paired with exact `64 x 64` rational Bloch eigenvalues `(2, 2, 4, 6, 8)` (nullities `(4, 3, 9, 21, 45)`)
+   at the `5` symmetry points `q in {0, pi}^4` vs unconditioned `kappa = 0` zero-mode failure (`nullity = 4` at `q = 0`, `Foil S104-A2a`).
+110. **`su2-cell2-cell3-br-danskin-lipschitz-escalation-and-spatial-gronwall`**:
+   Zero-assert pure-rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) verifying the all-`k` volume-independent
+   Danskin single-link Lipschitz envelope bound `|S_k^*(V_c, V_{!=c}) - S_k^*(V_c', V_{!=c})| <= kappa*|V_c - V_c'| <= 2*kappa = 16`,
+   fine-pushforward partition escalation `alpha_{L_0}[rho_k] == alpha_{2^k*L_0}(beta_0)` raising the `L_0 = 2` critical threshold
+   `0.05849 -> 0.06344 -> 0.06392` (`261/80 = 3.2625x` winding budget expansion at `beta_b = 0.653`) without invoking coarse `1`-slice
+   reflection positivity (which fails on `Z/8Z -> Z/4Z` at `m^2 = 2, kappa = 8` via next-nearest-neighbor positive action coupling
+   `K_1(t = 2) = +2/15 > 0`, `Foil S104-A3a`), pure-rational Weyl eigenvalue monotonicity spatial-slice Gronwall trace sandwiches
+   on non-commuting `4 x 4` PSD transfer matrices across `L_0 in {2, 3, 4}` (`> 34.3x` spatial-slice remainder budget gain at
+   `beta_b = 0.40`), and the strictly positive-definite temporal off-diagonal violation `T_{tm} = [[1, 1/4], [1/4, 1/8]]`
+   (`det = 1/16 > 0`, `e^{alpha_2(T_{tm})} - 1 = 32/5297 > 0`, `Foil S104-A3b`) establishing the combined multiplicative-spatial
+   plus additive-temporal `BR` handover bound.

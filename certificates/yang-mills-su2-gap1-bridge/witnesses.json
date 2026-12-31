@@ -4552,5 +4552,183 @@
       "10",
       "40"
     ]
+  },
+  "cell3_slb_symbolic_quartic_cancellation_and_transverse_capacity": {
+    "cross_gradient_fine_torus_side": 4,
+    "cross_gradient_total_entries": 12288,
+    "cross_gradient_global_nonzero": 0,
+    "cross_gradient_single_cell_nonzero": 1872,
+    "distinct_transverse_words_per_axis": 79,
+    "toron_test_vectors": [
+      [
+        "1",
+        "1/5",
+        "-3/10"
+      ],
+      [
+        "-1/5",
+        "1",
+        "2/5"
+      ],
+      [
+        "3/10",
+        "-2/5",
+        "1"
+      ],
+      [
+        "1/2",
+        "1/2",
+        "-1/2"
+      ]
+    ],
+    "coarse_wilson_eps4": "120482/625",
+    "coarse_wilson_eps6": "-27242852/46875",
+    "unsubtracted_pen_eps4": "60241/1250",
+    "unsubtracted_pen_eps6": "-99006533/750000",
+    "unsubtracted_quartic_ratio": "1/4",
+    "foil_unsubtracted_kap8_multipliers_k1_to_6": [
+      3,
+      5,
+      7,
+      9,
+      11,
+      13
+    ],
+    "subtracted_pen_eps6": "8555257/125000",
+    "sextic_rg_step_factor": "1/4",
+    "sextic_rg_infinite_sum": "1/48",
+    "transverse_capacities_m4": [
+      "3840/1517",
+      "3840/701",
+      "1024/83",
+      "768/23"
+    ],
+    "transverse_capacities_m8": [
+      "132213760/118783817",
+      "3110912/764089",
+      "46792704/3400091",
+      "1671168/29365"
+    ],
+    "all_k_cap_floor_l0_2": "2",
+    "all_k_cap_floor_l0_4": "19/10",
+    "yukawa_kap8_denom_min": "1",
+    "yukawa_kap8_brillouin_corners_k1": [
+      "16/3",
+      "64/9",
+      "192/25"
+    ]
+  },
+  "cell3_sla_stokes_schur_and_all_volume_uv_gap": {
+    "swept_row_l1_norm": "3",
+    "swept_col_l1_distinct_norms": [
+      "1/24",
+      "1/12",
+      "7/24"
+    ],
+    "swept_schur_op_norm_sq": "7/8",
+    "young_theta": "14/15",
+    "dom_d1_coeff": "1/2",
+    "dom_c1_straight_coeff": "8/15",
+    "straight_coisometry_diag": "2",
+    "analytic_all_volume_uv_gap_sharp_floor": "1/79",
+    "analytic_all_volume_uv_gap_certified_floor": "1/255",
+    "bras_camp_lieb_variance_num": "255",
+    "symmetry_point_eigenvalues_and_nullities": [
+      {
+        "signs": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "lambda_min": 2,
+        "nullity": 4
+      },
+      {
+        "signs": [
+          -1,
+          1,
+          1,
+          1
+        ],
+        "lambda_min": 2,
+        "nullity": 3
+      },
+      {
+        "signs": [
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "lambda_min": 4,
+        "nullity": 9
+      },
+      {
+        "signs": [
+          -1,
+          -1,
+          -1,
+          1
+        ],
+        "lambda_min": 6,
+        "nullity": 21
+      },
+      {
+        "signs": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lambda_min": 8,
+        "nullity": 45
+      }
+    ],
+    "foil_unconditioned_kap0_q0_nullity": 4
+  },
+  "cell2_cell3_br_danskin_escalation_and_spatial_gronwall": {
+    "kappa_heatbath": "8",
+    "danskin_single_link_lipschitz_cap": "16",
+    "handover_box_l0": 2,
+    "alpha_l2_upper_b040": "429/100000",
+    "alpha_l2_upper_b0653": "5609/100000",
+    "escalated_thresholds_k0_k1_k2": [
+      "5849/100000",
+      "6344/100000",
+      "6392/100000"
+    ],
+    "b0653_budget_k0": "1/1250",
+    "b0653_budget_k2": "261/100000",
+    "b0653_escalation_gain": "261/80",
+    "coarse_z4_propagator_q": [
+      "3/8",
+      "15/56",
+      "3/16",
+      "15/56"
+    ],
+    "coarse_z4_kernel_realspace": [
+      "58/15",
+      "-2/3",
+      "2/15",
+      "-2/3"
+    ],
+    "spatial_gronwall_test_l0s": [
+      2,
+      3,
+      4
+    ],
+    "b040_spatial_budget_min_gain": "343/10",
+    "foil_temporal_offdiag_matrix": [
+      [
+        "1",
+        "1/4"
+      ],
+      [
+        "1/4",
+        "1/8"
+      ]
+    ],
+    "foil_temporal_offdiag_e_alpha2_minus_1": "32/5297"
   }
 }
