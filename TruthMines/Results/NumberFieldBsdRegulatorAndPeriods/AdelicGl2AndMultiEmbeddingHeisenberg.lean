@@ -29,9 +29,9 @@ Completes the arithmetic-Galois and motivic period-independence core over arbitr
 
 1. **Section 1 (`NonSolvableSl2TransferAndPadicLift`)**:
    Embeds any number field `K` into a Galois closure `L : IntermediateField ℚ ℂ` containing `I`,
-   transfers full `SL(2, ZMod ℓ)` from `derivedSeries GQ 1` to `GK L` for all primes
-   `ℓ > max [L : ℚ] 5` via `[L : ℚ]`-th transvection powers and Mathlib's transvection generation of
-   `SL(2, 𝔽_ℓ)`, and lifts all of `SL(2, ℤ_[ℓ])` into `GK L` via the three square-zero generators
+   transfers full `SL(2, ZMod ℓ)` from the full `GQ` image to `GK L` for primes
+   `ℓ > [L : ℚ]` via `[L : ℚ]`-th transvection powers and Mathlib's transvection generation of
+   `SL(2, 𝔽_ℓ)`, and for `ℓ ≥ 5` lifts all of `SL(2, ℤ_[ℓ])` into `GK L` via the three square-zero generators
    `N₁, N₂, N₃` of `sl₂(𝔽_ℓ)`.
 2. **Section 2 (`GaloisOrbitFreeBasisAndBashmakovSahNF`)**:
    Establishes Northcott finiteness of `E(L)_tors`, extracts a finite `ℤ`-basis `B_pts` of the
@@ -114,14 +114,7 @@ theorem sl2_transfer_to_GK_of_finrank_lt
     rw [← ker_restrictK L, MonoidHom.mem_ker, map_pow]
     exact pow_card_eq_one
   let H_img : Subgroup SL(2, ZMod ℓ) :=
-    { carrier := {s | ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s}
-      one_mem' := ⟨1, (GK L).one_mem, by rw [map_one, map_one]⟩
-      mul_mem' := by
-        rintro s₁ s₂ ⟨σ₁, hσ₁, h1⟩ ⟨σ₂, hσ₂, h2⟩
-        exact ⟨σ₁ * σ₂, (GK L).mul_mem hσ₁ hσ₂, by rw [map_mul, map_mul, h1, h2]⟩
-      inv_mem' := by
-        rintro s ⟨σ, hσ, h1⟩
-        exact ⟨σ⁻¹, (GK L).inv_mem hσ, by rw [map_inv, map_inv, h1]⟩ }
+    ((GK L).map (galoisTorsionRep Ψ_p)).comap Matrix.SpecialLinearGroup.toGL
   refine sl2_mem_of_transvections (H := H_img) (fun x ↦ ?_) (fun y ↦ ?_)
   · obtain ⟨σ, hσ⟩ := hΨ_gq (upperTransvection ((d : ZMod ℓ)⁻¹ * x))
     refine ⟨σ ^ d, hpow_GK σ, ?_⟩
@@ -147,7 +140,7 @@ private theorem sl2_mem_commutator_subgroup {ℓ : ℕ} [Fact ℓ.Prime] (hℓ_g
     hImage ⟨s, rfl⟩
   rw [← map_commutator_eq] at hm
   have hK : commutator G ≤ K_sub := by
-    rw [commutator_def, Subgroup.commutator_le]
+    apply Subgroup.commutator_le.mpr
     intro g₁ _ g₂ _
     exact hcomm g₁ g₂
   exact Subgroup.map_mono hK hm

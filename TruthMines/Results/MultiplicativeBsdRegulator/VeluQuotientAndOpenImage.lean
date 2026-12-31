@@ -75,7 +75,6 @@ theorem eventually_const_mul_pow_lt_exp_mul {p n_p d : ℕ} (hp : 2 ≤ p) (hnp 
     _ < r ^ ℓ := h2
     _ = (p : ℝ) ^ (n_p * ℓ) := by dsimp only [r]; rw [← pow_mul]
 
-
 /-! ## Section 1: Weierstrass `VariableChange` Point Group Isomorphism and Short Integral Scaling -/
 
 section VariableChangeAndShortIntegralModel
