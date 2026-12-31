@@ -36,14 +36,15 @@ variable {d n i j N : ℕ} {a s t u x y r β m q K L B D R C : ℝ}
 variable [NeZero d] {U : ℕ → Pair d} {E : ℝ}
 
 lemma move_reading (i : ℕ) {P : Law d} (hP : Inside P.μ 1) (e : Space d) (p : Scalar) :
-    let a := ⟪SlicingSharpness.axis d 5,e⟫
+    let a := ⟪(5 : ℝ) • e0 d,e⟫
     (∫ x, p.f ⟪x,e⟫ ∂(move i P).μ) =
       radius i * (∫ x, (Fan.shifted p (radius_pos' i) a).f ⟪x,e⟫ ∂P.μ) +
         p.f (radius i * a) := by
   intro a
   rw [move,integral_map (measurable_shift i).aemeasurable (by fun_prop)]
   simp only [shift,real_inner_smul_left,inner_add_left]
-  exact Fan.affine_reading hP (by fun_prop) p (radius_pos' i) a
+  have hc : Continuous (fun x : Space d => ⟪x,e⟫) := by fun_prop
+  exact Fan.affine_reading hP hc p (radius_pos' i) a
 
 def response (U : ℕ → Pair d) (q : ℝ) (i : ℕ) (g : Orth d) :=
   mass q i * radius i * signal (U i) g
