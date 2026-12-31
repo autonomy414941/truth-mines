@@ -64,7 +64,10 @@ lemma mpShiftRot_rho (θ φ s : ℝ) (x : E) : rho4 (mpShiftRot θ φ s x)=rho4 
 lemma mpShiftRot_N (θ φ s : ℝ) (x : E) :
     mpN (mpShiftRot θ φ s x)=mpRotVec θ φ (mpN x) := by
   ext i
-  fin_cases i <;> simp [mpN,mpRadialDir,mpShiftRot,mpRotVec,e,Pi.single_apply,mpShiftRot_rho] <;> ring
+  refine Fin.cases ?_ (fun j=>?_) i
+  · rfl
+  · rw [mpN_spatial,mpShiftRot_rho]
+    fin_cases j <;> simp [mpRotVec,mpShiftRot,mpN,mpRadialDir,e,Pi.single_apply] <;> ring
 
 lemma mpCov_rot (θ φ : ℝ) (u v : E) : mpCov (mpRotVec θ φ u) (mpRotVec θ φ v)=mpCov u v := by
   simp only [mpCov,Fin.sum_univ_five,mpRotVec,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
@@ -77,9 +80,25 @@ lemma mpShiftRot_DN (θ φ s : ℝ) (x u : E) :
   ext k
   fin_cases k
   · simp [mpDN,mpCov,mpRotVec]
-  all_goals
-    simp only [mpCov_dn _ (by decide),mpShiftRot_N,mpCov_rot,mpShiftRot_rho,mpRotVec,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
+  · change mpCov (mpDN (mpShiftRot θ φ s x) 1) (mpRotVec θ φ u)=
+      Real.cos θ*mpCov (mpDN x 1) u-Real.sin θ*mpCov (mpDN x 2) u
+    rw [mpCov_dn 1 (by decide),mpCov_dn 1 (by decide),mpCov_dn 2 (by decide),mpShiftRot_N,mpCov_rot,mpShiftRot_rho]
+    simp only [mpRotVec,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
+    ring
+  · change mpCov (mpDN (mpShiftRot θ φ s x) 2) (mpRotVec θ φ u)=
+      Real.sin θ*mpCov (mpDN x 1) u+Real.cos θ*mpCov (mpDN x 2) u
+    rw [mpCov_dn 2 (by decide),mpCov_dn 1 (by decide),mpCov_dn 2 (by decide),mpShiftRot_N,mpCov_rot,mpShiftRot_rho]
+    simp only [mpRotVec,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
+    ring
+  · change mpCov (mpDN (mpShiftRot θ φ s x) 3) (mpRotVec θ φ u)=
+      Real.cos φ*mpCov (mpDN x 3) u-Real.sin φ*mpCov (mpDN x 4) u
+    rw [mpCov_dn 3 (by decide),mpCov_dn 3 (by decide),mpCov_dn 4 (by decide),mpShiftRot_N,mpCov_rot,mpShiftRot_rho]
+    simp only [mpRotVec,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
+    ring
+  · change mpCov (mpDN (mpShiftRot θ φ s x) 4) (mpRotVec θ φ u)=
+      Real.sin φ*mpCov (mpDN x 3) u+Real.cos φ*mpCov (mpDN x 4) u
+    rw [mpCov_dn 4 (by decide),mpCov_dn 3 (by decide),mpCov_dn 4 (by decide),mpShiftRot_N,mpCov_rot,mpShiftRot_rho]
+    simp only [mpRotVec,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
     ring
 
 lemma mpShiftRot_W1 (θ φ s : ℝ) (x u : E) :

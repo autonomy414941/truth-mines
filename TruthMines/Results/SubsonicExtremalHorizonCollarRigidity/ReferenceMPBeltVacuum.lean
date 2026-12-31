@@ -61,36 +61,68 @@ def mpBeltINum (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
     (K 0), (K 0), (K 4)*a*b*z^2*(a+b)*(z-(K 1))^2, (K 0), (K 0);
     (K 0), (K 4)*a*b*r*z*(a+b)*(z-(K 1)), (K 0), -(K 4)*a*(z-(K 1))*(a*z-a-b)*(a*z-a-b*z), -(K 4)*a*b*z*(z-(K 1))*(a*z-a-b*z);
     (K 0), (K 4)*a*b*r*z*(a+b)*(z-(K 1)), (K 0), -(K 4)*a*b*z*(z-(K 1))*(a*z-a-b*z), -(K 4)*b*z*(a+b*z)*(a*z-a-b*z)]
-def mpBeltCNum (a b : ℝ) (i : I) : Matrix I I (RefBeltJet mpBelt) :=
+set_option maxHeartbeats 1000000 in
+def mpBeltCNum0 (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
   let a := K (U:=mpBelt) a
   let b := K (U:=mpBelt) b
   let r := R (U:=mpBelt)
   let z := Z (U:=mpBelt)
-  ![!![-(K 2)*a*b*r*z*(z-(K 1))*(a*z-a-b*z), (K 0), z*(a-b)*(z-(K 1))*(a*z-a-b*z)^2, b*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), -a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
+  !![-(K 2)*a*b*r*z*(z-(K 1))*(a*z-a-b*z), (K 0), z*(a-b)*(z-(K 1))*(a*z-a-b*z)^2, b*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), -a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
     (K 0), (K 0), (K 0), (K 0), (K 0);
     z*(a-b)*(z-(K 1))*(a*z-a-b*z)^2, (K 0), (K 0), (K 0), (K 0);
     b*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), (K 0), (K 0), (K 0), (K 0);
-    -a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), (K 0), (K 0), (K 0)],
+    -a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), (K 0), (K 0), (K 0)]
+
+set_option maxHeartbeats 1000000 in
+def mpBeltCNum1 (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
+  let a := K (U:=mpBelt) a
+  let b := K (U:=mpBelt) b
+  let r := R (U:=mpBelt)
+  let z := Z (U:=mpBelt)
   !![-(K 2)*a*b*r^3*z*(z-(K 1))*(a*z-a-b*z), -r*z*(a-b)*(z-(K 1))*(a*z-a-b*z)*(a*z^2-(K 2)*a*z+a-b*z^2), (K 0), b*r^2*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), -a*r^2*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
     -r*z*(a-b)*(z-(K 1))*(a*z-a-b*z)*(a*z^2-(K 2)*a*z+a-b*z^2), (K 0), z*(a-b)*(z-(K 1))*(a*z-a-b*z)^2, -b*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
     (K 0), z*(a-b)*(z-(K 1))*(a*z-a-b*z)^2, (K 0), (K 0), (K 0);
     b*r^2*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), -b*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), (K 0), (K 0), (K 0);
-    -a*r^2*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), (K 0), (K 0)],
+    -a*r^2*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), a*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), (K 0), (K 0)]
+
+set_option maxHeartbeats 1000000 in
+def mpBeltCNum2 (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
+  let a := K (U:=mpBelt) a
+  let b := K (U:=mpBelt) b
+  let r := R (U:=mpBelt)
+  let z := Z (U:=mpBelt)
   !![-a*b*r^2*z^2*(a-b)*(z-(K 1))^2, z^2*(a-b)*(z-(K 1))^2*(a*z-a-b*z)^2, (K 0), -b*r*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+(K 2)*a^2-(K 2)*a*b*z^2+(K 2)*a*b*z+b^2*z^2), a*r*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+a^2-(K 2)*a*b*z^2+(K 2)*a*b*z+b^2*z^2+b^2);
     z^2*(a-b)*(z-(K 1))^2*(a*z-a-b*z)^2, (K 0), (K 0), (K 0), (K 0);
     (K 0), (K 0), -(a*z-a-b*z)^2*(a*z^2-(K 2)*a*z+a-b*z^2), (K 0), (K 0);
     -b*r*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+(K 2)*a^2-(K 2)*a*b*z^2+(K 2)*a*b*z+b^2*z^2), (K 0), (K 0), b*z^2*(z-(K 1))^2*(-a^2+a*b*z^2-(K 2)*a*b*z-b^2*z^2), -a*b*z^2*(z-(K 1))^2*(a*z^2-(K 2)*a*z+a-b*z^2);
-    a*r*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+a^2-(K 2)*a*b*z^2+(K 2)*a*b*z+b^2*z^2+b^2), (K 0), (K 0), -a*b*z^2*(z-(K 1))^2*(a*z^2-(K 2)*a*z+a-b*z^2), a*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+a^2-a*b*z^2+a*b+b^2)],
+    a*r*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+a^2-(K 2)*a*b*z^2+(K 2)*a*b*z+b^2*z^2+b^2), (K 0), (K 0), -a*b*z^2*(z-(K 1))^2*(a*z^2-(K 2)*a*z+a-b*z^2), a*z^2*(z-(K 1))^2*(a^2*z^2-(K 2)*a^2*z+a^2-a*b*z^2+a*b+b^2)]
+
+set_option maxHeartbeats 1000000 in
+def mpBeltCNum3 (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
+  let a := K (U:=mpBelt) a
+  let b := K (U:=mpBelt) b
+  let r := R (U:=mpBelt)
+  let z := Z (U:=mpBelt)
   !![(K 2)*a*b*r^2*z*(z-(K 1))*(a*z-a-b*z), z*(z-(K 1))*(a*z-a-b*z)^3, -(K 2)*a*r*(z-(K 1))*(a*z-a-b*z)^2, -b*r*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
     z*(z-(K 1))*(a*z-a-b*z)^3, (K 0), (K 0), (K 0), (K 0);
     -(K 2)*a*r*(z-(K 1))*(a*z-a-b*z)^2, (K 0), (K 0), -(a+b*z)*(z-(K 1))*(a*z-a-b*z)^2, a*(z-(K 1))^2*(a*z-a-b*z)^2;
     -b*r*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), (K 0), -(a+b*z)*(z-(K 1))*(a*z-a-b*z)^2, (K 0), (K 0);
-    a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), a*(z-(K 1))^2*(a*z-a-b*z)^2, (K 0), (K 0)],
+    a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), a*(z-(K 1))^2*(a*z-a-b*z)^2, (K 0), (K 0)]
+
+set_option maxHeartbeats 1000000 in
+def mpBeltCNum4 (a b : ℝ) : Matrix I I (RefBeltJet mpBelt) :=
+  let a := K (U:=mpBelt) a
+  let b := K (U:=mpBelt) b
+  let r := R (U:=mpBelt)
+  let z := Z (U:=mpBelt)
   !![(K 2)*a*b*r^2*z*(z-(K 1))*(a*z-a-b*z), z*(z-(K 1))*(a*z-a-b*z)^3, -(K 2)*b*r*z*(a*z-a-b*z)^2, -b*r*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b);
     z*(z-(K 1))*(a*z-a-b*z)^3, (K 0), (K 0), (K 0), (K 0);
     -(K 2)*b*r*z*(a*z-a-b*z)^2, (K 0), (K 0), -b*z^2*(a*z-a-b*z)^2, z*(a*z-a-b)*(a*z-a-b*z)^2;
     -b*r*z^2*(z-(K 1))*(a*z-(K 2)*a-b*z)*(a*z-a-b*z), (K 0), -b*z^2*(a*z-a-b*z)^2, (K 0), (K 0);
-    a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), z*(a*z-a-b)*(a*z-a-b*z)^2, (K 0), (K 0)]] i
+    a*r*z*(z-(K 1))^2*(a*z-a-b*z)*(a*z-a-b*z-b), (K 0), z*(a*z-a-b)*(a*z-a-b*z)^2, (K 0), (K 0)]
+
+def mpBeltCNum (a b : ℝ) (i : I) : Matrix I I (RefBeltJet mpBelt) :=
+  ![mpBeltCNum0 a b, mpBeltCNum1 a b, mpBeltCNum2 a b, mpBeltCNum3 a b, mpBeltCNum4 a b] i
 
 def mpBeltMetric (a b : ℝ) : MetricField :=
   RefBelt.metric (mpBeltGNum a b) (mpBeltGDen a b)
@@ -104,6 +136,7 @@ lemma mpBelt_inverse_numerator (a b : ℝ) (x : E) :
   fin_cases i <;> fin_cases j <;>
     norm_num [mpBeltGNum,mpBeltINum,mpBeltGDen,mpBeltIDen,RefBelt.matrixNumerator,
       Matrix.mul_apply,Fin.sum_univ_five,Matrix.one_apply] <;> ring
+  all_goals simp
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
@@ -112,15 +145,17 @@ lemma mpBelt_lowered_numerator (a b : ℝ) (x : E) (k i j : I) :
       (mpBeltCNum a b) (mpBeltCDen a b) x k i j := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
     norm_num [RefBelt.loweredIdentity,RefBeltJet.derivNum,mpBeltGNum,mpBeltGDen,
-      mpBeltCNum,mpBeltCDen,Fin.sum_univ_five,e,Pi.single_apply] <;> ring
+      mpBeltCNum,mpBeltCNum0,mpBeltCNum1,mpBeltCNum2,mpBeltCNum3,mpBeltCNum4,mpBeltCDen,Fin.sum_univ_five,e,Pi.single_apply] <;> ring
+  all_goals simp
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
 lemma mpBelt_ricci_numerator (a b : ℝ) (x : E) (i j : I) :
     RefBelt.ricciNumerator (mpBeltCNum a b) (mpBeltCDen a b) x i j=0 := by
   fin_cases i <;> fin_cases j <;>
-    norm_num [RefBelt.ricciNumerator,RefBeltJet.derivNum,mpBeltCNum,mpBeltCDen,
+    norm_num [RefBelt.ricciNumerator,RefBeltJet.derivNum,mpBeltCNum,mpBeltCNum0,mpBeltCNum1,mpBeltCNum2,mpBeltCNum3,mpBeltCNum4,mpBeltCDen,
       Fin.sum_univ_five,e,Pi.single_apply] <;> ring
+  all_goals simp
 
 lemma mpBelt_denominators {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {x : E} (hx : x∈mpBelt) :
     (mpBeltGDen a b).f x≠0 ∧ (mpBeltIDen a b).f x≠0 ∧ (mpBeltCDen a b).f x≠0 := by

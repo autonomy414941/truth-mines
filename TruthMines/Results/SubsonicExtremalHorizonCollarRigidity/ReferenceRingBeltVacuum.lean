@@ -98,6 +98,7 @@ lemma ringBelt_inverse_numerator (ell : ℝ) (x : E) :
   fin_cases i <;> fin_cases j <;>
     norm_num [ringBeltGNum,ringBeltINum,ringBeltGDen,ringBeltIDen,RefBelt.matrixNumerator,
       Matrix.mul_apply,Fin.sum_univ_five,Matrix.one_apply] <;> ring
+  all_goals simp
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
@@ -107,6 +108,7 @@ lemma ringBelt_lowered_numerator (ell : ℝ) (x : E) (k i j : I) :
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
     norm_num [RefBelt.loweredIdentity,RefBeltJet.derivNum,ringBeltGNum,ringBeltGDen,
       ringBeltCNum,ringBeltCDen,Fin.sum_univ_five,e,Pi.single_apply] <;> ring
+  all_goals simp
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
@@ -115,6 +117,7 @@ lemma ringBelt_ricci_numerator (ell : ℝ) (x : E) (i j : I) :
   fin_cases i <;> fin_cases j <;>
     norm_num [RefBelt.ricciNumerator,RefBeltJet.derivNum,ringBeltCNum,ringBeltCDen,
       Fin.sum_univ_five,e,Pi.single_apply] <;> ring
+  all_goals simp
 
 lemma ringBelt_denominators {ell : ℝ} (he : ell≠0) {x : E} (hx : x∈ringBelt) :
     (ringBeltGDen ell).f x≠0 ∧ (ringBeltIDen ell).f x≠0 ∧ (ringBeltCDen ell).f x≠0 := by

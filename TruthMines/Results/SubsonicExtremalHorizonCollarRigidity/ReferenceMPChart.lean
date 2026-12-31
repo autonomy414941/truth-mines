@@ -88,7 +88,10 @@ lemma mpChart_rho {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) :
   have hn := mpPolar_norm (a:=a) (b:=b) hw.1
   have hp : (0:ℝ)<1+mpGammaZ a b (w 2)*w 1 := hw.2
   unfold rho4
-  simp only [mpChart,embed4,Fin.cases_succ]
+  change Real.sqrt (((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 1)^2+
+    ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 2)^2+
+    ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 3)^2+
+    ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 4)^2)=_
   rw [show ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 1)^2+
       ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 2)^2+
       ((1+mpGammaZ a b (w 2)*w 1)*mpPolar a b w 3)^2+
@@ -159,7 +162,10 @@ lemma mpChartJ_dN {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) (k i : I) :
     mpCov (mpDN (mpChart a b w) k) (fun l=>mpChartJ a b w l i)=
       D i (fun z=>mpPolar a b z k) w := by
   have hx := mpChart_mapsTo a b hw
-  simp_rw [← mpN_partial hx]
+  have he : mpDN (mpChart a b w) k=(fun l=>D l (fun y=>mpN y k) (mpChart a b w)) := by
+    funext l; exact (mpN_partial hx l k).symm
+  rw [he]
+  unfold mpChartJ
   rw [refD_chain (mpChartDom_open a b) mpPositiveDomain_open
     (mpChart_smooth a b) (mpChart_mapsTo a b) (mpN_smooth k) hw i]
   exact refD_loc (mpChartDom_open a b) (fun y hy=>congrFun (mpChart_N hy) k) hw i
@@ -168,9 +174,13 @@ lemma mpChartJ_dR {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) (i : I) :
     mpCov (mpN (mpChart a b w)) (fun l=>mpChartJ a b w l i)=
       D i (fun z=>mpGammaZ a b (z 2)*z 1) w := by
   have hx := mpChart_mapsTo a b hw
-  simp_rw [← mpSignedRad_partial hx]
+  have he : mpN (mpChart a b w)=(fun l=>D l mpSignedRad (mpChart a b w)) := by
+    funext l; exact (mpSignedRad_partial hx l).symm
+  rw [he]
+  unfold mpChartJ
+  have hs : ContDiffOn ℝ ∞ mpSignedRad mpPositiveDomain := mpRho4_smooth.sub contDiffOn_const
   rw [refD_chain (mpChartDom_open a b) mpPositiveDomain_open
-    (mpChart_smooth a b) (mpChart_mapsTo a b) (mpRho4_smooth.sub contDiffOn_const) hw i]
+    (mpChart_smooth a b) (mpChart_mapsTo a b) hs hw i]
   apply refD_loc (mpChartDom_open a b) _ hw i
   intro y hy
   unfold mpSignedRad
@@ -181,7 +191,10 @@ lemma mpChartJ_dGamma {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) (i : I) :
     mpCov (mpDGamma a b (mpChart a b w)) (fun l=>mpChartJ a b w l i)=
       D i (fun z=>mpGammaZ a b (z 2)) w := by
   have hx := mpChart_mapsTo a b hw
-  simp_rw [← mpGamma_partial hx]
+  have he : mpDGamma a b (mpChart a b w)=(fun l=>D l (mpGamma a b) (mpChart a b w)) := by
+    funext l; exact (mpGamma_partial hx a b l).symm
+  rw [he]
+  unfold mpChartJ
   rw [refD_chain (mpChartDom_open a b) mpPositiveDomain_open
     (mpChart_smooth a b) (mpChart_mapsTo a b) (mpGamma_smooth a b) hw i]
   exact refD_loc (mpChartDom_open a b) (fun y hy=>mpChart_Gamma hy) hw i
@@ -189,12 +202,13 @@ lemma mpChartJ_dGamma {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) (i : I) :
 lemma mpGammaZ_partial (a b : ℝ) (w : E) (i : I) :
     D i (fun z=>mpGammaZ a b (z 2)) w=(a+b)*(b-a)/4*e i 2 := by
   have d := hasFDerivAt_apply (𝕜:=ℝ) (F':=fun _ : I=>ℝ) 2 w
-  have h := ((d.const_sub 1).const_smul a).add (d.const_smul b)
-  have h' := h.const_smul ((a+b)/4)
+  have h := ((d.const_sub 1).const_mul a).fun_add (d.const_mul b)
+  have h' := h.const_mul ((a+b)/4)
   have he : (fun z:E=>mpGammaZ a b (z 2))=
       fun z:E=>((a+b)/4)*(a*(1-z 2)+b*z 2) := by funext z; unfold mpGammaZ; ring
   rw [he,D,Coordinate.partialAlong,h'.fderiv]
   simp only [_root_.smul_apply,_root_.add_apply,_root_.neg_apply,smul_eq_mul]
+  change (a+b)/4*(a*(-e i 2)+b*e i 2)=_
   ring
 
 lemma mpRescaledR_partial (a b : ℝ) (w : E) (i : I) :
@@ -224,29 +238,37 @@ lemma mpPolar_partial {a b : ℝ} {w : E} (hw : w∈mpBelt) (k i : I) :
   have h1 := (hd 2).sqrt hw.1.ne'
   have h2 := ((hd 2).const_sub 1).sqrt (sub_pos.mpr hw.2).ne'
   have hcos1 := (Real.hasDerivAt_cos (mpAngle1 a b*w 3)).comp_hasFDerivAt w
-    ((hd 3).const_smul (mpAngle1 a b))
+    ((hd 3).const_mul (mpAngle1 a b))
   have hsin1 := (Real.hasDerivAt_sin (mpAngle1 a b*w 3)).comp_hasFDerivAt w
-    ((hd 3).const_smul (mpAngle1 a b))
+    ((hd 3).const_mul (mpAngle1 a b))
   have hcos2 := (Real.hasDerivAt_cos (mpAngle2 a b*w 4)).comp_hasFDerivAt w
-    ((hd 4).const_smul (mpAngle2 a b))
+    ((hd 4).const_mul (mpAngle2 a b))
   have hsin2 := (Real.hasDerivAt_sin (mpAngle2 a b*w 4)).comp_hasFDerivAt w
-    ((hd 4).const_smul (mpAngle2 a b))
+    ((hd 4).const_mul (mpAngle2 a b))
   fin_cases k
   · exact Coordinate.partialAlong_const e i 0 w
   · change (fderiv ℝ (fun z:E=>Real.sqrt (z 2)*Real.cos (mpAngle1 a b*z 3)) w) (e i)=_
-    rw [(h1.mul hcos1).fderiv]
+    have hd' := (h1.fun_mul hcos1).fderiv
+    simp only [Function.comp_def] at hd'
+    rw [hd']
     simp [mpPolarRate]
     ring
   · change (fderiv ℝ (fun z:E=>Real.sqrt (z 2)*Real.sin (mpAngle1 a b*z 3)) w) (e i)=_
-    rw [(h1.mul hsin1).fderiv]
+    have hd' := (h1.fun_mul hsin1).fderiv
+    simp only [Function.comp_def] at hd'
+    rw [hd']
     simp [mpPolarRate]
     ring
   · change (fderiv ℝ (fun z:E=>Real.sqrt (1-z 2)*Real.cos (mpAngle2 a b*z 4)) w) (e i)=_
-    rw [(h2.mul hcos2).fderiv]
+    have hd' := (h2.fun_mul hcos2).fderiv
+    simp only [Function.comp_def] at hd'
+    rw [hd']
     simp [mpPolarRate]
     ring
   · change (fderiv ℝ (fun z:E=>Real.sqrt (1-z 2)*Real.sin (mpAngle2 a b*z 4)) w) (e i)=_
-    rw [(h2.mul hsin2).fderiv]
+    have hd' := (h2.fun_mul hsin2).fderiv
+    simp only [Function.comp_def] at hd'
+    rw [hd']
     simp [mpPolarRate]
     ring
 
@@ -258,9 +280,13 @@ lemma mpPolarRate_pair1 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i j : I) :
   have hsq := Real.sq_sqrt hw.1.le
   have hc := Real.cos_sq_add_sin_sq (mpAngle1 a b*w 3)
   simp only [mpPolarRate,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
-  field_simp [hs.ne',hw.1.ne']
-  rw [hsq]
-  linear_combination (w 2*e i 2*e j 2+4*mpAngle1 a b^2*(w 2)^3*e i 3*e j 3)*hc
+  calc
+    _ = e i 2*e j 2/(4*(Real.sqrt (w 2))^2)*
+        (Real.cos (mpAngle1 a b*w 3)^2+Real.sin (mpAngle1 a b*w 3)^2)+
+        mpAngle1 a b^2*(Real.sqrt (w 2))^2*e i 3*e j 3*
+          (Real.cos (mpAngle1 a b*w 3)^2+Real.sin (mpAngle1 a b*w 3)^2) := by
+      field_simp [hs.ne']; ring
+    _ = _ := by rw [hsq,hc]; ring
 
 lemma mpPolarRate_pair2 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i j : I) :
     mpPolarRate a b w 3 i*mpPolarRate a b w 3 j+
@@ -270,9 +296,13 @@ lemma mpPolarRate_pair2 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i j : I) :
   have hsq := Real.sq_sqrt (sub_nonneg.mpr hw.2.le)
   have hc := Real.cos_sq_add_sin_sq (mpAngle2 a b*w 4)
   simp only [mpPolarRate,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
-  field_simp [hs.ne',(sub_pos.mpr hw.2).ne']
-  rw [hsq]
-  linear_combination ((1-w 2)*e i 2*e j 2+4*mpAngle2 a b^2*(1-w 2)^3*e i 4*e j 4)*hc
+  calc
+    _ = e i 2*e j 2/(4*(Real.sqrt (1-w 2))^2)*
+        (Real.cos (mpAngle2 a b*w 4)^2+Real.sin (mpAngle2 a b*w 4)^2)+
+        mpAngle2 a b^2*(Real.sqrt (1-w 2))^2*e i 4*e j 4*
+          (Real.cos (mpAngle2 a b*w 4)^2+Real.sin (mpAngle2 a b*w 4)^2) := by
+      field_simp [hs.ne']; ring
+    _ = _ := by rw [hsq,hc]; ring
 
 lemma mpPolarRate_area1 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i : I) :
     mpPolar a b w 1*mpPolarRate a b w 2 i-mpPolar a b w 2*mpPolarRate a b w 1 i=
@@ -280,10 +310,10 @@ lemma mpPolarRate_area1 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i : I) :
   have hs := Real.sqrt_pos.mpr hw.1
   have hc := Real.cos_sq_add_sin_sq (mpAngle1 a b*w 3)
   simp only [mpPolar,mpPolarRate,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
-  field_simp [hs.ne']
-  linear_combination (2*Real.sqrt (w 2)*mpAngle1 a b*w 2*e i 3)*hc +
-    (2*Real.sqrt (w 2)*mpAngle1 a b*e i 3*(Real.cos (mpAngle1 a b*w 3)^2+
-      Real.sin (mpAngle1 a b*w 3)^2))*Real.sq_sqrt hw.1.le
+  calc
+    _ = (Real.sqrt (w 2))^2*mpAngle1 a b*e i 3*
+      (Real.cos (mpAngle1 a b*w 3)^2+Real.sin (mpAngle1 a b*w 3)^2) := by ring
+    _ = _ := by rw [Real.sq_sqrt (by linarith [hw.1,hw.2]),hc]; ring
 
 lemma mpPolarRate_area2 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i : I) :
     mpPolar a b w 3*mpPolarRate a b w 4 i-mpPolar a b w 4*mpPolarRate a b w 3 i=
@@ -291,9 +321,9 @@ lemma mpPolarRate_area2 {a b : ℝ} {w : E} (hw : w∈mpBelt) (i : I) :
   have hs := Real.sqrt_pos.mpr (sub_pos.mpr hw.2)
   have hc := Real.cos_sq_add_sin_sq (mpAngle2 a b*w 4)
   simp only [mpPolar,mpPolarRate,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.isValue]
-  field_simp [hs.ne']
-  linear_combination (2*Real.sqrt (1-w 2)*mpAngle2 a b*(1-w 2)*e i 4)*hc +
-    (2*Real.sqrt (1-w 2)*mpAngle2 a b*e i 4*(Real.cos (mpAngle2 a b*w 4)^2+
-      Real.sin (mpAngle2 a b*w 4)^2))*Real.sq_sqrt (sub_nonneg.mpr hw.2.le)
+  calc
+    _ = (Real.sqrt (1-w 2))^2*mpAngle2 a b*e i 4*
+      (Real.cos (mpAngle2 a b*w 4)^2+Real.sin (mpAngle2 a b*w 4)^2) := by ring
+    _ = _ := by rw [Real.sq_sqrt (by linarith [hw.1,hw.2]),hc]; ring
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

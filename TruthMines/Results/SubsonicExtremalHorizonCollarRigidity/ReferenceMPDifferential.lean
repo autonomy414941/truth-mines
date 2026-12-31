@@ -33,8 +33,8 @@ lemma refD_directional {f : E→ℝ} {x : E} (v : E) :
   simp only [mpCov,D,Coordinate.partialAlong,map_smul,smul_eq_mul,refProj]
   apply Finset.sum_congr rfl
   intro i _
-  change (fderiv ℝ f x) (e i)*v i=(fderiv ℝ f x) (e i)*v i
-  rfl
+  change (fderiv ℝ f x) (e i)*v i=v i*(fderiv ℝ f x) (e i)
+  ring
 
 lemma refD_chain {U V : Set E} (hu : IsOpen U) (hv : IsOpen V) {F : E→E}
     (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V) {f : E→ℝ}
@@ -107,15 +107,13 @@ lemma mpGamma_partial {x : E} (hx : 0<rho4 x) (a b : ℝ) (i : I) :
   have hs (k : I) : HasFDerivAt (fun y=>mpN y k^2)
       ((2*mpN x k) • fderiv ℝ (fun y=>mpN y k) x) x := by
     convert (hd k).hasFDerivAt.pow 2 using 1 <;> simp [pow_one]
-  have h := ((((hs 3).add (hs 4)).const_smul a).add
-    (((hs 1).add (hs 2)).const_smul b)).const_smul ((a+b)/4)
+  have h := ((((hs 3).fun_add (hs 4)).const_mul a).fun_add
+    (((hs 1).fun_add (hs 2)).const_mul b)).const_mul ((a+b)/4)
   have he : mpGamma a b=(fun y=>((a+b)/4)*(a*(mpN y 3^2+mpN y 4^2)+b*(mpN y 1^2+mpN y 2^2))) := by
     funext y
     unfold mpGamma mpU mpY1 mpY2
     ring
-  have h' : HasFDerivAt (fun y : E=>(a+b)/4*(a*(mpN y 3^2+mpN y 4^2)+b*(mpN y 1^2+mpN y 2^2))) _ x := by
-    exact h
-  rw [D,Coordinate.partialAlong,he,h'.fderiv]
+  rw [D,Coordinate.partialAlong,he,h.fderiv]
   simp only [_root_.smul_apply,_root_.add_apply,smul_eq_mul]
   change _ = mpDGamma a b x i
   simp only [mpDGamma]

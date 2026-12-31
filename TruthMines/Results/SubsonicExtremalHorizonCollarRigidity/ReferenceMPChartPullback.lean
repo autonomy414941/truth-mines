@@ -49,11 +49,19 @@ lemma mpBeltMetric_explicit {a b : ℝ} (ha : 0<a) (hb : 0<b) {w : E} (hw : w∈
   have hU' : a*w 2-a-b*w 2≠0 := by
     unfold mpBeltU at hU
     linarith
+  have hz : w 2≠0 := hw.1.ne'
+  have hz' : w 2-1≠0 := sub_ne_zero.mpr hw.2.ne
+  have hUe : a*(1-w 2)+b*w 2≠0 := hU.ne'
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [mpBeltMetric,RefBelt.metric,mpBeltGNum,mpBeltGDen,mpBeltExplicit,
       mpBeltP,mpBeltQ,mpBeltT,mpBeltH,mpGammaZ,mpBeltU] <;>
-    field_simp [hw.1.ne',hw.2.ne,hU',hU.ne',show 1-w 2≠0 from (sub_pos.mpr hw.2).ne'] <;> ring
+    field_simp [hz,hz',hU',hUe,show 1-w 2≠0 from (sub_pos.mpr hw.2).ne']
+  all_goals
+    ring_nf
+    try unfold mpBeltU at hU
+    field_simp (disch := first | assumption | (intro h; linarith [hU]))
+    ring
 
 lemma mpCov_H_difference (a b : ℝ) (x w : E) :
     mpCov (mpH a b x) w=(mpCov (mpKFlat a b x) w-mpCov (mpDGamma a b x) w)/mpGamma a b x := by
@@ -94,8 +102,10 @@ lemma mpChartJ_KFlat {a b : ℝ} (ha : 0<a) (hb : 0<b) {w : E} (hw : w∈mpChart
   unfold mpAngle1 mpAngle2 mpBeltP mpBeltQ mpBeltT
   have hU := mpBeltU_pos ha hb hw.1.1 hw.1.2
   field_simp [ha.ne',hb.ne',hU.ne']
-  linear_combination ((a+b)*(b*(mpBeltU a b (w 2)+a)*w 2*e i 3+
-    a*(mpBeltU a b (w 2)+b)*(1-w 2)*e i 4))*Real.sq_sqrt (mul_nonneg ha.le hb.le)
+  ring_nf
+  rw [Real.sq_sqrt (mul_nonneg ha.le hb.le)]
+  unfold mpBeltU
+  ring
 
 lemma mpChartKK {a b : ℝ} {w : E} (hw : w∈mpChartDom a b) :
     mpKK a b (mpChart a b w)=mpBeltP a b (w 2)+2*mpBeltT a b (w 2)+mpBeltQ a b (w 2) := by
@@ -129,13 +139,14 @@ lemma mpChart_pullback {a b : ℝ} (ha : 0<a) (hb : 0<b) {w : E} (hw : w∈mpCha
   rw [show 1+mpGammaZ a b (w 2)*w 1-1=mpGammaZ a b (w 2)*w 1 by ring]
   have hc := Real.sq_sqrt (mul_nonneg ha.le hb.le)
   fin_cases i <;> fin_cases j <;>
-    norm_num [mpBeltExplicit,e,Pi.single_apply,mpBeltP,mpBeltQ,mpBeltT,mpBeltH] <;>
-    try rw [hangle.1,hangle.2.2] <;>
-    try rw [hangle.2.1] <;>
-    simp only [mpGammaZ,mpBeltU] at * <;>
-    field_simp [ha.ne',hb.ne',hΓ.ne',hU.ne',hw.1.1.ne',(sub_pos.mpr hw.1.2).ne'] <;>
-    unfold mpAngle1 mpAngle2 <;>
-    field_simp [ha.ne',hb.ne'] <;>
+    norm_num [mpBeltExplicit,e,Pi.single_apply,mpBeltP,mpBeltQ,mpBeltT,mpBeltH]
+  all_goals
+    simp only [mpAngle1,mpAngle2]
+    field_simp [ha.ne',hb.ne',hΓ.ne',hU.ne',hw.1.1.ne',(sub_pos.mpr hw.1.2).ne']
+    ring_nf
+  all_goals
+    try rw [hc]
+    simp only [mpGammaZ,mpBeltU]
     ring
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

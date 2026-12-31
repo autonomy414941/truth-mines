@@ -49,11 +49,12 @@ def ringKK (x : E) : ℝ := 2*ringSinSq x/(1+ringN x 2^2)
 def ringF (x : E) : ℝ := (ringKK x-ringGam x)/ringGam x^2
 
 def ringWC (x : E) : ℝ := (3+ringN x 2^2)/(2*(1+ringN x 2^2))
-def ringPC (b : ℝ) (x : E) : ℝ := (2*b)/(1+ringN x 2^2)
+def ringPC (b : ℝ) (x : E) : ℝ := ((4*b)/(1+ringN x 2^2))/2
 def ringPP (b ell : ℝ) (x : E) : ℝ := 2*b^2*ringSinSq x/(1+ringN x 2^2)+ell^2
 
 def ringFullDomain : Set E := {x | proj4 x∈ringShellDomain}
 
+set_option maxRecDepth 4096 in
 lemma ringMetric_eq (b ell : ℝ) (x : E) (i j : I) :
     referenceTwistedNHEKRing b ell x i j=
       e 0 i*ringDR x j+ringDR x i*e 0 j+
@@ -62,12 +63,7 @@ lemma ringMetric_eq (b ell : ℝ) (x : E) (i j : I) :
       ringGam x*(ringDN1 x i*ringDN1 x j+ringDN2 x i*ringDN2 x j+ringDN3 x i*ringDN3 x j)+
       ringWC x*ringW x i*ringW x j+
       ringPC b x*(ringW x i*ringDPsi x j+ringDPsi x i*ringW x j)+
-      ringPP b ell x*ringDPsi x i*ringDPsi x j := by
-  unfold referenceTwistedNHEKRing ringDR ringDN1 ringDN2 ringDN3 ringDPsi ringW ringH ringKFlat
-    ringGam ringF ringKK ringDGam ringSinSq ringWC ringPC ringPP ringN ringR ringP ringDP
-    ringUnit3 ringRho2 ringRho34 proj4
-  simp
-  ring
+      ringPP b ell x*ringDPsi x i*ringDPsi x j := rfl
 
 lemma ringFullDomain_open : IsOpen ringFullDomain :=
   ringShell_open.preimage continuous_proj4
@@ -112,15 +108,14 @@ lemma ringN_smooth (i : Fin 3) : ContDiffOn ℝ ∞ (fun x=>ringN x i) ringFullD
 lemma ringDP_smooth (i : I) : ContDiffOn ℝ ∞ (fun x=>ringDP x i) ringFullDomain := by
   fin_cases i <;> simp only [ringDP] <;> try exact contDiffOn_const
   all_goals
-    apply ContDiffOn.div (by fun_prop) ringP_smooth
-    exact fun _ hx=>(ringP_pos hx).ne'
+    apply ContDiffOn.div (by fun_prop) ringP_smooth <;> exact fun _ hx=>(ringP_pos hx).ne'
 
 lemma ringDR_smooth (i : I) : ContDiffOn ℝ ∞ (fun x=>ringDR x i) ringFullDomain := by
   fin_cases i <;> simp only [ringDR] <;> try exact contDiffOn_const
   all_goals
-    try exact (by fun_prop : ContDiffOn ℝ ∞ (fun x:E=>x _) ringFullDomain).div ringR_smooth (fun _ hx=>(ringR_pos hx).ne')
-    exact ((ringP_smooth.sub contDiffOn_const).mul (ringDP_smooth _)).div ringR_smooth
-      (fun _ hx=>(ringR_pos hx).ne')
+    first
+    | exact (by fun_prop : ContDiffOn ℝ ∞ (fun x:E=>x _) ringFullDomain).div ringR_smooth (fun _ hx=>(ringR_pos hx).ne')
+    | exact ((ringP_smooth.sub contDiffOn_const).mul (ringDP_smooth _)).div ringR_smooth (fun _ hx=>(ringR_pos hx).ne')
 
 lemma ringDN1_smooth (i : I) : ContDiffOn ℝ ∞ (fun x=>ringDN1 x i) ringFullDomain :=
   (contDiffOn_const.sub ((ringN_smooth 0).mul (ringDR_smooth i))).div ringR_smooth
@@ -175,7 +170,7 @@ lemma referenceRing_smooth (b ell : ℝ) (i j : I) :
     (contDiffOn_const.add ((ringN_smooth 2).pow 2)).div
       (contDiffOn_const.mul ringDen_smooth) (fun _ _=>mul_ne_zero (by norm_num) (ringDen_ne _))
   have hPC : ContDiffOn ℝ ∞ (ringPC b) ringFullDomain :=
-    contDiffOn_const.div ringDen_smooth (fun _ _=>ringDen_ne _)
+    (contDiffOn_const.div ringDen_smooth (fun _ _=>ringDen_ne _)).div contDiffOn_const (fun _ _=>by norm_num)
   have hPP : ContDiffOn ℝ ∞ (ringPP b ell) ringFullDomain :=
     ((contDiffOn_const.mul ringSinSq_smooth).div ringDen_smooth (fun _ _=>ringDen_ne _)).add contDiffOn_const
   have h0 := (contDiffOn_const (c:=e 0 i)).mul (ringDR_smooth j)
