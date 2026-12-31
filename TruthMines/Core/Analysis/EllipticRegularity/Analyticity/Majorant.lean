@@ -201,11 +201,17 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
       w t = M+C*t*(geometricProfile A B M (w t)+w t+t*w t) := ht
       _ = _ := by ring
   rw [he.iteratedDeriv_eq (n+1),iteratedDeriv_const_add (by omega : 0<n+1),iteratedDeriv_const_mul_field]
-  change C * iteratedDeriv (n+1) (((fun t=>t*g t)+(fun t=>t*w t))+(fun t=>t^2*w t)) 0 = _
   have h1' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t) 0 := h1.contDiffAt
   have h2' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*w t) 0 := h2.contDiffAt
   have h3' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t^2*w t) 0 := h3.contDiffAt
-  rw [iteratedDeriv_add (h1'.add h2') h3',iteratedDeriv_add h1' h2']
+  have h12' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t+t*w t) 0 := h1'.add h2'
+  have h12 : iteratedDeriv (n+1) (fun t=>t*g t+t*w t) 0 =
+      iteratedDeriv (n+1) (fun t=>t*g t) 0+iteratedDeriv (n+1) (fun t=>t*w t) 0 := by
+    simpa only [Pi.add_apply] using iteratedDeriv_add h1' h2'
+  have h123 : iteratedDeriv (n+1) (fun t=>t*g t+t*w t+t^2*w t) 0 =
+      iteratedDeriv (n+1) (fun t=>t*g t+t*w t) 0+iteratedDeriv (n+1) (fun t=>t^2*w t) 0 := by
+    simpa only [Pi.add_apply] using iteratedDeriv_add h12' h3'
+  rw [h123,h12]
   rw [iteratedDeriv_linear_mul hg,iteratedDeriv_linear_mul hw,iteratedDeriv_quadratic_mul hw]
   dsimp [g]
   rw [geometricProfile_comp A B M hw h0]

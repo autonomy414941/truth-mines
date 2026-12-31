@@ -97,6 +97,7 @@ theorem succ_le_two_pow_real (n : ℕ) : (n:ℝ)+1≤2^n := by
   | zero => norm_num
   | succ n ih => push_cast; rw [pow_succ]; have hn : 1≤(2:ℝ)^n := one_le_pow₀ (by norm_num); linarith
 
+omit [NormedSpace ℝ E] in
 /-- A coefficient field along a Hölder function with image in a closed
 analytic ball has a single factorial-geometric Hölder bound. -/
 theorem analytic_coefficient_holder {f : F→G} {p : F} {R A B : ℝ}
