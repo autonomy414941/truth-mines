@@ -1,0 +1,11 @@
+distinct sign columns 960 length 42
+family 1 norm 12 projector numerator 0
+family 2 norm 12 projector numerator 0
+family 3 norm 12 projector numerator 0
+family 4 norm 12 projector numerator 0
+after family 1 independent translates 47
+after family 2 independent translates 57
+after family 3 independent translates 62
+after family 4 independent translates 67
+determinant modulo 1009 508
+translate indices by family [[0, 1, 3, 24, 25, 27, 48, 49, 51, 72, 73, 120, 121, 123, 144, 145, 147, 168, 169, 171, 192, 193, 240, 241, 243, 264, 265, 267, 288, 289, 291, 312, 313, 360, 361, 363, 384, 385, 387, 408, 432, 433, 480, 481, 504, 505, 528], [0, 1, 3, 24, 25, 48, 144, 145, 168, 288], [0, 1, 24, 25, 48], [0, 1, 24, 25, 48]]
