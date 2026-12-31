@@ -246,11 +246,12 @@ theorem regularBoostedCurvature_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:
   rw [TruthMines.Results.FiveDimDegenerateHawkingRigidity.frame_contraction5]
   have hN(a b:I):(A*N*Aᵀ) a b=B a (j 1)*B b (j 2) := by
     rw [hB]
-    simp only [N,Matrix.mul_apply,Matrix.transpose_apply,Finset.sum_mul,Finset.mul_sum]
+    change (∑ q:I,(∑ p:I,A a p*(P p (j 1)*P q (j 2)))*A b q)=
+      (∑ p:I,A a p*P p (j 1))*(∑ q:I,A b q*P q (j 2))
+    simp_rw [Finset.sum_mul,Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun p _=>Finset.sum_congr rfl fun q _=>by ring
   simp only [hN]
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

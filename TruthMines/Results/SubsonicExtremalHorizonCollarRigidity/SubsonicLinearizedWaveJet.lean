@@ -154,4 +154,3 @@ def variation (Γ:E4→ℝ) (z:E) : SubsonicVariation
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

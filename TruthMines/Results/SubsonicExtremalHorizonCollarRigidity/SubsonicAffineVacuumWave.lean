@@ -77,16 +77,29 @@ lemma euclideanMovingConnection_transfer {Ω:ℝ} {g B:MetricField}
     {x:Vec5} (hx:euclideanCoordinates5 x∈U) (i:I) :
     movingFrameConnection5 (c.euclideanMetric g) (B∘euclideanCoordinates5) x i=
       directionalMovingConnection (c.metric g) B i (euclideanCoordinates5 x) := by
+  let y:=euclideanCoordinates5 x
+  have hD(l p q:I):pderiv5 l (fun y=>(B∘euclideanCoordinates5) y p q) x=
+      D l (fun y=>B y p q) y :=
+    pderiv5_comp_euclideanCoordinates5
+      (((hB p q).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) l
+  have hCov(l:I):nativeFrameCovDeriv5 (c.euclideanMetric g) (B∘euclideanCoordinates5) x l=
+      matrixPartial l B y+coordinateLCMatrix (c.metric g) l y*B y := by
+    ext p q
+    change pderiv5 l (fun y=>(B∘euclideanCoordinates5) y p q) x+
+      (∑ s:I,christoffel5 (c.euclideanMetric g) x p l s*(B y) s q)=
+      D l (fun z=>B z p q) y+
+        ∑ s:I,coordinateLCMatrix (c.metric g) l y p s*(B y) s q
+    rw [hD]
+    congr 1
+    exact Finset.sum_congr rfl fun s _=>by rw [c.euclideanConnection_eq hg (hsub hx)];rfl
   ext a b
   rw [movingFrameConnection_coord5]
-  unfold movingCoordinateConnection5 nativeFrameCovDeriv5 directionalMovingConnection
-    connectionAlong coordinateMovingConnection matrixPartial coordinateLCMatrix frameColumn
-  simp only [Matrix.mul_apply,Matrix.add_apply]
-  have hD(l p:I):pderiv5 l (fun y=>(B∘euclideanCoordinates5) y p b) x=
-      D l (fun y=>B y p b) (euclideanCoordinates5 x) :=
-    pderiv5_comp_euclideanCoordinates5
-      (((hB p b).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) l
-  simp_rw [hD,c.euclideanConnection_eq hg (hsub hx)]
+  change (∑ l:I,B y l i*movingCoordinateConnection5 (c.euclideanMetric g)
+    (B∘euclideanCoordinates5) x l a b)=
+      ∑ l:I,B y l i*coordinateMovingConnection (coordinateLCMatrix (c.metric g)) B l y a b
+  refine Finset.sum_congr rfl fun l _=>?_
+  unfold movingCoordinateConnection5 coordinateMovingConnection
+  rw [hCov]
   rfl
 
 /-- The affine scalar wave is obtained directly from the existing
@@ -112,7 +125,7 @@ theorem affineFrameRiemann_scalar_wave {Ω:ℝ} {g B:MetricField}
   have hmaps:V⊆c.euclideanDomain:=fun _ hy=>hsub hy
   have hvac:SatisfiesEinsteinVacuum5 G V :=
     ⟨hV,fun a b=>(hvac0.smooth a b).mono hmaps,
-      fun y hy=>hvac0.lorentzian y (hmaps hy),fun y hy=>hvac0.vacuum y (hmaps hy)⟩
+      fun y hy=>hvac0.lorentzian y (hmaps hy),fun y hy=>hvac0.ricci_zero y (hmaps hy)⟩
   have hF(a b:I):ContDiffOn ℝ ∞ (fun y=>F y a b) V:=
     (hB a b).comp euclideanCoordinates5.contDiff.contDiffOn fun _ hy=>hy
   have hdF:∀ y∈V,(F y).det≠0:=fun y hy=>hdB _ hy
@@ -133,10 +146,10 @@ theorem affineFrameRiemann_scalar_wave {Ω:ℝ} {g B:MetricField}
     exact ContDiffOn.sum fun b _=>(hB b a).mul (hC' b k l)
   have hCeS (a k l:I):ContDiffOn ℝ ∞ (fun y=>Ce y a k l) V := by
     refine ((hC a k l).comp euclideanCoordinates5.contDiff.contDiffOn (fun _ hy=>hy)).congr ?_
-    intro y hy;rw [hCe y hy]
+    intro y hy;rw [hCe y hy];rfl
   have hteS(k:I)(l:Fin 3→I):ContDiffOn ℝ ∞ (fun y=>te y k l) V := by
     refine ((ht k l).comp euclideanCoordinates5.contDiff.contDiffOn (fun _ hy=>hy)).congr ?_
-    intro y hy;rw [hte y hy]
+    intro y hy;rw [hte y hy];rfl
   have hW:=componentScalarWave_curvature hvac hF hdF hCeS hteS hx i j
   change componentScalarWave G F (fun y=>te y i j) x=
     frameVacuumPenrose (nativeFrameMetric5 G F x)⁻¹ (te x) i j-
@@ -160,10 +173,17 @@ theorem affineFrameRiemann_scalar_wave {Ω:ℝ} {g B:MetricField}
     simpa only [x,ContinuousLinearEquiv.apply_symm_apply,matrixDirection] using h
   have hErr(a b:I):frameTensorWaveError5 G F te x a b i j=
       affineTensorWaveError (c.metric g) B t z a b i j := by
-    unfold frameTensorWaveError5 affineTensorWaveError frameConnectionDirectional5 frameDirectionalTensor5
-    simp_rw [show movingFrameConnection5 G F x=fun a=>C a z from funext hCeq,
-      htx,hDT,hDC]
-    rfl
+    have hA:frameConnectionDirectional5 G F x a b=matrixDirection (frameColumn B a) (C b) z := by
+      ext k l
+      exact hDC a b k l
+    have hE(s:I):frameDirectionalTensor5 F te x s=
+        fun k l=>cylDirection (frameColumn B s) (fun y=>t y k l) z :=
+      funext fun k=>funext fun l=>hDT s k l
+    unfold frameTensorWaveError5 affineTensorWaveError
+    dsimp only
+    rw [hA,htx,hCeq b,hCeq a,hE a,hE b]
+    congr 1
+    exact Finset.sum_congr rfl fun s _=>by rw [hCeq a,hCeq s]
   have hScalar:componentScalarWave G F (fun y=>te y i j) x=
       coordinateScalarWave (c.metric g) (fun y=>t y i j) z := by
     let ff:E→ℝ:=fun y=>t y i j
@@ -176,17 +196,35 @@ theorem affineFrameRiemann_scalar_wave {Ω:ℝ} {g B:MetricField}
       have h:=euclideanDerivative_local_transfer hU (hdf b) (fun y hy=>h1 y hy b) hx a
       simpa only [x,ContinuousLinearEquiv.apply_symm_apply] using h
     have h1x(b:I):pderiv5 b (fun y=>te y i j) x=D b ff z:=by rw [h1 x hx];simp [x]
-    unfold componentScalarWave
-    simp_rw [nativeMovingScalarHessian5 hV G hF hdF (hteS i j) hx,h1x,h2,
-      c.euclideanConnection_eq hg (hmaps hx)]
-    change (∑ a:I,∑ b:I,(nativeFrameMetric5 G F x)⁻¹ a b*
-      (∑ p:I,∑ q:I,B z p a*B z q b*H p q))=_
-    rw [hmetric,frame_contraction5,nativeFrameInverse_congruence5 _
-      _ (c.metric_det_ne_zero hg (hsub hz)) (hdB z hz)]
-    rfl
+    have hH(p q:I):pderiv5 p (pderiv5 q (fun y=>te y i j)) x-
+        (∑ k:I,christoffel5 G x k p q*pderiv5 k (fun y=>te y i j) x)=H p q := by
+      rw [h2]
+      congr 1
+      refine Finset.sum_congr rfl fun k _=>?_
+      rw [h1x]
+      change christoffel5 (c.euclideanMetric g) x k p q*D k ff z=_
+      rw [c.euclideanConnection_eq hg (hmaps hx)]
+      simp only [x,ContinuousLinearEquiv.apply_symm_apply]
+      rfl
+    have hFz:F x=B z:=by simp [F,x]
+    let N:Matrix I I ℝ:=(nativeFrameMetric5 G F x)⁻¹
+    calc
+      _ = ∑ a:I,∑ b:I,N a b*(∑ p:I,∑ q:I,B z p a*B z q b*H p q) := by
+        unfold componentScalarWave
+        change (∑ a:I,∑ b:I,N a b*_) = _
+        refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+        congr 1
+        rw [nativeMovingScalarHessian5 hV G hF hdF (hteS i j) hx,hFz]
+        exact Finset.sum_congr rfl fun p _=>Finset.sum_congr rfl fun q _=>by rw [hH]
+      _ = _ := by
+        rw [frame_contraction5]
+        rw [show B z*N*(B z)ᵀ=(c.metric g z)⁻¹ by
+          unfold N
+          rw [hmetric]
+          exact nativeFrameInverse_congruence5 _ _ (c.metric_det_ne_zero hg (hsub hz)) (hdB z hz)]
+        rfl
   rw [hScalar,hmetric,htx] at hW
   simpa only [hErr] using hW
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

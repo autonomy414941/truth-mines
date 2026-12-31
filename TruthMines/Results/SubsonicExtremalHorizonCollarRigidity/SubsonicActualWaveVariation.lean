@@ -157,4 +157,3 @@ theorem preparedWaveSource_D0_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

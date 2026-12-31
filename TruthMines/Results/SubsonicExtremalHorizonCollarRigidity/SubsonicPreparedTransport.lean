@@ -22,6 +22,7 @@ open Set Filter Finset Matrix
 open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open NormalChart4
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
@@ -159,4 +160,3 @@ lemma scaledCurvature_from_curv {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

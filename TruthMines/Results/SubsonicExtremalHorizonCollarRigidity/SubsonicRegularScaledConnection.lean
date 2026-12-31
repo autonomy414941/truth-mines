@@ -185,4 +185,3 @@ theorem regularScaledConnection_allGeneratorFlat {Ω δ:ℝ} {g:MetricField} {Γ
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

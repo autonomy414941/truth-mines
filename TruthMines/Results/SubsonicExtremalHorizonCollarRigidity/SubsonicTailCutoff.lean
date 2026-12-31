@@ -55,7 +55,9 @@ lemma tailCutoff_deriv (T:ℝ) (N:ℕ) (t:ℝ):
     deriv (tailCutoff T N) t= -deriv (nativeLogCutoff5 (-T-1) N) (-t) :=by
   have hg:=((nativeLogCutoff_smooth5 (-T-1) N).contDiffAt (x:= -t)).differentiableAt (by simp)
   have h:=hg.hasDerivAt.comp t (hasDerivAt_id t).neg
-  simpa only [tailCutoff,Function.comp_def,id_eq,mul_neg,mul_one] using h.deriv
+  change deriv (fun x:ℝ=>nativeLogCutoff5 (-T-1) N (-x)) t=
+    -deriv (nativeLogCutoff5 (-T-1) N) (-t)
+  simpa only [Function.comp_def,id_eq,mul_neg,mul_one] using h.deriv
 
 lemma tailCutoff_deriv2 (T:ℝ) (N:ℕ) (t:ℝ):
     deriv (deriv (tailCutoff T N)) t=deriv (deriv (nativeLogCutoff5 (-T-1) N)) (-t) :=by
@@ -65,6 +67,8 @@ lemma tailCutoff_deriv2 (T:ℝ) (N:ℕ) (t:ℝ):
   have h:=(hg.hasDerivAt.comp t (hasDerivAt_id t).neg).neg
   rw [show deriv (tailCutoff T N)=fun s=> -deriv (nativeLogCutoff5 (-T-1) N) (-s)
     from funext (tailCutoff_deriv T N)]
+  change deriv (-(fun x:ℝ=>deriv (nativeLogCutoff5 (-T-1) N) (-x))) t=
+    deriv (deriv (nativeLogCutoff5 (-T-1) N)) (-t)
   simpa only [Function.comp_def,id_eq,mul_neg,mul_one,neg_neg] using h.deriv
 
 theorem tailCutoff_deriv_bound :
@@ -90,12 +94,13 @@ section Measure
 variable {M:Type*} [MeasurableSpace M] (μ:Measure M)
 
 lemma lintegral_upper_tail_tendsto {t:M→ℝ} (ht:Measurable t) {F:M→ℝ≥0∞}
-    (hF:Measurable F) (hfin:(∫⁻ p,F p ∂μ)≠∞):
+    (hF:Measurable F) (hfin:(∫⁻ p,F p ∂μ)≠(⊤:ℝ≥0∞)):
     Tendsto (fun N:ℕ=>∫⁻ p in {p| (N:ℝ)-1≤t p},F p ∂μ) atTop (𝓝 0) :=by
   let A:=fun N:ℕ=>{p:M|(N:ℝ)-1≤t p}
   have hm(N:ℕ):MeasurableSet (A N):=measurableSet_le measurable_const ht
   have he(N:ℕ):(∫⁻ p in A N,F p ∂μ)=∫⁻ p,(A N).indicator F p ∂μ:=
     (lintegral_indicator (hm N) F).symm
+  change Tendsto (fun N:ℕ=>∫⁻ p in A N,F p ∂μ) atTop (𝓝 0)
   simp_rw [he]
   have hlim:∀ᵐ p∂μ,Tendsto (fun N:ℕ=>(A N).indicator F p) atTop (𝓝 0):=by
     apply ae_of_all
@@ -117,8 +122,8 @@ compact-test estimate with its actual lower-boundary constant and
 the genuine upper energy tail. No assertion of untruncated
 finiteness or vanishing is used to justify the cutoff removal. -/
 theorem tailEstimate_remove_upper {t:M→ℝ} (ht:Measurable t) {F:M→ℝ≥0∞}
-    (hF:Measurable F) (hfin:(∫⁻ p,F p ∂μ)≠∞) {T:ℝ} {B C:ℝ≥0∞}
-    (hC:C≠∞)
+    (hF:Measurable F) (hfin:(∫⁻ p,F p ∂μ)≠(⊤:ℝ≥0∞)) {T:ℝ} {B C:ℝ≥0∞}
+    (hC:C≠(⊤:ℝ≥0∞))
     (hest:∀ᶠ N:ℕ in atTop,
       (∫⁻ p,ENNReal.ofReal (tailCutoff T N (t p)^2)*F p ∂μ)≤
         B+C*(∫⁻ p in {p|(N:ℝ)-1≤t p},F p ∂μ)):
@@ -126,7 +131,7 @@ theorem tailEstimate_remove_upper {t:M→ℝ} (ht:Measurable t) {F:M→ℝ≥0�
   let A:={p:M|T+1≤t p}
   let μ':=μ.restrict A
   have hA:MeasurableSet A:=measurableSet_le measurable_const ht
-  have hdom:(∫⁻ p,F p ∂μ')≠∞:=ne_of_lt
+  have hdom:(∫⁻ p,F p ∂μ')≠(⊤:ℝ≥0∞):=ne_of_lt
     (lt_of_le_of_lt (setLIntegral_le_lintegral A F) (lt_top_iff_ne_top.mpr hfin))
   let G:=fun N:ℕ=>fun p:M=>ENNReal.ofReal (tailCutoff T N (t p)^2)*F p
   have hm(N:ℕ):Measurable (G N):=

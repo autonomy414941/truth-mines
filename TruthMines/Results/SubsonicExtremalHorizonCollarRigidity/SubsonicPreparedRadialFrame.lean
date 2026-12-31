@@ -26,6 +26,7 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
+open NormalChart4
 
 structure PreparedRadialFrame {S:HorizonShell4} (c:NormalChart4 S) (g:MetricField) where
   U : Set E
@@ -80,7 +81,7 @@ def invBasis (Γ:E4→ℝ) : MetricField := c.regularInverseBasis Γ P.frame
 def boost (Γ:E4→ℝ) : MetricField := c.boostedParallelFrame Γ P.frame
 def conn (Γ:E4→ℝ) (i:I) : MetricField := c.regularBoostConnection g Γ P.frame i
 def curv (Γ:E4→ℝ) (z:E) : IKTensor5 3 := c.regularBoostedCurvature g Γ P.frame z
-def refGram (Γ:E4→ℝ) : MetricField := c.regularReferenceGram g Γ
+def refGram (_P:PreparedRadialFrame c g) (Γ:E4→ℝ) : MetricField := c.regularReferenceGram g Γ
 def refInv (Γ:E4→ℝ) : MetricField := fun z=>(P.refGram Γ z)⁻¹
 
 lemma basis_det {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
@@ -196,4 +197,3 @@ lemma radial_geom {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
 
 end PreparedRadialFrame
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

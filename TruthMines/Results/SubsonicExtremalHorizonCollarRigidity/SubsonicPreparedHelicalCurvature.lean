@@ -22,6 +22,7 @@ open Set Filter Finset Matrix MeasureTheory
 open scoped ContDiff Topology Interval
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open NormalChart4
 
 open TruthMines.Core.Geometry.Lorentzian
 

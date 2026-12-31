@@ -176,4 +176,3 @@ theorem boostedFrame_scaled_components {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ}
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

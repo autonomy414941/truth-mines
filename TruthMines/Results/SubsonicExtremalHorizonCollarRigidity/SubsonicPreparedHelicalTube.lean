@@ -21,6 +21,7 @@ open Set Filter Finset Matrix
 open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
+open NormalChart4
 
 namespace NormalChart4
 variable {S:HorizonShell4} (c:NormalChart4 S)

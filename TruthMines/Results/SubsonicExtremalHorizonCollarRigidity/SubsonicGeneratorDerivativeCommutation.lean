@@ -106,4 +106,3 @@ theorem generator_regularScaledDerivative_commute {Ω δ:ℝ} {g:MetricField} {�
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

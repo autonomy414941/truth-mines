@@ -114,4 +114,3 @@ theorem coordinateScalarWave_frame {U:Set E} (hU:IsOpen U) (g:MetricField)
     nativeFrameInverse_congruence5 _ _ (hdg z hz) (hdB z hz)]
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-
