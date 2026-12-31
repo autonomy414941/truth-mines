@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.RepresentationTheory.MackeyClifford.Clifford
 public import TruthMines.Core.RepresentationTheory.Burnside.CentralCharacters
+public import Mathlib.GroupTheory.Complement
 
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.Index
@@ -596,10 +597,9 @@ theorem ito_finrank_dvd_index.{u} {G : Type u} [Group G] [Finite G]
       obtain ⟨eV⟩ := clifford_isotypic_iso_indFDRep A W V hLies
       have hdimV : Module.finrank ℂ V = T.index * Module.finrank ℂ U := by
         have h1 : Module.finrank ℂ V = Module.finrank ℂ (indFDRep T U) :=
-          (fdRepIsoToLinearEquiv eV).finrank_eq
+          (FDRep.isoToLinearEquiv eV).finrank_eq
         rw [h1, finrank_indFDRep]
       let A_T : Subgroup T := A.subgroupOf T
-      have : A_T.Normal := normal_subgroupOf_of_normal A T
       have hAT_comm : ∀ a ∈ A_T, ∀ b ∈ A_T, a * b = b * a := fun a ha b hb =>
         Subtype.ext (hA a.1 ha b.1 hb)
       have hIH : Module.finrank ℂ U ∣ A_T.index := ih (Nat.card T) hT_lt rfl A_T hAT_comm U
@@ -607,7 +607,7 @@ theorem ito_finrank_dvd_index.{u} {G : Type u} [Group G] [Finite G]
         have h1 : T.index * Nat.card T = Nat.card G := Subgroup.index_mul_card T
         have h2 : A_T.index * Nat.card A_T = Nat.card T := Subgroup.index_mul_card A_T
         have h3 : Nat.card A_T = Nat.card A :=
-          Nat.card_congr (subgroupOfEquiv (le_inertiaSubgroup A W)).toEquiv
+          Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A W)).toEquiv
         have h4 : A.index * Nat.card A = Nat.card G := Subgroup.index_mul_card A
         have hA_pos : 0 < Nat.card A := Nat.card_pos
         have hmul : (T.index * A_T.index) * Nat.card A = A.index * Nat.card A := by
@@ -674,18 +674,30 @@ theorem existsUnique_mul_of_compl (A : Subgroup G) [A.Normal] (H : Subgroup G)
       _ = h := by simp
   exact Prod.ext (Subtype.ext ha_eq) (Subtype.ext hh_eq)
 
+/-- Bridge to Mathlib's `Subgroup.IsComplement'`: for a normal subgroup `A ⊴ G` and subgroup
+`H ≤ G`, `A.IsComplement' H` holds if and only if `A ⊓ H = ⊥ ∧ A ⊔ H = ⊤`. -/
+theorem isComplement'_iff_inf_sup (A : Subgroup G) [A.Normal] (H : Subgroup G) :
+    A.IsComplement' H ↔ A ⊓ H = ⊥ ∧ A ⊔ H = ⊤ := by
+  refine ⟨fun h => ⟨disjoint_iff.mp h.disjoint, h.sup_eq_top⟩, fun ⟨hDisj, hSup⟩ => ?_⟩
+  refine ⟨fun p₁ p₂ hEq => ?_, fun g => ?_⟩
+  · exact (existsUnique_mul_of_compl A H hDisj hSup (p₁.1.1 * p₁.2.1)).unique rfl hEq
+  · obtain ⟨p, hp, _⟩ := existsUnique_mul_of_compl A H hDisj hSup g
+    exact ⟨p, hp.symm⟩
+
 /-- Conjugation action of `H` on linear characters `lam : A →* ℂˣ`:
 `(ʰlam)(a) = lam(h⁻¹ a h)`. -/
 def conjLinearChar (A : Subgroup G) [A.Normal] {H : Subgroup G} (h : H) (lam : A →* ℂˣ) :
     A →* ℂˣ :=
-  lam.comp (conjNormalEquiv A h.1).toMonoidHom
+  lam.comp ((MulAut.conjNormal (H := A) h.1).symm).toMonoidHom
 
 @[simp]
 theorem conjLinearChar_apply (A : Subgroup G) [A.Normal] {H : Subgroup G} (h : H)
     (lam : A →* ℂˣ) (a : A) :
-    conjLinearChar A h lam a = lam (conjNormalEquiv A h.1 a) :=
+    conjLinearChar A h lam a = lam ((MulAut.conjNormal (H := A) h.1).symm a) :=
   rfl
 
+/-- Conjugating the 1-dimensional representation `linearCharFDRep lam` by `h : H` yields the
+1-dimensional representation of the conjugate character `conjLinearChar A h lam`. -/
 def conjNormalFDRepLinearCharIso (A : Subgroup G) [A.Normal] {H : Subgroup G}
     (h : H) (lam : A →* ℂˣ) :
     conjNormalFDRep A h.1 (linearCharFDRep lam) ≅ linearCharFDRep (conjLinearChar A h lam) :=
@@ -696,30 +708,30 @@ def littleGroup (A : Subgroup G) [A.Normal] (H : Subgroup G) (lam : A →* ℂˣ
   carrier := {h : H | conjLinearChar A h lam = lam}
   one_mem' := by
     ext a
-    change (lam (conjNormalEquiv A 1 a) : ℂ) = (lam a : ℂ)
+    change (lam ((MulAut.conjNormal (H := A) 1).symm a) : ℂ) = (lam a : ℂ)
     congr 2
-    exact Subtype.ext (by simp)
+    exact Subtype.ext (by rw [MulAut.conjNormal_symm_apply]; group)
   mul_mem' := fun {h₁ h₂} hh₁ hh₂ => by
     ext a
-    change (lam (conjNormalEquiv A (h₁.1 * h₂.1) a) : ℂ) = (lam a : ℂ)
-    have hsplit : conjNormalEquiv A (h₁.1 * h₂.1) a =
-        conjNormalEquiv A h₂.1 (conjNormalEquiv A h₁.1 a) :=
-      Subtype.ext (by simp [mul_assoc])
+    change (lam ((MulAut.conjNormal (H := A) (h₁.1 * h₂.1)).symm a) : ℂ) = (lam a : ℂ)
+    have hsplit : (MulAut.conjNormal (H := A) (h₁.1 * h₂.1)).symm a =
+        (MulAut.conjNormal (H := A) h₂.1).symm ((MulAut.conjNormal (H := A) h₁.1).symm a) :=
+      Subtype.ext (by simp only [MulAut.conjNormal_symm_apply]; group)
     rw [hsplit]
-    have h2 : lam (conjNormalEquiv A h₂.1 (conjNormalEquiv A h₁.1 a)) =
-        lam (conjNormalEquiv A h₁.1 a) :=
-      congrFun (congrArg DFunLike.coe hh₂) (conjNormalEquiv A h₁.1 a)
-    have h1 : lam (conjNormalEquiv A h₁.1 a) = lam a :=
+    have h2 : lam ((MulAut.conjNormal (H := A) h₂.1).symm ((MulAut.conjNormal (H := A) h₁.1).symm a)) =
+        lam ((MulAut.conjNormal (H := A) h₁.1).symm a) :=
+      congrFun (congrArg DFunLike.coe hh₂) ((MulAut.conjNormal (H := A) h₁.1).symm a)
+    have h1 : lam ((MulAut.conjNormal (H := A) h₁.1).symm a) = lam a :=
       congrFun (congrArg DFunLike.coe hh₁) a
     rw [h2, h1]
   inv_mem' := fun {h} hh => by
     ext a
-    change (lam (conjNormalEquiv A h.1⁻¹ a) : ℂ) = (lam a : ℂ)
-    have h1 : lam (conjNormalEquiv A h.1 (conjNormalEquiv A h.1⁻¹ a)) =
-        lam (conjNormalEquiv A h.1⁻¹ a) :=
-      congrFun (congrArg DFunLike.coe hh) (conjNormalEquiv A h.1⁻¹ a)
-    have hcancel : conjNormalEquiv A h.1 (conjNormalEquiv A h.1⁻¹ a) = a :=
-      Subtype.ext (by change h.1⁻¹ * (h.1⁻¹⁻¹ * a.1 * h.1⁻¹) * h.1 = a.1; group)
+    change (lam ((MulAut.conjNormal (H := A) h.1⁻¹).symm a) : ℂ) = (lam a : ℂ)
+    have h1 : lam ((MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h.1⁻¹).symm a)) =
+        lam ((MulAut.conjNormal (H := A) h.1⁻¹).symm a) :=
+      congrFun (congrArg DFunLike.coe hh) ((MulAut.conjNormal (H := A) h.1⁻¹).symm a)
+    have hcancel : (MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h.1⁻¹).symm a) = a :=
+      Subtype.ext (by simp only [MulAut.conjNormal_symm_apply]; group)
     rw [hcancel] at h1
     exact congrArg Units.val h1.symm
 
@@ -826,9 +838,9 @@ def extLinearChar (A : Subgroup G) [A.Normal] (H : Subgroup G)
       (mul_mem_littleInertiaSubgroup_iff A H lam a₁ h₁).mp
         (by rw [semidirect_mul]; exact t₁.2)
     have hinv : h₁⁻¹ ∈ littleGroup A H lam := (littleGroup A H lam).inv_mem hh₁
-    have hconj : conjNormalEquiv A h₁⁻¹.1 a₂ = a₂' :=
-      Subtype.ext (by change h₁.1⁻¹⁻¹ * a₂.1 * h₁.1⁻¹ = h₁.1 * a₂.1 * h₁.1⁻¹; group)
-    have hlam_eq : lam (conjNormalEquiv A h₁⁻¹.1 a₂) = lam a₂ :=
+    have hconj : (MulAut.conjNormal (H := A) h₁⁻¹.1).symm a₂ = a₂' :=
+      Subtype.ext (by simp only [a₂', MulAut.conjNormal_symm_apply, Subgroup.coe_inv]; group)
+    have hlam_eq : lam ((MulAut.conjNormal (H := A) h₁⁻¹.1).symm a₂) = lam a₂ :=
       congrFun (congrArg DFunLike.coe hinv) a₂
     rw [← hconj, hlam_eq]
 
@@ -934,12 +946,12 @@ theorem simple_and_liesOver_littleGroupInertiaRep [Fintype G] (A : Subgroup G) [
           star ((transportToSubgroupOf (le_inertiaSubgroup A (linearCharFDRep lam))
             (linearCharFDRep lam)).character x) = (Module.finrank ℂ ρ : ℂ) := by
       intro x
-      let a : A := subgroupOfEquiv (le_inertiaSubgroup A (linearCharFDRep lam)) x
+      let a : A := Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) x
       have hx : x.1 = ⟨a.1 * (1 : littleGroup A H lam).1.1,
           (mul_mem_littleInertiaSubgroup_iff A H lam a 1).mpr (littleGroup A H lam).one_mem⟩ :=
-        Subtype.ext (by simp [a, subgroupOfEquiv])
+        Subtype.ext (by simp [a, Subgroup.subgroupOfEquivOfLe])
       change U.character x.1 *
-        star ((pullbackFDRep (subgroupOfEquiv (le_inertiaSubgroup A (linearCharFDRep lam))).toMonoidHom
+        star ((pullbackFDRep (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam))).toMonoidHom
           (linearCharFDRep lam)).character x) = _
       rw [character_pullbackFDRep, character_linearCharFDRep]
       rw [hx, character_littleGroupInertiaRep, FDRep.char_one]
@@ -988,7 +1000,6 @@ theorem exists_iso_littleGroupIndRep [Fintype G] (A : Subgroup G) [A.Normal]
   have : Fintype T := Fintype.ofFinite T
   have : Fintype A := Fintype.ofFinite A
   have : Fintype (littleGroup A H lam) := Fintype.ofFinite _
-  have : A_T.Normal := normal_subgroupOf_of_normal A T
   have : Simple W_T := simple_transportToSubgroupOf _ (linearCharFDRep lam)
   have hI_top : inertiaSubgroup A_T W_T = ⊤ := by
     rw [eq_top_iff]
@@ -996,11 +1007,23 @@ theorem exists_iso_littleGroupIndRep [Fintype G] (A : Subgroup G) [A.Normal]
     rw [mem_inertiaSubgroup]
     obtain ⟨e⟩ := (mem_inertiaSubgroup A (linearCharFDRep lam)).mp t.2
     let eLin : (conjNormalFDRep A_T t W_T : Type) ≃ₗ[ℂ] (W_T : Type) :=
-      fdRepIsoToLinearEquiv (G := A)
+      FDRep.isoToLinearEquiv (G := A)
         (V := conjNormalFDRep A t.1 (linearCharFDRep lam)) (W := linearCharFDRep lam) e
     refine ⟨isoOfEquivariant eLin fun a => LinearMap.ext fun w => ?_⟩
+    have hconj : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam))
+        ((MulAut.conjNormal (H := A_T) t).symm a) =
+        (MulAut.conjNormal (H := A) t.1).symm
+          (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a) :=
+      Subtype.ext (by simp only [Subgroup.subgroupOfEquivOfLe, MulEquiv.coe_mk, Equiv.coe_fn_mk,
+        MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv])
+    change e.hom.hom.hom
+        ((linearCharFDRep lam).ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam))
+          ((MulAut.conjNormal (H := A_T) t).symm a)) w) =
+      (linearCharFDRep lam).ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a)
+        (e.hom.hom.hom w)
+    rw [hconj]
     exact fdRepHom_comm_apply e.hom
-      (subgroupOfEquiv (le_inertiaSubgroup A (linearCharFDRep lam)) a) w
+      (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a) w
   have hiso_top : isotypicSubmodule A_T W_T U = ⊤ := by
     obtain ⟨_, hsup_top⟩ := clifford_isotypic_decomposition A_T W_T U hULies
     rw [← hsup_top]
@@ -1030,9 +1053,9 @@ theorem exists_iso_littleGroupIndRep [Fintype G] (A : Subgroup G) [A.Normal]
       change (resFDRep A_T U).ρ aT (f.hom.hom.hom w) = (lam a : ℂ) • f.hom.hom.hom w
       rw [← fdRepHom_comm_apply f aT w]
       have hWa : W_T.ρ aT w = (lam a : ℂ) • w := by
-        have haT : subgroupOfEquiv (le_inertiaSubgroup A (linearCharFDRep lam)) aT = a :=
+        have haT : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) aT = a :=
           Subtype.ext rfl
-        change (linearCharFDRep lam).ρ (subgroupOfEquiv _ aT) w = (lam a : ℂ) • w
+        change (linearCharFDRep lam).ρ (Subgroup.subgroupOfEquivOfLe _ aT) w = (lam a : ℂ) • w
         rw [haT]
         rfl
       rw [hWa, map_smul]
@@ -1195,42 +1218,48 @@ def conjLittleGroupEquiv (A : Subgroup G) [A.Normal] (H : Subgroup G)
     ⟨h⁻¹ * k.1 * h, by
       rw [mem_littleGroup]
       ext a
-      have h1 : conjNormalEquiv A (h⁻¹ * k.1 * h).1 a =
-          conjNormalEquiv A h.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h⁻¹.1 a)) :=
-        Subtype.ext (by simp [mul_assoc])
-      change (lam (conjNormalEquiv A (h⁻¹ * k.1 * h).1 a) : ℂ) = (lam a : ℂ)
+      have h1 : (MulAut.conjNormal (H := A) (h⁻¹ * k.1 * h).1).symm a =
+          (MulAut.conjNormal (H := A) h.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a)) :=
+        Subtype.ext (by simp only [MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv]; group)
+      change (lam ((MulAut.conjNormal (H := A) (h⁻¹ * k.1 * h).1).symm a) : ℂ) = (lam a : ℂ)
       rw [h1]
-      have hlam1 : lam (conjNormalEquiv A h.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h⁻¹.1 a))) =
-          lam' (conjNormalEquiv A k.1.1 (conjNormalEquiv A h⁻¹.1 a)) :=
+      have hlam1 : lam ((MulAut.conjNormal (H := A) h.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a))) =
+          lam' ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a)) :=
         congrFun (congrArg DFunLike.coe hh) _
-      have hk : lam' (conjNormalEquiv A k.1.1 (conjNormalEquiv A h⁻¹.1 a)) =
-          lam' (conjNormalEquiv A h⁻¹.1 a) :=
+      have hk : lam' ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a)) =
+          lam' ((MulAut.conjNormal (H := A) h⁻¹.1).symm a) :=
         congrFun (congrArg DFunLike.coe k.2) _
-      have hlam2 : lam' (conjNormalEquiv A h⁻¹.1 a) =
-          lam (conjNormalEquiv A h.1 (conjNormalEquiv A h⁻¹.1 a)) :=
+      have hlam2 : lam' ((MulAut.conjNormal (H := A) h⁻¹.1).symm a) =
+          lam ((MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a)) :=
         (congrFun (congrArg DFunLike.coe hh) _).symm
-      have hcancel : conjNormalEquiv A h.1 (conjNormalEquiv A h⁻¹.1 a) = a :=
-        Subtype.ext (by change h.1⁻¹ * (h.1⁻¹⁻¹ * a.1 * h.1⁻¹) * h.1 = a.1; group)
+      have hcancel : (MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm a) = a :=
+        Subtype.ext (by simp only [MulAut.conjNormal_symm_apply, Subgroup.coe_inv]; group)
       rw [hlam1, hk, hlam2, hcancel]⟩
   invFun k :=
     ⟨h * k.1 * h⁻¹, by
       rw [mem_littleGroup]
       ext a
-      have h1 : conjNormalEquiv A (h * k.1 * h⁻¹).1 a =
-          conjNormalEquiv A h⁻¹.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a)) :=
-        Subtype.ext (by simp [mul_assoc])
-      change (lam' (conjNormalEquiv A (h * k.1 * h⁻¹).1 a) : ℂ) = (lam' a : ℂ)
+      have h1 : (MulAut.conjNormal (H := A) (h * k.1 * h⁻¹).1).symm a =
+          (MulAut.conjNormal (H := A) h⁻¹.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a)) :=
+        Subtype.ext (by simp only [MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv]; group)
+      change (lam' ((MulAut.conjNormal (H := A) (h * k.1 * h⁻¹).1).symm a) : ℂ) = (lam' a : ℂ)
       rw [h1]
-      have hlam1 : lam' (conjNormalEquiv A h⁻¹.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a))) =
-          lam (conjNormalEquiv A h.1 (conjNormalEquiv A h⁻¹.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a)))) :=
+      have hlam1 : lam' ((MulAut.conjNormal (H := A) h⁻¹.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a))) =
+          lam ((MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a)))) :=
         (congrFun (congrArg DFunLike.coe hh) _).symm
-      have hcancel : conjNormalEquiv A h.1 (conjNormalEquiv A h⁻¹.1 (conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a))) =
-          conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a) :=
-        Subtype.ext (by change h.1⁻¹ * (h.1⁻¹⁻¹ * _ * h.1⁻¹) * h.1 = _; group)
-      have hk : lam (conjNormalEquiv A k.1.1 (conjNormalEquiv A h.1 a)) =
-          lam (conjNormalEquiv A h.1 a) :=
+      have hcancel : (MulAut.conjNormal (H := A) h.1).symm ((MulAut.conjNormal (H := A) h⁻¹.1).symm
+            ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a))) =
+          (MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a) :=
+        Subtype.ext (by simp only [MulAut.conjNormal_symm_apply, Subgroup.coe_inv]; group)
+      have hk : lam ((MulAut.conjNormal (H := A) k.1.1).symm ((MulAut.conjNormal (H := A) h.1).symm a)) =
+          lam ((MulAut.conjNormal (H := A) h.1).symm a) :=
         congrFun (congrArg DFunLike.coe k.2) _
-      have hlam2 : lam (conjNormalEquiv A h.1 a) = lam' a :=
+      have hlam2 : lam ((MulAut.conjNormal (H := A) h.1).symm a) = lam' a :=
         congrFun (congrArg DFunLike.coe hh) a
       rw [hlam1, hcancel, hk, hlam2]⟩
   left_inv k := Subtype.ext (by group)
@@ -1275,11 +1304,12 @@ theorem nonempty_iso_littleGroupIndRep_iff [Fintype G]
       let k := semidirectSnd A H hDisj hSup x
       have hx : x = a.1 * k.1 := (semidirect_mul A H hDisj hSup x).symm
       have hconj_x : h.1⁻¹ * x * h.1 =
-          (conjNormalEquiv A h.1 a).1 * (h⁻¹ * k * h).1 := by
-        rw [hx]; change h.1⁻¹ * (a.1 * k.1) * h.1 = (h.1⁻¹ * a.1 * h.1) * (h.1⁻¹ * k.1 * h.1)
+          ((MulAut.conjNormal (H := A) h.1).symm a).1 * (h⁻¹ * k * h).1 := by
+        rw [hx, MulAut.conjNormal_symm_apply]
+        change h.1⁻¹ * (a.1 * k.1) * h.1 = (h.1⁻¹ * a.1 * h.1) * (h.1⁻¹ * k.1 * h.1)
         group
       rw [hx, mul_mem_littleInertiaSubgroup_iff A H lam' a k, ← hx, hconj_x,
-        mul_mem_littleInertiaSubgroup_iff A H lam (conjNormalEquiv A h.1 a) (h⁻¹ * k * h)]
+        mul_mem_littleInertiaSubgroup_iff A H lam ((MulAut.conjNormal (H := A) h.1).symm a) (h⁻¹ * k * h)]
       constructor
       · intro hk
         exact (conjLittleGroupEquiv A H h hh ⟨k, hk⟩).2
@@ -1314,22 +1344,25 @@ theorem nonempty_iso_littleGroupIndRep_iff [Fintype G]
       have hy : y = ⟨a'.1 * k'.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam' a' k'.1).mpr k'.2⟩ :=
         Subtype.ext (semidirect_mul A H hDisj hSup y.1).symm
       have hx_eq : (⟨x⁻¹ * g * x, hx⟩ : littleInertiaSubgroup A lam) =
-          ⟨(conjNormalEquiv A h.1 a').1 * (conjLittleGroupEquiv A H h hh k').1.1,
+          ⟨((MulAut.conjNormal (H := A) h.1).symm a').1 * (conjLittleGroupEquiv A H h hh k').1.1,
             (mul_mem_littleInertiaSubgroup_iff A H lam _ _).mpr
               (conjLittleGroupEquiv A H h hh k').2⟩ := by
         apply Subtype.ext
         have hyval : y.1 = a'.1 * k'.1.1 := congrArg Subtype.val hy
-        change x⁻¹ * g * x = (h.1⁻¹ * a'.1 * h.1) * (h.1⁻¹ * k'.1.1 * h.1)
+        change x⁻¹ * g * x =
+          (((MulAut.conjNormal (H := A) h.1).symm a' : A) : G) * (h.1⁻¹ * k'.1.1 * h.1)
+        rw [MulAut.conjNormal_symm_apply]
         have : h.1⁻¹ * y.1 * h.1 = x⁻¹ * g * x := by
           change h.1⁻¹ * ((x * h.1⁻¹)⁻¹ * g * (x * h.1⁻¹)) * h.1 = x⁻¹ * g * x
           group
         rw [← this, hyval]
         group
       rw [hx_eq, character_littleGroupInertiaRep]
-      change (lam (conjNormalEquiv A h.1 a') : ℂ) * ρ.character (conjLittleGroupEquiv A H h hh k') =
+      change (lam ((MulAut.conjNormal (H := A) h.1).symm a') : ℂ) *
+          ρ.character (conjLittleGroupEquiv A H h hh k') =
         (littleGroupInertiaRep A H hDisj hSup lam' (conjLittleGroupFDRep A H h hh ρ)).character y
       rw [hy, character_littleGroupInertiaRep]
-      have hlam_eq : lam (conjNormalEquiv A h.1 a') = lam' a' :=
+      have hlam_eq : lam ((MulAut.conjNormal (H := A) h.1).symm a') = lam' a' :=
         congrFun (congrArg DFunLike.coe hh) a'
       rw [hlam_eq]
       rfl

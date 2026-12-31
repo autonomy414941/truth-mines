@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.RepresentationTheory.MackeyClifford.Mackey
+public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 
 import Mathlib.GroupTheory.Index
@@ -17,11 +18,11 @@ This module develops Clifford theory for finite-dimensional complex representati
 relative to a normal subgroup `N ⊴ G`, building on `MackeyClifford.Mackey`:
 
 * The `G`-conjugation action on representations and characters of a normal subgroup `N ⊴ G`
-  (`conjNormalEquiv`, `conjNormalClassFun`, `conjNormalFDRep`).
+  (`conjNormalClassFun`, `conjNormalFDRep`), built directly on Mathlib's `MulAut.conjNormal`.
 * The **inertia subgroup** `inertiaSubgroup N W = {g ∈ G | ᵍW ≅ W}` with `N ≤ inertiaSubgroup N W`.
 * The `W`-isotypic component `isotypicSubmodule N W V` and its `I_G(W)`-subrepresentation
   `isotypicFDRep N W V`.
-* **Clifford's Theorem** (Clifford 1937; Isaacs Ch. 6 Thm. 6.2; Serre §8.2):
+* **Clifford's Theorem** (Clifford 1937; Isaacs Ch. 6 Thm. 6.2; Curtis–Reiner Vol. I §11):
   - `clifford_constituents_conjugate`: every simple `N`-constituent of `Res_N^G V` is `G`-conjugate
     to `W`;
   - `clifford_multiplicity_eq`: all `G`-conjugates of `W` occur with the same multiplicity
@@ -62,46 +63,30 @@ theorem mk_cosetRep (T : Subgroup G) (q : G ⧸ T) :
     QuotientGroup.mk (s := T) (cosetRep T q) = q :=
   Quotient.out_eq q
 
-/-- Conjugation automorphism of a normal subgroup `N ⊴ G` by `g ∈ G`: `n ↦ g⁻¹ n g`. -/
-def conjNormalEquiv (N : Subgroup G) [N.Normal] (g : G) : N ≃* N where
-  toFun n := ⟨g⁻¹ * n.1 * g, by
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹N.Normal› n.1 n.2 g⟩
-  invFun n := ⟨g * n.1 * g⁻¹, by
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem ‹N.Normal› n.1 n.2 g⟩
-  left_inv n := Subtype.ext (by group)
-  right_inv n := Subtype.ext (by group)
-  map_mul' n₁ n₂ := Subtype.ext (by
-    change g⁻¹ * (n₁.1 * n₂.1) * g = (g⁻¹ * n₁.1 * g) * (g⁻¹ * n₂.1 * g)
-    group)
-
-@[simp]
-theorem conjNormalEquiv_coe (N : Subgroup G) [N.Normal] (g : G) (n : N) :
-    (conjNormalEquiv N g n).1 = g⁻¹ * n.1 * g :=
-  rfl
-
 /-- Conjugate of a function `φ : N → ℂ` on a normal subgroup `N ⊴ G` by `g ∈ G`:
 `(ᵍφ)(n) = φ(g⁻¹ n g)`. -/
 def conjNormalClassFun (N : Subgroup G) [N.Normal] (g : G) (φ : N → ℂ) : N → ℂ :=
-  fun n => φ (conjNormalEquiv N g n)
+  fun n => φ ((MulAut.conjNormal (H := N) g).symm n)
 
 @[simp]
 theorem conjNormalClassFun_one (N : Subgroup G) [N.Normal] (φ : N → ℂ) :
     conjNormalClassFun N 1 φ = φ := by
   ext n
-  change φ ⟨1⁻¹ * n.1 * 1, _⟩ = φ n
+  change φ ((MulAut.conjNormal (H := N) 1).symm n) = φ n
   congr 1
-  exact Subtype.ext (by group)
+  exact Subtype.ext (by rw [MulAut.conjNormal_symm_apply]; group)
 
 theorem conjNormalClassFun_mul (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (φ : N → ℂ) :
     conjNormalClassFun N (g₁ * g₂) φ = conjNormalClassFun N g₁ (conjNormalClassFun N g₂ φ) := by
   ext n
-  change φ ⟨(g₁ * g₂)⁻¹ * n.1 * (g₁ * g₂), _⟩ = φ ⟨g₂⁻¹ * (g₁⁻¹ * n.1 * g₁) * g₂, _⟩
+  change φ ((MulAut.conjNormal (H := N) (g₁ * g₂)).symm n) =
+    φ ((MulAut.conjNormal (H := N) g₂).symm ((MulAut.conjNormal (H := N) g₁).symm n))
   congr 1
-  exact Subtype.ext (by group)
+  exact Subtype.ext (by simp only [MulAut.conjNormal_symm_apply]; group)
 
 /-- Conjugate representation `ᵍW : FDRep ℂ N` of `W : FDRep ℂ N` for a normal subgroup `N ⊴ G`. -/
 def conjNormalFDRep (N : Subgroup G) [N.Normal] (g : G) (W : FDRep ℂ N) : FDRep ℂ N :=
-  pullbackFDRep (conjNormalEquiv N g).toMonoidHom W
+  pullbackFDRep ((MulAut.conjNormal (H := N) g).symm).toMonoidHom W
 
 @[simp]
 theorem character_conjNormalFDRep (N : Subgroup G) [N.Normal] (g : G) (W : FDRep ℂ N) :
@@ -115,29 +100,29 @@ theorem finrank_conjNormalFDRep (N : Subgroup G) [N.Normal] (g : G) (W : FDRep �
 
 theorem simple_conjNormalFDRep (N : Subgroup G) [N.Normal] (g : G) (W : FDRep ℂ N) [Simple W] :
     Simple (conjNormalFDRep N g W) :=
-  simple_pullbackFDRep_of_surjective (conjNormalEquiv N g).surjective W
+  simple_pullbackFDRep_of_surjective ((MulAut.conjNormal (H := N) g).symm).surjective W
 
 /-- Conjugation by `g` preserves isomorphisms of `N`-representations. -/
 def conjNormalFDRepIso (N : Subgroup G) [N.Normal] (g : G) {W₁ W₂ : FDRep ℂ N} (e : W₁ ≅ W₂) :
     conjNormalFDRep N g W₁ ≅ conjNormalFDRep N g W₂ :=
-  pullbackFDRepIso (conjNormalEquiv N g).toMonoidHom e
+  pullbackFDRepIso ((MulAut.conjNormal (H := N) g).symm).toMonoidHom e
 
 /-- Conjugation by `1` is canonically isomorphic to the identity. -/
 def conjNormalFDRepOneIso (N : Subgroup G) [N.Normal] (W : FDRep ℂ N) :
     conjNormalFDRep N 1 W ≅ W :=
   isoOfEquivariant (LinearEquiv.refl ℂ W) fun n => LinearMap.ext fun w => by
-    change W.ρ (conjNormalEquiv N 1 n) w = W.ρ n w
+    change W.ρ ((MulAut.conjNormal (H := N) 1).symm n) w = W.ρ n w
     congr 2
-    exact Subtype.ext (by simp)
+    exact Subtype.ext (by rw [MulAut.conjNormal_symm_apply]; group)
 
 /-- Left action compatibility: `^{g₁ g₂} W ≅ ^{g₁}(^{g₂} W)`. -/
 def conjNormalFDRepMulIso (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (W : FDRep ℂ N) :
     conjNormalFDRep N (g₁ * g₂) W ≅ conjNormalFDRep N g₁ (conjNormalFDRep N g₂ W) :=
   isoOfEquivariant (LinearEquiv.refl ℂ W) fun n => LinearMap.ext fun w => by
-    change W.ρ (conjNormalEquiv N (g₁ * g₂) n) w =
-      W.ρ (conjNormalEquiv N g₂ (conjNormalEquiv N g₁ n)) w
+    change W.ρ ((MulAut.conjNormal (H := N) (g₁ * g₂)).symm n) w =
+      W.ρ ((MulAut.conjNormal (H := N) g₂).symm ((MulAut.conjNormal (H := N) g₁).symm n)) w
     congr 2
-    exact Subtype.ext (by simp [mul_assoc])
+    exact Subtype.ext (by simp only [MulAut.conjNormal_symm_apply]; group)
 
 /-- Conjugation by an element of `N` yields an isomorphic `N`-representation. -/
 def conjNormalFDRepMemIso (N : Subgroup G) [N.Normal] (n : N) (W : FDRep ℂ N) :
@@ -158,15 +143,16 @@ def conjNormalFDRepMemIso (N : Subgroup G) [N.Normal] (n : N) (W : FDRep ℂ N) 
         rw [hm, mul_inv_cancel, map_one]
         rfl }
     (fun x => LinearMap.ext fun w => by
-      change W.ρ n (W.ρ (conjNormalEquiv N n.1 x) w) = W.ρ x (W.ρ n w)
+      change W.ρ n (W.ρ ((MulAut.conjNormal (H := N) n.1).symm x) w) = W.ρ x (W.ρ n w)
       have h1 := congrArg (fun (T : Module.End ℂ W) => T w)
-        (W.ρ.map_mul n (conjNormalEquiv N n.1 x)).symm
+        (W.ρ.map_mul n ((MulAut.conjNormal (H := N) n.1).symm x)).symm
       have h2 := congrArg (fun (T : Module.End ℂ W) => T w) (W.ρ.map_mul x n).symm
-      change W.ρ n (W.ρ (conjNormalEquiv N n.1 x) w) = W.ρ (n * conjNormalEquiv N n.1 x) w at h1
+      change W.ρ n (W.ρ ((MulAut.conjNormal (H := N) n.1).symm x) w) =
+        W.ρ (n * (MulAut.conjNormal (H := N) n.1).symm x) w at h1
       change W.ρ x (W.ρ n w) = W.ρ (x * n) w at h2
       rw [h1, h2]
       congr 2
-      exact Subtype.ext (by change n.1 * (n.1⁻¹ * x.1 * n.1) = x.1 * n.1; group))
+      exact Subtype.ext (by simp only [Subgroup.coe_mul, MulAut.conjNormal_symm_apply]; group))
 
 /-- Restricting a `G`-representation `V` to `N` is invariant under `G`-conjugation:
 `ᵍ(Res_N^G V) ≅ Res_N^G V`. -/
@@ -188,7 +174,8 @@ def conjNormalFDRepResIso (N : Subgroup G) [N.Normal] (g : G) (V : FDRep ℂ G) 
         rw [hm, mul_inv_cancel, map_one]
         rfl }
     (fun n => LinearMap.ext fun v => by
-      change V.ρ g (V.ρ (g⁻¹ * n.1 * g) v) = V.ρ n.1 (V.ρ g v)
+      change V.ρ g (V.ρ (((MulAut.conjNormal (H := N) g).symm n : N) : G) v) = V.ρ n.1 (V.ρ g v)
+      rw [MulAut.conjNormal_symm_apply]
       have h1 := congrArg (fun (T : Module.End ℂ V) => T v)
         (V.ρ.map_mul g (g⁻¹ * n.1 * g)).symm
       have h2 := congrArg (fun (T : Module.End ℂ V) => T v) (V.ρ.map_mul n.1 g).symm
@@ -206,9 +193,11 @@ theorem charInner_resClassFun_conjNormal [Fintype G] (N : Subgroup G) [N.Normal]
       charInner (resClassFun N ψ) φ := by
   unfold charInner
   congr 1
-  refine Fintype.sum_equiv (conjNormalEquiv N g).toEquiv _ _ fun n => ?_
-  change ψ n.1 * star (φ (conjNormalEquiv N g n)) =
-    ψ (g⁻¹ * n.1 * g) * star (φ (conjNormalEquiv N g n))
+  refine Fintype.sum_equiv ((MulAut.conjNormal (H := N) g).symm).toEquiv _ _ fun n => ?_
+  change ψ n.1 * star (φ ((MulAut.conjNormal (H := N) g).symm n)) =
+    ψ (((MulAut.conjNormal (H := N) g).symm n : N) : G) *
+      star (φ ((MulAut.conjNormal (H := N) g).symm n))
+  rw [MulAut.conjNormal_symm_apply]
   have hconj : ψ (g⁻¹ * n.1 * g) = ψ n.1 := by simpa using hψ n.1 g⁻¹
   rw [hconj]
 
@@ -275,8 +264,9 @@ section CliffordTheorem
 
 variable {G : Type*} [Group G]
 
-/-- A representation `V : FDRep ℂ G` **lies over** `W : FDRep ℂ N` if `W` occurs as a constituent
-of `Res_N^G V` (equivalently `dim Hom_N(W, Res_N^G V) > 0`). -/
+/-- A representation `V : FDRep ℂ G` **lies over** a representation `W : FDRep ℂ N` if
+`dim Hom_N(W, Res_N^G V) > 0` (for simple `W` and finite `G`, equivalently `W` occurs as an
+irreducible constituent of `Res_N^G V`). -/
 def LiesOver (N : Subgroup G) (W : FDRep ℂ N) (V : FDRep ℂ G) : Prop :=
   0 < Module.finrank ℂ (W ⟶ resFDRep N V)
 
@@ -371,11 +361,12 @@ theorem map_rho_isotypicSubmodule (N : Subgroup G) [N.Normal] (W : FDRep ℂ N) 
       (V.ρ g').comp f.hom.hom.hom
     let f' : conjNormalFDRep N g' U ⟶ resFDRep N V :=
       homOfEquivariant fLin fun n => LinearMap.ext fun u => by
-        change V.ρ g' (f.hom.hom.hom (U.ρ (conjNormalEquiv N g' n) u)) =
+        change V.ρ g' (f.hom.hom.hom (U.ρ ((MulAut.conjNormal (H := N) g').symm n) u)) =
           V.ρ n.1 (V.ρ g' (f.hom.hom.hom u))
-        have hcomm := fdRepHom_comm_apply f (conjNormalEquiv N g' n) u
-        change f.hom.hom.hom (U.ρ (conjNormalEquiv N g' n) u) =
-          V.ρ (g'⁻¹ * n.1 * g') (f.hom.hom.hom u) at hcomm
+        have hcomm := fdRepHom_comm_apply f ((MulAut.conjNormal (H := N) g').symm n) u
+        change f.hom.hom.hom (U.ρ ((MulAut.conjNormal (H := N) g').symm n) u) =
+          V.ρ (((MulAut.conjNormal (H := N) g').symm n : N) : G) (f.hom.hom.hom u) at hcomm
+        rw [MulAut.conjNormal_symm_apply] at hcomm
         rw [hcomm]
         have h1 := congrArg (fun (T : Module.End ℂ V) => T (f.hom.hom.hom u))
           (V.ρ.map_mul g' (g'⁻¹ * n.1 * g')).symm
@@ -636,7 +627,7 @@ theorem clifford_multiplicity_eq [Finite G] (N : Subgroup G) [N.Normal]
       charInner_resClassFun_conjNormal N (fun x y => V.char_conj x y) W.character g]
   exact_mod_cast hC
 
-/-- **Clifford's Theorem (Part 3: Character Formula)** (Isaacs Thm. 6.2; Serre §8.2):
+/-- **Clifford's Theorem (Part 3: Character Formula)** (Clifford 1937; Isaacs Ch. 6 Thm. 6.2):
 `Res_N^G χ_V = e * ∑_{q ∈ G / I_G(W)} ^{cosetRep q} χ_W`, where `e = dim Hom_N(W, Res_N^G V)`. -/
 theorem clifford_character_formula [Fintype G] (N : Subgroup G) [N.Normal]
     (W : FDRep ℂ N) [Simple W] [Fintype (G ⧸ inertiaSubgroup N W)]
@@ -761,8 +752,8 @@ theorem clifford_index_dvd_index (N : Subgroup G) [N.Normal] (W : FDRep ℂ N) :
     (inertiaSubgroup N W).index ∣ N.index :=
   Subgroup.index_dvd_of_le (le_inertiaSubgroup N W)
 
-/-- **Clifford's Theorem (Part 5: Induction from the Isotypic Component)** (Serre §8.2;
-Isaacs Thm. 6.2 & 6.11):
+/-- **Clifford's Theorem (Part 5: Induction from the Isotypic Component)** (Clifford 1937;
+Isaacs Ch. 6 Thm. 6.2 & 6.11):
 `V ≅ Ind_{I_G(W)}^G V_W`, where `V_W = isotypicFDRep N W V`. -/
 theorem clifford_isotypic_iso_indFDRep [Finite G] (N : Subgroup G) [N.Normal]
     (W : FDRep ℂ N) [Simple W] (V : FDRep ℂ G) [Simple V] (hLies : LiesOver N W V) :
@@ -901,19 +892,11 @@ variable {G : Type*} [Group G]
 /-- The representation `W : FDRep ℂ N` transported to `N.subgroupOf T` when `N ≤ T`. -/
 def transportToSubgroupOf {N T : Subgroup G} (hNT : N ≤ T) (W : FDRep ℂ N) :
     FDRep ℂ (N.subgroupOf T) :=
-  pullbackFDRep (subgroupOfEquiv hNT).toMonoidHom W
+  pullbackFDRep (Subgroup.subgroupOfEquivOfLe hNT).toMonoidHom W
 
 theorem simple_transportToSubgroupOf {N T : Subgroup G} (hNT : N ≤ T) (W : FDRep ℂ N) [Simple W] :
     Simple (transportToSubgroupOf hNT W) :=
-  simple_pullbackFDRep_of_surjective (subgroupOfEquiv hNT).surjective W
-
-/-- For `N ⊴ G`, `N.subgroupOf T` is normal in `T`. -/
-theorem normal_subgroupOf_of_normal (N T : Subgroup G) [N.Normal] :
-    (N.subgroupOf T).Normal where
-  conj_mem n hn t := by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    change t.1 * n.1 * t.1⁻¹ ∈ N
-    exact Subgroup.Normal.conj_mem ‹N.Normal› n.1 hn t.1
+  simple_pullbackFDRep_of_surjective (Subgroup.subgroupOfEquivOfLe hNT).surjective W
 
 /-- For a simple `U : FDRep ℂ (inertiaSubgroup N W)` lying over `W_T`, its restriction to `N_T`
 has character `e * χ_{W_T}` (since the inertia subgroup of `W_T` in `T` is all of `T`). -/
@@ -929,7 +912,6 @@ theorem clifford_inertia_res_character [Fintype G] (N : Subgroup G) [N.Normal]
       (Module.finrank ℂ (W_T ⟶ resFDRep N_T U) : ℂ) • W_T.character := by
   intro T N_T W_T
   have : Fintype T := Fintype.ofFinite T
-  have : N_T.Normal := normal_subgroupOf_of_normal N T
   have : Simple W_T := simple_transportToSubgroupOf (le_inertiaSubgroup N W) W
   have hI_top : inertiaSubgroup N_T W_T = ⊤ := by
     rw [eq_top_iff]
@@ -937,9 +919,20 @@ theorem clifford_inertia_res_character [Fintype G] (N : Subgroup G) [N.Normal]
     rw [mem_inertiaSubgroup]
     obtain ⟨e⟩ := (mem_inertiaSubgroup N W).mp t.2
     let eLin : (conjNormalFDRep N_T t W_T : Type) ≃ₗ[ℂ] (W_T : Type) :=
-      fdRepIsoToLinearEquiv (G := N) (V := conjNormalFDRep N t.1 W) (W := W) e
+      FDRep.isoToLinearEquiv (G := N) (V := conjNormalFDRep N t.1 W) (W := W) e
     refine ⟨isoOfEquivariant eLin fun n => LinearMap.ext fun w => ?_⟩
-    exact fdRepHom_comm_apply e.hom (subgroupOfEquiv (le_inertiaSubgroup N W) n) w
+    have hconj : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
+        ((MulAut.conjNormal (H := N_T) t).symm n) =
+        (MulAut.conjNormal (H := N) t.1).symm
+          (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) :=
+      Subtype.ext (by simp only [Subgroup.subgroupOfEquivOfLe, MulEquiv.coe_mk, Equiv.coe_fn_mk,
+        MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv])
+    change e.hom.hom.hom
+        (W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
+          ((MulAut.conjNormal (H := N_T) t).symm n)) w) =
+      W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) (e.hom.hom.hom w)
+    rw [hconj]
+    exact fdRepHom_comm_apply e.hom (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) w
   have : Fintype (T ⧸ inertiaSubgroup N_T W_T) := Fintype.ofFinite _
   have hform := clifford_character_formula N_T W_T U hU
   have hsub : Subsingleton (T ⧸ inertiaSubgroup N_T W_T) := by
@@ -1000,8 +993,16 @@ private theorem subsingleton_hom_mackey_of_not_mem_inertia [Fintype G] (N : Subg
       (Module.finrank ℂ (W_T ⟶ resFDRep N_T U₁) : ℂ) • conjNormalClassFun N g W.character := by
     have hres := clifford_inertia_res_character N W U₁ hU₁
     ext n
-    exact congrFun hres ⟨⟨(conjNormalEquiv N g n).1,
-      le_inertiaSubgroup N W (conjNormalEquiv N g n).2⟩, (conjNormalEquiv N g n).2⟩
+    have hval := congrFun hres ⟨⟨((MulAut.conjNormal (H := N) g).symm n).1,
+      le_inertiaSubgroup N W ((MulAut.conjNormal (H := N) g).symm n).2⟩,
+      ((MulAut.conjNormal (H := N) g).symm n).2⟩
+    have harg : (⟨g⁻¹ * n.1 * g, mem_mackeySubgroup.mp (ι n).2⟩ : T) =
+        ⟨((MulAut.conjNormal (H := N) g).symm n).1,
+          le_inertiaSubgroup N W ((MulAut.conjNormal (H := N) g).symm n).2⟩ :=
+      Subtype.ext (MulAut.conjNormal_symm_apply g n).symm
+    change U₁.character ⟨g⁻¹ * n.1 * g, _⟩ = _
+    rw [harg]
+    exact hval
   have hnotIso : ¬ Nonempty (conjNormalFDRep N g W ≅ W) := hg
   have hinner0 : charInner B.character A.character = 0 := by
     rw [hAchar, hBchar, charInner_smul_left, charInner_smul_right]
@@ -1097,7 +1098,8 @@ theorem clifford_correspondence_multiplicity [Fintype G] (N : Subgroup G) [N.Nor
       intro x
       have hxmem : x⁻¹ * n * x ∈ mackeySubgroup N T s := htop ▸ Subgroup.mem_top _
       rw [dite_eq_left hxmem]
-      change U.character ⟨s⁻¹ * (x⁻¹ * n * x).1 * s, _⟩ = (e : ℂ) * W.character (conjNormalEquiv N s n)
+      change U.character ⟨s⁻¹ * (x⁻¹ * n * x).1 * s, _⟩ =
+        (e : ℂ) * W.character ((MulAut.conjNormal (H := N) s).symm n)
       have hconjN : s⁻¹ * (x⁻¹ * n * x).1 * s ∈ N := by
         simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹N.Normal› _ (x⁻¹ * n * x).2 s
       have hval := congrFun hresU
@@ -1108,10 +1110,13 @@ theorem clifford_correspondence_multiplicity [Fintype G] (N : Subgroup G) [N.Nor
       rw [hval]
       congr 1
       have hconj_eq : (⟨s⁻¹ * (x⁻¹ * n * x).1 * s, hconjN⟩ : N) =
-          (conjNormalEquiv N s x)⁻¹ * conjNormalEquiv N s n * (conjNormalEquiv N s x)⁻¹⁻¹ :=
-        Subtype.ext (by simp [mul_assoc])
+          ((MulAut.conjNormal (H := N) s).symm x)⁻¹ *
+            ((MulAut.conjNormal (H := N) s).symm n) *
+            ((MulAut.conjNormal (H := N) s).symm x)⁻¹⁻¹ :=
+        Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.conjNormal_symm_apply]; group)
       rw [hconj_eq]
-      exact W.char_conj (conjNormalEquiv N s n) (conjNormalEquiv N s x)⁻¹
+      exact W.char_conj ((MulAut.conjNormal (H := N) s).symm n)
+        ((MulAut.conjNormal (H := N) s).symm x)⁻¹
     simp_rw [hsum]
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
       ← mul_assoc, inv_mul_cancel₀ (a := (Nat.card N : ℂ))
@@ -1273,7 +1278,7 @@ theorem clifford_correspondence_surjective [Fintype G] (N : Subgroup G) [N.Norma
           map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
           map_smul' := fun _ _ => Subtype.ext (map_smul _ _ _) }
         (fun n => LinearMap.ext fun w =>
-          Subtype.ext (fdRepHom_comm_apply f (subgroupOfEquiv (le_inertiaSubgroup N W) n) w))
+          Subtype.ext (fdRepHom_comm_apply f (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) w))
     refine ⟨f', fun h0 => hf ?_⟩
     ext w
     exact congrArg Subtype.val
@@ -1362,6 +1367,19 @@ def cliffordCorrespondenceEquiv [Fintype G] (N : Subgroup G) [N.Normal]
     dsimp only [rawInd]
     rw [dite_eq_left hULies]
     exact Quotient.sound (s := simpleRepSetoid G) ⟨e⟩
+
+@[simp]
+theorem cliffordCorrespondenceEquiv_apply_mk [Fintype G] (N : Subgroup G) [N.Normal]
+    (W : FDRep ℂ N) [Simple W]
+    (U : FDRep ℂ (inertiaSubgroup N W)) [Simple U]
+    (hU : LiesOver (N.subgroupOf (inertiaSubgroup N W))
+      (transportToSubgroupOf (le_inertiaSubgroup N W) W) U) :
+    (cliffordCorrespondenceEquiv N W
+      ⟨Quotient.mk (simpleRepSetoid (inertiaSubgroup N W)) ⟨U, ‹Simple U›⟩, hU⟩).1 =
+      Quotient.mk (simpleRepSetoid G)
+        ⟨indFDRep (inertiaSubgroup N W) U, clifford_correspondence_simple N W U hU⟩ := by
+  dsimp [cliffordCorrespondenceEquiv]
+  exact dite_eq_left hU
 
 end CliffordCorrespondence
 

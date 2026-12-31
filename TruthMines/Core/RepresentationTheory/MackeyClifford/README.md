@@ -62,10 +62,10 @@ I. Reiner (*Methods of Representation Theory*, Vol. I, §§10–11).
 | `mackey_intertwining_classFun`, `mackey_intertwining_finrank` | $\langle \operatorname{Ind}^G_H \varphi, \operatorname{Ind}^G_K \psi \rangle_G = \sum_{s \in K \backslash G / H} \langle \operatorname{Res}_{K \cap sHs^{-1}}({}^s \varphi), \operatorname{Res}_{K \cap sHs^{-1}}(\psi) \rangle$ | Mackey (1951); Serre §7.3; Curtis–Reiner Vol. I §10B |
 | `mackey_irreducibility_criterion`, `mackey_irreducibility_criterion_disjoint` | $\operatorname{Ind}^G_H W$ is simple iff $W$ is simple and for all $g \notin H$, $\operatorname{Res}_{H \cap gHg^{-1}} W$ and $\operatorname{Res}_{H \cap gHg^{-1}}({}^g W)$ are disjoint | Mackey (1951); Serre §7.4 Prop. 23 |
 | `mackey_tensor_classFun`, `mackey_tensor_iso` | $\operatorname{Ind}^G_H V \otimes \operatorname{Ind}^G_K W \cong \bigoplus_{s \in K \backslash G / H} \operatorname{Ind}^G_{K \cap sHs^{-1}}(\operatorname{Res}({}^s V) \otimes \operatorname{Res}(W))$ | Curtis–Reiner Vol. I §10B |
-| `inertiaSubgroup`, `le_inertiaSubgroup`, `mem_inertiaSubgroup_iff_character_eq` | Inertia subgroup $I_G(W) = \{g \in G \mid {}^g W \cong W\}$ contains $N \trianglelefteq G$ | Clifford (1937); Isaacs Ch. 6; Serre §8.2 |
-| `clifford_isotypic_decomposition`, `clifford_constituents_conjugate`, `clifford_multiplicity_eq` | $\operatorname{Res}^G_N V = \bigoplus_{t \in G / I_G(W)} V_{{}^t W}$; all simple $N$-constituents are $G$-conjugate to $W$ with equal multiplicity $e$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Serre §8.2 |
-| `clifford_character_formula`, `clifford_finrank_eq`, `clifford_index_mul_finrank_dvd`, `clifford_index_dvd_index` | $\operatorname{Res}^G_N \chi_V = e \sum_{t \in G / I_G(W)} {}^t \chi_W$, $\dim V = e \cdot [G : I_G(W)] \cdot \dim W$, $[G : I_G(W)] \cdot \dim W \mid \dim V$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Serre §8.2 |
-| `clifford_isotypic_iso_indFDRep`, `clifford_isotypic_simple` | The $W$-isotypic component $V_W$ is simple over $I_G(W)$ and $V \cong \operatorname{Ind}^G_{I_G(W)} V_W$ | Clifford (1937); Isaacs Ch. 6; Serre §8.2 |
+| `inertiaSubgroup`, `le_inertiaSubgroup`, `mem_inertiaSubgroup_iff_character_eq` | Inertia subgroup $I_G(W) = \{g \in G \mid {}^g W \cong W\}$ contains $N \trianglelefteq G$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Curtis–Reiner Vol. I §11 |
+| `clifford_isotypic_decomposition`, `clifford_constituents_conjugate`, `clifford_multiplicity_eq` | $\operatorname{Res}^G_N V = \bigoplus_{t \in G / I_G(W)} V_{{}^t W}$; all simple $N$-constituents are $G$-conjugate to $W$ with equal multiplicity $e$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Curtis–Reiner Vol. I §11 |
+| `clifford_character_formula`, `clifford_finrank_eq`, `clifford_index_mul_finrank_dvd`, `clifford_index_dvd_index` | $\operatorname{Res}^G_N \chi_V = e \sum_{t \in G / I_G(W)} {}^t \chi_W$, $\dim V = e \cdot [G : I_G(W)] \cdot \dim W$, $[G : I_G(W)] \cdot \dim W \mid \dim V$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Curtis–Reiner Vol. I §11 |
+| `clifford_isotypic_iso_indFDRep`, `clifford_isotypic_simple` | The $W$-isotypic component $V_W$ is simple over $I_G(W)$ and $V \cong \operatorname{Ind}^G_{I_G(W)} V_W$ | Clifford (1937); Isaacs Ch. 6 Thm. 6.2; Curtis–Reiner Vol. I §11 |
 | `clifford_correspondence_simple`, `clifford_correspondence_multiplicity`, `clifford_correspondence_injective`, `clifford_correspondence_surjective`, `cliffordCorrespondenceEquiv` | $\operatorname{Ind}^G_{I_G(W)}$ gives a bijection between simple $I_G(W)$-representations lying over $W$ and simple $G$-representations lying over $W$, preserving $W$-multiplicity | Isaacs Ch. 6 Thm. 6.11 |
 | `schur_finrank_dvd_index`, `schur_finrank_dvd_center_index` | $\dim_{\mathbb{C}} V \mid [G : Z]$ for every central subgroup $Z \le Z(G)$ (in particular $\dim_{\mathbb{C}} V \mid [G : Z(G)]$) | Serre §6.5 Thm. 12; Isaacs Ch. 3 Thm. 3.12 |
 | `ito_finrank_dvd_index` | $\dim_{\mathbb{C}} V \mid [G : A]$ for every normal abelian subgroup $A \trianglelefteq G$ | Itô (1951); Isaacs Ch. 6 Thm. 6.15 |
@@ -76,10 +76,12 @@ I. Reiner (*Methods of Representation Theory*, Vol. I, §§10–11).
 This package builds directly on Mathlib and existing pure-MIT `TruthMines.Core.RepresentationTheory`
 packages without duplicating character-theory or induction foundations:
 
-- **Mathlib:** `FDRep ℂ G`, `FDRep.character`, `FDRep.char_tensor`, `FDRep.char_one`,
-  `FDRep.char_iso`, `FDRep.scalar_product_char_eq_finrank_equivariant`, `DoubleCoset.Quotient`,
-  `QuotientGroup`, `Subgroup.center`, `Subgroup.index`, `Subgroup.index_mul_card`, `Submodule`,
-  and `TensorProduct`.
+- **Mathlib:** `FDRep ℂ G`, `FDRep.isoToLinearEquiv`, `FDRep.simple_iff_end_is_rank_one`,
+  `FDRep.character`, `FDRep.char_tensor`, `FDRep.char_one`, `FDRep.char_iso`,
+  `FDRep.scalar_product_char_eq_finrank_equivariant`, `MulAut.conjNormal`,
+  `Subgroup.subgroupOfEquivOfLe`, `Subgroup.normal_subgroupOf`, `Subgroup.IsComplement'`,
+  `DoubleCoset.Quotient`, `QuotientGroup`, `Subgroup.center`, `Subgroup.index`,
+  `Subgroup.index_mul_card`, `Submodule`, and `TensorProduct`.
 - **`TruthMines.Core.RepresentationTheory.Burnside.ClassFunctions` (MIT):**
   `CompleteIrrSystem`, `completeIrrSystem`, `classFunctions`, `trivialRep`, `homOfEquivariant`,
   `isoOfEquivariant`, `simple_iff_forall_invariant_submodule`, `exists_eq_smul_id_of_comm`,

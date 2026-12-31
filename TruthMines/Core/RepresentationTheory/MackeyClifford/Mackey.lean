@@ -3,9 +3,12 @@ module
 
 public import TruthMines.Core.RepresentationTheory.Burnside.ClassFunctions
 public import TruthMines.Core.RepresentationTheory.FrobeniusKernel.InducedCharacter
+public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.GroupTheory.DoubleCoset
 
 import Mathlib.GroupTheory.Index
+import Mathlib.Algebra.Group.Shrink
+import Mathlib.RepresentationTheory.FinGroupCharZero
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Projection
@@ -55,19 +58,6 @@ section RepUtils
 
 variable {G H : Type*} [Group G] [Group H]
 
-/-- Extract the underlying linear equivalence from an isomorphism in `FDRep ℂ G`. -/
-def fdRepIsoToLinearEquiv {V W : FDRep ℂ G} (e : V ≅ W) : V ≃ₗ[ℂ] W where
-  toFun := e.hom.hom.hom.hom
-  invFun := e.inv.hom.hom.hom
-  map_add' := map_add e.hom.hom.hom.hom
-  map_smul' := map_smul e.hom.hom.hom.hom
-  left_inv v := by
-    have h := congrArg (fun (φ : V ⟶ V) => φ.hom.hom.hom v) e.hom_inv_id
-    exact h
-  right_inv w := by
-    have h := congrArg (fun (φ : W ⟶ W) => φ.hom.hom.hom w) e.inv_hom_id
-    exact h
-
 /-- Equivariance of a morphism `f : V ⟶ W` in `FDRep ℂ G` applied to a vector. -/
 theorem fdRepHom_comm_apply {V W : FDRep ℂ G} (f : V ⟶ W) (g : G) (v : V) :
     f.hom.hom.hom (V.ρ g v) = W.ρ g (f.hom.hom.hom v) := by
@@ -91,7 +81,7 @@ theorem finrank_pullbackFDRep (f : G →* H) (V : FDRep ℂ H) :
 /-- Pullback preserves isomorphisms of representations. -/
 def pullbackFDRepIso (f : G →* H) {V W : FDRep ℂ H} (e : V ≅ W) :
     pullbackFDRep f V ≅ pullbackFDRep f W :=
-  isoOfEquivariant (fdRepIsoToLinearEquiv (G := H) e) fun g => LinearMap.ext fun v =>
+  isoOfEquivariant (FDRep.isoToLinearEquiv (G := H) e) fun g => LinearMap.ext fun v =>
     fdRepHom_comm_apply e.hom (f g) v
 
 /-- Pulling back a simple representation along a surjective homomorphism preserves simplicity. -/
@@ -299,69 +289,28 @@ theorem exists_invariant_complement [Finite G] (V : FDRep ℂ G)
 if and only if `⟪χ_V, χ_V⟫_G = 1`. -/
 theorem simple_iff_charInner_self_eq_one [Fintype G] (V : FDRep ℂ G) :
     Simple V ↔ charInner V.character V.character = 1 := by
-  constructor
-  · intro _
-    exact charInner_self_of_simple V
-  · intro h1
-    have hfin : Module.finrank ℂ (V ⟶ V) = 1 := by
-      have hc : (Module.finrank ℂ (V ⟶ V) : ℂ) = 1 := by
-        rw [← charInner_character, h1]
-      exact_mod_cast hc
-    have hid_ne : (𝟙 V : V ⟶ V) ≠ 0 := by
-      intro h0
-      have hsub : Subsingleton (V ⟶ V) := by
-        refine ⟨fun f g => ?_⟩
-        calc f = f ≫ 𝟙 V := (Category.comp_id f).symm
-          _ = f ≫ 0 := by rw [h0]
-          _ = 0 := Limits.comp_zero
-          _ = g ≫ 0 := Limits.comp_zero.symm
-          _ = g ≫ 𝟙 V := by rw [h0]
-          _ = g := Category.comp_id g
-      have h0' : Module.finrank ℂ (V ⟶ V) = 0 := Module.finrank_zero_of_subsingleton
-      omega
-    have hnt : Nontrivial V := by
-      by_contra h
-      rw [not_nontrivial_iff_subsingleton] at h
-      apply hid_ne
-      ext v
-      exact Subsingleton.elim _ _
-    rw [simple_iff_forall_invariant_submodule]
-    refine ⟨hnt, fun S hS => ?_⟩
-    obtain ⟨p, hpp, hrange, _⟩ := exists_equivariant_proj_of_invariant V S hS
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (𝟙 V) hid_ne).mp hfin p
-    have hsq : (c * c) • (𝟙 V : V ⟶ V) = c • (𝟙 V : V ⟶ V) := by
-      calc (c * c) • (𝟙 V : V ⟶ V)
-          = (c • (𝟙 V : V ⟶ V)) ≫ (c • (𝟙 V : V ⟶ V)) := by simp [mul_smul]
-        _ = p ≫ p := by rw [hc]
-        _ = p := hpp
-        _ = c • (𝟙 V : V ⟶ V) := hc.symm
-    have hc_sq : c * c = c := by
-      have hsub : (c * c - c) • (𝟙 V : V ⟶ V) = 0 := by
-        rw [sub_smul, hsq, sub_self]
-      rcases smul_eq_zero.mp hsub with h0 | h1'
-      · exact sub_eq_zero.mp h0
-      · exact absurd h1' hid_ne
-    have hc01 : c = 0 ∨ c = 1 := by
-      have : c * (c - 1) = 0 := by linear_combination hc_sq
-      rcases mul_eq_zero.mp this with h0 | h1'
-      · exact Or.inl h0
-      · exact Or.inr (sub_eq_zero.mp h1')
-    rcases hc01 with rfl | rfl
-    · left
-      rw [← hrange]
-      have hp0 : p = 0 := by rw [← hc]; simp
-      rw [Submodule.eq_bot_iff]
-      rintro _ ⟨v, rfl⟩
-      rw [hp0]
-      rfl
-    · right
-      rw [← hrange]
-      have hp1 : p = 𝟙 V := by rw [← hc]; simp
-      rw [Submodule.eq_top_iff']
-      intro v
-      refine ⟨v, ?_⟩
-      rw [hp1]
-      rfl
+  have : Small.{0} G := ⟨Fin (Fintype.card G), ⟨Fintype.equivFin G⟩⟩
+  let eMul : Shrink.{0} G ≃* G := Shrink.mulEquiv
+  let : Fintype (Shrink.{0} G) := Fintype.ofEquiv G eMul.toEquiv.symm
+  let V' : FDRep ℂ (Shrink.{0} G) := pullbackFDRep eMul.toMonoidHom V
+  have hSimp : Simple V ↔ Simple V' := by
+    refine ⟨fun _ => simple_pullbackFDRep_of_surjective eMul.surjective V, fun _ => ?_⟩
+    have : Simple (pullbackFDRep eMul.symm.toMonoidHom V') :=
+      simple_pullbackFDRep_of_surjective eMul.symm.surjective V'
+    have hiso : pullbackFDRep eMul.symm.toMonoidHom V' ≅ V :=
+      isoOfEquivariant (LinearEquiv.refl ℂ V) fun g => LinearMap.ext fun v => by
+        change V.ρ (eMul (eMul.symm g)) v = V.ρ g v
+        simp
+    exact Simple.of_iso hiso.symm
+  have hChar : charInner V'.character V'.character = charInner V.character V.character := by
+    unfold charInner
+    rw [Nat.card_congr eMul.toEquiv]
+    congr 1
+    exact Fintype.sum_equiv eMul.toEquiv _ _ fun _ => rfl
+  have : NeZero (Nat.card (Shrink.{0} G) : ℂ) :=
+    ⟨Nat.cast_ne_zero.mpr (Nat.card_pos (α := Shrink.{0} G)).ne'⟩
+  rw [hSimp, ← hChar, FDRep.simple_iff_end_is_rank_one, charInner_character]
+  exact_mod_cast Iff.rfl
 
 /-- Every nontrivial finite-dimensional representation of a finite group contains a simple
 subrepresentation. -/
@@ -528,7 +477,7 @@ theorem nonempty_iso_of_character_eq [Fintype G] {V W : FDRep ℂ G}
       obtain ⟨eT⟩ := ih _ hTlt (subFDRep V T hT) (subFDRep W T' hT') rfl hTchar
       let eProd : prodFDRep U (subFDRep V T hT) ≅ prodFDRep (subFDRep W S' hS') (subFDRep W T' hT') :=
         isoOfEquivariant
-          (LinearEquiv.prodCongr (fdRepIsoToLinearEquiv eU) (fdRepIsoToLinearEquiv eT))
+          (LinearEquiv.prodCongr (FDRep.isoToLinearEquiv eU) (FDRep.isoToLinearEquiv eT))
           (fun g => LinearMap.ext fun ⟨u, t⟩ =>
             Prod.ext (fdRepHom_comm_apply eU.hom g u) (fdRepHom_comm_apply eT.hom g t))
       exact ⟨eV ≪≫ eProd ≪≫ eW.symm⟩
@@ -544,7 +493,7 @@ def indFDRepIso [Finite G] (H : Subgroup G) {W₁ W₂ : FDRep ℂ H} (e : W₁ 
     indFDRep H W₁ ≅ indFDRep H W₂ := by
   let e₁ := coindEquivFin H W₁
   let e₂ := coindEquivFin H W₂
-  let le := fdRepIsoToLinearEquiv e
+  let le := FDRep.isoToLinearEquiv e
   let mapCoind : Representation.coindV H.subtype W₁.ρ ≃ₗ[ℂ]
       Representation.coindV H.subtype W₂.ρ :=
     { toFun := fun f =>
@@ -676,14 +625,6 @@ theorem simple_conjFDRep (s : G) (H : Subgroup G) (W : FDRep ℂ H) [Simple W] :
     Simple (conjFDRep s H W) :=
   simple_pullbackFDRep_of_surjective (conjSubgroupEquiv s H).surjective W
 
-/-- Canonical group isomorphism `L.subgroupOf K ≃* L` when `L ≤ K`. -/
-def subgroupOfEquiv {L K : Subgroup G} (hLK : L ≤ K) : L.subgroupOf K ≃* L where
-  toFun x := ⟨x.1.1, x.2⟩
-  invFun x := ⟨⟨x.1, hLK x.2⟩, x.2⟩
-  left_inv _ := Subtype.ext (Subtype.ext rfl)
-  right_inv _ := Subtype.ext rfl
-  map_mul' _ _ := rfl
-
 /-- The Mackey intersection subgroup `(s H s⁻¹) ∩ K` viewed as a subgroup of `K`. -/
 def mackeySubgroup (K H : Subgroup G) (s : G) : Subgroup K :=
   (conjSubgroup s H).subgroupOf K
@@ -754,10 +695,10 @@ theorem indClassFun_mul_resClassFun [Fintype G] (H : Subgroup G) (φ : H → ℂ
 
 /-- **Transitivity of Induction** for class functions:
 for `L ≤ K ≤ G` and `φ : L → ℂ`,
-`Ind_K^G (Ind_{L ∩ K}^K (φ ∘ subgroupOfEquiv)) = Ind_L^G φ`. -/
+`Ind_K^G (Ind_{L ∩ K}^K (φ ∘ Subgroup.subgroupOfEquivOfLe)) = Ind_L^G φ`. -/
 theorem indClassFun_trans [Fintype G] {L K : Subgroup G} (hLK : L ≤ K)
     [Fintype K] [Fintype L] (φ : L → ℂ) :
-    indClassFun K (indClassFun (L.subgroupOf K) (fun x => φ (subgroupOfEquiv hLK x))) =
+    indClassFun K (indClassFun (L.subgroupOf K) (fun x => φ (Subgroup.subgroupOfEquivOfLe hLK x))) =
       indClassFun L φ := by
   classical
   have : Fintype (L.subgroupOf K) := Fintype.ofFinite _
@@ -770,10 +711,10 @@ theorem indClassFun_trans [Fintype G] {L K : Subgroup G} (hLK : L ≤ K)
     frobenius_reciprocity_classFun L _ hχ]
   unfold charInner
   have hcard : Nat.card (L.subgroupOf K) = Nat.card L :=
-    Nat.card_congr (subgroupOfEquiv hLK).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLK).toEquiv
   rw [hcard]
   congr 1
-  exact Fintype.sum_equiv (subgroupOfEquiv hLK).toEquiv _ _ fun _ => rfl
+  exact Fintype.sum_equiv (Subgroup.subgroupOfEquivOfLe hLK).toEquiv _ _ fun _ => rfl
 
 end Conjugation
 
