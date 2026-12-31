@@ -9,6 +9,8 @@ public import TruthMines.Core.NumberTheory.DedekindIdealAndDiscriminantBounds
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
 public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Curve Radicals, Sub-Exponential Conductor Decoupling, and Pointwise Kummer Unramifiedness
@@ -60,6 +62,9 @@ open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
+
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi log_le_sqrt_of_one_le log_16_ge_2 subexpPsi_ge_2 subexpPsi_mono subexpPsi_affine_le)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 
@@ -186,29 +191,6 @@ lemma prod_absNorm_sUnitSupport_natCast_le {K : Type*} [Field K] [NumberField K]
   have hexp := Real.exp_le_exp.mpr hmul
   rwa [Real.exp_log hprod_pos, Real.exp_nat_mul, Real.exp_log hN_rpos] at hexp
 
-private lemma log_le_sqrt_of_one_le_real {u : ℝ} (hu : 1 ≤ u) :
-    Real.log u ≤ Real.sqrt u := by
-  let q : ℝ := Real.sqrt (Real.sqrt u)
-  have hsu_pos : 0 < Real.sqrt u := Real.sqrt_pos.mpr (zero_lt_one.trans_le hu)
-  have hq_pos : 0 < q := Real.sqrt_pos.mpr hsu_pos
-  have hq_sq : q ^ (2 : ℕ) = Real.sqrt u := Real.sq_sqrt hsu_pos.le
-  have hu_eq : u = q ^ (4 : ℕ) := by
-    calc
-      u = (Real.sqrt u) ^ (2 : ℕ) := (Real.sq_sqrt (zero_le_one.trans hu)).symm
-      _ = (q ^ (2 : ℕ)) ^ (2 : ℕ) := by rw [hq_sq]
-      _ = q ^ (4 : ℕ) := by ring
-  have hlog_q : Real.log q ≤ q - 1 := by
-    have h := Real.add_one_le_exp (Real.log q)
-    rw [Real.exp_log hq_pos] at h
-    linarith
-  have hlog_u : Real.log u = 4 * Real.log q := by
-    rw [hu_eq, Real.log_pow]
-    norm_num
-  have hquad : 4 * (q - 1) ≤ q ^ (2 : ℕ) := by
-    have hsq : 0 ≤ (q - 2) ^ (2 : ℕ) := sq_nonneg (q - 2)
-    nlinarith
-  nlinarith [hlog_q, hlog_u, hquad, hq_sq]
-
 /-- **Sub-Exponential Conductor Decoupling Lemma**:
 For every `C_exp > 0`, `C_add ≥ 0`, `d_max : ℕ`, and `ε > 0`, there exist constants
 `C_dec > 0` and `C_S > 0` (depending only on `C_exp, C_add, d_max, ε`) such that whenever
@@ -322,7 +304,7 @@ lemma exp_subexpPsi_conductor_decouple {C_exp C_add : ℝ} (hC_exp : 0 < C_exp)
         rwa [Real.sqrt_sq (by positivity)] at h2
       have hsr_pos : 0 < Real.sqrt (Real.log W₂) := Real.sqrt_pos.mpr (by linarith)
       have hratio_sr : Real.log (Real.log W₂) / Real.log W₂ ≤ 1 / Real.sqrt (Real.log W₂) := by
-        have hsq := log_le_sqrt_of_one_le_real hlogW₂_ge1
+        have hsq := log_le_sqrt_of_one_le hlogW₂_ge1
         rw [div_le_div_iff₀ (by linarith) hsr_pos, one_mul]
         calc
           Real.log (Real.log W₂) * Real.sqrt (Real.log W₂)

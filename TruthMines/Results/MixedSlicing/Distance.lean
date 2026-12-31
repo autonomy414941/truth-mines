@@ -11,6 +11,7 @@ public import TruthMines.Results.MixedSlicing.Truncation
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
