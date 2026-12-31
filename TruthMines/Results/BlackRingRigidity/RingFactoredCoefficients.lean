@@ -209,18 +209,24 @@ private theorem inverseFactorComparison {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x
     congrArg Prod.fst (scalarFactorComparison hν hν1 hx 3 3).symm
   have hΔ : (exprDelta ν).value x=(-(x 2-1)*(x 2+1)*(ν*x 2+1))/((1-ν)*(x 1-x 2)^2) := by
     rw [exprDelta_value,rawScale,G_factor]
-    ring
+    field_simp [h.oneMinusV,h.diff]
   have hx1 : 1-x 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x1m))
   have hx2 : 1-x 2≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x2m))
+  have haz : (aP ν).odd.value x=0 := rfl
+  have hbz : (bP ν).even.value x=0 := rfl
+  have hcz : (cP ν).odd.value x=0 := rfl
   fin_cases i <;> fin_cases j <;>
     simp [factoredInverse,inverseP,ReducedExpr.sparse,ReducedExpr.pure,spin,divEven,
-      ReducedExpr.scale,value_div,value_mul,value_inv,value_neg,ha,hb,hc,hX,hY,hP,hΔ,
+      ReducedExpr.scale,value_div,value_mul,value_inv,value_neg,ha,hb,hc,hX,hY,hP,hΔ,haz,hbz,hcz,
       show ∀ z, (const z).value x=z by intro; rfl,
       show ∀ i, (coord i).value x=x i by intro; rfl]
   all_goals try simp only [← sub_eq_add_neg,← add_assoc]
   all_goals try simp only [div_eq_mul_inv,mul_inv,inv_inv,inv_neg,inv_pow]
   all_goals field_simp [h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
-    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff,hx1,hx2] <;> ring
+    h.F1,h.F2,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,h.diff,hx1,hx2] <;> try ring
+  all_goals ring_nf
+  all_goals rw [show -1-ν*x 1*2-ν^2= -(1+ν*x 1*2+ν^2) by ring,inv_neg]
+  all_goals ring
 
 theorem factoredMetric_value {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈belt ν) (i j : I) :
