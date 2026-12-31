@@ -17,6 +17,8 @@ terms and prisms on faces which already have other witnesses.
 
 namespace TruthMines.Results.SetAgreement.Space.Marked
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [DecidableEq P] [DecidableEq A] [DecidableEq S]
@@ -34,7 +36,7 @@ theorem Target.cut (g : W.Good M) (h : Target W M L x) (ha : a ∈ x.disk.cuts W
 
 omit [DecidableEq A] in
 theorem needed (h : Progress W M L x) (hn : ¬ Target W M (insert p L) x) :
-    p ∈ W.team ∧ p ∉ W.probe ∧ ∃ c ∈ W.slots, x.disk.Ready M p c := by
+    p ∈ W.team ∧ p ∉ W.probe ∧ ∃ c ∈ W.slots, RegisterDisk.Ready x.disk M p c := by
   by_contra he
   apply hn
   right
@@ -43,7 +45,7 @@ theorem needed (h : Progress W M L x) (hn : ¬ Target W M (insert p L) x) :
   rcases h.cover _ hc with h | ⟨j,hj,hp,hl,hr⟩
   · exact .inl h
   have hne : j ≠ p := fun e => he (e ▸ (show j ∈ W.team ∧ j ∉ W.probe ∧
-    ∃ c ∈ W.slots, x.disk.Ready M j c from ⟨hj,hp,c,hc,hr⟩))
+    ∃ c ∈ W.slots, RegisterDisk.Ready x.disk M j c from ⟨hj,hp,c,hc,hr⟩))
   exact .inr ⟨j,hj,hp,by simp [hne,hl],hr⟩
 
 omit [DecidableEq P] [DecidableEq A] [DecidableEq S] in

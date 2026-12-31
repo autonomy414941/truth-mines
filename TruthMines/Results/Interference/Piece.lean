@@ -15,9 +15,9 @@ All other faces of the lifted filling enter lower ranks.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind cancel_left pt_bind zero_bind bind_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind cancel_left pt_bind zero_bind bind_bind)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -26,7 +26,7 @@ variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempt
 
 variable [DecidableEq D]
 
-open SetAgreement.Space (Move)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Move)
 open Batch
 
 variable {N k n : ℕ}
@@ -47,7 +47,7 @@ private theorem pending_cycle {Q : Cell P D (P × U) → Prop} {z : Ch (Cell P D
     rw [bind_bind,bind_bind]
     apply h.cong
     intro x _
-    simp only [same,bind_bind,includeAt,comp_apply,pt_bind,SetAgreement.Space.bind_pt]
+    simp only [same,bind_bind,includeAt,comp_apply,pt_bind,TruthMines.Core.Distributed.ExecutionCells.Space.bind_pt]
   rw [← g,he,zero_bind]
 
 omit [Fintype P] [Nonempty D] [DecidableEq D] in

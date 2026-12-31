@@ -16,9 +16,9 @@ relative to the terminal subcomplex.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind pt_bind add_bind sum_bind sum_eval bind_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind pt_bind add_bind sum_bind sum_eval bind_bind)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -27,7 +27,7 @@ variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempt
 
 variable [DecidableEq D]
 
-open SetAgreement.Space (Move)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Move)
 open Cell
 
 variable {k n : ℕ}
@@ -82,7 +82,7 @@ theorem rim_level {H : Map P D U} (hb : B.full)
     On (Level M R B B.dim) (rim H B) := by
   refine .add (.atom (initial M R hb)) (.sum fun a ha => ?_)
   apply (ih a ha).1.mono
-  exact fun _ he => ⟨he.1.mono (SetAgreement.Space.box_sub B a),he.2.trans (Box.dim_cut ha)⟩
+  exact fun _ he => ⟨he.1.mono (TruthMines.Core.Distributed.ExecutionCells.Space.box_sub B a),he.2.trans (Box.dim_cut ha)⟩
 
 theorem good {B : Box P D} (g : CanMove R k) (hb : B.full) (hk : B.dim ≤ k) :
     Good R B (rim (route R) B) (route R B) := by
@@ -111,11 +111,11 @@ theorem output (g : CanMove R k) (hb : B.full) (hk : B.dim ≤ k) :
   · rw [result,add_bind,bind_bind,h.vanish (fun x _ => square R.prior x),add_zero,rim_bd]
   have sides : (∑ a ∈ B.cuts, route R (B.cut a)) (fun y => aug y.dim) = 0 := by
     rw [sum_eval]
-    refine sum_eq_zero fun a ha => test_zero (ih a ha).1 ?_
+    refine sum_eq_zero fun a ha => On.eval_zero (ih a ha).1 _ ?_
     intro x hx
     simp [aug,hx.2]
   have zero : bind (route R B) (bd R.prior) (fun y => aug y.dim) = 0 := by
-    exact test_zero h (fun x _ => augmented R.prior x)
+    exact On.eval_zero h _ (fun x _ => augmented R.prior x)
   rw [result,Pi.add_apply,zero,add_zero,rim,Pi.add_apply,sides,add_zero]
   rfl
 

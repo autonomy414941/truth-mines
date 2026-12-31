@@ -16,6 +16,8 @@ every slot. Choose these primitives by increasing inner degree.
 
 namespace TruthMines.Results.SetAgreement.Space.Marked
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset
 
 variable {P A V S D : Type} [Fintype P] [DecidableEq P] [DecidableEq A] [DecidableEq S]

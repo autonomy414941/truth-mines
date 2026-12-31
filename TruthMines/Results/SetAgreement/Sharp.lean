@@ -19,6 +19,8 @@ Erasing both commutes with every schedule.
 
 namespace TruthMines.Results.SetAgreement
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Function
 
 namespace Protocol

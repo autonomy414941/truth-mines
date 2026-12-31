@@ -14,6 +14,8 @@ dimension at most one. All factors outside the marked team are vertical.
 
 namespace TruthMines.Results.SetAgreement.Space.Marked
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [Fintype P] [DecidableEq P] [DecidableEq A] [DecidableEq S]

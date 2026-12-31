@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -2453,19 +2454,8 @@ lemma pderiv5_eq_zero_of_horizon_const {U : Set Vec5} (hOpen : IsOpen U) {f : Ve
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {c : ℝ}
     (hconst : ∀ w ∈ U, w 1 = 0 → f w = c)
     {z : Vec5} (hz : z ∈ U) (hz1 : z 1 = 0) {τ : Fin 5} (hτ : τ ≠ 1) :
-    pderiv5 τ f z = 0 := by
-  have hd := hasDerivAt_along_basis5 hOpen hf hz τ
-  have hev : (fun t : ℝ => f (z + t • basisVec5 τ)) =ᶠ[𝓝 (0 : ℝ)] fun _ => c := by
-    have hcont : Continuous fun t : ℝ => z + t • basisVec5 τ :=
-      continuous_const.add (continuous_id.smul continuous_const)
-    have hnhds : {t : ℝ | z + t • basisVec5 τ ∈ U} ∈ 𝓝 (0 : ℝ) :=
-      hcont.continuousAt.preimage_mem_nhds (by simpa using hOpen.mem_nhds hz)
-    filter_upwards [hnhds] with t ht
-    apply hconst _ ht
-    have hb1 : basisVec5 τ 1 = 0 := by
-      fin_cases τ <;> first | exact False.elim (hτ rfl) | simp [basisVec5, EuclideanSpace.single]
-    simp [hz1, hb1]
-  exact hd.unique ((hasDerivAt_const (0 : ℝ) c).congr_of_eventuallyEq hev)
+    pderiv5 τ f z = 0 :=
+  Coordinate.partial_tangential_zero hOpen hf hconst hz hz1 hτ
 
 lemma pderiv5_eq_zero_of_horizon_fn_y {U : Set Vec5} (hOpen : IsOpen U) {f : Vec5 → ℝ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {φ : ℝ → ℝ}

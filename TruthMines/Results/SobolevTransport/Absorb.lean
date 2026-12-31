@@ -9,6 +9,7 @@ public import TruthMines.Results.SobolevTransport.Energy
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

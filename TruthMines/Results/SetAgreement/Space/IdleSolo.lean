@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SetAgreement.Space.Edge
-public import TruthMines.Results.SetAgreement.Space.Homotopy
+public import TruthMines.Core.Distributed.ExecutionCells.Homotopy
 public import TruthMines.Results.SetAgreement.Space.IdleFactor
 
 /-!
@@ -14,6 +14,8 @@ and bank the same solo path thus works over all their choices.
 @[expose] public section
 
 namespace TruthMines.Results.SetAgreement.Space.Scene
+
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
 
 open Finset Function
 

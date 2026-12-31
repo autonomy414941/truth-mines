@@ -9,6 +9,7 @@ public import TruthMines.Results.WeightedFourier.Windows
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_nn band_sum high size total total_pos)
 open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 

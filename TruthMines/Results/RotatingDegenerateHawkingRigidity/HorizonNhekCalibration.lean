@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonAffineChart
+import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
 
 /-!
 # Step 1C-1: Near-horizon vacuum Ricci evaluation, NHEK identification and transverse jet induction
@@ -45,350 +46,121 @@ def IsAxialFlatUpTo (V : Set Vec4) (m : ℕ) (f : Vec4 → ℝ) : Prop :=
   IsHorFlatUpTo V m (pderiv4 0 f) ∧
   IsHorFlatUpTo V m (pderiv4 3 f)
 
+/-- The original transverse-order predicate is retained verbatim. -/
+private lemma isHorFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
+    IsHorFlatUpTo V m f ↔ Coordinate.IsTransverseFlatUpTo (1 : Fin 4) V m f := by
+  simp only [IsHorFlatUpTo, Coordinate.IsTransverseFlatUpTo, iterPderiv4_eq_core]
+  rfl
+
+/-- Axial flatness uses the same generator calculus on both actual directions. -/
+private lemma isAxialFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
+    IsAxialFlatUpTo V m f ↔
+      Coordinate.IsGeneratorFlatUpTo (1 : Fin 4) 0 V m f ∧
+      Coordinate.IsGeneratorFlatUpTo (1 : Fin 4) 3 V m f := by
+  constructor
+  · intro h
+    exact ⟨⟨h.1, isHorFlatUpTo_iff_core.mp h.2.1⟩,
+      ⟨h.1, isHorFlatUpTo_iff_core.mp h.2.2⟩⟩
+  · rintro ⟨h₀, h₃⟩
+    exact ⟨h₀.1, isHorFlatUpTo_iff_core.mpr h₀.2, isHorFlatUpTo_iff_core.mpr h₃.2⟩
+
 private lemma pderiv4_tangential_zero_of_hor_zero {V : Set Vec4} (hOpen : IsOpen V)
     {h : Vec4 → ℝ} (hh : ContDiffOn ℝ (⊤ : ℕ∞) h V)
     (hzero : ∀ z ∈ V, z 1 = 0 → h z = 0)
     {D : Fin 4} (hD : D ≠ 1) {z : Vec4} (hz : z ∈ V) (hz1 : z 1 = 0) :
-    pderiv4 D h z = 0 := by
-  have hd : DifferentiableAt ℝ h z := (hh.contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
-  let γ : ℝ → Vec4 := fun t => z + (t - z D) • basisVec4 D
-  have hγ_cont : Continuous γ :=
-    continuous_const.add ((continuous_id.sub continuous_const).smul continuous_const)
-  have hγ_at : γ (z D) = z := by simp [γ]
-  have hγ_d : HasDerivAt γ (basisVec4 D) (z D) := by
-    have h1 : HasDerivAt (fun t : ℝ => t - z D) 1 (z D) := by
-      simpa using (hasDerivAt_id (z D)).sub_const (z D)
-    have h2 := h1.smul_const (basisVec4 D)
-    rw [one_smul] at h2
-    simpa [γ] using h2.const_add z
-  have hd' : DifferentiableAt ℝ h (γ (z D)) := by rwa [hγ_at]
-  have hc1 : HasDerivAt (h ∘ γ) (pderiv4 D h z) (z D) := by
-    have h1 := hd'.hasFDerivAt.comp_hasDerivAt (z D) hγ_d
-    rwa [hγ_at] at h1
-  have hev0 : (h ∘ γ) =ᶠ[𝓝 (z D)] fun _ : ℝ => (0 : ℝ) := by
-    have hmem : {t : ℝ | γ t ∈ V} ∈ 𝓝 (z D) :=
-      hγ_cont.continuousAt.preimage_mem_nhds (by rw [hγ_at]; exact hOpen.mem_nhds hz)
-    filter_upwards [hmem] with t ht
-    have ht1 : (γ t) 1 = 0 := by
-      fin_cases D
-      · simp [γ, hz1, basisVec4, EuclideanSpace.single]
-      · exact absurd rfl hD
-      · simp [γ, hz1, basisVec4, EuclideanSpace.single]
-      · simp [γ, hz1, basisVec4, EuclideanSpace.single]
-    exact hzero (γ t) ht ht1
-  exact hc1.unique ((hasDerivAt_const (z D) (0 : ℝ)).congr_of_eventuallyEq hev0)
-
-private lemma list_perm_tangential_append_replicate_one (L : List (Fin 4)) :
-    ∃ L_tang : List (Fin 4),
-      (∀ c ∈ L_tang, c ≠ 1) ∧ L.Perm (L_tang ++ List.replicate (L.count 1) 1) := by
-  induction L with
-  | nil => exact ⟨[], fun _ h => absurd h (List.not_mem_nil), List.Perm.nil⟩
-  | cons μ L' ih =>
-      rcases ih with ⟨L_tang, htang, hperm⟩
-      by_cases hμ : μ = 1
-      · subst hμ
-        refine ⟨L_tang, htang, ?_⟩
-        have hcnt : ((1 : Fin 4) :: L').count 1 = L'.count 1 + 1 := by simp
-        rw [hcnt, List.replicate_succ]
-        exact (hperm.cons 1).trans List.perm_middle.symm
-      · refine ⟨μ :: L_tang, ?_, ?_⟩
-        · intro c hc
-          rcases List.mem_cons.mp hc with rfl | hc'
-          · exact hμ
-          · exact htang c hc'
-        · have hcnt : (μ :: L').count 1 = L'.count 1 := by
-            fin_cases μ <;> simp_all
-          rw [hcnt, List.cons_append]
-          exact hperm.cons μ
+    pderiv4 D h z = 0 :=
+  Coordinate.partial_tangential_zero hOpen hh hzero hz hz1 hD
 
 lemma isHorFlatUpTo_of_replicate {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
     (hrep : ∀ k ≤ m, ∀ z ∈ V, z 1 = 0 → iterPderiv4 (List.replicate k 1) f z = 0) :
-    IsHorFlatUpTo V m f := by
-  refine ⟨hf, fun L hL z hz hz1 => ?_⟩
-  rcases list_perm_tangential_append_replicate_one L with ⟨L_tang, htang, hperm⟩
-  rw [iterPderiv4_perm hOpen hf hperm hz, iterPderiv4_append]
-  let h_base := iterPderiv4 (List.replicate (L.count 1) 1) f
-  have hbase_sm : ContDiffOn ℝ (⊤ : ℕ∞) h_base V :=
-    contDiffOn_iterPderiv4 hOpen hf _
-  have hbase_zero : ∀ w ∈ V, w 1 = 0 → h_base w = 0 :=
-    fun w hw hw1 => hrep (L.count 1) hL w hw hw1
-  have hstep : ∀ Lt : List (Fin 4), (∀ c ∈ Lt, c ≠ 1) →
-      ∀ w ∈ V, w 1 = 0 → iterPderiv4 Lt h_base w = 0 := by
-    intro Lt
-    induction Lt with
-    | nil => exact fun _ w hw hw1 => hbase_zero w hw hw1
-    | cons D Lt' ih =>
-        intro hD_all w hw hw1
-        have hD : D ≠ 1 := hD_all D (List.mem_cons_self ..)
-        have hLt' : ∀ c ∈ Lt', c ≠ 1 := fun c hc => hD_all c (List.mem_cons_of_mem D hc)
-        exact pderiv4_tangential_zero_of_hor_zero hOpen
-          (contDiffOn_iterPderiv4 hOpen hbase_sm Lt')
-          (ih hLt') hD hw hw1
-  exact hstep L_tang htang z hz hz1
-
-private lemma IsHorFlatUpTo.mono_nat {V : Set Vec4} {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂)
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m₂ f) :
-    IsHorFlatUpTo V m₁ f :=
-  ⟨hf.1, fun L hL z hz hz1 => hf.2 L (le_trans hL hle) z hz hz1⟩
+    IsHorFlatUpTo V m f :=
+  isHorFlatUpTo_iff_core.mpr (Coordinate.isTransverseFlatUpTo_of_replicate hOpen hf
+    (fun k hk z hz hz1 => by
+      change Coordinate.iterPartialAlong basisVec4 (List.replicate k 1) f z = 0
+      rw [← iterPderiv4_eq_core]
+      exact hrep k hk z hz hz1))
 
 lemma IsHorFlatUpTo.congr_on {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : IsHorFlatUpTo V m f₁) (heq : EqOn f₁ f₂ V) :
-    IsHorFlatUpTo V m f₂ := by
-  refine ⟨hf₁.1.congr heq.symm, fun L hL z hz hz1 => ?_⟩
-  have hev : f₂ =ᶠ[𝓝 z] f₁ := by
-    filter_upwards [hOpen.mem_nhds hz] with w hw using (heq hw).symm
-  rw [iterPderiv4_congr_nhds L hev]
-  exact hf₁.2 L hL z hz hz1
-
-private lemma isHorFlatUpTo_zero (V : Set Vec4) (m : ℕ) :
-    IsHorFlatUpTo V m (fun _ => (0 : ℝ)) :=
-  ⟨contDiffOn_const, fun L _ z _ _ => by simp [iterPderiv4_const]⟩
-
-private lemma IsHorFlatUpTo.add {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : Vec4 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : IsHorFlatUpTo V m f₂) :
-    IsHorFlatUpTo V m (fun w => f₁ w + f₂ w) := by
-  refine ⟨h₁.1.add h₂.1, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv4_add hOpen h₁.1 h₂.1 L hz, h₁.2 L hL z hz hz1, h₂.2 L hL z hz hz1, add_zero]
-
-private lemma IsHorFlatUpTo.neg {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m f) :
-    IsHorFlatUpTo V m (fun w => -f w) := by
-  refine ⟨hf.1.neg, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv4_neg hOpen hf.1 L hz, hf.2 L hL z hz hz1, neg_zero]
-
-private lemma IsHorFlatUpTo.sub {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : Vec4 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : IsHorFlatUpTo V m f₂) :
-    IsHorFlatUpTo V m (fun w => f₁ w - f₂ w) := by
-  refine ⟨h₁.1.sub h₂.1, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv4_sub hOpen h₁.1 h₂.1 L hz, h₁.2 L hL z hz hz1, h₂.2 L hL z hz hz1, sub_self]
-
-private lemma IsHorFlatUpTo.const_mul {V : Set Vec4} (hOpen : IsOpen V) (c : ℝ) {m : ℕ}
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m f) :
-    IsHorFlatUpTo V m (fun w => c * f w) := by
-  refine ⟨contDiffOn_const.mul hf.1, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv4_const_mul hOpen c hf.1 L hz, hf.2 L hL z hz hz1, mul_zero]
+    IsHorFlatUpTo V m f₂ :=
+  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.congr_on hOpen (isHorFlatUpTo_iff_core.mp hf₁) heq)
 
 lemma IsHorFlatUpTo.sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ s, IsHorFlatUpTo V m (f i)) :
-    IsHorFlatUpTo V m (fun w => ∑ i ∈ s, f i w) := by
-  refine ⟨ContDiffOn.sum fun i hi => (hf i hi).1, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv4_sum s hOpen (fun i hi => (hf i hi).1) L hz]
-  exact Finset.sum_eq_zero fun i hi => (hf i hi).2 L hL z hz hz1
-
-private lemma IsHorFlatUpTo.pderiv_tangential {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {D : Fin 4} (hD : D ≠ 1) {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m f) :
-    IsHorFlatUpTo V m (pderiv4 D f) := by
-  refine ⟨contDiffOn_pderiv4_of_isOpen hOpen hf.1 D, fun L hL z hz hz1 => ?_⟩
-  have hrw : iterPderiv4 L (pderiv4 D f) z = iterPderiv4 (L ++ [D]) f z := by
-    rw [iterPderiv4_append]; rfl
-  rw [hrw]
-  have hcnt : (L ++ [D]).count 1 = L.count 1 := by fin_cases D <;> simp_all
-  exact hf.2 (L ++ [D]) (hcnt.symm ▸ hL) z hz hz1
-
-private lemma IsHorFlatUpTo.pderiv_one {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V (m + 1) f) :
-    IsHorFlatUpTo V m (pderiv4 1 f) := by
-  refine ⟨contDiffOn_pderiv4_of_isOpen hOpen hf.1 1, fun L hL z hz hz1 => ?_⟩
-  have hrw : iterPderiv4 L (pderiv4 1 f) z = iterPderiv4 (L ++ [1]) f z := by
-    rw [iterPderiv4_append]; rfl
-  rw [hrw]
-  have hcnt : (L ++ [1]).count 1 = L.count 1 + 1 := by simp
-  exact hf.2 (L ++ [1]) (by omega) z hz hz1
-
-private lemma iterPderiv4_cons_mul {V : Set Vec4} (hOpen : IsOpen V)
-    (μ : Fin 4) (L : List (Fin 4)) {f₁ f₂ : Vec4 → ℝ}
-    (hf₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (hf₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V)
-    {z : Vec4} (hz : z ∈ V) :
-    iterPderiv4 (μ :: L) (fun w => f₁ w * f₂ w) z =
-      iterPderiv4 L (fun w => pderiv4 μ f₁ w * f₂ w) z +
-      iterPderiv4 L (fun w => f₁ w * pderiv4 μ f₂ w) z := by
-  have hperm : (μ :: L).Perm (L ++ [μ]) := (List.perm_append_singleton μ L).symm
-  rw [iterPderiv4_perm hOpen (hf₁.mul hf₂) hperm hz, iterPderiv4_append]
-  have hev : iterPderiv4 [μ] (fun w => f₁ w * f₂ w) =ᶠ[𝓝 z]
-      fun w => pderiv4 μ f₁ w * f₂ w + f₁ w * pderiv4 μ f₂ w := by
-    filter_upwards [hOpen.mem_nhds hz] with w hw
-    have hd₁ : DifferentiableAt ℝ f₁ w :=
-      (hf₁.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    have hd₂ : DifferentiableAt ℝ f₂ w :=
-      (hf₂.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    simpa [iterPderiv4] using pderiv4_mul hd₁ hd₂ μ
-  rw [iterPderiv4_congr_nhds L hev]
-  exact iterPderiv4_add hOpen
-    ((contDiffOn_pderiv4_of_isOpen hOpen hf₁ μ).mul hf₂)
-    (hf₁.mul (contDiffOn_pderiv4_of_isOpen hOpen hf₂ μ)) L hz
-
-/-- Ideal property of `IsHorFlatUpTo`: multiplying an `m`-flat function by ANY smooth function
-preserves `IsHorFlatUpTo V m`. -/
-private lemma IsHorFlatUpTo.mul_smooth_right {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : Vec4 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V) :
-    IsHorFlatUpTo V m (fun w => f₁ w * f₂ w) := by
-  refine ⟨h₁.1.mul h₂, ?_⟩
-  intro L
-  induction L generalizing m f₁ f₂ with
-  | nil =>
-      intro _ z hz hz1
-      have h0 : f₁ z = 0 := h₁.2 [] (Nat.zero_le m) z hz hz1
-      simp [h0]
-  | cons μ L' ih =>
-      intro hL z hz hz1
-      rw [iterPderiv4_cons_mul hOpen μ L' h₁.1 h₂ hz]
-      have hdf₂ := contDiffOn_pderiv4_of_isOpen hOpen h₂ μ
-      by_cases hμ : μ = 1
-      · subst hμ
-        have hcnt : ((1 : Fin 4) :: L').count 1 = L'.count 1 + 1 := by simp
-        cases m with
-        | zero => omega
-        | succ m' =>
-            have hL' : L'.count 1 ≤ m' := by omega
-            rw [ih (h₁.pderiv_one hOpen) h₂ hL' z hz hz1,
-                ih (h₁.mono_nat (Nat.le_succ m')) hdf₂ hL' z hz hz1, add_zero]
-      · have hcnt : (μ :: L').count 1 = L'.count 1 := by fin_cases μ <;> simp_all
-        have hL' : L'.count 1 ≤ m := hcnt ▸ hL
-        rw [ih (h₁.pderiv_tangential hOpen hμ) h₂ hL' z hz hz1,
-            ih h₁ hdf₂ hL' z hz hz1, add_zero]
+    IsHorFlatUpTo V m (fun w => ∑ i ∈ s, f i w) :=
+  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.sum s hOpen (fun i hi => isHorFlatUpTo_iff_core.mp (hf i hi)))
 
 lemma IsHorFlatUpTo.mul_smooth_left {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (h₂ : IsHorFlatUpTo V m f₂) :
     IsHorFlatUpTo V m (fun w => f₁ w * f₂ w) :=
-  (h₂.mul_smooth_right hOpen h₁).congr_on hOpen fun w _ => mul_comm (f₂ w) (f₁ w)
+  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.mul_smooth_left hOpen h₁ (isHorFlatUpTo_iff_core.mp h₂))
 
-/-- Vanishing-order addition for products: `IsHorFlatUpTo V a f₁` and `IsHorFlatUpTo V b f₂`
-imply `IsHorFlatUpTo V (a + b + 1) (f₁ * f₂)`. -/
-private lemma IsHorFlatUpTo.mul_orders {V : Set Vec4} (hOpen : IsOpen V) {a b : ℕ}
-    {f₁ f₂ : Vec4 → ℝ} (h₁ : IsHorFlatUpTo V a f₁) (h₂ : IsHorFlatUpTo V b f₂) :
-    IsHorFlatUpTo V (a + b + 1) (fun w => f₁ w * f₂ w) := by
-  refine ⟨h₁.1.mul h₂.1, ?_⟩
-  intro L
-  induction L generalizing a b f₁ f₂ with
-  | nil =>
-      intro _ z hz hz1
-      have h0 : f₁ z = 0 := h₁.2 [] (Nat.zero_le a) z hz hz1
-      simp [h0]
-  | cons μ L' ih =>
-      intro hL z hz hz1
-      rw [iterPderiv4_cons_mul hOpen μ L' h₁.1 h₂.1 hz]
-      by_cases hμ : μ = 1
-      · subst hμ
-        have hcnt : ((1 : Fin 4) :: L').count 1 = L'.count 1 + 1 := by simp
-        have hL' : L'.count 1 ≤ a + b := by omega
-        have ht1 : iterPderiv4 L' (fun w => pderiv4 1 f₁ w * f₂ w) z = 0 := by
-          cases a with
-          | zero =>
-              exact (h₂.mul_smooth_left hOpen
-                (contDiffOn_pderiv4_of_isOpen hOpen h₁.1 1)).2 L' (by omega) z hz hz1
-          | succ a' =>
-              exact ih (h₁.pderiv_one hOpen) h₂ (by omega) z hz hz1
-        have ht2 : iterPderiv4 L' (fun w => f₁ w * pderiv4 1 f₂ w) z = 0 := by
-          cases b with
-          | zero =>
-              exact (h₁.mul_smooth_right hOpen
-                (contDiffOn_pderiv4_of_isOpen hOpen h₂.1 1)).2 L' (by omega) z hz hz1
-          | succ b' =>
-              exact ih h₁ (h₂.pderiv_one hOpen) (by omega) z hz hz1
-        rw [ht1, ht2, add_zero]
-      · have hcnt : (μ :: L').count 1 = L'.count 1 := by fin_cases μ <;> simp_all
-        have hL' : L'.count 1 ≤ a + b + 1 := hcnt ▸ hL
-        rw [ih (h₁.pderiv_tangential hOpen hμ) h₂ hL' z hz hz1,
-            ih h₁ (h₂.pderiv_tangential hOpen hμ) hL' z hz hz1, add_zero]
+/-! The native axial predicate combines two actual generator directions.
+These operations assemble both shared generator estimates for the existing
+jet induction; the individual transverse estimates are used directly. -/
 
 private lemma IsAxialFlatUpTo.mono_nat {V : Set Vec4} {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂)
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m₂ f) :
     IsAxialFlatUpTo V m₁ f :=
-  ⟨hf.1, hf.2.1.mono_nat hle, hf.2.2.mono_nat hle⟩
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.mono_nat hle (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.mono_nat hle (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 private lemma IsAxialFlatUpTo.congr_on {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (hf₁ : IsAxialFlatUpTo V m f₁) (heq : EqOn f₁ f₂ V) :
-    IsAxialFlatUpTo V m f₂ := by
-  have hp_eq : ∀ d : Fin 4, EqOn (pderiv4 d f₁) (pderiv4 d f₂) V := by
-    intro d w hw
-    have hev : f₁ =ᶠ[𝓝 w] f₂ := by
-      filter_upwards [hOpen.mem_nhds hw] with u hu using heq hu
-    unfold pderiv4; rw [hev.fderiv_eq]
-  exact ⟨hf₁.1.congr heq.symm, hf₁.2.1.congr_on hOpen (hp_eq 0),
-    hf₁.2.2.congr_on hOpen (hp_eq 3)⟩
+    IsAxialFlatUpTo V m f₂ :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.congr_on hOpen (isAxialFlatUpTo_iff_core.mp hf₁).1 heq,
+      Coordinate.IsGeneratorFlatUpTo.congr_on hOpen (isAxialFlatUpTo_iff_core.mp hf₁).2 heq⟩
 
 private lemma isAxialFlatUpTo_const {V : Set Vec4} (hOpen : IsOpen V) (m : ℕ) (c : ℝ) :
-    IsAxialFlatUpTo V m (fun _ => c) := by
-  have hp : ∀ d : Fin 4, EqOn (fun _ : Vec4 => (0 : ℝ)) (pderiv4 d (fun _ => c)) V := by
-    intro d w _; unfold pderiv4; simp
-  exact ⟨contDiffOn_const,
-    (isHorFlatUpTo_zero V m).congr_on hOpen (hp 0),
-    (isHorFlatUpTo_zero V m).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun _ => c) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.isGeneratorFlatUpTo_const hOpen m c,
+      Coordinate.isGeneratorFlatUpTo_const hOpen m c⟩
 
 private lemma IsAxialFlatUpTo.add {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : IsAxialFlatUpTo V m f₁) (h₂ : IsAxialFlatUpTo V m f₂) :
-    IsAxialFlatUpTo V m (fun w => f₁ w + f₂ w) := by
-  have hp : ∀ d : Fin 4, EqOn (fun w => pderiv4 d f₁ w + pderiv4 d f₂ w)
-      (pderiv4 d (fun w => f₁ w + f₂ w)) V := by
-    intro d w hw
-    have hd₁ := (h₁.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    have hd₂ := (h₂.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    unfold pderiv4
-    change fderiv ℝ f₁ w (basisVec4 d) + fderiv ℝ f₂ w (basisVec4 d) =
-      fderiv ℝ (f₁ + f₂) w (basisVec4 d)
-    rw [fderiv_add hd₁ hd₂]; rfl
-  exact ⟨h₁.1.add h₂.1,
-    (h₁.2.1.add hOpen h₂.2.1).congr_on hOpen (hp 0),
-    (h₁.2.2.add hOpen h₂.2.2).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => f₁ w + f₂ w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.add hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 (isAxialFlatUpTo_iff_core.mp h₂).1,
+      Coordinate.IsGeneratorFlatUpTo.add hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 (isAxialFlatUpTo_iff_core.mp h₂).2⟩
 
 private lemma IsAxialFlatUpTo.neg {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m f) :
-    IsAxialFlatUpTo V m (fun w => -f w) := by
-  have hp : ∀ d : Fin 4, EqOn (fun w => -pderiv4 d f w) (pderiv4 d (fun w => -f w)) V := by
-    intro d w _
-    unfold pderiv4
-    change -fderiv ℝ f w (basisVec4 d) = fderiv ℝ (-f) w (basisVec4 d)
-    rw [fderiv_neg]; rfl
-  exact ⟨hf.1.neg,
-    (hf.2.1.neg hOpen).congr_on hOpen (hp 0),
-    (hf.2.2.neg hOpen).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => -f w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.neg hOpen (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.neg hOpen (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 private lemma IsAxialFlatUpTo.sub {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : IsAxialFlatUpTo V m f₁) (h₂ : IsAxialFlatUpTo V m f₂) :
-    IsAxialFlatUpTo V m (fun w => f₁ w - f₂ w) := by
-  have hfn : (fun w => f₁ w - f₂ w) = fun w => f₁ w + (-f₂ w) := by
-    ext w; exact sub_eq_add_neg _ _
-  rw [hfn]; exact h₁.add hOpen (h₂.neg hOpen)
+    IsAxialFlatUpTo V m (fun w => f₁ w - f₂ w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.sub hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 (isAxialFlatUpTo_iff_core.mp h₂).1,
+      Coordinate.IsGeneratorFlatUpTo.sub hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 (isAxialFlatUpTo_iff_core.mp h₂).2⟩
 
 private lemma IsAxialFlatUpTo.const_mul {V : Set Vec4} (hOpen : IsOpen V) (c : ℝ) {m : ℕ}
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m f) :
-    IsAxialFlatUpTo V m (fun w => c * f w) := by
-  have hp : ∀ d : Fin 4, EqOn (fun w => c * pderiv4 d f w)
-      (pderiv4 d (fun w => c * f w)) V := by
-    intro d w hw
-    have hd := (hf.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    exact (pderiv4_const_mul c hd d).symm
-  exact ⟨contDiffOn_const.mul hf.1,
-    (hf.2.1.const_mul hOpen c).congr_on hOpen (hp 0),
-    (hf.2.2.const_mul hOpen c).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => c * f w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.const_mul hOpen c (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.const_mul hOpen c (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 private lemma IsAxialFlatUpTo.sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ s, IsAxialFlatUpTo V m (f i)) :
-    IsAxialFlatUpTo V m (fun w => ∑ i ∈ s, f i w) := by
-  have hp : ∀ d : Fin 4, EqOn (fun w => ∑ i ∈ s, pderiv4 d (f i) w)
-      (pderiv4 d (fun w => ∑ i ∈ s, f i w)) V := by
-    intro d w hw
-    exact (pderiv4_sum s (fun i hi =>
-      (((hf i hi).1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp))) d).symm
-  exact ⟨ContDiffOn.sum fun i hi => (hf i hi).1,
-    (IsHorFlatUpTo.sum s hOpen fun i hi => (hf i hi).2.1).congr_on hOpen (hp 0),
-    (IsHorFlatUpTo.sum s hOpen fun i hi => (hf i hi).2.2).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => ∑ i ∈ s, f i w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.sum s hOpen (fun i hi => (isAxialFlatUpTo_iff_core.mp (hf i hi)).1),
+      Coordinate.IsGeneratorFlatUpTo.sum s hOpen (fun i hi => (isAxialFlatUpTo_iff_core.mp (hf i hi)).2)⟩
 
 private lemma IsAxialFlatUpTo.mul {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : IsAxialFlatUpTo V m f₁) (h₂ : IsAxialFlatUpTo V m f₂) :
-    IsAxialFlatUpTo V m (fun w => f₁ w * f₂ w) := by
-  have hp : ∀ d : Fin 4, EqOn (fun w => pderiv4 d f₁ w * f₂ w + f₁ w * pderiv4 d f₂ w)
-      (pderiv4 d (fun w => f₁ w * f₂ w)) V := by
-    intro d w hw
-    have hd₁ := (h₁.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    have hd₂ := (h₂.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    exact (pderiv4_mul hd₁ hd₂ d).symm
-  exact ⟨h₁.1.mul h₂.1,
-    ((h₁.2.1.mul_smooth_right hOpen h₂.1).add hOpen
-      (h₂.2.1.mul_smooth_left hOpen h₁.1)).congr_on hOpen (hp 0),
-    ((h₁.2.2.mul_smooth_right hOpen h₂.1).add hOpen
-      (h₂.2.2.mul_smooth_left hOpen h₁.1)).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => f₁ w * f₂ w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.mul hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 (isAxialFlatUpTo_iff_core.mp h₂).1,
+      Coordinate.IsGeneratorFlatUpTo.mul hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 (isAxialFlatUpTo_iff_core.mp h₂).2⟩
 
 private lemma IsAxialFlatUpTo.inv {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {h : Vec4 → ℝ} (hh : IsAxialFlatUpTo V m h) (hne : ∀ w ∈ V, h w ≠ 0) :
@@ -399,26 +171,24 @@ private lemma IsAxialFlatUpTo.inv {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
       (pderiv4 d (fun w => (h w)⁻¹)) V :=
     fun d _ hw => (pderiv4_inv_of_contDiffOn hOpen hh.1 hne hw d).symm
   exact ⟨hinv_sm,
-    ((hh.2.1.mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 0),
-    ((hh.2.2.mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 3)⟩
+    isHorFlatUpTo_iff_core.mpr
+      ((((isHorFlatUpTo_iff_core.mp hh.2.1).mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 0)),
+    isHorFlatUpTo_iff_core.mpr
+      ((((isHorFlatUpTo_iff_core.mp hh.2.2).mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 3))⟩
 
 private lemma IsAxialFlatUpTo.pderiv_tangential {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {D : Fin 4} (hD : D ≠ 1) {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m f) :
-    IsAxialFlatUpTo V m (pderiv4 D f) := by
-  have hp : ∀ d : Fin 4, EqOn (pderiv4 D (pderiv4 d f)) (pderiv4 d (pderiv4 D f)) V :=
-    fun d _ hw => pderiv4_comm_of_contDiffOn hOpen hf.1 hw D d
-  exact ⟨contDiffOn_pderiv4_of_isOpen hOpen hf.1 D,
-    (hf.2.1.pderiv_tangential hOpen hD).congr_on hOpen (hp 0),
-    (hf.2.2.pderiv_tangential hOpen hD).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (pderiv4 D f) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.pderiv_tangential hOpen hD (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.pderiv_tangential hOpen hD (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 private lemma IsAxialFlatUpTo.pderiv_one {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V (m + 1) f) :
-    IsAxialFlatUpTo V m (pderiv4 1 f) := by
-  have hp : ∀ d : Fin 4, EqOn (pderiv4 1 (pderiv4 d f)) (pderiv4 d (pderiv4 1 f)) V :=
-    fun d _ hw => pderiv4_comm_of_contDiffOn hOpen hf.1 hw 1 d
-  exact ⟨contDiffOn_pderiv4_of_isOpen hOpen hf.1 1,
-    (hf.2.1.pderiv_one hOpen).congr_on hOpen (hp 0),
-    (hf.2.2.pderiv_one hOpen).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (pderiv4 1 f) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.pderiv_normal hOpen (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.pderiv_normal hOpen (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 /-- Order-+1 upgrade for `f₁ * f₂`: if `f₁` is `IsAxialFlatUpTo V (m + 1)` and vanishes on
 `{z ∈ V | z 1 = 0}`, and `f₂` is `IsAxialFlatUpTo V m`, then `f₁ * f₂` is
@@ -428,22 +198,10 @@ private lemma IsAxialFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set Vec4} (hOpe
     (h₁ : IsAxialFlatUpTo V (m + 1) f₁)
     (h₁_hor : ∀ z ∈ V, z 1 = 0 → f₁ z = 0)
     (h₂ : IsAxialFlatUpTo V m f₂) :
-    IsAxialFlatUpTo V (m + 1) (fun w => f₁ w * f₂ w) := by
-  have h₁_0 : IsHorFlatUpTo V 0 f₁ :=
-    isHorFlatUpTo_of_replicate hOpen h₁.1 fun k hk z hz hz1 => by
-      have hk0 : k = 0 := Nat.le_zero.mp hk
-      subst hk0; exact h₁_hor z hz hz1
-  have hp : ∀ d : Fin 4, EqOn (fun w => pderiv4 d f₁ w * f₂ w + f₁ w * pderiv4 d f₂ w)
-      (pderiv4 d (fun w => f₁ w * f₂ w)) V := by
-    intro d w hw
-    have hd₁ := (h₁.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    have hd₂ := (h₂.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    exact (pderiv4_mul hd₁ hd₂ d).symm
-  exact ⟨h₁.1.mul h₂.1,
-    ((h₁.2.1.mul_smooth_right hOpen h₂.1).add hOpen
-      (by simpa using h₁_0.mul_orders hOpen h₂.2.1)).congr_on hOpen (hp 0),
-    ((h₁.2.2.mul_smooth_right hOpen h₂.1).add hOpen
-      (by simpa using h₁_0.mul_orders hOpen h₂.2.2)).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V (m + 1) (fun w => f₁ w * f₂ w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).1,
+      Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).2⟩
 
 /-- Order-+2 upgrade for `f₁ * pderiv4 1 (pderiv4 1 g₂)` (`m ≥ 1`): if `f₁` is
 `IsAxialFlatUpTo V m` and vanishes to second order on `{z ∈ V | z 1 = 0}` (`f₁ = 0` and
@@ -455,57 +213,10 @@ private lemma IsAxialFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set Vec4}
     (h₁_hor0 : ∀ z ∈ V, z 1 = 0 → f₁ z = 0)
     (h₁_hor1 : ∀ z ∈ V, z 1 = 0 → pderiv4 1 f₁ z = 0)
     (hg₂ : IsAxialFlatUpTo V m g₂) :
-    IsAxialFlatUpTo V m (fun w => f₁ w * pderiv4 1 (pderiv4 1 g₂) w) := by
-  have h₁_flat1 : IsHorFlatUpTo V 1 f₁ :=
-    isHorFlatUpTo_of_replicate hOpen h₁.1 fun k hk z hz hz1 => by
-      interval_cases k
-      · exact h₁_hor0 z hz hz1
-      · exact h₁_hor1 z hz hz1
-  let f₂ := pderiv4 1 (pderiv4 1 g₂)
-  have hf₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V :=
-    contDiffOn_pderiv4_of_isOpen hOpen (contDiffOn_pderiv4_of_isOpen hOpen hg₂.1 1) 1
-  have hp : ∀ d : Fin 4, EqOn (fun w => pderiv4 d f₁ w * f₂ w + f₁ w * pderiv4 d f₂ w)
-      (pderiv4 d (fun w => f₁ w * f₂ w)) V := by
-    intro d w hw
-    have hd₁ := (h₁.1.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    have hd₂ := (hf₂_sm.contDiffAt (hOpen.mem_nhds hw)).differentiableAt (by simp)
-    exact (pderiv4_mul hd₁ hd₂ d).symm
-  have hsecond : ∀ d : Fin 4, (d = 0 ∨ d = 3) →
-      IsHorFlatUpTo V m (fun w => f₁ w * pderiv4 d f₂ w) := by
-    intro d hd
-    cases m with
-    | zero => omega
-    | succ m' =>
-        cases m' with
-        | zero =>
-            exact h₁_flat1.mul_smooth_right hOpen (contDiffOn_pderiv4_of_isOpen hOpen hf₂_sm d)
-        | succ m'' =>
-            have hg₂_dd : IsHorFlatUpTo V m'' (pderiv4 d f₂) := by
-              have hcomm : EqOn (pderiv4 1 (pderiv4 1 (pderiv4 d g₂))) (pderiv4 d f₂) V := by
-                intro w hw
-                dsimp only [f₂]
-                have hc1 : EqOn (pderiv4 1 (pderiv4 d g₂)) (pderiv4 d (pderiv4 1 g₂)) V :=
-                  fun u hu => pderiv4_comm_of_contDiffOn hOpen hg₂.1 hu 1 d
-                have hev1 : pderiv4 1 (pderiv4 d g₂) =ᶠ[𝓝 w] pderiv4 d (pderiv4 1 g₂) := by
-                  filter_upwards [hOpen.mem_nhds hw] with u hu using hc1 hu
-                have hp1 : pderiv4 1 (pderiv4 1 (pderiv4 d g₂)) w =
-                    pderiv4 1 (pderiv4 d (pderiv4 1 g₂)) w := by
-                  change fderiv ℝ (pderiv4 1 (pderiv4 d g₂)) w (basisVec4 1) =
-                    fderiv ℝ (pderiv4 d (pderiv4 1 g₂)) w (basisVec4 1)
-                  rw [hev1.fderiv_eq]
-                rw [hp1]
-                exact pderiv4_comm_of_contDiffOn hOpen
-                  (contDiffOn_pderiv4_of_isOpen hOpen hg₂.1 1) hw 1 d
-              rcases hd with rfl | rfl
-              · exact ((hg₂.2.1.pderiv_one hOpen).pderiv_one hOpen).congr_on hOpen hcomm
-              · exact ((hg₂.2.2.pderiv_one hOpen).pderiv_one hOpen).congr_on hOpen hcomm
-            have hm_eq : 1 + m'' + 1 = m'' + 1 + 1 := by omega
-            exact hm_eq ▸ (h₁_flat1.mul_orders hOpen hg₂_dd)
-  exact ⟨h₁.1.mul hf₂_sm,
-    ((h₁.2.1.mul_smooth_right hOpen hf₂_sm).add hOpen
-      (hsecond 0 (Or.inl rfl))).congr_on hOpen (hp 0),
-    ((h₁.2.2.mul_smooth_right hOpen hf₂_sm).add hOpen
-      (hsecond 3 (Or.inr rfl))).congr_on hOpen (hp 3)⟩
+    IsAxialFlatUpTo V m (fun w => f₁ w * pderiv4 1 (pderiv4 1 g₂) w) :=
+  isAxialFlatUpTo_iff_core.mpr
+    ⟨Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).1,
+      Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).2⟩
 
 /-- For any smooth `helixShift4`-invariant function `f` on `V_box = affineGncBox4 r_aff0`,
 vanishing of `pderiv4 3 (iterPderiv4 (List.replicate k 1) f)` at `{z ∈ V_box | z 1 = 0}` for all
@@ -533,7 +244,8 @@ private lemma isAxialFlatUpTo_of_helix_and_pderiv4_three {r_aff0 Ω_rot : ℝ}
     have h1 := pderiv4_zero_eq_neg_mul_pderiv4_three_of_helixShift4
       hf hhelix (hV_sub hw)
     linarith
-  exact ⟨hf_V, (hp3_flat.const_mul hOpen_V (-Ω_rot)).congr_on hOpen_V hp0_eq, hp3_flat⟩
+  exact ⟨hf_V, isHorFlatUpTo_iff_core.mpr
+    (((isHorFlatUpTo_iff_core.mp hp3_flat).const_mul hOpen_V (-Ω_rot)).congr_on hOpen_V hp0_eq), hp3_flat⟩
 
 /-- Regular open neighborhood `V_reg ⊆ affineGncBox4 r_aff0` around `{z ∈ affineGncBox4 r_aff0 | z 1 = 0}`
 on which the angular `2 × 2` block determinant `G_{22} G_{33} - G_{23}²` and Jacobian determinant

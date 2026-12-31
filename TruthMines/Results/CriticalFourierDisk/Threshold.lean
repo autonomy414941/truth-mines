@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CriticalFourierDisk.Plan
+public import TruthMines.Results.MomentSlicing.PowerPlan
 
 /-!
 # A continuous cost detecting a distance threshold
@@ -9,6 +10,7 @@ public import TruthMines.Results.CriticalFourierDisk.Plan
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,7 +22,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.WeightedFourier
 open Finset
 
 variable {p t r : ℝ}
