@@ -39,7 +39,7 @@ theorem radialQuotient_identity (ν ξ η : ℝ) :
     (radialQuotient ν ξ η*(1+η) -
       psiPositivePoly ν ξ η*(1-ν)^2*(1+ν))*(1+ν*η)^2*(1-ν) =
       etaNumerator ν ξ η*(η-1) := by
-  unfold radialQuotient psiPositivePoly etaNumerator rawF
+  unfold radialQuotient etaNumerator psiPositivePoly rawF
   ring
 
 def efBt (ν η : ℝ) :=

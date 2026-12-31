@@ -81,7 +81,8 @@ theorem table_value (ν : ℝ) (x : E) (i j : I) :
   fin_cases i <;> fin_cases j <;>
     simp [table,sparse,exprA,exprB,exprC,exprX,exprY,exprP,exprF_value,exprG_value,
       difference,value,metric,canonical,sparseMetric,timeTime,timeRing,ringRing,latLat,
-      radialRadial,azAz,pow_two] <;> ring
+      radialRadial,azAz,pow_two]
+  all_goals ring
 
 theorem nonzero_scales {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1) :
     scaleSq ν ≠ 0 ∧ angleScaleSq ν ≠ 0 :=
@@ -123,7 +124,8 @@ theorem invTable_value {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   fin_cases i <;> fin_cases j <;>
     simp [N,invTable,sparse,sparseMetric,exprA,exprB,exprC,exprX,exprY,exprP,exprF_value,
       exprG_value,exprDelta_value,difference,value,pow_two,a,b,c,X,Y,P,d,timeTime,timeRing,
-      ringRing,latLat,radialRadial,azAz] <;> ring
+      ringRing,latLat,radialRadial,azAz]
+  all_goals ring
 
 @[simp] theorem exprF_defined (ν : ℝ) (i : I) (x : E) :
     (exprF ν (coord i)).defined x := by simp [exprF]
@@ -175,7 +177,7 @@ theorem gamma_value {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   have he (u v : I) : (table ν u v).value=fun y => metric ν y u v :=
     funext fun y => table_value ν y u v
   unfold gamma Coordinate.christoffel
-  simp only [value_mul,sum5_value,value_add,value_sub,value,
+  simp only [sum5_value,value_sub,value,
     invTable_value hν hν1 hx]
   simp only [eval_deriv _ _ (table_defined hx _ _),he]
 
