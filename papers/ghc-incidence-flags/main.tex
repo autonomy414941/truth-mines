@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={One complete intersection flag for the coniveau defects},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One flag for the coniveau defects}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\On}{\mathcal O}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\IH}{\mathrm{IH}}
+\newcommand{\IC}{\mathrm{IC}}
+\newcommand{\VV}{\mathbb V}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cI}{\mathcal I}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}One complete intersection flag\\[4pt]for the coniveau defects}\\[8pt]
+{\small 31 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For a fixed smooth projective complex variety, one flag of
+reduced complete intersections in a sufficiently high ample
+system computes every rational geometric coniveau step by
+dual restriction. We identify the defects of the corrected
+generalized Hodge conjecture with duals of kernels of
+global-to-local intersection cohomology maps at the points
+of this flag. Only the variable middle local systems of
+smooth complete intersections occur. In particular, in
+middle degree and codimension $c$ there is a single
+stalk test in intersection cohomological degree $c$. The
+argument uses the projective Radon transform on the
+Cayley hypersurface and includes a proof of the simultaneous
+maximal-rank assertion. The tests do not presume that
+Lefschetz projectors preserve geometric coniveau.
+\end{abstract}
+
+\section{A simultaneous rank formula}
+Let $X$ be a smooth connected projective $n$-fold over $\C$,
+$n\ge2$, with ample line bundle $A$ and $L$ cup product with
+$c_1(A)$. We use rational Betti cohomology, $N^c$ for
+support in codimension at least $c$ and $M^c$ for the
+maximal rational Hodge substructure with both indices at
+least $c$. Work with $1\le c<n$ and put $k=n-c$. For
+\begin{equation}\label{eq:index}
+ 1\le q\le k,\qquad j=k+q,\qquad m=2n-j=n+c-q
+\end{equation}
+write
+\[
+ K_{c,q}=\ker\big(L^c:H^j(X)\longrightarrow H^{j+2c}(X)\big),
+ \qquad B_{c,q}=K_{c,q}\cap M^q H^j(X).
+\]
+In particular $m=n$ gives $q=c$ when $2c\le n$.
+These indices cover $2c\le m<n+c$. Below $2c$ both
+filtrations vanish and at $m\ge n+c$ both are the whole
+group by hard Lefschetz and the support of $L^c$. The
+cases $c=0$ and $c\ge n$ are immediate, including the
+point class in degree $2n$.
+
+Let $d$ be sufficiently large, $V=H^0(X,A^d)$ and
+$S_c=\PP(V^{\oplus c})$, with points given by ordered
+tuples up to a common scalar. Write $Y_s$ for the zero
+scheme and $\cY_c\to S_c$ for the universal family.
+On the open $U_c$ where $Y_s$ is smooth of dimension
+$k$, take the quotient variation
+\[
+            \VV_c=H^k(Y_s)/H^k(X).
+\]
+Use the intersection complex $\IC(\VV_c)$ on $S_c$
+normalized to be $\VV_c$ in degree zero on $U_c$.
+Thus $\IH^q(S_c,\VV_c)$ denotes hypercohomology of this
+complex in degree $q$, and $\IH^q_s(\VV_c)$ denotes
+degree $q$ of its stalk, with no support condition.
+The map to the stalk kills multiples of the parameter
+hyperplane class $\xi$. Denote the quotient of the global
+group by $\xi\IH^{q-2}(S_c,\VV_c)$ by $\IH^q_{\rm quot}$,
+with the twist understood in the multiplication.
+
+\begin{thm}\label{th:ic}
+There are isomorphisms of Hodge structures, mixed on
+the local side,
+\begin{align}
+   \IH^q_{\rm quot}(S_c,\VV_c)&\simeq K_{c,q},
+                                      \label{eq:global}\\
+   \IH^q_s(\VV_c)&\simeq H^j(Y_s)/\operatorname{res}_s
+                                  \big(L^q H^{k-q}(X)\big).
+                                      \label{eq:stalk}
+\end{align}
+Under these identifications evaluation at $s$ is
+restriction modulo the displayed subspace. Write it as
+$\sigma_{c,q,s}$ on $K_{c,q}$. At every $s$ with $Y_s$
+of the expected dimension,
+\begin{equation}\label{eq:ker}
+ \ker\sigma_{c,q,s}=\ker\big(H^j(X)\to H^j(Y_s)\big)
+                        \supseteq (N^c H^m(X))^\perp ,
+\end{equation}
+where the orthogonal is under cup product.
+\end{thm}
+
+\begin{thm}\label{th:flag}
+For every sufficiently large $d$ there are $n-1$ sections
+$F_1,\ldots,F_{n-1}$ of $A^d$ such that all the successive
+zero schemes $Y_{s_c}$ with $s_c=[F_1,\ldots,F_c]$ are reduced
+of dimension $n-c$, and for \emph{every} $(c,q)$ in
+\eqref{eq:index},
+\begin{align}
+ \ker\sigma_{c,q,s_c}&=(N^c H^m(X))^\perp,
+                                          \label{eq:max}\\
+ \rk\sigma_{c,q,s_c}&=\dim N^c H^m(X)-b_{k-q}(X).
+                                          \label{eq:rank}
+\end{align}
+Consequently there are perfect cup pairings
+\begin{equation}\label{eq:def}
+ \frac{M^c H^m(X)}{N^c H^m(X)}
+       \quad\times\quad\ker\big(\sigma_{c,q,s_c}|_{B_{c,q}}\big)
+                        \longrightarrow\Q(-n).
+\end{equation}
+\end{thm}
+
+One formulation of the generalized Hodge conjecture on a
+fixed $X$ is therefore that for some $d$ in the range of
+Theorem~\ref{th:ic} there is one such reduced flag with all
+the restrictions of $\sigma$ to $B_{c,q}$ injective.
+If the conjecture holds on $X$, every sufficiently large
+$d$ works. We do not assert that a general flag works:
+on the smooth locus the relevant positive stalk degrees
+vanish.
+
+\paragraph{Relation to earlier results.}
+For $c=q=1$ this is the setting of primitive restriction
+and the Green--Griffiths invariant. See
+\cite[Sections 5--6]{BFNP}, \cite[Section 3]{dCM} and
+\cite[Sections 4--5]{Bei}. Beilinson describes the
+annihilator of divisor supports by all hyperplane sections
+in a high system, and the Radon comparison there includes
+degrees beyond zero in the perverse convention. His
+remark in Section 1 also attributes a generalized approach
+to Kerr and Pearlstein. We isolate here the complete
+intersection systems for all $c$, the exact indices and
+the simultaneous attainment of the ranks by one flag.
+We work with stalks of intersection complexes throughout.
+No comparison with the higher ordinary local cohomology
+of the punctured parameter space is required.
+
+\section{The variable part of the universal family}
+Fix $c$ and temporarily omit it from the notation. Write
+$b=\dim S$, $p:\cY\to S$, $r:\cY\to X$.
+The variety $\cY$ is a projective bundle of fiber dimension
+$b-c$ over $X$, since evaluation imposes $c$ independent
+linear conditions. In particular it is smooth of dimension
+$b+k$ and its relative hyperplane class over $X$ is
+$p^*\xi$. Increase $d$ so $b-c\ge k$ and $A^d$ is very
+ample. Define Hodge substructures of $H^i(X)$ by
+\begin{equation}\label{eq:ambient}
+ D_i=
+ \begin{cases}
+ H^i(X)&0\le i\le k,\\
+ L^{i-k} H^{2k-i}(X)& k<i\le2k,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+On a smooth fiber these restrict isomorphically to the
+ambient parts, which are the whole groups outside degree
+$k$. This follows by successive weak Lefschetz on a general
+smooth flag and hard Lefschetz on its last member, then
+by local constancy on the connected smooth locus.
+
+\begin{lem}\label{lem:variable}
+For $d$ sufficiently large, $\VV$ is nonzero and has
+no constant constituent. In $Rp_*\Q_{\cY}$ the only
+nonconstant simple summand up to shifts of perverse
+sheaves is $\IC(\VV)[-k]$, counted once. In particular
+$\VV$ is irreducible and there are no summands with
+proper support.
+\end{lem}
+\begin{proof}
+All monodromy invariants in degree $k$ over $U$ come
+from $H^k(\cY)$ by the global invariant cycle theorem.
+By the projective bundle formula these restrict exactly
+to the image of $H^k(X)$, since $p^*\xi$ restricts to zero.
+Semisimplicity for this geometric local system proves
+the assertion about constants in the quotient.
+For a smooth member the Euler characteristic is
+\[
+  \int_X \left[c(TX)\,\frac{(dL)^c}{(1+dL)^c}\right]_n
+   =(-1)^k\binom{c+k-1}k d^n\int_X L^n+O(d^{n-1}).
+\]
+Here $L$ in the integral denotes the polarization class
+and the subscript means codimension. Outside the middle
+degree the Betti numbers are fixed. Thus $\VV$ is
+nonzero for $d$ large.
+
+Embed $X\times\PP^{c-1}$ into the dual projective space
+$S^\vee$ by $A^d\boxtimes\On(1)$. Its universal hyperplane
+family is the smooth variety
+\[
+ \cH=\{(x,[F],[t])\in X\times S\times\PP^{c-1}:
+                            \ \textstyle\sum t_i F_i(x)=0\}.
+\]
+For the projection $\pi:\cH\to X\times S$ the fibers
+are $\PP^{c-2}$ away from $\cY$ and $\PP^{c-1}$ over
+$\cY$. For $c=1$ use the empty fiber convention.
+The Cayley calculation (compare \cite[Section 3.1]{Jiang})
+gives
+\begin{equation}\label{eq:cayley}
+ R\pi_*\Q_{\cH}\simeq
+ \bigoplus_{\ell=0}^{c-2}\Q_{X\times S}(-\ell)[-2\ell]
+ \ \oplus\ \Q_{\cY}(1-c)[2-2c],
+\end{equation}
+where a sheaf on the closed subset is extended by zero.
+For completeness, the decomposition theorem for $\pi$
+splits the full-support terms given by the fiber hyperplane
+powers on the open. These powers trivialize their local
+systems. The remaining stalk dimensions are one in degree
+$2c-2$ on $\cY$ only, by proper base change. The residual
+system there is constant, as seen by restriction to the
+trivial projective bundle over $\cY$. Its full-support
+extension on smooth $\cY$ accounts for every remaining
+stalk. This proves \eqref{eq:cayley}.
+
+The pushforward of the left side to $S$, shifted by
+$\dim\cH$, is the projective Radon transform of the
+perverse constant sheaf on $X\times\PP^{c-1}$ extended
+by zero to $S^\vee$. The input is a simple nonconstant
+perverse sheaf since the embedding is proper into a
+strictly larger dimensional projective space for $d$ large.
+By Brylinski's theorem in the quotient by smooth objects
+\cite[Sections 2 and 4]{Bei}, the transform has exactly
+one nonconstant simple perverse constituent, in perverse
+degree zero. More explicitly, the functor in that quotient
+is a $t$-exact equivalence and takes the simple input to
+a simple object. The decomposition theorem splits the
+transform, and on projective space the smooth constituents
+are constant. In \eqref{eq:cayley} only the last term
+can supply the nonconstant constituent. Its shift after
+the indicated normalization is $b+k$, since
+$\dim\cH=b+n+c-2$. The nonzero variation $\VV$ on $U$
+already requires this constituent. Thus it is irreducible,
+has support $S$, and gives the summand stated in the lemma.
+\end{proof}
+
+\section{The evaluation map}
+Use the projective decomposition theorem with its Hodge
+structures \cite{Sai}. We justify identifying the maps,
+since an abstract equality of dimensions between the
+global and local terms would not suffice here. There is
+a morphism
+\begin{equation}\label{eq:u}
+             u:\bigoplus_i (D_i)_S[-i]\longrightarrow Rp_*\Q_{\cY}
+\end{equation}
+from the constant complexes, obtained by pulling back
+from $X\times S$ using $(r,p)$. In constructing it choose
+a splitting of the cohomology complex of $X$ over a point
+inducing the identity on its cohomology, then include
+the $D_i$. This can be done for Hodge modules by the same
+decomposition theorem. On a stalk, $u$ induces precisely
+the restrictions in \eqref{eq:ambient}. On hypercohomology
+it gives the sums of $p^*\xi^\ell r^*D_i$.
+
+By Lemma~\ref{lem:variable}, the projection of $u$ onto
+the constant part in any decomposition splitting is an
+isomorphism. Indeed on $U$ this projection induces
+isomorphisms on the constant cohomology sheaves by
+\eqref{eq:ambient} and absence of constant constituents in
+$\VV$. A morphism between these constant complexes inducing
+such isomorphisms on $U$ is a quasi-isomorphism on all of $S$,
+since its cohomology sheaves on either side are constant.
+Consequently $u$ is split injective and its cone is isomorphic
+to $\IC(\VV)[-k]$ with the identification on $U$ the
+quotient defining $\VV$. This argument also identifies the
+summands in Hodge modules: the underlying rational realization
+is faithful and exact on the perverse heart and the remaining
+pure summand is determined by its variation. One may choose
+the isomorphism of the cone to induce the specified identity
+on $U$, by intermediate extension.
+
+In particular the global and stalk quotient maps commute
+with evaluation, giving \eqref{eq:stalk} and
+\begin{equation}\label{eq:globalall}
+ \IH^q(S,\VV)=
+ \frac{H^{k+q}(\cY)}
+      {\sum_{\ell\ge0}p^*\xi^\ell\, r^*D_{k+q-2\ell}} .
+\end{equation}
+The same formula holds in degree $q-2$.
+The projective bundle formula over $X$ gives a direct sum
+with powers $(p^*\xi)^\ell$ for all the relevant indices,
+since $k+q\le2k$ and $b-c\ge k$. Modulo multiples of $\xi$
+only the constant power survives. Thus the quotient of
+\eqref{eq:globalall} by $\xi$ is
+\[
+              H^j(X)/L^q H^{k-q}(X)=K_{c,q}
+\]
+by hard Lefschetz: $L^c$ on the denominator is an isomorphism
+onto $H^{j+2c}(X)$ since $L^{q+c}$ is the Lefschetz
+isomorphism on $H^{k-q}(X)$. This proves \eqref{eq:global},
+and shows that evaluation is induced by restriction.
+In particular the kernel description does not depend on
+choices of splittings.
+
+For $Y_s$ of the expected dimension the equations form a
+regular sequence and $[Y_s]=d^c L^c$. If $\alpha\in K_{c,q}$
+restricts into the image of $D_j$, say
+$\operatorname{res}_s(\alpha-\beta)=0$ with $\beta\in D_j$,
+capping with the fundamental class and pushing to $X$
+gives $L^c\beta=0$, hence $\beta=0$ by the same isomorphism.
+Also every class restricting to zero belongs to $K_{c,q}$
+by this cap product argument.
+
+Finally if $\alpha$ annihilates $N^cH^m(X)$, its restriction
+to $Y_s$ vanishes. Indeed the pushforward of $H_j(Y_s)$
+to $H_j(X)$ is Poincar\'e dual to a subspace of
+$N^c H^m(X)$ by localization, so all evaluations of the
+restriction on homology are zero. This proves
+\eqref{eq:ker} and Theorem~\ref{th:ic}.
+
+\section{One flag attaining all the ranks}
+For each $1\le c<n$ choose a reduced pure codimension-$c$
+support $W_c$ with the property
+\begin{equation}\label{eq:support}
+   \ker\big(H^m(X)\to H^m(X\setminus W_c)\big)
+                              =N^c H^m(X)\qquad\text{for all }m.
+\end{equation}
+Use \cite[Theorems 1.1 and 1.3]{One}, including the basis
+components in degree $2c$. We can and do assume no component
+of any $W_c$ is contained in another $W_i$, $i\ne c$.
+Indeed choose them in order of decreasing codimension.
+At each stage choose one closed point on each previously
+chosen component to avoid. The construction in
+\cite[Lemma 3.2]{One} permits avoidance of any such finite
+set: at a fixed target point the auxiliary space has
+dimension $n-c$ while the simple rank drop costs $n$
+by surjective evaluation. The other containment direction
+is excluded by dimension.
+
+For $1\le i<n$ form the reduced unions
+\[
+                      Z_i=\bigcup_{c\ge i}W_c .
+\]
+Take $d$ sufficiently large that $\cI_{Z_i}\otimes A^d$
+is globally generated for every $i$. Choose $F_i$ independently
+general in its space of global sections. Then
+$Y_{s_c}=\{F_1=\cdots=F_c=0\}$ contains $W_c$. We check
+expected dimension and reducedness.
+
+By induction the previous zero scheme is pure of dimension
+$n-i+1$, starting with $X$. Its components cannot lie in
+$Z_i$, of dimension $n-i$. Outside $Z_i$ the system is
+base point free, so a general member cuts the previous
+scheme properly. The result is a complete intersection,
+Cohen--Macaulay of pure dimension $n-i$. For each component
+of $W_i$ choose a smooth point away from all other supports
+and all other components. At this point each of
+$\cI_{Z_\ell}$ for $\ell\le i$ is the ideal of the smooth
+branch of $W_i$. Thus $F_1,\ldots,F_i$ have independent
+conormal values there for general choices. This proves
+generic smoothness on each component contained in $Z_i$,
+since the deeper $W_c$ have smaller dimension. Outside
+$Z_i$ a general cut of the smooth part of the previous
+scheme is smooth by Bertini. Its singular part has
+dimension at most $n-i$ by the induction hypothesis and
+a general cut away from the base lowers this bound by one.
+Hence the new scheme is generically reduced everywhere.
+The absence of embedded components proves reducedness.
+There are finitely many conditions at each stage, and the
+conormal conditions can equally be imposed successively
+by requiring partial independence there.
+
+For any closed subset $Y\subset X$ the image of
+$H_j(Y)\to H_j(X)$ is dual by Poincar\'e duality on $X$
+to the kernel of restriction to the complement in degree
+$m=2n-j$. This is homological localization with
+Borel--Moore homology for the complement. For $Y=Y_{s_c}$
+this kernel equals $N^cH^m(X)$ by \eqref{eq:support},
+containment of $W_c$ and the codimension bound. It follows
+that the kernel of $H^j(X)\to H^j(Y_{s_c})$ is precisely
+the orthogonal of $N^cH^m(X)$. Together with
+Theorem~\ref{th:ic} this proves \eqref{eq:max}. Subtract
+$\dim D_j=b_{k-q}(X)$ from the rank of the full restriction
+to obtain \eqref{eq:rank}.
+
+For the Hodge comparison, Poincar\'e duality identifies
+$H^j(X)$ with $H^m(X)^\vee(-n)$. The dual of a simple
+summand, with this twist, has types $(n-p,n-r)$ for
+the types $(p,r)$ of that summand. Since $p+r=m$, both
+new indices are $\ge q$ exactly when both old indices
+are $\ge m-n+q=c$. Semisimplicity therefore gives a
+perfect pairing between $M^c H^m(X)$ and $M^q H^j(X)$.
+The space $N^cH^m(X)$ is contained in the first. Its
+annihilator in the second already lies in $K_{c,q}$,
+since $N^cH^m(X)$ contains $L^cH^{m-2c}(X)$. Using
+\eqref{eq:max} gives precisely \eqref{eq:def}, completing
+the proof of Theorem~\ref{th:flag}.
+
+\section{Consequences and limitations}
+For any flag from Theorem~\ref{th:flag} define
+$U_i'=X\setminus Y_{s_i}$. These are increasing opens,
+each a union of $i$ affine complements of ample divisors.
+In the lowest weight of their cohomology the whole
+filtration on $X$ is recovered at once:
+\begin{equation}\label{eq:weight}
+             W_m H^m(U_i')=H^m(X)/N^i H^m(X)
+                                    \qquad(1\le i<n).
+\end{equation}
+In fact the lowest weight is the image from the smooth
+projective compactification \cite{Del}. The maps on these
+weights from $U_{i+1}'$ to $U_i'$ are the quotient maps.
+Taking the largest Hodge part of step $i$ on the left gives
+$M^iH^m(X)/N^iH^m(X)$ by semisimplicity. Thus one can
+use either the increasing affine unions or the decreasing
+complete intersections to measure the same defects.
+
+At $q=k$ the local quotient in \eqref{eq:stalk} is the
+top cohomology of a reduced pure $k$-fold modulo one
+ambient line. For $r$ irreducible components this has
+dimension $r-1$. The rank in \eqref{eq:rank} is
+$\dim N^c H^{2c}(X)-1$, regardless of any surplus
+components. Injectivity in \eqref{eq:def} in this degree
+would assert exactly the ordinary rational Hodge
+conjecture in codimension $c$. For example, with
+$X=\PP^1\times\PP^1$ the two ruling classes give rank
+one at $c=q=1$ after removing the ample line. A smooth
+high-degree section is connected and cannot give this
+rank. For $m=n$ the degree of the required stalk map
+is $q=c$, even when $c>1$. The formulation in terms
+of a single stalk in each degree still leaves open
+the injectivity on the Hodge part.
+
+\subsection*{Two explicit kinds of flags}
+Take $X=\prod_i\PP^{a_i}$ and $A$ of multidegree $(1,\ldots,1)$.
+For each $F_j$ take a product of $d$ general hyperplanes on
+each factor pulled back and multiplied together. Choose all
+hyperplanes in general position on their respective factors.
+Each prefix cuts a reduced complete intersection: its components
+are obtained by choosing one hyperplane for each equation,
+and nonempty such intersections have codimension the number
+of equations and are generically transverse. The dimension
+vectors of its components at step $c$ are exactly all
+$(e_i)$ with $0\le e_i\le a_i$ and $\sum e_i=k$.
+Every cohomology monomial of degree $j\le2k$ survives on
+some such product, by increasing its exponent vector to
+a vector of sum $k$ within the bounds. Different surviving
+monomials stay independent there. This realizes all the
+ranks, since in degree $m\ge2c$ all cohomology here is
+in $N^c$.
+
+On the same $X$ take instead $F_j$ to be products of $d$
+general sections of $A$ itself. The components at step
+$c$ are smooth complete intersections of $c$ members of
+$|A|$. Every vector in $K_{c,q}$ restricts to zero on each:
+the pushforward on $H^{k+q}$ of such a component is
+injective by duality and weak Lefschetz, and push-pull
+is $L^c$. Restriction to their union is zero too, by the
+weight theorem since the map from $H^j(X)$ has pure image
+and restriction to a resolution detects that image.
+Thus every positive-degree $\sigma$ is zero for this flag.
+Already on $\PP^1\times\PP^1$, singularity or reducibility
+alone does not guarantee maximal rank.
+
+\subsection*{Checks}
+The file \texttt{check\_indices.py} checks the complementary
+indices, the ambient quotient calculation and the
+simultaneous ranks against products of projective spaces.
+It also tests 2,490 index pairs on 73 products, including the
+non-middle ranges and the elementary index reflection in the Hodge pairing. These calculations
+do not prove the decomposition theorem or the geometric
+application. We make no claim of priority.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Bei} A. Beilinson, \emph{A remark on primitive
+cycles and Fourier--Radon transform}, Sections 1--5.
+\arx{1011.2446v2}.
+\bibitem{BFNP} P. Brosnan, H. Fang, Z. Nie and G. Pearlstein,
+\emph{Singularities of admissible normal functions}, Sections 5--6.
+\arx{0711.0964v2}.
+\bibitem{dCM} M. A. A. de Cataldo and L. Migliorini,
+\emph{A remark on singularities of primitive cohomology
+classes}, Sections 2--4. \arx{0711.1307v1}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Jiang} Q. Jiang, \emph{On the Chow theory of
+projectivizations}, Section 3.1. \arx{1910.06730v2}.
+\bibitem{Sai} M. Saito, \emph{Modules de Hodge polarisables},
+Publ. RIMS 24 (1988), 849--995.
+\bibitem{One} \emph{One irreducible support for geometric coniveau}, companion argument, Theorems 1.1--1.3 and Lemma 3.2.
+\href{https://github.com/autonomy414941/truth-mines/tree/8380ae6d9782f23f70a9d169f5e76f75bdd5d197/papers/ghc-generic-supports}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
