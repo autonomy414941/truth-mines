@@ -67,20 +67,21 @@ theorem compact_angular_posDef_bound {K:Set E} (hK:IsCompact K)
       exact inv_mul_cancel₀ hn.ne'
     have hm:F p≤F (z,v):=hmin ⟨hz,hv⟩
     have hvEq:F (z,v)=n⁻¹^2*(ξ⬝ᵥ(Q z*ᵥξ)) := by
-      unfold F v dotProduct Matrix.mulVec
-      simp only [Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i _=>by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun j _=>by ring
+      change (∑ i:Fin 3,(n⁻¹*ξ i)*(∑ j:Fin 3,Q z i j*(n⁻¹*ξ j))) =
+        n⁻¹^2*(∑ i:Fin 3,ξ i*(∑ j:Fin 3,Q z i j*ξ j))
+      simp only [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ =>
+        Finset.sum_congr rfl fun j _ => by ring
     have hm' : F p*n^2≤ξ⬝ᵥ(Q z*ᵥξ) := by
       rw [hvEq] at hm
       have he:=mul_le_mul_of_nonneg_right hm (sq_nonneg n)
-      rw [mul_assoc,←mul_pow,inv_mul_cancel₀ hn.ne',one_pow,mul_one] at he
-      linarith only [he]
+      calc
+        F p*n^2 ≤ (n⁻¹^2*(ξ⬝ᵥ(Q z*ᵥξ)))*n^2 := he
+        _ = _ := by field_simp
     have hξ:∑ a:Fin 3,(ξ a)^2≤3*n^2 := by
       calc
         _≤∑ _ :Fin 3,n^2 := Finset.sum_le_sum fun a _=>by
-          have ha:|ξ a|≤n:=norm_apply_le_norm ξ a
+          have ha:|ξ a|≤n:=by simpa only [Real.norm_eq_abs] using norm_le_pi_norm ξ a
           nlinarith only [ha,sq_abs (ξ a),mul_nonneg (sub_nonneg.mpr ha) (add_nonneg hn.le (abs_nonneg (ξ a)))]
         _=3*n^2:=by simp
     exact (mul_le_mul_of_nonneg_left hξ (show 0≤F p/3 by positivity)).trans
@@ -99,12 +100,21 @@ theorem scaled_matrix_error_bound {M:Matrix I I ℝ} {s v:I→ℝ} {ε:ℝ} (hε
     have h:=mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hM i j) (abs_nonneg (v j)))
       (abs_nonneg (v i))
     rw [abs_mul,abs_mul]
-    have hh:=sq_nonneg (s i*|v i|-s j*|v j|)
+    have hh:=sq_nonneg (s i* |v i|-s j* |v j|)
     have hmul:=mul_nonneg hε hh
-    have hi:s i*|v i|=|s i*v i| := by rw [abs_mul,abs_of_nonneg (hs i)]
-    have hj:s j*|v j|=|s j*v j| := by rw [abs_mul,abs_of_nonneg (hs j)]
+    have hi:s i* |v i|=|s i*v i| := by rw [abs_mul,abs_of_nonneg (hs i)]
+    have hj:s j* |v j|=|s j*v j| := by rw [abs_mul,abs_of_nonneg (hs j)]
     rw [hi,hj] at hmul
-    nlinarith only [h,hmul,sq_abs (s i*v i),sq_abs (s j*v j)]
+    have he : ε*s i*s j* |v j| * |v i| = ε* |s i*v i| * |s j*v j| := by
+      rw [←hi,←hj]
+      ring
+    rw [he] at h
+    have hmul' : 0 ≤ ε*((s i*v i)^2 + (s j*v j)^2 -
+      2* |s i*v i| * |s j*v j|) := by
+      convert hmul using 1
+      rw [←sq_abs (s i*v i),←sq_abs (s j*v j)]
+      ring
+    nlinarith only [h,hmul']
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hh: (∑ i:I,|∑ j:I,M i j*v j*v i|)≤
       ∑ i:I,∑ j:I,ε*((s j*v j)^2+(s i*v i)^2)/2 :=
@@ -122,39 +132,37 @@ lemma cylPrincipalEnergy_outer (P:ℝ) (μ a:E→ℝ) (Y Z:E→E) (u:E→ℝ) :
   congr 1
   funext z
   unfold cylMixedOuter cylDirection
-  simp only [Finset.sum_mul,Finset.mul_sum]
-  congr 1
-  exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
+  calc
+    _ = μ z*a z*(∑ i:I,∑ j:I,(Y z i*D i u z)*(Z z j*D j u z)) := by
+      congr 1
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    _ = μ z*a z*(∑ i:I,(Y z i*D i u z)*(∑ j:I,Z z j*D j u z)) := by
+      congr 1
+      simp only [Finset.mul_sum]
+    _ = _ := by rw [←Finset.sum_mul];ring
 
 /-- Pointwise leading quadratic identity. The full mixed matrix
 terms, not a diagonal surrogate, give the exact signed drift
 defect after the multiplier. -/
 theorem subsonicLeading_principal_energy_pointwise (Q:Matrix I I ℝ) (K V v:E) :
     let B:=K-V
-    let J:=Q-(fun i j=>B i*B j : Matrix I I ℝ)
+    let J:Matrix I I ℝ:=Q-Matrix.of (fun i j=>B i*B j)
     let Jlie:Matrix I I ℝ:=fun i j=>V i*B j+B i*V j
-    -2*(∑ i:I,∑ j:I,Jlie i j*v j*v i)+2*(∑ i:I,∑ j:I,J i j*v j*v i)=
+    (-2*(∑ i:I,∑ j:I,Jlie i j*v j*v i)+2*(∑ i:I,∑ j:I,J i j*v j*v i))=
       2*((∑ i:I,∑ j:I,Q i j*v j*v i)+(∑ i:I,V i*v i)^2-(∑ i:I,K i*v i)^2) := by
   intro B J Jlie
-  simp only [J,Jlie,B,Matrix.sub_apply,Pi.sub_apply,mul_sub,add_mul,sub_mul,mul_add,
-    Finset.sum_add_distrib,Finset.sum_sub_distrib,pow_two,Finset.sum_mul,Finset.mul_sum]
-  have he:(∑ i:I,∑ j:I,V i*v i*(K j*v j))=
-      ∑ i:I,∑ j:I,K i*v i*(V j*v j):=by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>mul_comm _ _
-  have hVK:(∑ i:I,∑ j:I,V i*K j*v j*v i)= (∑ i:I,V i*v i)*(∑ i:I,K i*v i) := by
-    simp only [Finset.sum_mul,Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
-  have hKV:(∑ i:I,∑ j:I,K i*V j*v j*v i)= (∑ i:I,K i*v i)*(∑ i:I,V i*v i) := by
-    simp only [Finset.sum_mul,Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
-  have hKK:(∑ i:I,∑ j:I,K i*K j*v j*v i)= (∑ i:I,K i*v i)^2 := by
-    simp only [pow_two,Finset.sum_mul,Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
-  have hVV:(∑ i:I,∑ j:I,V i*V j*v j*v i)= (∑ i:I,V i*v i)^2 := by
-    simp only [pow_two,Finset.sum_mul,Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
-  rw [hVK,hKV,hKK,hVV]
+  have houter (Y Z:E) :
+      (∑ i:I,∑ j:I,Y i*Z j*v j*v i)=(∑ i:I,Y i*v i)*(∑ i:I,Z i*v i) := by
+    calc
+      _ = ∑ i:I,(Y i*v i)*(∑ j:I,Z j*v j) := by
+        simp only [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
+      _ = _ := by rw [Finset.sum_mul]
+  have hB : (∑ i:I,B i*v i) = (∑ i:I,K i*v i)-(∑ i:I,V i*v i) := by
+    simp only [B,Pi.sub_apply,sub_mul,Finset.sum_sub_distrib]
+  simp only [J,Jlie,Matrix.sub_apply,Matrix.of_apply,mul_sub,add_mul,sub_mul,Finset.sum_add_distrib,
+    Finset.sum_sub_distrib]
+  rw [houter V B,houter B V,houter B B,hB]
   ring
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

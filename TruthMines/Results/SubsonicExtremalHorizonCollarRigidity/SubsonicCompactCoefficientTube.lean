@@ -54,8 +54,9 @@ theorem allGeneratorFlat_reference_projection {U:Set E} {R:ℝ} (hU:IsOpen U)
   have hF:radialScale 0=(horizonProjectCLM:E→E):=funext radialScale_zero_eq_horizonProject
   have hy:=hpr hz
   unfold D Coordinate.partialAlong
+  have hy' : horizonProjectCLM z ∈ W := by rwa [←radialScale_zero_eq_horizonProject]
   rw [hF,fderiv_comp z
-    (((hs.contDiffAt (ho.mem_nhds hy)).differentiableAt (by simp)) :
+    (((hs.contDiffAt (ho.mem_nhds hy')).differentiableAt (by simp)) :
       DifferentiableAt ℝ f (horizonProjectCLM z))
     horizonProjectCLM.differentiableAt,
     ContinuousLinearMap.fderiv,ContinuousLinearMap.comp_apply,horizonProject_generator,←radialScale_zero_eq_horizonProject]
@@ -70,12 +71,13 @@ theorem regularScaledIter_reference_error {Ω δ:ℝ} {g:MetricField} {Γ:E4→�
     {f:E→ℝ} (hf:AllGeneratorFlat (radialCylinder U R) f)
     {K:Set E} (hK:IsCompact K) (hKW:K⊆radialCylinder U R) (ls:Finset (List I)) :
     ∃ C≥0,∀ L∈ls,∀ z∈K,
-      |c.regularScaledIter Γ L (fun y=>f y-f (radialScale 0 y)) z|≤C*|z 1| := by
+      |c.regularScaledIter Γ L (fun y=>f y-f (radialScale 0 y)) z|≤C* |z 1| := by
   apply c.regularScaledIter_radial_bound hg hU hsub
     (hf.sub (radialCylinder_open hU R) (allGeneratorFlat_reference_projection hU hf)) _ hK hKW ls
   intro z hz hr
   have he:radialScale 0 z=z := by
     rw [radialScale_zero_eq_horizonProject,horizonProjectCLM_apply,hr,zero_smul,sub_zero]
+  change f z-f (radialScale 0 z)=0
   rw [he,sub_self]
 
 /-- Uniform positive neighborhood of a continuous coefficient on
@@ -83,7 +85,7 @@ an actual compact radius-zero set. -/
 theorem compact_positive_radial_tube {U:Set E} (hU:IsOpen U)
     {K:Set E} (hK:IsCompact K) (hKU:K⊆U)
     {f:E→ℝ} (hf:ContinuousOn f U) (hpos:∀ z∈K,0<f z) :
-    ∃ ε>0,∀ z∈K,∀ r∈Icc (-ε) ε,z+r • e 1∈U ∧ 0<f (z+r • e 1) := by
+    ∃ ε:ℝ,0<ε ∧ ∀ z∈K,∀ r∈Set.Icc (-ε) ε,z+r • e 1∈U ∧ 0<f (z+r • e 1) := by
   let T:=U∩f⁻¹' Ioi (0:ℝ)
   have hT:IsOpen T:=hf.isOpen_inter_preimage hU isOpen_Ioi
   let A: E×ℝ→E:=fun p=>p.1+p.2 • e 1
@@ -101,7 +103,8 @@ theorem compact_positive_radial_tube {U:Set E} (hU:IsOpen U)
   have hbr:r∈Metric.ball (0:ℝ) ε:=by
     rw [Metric.mem_ball,Real.dist_eq,sub_zero]
     exact (abs_le.mpr hr).trans_lt (by linarith)
-  exact hprod ⟨hKV hz,hεW hbr⟩
+  have hp:(z,r)∈V×ˢ W:=⟨hKV hz,hεW hbr⟩
+  exact hprod hp
 
 /-- Choose a common compact strip radius with a positive actual
 radial inverse coefficient, not an assumed positive model. -/
@@ -111,7 +114,7 @@ theorem chartScaledPrincipal_positive_tube {Ω δ:ℝ} {g:MetricField} {Γ:E4→
     (htrans:∀ s:ℝ,∀ x:E,x∈U↔HorizonShell4.vTranslationFlow s x∈U)
     {K:Set E} (hK:IsCompact K) (hKW:K⊆radialCylinder U R)
     (hK0:∀ z∈K,z 1=0) :
-    ∃ ε>0,∀ z∈K,∀ r∈Icc (-ε) ε,z+r • e 1∈radialCylinder U R ∧
+    ∃ ε:ℝ,0<ε ∧ ∀ z∈K,∀ r∈Set.Icc (-ε) ε,z+r • e 1∈radialCylinder U R ∧
       0<(c.chartScaledBlock g Γ (z+r • e 1))⁻¹ 1 1 := by
   have hsm:=regularMatrix_inverse_smooth (radialCylinder_open hU R)
     (c.chartScaledBlock_smooth hg hU hsub)
