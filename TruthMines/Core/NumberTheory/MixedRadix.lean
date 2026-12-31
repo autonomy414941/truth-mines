@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
@@ -13,7 +14,8 @@ The integer place weights are successive products of the preceding radices.
 The additive encoding records arbitrary signed integer coordinates modulo
 the product of the radices, without requiring coprimality or digit bounds.
 For positive radices, if all earlier coordinates vanish and the encoding
-is zero, the next coordinate is divisible by its radix. Extracted from the existing
+is zero, the next coordinate is divisible by its radix. Fixed-base bounded
+integer expansions into digits and a leading block are also provided. Extracted from the existing
 cyclic-basis constructions.
 -/
 
@@ -67,5 +69,25 @@ theorem read_pack (hr : ∀ i, 0 < r i) (x : ι → ℤ) (hx : pack r x = 0)
   rw [← sum_erase_add univ f (mem_univ j), add_sub_cancel_left] at h
   have hp : 0 < place r j := prod_pos fun i _ => by exact_mod_cast hr i
   exact (mul_dvd_mul_iff_left hp.ne').mp h
+
+section FixedBase
+
+variable {a k c y : ℕ}
+
+/-- Split an integer below the block size into the leading quotient and
+a fixed-length radix expansion, using Mathlib's digit-vector equivalence. -/
+lemma radix_block (ha : 0 < a) (hy : y < a ^ k * c) :
+    ∃ (j : Fin c) (x : Fin k → Fin a), a ^ k * j.val + (∑ i, a ^ i.val * (x i).val) = y := by
+  let b : Fin (a ^ k) := ⟨y % a ^ k, Nat.mod_lt y (pow_pos ha _)⟩
+  let x := (finFunctionFinEquiv (m := a) (n := k)).symm b
+  have he : (finFunctionFinEquiv x : ℕ) = b.val :=
+    congrArg Fin.val ((finFunctionFinEquiv (m := a) (n := k)).apply_symm_apply b)
+  have hx : ∑ i, a ^ i.val * (x i).val = y % a ^ k := by
+    rw [finFunctionFinEquiv_apply] at he
+    simpa only [b, mul_comm] using he
+  exact ⟨⟨y / a ^ k, Nat.div_lt_of_lt_mul hy⟩, x, by
+    rw [hx, add_comm]; exact Nat.mod_add_div ..⟩
+
+end FixedBase
 
 end TruthMines.Core.NumberTheory.MixedRadix

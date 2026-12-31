@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.UndirectedCirculants.Fibers
+public import TruthMines.Core.NumberTheory.MixedRadix
 
 
 /-! # Completing a signed list with few missing residues -/
@@ -8,6 +9,7 @@ public import TruthMines.Results.UndirectedCirculants.Fibers
 @[expose] public section
 
 open Finset TruthMines.Results.CirculantBases TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open TruthMines.Core.NumberTheory.MixedRadix (radix_block)
 open Filter
 open scoped Classical
 
