@@ -51,7 +51,9 @@ theorem shiftedCutoff_eq (P:LocalizedJets ρ u g) (hρ:ContDiff ℝ ∞ ρ)
     simp [pw,Finset.smul_sum]
   funext x
   change pw ρ (n+1) V x-(Δ (pw ρ (n+1) V)) x=_
-  rw [hh,P.weighted_laplace_eq hpde n v,pw_succ]
+  rw [hh]
+  dsimp only [V]
+  rw [P.weighted_laplace_eq hpde n v,pw_succ]
   abel
 
 omit [CompleteSpace F] in
@@ -85,14 +87,14 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
   have hL:0<L:=by dsimp [L]; positivity
   refine ⟨L,hL,fun n a b ha hb hj hn=>?_⟩
   let Z:=((n:ℝ)+1)*(b+a n+(n:ℝ)*a (n-1))
-  have hZ:0≤Z:=by dsimp [Z]; positivity
+  have hna:0≤(n:ℝ)*a (n-1):=mul_nonneg (Nat.cast_nonneg _) (ha _)
+  have hZ:0≤Z:=by dsimp [Z]; exact mul_nonneg (by positivity) (by linarith [ha n])
   have hn1:1≤(n:ℝ)+1:=by linarith [Nat.cast_nonneg (α:=ℝ) n]
-  have hna:0≤(n:ℝ)*a (n-1):=by positivity
   have hsmall:a n+(n:ℝ)*a (n-1)≤b+a n+(n:ℝ)*a (n-1):=by linarith
   have hbna:b+a n≤Z:=by
     calc
       _ ≤ b+a n+(n:ℝ)*a (n-1) := by linarith
-      _ ≤ Z := by dsimp [Z]; exact le_mul_of_one_le_left (by positivity) hn1
+      _ ≤ Z := by dsimp [Z]; exact le_mul_of_one_le_left (by linarith [ha n]) hn1
   have hFixed (v:Fin n→(EuclideanSpace ℝ (Fin d))) (hv:∀ i,‖v i‖≤1) :
       (∀ e:(EuclideanSpace ℝ (Fin d)),‖e‖≤1→HBound (pw ρ (n+1) (along e (plainJet u n v))) (L*Z)) ∧
       (∀ e d:(EuclideanSpace ℝ (Fin d)),‖e‖≤1→‖d‖≤1→HBound (pw ρ (n+1) (along d (along e (plainJet u n v)))) (L*Z)) := by
@@ -106,7 +108,8 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
     have herrors (i:Fin d) :
         HBound (cutoffSecondError ρ n V
           (EuclideanSpace.basisFun (Fin d) ℝ i) (EuclideanSpace.basisFun (Fin d) ℝ i)) (D*Z) := by
-      have h:=P.cutoffSecondBound B ha hj v hv _ _ (by simp) (by simp)
+      have he : ‖EuclideanSpace.basisFun (Fin d) ℝ i‖≤1 := ((EuclideanSpace.basisFun (Fin d) ℝ).orthonormal.norm_eq_one i).le
+      have h:=P.cutoffSecondBound B ha hj v hv _ _ he he
       apply h.mono
       dsimp [D,Z]
       calc
@@ -124,7 +127,7 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
       calc
         _ = 2*C*(b+a n)+(d:ℝ)*D*Z := by ring
         _ ≤ 2*C*Z+(d:ℝ)*D*Z :=
-          add_le_add_right (mul_le_mul_of_nonneg_left hbna (by positivity)) _
+          add_le_add (mul_le_mul_of_nonneg_left hbna (by positivity : 0≤2*C)) le_rfl
         _ = _ := by ring
     have hs:=hSchauder hw hWcomp hR'
     have htest1 (e:(EuclideanSpace ℝ (Fin d))) (he:‖e‖≤1) : HBound (along e w) (S*(K*Z)) := by
@@ -160,7 +163,7 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
       have hh' : HBound (pw ρ (n+1) (along e V)) (S*(K*Z)+2*C*Z) := by
         convert hh using 1
         funext x
-        abel
+        module
       exact hh'.mono (by dsimp [L]; nlinarith [mul_nonneg hD hZ])
     · intro e d he hd
       have herr:=P.cutoffSecondBound B ha hj v hv e d he hd
@@ -177,7 +180,7 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
       have hh' : HBound (pw ρ (n+1) (along d (along e V))) (S*(K*Z)+D*Z) := by
         convert hh using 1
         funext x
-        abel
+        module
       exact hh'.mono (by dsimp [L]; nlinarith [mul_nonneg hC.le hZ])
   have h' : WeightedJetBound ρ g (n+1) (L*Z) := by
     apply P.reassemble (by omega) (by positivity)
