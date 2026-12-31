@@ -89,12 +89,5 @@ def decoderHamiltonian {m : ℕ} (D : Fin m → Decoder α) (p : Fin m → ℝ)
   ((1/4 : ℝ) : ℂ) • E + ∑ i, ((p i / 4 : ℝ) : ℂ) •
     ((D i).vertex + (2 : ℂ) • (D i).report)
 
-/-- A completeness obstruction, including arbitrary nonnegative output
-tilts favoring rejection and arbitrary positive vertex scales. -/
-def Claim.open_decoder : Prop :=
-  ∀ (α : Type) [Fintype α] (m : ℕ) (D : Fin m → Decoder α) (p : Fin m → ℝ) (E : Op α),
-    (∀ i, (D i).valid) → (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 → effect E →
-    ∀ v, vectorNormSq v = 1 → (1:ℝ)/16 ≤ energy (decoderHamiltonian D p E) v
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -20,8 +20,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 variable {α β : Type} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
 
 structure Frame (α β : Type) where
@@ -85,25 +83,6 @@ def privateGraph {m : ℕ} (q r : ℕ) (H : ℕ → Fin m → Op α)
         (H j a = H (j+1) a ∧ M.passive E (H j a))
 
 def localError (q : ℕ) : ℝ := Real.sqrt 2 * chord q
-
-def Claim.private_change : Prop :=
-  ∀ (α β : Type) [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-    (q : ℕ) (M : Frame α β) (E : PortTests β), 0 < q → M.privateOn E q →
-    ∃ U : Op α, U.IsHermitian ∧ U * U = 1 ∧ U * M.P = M.P ∧
-      (∀ G, M.passive E G → G * U = U * G) ∧
-      ∀ G H, M.parent E G H → ∀ v,
-        |energy H (U *ᵥ v) - energy G v| ≤ localError q * vectorNormSq v
-
-def Claim.private_programs : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (q r m : ℕ) (H : ℕ → Fin m → Op α)
-    (ends : Fin m → Finset ℕ), 0 < q → privateGraph q r H ends →
-    2 * localError q ≤ Real.sqrt 2 * Real.pi / q ∧
-    ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
-      (∀ i v, |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤
-        (ends i).card * localError q * vectorNormSq v) ∧
-      ∀ (p : Fin m → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-        ∀ v, |energy (program (H r) p) (U *ᵥ v) - energy (program (H 0) p) v| ≤
-          2 * localError q * vectorNormSq v
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

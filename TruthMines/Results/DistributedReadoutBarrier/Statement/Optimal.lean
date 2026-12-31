@@ -20,8 +20,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 namespace Corner
 
 open Real
@@ -79,11 +77,6 @@ def normalized (n : ℕ) (A B x G : ℝ) : Prop :=
     c ≤ no n A B x G a b y + k ∧ no n A B x G a b y + k ≤ c + 2*B*m
 
 end Corner
-
-def Claim.optimal_corner : Prop :=
-  ∀ n : ℕ, ∀ A B x θ φ ψ G : ℝ, Corner.Balanced n A B x θ φ ψ G →
-    Corner.angles (n+2) A B x θ φ ψ ∧ Corner.realizes n A B x θ G ∧
-    (A*(1-x^2) ≤ 2*B*x → Corner.normalized n A B x G)
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

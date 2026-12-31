@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.JointParityBarrier.Statement
 public import TruthMines.Results.JointParityBarrier.EnsembleProof
 public import TruthMines.Results.JointParityBarrier.Encoding
 public import TruthMines.Results.JointParityBarrier.ResourceProof

@@ -19,8 +19,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 /-- A common Hermitian part on the spectators plus an operator on
@@ -37,15 +35,6 @@ def Hidden.probe (C : Hidden α) (G : Op α) : Prop :=
 def Hidden.verifier {m : ℕ} (C : Hidden α) (Y N : Fin m → Op α)
     (checks : Finset (Fin m)) : Prop :=
   ∀ i, if i ∈ checks then Y i = N i ∧ C.probe (Y i) else C.pin (Y i) (N i)
-
-def Claim.boundary : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (m : ℕ) (C : Hidden α)
-    (Y N : Fin m → Op α) (checks : Finset (Fin m)),
-    C.valid → C.verifier Y N checks →
-    ∀ p : Fin m → ℝ, (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-      let e := (∑ i ∈ checks, p i) * chord C.q ^ 2
-      e ≤ (Real.pi/(2*C.q))^2 ∧
-      transfer (program Y p) (program N p) e ∧ transfer (program N p) (program Y p) e
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

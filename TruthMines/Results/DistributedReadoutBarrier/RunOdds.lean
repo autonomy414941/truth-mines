@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.Variations
 
 /-! Local fault mass bounds the optimized rejection cost of the clean trajectory. -/

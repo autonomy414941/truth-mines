@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Physical
 public import TruthMines.Results.DistributedReadoutBarrier.CrossProof
 public import TruthMines.Core.OperatorTheory.ManyBody.Kitaev.InterpolationVariational

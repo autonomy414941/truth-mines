@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.JointParityBarrier.Statement
 public import TruthMines.Results.JointParityBarrier.MomentProof
 public import TruthMines.Results.JointParityBarrier.Projections
 import Mathlib.Tactic.Linarith

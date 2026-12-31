@@ -20,8 +20,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 namespace Corner
 
 def angles (d : ℕ) (A B x θ φ ψ : ℝ) : Prop :=
@@ -54,28 +52,6 @@ def pair [DecidableEq α] (U G H : Op α) (e : ℝ) : Prop :=
   transfer G H e ∧ transfer H G e
 
 end Corner
-
-open Corner
-
-def Claim.corner : Prop :=
-  ∀ d : ℕ, ∀ A B x θ φ ψ : ℝ, angles d A B x θ φ ψ →
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (S : ℕ → ColSpace α),
-      Monotone S → ∃ U : Op α, ∀ C D X : Op α,
-        width C A → advances S d C → fixed S d D → bridge S d X →
-        (ψ = 0 ∨ bounded (X+Xᴴ) B) →
-        pair U (C+D+(X+Xᴴ)) (C+D-(X+Xᴴ)) (A*(1-Real.cos θ))
-
-def Claim.moment_corner : Prop :=
-  ∀ d : ℕ, ∀ A B x θ φ ψ : ℝ, angles d A B x θ φ ψ →
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (C X : Op α),
-      width C A → (∀ j < d, X * C^j * X = 0) →
-      (ψ = 0 ∨ bounded (X+Xᴴ) B) →
-      ∃ U : Op α, pair U (C+(X+Xᴴ)) (C-(X+Xᴴ)) (A*(1-Real.cos θ))
-
-def Claim.distant_sign : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ (α : Type) [Fintype α] [DecidableEq α] (C X : Op α) (w : ℝ),
-    0 ≤ w → width C (w/2) → (∀ j < d, X * C^j * X = 0) →
-      ∃ U : Op α, pair U (C+(X+Xᴴ)) (C-(X+Xᴴ)) (w * Band.gap d)
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

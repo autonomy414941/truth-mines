@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.LargeWeights
 public import TruthMines.Results.DistributedReadoutBarrier.Assembly
 public import TruthMines.Results.DistributedReadoutBarrier.ScaleWitness

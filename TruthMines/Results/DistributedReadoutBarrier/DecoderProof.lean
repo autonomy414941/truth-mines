@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.ReportBias
 public import TruthMines.Results.DistributedReadoutBarrier.Completeness
 public import TruthMines.Results.DistributedReadoutBarrier.Energy

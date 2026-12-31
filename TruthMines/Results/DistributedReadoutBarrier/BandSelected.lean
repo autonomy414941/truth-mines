@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.BandCenter
 public import TruthMines.Results.DistributedReadoutBarrier.BandPin
 public import TruthMines.Results.DistributedReadoutBarrier.TwistBridge

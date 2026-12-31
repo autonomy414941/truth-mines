@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.LayerBasis
 public import TruthMines.Results.DistributedReadoutBarrier.LayerMatrix
 public import TruthMines.Results.DistributedReadoutBarrier.LayerRMS

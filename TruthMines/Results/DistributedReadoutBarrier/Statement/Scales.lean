@@ -99,26 +99,5 @@ after matching the endpoint distribution to the vertex distribution. -/
 def EdgeRead.cost (Y : EdgeRead l) (v : Fin l → ℂ) : ℝ :=
   (energy Y.edge v + sector Y.reject v) / 3
 
-/-- The NO upper bound and the simultaneous tradeoff hold at every scale.
-If (d+1)τμ stays bounded and completeness energy tends to zero, NO energy
-tends to zero whatever the scaling of ρ, including per-label rescaling. -/
-def Claim.all_scales_barrier : Prop :=
-  ∀ n : ℕ, 0 < n → ∃ A : Instance n, A.sparse ∧
-    (∀ ψ : Input n → ℂ, vectorNormSq ψ / 16 ≤ energy (source A) ψ) ∧
-    (∀ s : Finset (Row n), 8192*s.card ≤ n →
-      ∃ x : Input n, ∀ r ∈ s, A.bit x r = 0) ∧
-    ∀ (b d c q : ℕ) (W : Network n b d c q), W.realizes A → W.noise = 0 →
-      vectorNormSq W.candidate = 1 ∧
-      ∀ (m : ℕ) (H : Fin m → Op (Space b d c q)) (w : Fin m → ℝ) (ρ τ : ℝ),
-        0 < ρ → 0 ≤ τ → (∀ i, 0 ≤ w i) → (∑ i, w i) = 1 →
-        (∀ i, W.scaleTest (H i) ρ τ) →
-        let e := energy (∑ i, (w i : ℂ) • H i) W.candidate
-        e ≤ 3 * (d+1 : ℝ) * τ * ρ^2 ∧
-        ∀ (μ : ℝ), 0 ≤ μ → μ ≤ 1/8 →
-          ∀ (l t : ℕ) (Y : Fin t → EdgeRead l) (p : Fin t → ℝ),
-            (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 → (∀ i, (Y i).valid ρ μ) →
-            ∀ v : Fin l → ℂ, vectorNormSq v = 1 →
-              e^2 ≤ 36 * (1 + 3 * (d+1 : ℝ) * τ * μ)^2 * ∑ i, p i * (Y i).cost v
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

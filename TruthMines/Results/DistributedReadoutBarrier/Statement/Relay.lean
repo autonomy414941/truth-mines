@@ -19,8 +19,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 namespace ParityCycle
 
 variable {n m : ℕ} [NeZero n]
@@ -50,20 +48,6 @@ def FaultSet.affected (F : FaultSet n m) (l D : ℕ) : Finset (Fin n) :=
   damaged l F.hosts (F.rows ∪ F.weak D) ∅
 
 end ParityCycle
-
-open ParityCycle
-
-def Claim.relay_faults : Prop :=
-  ∀ (n l m D : ℕ) [NeZero n], n = 2*l+1 → m < l → 0 < D → D ≤ m → m ≤ 16*D →
-    ∀ (F : FaultSet n m),
-      (∑ p, F.seats p) = 2*m*F.hosts.card ∧
-      (∀ i : Fin n, Function.Injective (relayHost (m := m) i) ∧
-        ∀ j : Fin m, relayHost i j ≠ i ∧ relayHost i j ≠ i + (l : Fin n)) ∧
-      ∀ (r x : Bits n) (z : Word n), (∑ i, r i) = 1 →
-        (∀ i ∉ F.affected l D, ∀ b, z (i,b) = reports l (paths l r) x (i,b)) →
-        D*n ≤ D*(rejects z + 2*F.hosts.card + F.rows.card) +
-          2*(F.links + 2*m*F.hosts.card) ∧
-        m*n ≤ m*(rejects z + 66*(F.hosts.card+F.rows.card)) + 32*F.links
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

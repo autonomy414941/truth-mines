@@ -21,8 +21,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 namespace Band
 
 def level (u h : ℝ) (i : ℕ) := u + i*h
@@ -53,23 +51,6 @@ def selected (d t : ℕ) (u : α → ℝ) (h : ℝ) (a b : α → ℝ) (x : α �
   (∑ j, chain d (u j) h (x j)) + 2 * penalty d a b x c / t
 
 end Band
-
-def Claim.selected_bands : Prop :=
-  ∀ d t : ℕ, 0 < d → 0 < t → ∀ (α : Type) [Fintype α] (u a b : α → ℝ) (h e r : ℝ),
-    Band.central d u h e → Band.paired a b r →
-    (∀ (x : α → ℕ → ℝ) (c : ℝ),
-      (Band.gap (d+t) - 2*e - r/t) * ∑ j, Band.size d (x j) ≤
-        Band.selected d t u h a b x c) ∧
-    (∃ x : α → ℕ → ℝ, 0 < ∑ j, Band.size d (x j) ∧
-      Band.selected d t u h a (-b) x 1 ≤
-        (2*e + 2*r/(t*((d:ℝ)+1))) * ∑ j, Band.size d (x j))
-
-def Claim.other_bands : Prop :=
-  ∀ d t : ℕ, 0 < d → 0 < t → ∀ (u h : ℝ), 0 ≤ h →
-    d*h ≤ 1/(t:ℝ) → 4*h ≤ (1/(t:ℝ))^2 → -((d:ℝ)*h) ≤ u → u ≤ 1 →
-    ∀ x : ℕ → ℝ,
-      min (Band.gap (d+t) - h/2) ((1/(t:ℝ))^3 / 2) * Band.size d x ≤
-        Band.chain d u h x + 2*Band.border d x / t
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

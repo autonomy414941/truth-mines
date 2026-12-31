@@ -73,33 +73,9 @@ def Meter.passive (M : Meter α β) (G : Op α) : Prop :=
 def Meter.relates (M : Meter α β) (G H : Op α) (cost : ℝ) : Prop :=
   0 ≤ cost ∧ (M.active G H cost ∨ (G = H ∧ M.passive G))
 
-/-- One unitary works for all tests and all report and Bell weights. -/
-def Claim.meter_change : Prop :=
-  ∀ (α β : Type) [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-    (M : Meter α β), M.valid →
-    ∃ (U : Op α) (f : β → ℂ), U.IsHermitian ∧ U * U = 1 ∧
-      U * M.P = M.P ∧ M.ports.fits f ∧ M.ports.ignores ∅ f ∧
-      (∀ y, U * M.B false y = M.B true y * Matrix.diagonal f) ∧
-      ∀ (G H : Op α) (δ : ℝ), M.relates G H δ →
-        ∀ v, |energy H (U *ᵥ v) - energy G v| ≤ δ * vectorNormSq v
-
 def meterStep {m : ℕ} (Y N : Fin m → Op α) (cost : Fin m → ℝ) : Prop :=
   ∃ (β : Type) (_ : Fintype β) (_ : DecidableEq β) (M : Meter α β),
     M.valid ∧ ∀ i, M.relates (Y i) (N i) (cost i)
-
-/-- A whole distributed program. For two-ended tests touching at most
-one port at each endpoint, take ε = 2√2π/d, regardless of the number of
-changes or the number of reports. -/
-def Claim.meter_spectrum : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (r m : ℕ) (H : ℕ → Fin m → Op α)
-    (cost : ℕ → Fin m → ℝ) (ε : ℝ),
-    (∀ j < r, meterStep (H j) (H (j+1)) (cost j)) →
-    (∀ i, ∑ j ∈ Finset.range r, cost j i ≤ ε) →
-    ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
-      (∀ i v, |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤ ε * vectorNormSq v) ∧
-      ∀ (p : Fin m → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-        ∀ v, |energy (program (H r) p) (U *ᵥ v) - energy (program (H 0) p) v| ≤
-          ε * vectorNormSq v
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

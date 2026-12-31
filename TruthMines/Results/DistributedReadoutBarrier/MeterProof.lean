@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.MeterKernel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.TradeAngles
 public import TruthMines.Results.DistributedReadoutBarrier.OptimalProof
 public import TruthMines.Results.DistributedReadoutBarrier.CornerProof

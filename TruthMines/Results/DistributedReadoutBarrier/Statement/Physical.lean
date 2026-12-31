@@ -54,25 +54,5 @@ def Tests.load [DecidableEq σ] (G : Tests α σ) (s : σ) : ℝ :=
 
 end Layer
 
-open Layer
-
-def Claim.mixed_witness : Prop :=
-  ∀ (α : Type) [Fintype α] [Nonempty α] (A B : Fin 2 → Op α)
-    (L : Fin 2 → Fin 2 → Op α) (a ε δ : ℝ),
-    (∀ b, (A b).IsHermitian) → (∀ c, (B c).IsHermitian) → witnesses A B a →
-    mixed A B L ε → 0 ≤ δ →
-    (∀ b c w, vectorNormSq ((A b * B c - B c * A b) *ᵥ w) ≤ δ^2 * vectorNormSq w) →
-    low L (a + ε + 2 * Real.sqrt (δ / Real.sqrt 2))
-
-def Claim.site_load : Prop :=
-  ∀ (α σ : Type) [Fintype α] [Nonempty α] [DecidableEq σ]
-    (G F : Fin 2 → Tests α σ) (L : Fin 2 → Fin 2 → Op α) (a ε η : ℝ) (k : ℕ),
-    0 ≤ η → (∀ b s, (G b).load s ≤ η) → (∀ c j, ((F c).sites j).card ≤ k) →
-    (∀ b c i j, Disjoint ((G b).sites i) ((F c).sites j) →
-      Commute ((G b).g i) ((F c).g j)) →
-    witnesses (fun b => (G b).half) (fun c => (F c).half) a →
-    mixed (fun b => (G b).half) (fun c => (F c).half) L ε →
-    low L (a + ε + Real.sqrt (k * η / (2 * Real.sqrt 2)))
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

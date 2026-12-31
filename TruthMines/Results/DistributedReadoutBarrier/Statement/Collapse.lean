@@ -63,31 +63,10 @@ def paired {m : ℕ} (C : Fin m → Contact α) (p : Fin m → ℝ) : Op α :=
 
 def Contact.accepts (D : Contact α) (x : α) : Prop := D.word x ∈ D.pass
 
-/-- Every physical energy is at least (1-ε)/2. One computational vector
-costs at most 1/2. The two bounds hold on every instance separately. -/
-def Claim.report_collapse : Prop :=
-  ∀ (α : Type) [Fintype α] (m : ℕ) (C : Fin m → Contact α) (p : Fin m → ℝ) (ε : ℝ),
-    0 < ε → (∀ i, (C i).valid ∧ (C i).small ε) →
-    (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 → (∃ x, ∀ i, (C i).accepts x) →
-    (∀ v, (1-ε)/2 * vectorNormSq v ≤ energy (paired C p) v) ∧
-      ∃ u, vectorNormSq u = 1 ∧ energy (paired C p) u ≤ 1/2
-
 /-- At least 2k binary reports per site. An OR check accepts one word
 and the output tilt favors all other words at least as much. -/
 def Contact.many (D : Contact α) (k : ℕ) : Prop :=
   2^(2*k) ≤ D.symbols ∧ ∃ y, D.pass = {y} ∧ ∀ z, ‖D.tilt y‖ ≤ ‖D.tilt z‖
-
-/-- Arbitrary two physical spaces, terms, filter weights and program
-sizes. No common choice of parameters on the two promise sides is needed. -/
-def Claim.or_collapse : Prop :=
-  ∀ (α β : Type) [Fintype α] [Fintype β] (m n k : ℕ)
-    (Y : Fin m → Contact α) (N : Fin n → Contact β) (p : Fin m → ℝ) (q : Fin n → ℝ),
-    (∀ i, (Y i).valid ∧ (Y i).many k) →
-    (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-    (∀ i, (N i).prop.IsHermitian ∧ (N i).prop * (N i).prop = (N i).prop) →
-    (∀ i, 0 ≤ q i) → (∑ i, q i) = 1 → (∃ x, ∀ i, (N i).accepts x) →
-    ∀ v, vectorNormSq v = 1 → ∃ u, vectorNormSq u = 1 ∧
-      energy (paired N q) u ≤ energy (paired Y p) v + 1 / (2:ℝ)^(k+1)
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

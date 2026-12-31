@@ -101,16 +101,5 @@ def ChangeRow.passive (R : ChangeRow α β) (L : Op α) : Prop :=
 def ChangeRow.relates (R : ChangeRow α β) (L M : Op α) (δ : ℝ) : Prop :=
   0 ≤ δ ∧ (R.parent L M δ ∨ (L = M ∧ R.passive L))
 
-/-- The explicit reflection approximately intertwines every term, even
-for programs that change the weights from term to term. -/
-def Claim.packet_gauge : Prop :=
-  ∀ (α β : Type) [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-    (R : ChangeRow α β), R.valid →
-    let U := R.unitary
-    U.IsHermitian ∧ U * U = 1 ∧ U * R.P = R.P ∧ U * R.Z = R.Z * U ∧
-    U * R.W false = R.W true * R.route none ∧
-    ∀ (L M : Op α) (δ : ℝ), R.relates L M δ → ∀ v,
-      |energy M (U *ᵥ v) - energy L v| ≤ δ * vectorNormSq v
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -60,15 +60,6 @@ def ShareCode.corrects (C : ShareCode p) (d : ℕ) : Prop :=
 def ShareCode.traceless (C : ShareCode p) (E : C.Legs) : Prop :=
   ∀ i, E i = 1 ∨ Matrix.trace (E i) = 0
 
-/-- All nonconstant low-weight product coefficients of either report
-projector vanish. At nonzero weights the two coefficients are negatives. -/
-def Claim.decoder_modes : Prop :=
-  ∀ (p d : ℕ) (C : ShareCode p), C.corrects d →
-    ∀ (A : Op (Fin C.held)) (E : C.Legs), C.traceless E →
-    ∀ b, ((C.whereActive E).card < d → C.response A E (!b) = C.response A E b) ∧
-      (0 < (C.whereActive E).card → C.response A E (!b) = - C.response A E b) ∧
-      (0 < (C.whereActive E).card → (C.whereActive E).card < d → C.response A E b = 0)
-
 structure CodedMeter (α β : Type) where
   ports : ℕ
   d : ℕ
@@ -117,20 +108,6 @@ structure CodedMeter.valid (M : CodedMeter α β) : Prop where
 def codedStep {m : ℕ} (Y N : Fin m → Op α) (cost : Fin m → ℝ) : Prop :=
   ∃ (β : Type) (_ : Fintype β) (_ : DecidableEq β) (M : CodedMeter α β),
     M.valid ∧ ∀ i, M.system.relates (Y i) (N i) (cost i)
-
-/-- A single change of basis compares every physical spectrum. The proof
-derives sign separation from the code, including arbitrary simultaneous
-reports with the same sender and arbitrary nonzero filter scales. -/
-def Claim.coded_returns : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (r m : ℕ) (H : ℕ → Fin m → Op α)
-    (cost : ℕ → Fin m → ℝ) (ε : ℝ),
-    (∀ j < r, codedStep (H j) (H (j+1)) (cost j)) →
-    (∀ i, ∑ j ∈ Finset.range r, cost j i ≤ ε) →
-    ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
-      (∀ i v, |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤ ε * vectorNormSq v) ∧
-      ∀ (p : Fin m → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-        ∀ v, |energy (program (H r) p) (U *ᵥ v) - energy (program (H 0) p) v| ≤
-          ε * vectorNormSq v
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

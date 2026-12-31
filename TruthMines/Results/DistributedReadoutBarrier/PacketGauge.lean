@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.PacketKernel
 public import TruthMines.Results.DistributedReadoutBarrier.ReflectionCompare
 import Mathlib.Tactic.Linarith

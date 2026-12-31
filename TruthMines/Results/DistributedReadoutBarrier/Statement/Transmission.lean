@@ -65,19 +65,5 @@ def signStep {m : ℕ} (Y N : Fin m → Op α) (k j : ℕ) (owner : Fin m → �
 def program {m : ℕ} (H : Fin m → Op α) (p : Fin m → ℝ) : Op α :=
   ∑ i, (p i : ℂ) • H i
 
-/-- A single physical unitary works for every state and every weighting
-simultaneously, with no growth of the error in the size of the graph.
-For any two fixed thresholds a < b, choose k so that 2^(-k) < b-a. -/
-def Claim.return_packets : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (r k m : ℕ)
-    (H : ℕ → Fin m → Op α) (owner : Fin m → ℕ),
-    (∀ j < r, signStep (H j) (H (j+1)) k j owner) →
-    ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
-      (∀ i v, |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤
-        (1/(2:ℝ)^k) * vectorNormSq v) ∧
-      ∀ (p : Fin m → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-        ∀ v, |energy (program (H r) p) (U *ᵥ v) - energy (program (H 0) p) v| ≤
-          (1/(2:ℝ)^k) * vectorNormSq v
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

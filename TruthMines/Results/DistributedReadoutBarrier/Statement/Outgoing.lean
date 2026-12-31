@@ -19,8 +19,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 variable {α β : Type} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
 
 /-- The free space includes spectators. The columns can also index a
@@ -50,12 +48,6 @@ def spectrumMatch {m : ℕ} (q : ℕ) (Y N : Fin m → Op α) (ends : Fin m → 
         |Real.sqrt (energy (program N p) (U *ᵥ v)) - Real.sqrt (energy (program Y p) v)| ≤
           Real.sqrt 2 * Real.pi / q)
 
-def Claim.outgoing_programs : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (q r m : ℕ) (H : ℕ → Fin m → Op α)
-    (ends : Fin m → Finset ℕ), 0 < q → (∀ i, (ends i).card ≤ 2) →
-    (∀ j < r, outgoing q j (H j) (H (j+1)) ends) →
-    spectrumMatch q (H 0) (H r) ends
-
 open ParityCycle
 
 /-- A row only has to send its protected signed bit. The remainder
@@ -66,22 +58,6 @@ def outgoingPaths {n m : ℕ} [NeZero n] (q : ℕ)
   ∀ (y z : Word n) (i : Fin n) (b : Bool),
     y (i,b) = 0 → z (i,b) = 1 → (∀ p, p ≠ (i,b) → y p = z p) →
     outgoing q i.val (F y) (F z) ends
-
-def Claim.relay_amplifier : Prop :=
-  ∀ (n l m D : ℕ) [NeZero n], n = 2*l+1 → m < l → 1 < D → D ≤ m → m ≤ 16*D →
-    (∀ (r x : Bits n), reports l (paths l r) x = paths l (residual r x)) ∧
-    (∃ u, vectorNormSq u = 1 ∧ energy (input (0 : Bits n)) u = 0 ∧
-      energy (input (oneSign n)) u = 1/(n:ℝ) ∧ energy (ideal l (0 : Bits n)) u = 0) ∧
-    (∀ v, 0 ≤ energy (input (0 : Bits n)) v ∧ 0 ≤ energy (ideal l (0 : Bits n)) v ∧
-      (1/(n:ℝ))*vectorNormSq v ≤ energy (input (oneSign n)) v ∧
-      energy (ideal l (oneSign n)) v = vectorNormSq v / 2) ∧
-    (∀ (F : FaultSet n m) (r x : Bits n) (z : Word n), (∑ i, r i) = 1 →
-      (∀ i ∉ F.affected l D, ∀ b, z (i,b) = reports l (paths l r) x (i,b)) →
-      m*n ≤ m*(rejects z + 66*(F.hosts.card+F.rows.card)) + 32*F.links) ∧
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (k : ℕ)
-      (F : Word n → Fin k → Op α) (ends : Fin k → Finset ℕ),
-      outgoingPaths (D-1) F ends →
-      spectrumMatch (D-1) (F (paths l (0 : Bits n))) (F (paths l (oneSign n))) ends
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

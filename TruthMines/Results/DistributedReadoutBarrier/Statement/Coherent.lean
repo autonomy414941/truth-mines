@@ -38,20 +38,5 @@ def weight (T : ι → κ → E →L[ℂ] E) (x : ι → E) (y : κ → E) (d : 
 
 end Layer
 
-open Layer
-
-def Claim.coherent : Prop :=
-  ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (ι κ : Type) [Fintype ι] [Fintype κ]
-    (T : ι → κ → E →L[ℂ] E) (x : ι → E) (y : κ → E) (m : ℝ),
-    Transition T x y m →
-    ∀ (A : ι → E →L[ℂ] E) (B : κ → E →L[ℂ] E) (β a : ℝ) (d : ι → κ → ℝ),
-      (∀ i v, (⟪v, A i v⟫_ℂ).im = 0) → (∀ j v, (⟪v, B j v⟫_ℂ).im = 0) →
-      (∀ i j, Commute (T i j) (B j)) →
-      (∀ i j v, β * ‖v‖^2 ≤ (⟪v, (A i + B j) v⟫_ℂ).re) →
-      (∀ i j, ‖A i * B j - B j * A i‖ ≤ d i j) →
-      0 ≤ a → weight T x y d ≤ 2 * a^2 * m →
-      (β - 2*a) * m ≤ total A x + total B y
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

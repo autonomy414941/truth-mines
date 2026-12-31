@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.ScaleWitness
 public import TruthMines.Results.DistributedReadoutBarrier.Completeness
 import Mathlib.Tactic.Positivity

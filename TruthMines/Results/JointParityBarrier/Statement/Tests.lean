@@ -42,13 +42,5 @@ def yesCost (H : Label n → Label n → E →L[ℂ] E)
     (P Q : Label n → E →L[ℂ] E) (u : E) : ℝ :=
   ∑ s, ∑ t, if bit s t = 1 then ray (H s t) (P s (Q t u)) else 0
 
-def Claim.joint : Prop :=
-  ∀ (n k : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (H : Label n → Label n → E →L[ℂ] E) (P Q : Label n → E →L[ℂ] E) (u : E)
-    (c a b q : ℝ), 0 ≤ c → 0 ≤ a → a ≤ b → b ≤ 1 → 0 < q →
-    presented H k c → sound H b → projectionPair H P Q → ‖u‖ = 1 →
-    q * ((2:ℝ)^n)^2 ≤ yesMass P Q u → yesCost H P Q u ≤ a * yesMass P Q u →
-    ∀ j : ℕ, q * (1 + 4^j * (b-a)) ≤ 1 + budget k c j / Real.sqrt (2^n)
-
 end
 end TruthMines.Results.JointParityBarrier

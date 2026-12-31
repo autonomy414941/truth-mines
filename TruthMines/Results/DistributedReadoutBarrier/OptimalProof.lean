@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.OptimalLower
 public import TruthMines.Results.DistributedReadoutBarrier.OptimalNormalize
 import Mathlib.Tactic.Linarith

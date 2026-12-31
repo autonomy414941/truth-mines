@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.FramePair
 public import TruthMines.Results.DistributedReadoutBarrier.SymmetricEnergy
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Quadratic

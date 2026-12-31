@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.DecoderErasure
 
 /-! Spectral collapse for filtered terminal Choi projectors. -/

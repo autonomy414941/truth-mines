@@ -54,21 +54,5 @@ def encoded (X : Wire n → E) (s t r : Label n) : E :=
 def normalized (H : Label n → Label n → E →L[ℂ] E) : Prop :=
   ∀ s t, star (H s t) = H s t ∧ ∀ v, 0 ≤ ray (H s t) v ∧ ray (H s t) v ≤ ‖v‖^2
 
-def Claim.source : Prop :=
-  ∀ (n : ℕ) (s t : Label n),
-    (∀ v : Wire n → ℂ, 0 ≤ sourceCost s t v ∧ sourceCost s t v ≤ sizeSq v) ∧
-    (bit s t = 1 → ∀ r, sizeSq (idealVector s t r) = 1 ∧
-      sourceCost s t (idealVector s t r) = 0) ∧
-    (bit s t = -1 → (∀ v, sourceGap * sizeSq v ≤ sourceCost s t v) ∧
-      ∃ v, 0 < sizeSq v ∧ sourceCost s t v = sourceGap * sizeSq v)
-
-def Claim.localization : Prop :=
-  ∀ (n k w j : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (H : Label n → Label n → E →L[ℂ] E) (X : Wire n → E) (c a b : ℝ),
-    0 ≤ c → c+2 ≤ 2^w → 0 ≤ a → a ≤ b → b ≤ 1 → normalized H → presented H k c →
-    basisEncoding X → totalCost H (encoded X) ≤ a * totalMass (encoded X) →
-    8 < 4^(j+1) * (b-a) → 2^(j+2) * (w+2+(j+1)*k) ≤ n →
-    ∃ (s t : Label n) (u : E), bit s t = -1 ∧ ‖u‖ = 1 ∧ ray (H s t) u < b
-
 end
 end TruthMines.Results.JointParityBarrier

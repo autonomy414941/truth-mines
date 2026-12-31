@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.SiteBound
 public import TruthMines.Results.DistributedReadoutBarrier.PhysicalProof
 import Mathlib.Tactic.Linarith

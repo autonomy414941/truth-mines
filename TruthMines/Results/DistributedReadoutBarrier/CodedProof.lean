@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.EncodedStep
 public import TruthMines.Results.DistributedReadoutBarrier.MeterGraph
 import Mathlib.Tactic.Linarith

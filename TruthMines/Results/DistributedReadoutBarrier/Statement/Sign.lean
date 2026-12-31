@@ -39,14 +39,5 @@ def SignedPorts.ignores (A : SignedPorts β) (F : Finset (Fin A.count))
 def SignedPorts.fits (A : SignedPorts β) (f : β → ℂ) : Prop :=
   (∀ x, ‖f x‖ = 1) ∧ (∀ x ∈ A.plus, f x = 1) ∧ (∀ x ∈ A.minus, f x = -1)
 
-/-- Exact interpolation of both signs with at most πt/d variation when
-t ports are excluded. There is a single phase before choosing the test. -/
-def Claim.port_phase : Prop :=
-  ∀ (β : Type) (A : SignedPorts β), A.valid →
-    ∃ f : β → ℂ, A.fits f ∧ A.ignores ∅ f ∧
-      ∀ F : Finset (Fin A.count), F.card < A.d →
-        ∃ g : β → ℂ, A.fits g ∧ A.ignores F g ∧
-          ∀ x, ‖f x - g x‖ ≤ Real.pi * F.card / A.d
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -99,19 +99,5 @@ def Network.portTest (W : Network n b d c q) (H : Op (Space b d c q)) (ε : ℝ)
     (∀ i, a i ≠ 0) ∧ W.grouped V.groups ρ B ∧ W.openPorts H V.groups a τ ∧
     W.portPrice V a B τ ≤ ε
 
-/-- The single physical candidate works simultaneously for ordinary and
-open-port tests, including arbitrary mixtures of the two. -/
-def Claim.open_port_barrier : Prop :=
-  ∀ n : ℕ, 0 < n → ∃ A : Instance n, A.sparse ∧
-    (∀ ψ : Input n → ℂ, vectorNormSq ψ / 16 ≤ energy (source A) ψ) ∧
-    (∀ s : Finset (Row n), 8192*s.card ≤ n →
-      ∃ x : Input n, ∀ r ∈ s, A.bit x r = 0) ∧
-    ∀ (b d c q : ℕ) (W : Network n b d c q), W.realizes A →
-      vectorNormSq W.candidate = 1 ∧
-      ∀ (m : ℕ) (H : Fin m → Op (Space b d c q)) (w ε : Fin m → ℝ),
-        (∀ i, 0 ≤ w i) → (∑ i, w i) = 1 →
-        (∀ i, W.test (H i) (ε i) ∨ W.portTest (H i) (ε i)) →
-        energy (∑ i, (w i : ℂ) • H i) W.candidate ≤ ∑ i, w i * ε i
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

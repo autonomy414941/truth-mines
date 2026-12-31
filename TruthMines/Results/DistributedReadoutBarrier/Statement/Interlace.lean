@@ -20,8 +20,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-
-
 abbrev ColSpace (β : Type) := Submodule ℂ (β → ℂ)
 
 structure Hidden (β : Type) where
@@ -49,14 +47,6 @@ def Hidden.solution (C : Hidden β) (F : Finset (Fin C.ports)) (U : Op β) : Pro
     ∀ A, C.access F A → A * U = U * A
 
 def chord (q : ℕ) : ℝ := ‖Complex.exp ((Real.pi / (2*q) : ℝ) * Complex.I) - 1‖
-
-def Claim.interlace : Prop :=
-  ∀ (β : Type) [Fintype β] [DecidableEq β] (C : Hidden β), C.valid →
-    chord C.q ≤ Real.pi / (2 * C.q) ∧
-    ∃ U : Op β, C.solution ∅ U ∧
-      ∀ F : Finset (Fin C.ports), F.card ≤ 1 → ∃ V : Op β,
-        C.solution F V ∧ ∀ x, vectorNormSq (U *ᵥ x - V *ᵥ x) ≤
-          chord C.q ^ 2 * vectorNormSq x
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -70,16 +70,5 @@ def Run.test (R : Run ι b d c q) (H : Op (Space b d c q)) (ε : ℝ) : Prop :=
 def Run.embed (R : Run ι b d c q) (u : ι × Data c → ℂ) : Space b d c q → ℂ :=
   fun p => if p.1 = 0 ∧ p.2.1 = 0 then ∑ i, u i * R.code i p.2.2 else 0
 
-/-- On a subspace of dimension |ι| 2^c the compression is scalar. Its
-value is small whenever the total local fault tails are sufficiently
-small relative to the visible noise and the readout filters. -/
-def Claim.noisy_subspace : Prop :=
-  ∀ (ι : Type) [Fintype ι] (b d c q : ℕ) (R : Run ι b d c q), R.valid →
-    (∀ u, vectorNormSq (R.embed u) = vectorNormSq u) ∧
-    ∀ (m : ℕ) (H : Fin m → Op (Space b d c q)) (w ε : Fin m → ℝ),
-      (∀ i, 0 ≤ w i) → (∑ i, w i) = 1 → (∀ i, R.test (H i) (ε i)) →
-      ∃ e : ℝ, 0 ≤ e ∧ e ≤ ∑ i, w i * (ε i / (1 + ε i)) ∧
-        ∀ u, energy (∑ i, (w i : ℂ) • H i) (R.embed u) = e * vectorNormSq u
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.WidthsProof
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

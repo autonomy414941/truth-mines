@@ -111,20 +111,5 @@ def ChoiTest.light (D : ChoiTest α) (ε : ℝ) : Prop :=
 def choiHamiltonian {m : ℕ} (D : Fin m → ChoiTest α) (p : Fin m → ℝ) : Op α :=
   ∑ i, ((p i / 2 : ℝ) : ℂ) • ((D i).parent + (D i).output)
 
-/-- Exact inverse sandwich, spectral support and physical energy bound.
-The final average is the half-and-half propagation and readout average. -/
-def Claim.choi_barrier : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α] (m : ℕ) (D : Fin m → ChoiTest α)
-    (p : Fin m → ℝ) (ε : ℝ), 0 < ε →
-    (∀ i, (D i).valid ∧ (D i).light ε) →
-    (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-    (∃ x, ∀ i, (D i).word x ∈ (D i).pass) →
-    (∀ i, (D i).raw.IsHermitian ∧ (D i).raw * (D i).raw = (D i).raw ∧
-      ((D i).pre * (D i).removeTilt)ᴴ * ((D i).pre * (D i).removeTilt) =
-        (D i).filteredᴴ * (1 - (D i).raw) * (D i).filtered ∧
-      (D i).parent.IsHermitian ∧ (D i).parent * (D i).parent = (D i).parent) ∧
-    (∀ v, (1-ε)/2 * vectorNormSq v ≤ energy (choiHamiltonian D p) v) ∧
-    ∃ u, vectorNormSq u = 1 ∧ energy (choiHamiltonian D p) u ≤ 1/2
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

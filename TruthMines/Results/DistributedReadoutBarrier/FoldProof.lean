@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.ClockProof
 public import TruthMines.Results.DistributedReadoutBarrier.ClockCost
 import Mathlib.Tactic.Linarith

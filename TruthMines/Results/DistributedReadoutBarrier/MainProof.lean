@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.Privacy
 public import TruthMines.Results.DistributedReadoutBarrier.Expansion
 public import TruthMines.Results.DistributedReadoutBarrier.SparseRows

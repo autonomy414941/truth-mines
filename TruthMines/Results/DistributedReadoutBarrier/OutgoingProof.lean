@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.OutgoingCode
 public import TruthMines.Results.DistributedReadoutBarrier.RootProof
 public import TruthMines.Results.DistributedReadoutBarrier.RelayProof

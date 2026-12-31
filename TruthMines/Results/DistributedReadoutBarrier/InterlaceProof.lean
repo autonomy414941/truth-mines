@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.FlagAccess
 public import TruthMines.Results.DistributedReadoutBarrier.FlagDifference
 import Mathlib.Tactic.Linarith

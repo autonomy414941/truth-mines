@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.MainProof
 public import TruthMines.Results.DistributedReadoutBarrier.PortJoint
 

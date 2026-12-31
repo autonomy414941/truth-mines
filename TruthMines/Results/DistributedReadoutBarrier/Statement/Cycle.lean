@@ -76,29 +76,5 @@ def localSigns {m : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
 end ParityCycle
 
-open ParityCycle
-
-/-- Input minima 0 and 1/n. The ideal powered NO check equals I/2 even
-on arbitrary entangled inputs. After compilation, one unitary matches
-all vectors on all terms. -/
-def Claim.cycle_barrier : Prop :=
-  ∀ (n d : ℕ) [NeZero n], 0 < d → n = 2*d+1 →
-    (∀ (r x : Bits n), reports d (paths d r) x = paths d (residual r x)) ∧
-    (∃ u, vectorNormSq u = 1 ∧ energy (input (0 : Bits n)) u = 0 ∧
-      energy (input (oneSign n)) u = 1/(n:ℝ) ∧ energy (ideal d (0 : Bits n)) u = 0) ∧
-    (∀ v, 0 ≤ energy (input (0 : Bits n)) v ∧ 0 ≤ energy (ideal d (0 : Bits n)) v ∧
-      (1/(n:ℝ))*vectorNormSq v ≤ energy (input (oneSign n)) v ∧
-      energy (ideal d (oneSign n)) v = vectorNormSq v / 2) ∧
-    robust n d ∧
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (k m : ℕ)
-      (F : Word n → Fin m → Op α) (owner : Fin m → ℕ),
-      localSigns F k owner →
-      ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
-        (∀ i v, |energy (F (paths d (oneSign n)) i) (U *ᵥ v) -
-          energy (F (paths d (0 : Bits n)) i) v| ≤ (1/(2:ℝ)^k) * vectorNormSq v) ∧
-        ∀ (p : Fin m → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
-          ∀ v, |energy (program (F (paths d (oneSign n))) p) (U *ᵥ v) -
-            energy (program (F (paths d (0 : Bits n))) p) v| ≤ (1/(2:ℝ)^k) * vectorNormSq v
-
 end
 end TruthMines.Results.DistributedReadoutBarrier

@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.DistributedReadoutBarrier.Statement
 public import TruthMines.Results.DistributedReadoutBarrier.ContactBound
 public import TruthMines.Results.DistributedReadoutBarrier.Rayleigh
 import Mathlib.Tactic.FieldSimp
