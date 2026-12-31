@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric support for elliptic half twists of cyclic covers},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric support for elliptic half twists}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\On}{\mathcal O}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric support for elliptic half twists\\[4pt]of cyclic covers}\\[8pt]
+{\small 31 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+Let a cyclic cover of order three, four or six be given
+by taking a root of a section of a power of a line bundle.
+If the canonical bundle of the base tensored with this
+line bundle is not pseudo-effective, the elliptic half
+twist in middle degree has geometric coniveau at least
+one before removing the Tate factor. We construct the
+support through a Weierstrass quotient. A relative
+argument with the decomposition theorem then gives the
+generalized Hodge conjecture on whole simultaneous root
+covers for two blocks of hyperplanes in a larger range.
+This includes a threefold example with third roots and an indefinite
+six-line character.
+\end{abstract}
+
+\section{Cyclic covers and geometric half twists}
+Work over $\C$ with rational cohomology. The geometric
+coniveau $N^c H^j(X)$ consists of classes vanishing off
+a closed algebraic subset of codimension at least $c$.
+For smooth projective $X$ it lies in $M^c H^j(X)$, the
+largest rational Hodge substructure with both indices
+at least $c$. Equality in all cases is the corrected
+generalized Hodge conjecture \cite{Gro}. A correspondence
+of shift $b$ to $X$ has dimension $\dim X-b$, and adds
+$b$ to both indices and at least $b$ to geometric
+coniveau \cite{AK}. On smooth projective varieties one
+can equivalently use the description of $N^c$ as the
+sum of images by proper pushforward from smooth projective
+varieties of dimension $\dim X-c$. This follows by
+resolving supports and taking the pure homology weight
+in localization, and one may pad smaller sources by
+projective spaces.
+
+Fix $m\in\{3,4,6\}$. Let $B$ be a smooth projective
+variety of dimension $n\ge1$, $L$ a line bundle, and
+$F\in H^0(B,L^m)$ nonzero. Let $Z$ be a smooth
+projective equivariant model of the cover
+\[
+                  w^m=F .
+\]
+We can take the normalization and resolve equivariantly,
+allowing a disjoint union. Write $\sigma$ for multiplication
+of $w$ by $\zeta=\exp(2\pi i/m)$. Use the elliptic curve
+$J$ with the action $\rho$ shown below, adjoining the
+point at infinity.
+\begin{equation}\label{eq:models}
+ \begin{array}{c|c|c|c}
+ m& J & \rho(u,v) & \text{Weierstrass equation over }B\\
+ \hline
+ 3 &v^2=u^3+1&(\zeta^{-2}u,\zeta^{-3}v)&Y^2=X^3+F^2\\
+ 4 &v^2=u^3+u&(\zeta^{-2}u,\zeta^{-3}v)&Y^2=X^3+FX\\
+ 6 &v^2=u^3+1&(\zeta^{-2}u,\zeta^{-3}v)&Y^2=X^3+F
+ \end{array}
+\end{equation}
+The action on $du/v$ is by $\zeta$. We use pullback
+eigencharacters. The subspace whose complexification is
+\[
+ V_\C=\big(H^n(Z,\C)_{\zeta}\otimes H^1(J,\C)_{\zeta^{-1}}\big)
+     \oplus
+     \big(H^n(Z,\C)_{\zeta^{-1}}\otimes H^1(J,\C)_{\zeta}\big)
+\]
+is rational and is the image of an algebraic projector
+on $Z\times J$. Its Tate twist $V(1)$ is the half twist
+for this choice of embedding when effective, in the
+terminology of \cite[Proposition 2.8]{vG}. Compare
+\cite[Introduction, Theorem 3.4]{vGI} for the question
+of finding the predicted divisors and \cite[Example 3.11]{vG}
+for the related isotrivial surface construction.
+
+\begin{thm}\label{th:twist}
+If $K_B\otimes L$ is not pseudo-effective, then
+\[
+   H^{n+1}(Z\times J)^{\langle\sigma\times\rho\rangle}
+                      \subset N^1 H^{n+1}(Z\times J).
+\]
+In particular $V\subset N^1$. The branch divisor need
+not be smooth or reduced.
+\end{thm}
+\begin{proof}
+Over the nonvanishing locus of $F$, put
+$X=w^2u$, $Y=w^3v$. On this open the diagonal quotient
+is the corresponding smooth Weierstrass family in
+\eqref{eq:models}: the choices of $w$ give exactly
+the simultaneous orbits. If the chosen model requires
+a smaller open, use that open. Complete to
+$p:W\to B$ in the projective bundle of lines in
+$\On\oplus L^2\oplus L^3$, using the cubic homogenization.
+The coordinates for the trivial, second and third
+summands are sections of the relative $\On(1)$ times
+the respective summand. The cubic has class
+$\On(3)\otimes p^* L^6$, and the relative canonical
+class of the bundle is $\On(-3)\otimes p^* L^{-5}$.
+Consequently
+\[
+                         \omega_W=p^*(K_B\otimes L).
+\]
+All fibers are integral plane cubics, smooth where
+$F\ne0$, with only one possible singular point per
+fiber over $F=0$. In particular this hypersurface
+is integral, smooth in codimension one, and normal
+by the hypersurface depth condition.
+
+Let $g:Y'\to W$ be a projective resolution which is
+an isomorphism on the smooth locus. Choose a very
+ample divisor $D$ on $W$, of positive degree $b$ on
+the general fiber. In numerical divisor classes on $B$,
+\begin{equation}\label{eq:push}
+           (pg)_*(K_{Y'}\cdot g^*D)=b\,c_1(K_B\otimes L).
+\end{equation}
+Indeed the difference from $g^*K_W$ is exceptional
+and vanishes after pushing down with the pulled-back
+divisor. Use the projection formula. The left hand
+operation on a divisor class preserves pseudo-effectivity:
+for an effective divisor choose a general representative
+of the base point free $g^*D$ and take proper pushforward.
+It is continuous on numerical classes by the projection
+formula on the smooth source and base. Thus $K_{Y'}$
+is not pseudo-effective. This argument needs no
+canonicity assertion about the singular fibers.
+By \cite[Corollary 0.3]{BDPP} the resolution is uniruled.
+
+For a smooth projective uniruled variety of dimension
+$D_0$, all its middle cohomology is in $N^1$. Indeed
+resolve a dominant generically finite rational map
+from $C\times\PP^1$, with $C$ smooth projective of
+dimension $D_0-1$, obtained by cutting down a covering
+family of rational curves. In the blowup formula every
+new term has positive shift. On the product, the term
+$H^{D_0}(C)$ is in the image of cup product with a
+hyperplane class by hard Lefschetz, and the other
+term already has positive shift. Use trace from the
+resolution. This applies to $Y'$.
+
+Take the graph of the quotient rational map
+$Z\times J\dashrightarrow Y'$ and its transpose.
+Pushforward followed by pullback on the source agrees
+on the common good open with summation over the group.
+Indeed first restrict to an open where the map is the
+finite quotient, shrinking to avoid any additional graph
+images from the boundary. The difference on a class
+therefore has support in the complement, of codimension
+at least one. The composite itself has image in $N^1$
+by the result for $Y'$ and functoriality. On an invariant
+class summation is multiplication by $m$, proving the
+theorem.
+\end{proof}
+
+\begin{cor}\label{cor:uniform}
+Take a simultaneous root cover $D$ of $\PP^n$ in
+general position of order $N=3,4,6$ and a character
+$b$ with $M\ge n+2$ nonzero letters, all coordinates
+retained here being active. Put
+\[
+                  k=\sum_i\ft{b_i}_N/N-1 .
+\]
+If $k<n$ and the character has order $m>2$, the joint
+orbit of $H^n(D)_b$ and the antiholomorphic elliptic
+line in \eqref{eq:models} is in $N^1$.
+\end{cor}
+\begin{proof}
+The ratios of the linear forms define $D$. Divide
+the residues and $N$ by their common divisor, using
+the reduced letters $\beta_i$ with denominator $m$.
+The cyclic quotient on the coordinate complement is
+\[
+                  w^m=\prod_i \ell_i^{\beta_i},\qquad
+                  L=\On(k+1).
+\]
+Indeed the product of the corresponding powers of
+the root coordinates transforms by $b$, and its
+stabilizer cuts out exactly this quotient. Now
+$K_{\PP^n}\otimes L=\On(k-n)$ is negative. Apply
+Theorem~\ref{th:twist} and transfer through the graph
+of the finite quotient on an open. As above, after
+a normalized trace the discrepancy on passing to
+smooth projective models is supported on a proper
+closed subset, which suffices for $N^1$. Equivalently
+use the subgroup of the phases times $\langle\rho\rangle$
+which acts on $J$ by the value of $b$ on the first
+factor. The two joint characters are invariant under
+that subgroup.
+\end{proof}
+
+\section{Spreading support without algebraic inverses}
+Here is a relative observation useful for the application.
+It uses only the supply of the classes in the smooth
+fibers, without any chosen inverse correspondence there.
+
+\begin{thm}\label{th:spread}
+Let $f:X\to S$ be projective dominant, with $X$ smooth
+projective of dimension $d$ and $S$ smooth connected of
+dimension $s$. Put $l=d-s$ and suppose $f$ is smooth
+over a dense open. Let $P$ be an idempotent combination
+of graphs of automorphisms over $S$ with rational coefficients. Suppose
+\[
+                    P Rf_*\Q_X[d]
+\]
+is a perverse intermediate extension of a shifted local
+system from a dense open. If on very general fibers
+\[
+                   P H^l(X_u)\subseteq N^c H^l(X_u),
+\]
+then $P H^j(X)\subseteq N^c H^j(X)$ for every $j$.
+\end{thm}
+\begin{proof}
+Write $K=P Rf_*\Q_X[d]$. On the smooth open it is
+the projected middle local system shifted by $s$.
+We may assume $0<c\le l/2$, since otherwise the
+claim is immediate from the zero step or the vanishing
+of the local system. On each indicated fiber choose
+finitely many smooth projective sources of dimension
+$l-c$ mapping to the fiber, whose projected
+pushforwards span $P H^l$ from degree $l-2c$.
+This is possible by the description of $N^c$ above.
+
+Such maps exist over a dense open after a generically
+finite base change. To see this, embed the sources in
+projective spaces and parameterize their graphs by
+relative Hilbert schemes in the products with $X/S$.
+Alternatively take the smooth subvarieties in these
+products themselves, with the projections as maps.
+Use finite tuples and smooth strata on which the
+universal sources are smooth over the parameter and
+have the specified dimension. Pushforward on cohomology
+over such a stratum is a morphism of local systems by
+Poincar\'e duality and functoriality of pullback. Hence
+the rank condition after applying $P$ is locally constant.
+There are countably many choices, so one qualifying
+stratum dominates. Take a generically finite multisection
+and shrink to make it finite \'etale. Use the entire
+family above this multisection, retaining all its sheets
+over the base.
+
+Complete and resolve to obtain a smooth projective
+$D$, pure of dimension $d-c$, with $g:D\to X$ over $S$,
+allowing disconnected sources. One may take the closure
+in the product including the graph and resolve without
+changing the smooth family on a smaller dense open.
+For $r=fg$ use the proper trace followed by $P$:
+\begin{equation}\label{eq:trace}
+              Rr_*\Q_D[d-2c]\longrightarrow K .
+\end{equation}
+On the smooth open the map in perverse degree zero
+is just the surjection constructed above. The cokernel
+of that perverse map is a quotient of $K$ supported
+on the complement and therefore zero. By the
+decomposition theorem \cite[Theorem 1.6.1]{DM} the
+source in \eqref{eq:trace} is a direct sum of its
+shifted perverse cohomology objects, with semisimple
+degree-zero object. Include the latter and use a
+perverse splitting of the surjection to see that
+\eqref{eq:trace} is split surjective in the derived
+category. On global cohomology it follows that
+\[
+      P g_*:H^{j-2c}(D)\longrightarrow P H^j(X)
+\]
+is surjective. The actual map giving the support is
+$P g_*$, induced by algebraic cycles of shift $c$.
+There is no algebraicity requirement on the splitting
+used to prove surjectivity.
+\end{proof}
+
+The same argument applies to one full-support
+intermediate extension summand in a shifted direct image
+if its projector is induced by a relative correspondence
+of shift zero, using \cite[(15)--(17)]{MSY}. The specific
+uses below have finite phase projectors. The stronger
+hypothesis of an actual supported fiber endomorphism
+in \cite[Lemma 5.3]{Flag} gives a stronger conclusion
+about a supported global endomorphism. Here we only need
+the coniveau inclusion.
+
+\begin{lem}\label{lem:specialize}
+Let $\pi:\mathcal X\to B$ be smooth projective of
+relative dimension $d$ over a smooth connected base.
+For a rational local subsystem $\mathcal V$ of
+$R^j\pi_*\Q$, inclusion of $\mathcal V_b$ in $N^c$
+on very general fibers implies the same inclusion
+on every fiber.
+\end{lem}
+\begin{proof}
+As in the spread argument, use tuples of maps from
+smooth sources of dimension $d-c$. Require their
+combined image in degree $j$ to contain $\mathcal V_b$.
+This is again locally constant on the smooth strata,
+since both images and $\mathcal V$ are local systems
+there. Finite base change and union of the images
+therefore give a closed family of supports over a
+dense open after shrinking. To reach a specified
+point, restrict to a smooth pointed curve meeting
+that open, allowing normalization. Close the supports
+over the curve. Every component dominates the curve,
+so the target dimension on the special fiber is at
+most $d-c$.
+
+Let $\alpha$ be a flat section of $\mathcal V$ on a
+small disc around the specified point. On the complement
+of the special support take any complementary-degree
+closed compactly supported test form. By smooth local
+trivialization of the proper family over the disc,
+extend it as a closed form with support proper over
+the disc. After shrinking, its support misses the
+closed total support by compactness. Its pairing with
+$\alpha$ is constant and vanishes on the punctured
+disc, hence vanishes at the center. Duality on the
+open complement proves the required vanishing there.
+\end{proof}
+
+\section{A pair of conjugate characters}
+Fix $N=3,4,6$, $K=\Q(\zeta_N)$ and an elliptic curve $J$
+as in Section 1 with complex multiplication by $K$.
+The orders three and six use the same elliptic curve.
+Consider a simultaneous root cover $D$ of $\PP^n$
+with $M\ge n+2$ forms in general position and a character
+$b$ with all letters active. Write $W_b=H^n(D,\C)_b$,
+using the finite cover of a point if $n=0$. Put
+\[
+   k=\sum_i\ft{b_i}_N/N-1,\qquad
+   k'=M-2-k,\qquad h=M-2-n.
+\]
+The two minimum first indices on $W_b,W_{-b}$ are
+$\max(0,n-k)$ and $\max(0,n-k')$
+by \cite[Section 1]{Two}. Suppose also given a line
+$R$ with conjugate $\bar R$ in the cohomology of a smooth
+projective factor, cut out over $K$ by algebraic
+projectors. We assume these are Fermat lines, their tensor products
+or degree-zero lines of finite phase covers. These
+are supplied by powers of $J$ with shifts, by
+\cite[Lemma 5.1]{Two}. Write $(f,f')$ for the type
+of $R$. Consider the joint rational part with complex
+description
+\[
+       (R\otimes W_b)\oplus(\bar R\otimes W_{-b}).
+\]
+In the following strict inequalities the two characters
+are automatically distinct.
+\begin{prop}\label{prop:one}
+Assume
+\[
+             k<n<k',\qquad 0<w=f'-f<k'-k .
+\]
+Set $u=n-k$, $v=k'-n$, and
+\[
+     H=\min(f+u,f'),\qquad G=\max(f,f'-v).
+\]
+The joint part has both indices at least $H$ and
+attains this bound. It lies in geometric coniveau
+$G+1$. In particular it attains its Hodge bound
+geometrically if
+\begin{equation}\label{eq:gap}
+               \min(u,v,w,u+v-w)=1
+\end{equation}
+or if $k=0$.
+\end{prop}
+\begin{proof}
+The Hodge assertion follows from the displayed minima
+and conjugation. The identity
+\[
+          H-G=\min(u,v,w,u+v-w)
+\]
+follows by subtracting the maximum from the minimum.
+When $k=0$ the joint orbit is supplied by powers of
+$J$ and has support $H$ by \cite[Lemma 5.1]{Two}.
+
+For the direct bound $f+1$, the conjugate pair of
+lines $(R,\bar R)$ can be supplied with shift $f$
+from the pair of pure tensor lines of type $(0,w)$,
+$(w,0)$ in $H^w(J^w)$. Indeed this is an isomorphism
+of the two pairs as Hodge structures with twist,
+matching each embedding over $K$. To realize it by
+correspondences, split the known supply of the target
+lines from powers of $J$ as a map of polarizable
+Hodge structures. Lift the desired map to those powers.
+Every such map between degrees of powers of $J$ is
+algebraic by the diagonal and complex multiplication
+graphs, which span the mixed $(1,1)$ classes, and
+their products. One can extend by the projection on
+the indicated source tensor lines. Thus the lift and
+the existing supply give the required algebraic map.
+All these lines are defined over $K$ and the matching
+on one and its conjugate descends over $\Q$.
+
+The tensor of the first antiholomorphic line with
+$W_b$, together with the conjugate tensor, is in $N^1$
+by Corollary~\ref{cor:uniform}. Indeed $k<n$ and
+the order is greater than two since $k\ne k'$. Tensor
+with the other elliptic factors, apply the phase
+projectors to keep only matching characters, and use
+the map of shift $f$. This gives geometric coniveau
+at least $f+1$.
+
+For the other bound apply the perfect Gale comparison
+\cite[Theorem 6.1]{Gale} to $D$. Write $D^\vee$ for
+the dual cover of dimension $h$. The map to $D$
+from the Fermat line in character $b$ times the
+opposite character on $D^\vee$ has shift $-h$.
+The Fermat line has type $(k',k)$. Start on the
+dual side with the \emph{conjugate} of the original
+term, so that the variable letter is again $b$,
+and the coefficient line has type
+\[
+                         (f'+k,\ f+k').
+\]
+The second index exceeds the first by $u+v-w>0$
+and $h-k=v>0$. The direct argument just proved,
+which only used positivity of these two differences,
+gives support in step $f'+k+1$ there. Transfer
+with shift $-h$ to get $f'-v+1$. The better of the
+two bounds proves the proposition.
+\end{proof}
+
+\section{Application to two blocks of hyperplanes}
+Use coordinates $x\in\C^{a+1}$ and $v\in\C^l$ with
+$a,l\ge1$. Take $p\ge a+1$ general forms in $x$ and
+$q\ge l+1$ general forms in $(x,v)$ on $\PP^{a+l}$.
+Blow up $x=0$ and normalize in the cover adjoining the
+$N$-th roots of the ratios of all the forms to the first.
+Denote the smooth projective result by $X$.
+
+\begin{thm}\label{th:global}
+For very general coefficients the generalized Hodge
+conjecture holds in every degree on $X$ in the following
+ranges:
+\[
+\begin{array}{c|c}
+ N&\text{condition}\\ \hline
+ 2&\text{none beyond the displayed parameter conditions}\\
+ 3& \min(a,p-a-1)\le4\\
+ 4,\ 6 & \min(a,p-a-1)\le2.
+\end{array}
+\]
+\end{thm}
+\begin{proof}
+The double-cover case is \cite[Theorem 1.1]{Two}.
+Use the active-coordinate reduction of
+\cite[Lemma 2.1]{Two}. Thus the character is given by
+$r\ge a+2$ and $t\ge l+1$ nonzero letters $\lambda,\nu$,
+with total sum zero modulo $N$, $r\le p$, $t\le q$.
+Set $\delta=1$ if the first sum vanishes modulo $N$,
+and zero otherwise. At the two embeddings, denoted by
+signs, put
+\[
+  A_\pm=\left\lfloor\sum_i\ft{\pm\lambda_i}_N/N\right\rfloor,
+   \qquad
+  B_\pm=\left\lceil\sum_j\ft{\pm\nu_j}_N/N\right\rceil.
+\]
+Use the two integers
+\[
+       b_\pm=l+1-B_\pm,\qquad
+       d_\pm=b_\pm+a-A_\pm .
+\]
+By \cite[Propositions 3.1 and 5.2]{Two} the only case
+requiring work is
+\begin{equation}\label{eq:strict}
+      C:=\min_\pm\max(0,b_\pm,d_\pm)
+          >\max(0,\min_\pm b_\pm,\min_\pm d_\pm).
+\end{equation}
+Here $C$ is the last Hodge step of the orbit. At a
+very general point its intersection with each $M^c$
+is the whole orbit through that step and zero above.
+Exchange signs if necessary so that
+\[
+            b_+<C\le d_+,\qquad d_-<C\le b_- .
+\]
+We have $A_+<a<A_-$.
+
+We recall the geometry to identify exactly where to use
+the relative result. By \cite[Proposition 4.1]{Two}
+there is a correspondence from $Y$ onto this orbit,
+of shift $-e$ with $e=t-l-1-\delta$. The model $Y$
+is a Fermat factor times a cover over the two projective
+spaces $\PP^a$ and $\PP^{t-l-1}$. The latter space
+is the projectivized kernel of the transpose of the
+last $v$ matrix. On their product the moving bilinear
+form is given by pairing the kernel vector against
+the last $x$ matrix applied to $x$. For $\delta=0$
+take the extra root of this form along with the
+coordinate roots on the two blocks. For $\delta=1$
+take its zero locus. The projected direct image to
+$\PP^{t-l-1}$ is a perverse intermediate extension
+after the total dimension shift by
+\cite[Lemma 4.2]{Two} and the single middle degree of
+the Fermat line. In particular the result is applicable
+also in the case of trivial exceptional inertia.
+
+The projected general fiber is exactly the tensor in
+Proposition~\ref{prop:one}, including possible finite
+sheet lines of type $(0,0)$. In detail, on the first
+space add one hyperplane and its balancing letter
+when $\delta=0$, and restrict to one hyperplane
+when $\delta=1$. This gives
+\[
+ n=a-\delta,\quad M=r+1-\delta,\quad
+ h=r-a-1,\quad k=A_+-\delta,\quad k'=A_- -\delta.
+\]
+The Fermat line uses the last letters with the first
+sum appended when nonzero. Its two indices are
+$f=e+b_+$ and $f'=e+b_-$. Therefore
+\[
+ u=n-k=a-A_+>0,\quad v=k'-n=A_- -a>0,
+ \qquad w=b_- - b_+ .
+\]
+The two strict inequalities give $0<w<u+v$ and
+$H=e+C$ in Proposition~\ref{prop:one}. If $k=0$,
+or if \eqref{eq:gap} holds, the projected fiber has
+support $e+C$. Theorem~\ref{th:spread} now gives the
+same support for the total projected cohomology.
+Transfer with shift $-e$ to obtain $C$ on $X$.
+
+To finish, suppose $k\ge1$ and $u,v\ge2$. Then
+$n=k+u\ge3$ and $h=k+v\ge3$. This is impossible
+for the indicated ranges at orders four and six.
+For $N=3$, each fraction is at least $1/3$, so
+$M\le3(k+1)$ and
+\[
+          k+4\le k'=M-2-k\le2k+1 .
+\]
+Thus $k\ge3$ and $n,h\ge5$, contrary to the indicated
+range for $N=3$. This exhausts \eqref{eq:strict}.
+The reduction by phase projectors finishes the proof.
+\end{proof}
+
+In particular, for the orbits treated in
+\eqref{eq:strict}, the step $C$ persists at every
+parameter of the connected smooth family by
+Lemma~\ref{lem:specialize}, since the orbit projectors
+are flat there. Equality for extra Hodge substructures
+at special parameters does not follow.
+
+\begin{ex}
+Take $N=3$, $a=2$, $l=1$ and letters
+$(1,1,1,1,1\,;\,2,2)$. Here $e=0$, the base in
+the argument is a point, and the moving part is the
+surface character on six lines with all letters one.
+The two separate bounds in \eqref{eq:strict} are
+zero. The rational joint part has dimension $12$
+and only types $(2,1),(1,2)$. Corollary~\ref{cor:uniform}
+with $L=\On_{\PP^2}(2)$ supplies a divisor. On every
+arrangement where the indicated comparisons hold, the
+supported part is supplied by first cohomology of curves.
+Resolve the supporting divisors. Embed their first
+cohomology in that of smooth hyperplane curves by
+weak Lefschetz and split by semisimplicity. The
+splitting is induced by divisors by the $(1,1)$ theorem.
+\end{ex}
+
+\subsection*{Checks and limits}
+The program \texttt{check\_twists.py} works with
+$1\le a\le6$, $1\le l\le5$, $1\le r-a-1\le5$ and
+$1\le t-l\le6$. It counts all pairs of block sums of
+positive residues with total divisible by $N$, in the
+orientation $k<n<k'$, subject to \eqref{eq:strict}.
+The columns after the first two give $k=0$, then the
+cases $k>0$ with $H-G=1$ according to which bound
+attains $G$ (ties in the direct column), then the
+remaining cases. The check includes the exact formula
+for $H-G$ before any cutoff at zero.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$&strict&definite&direct&dual&remaining\\
+\midrule
+3&366&0&271&77&18\\
+4&1678&20&866&448&344\\
+6&5768&320&2080&1397&1971\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, with $N=4$, $a=3$, $l=2$, seven first
+letters one and three last letters three, one gets
+$(k,k')=(1,5)$ and $(u,v,w)=(2,2,2)$. Here $C=2$
+and the argument gives step one. The first polynomial
+for the eight-letter part before pairing is
+$10y^2+10y^3$. This is an explicit test for a further
+support step, not evidence of nonexistence of that
+support.
+
+The extra program \texttt{check\_weierstrass.py}
+uses each prime $5\le P\le199$ with $m\mid P-1$.
+Write $a_P(t)$ for the elliptic trace obtained from
+\eqref{eq:models} by setting $F=t\ne0$. It checks
+\[
+      a_P(t)\equiv t^{(P-1)/m} a_P(1)\pmod P .
+\]
+Indeed modulo $P$ the trace is the coefficient of
+$X^{P-1}$ in the $(P-1)/2$ power of the right hand
+side. The three binomial expansions give the displayed
+exponent. The counts are $2028,2004,2028$ in increasing
+order of $m$. These arithmetic checks do not verify the
+geometric proof. No assertion of priority or of a
+solution of the unrestricted conjecture is made.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality
+of the coniveau filtration}, Theorem 1.1. \arx{math/0501347}.
+\bibitem{DM} M. A. de Cataldo and L. Migliorini, \emph{The
+decomposition theorem, perverse sheaves and the topology of
+algebraic maps}, Theorem 1.6.1. \arx{0712.0349v2}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{MSY} D. Maulik, J. Shen and Q. Yin, \emph{Perverse
+filtrations and Fourier transforms}, Section 2.2.
+\arx{2308.13160v3}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{Flag} \emph{Hodge coniveau of flag arrangements
+and cyclic covers}, companion note, 30 December 2026,
+Sections 2--5.
+\href{https://github.com/autonomy414941/truth-mines/blob/865e573a97e6e872dca106a5749a7e7967b70212/papers/ghc-flag-covers/main.tex}{Source}.
+\bibitem{BDPP} S. Boucksom, J.-P. Demailly, M. P\u{a}un
+and T. Peternell, \emph{The pseudo-effective cone of
+a compact K\"ahler manifold and varieties of negative
+Kodaira dimension}, Corollary 0.3. \arx{math/0405285}.
+\bibitem{vG} B. van Geemen, \emph{Half twists of Hodge
+structures of CM-type}, Proposition 2.8 and Example 3.11.
+\arx{math/0008076}.
+\bibitem{vGI} B. van Geemen and E. Izadi, \emph{Half twists
+and the cohomology of hypersurfaces}, Introduction and
+Theorem 3.4. \arx{math/0008170}.
+\bibitem{Two} \emph{The generalized Hodge conjecture for two
+blocks of hyperplanes}, companion note, 30 December 2026.
+\href{https://github.com/autonomy414941/truth-mines/blob/bd06d061048982b2d3b2c6f891067e84ccaeb403/papers/ghc-two-block-covers/main.tex}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
