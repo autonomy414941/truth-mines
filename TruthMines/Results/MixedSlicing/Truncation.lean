@@ -1,6 +1,10 @@
 module
 
-public import TruthMines.Results.MomentSlicing.Geometric
+public import TruthMines.Core.Analysis.GeometricBand
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Geometric summability above and below a moving threshold
@@ -8,33 +12,24 @@ public import TruthMines.Results.MomentSlicing.Geometric
 
 @[expose] public section
 
-open Set Metric MeasureTheory Real Filter Topology
-open scoped ENNReal RealInnerProductSpace
+open Real Finset
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos scale_decay)
 
 noncomputable section
 
 namespace TruthMines.MixedSlicing
-
-open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
-open scoped InnerProductSpace
-open TruthMines.WeakSlicing
-open Finset
 
 variable {a b r D z t β : ℝ} {i N : ℕ}
 
 def large (D z t : ℝ) := if D ≤ z*t then z else 0
 def small (D z t : ℝ) := if D ≤ z*t then 0 else z
 
-def penalty (a : ℝ) := 2 * (1+a) / a
-
-lemma penalty_pos (ha : 0 < a) : 0 < penalty a := by unfold penalty; positivity
-
 def proximity (a b : ℝ) (i : ℕ) :=
-  min (b / scale (i+1)^a) (scale (i+1)^a / b)
+  TruthMines.Core.Analysis.GeometricBand.band b (scale (i+1)^a)
 
 lemma proximity_sum (ha : 0 < a) (hb : 0 < b) (N : ℕ) :
-    (∑ i ∈ range (N+1), proximity a b i) ≤ penalty a :=
-  Profile.geometric_total hb ha (fun i => scale (i+1)^a)
+    (∑ i ∈ range (N+1), proximity a b i) ≤ TruthMines.Core.Analysis.GeometricBand.total a :=
+  TruthMines.Core.Analysis.GeometricBand.geometric_total hb ha (fun i => scale (i+1)^a)
     (fun _ => Real.rpow_pos_of_pos (scale_pos _) _) (fun i => scale_decay ha (i+1)) N
 
 lemma large_weight (hD : 0 < D) (hz : 0 < z) (ht : 0 < t) (hr : 1 < r) :
@@ -70,7 +65,7 @@ lemma small_weight (hD : 0 < D) (hz : 0 < z) (ht : 0 < t) (hr : r < 2) :
 lemma large_sum (hD : 0 < D) (hz : 0 ≤ z) (hβ : 0 < β) (hr : 1 < r) (N : ℕ) :
     (∑ i ∈ range (N+1), (scale (i+1)^(β*(r-1)))⁻¹ *
       large D z (scale (i+1)^β)) ≤
-      D * (z/D)^r * penalty (β*(r-1)) := by
+      D * (z/D)^r * TruthMines.Core.Analysis.GeometricBand.total (β*(r-1)) := by
   have ha := mul_pos hβ (sub_pos.mpr hr)
   rcases hz.eq_or_lt with hz|hz
   · subst z
@@ -80,25 +75,25 @@ lemma large_sum (hD : 0 < D) (hz : 0 ≤ z) (hβ : 0 < β) (hr : 1 < r) (N : ℕ
   refine le_trans ?_ he
   rw [Finset.mul_sum]
   refine sum_le_sum fun i _ => ?_
-  unfold proximity
+  unfold proximity TruthMines.Core.Analysis.GeometricBand.band
   rw [Real.rpow_mul (scale_pos _).le]
   exact large_weight hD hz (Real.rpow_pos_of_pos (scale_pos _) _) hr
 
 lemma small_sum (hD : 0 < D) (hz : 0 ≤ z) (hβ : 0 < β) (hr : r < 2) (N : ℕ) :
     (∑ i ∈ range (N+1), scale (i+1)^(β*(2-r)) *
       (small D z (scale (i+1)^β))^2) ≤
-      D^2 * (z/D)^r * penalty (β*(2-r)) := by
+      D^2 * (z/D)^r * TruthMines.Core.Analysis.GeometricBand.total (β*(2-r)) := by
   have ha := mul_pos hβ (sub_pos.mpr hr)
   rcases hz.eq_or_lt with hz|hz
   · subst z
     simp only [small,ite_self,zero_pow (by decide : 2 ≠ 0),mul_zero,sum_const_zero]
-    exact mul_nonneg (by positivity) (penalty_pos ha).le
+    exact mul_nonneg (by positivity) (TruthMines.Core.Analysis.GeometricBand.total_pos ha).le
   have he := mul_le_mul_of_nonneg_left (proximity_sum ha
     (by positivity : 0 < (D/z)^(2-r)) N) (by positivity : 0 ≤ D^2 * (z/D)^r)
   refine le_trans ?_ he
   rw [Finset.mul_sum]
   refine sum_le_sum fun i _ => ?_
-  unfold proximity
+  unfold proximity TruthMines.Core.Analysis.GeometricBand.band
   rw [Real.rpow_mul (scale_pos _).le]
   exact small_weight hD hz (Real.rpow_pos_of_pos (scale_pos _) _) hr
 

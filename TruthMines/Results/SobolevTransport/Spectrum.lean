@@ -9,6 +9,7 @@ public import TruthMines.Results.SobolevTransport.Stopping
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_nn band_unit)
 open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 

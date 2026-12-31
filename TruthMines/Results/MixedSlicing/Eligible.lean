@@ -9,6 +9,7 @@ public import TruthMines.Results.MixedSlicing.PowerCosts
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -59,12 +60,12 @@ lemma Eligible.times (h : Eligible μ ν K w B) (ha : 0 ≤ a) :
   simp only [mul_assoc,← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (h.sum J b Y hb hh ht) ha
 
-def angularFactor (d : ℕ) (r : ℝ) := penalty (tilt d r * (r-1)) +
-  √(penalty (tilt d r * (2-r))) * √(allowance d)
+def angularFactor (d : ℕ) (r : ℝ) := TruthMines.Core.Analysis.GeometricBand.total (tilt d r * (r-1)) +
+  √(TruthMines.Core.Analysis.GeometricBand.total (tilt d r * (2-r))) * √(allowance d)
 
 omit [NeZero d] in
 lemma factor_pos (hd : 2 < d) (hr : 1 < r) : 0 < angularFactor d r :=
-  add_pos_of_pos_of_nonneg (penalty_pos (mul_pos (tilt_pos hd hr) (sub_pos.mpr hr)))
+  add_pos_of_pos_of_nonneg (TruthMines.Core.Analysis.GeometricBand.total_pos (mul_pos (tilt_pos hd hr) (sub_pos.mpr hr)))
     (by positivity)
 
 lemma critical_rate (hr : 1 < r) (D b : ℝ) (i : ℕ) :

@@ -31,14 +31,14 @@ lemma tilt_lower (hd : 2 < d) (hr : 1 < r) (hs : r < 2) : 1/2 ≤ tilt d r := by
   exact (le_div_iff₀ (by linarith : 0 < r)).mpr (by linarith)
 
 lemma penalty_le {β : ℝ} (hb : 1/2 ≤ β) (ht : 0 < t) (hu : t ≤ 1) :
-    penalty (β*t) ≤ 6/t := by
+    TruthMines.Core.Analysis.GeometricBand.total (β*t) ≤ 6/t := by
   have : 0 < β := by linarith
-  rw [penalty,div_le_div_iff₀ (by positivity) ht,mul_assoc]
+  rw [TruthMines.Core.Analysis.GeometricBand.total,div_le_div_iff₀ (by positivity) ht,mul_assoc]
   nlinarith [mul_le_mul_of_nonneg_left hu this.le,
     mul_le_mul_of_nonneg_left (show 2*(1+β*t) ≤ 6*β by nlinarith) ht.le]
 
 lemma penalty_root {β : ℝ} (hb : 1/2 ≤ β) (ht : 0 < t) (hu : t ≤ 1) :
-    √(penalty (β*t)) ≤ 6/√t := by
+    √(TruthMines.Core.Analysis.GeometricBand.total (β*t)) ≤ 6/√t := by
   refine (Real.sqrt_le_sqrt (penalty_le hb ht hu)).trans ?_
   rw [Real.sqrt_div (by norm_num)]
   exact div_le_div_of_nonneg_right (Real.sqrt_le_iff.mpr (by norm_num)) (by positivity)

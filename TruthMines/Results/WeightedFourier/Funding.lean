@@ -10,6 +10,7 @@ public import TruthMines.Results.WeightedFourier.Price
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band_nn low scale_pos size size_le size_pos)
 open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 

@@ -9,6 +9,7 @@ public import TruthMines.Results.MixedSlicing.Distance
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -51,9 +52,9 @@ variable (hμ : First μ) (hν : First ν) (hD : 0 < D) (hβ : 0 < β) (hr : 1 <
 include hμ hν hD hβ hr hm
 
 lemma linear_sum (J : ℕ) :
-    (∑ i ∈ range (J+1), linearCharge μ ν D β r i) ≤ D * penalty (β*(r-1)) := by
+    (∑ i ∈ range (J+1), linearCharge μ ν D β r i) ≤ D * TruthMines.Core.Analysis.GeometricBand.total (β*(r-1)) := by
   obtain ⟨hi,ht⟩ := normalized hμ hν (by linarith : 0 < r) hD hm
-  have ha := penalty_pos (mul_pos hβ (sub_pos.mpr hr))
+  have ha := TruthMines.Core.Analysis.GeometricBand.total_pos (mul_pos hβ (sub_pos.mpr hr))
   unfold linearCharge
   simp_rw [← integral_const_mul]
   refine distribute hi ht (mul_nonneg hD.le ha.le)
@@ -61,9 +62,9 @@ lemma linear_sum (J : ℕ) :
   exact (large_sum hD (disc_nn hμ hν g) hβ hr J).trans_eq (by ring)
 
 lemma square_sum (hs : r < 2) (J : ℕ) :
-    (∑ i ∈ range (J+1), squareCharge μ ν D β r i ^ 2) ≤ D^2 * penalty (β*(2-r)) := by
+    (∑ i ∈ range (J+1), squareCharge μ ν D β r i ^ 2) ≤ D^2 * TruthMines.Core.Analysis.GeometricBand.total (β*(2-r)) := by
   obtain ⟨hi,ht⟩ := normalized hμ hν (by linarith : 0 < r) hD hm
-  have ha := penalty_pos (mul_pos hβ (sub_pos.mpr hs))
+  have ha := TruthMines.Core.Analysis.GeometricBand.total_pos (mul_pos hβ (sub_pos.mpr hs))
   have he (i : ℕ) : squareCharge μ ν D β r i ^ 2 =
       ∫ g, scale (i+1)^(β*(2-r)) * (lowerPart μ ν D β i g)^2 ∂orthHaar d := by
     rw [squareCharge,integral_const_mul]
