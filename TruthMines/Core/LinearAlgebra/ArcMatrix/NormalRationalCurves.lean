@@ -1,6 +1,11 @@
 module
 
 public import TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Normal rational curves and projective frame criteria
@@ -68,7 +73,7 @@ theorem liesOnNRC_projectFrom_iff_elimCoord {m k : ℕ} {v : Fin (m + 1) → Fin
 
 theorem liesOnNRC_projectFrom_transform_iff {m k : ℕ} {v : Fin (m + 1) → Fin (k + 1) → K}
     {P : Matrix (Fin (k + 1)) (Fin (k + 1)) K} {s : Fin (m + 1) → K}
-    (hP : P.det ≠ 0) (hs : ∀ i, s i ≠ 0) (hk : k ≤ m) (hv : IsArc v) (x₀ : Fin (m + 1)) :
+    (hP : P.det ≠ 0) (hs : ∀ i, s i ≠ 0) (hk : k ≤ m) (hv : ProjectiveArcs.IsArc v) (x₀ : Fin (m + 1)) :
     LiesOnNRC (projectFrom (fun i => s i • P.mulVec (v i)) x₀) ↔
       LiesOnNRC (projectFrom v x₀) := by
   have hv' := isArc_transform hP hs hv
@@ -211,7 +216,7 @@ def IsFramed {m k : ℕ} (hkm : k + 1 ≤ m) (v : Fin m → Fin k → K) : Prop 
 /-- Every `m`-arc (`m ≥ k + 1`) can be put into standard projective frame by `GL_k(K)` and
 nonzero point scalings. -/
 theorem exists_standard_frame {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin k → K}
-    (hv : IsArc v) :
+    (hv : ProjectiveArcs.IsArc v) :
     ∃ (P : Matrix (Fin k) (Fin k) K) (s : Fin m → K),
       P.det ≠ 0 ∧ (∀ i, s i ≠ 0) ∧
       IsFramed hkm (fun i => s i • P.mulVec (v i)) := by
@@ -224,7 +229,7 @@ theorem exists_standard_frame {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin
     rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
     exact inv_ne_zero hA
   let w : Fin m → Fin k → K := fun i => A⁻¹.mulVec (v i)
-  have hw_arc : IsArc w := by
+  have hw_arc : ProjectiveArcs.IsArc w := by
     have : w = fun i => (1 : K) • A⁻¹.mulVec (v i) := by funext i; simp [w]
     rw [this]
     exact isArc_transform hAinv (fun _ => one_ne_zero) hv
@@ -288,7 +293,7 @@ theorem exists_standard_frame {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin
 `r ≥ k + 1` has all coordinates nonzero and pairwise distinct, and distinct non-frame points are
 non-proportional. -/
 theorem framed_arc_coords_ne_zero {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin k → K}
-    (hv : IsArc v) (hfr : IsFramed hkm v) {r : Fin m} (hr : k + 1 ≤ r.val) (j : Fin k) :
+    (hv : ProjectiveArcs.IsArc v) (hfr : IsFramed hkm v) {r : Fin m} (hr : k + 1 ≤ r.val) (j : Fin k) :
     v r j ≠ 0 := by
   intro h0
   let idx : Fin k → Fin m := fun c => if c = j then r else ⟨c.val, by omega⟩
@@ -312,7 +317,7 @@ theorem framed_arc_coords_ne_zero {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m →
     rw [if_neg (Ne.symm hc)]
 
 theorem framed_arc_coords_injective {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m → Fin k → K}
-    (hv : IsArc v) (hfr : IsFramed hkm v) {r : Fin m} (hr : k + 1 ≤ r.val) :
+    (hv : ProjectiveArcs.IsArc v) (hfr : IsFramed hkm v) {r : Fin m} (hr : k + 1 ≤ r.val) :
     Function.Injective (v r) := by
   intro j₁ j₂ heq
   by_contra hne
@@ -357,7 +362,7 @@ theorem framed_arc_coords_injective {m k : ℕ} (hkm : k + 1 ≤ m) {v : Fin m �
       rw [if_neg (Ne.symm hc1), if_neg (Ne.symm hc2)]
 
 theorem framed_arc_not_proportional {m k : ℕ} (hk : 2 ≤ k) (hkm : k + 1 ≤ m)
-    {v : Fin m → Fin k → K} (hv : IsArc v) {r₁ r₂ : Fin m} (hr : r₁ ≠ r₂) (c : K) :
+    {v : Fin m → Fin k → K} (hv : ProjectiveArcs.IsArc v) {r₁ r₂ : Fin m} (hr : r₁ ≠ r₂) (c : K) :
     v r₁ ≠ c • v r₂ := by
   intro heq
   -- Build an injection idx : Fin k → Fin m with idx 0 = r₁ and idx 1 = r₂.
@@ -400,7 +405,7 @@ A framed `m`-arc `v` lies on an NRC if and only if for every `r` with `k + 1 ≤
 Cremona image `j ↦ (v r j)⁻¹` is an affine-linear combination `α + β * (v (k+1) j)⁻¹` of `1`
 and the Cremona image of point `k + 1`. -/
 theorem framed_liesOnNRC_iff_cremona_collinear {m k : ℕ} (hk : 2 ≤ k) (hkm : k + 2 ≤ m)
-    {v : Fin m → Fin k → K} (hv : IsArc v) (hfr : IsFramed (by omega) v) :
+    {v : Fin m → Fin k → K} (hv : ProjectiveArcs.IsArc v) (hfr : IsFramed (by omega) v) :
     LiesOnNRC v ↔
       ∀ r : Fin m, k + 1 ≤ r.val →
         ∃ α β : K, ∀ j : Fin k, (v r j)⁻¹ = α + β * (v ⟨k + 1, by omega⟩ j)⁻¹ := by
@@ -862,7 +867,7 @@ Over any field `K`, for any `k ≥ 4` and `m ≥ k + 2`, if an `m`-arc `v` in `P
 distinct points `x₁ ≠ x₂` whose projections `projectFrom v x₁` and `projectFrom v x₂` both lie on
 NRCs in `PG(k - 2, K)`, then `v` itself lies on an NRC in `PG(k - 1, K)`. -/
 theorem nrc_gluing_of_two_projections {m k : ℕ} (hk : 3 ≤ k) (hkm : k + 2 ≤ m)
-    {v : Fin (m + 1) → Fin (k + 1) → K} (hv : IsArc v)
+    {v : Fin (m + 1) → Fin (k + 1) → K} (hv : ProjectiveArcs.IsArc v)
     {x₁ x₂ : Fin (m + 1)} (hx : x₁ ≠ x₂)
     (h1 : LiesOnNRC (projectFrom v x₁)) (h2 : LiesOnNRC (projectFrom v x₂)) :
     LiesOnNRC v := by
@@ -877,7 +882,7 @@ theorem nrc_gluing_of_two_projections {m k : ℕ} (hk : 3 ≤ k) (hkm : k + 2 �
   let e2 : Fin (m + 1) ≃ Fin (m + 1) := Equiv.swap ⟨1, by omega⟩ x₂'
   let e : Fin (m + 1) ≃ Fin (m + 1) := e2.trans e1
   let v₀ : Fin (m + 1) → Fin (k + 1) → K := fun i => v (e i)
-  have hv₀ : IsArc v₀ := isArc_comp_equiv hv e
+  have hv₀ : ProjectiveArcs.IsArc v₀ := isArc_comp_equiv hv e
   have he0 : e 0 = x₁ := by
     have h01 : (0 : Fin (m + 1)) ≠ ⟨1, by omega⟩ := by intro h; simp [Fin.ext_iff] at h
     simp [e, e2, e1, Equiv.swap_apply_of_ne_of_ne h01 hx₂'0.symm]
@@ -911,7 +916,7 @@ theorem nrc_gluing_of_two_projections {m k : ℕ} (hk : 3 ≤ k) (hkm : k + 2 �
   -- Put v₀ into standard projective frame!
   obtain ⟨P, s, hP, hs, hfr⟩ := exists_standard_frame (by omega : (k + 1) + 1 ≤ m + 1) hv₀
   set v' : Fin (m + 1) → Fin (k + 1) → K := fun i => s i • P.mulVec (v₀ i)
-  have hv' : IsArc v' := isArc_transform hP hs hv₀
+  have hv' : ProjectiveArcs.IsArc v' := isArc_transform hP hs hv₀
   have hp0' : LiesOnNRC (projectFrom v' 0) :=
     (liesOnNRC_projectFrom_transform_iff hP hs (by omega) hv₀ 0).mpr hp0
   have hp1' : LiesOnNRC (projectFrom v' ⟨1, by omega⟩) :=
@@ -948,8 +953,8 @@ theorem nrc_gluing_of_two_projections {m k : ℕ} (hk : 3 ≤ k) (hkm : k + 2 �
       Fin.succAbove_ne (⟨1, by omega⟩ : Fin (k + 1)) j, mul_zero, sub_zero, w1]
   rw [hw0_eq] at hp0'
   rw [hw1_eq] at hp1'
-  have hw0_arc : IsArc w0 := by rw [← hw0_eq]; exact isArc_elimCoord hv' h0_coord
-  have hw1_arc : IsArc w1 := by rw [← hw1_eq]; exact isArc_elimCoord hv' h1_coord
+  have hw0_arc : ProjectiveArcs.IsArc w0 := by rw [← hw0_eq]; exact isArc_elimCoord hv' h0_coord
+  have hw1_arc : ProjectiveArcs.IsArc w1 := by rw [← hw1_eq]; exact isArc_elimCoord hv' h1_coord
   -- Both w0 and w1 are ALREADY in standard projective frame in PG(k - 1, K)!
   have hw0_fr : IsFramed (by omega : k + 1 ≤ m) w0 := by
     refine ⟨fun j => ?_, ?_⟩

@@ -475,82 +475,37 @@ noncomputable def deltaHom4 (u w : Fin 8 → K) (C : Finset (Fin 8)) : K :=
        u (C.orderEmbOfFin hC a) * w (C.orderEmbOfFin hC b))
   else 1
 
+/-- The ordered four-point product agrees with the native typed discriminant. -/
+private theorem deltaHom4_eq_discriminant (u w : Fin 8 → K) (C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4) :
+    deltaHom4 u w C.val = TruthMines.Core.LinearAlgebra.ArcMatrix.discriminant u w C := by
+  simp only [deltaHom4, C.property, ↓reduceDIte, TruthMines.Core.LinearAlgebra.ArcMatrix.discriminant,
+    Matrix.det_projVandermonde, Function.comp_apply]
+
 theorem deltaHom4_ne_zero {u w : Fin 8 → K}
     (hpd : ∀ i j : Fin 8, i ≠ j → u i * w j - u j * w i ≠ 0) (C : Finset (Fin 8)) :
     deltaHom4 u w C ≠ 0 := by
   by_cases hC : C.card = 4
-  · simp only [deltaHom4, dif_pos hC]
-    refine Finset.prod_ne_zero_iff.mpr fun a _ => Finset.prod_ne_zero_iff.mpr fun b hb => ?_
-    have hab : a ≠ b := ne_of_lt (Finset.mem_Ioi.mp hb)
-    exact hpd _ _ ((C.orderEmbOfFin hC).injective.ne hab.symm)
+  · let row : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 := ⟨C, hC⟩
+    change deltaHom4 u w row.val ≠ 0
+    rw [deltaHom4_eq_discriminant]
+    exact TruthMines.Core.LinearAlgebra.ArcMatrix.discriminant_ne_zero (fun {i j} hij => hpd j i hij.symm) row
   · simp [deltaHom4, hC]
 
 /-- Exact factorization of `detRow (homMomentVec 5) x C` (`|C| = 4`) as
 `deltaHom4 u w C * ∏ c ∈ C, (u c * w x - u x * w c)`. -/
 theorem detRow_homMomentVec5 {u w : Fin 8 → K}
-    (hpd : ∀ i j : Fin 8, i ≠ j → u i * w j - u j * w i ≠ 0)
+    (_hpd : ∀ i j : Fin 8, i ≠ j → u i * w j - u j * w i ≠ 0)
     (x : Fin 8) {C : Finset (Fin 8)} (hC : C.card = 4) :
     detRow (fun i => homMomentVec 5 (u i) (w i)) x C =
       deltaHom4 u w C * ∏ c ∈ C, (u c * w x - u x * w c) := by
-  by_cases hxC : x ∈ C
-  · rw [detRow_of_mem _ hxC]
-    have h0 : ∏ c ∈ C, (u c * w x - u x * w c) = 0 :=
-      Finset.prod_eq_zero hxC (by ring)
-    rw [h0, mul_zero]
-  · simp only [detRow, deltaHom4, hC, ↓reduceDIte]
-    let idx : Fin 5 → Fin 8 := Fin.cons x (fun j => C.orderEmbOfFin hC j)
-    have hidx : Function.Injective idx := by
-      intro a b hab
-      cases a using Fin.cases with
-      | zero =>
-        cases b using Fin.cases with
-        | zero => rfl
-        | succ j =>
-          simp only [idx, Fin.cons_zero, Fin.cons_succ] at hab
-          exact (hxC (hab ▸ Finset.orderEmbOfFin_mem C hC j)).elim
-      | succ j =>
-        cases b using Fin.cases with
-        | zero =>
-          simp only [idx, Fin.cons_zero, Fin.cons_succ] at hab
-          exact (hxC (hab.symm ▸ Finset.orderEmbOfFin_mem C hC j)).elim
-        | succ j' => exact congrArg Fin.succ ((C.orderEmbOfFin hC).injective hab)
-    have hmat :
-        Matrix.of (Fin.cons (homMomentVec 5 (u x) (w x))
-          (fun j : Fin 4 => homMomentVec 5 (u (C.orderEmbOfFin hC j)) (w (C.orderEmbOfFin hC j)))) =
-        Matrix.of (fun r : Fin 5 => homMomentVec 5 (u (idx r)) (w (idx r))) := by
-      ext r c; cases r using Fin.cases <;> rfl
-    rw [hmat, det_homMomentVec (fun r => u (idx r)) (fun r => w (idx r))
-      (fun a b hab => hpd _ _ (hidx.ne hab)), Fin.prod_univ_succ]
-    -- Split `a = 0` factor and `a = a'.succ` factor!
-    have h0 : ∏ b ∈ Finset.Ioi (0 : Fin 5),
-        (u (idx b) * w (idx 0) - u (idx 0) * w (idx b)) =
-        ∏ c ∈ C, (u c * w x - u x * w c) := by
-      have hIoi : Finset.Ioi (0 : Fin 5) = Finset.univ.map (Fin.succEmb 4) := by
-        ext t
-        simp only [Finset.mem_Ioi, Finset.mem_map, Finset.mem_univ, true_and, Fin.succEmb,
-          Function.Embedding.coeFn_mk]
-        constructor
-        · intro ht; obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (ne_of_gt ht); exact ⟨j, rfl⟩
-        · rintro ⟨j, rfl⟩; exact Fin.succ_pos j
-      rw [hIoi, Finset.prod_map]
-      simpa [idx] using prod_orderEmbOfFin hC (fun c => u c * w x - u x * w c)
-    have hsucc : ∏ a' : Fin 4, ∏ b ∈ Finset.Ioi a'.succ,
-        (u (idx b) * w (idx a'.succ) - u (idx a'.succ) * w (idx b)) =
-        ∏ a' : Fin 4, ∏ b' ∈ Finset.Ioi a',
-          (u (C.orderEmbOfFin hC b') * w (C.orderEmbOfFin hC a') -
-           u (C.orderEmbOfFin hC a') * w (C.orderEmbOfFin hC b')) := by
-      refine Finset.prod_congr rfl fun a' _ => ?_
-      have hIoi : Finset.Ioi a'.succ = (Finset.Ioi a').map (Fin.succEmb 4) := by
-        ext t
-        simp only [Finset.mem_Ioi, Finset.mem_map, Fin.succEmb, Function.Embedding.coeFn_mk]
-        constructor
-        · intro ht
-          obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (ne_of_gt (lt_of_le_of_lt (Fin.zero_le _) ht))
-          exact ⟨j, Fin.succ_lt_succ_iff.mp ht, rfl⟩
-        · rintro ⟨j, hj, rfl⟩; exact Fin.succ_lt_succ_iff.mpr hj
-      rw [hIoi, Finset.prod_map]
-      rfl
-    rw [h0, hsucc, mul_comm]
+  let row : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 := ⟨C, hC⟩
+  calc
+    detRow (fun i => homMomentVec 5 (u i) (w i)) x C =
+        TruthMines.Core.LinearAlgebra.ArcMatrix.minor (Matrix.of fun i => homMomentVec 5 (u i) (w i)) row x :=
+      detRow_eq_core_minor _ row x
+    _ = deltaHom4 u w C * ∏ c ∈ C, (u c * w x - u x * w c) := by
+      rw [homMomentMatrix_eq_rectVandermonde, TruthMines.Core.LinearAlgebra.ArcMatrix.minor_normalRationalCurve,
+        ← deltaHom4_eq_discriminant]
 
 /-- Degree-2 homogeneous elementary symmetric polynomial `e2Hom u w D` on `D : Finset (Fin 8)`:
 `∑_{A ⊆ D, |A| = 2} (∏_{a ∈ A} u a) * (∏_{b ∈ D \ A} w b)`. -/

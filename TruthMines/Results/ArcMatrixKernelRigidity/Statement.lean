@@ -8,8 +8,9 @@ public import TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 /-!
 # Statements for Arc Matrix Kernel Rigidity, H4*(5), and Projected-NRC Obstructions
 
-Defines the shared general arc, normal rational curve, Chowdhury left-kernel, Fan matching
-kernel, and degree-`e` form-relation vocabulary, together with the four headline claims:
+Uses the shared Core projective arc and normal rational curve vocabulary, and defines the
+Chowdhury left-kernel, Fan matching kernel, and degree-`e` form-relation vocabulary,
+together with the four headline claims:
 
 * `Claim.eightArcChowdhuryKernelRigidity`
 * `Claim.projectedNrcDefectStratificationThree_refuted`

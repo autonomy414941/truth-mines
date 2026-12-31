@@ -10,7 +10,7 @@ open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.Line
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
-open Finset Matrix TruthMines.ArcMatrixKernelRigidity
+open Finset Matrix
 
 variable {K : Type*} [Field K]
 

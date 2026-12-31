@@ -3,15 +3,10 @@ module
 public import TruthMines.Core.LinearAlgebra.ArcMatrix
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Field.Basic
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -30,7 +25,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 
-open Finset Matrix Polynomial
+open Finset Matrix
 
 section GeneralArcs
 
@@ -83,6 +78,14 @@ theorem isArc_iff_core_isArc {K : Type*} [Field K] {m k : ℕ}
   · rintro ⟨_, hv⟩ idx hidx
     exact hv ⟨idx, hidx⟩
 
+/-- The matrix of the homogeneous moment rows is the native rectangular projective
+Vandermonde matrix, with the same coordinate order. -/
+theorem homMomentMatrix_eq_rectVandermonde {K : Type*} [Field K] {m k : ℕ} (u w : Fin m → K) :
+    (Matrix.of fun r : Fin m => homMomentVec k (u r) (w r)) = Matrix.rectVandermonde u w k := by
+  ext r c
+  simp only [Matrix.of_apply, homMomentVec, Matrix.rectVandermonde_apply, Fin.val_rev]
+  rw [show k - ((c : ℕ) + 1) = k - 1 - (c : ℕ) by omega]
+
 /-- The existing homogeneous moment determinant in the native projective
 Vandermonde convention. The original projective-distinctness assumption is retained
 in this interface; the native determinant formula itself holds without it. -/
@@ -90,12 +93,8 @@ theorem det_homMomentVec {K : Type*} [Field K] {k : ℕ} (u w : Fin k → K)
     (_hpd : ∀ a b : Fin k, a ≠ b → u a * w b - u b * w a ≠ 0) :
     (Matrix.of fun r : Fin k => homMomentVec k (u r) (w r)).det =
       ∏ a : Fin k, ∏ b ∈ Finset.Ioi a, (u b * w a - u a * w b) := by
-  have hmat : (Matrix.of fun r : Fin k => homMomentVec k (u r) (w r)) =
-      Matrix.projVandermonde u w := by
-    ext r c
-    simp only [Matrix.of_apply, homMomentVec, Matrix.projVandermonde_apply, Fin.val_rev]
-    rw [show k - ((c : ℕ) + 1) = k - 1 - (c : ℕ) by omega]
-  rw [hmat, Matrix.det_projVandermonde]
+  rw [homMomentMatrix_eq_rectVandermonde]
+  exact Matrix.det_projVandermonde u w
 
 section GeneralArcs
 

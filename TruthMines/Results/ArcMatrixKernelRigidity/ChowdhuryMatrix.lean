@@ -11,7 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 
 /-!
 # Chowdhury's Arc Matrix `M_v^{↑e}`, Universal Double-Projection, and Zero-Extension
@@ -345,6 +345,15 @@ theorem det_cons_insertNth {n : ℕ} (u i : Fin (n + 2) → K) (rest : Fin n →
   linear_combination hstep
 
 end DeterminantAndOrderHelpers
+
+/-- `detRow` on any `(r + 1)`-element row agrees identically with `TruthMines.Core.LinearAlgebra.ArcMatrix.minor`. -/
+theorem detRow_eq_core_minor {K : Type*} [Field K] {m r : ℕ}
+    (v : Fin m → Fin (r + 2) → K) (C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row m (r + 1)) (u : Fin m) :
+    detRow v u C.val = TruthMines.Core.LinearAlgebra.ArcMatrix.minor (Matrix.of v) C u := by
+  simp only [detRow, C.property, ↓reduceDIte, TruthMines.Core.LinearAlgebra.ArcMatrix.minor]
+  congr 1
+  ext i j
+  cases i using Fin.cases <;> rfl
 
 section ChowdhuryDefinitions
 
