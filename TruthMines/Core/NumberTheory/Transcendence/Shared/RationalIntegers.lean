@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Normed.Group.Rat
 public import Mathlib.Analysis.Normed.Group.Int
 public import Mathlib.Data.Fintype.Order
+public import Mathlib.Algebra.Ring.Subring.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
