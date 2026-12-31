@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonAffineChart
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
+import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
 
 /-!
 # Step 1C-1: Near-horizon vacuum Ricci evaluation, NHEK identification and transverse jet induction
@@ -47,13 +47,13 @@ def IsAxialFlatUpTo (V : Set Vec4) (m : ℕ) (f : Vec4 → ℝ) : Prop :=
   IsHorFlatUpTo V m (pderiv4 3 f)
 
 /-- The original transverse-order predicate is retained verbatim. -/
-lemma isHorFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
+private lemma isHorFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
     IsHorFlatUpTo V m f ↔ Coordinate.IsTransverseFlatUpTo (1 : Fin 4) V m f := by
   simp only [IsHorFlatUpTo, Coordinate.IsTransverseFlatUpTo, iterPderiv4_eq_core]
   rfl
 
 /-- Axial flatness uses the same generator calculus on both actual directions. -/
-lemma isAxialFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
+private lemma isAxialFlatUpTo_iff_core {V : Set Vec4} {m : ℕ} {f : Vec4 → ℝ} :
     IsAxialFlatUpTo V m f ↔
       Coordinate.IsGeneratorFlatUpTo (1 : Fin 4) 0 V m f ∧
       Coordinate.IsGeneratorFlatUpTo (1 : Fin 4) 3 V m f := by
@@ -86,32 +86,19 @@ lemma IsHorFlatUpTo.congr_on {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     IsHorFlatUpTo V m f₂ :=
   isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.congr_on hOpen (isHorFlatUpTo_iff_core.mp hf₁) heq)
 
-private lemma IsHorFlatUpTo.neg {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m f) :
-    IsHorFlatUpTo V m (fun w => -f w) :=
-  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.neg hOpen (isHorFlatUpTo_iff_core.mp hf))
-
-private lemma IsHorFlatUpTo.const_mul {V : Set Vec4} (hOpen : IsOpen V) (c : ℝ) {m : ℕ}
-    {f : Vec4 → ℝ} (hf : IsHorFlatUpTo V m f) :
-    IsHorFlatUpTo V m (fun w => c * f w) :=
-  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.const_mul hOpen c (isHorFlatUpTo_iff_core.mp hf))
-
 lemma IsHorFlatUpTo.sum {ι : Type*} (s : Finset ι) {V : Set Vec4} (hOpen : IsOpen V)
     {m : ℕ} {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ s, IsHorFlatUpTo V m (f i)) :
     IsHorFlatUpTo V m (fun w => ∑ i ∈ s, f i w) :=
   isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.sum s hOpen (fun i hi => isHorFlatUpTo_iff_core.mp (hf i hi)))
 
-/-- Ideal property of `IsHorFlatUpTo`: multiplying an `m`-flat function by ANY smooth function
-preserves `IsHorFlatUpTo V m`. -/
-private lemma IsHorFlatUpTo.mul_smooth_right {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : Vec4 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V) :
-    IsHorFlatUpTo V m (fun w => f₁ w * f₂ w) :=
-  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.mul_smooth_right hOpen (isHorFlatUpTo_iff_core.mp h₁) h₂)
-
 lemma IsHorFlatUpTo.mul_smooth_left {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec4 → ℝ} (h₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (h₂ : IsHorFlatUpTo V m f₂) :
     IsHorFlatUpTo V m (fun w => f₁ w * f₂ w) :=
   isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.mul_smooth_left hOpen h₁ (isHorFlatUpTo_iff_core.mp h₂))
+
+/-! The native axial predicate combines two actual generator directions.
+These operations assemble both shared generator estimates for the existing
+jet induction; the individual transverse estimates are used directly. -/
 
 private lemma IsAxialFlatUpTo.mono_nat {V : Set Vec4} {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂)
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m₂ f) :
@@ -184,8 +171,10 @@ private lemma IsAxialFlatUpTo.inv {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
       (pderiv4 d (fun w => (h w)⁻¹)) V :=
     fun d _ hw => (pderiv4_inv_of_contDiffOn hOpen hh.1 hne hw d).symm
   exact ⟨hinv_sm,
-    ((hh.2.1.mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 0),
-    ((hh.2.2.mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 3)⟩
+    isHorFlatUpTo_iff_core.mpr
+      ((((isHorFlatUpTo_iff_core.mp hh.2.1).mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 0)),
+    isHorFlatUpTo_iff_core.mpr
+      ((((isHorFlatUpTo_iff_core.mp hh.2.2).mul_smooth_right hOpen hsq_sm).neg hOpen).congr_on hOpen (hp 3))⟩
 
 private lemma IsAxialFlatUpTo.pderiv_tangential {V : Set Vec4} (hOpen : IsOpen V) {m : ℕ}
     {D : Fin 4} (hD : D ≠ 1) {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V m f) :
@@ -198,8 +187,8 @@ private lemma IsAxialFlatUpTo.pderiv_one {V : Set Vec4} (hOpen : IsOpen V) {m : 
     {f : Vec4 → ℝ} (hf : IsAxialFlatUpTo V (m + 1) f) :
     IsAxialFlatUpTo V m (pderiv4 1 f) :=
   isAxialFlatUpTo_iff_core.mpr
-    ⟨Coordinate.IsGeneratorFlatUpTo.pderiv_one hOpen (isAxialFlatUpTo_iff_core.mp hf).1,
-      Coordinate.IsGeneratorFlatUpTo.pderiv_one hOpen (isAxialFlatUpTo_iff_core.mp hf).2⟩
+    ⟨Coordinate.IsGeneratorFlatUpTo.pderiv_normal hOpen (isAxialFlatUpTo_iff_core.mp hf).1,
+      Coordinate.IsGeneratorFlatUpTo.pderiv_normal hOpen (isAxialFlatUpTo_iff_core.mp hf).2⟩
 
 /-- Order-+1 upgrade for `f₁ * f₂`: if `f₁` is `IsAxialFlatUpTo V (m + 1)` and vanishes on
 `{z ∈ V | z 1 = 0}`, and `f₂` is `IsAxialFlatUpTo V m`, then `f₁ * f₂` is
@@ -211,8 +200,8 @@ private lemma IsAxialFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set Vec4} (hOpe
     (h₂ : IsAxialFlatUpTo V m f₂) :
     IsAxialFlatUpTo V (m + 1) (fun w => f₁ w * f₂ w) :=
   isAxialFlatUpTo_iff_core.mpr
-    ⟨Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hor hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).1,
-      Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hor hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).2⟩
+    ⟨Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane hOpen (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).1,
+      Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane hOpen (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor (isAxialFlatUpTo_iff_core.mp h₂).2⟩
 
 /-- Order-+2 upgrade for `f₁ * pderiv4 1 (pderiv4 1 g₂)` (`m ≥ 1`): if `f₁` is
 `IsAxialFlatUpTo V m` and vanishes to second order on `{z ∈ V | z 1 = 0}` (`f₁ = 0` and
@@ -226,8 +215,8 @@ private lemma IsAxialFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set Vec4}
     (hg₂ : IsAxialFlatUpTo V m g₂) :
     IsAxialFlatUpTo V m (fun w => f₁ w * pderiv4 1 (pderiv4 1 g₂) w) :=
   isAxialFlatUpTo_iff_core.mpr
-    ⟨Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).1,
-      Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).2⟩
+    ⟨Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).1 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).1,
+      Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane hOpen hm (isAxialFlatUpTo_iff_core.mp h₁).2 h₁_hor0 h₁_hor1 (isAxialFlatUpTo_iff_core.mp hg₂).2⟩
 
 /-- For any smooth `helixShift4`-invariant function `f` on `V_box = affineGncBox4 r_aff0`,
 vanishing of `pderiv4 3 (iterPderiv4 (List.replicate k 1) f)` at `{z ∈ V_box | z 1 = 0}` for all
@@ -255,7 +244,8 @@ private lemma isAxialFlatUpTo_of_helix_and_pderiv4_three {r_aff0 Ω_rot : ℝ}
     have h1 := pderiv4_zero_eq_neg_mul_pderiv4_three_of_helixShift4
       hf hhelix (hV_sub hw)
     linarith
-  exact ⟨hf_V, (hp3_flat.const_mul hOpen_V (-Ω_rot)).congr_on hOpen_V hp0_eq, hp3_flat⟩
+  exact ⟨hf_V, isHorFlatUpTo_iff_core.mpr
+    (((isHorFlatUpTo_iff_core.mp hp3_flat).const_mul hOpen_V (-Ω_rot)).congr_on hOpen_V hp0_eq), hp3_flat⟩
 
 /-- Regular open neighborhood `V_reg ⊆ affineGncBox4 r_aff0` around `{z ∈ affineGncBox4 r_aff0 | z 1 = 0}`
 on which the angular `2 × 2` block determinant `G_{22} G_{33} - G_{23}²` and Jacobian determinant

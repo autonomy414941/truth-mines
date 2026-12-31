@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.MixedTensorPullback4
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePartialJets
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Step 4D: Universal Boosted Collar Curvature, Connection, and Null-Generator Bounds

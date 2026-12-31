@@ -4,7 +4,8 @@ module
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetsAndCalibration
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.DiophantineSubsequence
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
+import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # All-order horizon jets in the given affine chart
@@ -34,7 +35,7 @@ namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
 /-- Exact compatibility of the retained published word-derivative definition
 with the shared coordinate jet. -/
-lemma iterPderiv5_eq_core (L : List (Fin 5)) (f : Vec5 → ℝ) :
+private lemma iterPderiv5_eq_core (L : List (Fin 5)) (f : Vec5 → ℝ) :
     iterPderiv5 L f = Coordinate.iterPartialAlong basisVec5 L f := by
   induction L with
   | nil => rfl
@@ -137,13 +138,13 @@ def IsUFlatUpTo (V : Set Vec5) (m : ℕ) (f : Vec5 → ℝ) : Prop :=
   IsHorFlatUpTo V m (pderiv5 0 f)
 
 /-- The original transverse-order predicate is retained verbatim. -/
-lemma isHorFlatUpTo_iff_core {V : Set Vec5} {m : ℕ} {f : Vec5 → ℝ} :
+private lemma isHorFlatUpTo_iff_core {V : Set Vec5} {m : ℕ} {f : Vec5 → ℝ} :
     IsHorFlatUpTo V m f ↔ Coordinate.IsTransverseFlatUpTo (1 : Fin 5) V m f := by
   simp only [IsHorFlatUpTo, Coordinate.IsTransverseFlatUpTo, iterPderiv5_eq_core]
   rfl
 
 /-- The old generator-flat predicate is the actual generator-zero specialization. -/
-lemma isUFlatUpTo_iff_core {V : Set Vec5} {m : ℕ} {f : Vec5 → ℝ} :
+private lemma isUFlatUpTo_iff_core {V : Set Vec5} {m : ℕ} {f : Vec5 → ℝ} :
     IsUFlatUpTo V m f ↔ Coordinate.IsGeneratorFlatUpTo (1 : Fin 5) 0 V m f := by
   simp only [IsUFlatUpTo, Coordinate.IsGeneratorFlatUpTo, isHorFlatUpTo_iff_core]
   rfl
@@ -200,7 +201,7 @@ lemma IsHorFlatUpTo.pderiv_tangential {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ
 lemma IsHorFlatUpTo.pderiv_one {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
     {f : Vec5 → ℝ} (hf : IsHorFlatUpTo V (m + 1) f) :
     IsHorFlatUpTo V m (pderiv5 1 f) :=
-  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.pderiv_one hOpen (isHorFlatUpTo_iff_core.mp hf))
+  isHorFlatUpTo_iff_core.mpr (Coordinate.IsTransverseFlatUpTo.pderiv_normal hOpen (isHorFlatUpTo_iff_core.mp hf))
 
 lemma IsHorFlatUpTo.mul_smooth_right {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
     {f₁ f₂ : Vec5 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V) :
@@ -269,7 +270,7 @@ lemma IsUFlatUpTo.pderiv_tangential {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
 lemma IsUFlatUpTo.pderiv_one {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
     {f : Vec5 → ℝ} (hf : IsUFlatUpTo V (m + 1) f) :
     IsUFlatUpTo V m (pderiv5 1 f) :=
-  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.pderiv_one hOpen (isUFlatUpTo_iff_core.mp hf))
+  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.pderiv_normal hOpen (isUFlatUpTo_iff_core.mp hf))
 
 lemma IsUFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set Vec5} (hOpen : IsOpen V)
     {m : ℕ} {f₁ f₂ : Vec5 → ℝ}
@@ -277,7 +278,7 @@ lemma IsUFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set Vec5} (hOpen : IsOpen V
     (h₁_hor : ∀ z ∈ V, z 1 = 0 → f₁ z = 0)
     (h₂ : IsUFlatUpTo V m f₂) :
     IsUFlatUpTo V (m + 1) (fun w => f₁ w * f₂ w) :=
-  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hor hOpen (isUFlatUpTo_iff_core.mp h₁) h₁_hor (isUFlatUpTo_iff_core.mp h₂))
+  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane hOpen (isUFlatUpTo_iff_core.mp h₁) h₁_hor (isUFlatUpTo_iff_core.mp h₂))
 
 lemma IsUFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set Vec5} (hOpen : IsOpen V)
     {m : ℕ} (hm : 1 ≤ m) {f₁ g₂ : Vec5 → ℝ}
@@ -286,7 +287,7 @@ lemma IsUFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set Vec5} (hOpen : Is
     (h₁_hor1 : ∀ z ∈ V, z 1 = 0 → pderiv5 1 f₁ z = 0)
     (hg₂ : IsUFlatUpTo V m g₂) :
     IsUFlatUpTo V m (fun w => f₁ w * pderiv5 1 (pderiv5 1 g₂) w) :=
-  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor hOpen hm (isUFlatUpTo_iff_core.mp h₁) h₁_hor0 h₁_hor1 (isUFlatUpTo_iff_core.mp hg₂))
+  isUFlatUpTo_iff_core.mpr (Coordinate.IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane hOpen hm (isUFlatUpTo_iff_core.mp h₁) h₁_hor0 h₁_hor1 (isUFlatUpTo_iff_core.mp hg₂))
 
 /-- **Cramer-Free Matrix-Inverse `IsUFlatUpTo` Transfer**:
 Differentiating `M(w) * (M(w))⁻¹ = 1` along `pderiv5 0` gives

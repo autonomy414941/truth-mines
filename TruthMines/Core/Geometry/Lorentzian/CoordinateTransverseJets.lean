@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePartialJets
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
@@ -91,37 +92,25 @@ lemma partial_tangential_zero {V : Set E} (hV : IsOpen V)
   exact hd.unique ((hasDerivAt_const (0 : ℝ) c).congr_of_eventuallyEq hev)
 
 omit [Fintype ι] in
-private lemma list_perm_tangential_append_normal (L : List (ι)) :
-    ∃ L_tang : List (ι),
+private lemma list_perm_tangential_append_normal (L : List ι) :
+    ∃ L_tang : List ι,
       (∀ c ∈ L_tang, c ≠ r) ∧ L.Perm (L_tang ++ List.replicate (L.count r) r) := by
-  induction L with
-  | nil => exact ⟨[], fun _ h => absurd h (List.not_mem_nil), List.Perm.nil⟩
-  | cons μ L' ih =>
-    rcases ih with ⟨L_tang, htang, hperm⟩
-    by_cases hμ : μ = r
-    · subst μ
-      refine ⟨L_tang, htang, ?_⟩
-      have hcnt : ((r : ι) :: L').count r = L'.count r + 1 := by simp
-      rw [hcnt, List.replicate_succ]
-      exact (hperm.cons r).trans List.perm_middle.symm
-    · refine ⟨μ :: L_tang, ?_, ?_⟩
-      · intro c hc
-        rcases List.mem_cons.mp hc with rfl | hc'
-        · exact hμ
-        · exact htang c hc'
-      · have hcnt : (μ :: L').count r = L'.count r := by simp [hμ]
-        rw [hcnt, List.cons_append]
-        exact hperm.cons μ
+  refine ⟨L.filter (fun x => !(x == r)), ?_, ?_⟩
+  · intro c hc h
+    subst c
+    simpa using (List.mem_filter.mp hc).2
+  · rw [← List.filter_beq]
+    exact (List.perm_append_comm.trans (List.filter_append_perm (· == r) L)).symm
 
 lemma isTransverseFlatUpTo_of_replicate {V : Set E} (hOpen : IsOpen V)
-    {m : ℕ} {f : E → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f V)
+    {m : ℕ} {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f V)
     (hrep : ∀ k ≤ m, ∀ z ∈ V, z r = 0 → jet (List.replicate k r) f z = 0) :
     IsTransverseFlatUpTo r V m f := by
   refine ⟨hf, fun L hL z hz hz1 => ?_⟩
   rcases list_perm_tangential_append_normal L with ⟨L_tang, htang, hperm⟩
   rw [jet_perm hOpen hf hperm hz, jet_append]
   let h_base := jet (List.replicate (L.count r) r) f
-  have hbase_sm : ContDiffOn ℝ (⊤ : ℕ∞) h_base V := smooth_jet hOpen hf _
+  have hbase_sm : ContDiffOn ℝ ∞ h_base V := smooth_jet hOpen hf _
   have hbase_zero : ∀ w ∈ V, w r = 0 → h_base w = 0 :=
     fun w hw hw1 => hrep (L.count r) hL w hw hw1
   have hstep : ∀ Lt : List (ι), (∀ c ∈ Lt, c ≠ r) →
@@ -191,7 +180,7 @@ lemma IsTransverseFlatUpTo.pderiv_tangential {V : Set E} (hOpen : IsOpen V) {m :
   have hcnt : (L ++ [D]).count r = L.count r := by simp [List.count_append, hD]
   exact hf.2 (L ++ [D]) (hcnt.symm ▸ hL) z hz hz1
 
-lemma IsTransverseFlatUpTo.pderiv_one {V : Set E} (hOpen : IsOpen V) {m : ℕ}
+lemma IsTransverseFlatUpTo.pderiv_normal {V : Set E} (hOpen : IsOpen V) {m : ℕ}
     {f : E → ℝ} (hf : IsTransverseFlatUpTo r V (m + 1) f) :
     IsTransverseFlatUpTo r V m (pd r f) := by
   refine ⟨smooth_partial hOpen hf.1 r, fun L hL z hz hz1 => ?_⟩
@@ -202,7 +191,7 @@ lemma IsTransverseFlatUpTo.pderiv_one {V : Set E} (hOpen : IsOpen V) {m : ℕ}
   exact hf.2 (L ++ [r]) (by omega) z hz hz1
 
 lemma IsTransverseFlatUpTo.mul_smooth_right {V : Set E} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : E → ℝ} (h₁ : IsTransverseFlatUpTo r V m f₁) (h₂ : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V) :
+    {f₁ f₂ : E → ℝ} (h₁ : IsTransverseFlatUpTo r V m f₁) (h₂ : ContDiffOn ℝ ∞ f₂ V) :
     IsTransverseFlatUpTo r V m (fun w => f₁ w * f₂ w) := by
   refine ⟨h₁.1.mul h₂, ?_⟩
   intro L
@@ -222,7 +211,7 @@ lemma IsTransverseFlatUpTo.mul_smooth_right {V : Set E} (hOpen : IsOpen V) {m : 
       | zero => omega
       | succ m' =>
         have hL' : L'.count r ≤ m' := by omega
-        rw [ih (h₁.pderiv_one hOpen) h₂ hL' z hz hz1,
+        rw [ih (h₁.pderiv_normal hOpen) h₂ hL' z hz hz1,
             ih (h₁.mono_nat (Nat.le_succ m')) hdf₂ hL' z hz hz1, add_zero]
     · have hcnt : (μ :: L').count r = L'.count r := by simp [hμ]
       have hL' : L'.count r ≤ m := hcnt ▸ hL
@@ -230,7 +219,7 @@ lemma IsTransverseFlatUpTo.mul_smooth_right {V : Set E} (hOpen : IsOpen V) {m : 
           ih h₁ hdf₂ hL' z hz hz1, add_zero]
 
 lemma IsTransverseFlatUpTo.mul_smooth_left {V : Set E} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : E → ℝ} (h₁ : ContDiffOn ℝ (⊤ : ℕ∞) f₁ V) (h₂ : IsTransverseFlatUpTo r V m f₂) :
+    {f₁ f₂ : E → ℝ} (h₁ : ContDiffOn ℝ ∞ f₁ V) (h₂ : IsTransverseFlatUpTo r V m f₂) :
     IsTransverseFlatUpTo r V m (fun w => f₁ w * f₂ w) :=
   (h₂.mul_smooth_right hOpen h₁).congr_on hOpen fun w _ => mul_comm (f₂ w) (f₁ w)
 
@@ -256,14 +245,14 @@ lemma IsTransverseFlatUpTo.mul_orders {V : Set E} (hOpen : IsOpen V) {a b : ℕ}
           exact (h₂.mul_smooth_left hOpen
             (smooth_partial hOpen h₁.1 r)).2 L' (by omega) z hz hz1
         | succ a' =>
-          exact ih (h₁.pderiv_one hOpen) h₂ (by omega) z hz hz1
+          exact ih (h₁.pderiv_normal hOpen) h₂ (by omega) z hz hz1
       have ht2 : jet L' (fun w => f₁ w * pd r f₂ w) z = 0 := by
         cases b with
         | zero =>
           exact (h₁.mul_smooth_right hOpen
             (smooth_partial hOpen h₂.1 r)).2 L' (by omega) z hz hz1
         | succ b' =>
-          exact ih h₁ (h₂.pderiv_one hOpen) (by omega) z hz hz1
+          exact ih h₁ (h₂.pderiv_normal hOpen) (by omega) z hz hz1
       rw [ht1, ht2, add_zero]
     · have hcnt : (μ :: L').count r = L'.count r := by simp [hμ]
       have hL' : L'.count r ≤ a + b + 1 := hcnt ▸ hL
@@ -348,15 +337,15 @@ lemma IsGeneratorFlatUpTo.pderiv_tangential {V : Set E} (hOpen : IsOpen V) {m : 
   exact ⟨smooth_partial hOpen hf.1 D,
     (hf.2.pderiv_tangential hOpen hD).congr_on hOpen hp⟩
 
-lemma IsGeneratorFlatUpTo.pderiv_one {V : Set E} (hOpen : IsOpen V) {m : ℕ}
+lemma IsGeneratorFlatUpTo.pderiv_normal {V : Set E} (hOpen : IsOpen V) {m : ℕ}
     {f : E → ℝ} (hf : IsGeneratorFlatUpTo r d V (m + 1) f) :
     IsGeneratorFlatUpTo r d V m (pd r f) := by
   have hp : EqOn (pd r (pd d f)) (pd d (pd r f)) V :=
     fun _ hw => Coordinate.partial_comm basis hOpen hf.1 hw r d
   exact ⟨smooth_partial hOpen hf.1 r,
-    (hf.2.pderiv_one hOpen).congr_on hOpen hp⟩
+    (hf.2.pderiv_normal hOpen).congr_on hOpen hp⟩
 
-lemma IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set E} (hOpen : IsOpen V)
+lemma IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hyperplane {V : Set E} (hOpen : IsOpen V)
     {m : ℕ} {f₁ f₂ : E → ℝ}
     (h₁ : IsGeneratorFlatUpTo r d V (m + 1) f₁)
     (h₁_hor : ∀ z ∈ V, z r = 0 → f₁ z = 0)
@@ -374,7 +363,7 @@ lemma IsGeneratorFlatUpTo.mul_of_flat_succ_and_zero_hor {V : Set E} (hOpen : IsO
     ((h₁.2.mul_smooth_right hOpen h₂.1).add hOpen
       (by simpa using h₁_0.mul_orders hOpen h₂.2)).congr_on hOpen hp⟩
 
-lemma IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set E} (hOpen : IsOpen V)
+lemma IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hyperplane {V : Set E} (hOpen : IsOpen V)
     {m : ℕ} (hm : 1 ≤ m) {f₁ g₂ : E → ℝ}
     (h₁ : IsGeneratorFlatUpTo r d V m f₁)
     (h₁_hor0 : ∀ z ∈ V, z r = 0 → f₁ z = 0)
@@ -387,7 +376,7 @@ lemma IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set E} (hOpen
       · exact h₁_hor0 z hz hz1
       · exact h₁_hor1 z hz hz1
   let f₂ := pd r (pd r g₂)
-  have hf₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) f₂ V :=
+  have hf₂_sm : ContDiffOn ℝ ∞ f₂ V :=
     smooth_partial hOpen (smooth_partial hOpen hg₂.1 r) r
   have hp : EqOn (fun w => pd d f₁ w * f₂ w + f₁ w * pd d f₂ w)
       (pd d (fun w => f₁ w * f₂ w)) V := fun w hw =>
@@ -401,17 +390,8 @@ lemma IsGeneratorFlatUpTo.mul_second_deriv_of_double_zero_hor {V : Set E} (hOpen
       | zero =>
         exact h₁_flat1.mul_smooth_right hOpen (smooth_partial hOpen hf₂_sm d)
       | succ m'' =>
-        have hg₂_dd : IsTransverseFlatUpTo r V m'' (pd d f₂) := by
-          have hcomm : EqOn (pd r (pd r (pd d g₂))) (pd d f₂) V := by
-            intro w hw
-            dsimp only [f₂]
-            have hev1 : pd r (pd d g₂) =ᶠ[𝓝 w] pd d (pd r g₂) := by
-              filter_upwards [hOpen.mem_nhds hw] with u hu using
-                Coordinate.partial_comm basis hOpen hg₂.1 hu r d
-            rw [pd_congr hev1 r]
-            exact Coordinate.partial_comm basis hOpen
-              (smooth_partial hOpen hg₂.1 r) hw r d
-          exact ((hg₂.2.pderiv_one hOpen).pderiv_one hOpen).congr_on hOpen hcomm
+        have hg₂_dd : IsTransverseFlatUpTo r V m'' (pd d f₂) :=
+          ((hg₂.pderiv_normal hOpen).pderiv_normal hOpen).2
         have hm_eq : 1 + m'' + 1 = m'' + 1 + 1 := by omega
         exact hm_eq ▸ (h₁_flat1.mul_orders hOpen hg₂_dd)
   exact ⟨h₁.1.mul hf₂_sm,

@@ -1,8 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
-public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 
 /-!
 # Word-indexed coordinate jets

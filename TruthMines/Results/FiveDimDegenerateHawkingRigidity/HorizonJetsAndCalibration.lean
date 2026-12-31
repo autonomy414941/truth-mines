@@ -7,7 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
+import TruthMines.Core.Geometry.Lorentzian.CoordinateTransverseJets
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
