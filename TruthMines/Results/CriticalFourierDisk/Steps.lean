@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CriticalFourierDisk.Drift
+public import TruthMines.Results.WeakSlicing.Oscillation
 
 /-!
 # Subdividing the part of a segment inside a mask
