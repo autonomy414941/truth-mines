@@ -59,7 +59,9 @@ private lemma exists_pos_le_all {k : ℕ} (a : ℝ) (ha : 0 < a) (f : Fin k → 
     · exact min_le_right _ _
     · intro j; exact le_trans (min_le_left _ _) (hcf j)
 
-private lemma exists_dual_family {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Hahn–Banach construction of continuous linear functionals dual to a finite linearly independent
+family in a real normed space. -/
+theorem exists_dual_family {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {k : ℕ} {v : Fin k → E} (hv : LinearIndependent ℝ v) :
     ∃ ℓ : Fin k → StrongDual ℝ E, ∀ i j : Fin k, ℓ i (v j) = if i = j then 1 else 0 := by
   let S : Submodule ℝ E := Submodule.span ℝ (Set.range v)
