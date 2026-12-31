@@ -1,6 +1,8 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.SlicingSharpness.Parameters
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
+public import TruthMines.Core.Analysis.TransportDual.DyadicWeights
 
 /-!
 # A finite dyadic mixture with the remaining mass at the origin
@@ -13,10 +15,7 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.SlicingSharpness
-
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
-open scoped InnerProductSpace
+namespace TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 variable {d N : ℕ} {q C : ℝ} (M : ℕ → Measure (Space d))
 
@@ -101,4 +100,4 @@ theorem layers_tails (hq : 0 < q) (hc : 0 < C) (h : ∀ i < N, Inside (M i) (C *
     _ ≤ _ := (sub_le_self _ (le_min (residue_pos ..).le
       (div_nonneg (Real.rpow_nonneg hc.le _) (by positivity)))).trans (min_le_right ..)
 
-end TruthMines.SlicingSharpness
+end TruthMines.Core.Analysis.SlicedTransport.DyadicLayers

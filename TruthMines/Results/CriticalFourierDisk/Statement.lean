@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
-public import TruthMines.Results.SlicingSharpness.Statement
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import TruthMines.Results.FourierCritical.Statement
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -36,7 +36,7 @@ end TruthMines.CriticalFourierDisk
 
 namespace TruthMines.Results.CriticalFourierDisk
 
-open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
+open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.Core.Analysis.FourierTransport TruthMines.FourierCritical TruthMines.CriticalFourierDisk
 
 def Claim.upper : Prop :=

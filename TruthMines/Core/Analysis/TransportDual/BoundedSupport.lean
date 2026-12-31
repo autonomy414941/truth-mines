@@ -1,22 +1,41 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.SlicingSharpness.Cloud
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Lower bounds for all plans from a continuous minorant
+# Bounded support and coupling cost bounds
+
+Almost-everywhere Euclidean norm bounds imply integrability of continuous
+real observables and give the native power-cost bound for every coupling.
 -/
 
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 noncomputable section
 
-namespace TruthMines.SlicingSharpness
+namespace TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
-open scoped InnerProductSpace
+/-- A measure carried almost everywhere by the closed ball about zero. -/
+def Inside {d : ℕ} (P : Measure (Space d)) (B : ℝ) := ∀ᵐ x ∂P, ‖x‖ ≤ B
+
+section ContinuousFunctions
+
+variable {d : ℕ} {P : Measure (Space d)} {B : ℝ}
+
+lemma Inside.int [IsFiniteMeasure P] (h : Inside P B) {f : Space d → ℝ}
+    (hf : Continuous f) : Integrable f P := by
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0:Space d) B).exists_bound_of_continuousOn hf.continuousOn
+  refine Integrable.of_bound hf.aestronglyMeasurable C ?_
+  filter_upwards [h] with x hx using hC x (by simpa using hx)
+
+lemma Inside.first [IsFiniteMeasure P] (h : Inside P B) : First P := h.int continuous_norm
+
+end ContinuousFunctions
 
 variable {d : ℕ} {B s C : ℝ} {μ ν : Measure (Space d)}
   {γ : Measure (Space d × Space d)} [IsProbabilityMeasure γ]
@@ -44,4 +63,4 @@ theorem Inside.cost_lower (hμ : Inside μ B) (hν : Inside ν B) (hs : 0 ≤ s)
     measurable_fst.aemeasurable) hi ?_)⟩
   filter_upwards [ae_of_ae_map measurable_snd.aemeasurable he] with z hz using hz z.1
 
-end TruthMines.SlicingSharpness
+end TruthMines.Core.Analysis.SlicedTransport
