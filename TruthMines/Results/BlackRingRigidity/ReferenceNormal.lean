@@ -140,7 +140,8 @@ theorem normalTime_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E} (hx : x∈
   have hR : scaleSq ν≠0 := (nonzero_scales hν hν1).1
   have hd : ringXi x-ringEta x≠0 := (by linarith [(strict_latitude hx).1,strict_eta hx] : 0<ringXi x-ringEta x).ne'
   unfold normalTime radialRadial efBt G
-  field_simp [hν.ne',hF,hR,hd,hx.2.2.2.1,(sub_pos.mpr hν1).ne',(sub_neg.mpr hν1).ne,
+  have hη' : 1+ringEta x*ν≠0 := by simpa [mul_comm] using hx.2.2.2.1
+  field_simp [hν.ne',hF,hR,hd,hx.2.2.2.1,hη',(sub_pos.mpr hν1).ne',(sub_neg.mpr hν1).ne,
     show ringEta x≠0 by linarith [strict_eta hx]]
   ring
 
