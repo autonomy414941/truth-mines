@@ -36,6 +36,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### AlgebraicTopology
 
 * [CoveringClassification/](AlgebraicTopology/CoveringClassification/README.md) — covering-space Galois classification, deck transformation group isomorphism `deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`, semilocally simply connected spaces, and universe-polymorphic subgroup/universal covers (Hatcher §1.3)
+* [SeifertVanKampen/](AlgebraicTopology/SeifertVanKampen/README.md) — universe-polymorphic Seifert–van Kampen universal pushout theorem, quotient-by-normal-closure and `Monoid.Coprod` free-product corollaries, and simple connectedness of spheres `S^n` (`n ≥ 2`) and punctured Euclidean spaces (Hatcher §1.1–1.2)
 
 ### Analysis
 
@@ -106,6 +107,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Geometry
 
+* [CommutingFlows/](Geometry/CommutingFlows/README.md) — dynamic Lie derivative along smooth flows, flow-invariant vector fields, commuting local/global flows iff `[V, W] = 0`, and simultaneous local rectification of `k` linearly independent commuting vector fields on Banach spaces and smooth manifolds (Lee GTM 218 Ch. 9; Banach global-flow layer integrated in [Lorentzian/ManifoldFlow/GlobalFlow.lean](Geometry/Lorentzian/ManifoldFlow/GlobalFlow.lean))
 * [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers, the full abelian Galois-module stalk equivalence and degree-zero invariants, functorial pro-étale adic cohomology and geometric Galois actions, native discrete/adic coefficient sheaf comparisons and localization, genuine geometric Tate sheaves and cyclotomic cohomology comparison, integral pro-étale Kummer exactness and geometric Galois-invariant connecting classes, actual first Chern classes additive for the existing sheaf tensor, integral Chow localization over fields, codimension grading on pure-dimensional schemes, integral Chow exterior products with scheme-theoretic multiplicities, and [flat pullback and affine-bundle surjectivity](Geometry/EtaleMotives/README.md#flat-pullback-and-affine-bundles)
 * [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](Geometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
@@ -128,6 +130,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### LinearAlgebra
 
+* [PerronFrobenius/](LinearAlgebra/PerronFrobenius/README.md) — Perron–Frobenius theory for irreducible and primitive nonnegative matrices: Collatz–Wielandt min-max characterization, positive right/left Perron eigenvectors, geometric and algebraic simplicity of the Perron root, strict monotonicity, rank-`1` ergodic convergence, and unique strictly positive stationary distribution of primitive finite Markov chains (Horn–Johnson Ch. 8; Seneta Ch. 1)
 * [OptimalDesign](LinearAlgebra/OptimalDesign.lean) — finite weighted test design with a cost budget.
 * [TensorPower](LinearAlgebra/Matrix/TensorPower.lean) — finite repeated-factor matrix tensor powers in product coordinates. This MIT module independently generalizes the repeated-product, scalar, and identity proofs originally in `Results/FractionalSpectrum/{Matrices,Regular}.lean` at `bf0ac8054`; the marked Transcendence tensor module retains its attribution and uses the shared construction via definitional equality.
 * [PSDProducts](LinearAlgebra/Matrix/PSDProducts.lean) — two-sided Schur-product bounds, repeated Kronecker factors, weighted quadratic-form comparisons and constant-row-sum bounds.
