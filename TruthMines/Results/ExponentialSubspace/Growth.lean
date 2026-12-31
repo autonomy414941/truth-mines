@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ExponentialSubspace.Moments
-public import TruthMines.Core.NumberTheory.Transcendence.Shared.PolynomialGrowth
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-! # Enlarging the frequency set with arbitrarily small relative dimension cost -/
 
@@ -11,7 +11,6 @@ noncomputable section
 namespace TruthMines.ExponentialSubspace
 
 open Filter Module Finset
-open TruthMines.Core.NumberTheory.Transcendence.Shared.PolynomialGrowth (small_step)
 
 /-- Sums with multiplicity at most D per generator. Distinct presentations
 are allowed to give the same frequency. -/
@@ -37,9 +36,17 @@ lemma grid_add (s : Finset ℂ) (D : ℕ) (a : ℂ) (ha : a ∈ s) (x : ℂ) (hx
     simp [k', add_smul, sum_add_distrib, ite_smul, i]⟩
 
 lemma exists_grid (s : Finset ℂ) {u v : ℕ} (h : u < v) :
-    ∃ D, u * finrank ℚ (space (grid s (D+1))) < v * finrank ℚ (space (grid s D)) :=
-  small_step (fun n => finrank ℚ (space (grid s n))) s.card u v h
-    (space_rank_pos (zero_mem_grid s 0))
-    (fun n => (space_rank_le _).trans (grid_card_le s n))
+    ∃ D, u * finrank ℚ (space (grid s (D+1))) < v * finrank ℚ (space (grid s D)) := by
+  let a := fun n => finrank ℚ (space (grid s n))
+  have ha (n : ℕ) : 0 < a n := space_rank_pos (zero_mem_grid s n)
+  have hb (n : ℕ) : a n ≤ (n + 1)^s.card :=
+    (space_rank_le _).trans (grid_card_le s n)
+  have huv : (u : ℝ) < v := by exact_mod_cast h
+  obtain ⟨D,hD⟩ := TruthMines.Core.Analysis.exists_slow_step
+    (g := fun n => (a n : ℝ)) (fun n => by exact_mod_cast ha n)
+    (d := s.card) (fun n => by exact_mod_cast hb n)
+    (C := (v : ℝ)) (δ := (v : ℝ) - u) (by positivity) (sub_pos.mpr huv) 1
+  have he : (u : ℝ) * a (D+1) < (v : ℝ) * a D := by nlinarith only [hD]
+  exact ⟨D, by exact_mod_cast he⟩
 
 end TruthMines.ExponentialSubspace

@@ -25,7 +25,7 @@ variable {ι : Type} [Fintype ι] {M : Matrix ι ι ℂ}
 
 theorem discrete_boxes (hM : LinearIndependent ℂ M.row) (hE : ∀ i j, M i j ∈ eField) :
     TruthMines.Core.NumberTheory.Transcendence.Shared.DiscreteBoxes M := by
-  obtain ⟨X,hX,hx⟩ := TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions.inverse_over (E := eField) M hM hE
+  obtain ⟨X,hX,hx⟩ := TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions.inverse_over (K := eField) M hM hE
   obtain ⟨a,ha,he⟩ := TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions.clear_adjoin (S := eValues)
     (fun p : ι × ι => X p.1 p.2) (fun _ => hX _ _)
   obtain ⟨d,g,A,F,c,hg,hs,hf,hc⟩ := common_system _ he

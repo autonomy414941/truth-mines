@@ -1,8 +1,9 @@
+-- SPDX-License-Identifier: MIT
 module
 
 public import Mathlib.Analysis.Normed.Group.Rat
-public import Mathlib.Analysis.Normed.Group.Int
-public import Mathlib.Data.Fintype.Order
+import Mathlib.Analysis.Normed.Group.Int
+import Mathlib.Data.Fintype.Order
 public import Mathlib.Algebra.Ring.Subring.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
@@ -18,9 +19,7 @@ namespace TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 open Finset
 
 /-- The subring of rational integers inside `ℚ`. -/
-def integers : Subring ℚ := (Int.castRingHom ℚ).range
-
-lemma integers_iff {a : ℚ} : a ∈ integers ↔ ∃ z : ℤ, (z : ℚ) = a := RingHom.mem_range
+abbrev integers : Subring ℚ := ⊥
 
 lemma clear_den {ι : Type} [Fintype ι] (a : ι → ℚ) :
     ∃ d : ℕ, 0 < d ∧ ∀ i, (d : ℚ) * a i ∈ integers := by
@@ -30,7 +29,7 @@ lemma clear_den {ι : Type} [Fintype ι] (a : ι → ℚ) :
   exact integers.mul_mem (intCast_mem integers _) (natCast_mem integers _)
 
 lemma integer_small {a : ℚ} (ha : a ∈ integers) (h : ‖a‖ < 1) : a = 0 := by
-  obtain ⟨z, rfl⟩ := integers_iff.mp ha
+  obtain ⟨z, rfl⟩ := Subring.mem_bot.mp ha
   rw [Int.norm_cast_rat, Int.norm_eq_abs] at h
   have hz : z = 0 := Int.abs_lt_one_iff.mp (by exact_mod_cast h)
   simp [hz]

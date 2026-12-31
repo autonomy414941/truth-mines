@@ -28,7 +28,7 @@ lemma columns (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
     (hE : ∀ i j, M i j ∈ exponentialField) :
     ∃ (a : ℂ) (s : Finset ℂ) (u : ι → ι → space s), a ≠ 0 ∧
       ∀ (x : ι → ℂ) (i : ι), (∑ l, (M *ᵥ x) l / a * (u l i).val Complex.exp) = x i := by
-  obtain ⟨X, hX, hx⟩ := inverse_over (E := exponentialField) M hM hE
+  obtain ⟨X, hX, hx⟩ := inverse_over (K := exponentialField) M hM hE
   obtain ⟨a, s, u, ha, hu, he⟩ := common_denominator
     (fun p : ι × ι => X p.1 p.2) (fun _ => hX _ _)
   refine ⟨a, s, fun l i => ⟨u (i,l), hu _⟩, ha, fun x i => ?_⟩

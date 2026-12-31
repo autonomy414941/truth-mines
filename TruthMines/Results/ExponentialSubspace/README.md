@@ -58,7 +58,7 @@ algebraic Taylor coefficients, or finite places.
    least admissible nonnegative integer. If any exponent is zero, the
    cutoff alone pays for all the other rows, even if a form vanishes.
    Otherwise multiply the strict inequalities for the preceding integers.
-   [Interpolation](Boxes.lean) spends the extra unit per row to replace
+   [Interpolation](../../Core/NumberTheory/Transcendence/Shared/DiscreteLinearForms.lean) spends the extra unit per row to replace
    $q$ by $t^{Rt}$ for a fixed positive integer $R$ and integral $t$.
 
 2. **A rational system with small relative dimension loss.**

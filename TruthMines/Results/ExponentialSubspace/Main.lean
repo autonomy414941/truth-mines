@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.ExponentialSubspace.Boxes
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # The Subspace Theorem for values of rational Taylor exponential sums
 

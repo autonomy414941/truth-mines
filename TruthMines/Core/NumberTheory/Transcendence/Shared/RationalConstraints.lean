@@ -1,7 +1,9 @@
+-- SPDX-License-Identifier: MIT
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.IntegerSiegel
+import Mathlib.Analysis.Normed.Group.Int
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Positivity
@@ -63,7 +65,7 @@ lemma small_solution {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
   obtain ⟨B, hb, hB⟩ := count_bound hu hC
   refine ⟨B, hb, ?_⟩
   intro t ht I J _ _ hi hj a ha hc
-  choose z hz using fun i j => integers_iff.mp (ha i j)
+  choose z hz using fun i j => Subring.mem_bot.mp (ha i j)
   have hz' (i j) : |(z i j : ℝ)| ≤ C^t := by
     have he := hc i j
     rwa [← hz, Int.norm_cast_rat, Int.norm_eq_abs] at he

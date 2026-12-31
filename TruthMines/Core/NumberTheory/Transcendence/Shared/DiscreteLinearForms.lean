@@ -1,12 +1,14 @@
+-- SPDX-License-Identifier: MIT
 module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Group.Int
 public import Mathlib.Analysis.Normed.Group.Rat
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.LinearAlgebra.Dimension.Finite
-public import Mathlib.Data.Fintype.Order
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Data.Fintype.Order
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -132,7 +134,7 @@ private lemma uncut (hq : 1 < q)
   simpa only [mul_one] using mul_lt_mul_of_pos_left hp
     (show 0 < q^(B * Fintype.card ι) by positivity)
 
-lemma round_weights (hB : (A+1) * Fintype.card ι < B) (hq : 1 < q)
+private lemma round_weights (hB : (A+1) * Fintype.card ι < B) (hq : 1 < q)
     (hv : ∀ i, v i ≤ q^A) (hp : q^(2 * Fintype.card ι) * (∏ i, v i) < 1) :
     ∃ w : ι → ℕ, (∀ i, w i ≤ B+A) ∧ (∑ i, (w i + 1) < B * Fintype.card ι) ∧
       ∀ i, q^B * v i ≤ q^(w i) := by
