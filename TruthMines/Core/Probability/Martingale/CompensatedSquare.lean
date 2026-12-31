@@ -1,19 +1,16 @@
 module
 
-public import TruthMines.Core.Probability.Martingale.MeanSquare
-import all TruthMines.Core.Probability.Martingale.QuadraticVariation
+public import TruthMines.Core.Probability.Martingale.PartitionLimit
+import all TruthMines.Core.Probability.Martingale.Increments
 import all TruthMines.Core.Probability.Martingale.PartitionLimit
-import all TruthMines.Core.Probability.Martingale.MeanSquare
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Order.Lattice
 
 /-!
 # The compensated-square martingale condition
 
-Derive the conditional second moments directly from the standard
-compensated-square martingale hypothesis. For continuous paths with a
-fourth-integrable path envelope, the maximal increments converge to
-zero in fourth moment by dominated convergence.
+Derive conditional second moments from the native compensating
+martingale and control maximal grid increments on continuous paths.
 -/
 
 @[expose] public section
@@ -94,20 +91,6 @@ private theorem le_maxGridIncrement (M : ℝ → Ω → ℝ) (s t : ℝ) (n i : 
   unfold maxGridIncrement
   exact Finset.le_sup' (fun k : ℕ ↦ |increment M (uniformGrid s t n k) (uniformGrid s t n (k+1)) ω|) (Finset.mem_range.mpr hi)
 
-omit [IsProbabilityMeasure μ] in
-private theorem maxGridIncrement_measurable (hM : Martingale M F μ) (s t : ℝ) (n : ℕ) :
-    Measurable (maxGridIncrement M s t n) := by
-  have h (i : ℕ) : Measurable (fun ω ↦
-      |increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω|) := by
-    apply continuous_abs.measurable.comp
-    exact ((hM.stronglyMeasurable _).mono (F.le _)).measurable.sub
-      ((hM.stronglyMeasurable _).mono (F.le _)).measurable
-  have hh := Finset.measurable_sup' Finset.nonempty_range_add_one
-    (fun i _ ↦ h i : ∀ i ∈ Finset.range (n+1), _)
-  convert hh using 1
-  funext ω
-  simp only [maxGridIncrement, Finset.sup'_apply]
-
 omit mΩ in
 private theorem maxGridIncrement_tendsto_zero {a b s t : ℝ}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) {ω : Ω}
@@ -132,194 +115,5 @@ private theorem maxGridIncrement_tendsto_zero {a b s t : ℝ}
     exact hn
   have h := hδprop (g (i+1)) hgj (g i) hgi hgd
   exact (show |increment M (g i) (g (i+1)) ω| < ε/2 from h).le
-
-omit [IsProbabilityMeasure μ] in
-private theorem maxGridIncrement_bound_four {a b s t : ℝ} {G : Ω → ℝ}
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|) (n : ℕ) :
-    ∀ᵐ ω ∂μ, (maxGridIncrement M s t n ω)^4 ≤ 16*|G ω|^4 := by
-  filter_upwards [hG] with ω hω
-  have hb : maxGridIncrement M s t n ω ≤ 2*|G ω| := by
-    apply maxGridIncrement_le
-    intro i hi
-    let g := uniformGrid s t n
-    have hgi := uniformGrid_mem_Icc hs ht hst hi.le
-    have hgj := uniformGrid_mem_Icc hs ht hst (show i+1 ≤ n+1 by omega)
-    change |M (g (i+1)) ω - M (g i) ω| ≤ _
-    exact (abs_sub _ _).trans (by linarith [hω (g i) hgi,hω (g (i+1)) hgj])
-  calc
-    _ ≤ (2*|G ω|)^4 := pow_le_pow_left₀ (maxGridIncrement_nonneg M s t n ω) hb _
-    _ = _ := by ring
-
-omit [IsProbabilityMeasure μ] in
-private theorem maxGridIncrement_four_integrable (hM : Martingale M F μ)
-    {G : Ω → ℝ} (hG4 : MemLp G 4 μ) {a b s t : ℝ}
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|) (n : ℕ) :
-    Integrable (fun ω ↦ (maxGridIncrement M s t n ω)^4) μ := by
-  have hi : Integrable (fun ω ↦ |G ω|^4) μ := by
-    simpa only [Real.norm_eq_abs] using hG4.integrable_norm_pow (by norm_num : (4:ℕ) ≠ 0)
-  refine (hi.const_mul 16).mono' ((maxGridIncrement_measurable hM s t n).pow_const 4).aestronglyMeasurable ?_
-  filter_upwards [maxGridIncrement_bound_four hs ht hst hG n] with ω hh
-  simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (maxGridIncrement_nonneg M s t n ω) 4)] using hh
-
-omit [IsProbabilityMeasure μ] in
-private theorem maxGridIncrement_four_tendsto_zero (hM : Martingale M F μ)
-    {G : Ω → ℝ} (hG4 : MemLp G 4 μ) {a b s t : ℝ}
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun r ↦ M r ω) (Icc a b))
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|) :
-    Tendsto (fun n : ℕ ↦ ∫ ω, (maxGridIncrement M s t n ω)^4 ∂μ) atTop (𝓝 0) := by
-  have hi : Integrable (fun ω ↦ |G ω|^4) μ := by
-    simpa only [Real.norm_eq_abs] using hG4.integrable_norm_pow (by norm_num : (4:ℕ) ≠ 0)
-  have hh := tendsto_integral_of_dominated_convergence (μ := μ) (f := fun _ ↦ (0 : ℝ))
-    (fun ω ↦ 16*|G ω|^4)
-    (fun n ↦ (maxGridIncrement_four_integrable hM hG4 hs ht hst hG n).aestronglyMeasurable)
-    (hi.const_mul 16) (fun n ↦ ?_) ?_
-  · simpa only [integral_zero] using hh
-  · filter_upwards [maxGridIncrement_bound_four hs ht hst hG n] with ω hω
-    simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (maxGridIncrement_nonneg M s t n ω) 4)] using hω
-  · filter_upwards [hcont] with ω hc
-    simpa only [zero_pow (by norm_num : (4:ℕ) ≠ 0)] using
-      (maxGridIncrement_tendsto_zero hs ht hst hc).pow 4
-
-private theorem quadraticVariation_mean (hM : Martingale M F μ)
-    (h2 : ∀ t, MemLp (M t) 2 μ)
-    (hComp : Martingale (fun t ω ↦ (M t ω)^2-v t) F μ)
-    {s t : ℝ} (hst : s ≤ t) (n : ℕ) :
-    (∫ ω, uniformQuadraticVariation M s t n ω ∂μ) = v t-v s := by
-  have h := setIntegral_uniformQuadraticVariation (A := Set.univ) hM h2 hst MeasurableSet.univ n
-  simp only [Measure.restrict_univ] at h
-  rw [h, ← integral_condExp (F.le s), integral_congr_ae (increment_sq_condExp_of_compensated hM h2 hComp hst)]
-  simp
-
-private theorem square_error_integrable_of_L4 (h4 : ∀ r, MemLp (M r) 4 μ) (s t d : ℝ) (n : ℕ) :
-    Integrable (fun ω ↦ (uniformQuadraticVariation M s t n ω - d)^2) μ := by
-  have hh : MemLp (fun ω ↦ uniformQuadraticVariation M s t n ω-d) 2 μ :=
-    (uniformQuadraticVariation_memLp h4 s t n).sub (memLp_const _)
-  exact real_sq_integrable hh
-
-private theorem quadraticVariation_square_mean (hM : Martingale M F μ)
-    (h4 : ∀ r, MemLp (M r) 4 μ) (hComp : Martingale (fun t ω ↦ (M t ω)^2-v t) F μ)
-    {s t : ℝ} (hst : s ≤ t) (n : ℕ) :
-    (∫ ω, (uniformQuadraticVariation M s t n ω)^2 ∂μ) =
-      (∫ ω, (uniformQuadraticVariation M s t n ω - (v t-v s))^2 ∂μ) + (v t-v s)^2 := by
-  let Q := uniformQuadraticVariation M s t n
-  let d := v t-v s
-  have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
-  have hQ := uniformQuadraticVariation_memLp h4 s t n
-  have hQi := hQ.integrable (by norm_num)
-  have hQ2 := real_sq_integrable hQ
-  have hmean := quadraticVariation_mean hM h2 hComp hst n
-  have he (ω : Ω) : (Q ω-d)^2 = Q ω^2-2*d*Q ω+d^2 := by ring
-  change (∫ ω, Q ω^2 ∂μ) = (∫ ω, (Q ω-d)^2 ∂μ)+d^2
-  simp_rw [he]
-  have hi : Integrable (fun ω ↦ Q ω^2-2*d*Q ω) μ := hQ2.sub (hQi.const_mul _)
-  rw [integral_add hi (integrable_const _), integral_sub hQ2 (hQi.const_mul _), integral_const_mul,
-    hmean, integral_const]
-  simp [d]
-  ring
-
-omit [IsProbabilityMeasure μ] in
-private theorem fourth_sum_le_max_error (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ) {a b s t : ℝ}
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    {G : Ω → ℝ} (hG4 : MemLp G 4 μ)
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|)
-    (n : ℕ) {r : ℝ} (hr : 0 < r) :
-    (∑ i ∈ Finset.range (n+1), ∫ ω,
-        (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) ≤
-      (∫ ω, (maxGridIncrement M s t n ω)^4 ∂μ)/(2*r) +
-        r/2*(∫ ω, (uniformQuadraticVariation M s t n ω)^2 ∂μ) := by
-  let K := maxGridIncrement M s t n
-  let Q := uniformQuadraticVariation M s t n
-  let D (i : ℕ) := increment M (uniformGrid s t n i) (uniformGrid s t n (i+1))
-  have hiK := maxGridIncrement_four_integrable hM hG4 hs ht hst hG n
-  have hiQ := real_sq_integrable (uniformQuadraticVariation_memLp h4 s t n)
-  have hpt (ω : Ω) :
-      (∑ i ∈ Finset.range (n+1), (D i ω)^4) ≤ (K ω)^4/(2*r) + r/2*(Q ω)^2 := by
-    have hsum : (∑ i ∈ Finset.range (n+1), (D i ω)^4) ≤ K ω^2*Q ω := by
-      change _ ≤ K ω^2 * ∑ i ∈ Finset.range (n+1), (D i ω)^2
-      rw [Finset.mul_sum]
-      apply Finset.sum_le_sum
-      intro i hi
-      have h := le_maxGridIncrement M s t n i ω (Finset.mem_range.mp hi)
-      have hsq : (D i ω)^2 ≤ (K ω)^2 := by
-        rw [← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) h _
-      nlinarith [mul_le_mul_of_nonneg_right hsq (sq_nonneg (D i ω))]
-    refine hsum.trans ?_
-    have hh : (K ω)^2*Q ω ≤ ((K ω)^4 + r^2*(Q ω)^2)/(2*r) := by
-      apply (le_div_iff₀ (by positivity : 0 < 2*r)).mpr
-      nlinarith [sq_nonneg (K ω^2-r*Q ω)]
-    convert hh using 1
-    field_simp [hr.ne']
-  have hiD (i : ℕ) : Integrable (fun ω ↦ (D i ω)^4) μ := increment_fourth_integrable h4 _ _
-  have h := integral_mono (integrable_finsetSum _ fun i _ ↦ hiD i)
-    ((hiK.div_const _).add (hiQ.const_mul (r/2))) hpt
-  simp only [Pi.add_apply] at h
-  rw [integral_finsetSum _ (fun i _ ↦ hiD i),
-    integral_add (hiK.div_const _) (hiQ.const_mul _), integral_const_mul] at h
-  simpa only [integral_div] using h
-
-/-- Standard compensated-square martingale condition plus continuous
-paths and a fourth-integrable path envelope imply actual mean-square
-deterministic quadratic variation on every subinterval. The proof
-controls maximal increments by dominated convergence and uses the
-centered-square identity; no stochastic integral is assumed. -/
-theorem meanSquareQV_of_compensated (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    (hComp : Martingale (fun t ω ↦ (M t ω)^2-v t) F μ)
-    {a b : ℝ} (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun r ↦ M r ω) (Icc a b))
-    {G : Ω → ℝ} (hG4 : MemLp G 4 μ)
-    (hG : ∀ᵐ ω ∂μ, ∀ r ∈ Icc a b, |M r ω| ≤ |G ω|) :
-    HasMeanSquareDeterministicQV M μ v a b := by
-  intro s t hs ht hst
-  refine ⟨fun n ↦ square_error_integrable_of_L4 h4 s t (v t-v s) n, ?_⟩
-  let d := v t-v s
-  let Q (n : ℕ) := uniformQuadraticVariation M s t n
-  let V (n : ℕ) := ∫ ω, (Q n ω-d)^2 ∂μ
-  let A4 (n : ℕ) := ∫ ω, (maxGridIncrement M s t n ω)^4 ∂μ
-  let F4 (n : ℕ) := ∑ i ∈ Finset.range (n+1), ∫ ω,
-    (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ
-  have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
-  have hA4 : Tendsto A4 atTop (𝓝 0) := maxGridIncrement_four_tendsto_zero hM hG4 hs ht hst hcont hG
-  have hV (n : ℕ) : V n ≤ F4 n := by
-    have h := fourth_sum_eq_variation_error_add_clock_of_condExp hM h4
-      (a := a) (b := b) (fun x y _ _ hxy ↦ increment_sq_condExp_of_compensated hM h2 hComp hxy)
-      hs ht hst n
-    change F4 n = V n + _ at h
-    linarith only [h, Finset.sum_nonneg (fun i (_ : i ∈ Finset.range (n+1)) ↦
-      sq_nonneg (v (uniformGrid s t n (i+1))-v (uniformGrid s t n i)))]
-  have hFnonneg (n : ℕ) : 0 ≤ F4 n :=
-    Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ by positivity
-  have hFbound (n : ℕ) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
-      F4 n ≤ A4 n/r + r*d^2 := by
-    have h := fourth_sum_le_max_error hM h4 hs ht hst hG4 hG n hr
-    rw [quadraticVariation_square_mean hM h4 hComp hst n] at h
-    change F4 n ≤ A4 n/(2*r) + r/2*(V n+d^2) at h
-    have h' := h.trans (add_le_add (le_refl _) (mul_le_mul_of_nonneg_left
-      (add_le_add (hV n) (le_refl _)) (by positivity)))
-    rw [show A4 n/(2*r) = (A4 n/r)/2 by ring] at h'
-    have hprod := mul_le_mul_of_nonneg_right hr1 (hFnonneg n)
-    nlinarith
-  have hFlim : Tendsto F4 atTop (𝓝 0) := by
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    let r := min 1 (ε/(2*(d^2+1)))
-    have hr : 0 < r := lt_min (by norm_num) (by positivity)
-    have hr1 : r ≤ 1 := min_le_left _ _
-    have hrsmall : r*d^2 < ε/2 := by
-      have he := mul_le_mul_of_nonneg_right (min_le_right (1:ℝ) (ε/(2*(d^2+1)))) (sq_nonneg d)
-      refine he.trans_lt ?_
-      rw [div_mul_eq_mul_div]
-      apply (div_lt_iff₀ (by positivity : 0 < 2*(d^2+1))).mpr
-      nlinarith
-    filter_upwards [hA4.eventually (eventually_lt_nhds (show 0 < r*ε/2 by positivity))] with n hn
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hFnonneg n)]
-    have hAn : A4 n/r < ε/2 := (div_lt_iff₀ hr).mpr (by linarith only [hn, show ε/2*r=r*ε/2 by ring])
-    linarith only [hFbound n hr hr1, hrsmall, hAn]
-  change Tendsto V atTop (𝓝 0)
-  exact squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ sq_nonneg _) hV hFlim
 
 end TruthMines.Core.Probability.Martingale

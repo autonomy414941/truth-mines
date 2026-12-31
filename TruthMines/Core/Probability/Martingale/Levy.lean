@@ -121,22 +121,4 @@ theorem characteristic_step_of_remainder_bound {m : MeasurableSpace Ω} (hm : m 
   exact ((mul_le_mul_of_nonneg_left hL (abs_nonneg _)).trans_eq (mul_one _)).trans
     (gaussianStep_taylor hp)
 
-/-- Cubic-error specialization of the one-step comparison. -/
-theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
-    {D : Ω → ℝ} {G : Ω → ℂ} (hD : Integrable D μ)
-    (hD2 : Integrable (fun ω ↦ D ω ^ 2) μ) (hD3 : Integrable (fun ω ↦ |D ω| ^ 3) μ)
-    (hG : StronglyMeasurable[m] G) (hGb : ∀ ω, ‖G ω‖ ≤ 1)
-    (hMean : μ[D | m] =ᵐ[μ] (0 : Ω → ℝ))
-    {d : ℝ} (hd : 0 ≤ d) (hVar : μ[(fun ω ↦ D ω ^ 2) | m] =ᵐ[μ] (fun _ ↦ d))
-    {A : Set Ω} (hA : MeasurableSet[m] A) (u : ℝ) :
-    ‖(∫ ω in A, G ω * BoundedContinuousFunction.innerProbChar u (D ω) ∂μ) -
-      (Real.exp (-(u^2*d/2)) : ℝ) • (∫ ω in A, G ω ∂μ)‖ ≤
-      (Real.exp 1+4) * |u|^3 * (∫ ω, |D ω|^3 ∂μ) +
-      (Real.exp 1+2) * (u^2*d/2)^2 := by
-  let _ : MeasurableSpace Ω := mΩ
-  have h := characteristic_step_of_remainder_bound hm hD hD2
-    (hD3.const_mul ((Real.exp 1+4)*|u|^3)) hG hGb hMean hd hVar hA u
-    (fun ω ↦ by simpa only [abs_mul, mul_pow, mul_assoc] using characteristicPhase_taylor u (D ω))
-  simpa only [integral_const_mul] using h
-
 end TruthMines.Core.Probability.Martingale

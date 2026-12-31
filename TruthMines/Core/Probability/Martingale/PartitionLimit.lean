@@ -5,11 +5,10 @@ import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
-# Gaussian characteristic functions from deterministic partition limits
+# Finite partition characteristic telescope
 
-A telescoping estimate for the bounded characteristic phases, with cubic
-error controlled by fourth moments on fine meshes. This proves the
-regular-case conditional Gaussian characteristic function.
+Exact finite telescoping of bounded characteristic phases and
+uniform-grid clock sums.
 -/
 
 @[expose] public section
@@ -52,59 +51,6 @@ private theorem sum_clock_diff (v : ℝ → ℝ) (s t : ℝ) (n k : ℕ) :
   | zero => simp [uniformGrid_zero]
   | succ k ih => rw [Finset.sum_range_succ, ih]; ring
 
-private theorem cube_le_quad_fourth (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    |x|^3 ≤ ε*x^2 + ε⁻¹*x^4 := by
-  have hx : 0 ≤ |x| := abs_nonneg _
-  calc
-    _ ≤ ε*|x|^2 + ε⁻¹*|x|^4 := by
-      by_cases he : |x| ≤ ε
-      · have h := mul_le_mul_of_nonneg_left he (sq_nonneg |x|)
-        nlinarith [mul_nonneg (inv_nonneg.mpr hε.le) (pow_nonneg hx 4)]
-      · have he' : ε ≤ |x| := le_of_lt (lt_of_not_ge he)
-        have hf : |x|^3 ≤ ε⁻¹ * |x|^4 := by
-          rw [← div_eq_inv_mul]
-          apply (le_div_iff₀ hε).mpr
-          nlinarith [mul_le_mul_of_nonneg_right he' (pow_nonneg hx 3)]
-        nlinarith [mul_nonneg hε.le (sq_nonneg |x|)]
-    _ = _ := by rw [sq_abs, show |x|^4 = x^4 by rw [show (4:ℕ)=2*2 by norm_num, pow_mul, pow_mul, sq_abs]]
-
-section Measure
-
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
-
-omit [IsProbabilityMeasure μ] in
-private theorem increment_L4 (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) :
-    MemLp (increment M s t) 4 μ := (h4 t).sub (h4 s)
-
-private theorem increment_sq_integrable (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) :
-    Integrable (fun ω ↦ (increment M s t ω)^2) μ := by
-  have h := (increment_L4 h4 s t).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
-  simp only [pow_two]
-  exact h.integrable_mul h
-
-private theorem increment_cube_integrable (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) :
-    Integrable (fun ω ↦ |increment M s t ω|^3) μ := by
-  have h := (increment_L4 h4 s t).mono_exponent (by norm_num : (3:ℝ≥0∞) ≤ 4)
-  simpa only [Real.norm_eq_abs] using h.integrable_norm_pow (by norm_num : (3:ℕ) ≠ 0)
-
-omit [IsProbabilityMeasure μ] in
-private theorem increment_fourth_integrable (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) :
-    Integrable (fun ω ↦ (increment M s t ω)^4) μ := by
-  have h := (increment_L4 h4 s t).integrable_norm_pow (by norm_num : (4:ℕ) ≠ 0)
-  simpa only [Real.norm_eq_abs, show (4:ℕ)=2*2 by norm_num, pow_mul, sq_abs] using h
-
-theorem mean_increment_sq_of_deterministicQV (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
-    (∫ ω, (increment M s t ω)^2 ∂μ) = v t-v s := by
-  have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
-  have hc := increment_sq_condExp_eq_clock hM h2 hst (hQV s t hs ht hst).2
-  rw [← integral_condExp (F.le s)]
-  rw [integral_congr_ae hc]
-  simp
-
 private theorem uniformGrid_mem_Icc {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b)
     (hst : s ≤ t) {n i : ℕ} (hi : i ≤ n+1) : uniformGrid s t n i ∈ Icc a b := by
   refine ⟨hs.1.trans ?_, (show uniformGrid s t n i ≤ t from ?_).trans ht.2⟩
@@ -112,35 +58,5 @@ private theorem uniformGrid_mem_Icc {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t
          _ ≤ _ := uniformGrid_monotone hst n (Nat.zero_le i)
   · calc _ ≤ uniformGrid s t n (n+1) := uniformGrid_monotone hst n hi
          _ = t := uniformGrid_end s t n
-
-private theorem mesh_error_sum (hM : Martingale M F μ) (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    (∑ i ∈ Finset.range (n+1), ∫ ω, |increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω|^3 ∂μ) ≤
-      ε*(v t-v s) + ε⁻¹*(∑ i ∈ Finset.range (n+1), ∫ ω,
-        (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) := by
-  let g := uniformGrid s t n
-  have hb (i : ℕ) (hi : i ∈ Finset.range (n+1)) :
-      (∫ ω, |increment M (g i) (g (i+1)) ω|^3 ∂μ) ≤
-        ε*(v (g (i+1))-v (g i)) + ε⁻¹*(∫ ω, (increment M (g i) (g (i+1)) ω)^4 ∂μ) := by
-    have hi' := Finset.mem_range.mp hi
-    have hi1 : i+1 ≤ n+1 := by omega
-    have hsi := uniformGrid_mem_Icc hs ht hst (le_of_lt hi')
-    have hti := uniformGrid_mem_Icc hs ht hst hi1
-    have hsti := uniformGrid_monotone hst n (Nat.le_succ i)
-    have hi1' := increment_sq_integrable h4 (g i) (g (i+1))
-    have hi2' := increment_fourth_integrable h4 (g i) (g (i+1))
-    have h := integral_mono (increment_cube_integrable h4 _ _)
-      ((hi1'.const_mul ε).add (hi2'.const_mul ε⁻¹)) (fun ω ↦ cube_le_quad_fourth _ hε)
-    simp only [Pi.add_apply] at h
-    rw [integral_add (hi1'.const_mul ε) (hi2'.const_mul ε⁻¹), integral_const_mul, integral_const_mul,
-      mean_increment_sq_of_deterministicQV hM h4 hQV hsi hti hsti] at h
-    exact h
-  refine (Finset.sum_le_sum hb).trans_eq ?_
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-    sum_clock_diff v s t n (n+1), uniformGrid_end]
-
-
-end Measure
 
 end TruthMines.Core.Probability.Martingale

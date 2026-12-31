@@ -1,8 +1,10 @@
 module
 
 public import TruthMines.Core.Probability.Martingale.FiniteLindeberg
+public import TruthMines.Core.Probability.Martingale.Clock
+public import TruthMines.Core.Probability.Martingale.ConditionalLaw
 import all TruthMines.Core.Probability.Martingale.FiniteLindeberg
-import all TruthMines.Core.Probability.Martingale.QuadraticVariation
+import all TruthMines.Core.Probability.Martingale.Increments
 import all TruthMines.Core.Probability.Martingale.PartitionLimit
 import Mathlib.MeasureTheory.Function.L2Space
 
@@ -94,7 +96,7 @@ theorem conditional_gaussian_characteristic_of_compensated (hM : Martingale M F 
   have hc1 : 0 ≤ c1 := by dsimp [c1]; positivity
   have h2 := memLp_two_of_compensated hM hComp
   have hmono : MonotoneOn v (Icc a b) :=
-    fun _ _ _ _ hxy ↦ sub_nonneg.mp (increment_clock_nonneg hM h2 hComp hxy)
+    fun _ _ _ _ hxy ↦ sub_nonneg.mp (increment_clock_nonneg hM hComp hxy)
   let P2 (n : ℕ) := ∑ i ∈ Finset.range (n+1),
     (u^2*(v (uniformGrid s t n (i+1))-v (uniformGrid s t n i))/2)^2
   have hP2 : Tendsto P2 atTop (𝓝 0) := by
@@ -116,7 +118,7 @@ theorem conditional_gaussian_characteristic_of_compensated (hM : Martingale M F 
       c2*(∫ ω in {ω | δ < |increment M (g k) (g (k+1)) ω|},
         (increment M (g k) (g (k+1)) ω)^2 ∂μ)+c3*p k^2
     have hpk (k : ℕ) (_ : k < n+1) : 0 ≤ p k := by
-      have h := increment_clock_nonneg hM h2 hComp (uniformGrid_monotone hst n (Nat.le_succ k))
+      have h := increment_clock_nonneg hM hComp (uniformGrid_monotone hst n (Nat.le_succ k))
       exact div_nonneg (mul_nonneg (sq_nonneg _) h) (by norm_num)
     have hstep (k : ℕ) (_ : k < n+1) : ‖L (k+1) - Real.exp (-p k) • L k‖ ≤ e k := by
       have hgs : s ≤ g k := by
@@ -135,7 +137,7 @@ theorem conditional_gaussian_characteristic_of_compensated (hM : Martingale M F 
       have hD2 : Integrable (fun ω ↦ D ω^2) μ := real_sq_integrable (increment_memLp h2 _ _)
       have hMean := increment_condExp_zero hM hgk
       have hVar := increment_sq_condExp_of_compensated hM h2 hComp hgk
-      have hd := increment_clock_nonneg hM h2 hComp hgk
+      have hd := increment_clock_nonneg hM hComp hgk
       have h := characteristic_step_lindeberg (F.le (g k)) hD hDm hD2 hG
         (fun ω ↦ (norm_characteristicPhase u _).le) hMean hd hVar (F.mono hgs A hA) u δ hδ
       have hphase (ω : Ω) : G ω * BoundedContinuousFunction.innerProbChar u (D ω) =
@@ -167,7 +169,7 @@ theorem conditional_gaussian_characteristic_of_compensated (hM : Martingale M F 
   have hX : ‖X‖ = 0 := by
     by_contra hne
     have hx : 0 < ‖X‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-    have hd : 0 ≤ v t-v s := increment_clock_nonneg hM h2 hComp hst
+    have hd : 0 ≤ v t-v s := increment_clock_nonneg hM hComp hst
     let δ := ‖X‖/(2*(c1*(v t-v s)+1))
     have hδ : 0 < δ := by dsimp [δ]; positivity
     have he := hεbound δ hδ
@@ -193,8 +195,7 @@ theorem levy_of_compensated_square (hM : Martingale M F μ)
       Measure.map (increment M s t) (μ.restrict A) =
         μ A • gaussianReal 0 ((v t-v s).toNNReal)) ∧
     Indep (F s) (MeasurableSpace.comap (increment M s t) (borel ℝ)) μ := by
-  have h2 := memLp_two_of_compensated hM hComp
-  have hd := increment_clock_nonneg hM h2 hComp hst
+  have hd := increment_clock_nonneg hM hComp hst
   have hLaw (A : Set Ω) (hA : MeasurableSet[F s] A) :
       Measure.map (increment M s t) (μ.restrict A) =
         μ A • gaussianReal 0 ((v t-v s).toNNReal) :=

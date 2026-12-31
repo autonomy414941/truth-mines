@@ -53,67 +53,26 @@ clock continuity, and the bounded characteristic-function telescope
 give the conditional characteristic identity on every past event.
 Uniqueness then gives the actual restricted measure and independence.
 
-## Independent partition criterion and variation estimates
-
-The theorem `levy_deterministic_clock` also obtains the same
-fixed-time conditional laws from L⁴ coordinates and literal mean-square
-convergence of squared-increment sums on every subinterval. Actual
-squared-error integrability is part of the premise. This theorem
-does not assume path continuity or a compensated-square martingale;
-the deterministic conditional variance follows from the partition
-limit. It is particularly useful when a concrete fourth-moment
-calculation already supplies mean-square variation.
-
-No separate fourth-increment-rate or Lipschitz-clock hypothesis is
-needed. The centered squared increments give the exact identity
-$$
-  \sum_i \mathbf E(D_i^4)
-    = \mathbf E[(S_n-(v(t)-v(s)))^2]+\sum_i d_i^2,
-$$
-where d_i are the clock increments and S_n=Σ D_i². Continuity
-and monotonicity of the clock make the latter sum vanish. The
-theorem `meanSquareQV_of_compensated` independently proves the
-partition premise when continuous paths have an L⁴ random envelope,
-by dominated convergence of maximal increments and Young's inequality.
-This stronger variation estimate is not a premise of the main
-Lévy theorem.
-
-In the independent partition criterion clock continuity cannot be
-deleted: a fair random sign revealed at a fixed time gives a
-martingale with one jump and deterministic step-clock variation,
-but its increment across the jump is not Gaussian. The main theorem
-retains clock continuity as a standard hypothesis of the
-classical formulation. It assumes actual a.e. path continuity, not
-merely a continuous modification, and makes no local-martingale claim.
-
 ## Proof modules
 
-- `QuadraticVariation.lean`: native increments, uniform partitions,
-  mean-absolute variation predicate with actual integrability, and
-  set-integral martingale Pythagoras giving conditional first and
-  second moments.
+- `Increments.lean`: native process increments, uniform-grid identities,
+  conditional increment mean and set-integral orthogonality.
 - `CharacteristicFunction.lean`: Mathlib's native bounded
   characteristic functions, global cubic and quadratic Taylor
   estimates, Gaussian-step remainder, conditional pull-out.
-- `Levy.lean`: one-step characteristic estimate with an integrable
-  remainder bound and its cubic specialization.
-- `PartitionLimit.lean`: finite characteristic telescope, exact
-  clock sums, and fourth-moment control of cubic mesh error.
-- `Clock.lean`: monotonicity and vanishing squared clock increments
-  on fine meshes.
-- `CenteredSquares.lean`: exact centered-square orthogonality and
-  fourth-sum identity from conditional variance.
-- `GaussianLaw.lean`: partition-criterion conditional characteristic
-  identity.
-- `ConditionalLaw.lean`: native characteristic uniqueness and
-  independence from restricted Gaussian laws; shared by both proofs.
-- `MeanSquare.lean`: actual L² variation predicate and independent
-  mean-square partition criterion.
-- `CompensatedSquare.lean`: conditional variance from native M²−v
-  martingale; optional L⁴ mean-square variation estimate.
-- `FiniteLindeberg.lean`: derived square integrability, finite-grid
-  first hits, tight large-increment second-moment estimate, vanishing
-  Lindeberg sum.
+- `Levy.lean`: one-step characteristic estimate with an
+  integrable remainder bound.
+- `PartitionLimit.lean`: finite characteristic telescope and exact
+  clock and grid sums.
+- `Clock.lean`: vanishing squared increments of a monotone
+  continuous deterministic clock.
+- `CompensatedSquare.lean`: conditional variance from the compensating
+  martingale and pathwise vanishing maximal grid increment.
+- `ConditionalLaw.lean`: native uniqueness of the conditional
+  characteristic function and filtration independence.
+- `FiniteLindeberg.lean`: derived square integrability and nonnegative
+  clock increments, finite-grid first hits, tight large-increment
+  second-moment estimate, vanishing Lindeberg sum.
 - `LindebergCharacteristic.lean`: L² conditional characteristic
   telescope and the main continuous-martingale theorem.
 

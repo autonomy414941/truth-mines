@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Core.Probability.Martingale.GaussianLaw
+public import TruthMines.Core.Probability.Martingale.Levy
 public import Mathlib.Probability.Independence.Basic
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
 # The actual Gaussian law and independence of the past
 
-Under the regular deterministic-clock hypotheses of the characteristic
-theorem, every past-event restriction pushes forward to the Gaussian
-law multiplied by the mass of that event. Thus the increment is
+From the conditional characteristic identity, every past-event
+restriction pushes forward to the Gaussian law multiplied by the
+mass of that event. Thus the increment is
 Gaussian and independent of the full past filtration.
 -/
 
@@ -65,34 +65,6 @@ theorem conditional_gaussian_law_of_characteristic (hM : Martingale M F μ)
     rw [Real.coe_toNNReal _ hd, Complex.ofReal_sub]
     ring
 
-/-- Conditional Gaussianity as an equality of actual measures. This
-includes zero clock increments, for which Mathlib's variance-zero
-Gaussian is the Dirac measure. -/
-theorem conditional_gaussian_increment_law (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
-    (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hFourthLimit : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range (n+1), ∫ ω,
-      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) atTop (𝓝 0))
-    {A : Set Ω} (hA : MeasurableSet[F s] A) :
-    Measure.map (increment M s t) (μ.restrict A) =
-      μ A • gaussianReal 0 ((v t-v s).toNNReal) := by
-  exact conditional_gaussian_law_of_characteristic hM (clock_increment_nonneg hM h4 hQV hs ht hst)
-    (conditional_gaussian_characteristic hM h4 hcont hQV hs ht hst hFourthLimit hA)
-
-/-- The unconditional Gaussian law, derived from the past event univ. -/
-theorem gaussian_increment_law (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
-    (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hFourthLimit : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range (n+1), ∫ ω,
-      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) atTop (𝓝 0)) :
-    Measure.map (increment M s t) μ = gaussianReal 0 ((v t-v s).toNNReal) := by
-  simpa using conditional_gaussian_increment_law hM h4 hcont hQV hs ht hst hFourthLimit
-    (A := Set.univ) MeasurableSet.univ
-
 /-- A restricted Gaussian law on every past event gives the native
 independence between the increment and the whole past. -/
 theorem gaussian_increment_indep_of_restricted_law (hM : Martingale M F μ)
@@ -117,18 +89,5 @@ theorem gaussian_increment_indep_of_restricted_law (hM : Martingale M F μ)
   rw [Measure.map_apply hm hD] at h2
   rw [inter_comm]
   exact h1.trans (by rw [← h2])
-
-/-- The increment σ-algebra is independent of the entire past filtration,
-in Mathlib's native independence predicate. -/
-theorem gaussian_increment_indep_past (hM : Martingale M F μ)
-    (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
-    (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hFourthLimit : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range (n+1), ∫ ω,
-      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) atTop (𝓝 0)) :
-    Indep (F s) (MeasurableSpace.comap (increment M s t) (borel ℝ)) μ := by
-  exact gaussian_increment_indep_of_restricted_law hM
-    (fun _ hA ↦ conditional_gaussian_increment_law hM h4 hcont hQV hs ht hst hFourthLimit hA)
 
 end TruthMines.Core.Probability.Martingale

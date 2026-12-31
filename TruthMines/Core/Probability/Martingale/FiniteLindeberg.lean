@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Probability.Martingale.CompensatedSquare
 import all TruthMines.Core.Probability.Martingale.CompensatedSquare
-import all TruthMines.Core.Probability.Martingale.QuadraticVariation
+import all TruthMines.Core.Probability.Martingale.Increments
 import all TruthMines.Core.Probability.Martingale.PartitionLimit
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -107,11 +107,12 @@ private theorem setIntegral_increment_sq (hM : Martingale M F μ)
   rw [setIntegral_congr_ae (F.le s A hA) (h.mono fun _ he _ ↦ he)]
   simp [mul_comm]
 
-private theorem increment_clock_nonneg (hM : Martingale M F μ)
-    (h2 : ∀ t, MemLp (M t) 2 μ)
+/-- A native compensated-square martingale has a nondecreasing
+deterministic clock, hence nonnegative increment variance. -/
+theorem increment_clock_nonneg (hM : Martingale M F μ)
     (hComp : Martingale (fun t ω ↦ (M t ω)^2-v t) F μ)
     {s t : ℝ} (hst : s ≤ t) : 0 ≤ v t-v s := by
-  have h := setIntegral_increment_sq hM h2 hComp hst (A := univ) MeasurableSet.univ
+  have h := setIntegral_increment_sq hM (memLp_two_of_compensated hM hComp) hComp hst (A := univ) MeasurableSet.univ
   simpa using (integral_nonneg (μ := μ.restrict univ) (fun ω ↦ sq_nonneg (increment M s t ω))).trans_eq h
 
 private theorem square_setIntegral_mono (hM : Martingale M F μ)
@@ -124,7 +125,7 @@ private theorem square_setIntegral_mono (hM : Martingale M F μ)
   rw [integral_sub (real_sq_integrable (h2 s)).integrableOn (integrable_const _).integrableOn,
     integral_sub (real_sq_integrable (h2 t)).integrableOn (integrable_const _).integrableOn] at hc
   simp only [integral_const, smul_eq_mul, measureReal_def, Measure.restrict_apply_univ] at hc
-  have h := mul_nonneg (increment_clock_nonneg hM h2 hComp hst) (show 0 ≤ μ.real A from ENNReal.toReal_nonneg)
+  have h := mul_nonneg (increment_clock_nonneg hM hComp hst) (show 0 ≤ μ.real A from ENNReal.toReal_nonneg)
   simp only [measureReal_def] at h
   linarith only [hc,h,show (v t-v s)*(μ A).toReal=(μ A).toReal*v t-(μ A).toReal*v s by ring]
 
@@ -209,7 +210,7 @@ private theorem gridLindeberg_bound (hM : Martingale M F μ)
   have hCm (i : ℕ) : MeasurableSet (C i) := F.le (g i) _ (hCg i)
   have hAm (i : ℕ) : MeasurableSet (A i) := F.le (g (i+1)) _ (hA i)
   have hJm (i : ℕ) : MeasurableSet (J i) := F.le (g i) _ (hJ i)
-  have hd (i : ℕ) : 0 ≤ d i := increment_clock_nonneg hM h2 hComp (hg (Nat.le_succ i))
+  have hd (i : ℕ) : 0 ≤ d i := increment_clock_nonneg hM hComp (hg (Nat.le_succ i))
   have hdSum : (∑ i ∈ Finset.range N, d i) = v t-v s := by
     simp only [d, g, sum_clock_diff, N, uniformGrid_end]
   have hIt := real_sq_integrable (h2 t)
@@ -344,7 +345,7 @@ private theorem gridLindeberg_bound (hM : Martingale M F μ)
     ← Finset.sum_mul, ← Finset.sum_mul, hdSum, ← Finset.mul_sum,
     sum_firstHit_integrals (integrable_const _) hAm] at h
   simp only [integral_const, measureReal_def, Measure.restrict_apply_univ, smul_eq_mul] at h
-  have hdV : 0 ≤ v t-v s := increment_clock_nonneg hM h2 hComp hst
+  have hdV : 0 ≤ v t-v s := increment_clock_nonneg hM hComp hst
   have hfinal := mul_le_mul_of_nonneg_left hExitProb (show 0 ≤ v t-v s+4*K by positivity)
   change gridLindeberg M μ s t δ n ≤ _
   change _ ≤ (v t-v s+4*K^2)*μ.real (C N)+(v t-v s+4*K)*E/K^2+
@@ -392,7 +393,7 @@ theorem gridLindeberg_tendsto_zero (hM : Martingale M F μ)
   let E := ∫ ω, (M t ω)^2 ∂μ
   let V := v t-v s
   have h2 := memLp_two_of_compensated hM hComp
-  have hV : 0 ≤ V := increment_clock_nonneg hM h2 hComp hst
+  have hV : 0 ≤ V := increment_clock_nonneg hM hComp hst
   have hEn : 0 ≤ E := integral_nonneg fun _ ↦ sq_nonneg _
   let T (k : ℕ) := ∫ ω in {ω | (k:ℝ)+1 < (M t ω)^2}, (M t ω)^2 ∂μ
   have hT : Tendsto T atTop (𝓝 0) := terminal_tail_tendsto_zero hM h2 t

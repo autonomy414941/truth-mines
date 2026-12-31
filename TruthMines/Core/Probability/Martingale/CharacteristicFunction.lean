@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Probability.Martingale.QuadraticVariation
+public import TruthMines.Core.Probability.Martingale.Increments
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut

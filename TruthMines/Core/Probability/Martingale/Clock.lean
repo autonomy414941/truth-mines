@@ -8,10 +8,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Continuous deterministic clocks
 
-The clock is nondecreasing by the derived conditional second moment,
-and continuity on the compact interval makes the sum of the squared
-clock increments vanish along uniform partitions. No Lipschitz
-assumption or quantitative mesh estimate is used.
+The sum of squared increments of a monotone continuous clock
+vanishes on fine uniform grids.
 -/
 
 @[expose] public section
@@ -27,13 +25,6 @@ namespace TruthMines.Core.Probability.Martingale
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
-
-theorem clock_increment_nonneg (hM : Martingale M F μ) (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
-    0 ≤ v t-v s := by
-  rw [← mean_increment_sq_of_deterministicQV hM h4 hQV hs ht hst]
-  exact integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Uniform continuity of the deterministic clock gives vanishing
 squared clock increments over every sequence of uniform meshes. -/
