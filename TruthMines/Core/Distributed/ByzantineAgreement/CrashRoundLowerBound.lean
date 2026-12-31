@@ -14,8 +14,8 @@ namespace TruthMines.Core.Distributed.ByzantineAgreement
 # Fischer–Lynch Synchronous Crash-Consensus Round Lower Bound (`f + 1` Rounds)
 
 This module formalizes deterministic synchronous crash-fault message-passing consensus and proves
-the tight `f + 1` round lower bound of Fischer and Lynch (IPL 1982; Lynch Ch. 6 Theorem 6.31;
-Raynal Ch. 14) via the bivalency and gradual-omission chain method of Aguilera and Toueg (IPL 1999),
+the tight `f + 1` round lower bound of Fischer and Lynch (IPL 1982; Lynch Ch. 6 §6.7 Theorem 6.33;
+Raynal Ch. 14) via the bivalency and gradual-omission chain method of Aguilera and Toueg (IPL 1999, Theorem 1),
 together with the matching `(f + 1)`-round `FloodSet` upper bound:
 
 * **Synchronous Crash-Fault Model (`CrashSyncProtocol`, `CrashPattern`, `crashedBy`,
@@ -46,9 +46,8 @@ together with the matching `(f + 1)`-round `FloodSet` upper bound:
 * M. K. Aguilera and S. Toueg, *A Simple Bivalency Proof that t-Resilient Consensus Requires t + 1
   Rounds*, Information Processing Letters 71(3–4), 1999, pp. 155–158.
 * N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Section 6.2.1 (`FloodSet`) and
-  Section 6.7 (Theorem 6.31).
-* M. Raynal, *Fault-Tolerant Message-Passing Distributed Systems*, Springer, 2018, Chapter 14
-  (Theorem 14.1).
+  Section 6.7 (Theorem 6.33; Theorem 6.31 treats the 1-crash case).
+* M. Raynal, *Fault-Tolerant Message-Passing Distributed Systems*, Springer, 2018, Chapter 14.
 -/
 
 /-- A deterministic `R`-round synchronous crash-fault binary consensus protocol on `n` processes.
@@ -1039,8 +1038,8 @@ theorem not_solvesCrashConsensus_eq_rounds {n f : ℕ} {S M : Type*}
 end Bivalency
 
 /-- **Fischer–Lynch Synchronous Crash-Consensus Round Lower Bound** (Fischer & Lynch, IPL 1982;
-Lynch, *Distributed Algorithms*, Theorem 6.31; Raynal, *Fault-Tolerant Message-Passing Distributed
-Systems*, Theorem 14.1):
+Aguilera & Toueg, IPL 1999, Theorem 1; Lynch, *Distributed Algorithms*, Section 6.7 Theorem 6.33;
+Raynal, *Fault-Tolerant Message-Passing Distributed Systems*, Chapter 14):
 For any `n ≥ f + 2` processes, any `R`-round deterministic synchronous crash-fault protocol solving
 `f`-crash consensus requires `f + 1 ≤ R` rounds. -/
 theorem crash_consensus_round_lower_bound {n R f : ℕ} {S M : Type*}

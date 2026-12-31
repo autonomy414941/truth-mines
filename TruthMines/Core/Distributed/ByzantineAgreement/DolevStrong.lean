@@ -23,12 +23,15 @@ Agreement, Validity, and Termination for **all** `n > f` (breaking the unauthent
 barrier of Pease–Shostak–Lamport):
 
 * **Unforgeable Signature-Chain Model (`SignedMsg`, `SignedMsg.ValidChain`, `AuthSyncProtocol`,
-  `AuthByzantineAdversary`, `authExecState`, `IsUnforgeable`)**: synchronous round-based protocols
-  exchanging finite sets of signature chains `⟨val, signers⟩`. A Byzantine adversary may equivocate
-  arbitrarily across recipients and may even rush within a round (`r' ≤ r`), subject only to
-  cryptographic unforgeability (`IsUnforgeable`): whenever a faulty process sends a chain
-  containing an honest signer `h`, `h` must have actually emitted the suffix starting at `h` in
-  some round `r' ≤ r`.
+  `AuthByzantineAdversary`, `authExecState`, `authDelivered`, `IsUnforgeable`,
+  `RespectsSignatures`, `honest_signer_provenance`)**: synchronous round-based protocols exchanging
+  finite sets of signature chains `⟨val, signers⟩`. A Byzantine adversary may equivocate arbitrarily
+  across recipients and may even rush within a round (`r' ≤ r`), subject to cryptographic
+  unforgeability (`IsUnforgeable`), while honest protocols must satisfy signature provenance
+  (`RespectsSignatures`, required in every authenticated solution predicate): an honest process can
+  only originate unsigned/self-signed messages, forward previously received chains, or prepend its
+  own signature to a previously received chain. Together these yield `honest_signer_provenance`
+  (Lamport–Shostak–Pease §4 A4) across all senders, honest or faulty.
 * **Dolev–Strong Single-Commander Protocol (`dolevStrongProtocol n f c defaultVal`)**: `(f + 1)`-
   round authenticated Byzantine Broadcast / Byzantine Generals protocol for any value type `V`
   with `[DecidableEq V]`:
@@ -45,16 +48,21 @@ barrier of Pease–Shostak–Lamport):
     `n ≥ 2 * f + 1`, explicitly contrasting with `byzantine_agreement_lower_bound` in the regime
     `2 * f + 1 ≤ n ≤ 3 * f` (e.g. `n = 3, f = 1`).
   * **Authenticated Feasibility Contrast (`authenticated_breaks_unauthenticated_barrier`)**: for
-    every `f ≥ 1` and `n` with `f + 1 ≤ n ≤ 3 * f`, authenticated Byzantine Broadcast is solvable
-    in `f + 1` rounds (with at least one honest process) while unauthenticated `f`-Byzantine
-    Agreement is impossible whenever `2 ≤ n`.
+    every `f ≥ 1` and `n` with `f + 1 ≤ n ≤ 3 * f` (`2 ≤ n`), contrasts authenticated
+    single-commander Byzantine Broadcast and Interactive Consistency (both solvable in `f + 1`
+    rounds with at least one honest process) against unauthenticated multi-input `f`-Byzantine
+    Agreement (impossible for `n ≤ 3 * f`); for the direct same-task multi-input Strong-Validity
+    Byzantine Agreement contrast at `2 * f + 1 ≤ n ≤ 3 * f`, see
+    `dolevStrongBA_solvesAuthByzantineAgreement`.
 
 ## References
 
 * D. Dolev and H. R. Strong, *Authenticated Algorithms for Byzantine Agreement*, SIAM Journal on
   Computing 12(4), 1983, pp. 656–666 (Theorem 1).
-* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Section 6.4 (Theorem 6.26).
-* M. Raynal, *Fault-Tolerant Message-Passing Distributed Systems*, Springer, 2018, Section 14.3.
+* L. Lamport, R. Shostak, and M. Pease, *The Byzantine Generals Problem*, ACM Trans. Program.
+  Lang. Syst. 4(3), 1982, Section 4 (Assumption A4).
+* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Section 6.2.4.
+* M. Raynal, *Fault-Tolerant Message-Passing Distributed Systems*, Springer, 2018, Chapter 14.
 -/
 
 /-- A value `val : V` accompanied by a chain of signers `signers : List (Fin n)`, ordered from the
@@ -97,6 +105,14 @@ def authExecState {n R : ℕ} {I O S V : Type*} (proto : AuthSyncProtocol n R I 
         if q ∈ adv.faulty then adv.byzMsg r q p
         else proto.send r q p (authExecState proto input adv r q))
 
+/-- Signed messages delivered from sender `q` to recipient `p` in round `r` under protocol
+`proto`, input `input`, and adversary `adv`. -/
+def authDelivered {n R : ℕ} {I O S V : Type*} (proto : AuthSyncProtocol n R I O S V)
+    (input : Fin n → I) (adv : AuthByzantineAdversary n V)
+    (r : ℕ) (q p : Fin n) : Finset (SignedMsg n V) :=
+  if q ∈ adv.faulty then adv.byzMsg r q p
+  else proto.send r q p (authExecState proto input adv r q)
+
 /-- Final output of process `p` after `R` synchronous rounds of `proto`. -/
 def authExecOutput {n R : ℕ} {I O S V : Type*} (proto : AuthSyncProtocol n R I O S V)
     (input : Fin n → I) (adv : AuthByzantineAdversary n V) (p : Fin n) : O :=
@@ -118,13 +134,101 @@ def IsUnforgeable {n R : ℕ} {I O S V : Type*} (proto : AuthSyncProtocol n R I 
       ∃ r' ≤ r, ∃ p' : Fin n,
         ⟨m.val, h :: rest⟩ ∈ proto.send r' h p' (authExecState proto input adv r' h)
 
+/-- **Honest Signature Provenance (Signing Discipline)**:
+Every honest process `p ∉ adv.faulty` in round `r` can only send signed messages `m` that:
+1. carry no external signatures (`m.signers = []` or `m.signers = [p]`), or
+2. were previously delivered to `p` in some earlier round `r' < r` (unmodified relay), or
+3. prepend `p`'s own signature (`m.signers = p :: rest`) to a chain `⟨m.val, rest⟩`
+   previously delivered to `p` in some earlier round `r' < r`.
+
+Together with `IsUnforgeable` on faulty senders, this enforces Lamport–Shostak–Pease §4
+assumption A4 globally: no process (honest or faulty) can forge an honest process's
+signature. -/
+def RespectsSignatures {n R : ℕ} {I O S V : Type*}
+    (proto : AuthSyncProtocol n R I O S V) : Prop :=
+  ∀ (input : Fin n → I) (adv : AuthByzantineAdversary n V)
+    (r : ℕ) (p q : Fin n) (m : SignedMsg n V),
+    p ∉ adv.faulty →
+    m ∈ proto.send r p q (authExecState proto input adv r p) →
+    (m.signers = [] ∨ m.signers = [p]) ∨
+    (∃ r' < r, ∃ q' : Fin n, m ∈ authDelivered proto input adv r' q' p) ∨
+    (∃ rest : List (Fin n), m.signers = p :: rest ∧
+      ∃ r' < r, ∃ q' : Fin n, ⟨m.val, rest⟩ ∈ authDelivered proto input adv r' q' p)
+
+/-- **Universal Honest-Signer Provenance**:
+Under `RespectsSignatures proto` and `IsUnforgeable proto input adv`, whenever *any* process
+`q` (honest or faulty) delivers a message `m` in round `r` whose signer chain contains an
+honest process `h ∉ adv.faulty` (`m.signers = pref ++ h :: rest`), `h` itself must have
+emitted the suffix `⟨m.val, h :: rest⟩` in some round `r' ≤ r`. -/
+theorem honest_signer_provenance {n R : ℕ} {I O S V : Type*}
+    {proto : AuthSyncProtocol n R I O S V}
+    (hresp : RespectsSignatures proto)
+    {input : Fin n → I} {adv : AuthByzantineAdversary n V}
+    (hunf : IsUnforgeable proto input adv) :
+    ∀ (r : ℕ) (q p : Fin n) (m : SignedMsg n V),
+      m ∈ authDelivered proto input adv r q p →
+      ∀ (h : Fin n) (pref rest : List (Fin n)),
+        h ∉ adv.faulty →
+        m.signers = pref ++ h :: rest →
+        ∃ r' ≤ r, ∃ p' : Fin n,
+          ⟨m.val, h :: rest⟩ ∈ proto.send r' h p' (authExecState proto input adv r' h) := by
+  intro r
+  induction r using Nat.strong_induction_on with
+  | h r ih =>
+    intro q p m hm h pref rest hh hsig
+    by_cases hq : q ∈ adv.faulty
+    · simp only [authDelivered, hq, ↓reduceIte] at hm
+      exact hunf r q p m hq hm h pref rest hh hsig
+    · simp only [authDelivered, hq, ↓reduceIte] at hm
+      by_cases hself : pref = [] ∧ q = h
+      · rcases hself with ⟨hpref, hqh⟩
+        subst hpref
+        subst hqh
+        simp only [List.nil_append] at hsig
+        refine ⟨r, le_rfl, p, ?_⟩
+        have hmEq : (⟨m.val, q :: rest⟩ : SignedMsg n V) = m := by
+          cases m
+          simpa using hsig.symm
+        rwa [hmEq]
+      · rcases hresp input adv r q p m hq hm with htriv | hfwd | hext
+        · rcases htriv with hempty | hsing
+          · rw [hempty] at hsig
+            cases pref <;> simp at hsig
+          · rw [hsing] at hsig
+            cases pref with
+            | nil =>
+              simp only [List.nil_append, List.cons.injEq] at hsig
+              exact absurd ⟨rfl, hsig.1⟩ hself
+            | cons a as =>
+              simp only [List.cons_append, List.cons.injEq] at hsig
+              cases as <;> simp at hsig
+        · rcases hfwd with ⟨r', hr', q', hm'⟩
+          obtain ⟨r'', hr'', p', hsent⟩ := ih r' hr' q' q m hm' h pref rest hh hsig
+          exact ⟨r'', le_trans hr'' (le_of_lt hr'), p', hsent⟩
+        · rcases hext with ⟨rest', hcons, r', hr', q', hm'⟩
+          cases pref with
+          | nil =>
+            simp only [List.nil_append] at hsig
+            rw [hcons] at hsig
+            have hqh : q = h := (List.cons.inj hsig).1
+            exact absurd ⟨rfl, hqh⟩ hself
+          | cons a pref' =>
+            simp only [List.cons_append] at hsig
+            rw [hcons] at hsig
+            have hrest : rest' = pref' ++ h :: rest := (List.cons.inj hsig).2
+            obtain ⟨r'', hr'', p', hsent⟩ :=
+              ih r' hr' q' q ⟨m.val, rest'⟩ hm' h pref' rest hh hrest
+            exact ⟨r'', le_trans hr'' (le_of_lt hr'), p', hsent⟩
+
 /-- **Authenticated Byzantine Broadcast (Single-Commander Byzantine Agreement / Byzantine Generals)**
 for commander `c : Fin n` tolerating up to `f` Byzantine faults:
-1. **Agreement**: all honest processes output the same value (even when `c` is faulty).
-2. **Validity**: if `c` is honest, every honest process outputs `input c`.
+1. **Honest Signature Provenance**: the protocol obeys `RespectsSignatures`.
+2. **Agreement**: all honest processes output the same value (even when `c` is faulty).
+3. **Validity**: if `c` is honest, every honest process outputs `input c`.
 (Fixed-round termination after `R` rounds is built into `authExecOutput`.) -/
 structure SolvesAuthBroadcast {n R : ℕ} {S V : Type*}
     (proto : AuthSyncProtocol n R V V S V) (c : Fin n) (f : ℕ) : Prop where
+  honest_provenance : RespectsSignatures proto
   agreement : ∀ (input : Fin n → V) (adv : AuthByzantineAdversary n V),
     adv.faulty.card ≤ f →
     IsUnforgeable proto input adv →
@@ -432,6 +536,30 @@ theorem dolevStrong_honest_commander_extracted_eq_singleton (input : Fin n → V
     have h1 := ds_extract_of_recv input adv 0 p c ⟨input c, [c]⟩ hm0 ⟨by simp, rfl, rfl⟩
     exact ds_extracted_mono input adv p (Nat.succ_le_succ (Nat.zero_le f)) h1
 
+/-- The Dolev–Strong single-commander protocol obeys honest signature provenance. -/
+theorem dolevStrongProtocol_respectsSignatures (n f : ℕ) (c : Fin n) {V : Type*} [DecidableEq V]
+    (defaultVal : V) :
+    RespectsSignatures (dolevStrongProtocol n f c defaultVal) := by
+  intro input adv r p q m _ hm
+  cases r with
+  | zero =>
+    rw [authExecState] at hm
+    dsimp only [dolevStrongProtocol] at hm
+    split_ifs at hm with hpc
+    · subst hpc
+      simp only [Finset.mem_singleton] at hm
+      subst hm
+      exact Or.inl (Or.inr rfl)
+    · simp at hm
+  | succ r =>
+    rw [authExecState] at hm
+    dsimp only [dolevStrongProtocol] at hm
+    rcases Finset.mem_image.1 hm with ⟨m₀, hm₀, rfl⟩
+    rcases Finset.mem_filter.1 hm₀ with ⟨hm₀v, _⟩
+    rcases Finset.mem_filter.1 hm₀v with ⟨hm₀r, _⟩
+    rcases Finset.mem_biUnion.1 hm₀r with ⟨q', _, hq'⟩
+    exact Or.inr (Or.inr ⟨m₀.signers, rfl, r, Nat.lt_succ_self r, q', hq'⟩)
+
 /-- **Dolev–Strong Theorem 1** (Dolev & Strong, SIAM J. Comput. 1983):
 For every `n f : ℕ`, commander `c : Fin n`, and value type `V`, the `(f + 1)`-round protocol
 `dolevStrongProtocol n f c defaultVal` solves authenticated `f`-Byzantine Broadcast (Agreement,
@@ -440,6 +568,7 @@ non-vacuous for every `n ≥ f + 1`). -/
 theorem dolevStrong_solvesAuthBroadcast (n f : ℕ) (c : Fin n) {V : Type*} [DecidableEq V]
     (defaultVal : V) :
     SolvesAuthBroadcast (dolevStrongProtocol n f c defaultVal) c f where
+  honest_provenance := dolevStrongProtocol_respectsSignatures n f c defaultVal
   agreement := by
     intro input adv hf hunf p₁ p₂ hp₁ hp₂
     change dsDecide defaultVal
@@ -459,10 +588,12 @@ end DSProofs
 
 /-! ### Multi-Commander Interactive Consistency and Multi-Input Authenticated Byzantine Agreement -/
 
-/-- **Authenticated Interactive Consistency**: all honest processes output the same vector
-`Fin n → Bool`, and for every honest process `c`, the `c`-th coordinate equals `input c`. -/
+/-- **Authenticated Interactive Consistency**: the protocol obeys `RespectsSignatures`, all honest
+processes output the same vector `Fin n → Bool`, and for every honest process `c`, the `c`-th
+coordinate equals `input c`. -/
 structure SolvesAuthInteractiveConsistency {n R : ℕ} {S V : Type*}
     (proto : AuthSyncProtocol n R Bool (Fin n → Bool) S V) (f : ℕ) : Prop where
+  honest_provenance : RespectsSignatures proto
   agreement : ∀ (input : Fin n → Bool) (adv : AuthByzantineAdversary n V),
     adv.faulty.card ≤ f →
     IsUnforgeable proto input adv →
@@ -474,10 +605,12 @@ structure SolvesAuthInteractiveConsistency {n R : ℕ} {S V : Type*}
     ∀ c p : Fin n, c ∉ adv.faulty → p ∉ adv.faulty →
       authExecOutput proto input adv p c = input c
 
-/-- **Multi-Input Authenticated `f`-Byzantine Agreement**: Agreement and Strong Validity across all
-honest processes under an unforgeable Byzantine adversary corrupting at most `f` processes. -/
+/-- **Multi-Input Authenticated `f`-Byzantine Agreement**: honest signature provenance, Agreement,
+and Strong Validity across all honest processes under an unforgeable Byzantine adversary corrupting
+at most `f` processes. -/
 structure SolvesAuthByzantineAgreement {n R : ℕ} {S V : Type*}
     (proto : AuthSyncProtocol n R Bool Bool S V) (f : ℕ) : Prop where
+  honest_provenance : RespectsSignatures proto
   agreement : ∀ (input : Fin n → Bool) (adv : AuthByzantineAdversary n V),
     adv.faulty.card ≤ f →
     IsUnforgeable proto input adv →
@@ -579,10 +712,30 @@ private theorem dsIC_extract_of_recv (input : Fin n → Bool) (adv : AuthByzanti
   refine Finset.mem_image.2 ⟨m, Finset.mem_filter.2 ⟨?_, hval⟩, rfl⟩
   exact Finset.mem_biUnion.2 ⟨q, Finset.mem_univ q, hm⟩
 
+/-- The Dolev–Strong Interactive Consistency protocol obeys honest signature provenance. -/
+theorem dolevStrongICProtocol_respectsSignatures (n f : ℕ) :
+    RespectsSignatures (dolevStrongICProtocol n f) := by
+  intro input adv r p q m _ hm
+  cases r with
+  | zero =>
+    rw [authExecState] at hm
+    simp only [dolevStrongICProtocol, Finset.mem_singleton] at hm
+    subst hm
+    exact Or.inl (Or.inr rfl)
+  | succ r =>
+    rw [authExecState] at hm
+    dsimp only [dolevStrongICProtocol] at hm
+    rcases Finset.mem_image.1 hm with ⟨m₀, hm₀, rfl⟩
+    rcases Finset.mem_filter.1 hm₀ with ⟨hm₀v, _⟩
+    rcases Finset.mem_filter.1 hm₀v with ⟨hm₀r, _⟩
+    rcases Finset.mem_biUnion.1 hm₀r with ⟨q', _, hq'⟩
+    exact Or.inr (Or.inr ⟨m₀.signers, rfl, r, Nat.lt_succ_self r, q', hq'⟩)
+
 /-- **Dolev–Strong Interactive Consistency** (all `n` commanders in parallel, `f + 1` rounds,
 valid for all `n f : ℕ`, non-vacuous for all `n ≥ f + 1`). -/
 theorem dolevStrongIC_solvesAuthInteractiveConsistency (n f : ℕ) :
     SolvesAuthInteractiveConsistency (dolevStrongICProtocol n f) f where
+  honest_provenance := dolevStrongICProtocol_respectsSignatures n f
   agreement := by
     intro input adv hf hunf p₁ p₂ hp₁ hp₂
     simp only [authExecOutput, dolevStrongICProtocol]
@@ -805,7 +958,30 @@ theorem dolevStrongBA_solvesAuthByzantineAgreement {n f : ℕ} (hn : 2 * f + 1 �
       · simp [hq]
       · simp [hq, ih q]
   have hIC := dolevStrongIC_solvesAuthInteractiveConsistency n f
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro input adv r p q m hp hm
+    have hmIC : m ∈ (dolevStrongICProtocol n f).send r p q
+        (authExecState (dolevStrongICProtocol n f) input adv r p) := by
+      change m ∈ (dolevStrongICProtocol n f).send r p q
+        (authExecState (dolevStrongBAProtocol n f) input adv r p) at hm
+      rwa [hstate] at hm
+    rcases dolevStrongICProtocol_respectsSignatures n f input adv r p q m hp hmIC with
+      htriv | ⟨r', hr', q', hdel⟩ | ⟨rest, hcons, r', hr', q', hdel⟩
+    · exact Or.inl htriv
+    · refine Or.inr (Or.inl ⟨r', hr', q', ?_⟩)
+      dsimp only [authDelivered] at hdel ⊢
+      split_ifs at hdel ⊢ with hq'
+      · exact hdel
+      · change m ∈ (dolevStrongICProtocol n f).send r' q' p
+          (authExecState (dolevStrongBAProtocol n f) input adv r' q')
+        rwa [hstate]
+    · refine Or.inr (Or.inr ⟨rest, hcons, r', hr', q', ?_⟩)
+      dsimp only [authDelivered] at hdel ⊢
+      split_ifs at hdel ⊢ with hq'
+      · exact hdel
+      · change ⟨m.val, rest⟩ ∈ (dolevStrongICProtocol n f).send r' q' p
+          (authExecState (dolevStrongBAProtocol n f) input adv r' q')
+        rwa [hstate]
   · intro input adv hf hunf p₁ p₂ hp₁ hp₂
     have hunfIC : IsUnforgeable (dolevStrongICProtocol n f) input adv := by
       intro r q p m hq hm h pref rest hh hsig
@@ -856,9 +1032,16 @@ end DSICProofs
 /-- **Authenticated vs. Unauthenticated Feasibility Contrast (`n ≥ f + 1` vs. `n ≥ 3f + 1`)**:
 For every `f ≥ 1` and `n` in the gap `f + 1 ≤ n ≤ 3 * f` (with `2 ≤ n`):
 1. There is always at least one honest process (`∃ p, p ∉ adv.faulty`) whenever `adv.faulty.card ≤ f`.
-2. Dolev–Strong solves authenticated `f`-Byzantine Broadcast (for every commander `c`) and
-   authenticated Interactive Consistency in `f + 1` rounds.
-3. No unauthenticated fixed-round deterministic synchronous protocol solves `f`-Byzantine Agreement. -/
+2. Dolev–Strong solves authenticated `f`-Byzantine Broadcast (single-commander, for every `c`) and
+   authenticated Interactive Consistency in `f + 1` rounds (both obeying `RespectsSignatures`).
+3. No unauthenticated fixed-round deterministic synchronous protocol solves multi-input
+   `f`-Byzantine Agreement.
+
+Note: this theorem contrasts authenticated single-commander broadcast / interactive consistency
+against unauthenticated multi-input agreement across the entire `f + 1 ≤ n ≤ 3 * f` regime; for
+the direct same-task multi-input Strong-Validity Byzantine Agreement contrast at
+`2 * f + 1 ≤ n ≤ 3 * f`, combine `dolevStrongBA_solvesAuthByzantineAgreement` with
+`byzantine_agreement_lower_bound`. -/
 theorem authenticated_breaks_unauthenticated_barrier {n f : ℕ}
     (hn2 : 2 ≤ n) (hf1 : 1 ≤ f) (hlow : f + 1 ≤ n) (hhigh : n ≤ 3 * f) (c : Fin n) :
     (∀ adv : AuthByzantineAdversary n Bool, adv.faulty.card ≤ f → ∃ p : Fin n, p ∉ adv.faulty) ∧

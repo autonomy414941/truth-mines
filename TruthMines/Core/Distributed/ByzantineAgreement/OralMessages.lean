@@ -48,7 +48,7 @@ Pease, Shostak, and Lamport (JACM 1980), packaged directly as an explicit `SyncP
   Lemma 1, Theorem 1).
 * M. Pease, R. Shostak, L. Lamport, *Reaching Agreement in the Presence of Faults*, Journal of
   the ACM 27(2), 1980, pp. 228–234.
-* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Section 6.3.1 (EIGByz).
+* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Section 6.3.2 (EIGByz).
 -/
 
 /-- Strict boolean majority over a finite set `S`: returns `true` iff strictly more than half of
