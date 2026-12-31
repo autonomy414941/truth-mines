@@ -898,6 +898,34 @@ theorem simple_transportToSubgroupOf {N T : Subgroup G} (hNT : N ≤ T) (W : FDR
     Simple (transportToSubgroupOf hNT W) :=
   simple_pullbackFDRep_of_surjective (Subgroup.subgroupOfEquivOfLe hNT).surjective W
 
+/-- Inside the inertia subgroup `T = I_G(W)`, the transported representation `W_T` of `N_T`
+has full inertia subgroup `I_T(W_T) = ⊤`. -/
+theorem inertiaSubgroup_transportToSubgroupOf_eq_top (N : Subgroup G) [N.Normal] (W : FDRep ℂ N) :
+    inertiaSubgroup (N.subgroupOf (inertiaSubgroup N W))
+      (transportToSubgroupOf (le_inertiaSubgroup N W) W) = ⊤ := by
+  let T := inertiaSubgroup N W
+  let N_T := N.subgroupOf T
+  let W_T := transportToSubgroupOf (le_inertiaSubgroup N W) W
+  rw [eq_top_iff]
+  intro t _
+  rw [mem_inertiaSubgroup]
+  obtain ⟨e⟩ := (mem_inertiaSubgroup N W).mp t.2
+  let eLin : (conjNormalFDRep N_T t W_T : Type) ≃ₗ[ℂ] (W_T : Type) :=
+    FDRep.isoToLinearEquiv (G := N) (V := conjNormalFDRep N t.1 W) (W := W) e
+  refine ⟨isoOfEquivariant eLin fun n => LinearMap.ext fun w => ?_⟩
+  have hconj : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
+      ((MulAut.conjNormal (H := N_T) t).symm n) =
+      (MulAut.conjNormal (H := N) t.1).symm
+        (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) :=
+    Subtype.ext (by simp only [Subgroup.subgroupOfEquivOfLe, MulEquiv.coe_mk, Equiv.coe_fn_mk,
+      MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv])
+  change e.hom.hom.hom
+      (W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
+        ((MulAut.conjNormal (H := N_T) t).symm n)) w) =
+    W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) (e.hom.hom.hom w)
+  rw [hconj]
+  exact fdRepHom_comm_apply e.hom (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) w
+
 /-- For a simple `U : FDRep ℂ (inertiaSubgroup N W)` lying over `W_T`, its restriction to `N_T`
 has character `e * χ_{W_T}` (since the inertia subgroup of `W_T` in `T` is all of `T`). -/
 theorem clifford_inertia_res_character [Fintype G] (N : Subgroup G) [N.Normal]
@@ -913,26 +941,8 @@ theorem clifford_inertia_res_character [Fintype G] (N : Subgroup G) [N.Normal]
   intro T N_T W_T
   have : Fintype T := Fintype.ofFinite T
   have : Simple W_T := simple_transportToSubgroupOf (le_inertiaSubgroup N W) W
-  have hI_top : inertiaSubgroup N_T W_T = ⊤ := by
-    rw [eq_top_iff]
-    intro t _
-    rw [mem_inertiaSubgroup]
-    obtain ⟨e⟩ := (mem_inertiaSubgroup N W).mp t.2
-    let eLin : (conjNormalFDRep N_T t W_T : Type) ≃ₗ[ℂ] (W_T : Type) :=
-      FDRep.isoToLinearEquiv (G := N) (V := conjNormalFDRep N t.1 W) (W := W) e
-    refine ⟨isoOfEquivariant eLin fun n => LinearMap.ext fun w => ?_⟩
-    have hconj : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
-        ((MulAut.conjNormal (H := N_T) t).symm n) =
-        (MulAut.conjNormal (H := N) t.1).symm
-          (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) :=
-      Subtype.ext (by simp only [Subgroup.subgroupOfEquivOfLe, MulEquiv.coe_mk, Equiv.coe_fn_mk,
-        MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv])
-    change e.hom.hom.hom
-        (W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W)
-          ((MulAut.conjNormal (H := N_T) t).symm n)) w) =
-      W.ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) (e.hom.hom.hom w)
-    rw [hconj]
-    exact fdRepHom_comm_apply e.hom (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup N W) n) w
+  have hI_top : inertiaSubgroup N_T W_T = ⊤ :=
+    inertiaSubgroup_transportToSubgroupOf_eq_top N W
   have : Fintype (T ⧸ inertiaSubgroup N_T W_T) := Fintype.ofFinite _
   have hform := clifford_character_formula N_T W_T U hU
   have hsub : Subsingleton (T ⧸ inertiaSubgroup N_T W_T) := by

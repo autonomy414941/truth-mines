@@ -150,13 +150,11 @@ theorem character_piFDRep {ι : Type*} [Fintype ι] (F : ι → FDRep ℂ G) (g 
     rw [Pi.single_eq_same]
   rw [hsingle]
 
-/-- The subrepresentation of `V : FDRep ℂ G` on a `G`-invariant submodule `S ≤ V`. -/
+/-- The subrepresentation of `V : FDRep ℂ G` on a `G`-invariant submodule `S ≤ V`, wrapping
+Mathlib's `Representation.subrepresentation`. -/
 def subFDRep (V : FDRep ℂ G) (S : Submodule ℂ V) (hS : ∀ g : G, ∀ v ∈ S, V.ρ g v ∈ S) :
     FDRep ℂ G :=
-  FDRep.of
-    { toFun := fun g => LinearMap.restrict (V.ρ g) (fun v hv => hS g v hv)
-      map_one' := LinearMap.ext fun ⟨v, hv⟩ => Subtype.ext (by simp)
-      map_mul' := fun g₁ g₂ => LinearMap.ext fun ⟨v, hv⟩ => Subtype.ext (by simp [map_mul]) }
+  FDRep.of (Representation.subrepresentation V.ρ S fun g v hv => hS g v hv)
 
 /-- **Maschke Equivariant Projection**: every `G`-invariant submodule `S` of a finite-dimensional
 complex representation `V` of a finite group `G` is the range of a `G`-equivariant idempotent
@@ -551,12 +549,12 @@ theorem mk_doubleCosetRep (K H : Subgroup G) (q : DoubleCoset.Quotient (K : Set 
 
 /-- The conjugate subgroup `s H s⁻¹` of `H ≤ G` by `s ∈ G`. -/
 def conjSubgroup (s : G) (H : Subgroup G) : Subgroup G :=
-  H.map (MulAut.conj s).toMonoidHom
+  H.map (MulAut.conj s : G →* G)
 
 @[simp]
 theorem mem_conjSubgroup {s : G} {H : Subgroup G} {g : G} :
     g ∈ conjSubgroup s H ↔ s⁻¹ * g * s ∈ H := by
-  simp only [conjSubgroup, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+  simp only [conjSubgroup, Subgroup.mem_map, MonoidHom.coe_ofClass, MulAut.conj_apply]
   constructor
   · rintro ⟨h, hh, rfl⟩
     have : s⁻¹ * (s * h * s⁻¹) * s = h := by group
@@ -576,13 +574,6 @@ theorem conjSubgroup_mul (s t : G) (H : Subgroup G) :
   have : (s * t)⁻¹ * g * (s * t) = t⁻¹ * (s⁻¹ * g * s) * t := by group
   rw [this]
 
-theorem conjSubgroup_eq_self_of_normal (H : Subgroup G) [H.Normal] (s : G) :
-    conjSubgroup s H = H := by
-  ext g
-  simp only [mem_conjSubgroup]
-  exact ⟨fun h => by simpa [mul_assoc] using Subgroup.Normal.conj_mem ‹H.Normal› _ h s,
-    fun h => by simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹H.Normal› _ h s⟩
-
 theorem conjSubgroup_eq_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) :
     conjSubgroup s H = H := by
   ext g
@@ -593,28 +584,24 @@ theorem conjSubgroup_eq_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) :
     exact H.mul_mem (H.mul_mem hs h) (H.inv_mem hs),
     fun h => H.mul_mem (H.mul_mem (H.inv_mem hs) h) hs⟩
 
-/-- Canonical group isomorphism `s H s⁻¹ ≃* H` sending `x ↦ s⁻¹ x s`. -/
-def conjSubgroupEquiv (s : G) (H : Subgroup G) : conjSubgroup s H ≃* H where
-  toFun x := ⟨s⁻¹ * x.1 * s, mem_conjSubgroup.mp x.2⟩
-  invFun h := ⟨s * h.1 * s⁻¹, mem_conjSubgroup.mpr (by simp [mul_assoc])⟩
-  left_inv x := Subtype.ext (by group)
-  right_inv h := Subtype.ext (by group)
-  map_mul' x y := Subtype.ext (by change s⁻¹ * (x.1 * y.1) * s = (s⁻¹ * x.1 * s) * (s⁻¹ * y.1 * s); group)
-
-/-- The conjugate class function `ˢφ : s H s⁻¹ → ℂ` defined by `(ˢφ)(x) = φ(s⁻¹ x s)`. -/
+/-- The conjugate class function `ˢφ : s H s⁻¹ → ℂ` defined via
+`((MulAut.conj s).subgroupMap H).symm` (`x ↦ s⁻¹ x s`). -/
 def conjClassFun (s : G) (H : Subgroup G) (φ : H → ℂ) : conjSubgroup s H → ℂ :=
-  fun x => φ (conjSubgroupEquiv s H x)
+  fun x => φ (((MulAut.conj s).subgroupMap H).symm x)
 
 theorem conjClassFun_mem_classFunctions (s : G) (H : Subgroup G) {φ : H → ℂ}
     (hφ : φ ∈ classFunctions H) : conjClassFun s H φ ∈ classFunctions (conjSubgroup s H) := by
   intro x y
-  change φ (conjSubgroupEquiv s H (y * x * y⁻¹)) = φ (conjSubgroupEquiv s H x)
+  dsimp only [conjSubgroup] at x y ⊢
+  change φ (((MulAut.conj s).subgroupMap H).symm (y * x * y⁻¹)) =
+    φ (((MulAut.conj s).subgroupMap H).symm x)
   rw [map_mul, map_mul, map_inv]
-  exact hφ (conjSubgroupEquiv s H x) (conjSubgroupEquiv s H y)
+  exact hφ (((MulAut.conj s).subgroupMap H).symm x) (((MulAut.conj s).subgroupMap H).symm y)
 
-/-- The conjugate representation `ˢW : FDRep ℂ (s H s⁻¹)` defined by `(ˢW).ρ(x) = W.ρ(s⁻¹ x s)`. -/
+/-- The conjugate representation `ˢW : FDRep ℂ (s H s⁻¹)` pulled back along
+`((MulAut.conj s).subgroupMap H).symm`. -/
 def conjFDRep (s : G) (H : Subgroup G) (W : FDRep ℂ H) : FDRep ℂ (conjSubgroup s H) :=
-  pullbackFDRep (conjSubgroupEquiv s H).toMonoidHom W
+  pullbackFDRep ((MulAut.conj s).subgroupMap H).symm.toMonoidHom W
 
 @[simp]
 theorem character_conjFDRep (s : G) (H : Subgroup G) (W : FDRep ℂ H) :
@@ -623,7 +610,7 @@ theorem character_conjFDRep (s : G) (H : Subgroup G) (W : FDRep ℂ H) :
 
 theorem simple_conjFDRep (s : G) (H : Subgroup G) (W : FDRep ℂ H) [Simple W] :
     Simple (conjFDRep s H W) :=
-  simple_pullbackFDRep_of_surjective (conjSubgroupEquiv s H).surjective W
+  simple_pullbackFDRep_of_surjective ((MulAut.conj s).subgroupMap H).symm.surjective W
 
 /-- The Mackey intersection subgroup `(s H s⁻¹) ∩ K` viewed as a subgroup of `K`. -/
 def mackeySubgroup (K H : Subgroup G) (s : G) : Subgroup K :=
@@ -633,15 +620,6 @@ def mackeySubgroup (K H : Subgroup G) (s : G) : Subgroup K :=
 theorem mem_mackeySubgroup {K H : Subgroup G} {s : G} {k : K} :
     k ∈ mackeySubgroup K H s ↔ s⁻¹ * k.1 * s ∈ H := by
   simp [mackeySubgroup, Subgroup.mem_subgroupOf, mem_conjSubgroup]
-
-/-- Canonical group isomorphism `mackeySubgroup K H s ≃* (K ⊓ conjSubgroup s H : Subgroup G)`. -/
-def mackeySubgroupEquiv (K H : Subgroup G) (s : G) :
-    mackeySubgroup K H s ≃* (K ⊓ conjSubgroup s H : Subgroup G) where
-  toFun x := ⟨x.1.1, x.1.2, x.2⟩
-  invFun x := ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_mul' _ _ := rfl
 
 /-- The conjugation homomorphism `K ∩ s H s⁻¹ →* H`, `x ↦ s⁻¹ x s`. -/
 def mackeyConjHom (K H : Subgroup G) (s : G) : mackeySubgroup K H s →* H where
@@ -665,12 +643,6 @@ def mackeyConjFDRep (K H : Subgroup G) (s : G) (W : FDRep ℂ H) :
 @[simp]
 theorem character_mackeyConjFDRep (K H : Subgroup G) (s : G) (W : FDRep ℂ H) :
     (mackeyConjFDRep K H s W).character = mackeyConjClassFun K H s W.character :=
-  rfl
-
-/-- Compatibility of `mackeyConjClassFun` with `conjClassFun` on `K ⊓ conjSubgroup s H`. -/
-theorem mackeyConjClassFun_eq_conjClassFun (K H : Subgroup G) (s : G) (φ : H → ℂ)
-    (x : mackeySubgroup K H s) :
-    mackeyConjClassFun K H s φ x = conjClassFun s H φ ⟨x.1.1, x.2⟩ :=
   rfl
 
 /-- **Projection (Push-Pull) Formula** for induced class functions:

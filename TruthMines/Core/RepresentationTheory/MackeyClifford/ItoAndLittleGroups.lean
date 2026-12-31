@@ -5,6 +5,7 @@ public import TruthMines.Core.RepresentationTheory.MackeyClifford.Clifford
 public import TruthMines.Core.RepresentationTheory.Burnside.CentralCharacters
 public import Mathlib.GroupTheory.Complement
 
+import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -20,11 +21,12 @@ This module establishes three foundational theorems of finite-group representati
 of `MackeyClifford.Clifford` and `Burnside.CentralCharacters`:
 
 * **Schur's Degree Divisibility Theorem** (`schur_finrank_dvd_index`,
-  `schur_finrank_dvd_center_index`; Serre §6.5 Thm. 12; Isaacs Ch. 3 Thm. 3.12):
+  `schur_finrank_dvd_center_index`; Serre §6.5 Prop. 17; Isaacs Ch. 3 Thm. 3.12):
   for every finite group `G`, central subgroup `Z ≤ Subgroup.center G`, and simple
   `V : FDRep ℂ G`, `dim V ∣ [G : Z]`, proved via the Tate–Isaacs external tensor-power reduction
   to `Burnside.finrank_dvd_card_group`.
-* **Itô's Degree Theorem** (`ito_finrank_dvd_index`; Itô 1951; Isaacs Ch. 6 Thm. 6.15):
+* **Itô's Degree Theorem** (`ito_finrank_dvd_index`; Itô 1951; Serre §8.1, corollary to
+  Prop. 24; Isaacs Ch. 6 Thm. 6.15):
   for every finite group `G`, normal abelian subgroup `A ⊴ G`, and simple `V : FDRep ℂ G`,
   `dim V ∣ [G : A]`, proved by strong induction on `|G|` using Clifford's theorem and Schur's
   theorem modulo `ker V`.
@@ -233,7 +235,7 @@ private theorem exists_extTensorPow.{u} {G : Type u} [Group G] [Fintype G]
       rw [Fin.prod_univ_castSucc]
       exact hstep
 
-/-- **Schur's Degree Divisibility Theorem** (Serre §6.5 Thm. 12; Isaacs Ch. 3 Thm. 3.12):
+/-- **Schur's Degree Divisibility Theorem** (Serre §6.5 Prop. 17; Isaacs Ch. 3 Thm. 3.12):
 for every finite group `G`, every central subgroup `Z ≤ Subgroup.center G`, and every simple
 `V : FDRep ℂ G`, `dim V ∣ [G : Z]`. -/
 theorem schur_finrank_dvd_index {G : Type*} [Group G] [Finite G]
@@ -348,7 +350,7 @@ theorem schur_finrank_dvd_index {G : Type*} [Group G] [Finite G]
     exact hdvd_quot
   exact dvd_of_pow_dvd_mul_pow (finrank_pos_of_simple V).ne' (Nat.card_pos (α := Z)).ne' hpow
 
-/-- **Schur's Theorem for the Full Center** (Serre §6.5 Thm. 12; Isaacs Thm. 3.12):
+/-- **Schur's Theorem for the Full Center** (Serre §6.5 Prop. 17; Isaacs Thm. 3.12):
 for every finite group `G` and simple `V : FDRep ℂ G`, `dim V ∣ [G : Z(G)]`. -/
 theorem schur_finrank_dvd_center_index {G : Type*} [Group G] [Finite G]
     (V : FDRep ℂ G) [Simple V] :
@@ -626,63 +628,17 @@ end ItoTheorem
 
 section LittleGroups
 
-variable {G : Type*} [Group G]
+open scoped Pointwise
 
-/-- Semidirect product unique factorization: if `A ⊴ G`, `A ⊓ H = ⊥`, and `A ⊔ H = ⊤`, then
-every `g : G` factors uniquely as `g = a * h` with `a : A` and `h : H`. -/
-theorem existsUnique_mul_of_compl (A : Subgroup G) [A.Normal] (H : Subgroup G)
-    (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (g : G) :
-    ∃! p : A × H, g = p.1.1 * p.2.1 := by
-  let S : Subgroup G :=
-    { carrier := {x : G | ∃ a ∈ A, ∃ h ∈ H, x = a * h}
-      one_mem' := ⟨1, A.one_mem, 1, H.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, h₁, hh₁, rfl⟩ ⟨a₂, ha₂, h₂, hh₂, rfl⟩
-        refine ⟨a₁ * (h₁ * a₂ * h₁⁻¹),
-          A.mul_mem ha₁ (Subgroup.Normal.conj_mem ‹A.Normal› a₂ ha₂ h₁),
-          h₁ * h₂, H.mul_mem hh₁ hh₂, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, h, hh, rfl⟩
-        refine ⟨h⁻¹ * a⁻¹ * h, by
-          simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹A.Normal› a⁻¹ (A.inv_mem ha) h,
-          h⁻¹, H.inv_mem hh, by group⟩ }
-  have hS_top : S = ⊤ := by
-    rw [eq_top_iff, ← hSup]
-    refine sup_le ?_ ?_
-    · intro a ha; exact ⟨a, ha, 1, H.one_mem, by simp⟩
-    · intro h hh; exact ⟨1, A.one_mem, h, hh, by simp⟩
-  have hgS : g ∈ S := hS_top ▸ Subgroup.mem_top g
-  obtain ⟨a, ha, h, hh, hEq⟩ := hgS
-  refine ⟨(⟨a, ha⟩, ⟨h, hh⟩), hEq, ?_⟩
-  rintro ⟨⟨a', ha'⟩, ⟨h', hh'⟩⟩ hEq'
-  have hprod : a' * h' = a * h := hEq'.symm.trans hEq
-  have hcomm : a⁻¹ * a' = h * h'⁻¹ := by
-    calc a⁻¹ * a' = a⁻¹ * (a' * h') * h'⁻¹ := by group
-      _ = a⁻¹ * (a * h) * h'⁻¹ := by rw [hprod]
-      _ = h * h'⁻¹ := by group
-  have hmem : a⁻¹ * a' ∈ A ⊓ H :=
-    ⟨A.mul_mem (A.inv_mem ha) ha', hcomm ▸ H.mul_mem hh (H.inv_mem hh')⟩
-  have h1 : a⁻¹ * a' = 1 := (Subgroup.mem_bot.mp (hDisj ▸ hmem))
-  have ha_eq : a' = a := by
-    calc a' = a * (a⁻¹ * a') := by group
-      _ = a * 1 := by rw [h1]
-      _ = a := mul_one a
-  have hh_eq : h' = h := by
-    have h2 : h * h'⁻¹ = 1 := hcomm.symm.trans h1
-    calc h' = (h * h'⁻¹)⁻¹ * h := by group
-      _ = 1⁻¹ * h := by rw [h2]
-      _ = h := by simp
-  exact Prod.ext (Subtype.ext ha_eq) (Subtype.ext hh_eq)
+variable {G : Type*} [Group G]
 
 /-- Bridge to Mathlib's `Subgroup.IsComplement'`: for a normal subgroup `A ⊴ G` and subgroup
 `H ≤ G`, `A.IsComplement' H` holds if and only if `A ⊓ H = ⊥ ∧ A ⊔ H = ⊤`. -/
 theorem isComplement'_iff_inf_sup (A : Subgroup G) [A.Normal] (H : Subgroup G) :
     A.IsComplement' H ↔ A ⊓ H = ⊥ ∧ A ⊔ H = ⊤ := by
   refine ⟨fun h => ⟨disjoint_iff.mp h.disjoint, h.sup_eq_top⟩, fun ⟨hDisj, hSup⟩ => ?_⟩
-  refine ⟨fun p₁ p₂ hEq => ?_, fun g => ?_⟩
-  · exact (existsUnique_mul_of_compl A H hDisj hSup (p₁.1.1 * p₁.2.1)).unique rfl hEq
-  · obtain ⟨p, hp, _⟩ := existsUnique_mul_of_compl A H hDisj hSup g
-    exact ⟨p, hp.symm⟩
+  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ (disjoint_iff.mpr hDisj) ?_
+  rw [← Subgroup.normal_mul, hSup, Subgroup.coe_top]
 
 /-- Conjugation action of `H` on linear characters `lam : A →* ℂˣ`:
 `(ʰlam)(a) = lam(h⁻¹ a h)`. -/
@@ -758,85 +714,87 @@ theorem mul_mem_littleInertiaSubgroup_iff (A : Subgroup G) [A.Normal] (H : Subgr
   · intro heq
     exact ⟨eConj ≪≫ ((nonempty_iso_linearCharFDRep_iff _ _).mpr heq).some⟩
 
-/-- The `A`-component of `g : G` in the semidirect product `G = A · H`. -/
-def semidirectFst (A : Subgroup G) [A.Normal] (H : Subgroup G)
-    (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (g : G) : A :=
-  (Classical.choose (existsUnique_mul_of_compl A H hDisj hSup g)).1
-
-/-- The `H`-component of `g : G` in the semidirect product `G = A · H`. -/
-def semidirectSnd (A : Subgroup G) [A.Normal] (H : Subgroup G)
-    (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (g : G) : H :=
-  (Classical.choose (existsUnique_mul_of_compl A H hDisj hSup g)).2
-
-theorem semidirect_mul (A : Subgroup G) [A.Normal] (H : Subgroup G)
-    (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (g : G) :
-    (semidirectFst A H hDisj hSup g).1 * (semidirectSnd A H hDisj hSup g).1 = g :=
-  (Classical.choose_spec (existsUnique_mul_of_compl A H hDisj hSup g)).1.symm
-
-theorem semidirect_unique (A : Subgroup G) [A.Normal] (H : Subgroup G)
-    (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) {g : G} {a : A} {h : H}
-    (hg : g = a.1 * h.1) :
-    semidirectFst A H hDisj hSup g = a ∧ semidirectSnd A H hDisj hSup g = h := by
-  have huniq := (Classical.choose_spec (existsUnique_mul_of_compl A H hDisj hSup g)).2 (a, h) hg
-  exact ⟨congrArg Prod.fst huniq.symm, congrArg Prod.snd huniq.symm⟩
-
-/-- The canonical projection homomorphism `T_λ →* H_λ` sending `a * h ↦ h`. -/
+/-- The canonical projection homomorphism `T_λ →* H_λ` sending `a * h ↦ h`, built directly via
+Mathlib's `Subgroup.IsComplement.equiv`. -/
 def littleGroupProj (A : Subgroup G) [A.Normal] (H : Subgroup G)
     (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (lam : A →* ℂˣ) :
     littleInertiaSubgroup A lam →* littleGroup A H lam where
   toFun t :=
-    ⟨semidirectSnd A H hDisj hSup t.1,
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    ⟨⟨(hC.equiv t.1).2.1, (hC.equiv t.1).2.2⟩,
       (mul_mem_littleInertiaSubgroup_iff A H lam
-        (semidirectFst A H hDisj hSup t.1) (semidirectSnd A H hDisj hSup t.1)).mp
-        (by rw [semidirect_mul]; exact t.2)⟩
-  map_one' := Subtype.ext (semidirect_unique A H hDisj hSup (a := 1) (h := 1) (by simp)).2
-  map_mul' t₁ t₂ := by
+        ⟨(hC.equiv t.1).1.1, (hC.equiv t.1).1.2⟩ ⟨(hC.equiv t.1).2.1, (hC.equiv t.1).2.2⟩).mp
+        (by rw [hC.equiv_fst_mul_equiv_snd]; exact t.2)⟩
+  map_one' := by
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
     apply Subtype.ext
-    let a₁ := semidirectFst A H hDisj hSup t₁.1
-    let h₁ := semidirectSnd A H hDisj hSup t₁.1
-    let a₂ := semidirectFst A H hDisj hSup t₂.1
-    let h₂ := semidirectSnd A H hDisj hSup t₂.1
-    have hprod : (t₁ * t₂).1 =
-        (a₁ * ⟨h₁.1 * a₂.1 * h₁.1⁻¹, Subgroup.Normal.conj_mem ‹A.Normal› a₂.1 a₂.2 h₁.1⟩).1 *
-        (h₁ * h₂).1 := by
+    have h1 : hC.equiv (1 : G) = (⟨1, A.one_mem⟩, ⟨1, H.one_mem⟩) :=
+      hC.equiv.eq_symm_apply.mp (by change (1 : G) = 1 * 1; simp)
+    exact Subtype.ext (congrArg (fun p => p.2.1) h1)
+  map_mul' t₁ t₂ := by
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    apply Subtype.ext
+    let a₁ : A := ⟨(hC.equiv t₁.1).1.1, (hC.equiv t₁.1).1.2⟩
+    let h₁ : H := ⟨(hC.equiv t₁.1).2.1, (hC.equiv t₁.1).2.2⟩
+    let a₂ : A := ⟨(hC.equiv t₂.1).1.1, (hC.equiv t₂.1).1.2⟩
+    let h₂ : H := ⟨(hC.equiv t₂.1).2.1, (hC.equiv t₂.1).2.2⟩
+    let a₂' : A := ⟨h₁.1 * a₂.1 * h₁.1⁻¹, Subgroup.Normal.conj_mem ‹A.Normal› a₂.1 a₂.2 h₁.1⟩
+    have hprod : hC.equiv (t₁ * t₂).1 = (⟨(a₁ * a₂').1, (a₁ * a₂').2⟩, ⟨(h₁ * h₂).1, (h₁ * h₂).2⟩) := by
+      apply hC.equiv.eq_symm_apply.mp
       change t₁.1 * t₂.1 = a₁.1 * (h₁.1 * a₂.1 * h₁.1⁻¹) * (h₁.1 * h₂.1)
-      rw [← semidirect_mul A H hDisj hSup t₁.1, ← semidirect_mul A H hDisj hSup t₂.1]
+      rw [← hC.equiv_fst_mul_equiv_snd t₁.1, ← hC.equiv_fst_mul_equiv_snd t₂.1]
       dsimp only [a₁, h₁, a₂, h₂]
       group
-    exact (semidirect_unique A H hDisj hSup hprod).2
+    exact Subtype.ext (congrArg (fun p => p.2.1) hprod)
 
 theorem littleGroupProj_apply_mul (A : Subgroup G) [A.Normal] (H : Subgroup G)
     (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (lam : A →* ℂˣ)
     (a : A) (h : littleGroup A H lam) :
     littleGroupProj A H hDisj hSup lam
       ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ = h := by
+  let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
   apply Subtype.ext
-  exact (semidirect_unique A H hDisj hSup (a := a) (h := h.1) rfl).2
+  have heq : hC.equiv (a.1 * h.1.1) = (⟨a.1, a.2⟩, ⟨h.1.1, h.1.2⟩) :=
+    hC.equiv.eq_symm_apply.mp rfl
+  exact Subtype.ext (congrArg (fun p => p.2.1) heq)
 
 /-- The canonical 1-dimensional extension `λ̃ : T_λ →* ℂˣ` defined by `λ̃(a * h) = λ(a)`
-(Serre §8.2). -/
+(Serre §8.2), built directly via Mathlib's `Subgroup.IsComplement.equiv`. -/
 def extLinearChar (A : Subgroup G) [A.Normal] (H : Subgroup G)
     (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (lam : A →* ℂˣ) :
     littleInertiaSubgroup A lam →* ℂˣ where
-  toFun t := lam (semidirectFst A H hDisj hSup t.1)
+  toFun t :=
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    lam ⟨(hC.equiv t.1).1.1, (hC.equiv t.1).1.2⟩
   map_one' := by
-    rw [(semidirect_unique A H hDisj hSup (a := 1) (h := 1) (by simp)).1, map_one]
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    have h1 : hC.equiv (1 : G) = (⟨1, A.one_mem⟩, ⟨1, H.one_mem⟩) :=
+      hC.equiv.eq_symm_apply.mp (by change (1 : G) = 1 * 1; simp)
+    have ha1 : (⟨(hC.equiv (1 : G)).1.1, (hC.equiv (1 : G)).1.2⟩ : A) = 1 :=
+      Subtype.ext (congrArg (fun p => p.1.1) h1)
+    change lam ⟨(hC.equiv (1 : G)).1.1, (hC.equiv (1 : G)).1.2⟩ = 1
+    rw [ha1, map_one]
   map_mul' t₁ t₂ := by
-    let a₁ := semidirectFst A H hDisj hSup t₁.1
-    let h₁ := semidirectSnd A H hDisj hSup t₁.1
-    let a₂ := semidirectFst A H hDisj hSup t₂.1
-    let h₂ := semidirectSnd A H hDisj hSup t₂.1
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    let a₁ : A := ⟨(hC.equiv t₁.1).1.1, (hC.equiv t₁.1).1.2⟩
+    let h₁ : H := ⟨(hC.equiv t₁.1).2.1, (hC.equiv t₁.1).2.2⟩
+    let a₂ : A := ⟨(hC.equiv t₂.1).1.1, (hC.equiv t₂.1).1.2⟩
+    let h₂ : H := ⟨(hC.equiv t₂.1).2.1, (hC.equiv t₂.1).2.2⟩
     let a₂' : A := ⟨h₁.1 * a₂.1 * h₁.1⁻¹, Subgroup.Normal.conj_mem ‹A.Normal› a₂.1 a₂.2 h₁.1⟩
-    have hprod : (t₁ * t₂).1 = (a₁ * a₂').1 * (h₁ * h₂).1 := by
+    have hprod : hC.equiv (t₁ * t₂).1 = (⟨(a₁ * a₂').1, (a₁ * a₂').2⟩, ⟨(h₁ * h₂).1, (h₁ * h₂).2⟩) := by
+      apply hC.equiv.eq_symm_apply.mp
       change t₁.1 * t₂.1 = a₁.1 * (h₁.1 * a₂.1 * h₁.1⁻¹) * (h₁.1 * h₂.1)
-      rw [← semidirect_mul A H hDisj hSup t₁.1, ← semidirect_mul A H hDisj hSup t₂.1]
+      rw [← hC.equiv_fst_mul_equiv_snd t₁.1, ← hC.equiv_fst_mul_equiv_snd t₂.1]
       dsimp only [a₁, h₁, a₂, h₂]
       group
-    rw [(semidirect_unique A H hDisj hSup hprod).1, map_mul]
+    have hfst : (⟨(hC.equiv (t₁ * t₂).1).1.1, (hC.equiv (t₁ * t₂).1).1.2⟩ : A) = a₁ * a₂' :=
+      Subtype.ext (congrArg (fun p => p.1.1) hprod)
+    change lam ⟨(hC.equiv (t₁ * t₂).1).1.1, (hC.equiv (t₁ * t₂).1).1.2⟩ = lam a₁ * lam a₂
+    rw [hfst, map_mul]
     congr 1
     have hh₁ : h₁ ∈ littleGroup A H lam :=
       (mul_mem_littleInertiaSubgroup_iff A H lam a₁ h₁).mp
-        (by rw [semidirect_mul]; exact t₁.2)
+        (by rw [show a₁.1 * h₁.1 = t₁.1 from hC.equiv_fst_mul_equiv_snd t₁.1]; exact t₁.2)
     have hinv : h₁⁻¹ ∈ littleGroup A H lam := (littleGroup A H lam).inv_mem hh₁
     have hconj : (MulAut.conjNormal (H := A) h₁⁻¹.1).symm a₂ = a₂' :=
       Subtype.ext (by simp only [a₂', MulAut.conjNormal_symm_apply, Subgroup.coe_inv]; group)
@@ -849,19 +807,33 @@ theorem extLinearChar_apply_mul (A : Subgroup G) [A.Normal] (H : Subgroup G)
     (a : A) (h : littleGroup A H lam) :
     extLinearChar A H hDisj hSup lam
       ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ = lam a := by
-  change lam (semidirectFst A H hDisj hSup (a.1 * h.1.1)) = lam a
-  rw [(semidirect_unique A H hDisj hSup (a := a) (h := h.1) rfl).1]
+  let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+  have heq : hC.equiv (a.1 * h.1.1) = (⟨a.1, a.2⟩, ⟨h.1.1, h.1.2⟩) :=
+    hC.equiv.eq_symm_apply.mp rfl
+  have hfst : (⟨(hC.equiv (a.1 * h.1.1)).1.1, (hC.equiv (a.1 * h.1.1)).1.2⟩ : A) = a :=
+    Subtype.ext (congrArg (fun p => p.1.1) heq)
+  change lam ⟨(hC.equiv (a.1 * h.1.1)).1.1, (hC.equiv (a.1 * h.1.1)).1.2⟩ = lam a
+  rw [hfst]
 
-/-- Product bijection `A × H_λ ≃ T_λ`, `(a, h) ↦ a * h`. -/
+/-- Product bijection `A × H_λ ≃ T_λ`, `(a, h) ↦ a * h`, built directly via Mathlib's
+`Subgroup.IsComplement.equiv`. -/
 def littleInertiaEquivProd (A : Subgroup G) [A.Normal] (H : Subgroup G)
     (hDisj : A ⊓ H = ⊥) (hSup : A ⊔ H = ⊤) (lam : A →* ℂˣ) :
     A × littleGroup A H lam ≃ littleInertiaSubgroup A lam where
   toFun p := ⟨p.1.1 * p.2.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam p.1 p.2.1).mpr p.2.2⟩
-  invFun t := (semidirectFst A H hDisj hSup t.1, littleGroupProj A H hDisj hSup lam t)
-  left_inv p := Prod.ext
-    (semidirect_unique A H hDisj hSup (a := p.1) (h := p.2.1) rfl).1
-    (littleGroupProj_apply_mul A H hDisj hSup lam p.1 p.2)
-  right_inv t := by apply Subtype.ext; exact semidirect_mul A H hDisj hSup t.1
+  invFun t :=
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    (⟨(hC.equiv t.1).1.1, (hC.equiv t.1).1.2⟩, littleGroupProj A H hDisj hSup lam t)
+  left_inv p := by
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    have heq : hC.equiv (p.1.1 * p.2.1.1) = (⟨p.1.1, p.1.2⟩, ⟨p.2.1.1, p.2.1.2⟩) :=
+      hC.equiv.eq_symm_apply.mp rfl
+    exact Prod.ext
+      (Subtype.ext (congrArg (fun q => q.1.1) heq))
+      (littleGroupProj_apply_mul A H hDisj hSup lam p.1 p.2)
+  right_inv t := by
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    exact Subtype.ext (hC.equiv_fst_mul_equiv_snd t.1)
 
 /-- The representation `λ̃ ⊗ Inf(ρ)` on `T_λ = A · H_λ`. -/
 def littleGroupInertiaRep (A : Subgroup G) [A.Normal] (H : Subgroup G)
@@ -1001,29 +973,8 @@ theorem exists_iso_littleGroupIndRep [Fintype G] (A : Subgroup G) [A.Normal]
   have : Fintype A := Fintype.ofFinite A
   have : Fintype (littleGroup A H lam) := Fintype.ofFinite _
   have : Simple W_T := simple_transportToSubgroupOf _ (linearCharFDRep lam)
-  have hI_top : inertiaSubgroup A_T W_T = ⊤ := by
-    rw [eq_top_iff]
-    intro t _
-    rw [mem_inertiaSubgroup]
-    obtain ⟨e⟩ := (mem_inertiaSubgroup A (linearCharFDRep lam)).mp t.2
-    let eLin : (conjNormalFDRep A_T t W_T : Type) ≃ₗ[ℂ] (W_T : Type) :=
-      FDRep.isoToLinearEquiv (G := A)
-        (V := conjNormalFDRep A t.1 (linearCharFDRep lam)) (W := linearCharFDRep lam) e
-    refine ⟨isoOfEquivariant eLin fun a => LinearMap.ext fun w => ?_⟩
-    have hconj : Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam))
-        ((MulAut.conjNormal (H := A_T) t).symm a) =
-        (MulAut.conjNormal (H := A) t.1).symm
-          (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a) :=
-      Subtype.ext (by simp only [Subgroup.subgroupOfEquivOfLe, MulEquiv.coe_mk, Equiv.coe_fn_mk,
-        MulAut.conjNormal_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv])
-    change e.hom.hom.hom
-        ((linearCharFDRep lam).ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam))
-          ((MulAut.conjNormal (H := A_T) t).symm a)) w) =
-      (linearCharFDRep lam).ρ (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a)
-        (e.hom.hom.hom w)
-    rw [hconj]
-    exact fdRepHom_comm_apply e.hom
-      (Subgroup.subgroupOfEquivOfLe (le_inertiaSubgroup A (linearCharFDRep lam)) a) w
+  have hI_top : inertiaSubgroup A_T W_T = ⊤ :=
+    inertiaSubgroup_transportToSubgroupOf_eq_top A (linearCharFDRep lam)
   have hiso_top : isotypicSubmodule A_T W_T U = ⊤ := by
     obtain ⟨_, hsup_top⟩ := clifford_isotypic_decomposition A_T W_T U hULies
     rw [← hsup_top]
@@ -1074,11 +1025,11 @@ theorem exists_iso_littleGroupIndRep [Fintype G] (A : Subgroup G) [A.Normal]
   let ρ : FDRep ℂ (littleGroup A H lam) := pullbackFDRep inclH U
   have hchar_eq : (littleGroupInertiaRep A H hDisj hSup lam ρ).character = U.character := by
     ext t
-    let a := semidirectFst A H hDisj hSup t.1
+    let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+    let a := (hC.equiv t.1).1
     let h := littleGroupProj A H hDisj hSup lam t
-    have ht : t = ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ := by
-      apply Subtype.ext
-      exact (semidirect_mul A H hDisj hSup t.1).symm
+    have ht : t = ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ :=
+      Subtype.ext (hC.equiv_fst_mul_equiv_snd t.1).symm
     rw [ht, character_littleGroupInertiaRep]
     have hsplit : (⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ : T) =
         ⟨a.1, le_inertiaSubgroup A (linearCharFDRep lam) a.2⟩ * inclH h :=
@@ -1156,9 +1107,10 @@ theorem exists_conjLinearChar_eq_of_iso_littleGroupIndRep [Fintype G]
     liesOver_of_iso_right e.symm hLies2'
   obtain ⟨g, ⟨eg⟩⟩ := clifford_constituents_conjugate A (linearCharFDRep lam)
     (littleGroupIndRep A H hDisj hSup lam ρ) hLies1 (linearCharFDRep lam') hLies2
-  let a := semidirectFst A H hDisj hSup g
-  let h := semidirectSnd A H hDisj hSup g
-  have hg : g = a.1 * h.1 := (semidirect_mul A H hDisj hSup g).symm
+  let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+  let a := (hC.equiv g).1
+  let h := (hC.equiv g).2
+  have hg : g = a.1 * h.1 := (hC.equiv_fst_mul_equiv_snd g).symm
   have eah : conjNormalFDRep A g (linearCharFDRep lam) ≅
       conjNormalFDRep A h.1 (linearCharFDRep lam) := by
     have e1 : conjNormalFDRep A (a.1 * h.1) (linearCharFDRep lam) ≅
@@ -1201,11 +1153,11 @@ theorem nonempty_iso_littleGroupIndRep_same_iff [Fintype G]
       have : Fintype (littleInertiaSubgroup A lam) := Fintype.ofFinite _
       exact Classical.choice (nonempty_iso_of_character_eq (by
         ext t
-        let a := semidirectFst A H hDisj hSup t.1
+        let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+        let a := (hC.equiv t.1).1
         let h := littleGroupProj A H hDisj hSup lam t
-        have ht : t = ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ := by
-          apply Subtype.ext
-          exact (semidirect_mul A H hDisj hSup t.1).symm
+        have ht : t = ⟨a.1 * h.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam a h.1).mpr h.2⟩ :=
+          Subtype.ext (hC.equiv_fst_mul_equiv_snd t.1).symm
         rw [ht, character_littleGroupInertiaRep, character_littleGroupInertiaRep, FDRep.char_iso e]))
     exact ⟨indFDRepIso (littleInertiaSubgroup A lam) eU⟩
 
@@ -1300,9 +1252,10 @@ theorem nonempty_iso_littleGroupIndRep_iff [Fintype G]
     have hT_conj : ∀ x : G, x ∈ littleInertiaSubgroup A lam' ↔
         h.1⁻¹ * x * h.1 ∈ littleInertiaSubgroup A lam := by
       intro x
-      let a := semidirectFst A H hDisj hSup x
-      let k := semidirectSnd A H hDisj hSup x
-      have hx : x = a.1 * k.1 := (semidirect_mul A H hDisj hSup x).symm
+      let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
+      let a := (hC.equiv x).1
+      let k := (hC.equiv x).2
+      have hx : x = a.1 * k.1 := (hC.equiv_fst_mul_equiv_snd x).symm
       have hconj_x : h.1⁻¹ * x * h.1 =
           ((MulAut.conjNormal (H := A) h.1).symm a).1 * (h⁻¹ * k * h).1 := by
         rw [hx, MulAut.conjNormal_symm_apply]
@@ -1338,11 +1291,12 @@ theorem nonempty_iso_littleGroupIndRep_iff [Fintype G]
         rw [hT_conj, harg]
         simpa [mul_assoc] using hx
       rw [dite_eq_left hx, dite_eq_left hx']
+      let hC : A.IsComplement' H := (isComplement'_iff_inf_sup A H).mpr ⟨hDisj, hSup⟩
       let y : littleInertiaSubgroup A lam' := ⟨(x * h.1⁻¹)⁻¹ * g * (x * h.1⁻¹), hx'⟩
-      let a' := semidirectFst A H hDisj hSup y.1
+      let a' := (hC.equiv y.1).1
       let k' := littleGroupProj A H hDisj hSup lam' y
       have hy : y = ⟨a'.1 * k'.1.1, (mul_mem_littleInertiaSubgroup_iff A H lam' a' k'.1).mpr k'.2⟩ :=
-        Subtype.ext (semidirect_mul A H hDisj hSup y.1).symm
+        Subtype.ext (hC.equiv_fst_mul_equiv_snd y.1).symm
       have hx_eq : (⟨x⁻¹ * g * x, hx⟩ : littleInertiaSubgroup A lam) =
           ⟨((MulAut.conjNormal (H := A) h.1).symm a').1 * (conjLittleGroupEquiv A H h hh k').1.1,
             (mul_mem_littleInertiaSubgroup_iff A H lam _ _).mpr
