@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -62,7 +63,7 @@ theorem frequency_corrected_monotone
     have hξ := mul_le_mul_of_nonneg_left (hxi r hr) (hh r hr).le
     have hcross : 0 ≤ h r*ξ r-b r*η r+2*C*b r*h r := by linarith
     exact mul_nonneg (Real.exp_pos _).le
-      (div_nonneg (add_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr (hCS r hr)))
+      (div_nonneg (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hr.1.le) (sub_nonneg.mpr (hCS r hr)))
         (mul_nonneg hr.1.le hcross)) (sq_nonneg _))
 
 /-- The corrected monotonicity and height derivative yield a power lower
@@ -79,12 +80,12 @@ theorem height_power_lower {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
   let r₀ := R/2
   have hr₀ : r₀ ∈ Ioo (0:ℝ) R := ⟨by dsimp [r₀]; positivity,by dsimp [r₀]; linarith⟩
   let M := Real.exp (2*C*r₀) * frequency h b r₀
-  have hM : 0 ≤ M := by unfold M frequency; positivity
+  have hM : 0 ≤ M := mul_nonneg (Real.exp_pos _).le (div_nonneg (mul_nonneg hr₀.1.le (hb r₀ hr₀)) (hh r₀ hr₀).le)
   obtain ⟨k,hk⟩ := exists_nat_ge (2*M)
   have hN (r : ℝ) (hr : r ∈ Ioc 0 r₀) : frequency h b r ≤ M := by
     have hr' : r ∈ Ioo (0:ℝ) R := ⟨hr.1,hr.2.trans_lt hr₀.2⟩
-    have hN0 : 0 ≤ frequency h b r := by unfold frequency; positivity
-    have hE : 1 ≤ Real.exp (2*C*r) := Real.one_le_exp (by positivity)
+    have hN0 : 0 ≤ frequency h b r := div_nonneg (mul_nonneg hr.1.le (hb r hr')) (hh r hr').le
+    have hE : 1 ≤ Real.exp (2*C*r) := Real.one_le_exp (mul_nonneg (mul_nonneg (by norm_num) hC) hr.1.le)
     exact (le_mul_of_one_le_left hN0 hE).trans (hmono hr' hr₀ hr.2)
   let g (r : ℝ) := h r * Real.exp (-C*r) / r^(k+1)
   have hgD (r : ℝ) (hr : r ∈ Ioo (0:ℝ) R) :
@@ -118,12 +119,12 @@ theorem height_power_lower {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
         have hk' : 2*M ≤ (k:ℝ)+1 := by linarith
         nlinarith [mul_le_mul_of_nonneg_right hk' hhpos.le]
       have hη := heta r hr'
-      exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+      exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg (Real.exp_pos _).le (pow_nonneg hr.1.le _)) (by linarith)
   let d := g r₀
-  have hd : 0 < d := by unfold d g; positivity
+  have hd : 0 < d := div_pos (mul_pos (hh r₀ hr₀) (Real.exp_pos _)) (pow_pos hr₀.1 _)
   refine ⟨r₀,hr₀,k+1,d,hd,fun r hr => ?_⟩
   have hg := hanti hr ⟨hr₀.1,le_rfl⟩ hr.2
-  have hpow : 0 < r^(k+1) := by positivity
+  have hpow : 0 < r^(k+1) := pow_pos hr.1 _
   have hmul : d*r^(k+1) ≤ h r*Real.exp (-C*r) := (le_div_iff₀ hpow).mp hg
   have hexp : Real.exp (-C*r) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hC hr.1.le])
   exact hmul.trans (mul_le_of_le_one_right (hh r ⟨hr.1,hr.2.trans_lt hr₀.2⟩).le hexp)
