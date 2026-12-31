@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.EllipticStep
 public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.AnalyticTaylor
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Tactic.Linarith
 
 /-! # Interior analytic regularity for analytic semilinear elliptic systems
