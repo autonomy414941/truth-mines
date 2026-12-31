@@ -3,19 +3,15 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
-/-!
-A split pair of rectangular matrices can be completed to a change
-of basis. This serves both to align the layers and to cut away the
-unused subspace at the apex.
--/
+/-! Split rectangular matrix pairs, invertible alignment, and row selection by submatrices of the identity. These are used by exact rational representations of graph parameters. -/
 
 @[expose] public noncomputable section
 
-open Finset
+open Finset Matrix
 open scoped Classical
-namespace TruthMines.Results.MycielskiHaemers
+namespace TruthMines.Core.LinearAlgebra.SplitPair
 
-open Matrix
+section Split
 
 variable {K : Type*} [Field K] {A B : Type} [Fintype A] [Fintype B]
   [DecidableEq A] [DecidableEq B]
@@ -93,4 +89,48 @@ theorem align (X : Matrix B A K) (Y : Matrix A B K) (h : Y * X = 1)
   · simp [M, Matrix.add_mul, Matrix.mul_assoc, h, h₂]
   · rw [← pm, Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_smul, Matrix.mul_one]
 
-end TruthMines.Results.MycielskiHaemers
+end Split
+
+section Select
+
+variable {A B C : Type} {K : Type*} [Field K]
+
+theorem identitySubmatrix_comp [Fintype B] [DecidableEq B] [DecidableEq C] (f : A → B) (g : B → C) :
+    (1 : Matrix B B K).submatrix f id * (1 : Matrix C C K).submatrix g id =
+      (1 : Matrix C C K).submatrix (g ∘ f) id :=
+  Matrix.one_submatrix_mul f (Equiv.refl B) ((1 : Matrix C C K).submatrix g id)
+
+/-- Contract two selected row families through the identity on their common ambient space. -/
+theorem identitySubmatrix_mul_transpose [Fintype B] [DecidableEq B] (f : A → B) (g : C → B) :
+    (1 : Matrix B B K).submatrix f id * ((1 : Matrix B B K).submatrix g id)ᵀ =
+      (1 : Matrix B B K).submatrix f g := by
+  rw [transpose_submatrix, transpose_one]
+  exact Matrix.one_submatrix_mul f (Equiv.refl B) ((1 : Matrix B B K).submatrix id g)
+
+theorem identitySubmatrix_disjoint [Fintype B] [DecidableEq B] {f : A → B} {g : C → B}
+    (h : ∀ a c, f a ≠ g c) : ((1 : Matrix B B K).submatrix f id) * ((1 : Matrix B B K).submatrix g id)ᵀ = 0 := by
+  rw [identitySubmatrix_mul_transpose]
+  ext i j
+  simp [h i j]
+
+/-- A diagonal entry formula for tensor contractions of disjoint selected rows
+with a block matrix whose diagonal blocks are identities. -/
+theorem selectedTensorEntry {ι E : Type} {D : ι → Type}
+    [DecidableEq E] [Fintype B] [DecidableEq B]
+    (f : (Σ i, D i) → B) (hf : Function.Injective f) (q : ι → ι → Matrix E E K)
+    (hq : ∀ i, q i i = 1) (s : ι → K) (i j : ι) (x : D i) (y : D j) (u t : E) :
+    ((s i • ((1 : Matrix B B K).submatrix (fun x => f ⟨i,x⟩) id)) *
+        ((1 : Matrix B B K).submatrix (fun y => f ⟨j,y⟩) id)ᵀ) x y * q i j u t =
+      if (⟨i,x⟩ : Sigma D) = ⟨j,y⟩ ∧ u = t then s i else 0 := by
+  classical
+  rw [Matrix.smul_mul, Matrix.smul_apply, identitySubmatrix_mul_transpose]
+  by_cases h : (⟨i,x⟩ : Sigma D) = ⟨j,y⟩
+  · cases h
+    rw [hq]
+    by_cases hut:u=t <;> simp [Matrix.one_apply,hut]
+  · have hne : f ⟨i,x⟩ ≠ f ⟨j,y⟩ := fun e=>h (hf e)
+    simp [hne,h]
+
+end Select
+
+end TruthMines.Core.LinearAlgebra.SplitPair

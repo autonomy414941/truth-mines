@@ -3,14 +3,13 @@ module
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
-/-! Simultaneous nonvanishing of finitely many polynomial tests.
-We will use one test at each vertex. -/
+/-! Simultaneous nonvanishing of finitely many polynomial matrix tests. -/
 
 @[expose] public noncomputable section
 
 open Finset
 open scoped Classical
-namespace TruthMines.Results.MycielskiHaemers
+namespace TruthMines.Core.LinearAlgebra.PolynomialFamilies
 
 open MvPolynomial
 
@@ -83,4 +82,4 @@ theorem simultaneous [Infinite K] {V : Type} [Fintype V] (f : V → (σ → K) �
   rw [map_prod, map_zero]
   exact prod_eq_zero (mem_univ v) (by rw [hp, hv])
 
-end TruthMines.Results.MycielskiHaemers
+end TruthMines.Core.LinearAlgebra.PolynomialFamilies

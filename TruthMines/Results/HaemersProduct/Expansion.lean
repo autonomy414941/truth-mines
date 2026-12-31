@@ -13,7 +13,7 @@ of the intersection, which can vary even when the other two do not. -/
 open scoped Classical
 open Module Submodule Finset
 namespace TruthMines.Results.HaemersProduct
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V : Type} {K E : Type*} [Field K] [Infinite K]
   [AddCommGroup E] [Module K E] [FiniteDimensional K E]

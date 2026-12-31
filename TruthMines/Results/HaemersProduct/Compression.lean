@@ -1,8 +1,9 @@
 module
 
 public import TruthMines.Results.HaemersProduct.Statement
-public import TruthMines.Results.MycielskiHaemers.Blocks
-public import TruthMines.Results.MycielskiHaemers.Generic
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
+public import TruthMines.Core.LinearAlgebra.Matrix.SplitPair
+public import TruthMines.Core.LinearAlgebra.Matrix.PolynomialFamilies
 
 /-!
 For each label of the complete factor take an independent change of
@@ -16,8 +17,11 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers Matrix
+open TruthMines.Core.LinearAlgebra.PolynomialFamilies TruthMines.Core.LinearAlgebra.SplitPair
+open TruthMines.Core.Combinatorics.FractionalHaemers Matrix
 open scoped Kronecker
+
+section Family
 
 variable {V A B D N : Type} {K : Type*} [Field K] {G : SimpleGraph V} {m : ℕ}
 
@@ -66,5 +70,45 @@ theorem test [Fintype A] [Fintype D] (v : V) :
   have hx : RegularM fun z => cols R P z v :=
     fun a b => (((hb b.1).mul (regular_matrix (R.X v))) a.1 b.2.1).mul (regular_const _)
   exact (hy.mul hx).det
+
+end Family
+
+section Disjoint
+
+variable {V A B D N : Type} {K : Type*} [Field K] {G : SimpleGraph V} {m : ℕ}
+  [Fintype B] [DecidableEq B] [Fintype A] [DecidableEq A] [Fintype N]
+  [DecidableEq D] [Fintype D]
+  (R : Rep G K A B) (P : Rep (withClique G m) K D N)
+
+theorem disjoint_test (e : Fin m × A ↪ B) (v : V) :
+    ∃ z, (rows R P z v * cols R P z v).det ≠ 0 := by
+  let f (i : Fin m) (a : A) := e (i,a)
+  have hf (i) : Function.Injective (f i) :=
+    fun _ _ h => (Prod.mk.inj (e.injective h)).2
+  choose M hM hx hy using fun i =>
+    align (R.X v) (R.Y v) (R.self v) ((1 : Matrix B B K).submatrix (f i) id)ᵀ ((1 : Matrix B B K).submatrix (f i) id) (by rw [identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (hf i)])
+  let z : Vars m B → K := fun p => M p.1 p.2.1 p.2.2
+  have hm (i) : basis z i = M i := rfl
+  have eq : rows R P z v * cols R P z v =
+      diagonal (fun s : Fin m × A × D => (M s.1).det) := by
+    ext ⟨i,a,u⟩ ⟨j,b,t⟩
+    rw [entry, hm, hm, hy, hx,
+      selectedTensorEntry (D := fun _ : Fin m => A) (fun s => e (s.1,s.2))
+        (fun x y h => by cases x; cases y; simpa using e.injective h)
+        (fun i j => P.Y (v,i) * P.X (v,j)) (fun i => P.self _) (fun i => (M i).det)]
+    simp [Matrix.diagonal_apply,Prod.mk.injEq,and_assoc]
+  refine ⟨z, ?_⟩
+  rw [eq, Matrix.det_diagonal]
+  exact prod_ne_zero_iff.mpr fun s _ => hM s.1
+
+include R P in
+theorem combine [Infinite K] [Fintype V] (h : m * Fintype.card A ≤ Fintype.card B) :
+    Nonempty (Rep G K (Fin m × A × D) (B × N)) := by
+  obtain ⟨e⟩ : Nonempty (Fin m × A ↪ B) :=
+    Function.Embedding.nonempty_of_card_le (by rw [Fintype.card_prod, Fintype.card_fin]; exact h)
+  obtain ⟨z, hz⟩ := simultaneous _ (test R P) (disjoint_test R P e)
+  exact ⟨normalize (cols R P z) (rows R P z) hz (edges R P z)⟩
+
+end Disjoint
 
 end TruthMines.Results.HaemersProduct

@@ -14,7 +14,7 @@ open scoped Classical
 
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics TruthMines.Core.Combinatorics.FractionalHaemers
 
 public theorem complete_factor.{u_1} : Claim.complete_factor.{u_1} := by
   intro V m _ _ G K _ hm
@@ -30,7 +30,8 @@ public theorem complete_factor.{u_1} : Claim.complete_factor.{u_1} := by
       edge := by
         intro s t e
         ext i j
-        simp [Matrix.mul_apply, e.2.symm] }
+        have hne : t.2 ≠ s.2 := (show s.2 ≠ t.2 from e.2).symm
+        simp [Matrix.mul_apply, hne] }
     simpa using Q.bound_le Fintype.card_pos
 
 /-- The categorical product identity whenever the second factor has

@@ -11,7 +11,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers Filter
+open TruthMines.Core.Combinatorics.FractionalHaemers Filter
 
 variable {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} {m : ℕ}
 
