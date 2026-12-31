@@ -54,9 +54,12 @@ theorem subsonic_cutoff_limit_vanishes {M:Type*} [MeasurableSpace M]
       have hphase:=subsonicLogPhase_upper (α:=α) hβ.le
         (div_pos hβ (Nat.cast_pos.mpr hn0)) (t p)
       have hrad:x p≤R:=Real.exp_le_exp.mpr hp
-      have hbound:2*subsonicLogPhase α β (β/(n:ℝ)) (t p)≤2*(α+β)*R:=
-        (mul_le_mul_of_nonneg_left hphase (by norm_num)).trans
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrad (by linarith)) (by norm_num))
+      have hαβ:0≤α+β:=add_nonneg hα hβ.le
+      have hbound:2*subsonicLogPhase α β (β/(n:ℝ)) (t p)≤2*(α+β)*R:=by
+        calc
+          _≤2*((α+β)*x p):=mul_le_mul_of_nonneg_left hphase (by norm_num)
+          _≤2*((α+β)*R):=mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrad hαβ) (by norm_num)
+          _=_:=by ring
       have hE:Real.exp (2*α*x p)*logShiftPolynomial β n (x p)≤Real.exp (2*(α+β)*R):=by
         rw [show Real.exp (2*α*x p)*logShiftPolynomial β n (x p)=
           Real.exp (subsonicLogPhase α β (β/(n:ℝ)) (t p))^2 from
@@ -72,15 +75,15 @@ theorem subsonic_cutoff_limit_vanishes {M:Type*} [MeasurableSpace M]
     have hLmeas:MeasurableSet {p:M|T≤t p∧t p≤T+1}:=
       (measurableSet_le measurable_const ht).inter (measurableSet_le ht measurable_const)
     have htail:∫⁻ p in {p:M|T+1≤t p},F p ∂μ≤ENNReal.ofReal C*K*M₀:=by
-      apply tailEstimate_remove_upper μ ht hFM hfin.ne ENNReal.ofReal_ne_top
+      apply tailEstimate_remove_upper μ ht hFM hfin.ne (C:=ENNReal.ofReal C) ENNReal.ofReal_ne_top
       filter_upwards [hn] with N hN
       have hN':(∫⁻ p,ENNReal.ofReal (tailCutoff T N (t p)^2)*F p ∂μ)≤
           ENNReal.ofReal C*((∫⁻ p in {p|T≤t p∧t p≤T+1},F p ∂μ)+
             (∫⁻ p in {p|(N:ℝ)-1≤t p},F p ∂μ)):=hN
       refine hN'.trans ?_
       rw [mul_add,mul_assoc]
-      exact add_le_add_right (mul_le_mul_of_nonneg_left
-        (hlower hLmeas (fun _ hp=>hp.2)) (by positivity)) _
+      exact add_le_add_left (mul_le_mul_of_nonneg_left
+        (hlower hLmeas (fun _ hp=>hp.2)) (show 0≤ENNReal.ofReal C from zero_le)) _
     let A:={p:M|T+1≤t p}
     have hA:MeasurableSet A:=measurableSet_le measurable_const ht
     have hcomp:∫⁻ p in Aᶜ,F p ∂μ≤K*M₀:=
@@ -92,8 +95,8 @@ theorem subsonic_cutoff_limit_vanishes {M:Type*} [MeasurableSpace M]
       _=ENNReal.ofReal (B*Real.exp (2*(α+β)*R)):=by
         unfold B K
         rw [←ENNReal.ofReal_one,←ENNReal.ofReal_add hC zero_le_one,
-          ←ENNReal.ofReal_mul (by linarith),←ENNReal.ofReal_toReal hM₀,
-          ←ENNReal.ofReal_mul (by positivity)]
+          ←ENNReal.ofReal_mul (by linarith)]
+        conv_lhs => rw [←ENNReal.ofReal_toReal hM₀,←ENNReal.ofReal_mul (by positivity)]
         congr 1;ring
   have hm:=subsonic_exponential_moments μ x G (fun _=>Real.exp_nonneg _) hxM hG hβ hpoly hest
   have hv:=subsonic_exponential_vanishes μ x G hxM hG hβ hB hm

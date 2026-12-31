@@ -36,7 +36,7 @@ def overlapRegion (T:ℝ):Set E:=
 lemma logBase_continuous:Continuous A.logBase:=by
   unfold logBase
   exact contDiff_embed4.continuous.comp (continuous_const.prodMk
-    (continuous_proj4.comp (radialScale_smooth.continuous.comp (continuous_const.prodMk continuous_id))))
+    (continuous_proj4.comp (radialScale_smooth.continuous.comp (continuous_id.prodMk continuous_const))))
 
 lemma tailRegion_measurable (T:ℝ):MeasurableSet (A.tailRegion T):=
   ((p.baseSpacetime_compact i).isClosed.measurableSet.preimage A.logBase_continuous.measurable).inter
@@ -71,6 +71,7 @@ lemma overlapRegion_maps {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   · simpa [cylStrip,helicalBlockMap] using hz.2.1
   · exact hz.2.2
 
+include B in
 lemma overlapRegion_injective {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (T:ℝ):
     InjOn ((p.chart i).helicalBlockMap (p.chart j) Ω 0) (A.overlapRegion (j:=j) T):=by
@@ -97,7 +98,7 @@ lemma overlapRegion_hasFDerivAt {T:ℝ} {z:E} (hz:z∈A.overlapRegion (j:=j) T):
   have hb:b∈p.baseSpacetime i:=p.commonBase_sub i j hz.1
   have hstrip:=(p.chart i).radialCylinder_is_helicalStrip A.P.pos_R A.P.W_sub (A.base_in_regular hb)
   apply (p.chart i).helicalBlockMap_hasFDerivAt
-  rwa [←A.angularProjection_base z]
+  simpa only [←A.angularProjection_base z] using hstrip.1
 
 theorem overlapRegion_det_lower {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ):
@@ -111,6 +112,7 @@ theorem overlapRegion_det_lower {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hF(b:E)(hb:b∈K):
       J b=LinearMap.toMatrix' ((c.helicalBlockDerivative d Ω 0 (angularProjectionCLM b)):E→ₗ[ℝ]E):=by
     ext a l
+    change c.helicalJacobian d Ω 0 b a l=_
     rw [LinearMap.toMatrix'_apply,c.helicalJacobian_entry d Ω 0 (p.commonBase_overlap i j Ω hb),
       c.helicalChartMap_fderiv d hg.toGaussianNullVacuumData4 0 A.P.W_open
         (fun _ hy=>c.radialCylinder_is_helicalStrip A.P.pos_R A.P.W_sub hy) (hK hb)]
@@ -118,13 +120,13 @@ theorem overlapRegion_det_lower {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hdet(b:E)(hb:b∈K):
       (J b).det=(c.helicalBlockDerivative d Ω 0 (angularProjectionCLM b)).det:=by
     rw [hF b hb,LinearMap.det_toMatrix']
-    rfl
   have hs:ContinuousOn (fun b=>|(J b).det|) K:=by
     have hf:=((c.helicalChartMap_smooth d Ω 0).fderiv_of_isOpen
       (c.helicalOverlap_open d Ω 0) (m:=∞) (by simp)).continuousOn
     refine (continuous_abs.comp_continuousOn
       (ContinuousLinearMap.continuous_det.comp_continuousOn
         (hf.mono (p.commonBase_overlap i j Ω)))).congr fun b hb=>?_
+    change |(J b).det|=|(fderiv ℝ (c.helicalChartMap d Ω 0) b).det|
     rw [hdet b hb,c.helicalChartMap_fderiv d hg.toGaussianNullVacuumData4 0 A.P.W_open
       (fun _ hy=>c.radialCylinder_is_helicalStrip A.P.pos_R A.P.W_sub hy) (hK hb)]
   by_cases hn:K.Nonempty

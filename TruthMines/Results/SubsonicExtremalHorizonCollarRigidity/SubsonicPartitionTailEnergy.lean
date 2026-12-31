@@ -52,7 +52,7 @@ lemma logFieldEnergy_continuousOn {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     {sgn:ℝ}(hs:sgn=1∨sgn= -1):
     ContinuousOn (A.P.logFieldEnergy Γ sgn) (A.P.logDomain Γ):=by
   unfold PreparedRadialFrame.logFieldEnergy
-  exact continuousOn_finset_sum _ fun s _=>(A.P.logVariation_smooth hg hΩ A.periodic hs s).continuousOn.pow 2
+  exact continuousOn_finsetSum _ fun s _=>(A.P.logVariation_smooth hg hΩ A.periodic hs s).continuousOn.pow 2
 
 end HorizonShell4.AngularPartition.PreparedPiece
 
@@ -60,26 +60,32 @@ namespace HorizonShell4.AngularPartition
 variable {S:HorizonShell4} (p:S.AngularPartition) {Ω:ℝ} {g:MetricField}
     (A:∀ i:Fin p.n,p.PreparedPiece (g:=g) Ω i)
 
-theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
-    (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
-    ∃ T≥0,∃ C:ℝ≥0∞,C≠∞∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
+theorem partition_tail_lintegral_compare_of_component_energy {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
+    (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
+    (Energy:Fin p.n→ℝ→E→ℝ)
+    (hE0:∀ i sgn z,0≤Energy i sgn z)
+    (hEC:∀ i sgn,sgn=1∨sgn= -1→ContinuousOn (Energy i sgn) ((A i).P.logDomain Γ))
+    (hEcmp:∀ i j:Fin p.n,∃ T≥0,∃ C≥0,
+      ∀ z∈(A i).overlapRegion (j:=j) T,∀ sgn:ℝ,sgn=1∨sgn= -1→
+        Energy i sgn z≤C*Energy j sgn ((p.chart i).helicalBlockMap (p.chart j) Ω 0 z)):
+    ∃ T≥0,∃ C:ℝ≥0∞,C≠(⊤:ℝ≥0∞)∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
       ∀ sgn:ℝ,sgn=1∨sgn= -1→
       (∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
-        ENNReal.ofReal (w (z 1)*(A i).P.logFieldEnergy Γ sgn z))≤
+        ENNReal.ofReal (w (z 1)*Energy i sgn z))≤
       C*(∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
-        ENNReal.ofReal (w (z 1)*((A i).angularWeight z)^2*(A i).P.logFieldEnergy Γ sgn z)):=by
+        ENNReal.ofReal (w (z 1)*((A i).angularWeight z)^2*Energy i sgn z)):=by
   classical
   choose T₀ hT₀ htail using fun i:Fin p.n=>(A i).tailRegion_logTail hg hΩ
-  choose T₁ hT₁ C₁ hC₁ hcmp using fun i j:Fin p.n=>(A i).overlapRegion_energy_bound (A j) hg hΩ
+  choose T₁ hT₁ C₁ hC₁ hcmp using hEcmp
   choose d hd hdet using fun i j:Fin p.n=>(A i).overlapRegion_det_lower (j:=j) hg
-  let T:=∑ i:Fin p.n,T₀ i+∑ j:Fin p.n,T₁ i j
+  let T:=∑ i:Fin p.n,(T₀ i+∑ j:Fin p.n,T₁ i j)
   let C₀:ℝ:=1+∑ i:Fin p.n,∑ j:Fin p.n,C₁ i j
   let D₀:ℝ:=1+∑ i:Fin p.n,∑ j:Fin p.n,(d i j)⁻¹
   let n:ℝ:=Fintype.card (Fin p.n)
   have hT:0≤T:=Finset.sum_nonneg fun i _=>add_nonneg (hT₀ i)
     (Finset.sum_nonneg fun j _=>hT₁ i j)
-  have hC:0≤C₀:=by unfold C₀;positivity
-  have hD:0≤D₀:=by unfold D₀;positivity
+  have hC:0≤C₀:=add_nonneg zero_le_one (Finset.sum_nonneg fun i _=>Finset.sum_nonneg fun j _=>hC₁ i j)
+  have hD:0≤D₀:=add_nonneg zero_le_one (Finset.sum_nonneg fun i _=>Finset.sum_nonneg fun j _=>inv_nonneg.mpr (hd i j).le)
   have hn:0≤n:=Nat.cast_nonneg _
   have hTi(i:Fin p.n):T₀ i≤T:=
     (le_add_of_nonneg_right (Finset.sum_nonneg fun j _=>hT₁ i j)).trans
@@ -104,8 +110,8 @@ theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   let O:=fun i j=>(A i).overlapRegion (j:=j) T'
   let F:=fun i j=>(p.chart i).helicalBlockMap (p.chart j) Ω 0
   let F':=fun i j z=>(p.chart i).helicalBlockDerivative (p.chart j) Ω 0 (angularProjectionCLM z)
-  let RealG:=fun i z=>w (z 1)*(A i).P.logFieldEnergy Γ sgn z
-  let RealH:=fun i z=>w (z 1)*((A i).angularWeight z)^2*(A i).P.logFieldEnergy Γ sgn z
+  let RealG:=fun i z=>w (z 1)*Energy i sgn z
+  let RealH:=fun i z=>w (z 1)*((A i).angularWeight z)^2*Energy i sgn z
   let G:=fun i z=>ENNReal.ofReal (RealG i z)
   let H:=fun i z=>ENNReal.ofReal (RealH i z)
   have hKdom(i:Fin p.n):K i⊆(A i).P.logDomain Γ:=fun z hz=>
@@ -113,7 +119,7 @@ theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have hHC(i:Fin p.n):ContinuousOn (RealH i) (K i):=
     (((hw.comp (continuous_pi_apply (1:I))).continuousOn.mul
       (((A i).angularWeight_smooth Γ).continuousOn.mono (hKdom i)).pow 2).mul
-        (((A i).logFieldEnergy_continuousOn hg hΩ hs).mono (hKdom i)))
+        ((hEC i sgn hs).mono (hKdom i)))
   have hmap(i j:Fin p.n):MapsTo (F i j) (O i j) (K j):=
     ((A i).overlapRegion_maps (A j) hg T').mono_right ((A j).overlapRegion_subset T')
   have hFD(i j:Fin p.n)(z:E)(hz:z∈O i j):HasFDerivAt (F i j) (F' i j z) z:=
@@ -127,28 +133,28 @@ theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       G i z≤c₀*(∑ j:Fin p.n,(O i j).indicator (H j∘F i j) z):=by
     let q:=(p.chart i).horizonSectionPoint z
     let χ:=fun j:Fin p.n=>p.weight j q
-    let E₀:=(A i).P.logFieldEnergy Γ sgn z
+    let E₀:=Energy i sgn z
     let E₁:=fun j=> (O i j).indicator (fun y=>RealH j (F i j y)) z
     have hq:q∈p.supportSection i:=((A i).tailRegion_point hz).1
     have hχ:∑ j:Fin p.n,χ j=1:=p.sum_one q hq.1
     have hχ0(j:Fin p.n):0≤χ j:=p.nonneg j q
     have hχsq:1≤n*(∑ j:Fin p.n,(χ j)^2):=by
       simpa only [abs_of_nonneg (hχ0 _),hχ,one_pow] using finite_abs_sum_sq_bound χ
-    have hE:0≤E₀:=(A i).P.logFieldEnergy_nonneg Γ sgn z
+    have hE:0≤E₀:=hE0 i sgn z
     have hE₁(j:Fin p.n):0≤E₁ j:=by
       unfold E₁
       by_cases hj:z∈O i j
       · rw [Set.indicator_of_mem hj]
-        exact mul_nonneg (mul_nonneg (hwp _) (sq_nonneg _)) ((A j).P.logFieldEnergy_nonneg Γ sgn _)
+        exact mul_nonneg (mul_nonneg (hwp _) (sq_nonneg _)) (hE0 j sgn _)
       · rw [Set.indicator_of_notMem hj]
     have hterm(j:Fin p.n):w (z 1)*E₀*(χ j)^2≤C₀*E₁ j:=by
       by_cases hj:χ j=0
       · rw [hj,zero_pow (by decide:2≠0),mul_zero]
         exact mul_nonneg hC (hE₁ j)
       · have ho:z∈O i j:=(A i).tailRegion_overlap_active hz hj
-        have hcmp':E₀≤C₀*(A j).P.logFieldEnergy Γ sgn (F i j z):=
+        have hcmp':E₀≤C₀*Energy j sgn (F i j z):=
           (hcmp i j z ⟨ho.1,ho.2.1,(hTij i j |>.trans hT' |>.trans ho.2.2)⟩ sgn hs).trans
-            (mul_le_mul_of_nonneg_right (hCij i j) ((A j).P.logFieldEnergy_nonneg Γ sgn _))
+            (mul_le_mul_of_nonneg_right (hCij i j) (hE0 j sgn _))
         have hχeq:(A j).angularWeight (F i j z)=χ j:=
           (A i).logOverlap_calibration (A j) hg ho.1 (p.weight j)
         have hF1:F i j z 1=z 1:=rfl
@@ -157,7 +163,7 @@ theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         rw [hχeq,hF1]
         calc
           _=E₀*(w (z 1)*(χ j)^2):=by ring
-          _≤(C₀*(A j).P.logFieldEnergy Γ sgn (F i j z))*(w (z 1)*(χ j)^2):=
+          _≤(C₀*Energy j sgn (F i j z))*(w (z 1)*(χ j)^2):=
             mul_le_mul_of_nonneg_right hcmp' (mul_nonneg (hwp _) (sq_nonneg _))
           _=_:=by ring
     have hsum:w (z 1)*E₀*(∑ j:Fin p.n,(χ j)^2)≤C₀*(∑ j:Fin p.n,E₁ j):=by
@@ -185,6 +191,38 @@ theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     c₀ D ENNReal.ofReal_ne_top
     (fun i j=>by rw [←ENNReal.ofReal_inv_of_pos (hd i j)];exact ENNReal.ofReal_le_ofReal (hDij i j))
     hmeas hpoint
+
+theorem partition_tail_lintegral_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
+    (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
+    ∃ T≥0,∃ C:ℝ≥0∞,C≠(⊤:ℝ≥0∞)∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
+      ∀ sgn:ℝ,sgn=1∨sgn= -1→
+      (∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
+        ENNReal.ofReal (w (z 1)*(A i).P.logFieldEnergy Γ sgn z))≤
+      C*(∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
+        ENNReal.ofReal (w (z 1)*((A i).angularWeight z)^2*(A i).P.logFieldEnergy Γ sgn z)):=by
+  apply p.partition_tail_lintegral_compare_of_component_energy A hg hΩ
+    (fun i=> (A i).P.logFieldEnergy Γ)
+    (fun i=> (A i).P.logFieldEnergy_nonneg Γ)
+    (fun i _ hs=> (A i).logFieldEnergy_continuousOn hg hΩ hs)
+  intro i j
+  obtain ⟨T,hT,C,hC,h⟩:=(A i).overlapRegion_energy_bound (A j) hg hΩ
+  exact ⟨T,hT,C,hC,fun z hz sgn hs=>(h z hz sgn hs).1⟩
+
+theorem partition_tail_curvature_compare {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
+    (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
+    ∃ T≥0,∃ C:ℝ≥0∞,C≠(⊤:ℝ≥0∞)∧∀ T'≥T,∀ w:ℝ→ℝ,Continuous w→(∀ t,0≤w t)→
+      ∀ sgn:ℝ,sgn=1∨sgn= -1→
+      (∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
+        ENNReal.ofReal (w (z 1)*(A i).P.logCurvatureEnergy Γ sgn z))≤
+      C*(∑ i:Fin p.n,∫⁻ z in (A i).tailRegion T',
+        ENNReal.ofReal (w (z 1)*((A i).angularWeight z)^2*(A i).P.logCurvatureEnergy Γ sgn z)):=by
+  apply p.partition_tail_lintegral_compare_of_component_energy A hg hΩ
+    (fun i=> (A i).P.logCurvatureEnergy Γ)
+    (fun i=> (A i).P.logCurvatureEnergy_nonneg Γ)
+    (fun i _ hs=> (A i).P.logCurvatureEnergy_continuousOn hg hΩ (A i).periodic hs)
+  intro i j
+  obtain ⟨T,hT,C,hC,h⟩:=(A i).overlapRegion_energy_bound (A j) hg hΩ
+  exact ⟨T,hT,C,hC,fun z hz sgn hs=>(h z hz sgn hs).2⟩
 
 end HorizonShell4.AngularPartition
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

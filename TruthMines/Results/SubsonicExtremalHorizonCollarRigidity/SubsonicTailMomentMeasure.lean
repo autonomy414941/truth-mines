@@ -187,11 +187,13 @@ theorem tailRegion_polynomial_moments {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         (fun z:E=>ENNReal.ofReal ((1+Real.exp (z 1))^n)*ENNReal.ofReal ((A.P.logVariation Γ sgn q z)^2))
         (volume.restrict (A.tailRegion T')):=by
       let f:=fun z:E=>ENNReal.ofReal ((1+Real.exp (z 1))^n)*ENNReal.ofReal ((A.P.logVariation Γ sgn q z)^2)
-      have hc:ContinuousOn f (A.tailRegion T'):=
-        ((ENNReal.continuous_ofReal.comp ((continuous_const.add
-          (Real.continuous_exp.comp (continuous_pi_apply (1:I)))).pow n)).continuousOn).mul
-          (ENNReal.continuous_ofReal.comp_continuousOn
-            (((A.P.logVariation_smooth hg hΩ A.periodic hs q).continuousOn.mono hdom).pow 2))
+      have hc:ContinuousOn f (A.tailRegion T'):=by
+        have hr:ContinuousOn (fun z:E=>((1+Real.exp (z 1))^n)*
+          ((A.P.logVariation Γ sgn q z)^2)) (A.tailRegion T'):=
+          ((continuous_const.add (Real.continuous_exp.comp (continuous_pi_apply (1:I)))).pow n).continuousOn.mul
+            (((A.P.logVariation_smooth hg hΩ A.periodic hs q).continuousOn.mono hdom).pow 2)
+        refine (ENNReal.continuous_ofReal.comp_continuousOn hr).congr fun z _=>?_
+        exact ENNReal.ofReal_mul (by positivity)
       have hm:Measurable ((A.tailRegion T').indicator f):=
         hc.measurable_piecewise continuous_zero.continuousOn (A.tailRegion_measurable T')
       exact hm.aemeasurable.congr (by

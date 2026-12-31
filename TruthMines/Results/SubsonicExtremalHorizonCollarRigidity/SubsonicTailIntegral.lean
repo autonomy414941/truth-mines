@@ -36,12 +36,19 @@ lemma bandRegion_eq (T N:ℝ):
   · rintro ⟨⟨hb,hv,ht⟩,hN⟩
     exact ⟨(A.logBase z,z 0,z 1),⟨hb,hv,⟨ht,hN⟩⟩,A.logBase_reconstruct z⟩
   · rintro ⟨⟨b,v,t⟩,⟨hb,hv,ht⟩,rfl⟩
-    obtain ⟨h0,h1⟩:=p.baseSpacetime_zero i hb
+    have hh:b 0=0∧b 1=0:=p.baseSpacetime_zero i hb
+    obtain ⟨h0,h1⟩:=hh
     refine ⟨⟨?_,?_,?_⟩,?_⟩
     · rwa [A.logBase_reconstruct_coordinates hb]
-    · simpa [cylStrip,h0,e] using hv
-    · simpa [h1,e] using ht.1
-    · simpa [h1,e] using ht.2
+    · change (b+v • e 0+t • e 1) 0∈Icc 0 (HorizonShell4.period Ω)
+      rw [show (b+v • e 0+t • e 1) 0=v by simp [h0,e]]
+      exact hv
+    · change T≤(b+v • e 0+t • e 1) 1
+      rw [show (b+v • e 0+t • e 1) 1=t by simp [h1,e]]
+      exact ht.1
+    · change (b+v • e 0+t • e 1) 1≤N
+      rw [show (b+v • e 0+t • e 1) 1=t by simp [h1,e]]
+      exact ht.2
 
 lemma bandRegion_compact (T N:ℝ):IsCompact (A.bandRegion T N):=by
   rw [A.bandRegion_eq]
@@ -53,8 +60,7 @@ lemma spatialBand_iff (T N:ℝ) (z:E):
     proj4 z∈A.spatialBand T N ↔ A.logBase z∈p.baseSpacetime i∧z 1∈Icc T N:=by
   constructor
   · rintro ⟨⟨b,t⟩,⟨hb,ht⟩,he⟩
-    have hb0:=p.baseSpacetime_zero i hb
-    have htime:(b+t • e 1) 0=0:=by simp [hb0.1,e]
+    have hb0:b 0=0∧b 1=0:=p.baseSpacetime_zero i hb
     have hz: z=b+z 0 • e 0+t • e 1:=by
       funext a
       refine Fin.cases ?_ (fun j=>?_) a
@@ -75,7 +81,7 @@ lemma spatialBand_iff (T N:ℝ) (z:E):
 lemma bandRegion_strip (T N:ℝ):
     A.bandRegion T N=cylStrip (HorizonShell4.period Ω)∩(proj4 ⁻¹' A.spatialBand T N):=by
   ext z
-  simp only [bandRegion,tailRegion,mem_inter_iff,mem_setOf_eq,mem_preimage,A.spatialBand_iff,mem_Icc]
+  simp only [bandRegion,tailRegion,Set.mem_inter_iff,Set.mem_setOf_eq,Set.mem_preimage,A.spatialBand_iff,Set.mem_Icc]
   tauto
 
 lemma finiteBand_integrable {T N:ℝ} {f:E→ℝ}
@@ -119,7 +125,7 @@ lemma tailIntegral_eq_band {T N:ℝ} {f:E→ℝ}
     · rw [Set.indicator_of_mem hb]
     · rw [Set.indicator_of_notMem hb,hzero z hz hb]
   rw [←integral_congr_ae he,integral_indicator hK.measurableSet,
-    Measure.restrict_restrict hK.measurableSet,inter_eq_left.mpr inter_subset_left]
+    Measure.restrict_restrict hK.measurableSet,inter_eq_left.mpr (show A.bandRegion T N⊆A.tailRegion T from inter_subset_left)]
 
 lemma finiteBand_lintegral_ofReal {T N:ℝ} {f:E→ℝ}
     (hf:ContinuousOn f (A.bandRegion T N))

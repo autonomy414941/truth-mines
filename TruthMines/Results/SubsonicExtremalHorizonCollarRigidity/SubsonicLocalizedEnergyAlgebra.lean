@@ -22,7 +22,7 @@ open Set Filter Finset Matrix
 open scoped ContDiff Topology
 
 namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-open NormalChart4
+open NormalChart4 PreparedRadialFrame
 
 def variationSplit:SubsonicVariationIndex≃CurvatureIndex⊕((I×CurvatureIndex)⊕TransportedIndex) where
   toFun
@@ -50,7 +50,9 @@ lemma variation_sum_split (f:SubsonicVariationIndex→ℝ):
         (∑ q:TransportedIndex,f q.toVariation):=by
   rw [Fintype.sum_equiv variationSplit f (fun q=>f (variationSplit.symm q)) (fun q=>by simp),
     Fintype.sum_sum_type,Fintype.sum_sum_type,Fintype.sum_prod_type]
-  rfl
+  simp only [variationSplit,Equiv.coe_fn_mk,Equiv.symm_mk,add_assoc]
+  rw [Fintype.sum_prod_type (fun q:CurvatureIndex=>f (.curv q.1 q.2)),
+    Fintype.sum_prod_type (fun q:I×CurvatureIndex=>f (.curvD q.1 q.2.1 q.2.2))]
 
 lemma PreparedRadialFrame.logFieldEnergy_split {S:HorizonShell4}
     {c:NormalChart4 S} {g:MetricField} (P:PreparedRadialFrame c g)
@@ -113,7 +115,7 @@ theorem localizedCurvature_derivative_identity {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4
     unfold er φ slope
     ring
   · simp only [ite_eq_right ha]
-    unfold er φ slope
+    unfold er φ
     ring
 
 theorem localized_full_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
@@ -170,17 +172,27 @@ theorem localized_full_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
         (∑ a:I,∑ q:CurvatureIndex,(er*φ*A.P.logVariation Γ sgn (.curvD a q.1 q.2) z)^2)+
         (∑ q:TransportedIndex,(ws q z)^2):=by
     rw [A.P.logFieldEnergy_split]
-    simp only [mul_add,Finset.mul_sum,hww,mul_pow]
+    unfold PreparedRadialFrame.logCurvatureEnergy
+    simp only [mul_add,Finset.mul_sum,←mul_pow,←hww]
   rw [hdecomp]
   have hUtotal:∑ q:CurvatureIndex,(er*φ*A.P.logVariation Γ sgn (.curv q.1 q.2) z)^2≤
       ∑ q:CurvatureIndex,slope^2*(us q z)^2:=Finset.sum_le_sum fun q _=>hU q
   have hS:0≤∑ q:CurvatureIndex,∑ a:I,(cylScaledPartial a (us q) z)^2:=
     Finset.sum_nonneg fun _ _=>Finset.sum_nonneg fun _ _=>sq_nonneg _
-  rw [Finset.sum_comm] at hsum
-  simp only [Finset.mul_sum,Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,
-    Fintype.card_fin,nsmul_eq_mul] at hsum ⊢
-  unfold PreparedRadialFrame.logCurvatureEnergy
-  simp only [Finset.mul_sum]
+  have hsumEq:
+      (∑ a:I,∑ q:CurvatureIndex,
+        3*((cylScaledPartial a (us q) z)^2+slope^2*(us q z)^2+
+          B*er^2*J*(A.P.logVariation Γ sgn (.curv q.1 q.2) z)^2))=
+      3*(∑ q:CurvatureIndex,∑ a:I,(cylScaledPartial a (us q) z)^2)+
+      15*(∑ q:CurvatureIndex,slope^2*(us q z)^2)+
+      15*B*er^2*J*A.P.logCurvatureEnergy Γ sgn z:=by
+    simp_rw [mul_add, Finset.sum_add_distrib, ←Finset.mul_sum]
+    rw [Finset.sum_comm (s:=univ) (t:=univ)]
+    unfold PreparedRadialFrame.logCurvatureEnergy
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+    ring
+  rw [hsumEq] at hsum
+  rw [Finset.sum_add_distrib]
   linarith only [hUtotal,hsum,hS]
 
 end HorizonShell4.AngularPartition.PreparedPiece

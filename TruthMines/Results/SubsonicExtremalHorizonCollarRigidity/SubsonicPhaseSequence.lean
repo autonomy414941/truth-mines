@@ -72,7 +72,7 @@ theorem subsonicLogSlope_sequence_floor {β L:ℝ} (hβ:0<β) (hL:1≤L):
     have hh:=mul_le_mul_of_nonneg_right hhalf (show 0≤β*Real.exp t by positivity)
     calc
       _=L+(L/(n:ℝ))*(β*Real.exp t):=by ring
-      _≤L+(1/2)*(β*Real.exp t):=add_le_add_left hh _
+      _≤L+(1/2)*(β*Real.exp t):=add_le_add_right hh _
       _≤_:=by linarith
   unfold subsonicLogSlope
   exact hR.trans (le_add_of_nonneg_left (mul_nonneg hα (Real.exp_pos _).le))

@@ -25,7 +25,7 @@ open NormalChart4
 abbrev CurvatureIndex:=I×(Fin 3→I)
 
 lemma finite_linear_square_bound {ι κ:Type*} [Fintype ι] [Fintype κ]
-    (a:ι→κ→ℝ) (u:κ→ℝ) {C:ℝ} (hC:0≤C) (ha:∀ i j,|a i j|≤C):
+    (a:ι→κ→ℝ) (u:κ→ℝ) {C:ℝ} (_hC:0≤C) (ha:∀ i j,|a i j|≤C):
     (∑ i:ι,(∑ j:κ,a i j*u j)^2)≤
       (Fintype.card ι:ℝ)*(Fintype.card κ:ℝ)*C^2*(∑ j:κ,(u j)^2):=by
   let W:=∑ j:κ,|u j|
@@ -62,7 +62,7 @@ lemma logCurvatureEnergy_continuousOn {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0) (hP:P.Periodic Ω)
     {sgn:ℝ} (hs:sgn=1∨sgn= -1):
     ContinuousOn (P.logCurvatureEnergy Γ sgn) (P.logDomain Γ):=
-  continuousOn_finset_sum _ fun q _=>(P.logVariation_smooth hg hΩ hP hs (.curv q.1 q.2)).continuousOn.pow 2
+  continuousOn_finsetSum _ fun q _=>(P.logVariation_smooth hg hΩ hP hs (.curv q.1 q.2)).continuousOn.pow 2
 
 theorem curvature_overlap_energy_bound {Ω δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0) (s:ℝ)

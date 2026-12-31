@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicLogOverlapTail
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicCurvatureEnergy
 
 /-!
 # Actual comparison of the full coupled energy on overlapping tails
@@ -45,7 +46,9 @@ theorem overlapRegion_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0):
     ∃ T≥0,∃ C≥0,∀ z∈A.overlapRegion (j:=j) T,∀ sgn:ℝ,sgn=1∨sgn= -1→
       A.P.logFieldEnergy Γ sgn z≤
-       C*B.P.logFieldEnergy Γ sgn ((p.chart i).helicalBlockMap (p.chart j) Ω 0 z):=by
+       C*B.P.logFieldEnergy Γ sgn ((p.chart i).helicalBlockMap (p.chart j) Ω 0 z) ∧
+      A.P.logCurvatureEnergy Γ sgn z≤
+       C*B.P.logCurvatureEnergy Γ sgn ((p.chart i).helicalBlockMap (p.chart j) Ω 0 z):=by
   let c:=p.chart i
   let d:=p.chart j
   let K:=p.commonBase i j
@@ -77,6 +80,8 @@ theorem overlapRegion_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       exact ⟨by linarith [hr.1,hR],by linarith [hr.2,hR]⟩
   obtain ⟨C,hC,hcmp⟩:=A.P.variation_overlap_energy_bound B.P hg hΩ 0
     hU hR hRP hRQ hWP hm hov hKc hK'W
+  obtain ⟨C',hC',hcurv⟩:=A.P.curvature_overlap_energy_bound B.P hg hΩ 0
+    hU hR hRP hRQ hWP hm hov hKc hK'W
   obtain ⟨M,hM⟩:=hK.exists_bound_of_continuousOn
     ((c.chartCalibration_smooth hg.smooth_Γ A.P.W_sub).continuousOn.mono hKP)
   let M':ℝ:=max 1 M
@@ -84,7 +89,7 @@ theorem overlapRegion_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     simpa only [mul_zero] using Real.tendsto_exp_neg_atTop_nhds_zero.const_mul M'
   obtain ⟨T,hT⟩:=eventually_atTop.mp (htend.eventually
     (gt_mem_nhds (show 0<R/2 by linarith)))
-  refine ⟨max T 0,le_max_right _ _,C,hC,?_⟩
+  refine ⟨max T 0,le_max_right _ _,C+C',add_nonneg hC hC',?_⟩
   intro z hz sgn hs
   let b:=A.logBase z
   let r:=sgn*c.chartCalibration Γ b*Real.exp (-z 1)
@@ -114,12 +119,17 @@ theorem overlapRegion_energy_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   have he:y=b+(sgn*z 0) • e 0+r • e 1:=A.affineFromLog_decompose Γ sgn z
   have hy:y∈K':=⟨(b,sgn*z 0,r),⟨hb,hv',hr⟩,he.symm⟩
   have hr0:y 1≠0:=by
+    change c.chartAffineFromLog Γ sgn z 1≠0
     rw [c.chartAffineFromLog_radial,A.calibration_base]
     exact mul_ne_zero (mul_ne_zero (by rcases hs with rfl|rfl <;> norm_num) hpos.ne') (Real.exp_ne_zero _)
   have hstrip:=c.radialCylinder_is_helicalStrip hR (hWP.trans A.P.W_sub) (hK'W hy)
   have h:=hcmp y hy hr0
   rw [A.logOverlap_affine B hg hb sgn hstrip] at h
-  exact h
+  have h':=hcurv y hy hr0
+  rw [A.logOverlap_affine B hg hb sgn hstrip] at h'
+  exact ⟨h.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC')
+    (B.P.logFieldEnergy_nonneg Γ sgn _)),h'.trans (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_left hC) (B.P.logCurvatureEnergy_nonneg Γ sgn _))⟩
 
 end HorizonShell4.AngularPartition.PreparedPiece
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

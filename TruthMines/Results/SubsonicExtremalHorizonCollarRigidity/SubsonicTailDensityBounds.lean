@@ -50,6 +50,7 @@ theorem sectionDensity_tail_bound {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   by_cases hn:B.Nonempty
   · obtain ⟨b,hb,hmin⟩:=hB.exists_isMinOn hn hμc
     refine ⟨μ b,hp b hb,max 1 M,le_max_left _ _,fun T z hz=>?_⟩
+    change μ b≤μ z∧μ z≤max 1 M
     rw [hwrap z hz.1]
     exact ⟨hmin hz.1,(le_abs_self _ |>.trans (by simpa only [Real.norm_eq_abs] using hM _ hz.1)).trans
       (le_max_right _ _)⟩
