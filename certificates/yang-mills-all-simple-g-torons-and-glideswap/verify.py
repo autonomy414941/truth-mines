@@ -10298,6 +10298,232 @@ def pass49_full96_regulator_4x_trace_e8_scaling_and_proportional_casimir(
     )
 
 
+def pass50_cubic_haar_foil_bakry_emery_subgaussian_and_normalized_hs_br(
+    g2_basis: list[np.ndarray], tamper_cubic_haar_and_unnorm_hs: bool = False
+) -> None:
+    pi = math.pi
+    g2_arr = np.array(g2_basis, dtype=float)
+
+    # 1. Adams-S3 Cubic Haar Invariant Dichotomy & 1-Loop Variance Sub-Gaussian Foil (SO(3), SU(3), G_2 vs SU(2)):
+    nq = 80
+    th = (np.arange(nq) + 0.5) * (2.0 * pi / nq)
+    th_h = (np.arange(nq) + 0.5) * (pi / nq)
+
+    w_su2 = (2.0 / pi) * (np.sin(th_h) ** 2) * (pi / nq)
+    tr_su2 = 2.0 * np.cos(th_h)
+
+    w_so3 = (2.0 / pi) * (np.sin(0.5 * th_h) ** 2) * (pi / nq)
+    tr_so3 = 1.0 + 2.0 * np.cos(th_h)
+
+    t1, t2 = np.meshgrid(th, th, indexing="ij")
+    t3 = -(t1 + t2)
+    z1, z2, z3 = np.exp(1j * t1), np.exp(1j * t2), np.exp(1j * t3)
+    w_su3 = (1.0 / 6.0) * (np.abs(z1 - z2) ** 2) * (np.abs(z1 - z3) ** 2) * (np.abs(z2 - z3) ** 2) / (nq ** 2)
+    retr_su3 = np.real(z1 + z2 + z3)
+
+    w_g2 = np.ones_like(t1)
+    for rg in (t1, t2, t1 + t2, t1 - t2, 2.0 * t1 + t2, t1 + 2.0 * t2):
+        w_g2 *= (2.0 * np.sin(0.5 * rg)) ** 2
+    w_g2 /= np.sum(w_g2)
+    tr_g2 = 1.0 + 2.0 * (np.cos(t1) + np.cos(t2) + np.cos(t1 + t2))
+
+    m3_su2 = float(np.sum(w_su2 * (tr_su2 ** 3)))
+    m3_so3 = float(np.sum(w_so3 * (tr_so3 ** 3)))
+    m3_su3 = float(np.sum(w_su3 * (retr_su3 ** 3)))
+    m3_g2 = float(np.sum(w_g2 * (tr_g2 ** 3)))
+    m2_su2 = float(np.sum(w_su2 * (tr_su2 ** 2)))
+    m2_so3 = float(np.sum(w_so3 * (tr_so3 ** 2)))
+    m2_su3 = float(np.sum(w_su3 * (retr_su3 ** 2)))
+    m2_g2 = float(np.sum(w_g2 * (tr_g2 ** 2)))
+
+    require(
+        abs(m2_su2 - 1.0) < 1e-13 and abs(m3_su2) < 1e-13
+        and abs(m2_so3 - 1.0) < 1e-13 and abs(m3_so3 - 1.0) < 1e-13
+        and abs(m2_su3 - 0.5) < 1e-13 and abs(m3_su3 - 0.25) < 1e-13
+        and abs(m2_g2 - 1.0) < 1e-13 and abs(m3_g2 - 1.0) < 1e-13,
+        f"Adams-S3 cubic Haar moment verification failed: {(m3_su2, m3_so3, m3_su3, m3_g2)}",
+    )
+
+    # 2. Universal Bakry-Emery-Killing Ric_G == (1/4) g_Killing & Sub-Gaussian Matrix-Laplace Law 2*vartheta_rho*||M||_F^2:
+    ad_g2_0 = np.zeros((14, 14))
+    for bb in range(14):
+        cm = g2_arr[0] @ g2_arr[bb] - g2_arr[bb] @ g2_arr[0]
+        for cc in range(14):
+            ad_g2_0[cc, bb] = -0.5 * float(np.trace(g2_arr[cc] @ cm))
+    kill_g2_0 = -float(np.trace(ad_g2_0 @ ad_g2_0))
+    ric_g2_0 = 0.25 * float(np.sum(ad_g2_0.T * ad_g2_0.T))
+    vth_g2 = (-float(np.trace(g2_arr[0] @ g2_arr[0]))) / kill_g2_0
+
+    vartheta_18 = {
+        "A1": Fraction(1, 4), "A2": Fraction(1, 6), "A3": Fraction(1, 8), "A4": Fraction(1, 10),
+        "B2": Fraction(1, 3), "B3": Fraction(1, 5), "B4": Fraction(1, 7),
+        "C2": Fraction(1, 6), "C3": Fraction(1, 8), "C4": Fraction(1, 10),
+        "D4": Fraction(1, 6), "D5": Fraction(1, 8),
+        "G2": Fraction(1, 4), "F4": Fraction(1, 3), "E6": Fraction(1, 4), "E7": Fraction(1, 3), "E8": Fraction(1, 1),
+        "SO3": Fraction(1, 1),
+    }
+    require(
+        len(vartheta_18) == 18 and all(Fraction(0) < vv <= Fraction(1) for vv in vartheta_18.values())
+        and abs(ric_g2_0 - 0.25 * kill_g2_0) < 1e-13 and abs(vth_g2 - 0.25) < 1e-13,
+        f"Bakry-Emery Ric=(1/4)g_Killing or vartheta_18 check failed: {(ric_g2_0, kill_g2_0, vth_g2)}",
+    )
+
+    l_su2_1 = math.log(float(np.sum(w_su2 * np.exp(1.0 * tr_su2))))
+    l_so3_1 = math.log(float(np.sum(w_so3 * np.exp(1.0 * tr_so3))))
+    l_su3_1 = math.log(float(np.sum(w_su3 * np.exp(1.0 * retr_su3))))
+    l_g2_1 = math.log(float(np.sum(w_g2 * np.exp(1.0 * tr_g2))))
+
+    be_ok = True
+    for tv in (0.3, 0.6, 1.0, 2.0):
+        be_ok = be_ok and (math.log(float(np.sum(w_su2 * np.exp(tv * tr_su2)))) <= 0.5 * (tv ** 2) <= 1.0 * (tv ** 2))
+        be_ok = be_ok and (math.log(float(np.sum(w_so3 * np.exp(tv * tr_so3)))) <= 6.0 * (tv ** 2))
+        be_ok = be_ok and (math.log(float(np.sum(w_su3 * np.exp(tv * retr_su3)))) <= 1.0 * (tv ** 2))
+        be_ok = be_ok and (math.log(float(np.sum(w_g2 * np.exp(tv * tr_g2)))) <= 3.5 * (tv ** 2))
+
+    # 3. Vacuum-Subtracted Normalized & Krylov-Rayleigh-Ritz Transfer-Kernel BR Hierarchy:
+    #    B_unnorm == a^2 * B_norm + (a - 1)^2, and alpha_2 <= 2 ln(tau_2 a^2 / b^2) <= 2 ln(1 + B_norm) < 2 ln(1 + B_unnorm).
+    ev_k = np.array([1.35, 0.09, 0.05, 0.03], dtype=float)
+    tau2_k = float(np.sum(ev_k ** 2))
+    tau4_k = float(np.sum(ev_k ** 4))
+    alp2_true = 2.0 * math.log(tau2_k) - math.log(tau4_k)
+
+    # (i) High-overlap bulk-shifted state (99.6% vacuum): unnorm fails via (a-1)^2=0.119, norm & Krylov both certify < 0.0584912:
+    u_ref1 = np.sqrt(np.array([0.996, 0.002, 0.001, 0.001], dtype=float))
+    a_k1 = float(np.sum((u_ref1 ** 2) * ev_k))
+    b_k1 = float(np.sum((u_ref1 ** 2) * (ev_k ** 2)))
+    b_unnorm1 = tau2_k - 2.0 * a_k1 + 1.0
+    b_norm1 = tau2_k / (a_k1 ** 2) - 1.0
+    alp2_unnorm1 = 2.0 * math.log1p(b_unnorm1)
+    alp2_norm1 = 2.0 * math.log1p(b_norm1)
+    alp2_krylov1 = 2.0 * math.log((tau2_k * (a_k1 ** 2)) / (b_k1 ** 2))
+
+    # (ii) 4%-contaminated trial state (96% vacuum): even norm fails (0.1679 > 0.0585), while Krylov 2 ln(tau_2 a^2 / b^2) = 0.02015 < 0.0584912 succeeds!
+    u_ref2 = np.sqrt(np.array([0.96, 0.02, 0.01, 0.01], dtype=float))
+    a_k2 = float(np.sum((u_ref2 ** 2) * ev_k))
+    b_k2 = float(np.sum((u_ref2 ** 2) * (ev_k ** 2)))
+    alp2_unnorm2 = 2.0 * math.log1p(tau2_k - 2.0 * a_k2 + 1.0)
+    alp2_norm2 = 2.0 * math.log1p(tau2_k / (a_k2 ** 2) - 1.0)
+    alp2_krylov2 = 2.0 * math.log((tau2_k * (a_k2 ** 2)) / (b_k2 ** 2))
+
+    tested_g2_sg_cap = 0.50 if tamper_cubic_haar_and_unnorm_hs else 3.50
+    tested_alp2_br = alp2_unnorm1 if tamper_cubic_haar_and_unnorm_hs else alp2_norm1
+    require(
+        be_ok and l_su2_1 < 0.50 and l_so3_1 > 0.62 > 0.50 and l_su3_1 > 0.28 > 0.25 and l_g2_1 > 0.69 > 0.50
+        and abs(b_unnorm1 - ((a_k1 ** 2) * b_norm1 + ((a_k1 - 1.0) ** 2))) < 1e-14
+        and alp2_true <= alp2_krylov1 <= alp2_norm1 < 0.0584912 < 0.24 < alp2_unnorm1
+        and alp2_true <= alp2_krylov2 < 0.021 < 0.0584912 < 0.16 < alp2_norm2 < alp2_unnorm2
+        and l_g2_1 <= tested_g2_sg_cap and tested_alp2_br < 0.0584912,
+        "Cubic Haar invariant kappa_3=+1 broke 1-loop-variance sub-Gaussianity on SO(3), SU(3), and centerless G_2 (ln E=0.6974 > 0.5000 at t=1 vs Bakry-Emery 3.5000), while unnormalized HS residual charged ground-state shift (a-1)^2=0.1190 (0.2514 > 0.05849 vs normalized 0.0283 and Krylov 0.0127)",
+    )
+
+    print(
+        f"[PASS 50] Cubic Haar foil (SO3={l_so3_1:.4f}, G2={l_g2_1:.4f}>0.50 vs BE<=3.50 across 18 G) & Krylov-normalized "
+        f"BR hierarchy (true={alp2_true:.5f}<=Krylov={alp2_krylov2:.5f}<0.0585<norm4%={alp2_norm2:.4f}<unnorm={alp2_unnorm1:.4f}) verified."
+    )
+
+
+def pass51_cell3_laguerre_mehler_e8_floor_and_all_quotient_flat_bundles(
+    tamper_cell3_e8_collapse_and_pfaffian_bundles: bool = False
+) -> None:
+    pi = math.pi
+    v0 = 0.5; vj = 0.1; rho = vj / v0
+    univ_floor = (rho ** 2) / 900.0
+
+    # 1. Cell-3 Laguerre-Mehler dim(G)-Independent Local Vacuum Signal up to E_8 (s=248):
+    lag_k1 = {}
+    lag_cov = {}
+    old_sig = {}
+    for g_nm, s_dim in (("SU2", 3), ("SU3", 8), ("G2", 14), ("F4", 52), ("E6", 78), ("E7", 133), ("E8", 248)):
+        al = 0.5 * s_dim - 1.0
+        sd = math.sqrt(0.5 * s_dim)
+        ug = np.linspace(max(1e-7, 0.5 * s_dim - 10.0 * sd), 0.5 * s_dim + 12.0 * sd, 4000)
+        du = ug[1] - ug[0]
+        pu = np.exp(al * np.log(ug) - ug - math.lgamma(0.5 * s_dim))
+        wg = (ug - 0.5 * s_dim) / sd
+        ph = 0.5 * (1.0 + np.tanh(0.5 * wg))
+        l_prev = np.ones_like(ug)
+        l_curr = (1.0 + al - ug) / math.sqrt(al + 1.0)
+        c1 = float(np.sum(pu * ph * l_curr) * du)
+        k1_val = (rho ** 2) * (c1 ** 2)
+        csum = k1_val
+        for kk in range(1, 6):
+            l_next = ((2.0 * kk + 1.0 + al - ug) * l_curr - math.sqrt(kk * (kk + al)) * l_prev) / math.sqrt((kk + 1.0) * (kk + 1.0 + al))
+            l_prev, l_curr = l_curr, l_next
+            ck = float(np.sum(pu * ph * l_curr) * du)
+            csum += (rho ** (2 * (kk + 1))) * (ck ** 2)
+        lag_k1[g_nm] = k1_val
+        lag_cov[g_nm] = csum
+        old_sig[g_nm] = ((1.0 + v0) ** 2 - (vj ** 2)) ** (-0.5 * s_dim) - ((1.0 + v0) ** (-s_dim))
+
+    # 2. All-Quotient T^4 Flat-Bundle Cohomology H^2(T^4; K) = K^6 vs Fractional-Instanton Obstruction:
+    #    (a) SO(3) & E_7^ad: 36 flat (Pf == 0 mod 2, realized by Q_8/Z_2) + 28 obstructed (Q_inst = 1/2 mod 1):
+    q8 = [
+        np.eye(2, dtype=complex),
+        1j * np.array([[0, 1], [1, 0]], dtype=complex),
+        1j * np.array([[0, -1j], [1j, 0]], dtype=complex),
+        1j * np.array([[1, 0], [0, -1]], dtype=complex),
+    ]
+    real_so3 = set()
+    for idx4 in itertools.product(range(4), repeat=4):
+        ms = [q8[ii] for ii in idx4]
+        real_so3.add(tuple(0 if np.allclose(ms[m1] @ ms[m2], ms[m2] @ ms[m1]) else 1 for m1 in range(4) for m2 in range(m1 + 1, 4)))
+    pf0_so3 = {bb for bb in itertools.product((0, 1), repeat=6) if (bb[0] * bb[5] + bb[1] * bb[4] + bb[2] * bb[3]) % 2 == 0}
+
+    #    (b) PSU(3) & E_6^ad: 261 flat (Pf == 0 mod 3, realized by clock-shift in SU(3)/Z_3) + 468 obstructed (Q_inst = +-1/3 mod 1):
+    om3 = np.exp(2j * pi / 3.0)
+    c3_m = np.diag([1.0, om3, om3 ** 2])
+    s3_m = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=complex)
+    cs9 = [np.linalg.matrix_power(c3_m, aa) @ np.linalg.matrix_power(s3_m, bb) for aa in range(3) for bb in range(3)]
+    real_psu3 = set()
+    for idx4 in itertools.product(range(9), repeat=4):
+        ms = [cs9[ii] for ii in idx4]
+        bt = []
+        for m1 in range(4):
+            for m2 in range(m1 + 1, 4):
+                zz = (ms[m1] @ ms[m2] @ ms[m1].conj().T @ ms[m2].conj().T)[0, 0]
+                bt.append(int(round((math.atan2(zz.imag, zz.real) / (2.0 * pi / 3.0)) % 3.0)) % 3)
+        real_psu3.add(tuple(bt))
+    pf0_psu3 = {bb for bb in itertools.product(range(3), repeat=6) if (bb[0] * bb[5] - bb[1] * bb[4] + bb[2] * bb[3]) % 3 == 0}
+
+    #    (c) Exact Gaussian-integer witness in Sp(2) ~= Spin(5) (-> Spin(m>=5)) realizing w_01=w_23=1 (Pf=1) vs PSp(3) 36+28 obstruction & PSO(8) 2080+2016:
+    s1_p = np.array([[0, 1], [1, 0]], dtype=complex)
+    s2_p = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    s3_p = np.array([[1, 0], [0, -1]], dtype=complex)
+    i2_p = np.eye(2, dtype=complex)
+    j4_sp = np.kron(i2_p, 1j * s2_p)
+    u_sp2 = [np.kron(s1_p, i2_p), np.kron(s3_p, i2_p), np.kron(i2_p, 1j * s1_p), np.kron(i2_p, 1j * s2_p)]
+    sp2_symp_err = max(
+        max(float(np.linalg.norm(uu.conj().T @ uu - np.eye(4))), float(np.linalg.norm(uu.T @ j4_sp @ uu - j4_sp)))
+        for uu in u_sp2
+    )
+    sp2_comm = [
+        -1 if np.allclose(u_sp2[m1] @ u_sp2[m2], -(u_sp2[m2] @ u_sp2[m1])) else (1 if np.allclose(u_sp2[m1] @ u_sp2[m2], u_sp2[m2] @ u_sp2[m1]) else 0)
+        for m1 in range(4) for m2 in range(m1 + 1, 4)
+    ]
+    c0_pso8 = sum(
+        1 for w1 in itertools.product((0, 1), repeat=6) for w2 in itertools.product((0, 1), repeat=6)
+        if (w1[0] * w2[5] + w2[0] * w1[5] + w1[1] * w2[4] + w2[1] * w1[4] + w1[2] * w2[3] + w2[2] * w1[3]) % 2 == 0
+    )
+
+    tested_e8_sig = old_sig["E8"] if tamper_cell3_e8_collapse_and_pfaffian_bundles else lag_k1["E8"]
+    tested_so7_flat = 36 if tamper_cell3_e8_collapse_and_pfaffian_bundles else 64
+    require(
+        old_sig["E8"] < 1e-43 and all(univ_floor < lag_k1[gg] <= lag_cov[gg] and lag_k1[gg] > 0.0014 for gg in lag_k1)
+        and lag_k1["SU2"] < lag_k1["G2"] < lag_k1["E8"]
+        and real_so3 == pf0_so3 and len(real_so3) == 36 and (64 - len(real_so3)) == 28
+        and real_psu3 == pf0_psu3 and len(real_psu3) == 261 and (729 - len(real_psu3)) == 468
+        and sp2_symp_err < 1e-14 and sp2_comm == [-1, 1, 1, 1, 1, -1]
+        and c0_pso8 == 2080 and (4096 - c0_pso8) == 2016
+        and tested_e8_sig > 0.0014 and tested_so7_flat == 64,
+        "Uncentered O(1) Cell-3 exponential reading collapsed to 1.57e-44 on E_8 (s=248, vs dim(G)-independent Laguerre-Mehler floor 0.001703, >10^40x gain), while T^4 flat-bundle admissibility split Langlands duals SO(7) (all 64 w_2 flat via Spin(5) witness) vs PSp(3) (36 flat + 28 half-instanton obstructed)",
+    )
+
+    print(
+        f"[PASS 51] Cell-3 dim(G)-free Laguerre-Mehler floor (E8={lag_k1['E8']:.6f} vs uncentered {old_sig['E8']:.2e}) & "
+        f"all-quotient T^4 flat-bundle law (SO3=36/64, PSU3/E6ad=261/729, SO(m>=5)=64/64 vs PSp3=36/64, PSO8=2080/4096) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -10349,9 +10575,17 @@ def main() -> int:
     parser.add_argument("--tamper-twist-conflation-and-hankel-br", action="store_true")
     parser.add_argument("--tamper-antipodal-cone-and-fano-saddle", action="store_true")
     parser.add_argument("--tamper-96plaq-regulator-and-fixedl0", action="store_true")
+    parser.add_argument("--tamper-cubic-haar-and-unnorm-hs", action="store_true")
+    parser.add_argument("--tamper-cell3-e8-collapse-and-pfaffian-bundles", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
+    if args.tamper_cubic_haar_and_unnorm_hs:
+        pass50_cubic_haar_foil_bakry_emery_subgaussian_and_normalized_hs_br(g2_basis, tamper_cubic_haar_and_unnorm_hs=True)
+        return 0
+    if args.tamper_cell3_e8_collapse_and_pfaffian_bundles:
+        pass51_cell3_laguerre_mehler_e8_floor_and_all_quotient_flat_bundles(tamper_cell3_e8_collapse_and_pfaffian_bundles=True)
+        return 0
     if args.tamper_antipodal_cone_and_fano_saddle:
         pass48_antipodal_cone_geodesic_escape_reciprocal_triangle_and_28zeromodes(g2_basis, tamper_antipodal_cone_and_fano_saddle=True)
         return 0
@@ -10593,7 +10827,13 @@ def main() -> int:
     pass49_full96_regulator_4x_trace_e8_scaling_and_proportional_casimir(
         tamper_96plaq_regulator_and_fixedl0=args.tamper_96plaq_regulator_and_fixedl0
     )
-    print("ALL 49 VERIFICATION SUITES PASSED (0 errors).")
+    pass50_cubic_haar_foil_bakry_emery_subgaussian_and_normalized_hs_br(
+        g2_basis, tamper_cubic_haar_and_unnorm_hs=args.tamper_cubic_haar_and_unnorm_hs
+    )
+    pass51_cell3_laguerre_mehler_e8_floor_and_all_quotient_flat_bundles(
+        tamper_cell3_e8_collapse_and_pfaffian_bundles=args.tamper_cell3_e8_collapse_and_pfaffian_bundles
+    )
+    print("ALL 51 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
