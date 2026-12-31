@@ -15,7 +15,7 @@ and the deletion of the earlier event.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt twice sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt sum_eval)
 
 open TruthMines.Core.Distributed.ExecutionCells (Box)
 open Batch
@@ -55,9 +55,9 @@ private theorem closed_pair (r : E → E → Prop) [IsStrictOrder E r] (x : Log 
     ⟨i,by simp,j,by simp,ne⟩
   by_cases hij : r i j
   · simp [tip,loose,cuts,powers_two,filter_insert,filter_singleton,Lower,Below,
-      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,twice]
+      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,CharTwo.add_self_eq_zero]
   · simp [more,tip,loose,cuts,powers_two,filter_insert,filter_singleton,Lower,Below,
-      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,twice]
+      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,CharTwo.add_self_eq_zero]
 
 theorem Log.augmented (r : E → E → Prop) [IsStrictOrder E r] (x : Log P D E) :
     Log.bd r x (fun y => aug y.dim) = 0 := by
@@ -104,6 +104,6 @@ theorem Cell.augmented (r : E → E → Prop) [IsStrictOrder E r] (c : Cell P D 
   · simp [card_eq_zero.mp e,tip,loose,cuts,filter_singleton]
   obtain ⟨i,rfl⟩ := card_eq_one.mp e
   simp [tip,loose,cuts,powers_one,filter_insert,filter_singleton,Lower,Below,
-    pt,dim,Log.dim,twice]
+    pt,dim,Log.dim,CharTwo.add_self_eq_zero]
 
 end TruthMines.Results.Interference

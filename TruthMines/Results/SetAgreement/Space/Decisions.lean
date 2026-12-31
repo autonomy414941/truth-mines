@@ -84,22 +84,12 @@ decreasing_by have := Disk.dim_cut ha; omega
 
 variable [Fintype D]
 
-omit [Fintype D] in
-theorem ring_sum (h : InputCell M B x) (f : Disk P A V S → Chain D) (R : Finset D) :
-    (∑ a ∈ x.cuts univ, ringChain (x.cut a) f R) = 0 := by
-  exact ring_sum_of_square x h.square f R
-
 theorem labels_faces {x : Disk P A V S} (g : Regular M) (h : OutputCell M B x) (R : Finset D) :
     boundary (labels M x) R = ringChain x (labels M) R := by
   rw [labels_eq h.2]
   apply cone_boundary
-  intro Q
-  have e : (∑ i ∈ univ \ Q, unitTerm (x.dim univ) (insert i Q)) = 0 :=
-    sum_eq_zero fun _ _ => by simp [unitTerm]
-  unfold boundary ringChain
-  rw [sum_add_distrib,e,zero_add,sum_comm]
-  apply Eq.trans _ (ring_sum h.1 (labels M) Q)
-  exact sum_congr rfl fun a ha => labels_faces g ⟨h.1.cut g ha,h.2.cut ha⟩ Q
+  exact ring_boundary_of_faces x (labels M) h.1.square
+    (fun a ha Q => labels_faces g ⟨h.1.cut g ha,h.2.cut ha⟩ Q)
 termination_by x.dim univ
 decreasing_by have := Disk.dim_cut ha; omega
 

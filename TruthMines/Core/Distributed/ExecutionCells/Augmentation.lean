@@ -29,7 +29,7 @@ theorem cone_boundary {z : Chain D} (d : D) (h : ∀ R, boundary z R = 0) :
       by_cases e : i = d <;> simp [e]
     have he := h (R.erase d)
     rw [boundary, hset, sum_insert (by simp [hd]), insert_erase hd] at he
-    refine Eq.trans ?_ (add_left_cancel (he.trans (twice _).symm))
+    refine Eq.trans ?_ (add_left_cancel (he.trans (CharTwo.add_self_eq_zero _).symm))
     refine sum_congr rfl fun i hi => ?_
     have hn : i ≠ d := fun ep => (mem_sdiff.mp hi).2 (ep ▸ hd)
     simp [cone, hd, erase_insert_of_ne hn]
@@ -62,6 +62,47 @@ theorem ring_sum_of_square (x : Disk P A V S)
   rw [sum_add_distrib,he,zero_add]
   have hs := congrFun h (fun y => f y R)
   simpa only [Disk.bd,sum_bind,pt_bind,sum_eval,pt,Pi.zero_apply] using hs
+
+variable [Fintype D]
+
+theorem ring_boundary_of_faces (x : Disk P A V S)
+    (f : Disk P A V S → Chain D)
+    (h : bind (Disk.bd univ x) (Disk.bd univ) = 0)
+    (hf : ∀ a ∈ x.cuts univ, ∀ R, boundary (f (x.cut a)) R = ringChain (x.cut a) f R)
+    (Q : Finset D) : boundary (ringChain x f) Q = 0 := by
+  have e : (∑ i ∈ univ \ Q, unitTerm (x.dim univ) (insert i Q)) = 0 :=
+    sum_eq_zero fun _ _ => by simp [unitTerm]
+  unfold boundary ringChain
+  rw [sum_add_distrib,e,zero_add,sum_comm]
+  exact Eq.trans (sum_congr rfl fun a ha => hf a ha Q) (ring_sum_of_square x h f Q)
+
+end
+
+section
+
+variable {X : Type} [Fintype D]
+
+theorem On.boundary_eval {Q : X → Prop} {z : Ch X} (h : On Q z)
+    (u : X → Chain D) (O : Finset D) :
+    boundary (fun A => z (fun y => u y A)) O = z (fun y => boundary (u y) O) := by
+  induction h with
+  | zero => simp [boundary]
+  | atom => rfl
+  | add _ _ u v =>
+    simp only [boundary,Pi.add_apply,sum_add_distrib] at *
+    rw [u,v]
+
+theorem On.decode_boundary {P : X → Prop} {z : Ch X} (h : On P z)
+    (E : X → Ch X) (L A : X → Chain D)
+    (hl : ∀ x, P x → ∀ R, boundary (L x) R = A x R + E x (fun y => L y R))
+    (O : Finset D) :
+    boundary (fun Q => z (fun y => L y Q)) O =
+      z (fun y => A y O) + bind z E (fun y => L y O) := by
+  rw [On.boundary_eval h]
+  induction h with
+  | zero => simp
+  | atom hx => exact hl _ hx O
+  | add _ _ u v => simp only [Pi.add_apply,add_bind,u,v,add_add_add_comm]
 
 end
 

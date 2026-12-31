@@ -39,8 +39,11 @@ abstract chains, filtration, elementary product boxes and simplex cone.
 The model-dependent register feasibility, solo paths, special-worker
 richness and relative-fill induction stay in SetAgreement. ReadableSwap's
 retired states and Interference's read-modify-write histories stay in their
-own packages. The latter's generic chain test identities and ReadableSwap's
-duplicate test and ring identities now reuse the same Core proofs.
+own packages. All three models now share support-test evaluation, nonzero-witness
+extraction and augmented boundary transport for labels; the register
+and readable-swap models additionally share ring-boundary cancellation.
+Scalar parity and finite-sum evaluation use Mathlib's characteristic-two
+and `Finset.sum_apply` API directly.
 
 These are concrete finite combinatorial representations from the three
 existing proofs. They are not a general simplicial-set chain functor,

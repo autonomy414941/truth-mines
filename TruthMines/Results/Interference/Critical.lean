@@ -19,7 +19,7 @@ participant per nonempty compatible batch suffices for r = 1.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open TruthMines.Core.Distributed.ExecutionCells.Space (sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells.Space (On sum_eval)
 
 open TruthMines.Core.Distributed.ExecutionCells (Box unitTerm)
 open Cell
@@ -39,7 +39,7 @@ theorem carrier_bound [LinearOrder D] [Nonempty D] (hs : M.Safe k)
       B.full ∧ O.card ≤ k ∧ ∀ d ∈ O, ∃ i, d ∈ B i := by
     have hb : ok B := by by_contra v; simp [out,v] at ne
     rw [show out B O = _ from ite_eq_left hb] at ne
-    obtain ⟨y,⟨hy,hd⟩,hne⟩ := witness (Carrier.output g hb.1 hb.2).1 ne
+    obtain ⟨y,⟨hy,hd⟩,hne⟩ := On.exists_eval_ne_zero (Carrier.output g hb.1 hb.2).1 ne
     obtain ⟨a,ha,_,all⟩ := joint hy hd hne
     obtain ⟨hr,_,hi⟩ := ha.legal.history
     obtain ⟨card,valid⟩ := hs _ hr O (fun d hd => by

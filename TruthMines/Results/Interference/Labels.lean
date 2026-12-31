@@ -33,12 +33,6 @@ open Cell
 
 variable {X : Type} {k : ℕ}
 
-theorem witness {Q : X → Prop} {z : Ch X} (h : On Q z)
-    {u : X → ZMod 2} (e : z u ≠ 0) : ∃ x, Q x ∧ u x ≠ 0 := by
-  classical
-  by_contra! h'
-  exact e (On.eval_zero h _ h')
-
 namespace Cell
 
 noncomputable def rim (R : Plan M) (g : Cell P D (P × U) → Chain D) (c : Cell P D (P × U))
@@ -77,7 +71,7 @@ theorem joint {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R)
       by_cases e : O.erase g.choose = ∅
       · exact ⟨c,h,fun _ hh => hh,by simp [e]⟩
       simp only [rim,unitTerm,e,and_false,ite_false,zero_add] at ne
-      obtain ⟨f,hf,he⟩ := witness (faces R.prior c) ne
+      obtain ⟨f,hf,he⟩ := On.exists_eval_ne_zero (faces R.prior c) ne
       obtain ⟨y,hy,hp,ho⟩ := joint (h.face hf) (h.terminal hf g) he
       exact ⟨y,hy,fun d hg => hp d (h.preserve hf hg),ho⟩
     obtain ⟨y,hy,hp,ho⟩ := w
@@ -91,17 +85,6 @@ decreasing_by have := hf.degree; omega
 
 variable [Fintype D]
 
-omit [Nonempty D] in
-theorem distribute {Q : X → Prop} {z : Ch X} (h : On Q z)
-    (u : X → Chain D) (O : Finset D) :
-    boundary (fun A => z (fun y => u y A)) O = z (fun y => boundary (u y) O) := by
-  induction h with
-  | zero => simp [boundary]
-  | atom => rfl
-  | add _ _ u v =>
-    simp only [boundary,Pi.add_apply,sum_add_distrib] at *
-    rw [u,v]
-
 theorem label_bd {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R)
     (O : Finset D) :
     boundary (label R c) O = rim R (label R) c O := by
@@ -113,7 +96,7 @@ theorem label_bd {c : Cell P D (P × U)} (h : c.Valid M R B) (g : c.Terminal M R
       boundary (unitTerm c.dim) Q +
       boundary (fun A => bd R.prior c (fun y => label R y A)) Q := by
     simp [boundary,rim,sum_add_distrib]
-  rw [eq,e,zero_add,distribute (faces R.prior c)]
+  rw [eq,e,zero_add,On.boundary_eval (faces R.prior c)]
   refine Eq.trans (On.eval_eq (faces R.prior c) _
     (fun y => rim R (label R) y Q)
     (fun y hy => label_bd (h.face hy) (h.terminal hy g) Q)) ?_
@@ -137,11 +120,8 @@ theorem read_bd {z : Ch (Cell P D (P × U))}
     (h : On (fun x => x.Valid M R B ∧ x.Terminal M R) z) (O : Finset D) :
     boundary (fun Q => z (fun y => label R y Q)) O =
     z (fun y => unitTerm y.dim O) + bind z (bd R.prior) (fun y => label R y O) := by
-  rw [distribute h]
-  induction h with
-  | zero => simp
-  | atom hx => exact label_bd hx.1 hx.2 O
-  | add _ _ u v => simp only [Pi.add_apply,add_bind,u,v,add_add_add_comm]
+  exact On.decode_boundary h (bd R.prior) (label R) (fun y Q => unitTerm y.dim Q)
+    (fun x hx Q => label_bd hx.1 hx.2 Q) O
 
 end Cell
 

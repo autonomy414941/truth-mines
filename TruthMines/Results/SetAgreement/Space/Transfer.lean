@@ -18,16 +18,6 @@ open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.Exec
 
 open Finset Function
 
-theorem On.over_sum {X Y I : Type} {P : X → Prop} {z : Ch X}
-    (h : On P z) (s : Finset I) (f : I → X → Ch Y) :
-    bind z (fun x => ∑ i ∈ s, f i x) = ∑ i ∈ s, bind z (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [sum_empty]; exact h.vanish fun _ _ => rfl
-  | @insert a s ha ih =>
-    simp only [sum_insert ha]
-    rw [h.distrib (f a),ih]
-
 namespace Marked
 
 variable {P A V S D : Type} [Fintype P] [DecidableEq P] [DecidableEq A] [DecidableEq S]

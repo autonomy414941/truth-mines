@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Mod-two chains in the simplex of possible decisions

@@ -41,26 +41,17 @@ noncomputable def decode (M : Protocol P A V S D) (z : Ch (Disk P A V S)) : Chai
 theorem decode_support [Nonempty S] (g : Regular M) (hs : M.Safe k)
     {z : Ch (Disk P A V S)} (h : On (OutputCell M B) z) {O : Finset D}
     (hne : decode M z O ≠ 0) : O.card ≤ k ∧ ∀ d ∈ O, ∃ i, d ∈ B i := by
-  by_contra hn
-  refine hne (On.eval_zero h _ fun x hx => ?_)
-  by_contra he
+  obtain ⟨x,hx,he⟩ := h.exists_eval_ne_zero hne
   obtain ⟨y,hy,_,hd⟩ := labels_support g hx.2 he B hx.1
-  exact hn (hy.safe hs O hd)
+  exact hy.safe hs O hd
 
 variable [Fintype D]
 
 theorem decode_faces (g : Regular M) {z : Ch (Disk P A V S)}
     (h : On (OutputCell M B) z) (R : Finset D) :
     boundary (decode M z) R = z (aug R) + decode M (bind z (Disk.bd univ)) R := by
-  induction h with
-  | zero => simp [boundary,decode]
-  | atom hx =>
-    rw [pt_bind]
-    refine Eq.trans (labels_faces g hx R) ?_
-    simp only [ringChain,decode,Disk.bd,sum_eval,pt,aug]
-  | add _ _ h g =>
-    simp only [boundary,decode,add_bind,Pi.add_apply,sum_add_distrib] at *
-    rw [h,g,add_add_add_comm]
+  exact On.decode_boundary h (Disk.bd univ) (labels M) (fun x R => aug R x)
+    (fun x hx Q => by rw [labels_faces g hx Q]; simp only [ringChain,Disk.bd,sum_eval,pt,aug]) R
 
 theorem Regular.labeling [Nonempty S] (g : Regular M) (hs : M.Safe k)
     (hk : k + Fintype.card A ≤ Fintype.card P) (hn : k < Fintype.card P) :

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Distributed.ExecutionCells.Parity
+public import Mathlib.Algebra.BigOperators.Pi
 
 /-!
 # Finite mod-two chains and passage through a filtration
@@ -21,11 +22,9 @@ abbrev Ch (X : Type) := Test X → ZMod 2
 
 variable {X Y W : Type}
 
-theorem twice (a : ZMod 2) : a + a = 0 := (by decide : ∀ a : ZMod 2, a + a = 0) a
-
 @[simp] theorem cancel (z : Ch X) : z + z = 0 := by
   funext f
-  exact twice _
+  exact CharTwo.add_self_eq_zero _
 
 @[simp] theorem cancel_left (z w : Ch X) : z + (z + w) = w := by
   rw [← add_assoc, cancel, zero_add]
@@ -37,8 +36,6 @@ def pt (x : X) : Ch X := fun f => f x
 
 def bind (z : Ch X) (F : X → Ch Y) : Ch Y := fun f => z (fun x => F x f)
 
-def push (z : Ch X) (f : X → Y) : Ch Y := bind z fun x => pt (f x)
-
 @[simp] theorem pt_bind (x : X) (f : X → Ch Y) : bind (pt x) f = f x := rfl
 @[simp] theorem bind_pt (z : Ch X) : bind z pt = z := rfl
 @[simp] theorem zero_bind (F : X → Ch Y) : bind 0 F = 0 := rfl
@@ -49,11 +46,8 @@ theorem bind_bind (z : Ch X) (F : X → Ch Y) (G : Y → Ch W) :
     bind (bind z F) G = bind z (fun x => bind (F x) G) := rfl
 
 theorem sum_eval {I : Type} (s : Finset I) (z : I → Ch X) (f : Test X) :
-    (∑ i ∈ s, z i) f = ∑ i ∈ s, z i f := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih => simp only [sum_insert ha, Pi.add_apply, ih]
+    (∑ i ∈ s, z i) f = ∑ i ∈ s, z i f :=
+  Finset.sum_apply f s z
 
 @[simp] theorem sum_bind {I : Type} (s : Finset I) (z : I → Ch X) (F : X → Ch Y) :
     bind (∑ i ∈ s, z i) F = ∑ i ∈ s, bind (z i) F := by
@@ -191,5 +185,21 @@ theorem eval_zero {X : Type} {z : Ch X} {Q : X → Prop} (h : On Q z)
   | add _ _ h g => rw [Pi.add_apply, h, g, zero_add]
 
 end On
+
+theorem On.over_sum {X Y I : Type} {P : X → Prop} {z : Ch X}
+    (h : On P z) (s : Finset I) (f : I → X → Ch Y) :
+    bind z (fun x => ∑ i ∈ s, f i x) = ∑ i ∈ s, bind z (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp only [sum_empty]; exact h.vanish fun _ _ => rfl
+  | @insert a s ha ih =>
+    simp only [sum_insert ha]
+    rw [h.distrib (f a),ih]
+
+theorem On.exists_eval_ne_zero {Q : X → Prop} {z : Ch X} (h : On Q z)
+    {u : X → ZMod 2} (e : z u ≠ 0) : ∃ x, Q x ∧ u x ≠ 0 := by
+  classical
+  by_contra! h'
+  exact e (On.eval_zero h _ h')
 
 end TruthMines.Core.Distributed.ExecutionCells.Space

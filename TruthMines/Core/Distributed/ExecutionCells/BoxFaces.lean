@@ -96,7 +96,7 @@ theorem cuts_twice (B : Box P X) (f : Box P X → ZMod 2) :
   · rintro ⟨a,b⟩ _
     dsimp
     rw [swap_cut B a b]
-    exact (by decide : ∀ a : ZMod 2, a + a = 0) _
+    exact CharTwo.add_self_eq_zero _
   · rintro ⟨a,b⟩ h _ e
     exact swap_ne (mem_sigma.mp h).2 (congrArg Sigma.fst e)
   · rintro ⟨a,b⟩ h
@@ -139,7 +139,7 @@ theorem cuts_unit (B : Box P X) {D : Type} [DecidableEq D] (R : Finset D) :
       exact Nat.le_add_left _ _
     by_cases h : (B i).card = 2
     · rw [sum_const, h]
-      exact (by decide : ∀ a : ZMod 2, (2 : ℕ) • a = 0) _
+      exact CharTwo.two_nsmul _
     · simp [unitTerm, show dim B - 1 ≠ 0 by omega]
   · simp
 
