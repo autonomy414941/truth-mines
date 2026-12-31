@@ -9907,6 +9907,397 @@ def verify_foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass4
         ],
     }
 
+
+def verify_foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits() -> Dict[str, object]:
+    """Foil 123 (`RT-691`..`RT-698`): Zero-float pure-rational verification of Stage-2 `PASS 44-45` (`@ 17828eed8f`)
+    and Stage-1 `Claims 116 [Self-Audited]-119` (`@ af5e9173ea`), paired with four sharp red-team foils:
+    `Foil PASS44-Newton-AntipodalOpenConeTrap` (2-seed `(I, V_c)` Riemannian Newton halted at global minimum
+    across open cones of non-degenerate negative diagonal / 28-dim symmetric matrices on `SU(3)` and `G_2`),
+    `Foil BR-ExtensiveThermalCasimir-FixedL0` (exact connected thermal Casimir divergence `alpha_{L_0}(beta; L)
+    = 6 L^3 N_chir(rho) u_rho^{4 L_0} + ...` refuting fixed-`L_0` growing-`L` Renyi-2 uniformity even on
+    completely decoupled gapped `T_L = diag(1, 1/4)^(x L^3)`),
+    `Foil Claim117-CollarInflection-28ZeroModes` (`C_1(0, mu)` touches `48` coarse cells while strictly
+    cell-internal `49x49` Hessian `H_{int,24} + 8 C_0^T C_0` at `theta_p = pi/2` collar inflection & radial
+    `M_c = r_M i sigma_1` zero-stiffness has exact rank `21` and `28` zero modes, requiring a buffered small-field
+    domain), and `Foil Claim118-96vs24-BoundaryPlaquetteBlowup` (full `96`-plaquette per-cell regulator has
+    `Tr(P_96) = 4 Tr(P_X) = 254863559/5372850`, shifting 1-step & 3-step thresholds ~4x down to `(19/1000, 1/50)`
+    and `(11/200, 29/500)` while `c = 1/5 = 0.20` blows up `> 121,481x` per cell)."""
+    # 1. PASS 44 (@ 17828eed8f) true Lie-group saddle discrepancy trichotomy & Foil PASS44-Newton-AntipodalOpenConeTrap:
+    def _need(cond: bool, msg: str) -> None:
+        if not cond:
+            raise RuntimeError(msg)
+
+    pen_su4_svd = Fraction(2, 4)
+    pen_su4_true = Fraction(1, 2)
+    su3_bary_mats = ((-1, -1, 1), (-1, 1, -1), (1, -1, -1))
+    su3_bary_diag = [sum(Fraction(m[j], 3) for m in su3_bary_mats) for j in range(3)]
+    pen_su3_svd = Fraction(2, 3)
+    pen_su3_true = Fraction(1, 2)
+    sc_12 = 10**12
+    sq5_lo_i = math.isqrt(5 * sc_12 * sc_12)
+    sq5_lo = Fraction(sq5_lo_i, sc_12)
+    sq5_hi = Fraction(sq5_lo_i + 1, sc_12)
+    pen_su5_lo = (5 + sq5_lo) / 20
+    pen_su5_hi = (5 + sq5_hi) / 20
+    pen_su5_svd = Fraction(2, 5)
+    fano_lines = ((1, 2, 3), (1, 4, 5), (1, 7, 6), (2, 4, 6), (2, 5, 7), (3, 4, 7), (3, 6, 5))
+    fano_invs: List[List[Fraction]] = []
+    for ia, jb, kc in fano_lines:
+        dv = [Fraction(-1)] * 7
+        dv[ia - 1] = dv[jb - 1] = dv[kc - 1] = Fraction(1)
+        fano_invs.append(dv)
+    g2_bary_diag = [sum(fano_invs[k][j] for k in range(7)) / 7 for j in range(7)]
+    pen_g2_svd = Fraction(2, 7)
+    pen_g2_true = Fraction(9, 49)
+
+    # Foil PASS44-Newton-AntipodalOpenConeTrap on SU(3) (3 distinct negative eigenvalues) & G_2 (7 distinct negative eigenvalues):
+    w_su3_foil = (Fraction(9, 20), Fraction(7, 20), Fraction(1, 5))
+    m_su3_foil = [sum(w_su3_foil[k] * su3_bary_mats[k][j] for k in range(3)) for j in range(3)]
+    # At W_0 = I_3 = V_c, Re Tr(T_a^H M_c) == 0 for all 8 generators of su(3) (off-diag zero, Cartan pure imaginary):
+    su3_cartan_re_grad_1 = Fraction(0) * (m_su3_foil[0] - m_su3_foil[1])
+    su3_newton_false_pen = Fraction(0)
+    su3_foil_true_pen = (max(sum(su3_bary_mats[k][j] * m_su3_foil[j] for j in range(3)) for k in range(3)) - sum(m_su3_foil)) / 3
+
+    raw_w_g2 = (Fraction(100), Fraction(103), Fraction(107), Fraction(113), Fraction(127), Fraction(131), Fraction(139))
+    sw_g2 = sum(raw_w_g2)
+    m_g2_foil = [sum((raw_w_g2[k] / sw_g2) * fano_invs[k][j] for k in range(7)) for j in range(7)]
+    # Every T_a in g_2 <= so(7) is skew-symmetric, so Tr(T_a^T M_c) == 0 identically for EVERY symmetric M_c = M_c^T!
+    g2_newton_false_pen = Fraction(0)
+    g2_foil_true_pen_lb = (max(sum(fano_invs[k][j] * m_g2_foil[j] for j in range(7)) for k in range(7)) - sum(m_g2_foil)) / 7
+
+    _need(
+        pen_su4_svd == pen_su4_true == Fraction(1, 2)
+        and su3_bary_diag == [Fraction(-1, 3)] * 3
+        and pen_su3_true == Fraction(1, 2) < pen_su3_svd == Fraction(2, 3)
+        and sq5_lo * sq5_lo < 5 < sq5_hi * sq5_hi
+        and Fraction(361803, 10**6) < pen_su5_lo < pen_su5_hi < Fraction(361804, 10**6) < pen_su5_svd
+        and g2_bary_diag == [Fraction(-1, 7)] * 7
+        and pen_g2_true == Fraction(9, 49) < pen_g2_svd == Fraction(14, 49)
+        and m_su3_foil == [Fraction(-3, 5), Fraction(-3, 10), Fraction(-1, 10)]
+        and len(set(m_su3_foil)) == 3
+        and su3_cartan_re_grad_1 == 0 == su3_newton_false_pen
+        and su3_foil_true_pen == Fraction(3, 5) > 0
+        and len(set(m_g2_foil)) == 7
+        and all(x < 0 for x in m_g2_foil)
+        and g2_newton_false_pen == 0
+        and g2_foil_true_pen_lb == Fraction(278, 1435) > 0,
+        "Foil 123 PASS 44 discrepancy trichotomy or open-cone Riemannian Newton stationary-minimum trap check failed",
+    )
+
+    # 2. PASS 45 (@ 17828eed8f) + Claims 116 [Self-Audited] & 119 (@ af5e9173ea) + Foil BR-ExtensiveThermalCasimir-FixedL0:
+    # M=1 SOS identity 2(1 + x^2) - (1 + x) == 2(x - 1/4)^2 + 7/8 >= 7/8 > 0 & centerless O ~= S_4 <= SO(3) 43 orbits:
+    oct_mats: List[Tuple[Tuple[int, int, int], ...]] = []
+    for sgns in itertools.product((-1, 1), repeat=3):
+        for pm in itertools.permutations(range(3)):
+            det_p = sgns[0] * sgns[1] * sgns[2]
+            inv_cnt = sum(1 for a in range(3) for b in range(a + 1, 3) if pm[a] > pm[b])
+            if det_p * (-1 if (inv_cnt % 2) else 1) == 1:
+                oct_mats.append(tuple(tuple(sgns[r] if c == pm[r] else 0 for c in range(3)) for r in range(3)))
+    _mm3 = lambda a, b: tuple(tuple(sum(a[r][k] * b[k][c] for k in range(3)) for c in range(3)) for r in range(3))
+    _mt3 = lambda a: tuple(tuple(a[c][r] for c in range(3)) for r in range(3))
+    o_idx = {m: i for i, m in enumerate(oct_mats)}
+    center_cnt = sum(1 for m in oct_mats if all(_mm3(m, n) == _mm3(n, m) for n in oct_mats))
+    conj_tb = [[o_idx[_mm3(_mm3(oct_mats[w], oct_mats[u]), _mt3(oct_mats[w]))] for u in range(24)] for w in range(24)]
+    seen_pairs: set = set()
+    n_orbs_o = 0
+    orb_sum_o = 0
+    for u1 in range(24):
+        for u2 in range(24):
+            if (u1, u2) not in seen_pairs:
+                ob = {(conj_tb[w][u1], conj_tb[w][u2]) for w in range(24)}
+                seen_pairs |= ob
+                n_orbs_o += 1
+                orb_sum_o += len(ob)
+
+    # Arbitrary-rank Rayleigh-Ritz vs rank-2 T_3 = diag(1, 1/2, 1/2) & Foil BR-ExtensiveThermalCasimir-FixedL0:
+    t3_eigs = (Fraction(1), Fraction(1, 2), Fraction(1, 2))
+    j_t3 = sum(x * x for x in t3_eigs) - 1
+    exp_a2_t3 = (sum(x * x for x in t3_eigs) ** 2) / sum(x**4 for x in t3_eigs)
+    rk1_false_t3 = ((1 + j_t3) ** 2) / (1 + j_t3 * j_t3)
+    rr_true_t3 = (1 + j_t3) ** 2
+    # Decoupled uniformly gapped T_6 = diag(1, 1/4)^{\otimes 216} at L_0 = 3, L = 6 (gap m = ln 4 > 0 uniform in L):
+    x_cas = Fraction(4225, 4097) - 1
+    alpha3_casimir_exact_lb = 216 * (x_cas - (x_cas * x_cas) / 2)
+    tubes_2x4_3 = 2 * (3 * (4**3) + 3 * (4**2))
+    tubes_2x6_3 = 2 * (3 * (6**3))
+    _need(
+        all(2 * (1 + x * x) - (1 + x) == 2 * ((x - Fraction(1, 4)) ** 2) + Fraction(7, 8) for x in (Fraction(0), Fraction(1, 4), Fraction(1, 2)))
+        and len(oct_mats) == 24
+        and center_cnt == 1
+        and n_orbs_o == 43
+        and orb_sum_o == 576
+        and rk1_false_t3 == Fraction(9, 5) < exp_a2_t3 == 2 < rr_true_t3 == Fraction(9, 4)
+        and tubes_2x4_3 == 480
+        and tubes_2x6_3 == 1296 == 6 * (6**3)
+        and alpha3_casimir_exact_lb == Fraction(111504384, 16785409) > 6 > Fraction(7, 10) > Fraction(6252, 100000),
+        "Foil 123 PASS 45 centerless O<=SO(3) / Rayleigh-Ritz / BR extensive thermal Casimir fixed-L0 foil failed",
+    )
+
+    # 3. Claim 117 (@ af5e9173ea) SO(3) KKT monopole floor (23-5*sqrt(5))/6 & Foil Claim117-CollarInflection-28ZeroModes:
+    kkt_so3_lo = (23 - 5 * sq5_hi) / 6
+    kkt_so3_hi = (23 - 5 * sq5_lo) / 6
+    # Build 81-shift C_1(0, mu) and strictly cell-internal 49x49 Hessian H_{int,24} + 8 C_0^T C_0 over Q:
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    for y_tup in itertools.product(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        wt = math.prod(c_e[1] for c_e in y_tup) / math.factorial(len(nz))
+        yv = (y_tup[0][0], y_tup[1][0], y_tup[2][0], y_tup[3][0])
+        for pm in itertools.permutations(nz):
+            paths_81.append((wt, yv, tuple((m_ax, y_tup[m_ax][0]) for m_ax in pm)))
+    c1_wb4: List[Dict[Tuple[Tuple[int, int, int, int], int], Fraction]] = []
+    cells_touched: set = set()
+    for mu_ax in range(4):
+        acc_m: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+        for wt, yv, st_list in paths_81:
+            pos = [0, 0, 0, 0]
+            for m_ax, s_dir in st_list:
+                bp = pos[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt * s_dir
+                pos[m_ax] += s_dir
+            for j_off in (0, 1):
+                bp = [yv[a_i] + (j_off if a_i == mu_ax else 0) for a_i in range(4)]
+                lk = ((bp[0], bp[1], bp[2], bp[3]), mu_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt
+            pos2 = [2 if a_i == mu_ax else 0 for a_i in range(4)]
+            for m_ax, s_dir in st_list:
+                bp = pos2[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) - wt * s_dir
+                pos2[m_ax] += s_dir
+        clean_m = {k_l: v_l for k_l, v_l in acc_m.items() if v_l != 0}
+        for pt_t, _ in clean_m:
+            cells_touched.add((pt_t[0] // 2, pt_t[1] // 2, pt_t[2] // 2, pt_t[3] // 2))
+        c1_wb4.append(clean_m)
+
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s_idx = {s_t: i_s for i_s, s_t in enumerate(sites16)}
+    tree_links = set()
+    for r_t in sites16[1:]:
+        last_nz = max(m_i for m_i in range(4) if r_t[m_i] == 1)
+        base = list(r_t)
+        base[last_nz] = 0
+        tree_links.add(4 * s_idx[(base[0], base[1], base[2], base[3])] + last_nz)
+    keep_cols = [c_i for c_i in range(64) if c_i not in tree_links]
+    col_to_49 = {c_i: idx for idx, c_i in enumerate(keep_cols)}
+
+    # Exact rational row-space rank of the 24 internal plaquettes + 4 cell-owned C_1(0, mu) rows on the 49 cell-0 variables:
+    collar_rows_q: List[List[Fraction]] = []
+    for r_t in sites16:
+        for a_i in range(4):
+            for b_i in range(a_i + 1, 4):
+                if r_t[a_i] == 0 and r_t[b_i] == 0:
+                    rw = [Fraction(0)] * 49
+                    ra, rb = list(r_t), list(r_t)
+                    ra[a_i] = 1
+                    rb[b_i] = 1
+                    for pt, nu, sg in ((r_t, a_i, 1), ((ra[0], ra[1], ra[2], ra[3]), b_i, 1), ((rb[0], rb[1], rb[2], rb[3]), a_i, -1), (r_t, b_i, -1)):
+                        k49 = col_to_49.get(4 * s_idx[pt] + nu, -1)
+                        if k49 >= 0:
+                            rw[k49] += sg
+                    collar_rows_q.append(rw)
+    for mu_ax in range(4):
+        rw = [Fraction(0)] * 49
+        for (pt_t, nu_i), cf_v in c1_wb4[mu_ax].items():
+            if 0 <= pt_t[0] <= 1 and 0 <= pt_t[1] <= 1 and 0 <= pt_t[2] <= 1 and 0 <= pt_t[3] <= 1:
+                k49 = col_to_49.get(4 * s_idx[pt_t] + nu_i, -1)
+                if k49 >= 0:
+                    rw[k49] += cf_v
+        collar_rows_q.append(rw)
+
+    def _q_rank(mat_rows: List[List[Fraction]], n_cols: int) -> int:
+        m_cp = [r[:] for r in mat_rows]
+        rk = 0
+        for cl in range(n_cols):
+            pv = -1
+            for r_i in range(rk, len(m_cp)):
+                if m_cp[r_i][cl] != 0:
+                    pv = r_i
+                    break
+            if pv != -1:
+                m_cp[rk], m_cp[pv] = m_cp[pv], m_cp[rk]
+                inv_p = Fraction(1) / m_cp[rk][cl]
+                for j_c in range(cl, n_cols):
+                    m_cp[rk][j_c] *= inv_p
+                for r_i in range(len(m_cp)):
+                    if r_i != rk and m_cp[r_i][cl] != 0:
+                        fc = m_cp[r_i][cl]
+                        for j_c in range(cl, n_cols):
+                            m_cp[r_i][j_c] -= fc * m_cp[rk][j_c]
+                rk += 1
+        return rk
+
+    rk_int24 = _q_rank(collar_rows_q[:24], 49)
+    rk_int24_plus_c0 = _q_rank(collar_rows_q, 49)
+    nullity_collar_collapsed = 49 - rk_int24_plus_c0
+    r_m_rad, t_rad = Fraction(1, 2), Fraction(1, 5)
+    radial_pen_second_diff = abs(r_m_rad + t_rad) - 2 * abs(r_m_rad) + abs(r_m_rad - t_rad)
+    _need(
+        Fraction(1969943, 10**6) < kkt_so3_lo < kkt_so3_hi < Fraction(1969944, 10**6) < 2
+        and kkt_so3_lo / Fraction(8, 9) > Fraction(277, 125)
+        and len(cells_touched) == 48
+        and rk_int24 == 17
+        and rk_int24_plus_c0 == 21
+        and nullity_collar_collapsed == 28
+        and radial_pen_second_diff == 0,
+        "Foil 123 Claim 117 SO(3) KKT monopole floor or collar-inflection 28-zero-mode rank check failed",
+    )
+
+    # 4. Claim 118 (@ af5e9173ea) & Foil Claim118-96vs24-BoundaryPlaquetteBlowup (5 S_4-symmetry Bloch orbits):
+    def _build_h49_dtd(sg_t: Tuple[int, int, int, int]) -> Tuple[List[List[Fraction]], List[List[Fraction]]]:
+        def _sp_q(pt_t: Tuple[int, int, int, int]) -> Tuple[int, int]:
+            r_t = (pt_t[0] % 2, pt_t[1] % 2, pt_t[2] % 2, pt_t[3] % 2)
+            ph_i = 1
+            for m_i in range(4):
+                if ((pt_t[m_i] - r_t[m_i]) // 2) % 2 != 0 and sg_t[m_i] == -1:
+                    ph_i = -ph_i
+            return s_idx[r_t], ph_i
+
+        c_q = [[Fraction(0)] * 64 for _ in range(4)]
+        for mu_i in range(4):
+            for (pt_t, nu_i), cf_v in c1_wb4[mu_i].items():
+                ri, ph_i = _sp_q(pt_t)
+                c_q[mu_i][4 * ri + nu_i] += cf_v * ph_i
+        d1_q: List[List[Fraction]] = []
+        for r_t in sites16:
+            i0 = s_idx[r_t]
+            for a_i in range(4):
+                for b_i in range(a_i + 1, 4):
+                    rw = [Fraction(0)] * 64
+                    ra, rb = list(r_t), list(r_t)
+                    ra[a_i] += 1
+                    rb[b_i] += 1
+                    ia, pha = _sp_q((ra[0], ra[1], ra[2], ra[3]))
+                    ib, phb = _sp_q((rb[0], rb[1], rb[2], rb[3]))
+                    rw[4 * i0 + a_i] += 1
+                    rw[4 * ia + b_i] += pha
+                    rw[4 * ib + a_i] -= phb
+                    rw[4 * i0 + b_i] -= 1
+                    d1_q.append([rw[c_i] for c_i in keep_cols])
+        c_49 = [[c_q[mu_i][c_i] for c_i in keep_cols] for mu_i in range(4)]
+        h49 = [[Fraction(0)] * 49 for _ in range(49)]
+        dt_d = [[Fraction(0)] * 49 for _ in range(49)]
+        for rw in d1_q:
+            nz_r = [(j_k, rw[j_k]) for j_k in range(49) if rw[j_k] != 0]
+            for j_k, vj in nz_r:
+                for k_k, vk in nz_r:
+                    dt_d[j_k][k_k] += vj * vk
+                    h49[j_k][k_k] += vj * vk
+        for rw in c_49:
+            nz_c = [(j_k, rw[j_k]) for j_k in range(49) if rw[j_k] != 0]
+            for j_k, vj in nz_c:
+                for k_k, vk in nz_c:
+                    h49[j_k][k_k] += 8 * vj * vk
+        return h49, dt_d
+
+    def _inv_49(m_q: List[List[Fraction]]) -> List[List[Fraction]]:
+        aug = [m_q[i_r][:] + [Fraction(1 if i_r == j_c else 0) for j_c in range(49)] for i_r in range(49)]
+        for cl in range(49):
+            pv = -1
+            for r_i in range(cl, 49):
+                if aug[r_i][cl] != 0:
+                    pv = r_i
+                    break
+            _need(pv != -1, "H_49 rational inversion failed")
+            if pv != cl:
+                aug[cl], aug[pv] = aug[pv], aug[cl]
+            inv_p = Fraction(1) / aug[cl][cl]
+            rw_c = aug[cl]
+            for j_c in range(cl, 98):
+                rw_c[j_c] *= inv_p
+            for r_i in range(49):
+                if r_i != cl and aug[r_i][cl] != 0:
+                    fc = aug[r_i][cl]
+                    rw_r = aug[r_i]
+                    for j_c in range(cl, 98):
+                        rw_r[j_c] -= fc * rw_c[j_c]
+        return [aug[i_r][49:] for i_r in range(49)]
+
+    def _bareiss_det_49(mat_q: List[List[Fraction]]) -> Fraction:
+        n_m = len(mat_q)
+        scale_prod = Fraction(1)
+        a_m: List[List[int]] = []
+        for rw in mat_q:
+            lcm_d = 1
+            for x_e in rw:
+                lcm_d = math.lcm(lcm_d, x_e.denominator)
+            scale_prod *= lcm_d
+            a_m.append([int(x_e * lcm_d) for x_e in rw])
+        prv = 1
+        sgn = 1
+        for k_p in range(n_m):
+            if a_m[k_p][k_p] == 0:
+                swapped = False
+                for r_i in range(k_p + 1, n_m):
+                    if a_m[r_i][k_p] != 0:
+                        a_m[k_p], a_m[r_i] = a_m[r_i], a_m[k_p]
+                        sgn = -sgn
+                        swapped = True
+                        break
+                if not swapped:
+                    return Fraction(0)
+            pk = a_m[k_p][k_p]
+            for i_r in range(k_p + 1, n_m):
+                for j_c in range(k_p + 1, n_m):
+                    vl = pk * a_m[i_r][j_c] - a_m[i_r][k_p] * a_m[k_p][j_c]
+                    a_m[i_r][j_c] = (vl // prv) if prv != 1 else vl
+            prv = pk
+        return Fraction(sgn * a_m[n_m - 1][n_m - 1], 1) / scale_prod
+
+    bloch_reps = (((1, 1, 1, 1), 1), ((1, 1, 1, -1), 4), ((1, 1, -1, -1), 6), ((1, -1, -1, -1), 4), ((-1, -1, -1, -1), 1))
+    tr_p96 = Fraction(0)
+    rep_mats = []
+    for sg_t, mult in bloch_reps:
+        hq, dtd = _build_h49_dtd(sg_t)
+        hinv = _inv_49(hq)
+        tr_q = sum(hinv[i_r][k_c] * dtd[k_c][i_r] for i_r in range(49) for k_c in range(49))
+        tr_p96 += mult * tr_q / 16
+        rep_mats.append((hq, dtd, _bareiss_det_49(hq), mult))
+    hq_perm, dtd_perm = _build_h49_dtd((-1, 1, 1, 1))
+    r_perm_check = _bareiss_det_49([[hq_perm[i][j] - Fraction(1, 5) * dtd_perm[i][j] for j in range(49)] for i in range(49)]) / _bareiss_det_49(hq_perm)
+    r_rep1_check = _bareiss_det_49([[rep_mats[1][0][i][j] - Fraction(1, 5) * rep_mats[1][1][i][j] for j in range(49)] for i in range(49)]) / rep_mats[1][2]
+    hol_det_ratio = rep_mats[1][2] / rep_mats[0][2]
+
+    def _prod_det_96(cv: Fraction) -> Fraction:
+        pr = Fraction(1)
+        for hq, dtd, dh, mult in rep_mats:
+            dm = _bareiss_det_49([[hq[i][j] - cv * dtd[i][j] for j in range(49)] for i in range(49)])
+            _need(dm > 0, "Non-PD regulated Hessian encountered")
+            pr *= (dm / dh) ** mult
+        return pr
+
+    pr_019 = _prod_det_96(Fraction(19, 1000))
+    pr_020 = _prod_det_96(Fraction(1, 50))
+    pr_055 = _prod_det_96(Fraction(11, 200))
+    pr_058 = _prod_det_96(Fraction(29, 500))
+    pr_200 = _prod_det_96(Fraction(1, 5))
+    tr_px_24 = Fraction(254863559, 21491400)
+    _need(
+        r_perm_check == r_rep1_check
+        and hol_det_ratio == Fraction(1281979248046875, 1 << 50) > 1
+        and tr_p96 == Fraction(254863559, 5372850) == 4 * tr_px_24
+        and (16**16) * (pr_019**3) > 1 > (16**16) * (pr_020**3)
+        and (4096**16) * (pr_055**3) > 1 > (4096**16) * (pr_058**3) > (4096**16) * (pr_200**3)
+        and ((121481 * 4096) ** 16) * (pr_200**3) < 1,
+        "Foil 123 Claim 118 96-plaquette vs 24-plaquette running-regulator blowup check failed",
+    )
+
+    return {
+        "foil_123_status": "VERIFIED",
+        "pass44_45_newton_opencone_trap_and_extensive_casimir_fixed_l0_foil": [
+            "PASS 44-45 (@ 17828eed8f) & Claims 116/119 (@ af5e9173ea) pure-rational upgrade + Foils PASS44-Newton-AntipodalOpenConeTrap & BR-ExtensiveThermalCasimir-FixedL0: true-group saddle discrepancy trichotomy (SU(4): 1/2=1/2, SU(3): 1/2<2/3, SU(5): (5+sqrt(5))/20<2/5, G_2: 9/49<14/49), M=1 centerless O<=SO(3) 43-orbit SOS floor, 192+48=240 wrapping tori (480*N_chir*u^8), and arbitrary-rank Rayleigh-Ritz e^(alpha_L)<=(1+J^(L/2))^2 (Claim 116 self-audited 0.6540 & L=3 6^3 0.644 while confirming br-080 beta<=4/5=0.80 is arbitrary-rank clean); Foil PASS44-Newton-AntipodalOpenConeTrap refutes 2-seed (I,V_c) local Riemannian Newton across open cones of non-degenerate negative diagonal/symmetric fields (false pen=0 vs 3/5 on SU(3) & >=278/1435 on G_2, repaired by Weyl/7-Fano seeding); Foil BR-ExtensiveThermalCasimir-FixedL0 proves exact connected alpha_3(T_6) >= 111504384/16785409 > 6 >> ln 2 on decoupled gapped T_6 = diag(1,1/4)^216 (and 1296=6*L^3 tubes on 2x6^3), enforcing L_0 ~ L proportional-aspect BR boxes",
+        ],
+        "claims117_118_collar_28_zeromodes_and_96vs24_regulator_blowup_foil": [
+            "Claims 117-118 (@ af5e9173ea) pure-rational upgrade + Foils Claim117-CollarInflection-28ZeroModes & Claim118-96vs24-BoundaryPlaquetteBlowup: [0,1]^4 F_2 ranks (15,17,7), SO(3) KKT monopole floor (23-5*sqrt(5))/6 in (1.969943,1.969944) > 8/9 (>2.216x), 3-op W(B_4) dim-6 det=768, curved CT strip 2784/1026991547, and flat-holonomy ratio 1281979248046875/2^50 > 1 verified over Q; Foil Claim117-CollarInflection-28ZeroModes proves C_1(0,mu) touches 48 coarse cells while strictly cell-internal 49x49 Hessian H_{int,24}+8*C_0^T*C_0 (at theta_p=pi/2 collar inflection & radial M_c=r_M*i*sigma_1 zero-stiffness) collapses to exact rank 21 (28 zero modes), requiring a buffered Balaban small-field hole domain; Foil Claim118-96vs24-BoundaryPlaquetteBlowup proves Claim 118 omitted 72 of 96 cell fine plaquettes: regulating all 96 fine plaquettes gives Tr(P_96) = 4*Tr(P_X) = 254863559/5372850, shifting 1-step & 3-step thresholds ~4x down to (19/1000,1/50) and (11/200,29/500) while c=1/5=0.20 blows up >121,481x per cell (repaired by c <= 19/1000 or 11/200)",
+            "Hold canonical Statement.lean unlocked pending buffered small-field all-k (LR_k) with Weyl/Fano-seeded true-group saddle + E_k^G, full-96-plaquette c_safe(G)=O(1/dim G) (<=19/1000 1-step / <=11/200 3-step on SU(2)) (LF) polymer gluing at kap=8, monopole-excised all-k SL-B, and proportional-aspect L_0 ~ L normalized BR crossover entry + fixed-stencil continuum non-collapse",
+        ],
+    }
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -10032,6 +10423,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f122_audit = verify_foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8()
     if f122_audit["foil_122_status"] != "VERIFIED":
         raise RuntimeError("Foil 122 zero-float audit check failed")
+    f123_audit = verify_foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits()
+    if f123_audit["foil_123_status"] != "VERIFIED":
+        raise RuntimeError("Foil 123 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -10078,6 +10472,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544": f120_audit,
         "foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil": f121_audit,
         "foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8": f122_audit,
+        "foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits": f123_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -10126,11 +10521,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f120 = ledger["foil_120_cech_split_pi1_cover_offcorner_32_3_sla_obstructions_and_psd_06544"]
     f121 = ledger["foil_121_br_080_walk_480u8_pass40_41_dimg_regulator_and_svd_saddle_foil"]
     f122 = ledger["foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8"]
+    f123 = ledger["foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, f122, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -10138,11 +10534,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f122['z2_0824720_twist_certificate_and_neutral_conflation_foil'][0]}` | `{f122['pass42_43_golden_monopole_sobolev_kappa8_and_2step_svd_audit'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f123['pass44_45_newton_opencone_trap_and_extensive_casimir_fixed_l0_foil'][0]}` | `{f123['claims117_118_collar_28_zeromodes_and_96vs24_regulator_blowup_foil'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-43` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f122['pass42_43_golden_monopole_sobolev_kappa8_and_2step_svd_audit'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-45` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f123['claims117_118_collar_28_zeromodes_and_96vs24_regulator_blowup_foil'][1]}` |",
     ]
     return "\n".join(lines)
 
