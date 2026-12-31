@@ -101,7 +101,9 @@ theorem conductivity_height_flat_upper {a u : E n → ℝ} (ha : ContDiff ℝ �
   have hi := integral_mono (sphere_integrable hc)
     (integrable_const (μ:=surfaceMeasure n) (max M 0*C^2*r^m)) hle
   rw [integral_const,smul_eq_mul] at hi
-  convert hi using 1 <;> unfold A <;> ring
+  convert hi using 1
+  unfold A
+  ring
 
 /-- A flat solution at the origin is identically zero on a neighborhood.
 All PDE and positivity assumptions concern only the indicated ball. -/
