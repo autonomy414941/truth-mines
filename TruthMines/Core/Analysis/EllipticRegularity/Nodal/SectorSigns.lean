@@ -113,10 +113,12 @@ private theorem opposite_unit_rays {U : Set (E 3)} (hU : IsOpen U)
     simp only [one_mul] at h2
     exact mul_neg_of_neg_of_pos (by linarith) h2
 
-/-- At an axially invariant conductivity critical germ in three dimensions,
-the first nonzero harmonic term has exactly k simple meridional zeros.
-On both sides of every zero the true centered solution has opposite signs
-along sufficiently short meridional rays. -/
+/-- At a conductivity critical germ invariant under rotations about the line
+through p parallel to the third coordinate axis, the first harmonic term
+has k simple zeros on the open meridian. For each zero and each sufficiently
+small positive angular offset e, the two corresponding rays of the actual
+centered solution have opposite signs up to a radius depending on the zero
+and e. No symmetry of the conductivity coefficient is assumed. -/
 theorem conductivity_critical_axial_sector_signs {U : Set (E 3)}
     (hU : IsOpen U) (hconn : IsPreconnected U) {a u : E 3→ℝ}
     (ha : ContDiffOn ℝ ∞ a U) (hu : ContDiffOn ℝ ∞ u U)

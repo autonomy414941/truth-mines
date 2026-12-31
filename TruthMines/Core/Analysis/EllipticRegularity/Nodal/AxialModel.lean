@@ -17,8 +17,8 @@ import Mathlib.Tactic.Ring
 The genuine rotation action is the established coordinate plane rotation.
 The meridional restriction of a nonzero axially invariant homogeneous
 harmonic is a nonzero multiple of the ordinary Legendre polynomial of the
-same degree. All its meridional zeros are strictly interior and simple;
-they therefore give alternating signs on either side.
+same degree. Its zeros on the open meridian are simple, with opposite signs
+on either side of each zero.
 -/
 
 @[expose] public noncomputable section
@@ -26,6 +26,8 @@ set_option autoImplicit false
 open Real Set Filter Metric Polynomial Finset
 open scoped ContDiff Topology
 namespace TruthMines.Core.Analysis.EllipticRegularity.Nodal
+
+open TruthMines.Core.Algebra.Polynomial.ShiftedLegendre
 
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
@@ -95,7 +97,7 @@ private theorem axial_polar (x : E 3) :
   · linear_combination -Real.sin z.arg*hb - hd
   · rfl
 
-/-- Exact nonzero zonal harmonic classification on the genuine meridian. -/
+/-- A nonzero axially invariant homogeneous harmonic has a nonzero Legendre profile on the closed meridian. -/
 theorem axial_harmonic_profile {P : E 3→ℝ} (hP : ContDiff ℝ ∞ P)
     (k : ℕ) (hh : ∀ r x, P (r • x)=r^k*P x) (hLap : Laplacian.laplacian P=0)
     (hrot : ∀ φ x, P (axialRotation φ x)=P x) (hne : P≠0) :
@@ -147,8 +149,7 @@ private theorem rootAngle_cos {x : ℝ} (hx : x∈Ioo (0:ℝ) 1) :
     Real.cos (rootAngle x)=1-2*x :=
   Real.cos_arccos (by linarith [hx.2]) (by linarith [hx.1])
 
-/-- Exactly k distinct, simple zeros of the normalized meridional profile,
-all in the open semicircle. -/
+/-- Exactly k distinct, simple zeros of the normalized profile on the open meridian. -/
 theorem axialLegendreProfile_simple_zeros (k : ℕ) :
     ∃ T : Finset ℝ, T.card=k ∧
       (∀ t∈T, t∈Ioo (0:ℝ) Real.pi ∧ axialLegendreProfile k t=0 ∧
@@ -242,8 +243,8 @@ private theorem simple_zero_crossing {f : ℝ→ℝ} (hf : ContDiff ℝ ∞ f)
     have hrpos' : 0<f (t+e) := by nlinarith [mul_pos hrpos he.1]
     exact mul_neg_of_neg_of_pos hlneg hrpos'
 
-/-- The complete nodal meridional profile: exactly k simple interior
-zeros, with a strict sign change at each of them. -/
+/-- On the open meridian, exactly k simple zeros, with a strict
+sign change at each of them. -/
 theorem axial_harmonic_nodal_rays {P : E 3→ℝ} (hP : ContDiff ℝ ∞ P)
     (k : ℕ) (hh : ∀ r x, P (r • x)=r^k*P x) (hLap : Laplacian.laplacian P=0)
     (hrot : ∀ φ x, P (axialRotation φ x)=P x) (hne : P≠0) :

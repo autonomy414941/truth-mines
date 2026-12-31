@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Analysis.EllipticRegularity.Nodal.Legendre
+public import TruthMines.Core.Algebra.Polynomial.ShiftedLegendre
 public import TruthMines.Core.Analysis.EllipticRegularity.Nodal.AngularCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -27,6 +27,8 @@ set_option autoImplicit false
 open Real Set Metric Filter Polynomial
 open scoped ContDiff Topology
 namespace TruthMines.Core.Analysis.EllipticRegularity.Nodal
+
+open TruthMines.Core.Algebra.Polynomial.ShiftedLegendre
 
 /-- The normalized zonal profile, evaluated using the native shifted
 Legendre polynomial. -/

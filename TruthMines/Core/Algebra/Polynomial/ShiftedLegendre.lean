@@ -24,7 +24,7 @@ See DLMF 18.5(ii), 18.2(vi), and 14.2.1.
 @[expose] public noncomputable section
 
 open Polynomial Set Finset
-namespace TruthMines.Core.Analysis.EllipticRegularity.Nodal
+namespace TruthMines.Core.Algebra.Polynomial.ShiftedLegendre
 
 /-- Real coefficient realization of Mathlib's shifted Legendre polynomial. -/
 abbrev shiftedLegendreReal (k : ℕ) : ℝ[X] :=
@@ -212,5 +212,5 @@ theorem shiftedLegendre_simple_roots (k : ℕ) :
   rw [hroots,L_degree] at hcard
   exact ⟨s,le_antisymm (by simpa using hcard) hc,(fun x hx => (hs x hx).2),hroots⟩
 
-end TruthMines.Core.Analysis.EllipticRegularity.Nodal
+end TruthMines.Core.Algebra.Polynomial.ShiftedLegendre
 end

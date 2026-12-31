@@ -9,9 +9,9 @@ import Mathlib.Tactic.Ring
 
 /-! # Planar homogeneous harmonics and alternating angular rays
 
-The real degree-k spherical harmonics in dimension two are exactly
-the sine and cosine of k times the angle. Every nonzero such harmonic
-has 2k alternating sign sectors.
+Every degree-k homogeneous harmonic in the plane restricts to a linear
+combination of sine and cosine of k times the angle. For positive k,
+a nonzero harmonic has 2k equally spaced rays with alternating signs.
 -/
 
 @[expose] public noncomputable section

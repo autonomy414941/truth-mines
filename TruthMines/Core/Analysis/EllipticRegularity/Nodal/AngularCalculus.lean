@@ -229,7 +229,7 @@ private theorem axial_azimuthal_hess {P : E 3 → ℝ} (hP : ContDiff ℝ ∞ P)
 
 
 /-- The meridional equation in dimension three, in nonsingular weighted
-form valid on the entire meridian. -/
+form on the open meridian. -/
 theorem axial_harmonic_angular_equation {P : E 3 → ℝ} (hP : ContDiff ℝ ∞ P)
     (k : ℕ) (hh : ∀ r x, P (r • x)=r^k*P x) (hLap : Laplacian.laplacian P=0)
     (hrot : ∀ φ x, P (axialRotation φ x)=P x) {t : ℝ} (ht : t∈Ioo (0:ℝ) Real.pi) :
