@@ -6,6 +6,8 @@ public import TruthMines.Results.FanSubfieldObstruction.NrcHeightSyndrome
 /-! Cremona coordinates of the five heights remaining after subtracting interpolation on the first five nodes. -/
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
 open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)

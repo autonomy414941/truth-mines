@@ -10,6 +10,8 @@ import TruthMines.Results.FanSubfieldObstruction.Main
 
 set_option autoImplicit false
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.Results.FanSubfieldObstruction
 
 open Matrix TruthMines.ArcMatrixKernelRigidity TruthMines.FanSubfieldObstruction

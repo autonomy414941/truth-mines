@@ -19,7 +19,7 @@ private theorem glynn_cover (line : GlynnChartLine) (ha : line.Admissible) :
 an arc with trivial degree-two Chowdhury left kernel in any extension. -/
 theorem glynn_height_line_exclusion {K : Type*} [Field K] (φ : F9 →+* K)
     (line : GlynnChartLine) (ha : line.Admissible) (t : K) (ht : ∀ s, t ≠ φ s) :
-    TruthMines.ArcMatrixKernelRigidity.IsArc (glynnLift φ (line.eval φ t)) ∧
+    TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs.IsArc (glynnLift φ (line.eval φ t)) ∧
       ¬ DeficientGlynnHeight φ (line.eval φ t) := by
   refine ⟨(line.arc_iff φ t ht).mpr ha, ?_⟩
   obtain ⟨j,path⟩ := glynn_cover line ha

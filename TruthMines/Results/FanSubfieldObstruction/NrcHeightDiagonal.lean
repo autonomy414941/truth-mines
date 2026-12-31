@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ArcMatrixKernelRigidity.H4StarFiveRigidity
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 public import TruthMines.Results.FanSubfieldObstruction.HeightDiagonal
 public import TruthMines.Results.FanSubfieldObstruction.NrcHeightInterpolation
 public import TruthMines.Results.FanSubfieldObstruction.NrcSecantReciprocal
@@ -8,6 +8,8 @@ public import TruthMines.Results.FanSubfieldObstruction.NrcSecantReciprocal
 /-! An external quartic point lies outside every span of four rational quartic points. -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
