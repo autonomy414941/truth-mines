@@ -103,14 +103,24 @@ a simple regular family or the prescribed symmetric-group construction.
 ## What is new
 
 [Wang and Wu, Theorem 1.1, v1](https://hexagonmath.org/pdf/2612.02768v1)
-state a matching lower order for every bounded-degree graph, even for
-one separable Hadamard target. Tomar gives an upper bound with an
+state a matching lower order for bounded-degree regular graphs,
+including regular multigraphs, in one separable Hadamard target.
+Tomar gives an upper bound with an
 additional factor $\log\log n$ for an explicit family and asks whether
 the lower order is attainable. The theorem here is an upper bound
 independent of both manuscripts. The construction uses an affine
 rank-one walk and an asymmetric recursion. The proof of uniform vertex
 expansion by counting permutations is included. No external formal
-repository is imported.
+repository is imported. In the wider quadrilateral target class the
+lower order already follows from Tomar's Remark 3.4 and
+Corollary 4.4: for a connected graph take the square root of its
+graph distance. This is a metric, and its squared diagonals satisfy the
+four-point bound by the triangle inequality in the graph metric.
+With bounded degree, balls of logarithmic radius with a sufficiently
+small constant contain at most half the vertices. Mean squared target
+distance is thus of order at least log n, whereas every edge has
+squared distance at most one. Wang–Wu is needed for sharpness in
+genuine Hadamard targets, not for this larger class.
 
 ### Modules for the squared-distance theorem
 
@@ -138,6 +148,18 @@ inequality; it does not impose geodesic structure, completeness, or
 a center of mass. The first-power construction controls the actual
 sum of edge lengths against a common vertex with coefficient one,
 not merely the second moment of the same placement.
+The scope distinction is important: a uniform first-moment
+Poincaré inequality of order sqrt(log n) on a regular graph
+would imply a second-moment inequality of order log n for the
+same target, by the p=1, q=2 case of the upward extrapolation
+theorem already proved in
+[UniversalMetricMomentExtrapolation](../UniversalMetricMomentExtrapolation/Statement.lean).
+Thus the first-moment diagram construction and the same time-cycle
+closure/expansion argument can also give the Hadamard part of
+Tomar's question at the right order. We do not formally assert
+that extra graph theorem here. The separate squared-distance
+proof establishes the wider quadrilateral class without requiring
+a CN midpoint, completeness or barycenters.
 
 For the first-power application, Wang–Wu's Theorem 1.1 is a lower bound
 on squared Poincaré constants (their proof includes regular
@@ -172,7 +194,8 @@ holds, the terminals must be connected: otherwise a real-valued map
 constant on each connected component separates terminals at zero
 edge cost. Choose an edge uniformly and orient it by an unbiased coin,
 so the conditional entropy of its endpoint given its start is at most
-log₂ 3. The sum of the square roots of the logarithms of the terminal
+log₂ 3, since repeated neighbors do not increase the support size.
+The sum of the square roots of the logarithms of the terminal
 mass ranks, each weighted by its mass, is bounded below by a positive
 constant times sqrt(log N), using just the last half of the ranks
 (and directly for N=2).
@@ -193,16 +216,55 @@ positions as the upper bound, not a conjectural translation from a
 circuit model. The lower-order comparison is a deduction from the
 cited research draft, not a machine-verified theorem of this package.
 
-The achieved square-root scale with a literal coefficient of one and
-a hub at an existing vertex supplies the complementary upper bound
-for this extremal metric problem. Li–Hong's Theorems 7.1 and 8.1 are
-different all-pairs linear communication constructions with a fixed
-exponent greater than one half; they do not state this unit star
-inequality. Likewise, a squared-distance Poincaré bound with logarithmic
-constant does not by Jensen alone give this graph's actual first-power
-edge sum or the coefficient one. The two constructions address the
-sharp quadratic Poincaré constant and the sharp unweighted metric
-star edge budget, respectively.
+The formal theorem supplies the complementary upper bound to the
+first-moment scale in Li–Hong's equation (7). In particular, the
+triangle inequality and the formal star bound directly give, for
+the selected N terminals and every map into a complete CN space,
+$$
+  E_{i,j}d(x_i,x_j) \le (2|E|/N) E_e d(x_{e_1},x_{e_2})
+  = O(\sqrt{\log N}) E_e d(x_{e_1},x_{e_2}).
+$$
+This is an edge-budget form of the sharp terminal first-moment
+Poincaré comparison (as opposed to uniform sampling over all relays).
+The graph interpretation of the implicit cost expression and this
+elementary corollary are not separate kernel claims. The coefficient
+one and vertex hub are normalizations useful for metric graph tests,
+not separately optimized asymptotic constants.
+
+For the closest known upper-side comparison, Li–Hong Theorem 5.3,
+equation (6), bounds the terminal pair mean in their special flag
+class by total wire length for a linear exchange. With Theorem 7.1
+this gives an upper comparison in that class with any fixed exponent
+greater than one half; their Theorem 8.1 is a vertex-budget reduction
+used to obtain that exponent in the relay model. The formal result
+instead controls every complete CN target at the endpoint exponent
+one half. Neither a squared-distance bound followed by downward
+extrapolation (which gives order log N) nor those restricted-target
+communication upper bounds give that conclusion.
+
+Other closely related sources are:
+[Alman, *Optimal-Size Linear Circuits for the Walsh-Hadamard Transform
+and all Finite Abelian Fourier Transforms*, v1, Theorems 1.1–1.2](https://hexagonmath.org/2612.12732v1)
+attains the square-root log factor for binary linear Fourier circuits
+over the complex field (rational coefficients for Walsh-Hadamard).
+Even an endpoint communication upper bound from such circuits and
+Li–Hong's transport comparison would control only the specified
+flag-space class; it would not establish the present universal
+Hadamard metric bound.
+[Nunley, *All-pairs network coding from exact Fourier circuits*, v2,
+Theorem 1](https://hexagonmath.org/pdf/2612.04518v2)
+constructs sparse integer-coded networks at every fixed exponent
+greater than one half.
+[Dong–Fan, arXiv:2612.20597, Lemma 2.3](https://arxiv.org/pdf/2612.20597)
+and
+[Mingxun Zhou, *Sub-N log N oblivious sorting and permutation*, v2,
+Lemma 6.4](https://hexagonmath.org/pdf/2612.04206v2)
+give first-moment placement lower bounds via entropy and simultaneous
+placement (the latter under Weak #ETH). These do not supply the
+universal upper comparison. No complexity assumption is used in
+the present proof. The external lower comparison depends on the
+spectral input of Li–Hong's Theorem 2.3 and the entropy input of
+their Theorem 6.1.
 
 Prior-art comparison was checked on 2026-12-31 against the cited
 primary manuscripts and the publicly indexed literature. No earlier
