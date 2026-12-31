@@ -51,7 +51,7 @@ theorem chartLog_normalized_product {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k
         cylScaledPartial a u z*cylScaledPartial b f z) at hp
   have hQ(a b:I):Q a b=(P 1 1)⁻¹*P a b:=rfl
   rw [hp,hd]
-  simp only [add_div,div_eq_mul_inv,Finset.sum_mul,hQ]
+  simp only [div_eq_mul_inv,add_mul,Finset.sum_mul,hQ]
   have he:(∑ a:I,∑ b:I,P a b*(cylScaledPartial a f z*cylScaledPartial b u z+
       cylScaledPartial a u z*cylScaledPartial b f z)*(P 1 1)⁻¹)=
       ∑ a:I,∑ b:I,((P 1 1)⁻¹*P a b)*(cylScaledPartial a f z*cylScaledPartial b u z+

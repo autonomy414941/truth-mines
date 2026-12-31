@@ -169,14 +169,11 @@ lemma calibration_tailCutoff_jets_zero_outside (T:ℝ) (N:ℕ) {z:E}
   have he1(a:I):D a φ z=0:=by
     change D a (fun y=>χ y*η y) z=0
     rw [D_product c.chartHorizonDomain_open hχs hηs hz]
-    change D a χ z*η z+χ z*D a η z=0
     rw [h0,h1 a]
     ring
   have he2(a b:I):D a (D b φ) z=0:=by
     change D a (D b (fun y=>χ y*η y)) z=0
     rw [D_product_second c.chartHorizonDomain_open hχs hηs hz]
-    change D a (D b χ) z*η z+χ z*D a (D b η) z+
-      (D b χ z*D a η z+D a χ z*D b η z)=0
     rw [h0,h1 a,h1 b,h2 a b]
     ring
   refine ⟨?_,he1,he2,fun a=>?_,fun a b=>?_⟩
