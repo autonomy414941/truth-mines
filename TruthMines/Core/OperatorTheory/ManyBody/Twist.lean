@@ -15,6 +15,8 @@ open scoped BigOperators Matrix
 
 namespace TruthMines.Core.OperatorTheory.ManyBody
 
+open TruthMines.Core.LinearAlgebra
+
 variable {L : ℕ} {σ : Type*} [Fintype σ] [DecidableEq σ]
 
 /-- A root-of-unity phase at integral charge or charge moment `a`. -/

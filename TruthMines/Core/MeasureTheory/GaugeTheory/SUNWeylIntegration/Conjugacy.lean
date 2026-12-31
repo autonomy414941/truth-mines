@@ -21,6 +21,8 @@ open scoped BigOperators Matrix Polynomial
 open Finset Matrix Polynomial
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 variable {N : ℕ}
 
 private theorem equal_polynomial_sums (x y : Fin N → ℂ)

@@ -37,6 +37,7 @@ open scoped Classical NumberField Polynomial
 open Polynomial
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

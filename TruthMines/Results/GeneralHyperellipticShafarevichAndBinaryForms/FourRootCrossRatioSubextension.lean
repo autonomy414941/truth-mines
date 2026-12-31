@@ -1613,7 +1613,7 @@ theorem four_root_cross_ratio_height_bound
   have hunram :
       ∀ 𝔓_E : IsDedekindDomain.HeightOneSpectrum (𝓞 E),
         𝔓_E.asIdeal ∣ differentIdeal (𝓞 K) (𝓞 E) →
-        Module.finrank K E < TruthMines.Core.heightOneCharPrime 𝔓_E →
+        Module.finrank K E < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓_E →
         ∃ v_sp ∈ S_spec,
           v_sp.asIdeal = Ideal.comap (algebraMap (𝓞 K) (𝓞 E)) 𝔓_E.asIdeal := by
     intro 𝔓_E hdvd _
@@ -1956,7 +1956,7 @@ theorem four_root_cross_ratio_height_bound
       exact hD_in_𝔓Lv
     exact hD_notMem hD_in_𝔓E
   -- 3. Combine Serre's `natAbs_discr_le_of_unramified_outside` on `E / K` with `habc` on `u_E`
-  have hserre := TruthMines.Core.natAbs_discr_le_of_unramified_outside S_spec hunram
+  have hserre := TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside S_spec hunram
   let D_K : ℝ := |(NumberField.discr K : ℝ)|
   have hDK_ge1 : (1 : ℝ) ≤ D_K := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)

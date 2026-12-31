@@ -18,7 +18,7 @@ of minimum weight preserves the spans of all lower level sets at once.
 public section
 noncomputable section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.LinearAlgebra
 
 open Module Finset Function NumberTheory.Transcendence.CurvePeriods
 open scoped Classical
@@ -64,4 +64,4 @@ theorem greedy_basis (v : I → V) (w : I → ℝ)
   exact Submodule.smul_mem _ _ (Submodule.subset_span
     ⟨⟨j,(sub_nonneg.mp hle).trans hw⟩,rfl⟩)
 
-end TruthMines.Core
+end TruthMines.Core.LinearAlgebra

@@ -323,7 +323,7 @@ theorem channel_apply (E : FinitePOVM Y I) (M : Matrix I I ℂ) :
   w y := ((E.effect y * ρ.mat).trace).re
   nonneg y := by
     have h := (hsInner_posSemidef_nonneg (E.positive y) ρ.posSemidef).1
-    rwa [TruthMines.Core.hsInner, (E.positive y).isHermitian.eq] at h
+    rwa [TruthMines.Core.LinearAlgebra.hsInner, (E.positive y).isHermitian.eq] at h
   total := by
     rw [← Complex.re_sum, ← Matrix.trace_sum, ← Finset.sum_mul, E.complete, one_mul,
       ρ.trace_one, Complex.one_re]
@@ -337,7 +337,7 @@ theorem applyDensity_channel (E : FinitePOVM Y I) (ρ : DensityMatrix I) :
   congr 1
   funext y
   have h := (hsInner_posSemidef_nonneg (E.positive y) ρ.posSemidef).2
-  rw [TruthMines.Core.hsInner, (E.positive y).isHermitian.eq] at h
+  rw [TruthMines.Core.LinearAlgebra.hsInner, (E.positive y).isHermitian.eq] at h
   exact Complex.ext rfl (by simpa using h)
 
 end FinitePOVM

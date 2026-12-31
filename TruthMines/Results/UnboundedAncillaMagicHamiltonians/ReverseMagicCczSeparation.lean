@@ -28,6 +28,7 @@ namespace TruthMines.Results.UnboundedAncillaMagicHamiltonians
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 
 /-! ## 1. Arithmetic Constants and Single-Qubit Bloch-Ball Quartic Classification -/

@@ -6,7 +6,7 @@ public import TruthMines.Results.ChowdhuryArcMatrixRankSeparation.Projective
 
 @[expose] public section
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

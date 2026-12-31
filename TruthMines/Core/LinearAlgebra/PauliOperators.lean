@@ -20,7 +20,7 @@ and normalized covariance observables.
 open Matrix
 open scoped BigOperators
 
-namespace TruthMines.Core
+namespace TruthMines.Core.LinearAlgebra
 
 /-- The unnormalized `I, X, Y, Z` matrices in the computational basis. -/
 def pauliMatrix (a : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -55,4 +55,4 @@ theorem pauliMatrix_complete_entry (b₁ b₂ c₁ c₂ : Fin 2) :
   fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
     norm_num [Fin.sum_univ_four, pauliMatrix, Complex.I_mul_I]
 
-end TruthMines.Core
+end TruthMines.Core.LinearAlgebra

@@ -42,8 +42,8 @@ private theorem frobeniusVector_smul {N : ℕ} (c : ℂ) (A : Mat N) :
 
 
 private theorem inner_frobenius {N : ℕ} (A B : Mat N) :
-    inner ℂ (frobeniusVector A) (frobeniusVector B) = TruthMines.Core.hsInner A B := by
-  rw [PiLp.inner_apply, Fintype.sum_prod_type, TruthMines.Core.hsInner_eq_sum]
+    inner ℂ (frobeniusVector A) (frobeniusVector B) = TruthMines.Core.LinearAlgebra.hsInner A B := by
+  rw [PiLp.inner_apply, Fintype.sum_prod_type, TruthMines.Core.LinearAlgebra.hsInner_eq_sum]
   simp [frobeniusVector, mul_comm]
 
 private theorem re_inner_frobenius {N : ℕ} (A B : Mat N) :
@@ -51,9 +51,9 @@ private theorem re_inner_frobenius {N : ℕ} (A B : Mat N) :
   congrArg Complex.re (inner_frobenius A B)
 
 private theorem frobenius_norm_sq_eq_hsNormSq {N : ℕ} (A : Mat N) :
-    ‖frobeniusVector A‖ ^ 2 = TruthMines.Core.hsNormSq A := by
+    ‖frobeniusVector A‖ ^ 2 = TruthMines.Core.LinearAlgebra.hsNormSq A := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ)]
-  exact congrArg Complex.re ((inner_frobenius A A).trans (TruthMines.Core.hsInner_self_eq_hsNormSq A))
+  exact congrArg Complex.re ((inner_frobenius A A).trans (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq A))
 
 private theorem frobenius_norm_sq {N : ℕ} (A : Mat N) :
     ‖frobeniusVector A‖ ^ 2 = (Aᴴ * A).trace.re := by
@@ -105,8 +105,8 @@ private theorem norm_frob_unitary_sub_one_adj {N : ℕ} (Q : Mat N)
     (hQ : Q ∈ Matrix.unitaryGroup (Fin N) ℂ) :
     ‖frobeniusVector (Qᴴ - 1)‖ ^ 2 = 2 * ((N : ℝ) - Q.trace.re) := by
   rw [frobenius_norm_sq_eq_hsNormSq, show Qᴴ - 1 = (Q-1)ᴴ by simp,
-    TruthMines.Core.hsNormSq_conjTranspose]
-  exact TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect hQ
+    TruthMines.Core.LinearAlgebra.hsNormSq_conjTranspose]
+  exact TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect hQ
 
 /-- Defect of the native plaquette, as a function on ambient matrix fields. -/
 def plaquetteEnergy {N : ℕ} {L : Fin 4 → ℕ} (A : WilsonMatrixConfig N L) (p : Plaquette4D L) : ℝ :=
@@ -349,7 +349,7 @@ private theorem plaquetteSlotForce_sum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, Ne
     simpa [Δ, Matrix.conjTranspose_sub, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re] using
       sub_eq_zero.mpr hE
   rw [trace_gram_real_eq_hsNormSq] at hzE
-  have h0 : Δ e = 0 := (TruthMines.Core.hsNormSq_eq_zero_iff _).mp hzE
+  have h0 : Δ e = 0 := (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff _).mp hzE
   exact sub_eq_zero.mp h0
 
 

@@ -58,11 +58,11 @@ theorem norm_sq_le_twentySeven_div_four_mul_of_banach
       have hgt : 1 < ‖(α * w)⁻¹‖ := by
         rw [hnorm, one_lt_div (by positivity)]
         linarith
-      exact (TruthMines.Core.isUnit_one_sub_smul_iff hαw_ne).mpr (hA _ hgt).1
+      exact (TruthMines.Core.OperatorTheory.isUnit_one_sub_smul_iff hαw_ne).mpr (hA _ hgt).1
   have hg_diffAt : ∀ w ∈ Metric.closedBall (0 : ℂ) 1, DifferentiableAt ℂ g w := by
     intro w hw
     have hinv : DifferentiableAt ℂ (fun ζ : ℂ => Ring.inverse (1 - ζ • A)) (α * w) :=
-      TruthMines.Core.differentiableAt_ringInverse_one_sub_smul A (hunit w hw)
+      TruthMines.Core.OperatorTheory.differentiableAt_ringInverse_one_sub_smul A (hunit w hw)
     exact hinv.comp w (differentiableAt_id.const_mul α)
   have hf_diff : DifferentiableOn ℂ f (Metric.closedBall (0 : ℂ) 1) := by
     intro w hw
@@ -136,7 +136,7 @@ theorem norm_sq_le_twentySeven_div_four_mul_of_banach
     obtain ⟨hres, hbound⟩ := hA _ hgt
     rw [hinv_norm] at hbound
     have hgz : g z = (α * z)⁻¹ • resolvent A (α * z)⁻¹ :=
-      TruthMines.Core.ringInverse_one_sub_smul hαz_ne hres
+      TruthMines.Core.OperatorTheory.ringInverse_one_sub_smul hαz_ne hres
     rw [norm_smul, norm_div, norm_one, norm_pow, hz, one_pow, div_one, one_mul,
       hgz, norm_smul, hinv_norm]
     linarith
@@ -145,7 +145,7 @@ theorem norm_sq_le_twentySeven_div_four_mul_of_banach
     simpa using circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const
       zero_le_one hcircle_bound
   have hg_deriv : HasDerivAt g (α • A) 0 := by
-    have h0 := TruthMines.Core.hasDerivAt_ringInverse_one_sub_smul_zero A
+    have h0 := TruthMines.Core.OperatorTheory.hasDerivAt_ringInverse_one_sub_smul_zero A
     have hmul : HasDerivAt (fun z : ℂ => α * z) α 0 := by
       simpa using (hasDerivAt_id (0 : ℂ)).const_mul α
     exact h0.scomp_of_eq (0 : ℂ) hmul (by simp)

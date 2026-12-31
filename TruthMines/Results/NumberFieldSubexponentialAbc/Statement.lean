@@ -32,6 +32,7 @@ end TruthMines.NumberFieldSubexponentialAbc
 namespace TruthMines.Results.NumberFieldSubexponentialAbc.Claim
 
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 
 /-- **Quantitative Unconditional Sub-Exponential `abc` Bound over Arbitrary Number Fields**:

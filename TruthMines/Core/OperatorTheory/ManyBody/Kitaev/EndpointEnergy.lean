@@ -51,7 +51,7 @@ theorem overlap_self (ψ : ι → ℂ) : overlap ψ ψ = (vectorNormSq ψ : ℂ)
   push_cast
   refine sum_congr rfl fun j _ => ?_
   simpa only [Pi.star_apply, Complex.ofReal_pow] using
-    TruthMines.Core.complex_star_mul_eq_norm_sq (ψ j)
+    TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (ψ j)
 
 theorem overlap_sub_right (ψ x y : ι → ℂ) :
     overlap ψ (x - y) = overlap ψ x - overlap ψ y := by
@@ -105,7 +105,7 @@ private theorem energy_diagonal_indicator [DecidableEq ι] (P : ι → Prop)
   refine sum_congr rfl fun j _ => ?_
   by_cases h : P j
   · simp only [ite_eq_left h, one_mul, Pi.star_apply,
-      TruthMines.Core.complex_star_mul_eq_norm_sq, Complex.ofReal_re]
+      TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, Complex.ofReal_re]
   · simp [h]
 
 /-- The data slice at a physical clock word. -/

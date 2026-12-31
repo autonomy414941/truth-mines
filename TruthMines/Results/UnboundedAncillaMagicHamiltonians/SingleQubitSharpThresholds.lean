@@ -29,6 +29,7 @@ namespace TruthMines.Results.UnboundedAncillaMagicHamiltonians
 open Matrix
 open scoped BigOperators ComplexOrder
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 
 /-! ## 1. Strict Threshold Inequality, Pauli Expansion of `|ψ₂⟩⟨ψ₂|`, and Coordinate-Plane Bound -/

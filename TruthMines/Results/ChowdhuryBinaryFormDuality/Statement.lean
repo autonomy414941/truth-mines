@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ChowdhuryBinaryFormDuality
 
-open Finset Matrix TruthMines.ArcMatrix TruthMines.Results.ChowdhuryArcMatrixRankSeparation
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
 /-- Evaluation of the homogeneous degree-`d` binary form with coefficients
 `c : Fin (d + 1) → F` at `(x, y) ∈ F × F`, ordered consistently with `Matrix.rectVandermonde`. -/

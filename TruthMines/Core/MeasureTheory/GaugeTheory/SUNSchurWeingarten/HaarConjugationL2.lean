@@ -17,6 +17,8 @@ noncomputable section
 open scoped BigOperators Matrix Topology Matrix.Norms.Frobenius
 open Matrix Finset Equiv MeasureTheory Filter
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
+
+open TruthMines.Core.LinearAlgebra
 open TraceContraction
 
 variable {N k : ℕ}

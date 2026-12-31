@@ -24,6 +24,7 @@ namespace TruthMines.Results.ABN24SuperpolynomialBarrier
 noncomputable section
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 
 private theorem ite_true_of {α : Type*} {P : Prop} [Decidable P] (h : P) (a b : α) :

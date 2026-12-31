@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-open Finset Matrix Polynomial TruthMines.ArcMatrix
+open Finset Matrix Polynomial TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

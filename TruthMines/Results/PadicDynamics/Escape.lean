@@ -23,6 +23,7 @@ namespace TruthMines.PadicDynamics
 
 open Core Core.NumberTheory Arith Cobham Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.Analysis
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}

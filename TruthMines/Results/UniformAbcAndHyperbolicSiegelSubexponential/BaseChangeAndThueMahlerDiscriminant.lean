@@ -64,7 +64,7 @@ open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Section 1: `S`-Integrality, `S`-Units, Siegel Conductor & Base Change (`K ⊆ L`) -/
 
-export TruthMines.Core (IsSIntegral IsSUnit siegelLogConductor
+export TruthMines.Core.NumberTheory (IsSIntegral IsSUnit siegelLogConductor
   siegelLogConductor_nonneg siegelLogConductor_union_le
   sUnitSupport mem_sUnitSupport_iff isSUnit_sUnitSupport siegelLogConductor_sUnitSupport_le
   absoluteLogHeight_zero absoluteLogHeight_one absoluteLogHeight_neg absoluteLogHeight_inv
@@ -77,12 +77,12 @@ export TruthMines.Core (IsSIntegral IsSUnit siegelLogConductor
   siegelLogConductor_liftFinitePlaceSet_le)
 
 namespace IsSIntegral
-export TruthMines.Core.IsSIntegral (mono zero one neg add sub mul pow ringOfIntegers_coe
+export TruthMines.Core.NumberTheory.IsSIntegral (mono zero one neg add sub mul pow ringOfIntegers_coe
   natCast intCast finset_sum finset_prod baseChange)
 end IsSIntegral
 
 namespace IsSUnit
-export TruthMines.Core.IsSUnit (mono isSIntegral one neg mul inv div pow
+export TruthMines.Core.NumberTheory.IsSUnit (mono isSIntegral one neg mul inv div pow
   of_mul_isSUnit of_finset_prod_isSUnit baseChange)
 end IsSUnit
 

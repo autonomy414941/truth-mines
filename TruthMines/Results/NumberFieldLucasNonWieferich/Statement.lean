@@ -75,6 +75,7 @@ namespace TruthMines.Results.NumberFieldLucasNonWieferich.Claim
 open scoped NumberField
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldNonWieferich
 open TruthMines.NumberFieldLucasNonWieferich

@@ -83,7 +83,7 @@ private theorem norm_le_of_hilbert_param {H : Type*} [NormedAddCommGroup H]
       have hgt : 1 < ‖((r : ℂ) * w)⁻¹‖ := by
         rw [hinv_norm]
         exact (one_lt_inv₀ hrw_pos).mpr hrw_lt
-      exact (TruthMines.Core.isUnit_one_sub_smul_iff hrw_ne).mpr (hA _ hgt).1
+      exact (TruthMines.Core.OperatorTheory.isUnit_one_sub_smul_iff hrw_ne).mpr (hA _ hgt).1
   have hF_zero : F 0 = (t : ℂ) • (1 : H →L[ℂ] H) := by
     simp [F]
   have hF_norm : ∀ w : ℂ, ‖w‖ ≤ 1 → ‖F w‖ ≤ 1 := by
@@ -105,7 +105,7 @@ private theorem norm_le_of_hilbert_param {H : Type*} [NormedAddCommGroup H]
       obtain ⟨hres, hbound⟩ := hA _ hgt
       rw [hinv_norm] at hbound
       have hFw : F w = (t : ℂ) • (((r : ℂ) * w)⁻¹ • resolvent A ((r : ℂ) * w)⁻¹) := by
-        simp only [F, TruthMines.Core.ringInverse_one_sub_smul hrw_ne hres]
+        simp only [F, TruthMines.Core.OperatorTheory.ringInverse_one_sub_smul hrw_ne hres]
       rw [hFw, norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg ht0.le, hinv_norm]
       have h1r_le : 1 - r ≤ 1 - r * ‖w‖ := by nlinarith
       have hstep : (1 - r) * ((r * ‖w‖)⁻¹ * ‖resolvent A ((r : ℂ) * w)⁻¹‖) ≤ K := by
@@ -145,7 +145,7 @@ private theorem norm_le_of_hilbert_param {H : Type*} [NormedAddCommGroup H]
   have hF_diff : ∀ w : ℂ, ‖w‖ ≤ 1 → DifferentiableAt ℂ F w := by
     intro w hw
     have hinv : DifferentiableAt ℂ (fun ζ : ℂ => Ring.inverse (1 - ζ • A)) ((r : ℂ) * w) :=
-      TruthMines.Core.differentiableAt_ringInverse_one_sub_smul A (hunit1 w hw)
+      TruthMines.Core.OperatorTheory.differentiableAt_ringInverse_one_sub_smul A (hunit1 w hw)
     have hmul : DifferentiableAt ℂ (fun z : ℂ => (r : ℂ) * z) w :=
       differentiableAt_id.const_mul (r : ℂ)
     exact (hinv.comp w hmul).const_smul (t : ℂ)
@@ -169,7 +169,7 @@ private theorem norm_le_of_hilbert_param {H : Type*} [NormedAddCommGroup H]
     rw [Metric.mem_closedBall, hG_zero, dist_zero_right]
     exact hG_norm w hw.le
   have hF_deriv : HasDerivAt F (((t * r : ℝ) : ℂ) • A) 0 := by
-    have h0 := TruthMines.Core.hasDerivAt_ringInverse_one_sub_smul_zero A
+    have h0 := TruthMines.Core.OperatorTheory.hasDerivAt_ringInverse_one_sub_smul_zero A
     have hr_deriv : HasDerivAt (fun z : ℂ => (r : ℂ) * z) (r : ℂ) 0 := by
       simpa using (hasDerivAt_id (0 : ℂ)).const_mul (r : ℂ)
     have hcomp : HasDerivAt (fun z : ℂ => Ring.inverse (1 - ((r : ℂ) * z) • A))
@@ -188,7 +188,7 @@ private theorem norm_le_of_hilbert_param {H : Type*} [NormedAddCommGroup H]
         ring
       rw [hc, sub_smul, one_smul]
     rw [hval]
-    refine TruthMines.Core.ringInverse_eq_of_mul_eq_one ?_ ?_
+    refine TruthMines.Core.OperatorTheory.ringInverse_eq_of_mul_eq_one ?_ ?_
     · rw [smul_mul_smul_comm, mul_inv_cancel₀ h1t2_ne, one_smul, mul_one]
     · rw [smul_mul_smul_comm, inv_mul_cancel₀ h1t2_ne, one_smul, mul_one]
   have hG_deriv : HasDerivAt G (((t * r / (1 - t ^ 2) : ℝ) : ℂ) • A) 0 := by

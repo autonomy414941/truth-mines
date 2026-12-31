@@ -15,7 +15,7 @@ and a finite identity checks it against symbolic cofactor expansion.
 
 @[expose] public section
 
-open Matrix Finset TruthMines.ArcMatrix
+open Matrix Finset TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

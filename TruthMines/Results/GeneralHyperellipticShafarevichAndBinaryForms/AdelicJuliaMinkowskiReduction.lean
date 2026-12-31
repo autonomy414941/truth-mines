@@ -52,6 +52,7 @@ open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
   Matrix
 open NumberField Polynomial MeasureTheory
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.HyperellipticEffectiveShafarevich

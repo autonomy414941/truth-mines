@@ -9,7 +9,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 variable {F : Type*} [Field F] {m b e : ℕ}
 

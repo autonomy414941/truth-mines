@@ -29,6 +29,7 @@ set_option autoImplicit false
 
 open scoped Matrix ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 namespace TruthMines.Results.AlmostHadamardAmplification
 

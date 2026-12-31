@@ -44,7 +44,7 @@ bounds in `TruthMines.Core` for reuse across Diophantine geometry and arithmetic
 
 set_option autoImplicit false
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory
 
 open scoped Classical Finset BigOperators Matrix nonZeroDivisors NumberField
 open NumberField IsDedekindDomain
@@ -1954,5 +1954,5 @@ theorem natAbs_discr_le_of_unramified_outside
     exact_mod_cast hnat_bound
   simpa [Nat.cast_mul, Nat.cast_pow, Nat.cast_prod] using hcast
 
-end TruthMines.Core
+end TruthMines.Core.NumberTheory
 

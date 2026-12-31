@@ -296,7 +296,7 @@ theorem norm_pow_le_sharpKreissBound_dim2
     have ha_le1 : ‖a‖ ≤ 1 :=
       norm_le_one_of_mem_spectrum_of_isKreissBounded hT_K (mem_spectrum_upperTriOp_left a b c)
     have hnorm_pow : ‖A ^ (k + 2)‖ = ‖upperTriOp a b c ^ (k + 2)‖ := by
-      rw [← hU, ← map_pow, TruthMines.Core.norm_conjIsometry]
+      rw [← hU, ← map_pow, TruthMines.Core.OperatorTheory.norm_conjIsometry]
     rw [hnorm_pow]
     refine le_of_mul_pow_le_for_Ioo (k + 2) (sharpKreissBound_pos hK1).le fun η hη0 hη1 => ?_
     have hη_K : IsKreissBounded ((η : ℂ) • upperTriOp a b c) K :=
@@ -480,7 +480,7 @@ private theorem norm_pow_apply_le_of_unit_hilbert_quadratic
   by_cases hw : w = 0
   · have heig : A e₁ = lam • e₁ := sub_eq_zero.mp hw
     have hlam_spec : lam ∈ spectrum ℂ A :=
-      TruthMines.Core.mem_spectrum_of_eigenvector A he₁_ne heig
+      TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector A he₁_ne heig
     have hlam_le : ‖lam‖ ≤ 1 := norm_le_one_of_mem_spectrum_of_isKreissBounded hA hlam_spec
     have hpow_e₁ : ∀ n : ℕ, (A ^ n) e₁ = lam ^ n • e₁ := by
       intro n
@@ -542,16 +542,16 @@ private theorem norm_pow_apply_le_of_unit_hilbert_quadratic
     let U : W ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
       orthonormalPairEquiv e₁ e₂ he₁_norm he₂_norm horth
     have : FiniteDimensional ℂ W := Module.Finite.equiv U.symm.toLinearEquiv
-    let AW : W →L[ℂ] W := TruthMines.Core.restrictInvariant A hW_inv
+    let AW : W →L[ℂ] W := TruthMines.Core.OperatorTheory.restrictInvariant A hW_inv
     have hAW_K : IsKreissBounded AW K := isKreissBounded_restrictInvariant hW_inv hA
-    have hU_K : IsKreissBounded (TruthMines.Core.conjIsometry U AW) K :=
+    have hU_K : IsKreissBounded (TruthMines.Core.OperatorTheory.conjIsometry U AW) K :=
       (isKreissBounded_conjIsometry U).mpr hAW_K
     have hpow_le : ‖AW ^ k‖ ≤ sharpKreissBound K := by
       have h1 := norm_pow_le_sharpKreissBound_dim2 hK1 hU_K k
-      rwa [← map_pow, TruthMines.Core.norm_conjIsometry] at h1
+      rwa [← map_pow, TruthMines.Core.OperatorTheory.norm_conjIsometry] at h1
     let e₁W : W := ⟨e₁, he₁W⟩
     have hact : (A ^ k) e₁ = ((AW ^ k) e₁W : H) :=
-      (TruthMines.Core.restrictInvariant_pow_apply A hW_inv k e₁W).symm
+      (TruthMines.Core.OperatorTheory.restrictInvariant_pow_apply A hW_inv k e₁W).symm
     calc ‖(A ^ k) e₁‖ = ‖((AW ^ k) e₁W : H)‖ := by rw [hact]
       _ = ‖(AW ^ k) e₁W‖ := rfl
       _ ≤ ‖AW ^ k‖ * ‖e₁W‖ := (AW ^ k).le_opNorm e₁W
@@ -736,7 +736,7 @@ theorem norm_pow_le_banach_quadratic
       · obtain ⟨v, hv⟩ := exists_ne (0 : E)
         have heig : A v = r • v := by rw [hAr]; simp
         have hr_le : ‖r‖ ≤ 1 := norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-          (TruthMines.Core.mem_spectrum_of_eigenvector A hv heig)
+          (TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector A hv heig)
         rw [hAr, smul_pow, one_pow, norm_smul, norm_pow]
         have h1 : ‖(1 : E →L[ℂ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
         have hpow : ‖r‖ ^ (k + 2) ≤ 1 := pow_le_one₀ (norm_nonneg r) hr_le

@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 
-namespace TruthMines.Core
+namespace TruthMines.Core.LinearAlgebra
 
 /-! ## Hilbert–Schmidt inner product and norm -/
 
@@ -1394,4 +1394,4 @@ theorem continuous_unitaryExpCurve_unitaryGroup {W B : Matrix ι ι ℂ}
 
 end UnitaryExp
 
-end TruthMines.Core
+end TruthMines.Core.LinearAlgebra

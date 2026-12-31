@@ -12,7 +12,7 @@ public import TruthMines.Results.ChowdhuryArcMatrixRankSeparation.Separation9
 
 @[expose] public section
 
-open Matrix Finset TruthMines.ArcMatrix
+open Matrix Finset TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

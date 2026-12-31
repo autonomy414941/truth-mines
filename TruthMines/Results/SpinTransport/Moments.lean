@@ -49,7 +49,7 @@ private lemma next_zero (a : Axis) (h : p+l+1 < n) (k : ℕ) :
       rw [Complex.zero_im]
       linarith
   change pair 1 (A*U) = _
-  simp [pair, TruthMines.Core.hsInner, hz]
+  simp [pair, TruthMines.Core.LinearAlgebra.hsInner, hz]
 
 private lemma term_eq (a : Axis) (h : p+l+1 < n) (k r : ℕ) :
     pair 1 (block n a p l ^ k * spin n a (p+l+1) ^ r) =
@@ -125,7 +125,7 @@ theorem block_moment (a : Axis) (h : p+l < n) (k : ℕ) {D : ℝ}
   apply le_of_sq_le_sq _ (by positivity)
   have he : pair (block n a p l ^ k) (block n a p l ^ k) =
       pair 1 (block n a p l ^ (2*k)) := by
-    simp [pair, TruthMines.Core.hsInner, conjTranspose_pow, block_adj, ← pow_add, two_mul]
+    simp [pair, TruthMines.Core.LinearAlgebra.hsInner, conjTranspose_pow, block_adj, ← pow_add, two_mul]
   rw [size_sq, he, ← pow_mul _ k 2, Nat.mul_comm k 2, pow_mul (D * Real.sqrt l),
     mul_pow, Real.sq_sqrt (by positivity),
     mul_comm (D^2)]

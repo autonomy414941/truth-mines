@@ -36,7 +36,7 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors ENNReal NNReal
 open NumberField MeasureTheory
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory
 
 /-! ## Section 1: Class-Number-Free Minkowski Fractional-Ideal Scaling -/
 
@@ -800,4 +800,4 @@ theorem exists_sIntegral_trace_approx {K : Type*} [Field K] [NumberField K]
     exact hq_arch w
 
 
-end TruthMines.Core
+end TruthMines.Core.NumberTheory

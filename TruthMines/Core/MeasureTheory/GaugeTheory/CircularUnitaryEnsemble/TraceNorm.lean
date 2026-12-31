@@ -25,6 +25,7 @@ noncomputable section
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset MeasureTheory
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.NumberTheory.Transcendence.TPower
 open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble

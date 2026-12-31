@@ -35,6 +35,8 @@ open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 /-! ## Positive-semidefinite square root and unitary polar decomposition -/
 
 section PolarDecomposition

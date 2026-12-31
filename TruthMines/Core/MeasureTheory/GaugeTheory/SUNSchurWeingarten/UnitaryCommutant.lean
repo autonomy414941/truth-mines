@@ -26,6 +26,8 @@ open Finset Matrix
 open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.LinearAlgebra
+
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
   TruthMines.Core.NumberTheory.Transcendence.TPower
 

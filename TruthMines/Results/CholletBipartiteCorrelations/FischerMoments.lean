@@ -747,7 +747,7 @@ theorem bipartiteBlock_permanent_and_log_bound {X : Matrix α β ℂ}
       have hnot_sub : ¬ S ⊆ T := fun hsub =>
         hST (Finset.eq_of_subset_of_card_le hsub (le_of_eq hcard.symm))
       obtain ⟨j₀, hj₀S, hj₀T⟩ := Finset.not_subset.mp hnot_sub
-      refine TruthMines.Core.permanent_eq_zero_of_row_zero _ ⟨j₀, hj₀S⟩ fun b => ?_
+      refine TruthMines.Core.LinearAlgebra.permanent_eq_zero_of_row_zero _ ⟨j₀, hj₀S⟩ fun b => ?_
       rw [Matrix.of_apply, hgram_ww]
       have hne : j₀ ≠ (eST b).1 := fun h => hj₀T (h ▸ (eST b).2)
       exact Matrix.one_apply_ne hne

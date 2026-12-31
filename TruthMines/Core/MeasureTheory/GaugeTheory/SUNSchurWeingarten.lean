@@ -62,7 +62,7 @@ noncomputable def centerPhase (N : ℕ) [NeZero N] (k : ZMod N) : SUN N :=
     rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
     refine ⟨?_, ?_⟩
     · have hnorm : star (ZMod.stdAddChar k) * ZMod.stdAddChar k = 1 := by
-        rw [TruthMines.Core.complex_star_mul_eq_norm_sq, ZMod.stdAddChar_apply,
+        rw [TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, ZMod.stdAddChar_apply,
           Circle.norm_coe]
         norm_num
       rw [star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
@@ -92,14 +92,14 @@ theorem centerPhase_inv (N : ℕ) [NeZero N] (k : ZMod N) :
 
 /-! ## Section 2: Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Fundamental Irreducibility -/
 
-/-- Trace of the orthonormal `N × N` Hermitian basis matrices `TruthMines.Core.hermitianBasis N`. -/
+/-- Trace of the orthonormal `N × N` Hermitian basis matrices `TruthMines.Core.LinearAlgebra.hermitianBasis N`. -/
 theorem trace_hermitianBasis (N : ℕ) (α : Fin N × Fin N) :
-    (TruthMines.Core.hermitianBasis N α).trace = if α.1 = α.2 then 1 else 0 := by
-  have h := TruthMines.Core.hsInner_hermitianBasis_eq N α (1 : Matrix (Fin N) (Fin N) ℂ)
-  have hhs : TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N α) 1 =
-      (TruthMines.Core.hermitianBasis N α).trace := by
-    unfold TruthMines.Core.hsInner
-    rw [(TruthMines.Core.hermitianBasis_isHermitian N α).eq, mul_one]
+    (TruthMines.Core.LinearAlgebra.hermitianBasis N α).trace = if α.1 = α.2 then 1 else 0 := by
+  have h := TruthMines.Core.LinearAlgebra.hsInner_hermitianBasis_eq N α (1 : Matrix (Fin N) (Fin N) ℂ)
+  have hhs : TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N α) 1 =
+      (TruthMines.Core.LinearAlgebra.hermitianBasis N α).trace := by
+    unfold TruthMines.Core.LinearAlgebra.hsInner
+    rw [(TruthMines.Core.LinearAlgebra.hermitianBasis_isHermitian N α).eq, mul_one]
   rw [hhs] at h
   rcases α with ⟨i, j⟩
   dsimp only at h ⊢
@@ -122,16 +122,16 @@ theorem trace_hermitianBasis (N : ℕ) (α : Fin N × Fin N) :
 /-- For every Hermitian matrix `B` with `Tr(B) = 0`, `exp(t i B)` has determinant `1`. -/
 theorem det_unitaryExp_eq_one_of_trace_eq_zero {N : ℕ}
     {B : Matrix (Fin N) (Fin N) ℂ} (hBH : B.IsHermitian) (hBtr : B.trace = 0) (t : ℝ) :
-    (TruthMines.Core.unitaryExp B t).det = 1 := by
+    (TruthMines.Core.LinearAlgebra.unitaryExp B t).det = 1 := by
   let U : Matrix (Fin N) (Fin N) ℂ := (hBH.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
   have hUUh : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hBH.eigenvectorUnitary.2
   let z : ℂ := (t : ℂ) * Complex.I
   have hsmul : t • (Complex.I • B) = z • B := by
     ext i j; simp [z, Complex.real_smul, mul_assoc]
-  unfold TruthMines.Core.unitaryExp
+  unfold TruthMines.Core.LinearAlgebra.unitaryExp
   have hsum : (∑ k : Fin N, (hBH.eigenvalues k : ℂ)) = B.trace := by
     simpa using hBH.trace_eq_sum_eigenvalues.symm
-  rw [hsmul, TruthMines.Core.exp_smul_isHermitian_eq_conj_diagonal hBH z,
+  rw [hsmul, TruthMines.Core.LinearAlgebra.exp_smul_isHermitian_eq_conj_diagonal hBH z,
     Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh,
     Matrix.det_one, one_mul, Matrix.det_diagonal, ← Complex.exp_sum, ← Finset.mul_sum,
     hsum, hBtr, mul_zero, Complex.exp_zero]
@@ -139,8 +139,8 @@ theorem det_unitaryExp_eq_one_of_trace_eq_zero {N : ℕ}
 /-- `exp(t i B)` as an element of `SU(N)` for traceless Hermitian `B`. -/
 noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
     (hBH : B.IsHermitian) (hBtr : B.trace = 0) (t : ℝ) : SUN N :=
-  ⟨TruthMines.Core.unitaryExp B t, Matrix.mem_specialUnitaryGroup_iff.mpr
-    ⟨TruthMines.Core.unitaryExp_mem_unitaryGroup hBH t,
+  ⟨TruthMines.Core.LinearAlgebra.unitaryExp B t, Matrix.mem_specialUnitaryGroup_iff.mpr
+    ⟨TruthMines.Core.LinearAlgebra.unitaryExp_mem_unitaryGroup hBH t,
       det_unitaryExp_eq_one_of_trace_eq_zero hBH hBtr t⟩⟩
 
 private def sunPhasePair {N : ℕ} (a b : Fin N) (hab : a ≠ b) : SUN N :=
@@ -463,8 +463,8 @@ theorem integral_sunHaar_trace_mul_conj_trace_eq
     rw [hk_sum]
     simp
   simp_rw [h1]
-  rw [Matrix.trace_mul_comm A Bᴴ, show (Bᴴ * A).trace = TruthMines.Core.hsInner B A from rfl,
-    TruthMines.Core.hsInner_eq_sum, Finset.sum_comm, Finset.mul_sum]
+  rw [Matrix.trace_mul_comm A Bᴴ, show (Bᴴ * A).trace = TruthMines.Core.LinearAlgebra.hsInner B A from rfl,
+    TruthMines.Core.LinearAlgebra.hsInner_eq_sum, Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => by ring
@@ -575,20 +575,20 @@ theorem integral_sunHaar_normSq_trace_mul_eq
   rw [integral_sunHaar_trace_mul_conj_trace_eq N J J]
   have hsum_real : (J * Jᴴ).trace =
       (((∑ a : Fin N, ∑ b : Fin N, Complex.normSq (J a b)) : ℝ) : ℂ) := by
-    rw [Matrix.trace_mul_comm, show (Jᴴ * J).trace = TruthMines.Core.hsInner J J from rfl,
-      TruthMines.Core.hsInner_self_eq_hsNormSq]
-    unfold TruthMines.Core.hsNormSq
+    rw [Matrix.trace_mul_comm, show (Jᴴ * J).trace = TruthMines.Core.LinearAlgebra.hsInner J J from rfl,
+      TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq]
+    unfold TruthMines.Core.LinearAlgebra.hsNormSq
     simp_rw [Complex.normSq_eq_norm_sq]
   rw [hsum_real]
   have hdiv_real : ((1 : ℂ) / (N : ℂ)) = (((1 / (N : ℝ)) : ℝ) : ℂ) := by push_cast; rfl
   rw [hdiv_real, ← Complex.ofReal_mul, Complex.ofReal_re]
 
-/-- Frobenius / Hilbert–Schmidt norm specialization of `TruthMines.Core.hsNormSq_unitary` to `SUN N`:
+/-- Frobenius / Hilbert–Schmidt norm specialization of `TruthMines.Core.LinearAlgebra.hsNormSq_unitary` to `SUN N`:
 `∑ a : Fin N, ∑ b : Fin N, Complex.normSq (M.1 a b) = N`. -/
 theorem sum_normSq_sun_eq (N : ℕ) (M : SUN N) :
     (∑ a : Fin N, ∑ b : Fin N, Complex.normSq (M.1 a b)) = (N : ℝ) := by
-  have hhs := TruthMines.Core.hsNormSq_unitary ((Matrix.mem_specialUnitaryGroup_iff.mp M.2).1)
-  unfold TruthMines.Core.hsNormSq at hhs
+  have hhs := TruthMines.Core.LinearAlgebra.hsNormSq_unitary ((Matrix.mem_specialUnitaryGroup_iff.mp M.2).1)
+  unfold TruthMines.Core.LinearAlgebra.hsNormSq at hhs
   simp_rw [Complex.normSq_eq_norm_sq]
   simpa [Fintype.card_fin] using hhs
 

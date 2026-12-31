@@ -12,7 +12,7 @@ together with `ℕ`-remainder (`modPowNat_eq`) and `ZMod m` (`modPowNat_cast_zmo
 
 @[expose] public section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory
 
 /-- Fast structurally recursive `O(log e)` binary modular exponentiation `u ^ e % m` bounded by
 `fuel` bits, short-circuiting as soon as `e = 0`. -/
@@ -49,4 +49,4 @@ theorem modPowNat_cast_zmod (m u fuel e : ℕ) (h : e < 2 ^ fuel) :
     (modPowNat m u fuel e : ZMod m) = (u : ZMod m) ^ e := by
   rw [modPowNat_eq m u fuel e h, ZMod.natCast_mod, Nat.cast_pow]
 
-end TruthMines.Core
+end TruthMines.Core.NumberTheory

@@ -48,7 +48,7 @@ open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Section 1: `S`-Independent Fixed Kummer Extension for `N`-Divisible Valuations -/
 
-export TruthMines.Core (ordPlace finitePlace_eq_absNorm_zpow_neg_ordPlace
+export TruthMines.Core.NumberTheory (ordPlace finitePlace_eq_absNorm_zpow_neg_ordPlace
   ordPlace_eq_zero_of_notMem_sUnitSupport ordPlace_mul ordPlace_div ordPlace_pow)
 
 /-- Predicate asserting that `γ ≠ 0` and all finite-place valuations of `γ` outside `S_bad` are

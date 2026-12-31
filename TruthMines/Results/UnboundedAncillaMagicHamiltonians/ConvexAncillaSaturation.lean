@@ -33,6 +33,7 @@ namespace TruthMines.Results.UnboundedAncillaMagicHamiltonians
 open Matrix
 open scoped BigOperators ComplexOrder
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 
 private theorem zmod2_card_eq_two_pow_finrank {V : Type}

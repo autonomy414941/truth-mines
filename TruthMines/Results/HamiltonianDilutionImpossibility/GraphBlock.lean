@@ -273,7 +273,7 @@ theorem gap_and_quasiGroundspace_of_operator_lower_bound {B : Type*} [Fintype B]
     have hvg : star v ⬝ᵥ g = star (star g ⬝ᵥ v) := by
       simp [dotProduct, mul_comm]
     rw [hv, Complex.ofReal_re, hvg, mul_comm (star g ⬝ᵥ v),
-      TruthMines.Core.complex_star_mul_eq_norm_sq, Complex.ofReal_re]
+      TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, Complex.ofReal_re]
   have hLowerAll : ∀ v : B → ℂ,
       γ₀ * (Kitaev.vectorNormSq v - ‖star g ⬝ᵥ v‖ ^ 2) ≤
         Kitaev.energy H v - Λ₀ * Kitaev.vectorNormSq v := by
@@ -461,7 +461,7 @@ theorem gap_and_quasiGroundspace_of_operator_lower_bound {B : Type*} [Fintype B]
           have huu : star u₀ ⬝ᵥ u₀ = 1 := by
             simpa only [Kitaev.overlap, hu₀_norm, Complex.ofReal_one] using Kitaev.overlap_self u₀
           have hcc : star c₀_ov * c₀_ov = 1 := by
-            rw [TruthMines.Core.complex_star_mul_eq_norm_sq, hgu₀_sq, Complex.ofReal_one]
+            rw [TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, hgu₀_sq, Complex.ofReal_one]
           have hcc' : c₀_ov * star c₀_ov = 1 := by rw [mul_comm, hcc]
           rw [hexp, hrev, huu, hgC, mul_one]
           change (1 : ℂ) - c₀_ov * star c₀_ov - star c₀_ov * c₀_ov + star c₀_ov * c₀_ov = 0
@@ -552,7 +552,7 @@ theorem gap_and_quasiGroundspace_of_operator_lower_bound {B : Type*} [Fintype B]
           refine Finset.sum_congr rfl fun x _ => by ring
         rw [hpull, hnorm_j, mul_one]
         have hcc : star (c j) * c j = ((‖c j‖ ^ 2 : ℝ) : ℂ) :=
-          TruthMines.Core.complex_star_mul_eq_norm_sq (c j)
+          TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (c j)
         calc star (c j) * (c j * ((if j = i₀ then (0 : ℝ) else hH.eigenvalues j - (Λ₀ + γ)) : ℂ))
             = ((if j = i₀ then (0 : ℝ) else hH.eigenvalues j - (Λ₀ + γ)) : ℂ) *
                 (star (c j) * c j) := by ring
@@ -1244,7 +1244,7 @@ lemma graphBlock_perp_energy_lower {K : ℕ} (E : Finset (Finset (Fin K))) (hE :
             (graphDiagVal E x : ℂ) * ((‖v x‖ ^ 2 : ℝ) : ℂ) := by
           calc star (v x) * ((graphDiagVal E x : ℂ) * v x)
               = (graphDiagVal E x : ℂ) * (star (v x) * v x) := by ring
-            _ = _ := by rw [TruthMines.Core.complex_star_mul_eq_norm_sq]
+            _ = _ := by rw [TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq]
         rw [hvv, ← Complex.ofReal_mul, Complex.ofReal_re]
       · refine Finset.sum_congr rfl fun e _ => ?_
         dsimp [c]; push_cast; rfl
@@ -2133,7 +2133,7 @@ theorem graphBlockGroundVec_spec {K : ℕ} (E : Finset (Finset (Fin K))) (hE : I
     rw [Matrix.mulVec_smul, hu₀_eig]
     funext x; simp [Pi.smul_apply, mul_left_comm]
   have hg_ph_vac : g_ph (vacWord K) = (‖u₀ (vacWord K)‖ : ℂ) := by
-    have hst := TruthMines.Core.complex_star_mul_eq_norm_sq (u₀ (vacWord K))
+    have hst := TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (u₀ (vacWord K))
     have hnz : (‖u₀ (vacWord K)‖ : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hu₀_vac_ne)
     change (star (u₀ (vacWord K)) / (‖u₀ (vacWord K)‖ : ℂ)) * u₀ (vacWord K) = _
@@ -2230,7 +2230,7 @@ theorem graphBlockGroundVec_spec {K : ℕ} (E : Finset (Finset (Fin K))) (hE : I
     simp only [g_ph, Matrix.vecMulVec_apply, Pi.star_apply, Pi.smul_apply, smul_eq_mul, star_mul]
     calc _ = (star ph * ph) * (u₀ x * star (u₀ y)) := by ring
       _ = u₀ x * star (u₀ y) := by
-          rw [TruthMines.Core.complex_star_mul_eq_norm_sq, hph_norm, one_pow,
+          rw [TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, hph_norm, one_pow,
             Complex.ofReal_one, one_mul]
   have hGapOp : ((H - (Λ₀ : ℂ) • (1 : UniformOp 2 K)) -
       (γBlock : ℂ) • ((1 : UniformOp 2 K) - Matrix.vecMulVec g (star g))).PosSemidef := by
@@ -2340,7 +2340,7 @@ theorem graphBlockGroundVec_spec {K : ℕ} (E : Finset (Finset (Fin K))) (hE : I
                   Finset.mul_sum]
                 refine Finset.sum_congr rfl fun x _ => by ring
               rw [hpull, hnorm_j, mul_one]
-              have hcc := TruthMines.Core.complex_star_mul_eq_norm_sq (c j)
+              have hcc := TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (c j)
               calc _ = ((if j = i₀ then (0 : ℝ) else hH.eigenvalues j - Λ₀ - γBlock) : ℂ) *
                     (star (c j) * c j) := by ring
                 _ = _ := by rw [hcc]

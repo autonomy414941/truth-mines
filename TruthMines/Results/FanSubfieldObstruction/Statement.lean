@@ -241,17 +241,17 @@ def Claim.glynnTenArcLiftKernelExclusionGF81 : Prop :=
 11-arc lifts in the `GF(9)`-subfield projection family over the 10-point `GF(9)`-rational
 normal quartic in `PG(5, 81)` (one point above Fan's unconditional 10-point rank range at
 `p = 3, k = 6, e = 2`, `arXiv:2610.03740v2` §4.4): a nontrivial left-kernel vector of
-`TruthMines.ArcMatrix.chowdhury` at lift `e = 2` exists if and only if the 11-arc belongs to
+`TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury` at lift `e = 2` exists if and only if the 11-arc belongs to
 one of the `72` reciprocal classes, and if and only if all 11 points lie on a degree-five
 normal rational curve in `PG(5, 81)`. -/
 def Claim.rationalNormalQuarticLiftRigidityGF81 : Prop :=
   NrcSecant.FullNormalHeightRigidity.Statement ∧
   NrcSecant.FullNormalH4.Statement ∧
   (∀ (φ : F9 →+* GaloisField 3 4) (h : Fin 10 → GaloisField 3 4),
-    TruthMines.ArcMatrix.IsArc (Matrix.of (NrcSecant.normalLift φ h)) →
-      ((∃ y : TruthMines.ArcMatrix.Row 11 5 → GaloisField 3 4,
-          (∃ C : TruthMines.ArcMatrix.Row 11 5, y C ≠ 0) ∧
-          (TruthMines.ArcMatrix.chowdhury (Matrix.of (NrcSecant.normalLift φ h)) 2)ᵀ.mulVec y = 0) ↔
+    TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of (NrcSecant.normalLift φ h)) →
+      ((∃ y : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 11 5 → GaloisField 3 4,
+          (∃ C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 11 5, y C ≠ 0) ∧
+          (TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of (NrcSecant.normalLift φ h)) 2)ᵀ.mulVec y = 0) ↔
         LiesOnNRC (NrcSecant.normalLift φ h)))
 
 end TruthMines.Results.FanSubfieldObstruction

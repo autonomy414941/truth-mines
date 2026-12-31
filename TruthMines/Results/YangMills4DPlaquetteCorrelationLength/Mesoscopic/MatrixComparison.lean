@@ -22,6 +22,7 @@ open MeasureTheory Filter
 open scoped Topology
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 variable {N D : ℕ} {ι Ω : Type} [Fintype ι] [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]

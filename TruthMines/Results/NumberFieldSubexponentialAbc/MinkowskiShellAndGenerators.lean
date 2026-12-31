@@ -49,7 +49,7 @@ open scoped Classical Finset BigOperators NumberField
 
 /-! ## Section 1: Canonical Number-Field `abc` Invariants, Involution, and Prime-Ideal Count -/
 
-export TruthMines.Core (absoluteLogHeight finrank_rat_pos finrank_rat_cast_pos
+export TruthMines.Core.NumberTheory (absoluteLogHeight finrank_rat_pos finrank_rat_cast_pos
   absoluteLogHeight_nonneg logHeight₁_eq_finrank_mul_absoluteLogHeight)
 
 /-- Equivalence between `HeightOneSpectrum.valuation K x = 1` and `(FinitePlace.mk v) x = 1`

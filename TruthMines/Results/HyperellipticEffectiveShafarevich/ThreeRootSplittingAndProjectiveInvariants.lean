@@ -22,7 +22,7 @@ general-genus Effective Hyperelliptic Shafarevich theorem:
    outside `S_rad` (`S ⊆ S_rad`), every triple of distinct roots `α₁, α₂, α₃` in a splitting field
    `G` generates an intermediate number field `L = K(α₁, α₂, α₃) ⊆ G` of relative degree
    `1 ≤ [L : K] ≤ m_n := n(n - 1)(n - 2)` that is unramified outside `S` at all primes of `𝓞 L`
-   with `heightOneCharPrime 𝔓 > [L : K]`. Combining `TruthMines.Core.natAbs_discr_le_of_unramified_outside`
+   with `heightOneCharPrime 𝔓 > [L : K]`. Combining `TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside`
    with `linear_discriminant_uniform_abc_eps_subexponential (m_n * d_max)` bounds every 3-root
    ratio `h_G((α₁ - α₃) / (α₂ - α₃))` polynomially by
    `C₁(n, d_max, ε) * |discr K|^{m_n + ε} * N_S^{m_n - 1 + ε/2} * exp((ε/2) * [K : ℚ] * r_K(S_rad \ S))`.
@@ -45,6 +45,7 @@ open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
@@ -1145,7 +1146,7 @@ theorem three_root_ratio_height_le_of_local_models
   have hunram :
       ∀ 𝔓 : IsDedekindDomain.HeightOneSpectrum (𝓞 L),
         𝔓.asIdeal ∣ differentIdeal (𝓞 K) (𝓞 L) →
-        Module.finrank K L < TruthMines.Core.heightOneCharPrime 𝔓 →
+        Module.finrank K L < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 →
         ∃ v_sp ∈ S_spec,
           v_sp.asIdeal = Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal := by
     intro 𝔓 hdvd hlt_p
@@ -1170,8 +1171,8 @@ theorem three_root_ratio_height_le_of_local_models
       rw [hderiv1, map_one] at h1_mem
       exact 𝔓.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr ((Ideal.dvd_iff_le.mp hdvd) h1_mem))
     · have hm_ge2 : 2 ≤ Module.finrank K L := by omega
-      have hp_gt2 : 2 < TruthMines.Core.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
-      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.heightOneCharPrime_spec 𝔓
+      have hp_gt2 : 2 < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
+      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.NumberTheory.heightOneCharPrime_spec 𝔓
       let v_sp : IsDedekindDomain.HeightOneSpectrum (𝓞 K) :=
         ⟨Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
           Ideal.comap_isPrime (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
@@ -1185,11 +1186,11 @@ theorem three_root_ratio_height_le_of_local_models
       by_contra hv_notS
       have h2_notMem : (2 : 𝓞 K) ∉ v_sp.asIdeal := by
         intro h2_in
-        have hp_in : ((TruthMines.Core.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
+        have hp_in : ((TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
           change algebraMap (𝓞 K) (𝓞 L) _ ∈ 𝔓.asIdeal
           simpa using hp_mem_𝔓
-        have hq2 := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
-        have hqp := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
+        have hq2 := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
+        have hqp := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
         omega
       have hv2 : v (2 : K) = 1 := by
         have hcoe : (2 : K) = algebraMap (𝓞 K) K (2 : 𝓞 K) := by norm_cast
@@ -1665,7 +1666,7 @@ theorem three_root_ratio_height_le_of_local_models
         𝔓.isPrime.mem_of_pow_mem 3 hD3_in_𝔓
       exact hD_notMem hD_in_𝔓
   -- 5. Apply Serre's `natAbs_discr_le_of_unramified_outside` to `L / K`
-  have hserre := TruthMines.Core.natAbs_discr_le_of_unramified_outside S_spec hunram
+  have hserre := TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside S_spec hunram
   have hdiscrL_le :
       |(NumberField.discr L : ℝ)| ≤
         (m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2) *

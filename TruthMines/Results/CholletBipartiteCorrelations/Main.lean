@@ -535,7 +535,7 @@ theorem correlation_permanent_im_and_ge_one {C : Matrix ι ι ℂ} (hC : C.PosSe
     C.permanent.im = 0 ∧ 1 ≤ C.permanent.re := by
   obtain ⟨α, β, _, _, _, _, e, X, hsub, hB⟩ := exists_bipartiteBlock_reindex hC hdiag hbip
   have hP : C.permanent = (bipartiteBlock X).permanent := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e C, hsub]
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e C, hsub]
   rw [hP]
   exact ⟨bipartiteBlock_permanent_im hB, one_le_bipartiteBlock_permanent_re hB⟩
 
@@ -549,9 +549,9 @@ theorem correlation_log_gap {C : Matrix ι ι ℂ} (hC : C.PosSemidef)
   classical
   obtain ⟨α, β, _, _, _, _, e, X, hsub, hB⟩ := exists_bipartiteBlock_reindex hC hdiag hbip
   have hP : C.permanent = (bipartiteBlock X).permanent := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e C, hsub]
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e C, hsub]
   have hQ : (C ⊙ C.map star).permanent = (bipartiteBlock X ⊙ (bipartiteBlock X).map star).permanent := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
       hsub]
   rw [hP, hQ, sum_edgeFinset_eq_block_sum hC.isHermitian e X hsub]
   exact bipartiteBlock_log_gap hB
@@ -562,9 +562,9 @@ theorem correlation_hadamard_star_permanent_le {C : Matrix ι ι ℂ} (hC : C.Po
     (C ⊙ C.map star).permanent ≤ C.permanent := by
   obtain ⟨α, β, _, _, _, _, e, X, hsub, hB⟩ := exists_bipartiteBlock_reindex hC hdiag hbip
   have hP : C.permanent = (bipartiteBlock X).permanent := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e C, hsub]
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e C, hsub]
   have hQ : (C ⊙ C.map star).permanent = (bipartiteBlock X ⊙ (bipartiteBlock X).map star).permanent := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
       hsub]
   rw [hP, hQ]
   exact bipartiteBlock_hadamard_star_permanent_le hB
@@ -576,10 +576,10 @@ theorem correlation_eq_iff_isDirectSum {C : Matrix ι ι ℂ} (hC : C.PosSemidef
   · intro heq
     obtain ⟨α, β, _, _, _, _, e, X, hsub, hB⟩ := exists_bipartiteBlock_reindex hC hdiag hbip
     have hP : C.permanent = (bipartiteBlock X).permanent := by
-      rw [← TruthMines.Core.permanent_submatrix_equiv e C, hsub]
+      rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e C, hsub]
     have hQ : (C ⊙ C.map star).permanent =
         (bipartiteBlock X ⊙ (bipartiteBlock X).map star).permanent := by
-      rw [← TruthMines.Core.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
+      rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
         hsub]
     rw [hP, hQ] at heq
     obtain ⟨k, ℓ, ω, e', hω, hsub'⟩ := bipartiteBlock_isDirectSum_of_eq hB heq
@@ -730,7 +730,7 @@ theorem chollet_self_conjugate_permanent_ineq_proof {A : Matrix ι ι ℂ} (hA :
     (A ⊙ A.map star).permanent ≤ A.permanent * (A.map star).permanent := by
   obtain ⟨hA_im, hA_nonneg, hdiag_le⟩ := permanent_im_and_prod_diag_le hA hbip
   have hstar_eq : (A.map star).permanent = A.permanent := by
-    rw [TruthMines.Core.permanent_map_star]
+    rw [TruthMines.Core.LinearAlgebra.permanent_map_star]
     apply Complex.ext
     · simp
     · simp [hA_im]

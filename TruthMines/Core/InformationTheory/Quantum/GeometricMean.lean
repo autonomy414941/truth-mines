@@ -31,6 +31,8 @@ open scoped BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator Kronecker Co
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 section KuboAndoGeometricMean
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]

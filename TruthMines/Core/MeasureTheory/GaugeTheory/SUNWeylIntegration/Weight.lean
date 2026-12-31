@@ -19,6 +19,8 @@ open scoped BigOperators Matrix
 open Matrix Finset MeasureTheory
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 variable {N : ℕ}
 
 /-- The Vandermonde determinant of the actual torus coordinates. -/
