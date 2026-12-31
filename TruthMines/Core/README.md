@@ -33,12 +33,17 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Quasi-coherent modules, descent & vector bundles**: [AffineOpenRestriction](AlgebraicGeometry/AffineOpenRestriction.lean), [AffineQuasicoherentComparison](AlgebraicGeometry/AffineQuasicoherentComparison.lean), [AffineQuasicoherentDescent](AlgebraicGeometry/AffineQuasicoherentDescent.lean) (faithfully flat descent on affine schemes), [SchemeModuleKernelSections](AlgebraicGeometry/SchemeModuleKernelSections.lean), [VectorBundle/](AlgebraicGeometry/VectorBundle) (symmetric algebras on affine frame charts)
 * **Regularity & normalization**: [SmoothRegular](AlgebraicGeometry/SmoothRegular.lean) (regularity is preserved by smooth algebras over regular rings, and stalks of schemes smooth over a field are regular local rings), [FiniteNormalization](AlgebraicGeometry/FiniteNormalization.lean) (finite normalization of integral schemes locally of finite type over a field)
 
+### AlgebraicTopology
+
+* [CoveringClassification/](AlgebraicTopology/CoveringClassification/README.md) — covering-space Galois classification, deck transformation group isomorphism `deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`, semilocally simply connected spaces, and universe-polymorphic subgroup/universal covers (Hatcher §1.3)
+
 ### Analysis
 
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * [ODE/](Analysis/ODE/README.md) — continuous linear Volterra transport, Banach-space resolvents, and ODE flows
+* [SmoothDivision/](Analysis/SmoothDivision/README.md) — Hadamard smooth division (1D, iterated, multivariate), Émile Borel's theorem, half-line smooth extension, and Whitney's smooth even/odd function theorems
 * **Parametric integrals, complex & harmonic analysis**: [ParametricIntervalIntegral](Analysis/ParametricIntervalIntegral.lean) (smooth local parameter dependence of fixed real interval integrals), [ContourShift](Analysis/ContourShift.lean) (holomorphic line shifts with vanishing vertical ends), [LaplaceAnalytic](Analysis/LaplaceAnalytic.lean) (joint complex analyticity of Laplace integrals), [Meromorphic/](Analysis/Meromorphic) (`HermitianReflection`, `SimplePoleCriterion`), [GaussianIntegral](Analysis/GaussianIntegral.lean) (real shifted Gaussian integrability), [FourierWeights](Analysis/FourierWeights.lean) (summable integer Fourier weights), [UltrametricCompactSupport](Analysis/UltrametricCompactSupport.lean) *(Apache-2.0)* (locally constant compactly supported functions)
 * **Special functions & radial kernels**: [BesselKernels](Analysis/BesselKernels.lean) ($J_n, \Omega_4$), [BesselEnvelopes](Analysis/BesselEnvelopes.lean) (WKB / Pohlke decay), [ModifiedBessel](Analysis/ModifiedBessel.lean), [HarmonicTensors](Analysis/HarmonicTensors.lean) (Gegenbauer PSD features), [BetaIntegral](Analysis/BetaIntegral.lean), [RadialDecay](Analysis/RadialDecay.lean), [CompactTests](Analysis/CompactTests.lean) (directional IBP)
 * [FiniteDimensionalIsometry/](Analysis/FiniteDimensionalIsometry/README.md) — dimension-controlled invariant forms, Euclidean models, isometry averaging, and rank bounds
@@ -82,6 +87,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Consensus & wait-free protocols**: [LinearizableObjects](Distributed/LinearizableObjects.lean) (`DLSA`), [SharedMemory](Distributed/SharedMemory.lean), [WaitFreeSystems](Distributed/WaitFreeSystems.lean) (Kőnig depth bounds, split configs)
 
+### Dynamics
+
+* [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
+
 ### FieldTheory
 
 * [C1/](FieldTheory/C1/README.md) — $C_1$ fields, Tsen's theorem, and vanishing of the Brauer group
@@ -106,6 +115,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GroupTheory
 
+* [SL3Kazhdan/](GroupTheory/SL3Kazhdan/README.md) — pure-kernel Kazhdan Property (T) sum-of-squares identity in $\mathbb{R}[\mathrm{SL}_3(\mathbb{Z})]$ and uniform two-sided spectral gap / lazy-walk expander mixing on $\mathrm{SL}_3(\mathbb{F}_p)$
 * **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [CyclicPrimaryParts](GroupTheory/CyclicPrimaryParts.lean), [FiniteAbelianTwoPrimary](GroupTheory/FiniteAbelianTwoPrimary.lean), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean), [NaturalMultiples](GroupTheory/NaturalMultiples.lean) (images and quotients of natural multiplication)
 * **Transfers & topological splittings**: [AugmentationTransfer](GroupTheory/AugmentationTransfer.lean), [AugmentationTransferArithmetic](GroupTheory/AugmentationTransferArithmetic.lean) (augmentation-matched cyclic transfers for integer circulant determinants), [SplitKernelCoordinates](GroupTheory/SplitKernelCoordinates.lean) (topological split kernel coordinates)
 
@@ -194,4 +204,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicTopology`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`Computability`, `Condensed`, `Logic`, `ModelTheory`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
