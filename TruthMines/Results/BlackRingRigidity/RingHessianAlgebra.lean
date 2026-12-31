@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.ErgoregionPolynomial
-public import TruthMines.Results.BlackRingRigidity.CanonicalRingJets
+public import TruthMines.Results.BlackRingRigidity.RingFactoredCoefficients
+public import TruthMines.Results.BlackRingRigidity.RingConnectionTable
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
@@ -28,17 +29,15 @@ def dRingRing (ν ξ η : ℝ) :=
     (Gprime ν η*F ν η/(ξ-η)^2+2*G ν η*F ν η/(ξ-η)^3-
       G ν η*lam ν/(ξ-η)^2)/(F ν η)^2
 
-theorem dTimeTime_expr {ν : ℝ} {x : E} (hF : F ν (x 1)≠0) :
+theorem dTimeTime_expr {ν : ℝ} (x : E) :
     (deriv 2 (exprA ν)).value x=dTimeTime ν (x 1) := by
-  simp [exprA,exprF,RationalExpr.deriv,RationalExpr.value,dTimeTime,e,Pi.single_apply,F,lam]
-  field_simp [hF]
-  ring
+  simp [exprA,exprF,dTimeTime,e,Pi.single_apply,F,div_eq_mul_inv]
+  <;> ring
 
-theorem dTimeRing_expr {ν : ℝ} {x : E} (hF : F ν (x 1)≠0) :
+theorem dTimeRing_expr {ν : ℝ} (x : E) :
     (deriv 2 (exprB ν)).value x=dTimeRing ν (x 1) := by
-  simp [exprB,exprF,RationalExpr.deriv,RationalExpr.value,dTimeRing,e,Pi.single_apply,F,lam]
-  field_simp [hF]
-  ring
+  simp [exprB,exprF,dTimeRing,e,Pi.single_apply,F,div_eq_mul_inv]
+  <;> ring
 
 theorem null_time_block {ν ξ η : ℝ} (hFξ : F ν ξ≠0) (hFη : F ν η≠0)
     (hd : ξ-η≠0) (U : ℝ) :
@@ -129,7 +128,12 @@ theorem horizon_divided_scalar {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) (T : ℝ) :
     have he := congrArg (ν*·) h
     field_simp [hν.ne'] at he
     linarith
-  field_simp [hν.ne',h1,hp,h2,show 1+ν^2≠0 by positivity]
-  ring
+  have hpoly : 1-ν*2+ν^2≠0 := by
+    rw [show 1-ν*2+ν^2=(1-ν)^2 by ring]
+    exact pow_ne_zero 2 h1
+  field_simp [hν.ne',h1,hp,h2,hpoly,show 1+ν^2≠0 by positivity]
+  try ring
+  all_goals field_simp [hpoly]
+  all_goals ring
 
 end TruthMines.Results.BlackRingRigidity.RingModel
