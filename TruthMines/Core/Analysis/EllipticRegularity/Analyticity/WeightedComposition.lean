@@ -52,7 +52,7 @@ theorem weightedJet_comp {ρ:E→ℝ} {f:F→G} {g:E→F}
       iteratedFDeriv ℝ c.length f (g x) (fun j => weightedJet ρ g (c.partSize j) (v∘c.emb j) x) := by
   unfold weightedJet
   rw [iteratedFDeriv_comp (hf x) hg.contDiffAt (by simp : (n:ℕ∞ω)≤∞)]
-  simp only [FormalMultilinearSeries.taylorComp,ContinuousMultilinearMap.sum_apply,
+  simp only [FormalMultilinearSeries.taylorComp,_root_.sum_apply,
     FormalMultilinearSeries.compAlongOrderedFinpartition_apply,OrderedFinpartition.applyOrderedFinpartition_apply,
     ftaylorSeries,Finset.smul_sum]
   apply Finset.sum_congr rfl
