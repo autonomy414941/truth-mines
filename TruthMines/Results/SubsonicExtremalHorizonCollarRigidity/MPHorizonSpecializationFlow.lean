@@ -21,6 +21,7 @@ def mpPairCLM (θ φ : ℝ) : E4→L[ℝ] E4 :=
 
 lemma mpPairCLM_apply (θ φ : ℝ) (q : E4) : mpPairCLM θ φ q=mpPairRot θ φ q := by
   simp [mpPairCLM,mpRotateCLM_apply,refEmbedCLM_apply,proj4CLM,mpPairRot]
+  rfl
 
 lemma mpPairRot_embed (θ φ : ℝ) (q : E4) :
     embed4 0 (mpPairRot θ φ q)=mpRotVec θ φ (embed4 0 q) := by
@@ -40,7 +41,7 @@ lemma mpPairRot_dot (θ φ : ℝ) (u w : E4) :
     dot4 (mpPairRot θ φ u) (mpPairRot θ φ w)=dot4 u w := by
   have h := mpCov_rot θ φ (embed4 0 u) (embed4 0 w)
   rw [← mpPairRot_embed,← mpPairRot_embed] at h
-  simpa [mpCov,dot4,Fin.sum_univ_four,Fin.sum_univ_five,embed4] using h
+  simpa [mpCov,dot4,Fin.sum_univ_four,Fin.sum_univ_five,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4] using h
 
 lemma mpPairRot_sectionForm (a b θ φ : ℝ) (q u w : E4) :
     sectionForm (referenceMP a b) (mpPairRot θ φ q) (mpPairRot θ φ u) (mpPairRot θ φ w)=
@@ -58,14 +59,14 @@ lemma mpCalGamma_invariant (a b θ φ : ℝ) (q : E4) :
 lemma mpCalK_equivariant (a b θ φ : ℝ) (q : E4) :
     mpPairRot θ φ (mpCalK a b q)=mpCalK a b (mpPairRot θ φ q) := by
   ext i
-  fin_cases i <;> simp [mpPairRot,mpCalK,mpJ1,mpJ2,mpRotVec,proj4,embed4] <;> ring
+  fin_cases i <;> simp [mpPairRot,mpCalK,mpJ1,mpJ2,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4] <;> ring
 
 def mpKFlow (a b : ℝ) (t : ℝ) (q : E4) : E4 :=
   mpPairRot (mpAngle1 a b*t) (mpAngle2 a b*t) q
 
 lemma mpKFlow_zero (a b : ℝ) (q : E4) : mpKFlow a b 0 q=q := by
   ext i
-  fin_cases i <;> simp [mpKFlow,mpPairRot,mpRotVec,proj4,embed4]
+  fin_cases i <;> simp [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4]
 
 lemma mpKFlow_deriv (a b : ℝ) (q : E4) :
     HasDerivAt (fun t : ℝ=>mpKFlow a b t q) (mpCalK a b q) 0 := by
@@ -80,13 +81,13 @@ lemma mpKFlow_deriv (a b : ℝ) (q : E4) :
   apply hasDerivAt_pi.2
   intro i
   fin_cases i
-  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
+  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
       (h1c.mul_const (q 0)).fun_sub (h1s.mul_const (q 1))
-  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
+  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
       (h1s.mul_const (q 0)).fun_add (h1c.mul_const (q 1))
-  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
+  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
       (h2c.mul_const (q 2)).fun_sub (h2s.mul_const (q 3))
-  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
+  · simpa [mpKFlow,mpPairRot,mpRotVec,proj4,embed4,mpEmbed1,mpEmbed2,mpEmbed3,mpEmbed4,mpCalK,mpJ1,mpJ2,Function.comp_def] using
       (h2s.mul_const (q 2)).fun_add (h2c.mul_const (q 3))
 
 lemma mpCalGamma_rot_invariance (a b r₀ : ℝ) (h₀ : 0<r₀) (h₁ : r₀<1) (θ : ℝ) (q : E4) :

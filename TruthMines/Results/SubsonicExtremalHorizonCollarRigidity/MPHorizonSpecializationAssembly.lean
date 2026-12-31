@@ -25,7 +25,10 @@ lemma mpCollar_rho_pos {r₀ : ℝ} (hr : r₀<1) {x : E} (hx : x∈mpCollar r�
 
 lemma mpCov_radial_spatial (x w : E) :
     mpCov (mpN x) w=∑ k : I4,mpRadialDir x k.succ*w k.succ := by
-  simp [mpCov,mpN,mpRadialDir,Fin.sum_univ_five,Fin.sum_univ_four]
+  unfold mpCov
+  rw [Fin.sum_univ_succ]
+  simp only [mpN_time,zero_mul,zero_add]
+  rfl
 
 lemma mpShell_mem_of_collar {r₀ : ℝ} (h₀ : 0<r₀) (h₁ : r₀<1) {x : E}
     (hx : x∈mpCollar r₀) : proj4 x∈mpShellDomain r₀ := by
@@ -77,6 +80,23 @@ lemma mpExtremal_sectionMatch {a b Ω r₀ : ℝ} {g : MetricField}
   rw [proj4_embed4] at hu' hw'
   exact hg.section_metric_match (embed4 0 q) hq0 rfl (embed4 0 u) (embed4 0 w) rfl rfl
     (hu'.symm.trans hu) (hw'.symm.trans hw)
+
+lemma mpExtremal_twistMatch {a b Ω r₀ : ℝ} {g : MetricField}
+    (hg : ExtremalMPHorizonCollarVacuum a b Ω r₀ g) :
+    ∀ q∈(mpShell r₀ hg.rad_pos hg.rad_lt_one).crossSection,∀ w : E4,
+      dot4 ((mpShell r₀ hg.rad_pos hg.rad_lt_one).gradR q) w=0→
+      (mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv
+        (fun y=>form (g y) (e 0) (embed4 0 w)) (embed4 0 q)=
+      (mpShell r₀ hg.rad_pos hg.rad_lt_one).radialDeriv
+        (fun y=>form (referenceMP a b y) (e 0) (embed4 0 w)) (embed4 0 q) := by
+  intro q hq w hw
+  have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using hq.1
+  have hq0 : rho4 (embed4 0 q)=1 := by rw [mpRho_embed,mpSection_rho hq]
+  have htw := mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hproj w
+  rw [proj4_embed4] at htw
+  simp only [mpShell_radialDeriv hg.rad_pos hg.rad_lt_one hproj]
+  exact hg.twist_match (embed4 0 q) hq0 rfl (embed4 0 w) rfl (htw.symm.trans hw)
+
 
 lemma mpShell_twist_ref {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {h₁ : r₀<1}
     {q : E4} (hq : q∈(mpShell r₀ h₀ h₁).crossSection) (w : E4)
@@ -172,14 +192,8 @@ theorem mpExtremal_to_subsonic_of_lapse {a b Ω r₀ : ℝ} {g : MetricField}
     rw [mpShell_radialDeriv hg.rad_pos hg.rad_lt_one hx.1]
     exact hg.zero_surface_gravity x (hh ▸ hx)
   · intro q hq w hw
-    have hproj : proj4 (embed4 0 q)∈mpShellDomain r₀ := by simpa using hq.1
-    have hq0 : rho4 (embed4 0 q)=1 := by rw [mpRho_embed,mpSection_rho hq]
-    have htw := mpShell_tangent_spatial hg.rad_pos hg.rad_lt_one hproj w
-    rw [proj4_embed4] at htw
     have hk := mpCalK_tangent a b r₀ hg.rad_lt_one hq.1
-    rw [hm q hq _ _ hk hw,mpShell_radialDeriv hg.rad_pos hg.rad_lt_one hproj]
-    rw [hg.twist_match (embed4 0 q) hq0 rfl (embed4 0 w) rfl (htw.symm.trans hw)]
-    rw [← mpShell_radialDeriv hg.rad_pos hg.rad_lt_one hproj]
+    rw [mpExtremal_twistMatch hg q hq w hw,hm q hq _ _ hk hw]
     exact mpShell_twist_ref ha hb hq w hw
   · intro q hq hZ w hw hZw
     have hk := mpCalK_tangent a b r₀ hg.rad_lt_one hq.1

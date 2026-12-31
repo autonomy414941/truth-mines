@@ -59,15 +59,21 @@ lemma sectionForm_cauchy {g : MetricField} {q n : E4}
     rw [hu,hv,mul_zero,sub_zero]
   have h := hnon (u-c • v) ht
   change 0≤sectionForm g q (u-c • v) (u-c • v) at h
-  rw [sectionForm_sub_left,sectionForm_smul_left,sectionForm_symm hs u,
-    sectionForm_sub_left,sectionForm_smul_left,sectionForm_symm hs _ u,
-    sectionForm_sub_left,sectionForm_smul_left] at h
+  rw [sectionForm_sub_left,sectionForm_smul_left,
+    sectionForm_symm hs u (u-c • v),sectionForm_symm hs v (u-c • v)] at h
+  simp_rw [sectionForm_sub_left,sectionForm_smul_left] at h
   change 0≤γ u u-c*γ v u-c*(γ u v-c*γ v v) at h
-  rw [sectionForm_symm hs v u] at h
-  unfold c at h
-  apply (le_of_mul_le_mul_left _ (show 0<γ v v by exact hvv))
-  field_simp [hvv.ne'] at h
-  nlinarith
+  have hsym : γ v u=γ u v := sectionForm_symm hs v u
+  rw [hsym] at h
+  have hV : 0<γ v v := hvv
+  have he : γ u u-c*γ u v-c*(γ u v-c*γ v v)=
+      (γ u u*γ v v-(γ u v)^2)/γ v v := by
+    unfold c
+    field_simp [hV.ne']
+    ring
+  rw [he] at h
+  apply sub_nonneg.mp
+  simpa only [zero_mul] using (le_div_iff₀ hV).mp h
 
 def mpYq1 (q : E4) : ℝ := q 0^2+q 1^2
 def mpYq2 (q : E4) : ℝ := q 2^2+q 3^2
@@ -110,23 +116,16 @@ lemma mpAngle_gram {a b r₀ : ℝ} {h₀ : 0<r₀} {h₁ : r₀<1}
       ((a+b)/mpUq a b q)*a*b*mpYq1 q*mpYq2 q ∧
     sectionForm (referenceMP a b) q (mpJ2 q) (mpJ2 q)=(a+b)*b*mpYq2 q+
       ((a+b)/mpUq a b q)*b^2*(mpYq2 q)^2 := by
-  have hD1 (i : I4) := mpSectionDN hq (mpJ1_tangent hq) i
-  have hD2 (i : I4) := mpSectionDN hq (mpJ2_tangent hq) i
-  constructor
-  · unfold sectionForm
-    rw [referenceMP_form]
-    simp only [embed4_zero_coord,zero_mul,mul_zero,zero_add,add_zero,mpCov_mpAW,mpCov_mpW1,mpCov_mpW2]
-    rw [mpSectionN hq,mpUq_eq hq]
-    simp_rw [show (1:I)=(0:I4).succ from rfl,show (2:I)=(1:I4).succ from rfl,
-      show (3:I)=(2:I4).succ from rfl,show (4:I)=(3:I4).succ from rfl,hD1]
-    simp [mpJ1,mpYq1,embed4]
+  refine ⟨?_,?_,?_⟩
+  · rw [mpSection_form_explicit hq (mpJ1_tangent hq) (mpJ1_tangent hq),mpUq_eq hq]
+    simp [mpJ1,mpYq1]
     ring
-  · constructor <;> unfold sectionForm <;> rw [referenceMP_form] <;>
-      simp only [embed4_zero_coord,zero_mul,mul_zero,zero_add,add_zero,mpCov_mpAW,mpCov_mpW1,mpCov_mpW2] <;>
-      rw [mpSectionN hq,mpUq_eq hq] <;>
-      simp_rw [show (1:I)=(0:I4).succ from rfl,show (2:I)=(1:I4).succ from rfl,
-        show (3:I)=(2:I4).succ from rfl,show (4:I)=(3:I4).succ from rfl,hD1,hD2] <;>
-      simp [mpJ1,mpJ2,mpYq1,mpYq2,embed4] <;> ring
+  · rw [mpSection_form_explicit hq (mpJ1_tangent hq) (mpJ2_tangent hq),mpUq_eq hq]
+    simp [mpJ1,mpJ2,mpYq1,mpYq2]
+    ring
+  · rw [mpSection_form_explicit hq (mpJ2_tangent hq) (mpJ2_tangent hq),mpUq_eq hq]
+    simp [mpJ2,mpYq2]
+    ring
 
 lemma mpCalZ_eq {r₀ : ℝ} (h₀ : 0<r₀) (h₁ : r₀<1) (q : E4) :
     (mpShell r₀ h₀ h₁).rotGen q=mpCalZ q := by

@@ -17,7 +17,9 @@ lemma mpAngle_diff_sq {a b : ℝ} (ha : 0<a) (hb : 0<b) :
     (mpAngle1 a b-mpAngle2 a b)^2=(a-b)^2/(4*a*b) := by
   unfold mpAngle1 mpAngle2
   field_simp [ha.ne',hb.ne']
-  linear_combination (a-b)^2*Real.sq_sqrt (mul_nonneg ha.le hb.le)
+  ring_nf
+  rw [Real.sq_sqrt (mul_nonneg ha.le hb.le)]
+  ring
 
 lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀} {h₁ : r₀<1}
     {q : E4} (hq : q∈(mpShell r₀ h₀ h₁).crossSection) (w : E4)
@@ -69,26 +71,38 @@ lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀
   have hZZpos : 0<γ Z Z := by rw [hZZ];positivity
   have hdet : γ J J*γ L L-(γ J L)^2=(a+b)^3*a*b*y*z/u := by
     rw [hA,hB,hC]
-    have huv' : a*y+b*z=a+b-u := by
-      change v=a+b-u
-      linarith
-    field_simp [hU.ne']
-    linear_combination (a+b)^2*a*b*y*z*huv'
+    calc
+      _ = (a+b)^2*a*b*y*z*(u+v)/u := by
+        change _=(a+b)^2*a*b*y*z*(u+(a*y+b*z))/u
+        field_simp [hU.ne']
+        ring
+      _ = _ := by rw [huv];ring
   let c := γ J Z/γ Z Z
   let W := J-c • Z
   have hWZ : γ W Z=0 := by
     unfold W c
     rw [hsub,hsmul]
     field_simp [hZZpos.ne']
+    ring
+  have hJZ : γ J Z=γ J J+γ J L := by
+    change γ J (J+L)=_
+    rw [hsym J (J+L),hadd,hsym L J]
+  have hZsum : γ Z Z=γ J J+2*γ J L+γ L L := by
+    change γ (J+L) (J+L)=_
+    rw [hadd,hsym J (J+L),hsym L (J+L),hadd,hadd,hsym L J]
+    ring
+  have hDen : 0<γ J J+2*γ J L+γ L L := by rw [← hZsum];exact hZZpos
   have hWW : γ W W=(γ J J*γ L L-(γ J L)^2)/γ Z Z := by
     have h1 : γ W W=γ J J-c*γ J Z := by
       calc
-        γ W W=γ W J-c*γ W Z := by rw [hsym W W]; unfold W at ⊢; rw [hsub,hsmul,hsym J (J-c • Z),hsym (c • Z) (J-c • Z),hsmul]
+        γ W W=γ W J-c*γ W Z := by
+          change γ (J-c • Z) W=_
+          rw [hsub,hsmul,hsym J W,hsym Z W]
         _ = γ J J-c*γ J Z := by rw [hWZ,mul_zero,sub_zero];unfold W;rw [hsub,hsmul,hsym Z J]
     rw [h1]
-    unfold c Z
-    rw [hsym J (J+L),hadd,hsym L J,hadd,hsym J (J+L),hsym L (J+L),hadd,hadd,hsym L J]
-    field_simp [hZZpos.ne']
+    unfold c
+    rw [hJZ,hZsum]
+    field_simp [hDen.ne']
     ring
   have htJ : dot4 ((mpShell r₀ h₀ h₁).gradR q) J=0 := mpJ1_tangent hq
   have htL : dot4 ((mpShell r₀ h₀ h₁).gradR q) L=0 := mpJ2_tangent hq
@@ -115,7 +129,6 @@ lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀
   have hWnorm : (mpAngle1 a b-mpAngle2 a b)^2*γ W W=(a+b)*y*z*(a-b)^2/(4*v) := by
     rw [hWW,hdet,hZZ,mpAngle_diff_sq ha hb]
     field_simp [ha.ne',hb.ne',hL.ne',hU.ne',hV.ne']
-    ring
   have hww : 0≤γ w w := by
     by_cases h : w=0
     · subst w; simp [γ,sectionForm,form,embed4_zero_zero]
@@ -126,6 +139,7 @@ lemma mpSubsonic_reference {a b r₀ : ℝ} (ha : 0<a) (hb : 0<b) {h₀ : 0<r₀
   have hbnd : (a+b)*y*z*(a-b)^2/(4*v)≤(1-mpMargin a b)*mpCalGamma a b q := by
     rw [hGamma]
     exact mpMargin_bound_algebra ha hb hy hz hyz
+  change (γ (mpCalK a b q) w)^2≤_ * γ w w
   rw [hKw,mul_pow]
   apply le_trans hscaled
   calc
