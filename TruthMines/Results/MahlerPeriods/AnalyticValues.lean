@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.Taylor
-public import TruthMines.Results.MahlerPeriods.FiniteCoefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.FiniteCoefficients
 public import TruthMines.Results.MahlerPeriods.TraceHeight
 
 /-!
@@ -19,6 +19,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along_le)
 
 open Core.NumberTheory.Transcendence Filter
 

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RationalTwists.Transport
-public import TruthMines.Results.IntegralTwists.Dyadic
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # Large squares and large heights
@@ -13,7 +13,7 @@ Using the weaker threshold (H/X)^3 suffices in every degree n ≥ 6.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -68,7 +68,7 @@ private lemma trade {X H t y A b : ℝ} (hX : 0 < X) (hH : X ≤ H) (ht : H ≤ 
       field_simp
       linarith
 
-open IntegralTwists (dyadic_sum geometric geometric_pos)
+open TruthMines.Core.NumberTheory.PowerFree.FiniteCounting (dyadic_sum geometric geometric_pos)
 
 theorem far_heights (hn : F.natDegree ≤ n) (hu : n ≤ F.natDegree+1)
     (h6 : 6 ≤ n) {δ : ℝ} (hd : 0 < δ) (hd' : δ < 1) :

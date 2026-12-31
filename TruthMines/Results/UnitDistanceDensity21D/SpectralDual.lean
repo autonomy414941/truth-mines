@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import TruthMines.Results.UnitDistanceDensity21D.Defs
+public import TruthMines.Results.UnitDistanceDensity21D.Statement
 
 /-!
 # Eleven-Rung Spherical Bessel Scale-Derivative Spectral Dual in `ℝ²¹`
@@ -147,7 +147,7 @@ theorem compact_volume_le_of_dualProfile21D {B : ℝ} (hB : 0 ≤ B)
     (h_zero : 1 ≤ dualProfile21D B c21 c19 c17 c15 c13 c11 c9 c7 c5 c3 cCos 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile21D B c21 c19 c17 c15 c13 c11 c9 c7 c5 c3 cCos t)
     {L : ℝ} (hL : 0 < L) {K : Set Space21}
-    (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L)
+    (hK_comp : IsCompact K) (hK_cube : K ⊆ TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 21 L)
     (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ B * (L + 2) ^ 21 :=
   compact_volume_le_of_radialDual (isotropicPlanarRotationFrame 21 (by omega)) hB

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Approximation
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.FixedTableApproximation
 
 /-!
 # Lifting linear independence to the curve-period field

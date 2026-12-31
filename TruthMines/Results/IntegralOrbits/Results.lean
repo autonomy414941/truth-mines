@@ -15,14 +15,12 @@ hyperelliptic curve*.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
 
 namespace IntegralOrbits
-
-open RationalTwists (Point Bound)
 
 theorem count {g : ℕ} (hg : 2 ≤ g) :
     ∃ C M : ℝ, 0 < M ∧ ∀ (n : ℕ) (D : ℝ), (base g : ℝ)^n ≤ D →

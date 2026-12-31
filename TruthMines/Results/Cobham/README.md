@@ -81,7 +81,7 @@ would leave all algebraic values possible.
 ## A finite table at all scales
 
 Fix any free ultrafilter on the positive scales. A number is
-[approximable](Approximation.lean) if a fixed finite table of sequences
+[approximable](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/FixedTableApproximation.lean) if a fixed finite table of sequences
 $x_a(n)\in K$ of logarithmic height $O(n)$ has the following property.
 For every $w>0$ the number can be approximated with error
 $O(\exp(-wn))$ along the ultrafilter by a finite $K$-linear combination

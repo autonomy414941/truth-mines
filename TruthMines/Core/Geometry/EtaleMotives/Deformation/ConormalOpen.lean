@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConormalSheaf
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineIdealPullback
-public import TruthMines.Core.Geometry.Hodge.HKR.DenseModuleSite
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.DenseModuleSite
 public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 
 /-! # Restricting the intrinsic conormal sheaf
@@ -12,7 +12,7 @@ the actual pullback of the closed subscheme along any open immersion. -/
 
 open CategoryTheory AlgebraicGeometry Limits Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open TruthMines.Core.Geometry.Hodge.Hochschild
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false

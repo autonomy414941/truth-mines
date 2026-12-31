@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.Statement
-public import TruthMines.Results.MahlerPeriods.Representations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Representations
 public import Mathlib.Analysis.Analytic.Basic
 
 /-!
@@ -17,6 +17,8 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 open Core.NumberTheory.Transcendence Filter Topology FormalMultilinearSeries
 

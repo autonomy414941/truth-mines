@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity12D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity12D.RotationalAverage
 
 /-!
@@ -19,6 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity12D
 
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 open TruthMines.UnitDistanceDensity10D
   (omega6 omega8 omega4_eq_sphericalOmega besselJ_zero_eq_sphericalOmega
    omega6_eq_sphericalOmega omega8_eq_sphericalOmega omega10 omega10_eq_sphericalOmega)

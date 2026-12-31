@@ -19,11 +19,11 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.SlicingSharpness
-open TruthMines.FourierTransport
+open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples
 
-open Sharp Finset
+open TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d N : ℕ} [NeZero d] {p q E t : ℝ} {U : ℕ → Pair d}
 
@@ -34,10 +34,10 @@ lemma mixed_char (M : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M
       t • ((∑ i ∈ range N, mass q i • charFun (M i) ξ) + residue q N • (1:ℂ)) +
       (ENNReal.ofReal (1-t)).toReal • (1:ℂ) := by
   have := layers_prob M hq N
-  simp only [charFun_apply]
-  rw [diracMixture_integral (exp_int (layers M q N) ξ) ht,
-    layers_integral M (N := N) hq (fun i _ => exp_int (M i) ξ)]
-  simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
+  simp only [charFun_eq_integral_innerProbChar]
+  rw [diracMixture_integral ((BoundedContinuousFunction.innerProbChar ξ).integrable (layers M q N)) ht,
+    layers_integral M (N := N) hq (fun i _ => (BoundedContinuousFunction.innerProbChar ξ).integrable (M i))]
+  simp only [BoundedContinuousFunction.innerProbChar_apply,inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 omit [NeZero d] in
 lemma mixed_error (M P : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M i)]

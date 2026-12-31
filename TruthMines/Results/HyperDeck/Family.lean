@@ -17,7 +17,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment Finset Real
 
 variable {n K D : ℕ} {L : ℝ} {z : ℂ}
 open AverageTrace

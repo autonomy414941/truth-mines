@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.PowerTwists.HeightRange
 public import TruthMines.Results.RationalTwists.Transport
-public import TruthMines.Results.RationalTwists.Sizes
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # The radical estimate for the large power factors
@@ -14,7 +14,7 @@ uniformly in the height and the relative label budget.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section

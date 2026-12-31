@@ -52,7 +52,7 @@ module isomorphisms and zero for a globally trivial module.
 ## Tensor additivity
 
 [SchemeModuleTensor.lean](SchemeModuleTensor.lean) uses the
-existing [geometric HKR sheaf tensor](../Hodge/HKR/DenseModuleTensor.lean)
+existing [geometric HKR sheaf tensor](../../AlgebraicGeometry/Hodge/HKR/DenseModuleTensor.lean)
 `DenseModuleSite.sheafTensor X.sheaf M N`, whose pointwise tensor
 is Mathlib's native presheaf tensor. The actual product frame
 equivalence and its restriction law are proved for the existing

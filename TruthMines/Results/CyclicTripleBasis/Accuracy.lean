@@ -1,31 +1,17 @@
 module
 
 public import TruthMines.Results.CyclicTripleBasis.Blocks
+public import TruthMines.Core.Combinatorics.PowerScaleCounting
 
 /-! # The loss from shortening all digits at a fixed dimension -/
 
 @[expose] public section
 
+open TruthMines.Core.Combinatorics.PowerScaleCounting
+
 namespace TruthMines.Results.CyclicTripleBasis
 
 variable {C R : ℕ}
-
-lemma power_fraction {n : ℕ} {a b ε : ℝ} (hb : 0 < b) (ha : 0 ≤ a)
-    (hε : n * (b - a) ≤ ε * b) :
-    (1 - ε) * b ^ n ≤ a ^ n := by
-  let d := a / b - 1
-  have hd : -2 ≤ d := by
-    have := div_nonneg ha hb.le
-    unfold d
-    linarith
-  have h : 1 - ε ≤ 1 + n * d := by
-    apply le_of_mul_le_mul_right _ hb
-    dsimp [d]
-    field_simp
-    linarith
-  have hh := h.trans (one_add_mul_le_pow hd n)
-  rw [show 1 + d = a / b by unfold d; ring, div_pow, le_div_iff₀ (by positivity)] at hh
-  exact hh
 
 theorem choose_scale (C d L B : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ R : ℕ, L ≤ R ∧ C + 2 ≤ R ∧ (B : ℝ) ≤ ε * R ∧

@@ -83,9 +83,9 @@ theorem cyclic_frame (D : Connection g (I → Poly)) {x : I → Poly} (hx : x �
     ∃ (r : ℕ) (b : Fin r → I → Poly) (C E : Matrix (Fin r) (Fin r) Poly),
       0 < r ∧ r ≤ Fintype.card I ∧ LinearIndependent Poly b ∧ Stable D b C ∧
         E.det ≠ 0 ∧ D.consecutive x r = mix E b := by
+  classical
   let W := D.cyclic x
-  let r := finrank Poly W
-  let B := Module.finBasis Poly W
+  obtain ⟨r, B⟩ := Submodule.basisOfPid (Pi.basisFun Poly I) W
   let b (i : Fin r) : I → Poly := B i
   let C := Matrix.of fun (i j : Fin r) => B.repr (D.onCyclic x (B i)) j
   let E := Matrix.of fun (i j : Fin r) => B.repr (D.row x i.val) j

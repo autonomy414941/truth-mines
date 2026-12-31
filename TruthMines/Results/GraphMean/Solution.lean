@@ -9,11 +9,11 @@ import TruthMines.Results.GraphMean.Budget
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.GraphMean
 
-open LargeAlphabetDeletion hiding prob
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace
+open Finset Real Filter AverageTrace
 open scoped ComplexConjugate
 
 /-- At each fixed deletion probability in (0,1), the cost of ordered

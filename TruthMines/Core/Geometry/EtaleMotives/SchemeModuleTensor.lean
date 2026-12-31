@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.LineBundleFrames
 public import Mathlib.LinearAlgebra.TensorProduct.Map
-public import TruthMines.Core.Geometry.Hodge.HKR.DenseModuleTensor
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.DenseModuleTensor
 
 /-!
 # The sheaf tensor product of actual scheme modules
@@ -16,7 +16,7 @@ that object.
 @[expose] public section
 
 open CategoryTheory Limits Opposite AlgebraicGeometry TensorProduct
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 open PresheafOfModulesOfCommRing.Monoidal
 
 universe u

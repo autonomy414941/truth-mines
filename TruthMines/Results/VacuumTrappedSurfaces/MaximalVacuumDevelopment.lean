@@ -43,7 +43,7 @@ open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.MGHD hiding Vec4
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 open TruthMines.BlackHoleUniqueness
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.HarmonicReduced
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
@@ -426,7 +426,7 @@ private theorem sliceQuad_in_patch {a : VacuumInitialData Vec3 S} (A : WholeSlic
     (i : S) {z : ℝ × S} (hz : z ∈ (A.P i).domain) (heq : A.B z = (A.P i).form z)
     (v : TangentSpace I₃ z.2) :
     sliceQuad A z v =
-      matrixPair4 ((A.P i).h (productChart (A.P i).c z))
+      matrixPair ((A.P i).h (productChart (A.P i).c z))
         (splitChart.symm (0, mfderiv I₃ I₃ (A.P i).c z.2 v))
         (splitChart.symm (0, mfderiv I₃ I₃ (A.P i).c z.2 v)) := by
   have hcs : z.2 ∈ (A.P i).c.source := by
@@ -467,7 +467,7 @@ private theorem sliceQuad_in_patch {a : VacuumInitialData Vec3 S} (A : WholeSlic
     rfl
   change A.B z _ _ = _
   rw [heq]
-  change matrixPair4 ((A.P i).h (productChart (A.P i).c z))
+  change matrixPair ((A.P i).h (productChart (A.P i).c z))
     (mfderiv I₄ I₄ (productChart (A.P i).c : ℝ × S → Vec4) z (mfderiv I₃ I₄ (Prod.mk z.1) z.2 v))
     (mfderiv I₄ I₄ (productChart (A.P i).c : ℝ × S → Vec4) z (mfderiv I₃ I₄ (Prod.mk z.1) z.2 v)) = _
   rw [hmf]
@@ -520,7 +520,7 @@ private theorem exists_time_width_on_compact {a : VacuumInitialData Vec3 S}
         rw [EuclideanSpace.norm_sq_eq]; simp [EuclideanSpace.single]
       nlinarith [norm_nonneg (EuclideanSpace.single (0 : Fin 3) (1 : ℝ) : Vec3)]
     let qF (t : ℝ) (y : Vec3) (w : Vec3) : ℝ :=
-      matrixPair4 (P.h (splitChart.symm (t, y))) (splitChart.symm (0, w)) (splitChart.symm (0, w))
+      matrixPair (P.h (splitChart.symm (t, y))) (splitChart.symm (0, w)) (splitChart.symm (0, w))
     let qFu (p : ℝ × Vec3 × Vec3) : ℝ := qF p.1 p.2.1 p.2.2
     have hbox_sub : Icc (-(ε₁ / 2)) (ε₁ / 2) ×ˢ Metric.closedBall (P.c x) r ⊆
         Ioo (-P.δ) P.δ ×ˢ P.W := fun ⟨t, y⟩ ⟨ht, hy⟩ => by
@@ -531,15 +531,15 @@ private theorem exists_time_width_on_compact {a : VacuumInitialData Vec3 S}
       change splitChart (splitChart.symm (t, P.c (P.c.symm y))) ∈ Ioo (-P.δ) P.δ ×ˢ P.W at hd
       rwa [splitChart.apply_symm_apply, P.c.right_inv (hcb_sub hy).1] at hd
     have hqF_cont : ContinuousOn qFu (Icc (-(ε₁ / 2)) (ε₁ / 2) ×ˢ K) := by
-      have hh_cont : ContinuousOn (fun z : Vec4 => matrixPair4 (P.h z)) (box P.δ P.W) := by
+      have hh_cont : ContinuousOn (fun z : Vec4 => matrixPair (P.h z)) (box P.δ P.W) := by
         have hcomp : ContinuousOn (fun z : Vec4 => fun μ ν : Fin 4 => P.h z μ ν) (box P.δ P.W) :=
           continuousOn_pi.2 fun μ => continuousOn_pi.2 fun ν => (P.vacuum.smooth μ ν).continuousOn
-        exact matrixPair4.continuous.comp_continuousOn hcomp
+        exact (matrixPair (n := 4)).continuous.comp_continuousOn hcomp
       have hmap : Continuous (fun p : ℝ × Vec3 × Vec3 => splitChart.symm (p.1, p.2.1)) :=
         splitChart.symm.continuous.comp (continuous_fst.prodMk (continuous_fst.comp continuous_snd))
       have hw : Continuous (fun p : ℝ × Vec3 × Vec3 => splitChart.symm (0, p.2.2)) :=
         splitChart.symm.continuous.comp (continuous_const.prodMk (continuous_snd.comp continuous_snd))
-      have hm_cont : ContinuousOn (fun p : ℝ × Vec3 × Vec3 => matrixPair4 (P.h (splitChart.symm (p.1, p.2.1))))
+      have hm_cont : ContinuousOn (fun p : ℝ × Vec3 × Vec3 => matrixPair (P.h (splitChart.symm (p.1, p.2.1))))
           (Icc (-(ε₁ / 2)) (ε₁ / 2) ×ˢ K) :=
         hh_cont.comp hmap.continuousOn fun p hp => by
           show splitChart (splitChart.symm (p.1, p.2.1)) ∈ Ioo (-P.δ) P.δ ×ˢ P.W
@@ -651,8 +651,8 @@ private theorem exists_time_width_on_compact {a : VacuumInitialData Vec3 S}
         conv_lhs => rw [hw_eq]
         have hs0 : splitChart.symm (0, ‖w‖ • u) = ‖w‖ • splitChart.symm (0, u) := by
           rw [← map_smul]; congr 1; simp
-        rw [hs0, (matrixPair4 (P.h (splitChart.symm (τ, P.c s)))).map_smul ‖w‖ _, smul_apply,
-            (matrixPair4 (P.h (splitChart.symm (τ, P.c s))) _).map_smul ‖w‖ _,
+        rw [hs0, (matrixPair (P.h (splitChart.symm (τ, P.c s)))).map_smul ‖w‖ _, smul_apply,
+            (matrixPair (P.h (splitChart.symm (τ, P.c s))) _).map_smul ‖w‖ _,
             smul_eq_mul, smul_eq_mul]; ring
       rw [hhom t, hhom 0]
       have hb := hq_bound t ht (P.c s, u) ⟨Metric.ball_subset_closedBall hs.2, hu_sph⟩
@@ -1030,21 +1030,21 @@ private theorem slab_is_ghDevelopment.{uS}
       rw [← h1, hcomp_c, hLHS]
       congr 1; exact Prod.ext rfl hpc_eq.symm
     have horth_split (dt : ℝ) (w : Vec3) :
-        matrixPair4 (P.h (A'.chart i (c.curve u))) (splitChart.symm (dt, w)) (splitChart.symm (dt, w)) =
-          -dt ^ 2 + matrixPair4 (P.h (A'.chart i (c.curve u))) (splitChart.symm (0, w)) (splitChart.symm (0, w)) ∧
-        matrixPair4 (P.h (A'.chart i (c.curve u))) (basisVec4 0) (splitChart.symm (dt, w)) = -dt := by
+        matrixPair (P.h (A'.chart i (c.curve u))) (splitChart.symm (dt, w)) (splitChart.symm (dt, w)) =
+          -dt ^ 2 + matrixPair (P.h (A'.chart i (c.curve u))) (splitChart.symm (0, w)) (splitChart.symm (0, w)) ∧
+        matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0) (splitChart.symm (dt, w)) = -dt := by
       have hdecomp : splitChart.symm (dt, w) = dt • basisVec4 0 + splitChart.symm (0, w) := by
         apply splitChart.injective
         rw [splitChart.apply_symm_apply, map_add, map_smul, splitChart.apply_symm_apply,
             basisVec4, split_time_axis]
         simp
-      have h00 : matrixPair4 (P.h (A'.chart i (c.curve u))) (basisVec4 0) (basisVec4 0) = -1 := by
-        rw [matrixPair4_on_basis]; exact P.block.unit _ hi_dom.2
-      have h0w : matrixPair4 (P.h (A'.chart i (c.curve u))) (basisVec4 0) (splitChart.symm (0, w)) = 0 := by
+      have h00 : matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0) (basisVec4 0) = -1 := by
+        rw [TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]; exact P.block.unit _ hi_dom.2
+      have h0w : matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0) (splitChart.symm (0, w)) = 0 := by
         rw [spatial_expansion]
         have hor (j : Fin 3) : P.h (A'.chart i (c.curve u)) 0 j.succ = 0 := P.block.orthogonal _ hi_dom.2 j
-        simp [map_sum, map_smul, matrixPair4_on_basis, hor]
-      have hw0 : matrixPair4 (P.h (A'.chart i (c.curve u))) (splitChart.symm (0, w)) (basisVec4 0) = 0 := by
+        simp [map_sum, map_smul, TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4, hor]
+      have hw0 : matrixPair (P.h (A'.chart i (c.curve u))) (splitChart.symm (0, w)) (basisVec4 0) = 0 := by
         have hdom2 : splitChart (A'.chart i (c.curve u)) ∈ Ioo (-P.δ) P.δ ×ˢ P.W := hi_dom.2
         rw [matrixPair4_symm_of_vacuum P.vacuum hdom2]; exact h0w
       constructor
@@ -1059,21 +1059,21 @@ private theorem slab_is_ghDevelopment.{uS}
       rw [show wholeTime U (c.curve u) = AtlasChart.field (A'.chart i) (basisVec4 0) (c.curve u) from ht_eq,
           AtlasChart.push_field (A'.chart i) hC (basisVec4 0) huC]
     have hsq_eq :
-        matrixPair4 (P.h (A'.chart i (c.curve u)))
+        matrixPair (P.h (A'.chart i (c.curve u)))
           (splitChart.symm (0, mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u)))
           (splitChart.symm (0, mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u))) =
         sliceQuad A' (c.curve u).val (curveVelocity (I := I₃) s_fn u) := by
       exact (sliceQuad_in_patch A' i hi_dom hi_eq.self_of_nhds _).symm
     obtain ⟨⟨hvv_le0, htv_le0⟩, hv_ne⟩ := hc u hu
     obtain ⟨hor1, hor2⟩ := horth_split (deriv t_fn u) (mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u))
-    have hvv_p : matrixPair4 (P.h (A'.chart i (c.curve u)))
+    have hvv_p : matrixPair (P.h (A'.chart i (c.curve u)))
         (splitChart.symm (deriv t_fn u, mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u)))
         (splitChart.symm (deriv t_fn u, mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u))) ≤ 0 := by
       rw [A'.pair i (c.curve u) hi_dom hi_eq, hvel_push] at hvv_le0
       exact hvv_le0
     have hvv_le : -deriv t_fn u ^ 2 + sliceQuad A' (c.curve u).val (curveVelocity (I := I₃) s_fn u) ≤ 0 := by
       linarith only [hvv_p, hor1, hsq_eq]
-    have htv_p : matrixPair4 (P.h (A'.chart i (c.curve u))) (basisVec4 0)
+    have htv_p : matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0)
         (splitChart.symm (deriv t_fn u, mfderiv I₃ I₃ P.c (s_fn u) (curveVelocity (I := I₃) s_fn u))) ≤ 0 := by
       rw [A'.pair i (c.curve u) hi_dom hi_eq, htime_push, hvel_push] at htv_le0
       exact htv_le0

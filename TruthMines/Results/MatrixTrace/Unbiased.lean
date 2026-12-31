@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
-public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Core.InformationTheory.DeletionChannel.TraceComplex
 
 /-!
 # A two-dimensional unbiased inverse
@@ -17,7 +17,7 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 variable {p : Parameter} {n : ℕ} {U V : Grid} {I : List ℕ}
 

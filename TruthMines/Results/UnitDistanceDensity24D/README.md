@@ -21,11 +21,11 @@ $$m_1(\mathbb{R}^{24}) \le \frac{23}{250000000} = 0.000000092 < \frac{1}{1086956
 * `not_exists_measurableUnitDistanceColoring_of_lt_10869566` : no measurable $k$-coloring of $\mathbb{R}^{24}$ avoids unit distance for $k < 10869566$
 * `measurableChromaticNumber_ge_10869566` : `10869566 ≤ measurableChromaticNumber`
 
-## Architecture and Module Inventory (37 Lean Modules)
+## Architecture and Module Inventory (31 Lean Modules)
 
-1. **Geometric & Spectral Dual Core (`Defs.lean`, `Periodization.lean`, `RotationalAverage.lean`, `Spherical22DProfile.lean`, `Spherical24DProfile.lean`, `SpectralDual.lean`)**:
+1. **Geometric & Spectral Dual Core (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`, `RotationalAverage.lean`, `Spherical22DProfile.lean`, `Spherical24DProfile.lean`, `SpectralDual.lean`)**:
    * Formalizes `Space24 := EuclideanSpace ℝ (Fin 24)`, `IsUnitDistanceAvoiding`, `upperCubeDensity`, `unitDistanceSupremeDensity`, and `measurableChromaticNumber`.
-   * Proves torus periodization (`Periodization.lean`), $O(24)$-invariant rotational averaging onto hyperspherical profiles (`RotationalAverage.lean`), the 11-rung spherical Bessel scale-derivative ladder $(\Omega_{24}, \Omega_{22}, \Omega_{20}, \Omega_{18}, \Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$, and the planar-hypermetric spectral dual upper bound (`SpectralDual.lean`) with three-point dyadic collinear hypermetric cut $(0,0), (\frac{1}{16}, 0), (\frac{1}{32}, 0)$ (radii $\frac{1}{32}, \frac{1}{16}, 1$).
+   * Proves torus periodization (`TruthMines.Core.Geometry.EuclideanPeriodization`), $O(24)$-invariant rotational averaging onto hyperspherical profiles (`RotationalAverage.lean`), the 11-rung spherical Bessel scale-derivative ladder $(\Omega_{24}, \Omega_{22}, \Omega_{20}, \Omega_{18}, \Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$, and the planar-hypermetric spectral dual upper bound (`SpectralDual.lean`) with three-point dyadic collinear hypermetric cut $(0,0), (\frac{1}{16}, 0), (\frac{1}{32}, 0)$ (radii $\frac{1}{32}, \frac{1}{16}, 1$).
 2. **Certified Fixed-Point Bessel & Interval Soundness (`BesselSeriesSoundness.lean`, `BesselHornerSoundness.lean`, `BesselHankelSoundness.lean`, `BesselHankelEvalSoundness.lean`, `IntervalChecker.lean`, `IntervalSoundness.lean`)**:
    * Establishes rigorous power-series Horner enclosures (`B_SER = 2^136`, `K_STEPS = 44`) for $y \le 40$ and Hankel asymptotic enclosures for $y \ge 40$ at evaluation scale `B_EVAL = 2^40`, denominator `W_DEN = 10^13`, grid `T_GRID = 65536`, origin cap $[0, \frac{1}{2}]$ (`zZeroScaled = 834204`), and asymptotic tail $t \ge s_{\mathrm{tail}}^2 = 484$ (`sTail = 22`).
 3. **Pure-Kernel Certificate Verification & Assembly (`CertificateData.lean`, 16 `Certificate*Band.lean` modules, `MainBound.lean`, `Questions.lean`)**:

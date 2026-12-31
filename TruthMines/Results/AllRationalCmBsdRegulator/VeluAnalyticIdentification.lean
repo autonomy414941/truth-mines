@@ -802,7 +802,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
   have hU_mem : ∀ {z : ℂ}, z ∈ U ↔ z ∉ Λ ∧ α_C * z ∉ Λ ∧ XE ω₁ q z ∉ S_C := by
     intro z; simp [U, U₀, and_assoc]
   have hU_pre : IsPreconnected U := by
-    have hΛ_cnt : Λ.Countable := TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+    have hΛ_cnt : Λ.Countable := TruthMines.Core.AlgebraicGeometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
     have hα_cnt : ((fun z : ℂ ↦ α_C * z) ⁻¹' Λ).Countable := by
       refine (hΛ_cnt.image (fun w ↦ α_C⁻¹ * w)).mono fun z hz ↦ ?_
       exact ⟨α_C * z, hz, inv_mul_cancel_left₀ hα_ne z⟩

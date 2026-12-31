@@ -12,7 +12,8 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {α β : Type} {P : Experiment α} {Q : Experiment β} {X : α → ℝ} {μ : ℝ} {n : ℕ}
 

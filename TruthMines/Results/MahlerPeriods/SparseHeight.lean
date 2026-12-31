@@ -13,6 +13,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.Combinatorics.Words (along)
 
 open Core.NumberTheory.Arith Core.NumberTheory.Transcendence Finset
 

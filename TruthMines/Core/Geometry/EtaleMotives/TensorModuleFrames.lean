@@ -15,7 +15,7 @@ sheaf tensor. This gives its rank-one product frame and transition laws.
 @[expose] public section
 
 open CategoryTheory Limits Opposite AlgebraicGeometry TensorProduct
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 
 universe u v w
 noncomputable section

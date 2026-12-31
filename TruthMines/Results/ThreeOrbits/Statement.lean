@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Statement
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -24,7 +24,7 @@ noncomputable section
 
 namespace ThreeOrbits
 
-open IntegralTwists (box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box)
 
 def cubic : ℤ[X] := X^3 - 3*X + 2
 

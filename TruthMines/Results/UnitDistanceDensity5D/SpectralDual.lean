@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity5D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity5D.RotationalAverage
 
 /-!
@@ -18,6 +18,8 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.Results.UnitDistanceDensity5D
+
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 
 noncomputable section
 
@@ -152,7 +154,9 @@ theorem compact_volume_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (c5 c3 cCos : 
     (h_zero : 1 ≤ dualProfile B c5 c3 cCos cuts 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c5 c3 cCos cuts t)
     {L : ℝ} (hL : 0 < L) {K : Set Space5}
-    (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) (hK_avoid : IsUnitDistanceAvoiding K) :
+    (hK_comp : IsCompact K)
+    (hK_cube : K ⊆ TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 5 L)
+    (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ B * (L + 2) ^ 5 :=
   TruthMines.Core.Geometry.TorusSpectralDual.compact_volume_le_of_radialDual
     rotFrame5D hB (radialTerms5D c5 c3 cCos)
@@ -169,7 +173,7 @@ theorem upperCubeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (c5 c3 cCos 
     (h_zero : 1 ≤ dualProfile B c5 c3 cCos cuts 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c5 c3 cCos cuts t)
     {A : Set Space5} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
-    upperCubeDensity A ≤ B :=
+    TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 5) A ≤ B :=
   TruthMines.Core.Geometry.TorusSpectralDual.upperCubeDensity_le_of_radialDual
     rotFrame5D hB (radialTerms5D c5 c3 cCos)
     (radialTerms5D_bdd c5 c3 cCos)

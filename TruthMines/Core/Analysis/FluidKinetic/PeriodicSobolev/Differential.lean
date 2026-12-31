@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Space
 
-import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
+import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.FourierAnalysis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -465,7 +465,7 @@ theorem mFourierCoeff_partialDeriv_of_hasDerivAt {f df : UnitAddTorus (Fin d) �
     rw [hval] at hcomp
     exact hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun r => by dsimp only; rw [hpt r])
   simpa only [smul_eq_mul] using
-    TruthMines.Core.Geometry.Hodge.TorusFourierCharacters.coefficient_derivative_of_translate
+    TruthMines.Core.AlgebraicGeometry.Hodge.TorusFourierCharacters.coefficient_derivative_of_translate
       k hf_cont hdf_cont hγ₀ hγ hdir
 
 end

@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.ConvexMixedHodgeRiemann.Statement
-import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.MixedHodgeRiemann
+import TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality.MixedHodgeRiemann
 import TruthMines.Results.ConvexMixedHodgeRiemann.ConvexMixed
 
 /-!
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ConvexMixedHodgeRiemann
 
-open TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
+open TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality
 
 public theorem mixedPackage_of_convex_hodgeRiemann :
     Claim.mixedPackage_of_convex_hodgeRiemann :=

@@ -23,7 +23,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Matrix MahlerPeriods Core.Combinatorics.Words
+open Matrix Core.Combinatorics.Words
 
 def ret (d : ℕ → ℤ) (i j : ℕ) := word d 0 j * (word d 0 i).adjugate
 

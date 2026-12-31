@@ -4,7 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TruthMines.Core.Geometry.QuaternionRotation
-public import TruthMines.Results.UnitDistanceDensity3D.Defs
+public import TruthMines.Results.UnitDistanceDensity3D.Statement
 
 /-!
 # Exact Quaternion `B⁴` Rotational Averaging of Spatial Fourier Phases

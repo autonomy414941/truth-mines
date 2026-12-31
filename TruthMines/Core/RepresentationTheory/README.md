@@ -22,3 +22,4 @@ Theorem 8.3.
 ## Finite-Group Complex Character Theory and Burnside's $p^a q^b$ Theorem
 
 * [Burnside/](Burnside/README.md) — complete complex character theory of finite groups (orthonormal basis of class functions, `#Irr(G) = #ConjClasses(G)`, sum of squares, second/column orthogonality, central character integrality, `dim V ∣ |G|`) and Burnside's $p^a q^b$ solvability theorem.
+* [FrobeniusKernel/](FrobeniusKernel/README.md) — Frobenius's theorem (1901) on the existence, normality, complementarity, and uniqueness of the Frobenius kernel of a finite Frobenius group, together with Frobenius reciprocity, the induced character formula, the Frobenius isometry lemma, and the permutation-group formulation.

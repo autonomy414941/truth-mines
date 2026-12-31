@@ -19,12 +19,12 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples
@@ -76,7 +76,7 @@ lemma root_identity (d : ℕ) [NeZero d] (hN : 0 < N) :
   have hl := side_pos d hN
   apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
   have he (x : ℝ) (hx : 0 < x) : (x ^ loss d)^2 = x^d := by
-    rw [sq,← Real.rpow_add hx,show loss d + loss d = d by unfold FourierTransport.loss; ring,Real.rpow_natCast]
+    rw [sq,← Real.rpow_add hx,show loss d + loss d = d by unfold TruthMines.Core.Analysis.FourierTransport.loss; ring,Real.rpow_natCast]
   rw [mul_pow,mul_pow,he _ hl,he _ (by norm_num),Real.sq_sqrt hn.le,← volume_identity d hN]
   ring
 

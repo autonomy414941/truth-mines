@@ -15,7 +15,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 

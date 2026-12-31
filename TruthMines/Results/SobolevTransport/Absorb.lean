@@ -19,7 +19,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
 open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
@@ -47,7 +47,7 @@ lemma band_scaled (hx : 0 < x) (hr : 0 < r) :
 
 lemma residual_scaled (μ ν : Measure (Space d)) (a : ℝ) (ξ : Space d) :
     residual (μ.map (a • ·)) (ν.map (a • ·)) ξ = residual μ ν (a • ξ) := by
-  simp only [FourierTransport.residual,error,charFun_map_smul,smul_comm a (2*π)]
+  simp only [TruthMines.Core.Analysis.FourierTransport.residual,error,charFun_map_smul,smul_comm a (2*π)]
 
 lemma scaled_decay (h : ℝ) (hk : 1 ≤ 2*h+(d:ℝ)) (hx : 0 < x) (ξ : Space d) :
     decay h ξ * residual μ ν ((2/x) • ξ)^2 ≤
@@ -55,7 +55,7 @@ lemma scaled_decay (h : ℝ) (hk : 1 ≤ 2*h+(d:ℝ)) (hx : 0 < x) (ξ : Space d
   rcases (norm_nonneg ξ).eq_or_lt with he|hr
   · have hn := norm_eq_zero.mp he.symm
     rw [hn,smul_zero]
-    have hz : residual μ ν 0 = 0 := by simp [FourierTransport.residual,error]
+    have hz : residual μ ν 0 = 0 := by simp [TruthMines.Core.Analysis.FourierTransport.residual,error]
     rw [hz,zero_pow (by decide : 2 ≠ 0),mul_zero]
     exact mul_nonneg (by positivity) (portion_nn _ _ _ hx _)
   have ha : 0 < 2/x := by positivity

@@ -12,8 +12,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -43,12 +44,12 @@ lemma singleton_bound {A : Bits → Prop}
     intro y hy
     by_cases he : x = y
     · rw [ite_eq_left he]
-      exact flag_le _
+      exact ind_le_one _
     have hb : ¬ A y := fun a => he (h x y hx (source_len hy) ha a)
-    simp [he,flag,hb]
+    simp [he,ind,hb]
   have he : prob (source m) A = 0 := by
     refine Eq.trans ?_ ((source m).const 0)
-    exact econgr fun x hx => by simp [flag,show ¬ A x from fun a => hh ⟨_,source_len hx,a⟩]
+    exact econgr fun x hx => by simp [ind,show ¬ A x from fun a => hh ⟨_,source_len hx,a⟩]
   rw [he,precision]
   positivity
 
@@ -80,7 +81,7 @@ lemma pair_collision (hij : i < j) (hn : j+m ≤ n) :
   intro x hx
   have hh := source_len hx
   have ht : slice j m (u++x) = x := by rw [slice,← hl,List.drop_append_length,← hh,List.take_length]
-  rw [← (source r).const (flag (slice i m (u++x) = x))]
+  rw [← (source r).const (ind (slice i m (u++x) = x))]
   apply econgr
   intro v _
   rw [slice_first (by rw [List.length_append]; omega : i+m ≤ (u++x).length),
@@ -94,7 +95,7 @@ lemma repeat_bound (hn : N+(m+1) ≤ n) :
     by_cases h : a.1 < a.2
     · have hj := mem_range.mp (mem_product.mp ha).2
       exact (prob_mono fun _ _ ht => ht.2).trans (pair_collision h (by omega))
-    simp [F,h,prob,flag,precision]
+    simp [F,h,prob,ind,precision]
   have hh := prob_union (source n) T F he
   rw [show (T.card:ℝ) = (N+2:ℝ)^2 by simp [T,sq]] at hh
   refine (prob_mono ?_).trans hh

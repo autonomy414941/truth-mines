@@ -27,7 +27,6 @@ open MeasureTheory Filter Topology Set Bundle Function
 open scoped ENNReal Topology Manifold ContDiff InnerProductSpace
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
 
 local notation "I₄" => 𝓘(ℝ, Vec4)

@@ -22,7 +22,7 @@ noncomputable section
 open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.Core.Geometry.Hodge (pairPeriodLattice isClosed_pairPeriodLattice
+open TruthMines.Core.AlgebraicGeometry.Hodge (pairPeriodLattice isClosed_pairPeriodLattice
   isCompact_range_of_periodic_pairPeriodLattice)
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve

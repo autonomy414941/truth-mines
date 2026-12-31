@@ -32,8 +32,8 @@ private lemma regular_pair (hd : k.factorial ∣ D) (hp : D ∣ P) {i j : Fin k}
 The step includes each nonzero offset as a factor. -/
 theorem scales (hD : 0 < D) (hd : k.factorial ∣ D) :
     ∃ B : ℕ, ∀ X : ℕ, ∃ P : ℕ, X < P ∧ D ∣ P ∧
-      (∀ j : Pos k, P + delta D j ≤ X + B) ∧
-      Pairwise (fun i j : Pos k => (P + delta D i).Coprime (P + delta D j)) := by
+      (∀ j : Option (Fin k), P + delta D j ≤ X + B) ∧
+      Pairwise (fun i j : Option (Fin k) => (P + delta D i).Coprime (P + delta D j)) := by
   let step := D * ∏ i : Fin k, delta D (some i)
   have hs : 0 < step := Nat.mul_pos hD (prod_pos fun i _ => by simp [delta])
   let B := D + step + 1 + D*k

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AverageTrace.Product
-public import TruthMines.Results.AverageTrace.NativeDeletion
+public import TruthMines.Core.InformationTheory.DeletionChannel.TraceComplex
 
 /-!
 # A triangular inverse to the deletion channel
@@ -13,7 +13,7 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 open scoped ComplexConjugate
 
 variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}

@@ -20,7 +20,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
 variable {d k : ℕ} [NeZero d] {p D F B K : ℝ} {μ ν : Measure (Space d)}
@@ -28,7 +28,7 @@ variable {d k : ℕ} [NeZero d] {p D F B K : ℝ} {μ ν : Measure (Space d)}
 
 lemma half_pos (d : ℕ) [NeZero d] : 0 < loss d := by
   have := NeZero.pos d
-  unfold FourierTransport.loss
+  unfold TruthMines.Core.Analysis.FourierTransport.loss
   positivity
 
 def schedule (W : Profile) (μ ν : Measure (Space d)) (p D F K : ℝ) (k i : ℕ) :=

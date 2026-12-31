@@ -22,13 +22,13 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
 
 open TruthMines.FourierCritical.Examples
-open TruthMines.FourierTransport.Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.SlicingSharpness hiding axis tilt
 open Fan (Model signal spacingFactor cost)
 

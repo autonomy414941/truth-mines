@@ -32,10 +32,6 @@ lemma Inside.int [IsFiniteMeasure P] (h : Inside P B) {f : Space d → ℝ}
 
 lemma Inside.first [IsFiniteMeasure P] (h : Inside P B) : First P := h.int continuous_norm
 
-lemma ae_half {p : Space d → Prop} (hp : ∀ᵐ x ∂P, p x) (hq : ∀ᵐ x ∂Q, p x) :
-    ∀ᵐ x ∂half P Q, p x :=
-  Measure.ae_smul_measure (ae_add_measure_iff.mpr ⟨hp,hq⟩) _
-
 variable [NeZero d]
 
 def coord (x : Space d) := ⟪e0 d,x⟫

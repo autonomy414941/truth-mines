@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SyncTrace.Block
-public import TruthMines.Results.AverageTrace.ComplexExpectation
+public import TruthMines.Core.InformationTheory.FiniteExperiment.ComplexExpectation
 
 /-!
 # Complex expectations over a random block
@@ -13,7 +13,7 @@ namespace TruthMines.Results.SyncTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
 open scoped ComplexConjugate
 
 variable {x y w : Bits} {i j k l m n N R r s d : ℕ}

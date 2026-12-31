@@ -2,12 +2,14 @@ module
 
 public import TruthMines.Results.FixedOrderBases.Good
 public import TruthMines.Results.FixedOrderBases.Budget
+import TruthMines.Core.NumberTheory.MixedRadix
 
 /-! # Repairing exceptional marks with shared low digits -/
 
 @[expose] public section
 
 open Finset TruthMines.Results.CyclicTripleBasis
+open TruthMines.Core.NumberTheory.MixedRadix (radix_block)
 open scoped Classical
 
 namespace TruthMines.Results.FixedOrderBases

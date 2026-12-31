@@ -33,8 +33,8 @@ Headline claims are declared in `TruthMines/Results/UnitDistanceDensity9D/Statem
 ## Architecture & Module Inventory
 
 1. **Measure-Theoretic, Ultraspherical, and Torus Spectral Dual Foundation**
-   - `Defs.lean`: Euclidean space `Space9 = EuclideanSpace ℝ (Fin 9)`, `centeredCube`, `IsUnitDistanceAvoiding`, `upperCubeDensity`, `unitDistanceSupremeDensity`, `IsMeasurableUnitDistanceColoring`, `measurableChromaticNumber`, explicit $20^9$-color Borel subcube witness (`exists_measurableUnitDistanceColoring`), and compact periodized reduction.
-   - `Periodization.lean`: Thickened unit-distance separation for compact avoiding sets and embedding onto the nine-dimensional unit flat torus `UnitAddTorus (Fin 9)`.
+   - `Statement.lean` and `TruthMines.Core.Geometry.EuclideanPeriodization`: Euclidean space `Space9 = EuclideanSpace ℝ (Fin 9)`, `centeredCube`, `IsUnitDistanceAvoiding`, `upperCubeDensity`, `unitDistanceSupremeDensity`, `IsMeasurableUnitDistanceColoring`, `measurableChromaticNumber`, finite Borel grid-coloring witness (`exists_measurableUnitDistanceColoring`), and compact periodized reduction.
+     The same Core module supplies thickened unit-distance separation for compact avoiding sets and embedding onto the nine-dimensional unit flat torus `UnitAddTorus (Fin 9)`.
    - `SphericalProfiles.lean`: Exact ultraspherical Fourier radial kernels $\Omega_5$, $\Omega_7$, $\Omega_9$, and $\Omega_{11}$, integral representations, alternating Taylor envelopes up to degree $16$, scale-derivative ladder $\Omega_9 \to \Omega_7 \to \Omega_5 \to \operatorname{sinc} \to \cos$, and three-term spherical Bessel recurrences.
    - `RotationalAverage.lean`: Nine-dimensional cap-slice integration, positive semidefiniteness of $\Omega_9$ radial Gram matrices (`omega9_matrix_posSemidef`), and two-vector orthonormal plane-frame integration on $B^9 \times B^9$.
    - `SpectralDual.lean`: Parseval autocorrelation expansion on `UnitAddTorus (Fin 9)`, four-rung radial scale-derivative transfer (`radialLadder9D_vanish`), planar hypermetric cut responses (`PlanarHypermetricCut`), and master dual density theorem `unitDistanceSupremeDensity_le_of_dualProfile`.

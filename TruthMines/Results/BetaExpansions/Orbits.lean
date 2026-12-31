@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Coincidence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Coincidence
 public import TruthMines.Results.Cobham.Disjoint
 
 /-!
@@ -15,6 +15,8 @@ public section
 noncomputable section
 
 namespace TruthMines.BetaExpansions
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words Cobham
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
@@ -74,7 +76,7 @@ theorem orbit_return {K : IntermediateField ℚ ℂ} [NumberField K]
   obtain ⟨s,hw⟩ := sampling_of_frequently hB
   have he := sum_orbit hα hd hy hb
   have hm : series α f d ∈ K :=
-    (dichotomy (approximable ha hα f hd hw).mem).resolve_right (fun h => h (he.symm ▸ hz))
+    (dichotomy (approximable_mem_blockField (approximable ha hα f hd hw))).resolve_right (fun h => h (he.symm ▸ hz))
   let Z : K := ⟨_,hm⟩
   have hZ : series α f d = algebraMap K ℂ Z := rfl
   have hrem := orbit_map ha hy (hZ.symm.trans he)

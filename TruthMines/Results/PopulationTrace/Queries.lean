@@ -13,9 +13,9 @@ namespace TruthMines.Results.PopulationTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.UniformAverage (ind_nonneg ind_le_one)
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}
@@ -69,8 +69,8 @@ lemma queries_card (n k : ℕ) : (queries n k).card ≤ (n+1)*(n*2+1)^k := by
 lemma feature_bounded (q : Query) : bounded (feature q) := by
   intro x
   unfold feature
-  rw [abs_of_nonneg (flag_pos _)]
-  exact flag_le _
+  rw [abs_of_nonneg (ind_nonneg _)]
+  exact ind_le_one _
 
 end
 

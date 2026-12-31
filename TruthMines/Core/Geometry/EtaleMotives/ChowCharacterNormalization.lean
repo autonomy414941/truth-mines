@@ -9,7 +9,7 @@ the normalization distinguishes the signed integrality convention even in
 the presence of integral Chow torsion. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives
 namespace ChowNewton
 variable {R : Type*} [CommRing R]

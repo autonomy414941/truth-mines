@@ -118,9 +118,8 @@ theorem unitDistanceSupremeDensity_lt_davies :
 theorem not_exists_measurableUnitDistanceColoring_of_lt_358167 {k : ℕ} (hk : k < 358167) :
     ¬ ∃ c : Space19 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   have hk_le : (k : ℝ) ≤ 358166 := by exact_mod_cast Nat.lt_succ_iff.mp hk
-  refine not_exists_measurableUnitDistanceColoring_of_supreme_le
-    unitDistanceSupremeDensity_le_349_div_125000000
-    (by norm_num : (0 : ℝ) ≤ (349 : ℝ) / 125000000) ?_
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 19)
+    unitDistanceSupremeDensity_le_349_div_125000000 ?_
   calc (k : ℝ) * ((349 : ℝ) / 125000000)
     _ ≤ 358166 * ((349 : ℝ) / 125000000) := by linarith
     _ < 1 := by norm_num
@@ -130,7 +129,8 @@ Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹⁹` requires
 colors. -/
 theorem measurableChromaticNumber_ge_358167 :
     358167 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 358166)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 19) (m := 358166)
     unitDistanceSupremeDensity_le_349_div_125000000
     (by norm_num : (0 : ℝ) ≤ (349 : ℝ) / 125000000)
     (by norm_num : ((358166 : ℕ) : ℝ) * ((349 : ℝ) / 125000000) < 1)

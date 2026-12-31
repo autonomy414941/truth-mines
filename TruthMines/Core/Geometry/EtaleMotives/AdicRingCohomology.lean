@@ -15,7 +15,7 @@ degree, including finite torsion and integral or rational adic coefficients.
 
 @[expose] public section
 open CategoryTheory CategoryTheory.Functor Limits Opposite AlgebraicGeometry Abelian
-open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.GlobalHKR
 universe u v w a b
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives

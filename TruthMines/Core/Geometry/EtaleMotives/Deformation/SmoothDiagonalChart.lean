@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.VectorZeroRegular
-public import TruthMines.Core.Geometry.Hodge.HKR.ChartCovector
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.ChartCovector
 public import Mathlib.RingTheory.Regular.Flat
 /-! # Regular diagonal equations on an étale polynomial chart
 We use the polynomial translation and actual diagonal localization already
@@ -11,8 +11,8 @@ of a complex. -/
 open RingTheory.Sequence
 open scoped TensorProduct
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.Hochschild
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
 @[expose] public noncomputable section
 universe u
 variable (R : Type u) [CommRing R] (d : ℕ)

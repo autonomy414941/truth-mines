@@ -10,7 +10,7 @@ Evaluation and inclusion of one degree are scalar-extended separately; no
 identification of a tensor product with an infinite product is needed. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open ProjectiveSpace TensorChangeBase
 universe u

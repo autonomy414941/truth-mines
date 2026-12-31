@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.AverageTrace.Statement
 public import TruthMines.Results.AverageTrace.Decode
 
 /-!
@@ -12,9 +13,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
-
-
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 
 /-- Average failure probability for a deterministic estimator, under iid fair
 binary inputs and t conditionally independent reads. -/
@@ -45,13 +46,13 @@ lemma risk_le (h : ¬ s.exceptional) (n t : ℕ) :
   obtain ⟨v,hv,he⟩ := some_le hh
   refine ⟨s.decoder v n t,?_⟩
   calc
-    _ ≤ (source n).E (fun x => flag (¬ s.b.good s.k s.eta (v ++ x)) + s.testError n t) := by
+    _ ≤ (source n).E (fun x => ind (¬ s.b.good s.k s.eta (v ++ x)) + s.testError n t) := by
       apply Experiment.mono_mass
       intro x hx
       by_cases hg : s.b.good s.k s.eta (v ++ x)
       · exact (s.test_error v (source_len hv) h (source_len hx) hg t).trans
-          (le_add_of_nonneg_left (flag_pos _))
-      rw [flag,ite_eq_left hg]
+          (le_add_of_nonneg_left (ind_nonneg _))
+      rw [ind,ite_eq_left hg]
       exact (prob_le _ _).trans (le_add_of_nonneg_right (by unfold testError; positivity))
     _ ≤ _ := by
       rw [Experiment.add,Experiment.point_const]

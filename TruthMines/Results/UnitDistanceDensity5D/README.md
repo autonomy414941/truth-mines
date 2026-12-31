@@ -35,8 +35,8 @@ All headline claims are stated in `TruthMines/Results/UnitDistanceDensity5D/Stat
 ## Architecture & Module Inventory
 
 1. **Measure-Theoretic, Periodized Torus, and Spherical-Harmonic Foundation**
-   - `Statement.lean` & `Defs.lean`: Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 5$ (`Space5`, `centeredCube`, `IsUnitDistanceAvoiding`, `upperCubeDensity`, `unitDistanceSupremeDensity`, `IsMeasurableUnitDistanceColoring`, `measurableChromaticNumber`) and states the `Claim.*` propositions.
-   - `Periodization.lean`: Periodic torus projection onto `UnitAddTorus (Fin 5)` with period $L + 2$, fundamental-cube Jacobian identity, and unit-distance autocorrelation vanishing on an open radial neighborhood of $1$.
+   - `Statement.lean`: Defines the aliases `Space5`, `IsUnitDistanceAvoiding` and `unitDistanceSupremeDensity`, problem-specific Bessel vocabulary, and the `Claim.*` propositions.
+   - `TruthMines.Core.Geometry.EuclideanPeriodization`: Supplies the shared centered-cube density, finite measurable coloring, chromatic number, cover reduction, and projection into the unit torus `UnitAddTorus (Fin 5)` at scale `L + 2` with the exact Haar volume identity.
    - `SphericalProfiles.lean`: Closed-form spherical Bessel profiles $\Omega_5(x) = 3(\sin x - x\cos x)/x^3$ ($= 3 j_1(x)/x$) and $\Omega_7(x) = 15\bigl((3 - x^2)\sin x - 3 x \cos x\bigr)/x^5$ ($= 15 j_2(x)/x^2$), integral representations against $(1 - t^2)$ and $(1 - t^2)^2$ on $[-1, 1]$, power-series bounds near $0$, scale-derivative ladder $\Omega_5 \to \operatorname{sinc} \to \cos$, and $\Omega_5'(x) = -\frac{x}{5}\Omega_7(x)$.
    - `RotationalAverage.lean`: Five-dimensional `O(5)` rotational averaging over `rotDomain` via Gram--Schmidt frame completion, Bochner positive semidefiniteness `omega5_matrix_posSemidef` of $\Omega_5(\rho\,\mathrm{dist}(u_i, u_j))$ on arbitrary finite subsets of $\mathbb{R}^5$, and planar rotational inner-product integration.
    - `SpectralDual.lean`: Connects `rotFrame5D` and the two-rung radial-derivative ladder (`omega5`, `Real.sinc`, `Real.cos`) to `TruthMines.Core.Geometry.TorusSpectralDual` (`compact_volume_le_of_dualProfile`, `upperCubeDensity_le_of_dualProfile`, `unitDistanceSupremeDensity_le_of_dualProfile`).
@@ -60,7 +60,7 @@ All headline claims are stated in `TruthMines/Results/UnitDistanceDensity5D/Stat
 
 ## Verification
 
-All ten Lean modules use pure analytic and algebraic proofs (`0` `sorry`, `0` `native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) and compile under `-DwarningAsError=true`.
+All eight local Lean modules use pure analytic and algebraic proofs (`0` `sorry`, `0` `native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) and compile under `-DwarningAsError=true`.
 
 ```bash
 lake build TruthMines.Results.UnitDistanceDensity5D.Solution

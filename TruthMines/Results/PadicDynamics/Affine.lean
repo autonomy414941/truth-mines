@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Blocks
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
 
 /-!
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real Finset
+open Core.NumberTheory Arith Core.Combinatorics.Words Filter Real Finset
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -103,7 +103,7 @@ theorem ratio_ne (h : Orbit v r t d y) (i : ℕ) {m : ℕ} (hm : 0 < m) :
 theorem budget (h : Orbit v r t d y) :
     ∃ C : ℝ, 0 ≤ C ∧ log 2 ≤ C ∧ ∀ i m,
       height (part r t d i m) ≤ C * m ∧ height (ratio r d i m) ≤ C * m := by
-  obtain ⟨B,hB,hb⟩ := BetaExpansions.letter_bound h.finite
+  obtain ⟨B,hB,hb⟩ := TruthMines.Core.Combinatorics.Words.letter_bound h.finite
     (fun a => height (t a) + height (r a))
   have hl : 0 ≤ log 2 := log_nonneg (by norm_num)
   let C := log 2 + B

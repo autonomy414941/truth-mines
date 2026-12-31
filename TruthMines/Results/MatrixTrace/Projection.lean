@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
-public import TruthMines.Results.AverageTrace.ComplexExpectation
+public import TruthMines.Core.InformationTheory.FiniteExperiment.ComplexExpectation
 
 /-!
 # From a complex test to a bounded real test
@@ -13,7 +13,8 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped ComplexConjugate
 
 variable {ι : Type} {F : ι → ℂ} {A : ℝ}

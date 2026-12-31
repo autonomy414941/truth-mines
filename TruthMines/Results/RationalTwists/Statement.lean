@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Statement
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Order.Basic
@@ -23,7 +23,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box)
 
 /-- Signed squarefree twists with a nontrivial affine rational point.
 There is no bound on either rational coordinate or its denominator. -/

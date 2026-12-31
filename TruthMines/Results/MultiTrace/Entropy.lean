@@ -1,19 +1,26 @@
 module
 
-public import TruthMines.Results.MultiTrace.Finite
+public import TruthMines.Results.MultiTrace.Statement
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Sampling
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
-# Entropy inequalities for finite experiments and partial observations
+# Entropy of finitely supported experiments
+
+Entropy, pushforward and code inequalities for arbitrary finite supports.
+The Gibbs inequality is the native finite Law theorem restricted to the
+actual support. Independent list sampling preserves the original entropy law.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.MultiTrace
-
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+namespace TruthMines.Results.MultiTrace
 
+open Finset Real TruthMines.Core.InformationTheory.FiniteExperiment
+
+section
 variable {α β : Type} {P Q : Experiment α}
 
 lemma entropy_nn (P : Experiment α) : 0 ≤ entropy P :=
@@ -52,18 +59,21 @@ lemma entropy_push (P : Experiment α) (f : α → β) : entropy (push P f) ≤ 
 lemma weight_code {w : α → ℝ} (hw0 : ∀ a, 0 ≤ w a) (h : ∀ a, 0 < P.mass a → 0 < w a)
     (hw : ∀ s : Finset α, ∑ a ∈ s, w a ≤ 1) :
     entropy P ≤ P.E (fun a => -log (w a)) := by
+  classical
   obtain ⟨s,hs⟩ := P.expand
-  have he (a : α) : P.mass a * -log (P.mass a) ≤
-      P.mass a * -log (w a) + (w a - P.mass a) := by
-    rcases (P.mass_nonneg a).eq_or_lt with hz|hp
-    · simpa only [← hz, zero_mul, zero_add, sub_zero] using hw0 a
-    linarith only [log_loss hp.le (h a hp)]
-  have hu := sum_le_sum (s := s) (fun a _ => he a)
-  have ht := hs (fun _ => 1)
-  simp only [sum_add_distrib, sum_sub_distrib] at hu
-  simp only [Experiment.point_const,mul_one] at ht
+  have ht : ∑ a ∈ s, P.mass a = 1 := by
+    simpa only [Experiment.point_const,mul_one] using (hs (fun _ => 1)).symm
+  let Q : TruthMines.Core.InformationTheory.Law ↥s :=
+    ⟨fun a => P.mass a, fun a => P.mass_nonneg a, by simpa [Finset.sum_attach] using ht⟩
+  have he := Q.gibbs (fun a => w a) (fun a => hw0 a)
+    (by simpa [Finset.sum_attach] using hw s) (fun a ha => h a ha)
   rw [entropy,hs,hs]
-  linarith only [hu,ht,hw s]
+  change (∑ a ∈ s.attach, P.mass a.val * -log (P.mass a.val)) ≤
+    ∑ a ∈ s.attach, P.mass a.val * -log (w a.val) at he
+  rw [Finset.sum_attach s (fun a => P.mass a * -log (P.mass a)),
+    Finset.sum_attach s (fun a => P.mass a * -log (w a))] at he
+  exact he
+
 
 lemma sum_partial (P : Experiment α) (s : Finset α) (f : α → ℝ) (h : ∀ a, 0 ≤ f a) :
     ∑ a ∈ s, P.mass a * f a ≤ P.E f := by
@@ -118,7 +128,29 @@ lemma entropy_guess (P : Experiment α) (f : α → β) (G : β → Experiment �
   intro a ha
   apply (neg_le_neg (log_le_log (hp a ha) (hm a))).trans
   rw [log_mul (push_pos ha f).ne' (h a ha).ne', neg_add]
+end
 
+section
+variable {α : Type}
+
+lemma sample_entropy (P : Experiment α) (n : ℕ) :
+    entropy (sample P n) = n * entropy P := by
+  induction n with
+  | zero => simp [sample,entropy, Experiment.mass]
+  | succ n ih =>
+    have ht : entropy (sample P (n+1)) = entropy P + entropy (sample P n) := by
+      unfold entropy
+      rw [sample_succ]
+      calc
+        _ = P.E (fun a => (sample P n).E
+            (fun x => -log (P.mass a) + -log ((sample P n).mass x))) := by
+          apply econgr
+          intro a ha
+          apply econgr
+          intro x hx
+          rw [sample_mass, log_mul ha.ne' hx.ne', neg_add]
+        _ = _ := by simp only [Experiment.add,Experiment.point_const]
+    rw [ht, ih, Nat.cast_add, Nat.cast_one, add_mul,one_mul,add_comm]
 end
 
 end TruthMines.Results.MultiTrace
