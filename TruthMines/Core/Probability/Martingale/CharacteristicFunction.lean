@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Probability.Martingale.QuadraticVariation
+public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -24,22 +25,26 @@ noncomputable section
 
 namespace TruthMines.Core.Probability.Martingale
 
-/-- The characteristic exponential of a real argument. -/
-def characteristicPhase (u x : ℝ) : ℂ := Complex.exp ((u*x : ℝ) * Complex.I)
+/-- Real formula for Mathlib's native bounded characteristic function. -/
+theorem innerProbChar_real_apply (u x : ℝ) :
+    BoundedContinuousFunction.innerProbChar u x = Complex.exp ((u*x : ℝ) * Complex.I) := by
+  rw [BoundedContinuousFunction.innerProbChar_apply]
+  simp [mul_comm]
 
-theorem norm_characteristicPhase (u x : ℝ) : ‖characteristicPhase u x‖ = 1 := by
-  simp [characteristicPhase, Complex.norm_exp]
+theorem norm_characteristicPhase (u x : ℝ) : ‖BoundedContinuousFunction.innerProbChar u x‖ = 1 := by
+  simp [innerProbChar_real_apply, Complex.norm_exp]
 
 theorem characteristicPhase_add (u x y : ℝ) :
-    characteristicPhase u (x+y) = characteristicPhase u x * characteristicPhase u y := by
-  unfold characteristicPhase
+    BoundedContinuousFunction.innerProbChar u (x+y) =
+      BoundedContinuousFunction.innerProbChar u x * BoundedContinuousFunction.innerProbChar u y := by
+  simp_rw [innerProbChar_real_apply]
   push_cast
   rw [mul_add, add_mul, Complex.exp_add]
 
 /-- A global cubic remainder bound for the characteristic exponential
 on the imaginary axis (no exponential moment hypothesis). -/
 theorem characteristicPhase_taylor (u x : ℝ) :
-    ‖characteristicPhase u x - (1 + (u*x : ℝ) * Complex.I - ((u*x)^2/2 : ℝ))‖ ≤
+    ‖BoundedContinuousFunction.innerProbChar u x - (1 + (u*x : ℝ) * Complex.I - ((u*x)^2/2 : ℝ))‖ ≤
       (Real.exp 1 + 4) * |u*x|^3 := by
   let z : ℂ := (u*x : ℝ) * Complex.I
   let r : ℝ := |u*x|
@@ -52,6 +57,7 @@ theorem characteristicPhase_taylor (u x : ℝ) :
       1 + z - ((u*x)^2/2 : ℝ) := by
     norm_num [Finset.sum_range_succ, hz2]
     ring
+  rw [innerProbChar_real_apply]
   change ‖Complex.exp z - (1 + z - ((u*x)^2/2 : ℝ))‖ ≤ (Real.exp 1+4)*r^3
   by_cases hr : r ≤ 1
   · rw [← he]
@@ -61,7 +67,7 @@ theorem characteristicPhase_taylor (u x : ℝ) :
       _ ≤ r^3 * Real.exp 1 := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hr) (by dsimp [r]; positivity)
       _ ≤ _ := by nlinarith [show 0 ≤ r^3 by dsimp [r]; positivity])
   · have hr1 : 1 ≤ r := le_of_lt (lt_of_not_ge hr)
-    have hnorm : ‖Complex.exp z‖ = 1 := norm_characteristicPhase u x
+    have hnorm : ‖Complex.exp z‖ = 1 := by simpa only [innerProbChar_real_apply] using norm_characteristicPhase u x
     have hnorm2 : ‖(((u*x)^2/2 : ℝ) : ℂ)‖ = r^2/2 := by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity), ← sq_abs]
     have ht := norm_sub_le (Complex.exp z) (1 + z - (((u*x)^2/2 : ℝ) : ℂ))

@@ -73,13 +73,6 @@ section Measure
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
 
-/-- Fourth moments of a real process on a bounded time interval. The
-separate L⁴ premise in the main theorem ensures these integrals are
-genuine moments. -/
-def HasFourthIncrementBound (M : ℝ → Ω → ℝ) (μ : Measure Ω) (a b C : ℝ) : Prop :=
-  ∀ s t, s ∈ Icc a b → t ∈ Icc a b → s ≤ t →
-    (∫ ω, (increment M s t ω)^4 ∂μ) ≤ C*(t-s)^2
-
 omit [IsProbabilityMeasure μ] in
 private theorem increment_L4 (h4 : ∀ t, MemLp (M t) 4 μ) (s t : ℝ) :
     MemLp (increment M s t) 4 μ := (h4 t).sub (h4 s)
@@ -101,13 +94,13 @@ private theorem increment_fourth_integrable (h4 : ∀ t, MemLp (M t) 4 μ) (s t 
   have h := (increment_L4 h4 s t).integrable_norm_pow (by norm_num : (4:ℕ) ≠ 0)
   simpa only [Real.norm_eq_abs, show (4:ℕ)=2*2 by norm_num, pow_mul, sq_abs] using h
 
-private theorem mean_increment_sq (hM : Martingale M F μ)
+theorem mean_increment_sq_of_deterministicQV (hM : Martingale M F μ)
     (h4 : ∀ t, MemLp (M t) 4 μ)
     {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
     (∫ ω, (increment M s t ω)^2 ∂μ) = v t-v s := by
   have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
-  have hc := increment_sq_condExp_eq_clock hM h2 hst (hQV s t hs ht hst)
+  have hc := increment_sq_condExp_eq_clock hM h2 hst (hQV s t hs ht hst).2
   rw [← integral_condExp (F.le s)]
   rw [integral_congr_ae hc]
   simp
@@ -121,15 +114,15 @@ private theorem uniformGrid_mem_Icc {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t
          _ = t := uniformGrid_end s t n
 
 private theorem mesh_error_sum (hM : Martingale M F μ) (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b s t C : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    (hFourth : HasFourthIncrementBound M μ a b C)
+    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (∑ i ∈ Finset.range (n+1), ∫ ω, |increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω|^3 ∂μ) ≤
-      ε*(v t-v s) + ε⁻¹*C*(t-s)^2/(n+1) := by
+      ε*(v t-v s) + ε⁻¹*(∑ i ∈ Finset.range (n+1), ∫ ω,
+        (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) := by
   let g := uniformGrid s t n
   have hb (i : ℕ) (hi : i ∈ Finset.range (n+1)) :
       (∫ ω, |increment M (g i) (g (i+1)) ω|^3 ∂μ) ≤
-        ε*(v (g (i+1))-v (g i)) + ε⁻¹*C*((t-s)/(n+1))^2 := by
+        ε*(v (g (i+1))-v (g i)) + ε⁻¹*(∫ ω, (increment M (g i) (g (i+1)) ω)^4 ∂μ) := by
     have hi' := Finset.mem_range.mp hi
     have hi1 : i+1 ≤ n+1 := by omega
     have hsi := uniformGrid_mem_Icc hs ht hst (le_of_lt hi')
@@ -141,18 +134,12 @@ private theorem mesh_error_sum (hM : Martingale M F μ) (h4 : ∀ t, MemLp (M t)
       ((hi1'.const_mul ε).add (hi2'.const_mul ε⁻¹)) (fun ω ↦ cube_le_quad_fourth _ hε)
     simp only [Pi.add_apply] at h
     rw [integral_add (hi1'.const_mul ε) (hi2'.const_mul ε⁻¹), integral_const_mul, integral_const_mul,
-      mean_increment_sq hM h4 hQV hsi hti hsti] at h
-    have hh := hFourth (g i) (g (i+1)) hsi hti hsti
-    rw [show g (i+1)-g i = (t-s)/(n+1) from uniformGrid_step s t n i] at hh
-    have hh' := mul_le_mul_of_nonneg_left hh (inv_nonneg.mpr hε.le)
-    rw [← mul_assoc] at hh'
-    exact h.trans (add_le_add (le_refl _) hh')
+      mean_increment_sq_of_deterministicQV hM h4 hQV hsi hti hsti] at h
+    exact h
   refine (Finset.sum_le_sum hb).trans_eq ?_
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, sum_clock_diff v s t n (n+1), uniformGrid_end,
-    Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  push_cast
-  have hn : (n:ℝ)+1 ≠ 0 := by positivity
-  field_simp [hn]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+    sum_clock_diff v s t n (n+1), uniformGrid_end]
+
 
 end Measure
 

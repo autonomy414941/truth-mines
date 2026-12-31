@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Probability.Martingale.PartitionLimit
+public import TruthMines.Core.Probability.Martingale.Clock
 public import Mathlib.Probability.Distributions.Gaussian.Real
 import all TruthMines.Core.Probability.Martingale.PartitionLimit
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -27,88 +27,76 @@ namespace TruthMines.Core.Probability.Martingale
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
 
-/-- A nondecreasing Lipschitz clock on a bounded real interval.
-The constant is expressed by the actual two-point increment bound. -/
-def IsLipschitzClockOn (v : ℝ → ℝ) (a b B : ℝ) : Prop :=
-  ∀ s t, s ∈ Icc a b → t ∈ Icc a b → s ≤ t → 0 ≤ v t-v s ∧ v t-v s ≤ B*(t-s)
-
-private theorem clock_step_square_sum {a b s t B : ℝ}
-    (hclock : IsLipschitzClockOn v a b B)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (n : ℕ) (u : ℝ) :
-    (∑ i ∈ Finset.range (n+1), (u^2*(v (uniformGrid s t n (i+1))-v (uniformGrid s t n i))/2)^2) ≤
-      (u^2*B/2)^2*(t-s)^2/(n+1) := by
-  let g := uniformGrid s t n
-  have hb (i : ℕ) (hi : i ∈ Finset.range (n+1)) :
-      (u^2*(v (g (i+1))-v (g i))/2)^2 ≤ (u^2*B/2)^2*((t-s)/(n+1))^2 := by
-    have hi' := Finset.mem_range.mp hi
-    have h := hclock (g i) (g (i+1)) (uniformGrid_mem_Icc hs ht hst hi'.le)
-      (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ i))
-    rw [show g (i+1)-g i = (t-s)/(n+1) from uniformGrid_step s t n i] at h
-    have h' : 0 ≤ u^2*(v (g (i+1))-v (g i))/2 := div_nonneg (mul_nonneg (sq_nonneg _) h.1) (by norm_num)
-    have hh : u^2*(v (g (i+1))-v (g i))/2 ≤ u^2*B/2*((t-s)/(n+1)) := by
-      have hh := mul_le_mul_of_nonneg_left h.2 (sq_nonneg u)
-      linarith only [hh, show u^2*(B*((t-s)/(n+1))) = 2*(u^2*B/2*((t-s)/(n+1))) by ring]
-    rw [← mul_pow]
-    exact pow_le_pow_left₀ h' hh _
-  refine (Finset.sum_le_sum hb).trans_eq ?_
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  push_cast
-  have hn : (n:ℝ)+1 ≠ 0 := by positivity
-  field_simp [hn]
-
 /-- The conditional Lévy characteristic-function identity for the regular
-deterministic-clock case. Fourth moments and deterministic quadratic
-variation are actual integral statements. The tested event may belong
-to the entire original past filtration, not only the process filtration. -/
+deterministic-clock case, from the vanishing fourth-order mesh error.
+The mean-square theorem later derives that error from centered-square
+orthogonality. The tested event may belong to the entire original past
+filtration, not only the process filtration. -/
 theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
     (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b B C : ℝ} (hclock : IsLipschitzClockOn v a b B)
+    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
     (hQV : HasDeterministicQuadraticVariation M μ v a b)
-    (hFourth : HasFourthIncrementBound M μ a b C)
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
+    (hFourthLimit : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range (n+1), ∫ ω,
+      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) atTop (𝓝 0))
     {A : Set Ω} (hA : MeasurableSet[F s] A) (u : ℝ) :
-    (∫ ω in A, characteristicPhase u (increment M s t ω) ∂μ) =
+    (∫ ω in A, BoundedContinuousFunction.innerProbChar u (increment M s t ω) ∂μ) =
       Real.exp (-(u^2*(v t-v s)/2)) • ((μ.real A : ℝ) : ℂ) := by
-  let X : ℂ := (∫ ω in A, characteristicPhase u (increment M s t ω) ∂μ) -
+  let X : ℂ := (∫ ω in A, BoundedContinuousFunction.innerProbChar u (increment M s t ω) ∂μ) -
       Real.exp (-(u^2*(v t-v s)/2)) • ((μ.real A : ℝ) : ℂ)
   let c1 := (Real.exp 1+4)*|u|^3
   let c2 := Real.exp 1+2
   have hc1 : 0 ≤ c1 := by dsimp [c1]; positivity
   have hc2 : 0 ≤ c2 := by dsimp [c2]; positivity
   have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
+  have hmono : MonotoneOn v (Icc a b) :=
+    fun x hx y hy hxy ↦ sub_nonneg.mp (clock_increment_nonneg hM h4 hQV hx hy hxy)
+  let F4 (n : ℕ) := ∑ i ∈ Finset.range (n+1), ∫ ω,
+    (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ
+  let P2 (n : ℕ) := ∑ i ∈ Finset.range (n+1),
+    (u^2*(v (uniformGrid s t n (i+1))-v (uniformGrid s t n i))/2)^2
+  have hP2 : Tendsto P2 atTop (𝓝 0) := by
+    have hh := (clock_square_sum_tendsto hcont hmono hs ht hst).const_mul ((u^2/2)^2)
+    simp only [mul_zero] at hh
+    apply hh.congr
+    intro n
+    dsimp only [P2]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
   have hbound (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
-      ‖X‖ ≤ c1*(ε*(v t-v s)+ε⁻¹*C*(t-s)^2/(n+1)) +
-        c2*((u^2*B/2)^2*(t-s)^2/(n+1)) := by
+      ‖X‖ ≤ c1*(ε*(v t-v s)+ε⁻¹*F4 n) + c2*P2 n := by
     let g := uniformGrid s t n
-    let L (k : ℕ) := ∫ ω in A, characteristicPhase u (increment M s (g k) ω) ∂μ
+    let L (k : ℕ) := ∫ ω in A, BoundedContinuousFunction.innerProbChar u (increment M s (g k) ω) ∂μ
     let p (k : ℕ) := u^2*(v (g (k+1))-v (g k))/2
     let e (k : ℕ) := c1*(∫ ω, |increment M (g k) (g (k+1)) ω|^3 ∂μ)+c2*p k^2
     have hpk (k : ℕ) (hk : k < n+1) : 0 ≤ p k := by
-      have h := hclock (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
+      have h := clock_increment_nonneg hM h4 hQV (uniformGrid_mem_Icc hs ht hst hk.le)
         (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k))
-      exact div_nonneg (mul_nonneg (sq_nonneg _) h.1) (by norm_num)
+      exact div_nonneg (mul_nonneg (sq_nonneg _) h) (by norm_num)
     have hstep (k : ℕ) (hk : k < n+1) : ‖L (k+1) - Real.exp (-p k) • L k‖ ≤ e k := by
       have hgs : s ≤ g k := by
         calc s = g 0 := (uniformGrid_zero s t n).symm
              _ ≤ _ := uniformGrid_monotone hst n (Nat.zero_le k)
       have hgk := uniformGrid_monotone hst n (Nat.le_succ k)
       let D := increment M (g k) (g (k+1))
-      let G (ω : Ω) := characteristicPhase u (increment M s (g k) ω)
+      let G (ω : Ω) := BoundedContinuousFunction.innerProbChar u (increment M s (g k) ω)
       have hG : StronglyMeasurable[F (g k)] G := by
-        apply (show Continuous (characteristicPhase u) by unfold characteristicPhase; fun_prop).comp_stronglyMeasurable
+        apply (BoundedContinuousFunction.innerProbChar u).continuous.comp_stronglyMeasurable
         exact (hM.stronglyMeasurable (g k)).sub ((hM.stronglyMeasurable s).mono (F.mono hgs))
       have hD : Integrable D μ := (increment_L4 h4 _ _).integrable (by norm_num)
       have hMean := increment_condExp_zero hM hgk
       have hVar := increment_sq_condExp_eq_clock hM h2 hgk
         (hQV (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
-          (uniformGrid_mem_Icc hs ht hst (by omega)) hgk)
-      have hd := (hclock (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
-        (uniformGrid_mem_Icc hs ht hst (by omega)) hgk).1
+          (uniformGrid_mem_Icc hs ht hst (by omega)) hgk).2
+      have hd := clock_increment_nonneg hM h4 hQV (uniformGrid_mem_Icc hs ht hst hk.le)
+        (uniformGrid_mem_Icc hs ht hst (by omega)) hgk
       have h := characteristic_step (F.le (g k)) hD (increment_sq_integrable h4 _ _)
         (increment_cube_integrable h4 _ _) hG (fun ω ↦ (norm_characteristicPhase u _).le) hMean hd hVar
         (F.mono hgs A hA) u
-      have hphase (ω : Ω) : G ω * characteristicPhase u (D ω) =
-          characteristicPhase u (increment M s (g (k+1)) ω) := by
+      have hphase (ω : Ω) : G ω * BoundedContinuousFunction.innerProbChar u (D ω) =
+          BoundedContinuousFunction.innerProbChar u (increment M s (g (k+1)) ω) := by
         rw [← characteristicPhase_add]
         congr 1
         unfold D increment
@@ -119,30 +107,26 @@ theorem conditional_gaussian_characteristic (hM : Martingale M F μ)
     have hpSum : (∑ k ∈ Finset.range (n+1), p k) = u^2*(v t-v s)/2 := by
       simp only [p, ← Finset.sum_div, ← Finset.mul_sum, g, sum_clock_diff, uniformGrid_end]
     have hL0 : L 0 = ((μ.real A : ℝ) : ℂ) := by
-      simp [L, g, uniformGrid_zero, increment, characteristicPhase, integral_const]
-    have hLn : L (n+1) = ∫ ω in A, characteristicPhase u (increment M s t ω) ∂μ := by
+      simp [L, g, uniformGrid_zero, increment, innerProbChar_real_apply, integral_const]
+    have hLn : L (n+1) = ∫ ω in A, BoundedContinuousFunction.innerProbChar u (increment M s t ω) ∂μ := by
       simp only [L, g, uniformGrid_end]
     rw [hpSum, hL0, hLn] at htelescope
     change ‖X‖ ≤ _ at htelescope
     refine htelescope.trans ?_
     simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum]
-    exact add_le_add (mul_le_mul_of_nonneg_left (mesh_error_sum hM h4 hQV hFourth hs ht hst n hε) hc1)
-      (mul_le_mul_of_nonneg_left (clock_step_square_sum hclock hs ht hst n u) hc2)
-  have hinv : Tendsto (fun n : ℕ ↦ 1/((n:ℝ)+1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    exact add_le_add (mul_le_mul_of_nonneg_left (mesh_error_sum hM h4 hQV hs ht hst n hε) hc1) (le_refl _)
   have hεbound (ε : ℝ) (hε : 0 < ε) : ‖X‖ ≤ c1*ε*(v t-v s) := by
-    have hlim : Tendsto (fun n : ℕ ↦ c1*(ε*(v t-v s)+ε⁻¹*C*(t-s)^2/(n+1)) +
-            c2*((u^2*B/2)^2*(t-s)^2/(n+1))) atTop (𝓝 (c1*ε*(v t-v s))) := by
-      have hA := (tendsto_const_nhds (x := c1*ε*(v t-v s))).add
-        (hinv.const_mul (c1*(ε⁻¹*C*(t-s)^2)+c2*((u^2*B/2)^2*(t-s)^2)))
-      simp only [mul_zero, add_zero] at hA
-      apply hA.congr
-      intro n
-      ring
+    have hh : Tendsto F4 atTop (𝓝 0) := hFourthLimit
+    have hlim : Tendsto (fun n : ℕ ↦ c1*(ε*(v t-v s)+ε⁻¹*F4 n) + c2*P2 n)
+        atTop (𝓝 (c1*ε*(v t-v s))) := by
+      have h := ((tendsto_const_nhds (x := ε*(v t-v s))).add (hh.const_mul (ε⁻¹))).const_mul c1
+      have h' := h.add (hP2.const_mul c2)
+      simpa only [mul_zero, add_zero, mul_assoc] using h'
     exact le_of_tendsto_of_tendsto tendsto_const_nhds hlim (Eventually.of_forall fun n ↦ hbound n hε)
   have hX : ‖X‖ = 0 := by
     by_contra hne
     have hx : 0 < ‖X‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-    have hd : 0 ≤ v t-v s := (hclock s t hs ht hst).1
+    have hd : 0 ≤ v t-v s := clock_increment_nonneg hM h4 hQV hs ht hst
     let ε := ‖X‖/(2*(c1*(v t-v s)+1))
     have hε : 0 < ε := by dsimp [ε]; positivity
     have he := hεbound ε hε

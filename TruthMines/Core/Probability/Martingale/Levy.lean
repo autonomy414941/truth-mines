@@ -6,13 +6,12 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.Probability.Independence.CharacteristicFunction
 
 /-!
-# Lévy's characterization with deterministic quadratic variation
+# One-step characteristic comparison for Lévy's characterization
 
-Regular martingales with controlled fourth moments and deterministic
-partition quadratic variation have Gaussian increments independent of
-the past. The proof uses characteristic functions and finite partitions;
-no stochastic integral or general local-martingale quadratic-variation
-construction is assumed.
+The actual conditional first and second moments give a quantitative
+characteristic-function comparison against a Gaussian step, with a
+bounded adapted complex multiplier. The full partition limit and
+conditional law are derived in the following modules.
 -/
 
 @[expose] public section
@@ -41,9 +40,9 @@ private theorem bounded_complex_integrable {G : Ω → ℂ}
   (integrable_const (1 : ℝ)).mono' hG (Eventually.of_forall hb)
 
 private theorem phase_integrable {g : Ω → ℝ} (hg : AEStronglyMeasurable g μ) (u : ℝ) :
-    Integrable (fun ω ↦ characteristicPhase u (g ω)) μ := by
+    Integrable (fun ω ↦ BoundedContinuousFunction.innerProbChar u (g ω)) μ := by
   apply bounded_complex_integrable
-  · exact (show Continuous (characteristicPhase u) by unfold characteristicPhase; fun_prop).comp_aestronglyMeasurable hg
+  · exact (BoundedContinuousFunction.innerProbChar u).continuous.comp_aestronglyMeasurable hg
   · intro ω; rw [norm_characteristicPhase]
 
 /-- One conditional characteristic step, allowing an arbitrary bounded
@@ -55,13 +54,13 @@ theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     (hMean : μ[D | m] =ᵐ[μ] (0 : Ω → ℝ))
     {d : ℝ} (hd : 0 ≤ d) (hVar : μ[(fun ω ↦ D ω ^ 2) | m] =ᵐ[μ] (fun _ ↦ d))
     {A : Set Ω} (hA : MeasurableSet[m] A) (u : ℝ) :
-    ‖(∫ ω in A, G ω * characteristicPhase u (D ω) ∂μ) -
+    ‖(∫ ω in A, G ω * BoundedContinuousFunction.innerProbChar u (D ω) ∂μ) -
       (Real.exp (-(u^2*d/2)) : ℝ) • (∫ ω in A, G ω ∂μ)‖ ≤
       (Real.exp 1+4) * |u|^3 * (∫ ω, |D ω|^3 ∂μ) +
       (Real.exp 1+2) * (u^2*d/2)^2 := by
   let _ : MeasurableSpace Ω := mΩ
-  let X : Ω → ℂ := fun ω ↦ G ω * characteristicPhase u (D ω)
-  let R : Ω → ℂ := fun ω ↦ characteristicPhase u (D ω) -
+  let X : Ω → ℂ := fun ω ↦ G ω * BoundedContinuousFunction.innerProbChar u (D ω)
+  let R : Ω → ℂ := fun ω ↦ BoundedContinuousFunction.innerProbChar u (D ω) -
     (1 + (u * D ω : ℝ) * Complex.I - ((u*D ω)^2/2 : ℝ))
   let p := u^2*d/2
   let L : ℂ := ∫ ω in A, G ω ∂μ
@@ -84,7 +83,8 @@ theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   have hRi : Integrable (fun ω ↦ G ω * R ω) μ := by
     refine (hD3.const_mul ((Real.exp 1+4) * |u|^3)).mono' ?_ (Eventually.of_forall hRnorm)
     have hDm : AEStronglyMeasurable[mΩ] D μ := hD.aestronglyMeasurable
-    unfold R characteristicPhase
+    unfold R
+    simp_rw [innerProbChar_real_apply]
     fun_prop
   have hpoly (ω : Ω) : X ω =
       (G ω + ((u : ℂ) * Complex.I) * (D ω • G ω) - ((u^2/2 : ℝ) : ℂ) * (D ω^2 • G ω)) +

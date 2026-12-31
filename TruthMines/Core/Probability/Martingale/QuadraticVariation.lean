@@ -176,11 +176,13 @@ private theorem uniformQuadraticVariation_integrable
   exact real_sq_integrable (increment_memLp h2 _ _)
 
 /-- Deterministic quadratic variation in mean absolute error, for every
-subinterval of [a,b]. The L² partition convergence used in the
-regular Lévy characterization implies this condition. -/
+subinterval of [a,b]. Integrability of the absolute errors is part of
+the predicate; the L² partition convergence in the regular Lévy
+characterization implies it. -/
 def HasDeterministicQuadraticVariation (M : ℝ → Ω → ℝ) (μ : Measure Ω)
     (v : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ s t, s ∈ Icc a b → t ∈ Icc a b → s ≤ t →
+    (∀ n, Integrable (fun ω ↦ |uniformQuadraticVariation M s t n ω - (v t - v s)|) μ) ∧
     Tendsto (fun n : ℕ ↦ ∫ ω, |uniformQuadraticVariation M s t n ω - (v t - v s)| ∂μ)
       atTop (𝓝 0)
 

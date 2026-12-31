@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.Probability.Martingale.ConditionalLaw
+public import TruthMines.Core.Probability.Martingale.CenteredSquares
+import all TruthMines.Core.Probability.Martingale.CenteredSquares
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
@@ -27,10 +29,12 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 variable {F : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ} {v : ℝ → ℝ}
 
 /-- Deterministic quadratic variation as the genuine mean-square
-partition convergence condition on every subinterval. -/
+partition convergence condition on every subinterval, with square
+integrability of the actual differences included in the predicate. -/
 def HasMeanSquareDeterministicQV (M : ℝ → Ω → ℝ) (μ : Measure Ω)
     (v : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ s t, s ∈ Icc a b → t ∈ Icc a b → s ≤ t →
+    (∀ n, Integrable (fun ω ↦ (uniformQuadraticVariation M s t n ω - (v t-v s))^2) μ) ∧
     Tendsto (fun n : ℕ ↦ ∫ ω, (uniformQuadraticVariation M s t n ω - (v t-v s))^2 ∂μ)
       atTop (𝓝 0)
 
@@ -43,14 +47,7 @@ private theorem uniformQuadraticVariation_memLp
   intro i _
   let D := increment M (uniformGrid s t n i) (uniformGrid s t n (i+1))
   have hD : MemLp D 4 μ := (h4 _).sub (h4 _)
-  simp only [pow_two]
-  have : ENNReal.HolderTriple (4 : ℝ≥0∞) 4 2 := ⟨by
-    have h4 : (4 : ℝ≥0∞)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr (by norm_num)
-    have h2 : (2 : ℝ≥0∞)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr (by norm_num)
-    apply (ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.mpr ⟨h4,h4⟩) h2).mp
-    rw [ENNReal.toReal_add h4 h4]
-    norm_num⟩
-  exact hD.mul hD
+  exact memLp_sq_of_four hD
 
 private theorem meanAbs_le_of_sq {Y : Ω → ℝ} (hY : MemLp Y 2 μ) {ε : ℝ} (hε : 0 < ε) :
     (∫ ω, |Y ω| ∂μ) ≤ ε/2 + (∫ ω, Y ω^2 ∂μ)/ε := by
@@ -81,7 +78,8 @@ theorem meanSquareQV_implies_deterministicQV (h4 : ∀ t, MemLp (M t) 4 μ)
   have hY (n : ℕ) : MemLp (Y n) 2 μ :=
     (uniformQuadraticVariation_memLp h4 s t n).sub (memLp_const _)
   have hlim : Tendsto (fun n : ℕ ↦ ∫ ω, (Y n ω)^2 ∂μ) atTop (𝓝 0) :=
-    hQV s t hs ht hst
+    (hQV s t hs ht hst).2
+  refine ⟨fun n ↦ ((hY n).integrable (by norm_num)).abs, ?_⟩
   change Tendsto (fun n : ℕ ↦ ∫ ω, |Y n ω| ∂μ) atTop (𝓝 0)
   rw [Metric.tendsto_nhds]
   intro ε hε
@@ -93,23 +91,42 @@ theorem meanSquareQV_implies_deterministicQV (h4 : ∀ t, MemLp (M t) 4 μ)
     (div_lt_iff₀ hε).mpr (by linarith only [hn, show ε/2*ε=ε^2/2 by ring])
   linarith
 
-/-- Regular Lévy characterization: a real martingale with L⁴ coordinates,
-a deterministic Lipschitz clock, mean-square deterministic quadratic
-variation and the stated fourth-increment bound has exactly Gaussian
-increments independent of the full past. The conclusion is an equality
-of genuine conditional-event laws and native filtration independence. -/
+/-- The total fourth-order mesh error tends to zero directly from
+mean-square deterministic quadratic variation and clock continuity,
+using the centered-square martingale-difference identity. -/
+theorem fourth_variation_tendsto_zero (hM : Martingale M F μ)
+    (h4 : ∀ t, MemLp (M t) 4 μ)
+    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
+    (hQV : HasMeanSquareDeterministicQV M μ v a b)
+    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
+    Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range (n+1), ∫ ω,
+      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) atTop (𝓝 0) := by
+  have h := meanSquareQV_implies_deterministicQV h4 hQV
+  have hmono : MonotoneOn v (Icc a b) :=
+    fun x hx y hy hxy ↦ sub_nonneg.mp (clock_increment_nonneg hM h4 h hx hy hxy)
+  have hlim := (hQV s t hs ht hst).2.add (clock_square_sum_tendsto hcont hmono hs ht hst)
+  simp only [add_zero] at hlim
+  exact hlim.congr (fun n ↦ (fourth_sum_eq_variation_error_add_clock hM h4 h hs ht hst n).symm)
+
+/-- Regular deterministic-clock Lévy characterization: a real martingale
+with L⁴ coordinates, a continuous deterministic clock and actual
+mean-square deterministic quadratic variation has exactly Gaussian
+increments independent of the full past. No separate fourth-increment
+rate or Lipschitz clock condition is assumed or needed. The conclusion
+concerns fixed-time laws, not pathwise continuity of the original
+process. -/
 theorem levy_deterministic_clock (hM : Martingale M F μ)
     (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b B C : ℝ} (hclock : IsLipschitzClockOn v a b B)
+    {a b : ℝ} (hcont : ContinuousOn v (Icc a b))
     (hQV : HasMeanSquareDeterministicQV M μ v a b)
-    (hFourth : HasFourthIncrementBound M μ a b C)
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
     (∀ A, MeasurableSet[F s] A →
       Measure.map (increment M s t) (μ.restrict A) =
         μ A • gaussianReal 0 ((v t-v s).toNNReal)) ∧
     Indep (F s) (MeasurableSpace.comap (increment M s t) (borel ℝ)) μ := by
   have h := meanSquareQV_implies_deterministicQV h4 hQV
-  exact ⟨fun A hA ↦ conditional_gaussian_increment_law hM h4 hclock h hFourth hs ht hst hA,
-    gaussian_increment_indep_past hM h4 hclock h hFourth hs ht hst⟩
+  have h4lim := fourth_variation_tendsto_zero hM h4 hcont hQV hs ht hst
+  exact ⟨fun A hA ↦ conditional_gaussian_increment_law hM h4 hcont h hs ht hst h4lim hA,
+    gaussian_increment_indep_past hM h4 hcont h hs ht hst h4lim⟩
 
 end TruthMines.Core.Probability.Martingale

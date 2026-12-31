@@ -8,63 +8,80 @@ not claim the full local-martingale theorem.
 ## Main theorem
 
 Let `M : ℝ → Ω → ℝ` be a real Mathlib `Martingale M F μ` under a
-probability measure, with fourth integrable moments at each time.
-Fix a bounded real time interval [a,b], a nondecreasing Lipschitz clock
-v on that interval, and a constant C such that every increment
-within the interval satisfies
-$$
-  \mathbf E[(M_t-M_s)^4]\leq C(t-s)^2.
-$$
-For all s≤t in the interval suppose that the literal squared increment
-sum on the uniform partitions of [s,t] converges in mean square to
-v(t)−v(s). The theorem `levy_deterministic_clock` proves for **every**
-event A of the original past sigma-algebra F_s that
+probability measure, with L⁴ coordinates (at every real time).
+Fix a bounded time interval [a,b] and a continuous deterministic clock
+v on that interval. For each subinterval [s,t] suppose that the literal
+squared-increment sum on its uniform partitions converges in mean
+square to v(t)−v(s). The integrability of the actual squared errors is
+part of the convergence predicate.
+
+The theorem `levy_deterministic_clock` proves for every event A in the
+original past sigma-algebra F_s that
 $$
   (M_t-M_s)_*(\mu|_A)
   =\mu(A)\,\mathcal N(0,v(t)-v(s)).
 $$
 It also proves Mathlib's `Indep` between the past filtration and the
-increment sigma-algebra. The unconditional increment law is therefore
-Gaussian, including the variance-zero Dirac case. The clock need not
-be strictly increasing and the result does not depend on the initial
-martingale value. These are conditional independent increments of the
-actual process, not a substitute distribution or a moment-only proxy.
+increment sigma-algebra. The unconditional increment law is Gaussian,
+including the variance-zero Dirac case. The clock need not be strictly
+increasing: its monotonicity is derived from the martingale conditional
+second moment. An arbitrary initial martingale value is allowed.
 
-The stronger L⁴, mean-square deterministic variation, Lipschitz clock
-and fourth-increment hypotheses are explicit. The classical real
-continuous-local-martingale theorem needs less regularity; the present
-proof relies on the stronger conditions instead of building an Itô
-integral or a general stochastic quadratic variation.
+There is **no separate fourth-increment rate or Lipschitz-clock
+hypothesis**. The total fourth-order mesh error vanishes by the
+centered-square martingale-difference identity:
+$$
+  \sum_i \mathbf E(D_i^4)
+    = \mathbf E\left[(S_n-(v(t)-v(s)))^2\right]
+      + \sum_i d_i^2,
+$$
+where D_i is the process increment in a mesh interval, d_i is the
+corresponding clock increment and S_n=Σ D_i². The first term tends to
+zero by the mean-square partition hypothesis; the second by uniform
+continuity and monotonicity of the clock. This identity is separately
+proved in `fourth_sum_eq_variation_error_add_clock`.
+
+These are conditional independent increments of the original process,
+not a substitute distribution or a moment-only proxy. The stronger
+L⁴ and mean-square deterministic variation assumptions are explicit.
+The classical continuous-local-martingale theorem is more general;
+the present proof establishes fixed-time conditional laws and does
+not assert pathwise continuity of the original process or construct a
+continuous modification.
 
 ## Proof modules
 
 - `QuadraticVariation.lean`: actual process increments and uniform
-  partition; martingale conditional first moment; set-integral
-  Pythagoras over every event in the original past; genuine
-  mean-absolute limit implies conditional second moment.
+  partition; conditional first moment; set-integral Pythagoras on
+  every past event; genuine mean-absolute partition limit implies
+  the conditional second moment.
 - `CharacteristicFunction.lean`: global imaginary-axis cubic Taylor
-  remainder and real Gaussian exponential step remainder; real
-  conditional expectation pulled through a bounded adapted complex
-  test function.
-- `Levy.lean`: one-step conditional characteristic-function estimate
-  for arbitrary bounded complex past multiplier.
+  remainder on Mathlib's native `innerProbChar`, real Gaussian
+  exponential step remainder, and real conditional expectation pulled
+  through a bounded adapted complex test.
+- `Levy.lean`: one-step conditional characteristic comparison.
 - `PartitionLimit.lean`: telescoping on a finite partition, exact
-  clock and mesh sums; cubic increment errors controlled by the
-  second and fourth moments.
-- `GaussianLaw.lean`: the actual conditional characteristic identity
-  from the fine-partition limit and then the auxiliary error parameter
-  tending to zero.
+  clock sums and cubic errors controlled by second and fourth moments.
+- `Clock.lean`: derived nondecreasing clock and vanishing sum of squared
+  clock increments on fine meshes by uniform continuity.
+- `CenteredSquares.lean`: centered-square martingale-difference
+  orthogonality and exact fourth-sum identity above.
+- `GaussianLaw.lean`: actual conditional characteristic identity from
+  the vanishing fourth-order mesh error and a real auxiliary error
+  parameter tending to zero.
 - `ConditionalLaw.lean`: uniqueness of characteristic functions for
-  finite measures yields the literal restricted Gaussian law, the
+  finite measures yields literal restricted Gaussian law,
   unconditional law, and native filtration independence.
-- `MeanSquare.lean`: actual L² integrability of squared-increment
-  sums, mean-square deterministic convergence implies mean-absolute
-  convergence, and the final combined `levy_deterministic_clock`.
+- `MeanSquare.lean`: L² integrability of squared-increment sums,
+  mean-square deterministic convergence implies mean-absolute
+  convergence, the total fourth-order error tends to zero, and final
+  combined `levy_deterministic_clock`.
 
-No assumption of the characteristic function, Gaussianity, independent
-increments, conditional variance or a stochastic integral is used.
-The conditional variance is derived from the deterministic partition
-limit using martingale orthogonality.
+No assumption of a characteristic function, Gaussianity, independent
+increments, conditional variance or stochastic integral is used.
+The conditional variance is derived from the partition limit and
+martingale orthogonality. It is the increment formulation of the
+usual compensated-square martingale condition.
 
 ## Classical reference and existing formalization
 
@@ -73,7 +90,7 @@ Theorem 3.3.16 (Lévy martingale characterization). See also B. Fehrman,
 [Stochastic Differential Equations](https://www.math.lsu.edu/~fehrman/SDENotes.pdf),
 §3.2 (Lévy's characterization) and §3.3 (time change).
 The finite-partition proof here is specialized to the above stronger
-moment hypotheses; it uses the standard conditional characteristic
+moment and mean-square partition hypotheses; it uses the standard conditional characteristic
 function characterization of the resulting Gaussian increments.
 
 Pinned Mathlib provides genuine `Martingale`, `Filtration`,
@@ -99,10 +116,19 @@ theorem types checked 2026-12-31; not independently rebuilt):
   continuous local-martingale specialization for clock t on
   nonnegative time. In contrast, this Core chapter works directly
   with Mathlib and literal mean-square deterministic partitions,
-  a general Lipschitz deterministic clock on a real interval, and
-  the stronger fourth-moment assumptions above. It derives conditional
+  a general continuous deterministic clock on a real interval, and
+  the L⁴ coordinate assumption above. It derives conditional
   restricted-measure laws without an external local-bracket or
   stochastic-integral infrastructure. We do not claim priority
   for the theorem or a stronger result than MathFinLib.
 
-No code or dependency from these external Apache-2.0 projects is used.
+* [TauCeti #72936](https://github.com/TauCetiProject/TauCeti/pull/72936)
+  reports scalar and vector continuous local-martingale versions with
+  unit clock and compensated-square conditions, including independence
+  from the filtration. The PR's stated scope and theorem descriptions
+  were checked, not independently rebuilt. We use the regular
+  finite-partition route with an arbitrary continuous deterministic
+  clock and explicit mean-square convergence, not its local-martingale
+  infrastructure.
+
+No external source code or dependency is used.
