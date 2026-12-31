@@ -30,12 +30,12 @@ variable {d N : ℕ} [NeZero d] {p q E t : ℝ} {U : ℕ → Pair d}
 omit [NeZero d] in
 lemma mixed_char (M : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M i)]
     (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
-    charFun (adjust (layers M q N) t) ξ =
+    charFun (diracMixture (layers M q N) t) ξ =
       t • ((∑ i ∈ range N, mass q i • charFun (M i) ξ) + residue q N • (1:ℂ)) +
       (ENNReal.ofReal (1-t)).toReal • (1:ℂ) := by
   have := layers_prob M hq N
   simp only [charFun_apply]
-  rw [adjust_integral (exp_int (layers M q N) ξ) ht,
+  rw [diracMixture_integral (exp_int (layers M q N) ξ) ht,
     layers_integral M (N := N) hq (fun i _ => exp_int (M i) ξ)]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
@@ -43,7 +43,7 @@ omit [NeZero d] in
 lemma mixed_error (M P : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M i)]
     [∀ i, IsProbabilityMeasure (P i)]
     (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
-    error (adjust (layers M q N) t) (adjust (layers P q N) t) ξ ≤ t *
+    error (diracMixture (layers M q N) t) (diracMixture (layers P q N) t) ξ ≤ t *
       ∑ i ∈ range N, mass q i *
         ‖charFun (M i) ξ - charFun (P i) ξ‖ := by
   rw [error,mixed_char M N hq ht,mixed_char P N hq ht,add_sub_add_right_eq_sub,
