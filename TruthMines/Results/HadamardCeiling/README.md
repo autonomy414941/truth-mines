@@ -5,8 +5,8 @@
 ## The first-power wire theorem
 
 The theorem `wire` gives a **unit** star inequality on one graph
-of maximum degree three with $O(N\sqrt{\log N})$ edges for each
-$N\ge2$. Any $N$ among the chosen labels can carry exterior stalks.
+of maximum degree three (counting parallel edges) with
+$O(N\sqrt{\log N})$ edges for each $N\ge2$. Any $N$ among the chosen labels can carry exterior stalks.
 For every placement in any complete CN space there is a vertex whose
 total distance to the exterior leaves is at most the total length
 of the edges. The vertex may depend on the placement. The graph is
@@ -140,14 +140,18 @@ sum of edge lengths against a common vertex with coefficient one,
 not merely the second moment of the same placement.
 
 For the first-power application, Wang–Wu's Theorem 1.1 is a lower bound
-on squared Poincaré constants. Their communication consequence and
+on squared Poincaré constants (their proof includes regular
+multigraphs in Section 2.3). Their communication consequence and
 [Zhou, *Asymptotic Spectral Geometry and the Complexity of Tensors*,
-v3](https://arxiv.org/abs/2611.38525v3), Definitions 2.11 and 7.13,
-Theorems 2.15, 3.15 and 3.19, and Problem 8.7, motivate the metric
-wire obstruction. The new formal statement here is the upper bound for
-a fixed trivalent topology with a unit star inequality. It does not
-assume or prove spectral duality, arbitrary tensor restriction,
-a communication algorithm, or a Boolean circuit lower bound.
+v3](https://arxiv.org/abs/2611.38525v3), Theorems 3.19 and 3.23 motivate
+the metric wire obstruction. Those
+theorems describe graph costs minimized over auxiliary positions and
+the star cost minimized over a common center, respectively. A unit
+star inequality therefore certifies at least the unit geometric-median
+cost even after the auxiliary positions are minimized. The formal
+statement here is the upper bound for a fixed trivalent topology,
+not spectral duality, arbitrary tensor restriction, a communication
+algorithm, or a Boolean circuit lower bound.
 A general moment comparison, such as
 [Graph-independent nonlinear Poincaré extrapolation (2026),
 Theorem 1.2](https://hexagonmath.org/2612.09531v1), does not by itself
@@ -156,13 +160,53 @@ inequality. See also [Mendel–Naor, *Nonlinear spectral calculus and
 super-expanders*](https://arxiv.org/abs/1207.4705) for the graph
 product framework.
 
-The separate research manuscript discusses matching-order lower
-bounds and spectral/circuit consequences. They are not presented
-here as formally proved or as a resolution of the parent Boolean
-complexity question. The paper drafts and numerical experiments are
-not dependencies of these two kernel proofs.
+### Matching first-moment scale in the same metric model
 
-This result package preserves the two original verified claims and
-their proof modules from the project's research checkpoint
-`6c01bf04329781be500db662d6f0a64f5de19be0` (2026-12-30).
-No external formalization has been copied.
+[Li and Hong, *All-pairs linear communication on graphs of growing
+degree*, v1, Theorem 2.3 and Lemma 6.2](https://hexagonmath.org/pdf/2612.08386v1)
+give a direct comparison for the metric upper bound. In their notation,
+take a symmetric pair law `alpha` on the edges of an arbitrary finite
+trivalent graph (with relays allowed), and the uniform terminal law
+`pi` on its N distinct terminals. If a universal unit star inequality
+holds, the terminals must be connected: otherwise a real-valued map
+constant on each connected component separates terminals at zero
+edge cost. Choose an edge uniformly and orient it by an unbiased coin,
+so the conditional entropy of its endpoint given its start is at most
+log₂ 3. The sum of the square roots of the logarithms of the terminal
+mass ranks, each weighted by its mass, is bounded below by a positive
+constant times sqrt(log N), using just the last half of the ranks
+(and directly for N=2).
+
+Applying Equation (7) in their Lemma 6.2 to these laws provides a
+placement in a completed Hadamard flag space with mean squared edge
+length at most one and mean terminal-pair distance at least
+c sqrt(log N). Consequently the sum of edge lengths is at most the
+edge count, by Cauchy–Schwarz. For every potential center z, the triangle
+inequality gives
+```
+sum_i d(x_i,z) ≥ (N/2) * mean_{i,j} d(x_i,x_j).
+```
+Thus a graph satisfying the unit star inequality in all Hadamard spaces
+needs at least c' N sqrt(log N) edges. This reasoning concerns the same
+metric inequality, degree, terminal set and arbitrary auxiliary
+positions as the upper bound, not a conjectural translation from a
+circuit model. The lower-order comparison is a deduction from the
+cited research draft, not a machine-verified theorem of this package.
+
+The achieved square-root scale with a literal coefficient of one and
+a hub at an existing vertex supplies the complementary upper bound
+for this extremal metric problem. Li–Hong's Theorems 7.1 and 8.1 are
+different all-pairs linear communication constructions with a fixed
+exponent greater than one half; they do not state this unit star
+inequality. Likewise, a squared-distance Poincaré bound with logarithmic
+constant does not by Jensen alone give this graph's actual first-power
+edge sum or the coefficient one. The two constructions address the
+sharp quadratic Poincaré constant and the sharp unweighted metric
+star edge budget, respectively.
+
+Prior-art comparison was checked on 2026-12-31 against the cited
+primary manuscripts and the publicly indexed literature. No earlier
+matching upper bound for either stated metric problem was identified.
+The lower comparisons and spectral/circuit consequences are not
+presented as formally proved or as a resolution of the parent Boolean
+complexity problem. No external formalization has been copied.
