@@ -14,15 +14,13 @@ open scoped ContDiff NNReal Laplacian Topology
 namespace TruthMines.Core.Analysis.EllipticRegularity.Analyticity
 
 variable {d:ℕ} {F:Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-local notation "X" => EuclideanSpace ℝ (Fin d)
-local notation "Y" => F × (X→L[ℝ]F)
-variable {ρ:X→ℝ} {u:X→F} {g:X→Y} {f:Y→F}
+variable {ρ:(EuclideanSpace ℝ (Fin d))→ℝ} {u:(EuclideanSpace ℝ (Fin d))→F} {g:(EuclideanSpace ℝ (Fin d))→(F × (EuclideanSpace ℝ (Fin d)→L[ℝ]F))} {f:(F × (EuclideanSpace ℝ (Fin d)→L[ℝ]F))→F}
 
 namespace LocalizedJets
 
 omit [CompleteSpace F] in
 theorem weighted_laplace_eq (P:LocalizedJets ρ u g) (hpde:EqOn (Δ u) (f∘g) P.U)
-    (n:ℕ) (v:Fin n→X) (x:X) :
+    (n:ℕ) (v:Fin n→(EuclideanSpace ℝ (Fin d))) (x:(EuclideanSpace ℝ (Fin d))) :
     pw ρ (n+1) (Δ (plainJet u n v)) x=ρ x • weightedJet ρ (f∘g) n v x := by
   rw [laplace_plainJet P.smooth_u,pw_succ]
   by_cases hx:x∈P.U
@@ -35,7 +33,7 @@ theorem weighted_laplace_eq (P:LocalizedJets ρ u g) (hpde:EqOn (Δ u) (f∘g) P
 
 omit [CompleteSpace F] in
 theorem shiftedCutoff_eq (P:LocalizedJets ρ u g) (hρ:ContDiff ℝ ∞ ρ)
-    (hpde:EqOn (Δ u) (f∘g) P.U) (n:ℕ) (v:Fin n→X) :
+    (hpde:EqOn (Δ u) (f∘g) P.U) (n:ℕ) (v:Fin n→(EuclideanSpace ℝ (Fin d))) :
     (fun x=>pw ρ (n+1) (plainJet u n v) x-(Δ (pw ρ (n+1) (plainJet u n v))) x)=
       fun x=>ρ x • pw ρ n (plainJet u n v) x-ρ x • weightedJet ρ (f∘g) n v x-
        ∑ i:Fin d,cutoffSecondError ρ n (plainJet u n v)
@@ -57,7 +55,7 @@ theorem shiftedCutoff_eq (P:LocalizedJets ρ u g) (hρ:ContDiff ℝ ∞ ρ)
   abel
 
 omit [CompleteSpace F] in
-theorem cutoffTest_compact {v:X→F} (hc:HasCompactSupport ρ) (n:ℕ) :
+theorem cutoffTest_compact {v:(EuclideanSpace ℝ (Fin d))→F} (hc:HasCompactSupport ρ) (n:ℕ) :
     HasCompactSupport (pw ρ (n+1) v) := by
   apply hc.mono'
   intro x hx
@@ -88,16 +86,16 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
   refine ⟨L,hL,fun n a b ha hb hj hn=>?_⟩
   let Z:=((n:ℝ)+1)*(b+a n+(n:ℝ)*a (n-1))
   have hZ:0≤Z:=by dsimp [Z]; positivity
-  have hn1:1≤(n:ℝ)+1:=by positivity
+  have hn1:1≤(n:ℝ)+1:=by linarith [Nat.cast_nonneg (α:=ℝ) n]
   have hna:0≤(n:ℝ)*a (n-1):=by positivity
   have hsmall:a n+(n:ℝ)*a (n-1)≤b+a n+(n:ℝ)*a (n-1):=by linarith
   have hbna:b+a n≤Z:=by
     calc
       _ ≤ b+a n+(n:ℝ)*a (n-1) := by linarith
       _ ≤ Z := by dsimp [Z]; exact le_mul_of_one_le_left (by positivity) hn1
-  have hFixed (v:Fin n→X) (hv:∀ i,‖v i‖≤1) :
-      (∀ e:X,‖e‖≤1→HBound (pw ρ (n+1) (along e (plainJet u n v))) (L*Z)) ∧
-      (∀ e d:X,‖e‖≤1→‖d‖≤1→HBound (pw ρ (n+1) (along d (along e (plainJet u n v)))) (L*Z)) := by
+  have hFixed (v:Fin n→(EuclideanSpace ℝ (Fin d))) (hv:∀ i,‖v i‖≤1) :
+      (∀ e:(EuclideanSpace ℝ (Fin d)),‖e‖≤1→HBound (pw ρ (n+1) (along e (plainJet u n v))) (L*Z)) ∧
+      (∀ e d:(EuclideanSpace ℝ (Fin d)),‖e‖≤1→‖d‖≤1→HBound (pw ρ (n+1) (along d (along e (plainJet u n v)))) (L*Z)) := by
     let V:=plainJet u n v
     let w:=pw ρ (n+1) V
     have hV:=plainJet_smooth P.smooth_u n v
@@ -129,13 +127,13 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
           add_le_add_right (mul_le_mul_of_nonneg_left hbna (by positivity)) _
         _ = _ := by ring
     have hs:=hSchauder hw hWcomp hR'
-    have htest1 (e:X) (he:‖e‖≤1) : HBound (along e w) (S*(K*Z)) := by
+    have htest1 (e:(EuclideanSpace ℝ (Fin d))) (he:‖e‖≤1) : HBound (along e w) (S*(K*Z)) := by
       have hh:= (hs 1 (by omega)).evalFixed (fun _=>e) (fun _=>he)
       have heq : along e w=fun x=>iteratedFDeriv ℝ 1 w x (fun _=>e) := by
         funext x
         simp [along,iteratedFDeriv_one_apply]
       rwa [←heq] at hh
-    have htest2 (e d:X) (he:‖e‖≤1) (hd:‖d‖≤1) :
+    have htest2 (e d:(EuclideanSpace ℝ (Fin d))) (he:‖e‖≤1) (hd:‖d‖≤1) :
         HBound (along d (along e w)) (S*(K*Z)) := by
       have hh:= (hs 2 le_rfl).evalFixed
         (Fin.cons d (Fin.cons e (fun _ : Fin 0=>0)))
@@ -189,9 +187,7 @@ theorem exists_weighted_elliptic_step (P:LocalizedJets ρ u g)
     · intro v hv
       rw [←Fin.cons_self_tail v,←along_plainJet P.smooth_u,←Fin.cons_self_tail (Fin.tail v),←along_plainJet P.smooth_u]
       exact (hFixed _ (fun i=>hv _)).2 _ _ (hv _) (hv _)
-  convert h' using 1
-  dsimp [Z]
-  ring
+  simpa only [Z,mul_assoc] using h'
 
 end LocalizedJets
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
