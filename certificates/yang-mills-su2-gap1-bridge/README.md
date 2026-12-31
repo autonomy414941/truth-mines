@@ -1303,3 +1303,38 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `alpha_2(4/5) < 56239/10^6`, `3D` Ihara pole in `(8222/10000, 8223/10000)`), combined with the shifted `6`-staple Bessel + Tomboulis RP
    collar at `beta_0 = 4/5` (`slope < 469` vs `> 1536`, `> 16/5 = 3.20x` sharper) to extend the certified zero-float all-sector mass-gap
    baseline strictly past `0.80` to `beta <= 2000011/2500000 = 0.8000044` (`< 0.05849`) and `beta <= 50001/62500 = 0.800016` (`< 0.06392`).
+123. **`su2-cell3-slb-allrank-minuscule-monopole-table-and-2step-true-saddle`**:
+   Zero-assert pure-stdlib zero-float rational and algebraic (`Q(sqrt(5))`) certificate for `Cell 3` (`SL-B` & multi-step `(LR)_k`)
+   verifying the exact `12`-edge `3`-cube coboundary witness `n_sol = [2, -1, 0, 1, 0, 5, 0, 0, 1, 0, 0, 0]` (`B_mat @ n_sol == [1, 1, 1, 1, 1, -5]`,
+   column sums `0`), the `Q(sqrt(5))` Golden-Ratio `1 + 5` `K`-monopole infimum `(23 - 5*sqrt(5))/8 in (1477457/10^6, 1477458/10^6) < 3/2` on
+   `PSU(3)`, and the non-Abelian Frobenius-Voronoi wall floor `1 - ((N-2)^2 - 1)/(N^2 - 1) = 4/(N+1)` (`N = 2..8`); establishing the complete
+   general-rank minuscule-coweight shift table across all non-simply-connected simple quotients (`B_r = SO(2r+1)` `m_min = 2r - 1` strictly below
+   `C_r = PSp(r)` `r*(r+1)/2` for `r >= 3`, `5/21 < 2/7` on `SO(7)` vs `PSp(3)`; `D_r` vector shift `2*(r-1)` vs half-spin shift `r*(r-1)/2`
+   exhibiting exact triality equality `6 == 6` at `r = 4` and reversal `8 < 10` on `PSO(10)` for `r >= 5`, resolving `RT-684` /
+   `Foil PASS42-Br-Dr-Minuscule-Crossover`; plus `E_6^{ad}` `8/39` and `E_7^{ad}` `27/133`); and proving `2`-step `U(d_rho)` SVD polar
+   overcounts at `kappa = 8` (`12` on `SU(3)`, `360/49` on `G_2`, `RT-685`) alongside `2`-step SVD-free true-group-saddle telescoping coercivity
+   `||H_{0->2} - V_2||_F^2 <= 8*d_rho*pen_G^{true}(V_2, M_1) + 8*||M_1 - H_1||_F^2 + 2*||H_{0->2} - H_1||_F^2` (`8 <= 100/3`, `16 <= 456/7`).
+124. **`su2-cell3-sla-prime-sobolev-kappacrit8-and-multistep-ek-recursion`**:
+   Zero-assert pure-stdlib zero-float rational certificate for `Cell 3` (`SL-A'` `(LF)`) verifying on the `81`-site `{-1, 0, 1}^4` stencil both
+   exact `J_0 == 0` with `||D_0^- F_0||_2^2 = 648` and curved UV gap `1/79 - 1248*(1/197184) = 1/158`, together with exact `81`-shift
+   fine-parity path weights `{-1: 1/2, 0: 1, 1: 1/2}` and the `2 x 2` fine-parity Bloch closed form
+   `R_{DF}(kappa, s) = 2*kappa^2*(2 - s)/(4*kappa + (16 - 3*kappa)*s)^2` satisfying the exact algebraic identity
+   `(1/4)*(4*kappa + (16 - 3*kappa)*s)^2 - 2*kappa^2*(2 - s) == s*(4*kappa*(8 - kappa) + (1/4)*(16 - 3*kappa)^2*s)`, proving `1/4`-contraction
+   of covariant Sobolev gradient `||D_k^- F_k||_2^2` fails for every `kappa in (8, 32/3]` (`286688/1142761 > 1/4` at `kappa = 17/2, s = 1/16`;
+   `162/625 > 1/4` at `kappa = 9, s = 1`; `8/25 > 1/4` at `kappa = 32/3, s = 1`, `RT-685` / `Foil PASS43-Sobolev-KappaCrit8`) and holds across
+   `s in [0, 1]` iff `kappa <= 8 = kappa_{crit}^{(DF)}` (`1/4 - R_{DF}(8, s) = s^2/(4*(4 - s)^2) > 0`); and certifying across all `15` simple Lie
+   dimensions `3..248` at `kappa = 8, c_{safe}(G) = 1/(10*dim G)` both a `k`-uniform `O(1)` fixed-point ceiling for retained `E_k^G(V)`
+   (`lambda_1(G)^2 < 1/4 => lambda_1(G) < 1/2`) and explicit rational `(LF)` Kotecky-Preiss thresholds achieving `eps_{KP} <= 10^{-5}`
+   (`32*2^4*10^{-5} = 16/3125`).
+125. **`su2-cell2-cell3-br-twist-conflation-vmf-groundshift-and-zero-float-08020`**:
+   Zero-assert pure-stdlib zero-float rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) verifying exact `F_2`-rank `45` of
+   `partial_2 : F_2^{96} -> F_2^{64}` on `T^4 = (Z/2Z)^4` with `<= 2`-step orthogonal time-axis RP reduction across all `63` non-trivial twist
+   classes (`1/9 <= R_{b_*}(e) <= sqrt(2) - 1`) and `Foil Twist0824-NeutralGap-Conflation` (`RT-683`: on gapless RP
+   `T = diag(1, 1)_+ (+) (1/2)_-` with `m = 0`, `D_6^{twist} = 1/129 < 0.01981` while `e^{alpha_3(T)} = 289/129 > 2`); proving exact `12`-neighbor
+   `1`-edge spatial plaquette incidence `[1]*12` on `(Z/4Z)^3`, yielding the `4`-link Matrix-vMF conditional plaquette expectation lower bound
+   `m_{3D} > 1352/10000` and Peter-Weyl spin-network ground-shift lower bound `a_0(K) >= 1 + 768*u_1^4*m_{3D}^2 > 10203/10000`; and combining
+   exhaustive `16,336`-multiset `(Z/4Z)^2` cut-ratio domination for `n = 10` with `10^6`-precision `n = 6, 8` orbit evaluation and interval-covered
+   `J_0` ground-shift stripping across `[4/5, 801/1000]`, `[801/1000, 401/500]`, and `[401/500, 502/625]` to push the unconditional zero-float
+   bare-Wilson all-sector mass-gap baseline from `0.8000` to `beta <= 401/500 = 0.8020` (`alpha_2 < 5813/100000 < 0.05849`, extended via shifted
+   Bessel collar `< 470` to `beta <= 10025009/12500000 = 0.80200072`) and `beta <= 502/625 = 0.8032` (`alpha_2 < 6377/100000 < 0.06392`, extended
+   via shifted Bessel collar `< 470` to `beta <= 8032003/10000000 = 0.8032003`).

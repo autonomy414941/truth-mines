@@ -5277,5 +5277,99 @@
     "shifted_collar_b080_gain_floor": "16/5",
     "extended_beta_05849": "2000011/2500000",
     "extended_beta_06392": "50001/62500"
+  },
+  "cell3_slb_allrank_minuscule_monopole_table_and_2step_true_saddle": {
+    "cube_12edge_cochain_witness": [
+      2,
+      -1,
+      0,
+      1,
+      0,
+      5,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "psu3_golden_kmono_lo": "1477457/1000000",
+    "psu3_golden_kmono_hi": "1477458/1000000",
+    "so7_m_over_dim": "5/21",
+    "psp3_m_over_dim": "2/7",
+    "dr_vec_vs_spin_r3_to_8": [
+      [
+        4,
+        3
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        10,
+        15
+      ],
+      [
+        12,
+        21
+      ],
+      [
+        14,
+        28
+      ]
+    ],
+    "e6_ad_m_over_dim": "8/39",
+    "e7_ad_m_over_dim": "27/133",
+    "svd_2step_overcount_su3": "12",
+    "svd_2step_overcount_g2": "360/49",
+    "su3_2step_telescope_rhs": "100/3",
+    "g2_2step_telescope_rhs": "456/7"
+  },
+  "cell3_sla_prime_sobolev_kappacrit8_and_multistep_ek_recursion": {
+    "curved_collar_radius_158": "1/197184",
+    "discrete_81site_df_sq": 648,
+    "curved_uv_gap_158": "1/158",
+    "rdf_violation_k8p5_s1_16": "286688/1142761",
+    "rdf_violation_k9_s1": "162/625",
+    "rdf_violation_k32_3_s1": "8/25",
+    "all_simple_g_dims": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      78,
+      133,
+      248
+    ],
+    "lf_collar_eps0": "1/100",
+    "lf_kp_target_activity": "1/100000"
+  },
+  "cell2_cell3_br_twist_conflation_vmf_groundshift_and_zero_float_08020": {
+    "z2_t4_boundary_rank": 45,
+    "conflation_foil_d6_twist": "1/129",
+    "conflation_foil_exp_alpha3": "289/129",
+    "spatial_plaq_external_neighbors": 12,
+    "exhaustive_2d_cut_multisets": 16336,
+    "cert_b08020": "401/500",
+    "cert_b08032": "502/625",
+    "vmf_m3d_floor": "1352/10000",
+    "spinnet_a0_floor": "10203/10000",
+    "cert_b08020_alpha_cap": "5813/100000",
+    "cert_b08032_alpha_cap": "6377/100000",
+    "extended_beta_05849": "10025009/12500000",
+    "extended_beta_06392": "8032003/10000000"
   }
 }
