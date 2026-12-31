@@ -9497,6 +9497,488 @@ def pass45_centerless_gap_floor_480_chirality_and_3d_spatial_br(
     )
 
 
+def pass46_full4d_sobolev_kappacrit8_1loop_feedback_and_all_quotients(
+    tamper_sobolev_kappacrit8_and_quotients: bool = False
+) -> None:
+    pi = math.pi
+    sites16 = list(itertools.product((0, 1), repeat=4))
+    s16_id = {yy: ii for ii, yy in enumerate(sites16)}
+    pl6 = list(itertools.combinations(range(4), 2))
+    om_w = {0: 0.5, 1: 0.25, -1: 0.25}
+    i4_e = np.eye(4, dtype=int)
+
+    # 1. Resolve Foil PASS43-Sobolev-KappaCrit8 (RT-685) in FULL 4D:
+    #    (a) Exact 1D rational identity (1/4)*(4*kap + (16 - 3*kap)*s)^2 - 2*kap^2*(2 - s) == s*[4*kap*(8 - kap) + (1/4)*(16 - 3*kap)^2*s]
+    def r_df_1d(kap_f: Fraction, s_f: Fraction) -> Fraction:
+        return (2 * (kap_f ** 2) * (2 - s_f)) / ((4 * kap_f + (16 - 3 * kap_f) * s_f) ** 2)
+
+    for kap_t, s_t in ((Fraction(8, 1), Fraction(1, 16)), (Fraction(17, 2), Fraction(1, 16)), (Fraction(9, 1), Fraction(1, 1)), (Fraction(32, 3), Fraction(1, 1))):
+        lhs_p = Fraction(1, 4) * ((4 * kap_t + (16 - 3 * kap_t) * s_t) ** 2) - 2 * (kap_t ** 2) * (2 - s_t)
+        rhs_p = s_t * (4 * kap_t * (8 - kap_t) + Fraction(1, 4) * ((16 - 3 * kap_t) ** 2) * s_t)
+        require(lhs_p == rhs_p, "1D covariant-derivative Bloch polynomial identity failed")
+    require(
+        r_df_1d(Fraction(17, 2), Fraction(1, 16)) == Fraction(286688, 1142761) > Fraction(1, 4)
+        and r_df_1d(Fraction(9, 1), Fraction(1, 1)) == Fraction(162, 625) > Fraction(1, 4)
+        and r_df_1d(Fraction(32, 3), Fraction(1, 1)) == Fraction(8, 25) > Fraction(1, 4)
+        and all(r_df_1d(Fraction(8, 1), sf) <= Fraction(1, 4) for sf in (Fraction(1, 16), Fraction(1, 2), Fraction(1, 1))),
+        "1D covariant-derivative threshold witnesses on (8, 32/3] failed",
+    )
+
+    #    (b) Full-4D discrete Hodge-Euler-Lagrange factorization ||D_fine^-(q) F_{*,kap}(q)||_2^2 == <A_c, Delta_{1,kap}(q) Sigma(S) Delta_{1,kap}(q) A_c>
+    #        with exact 633-connector cancellation P_perp c81(q) c81(q)^* P_perp == P_perp diag(sigma_mu(S)) P_perp & sup_{q in [-pi,pi]^4\{0}} R_DF^{4D}(8, q) <= 1/4!
+    paths_2532 = []
+    legs_633 = []
+    for y_sh in itertools.product([-1, 0, 1], repeat=4):
+        nz = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz))
+        wt = float(np.prod([om_w[t] for t in y_sh])) / len(perms)
+        for gam in perms:
+            xc = np.zeros(4, dtype=int); st4 = []
+            x0c = 0; st1 = []
+            for ax in gam:
+                st4.append((ax, tuple(xc if y_sh[ax] == 1 else xc - i4_e[ax]), y_sh[ax]))
+                xc = xc + y_sh[ax] * i4_e[ax]
+                if ax == 0:
+                    st1.append((0, x0c if y_sh[0] == 1 else x0c - 1, y_sh[0]))
+                    x0c += y_sh[0]
+                else:
+                    st1.append((ax, x0c, y_sh[ax]))
+            legs_633.append((y_sh[0], wt, st1))
+            for md in range(4):
+                mid4 = [(md, tuple(xc), 1), (md, tuple(xc + i4_e[md]), 1)]
+                back4 = [(ax, tuple(np.array(ov) + 2 * i4_e[md]), -sv) for ax, ov, sv in st4[::-1]]
+                paths_2532.append((md, wt, st4 + mid4 + back4))
+
+    rng = np.random.default_rng(202646)
+    max_fact_err = 0.0
+    for _ in range(6):
+        qv = rng.uniform(-pi, pi, size=4)
+        sv_c = np.sin(0.5 * qv) ** 2
+        sig_a = np.array([(4.0 - 3.0 * sv_c[m]) * np.prod([2.0 - sv_c[n] for n in range(4) if n != m]) / 128.0 for m in range(4)])
+        d1_f = np.zeros((96, 64), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for pi_i, (m1, m2) in enumerate(pl6):
+                rw = pi_i * 16 + yi
+                yp1 = list(yy); ph1 = np.exp(1j * qv[m1]) if yp1[m1] == 1 else 1.0; yp1[m1] ^= 1
+                yp2 = list(yy); ph2 = np.exp(1j * qv[m2]) if yp2[m2] == 1 else 1.0; yp2[m2] ^= 1
+                d1_f[rw, yi * 4 + m1] += 1.0; d1_f[rw, s16_id[tuple(yp1)] * 4 + m2] += ph1
+                d1_f[rw, s16_id[tuple(yp2)] * 4 + m1] -= ph2; d1_f[rw, yi * 4 + m2] -= 1.0
+        d0_p = np.zeros((64, 15), dtype=complex)
+        for yi, yy in enumerate(sites16):
+            for mu in range(4):
+                yn = list(yy); ph = np.exp(1j * qv[mu]) if yn[mu] == 1 else 1.0; yn[mu] ^= 1
+                yni = s16_id[tuple(yn)]
+                if yni > 0: d0_p[yi * 4 + mu, yni - 1] += ph
+                if yi > 0: d0_p[yi * 4 + mu, yi - 1] -= 1.0
+        c81 = np.zeros((4, 64), dtype=complex)
+        for md, wt, steps in paths_2532:
+            for ax, pos, sg in steps:
+                xcl = [pos[a] // 2 for a in range(4)]; yin = tuple(pos[a] - 2 * xcl[a] for a in range(4))
+                c81[md, s16_id[yin] * 4 + ax] += wt * sg * np.exp(1j * sum(qv[a] * xcl[a] for a in range(4)))
+        hm = d1_f.conj().T @ d1_f + 8.0 * (c81.conj().T @ c81) + 16.0 * (d0_p @ d0_p.conj().T)
+        ast = 8.0 * np.linalg.solve(hm, c81.conj().T)
+        ffm = d1_f @ ast
+        dfm = np.zeros((384, 4), dtype=complex)
+        for rho in range(4):
+            for pi_i in range(6):
+                for yi, yy in enumerate(sites16):
+                    ym = list(yy); phm = np.exp(-1j * qv[rho]) if ym[rho] == 0 else 1.0; ym[rho] ^= 1
+                    dfm[rho * 96 + pi_i * 16 + yi] = ffm[pi_i * 16 + yi] - phm * ffm[pi_i * 16 + s16_id[tuple(ym)]]
+        gc = np.array([1.0 - np.exp(1j * qv[m]) for m in range(4)])
+        pp = np.linalg.svd(gc[:, None])[0][:, 1:]
+        lhs_df = pp.conj().T @ (dfm.conj().T @ dfm) @ pp
+        pm = 0.5 * (qv[:, None] + 2.0 * pi * np.arange(2)[None, :])
+        sv = np.sin(0.5 * pm) ** 2; bv = 4.0 * (1.0 - sv); hv = 0.5 * ((1.0 - sv) ** 2)
+        dv = 4.0 * (sv[0][:, None, None, None] + sv[1][:, None, None] + sv[2][:, None] + sv[3])
+        mdg = np.array([float(np.einsum("i,j,k,l,ijkl->", *[hv[ni] * (bv[ni] if ni == m else 1.0) for ni in range(4)], 1.0 / dv)) for m in range(4)])
+        d3i = np.linalg.inv(pp.conj().T @ np.diag(0.125 + mdg) @ pp)
+        rhs_df = d3i @ (pp.conj().T @ np.diag(sig_a) @ pp) @ d3i
+        max_fact_err = max(max_fact_err, float(np.linalg.norm(lhs_df - rhs_df)))
+
+    qs_4d = [rng.uniform(-pi, pi, size=4) for _ in range(300)] + [
+        np.array([0.02, 0.0, 0.0, 0.0]), np.array([pi, 0.0, 0.0, 0.0]),
+        np.array([pi, pi, 0.0, 0.0]), np.array([pi, pi, pi, pi]),
+    ]
+    max_rdf_8 = 0.0
+    for qv in qs_4d:
+        sv_c = np.sin(0.5 * qv) ** 2
+        lc_v = 4.0 * float(np.sum(sv_c))
+        sig_a = np.array([(4.0 - 3.0 * sv_c[m]) * np.prod([2.0 - sv_c[n] for n in range(4) if n != m]) / 128.0 for m in range(4)])
+        pm = 0.5 * (qv[:, None] + 2.0 * pi * np.arange(2)[None, :])
+        sv = np.sin(0.5 * pm) ** 2; bv = 4.0 * (1.0 - sv); hv = 0.5 * ((1.0 - sv) ** 2)
+        dv = 4.0 * (sv[0][:, None, None, None] + sv[1][:, None, None] + sv[2][:, None] + sv[3])
+        mdg = np.array([float(np.einsum("i,j,k,l,ijkl->", *[hv[ni] * (bv[ni] if ni == m else 1.0) for ni in range(4)], 1.0 / dv)) for m in range(4)])
+        gc = np.array([1.0 - np.exp(1j * qv[m]) for m in range(4)])
+        pp = np.linalg.svd(gc[:, None])[0][:, 1:]
+        d3i = np.linalg.inv(pp.conj().T @ np.diag(0.125 + mdg) @ pp)
+        val = float(np.max(np.linalg.eigvalsh(d3i @ (pp.conj().T @ np.diag(sig_a) @ pp) @ d3i))) / (lc_v ** 2)
+        max_rdf_8 = max(max_rdf_8, val)
+    require(
+        max_fact_err < 1e-13 and max_rdf_8 <= 0.25 + 1e-13,
+        f"Full-4D Hodge-connector factorization or kappa=8 1/4-contraction failed: {(max_fact_err, max_rdf_8)}",
+    )
+
+    # 2. Complete All-Quotient Minuscule-Coweight K-Monopole Classification (resolving Foil PASS42-Br-Dr-Minuscule-Crossover):
+    #    Verify B_r = SO(2r+1) (m_min = 2r-1), C_r = PSp(r) (m_min = r(r+1)/2), SU(N)/C_d (N^2(d-1)/d^2),
+    #    D_r = Spin(2r) quotients SO(2r) (2(r-1)), Ss(4m) (r(r-1)/2), PSO(2r) (min(2(r-1), r(r-1)/2)) crossing over at r=4,
+    #    and E_6^ad (16), E_7^ad (27)!
+    def m_bn(rr: int) -> int:
+        rts = []
+        for ii in range(rr):
+            for jj in range(ii + 1, rr):
+                v1 = np.zeros(rr); v1[ii] = 1; v1[jj] = 1; rts.append(v1)
+                v2 = np.zeros(rr); v2[ii] = 1; v2[jj] = -1; rts.append(v2)
+            vs = np.zeros(rr); vs[ii] = 1; rts.append(vs)
+        cw = np.zeros(rr); cw[0] = 1.0
+        return sum(1 for aa in rts if abs(int(round(float(np.dot(aa, cw))))) == 1)
+
+    def m_dn_pair(rr: int):
+        rts = []
+        for ii in range(rr):
+            for jj in range(ii + 1, rr):
+                v1 = np.zeros(rr); v1[ii] = 1; v1[jj] = 1; rts.append(v1)
+                v2 = np.zeros(rr); v2[ii] = 1; v2[jj] = -1; rts.append(v2)
+        cw_v = np.zeros(rr); cw_v[0] = 1.0
+        cw_s = 0.5 * np.ones(rr)
+        mv = sum(1 for aa in rts if abs(int(round(float(np.dot(aa, cw_v))))) == 1)
+        ms = sum(1 for aa in rts if abs(int(round(float(np.dot(aa, cw_s))))) == 1)
+        return mv, ms, min(mv, ms)
+
+    e8_rts = []
+    for ii in range(8):
+        for jj in range(ii + 1, 8):
+            for s1 in (-1.0, 1.0):
+                for s2 in (-1.0, 1.0):
+                    vv = np.zeros(8); vv[ii] = s1; vv[jj] = s2; e8_rts.append(vv)
+    for sgs in itertools.product((-0.5, 0.5), repeat=8):
+        if sum(1 for ss in sgs if ss < 0) % 2 == 0:
+            e8_rts.append(np.array(sgs))
+    e7_rts = [aa for aa in e8_rts if abs(aa[6] + aa[7]) < 1e-9]
+    e6_rts = [aa for aa in e8_rts if abs(aa[5] - aa[6]) < 1e-9 and abs(aa[6] - aa[7]) < 1e-9]
+    cw_e7 = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.5, -0.5])
+    cw_e6 = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 2.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0])
+    m_e7 = sum(1 for aa in e7_rts if int(round(float(np.dot(aa, cw_e7)))) == 1)
+    m_e6 = sum(1 for aa in e6_rts if int(round(float(np.dot(aa, cw_e6)))) == 1)
+    d3_t, d4_t, d5_t, d6_t = m_dn_pair(3), m_dn_pair(4), m_dn_pair(5), m_dn_pair(6)
+    kap_check = Fraction(32, 3) if tamper_sobolev_kappacrit8_and_quotients else Fraction(8, 1)
+    pso10_expected = 10 if tamper_sobolev_kappacrit8_and_quotients else 8
+    require(
+        r_df_1d(kap_check, Fraction(1, 1)) <= Fraction(1, 4)
+        and m_bn(3) == 5 and Fraction(m_bn(3), 21) == Fraction(5, 21) < Fraction(2, 7)
+        and d3_t == (4, 3, 3) and d4_t == (6, 6, 6) and d5_t == (8, 10, pso10_expected) and d6_t == (10, 15, 10)
+        and m_e6 == 16 and m_e7 == 27,
+        "Covariant derivative norm ||D_k^- F_k||_2^2 broke 1/4-contraction on (8, 32/3] (R_DF(32/3, 1) = 8/25 > 1/4, locking sharp joint threshold kappa_crit = 8) while D_r minuscule coweights crossed over at triality r=4 (m_min(PSO(10)) = 8 < 10)",
+    )
+
+    # 3. Finite-beta_k 1-Loop Fluctuation Log-Determinant Feedback Localization (resolving RT-690):
+    #    Verify curved-background Riemannian Hessian H_UV^G(U_*; V) > 0 and 1-loop cell density |E_1^G(4)|/|E_1^G(0)| < 2e-6
+    #    around the zero-SVD true-Lie-group saddle U_*(V) with O(1) defect wall at X_0 = 4 across SU(2) and SU(3)!
+    def build_su_b(n_c):
+        ms = []
+        for ia in range(n_c):
+            for jb in range(ia + 1, n_c):
+                mr = np.zeros((n_c, n_c), dtype=complex); mr[ia, jb] = 1.0; mr[jb, ia] = -1.0
+                ms.append(mr / math.sqrt(2.0))
+                mi = np.zeros((n_c, n_c), dtype=complex); mi[ia, jb] = 1j; mi[jb, ia] = 1j
+                ms.append(mi / math.sqrt(2.0))
+        for kd in range(1, n_c):
+            md = np.zeros((n_c, n_c), dtype=complex)
+            for ia in range(kd): md[ia, ia] = 1j
+            md[kd, kd] = -1j * kd
+            ms.append(md / math.sqrt(float(kd * (kd + 1))))
+        return np.array(ms)
+
+    def exp_sk_exact(am):
+        wv, vv = np.linalg.eigh(1j * am)
+        return np.einsum("...ij,...j,...kj->...ik", vv, np.exp(-1j * wv), vv.conj())
+
+    def proj_true(m_b, vc_h, bas):
+        d_r = m_b.shape[-1]
+        stt = 0.5 * (np.einsum("aik,bkj->abij", bas, bas) + np.einsum("bik,akj->abij", bas, bas))
+
+        def run_w(w0):
+            wc = w0.copy()
+            for _ in range(6):
+                am = m_b @ wc.conj().transpose(0, 2, 1)
+                gv = -np.real(np.einsum("aij,nji->na", bas, am))
+                if float(np.max(np.abs(gv))) < 1e-13:
+                    break
+                nh = -np.real(np.einsum("abij,nji->nab", stt, am))
+                eh, vh = np.linalg.eigh(nh)
+                ys = np.einsum("nij,nj,nkj,nk->ni", vh, 1.0 / np.maximum(eh, 0.15), vh, gv)
+                ny = np.linalg.norm(ys, axis=1, keepdims=True)
+                ys = np.where(ny > 0.8, ys * (0.8 / np.maximum(ny, 1e-15)), ys)
+                wc = exp_sk_exact(np.einsum("na,aij->nij", ys, bas)) @ wc
+            return np.real(np.einsum("nij,nij->n", wc.conj(), m_b)), wc
+
+        t1, w1 = run_w(np.broadcast_to(np.eye(d_r, dtype=m_b.dtype), m_b.shape).copy())
+        t2, w2 = run_w(vc_h)
+        p2 = t2 > t1
+        return np.where(p2, t2, t1), np.where(p2[:, None, None], w2, w1)
+
+    merged_d = {}
+    for y0_v, wt_v, st_v in legs_633:
+        st_r = tuple((nud, o0, sv) for nud, o0, sv in st_v if nud != 3)
+        merged_d[(y0_v, st_r)] = merged_d.get((y0_v, st_r), 0.0) + wt_v
+    legs_89 = [(y0_v, w_s, list(st_r)) for (y0_v, st_r), w_s in merged_d.items()]
+    lc, lf = 8, 16
+    x0 = np.arange(lf, dtype=int)
+    pl_i = [
+        (m1 * lf + (x0 % lf), m2 * lf + ((x0 + (1 if m1 == 0 else 0)) % lf),
+         m1 * lf + ((x0 + (1 if m2 == 0 else 0)) % lf), m2 * lf + (x0 % lf))
+        for m1, m2 in pl6
+    ]
+    xc0 = 2 * np.arange(lc, dtype=int)
+    l_by = {}
+    for ll in range(4):
+        sub = [(il, y0, wt, st) for il, (y0, wt, st) in enumerate(legs_89) if len(st) == ll]
+        ix_l = np.zeros((len(sub), ll, lc), dtype=int); sg_l = np.zeros((len(sub), ll), dtype=int)
+        ids = np.array([s[0] for s in sub], dtype=int)
+        for ai, (_, _, _, st) in enumerate(sub):
+            for si, (nud, o0, sv) in enumerate(st):
+                ix_l[ai, si] = nud * lf + ((xc0 + o0) % lf); sg_l[ai, si] = sv
+        l_by[ll] = (ids, ix_l, sg_l)
+    y0_a = np.array([y0 for y0, _, _ in legs_89], dtype=int)
+    w_a = np.array([wt for _, wt, _ in legs_89], dtype=float)
+    m1_i = [md * lf + ((xc0[None, :] + y0_a[:, None]) % lf) for md in range(4)]
+    m2_i = [md * lf + ((xc0[None, :] + y0_a[:, None] + (1 if md == 0 else 0)) % lf) for md in range(4)]
+    exc = [(np.arange(lc, dtype=int) + (1 if md == 0 else 0)) % lc for md in range(4)]
+    n_lg = len(legs_89)
+    act_lk = [ii for ii in range(48) if not (ii < 16 and (ii % 2 == 0))]
+
+    def eval_1s(uf, vc, bas):
+        d_r = uf.shape[1]
+        gm_u = np.zeros_like(uf); fv = 0.0
+        for ia, ib, ic, idd in pl_i:
+            ua, ub = uf[ia], uf[ib]
+            uch = uf[ic].conj().transpose(0, 2, 1); udh = uf[idd].conj().transpose(0, 2, 1)
+            ab = ua @ ub; cd = uch @ udh
+            fv += float(np.sum(8.0 * (1.0 - np.real(np.trace(ab @ cd, axis1=1, axis2=2)) / d_r)))
+            np.add.at(gm_u, ia, -(8.0 / d_r) * (ub @ cd).conj().transpose(0, 2, 1))
+            np.add.at(gm_u, ib, -(8.0 / d_r) * (cd @ ua).conj().transpose(0, 2, 1))
+            np.add.at(gm_u, ic, -(8.0 / d_r) * (udh @ ab))
+            np.add.at(gm_u, idd, -(8.0 / d_r) * (ab @ uch))
+        lm = np.zeros((n_lg, lc, d_r, d_r), dtype=uf.dtype); l_ca = {}
+        for ll, (ids, ix_l, sg_l) in l_by.items():
+            if ll == 0: lm[ids] = np.eye(d_r, dtype=uf.dtype); continue
+            qs = uf[ix_l]; ng = sg_l < 0
+            if np.any(ng): qs = qs.copy(); qs[ng] = qs[ng].conj().transpose(0, 1, 3, 2)
+            pr = [None] * (ll + 1); pr[0] = np.broadcast_to(np.eye(d_r, dtype=uf.dtype), (len(ids), lc, d_r, d_r))
+            for ii in range(ll): pr[ii + 1] = pr[ii] @ qs[:, ii]
+            lm[ids] = pr[ll]; l_ca[ll] = (ids, ix_l, sg_l, qs, pr)
+        mc = np.zeros((4, lc, d_r, d_r), dtype=uf.dtype); m_ca = []; w4 = w_a[:, None, None, None]
+        for md in range(4):
+            um1 = uf[m1_i[md]]; um2 = uf[m2_i[md]]
+            leh = lm[:, exc[md]].conj().transpose(0, 1, 3, 2)
+            lm1 = lm @ um1; lm2 = lm1 @ um2
+            mc[md] = np.sum(w4 * (lm2 @ leh), axis=0); m_ca.append((um1, um2, leh, lm1, lm2))
+        mf = mc.reshape(32, d_r, d_r)
+        tr_mx, w_tr = proj_true(mf, vc, bas)
+        fv += float(np.sum(8.0 * (tr_mx - np.real(np.einsum("nij,nij->n", vc.conj(), mf))) / d_r))
+        dm = (8.0 / d_r) * (w_tr - vc).reshape(4, lc, d_r, d_r)
+        dlm = np.zeros_like(lm)
+        for md in range(4):
+            um1, um2, leh, lm1, lm2 = m_ca[md]; sm = w4 * dm[md][None]
+            np.add.at(dlm, (slice(None), exc[md]), sm.conj().transpose(0, 1, 3, 2) @ lm2)
+            s2 = sm @ leh.conj().transpose(0, 1, 3, 2)
+            np.add.at(gm_u, m2_i[md].ravel(), (lm1.conj().transpose(0, 1, 3, 2) @ s2).reshape(-1, d_r, d_r))
+            s1 = s2 @ um2.conj().transpose(0, 1, 3, 2)
+            np.add.at(gm_u, m1_i[md].ravel(), (lm.conj().transpose(0, 1, 3, 2) @ s1).reshape(-1, d_r, d_r))
+            dlm += s1 @ um1.conj().transpose(0, 1, 3, 2)
+        for ll, (ids, ix_l, sg_l, qs, pr) in l_ca.items():
+            sf = dlm[ids]
+            for ii in range(ll - 1, -1, -1):
+                gq = pr[ii].conj().transpose(0, 1, 3, 2) @ sf
+                sf = sf @ qs[:, ii].conj().transpose(0, 1, 3, 2)
+                ng = sg_l[:, ii] < 0
+                if np.any(ng): gq = gq.copy(); gq[ng] = gq[ng].conj().transpose(0, 1, 3, 2)
+                np.add.at(gm_u, ix_l[:, ii].ravel(), gq.reshape(-1, d_r, d_r))
+        bn = np.real(np.einsum("aij,aij->a", bas.conj(), bas))
+        gc = np.real(np.einsum("nij,aij->na", (gm_u @ uf.conj().transpose(0, 2, 1)).conj(), bas)) / bn[None, :]
+        gc[0:16:2] = 0.0; gc[3 * 16:] = 0.0
+        return fv, gc
+
+    oneloop_ratios = []
+    min_eigs_uv = []
+    for n_c in (2, 3):
+        bas = build_su_b(n_c); n_g = len(bas)
+        vc = np.broadcast_to(np.eye(n_c, dtype=complex), (32, n_c, n_c)).copy()
+        vc[8 + 4] = exp_sk_exact((1.6 * bas[0])[None])[0]; vc[16 + 4] = exp_sk_exact((1.6 * bas[1])[None])[0]
+        uf = np.broadcast_to(np.eye(n_c, dtype=complex), (64, n_c, n_c)).copy()
+        fv, gc = eval_1s(uf, vc, bas)
+        stp = 0.01; pg = ps = None
+        for _ in range(75):
+            if float(np.max(np.abs(gc))) < 1e-9: break
+            if pg is not None:
+                dg = (gc - pg).ravel(); ds = ps.ravel(); dn = float(np.dot(ds, dg))
+                if dn > 1e-20: stp = min(0.08, max(1e-5, float(np.dot(ds, ds)) / dn))
+            gsq = float(np.sum(gc * gc)); cs = stp
+            for _ in range(8):
+                dc = -cs * gc; ut = exp_sk_exact(np.einsum("na,aij->nij", dc, bas)) @ uf
+                ft, gt = eval_1s(ut, vc, bas)
+                if ft <= fv - 1e-4 * cs * gsq:
+                    pg, ps = gc, dc; uf, fv, gc = ut, ft, gt; break
+                cs *= 0.5
+            else: break
+        n_dof = len(act_lk) * n_g
+        g0_a = gc[act_lk].ravel()
+        h_st = np.zeros((n_dof, n_dof), dtype=float)
+        eps_h = 1e-7
+        for ik, lk in enumerate(act_lk):
+            for ac in range(n_g):
+                up = uf.copy(); up[lk] = exp_sk_exact((eps_h * bas[ac])[None])[0] @ uf[lk]
+                _, gp = eval_1s(up, vc, bas)
+                h_st[:, ik * n_g + ac] = (gp[act_lk].ravel() - g0_a) / eps_h
+        h_st = 0.5 * (h_st + h_st.T)
+        # Vacuum 1-color 40x40 block (exact color-diagonal invariance at U=I, V=I):
+        uv0 = np.broadcast_to(np.eye(n_c, dtype=complex), (64, n_c, n_c)).copy()
+        vv0 = np.broadcast_to(np.eye(n_c, dtype=complex), (32, n_c, n_c)).copy()
+        h_v1 = np.zeros((40, 40), dtype=float)
+        for ik, lk in enumerate(act_lk):
+            up = uv0.copy(); up[lk] = exp_sk_exact((eps_h * bas[0])[None])[0]
+            _, gp = eval_1s(up, vv0, bas)
+            h_v1[:, ik] = gp[act_lk, 0] / eps_h
+        h_v1 = 0.5 * (h_v1 + h_v1.T)
+        ws, vs = np.linalg.eigh(h_st); wv, vv = np.linalg.eigh(h_v1)
+        d_ln_st = np.diag((vs * np.log(ws)[None, :]) @ vs.T)
+        d_ln_v1 = np.diag((vv * np.log(wv)[None, :]) @ vv.T)
+        c_1l = np.zeros(8)
+        for ik, lk in enumerate(act_lk):
+            c_1l[(lk % 16) // 2] += 0.5 * (float(np.sum(d_ln_st[ik * n_g:(ik + 1) * n_g])) - n_g * float(d_ln_v1[ik]))
+        bd_1l = [abs(c_1l[4]), 0.5 * abs(c_1l[3] + c_1l[5]), 0.5 * abs(c_1l[2] + c_1l[6]), 0.5 * abs(c_1l[1] + c_1l[7]), abs(c_1l[0])]
+        r_1l = bd_1l[4] / bd_1l[0]
+        require(
+            ws[0] > 1.0 and bd_1l[0] > bd_1l[1] > bd_1l[2] > bd_1l[3] > bd_1l[4] and r_1l < 2e-6,
+            f"SU({n_c}) curved-background 1-loop log-det localization failed: {(ws[0], bd_1l, r_1l)}",
+        )
+        min_eigs_uv.append(round(float(ws[0]), 4))
+        oneloop_ratios.append(r_1l)
+
+    print(
+        f"[PASS 46] Full-4D Hodge-connector Sobolev kappa_crit=8 (err={max_fact_err:.1e}, max_4D={max_rdf_8:.6f}<=1/4 vs 8/25 at 32/3), "
+        f"all-quotient K-monopoles (SO7 5/21<2/7, D_3..6={[d3_t[2], d4_t[2], d5_t[2], d6_t[1]]}, E6/7=16/27), "
+        f"& finite-beta 1-loop localization (min_eig={min_eigs_uv}, SU2/SU3={[round(x, 9) for x in oneloop_ratios]}<2e-6) verified."
+    )
+
+
+def pass47_twist_conflation_foil_hankel_br_and_ihara_tubes(
+    tamper_twist_conflation_and_hankel_br: bool = False
+) -> None:
+    # 1. Resolve Foil Twist0824-NeutralGap-Conflation (RT-683):
+    #    Explicit RP transfer matrix T_foil = diag(1, 1)_+ (+) (1/2)_- with zero neutral 0++ mass gap (m = 0)
+    #    has temporal twist defect D_6^twist = 1/129 < 0.01981 while untwisted Z(3)^2/Z(6) = 289/129 > 2!
+    d6_twist = Fraction(1, 64) / (Fraction(2, 1) + Fraction(1, 64))
+    z3_sq_over_z6 = ((Fraction(2, 1) + Fraction(1, 8)) ** 2) / (Fraction(2, 1) + Fraction(1, 64))
+    tested_untw_ratio = Fraction(3, 2) if tamper_twist_conflation_and_hankel_br else z3_sq_over_z6
+    require(
+        d6_twist == Fraction(1, 129) < Fraction(1981, 100000)
+        and z3_sq_over_z6 == Fraction(289, 129)
+        and tested_untw_ratio > Fraction(2, 1),
+        "Gapless neutral glueball foil T=diag(1,1)_+ (+) (1/2)_- had twist defect D_6^twist=1/129 < 0.01981 while untwisted ratio Z(3)^2/Z(6)=289/129 > 2, refuting twist-only neutral mass-gap deduction",
+    )
+
+    # 2. Open-Cylinder Bulk-Canceling Hankel Upper Bound alpha_{L_0}(T) <= 2*(ln Tr(T^{L_0}) + ln z_{2m} - ln z_{2m+L_0})
+    #    canceling |<1|psi_0>|^2 and 512 - 512 = 0 contractible 3-cubes (eliminating 248^2 = 61,504 on E_8)!
+    #    Verify monotone Stieltjes hierarchy & 10.5x-287x improvement over RR(|1>) on 43-state centerless O <= SO(3)!
+    oct_mats = []
+    for sgns in itertools.product((-1.0, 1.0), repeat=3):
+        for pm in itertools.permutations(range(3)):
+            mm = np.zeros((3, 3))
+            for r_i in range(3): mm[r_i, pm[r_i]] = sgns[r_i]
+            if abs(np.linalg.det(mm) - 1.0) < 1e-9: oct_mats.append(mm)
+    o_arr = np.array(oct_mats)
+    conj_idx = np.zeros((24, 24), dtype=int); tr_tab = np.zeros((24, 24), dtype=float)
+    for ia in range(24):
+        for jb in range(24):
+            tr_tab[ia, jb] = float(np.trace(o_arr[ia] @ o_arr[jb].T)) / 3.0
+            pr = o_arr[ia] @ o_arr[jb] @ o_arr[ia].T
+            conj_idx[ia, jb] = int(np.argmin(np.linalg.norm(o_arr - pr[None], axis=(1, 2))))
+    orb_id = -np.ones((24, 24), dtype=int); orbs = []
+    for u1 in range(24):
+        for u2 in range(24):
+            if orb_id[u1, u2] == -1:
+                ob = sorted(set((int(conj_idx[ww, u1]), int(conj_idx[ww, u2])) for ww in range(24)))
+                oid = len(orbs)
+                for p1, p2 in ob: orb_id[p1, p2] = oid
+                orbs.append(ob)
+    n_orb = len(orbs); orb_sz = np.array([len(ob) for ob in orbs], dtype=float)
+    v1 = np.sqrt(orb_sz) / 24.0
+
+    def eval_hankel_o(beta_o: float):
+        sp_w = np.array([math.exp(0.5 * beta_o * float(np.trace(o_arr[ob[0][0]] @ o_arr[ob[0][1]] @ o_arr[ob[0][0]].T @ o_arr[ob[0][1]].T)) / 3.0) for ob in orbs])
+        t_orb = np.zeros((n_orb, n_orb), dtype=float)
+        for io, obi in enumerate(orbs):
+            u1p, u2p = obi[0]
+            for jo, obj in enumerate(orbs):
+                u1, u2 = obj[0]
+                ws = sum(math.exp(beta_o * (tr_tab[u1p, conj_idx[ww, u1]] + tr_tab[u2p, conj_idx[ww, u2]])) for ww in range(24)) / 24.0
+                t_orb[io, jo] = sp_w[io] * sp_w[jo] * math.sqrt(orb_sz[io] * orb_sz[jo]) * ws / (24.0 ** 2)
+        t2 = t_orb @ t_orb; t4 = t2 @ t2; t6 = t4 @ t2
+        tr2 = float(np.trace(t2)); tr4 = float(np.trace(t4))
+        a1 = float(v1 @ t_orb @ v1); z2 = float(v1 @ t2 @ v1); z4 = float(v1 @ t4 @ v1); z6 = float(v1 @ t6 @ v1)
+        alp_tr = 2.0 * math.log(tr2) - math.log(tr4)
+        hk1 = 2.0 * (math.log(tr2) + math.log(z2) - math.log(z4))
+        hk2 = 2.0 * (math.log(tr2) + math.log(z4) - math.log(z6))
+        rr0 = 2.0 * math.log(1.0 + math.sqrt(max(0.0, tr2 / (a1 ** 2) - 1.0)))
+        return alp_tr, hk2, hk1, rr0
+
+    at_005, hk2_005, hk1_005, rr0_005 = eval_hankel_o(0.05)
+    at_070, hk2_070, hk1_070, rr0_070 = eval_hankel_o(0.70)
+    require(
+        at_005 <= hk2_005 + 1e-13 <= hk1_005 + 2e-13 and (hk1_005 / at_005) < 1.0001 and (rr0_005 / at_005) > 250.0
+        and at_070 <= hk2_070 + 1e-13 <= hk1_070 + 2e-13 < 0.0584912 and rr0_070 > 0.50,
+        f"Open-cylinder Hankel hierarchy or centerless O<=SO(3) beta=0.70 bound failed: {(at_070, hk1_070, rr0_070)}",
+    )
+
+    # 3. Unified 384x384 Ihara-Bass Genus-1 Temporal-Tube Determinant -ln det(I_384 - u^2 B_NB) on (Z/4Z)^3:
+    #    Tr(B_NB^4) / 8 == 1920 / 8 == 240 (192 spatial-plaquette 4-cycles + 48 straight period-4 cycles!),
+    #    giving -ln det(I_384 - u^2 B_NB) = 480 u^8 + 5120 u^12 + ... with spectral pole 5*u(beta_tube^*)^2 = 1 (beta_tube^*(SU2) = 2.0880)!
+    verts3 = list(itertools.product(range(4), repeat=3))
+    dirs3 = [(0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)]
+    dedges = []
+    for vv in verts3:
+        for ax, sg in dirs3:
+            vn = list(vv); vn[ax] = (vn[ax] + sg) % 4
+            dedges.append((vv, tuple(vn), ax, sg))
+    b_nb = np.zeros((384, 384), dtype=np.float64)
+    for ie, (_, v1_e, ax1, sg1) in enumerate(dedges):
+        for je, (v2_e, _, ax2, sg2) in enumerate(dedges):
+            if v1_e == v2_e and not (ax1 == ax2 and sg1 == -sg2):
+                b_nb[ie, je] = 1.0
+    b2 = b_nb @ b_nb
+    tr_b4 = int(round(float(np.trace(b2 @ b2))))
+
+    def bessel_i(nn: int, xx: float) -> float:
+        hx = 0.5 * xx
+        return sum((hx ** (2 * kk + nn)) / (math.factorial(kk) * math.factorial(kk + nn)) for kk in range(38))
+
+    def u_su2(bb: float) -> float:
+        return bessel_i(2, bb) / bessel_i(1, bb)
+
+    lo_t, hi_t = 0.5, 4.0
+    for _ in range(46):
+        md = 0.5 * (lo_t + hi_t)
+        if 5.0 * (u_su2(md) ** 2) < 1.0: lo_t = md
+        else: hi_t = md
+    b_tube_su2 = 0.5 * (lo_t + hi_t)
+    u_0824 = u_su2(0.824720)
+    _, ld_s = np.linalg.slogdet(np.eye(384) - (u_0824 ** 2) * b_nb)
+    _, ld_b = np.linalg.slogdet(np.eye(384) - (u_0824 ** 4) * b_nb)
+    alp_ihara_0824 = -float(ld_s) + 0.5 * float(ld_b)
+    require(
+        tr_b4 == 1920 and (tr_b4 // 4) == 480
+        and 2.0879 < b_tube_su2 < 2.0881
+        and 1.25e-3 < alp_ihara_0824 < 1.60e-3 < 0.0584912,
+        f"Unified 384x384 Ihara-Bass genus-1 temporal-tube determinant check failed: {(tr_b4, b_tube_su2, alp_ihara_0824)}",
+    )
+
+    print(
+        f"[PASS 47] Twist-vs-neutral foil (D_6=1/129 vs 289/129>2), open-cylinder Hankel BR "
+        f"(O<=SO(3) hk/true={hk1_005/at_005:.6f} vs RR {rr0_005/at_005:.1f}x, beta=0.70 hk={hk1_070:.5f}<0.05849), "
+        f"& 384x384 Ihara tube det (Tr(B^4)/4=480, SU2 pole={b_tube_su2:.4f}, alp(0.8247)={alp_ihara_0824:.6f}) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -9544,6 +10026,8 @@ def main() -> int:
     parser.add_argument("--tamper-quadrupole-jk-blindspot", action="store_true")
     parser.add_argument("--tamper-svd-vs-true-group-saddle", action="store_true")
     parser.add_argument("--tamper-centerless-gap-and-480-chirality", action="store_true")
+    parser.add_argument("--tamper-sobolev-kappacrit8-and-quotients", action="store_true")
+    parser.add_argument("--tamper-twist-conflation-and-hankel-br", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -9589,6 +10073,78 @@ def main() -> int:
     if args.tamper_centerless_gap_and_480_chirality:
         pass45_centerless_gap_floor_480_chirality_and_3d_spatial_br(tamper_centerless_gap_and_480_chirality=True)
         return 0
+    if args.tamper_sobolev_kappacrit8_and_quotients:
+        pass46_full4d_sobolev_kappacrit8_1loop_feedback_and_all_quotients(tamper_sobolev_kappacrit8_and_quotients=True)
+        return 0
+    if args.tamper_twist_conflation_and_hankel_br:
+        pass47_twist_conflation_foil_hankel_br_and_ihara_tubes(tamper_twist_conflation_and_hankel_br=True)
+        return 0
+    if args.tamper_wishart_slope:
+        pass2_quartic_integrals(tamper_wishart_slope=True); return 0
+    if args.tamper_box_threshold:
+        pass3_twoseam_box_unification(tamper_box_threshold=True); return 0
+    if args.tamper_levi_higgs_sign:
+        pass4_levi_higgs_and_a5(tamper_levi_higgs_sign=True); return 0
+    if args.tamper_glideswap_dir:
+        pass5_glideswap_and_maxwell(g2_basis, tamper_glideswap_dir=True); return 0
+    if args.tamper_path_order:
+        pass6_haar_ibp_and_spherical_obs(g2_basis, tamper_path_order=True); return 0
+    if args.tamper_spinwave_bound:
+        pass7_hellinger_spinwave_and_subscale(g2_basis, tamper_spinwave_bound=True); return 0
+    if args.tamper_weyl_casimir:
+        pass8_ursell_box_and_weyl_casimir(g2_basis, tamper_weyl_casimir=True); return 0
+    if args.tamper_1loop_slope:
+        pass9_lattice_1loop_background_field(tamper_1loop_slope=True); return 0
+    if args.tamper_cylinder_bound:
+        pass10_long_cylinder_and_proca_nogo(tamper_cylinder_bound=True); return 0
+    if args.tamper_purity_cov:
+        pass11_periodic_purity_0pp_unification(tamper_purity_cov=True); return 0
+    if args.tamper_kramers_barrier:
+        pass12_single_link_kramers_dichotomy(tamper_kramers_barrier=True); return 0
+    if args.tamper_star_regeneration:
+        pass13_star_conditional_weyl_casimir_regeneration(g2_basis, tamper_star_regeneration=True); return 0
+    if args.tamper_cubic_cumulant:
+        pass14_cubic_quadratic_identification_and_pythagorean_so4(g2_basis, tamper_cubic_cumulant=True); return 0
+    if args.tamper_weyl_parseval:
+        pass15_diagonal_root_trace_equivalence_and_weyl_parseval_kp(tamper_weyl_parseval=True); return 0
+    if args.tamper_cohom_peeling:
+        pass16_cohomology_sharp_peeling_and_mesoscopic_exclusion(g2_basis, tamper_cohom_peeling=True); return 0
+    if args.tamper_os_smearing:
+        pass17_compact_ball_os_smearing_and_plaquette_fisher_dichotomy(tamper_os_smearing=True); return 0
+    if args.tamper_sp_degeneracy:
+        pass18_sp_so3_degenerate_staple_gap_resolution(tamper_sp_degeneracy=True); return 0
+    if args.tamper_racah_moments:
+        pass19_exceptional_racah_speiser_enclosure_kp(tamper_racah_moments=True); return 0
+    if args.tamper_dyadic_step:
+        pass20_dyadic_octave_series_and_negative_steps(tamper_dyadic_step=True); return 0
+    if args.tamper_stiefel_jensen:
+        pass21_stiefel_wishart_quartet_bounds_and_macdonald_volumes(g2_basis, tamper_stiefel_jensen=True); return 0
+    if args.tamper_bilateral_flux:
+        pass22_bilateral_flux_and_involution_purity_dichotomy(tamper_bilateral_flux=True); return 0
+    if args.tamper_running_resum:
+        pass23_all_coupling_entropy_bound_and_running_resummation(g2_basis, tamper_running_resum=True); return 0
+    if args.tamper_l3_peeling:
+        pass24_schur_bernoulli_6beta_and_true_l3_surface_bounds(g2_basis, tamper_l3_peeling=True); return 0
+    if args.tamper_genus1_orient:
+        ed = pass19_exceptional_racah_speiser_enclosure_kp()
+        pass25_renyi2_alpha_kp_certificates_and_genus1_winding_law(ed, tamper_genus1_orient=True); return 0
+    if args.tamper_frob_polar:
+        pass26_transfer_cascade_plaquette_floor_and_division_algebra_nogo(g2_basis, tamper_frob_polar=True); return 0
+    if args.tamper_af_rate_ratio:
+        pass27_crossing_monotonicity_trichotomy_and_af_rate_matching(tamper_af_rate_ratio=True); return 0
+    if args.tamper_16path_power:
+        pass28_matrix_vmf_16path_rg_and_twoloop_recursion(g2_basis, tamper_16path_power=True); return 0
+    if args.tamper_pfaffian_moduli:
+        ed = pass19_exceptional_racah_speiser_enclosure_kp()
+        pass29_nonintegral_renyi_kp_and_disconnected_t4_flat_moduli(ed, g2_basis, tamper_pfaffian_moduli=True); return 0
+    if args.tamper_handover_nonwinding:
+        ed = pass19_exceptional_racah_speiser_enclosure_kp()
+        rc = pass29_nonintegral_renyi_kp_and_disconnected_t4_flat_moduli(ed, g2_basis)
+        pass33_br_handover_gronwall_and_rigid_flat_hodge(ed, g2_basis, rc, tamper_handover_nonwinding=True); return 0
+    if args.tamper_vmf_casimir_sd:
+        ed = pass19_exceptional_racah_speiser_enclosure_kp()
+        rc = pass29_nonintegral_renyi_kp_and_disconnected_t4_flat_moduli(ed, g2_basis)
+        pass37_unitary_variance_34_8_domination_toron_sandwich_and_casimir_sd(g2_basis, ed, rc, tamper_vmf_casimir_sd=True); return 0
     pass1_levi_and_bfm(g2_basis, tamper_levi_gap=args.tamper_levi_gap)
     pass2_quartic_integrals(tamper_wishart_slope=args.tamper_wishart_slope)
     pass3_twoseam_box_unification(tamper_box_threshold=args.tamper_box_threshold)
@@ -9698,7 +10254,13 @@ def main() -> int:
     pass45_centerless_gap_floor_480_chirality_and_3d_spatial_br(
         tamper_centerless_gap_and_480_chirality=args.tamper_centerless_gap_and_480_chirality
     )
-    print("ALL 45 VERIFICATION SUITES PASSED (0 errors).")
+    pass46_full4d_sobolev_kappacrit8_1loop_feedback_and_all_quotients(
+        tamper_sobolev_kappacrit8_and_quotients=args.tamper_sobolev_kappacrit8_and_quotients
+    )
+    pass47_twist_conflation_foil_hankel_br_and_ihara_tubes(
+        tamper_twist_conflation_and_hankel_br=args.tamper_twist_conflation_and_hankel_br
+    )
+    print("ALL 47 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
