@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.UndirectedCirculants.Statement
 public import TruthMines.Results.CirculantBases.Circulants
 public import TruthMines.Results.FixedOrderBases.Quiet
+public import TruthMines.Results.CyclicTripleBasis.Shorten
 
 
 /-! # An integer box with one unrestricted modulus -/
@@ -19,10 +20,10 @@ open Matrix
 
 variable {k D : ℕ}
 
-def delta (D : ℕ) (i : Pos k) : ℕ := i.elim 0 (fun j => 1 + D * j.val)
+def delta (D : ℕ) (i : Option (Fin k)) : ℕ := i.elim 0 (fun j => 1 + D * j.val)
 
-private theorem compensate (A : Matrix (Pos k) (Pos k) ℤ) (hd : A.det ∣ (D : ℤ))
-    (hf : ∃ z, A *ᵥ z = initial (Fin k)) (x : Pos k → ℤ) :
+private theorem compensate (A : Matrix (Option (Fin k)) (Option (Fin k)) ℤ) (hd : A.det ∣ (D : ℤ))
+    (hf : ∃ z, A *ᵥ z = initial (Fin k)) (x : Option (Fin k) → ℤ) :
     ∃ c, ∀ i, (A *ᵥ c) i = ((delta D i : ℤ) - 1) * x i := by
   obtain ⟨z, hz⟩ := hf
   obtain ⟨d, hd⟩ := hd
@@ -35,18 +36,18 @@ private theorem compensate (A : Matrix (Pos k) (Pos k) ℤ) (hd : A.det ∣ (D :
 
 /-- All moduli except the first are 1 modulo D. The first is a multiple of D
 and can also carry an arbitrary prescribed divisor. -/
-theorem signed_box (A : Matrix (Pos k) (Pos k) ℤ) (hd : A.det ∣ (D : ℤ))
+theorem signed_box (A : Matrix (Option (Fin k)) (Option (Fin k)) ℤ) (hd : A.det ∣ (D : ℤ))
     (hf : ∃ z, A *ᵥ z = initial (Fin k)) :
-    ∃ B : ℕ, ∀ P : ℕ, D ∣ P → B < P → ∀ y : Pos k → ℤ,
-      ∃ x : Pos k → ℤ, (∀ i, 2 * |x i| ≤ (P : ℤ) + B) ∧
+    ∃ B : ℕ, ∀ P : ℕ, D ∣ P → B < P → ∀ y : Option (Fin k) → ℤ,
+      ∃ x : Option (Fin k) → ℤ, (∀ i, 2 * |x i| ≤ (P : ℤ) + B) ∧
         ∀ j, ((P + delta D j : ℕ) : ℤ) ∣ (A *ᵥ x) j - y j := by
   choose e he using fun i => compensate A hd hf (fun j => A j i)
-  let c (i : Pos k) := Pi.single i (1 : ℤ) + e i
+  let c (i : Option (Fin k)) := Pi.single i (1 : ℤ) + e i
   obtain ⟨b, hb⟩ := (Set.finite_range fun i => cost (c i)).bddAbove
   refine ⟨b.toNat, ?_⟩
   intro P hP hb' y
-  let m (j : Pos k) := P + delta D j
-  let F (x : Pos k → ℤ) := ∀ j, (m j : ℤ) ∣ (A *ᵥ x) j - y j
+  let m (j : Option (Fin k)) := P + delta D j
+  let F (x : Option (Fin k) → ℤ) := ∀ j, (m j : ℤ) ∣ (A *ᵥ x) j - y j
   have hf' : ∃ x, F x := by
     obtain ⟨v, hv⟩ := compensate A hd hf y
     have hp : A.det ∣ (P : ℤ) := hd.trans (by exact_mod_cast hP)
