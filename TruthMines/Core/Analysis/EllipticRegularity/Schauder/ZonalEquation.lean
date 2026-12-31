@@ -158,38 +158,5 @@ theorem zonalLift_operator (hα : 0 < α) (hα₁ : α ≤ 1) (k ν : ℝ)
       exact (EvenPeriodic2.smul_apply _ _ _).symm
   exact hp.2 u rfl
 
-/-- Bounded partial Laplacians on the true ambient Hölder spaces. -/
-def angularLapXCLM (i j : ℕ) :
-    BoundedHolder (AngularAmbient i j) ℝ (m+2) α →L[ℝ] BoundedHolder (AngularAmbient i j) ℝ m α :=
-  ∑ s,laplaceTerm (angularLeftBasis i j s)
-
-def angularLapYCLM (i j : ℕ) :
-    BoundedHolder (AngularAmbient i j) ℝ (m+2) α →L[ℝ] BoundedHolder (AngularAmbient i j) ℝ m α :=
-  ∑ s,laplaceTerm (angularRightBasis i j s)
-
-theorem angularLapXCLM_apply (u : BoundedHolder (AngularAmbient i j) ℝ (m+2) α) (z : AngularAmbient i j) :
-    angularLapXCLM i j u z=angularLapX u z := by
-  rw [angularLapXCLM,sum_apply,angularLapX]
-  change BoundedHolder.evalCLM z (∑ s,laplaceTerm (angularLeftBasis i j s) u)=_
-  rw [map_sum]
-  simp only [BoundedHolder.evalCLM_apply,laplaceTerm_apply]
-  apply Finset.sum_congr rfl
-  intro s hs
-  congr 1
-  funext a
-  fin_cases a <;> rfl
-
-theorem angularLapYCLM_apply (u : BoundedHolder (AngularAmbient i j) ℝ (m+2) α) (z : AngularAmbient i j) :
-    angularLapYCLM i j u z=angularLapY u z := by
-  rw [angularLapYCLM,sum_apply,angularLapY]
-  change BoundedHolder.evalCLM z (∑ s,laplaceTerm (angularRightBasis i j s) u)=_
-  rw [map_sum]
-  simp only [BoundedHolder.evalCLM_apply,laplaceTerm_apply]
-  apply Finset.sum_congr rfl
-  intro s hs
-  congr 1
-  funext a
-  fin_cases a <;> rfl
-
 end TruthMines.Core.Analysis.EllipticRegularity.Schauder
 end

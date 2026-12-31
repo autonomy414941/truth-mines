@@ -226,7 +226,7 @@ theorem sinDivisionX_bounds (hα : 0 < α) (hα₁ : α ≤ 1)
       have hd : |w.1-z.1| < Real.pi/4 := by
         have hd' := mem_ball.mp hw
         rw [dist_eq_norm, Prod.norm_def, Prod.fst_sub, Prod.snd_sub, Real.norm_eq_abs] at hd'
-        exact (lt_of_le_of_lt (le_max_left _ _) hd') 
+        exact (lt_of_le_of_lt (le_max_left _ _) hd')
       apply poleFormula_eq k hα hα₁ u w.1 w.2
       calc
         _ = |(w.1-z.1)+(z.1-(k:ℝ)*Real.pi)| := by congr 1; ring

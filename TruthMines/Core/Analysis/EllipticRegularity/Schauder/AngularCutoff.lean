@@ -34,18 +34,9 @@ private theorem sinc_eq_integral_quotient :
     linarith only [h, mul_comm x (hadamardQuotient Real.sin 0 x)]
 
 /-- Smoothness of the native sinc function, including its value at zero. -/
-theorem contDiff_sinc : ContDiff ℝ ∞ Real.sinc := by
+private theorem contDiff_sinc : ContDiff ℝ ∞ Real.sinc := by
   rw [sinc_eq_integral_quotient]
   exact contDiff_hadamardQuotient Real.contDiff_sin 0
-
-private theorem sinc_ne_zero_of_abs_lt_pi {x : ℝ} (hx : |x| < Real.pi) :
-    Real.sinc x ≠ 0 := by
-  rcases lt_trichotomy x 0 with hn | rfl | hp
-  · rw [Real.sinc_of_ne_zero hn.ne, div_ne_zero_iff]
-    exact ⟨(Real.sin_neg_of_neg_of_neg_pi_lt hn (by linarith [(abs_lt.mp hx).1])).ne, hn.ne⟩
-  · simp
-  · rw [Real.sinc_of_ne_zero hp.ne', div_ne_zero_iff]
-    exact ⟨(Real.sin_pos_of_pos_of_lt_pi hp (abs_lt.mp hx).2).ne', hp.ne'⟩
 
 private def poleBump : ContDiffBump (0 : ℝ) :=
   ⟨3*Real.pi/4, 7*Real.pi/8, by positivity, by linarith [Real.pi_pos]⟩
@@ -64,7 +55,7 @@ theorem poleSincInv_contDiff : ContDiff ℝ ∞ poleSincInv := by
   apply contDiff_iff_contDiffAt.2
   intro x
   by_cases hx : |x| < Real.pi
-  · exact poleBump.contDiff.contDiffAt.div contDiff_sinc.contDiffAt (sinc_ne_zero_of_abs_lt_pi hx)
+  · exact poleBump.contDiff.contDiffAt.div contDiff_sinc.contDiffAt (Real.sinc_pos hx).ne'
   · have hx' : 7*Real.pi/8 < |x| := by linarith [le_of_not_gt hx, Real.pi_pos]
     have hne : ∀ᶠ t in 𝓝 x, 7*Real.pi/8 < |t| :=
       (isOpen_lt continuous_const continuous_abs).mem_nhds hx'

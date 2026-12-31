@@ -94,12 +94,22 @@ private theorem angularLapY_zero_of_germ {f : P→ℝ} {z : P} (h : f=ᶠ[𝓝 z
   simp
 
 theorem sumLapCLM_X_value (u : BoundedHolder P ℝ (m+2) α) (z : P) :
-    sumLapCLM (angularLeftBasis i j) u z=angularLapX u z :=
-  angularLapXCLM_apply u z
+    sumLapCLM (angularLeftBasis i j) u z=angularLapX u z := by
+  rw [sumLapCLM_apply,angularLapX]
+  apply Finset.sum_congr rfl
+  intro s hs
+  congr 1
+  funext a
+  fin_cases a <;> rfl
 
 theorem sumLapCLM_Y_value (u : BoundedHolder P ℝ (m+2) α) (z : P) :
-    sumLapCLM (angularRightBasis i j) u z=angularLapY u z :=
-  angularLapYCLM_apply u z
+    sumLapCLM (angularRightBasis i j) u z=angularLapY u z := by
+  rw [sumLapCLM_apply,angularLapY]
+  apply Finset.sum_congr rfl
+  intro s hs
+  congr 1
+  funext a
+  fin_cases a <;> rfl
 
 /-- The complete localized equation. Small coefficient errors multiply
 the true order-two terms; every cutoff derivative is contained in the

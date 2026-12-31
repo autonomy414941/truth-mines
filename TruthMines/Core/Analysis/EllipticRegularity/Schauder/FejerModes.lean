@@ -17,7 +17,10 @@ namespace TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 open TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.Bott
 
-def fejerMode (N : ℕ) (k : ℤ) : ℝ := 1-(|k|:ℝ)/(N+1)
+/-- The Fourier coefficient of the order-N normalized Fejér kernel;
+frequencies outside the finite band have coefficient zero. -/
+def fejerMode (N : ℕ) (k : ℤ) : ℝ :=
+  if k ∈ Finset.Icc (-(N:ℤ)) N then 1-(|k|:ℝ)/(N+1) else 0
 
 theorem fejerKernel_real_modes (N : ℕ) (t : ℝ) :
     fejerKernel N t=∑ k∈Finset.Icc (-(N:ℤ)) N,fejerMode N k*Real.cos ((k:ℝ)*t) := by
@@ -27,7 +30,7 @@ theorem fejerKernel_real_modes (N : ℕ) (t : ℝ) :
   apply Finset.sum_congr rfl
   intro k hk
   rw [show (k:ℂ)*(t:ℂ)=((k:ℝ)*t:ℝ) by push_cast; rfl,
-    show (1-((|k|:ℝ):ℂ)/(((N:ℝ)+1:ℝ):ℂ))=(fejerMode N k:ℂ) by unfold fejerMode; push_cast; rfl,
+    show (1-((|k|:ℝ):ℂ)/(((N:ℝ)+1:ℝ):ℂ))=(fejerMode N k:ℂ) by unfold fejerMode; rw [ite_eq_left hk]; push_cast; rfl,
     Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,Complex.exp_ofReal_mul_I_re,zero_mul,sub_zero]
 
 private theorem sine_mode_odd_integral {g : ℝ→ℝ}

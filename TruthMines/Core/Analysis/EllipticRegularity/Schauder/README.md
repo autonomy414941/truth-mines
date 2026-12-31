@@ -99,9 +99,9 @@ weighted radial sphere-product Fredholm theorems. Uniqueness is proved
 in the indicated bounded Hölder target space, not a separate regularity
 theorem for every bounded classical or distributional solution. Those
 stronger statements require separate comparisons. The weighted radial
-product-sphere case is treated independently below.
+weighted angular case is treated independently below.
 
-## Weighted radial product-sphere Schauder and Fredholm theorem
+## Weighted angular Schauder and nonnegative-shift Fredholm theorem
 
 The additional chapter proves the classical solvability theorem on the
 actual even-even, separately 2π-periodic bounded Hölder Banach spaces
@@ -169,16 +169,32 @@ monomial action. For the classical freeze/absorb/interpolate method,
 see Robert Haslhofer, *PDE II – Schauder estimates*, Theorem 0.1 and
 equations (0.17)–(0.21), [pp. 1, 3](https://www.math.toronto.edu/roberth/pde2/schauder_estimates.pdf#page=3).
 That is a general local elliptic estimate, not this exact angular
-Fredholm statement. For the compact-manifold statements being realized
-in the separately rotationally invariant sphere-product model, see
-J. L. Kazdan, *Applications of Partial Differential Equations to Problems
+Fredholm statement. For comparison with the general compact-manifold
+theorems, see J. L. Kazdan, *Applications of Partial Differential Equations to Problems
 in Geometry*, Theorem 2.2(a) ([printed p. 16](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=25))
-and Theorem 2.4(b,d) ([printed p. 18](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=27)):
-the compact Schauder estimate and Fredholm solvability with the
-adjoint-kernel orthogonality condition. The weighted area density here
-is the rotationally invariant spherical density on the product, and
-the kernel and range are established directly by the angular argument.
-The general manifold theorem is not assumed or formalized here.
+and Theorem 2.4(b,d) ([printed p. 18](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=27)),
+also Corollary 2.5(a)(ii) ([printed p. 19](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=28)).
+For smooth-coefficient elliptic operators on compact boundaryless
+manifolds these supply the higher-order compact Hölder estimate,
+solvability orthogonal to the adjoint kernel, and the Hölder-space
+range decomposition.
+
+The angular differential expression is the classical invariant
+expression on the product of round spheres of dimensions i+1 and j+1,
+with first radius 1/k. Invariance is under O(i+1) × O(j+1) on the
+transverse coordinates; when a factor is a circle, O(1) includes the
+reflection that enforces evenness. Its angular volume density is
+proportional to the stated product of sine powers. The formal
+sphere-lift calculation and its uniform bounds apply to cosine
+polynomials only. The headline Lean theorem concerns all functions
+in the actual even-periodic angular Hölder model; it does not assert
+a full-space Hölder isomorphism with functions on manifolds.
+
+The nonnegative shift regime is the natural positive resolvent
+of the nonpositive Laplacian and its unshifted, normalized Poisson
+problem. The negative spectral shifts and their nonconstant eigenspace
+kernels are not covered. The direct angular proof establishes both
+endpoints of this regime without assuming the general compact theorem.
 The implementation reuses Mathlib's native
 Chebyshev identity, Fréchet derivatives, orthonormal basis and
 Laplacian, compactness tools and Fredholm API, and the already proved

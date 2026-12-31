@@ -141,4 +141,3 @@ end EvenPeriodic2
 
 end TruthMines.Core.Analysis.HolderSpaces
 end
-

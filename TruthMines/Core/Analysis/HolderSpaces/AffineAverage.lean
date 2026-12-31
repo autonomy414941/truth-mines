@@ -123,33 +123,5 @@ theorem norm_affineAverageHolder_le (u : BoundedHolder F G m α) :
     simpa only [NNReal.coe_mul, NNReal.coe_ofNat, coe_nnnorm] using
       h.norm_sub_le m le_rfl z.val.1 (mem_univ _) z.val.2 (mem_univ _)
 
-omit [CompleteSpace G] in
-include hA hb in
-private theorem affineValue_integrable (u : BoundedHolder F G m α) (x : E) :
-    Integrable (fun t => u (A t x+b t)) μ :=
-  (integrable_const (μ := μ) ‖u‖).mono'
-    (u.contDiff.continuous.comp ((hA.clm_apply continuous_const).add hb)).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun _t => u.norm_apply_le _)
-
-/-- Averaging affine contractions gives a bounded linear map between
-the actual Hölder spaces, without averaging in their norm topology. -/
-def affineAverageCLM : BoundedHolder F G m α →L[ℝ] BoundedHolder E G m α :=
-  ({ toFun := affineAverageHolder μ hA hb hc hα hα₁
-     map_add' := by
-       intro u v
-       ext x
-       simp only [affineAverageHolder_apply, BoundedHolder.add_apply]
-       exact integral_add (affineValue_integrable μ hA hb u x) (affineValue_integrable μ hA hb v x)
-     map_smul' := by
-       intro c u
-       ext x
-       simp only [affineAverageHolder_apply, BoundedHolder.smul_apply, RingHom.id_apply]
-       exact integral_smul c _ } : BoundedHolder F G m α →ₗ[ℝ] BoundedHolder E G m α).mkContinuous 2
-    (norm_affineAverageHolder_le μ hA hb hc hα hα₁)
-
-@[simp] theorem affineAverageCLM_apply (u : BoundedHolder F G m α) (x : E) :
-    affineAverageCLM μ hA hb hc hα hα₁ u x = ∫ t, u (A t x+b t) ∂μ :=
-  affineAverageHolder_apply μ hA hb hc hα hα₁ u x
-
 end TruthMines.Core.Analysis.HolderSpaces
 end
