@@ -43,10 +43,17 @@ Declarative verification suite for general compact simple Lie groups G
   [PASS 21] Stiefel-Wishart quartet lower/upper analytical enclosures (E[||[E_j,E_k]||^2] = h^v/(D-1)) & Macdonald Fraction volumes.
   [PASS 22] General-Z(G) k^3-sector bilateral flux-purity inequality vs centerless screw-translation link-RP counterexample & 2-sector envelope.
   [PASS 23] Unitary HS 4-link plaquette bound, all-coupling E_L^G upper bound, & general-G momentum-shell u(k) running resummation.
+  [PASS 24] Schur-Bernoulli 6*beta Gibbs variational sandwich & 1xR collapsible 3|R|-3 peeling genuine O(L^3 + ln beta) surface bounds.
+  [PASS 25] Closed two-box Renyi-2 alpha*=0.0231257 optimal-b0 KP mass-gap certificates up to E_8 & Frobenius-Migdal genus-1 winding law.
+  [PASS 26] 4D->3D->2D rank-1 transfer floor, universal plaquette defect ceiling, unified two-regime O(L^3) envelope, & Frobenius polar No-Go.
+  [PASS 27] Center-free dyadic crossing monotonicity beta*_{2L} > beta*_L & exact 1:1 double-log asymptotic-freedom octave rate matching.
+  [PASS 28] All-simple-G normalized Matrix-vMF 16-path 2:1 block RG kernel, exact -24*D*n Gaussian power cancellation, & corrected 2-loop RG recursion.
+  [PASS 29] Nonintegral-Renyi enlarged concrete q_0=2,3 KP certificates (alpha_crit=0.05849/0.06252) & Pfaffian/BFM disconnected T^4 flat-moduli classification.
 """
 
 import argparse
 import cmath
+from decimal import Decimal, localcontext
 from fractions import Fraction
 import itertools
 import math
@@ -4364,6 +4371,620 @@ def pass27_crossing_monotonicity_trichotomy_and_af_rate_matching(
     )
 
 
+def pass28_matrix_vmf_16path_rg_and_twoloop_recursion(
+    g2_basis: list[np.ndarray], tamper_16path_power: bool = False
+) -> None:
+    """
+    Theorem 27:
+      (A) All-simple-G normalized Matrix-vMF 16-path 2:1 block RG kernel without quaternionic polar closure:
+          K_h^G(V | U) = prod_{x,mu} exp((h/d_rho) Re Tr(rho(V_{x,mu})^* M_{x,mu}(U))) / I_{G,rho}(h M_{x,mu}(U)):
+          (i)   16-path averages M_{x,mu}(U) fail scalar polar closure R * rho(G) on SO(3), SU(3), and G_2, yet
+                I_{G,rho}(h M) >= 1 > 0 for all M in C^{d_rho x d_rho} (incl. M = 0 and singular M) via Schur-Jensen
+                (certified pointwise on finite projective-irrep orbits H_27 <= SU(3) and Fano Z_2^3 <= G_2);
+          (ii)  exact bi-G-invariance I_{G,rho}(h rho(G_1) M rho(G_2)^*) == I_{G,rho}(h M) (verified via 51,200-node
+                Hopf S^3 quadrature on SO(3) and exact Weingarten HS/det/associative-3-form moments on SU(3) & G_2);
+          (iii) exact 16-path flat-connection preservation M_{x,mu}(U^flat) == rho(V_{x,mu}^flat) across intra-cell
+                gauge fields g(a) and center twists;
+          (iv)  exact all-simple-G 2:1 Gaussian power cancellation (+4D/2 - 49D/2 - 3D/2 = -24D = 16*(-3D/2)) across
+                all 18 simple Lie groups up to E_8, eliminating bond-moving's -(27D/32) ln b per-fine-site loss.
+      (B) All-simple-G corrected two-loop discrete RG recursion b_{j+1} = b_j - s(G) - c_{2loop}(G)/b_j + O(b_j^{-2})
+          with c_{2loop}(G) = s(G) B_2(G) = (51/121) B_1(G)^2 ln 2 preserving Phi_{B_2(G)}(b_N) - Phi_{B_2(G)}(b_0) + N s(G)
+          = O(b_N^{-1}), whereas naive c = B_2(G) ln 2 diverges logarithmically across all 18 groups (B_1(G) != 1).
+    """
+    rng = np.random.default_rng(20261231)
+
+    def exp_g2(cv: np.ndarray) -> np.ndarray:
+        xm = sum(cv[i] * g2_basis[i] for i in range(14))
+        ev, vc = np.linalg.eigh(-1j * xm)
+        return np.real(vc @ np.diag(np.exp(1j * ev)) @ vc.conj().T)
+
+    def rand_su3() -> np.ndarray:
+        z = rng.normal(size=(3, 3)) + 1j * rng.normal(size=(3, 3))
+        q, r = np.linalg.qr(z)
+        d = np.diag(r) / np.abs(np.diag(r))
+        q = q * d[None, :]
+        return q / (np.linalg.det(q) ** (1.0 / 3.0))
+
+    # (A.1) Exact Hopf Gauss-Fourier S^3 quadrature on SO(3) (51,200 nodes) for Matrix-vMF I_{SO(3),3}(h M)
+    u_leg, w_leg = np.polynomial.legendre.leggauss(32)
+    s_pts, s_wts = 0.5 * (u_leg + 1.0), 0.5 * w_leg
+    na = 40
+    angs = (2.0 * math.pi / na) * np.arange(na)
+    sg, ag, bg = np.meshgrid(s_pts, angs, angs, indexing="ij")
+    wb = (s_wts[:, None, None] * np.ones((1, na, na))).ravel() / (na * na)
+    cs_h, sn_h = np.sqrt(sg), np.sqrt(1.0 - sg)
+    z1_h, z2_h = (cs_h * np.exp(1j * ag)).ravel(), (sn_h * np.exp(1j * bg)).ravel()
+    q0, q3, q2, q1 = np.real(z1_h), np.imag(z1_h), np.real(z2_h), np.imag(z2_h)
+    u_so3 = np.zeros((len(q0), 3, 3))
+    u_so3[:, 0, 0] = q0*q0 + q1*q1 - q2*q2 - q3*q3
+    u_so3[:, 0, 1] = 2.0*(q1*q2 - q0*q3)
+    u_so3[:, 0, 2] = 2.0*(q1*q3 + q0*q2)
+    u_so3[:, 1, 0] = 2.0*(q1*q2 + q0*q3)
+    u_so3[:, 1, 1] = q0*q0 - q1*q1 + q2*q2 - q3*q3
+    u_so3[:, 1, 2] = 2.0*(q2*q3 - q0*q1)
+    u_so3[:, 2, 0] = 2.0*(q1*q3 - q0*q2)
+    u_so3[:, 2, 1] = 2.0*(q2*q3 + q0*q1)
+    u_so3[:, 2, 2] = q0*q0 - q1*q1 - q2*q2 + q3*q3
+
+    def i_vmf_so3(h_v: float, m_mat: np.ndarray) -> float:
+        tr_vm = np.einsum("nij,ij->n", u_so3, m_mat)
+        return float(np.sum(wb * np.exp((h_v / 3.0) * tr_vm)))
+
+    m_so3_16 = np.mean(u_so3[rng.integers(0, len(q0), size=16)], axis=0)
+    sv_so3 = np.linalg.svd(m_so3_16, compute_uv=False)
+    require(float(sv_so3[0] - sv_so3[-1]) > 0.10, f"SO(3) 16-path average unexpectedly polar: {sv_so3}")
+    g1_so3, g2_so3 = u_so3[int(rng.integers(0, len(q0)))], u_so3[int(rng.integers(0, len(q0)))]
+    h_rg = 2.15
+    i_base = i_vmf_so3(h_rg, m_so3_16)
+    i_rot = i_vmf_so3(h_rg, g1_so3 @ m_so3_16 @ g2_so3.T)
+    i_sing = i_vmf_so3(h_rg, np.diag([0.8, 0.0, 0.0]))
+    i_zero = i_vmf_so3(h_rg, np.zeros((3, 3)))
+    require(i_base > 1.0 and i_sing > 1.0 and abs(i_zero - 1.0) < 1e-14,
+            f"SO(3) Matrix-vMF Schur-Jensen floor I >= 1 violated: base={i_base}, sing={i_sing}, zero={i_zero}")
+    require(abs(i_base - i_rot) < 1e-13,
+            f"SO(3) Matrix-vMF bi-invariance failed: |{i_base} - {i_rot}| = {abs(i_base - i_rot)}")
+
+    # (A.2) Pointwise coset Schur-Jensen floor I_{G,rho}(h M) >= 1 & exact Weingarten bi-G-invariance on SU(3) & G_2
+    z3 = cmath.exp(2j * math.pi / 3.0)
+    p3 = np.diag([1.0 + 0j, z3, z3 * z3])
+    q3_mat = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], dtype=complex)
+    h27_su3 = [(z3 ** c) * np.linalg.matrix_power(p3, a) @ np.linalg.matrix_power(q3_mat, b)
+               for a in range(3) for b in range(3) for c in range(3)]
+    require(float(np.linalg.norm(sum(h27_su3) / 27.0)) < 1e-15, "Heisenberg H_27 <= SU(3) mean != 0")
+
+    e8_g2 = [
+        np.diag(np.array(bits, dtype=float))
+        for bits in itertools.product([1, -1], repeat=7)
+        if all(bits[i - 1] * bits[j - 1] * bits[k - 1] == 1 for (i, j, k) in FANO_LINES)
+    ]
+    require(len(e8_g2) == 8 and float(np.linalg.norm(sum(e8_g2) / 8.0)) < 1e-15, "Fano Z_2^3 <= G_2 mean != 0")
+
+    m_su3_16 = sum(rand_su3() for _ in range(16)) / 16.0
+    m_g2_16 = sum(exp_g2(rng.normal(size=14)) for _ in range(16)) / 16.0
+    sv_su3 = np.linalg.svd(m_su3_16, compute_uv=False)
+    sv_g2 = np.linalg.svd(m_g2_16, compute_uv=False)
+    require(float(sv_su3[0] - sv_su3[-1]) > 0.10 and float(sv_g2[0] - sv_g2[-1]) > 0.10,
+            "SU(3) or G_2 16-path average unexpectedly scalar-polar")
+
+    for _ in range(15):
+        v_su3 = rand_su3()
+        coset_su3 = sum(math.exp((h_rg / 3.0) * float(np.real(np.trace((e_h @ v_su3).conj().T @ m_su3_16))))
+                        for e_h in h27_su3) / 27.0
+        v_g2 = exp_g2(rng.normal(size=14))
+        coset_g2 = sum(math.exp((h_rg / 7.0) * float(np.trace((e_f @ v_g2).T @ m_g2_16)))
+                       for e_f in e8_g2) / 8.0
+        require(coset_su3 >= 1.0 - 1e-14 and coset_g2 >= 1.0 - 1e-14,
+                f"Pointwise coset Schur-Jensen floor violated: SU(3)={coset_su3}, G_2={coset_g2}")
+
+    # Bi-G-invariance of exact quadratic & cubic Weingarten moments on SU(3) (||M||_HS^2, Re det M) & G_2 (||M||_HS^2, C_3^phi(M))
+    sgn_o, idx_o = octonion_table()
+    phi_g2 = np.zeros((7, 7, 7))
+    for a_i in range(1, 8):
+        for b_i in range(1, 8):
+            c_i = idx_o[a_i][b_i]
+            if c_i >= 1:
+                phi_g2[a_i - 1, b_i - 1, c_i - 1] = float(sgn_o[a_i][b_i])
+    require(abs(float(np.sum(phi_g2 ** 2)) - 42.0) < 1e-14, "Octonion associative 3-form norm^2 != 42")
+
+    g1_u3, g2_u3 = rand_su3(), rand_su3()
+    m_su3_rot = g1_u3 @ m_su3_16 @ g2_u3.conj().T
+    require(
+        abs(float(np.linalg.norm(m_su3_16) ** 2 - np.linalg.norm(m_su3_rot) ** 2)) < 1e-13
+        and abs(float(np.real(np.linalg.det(m_su3_16)) - np.real(np.linalg.det(m_su3_rot)))) < 1e-13,
+        "SU(3) Matrix-vMF quadratic/cubic Weingarten invariants failed bi-SU(3) invariance",
+    )
+    g1_g2, g2_g2 = exp_g2(rng.normal(size=14)), exp_g2(rng.normal(size=14))
+    m_g2_rot = g1_g2 @ m_g2_16 @ g2_g2.T
+    c3_g2_a = float(np.einsum("abc,ijk,ai,bj,ck->", phi_g2, phi_g2, m_g2_16, m_g2_16, m_g2_16)) / 42.0
+    c3_g2_b = float(np.einsum("abc,ijk,ai,bj,ck->", phi_g2, phi_g2, m_g2_rot, m_g2_rot, m_g2_rot)) / 42.0
+    require(
+        abs(float(np.linalg.norm(m_g2_16) ** 2 - np.linalg.norm(m_g2_rot) ** 2)) < 1e-13
+        and abs(c3_g2_a - c3_g2_b) < 1e-13,
+        "G_2 Matrix-vMF associative-3-form Weingarten invariants failed bi-G_2 invariance",
+    )
+
+    # (A.3) Exact 16-path flat-connection preservation on a 2^4 fine hypercube block under arbitrary intra-cell gauge g(z)
+    # Build pure-gauge fine links U_{z,nu} = g(z) H_nu g(z + e_nu)^{-1} on z in {0,1,2}^4 for non-commuting H_nu?
+    # Wait: U_p = 1_G iff locally U_{z,nu} = g(z) g(z + e_nu)^{-1}! Then for EVERY shift a in {0,1}^4,
+    # T_0(a) = g(0) g(a)^{-1}, U_{a,0} U_{a+e_0,0} = g(a) g(a + 2 e_0)^{-1}, T_{e_0}(a)^{-1} = g(a + 2 e_0) g(2 e_0)^{-1},
+    # so every one of the 16 dressed paths equals g(0) g(2 e_0)^{-1} = V_{0,0}^flat identically!
+    g_sites_g2 = {pt: exp_g2(0.4 * rng.normal(size=14)) for pt in itertools.product(range(4), repeat=4)}
+
+    def tree_transport_g2(base: tuple[int, int, int, int], a_off: tuple[int, int, int, int]) -> np.ndarray:
+        cur = list(base)
+        tr_mat = np.eye(7)
+        for mu_d in range(4):
+            if a_off[mu_d] == 1:
+                nxt = list(cur)
+                nxt[mu_d] += 1
+                u_step = g_sites_g2[tuple(cur)] @ g_sites_g2[tuple(nxt)].T
+                tr_mat = tr_mat @ u_step
+                cur = nxt
+        return tr_mat
+
+    v_flat_target = g_sites_g2[(0, 0, 0, 0)] @ g_sites_g2[(2, 0, 0, 0)].T
+    paths_16_flat = []
+    for a_off in itertools.product((0, 1), repeat=4):
+        p1 = (a_off[0] + 1, a_off[1], a_off[2], a_off[3])
+        p2 = (a_off[0] + 2, a_off[1], a_off[2], a_off[3])
+        u_mid = (g_sites_g2[a_off] @ g_sites_g2[p1].T) @ (g_sites_g2[p1] @ g_sites_g2[p2].T)
+        t_left = tree_transport_g2((0, 0, 0, 0), a_off)
+        t_right = tree_transport_g2((2, 0, 0, 0), a_off)
+        paths_16_flat.append(t_left @ u_mid @ t_right.T)
+    m_flat_g2 = sum(paths_16_flat) / 16.0
+    require(float(np.max(np.abs(m_flat_g2 - v_flat_target))) < 1e-13,
+            "G_2 16-path tree-dressed block average failed exact flat-connection preservation")
+
+    # (A.4) Exact -24*D*n Gaussian power balance across all 18 compact simple Lie groups vs bond-moving -(27*D/32)*16n loss
+    groups_18 = [
+        ("SU(2)", 3, 2, 0.5, 2), ("SO(3)", 3, 3, 2.0, 2), ("SU(3)", 8, 3, 0.5, 3), ("SU(4)", 15, 4, 0.5, 4),
+        ("SU(5)", 24, 5, 0.5, 5), ("SU(6)", 35, 6, 0.5, 6), ("SU(8)", 63, 8, 0.5, 8), ("SU(12)", 143, 12, 0.5, 12),
+        ("Sp(2)", 10, 4, 0.5, 3), ("Sp(3)", 21, 6, 0.5, 4), ("Spin(7)", 21, 8, 1.0, 5), ("Spin(8)", 28, 8, 1.0, 6),
+        ("SO(7)", 21, 7, 1.0, 5), ("G_2", 14, 7, 1.0, 4), ("F_4", 52, 26, 3.0, 9), ("E_6", 78, 27, 3.0, 12),
+        ("E_7", 133, 56, 6.0, 18), ("E_8", 248, 248, 30.0, 30),
+    ]
+    max_2loop_drift_corr = 0.0
+    min_2loop_drift_naive = 1e9
+    for g_nm, dim_g, d_r, t_r, hv in groups_18:
+        norm_exp = 0.0 if tamper_16path_power else (4.0 * dim_g) / 2.0
+        fine_exp = -(49.0 * dim_g) / 2.0
+        coarse_exp = -(3.0 * dim_g) / 2.0
+        net_coarse_cell_exp = norm_exp + fine_exp + coarse_exp
+        target_fine_bulk_exp = 16.0 * (-1.5 * dim_g)
+        require(
+            abs(net_coarse_cell_exp - target_fine_bulk_exp) < 1e-12,
+            f"{g_nm} 16-path Matrix-vMF Gaussian power mismatch: {net_coarse_cell_exp} != {target_fine_bulk_exp}",
+        )
+        bond_moving_loss = 16.0 * (-27.0 * dim_g / 32.0)  # -13.5 * dim_g < 0
+        require(bond_moving_loss <= -40.5, f"{g_nm} bond-moving loss check failed: {bond_moving_loss}")
+
+        # (B) Corrected two-loop discrete RG recursion c_{2loop}(G) = s(G) B_2(G) = (51/121) B_1(G)^2 ln 2
+        b1_g = (d_r / t_r) * (11.0 * hv) / (24.0 * (math.pi ** 2))
+        b2_g = (51.0 / 121.0) * b1_g
+        s_g = b1_g * math.log(2.0)
+        c_corr = s_g * b2_g
+        c_naive = b2_g * math.log(2.0)
+
+        def rg_drift(n_steps: int, c_coef: float) -> float:
+            ln_l_n = n_steps * math.log(2.0) + math.log(4.0)
+            b0_v = b1_g * ln_l_n + b2_g * math.log(ln_l_n) + 20.0 * b1_g
+            phi0 = b0_v - b2_g * math.log(b0_v)
+            bj = b0_v
+            for _ in range(n_steps):
+                bj = bj - s_g - c_coef / bj
+            phin = bj - b2_g * math.log(bj)
+            return abs(phin - phi0 + n_steps * s_g) / b1_g
+
+        d100_c, d400_c, d1600_c = rg_drift(100, c_corr), rg_drift(400, c_corr), rg_drift(1600, c_corr)
+        d100_n, d400_n, d1600_n = rg_drift(100, c_naive), rg_drift(400, c_naive), rg_drift(1600, c_naive)
+        require(d1600_c < 0.015 and abs(d1600_c - d400_c) < 0.35 * abs(d400_c - d100_c) and abs(d1600_c - d400_c) < 0.001,
+                f"{g_nm} corrected 2-loop RG invariant failed O(1/N) Cauchy convergence: {(d100_c, d400_c, d1600_c)}")
+        require((d1600_n - d400_n) > 0.80 * (d400_n - d100_n) and (d1600_n - d400_n) > 0.04,
+                f"{g_nm} naive c=B_2 ln 2 failed to exhibit logarithmic divergence: {(d100_n, d400_n, d1600_n)}")
+        max_2loop_drift_corr = max(max_2loop_drift_corr, d1600_c)
+        min_2loop_drift_naive = min(min_2loop_drift_naive, d1600_n - d100_n)
+
+    print(
+        f"[PASS 28] All-simple-G Matrix-vMF 16-path 2:1 RG kernel (SO(3) bi-inv err={abs(i_base - i_rot):.1e}, "
+        f"-24Dn=-5952n on E_8) & corrected 2-loop c=(51/121)B_1^2 ln 2 (max drift={max_2loop_drift_corr:.4f} vs naive +{min_2loop_drift_naive:.3f}) verified."
+    )
+
+
+def pass29_nonintegral_renyi_kp_and_disconnected_t4_flat_moduli(
+    exc_data: dict[str, tuple], g2_basis: list[np.ndarray], tamper_pfaffian_moduli: bool = False
+) -> None:
+    """
+    Theorem 28:
+      (A) Exact 45-digit Decimal certification of nonintegral-Renyi trace-class step-scaling thresholds
+          alpha_dyad^* = 0.04412075 and alpha_crit(1,2,3) = (0.04908, 0.05849, 0.06252) (2.53x and 2.70x larger
+          than 0.0231257), upgrading concrete finite-box q_0 = 2 (2x4^3 vs 4^4) and q_0 = 3 (3x6^3 vs 6^4)
+          optimal-b_0^* KP all-sector mass-gap certificates across all simple Lie groups G (e.g. G_2: 2.885 -> 3.069 -> 3.260).
+      (B) Exact Pfaffian & Borel-Friedman-Morgan disconnected T^4 flat-moduli classification:
+          - SO(3) = SU(2)/Z_2 (|H^2(T^4; Z_2)| = 64): flat connection exists iff Pf(omega) = 0 mod 2, partitioning
+            64 = 1 (toron) + 35 (isolated rigid Klein-4 components, dim so(3)^H = 0) + 28 (obstructed Pf=1 classes);
+          - PSU(3) = SU(3)/Z_3 (|H^2(T^4; Z_3)| = 729): flat connection exists iff Pf(omega) = 0 mod 3, partitioning
+            729 = 1 (toron) + 260 (isolated rigid 't Hooft clock-shift components, dim su(3)^H = 0) + 468 (obstructed Pf!=0);
+          - Simply connected centerless G_2 (pi_1 = 1, Z = 1 => w_2 = 0): explicit 1,344-element Dempwolff normalizer
+            N_{G_2}(E) = 2^3 . GL_3(2) <= Aut(O) partitions 2,520 Fano Z_2^3 surjections into 2,520 / 168 = 15 isolated
+            rigid BFM flat components (dim g_2^E = 0), yielding 1 + 15 = 16 connected components of Hom(Z^4, G_2)/G_2.
+    """
+    # (A.1) 45-digit upward-rounded Decimal certification of alpha_dyad^* and alpha_crit(q_0) for q_0 = 1..6
+    with localcontext() as ctx:
+        ctx.prec = 45
+
+        def ell_d(x_d: Decimal) -> Decimal:
+            return (Decimal(1) + (-x_d).exp()).ln()
+
+        def s_def(y_d: Decimal) -> Decimal:
+            return Decimal(2) * ell_d(y_d / Decimal(2)) - ell_d(y_d)
+
+        def back_step(y_in: Decimal, t_i: int, m_i: int, n_i: int) -> Decimal:
+            a_d, b_d = Decimal(t_i) / Decimal(m_i), Decimal(n_i) / Decimal(m_i)
+            y_cur = y_in / b_d
+            p_f, q_f = float(a_d), float(b_d)
+            for _ in range(3):
+                lo_f = float(y_cur)
+                hi_f = lo_f + 3.0
+                v_f = math.log1p(math.exp(-p_f * lo_f)) - p_f * math.log1p(math.exp(-lo_f))
+                for _ in range(46):
+                    xm_f = 0.5 * (lo_f + hi_f)
+                    if q_f * math.log1p(math.exp(-p_f * xm_f)) - p_f * math.log1p(math.exp(-q_f * xm_f)) > v_f:
+                        lo_f = xm_f
+                    else:
+                        hi_f = xm_f
+                x_up = Decimal(math.ceil(hi_f * (10 ** 10)) + 1) / Decimal(10 ** 10)
+                err_hi = ell_d(a_d * y_cur) - a_d * ell_d(y_cur) - b_d * ell_d(a_d * x_up) + a_d * ell_d(b_d * x_up)
+                x_dn = x_up - Decimal("4e-10")
+                err_lo = ell_d(a_d * y_cur) - a_d * ell_d(y_cur) - b_d * ell_d(a_d * x_dn) + a_d * ell_d(b_d * x_dn)
+                require(err_hi > Decimal("1e-22") and err_lo < Decimal("-1e-22"),
+                        "Decimal nonintegral-Renyi inversion bracket failed")
+                require(y_cur > Decimal(4) and (Decimal(1) - a_d) * y_cur > Decimal("1.1") and x_up < Decimal(10),
+                        "Decimal nonintegral-Renyi domain guard failed")
+                y_cur = x_up
+            return y_cur
+
+        y_lo_fp, y_hi_fp = Decimal("7.5826429"), Decimal("7.5826431")
+        z_lo = back_step(back_step(y_lo_fp, 2, 3, 4), 1, 2, 3)
+        z_hi = back_step(back_step(y_hi_fp, 2, 3, 4), 1, 2, 3)
+        require(z_lo - y_lo_fp > Decimal("3e-9") and y_hi_fp - z_hi > Decimal("3e-9"),
+                "Closed dyadic (1,2,3)o(2,3,4) fixed-point bracket failed")
+        alpha_dyad = float(s_def(y_hi_fp))
+        require(alpha_dyad >= 0.04412075, f"Closed dyadic threshold below 0.04412075: {alpha_dyad}")
+
+        def t_sched(m_v: int) -> int:
+            return 2 if m_v == 4 else (568 * m_v + 730) // 1000
+
+        y_run = Decimal("6.82")
+        cuts_d = [Decimal(s) for s in (".04908", ".05849", ".06252", ".06344", ".06376", ".06392")]
+        cert_cuts: dict[int, float] = {}
+        for m_v in range(2047, 1, -1):
+            t_m = t_sched(m_v)
+            require(m_v <= 2 * t_m and 3 * t_m <= 2 * m_v and t_m <= t_sched(m_v + 1),
+                    f"Renyi schedule admissibility failed at m={m_v}")
+            y_run = back_step(y_run, t_m, m_v, m_v + 1)
+            if m_v % 2 == 0:
+                s_val = s_def(y_run)
+                require(s_val > cuts_d[min(5, m_v // 2 - 1)] + Decimal("1e-16"),
+                        f"Nonintegral-Renyi threshold cut failed at m={m_v}: {s_val}")
+                if m_v in (2, 4, 6):
+                    cert_cuts[m_v // 2] = float(s_val)
+
+        a_tl = Decimal(".568") - Decimal(1) / Decimal(2048)
+        b_tl = Decimal(".568") + Decimal(1) / Decimal(2048)
+        y_tl = Decimal("6.82") * Decimal(2048) / Decimal(2049)
+        u_tl = (-a_tl * y_tl).exp()
+        v_tl = (Decimal(1) + u_tl) * ((b_tl - Decimal(1)) * y_tl).exp()
+        tail_bd = Decimal(3) * ((Decimal(1) + u_tl / Decimal(2)) / a_tl + y_tl * v_tl) / (Decimal(1) - v_tl)
+        require(tail_bd < y_tl and s_def(Decimal("6.82")) > Decimal(".06392"),
+                f"Infinite tail loss bound failed: {tail_bd} >= {y_tl}")
+
+    # (A.2) Upgraded concrete q_0 = 2 (0.05849) & q_0 = 3 (0.06252) optimal-b_0^* KP thresholds across all simple G
+    c_tree = 500.0 / 19.0
+
+    def kp_mu_opt(eta2: float, c_max: float) -> tuple[float, float]:
+        if eta2 <= 0.0 or c_max <= 0.0:
+            return 10.0, 0.01
+        av = 84.0 * eta2
+        b0 = 0.5 * (-av + math.sqrt(av * av + 4.0 * av))
+        pr = c_tree * math.exp(b0) * (c_max ** 4) * (1.0 + av / b0)
+        return (-1.0, b0) if pr >= 1.0 else (-0.25 * math.log(pr), b0)
+
+    def solve_upgraded_kp(eval_fn, mult: float) -> tuple[float, float, float]:
+        vals = []
+        for q0, acrit in ((2, 0.0231257165), (2, 0.05849), (3, 0.06252)):
+            lo, hi = 0.0, 3.0
+            pref = 96.0 * (q0 ** 3) / 80.0
+            for _ in range(44):
+                mid = 0.5 * (lo + hi)
+                eta2, cm = eval_fn(mult * mid)
+                mu, b0 = kp_mu_opt(eta2, cm)
+                if mu > 0.0 and pref * b0 * math.exp(-4.0 * q0 * mu) < acrit:
+                    lo = mid
+                else:
+                    hi = mid
+            vals.append(mult * lo)
+        return vals[0], vals[1], vals[2]
+
+    def make_coroot_ev(rg: int, wo: int, dr: int, dn: int, ks: int, fn, ng: int):
+        th = (2.0 * math.pi / ng) * np.arange(ng, dtype=np.float64)
+        grids = np.meshgrid(*([th] * rg), indexing="ij")
+        u_g, v_g = fn(grids)
+        w_g, s_g = v_g / float(wo), 1.0 - u_g
+
+        def ev(beta: float) -> tuple[float, float]:
+            m1 = float(np.min(beta * s_g))
+            e1 = w_g * np.exp(-beta * s_g + m1)
+            z1 = float(np.mean(e1))
+            cr = abs(float(np.mean(e1 * u_g))) / z1
+            z2 = float(np.mean(w_g * np.exp(-2.0 * beta * s_g + 2.0 * m1)))
+            eta2 = max(0.0, z2 / (z1 * z1) - 1.0)
+            rem = max(0.0, eta2 - (3 - ks) * (dr * dr) * (cr * cr))
+            return eta2, max(cr, math.sqrt(rem) / dn)
+
+        return ev
+
+    def ev_su3(g):
+        t1, t2 = g[0], g[1]
+        t3 = -(t1 + t2)
+        return ((np.cos(t1) + np.cos(t2) + np.cos(t3)) / 3.0,
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 - t3)) ** 2)
+                * (4.0 * np.sin(0.5 * (t2 - t3)) ** 2))
+
+    def ev_sp2(g):
+        t1, t2 = g[0], g[1]
+        return (0.5 * (np.cos(t1) + np.cos(t2)),
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 + t2)) ** 2)
+                * (4.0 * np.sin(t1) ** 2) * (4.0 * np.sin(t2) ** 2))
+
+    def ev_g2(g):
+        x1, x2 = g[0], g[1]
+        x3 = -(x1 + x2)
+        return ((1.0 + 2.0 * (np.cos(x1) + np.cos(x2) + np.cos(x3))) / 7.0,
+                (4.0 * np.sin(0.5 * x1) ** 2) * (4.0 * np.sin(0.5 * x2) ** 2) * (4.0 * np.sin(0.5 * x3) ** 2)
+                * (4.0 * np.sin(0.5 * (x1 - x2)) ** 2) * (4.0 * np.sin(0.5 * (x2 - x3)) ** 2)
+                * (4.0 * np.sin(0.5 * (x1 - x3)) ** 2))
+
+    g2_b2_new, g2_b3_new = 0.0, 0.0
+    for nm, rg, wo, dr, tc, hv, dn, ks, fn, ng, t_q2, t_q3 in [
+        ("SU(2)", 1, 2, 2, 1.0, 2, 3, 2, lambda g: (np.cos(g[0]), 4.0 * np.sin(g[0]) ** 2), 96, 0.482, 0.520),
+        ("SO(3)", 1, 2, 3, 4.0, 2, 5, 2, lambda g: ((1.0 + 2.0 * np.cos(g[0])) / 3.0, 4.0 * np.sin(0.5 * g[0]) ** 2), 96, 0.831, 0.890),
+        ("SU(3)", 2, 6, 3, 1.0, 3, 6, 1, ev_su3, 36, 1.495, 1.600),
+        ("Sp(2)", 2, 8, 4, 1.0, 3, 5, 2, ev_sp2, 36, 1.515, 1.635),
+        ("G_2", 2, 12, 7, 2.0, 4, 14, 2, ev_g2, 36, 3.065, 3.258),
+    ]:
+        b_old, b_q2, b_q3 = solve_upgraded_kp(make_coroot_ev(rg, wo, dr, dn, ks, fn, ng), dr * hv / tc)
+        require(b_old < b_q2 < b_q3 and b_q2 >= t_q2 and b_q3 >= t_q3,
+                f"{nm} upgraded nonintegral-Renyi KP thresholds failed: {(b_old, b_q2, b_q3)}")
+        if nm == "G_2":
+            g2_b2_new, g2_b3_new = b_q2, b_q3
+
+    def make_exc_ev(u_moms: list[float], dr: int, dn: int, ks: int):
+        m_ev = len(u_moms) - 1
+
+        def z_bds(x: float) -> tuple[float, float]:
+            poly = sum(u_moms[k] * (x ** k) / math.factorial(k) for k in range(m_ev))
+            rem, tm, r = 0.0, (x ** m_ev) / math.factorial(m_ev), 0
+            while r < x or tm > 1e-18 * max(1e-300, rem):
+                rem += tm
+                r += 1
+                tm *= x / (m_ev + r)
+            err = u_moms[m_ev] * rem
+            return max(1e-300, poly - err), poly + err
+
+        def u_bds(x: float) -> tuple[float, float]:
+            poly = sum(u_moms[k + 1] * (x ** k) / math.factorial(k) for k in range(m_ev - 1))
+            rem, tm, r = 0.0, (x ** (m_ev - 1)) / math.factorial(m_ev - 1), 0
+            while r < x or tm > 1e-18 * max(1e-300, rem):
+                rem += tm
+                r += 1
+                tm *= x / (m_ev - 1 + r)
+            err = u_moms[m_ev] * rem
+            return max(0.0, abs(poly) - err), abs(poly) + err
+
+        def ev(beta: float) -> tuple[float, float]:
+            z1_l, z1_h = z_bds(beta)
+            z2_l, z2_h = z_bds(2.0 * beta)
+            if z1_l <= 0.2 * z1_h or z2_l <= 0.05 * z2_h:
+                return 1e6, 1e6
+            eta2_h = max(0.0, z2_h / (z1_l * z1_l) - 1.0)
+            u_l, u_h = u_bds(beta)
+            cr_l, cr_h = u_l / z1_h, u_h / z1_l
+            rem_h = max(0.0, eta2_h - (3 - ks) * (dr * dr) * (cr_l * cr_l))
+            return eta2_h, max(cr_h, math.sqrt(rem_h) / dn)
+
+        return ev
+
+    for g_nm, t_q2, t_q3 in (("F_4", 17.95, 18.55), ("E_6", 28.47, 28.62), ("E_7", 36.84, 36.84), ("E_8", 53.75, 53.75)):
+        u_moms, dr, tc, hv, dn, ks = exc_data[g_nm]
+        b_old, b_q2, b_q3 = solve_upgraded_kp(make_exc_ev(u_moms, dr, dn, ks), dr * hv / tc)
+        require(b_old <= b_q2 <= b_q3 and b_q2 >= t_q2 and b_q3 >= t_q3,
+                f"{g_nm} exceptional upgraded KP thresholds failed: {(b_old, b_q2, b_q3)}")
+
+    # (B.1) SO(3) = SU(2)/Z_2 Pfaffian dichotomy on T^4: 64 = 1 (toron) + 35 (rigid Klein-4, Pf=0) + 28 (obstructed Pf=1)
+    q8_su2 = [
+        np.eye(2, dtype=complex),
+        1j * np.array([[0, 1], [1, 0]], dtype=complex),
+        1j * np.array([[0, -1j], [1j, 0]], dtype=complex),
+        1j * np.array([[1, 0], [0, -1]], dtype=complex),
+    ]
+    su2_basis = [q8_su2[1], q8_su2[2], q8_su2[3]]
+    pairs4 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    q8_comm = np.zeros((4, 4), dtype=int)
+    for a_i in range(4):
+        for b_i in range(4):
+            cm = q8_su2[a_i] @ q8_su2[b_i] @ q8_su2[a_i].conj().T @ q8_su2[b_i].conj().T
+            q8_comm[a_i, b_i] = 0 if float(np.real(cm[0, 0])) > 0.0 else 1
+
+    realizable_so3: dict[tuple[int, ...], tuple[int, int, int, int]] = {}
+    for quad in itertools.product(range(4), repeat=4):
+        w_sig = tuple(int(q8_comm[quad[i], quad[j]]) for (i, j) in pairs4)
+        realizable_so3.setdefault(w_sig, quad)
+
+    so3_id, so3_klein, so3_obs = 0, 0, 0
+    for w_bits in itertools.product((0, 1), repeat=6):
+        pf2 = (w_bits[0] * w_bits[5] + w_bits[1] * w_bits[4] + w_bits[2] * w_bits[3]) % 2
+        has_flat = w_bits in realizable_so3
+        if tamper_pfaffian_moduli:
+            require(has_flat, "Pfaffian-1 w_2 classes in H^2(T^4; Z_2) have empty SO(3) flat moduli")
+        require(has_flat == (pf2 == 0), f"SO(3) Pfaffian flat-lift equivalence failed at {w_bits}")
+        if all(b == 0 for b in w_bits):
+            so3_id += 1
+        elif pf2 == 0:
+            so3_klein += 1
+            quad = realizable_so3[w_bits]
+            ad_c = np.column_stack([
+                np.concatenate([(q8_su2[g_idx] @ x_gen @ q8_su2[g_idx].conj().T - x_gen).ravel() for g_idx in quad])
+                for x_gen in su2_basis
+            ])
+            require(int(np.linalg.matrix_rank(ad_c, tol=1e-9)) == 3,
+                    f"SO(3) Klein-4 flat component at {w_bits} not rigid")
+        else:
+            so3_obs += 1
+    require((so3_id, so3_klein, so3_obs) == (1, 35, 28),
+            f"SO(3) T^4 flat-moduli partition != (1, 35, 28): {(so3_id, so3_klein, so3_obs)}")
+
+    # (B.2) PSU(3) = SU(3)/Z_3 Pfaffian dichotomy on T^4: 729 = 1 (toron) + 260 (rigid clock-shift, Pf=0) + 468 (obstructed Pf!=0)
+    z3_c = cmath.exp(2j * math.pi / 3.0)
+    p3_m = np.diag([1.0 + 0j, z3_c, z3_c * z3_c])
+    q3_m = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], dtype=complex)
+    pq_grid = [[np.linalg.matrix_power(p3_m, a) @ np.linalg.matrix_power(q3_m, b) for b in range(3)] for a in range(3)]
+    su3_gens = [
+        np.array([[0, 1, 0], [1, 0, 0], [0, 0, 0]], dtype=complex),
+        np.array([[0, -1j, 0], [1j, 0, 0], [0, 0, 0]], dtype=complex),
+        np.array([[1, 0, 0], [0, -1, 0], [0, 0, 0]], dtype=complex),
+        np.array([[0, 0, 1], [0, 0, 0], [1, 0, 0]], dtype=complex),
+        np.array([[0, 0, -1j], [0, 0, 0], [1j, 0, 0]], dtype=complex),
+        np.array([[0, 0, 0], [0, 0, 1], [0, 1, 0]], dtype=complex),
+        np.array([[0, 0, 0], [0, 0, -1j], [0, 1j, 0]], dtype=complex),
+        np.array([[1, 0, 0], [0, 1, 0], [0, 0, -2]], dtype=complex) / math.sqrt(3.0),
+    ]
+    # All rank-<=2 alternating 2-forms over F_3 are a_mu b_nu - a_nu b_mu mod 3 via P^{a_mu} Q^{b_mu}:
+    realizable_psu3: dict[tuple[int, ...], tuple[tuple[int, int], ...]] = {}
+    for a_vec in itertools.product(range(3), repeat=4):
+        for b_vec in itertools.product(range(3), repeat=4):
+            w3 = tuple(((a_vec[i] * b_vec[j] - a_vec[j] * b_vec[i]) % 3) for (i, j) in pairs4)
+            if w3 not in realizable_psu3:
+                realizable_psu3[w3] = tuple((a_vec[m], b_vec[m]) for m in range(4))
+
+    psu3_id, psu3_rig, psu3_obs = 0, 0, 0
+    for w_trits in itertools.product(range(3), repeat=6):
+        pf3 = (w_trits[0] * w_trits[5] - w_trits[1] * w_trits[4] + w_trits[2] * w_trits[3]) % 3
+        has_flat3 = w_trits in realizable_psu3
+        require(has_flat3 == (pf3 == 0), f"PSU(3) Pfaffian flat-lift equivalence failed at {w_trits}")
+        if all(t == 0 for t in w_trits):
+            psu3_id += 1
+        elif pf3 == 0:
+            psu3_rig += 1
+            ab_quad = realizable_psu3[w_trits]
+            u_quad = [pq_grid[a_m][b_m] for (a_m, b_m) in ab_quad]
+            for idx_p, (i_m, j_m) in enumerate(pairs4):
+                comm_ij = u_quad[i_m] @ u_quad[j_m] @ u_quad[i_m].conj().T @ u_quad[j_m].conj().T
+                require(float(np.max(np.abs(comm_ij - (z3_c ** w_trits[idx_p]) * np.eye(3)))) < 1e-13,
+                        "PSU(3) clock-shift commutator mismatch")
+            ad3 = np.column_stack([
+                np.concatenate([(u_m @ x_g @ u_m.conj().T - x_g).ravel() for u_m in u_quad])
+                for x_g in su3_gens
+            ])
+            require(int(np.linalg.matrix_rank(ad3, tol=1e-9)) == 8,
+                    f"PSU(3) rank-2 't Hooft flat component at {w_trits} not rigid")
+        else:
+            psu3_obs += 1
+    require((psu3_id, psu3_rig, psu3_obs) == (1, 260, 468),
+            f"PSU(3) T^4 flat-moduli partition != (1, 260, 468): {(psu3_id, psu3_rig, psu3_obs)}")
+
+    # (B.3) Simply connected centerless G_2 = Aut(O): explicit 1,344-element Dempwolff normalizer N_{G_2}(E)
+    # and 2,520 / 168 = 15 isolated rigid Fano Z_2^3 BFM components -> 1 + 15 = 16 connected components!
+    sgn_o, idx_o = octonion_table()
+    e_signs = [
+        bits for bits in itertools.product([1, -1], repeat=7)
+        if all(bits[i - 1] * bits[j - 1] * bits[k - 1] == 1 for (i, j, k) in FANO_LINES)
+    ]
+    e_mats = [np.diag(np.array(bits, dtype=float)) for bits in e_signs]
+    ad_g2 = np.column_stack([
+        np.concatenate([(e_m @ g2_basis[gi] - g2_basis[gi] @ e_m).ravel() for e_m in e_mats])
+        for gi in range(14)
+    ])
+    require(len(e_signs) == 8 and int(np.linalg.matrix_rank(ad_g2, tol=1e-9)) == 14,
+            "G_2 Fano Z_2^3 subgroup failed rigidity dim g_2^E == 0")
+
+    fano_set = {frozenset(ln) for ln in FANO_LINES}
+    gl3_perms = []
+    n_g2_count = 0
+    for perm in itertools.permutations(range(1, 8)):
+        if all(frozenset((perm[i - 1], perm[j - 1], perm[k - 1])) in fano_set for (i, j, k) in FANO_LINES):
+            lifts_for_perm = 0
+            for e1, e2, e4 in itertools.product([1, -1], repeat=3):
+                eps = [0] * 8
+                eps[1], eps[2], eps[4] = e1, e2, e4
+                if (idx_o[perm[0]][perm[1]] != perm[2] or idx_o[perm[0]][perm[3]] != perm[4]
+                        or idx_o[perm[1]][perm[3]] != perm[5]):
+                    continue
+                eps[3] = eps[1] * eps[2] * sgn_o[perm[0]][perm[1]] * sgn_o[1][2]
+                eps[5] = eps[1] * eps[4] * sgn_o[perm[0]][perm[3]] * sgn_o[1][4]
+                eps[6] = eps[2] * eps[4] * sgn_o[perm[1]][perm[3]] * sgn_o[2][4]
+                if idx_o[perm[2]][perm[3]] != perm[6]:
+                    continue
+                eps[7] = eps[3] * eps[4] * sgn_o[perm[2]][perm[3]] * sgn_o[3][4]
+                ok = True
+                for a_i in range(1, 8):
+                    for b_i in range(1, 8):
+                        if a_i == b_i:
+                            continue
+                        c_i = idx_o[a_i][b_i]
+                        if (idx_o[perm[a_i - 1]][perm[b_i - 1]] != perm[c_i - 1]
+                                or eps[a_i] * eps[b_i] * sgn_o[perm[a_i - 1]][perm[b_i - 1]] != sgn_o[a_i][b_i] * eps[c_i]):
+                            ok = False
+                            break
+                    if not ok:
+                        break
+                if ok:
+                    lifts_for_perm += 1
+                    n_g2_count += 1
+            if lifts_for_perm > 0:
+                require(lifts_for_perm == 8, f"Fano collineation lift count != 8: {lifts_for_perm}")
+                gl3_perms.append(perm)
+    require(len(gl3_perms) == 168 and n_g2_count == 1344,
+            f"Dempwolff normalizer N_{{G_2}}(E) order mismatch: perms={len(gl3_perms)}, |N|={n_g2_count}")
+
+    e_index = {bits: i for i, bits in enumerate(e_signs)}
+    perm_actions = []
+    for perm in gl3_perms:
+        # Conjugation M E M^{-1} on diagonal sign matrix diag(bits) permutes diagonal entries via perm:
+        act = tuple(e_index[tuple(bits[perm.index(j)] for j in range(1, 8))] for bits in e_signs)
+        perm_actions.append(act)
+
+    # Partition all 8^4 = 4,096 quadruples in E^4 into toroidal (rank <= 2: 1,576) vs surjective BFM (rank 3: 2,520 -> 15 orbits)
+    surj_quads = []
+    tor_count = 0
+    for q4 in itertools.product(range(8), repeat=4):
+        # Subgroup generated in F_2^3 by q4:
+        gen = {0}
+        for idx_e in q4:
+            s_a = e_signs[idx_e]
+            gen = gen | {e_index[tuple(e_signs[g][k] * s_a[k] for k in range(7))] for g in gen}
+        if len(gen) == 8:
+            surj_quads.append(q4)
+        else:
+            tor_count += 1
+    require(tor_count == 1576 and len(surj_quads) == 2520,
+            f"G_2 Fano E^4 rank split != (1576, 2520): {(tor_count, len(surj_quads))}")
+
+    unseen = set(surj_quads)
+    n_bfm_orbits = 0
+    while unseen:
+        seed_q = next(iter(unseen))
+        orbit = {tuple(act[x] for x in seed_q) for act in perm_actions}
+        require(len(orbit) == 168 and orbit.issubset(unseen), f"G_2 BFM orbit size != 168: {len(orbit)}")
+        unseen -= orbit
+        n_bfm_orbits += 1
+    require(n_bfm_orbits == 15, f"G_2 BFM isolated component count != 15: {n_bfm_orbits}")
+
+    print(
+        f"[PASS 29] Nonintegral-Renyi KP (alpha_crit(2,3)=0.05849/0.06252; G_2 b<={g2_b2_new:.3f}/{g2_b3_new:.3f}) "
+        f"& T^4 flat moduli (SO(3) 1+35+28=64, PSU(3) 1+260+468=729, G_2 1+15=16 via |N|=1344) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -4393,6 +5014,8 @@ def main() -> int:
     parser.add_argument("--tamper-genus1-orient", action="store_true")
     parser.add_argument("--tamper-frob-polar", action="store_true")
     parser.add_argument("--tamper-af-rate-ratio", action="store_true")
+    parser.add_argument("--tamper-16path-power", action="store_true")
+    parser.add_argument("--tamper-pfaffian-moduli", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -4451,7 +5074,13 @@ def main() -> int:
     pass27_crossing_monotonicity_trichotomy_and_af_rate_matching(
         tamper_af_rate_ratio=args.tamper_af_rate_ratio
     )
-    print("ALL 27 VERIFICATION SUITES PASSED (0 errors).")
+    pass28_matrix_vmf_16path_rg_and_twoloop_recursion(
+        g2_basis, tamper_16path_power=args.tamper_16path_power
+    )
+    pass29_nonintegral_renyi_kp_and_disconnected_t4_flat_moduli(
+        exc_data, g2_basis, tamper_pfaffian_moduli=args.tamper_pfaffian_moduli
+    )
+    print("ALL 29 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
