@@ -39,12 +39,6 @@ private theorem bounded_complex_integrable {G : Ω → ℂ}
     (hG : AEStronglyMeasurable G μ) (hb : ∀ ω, ‖G ω‖ ≤ 1) : Integrable G μ :=
   (integrable_const (1 : ℝ)).mono' hG (Eventually.of_forall hb)
 
-private theorem phase_integrable {g : Ω → ℝ} (hg : AEStronglyMeasurable g μ) (u : ℝ) :
-    Integrable (fun ω ↦ BoundedContinuousFunction.innerProbChar u (g ω)) μ := by
-  apply bounded_complex_integrable
-  · exact (BoundedContinuousFunction.innerProbChar u).continuous.comp_aestronglyMeasurable hg
-  · intro ω; rw [norm_characteristicPhase]
-
 /-- One conditional characteristic step, allowing an arbitrary bounded
 complex past multiplier and integrating over an arbitrary past event. -/
 theorem characteristic_step {m : MeasurableSpace Ω} (hm : m ≤ mΩ)

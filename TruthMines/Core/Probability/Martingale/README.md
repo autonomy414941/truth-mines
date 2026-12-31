@@ -25,7 +25,7 @@ It also proves Mathlib's `Indep` between the past filtration and the
 increment sigma-algebra. The unconditional increment law is Gaussian,
 including the variance-zero Dirac case. The clock need not be strictly
 increasing: its monotonicity is derived from the martingale conditional
-second moment. An arbitrary initial martingale value is allowed.
+second moment. An arbitrary initial martingale value with finite fourth moment is allowed.
 
 There is **no separate fourth-increment rate or Lipschitz-clock
 hypothesis**. The total fourth-order mesh error vanishes by the
@@ -47,7 +47,10 @@ L⁴ and mean-square deterministic variation assumptions are explicit.
 The classical continuous-local-martingale theorem is more general;
 the present proof establishes fixed-time conditional laws and does
 not assert pathwise continuity of the original process or construct a
-continuous modification.
+continuous modification. Clock continuity is essential: a fair random
+sign revealed at a fixed time gives a martingale with one jump and a
+deterministic step-clock partition variation, but its increment across
+the jump is not Gaussian.
 
 ## Proof modules
 
@@ -71,7 +74,9 @@ continuous modification.
   parameter tending to zero.
 - `ConditionalLaw.lean`: uniqueness of characteristic functions for
   finite measures yields literal restricted Gaussian law,
-  unconditional law, and native filtration independence.
+  unconditional law, and native filtration independence. These
+  intermediate law theorems assume vanishing fourth mesh error; the
+  final MeanSquare theorem derives that input.
 - `MeanSquare.lean`: L² integrability of squared-increment sums,
   mean-square deterministic convergence implies mean-absolute
   convergence, the total fourth-order error tends to zero, and final
@@ -89,6 +94,10 @@ I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*,
 Theorem 3.3.16 (Lévy martingale characterization). See also B. Fehrman,
 [Stochastic Differential Equations](https://www.math.lsu.edu/~fehrman/SDENotes.pdf),
 §3.2 (Lévy's characterization) and §3.3 (time change).
+G. Lowther, [Lévy’s Characterization of Brownian Motion](https://almostsuremath.com/2010/04/13/levys-characterization-of-brownian-motion/),
+Theorem 3, gives the classical deterministic continuous covariance
+version; the present result is the scalar regular partition-moment
+criterion for its conditional increment law.
 The finite-partition proof here is specialized to the above stronger
 moment and mean-square partition hypotheses; it uses the standard conditional characteristic
 function characterization of the resulting Gaussian increments.
