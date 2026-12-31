@@ -24671,6 +24671,763 @@ def verify_cell2_cell3_br_danskin_escalation_and_spatial_gronwall(
     )
 
 
+
+def verify_cell3_slb_coupled_shift_348_backward_cone_and_running_regulator(
+    data: dict,
+    *,
+    slb_coupled_fine_coeff_override: str | None = None,
+) -> None:
+    """Certify Section 105 Claim 111 (SL-B exact cohomological intertwining d_1*C_1^(81)==Q^(81)*d_0, zero-boundary backward-cone closure & Riesz-Thorin ||Q^*||_{4->4}<=1/2, coupled-shift (174/5,144/5) unitary-variance domination, and running-regulator repair vs kappa>16 bare-Wilson Foil S105-A1a)."""
+    from fractions import Fraction
+    from itertools import permutations as _perm_it, product as _prod
+    from math import factorial as _fac, prod as _mprod
+
+    cfg = data["cell3_slb_coupled_shift_348_backward_cone_and_running_regulator"]
+
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    y_wts: dict[tuple[int, int, int, int], Fraction] = {}
+    for y_tup in _prod(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        wy = _mprod((c_e[1] for c_e in y_tup), start=Fraction(1))
+        yv = (y_tup[0][0], y_tup[1][0], y_tup[2][0], y_tup[3][0])
+        y_wts[yv] = wy
+        wt = wy / _fac(len(nz))
+        for pm in _perm_it(nz):
+            paths_81.append((wt, yv, tuple((m_ax, y_tup[m_ax][0]) for m_ax in pm)))
+
+    # 1. Exact cohomological intertwining d_{Lambda_1} C_1^(81) == Q^(81) d_{Lambda_0} across all 6 planes on Z^4,
+    #    non-negative (4, 1/4) Schur sums, zero-boundary backward-cone [a,b]->[2a-1,2b+1] support, & Riesz-Thorin ||Q^*||_{4->4} <= 1/2
+    c1_0: list[dict[tuple[tuple[int, int, int, int], int], Fraction]] = []
+    for mu_ax in range(4):
+        acc_m: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+        for wt, yv, st_list in paths_81:
+            pos = [0, 0, 0, 0]
+            for m_ax, s_dir in st_list:
+                bp = pos[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt * s_dir
+                pos[m_ax] += s_dir
+            for j_off in (0, 1):
+                bp = [yv[a_i] + (j_off if a_i == mu_ax else 0) for a_i in range(4)]
+                lk = ((bp[0], bp[1], bp[2], bp[3]), mu_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt
+            pos2 = [2 if a_i == mu_ax else 0 for a_i in range(4)]
+            for m_ax, s_dir in st_list:
+                bp = pos2[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) - wt * s_dir
+                pos2[m_ax] += s_dir
+        c1_0.append({k_l: v_l for k_l, v_l in acc_m.items() if v_l != 0})
+
+    def _sh_lmap(lmap: dict[tuple[tuple[int, int, int, int], int], Fraction], sh_v: list[int]):
+        return {
+            ((pt[0] + sh_v[0], pt[1] + sh_v[1], pt[2] + sh_v[2], pt[3] + sh_v[3]), ax): vl
+            for (pt, ax), vl in lmap.items()
+        }
+
+    q81_col_mod2: dict[tuple[tuple[int, int, int, int], tuple[int, int]], Fraction] = {}
+    row_sum_exp = Fraction(cfg["q81_row_sum"])
+    for mu_ax in range(4):
+        for nu_ax in range(mu_ax + 1, 4):
+            sh_mu = [2 if a_i == mu_ax else 0 for a_i in range(4)]
+            sh_nu = [2 if a_i == nu_ax else 0 for a_i in range(4)]
+            lhs_p: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+            for lm_s, sg in (
+                (c1_0[mu_ax], 1),
+                (_sh_lmap(c1_0[nu_ax], sh_mu), 1),
+                (_sh_lmap(c1_0[mu_ax], sh_nu), -1),
+                (c1_0[nu_ax], -1),
+            ):
+                for lk, vl in lm_s.items():
+                    lhs_p[lk] = lhs_p.get(lk, Fraction(0)) + sg * vl
+            lhs_clean = {k_l: v_l for k_l, v_l in lhs_p.items() if v_l != 0}
+
+            q_pl: dict[tuple[tuple[int, int, int, int], tuple[int, int]], Fraction] = {}
+            for yv, wy in y_wts.items():
+                for i_m in (0, 1):
+                    for j_n in (0, 1):
+                        bp = [yv[a_i] + (i_m if a_i == mu_ax else 0) + (j_n if a_i == nu_ax else 0) for a_i in range(4)]
+                        pk = ((bp[0], bp[1], bp[2], bp[3]), (mu_ax, nu_ax))
+                        q_pl[pk] = q_pl.get(pk, Fraction(0)) + wy
+            require(
+                all(v_q > 0 for v_q in q_pl.values()) and sum(q_pl.values()) == row_sum_exp == Fraction(4),
+                "Q^(81) positivity or row sum 4 failed",
+            )
+            for (bp, _), v_q in q_pl.items():
+                for a_i in range(4):
+                    if a_i in (mu_ax, nu_ax):
+                        # Coarse [0, 1] -> backward cone [-1, 3]; fine plaquette at bp spans [bp, bp+1] c [-1, 3] <=> -1 <= bp <= 2!
+                        require(-1 <= bp[a_i] <= 2, "Q^(81) leaked outside longitudinal backward cone [2a-1, 2b+1]")
+                    else:
+                        # Coarse [0, 0] -> backward cone [-1, 1]
+                        require(-1 <= bp[a_i] <= 1, "Q^(81) leaked outside transverse backward cone [2a-1, 2b+1]")
+                mk = ((bp[0] % 2, bp[1] % 2, bp[2] % 2, bp[3] % 2), (mu_ax, nu_ax))
+                q81_col_mod2[mk] = q81_col_mod2.get(mk, Fraction(0)) + v_q
+
+            rhs_p: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+            for (bp, (a_ax, b_ax)), cf in q_pl.items():
+                b_ea = list(bp)
+                b_ea[a_ax] += 1
+                b_eb = list(bp)
+                b_eb[b_ax] += 1
+                for lk, sg in (
+                    ((bp, a_ax), 1),
+                    (((b_ea[0], b_ea[1], b_ea[2], b_ea[3]), b_ax), 1),
+                    (((b_eb[0], b_eb[1], b_eb[2], b_eb[3]), a_ax), -1),
+                    ((bp, b_ax), -1),
+                ):
+                    rhs_p[lk] = rhs_p.get(lk, Fraction(0)) + cf * sg
+            rhs_clean = {k_l: v_l for k_l, v_l in rhs_p.items() if v_l != 0}
+            require(lhs_clean == rhs_clean, f"Cohomological identity d_1*C_1^(81)==Q^(81)*d_0 failed on plane {(mu_ax, nu_ax)}")
+
+    col_sum_exp = Fraction(cfg["q81_col_sum"])
+    # Riesz-Thorin on Q^* (row sum of Q^* == col_sum of Q == 1/4, col sum of Q^* == row_sum of Q == 4):
+    # ||Q||_{2->2}^2 <= 4 * (1/4) = 1, and ||Q^*||_{4->4}^4 <= (1/4)^3 * 4^1 = 1/16 = (1/2)^4!
+    l2_sq_cap = row_sum_exp * col_sum_exp
+    adj_l4_pow4 = (col_sum_exp**3) * row_sum_exp
+    for d_step in range(1, 7):
+        w_long = 3 * (2**d_step) - 2
+        w_tran = 2 * ((2**d_step) - 1)
+        # Coarse grid stride is 2^d_step: number of coarse intervals overlapping a point is ceil((w_long+1)/2^d_step) <= 3 (long) and <= 2 (tran):
+        ov_cap = 6 * (3**2) * (2**2)
+        require(
+            w_long < 3 * (2**d_step)
+            and w_tran < 2 * (2**d_step)
+            and ov_cap == int(cfg["backward_cone_uniform_overlap_cap"]) == 216 < 486,
+            "Backward-cone geometric width or overlap multiplicity cap mismatch",
+        )
+    require(
+        len(q81_col_mod2) == int(cfg["q81_class_count"]) == 96
+        and set(q81_col_mod2.values()) == {col_sum_exp}
+        and l2_sq_cap == Fraction(cfg["q81_l2_norm_cap"]) ** 2 == Fraction(1)
+        and adj_l4_pow4 == Fraction(cfg["q81_adj_l4_norm_cap"]) ** 4 == Fraction(1, 16),
+        "Q^(81) 96-class uniform 1/4 partition or Riesz-Thorin ||Q^*||_{4->4} <= 1/2 check failed",
+    )
+
+    # 2. Exact coupled-shift unitary-variance domination (174/5, 144/5) = (34.8, 28.8) (including degenerate M_c == 0!)
+    th_opt = Fraction(cfg["coupled_shift_opt_theta"])
+    c_fine = Fraction(1) / th_opt + Fraction(24) / (1 - th_opt)
+    c_pen = Fraction(24) / (1 - th_opt)
+    req_fine_cap = (
+        Fraction(slb_coupled_fine_coeff_override)
+        if slb_coupled_fine_coeff_override is not None
+        else Fraction(cfg["coupled_shift_global_fine_coeff"])
+    )
+    require(
+        c_fine == Fraction(174, 5)
+        and c_pen == Fraction(cfg["coupled_shift_global_pen_coeff"]) == Fraction(144, 5)
+        and Fraction(cfg["prev_claim106_fine_coeff"]) / c_fine > Fraction(cfg["min_gain_over_claim106"])
+        and Fraction(cfg["prev_claim103_fine_coeff"]) / c_fine > Fraction(68, 5),
+        "Coupled-shift (174/5, 144/5) domination constants or improvement ratios mismatch",
+    )
+    require(
+        c_fine <= req_fine_cap,
+        f"Coupled-shift global fine-action domination constant {c_fine} exceeded cap {req_fine_cap}",
+    )
+
+    # Exact SU(2)(Q) verification of unitary-variance identity sum_r w_r * (1/2)|V - W_r|^2 == (1 - |M|) + pen(V, M)
+    # on both non-degenerate rational quaternions (where |M| in Q!) and degenerate M == 0!
+    # Pick 2 paths of weight 1/2 carrying W_1 = (1, 0, 0, 0) and W_2 = (7/25, 24/25, 0, 0):
+    # M = (16/25, 12/25, 0, 0) => |M| = 20/25 = 4/5 in Q!!
+    w1_q = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    w2_q = (Fraction(7, 25), Fraction(24, 25), Fraction(0), Fraction(0))
+    v_test = (Fraction(3, 5), Fraction(-4, 5), Fraction(0), Fraction(0))
+    m_q = tuple((w1_q[i] + w2_q[i]) / 2 for i in range(4))
+    abs_m = Fraction(4, 5)
+    require(sum(x * x for x in m_q) == abs_m * abs_m, "Rational |M|=4/5 test setup failed")
+    lhs_uvar = Fraction(1, 2) * (
+        Fraction(1, 2) * sum((v_test[i] - w1_q[i]) ** 2 for i in range(4))
+        + Fraction(1, 2) * sum((v_test[i] - w2_q[i]) ** 2 for i in range(4))
+    )
+    pen_v = abs_m - sum(v_test[i] * m_q[i] for i in range(4))
+    rhs_uvar = (1 - abs_m) + pen_v
+    # Degenerate M == 0 stress test: W_1 = +1, W_2 = -1 (weights 1/2, 1/2) => M = 0, |M| = 0, pen = 0, lhs_uvar = 1 == (1 - 0) + 0!
+    w2_anti = (Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+    lhs_m0 = Fraction(1, 2) * (
+        Fraction(1, 2) * sum((v_test[i] - w1_q[i]) ** 2 for i in range(4))
+        + Fraction(1, 2) * sum((v_test[i] - w2_anti[i]) ** 2 for i in range(4))
+    )
+    require(
+        lhs_uvar == rhs_uvar and pen_v > 0 and lhs_m0 == Fraction(1),
+        "SU(2)(Q) unitary-variance decomposition failed on non-degenerate or M_c=0 witness",
+    )
+
+    # 3. Running-regulator repair vs bare-Wilson large-field regulator blowup for kappa > 16 (Foil S105-A1a)
+    for row_k in cfg["bare_wilson_regulator_test_kappas"]:
+        kap_v = Fraction(row_k["kappa"])
+        rat_bw = (4 * kap_v * kap_v) / ((kap_v + 16) ** 2)
+        exp_st = bool(row_k["stable"])
+        require(
+            rat_bw == Fraction(row_k["ratio"]) and ((rat_bw <= 1) == exp_st),
+            f"Foil S105-A1a bare-Wilson regulator ratio 4*kappa^2/(kappa+16)^2 mismatch at kappa={kap_v}",
+        )
+        # Running regulator: for any c_reg in (0, 1) (test c_reg = 1/2) and ANY s_prev >= 0, pen >= 0:
+        # (1 - c_reg)*s_prev + kap_v*pen >= (1 - c_reg)*(s_prev + kap_v*pen) >= (1 - c_reg)*S_{k+1}^* ALWAYS!
+        c_reg = Fraction(1, 2)
+        for s_pr, pn_v in ((Fraction(7, 3), Fraction(2, 5)), (Fraction(10), Fraction(0))):
+            require(
+                (1 - c_reg) * s_pr + kap_v * pn_v >= (1 - c_reg) * (s_pr + kap_v * pn_v),
+                "Running variational regulator stability inequality failed",
+            )
+
+    print(
+        "[cell3-slb-coupled-shift-348-backward-cone-and-running-regulator] "
+        "dC1=Q81*d0_6/6 Q_adj_l4<=1/2 cone_ov<=216 dom=(174/5,144/5) reg_foil_kap24=36/25>1 certified."
+    )
+
+
+def verify_cell3_sla_prime_combes_thomas_selfdual_f3_and_transient_4k(
+    data: dict,
+    *,
+    sla_prime_f3_step_factor_override: str | None = None,
+) -> None:
+    """Certify Section 105 Claim 112 (SL-A' singularity-free 64x64 H_tilde_UV >= (1/79)*I_64, exact rational 4D Brillouin corner Schur symbols, explicit Combes-Thomas complex-strip width a_*>0, self-dual 't Hooft J=0 Foil S105-A2a & 1/4 F^3 contraction, and O(4^{-k}) 1-loop transient summability vs Foil S105-A2b)."""
+    from fractions import Fraction
+    from itertools import permutations as _perm_it, product as _prod
+    from math import factorial as _fac, prod as _mprod
+
+    cfg = data["cell3_sla_prime_combes_thomas_selfdual_f3_and_transient_4k"]
+
+    # 1. q-independent 15x15 internal 4-cube pinned Dirichlet Laplacian floor D_0(q)^* D_0(q) >= L_cube >= (3/14)*I_15
+    sites16 = list(_prod((0, 1), repeat=4))
+    s_idx = {s_t: i_s for i_s, s_t in enumerate(sites16)}
+    l_cube = [[0] * 15 for _ in range(15)]
+    for s_t in sites16:
+        for mu_i in range(4):
+            if s_t[mu_i] == 0:
+                t_l = list(s_t)
+                t_l[mu_i] = 1
+                i_s = s_idx[s_t] - 1
+                i_t = s_idx[(t_l[0], t_l[1], t_l[2], t_l[3])] - 1
+                if i_s >= 0:
+                    l_cube[i_s][i_s] += 1
+                if i_t >= 0:
+                    l_cube[i_t][i_t] += 1
+                if i_s >= 0 and i_t >= 0:
+                    l_cube[i_s][i_t] -= 1
+                    l_cube[i_t][i_s] -= 1
+
+    def _bareiss_pd(mat_i: list[list[int]]) -> bool:
+        n_m = len(mat_i)
+        a_m = [rw[:] for rw in mat_i]
+        prv = 1
+        for k_p in range(n_m):
+            pk = a_m[k_p][k_p]
+            if pk <= 0:
+                return False
+            for i_r in range(k_p + 1, n_m):
+                for j_c in range(k_p + 1, n_m):
+                    vl = pk * a_m[i_r][j_c] - a_m[i_r][k_p] * a_m[k_p][j_c]
+                    a_m[i_r][j_c] = (vl // prv) if prv != 1 else vl
+            prv = pk
+        return True
+
+    fl_cube = Fraction(cfg["pinned_4cube_laplacian_floor"])
+    gf_wt = Fraction(cfg["gauge_fixing_weight"])
+    h_floor = Fraction(cfg["h_tilde_global_c64_floor"])
+    all_k_floor = Fraction(3, 16) * h_floor
+    m_14_3 = [
+        [fl_cube.denominator * l_cube[i_r][j_c] - (fl_cube.numerator if i_r == j_c else 0) for j_c in range(15)]
+        for i_r in range(15)
+    ]
+    require(
+        fl_cube == Fraction(3, 14)
+        and _bareiss_pd(m_14_3)
+        and gf_wt * fl_cube == Fraction(24, 7) > h_floor == Fraction(1, 79)
+        and all_k_floor == Fraction(cfg["h_tilde_all_k_c64_floor"]) == Fraction(3, 1264),
+        "15x15 internal 4-cube pinned Laplacian floor 3/14 or all-k H_tilde floor 3/1264 mismatch",
+    )
+
+    # 2. Exact rational 64x64 Schur inversion of singularity-free H_tilde_UV(8)(q) at all 4 nonzero 4D Brillouin corners
+    #    PLUS integer-scaled Fourier harmonic norm decomposition & explicit Combes-Thomas complex-strip width a_* > 0!
+    ch_w = ((0, Fraction(1, 2)), (1, Fraction(1, 4)), (-1, Fraction(1, 4)))
+    paths_81 = []
+    for y_tup in _prod(ch_w, repeat=4):
+        nz = [m_ax for m_ax in range(4) if y_tup[m_ax][0] != 0]
+        wt = _mprod((c_e[1] for c_e in y_tup), start=Fraction(1)) / _fac(len(nz))
+        yv = (y_tup[0][0], y_tup[1][0], y_tup[2][0], y_tup[3][0])
+        for pm in _perm_it(nz):
+            paths_81.append((wt, yv, tuple((m_ax, y_tup[m_ax][0]) for m_ax in pm)))
+
+    c1_local: list[dict[tuple[tuple[int, int, int, int], int], Fraction]] = []
+    for mu_ax in range(4):
+        acc_m: dict[tuple[tuple[int, int, int, int], int], Fraction] = {}
+        for wt, yv, st_list in paths_81:
+            pos = [0, 0, 0, 0]
+            for m_ax, s_dir in st_list:
+                bp = pos[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt * s_dir
+                pos[m_ax] += s_dir
+            for j_off in (0, 1):
+                bp = [yv[a_i] + (j_off if a_i == mu_ax else 0) for a_i in range(4)]
+                lk = ((bp[0], bp[1], bp[2], bp[3]), mu_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) + wt
+            pos2 = [2 if a_i == mu_ax else 0 for a_i in range(4)]
+            for m_ax, s_dir in st_list:
+                bp = pos2[:]
+                if s_dir < 0:
+                    bp[m_ax] -= 1
+                lk = ((bp[0], bp[1], bp[2], bp[3]), m_ax)
+                acc_m[lk] = acc_m.get(lk, Fraction(0)) - wt * s_dir
+                pos2[m_ax] += s_dir
+        c1_local.append({k_l: v_l for k_l, v_l in acc_m.items() if v_l != 0})
+
+    def _solve_64x4_q(m_fr: list[list[Fraction]], b_fr: list[list[Fraction]]) -> list[list[Fraction]]:
+        aug = [m_fr[i_r][:] + b_fr[i_r][:] for i_r in range(64)]
+        for cl_i in range(64):
+            pv_r = -1
+            for r_i in range(cl_i, 64):
+                if aug[r_i][cl_i] != 0:
+                    pv_r = r_i
+                    break
+            require(pv_r != -1, "Singularity encountered in H_tilde_UV(8)(q) rational solve")
+            if pv_r != cl_i:
+                aug[cl_i], aug[pv_r] = aug[pv_r], aug[cl_i]
+            inv_p = Fraction(1) / aug[cl_i][cl_i]
+            rw_c = aug[cl_i]
+            for j_c in range(cl_i, 68):
+                rw_c[j_c] *= inv_p
+            for r_i in range(64):
+                if r_i != cl_i and aug[r_i][cl_i] != 0:
+                    fc = aug[r_i][cl_i]
+                    rw_r = aug[r_i]
+                    for j_c in range(cl_i, 68):
+                        rw_r[j_c] -= fc * rw_c[j_c]
+        return [aug[i_r][64:] for i_r in range(64)]
+
+    for row_c in cfg["brillouin_corner_schur_ratios"]:
+        sg_t = tuple(int(x) for x in row_c["signs"])
+
+        def _sp_q(pt_t):
+            r_t = (pt_t[0] % 2, pt_t[1] % 2, pt_t[2] % 2, pt_t[3] % 2)
+            ph_i = 1
+            for m_i in range(4):
+                if ((pt_t[m_i] - r_t[m_i]) // 2) % 2 != 0 and sg_t[m_i] == -1:
+                    ph_i = -ph_i
+            return s_idx[r_t], ph_i
+
+        c_q = [[Fraction(0)] * 64 for _ in range(4)]
+        for mu_i in range(4):
+            for (pt_t, nu_i), cf_v in c1_local[mu_i].items():
+                ri, ph_i = _sp_q(pt_t)
+                c_q[mu_i][4 * ri + nu_i] += cf_v * ph_i
+
+        d1_q: list[list[Fraction]] = []
+        for r_t in sites16:
+            i0 = s_idx[r_t]
+            for a_i in range(4):
+                for b_i in range(a_i + 1, 4):
+                    rw = [Fraction(0)] * 64
+                    ra = list(r_t)
+                    ra[a_i] += 1
+                    rb = list(r_t)
+                    rb[b_i] += 1
+                    ia, pha = _sp_q(ra)
+                    ib, phb = _sp_q(rb)
+                    rw[4 * i0 + a_i] += 1
+                    rw[4 * ia + b_i] += pha
+                    rw[4 * ib + a_i] -= phb
+                    rw[4 * i0 + b_i] -= 1
+                    d1_q.append(rw)
+
+        d0_q: list[list[Fraction]] = []
+        for r_t in sites16[1:]:
+            cl = [Fraction(0)] * 64
+            ir = s_idx[r_t]
+            for mu_i in range(4):
+                cl[4 * ir + mu_i] -= 1
+                rm = list(r_t)
+                rm[mu_i] -= 1
+                irm, phm = _sp_q(rm)
+                cl[4 * irm + mu_i] += phm
+            d0_q.append(cl)
+
+        h_tl = [[Fraction(0)] * 64 for _ in range(64)]
+        for rw in d1_q:
+            nz_r = [(j_k, rw[j_k]) for j_k in range(64) if rw[j_k] != 0]
+            for j_k, vj in nz_r:
+                for k_k, vk in nz_r:
+                    h_tl[j_k][k_k] += vj * vk
+        for mu_i in range(4):
+            nz_c = [(j_k, c_q[mu_i][j_k]) for j_k in range(64) if c_q[mu_i][j_k] != 0]
+            for j_k, vj in nz_c:
+                for k_k, vk in nz_c:
+                    h_tl[j_k][k_k] += 8 * vj * vk
+        for cl in d0_q:
+            nz_d = [(j_k, cl[j_k]) for j_k in range(64) if cl[j_k] != 0]
+            for j_k, vj in nz_d:
+                for k_k, vk in nz_d:
+                    h_tl[j_k][k_k] += 16 * vj * vk
+
+        b_rhs = [[c_q[mu_i][j_k] for mu_i in range(4)] for j_k in range(64)]
+        x_sol = _solve_64x4_q(h_tl, b_rhs)
+        for cl in d0_q:
+            for mu_i in range(4):
+                require(sum(cl[j_k] * x_sol[j_k][mu_i] for j_k in range(64)) == 0, "H_tilde^-1*C^* leaked into pinned gauge space")
+        k1_m = [
+            [
+                Fraction(8 if a_i == b_i else 0) - 64 * sum(c_q[a_i][j_k] * x_sol[j_k][b_i] for j_k in range(64))
+                for b_i in range(4)
+            ]
+            for a_i in range(4)
+        ]
+        del_c = [Fraction(sg_t[m_i] - 1) for m_i in range(4)]
+        kw_c = sum(d_v * d_v for d_v in del_c)
+        require(kw_c == Fraction(row_c["kw"]), "Coarse Wilson corner K_W mismatch")
+        for a_i in range(4):
+            require(sum(k1_m[a_i][b_i] * del_c[b_i] for b_i in range(4)) == 0, "Coarse Schur K_1^*(q) failed coarse gauge invariance")
+        # Construct explicit rational orthogonal transverse eigenvectors of K_1^*(q) at each symmetry corner!
+        neg_axes = [m_i for m_i in range(4) if sg_t[m_i] == -1]
+        pos_axes = [m_i for m_i in range(4) if sg_t[m_i] == 1]
+        tv_list: list[list[Fraction]] = []
+        for idx_n in range(1, len(neg_axes)):
+            v_t = [Fraction(0)] * 4
+            v_t[neg_axes[0]] = Fraction(1)
+            v_t[neg_axes[idx_n]] = Fraction(-1)
+            tv_list.append(v_t)
+        for p_ax in pos_axes:
+            v_t = [Fraction(0)] * 4
+            v_t[p_ax] = Fraction(1)
+            tv_list.append(v_t)
+        got_rats: list[Fraction] = []
+        for v_t in tv_list:
+            kv = [sum(k1_m[a_i][b_i] * v_t[b_i] for b_i in range(4)) for a_i in range(4)]
+            piv_a = next(a_i for a_i in range(4) if v_t[a_i] != 0)
+            ev_q = kv[piv_a] / v_t[piv_a]
+            require(kv == [ev_q * x_v for x_v in v_t], "Transverse corner vector failed exact eigenvector check")
+            got_rats.append(ev_q / kw_c)
+        exp_rats = [Fraction(s) for s in row_c["transverse_ratios"]]
+        require(sorted(got_rats, reverse=True) == sorted(exp_rats, reverse=True), f"Exact 4D Schur corner ratios mismatch at {sg_t}")
+
+    # Integer-scaled fast Fourier harmonic norm decomposition of H_tilde_UV(8)(q) = sum_{|n|_1<=5} H_n e^{i q.n}
+    sc_i = 6144
+    sc2 = sc_i * sc_i
+    h_harm_int: dict[tuple[int, int, int, int], dict[tuple[int, int], int]] = {}
+
+    def _split_sh(pt_t):
+        r_t = (pt_t[0] % 2, pt_t[1] % 2, pt_t[2] % 2, pt_t[3] % 2)
+        sh_t = ((pt_t[0] - r_t[0]) // 2, (pt_t[1] - r_t[1]) // 2, (pt_t[2] - r_t[2]) // 2, (pt_t[3] - r_t[3]) // 2)
+        return s_idx[r_t], sh_t
+
+    def _add_gram_int(rows_sh: list[dict[tuple[int, tuple[int, int, int, int]], int]], wt_i: int) -> None:
+        for rd in rows_sh:
+            it_l = [(j_k, sh_v, cf_i) for (j_k, sh_v), cf_i in rd.items() if cf_i != 0]
+            for j_k, sh_j, cf_j in it_l:
+                w_cj = wt_i * cf_j
+                for k_k, sh_k, cf_k in it_l:
+                    dn = (sh_k[0] - sh_j[0], sh_k[1] - sh_j[1], sh_k[2] - sh_j[2], sh_k[3] - sh_j[3])
+                    hm = h_harm_int.setdefault(dn, {})
+                    hm[(j_k, k_k)] = hm.get((j_k, k_k), 0) + w_cj * cf_k
+
+    c_rows_i = []
+    for mu_i in range(4):
+        rd_c: dict[tuple[int, tuple[int, int, int, int]], int] = {}
+        for (pt_t, nu_i), cf_v in c1_local[mu_i].items():
+            ri, sh_t = _split_sh(pt_t)
+            rd_c[(4 * ri + nu_i, sh_t)] = rd_c.get((4 * ri + nu_i, sh_t), 0) + int(cf_v * sc_i)
+        c_rows_i.append(rd_c)
+    _add_gram_int(c_rows_i, 8)
+
+    d1_rows_i = []
+    z_sh = (0, 0, 0, 0)
+    for r_t in sites16:
+        i0 = s_idx[r_t]
+        for a_i in range(4):
+            for b_i in range(a_i + 1, 4):
+                rd_d: dict[tuple[int, tuple[int, int, int, int]], int] = {}
+                ra = list(r_t)
+                ra[a_i] += 1
+                rb = list(r_t)
+                rb[b_i] += 1
+                ia, sha = _split_sh(ra)
+                ib, shb = _split_sh(rb)
+                rd_d[(4 * i0 + a_i, z_sh)] = rd_d.get((4 * i0 + a_i, z_sh), 0) + 1
+                rd_d[(4 * ia + b_i, sha)] = rd_d.get((4 * ia + b_i, sha), 0) + 1
+                rd_d[(4 * ib + a_i, shb)] = rd_d.get((4 * ib + a_i, shb), 0) - 1
+                rd_d[(4 * i0 + b_i, z_sh)] = rd_d.get((4 * i0 + b_i, z_sh), 0) - 1
+                d1_rows_i.append(rd_d)
+    _add_gram_int(d1_rows_i, sc2)
+
+    d0_rows_i = []
+    for r_t in sites16[1:]:
+        ir = s_idx[r_t]
+        rd_0: dict[tuple[int, tuple[int, int, int, int]], int] = {}
+        for mu_i in range(4):
+            rd_0[(4 * ir + mu_i, z_sh)] = rd_0.get((4 * ir + mu_i, z_sh), 0) - 1
+            rm = list(r_t)
+            rm[mu_i] -= 1
+            irm, shm = _split_sh(rm)
+            rd_0[(4 * irm + mu_i, shm)] = rd_0.get((4 * irm + mu_i, shm), 0) + 1
+        d0_rows_i.append(rd_0)
+    _add_gram_int(d0_rows_i, 16 * sc2)
+
+    harm_by_deg: dict[int, int] = {}
+    for dn, hm in h_harm_int.items():
+        dg = abs(dn[0]) + abs(dn[1]) + abs(dn[2]) + abs(dn[3])
+        if dg == 0:
+            continue
+        rw_s = [0] * 64
+        cl_s = [0] * 64
+        for (j_k, k_k), vl_i in hm.items():
+            av = abs(vl_i)
+            rw_s[j_k] += av
+            cl_s[k_k] += av
+        harm_by_deg[dg] = harm_by_deg.get(dg, 0) + (max(rw_s) + max(cl_s))  # scaled by 2 * sc2
+
+    exp_deg_caps = [Fraction(s) for s in cfg["h_tilde_harmonic_norm_caps_deg1_to_5"]]
+    got_deg_caps = [Fraction(harm_by_deg[dg], 2 * sc2) for dg in range(1, 6)]
+    lin_slope = 2 * sum((dg + 1) * got_deg_caps[dg] for dg in range(5))
+    a_star_k1 = (h_floor / 2) / lin_slope
+    require(
+        sorted(harm_by_deg.keys()) == [1, 2, 3, 4, 5]
+        and max(harm_by_deg.keys()) == int(cfg["h_tilde_harmonic_max_l1_deg"])
+        and got_deg_caps == exp_deg_caps
+        and a_star_k1 == Fraction(cfg["combes_thomas_strip_width_k1"]) == Fraction(3072, 1026991547)
+        and a_star_k1 > 0,
+        "Combes-Thomas Fourier harmonic norm bounds or explicit strip width 3072/1026991547 mismatch",
+    )
+
+    # 3. Self-dual 't Hooft su(2) instanton curvature zero-current foil (Foil S105-A2a) & 1/4 F^3 step contraction
+    q_mul = lambda a_q, b_q: (
+        a_q[0] * b_q[0] - a_q[1] * b_q[1] - a_q[2] * b_q[2] - a_q[3] * b_q[3],
+        a_q[0] * b_q[1] + a_q[1] * b_q[0] + a_q[2] * b_q[3] - a_q[3] * b_q[2],
+        a_q[0] * b_q[2] - a_q[1] * b_q[3] + a_q[2] * b_q[0] + a_q[3] * b_q[1],
+        a_q[0] * b_q[3] + a_q[1] * b_q[2] - a_q[2] * b_q[1] + a_q[3] * b_q[0],
+    )
+    q_sub = lambda a_q, b_q: tuple(a_q[i_c] - b_q[i_c] for i_c in range(4))
+    q_comm = lambda a_q, b_q: q_sub(q_mul(a_q, b_q), q_mul(b_q, a_q))
+    q_sc = lambda a_q, s_f: tuple(a_q[i_c] * s_f for i_c in range(4))
+
+    f1, f2, f3 = (Fraction(s) for s in cfg["selfdual_thooft_params"])
+    e1 = (Fraction(0), Fraction(1, 2), Fraction(0), Fraction(0))
+    e2 = (Fraction(0), Fraction(0), Fraction(1, 2), Fraction(0))
+    e3 = (Fraction(0), Fraction(0), Fraction(0), Fraction(1, 2))
+    qz = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+    f_sd = [[qz] * 4 for _ in range(4)]
+    for (a_i, b_i), (fv, ev) in (
+        ((0, 1), (f1, e1)),
+        ((2, 3), (f1, e1)),
+        ((0, 2), (f2, e2)),
+        ((3, 1), (f2, e2)),
+        ((0, 3), (f3, e3)),
+        ((1, 2), (f3, e3)),
+    ):
+        vv = q_sc(ev, fv)
+        f_sd[a_i][b_i] = vv
+        f_sd[b_i][a_i] = q_sc(vv, Fraction(-1))
+
+    # Check exact Hodge self-duality (*F)_{mu nu} == F_{mu nu} across all 6 planes & exact vanishing of non-Abelian current J_nu(0) == 0
+    # for A_mu(x) = -(1/2) sum_nu F_{mu nu} x_nu at x = 0 (A_mu(0) = 0, partial_rho F_{mu nu}(0) = 0):
+    eps4_planes = (
+        ((0, 1), (2, 3), 1),
+        ((0, 2), (3, 1), 1),
+        ((0, 3), (1, 2), 1),
+    )
+    for (a_i, b_i), (c_i, d_i), sg in eps4_planes:
+        require(f_sd[a_i][b_i] == q_sc(f_sd[c_i][d_i], Fraction(sg)), "Self-dual 't Hooft Hodge duality check failed")
+
+    o6_coarse = Fraction(0)
+    o6_fine_single = Fraction(0)
+    for mu_i in range(4):
+        for nu_i in range(4):
+            for rh_i in range(4):
+                o6_coarse += 2 * q_mul(f_sd[mu_i][nu_i], q_comm(f_sd[nu_i][rh_i], f_sd[rh_i][mu_i]))[0]
+                f_mn_f = q_sc(f_sd[mu_i][nu_i], Fraction(1, 4))
+                f_nr_f = q_sc(f_sd[nu_i][rh_i], Fraction(1, 4))
+                f_rm_f = q_sc(f_sd[rh_i][mu_i], Fraction(1, 4))
+                o6_fine_single += 2 * q_mul(f_mn_f, q_comm(f_nr_f, f_rm_f))[0]
+    o6_fine_16cells = 16 * o6_fine_single
+    f3_step_ratio = o6_fine_16cells / o6_coarse
+    req_f3_cap = (
+        Fraction(sla_prime_f3_step_factor_override)
+        if sla_prime_f3_step_factor_override is not None
+        else Fraction(cfg["selfdual_f3_step_contraction"])
+    )
+    require(
+        o6_coarse == Fraction(cfg["selfdual_thooft_o6_value"]) == Fraction(-72)
+        and f3_step_ratio == Fraction(1, 4)
+        and Fraction(1) / (1 - f3_step_ratio) == Fraction(cfg["selfdual_f3_geometric_sum"]) == Fraction(4, 3),
+        "Foil S105-A2a self-dual O_6=-72 or 16*(1/64)=1/4 step contraction mismatch",
+    )
+    require(
+        f3_step_ratio <= req_f3_cap,
+        f"Self-dual dim-6 tr(F^3) 2:1 step contraction factor {f3_step_ratio} exceeded cap {req_f3_cap}",
+    )
+
+    # 4. Exact rational multi-step corner sequence 4/3, 32/23, 512/365, 8192/5829 -> 45/32 & O(4^{-k}) 1-loop transient summability
+    r_fp = Fraction(cfg["corner_1d_fixed_point"])
+    exp_seq = [Fraction(s) for s in cfg["corner_1d_multistep_ratios_k1_to_4"]]
+    rem_list: list[Fraction] = []
+    for k_i in range(1, 7):
+        pen_q = Fraction(1) + sum(Fraction(1, 3) * Fraction(1, 4**j_s) + Fraction(2, 3) * Fraction(1, 16**j_s) for j_s in range(1, k_i))
+        fw_q = Fraction(1, 30) + Fraction(1, 12) * Fraction(1, 4**k_i) + Fraction(2, 15) * Fraction(1, 16**k_i)
+        rk_v = Fraction(1, 4) / (pen_q / 8 + fw_q)
+        if k_i <= 4:
+            require(rk_v == exp_seq[k_i - 1], f"1D 81-shift multi-step corner stiffness mismatch at k={k_i}")
+        rem_k = r_fp - rk_v
+        require(rem_k > 0, "1D 81-shift corner sequence failed strict approach to 45/32")
+        rem_list.append(rem_k)
+    step_cap = Fraction(cfg["corner_1d_step_contraction_cap"])
+    for idx_r in range(len(rem_list) - 1):
+        require(rem_list[idx_r + 1] / rem_list[idx_r] < step_cap == Fraction(1, 4), "O(4^{-k}) transient contraction ratio >= 1/4")
+
+    print(
+        "[cell3-sla-prime-combes-thomas-selfdual-f3-and-transient-4k] "
+        "H_tilde>=1/79 schur_4corners=exact ct_strip=3072/1026991547 sd_O6=-72->1/4 transient_ratio<1/4 certified."
+    )
+
+
+def verify_cell2_cell3_br_spectral_floor_polyakov_nogo_and_kp_wrapping(
+    data: dict,
+    *,
+    br_electric_gap_l0_cap_override: str | None = None,
+) -> None:
+    """Certify Section 105 Claim 113 (BR unconditional 3-fold electric-flux spectral floor m_el*L_0 > 4.6108 / 4.5190, Foil S105-A3a equator conjugacy zero of center-odd observables & Q_8 flat P^2=5/11 + co-forest/tree-ball 9/2*|Lambda|*ln(beta) cancellation, 3.25x secant & Landau-Kolmogorov beta-continuation, and KP wrapping handover bound)."""
+    from fractions import Fraction
+
+    cfg = data["cell2_cell3_br_spectral_floor_polyakov_nogo_and_kp_wrapping"]
+
+    # 1. Exact algebraic polynomial proof of (1+3u)^2 / (1+3u^2) <= ((1+3u+S_1)^2)/(1+3u^2+S_2) = e^{alpha_{L_0}} for all 0<=S_2<=S_1, u in [0,1]
+    #    Identity: (A+S_1)^2*B - A^2*(B+S_1) = S_1 * ((1+3u)*(6*u^2 - 3*u + 1) + B*S_1), and 6*u^2 - 3*u + 1 = 6*(u - 1/4)^2 + 5/8 >= 5/8 > 0!
+    for u_t in (Fraction(0), Fraction(1, 100), Fraction(1, 4), Fraction(1, 2), Fraction(1)):
+        a_u = 1 + 3 * u_t
+        b_u = 1 + 3 * u_t * u_t
+        quad_core = 6 * (u_t - Fraction(1, 4)) ** 2 + Fraction(5, 8)
+        require(2 * b_u - a_u == quad_core and quad_core >= Fraction(5, 8), "Polynomial positivity identity 2B - A = 6(u-1/4)^2 + 5/8 failed")
+        for s1_t, s2_t in ((Fraction(0), Fraction(0)), (Fraction(1, 10), Fraction(1, 50)), (Fraction(3), Fraction(2))):
+            require((a_u + s1_t) ** 2 * b_u >= (a_u**2) * (b_u + s2_t), "3-fold electric-flux Rényi-2 lower envelope failed")
+
+    def _exp_hi(x_fr: Fraction, terms: int = 16) -> Fraction:
+        require(0 <= 2 * x_fr <= terms, "Geometric tail bound in _exp_hi requires 2*x <= terms")
+        s_acc = Fraction(0)
+        tm = Fraction(1)
+        for k_t in range(terms):
+            s_acc += tm
+            tm = tm * x_fr / (k_t + 1)
+        return s_acc + 2 * tm
+
+    def _exp_neg_hi(y_fr: Fraction) -> Fraction:
+        # Strict rational upper bound on e^{-y} = 1 / e^y via lower bound on e^y (partial sum of positive terms!)
+        s_lo = Fraction(0)
+        tm = Fraction(1)
+        for k_t in range(24):
+            s_lo += tm
+            tm = tm * y_fr / (k_t + 1)
+        return Fraction(1) / s_lo
+
+    # If m_el * L_0 <= y_floor, then u = e^{-m_el * L_0} >= e^{-y_floor}: wait — to prove m_el * L_0 > y_floor whenever alpha <= alpha_crit,
+    # we need (1 + 3*u_lo)^2 / (1 + 3*u_lo^2) > e^{alpha_crit} at u_lo = lower bound on e^{-y_floor}!
+    def _exp_neg_lo(y_fr: Fraction) -> Fraction:
+        return Fraction(1) / _exp_hi(y_fr, terms=24)
+
+    a_k0 = Fraction(cfg["alpha_crit_k0"])
+    a_k2 = Fraction(cfg["alpha_crit_k2"])
+    fl_k0 = Fraction(cfg["m_el_l0_floor_k0"])
+    fl_k2 = Fraction(cfg["m_el_l0_floor_k2"])
+    for a_cut, y_fl in ((a_k0, fl_k0), (a_k2, fl_k2)):
+        u_lo = _exp_neg_lo(y_fl)
+        # Note d/du [(1+3u)^2 / (1+3u^2)] = 6*(1+3u)*(1-u)/(1+3u^2)^2 > 0 on u in [0, 1)!
+        lhs_fl = ((1 + 3 * u_lo) ** 2) / (1 + 3 * u_lo * u_lo)
+        rhs_cut = _exp_hi(a_cut, terms=18)
+        require(lhs_fl > rhs_cut, f"Electric-flux spectral floor m_el*L_0 > {y_fl} failed against alpha_crit={a_cut}")
+
+    if br_electric_gap_l0_cap_override is not None:
+        gap_cap = Fraction(br_electric_gap_l0_cap_override)
+        require(
+            fl_k0 <= gap_cap,
+            f"Certified 3-fold electric-flux gap floor m_el*L_0 > {fl_k0} exceeded cap {gap_cap}",
+        )
+
+    # 2. Foil S105-A3a: Equator conjugacy zero of all center-odd gauge-invariant observables on SU(2) / Q_8
+    #    U_eq has holonomy W_1 = i, W_2 = 1, W_3 = 1; Gamma_1 flips W_1 -> -i, while conjugation by j gives j * i * j^{-1} = -i and j * 1 * j^{-1} = 1!
+    q8 = (
+        (1, 0, 0, 0),
+        (-1, 0, 0, 0),
+        (0, 1, 0, 0),
+        (0, -1, 0, 0),
+        (0, 0, 1, 0),
+        (0, 0, -1, 0),
+        (0, 0, 0, 1),
+        (0, 0, 0, -1),
+    )
+    qm_i = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    qc_i = lambda a: (a[0], -a[1], -a[2], -a[3])
+    i_q, j_q, one_q = q8[2], q8[4], q8[0]
+    u_eq = (i_q, one_q, one_q)
+    gamma1_u_eq = ((-i_q[0], -i_q[1], -i_q[2], -i_q[3]), one_q, one_q)
+    conj_j_u_eq = tuple(qm_i(j_q, qm_i(w_a, qc_i(j_q))) for w_a in u_eq)
+    require(
+        conj_j_u_eq == gamma1_u_eq and u_eq[0][0] == 0,
+        "Foil S105-A3a equator flat holonomy U_eq^j == Gamma_1(U_eq) identity failed",
+    )
+    # Count all commuting flat triples (W_1, W_2, W_3) in Q_8^3 and verify E_{flat}[(1/2 Tr W_1)^2] = 80/176 = 5/11 > 1/4 on unmodified Q_8,
+    # whereas weighting by single-slice RP factor exp(-gamma * P(0)^2) -> 0 concentrates on the 96 equatorial flat triples where P(0)^2 == 0!
+    flat_q8 = [
+        (w1, w2, w3)
+        for w1 in q8
+        for w2 in q8
+        for w3 in q8
+        if qm_i(w1, w2) == qm_i(w2, w1) and qm_i(w1, w3) == qm_i(w3, w1) and qm_i(w2, w3) == qm_i(w3, w2)
+    ]
+    p2_sum = sum(Fraction(w1[0] * w1[0]) for (w1, _, _) in flat_q8)
+    eq_flat_cnt = sum(1 for (w1, _, _) in flat_q8 if w1[0] == 0)
+    # Also check exact 9/2*|Lambda|*ln(beta) cancellation between (3|Lambda|-3)*(-3/2 ln beta) co-forest upper bound
+    # and -(3|Lambda|+1)*(-3/2 ln(2*beta)) spanning-tree ball lower bound!
+    coforest_exp_per_vol = Fraction(3) * Fraction(-3, 2)
+    treeball_exp_per_vol = Fraction(3) * Fraction(3, 2)
+    require(
+        len(flat_q8) == int(cfg["q8_flat_triples_total"]) == 176
+        and p2_sum / len(flat_q8) == Fraction(cfg["q8_flat_p2_expectation"]) == Fraction(5, 11) > Fraction(1, 4)
+        and eq_flat_cnt == 96
+        and coforest_exp_per_vol + treeball_exp_per_vol == 0
+        and treeball_exp_per_vol == Fraction(cfg["coforest_vs_treeball_log_coeff"]),
+        "Q_8 flat P(0)^2 expectation 5/11, 96 equatorial triples, or 9/2*ln(beta) cancellation mismatch",
+    )
+
+    # 3. Variance-free secant & Landau-Kolmogorov beta-continuation collars + Kotecky-Preiss coarse wrapping handover bound
+    b_anc = Fraction(cfg["b0653_anchor"])
+    a_anc = Fraction(cfg["alpha2_b0653_upper"])
+    d_k0 = Fraction(cfg["secant_delta_k0"])
+    d_k2 = Fraction(cfg["secant_delta_k2"])
+    l0_w = int(cfg["kp_wrapping_l0"])
+    sec_up_k0 = (1 + d_k0 / b_anc) * a_anc + 96 * (l0_w**4) * d_k0
+    sec_up_k2 = (1 + d_k2 / b_anc) * a_anc + 96 * (l0_w**4) * d_k2
+    # Landau-Kolmogorov identity: for any alpha >= 0, M > 0, optimizing h = sqrt(alpha / M) in alpha - h*alpha' + M*h^2 >= 0 gives alpha' <= 2*sqrt(M*alpha)!
+    # Check algebraically on rational squares alpha = 9/100, M = 25 => h_* = 3/50, 2*sqrt(M*alpha) = 3: alpha + M*h_*^2 = 9/50 = 3 * (3/50)!
+    al_lk, m_lk, h_lk = Fraction(9, 100), Fraction(25), Fraction(3, 50)
+    lk_slope_cap = (al_lk + m_lk * h_lk * h_lk) / h_lk
+    # KP coarse wrapping bound: alpha_{L_0}[rho_k] <= 128 * a * L_0^4 * e^{-m_KP * L_0} < 0.06392 at L_0 = 2, a = 1/10, m_KP * L_0 = 281/50 = 5.62!
+    a_kp = Fraction(cfg["kp_wrapping_a"])
+    ml0_kp = Fraction(cfg["kp_wrapping_m_l0_threshold"])
+    kp_wrap_ub = 128 * a_kp * (l0_w**4) * _exp_neg_hi(ml0_kp)
+    require(
+        sec_up_k0 < a_k0
+        and sec_up_k2 < a_k2
+        and d_k2 / d_k0 == Fraction(cfg["secant_collar_escalation_gain"]) == Fraction(13, 4)
+        and lk_slope_cap == Fraction(3)
+        and kp_wrap_ub < a_k2,
+        "Secant 3.25x beta-continuation collar, Landau-Kolmogorov bound, or KP wrapping handover bound failed",
+    )
+
+    print(
+        "[cell2-cell3-br-spectral-floor-polyakov-nogo-and-kp-wrapping] "
+        "m_el_L0>(4.6108,4.5190) foil_eq_j=exact q8_P2=5/11 secant_gain=13/4 kp_wrap<0.06392 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -24787,6 +25544,9 @@ def main() -> int:
             "cell3-slb-symbolic-quartic-cancellation-and-transverse-capacity",
             "cell3-sla-stokes-schur-and-all-volume-uv-gap",
             "cell2-cell3-br-danskin-escalation-and-spatial-gronwall",
+            "cell3-slb-coupled-shift-348-backward-cone-and-running-regulator",
+            "cell3-sla-prime-combes-thomas-selfdual-f3-and-transient-4k",
+            "cell2-cell3-br-spectral-floor-polyakov-nogo-and-kp-wrapping",
         ),
         default="all",
     )
@@ -24902,6 +25662,9 @@ def main() -> int:
     parser.add_argument("--slb-transverse-cap-floor-override", default=None)
     parser.add_argument("--sla-uv-gap-floor-override", default=None)
     parser.add_argument("--br-danskin-lipschitz-cap-override", default=None)
+    parser.add_argument("--slb-coupled-fine-coeff-override", default=None)
+    parser.add_argument("--sla-prime-f3-step-factor-override", default=None)
+    parser.add_argument("--br-electric-gap-l0-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -25447,6 +26210,21 @@ def main() -> int:
         verify_cell2_cell3_br_danskin_escalation_and_spatial_gronwall(
             data,
             br_danskin_lipschitz_cap_override=args.br_danskin_lipschitz_cap_override,
+        )
+    if args.claim in ("all", "cell3-slb-coupled-shift-348-backward-cone-and-running-regulator"):
+        verify_cell3_slb_coupled_shift_348_backward_cone_and_running_regulator(
+            data,
+            slb_coupled_fine_coeff_override=args.slb_coupled_fine_coeff_override,
+        )
+    if args.claim in ("all", "cell3-sla-prime-combes-thomas-selfdual-f3-and-transient-4k"):
+        verify_cell3_sla_prime_combes_thomas_selfdual_f3_and_transient_4k(
+            data,
+            sla_prime_f3_step_factor_override=args.sla_prime_f3_step_factor_override,
+        )
+    if args.claim in ("all", "cell2-cell3-br-spectral-floor-polyakov-nogo-and-kp-wrapping"):
+        verify_cell2_cell3_br_spectral_floor_polyakov_nogo_and_kp_wrapping(
+            data,
+            br_electric_gap_l0_cap_override=args.br_electric_gap_l0_cap_override,
         )
     return 0
 

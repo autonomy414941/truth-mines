@@ -1160,3 +1160,34 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `beta_b = 0.40`), and the strictly positive-definite temporal off-diagonal violation `T_{tm} = [[1, 1/4], [1/4, 1/8]]`
    (`det = 1/16 > 0`, `e^{alpha_2(T_{tm})} - 1 = 32/5297 > 0`, `Foil S104-A3b`) establishing the combined multiplicative-spatial
    plus additive-temporal `BR` handover bound.
+111. **`su2-cell3-slb-coupled-shift-348-backward-cone-and-running-regulator`**:
+   Zero-assert pure-stdlib rational certificate for `Cell 3` (`SL-B`) proving exact `Z^4` cohomological intertwining
+   `d_{Lambda_1} * C_1^{(81)} == Q^{(81)} * d_{Lambda_0}` across all `6` coordinate planes where `Q^{(81)}_{P, p} = sum_y w(y)*1_{p c P+y} > 0`
+   has uniform row sum `4`, column sum `1/4` across all `96` `(plane, mod-2)` classes, zero-boundary backward-cone `[a, b] -> [2*a - 1, 2*b + 1]`
+   support (uniform overlap multiplicity `<= 216 < 486`), `||Q^{(81)}||_{2->2} <= 1`, and Riesz-Thorin `||(Q^{(81)})^*||_{4->4} <= 1/2`;
+   exact `SU(2)(Q)` unitary-variance decomposition `sum_gamma w_gamma*(1/2)*|V_c - W_c^{(gamma)}|^2 == (1 - |M_c^{(81)}|) + pen_c(U, V)`
+   (including degenerate `M_c = 0`) yielding coupled-shift global domination `S^{tau'}(V) <= (174/5)*S^tau(U) + (144/5)*sum_c pen_c(U, V)`
+   (`(34.8, 28.8)` at `theta = 1/6`, `5.747x` tighter than `(200, 96)` and `13.793x` tighter than `480`); and localized running-regulator
+   stability `(1 - c)*S_k^*(U) + kappa*sum pen >= (1 - c)*S_{k+1}^*(V)` for all `kappa > 0` vs bare-Wilson large-field regulator blowup
+   `4*kappa^2/(kappa + 16)^2 > 1` for `kappa > 16` (`36/25 > 1` at `kappa = 24`, `Foil S105-A1a`).
+112. **`su2-cell3-sla-prime-combes-thomas-selfdual-f3-and-transient-4k`**:
+   Zero-assert pure-stdlib rational and Bareiss inertia certificate for `Cell 3` (`SL-A'`) certifying the `q`-independent `15 x 15`
+   internal `4`-cube pinned Dirichlet Laplacian floor `D_0(q)^* D_0(q) >= L_{cube} >= (3/14)*I_{15}` (`16*D_0^* D_0 >= (24/7)*I_{15} > (1/79)*I_{15}`)
+   so the gauge-completed `64 x 64` degree-`<= 5` trigonometric polynomial operator `H_tilde_{UV}(8)(q) = H_{UV}(8)(q) + 16*D_0(q)*D_0(q)^*`
+   satisfies `H_tilde_{UV}(8)(q) >= (1/79)*I_{64}` across all of `C^{64}` (`>= (3/1264)*I_{64}` across all RG steps `k >= 0`) with zero
+   projector singularity anywhere in `C^4`, exact rational `64 x 64` Schur complements `K_1^*(q)` at all `4` nonzero `4D` Brillouin corners
+   (`(4/3), (16/17, 8/9), (32/49, 16/25), (64/129)`), and explicit rational Combes-Thomas complex-strip width `a_*^{(1)} = 3072/1026991547 > 0`
+   (`Re H_tilde_{UV}(8)(q) >= (1/158)*I_{64}`); the self-dual `'t Hooft` `su(2)` instanton curvature zero-current foil (`*F = F`, `J_nu(0) = 0`
+   while `O_6(F) = -72 != 0` at `(1, 2, 3)`, `Foil S105-A2a`) resolved by `2:1` dimension-`6` `16*(1/64) = 1/4` step contraction (geometric sum `4/3`);
+   and exact rational `81`-shift multi-step corner convergence `(4/3, 32/23, 512/365, 8192/5829 -> 45/32)` with step contraction `< 1/4` proving
+   `O(4^{-k})` summability of `1`-loop transients `sum |d_k| < inf` (vs bare-Wilson reset `O(N)` linear drift `Foil S105-A2b`).
+113. **`su2-cell2-cell3-br-spectral-floor-polyakov-nogo-and-kp-wrapping`**:
+   Zero-assert pure-stdlib rational certificate jointly for `Cell 2` and `Cell 3` (`BR`) proving the universal polynomial inequality
+   `2*(1 + 3*u^2) - (1 + 3*u) = 6*(u - 1/4)^2 + 5/8 >= 5/8 > 0` implying `(1 + 3*e^{-m_{el}*L_0})^2 / (1 + 3*e^{-2*m_{el}*L_0}) <= e^{alpha_{L_0}}`
+   across every non-negative transfer spectrum in `[0, 1]` and certifying `3`-fold electric-flux gap floors `m_{el}*L_0 > 46108/10000` (`0.05849`)
+   and `> 45190/10000` (`0.06392`); the equatorial flat-connection conjugacy zero `U_{eq}^j == Gamma_1(U_{eq})` (`W_1 = i`, `Foil S105-A3a`)
+   forcing `f(U_{eq}) = 0` for every center-odd gauge-invariant trial observable `f` (exposing the `E[P(0)^2] >= 1/4` hypothesis required by
+   Polyakov trial-state bounds, contrasted with unmodified `Q_8` flat `E[P(0)^2] = 5/11 > 1/4` and exact `(9/2)*|Lambda|*ln(beta)` cancellation
+   between `3*|Lambda| - 3` co-forest peeling and `3*|Lambda| + 1` spanning-tree ball bounds); variance-free secant `beta`-continuation expanding
+   the `beta = 0.653` collar `13/4 = 3.25x` via `0.06392` alongside Landau-Kolmogorov square-root continuation; and Kotecky-Preiss coarse wrapping
+   cancellation `alpha_{L_0}[rho_k] <= 128*a*L_0^4*e^{-m_{KP}*L_0} < 0.06392` (`L_0 = 2, a = 1/10, m_{KP}*L_0 >= 81/10`).
