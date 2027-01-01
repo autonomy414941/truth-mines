@@ -204,8 +204,9 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
     have hr0:0<r:=ha.trans_le hr.1
     have hSphere:sphereIntegral f r≤surfaceMass*(M/(k*r))^2:=by
       unfold sphereIntegral
-      have hcont:Continuous (fun w:UnitSphere 2=>f (r • (w:Plane))) :=
-        hf.comp (continuous_const.smul continuous_subtype_val)
+      have hsc:Continuous (fun w:UnitSphere 2=>r • (w:Plane)):=
+        (continuous_const : Continuous (fun _:UnitSphere 2=>r)).smul continuous_subtype_val
+      have hcont:Continuous (fun w:UnitSphere 2=>f (r • (w:Plane))) :=hf.comp hsc
       calc
         _≤∫ _w:UnitSphere 2,(M/(k*r))^2 ∂surfaceMeasure 2:=by
           apply integral_mono (hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
@@ -219,7 +220,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
         _=_:=by rw [integral_const,surfaceMass,smul_eq_mul]
     calc
       _≤r*(surfaceMass*(M/(k*r))^2):=mul_le_mul_of_nonneg_left hSphere hr0.le
-      _=_:=by field_simp [hr0.ne',hk.ne'];ring
+      _=_:=by field_simp [hr0.ne',hk.ne']
   have hInv:ContinuousOn (fun r:ℝ=>(surfaceMass*M^2/k^2)*r⁻¹) (Icc a R):=
     continuousOn_const.mul (continuousOn_inv₀.mono (fun r hr=>by
       have h:=ha.trans_le hr.1
