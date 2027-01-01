@@ -155,6 +155,7 @@ theorem logCorner_interior_smallBall_energy {R:ℝ}(hR:0<R):
     apply subset_tsupport
     intro h
     apply hz
+    change ψ z=0 at h
     simp [g,h]
   have hgi:Integrable g volume:=hg.integrable_of_hasCompactSupport hgcomp
   have htrans (k:Plane→ℝ):(∫ p:OrbitPlane,k (microscopicEuclidean p))=∫ z:Plane,k z:=
@@ -175,6 +176,7 @@ theorem logCorner_interior_smallBall_energy {R:ℝ}(hR:0<R):
       change conformalDot 1 a a p=‖fderiv ℝ f (microscopicEuclidean p)‖^2 at hdot
       unfold g E φ
       rw [euclideanPlane_micro,hdot]
+      simp only [Function.comp_apply]
       ring
   have hright:(fun p=>conformalDot 1 φ φ p)=fun p=>‖fderiv ℝ ψ (microscopicEuclidean p)‖^2:=by
     funext p
