@@ -38,8 +38,8 @@ private theorem abs_le_one_add_fourth (x:ℝ):|x|≤1+|x|^4:=by
   · have h1:1≤|x|:=le_of_not_ge h
     have h3:1≤|x|^3:=one_le_pow₀ h1
     calc
-      _=|x|*1:=by ring
-      _≤|x|*|x|^3:=mul_le_mul_of_nonneg_left h3 (abs_nonneg _)
+      _ = |x| * 1 := by ring
+      _ ≤ |x| * |x|^3 :=mul_le_mul_of_nonneg_left h3 (abs_nonneg _)
       _≤1+|x|^4:=by ring_nf;linarith
 
 /-- The literal Q, multiplied by the square of the angular distance
@@ -78,7 +78,7 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
   have hrD:2*r≤D/8:=by dsimp [r];linarith
   have hdom(z:E₂)(hz:z∈ball (0:E₂) 2):blowupAffine x r z∈U:=by
     have h:=blowupAffine_mem_ball (z₀:=x) hr' hz
-    have hz':blowupAffine x r z∈ball x (D/8):=(ball_subset_ball (by linarith)).apply h
+    have hz':blowupAffine x r z∈ball x (D/8):=ball_subset_ball (by linarith) h
     exact (hgeom _ hz').2.1
   have hgeom'(z:E₂)(hz:z∈closedBall (0:E₂) 1):
       blowupAffine x r z∈ball x (D/8):=by
@@ -93,7 +93,7 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
       funext z
       exact logCornerw_eq S T left north r0 _
     rw [E0]
-    exact ((logCornerSigma_reflected_smooth S left north hr).comp euclideanPlane.contDiff).contDiffOn.add hp
+    exact ((logCornerSigma_smooth_reflected S left north hr).comp euclideanPlane.contDiff).contDiffOn.add hp
   let p':=blowupScalar p x r 1 0
   let w':=blowupScalar w x r 1 (Real.log r)
   let V':=halfPlaneForce V x r
@@ -135,7 +135,8 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
       (fun u hu=>planar_fderiv_norm_le_of_components hE (hPcomponent u hu))
       (mem_closedBall_self (by norm_num)) (ball_subset_closedBall hz)
     rw [sub_zero,Real.norm_eq_abs] at Hv
-    exact Hv.trans (mul_le_mul_of_nonneg_left (by simpa [mem_ball,dist_eq_norm] using (mem_ball.mp hz).le) (by positivity))
+    have hh:‖z‖≤1:=by simpa [dist_eq_norm] using (mem_ball.mp hz).le
+    exact Hv.trans (by simpa using mul_le_mul_of_nonneg_left hh (show 0≤2*E by positivity))
   obtain ⟨_,hVI,hVN⟩:=H S T t ((le_max_left _ _).trans ht) hS hrx hb hM
   have hVA:ball x (r*1)⊆A:=by
     intro z hz
@@ -212,8 +213,11 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
   have hQmajor:IntegrableOn (fun z=>2*(1+|V' z|^(4:ℕ))) (ball 0 1):=(h1.add hVI').const_mul 2
   have hQbound:=setIntegral_mono_on hQI' hQmajor measurableSet_ball
     (fun z _=>by rw [hQeq];linarith [abs_le_one_add_fourth (V' z),le_abs_self (V' z)])
-  rw [integral_const_mul,integral_add h1 hVI',setIntegral_const,smul_eq_mul,
-    plane_ball_real_volume _ (by norm_num : (0:ℝ)≤1)] at hQbound
+  have hRHS:(∫z in ball (0:E₂) 1,2*(1+|V' z|^(4:ℕ)))=2*(Real.pi+(∫z in ball 0 1,|V' z|^(4:ℕ))):=by
+    rw [integral_const_mul,integral_add h1 hVI',setIntegral_const,smul_eq_mul,
+      plane_ball_real_volume _ (by norm_num : (0:ℝ)≤1)]
+    ring
+  rw [hRHS] at hQbound
   have hQM:(∫z in ball (0:E₂) 1,Q' z)≤2*(Real.pi+N):=by linarith
   have hQscale:Q' 0=r^2*logCornerQ S left north r0 (t,θ):=by
     rw [hQeq]
