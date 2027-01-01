@@ -55,10 +55,9 @@ theorem nativeCornerMatchedEdge_uniform_trace {Λ r0 δ B d Mmax:ℝ}
   let g:=fun z=>currentNorm (fun i=>orbD i f) (p z)^2
   let Traw:=fun z=>logCornerTwistSource S T left north r0 (p z)
   let K:=ball (0:E₂) (2*R)∩{z|0<z 1}
-  have hRA:R≤s-b:=by
-    change s∈Icc (5*R/4) (7*R/4) at hs
-    change b≤R/4 at hbR
-    linarith [hs.1]
+  change s∈Icc (5*R/4) (7*R/4) at hs
+  change b≤R/4 at hbR
+  have hRA:R≤s-b:=by linarith [hs.1]
   have hBR:s+b≤2*R:=by linarith [hs.2]
   have hAB:s-b<s+b:=by linarith
   have hsub:U⊆K:=fun _ hz=>⟨ball_subset_ball hBR hz.1.1,hz.2⟩

@@ -139,7 +139,6 @@ theorem nativeCornerMatchedEdge_selected_annular_density {Λ r0 δ B d Mmax:ℝ}
     have hval:nativeCornerInteriorDensity S T left north r0 t c 0=u p:=by
       unfold nativeCornerInteriorDensity
       rw [Function.comp_apply,hp]
-      rfl
     have hder:=nativeCornerInteriorDensity_currentNorm_eq S T left north r0 t c (0:E₂)
     rw [hp] at hder
     change currentNorm (fun i=>orbD i u) p=‖fderiv ℝ (nativeCornerInteriorDensity S T left north r0 t c) 0‖ at hder
