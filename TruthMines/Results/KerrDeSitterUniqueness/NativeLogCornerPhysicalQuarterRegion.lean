@@ -81,8 +81,8 @@ theorem logCornerPhysicalMap_signed_offsets (S:Space)(left north:Bool)(r0:ℝ)(z
   rw [(logCornerPhysicalMap_coords S left north r0 z).1,
     (logCornerPhysicalMap_coords S left north r0 z).2]
   constructor
-  · cases left <;> simp [logCornerSign,logCornerSide] <;> ring
-  · cases north <;> simp [logCornerSign,logCornerSide] <;> ring
+  · cases left <;> simp [logCornerSign,logCornerSide]
+  · cases north <;> simp [logCornerSign,logCornerSide]
 
 /-- The exact physical image, including the two edges and the
 outer radius but excluding the corner point itself. -/
@@ -100,7 +100,7 @@ theorem logCornerPhysicalMap_tail_image_eq (S:Space)(left north:Bool){r0:ℝ}(hr
       (logCornerSignedPhysicalX S left (logCornerPhysicalMap S left north r0 z))^2+
         (logCornerSignedPhysicalY north (logCornerPhysicalMap S left north r0 z))^2≤
           (r0*Real.exp (-T₀))^2
-    rw [H.1,H.2,←logCornerRadius_sq]
+    rw [H.1,H.2,logCornerRadius_sq]
     have hp:0<logCornerRadius r0 (euclideanPlane z):=logCornerRadius_pos hr _
     have hθ:z 1∈Icc (0:ℝ) (Real.pi/2):=hz.2
     have hcos:0≤Real.cos (z 1):=Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1,Real.pi_pos],hθ.2⟩
@@ -162,10 +162,12 @@ theorem logCornerPhysicalMap_tail_image_eq (S:Space)(left north:Bool){r0:ℝ}(hr
     refine ⟨z,hzD,?_⟩
     ext i
     fin_cases i
-    · rw [(logCornerPhysicalMap_coords S left north r0 z).1,hCX]
+    · change logCornerPhysicalMap S left north r0 z 0=x 0
+      rw [(logCornerPhysicalMap_coords S left north r0 z).1,hCX]
       dsimp [X,logCornerSignedPhysicalX]
       cases left <;> simp [logCornerSign,logCornerSide] <;> ring
-    · rw [(logCornerPhysicalMap_coords S left north r0 z).2,hCY]
+    · change logCornerPhysicalMap S left north r0 z 1=x 1
+      rw [(logCornerPhysicalMap_coords S left north r0 z).2,hCY]
       dsimp [Y,logCornerSignedPhysicalY]
       cases north <;> simp [logCornerSign,logCornerSide] <;> ring
 
