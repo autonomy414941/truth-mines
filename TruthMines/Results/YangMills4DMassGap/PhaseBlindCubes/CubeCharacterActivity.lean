@@ -48,7 +48,7 @@ private theorem spinCharacter_at_identity (m : ℕ) :
   push_cast
   rfl
 
-theorem cubeCharacterTerm_nonneg {β : ℝ} (hβ : 0 ≤ β) (m : ℕ) :
+theorem cubeCharacterTerm_nonneg {β : ℝ} (_hβ : 0 ≤ β) (m : ℕ) :
     0 ≤ cubeCharacterTerm β m := by
   unfold cubeCharacterTerm
   positivity

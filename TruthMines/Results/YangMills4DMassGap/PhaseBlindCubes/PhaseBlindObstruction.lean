@@ -41,7 +41,8 @@ theorem PhaseBlindZeroFree.real (G : SimpleGraph P) {r : P → ℝ}
   intro Λ w hw hz
   have hC := h Λ (fun x => (w x : ℂ)) (by simpa [Complex.norm_real] using hw)
   apply hC
-  rw [← map_polymerPartition Complex.ofRealHom Λ w, hz]
+  change polymerPartition G Λ (fun x => Complex.ofRealHom (w x)) = 0
+  rw [← map_polymerPartition (G := G) Complex.ofRealHom Λ w, hz]
   simp
 
 theorem phaseBlindZeroFree_of_dobrushin (G : SimpleGraph P) {w : P → ℂ}
@@ -68,6 +69,7 @@ theorem realPhaseBlindZeroFree_of_koteckyPreiss (G : SimpleGraph P) {w : P → �
 def negPartition (G : SimpleGraph P) (r : P → ℝ) (Λ : Finset P) : ℝ :=
   polymerPartition G Λ (fun x => -r x)
 
+open Classical in
 private theorem negPartition_insert (G : SimpleGraph P) (r : P → ℝ)
     {Λ : Finset P} {x : P} (hx : x ∉ Λ) :
     negPartition G r (insert x Λ) =
@@ -110,7 +112,7 @@ private theorem negPartition_antitone (G : SimpleGraph P) (r : P → ℝ)
   | _ B ih =>
     by_cases he : A = B
     · rw [he]
-    have hlt : A ⊂ B := ssubset_iff_subset_ne.mpr ⟨hAB,he⟩
+    have hlt : A ⊂ B := Finset.ssubset_iff_subset_ne.mpr ⟨hAB,he⟩
     obtain ⟨x,hx,hxn⟩ := exists_of_ssubset hlt
     have hA : A ⊆ B.erase x := fun y hy =>
       mem_erase.mpr ⟨fun h => hxn (h ▸ hy),hAB hy⟩
@@ -168,11 +170,11 @@ theorem negPartition_pos_of_graph_le {G H : SimpleGraph P} (hGH : G ≤ H)
       obtain ⟨x,hx⟩ := nonempty_iff_ne_empty.mpr hΛ
       have hUpos := (ih (Λ.erase x) (erase_ssubset hx)).1
       have hΛpos : 0 < negPartition G r Λ :=
-        pos_of_mul_pos_left ((mul_pos hUpos (hp Λ)).trans_le (hstep x hx)) (hp _).le
+        pos_of_mul_pos_right ((mul_pos hUpos (hp Λ)).trans_le (hstep x hx)) (hp _).le
       refine ⟨hΛpos,fun A hA => ?_⟩
       by_cases he : A = Λ
       · rw [he,mul_comm]
-      obtain ⟨y,hy,hyn⟩ := exists_of_ssubset (ssubset_iff_subset_ne.mpr ⟨hA,he⟩)
+      obtain ⟨y,hy,hyn⟩ := exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨hA,he⟩)
       let U := Λ.erase y
       have hAU : A ⊆ U := fun z hz => mem_erase.mpr ⟨fun h => hyn (h ▸ hz),hA hz⟩
       have hsmall := (ih U (erase_ssubset hy)).2 A hAU
