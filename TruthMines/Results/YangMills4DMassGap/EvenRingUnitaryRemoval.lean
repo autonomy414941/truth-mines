@@ -98,7 +98,6 @@ theorem exists_neutral_site_word (A:Mat I) (hA:A.PosSemidef)
 omit [Fintype Y] [Nonempty Y] in
 /-- The cyclic shift across a constant site factor is an actual trace
 identity, including singular matrices. -/
-omit [Fintype Y] [Nonempty Y] in
 theorem trace_slide_constant (A:Mat I) (G:Y→Mat I) (l:List Y) :
     ((l.map fun y=>A*G y).prod).trace=((l.map fun y=>G y*A).prod).trace := by
   have slide (k:List Y) : (k.map fun y=>A*G y).prod*A=A*(k.map fun y=>G y*A).prod := by

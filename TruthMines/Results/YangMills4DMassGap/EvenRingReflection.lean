@@ -158,7 +158,6 @@ omit [DecidableEq X] in
 /-- One exact reflection cut. Unitaries commute with the local positive
 factor but not necessarily with the link factors or with each other.
 The two reflected traces dominate the square of the absolute original trace. -/
-omit [DecidableEq X] in
 theorem reflection_cut_sq (A:Mat I) (hA:A.PosSemidef)
     (U:X→Matrix.unitaryGroup I ℂ) (G:Y→Mat I)
     (x0:X) (hx0: (U x0:Mat I)=1) (sx:X→X) (sy:Y→Y)
