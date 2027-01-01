@@ -190,7 +190,7 @@ theorem tracelessSecond_eq_of_weak {U:Set Plane}(hU:IsOpen U){v f:Plane→ℝ}
     simpa only [mul_comm] using sub_eq_zero.mpr H
   have he:(fun z=>tracelessSecond v z-f z)=ᵐ[volume.restrict U] fun _=>0:=
     (ae_restrict_iff' hU.measurableSet).2 hz
-  have E:=eqOn_open_of_ae_eq he hU hdiff continuousOn_const
+  have E:=Measure.eqOn_open_of_ae_eq he hU hdiff continuousOn_const
   exact fun z hz=>sub_eq_zero.mp (E hz)
 
 /-- The usual compact-uniform value convergence supplies the actual
