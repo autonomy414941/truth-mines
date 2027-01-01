@@ -117,11 +117,11 @@ theorem physicalTransfer_inner_hasDerivAt {b : ℝ} (hb : 0<b) (x y : H) :
   have hc' : HasDerivAt (fun z : ℂ => ⟪x,energyTransferComplex z y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ (b:ℂ) := hc
   have hd : HasDerivAt (fun t : ℝ => (t:ℂ)) (1:ℂ) b := by
-    simpa using (Complex.ofRealCLM.hasDerivAt (x:=b))
+    simpa only [Complex.ofRealCLM_apply,Complex.ofReal_one] using (Complex.ofRealCLM.hasDerivAt (x:=b))
   have hr := (hc'.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt b hd
   have hreal : HasDerivAt (fun t : ℝ => ⟪x,energyTransferComplex (t:ℂ) y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ b := by
-    simpa only [Function.comp_apply,ContinuousLinearMap.restrictScalars_apply,
+    simpa only [Function.comp_apply,ContinuousLinearMap.coe_restrictScalars',
       ContinuousLinearMap.toSpanSingleton_apply,one_smul] using hr
   apply hreal.congr_of_eventuallyEq
   filter_upwards [Ioi_mem_nhds hb] with t ht
