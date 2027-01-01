@@ -26,7 +26,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
 
 noncomputable section
 
-open MeasureTheory Set Filter Topology
+open _root_.MeasureTheory Set Filter Topology
 
 private def diffMoment (n k : ℕ) (x : ℝ) : ℝ :=
   angularMoment n k x - angularMoment n (k+1) x

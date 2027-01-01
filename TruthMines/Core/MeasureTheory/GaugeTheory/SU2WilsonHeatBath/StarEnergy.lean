@@ -94,12 +94,18 @@ theorem starAdjointMean_eq_moment (b r : ℝ) (V : SUN 2) :
 theorem starEnergy_eq_adjointMean (b r : ℝ) (V : SUN 2) :
     starEnergy b r = (b/4)*r^2*(1-starAdjointMean b r V) := by
   rw [starAdjointMean_eq_moment,starEnergy,adjacentRatio]
-  have hM := angularMoment_zero_pos 1 (b*r)
-  have h1 := angularMoment_first_recurrence 1 (b*r)
-  have h2 := angularMoment_sq_add_succ 1 (b*r)
+  generalize hx : b*r=x
+  have hM := angularMoment_zero_pos 1 x
+  have h1 := angularMoment_first_recurrence 1 x
+  have h2 := angularMoment_sq_add_succ 1 x
   norm_num at h1 h2
+  have h3 : 3*r*angularMoment 1 1 x = b*r^2*(angularMoment 1 0 x-angularMoment 1 2 x) := by
+    calc
+      _ = r*(3*angularMoment 1 1 x) := by ring
+      _ = r*(x*angularMoment 2 0 x) := by rw [h1]
+      _ = _ := by rw [← hx,show angularMoment 2 0 x=angularMoment 1 0 x-angularMoment 1 2 x by linarith]; ring
   field_simp [hM.ne']
-  linear_combination r*h1 + b*r^2*h2
+  linear_combination 4*h3
 
 /-- Exact derivative of the regular star-energy profile has the global
 nonnegative bound and the strict upper bound one on its physical domain. -/
@@ -115,6 +121,7 @@ theorem deriv_starEnergy_bounds {b r : ℝ} (hb : 0≤b) (hr : 0≤r) :
       deriv (fun t=>t*adjacentRatio 1 t) (b*r) := by
     unfold starEnergy
     rw [hp.deriv,hq.deriv]
+    simp only [Function.comp_apply]
     ring
   rw [he]
   exact deriv_mul_adjacentRatio_bounds 0 (mul_nonneg hb hr)
@@ -131,6 +138,8 @@ theorem singleton_staple_mean_energy {L : Fin 4→ℕ} [∀ μ,NeZero (L μ)]
       su2StapleScale U e * halfTrace (g*((su2StapleDirection U e)⁻¹)⁻¹) := by
     rw [inv_inv,su2StapleDirection_spec U e,Matrix.mul_smul,Matrix.trace_smul,
       smul_eq_mul,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+    change su2StapleScale U e * (g*su2StapleDirection U e).1.trace.re/2 =
+      su2StapleScale U e * halfTrace (g*su2StapleDirection U e)
     unfold halfTrace
     ring
   simp_rw [h]

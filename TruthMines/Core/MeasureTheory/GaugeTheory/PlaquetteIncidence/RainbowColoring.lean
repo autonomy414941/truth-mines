@@ -78,7 +78,8 @@ private theorem rainbowOmega_sq_ne_one : rainbowOmega ^ 2 ≠ 1 := by
 private theorem rainbowOmega_sq_ne_omega : rainbowOmega ^ 2 ≠ rainbowOmega := by
   rw [rainbowOmega_sq]
   intro h
-  exact one_ne_zero (add_left_cancel (show rainbowOmega + 1 = rainbowOmega + 0 by simpa using h))
+  have he : rainbowOmega + 1 = rainbowOmega + 0 := by rw [add_zero]; exact h
+  exact one_ne_zero (add_left_cancel he)
 
 /-- The prescribed ordering 0, 1, ω, ω² of the four labelled directions. -/
 def rainbowDirection : Fin 4 → F4 :=
@@ -88,8 +89,8 @@ theorem rainbowDirection_injective : Function.Injective rainbowDirection := by
   intro i j h
   fin_cases i <;> fin_cases j <;>
     simp_all [rainbowDirection, rainbowOmega_ne_zero, rainbowOmega_ne_zero.symm,
-      rainbowOmega_ne_one, rainbowOmega_ne_one.symm, rainbowOmega_sq_ne_zero,
-      rainbowOmega_sq_ne_zero.symm, rainbowOmega_sq_ne_one, rainbowOmega_sq_ne_one.symm,
+      rainbowOmega_ne_one, rainbowOmega_ne_one.symm,
+      rainbowOmega_sq_ne_zero.symm, rainbowOmega_sq_ne_one.symm,
       rainbowOmega_sq_ne_omega, rainbowOmega_sq_ne_omega.symm, CharTwo.neg_eq]
 
 theorem rainbowDirection_bijective : Function.Bijective rainbowDirection :=
@@ -107,7 +108,7 @@ theorem parityBit_shift (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) (μ ν : Fin 4)
   by_cases h : ν = μ
   · subst ν
     unfold parityBit shiftSite
-    simp only [Function.update_self, if_pos rfl, map_add,map_one]
+    simp only [Function.update_self,ite_true,map_add,map_one]
   · simp [parityBit, shiftSite,h]
 
 /-- The explicit parity-affine rainbow colouring, in the actual field F4. -/
@@ -180,12 +181,14 @@ theorem rainbowColorAt_bijective (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) :
 private theorem fourColours_injective {a b δ : F4}
     (hab : a ≠ b) (hd : δ ≠ 0) (hcross : a + b ≠ δ) :
     Function.Injective (![a, b + δ, a + δ, b] : Fin 4 → F4) := by
-  have hac : a ≠ b + δ := fun h => hcross
-    ((CharTwo.add_eq_iff_eq_add).mpr (by simpa only [add_comm] using h))
+  have hac : a ≠ b + δ := by
+    intro h
+    apply hcross
+    rw [h,add_right_comm,CharTwo.add_self_eq_zero,zero_add]
   have hbd : b ≠ a + δ := by
     intro h
-    exact hcross (by rw [add_comm]; exact (CharTwo.add_eq_iff_eq_add).mpr
-      (by simpa only [add_comm] using h))
+    apply hcross
+    rw [h,CharTwo.add_cancel_left]
   have haa : a ≠ a + δ := by
     intro h
     exact hd (add_left_cancel (show a + δ = a + 0 by simpa using h.symm))

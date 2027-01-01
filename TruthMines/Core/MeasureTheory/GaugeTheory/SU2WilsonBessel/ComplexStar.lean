@@ -40,7 +40,6 @@ private theorem halfTrace_even_moment (m : ℕ) :
     ring
   rw [he,integral_cos_pow_two_mul_mul_sin_sq]
   field_simp [Real.pi_ne_zero, Nat.factorial_ne_zero]
-  ring
 
 private theorem halfTrace_odd_moment (m : ℕ) :
     (∫ u : SUN 2, (halfTrace u)^(2*m+1) ∂sunHaar 2) = 0 := by
@@ -49,7 +48,12 @@ private theorem halfTrace_odd_moment (m : ℕ) :
   have hcomp := intervalIntegral.integral_comp_sub_left f Real.pi (a:=0) (b:=Real.pi)
   rw [sub_self,sub_zero] at hcomp
   have hf (θ : ℝ) : f (Real.pi-θ) = -f θ := by
-    simp only [f,Real.sin_pi_sub,Real.cos_pi_sub,neg_pow,pow_add,pow_mul]
+    have hn : (-Real.cos θ)^(2*m)=(Real.cos θ)^(2*m) := by
+      simp only [pow_mul,neg_sq]
+    have ho : (-Real.cos θ)^(2*m+1)=-(Real.cos θ)^(2*m+1) := by
+      rw [pow_succ,hn,pow_succ]
+      ring
+    simp only [f,Real.sin_pi_sub,Real.cos_pi_sub,ho]
     ring
   simp_rw [hf,intervalIntegral.integral_neg] at hcomp
   have hz : (∫ θ in (0:ℝ)..Real.pi,f θ) = 0 := by linarith
@@ -94,15 +98,16 @@ theorem integral_complex_exp_halfTrace (z : ℂ) :
   have hs_odd : Summable (fun k : ℕ => B (2*k+1)) :=
     hbS.comp_injective (i:=fun k : ℕ=>2*k+1) (by intro i j h; dsimp at h; omega)
   have hB (k : ℕ) : B k = (z^k/(k.factorial:ℂ)) *
-      ((∫ u : SUN 2, (halfTrace u)^k ∂sunHaar 2):ℂ) := by
+      ((∫ u : SUN 2, (halfTrace u)^k ∂sunHaar 2 : ℝ):ℂ) := by
     change (∫ u : SUN 2,F k u ∂sunHaar 2)=_
     have hF' (u : SUN 2) : F k u =
-        (z^k/(k.factorial:ℂ))*((halfTrace u)^k:ℂ) := by
+        (z^k/(k.factorial:ℂ))*(((halfTrace u)^k:ℝ):ℂ) := by
       dsimp [F]
       push_cast
       rw [mul_pow]
       ring
-    simp_rw [hF',integral_const_mul,integral_complex_ofReal]
+    simp_rw [hF',integral_const_mul]
+    rw [integral_complex_ofReal]
   have heven (k : ℕ) : B (2*k) =
       (z^2/4)^k/((k.factorial:ℂ)*((k+1).factorial:ℂ)) := by
     rw [hB,halfTrace_even_moment]
