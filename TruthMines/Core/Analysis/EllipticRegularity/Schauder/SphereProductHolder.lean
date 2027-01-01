@@ -141,6 +141,12 @@ end SphereProductCutoff
 abbrev SphereProductHolder (χ : SphereProductCutoff i j k) (m : ℕ) (α : ℝ≥0) :=
   χ.holderSubmodule m α
 
+instance (χ : SphereProductCutoff i j k) : NormedAddCommGroup (SphereProductHolder χ m α) :=
+  Submodule.normedAddCommGroup (𝕜:=ℝ) (χ.holderSubmodule m α)
+
+instance (χ : SphereProductCutoff i j k) : NormedSpace ℝ (SphereProductHolder χ m α) :=
+  Submodule.normedSpace (𝕜:=ℝ) (R:=ℝ) (χ.holderSubmodule m α)
+
 instance (χ : SphereProductCutoff i j k) : CompleteSpace (SphereProductHolder χ m α) :=
   (χ.holderSubmodule_closed m α).completeSpace_coe
 
