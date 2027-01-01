@@ -21,6 +21,8 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
 open scoped Topology ContDiff Laplacian BigOperators
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.Frequency
+open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
@@ -48,7 +50,8 @@ theorem zeroLineL1Trace_thin_mass {r:ℝ}{u:E₂→ℝ}(hr:0<r)
   let B:=Icc (0:ℝ) d
   have hsub:cornerPackedRect a b 0 d⊆cornerPackedRect a b 0 r:=
     fun z hz=>⟨hz.1,hz.2.1,hz.2.2.trans (hd.2.le.trans hδr)⟩
-  have hI:=hi.abs.mono_set hsub
+  have hA:IntegrableOn (fun z=>|u z|) (cornerPackedRect a b 0 r):=hi.abs
+  have hI:=hA.mono_set hsub
   have hP:IntegrableOn G (A×ˢB):=by
     have J:IntegrableOn (fun z=>|u z|) (cornerPackedRect a b 0 (0+d)):=by simpa only [zero_add] using hI
     exact (cornerPackedRect_integrableOn _ a b 0 d).1 J
@@ -89,7 +92,7 @@ private theorem normal_partial (k:ℝ→ℝ)(hk:ContDiff ℝ ∞ k)(i:Fin 2)(z:E
 
 private theorem normal_comp_smooth (k:ℝ→ℝ)(hk:ContDiff ℝ ∞ k):
     ContDiff ℝ ∞ (fun z:E₂=>k (z 1)):=
-  hk.comp (EuclideanSpace.proj (1:Fin 2)).contDiff
+  hk.comp (EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).contDiff
 
 private theorem edgeTest_lap {ψ:E₂→ℝ}(hs:ContDiff ℝ ∞ ψ)(n:ℕ)(z:E₂):
     Δ (edgeTest n ψ) z=cornerEdgeCutoff n (z 1)*Δ ψ z+
@@ -97,7 +100,7 @@ private theorem edgeTest_lap {ψ:E₂→ℝ}(hs:ContDiff ℝ ∞ ψ)(n:ℕ)(z:E�
         deriv (deriv (cornerEdgeCutoff n)) (z 1)*ψ z:=by
   let k:=cornerEdgeCutoff n
   have hk:=cornerEdgeCutoff_smooth n
-  have hk':ContDiff ℝ ∞ (deriv k):=hk.deriv (by simp)
+  have hk':ContDiff ℝ ∞ (deriv k):=(contDiff_infty_iff_deriv.mp hk).2
   have h0:partialDeriv 0 (edgeTest n ψ)=fun w=>k (w 1)*partialDeriv 0 ψ w:=by
     funext w;rw [edgeTest_partial hs n 0 w];simp [k]
   have h1:partialDeriv 1 (edgeTest n ψ)=fun w=>k (w 1)*partialDeriv 1 ψ w+deriv k (w 1)*ψ w:=by
@@ -113,7 +116,6 @@ private theorem edgeTest_lap {ψ:E₂→ℝ}(hs:ContDiff ℝ ∞ ψ)(n:ℕ)(z:E�
     partialDeriv_mul (B.differentiable (by simp) z) (hs.differentiable (by simp) z)]
   rw [normal_partial k hk 0 z,normal_partial k hk 1 z,normal_partial (deriv k) hk' 1 z]
   dsimp [k]
-  simp only [show (0:Fin 2)≠1 by decide,ite_false,ite_true]
   ring
 
 private theorem transition_second_zero {x:ℝ}(hx:x∉Icc (0:ℝ) 1):
@@ -130,9 +132,11 @@ private theorem cutoff_second (n:ℕ)(d:ℝ):
   have e:deriv (cornerEdgeCutoff n)=fun x=>k*deriv Real.smoothTransition (k*x-1):=
     funext (cornerEdgeCutoff_deriv n)
   have h:HasDerivAt (fun x:ℝ=>k*x-1) k d:=by simpa using ((hasDerivAt_id d).const_mul k).sub_const (1:ℝ)
-  have hs:ContDiff ℝ ∞ (deriv Real.smoothTransition):=Real.smoothTransition.contDiff.deriv (by simp)
+  have hs:ContDiff ℝ ∞ (deriv Real.smoothTransition):=(contDiff_infty_iff_deriv.mp (Real.smoothTransition.contDiff:ContDiff ℝ ∞ Real.smoothTransition)).2
   have H:=(((hs.differentiable (by simp) (k*d-1)).hasDerivAt.comp d h).const_mul k).deriv
-  rw [e,H]
+  rw [e]
+  change deriv (fun y=>k*(deriv Real.smoothTransition∘fun x=>k*x-1) y) d=_
+  rw [H]
   change k*(deriv (deriv Real.smoothTransition) (k*d-1)*k)=_
   ring
 
@@ -143,7 +147,7 @@ private theorem cutoff_derivatives_bound:
       (2/cornerAngularScale n<d→deriv (cornerEdgeCutoff n) d=0∧
         deriv (deriv (cornerEdgeCutoff n)) d=0):=by
   obtain ⟨M,hM,H⟩:=exists_bound_deriv_smoothTransition
-  have hs:ContDiff ℝ ∞ (deriv Real.smoothTransition):=Real.smoothTransition.contDiff.deriv (by simp)
+  have hs:ContDiff ℝ ∞ (deriv Real.smoothTransition):=(contDiff_infty_iff_deriv.mp (Real.smoothTransition.contDiff:ContDiff ℝ ∞ Real.smoothTransition)).2
   obtain ⟨L,HL⟩:=
     (isCompact_Icc (a:=(0:ℝ)) (b:=1)).exists_bound_of_continuousOn (hs.continuous_deriv (by simp)).continuousOn
   let N:=M+|L|
@@ -193,7 +197,7 @@ private theorem zero_test_linear_bound {r:ℝ}{ψ:E₂→ℝ}
     (convex_Icc (0:ℝ) (z 1)).norm_image_sub_le_of_norm_deriv_le
       (fun d _=>(hD d).differentiableAt)
       (fun d _=>by rw [(hD d).deriv,Real.norm_eq_abs];exact HC _)
-      ⟨hz,le_rfl⟩ ⟨le_rfl,hz⟩
+      ⟨le_rfl,hz⟩ ⟨hz,le_rfl⟩
   have e:cornerProductChart 0 (z 0,z 1)=z:=by
     ext i
     fin_cases i
