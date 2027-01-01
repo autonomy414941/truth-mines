@@ -212,8 +212,8 @@ theorem staticEdgeGlobalCoefficient_C1_of_uniform_local
     rw [dist_zero_right,hMap];linarith
   refine ⟨?_,?_,?_,?_⟩
   · intro z hz
-    change -(r/32)<z 1∧z 1<r/32 at hz
-    have H:|z 1|<r/32:=abs_lt.mpr hz
+    change (-r)/32<z 1∧z 1<r/32 at hz
+    have H:|z 1|<r/32:=abs_lt.mpr ⟨by linarith [hz.1],hz.2⟩
     exact (hCAt (z 0) z (by change dist z (o (z 0))<r/8;rw [hDist];linarith)).contDiffWithinAt
   · intro z hz
     have J:z∈closedBall (o (z 0)) (r/32):=by change dist z (o (z 0))≤r/32;rw [hDist];exact hz
