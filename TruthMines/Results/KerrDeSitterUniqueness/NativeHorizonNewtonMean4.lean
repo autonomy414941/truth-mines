@@ -59,6 +59,7 @@ theorem sphereIntegral4_derivative {u:E₄→ℝ}(hu:ContDiff ℝ ∞ u){r:ℝ}(
     funext z
     rw [coordDiv_eq_sum_partial ((gradient4_smooth hu).differentiable (by simp) z),laplacian4_eq_sum hu]
     rfl
+  change (∫ x in ball (0:E₄) r,coordDiv (gradient4 u) x)=_ at hf
   rw [he] at hf
   unfold sphereFlux at hf
   have E:(∫ w:UnitSphere 4,∑ i:Fin 4,gradient4 u (r•(w:E₄)) i*(w:E₄) i ∂surfaceMeasure 4)=
@@ -140,7 +141,7 @@ theorem continuous_mul_greenKernel4_integrable {R:ℝ}(hR:0<R){f:E₄→ℝ}(hf:
     IntegrableOn (fun x=>f x*greenKernel4 R x) (ball 0 R):=by
   obtain ⟨M,hM⟩:=(isCompact_closedBall (0:E₄) R).exists_bound_of_continuousOn hf.continuousOn
   apply ((invSq_integrable4 hR).const_mul (max M 0/2)).mono'
-  · exact (hf.measurable.mul (by unfold greenKernel4;fun_prop)).aestronglyMeasurable
+  · exact (hf.measurable.mul (by unfold greenKernel4; exact measurable_const.ite (measurableSet_singleton _) (by fun_prop))).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
     rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (greenKernel4_nonneg hR hx)]
     have hB:|f x|≤max M 0:=by simpa only [Real.norm_eq_abs] using
@@ -153,7 +154,7 @@ private theorem tail_inter4 {d R:ℝ}(hd:0<d):Ioi d∩Ioo 0 R=Ioo d R:=by
   ext t
   exact ⟨fun h=>⟨h.1,h.2.2⟩,fun h=>⟨h.1,hd.trans h.1,h.2⟩⟩
 
-private theorem tail_integrable4 {d R:ℝ}(hd:0<d)(h:d<R)(c:ℝ):
+private theorem tail_integrable4 {d R:ℝ}(hd:0<d)(_h:d<R)(c:ℝ):
     IntegrableOn (fun t:ℝ=>if d<t then c/t^3 else 0) (Ioo 0 R):=by
   rw [show (fun t:ℝ=>if d<t then c/t^3 else 0)=
     (Ioi d).indicator (fun t=>c*(t^3)⁻¹) by funext t; simp [indicator,div_eq_mul_inv]]
@@ -168,17 +169,18 @@ private theorem integral_tail4 {d R:ℝ}(hd:0<d)(h:d<R)(c:ℝ):
     integral_indicator measurableSet_Ioi,Measure.restrict_restrict measurableSet_Ioi,tail_inter4 hd,
     integral_const_mul,setIntegral_congr_set Ioo_ae_eq_Ioc,←intervalIntegral.integral_of_le h.le]
   have E:(∫ t in d..R,(t^3)⁻¹)=((d^2)⁻¹-(R^2)⁻¹)/2:=by
-    have hzero:(0:ℝ)∉[[d,R]]:=by rw [uIcc_of_le h.le];simp [not_le.mpr hd]
-    have H:=integral_rpow (a:=d) (b:=R) (r:=(-3:ℝ)) (Or.inr ⟨by norm_num,hzero⟩)
-    norm_num [Real.rpow_neg_one,Real.rpow_neg (hd.le),Real.rpow_neg (hd.trans h).le] at H
-    have E1:EqOn (fun t:ℝ=>t^(-3:ℝ)) (fun t=>(t^3)⁻¹) [[d,R]]:=by
+    have hzero:(0:ℝ)∉ uIcc d R:=by rw [uIcc_of_le h.le];simp [not_le.mpr hd]
+    have H:(∫ t in d..R,t^(-3:ℝ))=(R^(-2:ℝ)-d^(-2:ℝ))/(-2):=by
+      simpa only [show (-3:ℝ)+1= -2 by norm_num] using
+        (integral_rpow (a:=d) (b:=R) (r:=(-3:ℝ)) (Or.inr ⟨by norm_num,hzero⟩))
+    have E1:EqOn (fun t:ℝ=>t^(-3:ℝ)) (fun t=>(t^3)⁻¹) (uIcc d R):=by
       intro t ht
       rw [uIcc_of_le h.le] at ht
       rw [Real.rpow_neg (hd.trans_le ht.1).le]
       norm_num
-    rw [intervalIntegral.integral_congr E1] at H
-    simpa only [show d^(-2:ℝ)=(d^2)⁻¹ by rw [Real.rpow_neg hd.le];norm_num,
-      show R^(-2:ℝ)=(R^2)⁻¹ by rw [Real.rpow_neg (hd.trans h).le];norm_num] using (show _ from H)
+    rw [intervalIntegral.integral_congr E1,Real.rpow_neg (hd.trans h).le,Real.rpow_neg hd.le] at H
+    norm_num at H
+    linarith only [H]
   rw [E]
   ring
 
@@ -201,7 +203,7 @@ theorem radialMass4_eq_greenKernel {R:ℝ}(hR:0<R){f:E₄→ℝ}(hf:Continuous f
     refine ⟨?_,?_⟩
     · filter_upwards [hx] with x hx'
       exact tail_integrable4 (norm_pos_iff.mpr hx'.2) (mem_ball_zero_iff.mp hx'.1) (f x)
-    · have E:(fun x=>∫ t,‖F (x,t)‖ ∂ν)=ᵐ[μ] fun x=>|f x|*greenKernel4 R x:=by
+    · have E:(fun x=>∫ t,‖F (x,t)‖ ∂ν)=ᵐ[μ] fun x=>|f x| *greenKernel4 R x:=by
         filter_upwards [hx] with x hx'
         change (∫ t in Ioo (0:ℝ) R,‖F (x,t)‖)=_
         rw [show (∫ t in Ioo (0:ℝ) R,‖F (x,t)‖)=
