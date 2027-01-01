@@ -56,7 +56,6 @@ theorem cornerProductChart_orbD (l:ℝ){f:E₂→ℝ}{p:OrbitPlane}
   rw [retainedPacked_orbD_at hd i]
   change partialDeriv i (f∘horizonAffine 0 l false) (microscopicEuclidean p)=_
   rw [horizonAffine_partial 0 l false hfa]
-  change horizonSign false i * partialDeriv i f (horizonAffine 0 l false (microscopicEuclidean p)) = _
   fin_cases i <;> simp [horizonSign,cornerProductChart] <;> rfl
 
 def cornerPackedRect (a b l u:ℝ):Set E₂:=
