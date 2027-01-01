@@ -30,7 +30,7 @@ theorem nativeCornerMatchedEdge_trace_sup_actual_sequence {Λ r0 δ B d Mmax:ℝ
     (time:ℕ→ℝ)(htime:Tendsto time atTop atTop)
     (hpar:∀ᶠ n in atTop,(S n).Λ=Λ∧r0≤(S n).μ*Real.pi/2∧
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist (S n) (T n) north p|≤B)∧
-      nativePolarNormalization (S n) (T n) r0 δ B d≤Mmax)
+      nativePolarNormalization (S n) (T n) r0 δ B d≤Mmax):
     ∃a>0,a≤(Real.pi/64)/64∧∃D≥0,∀ᶠ n in atTop,
       ∀x∈Icc (-a) a,Real.exp (nativeCornerMatchedEdgeQ (S n) (T n) left north upper r0 B (time n)
         (x•stdBasis 0))≤D:=by
