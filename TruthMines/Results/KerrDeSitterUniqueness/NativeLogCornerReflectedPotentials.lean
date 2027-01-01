@@ -45,7 +45,7 @@ private theorem cornerThetaReflect_deriv (e:ℝ)(z:OrbitPlane):
     HasFDerivAt (cornerThetaReflect e) cornerThetaReflectD z:=by
   have h := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.prodMk
     ((hasFDerivAt_const (2*e) z).sub (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt)
-  convert h using 1 <;> rfl
+  convert h using 1 <;> simp [cornerThetaReflectD,cornerThetaReflect]
 
 private def cornerReflectSign (i:Fin 2):ℝ:=if i=0 then 1 else -1
 
@@ -80,7 +80,7 @@ theorem cornerThetaReflect_laplacian (e:ℝ){f:OrbitPlane→ℝ}{z:OrbitPlane}
     rw [EE,orbD_scale_local i (cornerReflectSign i)
       ((hdi.comp z (cornerThetaReflect_smooth e).contDiffAt).differentiableAt (by simp)),
       cornerReflect_partial e (hdi.differentiableAt (by simp))]
-    fin_cases i <;> simp [cornerReflectSign]
+    fin_cases i <;> simp [cornerReflectSign,R]
   change 1⁻¹^2*orbD 0 (orbD 0 (f∘R)) z+orbD 1 (orbD 1 (f∘R)) z=
     1⁻¹^2*orbD 0 (orbD 0 f) (R z)+orbD 1 (orbD 1 f) (R z)
   rw [H 0,H 1]
@@ -94,7 +94,7 @@ private theorem corner_map_reflect_axis (μ r0:ℝ)(left north:Bool)(z:OrbitPlan
     ext <;> simp [cornerThetaReflect]
   rw [h]
   simp only [logCornerMap,logCornerX,logCornerY,logCornerRadius,Real.cos_neg,Real.sin_neg]
-  congr 1 <;> ring
+  congr 1; ring
 
 private theorem corner_map_reflect_horizon (μ r0:ℝ)(left north:Bool)(z:OrbitPlane):
     logCornerMap μ left north r0 (cornerThetaReflect (Real.pi/2) z)=
@@ -116,7 +116,7 @@ theorem logCornerW_reflect_axis (S:Space)(T:GlobalTwist S)(left north:Bool)(r0 �
   cases north
   · rw [show logCornerSide false=Real.pi from rfl,H.2]
     rfl
-  · rw [show logCornerSide true=0 from rfl,zero_mul,zero_sub,H.1]
+  · rw [show logCornerSide true=0 from rfl,mul_zero,zero_sub,H.1]
     rfl
 
 theorem logCornerw_reflect_horizon (S:Space)(T:GlobalTwist S)(left north:Bool)(r0:ℝ):
@@ -129,7 +129,7 @@ theorem logCornerw_reflect_horizon (S:Space)(T:GlobalTwist S)(left north:Bool)(r
   cases left
   · rw [show logCornerSide false=Real.pi from rfl,H.2]
     rfl
-  · rw [show logCornerSide true=0 from rfl,zero_mul,zero_sub,H.1]
+  · rw [show logCornerSide true=0 from rfl,mul_zero,zero_sub,H.1]
     rfl
 
 theorem logCornerSigma_reflect_axis (S:Space)(left north:Bool)(r0:ℝ):
@@ -141,7 +141,7 @@ theorem logCornerSigma_reflect_axis (S:Space)(left north:Bool)(r0:ℝ):
   cases north
   · rw [show logCornerSide false=Real.pi from rfl,H.2.2.2]
     rfl
-  · rw [show logCornerSide true=0 from rfl,zero_mul,zero_sub,H.2.2.1]
+  · rw [show logCornerSide true=0 from rfl,mul_zero,zero_sub,H.2.2.1]
     rfl
 
 theorem logCornerSigma_reflect_horizon (S:Space)(left north:Bool)(r0:ℝ):
@@ -153,7 +153,7 @@ theorem logCornerSigma_reflect_horizon (S:Space)(left north:Bool)(r0:ℝ):
   cases left
   · rw [show logCornerSide false=Real.pi from rfl,H.2.1]
     rfl
-  · rw [show logCornerSide true=0 from rfl,zero_mul,zero_sub,H.1]
+  · rw [show logCornerSide true=0 from rfl,mul_zero,zero_sub,H.1]
     rfl
 
 theorem logCornerSigma_smooth_reflected (S:Space)(left north:Bool){r0:ℝ}(hr:0<r0):
