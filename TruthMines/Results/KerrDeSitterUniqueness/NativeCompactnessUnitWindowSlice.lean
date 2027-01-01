@@ -177,7 +177,7 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
     have h := yzero x hx
     change Y (x,0)=0∧Y (x,Real.pi)=0 at h
     rw [h.1,h.2,sub_self]
-  have I := intervalIntegral.integral_congr (a:=0) (b:=Real.pi) (f:=fun y=>
+  have I := intervalIntegral.integral_congr (μ:=volume) (a:=0) (b:=Real.pi) (f:=fun y=>
     S.μ⁻¹^2*(Real.sin y*orbD 0 (orbD 0 g) (x,y))+orbD 1 Y (x,y))
     (g:=fun y=>Real.sin y*(1-compactnessEnergy S T (x,y)+w (x,y)-v (x,y)))
     (fun y hy=>e y (by rwa [uIcc_of_le Real.pi_pos.le] at hy))
