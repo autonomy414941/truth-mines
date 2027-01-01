@@ -35,7 +35,8 @@ private theorem cornerProductChart_zero (p:OrbitPlane):
   ext i
   fin_cases i
   · exact (cornerProductChart_coords 0 p).1
-  · simpa only [zero_add] using (cornerProductChart_coords 0 p).2
+  · change (cornerProductChart 0 p) 1=p.2
+    simpa only [zero_add] using (cornerProductChart_coords 0 p).2
 
 theorem nativeCornerEscaping_scalar_constant_of_trace
     (S:ℕ→Space)(T:∀n,GlobalTwist (S n))(left north:Bool)
@@ -84,7 +85,12 @@ theorem nativeCornerEscaping_scalar_constant_of_trace
   have hBnd:=NativeStrip.unitWindow_abs_limit_bound_of_constant_trace hell u vp hu C0 hlocal hgrad htrace
   have hp(s:ℝ):IntegrableOn (fun p:OrbitPlane=>v (microscopicEuclidean p)) (NativeStrip.rect s (s+1) ell) volume ∧
       (∫p in NativeStrip.rect s (s+1) ell,|v (microscopicEuclidean p)|)≤ell*(|C0|+2):=by
-    simpa only [vp,Function.comp_apply,cornerProductChart_zero] using And.intro (hlocal s).1 (hBnd s)
+    have E:vp=(fun p=>v (microscopicEuclidean p)):=by
+      funext p
+      change v (cornerProductChart 0 p)=_
+      rw [cornerProductChart_zero]
+    refine ⟨by rw [←E];exact (hlocal s).1,?_⟩
+    simpa only [vp,Function.comp_apply,cornerProductChart_zero] using hBnd s
   obtain ⟨V,_,hVi,hW,hAgree,hPer,hSecond⟩:=nativeCornerEscaping_weak_periodic_extension S T left north
     hr hry hrδ hδ hδπ hB hd hparam t ht hM A H ψ hψ v hvm hv
   have hw:=cylinderWindowBound_of_even_extension hell (by positivity:0<Real.pi/6) v V hVi hAgree hSecond hp
