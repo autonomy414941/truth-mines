@@ -93,11 +93,24 @@ The existence of the additional-blocking representations is not proved.
   certificates. No statement about arbitrary small periodic boxes is made.
 - [AxialHaarRatio.lean](AxialHaarRatio.lean) and the axial sweep modules:
   genuine tree-coordinate Haar changes and volume-independent ratio bound
-  with the stated geometric chart inputs. [SU2WilsonEnergyBound.lean](SU2WilsonEnergyBound.lean) adds the actual finite SU(2) Wilson energy bound, normalized trace equality and explicit volume-independent correction. No infinite-cylinder Polyakov limit or ceiling is inferred.
+  with the stated geometric chart inputs. [SU2WilsonEnergyBound.lean](SU2WilsonEnergyBound.lean) adds the actual finite SU(2) Wilson energy bound, normalized trace equality and explicit volume-independent correction.
+- [PolyakovCeiling/CylinderCeiling.lean](PolyakovCeiling/CylinderCeiling.lean)
+  proves the actual SU(2) fixed-box ceiling via spin-one site reflection
+  positivity, center-sheet cancellation, wrapping rectangle and finite
+  Wilson energy estimates, and the true fixed-box vacuum-word limit.
+  For L≥4, 4 dividing L, and β≥51·L³, it proves the literal
+  `ContinuumBridge.boxLogPurity` on the periodic (L,2L,2L,2L)
+  cylinder with entry L is strictly greater than 3/50.
+  This is not uniform UV scale transport or a continuum limit.
 - The RenyiAngle modules give exact native star b/18, slab bounds, finite
-  Gibbs derivatives, insertion contrast, five-window inequalities and
-  angle covariance conditional on the actual energy-insertion realization.
-  The latter realization and general trace-norm derivative are separate.
+  Gibbs derivatives, insertion contrast, and five-window inequalities.
+  [RenyiAngleActualWilson.lean](RenyiAngleActualWilson.lean) now proves
+  the exact finite Wilson log-purity derivative and the covariance,
+  angle, and half-period heat-bath inequalities via actual one- and
+  two-energy-kernel insertions, identified with the original signed
+  Wilson score. No analytic trace-norm derivative is assumed or claimed.
+  The ordinary angle derivative is for positive angle, with the zero
+  angle statement using Lean's total derivative and its local minimum.
 - The normalized plaquette, double-surface and bond/site comparison modules
   establish true finite RP patch identities and replica cancellation.
   Full run-doubling, global weakening, and wedge-Schatten logarithmic
