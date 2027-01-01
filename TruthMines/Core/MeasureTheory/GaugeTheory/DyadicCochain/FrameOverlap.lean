@@ -251,12 +251,209 @@ theorem pair_groupedOverlap (n : Nat) (s t : Terms FaceZ4) (f : SiteZ4 → ℚ) 
         exact (pair_overlap_partition (fun p => Nat.testBit (faceClass p) n)
           (fun p q h => by rw [h]) _ _ f).symm
 
-/-- The actual overlap numerator between two orientation rows. -/
+/-! ### Packed computation of the same finite correlation
+
+Store only the four integer coordinates, the exact parity/plane
+class and the signed numerator during matching. No coordinate is
+taken modulo a finite box. Radix keys merely group terms; equality
+of the actual four-integer tuples is checked before summation.
+The decoded pairing is proved exactly equal to the original.
+-/
+
+abbrev PackedSite := ℤ × ℤ × ℤ × ℤ
+
+def packSite (x : SiteZ4) : PackedSite := (x 0,x 1,x 2,x 3)
+
+def unpackSite (x : PackedSite) : SiteZ4 := ![x.1,x.2.1,x.2.2.1,x.2.2.2]
+
+theorem unpack_packSite (x : SiteZ4) : unpackSite (packSite x)=x := by
+  funext i
+  fin_cases i <;> rfl
+
+structure PackedFaceTerm where
+  site : PackedSite
+  bucket : ℕ
+  weight : ℤ
+
+def packFace (p : FaceZ4 × ℤ) : PackedFaceTerm :=
+  ⟨packSite p.1.1,faceClass p.1,p.2⟩
+
+def packedShift (x y : PackedSite) : PackedSite :=
+  ((x.1-y.1)/2,(x.2.1-y.2.1)/2,(x.2.2.1-y.2.2.1)/2,(x.2.2.2-y.2.2.2)/2)
+
+def packedOverlapTerm (p q : PackedFaceTerm) : Terms PackedSite :=
+  if p.bucket=q.bucket then [(packedShift p.site q.site,p.weight*q.weight)] else []
+
+def packedRawOverlap (s t : List PackedFaceTerm) : Terms PackedSite :=
+  s.flatMap fun p => t.flatMap (packedOverlapTerm p)
+
+def unpackTerms (t : Terms PackedSite) : Terms SiteZ4 :=
+  t.map fun p=>(unpackSite p.1,p.2)
+
+theorem pair_unpackTerms (t : Terms PackedSite) (f : SiteZ4 → ℚ) :
+    pair (unpackTerms t) f = pair t (f ∘ unpackSite) := by
+  induction t with
+  | nil => rfl
+  | cons p t ih =>
+    change (p.2:ℚ)*f (unpackSite p.1)+pair (unpackTerms t) f =
+      (p.2:ℚ)*f (unpackSite p.1)+pair t (f ∘ unpackSite)
+    rw [ih]
+
+theorem unpack_packedOverlapTerm (p q : FaceZ4 × ℤ) :
+    unpackTerms (packedOverlapTerm (packFace p) (packFace q))=overlapTerm p q := by
+  have hshift : unpackSite (packedShift (packSite p.1.1) (packSite q.1.1)) =
+      (fun i=>(p.1.1 i-q.1.1 i)/2) := by
+    funext i
+    fin_cases i <;> rfl
+  by_cases h : faceClass p.1=faceClass q.1 <;>
+    simp [packedOverlapTerm,packFace,overlapTerm,h,unpackTerms,hshift]
+
+theorem unpack_packedRawOverlap (s t : Terms FaceZ4) :
+    unpackTerms (packedRawOverlap (s.map packFace) (t.map packFace))=rawOverlap s t := by
+  have hrow (p : FaceZ4 × ℤ) :
+      unpackTerms ((t.map packFace).flatMap (packedOverlapTerm (packFace p))) =
+        t.flatMap (overlapTerm p) := by
+    induction t with
+    | nil => rfl
+    | cons q t ih =>
+      simp only [List.map_cons,List.flatMap_cons,unpackTerms,List.map_append] at ih ⊢
+      rw [ih]
+      exact congrArg (· ++ (t.flatMap (overlapTerm p))) (unpack_packedOverlapTerm p q)
+  induction s with
+  | nil => rfl
+  | cons p s ih =>
+    change unpackTerms ((t.map packFace).flatMap (packedOverlapTerm (packFace p)) ++
+      packedRawOverlap (s.map packFace) (t.map packFace)) =
+      t.flatMap (overlapTerm p) ++ rawOverlap s t
+    simp only [unpackTerms,List.map_append] at ih ⊢
+    rw [←hrow p,ih]
+    rfl
+
+/-- Radix sorting skips empty and singleton subproblems. -/
+def sparseSiteRadix (key : PackedSite → ℕ) : ℕ → Terms PackedSite → Terms PackedSite
+  | 0,t => t
+  | _+1,[] => []
+  | _+1,[p] => [p]
+  | n+1,p::q::t =>
+    let s := p::q::t
+    sparseSiteRadix key n (s.filter fun a=> !(Nat.testBit (key a.1) n)) ++
+      sparseSiteRadix key n (s.filter fun a=> Nat.testBit (key a.1) n)
+
+private theorem pair_sparseSiteRadix (key : PackedSite → ℕ) (n : ℕ)
+    (t : Terms PackedSite) (f : PackedSite→ℚ) :
+    pair (sparseSiteRadix key n t) f=pair t f := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ n ih =>
+    cases t with
+    | nil => rfl
+    | cons p t =>
+      cases t with
+      | nil => rfl
+      | cons q t =>
+        simp only [sparseSiteRadix,pair_append,ih]
+        exact pair_filter_partition _ _ _
+
+def packedSiteKey (x : PackedSite) : ℕ :=
+  let d := fun a : ℤ => ((a+1)%8).toNat
+  (((d x.1*8+d x.2.1)*8+d x.2.2.1)*8+d x.2.2.2)
+
+def normalizePacked (t : Terms PackedSite) : Terms PackedSite :=
+  (sparseSiteRadix packedSiteKey 12 (t.filter fun a => a.2 != 0)).foldl collectStep []
+
+theorem pair_normalizePacked (t : Terms PackedSite) (f : PackedSite→ℚ) :
+    pair (normalizePacked t) f=pair t f := by
+  rw [normalizePacked,pair_collect,pair_nil,zero_add,pair_sparseSiteRadix,pair_filter_nonzero]
+
+private theorem pair_packed_row_filter (b : ℕ→Bool) (p : PackedFaceTerm)
+    (t : List PackedFaceTerm) (f : PackedSite→ℚ) :
+    pair (t.flatMap (packedOverlapTerm p)) f =
+      pair ((t.filter fun q=>b q.bucket == b p.bucket).flatMap (packedOverlapTerm p)) f := by
+  induction t with
+  | nil => rfl
+  | cons q t ih =>
+    by_cases h : b q.bucket=b p.bucket
+    · simp [h,ih]
+    · have hn : p.bucket≠q.bucket := fun e=>h (congrArg b e).symm
+      simp [h,packedOverlapTerm,hn,ih]
+
+private theorem pair_packed_partition (b : ℕ→Bool) (s t : List PackedFaceTerm)
+    (f : PackedSite→ℚ) :
+    pair (packedRawOverlap s t) f =
+      pair (packedRawOverlap (s.filter fun p=> !(b p.bucket))
+        (t.filter fun q=> !(b q.bucket))) f +
+      pair (packedRawOverlap (s.filter fun p=> b p.bucket)
+        (t.filter fun q=> b q.bucket)) f := by
+  induction s with
+  | nil => simp [packedRawOverlap]
+  | cons p s ih =>
+    have hr := pair_packed_row_filter b p t f
+    simp only [packedRawOverlap] at ih
+    cases hp : b p.bucket
+    · simp [hp] at hr
+      simp only [packedRawOverlap,List.flatMap_cons,pair_append,List.filter_cons,hp,
+        Bool.not_false,ite_true,Bool.false_eq_true,ite_false]
+      rw [hr,ih]
+      ring
+    · simp [hp] at hr
+      simp only [packedRawOverlap,List.flatMap_cons,pair_append,List.filter_cons,hp,
+        Bool.not_true,Bool.false_eq_true,ite_false,ite_true]
+      rw [hr,ih]
+      ring
+
+/-- Normalize matching parity/plane buckets separately, and combine
+them only once at the end. -/
+def packedGroupedOverlap : ℕ → List PackedFaceTerm → List PackedFaceTerm → Terms PackedSite
+  | 0,s,t => if s.isEmpty || t.isEmpty then [] else normalizePacked (packedRawOverlap s t)
+  | n+1,s,t =>
+    if s.isEmpty || t.isEmpty then [] else
+    let b := fun p : PackedFaceTerm => Nat.testBit p.bucket n
+    packedGroupedOverlap n (s.filter fun p=> !(b p)) (t.filter fun q=> !(b q)) ++
+      packedGroupedOverlap n (s.filter b) (t.filter b)
+
+theorem pair_packedGroupedOverlap (n : ℕ) (s t : List PackedFaceTerm) (f : PackedSite→ℚ) :
+    pair (packedGroupedOverlap n s t) f=pair (packedRawOverlap s t) f := by
+  have hempty (s : List PackedFaceTerm) : packedRawOverlap s []=[] := by
+    induction s with
+    | nil => rfl
+    | cons p s ih => simp [packedRawOverlap] at ih ⊢
+  induction n generalizing s t with
+  | zero =>
+    cases s with
+    | nil => rfl
+    | cons p s =>
+      cases t with
+      | nil => simp [packedGroupedOverlap,hempty]
+      | cons q t =>
+        simp only [packedGroupedOverlap,List.isEmpty_cons,Bool.false_or,ite_false,
+          Bool.false_eq_true,pair_normalizePacked]
+  | succ n ih =>
+    cases s with
+    | nil => rfl
+    | cons p s =>
+      cases t with
+      | nil => simp [packedGroupedOverlap,hempty]
+      | cons q t =>
+        simp only [packedGroupedOverlap,List.isEmpty_cons,Bool.false_or,Bool.false_eq_true,
+          ite_false,pair_append,ih]
+        exact (pair_packed_partition (fun k=>Nat.testBit k n) _ _ f).symm
+
+def packedOverlapNumerators (t : Terms FaceZ4) (p q : Fin 6) : Terms PackedSite :=
+  normalizePacked (packedGroupedOverlap 8 ((orientTerms p t).map packFace)
+    ((orientTerms q t).map packFace))
+
+/-- The actual overlap numerator between two orientation rows, with
+a kernel-computable packed representation of the exact correlation. -/
 def overlapNumerators (t : Terms FaceZ4) (p q : Fin 6) : Terms SiteZ4 :=
-  groupedOverlap 8 (orientTerms p t) (orientTerms q t)
+  unpackTerms (packedOverlapNumerators t p q)
 
 theorem pair_overlapNumerators (t : Terms FaceZ4) (p q : Fin 6) (f : SiteZ4 → ℚ) :
-    pair (overlapNumerators t p q) f = pair (rawOverlap (orientTerms p t) (orientTerms q t)) f :=
-  pair_groupedOverlap _ _ _ _
+    pair (overlapNumerators t p q) f = pair (rawOverlap (orientTerms p t) (orientTerms q t)) f := by
+  rw [overlapNumerators,pair_unpackTerms,packedOverlapNumerators,pair_normalizePacked,
+    pair_packedGroupedOverlap,←pair_unpackTerms,unpack_packedRawOverlap]
+
+theorem sumAbs_unpackTerms (t : Terms PackedSite) :
+    sumAbsNumerator (unpackTerms t)=sumAbsNumerator t := by
+  simp [unpackTerms,sumAbsNumerator,List.map_map,Function.comp_def]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain
