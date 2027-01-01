@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeAxisSuperharmonic
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeRelativeTwistCollar
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeBlowupPhysicalVolume
+public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskGradientMoments
 import Mathlib.Tactic
 
 /-! # Individual open-axis window finiteness
@@ -112,6 +113,22 @@ theorem nativeOpenAxisGradient_continuous (S : Space) :
   unfold nativeOpenAxisGradient conformalDot
   exact (continuousAt_const.mul (hx.mul hx) |>.add (hy.mul hy)).sqrt
 
+/-- The conformal norm on the normalized rectangle is the actual
+Fréchet-derivative norm in Euclidean physical coordinates. This holds
+also on the chosen regular axis. -/
+theorem nativeOpenAxisGradient_eq_physical_fderiv (S : Space) (z : LocalDisk.Plane) :
+    nativeOpenAxisGradient S (physicalTargetPoint S z)=
+      ‖fderiv ℝ (physicalTargetScalar S S.a) z‖ := by
+  have hf := S.a_smooth.differentiableAt (x:=physicalTargetPoint S z) (by simp)
+  have h := LocalDisk.gradientMagnitude_sq_eq_gradSq (physicalTargetScalar S S.a) z
+  change ‖fderiv ℝ (physicalTargetScalar S S.a) z‖^2 =
+    TruthMines.Core.Analysis.EllipticRegularity.Frequency.gradSq (physicalTargetScalar S S.a) z at h
+  unfold TruthMines.Core.Analysis.EllipticRegularity.Frequency.gradSq at h
+  simp_rw [physicalTargetScalar_partial S hf,← pow_two] at h
+  rw [nativeOpenAxisGradient,dot_eq_dsum]
+  simp_rw [← pow_two]
+  rw [← h,Real.sqrt_sq (norm_nonneg _)]
+
 theorem nativeOpenAxisSquareDensity_continuousOn (S : Space) (T : GlobalTwist S)
     (north : Bool) {a b δ B : ℝ} (ha : 0<a) (hb : b<S.μ*Real.pi)
     (hδ : 0<δ) (hδπ : δ<Real.pi) :
@@ -212,7 +229,7 @@ theorem native_openAxis_unitWindow_individual_bound (S : Space) (T : GlobalTwist
     exact mul_nonneg S.μ_pos.le (integral_nonneg_of_ae hN)
   · rw [physicalTargetPoint_integral,physicalTargetPoint_integral,← mul_add]
     have hp := mul_le_mul_of_nonneg_left hi S.μ_pos.le
-    have he : S.μ*(((b-a)/S.μ)*δ*M')=(b-a)*δ*M' := by field_simp [S.μ_pos.ne']; ring
+    have he : S.μ*(((b-a)/S.μ)*δ*M')=(b-a)*δ*M' := by field_simp [S.μ_pos.ne']
     rw [he] at hp
     calc
       _ ≤ (b-a)*δ*M' := hp
