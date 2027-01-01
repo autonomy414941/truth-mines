@@ -126,7 +126,7 @@ theorem cornerStatic_radial_uniform_force_bounds
     (hcoeff:∀t0:ℝ,∀upper:Bool,let g:=staticEdgeCoefficient v t0 upper
       let A:=Icc (-r) r×ˢIcc (-r) r
       ContinuousOn g A∧∀w∈A,0≤g w∧g w≤2*C)
-    {k N:ℝ}(hk:0<k)(hN:0≤N)
+    {k N:ℝ}(hk:0<k)(_hN:0≤N)
     (hMom:∀s:ℝ,let K:=cornerPackedRect s (s+1) 0 (Real.pi/2)
       IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^k) K∧
         (∫z in K,|cornerStaticPotential Λ Dstar σ z|^k)≤N):
@@ -211,7 +211,7 @@ theorem cornerStatic_radial_uniform_force_bounds
   have e3:(fun z=>|F3 z|^k)=lift3 (fun w=>|(1/2:ℝ)*(Qe w*g w)|^k):=by
     funext z
     change |g (radialPoint z)*Qe (radialPoint z)/2|^k=|(1/2:ℝ)*(Qe (radialPoint z)*g (radialPoint z))|^k
-    congr 2 <;> ring
+    congr 2; ring
   have e4:(fun z=>|F4 z|^k)=lift4 (fun w=>|1*(Qe w*g w)|^k):=by
     funext z
     change |Qe (radialPoint4 z)*g (radialPoint4 z)|^k=|1*(Qe (radialPoint4 z)*g (radialPoint4 z))|^k
