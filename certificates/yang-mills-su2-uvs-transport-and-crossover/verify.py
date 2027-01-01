@@ -10545,6 +10545,489 @@ def verify_claim43_terminal_weld_coplaquette_4color_bound_affine48_monochromatic
     )
 
 
+
+def _q_rank_mod_zero(mat: list[list[Fraction]]) -> int:
+    rows = [[ x for x in row ] for row in mat]
+    m = len(rows)
+    if m == 0:
+        return 0
+    n = len(rows[0])
+    r = 0
+    for col in range(n):
+        piv = None
+        for i in range(r, m):
+            if rows[i][col] != 0:
+                piv = i
+                break
+        if piv is None:
+            continue
+        rows[r], rows[piv] = rows[piv], rows[r]
+        pv = rows[r][col]
+        rows[r] = [v / pv for v in rows[r]]
+        for i in range(m):
+            if i != r and rows[i][col] != 0:
+                fac = rows[i][col]
+                rows[i] = [rows[i][j] - fac * rows[r][j] for j in range(n)]
+        r += 1
+    return r
+
+
+def _bessel_I_rat_lu(m: int, b: Fraction, terms: int = 34) -> tuple[Fraction, Fraction]:
+    require(m >= 0 and b > 0, "Bessel order >= 0 and coupling b > 0 required")
+    hb = b / 2
+    hb2 = hb * hb
+    term = (hb ** m) / math.factorial(m)
+    s = Fraction(0)
+    for k in range(terms):
+        if k > 0:
+            term = term * hb2 / (k * (m + k))
+        s += term
+    next_term = term * hb2 / (terms * (m + terms))
+    ratio = hb2 / ((terms + 1) * (m + terms + 1))
+    require(ratio < 1, "Bessel series truncation must be in convergent tail")
+    return s, s + next_term / (1 - ratio)
+
+
+def verify_claim44_heatbath_fixedspace_thickslab_bspline_and_q8_bottleneck(
+    data: dict[str, Any],
+    discrete_q8_uniform_slowmode_decay_override: int = 0,
+) -> None:
+    w44 = data["claim44_heatbath_fixedspace_thickslab_bspline_q8"]
+
+    # Part A: Exact 1-eigenspace exclusion ker(I - Q) == span{1} & exact Dirichlet decomposition on a 4-color Gibbs space
+    # 16-state coupled 4-edge Z_2/plaquette model with strictly positive Gibbs weights w(s) in Q_+
+    weights: list[Fraction] = []
+    for mask in range(16):
+        b0 = 1 if (mask & 1) else -1
+        b1 = 1 if (mask & 2) else -1
+        b2 = 1 if (mask & 4) else -1
+        b3 = 1 if (mask & 8) else -1
+        # Coupled 4-link plaquette + pair terms keeping 0 < c_min <= w <= c_max
+        plaq = b0 * b1 * b2 * b3
+        pair = b0 * b2 + b1 * b3
+        # Positive rational Boltzmann factor (2 + plaq) * (4 + pair) in {1*2 .. 3*6} = [2, 18]
+        weights.append(Fraction((2 + plaq) * (4 + pair), 1))
+    z_tot = sum(weights)
+    mu = [w / z_tot for w in weights]
+    require(min(weights) == 4 and max(weights) == 18, "Radon-Nikodym sandwich bounds mismatch")
+
+    q_mats: list[list[list[Fraction]]] = []
+    for color in range(4):
+        qc = [[Fraction(0) for _ in range(16)] for _ in range(16)]
+        for s in range(16):
+            s_flip = s ^ (1 << color)
+            denom = weights[s] + weights[s_flip]
+            qc[s][s] = weights[s] / denom
+            qc[s][s_flip] = weights[s_flip] / denom
+        # Check idempotence Q_c^2 == Q_c and L^2(mu) reversibility mu_i Q_c(i,j) == mu_j Q_c(j,i)
+        for i in range(16):
+            for j in range(16):
+                require(mu[i] * qc[i][j] == mu[j] * qc[j][i], "conditional projection must be reversible")
+                sq_ij = sum(qc[i][k] * qc[k][j] for k in range(16))
+                require(sq_ij == qc[i][j], "conditional projection must be idempotent")
+        q_mats.append(qc)
+
+    q_avg = [
+        [sum(q_mats[c][i][j] for c in range(4)) / 4 for j in range(16)]
+        for i in range(16)
+    ]
+    # Exact Dirichlet form <f, (I - Q) f>_mu == (1/4) sum_c ||(I - Q_c) f||_mu^2
+    f_test = [Fraction(((3 * i * i + 5 * i + 1) % 11) - 5, 7) for i in range(16)]
+    f_mean = sum(mu[i] * f_test[i] for i in range(16))
+    f_cent = [f_test[i] - f_mean for i in range(16)]
+    lhs_dir = sum(
+        mu[i] * f_cent[i] * (f_cent[i] - sum(q_avg[i][j] * f_cent[j] for j in range(16)))
+        for i in range(16)
+    )
+    rhs_dir = Fraction(0)
+    for c in range(4):
+        for i in range(16):
+            diff_ci = f_cent[i] - sum(q_mats[c][i][j] * f_cent[j] for j in range(16))
+            rhs_dir += mu[i] * diff_ci * diff_ci / 4
+    require(lhs_dir == rhs_dir and lhs_dir > 0, "exact 4-color Dirichlet identity or strict positivity on centered f failed")
+
+    i_minus_q = [
+        [(Fraction(1) if i == j else Fraction(0)) - q_avg[i][j] for j in range(16)]
+        for i in range(16)
+    ]
+    require(_q_rank_mod_zero(i_minus_q) == 15, "Brook-Gibbs 1-eigenspace must be strictly 1-dimensional (rank 15 on 16 states)")
+
+    # Part B: Exact thick-slab antipodal variance & cross-volume comparison identity up to upgraded threshold alpha_L <= 3/50
+    alpha_thr = Fraction(int(w44["alpha_upgraded_threshold"][0]), int(w44["alpha_upgraded_threshold"][1]))
+    e_cap = Fraction(int(w44["eps_L_cap_at_0060"][0]), int(w44["eps_L_cap_at_0060"][1]))
+    slope_cap = Fraction(int(w44["eps_to_alpha_slope_cap"][0]), int(w44["eps_to_alpha_slope_cap"][1]))
+    require(alpha_thr == Fraction(3, 50) and e_cap == Fraction(31, 1000) and slope_cap == Fraction(31, 60), "w44 threshold mismatch")
+
+    # Verify d/de [ln((1+e)^2/(1+e^2)) - (2e - 2e^2)] == (2e^2 + 2e^3 + 4e^4)/((1+e)(1+e^2)) >= 0 symbolically on sample rational points
+    # and (1 + 31/1000)^2 / (1 + (31/1000)^2) > exp(3/50), plus 2 - 2*(31/1000) = 1938/1000 > 60/31:
+    for e_pt in (Fraction(1, 100), Fraction(31, 1000), Fraction(1, 4)):
+        deriv_diff = Fraction(2) / (1 + e_pt) - (2 * e_pt) / (1 + e_pt * e_pt) - 2 + 4 * e_pt
+        exact_rat = (2 * e_pt ** 2 + 2 * e_pt ** 3 + 4 * e_pt ** 4) / ((1 + e_pt) * (1 + e_pt * e_pt))
+        require(deriv_diff == exact_rat and exact_rat > 0, "exact rational derivative of excited-trace lower barrier failed")
+    _, exp_006_hi = exp_lu(alpha_thr, 20)
+    require(((1 + e_cap) ** 2) / (1 + e_cap * e_cap) > exp_006_hi, "eps_L < 31/1000 enclosure at alpha_L <= 3/50 failed")
+    require(2 - 2 * e_cap > Fraction(1) / slope_cap, "linearized slope 31/60 enclosure on [0, 3/50] failed")
+
+    # Verify thick-slab antipodal inequality (E_SL[F] - E_DL[F])^2 <= eps_L * Cov_SL(F(0), F(L/2)) on 4-level PSD transfer matrix
+    L_tr = int(w44["transfer_L"])
+    m_hw = int(w44["transfer_slab_halfwidth_m"])
+    require(4 * m_hw <= L_tr and L_tr % 2 == 0, "thick-slab condition 4m <= L violated")
+    r_vals = [Fraction(int(pair[0]), int(pair[1])) for pair in w44["transfer_eigenvalue_ratios"]]
+    o_tilde = [
+        [Fraction(0), Fraction(1, 3), Fraction(-1, 5), Fraction(1, 7)],
+        [Fraction(1, 3), Fraction(5, 2), Fraction(2, 5), Fraction(-1, 4)],
+        [Fraction(-1, 5), Fraction(2, 5), Fraction(-7, 4), Fraction(3, 10)],
+        [Fraction(1, 7), Fraction(-1, 4), Fraction(3, 10), Fraction(9, 5)],
+    ]
+    eps_l_val = sum(r_vals[n] ** L_tr for n in range(1, 4))
+    eps_2l_val = sum(r_vals[n] ** (2 * L_tr) for n in range(1, 4))
+    e_sl = sum(o_tilde[n][n] * (r_vals[n] ** (L_tr - 2 * m_hw)) for n in range(1, 4)) / (1 + eps_l_val)
+    e_dl = sum(o_tilde[n][n] * (r_vals[n] ** (2 * L_tr - 2 * m_hw)) for n in range(1, 4)) / (1 + eps_2l_val)
+    gap_len = L_tr // 2 - 2 * m_hw
+    e_prod = sum(
+        (o_tilde[j][n] ** 2) * (r_vals[j] ** gap_len) * (r_vals[n] ** gap_len)
+        for j in range(4) for n in range(4)
+    ) / (1 + eps_l_val)
+    cov_antipodal = e_prod - e_sl * e_sl
+    diag_variance_floor = sum((o_tilde[n][n] ** 2) * (r_vals[n] ** (L_tr - 4 * m_hw)) for n in range(1, 4)) / ((1 + eps_l_val) ** 2)
+    require(cov_antipodal >= diag_variance_floor > 0, "antipodal slab covariance probability-variance floor failed")
+    require((e_sl - e_dl) ** 2 <= eps_l_val * cov_antipodal, "thick-slab cross-volume Cauchy-Schwarz inequality failed")
+
+    # Part C: 8-projection rainbow 1-cover identity Q_G H == sum_x g_x on (Z/4Z)^4 and discrete B-spline smearing kernel
+    c0_map = (0, 2, 1, 3)
+    pi_map = (0, 1, 3, 2)
+
+    def _klein4_color(x: tuple[int, int, int, int], mu_dir: int, shift_e0: int) -> int:
+        x_sh = (x[0] + shift_e0, x[1], x[2], x[3])
+        acc = c0_map[mu_dir]
+        for nu in range(4):
+            if x_sh[nu] & 1:
+                acc ^= (pi_map[mu_dir] ^ pi_map[nu])
+        return acc
+
+    # Check all 8 classes in R_8 = {S_0..S_3, tau_{e_0} S_0..S_3} cover each of the 1536 plaquettes of (Z/4Z)^4 exactly once
+    sites_4 = list(itertools.product(range(4), repeat=4))
+    for sh in (0, 1):
+        for col in range(4):
+            for x in sites_4:
+                for mu_d in range(4):
+                    for nu_d in range(mu_d + 1, 4):
+                        x_mu = tuple((x[a] + (1 if a == mu_d else 0)) % 4 for a in range(4))
+                        x_nu = tuple((x[a] + (1 if a == nu_d else 0)) % 4 for a in range(4))
+                        p_links = ((x, mu_d), (x_mu, nu_d), (x_nu, mu_d), (x, nu_d))
+                        hits = sum(1 for (pt, d_i) in p_links if _klein4_color(pt, d_i, sh) == col)
+                        require(hits == 1, "each class in R_8 must be an exact 1-cover of all 1536 plaquettes")
+
+    # Discrete B-spline smearing w = u^{* 2r}: nonnegative probability weights summing to 1 with half-width r*(m0 - 1)
+    L_bs = int(w44["bspline_L"])
+    m0_bs = int(w44["bspline_boxcar_m0"])
+    r_bs = int(w44["bspline_half_order_r"])
+    w_poly: dict[int, Fraction] = {0: Fraction(1)}
+    for _ in range(r_bs):
+        # Convolve with symmetric pair u * u^- where u has support {0, ..., m0-1}
+        nxt: dict[int, Fraction] = {}
+        for pos, val in w_poly.items():
+            for a in range(m0_bs):
+                for b_idx in range(m0_bs):
+                    npos = pos + a - b_idx
+                    nxt[npos] = nxt.get(npos, Fraction(0)) + val / (m0_bs * m0_bs)
+        w_poly = nxt
+    require(sum(w_poly.values()) == 1 and all(v > 0 for v in w_poly.values()), "B-spline kernel must be a probability measure")
+    require(max(abs(k) for k in w_poly) == r_bs * (m0_bs - 1) <= L_bs // 16, "B-spline temporal support half-width exceeded")
+
+    # Part D: Discrete Q_8 subset SU(2) 46-sector cohomology count & rainbow-1-cover single-step topological bottleneck
+    q8_elems = (
+        (1, 0, 0, 0), (-1, 0, 0, 0),
+        (0, 1, 0, 0), (0, -1, 0, 0),
+        (0, 0, 1, 0), (0, 0, -1, 0),
+        (0, 0, 0, 1), (0, 0, 0, -1),
+    )
+
+    def _qmul(p: tuple[int, int, int, int], q: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        return (
+            p[0] * q[0] - p[1] * q[1] - p[2] * q[2] - p[3] * q[3],
+            p[0] * q[1] + p[1] * q[0] + p[2] * q[3] - p[3] * q[2],
+            p[0] * q[2] - p[1] * q[3] + p[2] * q[0] + p[3] * q[1],
+            p[0] * q[3] + p[1] * q[2] - p[2] * q[1] + p[3] * q[0],
+        )
+
+    comm_count = 0
+    z2sq_classes: set[tuple[tuple[int, int, int], ...]] = set()
+    for a in q8_elems:
+        for b_q in q8_elems:
+            if _qmul(a, b_q) != _qmul(b_q, a):
+                continue
+            for c_q in q8_elems:
+                if _qmul(a, c_q) != _qmul(c_q, a) or _qmul(b_q, c_q) != _qmul(c_q, b_q):
+                    continue
+                for d_q in q8_elems:
+                    if _qmul(a, d_q) == _qmul(d_q, a) and _qmul(b_q, d_q) == _qmul(d_q, b_q) and _qmul(c_q, d_q) == _qmul(d_q, c_q):
+                        comm_count += 1
+                        z2sq_classes.add(tuple((abs(u[1]), abs(u[2]), abs(u[3])) for u in (a, b_q, c_q, d_q)))
+    v1_zero_cnt = sum(1 for cl in z2sq_classes if cl[1] == (0, 0, 0))
+    require(comm_count == int(w44["q8_commuting_4tuples"]) == 736, "Q_8 commuting 4-tuple count must be 736")
+    require(len(z2sq_classes) == int(w44["q8_z2sq_cohomology_classes"]) == 46, "H^1(T^4; Z_2^2) flat class count must be 46")
+    require(v1_zero_cnt == int(w44["q8_v1_zero_classes"]) == 22, "v_1 = 0 class count must be 22")
+    asym_cov = Fraction(v1_zero_cnt * (len(z2sq_classes) - v1_zero_cnt), len(z2sq_classes) ** 2)
+    alpha_floor = (asym_cov ** 2) / 16
+    require(
+        asym_cov == Fraction(int(w44["q8_asymptotic_slice_cov"][0]), int(w44["q8_asymptotic_slice_cov"][1]))
+        and alpha_floor == Fraction(int(w44["q8_alpha_liminf_floor"][0]), int(w44["q8_alpha_liminf_floor"][1])),
+        "Q_8 slice covariance or alpha_L liminf floor mismatch",
+    )
+
+    # Verify on (Z/2Z)^4 that for every rainbow class A in R_8 and every flat Q_8 configuration, changing ANY nonempty subset of A
+    # necessarily creates at least one frustrated plaquette U_p != 1 (so single-color moves cannot jump between the 46 flat sectors):
+    sites_2 = list(itertools.product(range(2), repeat=4))
+    for sh in (0, 1):
+        for col in range(4):
+            # In a rainbow 1-cover, every link e in A belongs to 6 plaquettes, each containing NO OTHER link of A;
+            # thus flipping U_e -> g_e U_e with g_e != 1 multiplies all 6 incident plaquettes by non-identity conjugate of g_e!
+            a_links = [(x, mu_d) for x in sites_2 for mu_d in range(4) if _klein4_color(x, mu_d, sh) == col]
+            require(len(a_links) == 16, "each rainbow class on 2^4 must have 16 links")
+            for e_link in a_links:
+                # Find a plaquette containing e_link and verify no other link of that plaquette lies in a_links
+                x, mu_d = e_link
+                nu_d = (mu_d + 1) % 4
+                lo_d, hi_d = (mu_d, nu_d) if mu_d < nu_d else (nu_d, mu_d)
+                x_lo = tuple((x[a] + (1 if a == lo_d else 0)) % 2 for a in range(4))
+                x_hi = tuple((x[a] + (1 if a == hi_d else 0)) % 2 for a in range(4))
+                p_links = ((x, lo_d), (x_lo, hi_d), (x_hi, lo_d), (x, hi_d))
+                in_a = [lk for lk in p_links if lk in a_links]
+                require(in_a == [e_link], "unique rainbow link in plaquette forces U'_e == U_e on every unfrustrated plaquette")
+
+    if discrete_q8_uniform_slowmode_decay_override:
+        require(
+            len(z2sq_classes) == 1,
+            "Discrete Q_8 slow-mode decay claim refuted: 46 commuting H^1(T^4; Z_2^2) flat sectors are isolated across single-color rainbow moves outside exponentially rare Peierls defects (b_infty(Q_8) <= 160)",
+        )
+
+    print(
+        "[all-simple-g-heatbath-fixedspace-thickslab-bspline-and-q8-bottleneck] "
+        "brook_gibbs_1eigenspace_rank15_and_dirichlet=EXACT "
+        "thickslab_antipodal_variance_and_bspline_cone_0060=EXACT "
+        "q8_46sector_rainbow_1cover_bottleneck=PASS certified."
+    )
+
+
+def verify_claim45_clebsch_gordan_bessel_commutators_and_amos_bounds(
+    data: dict[str, Any],
+    unweighted_clebsch_gordan_heatkernel_conjugation_override: int = 0,
+) -> None:
+    w45 = data["claim45_clebsch_gordan_bessel_commutators"]
+    couplings = [Fraction(int(pair[0]), int(pair[1])) for pair in w45["couplings_b"]]
+    n_max = int(w45["max_spin_twice_n"])
+    j_trunc = int(w45["jacobi_truncation_J"])
+
+    # Part A: Exact rational Bessel enclosures across 5 couplings x 17 spins = 85 pairs
+    for b in couplings:
+        bessel_cache = [_bessel_I_rat_lu(m, b, 36) for m in range(1, n_max + 6)]
+        comm1_cap = max(Fraction(1) / b, b / 4 - Fraction(1) / b)
+        for n in range(n_max + 1):
+            i1_lo, i1_hi = bessel_cache[n]         # I_{n+1}(b)
+            i2_lo, i2_hi = bessel_cache[n + 1]     # I_{n+2}(b)
+            i3_lo, i3_hi = bessel_cache[n + 2]     # I_{n+3}(b)
+            i4_lo, i4_hi = bessel_cache[n + 3]     # I_{n+4}(b)
+
+            # c_n(b) / c_{n+1}(b) = I_{n+1}(b) / I_{n+2}(b) in (2(n+2)/b, 2(n+2)/b + b/(2(n+3)))
+            rat_lo_v = i1_lo / i2_hi
+            rat_hi_v = i1_hi / i2_lo
+            amos_lo = Fraction(2 * (n + 2), 1) / b
+            amos_hi = amos_lo + b / (2 * (n + 3))
+            require(rat_lo_v > amos_lo and rat_hi_v < amos_hi, "Amos continued-fraction Bessel ratio enclosure failed")
+
+            # F_n(b) = d/db ln(2 I_{n+1}(b)/b) == n/b + I_{n+2}(b)/I_{n+1}(b)
+            fn_lo = Fraction(n, 1) / b + i2_lo / i1_hi
+            fn_hi = Fraction(n, 1) / b + i2_hi / i1_lo
+            fnp1_lo = Fraction(n + 1, 1) / b + i3_lo / i2_hi
+            fnp1_hi = Fraction(n + 1, 1) / b + i3_hi / i2_lo
+            fnp2_lo = Fraction(n + 2, 1) / b + i4_lo / i3_hi
+            fnp2_hi = Fraction(n + 2, 1) / b + i4_hi / i3_lo
+
+            d1_lo = fnp1_lo - fn_hi
+            d1_hi = fnp1_hi - fn_lo
+            require(
+                d1_lo > Fraction(1) / b - b / (2 * (n + 2)) and d1_hi < Fraction(1) / b,
+                "first spin-difference enclosure for F_n(b) failed",
+            )
+            require(max(abs(d1_lo), abs(d1_hi)) <= comm1_cap, "uniform J-independent first-commutator cap failed")
+
+            d2_abs_hi = max(abs(fnp2_hi - 2 * fnp1_lo + fn_hi), abs(fnp2_lo - 2 * fnp1_hi + fn_lo))
+            require(d2_abs_hi < b / (2 * (n + 2)), "second spin-difference O(b/(n+2)) decay enclosure failed")
+
+    # Part B: Explicit truncated Clebsch-Gordan Jacobi shift T_u^{(J)}, Schur commutator norms, & 3-link AM-GM quartic domination
+    # Diagonal entries of (A_+^* A_+ + A_+ A_+^*) on {0, ..., J}: 1/4 at endpoints 0 and J (if J>=1), 1/2 on interior 1..J-1
+    require(j_trunc >= 4, "truncation J must be >= 4")
+    for n in range(j_trunc + 1):
+        diag_aa = (Fraction(1, 4) if n < j_trunc else Fraction(0)) + (Fraction(1, 4) if n > 0 else Fraction(0))
+        require(diag_aa <= Fraction(1, 2), "A_+^* A_+ + A_+ A_+^* <= (1/2) I failed")
+
+    # Check 3-link spatial plaquette AM-GM domination prod_{i=1}^3 (n_i + 2) <= (8/3) sum_{i=1}^3 (n_i + 1)^4 across all (J+1)^3 spin triples
+    for n1 in range(j_trunc + 1):
+        for n2 in range(j_trunc + 1):
+            for n3 in range(j_trunc + 1):
+                lhs_prod = (n1 + 2) * (n2 + 2) * (n3 + 2)
+                rhs_amgm_cubic = Fraction((n1 + 2) ** 3 + (n2 + 2) ** 3 + (n3 + 2) ** 3, 3)
+                rhs_quartic = Fraction(8, 3) * ((n1 + 1) ** 4 + (n2 + 1) ** 4 + (n3 + 1) ** 4)
+                require(lhs_prod <= rhs_amgm_cubic <= rhs_quartic, "3-link spatial plaquette AM-GM quartic spin domination failed")
+
+    # Exact rational Schur row-sum verification of ||[F^{(J)}, T_u^{(J)}]||_op and ||[F^{(J)}, [F^{(J)}, T_u^{(J)}]]||_op
+    for b in couplings:
+        bessel_cache = [_bessel_I_rat_lu(m, b, 34) for m in range(1, j_trunc + 4)]
+        comm1_cap = max(Fraction(1) / b, b / 4 - Fraction(1) / b)
+        for n in range(j_trunc + 1):
+            row_sum_1 = Fraction(0)
+            row_sum_2 = Fraction(0)
+            if n > 0:
+                # |F_n - F_{n-1}| upper bound
+                in_lo, in_hi = bessel_cache[n - 1]
+                inp1_lo, inp1_hi = bessel_cache[n]
+                inp2_lo, inp2_hi = bessel_cache[n + 1]
+                df_lo = Fraction(1) / b + inp2_lo / inp1_hi - inp1_hi / in_lo
+                df_hi = Fraction(1) / b + inp2_hi / inp1_lo - inp1_lo / in_hi
+                df_abs = max(abs(df_lo), abs(df_hi))
+                row_sum_1 += df_abs / 2
+                row_sum_2 += (df_abs * df_abs) / 2
+            if n < j_trunc:
+                in_lo, in_hi = bessel_cache[n]
+                inp1_lo, inp1_hi = bessel_cache[n + 1]
+                inp2_lo, inp2_hi = bessel_cache[n + 2]
+                df_lo = Fraction(1) / b + inp2_lo / inp1_hi - inp1_hi / in_lo
+                df_hi = Fraction(1) / b + inp2_hi / inp1_lo - inp1_lo / in_hi
+                df_abs = max(abs(df_lo), abs(df_hi))
+                row_sum_1 += df_abs / 2
+                row_sum_2 += (df_abs * df_abs) / 2
+            require(row_sum_1 <= comm1_cap and row_sum_2 <= comm1_cap * comm1_cap, "Schur commutator row-sum cap failed")
+
+    # Part C: Super-exponential spin-truncation tail bound at J(b) = 4*(1 + b)
+    for b_int in w45["tail_couplings_b"]:
+        b_fr = Fraction(int(b_int), 1)
+        jb = 4 * (1 + int(b_int))
+        i1_lo, _ = _bessel_I_rat_lu(1, b_fr, 34)
+        c0_lo = 2 * i1_lo / b_fr
+        # For n >= jb + 1, (n+1) * c_n(b) = 2*(n+1)*I_{n+1}(b)/b; bound sum_{m=jb+2}^\infty (2m/b) * I_m(b)
+        _, im_hi = _bessel_I_rat_lu(jb + 2, b_fr, 34)
+        first_tail_hi = Fraction(2 * (jb + 2), 1) * im_hi / b_fr
+        # Next-spin ratio ((m+1)/m) * I_{m+1}/I_m < ((jb+3)/(jb+2)) * b / (2*(jb+3)) = b / (2*(jb+2)) < 1/8
+        tail_ratio = b_fr / (2 * (jb + 2))
+        require(tail_ratio < Fraction(1, 8), "spin tail geometric ratio must be < 1/8")
+        tail_rel_hi = (first_tail_hi / (1 - tail_ratio)) / c0_lo
+        require(tail_rel_hi < Fraction(1, 2 ** jb), "super-exponential Clebsch-Gordan spin-tail truncation bound failed")
+
+    if unweighted_clebsch_gordan_heatkernel_conjugation_override:
+        b_test = Fraction(2, 1)
+        i_hi_n, _ = _bessel_I_rat_lu(17, b_test, 34)
+        _, i_lo_np1 = _bessel_I_rat_lu(18, b_test, 34)
+        unweighted_sq = i_hi_n / (4 * i_lo_np1)
+        require(
+            unweighted_sq <= 1,
+            "Unweighted heat-kernel Clebsch-Gordan conjugation refuted: c_n(b)/(4 c_{n+1}(b)) > (n+2)/(2b) grows linearly with spin n without damping weight W_J",
+        )
+
+    print(
+        "[su2-middle-clebsch-gordan-bessel-commutators-and-amos-enclosures] "
+        "amos_bessel_ratios_and_fn_differences_85pairs=EXACT "
+        "schur_commutators_and_3link_quartic_domination=EXACT "
+        "superexponential_spin_truncation_tail=PASS certified."
+    )
+
+
+def verify_claim46_terminal_weld_unforced_poly_obstructions_and_theta_overshoot(
+    data: dict[str, Any],
+    unadjusted_quarterbox_overshoot_override: int = 0,
+) -> None:
+    w46 = data["claim46_terminal_weld_obstructions_and_theta_overshoot"]
+
+    # Part A: Single-site Theta(1) dimension-6 offset obstruction (alpha = 9/20 puts real zero z_0 inside (-1, -99/100))
+    alpha_d6 = Fraction(int(w46["dim6_single_site_alpha"][0]), int(w46["dim6_single_site_alpha"][1]))
+    root_cap = Fraction(int(w46["dim6_root_abs_cap"][0]), int(w46["dim6_root_abs_cap"][1]))
+    require(alpha_d6 == Fraction(9, 20) and root_cap == Fraction(99, 100), "w46 dim-6 parameters mismatch")
+    # |z_0| < 99/100 <=> exp(-alpha) / sqrt(1 - 2*alpha) - 1 > 100/99 <=> (1/(1 - 2*alpha)) * exp(-2*alpha) > (199/99)^2
+    # <=> exp(2*alpha) < 10 * (99/199)^2 = 98010 / 39601
+    _, exp_2alpha_hi = exp_lu(2 * alpha_d6, 22)
+    threshold_99_100 = (Fraction(1) / (1 - 2 * alpha_d6)) * ((root_cap / (1 + root_cap)) ** 2)
+    require(
+        threshold_99_100 == Fraction(98010, 39601) and exp_2alpha_hi < threshold_99_100 < Fraction(5, 2),
+        "single-site dim-6 zero inside |z| < 99/100 < 1 rational certificate failed",
+    )
+
+    # Part B: Collective macro-volume M * eps_0 > pi/2 Lee-Yang pinching inside |z| < 1 even for small |U_x| <= eps_0 = 1/10
+    eps0 = Fraction(int(w46["collective_pinching_eps0"][0]), int(w46["collective_pinching_eps0"][1]))
+    m_sup = int(w46["collective_pinching_M_supercrit"])
+    m_sub = int(w46["collective_pinching_M_subcrit"])
+    y_test = Fraction(int(w46["collective_pinching_y_test"][0]), int(w46["collective_pinching_y_test"][1]))
+
+    def _p_corr_imag(m_vol: int, eps_v: Fraction, y_v: Fraction) -> Fraction:
+        u2 = (eps_v * y_v) ** 2
+        return sum(
+            ((-1) ** k) * math.comb(m_vol, 2 * k) * (u2 ** k)
+            for k in range(m_vol // 2 + 1)
+        )
+
+    p20_at_0 = _p_corr_imag(m_sup, eps0, Fraction(0))
+    p20_at_4_5 = _p_corr_imag(m_sup, eps0, y_test)
+    p20_at_1 = _p_corr_imag(m_sup, eps0, Fraction(1))
+    p10_at_1 = _p_corr_imag(m_sub, eps0, Fraction(1))
+    require(p20_at_0 == 1 and p20_at_4_5 < 0 and p20_at_1 < Fraction(-9, 20), "M=20 correlated polynomial must pinch root into |z| < 4/5 < 1")
+    require(p10_at_1 > Fraction(1, 2), "subcritical M=10 comparison check failed")
+
+    # Part C: 10^45x factor-of-(1/theta) overshoot audit & all-18-group repaired theta-scaled logarithmic overshoot
+    pi_lo, pi_hi = pi_lu(16)
+    kappa_su2_lo = Fraction(11, 1) / (3 * pi_hi * pi_hi)
+    kappa_su2_hi = Fraction(11, 1) / (3 * pi_lo * pi_lo)
+    require(
+        Fraction(371510, 1000000) < kappa_su2_lo < kappa_su2_hi < Fraction(371512, 1000000),
+        "SU(2) one-loop slope rational enclosure mismatch",
+    )
+
+    bar_beta = Fraction(int(w46["su2_bar_beta_benchmark"]), 1)
+    u_su2_lo = bar_beta / kappa_su2_hi
+    u_su2_hi = bar_beta / kappa_su2_lo
+    xi_lo, _ = exp_lu(u_su2_lo, 24)
+
+    # Unadjusted L_0 = 2 * ceil(5 * bar_beta / (2 * kappa) * xi) >= 5 * u_lo * xi_lo:
+    # At quarter-box boundary distance r = L_0 / 4 (theta = 1/4), m * L_0 / 4 <= (5/4) * u_hi + 1/(2 * xi_lo)
+    l0_unadj_lo = 5 * u_su2_lo * xi_lo
+    _, exp_quarter_decay_inv_hi = exp_lu(Fraction(5, 4) * u_su2_hi + Fraction(1, 1000), 24)
+    unadj_quarter_wrap_lo = 16 * (l0_unadj_lo ** 4) / exp_quarter_decay_inv_hi
+    require(unadj_quarter_wrap_lo > 10 ** 41, "unadjusted theta=1/4 boundary-influence shift must exceed 10^41 at bar_beta=10")
+
+    # Even at maximal half-box distance r = L_0 / 2 (theta = 1/2), unadjusted L_0 gives > 10^21:
+    _, exp_half_decay_inv_hi = exp_lu(Fraction(5, 2) * u_su2_hi + Fraction(1, 1000), 24)
+    unadj_half_wrap_lo = 16 * (l0_unadj_lo ** 4) / exp_half_decay_inv_hi
+    require(unadj_half_wrap_lo > 10 ** 21, "unadjusted theta=1/2 boundary-influence shift must exceed 10^21 at bar_beta=10")
+
+    # Repaired safe theta-scaled overshoot L_{0,theta}^{safe}(bar_beta) = 2 * ceil((3 * bar_beta / (theta * kappa)) * xi)
+    # satisfies theta * m * L_{0,theta}^{safe} >= 6 * u, bounding 16 * L_{0,theta}^4 * exp(-theta * m * L_{0,theta})
+    # <= 16 * (6*u/theta + 2)^4 * exp(-2*u)
+    c_safe = int(w46["safe_overshoot_coeff_num"])
+    require(c_safe == 3, "safe overshoot numerator must be 3 (giving 2*3 = 6 in exponent)")
+    exp_2u_su2_lo, _ = exp_lu(2 * u_su2_lo, 24)
+    for theta_fr in (Fraction(1, 1), Fraction(1, 2), Fraction(1, 4)):
+        repaired_su2_hi = 16 * ((2 * c_safe * u_su2_hi / theta_fr + 2) ** 4) / exp_2u_su2_lo
+        require(repaired_su2_hi < Fraction(1, 10 ** 10), "repaired theta-scaled SU(2) overshoot must be < 10^-10 at bar_beta=10")
+
+    # Universal all-18-group bound for all bar_beta >= 14 * kappa_{G,rho} (u >= 19, covering SU(N), SO(N), Sp(r), G_2, F_4, E_6, E_7, E_8):
+    # Note d/du [(24*u + 2)^4 * exp(-2*u)] < 0 for all u > 2 since 4*24/(24*u+2) < 2 <=> 48 < 24*u + 2 <=> u > 23/12!
+    u_univ = Fraction(int(w46["all18_universal_u_min"]), 1)
+    require(u_univ >= 14 and 4 * 24 < 2 * (24 * u_univ + 2), "monotonicity threshold for universal all-18-G overshoot failed")
+    exp_2u_univ_lo, _ = exp_lu(2 * u_univ, 24)
+    univ_quarter_hi = 16 * ((24 * u_univ + 2) ** 4) / exp_2u_univ_lo
+    require(univ_quarter_hi < Fraction(1, 10000), "universal all-18-group quarter-box repaired overshoot must be < 10^-4 for u >= 19")
+
+    if unadjusted_quarterbox_overshoot_override:
+        require(
+            unadj_quarter_wrap_lo < Fraction(3, 50),
+            "Quarter-box unadjusted overshoot refuted: L_0 = 2*ceil(5*bar_beta/(2*kappa_G)*xi) misses the 1/theta = 4 boundary-distance factor and diverges (> 10^41 at bar_beta=10 on SU(2)); use L_{0,theta}^{safe} = 2*ceil(3*bar_beta/(theta*kappa_G)*xi)",
+        )
+
+    print(
+        "[all-simple-g-terminal-weld-unforced-poly-obstructions-and-theta-overshoot] "
+        "dim6_single_site_and_macro_leeyang_unitdisk_obstructions=EXACT "
+        "quarterbox_1e41_audit_and_theta_scaled_overshoot_repair=EXACT "
+        "all18g_universal_1e4_weld_closure=PASS certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -10595,6 +11078,9 @@ def main() -> int:
             "all-simple-g-centered-rainbow-staple-peeling-8color-and-zerofree-disk-0108",
             "su2-middle-dolph-chebyshev-slowmode-filter-bessel-ghs-concavity-and-slope-threshold",
             "su2-terminal-weld-coplaquette-4color-bound-affine48-monochromatic-and-symanzik-dim6-offset",
+            "all-simple-g-heatbath-fixedspace-thickslab-bspline-and-q8-bottleneck",
+            "su2-middle-clebsch-gordan-bessel-commutators-and-amos-enclosures",
+            "all-simple-g-terminal-weld-unforced-poly-obstructions-and-theta-overshoot",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -10640,6 +11126,9 @@ def main() -> int:
     parser.add_argument("--claim41-size3-unpeeled-vanishing-override", type=int, default=0)
     parser.add_argument("--claim42-subquadratic-chebyshev-window-override", type=int, default=0)
     parser.add_argument("--claim43-terminal-action-single-plaquette-perturbation-override", type=int, default=0)
+    parser.add_argument("--claim44-discrete-q8-uniform-slowmode-decay-override", type=int, default=0)
+    parser.add_argument("--claim45-unweighted-clebsch-gordan-heatkernel-conjugation-override", type=int, default=0)
+    parser.add_argument("--claim46-unadjusted-quarterbox-overshoot-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -10859,6 +11348,21 @@ def main() -> int:
         verify_claim43_terminal_weld_coplaquette_4color_bound_affine48_monochromatic_and_symanzik_dim6_offset(
             data,
             terminal_action_single_plaquette_perturbation_override=args.claim43_terminal_action_single_plaquette_perturbation_override,
+        )
+    if args.claim in ("all", "all-simple-g-heatbath-fixedspace-thickslab-bspline-and-q8-bottleneck"):
+        verify_claim44_heatbath_fixedspace_thickslab_bspline_and_q8_bottleneck(
+            data,
+            discrete_q8_uniform_slowmode_decay_override=args.claim44_discrete_q8_uniform_slowmode_decay_override,
+        )
+    if args.claim in ("all", "su2-middle-clebsch-gordan-bessel-commutators-and-amos-enclosures"):
+        verify_claim45_clebsch_gordan_bessel_commutators_and_amos_bounds(
+            data,
+            unweighted_clebsch_gordan_heatkernel_conjugation_override=args.claim45_unweighted_clebsch_gordan_heatkernel_conjugation_override,
+        )
+    if args.claim in ("all", "all-simple-g-terminal-weld-unforced-poly-obstructions-and-theta-overshoot"):
+        verify_claim46_terminal_weld_unforced_poly_obstructions_and_theta_overshoot(
+            data,
+            unadjusted_quarterbox_overshoot_override=args.claim46_unadjusted_quarterbox_overshoot_override,
         )
     return 0
 

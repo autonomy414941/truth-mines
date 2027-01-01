@@ -5910,6 +5910,109 @@
       12
     ]
   },
+  "claim44_heatbath_fixedspace_thickslab_bspline_q8": {
+    "alpha_upgraded_threshold": [
+      3,
+      50
+    ],
+    "bspline_L": 64,
+    "bspline_boxcar_m0": 2,
+    "bspline_half_order_r": 2,
+    "eps_L_cap_at_0060": [
+      31,
+      1000
+    ],
+    "eps_to_alpha_slope_cap": [
+      31,
+      60
+    ],
+    "q8_alpha_liminf_floor": [
+      1089,
+      279841
+    ],
+    "q8_asymptotic_slice_cov": [
+      132,
+      529
+    ],
+    "q8_commuting_4tuples": 736,
+    "q8_v1_zero_classes": 22,
+    "q8_z2sq_cohomology_classes": 46,
+    "transfer_L": 8,
+    "transfer_eigenvalue_ratios": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "transfer_slab_halfwidth_m": 1
+  },
+  "claim45_clebsch_gordan_bessel_commutators": {
+    "couplings_b": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        12,
+        1
+      ]
+    ],
+    "jacobi_truncation_J": 12,
+    "max_spin_twice_n": 16,
+    "tail_couplings_b": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "claim46_terminal_weld_obstructions_and_theta_overshoot": {
+    "all18_universal_u_min": 19,
+    "collective_pinching_M_subcrit": 10,
+    "collective_pinching_M_supercrit": 20,
+    "collective_pinching_eps0": [
+      1,
+      10
+    ],
+    "collective_pinching_y_test": [
+      4,
+      5
+    ],
+    "dim6_root_abs_cap": [
+      99,
+      100
+    ],
+    "dim6_single_site_alpha": [
+      9,
+      20
+    ],
+    "safe_overshoot_coeff_num": 3,
+    "su2_bar_beta_benchmark": 10
+  },
   "claim4_intermediate_box_ladder": {
     "alpha_crit": {
       "16": "6433/100000",
