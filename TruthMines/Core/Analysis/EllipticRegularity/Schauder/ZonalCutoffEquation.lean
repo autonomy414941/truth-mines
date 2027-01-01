@@ -114,30 +114,27 @@ theorem sumLapCLM_Y_value (u : BoundedHolder P ℝ (m+2) α) (z : P) :
 /-- The complete localized equation. Small coefficient errors multiply
 the true order-two terms; every cutoff derivative is contained in the
 order-one map. This is an equality in the actual Hölder space. -/
-theorem zonal_cutoff_equation (hα : 0<α) (hα₁ : α≤1) {k ν δ : ℝ} (hδ : δ<1)
-    (u : EvenPeriodic2 (m+2) α) (hu : IsCosinePolynomial (u : ℝ × ℝ→ℝ))
+theorem radial_cutoff_equation (hα₁ : α≤1) {k ν δ : ℝ}
+    (U G : P→ℝ)
     {χ χ₀ : P→ℝ} (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport χ)
     (hs : tsupport χ⊆thinProduct k δ) (hone₀ : ∀ z∈tsupport χ,χ₀=ᶠ[𝓝 z] fun _=>1)
+    (hU : ∀ z∈tsupport χ,ContDiffAt ℝ 2 U z)
+    (heq : ∀ z∈tsupport χ,ambientAngular k ν U z=G z)
     (a b : BoundedHolder P ℝ m α)
     (hab : ∀ z∈thinProduct k δ,a z=1-radialQX k z ∧ b z=1-radialQY z)
     (w : BoundedHolder P ℝ (m+2) α) (w₀ : BoundedHolder P ℝ (m+1) α)
     (F : BoundedHolder P ℝ m α)
-    (hw : (w : P→ℝ)=fun z=>χ z*zonalLift u z)
-    (hw₀ : (w₀ : P→ℝ)=fun z=>χ₀ z*zonalLift u z)
-    (hF : (F : P→ℝ)=fun z=>χ z*zonalLift (weightedAngularOperator hα hα₁ i j k ν u) z) :
+    (hw : (w : P→ℝ)=fun z=>χ z*U z)
+    (hw₀ : (w₀ : P→ℝ)=fun z=>χ₀ z*U z)
+    (hF : (F : P→ℝ)=fun z=>χ z*G z) :
     shiftedLaplaceCLM 1 hα₁ w=(1-ν) • w.lowerHolder (by omega : m≤m+2) hα₁-
       F-angularCommCLM hα₁ k hχ hc w₀-
       BoundedHolder.mulHolder hα₁ a (sumLapCLM (angularLeftBasis i j) w)-
       BoundedHolder.mulHolder hα₁ b (sumLapCLM (angularRightBasis i j) w) := by
-  let U : P→ℝ := zonalLift u
-  have hU (z : P) (hz : z∈tsupport χ) : ContDiffAt ℝ 2 U z := by
-    have h := thinProduct_nonzero hδ (hs hz)
-    exact (hu.zonal_smooth h.1 h.2).of_le (by simp)
   have hW₀ (z : P) (hz : z∈tsupport χ) : (w₀ : P→ℝ)=ᶠ[𝓝 z] U := by
     rw [hw₀]
     filter_upwards [hone₀ z hz] with x hx
-    simp [hx,U]
-  have heq := (zonalLift_operator (i:=i) (j:=j) hα hα₁ k ν u hu).2
+    simp [hx]
   apply BoundedHolder.ext
   intro z
   have hc' := angularComm_identity hα₁ k hχ hc w₀ hU hW₀ z
@@ -145,9 +142,7 @@ theorem zonal_cutoff_equation (hα : 0<α) (hα₁ : α≤1) {k ν δ : ℝ} (h�
   rw [←hw'] at hc'
   have hF' : χ z*ambientAngular k ν U z=F z := by
     by_cases hz : z∈tsupport χ
-    · have h := thinProduct_nonzero hδ (hs hz)
-      rw [show ambientAngular k ν U z=zonalLift (weightedAngularOperator hα hα₁ i j k ν u) z
-        from heq z h.1 h.2,congrFun hF z]
+    · rw [heq z hz,congrFun hF z]
     · have hzero := image_eq_zero_of_notMem_tsupport hz
       rw [congrFun hF z,hzero,zero_mul,zero_mul]
   have hwz : w z=χ z*U z := congrFun hw z
@@ -183,6 +178,33 @@ theorem zonal_cutoff_equation (hα : 0<α) (hα₁ : α≤1) {k ν δ : ℝ} (h�
   linarith [show (1-radialQX k z)*angularLapX w z=angularLapX w z-radialQX k z*angularLapX w z by ring,
     show (1-radialQY z)*angularLapY w z=angularLapY w z-radialQY z*angularLapY w z by ring,
     show (1-ν)*w z=w z-ν*w z by ring]
+
+/-- The complete localized equation. Small coefficient errors multiply
+the true order-two terms; every cutoff derivative is contained in the
+order-one map. This is an equality in the actual Hölder space. -/
+theorem zonal_cutoff_equation (hα : 0<α) (hα₁ : α≤1) {k ν δ : ℝ} (hδ : δ<1)
+    (u : EvenPeriodic2 (m+2) α) (hu : IsCosinePolynomial (u : ℝ × ℝ→ℝ))
+    {χ χ₀ : P→ℝ} (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport χ)
+    (hs : tsupport χ⊆thinProduct k δ) (hone₀ : ∀ z∈tsupport χ,χ₀=ᶠ[𝓝 z] fun _=>1)
+    (a b : BoundedHolder P ℝ m α)
+    (hab : ∀ z∈thinProduct k δ,a z=1-radialQX k z ∧ b z=1-radialQY z)
+    (w : BoundedHolder P ℝ (m+2) α) (w₀ : BoundedHolder P ℝ (m+1) α)
+    (F : BoundedHolder P ℝ m α)
+    (hw : (w : P→ℝ)=fun z=>χ z*zonalLift u z)
+    (hw₀ : (w₀ : P→ℝ)=fun z=>χ₀ z*zonalLift u z)
+    (hF : (F : P→ℝ)=fun z=>χ z*zonalLift (weightedAngularOperator hα hα₁ i j k ν u) z) :
+    shiftedLaplaceCLM 1 hα₁ w=(1-ν) • w.lowerHolder (by omega : m≤m+2) hα₁-
+      F-angularCommCLM hα₁ k hχ hc w₀-
+      BoundedHolder.mulHolder hα₁ a (sumLapCLM (angularLeftBasis i j) w)-
+      BoundedHolder.mulHolder hα₁ b (sumLapCLM (angularRightBasis i j) w) := by
+  apply radial_cutoff_equation hα₁ (zonalLift u) (zonalLift (weightedAngularOperator hα hα₁ i j k ν u))
+    hχ hc hs hone₀ ?_ ?_ a b hab w w₀ F hw hw₀ hF
+  · intro z hz
+    have h := thinProduct_nonzero hδ (hs hz)
+    exact (hu.zonal_smooth h.1 h.2).of_le (by simp)
+  · intro z hz
+    have h := thinProduct_nonzero hδ (hs hz)
+    exact (zonalLift_operator (i:=i) (j:=j) hα hα₁ k ν u hu).2 z h.1 h.2
 
 end TruthMines.Core.Analysis.EllipticRegularity.Schauder
 end
