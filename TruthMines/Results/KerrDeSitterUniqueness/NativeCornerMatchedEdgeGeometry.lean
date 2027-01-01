@@ -43,10 +43,17 @@ theorem cornerMatchedEdgePull_gradSq (upper:Bool)(t:ℝ){f:OrbitPlane→ℝ}{z:E
   let w:=horizonAffine 0 (cornerNormalOffset upper) false z
   have hf':DifferentiableAt ℝ f (cornerShiftEquiv t w):=hf
   have hp:DifferentiableAt ℝ (cornerNormalizedPull 1 t f) w:=by
-    change DifferentiableAt ℝ f (euclideanPlane (horizonAffine t 0 false w)) at hf'
-    change DifferentiableAt ℝ (fun v=>f (euclideanPlane (horizonAffine t 0 false v))/(1:ℝ)) w
-    simpa only [div_one,Function.comp_apply] using
-      (hf'.comp w (euclideanPlane.differentiableAt.comp w ((horizonAffine_smooth t 0 false).differentiable (by simp) w)))
+    have he:DifferentiableAt ℝ f (euclideanPlane (horizonAffine t 0 false w)):=hf'
+    have hs:DifferentiableAt ℝ (f∘euclideanPlane) (horizonAffine t 0 false w):=
+      he.comp _ euclideanPlane.differentiableAt
+    let g:E₂→ℝ:=(f∘euclideanPlane)∘horizonAffine t 0 false
+    have hd:DifferentiableAt ℝ g w:=hs.comp w ((horizonAffine_smooth t 0 false).differentiable (by simp) w)
+    have eq:cornerNormalizedPull 1 t f=g:=by
+      funext v
+      change f (cornerShiftEquiv t v)/1=f (cornerShiftEquiv t v)
+      simp
+    rw [eq]
+    exact hd
   rw [cornerMatchedEdgePull_eq,horizonAffine_gradSq _ _ _ hp,cornerNormalizedPull_gradSq 1 t hf',one_pow,div_one]
   rfl
 
@@ -108,7 +115,7 @@ theorem nativeCornerMatchedEdge_fields (S:Space)(T:GlobalTwist S)(left north upp
   have hWp:=cornerMatchedEdgePull_smoothAt upper t hW
   refine ⟨hAp.sub contDiffAt_const,hWp.sub contDiffAt_const,?_,?_⟩
   · change Laplacian.laplacian (cornerMatchedEdgePull upper t W - (fun _ : E₂=>m)) z≤0
-    rw [(hWp.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),laplacian_const,sub_zero,
+    rw [(hWp.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero,
       cornerMatchedEdgePull_laplacian upper t hW]
     exact hL
   · change gradSq (fun w=>cornerMatchedEdgePull upper t A w-m/2) z=conformalDot 1 A A x
