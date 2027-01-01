@@ -48,7 +48,7 @@ theorem nativeCornerAngularCutoff_zero_low {θ:ℝ}(hθ:θ≤ -1):
 theorem nativeCornerAngularCutoff_zero_high {θ:ℝ}(hθ:Real.pi/2+1≤θ):
     nativeCornerAngularCutoff θ=0:=by
   unfold nativeCornerAngularCutoff
-  rw [Real.smoothTransition.zero_of_nonpos (by linarith),mul_zero]
+  rw [Real.smoothTransition.zero_of_nonpos (show Real.pi/2+1-θ≤0 by linarith),mul_zero]
 
 def nativeCornerHarmonicCutoff (v:E₂→ℝ)(p:OrbitPlane):ℝ:=
   nativeCornerAngularCutoff p.2*v (microscopicEuclidean p)
@@ -72,9 +72,12 @@ theorem nativeCornerHarmonicCutoff_smooth {v:E₂→ℝ}
     have hV:ContDiffAt ℝ ∞ v (microscopicEuclidean p):=(plane_harmonicAt_analyticAt (hv _ hmem)).contDiffAt
     exact ((nativeCornerAngularCutoff_smooth.comp contDiff_snd).contDiffAt).mul
       (hV.comp p microscopicEuclidean_smooth.contDiffAt)
-  · push_neg at hp
+  · have hp':p.2≤ -(Real.pi/2) ∨ Real.pi≤p.2:=by
+      by_cases hlo:p.2≤ -(Real.pi/2)
+      · exact Or.inl hlo
+      · exact Or.inr (le_of_not_gt (fun h=>hp ⟨lt_of_not_ge hlo,h⟩))
     have he:nativeCornerHarmonicCutoff v=ᶠ[𝓝 p] fun _:OrbitPlane=>0:=by
-      rcases hp with hp|hp
+      rcases hp' with hp|hp
       · have H:p.2< -1:=by linarith [Real.pi_gt_three]
         filter_upwards [(continuous_snd.continuousAt.tendsto.eventually (Iio_mem_nhds H))] with q hq
         unfold nativeCornerHarmonicCutoff
@@ -99,7 +102,8 @@ theorem nativeCornerHarmonicCutoff_laplacian_zero {v:E₂→ℝ}
   have he:F∘euclideanPlane=ᶠ[𝓝 x] v:=by
     filter_upwards [hU.mem_nhds hx] with y hy
     change F (euclideanPlane y)=v y
-    rw [nativeCornerHarmonicCutoff_eq v _ (Ioo_subset_Icc_self hy),microscopicEuclidean_leftInv]
+    have HY:(euclideanPlane y).2∈Ioo 0 (Real.pi/2):=hy
+    rw [nativeCornerHarmonicCutoff_eq v _ (Ioo_subset_Icc_self HY),microscopicEuclidean_leftInv]
   have H:=cornerPacked_laplacian (nativeCornerHarmonicCutoff_smooth hv).contDiffAt
     (z:=x)
   change Laplacian.laplacian (F∘euclideanPlane) x=conformalLaplacian 1 F (euclideanPlane x) at H
