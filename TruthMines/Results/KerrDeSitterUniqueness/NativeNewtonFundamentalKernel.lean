@@ -157,7 +157,7 @@ theorem gamma_laplacian_zero {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
       ![EuclideanSpace.basisFun (Fin n) ℝ i,EuclideanSpace.basisFun (Fin n) ℝ i]=
       radialWeight n x*(1-(n:ℝ)/‖x‖^2*(x i)^2):=by
     rw [iteratedFDeriv_two_apply,gamma_hessian_apply hn hx]
-    simp [pow_two,EuclideanSpace.inner_single_right]
+    simp [pow_two,EuclideanSpace.inner_single_right,mul_assoc]
   simp_rw [E,←Finset.mul_sum,Finset.sum_sub_distrib,←Finset.mul_sum]
   rw [←EuclideanSpace.real_norm_sq_eq]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
