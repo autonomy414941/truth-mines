@@ -99,11 +99,17 @@ theorem temporalRectangle_defect_le (U : GaugeConfig 2 L) (x : Site4D L)
       4 * ∑ j ∈ Finset.range n,
         (1-halfTrace (plaquetteHolonomy U ⟨(shiftSiteN x d j,0,d),hd⟩)) := by
     simp only [List.map_map, l, Function.comp_def, hsNormSq_defect, F, halfTrace_conj]
-    rw [List.sum_map_range, Finset.mul_sum]
+    rw [Finset.mul_sum]
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      simp only [List.range_succ, List.map_append, List.sum_append, List.map_cons,
+        List.map_nil, List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
   rw [hsum] at h
   simp only [l, List.length_map, List.length_range] at h
   linarith
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem shiftSiteN_winds (x : Site4D L) (d : Fin 4) :
     shiftSiteN x d (L d) = x := by
   funext i
@@ -126,7 +132,7 @@ theorem windingTrace_adjacent_sq_le (U : GaugeConfig 2 L) (x : Site4D L)
   have h := halfTrace_sub_sq_le A B
   rw [← hrect] at h
   have hh := temporalRectangle_defect_le U x hd (L d)
-  simp only [A, B, halfTrace_conj, ← sub_eq_add_neg, windingTrace] at h ⊢
+  simp only [A, B, halfTrace_conj, windingTrace] at h ⊢
   linarith
 
 /-- Finite-cylinder adjacent second moment. Translation invariance of the
@@ -144,13 +150,15 @@ theorem windingTrace_adjacent_expectation_le (β : ℝ) (x : Site4D L)
     continuous_const.sub (continuous_halfTrace.comp (continuous_plaquetteHolonomy _))
   have ht (y : Site4D L) : wilsonExpectation 2 L β (e y) = wilsonExpectation 2 L β (e x) := by
     rw [← wilsonExpectation_translateConfig β (y-x) (F := e x) (hc x)]
-    simp only [e, plaquetteHolonomy_translateConfig, add_sub_cancel]
+    simp only [e, plaquetteHolonomy_translateConfig, translatePlaquetteEquiv_mk, add_sub_cancel_left]
   rw [← integral_wilsonMeasure, ← integral_wilsonMeasure]
   have hi (y : Site4D L) : Integrable (e y) (wilsonMeasure 2 L β) :=
     (hc y).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hh := integral_mono
-    (((continuous_windingTrace d (shiftSite x 0)).sub (continuous_windingTrace d x)).pow 2)
-      .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hdiff : Integrable (fun U : GaugeConfig 2 L =>
+      (windingTrace d (shiftSite x 0) U - windingTrace d x U)^2) (wilsonMeasure 2 L β) :=
+    (((continuous_windingTrace d (shiftSite x 0)).sub (continuous_windingTrace d x)).pow 2
+      ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hh := integral_mono hdiff
     ((integrable_finsetSum _ (fun j _ => hi (shiftSiteN x d j))).const_mul (2*(L d:ℝ)))
     (fun U => windingTrace_adjacent_sq_le U x hd)
   rw [integral_const_mul, integral_finsetSum _ (fun j _ => hi (shiftSiteN x d j))] at hh
