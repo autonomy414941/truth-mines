@@ -18,6 +18,7 @@ higher regularity on the initial fields.
 
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 350000
+set_option maxHeartbeats 900000
 
 open scoped NNReal ContDiff Topology Matrix
 open TruthMines.Core.Analysis.HolderSpaces
@@ -98,9 +99,10 @@ theorem holderRegularResidual_promote_one (hα : 0<α) (ha : α<1)
   have h2 (x y : ℝ) (_hx : Real.sin x≠0) (_hy : Real.sin y≠0) :
       weightedAngularOperator hα ha.le 0 0 k 0 (u 2) (x,y)=s2 (x,y) := by
     have h := congrArg (fun f : Fin 4→Y => f 2 (x,y)) E
-    simp only [Pi.sub_apply,Pi.zero_apply,EvenPeriodic2.sub_apply,zero_value,
-      Matrix.cons_val_two,Matrix.cons_val_zero,EvenPeriodic2.add_apply,
-      EvenPeriodic2.smul_apply,LG] at h
+    change 0-L 2 (x,y) =
+      weightedAngularOperator hα ha.le 0 0 k 0 (u 2) (x,y)-Ty (u 0) (x,y)+
+        (Ty (u 1) (x,y)-k^2*Tx (u 1) (x,y)) at h
+    rw [LG] at h
     have e0 : Ty (u 0) (x,y)=Ty' U0 (x,y) :=
       cotDerivativeY_order_congr hα ha.le (u 0) U0 H0 x y
     have e1 : Ty (u 1) (x,y)=Ty' U1 (x,y) :=
@@ -116,9 +118,10 @@ theorem holderRegularResidual_promote_one (hα : 0<α) (ha : α<1)
   have h3 (x y : ℝ) (_hx : Real.sin x≠0) (_hy : Real.sin y≠0) :
       weightedAngularOperator hα ha.le 1 5 k 4 (u 3) (x,y)=s3 (x,y) := by
     have h := congrArg (fun f : Fin 4→Y => f 3 (x,y)) E
-    simp only [Pi.sub_apply,Pi.zero_apply,EvenPeriodic2.sub_apply,zero_value,
-      Matrix.cons_val_three,Matrix.cons_val_zero,EvenPeriodic2.add_apply,
-      EvenPeriodic2.smul_apply,LG] at h
+    change 0-L 3 (x,y) =
+      weightedAngularOperator hα ha.le 1 5 k 4 (u 3) (x,y)+B (Dy (u 0)) (x,y)-
+        4*B (Dy (u 1)) (x,y) at h
+    rw [LG] at h
     have Bc (w : X) (w' : X₊) (hw : (w : Plane→ℝ) = w') :
         B (Dy w) (x,y)=B' (Dy' w') (x,y) := by
       simp only [B,B',evenRepresentation_apply,Dy,Dy',
