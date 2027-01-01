@@ -80,7 +80,7 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
     have hδ:0<δ:=by dsimp [δ];positivity
     obtain ⟨N,hN⟩:=Metric.cauchySeq_iff.mp hP δ hδ
     refine ⟨N,?_⟩
-    intro a b ha hb
+    intro a ha b hb
     let f:ℝ×ℝ→ℝ:=(p a:ℝ×ℝ→ℝ)-(p b:ℝ×ℝ→ℝ)
     have hf:ContDiff ℝ ω f:=(hpω a).sub (hpω b)
     have hR:(radialExtend f:X×ℝ→ℝ)=
