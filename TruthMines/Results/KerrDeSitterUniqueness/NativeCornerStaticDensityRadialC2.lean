@@ -21,6 +21,7 @@ open scoped Topology ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis
 open TruthMines.Core.Analysis.HolderSpaces
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.Analysis.EllipticRegularity.DivergenceEllipticOp
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
