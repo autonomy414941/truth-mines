@@ -50,6 +50,46 @@ private theorem physicalP_mass_le_density (S:Space)(T:GlobalTwist S){z:E₂}
   have hB:0≤∑ i:Fin 2,(targetB S.μ A i w)^2:=Finset.sum_nonneg fun _ _=>sq_nonneg _
   linarith [abs_nonneg (A.q w)]
 
+/-- Uniform mass of the actual full interior density on a local
+physical disk, independently of the total modulus. -/
+theorem nativeInterior_density_disk_bounds {Λ J δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδ':δ<Real.pi/2):
+    ∃ R>0,∃ M≥0, R≤δ/8 ∧
+      ∀ (S:Space)(T:GlobalTwist S)(c:E₂),S.Λ=Λ→T.J=J→
+        c 0∈Icc δ (S.μ*Real.pi-δ)→c 1∈Icc δ (Real.pi-δ)→
+        ball c (4*R)⊆interiorDomain2 S ∧
+        IntegrableOn (fun z=>compactnessInteriorDensity S T (physicalTargetPoint S z)) (ball c (3*R)) ∧
+        (∫ z in ball c (3*R),compactnessInteriorDensity S T (physicalTargetPoint S z))≤M:=by
+  let R:=δ/8
+  have hR:0<R:=by dsimp [R];positivity
+  obtain ⟨C,hC,H⟩:=compactness_interior_unit_window hΛ hJ
+    (by linarith:0<δ/2) (by linarith:δ/2≤Real.pi-δ/2) (by linarith:Real.pi-δ/2<Real.pi)
+  let M:=C*(1+8*R)
+  refine ⟨R,hR,M,by dsimp [M];positivity,le_rfl,?_⟩
+  intro S T c hS hT hc0 hc1
+  obtain ⟨a,b,ha,hab,hb,hwidth,hint,hBand⟩:=nativeInterior_physical_window S hδ
+    (show 0<2*R by positivity) (show 2*(2*R)≤δ/2 by dsimp [R];linarith) hc0 hc1
+  have hU:ball c (4*R)⊆interiorDomain2 S:=by simpa only [show 2*(2*R)=4*R by ring] using hint
+  let B:=ball c (3*R)
+  let D:=Icc a b ×ˢ Icc (δ/2) (Real.pi-δ/2)
+  let E:=fun z:E₂=>compactnessInteriorDensity S T (physicalTargetPoint S z)
+  have hsub:B⊆physicalTargetPoint S ⁻¹' D:=by
+    apply Set.Subset.trans _ hBand
+    apply ball_subset_ball
+    linarith
+  have hE:IntegrableOn E (physicalTargetPoint S ⁻¹' D):=
+    physicalTargetPoint_integrableOn S ((compactnessInterior_strip_integrable S T
+      (by linarith:0<δ/2) (by linarith:Real.pi-δ/2<Real.pi)).mono_set
+        (fun z hz=>⟨⟨ha.trans hz.1.1,hz.1.2.trans hb⟩,hz.2⟩))
+  have hEbound:(∫ z in physicalTargetPoint S ⁻¹' D,E z)≤M:=by
+    rw [physicalTargetPoint_integral S (compactnessInteriorDensity S T) D]
+    exact (H S T hS hT a b ha hab hb).trans
+      (mul_le_mul_of_nonneg_left (by linarith : 1+S.μ*(b-a)≤1+8*R) hC.le)
+  have hEB:(∫ z in B,E z)≤M:=
+    (setIntegral_mono_set hE (Eventually.of_forall fun z=>compactnessInteriorDensity_nonneg S T _)
+      hsub.eventuallySubset).trans hEbound
+  exact ⟨hU,hE.mono_set hsub,hEB⟩
+
 /-- The true physical p has uniformly bounded absolute mass and
 Dirichlet energy on an interior disk of fixed radius. -/
 theorem nativeInterior_p_disk_bounds {Λ J δ:ℝ}
@@ -64,25 +104,13 @@ theorem nativeInterior_p_disk_bounds {Λ J δ:ℝ}
         IntegrableOn (gradSq p) (ball c (3*R)) ∧
         (∫ z in ball c (3*R),|p z|)≤M ∧
         (∫ z in ball c (3*R),gradSq p z)≤M:=by
-  let R:=δ/8
-  have hR:0<R:=by dsimp [R];positivity
-  obtain ⟨C,hC,H⟩:=compactness_interior_unit_window hΛ hJ
-    (by linarith:0<δ/2) (by linarith:δ/2≤Real.pi-δ/2) (by linarith:Real.pi-δ/2<Real.pi)
-  let M:=C*(1+8*R)
-  refine ⟨R,hR,M,by dsimp [M];positivity,le_rfl,?_⟩
+  obtain ⟨R,hR,M,hM,hrδ,H⟩:=nativeInterior_density_disk_bounds hΛ hJ hδ hδ'
+  refine ⟨R,hR,M,hM,hrδ,?_⟩
   intro S T c hS hT hc0 hc1
-  obtain ⟨a,b,ha,hab,hb,hwidth,hint,hBand⟩:=nativeInterior_physical_window S hδ
-    (show 0<2*R by positivity) (show 2*(2*R)≤δ/2 by dsimp [R];linarith) hc0 hc1
-  have hU:ball c (4*R)⊆interiorDomain2 S:=by simpa only [show 2*(2*R)=4*R by ring] using hint
+  obtain ⟨hU,hE,hEB⟩:=H S T c hS hT hc0 hc1
   let p:=physicalCoord S T 1
   let U:=ball c (4*R)
   let B:=ball c (3*R)
-  let D:=Icc a b ×ˢ Icc (δ/2) (Real.pi-δ/2)
-  let E:=fun z:E₂=>compactnessInteriorDensity S T (physicalTargetPoint S z)
-  have hsub:B⊆physicalTargetPoint S ⁻¹' D:=by
-    apply Set.Subset.trans _ hBand
-    apply ball_subset_ball
-    linarith
   have hps:ContDiffOn ℝ ∞ p U:=(physicalCoord_smoothOn S T 1).mono hU
   have hg:ContinuousOn (gradSq p) U:=by
     unfold gradSq
@@ -94,24 +122,13 @@ theorem nativeInterior_p_disk_bounds {Λ J δ:ℝ}
     ((hps.continuousOn.abs.mono hclosed).integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
   have hIg:IntegrableOn (gradSq p) B:=
     ((hg.mono hclosed).integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
-  have hE:IntegrableOn E (physicalTargetPoint S ⁻¹' D):=
-    physicalTargetPoint_integrableOn S ((compactnessInterior_strip_integrable S T
-      (by linarith:0<δ/2) (by linarith:Real.pi-δ/2<Real.pi)).mono_set
-        (fun z hz=>⟨⟨ha.trans hz.1.1,hz.1.2.trans hb⟩,hz.2⟩))
-  have hEbound:(∫ z in physicalTargetPoint S ⁻¹' D,E z)≤M:=by
-    rw [physicalTargetPoint_integral S (compactnessInteriorDensity S T) D]
-    exact (H S T hS hT a b ha hab hb).trans
-      (mul_le_mul_of_nonneg_left (by linarith : 1+S.μ*(b-a)≤1+8*R) hC.le)
-  have hEB:(∫ z in B,E z)≤M:=
-    (setIntegral_mono_set hE (Eventually.of_forall fun z=>compactnessInteriorDensity_nonneg S T _)
-      hsub.eventuallySubset).trans hEbound
   have hbg:B⊆U:=ball_subset_ball (by linarith)
-  have hP:(∫ z in B,|p z|)≤M:=(setIntegral_mono_on hIp (hE.mono_set hsub)
+  have hP:(∫ z in B,|p z|)≤M:=(setIntegral_mono_on hIp hE
       measurableSet_ball (fun z hz=>by
         have he:=physicalP_mass_le_density S T (hU (hbg hz))
         have hn:0≤gradSq p z:=Finset.sum_nonneg fun _ _=>sq_nonneg _
         exact (le_add_of_nonneg_right hn).trans he)).trans hEB
-  have hGrad:(∫ z in B,gradSq p z)≤M:=(setIntegral_mono_on hIg (hE.mono_set hsub)
+  have hGrad:(∫ z in B,gradSq p z)≤M:=(setIntegral_mono_on hIg hE
       measurableSet_ball (fun z hz=>by
         have he:=physicalP_mass_le_density S T (hU (hbg hz))
         exact (le_add_of_nonneg_left (abs_nonneg (p z))).trans he)).trans hEB
