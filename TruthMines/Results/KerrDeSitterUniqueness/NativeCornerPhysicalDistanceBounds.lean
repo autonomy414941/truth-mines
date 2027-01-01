@@ -155,7 +155,7 @@ theorem nativeCorner_physical_distance_estimate {Λ r0 δ B d₀ Mmax:ℝ}
   have hsD:s≤r*D:=nativePhysicalRodMargin_le_cornerRadius S left north hr hθ
   have hP:0≤P:=Finset.sum_nonneg fun _ _=>sq_nonneg _
   have hT:0≤T0:=by unfold T0;rw [targetTwistEnergy_eq_sum_B];exact Finset.sum_nonneg fun _ _=>sq_nonneg _
-  have hV:0≤V:=by unfold V targetPotential A;change 0≤2*S.Λ*Real.exp _;rw [hS];positivity
+  have hV:0≤V:=by unfold V targetPotential A;change 0≤2*(S.Λ*Real.exp _);rw [hS];positivity
   have hf:0≤f:=Finset.sum_nonneg fun _ _=>sq_nonneg _
   have hQeq:logCornerQ S left north r0 z=r^2*V:=logCornerQ_eq S T left north r0 hr
   have Hsys:=nativeLogCorner_halfPlane_system S T left north hr hx
@@ -167,7 +167,7 @@ theorem nativeCorner_physical_distance_estimate {Λ r0 δ B d₀ Mmax:ℝ}
     ring
   have hQb:=HQ S T t ht0' hS hrx hb hM θ hθ
   change D^2*logCornerQ S left north r0 z≤Q at hQb
-  rw [hQeq,←mul_pow] at hQb
+  rw [hQeq,←mul_assoc,←mul_pow] at hQb
   have hVB:s*Real.sqrt V≤Real.sqrt Q:=by
     apply (Real.le_sqrt (by positivity) hQ).2
     rw [mul_pow,Real.sq_sqrt hV]
