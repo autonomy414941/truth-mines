@@ -75,7 +75,8 @@ theorem fixedSpin_awayAxis_physical_logU_gradient_bound {Λ J A δ:ℝ}
   have hρ:=((HK S T z hS hT hx hy).2 z (mem_closedBall_self (by positivity))).2.2
   change ‖fderiv ℝ (physicalTargetScalar S f) z‖≤K at hρ
   have hρsq:=pow_le_pow_left₀ (norm_nonneg _) hρ 2
-  rw [gradientMagnitude_sq_eq_gradSq,physical_scalar_gradSq_eq S hf,dot_eq_dsum] at hρsq
+  rw [show ‖fderiv ℝ (physicalTargetScalar S f) z‖^2=gradSq (physicalTargetScalar S f) z from
+    gradientMagnitude_sq_eq_gradSq _ _,physical_scalar_gradSq_eq S hf,dot_eq_dsum] at hρsq
   have hD:(∑i:Fin 2,(d S.μ i f p)^2)≤K^2:=by
     simpa only [←pow_two] using hρsq
   have hPjet:conformalDot S.μ A₀.p A₀.p p+
@@ -100,7 +101,9 @@ theorem fixedSpin_awayAxis_physical_logU_gradient_bound {Λ J A δ:ℝ}
         rw [Finset.sum_add_distrib,Finset.mul_sum,Finset.mul_sum]
       _≤C:=by dsimp [C];linarith
   refine ⟨hA,?_⟩
-  rw [gradientMagnitude_sq_eq_gradSq,physical_scalar_gradSq_eq S ha,dot_eq_dsum]
+  change ‖fderiv ℝ (physicalTargetScalar S a) z‖^2≤C
+  rw [show ‖fderiv ℝ (physicalTargetScalar S a) z‖^2=gradSq (physicalTargetScalar S a) z from
+    gradientMagnitude_sq_eq_gradSq _ _,physical_scalar_gradSq_eq S ha,dot_eq_dsum]
   simpa only [←pow_two] using hA
 
 /-- Uniform bound for the actual coercive open-axis square density
@@ -156,7 +159,7 @@ theorem fixedSpin_awayAxis_openAxis_source_bound {Λ J A δ B:ℝ}
     (mul_le_mul_of_nonneg_left hPle (by positivity)))
   have hQ:0≤Q:=by
     dsimp [Q,A₀]
-    rw [actualTargetPotential_eq]
+    rw [actualTargetPotential_eq,hS]
     positivity
   have hQle:Q≤2*Λ*Real.exp (2*K):=by
     dsimp [Q,A₀]
