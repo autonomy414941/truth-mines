@@ -72,7 +72,7 @@ theorem nativeCorner_twist_square_uniform_decay {Λ r0 δ B d Mmax:ℝ}
     simpa using (hηLim.const_mul (3:ℝ)).div_const D
   have htime₀:∀ᶠ n in atTop,t₀≤t n:=(tendsto_atTop.1 htime) t₀
   have htime₁:∀ᶠ n in atTop,t₁≤t n:=(tendsto_atTop.1 htime) t₁
-  have hs:∀ᶠ n in atTop,3*(1/((n:ℝ)+1))/D<b:=(tendsto_order.1 hsmallLim).2 b hb
+  have hs:∀ᶠ n:ℕ in atTop,3*(1/((n:ℝ)+1))/D<b:=(tendsto_order.1 hsmallLim).2 b hb
   obtain ⟨n,hnt₀,hnt₁,hnb⟩:=(htime₀.and (htime₁.and hs)).exists
   let η:ℝ:=1/((n:ℝ)+1)
   have hη:0<η:=by dsimp [η];positivity
