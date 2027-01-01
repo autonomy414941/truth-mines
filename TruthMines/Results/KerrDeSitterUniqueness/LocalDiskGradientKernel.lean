@@ -86,7 +86,7 @@ private theorem rayFTC {u : Plane → ℝ} (hu : ContDiff ℝ ∞ u)
   have hd (t : ℝ) : HasDerivAt (fun s => u (s • (w:Plane))) (f t) t := by
     have hd' : HasDerivAt (fun s : ℝ => s • (w:Plane)) (w:Plane) t := by
       simpa using (hasDerivAt_id t).smul_const (w:Plane)
-    exact ((hu.differentiable (by simp) _).hasFDerivAt).comp_hasDerivAt t hd' 
+    exact ((hu.differentiable (by simp) _).hasFDerivAt).comp_hasDerivAt t hd'
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t) (hc.intervalIntegrable 0 r)
   simp only [zero_smul] at h
   rw [← h, ← Real.norm_eq_abs]
