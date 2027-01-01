@@ -129,11 +129,10 @@ theorem fineLinkEquiv_physicalEdge (c : Site4D K) (p : Occurrence) :
     have hd : (K i : ℤ) ∣ ((c i).val+(p.1 i/2)-
         ((c+coarseOffset K p.1) i).val : ℤ) := by
       rw [← ZMod.intCast_eq_intCast_iff_dvd_sub]
-      simp [coarseOffset,Pi.add_apply,Int.cast_add,ZMod.natCast_zmod_val]
+      simp [coarseOffset,Pi.add_apply,Int.cast_add]
     have he : 2*(c i).val+p.1 i-(n:ℤ) =
       2*((c i).val+(p.1 i/2)-((c+coarseOffset K p.1) i).val) := by
       dsimp [n]
-      push_cast
       omega
     rw [he,doubledSize,Nat.cast_mul,Nat.cast_ofNat]
     exact mul_dvd_mul_left 2 hd

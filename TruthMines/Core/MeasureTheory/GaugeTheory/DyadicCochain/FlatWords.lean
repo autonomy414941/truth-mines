@@ -99,6 +99,7 @@ theorem signedWord_skew (X : FineLink K→Mat J)
     · exact hX _
     · exact neg_mem (hX _)
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem flat_word_wilson (X : FineLink K→Mat J)
     (hX : ∀ e,X e∈skewAdjoint (Mat J)) (c : Site4D K) (l : List Occurrence) :
     wilsonPathHessian (wordFactors K (fun _=>1) X c l)=
@@ -109,6 +110,7 @@ theorem flat_word_wilson (X : FineLink K→Mat J)
   change (signedWord K X c l)ᴴ=-(signedWord K X c l) at h
   rw [h,neg_mul,Matrix.trace_neg,Complex.neg_re]
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem flat_word_blocking (X : FineLink K→Mat J) (c : Site4D K) (μ : Axis) :
     chordalPathHessian pathProbability
       (fun p : BlockPath=>wordFactors K (fun _=>1) X c (blockingWord p.1 p.2 μ)) 1 =

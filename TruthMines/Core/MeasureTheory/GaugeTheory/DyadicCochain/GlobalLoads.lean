@@ -32,7 +32,7 @@ theorem pathProbability_nonneg (p : BlockPath) : 0≤pathProbability p := by
 
 theorem pathProbability_sum : (∑ p : BlockPath,pathProbability p)=1 := by
   unfold pathProbability
-  simp only [Fintype.sum_prod_type,Prod.fst]
+  simp only [Fintype.sum_prod_type]
   simp_rw [← Finset.sum_div]
   have h := congrArg (fun n : ℤ => (n:ℝ)) path_total_numerator
   push_cast at h
@@ -91,9 +91,11 @@ def cellRowEnergy (X : FineLink K → Mat J) (e : CellEdge) : ℝ :=
 def fieldEnergy (X : FineLink K → Mat J) : ℝ :=
   ∑ e : CellEdge,cellRowEnergy K X e
 
+omit [DecidableEq J] [Nonempty J] in
 theorem cellRowEnergy_nonneg (X : FineLink K → Mat J) (e : CellEdge) :
     0≤cellRowEnergy K X e := Finset.sum_nonneg fun _ _=>sq_nonneg _
 
+omit [DecidableEq J] [Nonempty J] in
 theorem fieldEnergy_nonneg (X : FineLink K → Mat J) :
     0≤fieldEnergy K X := Finset.sum_nonneg fun e _=>cellRowEnergy_nonneg K X e
 
@@ -103,6 +105,7 @@ def occurrenceEnergy (X : FineLink K → Mat J) (c : Site4D K) (l : List Occurre
 def wordCellCount (l : List Occurrence) (e : CellEdge) : ℤ :=
   (l.map fun p=>unsignedLinkHit p.1 p.2.1 e).sum
 
+omit [DecidableEq J] [Nonempty J] in
 private theorem occurrenceEnergy_cellSum (X : FineLink K → Mat J) (p : Occurrence) :
     (∑ c : Site4D K,physicalEnergy K X (physicalEdge K c p)) =
       ∑ e : CellEdge,(unsignedLinkHit p.1 p.2.1 e:ℝ)*cellRowEnergy K X e := by
@@ -117,6 +120,7 @@ private theorem occurrenceEnergy_cellSum (X : FineLink K → Mat J) (p : Occurre
     simp [unsignedLinkHit,hn]
   · simp
 
+omit [DecidableEq J] [Nonempty J] in
 theorem occurrenceEnergy_total (X : FineLink K → Mat J) (l : List Occurrence) :
     (∑ c : Site4D K,occurrenceEnergy K X c l) =
       ∑ e : CellEdge,(wordCellCount l e:ℝ)*cellRowEnergy K X e := by

@@ -76,6 +76,7 @@ def periodicAction (U : FineLink K→unitary (Mat J)) (X : FineLink K→Mat J)
     (T : CoarseLink K→Mat J) (t : ℝ) : ℝ :=
   periodicWilsonAction K U X t+periodicBlockingAction K U X T t
 
+omit [Nonempty J] in
 theorem periodicWilsonAction_second (U : FineLink K→unitary (Mat J)) (X : FineLink K→Mat J) :
     deriv (deriv (periodicWilsonAction K U X)) 0=periodicWilsonHessian K U X := by
   unfold periodicWilsonAction
@@ -84,6 +85,7 @@ theorem periodicWilsonAction_second (U : FineLink K→unitary (Mat J)) (X : Fine
   rw [Fintype.sum_prod_type]
   rfl
 
+omit [Nonempty J] in
 theorem periodicBlockingAction_second (U : FineLink K→unitary (Mat J)) (X : FineLink K→Mat J)
     (T : CoarseLink K→Mat J) :
     deriv (deriv (periodicBlockingAction K U X T)) 0=periodicBlockingHessian K U X T := by
@@ -94,6 +96,7 @@ theorem periodicBlockingAction_second (U : FineLink K→unitary (Mat J)) (X : Fi
   rw [Fintype.sum_prod_type]
   rfl
 
+omit [Nonempty J] in
 theorem periodicAction_second (U : FineLink K→unitary (Mat J)) (X : FineLink K→Mat J)
     (T : CoarseLink K→Mat J) :
     deriv (deriv (periodicAction K U X T)) 0=periodicHessian K U X T := by

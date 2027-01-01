@@ -89,6 +89,7 @@ theorem periodicWilsonHessian_difference (U : FineLink K→unitary (Mat J))
       rw [wilson_occurrenceEnergy]
       ring
 
+omit [∀ (i : Fin 4), NeZero (K i)] [Nonempty J] in
 private theorem physicalTangentSquareMean_bound (U : FineLink K→unitary (Mat J))
     (X : FineLink K→Mat J) (c : Site4D K) (μ : Axis) :
     tangentSquareMean pathProbability
@@ -145,7 +146,7 @@ theorem periodicBlockingHessian_difference (U : FineLink K→unitary (Mat J))
     _ ≤ _ := by
       have h := mul_le_mul_of_nonneg_left (blocking_occurrenceEnergy K X)
         (show 0≤32*(13/2+4)*ε by positivity)
-      convert h using 1 <;> ring
+      convert h using 1; ring
 
 /-- Actual nonflat Hessian perturbation on every periodic size, with
 the independently checked path-length and unsigned incidence loads. -/

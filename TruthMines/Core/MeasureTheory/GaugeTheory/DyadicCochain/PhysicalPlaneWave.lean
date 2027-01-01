@@ -77,6 +77,7 @@ private theorem coarseOffset_sum (x : FinePoint) :
     simp [coarseAxis,Ne.symm hi]
   · simp
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem char_coarseOffset (ψ : CellChar K) (x : FinePoint) :
     ψ (coarseOffset K x)=∏ i,(ψ (coarseAxis K i))^(x i/2) := by
   rw [coarseOffset_sum]
@@ -104,6 +105,7 @@ theorem phaseProduct_fineParity (z : FourierLink) (x : FinePoint) :
   rw [← vertexPoint_fineParity_mod x i]
   cases h : vertexBit (fineParity x) i <;> simp [vertexPoint,h]
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 /-- The actual translated site and the native alias phase agree exactly,
 also for negative fine offsets and arbitrary periodic coarse sizes. -/
 theorem aliasMonomial (ψ : CellChar K) (z : FourierLink)
