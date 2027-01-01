@@ -70,7 +70,6 @@ private theorem cornerMatchedEdge_on_normal_line_uniform {Λ r0 δ B d Mmax:ℝ}
     exact Hnorm.trans hx.2
   have hp:cornerNormalOrbit upper (euclideanPlane w)=p:=by
     rw [show w=microscopicEuclidean (x,t) from rfl,microscopicEuclidean_plane,cornerNormalOrbit_apply]
-    rfl
   have hval:cornerNormalMatchedDensity S T left north upper r0 m w=u p:=by
     unfold cornerNormalMatchedDensity cornerNormalDensity u logCornerMatchedR
     rw [hp]
@@ -122,7 +121,7 @@ theorem cornerAngularDistance_sine {θ:ℝ}(hθ:θ∈Icc 0 (Real.pi/2)):
         show 2*(Real.pi/2-θ)=Real.pi-2*θ by ring,Real.sin_pi_sub]
   rw [E]
   have h1:=Real.mul_le_sin (show 0≤2*x by positivity) hxπ
-  refine ⟨by convert h1 using 1 <;> ring,?_⟩
+  refine ⟨by convert h1 using 1; ring,?_⟩
   exact (le_abs_self _).trans (Real.abs_sin_le_abs.trans_eq (abs_of_nonneg (by positivity)))
 
 /-- Uniform distance-comparable density and derivative bounds throughout
@@ -172,7 +171,7 @@ theorem nativeCornerMatchedWindow_density_distance_bound {Λ r0 δ B d Mmax:ℝ}
   let v:=logCornerMatchedR S T left north r0 m'
   have hshift:=HK S T left north hr hrx' hry' (t+s) t
     (by linarith [ht0.trans ht0',Real.pi_lt_four]) (by linarith [htI.trans ((le_max_left _ _).trans ht),Real.pi_lt_four])
-    (by rw [show t+s-t=s by ring];exact (abs_le.mpr hs).trans (by norm_num))
+    (by rw [show t+s-t=s by ring];apply abs_le.mpr;constructor <;> linarith [hs.1,hs.2])
   have hdiff:|m'-m|≤K:=hshift.1
   have hν0:Real.exp (-K)≤Real.exp (m'-m):=Real.exp_le_exp.mpr (abs_le.mp hdiff).1
   have hν1:Real.exp (m'-m)≤Real.exp K:=Real.exp_le_exp.mpr (abs_le.mp hdiff).2
