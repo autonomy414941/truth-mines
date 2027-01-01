@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerGeometry
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeRelativeTwistCollar
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
 /-! # Actual corner/open-axis overlap geometry
@@ -82,15 +83,14 @@ theorem logCorner_outer_axis_overlap {μ r0 δ t θ:ℝ}(hμ:0<μ)(hr:0<r0)(hrδ
          _≤δ:=by linarith
   have hPhys:μ*p.1=if left then X else μ*Real.pi-X:=by
     cases left <;> simp only [logCornerMap,logCornerSide,logCornerSign,Bool.false_eq_true,
-      if_false,if_true,one_mul,p]
-    all_goals change _=_
-    all_goals field_simp [hμ.ne'] <;> ring
+      ite_false,ite_true,one_mul,p]
+    all_goals (field_simp [hμ.ne']; ring)
   change r0/4≤μ*p.1∧μ*p.1≤μ*Real.pi-r0/4∧_
   rw [hPhys]
   refine ⟨?_,?_,?_⟩
-  · cases left <;> simp only [Bool.false_eq_true,if_false,if_true] <;>
+  · cases left <;> simp only [Bool.false_eq_true,ite_false,ite_true] <;>
       linarith only [hXL,hXU,hrx,hr]
-  · cases left <;> simp only [Bool.false_eq_true,if_false,if_true] <;>
+  · cases left <;> simp only [Bool.false_eq_true,ite_false,ite_true] <;>
       linarith only [hXL,hXU,hrx,hr]
   · cases north
     · change Real.pi+(-1)*Y∈Icc (Real.pi-δ) Real.pi
@@ -120,10 +120,8 @@ theorem logCorner_axis_outer_inverse {μ r0 X Y:ℝ}(hr:0<r0)
     nlinarith only [hR2,sq_nonneg Y,hr0,hXp]
   have hrp:0<r:=hXp.trans_le hXL
   have hRlow:r0/8≤r:=hX.1.trans hXL
-  have hXS:X^2≤(r0/2)^2:=by
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hX.2) (add_nonneg hXp.le (by positivity))]
-  have hYS:Y^2≤(r0/16)^2:=by
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hY.2) (add_nonneg hY.1 (by positivity))]
+  have hXS:X^2≤(r0/2)^2:=pow_le_pow_left₀ hXp.le hX.2 2
+  have hYS:Y^2≤(r0/16)^2:=pow_le_pow_left₀ hY.1 hY.2 2
   have hRupper:r≤r0:=by nlinarith only [hR2,hXS,hYS,hr0,hr]
   have hRat:0<r0/r:=div_pos hr hrp
   have htimeL:0≤z.1:=Real.log_nonneg ((le_div_iff₀ hrp).2 (by simpa using hRupper))
@@ -139,7 +137,6 @@ theorem logCorner_axis_outer_inverse {μ r0 X Y:ℝ}(hr:0<r0)
     field_simp [hr.ne',hrp.ne']
   have hSS:1+(Y/X)^2=(X^2+Y^2)/X^2:=by
     field_simp [hXp.ne']
-    ring
   have hDen:Real.sqrt (1+(Y/X)^2)=r/X:=by
     rw [hSS,Real.sqrt_div (by positivity),Real.sqrt_sq hXp.le]
     rfl
