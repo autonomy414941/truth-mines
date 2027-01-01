@@ -20,8 +20,7 @@ deriving the compactness step directly from Mathlib's inverse-system König's In
 - `finite_ltree_size_le`: for any finite label type `α` and bound `m : ℕ`, the set of trees of
   size at most `m` is finite.
 - `wqo_finite_miniaturization`: general compactness/miniaturization principle for any
-  `WellQuasiOrdered` relation whose size-bounded slices are finite (via the prefix-tree wrapper
-  `konig_prefix_tree` around `exists_seq_forall_proj_of_forall_finite`).
+  `WellQuasiOrdered` relation whose size-bounded slices are finite.
 - `friedman_tree_miniaturization` and `friedman_unordered_tree_miniaturization`: for every `k : ℕ`
   and size bound `b : ℕ → ℕ`, there exists `N : ℕ` such that every sequence of `N` `Fin k`-labeled
   trees with `(T i).size ≤ b i` contains `i < j` with `TreeEmbed Eq (T i) (T j)` (respectively

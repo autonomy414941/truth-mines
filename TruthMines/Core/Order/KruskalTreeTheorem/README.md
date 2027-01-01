@@ -19,7 +19,7 @@ This package builds directly on Mathlib v4.35.0 without duplicating `WellQuasiOr
 
 - `Mathlib.Order.WellFoundedSet`: `Set.PartiallyWellOrderedOn`, `Set.PartiallyWellOrderedOn.iff_not_exists_isMinBadSeq`, `Set.PartiallyWellOrderedOn.iff_forall_not_isBadSeq`, `Set.PartiallyWellOrderedOn.exists_monotone_subseq`, `Set.partiallyWellOrderedOn_univ_iff`, and **Higman's Lemma** `Set.PartiallyWellOrderedOn.partiallyWellOrderedOn_sublistForall₂`.
 - `Mathlib.Order.WellQuasiOrder` (transitively via `WellFoundedSet`): `WellQuasiOrdered` and `Finite.wellQuasiOrdered`.
-- `Mathlib.Order.KonigLemma`: **König's Infinity Lemma** for inverse systems (`exists_seq_forall_proj_of_forall_finite`), used directly for the compactness step (`konig_prefix_tree` / `wqo_finite_miniaturization`).
+- `Mathlib.Order.KonigLemma`: **König's Infinity Lemma** for inverse systems (`exists_seq_forall_proj_of_forall_finite`), used directly for the compactness step in `wqo_finite_miniaturization`.
 - `Mathlib.Data.List.Forall2`: `List.SublistForall₂` and `List.sublistForall₂_map_right_iff`.
 - `Mathlib.Data.List.Perm.Basic` & `Mathlib.Algebra.BigOperators.Group.List.Basic`: `List.Perm`, `List.getElem_cons_eraseIdx_perm`, `List.Perm.map`, `List.Perm.sum_eq`.
 - `Mathlib.Basic.Finite.Prod`, `Mathlib.Basic.Finite.Sigma`, `Mathlib.Data.Fintype.Pi`, `Mathlib.Data.Set.Finite.Basic`: `Finite.of_injective`, `Set.toFinite`, and finite dependent function instances.
@@ -32,7 +32,7 @@ This package builds directly on Mathlib v4.35.0 without duplicating `WellQuasiOr
 |---|---|
 | `LabeledTrees.lean` | `LTree`, `LTree.label`, `LTree.children`, `LTree.size`, `LTree.ind`, `LTree.HasLabel`, `LTree.ProperSubtree`, `TreeEmbed`, `treeEmbed_node_iff`, `TreeEmbed.{refl,trans,isPreorder,mono,size_le,eq_of_size_eq}`, `UnorderedTreeEmbed`, `unorderedTreeEmbed_node_iff`, `unorderedTreeEmbed_node_iff_perm`, `UnorderedTreeEmbed.{refl,trans,isPreorder,mono,size_le}`, `TreeEmbed.toUnordered`, `hasLabel_iff_treeEmbed_leaf`, `hasLabel_iff_unorderedTreeEmbed_leaf`. |
 | `KruskalTheorem.lean` | `kruskal_tree_theorem`, `wellQuasiOrdered_treeEmbed`, `kruskal_tree_theorem_seq`, `kruskal_tree_theorem_finite`, `wellQuasiOrdered_treeEmbed_eq_of_finite`, `kruskal_tree_theorem_unlabeled`, `kruskal_unordered_tree_theorem`, `wellQuasiOrdered_unorderedTreeEmbed`, `kruskal_unordered_tree_theorem_finite`, `wellQuasiOrdered_unorderedTreeEmbed_eq_of_finite`, `kruskal_unordered_tree_theorem_unlabeled`. |
-| `FriedmanTreeFiniteness.lean` | `finite_ltree_size_le`, `wqo_finite_miniaturization` (with prefix-tree wrapper `konig_prefix_tree` over `exists_seq_forall_proj_of_forall_finite`), `friedman_tree_miniaturization`, `friedman_unordered_tree_miniaturization`, `IsFriedmanBadSeq`, `friedmanBoundOfWQO`, `friedmanTreeBound`, `friedmanOrderedTreeBound`, `exists_bad_treeSeq_of_le`, `not_exists_bad_treeSeq_of_gt`, `friedmanTreeBound_eq_iff`, `friedmanTreeBound_le_ordered`, and exact values `friedmanTreeBound_{zero,one,two}` and `friedmanOrderedTreeBound_{zero,one,two}`. |
+| `FriedmanTreeFiniteness.lean` | `finite_ltree_size_le`, `wqo_finite_miniaturization`, `friedman_tree_miniaturization`, `friedman_unordered_tree_miniaturization`, `IsFriedmanBadSeq`, `friedmanBoundOfWQO`, `friedmanTreeBound`, `friedmanOrderedTreeBound`, `exists_bad_treeSeq_of_le`, `not_exists_bad_treeSeq_of_gt`, `friedmanTreeBound_eq_iff`, `friedmanTreeBound_le_ordered`, and exact values `friedmanTreeBound_{zero,one,two}` and `friedmanOrderedTreeBound_{zero,one,two}`. |
 
 ## Key Declarations
 
