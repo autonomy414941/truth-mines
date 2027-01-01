@@ -27,9 +27,10 @@ proper-subtree structure, and both ordered (`TreeEmbed r`) and unordered
 - `LTree.size`: vertex count of a tree (`≥ 1`).
 - `LTree.HasLabel`: predicate asserting that a label occurs at some vertex of a tree.
 - `LTree.ProperSubtree`: strict subtree relation on `LTree α`.
-- `TreeEmbed r`: ordered homeomorphic tree embedding relative to a label relation `r`, built
-  directly over Mathlib's `List.SublistForall₂`.
-- `UnorderedTreeEmbed r`: unordered homeomorphic tree embedding relative to `r`, proved equivalent
+- `TreeEmbed r`: ordered homeomorphic tree embedding relative to a label relation `r`
+  (Gallier 1991, Def. 4.4), built directly over Mathlib's `List.SublistForall₂`.
+- `UnorderedTreeEmbed r`: unordered homeomorphic tree embedding relative to `r`
+  (Kruskal 1960; cf. Gallier 1991, Def. 4.14), proved equivalent
   to the permutation-plus-`List.SublistForall₂` formulation (`unorderedTreeEmbed_node_iff_perm`).
 
 ## Main Results
@@ -322,15 +323,6 @@ private theorem perm_to_equiv {β : Type u} {l₁ l₂ : List β} (h : l₁.Perm
     rcases ih₂ with ⟨e₂, he₂⟩
     exact ⟨e₁.trans e₂, fun i => (he₁ i).trans (he₂ (e₁ i))⟩
 
-private theorem perm_cons_eraseIdx {β : Type u} (l : List β) (j : Fin l.length) :
-    (l[j] :: l.eraseIdx j.1).Perm l := by
-  induction l with
-  | nil => exact Fin.elim0 j
-  | cons a l ih =>
-    cases j using Fin.cases with
-    | zero => exact .refl _
-    | succ k => exact (List.Perm.swap a l[k] (l.eraseIdx k.1)).trans ((ih k).cons a)
-
 private theorem exists_embedding_iff_exists_perm_sublistForall₂ {β : Type u} {R : β → β → Prop}
     {l₁ l₂ : List β} :
     (∃ φ : Fin l₁.length ↪ Fin l₂.length, ∀ i : Fin l₁.length, R l₁[i] l₂[φ i]) ↔
@@ -383,7 +375,7 @@ private theorem exists_embedding_iff_exists_perm_sublistForall₂ {β : Type u} 
           rw [hψ_get i]
           exact hφ i.succ⟩ with ⟨l'', hl''_perm, hl''_sub⟩
       refine ⟨l₂[j₀] :: l'', ?_, .cons (hφ 0) hl''_sub⟩
-      exact (hl''_perm.cons l₂[j₀]).trans (perm_cons_eraseIdx l₂ j₀)
+      exact (hl''_perm.cons l₂[j₀]).trans (List.getElem_cons_eraseIdx_perm j₀.2)
   · rintro ⟨l₂', hperm, hsub⟩
     rcases sublistForall₂_to_embedding hsub with ⟨φ, hφ⟩
     rcases perm_to_equiv hperm with ⟨e, he⟩

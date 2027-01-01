@@ -5,19 +5,23 @@ public import TruthMines.Core.Order.KruskalTreeTheorem.KruskalTheorem
 
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Basic.Finite.Sigma
-import Mathlib.Data.Fintype.Lattice
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Order.KonigLemma
 
 /-!
 # Friedman's Finite Miniaturization of Kruskal's Theorem and Finiteness of `TREE(k)`
 
 This module establishes Harvey Friedman's finite miniaturization of Kruskal's Tree Theorem and the
-unconditional well-definedness (finiteness) and exact small values of the `TREE(k)` function:
+unconditional well-definedness (finiteness) and exact small values of the `TREE(k)` function,
+deriving the compactness step directly from Mathlib's inverse-system König's Infinity Lemma
+(`exists_seq_forall_proj_of_forall_finite` in `Mathlib.Order.KonigLemma`):
 
 - `finite_ltree_size_le`: for any finite label type `α` and bound `m : ℕ`, the set of trees of
   size at most `m` is finite.
-- `konig_prefix_tree`: König's Infinity Lemma for finitely-branching dependent prefix trees.
 - `wqo_finite_miniaturization`: general compactness/miniaturization principle for any
-  `WellQuasiOrdered` relation whose size-bounded slices are finite.
+  `WellQuasiOrdered` relation whose size-bounded slices are finite (via the prefix-tree wrapper
+  `konig_prefix_tree` around `exists_seq_forall_proj_of_forall_finite`).
 - `friedman_tree_miniaturization` and `friedman_unordered_tree_miniaturization`: for every `k : ℕ`
   and size bound `b : ℕ → ℕ`, there exists `N : ℕ` such that every sequence of `N` `Fin k`-labeled
   trees with `(T i).size ≤ b i` contains `i < j` with `TreeEmbed Eq (T i) (T j)` (respectively
@@ -30,13 +34,16 @@ unconditional well-definedness (finiteness) and exact small values of the `TREE(
 
 ## References
 
-- H. Friedman, *On the necessary use of abstract set theory*, Adv. Math. 41 (1981), 209–280;
-  and *Finite functions and the necessary use of large cardinals*, Ann. of Math. 148 (1998),
-  803–893.
 - S. G. Simpson, *Nonprovability of certain combinatorial properties of finite trees*, in
-  *Harvey Friedman's Research on the Foundations of Mathematics* (North-Holland, 1985), 87–117.
+  *Harvey Friedman's Research on the Foundations of Mathematics* (Studies in Logic and the
+  Foundations of Mathematics 117, North-Holland, 1985), 87–117 (Theorem 1.8).
+- R. L. Smith, *The consistency strength of some finite forms of Higman's theorem and Kruskal's
+  theorem*, in *Harvey Friedman's Research on the Foundations of Mathematics* (North-Holland,
+  1985), 119–136.
 - J. H. Gallier, *What's so special about Kruskal's theorem and the ordinal Γ₀? A survey of some
-  results in proof theory*, Ann. Pure Appl. Logic 53 (1991), 199–260.
+  results in proof theory*, Ann. Pure Appl. Logic 53 (1991), 199–260 (§5, Theorem 5.1).
+- H. M. Friedman, *Enormous Integers in Real Life* (2000) and FOM postings
+  *272:Sigma01/optimal* & *273:Sigma01/optimal/size* (March 2006).
 -/
 
 @[expose] public section
@@ -99,7 +106,8 @@ theorem finite_ltree_size_le {α : Type u} [Finite α] (m : ℕ) :
     have : Finite { t : LTree α // t.size ≤ m + 1 } := Finite.of_injective encode hinj
     exact Set.finite_coe_iff.mp ‹Finite { t : LTree α // t.size ≤ m + 1 }›
 
-/-- **König's Infinity Lemma** for finitely-branching dependent prefix trees: if each level `B n`
+/-- Prefix-tree adapter for Mathlib's inverse-system König's Infinity Lemma
+(`exists_seq_forall_proj_of_forall_finite` in `Mathlib.Order.KonigLemma`): if each level `B n`
 is finite and `P` is a downward-closed predicate on finite prefixes `(i : Fin n) → B i` that is
 inhabited at every length `n`, then there exists an infinite branch `f : (n : ℕ) → B n` whose
 every finite prefix satisfies `P`. -/
@@ -108,91 +116,28 @@ theorem konig_prefix_tree {B : ℕ → Type u} [∀ n, Finite (B n)]
     (hdown : ∀ n (s : (i : Fin (n + 1)) → B i.1), P (n + 1) s → P n (fun i => s i.castSucc))
     (hinf : ∀ n, ∃ s : (i : Fin n) → B i.1, P n s) :
     ∃ f : (n : ℕ) → B n, ∀ n, P n (fun i => f i.1) := by
-  classical
-  let extPref (n : ℕ) (s : (i : Fin n) → B i.1) (x : B n) (i : Fin (n + 1)) : B i.1 :=
-    if h : i.1 < n then s ⟨i.1, h⟩ else cast (congrArg B (by omega)) x
-  have hdown_le : ∀ {n m : ℕ} (hnm : n ≤ m) (t : (i : Fin m) → B i.1),
-      P m t → P n (fun i => t ⟨i.1, lt_of_lt_of_le i.2 hnm⟩) := by
-    intro n m hnm
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
-    induction k with
+  have hdown_le : ∀ {i j : ℕ} (hij : i ≤ j) (t : (k : Fin j) → B k.1),
+      P j t → P i (fun k => t ⟨k.1, lt_of_lt_of_le k.2 hij⟩) := by
+    intro i j hij
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hij
+    induction d with
     | zero => intro t ht; simpa using ht
-    | succ k ih =>
+    | succ d ih =>
       intro t ht
-      exact ih (Nat.le_add_right n k) (fun i => t i.castSucc) (hdown (n + k) t ht)
-  let Extendable (n : ℕ) (s : (i : Fin n) → B i.1) : Prop :=
-    ∀ m (hnm : n ≤ m), ∃ t : (i : Fin m) → B i.1,
-      P m t ∧ ∀ i : Fin n, t ⟨i.1, lt_of_lt_of_le i.2 hnm⟩ = s i
-  have hex0 : Extendable 0 (fun i => Fin.elim0 i) := by
-    intro m _
-    obtain ⟨t, ht⟩ := hinf m
-    exact ⟨t, ht, fun i => Fin.elim0 i⟩
-  have hstep : ∀ n (s : (i : Fin n) → B i.1), Extendable n s →
-      ∃ x : B n, Extendable (n + 1) (extPref n s x) := by
-    intro n s hs
-    by_contra hnone
-    push Not at hnone
-    have hfail : ∀ x : B n, ∃ m : ℕ, ∃ hnm : n + 1 ≤ m,
-        ∀ t : (i : Fin m) → B i.1, P m t →
-          ¬ ∀ i : Fin (n + 1), t ⟨i.1, lt_of_lt_of_le i.2 hnm⟩ = extPref n s x i := by
-      intro x
-      have hx := hnone x
-      dsimp only [Extendable] at hx
-      push Not at hx
-      obtain ⟨m, hnm, hm⟩ := hx
-      exact ⟨m, hnm, fun t ht hall => let ⟨i, hi⟩ := hm t ht; hi (hall i)⟩
-    let badM : B n → ℕ := fun x => Classical.choose (hfail x)
-    have hbadM_ge : ∀ x : B n, n + 1 ≤ badM x := fun x =>
-      Classical.choose (Classical.choose_spec (hfail x))
-    have hbadM_spec : ∀ x : B n, ∀ t : (i : Fin (badM x)) → B i.1, P (badM x) t →
-        ¬ ∀ i : Fin (n + 1), t ⟨i.1, lt_of_lt_of_le i.2 (hbadM_ge x)⟩ = extPref n s x i :=
-      fun x => Classical.choose_spec (Classical.choose_spec (hfail x))
-    have : Fintype (B n) := Fintype.ofFinite (B n)
-    let M : ℕ := max (n + 1) (Finset.univ.sup badM)
-    have hM_ge_n : n ≤ M := le_trans (Nat.le_succ n) (le_max_left _ _)
-    obtain ⟨t, htP, hts⟩ := hs M hM_ge_n
-    let x₀ : B n := t ⟨n, lt_of_lt_of_le (Nat.lt_succ_self n) (le_max_left _ _)⟩
-    have hbad_le_M : badM x₀ ≤ M :=
-      le_trans (Finset.le_sup (f := badM) (Finset.mem_univ x₀)) (le_max_right _ _)
-    let t' : (i : Fin (badM x₀)) → B i.1 := fun i => t ⟨i.1, lt_of_lt_of_le i.2 hbad_le_M⟩
-    have ht'P : P (badM x₀) t' := hdown_le hbad_le_M t htP
-    refine hbadM_spec x₀ t' ht'P fun i => ?_
-    dsimp only [t', extPref]
-    by_cases hlt : i.1 < n
-    · simp only [hlt, ↓reduceDIte]
-      exact hts ⟨i.1, hlt⟩
-    · simp only [hlt, ↓reduceDIte]
-      have hi : i.1 = n := by omega
-      cases i with
-      | mk val hval =>
-        dsimp only at hi
-        subst hi
-        rfl
-  let seq : (n : ℕ) → { s : (i : Fin n) → B i.1 // Extendable n s } :=
-    Nat.rec ⟨fun i => Fin.elim0 i, hex0⟩ fun n sn =>
-      let h := hstep n sn.1 sn.2
-      ⟨extPref n sn.1 (Classical.choose h), Classical.choose_spec h⟩
-  have hcompat_le : ∀ {n m : ℕ} (hnm : n ≤ m) (i : Fin n),
-      (seq m).1 ⟨i.1, lt_of_lt_of_le i.2 hnm⟩ = (seq n).1 i := by
-    intro n m hnm
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
-    induction k with
-    | zero => intro i; rfl
-    | succ k ih =>
-      intro i
-      change extPref (n + k) (seq (n + k)).1 _ ⟨i.1, _⟩ = (seq n).1 i
-      have hi : i.1 < n + k := by omega
-      simp only [extPref, hi, ↓reduceDIte]
-      exact ih (Nat.le_add_right n k) i
-  let f : (n : ℕ) → B n := fun n => (seq (n + 1)).1 ⟨n, Nat.lt_succ_self n⟩
-  refine ⟨f, fun n => ?_⟩
-  have hseq_eq : (fun i : Fin n => f i.1) = (seq n).1 := by
-    funext i
-    exact (hcompat_le (Nat.succ_le_of_lt i.2) ⟨i.1, Nat.lt_succ_self i.1⟩).symm
-  rw [hseq_eq]
-  obtain ⟨t, htP, hteq⟩ := (seq n).2 n (le_refl n)
-  have ht_eq : t = (seq n).1 := funext hteq
-  rwa [← ht_eq]
+      exact ih (Nat.le_add_right i d) (fun k => t k.castSucc) (hdown (i + d) t ht)
+  let α : ℕ → Type u := fun n => { s : (k : Fin n) → B k.1 // P n s }
+  have : ∀ n, Nonempty (α n) := fun n => let ⟨s, hs⟩ := hinf n; ⟨⟨s, hs⟩⟩
+  let π : {i j : ℕ} → (hij : i ≤ j) → α j → α i :=
+    fun hij t => ⟨fun k => t.1 ⟨k.1, lt_of_lt_of_le k.2 hij⟩, hdown_le hij t.1 t.2⟩
+  obtain ⟨x, hx⟩ := exists_seq_forall_proj_of_forall_finite (α := α) π
+    (by intro _ _; rfl) (by intro _ _ _ _ _ _; rfl) (fun _ _ => Set.toFinite _)
+  refine ⟨fun n => (x (n + 1)).1 ⟨n, Nat.lt_succ_self n⟩, fun n => ?_⟩
+  have hxn : (fun k : Fin n => (x (k.1 + 1)).1 ⟨k.1, Nat.lt_succ_self k.1⟩) = (x n).1 := by
+    funext k
+    exact congrFun (congrArg Subtype.val (hx (Nat.succ_le_of_lt k.2)).symm)
+      ⟨k.1, Nat.lt_succ_self k.1⟩
+  rw [hxn]
+  exact (x n).2
 
 /-- General finite miniaturization principle: if `R` is well-quasi-ordered on `α` and every
 `sz`-bounded slice `{x | sz x ≤ m}` is finite, then for every bounding sequence `b : ℕ → ℕ` there
@@ -219,7 +164,8 @@ theorem wqo_finite_miniaturization {α : Type u} {R : α → α → Prop}
   obtain ⟨i, j, hij, hRij⟩ := hR (fun n => (f n).1)
   exact hf (j + 1) ⟨i, lt_trans hij (Nat.lt_succ_self j)⟩ ⟨j, Nat.lt_succ_self j⟩ hij hRij
 
-/-- **Friedman's Finite Miniaturization of Kruskal's Tree Theorem** (ordered trees): for every `k`
+/-- **Friedman's Finite Miniaturization of Kruskal's Tree Theorem** (ordered trees; Simpson 1985,
+Thm. 1.8; Gallier 1991, Thm. 5.1, generalized from a linear bound to any `b : ℕ → ℕ`): for every `k`
 and every size bound `b : ℕ → ℕ`, there exists `N` such that every sequence of `N` `Fin k`-labeled
 trees with `(T i).size ≤ b i` contains `i < j` with `TreeEmbed Eq (T i) (T j)`. -/
 theorem friedman_tree_miniaturization (k : ℕ) (b : ℕ → ℕ) :

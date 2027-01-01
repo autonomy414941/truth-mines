@@ -47,8 +47,9 @@ universe u
 
 open Set
 
-/-- **Kruskal's Tree Theorem (1960)** for finite rooted ordered labeled trees, proved by
-Nash-Williams's (1963) minimal-bad-sequence method and Mathlib's Higman's Lemma
+/-- **Kruskal's Tree Theorem (1960)** for finite rooted ordered labeled trees (Kruskal 1960, §2;
+Nash-Williams 1963, pp. 833–835; Gallier 1991, Thm. 4.5), proved by
+Nash-Williams's minimal-bad-sequence method and Mathlib's Higman's Lemma
 (`Set.PartiallyWellOrderedOn.partiallyWellOrderedOn_sublistForall₂`). -/
 theorem kruskal_tree_theorem {α : Type u} (r : α → α → Prop) [IsPreorder α r]
     (hr : Set.PartiallyWellOrderedOn (Set.univ : Set α) r) :
@@ -122,7 +123,8 @@ theorem kruskal_tree_theorem_seq {α : Type u} (r : α → α → Prop) [IsPreor
     ∃ i j : ℕ, i < j ∧ TreeEmbed r (f i) (f j) :=
   wellQuasiOrdered_treeEmbed r hr f
 
-/-- Kruskal's Tree Theorem for finitely many labels under label equality (`r := Eq`). -/
+/-- Kruskal's Tree Theorem for finitely many labels under label equality (`r := Eq`;
+Gallier 1991, Thm. 4.12). -/
 theorem kruskal_tree_theorem_finite (α : Type u) [Finite α] :
     Set.PartiallyWellOrderedOn (Set.univ : Set (LTree α)) (TreeEmbed (Eq : α → α → Prop)) := by
   have : IsPreorder α Eq := { refl := fun _ => rfl, trans := fun _ _ _ => Eq.trans }
