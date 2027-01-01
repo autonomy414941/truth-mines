@@ -133,7 +133,7 @@ theorem staticCorner_density_radial_C2_at_radius
     filter_upwards [Hae] with z hz
     by_cases hx:z∈A
     · change -F z*φ z= -Q z*u z*φ z
-      rw [hz hx,neg_mul]
+      rw [hz hx];ring
     · have h0:φ z=0:=image_eq_zero_of_notMem_tsupport (fun hz'=>hx (hφ.2.2 hz'))
       rw [h0,mul_zero,mul_zero]
   obtain ⟨U,hU,hEq⟩:=euclidean_local_weak_poisson_schauder (n:=4) (by norm_num) (α:=(1/4:ℝ≥0))
