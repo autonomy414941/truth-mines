@@ -137,7 +137,7 @@ theorem cutGamma_convolution_coordinate_second {n:ℕ}(hn:3≤n){ε:ℝ}(hε:0<�
   obtain ⟨hI,hD,hC⟩:=bounded_smooth_convolution_C1 hF g hg hG
   have hDer(x:E n):HasFDerivAt (partialDeriv j U) (V x) x:=hfirst.symm ▸ hD x
   have hEq(x:E n):partialDeriv i (partialDeriv j U) x=V x (stdBasis i):=by
-    unfold partialDeriv
+    change fderiv ℝ (partialDeriv j U) x (stdBasis i)=V x (stdBasis i)
     rw [(hDer x).fderiv]
   refine ⟨hDer,?_,?_,?_⟩
   · rw [funext hEq]
@@ -192,7 +192,7 @@ theorem gamma_convolution_gradient_cutoff_bound {n:ℕ}(hn:3≤n)
   unfold euclideanConvolution
   rw [←integral_sub (J.2.1 x) (K.2.1 x)]
   simp_rw [←smul_sub]
-  exact H.trans_eq (by rw [haQ];rfl)
+  exact H.trans_eq (by rw [haQ])
 
 end TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
 end
