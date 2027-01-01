@@ -142,7 +142,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
     change (BoundedHolder.evalCLM (m:=m) (α:=α) x) (Gᵢ i)=_
     unfold Gᵢ
     simp only [map_sub,map_smul,map_sum,BoundedHolder.evalCLM_apply,BoundedHolder.mulHolder_apply,
-      BoundedHolder.directionalCLM_apply,BoundedHolder.lowerCLM_apply,holderFieldComponent_apply]
+      BoundedHolder.directionalCLM_apply,holderFieldComponent_apply]
     have e (j:Fin 2) : fderiv ℝ (A i:Plane→ℝ) x (stdBasis j)=partialDeriv j (fun y=>U y i) x := by
       rw [hA i]; rfl
     simp [e,A₀,A,χB,dχB,ΔχB,weakSchauderCutoffRhs,smul_eq_mul]
@@ -161,7 +161,10 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
     let a (y:Plane) := U y i
     let v (y:Plane) := U' y i
     let f (y:Plane) := fH y i
-    have ha : ContDiff ℝ 1 a := ((A i).contDiff.of_le (by exact_mod_cast (show 1≤m+1 by omega))).congr (hA i)
+    have ha : ContDiff ℝ 1 a := by
+      change ContDiff ℝ 1 (fun y=>U y i)
+      rw [←hA i]
+      exact (A i).contDiff.of_le (by exact_mod_cast (show 1≤m+1 by omega))
     have hv : ContDiff ℝ 2 v := (EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp hU'₂
     have hfχ : Continuous (fun y=>χ y*f y) := hχ.continuous.mul
       ((holderFieldComponent fH i).contDiff.continuous.congr (fun y=>holderFieldComponent_apply fH i y))
@@ -175,7 +178,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
         apply integral_congr_ae
         filter_upwards with y
         by_cases hy:y∈ball z r
-        · rw [show a y=u y i from congrFun (hU hy) i]
+        · rw [show a y=u y i from congrArg (fun p:Z=>p i) (hU hy)]
         · have hzero : Laplacian.laplacian ψ y=0 :=
             image_eq_zero_of_notMem_tsupport (fun h=>hy (hχr (hψs (weakSchauder_laplacian_tsupport_subset ψ h))))
           rw [hzero,mul_zero,mul_zero]
@@ -183,7 +186,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
         apply integral_congr_ae
         filter_upwards with y
         by_cases hy:y∈closedBall z (3*s/2)
-        · have hh := congrFun (hFeq y hy) i
+        · have hh := congrArg (fun p:Z=>p i) (hFeq y hy)
           dsimp [ψ,f]
           rw [hh]
           ring
@@ -192,7 +195,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
       rw [←e₀,e₁] at H
       exact H
     have he (y:Plane) : v y-Laplacian.laplacian v y=weakSchauderCutoffRhs χ a f y := by
-      have H := congrFun (hEq y) i
+      have H := congrArg (fun p:Z=>p i) (hEq y)
       change U' y i-(Laplacian.laplacian (U':Plane→Z) y) i=G y i at H
       have hproj := (hU'₂.contDiffAt (x:=y)).laplacian_CLM_comp_left
         (l:=EuclideanSpace.proj (𝕜:=ℝ) i)
@@ -205,7 +208,9 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
     have hC:0≤C := by dsimp [C]; positivity
     have hb (y:Plane) : |χ y*a y-v y|≤C := by
       have bχ : |χ y|≤‖χB‖ := by simpa [χB,Real.norm_eq_abs] using χB.norm_apply_le y
-      have ba : |a y|≤‖A i‖ := by simpa [a,Real.norm_eq_abs] using (A i).norm_apply_le y
+      have ba : |a y|≤‖A i‖ := by
+        rw [show a y=A i y from (congrFun (hA i) y).symm]
+        simpa only [Real.norm_eq_abs] using (A i).norm_apply_le y
       have bv : |v y|≤‖holderFieldComponent U' i‖ := by
         simpa [v,Real.norm_eq_abs] using (holderFieldComponent U' i).norm_apply_le y
       rw [sub_eq_add_neg]
