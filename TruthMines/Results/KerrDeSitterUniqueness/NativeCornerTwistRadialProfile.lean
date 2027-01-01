@@ -87,9 +87,10 @@ private theorem cornerEdge_laplacian (upper:Bool)(t:ℝ){f:OrbitPlane→ℝ}{p:O
       orbD_scale_local i _ ((hh.comp p (cornerEdgeOrbit_smooth upper t).contDiffAt).differentiableAt (by simp)),
       cornerEdge_partial upper t (hh.differentiableAt (by simp))]
     cases upper <;> fin_cases i <;> simp [cornerNormalCoefficient,cornerNormalSlot,cornerNormalSign,R]
-  change (1:ℝ)⁻¹^2*orbD 0 (orbD 0 (f∘R)) p+orbD 1 (orbD 1 (f∘R)) p=_
+  change (1:ℝ)⁻¹^2*orbD 0 (orbD 0 (f∘R)) p+orbD 1 (orbD 1 (f∘R)) p=
+    (1:ℝ)⁻¹^2*orbD 0 (orbD 0 f) (R p)+orbD 1 (orbD 1 f) (R p)
   rw [H 0,H 1]
-  cases upper <;> simp [cornerNormalSlot,conformalLaplacian,dxConformal,dyConformal,orbD,R] <;> ring
+  cases upper <;> simp [cornerNormalSlot,R,add_comm]
 
 private theorem cornerEdge_dot (upper:Bool)(t:ℝ){f g:OrbitPlane→ℝ}{p:OrbitPlane}
     (hf:DifferentiableAt ℝ f (cornerEdgeOrbit upper t p))
@@ -98,12 +99,16 @@ private theorem cornerEdge_dot (upper:Bool)(t:ℝ){f g:OrbitPlane→ℝ}{p:Orbit
       conformalDot 1 f g (cornerEdgeOrbit upper t p):=by
   rw [dot_eq_dsum,dot_eq_dsum]
   simp only [Fin.sum_univ_two,d0,d1,inv_one,one_mul]
+  change orbD 0 (f∘cornerEdgeOrbit upper t) p*orbD 0 (g∘cornerEdgeOrbit upper t) p+
+    orbD 1 (f∘cornerEdgeOrbit upper t) p*orbD 1 (g∘cornerEdgeOrbit upper t) p=
+    orbD 0 f (cornerEdgeOrbit upper t p)*orbD 0 g (cornerEdgeOrbit upper t p)+
+    orbD 1 f (cornerEdgeOrbit upper t p)*orbD 1 g (cornerEdgeOrbit upper t p)
   rw [cornerEdge_partial upper t hf 0,cornerEdge_partial upper t hf 1,
     cornerEdge_partial upper t hg 0,cornerEdge_partial upper t hg 1]
   cases upper <;> simp [cornerNormalCoefficient,cornerNormalSlot,cornerNormalSign] <;> ring
 
 def cornerEdgeSignedDomain : Set OrbitPlane :=
-  Ioo (-(Real.pi/4)) (Real.pi/4) ×ˢ Ioo (-1:ℝ) 1
+  Ioo (-(5*Real.pi/12)) (5*Real.pi/12) ×ˢ Ioo (-1:ℝ) 1
 
 theorem cornerEdgeSignedDomain_open : IsOpen cornerEdgeSignedDomain :=
   isOpen_Ioo.prod isOpen_Ioo
@@ -126,7 +131,8 @@ theorem cornerEdgeMatchedDensityProfile_odd (S:Space)(T:GlobalTwist S)(left nort
       -cornerEdgeMatchedDensityProfile S T left north upper r0 t m (x,y):=by
   have H:=cornerNormalDensity_odd S T left north upper r0 x (t+y)
   simp only [cornerNormalDensity,microscopicEuclidean_plane] at H
-  unfold cornerEdgeMatchedDensityProfile Function.comp_def cornerEdgeOrbit logCornerMatchedR
+  change logCornerR S T left north r0 (cornerNormalOrbit upper (-x,t+y))/Real.exp m=
+    -(logCornerR S T left north r0 (cornerNormalOrbit upper (x,t+y))/Real.exp m)
   rw [H,neg_div]
 
 theorem logCornerB_reflect_horizon (S:Space)(T:GlobalTwist S)(left north:Bool)(r0:ℝ):
@@ -144,11 +150,12 @@ theorem cornerEdgeTwistSquareProfile_even (S:Space)(T:GlobalTwist S)(left north 
     (r0 t x y:ℝ):
     cornerEdgeTwistSquareProfile S T left north upper r0 t (-x,y)=
       cornerEdgeTwistSquareProfile S T left north upper r0 t (x,y):=by
-  unfold cornerEdgeTwistSquareProfile cornerEdgeOrbit
+  change (logCornerB S T left north r0 (cornerNormalOrbit upper (-x,t+y)))^2=
+    (logCornerB S T left north r0 (cornerNormalOrbit upper (x,t+y)))^2
   rw [cornerNormal_reflect]
   cases upper
-  · rw [congrFun (logCornerB_reflect_axis S T left north r0) (cornerNormalOrbit false (x,t+y))]
-  · rw [congrFun (logCornerB_reflect_horizon S T left north r0) (cornerNormalOrbit true (x,t+y))]
+  · exact congrArg (·^2) (congrFun (logCornerB_reflect_axis S T left north r0) (cornerNormalOrbit false (x,t+y)))
+  · exact congrArg (·^2) (congrFun (logCornerB_reflect_horizon S T left north r0) (cornerNormalOrbit true (x,t+y)))
 
 /-- Smooth through both edges: the native quotient only needs the
 same-axis denominator and the everywhere positive axial profile. -/
@@ -175,7 +182,7 @@ theorem cornerEdgeTwistSquareProfile_smoothAt (S:Space)(T:GlobalTwist S)
       rw [show Real.pi+(-1)*logCornerY r0 q=Real.pi-logCornerY r0 q by ring,Real.cos_pi_sub]
       linarith
     · change 1+1*Real.cos (0+1*logCornerY r0 q)≠0
-      rw [one_mul,zero_add]
+      simp only [one_mul,zero_add]
       linarith
   have hs:ContDiffAt ℝ ∞ (nativeAxisNormalizedTwist S T north) w:=
     nativeAxisNormalizedTwist_smoothAt S T north (vProfile_pos S w).ne' hd
@@ -231,13 +238,16 @@ theorem cornerEdgeTwistSquare_weighted_nonneg (S:Space)(T:GlobalTwist S)
     exact mul_nonneg (sq_nonneg _) hd
   have fp:0<f p:=div_pos Rp (Real.exp_pos _)
   have fs:ContDiffAt ℝ ∞ f p:=(cornerEdgeMatchedDensityProfile_smooth S T left north upper r0 t m).contDiffAt
-  have vs:ContDiffAt ℝ ∞ v p:=us.comp p (cornerEdgeOrbit_smooth upper t).contDiffAt
+  have vs:ContDiffAt ℝ ∞ v p:=by
+    change ContDiffAt ℝ ∞ (u∘A) p
+    exact us.comp p (cornerEdgeOrbit_smooth upper t).contDiffAt
   have E:(fun z=>Real.log (f z))=ᶠ[𝓝 p] fun z=>(F∘A) z+(-m):=by
     filter_upwards [((logCornerR_smooth S T left north r0).continuous.comp
       (cornerEdgeOrbit_smooth upper t).continuous).continuousAt.eventually
         (isOpen_Ioi.mem_nhds Rp)] with z hz
     change Real.log (R (A z)/Real.exp m)=_
-    rw [Real.log_div hz.ne' (Real.exp_ne_zero _),Real.log_exp]
+    have hz':0<R (A z):=hz
+    rw [Real.log_div hz'.ne' (Real.exp_ne_zero _),Real.log_exp]
     change _=Real.log (R (A z))+(-m)
     ring
   have hD(i:Fin 2):d 1 i (fun z=>Real.log (f z)) p=d 1 i (F∘A) p:=by
@@ -272,7 +282,7 @@ theorem cornerEdgeDensityQuotient_properties (S:Space)(T:GlobalTwist S)(left nor
     split_ifs with h
     · have E:p=(0,p.2):=Prod.ext h rfl
       rw [E,edge]
-    · rw [fac,mul_comm,mul_div_cancel_right₀ _ h]
+    · rw [show f p=p.1*a p from fac p,mul_comm,mul_div_cancel_right₀ _ h]
   rw [he]
   exact ⟨as,ae,fac⟩
 
