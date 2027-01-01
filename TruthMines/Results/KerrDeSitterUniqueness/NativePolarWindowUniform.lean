@@ -30,10 +30,10 @@ theorem fixedSpin_polarWindow_uniform_of_parameters {Λ J A r0 δ B:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hr:0<r0)(hry:r0≤Real.pi/3)(hrδ:(5/4)*r0≤δ)
     (hδ:0<δ)(hδπ:δ<Real.pi)(hB:0≤B)
     (hparam:∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
-      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→r0≤S.μ*Real.pi/2∧
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→ r0≤S.μ*Real.pi/2∧
         ∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B):
     ∃C≥0,∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
-      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→∀w:NativePolarWindow,w.Valid S (r0/4)→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→ ∀w:NativePolarWindow,w.Valid S (r0/4)→
         nativePolarWindowEnergy S T r0 δ B w≤C:=by
   by_contra hh
   have hrδ0:r0≤δ:=by linarith
