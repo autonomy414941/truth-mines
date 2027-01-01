@@ -51,7 +51,10 @@ private theorem step_coefficient {R κ:ℝ}(hR:0<R)(n:ℕ):
   have h2:0<(2:ℝ)^n:=by positivity
   have E:moserStepConstant κ/(R/(8*(2:ℝ)^n))^2=
       (64*moserStepConstant κ/R^2)*(4:ℝ)^n:=by
-    rw [show (4:ℝ)^n=(2:ℝ)^n^2 by rw [←pow_mul,←pow_mul]; congr 1; omega]
+    have hp:(4:ℝ)^n=((2:ℝ)^n)^2:=by
+      calc _=((2:ℝ)^2)^n:=by norm_num
+        _=_:=by rw [←pow_mul,←pow_mul,mul_comm 2 n]
+    rw [hp,div_pow]
     field_simp [hR.ne',h2.ne']
     ring
   rw [E,pow_succ]
@@ -75,15 +78,23 @@ private theorem bounded_moments {A:ℝ}(hA:1≤A)(I:ℕ→ℝ)(hI:∀n,0≤I n)
       have hm:0≤I n*A^(2*n+3):=mul_nonneg (hI n) (pow_nonneg hA0 _)
       calc I (n+1)*A^(2*(n+1)+3)≤(A^(n+1)*I n)^3*A^(2*(n+1)+3):=
             mul_le_mul_of_nonneg_right (hstep n) (pow_nonneg hA0 _)
-        _=I n^3*A^((n+1)*3+(2*(n+1)+3)):=by rw [mul_pow,←pow_mul,←pow_add];ring
+        _=I n^3*A^((n+1)*3+(2*(n+1)+3)):=by rw [mul_pow,←pow_mul,pow_add];ring
         _≤I n^3*A^((2*n+3)*3):=
             mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hA (by omega)) (pow_nonneg (hI n) _)
         _=(I n*A^(2*n+3))^3:=by rw [mul_pow,←pow_mul]
         _≤((A^3*I 0)^(3^n:ℕ))^3:=pow_le_pow_left₀ hm ih _
-        _=(A^3*I 0)^(3^(n+1):ℕ):=by rw [←pow_mul,pow_succ]
+        _=(A^3*I 0)^(3^(n+1):ℕ):=by rw [←pow_mul,pow_succ (3:ℕ) n]
   intro n
   have H:1≤A^(2*n+3):=one_le_pow₀ hA
   exact (le_mul_of_one_le_right (hI n) H).trans (Aux n)
+
+private theorem nat_le_three_pow (n:ℕ):n≤3^n:=by
+  induction n with
+  | zero=>simp
+  | succ n ih=>
+    rw [pow_succ]
+    have H:0<(3:ℕ)^n:=pow_pos (by decide) _
+    omega
 
 private theorem pointwise_of_moments (u:E→ℝ)(hu:Continuous u)(c:E){R B:ℝ}
     (hR:0<R)(hB:0≤B)
@@ -91,11 +102,11 @@ private theorem pointwise_of_moments (u:E→ℝ)(hu:Continuous u)(c:E){R B:ℝ}
     ∀z∈closedBall c R,u z^2≤B:=by
   intro z hz
   by_contra hn
-  push_neg at hn
+  have hn':B<u z^2:=lt_of_not_ge hn
   let m:ℝ:=(B+u z^2)/2
-  have hm:0<m:=by dsimp [m];linarith
-  have hBm:B<m:=by dsimp [m];linarith
-  have hzm:m<u z^2:=by dsimp [m];linarith
+  have hm:0<m:=by dsimp [m];linarith [hn']
+  have hBm:B<m:=by dsimp [m];linarith [hn']
+  have hzm:m<u z^2:=by dsimp [m];linarith [hn']
   have near:IsOpen {x:E|m<u x^2}:=isOpen_lt continuous_const (hu.pow 2)
   obtain ⟨ε,hε,hball⟩:=Metric.isOpen_iff.mp near z hzm
   let d:=min ε (R/8)
@@ -127,13 +138,7 @@ private theorem pointwise_of_moments (u:E→ℝ)(hu:Continuous u)(c:E){R B:ℝ}
   have hq:0≤B/m:=div_nonneg hB hm.le
   have hq':B/m<1:=(div_lt_one hm).2 hBm
   obtain ⟨n,hn⟩:=exists_pow_lt_of_lt_one hV hq'
-  have nn:n≤3^n:=by
-    induction n with
-    | zero=>simp
-    | succ n ih=>
-      rw [pow_succ]
-      have H:0<(3:ℕ)^n:=pow_pos (by decide) _
-      omega
+  have nn:n≤3^n:=nat_le_three_pow n
   have Hq: (B/m)^(3^n:ℕ)≤(B/m)^n:=by
     obtain ⟨k,hk⟩:=Nat.exists_eq_add_of_le nn
     rw [hk,pow_add]
@@ -189,10 +194,9 @@ theorem smooth_subsolution_local_bound3 (a u:E→ℝ)(ha:ContDiff ℝ ∞ a)(hu:
   have hu':u x≤Real.sqrt (A^3*I 0):=by
     nlinarith only [h,Real.sq_sqrt B0,hnorm,sq_nonneg (u x-Real.sqrt (A^3*I 0))]
   have E:I 0=∫ z in ball c (3*R/2),u z^2:=by
-    unfold I moserRadius
+    unfold I
+    rw [show moserRadius R 0=3*R/2 by unfold moserRadius;norm_num;ring]
     norm_num
-    congr 2
-    ring
   rw [Real.sqrt_mul (pow_nonneg (zero_le_one.trans hA) _),E] at hu'
   exact hu'
 
@@ -226,6 +230,7 @@ theorem weighted_positive_subsolution_local_bound {R κ:ℝ}(hR:0<R)(hκ:1≤κ)
   have E:(∫ z in ball c (3*R/2),u' z^2)=∫ z in ball c (3*R/2),u z^2:=by
     apply setIntegral_congr_fun measurableSet_ball
     intro z hz
+    change u' z^2=u z^2
     rw [(hueq z (ball_subset_closedBall hz)).self_of_nhds]
   rw [(hueq x (closedBall_subset_closedBall (by linarith) hx)).self_of_nhds,E] at H
   exact H.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt
