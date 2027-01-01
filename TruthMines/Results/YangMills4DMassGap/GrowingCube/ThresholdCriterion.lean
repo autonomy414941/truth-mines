@@ -18,6 +18,7 @@ set_option backward.isDefEq.respectTransparency false
 namespace TruthMines.Results.YangMills4DMassGap.GrowingCube
 
 open Set Filter
+open scoped Topology
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Results.YangMills4DMassGap.RenyiAngle
 open TruthMines.Results.YangMills4DMassGap.ContinuumBridge
@@ -62,7 +63,7 @@ theorem threshold_isLeast_of_fiveStep (α:ℕ→ℝ→ℝ) (b:ℕ→ℝ) {B:ℝ}
   · intro t ht
     by_contra! h
     obtain ⟨n,hn⟩:=hex t h
-    have hh:=hprefix n t ht.1 hn.le
+    have hh:=hprefix n t ht.1.le hn.le
     linarith [ht.2 n]
 
 /-- In the unbounded-prefix case there is no simultaneous upper-threshold
@@ -72,7 +73,7 @@ theorem threshold_set_empty_of_unbounded (α:ℕ→ℝ→ℝ) (b:ℕ→ℝ)
     (hprefix:∀ n t,0≤t→t≤b n→α n t≤23/1000) :
     {t:ℝ|0<t∧∀n,3/50≤α n t}=∅ := by
   ext t
-  simp only [mem_setOf_eq,mem_empty_iff_false,iff_false]
+  simp only [mem_ofPred_eq,mem_empty_iff_false,iff_false]
   intro ht
   obtain ⟨n,hn⟩:=hcofinal t
   linarith [hprefix n t ht.1.le hn,ht.2 n]
@@ -95,9 +96,9 @@ theorem growingLogPurity_continuousAt (N L:ℕ)[NeZero L] (n:ℕ) (B:ℝ) :
 unavailable strong five-step input isolated as such. -/
 theorem growing_threshold_isLeast (N L:ℕ)[NeZero L] (b:ℕ→ℝ) {B:ℝ}
     (hB:0<B) (hLUB:IsLUB (range b) B) (hmono:Monotone b)
-    (hprefix:∀ n t,0≤t→t≤b n→growingLogPurity N L n t≤23/1000)
-    (hmax:∀n t,0≤t→(∀x,0≤x→x≤t→growingLogPurity N L n x≤23/1000)→t≤b n)
-    (hA:∀n t,0<t→growingLogPurity N L n t<3/50→∀m,n+5≤m→growingLogPurity N L m t≤23/1000) :
+    (hprefix:∀ n t,0≤t→t≤b n→ growingLogPurity N L n t≤23/1000)
+    (hmax:∀n t,0≤t→(∀x,0≤x→x≤t→ growingLogPurity N L n x≤23/1000)→t≤b n)
+    (hA:∀n t,0<t→ growingLogPurity N L n t<3/50→∀m,n+5≤m→ growingLogPurity N L m t≤23/1000) :
     IsLeast {t:ℝ|0<t∧∀n,3/50≤growingLogPurity N L n t} B :=
   threshold_isLeast_of_fiveStep _ b hB hLUB hmono (fun n=>growingLogPurity_continuousAt N L n B)
     hprefix hmax hA

@@ -34,7 +34,7 @@ def fullEnergy (U : GaugeConfig N Box) : ℝ :=
   Fintype.card (Plaquette4D Box)-wilsonAction 1 U
 
 theorem fullEnergy_eq_sum (U:GaugeConfig N Box) :
-    fullEnergy U=∑ t:Plaquette4D Box,(plaquetteHolonomy U t).1.trace.re/(N:ℝ) := by
+    fullEnergy (S:=S) (N:=N) (p:=p) U=∑ t:Plaquette4D Box,(plaquetteHolonomy U t).1.trace.re/(N:ℝ) := by
   simp only [fullEnergy,wilsonAction,one_mul,sum_sub_distrib,sum_const,nsmul_eq_mul,
     card_univ,mul_one,sub_sub_cancel]
 
@@ -42,7 +42,7 @@ def fullMean (b : ℝ) : ℝ :=
   ∫ U,fullEnergy (S:=S) (N:=N) U ∂wilsonMeasure N Box b
 
 def fullVariance (b : ℝ) : ℝ :=
-  ∫ U,(fullEnergy (S:=S) (N:=N) U-fullMean b)^2 ∂wilsonMeasure N Box b
+  ∫ U,(fullEnergy (S:=S) (N:=N) U-fullMean (S:=S) (N:=N) (p:=p) b)^2 ∂wilsonMeasure N Box b
 
 theorem fullEnergy_continuous : Continuous (fullEnergy (S:=S) (N:=N) (p:=p)) :=
   continuous_const.sub (continuous_wilsonAction 1)
@@ -60,7 +60,7 @@ theorem fullVariance_nonneg (b:ℝ) : 0≤fullVariance (S:=S) (N:=N) (p:=p) b :=
 /-- Exact coupling fluctuation-response identity; no derivative of a
 thermodynamic-limit energy is used. -/
 theorem fullMean_hasDerivAt (b:ℝ) :
-    HasDerivAt (fullMean (S:=S) (N:=N) (p:=p)) (fullVariance b) b := by
+    HasDerivAt (fullMean (S:=S) (N:=N) (p:=p)) (fullVariance (S:=S) (N:=N) (p:=p) b) b := by
   let μ:=wilsonMeasure N Box b
   let f:=fullEnergy (S:=S) (N:=N) (p:=p)
   let m:=fullMean (S:=S) (N:=N) (p:=p) b
@@ -80,8 +80,7 @@ theorem fullMean_hasDerivAt (b:ℝ) :
     dsimp [f,m]
     rw [fullMean_eq_action]
     unfold fullEnergy
-    rfl
-    <;> ring
+    ring
   rw [←integral_neg] at h
   simp_rw [he] at h
   rw [integral_add hci' (hci.const_mul m),integral_const_mul,hc,mul_zero,add_zero] at h
@@ -90,23 +89,23 @@ theorem fullMean_hasDerivAt (b:ℝ) :
 theorem fullMean_mono : Monotone (fullMean (S:=S) (N:=N) (p:=p)) := by
   apply monotone_of_deriv_nonneg
   · intro b
-    exact (fullMean_hasDerivAt b).differentiableAt
+    exact (fullMean_hasDerivAt (S:=S) (N:=N) (p:=p) b).differentiableAt
   · intro b
-    rw [(fullMean_hasDerivAt b).deriv]
-    exact fullVariance_nonneg b
+    rw [(fullMean_hasDerivAt (S:=S) (N:=N) (p:=p) b).deriv]
+    exact fullVariance_nonneg (S:=S) (N:=N) (p:=p) b
 
 private theorem centered_score_integrable (b:ℝ) (t:ZMod p) :
     Integrable (centeredOriginalScore (S:=S) (N:=N) b t) (wilsonMeasure N Box b) :=
   ((continuous_originalSlabScore t).sub continuous_const).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 private theorem centered_score_product_integrable (b:ℝ) (s t:ZMod p) :
-    Integrable (fun U=>centeredOriginalScore (S:=S) (N:=N) b s U*centeredOriginalScore b t U)
+    Integrable (fun U=>centeredOriginalScore (S:=S) (N:=N) b s U*centeredOriginalScore (S:=S) (N:=N) (p:=p) b t U)
       (wilsonMeasure N Box b) :=
   (((continuous_originalSlabScore s).sub continuous_const).mul
     ((continuous_originalSlabScore t).sub continuous_const)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 theorem fullEnergy_sub_mean_eq_sum (b:ℝ) (U:GaugeConfig N Box) :
-    fullEnergy U-fullMean b=∑t:ZMod p,centeredOriginalScore b t U := by
+    fullEnergy (S:=S) (N:=N) (p:=p) U-fullMean (S:=S) (N:=N) (p:=p) b=∑t:ZMod p,centeredOriginalScore (S:=S) (N:=N) (p:=p) b t U := by
   rw [fullMean_eq_action]
   simp only [fullEnergy,centeredOriginalScore,sum_sub_distrib,sum_originalSlabScore,
     sum_const,nsmul_eq_mul,card_univ,ZMod.card]
@@ -121,7 +120,7 @@ theorem fullVariance_eq_period_sum (b:ℝ) :
       (p:ℝ)*∑t:ZMod p,originalScoreCovariance (S:=S) (N:=N) b t := by
   let f:=centeredOriginalScore (S:=S) (N:=N) b
   let μ:=wilsonMeasure N Box b
-  have he (U:GaugeConfig N Box) : (fullEnergy U-fullMean b)^2=
+  have he (U:GaugeConfig N Box) : (fullEnergy (S:=S) (N:=N) (p:=p) U-fullMean (S:=S) (N:=N) (p:=p) b)^2=
       ∑s:ZMod p,∑t:ZMod p,f s U*f t U:=by
     rw [fullEnergy_sub_mean_eq_sum,pow_two,sum_mul]
     apply sum_congr rfl
@@ -136,15 +135,15 @@ theorem fullVariance_eq_period_sum (b:ℝ) :
       · simp_rw [original_centered_pair]
         exact Fintype.sum_equiv (Equiv.subRight s) _ _ (fun _=>rfl)
       · intro t _
-        exact centered_score_product_integrable b s t
+        exact centered_score_product_integrable (S:=S) (N:=N) (p:=p) b s t
     simp_rw [h,sum_const,nsmul_eq_mul,card_univ,ZMod.card]
   · intro s _
-    exact integrable_finsetSum _ fun t _=>centered_score_product_integrable b s t
+    exact integrable_finsetSum _ fun t _=>centered_score_product_integrable (S:=S) (N:=N) (p:=p) b s t
 
 /-- The actual half-period Lehmann variance dominates the diagonal
 energy variance and is dominated by the full Gibbs variance. -/
 theorem midpoint_square_le_fullVariance {b:ℝ} (hb:0<b) {m:ℕ} (hp:p=2*m+2) (hm:0<m) :
-    (p:ℝ)^2*originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤fullVariance b := by
+    (p:ℝ)^2*originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤fullVariance (S:=S) (N:=N) (p:=p) b := by
   rw [fullVariance_eq_period_sum]
   have h:=sum_le_sum (fun t (_:t∈(univ:Finset (ZMod p)))=>
     original_midpoint_covariance_le (S:=S) (N:=N) hb hp hm t)
@@ -164,7 +163,7 @@ theorem actual_energy_variance_hierarchy {b:ℝ} (hb:0<b) {m:ℕ} (hp:p=2*m+2) (
     let α:=actualWilsonLogPurity (S:=S) (N:=N) (p:=p)
     let K:ℝ:=(p:ℝ)*Real.sqrt (originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p))
     |deriv (angle∘α) b|^2≤scoreVariance T p A ∧
-      scoreVariance T p A≤K^2 ∧ K^2≤fullVariance b ∧ fullVariance b=deriv (fullMean (S:=S) (N:=N) (p:=p)) b := by
+      scoreVariance T p A≤K^2 ∧ K^2≤fullVariance (S:=S) (N:=N) (p:=p) b ∧ fullVariance (S:=S) (N:=N) (p:=p) b=deriv (fullMean (S:=S) (N:=N) (p:=p)) b := by
   intro T A α K
   let j:Fin p:=⟨m+1,by omega⟩
   have hj:ZMod.finEquiv p j=((m+1:ℕ):ZMod p):=by
@@ -175,7 +174,7 @@ theorem actual_energy_variance_hierarchy {b:ℝ} (hb:0<b) {m:ℕ} (hp:p=2*m+2) (
     | succ n => rfl
   have hc:=originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j (by dsimp [j];omega) (by dsimp [j];omega)
   change T.covariance p 1 (j.val-1) A=_ at hc
-  have hj':j.val-1=m:=by dsimp [j];omega
+  have hj':j.val-1=m:=by rfl
   rw [hj',hj] at hc
   have hnon:=originalScoreCovariance_nonneg (N:=N) (S:=S) hb j (by dsimp [j];omega) (by dsimp [j];omega)
   rw [hj] at hnon
@@ -184,7 +183,7 @@ theorem actual_energy_variance_hierarchy {b:ℝ} (hb:0<b) {m:ℕ} (hp:p=2*m+2) (
     rw [mul_pow,Real.sq_sqrt hnon]
   have hsv:0≤scoreVariance T p A:=tsum_nonneg fun i=>mul_nonneg
     (div_nonneg (pow_nonneg (T.nonneg i) _) (T.pos p (by omega)).le) (sq_nonneg _)
-  refine ⟨?_,?_,?_,(fullMean_hasDerivAt b).deriv.symm⟩
+  refine ⟨?_,?_,?_,(fullMean_hasDerivAt (S:=S) (N:=N) (p:=p) b).deriv.symm⟩
   · by_cases hα:0<α b
     · have h := (wilson_renyi_covariance_bound (N:=N) (S:=S) hb j (by dsimp [j];omega) (by dsimp [j];omega)).1
       have hd:=actualWilsonLogPurity_hasDerivAt (N:=N) (S:=S) (p:=p) hb (by omega)

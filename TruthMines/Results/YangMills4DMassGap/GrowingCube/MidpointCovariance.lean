@@ -59,10 +59,10 @@ theorem thermal_midpoint_covariance_le (T : ThermalTransfer H)
       T.weight p 1 n A ij+T.weight p 1 n A (ij.2,ij.1) := by
     rcases ij with ⟨i,j⟩
     have hinner : ‖⟪T.basis i,A (T.basis j)⟫_ℂ‖=‖⟪T.basis j,A (T.basis i)⟫_ℂ‖ := by
-      rw [← A.adjoint_inner_right, hA.adjoint_eq, norm_inner_symm]
+      rw [← A.adjoint_inner_left, hA.adjoint_eq, norm_inner_symm]
     have hz:=T.pos p (by omega)
     have hh:=midpoint_power (T.nonneg i) (T.nonneg j) (m:=m) (n:=n) (by omega)
-    simp only [ThermalTransfer.weight,Prod.fst,Prod.snd,hinner,
+    simp only [ThermalTransfer.weight,hinner,
       show p-(2*1+m)=m by omega,show p-(2*1+n)=2*m-n by omega]
     have ht := mul_le_mul_of_nonneg_right
       (div_le_div_of_nonneg_right hh hz.le) (sq_nonneg ‖⟪T.basis j,A (T.basis i)⟫_ℂ‖)
@@ -86,6 +86,7 @@ private theorem centered_score_shift (b:ℝ) (t τ:ZMod p) (U:GaugeConfig N Box)
     centeredOriginalScore (S:=S) (N:=N) (p:=p) b t (timeShiftConfig τ U)=centeredOriginalScore (S:=S) (N:=N) (p:=p) b (t+τ) U := by
   simp only [centeredOriginalScore,originalSlabScore_shift]
 
+omit [NeZero p] in
 /-- Actual covariance depends on the difference of its periodic time indices. -/
 theorem original_centered_pair (b:ℝ) (s t:ZMod p) :
     (∫ U,centeredOriginalScore (S:=S) (N:=N) b s U*
@@ -109,11 +110,11 @@ theorem original_covariance_neg (b:ℝ) (t:ZMod p) :
 by translation invariance and the elementary squared-difference inequality. -/
 theorem original_covariance_le_zero (b:ℝ) (t:ZMod p) :
     originalScoreCovariance (S:=S) (N:=N) b t≤originalScoreCovariance (S:=S) (N:=N) (p:=p) b 0 := by
-  let f:=centeredOriginalScore (S:=S) (N:=N) b 0
+  let f:=centeredOriginalScore (S:=S) (N:=N) (p:=p) b 0
   let g:=centeredOriginalScore (S:=S) (N:=N) b t
   let μ:=wilsonMeasure N Box b
-  have hf:Continuous f:=centered_score_cont b 0
-  have hg:Continuous g:=centered_score_cont b t
+  have hf:Continuous f:=centered_score_cont (N:=N) (S:=S) (p:=p) b 0
+  have hg:Continuous g:=centered_score_cont (N:=N) (S:=S) (p:=p) b t
   have hff:Integrable (fun U=>f U*f U) μ:=(hf.mul hf).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hgg:Integrable (fun U=>g U*g U) μ:=(hg.mul hg).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hfg:Integrable (fun U=>f U*g U) μ:=(hf.mul hg).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -152,7 +153,7 @@ theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
     have h1:=originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j hj hj'
     change T.covariance p 1 (j0.val-1) A = _ at h0
     change T.covariance p 1 (j.val-1) A = _ at h1
-    rw [show j0.val-1=m by dsimp [j0];omega,hj0] at h0
+    rw [show j0.val-1=m by rfl,hj0] at h0
     rw [h0,h1,Complex.ofReal_re,Complex.ofReal_re] at h
     exact h
   by_cases ht:t=0
@@ -170,14 +171,14 @@ theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
       have htval':t.val=p-1:=by have:=ZMod.val_lt t;omega
       apply ZMod.val_injective p
       rw [htval']
-      haveI : Fact (1<p):=⟨by omega⟩
-      rw [ZMod.neg_val,if_neg (one_ne_zero : (1:ZMod p)≠0),ZMod.val_one]
+      have : Fact (1<p):=⟨by omega⟩
+      rw [ZMod.neg_val,ite_eq_right (one_ne_zero : (1:ZMod p)≠0),ZMod.val_one]
     rw [ht',original_covariance_neg (S:=S) (N:=N)]
     let j:Fin p:=⟨1,by omega⟩
     have hj:ZMod.finEquiv p j=(1:ZMod p):=by
       apply ZMod.val_injective p
       rw [finEquiv_val]
-      haveI : Fact (1<p):=⟨by omega⟩
+      have : Fact (1<p):=⟨by omega⟩
       simp [j,ZMod.val_one]
     rw [←hj]
     exact hmid j (by dsimp [j];omega) (by dsimp [j];omega)
