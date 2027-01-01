@@ -137,8 +137,8 @@ theorem pair_collect (s t : Terms E) (f : E → ℚ) :
     simp only [List.foldl_cons, ih, pair_collectStep, pair_cons]
     ring
 
-/-- The two Boolean-filtered parts preserve the exact pairing. -/
 omit [DecidableEq E] in
+/-- The two Boolean-filtered parts preserve the exact pairing. -/
 theorem pair_filter_partition (b : E × ℤ → Bool) (t : Terms E) (f : E → ℚ) :
     pair (t.filter fun p => !(b p)) f + pair (t.filter b) f = pair t f := by
   induction t with
@@ -155,6 +155,7 @@ def radixTerms (key : E → Nat) : Nat → Terms E → Terms E
     radixTerms key n (t.filter fun p => !(Nat.testBit (key p.1) n)) ++
       radixTerms key n (t.filter fun p => Nat.testBit (key p.1) n)
 
+omit [DecidableEq E] in
 theorem pair_radixTerms (key : E → Nat) (n : Nat) (t : Terms E) (f : E → ℚ) :
     pair (radixTerms key n t) f = pair t f := by
   induction n generalizing t with
@@ -163,13 +164,21 @@ theorem pair_radixTerms (key : E → Nat) (n : Nat) (t : Terms E) (f : E → ℚ
     simp only [radixTerms,pair_append,ih]
     exact pair_filter_partition _ _ _
 
+omit [DecidableEq E] in
+theorem pair_filter_nonzero (t : Terms E) (f : E → ℚ) :
+    pair (t.filter fun p => p.2 != 0) f = pair t f := by
+  induction t with
+  | nil => rfl
+  | cons p t ih =>
+    by_cases h : p.2 = 0 <;> simp [h,ih,pair_cons]
+
 def normalizeTerms (key : E → Nat) (n : Nat) (t : Terms E) : Terms E :=
-  (radixTerms key n t).foldl collectStep []
+  (radixTerms key n (t.filter fun p => p.2 != 0)).foldl collectStep []
 
 theorem pair_normalizeTerms (key : E → Nat) (n : Nat)
     (t : Terms E) (f : E → ℚ) :
     pair (normalizeTerms key n t) f = pair t f := by
-  rw [normalizeTerms,pair_collect,pair_nil,zero_add,pair_radixTerms]
+  rw [normalizeTerms,pair_collect,pair_nil,zero_add,pair_radixTerms,pair_filter_nonzero]
 
 /-- A kernel-checkable zero test implies exact vanishing against all
 test fields, without making any claim based on finite sampling. -/
