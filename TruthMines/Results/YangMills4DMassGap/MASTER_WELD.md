@@ -502,6 +502,36 @@ interpolated-response proof.
   No unconditional physical Peierls law, U stability input or
   Stage-2 mass gap is asserted.
 
+## Continuum moving tests, conditional global transfer gap, and free Gaussian witnesses
+
+- The exact 23-file source handoff
+  2023312b7b3053a907eb80e7110c2855540f3317 supplies
+  [SchwartzFrechet.lean](SchwartzFrechet.lean),
+  [FloorSiteReflection.lean](FloorSiteReflection.lean), and
+  [SeparatedMovingTests.lean](SeparatedMovingTests.lean):
+  actual Schwartz completeness and uniform boundedness for moving
+  tests, with the native lattice floor and reflected translations.
+  [ThermalGlobalVacuumDominance.lean](ThermalGlobalVacuumDominance.lean)
+  gives the conditional global transfer gap, retaining the actual
+  vacuum-dominance, rest, derivative and convergence hypotheses.
+- The ConnectedWick and ConnectedGaussian modules and
+  [FreeCurvatureCovarianceNormalization.lean](FreeCurvatureCovarianceNormalization.lean),
+  [FreeCurvatureCycles.lean](FreeCurvatureCycles.lean), and
+  [FreeGaussianConnectedWitness.lean](FreeGaussianConnectedWitness.lean)
+  establish genuine connected native free quadratic Gaussian
+  curvature moments, with exact third cumulant zero and fourth
+  cumulant 169/(36 pi^8 r^16) under the actual stated cross
+  covariance. The finite matching certificates are split into
+  independently checked first-partner rows. The proof is not
+  a separate assertion of a scalar normal-order shift.
+- [TimeBoundaryUniqueness.lean](TimeBoundaryUniqueness.lean) and
+  [DisjointTimeTestWitness.lean](DisjointTimeTestWitness.lean)
+  connect actual analytic time-slice data to the frozen disjoint
+  NotWick predicate under the stated interacting nonzero and
+  analyticity premises. None of these modules supplies that
+  interacting nonzero premise or unconditional physical thermal
+  matching. The frozen Result Claim remains unproved.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
