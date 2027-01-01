@@ -222,11 +222,13 @@ private theorem half_test_pair_integrable {r:ℝ}{u w:E₂→ℝ}
   have hM:0≤M:=by dsimp [M];positivity
   have hsub:K⊆cornerPackedRect (-M) M 0 r:=by
     intro z hz
-    have hX:|z 0|≤M:=(show |z 0|≤L by simpa only [Real.norm_eq_abs] using hL z hz.2).trans (by dsimp [M];linarith [le_abs_self L])
+    have hZ:=hL z hz.2
+    change ‖z 0‖≤L at hZ
+    have hX:|z 0|≤M:=(show |z 0|≤L by simpa only [Real.norm_eq_abs] using hZ).trans (by dsimp [M];linarith [le_abs_self L])
     exact ⟨abs_le.mp hX,⟨hz.1.1.le,hz.1.2.le⟩⟩
   have hu:IntegrableOn u K:=(hi (-M) M (by linarith)).mono_set hsub
   have hW:IntegrableOn (fun z=>u z*w z) K:=
-    hu.mul_of_top_right (hw.memLp_top_of_hasCompactSupport hK (volume.restrict K))
+    by simpa only [mul_comm] using hu.mul_of_top_right (hw.memLp_top_of_hasCompactSupport hK (volume.restrict K))
   have e:K.indicator (fun z=>u z*w z)=fun z=>U.indicator u z*w z:=by
     funext z
     by_cases hz:z∈K
@@ -261,6 +263,7 @@ private theorem cutoff_pair_integrable {A:E₂→ℝ}(hi:Integrable A)(n:ℕ):
     Integrable (fun z=>cornerEdgeCutoff n (z 1)*A z):=by
   apply hi.norm.mono' ((normal_comp_smooth _ (cornerEdgeCutoff_smooth n)).continuous.measurable.aestronglyMeasurable.mul hi.aestronglyMeasurable)
   filter_upwards with z
+  change ‖cornerEdgeCutoff n (z 1)*A z‖≤‖A z‖
   rw [norm_mul,Real.norm_eq_abs,show cornerEdgeCutoff n (z 1)=Real.smoothTransition (cornerAngularScale n*z 1-1) from rfl,
     abs_of_nonneg (Real.smoothTransition.nonneg _)]
   exact mul_le_of_le_one_left (norm_nonneg _) (Real.smoothTransition.le_one _)
@@ -278,13 +281,13 @@ theorem zeroLineL1Trace_half_poisson {r:ℝ}(hr:0<r){u F ψ:E₂→ℝ}
     let U:=nativeCornerStrip 0 r
     (∫z,U.indicator u z*Δ ψ z)=∫z,U.indicator F z*ψ z:=by
   let U:=nativeCornerStrip 0 r
-  let u₊:=U.indicator u
-  let F₊:=U.indicator F
-  let A:=fun z=>u₊ z*Δ ψ z
-  let B:=fun z=>F₊ z*ψ z
+  let uP:=U.indicator u
+  let FP:=U.indicator F
+  let A:=fun z=>uP z*Δ ψ z
+  let B:=fun z=>FP z*ψ z
   let W (n:ℕ)(z:E₂):ℝ:=2*deriv (cornerEdgeCutoff n) (z 1)*partialDeriv 1 ψ z+
       deriv (deriv (cornerEdgeCutoff n)) (z 1)*ψ z
-  let E (n:ℕ)(z:E₂):ℝ:=u₊ z*W n z
+  let E (n:ℕ)(z:E₂):ℝ:=uP z*W n z
   have hU:IsOpen U:=nativeCornerStrip_open _ _
   have hAi:Integrable A:=half_test_pair_integrable hi (weakSchauder_laplacian_continuous (hψ.1.of_le (by simp)))
     (weakSchauder_laplacian_compact hψ.2.1)
@@ -317,7 +320,9 @@ theorem zeroLineL1Trace_half_poisson {r:ℝ}(hr:0<r){u F ψ:E₂→ℝ}
   have hT:0≤T:=by dsimp [T];positivity
   have hTbound(z:E₂)(hz:z∈tsupport ψ):z 0∈Icc (-T) T:=by
     apply abs_le.mp
-    exact (show |z 0|≤L by simpa only [Real.norm_eq_abs] using hL z hz).trans (by dsimp [T];linarith [le_abs_self L])
+    have hZ:=hL z hz
+    change ‖z 0‖≤L at hZ
+    exact (show |z 0|≤L by simpa only [Real.norm_eq_abs] using hZ).trans (by dsimp [T];linarith [le_abs_self L])
   have hErrorBound(n:ℕ)(hn:2/cornerAngularScale n≤r):
       ‖∫z,E n z‖≤cornerAngularScale n*D*(∫z in cornerPackedRect (-T) T 0 (2/cornerAngularScale n),|u z|):=by
     let k:=cornerAngularScale n
@@ -397,27 +402,27 @@ theorem zeroLineL1Trace_half_poisson {r:ℝ}(hr:0<r){u F ψ:E₂→ℝ}
         rw [←mul_div_assoc]
         apply (div_lt_iff₀ (by positivity : 0<2*D+1)).mpr
         nlinarith
-  have hAlim:=cutoff_pair_tends hAi (fun z hz=>by simp [A,u₊,indicator_of_notMem hz])
-  have hBlim:=cutoff_pair_tends hBi (fun z hz=>by simp [B,F₊,indicator_of_notMem hz])
+  have hAlim:=cutoff_pair_tends hAi (fun z hz=>by simp [A,uP,indicator_of_notMem hz])
+  have hBlim:=cutoff_pair_tends hBi (fun z hz=>by simp [B,FP,indicator_of_notMem hz])
   have H(n:ℕ):
       (∫z,cornerEdgeCutoff n (z 1)*A z)+(∫z,E n z)=∫z,cornerEdgeCutoff n (z 1)*B z:=by
     let φ:=edgeTest n ψ
     have hφ:=edgeTest_isSmoothTest hψ n
     have G:=(compact_green_open hU (fun z hz=>hu.contDiffAt (hU.mem_nhds hz)) hφ).second
-    have e1(z:E₂):u z*Δ φ z=u₊ z*Δ φ z:=by
+    have e1(z:E₂):u z*Δ φ z=uP z*Δ φ z:=by
       by_cases hz:z∈U
-      · rw [show u₊ z=u z from indicator_of_mem hz]
+      · rw [show uP z=u z from indicator_of_mem hz]
       · have h:z∉tsupport (Δ φ):=fun h=>hz (hφ.2.2 (weakSchauder_laplacian_tsupport_subset φ h))
         rw [image_eq_zero_of_notMem_tsupport h,mul_zero,mul_zero]
-    have e2(z:E₂):Δ u z*φ z=F₊ z*φ z:=by
+    have e2(z:E₂):Δ u z*φ z=FP z*φ z:=by
       by_cases hz:z∈U
-      · rw [hP z hz,show F₊ z=F z from indicator_of_mem hz]
+      · rw [hP z hz,show FP z=F z from indicator_of_mem hz]
       · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hφ.2.2 h)),mul_zero,mul_zero]
     rw [integral_congr_ae (Eventually.of_forall e1),integral_congr_ae (Eventually.of_forall e2)] at G
-    have e3(z:E₂):u₊ z*Δ φ z=cornerEdgeCutoff n (z 1)*A z+E n z:=by
+    have e3(z:E₂):uP z*Δ φ z=cornerEdgeCutoff n (z 1)*A z+E n z:=by
       rw [edgeTest_lap hψ.1 n z]
       dsimp [A,E,W];ring
-    have e4(z:E₂):F₊ z*φ z=cornerEdgeCutoff n (z 1)*B z:=by
+    have e4(z:E₂):FP z*φ z=cornerEdgeCutoff n (z 1)*B z:=by
       dsimp [φ,edgeTest,B];ring
     rw [integral_congr_ae (Eventually.of_forall e3),integral_congr_ae (Eventually.of_forall e4),
       integral_add (cutoff_pair_integrable hAi n) (hEi n)] at G
@@ -462,14 +467,16 @@ private theorem odd_pair {r:ℝ}{u w:E₂→ℝ}
   let b:=fun z=>U.indicator u z*w (H z)
   have ha:Integrable a:=half_test_pair_integrable hi hw hK
   have hb:Integrable b:=half_test_pair_integrable hi (hw.comp (angularReflect_smooth 0).continuous) (reflect_support hK)
-  have hc:Integrable (b∘H):=(angularReflect_preserving 0).integrable_comp H.measurableEmbedding |>.2 hb
+  have hc:Integrable (b∘H):=hb.comp_measurePreserving (angularReflect_preserving 0)
   have e:(fun z=>zeroTraceOddExtension r u z*w z)=fun z=>a z-(b∘H) z:=by
     funext z
     unfold zeroTraceOddExtension a b;rw [Function.comp_apply,show H (H z)=z from reflect_involutive z];ring
   have e':(fun z=>U.indicator u z*(w z-w (H z)))=fun z=>a z-b z:=by funext z;unfold a b;ring
   rw [e,e']
   refine ⟨ha.sub hc,?_⟩
-  rw [integral_sub ha hc,integral_sub ha hb,(angularReflect_preserving 0).integral_comp H.measurableEmbedding b]
+  rw [integral_sub ha hc,integral_sub ha hb]
+  have J:(∫z,(b∘H) z)=∫z,b z:=(angularReflect_preserving 0).integral_comp H.measurableEmbedding b
+  rw [J]
 
 /-- Genuine distributional odd Poisson reflection of a smooth interior
 solution with a true zero ordinary L¹ trace and finite local strip
@@ -493,11 +500,21 @@ theorem zeroLineL1Trace_odd_poisson {r:ℝ}(hr:0<r){u F:E₂→ℝ}
   have hψ:IsSmoothTestOn (nativeCornerStrip (-r) r) ψ:=by
     refine ⟨hs,hψk,?_⟩
     intro z hz
-    rcases tsupport_sub_subset hz with h|h
+    have hS:tsupport ψ⊆tsupport φ∪tsupport (φ∘H):=by
+      apply closure_minimal
+      · intro z hz
+        by_contra h
+        have h1:z∉tsupport φ:=fun h1=>h (Or.inl h1)
+        have h2:z∉tsupport (φ∘H):=fun h2=>h (Or.inr h2)
+        exact hz (by unfold ψ;rw [Pi.sub_apply,image_eq_zero_of_notMem_tsupport h1,image_eq_zero_of_notMem_tsupport h2,sub_zero])
+      · exact isClosed_closure.union isClosed_closure
+    rcases hS hz with h|h
     · exact hφ.2.2 h
     · have hz':H z∈tsupport φ:=hsub h
       have h:=hφ.2.2 hz'
-      rw [(angularReflect_coords 0 z).2,zero_mul,zero_sub] at h
+      change -r< H z 1∧H z 1<r at h
+      change -r< (angularReflect 0 z) 1∧(angularReflect 0 z) 1<r at h
+      rw [(angularReflect_coords 0 z).2,mul_zero,zero_sub] at h
       exact ⟨by linarith [h.2],by linarith [h.1]⟩
   have h0(z:E₂)(hz:z 1=0):ψ z=0:=by
     have e:H z=z:=by
@@ -505,7 +522,8 @@ theorem zeroLineL1Trace_odd_poisson {r:ℝ}(hr:0<r){u F:E₂→ℝ}
       fin_cases i
       · exact (angularReflect_coords 0 z).1
       · change H z 1=z 1
-        rw [(angularReflect_coords 0 z).2,zero_mul,zero_sub,hz,neg_zero]
+        change (angularReflect 0 z) 1=z 1
+        rw [(angularReflect_coords 0 z).2,hz];ring
     dsimp [ψ];rw [e];ring
   have hL(z:E₂):Δ ψ z=Δ φ z-Δ φ (H z):=by
     rw [show ψ=φ-φ∘H from rfl,
