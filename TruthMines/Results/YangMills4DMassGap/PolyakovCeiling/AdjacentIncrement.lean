@@ -120,6 +120,7 @@ private theorem shiftSiteN_winds (x : Site4D L) (d : Fin 4) :
   · subst i; simp [shiftSiteN_coord]
   · simp [shiftSiteN_coord, hi]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- True pointwise adjacent-slice fundamental winding-trace square bound. -/
 theorem windingTrace_adjacent_sq_le (U : GaugeConfig 2 L) (x : Site4D L)
     {d : Fin 4} (hd : 0 < d) :

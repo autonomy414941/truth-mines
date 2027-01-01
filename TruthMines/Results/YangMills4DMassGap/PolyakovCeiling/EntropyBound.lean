@@ -27,7 +27,7 @@ theorem log24_bound : 32 * Real.log 24 < (1017/10 : ℝ) := by
   have h := (Real.log_lt_iff_lt_exp (by norm_num : (0:ℝ)<24)).mpr he
   linarith
 
-private theorem bernoulli_sub_pow (s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (k : ℕ) :
+private theorem bernoulli_sub_pow (s : ℝ) (_hs0 : 0 ≤ s) (hs1 : s ≤ 1) (k : ℕ) :
     1-(k:ℝ)*s ≤ (1-s)^k := by
   induction k with
   | zero => simp
@@ -60,8 +60,8 @@ theorem ceiling_power (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L) {β : ℝ}
     nlinarith
   have hs1 : s ≤ 1 := hs.trans (by
     rw [div_le_iff₀ (by positivity)]
-    exact le_trans (by norm_num : (1017/10:ℝ) ≤ 51*4)
-      (mul_le_mul_of_nonneg_left (by exact_mod_cast hL) (by norm_num)))
+    have hL' : (4:ℝ) ≤ L := by exact_mod_cast hL
+    linarith)
   have hs0 : 0 ≤ s := by dsimp [s]; positivity
   have hks : (k:ℝ)*s ≤ (1017/10:ℝ)/(51*4) := by
     refine (mul_le_mul_of_nonneg_left hs (by positivity)).trans_eq ?_
@@ -73,7 +73,7 @@ theorem ceiling_power (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L) {β : ℝ}
   have hpow := pow_le_pow_left₀
     (show 0 ≤ 1-(1017/10:ℝ)/(51*4) by norm_num) hbase 4
   rw [← pow_mul, Nat.mul_comm k 4, ← hk] at hpow
-  exact finite_ceiling_constant.trans_le (add_le_add_left hpow 1)
+  exact finite_ceiling_constant.trans_le (add_le_add_right hpow 1)
 
 /-- An actual transfer excited eigenvalue above the specified relative
 threshold bounds the log of the reciprocal purity; no finite-rank cutoff. -/
@@ -105,7 +105,7 @@ theorem log_purity_gt_of_excited {H : Type*} [NormedAddCommGroup H] [InnerProduc
     have h := (le_div_iff₀ (pow_pos hi L)).mp hpow
     linarith
   have h := (ceiling_power L hL hdiv hβ).trans_le
-    (add_le_add_left (he.trans (T.excess_le_defect hi htop hp)) 1)
+    (add_le_add_right (he.trans (T.excess_le_defect hi htop hp)) 1)
   have hpos : 0 < 1+T.defect L := (Real.exp_pos _).trans h
   exact (Real.lt_log_iff_exp_lt hpos).mpr h
 
