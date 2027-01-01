@@ -77,5 +77,47 @@ theorem strict_weld_actual_response_iff (F:ℕ→ActualDensityPair L K)
     obtain ⟨b,hb,hb'⟩:=h P hP
     linarith [boundaryResponse_eq L K P hb]
 
+
+/-- The limiting signed responses attain a maximum, not only a supremum. -/
+theorem simultaneous_response_isGreatest (F:ℕ→ActualDensityPair L K)
+    (hF:SimultaneousPrecompact F)
+    (hRep:∀ P,SimultaneousLimit F P→Nonempty (BoundedDensityRepresentatives L K P)):
+    IsGreatest {b:ℝ | ∃ P,SimultaneousLimit F P ∧ IsBoundaryResponse L K P b}
+      (2*limsup (fun n=>(F n).defect) atTop) := by
+  obtain ⟨P,hP,hL,hmax,_⟩:=simultaneous_limsup_attained F hF
+  rw [hL]
+  obtain ⟨R⟩:=hRep P hP
+  refine ⟨⟨P,hP,⟨R,boundaryResponse_of_representatives L K P R⟩⟩,?_⟩
+  rintro b ⟨Q,hQ,hb⟩
+  rw [boundaryResponse_eq L K Q hb]
+  linarith [hmax Q hQ]
+
+/-- The exact 0.060/0.120 criterion with an attained maximum of the
+actual responses of all simultaneous limit pairs. The starting index
+of the terminal bound is existential, as in the original theorem. -/
+theorem strict_weld_actual_maximum_iff (F:ℕ→ActualDensityPair L K)
+    (hF:SimultaneousPrecompact F)
+    (hRep:∀ P,SimultaneousLimit F P→Nonempty (BoundedDensityRepresentatives L K P)):
+    (∃ N0:ℕ,sSup ((fun n=>(F n).defect) '' Ici N0)<(3/50:ℝ)) ↔
+      (∃ b:ℝ,IsGreatest {a:ℝ | ∃ P,SimultaneousLimit F P ∧ IsBoundaryResponse L K P a} b ∧ b<(3/25:ℝ)) := by
+  rw [strict_weld_actual_response_iff L K F hF hRep]
+  have hGreat:=simultaneous_response_isGreatest L K F hF hRep
+  constructor
+  · rintro ⟨η,hη,h⟩
+    let b:=2*limsup (fun n=>(F n).defect) atTop
+    obtain ⟨P,hP,hPresponse⟩:=hGreat.1
+    obtain ⟨a,ha,haBound⟩:=h P hP
+    refine ⟨b,hGreat,?_⟩
+    have he : a=b:=(boundaryResponse_eq L K P ha).trans (boundaryResponse_eq L K P hPresponse).symm
+    linarith only [haBound,he,hη]
+  · rintro ⟨b,hb,hlt⟩
+    refine ⟨3/25-b,sub_pos.mpr hlt,fun P hP=>?_⟩
+    obtain ⟨R⟩:=hRep P hP
+    have hResp:IsBoundaryResponse L K P (2*P.defect):=
+      ⟨R,boundaryResponse_of_representatives L K P R⟩
+    refine ⟨2*P.defect,hResp,?_⟩
+    have h:=hb.2 ⟨P,hP,hResp⟩
+    linarith only [h]
+
 end TruthMines.Results.YangMills4DMassGap.TwoSeam
 end
