@@ -19,6 +19,7 @@ open scoped Topology ContDiff Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
+open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
