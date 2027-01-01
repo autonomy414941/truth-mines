@@ -66,9 +66,8 @@ theorem directional_along_geodesic_derivative {μ:ℝ}{q T:ℝ→Plane}{k:Plane�
   dsimp only [v,p,N,P,Q,directional]
   ring
 
-theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set Plane}
-    (hF:ContinuousOn (completionDensity F) D)(hO:IsOpen O)(OD:O⊆D)
-    (pos:∀p∈O,0<F.axial p)(hk:ContDiffOn ℝ ∞ F.k O)
+theorem actual_geodesic_transverse_energy_trace {μ:ℝ}(hm:μ≠0){F:Fields}{O:Set Plane}
+    (hO:IsOpen O)(hk:ContDiffOn ℝ ∞ F.k O)
     {q:ℝ→Plane}{φ:ℝ→ℝ}{J:Set ℝ}(hJ:IsOpen J){r:ℝ}(hr:0<r)(sub:Icc 0 r⊆J)
     (qs:ContDiffOn ℝ ∞ q J)(φs:ContDiffOn ℝ ∞ φ J)
     (img:MapsTo q (Icc 0 r) O)
@@ -79,8 +78,11 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
       let N:=rotateTangent μ T
       HasDerivAt (deriv q) (-(directional T F.k p)•T+directional N F.k p•N) t)
     (cK:ContinuousOn (fun t=>gaussianCurvature μ F (q t)) (Icc 0 r))
-    (minim:finiteAreaDistance μ F D (q 0) (q r)=r)(φ0:φ 0=0)(φr:φ r=0):
-    0≤∫t in (0:ℝ)..r,(deriv φ t)^2-gaussianCurvature μ F (q t)*φ t^2 := by
+    (φ0:φ 0=0)(φr:φ r=0):
+    let W:=fun t=>φ t•rotateTangent μ (deriv q t)
+    (∀t∈Icc 0 r,deriv (affineAreaEnergy μ F (q t) (deriv q t) (W t) (deriv W t)) 0=0) ∧
+    (∫t in (0:ℝ)..r,deriv (deriv (affineAreaEnergy μ F (q t) (deriv q t) (W t) (deriv W t))) 0)=
+      2*(∫t in (0:ℝ)..r,(deriv φ t)^2-gaussianCurvature μ F (q t)*φ t^2) := by
   let T:=deriv q
   let N:=fun t=>rotateTangent μ (T t)
   let A:=fun t=>directional (T t) F.k (q t)
@@ -88,12 +90,6 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
   let P:=fun t=>φ t^2*A t
   let W:=fun t=>φ t•N t
   have Ts:ContDiffOn ℝ ∞ T J:=qs.deriv_of_isOpen hJ (by simp)
-  have Ns:ContDiffOn ℝ ∞ N J:=
-    (Ts.snd.neg.div_const μ).prodMk (contDiffOn_const.mul Ts.fst)
-  have Ws:ContDiffOn ℝ ∞ W J:=φs.smul Ns
-  have W0:W 0=0:=by simp [W,φ0]
-  have Wr:W r=0:=by simp [W,φr]
-  have E:=actual_affine_energy_minimum_second hF hO OD pos hk hJ hr sub qs Ws img unit minim W0 Wr
   have dQ(t:ℝ)(ht:t∈Icc 0 r):HasDerivAt q (T t) t:=
     ((qs.contDiffAt (hJ.mem_nhds (sub ht))).differentiableAt (by simp)).hasDerivAt
   have dφ(t:ℝ)(ht:t∈Icc 0 r):HasDerivAt φ (deriv φ t) t:=
@@ -147,10 +143,43 @@ theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set P
   have Cφ:ContinuousOn (deriv φ) (Icc 0 r):=(φs.deriv_of_isOpen (m:=∞) hJ (by simp)).continuousOn.mono sub
   have Cmain:ContinuousOn (fun t=>(deriv φ t)^2-gaussianCurvature μ F (q t)*φ t^2) (Icc 0 r):=
     (Cφ.pow 2).sub (cK.mul ((φs.continuousOn.mono sub).pow 2))
+  change (∀t∈Icc 0 r,deriv (affineAreaEnergy μ F (q t) (T t) (W t) (deriv W t)) 0=0) ∧ _
+  constructor
+  · intro t ht
+    have h:=(endpoint_variation_trace hm (unit t ht) (kd t ht) (φ t) (deriv φ t)).2.1
+    rw [dW t ht]
+    exact h
   rw [intervalIntegral.integral_congr ID,
     intervalIntegral.integral_sub ((Cmain.const_mul 2).intervalIntegrable_of_Icc hr.le)
       ((CP.const_mul 2).intervalIntegrable_of_Icc hr.le),
-    intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul,zP] at E
-  linarith only [E]
+    intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul,zP, mul_zero,sub_zero]
+
+
+theorem actual_geodesic_transverse_index {μ:ℝ}(hm:μ≠0){F:Fields}{D O:Set Plane}
+    (hF:ContinuousOn (completionDensity F) D)(hO:IsOpen O)(OD:O⊆D)
+    (pos:∀p∈O,0<F.axial p)(hk:ContDiffOn ℝ ∞ F.k O)
+    {q:ℝ→Plane}{φ:ℝ→ℝ}{J:Set ℝ}(hJ:IsOpen J){r:ℝ}(hr:0<r)(sub:Icc 0 r⊆J)
+    (qs:ContDiffOn ℝ ∞ q J)(φs:ContDiffOn ℝ ∞ φ J)
+    (img:MapsTo q (Icc 0 r) O)
+    (unit:∀t∈Icc 0 r,areaMetric μ F (q t) (deriv q t) (deriv q t)=1)
+    (acc:∀t∈Icc 0 r,
+      let p:=q t
+      let T:=deriv q t
+      let N:=rotateTangent μ T
+      HasDerivAt (deriv q) (-(directional T F.k p)•T+directional N F.k p•N) t)
+    (cK:ContinuousOn (fun t=>gaussianCurvature μ F (q t)) (Icc 0 r))
+    (minim:finiteAreaDistance μ F D (q 0) (q r)=r)(φ0:φ 0=0)(φr:φ r=0):
+    0≤∫t in (0:ℝ)..r,(deriv φ t)^2-gaussianCurvature μ F (q t)*φ t^2 := by
+  let W:=fun t=>φ t•rotateTangent μ (deriv q t)
+  have Ts:ContDiffOn ℝ ∞ (deriv q) J:=qs.deriv_of_isOpen hJ (by simp)
+  have Ns:ContDiffOn ℝ ∞ (fun t=>rotateTangent μ (deriv q t)) J:=
+    (Ts.snd.neg.div_const μ).prodMk (contDiffOn_const.mul Ts.fst)
+  have Ws:ContDiffOn ℝ ∞ W J:=φs.smul Ns
+  have E:=actual_affine_energy_minimum_second hF hO OD pos hk hJ hr sub qs Ws img unit minim
+    (by simp [W,φ0]) (by simp [W,φr])
+  have I:=(actual_geodesic_transverse_energy_trace hm hO hk hJ hr sub qs φs img unit acc cK φ0 φr).2
+  change _ = _ at I
+  change 0≤_ at E
+  linarith only [I,E]
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
