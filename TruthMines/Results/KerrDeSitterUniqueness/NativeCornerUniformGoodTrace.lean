@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerRawCompactBandMoments
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerFixedBandGoodTrace
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEscapingTraceGeometry
 import Mathlib.Tactic
 
 /-! # Actual fixed-band good edge under the normalization ceiling
