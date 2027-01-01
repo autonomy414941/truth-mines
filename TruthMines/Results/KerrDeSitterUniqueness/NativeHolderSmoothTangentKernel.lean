@@ -255,7 +255,7 @@ theorem nativeHolder_smoothRawBorder_rates (v:D)(aRate:ℝ)
 
 /-- The fixed-column kernel theorem applies to the actual derivative
 of the nonlinear augmented map on all its smooth tangent vectors. -/
-theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
+theorem nativeHolderAugmentedMap_smoothTangent_kernel_all
     (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(v:D)
     (vs:∀i,ContDiff ℝ ∞ (v.1 i:OrbitPlane→ℝ))
     (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
@@ -275,7 +275,7 @@ theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
     exact hker
   obtain ⟨rawRates,hAxis,hArea,hNorm⟩:=nativeHolder_smoothRawBorder_rates (m:=m) hα ha S T C v 0 vs hb0
   have hx:Real.pi/2∈Icc (0:ℝ) Real.pi:=⟨by positivity,by linarith [Real.pi_pos]⟩
-  obtain ⟨hb,hscale,hfields⟩:=F.fixedCorner_kernel_rates S T K hn0 hrefl hn hidx hJ v.2.2
+  obtain ⟨hb,hscale,hfields⟩:=F.fixedCorner_kernel_rates_all S T K hn0 hrefl hidx hJ v.2.2
     (fun p hp=>(rawRates p hp).1) (fun p hp=>(rawRates p hp).2.1)
     (fun p hp=>(rawRates p hp).2.2.1) (fun p hp=>(rawRates p hp).2.2.2)
     hx hAxis hArea hNorm
@@ -295,5 +295,15 @@ theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
     · exact db.symm.trans b
     · exact dw.symm.trans w
   exact Prod.ext uv (Prod.ext dk (funext hb))
+
+theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
+    (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(v:D)
+    (vs:∀i,ContDiff ℝ ∞ (v.1 i:OrbitPlane→ℝ))
+    (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
+      (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=0):v=0:=by
+  by_cases hm:IsModel S
+  · exact (hn hm).elim
+  · exact nativeHolderAugmentedMap_smoothTangent_kernel_all hα ha S T C hidx hJ v vs hker
 
 end TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

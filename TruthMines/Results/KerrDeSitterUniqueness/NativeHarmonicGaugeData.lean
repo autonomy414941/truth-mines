@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeGaugeNormalTrace
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeGaugeBoundaryData
-public import TruthMines.Results.KerrDeSitterUniqueness.HorizonIndexTranslationComplement
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeLongitudinalGaugeIndex
 public import TruthMines.Results.KerrDeSitterUniqueness.HarmonicStrip.Dirichlet
 import Mathlib.Tactic
 
@@ -48,8 +48,11 @@ theorem gauge_add_const_d (μ:ℝ)(i:Fin 2){f:OrbitPlane→ℝ}(fs:ContDiff ℝ 
   rw [d_sumTwo μ i (fs.differentiable (by simp) p) (differentiableAt_const c)]
   simp [d,TruthMines.Core.Geometry.Lorentzian.Ernst.directional_const]
 
-theorem exists_nativeHarmonicGauge (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily)(t:ℝ)
-    (hrefl:F.ReflectedFamily)(hn:¬IsModel S)(hidx:HorizonIndexAtMostOne S)
+theorem exists_nativeHarmonicGauge_selected (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily)(t:ℝ)
+    (hrefl:F.ReflectedFamily)
+    {Choice:(ℝ→ℝ)→(ℝ→ℝ)→Prop}
+    (hchoose:∀D0 Dπ:ℝ→ℝ,ContDiff ℝ ∞ D0→ContDiff ℝ ∞ Dπ→
+      ∃c:ℝ,Choice (fun y=>D0 y+c) (fun y=>Dπ y-c))
     (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
     (hAxis:∀x∈Icc (0:ℝ) Real.pi,∀y,y=0∨y=Real.pi→
       (F.regularVariation t).s (x,y)=2*(F.regularVariation t).P (x,y))
@@ -61,8 +64,8 @@ theorem exists_nativeHarmonicGauge (S:Space)(Q:GlobalTwist S)(F:JointRegularFami
       (∀x,Periodic (fun y=>G.u (x,y)) (2*Real.pi)) ∧
       (∀x,x=0∨x=Real.pi→∀y,HasDerivAt (fun z=>meridianDensity S (x,z)*G.η (x,z))
         (-(meridianDensity S (x,y)*(F.regularVariation t).s (x,y))) y) ∧
-      translationIndexCross S (gaugeHorizonDisplacement S F G t 0)
-        (gaugeHorizonDisplacement S F G t Real.pi)=0 :=by
+      Choice (gaugeHorizonDisplacement S F G t 0)
+        (gaugeHorizonDisplacement S F G t Real.pi) :=by
   let L:=F.regularVariation t
   have law:=nativeFixedSpin_firstLaw S Q L hEq hAxis
   change horizonAreaDifferential S L 0=0 at hArea
@@ -89,7 +92,7 @@ theorem exists_nativeHarmonicGauge (S:Space)(Q:GlobalTwist S)(F:JointRegularFami
   let Dπ:=gaugeHorizonDisplacement S F G₀ t Real.pi
   have ds (x:ℝ):ContDiff ℝ ∞ (gaugeHorizonDisplacement S F G₀ t x):=
     contDiff_const.mul ((us.comp (contDiff_const.prodMk contDiff_id)).add contDiff_const)
-  obtain ⟨c,horth,_⟩:=exists_translation_orthogonal_shift S hidx hn (ds 0) (ds Real.pi)
+  obtain ⟨c,horth⟩:=hchoose D0 Dπ (ds 0) (ds Real.pi)
   let G:ConformalGauge:=⟨fun p=>u p+c,η,us.add contDiff_const,ηs⟩
   obtain ⟨P⟩:=exists_polarGaugeFactor G (fun x y=>(hpar x y).2) (fun x=>(hperiod x).2)
   refine ⟨G,P,?_,haxis,?_,?_,?_,?_⟩
@@ -129,5 +132,26 @@ theorem exists_nativeHarmonicGauge (S:Space)(Q:GlobalTwist S)(F:JointRegularFami
       ring
     rw [E0,Eπ]
     exact horth
+
+theorem exists_nativeHarmonicGauge (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily)(t:ℝ)
+    (hrefl:F.ReflectedFamily)(hn:¬IsModel S)(hidx:HorizonIndexAtMostOne S)
+    (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
+    (hAxis:∀x∈Icc (0:ℝ) Real.pi,∀y,y=0∨y=Real.pi→
+      (F.regularVariation t).s (x,y)=2*(F.regularVariation t).P (x,y))
+    (hArea:horizonAreaDifferential S (F.regularVariation t) 0=0):
+    ∃G:ConformalGauge,∃_P:PolarGaugeFactor G,
+      GaugeCR S.μ G closedOrbitRect2 ∧
+      (∀x,G.η (x,0)=0∧G.η (x,Real.pi)=0) ∧
+      (∀x y,G.u (x,-y)=G.u (x,y)) ∧
+      (∀x,Periodic (fun y=>G.u (x,y)) (2*Real.pi)) ∧
+      (∀x,x=0∨x=Real.pi→∀y,HasDerivAt (fun z=>meridianDensity S (x,z)*G.η (x,z))
+        (-(meridianDensity S (x,y)*(F.regularVariation t).s (x,y))) y) ∧
+      translationIndexCross S (gaugeHorizonDisplacement S F G t 0)
+        (gaugeHorizonDisplacement S F G t Real.pi)=0 :=by
+  apply exists_nativeHarmonicGauge_selected S Q F t hrefl
+    (Choice:=fun D0 Dπ=>translationIndexCross S D0 Dπ=0) ?_ hEq hAxis hArea
+  intro D0 Dπ hs0 hsπ
+  obtain ⟨c,hc,_⟩:=exists_translation_orthogonal_shift S hidx hn hs0 hsπ
+  exact ⟨c,hc⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
