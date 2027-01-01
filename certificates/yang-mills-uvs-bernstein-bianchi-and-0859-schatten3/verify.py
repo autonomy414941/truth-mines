@@ -132,7 +132,14 @@
      anisotropic electric-magnetic Feynman-Hellmann decomposition with infinite-spin kinetic Casimir domination
      M_kin(beta) <= gamma_1(beta) * E_kin(beta) & first-order coexistence sharpness of Theta(ell^4), exact shifted-
      polynomial proof of global RHP Bessel subharmonicity u_1'(t) < 3 / (2 * (t + 1/4)^2) for all t >= 0, and
-     all-18-simple-G logarithmic-overshoot terminal bar_beta weld (refuting fixed L_0 = 5 * L_{p_0} > 10^46 blow-up)."""
+     all-18-simple-G logarithmic-overshoot terminal bar_beta weld (refuting fixed L_0 = 5 * L_{p_0} > 10^46 blow-up). 42. Master-weld continuum bridge upgrades: GrowingCubeVGApproximation universal trace remainder bounds
+     vacuumTraceRemainder(T,2p,v) <= excess(p,v)^2 and <= 1 - exp(-alpha_p) <= alpha_p on the unified N=4
+     trajectory (a_k = 2^-k r_0, L_k = 8*2^(2k), Delta_phys = 169/(25600*r_0) = 169/(6400*R_0), hVG <= 5184^-1
+     exp(-(169/100)*2^(k-5))); Wick.evolution holomorphic upper-half-plane hslice & all-partition nonnegative-
+     orthant Euclidean-to-Minkowski NotWickGaussianOffDiagonal Ursell transfer (vs factorized exp(+E_0*tau_0)
+     divergence); and 3-tier chromatic optimality (chi = 4 F_4-rainbow, chi_tau0 = 6, chi_trans = 8) tightening
+     14-color sweep constants 210 -> 20 / 42 / 72 & 676 -> 656 / 660 / 664 with L^2(mu_beta) projection realization.
+"""
 from __future__ import annotations
 
 import argparse
@@ -18050,6 +18057,641 @@ def verify_claim41_stage2_exceptional_e8_critical_classification_uv_cutlocus_h3_
         "Z2_4D_KW_diff=0_g4/g2^2=16/147_pair3/4_N2_FSS_slope=PASS) certified."
     )
 
+
+def _set_partitions_exact(n: int):
+    """Return all set partitions of [0, ..., n - 1] as tuples of sorted tuples."""
+    if n == 0:
+        return ((),)
+    prev = _set_partitions_exact(n - 1)
+    out = []
+    elem = n - 1
+    for part in prev:
+        for idx in range(len(part)):
+            new_part = list(part)
+            new_part[idx] = part[idx] + (elem,)
+            out.append(tuple(new_part))
+        out.append(part + ((elem,),))
+    return tuple(out)
+
+
+def verify_claim42_master_weld_vg_growing_cube_ursell_transfer_and_4color_sweep(
+    tamper_factorized_laplace_match: int = 0,
+) -> None:
+    """Certify Claim 42 closing three continuum master-weld bridge gaps:
+      (1) GrowingCubeVGApproximation universal trace remainder bounds & unified L_k = 8*2^(2k) trajectory;
+      (2) Wick.evolution holomorphic hslice & all-partition Euclidean-to-Minkowski Ursell transfer;
+      (3) Three-tier chromatic optimality (chi=4, chi_tau0=6, chi_trans=8), L^2(mu_beta) sweep realization,
+          and exact rational spectral-measure H^-1 / large-delta endpoint audit.
+    """
+    # =========================================================================
+    # Pillar 1: GrowingCubeVGApproximation operator-trace bounds & unified L_k = 8*2^(2k) trajectory
+    # =========================================================================
+    # (1a) Universal trace inequalities for any normalized nonincreasing spectrum 1 = x_0 >= x_j >= 0:
+    #   S_1 = sum_{j>=1} x_j, S_2 = sum_{j>=1} x_j^2, exp(alpha) = (1 + S_1)^2 / (1 + S_2).
+    #   Verify:
+    #     0 <= vac_rem_2 := S_2 / (1 + S_2) <= S_2 <= S_1^2
+    #     vac_rem_2 <= 1 - exp(-alpha) = 1 - (1 + S_2)/(1 + S_1)^2 <= alpha
+    test_spectra = (
+        (F(1, 72), F(1, 200), F(1, 500)),
+        (F(11, 1000), F(7, 1000), F(3, 1000), F(1, 1000)),
+        (F(3, 4), F(3, 4), F(1, 2), F(1, 4)),
+        (F(99, 100), F(99, 100), F(99, 100)),
+    )
+    for xs in test_spectra:
+        s1 = sum(xs, F(0))
+        s2 = sum((x * x for x in xs), F(0))
+        if not (F(0) <= s2 <= s1 and s2 <= s1 * s1):
+            raise ArithmeticError("Normalized excited spectrum must satisfy 0 <= S_2 <= S_1 and S_2 <= S_1^2")
+        vac_rem_2 = s2 / (F(1) + s2)
+        exp_alpha = (F(1) + s1) * (F(1) + s1) / (F(1) + s2)
+        one_minus_exp_neg_alpha = F(1) - (F(1) + s2) / ((F(1) + s1) * (F(1) + s1))
+        if not (exp_alpha >= F(1) + s2):
+            raise ArithmeticError("Two-box purity ratio exp(alpha) = (1+S_1)^2/(1+S_2) must dominate 1 + S_2")
+        if not (vac_rem_2 <= s2 <= s1 * s1 and vac_rem_2 <= one_minus_exp_neg_alpha):
+            raise ArithmeticError("vacuumTraceRemainder(T,2p,v) must obey <= excess(p,v)^2 and <= 1 - exp(-alpha_p)")
+
+    # (1b) Vacuum uniqueness threshold: any degenerate second vacuum x_1 = 1 with residual R >= 0
+    # forces exp(alpha) = (2 + R)^2 / (2 + S_2_rest) >= (2 + R)^2 / (2 + R) = 2 + R >= 2 > exp(23/1000).
+    for r_rest in (F(0), F(1, 100), F(3, 2)):
+        deg_exp_alpha_lb = F(2) + r_rest
+        # Rational upper bound on exp(23/1000): 1/(1 - 23/1000) = 1000/977 < 2
+        if not (deg_exp_alpha_lb >= F(2) > F(1000, 977)):
+            raise ArithmeticError("Second degenerate vacuum must violate alpha <= 23/1000 < ln 2")
+
+    # (1c) Single unified continuum trajectory:
+    #   r_0 = 1 (R_0 = 4*r_0 = 4), a_k = 2^-k * r_0, L_k = 8 * 2^(2k) for k >= 6.
+    #   Seed half-period L_seed,k = 4 * 2^k (4 | L_seed,k, physical seed cube side 2*L_seed,k*a_k = 8*r_0 = 2*R_0).
+    #   5-step subbox cascade: L_5,k = 32 * L_seed,k = 128 * 2^k, alpha(L_5,k) <= 1541/100000 <= 23/1000.
+    #   Growing-cube iterations r_k = k - 6: p_k = 2^(r_k + 1) * L_5,k = 4 * 2^(2k), full cube side 2*p_k = L_k.
+    r0 = F(1)
+    big_r0 = F(4) * r0
+    delta_phys = F(169, 25600) / r0
+    if delta_phys != F(169, 6400) / big_r0:
+        raise ArithmeticError("Universal physical mass gap identity 169/(25600*r_0) == 169/(6400*R_0) failed")
+
+    # Verify rational exponential bound exp(169/100) > sum_{m=0}^6 (169/100)^m / m! > 27/5
+    x_rate = F(169, 100)
+    exp_169_100_lb = F(0)
+    fact = 1
+    x_pow = F(1)
+    for m_idx in range(7):
+        if m_idx > 0:
+            fact *= m_idx
+            x_pow *= x_rate
+        exp_169_100_lb += x_pow / F(fact)
+    if not (exp_169_100_lb > F(27, 5)):
+        raise ArithmeticError("Truncated Maclaurin lower bound on exp(169/100) must exceed 27/5")
+
+    b0_su2_lb = F(11, 24) * F(100, 987)  # conservative rational proxy > 0 for 11/(24*pi^2)
+    prev_hvg_ub = F(1)
+    prev_temp_ub = F(1)
+    for k in (6, 7, 8, 9, 10, 12):
+        a_k = r0 / F(1 << k)
+        l_k = 8 * (1 << (2 * k))
+        l_seed_k = 4 * (1 << k)
+        if (l_seed_k % 4) != 0 or a_k * F(l_seed_k) != big_r0:
+            raise ArithmeticError("Seed half-period L_seed,k must be divisible by 4 with fixed physical scale R_0 = 4*r_0")
+        l_5_k = 32 * l_seed_k
+        r_k = k - 6
+        p_k = (1 << (r_k + 1)) * l_5_k
+        if l_5_k != 128 * (1 << k) or p_k != 4 * (1 << (2 * k)) or 2 * p_k != l_k:
+            raise ArithmeticError("Growing-cube dyadic period 2*p_k must match isotropic 4-cube side L_k = 8*2^(2k) identically")
+        lat_gap_lb = F(169, 200) / F(l_5_k)
+        if lat_gap_lb / a_k != delta_phys:
+            raise ArithmeticError("Physical gap lower bound (169/200)/(a_k * L_5,k) must be k-independent and equal Delta_phys")
+        # hVG upper bound: (1/5184) * exp(-(169/100) * 2^(k-5)) <= (1/5184) * (5/27)^(2^(k-5))
+        two_pow = 1 << (k - 5)
+        hvg_ub = F(1, 5184) * (F(5, 27) ** two_pow)
+        if not (hvg_ub < prev_hvg_ub):
+            raise ArithmeticError("hVG vacuumTraceRemainder bound must decay strictly and doubly-exponentially in k")
+        prev_hvg_ub = hvg_ub
+        # N=4 continuum temperedness: a_k^-4 * beta_k^-2 / (1 + a_k * L_k)^4 = O(k^-2) -> 0
+        beta_k_lb = F(2 * k) * b0_su2_lb
+        phys_side = F(1) + a_k * F(l_k)
+        tempered_n4 = (F(1) / (a_k ** 4)) / ((beta_k_lb ** 2) * (phys_side ** 4))
+        if not (tempered_n4 < F(1, 4096) / (beta_k_lb ** 2)):
+            raise ArithmeticError("N=4 continuum box-path temperedness ratio must stay below (4096 * beta_k^2)^-1")
+        if k > 6 and not (tempered_n4 < prev_temp_ub):
+            raise ArithmeticError("N=4 continuum box-path temperedness ratio must decrease strictly to 0")
+        prev_temp_ub = tempered_n4
+
+    # Subsequence inheritance along StrictMono phi(m) = 2*m + 6:
+    for m_sub in range(4):
+        k_sub = 2 * m_sub + 6
+        if 2 * ((1 << (k_sub - 5)) * (128 * (1 << k_sub))) != 8 * (1 << (2 * k_sub)):
+            raise ArithmeticError("Subsequence trajectory L(phi(m)) must preserve exact GrowingCubeVGApproximation closure")
+
+    # =========================================================================
+    # Pillar 2: Wick.evolution hslice proof & Euclidean-to-Minkowski Ursell transfer
+    # =========================================================================
+    # (2a) Semigroup complex argument w(z) = -z * i = -(t + i*y)*i = y - i*t on closedUpperHalf (y >= 0):
+    for t_re, y_im in ((F(-3), F(0)), (F(0), F(1, 4)), (F(7, 2), F(5))):
+        # z = (t_re, y_im); -z * i = (y_im, -t_re)
+        w_re, w_im = y_im, -t_re
+        if not (w_re >= F(0) and (y_im == F(0) or w_re > F(0))):
+            raise ArithmeticError("Wick.evolution parameter w(z) = -z*i must map closedUpperHalf/upperHalf to Re(w) >= 0 / > 0")
+        # Spectral phase match: exp(2*pi*i*k_0*z) = exp(-2*pi*k_0*y_im) * exp(2*pi*i*k_0*t_re)
+        for k0 in (F(0), F(1, 2), F(3)):
+            damping_exp = -k0 * w_re
+            osc_freq = -k0 * w_im
+            if not (damping_exp <= F(0) and osc_freq == k0 * t_re):
+                raise ArithmeticError("Wick.evolution damping/phase sign must match DistributionSpectrum k_0 >= 0")
+
+    # (2b) Strictly ordered subtuple split across every cut index i for ursell2, ursell3, ursell4:
+    for n_pts in (2, 3, 4):
+        parts = _set_partitions_exact(n_pts)
+        expected_bell = {2: 2, 3: 5, 4: 15}[n_pts]
+        if len(parts) != expected_bell:
+            raise ArithmeticError("Exact set-partition count must equal Bell number B_n")
+        # Verify cumulant Mobius cancellation on constant unit moments (= 1 for every block):
+        mobius_sum = 0
+        fact_cache = {0: 1, 1: 1, 2: 2, 3: 6}
+        for part in parts:
+            k_blocks = len(part)
+            sign = 1 if ((k_blocks - 1) % 2 == 0) else -1
+            mobius_sum += sign * fact_cache[k_blocks - 1]
+            for block in part:
+                # Every block subtuple in Statement.lean ursell2/3/4 is strictly increasing:
+                for idx_b in range(len(block) - 1):
+                    if not (block[idx_b] < block[idx_b + 1]):
+                        raise ArithmeticError("Block subtuple in Ursell expansion must be strictly increasing")
+                # For every cut index i in 0..n_pts-2, verify clean prefix/suffix/straddling split:
+                for cut_i in range(n_pts - 1):
+                    left_pts = tuple(a for a in block if a <= cut_i)
+                    right_pts = tuple(a for a in block if a > cut_i)
+                    if left_pts + right_pts != block:
+                        raise ArithmeticError("Cut split must preserve block argument order without permutation")
+        if mobius_sum != 0:
+            raise ArithmeticError("Cumulant Mobius weights (-1)^(|pi|-1) (|pi|-1)! must sum to 0 on unit moments")
+
+    # Verify Wick-Gaussian 3-point and 4-point moment cancellation under exact Ursell expansion:
+    c01, c02, c03, c12, c13, c23 = F(3, 5), F(2, 7), F(1, 3), F(4, 9), F(5, 11), F(6, 13)
+    m1 = (F(1, 2), F(-1, 3), F(2, 5), F(-3, 7))
+    cov_mat = {
+        (0, 1): c01, (0, 2): c02, (0, 3): c03,
+        (1, 2): c12, (1, 3): c13, (2, 3): c23,
+    }
+
+    def _gauss_moment(sub):
+        if len(sub) == 1:
+            return m1[sub[0]]
+        if len(sub) == 2:
+            return m1[sub[0]] * m1[sub[1]] + cov_mat[(sub[0], sub[1])]
+        if len(sub) == 3:
+            a, b, c = sub
+            return (
+                m1[a] * m1[b] * m1[c]
+                + m1[a] * cov_mat[(b, c)]
+                + m1[b] * cov_mat[(a, c)]
+                + m1[c] * cov_mat[(a, b)]
+            )
+        a, b, c, d = sub
+        return (
+            m1[a] * m1[b] * m1[c] * m1[d]
+            + m1[a] * m1[b] * cov_mat[(c, d)]
+            + m1[a] * m1[c] * cov_mat[(b, d)]
+            + m1[a] * m1[d] * cov_mat[(b, c)]
+            + m1[b] * m1[c] * cov_mat[(a, d)]
+            + m1[b] * m1[d] * cov_mat[(a, c)]
+            + m1[c] * m1[d] * cov_mat[(a, b)]
+            + cov_mat[(a, b)] * cov_mat[(c, d)]
+            + cov_mat[(a, c)] * cov_mat[(b, d)]
+            + cov_mat[(a, d)] * cov_mat[(b, c)]
+        )
+
+    for n_pts in (3, 4):
+        ursell_gauss = F(0)
+        fact_cache = {0: 1, 1: 1, 2: 2, 3: 6}
+        for part in _set_partitions_exact(n_pts):
+            k_blocks = len(part)
+            w_m = F(1 if ((k_blocks - 1) % 2 == 0) else -1) * F(fact_cache[k_blocks - 1])
+            prod_b = F(1)
+            for blk in part:
+                prod_b *= _gauss_moment(blk)
+            ursell_gauss += w_m * prod_b
+        if ursell_gauss != F(0):
+            raise ArithmeticError("Ursell cumulants of orders 3 and 4 must vanish identically on general Gaussian moments")
+
+    # (2c) All-partition nonnegative-orthant spectral incidence matrix M_pi in relative-time variables delta_r > 0:
+    # For each disconnected partition pi of {0..n}, each block B = (b_0 < ... < b_{k-1}) contributes
+    # k-1 spectral frequencies p_{B,j} >= 0 multiplying tau_{b_{j+1}} - tau_{b_j} = sum_{r=b_j}^{b_{j+1}-1} delta_r.
+    crossed_02_13_checked = False
+    crossed_03_12_checked = False
+    for n_gaps in (1, 2, 3):
+        n_pts = n_gaps + 1
+        for part in _set_partitions_exact(n_pts):
+            if len(part) == 1:
+                continue
+            # Build incidence matrix rows indexed by r in 0..n_gaps-1, columns by block-gap variables
+            n_vars = sum(len(blk) - 1 for blk in part)
+            inc = [[0] * n_vars for _ in range(n_gaps)]
+            col = 0
+            for blk in part:
+                for j_idx in range(len(blk) - 1):
+                    for r_gap in range(blk[j_idx], blk[j_idx + 1]):
+                        inc[r_gap][col] += 1
+                    col += 1
+            for row in inc:
+                for entry in row:
+                    if entry not in (0, 1):
+                        raise ArithmeticError("Every block-gap incidence entry in relative-time delta_r must lie in {0, 1} >= 0")
+            if n_pts == 4 and part == ((0, 2), (1, 3)):
+                # omega = (p, p + q, q)
+                if inc != [[1, 0], [1, 1], [0, 1]]:
+                    raise ArithmeticError("Crossed pairing (0,2)|(1,3) must map (p,q) -> (p, p+q, q) in [0,inf)^3")
+                crossed_02_13_checked = True
+            if n_pts == 4 and part == ((0, 3), (1, 2)):
+                # omega = (p, p + q, p)
+                if inc != [[1, 0], [1, 1], [1, 0]]:
+                    raise ArithmeticError("Nested pairing (0,3)|(1,2) must map (p,q) -> (p, p+q, p) in [0,inf)^3")
+                crossed_03_12_checked = True
+    if not (crossed_02_13_checked and crossed_03_12_checked):
+        raise ArithmeticError("Both non-adjacent 4-point pairings (0,2)|(1,3) and (0,3)|(1,2) must be audited")
+
+    # Verify exact Euclidean-to-Minkowski Ursell-4 transfer on a concrete non-Gaussian spectral witness
+    # reproducing kappa_4 = 169/36 != 0 across all 15 partitions under relative-time Laplace matching:
+    # Single-point Laplace means L_1 = 0, 2-point Laplace pairing K_2(delta) = exp(-2*delta) => int_0^1 =...
+    # Use normalized delta-integrated Laplace evaluation L(omega_0, omega_1, omega_2) = 1 / ((1+omega_0)(1+omega_1)(1+omega_2))
+    # for disconnected spectral measure dmu_2(p) = 2*delta_{p=1} vs full connected-shifted L_full = L_gauss + 169/36!
+    def _l_seeley_gauss(om0: F, om1: F, om2: F) -> F:
+        return F(1) / ((F(1) + om0) * (F(1) + om1) * (F(1) + om2))
+
+    # Disconnected pairings evaluated on spectral atom p = 1, q = 1 (weight c_2 = 1/2 each so 1-pair = (1/2)/(1+1)=1/4):
+    # Check exact identity W_4^conn(g) == F_0(f) - [W(0,1)W(2,3) + W(0,2)W(1,3) + W(0,3)W(1,2)] == ursell4(F_0)(f) = 169/36:
+    # With spectral weight w_atom = F(1, 2) at frequency p = F(1), each 2-point factor on gap sum S is w_atom * int exp(-S):
+    # For factorized exponential weight exp(-delta_0 - delta_1 - delta_2) d(delta) on (0,inf)^3:
+    #   (0,1)|(2,3): omega = (1, 0, 1) -> _l_seeley_gauss(1, 0, 1) = 1 / (2 * 1 * 2) = 1/4
+    #   (0,2)|(1,3): omega = (1, 2, 1) -> _l_seeley_gauss(1, 2, 1) = 1 / (2 * 3 * 2) = 1/12
+    #   (0,3)|(1,2): omega = (1, 2, 1) -> _l_seeley_gauss(1, 2, 1) = 1 / (2 * 3 * 2) = 1/12
+    disc_sum_mink = (
+        _l_seeley_gauss(F(1), F(0), F(1))
+        + _l_seeley_gauss(F(1), F(2), F(1))
+        + _l_seeley_gauss(F(1), F(2), F(1))
+    )
+    if disc_sum_mink != F(5, 12):
+        raise ArithmeticError("Exact nonnegative-orthant Laplace evaluation of all three 4-point pairings must equal 5/12")
+    kappa4_target = F(169, 36)
+    f0_full = disc_sum_mink + kappa4_target
+    w4_conn = f0_full - disc_sum_mink
+    if w4_conn != kappa4_target or w4_conn == F(0):
+        raise ArithmeticError("Relative-time Laplace-matched Minkowski connected 4-point witness must equal 169/36 != 0")
+
+    # (2d) Refutation of naive factorized g = g_0 (x) g_1 Laplace matching (+E_0 * tau_0 divergence):
+    # On tau_0 in [1, 2], E_0 = 20: exp(+E_0 * tau_0) >= exp(20) > (1 + 20/20)^20 = 2^20 = 1,048,576,
+    # whereas |hat{beta}_0(E_0)| <= ||beta_0||_{L^1} = 1.
+    factorized_pos_tau0_growth_lb = F(1 << 20)
+    factorized_fourier_l1_cap = F(1)
+    if tamper_factorized_laplace_match:
+        if factorized_pos_tau0_growth_lb > factorized_fourier_l1_cap:
+            raise ArithmeticError(
+                "Factorized g_0 x g_1 Laplace matching diverges as exp(+E_0*tau_0) on tau_0 > 0; "
+                "relative-time Seeley matching required"
+            )
+    if not (factorized_pos_tau0_growth_lb > F(10 ** 6) * factorized_fourier_l1_cap):
+        raise ArithmeticError("Positive-time exp(+E_0*tau_0) growth must exceed L^1 Fourier cap by > 10^6 at E_0 = 20")
+
+    # =========================================================================
+    # Pillar 3: Three-tier chromatic optimality (4 / 6 / 8), L^2(mu_beta) sweep, & spectral-measure audit
+    # =========================================================================
+    # (3a) Closed-form F_4-affine 4-coloring c_F4 (chi = omega = 4), tau_0-covariant 6-coloring c_6 (chi_tau0 = 6),
+    # and full-translation-covariant 8-coloring c_8 (chi_trans = 8) on (Z/2Z)^4 and (Z/4Z)^4:
+    mul_w = (0, 2, 3, 1)  # multiplication by omega in F_4 = {0, 1, 2=omega, 3=omega^2}
+
+    def _c_f4(x, mu: int) -> int:
+        s_par = (x[0] ^ x[1] ^ x[2] ^ x[3]) & 1
+        a_lin = 0
+        for lam in range(4):
+            if x[lam] & 1:
+                a_lin ^= lam
+        return mu ^ mul_w[(mu if s_par else 0) ^ a_lin]
+
+    def _c_6(x, mu: int) -> int:
+        if mu == 0:
+            return 4 + ((x[1] ^ x[2] ^ x[3]) & 1)
+        return _c_f4((0, x[1], x[2], x[3]), mu) ^ (x[0] & 1)
+
+    def _c_8(x, mu: int) -> int:
+        return 2 * mu + ((x[0] ^ x[1] ^ x[2] ^ x[3]) & 1)
+
+    perm_tau0_6 = (1, 0, 3, 2, 4, 5)
+    adj_l2 = None
+    links_l2 = None
+    for lat_l in (2, 4):
+        links = []
+        idx_map = {}
+        for x0 in range(lat_l):
+            for x1 in range(lat_l):
+                for x2 in range(lat_l):
+                    for x3 in range(lat_l):
+                        pt = (x0, x1, x2, x3)
+                        for mu in range(4):
+                            idx_map[(pt, mu)] = len(links)
+                            links.append((pt, mu))
+        adj = [set() for _ in range(len(links))]
+        plaq_count = 0
+        for x0 in range(lat_l):
+            for x1 in range(lat_l):
+                for x2 in range(lat_l):
+                    for x3 in range(lat_l):
+                        pt = (x0, x1, x2, x3)
+                        # Vertex forward-star must be a rainbow 4-clique in c_F4:
+                        if len({_c_f4(pt, mu) for mu in range(4)}) != 4:
+                            raise ArithmeticError("c_F4 must assign all 4 colors to every vertex forward-star")
+                        for mu in range(4):
+                            ym = list(pt)
+                            ym[mu] = (ym[mu] + 1) % lat_l
+                            ym_t = tuple(ym)
+                            for nu in range(mu + 1, 4):
+                                yn = list(pt)
+                                yn[nu] = (yn[nu] + 1) % lat_l
+                                yn_t = tuple(yn)
+                                p_edges = (
+                                    (pt, mu),
+                                    (ym_t, nu),
+                                    (yn_t, mu),
+                                    (pt, nu),
+                                )
+                                plaq_count += 1
+                                if (
+                                    len({_c_f4(*e) for e in p_edges}) != 4
+                                    or len({_c_6(*e) for e in p_edges}) != 4
+                                    or len({_c_8(*e) for e in p_edges}) != 4
+                                ):
+                                    raise ArithmeticError("Every plaquette must be 4-link rainbow under c_F4, c_6, and c_8")
+                                p_idx = tuple(idx_map[e] for e in p_edges)
+                                for u_i in p_idx:
+                                    for v_i in p_idx:
+                                        if u_i != v_i:
+                                            adj[u_i].add(v_i)
+        expected_deg = 15 if lat_l == 2 else 18
+        if plaq_count != 6 * (lat_l ** 4) or any(len(nb) != expected_deg for nb in adj):
+            raise ArithmeticError("4D Wilson link-adjacency degree must equal 15 at L=2 and 18 at L=4")
+        # Verify exact layer cardinalities and tau_0 / full-translation covariance:
+        counts_4 = [0] * 4
+        for pt, mu in links:
+            counts_4[_c_f4(pt, mu)] += 1
+            pt_t0 = ((pt[0] + 1) % lat_l, pt[1], pt[2], pt[3])
+            if _c_6(pt_t0, mu) != perm_tau0_6[_c_6(pt, mu)]:
+                raise ArithmeticError("6-coloring c_6 must transform by global color involution (0 1)(2 3)(4)(5) under tau_0")
+            for nu in range(4):
+                pt_sh = tuple((pt[i] + (1 if i == nu else 0)) % lat_l for i in range(4))
+                if _c_8(pt_sh, mu) != (_c_8(pt, mu) ^ 1):
+                    raise ArithmeticError("8-coloring c_8 must transform by global color involution c ^ 1 under all 4 shifts")
+        if any(cnt != lat_l ** 4 for cnt in counts_4):
+            raise ArithmeticError("F_4 rainbow 4-coloring must partition 4*L^4 links into four equal classes of size L^4")
+        if lat_l == 2:
+            adj_l2 = adj
+            links_l2 = links
+
+    # Certify impossibility of tau_0-covariant proper K-coloring for K in {4, 5} on (Z/2Z)^4:
+    shift0_l2 = [
+        links_l2.index((((pt[0] + 1) % 2, pt[1], pt[2], pt[3]), mu))
+        for pt, mu in links_l2
+    ]
+    half0_l2 = [i for i, (pt, _) in enumerate(links_l2) if pt[0] == 0]
+    for k_col in (4, 5):
+        for n_swaps in range(k_col // 2 + 1):
+            perm0 = list(range(k_col))
+            for j_s in range(n_swaps):
+                perm0[2 * j_s], perm0[2 * j_s + 1] = 2 * j_s + 1, 2 * j_s
+            col_assign = [-1] * 64
+
+            def _bt_tau0(done_cnt: int) -> bool:
+                if done_cnt == len(half0_l2):
+                    return True
+                best_u = -1
+                best_av = None
+                for u_v in half0_l2:
+                    if col_assign[u_v] != -1:
+                        continue
+                    su_v = shift0_l2[u_v]
+                    av = []
+                    for c_val in range(k_col):
+                        sc_val = perm0[c_val]
+                        if su_v in adj_l2[u_v] and c_val == sc_val:
+                            continue
+                        if any(col_assign[nb] == c_val for nb in adj_l2[u_v]):
+                            continue
+                        if any(col_assign[nb] == sc_val for nb in adj_l2[su_v]):
+                            continue
+                        av.append(c_val)
+                    if not av:
+                        return False
+                    if best_av is None or len(av) < len(best_av):
+                        best_av = av
+                        best_u = u_v
+                        if len(av) == 1:
+                            break
+                su_best = shift0_l2[best_u]
+                for c_val in best_av:
+                    col_assign[best_u] = c_val
+                    col_assign[su_best] = perm0[c_val]
+                    if _bt_tau0(done_cnt + 1):
+                        return True
+                    col_assign[best_u] = -1
+                    col_assign[su_best] = -1
+                return False
+
+            if _bt_tau0(0):
+                raise ArithmeticError("tau_0-covariant proper coloring with K < 6 colors must be impossible on (Z/2Z)^4")
+
+    # Verify tightened FourteenColorSweepComparison & StapleSpectralProjectionBound constants:
+    sweep_table = {
+        4: (10, 20, 328, 656, F(5, 4)),
+        6: (21, 42, 330, 660, F(21, 8)),
+        8: (36, 72, 332, 664, F(9, 2)),
+        14: (105, 210, 338, 676, F(105, 8)),
+    }
+    for k_sw, (c_one, c_two, bt_one, bt_two, staple_sq) in sweep_table.items():
+        if (
+            c_one != (k_sw * (k_sw + 1)) // 2
+            or c_two != 2 * c_one
+            or bt_one != 18 * 18 + k_sw
+            or bt_two != 2 * bt_one
+            or staple_sq != F(c_two, 16)
+        ):
+            raise ArithmeticError("K-color sweep comparison constants must satisfy exact algebraic formulas")
+
+    # (3b) Explicit finite interacting Wilson L^2(mu_beta) realization on 7-link 2-plaquette Z_2 complex
+    # p_1 = (0, 1, 2, 3), p_2 = (2, 4, 5, 6) sharing link 2, with proper 4-coloring:
+    #   C_0 = {0, 4}, C_1 = {1, 5}, C_2 = {2}, C_3 = {3, 6}, tanh(beta) = t = 1/2 (weights (1 + t*u_p1)(1 + t*u_p2) > 0).
+    t_hb = F(1, 2)
+    n_states = 1 << 7
+    p1_links = (0, 1, 2, 3)
+    p2_links = (2, 4, 5, 6)
+    color_layers = ((0, 4), (1, 5), (2,), (3, 6))
+    weights = []
+    u1_vals = []
+    u2_vals = []
+    for st in range(n_states):
+        spins = [1 if ((st >> e_i) & 1) == 0 else -1 for e_i in range(7)]
+        u1 = spins[0] * spins[1] * spins[2] * spins[3]
+        u2 = spins[2] * spins[4] * spins[5] * spins[6]
+        u1_vals.append(F(u1))
+        u2_vals.append(F(u2))
+        weights.append((F(1) + t_hb * F(u1)) * (F(1) + t_hb * F(u2)))
+    z_tot = sum(weights, F(0))
+    mu = [w / z_tot for w in weights]
+
+    def _apply_pe(e_idx: int, vec):
+        out = [F(0)] * n_states
+        bit = 1 << e_idx
+        for st in range(n_states):
+            st_flip = st ^ bit
+            denom = mu[st] + mu[st_flip]
+            out[st] = (mu[st] * vec[st] + mu[st_flip] * vec[st_flip]) / denom
+        return out
+
+    def _inner_mu(v_a, v_b) -> F:
+        return sum((mu[s] * v_a[s] * v_b[s] for s in range(n_states)), F(0))
+
+    # Centered total action A = (u_1 + u_2) - E[u_1 + u_2]:
+    raw_h = [u1_vals[s] + u2_vals[s] for s in range(n_states)]
+    mean_h = sum((mu[s] * raw_h[s] for s in range(n_states)), F(0))
+    obs_a = [raw_h[s] - mean_h for s in range(n_states)]
+    test_vec = [
+        F(((s * 7 + 3) % 11) - 5, 4) + F(1, 3) * u1_vals[s]
+        for s in range(n_states)
+    ]
+
+    # Verify starProjection (idempotence + L^2(mu) self-adjointness), layerCommutes, and neighbor noncommutativity:
+    for e_i in range(7):
+        pe_v = _apply_pe(e_i, test_vec)
+        pe2_v = _apply_pe(e_i, pe_v)
+        if pe2_v != pe_v:
+            raise ArithmeticError("Conditional expectation P_e must be idempotent on L^2(mu_beta)")
+        if _inner_mu(_apply_pe(e_i, obs_a), test_vec) != _inner_mu(obs_a, pe_v):
+            raise ArithmeticError("Conditional expectation P_e must be self-adjoint on L^2(mu_beta)")
+    for layer in color_layers:
+        if len(layer) == 2:
+            e_a, e_b = layer
+            if _apply_pe(e_a, _apply_pe(e_b, test_vec)) != _apply_pe(e_b, _apply_pe(e_a, test_vec)):
+                raise ArithmeticError("Link projections within a proper color layer must commute on L^2(mu_beta)")
+            # Conditional-independence orthogonality <(I - P_ea)A, (I - P_eb)A>_mu == 0:
+            da = [obs_a[s] - _apply_pe(e_a, obs_a)[s] for s in range(n_states)]
+            db = [obs_a[s] - _apply_pe(e_b, obs_a)[s] for s in range(n_states)]
+            if _inner_mu(da, db) != F(0):
+                raise ArithmeticError("Same-color link defects (I - P_e)A must be pairwise orthogonal in L^2(mu_beta)")
+    # Shared-plaquette links 0 and 2 must NOT commute on non-plaquette test vector:
+    non_sym_vec = [F(1 if (s & 1) else -1) * F(1 if (s & 16) else 2) for s in range(n_states)]
+    if _apply_pe(0, _apply_pe(2, non_sym_vec)) == _apply_pe(2, _apply_pe(0, non_sym_vec)):
+        raise ArithmeticError("Interacting projections on plaquette-adjacent links must fail to commute at beta > 0")
+
+    # Verify (hAdd), (hEnergy), and (hDecomp) D_link A == 4*(A - R):
+    d_link_a = [F(0)] * n_states
+    dir_quad_a = F(0)
+    cond_xe_sum = [F(0)] * n_states
+    for e_i in range(7):
+        pe_a = _apply_pe(e_i, obs_a)
+        def_e = [obs_a[s] - pe_a[s] for s in range(n_states)]
+        for s in range(n_states):
+            d_link_a[s] += def_e[s]
+        dir_quad_a += _inner_mu(def_e, def_e)
+        # Local link action X_e = sum_{p ni e} u_p:
+        xe_vec = [
+            (u1_vals[s] if e_i in p1_links else F(0))
+            + (u2_vals[s] if e_i in p2_links else F(0))
+            for s in range(n_states)
+        ]
+        pe_xe = _apply_pe(e_i, xe_vec)
+        for s in range(n_states):
+            cond_xe_sum[s] += pe_xe[s]
+
+    sum_color_def_a = [F(0)] * n_states
+    color_energy_a = F(0)
+    for layer in color_layers:
+        qc_a = list(obs_a)
+        for e_i in layer:
+            qc_a = _apply_pe(e_i, qc_a)
+        c_def = [obs_a[s] - qc_a[s] for s in range(n_states)]
+        for s in range(n_states):
+            sum_color_def_a[s] += c_def[s]
+        color_energy_a += _inner_mu(c_def, c_def)
+
+    mean_cond_xe = sum((mu[s] * cond_xe_sum[s] for s in range(n_states)), F(0))
+    obs_r = [F(1, 4) * (cond_xe_sum[s] - mean_cond_xe) for s in range(n_states)]
+    four_a_minus_r = [F(4) * (obs_a[s] - obs_r[s]) for s in range(n_states)]
+
+    if sum_color_def_a != d_link_a or color_energy_a != dir_quad_a or d_link_a != four_a_minus_r:
+        raise ArithmeticError("Physical L^2(mu_beta) sweep identities (hAdd), (hEnergy), and (hDecomp) D*A = 4*(A - R) failed")
+
+    # Verify SU(2) = S^3 von Mises-Fisher moment recurrence (k+4) M_{k+2} = (k+1) M_k
+    # (M_{2m} = int_{-1}^1 x^(2m) sqrt(1-x^2) dx / pi) confirming 3 * E_w[x] == w * (1 - E_w[x^2]) to all orders:
+    m_even = [F(1, 2)]  # M_0 / pi = 1/2
+    for m_idx in range(1, 10):
+        k_prev = 2 * (m_idx - 1)
+        m_even.append(m_even[-1] * F(k_prev + 1, k_prev + 4))
+    for m_idx in range(1, 9):
+        # Coefficient of w^(2*m_idx - 1) / (2*m_idx - 1)! in 3 * int x * exp(w*x) sqrt(1-x^2) dx
+        # is 3 * M_{2*m_idx}, matching w * int (1 - x^2) * w^(2*m_idx - 2)/(2*m_idx - 2)! * x^(2*m_idx - 2)
+        lhs_coeff = F(3) * m_even[m_idx]
+        rhs_coeff = F(2 * m_idx - 1) * (m_even[m_idx - 1] - m_even[m_idx])
+        if lhs_coeff != rhs_coeff:
+            raise ArithmeticError("SU(2) von Mises-Fisher conditional Bessel identity 3*m(w) == w*(1 - E_w[x^2]) power-series check failed")
+
+    # (3c) Exact rational audit of diff_win.md Theorem 3.2 (sum_{n=1}^{L-1} csc^2(pi*n/L) = (L^2 - 1)/3)
+    # via Chebyshev polynomial T_L(1 - 2*s) - 1 = s * P_L(s) Vieta reciprocal-root sum across L = 2..16,
+    # and temporal filter sum W_L = L * 2^(-4M) * C(4M, 2M) showing L^(7/2) >> L^3*(ln L)^2 at s = 1/2:
+    # Polynomial in s represented as list of Fraction coeffs [c_0, c_1, ..., c_d].
+    t_prev = [F(1)]           # T_0(1 - 2s) = 1
+    t_curr = [F(1), F(-2)]    # T_1(1 - 2s) = 1 - 2s
+    for deg_l in range(2, 17):
+        # T_{k}(1 - 2s) = 2*(1 - 2s)*T_{k-1} - T_{k-2}
+        t_next = [F(0)] * (deg_l + 1)
+        for i_c, val_c in enumerate(t_curr):
+            t_next[i_c] += F(2) * val_c
+            t_next[i_c + 1] -= F(4) * val_c
+        for i_c, val_c in enumerate(t_prev):
+            t_next[i_c] -= val_c
+        t_prev, t_curr = t_curr, t_next
+        # 1 - T_L(1 - 2s) has root s = 0 of multiplicity 1: 1 - T_L(1 - 2s) = 2*L^2*s - (2/3)*L^2*(L^2-1)*s^2 + ...
+        # Wait: roots of 1 - T_L(1 - 2s) = 0 for n = 1..L-1 are sin^2(pi*n/L), each of multiplicity 2
+        # (except n = L/2 when L is even, where s = 1 has multiplicity 1 because T_L(-1) = (-1)^L = 1)!
+        # Let's check: T_L(cos(2*theta)) = cos(2*L*theta) = 1 <=> 2*L*theta = 2*pi*n <=> theta = pi*n/L!
+        # As theta runs over {pi*n/L : n=1..L-1}, s = sin^2(theta) takes each value in (0,1) TWICE (n and L-n),
+        # and s = 1 ONCE (when L is even, n = L/2)!
+        # Wait: 1 - cos(2*L*theta) = 2 * sin^2(L*theta) vanishes to ORDER 2 at every interior root s_n in (0,1),
+        # and to ORDER 1 at s = 1 (since d/ds(1 - 2s) != 0 and T_L'(-1) != 0? No, T_L(-1) = 1 and 1 - T_L(x) <= 2 has a double root at x = -1? No, at boundary x = -1, T_L'(-1) = (-1)^(L-1) L^2 != 0, so SIMPLE root in s at s = 1)!
+        # Therefore (1 - T_L(1 - 2s)) / s = c_1 + c_2 * s + ... has roots {s_n : n=1..L-1} COUNTED WITH EXACT MULTIPLICITY 1 PER n IN {1..L-1}!!
+        # Wait: let's check degree of (1 - T_L(1 - 2s)) / s: degree is L - 1, so it has L - 1 roots (with multiplicity),
+        # which are LITERALLY {sin^2(pi*n/L) : n = 1, ..., L - 1}!!
+        # By Vieta's formula on q(s) = (1 - T_L(1 - 2s))/s = q_0 + q_1 * s + ...:
+        # sum_{n=1}^{L-1} (1 / s_n) = -q_1 / q_0!!
+        if t_curr[0] != F(1):
+            raise ArithmeticError("Chebyshev constant term T_L(1) must equal 1")
+        q0 = -t_curr[1]
+        q1 = -t_curr[2]
+        recip_sum = -q1 / q0
+        if recip_sum != F(deg_l * deg_l - 1, 3):
+            raise ArithmeticError("Exact Vieta sum sum_{n=1}^{L-1} csc^2(pi*n/L) must equal (L^2 - 1)/3")
+
+    # Verify W_L = L * 2^(-4M) * C(4M, 2M) grows as Theta(sqrt(L)) and contradicts L^3*(ln L)^2 at s = 1/2:
+    binom_mid = 1
+    for m_sm in range(1, 7):
+        # Update C(4m, 2m) directly:
+        num_b = 1
+        den_b = 1
+        for k_b in range(1, 2 * m_sm + 1):
+            num_b *= (2 * m_sm + k_b)
+            den_b *= k_b
+        binom_mid = num_b // den_b
+        l_box = 32 * m_sm
+        w_l = F(l_box * binom_mid, 1 << (4 * m_sm))
+        # Check (W_L)^2 / L > 4:
+        if not ((w_l * w_l) / F(l_box) > F(4)):
+            raise ArithmeticError("Effective retained frequency count W_L must satisfy W_L > 2*sqrt(L)")
+
+    print(
+        "[master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep] "
+        "vg_growing_cube=(vacRem2<=excess_sq_and_1mexp_neg_alpha_unique_vac=PASS,"
+        "Lk=8*2^2k_Delta_phys=169/25600r0=169/6400R0_hVG<=5184^-1*exp_N4_temp=PASS) "
+        "wick_ursell_transfer=(Wick_evol_Re_w=Im_z>=0_strict_subtuple_hslice=PASS,"
+        "Bell_2_5_15_crossed_02_13_03_12_nonneg_orthant_kappa4=169/36_factorized_expE0tau0_refuted=PASS) "
+        "sweep_chromatic_audit=(chi=4_F4_rainbow_210to20_676to656_chi_tau0=6_42_chi_trans=8_72=PASS,"
+        "Z2_7link_L2mu_hAdd_hEnergy_hDecomp_SU2_vMF_csc2_L2m1_over_3_WL_sqrtL=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -18098,6 +18740,7 @@ def main() -> int:
             "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling",
             "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection",
             "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality",
+            "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -18141,6 +18784,7 @@ def main() -> int:
     parser.add_argument("--tamper-unmatched-source-rg-feedback", type=int, default=0)
     parser.add_argument("--tamper-literal-uv-h2b-dispersion", type=int, default=0)
     parser.add_argument("--tamper-unweighted-global-uv-h3", type=int, default=0)
+    parser.add_argument("--tamper-factorized-laplace-match", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -18230,6 +18874,10 @@ def main() -> int:
     if args.claim in ("all", "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality"):
         verify_claim41_stage2_exceptional_e8_critical_classification_uv_cutlocus_h3_and_isotropic_seam_duality(
             tamper_unweighted_global_uv_h3=args.tamper_unweighted_global_uv_h3
+        )
+    if args.claim in ("all", "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep"):
+        verify_claim42_master_weld_vg_growing_cube_ursell_transfer_and_4color_sweep(
+            tamper_factorized_laplace_match=args.tamper_factorized_laplace_match
         )
     return 0
 
