@@ -44,9 +44,9 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
     {r0 δ B d Mmax a b:ℝ}(hr:0<r0)(hry:r0≤Real.pi/2)
     (hrδ:r0≤δ)(hδ:0<δ)(hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(hab:a<b):
     ∃tmin≥2,∃N≥0,∀(S:Space)(T:GlobalTwist S)(left north upper:Bool)(t:ℝ),
-      tmin≤t→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
+      tmin≤t → r0≤S.μ*Real.pi/2 → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
+      nativePolarNormalization S T r0 δ B d≤Mmax → 
       let u:=nativeCornerD0EdgeSlice S T left north upper r0 B t
       ∀y∈Icc 0 (Real.pi/8),
         IntegrableOn (fun s=>|u (s,y)-u (s,0)|) (Icc a b)∧
