@@ -130,7 +130,7 @@ theorem staticDensity_normal_quotient_derivative_bound
     apply (div_le_div_of_nonneg_right hN (sq_nonneg x)).trans
     apply le_of_eq
     rw [Real.rpow_sub hx,Real.rpow_one]
-    field_simp [hx.ne'] <;> ring
+    field_simp [hx.ne']
   · change |orbD 1 g p|≤(H:ℝ)*x^((α:ℝ)-1)
     rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D1,mul_zero,sub_zero,hpE]
     change |(orbD 1 F (x,t)*x)/x^2|≤_
@@ -138,7 +138,7 @@ theorem staticDensity_normal_quotient_derivative_bound
     apply (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hT hx.le) (sq_nonneg x)).trans
     apply le_of_eq
     rw [Real.rpow_sub hx,Real.rpow_one]
-    field_simp [hx.ne'] <;> ring
+    field_simp [hx.ne']
 
 /-- The true gradient squared of the four-dimensional radial lift at
 positive radial distance is the sum of the two planar squares. -/
