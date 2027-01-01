@@ -67,9 +67,12 @@ theorem highMomentK_formula {m : ℕ} (hm : 1<m) {α : ℝ} (hα : 0≤α) :
   change ((C+C^r)/(1+C))^(1/r) =
     ((1-Real.exp (-α/2))+(1-Real.exp (-α/2))^r/(1-(1-Real.exp (-α/2)))^(r-1))^(1/r)
   rw [hq,show 1-C/(1+C)=(1+C)⁻¹ by field_simp;ring,
-    Real.div_rpow hC hC1.le,Real.inv_rpow hC1.le,div_inv_eq_mul,
-    ← Real.rpow_sub hC1 _ _]
-  ring_nf
+    Real.div_rpow hC hC1.le,Real.inv_rpow hC1.le,div_inv_eq_mul]
+  have hp : (1+C)^(r-1)=(1+C)^r/(1+C) := by rw [Real.rpow_sub hC1,Real.rpow_one]
+  rw [hp]
+  congr 1
+  field_simp [(Real.rpow_pos_of_pos hC1 r).ne']
+  ring
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (T : ThermalTransfer H)
@@ -105,8 +108,9 @@ theorem escort_moment {p : ℕ} (hp : 0<p) {r : ℝ} (hr : 1≤r) :
     (le_hasSum (mass_square_sum T hp) i (fun j _=>sq_nonneg _))
   have hu (i : T.Index) : w i≤C := by
     have he : Real.sqrt s/s=(Real.sqrt s)⁻¹ := by
-      field_simp [hs.ne',hroot.ne']
-      exact Real.sq_sqrt hs.le
+      have hs' : 0<s := hs
+      field_simp [hs'.ne',hroot.ne']
+      nlinarith [Real.sq_sqrt hs'.le]
     unfold w C
     rw [← he]
     exact sub_le_sub_right (div_le_div_of_nonneg_right (hm i) hs.le) _
@@ -152,7 +156,10 @@ theorem slabContrast_hasSum {p w : ℕ} (hp : w<p) (B : H→L[ℂ]H) (c : ℝ) :
   have h₁ := (slabDiagonal_hasSum T hp B).sub ((T.hasSum_mass (p:=p) (by omega)).mul_right c)
   have h₂ := (slabDiagonal_hasSum T (p:=2*p) (w:=w) (by omega) B).sub
     ((T.hasSum_mass (p:=2*p) (by omega)).mul_right c)
-  convert (h₁.sub h₂).congr_fun (fun i=>by ring) using 1 <;> ring
+  have h : HasSum (fun i=>(T.mass p i-T.mass (2*p) i)*(slabDiagonal T w B i-c))
+      (((T.mean p w B).re-1*c)-((T.mean (2*p) w B).re-1*c)) :=
+    (h₁.sub h₂).congr_fun fun i=>by ring
+  convert h using 1 <;> ring
 
 /-- The precise Hölder contrast (16), assuming the genuine insertion moment
 and the source's common normalization of the slab mean at both periods.
@@ -171,7 +178,7 @@ theorem slabContrast_highMoment {p w m : ℕ} (hp : w<p) (hm : 1<m)
   have hm' : 1<(m:ℝ) := by exact_mod_cast hm
   have hmr : (m:ℝ).HolderConjugate r :=
     (Real.holderConjugate_iff_eq_conjExponent hm').2 rfl
-  have hr := hmr.symm.one_lt
+  have hr := hmr.symm.lt
   have hp' : 0<p := by omega
   obtain ⟨hwS,hwM⟩ := escort_moment T hp' hr.le
   have hP (i : T.Index) := T.mass_nonneg hp' i
@@ -195,8 +202,8 @@ theorem slabContrast_highMoment {p w m : ℕ} (hp : w<p) (hm : 1<m)
       rw [doubled_mass T hp']; dsimp [W,s]; ring
     dsimp [f,g]
     rw [he,abs_mul,abs_neg,abs_mul,abs_of_nonneg (hP i),
-      show (T.mass p i)^(1/(m:ℝ))*|X i|*((T.mass p i)^(1/r)*|W i|) =
-        ((T.mass p i)^(1/(m:ℝ))*(T.mass p i)^(1/r))*|W i|*|X i| by ring,
+      show (T.mass p i)^(1/(m:ℝ))*|X i| * ((T.mass p i)^(1/r)*|W i|) =
+        ((T.mass p i)^(1/(m:ℝ))*(T.mass p i)^(1/r))*|W i| * |X i| by ring,
       ← Real.rpow_add_of_nonneg (hP i) (by positivity : 0≤1/(m:ℝ)) (by positivity : 0≤1/r),
       hsum,Real.rpow_one]
   have hfs : Summable fun i=>f i^(m:ℝ) := by simpa only [hfe] using hs
