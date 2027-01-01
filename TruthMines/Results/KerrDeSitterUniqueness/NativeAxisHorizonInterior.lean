@@ -82,7 +82,8 @@ theorem native_interior_rod_horizon_arc_impossible
     · simp [q,h]
     · have tp:0<t:=lt_of_not_ge h
       have dt:d-t∈Icc 0 d:=⟨sub_nonneg.mpr ht.le,sub_le_self _ tp.le⟩
-      simp only [q,if_neg h,if_neg (show ¬ L≤t by linarith only [ht,dL,dp]),rev,Qeq dt,seg]
+      have nt:¬ L≤t:=by linarith only [ht,dL,dp]
+      simp [q,h,nt,rev,Qeq dt,seg]
       congr 1
       linarith only [dL]
   have qs:ContDiffAt ℝ ∞ q 0:=
@@ -99,14 +100,16 @@ theorem native_interior_rod_horizon_arc_impossible
     (fun t ht=>(jets t ht).2.1) (fun t ht=>(jets t ht).2.2)
   have jetq(t:ℝ)(ht:t∈Ioo 0 L):ContDiffAt ℝ ∞ q t∧
       areaMetric S.μ F (q t) (deriv q t) (deriv q t)=1∧
-      HasDerivAt (deriv q) (conformalAcceleration S.μ F.k (q t) (deriv q t)) t:=
-    ⟨(revjets t ht).1.congr_of_eventuallyEq (win t ht),by rw [eql t ht,vel t ht];exact (revjets t ht).2.1,
-      by rw [eql t ht,vel t ht];exact (revjets t ht).2.2.congr_of_eventuallyEq
-        ((isOpen_Ioo.mem_nhds ht).mono fun s hs=>vel s hs)⟩
+      HasDerivAt (deriv q) (conformalAcceleration S.μ F.k (q t) (deriv q t)) t:=by
+    refine ⟨(revjets t ht).1.congr_of_eventuallyEq (win t ht),?_,?_⟩
+    · rw [eql t ht,vel t ht];exact (revjets t ht).2.1
+    · rw [eql t ht,vel t ht]
+      exact (revjets t ht).2.2.congr_of_eventuallyEq ((isOpen_Ioo.mem_nhds ht).mono fun s hs=>vel s hs)
   have qlim:Tendsto q (𝓝[<] L) (𝓝 (x,c)):=by
     have R:Tendsto (fun t:ℝ=>L-t) (𝓝[<] L) (𝓝[>] (0:ℝ)):=by
       apply tendsto_nhdsWithin_iff.mpr
-      refine ⟨?_,self_mem_nhdsWithin.mono fun t ht=>sub_pos.mpr ht⟩
+      have E:∀ᶠ t in 𝓝[<] L,t<L:=self_mem_nhdsWithin
+      refine ⟨?_,E.mono fun t ht=>sub_pos.mpr ht⟩
       simpa only [sub_self] using ((continuous_const.sub continuous_id : Continuous (fun t:ℝ=>L-t)).continuousAt
         (x:=L)).tendsto.mono_left nhdsWithin_le_nhds
     have E:∀ᶠ t in 𝓝[<] L,t∈Ioo 0 L:=
