@@ -101,30 +101,26 @@ theorem energyTransferComplex_real {b : ℝ} (hb : 0≤b) :
   rw [← inserted_unit_eq_transfer (S:=S) (N:=N) hb]
   simp [insertedWilsonSlabTransfer,projectedWilsonSlabKernel]
 
-/-- The true complex operator-norm derivative at real coupling is the
-literal inserted operator. The trace derivative is treated separately. -/
-theorem energyTransferComplex_hasDerivAt (b : ℝ) :
-    HasDerivAt (energyTransferComplex (S:=S) (N:=N))
-      (insertedWilsonSlabTransfer b slabScore) (b:ℂ) := by
-  let M : C(Cfg × Cfg, ℂ) →L[ℂ] (H→L[ℂ]H) := physicalWilsonKernel.comp gaussKernel
-  have h := hasDerivAt_exp_smul_const' (𝕂:=ℂ) (slabScore (S:=S) (N:=N)) (b:ℂ)
-  have hh := M.hasFDerivAt.comp_hasDerivAt (b:ℂ) h
-  rw [← rawWilsonSlabKernel_eq_score_exp] at hh
-  exact hh
-
 /-- Derivative along the actual positive real coupling, evaluated in any
-fixed pair of Hilbert states. -/
+fixed pair of Hilbert states. The continuous kernel's complex exponential
+is differentiated before applying the scalar continuous linear functional. -/
 theorem physicalTransfer_inner_hasDerivAt {b : ℝ} (hb : 0<b) (x y : H) :
     HasDerivAt (fun t : ℝ => ⟪x,spatialPhysicalWilsonTransfer t y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ b := by
-  let E : (H→L[ℂ]H) →L[ℂ] ℂ := (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H y)
-  have hc := E.hasFDerivAt.comp_hasDerivAt (b:ℂ) (energyTransferComplex_hasDerivAt (S:=S) (N:=N) b)
+  let E : C(Cfg × Cfg,ℂ) →L[ℂ] ℂ :=
+    ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H y)).comp
+      (physicalWilsonKernel.comp gaussKernel)
+  have h := hasDerivAt_exp_smul_const' (𝕂:=ℂ) (slabScore (S:=S) (N:=N)) (b:ℂ)
+  have hc := E.hasFDerivAt.comp_hasDerivAt (b:ℂ) h
+  rw [← rawWilsonSlabKernel_eq_score_exp] at hc
+  have hc' : HasDerivAt (fun z : ℂ => ⟪x,energyTransferComplex z y⟫_ℂ)
+      ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ (b:ℂ) := hc
   have hd : HasDerivAt (fun t : ℝ => (t:ℂ)) (1:ℂ) b := by
     simpa using (Complex.ofRealCLM.hasDerivAt (x:=b))
-  have hr := (hc.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt b hd
+  have hr := (hc'.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt b hd
   have hreal : HasDerivAt (fun t : ℝ => ⟪x,energyTransferComplex (t:ℂ) y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ b := by
-    simpa [E,Function.comp_def] using hr
+    simpa only [Function.comp_apply,mul_one,smul_eq_mul] using hr
   apply hreal.congr_of_eventuallyEq
   filter_upwards [Ioi_mem_nhds hb] with t ht
   rw [energyTransferComplex_real ht.le]
@@ -148,12 +144,15 @@ theorem inserted_slabScore_selfAdjoint {b : ℝ} (hb : 0<b) :
       (star ⟪y,A x⟫_ℂ) b := by
     apply hc.congr_of_eventuallyEq
     filter_upwards [Ioi_mem_nhds hb] with t ht
+    change ⟪x,spatialPhysicalWilsonTransfer t y⟫_ℂ =
+      (starRingEnd ℂ) ⟪y,spatialPhysicalWilsonTransfer t x⟫_ℂ
     rw [inner_conj_symm,← ContinuousLinearMap.adjoint_inner_right]
     have ht' : (spatialPhysicalWilsonTransfer (S:=S) (N:=N) t).adjoint =
         spatialPhysicalWilsonTransfer t := (spatialPhysicalWilsonTransfer_positive ht.le).isSelfAdjoint
     rw [ht']
-  rw [← inner_conj_symm]
-  exact hx'.unique hx
+  calc
+    ⟪A x,y⟫_ℂ = star ⟪y,A x⟫_ℂ := (inner_conj_symm (A x) y).symm
+    _ = _ := hx'.unique hx
 
 /-- The unit observation in any untouched slab is the very same transfer. -/
 theorem inserted_unit_transfer {b : ℝ} (hb : 0≤b) :
