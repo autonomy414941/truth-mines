@@ -126,7 +126,7 @@ private theorem axis_raw_defect_positive (S : Space) (T : GlobalTwist S) (north 
     rwa [h0,h1] at H
   have hqX : q.1∈Ioo (0:ℝ) Real.pi := by
     rw [hp]
-    exact ⟨div_pos hx S.μ_pos,(div_lt_iff₀ S.μ_pos).mpr hx'⟩
+    exact ⟨div_pos hx S.μ_pos,(div_lt_iff₀ S.μ_pos).mpr (by linarith [hx'])⟩
   have hqY : q.2∈Ioo (0:ℝ) Real.pi := by
     rw [hp]
     cases north <;> simp <;> constructor <;> linarith
@@ -156,17 +156,22 @@ private theorem axis_raw_defect_positive (S : Space) (T : GlobalTwist S) (north 
   rw [hpack,show euclideanPlane z=p from microscopicEuclidean_plane p] at hDpack
   have hnonneg : 0≤conformalDot 1 D D p := by
     rw [dot_eq_dsum]
+    simp only [←pow_two]
     positivity
   have hN : gradSq (fun z=>W z-s z) z=conformalDot 1 D D p := by
     rw [←LocalDisk.gradientMagnitude_sq_eq_gradSq]
     change ‖fderiv ℝ (fun z=>W z-s z) z‖^2=_
     rw [hDpack,Real.sq_sqrt hnonneg]
   have hP : gradSq (fun z=>W z-s z) z=conformalDot S.μ Dp Dp q := by
+    have hfd : DifferentiableAt ℝ Dp (physicalTargetPoint S (nativeOpenAxisAffine north c z)) := hf0.differentiableAt (by simp)
+    have hpd : DifferentiableAt ℝ (physicalTargetScalar S Dp) (nativeOpenAxisAffine north c z) :=
+      hfd.comp (nativeOpenAxisAffine north c z) ((physicalTargetPoint_smooth S).differentiable (by simp) _)
     change gradSq (physicalTargetScalar S Dp∘nativeOpenAxisAffine north c) z=_
-    rw [show nativeOpenAxisAffine north c=polarAffine c (if north then 0 else Real.pi) (!north) from rfl,
-      polarAffine_gradSq _ _ _ (hf0.comp _ (physicalTargetPoint_smooth S).contDiffAt).differentiableAt]
-    rw [dot_eq_dsum]
-    simp only [gradSq,physicalTargetScalar_partial S hf0.differentiableAt,pow_two]
+    have hA := polarAffine_gradSq c (if north then 0 else Real.pi) (!north) (z:=z) hpd
+    change gradSq (physicalTargetScalar S Dp∘nativeOpenAxisAffine north c) z=
+      gradSq (physicalTargetScalar S Dp) (nativeOpenAxisAffine north c z) at hA
+    rw [hA,dot_eq_dsum]
+    simp only [gradSq,physicalTargetScalar_partial S hfd,pow_two]
   change conformalDot 1 D D p≤axisDefectConstant B*(-conformalLaplacian 1 f p)
   rw [←hN,hP,raw_axis_laplacian S T north c B hx hx' (by rw [abs_of_pos hy];exact hy'.trans hδπ)]
   rw [nativeOpenAxisReflected_W_laplacian S T north c B hz]
@@ -191,7 +196,7 @@ private theorem raw_axis_defect_edge {f s : OrbitPlane→ℝ} {C t δ : ℝ}
     (continuousAt_const.mul (raw_axis_orbD_smooth (raw_axis_orbD_smooth hf 0) 0).continuousAt).add
       (raw_axis_orbD_smooth (raw_axis_orbD_smooth hf 1) 1).continuousAt
   have hcl : (0:ℝ)∈closure (Ioo 0 δ) := by
-    rw [closure_Ioo hδ.ne']
+    rw [closure_Ioo (ne_of_lt hδ)]
     exact ⟨le_rfl,hδ.le⟩
   let : NeBot (𝓝[Ioo 0 δ] (0:ℝ)) := mem_closure_iff_nhdsWithin_neBot.mp hcl
   exact le_of_tendsto_of_tendsto
@@ -255,7 +260,7 @@ theorem nativeOpenAxis_extended_reflected_patch_bounds (S : Space) (T : GlobalTw
     let M := nativePolarNormalization S T r0 δ B d
     let C : ℝ := (⌈Real.log 8⌉₊:ℝ)+1
     let K : ℝ := 2*max C (r0*(C+(volume:Measure E₂).real logCornerInnerAxisRect))+((⌈L⌉₊:ℝ)+1)
-    let U := Icc (a-c) (b-c) ×ˢ Icc (-r0/16) (r0/16)
+    let U := Icc (a-c) (b-c) ×ˢ Icc (-(r0/16)) (r0/16)
     let f := nativeOpenAxisReflectedW S T north c B∘microscopicEuclidean
     let sigma := nativeOpenAxisReflectedSigma S north c∘microscopicEuclidean
     ReflectedCornerPatchBounds M (2*K) (axisDefectConstant B) U f sigma := by
