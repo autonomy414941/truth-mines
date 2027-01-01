@@ -44,7 +44,7 @@ private theorem inner_patch_mem (S : Space) (left north : Bool) {r0 : ℝ} {z : 
       change (S.μ*logCornerSide left+logCornerSign left*X,
         logCornerSide north+logCornerSign north*Y)=(z 0,z 1)
       cases left <;> cases north <;>
-        simp [X,Y,logCornerSide,logCornerSign] <;> ring
+        simp [X,Y,logCornerSide,logCornerSign]
     _=z := microscopicEuclidean_leftInv z
 
 /-- The central interval is clipped at the original positive margin.
