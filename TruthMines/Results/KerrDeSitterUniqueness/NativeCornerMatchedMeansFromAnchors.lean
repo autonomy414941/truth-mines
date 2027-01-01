@@ -52,7 +52,7 @@ theorem nativeCornerReferenceL1_of_anchor (t m N:ℝ)(f:OrbitPlane→ℝ){K:Set 
     calc
       (∫z in D,|u z-m|)≤∫z in D,1+|u z-m|^(3/2:ℝ):=
         setIntegral_mono_on hiD (hI.add hP) hD.measurableSet (fun z _=>abs_le_one_add_threeHalves (u z-m))
-      _=volume.real D+(∫z in D,|u z-m|^(3/2:ℝ)):=by rw [integral_add hI hP,integral_const,smul_eq_mul,mul_one]
+      _=volume.real D+(∫z in D,|u z-m|^(3/2:ℝ)):=by rw [integral_add hI hP,integral_const,smul_eq_mul,mul_one];simp [measureReal_def]
       _≤volume.real D+N:=add_le_add_right
         ((setIntegral_mono_set hi (Eventually.of_forall fun _=>Real.rpow_nonneg (abs_nonneg _) _) hsub.eventuallySubset).trans hB) _
   have E: (fun z=>|u z-m|)=cornerNormalizedPull 1 t (fun p=>|f p-m|):=by
@@ -168,11 +168,11 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
     dsimp [E]
     linarith
   have hQmass:(∫z in A,Q z)≤E:=(setIntegral_mono_set iQ nQ hAI.eventuallySubset).trans hQI
-  obtain ⟨hΣ,hA,hP,hScale⟩:=HC S T hS left north r0 hr A (nativeCornerReferenceDisk_compact t) hvol
+  obtain ⟨hSigma,hA,hP,hScale⟩:=HC S T hS left north r0 hr A (nativeCornerReferenceDisk_compact t) hvol
     hphys hWmass hwmass hQmass
-  rw [←nativeCornerRetainedReference_eq_referenceMean S T left north r0 t] at hΣ hA hP hScale
-  rw [nativeCornerReferenceDisk_mean_shift] at hΣ hA hP
-  exact ⟨hΣ,hA,hP,hScale⟩
+  rw [←nativeCornerRetainedReference_eq_referenceMean S T left north r0 t] at hSigma hA hP hScale
+  rw [nativeCornerReferenceDisk_mean_shift] at hSigma hA hP
+  exact ⟨hSigma,hA,hP,hScale⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
