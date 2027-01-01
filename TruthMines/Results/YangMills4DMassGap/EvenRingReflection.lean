@@ -154,6 +154,7 @@ private theorem reflected_half_trace (B H:Mat I) (hB:Bᴴ=B) :
     _ = ((B*H*B*B*Hᴴ)*B).trace := Matrix.trace_mul_comm _ _
     _ = _ := by simp [mul_assoc]
 
+omit [DecidableEq X] in
 /-- One exact reflection cut. Unitaries commute with the local positive
 factor but not necessarily with the link factors or with each other.
 The two reflected traces dominate the square of the absolute original trace. -/

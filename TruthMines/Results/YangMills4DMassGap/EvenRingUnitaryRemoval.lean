@@ -95,6 +95,7 @@ theorem exists_neutral_site_word (A:Mat I) (hA:A.PosSemidef)
   have := List.countP_eq_zero.mp hcount p hp
   simpa [mark] using this
 
+omit [Fintype Y] [Nonempty Y] in
 /-- The cyclic shift across a constant site factor is an actual trace
 identity, including singular matrices. -/
 omit [Fintype Y] [Nonempty Y] in
