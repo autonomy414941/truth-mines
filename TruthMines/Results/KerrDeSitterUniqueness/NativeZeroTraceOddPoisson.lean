@@ -36,7 +36,7 @@ def ZeroLineL1Trace (r:ℝ)(u:E₂→ℝ):Prop:=
     (∫s in Icc a b,|u (cornerProductChart 0 (s,d))|)≤ε
 
 /-- The actual integrated trace controls the mass of a thin rectangle. -/
-theorem zeroLineL1Trace_thin_mass {r:ℝ}{u:E₂→ℝ}(hr:0<r)
+theorem zeroLineL1Trace_thin_mass {r:ℝ}{u:E₂→ℝ}(_hr:0<r)
     (ht:ZeroLineL1Trace r u)
     {a b:ℝ}(hab:a≤b)(hi:IntegrableOn u (cornerPackedRect a b 0 r))
     {ε:ℝ}(hε:0<ε):
@@ -71,12 +71,13 @@ theorem zeroLineL1Trace_thin_mass {r:ℝ}{u:E₂→ℝ}(hr:0<r)
   change (∫y, (∫x in A,G (x,y)) ∂volume.restrict B)≤_
   rw [hBeq]
   have hOuter:IntegrableOn (fun y=>∫x in A,G (x,y)) (Ioo 0 d):=by
+    change Integrable (fun y=>∫x in A,G (x,y)) (volume.restrict (Ioo 0 d))
     rw [←hBeq]
     exact hG.integral_prod_right
   calc
     _≤∫_ in Ioo (0:ℝ) d,ε:=setIntegral_mono_on hOuter (integrableOn_const (hs:=measure_Ioo_lt_top.ne))
       measurableSet_Ioo (fun y hy=>H y ⟨hy.1,hy.2.trans hd.2⟩)
-    _=d*ε:=by rw [setIntegral_const,measureReal_Ioo,sub_zero,Real.toNNReal_of_nonneg hd.1.le];simp [smul_eq_mul]
+    _=d*ε:=by rw [setIntegral_const,Measure.real_def,Real.volume_Ioo,sub_zero,ENNReal.toReal_ofReal hd.1.le];rfl
 
 private theorem normal_partial (k:ℝ→ℝ)(hk:ContDiff ℝ ∞ k)(i:Fin 2)(z:E₂):
     partialDeriv i (fun w:E₂=>k (w 1)) z=if i=1 then deriv k (z 1) else 0:=by
@@ -202,8 +203,9 @@ private theorem zero_test_linear_bound {r:ℝ}{ψ:E₂→ℝ}
     ext i
     fin_cases i
     · exact (cornerProductChart_coords 0 _).1
-    · rw [(cornerProductChart_coords 0 _).2,zero_add]
-  have e0:g 0=0:=h0 _ (by rw [(cornerProductChart_coords 0 _).2,zero_add])
+    · change (cornerProductChart 0 (z 0,z 1)) 1=z 1
+      rw [(cornerProductChart_coords 0 _).2,zero_add]
+  have e0:ψ (cornerProductChart 0 (z 0,0))=0:=h0 _ (by rw [(cornerProductChart_coords 0 _).2,zero_add])
   simpa only [g,f,Function.comp_apply,e,e0,sub_zero,Real.norm_eq_abs,abs_of_nonneg hz] using J
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
