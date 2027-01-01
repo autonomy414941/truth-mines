@@ -30,7 +30,7 @@ private theorem inner_power_step (A : H →L[ℂ] H) (hA : IsSelfAdjoint A)
     _ = ⟪(A^n) x,A.adjoint ((A^(n+1)) x)⟫_ℂ := by
       rw [ha,pow_succ' A (n+1),mul_apply_eq_comp]
     _ = ⟪A ((A^n) x),(A^(n+1)) x⟫_ℂ := ContinuousLinearMap.adjoint_inner_right A _ _
-    _ = _ := by rw [← mul_apply_eq_comp,← pow_succ',inner_self_eq_norm_sq_to_K]
+    _ = _ := by rw [← mul_apply_eq_comp,← pow_succ',inner_self_eq_norm_sq_to_K]; rfl
 
 /-- Jensen for the even moments of an arbitrary bounded self-adjoint operator.
 In particular, the vector need not be an eigenvector of this operator. -/
@@ -82,7 +82,7 @@ theorem even_inner_eq (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) (x : H)
   rw [ContinuousLinearMap.star_eq_adjoint] at ha
   calc
     _ = ⟪x,(A^k).adjoint ((A^k) x)⟫_ℂ := by rw [ha,two_mul,pow_add,mul_apply_eq_comp]
-    _ = _ := by rw [ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]
+    _ = _ := by rw [ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]; rfl
 
 variable (T : ThermalTransfer H)
 
