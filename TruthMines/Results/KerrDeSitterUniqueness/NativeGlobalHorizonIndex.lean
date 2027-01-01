@@ -20,7 +20,7 @@ handled with the existing native identities.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set
+open Set MeasureTheory
 open scoped ContDiff Interval
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
@@ -46,7 +46,7 @@ theorem nativeHorizonIndexAtMostOne_left_smaller (S:Space)(T:GlobalTwist S)
   have hSouth:finiteAreaDistance S.μ (nativeAreaFields S T) closedOrbitRect2
       (0,Real.pi) (Real.pi,y)=∫ v in y..Real.pi,meridianDensity S (Real.pi,v) := by
     have hsplit:=intervalIntegral.integral_add_adjacent_intervals
-      (hW.intervalIntegrable 0 y) (hW.intervalIntegrable y Real.pi)
+      (hW.intervalIntegrable (μ:=volume) 0 y) (hW.intervalIntegrable (μ:=volume) y Real.pi)
     rw [hS,←hsplit]
     ring
   have hm:minimumHorizon S 0:=⟨Or.inl rfl,by rw [min_eq_left hgap.le];rfl⟩
