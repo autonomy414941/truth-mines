@@ -102,9 +102,9 @@ theorem originalScoreCovariance_nonneg {b : ℝ} (hb : 0<b) (j : Fin p)
   rw [originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j hj hj',Complex.ofReal_re] at h
   exact h
 
+omit [NeZero p] in
 /-- The literal canonical energy insertion uses only the separated slab
 that contains the two adjacent spatial slices and the intervening temporal links. -/
-omit [NeZero p] in
 theorem originalSlabScore_zero_supported {m : ℕ} (hp : p=4*m) (hm : 2≤m)
     (U V : GaugeConfig N Box) (hUV : ∀ e∈renyiSlab m,U e=V e) :
     originalSlabScore (0:ZMod p) U=originalSlabScore 0 V := by
@@ -130,6 +130,7 @@ theorem originalSlabScore_zero_supported {m : ℕ} (hp : p=4*m) (hm : 2≤m)
     exact Or.inl (by omega)
   simp only [originalSlabScore_eq,zero_add,h0,h1,ht]
 
+omit [NeZero p] in
 /-- Arbitrarily many actual heat-bath updates in the first slab bound the
 long-time covariance of the *same signed insertion* used in the trace,
 not a different energy observable. -/
@@ -149,6 +150,7 @@ theorem originalScoreCovariance_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤
     bs hbs
   simpa only [originalScoreCovariance,centeredOriginalScore,originalSlabScore_shift,zero_add] using h
 
+omit [NeZero p] in
 /-- The actual long-time quantity is bounded by the L² size after any
 finite collection of genuine slab heat-bath updates. -/
 theorem originalScoreK_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤m)
