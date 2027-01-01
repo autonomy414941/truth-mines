@@ -33,7 +33,7 @@ theorem fixedSpin_boundedCorner_awayAxis_H_bounds {Λ J A r0 δ B L:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hr:0<r0)(hry:r0≤Real.pi/3)(hrδ:r0≤δ)
     (hδ:0<δ)(hδπ:δ<Real.pi)(hB:0≤B)(hL:0≤L):
     ∃ C≥0,∀ (S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
-      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→r0≤S.μ*Real.pi/2→
+      S.horizonAreaLeft≤A → S.horizonAreaRight≤A → r0≤S.μ*Real.pi/2 →
       ∀left north:Bool,(∀p∈relativeAxisCollar north δ,|nativeAxisNormalizedTwist S T north p|≤B)→
       ∀z:E₂,z 0∈Icc 0 L→z 1∈Icc (Real.pi/12) (Real.pi/3)→
       0≤logCornerAxisSquareDensity S T left north r0 B z∧
