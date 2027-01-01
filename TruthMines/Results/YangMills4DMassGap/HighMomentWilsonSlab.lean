@@ -125,7 +125,7 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
     let c := (l+u)/2
     let R := (u-l)/2
     let J := midpointInsertion T (w+1) A c
-    HasSum (fun i=>(⟪T.basis i,((CFC.abs J)^(2*(n+1))) (T.basis i)⟫_ℂ).re)
+    HasSum (fun i=>(⟪T.basis i,((operatorAbsolute J)^(2*(n+1))) (T.basis i)⟫_ℂ).re)
       (∑' i,‖(J^(n+1)) (T.basis i)‖^2) ∧
     (∑' i,‖(J^(n+1)) (T.basis i)‖^2)≤R^(2*(n+1))*T.Z p ∧
     Summable (fun i=>T.mass p i*|slabDiagonal T (w+1) A i-c|^(2*(n+1))) ∧

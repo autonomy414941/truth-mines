@@ -88,11 +88,17 @@ private theorem row_parseval {ι : Type*} (b : HilbertBasis ι ℂ G)
   have h' : HasSum (fun i=>‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2)
       (Complex.reCLM ⟪v,v⟫_ℂ) := by
     refine h.congr_fun fun i=>?_
-    rw [Complex.reCLM_apply,← inner_conj_symm v (b i),RCLike.conj_mul,
-      ← Complex.ofReal_pow,Complex.ofReal_re]
-    rw [norm_inner_symm, G.coe_inner,show (v:(Lp ℂ (2:ℝ≥0∞) μ))=kernelRow μ K x from rfl,kernelRow_inner]
-  simpa only [Complex.reCLM_apply,inner_self_eq_norm_sq_to_K,← Complex.ofReal_pow,
-      Complex.ofReal_re] using h'
+    rw [Complex.reCLM_apply,← inner_conj_symm (b i) v]
+    change ‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2 =
+      RCLike.re (⟪v,b i⟫_ℂ * RCLike.conj ⟪v,b i⟫_ℂ)
+    rw [RCLike.re_eq_norm_of_mul_conj,norm_mul,RCLike.norm_conj,← sq,
+      G.coe_inner,show (v:(Lp ℂ (2:ℝ≥0∞) μ))=kernelRow μ K x from rfl,kernelRow_inner]
+  have hv : Complex.reCLM ⟪v,v⟫_ℂ=‖kernelRow μ K x‖^2 := by
+    change RCLike.re ⟪v,v⟫_ℂ=_
+    rw [inner_self_eq_norm_sq]
+    rfl
+  rw [hv] at h'
+  exact h'
 
 /-- Exact Hilbert--Schmidt trace identity for the actual integral operator.
 The diagonal is the squared norm of each basis image; all sums converge. -/
@@ -161,7 +167,7 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
     (hdom : ∀ z,‖L z‖≤R*(K z).re) :
     Summable (fun i=>‖(J^(n+1)) (T.basis i)‖^2) ∧
       (∑' i,‖(J^(n+1)) (T.basis i)‖^2)≤R^(2*(n+1))*T.Z (w*(2*(n+1))) ∧
-      HasSum (fun i=>(⟪T.basis i,((CFC.abs J)^(2*(n+1))) (T.basis i)⟫_ℂ).re)
+      HasSum (fun i=>(⟪T.basis i,((operatorAbsolute J)^(2*(n+1))) (T.basis i)⟫_ℂ).re)
         (∑' i,‖(J^(n+1)) (T.basis i)‖^2) := by
   have hLsum := kernel_hasSum_hilbertSchmidt μ G T.basis (J^(n+1)) (kernelPower μ L n)
     (represents_power μ G J L hL n) hrowsL

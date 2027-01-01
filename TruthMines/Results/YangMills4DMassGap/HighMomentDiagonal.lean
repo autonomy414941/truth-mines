@@ -88,9 +88,13 @@ theorem even_inner_eq (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) (x : H)
     _ = ⟪x,(A^k).adjoint ((A^k) x)⟫_ℂ := by rw [ha,two_mul,pow_add,mul_apply_eq_comp]
     _ = _ := by rw [ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]; rfl
 
+/-- The native continuous-functional-calculus operator absolute value. -/
+def operatorAbsolute (A : H→L[ℂ]H) : H→L[ℂ]H := CFC.abs A
+
 /-- The actual operator absolute value has identical even powers. -/
 theorem abs_even_power (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) :
-    (CFC.abs A)^(2*k)=A^(2*k) := by
+    (operatorAbsolute A)^(2*k)=A^(2*k) := by
+  unfold operatorAbsolute
   rw [pow_mul,pow_two,CFC.abs_mul_abs,hA.star_eq,← pow_two,← pow_mul]
 
 variable (T : ThermalTransfer H)
