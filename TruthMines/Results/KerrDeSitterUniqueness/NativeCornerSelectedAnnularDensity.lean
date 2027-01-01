@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerSelectedEndpointDensity
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerDensityCurrentNorm
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskHalfAnnulusRangeFlux
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerCurrentBounds
 
 /-! # Uniform actual density and first jet on the selected annular range -/
 
@@ -22,7 +23,7 @@ open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
 private theorem cornerArc_endpoint_geometry {R a s b:ℝ}
-    (_hR:0<R)(ha:0<a)(hb:b=a/16)(_hs:s∈Icc (5*R/4) (7*R/4))
+    (_hR:0<R)(_ha:0<a)(hb:b=a/16)(_hs:s∈Icc (5*R/4) (7*R/4))
     {z:E₂}(hz:z∈upperHalfAnnulusRange (s-b) (s+b))(hzsmall:z 1<b)
     (t:ℝ):
     ∃e:ℝ,(e=s∨e= -s) ∧ microscopicEuclidean (z 1,t+z 0)∈
