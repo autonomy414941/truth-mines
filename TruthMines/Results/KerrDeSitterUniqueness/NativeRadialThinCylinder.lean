@@ -24,7 +24,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 /-- Actual Haar measure under the radial projection, with the
 circular factor bounded by the normal thickness. -/
 theorem radialFlatPoint3_thin_lintegral_le {g:E₂→ℝ≥0∞}
-    (hg:Measurable g){ε:ℝ}(hε:0<ε)
+    (hg:Measurable g){ε:ℝ}(_hε:0<ε)
     (hsupp:∀z:E₂,ε<z 0→g z=0):
     (∫⁻ z,g (radialFlatPoint3 z))≤
       ENNReal.ofReal (2*Real.pi*ε)*(∫⁻ z,g z):=by
@@ -104,7 +104,7 @@ theorem radialThinCylinder_measurable (ε a b:ℝ):
 theorem radialThinCylinder_volume {ε a b:ℝ}(hε:0<ε)(hab:a≤b):
     volume.real (radialThinCylinder ε a b)=Real.pi*ε^2*(b-a):=by
   rw [radialThinCylinder_eq,measureReal_def,
-    radialSplit_measurePreserving.measure_preimage (measurableSet_ball.prod measurableSet_Icc)]
+    radialSplit_measurePreserving.measure_preimage (measurableSet_ball.prod measurableSet_Icc).nullMeasurableSet]
   rw [←measureReal_def,measureReal_prod_prod,plane_ball_real_volume _ hε.le,
     Real.volume_real_Icc_of_le hab]
 
@@ -131,10 +131,12 @@ theorem radialThinCylinder_integral_le {ε a b:ℝ}(hε:0<ε)
   have E:(fun z:E₃=>g (radialFlatPoint3 z))=K.indicator (fun z=>ENNReal.ofReal (f (radialFlatPoint3 z))):=by
     funext z
     by_cases hz:z∈K
-    · rw [indicator_of_mem hz]
-      exact indicator_of_mem hz _
-    · rw [indicator_of_notMem hz]
-      exact indicator_of_notMem hz _
+    · have hz' : radialFlatPoint3 z∈D := hz
+      rw [indicator_of_mem hz]
+      exact indicator_of_mem hz' (fun z=>ENNReal.ofReal (f z))
+    · have hz' : radialFlatPoint3 z∉D := hz
+      rw [indicator_of_notMem hz]
+      exact indicator_of_notMem hz' (fun z=>ENNReal.ofReal (f z))
   rw [E,lintegral_indicator hK,show g=D.indicator (fun z=>ENNReal.ofReal (f z)) from rfl,
     lintegral_indicator hD,←ofReal_integral_eq_lintegral_ofReal hfi (Eventually.of_forall hf0),
     ←ENNReal.ofReal_mul (by positivity : 0≤2*Real.pi*ε)] at H
