@@ -18,7 +18,7 @@ actual supremum metric on each bounded continuous function space.
 namespace TruthMines.Results.YangMills4DMassGap.TerminalPrecompactness
 
 open Set Filter
-open scoped Topology
+open scoped Topology BoundedContinuousFunction
 
 variable {I : Type*} {X : I → Type*} [∀ i, TopologicalSpace (X i)]
 
@@ -35,9 +35,9 @@ theorem exists_common_kernel_subseq (K : ℕ → KernelBank X)
     (hb : ∀ i, ∃ M : ℝ, ∀ n, ‖K n i‖ ≤ M)
     (he : ∀ i, Equicontinuous
       ((↑) : (range (fun n => K n i)) → X i → ℝ)) :
-    ∃ (φ : ℕ → ℕ) (K∞ : KernelBank X), StrictMono φ ∧
-      (∀ i, K∞ i ∈ closure (range (fun n => K n i))) ∧
-      ∀ i, Tendsto (fun n => K (φ n) i) atTop (𝓝 (K∞ i)) := by
+    ∃ (φ : ℕ → ℕ) (Klim : KernelBank X), StrictMono φ ∧
+      (∀ i, Klim i ∈ closure (range (fun n => K n i))) ∧
+      ∀ i, Tendsto (fun n => K (φ n) i) atTop (𝓝 (Klim i)) := by
   classical
   let S (i : I) := closure (range (fun n => K n i))
   have hS (i : I) : IsCompact (S i) := by
@@ -51,16 +51,16 @@ theorem exists_common_kernel_subseq (K : ℕ → KernelBank X)
   have hCS : IsCompact (Set.pi Set.univ S) := isCompact_univ_pi hS
   have hK (n : ℕ) : K n ∈ Set.pi Set.univ S := fun i _ =>
     subset_closure (mem_range_self n)
-  obtain ⟨K∞,h∞,φ,hφ,hlim⟩ := hCS.tendsto_subseq hK
-  refine ⟨φ,K∞,hφ,fun i => h∞ i (mem_univ i),fun i => ?_⟩
+  obtain ⟨Klim,hlim0,φ,hφ,hlim⟩ := hCS.tendsto_subseq hK
+  refine ⟨φ,Klim,hφ,fun i => hlim0 i (mem_univ i),fun i => ?_⟩
   exact (tendsto_pi_nhds.mp hlim) i
 
 /-- Preservation of every closed kernel constraint, such as a common norm
 bound or a gauge, translation, or hypercubic symmetry equation. -/
-theorem common_kernel_subseq_closed {K : ℕ → KernelBank X} {K∞ : KernelBank X}
-    (h : ∀ i, K∞ i ∈ closure (range (fun n => K n i)))
+theorem common_kernel_subseq_closed {K : ℕ → KernelBank X} {Klim : KernelBank X}
+    (h : ∀ i, Klim i ∈ closure (range (fun n => K n i)))
     (C : (i : I) → Set (X i →ᵇ ℝ)) (hc : ∀ i, IsClosed (C i))
-    (hK : ∀ n i, K n i ∈ C i) : ∀ i, K∞ i ∈ C i := by
+    (hK : ∀ n i, K n i ∈ C i) : ∀ i, Klim i ∈ C i := by
   intro i
   exact closure_minimal (range_subset_iff.mpr fun n => hK n i) (hc i) (h i)
 

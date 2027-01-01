@@ -19,7 +19,7 @@ pushforward and is retained.
 namespace TruthMines.Results.YangMills4DMassGap.TerminalPrecompactness
 
 open Filter Set Finset MeasureTheory
-open scoped Topology
+open scoped Topology BoundedContinuousFunction
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
 open TruthMines.Core.Probability.StatMech
