@@ -19,7 +19,8 @@ noncomputable section
 namespace TruthMines.Results.YangMills4DMassGap.EvenRing
 
 open Matrix
-open scoped Matrix ComplexOrder BigOperators
+open TruthMines.Core.LinearAlgebra
+open scoped Matrix MatrixOrder ComplexOrder BigOperators
 
 variable {I X Y :Type*} [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
   [Fintype Y] [Nonempty Y]
@@ -96,6 +97,7 @@ theorem exists_neutral_site_word (A:Mat I) (hA:A.PosSemidef)
 
 /-- The cyclic shift across a constant site factor is an actual trace
 identity, including singular matrices. -/
+omit [Fintype Y] [Nonempty Y] in
 theorem trace_slide_constant (A:Mat I) (G:Y→Mat I) (l:List Y) :
     ((l.map fun y=>A*G y).prod).trace=((l.map fun y=>G y*A).prod).trace := by
   have slide (k:List Y) : (k.map fun y=>A*G y).prod*A=A*(k.map fun y=>G y*A).prod := by
@@ -142,13 +144,13 @@ private theorem phase_commutes (A:Mat I) (U:Matrix.unitaryGroup I ℂ)
     cases b
     · exact hc
     · change Commute A (↑(U⁻¹):Mat I)
-      have h₁:(U:Mat I)*(↑(U⁻¹):Mat I)=1:=by simp [← Submonoid.coe_mul]
-      have h₂:(↑(U⁻¹):Mat I)*(U:Mat I)=1:=by simp [← Submonoid.coe_mul]
+      have h₂:(↑(U⁻¹):Mat I)*(U:Mat I)=1:=by simp
       show A*(↑(U⁻¹):Mat I)=(↑(U⁻¹):Mat I)*A
       calc
         _ = (↑(U⁻¹):Mat I)*((U:Mat I)*A)*(↑(U⁻¹):Mat I) := by rw [← mul_assoc,h₂,one_mul]
-        _ = _ := by rw [← hc.eq]; simp [mul_assoc,h₁]
+        _ = _ := by rw [← hc.eq]; simp [mul_assoc]
 
+omit [Fintype X] [DecidableEq X] [Fintype Y] [Nonempty Y] in
 private theorem wordVal_neutral (F:X→Mat I) (G:Y→Mat I) (x0:X) (k:List (X×Y))
     (hk:∀p∈k,p.1=x0) :
     wordVal F G k=((k.map fun p=>F x0*G p.2).prod) := by
@@ -169,7 +171,9 @@ theorem even_ring_unitary_removal (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef
   have hGa:∀y,G (phaseAdj y)=(G y)ᴴ := by
     intro y
     have hc:=phase_commutes D V hV y
-    simpa only [G,phase_adj,Matrix.conjTranspose_mul,hD.isHermitian] using
+    have hDh : Dᴴ=D := hD.isHermitian
+    simp only [G,phase_adj,Matrix.conjTranspose_mul,hDh]
+    simpa only [Matrix.conjTranspose_mul,hDh] using
       (congrArg Matrix.conjTranspose hc.eq.symm)
   let l:=List.replicate (2*h) (some false,some false)
   obtain ⟨k,hk,hneutral,hfirst⟩:=exists_neutral_site_word A hA (phase U) G none phaseAdj phaseAdj
@@ -187,7 +191,7 @@ theorem even_ring_unitary_removal (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef
       apply congrArg List.prod
       apply List.map_congr_left
       intro p hp
-      simp [Function.comp_def,F,phase,hneutral p hp]
+      simp [F,phase,hneutral p hp]
     simpa [hwm,List.map_map,Function.comp_def] using ht
   -- The second reflection may vary the first-family links again.  They
   -- instead carry the constant A here, because every first-family site
@@ -202,7 +206,7 @@ theorem even_ring_unitary_removal (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef
     apply congrArg List.prod
     apply List.map_congr_left
     intro p hp
-    simp [Function.comp_def,G₀,F,phase,hneutral p hp]
+    simp [G₀,F,phase,hneutral p hp]
   obtain ⟨v,hv,hvn,hvscore⟩:=exists_neutral_site_word D hD (phase V) G₀ none phaseAdj id
     (by simp [phase]) (phase_adj V) phase_fix (fun _=>hA.isHermitian.symm)
     (phase_commutes D V hV) hh k₀ (by simp [k₀,hk])
@@ -210,11 +214,47 @@ theorem even_ring_unitary_removal (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef
     rw [wordVal_neutral G G₀ none v hvn]
     have he : v.map (fun p=>G none*G₀ p.2)=List.replicate (2*h) (D*A) := by
       apply List.eq_replicate_iff.mpr
-      exact ⟨by simp [hv],by intro x hx; simpa [G,G₀,phase] using hx⟩
+      exact ⟨by simp [hv],by intro x hx; exact (by simpa [G,G₀,phase] using hx : ¬v=[] ∧ x=D*A).2⟩
     rw [he,List.prod_replicate]
   have hlast : ((D*A)^(2*h)).trace=((A*D)^(2*h)).trace := by
     simpa [List.map_replicate,List.prod_replicate] using (trace_slide_constant D (fun _ : Unit=>A) (List.replicate (2*h) ()))
   rw [hvword,hlast] at hvscore
-  exact h₁.trans (le_of_eq (congrArg norm (hswap.trans he₀))).trans hvscore
+  exact h₁.trans ((le_of_eq (congrArg norm (hswap.trans he₀))).trans hvscore)
+
+/-- The positive-factor even trace is literally an HS square in the
+native matrix space, even when either factor is singular. -/
+theorem even_ring_positive_trace (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef) (h:ℕ) :
+    let B:=CFC.sqrt A
+    ((A*D)^(2*h)).trace=(hsNormSq ((B*D*B)^h):ℂ) := by
+  dsimp only
+  let B:=CFC.sqrt A
+  have hBA:B*B=A:=CFC.sqrt_mul_sqrt_self A hA.nonneg
+  have hBh:Bᴴ=B:=(CFC.sqrt_nonneg A).posSemidef.isHermitian
+  have hDh:Dᴴ=D:=hD.isHermitian
+  have hshift : ((A*D)^(2*h)).trace=((B*D*B)^(2*h)).trace := by
+    have ht:=trace_slide_constant B (fun _ :Unit=>B*D) (List.replicate (2*h) ())
+    simpa only [List.map_replicate,List.prod_replicate,← mul_assoc,hBA] using ht
+  let H:=B*D*B
+  have hH:Hᴴ=H:=by simp [H,Matrix.conjTranspose_mul,hBh,hDh,mul_assoc]
+  have hpow:(H^h)ᴴ=H^h:=by rw [Matrix.conjTranspose_pow,hH]
+  change ((A*D)^(2*h)).trace=(hsNormSq (H^h):ℂ)
+  rw [hshift]
+  change (H^(2*h)).trace=_
+  calc
+    _ = (H^h * (H^h)ᴴ).trace := by rw [hpow,← pow_two,← pow_mul]; congr 2; omega
+    _ = _ := by rw [Matrix.trace_mul_comm,← hsInner,hsInner_self_eq_hsNormSq]
+
+/-- The source's actual real comparison after removal of the two
+unitary factors. This asserts no Loewner-monotonicity or physical limit. -/
+theorem even_ring_unitary_removal_real (A D:Mat I) (hA:A.PosSemidef) (hD:D.PosSemidef)
+    (U V:Matrix.unitaryGroup I ℂ) (hU:Commute A (U:Mat I)) (hV:Commute D (V:Mat I))
+    {h:ℕ} (hh:0<h) :
+    ‖((A*(U:Mat I)*(D*(V:Mat I)))^(2*h)).trace‖ ≤ (((A*D)^(2*h)).trace).re := by
+  have hbound:=even_ring_unitary_removal A D hA hD U V hU hV hh
+  have htrace:=even_ring_positive_trace A D hA hD h
+  dsimp only at htrace
+  rw [htrace,Complex.norm_real,Real.norm_of_nonneg (hsNormSq_nonneg _)] at hbound
+  rw [htrace,Complex.ofReal_re]
+  exact hbound
 
 end TruthMines.Results.YangMills4DMassGap.EvenRing

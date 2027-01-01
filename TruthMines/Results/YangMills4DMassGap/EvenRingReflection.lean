@@ -127,7 +127,7 @@ open scoped Matrix.Norms.Frobenius
 
 private theorem frobenius_sq_hs (C:Mat I) : ‖C‖^2=hsNormSq C := by
   rw [Matrix.frobenius_norm_def,← Real.sqrt_eq_rpow,Real.sq_sqrt]
-  · simp [hsNormSq,Real.rpow_two]
+  · simp [hsNormSq]
   · positivity
 
 private theorem trace_mul_abs_sq_le (P Q:Mat I) :
@@ -143,6 +143,7 @@ omit [DecidableEq I] in
 private theorem trace_hs (C:Mat I) : (C*Cᴴ).trace=(hsNormSq C:ℂ) := by
   rw [Matrix.trace_mul_comm,← hsInner,hsInner_self_eq_hsNormSq]
 
+omit [DecidableEq I] in
 private theorem reflected_half_trace (B H:Mat I) (hB:Bᴴ=B) :
     ((B*B)*H*(B*B)*Hᴴ).trace=(hsNormSq (B*H*B):ℂ) := by
   rw [← trace_hs]
@@ -156,6 +157,7 @@ private theorem reflected_half_trace (B H:Mat I) (hB:Bᴴ=B) :
 /-- One exact reflection cut. Unitaries commute with the local positive
 factor but not necessarily with the link factors or with each other.
 The two reflected traces dominate the square of the absolute original trace. -/
+omit [DecidableEq X] in
 theorem reflection_cut_sq (A:Mat I) (hA:A.PosSemidef)
     (U:X→Matrix.unitaryGroup I ℂ) (G:Y→Mat I)
     (x0:X) (hx0: (U x0:Mat I)=1) (sx:X→X) (sy:Y→Y)
