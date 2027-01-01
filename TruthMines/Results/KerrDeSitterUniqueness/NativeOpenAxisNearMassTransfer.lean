@@ -120,11 +120,12 @@ theorem nativeOpenAxis_near_window_mass_zero
       exact hC.continuousOn.integrableOn_compact hK
     have hHs (z : E₂) (hz : z∈K) : H n z=(-Δ (W n) z)/M n := axis_scaled_laplacian (hW z hz) _
     have iH : IntegrableOn (H n) K volume := by
-      apply ContinuousOn.integrableOn_compact _ hK
-      refine ContinuousOn.congr ?_ (fun z hz=>hHs z hz)
-      intro z hz
-      exact ((nativeOpenAxisReflected_laplacian_continuousAt (S n) (T n) north (a n) B
-        (hdomπ z hz)).neg.div_const _).continuousWithinAt
+      have hC : ContinuousOn (H n) K := by
+        refine ContinuousOn.congr ?_ (fun z hz=>hHs z hz)
+        intro z hz
+        exact ((nativeOpenAxisReflected_laplacian_continuousAt (S n) (T n) north (a n) B
+          (hdomπ z hz)).neg.div_const _).continuousWithinAt
+      exact hC.integrableOn_compact hK
     have nG : ∀z∈K,0≤G n z := fun z _=>norm_nonneg _
     have nH : ∀z∈K,0≤H n z := by
       intro z hz
