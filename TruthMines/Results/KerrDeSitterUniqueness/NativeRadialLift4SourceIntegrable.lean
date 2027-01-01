@@ -82,7 +82,8 @@ theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
     · have H:ENNReal.ofReal (r^2)≤ENNReal.ofReal (R^2):=
         ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ hr0.le h.le _)
       unfold C
-      gcongr
+      rw [←mul_assoc]
+      exact mul_le_mul_right' (mul_le_mul_right' H _) _
     · have H:P (r,s)=0:=by
         have hn':(r,s)∉V:=fun hp=>h hp.1.2
         simp [P,g,indicator_of_notMem hn']
