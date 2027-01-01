@@ -32,6 +32,43 @@ private theorem quadratic (μ a b c : ℝ) (u v w : CoV) (B : Mat) :
       a*(dot μ u w)^2+b*(dot μ v w)^2+c*contract μ B w w := by
   unfold contract dot; ring
 
+/-- The actual horizontal components of the warped area metric's
+Ricci tensor. This is an equality of fields and coordinate
+curvature, not an extra model or curvature-sign assumption. -/
+abbrev AreaWarpedRicciComponents (μ Λ:ℝ)(F:Fields)(p:OrbitPlane):Prop:=
+  ∀ i j:OrbitSlot,
+    WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) p (.inl i) (.inl j)=
+      2*d (logRadius F) p i*d (logRadius F) p j+
+        rotationComponent F p i*rotationComponent F p j/2+
+        2*Λ/(F.axial p)^2*conformalBase μ F.k p j i
+
+theorem ricci_pair_gradient_of_components {μ Λ:ℝ}(hm:0<μ)(F:Fields)(y:OrbitPlane)
+    (hV:0<F.axial y)(hRic:AreaWarpedRicciComponents μ Λ F y)(f:OrbitPlane→ℝ):
+    (scale F.k y)^2*contract μ
+       (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) (d f y) (d f y) =
+       2*(pairing μ F (logRadius F) f y)^2+(spinPair μ F f y)^2/2+
+       (2*Λ/(F.axial y)^2)*gradSq μ F.k f y := by
+  have rhs (i j:OrbitSlot) : WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j) =
+      2*d (logRadius F) y i*d (logRadius F) y j +
+        (1/2:ℝ)*rotationComponent F y i*rotationComponent F y j+
+        (2*Λ/(F.axial y)^2)*(flatBaseEntry μ i j*Real.exp (2*F.k y)) := by
+    rw [hRic i j,conformalBase_entry]
+    ring
+  have HJ : dot μ (rotationComponent F y) (d f y)=conformalDot μ f F.twist y/(F.axial y)^2 := by
+    rw [dot_forms]; unfold rotationComponent dot d; ring
+  change (scale F.k y)^2*contract μ (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) (d f y) (d f y)=_
+  have T : (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) =
+      (fun i j=>2*d (logRadius F) y i*d (logRadius F) y j+(1/2:ℝ)*rotationComponent F y i*rotationComponent F y j+
+        (2*Λ/(F.axial y)^2)*(flatBaseEntry μ i j*Real.exp (2*F.k y))) :=funext fun i=>funext fun j=>rhs i j
+  rw [T]
+  rw [quadratic,scaled_trace hm.ne',HJ]
+  change (scale F.k y)^2*_=2*(scale F.k y*dot μ (d (logRadius F) y) (d f y))^2+
+    ((scale F.k y*conformalDot μ f F.twist y)/(F.axial y)^2)^2/2+
+    (2*Λ/(F.axial y)^2)*(scale F.k y*dot μ (d f y) (d f y))
+  unfold scale
+  rw [show -(2:ℝ)*F.k y=-(2*F.k y) by ring,Real.exp_neg]
+  field_simp [(Real.exp_pos (2*F.k y)).ne',hV.ne']
+
 theorem ricci_pair_gradient {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
     {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
@@ -45,31 +82,9 @@ theorem ricci_pair_gradient {g : PseudoRiemannianMetric I₀ X}
        (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) (d f y) (d f y) =
        2*(pairing μ F (logRadius F) f y)^2+(spinPair μ F f y)^2/2+
        (2*Λ/(F.axial y)^2)*gradSq μ F.k f y := by
-  let y:=proj (c p)
-  have hV:=(S.positive y P.interior).2
-  have rhs (i j:OrbitSlot) : WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j) =
-      2*d (logRadius F) y i*d (logRadius F) y j +
-        (1/2:ℝ)*rotationComponent F y i*rotationComponent F y j+
-        (2*Λ/(F.axial y)^2)*(flatBaseEntry μ i j*Real.exp (2*F.k y)) := by
-    have H:=WarpedChart.ricci_identity hm P S twist (.inl i) (.inl j)
-    change _=2*d (logRadius F) y i*d (logRadius F) y j+rotationComponent F y i*rotationComponent F y j/2+
-      2*Λ/(F.axial y)^2*conformalBase μ F.k y j i at H
-    rw [H,conformalBase_entry]; ring
-  have HJ : dot μ (rotationComponent F y) (d f y)=conformalDot μ f F.twist y/(F.axial y)^2 := by
-    rw [dot_forms]; unfold rotationComponent dot d; ring
-  dsimp only
-  change (scale F.k y)^2*contract μ (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) (d f y) (d f y)=_
-  have T : (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) =
-      (fun i j=>2*d (logRadius F) y i*d (logRadius F) y j+(1/2:ℝ)*rotationComponent F y i*rotationComponent F y j+
-        (2*Λ/(F.axial y)^2)*(flatBaseEntry μ i j*Real.exp (2*F.k y))) :=funext fun i=>funext fun j=>rhs i j
-  rw [T]
-  rw [quadratic,scaled_trace hm.ne',HJ]
-  change (scale F.k y)^2*_=2*(scale F.k y*dot μ (d (logRadius F) y) (d f y))^2+
-    ((scale F.k y*conformalDot μ f F.twist y)/(F.axial y)^2)^2/2+
-    (2*Λ/(F.axial y)^2)*(scale F.k y*dot μ (d f y) (d f y))
-  unfold scale
-  rw [show -(2:ℝ)*F.k y=-(2*F.k y) by ring,Real.exp_neg]
-  field_simp [(Real.exp_pos (2*F.k y)).ne',hV.ne']
+  apply ricci_pair_gradient_of_components hm F (proj (c p)) (S.positive _ P.interior).2
+  intro i j
+  exact WarpedChart.ricci_identity hm P S twist (.inl i) (.inl j)
 
 theorem log_lap {μ Λ : ℝ} {F : Fields} {Ω : Set OrbitPlane} (hΩ : IsOpen Ω)
     (S : F.Solves μ Λ Ω) {p : OrbitPlane} (hp : p∈Ω) :

@@ -31,6 +31,16 @@ private theorem hess_log {Q : OrbitPlane→OrbitMatrix} {ρ : OrbitPlane→ℝ} 
   simp only [orbitHess,Fin.sum_univ_two,EE,orbitD_ratio_rate h nh,Dlog]
   field_simp [nh]; ring
 
+/-- The actual logarithmic Hessian of a nonvanishing scalar. The
+rank-one term is essential in passing from the warped Ricci tensor
+to the Bakry--Emery tensor on the base. -/
+theorem orbitHess_log_eq {Q : OrbitPlane→OrbitMatrix} {ρ : OrbitPlane→ℝ} {p : OrbitPlane}
+    (h : ContDiffAt ℝ 2 ρ p) (hn : ρ p≠0) (i j : OrbitSlot) :
+    orbitHess Q (fun y=>Real.log (ρ y)) i j p =
+      orbitHess Q ρ i j p/ρ p -
+        orbitD i (fun y=>Real.log (ρ y)) p*orbitD j (fun y=>Real.log (ρ y)) p :=
+  hess_log h hn i j
+
 private theorem ricci_log {μ : ℝ} (hm : μ≠0) {k ρ : OrbitPlane→ℝ} {p : OrbitPlane}
     (hk : ContDiffAt ℝ 2 k p) (hr : ContDiffAt ℝ 2 ρ p) (nr : ρ p≠0) (i j : OrbitSlot) :
     WarpedChart.ricci (conformalBase μ k) ρ p (.inl i) (.inl j) =

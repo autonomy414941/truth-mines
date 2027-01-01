@@ -53,6 +53,39 @@ private theorem log_lap_rate {μ Λ : ℝ} {F : Fields} {Ω : Set OrbitPlane} (h
 /-- The Hessian contribution includes the angular eigenvalue of the
 actual warped Hessian. All sources are derived by differentiating the
 field equations locally, not assumed as a Bochner formula. -/
+theorem lapse_energy_identity_of_components {F:Fields}{Ω:Set OrbitPlane}{μ Λ:ℝ}
+    (hm:0<μ)(hΩ:IsOpen Ω)(S:F.Solves μ Λ Ω){y:OrbitPlane}(hp:y∈Ω)
+    (hRic:AreaWarpedRicciComponents μ Λ F y)(V3:ContDiffAt ℝ 3 F.axial y) :
+    let w:=logRadius F
+    lap μ F.k (logDensity F) (gradSq μ F.k w) y/2 =
+      hessNorm μ F.k (logDensity F) w y+2*(gradSq μ F.k w y)^2+(spinPair μ F w y)^2/2+
+      4*Λ/(F.axial y)^2*gradSq μ F.k w y-(pairing μ F w (spinSq μ F) y)/2 := by
+  let w:=logRadius F
+  have N:=hΩ.mem_nhds hp
+  have U:=S.Ureg.contDiffAt N; have V:=S.Vreg.contDiffAt N; have A:=S.Areg.contDiffAt N
+  obtain ⟨u,v⟩:=S.positive _ hp
+  have kr : ContDiffAt ℝ 2 F.k y:=A.add (V.log v.ne')
+  have rh : ContDiffAt ℝ 2 (orbitRadius F) y:=U.mul V
+  have nr : orbitRadius F y≠0:=mul_ne_zero u.ne' v.ne'
+  have w3 : ContDiffAt ℝ 3 w y:=V3.log v.ne'
+  have B:=scalar_bochner hm.ne' kr rh nr w3
+  have HH:=ricci_pair_gradient_of_components hm F y v hRic w
+  have gx (i:OrbitSlot):=log_lap_rate hΩ S hp i
+  have H : scale F.k y*conformalDot μ w (lap μ F.k (logDensity F) w) y =
+      (2*Λ/(F.axial y)^2)*gradSq μ F.k w y - pairing μ F w (spinSq μ F) y/2 := by
+    change scale F.k y*(μ⁻¹^2*(orbitD 0 w y*orbitD 0 (lap μ F.k (logDensity F) w) y)+orbitD 1 w y*orbitD 1 (lap μ F.k (logDensity F) w) y) = _
+    rw [gx,gx]
+    unfold pairing gradSq
+    simp only [dot_forms,dot,d]
+    dsimp only [w]
+    ring
+  dsimp only at B HH ⊢
+  change lap μ F.k (logDensity F) (gradSq μ F.k w) y/2=_
+  rw [B,HH,H]
+  unfold pairing gradSq
+  dsimp only [w]
+  ring
+
 theorem lapse_energy_identity {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
     {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
@@ -66,31 +99,8 @@ theorem lapse_energy_identity {g : PseudoRiemannianMetric I₀ X}
     lap μ F.k (logDensity F) (gradSq μ F.k w) y/2 =
       hessNorm μ F.k (logDensity F) w y+2*(gradSq μ F.k w y)^2+(spinPair μ F w y)^2/2+
       4*Λ/(F.axial y)^2*gradSq μ F.k w y-(pairing μ F w (spinSq μ F) y)/2 := by
-  let y:=proj (c p)
-  let w:=logRadius F
-  have N:=P.regular.isOpen.mem_nhds P.interior
-  have U:=S.Ureg.contDiffAt N; have V:=S.Vreg.contDiffAt N; have A:=S.Areg.contDiffAt N
-  obtain ⟨u,v⟩:=S.positive _ P.interior
-  have kr : ContDiffAt ℝ 2 F.k y:=A.add (V.log v.ne')
-  have rh : ContDiffAt ℝ 2 (orbitRadius F) y:=U.mul V
-  have nr : orbitRadius F y≠0:=mul_ne_zero u.ne' v.ne'
-  have w3 : ContDiffAt ℝ 3 w y:=V3.log v.ne'
-  have B:=scalar_bochner hm.ne' kr rh nr w3
-  have HH:=ricci_pair_gradient hm P S twist w
-  have gx (i:OrbitSlot):=log_lap_rate P.regular.isOpen S P.interior i
-  have H : scale F.k y*conformalDot μ w (lap μ F.k (logDensity F) w) y =
-      (2*Λ/(F.axial y)^2)*gradSq μ F.k w y - pairing μ F w (spinSq μ F) y/2 := by
-    change scale F.k y*(μ⁻¹^2*(orbitD 0 w y*orbitD 0 (lap μ F.k (logDensity F) w) y)+orbitD 1 w y*orbitD 1 (lap μ F.k (logDensity F) w) y) = _
-    rw [gx,gx]
-    unfold pairing gradSq
-    simp only [dot_forms,dot,d]
-    dsimp only [w,y]
-    ring
-  dsimp only at B HH ⊢
-  change lap μ F.k (logDensity F) (gradSq μ F.k w) y/2=_
-  rw [B,HH,H]
-  unfold pairing gradSq
-  dsimp only [w,y]
-  ring
+  exact lapse_energy_identity_of_components hm P.regular.isOpen S P.interior
+    (fun i j=>WarpedChart.ricci_identity hm P S twist (.inl i) (.inl j)) V3
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Bochner
