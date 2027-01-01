@@ -35,7 +35,7 @@ theorem nativeOpenAxis_reference_density_anchor_bounds {Λ J r0 d_in:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hr:0<r0)(hry:r0≤Real.pi/2)
     (hd:0<d_in)(hdle:d_in≤r0/2048):
     ∃L≥0,∀ (S:Space)(T:GlobalTwist S)(north:Bool)(c:ℝ),
-      S.Λ=Λ→T.J=J→r0≤S.μ*Real.pi/2→
+      S.Λ=Λ → T.J=J → (r0≤S.μ*Real.pi/2) →
       c∈Icc (r0/4) (S.μ*Real.pi-r0/4)→
       ∀s∈Icc (-2*(r0/2048)) (2*(r0/2048)),
       let D:=nativeOpenAxisReferenceDisk (r0/4)
