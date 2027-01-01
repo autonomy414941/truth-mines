@@ -116,10 +116,19 @@ theorem compactness_weight_mass :
   simp
   ring
 
-/-- Exact normalized version of the integrated q-equation (6.3). -/
-theorem compactness_integral_identity :
-    (∫ p in closedOrbitRect2, Real.sin p.2*compactnessEnergy S T p) =
-      2*Real.pi+∫ p in closedOrbitRect2, Real.sin p.2*(S.a p-regularLogV S p) := by
+/-- The normalized pointwise flux identity and its actual polar boundary
+values. Both the global integral and the local radial flux use this
+same smooth identity on the closed physical rectangle. -/
+theorem compactness_divFlux_on_rect :
+    let v := regularLogV S
+    let w := S.a
+    let g := fun p : OrbitPlane=>v p+w p
+    let X := fun p : OrbitPlane=>S.μ⁻¹^2*Real.sin p.2*orbD 0 g p
+    let Y := fun p : OrbitPlane=>Real.sin p.2*orbD 1 g p+Real.cos p.2*(v p-w p)
+    (∀p : OrbitPlane, orbD 0 X p=S.μ⁻¹^2*Real.sin p.2*orbD 0 (orbD 0 g) p) ∧
+    EqOn (fun p : OrbitPlane=>orbD 0 X p+orbD 1 Y p)
+      (fun p : OrbitPlane=>Real.sin p.2*(1-compactnessEnergy S T p+w p-v p)) closedOrbitRect2 ∧
+    (∀x∈Icc (0:ℝ) Real.pi,Y (x,0)=0∧Y (x,Real.pi)=0) := by
   let v := regularLogV S
   let w := S.a
   let g := fun p=>v p+w p
@@ -176,12 +185,6 @@ theorem compactness_integral_identity :
       ((orbD_smooth Xs 0).continuous.add (orbD_smooth Ys 1).continuous).continuousOn
       (si.continuous.mul (((continuous_const.sub (compactnessEnergy_smooth S T).continuous).add ws.continuous).sub vs.continuous)).continuousOn
       (by rw [←cl];exact subset_closure) (by rw [cl])
-  have xzero (p : OrbitPlane) (hp : Real.sin p.1=0) : X p=0 := by
-    unfold X
-    rw [show orbD 0 g p=orbD 0 v p+orbD 0 w p from orbD_add vs ws p 0,
-      reflected_derivativeX_zero vs (regularLogV_reflected S) hp,
-      reflected_derivativeX_zero ws S.a_reflected hp]
-    ring
   have yzero (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) : Y (x,0)=0∧Y (x,Real.pi)=0 := by
     obtain ⟨a,b⟩ := compactness_axis_values S hx
     change Real.sin 0*orbD 1 g (x,0)+Real.cos 0*(v (x,0)-w (x,0))=0 ∧
@@ -189,6 +192,31 @@ theorem compactness_integral_identity :
     change v (x,0)=w (x,0) at a
     change v (x,Real.pi)=w (x,Real.pi) at b
     simp [a,b]
+  exact ⟨xd,H,yzero⟩
+
+/-- Exact normalized version of the integrated q-equation (6.3). -/
+theorem compactness_integral_identity :
+    (∫ p in closedOrbitRect2, Real.sin p.2*compactnessEnergy S T p) =
+      2*Real.pi+∫ p in closedOrbitRect2, Real.sin p.2*(S.a p-regularLogV S p) := by
+  let v := regularLogV S
+  let w := S.a
+  let g := fun p=>v p+w p
+  have vs := regularLogV_smooth S
+  have ws := S.a_smooth
+  have gs : ContDiff ℝ ∞ g := vs.add ws
+  let X := fun p=>S.μ⁻¹^2*Real.sin p.2*orbD 0 g p
+  let Y := fun p=>Real.sin p.2*orbD 1 g p+Real.cos p.2*(v p-w p)
+  have si : ContDiff ℝ ∞ (fun p:OrbitPlane=>Real.sin p.2) := sineCoord_smooth 1
+  have co : ContDiff ℝ ∞ (fun p:OrbitPlane=>Real.cos p.2) := cosineCoord_smooth 1
+  have Xs : ContDiff ℝ ∞ X := (contDiff_const.mul si).mul (orbD_smooth gs 0)
+  have Ys : ContDiff ℝ ∞ Y := (si.mul (orbD_smooth gs 1)).add (co.mul (vs.sub ws))
+  obtain ⟨_,H,yzero⟩ := compactness_divFlux_on_rect S T
+  have xzero (p : OrbitPlane) (hp : Real.sin p.1=0) : X p=0 := by
+    unfold X
+    rw [show orbD 0 g p=orbD 0 v p+orbD 0 w p from orbD_add vs ws p 0,
+      reflected_derivativeX_zero vs (regularLogV_reflected S) hp,
+      reflected_derivativeX_zero ws S.a_reflected hp]
+    ring
   have hxI : (∫ p in closedOrbitRect2,orbD 0 X p)=0 := by
     change (∫ p in orbitRect 0 Real.pi 0 Real.pi,dxConformal X p)=0
     rw [rect_integral_dxConformal_eq_boundary Real.pi_pos.le Real.pi_pos.le isOpen_univ
