@@ -16,6 +16,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Metric MeasureTheory Function
 open scoped Topology ContDiff ENNReal Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
@@ -46,6 +47,7 @@ theorem nativeCornerMatchedEdge_small_source_exponential {Λ r0 δ B d Mmax r k:
       (∫z in ball c r,|Q z|^(k/2))≤C:=by
   let R:=Real.pi/64
   have hR:0<R:=by dsimp [R];positivity
+  have hR34:3*R≤4*(Real.pi/64):=by dsimp [R];linarith [Real.pi_pos]
   obtain ⟨t0,ht0,N,hN,H0⟩:=nativeCornerMatchedEdge_disk_bounds hΛ hr hry hrδ hδ hδπ hB hd hMmax
   obtain ⟨t1,ht1,L,hL,H1⟩:=nativeCorner_normalized_window_uniform hΛ hr hry hrδ hδ hδπ hB hd hMmax
   obtain ⟨C0,hC0,HC⟩:=disk_small_source_conformal_exponential hr' hN hN hN hk
@@ -88,15 +90,15 @@ theorem nativeCornerMatchedEdge_small_source_exponential {Λ r0 δ B d Mmax r k:
   let p':=p∘horizonAffine s 0 false
   have hq':ContDiffOn ℝ ∞ q' (ball 0 (4*r)):=
     fun z hz=>((hq.contDiffAt (isOpen_ball.mem_nhds
-      (ball_subset_ball (by linarith) (hmap _ le_rfl hz)))).comp z
+      (ball_subset_ball hR34 (hmap _ le_rfl hz)))).comp z
       (horizonAffine_smooth s 0 false).contDiffAt).contDiffWithinAt
   have hp':ContDiffOn ℝ ∞ p' (ball 0 (4*r)):=
     fun z hz=>((hp.contDiffAt (isOpen_ball.mem_nhds
-      (ball_subset_ball (by linarith) (hmap _ le_rfl hz)))).comp z
+      (ball_subset_ball hR34 (hmap _ le_rfl hz)))).comp z
       (horizonAffine_smooth s 0 false).contDiffAt).contDiffWithinAt
   have hLap (v:ℝ)(hv:v≤4*r)(z:E₂)(hz:z∈ball 0 v):Δ q' z=Δ q (A z):=
     horizonAffine_laplacian s 0 false
-      (hq.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) (hmap v hv hz))))
+      (hq.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball hR34 (hmap v hv hz))))
   have hneg':∀z∈ball 0 (2*r),Δ q' z≤0:=fun z hz=>by
     rw [hLap _ (by linarith) _ hz]
     exact hneg _ (hmap _ (by linarith) hz)
@@ -118,7 +120,7 @@ theorem nativeCornerMatchedEdge_small_source_exponential {Λ r0 δ B d Mmax r k:
     unfold diskDirichletEnergy
     simp_rw [gradientMagnitude_sq_eq_gradSq]
     rw [setIntegral_congr_fun measurableSet_ball (fun z hz=>horizonAffine_gradSq s 0 false
-      ((hp.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith)
+      ((hp.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball hR34
         (hmap _ (by linarith) hz)))).differentiableAt (by simp))),cv (gradSq p)]
     exact (setIntegral_mono_set hgI.1 (Eventually.of_forall (gradSq_nonneg p))
       (Eventually.of_forall (sub _ (by linarith)))).trans hgI.2

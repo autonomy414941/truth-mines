@@ -91,21 +91,21 @@ theorem nativeCornerMatchedEdge_source_mass_bound {Λ r0 δ B d Mmax:ℝ}
     · exact logCornerw_reflected_smoothAt S T left north hr hx hy hc.1 hc.2
   have hEq (z:E₂)(hz:z∈ball 0 (3*R)):-Δ q z=|Δ u (A z)|:=by
     have hWz:=hW z hz
-    have hU:ContDiffAt ℝ ∞ u (A z):=cornerNormalizedPull_smoothAt 1 t hWz
+    have hU:ContDiffAt ℝ ∞ u (horizonAffine 0 (cornerNormalOffset upper) false z):=
+      cornerNormalizedPull_smoothAt 1 t hWz
     have heq:q=(u∘horizonAffine 0 (cornerNormalOffset upper) false)-
       (fun _=>nativeCornerRetainedReference S T left north r0 t):=by
       unfold q nativeCornerMatchedEdgeQ
       rw [cornerMatchedEdgePull_eq]
       rfl
-    rw [heq,((hU.comp z (horizonAffine_smooth 0 (cornerNormalOffset upper) false).contDiffAt).of_le (by simp)).laplacian_sub
-      contDiffAt_const,InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero,
-      horizonAffine_laplacian _ _ _ hU]
-    rw [abs_of_nonpos]
-    · rfl
-    · have hn:=hneg z hz
-      rwa [heq,((hU.comp z (horizonAffine_smooth 0 (cornerNormalOffset upper) false).contDiffAt).of_le (by simp)).laplacian_sub
+    have hLap:Δ q z=Δ u (A z):=by
+      rw [heq,((hU.comp z (horizonAffine_smooth 0 (cornerNormalOffset upper) false).contDiffAt).of_le (by simp)).laplacian_sub
         contDiffAt_const,InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero,
-        horizonAffine_laplacian _ _ _ hU] at hn
+        horizonAffine_laplacian _ _ _ hU]
+    have hn:=hneg z hz
+    change Δ q z≤0 at hn
+    rw [hLap] at hn
+    rw [hLap,abs_of_nonpos hn]
   have hpres:MeasurePreserving A volume volume:=horizonAffine_preserving _ _ _
   have hi:IntegrableOn (fun z=>|Δ u (A z)|) (ball 0 (3*R)):=by
     rw [←hpre]
