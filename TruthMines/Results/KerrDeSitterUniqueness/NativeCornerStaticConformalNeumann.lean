@@ -209,6 +209,7 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
     have hxY:x∈Y:=by
       change E x∈nativeCornerStrip 0 (R/2)
       rw [show E x=microscopicEuclidean (t,d) from inward_affine_line upper t d]
+      change 0<d∧d<R/2
       exact ⟨hd.1,by linarith [hd.2]⟩
     have hxU:x∈U:=by
       change 0<e+(if upper then -d else d)∧e+(if upper then -d else d)<Real.pi/2
