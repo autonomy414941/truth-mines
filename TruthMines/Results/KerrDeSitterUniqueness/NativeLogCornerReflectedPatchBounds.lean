@@ -176,6 +176,8 @@ theorem logCornerHorizon_reflected_patch_of_half (S:Space)(T:GlobalTwist S)(left
     rw [show (∫p in U,F p)=2*(∫p in V,F p) from hFUE,mul_div_assoc]
     exact mul_le_mul_of_nonneg_left hFM (by norm_num)
   · intro p hp
+    change conformalDot 1 (logCornerHorizonDefect S T left north r0)
+      (logCornerHorizonDefect S T left north r0) p≤1*(-conformalLaplacian 1 w p)
     simpa only [one_mul] using logCorner_horizon_reflected_defect_bound S T left north hr hrx hry
       (ha.trans hp.1.1) (hBand p hp)
 
