@@ -2,6 +2,7 @@
 module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeNewtonCutoffSecondConvolution
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeNewtonHigherKernelBounds
+public import Mathlib.Topology.MetricSpace.Holder
 import Mathlib.Tactic
 
 /-! # True half-space Hölder data and subtracted Newton kernel integrals
@@ -49,6 +50,7 @@ theorem halfNewtonSource_integrable {m:ℕ}(c:E (m+1))(R:ℝ)
     {α K:ℝ≥0}(hα:0<α)(hf:HolderOnWith K α f (halfNewtonRegion m c (3*R))):
     Integrable (halfNewtonSource c R χ f)∧
       ∀p:ℝ,0<p→MemLp (halfNewtonSource c R χ f) (ENNReal.ofReal p) volume:=by
+  classical
   let A:=halfNewtonRegion m c (3*R)
   let F:=halfNewtonSource c R χ f
   have hA:IsCompact A:=halfNewtonRegion_compact ..
@@ -70,7 +72,7 @@ theorem halfNewtonSource_integrable {m:ℕ}(c:E (m+1))(R:ℝ)
 /-- An actual radial power domination after translation and reflection.
 The signed integrand has the displayed ordinary integral bound. -/
 private theorem translated_radial_scalar_bound {n:ℕ}(hn:0<n){b r C:ℝ}
-    (hr:0<r)(hb:0<(n:ℝ)+b)(hC:0≤C)(x:E n)(g:E n→ℝ)
+    (hr:0<r)(hb:0<(n:ℝ)+b)(_hC:0≤C)(x:E n)(g:E n→ℝ)
     (hg:AEStronglyMeasurable g volume)
     (hbound:∀ᵐ y∂volume,|g y|≤C*radialPower (Ioo 0 r) b (x-y)):
     Integrable g∧|∫y,g y|≤C*(euclideanSurfaceMass n*(r^((n:ℝ)+b)/((n:ℝ)+b))):=by
@@ -135,15 +137,14 @@ theorem halfNewton_subtracted_radial_bound {m:ℕ}{R:ℝ}(hR:0<R)
       have hkB:=hsize y h hy
       calc
         _≤M*((K:ℝ)*‖x-y‖^(α:ℝ))*(C*radialPower (Ioo 0 r) (-(m+1:ℕ):ℝ) (x-y)):=by
-          gcongr
-          · exact hχM y h
-          · exact hdist
-          · exact hkB
+          gcongr <;> first | exact hχM y h | exact hdist | exact hkB
         _=_:=by
           dsimp [D,radialPower]
           by_cases H:‖x-y‖∈Ioo 0 r
-          · rw [indicator_of_mem H,indicator_of_mem H,←Real.rpow_add hR']
-            ring
+          · rw [indicator_of_mem H,indicator_of_mem H]
+            calc
+              _=M*(K:ℝ)*C*(‖x-y‖^(α:ℝ)*‖x-y‖^(-(m+1:ℕ):ℝ)):=by ring
+              _=_:=by rw [←Real.rpow_add hR',show (α:ℝ)+ -(m+1:ℕ)= (α:ℝ)-(m+1:ℕ) by ring]
           · rw [indicator_of_notMem H,indicator_of_notMem H];ring
     · rw [show g y=0 from indicator_of_notMem h _,abs_zero]
       exact mul_nonneg hD (radialPower_nonneg _ _ _)
@@ -152,7 +153,7 @@ theorem halfNewton_subtracted_radial_bound {m:ℕ}{R:ℝ}(hR:0<R)
   have hI':IntegrableOn (fun y=>χ y*(f y-f x)*k (x-y)) A:=(integrable_indicator_iff hA).1 hI
   refine ⟨hI',?_⟩
   rw [show (∫y,g y)=∫y in A,χ y*(f y-f x)*k (x-y) from integral_indicator hA] at hB
-  simpa only [D,add_sub_cancel_left] using hB
+  simpa only [D,show ((m+1:ℕ):ℝ)+((α:ℝ)-(m+1:ℕ))=α by ring] using hB
 
 /-- Scalar-coordinate versions of the actual uncut Hessian bound,
 and the cutoff Hessian defect of compact support. -/
