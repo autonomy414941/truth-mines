@@ -63,7 +63,7 @@ theorem nativeCornerMatchedEdge_trace_sup_actual_sequence {Λ r0 δ B d Mmax:ℝ
     simpa only [abs_of_nonneg (hnon _)] using hQ.2.2.2.2
   have hzero:microscopicEuclidean (0,0)=(0:E₂):=by ext i;fin_cases i<;>rfl
   have HC:=H1 (S n) (T n) left north upper (time n) ht1' hn.1 hn.2.1 hn.2.2.1 hn.2.2.2
-    0 (by simp [hR.le]) (by simpa only [hzero] using hQb)
+    0 (by rw [abs_zero]; positivity) (by simpa only [hzero] using hQb)
   intro x hx
   have hxabs:|x|≤a:=abs_le.mpr hx
   have htpos:0≤time n+x:=by
@@ -72,10 +72,11 @@ theorem nativeCornerMatchedEdge_trace_sup_actual_sequence {Λ r0 δ B d Mmax:ℝ
   have hxgeo:microscopicEuclidean (0,time n+x)∈closedBall (microscopicEuclidean (0,time n+0)) a:=by
     have E:microscopicEuclidean (0,time n+x)-microscopicEuclidean (0,time n+0)=microscopicEuclidean (0,x):=by
       ext i;fin_cases i
-      · rfl
+      · change (0:ℝ)-0=0;ring
       · change (time n+x)-(time n+0)=x;ring
     rw [mem_closedBall,dist_eq_norm,E]
-    exact (by simpa using microscopicEuclidean_norm_le ((0,x):OrbitPlane)).trans hxabs
+    have Hnorm:‖microscopicEuclidean (0,x)‖≤|x|:=by simpa using microscopicEuclidean_norm_le ((0,x):OrbitPlane)
+    exact Hnorm.trans hxabs
   have hxx:r0<(S n).μ*Real.pi:=by linarith [hn.2.1,mul_pos (S n).μ_pos Real.pi_pos]
   have hyy:r0<Real.pi:=by linarith [Real.pi_pos]
   have hder:= (HC.2.2 (time n+x) hxgeo).2
