@@ -60,7 +60,14 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_local_rep_and_bounds
     (hS:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ σ z= -cornerStaticDrift v p z-‖planarGradient p z‖^2)
     (hD:Tendsto (fun n=>nativeCornerDensityMoment (S n) (T n) left north r0 (t n)) atTop (𝓝 Dstar))
     (hHolder:∀z∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
-      ∃r>0,r≤Real.pi/8∧∃R>0,8*R≤r∧16*R≤1∧
+      ∃r>0,closedBall z r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
+        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall z r))
+    (hlimp:∀K:Set E₂,IsCompact K→K⊆nativeCornerStrip 0 (Real.pi/2)→
+      TendstoUniformlyOn (fun n=>nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n)) p atTop K∧
+      TendstoUniformlyOn (fun n=>fderiv ℝ (nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n))) (fderiv ℝ p) atTop K∧
+      TendstoUniformlyOn (fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)) σ atTop K∧
+      TendstoUniformlyOn (fun n=>fderiv ℝ (nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n))) (fderiv ℝ σ) atTop K):
+    ∃r>0,r≤Real.pi/8∧∃R>0,8*R≤r∧16*R≤1∧
       ∃M≥0,∃W≥0,∃L≥0,∃D≥0,∃K:ℝ≥0,∃g:Bool→E₂→ℝ,∀upper:Bool,
       let h:=g upper
       let G:=staticEdgeGlobalLogDensity v upper
