@@ -100,7 +100,8 @@ theorem core_majorant_sum_le (polymers : Finset P) (support : P → Finset X)
   apply sub_le_sub_right
   calc
     _ ≤ ∏ x ∈ bad, Real.exp ε := by
-      refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun x _ => ?_
+      refine Finset.prod_le_prod₀ (fun x _ => add_nonneg zero_le_one
+        (sum_nonneg fun q _ => hn q)) fun x _ => ?_
       have he := Real.add_one_le_exp (∑ p ∈ polymers.filter (fun p => x ∈ support p), majorantWeight support diam z κ p)
       exact (by simpa [add_comm] using he : (1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), majorantWeight support diam z κ p) ≤ _).trans
         (Real.exp_le_exp.mpr (hs x _ fun p hp => (mem_filter.mp hp).2))
@@ -186,11 +187,13 @@ theorem windingCoreFactor_bound (polymers : Finset P) (support : P → Finset X)
   classical
   rw [mul_assoc,← Real.exp_add]
   unfold windingCoreFactor
-  apply badFactor_subcollection_bound polymers support diam bad hκ hε₀ hε₁
-    hz hK hd hn hs single hsingle hb _ (filter_subset _ _)
-  intro F hF
-  obtain ⟨p,hp,hdiam⟩ := (mem_filter.mp hF).2
-  exact hdiam.trans (single_le_sum (fun q _ => hd q) hp)
+  let S := (forcedCores polymers support bad).filter (fun F => ∃ p ∈ F, T ≤ diam p)
+  have hh (F : Finset P) (hF : F ∈ S) : T ≤ ∑ p ∈ F, diam p := by
+    obtain ⟨p,hp,hdiam⟩ := (mem_filter.mp hF).2
+    exact hdiam.trans (single_le_sum (fun q _ => hd q) hp)
+  simpa [S,sub_eq_add_neg,neg_mul] using
+    badFactor_subcollection_bound polymers support diam bad (T := T) hκ hε₀ hε₁
+      hz hK hd hn hs single hsingle hb S (filter_subset _ _) hh
 
 /-- Pointwise Theorem 2 isolation and both true bad-factor bounds under
 the source site majorant. The site-envelope theorem gives the common
@@ -219,6 +222,7 @@ theorem forcedGas_isolation (polymers : Finset P) (support : P → Finset X)
   · intro T
     exact windingCoreFactor_bound polymers support diam bad hκ hε₀ hε₁ hz hK hd hn hs single hsingle
 
+omit [DecidableEq X] in
 /-- Invariance of the unconstrained potential under an actual
 configuration transformation preserving the real activity kernels. -/
 theorem clusterLog_invariant {V : Type*} (polymers : Finset P) (support : P → Finset X)
