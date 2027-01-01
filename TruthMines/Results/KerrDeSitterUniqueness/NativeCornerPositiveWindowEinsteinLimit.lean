@@ -81,7 +81,7 @@ theorem nativeCornerD0Normalized_positive_window_einstein_limit
         ∀(x:Vec4),orbitProj x∈(univ:Set ℝ)×ˢIoo 0 (Real.pi/2)→∀i j:Fin 4,
           ricci4 g x i j=(Λ*Dstar)*g x i j:=by
   intro U V
-  obtain ⟨Dstar,hDstar,hDp,S,T,t,hclass,ht,hD,hwin,v,p,σ,hv,hv∞,hp,hσ,hpos,hedge,hHolder,hodd₀,hodd₁,hlimq,hlimp,Hsin,hQ,hP,hS,hTF⟩:=
+  obtain ⟨Dstar,hDstar,hDp,S,T,t,hclass,ht,hD,hwin,v,p,σ,hv,hvSmooth,hp,hσ,hpos,hedge,hHolder,hodd₀,hodd₁,hlimq,hlimp,Hsin,hQ,hP,hS,hTF⟩:=
     nativeCornerD0Normalized_positive_window_static_limit hΛ hr hry hrδ hδ hδπ hB hd hMmax
       hdstar left north Tstar hfail
   have hQ' : ∀z∈U,Δ v z= -(2*(Λ*Dstar)*Real.exp (2*σ z))*v z:=by
@@ -114,8 +114,8 @@ theorem nativeCornerD0Normalized_positive_window_einstein_limit
       let g:=StaticCircular.staticMetric (v∘microscopicEuclidean) (p∘microscopicEuclidean) (σ∘microscopicEuclidean)
       ricci4 g x i j=(Λ*Dstar)*g x i j:=
     StaticCircular.staticCircular_einstein_of_packed_fields v p σ (Λ*Dstar)
-      hv∞ hp hσ hpos hQ' hP' hS hXX hXY x hx i j
-  exact ⟨Dstar,hDstar,hDp,S,T,t,hclass,ht,hD,hwin,v,p,σ,hv,hv∞,hp,hσ,hpos,hedge,hHolder,hodd₀,hodd₁,
+      hvSmooth hp hσ hpos hQ' hP' hS hXX hXY x hx i j
+  exact ⟨Dstar,hDstar,hDp,S,T,t,hclass,ht,hD,hwin,v,p,σ,hv,hvSmooth,hp,hσ,hpos,hedge,hHolder,hodd₀,hodd₁,
     hlimq,hlimp,Hsin,hQ,hP,hS,hTF,hRic⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
