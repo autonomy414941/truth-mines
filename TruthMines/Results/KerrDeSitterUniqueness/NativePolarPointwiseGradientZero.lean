@@ -126,7 +126,8 @@ theorem nativeBoundedCorner_normalizedSigma_pointwise_gradient_zero
         ext i
         fin_cases i
         · exact hz0
-        · rw [hz1,abs_of_neg (lt_of_not_ge h),(angularReflect_coords 0 z).2]
+        · change zp 1=(angularReflect 0 z) 1
+          rw [hz1,abs_of_neg (lt_of_not_ge h),(angularReflect_coords 0 z).2]
           ring
       rw [E,cornerSigma_axis_reflection_gradient (S n) left north hr z]
   let M:=nativeCornerSequenceNormalization S T r0 δ B d
@@ -187,8 +188,11 @@ theorem nativeOpenAxis_normalizedSigma_pointwise_gradient_zero
     · have E:zp=polarAffine 0 0 true z:=by
         ext i
         fin_cases i
-        · rw [hz0,(polarAffine_coords 0 0 true z).1,zero_add]
-        · rw [hz1,abs_of_neg (lt_of_not_ge h),(polarAffine_coords 0 0 true z).2,if_pos rfl,zero_add]
+        · change zp 0=(polarAffine 0 0 true z) 0
+          rw [hz0,(polarAffine_coords 0 0 true z).1,zero_add]
+        · change zp 1=(polarAffine 0 0 true z) 1
+          rw [hz1,abs_of_neg (lt_of_not_ge h),(polarAffine_coords 0 0 true z).2]
+          simp
       have H:=polarAffine_fderiv_norm 0 0 true
         ((nativeOpenAxisReflectedSigma_smooth (S n) north (a n)).differentiable (by simp)
           (polarAffine 0 0 true z))
@@ -202,7 +206,8 @@ theorem nativeOpenAxis_normalizedSigma_pointwise_gradient_zero
     rw [planarGradient_norm_fderiv]
     change ‖fderiv ℝ (fun w=>f n w/M n) z‖=_
     have E:(fun w=>f n w/M n)=fun w=>(M n)⁻¹*f n w:=by funext w;ring
-    rw [E,fderiv_const_mul ((nativeOpenAxisReflectedSigma_smooth (S n) north (a n)).differentiableAt (by simp)),
+    have hfd:DifferentiableAt ℝ (f n) z:=(nativeOpenAxisReflectedSigma_smooth (S n) north (a n)).differentiable (by simp) z
+    rw [E,fderiv_const_mul hfd,
       norm_smul,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr (hMp n).le),div_eq_inv_mul]
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
   simp_rw [hnorm]
