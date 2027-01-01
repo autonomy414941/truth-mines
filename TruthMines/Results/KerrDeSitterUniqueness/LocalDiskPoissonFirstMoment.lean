@@ -48,7 +48,6 @@ theorem laplacian_coord_mul {u : Plane→ℝ} (hu : ContDiff ℝ ∞ u) (j : Fin
     funext y
     change partialDeriv i (fun y=>c y*u y) y=_
     rw [partialDeriv_mul (hc.differentiable (by simp) y) (hu.differentiable (by simp) y)]
-    change partialDeriv i c y*u y+c y*partialDeriv i u y=_
     rw [partialDeriv_proj]
   have H2 (i : Fin 2) : partialDeriv i (partialDeriv i (fun y : Plane=>y j*u y)) x=
       c x*partialDeriv i (partialDeriv i u) x+2*((if i=j then 1 else 0)*partialDeriv i u x) := by

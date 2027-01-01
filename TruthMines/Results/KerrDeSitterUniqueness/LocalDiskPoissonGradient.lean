@@ -57,7 +57,7 @@ theorem disk_abs_integral_le_fourth {f : Plane→ℝ} (hf : Continuous f)
     (∫ y in ball x r, |f y|)≤
       diskFourthNorm f c R * (volume.real (ball x r))^(3/4:ℝ) := by
   let μ := (volume:Measure Plane).restrict (ball x r)
-  have hμ : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr measure_ball_lt_top
+  letI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   have hpow : Integrable (fun y=>|f y|^(4:ℝ)) μ := continuous_integrableOn_ball
     (hf.abs.rpow_const (fun _=>Or.inr (by norm_num))) x r
   have h4 : MemLp (fun y=>|f y|) (ENNReal.ofReal 4) μ := by
@@ -96,7 +96,9 @@ theorem normalized_firstMoment_tendsto {u : Plane→ℝ} (hu : ContDiff ℝ ∞ 
   change |(∫ y in ball (0:Plane) r,d y)/r^2-c*d 0|<ε
   have E : (∫ y in ball (0:Plane) r,d y-d 0)=
       (∫ y in ball (0:Plane) r,d y)-c*r^2*d 0 := by
-    rw [integral_sub (continuous_integrableOn_ball hd _ _) (integrableOn_const measure_ball_lt_top.ne)]
+    have hd0 : IntegrableOn (fun _ : Plane=>d 0) (ball 0 r) :=
+      continuous_integrableOn_ball continuous_const _ _
+    rw [integral_sub (continuous_integrableOn_ball hd _ _) hd0]
     simp only [integral_const,smul_eq_mul,show (volume.restrict (ball (0:Plane) r)).real univ=
       volume.real (ball (0:Plane) r) by simp [measureReal_def],diskVolume_real _ hr0.le,c]
   have hb := norm_setIntegral_le_of_norm_le_const (f:=fun y=>d y-d 0)
@@ -120,7 +122,9 @@ private theorem firstMoment_source_bound {f : Plane→ℝ} (hf : Continuous f)
   have H : |∫ y in ball (0:Plane) r,y j*f y|≤r*(∫ y in ball (0:Plane) r,|f y|) := by
     have hn := norm_integral_le_integral_norm (μ:=volume.restrict (ball (0:Plane) r))
       (fun y=>y j*f y)
-    refine (by simpa [Real.norm_eq_abs,abs_mul] using hn).trans ?_
+    have hn' : |∫ y in ball (0:Plane) r,y j*f y|≤
+        ∫ y in ball (0:Plane) r,|y j|*|f y| := by simpa [Real.norm_eq_abs,abs_mul] using hn
+    refine hn'.trans ?_
     rw [← integral_const_mul]
     exact setIntegral_mono_on
       (continuous_integrableOn_ball ((EuclideanSpace.proj (𝕜:=ℝ) j).continuous.abs.mul hf.abs) _ _)
@@ -130,6 +134,7 @@ private theorem firstMoment_source_bound {f : Plane→ℝ} (hf : Continuous f)
   have hL := disk_abs_integral_le_fourth hf (ball_subset_ball hrR : ball (0:Plane) r⊆ball 0 R)
   have hpow : (r^2)^(3/4:ℝ)=r*Real.sqrt r := by
     rw [← Real.rpow_natCast,← Real.rpow_mul hr.le]
+    norm_num only [Nat.cast_ofNat]
     rw [show (2:ℝ)*(3/4)=1+1/2 by norm_num,Real.rpow_add hr,Real.rpow_one,← Real.sqrt_eq_rpow]
   refine H.trans ((mul_le_mul_of_nonneg_left hL hr.le).trans_eq ?_)
   rw [diskVolume_real _ hr.le,Real.mul_rpow (div_nonneg surfaceMass_pos.le (by norm_num)) (sq_nonneg r),hpow]
@@ -164,11 +169,13 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
   have hQ := firstMoment_source_bound (laplacian_continuous hu) j hr.1 hr.2.le
   have hE : |F R-d|≤2*Real.sqrt R*C := by
     have E : F R-d=2*Real.sqrt r*Real.sqrt R*F' r := by
-      change (Real.sqrt R-0)*F' r=(F R-d)*(1/(2*Real.sqrt r)) at H
+      simp only [Real.sqrt_zero,sub_zero] at H
+      change Real.sqrt R*F' r=(F R-d)*(1/(2*Real.sqrt r)) at H
       field_simp [hs.ne'] at H
       linarith [H]
-    rw [E,abs_mul,abs_of_nonneg (by positivity : 0≤2*Real.sqrt r*Real.sqrt R),F',abs_div,
-      abs_of_pos (pow_pos hr.1 3)]
+    rw [E,abs_mul,abs_of_nonneg (by positivity : 0≤2*Real.sqrt r*Real.sqrt R)]
+    change (2*Real.sqrt r*Real.sqrt R)*|(∫ y in ball (0:Plane) r,y j*Laplacian.laplacian u y)/r^3|≤_
+    rw [abs_div,abs_of_pos (pow_pos hr.1 3)]
     refine (mul_le_mul_of_nonneg_left ((div_le_div_iff_of_pos_right (pow_pos hr.1 3)).2 hQ)
       (by positivity)).trans_eq ?_
     change _ = 2*Real.sqrt R*C
@@ -184,9 +191,10 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
           have h := PiLp.norm_apply_le (R•(w:Plane)) j
           simpa [Real.norm_eq_abs,norm_smul,abs_of_pos hR,unitSphere_norm] using h
         exact mul_le_mul h1 (hbound _ (by
-          simp [mem_closedBall,dist_zero_right,norm_smul,abs_of_pos hR,unitSphere_norm]))
+          simp [mem_closedBall,dist_zero_right,norm_smul,abs_of_pos hR]))
           (abs_nonneg _) hR.le)
-    rw [F,abs_div,abs_of_pos (sq_pos_of_pos hR)]
+    change |sphereIntegral (fun y:Plane=>y j*u y) R/R^2|≤_
+    rw [abs_div,abs_of_pos (sq_pos_of_pos hR)]
     apply (div_le_iff₀ (sq_pos_of_pos hR)).2
     change |∫ w : UnitSphere 2,(R•(w:Plane)) j*u (R•(w:Plane)) ∂surfaceMeasure 2|≤_
     convert H using 1
@@ -198,7 +206,8 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
     have e : d=F R-(F R-d) := by ring
     rw [e]
     exact (abs_sub _ _).trans (add_le_add hboundary hE)
-  rw [d,abs_mul,abs_of_pos (div_pos surfaceMass_pos (by norm_num))] at hd
+  change |(surfaceMass/2)*partialDeriv j u 0|≤_ at hd
+  rw [abs_mul,abs_of_pos (div_pos surfaceMass_pos (by norm_num))] at hd
   apply (le_div_iff₀ (div_pos surfaceMass_pos (by norm_num))).2
   simpa [C,mul_comm,mul_left_comm,mul_assoc] using hd
 
