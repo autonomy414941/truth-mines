@@ -167,12 +167,12 @@ diagonal polynomial identity on the inward interval has a genuine
 continuous edge limit, without ever dividing by the vanishing density
 there. The signed C²/C¹ assumptions and the nonzero density normal
 derivative are explicit; this is not an edge regularity theorem. -/
-theorem cornerStatic_sigma_edge_normal {q h σ:E₂→ℝ}{t e r:ℝ}(hr:0<r)(upper:Bool)
+theorem cornerStatic_sigma_edge_normal_of_normal_zero {q h σ:E₂→ℝ}{t e r:ℝ}(hr:0<r)(upper:Bool)
     (hq:ContDiffAt ℝ 2 q (microscopicEuclidean (t,e)))
     (hh:ContDiffAt ℝ 1 h (microscopicEuclidean (t,e)))
     (hσ:ContDiffAt ℝ 1 σ (microscopicEuclidean (t,e)))
     (hodd:q∘polarAffine 0 (2*e) true=ᶠ[𝓝 (microscopicEuclidean (t,e))]fun w=> -q w)
-    (heven:h∘polarAffine 0 (2*e) true=ᶠ[𝓝 (microscopicEuclidean (t,e))]h)
+    (hhD:partialDeriv 1 h (microscopicEuclidean (t,e))=0)
     (hNormal:partialDeriv 1 q (microscopicEuclidean (t,e))≠0)
     (hTF:∀d∈Ioo (0:ℝ) r,
       let w:=microscopicEuclidean (t,e+(if upper then -d else d))
@@ -181,7 +181,6 @@ theorem cornerStatic_sigma_edge_normal {q h σ:E₂→ℝ}{t e r:ℝ}(hr:0<r)(up
   let z:=microscopicEuclidean (t,e)
   have hz:z 1=e:=rfl
   obtain ⟨hq0,hqT,hqTT,hqDD⟩:=cornerStatic_odd_density_edge_jets hz hq hodd
-  have hhD:=cornerStatic_even_field_edge_normal hz hh heven
   have q1(i:Fin 2):ContDiffAt ℝ 1 (partialDeriv i q) z:=
     (hq.fderiv_right (m:=1) (by norm_num)).clm_apply contDiffAt_const
   have cq(i:Fin 2):ContinuousAt (partialDeriv i q) z:=(q1 i).continuousAt
@@ -228,6 +227,21 @@ theorem cornerStatic_sigma_edge_normal {q h σ:E₂→ℝ}{t e r:ℝ}(hr:0<r)(up
   rw [hq0,hqT,hqTT,hqDD,hhD] at H
   have E:partialDeriv 1 σ z*partialDeriv 1 q z=0:=by linarith
   exact (mul_eq_zero.mp E).resolve_right hNormal
+
+/-- Original conditional even-field formulation, with its exact interface. -/
+theorem cornerStatic_sigma_edge_normal {q h σ:E₂→ℝ}{t e r:ℝ}(hr:0<r)(upper:Bool)
+    (hq:ContDiffAt ℝ 2 q (microscopicEuclidean (t,e)))
+    (hh:ContDiffAt ℝ 1 h (microscopicEuclidean (t,e)))
+    (hσ:ContDiffAt ℝ 1 σ (microscopicEuclidean (t,e)))
+    (hodd:q∘polarAffine 0 (2*e) true=ᶠ[𝓝 (microscopicEuclidean (t,e))]fun w=> -q w)
+    (heven:h∘polarAffine 0 (2*e) true=ᶠ[𝓝 (microscopicEuclidean (t,e))]h)
+    (hNormal:partialDeriv 1 q (microscopicEuclidean (t,e))≠0)
+    (hTF:∀d∈Ioo (0:ℝ) r,
+      let w:=microscopicEuclidean (t,e+(if upper then -d else d))
+      tracelessSecond q w=cornerStaticTracelessSource q h σ w):
+    partialDeriv 1 σ (microscopicEuclidean (t,e))=0:=by
+  exact cornerStatic_sigma_edge_normal_of_normal_zero hr upper hq hh hσ hodd
+    (cornerStatic_even_field_edge_normal (by rfl) hh heven) hNormal hTF
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
