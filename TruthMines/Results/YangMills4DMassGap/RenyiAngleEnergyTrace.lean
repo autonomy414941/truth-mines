@@ -58,6 +58,24 @@ private theorem list_double_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ}
     simp only [Fin.val_zero,true_or,ite_true,mul_assoc]
     rw [show p-(j-1)-1=p+1-j-1 by omega]
 
+private theorem mean_eq_of_ordered_sum {H' : Type*} [NormedAddCommGroup H']
+    [InnerProductSpace ℂ H'] [CompleteSpace H']
+    (T : ThermalTransfer H') {p w : ℕ} (hw : w<p)
+    (A B : H'→L[ℂ]H') (Z : ℝ) (x : ℂ)
+    (hB : B=A*T.op^(p-w)) (hZ : Z=T.Z p)
+    (hs : HasSum (fun i=>⟪T.basis i,B (T.basis i)⟫_ℂ/(Z:ℂ)) x) :
+    T.mean p w A=x := by
+  subst B Z
+  exact (T.hasSum_mean_ordered hw A).unique hs
+
+private theorem pair_eq_mean_width_one {H' : Type*} [NormedAddCommGroup H']
+    [InnerProductSpace ℂ H'] [CompleteSpace H']
+    (T : ThermalTransfer H') (p j : ℕ) (hj : 0<j)
+    (A : H'→L[ℂ]H') (hA : star A=A) :
+    T.pair p 1 (j-1) A=T.mean p (j+1) (A*T.op^(j-1)*A) := by
+  unfold ThermalTransfer.mean ThermalTransfer.pair
+  rw [hA,show 2*1+(j-1)=j+1 by omega]
+
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 local notation "Cfg" => SliceSpace S N
@@ -246,7 +264,7 @@ private theorem integral_double_expectation [∀ i,NeZero (Box i)] (b : ℝ) (j 
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
         ∂wilsonMeasure N Box b):ℂ) := by
   rw [double_observable j hj,← integral_wilsonMeasure_complex]
-  exact integral_complex_ofReal
+  simp only [← Complex.ofReal_mul,integral_complex_ofReal]
 
 private theorem score_mean_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (hp : 1<p) (T : ThermalTransfer H) (A : H→L[ℂ]H)
@@ -254,9 +272,11 @@ private theorem score_mean_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ
     (ha : A=insertedWilsonSlabTransfer b slabScore) :
     T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
   have h := markedScoreWord_trace (N:=N) (S:=S) hb hp none (by simp) T.basis
-  rw [integral_single_expectation b] at h
-  refine (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique (h.congr_fun fun i => ?_)
-  rw [ordered_single (S:=S) (N:=N) (p:=p) hb hp,← ht,← hz,← ha]
+  have hB : orderedWilsonSlabTransfer (S:=S) (N:=N) (r:=p) b (markedScoreWord none) =
+      A*T.op^(p-1) :=
+    (ordered_single hb hp).trans (congrArg₂ (·*·) ha.symm (congrArg (·^(p-1)) ht.symm))
+  have hm := mean_eq_of_ordered_sum T hp A _ _ _ hB hz.symm h
+  exact hm.trans (integral_single_expectation b)
 
 /-- The mean insertion of the actual energy kernel equals the genuine
 periodic Wilson expectation of the signed one-step action. -/
@@ -279,14 +299,13 @@ private theorem score_pair_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ
   have hp : 1<p := by omega
   have h := markedScoreWord_trace (N:=N) (S:=S) hb hp (some j)
     (by intro i hi; injection hi with hi; subst i; exact hj') T.basis
-  rw [integral_double_expectation b j hj] at h
-  have hmean := T.hasSum_mean_ordered (p:=p) (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
-  have he : T.mean p (j.val+1) (A*T.op^(j.val-1)*A)=T.pair p 1 (j.val-1) A := by
-    unfold ThermalTransfer.mean ThermalTransfer.pair
-    rw [hA, show 2*1+(j.val-1)=j.val+1 by omega]
-  rw [← he]
-  refine hmean.unique (h.congr_fun fun i => ?_)
-  rw [ordered_double (S:=S) (N:=N) hb j hj,← ht,← hz,← ha,show p-(j.val+1)=p-j.val-1 by omega]
+  have hB : orderedWilsonSlabTransfer (S:=S) (N:=N) b (markedScoreWord (some j)) =
+      (A*T.op^(j.val-1)*A)*T.op^(p-(j.val+1)) :=
+    (ordered_double hb j hj).trans (congrArg₂ (·*·)
+      (congrArg₂ (·*·) (congrArg₂ (·*·) ha.symm (congrArg (·^(j.val-1)) ht.symm)) ha.symm)
+      (congrArg₂ (·^·) ht.symm (by omega : p-j.val-1=p-(j.val+1))))
+  have hm := mean_eq_of_ordered_sum T hj' (A*T.op^(j.val-1)*A) _ _ _ hB hz.symm h
+  exact (pair_eq_mean_width_one T p j.val hj A hA).trans (hm.trans (integral_double_expectation b j hj))
 
 /-- The third and fourth factors are precisely the free periods between
 the two width-one energy insertions. The self-adjoint energy operator
