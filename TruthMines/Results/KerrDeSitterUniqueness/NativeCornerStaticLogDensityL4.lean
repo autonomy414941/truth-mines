@@ -272,14 +272,14 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
   have hMajor(p:OrbitPlane)(hp:p∈W):
       |conformalLaplacian 1 G p|^4≤
         27*(|Qe p|^4+(2*L)^4*p.1^(-(4/5):ℝ)+D0^4):=by
-    have H:|conformalLaplacian 1 G p|≤|Qe p|+(2*L)*p.1^(-(1/5):ℝ)+D0:=by
+    have H:|conformalLaplacian 1 G p|≤|Qe p| +(2*L)*p.1^(-(1/5):ℝ)+D0:=by
       rw [hGPeq p hp]
       calc
-        _≤| -Qe p-(2/p.1)*orbD 0 G p|+|conformalDot 1 G G p|:=abs_sub _ _
-        _≤(| -Qe p|+|(2/p.1)*orbD 0 G p|)+|conformalDot 1 G G p|:=by gcongr;exact abs_sub _ _
+        _≤| -Qe p-(2/p.1)*orbD 0 G p| +|conformalDot 1 G G p|:=abs_sub _ _
+        _≤(| -Qe p| +|(2/p.1)*orbD 0 G p|)+|conformalDot 1 G G p|:=by gcongr;exact abs_sub _ _
         _≤_:=by rw [abs_neg];gcongr;exact hDrift p hp;exact hDot p hp
     calc
-      _≤(|Qe p|+(2*L)*p.1^(-(1/5):ℝ)+D0)^4:=pow_le_pow_left₀ (abs_nonneg _) H 4
+      _≤(|Qe p| +(2*L)*p.1^(-(1/5):ℝ)+D0)^4:=pow_le_pow_left₀ (abs_nonneg _) H 4
       _≤27*(|Qe p|^4+((2*L)*p.1^(-(1/5):ℝ))^4+D0^4):=
         fourth_sum_bound (abs_nonneg _) (by positivity) hD0
       _=_:=by
