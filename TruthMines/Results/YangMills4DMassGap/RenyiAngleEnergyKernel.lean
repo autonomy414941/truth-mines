@@ -5,6 +5,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Linear
+public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
@@ -116,13 +117,7 @@ theorem physicalTransfer_inner_hasDerivAt {b : ℝ} (hb : 0<b) (x y : H) :
   rw [← rawWilsonSlabKernel_eq_score_exp] at hc
   have hc' : HasDerivAt (fun z : ℂ => ⟪x,energyTransferComplex z y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ (b:ℂ) := hc
-  have hd : HasDerivAt (fun t : ℝ => (t:ℂ)) (1:ℂ) b := by
-    simpa only [Complex.ofRealCLM_apply,Complex.ofReal_one] using (Complex.ofRealCLM.hasDerivAt (x:=b))
-  have hr := (hc'.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt b hd
-  have hreal : HasDerivAt (fun t : ℝ => ⟪x,energyTransferComplex (t:ℂ) y⟫_ℂ)
-      ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ b := by
-    simpa only [Function.comp_apply,ContinuousLinearMap.coe_restrictScalars',
-      ContinuousLinearMap.toSpanSingleton_apply,one_smul] using hr
+  have hreal := hc'.comp_ofReal
   apply hreal.congr_of_eventuallyEq
   filter_upwards [Ioi_mem_nhds hb] with t ht
   rw [energyTransferComplex_real ht.le]
