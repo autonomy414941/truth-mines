@@ -133,7 +133,7 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
   have hL (i:Fin 2) : Integrable (fun x=>(a x*partialDeriv i (partialDeriv i χ) x)*φ x) :=
     int_mul (ha.continuous.mul (weakSchauder_partial_continuous (weakSchauder_partial_C1 χ2 i) i))
       hφ.continuous hφ.2.1
-  have w1 : (∫ x,(χ x*a x)*Laplacian.laplacian φ x)=-(∑ i:Fin 2,J i+I i) := by
+  have w1 : (∫ x,(χ x*a x)*Laplacian.laplacian φ x)=-(∑ i:Fin 2,(J i+I i)) := by
     rw [weakSchauder_integral_green_first (χ1.mul ha) φ2 hφ.2.1]
     congr 1
     apply Finset.sum_congr rfl
@@ -145,7 +145,7 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
       funext x; ring
     rw [eq,integral_add (hJ i) (hI i)]
     rfl
-  have w2 : -(∑ i:Fin 2,K i+I i)=∫ x,(χ x*f x)*φ x := by
+  have w2 : -(∑ i:Fin 2,(K i+I i))=∫ x,(χ x*f x)*φ x := by
     have hχφ := hφ.mul_left_of_contDiff hχ
     have hh := hweak φ hφ
     rw [weakSchauder_integral_green_first ha (hχφ.1.of_le (by simp)) hχφ.2.1] at hh
@@ -174,11 +174,12 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
     exact H
   have w4 : (∫ x,(χ x*a x)*Laplacian.laplacian φ x)=
       (∫ x,(χ x*f x)*φ x)+2*(∑ i:Fin 2,K i)+∑ i:Fin 2,L i := by
-    simp_rw [w3,Finset.sum_add_distrib,Finset.sum_neg_distrib] at w1 w2
+    simp_rw [w3,Finset.sum_add_distrib,Finset.sum_neg_distrib] at w1
+    rw [Finset.sum_add_distrib] at w2
     linarith
-  have hφa := int_mul (χ1.continuous.mul ha.continuous) hφ.continuous hφ.2.1
+  have hφa : Integrable (fun x=>(χ x*a x)*φ x) := int_mul (χ1.continuous.mul ha.continuous) hφ.continuous hφ.2.1
   have hfa := int_mul hfχ hφ.continuous hφ.2.1
-  have hΔ := int_mul (χ1.continuous.mul ha.continuous) (weakSchauder_laplacian_continuous φ2)
+  have hΔ : Integrable (fun x=>(χ x*a x)*Laplacian.laplacian φ x) := int_mul (χ1.continuous.mul ha.continuous) (weakSchauder_laplacian_continuous φ2)
     (weakSchauder_laplacian_compact hφ.2.1)
   have hk : Integrable (fun x=>∑ i:Fin 2,(partialDeriv i χ x*partialDeriv i a x)*φ x) :=
     integrable_finsetSum _ (fun i _=>hK i)
@@ -192,8 +193,12 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
       ∑ i:Fin 2,(a x*partialDeriv i (partialDeriv i χ) x)*φ x := by
     funext x
     unfold weakSchauderCutoffRhs
-    rw [weakSchauder_laplacian_eq_sum χ2,←Finset.sum_mul]
-    simp_rw [←Finset.mul_sum]
+    have eA : (∑i:Fin 2,(partialDeriv i χ x*partialDeriv i a x)*φ x)=
+        (∑i:Fin 2,partialDeriv i χ x*partialDeriv i a x)*φ x := by rw [Finset.sum_mul]
+    have eB : (∑i:Fin 2,(a x*partialDeriv i (partialDeriv i χ) x)*φ x)=
+        a x*(∑i:Fin 2,partialDeriv i (partialDeriv i χ) x)*φ x := by
+      rw [Finset.sum_mul,Finset.mul_sum]
+    rw [eA,eB,weakSchauder_laplacian_eq_sum χ2]
     ring
   rw [e₁,e₂,integral_sub hφa hΔ,integral_sub ((hφa.sub hfa).sub (hk.const_mul 2)) hl,
     integral_sub (hφa.sub hfa) (hk.const_mul 2),integral_sub hφa hfa,
