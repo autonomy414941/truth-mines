@@ -45,7 +45,7 @@ private theorem boundaryReferenceDisk_geometry {r:ℝ}(hr:0<r)
 measure on the reference disk inside the normalized half-disk.
 The same local cubic moment and true positive reflected profiles
 are required. -/
-theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
+theorem oddDensity_boundary_log_mean_comparison_concentric {M:ℝ}(hM:0≤M):
     ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
       ContDiffOn ℝ ∞ f (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
       (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→f (-x,y)= -f (x,y))→
@@ -57,14 +57,15 @@ theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
         conformalLaplacian 1 f p= -(V p*f p))→
       (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
       (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
+      ∀s:ℝ,0<s→s≤r/4→
       let c:=microscopicEuclidean (r/2,0)
       let a:=orbD 0 f (0,0)
       let g:=fun z:E₂=>Real.log (f (euclideanPlane z))
-      IntegrableOn g (ball c (r/4)) ∧
-      |diskMean g c (r/4)-Real.log (r*a)|≤Real.log 2048:=by
+      IntegrableOn g (ball c s) ∧
+      |diskMean g c s-Real.log (r*a)|≤Real.log 2048:=by
   obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_local_all hM
   refine ⟨r,hr,hr1,?_⟩
-  intro f V fs fo Vs Ve hpos hedge hEq hV hMom
+  intro f V fs fo Vs Ve hpos hedge hEq hV hMom s hs hsR
   dsimp only
   let c:=microscopicEuclidean (r/2,0)
   let a:=orbD 0 f (0,0)
@@ -77,14 +78,14 @@ theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
     norm_num
   have ha:0<a:=hedge 0 h0
   have hra:0<r*a:=mul_pos hr ha
-  have hgeo(z:E₂)(hz:z∈closedBall c (r/4)):=boundaryReferenceDisk_geometry hr hz
-  have hb(z:E₂)(hz:z∈closedBall c (r/4)):
+  have hgeo(z:E₂)(hz:z∈closedBall c s):=boundaryReferenceDisk_geometry hr (closedBall_subset_closedBall hsR hz)
+  have hb(z:E₂)(hz:z∈closedBall c s):
       microscopicEuclidean (euclideanPlane z)∈ball (0:E₂) 1:=by
     rw [microscopicEuclidean_leftInv]
     exact mem_ball_zero_iff.mpr ((hgeo z hz).2.2.trans_lt (hr1.trans_lt (by norm_num)))
-  have hfpos(z:E₂)(hz:z∈closedBall c (r/4)):0<f (euclideanPlane z):=
+  have hfpos(z:E₂)(hz:z∈closedBall c s):0<f (euclideanPlane z):=
     hpos _ (by change 0<z 0;linarith [(hgeo z hz).1]) (hb z hz)
-  have hpt(z:E₂)(hz:z∈closedBall c (r/4)):
+  have hpt(z:E₂)(hz:z∈closedBall c s):
       Real.log (r*a)-Real.log 2048≤g z ∧ g z≤Real.log (r*a)+Real.log 2048:=by
     have hG:=hgeo z hz
     have hz0:0<z 0:=by linarith [hG.1]
@@ -102,18 +103,18 @@ theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
       exact Real.log_le_log (by positivity) hlo
     · rw [←Real.log_mul hra.ne' (by norm_num: (2048:ℝ)≠0)]
       exact Real.log_le_log (hfpos z hz) (by simpa [mul_comm] using hhi)
-  have hcont:ContinuousOn (fun z:E₂=>f (euclideanPlane z)) (closedBall c (r/4)):=
+  have hcont:ContinuousOn (fun z:E₂=>f (euclideanPlane z)) (closedBall c s):=
     fs.continuousOn.comp euclideanPlane.continuous.continuousOn (fun z hz=>
       ball_subset_ball (by norm_num: (1:ℝ)≤2) (hb z hz))
-  have hgc:ContinuousOn g (closedBall c (r/4)):=
+  have hgc:ContinuousOn g (closedBall c s):=
     hcont.log (fun z hz=>(hfpos z hz).ne')
-  have hi:IntegrableOn g (ball c (r/4)):=
-    (hgc.integrableOn_compact (isCompact_closedBall c (r/4))).mono_set ball_subset_closedBall
-  have hμ:0<(volume:Measure E₂).real (ball c (r/4)):=by
-    rw [plane_ball_real_volume c (by positivity:0≤r/4)]
+  have hi:IntegrableOn g (ball c s):=
+    (hgc.integrableOn_compact (isCompact_closedBall c s)).mono_set ball_subset_closedBall
+  have hμ:0<(volume:Measure E₂).real (ball c s):=by
+    rw [plane_ball_real_volume c hs.le]
     positivity
-  let m:=(volume:Measure E₂).real (ball c (r/4))
-  have hmass (k:ℝ):(∫z in ball c (r/4),k)=m*k:=by
+  let m:=(volume:Measure E₂).real (ball c s)
+  have hmass (k:ℝ):(∫z in ball c s,k)=m*k:=by
     simp [m,Measure.real, mul_comm,smul_eq_mul]
   have hl:=setIntegral_mono_on (integrableOn_const measure_ball_lt_top.ne) hi
     measurableSet_ball (fun z hz=>(hpt z (ball_subset_closedBall hz)).1)
@@ -121,17 +122,41 @@ theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
     measurableSet_ball (fun z hz=>(hpt z (ball_subset_closedBall hz)).2)
   rw [hmass] at hl hu
   refine ⟨hi,?_⟩
-  change |diskMean g c (r/4)-Real.log (r*a)|≤Real.log 2048
+  change |diskMean g c s-Real.log (r*a)|≤Real.log 2048
   rw [abs_le]
-  have hlow:Real.log (r*a)-Real.log 2048≤diskMean g c (r/4):=by
+  have hlow:Real.log (r*a)-Real.log 2048≤diskMean g c s:=by
     unfold diskMean
     apply (le_div_iff₀ hμ).2
     simpa [mul_comm,m] using hl
-  have hhigh:diskMean g c (r/4)≤Real.log (r*a)+Real.log 2048:=by
+  have hhigh:diskMean g c s≤Real.log (r*a)+Real.log 2048:=by
     unfold diskMean
     apply (div_le_iff₀ hμ).2
     simpa [mul_comm,m] using hu
   exact ⟨by linarith,by linarith⟩
+
+
+/-- The original reference disk is a special case of the concentric bound. -/
+theorem oddDensity_boundary_log_mean_comparison {M:ℝ}(hM:0≤M):
+    ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
+      ContDiffOn ℝ ∞ f (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
+      (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→f (-x,y)= -f (x,y))→
+      ContDiffOn ℝ ∞ V (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
+      (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→V (-x,y)=V (x,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→0<f p)→
+      (∀y,microscopicEuclidean (0,y)∈ball 0 1→0<orbD 0 f (0,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→
+        conformalLaplacian 1 f p= -(V p*f p))→
+      (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
+      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
+      let c:=microscopicEuclidean (r/2,0)
+      let a:=orbD 0 f (0,0)
+      let g:=fun z:E₂=>Real.log (f (euclideanPlane z))
+      IntegrableOn g (ball c (r/4)) ∧
+      |diskMean g c (r/4)-Real.log (r*a)|≤Real.log 2048:=by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_log_mean_comparison_concentric hM
+  refine ⟨r,hr,hr1,?_⟩
+  intro f V fs fo Vs Ve hpos hedge hEq hV hMom
+  exact H f V fs fo Vs Ve hpos hedge hEq hV hMom (r/4) (by positivity) le_rfl
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
