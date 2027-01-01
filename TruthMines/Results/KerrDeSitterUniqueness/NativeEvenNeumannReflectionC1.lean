@@ -266,5 +266,95 @@ theorem evenLineExtension_normal_zero {r:ℝ}(hr:0<r)(f:E₂→ℝ)
   rw [h0,ite_eq_right (by norm_num:¬(0:ℝ)<0)]
   exact hN s
 
+/-- The genuine C¹ reflected jet has Hölder constant at most
+twice the given constant on an axis-centered closed ball.
+For opposite signs the segment meets the axis and the two
+one-sided estimates are combined there. -/
+theorem evenLineExtension_fderiv_holder {r R s:ℝ}(hRr:R<r)
+    (f:E₂→ℝ)(hf:ContDiffOn ℝ 1 f (nativeCornerStrip (-r) r))
+    (hN:∀t:ℝ,partialDeriv 1 f (microscopicEuclidean (t,0))=0)
+    {α K:ℝ≥0}(hH:HolderOnWith K α (fderiv ℝ f) (closedBall (microscopicEuclidean (s,0)) R)):
+    HolderOnWith (2*K) α (fderiv ℝ (evenLineExtension f)) (closedBall (microscopicEuclidean (s,0)) R):=by
+  let B:=closedBall (microscopicEuclidean (s,0)) R
+  let D:=fderiv ℝ (evenLineExtension f)
+  let P:=evenNormalReflect
+  have hSub:B⊆nativeCornerStrip (-r) r:=by
+    intro z hz
+    have E:(z-microscopicEuclidean (s,0)) 1=z 1:=by simp [microscopicEuclidean]
+    have J:=microscopic_coordinate_abs_le (z-microscopicEuclidean (s,0)) 1
+    rw [E] at J
+    have hz':‖z-microscopicEuclidean (s,0)‖≤R:=by simpa only [mem_closedBall,dist_eq_norm] using hz
+    exact ⟨by linarith [abs_le.mp (J.trans hz') |>.1],by linarith [abs_le.mp (J.trans hz') |>.2]⟩
+  have hD(z:E₂)(hz:z∈B):D z=evenLineDerivative f z:=
+    (evenLineExtension_hasFDerivAt f hf hN (hSub hz)).fderiv
+  have hPos(z:E₂)(hz:z∈B)(hz0:0≤z 1):D z=fderiv ℝ f z:=by
+    rw [hD z hz,evenLineDerivative,ite_eq_right (not_lt_of_ge hz0)]
+  have hNeg(z:E₂)(hz:z∈B)(hz0:z 1≤0):D z=(fderiv ℝ f (P z)).comp P:=by
+    by_cases h:z 1<0
+    · rw [hD z hz,evenLineDerivative,ite_eq_left h]
+    · have h0:z 1=0:=le_antisymm hz0 (le_of_not_gt h)
+      rw [hPos z hz h0.ge,evenNormalReflect_fixed h0]
+      symm
+      apply evenNormalReflect_annihilator
+      have E:z=microscopicEuclidean (z 0,0):=by
+        ext i
+        fin_cases i
+        · rfl
+        · exact h0
+      rw [E]
+      exact hN _
+  have hPosPair(x y:E₂)(hx:x∈B)(hy:y∈B)(hx0:0≤x 1)(hy0:0≤y 1):
+      dist (D x) (D y)≤(K:ℝ)*dist x y^(α:ℝ):=by
+    rw [hPos x hx hx0,hPos y hy hy0]
+    exact hH.dist_le hx hy
+  have hNegPair(x y:E₂)(hx:x∈B)(hy:y∈B)(hx0:x 1≤0)(hy0:y 1≤0):
+      dist (D x) (D y)≤(K:ℝ)*dist x y^(α:ℝ):=by
+    have J:=hH.dist_le (evenNormalReflect_ball s R hx) (evenNormalReflect_ball s R hy)
+    change dist (fderiv ℝ f (P x)) (fderiv ℝ f (P y))≤(K:ℝ)*dist (P x) (P y)^(α:ℝ) at J
+    rw [evenNormalReflect_dist,dist_eq_norm] at J
+    rw [dist_eq_norm,hNeg x hx hx0,hNeg y hy hy0,
+      show (fderiv ℝ f (P x)).comp P-(fderiv ℝ f (P y)).comp P=
+        (fderiv ℝ f (P x)-fderiv ℝ f (P y)).comp P by ext w;rfl]
+    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+      ((mul_le_of_le_one_right (norm_nonneg _) evenNormalReflect_norm_le).trans J)
+  have hMixed(x y:E₂)(hx:x∈B)(hy:y∈B)(hx0:0≤x 1)(hy0:y 1<0):
+      dist (D x) (D y)≤((2*K:ℝ≥0):ℝ)*dist x y^(α:ℝ):=by
+    let t:=x 1/(x 1-y 1)
+    have hden:0<x 1-y 1:=by linarith
+    have ht0:0≤t:=div_nonneg hx0 hden.le
+    have ht1:t≤1:=(div_le_one hden).mpr (by linarith)
+    let z:=(1-t) • x+t • y
+    have hz:z∈B:=(convex_closedBall _ _ ) hx hy (sub_nonneg.mpr ht1) ht0 (by ring)
+    have hz0:z 1=0:=by
+      change ((1-t) • x+t • y) 1=0
+      simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+      unfold t
+      field_simp
+      ring
+    have hxz:dist x z≤dist x y:=by
+      rw [dist_eq_norm,dist_eq_norm,show x-z=t • (x-y) by unfold z;module,
+        norm_smul,Real.norm_eq_abs,abs_of_nonneg ht0]
+      exact mul_le_of_le_one_left (norm_nonneg _) ht1
+    have hzy:dist z y≤dist x y:=by
+      rw [dist_eq_norm,dist_eq_norm,show z-y=(1-t) • (x-y) by unfold z;module,
+        norm_smul,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr ht1)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (by linarith)
+    calc
+      _≤dist (D x) (D z)+dist (D z) (D y):=dist_triangle _ _ _
+      _≤(K:ℝ)*dist x z^(α:ℝ)+(K:ℝ)*dist z y^(α:ℝ):=
+        add_le_add (hPosPair x z hx hz hx0 hz0.ge) (hNegPair z y hz hy hz0.le hy0.le)
+      _≤(K:ℝ)*dist x y^(α:ℝ)+(K:ℝ)*dist x y^(α:ℝ):=
+        add_le_add (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg hxz α.coe_nonneg) K.coe_nonneg)
+          (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg hzy α.coe_nonneg) K.coe_nonneg)
+      _=_:=by push_cast;ring
+  apply holderOnWith_of_real_bound
+  intro x hx y hy
+  by_cases hx0:0≤x 1 <;> by_cases hy0:0≤y 1
+  · exact (hPosPair x y hx hy hx0 hy0).trans (by push_cast;positivity)
+  · exact hMixed x y hx hy hx0 (lt_of_not_ge hy0)
+  · rw [dist_comm (D x) (D y),dist_comm x y]
+    exact hMixed y x hy hx hy0 (lt_of_not_ge hx0)
+  · exact (hNegPair x y hx hy (le_of_not_ge hx0) (le_of_not_ge hy0)).trans (by push_cast;positivity)
+
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
