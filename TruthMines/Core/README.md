@@ -202,6 +202,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### OperatorTheory
 
+* [Fredholm/](OperatorTheory/Fredholm/README.md) — Atkinson compact-parametrix theorem, compact perturbation and index invariance, finite lower triangular systems and finite-dimensional borders
 * [ManyBody/](OperatorTheory/ManyBody/README.md) — Detectability Lemma, Gosset–Mozgunov gap, Kitaev & Kempe–Regev Hamiltonians, Lieb–Robinson
 * [OperatorAlgebras/](OperatorTheory/OperatorAlgebras/README.md) — von Neumann bicommutant theorem and discrete group von Neumann algebras $L(\Gamma)$
 * [OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) — OS Hilbert completion, reflection-positive semigroups, spectral reconstruction, gap/clustering
