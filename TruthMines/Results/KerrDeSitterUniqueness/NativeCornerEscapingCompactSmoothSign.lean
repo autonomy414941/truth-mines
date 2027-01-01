@@ -83,8 +83,8 @@ private theorem cornerEscaping_smooth_sign_at_sequence
     ContDiffAt ℝ ∞ q z∧Laplacian.laplacian q z≤0:=by
   have hM:0<nativeCornerSequenceNormalization S T r0 δ B d n:=
     (by norm_num:(0:ℝ)<1).trans_le (nativeCornerSequenceNormalization_ge_one S T r0 δ B d n)
-  have hrx:r0<(S n).μ*Real.pi:=by nlinarith [(hparam n).1,(S n).μ_pos,Real.pi_pos,
-    mul_pos (S n).μ_pos Real.pi_pos]
+  have hrx:r0<(S n).μ*Real.pi:=
+    (hparam n).1.trans_lt (half_lt_self (mul_pos (S n).μ_pos Real.pi_pos))
   have hrY:r0<Real.pi:=by linarith [Real.pi_pos]
   have hb:∀p∈relativeAxisCollar north r0,|nativeAxisNormalizedTwist (S n) (T n) north p|≤B:=by
     intro p hp
