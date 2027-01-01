@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativePhysicalTargetSemilinear
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeTwistMeridianPaths
 public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.Semilinear
 
 /-! # Classical analytic regularity for the actual physical fields
@@ -26,7 +27,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 theorem meridianCoordinate_analyticAt (S:Space)(p:OrbitPlane):
     AnalyticAt ℝ (meridianCoordinate S false) p:=by
   have E:meridianCoordinate S false=fun q:OrbitPlane=>
-      (S.μ*q.1)•EuclideanSpace.single (0:Fin 2) 1+q.2•EuclideanSpace.single (1:Fin 2) 1:=by
+      (S.μ*q.1)•EuclideanSpace.single (0:Fin 2) (1:ℝ)+q.2•EuclideanSpace.single (1:Fin 2) (1:ℝ):=by
     funext q
     exact meridianVector2_eq_basis _ _
   rw [E]
