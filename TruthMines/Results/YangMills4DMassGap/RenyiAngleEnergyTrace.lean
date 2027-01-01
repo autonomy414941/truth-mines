@@ -134,7 +134,7 @@ private theorem ordered_single {b : ℝ} (hb : 0<b) (hp : 1<p) :
         if i.val=0 then insertedWilsonSlabTransfer b slabScore else spatialPhysicalWilsonTransfer b := by
     have hm : ((ZMod.finEquiv p i=0) ∨ ∃ k : Fin p, (none : Option (Fin p))=some k ∧
         ZMod.finEquiv p i=ZMod.finEquiv p k) ↔ i.val=0 := by
-      simp [finEquiv_zero_iff]
+      simp
     simp only [markedScoreWord,hm]
     split_ifs
     · rfl
@@ -245,7 +245,18 @@ private theorem integral_double_expectation [∀ i,NeZero (Box i)] (b : ℝ) (j 
       (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord (some j))) =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
         ∂wilsonMeasure N Box b):ℂ) := by
-  rw [double_observable j hj,← integral_wilsonMeasure_complex,integral_complex_ofReal]
+  rw [double_observable j hj,← integral_wilsonMeasure_complex]
+  exact integral_complex_ofReal
+
+private theorem score_mean_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
+    (hp : 1<p) (T : ThermalTransfer H) (A : H→L[ℂ]H)
+    (ht : T.op=spatialPhysicalWilsonTransfer b) (hz : T.Z p=partitionFunction N Box b)
+    (ha : A=insertedWilsonSlabTransfer b slabScore) :
+    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
+  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp none (by simp) T.basis
+  rw [integral_single_expectation b] at h
+  refine (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique (h.congr_fun fun i => ?_)
+  rw [ordered_single (S:=S) (N:=N) (p:=p) hb hp,← ht,← hz,← ha]
 
 /-- The mean insertion of the actual energy kernel equals the genuine
 periodic Wilson expectation of the signed one-step action. -/
@@ -253,14 +264,29 @@ theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (hp : 1<p) :
     let T := transfer N S hb.le
     let A := insertedWilsonSlabTransfer b slabScore
-    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
-  intro T A
-  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp none (by simp) T.basis
-  rw [integral_single_expectation b] at h
-  have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
-  have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
-  refine (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique (h.congr_fun fun i => ?_)
-  rw [ordered_single (S:=S) (N:=N) (p:=p) hb hp,← ht,← hz]
+    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) :=
+  score_mean_of_native_realization hb hp (transfer N S hb.le) (insertedWilsonSlabTransfer b slabScore)
+    (op_eq N S hb.le) (Z_eq N S hb.le p) rfl
+
+private theorem score_pair_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
+    (j : Fin p) (hj : 0<j.val) (hj' : j.val+1<p)
+    (T : ThermalTransfer H) (A : H→L[ℂ]H)
+    (ht : T.op=spatialPhysicalWilsonTransfer b) (hz : T.Z p=partitionFunction N Box b)
+    (ha : A=insertedWilsonSlabTransfer b slabScore) (hA : star A=A) :
+    T.pair p 1 (j.val-1) A =
+      ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
+        ∂wilsonMeasure N Box b):ℂ) := by
+  have hp : 1<p := by omega
+  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp (some j)
+    (by intro i hi; injection hi with hi; subst i; exact hj') T.basis
+  rw [integral_double_expectation b j hj] at h
+  have hmean := T.hasSum_mean_ordered (p:=p) (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
+  have he : T.mean p (j.val+1) (A*T.op^(j.val-1)*A)=T.pair p 1 (j.val-1) A := by
+    unfold ThermalTransfer.mean ThermalTransfer.pair
+    rw [hA, show 2*1+(j.val-1)=j.val+1 by omega]
+  rw [← he]
+  refine hmean.unique (h.congr_fun fun i => ?_)
+  rw [ordered_double (S:=S) (N:=N) hb j hj,← ht,← hz,← ha,show p-(j.val+1)=p-j.val-1 by omega]
 
 /-- The third and fourth factors are precisely the free periods between
 the two width-one energy insertions. The self-adjoint energy operator
@@ -271,22 +297,9 @@ theorem originalSlabScore_pair_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     let A := insertedWilsonSlabTransfer b slabScore
     T.pair p 1 (j.val-1) A =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
-        ∂wilsonMeasure N Box b):ℂ) := by
-  intro T A
-  have hp : 1<p := by omega
-  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp (some j)
-    (by intro i hi; injection hi with hi; subst i; exact hj') T.basis
-  rw [integral_double_expectation b j hj] at h
-  have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
-  have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
-  have hA : star A=A := inserted_slabScore_selfAdjoint hb
-  have hmean := T.hasSum_mean_ordered (p:=p) (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
-  have he : T.mean p (j.val+1) (A*T.op^(j.val-1)*A)=T.pair p 1 (j.val-1) A := by
-    unfold ThermalTransfer.mean ThermalTransfer.pair
-    rw [hA, show 2*1+(j.val-1)=j.val+1 by omega]
-  rw [← he]
-  refine hmean.unique (h.congr_fun fun i => ?_)
-  rw [ordered_double (S:=S) (N:=N) hb j hj,← ht,← hz,show p-(j.val+1)=p-j.val-1 by omega]
+        ∂wilsonMeasure N Box b):ℂ) :=
+  score_pair_of_native_realization hb j hj hj' (transfer N S hb.le) (insertedWilsonSlabTransfer b slabScore)
+    (op_eq N S hb.le) (Z_eq N S hb.le p) rfl (inserted_slabScore_selfAdjoint hb)
 
 end
 
