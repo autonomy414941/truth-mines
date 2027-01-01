@@ -49,12 +49,13 @@ def originalSlabScore (t : ZMod p) (U : GaugeConfig N Box) : ℝ :=
   originalSlabScoreCM (L':=Box) t U
 
 theorem originalSlabScore_eq (t : ZMod p) (U : GaugeConfig N Box) :
-    originalSlabScore t U = slabScoreReal (spatialSliceAt U t)
-      (sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1))) := rfl
+    originalSlabScore t U = slabScoreReal (S:=S) (N:=N) (spatialSliceAt (L:=Box) U t)
+      (sliceGauge (S:=S) (N:=N) (temporalVertexFieldAt (L:=Box) U t)
+        (spatialSliceAt (L:=Box) U (t+(1:ZMod p)))) := rfl
 
 theorem continuous_originalSlabScore (t : ZMod p) :
     Continuous (originalSlabScore (N:=N) (S:=S) t) := by
-  letI : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
+  let : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
   exact (originalSlabScoreCM (L':=Box) (N:=N) t).continuous
 
 private theorem shift_cons {L' : Fin 4→ℕ} (τ t : ZMod (L' 0))

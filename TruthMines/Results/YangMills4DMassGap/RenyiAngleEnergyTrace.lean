@@ -62,8 +62,9 @@ local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 local notation "Cfg" => SliceSpace S N
 local notation "H" => gaugeFixed (S:=S) (N:=N)
 
-private def markedScoreWord (j : Option (Fin p)) (t : ZMod p) : C(Cfg × Cfg,ℂ) :=
-  if t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i then slabScore else 1
+private def markedScoreWord (j : Option (Fin p)) (t : ZMod p) : C(Cfg × Cfg,ℂ) := by
+  classical
+  exact if t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i then slabScore else 1
 
 private theorem markedScoreWord_gauge (j : Option (Fin p)) (t : ZMod p)
     (g : SliceGaugeGroup (S:=S) (N:=N)) (U V : Cfg) :
@@ -161,7 +162,7 @@ private theorem single_observable [∀ i,NeZero (Box i)] :
   funext U
   unfold wilsonPeriodicSlabObservable
   rw [Finset.prod_eq_single (0:ZMod p)]
-  · simp [markedScoreWord,slabScore_apply,originalSlabScore]
+  · simp [markedScoreWord,slabScore_apply,originalSlabScore_eq]
   · intro t _ ht
     simp [markedScoreWord,ht]
   · simp
@@ -176,7 +177,7 @@ private theorem double_observable [∀ i,NeZero (Box i)] (j : Fin p) (hj : 0<j.v
     exact (ne_of_gt hj) ((finEquiv_zero_iff j).mp h)
   unfold wilsonPeriodicSlabObservable
   rw [← Finset.prod_subset (show ({0,q}:Finset (ZMod p))⊆Finset.univ by simp)]
-  · simp [markedScoreWord,hq,slabScore_apply,originalSlabScore,Complex.ofReal_mul,q]
+  · simp [markedScoreWord,hq,slabScore_apply,originalSlabScore_eq,Complex.ofReal_mul,q]
   · intro t _ ht
     have h0 : t≠0 := fun h => ht (by simp [h])
     have h1 : t≠q := fun h => ht (by simp [h])
