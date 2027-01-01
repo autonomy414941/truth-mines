@@ -26,9 +26,11 @@ private theorem inner_power_step (A : H →L[ℂ] H) (hA : IsSelfAdjoint A)
   have ha : A.adjoint = A := by
     rw [← ContinuousLinearMap.star_eq_adjoint]
     exact hA
-  rw [pow_succ' A (n+1), ContinuousLinearMap.mul_apply_eq_comp, ← ha,
-    ContinuousLinearMap.adjoint_inner_right, ha]
-  rw [← ContinuousLinearMap.mul_apply_eq_comp, ← pow_succ', inner_self_eq_norm_sq_to_K]
+  calc
+    _ = ⟪(A^n) x,A.adjoint ((A^(n+1)) x)⟫_ℂ := by
+      rw [ha,pow_succ' A (n+1),mul_apply_eq_comp]
+    _ = ⟪A ((A^n) x),(A^(n+1)) x⟫_ℂ := ContinuousLinearMap.adjoint_inner_right A _ _
+    _ = _ := by rw [← mul_apply_eq_comp,← pow_succ',inner_self_eq_norm_sq_to_K]
 
 /-- Jensen for the even moments of an arbitrary bounded self-adjoint operator.
 In particular, the vector need not be an eigenvector of this operator. -/
@@ -39,11 +41,11 @@ theorem diagonal_even_moment_le (A : H →L[ℂ] H) (hA : IsSelfAdjoint A)
   have hn (n : ℕ) : 0≤a n := sq_nonneg _
   have h0 : a 0=1 := by simp [a,hx]
   have h1 : |(⟪x,A x⟫_ℂ).re|^2≤a 1 := by
-    have hh := (Complex.abs_re_le_norm ⟪x,A x⟫_ℂ).trans (norm_inner_le_norm x (A x))
+    have hh := (Complex.abs_re_le_norm ⟪x,A x⟫_ℂ).trans (norm_inner_le_norm (𝕜:=ℂ) x (A x))
     rw [hx,one_mul] at hh
     simpa [a] using pow_le_pow_left₀ (abs_nonneg _) hh 2
   have hlog (n : ℕ) : (a (n+1))^2≤a n*a (n+2) := by
-    have hh := norm_inner_le_norm ((A^n) x) ((A^(n+2)) x)
+    have hh := norm_inner_le_norm (𝕜:=ℂ) ((A^n) x) ((A^(n+2)) x)
     rw [inner_power_step A hA n x, norm_pow, Complex.norm_real,
       Real.norm_of_nonneg (norm_nonneg _)] at hh
     have hsq := pow_le_pow_left₀ (sq_nonneg _) hh 2
@@ -78,8 +80,9 @@ theorem even_inner_eq (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) (x : H)
     ⟪x,(A^(2*k)) x⟫_ℂ = (‖(A^k) x‖ : ℂ)^2 := by
   have ha : star (A^k)=A^k := hA.pow k
   rw [ContinuousLinearMap.star_eq_adjoint] at ha
-  rw [two_mul,pow_add,ContinuousLinearMap.mul_apply_eq_comp,← ha,
-    ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]
+  calc
+    _ = ⟪x,(A^k).adjoint ((A^k) x)⟫_ℂ := by rw [ha,two_mul,pow_add,mul_apply_eq_comp]
+    _ = _ := by rw [ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]
 
 variable (T : ThermalTransfer H)
 
@@ -97,7 +100,7 @@ theorem slabDiagonal_center (w : ℕ) (B : H→L[ℂ]H) (c : ℝ) (i : T.Index)
     slabDiagonal T w B i-c =
       (⟪T.basis i,midpointInsertion T w B c (T.basis i)⟫_ℂ).re / T.value i^w := by
   unfold slabDiagonal midpointInsertion
-  simp only [ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,T.op_pow_basis,
+  simp only [sub_apply,smul_apply,T.op_pow_basis,
     inner_sub_right,inner_smul_right,inner_self_eq_norm_sq_to_K,T.basis.orthonormal.1 i,
     RCLike.ofReal_one,one_pow,mul_one,Complex.sub_re,Complex.mul_re,Complex.ofReal_re,
     Complex.ofReal_im,zero_mul,sub_zero]
@@ -107,7 +110,7 @@ theorem slabDiagonal_center (w : ℕ) (B : H→L[ℂ]H) (c : ℝ) (i : T.Index)
 assuming that the transfer and the centered insertion commute. Summability
 is part of the conclusion, not a totalized infinite-sum shortcut. -/
 theorem slabDiagonal_even_moment (w k : ℕ) (hw : 0<w) (hk : 0<k)
-    (B : H→L[ℂ]H) (c R : ℝ) (hR : 0≤R)
+    (B : H→L[ℂ]H) (c R : ℝ) (_hR : 0≤R)
     (hJ : IsSelfAdjoint (midpointInsertion T w B c))
     (htr : Summable fun i=>‖((midpointInsertion T w B c)^k) (T.basis i)‖^2)
     (hbound : (∑' i,‖((midpointInsertion T w B c)^k) (T.basis i)‖^2)
