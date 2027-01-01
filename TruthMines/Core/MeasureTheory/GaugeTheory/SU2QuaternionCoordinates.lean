@@ -3,7 +3,6 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 public import TruthMines.Core.Geometry.QuaternionRotation
-public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 import Mathlib.Tactic
 
 /-! # Native special-unitary two-by-two quaternion coordinates
@@ -58,10 +57,12 @@ def su2NegOne : SUN 2 :=
       simp
     · simp [Matrix.det_fin_two]⟩
 
+/-- The original SU(2) sphere-coordinate matrix map, reversing Hamilton multiplication. -/
 def quatMat (q : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(q 0 : ℂ) + Complex.I * (q 3 : ℂ), (q 2 : ℂ) + Complex.I * (q 1 : ℂ);
     -(q 2 : ℂ) + Complex.I * (q 1 : ℂ), (q 0 : ℂ) - Complex.I * (q 3 : ℂ)]
 
+/-- The real coordinates extracting the inverse of the original matrix convention. -/
 def quatOfMat (M : Matrix (Fin 2) (Fin 2) ℂ) : Fin 4 → ℝ :=
   ![(M 0 0).re, (M 0 1).im, (M 0 1).re, (M 0 0).im]
 
@@ -113,6 +114,7 @@ theorem quatMat_qmul_swap (p q : EuclideanSpace ℝ (Fin 4)) :
       Matrix.mul_apply, Fin.sum_univ_two] <;>
     apply Complex.ext <;> simp <;> ring
 
+/-- Original SU(2) sphere coordinates as a Euclidean vector. -/
 noncomputable def quatVecOfSU2 (g : SUN 2) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 (quatOfMat g.1)
 
@@ -120,9 +122,10 @@ theorem norm_quatVecOfSU2 (g : SUN 2) :
     ‖quatVecOfSU2 g‖ = 1 := by
   have hdet_g : g.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
   have hsqC : ((‖quatVecOfSU2 g‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
-    change (quatNormSq (quatOfMat g.1) : ℂ) = 1
-    rw [← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
+    have hnorm : ‖quatVecOfSU2 g‖ ^ 2 = quatNormSq (quatOfMat g.1) :=
+      (TruthMines.Core.Geometry.QuaternionRotation.norm_sq_eq_four _).trans
+        (quatNormSq_eq _).symm
+    rw [hnorm, ← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
   have hsq : ‖quatVecOfSU2 g‖ ^ 2 = 1 := by exact_mod_cast hsqC
   nlinarith [norm_nonneg (quatVecOfSU2 g)]
 

@@ -67,7 +67,7 @@ lemma rotMatOfQuat_mem_so3 {q : EuclideanSpace ℝ (Fin 4)} (hq : ‖q‖ = 1) :
     linear_combination ((q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 + q 3 ^ 2) ^ 2 +
       (q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 + q 3 ^ 2) + 1) * hsq
 
-/-- Canonical double-cover Lie group homomorphism `SU(2) →* SO(3)`. -/
+/-- Canonical rotation homomorphism of the native matrix groups `SU(2) →* SO(3)`. -/
 noncomputable def su2ToSO3 : SUN 2 →* SO3 where
   toFun u := ⟨rotMatOfQuat (qOfSU2 u), rotMatOfQuat_mem_so3 (norm_qOfSU2 u)⟩
   map_one' := by
@@ -77,6 +77,29 @@ noncomputable def su2ToSO3 : SUN 2 →* SO3 where
     apply Subtype.ext
     change rotMatOfQuat (qOfSU2 (u * w)) = rotMatOfQuat (qOfSU2 u) * rotMatOfQuat (qOfSU2 w)
     rw [qOfSU2_mul, rotMatOfQuat_mul]
+
+/-- The native SO(3) matrix is the actual SU(2) conjugation action on the
+imaginary quaternion matrices, not just a separately chosen rotation formula. -/
+theorem su2ToSO3_conjugation (u : SUN 2) (v : EuclideanSpace ℝ (Fin 3)) :
+    let w := WithLp.toLp 2 ((su2ToSO3 u).1 *ᵥ v.ofLp)
+    u.1 * qToMat (mk4 0 (v 0) (v 1) (v 2)) * (u⁻¹ : SUN 2).1 =
+      qToMat (mk4 0 (w 0) (w 1) (w 2)) := by
+  dsimp only
+  have huinv : (u⁻¹ : SUN 2).1 = qToMat (qconj (qOfSU2 u)) := by
+    calc
+      (u⁻¹ : SUN 2).1 = ((qToSU2 (qOfSU2 u) (norm_qOfSU2 u))⁻¹ : SUN 2).1 := by
+        rw [qToSU2_qOfSU2]
+      _ = qToMat (qconj (qOfSU2 u)) := by rw [qToSU2_inv]; rfl
+  have hv : WithLp.toLp 2 ((su2ToSO3 u).1 *ᵥ v.ofLp) = quatRotMap (qOfSU2 u) v :=
+    rotMatOfQuat_mulVec (norm_qOfSU2 u) v
+  have hv0 := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 0) hv
+  have hv1 := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 1) hv
+  have hv2 := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 2) hv
+  change ((su2ToSO3 u).1 *ᵥ v.ofLp) 0 = quatRotMap (qOfSU2 u) v 0 at hv0
+  change ((su2ToSO3 u).1 *ᵥ v.ofLp) 1 = quatRotMap (qOfSU2 u) v 1 at hv1
+  change ((su2ToSO3 u).1 *ᵥ v.ofLp) 2 = quatRotMap (qOfSU2 u) v 2 at hv2
+  rw [hv0, hv1, hv2, huinv, ← qToMat_qOfSU2 u, qToMat_qmul, qToMat_qmul,
+    qmul_conj_pure (norm_qOfSU2 u)]
 
 theorem continuous_rotMatOfQuat : Continuous rotMatOfQuat := by
   refine continuous_matrix fun i j => ?_
@@ -262,8 +285,9 @@ theorem sun2_simplyConnected : SimplyConnectedSpace (SUN 2) := by
 
 /-- The rotation covering has simply connected covering space. -/
 theorem su2ToSO3_universalCover :
-    IsCoveringMap su2ToSO3 ∧ SimplyConnectedSpace (SUN 2) :=
-  ⟨su2ToSO3_isCoveringMap, sun2_simplyConnected⟩
+    Function.Surjective su2ToSO3 ∧ IsCoveringMap su2ToSO3 ∧
+      SimplyConnectedSpace (SUN 2) :=
+  ⟨su2ToSO3_surjective, su2ToSO3_isCoveringMap, sun2_simplyConnected⟩
 
 /-- Each fibre consists of exactly the two distinct central translates. -/
 theorem su2ToSO3_fiber (v : SUN 2) :

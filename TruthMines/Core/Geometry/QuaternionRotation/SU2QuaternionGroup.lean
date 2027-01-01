@@ -12,7 +12,7 @@ import Mathlib.Tactic
 The existing SU(2) sphere coordinates are conjugated to the Hamilton
 multiplication convention. The resulting multiplicative parametrization
 identifies SU(2) homeomorphically with the unit sphere in real dimension four.
-See Hall, *Lie Groups, Lie Algebras, and Representations*, 2nd ed., Proposition 1.15.
+See Hall, *Lie Groups, Lie Algebras, and Representations*, 2nd ed., Chapter 1, Exercise 5 and Proposition 1.15.
 -/
 
 @[expose] public section
@@ -29,6 +29,7 @@ SU(2) coordinate convention. -/
 noncomputable def qToMat (q : EuclideanSpace ℝ (Fin 4)) : Matrix (Fin 2) (Fin 2) ℂ :=
   quatMat (qconj q).ofLp
 
+/-- The unit quaternion of a special unitary matrix in Hamilton multiplication order. -/
 noncomputable def qOfSU2 (u : SUN 2) : EuclideanSpace ℝ (Fin 4) :=
   qconj (quatVecOfSU2 u)
 
@@ -65,6 +66,7 @@ theorem qToMat_mem_sun2 {q : EuclideanSpace ℝ (Fin 4)} (hq : ‖q‖ = 1) :
   apply quatMat_mem_SUN_of_normSq_eq_one
   rw [quatNormSq_eq, ← norm_sq_eq_four (qconj q), qconj_norm, hq, one_pow]
 
+/-- A unit Hamilton quaternion interpreted as a native special unitary matrix. -/
 noncomputable def qToSU2 (q : EuclideanSpace ℝ (Fin 4)) (hq : ‖q‖ = 1) : SUN 2 :=
   ⟨qToMat q, qToMat_mem_sun2 hq⟩
 
@@ -153,6 +155,14 @@ private lemma qmul_conj_eq {p q : EuclideanSpace ℝ (Fin 4)} (hp : ‖p‖ = 1)
   · ring
   · ring
   · ring
+
+/-- Conjugation by a unit Hamilton quaternion on the imaginary three-space. -/
+theorem qmul_conj_pure {p : EuclideanSpace ℝ (Fin 4)} (hp : ‖p‖ = 1)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    qmul (qmul p (mk4 0 (v 0) (v 1) (v 2))) (qconj p) =
+      mk4 0 (quatRotMap p v 0) (quatRotMap p v 1) (quatRotMap p v 2) := by
+  have hv : mk3 (v 0) (v 1) (v 2) = v := eq_of_coords3 rfl rfl rfl
+  simpa [vOfQ, hv] using qmul_conj_eq (q := mk4 0 (v 0) (v 1) (v 2)) hp
 
 theorem sun2_conj_of_re_eq {u w : SUN 2} (hre : (u.1 0 0).re = (w.1 0 0).re) : ∃ g : SUN 2, g * u * g⁻¹ = w := by
   have hsu : (qOfSU2 u) 0 ^ 2 + ‖vOfQ (qOfSU2 u)‖ ^ 2 = 1 := by
