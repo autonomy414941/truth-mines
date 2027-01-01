@@ -44,7 +44,7 @@ theorem cornerEndpointNormalEquiv_apply (upper:Bool)(t:ℝ)(z:E₂):
   · change (horizonAffine (-t) (-cornerNormalOffset upper) false w) 0=z 1-t
     rw [h.1,hw];change -t+z 1=z 1-t;ring
   · change (horizonAffine (-t) (-cornerNormalOffset upper) false w) 1=_
-    rw [h.2,hw];change -cornerNormalOffset upper+1*(cornerNormalOffset upper+cornerNormalSign upper*z 0)=_
+    rw [h.2,hw];change -cornerNormalOffset upper+(cornerNormalOffset upper+cornerNormalSign upper*z 0)=cornerNormalSign upper*z 0
     ring
 
 theorem cornerEndpointNormalEquiv_preserving (upper:Bool)(t:ℝ):
@@ -64,7 +64,10 @@ theorem cornerEndpointNormalEquiv_orbit (upper:Bool)(t:ℝ)(z:E₂):
     cornerMatchedEdgeEquiv upper t (cornerEndpointNormalEquiv upper t z)=
       cornerNormalOrbit upper (euclideanPlane z):=by
   rw [cornerEndpointNormalEquiv_apply,cornerMatchedEdgeEquiv_apply,cornerNormalOrbit_apply,euclideanPlane_apply]
-  ext <;> change _=_ <;> ring
+  ext
+  · change t+(z 1-t)=z 1
+    ring
+  · rfl
 
 theorem cornerEndpoint_normalPotential_moment (S:Space)(left north upper:Bool)(r0 t s r pExp:ℝ):
     (∫z in ball (microscopicEuclidean (0,t+s)) r,
@@ -76,14 +79,20 @@ theorem cornerEndpoint_normalPotential_moment (S:Space)(left north upper:Bool)(r
   let d:=microscopicEuclidean (s,0)
   have hdc:A c=d:=by
     rw [show A=cornerEndpointNormalEquiv upper t from rfl,cornerEndpointNormalEquiv_apply]
-    congr 1;ext <;> dsimp [c,d] <;> ring
+    congr 1
+    ext
+    · change t+s-t=s
+      ring
+    · change cornerNormalSign upper*0=0
+      ring
   have hpre:A⁻¹' ball d r=ball c r:=by
     ext z
     change dist (A z) d<r↔dist z c<r
     rw [←hdc,cornerEndpointNormalEquiv_dist]
   have heq(z:E₂):cornerNormalPotential S left north upper r0 z=
       cornerMatchedEdgePull upper t (logCornerQ S left north r0) (A z):=by
-    unfold cornerNormalPotential cornerMatchedEdgePull
+    change logCornerQ S left north r0 (cornerNormalOrbit upper (euclideanPlane z)) =
+      logCornerQ S left north r0 (cornerMatchedEdgeEquiv upper t (cornerEndpointNormalEquiv upper t z))
     rw [cornerEndpointNormalEquiv_orbit]
   have hpres:=cornerEndpointNormalEquiv_preserving upper t
   simp_rw [heq]
@@ -91,7 +100,7 @@ theorem cornerEndpoint_normalPotential_moment (S:Space)(left north upper:Bool)(r
   conv_rhs=>rw [←hpres.map_eq,setIntegral_map_equiv]
 
 private theorem edgeNormal_absComp {f:E₂→ℝ} (m y a C:ℝ)
-    (ha:0<a)(ha1:a≤1)(hC:0≤C)
+    (_ha:0<a)(ha1:a≤1)(hC:0≤C)
     (hodd:∀x t:ℝ,f (microscopicEuclidean (-x,t))= -f (microscopicEuclidean (x,t)))
     (hpos:∀x t:ℝ,0<x→microscopicEuclidean (x,t)∈closedBall (microscopicEuclidean (0,y)) a→
       0≤f (microscopicEuclidean (x,t))/Real.exp m∧
@@ -125,7 +134,7 @@ private theorem edgeNormal_absComp {f:E₂→ℝ} (m y a C:ℝ)
         simpa only [Real.sqrt_sq (norm_nonneg _)] using congrArg Real.sqrt E
       have hwB:w∈closedBall c a:=by rw [mem_closedBall,dist_eq_norm,hw];exact hz'
       have H:=hpos (-z 0) (z 1) hx' hwB
-      have E:f w= -f z:=by rw [show w=microscopicEuclidean(-z 0,z 1) from rfl,hodd,←heq]
+      have E:f w= -f z:=by rw [show w=microscopicEuclidean (-z 0,z 1) from rfl,hodd,←heq]
       change 0≤f w/Real.exp m∧f w/Real.exp m≤C*(-z 0) at H
       rw [E,neg_div] at H
       rw [abs_of_nonpos (neg_nonneg.mp H.1)]
@@ -212,7 +221,11 @@ theorem nativeCornerMatchedEdge_normal_comparison_of_lp {Λ r0 δ B d Mmax r M p
     rw [Function.comp_apply,cornerInteriorCenterEquiv_apply,microscopicEuclidean_plane,cornerNormalOrbit_apply]
     congr 1
     congr 1
-    ext <;> dsimp [z₀,y] <;> ring
+    ext
+    · change t+(s+0)=t+s
+      ring
+    · change cornerNormalOffset upper+cornerNormalSign upper*a+0=cornerNormalOffset upper+cornerNormalSign upper*a
+      ring
   rw [hanchor] at Hval
   have hAnchorBall:microscopicEuclidean (a,y)∈closedBall c a:=by
     have E:microscopicEuclidean (a,y)-c=microscopicEuclidean (a,0):=by
@@ -220,7 +233,7 @@ theorem nativeCornerMatchedEdge_normal_comparison_of_lp {Λ r0 δ B d Mmax r M p
     rw [mem_closedBall,dist_eq_norm,E]
     simpa [abs_of_pos ha] using microscopicEuclidean_norm_le ((a,0):OrbitPlane)
   let D₀:=partialDeriv 0 f c/Real.exp m
-  have hKN(x v:ℝ)(hx:0<x)(hz:microscopicEuclidean(x,v)∈closedBall c a):
+  have hKN(x v:ℝ)(hx:0<x)(hz:microscopicEuclidean (x,v)∈closedBall c a):
       x*D₀/512≤f (microscopicEuclidean (x,v))/Real.exp m∧
       f (microscopicEuclidean (x,v))/Real.exp m≤512*x*D₀:=by
     obtain ⟨L1,L2⟩:=K1 x v hx hz
@@ -234,7 +247,7 @@ theorem nativeCornerMatchedEdge_normal_comparison_of_lp {Λ r0 δ B d Mmax r M p
   have hDmax:D₀≤512*D/a:=by
     apply (le_div_iff₀ ha).mpr
     nlinarith only [Hval.2.1,Ha1]
-  have hpos(x v:ℝ)(hx:0<x)(hz:microscopicEuclidean(x,v)∈closedBall c a):
+  have hpos(x v:ℝ)(hx:0<x)(hz:microscopicEuclidean (x,v)∈closedBall c a):
       m₀*x≤f (microscopicEuclidean (x,v))/Real.exp m∧
       f (microscopicEuclidean (x,v))/Real.exp m≤C*x:=by
     obtain ⟨Hlow,Hhigh⟩:=hKN x v hx hz
