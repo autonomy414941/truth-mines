@@ -23,6 +23,7 @@ namespace TruthMines.Results.YangMills4DMassGap.ExteriorSquare
 
 variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
 
+omit [Fintype I] in
 private theorem enum_pair (s : powersetCard I 2) :
     s.val = {enumSub s 0,enumSub s 1} := by
   ext z
@@ -62,8 +63,6 @@ private theorem pairOf_bijective : Function.Bijective (pairOf (I:=I)) := by
     change a=b at hs
     subst b
     cases x <;> cases y <;> simp [pairOf] at hab ⊢
-    all_goals exact False.elim ((by decide : (0:Fin 2)≠1)
-      ((enumSub a).injective (by grind)))
   · intro p
     let s : powersetCard I 2 := ⟨{p.val.1,p.val.2},by simp [p.prop]⟩
     have hpair := enum_pair s
@@ -86,11 +85,12 @@ private theorem pairOf_bijective : Function.Bijective (pairOf (I:=I)) := by
 private def pairMinor (A : Matrix I I R) (p : I×I) : R :=
   A p.1 p.1*A p.2 p.2 - A p.1 p.2*A p.2 p.1
 
+omit [Fintype I] [DecidableEq I] in
 private theorem pairMinor_compound (A : Matrix I I R) (p : powersetCard I 2×Bool) :
     pairMinor A (pairOf p).val = A.compound 2 p.1 p.1 := by
   rw [Matrix.compound_apply,Matrix.det_fin_two]
   rcases p with ⟨s,b⟩
-  cases b <;> simp [pairOf,pairMinor,Matrix.submatrix_apply] <;> ring
+  cases b <;> (simp [pairOf,pairMinor,Matrix.submatrix_apply]; ring)
 
 /-- Twice the trace on the genuine second compound equals the ordinary
 trace square minus the trace of the ordinary square. -/
@@ -110,7 +110,7 @@ theorem two_trace_compound (A : Matrix I I R) :
     intro p hp
     exact hz p (Finset.mem_filter.mp hp).2
   rw [hzero,add_zero]
-  rw [← Finset.sum_subtype (Finset.univ.filter (fun p:I×I=>p.1≠p.2)) (fun p=>by simp)]
+  rw [Finset.sum_subtype (Finset.univ.filter (fun p:I×I=>p.1≠p.2)) (fun p=>by simp)]
   let e : powersetCard I 2×Bool ≃ {p:I×I // p.1≠p.2} :=
     Equiv.ofBijective pairOf pairOf_bijective
   rw [← e.sum_comp (fun p=>pairMinor A p.val)]

@@ -42,7 +42,7 @@ private theorem halfCount_split (mark : α → Bool) {h : ℕ}
   have he : (x::a).length = h := by simpa using ha
   unfold halfCount
   rw [List.take_append_of_le_length he.ge, List.take_of_length_le he.le]
-  cases hx : mark x <;> simp [hx, Nat.add_comm]
+  cases hx : mark x <;> simp [hx]
 
 private theorem halfCount_cross (mark : α → Bool) {h : ℕ}
     (x y : α) (a b : List α) (ha : a.length+1=h) :
@@ -73,7 +73,7 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
       2*a.countP mark≤l.countP mark ∧
       2*b.countP mark≤l.countP mark ∧
       (2*a.countP mark<l.countP mark ∨ 2*b.countP mark<l.countP mark) := by
-  by_contra! hnone
+  by_contra hnone
   let r := l.countP mark
   let F (j : ℕ) := halfCount mark h (l.rotate j)
   have hcnt (j : ℕ) : (l.rotate j).countP mark=r :=
@@ -81,17 +81,9 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
   have hanti (j : ℕ) : F j+F (j+h)=r := by
     simpa only [F, List.rotate_rotate,hcnt] using
       halfCount_antipode mark (l.rotate j) hh (by simpa using hl)
-  have hstep (j : ℕ) : F (j+1)≤F j+1 ∧ F j≤F(j+1)+1 := by
-    obtain ⟨x,a,y,b,he,ha,hb⟩ :=
-      split_even_word (l.rotate j) hh (by simpa using hl)
-    have h₁ : F j = a.countP mark + if mark x then 1 else 0 := by
-      rw [F, he, halfCount_split mark x y a b ha]
-    have h₂ : F (j+1) = a.countP mark + if mark y then 1 else 0 := by
-      rw [F, ← List.rotate_rotate,he,halfCount_cross mark x y a b ha]
-    cases hx:mark x <;> cases hy:mark y <;> simp [hx,hy] at h₁ h₂ <;> omega
   -- A crossing from strictly below half to at least half must cut a marked
   -- right endpoint and an unmarked left endpoint.
-  have hcross (j : ℕ) (hj : 2*F j<r) (hj' : r≤2*F(j+1)) : False := by
+  have hcross (j : ℕ) (hj : 2*F j<r) (hj' : r≤2*F (j+1)) : False := by
     obtain ⟨x,a,y,b,he,ha,hb⟩ :=
       split_even_word (l.rotate j) hh (by simpa using hl)
     have h₁ : F j = a.countP mark + if mark x then 1 else 0 := by
@@ -105,7 +97,7 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
     have hy : mark y=true := by
       cases hy:mark y <;> simp [hx,hy] at h₁ h₂ ⊢ <;> omega
     simp [hx,hy] at hc h₁ h₂
-    exact hnone j x a y b he ha hb (by omega) (by omega) (Or.inl (by omega))
+    exact hnone ⟨j,x,a,y,b,he,ha,hb,by omega,by omega,Or.inl (by omega)⟩
   have hnolow (j : ℕ) : ¬2*F j<r := by
     intro hj
     have hall (k : ℕ) : 2*F (j+k)<r := by
@@ -141,6 +133,6 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
   have hy : mark y=true := by
     cases hy:mark y <;> simp [hmark,hy] at h₁ h₂ ⊢ <;> omega
   simp [hmark,hy] at h₁ h₂ hcnt'
-  exact hnone pre.length x a y b he ha hb (by omega) (by omega) (Or.inl (by omega))
+  exact hnone ⟨pre.length,x,a,y,b,he,ha,hb,by omega,by omega,Or.inl (by omega)⟩
 
 end TruthMines.Results.YangMills4DMassGap.EvenRing
