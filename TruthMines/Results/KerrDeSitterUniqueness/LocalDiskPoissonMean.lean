@@ -39,7 +39,7 @@ theorem disk_sqrt_sq_le_fourth {f : Plane→ℝ} (hf : Continuous f)
     (by simpa using h2) (memLp_const (1:ℝ))
   have H' : (∫ y in ball c R,f y^2)≤
       Real.sqrt (∫ y in ball c R,|f y|^(4:ℝ))*Real.sqrt (volume.real (ball c R)) := by
-    simp only [Real.rpow_two,← Real.sqrt_eq_rpow,one_mul,mul_one,Real.one_rpow,
+    simp only [Real.rpow_two,← Real.sqrt_eq_rpow,mul_one,
       integral_const,smul_eq_mul] at H
     have E (y : Plane) : (f y^2)^2=|f y|^(4:ℝ) := by
       rw [show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast]
@@ -78,9 +78,11 @@ theorem radialSmoothMean_signed_defect {q : Plane→ℝ} (hq : ContDiff ℝ ∞ 
   have hc₂ : Continuous (fun t=>surfaceMass*q z-sphereIntegral u t) :=
     continuous_const.sub (continuous_sphereIntegral hu.continuous)
   refine (intervalIntegral.abs_integral_le_integral_abs hR.le).trans ?_
-  have ho := intervalIntegral.integral_mono_on_of_le_Ioo hR.le
-    ((hc₁.mul hc₂).abs.intervalIntegrable _ _)
-    ((hc₁.mul (continuous_const (y:=H))).intervalIntegrable _ _)
+  have hi : IntervalIntegrable (fun t=>|t*radialMeanProfile R t*(surfaceMass*q z-sphereIntegral u t)|) volume 0 R :=
+    (hc₁.mul hc₂).abs.intervalIntegrable _ _
+  have hj : IntervalIntegrable (fun t=>t*radialMeanProfile R t*H) volume 0 R :=
+    (hc₁.mul (continuous_const (y:=H))).intervalIntegrable _ _
+  have ho := intervalIntegral.integral_mono_on_of_le_Ioo hR.le hi hj
     (fun t ht=>by
       change |t*radialMeanProfile R t*(surfaceMass*q z-sphereIntegral u t)|≤t*radialMeanProfile R t*H
       rw [abs_mul,abs_of_nonneg (mul_nonneg ht.1.le (radialMeanProfile_nonneg hR t))]
