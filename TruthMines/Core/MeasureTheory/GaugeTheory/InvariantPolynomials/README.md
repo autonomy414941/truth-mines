@@ -97,6 +97,37 @@ The formal theorem is the infinitesimal Lie-module analogue, not a
 claim about disconnected group representations or existence of the
 compact Killing form.
 
-No four-dimensional polynomial classification, engineering-degree
-restriction, renormalization or Yang–Mills mass-gap claim is part of
-this foundation.
+The geometric Utiyama construction above is dimension-independent and
+does not include an engineering-degree restriction.
+
+## Four-dimensional pure-gauge polynomial classification
+
+The classical pure-gauge operator basis underlying Symanzik improvement
+has a single dimension-four scalar and no dimension-five scalar:
+T. DeGrand and C. DeTar, *Lattice Methods for Quantum Chromodynamics*
+(World Scientific, 2006), §10.2.1, p. 200, equation (10.3)
+([text](https://www.maths.tcd.ie/~ngarron/doc/books/%5BThomas_Degrand%2C_Carleton_DeTar%5D_Lattice_Methods_f%28BookFi.org%29.pdf#page=217)).
+The book treats lattice QCD; the formal algebraic statement here is for
+any finite-dimensional simple real Lie algebra equipped with a positive
+symmetric invariant form.
+
+The theorem `compactSimple_marginal_polynomials_eq_span` in
+[HypercubicMarginalSpace](HypercubicMarginalSpace.lean) identifies
+the actual weighted-homogeneous degree-four polynomial subspace (on the
+covariant curvature and first and second derivative slots) invariant
+under both the infinitesimal adjoint action and the full signed-permutation
+coordinate action, with the span of the nonzero curvature-square
+polynomial. Its rank is one. `wb4_signed_matrices_card` checks the
+384 distinct coordinate matrices; `hypercubic_homogeneous_five_zero`
+excludes homogeneous degree-five invariants on those covariant slots.
+[ConnectionClassification](ConnectionClassification.lean) proves the
+constant-plus-curvature-square classification and full orthogonal
+invariance for actual first connection jets by directly using the
+existing Utiyama normal-form action. These statements allow no assumption
+of continuous orthogonal symmetry as an input.
+
+The distinction from the textbook's continuum effective-action discussion
+is important: the formal result classifies the listed covariant polynomial
+slots and actual first connection jets, not all higher connection jets,
+quotients by total divergences or field equations, or an effective-action
+expansion theorem. No renormalization or Yang–Mills mass-gap claim is made.
