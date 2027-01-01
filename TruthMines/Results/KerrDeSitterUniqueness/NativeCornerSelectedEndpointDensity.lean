@@ -94,7 +94,7 @@ theorem nativeCornerMatchedEdge_selected_endpoint_density {Λ r0 δ B d Mmax:ℝ
   have hy:r0<Real.pi:=by linarith [Real.pi_pos]
   have ht2:2≤t:=ht0.trans ((le_max_left _ _).trans ht)
   have hgt:4*a<t+e:=by
-    have J : -2*R≤e :=(neg_le_neg heR).trans (neg_abs_le e)
+    have J : -(2*R)≤e :=(neg_le_neg heR).trans (neg_abs_le e)
     linarith [Real.pi_lt_four,show R=Real.pi/64 from rfl]
   have hgπ:4*a≤Real.pi/4:=by dsimp [R] at haR;linarith [Real.pi_pos]
   have Hgrad:=HG S T left north upper r0 m (t+e) hr hx hy hgt hgπ
