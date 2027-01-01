@@ -132,6 +132,7 @@ theorem aliasMonomial (ψ : CellChar K) (z : FourierLink)
 def modeField (ψ : CellChar K) (v : FourierCell) : FineLink K→ℂ :=
   fun e=>ψ e.1*v e.2.1 e.2.2
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem modeField_physicalEdge (ψ : CellChar K) (z : FourierLink)
     (hz : ∀ i,‖z i‖=1) (hs : ∀ i,z i^2=ψ (coarseAxis K i))
     (u : FourierCell) (c : Site4D K) (p : Occurrence) :
@@ -151,6 +152,7 @@ def waveValue (z v : FourierLink) (p : Occurrence) : ℂ :=
 def waveSignedWord (z v : FourierLink) (l : List Occurrence) : ℂ :=
   (l.map fun p=>if p.2.2 then waveValue z v p else -waveValue z v p).sum
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem mode_signedWord (ψ : CellChar K) (z : FourierLink)
     (hz : ∀ i,‖z i‖=1) (hs : ∀ i,z i^2=ψ (coarseAxis K i))
     (u : FourierCell) (c : Site4D K) (w : List Occurrence) :

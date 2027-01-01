@@ -87,6 +87,7 @@ def curlAlias (z : FourierLink) (u : FourierCell) (r : Plane) : Vertex→ℂ :=
 def blockValue (f : FineLink K→ℂ) (c : Site4D K) (μ : Axis) : ℂ :=
   ∑ p : BlockPath,(pathProbability p:ℂ)*signedWord K f c (blockingWord p.1 p.2 μ)
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem mode_plaquette (ψ : CellChar K) (z : FourierLink) (hz : ∀ i,‖z i‖=1)
     (hs : ∀ i,z i^2=ψ (coarseAxis K i)) (u : FourierCell)
     (c : Site4D K) (v : Vertex) (r : Plane) :
@@ -97,6 +98,7 @@ theorem mode_plaquette (ψ : CellChar K) (z : FourierLink) (hz : ∀ i,‖z i‖
   unfold curlAlias
   ring
 
+omit [∀ (i : Fin 4), NeZero (K i)] in
 theorem mode_blockValue (ψ : CellChar K) (z : FourierLink) (hz : ∀ i,‖z i‖=1)
     (hs : ∀ i,z i^2=ψ (coarseAxis K i)) (u : FourierCell)
     (c : Site4D K) (μ : Axis) :

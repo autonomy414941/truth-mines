@@ -81,7 +81,7 @@ theorem pathLength_square_mean : (∑ p : BlockPath,pathProbability p*pathLen p^
   linarith
 
 variable (K : Fin 4→ℕ) [∀ i,NeZero (K i)]
-variable {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
+variable {J : Type*} [Fintype J]
 
 def physicalEnergy (X : FineLink K → Mat J) (e : FineLink K) : ℝ := hsLength (X e)^2
 
@@ -91,11 +91,9 @@ def cellRowEnergy (X : FineLink K → Mat J) (e : CellEdge) : ℝ :=
 def fieldEnergy (X : FineLink K → Mat J) : ℝ :=
   ∑ e : CellEdge,cellRowEnergy K X e
 
-omit [DecidableEq J] [Nonempty J] in
 theorem cellRowEnergy_nonneg (X : FineLink K → Mat J) (e : CellEdge) :
     0≤cellRowEnergy K X e := Finset.sum_nonneg fun _ _=>sq_nonneg _
 
-omit [DecidableEq J] [Nonempty J] in
 theorem fieldEnergy_nonneg (X : FineLink K → Mat J) :
     0≤fieldEnergy K X := Finset.sum_nonneg fun e _=>cellRowEnergy_nonneg K X e
 
@@ -105,7 +103,6 @@ def occurrenceEnergy (X : FineLink K → Mat J) (c : Site4D K) (l : List Occurre
 def wordCellCount (l : List Occurrence) (e : CellEdge) : ℤ :=
   (l.map fun p=>unsignedLinkHit p.1 p.2.1 e).sum
 
-omit [DecidableEq J] [Nonempty J] in
 private theorem occurrenceEnergy_cellSum (X : FineLink K → Mat J) (p : Occurrence) :
     (∑ c : Site4D K,physicalEnergy K X (physicalEdge K c p)) =
       ∑ e : CellEdge,(unsignedLinkHit p.1 p.2.1 e:ℝ)*cellRowEnergy K X e := by
@@ -120,7 +117,6 @@ private theorem occurrenceEnergy_cellSum (X : FineLink K → Mat J) (p : Occurre
     simp [unsignedLinkHit,hn]
   · simp
 
-omit [DecidableEq J] [Nonempty J] in
 theorem occurrenceEnergy_total (X : FineLink K → Mat J) (l : List Occurrence) :
     (∑ c : Site4D K,occurrenceEnergy K X c l) =
       ∑ e : CellEdge,(wordCellCount l e:ℝ)*cellRowEnergy K X e := by
