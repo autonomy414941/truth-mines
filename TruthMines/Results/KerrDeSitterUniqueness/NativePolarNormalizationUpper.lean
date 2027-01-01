@@ -32,7 +32,7 @@ theorem nativePolarNormalization_le_of_uniform (S:Space)(T:GlobalTwist S){r0 δ 
     rintro e ⟨w,hw,rfl⟩
     exact hW w hw
   unfold nativePolarNormalization
-  exact add_le_add_left (max_le hC hs) _
+  exact add_le_add_right (max_le hC hs) _
 
 theorem fixedSpin_polarNormalization_uniform {Λ J A δ:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδ':δ<Real.pi/2):

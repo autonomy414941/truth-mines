@@ -100,7 +100,6 @@ theorem logCornerMatched_hyperbolicZ_eq (S:Space)(T:GlobalTwist S)(left north:Bo
     hyperbolicZ (logCornerP S T left north r0∘euclideanPlane)
       (logCornerActualY S T left north r0∘euclideanPlane) i z:=by
   let Y:=logCornerActualY S T left north r0∘euclideanPlane
-  let p:=logCornerP S T left north r0∘euclideanPlane
   have hs:ContDiffAt ℝ ∞ Y z:=by
     change ContDiffAt ℝ ∞ ((actualTargetBackground S T).Y∘(logCornerMap S.μ left north r0∘euclideanPlane)) z
     have h:=(actual_target_relative_data S T north hz).2.2.1
@@ -115,11 +114,12 @@ theorem logCornerMatched_hyperbolicZ_eq (S:Space)(T:GlobalTwist S)(left north:Bo
     exact ((hs.differentiableAt (by simp)).hasFDerivAt.sub_const _ |>.const_mul _).fderiv
   unfold hyperbolicZ partialDeriv
   rw [hd]
-  simp only [ContinuousLinearMap.smul_apply,smul_eq_mul,Function.comp_apply,logCornerMatchedP]
+  simp only [smul_apply,smul_eq_mul,Function.comp_apply,logCornerMatchedP]
   rw [show -2*(logCornerP S T left north r0 (euclideanPlane z)-m/2)=
     -2*logCornerP S T left north r0 (euclideanPlane z)+m by ring,Real.exp_add]
   change (1/2)*(_*Real.exp m)*((Real.exp m)⁻¹*_)=(1/2)*_*_
   field_simp [ne_of_gt (Real.exp_pos m)]
+  rfl
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
