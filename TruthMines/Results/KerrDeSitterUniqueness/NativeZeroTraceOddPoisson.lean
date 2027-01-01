@@ -418,13 +418,14 @@ theorem zeroLineL1Trace_half_poisson {r:ℝ}(hr:0<r){u F ψ:E₂→ℝ}
     have G:=(compact_green_open hU (fun z hz=>hu.contDiffAt (hU.mem_nhds hz)) hφ).second
     have e1(z:E₂):u z*Δ φ z=uP z*Δ φ z:=by
       by_cases hz:z∈U
-      · rw [show uP z=u z from indicator_of_mem hz]
+      · rw [show uP z=u z from indicator_of_mem hz u]
       · have h:z∉tsupport (Δ φ):=fun h=>hz (hφ.2.2 (weakSchauder_laplacian_tsupport_subset φ h))
         rw [image_eq_zero_of_notMem_tsupport h,mul_zero,mul_zero]
     have e2(z:E₂):Δ u z*φ z=FP z*φ z:=by
       by_cases hz:z∈U
-      · rw [hP z hz,show FP z=F z from indicator_of_mem hz]
-      · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hφ.2.2 h)),mul_zero,mul_zero]
+      · rw [hP z hz,show FP z=F z from indicator_of_mem hz F]
+      · have h:z∉tsupport φ:=fun h=>hz (hφ.2.2 h)
+        rw [image_eq_zero_of_notMem_tsupport h,mul_zero,mul_zero]
     rw [integral_congr_ae (Eventually.of_forall e1),integral_congr_ae (Eventually.of_forall e2)] at G
     have e3(z:E₂):uP z*Δ φ z=cornerEdgeCutoff n (z 1)*A z+E n z:=by
       rw [edgeTest_lap hψ.1 n z]
