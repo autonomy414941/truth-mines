@@ -88,12 +88,8 @@ theorem nativeCornerMatchedEdge_subcritical {Λ r0 δ B d Mmax:ℝ}
   obtain ⟨t0,ht0,N0,hN0,H0⟩:=nativeCornerMatchedEdge_disk_bounds hΛ hr hry hrδ hδ hδπ hB hd hMmax
   obtain ⟨t1,_ht1,N1,hN1,H1⟩:=nativeCorner_normalized_window_uniform hΛ hr hry hrδ hδ hδπ hB hd hMmax
   refine ⟨max t0 t1,ht0.trans (le_max_left _ _),?_⟩
-  intro S T left north upper time Htrace hpar htrace
-  let R:=Real.pi/64
-  let q:=fun n=>nativeCornerMatchedEdgeQ (S n) (T n) left north upper r0 B (time n)
+  intro S T left north upper time Htrace hpar R q σ Q htrace
   let p:=fun n=>nativeCornerMatchedEdgeP (S n) (T n) left north upper r0 (time n)
-  let σ:=fun n=>nativeCornerMatchedEdgeSigma (S n) (T n) left north upper r0 (time n)
-  let Q:=fun n=>cornerMatchedEdgePull upper (time n) (logCornerQ (S n) left north r0)
   let m:=fun n=>nativeCornerRetainedReference (S n) (T n) left north r0 (time n)
   have hR:0<R:=by dsimp [R];positivity
   have h0:=hpar.mono fun n hn=>H0 (S n) (T n) left north upper (time n)
