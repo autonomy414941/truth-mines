@@ -30,7 +30,7 @@ open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-private theorem planarGradient_sq_eq_gradSq (f:E₂→ℝ)(z:E₂):
+private theorem planarGradient_sq_eq_gradSq (f:E₂ → ℝ)(z:E₂):
     ‖planarGradient f z‖^2=gradSq f z:=by
   rw [EuclideanSpace.norm_sq_eq]
   unfold gradSq
@@ -59,9 +59,9 @@ theorem nativeCorner_interior_difference_pointwise_uniform {Λ r0 δ B d Mmax η
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)
     (hη:0<η)(hη':η<Real.pi/4):
     ∃tmin≥2,∃R>0,∃C≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
-      nativePolarNormalization S T r0 δ B d≤Mmax →
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B)  → 
+      nativePolarNormalization S T r0 δ B d≤Mmax  → 
       ∀c∈cornerPackedRect (-1/2) (1/2) η (Real.pi/2-η),
       let c':=horizonAffine t 0 false c
       closedBall c' R⊆logCornerDifferenceDomain S left north r0∧
@@ -187,9 +187,9 @@ theorem nativeCorner_interior_source_smallBall_uniform {Λ r0 δ B d Mmax η:ℝ
     (hη:0<η)(hη':η<Real.pi/4):
     ∃tmin≥2,∀ε>0,∃r>0,
       ∀(S:Space)(T:GlobalTwist S)(left north:Bool)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
-      nativePolarNormalization S T r0 δ B d≤Mmax →
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B)  → 
+      nativePolarNormalization S T r0 δ B d≤Mmax  → 
       ∀c∈cornerPackedRect (-1/2) (1/2) η (Real.pi/2-η),
       let K:=closedBall (horizonAffine t 0 false c) r
       let H:=logCornerAxisSourcePlane S T left north r0 B
