@@ -47,6 +47,7 @@ theorem gamma_eq (n:ℕ)(x:E n):
     gamma n x=‖x‖^((2:ℝ)-n)/(((2:ℝ)-n)*surfaceMass n):=by
   unfold gamma
   rw [←Real.rpow_natCast,←Real.rpow_mul (norm_nonneg _)]
+  norm_num only [Nat.cast_ofNat]
   rw [show (2:ℝ)*((2-n)/2)=2-n by ring]
   ring
 
@@ -54,6 +55,7 @@ theorem radialWeight_eq (n:ℕ)(x:E n):
     radialWeight n x=‖x‖^(-(n:ℝ))/surfaceMass n:=by
   unfold radialWeight
   rw [←Real.rpow_natCast,←Real.rpow_mul (norm_nonneg _)]
+  norm_num only [Nat.cast_ofNat]
   rw [show (2:ℝ)*(-(n:ℝ)/2)=-(n:ℝ) by ring]
   ring
 
@@ -68,7 +70,9 @@ theorem gamma_smoothAt {n:ℕ}{x:E n}(hx:x≠0):ContDiffAt ℝ ∞ (gamma n) x:=
 
 theorem gamma_fderiv {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     fderiv ℝ (gamma n) x=radialWeight n x • innerSL ℝ x:=by
-  have hN:(2:ℝ)-(n:ℝ)≠0:=by have h:(3:ℝ)≤n:=by exact_mod_cast hn;linarith
+  have hN:(2:ℝ)-(n:ℝ)≠0:=by
+    have h:(3:ℝ)≤n:=by exact_mod_cast hn
+    linarith
   have hS:surfaceMass n≠0:=(surfaceMass_pos (by omega)).ne'
   have H:=((hasStrictFDerivAt_norm_sq x).hasFDerivAt.rpow_const
     (p:=((2:ℝ)-n)/2) (Or.inl (pow_ne_zero _ (norm_ne_zero_iff.mpr hx)))).const_mul
@@ -76,12 +80,12 @@ theorem gamma_fderiv {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
   change fderiv ℝ (fun y:E n=>(((2:ℝ)-n)*surfaceMass n)⁻¹*(‖y‖^2)^(((2:ℝ)-n)/2)) x=_
   rw [H.fderiv]
   ext y
-  simp only [ContinuousLinearMap.smul_apply,smul_eq_mul,radialWeight,
+  simp only [smul_apply,smul_eq_mul,radialWeight,
     show ((2:ℝ)-n)/2-1=-(n:ℝ)/2 by ring]
   field_simp
   <;> ring
 
-theorem radialWeight_fderiv {n:ℕ}(hn:0<n){x:E n}(hx:x≠0):
+theorem radialWeight_fderiv {n:ℕ}(_hn:0<n){x:E n}(hx:x≠0):
     fderiv ℝ (radialWeight n) x=(-(n:ℝ)*radialWeight n x/‖x‖^2) • innerSL ℝ x:=by
   have hsq:‖x‖^2≠0:=pow_ne_zero _ (norm_ne_zero_iff.mpr hx)
   have H:=((hasStrictFDerivAt_norm_sq x).hasFDerivAt.rpow_const
@@ -89,7 +93,7 @@ theorem radialWeight_fderiv {n:ℕ}(hn:0<n){x:E n}(hx:x≠0):
   change fderiv ℝ (fun y:E n=>(surfaceMass n)⁻¹*(‖y‖^2)^(-(n:ℝ)/2)) x=_
   rw [H.fderiv]
   ext y
-  simp only [ContinuousLinearMap.smul_apply,smul_eq_mul,radialWeight,Real.rpow_sub_one hsq]
+  simp only [smul_apply,smul_eq_mul,radialWeight,Real.rpow_sub_one hsq]
   ring
 
 theorem gamma_fderiv_norm {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
@@ -104,7 +108,7 @@ theorem gamma_fderiv_norm {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
 /-- Actual bilinear second derivative with its radial rank-one term. -/
 theorem gamma_hessian_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(u v:E n):
     fderiv ℝ (fderiv ℝ (gamma n)) x u v=
-      radialWeight n x*(⟪u,v⟫_ℝ-(n:ℝ)/‖x‖^2*⟪x,u⟫_ℝ*⟪x,v⟫_ℝ):=by
+      radialWeight n x*((inner ℝ u v)-(n:ℝ)/‖x‖^2*(inner ℝ x u)*(inner ℝ x v)):=by
   have H:fderiv ℝ (gamma n)=ᶠ[𝓝 x](fun y=>radialWeight n y • innerSL ℝ y):=by
     filter_upwards [isOpen_compl_singleton.mem_nhds (show x∈({0}:Set (E n))ᶜ from hx)] with y hy
     exact gamma_fderiv hn hy
@@ -118,7 +122,7 @@ theorem gamma_hessian_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(u v:E n):
     rw [←radialWeight_fderiv (by omega : 0<n) hx]
     exact hd.hasFDerivAt
   rw [H.fderiv_eq,(hw.smul (innerSL ℝ (E:=E n)).hasFDerivAt).fderiv]
-  simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.add_apply,smul_apply,
     ContinuousLinearMap.smulRight_apply,smul_eq_mul,innerSL_apply_apply]
   ring
 
@@ -133,10 +137,10 @@ theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     rw [gamma_hessian_apply hn hx,abs_mul,abs_of_nonneg hw]
     have hs:0≤(n:ℝ)/‖x‖^2:=by positivity
     calc
-      _≤radialWeight n x*(|⟪u,v⟫_ℝ|+(n:ℝ)/‖x‖^2*|⟪x,u⟫_ℝ|*|⟪x,v⟫_ℝ|):=by
+      _≤radialWeight n x*(|(inner ℝ u v)|+(n:ℝ)/‖x‖^2*|(inner ℝ x u)|*|(inner ℝ x v)|):=by
         apply mul_le_mul_of_nonneg_left _ hw
         simpa only [abs_mul,abs_of_nonneg hs] using
-          (abs_sub ⟪u,v⟫_ℝ ((n:ℝ)/‖x‖^2*⟪x,u⟫_ℝ*⟪x,v⟫_ℝ))
+          (abs_sub (inner ℝ u v) ((n:ℝ)/‖x‖^2*(inner ℝ x u)*(inner ℝ x v)))
       _≤radialWeight n x*(‖u‖*‖v‖+(n:ℝ)/‖x‖^2*(‖x‖*‖u‖)*(‖x‖*‖v‖)):=by
         gcongr
         · exact abs_real_inner_le_norm _ _
@@ -169,26 +173,23 @@ theorem gamma_laplacian_zero {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
 
 theorem gamma_locallyIntegrable {n:ℕ}(hn:3≤n):
     LocallyIntegrable (gamma n) (volume:Measure (E n)):=by
-  apply locallyIntegrable_of_norm_le_rpow (C:=|(((2:ℝ)-n)*surfaceMass n)⁻¹|) (α:=(n:ℝ)-2)
-  · simpa using (show 1≤n by omega)
-  · simp
-  · filter_upwards with x
-    rw [gamma_eq,Real.norm_eq_abs,abs_div,abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
-      abs_inv,show -((n:ℝ)-2)=2-n by ring,div_eq_mul_inv]
-    ring_nf
-    rfl
-  · exact (show Measurable (gamma n) by unfold gamma;fun_prop).aestronglyMeasurable
+  have hdim:1≤Module.finrank ℝ (E n):=by simpa using (show 1≤n by omega)
+  have hmeas:Measurable (gamma n):=by unfold gamma;fun_prop
+  refine locallyIntegrable_of_norm_le_rpow (C:=|(((2:ℝ)-n)*surfaceMass n)⁻¹|) (α:=(n:ℝ)-2)
+    hdim (by simp) ?_ hmeas.aestronglyMeasurable
+  filter_upwards with x
+  rw [gamma_eq,Real.norm_eq_abs,abs_div,abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
+    abs_inv,show -((n:ℝ)-2)=2-n by ring,div_eq_mul_inv,mul_comm]
 
 theorem gamma_fderiv_locallyIntegrable {n:ℕ}(hn:3≤n):
     LocallyIntegrable (fderiv ℝ (gamma n)) (volume:Measure (E n)):=by
   have : Nonempty (Fin n):=⟨⟨0,by omega⟩⟩
   have : Nontrivial (E n):=inferInstance
-  apply locallyIntegrable_of_norm_le_rpow (C:=(surfaceMass n)⁻¹) (α:=(n:ℝ)-1)
-  · simpa using (show 1≤n by omega)
-  · simp
-  · filter_upwards [(volume:Measure (E n)).ae_ne 0] with x hx
-    rw [gamma_fderiv_norm hn hx,show -((n:ℝ)-1)=1-n by ring,div_eq_mul_inv,mul_comm]
-  · exact measurable_fderiv.aestronglyMeasurable
+  have hdim:1≤Module.finrank ℝ (E n):=by simpa using (show 1≤n by omega)
+  refine locallyIntegrable_of_norm_le_rpow (C:=(surfaceMass n)⁻¹) (α:=(n:ℝ)-1) hdim (by simp) ?_
+    (measurable_fderiv ℝ (gamma n)).aestronglyMeasurable
+  filter_upwards [(volume:Measure (E n)).ae_ne 0] with x hx
+  rw [gamma_fderiv_norm hn hx,show -((n:ℝ)-1)=1-n by ring,div_eq_mul_inv,mul_comm]
 
 end TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
 end
