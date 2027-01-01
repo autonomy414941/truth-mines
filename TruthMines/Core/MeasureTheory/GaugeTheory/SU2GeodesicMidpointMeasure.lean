@@ -7,6 +7,7 @@ public import TruthMines.Core.Geometry.QuaternionRotation
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BalancedTubeBlockSpin
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2QuaternionCoordinates
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonChessboard
 
 /-!
@@ -67,52 +68,6 @@ open scoped BigOperators Matrix Topology ENNReal
 
 /-! ## Section 1: Quaternion `ℝ⁴` Realization of `SU(2)` and Unit-3-Ball Haar Pushforward -/
 
-private def quatMat (q : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![(q 0 : ℂ) + Complex.I * (q 3 : ℂ), (q 2 : ℂ) + Complex.I * (q 1 : ℂ);
-    -(q 2 : ℂ) + Complex.I * (q 1 : ℂ), (q 0 : ℂ) - Complex.I * (q 3 : ℂ)]
-
-private def quatOfMat (M : Matrix (Fin 2) (Fin 2) ℂ) : Fin 4 → ℝ :=
-  ![(M 0 0).re, (M 0 1).im, (M 0 1).re, (M 0 0).im]
-
-private def quatNormSq (q : Fin 4 → ℝ) : ℝ :=
-  ∑ i : Fin 4, (q i) ^ 2
-
-private theorem quatNormSq_eq (q : Fin 4 → ℝ) :
-    quatNormSq q = (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 + (q 3) ^ 2 := by
-  simp only [quatNormSq, Fin.sum_univ_four]
-
-private theorem quatMat_mul_conjTranspose (q : Fin 4 → ℝ) :
-    quatMat q * (quatMat q)ᴴ = (quatNormSq q : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  rw [quatNormSq_eq]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [quatMat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-    apply Complex.ext <;> simp [sq] <;> ring
-
-private theorem det_quatMat (q : Fin 4 → ℝ) :
-    (quatMat q).det = (quatNormSq q : ℂ) := by
-  rw [quatNormSq_eq, Matrix.det_fin_two]
-  simp only [quatMat, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  apply Complex.ext <;> simp [sq] <;> ring
-
-private theorem quatMat_quatOfMat_su2 (g : SUN 2) :
-    quatMat (quatOfMat g.1) = g.1 := by
-  rcases su2_entries_conj g with ⟨h11, h10⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [quatMat, quatOfMat, h11, h10] <;>
-    apply Complex.ext <;> simp
-
-private theorem quatMat_mem_SUN_of_normSq_eq_one {q : Fin 4 → ℝ} (hq : quatNormSq q = 1) :
-    quatMat q ∈ SUN 2 := by
-  rw [Matrix.mem_specialUnitaryGroup_iff]
-  refine ⟨?_, ?_⟩
-  · rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose,
-      quatMat_mul_conjTranspose, hq]
-    simp
-  · rw [det_quatMat, hq]
-    simp
-
 /-- Upper-hemisphere quaternion parametrization of `SU(2)` on the open Euclidean unit 3-ball
 `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`:
 maps `u` with `‖u‖ < 1` to `√(1 - ‖u‖²) I₂ + i (u₀ σ₁ + u₁ σ₂ + u₂ σ₃) ∈ SUN 2`, and returns
@@ -139,19 +94,6 @@ private theorem su2OfUnitBall_val_of_lt
     (su2OfUnitBall u).1 =
       quatMat ![Real.sqrt (1 - ‖u‖ ^ 2), u.ofLp 0, u.ofLp 1, u.ofLp 2] := by
   simp [su2OfUnitBall, h, quatMat]
-
-private theorem continuous_quatMat : Continuous quatMat := by
-  refine continuous_pi fun i => continuous_pi fun j => ?_
-  fin_cases i <;> fin_cases j <;>
-    dsimp only [quatMat, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  · exact (Complex.continuous_ofReal.comp (continuous_apply 0)).add
-      (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_apply 3)))
-  · exact (Complex.continuous_ofReal.comp (continuous_apply 2)).add
-      (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_apply 1)))
-  · exact (Complex.continuous_ofReal.comp (continuous_apply 2)).neg.add
-      (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_apply 1)))
-  · exact (Complex.continuous_ofReal.comp (continuous_apply 0)).sub
-      (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_apply 3)))
 
 /-- Measurability of the native quaternion unit-ball parametrization. -/
 theorem measurable_su2OfUnitBall : Measurable su2OfUnitBall := by
@@ -256,28 +198,6 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
     ring
 
 /-! ### Step 1A: `4`-Ball Orthogonal Equivariance and `sunHaar 2` Characterization -/
-
-private theorem quatMat_qmul_swap (p q : EuclideanSpace ℝ (Fin 4)) :
-    quatMat (TruthMines.Core.Geometry.QuaternionRotation.qmul q p).ofLp =
-      quatMat p.ofLp * quatMat q.ofLp := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [quatMat, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4,
-      Matrix.mul_apply, Fin.sum_univ_two] <;>
-    apply Complex.ext <;> simp <;> ring
-
-private noncomputable def quatVecOfSU2 (g : SUN 2) : EuclideanSpace ℝ (Fin 4) :=
-  WithLp.toLp 2 (quatOfMat g.1)
-
-private theorem norm_quatVecOfSU2 (g : SUN 2) :
-    ‖quatVecOfSU2 g‖ = 1 := by
-  have hdet_g : g.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
-  have hsqC : ((‖quatVecOfSU2 g‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
-    change (quatNormSq (quatOfMat g.1) : ℂ) = 1
-    rw [← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
-  have hsq : ‖quatVecOfSU2 g‖ ^ 2 = 1 := by exact_mod_cast hsqC
-  nlinarith [norm_nonneg (quatVecOfSU2 g)]
 
 private noncomputable def su2LeftIsometry (g : SUN 2) :
     EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4) :=
@@ -409,32 +329,6 @@ private theorem sunHaar_two_eq_map_ball4 :
     _ = (Measure.haarScalarFactor μ4 (sunHaar 2) : ℝ≥0∞) • sunHaar 2 := by rw [hC1]
     _ = μ4 := hsmul.symm
 
-
-/-- Quaternion coordinates on the actual unit three-sphere, in the
-matrix convention used by the radial SU(2) construction. -/
-noncomputable def su2SphereCoordinate (g : SUN 2) :
-    Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 :=
-  ⟨WithLp.toLp 2 ![(g.1 0 0).re, (g.1 0 1).im, (g.1 0 1).re, (g.1 0 0).im], by
-    rw [Metric.mem_sphere, dist_zero_right]
-    exact norm_quatVecOfSU2 g⟩
-
-theorem su2SphereCoordinate_apply (g : SUN 2) (i : Fin 4) :
-    (su2SphereCoordinate g).1 i =
-      (![(g.1 0 0).re, (g.1 0 1).im, (g.1 0 1).re, (g.1 0 0).im] : Fin 4 → ℝ) i := rfl
-
-theorem continuous_su2SphereCoordinate : Continuous su2SphereCoordinate := by
-  apply continuous_induced_rng.mpr
-  change Continuous (fun g : SUN 2 => quatVecOfSU2 g)
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
-  have h00 : Continuous (fun g : SUN 2 => g.1 0 0) :=
-    (continuous_apply (0 : Fin 2)).comp ((continuous_apply (0 : Fin 2)).comp continuous_subtype_val)
-  have h01 : Continuous (fun g : SUN 2 => g.1 0 1) :=
-    (continuous_apply (1 : Fin 2)).comp ((continuous_apply (0 : Fin 2)).comp continuous_subtype_val)
-  fin_cases i
-  · exact Complex.continuous_re.comp h00
-  · exact Complex.continuous_im.comp h01
-  · exact Complex.continuous_re.comp h01
-  · exact Complex.continuous_im.comp h00
 
 private noncomputable def su2FromSphere
     (q : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) : SUN 2 :=

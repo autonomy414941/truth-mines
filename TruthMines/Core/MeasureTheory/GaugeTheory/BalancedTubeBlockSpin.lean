@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TreeGaugeFixing
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2QuaternionCoordinates
 
 /-!
 # Indexed Balanced-Tube Haar Equivalences, `SU(2)` Geodesic Square Roots, and Periodic 1-Axis Coarsening
@@ -161,32 +162,6 @@ theorem measurePreserving_indexedBalancedTubeEquiv {N : ℕ}
 
 /-! ## Section 2: Algebraic `SU(2)` Matrix Square Root -/
 
-/-- Entrywise quaternion conjugation relations for `A ∈ SU(2)`:
-`A₁₁ = star A₀₀` and `A₁₀ = -star A₀₁`. -/
-theorem su2_entries_conj (A : SUN 2) :
-    A.1 1 1 = star (A.1 0 0) ∧ A.1 1 0 = -star (A.1 0 1) := by
-  rcases Matrix.mem_specialUnitaryGroup_iff.mp A.2 with ⟨hU, hdet⟩
-  have hstar_mul : A.1ᴴ * A.1 = 1 := (Matrix.mem_unitaryGroup_iff'.mp hU)
-  rw [Matrix.det_fin_two] at hdet
-  let B : Matrix (Fin 2) (Fin 2) ℂ := !![A.1 1 1, -A.1 0 1; -A.1 1 0, A.1 0 0]
-  have hAB : A.1 * B = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [B, Matrix.mul_apply, Fin.sum_univ_two]
-    · exact hdet
-    · ring
-    · ring
-    · linear_combination hdet
-  have hEq : B = A.1ᴴ := calc
-    B = (A.1ᴴ * A.1) * B := by rw [hstar_mul, Matrix.one_mul]
-    _ = A.1ᴴ * (A.1 * B) := Matrix.mul_assoc _ _ _
-    _ = A.1ᴴ := by rw [hAB, Matrix.mul_one]
-  have h00 := congrFun (congrFun hEq 0) 0
-  have h10 := congrFun (congrFun hEq 1) 0
-  simp only [B, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.conjTranspose_apply] at h00 h10
-  exact ⟨h00, by linear_combination -h10⟩
-
 /-- The fundamental trace of a special unitary two-by-two matrix is real. -/
 theorem su2_trace_eq_ofReal_re (A : SUN 2) :
     A.1.trace = (A.1.trace.re : ℂ) := by
@@ -215,15 +190,6 @@ private theorem su2_two_add_re_trace_nonneg (A : SUN 2) :
     simpa using abs_re_trace_le_dim_of_mem_unitaryGroup
       ((Matrix.mem_specialUnitaryGroup_iff.mp A.2).1)
   linarith [(abs_le.mp habs).1]
-
-/-- Antipodal center element `-I₂ ∈ SUN 2` (`(-I₂)(-I₂)ᴴ = I₂`, `det(-I₂) = (-1)² = 1`). -/
-def su2NegOne : SUN 2 :=
-  ⟨-(1 : Matrix (Fin 2) (Fin 2) ℂ), by
-    rw [Matrix.mem_specialUnitaryGroup_iff]
-    refine ⟨?_, ?_⟩
-    · rw [Matrix.mem_unitaryGroup_iff]
-      simp
-    · simp [Matrix.det_fin_two]⟩
 
 private theorem su2_two_add_re_trace_le_zero_iff (A : SUN 2) :
     2 + A.1.trace.re ≤ 0 ↔ A = su2NegOne := by
