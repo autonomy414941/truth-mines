@@ -60,9 +60,9 @@ genuine logarithmic Green potential and no sign condition. -/
 theorem radialSmoothMean_signed_defect {q : Plane→ℝ} (hq : ContDiff ℝ ∞ q)
     {R : ℝ} (hR : 0<R) (z : Plane) :
     |q z-radialSmoothMean R q z|≤
-      (∫ y in ball z R, |Laplacian.laplacian q y|*diskLog R (y-z))/surfaceMass := by
+      (∫ y in ball z R, |Laplacian.laplacian q y| *diskLog R (y-z))/surfaceMass := by
   let u (y : Plane) := q (y+z)
-  let H := ∫ y in ball (0:Plane) R, |Laplacian.laplacian u y|*diskLog R y
+  let H := ∫ y in ball (0:Plane) R, |Laplacian.laplacian u y| *diskLog R y
   have hu : ContDiff ℝ ∞ u := hq.comp (contDiff_id.add contDiff_const)
   have hu0 : u 0=q z := by simp [u]
   have hpt (t : ℝ) (ht : t∈Ioo 0 R) :
@@ -89,13 +89,13 @@ theorem radialSmoothMean_signed_defect {q : Plane→ℝ} (hq : ContDiff ℝ ∞ 
   have hnorm : (∫ t in 0..R,t*radialMeanProfile R t)=1/surfaceMass :=
     (eq_div_iff surfaceMass_pos.ne').2 (radialMeanProfile_normalization hR)
   rw [hnorm]
-  have e : H=∫ y in ball z R,|Laplacian.laplacian q y|*diskLog R (y-z) := by
+  have e : H=∫ y in ball z R,|Laplacian.laplacian q y| *diskLog R (y-z) := by
     unfold H
     simp_rw [show Laplacian.laplacian u=fun y=>Laplacian.laplacian q (y+z)
       from funext (laplacian_translate q z)]
-    rw [show (fun y=>|Laplacian.laplacian q (y+z)|*diskLog R y)=
-      (fun y=>|Laplacian.laplacian q (y+z)|*diskLog R (y+z-z)) from funext fun y=>by simp,
-      integral_ball_translate (fun y=>|Laplacian.laplacian q y|*diskLog R (y-z))]
+    rw [show (fun y=>|Laplacian.laplacian q (y+z)| *diskLog R y)=
+      (fun y=>|Laplacian.laplacian q (y+z)| *diskLog R (y+z-z)) from funext fun y=>by simp,
+      integral_ball_translate (fun y=>|Laplacian.laplacian q y| *diskLog R (y-z))]
   rw [e]
   ring
 
