@@ -229,7 +229,8 @@ private theorem metric_partial {z:Plane}(hz:0<z 0)(i j k:Fin 2):
       funext p;simp [targetMetric]
     rw [H,partialDeriv_sq (target_inv_diff (target_coord_diff 0 z) hz.ne'),
       target_partial_inv (target_coord_diff 0 z) hz.ne',partialDeriv_coord]
-    by_cases hi:i=0 <;> simp [δ,hi] <;> ring
+    by_cases hi:i=0 <;> simp [δ,hi]
+    ring
   · have H:(fun p=>targetMetric p j k)=(fun _ :Plane=>0):=by
       funext p;simp [targetMetric,e]
     rw [H,partialDeriv_const]

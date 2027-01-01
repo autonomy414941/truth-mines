@@ -68,8 +68,10 @@ private theorem weight_second (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
   have E:D j (targetWeight c)=ᶠ[𝓝 z] fun x=> -(1/2:ℝ)*(targetWeight c x*D j (targetBusemann c) x):=
     (show ∀ᶠ x in 𝓝 z,x∈targetPositive from targetPositive_open.mem_nhds hz).mono
       (fun x hx=>targetWeight_partial c hx j)
+  have hp:DifferentiableAt ℝ (fun x=>targetWeight c x*D j (targetBusemann c) x) z:=
+    (targetWeight_diff c hz).mul (targetBusemann_partial_diff c hz j)
   rw [target_partial_eq_of_germ E,
-    partialDeriv_smul ((targetWeight_diff c hz).mul (targetBusemann_partial_diff c hz j)),
+    partialDeriv_smul hp,
     partialDeriv_mul (targetWeight_diff c hz) (targetBusemann_partial_diff c hz j),targetWeight_partial c hz]
   ring
 
