@@ -62,7 +62,7 @@ theorem logCorner_logDensity_gradient_sq (S:Space)(T:GlobalTwist S)(left north:B
   change conformalDot 1 f f z=(logCornerRadius r0 z)^2*
     ∑i:Fin 2,(d S.μ i (nativeAxisLogLapse S) (m z)+d S.μ i A.p (m z))^2
   rw [hD,conformalDot_sub_const 1 _ hgm,logCornerPull_dot _ _ _ _ hg hg]
-  rw [dot_eq_dsum]
+  rw [targetGradientDot_conformal,dot_eq_dsum]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
@@ -167,7 +167,7 @@ theorem logCorner_overlap_densities_compare (S:Space)(T:GlobalTwist S)(left nort
     calc G=r2*(Q+PP+TT):=hG
          _≤r2*(2*(2*Q+AA+TT+BB)+2*DD):=mul_le_mul_of_nonneg_left hGE hr2
          _=2*E+2*D:=by rw [hD]; dsimp [E]; ring
-         _≤2*(10/η*H)+2*D:=add_le_add_right (mul_le_mul_of_nonneg_left hEbound (by norm_num : 0≤(2:ℝ))) (2*D)
+         _≤2*(10/η*H)+2*D:=add_le_add (mul_le_mul_of_nonneg_left hEbound (by norm_num : 0≤(2:ℝ))) le_rfl
          _≤_:=by
            have H1:0≤(20/η)*D:=mul_nonneg (div_nonneg (by norm_num) hη.le) hDpos
            have H2:0≤2*H:=by positivity
