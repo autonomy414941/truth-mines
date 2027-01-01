@@ -210,7 +210,8 @@ theorem compactness_integral_identity :
   have co : ContDiff ℝ ∞ (fun p:OrbitPlane=>Real.cos p.2) := cosineCoord_smooth 1
   have Xs : ContDiff ℝ ∞ X := (contDiff_const.mul si).mul (orbD_smooth gs 0)
   have Ys : ContDiff ℝ ∞ Y := (si.mul (orbD_smooth gs 1)).add (co.mul (vs.sub ws))
-  obtain ⟨_,H,yzero⟩ := compactness_divFlux_on_rect S T
+  obtain ⟨_,H,yz⟩ := compactness_divFlux_on_rect S T
+  have yzero (x:ℝ) (hx:x∈Icc 0 Real.pi) : Y (x,0)=0∧Y (x,Real.pi)=0 := yz x hx
   have xzero (p : OrbitPlane) (hp : Real.sin p.1=0) : X p=0 := by
     unfold X
     rw [show orbD 0 g p=orbD 0 v p+orbD 0 w p from orbD_add vs ws p 0,

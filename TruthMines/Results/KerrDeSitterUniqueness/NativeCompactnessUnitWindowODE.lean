@@ -66,8 +66,8 @@ private theorem quadratic_upper_support {f d dd : ℝ→ℝ} {C : ℝ}
       ring
     exact ((hf t).sub h1).sub h2
   have hD (t : ℝ) : HasDerivAt D (dd t-C) t := by
-    have h1 : HasDerivAt (fun z:ℝ=>C*(z-x)) C t := by simpa using
-      ((hasDerivAt_id t).sub_const x).const_mul C
+    have h1 : HasDerivAt (fun z:ℝ=>C*(z-x)) C t := by
+      simpa using (((hasDerivAt_id t).sub_const x).const_mul C)
     exact ((hd t).sub_const (d x)).sub h1
   have ha := antitone_of_hasDerivAt_nonpos hD (fun t=>sub_nonpos.mpr (hC t))
   have hx : D x=0 := by simp [D]
@@ -216,9 +216,12 @@ theorem periodic_coercive_interval_energy {C c : ℝ} (hC : 0<C) (hc : 0<c) :
     (hdd.intervalIntegrable a b)
     ((continuous_const.sub (continuous_const.mul hE)).intervalIntegrable a b) hbound
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _=>hder x) (hdd.intervalIntegrable a b)
-  rw [hFTC,intervalIntegral.integral_sub (continuous_const.intervalIntegrable a b)
-    ((continuous_const.mul hE).intervalIntegrable a b),intervalIntegral.integral_const,
-    intervalIntegral.integral_const_mul] at hi
+  have hi₁ : IntervalIntegrable (fun _ : ℝ=>C) volume a b := continuous_const.intervalIntegrable _ _
+  have hi₂ : IntervalIntegrable (fun x : ℝ=>c*E x) volume a b :=
+    (continuous_const.mul hE).intervalIntegrable _ _
+  rw [hFTC] at hi
+  change d b-d a≤∫ x in a..b,C-c*E x at hi
+  rw [intervalIntegral.integral_sub hi₁ hi₂,intervalIntegral.integral_const,intervalIntegral.integral_const_mul] at hi
   have H1 : c*(∫ x in a..b,E x)≤C*(b-a)+2*D := by
     simp only [smul_eq_mul] at hi
     linarith only [hi,(abs_le.mp (Hd a).2).2,(abs_le.mp (Hd b).2).1]
