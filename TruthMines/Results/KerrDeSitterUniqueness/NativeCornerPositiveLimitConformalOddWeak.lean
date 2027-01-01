@@ -16,7 +16,10 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
 open scoped Topology ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.Frequency
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
+open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
@@ -138,7 +141,7 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_odd_weak
       IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^(4:ℕ)) K∧
       (∫z in K,|cornerStaticPotential Λ Dstar σ z|^4)≤NQ:=by
     intro s K
-    simpa only [show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast] using HQ s
+    simpa only [K,cornerStaticPotential,show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast] using HQ s
   let r:=min (ρh/16) (min (ρG/4) (δG/2))
   have hr':0<r:=lt_min (by positivity) (lt_min (by positivity) (by positivity))
   have hrh:r≤ρh/16:=min_le_left _ _
@@ -156,12 +159,13 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_odd_weak
     (cornerStatic_inwardDerivative_bounds v hv1 hHolder hzero hodd₀ hodd₁ hc hC hsine s upper).1
   refine ⟨r,hr',hrπ,M,hM,W,hW,L,hL,D,hD',K,g,?_⟩
   intro upper h G u w f
-  obtain ⟨hh,hB,hN,hH,he⟩:=Hh upper
+  obtain ⟨hh,hBh,hN,hH,he⟩:=Hh upper
   obtain ⟨hG,hBG,hNG,HGc,HHG⟩:=HG upper
   obtain ⟨hGs,_,haxis,NG,hNG',HM⟩:=HGs upper
   have he':∀z∈nativeCornerStrip 0 (2*r),h z=cornerStaticRegularField v p upper
       (polarAffine 0 (cornerNormalOffset upper) upper z):=by
     intro z hz
+    change g upper z=cornerStaticRegularField v p upper (polarAffine 0 (cornerNormalOffset upper) upper z)
     rw [he z hz.1]
     unfold staticRegularTimeNormal
     congr 1
@@ -180,7 +184,7 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_odd_weak
     (by positivity:0<2*r) (by linarith:2*r≤Real.pi/2) v p σ h upper hv hp hσ hpos hQ hP hS he' (hGs.mono hsGs)
   obtain ⟨N₁,hN₁,N₄,hN₄,Hmom⟩:=staticCornerConformalDifference_unit_moments (Λ:=Λ) (Dstar:=Dstar)
     hr' (by linarith:r<2*r) (by linarith:r≤Real.pi/2) hM hL hW hNS hNQ hNG' v σ h upper
-    (fun z hz=>hB z (by linarith)) (fun z hz=>(hBG z (by linarith)).1)
+    (fun z hz=>hBh z (by linarith)) (fun z hz=>(hBG z (by linarith)).1)
     (fun s=>⟨(Hσ s).1,(Hσ s).2.1⟩) HQ' hMomG hu hPu
   have htrace:ZeroLineL1Trace r u:=staticCorner_zeroLineL1Trace_sigma_regular_minus_log_density
     hΛ hr hry hrδ hδ hδπ hB hd hMmax hDstar left north S T t ht hclass hD v p σ hv1
@@ -190,7 +194,7 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_odd_weak
     haxis h (fun z hz=>he' z ⟨hz.1,by linarith [hz.2]⟩)
   have J:=staticCornerConformalDifference_odd_weak hr' u
     (hu.mono (fun z hz=>⟨hz.1,by linarith [hz.2]⟩)) htrace Hmom
-  refine ⟨hh.mono hsH,fun z hz=>hB z (by linarith),he',fun s=>⟨hN s,(hH s).mono
+  refine ⟨hh.mono hsH,fun z hz=>hBh z (by linarith),he',fun s=>⟨hN s,(hH s).mono
     (closedBall_subset_closedBall (by linarith))⟩,hG.mono hsG,
     fun z hz=>hBG z (by linarith),fun s=>⟨haxis s,hNG s⟩,
     ⟨HGc,fun s=>(HHG s).mono (closedBall_subset_closedBall (by linarith))⟩,

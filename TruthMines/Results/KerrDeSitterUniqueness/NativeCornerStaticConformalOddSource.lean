@@ -164,7 +164,7 @@ Laplacian. The quantities on the boundary itself are harmless by
 the actual null-edge statement, not by assigning them smooth values. -/
 theorem staticCornerConformalDifference_unit_moments
     {r a Λ Dstar M L W NS NQ NG:ℝ}(hr:0<r)(hra:r<a)(hrπ:r≤Real.pi/2)
-    (hM:0≤M)(hL:0≤L)(hW:0≤W)(hNS:0≤NS)(hNQ:0≤NQ)(hNG:0≤NG)
+    (hM:0≤M)(hL:0≤L)(_hW:0≤W)(hNS:0≤NS)(hNQ:0≤NQ)(hNG:0≤NG)
     (v σ h:E₂→ℝ)(upper:Bool)
     (hBs:∀z:E₂,|z 1|≤r→|h z|≤M∧‖fderiv ℝ h z‖≤W)
     (hBG:∀z:E₂,|z 1|≤r→|staticEdgeGlobalLogDensity v upper z|≤L)
