@@ -281,7 +281,9 @@ between the mean-zero source and target, with no spectral condition. -/
 /-- The normalized isomorphism acts by the literal unshifted Laplacian. -/
 theorem zeroShiftMeanZeroEquiv_apply (hk : 0<k) (hα : 0<α) (hα₁ : α<1)
     (χ : SphereProductCutoff i j k) (u : SurfaceMeanZero hk χ (m+2) α) :
-    (zeroShiftMeanZeroEquiv hk hα hα₁ χ u).val=laplaceCLM hk hα₁.le χ 0 u.val := rfl
+    (zeroShiftMeanZeroEquiv hk hα hα₁ χ u).val=laplaceCLM hk hα₁.le χ 0 u.val := by
+  unfold zeroShiftMeanZeroEquiv equivOnMeanZero
+  rfl
 
 end SphereProductHolder
 
