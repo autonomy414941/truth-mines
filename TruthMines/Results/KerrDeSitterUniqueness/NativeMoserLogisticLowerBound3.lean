@@ -26,7 +26,7 @@ def negativeSmoothingSecond (t:ℝ):ℝ:=Real.exp (-t)/(1+Real.exp (-t))^2
 
 theorem negativeSmoothing_smooth:ContDiff ℝ ∞ negativeSmoothing:=
   (contDiff_const.add (Real.contDiff_exp.comp contDiff_id.neg)).log
-    (fun _=>by positivity)
+    (fun t=>by change 1+Real.exp (-t)≠0; positivity)
 
 theorem negativeSmoothingRate_smooth:ContDiff ℝ ∞ negativeSmoothingRate:=
   (Real.contDiff_exp.comp contDiff_id.neg).neg.div
@@ -39,16 +39,19 @@ theorem negativeSmoothing_hasDerivAt (t:ℝ):
   convert E.log h using 1
   · rfl
   · unfold negativeSmoothingRate
+    change _=_
+    simp only [Pi.neg_apply,id_eq]
     ring
 
 theorem negativeSmoothingRate_hasDerivAt (t:ℝ):
     HasDerivAt negativeSmoothingRate (negativeSmoothingSecond t) t:=by
   have E:HasDerivAt (fun z:ℝ=>Real.exp (-z)) (-Real.exp (-t)) t:=by
-    convert (hasDerivAt_id t).neg.exp using 1 <;> ring
+    simpa only [Pi.neg_apply,id_eq,mul_neg,mul_one] using (hasDerivAt_id t).neg.exp
   have h:1+Real.exp (-t)≠0:=by positivity
   convert E.neg.div (E.const_add 1) h using 1
   · rfl
   · unfold negativeSmoothingSecond
+    simp only [Pi.neg_apply]
     field_simp [h]
     ring
 
@@ -66,8 +69,8 @@ theorem negativeSmoothing_nonneg (t:ℝ):0≤negativeSmoothing t:=by
 
 theorem neg_le_negativeSmoothing (t:ℝ):-t≤negativeSmoothing t:=by
   unfold negativeSmoothing
-  rw [←Real.log_exp (-t)]
-  exact Real.log_le_log (Real.exp_pos _) (by linarith)
+  calc -t=Real.log (Real.exp (-t)):=(Real.log_exp _).symm
+    _≤_:=Real.log_le_log (Real.exp_pos _) (by linarith)
 
 theorem negativeSmoothing_le_abs_add (t:ℝ):
     negativeSmoothing t≤|t|+Real.log 2:=by
@@ -184,7 +187,9 @@ theorem weighted_superharmonic_local_lower_bound {R κ M:ℝ}
   obtain ⟨A,hA,H⟩:=weighted_positive_subsolution_local_bound hR hκ
   let B:=2*M+2*(Real.log 2)^2*volume.real (ball (0:E) (2*R))
   let C:=A*Real.sqrt B
-  refine ⟨C,mul_nonneg hA (Real.sqrt_nonneg _),?_⟩
+  have hB:0≤B:=add_nonneg (mul_nonneg (by norm_num) hM) (by positivity)
+  have hC:0≤C:=mul_nonneg hA (by rw [←Real.sqrt_zero];exact Real.sqrt_le_sqrt hB)
+  refine ⟨C,hC,?_⟩
   intro c a p ha hp hi hm hpos x hx
   have hs:ContDiffOn ℝ ∞ (negativeSmoothing∘p) (ball c (2*R)):=
     negativeSmoothing_smooth.comp_contDiffOn hp
