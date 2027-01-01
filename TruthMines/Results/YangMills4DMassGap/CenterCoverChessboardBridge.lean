@@ -23,6 +23,7 @@ variable {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure 
 def selectedEvents {I : Type*} (E : I → Set X) (s : Finset I) : Set X :=
   ⋂ i ∈ s, E i
 
+omit [IsProbabilityMeasure μ] in
 /-- Exponential bound from a one-orientation chessboard power inequality.
 The all-cube event bound can use the true Wilson numerator floor and
 partition lower bound. -/
