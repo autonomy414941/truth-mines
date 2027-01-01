@@ -63,7 +63,7 @@ theorem cornerSineMoment_tendsto_of_uniform (f:ℕ→ℝ→ℝ)(v:ℝ→ℝ)
         (mul_le_of_le_one_right hδ.le (Real.abs_sin_le_one _))
     have Hb:=intervalIntegral.norm_integral_le_of_norm_le_const
       (a:=0) (b:=ℓ) (C:=δ)
-      (f:=fun x=>f n x*Real.sin (2*x)-v x*Real.sin (2*x)) hB
+      (f:=fun x=>f n x*Real.sin (2*x)-v x*Real.sin (2*x)) (fun x hx=>hB x (uIoc_subset_uIcc hx))
     rw [Real.norm_eq_abs,sub_zero,abs_of_pos hℓ] at Hb
     exact Hb.trans_lt hδL
   exact H.const_mul _
@@ -124,7 +124,7 @@ theorem nativeCornerD0Normalized_center_moments_limit
     filter_upwards [(Metric.tendstoUniformlyOn_iff.mp hgrad) ε hε] with n hn θ hθ
     have H:=hn (x θ) (hxS hθ)
     have HD:=ContinuousLinearMap.le_opNorm (g (x θ)-fderiv ℝ (q n) (x θ)) (stdBasis 0)
-    rw [norm_stdBasis,mul_one,ContinuousLinearMap.sub_apply] at HD
+    rw [norm_stdBasis,mul_one,sub_apply] at HD
     rw [Real.dist_eq,←Real.norm_eq_abs]
     exact HD.trans_lt (by simpa only [dist_eq_norm] using H)
   have hvm:=cornerSineMoment_tendsto_of_uniform (fun n θ=>q n (x θ)) (v∘x)
@@ -135,7 +135,7 @@ theorem nativeCornerD0Normalized_center_moments_limit
     filter_upwards [ht.eventually_ge_atTop tmin,hclass] with n hn hc
     exact nativeCornerD0NormalizedDensity_center_moment _ _ _ _ _ _
       (H (S n) (T n) (t n) hn hc.1 hc.2.1 hc.2.2.1 hc.2.2.2).1
-  refine ⟨tendsto_nhds_unique hvm (tendsto_const_nhds.congr' h1.symm),?_⟩
+  refine ⟨tendsto_nhds_unique hvm (tendsto_const_nhds.congr' h1.mono fun _ h=>h.symm),?_⟩
   have hgm:=cornerSineMoment_tendsto_of_uniform (fun n θ=>fderiv ℝ (q n) (x θ) (stdBasis 0))
     (fun θ=>g (x θ) (stdBasis 0))
     (fun n=>((ContinuousLinearMap.apply ℝ ℝ (stdBasis 0)).continuous.comp
