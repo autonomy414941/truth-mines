@@ -44,12 +44,14 @@ theorem cornerMatchedEdgePull_eq (upper:Bool)(t:ℝ)(f:OrbitPlane→ℝ):
     cornerMatchedEdgePull upper t f=cornerNormalizedPull 1 t f∘horizonAffine 0 (cornerNormalOffset upper) false:=by
   funext z
   simp [cornerMatchedEdgePull,cornerMatchedEdgeEquiv,cornerNormalizedPull]
+  rfl
 
 /-- A nonnegative even density on either actual anchor rectangle has
 at most twice its one-sided integral on a small full edge disk. -/
 theorem cornerMatchedEdge_disk_moment (upper:Bool)(t:ℝ)(f:OrbitPlane→ℝ){R N:ℝ}
     (hR:0<R)(hsmall:R≤Real.pi/16)
-    (he:f∘cornerThetaReflect (cornerNormalOffset upper)=f)
+    (he:∀p∈Icc (t-1) (t+1)×ˢ Icc (cornerAnchorLower upper)
+      (cornerAnchorLower upper+cornerAnchorWidth upper), f (cornerThetaReflect (cornerNormalOffset upper) p)=f p)
     (hn:∀p,0≤f p)
     (hi:IntegrableOn (cornerNormalizedPull 1 t f) (cornerPackedRect (-1) 1 (cornerAnchorLower upper)
       (cornerAnchorLower upper+cornerAnchorWidth upper)))
@@ -64,26 +66,31 @@ theorem cornerMatchedEdge_disk_moment (upper:Bool)(t:ℝ)(f:OrbitPlane→ℝ){R 
   let J:=Icc (t-1) (t+1)×ˢ Icc (e-cornerAnchorWidth upper) (e+cornerAnchorWidth upper)
   have hpre:cornerShiftEquiv t ⁻¹' I=cornerPackedRect (-1) 1 l u:=by
     simpa only [I,sub_eq_add_neg] using cornerShift_preimage_packedRect t (-1) 1 l u
+  have eq:cornerNormalizedPull 1 t f=f∘cornerShiftEquiv t:=by
+    funext z
+    change f (cornerShiftEquiv t z)/1=f (cornerShiftEquiv t z)
+    simp
   have hiI:IntegrableOn f I:=by
     apply (cornerShift_integrableOn t f I).mp
     rw [hpre]
-    simpa [cornerNormalizedPull,l,u,Function.comp_def] using hi
+    simpa only [eq,l,u] using hi
   have hmassI:(∫z in I,f z)≤N:=by
     rw [←cornerShift_integral t f I,hpre]
-    simpa [cornerNormalizedPull,l,u] using hm
+    simpa only [eq,l,u,Function.comp_apply] using hm
   have hj:IntegrableOn f J ∧ (∫z in J,f z)=2*(∫z in I,f z):=by
     cases upper
     · have E:=cornerThetaReflect_symmetric_integral_right f
         (e:=0) (u:=Real.pi/3) (a:=t-1) (b:=t+1) (by positivity)
-        (show IntegrableOn f (Icc (t-1) (t+1)×ˢ Icc 0 (Real.pi/3)) from hiI)
-        (fun z _=>congrFun he z)
+        (show IntegrableOn f (Icc (t-1) (t+1)×ˢ Icc 0 (Real.pi/3)) by
+          simpa [I,l,u,cornerAnchorLower,cornerAnchorWidth] using hiI)
+        (fun z hz=>he z (by simpa [cornerAnchorLower,cornerAnchorWidth] using hz))
       simpa [J,I,l,u,e,cornerNormalOffset,cornerAnchorLower,cornerAnchorWidth] using E
     · have hu:u=Real.pi/2:=by simp [u,l,cornerAnchorLower,cornerAnchorWidth]
       have hi':IntegrableOn f (Icc (t-1) (t+1)×ˢ Icc (Real.pi/10) (Real.pi/2)):=by
         simpa [I,hu,l,cornerAnchorLower] using hiI
       have E:=cornerThetaReflect_symmetric_integral_left f
         (e:=Real.pi/2) (l:=Real.pi/10) (a:=t-1) (b:=t+1)
-        (by linarith [Real.pi_pos]) hi' (fun z _=>congrFun he z)
+        (by linarith [Real.pi_pos]) hi' (fun z hz=>he z (by simpa [cornerAnchorLower,cornerAnchorWidth] using hz))
       have eL:Real.pi/2-(Real.pi/2-Real.pi/10)=Real.pi/10:=by ring
       have eU:Real.pi/2+(Real.pi/2-Real.pi/10)=2*(Real.pi/2)-Real.pi/10:=by ring
       simpa [J,I,hu,l,e,cornerAnchorLower,cornerAnchorWidth,cornerNormalOffset,eL,eU] using E
