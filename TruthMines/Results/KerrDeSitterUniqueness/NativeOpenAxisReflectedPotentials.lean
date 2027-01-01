@@ -53,8 +53,11 @@ theorem polarAffine_smooth (a b : ℝ) (flip : Bool) : ContDiff ℝ ∞ (polarAf
 
 private theorem polarAffine_deriv (a b : ℝ) (flip : Bool) (z : E₂) :
     HasFDerivAt (polarAffine a b flip) (polarAffineLinear flip) z := by
-  simpa only [zero_add] using
-    (hasFDerivAt_const (microscopicEuclidean (a,b)) z).add (polarAffineLinear flip).hasFDerivAt
+  have h := (hasFDerivAt_const (microscopicEuclidean (a,b)) z).add (polarAffineLinear flip).hasFDerivAt
+  convert h using 1
+  · funext w
+    rfl
+  · rw [zero_add]
 
 private def polarSign (flip : Bool) (i : Fin 2) : ℝ := if flip ∧ i=1 then -1 else 1
 
@@ -177,7 +180,7 @@ theorem physicalTargetScalar_laplacian_at (S : Space) {f : OrbitPlane→ℝ} {z 
       physicalTargetScalar S (d S.μ i f) := by
     filter_upwards [hh] with w hw
     exact physicalTargetScalar_partial S (hw.differentiableAt (by simp)) i
-  unfold partialDeriv
+  change fderiv ℝ (partialDeriv i (physicalTargetScalar S f)) z (stdBasis i)=_
   rw [he.fderiv_eq]
   exact physicalTargetScalar_partial S ((d_smoothAt S.μ i hf).differentiableAt (by simp)) i
 
@@ -206,7 +209,7 @@ theorem nativeOpenAxisChart_coords (S : Space) (north : Bool) (a : ℝ) (z : E�
   change ((nativeOpenAxisAffine north a z) 0/S.μ,(nativeOpenAxisAffine north a z) 1)=_
   unfold nativeOpenAxisAffine
   rw [h.1,h.2]
-  cases north <;> simp <;> rfl
+  cases north <;> simp; rfl
 
 theorem nativeOpenAxisChart_smooth (S : Space) (north : Bool) (a : ℝ) :
     ContDiff ℝ ∞ (nativeOpenAxisChart S north a) :=
@@ -291,25 +294,29 @@ theorem nativeOpenAxisReflected_sigma_gradient (S : Space) (north : Bool) (a : �
   have hf : ContDiff ℝ ∞ f := S.a_smooth.comp (physicalTargetPoint_smooth S)
   change ‖fderiv ℝ (f∘nativeOpenAxisAffine north a) z‖=
     nativeOpenAxisGradient S (physicalTargetPoint S (nativeOpenAxisAffine north a z))
-  rw [polarAffine_fderiv_norm _ _ _ (hf.contDiffAt.differentiableAt (by simp)),
-    nativeOpenAxisGradient_eq_physical_fderiv]
+  rw [nativeOpenAxisGradient_eq_physical_fderiv]
+  unfold nativeOpenAxisAffine
+  exact polarAffine_fderiv_norm a _ _ (hf.contDiffAt.differentiableAt (by simp))
 
 theorem nativeOpenAxisReflected_W_laplacian (S : Space) (T : GlobalTwist S) (north : Bool)
     (a B : ℝ) {z : E₂} (hz : z∈nativeOpenAxisChartDomain S a Real.pi) :
     -Δ (nativeOpenAxisReflectedW S T north a B) z=
       nativeOpenAxisSquareDensity S T north B (nativeOpenAxisChart S north a z) := by
   let f := nativeAxisSquarePotential S T north (axisSquareEta B)
-  have hf := nativeOpenAxisChart_potential_smoothAt S T north a B hz
+  have hf : ContDiffAt ℝ ∞ f (physicalTargetPoint S (nativeOpenAxisAffine north a z)) :=
+    nativeOpenAxisChart_potential_smoothAt S T north a B hz
   have hP : ContDiffAt ℝ ∞ (physicalTargetScalar S f) (nativeOpenAxisAffine north a z) :=
-    hf.comp _ (physicalTargetPoint_smooth S).contDiffAt
+    hf.comp (nativeOpenAxisAffine north a z) (physicalTargetPoint_smooth S).contDiffAt
   change -Δ (physicalTargetScalar S f∘nativeOpenAxisAffine north a) z=_
+  unfold nativeOpenAxisAffine at hP hf ⊢
   rw [polarAffine_laplacian _ _ _ hP,physicalTargetScalar_laplacian_at S hf]
   rfl
 
 theorem nativeOpenAxisReflected_gradient_even (S : Space) (north : Bool) (a : ℝ) (z : E₂) :
     ‖fderiv ℝ (nativeOpenAxisReflectedSigma S north a) (polarAffine 0 0 true z)‖ =
       ‖fderiv ℝ (nativeOpenAxisReflectedSigma S north a) z‖ := by
-  have hf := (nativeOpenAxisReflectedSigma_smooth S north a).contDiffAt
+  have hf : ContDiffAt ℝ ∞ (nativeOpenAxisReflectedSigma S north a) (polarAffine 0 0 true z) :=
+    (nativeOpenAxisReflectedSigma_smooth S north a).contDiffAt
   rw [← polarAffine_fderiv_norm 0 0 true (z:=z)
     (hf.differentiableAt (by simp)),nativeOpenAxisReflectedSigma_even]
 
