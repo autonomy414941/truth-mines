@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerPositiveWindowC1Limit
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerD0EdgeHolder
+import all TruthMines.Results.KerrDeSitterUniqueness.LocalDiskPoissonHolder
 import Mathlib.Tactic
 
 /-! # Uniform signed edge derivative modulus of a positive-window limit
