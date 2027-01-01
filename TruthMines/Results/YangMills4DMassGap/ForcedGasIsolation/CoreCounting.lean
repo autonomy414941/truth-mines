@@ -90,11 +90,11 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
     · intro hp
       have hh := hencode_rep hF hp
       rw [he] at hh
-      exact (hencode_mem hG _ hh).1
+      exact (hencode_mem hG (hrepF hF hp).2 hh).1
     · intro hp
       have hh := hencode_rep hG hp
       rw [← he] at hh
-      exact (hencode_mem hF _ hh).1
+      exact (hencode_mem hF (hrepF hG hp).2 hh).1
   let val (f : ∀ x ∈ bad, Option P) := ∏ x ∈ bad.attach, optionWeight w (f x.1 x.2)
   have hvalnon (f : ∀ x ∈ bad, Option P) : 0 ≤ val f := by
     unfold val
@@ -125,7 +125,8 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
   have hsumopts (x : X) :
       ∑ o ∈ opts x, optionWeight w o =
         1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), w p := by
-    simp [opts,optionWeight,Finset.sum_insert,Finset.sum_map,Function.Embedding.coeFn_mk]
+    simp [opts,optionWeight,Finset.sum_insert,Finset.sum_map]
+    rfl
   have hprod : (∏ x ∈ bad, (1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), w p)) =
       ∑ f ∈ choices, val f := by
     simp_rw [← hsumopts]

@@ -88,7 +88,8 @@ theorem weighted_kp_of_siteMajorant (support : P → Finset X) (diam z : P → �
       rw [Complex.norm_real, Real.norm_of_nonneg (hz q),
         Real.norm_of_nonneg (mul_nonneg (hz q) (Real.exp_pos _).le),
         mul_assoc, ← Real.exp_add, majorantWeight]
-      gcongr
+      apply mul_le_mul_of_nonneg_left _ (hz q)
+      apply Real.exp_le_exp.mpr
       unfold kpD kpA
       nlinarith only [mul_le_mul_of_nonneg_right hε (size_nonneg support q)]
     _ ≤ ∑ x ∈ support p, ∑ q ∈ F.filter (fun q => x ∈ support q),
@@ -152,11 +153,13 @@ theorem clusterReal_abs_le_envelope (support : P → Finset X) {K z d : P → �
 def siteEnvelope (support : P → Finset X) (z d : P → ℝ) (x : X) : Cluster P → ℝ :=
   ({c : Cluster P | touches support {x} c} : Set (Cluster P)).indicator (weightedEnvelope support z d)
 
+omit [DecidableEq X] in
 theorem siteEnvelope_nonneg (support : P → Finset X) (z d : P → ℝ) (x : X) (c : Cluster P) :
     0 ≤ siteEnvelope support z d x c := by
   classical
   by_cases h : touches support {x} c <;> simp [siteEnvelope,h,weightedEnvelope_nonneg]
 
+omit [DecidableEq X] in
 /-- The true per-site weighted cluster bound, by using the exact singleton
 test polymer in the existing KP theorem. -/
 theorem siteEnvelope_bound (support : P → Finset X) (z d : P → ℝ) {a : P → ℝ}
