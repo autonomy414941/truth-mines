@@ -123,12 +123,12 @@ theorem winding_square_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
   have he : (initialWord (F*F)).op β = star (SliceObs.M F) * SliceObs.M F :=
     (initial_op (F*F)).trans hM
   change Tendsto _ atTop (𝓝 ⟪T.basis i, (initialWord (F*F)).op β (T.basis i)⟫_ℂ) at h
-  rw [he, ContinuousLinearMap.mul_apply, ContinuousLinearMap.star_eq_adjoint,
+  rw [he, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right] at h
   have hh := (Complex.continuous_re.tendsto _).comp h
   change Tendsto (fun k : ℕ => ((initialWord (F*F)).expectation β (k+2)).re) atTop
     (𝓝 (⟪F.M (T.basis i), F.M (T.basis i)⟫_ℂ).re) at hh
-  rw [inner_self_eq_norm_sq_to_K, Complex.ofReal_re] at hh
+  rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow, Complex.ofReal_re] at hh
   refine hh.congr fun k => ?_
   exact congrArg Complex.re (winding_sq_mean (S := S) (β := β) (n := k+2) d)
 
@@ -160,7 +160,7 @@ theorem winding_pair_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     exact congrArg (fun A => A*spatialPhysicalWilsonTransfer β*F.M) hM
   change Tendsto _ atTop (𝓝 (⟪T.basis i, (adjacentWord F F).op β (T.basis i)⟫_ℂ /
     (T.value i:ℂ))) at h
-  rw [he, ContinuousLinearMap.mul_apply, ContinuousLinearMap.mul_apply,
+  rw [he, mul_apply_eq_comp, mul_apply_eq_comp,
     ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] at h
   have hh := (Complex.continuous_re.tendsto _).comp h
   change Tendsto (fun k : ℕ => ((adjacentWord F F).expectation β (k+2)).re) atTop
