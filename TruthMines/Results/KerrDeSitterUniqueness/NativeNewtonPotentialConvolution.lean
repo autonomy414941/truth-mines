@@ -54,20 +54,22 @@ theorem cutGamma_convolution (hn:3≤n){ε:ℝ}(hε:0<ε){f:E n→ℝ}(hf:Integr
       (f y • fderiv ℝ (cutGamma ε) (x-y)) x:=by
     have H:=((hs.differentiable (by simp) (x-y)).hasFDerivAt.comp x
       ((hasFDerivAt_id x).sub_const y)).const_smul (f y)
-    simpa using H
+    change HasFDerivAt (fun z=>f y • cutGamma ε (z-y))
+      (f y • ((fderiv ℝ (cutGamma ε) (x-y)).comp (ContinuousLinearMap.id ℝ (E n)))) x at H
+    simpa only [ContinuousLinearMap.comp_id] using H
   refine ⟨hI,hDI,?_,?_⟩
   · intro x
-    exact hasFDerivAt_integral_of_dominated_of_fderiv_le (s:=univ) (mem_univ_nhds)
+    exact hasFDerivAt_integral_of_dominated_of_fderiv_le (s:=univ) (univ_mem)
       (Eventually.of_forall hmeas) (hI x) (hDmeas x)
       (Eventually.of_forall fun y z _=>by
         rw [norm_smul,mul_comm M]
         exact mul_le_mul_of_nonneg_left (hbd (z-y)).2 (norm_nonneg _))
       hbound (Eventually.of_forall fun y z _=>hF z y)
   · exact continuous_of_dominated hDmeas
-      (Eventually.of_forall fun y x=>by
+      (fun x=>Eventually.of_forall fun y=>by
         rw [norm_smul,mul_comm M]
         exact mul_le_mul_of_nonneg_left (hbd (x-y)).2 (norm_nonneg _))
-      hbound (Eventually.of_forall fun y=>continuous_const.smul (hd.comp (continuous_id.sub continuous_const)))
+      hbound (Eventually.of_forall fun y=>(hd.comp (continuous_id.sub continuous_const)).const_smul (f y))
 
 /-- Ordinary compact-test Fubini gives the actual distributional
 Poisson identity for Newton convolution; no smoothness of f is needed.
@@ -92,7 +94,9 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
   have hk:Integrable k:=
     (integrable_indicator_iff measurableSet_ball).mpr
       (((gamma_locallyIntegrable hn).integrableOn_isCompact (isCompact_closedBall _ 1)).mono_set ball_subset_closedBall).abs
-  have hk0(x:E n):0≤k x:=by unfold k;split_ifs <;> positivity
+  have hk0(x:E n):0≤k x:=by
+    unfold k
+    by_cases hx:x∈ball (0:E n) 1 <;> simp [hx,abs_nonneg]
   have hkbd(x:E n):|gamma n x|≤k x+A:=by
     by_cases hx:x∈ball (0:E n) 1
     · rw [show k x=|gamma n x| from indicator_of_mem hx _]
@@ -105,26 +109,33 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
       simpa only [mul_one] using mul_le_mul_of_nonneg_left H hA
   have hgm:Measurable (gamma n):=by unfold gamma;fun_prop
   have hsI(y:E n):Integrable (fun x=>k (x-y)):=by
-    have H:=hk.comp_measurePreserving ((volume:Measure (E n)).measurePreserving_add_right (-y))
-    simpa only [Function.comp_apply,sub_eq_add_neg] using H
+    have hmp:MeasurePreserving (fun x:E n=>x+(-y)) volume volume:=
+      measurePreserving_add_right (volume:Measure (E n)) (-y)
+    have H:Integrable (fun x=>k (x+(-y))):=hk.comp_measurePreserving hmp
+    simpa only [sub_eq_add_neg] using H
   have hsE(y:E n):(∫x,k (x-y))=∫x,k x:=by
-    have H:=((volume:Measure (E n)).measurePreserving_add_right (-y)).integral_comp
+    have H:=(measurePreserving_add_right (volume:Measure (E n)) (-y)).integral_comp
       (Homeomorph.addRight (-y)).measurableEmbedding k
     simpa only [Function.comp_apply,sub_eq_add_neg] using H
   let D:=max M 0*(∫x,k x)+A*(∫x,|Δ φ x|)
-  have hD0:0≤D:=by unfold D;positivity [integral_nonneg hk0,integral_nonneg (fun x=>abs_nonneg (Δ φ x))]
   have hDom(y x:E n):|gamma n (x-y)*Δ φ x|≤max M 0*k (x-y)+A*|Δ φ x|:=by
     rw [abs_mul]
     calc
       _≤(k (x-y)+A)*|Δ φ x|:=mul_le_mul_of_nonneg_right (hkbd _) (abs_nonneg _)
       _=k (x-y)*|Δ φ x|+A*|Δ φ x|:=by ring
-      _≤_:=by gcongr;exact hb x
+      _≤_:=by
+        rw [mul_comm (k (x-y))]
+        gcongr
+        exact hb x
   have hSlice(y:E n):Integrable (fun x=>gamma n (x-y)*Δ φ x):=by
     have hi:=((hsI y).const_mul (max M 0)).add (hLi.abs.const_mul A)
     exact hi.mono' (((hgm.comp (measurable_id.sub measurable_const)).mul hLc.measurable).aestronglyMeasurable)
-      (Eventually.of_forall fun x=>by simpa only [Real.norm_eq_abs] using hDom y x)
+      (Eventually.of_forall fun x=>by
+        change ‖gamma n (x-y)*Δ φ x‖≤max M 0*k (x-y)+A*|Δ φ x|
+        simpa only [Real.norm_eq_abs] using hDom y x)
   have hMass(y:E n):(∫x,|gamma n (x-y)*Δ φ x|)≤D:=by
     have H:=integral_mono (hSlice y).abs (((hsI y).const_mul (max M 0)).add (hLi.abs.const_mul A)) (hDom y)
+    change (∫x,|gamma n (x-y)*Δ φ x|)≤∫x,max M 0*k (x-y)+A*|Δ φ x| at H
     rw [integral_add ((hsI y).const_mul (max M 0)) (hLi.abs.const_mul A),integral_const_mul,hsE,integral_const_mul] at H
     exact H
   let J:=fun p:E n×E n=>f p.1*(gamma n (p.2-p.1)*Δ φ p.2)
@@ -141,7 +152,7 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
     change (∫x,‖f y*(gamma n (x-y)*Δ φ x)‖)≤D*‖f y‖
     simp only [norm_mul,Real.norm_eq_abs,integral_const_mul]
     rw [mul_comm D]
-    exact mul_le_mul_of_nonneg_left (hMass y) (abs_nonneg _)
+    exact mul_le_mul_of_nonneg_left (by simpa only [abs_mul] using hMass y) (abs_nonneg _)
   have hJx:(fun x=>∫y,J (y,x))=fun x=>euclideanConvolution f (gamma n) x*Δ φ x:=by
     funext x
     unfold euclideanConvolution
@@ -152,7 +163,7 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
     ring
   have hJy:(fun y=>∫x,J (y,x))=fun y=>f y*φ y:=by
     funext y
-    unfold J
+    change (∫x,f y*(gamma n (x-y)*Δ φ x))=f y*φ y
     rw [integral_const_mul,(gamma_distribution_identity_at hn y φ hφ hφc).2]
   refine ⟨hJx ▸ hJI.integral_prod_right,?_⟩
   rw [←hJx,←hJy,integral_integral_swap (f:=fun y x=>J (y,x)) hJI]
