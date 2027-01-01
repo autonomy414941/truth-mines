@@ -278,30 +278,29 @@ private theorem eliminate_corrected_corner_rate {μ : ℝ} (hμ : 0 < μ)
   refine ⟨β0,fun p hp=>?_⟩
   simpa [w,cornerPotential,β0] using hw p hp
 
-/-- The selected genuine three corner forcing columns are also
-eliminated in the homogeneous linearization. The returned zero rates
-are actual raw target residual rates and the actual constraint rate
-on the closed rectangle, so they feed the physical and axis bridges. -/
-theorem exists_linearizedCornerAugmentation (hrefl : F.ReflectedFamily)
+/-- Forcing data may be selected once at the common background.
+The same concrete columns can then be used for any differentiable
+family through that background. -/
+theorem linearizedCornerAugmentation_of_forcing (hrefl : F.ReflectedFamily)
     {μ₀ : ℝ} (hμ : 0 < μ₀) (Λ J t : ℝ) (hs : F.scale t = 1)
-    (hbase : ∀ q ∈ Exterior,TargetEquationsAt μ₀ ((F.rawTarget Λ J).slice t) q) :
-    ∃ E G : Fin 3 → OrbitPlane → ℝ,
-      (∀ i,ContDiff ℝ ∞ (E i) ∧ ContDiff ℝ ∞ (G i) ∧
-        IsReflectedEven2D (E i) ∧ IsReflectedEven2D (G i)) ∧
-      ∀ β : Fin 3 → ℝ,
-        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 0 (s,p)) 0 t) →
-        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 2 (s,p)) 0 t) →
-        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 1 (s,p))
-          (((F.rawTarget Λ J).slice t).ρ p*cornerPotential E β p) t) →
-        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 3 (s,p))
-          (cornerPotential G β p) t) →
-        (∀ i,β i=0) ∧
-        (∀ p ∈ Exterior,∀ k : Fin 4,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J k (s,p)) 0 t) ∧
-        ∀ p ∈ closedOrbitRect2,HasDerivAt (fun s=>F.rawConstraint hrefl μ₀ J (s,p)) 0 t := by
+    (hbase : ∀ q ∈ Exterior,TargetEquationsAt μ₀ ((F.rawTarget Λ J).slice t) q)
+    (f E G : Fin 3 → OrbitPlane → ℝ)
+    (fs : ∀ i,ContDiff ℝ ∞ (f i))
+    (fv : ∀ (i : Fin 3) (j : Fin 4),f i (cornerPoint j)=(if i.succ=j then 1 else 0))
+    (ff : ∀ (i : Fin 3) (p : OrbitPlane),p∈Exterior →
+      (F.rawTrial hrefl t).constraintForcing μ₀ (E i) (G i) p =
+        dbarConformal μ₀ (fun q=>I*(f i q:ℂ)) p)
+    (β : Fin 3 → ℝ)
+    (hR : ∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 0 (s,p)) 0 t)
+    (hY : ∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 2 (s,p)) 0 t)
+    (hE : ∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 1 (s,p))
+          (((F.rawTarget Λ J).slice t).ρ p*cornerPotential E β p) t)
+    (hG : ∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 3 (s,p))
+          (cornerPotential G β p) t) :
+    (∀ i,β i=0) ∧
+    (∀ p ∈ Exterior,∀ k : Fin 4,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J k (s,p)) 0 t) ∧
+    ∀ p ∈ closedOrbitRect2,HasDerivAt (fun s=>F.rawConstraint hrefl μ₀ J (s,p)) 0 t := by
   let T := F.rawTrial hrefl t
-  choose f E G fs Es Gs fr Er Gr fv ff using
-    fun i:Fin 3=>T.exists_actualCornerForcing hμ.ne' i.succ
-  refine ⟨E,G,fun i=>⟨Es i,Gs i,Er i,Gr i⟩,fun β hR hY hE hG=>?_⟩
   have f0(i:Fin 3):f i (cornerPoint 0)=0:=by rw [fv i 0];simp
   have fk(i j:Fin 3):f i (cornerPoint j.succ)=(if i=j then 1 else 0):=by rw [fv i j.succ];simp
   have hc : ∀ p ∈ Exterior,dbarConformal μ₀ (F.constraintRate hrefl μ₀ J t) p =
@@ -327,5 +326,32 @@ theorem exists_linearizedCornerAugmentation (hrefl : F.ReflectedFamily)
   · have H := F.constraintRate_hasDerivAt hrefl μ₀ J t p
     rw [hc0 p hp] at H
     exact H
+
+
+/-- The selected genuine three corner forcing columns are also
+eliminated in the homogeneous linearization. The returned zero rates
+are actual raw target residual rates and the actual constraint rate
+on the closed rectangle, so they feed the physical and axis bridges. -/
+theorem exists_linearizedCornerAugmentation (hrefl : F.ReflectedFamily)
+    {μ₀ : ℝ} (hμ : 0 < μ₀) (Λ J t : ℝ) (hs : F.scale t = 1)
+    (hbase : ∀ q ∈ Exterior,TargetEquationsAt μ₀ ((F.rawTarget Λ J).slice t) q) :
+    ∃ E G : Fin 3 → OrbitPlane → ℝ,
+      (∀ i,ContDiff ℝ ∞ (E i) ∧ ContDiff ℝ ∞ (G i) ∧
+        IsReflectedEven2D (E i) ∧ IsReflectedEven2D (G i)) ∧
+      ∀ β : Fin 3 → ℝ,
+        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 0 (s,p)) 0 t) →
+        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 2 (s,p)) 0 t) →
+        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 1 (s,p))
+          (((F.rawTarget Λ J).slice t).ρ p*cornerPotential E β p) t) →
+        (∀ p ∈ Exterior,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J 3 (s,p))
+          (cornerPotential G β p) t) →
+        (∀ i,β i=0) ∧
+        (∀ p ∈ Exterior,∀ k : Fin 4,HasDerivAt (fun s=>F.rawResidual μ₀ Λ J k (s,p)) 0 t) ∧
+        ∀ p ∈ closedOrbitRect2,HasDerivAt (fun s=>F.rawConstraint hrefl μ₀ J (s,p)) 0 t := by
+  let T := F.rawTrial hrefl t
+  choose f E G fs Es Gs fr Er Gr fv ff using
+    fun i:Fin 3=>T.exists_actualCornerForcing hμ.ne' i.succ
+  refine ⟨E,G,fun i=>⟨Es i,Gs i,Er i,Gr i⟩,?_⟩
+  exact F.linearizedCornerAugmentation_of_forcing hrefl hμ Λ J t hs hbase f E G fs fv ff
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation.JointRegularFamily

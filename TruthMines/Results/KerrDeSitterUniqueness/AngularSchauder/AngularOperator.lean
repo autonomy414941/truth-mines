@@ -200,7 +200,7 @@ def sinDivisionYCLM (hα : 0 < α) (hα₁ : α ≤ 1) :
 def secondYCLM (hα₁ : α ≤ 1) : EvenPeriodic2 (m+2) α →L[ℝ] EvenPeriodic2 m α :=
   (swapCLM hα₁).comp (secondXCLM.comp (swapCLM hα₁))
 
-private theorem partialX_swap {f : Plane → ℝ} (hf : Differentiable ℝ f) (x y : ℝ) :
+theorem partialX_swap {f : Plane → ℝ} (hf : Differentiable ℝ f) (x y : ℝ) :
     partialX (fun z => f (z.2,z.1)) (x,y) = partialY f (y,x) := by
   have hs : Differentiable ℝ (fun z : Plane => f (z.2,z.1)) :=
     hf.comp (differentiable_snd.prodMk differentiable_fst)
@@ -235,13 +235,19 @@ private theorem partialXX_swap (hα₁ : α ≤ 1) (u : EvenPeriodic2 (m+2) α) 
     funext (fun z => swapCLM_apply hα₁ u z.1 z.2)
   rw [hfun, partialX_swap hu y x]
 
-private def evenCosX (m : ℕ) (α : ℝ≥0) (hα₁ : α ≤ 1) : EvenPeriodic2 m α := by
+@[no_expose] def evenCosX (m : ℕ) (α : ℝ≥0) (hα₁ : α ≤ 1) : EvenPeriodic2 m α := by
   refine ⟨BoundedHolder.affineHolder (ContinuousLinearMap.fst ℝ ℝ ℝ) 0
     (ContinuousLinearMap.norm_fst_le ℝ ℝ ℝ) hα₁ (cosHolder m α hα₁), ?_⟩
   apply (mem_evenPeriodicSubmodule2_iff _ _).2
   simp [Real.cos_add_two_pi]
 
-private def evenMulCLM (hα₁ : α ≤ 1) (a : EvenPeriodic2 m α) :
+@[simp] theorem evenCosX_apply (m : ℕ) (α : ℝ≥0) (hα₁ : α ≤ 1) (x y : ℝ) :
+    evenCosX m α hα₁ (x,y) = Real.cos x := by
+  change BoundedHolder.affineHolder (ContinuousLinearMap.fst ℝ ℝ ℝ) 0
+    (ContinuousLinearMap.norm_fst_le ℝ ℝ ℝ) hα₁ (cosHolder m α hα₁) (x,y) = _
+  simp
+
+def evenMulCLM (hα₁ : α ≤ 1) (a : EvenPeriodic2 m α) :
     EvenPeriodic2 m α →L[ℝ] EvenPeriodic2 m α :=
   ((BoundedHolder.mulCLM hα₁ a.val).comp
     (evenPeriodicSubmodule2 m α (2*Real.pi)).subtypeL).codRestrict

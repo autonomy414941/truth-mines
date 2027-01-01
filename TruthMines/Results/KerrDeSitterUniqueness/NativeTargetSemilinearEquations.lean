@@ -53,7 +53,7 @@ theorem targetDivergence_expand {z : OrbitPlane}
     d_product μ 1 (ρs.differentiableAt (by simp)) ((d_smoothAt μ 1 ps).differentiableAt (by simp))]
   ring
 
-private theorem targetTwist_flux_expand {z : OrbitPlane}
+theorem targetTwist_flux_expand {z : OrbitPlane}
     (ρs : ContDiffAt ℝ ∞ A.ρ z) (ps : ContDiffAt ℝ ∞ A.p z) (Ys : ContDiffAt ℝ ∞ A.Y z) :
     (∑ i, d μ i (fun q ↦ A.ρ q*targetB μ A i q) z) =
       ((1/2:ℝ)*Real.exp (-2*A.p z)) *
