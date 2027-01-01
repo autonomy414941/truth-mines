@@ -55,11 +55,13 @@ theorem compressedConnectedTrace_norm_le (T : ThermalTransfer H) (S : Finset T.I
 
 /-- Conditional final connected remainder bound: an actual covariance
 sequence approximating the exact compressed trace with vanishing error
-inherits its limiting exponential bound. Hilbert spaces are held fixed
-here; the pointwise trace theorem above is dimension-independent. -/
-theorem covariance_limit_of_compressed_trace (T : ℕ → ThermalTransfer H)
+inherits its limiting exponential bound. Each volume has its own
+native Hilbert space and eigenbasis. -/
+theorem covariance_limit_of_compressed_trace {Hn : ℕ → Type*}
+    [∀ n, NormedAddCommGroup (Hn n)] [∀ n, InnerProductSpace ℂ (Hn n)]
+    [∀ n, CompleteSpace (Hn n)] (T : ∀ n, ThermalTransfer (Hn n))
     (S : ∀ n, Finset (T n).Index) (hS : ∀ n, (S n).Nonempty)
-    (A B R : ℕ → H →L[ℂ] H) (cov : ℕ → ℂ) (c : ℂ)
+    (A B R : ∀ n, Hn n →L[ℂ] Hn n) (cov : ℕ → ℂ) (c : ℂ)
     {a b κ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (g : ℕ) (r : ℕ → ℝ)
     (hA : ∀ n, ‖A n‖ ≤ a) (hB : ∀ n, ‖B n‖ ≤ b)
     (hR : ∀ n, ‖R n‖ ≤ r n)
