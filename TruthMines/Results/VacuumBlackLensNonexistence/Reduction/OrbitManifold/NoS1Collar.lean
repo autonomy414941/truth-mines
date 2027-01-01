@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.OrbitQuotient
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.OrbitQuotientBase
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
