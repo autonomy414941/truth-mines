@@ -70,6 +70,11 @@ theorem targetWeightSum_hessian_le (c d:ℝ){z:Plane}(hz:0<z 0)(v:Plane):
   unfold targetWeightSum
   linarith only [targetWeight_hessian_le c hz v,targetWeight_hessian_le d hz v]
 
+theorem targetPotential_smoothOn (c d:ℝ):ContDiffOn ℝ ∞ (targetPotential c d) targetPositive:=by
+  have H:ContDiffOn ℝ ∞ (targetWeightSum c d) targetPositive:=
+    (targetWeight_smoothOn c).add (targetWeight_smoothOn d)
+  exact contDiffOn_const.mul (H.log (fun z hz=>(targetWeightSum_pos c d hz).ne'))
+
 theorem targetPotential_diff (c d:ℝ){z:Plane}(hz:0<z 0):
     DifferentiableAt ℝ (targetPotential c d) z:=
   (target_log_diff (targetWeightSum_diff c d hz) (targetWeightSum_pos c d hz).ne').const_mul _

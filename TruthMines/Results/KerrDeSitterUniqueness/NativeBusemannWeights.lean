@@ -35,6 +35,11 @@ theorem targetWeight_eq_exp (c:ℝ){z:Plane}(hz:0<z 0):
     have B:=Real.exp_pos (-(1/2:ℝ)*targetBusemann c z)
     linarith only [A,B,h]
 
+theorem targetWeight_smoothOn (c:ℝ):ContDiffOn ℝ ∞ (targetWeight c) targetPositive:=by
+  have H:ContDiffOn ℝ ∞ (fun z=>Real.exp (-(1/2:ℝ)*targetBusemann c z)) targetPositive:=
+    (contDiffOn_const.mul (targetBusemann_smoothOn c)).exp
+  exact H.congr (fun z hz=>targetWeight_eq_exp c hz)
+
 theorem targetWeight_diff (c:ℝ){z:Plane}(hz:0<z 0):DifferentiableAt ℝ (targetWeight c) z:=by
   have E:targetWeight c=ᶠ[𝓝 z] fun x=>Real.exp (-(1/2:ℝ)*targetBusemann c x):=
     (show ∀ᶠ x in 𝓝 z,x∈targetPositive from targetPositive_open.mem_nhds hz).mono

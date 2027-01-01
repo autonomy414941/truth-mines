@@ -163,6 +163,13 @@ theorem targetBusemann_diff (c:ℝ){z:Plane}(hz:0<z 0):
   (target_log_diff (targetR_diff c z) (targetR_pos c hz).ne').sub
     (target_log_diff (target_coord_diff 0 z) hz.ne')
 
+theorem targetBusemann_smoothOn (c:ℝ):ContDiffOn ℝ ∞ (targetBusemann c) targetPositive:=by
+  have hX:ContDiff ℝ ∞ (fun z:Plane=>z 0):=(EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)).contDiff
+  have hY:ContDiff ℝ ∞ (fun z:Plane=>z 1):=(EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).contDiff
+  have hR:ContDiff ℝ ∞ (targetR c):=(hX.pow 2).add ((hY.sub contDiff_const).pow 2)
+  exact (hR.contDiffOn.log (fun z hz=>(targetR_pos c hz).ne')).sub
+    (hX.contDiffOn.log (fun z hz=>(show 0<z 0 from hz).ne'))
+
 theorem targetBusemann_eq_neg_logP (c:ℝ){z:Plane}(hz:0<z 0):
     targetBusemann c z= -Real.log (targetP c z):=by
   unfold targetBusemann targetP
