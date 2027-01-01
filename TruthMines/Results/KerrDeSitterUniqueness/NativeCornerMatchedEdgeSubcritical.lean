@@ -171,7 +171,7 @@ theorem nativeCornerMatchedEdge_subcritical {Λ r0 δ B d Mmax:ℝ}
     · exact integral_nonneg fun _=>Real.exp_nonneg _
     · positivity
   have hQc:ContinuousOn (Q n) (closedBall 0 r):=by
-    simp_rw [hQeq]
+    rw [show Q n=(fun z=>2*Λ*Real.exp (m n)*Real.exp (2*σ n z)) from funext hQeq]
     exact continuousOn_const.mul (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hσC))
   have hQlp:MemLp (Q n) (ENNReal.ofReal (s/2)) (volume.restrict (ball 0 r)):=by
     have hs2:0<s/2:=by linarith
