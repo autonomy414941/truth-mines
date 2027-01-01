@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description = "Constructive pure-stdlib zero-float certificates (30 claims, 60 checks; 0 floats, 0 complex, 0 assert) for 4D pure Yang-Mills across all compact simple Lie groups: UV tree-gauge/Bernstein/Bianchi/KP control, strong-coupling closures, continuous-S^3 Klein-4 rainbow Bessel/Poincare/Bloch-heatbath crossover, and matched 2:1-RG dim-6 & Z^4-quotient Ursell terminal bar_beta welds."
+description = "Constructive pure-stdlib zero-float certificates (31 claims, 62 checks; 0 floats, 0 complex, 0 assert) for 4D pure Yang-Mills across all compact simple Lie groups: UV tree-gauge/Bernstein/Bianchi/KP control, strong-coupling closures, continuous-S^3 Klein-4 rainbow Bessel/Poincare/Bloch-heatbath crossover, and matched 2:1-RG dim-6 & Z^4-quotient Ursell terminal bar_beta welds."
 
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
@@ -9,7 +9,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c1-pos"
@@ -33,7 +33,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c2-pos"
@@ -57,7 +57,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c3-pos"
@@ -81,7 +81,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c4-pos"
@@ -105,7 +105,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c5-pos"
@@ -129,7 +129,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c6-pos"
@@ -153,7 +153,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c7-pos"
@@ -177,7 +177,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c8-pos"
@@ -201,7 +201,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c9-pos"
@@ -225,7 +225,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c10-pos"
@@ -249,7 +249,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c11-pos"
@@ -273,7 +273,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c12-pos"
@@ -297,7 +297,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c13-pos"
@@ -321,7 +321,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c14-pos"
@@ -345,7 +345,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c15-pos"
@@ -369,7 +369,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c16-pos"
@@ -393,7 +393,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c17-pos"
@@ -417,7 +417,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c18-pos"
@@ -441,7 +441,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c19-pos"
@@ -465,7 +465,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c20-pos"
@@ -489,7 +489,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c21-pos"
@@ -513,7 +513,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c22-pos"
@@ -537,7 +537,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c23-pos"
@@ -561,7 +561,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c24-pos"
@@ -585,7 +585,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c25-pos"
@@ -609,7 +609,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c26-pos"
@@ -633,7 +633,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c27-pos"
@@ -657,7 +657,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c28-pos"
@@ -681,7 +681,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c29-pos"
@@ -704,7 +704,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c2042ba140f6ca9cbe40be9f0270d21fef9d53d863fe28eca3e339f6df681afb"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
 
 [[claims.checks]]
 name = "c30-pos"
@@ -720,3 +720,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "mast
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fixed physical entry radius on diverging spatial box M^3 violates UniformPhysicalBoxEntry already at M=2 ((1+e^-1)^16 > (1+e^-2)^9; requires isotropic 4-cube two-box bypass feeding physical_gap_of_purity directly)"]
+
+[[claims]]
+id = "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"
+summary = "9|D_L| exterior-square log-convexity, Prop 4 Maxwell ceiling, 3D O(4) separation."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "d0e40f460f837c0d02787657143ec7c554845361f8fd3cfa659875e33806abda"
+
+[[claims.checks]]
+name = "c31-pos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"]
+timeout_seconds = 60
+expect_stdout_contains = ["[exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation] wedge_9vd_convexity=(unshifted_6Vd_b7<-87_fails,shifted_9Vd_b7>+248_delta=+336,ring_chessboard_L1_2_4_8=PASS) maxwell_toron_prop4=(L2_per=255/2,L2_anti=169921/1470,disp_3/2_sinh_SOS_291/343,allL_allphi<=86700183/16) o4_3d_vs_su2_4d=(FSS_4x8x8=177988331/396641280,Watson_3D<508/1000_mag102>1/255,polyakov_32ln24<1017/10_51L3) certified."]
+
+[[claims.checks]]
+name = "c31-neg"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation", "--tamper-unshifted-6vd-exterior-square", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unshifted 6|D_L| exterior-square factor e^{6|D_L|e^u}(Z_s^2 - Z_d) violates log-convexity (d^2/du^2 < -86 < 0 when spatial u_p < 0; requires 9|D_L| = 18|S_L| nonnegative 1+u_p spatial shift)"]

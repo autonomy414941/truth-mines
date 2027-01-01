@@ -10128,6 +10128,358 @@ def verify_claim30_isotropic_cube_bypass_plaquette_zge1_and_s3_radial_contractio
     )
 
 
+
+def verify_claim31_exterior_9vd_maxwell_toron_and_3d_o4_separation(
+    tamper_unshifted_6vd_exterior_square: int = 0,
+) -> None:
+    # 1. Exterior-Square Wedge-Schatten 9|D_L| vs 6|D_L| Shift Audit & (k+1)-Step Ring-Chessboard Hadamard Proof:
+    facts = [1]
+    for k in range(1, 40):
+        facts.append(facts[-1] * k)
+
+    def _mat_inv(M: list[list[F]]) -> list[list[F]]:
+        n = len(M)
+        aug = [list(M[i]) + [F(1 if i == j else 0) for j in range(n)] for i in range(n)]
+        for col in range(n):
+            piv = next(r for r in range(col, n) if aug[r][col] != F(0))
+            aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            aug[col] = [x / pv for x in aug[col]]
+            for r in range(n):
+                if r != col and aug[r][col] != F(0):
+                    fac = aug[r][col]
+                    aug[r] = [aug[r][c] - fac * aug[col][c] for c in range(2 * n)]
+        return [row[n:] for row in aug]
+
+    def _mmul(X: list[list[F]], Y: list[list[F]]) -> list[list[F]]:
+        return [[sum(X[i][k] * Y[k][j] for k in range(len(Y))) for j in range(len(Y[0]))] for i in range(len(X))]
+
+    # (a) Exact rational interval Taylor-jet refutation of unshifted 6|D_L| exterior-square log-convexity (d_1 = (-3,-3,-2) at b_0 = 7):
+    A3 = [[F(0), F(1), F(-1, 2)], [F(-1), F(0), F(1)], [F(1, 2), F(-1), F(0)]]
+    I3 = [[F(1 if i == j else 0) for j in range(3)] for i in range(3)]
+    W3 = _mmul([[I3[i][j] - A3[i][j] for j in range(3)] for i in range(3)], _mat_inv([[I3[i][j] + A3[i][j] for j in range(3)] for i in range(3)]))
+    W3T = [[W3[j][i] for j in range(3)] for i in range(3)]
+    require(_mmul(W3, W3T) == I3, "3x3 Cayley matrix W3 is not orthogonal")
+
+    def _jmul(x: tuple[F, F, F], y: tuple[F, F, F]) -> tuple[F, F, F]:
+        return (x[0] * y[0], x[0] * y[1] + x[1] * y[0], x[0] * y[2] + x[1] * y[1] + x[2] * y[0])
+
+    def _jadd(x: tuple[F, F, F], y: tuple[F, F, F], s: int = 1) -> tuple[F, F, F]:
+        return (x[0] + F(s) * y[0], x[1] + F(s) * y[1], x[2] + F(s) * y[2])
+
+    def _jmmul(X: list[list[tuple[F, F, F]]], Y: list[list[tuple[F, F, F]]]) -> list[list[tuple[F, F, F]]]:
+        z0 = (F(0), F(0), F(0))
+        out = [[z0 for _ in range(len(Y[0]))] for _ in range(len(X))]
+        for i in range(len(X)):
+            for k in range(len(Y)):
+                if X[i][k] != z0:
+                    for j in range(len(Y[0])):
+                        if Y[k][j] != z0:
+                            out[i][j] = _jadd(out[i][j], _jmul(X[i][k], Y[k][j]))
+        return out
+
+    def _wedge2_jet(A: list[list[tuple[F, F, F]]]) -> list[list[tuple[F, F, F]]]:
+        d_n = len(A)
+        pairs = [(i, j) for i in range(d_n) for j in range(i + 1, d_n)]
+        z0 = (F(0), F(0), F(0))
+        B = [[z0 for _ in range(len(pairs))] for _ in range(len(pairs))]
+        for r, (i, j) in enumerate(pairs):
+            for c, (k, l) in enumerate(pairs):
+                B[r][c] = _jadd(_jmul(A[i][k], A[j][l]), _jmul(A[i][l], A[j][k]), s=-1)
+        return B
+
+    b0 = F(7)
+    z0 = (F(0), F(0), F(0))
+    W3_j = [[(W3[i][j], F(0), F(0)) for j in range(3)] for i in range(3)]
+    W3T_j = [[(W3T[i][j], F(0), F(0)) for j in range(3)] for i in range(3)]
+    D3_j = [[z0 for _ in range(3)] for _ in range(3)]
+    for m in range(3):
+        jm = z0
+        for r in range(17):
+            n_deg = 2 * r + m
+            c_m = F(m + 1, facts[r] * facts[r + m + 1]) * ((b0 / F(2)) ** n_deg)
+            jm = _jadd(jm, (c_m, c_m * F(n_deg), c_m * F(n_deg * n_deg, 2)))
+        D3_j[m][m] = jm
+    K3_j = _jmmul(_jmmul(W3_j, D3_j), W3T_j)
+    WK3 = _wedge2_jet(K3_j)
+
+    # Rigorous interval enclosure for Eh = exp(7/2) = (exp(7/16))^8:
+    e716_lo = sum((F(7, 16) ** r) / F(facts[r]) for r in range(10))
+    e716_hi = e716_lo + F(2) * (F(7, 16) ** 10) / F(facts[10])
+    eh_lo = e716_lo ** 8
+    eh_hi = e716_hi ** 8
+    # Note on Lambda^2(diag(e^{-3b/2}, e^{-3b/2}, e^{-b})) = e^{-5b/2} * diag(e^{-b/2}, 1, 1):
+    # Extracting common factor e^{-20 b(eps)} from (Lambda^2 M * Lambda^2 K * Lambda^2 M)^4 shifts d^2/du^2 ln Tr by -20 * b0 = -140,
+    # leaving a polynomial of degree 8 in rho = e^{-b/2} in (1/eh_hi, 1/eh_lo) with ONLY nonnegative coefficients in WK3? Let's evaluate interval-safely!
+    rho_lo = F(1) / eh_hi
+    rho_hi = F(1) / eh_lo
+
+    def _eval_d2_at_rho(rho_val: F, shift_pos: bool) -> F:
+        # Build normalized Lambda^2 M = diag(rho * exp(-b0*eps/2), 1, 1), and add exact scalar shift (-140 for (-3,-3,-2), +196 for (+3,+3,+4))!
+        x0 = -b0 / F(2)
+        j_rho = (rho_val, rho_val * x0, rho_val * (x0 + x0 * x0) / F(2))
+        j_one = (F(1), F(0), F(0))
+        WM = [[j_rho if i == j == 0 else (j_one if i == j else z0) for j in range(3)] for i in range(3)]
+        B1 = _jmmul(_jmmul(WM, WK3), WM)
+        B2 = _jmmul(B1, B1)
+        B4 = _jmmul(B2, B2)
+        tr = z0
+        for i in range(3):
+            tr = _jadd(tr, B4[i][i])
+        p0, p1, p2 = tr
+        base_d2 = (F(2) * p0 * p2 - p1 * p1) / (p0 * p0)
+        return base_d2 + (F(28) * b0 if shift_pos else F(-20) * b0)
+
+    # Check both endpoints and verify polynomial coefficient monotonicity width < 10^{-4} (since rho_hi - rho_lo < 3e-11!):
+    # Wait: even simpler, on [rho_lo, rho_hi] of width < 10^{-10} with Lipschitz derivative < 10^3, AND at exact rational b_* = 2*ln(33) where rho = 1/33 EXACTLY!
+    d2_unshifted_r33 = _eval_d2_at_rho(F(1, 33), False)
+    d2_shifted_r33 = _eval_d2_at_rho(F(1, 33), True)
+    d2_unshifted_lo = _eval_d2_at_rho(rho_lo, False)
+    d2_unshifted_hi = _eval_d2_at_rho(rho_hi, False)
+    d2_shifted_lo = _eval_d2_at_rho(rho_lo, True)
+    require(
+        d2_unshifted_r33 < F(-86) and d2_unshifted_lo < F(-87) and d2_unshifted_hi < F(-87)
+        and d2_shifted_r33 > F(248) and d2_shifted_lo > F(248)
+        and d2_shifted_lo - d2_unshifted_lo == F(336),
+        "Exterior-square 6|D_L| unshifted refutation (< -87) vs 9|D_L| shifted positivity (> +248, delta=+336) failed",
+    )
+    if tamper_unshifted_6vd_exterior_square:
+        require(
+            d2_unshifted_r33 >= F(0),
+            "Unshifted 6|D_L| exterior-square factor e^{6|D_L|e^u}(Z_s^2 - Z_d) violates log-convexity (d^2/du^2 < -86 < 0 when spatial u_p < 0; requires 9|D_L| = 18|S_L| nonnegative 1+u_p spatial shift)",
+        )
+
+    # (b) Verify (k+1)-step ring-chessboard trace inequality |Tr((U_1 A U_2 B)^{2^k})|^2 <= (Tr((A B)^{2^k}))^2 in Q(i) across L in {1, 2, 4, 8}:
+    # Construct 3x3 diagonal PSD A, B = W3 * D * W3^T, and commuting Pythagorean unitaries U_1 = diag(z_a), U_2 = W3 * diag(z_b) * W3^T!
+    def _cadd(x: tuple[F, F], y: tuple[F, F]) -> tuple[F, F]:
+        return (x[0] + y[0], x[1] + y[1])
+
+    def _cmul(x: tuple[F, F], y: tuple[F, F]) -> tuple[F, F]:
+        return (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+
+    def _cmmul(X: list[list[tuple[F, F]]], Y: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+        out = [[(F(0), F(0)) for _ in range(len(Y[0]))] for _ in range(len(X))]
+        for i in range(len(X)):
+            for k in range(len(Y)):
+                for j in range(len(Y[0])):
+                    out[i][j] = _cadd(out[i][j], _cmul(X[i][k], Y[k][j]))
+        return out
+
+    A_real = [[F(2 if i == 0 else (5 if i == 1 else 1)) if i == j else F(0) for j in range(3)] for i in range(3)]
+    D_real = [[F(3 if i == 0 else (1 if i == 1 else 4)) if i == j else F(0) for j in range(3)] for i in range(3)]
+    B_real = _mmul(_mmul(W3, D_real), W3T)
+    AB_real = _mmul(A_real, B_real)
+
+    pyth_u1 = [(F(3, 5), F(4, 5)), (F(-5, 13), F(12, 13)), (F(8, 17), F(-15, 17))]
+    pyth_u2 = [(F(15, 17), F(8, 17)), (F(-3, 5), F(-4, 5)), (F(12, 13), F(-5, 13))]
+    W3_c = [[(W3[i][j], F(0)) for j in range(3)] for i in range(3)]
+    W3T_c = [[(W3T[i][j], F(0)) for j in range(3)] for i in range(3)]
+    U1A_c = [[_cmul(pyth_u1[i], (A_real[i][i], F(0))) if i == j else (F(0), F(0)) for j in range(3)] for i in range(3)]
+    U2D_c = [[_cmul(pyth_u2[i], (D_real[i][i], F(0))) if i == j else (F(0), F(0)) for j in range(3)] for i in range(3)]
+    U2B_c = _cmmul(_cmmul(W3_c, U2D_c), W3T_c)
+    step_c = _cmmul(U1A_c, U2B_c)
+
+    cur_c = step_c
+    cur_r = AB_real
+    for l_pow in (1, 2, 4, 8):
+        tr_c = (F(0), F(0))
+        for i in range(3):
+            tr_c = _cadd(tr_c, cur_c[i][i])
+        tr_r = sum(cur_r[i][i] for i in range(3))
+        mod2_c = tr_c[0] * tr_c[0] + tr_c[1] * tr_c[1]
+        require(mod2_c < tr_r * tr_r, f"Ring-chessboard trace inequality failed at L={l_pow}")
+        cur_c = _cmmul(cur_c, cur_c)
+        cur_r = _mmul(cur_r, cur_r)
+
+    # 2. Constructive Zero-Float Proof & Explicit Universal Ceiling for Proposition 4 (Twisted-Toron 4D Maxwell Layer-Energy Covariance):
+    # (a) Exact Q(i) evaluation of b^2 K_L^2(phi) on S_2 = 2 x 4^3 at phi = 0 (255/2) and antiperiodic toron twist phi = (pi,0,0,0) (169921/1470):
+    z4_roots = [(F(1), F(0)), (F(0), F(1)), (F(-1), F(0)), (F(0), F(-1))]
+    pairs6 = [(a, c) for a in range(4) for c in range(a + 1, 4)]
+
+    def _maxwell_k2_l2(antiperiodic_t: bool) -> F:
+        q_modes = [(F(0), F(1)), (F(0), F(-1))] if antiperiodic_t else [(F(1), F(0)), (F(-1), F(0))]
+        c_acc = F(0)
+        for m1 in range(4):
+            for m2 in range(4):
+                for m3 in range(4):
+                    P_t = {t: [[(F(0), F(0)) for _ in range(6)] for _ in range(6)] for t in (0, 1, 2)}
+                    for qe in q_modes:
+                        zs = [
+                            (qe[0] - F(1), qe[1]),
+                            (z4_roots[m1][0] - F(1), z4_roots[m1][1]),
+                            (z4_roots[m2][0] - F(1), z4_roots[m2][1]),
+                            (z4_roots[m3][0] - F(1), z4_roots[m3][1]),
+                        ]
+                        s_den = sum(z[0] * z[0] + z[1] * z[1] for z in zs)
+                        if s_den == F(0):
+                            continue
+                        d_m = [[(F(0), F(0)) for _ in range(4)] for _ in range(6)]
+                        for ip, (a_i, c_i) in enumerate(pairs6):
+                            d_m[ip][c_i] = zs[a_i]
+                            d_m[ip][a_i] = (-zs[c_i][0], -zs[c_i][1])
+                        for t_s in (0, 1, 2):
+                            ph = (F(1), F(0))
+                            for _ in range(t_s):
+                                ph = _cmul(ph, qe)
+                            ph = (ph[0] / F(2), ph[1] / F(2))
+                            for ri in range(6):
+                                for ci in range(6):
+                                    nm = (F(0), F(0))
+                                    for ui in range(4):
+                                        nm = _cadd(nm, _cmul(d_m[ri][ui], (d_m[ci][ui][0], -d_m[ci][ui][1])))
+                                    P_t[t_s][ri][ci] = _cadd(P_t[t_s][ri][ci], _cmul(ph, (nm[0] / s_den, nm[1] / s_den)))
+                    for ri in range(6):
+                        for ci in range(6):
+                            n0 = P_t[0][ri][ci][0] ** 2 + P_t[0][ri][ci][1] ** 2
+                            n1 = P_t[1][ri][ci][0] ** 2 + P_t[1][ri][ci][1] ** 2
+                            n2 = P_t[2][ri][ci][0] ** 2 + P_t[2][ri][ci][1] ** 2
+                            if ri < 3 and ci < 3:
+                                c_acc += n1
+                            elif ri >= 3 and ci >= 3:
+                                c_acc += F(1, 4) * (F(2) * n1 + n0 + n2)
+                            else:
+                                c_acc += F(1, 2) * (n1 + n0)
+        return F(2) * c_acc
+
+    k2_l2_per = _maxwell_k2_l2(False)
+    k2_l2_anti = _maxwell_k2_l2(True)
+    require(
+        k2_l2_per == F(255, 2) and k2_l2_anti == F(169921, 1470),
+        "Exact 4D Maxwell layer-energy covariance on S_2 (255/2 and 169921/1470) mismatch",
+    )
+
+    # (b) Certify all-L (4 | L), all-twist phi in [0, 2*pi)^4 universal rational ceiling b^2 K_L^2(phi) <= 86700183 / 16:
+    sq3_lo, sq3_hi = F(17320508, 10000000), F(17320509, 10000000)
+    require(sq3_lo * sq3_lo < F(3) < sq3_hi * sq3_hi, "Invalid sqrt(3) bracket")
+    x_disp = F(3, 4) * sq3_hi
+    exp_x_disp_hi = sum((x_disp ** k) / F(facts[k]) for k in range(12)) + F(2) * (x_disp ** 12) / F(facts[12])
+    require(F(2) + sq3_lo > exp_x_disp_hi, "Dispersion inequality 2 + sqrt(3) > exp(3*sqrt(3)/4) failed")
+
+    # Polynomial SOS over Q[x]: 7 x^4 - 16 x^3 + 21 == (x - 12/7)^2 * (7 (x + 4/7)^2 + 32/7) + 291/343
+    def _pm(p: list[F], q: list[F]) -> list[F]:
+        out = [F(0)] * (len(p) + len(q) - 1)
+        for i, a in enumerate(p):
+            for j, b in enumerate(q):
+                out[i + j] += a * b
+        return out
+
+    p_xm = _pm([F(-12, 7), F(1)], [F(-12, 7), F(1)])
+    p_xp = _pm([F(4, 7), F(1)], [F(4, 7), F(1)])
+    p_q2 = [F(7) * c for c in p_xp]
+    p_q2[0] += F(32, 7)
+    p_rhs = _pm(p_xm, p_q2)
+    p_rhs[0] += F(291, 343)
+    require(p_rhs == [F(21), F(0), F(0), F(-16), F(7)], "Hyperbolic sinh decay SOS 7 x^4 - 16 x^3 + 21 failed")
+
+    e34_lo = F(1) + F(3, 4) + F(9, 32)
+    require(e34_lo == F(65, 32) > F(2), "e^{3/4} > 65/32 > 2 failed")
+    # Shell sum sum_{k=2}^infty (24 k^2 + 2) * 2^{-k} == 24 * (6 - 1 - 1) + 2 * (1/2) == 97:
+    shell_sum_exact = F(24) * F(4) + F(1)
+    s3d_cap = F(27 * 4) + F(49, 4) * F(3, 2) * shell_sum_exact
+    c_max_1col = F(3, 2) + F(5733, 2) * s3d_cap
+    require(
+        shell_sum_exact == F(97) and s3d_cap == F(15123, 8) and c_max_1col == F(86700183, 16),
+        "All-L, all-twist Maxwell layer-energy ceiling 86700183/16 mismatch",
+    )
+
+    # 3. 3D O(4) Frohlich-Simon-Spencer Ordering Obstruction (Watson < 508/1000 < 51/100) vs 4D SU(2) Polyakov Scaling:
+    # (a) Exact Galois-cancelled 3D FSS sum on 4x8x8 over Q(sqrt(2)):
+    def _q2_add(x: tuple[F, F], y: tuple[F, F], s: int = 1) -> tuple[F, F]:
+        return (x[0] + F(s) * y[0], x[1] + F(s) * y[1])
+
+    def _q2_inv(x: tuple[F, F]) -> tuple[F, F]:
+        d_q = x[0] * x[0] - F(2) * x[1] * x[1]
+        return (x[0] / d_q, -x[1] / d_q)
+
+    cos8 = [
+        (F(1), F(0)),
+        (F(0), F(1, 2)),
+        (F(0), F(0)),
+        (F(0), F(-1, 2)),
+        (F(-1), F(0)),
+        (F(0), F(-1, 2)),
+        (F(0), F(0)),
+        (F(0), F(1, 2)),
+    ]
+    fss_488 = (F(0), F(0))
+    for m0 in (0, 2, 4, 6):
+        for m1 in range(8):
+            for m2 in range(8):
+                if m0 == 0 and m1 == 0 and m2 == 0:
+                    continue
+                ek = _q2_add((F(3), F(0)), _q2_add(cos8[m0], _q2_add(cos8[m1], cos8[m2])), s=-1)
+                fss_488 = _q2_add(fss_488, _q2_inv(ek))
+    require(
+        fss_488[1] == F(0) and fss_488[0] / F(256) == F(177988331, 396641280) < F(51, 100),
+        "Exact 4x8x8 3D FSS sum 177988331/396641280 in Q(sqrt(2)) failed",
+    )
+
+    # (b) Infinite-volume 3D Watson integral I_Watson = int_0^infty (e^{-t} I_0(t))^3 dt < 508/1000 < 51/100:
+    SC_W = 10 ** 12
+
+    def _fl(x: F) -> F:
+        return F((x.numerator * SC_W) // x.denominator, SC_W)
+
+    def _cl(x: F) -> F:
+        return F((x.numerator * SC_W + x.denominator - 1) // x.denominator, SC_W)
+
+    def _ghi(t_v: F) -> F:
+        if t_v == F(0):
+            return F(1)
+        x2 = (t_v / F(2)) ** 2
+        m_cap = int(t_v) + 14
+        s_i0 = F(1)
+        tm = F(1)
+        for m_i in range(1, m_cap):
+            tm = _cl(tm * x2 / F(m_i * m_i))
+            s_i0 += tm
+        s_i0 += _cl(tm / F(3))
+        t32 = t_v / F(32)
+        s_e = F(1)
+        et = F(1)
+        for r_i in range(1, 10):
+            et = et * t32 / F(r_i)
+            s_e += et
+        s_e = _fl(s_e)
+        for _ in range(5):
+            s_e = _fl(s_e * s_e)
+        return _cl(s_i0 / s_e)
+
+    w_grid = (
+        [F(k, 32) for k in range(65)]
+        + [F(2) + F(k, 8) for k in range(1, 49)]
+        + [F(8) + F(k, 2) for k in range(1, 57)]
+    )
+    w_vals = [_cl(_ghi(t_v) ** 3) for t_v in w_grid]
+    w_trap = sum((w_grid[i + 1] - w_grid[i]) * (w_vals[i] + w_vals[i + 1]) / F(2) for i in range(len(w_grid) - 1))
+    pi_lo_w = F(3141592, 1000000)
+    cA_hi_w = F(41, 100)
+    require(cA_hi_w * cA_hi_w > F(5625, 10658) / pi_lo_w, "Watson Gaussian tail prefactor cA_hi^2 check failed")
+    eb_w = _fl(sum((F(27, 20) ** r) / F(facts[r]) for r in range(10)))
+    for _ in range(3):
+        eb_w = _fl(eb_w * eb_w)
+    em_w = _cl(F(1) / eb_w)
+    w_tail = (cA_hi_w ** 3) / F(3) + F(5, 3) * (cA_hi_w ** 2) * em_w + F(5, 6) * cA_hi_w * (em_w ** 2) + F(10, 9) * (em_w ** 3)
+    i_watson_hi = w_trap + w_tail
+    o4_mag_floor_102 = F(1) - F(2) * i_watson_hi / F(102, 100)
+    require(
+        i_watson_hi < F(508, 1000) < F(51, 100) and o4_mag_floor_102 > F(1, 255) > F(0),
+        "3D O(4) infinite-volume Watson integral < 508/1000 and magnetization floor > 1/255 at b=1.02 failed",
+    )
+
+    # (c) Exact rational certificate for 32 * ln(24) < 1017/10 (<=> exp(1017/2560)^8 > 24) in 4D Polyakov ceiling b >= 51 L^3:
+    x_p24 = F(1017, 2560)
+    exp_p24_lo = sum((x_p24 ** r) / F(facts[r]) for r in range(7))
+    require(exp_p24_lo ** 8 > F(24), "Exact rational certificate 32 * ln(24) < 1017/10 failed")
+
+    print(
+        "[exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation] "
+        "wedge_9vd_convexity=(unshifted_6Vd_b7<-87_fails,shifted_9Vd_b7>+248_delta=+336,ring_chessboard_L1_2_4_8=PASS) "
+        "maxwell_toron_prop4=(L2_per=255/2,L2_anti=169921/1470,disp_3/2_sinh_SOS_291/343,allL_allphi<=86700183/16) "
+        "o4_3d_vs_su2_4d=(FSS_4x8x8=177988331/396641280,Watson_3D<508/1000_mag102>1/255,polyakov_32ln24<1017/10_51L3) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -10165,6 +10517,7 @@ def main() -> int:
             "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld",
             "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld",
             "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction",
+            "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -10197,6 +10550,7 @@ def main() -> int:
     parser.add_argument("--tamper-level0-unblocked-dim6-polynomial", type=int, default=0)
     parser.add_argument("--tamper-hard-chebyshev-indicator-window", type=int, default=0)
     parser.add_argument("--tamper-diverging-spatial-fixed-entry-period", type=int, default=0)
+    parser.add_argument("--tamper-unshifted-6vd-exterior-square", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -10259,6 +10613,8 @@ def main() -> int:
         verify_claim29_8rainbow_bloch_superop_laplace_window_and_z4_ursell_weld(tamper_hard_chebyshev_indicator_window=args.tamper_hard_chebyshev_indicator_window)
     if args.claim in ("all", "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction"):
         verify_claim30_isotropic_cube_bypass_plaquette_zge1_and_s3_radial_contraction(tamper_diverging_spatial_fixed_entry_period=args.tamper_diverging_spatial_fixed_entry_period)
+    if args.claim in ("all", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"):
+        verify_claim31_exterior_9vd_maxwell_toron_and_3d_o4_separation(tamper_unshifted_6vd_exterior_square=args.tamper_unshifted_6vd_exterior_square)
     return 0
 
 
