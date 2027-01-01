@@ -25,7 +25,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.Rainbow
 noncomputable section
 
 open _root_.MeasureTheory Finset Filter Matrix
-open WilsonGradient WilsonPolymer SU2WilsonBessel SUNWeylCharacter
+open WilsonGradient WilsonPolymer SU2WilsonBessel
 open TruthMines.Core.Analysis.BesselKernels
 open TruthMines.Core.Analysis.BesselEnvelopes
 open scoped BigOperators Matrix
@@ -136,25 +136,23 @@ theorem rainbow_action_eq_staple_sum (hL : ∀ ν,2 ∣ L ν) (c : F4)
   change (∑ p,f p)=_
   rw [← Finset.univ.sum_fiberwise (colorRoot hL c) f]
   refine Finset.sum_congr rfl fun e _ => ?_
-  rw [colorRoot_fibre hL c e,← Finset.sum_div]
-  unfold f halfTrace
-  calc
-    _ = ∑ p ∈ sourceFaces ({e.1} : Finset (Link4D L)),
-      ((u e).1 * (stapleOfPlaquette (forestChordEmbed C v) e.1 p).1).trace.re := by
-      congr 1
-      refine Finset.sum_congr rfl fun p hp=>?_
-      rw [color_holonomy_eq_update hL c u v p e hp,
-        trace_re_plaquetteHolonomy_update (period_ge_two hL) _ _ _ hp]
-    _ = _ := by
-      unfold linkStapleMatrix
-      rw [Matrix.mul_sum]
-      simp only [Matrix.trace,Matrix.diag_apply,Matrix.sum_apply,Complex.re_sum]
-      rw [Finset.sum_comm]
+  rw [colorRoot_fibre hL c e]
+  have hj (p : Plaquette4D L) (hp : p∈sourceFaces ({e.1} : Finset (Link4D L))) :
+      f p = ((u e).1 * (stapleOfPlaquette (forestChordEmbed C v) e.1 p).1).trace.re/2 := by
+    unfold f halfTrace
+    rw [color_holonomy_eq_update hL c u v p e hp,
+      trace_re_plaquetteHolonomy_update (period_ge_two hL) _ _ _ hp]
+  rw [Finset.sum_congr rfl hj,← Finset.sum_div]
+  congr 1
+  unfold linkStapleMatrix
+  rw [Matrix.mul_sum]
+  simp only [Matrix.trace,Matrix.diag_apply,Matrix.sum_apply,Complex.re_sum]
+  rw [Finset.sum_comm]
 
 private theorem integral_staple_bessel (z : ℂ) (U : GaugeConfig 2 L) (e : Link4D L) :
     (∫ g : SUN 2, Complex.exp (z*(((g.1 * linkStapleMatrix U e).trace.re/2 : ℝ):ℂ))
       ∂sunHaar 2) =
-      rectangularBesselKernel 1 ((z*(su2StapleScale U e:ℂ))^2/4) := by
+      (∑' k : ℕ,((z*(su2StapleScale U e:ℂ))^2/4)^k/((k.factorial:ℂ)*((k+1).factorial:ℂ))) := by
   have hM := su2StapleDirection_spec U e
   let r := su2StapleScale U e
   let V := su2StapleDirection U e
@@ -177,8 +175,8 @@ theorem rainbow_bessel_marginal (hL : ∀ ν,2 ∣ L ν) (c : F4) (z : ℂ) :
     unshiftedWilsonPartition 2 L z =
       ∫ v : ChordLinkSub (rainbowClass hL c) → SUN 2,
         ∏ e : ForestLinkSub (rainbowClass hL c),
-          rectangularBesselKernel 1
-            ((z*(su2StapleScale (forestChordEmbed (rainbowClass hL c) v) e.1:ℂ))^2/4)
+          (∑' k : ℕ,((z*(su2StapleScale (forestChordEmbed (rainbowClass hL c) v) e.1:ℂ))^2/4)^k/
+              ((k.factorial:ℂ)*((k+1).factorial:ℂ)))
               ∂chordHaar 2 (rainbowClass hL c) := by
   let C := rainbowClass hL c
   let F (U : GaugeConfig 2 L) :=
@@ -222,15 +220,15 @@ theorem unshiftedWilsonPartition_imaginary_positive (hL : ∀ ν,2 ∣ L ν) (c 
   let G (v : ChordLinkSub C → SUN 2) := ∏ e : ForestLinkSub C,omega4 (y*r v e)
   rw [rainbow_bessel_marginal hL c]
   have he (v : ChordLinkSub C → SUN 2) :
-      (∏ e : ForestLinkSub C,rectangularBesselKernel 1
-        ((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)) = (G v:ℂ) := by
+      (∏ e : ForestLinkSub C,(∑' k : ℕ,((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)^k/
+          ((k.factorial:ℂ)*((k+1).factorial:ℂ)))) = (G v:ℂ) := by
     unfold G
     rw [Complex.ofReal_prod]
     refine Finset.prod_congr rfl fun e _=>?_
     rw [show (y:ℂ)*Complex.I*(r v e:ℂ)=((y*r v e:ℝ):ℂ)*Complex.I by push_cast; ring,
-      rectangularBesselKernel_one_imaginary]
-  change (∫ v,∏ e : ForestLinkSub C,rectangularBesselKernel 1
-    ((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4) ∂chordHaar 2 C).im=0 ∧ _
+      normalizedBesselSeries_one_imaginary]
+  change (∫ v,∏ e : ForestLinkSub C,(∑' k : ℕ,((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)^k/
+      ((k.factorial:ℂ)*((k+1).factorial:ℂ))) ∂chordHaar 2 C).im=0 ∧ _
   simp_rw [he,integral_complex_ofReal,Complex.ofReal_im,Complex.ofReal_re]
   have hG : Continuous G := by
     unfold G

@@ -108,7 +108,9 @@ theorem deriv_starEnergy_bounds {b r : ℝ} (hb : 0≤b) (hr : 0≤r) :
   have ha := hasDerivAt_adjacentRatio 1 (b*r)
   have hl : HasDerivAt (fun t : ℝ=>b*t) b r := by simpa using (hasDerivAt_id' r).const_mul b
   have hp := (hasDerivAt_id' r).mul (ha.comp r hl)
+  change HasDerivAt (fun t=>t*adjacentRatio 1 (b*t)) _ r at hp
   have hq := (hasDerivAt_id' (b*r)).mul ha
+  change HasDerivAt (fun t=>t*adjacentRatio 1 t) _ (b*r) at hq
   have he : deriv (starEnergy b) r =
       deriv (fun t=>t*adjacentRatio 1 t) (b*r) := by
     unfold starEnergy

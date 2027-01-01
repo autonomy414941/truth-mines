@@ -1,12 +1,12 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Haar
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter.BerezinKarpelevichDeterminant
 public import TruthMines.Core.Analysis.BesselEnvelopes.FirstZero
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Entire normalized SU(2) one-link Bessel integral
-The complex Haar integral of exp(z halfTrace) equals the existing entire
-normalized modified Bessel kernel of order one at z²/4. Imaginary
+The complex Haar integral of exp(z halfTrace) equals the standard entire
+normalized modified Bessel series of order one at z²/4. Imaginary
 arguments give the actual spherical Fourier kernel Ω₄. No zero-division
 convention or real-only analytic continuation is needed.
 -/
@@ -19,7 +19,6 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
 noncomputable section
 
 open _root_.MeasureTheory Set
-open TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
 open TruthMines.Core.Analysis.BesselKernels
 open TruthMines.Core.Analysis.BesselEnvelopes
 
@@ -61,7 +60,7 @@ private theorem halfTrace_odd_moment (m : ℕ) :
 existing entire modified Bessel kernel (including at z=0). -/
 theorem integral_complex_exp_halfTrace (z : ℂ) :
     (∫ u : SUN 2, Complex.exp (z*(halfTrace u:ℂ)) ∂sunHaar 2) =
-      rectangularBesselKernel 1 (z^2/4) := by
+      ∑' k : ℕ,(z^2/4)^k/((k.factorial:ℂ)*((k+1).factorial:ℂ)) := by
   let F (k : ℕ) (u : SUN 2) := (z*(halfTrace u:ℂ))^k/(k.factorial:ℂ)
   let a (k : ℕ) := ‖z‖^k/(k.factorial:ℝ)
   have hF (k : ℕ) : Continuous (F k) := by
@@ -112,14 +111,15 @@ theorem integral_complex_exp_halfTrace (z : ℂ) :
     field_simp [Nat.factorial_ne_zero]
     ring
   change (∑' k, B k)=_
+  have hodd (k : ℕ) : B (2*k+1)=0 := by
+    rw [hB,halfTrace_odd_moment,Complex.ofReal_zero,mul_zero]
   rw [← tsum_even_add_odd hs_even hs_odd]
-  simp_rw [hB (2*_+1),halfTrace_odd_moment,Complex.ofReal_zero,mul_zero,tsum_zero,add_zero]
-  exact tsum_congr heven
+  simp_rw [heven,hodd,tsum_zero,add_zero]
 
 /-- The imaginary-axis value of the entire modified Bessel factor is
 the real normalized spherical Fourier kernel. -/
-theorem rectangularBesselKernel_one_imaginary (t : ℝ) :
-    rectangularBesselKernel 1 (((t:ℂ)*Complex.I)^2/4) = (omega4 t:ℂ) := by
+theorem normalizedBesselSeries_one_imaginary (t : ℝ) :
+    (∑' k : ℕ,(((t:ℂ)*Complex.I)^2/4)^k/((k.factorial:ℂ)*((k+1).factorial:ℂ))) = (omega4 t:ℂ) := by
   rw [← integral_complex_exp_halfTrace]
   have hf (u : SUN 2) := show Complex.exp ((t:ℂ)*Complex.I*(halfTrace u:ℂ)) =
       (Real.cos (t*halfTrace u):ℂ)+(Real.sin (t*halfTrace u):ℂ)*Complex.I by
@@ -151,8 +151,8 @@ theorem rectangularBesselKernel_one_imaginary (t : ℝ) :
   intro θ _
   ring
 
-@[simp] theorem rectangularBesselKernel_one_zero :
-    rectangularBesselKernel 1 0=1 := by
+theorem normalizedBesselSeries_one_zero :
+    (∑' k : ℕ,(0:ℂ)^k/((k.factorial:ℂ)*((k+1).factorial:ℂ)))=1 := by
   simpa using (integral_complex_exp_halfTrace 0).symm
 
 end

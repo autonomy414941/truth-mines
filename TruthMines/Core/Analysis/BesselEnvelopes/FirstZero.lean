@@ -31,7 +31,7 @@ private theorem sphericalOmega_four_eq_omega4_native (x : ℝ) :
     push_cast
     ring
   simp only [sphericalOmega, omega4, show (4:ℕ)-2=2 by decide, hW]
-  rw [show (1:ℝ)/(Real.pi/2) = 2/Real.pi by field_simp [Real.pi_ne_zero]; ring]
+  rw [show (1:ℝ)/(Real.pi/2) = 2/Real.pi by field_simp [Real.pi_ne_zero]]
 
 private theorem omega6_pos_of_nonneg_of_le_four {x : ℝ} (hx : 0 ≤ x) (hx4 : x ≤ 4) :
     0 < sphericalOmega 6 x := by
@@ -46,9 +46,9 @@ private theorem omega6_pos_of_nonneg_of_le_four {x : ℝ} (hx : 0 ≤ x) (hx4 : 
     linarith [(abs_le.mp h).1]
   have he : 1-q/3+q^2/24-q^3/360 - 7/45 =
       (4-q)*((4-q)/24+(q^2+4*q+16)/360) := by ring
-  have hp := mul_nonneg (sub_nonneg.mpr hq4)
-    (add_nonneg (div_nonneg (sub_nonneg.mpr hq4) (by norm_num))
-      (div_nonneg (by positivity) (by norm_num)))
+  have hp : 0 ≤ (4-q)*((4-q)/24+(q^2+4*q+16)/360) := by
+    have hq4' : 0 ≤ 4-q := sub_nonneg.mpr hq4
+    positivity
   linarith
 
 /-- The four-dimensional Bessel kernel is strictly decreasing before 4. -/

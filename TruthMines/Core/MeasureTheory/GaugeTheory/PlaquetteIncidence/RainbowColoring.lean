@@ -31,12 +31,17 @@ theorem f4_card : Fintype.card F4 = 4 := by
   rw [← Nat.card_eq_fintype_card, GaloisField.card (p := 2) (n := 2) (by decide)]
   norm_num
 
-private theorem exists_f4_nontrivial : ∃ w : F4, w ≠ 0 ∧ w ≠ 1 := by
+/-- The four-element field has an element distinct from zero and one. -/
+theorem exists_f4_nontrivial : ∃ w : F4, w ≠ 0 ∧ w ≠ 1 := by
   classical
   by_contra! h
   have hi : Function.Injective (fun w : F4 => if w = 0 then (0 : Fin 2) else 1) := by
     intro a b hab
-    rcases h a with rfl | rfl <;> rcases h b with rfl | rfl <;> simp_all
+    by_cases ha : a=0 <;> by_cases hb : b=0
+    · exact ha.trans hb.symm
+    · simp [ha,hb] at hab
+    · simp [ha,hb] at hab
+    · exact (h a ha).trans (h b hb).symm
   have hc := Fintype.card_le_of_injective _ hi
   rw [f4_card, Fintype.card_fin] at hc
   omega
@@ -82,8 +87,10 @@ def rainbowDirection : Fin 4 → F4 :=
 theorem rainbowDirection_injective : Function.Injective rainbowDirection := by
   intro i j h
   fin_cases i <;> fin_cases j <;>
-    simp_all [rainbowDirection, rainbowOmega_ne_zero, rainbowOmega_ne_one,
-      rainbowOmega_sq_ne_zero, rainbowOmega_sq_ne_one, rainbowOmega_sq_ne_omega]
+    simp_all [rainbowDirection, rainbowOmega_ne_zero, rainbowOmega_ne_zero.symm,
+      rainbowOmega_ne_one, rainbowOmega_ne_one.symm, rainbowOmega_sq_ne_zero,
+      rainbowOmega_sq_ne_zero.symm, rainbowOmega_sq_ne_one, rainbowOmega_sq_ne_one.symm,
+      rainbowOmega_sq_ne_omega, rainbowOmega_sq_ne_omega.symm, CharTwo.neg_eq]
 
 theorem rainbowDirection_bijective : Function.Bijective rainbowDirection :=
   (Fintype.bijective_iff_injective_and_card _).mpr
@@ -98,8 +105,10 @@ def parityBit (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) (ν : Fin 4) : ZMod 2 :=
 theorem parityBit_shift (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) (μ ν : Fin 4) :
     parityBit hL (shiftSite x μ) ν = parityBit hL x ν + if ν = μ then 1 else 0 := by
   by_cases h : ν = μ
-  · subst ν; simp [parityBit, shiftSite]
-  · simp [parityBit, shiftSite, Function.update_of_ne h, h]
+  · subst ν
+    unfold parityBit shiftSite
+    simp only [Function.update_self, if_pos rfl, map_add,map_one]
+  · simp [parityBit, shiftSite,h]
 
 /-- The explicit parity-affine rainbow colouring, in the actual field F4. -/
 def rainbowColor (hL : ∀ ν, 2 ∣ L ν) (e : Link4D L) : F4 :=
@@ -132,15 +141,13 @@ private theorem rainbowColor_affine (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) (i 
     rainbowColor hL (x,i) =
       rainbowSlope hL x * rainbowDirection i + rainbowOffset hL x := by
   unfold rainbowColor rainbowSlope rainbowOffset
-  simp only [Prod.fst, Prod.snd, map_sum, mul_add, Finset.sum_add_distrib,
-    Finset.sum_mul, add_mul]
+  simp only [map_sum, mul_add, Finset.sum_add_distrib, Finset.sum_mul, add_mul]
   ring
 
 private theorem bitSum_eq_zero_or_one (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) :
     (∑ ν, parityBit hL x ν) = 0 ∨ (∑ ν, parityBit hL x ν) = 1 := by
-  let s : ZMod 2 := ∑ ν, parityBit hL x ν
-  change s = 0 ∨ s = 1
-  fin_cases s <;> decide
+  have h : ∀ s : ZMod 2, s=0 ∨ s=1 := by decide
+  exact h _
 
 private theorem rainbowSlope_ne_zero (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) :
     rainbowSlope hL x ≠ 0 := by
@@ -173,10 +180,12 @@ theorem rainbowColorAt_bijective (hL : ∀ ν, 2 ∣ L ν) (x : Site4D L) :
 private theorem fourColours_injective {a b δ : F4}
     (hab : a ≠ b) (hd : δ ≠ 0) (hcross : a + b ≠ δ) :
     Function.Injective (![a, b + δ, a + δ, b] : Fin 4 → F4) := by
-  have hac : a ≠ b + δ := fun h => hcross ((CharTwo.eq_add_iff_add_eq).mp h)
+  have hac : a ≠ b + δ := fun h => hcross
+    ((CharTwo.add_eq_iff_eq_add).mpr (by simpa only [add_comm] using h))
   have hbd : b ≠ a + δ := by
     intro h
-    exact hcross (by rw [add_comm]; exact (CharTwo.eq_add_iff_add_eq).mp h)
+    exact hcross (by rw [add_comm]; exact (CharTwo.add_eq_iff_eq_add).mpr
+      (by simpa only [add_comm] using h))
   have haa : a ≠ a + δ := by
     intro h
     exact hd (add_left_cancel (show a + δ = a + 0 by simpa using h.symm))
@@ -228,10 +237,13 @@ theorem rainbowPlaquette_unique (hL : ∀ ν, 2 ∣ L ν) (p : Plaquette4D L) (c
 
 def rainbowClass [∀ ν, NeZero (L ν)] (hL : ∀ ν, 2 ∣ L ν) (c : F4) :
     Finset (Link4D L) :=
-  Finset.univ.filter (fun e => rainbowColor hL e = c)
+  by
+    classical
+    exact Finset.univ.filter (fun e => rainbowColor hL e = c)
 
 theorem mem_rainbowClass [∀ ν, NeZero (L ν)] (hL : ∀ ν, 2 ∣ L ν) (c : F4)
     (e : Link4D L) : e ∈ rainbowClass hL c ↔ rainbowColor hL e = c := by
+  classical
   simp [rainbowClass]
 
 /-- The class has one link per actual site, rather than just an average share. -/

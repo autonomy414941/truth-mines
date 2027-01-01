@@ -48,6 +48,7 @@ private theorem diffMoment_sum_deriv_eq (n : ℕ) (x : ℝ) :
   have h := (hasDerivAt_diffMoment n 0 x).add (hasDerivAt_diffMoment n 1 x)
   have he : (fun t => diffMoment n 0 t + diffMoment n 1 t) =
       angularMoment (n+1) 0 := funext (diffMoment_sum_eq n)
+  change HasDerivAt (fun t => diffMoment n 0 t+diffMoment n 1 t) _ x at h
   rw [he] at h
   exact h.unique (hasDerivAt_angularMoment (n+1) 0 x)
 
@@ -92,7 +93,11 @@ private theorem diffMoment_variance_pos (n : ℕ) (x t : ℝ) :
       · refine ⟨Real.pi/3, ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩, ?_⟩
         have hsin : 0 < Real.sin (Real.pi/3) :=
           Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
-        simp only [W, angularWeight, Real.cos_pi_div_three, ht, sub_zero]
+        subst t
+        change 0 < angularWeight n x (Real.pi/3) * (1-Real.cos (Real.pi/3)) *
+          (Real.cos (Real.pi/3)-0)^2
+        unfold angularWeight
+        rw [Real.cos_pi_div_three]
         positivity
       · refine ⟨Real.pi/2, ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩, ?_⟩
         simpa [W, angularWeight, Real.sin_pi_div_two, Real.cos_pi_div_two]
@@ -150,7 +155,9 @@ theorem hasDerivAt_adjacentRatio (n : ℕ) (x : ℝ) :
     HasDerivAt (adjacentRatio n)
       ((angularMoment n 2 x * angularMoment n 0 x - (angularMoment n 1 x)^2) /
         (angularMoment n 0 x)^2) x := by
-  simpa only [adjacentRatio, pow_two] using
+  unfold adjacentRatio
+  change HasDerivAt (angularMoment n 1 / angularMoment n 0) _ x
+  simpa only [Nat.reduceAdd,pow_two] using
     (hasDerivAt_angularMoment n 1 x).div (hasDerivAt_angularMoment n 0 x)
       (angularMoment_zero_pos n x).ne'
 
@@ -183,6 +190,7 @@ theorem deriv_mul_adjacentRatio_bounds (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     deriv (fun t => t * adjacentRatio (n+1) t) x < 1 := by
   have ha := hasDerivAt_adjacentRatio (n+1) x
   have hp := (hasDerivAt_id' x).mul ha
+  change HasDerivAt (fun t=>t*adjacentRatio (n+1) t) _ x at hp
   have he : deriv (fun t => t * adjacentRatio (n+1) t) x =
       adjacentRatio (n+1) x + x * deriv (adjacentRatio (n+1)) x := by
     rw [hp.deriv, ha.deriv]
@@ -200,6 +208,9 @@ theorem deriv_mul_adjacentRatio_bounds (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
       funext t
       rw [← weighted_ratio_identity n t]
       ring
+    change HasDerivAt (fun t=>t-t*adjacentRatio (n+1) t) _ x at hL
+    change HasDerivAt (fun t=>2*((n+1:ℕ):ℝ)-(2*(n:ℝ)+1)*
+      (diffMoment n 0 t/angularMoment (n+1) 0 t)) _ x at hR
     rw [hf] at hL
     have hd := hL.unique hR
     have hneg := weighted_ratio_derivative_neg n x
@@ -223,6 +234,7 @@ theorem deriv_mul_adjacentRatio_pos (n : ℕ) {x : ℝ} (hx : 0 < x) :
 theorem deriv_mul_adjacentRatio_zero (n : ℕ) :
     deriv (fun t => t * adjacentRatio (n+1) t) 0 = 0 := by
   have h := (hasDerivAt_id' (0:ℝ)).mul (hasDerivAt_adjacentRatio (n+1) 0)
+  change HasDerivAt (fun t=>t*adjacentRatio (n+1) t) _ 0 at h
   simpa using h.deriv
 
 /-- The actual integer-order adjacent ratio in the Bessel integral
@@ -246,6 +258,7 @@ theorem modifiedBesselI_turan_bounds (n : ℕ) {x : ℝ} (hx : 0 < x) :
   have hM := angularMoment_zero_pos (n+1) x
   have hD := hasDerivAt_adjacentRatio (n+1) x
   have hprod := (hasDerivAt_id' x).mul hD
+  change HasDerivAt (fun t=>t*adjacentRatio (n+1) t) _ x at hprod
   have hR := angularMoment_first_recurrence (n+1) x
   have hS := angularMoment_sq_add_succ (n+1) x
   have he : d = x * (1 - a^2) - 2 * ((n+1 : ℕ) : ℝ) * a := by
@@ -256,12 +269,7 @@ theorem modifiedBesselI_turan_bounds (n : ℕ) {x : ℝ} (hx : 0 < x) :
     push_cast at *
     linear_combination angularMoment (n+1) 0 x * hR +
       x * angularMoment (n+1) 0 x * hS
-  have hdpos : 0 < d := by
-    dsimp [d]
-    rw [hprod.deriv, ← hD.deriv]
-    simp only [id_eq, one_mul]
-    exact add_pos_of_pos_of_nonneg (adjacentRatio_pos _ hx)
-      (mul_nonneg hx.le (deriv_adjacentRatio_nonneg _ _))
+  have hdpos : 0 < d := deriv_mul_adjacentRatio_pos n hx
   have hdlt := (deriv_mul_adjacentRatio_bounds n hx.le).2
   have hI := modifiedBesselI_pos (n+1) hx
   have hrec := modifiedBesselI_three_term n x
@@ -277,7 +285,7 @@ theorem modifiedBesselI_turan_bounds (n : ℕ) {x : ℝ} (hx : 0 < x) :
   change d < 1 at hdlt
   rw [hdEq] at hdlt
   constructor
-  · exact pos_of_mul_pos_left ((div_pos_iff_of_pos_right hi2).mp hdpos) hx.le
+  · exact pos_of_mul_pos_right ((div_pos_iff_of_pos_right hi2).mp hdpos) hx.le
   · apply (lt_div_iff₀ hx).2
     simpa [mul_comm] using (div_lt_iff₀ hi2).mp hdlt
 
