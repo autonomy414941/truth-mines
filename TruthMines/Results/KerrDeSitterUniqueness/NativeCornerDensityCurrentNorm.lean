@@ -80,8 +80,10 @@ theorem nativeCornerInteriorDensity_currentNorm_eq (S:Space)(T:GlobalTwist S)
     (cornerNormalizedPull_smoothAt 1 t (fs.contDiffAt (x:=cornerShiftEquiv t (A z)))).differentiableAt
       (by simp)
   have hgrad:gradSq u z=conformalDot 1 f f p:=by
-    rw [E,horizonAffine_gradSq (c 0) (c 1) false hs,
-      cornerNormalizedPull_gradSq 1 t (fs.differentiable (by simp) p)]
+    rw [E,horizonAffine_gradSq (c 0) (c 1) false hs]
+    change gradSq (cornerNormalizedPull 1 t f) (A z)=
+      conformalDot 1 f f (cornerShiftEquiv t (A z))
+    rw [cornerNormalizedPull_gradSq 1 t (z:=A z) (fs.differentiable (by simp) _)]
     simp
   have hsq:gradSq u z=∑ i:Fin 2,(orbD i f p)^2:=by
     rw [hgrad,Fin.sum_univ_two]
