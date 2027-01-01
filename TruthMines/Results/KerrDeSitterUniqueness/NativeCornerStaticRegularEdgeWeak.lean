@@ -443,6 +443,7 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
       · rw [indicator_of_notMem hz,Az z hz]
     have H:Integrable ((tsupport φ).indicator A) (volume.restrict U):=by
       apply (integrable_indicator_iff (show MeasurableSet (tsupport φ) from isClosed_closure.measurableSet)).mpr
+      change Integrable A ((volume.restrict U).restrict (tsupport φ))
       rw [Measure.restrict_restrict (show MeasurableSet (tsupport φ) from isClosed_closure.measurableSet),inter_comm]
       exact hAi
     rwa [J] at H
