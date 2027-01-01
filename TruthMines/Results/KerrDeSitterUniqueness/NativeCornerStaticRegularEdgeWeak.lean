@@ -40,7 +40,9 @@ private theorem static_conductivity_eq {q h:E₂→ℝ}{z:E₂}
     (hq:ContDiffAt ℝ ∞ q z)(hh:ContDiffAt ℝ ∞ h z)(hpos:0<q z):
     conductivityDiv q h z=q z*(Δ h z-cornerStaticDrift q h z):=by
   unfold conductivityDiv cornerStaticDrift
-  rw [euclidean_laplacian_eq_partial_sum hh,Fin.sum_univ_two,Fin.sum_univ_two,
+  rw [euclidean_laplacian_eq_partial_sum hh]
+  simp only [Fin.sum_univ_two]
+  rw [
     partialDeriv_mul (hq.differentiableAt (by simp)) ((static_partial_smoothAt hh 0).differentiableAt (by simp)),
     partialDeriv_mul (hq.differentiableAt (by simp)) ((static_partial_smoothAt hh 1).differentiableAt (by simp))]
   field_simp [hpos.ne']
@@ -79,8 +81,7 @@ theorem cornerStatic_regularFields_divergence {U:Set E₂}(hU:IsOpen U)
     rw [euclidean_laplacian_eq_partial_sum hqs]
     apply Finset.sum_congr rfl
     intro i _
-    unfold partialDeriv
-    rw [(hg i).fderiv_eq]
+    exact congrArg (fun L:E₂→L[ℝ]ℝ=>L (stdBasis i)) (hg i).fderiv_eq
   have hdivp:conductivityDiv q p z= -Q z*q z/2:=by
     rw [static_conductivity_eq hqs hps (hpos z hz),hP z hz]
     ring
@@ -98,11 +99,9 @@ theorem cornerStatic_regularFields_divergence {U:Set E₂}(hU:IsOpen U)
       ring
     have H:partialDeriv i (fun w=>q w*partialDeriv i a w) z=
         partialDeriv i (fun w=>q w*partialDeriv i f w-q w*partialDeriv i p w) z:=by
-      unfold partialDeriv
-      rw [E.fderiv_eq]
-    rw [H,partialDeriv_sub (hqs.mul (static_partial_smoothAt hfs i)).differentiableAt
-      (hqs.mul (static_partial_smoothAt hps i)).differentiableAt]
-    all_goals simp
+      exact congrArg (fun L:E₂→L[ℝ]ℝ=>L (stdBasis i)) E.fderiv_eq
+    rw [H,partialDeriv_sub ((hqs.mul (static_partial_smoothAt hfs i)).differentiableAt (by simp))
+      ((hqs.mul (static_partial_smoothAt hps i)).differentiableAt (by simp))]
   have hdiva:conductivityDiv q a z= -Q z*q z/2:=by
     rw [hdivsub,hdivlog,hQ z hz,hdivp]
     ring
@@ -124,7 +123,9 @@ theorem cornerEdgeCutoff_deriv (n:ℕ)(d:ℝ):
   let k:=cornerAngularScale n
   have h:HasDerivAt (fun x:ℝ=>k*x-1) k d:=by simpa using ((hasDerivAt_id d).const_mul k).sub_const (1:ℝ)
   have D:=((Real.smoothTransition.contDiff:ContDiff ℝ ∞ Real.smoothTransition).differentiable (by simp) (k*d-1)).hasDerivAt.comp d h
-  simpa [cornerEdgeCutoff,k,mul_comm] using D.deriv
+  have H:=D.deriv
+  change deriv (cornerEdgeCutoff n) d=_ at H
+  simpa only [Function.comp_apply,k,mul_comm] using H
 
 private theorem cornerEdgeCutoff_eventually {d:ℝ}(hd:0<d):
     ∀ᶠ n in atTop,cornerEdgeCutoff n d=1∧deriv (cornerEdgeCutoff n) d=0:=by
@@ -152,8 +153,9 @@ theorem cornerEdgeCutoff_weighted_deriv_bound:
 private def edgeTest (n:ℕ)(φ:E₂→ℝ)(z:E₂):ℝ:=cornerEdgeCutoff n (z 1)*φ z
 
 private theorem edgeTest_smooth (n:ℕ){φ:E₂→ℝ}(hs:ContDiff ℝ ∞ φ):
-    ContDiff ℝ ∞ (edgeTest n φ):=
-  ((cornerEdgeCutoff_smooth n).comp (EuclideanSpace.proj (1:Fin 2)).contDiff).mul hs
+    ContDiff ℝ ∞ (edgeTest n φ):=by
+  change ContDiff ℝ ∞ (fun z:E₂=>cornerEdgeCutoff n (z 1)*φ z)
+  exact ((cornerEdgeCutoff_smooth n).comp (EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).contDiff).mul hs
 
 private theorem edgeTest_support_subset (n:ℕ)(φ:E₂→ℝ):
     tsupport (edgeTest n φ)⊆tsupport φ∩{z:E₂|(cornerAngularScale n)⁻¹≤z 1}:=by
@@ -161,6 +163,7 @@ private theorem edgeTest_support_subset (n:ℕ)(φ:E₂→ℝ):
   · intro z hz
     change edgeTest n φ z≠0 at hz
     refine ⟨subset_closure (show φ z≠0 by intro h;exact hz (by simp [edgeTest,h])),?_⟩
+    change (cornerAngularScale n)⁻¹≤z 1
     by_contra! H
     have harg:cornerAngularScale n*z 1-1≤0:=by
       have J:=mul_le_mul_of_nonneg_left H.le (cornerAngularScale_pos n).le
@@ -182,18 +185,19 @@ private theorem edgeTest_partial {φ:E₂→ℝ}(hs:ContDiff ℝ ∞ φ)(n:ℕ)(
     partialDeriv i (edgeTest n φ) z=cornerEdgeCutoff n (z 1)*partialDeriv i φ z+
       (if i=1 then deriv (cornerEdgeCutoff n) (z 1)*φ z else 0):=by
   let k:=cornerEdgeCutoff n
+  let P:E₂→L[ℝ]ℝ:=EuclideanSpace.proj (1:Fin 2)
   have hk:ContDiff ℝ ∞ k:=cornerEdgeCutoff_smooth n
-  have hcoord:DifferentiableAt ℝ (fun z:E₂=>k (z 1)) z:=
-    (hk.differentiable (by simp) (z 1)).comp z (EuclideanSpace.proj (1:Fin 2)).differentiableAt
+  have hcoord:DifferentiableAt ℝ (fun z:E₂=>k (z 1)) z:=by
+    change DifferentiableAt ℝ (k∘P) z
+    exact (hk.differentiable (by simp) (P z)).comp z P.differentiableAt
   have hD:partialDeriv i (fun z:E₂=>k (z 1)) z=
       if i=1 then deriv k (z 1) else 0:=by
-    unfold partialDeriv
-    rw [fderiv_comp z (hk.differentiable (by simp) (z 1)) (EuclideanSpace.proj (1:Fin 2)).differentiableAt]
-    rw [(EuclideanSpace.proj (1:Fin 2)).fderiv]
-    have E:(EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)) (stdBasis i)=if i=1 then 1 else 0:=by
-      simp [stdBasis,PiLp.single_apply,eq_comm]
+    change fderiv ℝ (k∘P) z (stdBasis i)=_
+    rw [fderiv_comp z (hk.differentiable (by simp) (P z)) P.differentiableAt,P.fderiv]
+    have E:P (stdBasis i)=if i=1 then 1 else 0:=by
+      simp [P,stdBasis,PiLp.single_apply,eq_comm]
     rw [ContinuousLinearMap.comp_apply,E]
-    split <;> simp [deriv]
+    split <;> simp [deriv,P]
   unfold edgeTest
   rw [partialDeriv_mul hcoord (hs.differentiable (by simp) z),hD]
   split <;> ring
@@ -209,14 +213,14 @@ private theorem compact_conductivity_green {U:Set E₂}(hU:IsOpen U)
     (∫z,cornerWeightedGradientPair q h φ z)=∫z,Q z*q z*φ z/2:=by
   let K:=tsupport φ
   let F(i:Fin 2):E₂→ℝ:=fun z=>q z*partialDeriv i h z
-  have C(i:Fin 2):ContDiffOn ℝ ∞ (F i) U:=hq.mul
+  have hFlux(i:Fin 2):ContDiffOn ℝ ∞ (F i) U:=hq.mul
     ((hh.fderiv_of_isOpen hU (m:=∞) (by simp)).clm_apply contDiffOn_const)
   have H(i:Fin 2):
       Integrable (fun z=>F i z*partialDeriv i φ z) volume∧
       Integrable (fun z=>partialDeriv i (F i) z*φ z) volume∧
       (∫z,F i z*partialDeriv i φ z)= -(∫z,partialDeriv i (F i) z*φ z):=by
     obtain ⟨w,hw,_,he⟩:=exists_compact_smooth_extension hφ.2.1 hU hφ.2.2
-      (fun z hz=>(C i).contDiffAt (hU.mem_nhds hz))
+      (fun z hz=>(hFlux i).contDiffAt (hU.mem_nhds hz))
     have E(z:E₂):F i z*partialDeriv i φ z=w z*partialDeriv i φ z:=by
       by_cases hz:z∈K
       · rw [(he z hz).eq_of_nhds]
@@ -256,7 +260,11 @@ private theorem compact_conductivity_green {U:Set E₂}(hU:IsOpen U)
 private theorem edge_restrict_support {r:ℝ}{φ:E₂→ℝ}{f:E₂→ℝ}
     (hz:∀z∉tsupport φ,f z=0):
     (∫z in nativeCornerStrip 0 r∩tsupport φ,f z)=∫z in nativeCornerStrip 0 r,f z:=by
-  rw [inter_comm,←Measure.restrict_restrict isClosed_closure.measurableSet]
+  have he:(volume:Measure E₂).restrict (nativeCornerStrip 0 r∩tsupport φ)=
+      (volume.restrict (nativeCornerStrip 0 r)).restrict (tsupport φ):=by
+    rw [Measure.restrict_restrict (isClosed_closure (s:=support φ)).measurableSet,inter_comm]
+  change (∫z,f z ∂(volume:Measure E₂).restrict (nativeCornerStrip 0 r∩tsupport φ))=_
+  rw [he]
   exact setIntegral_eq_integral_of_forall_compl_eq_zero hz
 
 /-- Weak equation for actual compact tests which are allowed to cross
@@ -296,12 +304,12 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
   let D:=|M|+|M0|+|M1|+1
   have hD:0≤D:=by dsimp [D]; positivity
   have hφb(z:E₂)(hz:z∈K):|φ z|≤D:=
-    (by simpa only [Real.norm_eq_abs] using hM z (hKφ hz)).trans (by dsimp [D];linarith [le_abs_self M,abs_nonneg M0,abs_nonneg M1])
+    (show |φ z|≤M by simpa only [Real.norm_eq_abs] using hM z (hKφ hz)).trans (by dsimp [D];linarith [le_abs_self M,abs_nonneg M0,abs_nonneg M1])
   have hφd(i:Fin 2)(z:E₂)(hz:z∈K):|partialDeriv i φ z|≤D:=by
     fin_cases i
-    · exact (by simpa only [Real.norm_eq_abs] using hM0 z (hKφ hz)).trans
+    · exact (show |partialDeriv 0 φ z|≤M0 by simpa only [Real.norm_eq_abs] using hM0 z (hKφ hz)).trans
         (by dsimp [D];linarith [le_abs_self M0,abs_nonneg M,abs_nonneg M1])
-    · exact (by simpa only [Real.norm_eq_abs] using hM1 z (hKφ hz)).trans
+    · exact (show |partialDeriv 1 φ z|≤M1 by simpa only [Real.norm_eq_abs] using hM1 z (hKφ hz)).trans
         (by dsimp [D];linarith [le_abs_self M1,abs_nonneg M,abs_nonneg M0])
   have hhd(i:Fin 2)(z:E₂):|partialDeriv i h z|≤G z:=
     microscopic_coordinate_abs_le (planarGradient h z) i
@@ -347,7 +355,7 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
     rw [Real.norm_eq_abs,show E n z=q z*partialDeriv 1 h z*φ z*deriv (cornerEdgeCutoff n) (z 1) from rfl,
       abs_mul,abs_mul,abs_mul,abs_of_nonneg H.1]
     calc
-      _=(q z*|deriv (cornerEdgeCutoff n) (z 1)|)*|partialDeriv 1 h z|*|φ z|:=by ring
+      _=(q z*|deriv (cornerEdgeCutoff n) (z 1)|) * |partialDeriv 1 h z| * |φ z|:=by ring
       _≤(C*L)*G z*D:=mul_le_mul
         (mul_le_mul HB (hhd 1 z) (abs_nonneg _) (by positivity))
         (hφb z hz) (abs_nonneg _) (by positivity)
@@ -407,7 +415,7 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
       funext z
       unfold cornerWeightedGradientPair A E
       rw [edgeTest_partial hφ.1 n 0 z,edgeTest_partial hφ.1 n 1 z]
-      simp only [show (0:Fin 2)≠1 by decide,if_false,if_true,add_zero]
+      simp only [show (0:Fin 2)≠1 by decide,ite_false,ite_true,add_zero]
       ring
     have J2:(fun z=>Q z*q z*edgeTest n φ z/2)=fun z=>cornerEdgeCutoff n (z 1)*B z:=by
       funext z;unfold edgeTest B;ring
