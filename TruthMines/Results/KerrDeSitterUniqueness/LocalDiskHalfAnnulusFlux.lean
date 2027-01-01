@@ -144,13 +144,14 @@ theorem upper_halfAnnulus_select_radius {R M:ℝ}(hR:0<R)(hM:0≤M)
 /-- Nonnegative normal diameter flux is bounded by the actual annular
 mass. The conclusion concerns ordinary integrable line data in real
 coordinates. -/
-theorem halfDisk_normal_flux_le_annular_mass {R M:ℝ}(hR:0<R)(hM:0≤M)
+private theorem halfDisk_normal_flux_bounds {R M:ℝ}(hR:0<R)(hM:0≤M)
     (F:Plane→Plane)(hF:ContDiffOn ℝ ∞ F (ball 0 (3*R)))
     (hdiv:∀z∈ball (0:Plane) (2*R)∩{z|0<z 1},divergence F z=0)
     (hsign:∀t∈Icc (-2*R) (2*R),0≤F (microscopicEuclidean (t,0)) 1)
     (hMass:(∫z in (ball (0:Plane) (2*R) \ closedBall 0 R)∩{z|0<z 1},‖F z‖)≤M) :
-    IntegrableOn (fun t=>F (microscopicEuclidean (t,0)) 1) (Icc (-R) R) volume ∧
-      (∫t in Icc (-R) R,F (microscopicEuclidean (t,0)) 1)≤M/R+1 := by
+    (IntegrableOn (fun t=>F (microscopicEuclidean (t,0)) 1) (Icc (-R) R) volume ∧
+      (∫t in Icc (-R) R,F (microscopicEuclidean (t,0)) 1)≤M/R+1) ∧
+    ∃r∈Ioo R (2*R),(∫t in -r..r,|F (microscopicEuclidean (t,0)) 1|)≤M/R+1 := by
   obtain ⟨r,hr,hb⟩:=upper_halfAnnulus_select_radius hR hM F hF hMass
   have hrp:0<r:=hR.trans hr.1
   have hr3:r<3*R:=hr.2.trans (by linarith)
@@ -206,8 +207,8 @@ theorem halfDisk_normal_flux_le_annular_mass {R M:ℝ}(hR:0<R)(hM:0≤M)
       simp [microscopicEuclidean,Fin.sum_univ_two,Real.sqrt_sq_eq_abs]
     have hle:‖microscopicEuclidean (t,0)‖≤2*R:=by rw [hnorm];exact abs_le.mpr ⟨by linarith [ht.1],ht.2⟩
     exact congrArg (fun z:Plane=>z 1) ((hEq _ (mem_closedBall.mpr (by simpa only [dist_zero_right] using hle))).eq_of_nhds)
-  have hlarge:Icc (-r) r⊆Icc (-2*R) (2*R):=Icc_subset_Icc (by linarith) hr.2.le
-  have hsmall:Icc (-R) R⊆Icc (-r) r:=Icc_subset_Icc (by linarith) hr.1.le
+  have hlarge:Icc (-r) r⊆Icc (-2*R) (2*R):=Icc_subset_Icc (by linarith [hr.2]) hr.2.le
+  have hsmall:Icc (-R) R⊆Icc (-r) r:=Icc_subset_Icc (by linarith [hr.1]) hr.1.le
   have idr:IntegrableOn d (Icc (-r) r) volume:=idall.mono_set hlarge
   have hmono:(∫t in Icc (-R) R,d t)≤∫t in Icc (-r) r,d t:=
     setIntegral_mono_set idr ((ae_restrict_mem measurableSet_Icc).mono fun t ht=>hsign t (hlarge ht))
@@ -216,6 +217,29 @@ theorem halfDisk_normal_flux_le_annular_mass {R M:ℝ}(hR:0<R)(hM:0≤M)
     rw [integral_Icc_eq_integral_Ioc,←intervalIntegral.integral_of_le (by linarith: -r≤r)]
     change (∫t in -r..r,F (microscopicEuclidean (t,0)) 1)=_
     exact (sub_eq_zero.mp hflux.symm).symm
-  exact ⟨idr.mono_set hsmall, hmono.trans (hd.trans_le ((mul_le_mul_of_nonneg_left hm hrp.le).trans hb))⟩
+  have hlast : (∫t in Icc (-r) r,d t)≤M/R+1 := hd.trans_le ((mul_le_mul_of_nonneg_left hm hrp.le).trans hb)
+  refine ⟨⟨idr.mono_set hsmall,hmono.trans hlast⟩,r,hr,?_⟩
+  rw [intervalIntegral.integral_of_le (by linarith : -r≤r),←integral_Icc_eq_integral_Ioc]
+  refine (setIntegral_congr_fun measurableSet_Icc (fun t ht=>abs_of_nonneg (hsign t (hlarge ht)))).trans_le hlast
+
+/-- The nonnegative diameter integral on the fixed smaller interval. -/
+theorem halfDisk_normal_flux_le_annular_mass {R M:ℝ}(hR:0<R)(hM:0≤M)
+    (F:Plane→Plane)(hF:ContDiffOn ℝ ∞ F (ball 0 (3*R)))
+    (hdiv:∀z∈ball (0:Plane) (2*R)∩{z|0<z 1},divergence F z=0)
+    (hsign:∀t∈Icc (-2*R) (2*R),0≤F (microscopicEuclidean (t,0)) 1)
+    (hMass:(∫z in (ball (0:Plane) (2*R) \ closedBall 0 R)∩{z|0<z 1},‖F z‖)≤M) :
+    IntegrableOn (fun t=>F (microscopicEuclidean (t,0)) 1) (Icc (-R) R) volume ∧
+      (∫t in Icc (-R) R,F (microscopicEuclidean (t,0)) 1)≤M/R+1 :=
+  (halfDisk_normal_flux_bounds hR hM F hF hdiv hsign hMass).1
+
+/-- The selected radius also controls the absolute normal trace on its
+own larger diameter, using the prescribed actual nonnegativity. -/
+theorem exists_halfDisk_diameter_flux_bound_of_annular_L1 {R M:ℝ}(hR:0<R)(hM:0≤M)
+    (F:Plane→Plane)(hF:ContDiffOn ℝ ∞ F (ball 0 (3*R)))
+    (hdiv:∀z∈ball (0:Plane) (2*R)∩{z|0<z 1},divergence F z=0)
+    (hsign:∀t∈Icc (-2*R) (2*R),0≤F (microscopicEuclidean (t,0)) 1)
+    (hMass:(∫z in (ball (0:Plane) (2*R) \ closedBall 0 R)∩{z|0<z 1},‖F z‖)≤M) :
+    ∃r∈Ioo R (2*R),(∫t in -r..r,|F (microscopicEuclidean (t,0)) 1|)≤M/R+1 :=
+  (halfDisk_normal_flux_bounds hR hM F hF hdiv hsign hMass).2
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
