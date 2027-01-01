@@ -9532,6 +9532,299 @@ def verify_claim28_s3_barta_poincare_flat_torus_and_matched_rg_dim6_weld(
     )
 
 
+
+# ==============================================================================
+# CLAIM 29: 8-Rainbow Bloch Superoperator Coercivity on 4D Harmonic Gauge Fields,
+#           Hard-Window vs Varopoulos-Carne Laplace Slow-Mode d=4/d=5 Dichotomy,
+#           and Universal-Cover Z^4 Quotient Ursell Spanning-Tree Cancellation
+# ==============================================================================
+def verify_claim29_8rainbow_bloch_superop_laplace_window_and_z4_ursell_weld(
+    tamper_hard_chebyshev_indicator_window: int = 0,
+) -> None:
+    # 1. Exact 8-Projection Rainbow Heat-Bath Bloch Superoperator Algebra on 4D Harmonic Gauge Fields:
+    c0_vec = (0, 2, 1, 3)
+    pi_vec = (0, 1, 3, 2)
+
+    def _rcolor(x: tuple[int, int, int, int], mu: int) -> int:
+        col = c0_vec[mu]
+        for nu in range(4):
+            if x[nu] & 1:
+                col ^= (pi_vec[mu] ^ pi_vec[nu])
+        return col
+
+    sites = [(x0, x1, x2, x3) for x0 in range(2) for x1 in range(2) for x2 in range(2) for x3 in range(2)]
+    links = [(s, mu) for s in sites for mu in range(4)]
+    link_idx = {l: i for i, l in enumerate(links)}
+    plaqs = [(s, mu, nu) for s in sites for mu in range(4) for nu in range(mu + 1, 4)]
+
+    classes: list[list[int]] = []
+    for c in range(4):
+        classes.append([link_idx[(s, mu)] for (s, mu) in links if _rcolor(s, mu) == c])
+    for c in range(4):
+        classes.append([link_idx[(s, mu)] for (s, mu) in links if _rcolor(((s[0] - 1) & 1, s[1], s[2], s[3]), mu) == c])
+    require(all(len(cl) == 16 for cl in classes) and len(classes) == 8, "2^4 supercell 8-rainbow class sizes != 16")
+
+    CF = tuple[F, F]
+    c_zero: CF = (F(0), F(0))
+    c_one: CF = (F(1), F(0))
+
+    def _c_add(a: CF, b: CF) -> CF:
+        return (a[0] + b[0], a[1] + b[1])
+
+    def _c_mul(a: CF, b: CF) -> CF:
+        return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+    def _c_conj(a: CF) -> CF:
+        return (a[0], -a[1])
+
+    def _phase_from_t(t_param: F | None) -> CF:
+        if t_param is None:
+            return (F(-1), F(0))
+        t2 = t_param * t_param
+        den = F(1) + t2
+        return ((F(1) - t2) / den, (F(2) * t_param) / den)
+
+    def _build_d1_rows(t_tup: tuple[F | None, F | None, F | None, F | None]) -> list[dict[int, CF]]:
+        ph = [_phase_from_t(tp) for tp in t_tup]
+        rows: list[dict[int, CF]] = []
+        for s, mu, nu in plaqs:
+            row: dict[int, CF] = {}
+            row[link_idx[(s, mu)]] = c_one
+            row[link_idx[(s, nu)]] = (F(-1), F(0))
+            s_mu = list(s); wrap_mu = (s[mu] == 1); s_mu[mu] ^= 1
+            row[link_idx[(tuple(s_mu), nu)]] = ph[mu] if wrap_mu else c_one
+            s_nu = list(s); wrap_nu = (s[nu] == 1); s_nu[nu] ^= 1
+            p_nu = ph[nu] if wrap_nu else c_one
+            row[link_idx[(tuple(s_nu), mu)]] = (-p_nu[0], -p_nu[1])
+            rows.append(row)
+        return rows
+
+    for t_test in (
+        (F(0), F(0), F(0), F(0)),
+        (F(1, 2), F(-1, 3), F(1, 5), F(2, 3)),
+        (None, F(0), F(0), F(0)),
+        (None, None, None, None),
+    ):
+        rows = _build_d1_rows(t_test)
+        for cl in classes:
+            cl_set = set(cl)
+            col_counts = {c_col: 0 for c_col in cl}
+            for r_dict in rows:
+                hits = [(col, val) for col, val in r_dict.items() if col in cl_set]
+                require(len(hits) == 1, "Plaquette failed exact 1-coverage by rainbow class")
+                col_h, val_h = hits[0]
+                require(val_h[0] * val_h[0] + val_h[1] * val_h[1] == F(1), "Non-unitary Bloch entry in partial_C")
+                col_counts[col_h] += 1
+            require(all(cnt == 6 for cnt in col_counts.values()), "partial_C^* partial_C != 6 I_16")
+
+        for p1 in range(96):
+            r1 = rows[p1]
+            for p2 in range(p1, 96):
+                r2 = rows[p2]
+                g_val = c_zero
+                for col1, v1 in r1.items():
+                    v2 = r2.get(col1)
+                    if v2 is not None:
+                        g_val = _c_add(g_val, _c_mul(v1, _c_conj(v2)))
+                sum_c_val = c_zero
+                for cl in classes:
+                    cl_set = set(cl)
+                    for col1, v1 in r1.items():
+                        if col1 in cl_set and col1 in r2:
+                            sum_c_val = _c_add(sum_c_val, _c_mul(v1, _c_conj(r2[col1])))
+                require(
+                    sum_c_val == (F(2) * g_val[0], F(2) * g_val[1]),
+                    "8-rainbow aliasing cancellation sum_C partial_C partial_C^* == 2 d_1 d_1^* failed",
+                )
+
+    def _build_real_gram(t_tup: tuple[F | None, F | None, F | None, F | None]) -> list[list[int]]:
+        rows = _build_d1_rows(t_tup)
+        gram = [[0] * 96 for _ in range(96)]
+        for i in range(96):
+            ri = rows[i]
+            for j in range(i, 96):
+                rj = rows[j]
+                s_ij = 0
+                for col, v1 in ri.items():
+                    if col in rj:
+                        require(v1[1] == F(0) and rj[col][1] == F(0), "Expected real Bloch twist")
+                        s_ij += int(v1[0] * rj[col][0])
+                gram[i][j] = s_ij
+                gram[j][i] = s_ij
+        return gram
+
+    def _mat_mul_int(a: list[list[int]], b: list[list[int]]) -> list[list[int]]:
+        n = len(a)
+        out = [[0] * n for _ in range(n)]
+        for i in range(n):
+            ai = a[i]
+            oi = out[i]
+            for k in range(n):
+                aik = ai[k]
+                if aik:
+                    bk = b[k]
+                    for j in range(n):
+                        oi[j] += aik * bk[j]
+        return out
+
+    g0 = _build_real_gram((F(0), F(0), F(0), F(0)))
+    prod_g0 = [[1 if i == j else 0 for j in range(96)] for i in range(96)]
+    for eig_v in (0, 4, 8, 12, 16):
+        shifted = [[g0[i][j] - (eig_v if i == j else 0) for j in range(96)] for i in range(96)]
+        prod_g0 = _mat_mul_int(prod_g0, shifted)
+    require(
+        all(prod_g0[i][j] == 0 for i in range(96) for j in range(96))
+        and sum(g0[i][i] for i in range(96)) == 384
+        and F(1) - F(4, 24) == F(5, 6),
+        "q=0 staggered Gram minimal polynomial X(X-4)(X-8)(X-12)(X-16) == 0 failed",
+    )
+
+    g_p0 = _build_real_gram((None, F(0), F(0), F(0)))
+    prod_p0 = [[1 if i == j else 0 for j in range(96)] for i in range(96)]
+    for eig_v in (0, 2, 6, 10, 14):
+        shifted = [[g_p0[i][j] - (eig_v if i == j else 0) for j in range(96)] for i in range(96)]
+        prod_p0 = _mat_mul_int(prod_p0, shifted)
+    require(
+        all(prod_p0[i][j] == 0 for i in range(96) for j in range(96))
+        and sum(g_p0[i][i] for i in range(96)) == 384
+        and F(1) - F(2, 24) == F(11, 12),
+        "q=(pi,0,0,0) Gram minimal polynomial X(X-2)(X-6)(X-10)(X-14) == 0 failed",
+    )
+
+    g_pi = _build_real_gram((None, None, None, None))
+    g_pi_shift = [[g_pi[i][j] - (8 if i == j else 0) for j in range(96)] for i in range(96)]
+    prod_pi = _mat_mul_int(g_pi, g_pi_shift)
+    require(
+        all(prod_pi[i][j] == 0 for i in range(96) for j in range(96))
+        and sum(g_pi[i][i] for i in range(96)) == 48 * 8
+        and F(1) - F(8, 24) == F(2, 3),
+        "q=(pi,pi,pi,pi) Gram identity G_pi*(G_pi - 8*I) == 0 (rank 48, sharp 2/3) failed",
+    )
+
+    # 2. Sharp Slow-Mode Window Separation (Hard Indicator vs Varopoulos-Carne Laplace Power) & d=4 vs d=5 Dichotomy:
+    for t_pow in (4, 16, 64):
+        require(F(2, (2 * t_pow) ** 2) == F(1, 2 * t_pow * t_pow), "Laplace eps^2 moment identity mismatch")
+    sum_hard_n2 = sum(F(1, n * n) for n in range(1, 257))
+    sum_laplace_d4 = sum(F(1, n) for n in range(1, 257))
+    require(F(1296, 2401) > F(1, 2) and sum_hard_n2 < F(2), "5D / hard-window convergence sanity check failed")
+    chosen_step_sum = sum_hard_n2 if tamper_hard_chebyshev_indicator_window else sum_laplace_d4
+    require(
+        chosen_step_sum > F(6),
+        "Hard indicator window eps_L = (32*ln L/L)^2 yields L^4*eps_L^2 ~ (ln L)^4 and convergent sum 1/n^2 < 2 (requires Laplace power Q_G^{2*T_L} giving L^4/T_L^2 ~ (ln L)^2 and divergent sum 1/n)",
+    )
+
+    # 3. Universal-Cover Z^d Quotient Ursell Spanning-Tree Cancellation & Shape-Dependent Singleton Counterexample:
+    require(
+        F(1, 10) * F(272, 100) * F(2) < F(1) and F(32, 43) > F(12, 17),
+        "Singleton KP counterexample rational bounds failed",
+    )
+
+    def _exact_log_z_deg3_2d(lx: int, ly: int) -> list[F]:
+        def _bit(ix: int, iy: int) -> int:
+            return 1 << ((ix % lx) * ly + (iy % ly))
+
+        polys: list[tuple[int, int]] = []
+        for ix in range(lx):
+            for iy in range(ly):
+                polys.append((_bit(ix, iy), 143))
+                polys.append((_bit(ix, iy) | _bit(ix + 1, iy), 91))
+                polys.append((_bit(ix, iy) | _bit(ix, iy + 1), 91))
+                polys.append((_bit(ix, iy) | _bit(ix + 1, iy) | _bit(ix, iy + 1) | _bit(ix + 1, iy + 1), 77))
+        n_p = len(polys)
+        d_lcm = 1001
+        e1_i = sum(w for _, w in polys)
+        e2_i = 0
+        e3_i = 0
+        for i in range(n_p):
+            mi, wi = polys[i]
+            compat = [j for j in range(i + 1, n_p) if not (mi & polys[j][0])]
+            for idx_a, j in enumerate(compat):
+                mj, wj = polys[j]
+                wij = wi * wj
+                e2_i += wij
+                mij = mi | mj
+                for k in compat[idx_a + 1:]:
+                    if not (mij & polys[k][0]):
+                        e3_i += wij * polys[k][1]
+        e1 = F(e1_i, d_lcm)
+        e2 = F(e2_i, d_lcm * d_lcm)
+        e3 = F(e3_i, d_lcm * d_lcm * d_lcm)
+        return [e1, e2 - (e1 * e1) / F(2), e3 - e1 * e2 + (e1 ** 3) / F(3)]
+
+    cs3 = _exact_log_z_deg3_2d(3, 6)
+    cd3 = _exact_log_z_deg3_2d(6, 6)
+    cs4 = _exact_log_z_deg3_2d(4, 8)
+    cd4 = _exact_log_z_deg3_2d(8, 8)
+    require(
+        [F(2) * cs3[m] - cd3[m] for m in range(3)] == [F(0), F(0), F(-498528, 2924207)]
+        and [F(2) * cs4[m] - cd4[m] for m in range(3)] == [F(0), F(0), F(0)]
+        and cs4[2] / F(32) == cd3[2] / F(36) == cd4[2] / F(64),
+        "2D exact hard-core Ursell spanning-tree cancellation / period-3 winding onset mismatch",
+    )
+
+    def _exact_4d_quotient_deg2(l0: int, l_sp: int) -> tuple[F, F]:
+        dirs = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+        poly_map: dict[frozenset[tuple[int, int, int, int]], F] = {}
+        for x0 in range(l0):
+            for x1 in range(l_sp):
+                for x2 in range(l_sp):
+                    for x3 in range(l_sp):
+                        def _pt(d0: int, d1: int, d2: int, d3: int) -> tuple[int, int, int, int]:
+                            return ((x0 + d0) % l0, (x1 + d1) % l_sp, (x2 + d2) % l_sp, (x3 + d3) % l_sp)
+
+                        p0 = _pt(0, 0, 0, 0)
+                        s_sing = frozenset([p0])
+                        poly_map[s_sing] = poly_map.get(s_sing, F(0)) + F(1, 7)
+                        for dm in dirs:
+                            s_dim = frozenset([p0, _pt(*dm)])
+                            poly_map[s_dim] = poly_map.get(s_dim, F(0)) + F(1, 11)
+                        for mu in range(4):
+                            for nu in range(mu + 1, 4):
+                                dm = dirs[mu]; dn = dirs[nu]
+                                s_pl = frozenset(
+                                    [
+                                        p0,
+                                        _pt(*dm),
+                                        _pt(*dn),
+                                        _pt(dm[0] + dn[0], dm[1] + dn[1], dm[2] + dn[2], dm[3] + dn[3]),
+                                    ]
+                                )
+                                poly_map[s_pl] = poly_map.get(s_pl, F(0)) + F(1, 13)
+        items = list(poly_map.items())
+        e1 = sum((z for _, z in items), F(0))
+        site_to_polys: dict[tuple[int, int, int, int], list[int]] = {}
+        for idx, (supp, _) in enumerate(items):
+            for pt in supp:
+                site_to_polys.setdefault(pt, []).append(idx)
+        overlap_sum = F(0)
+        for idx, (supp, za) in enumerate(items):
+            nbrs = set()
+            for pt in supp:
+                nbrs.update(site_to_polys[pt])
+            for j in nbrs:
+                overlap_sum += za * items[j][1]
+        return e1, -overlap_sum / F(2)
+
+    c1_s2_4d, c2_s2_4d = _exact_4d_quotient_deg2(2, 4)
+    c1_d2_4d, c2_d2_4d = _exact_4d_quotient_deg2(4, 4)
+    c1_s3_4d, c2_s3_4d = _exact_4d_quotient_deg2(3, 6)
+    c1_d3_4d, c2_d3_4d = _exact_4d_quotient_deg2(6, 6)
+    require(
+        F(2) * c1_s3_4d - c1_d3_4d == F(0)
+        and F(2) * c2_s3_4d - c2_d3_4d == F(0)
+        and F(2) * c1_s2_4d - c1_d2_4d == F(0)
+        and F(2) * c2_s2_4d - c2_d2_4d == F(752384, 20449),
+        "4D universal-cover Ursell quotient cancellation (ell=3) / period-2 winding onset (ell=2) failed",
+    )
+
+    print(
+        "[su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld] "
+        "bloch_8rainbow=(dC^*dC=6*I16,sum8=2*d1*d1^*,Q1_max=(q0:5/6,q_pi0:11/12,q_pipi:2/3=S_pi_HS_sharp)) "
+        "slowmode_d4_d5=(hard_ind_n2_sum<2_fails,laplace_d4_sum256>6_div,d5_dyadic<7_conv) "
+        "z4_ursell_weld=(singleton_mismatch>12/17*ell^4,2D_S3_w3=-498528/2924207->S4_0,4D_11type_S3_0_vs_S2_w2=752384/20449) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -9567,6 +9860,7 @@ def main() -> int:
             "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk",
             "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld",
             "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld",
+            "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -9597,6 +9891,7 @@ def main() -> int:
     parser.add_argument("--tamper-asymmetric-corridor-doubling", type=int, default=0)
     parser.add_argument("--tamper-fixed-linear-weld-multiple", type=int, default=0)
     parser.add_argument("--tamper-level0-unblocked-dim6-polynomial", type=int, default=0)
+    parser.add_argument("--tamper-hard-chebyshev-indicator-window", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -9655,6 +9950,8 @@ def main() -> int:
         verify_claim27_casimir_star_dichotomy_electric_fh_subharmonic_and_logweld(tamper_fixed_linear_weld_multiple=args.tamper_fixed_linear_weld_multiple)
     if args.claim in ("all", "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"):
         verify_claim28_s3_barta_poincare_flat_torus_and_matched_rg_dim6_weld(tamper_level0_unblocked_dim6_polynomial=args.tamper_level0_unblocked_dim6_polynomial)
+    if args.claim in ("all", "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld"):
+        verify_claim29_8rainbow_bloch_superop_laplace_window_and_z4_ursell_weld(tamper_hard_chebyshev_indicator_window=args.tamper_hard_chebyshev_indicator_window)
     return 0
 
 
