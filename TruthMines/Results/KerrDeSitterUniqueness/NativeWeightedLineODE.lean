@@ -111,13 +111,12 @@ private theorem weightedLine_growing_coefficient {g : ℝ→ℝ} {k A B : ℝ} (
   unfold d at *
   nlinarith [abs_nonneg A]
 
-/-- Both exponential coefficients of a positive-frequency weighted
-solution vanish. No hypothesis of decay of derivatives is needed. -/
-theorem weightedLine_zero_of_second_mul {g g' : ℝ→ℝ} {k : ℝ} (hk : 0<k)
-    (hI : Integrable (fun y=>|g y|/(1+y^2)))
+/-- The exact two-exponential representation of an ordinary line
+solution of the positive-frequency second-order equation. -/
+theorem line_second_mul_expansion {g g' : ℝ→ℝ} {k : ℝ} (hk : 0<k)
     (h1 : ∀ y,HasDerivAt g (g' y) y)
     (h2 : ∀ y,HasDerivAt g' (k^2*g y) y) :
-    ∀ y,g y=0 := by
+    ∃ A B : ℝ, ∀ y,g y=A*Real.exp (k*y)+B*Real.exp (-k*y) := by
   let p := fun y=>Real.exp (-k*y)*(g' y+k*g y)
   let m := fun y=>Real.exp (k*y)*(g' y-k*g y)
   have hp (y : ℝ) : HasDerivAt p 0 y := by
@@ -158,6 +157,16 @@ theorem weightedLine_zero_of_second_mul {g g' : ℝ→ℝ} {k : ℝ} (hk : 0<k)
     calc
       g y=((2*k)*g y)/(2*k) := by field_simp [hk.ne']
       _ = _ := by rw [E];unfold A B;ring
+  exact ⟨A,B,F⟩
+
+/-- Both exponential coefficients of a positive-frequency weighted
+solution vanish. No hypothesis of decay of derivatives is needed. -/
+theorem weightedLine_zero_of_second_mul {g g' : ℝ→ℝ} {k : ℝ} (hk : 0<k)
+    (hI : Integrable (fun y=>|g y|/(1+y^2)))
+    (h1 : ∀ y,HasDerivAt g (g' y) y)
+    (h2 : ∀ y,HasDerivAt g' (k^2*g y) y) :
+    ∀ y,g y=0 := by
+  obtain ⟨A,B,F⟩:=line_second_mul_expansion hk h1 h2
   have HA := weightedLine_growing_coefficient hk hI F
   have Fr (y : ℝ) : g (-y)=B*Real.exp (k*y)+A*Real.exp (-k*y) := by
     rw [F,show k*(-y)= -k*y by ring,show -k*(-y)=k*y by ring,add_comm]
