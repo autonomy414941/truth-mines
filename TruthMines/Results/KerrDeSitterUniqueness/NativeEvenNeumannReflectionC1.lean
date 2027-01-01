@@ -135,8 +135,8 @@ theorem evenNormalFold_dist_le (x y:E₂):dist (evenNormalFold x) (evenNormalFol
   have E1:(evenNormalFold x-evenNormalFold y) 1=|x 1|-|y 1|:=rfl
   rw [E0,E1]
   apply Real.sqrt_le_sqrt
-  exact add_le_add_left (pow_le_pow_left₀ (abs_nonneg (|x 1|-|y 1|))
-    (abs_abs_sub_abs_le_abs_sub (x 1) (y 1)) 2) _
+  exact add_le_add le_rfl (pow_le_pow_left₀ (abs_nonneg (|x 1|-|y 1|))
+    (abs_abs_sub_abs_le_abs_sub (x 1) (y 1)) 2)
 
 /-- Holder data on the actual positive side of a closed axis-centered
 ball reflect evenly with the same Holder constant. -/
@@ -283,7 +283,9 @@ theorem evenLineExtension_fderiv_holder {r R s:ℝ}(hRr:R<r)
     have E:(z-microscopicEuclidean (s,0)) 1=z 1:=by simp [microscopicEuclidean]
     have J:=microscopic_coordinate_abs_le (z-microscopicEuclidean (s,0)) 1
     rw [E] at J
-    have hz':‖z-microscopicEuclidean (s,0)‖≤R:=by simpa only [mem_closedBall,dist_eq_norm] using hz
+    have hz':‖z-microscopicEuclidean (s,0)‖≤R:=by
+      change dist z (microscopicEuclidean (s,0))≤R at hz
+      simpa only [dist_eq_norm] using hz
     exact ⟨by linarith [abs_le.mp (J.trans hz') |>.1],by linarith [abs_le.mp (J.trans hz') |>.2]⟩
   have hD(z:E₂)(hz:z∈B):D z=evenLineDerivative f z:=
     (evenLineExtension_hasFDerivAt f hf hN (hSub hz)).fderiv
@@ -350,11 +352,11 @@ theorem evenLineExtension_fderiv_holder {r R s:ℝ}(hRr:R<r)
   apply holderOnWith_of_real_bound
   intro x hx y hy
   by_cases hx0:0≤x 1 <;> by_cases hy0:0≤y 1
-  · exact (hPosPair x y hx hy hx0 hy0).trans (by push_cast;positivity)
+  · exact (hPosPair x y hx hy hx0 hy0).trans (by push_cast; nlinarith [mul_nonneg K.coe_nonneg (Real.rpow_nonneg (dist_nonneg (x:=x) (y:=y)) (α:ℝ))])
   · exact hMixed x y hx hy hx0 (lt_of_not_ge hy0)
   · rw [dist_comm (D x) (D y),dist_comm x y]
     exact hMixed y x hy hx hy0 (lt_of_not_ge hx0)
-  · exact (hNegPair x y hx hy (le_of_not_ge hx0) (le_of_not_ge hy0)).trans (by push_cast;positivity)
+  · exact (hNegPair x y hx hy (le_of_not_ge hx0) (le_of_not_ge hy0)).trans (by push_cast; nlinarith [mul_nonneg K.coe_nonneg (Real.rpow_nonneg (dist_nonneg (x:=x) (y:=y)) (α:ℝ))])
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
