@@ -151,6 +151,7 @@ theorem nativeCorner_halfPlane_distance_energy_bound {Λ r0 δ B d Mmax:ℝ}
   have hsub:ball x R⊆U:=fun z hz=>(hgeom z hz).2.1
   have hsmooth:=nativeLogCorner_halfPlane_fields_smooth S T left north hr
   obtain ⟨hCoeff,hVI,hVN⟩:=H S T t ((le_max_left _ _).trans ht) hS hrx htw hM
+  change D*Real.sqrt (hyperbolicEnergy p Y x)≤8*L
   by_contra! hbad
   have hlarge:L<R*Real.sqrt (hyperbolicEnergy p Y x):=by
     change 8*L<D*Real.sqrt (hyperbolicEnergy p Y x) at hbad
