@@ -79,6 +79,7 @@ private theorem plaquetteEdge_time (p : Plaquette4D L) (i : Fin 4) :
     · left; simp [WilsonGradient.plaquetteEdge,shiftSite,Function.update_of_ne (Ne.symm h)]
   · exact Or.inl rfl
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem plaquetteEdgeSet_time (p : Plaquette4D L) {e : Link4D L}
     (he : e∈plaquetteEdgeSet p) :
     e.1 0=p.1.1 0 ∨ e.1 0=p.1.1 0+1 := by

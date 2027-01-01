@@ -33,7 +33,6 @@ theorem logPurity_eq {p : ℕ} (hp : 0<p) :
   unfold logPurity purity
   rw [Real.log_div (T.pos _ (by omega)).ne' (pow_ne_zero _ (T.pos _ hp).ne'), Real.log_pow]
   norm_num
-  ring
 
 theorem logPurity_nonneg {p : ℕ} (hp : 0<p) : 0≤logPurity T p := by
   rw [logPurity_eq T hp]
@@ -75,7 +74,6 @@ theorem logPartition_derivative_of_trace_rates {p : ℕ} (hp : 0<p)
   rw [hP,hQ]
   unfold insertionContrast
   field_simp [(T.pos p hp).ne',(T.pos (2*p) (by omega)).ne']
-  ring
 
 /-- On a positive log-purity window, the exact angular derivative has
 the stated long-time covariance bound as soon as the two trace
@@ -98,6 +96,7 @@ theorem partition_angle_covariance_of_trace_rates {p n : ℕ} (hp : 2+n<p)
     rw [ha]; exact h.1.trans h.2
   have he := angle_rate_bound (logPartition_derivative_of_trace_rates T (by omega) A P Q b hP hQ dP dQ)
     (show 0<α b by rw [ha]; exact hpos) hd
+  change 2*Real.log (P b)-Real.log (Q b)=logPurity T p at ha
   rw [ha] at he
   exact he
 
