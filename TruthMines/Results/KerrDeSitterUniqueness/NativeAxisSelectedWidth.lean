@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeOpenAxisFixedChartDecay
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerScalarProductGeometry
 import Mathlib.Tactic
 
 /-! # A fixed chart around a selected physical axis interval
