@@ -34,7 +34,8 @@ resolution of Langlands functoriality.
    applying a single-sum approximate functional equation directly to Yun's monogenic order
    $L$-function $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) = J_{R_{a, \epsilon p^k}}(s) /
    \zeta_{\mathbb{Q}}(s)$, whose coefficients $C_4(a, \epsilon p^k; m)$ are strictly periodic
-   modulo $m$ and average at $\xi = 0$ via `HigherRankBeyondEndoscopy` ($\mathbb{D}_4(w; p^k)$).
+   modulo $m$ and average at $\xi = 0$ via the shared
+   `Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalConvergence` theorem ($\mathbb{D}_4(w; p^k)$).
 2. **Swallowtail Threshold $\operatorname{Re}(w) > -3/4$ & Multi-Stratum Derivative Smoothing**:
    The quartic discriminant moments are absolutely integrable for
    $\operatorname{Re}(w)>-3/4$ in all three real signatures. The proof in

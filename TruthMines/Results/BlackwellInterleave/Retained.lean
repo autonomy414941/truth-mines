@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 def extraGain := 9 * ent 3 2 + 3 * ent 9 5 - 60*toll

@@ -12,6 +12,8 @@ GF(81) the two roots are distinct and lie outside the base field.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity

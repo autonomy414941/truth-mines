@@ -1,9 +1,6 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Statement
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 public import TruthMines.Results.PopulationTrace.Statement
 
 /-!
@@ -20,9 +17,9 @@ namespace TruthMines.Results.VariableTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding channel
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace PopulationTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter PopulationTrace
+open TruthMines.Core.InformationTheory.DeletionChannel.Words hiding channel
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped Classical
 
 variable {n : ℕ}
@@ -58,16 +55,10 @@ lemma density_nonneg (s : Parameters) (x : Bits) : 0 ≤ density s x := by
     exact mul_nonneg (ite_nonneg (s 0).property.1 (sub_nonneg.mpr (s 0).property.2)) (ih _)
 
 lemma density_sum (s : Parameters) (n : ℕ) : ∑ x ∈ words 2 n, density s x = 1 := by
-  have hsum : ∀ (m : ℕ) (f : Word 2 → ℝ),
-      ∑ y ∈ words 2 (m+1), f y = ∑ a : Fin 2, ∑ y ∈ words 2 m, f (a :: y) := by
-    intro m f
-    rw [words, extend, sum_image, sum_product]
-    intro p _ r _
-    cases p; cases r; simp
   induction n generalizing s with
   | zero => simp [words,density]
   | succ n ih =>
-    rw [hsum,Fin.sum_univ_two]
+    rw [words_sum,Fin.sum_univ_two]
     simp [density,← mul_sum,ih]
 
 /-- Independently set bit i to one with probability s i. -/
@@ -76,14 +67,9 @@ def independent (n : ℕ) (s : Parameters) : Population n where
   nonneg x := ite_nonneg (density_nonneg _ _) le_rfl
   support x h := ite_eq_right h
   normalized := by
-    have hmem : ∀ (x : Word 2) (m : ℕ), x ∈ words 2 m ↔ x.length = m := by
-      intro x m
-      induction m generalizing x with
-      | zero => simp [words]
-      | succ m ih => cases x <;> simp [words, ih, extend]
     refine (sum_congr rfl ?_).trans (density_sum s n)
     intro x hx
-    exact ite_eq_left ((hmem x n).mp hx)
+    exact ite_eq_left ((mem_words x n).mp hx)
 
 /-- Uniform recovery when all but k source probabilities are zero or one, with no
 information supplied about which sites they are. The same decoder also handles

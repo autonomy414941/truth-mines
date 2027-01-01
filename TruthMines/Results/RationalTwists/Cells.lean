@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.RationalTwists.Grid
 public import TruthMines.Results.RationalTwists.Realize
-public import TruthMines.Results.IntegralTwists.Strips
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormMetrics
 
 /-!
 # Separated points on rational cones
@@ -13,27 +13,14 @@ At each b the curve bound costs O(H/L) possible pairs of intervals.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (box mem_box card_box)
-
-def square (H : ℝ) := box H ×ˢ box H
-
-lemma mem_square {H : ℝ} {p : Point} : p ∈ square H ↔ ht p ≤ H := by
-  rw [square,mem_product,mem_box,mem_box,ht,max_le_iff]
-
-lemma box_bound {H : ℝ} (h : 1 ≤ H) : (#(box H) : ℝ) ≤ 3*H := by
-  linarith [card_box (by linarith : 0 ≤ H)]
-
-lemma square_bound {H : ℝ} (h : 1 ≤ H) : (#(square H) : ℝ) ≤ 9 * H^2 := by
-  rw [square,card_product,Nat.cast_mul]
-  have hb := box_bound h
-  exact (mul_le_mul hb hb (by positivity) (by linarith)).trans_eq (by ring)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def bucket (L : ℝ) (a : ℤ) := ⌊(a : ℝ)/L⌋
 

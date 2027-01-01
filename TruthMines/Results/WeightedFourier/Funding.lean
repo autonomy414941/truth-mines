@@ -10,6 +10,8 @@ public import TruthMines.Results.WeightedFourier.Price
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band_nn low scale_pos size size_le size_pos)
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,15 +22,15 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
+open TruthMines.FourierCritical
 
 variable {d k : ℕ} [NeZero d] {p D F B K : ℝ} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {W : Profile}
 
 lemma half_pos (d : ℕ) [NeZero d] : 0 < loss d := by
   have := NeZero.pos d
-  unfold FourierTransport.loss
+  unfold TruthMines.Core.Analysis.FourierTransport.loss
   positivity
 
 def schedule (W : Profile) (μ ν : Measure (Space d)) (p D F K : ℝ) (k i : ℕ) :=

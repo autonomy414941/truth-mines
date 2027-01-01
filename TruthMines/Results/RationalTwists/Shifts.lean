@@ -12,7 +12,7 @@ c = r a + s b, apart from a set projecting to a proper curve in (a/b,b).
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section

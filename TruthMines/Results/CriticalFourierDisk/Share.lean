@@ -9,6 +9,7 @@ public import TruthMines.Results.CriticalFourierDisk.TailSum
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -19,12 +20,10 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples

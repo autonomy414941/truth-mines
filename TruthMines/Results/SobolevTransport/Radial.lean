@@ -19,9 +19,8 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
 namespace Examples
@@ -52,7 +51,7 @@ lemma square_power (h : ℝ) (d : ℕ) (hr : 0 ≤ r) :
     (r^(h+loss d))^2 = r^(2*h+(d:ℝ)) := by
   rw [← Real.rpow_mul_natCast hr]
   congr 1
-  unfold FourierTransport.loss
+  unfold TruthMines.Core.Analysis.FourierTransport.loss
   push_cast
   ring
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Statement
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 
 /-!
 # Statements for incompleteness of the infinite graph space
@@ -11,7 +11,7 @@ answering Problem 7.2 of de Boer, Buys and Zuiddam (arXiv:2404.16763).
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness

@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszSmoothing
 public import TruthMines.Results.HybridDensity.Sample
 public import TruthMines.Results.HybridDensity.Detector
 
@@ -16,7 +15,7 @@ values of the mollified function at the zeros.
 
 namespace TruthMines.Results.HybridDensity
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_nonneg poly)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_nonneg poly smoothingConstant sum_smooth_error)
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im line_parts)
 
 open Complex Finset
@@ -85,7 +84,7 @@ theorem Sample.detect (h : Sample F S T σ) (hf : F.Admissible) (hg : hasGrowth 
     (m := 2 * d) (r := 3 * d) (k := k) (σ := σ) (u := 1 - α)
     (by omega) (by omega) hY1 (Nat.le_ceil Y) (by linarith) (by linarith) ha hσ h.strip
     (fun p hp => (hf.differentiable_L (h.member _ hp)).mul (differentiable_moll _ _ _))
-    (fun p hp => (hg.polynomial hA (h.member _ hp)).moll hf.invMean hX0 _)
+    (fun p hp => stripPolynomial_moll (hg.polynomial hA (h.member _ hp)) hf.invMean hX0 _)
     (fun p _ => by simp [a, twist])
     (fun p hp => hf.series_product (h.member _ hp) hX0)
     (B := R * T ^ reflectPower d α * B * (weightTwo F.b * X ^ 2))

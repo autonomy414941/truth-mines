@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellTrim
 
-open Finset Real TruthMines.BMC TruthMines.BMC.Feedback TruthMines.BMC.Payload TruthMines.BMC.Payload.Trim
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real TruthMines.BMC TruthMines.BMC.Feedback TruthMines.BMC.Payload TruthMines.BMC.Payload.Trim
 open scoped Classical BigOperators
 
 open TruthMines.Core.InformationTheory.Grid
@@ -27,11 +27,11 @@ private theorem monotone {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
 /-- Fixed-length, zero-error exchange with noiseless feedback.
 The cubic is increasing for x at least one. -/
 public theorem early_disclosure_lower : Claim.early_disclosure_lower := by
-  have hx : 1 ≤ exp best := one_le_exp (by linarith only [best_lower,log_two])
+  have hx : 1 ≤ exp best := one_le_exp (by linarith only [best_lower,ln2_pos])
   have he := (log_le_iff_le_exp (by positivity)).mp upgrade
   let p := exp best + (1 - exp (-best))
   have hp : 0 < p := by
-    have hh := exp_le_one_iff.mpr (show -best ≤ 0 by linarith only [best_lower,log_two])
+    have hh := exp_le_one_iff.mpr (show -best ≤ 0 by linarith only [best_lower,ln2_pos])
     unfold p
     linarith only [hx,hh]
   have hi : exp (-cost best) * p = 1 := by
@@ -49,7 +49,7 @@ public theorem early_disclosure_lower : Claim.early_disclosure_lower := by
 
 public theorem zero_error_lower : Claim.zero_error_lower := by
   have hx : 1 ≤ exp (zeroErrorCapacity * log 2) :=
-    one_le_exp (by linarith only [best_lower,best_upper,log_two])
+    one_le_exp (by linarith only [best_lower,best_upper,ln2_pos])
   have hh : 153208888/100000000 ≤ exp (zeroErrorCapacity * log 2) := by
     by_contra! h
     have hc := early_disclosure_lower
@@ -60,7 +60,7 @@ public theorem zero_error_lower : Claim.zero_error_lower := by
   norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hl hu
   have hg := (log_le_iff_le_exp (by norm_num)).mpr hh
   norm_num at hg
-  apply le_of_mul_le_mul_right _ log_two
+  apply le_of_mul_le_mul_right _ ln2_pos
   linarith
 
 end TruthMines.Results.BlackwellTrim

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.ReciprocalIsotropy.Statement
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Weighted hyperplane arrangements and their logarithmic gradients
@@ -15,6 +16,7 @@ of several hyperplanes.
 
 open MeasureTheory ProbabilityTheory Set Real Finset
 open scoped RealInnerProductSpace
+open TruthMines.Core.Probability.GaussianProjection
 
 noncomputable section
 
@@ -110,21 +112,6 @@ omit [FiniteDimensional ℝ E] in
 end Arrangement
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-
-lemma map_inner (u : E) :
-    (stdGaussian E).map (fun x => ⟪u, x⟫) = gaussianReal 0 (‖u‖ ^ 2).toNNReal := by
-  let L : StrongDual ℝ E := InnerProductSpace.toDual ℝ E u
-  change (stdGaussian E).map L = _
-  rw [IsGaussian.map_eq_gaussianReal, integral_strongDual_stdGaussian, variance_dual_stdGaussian]
-  simp [L]
-
-lemma ae_inner_ne {u : E} (hu : u ≠ 0) : ∀ᵐ x ∂stdGaussian E, ⟪u, x⟫ ≠ 0 := by
-  have h : (‖u‖ ^ 2).toNNReal ≠ 0 :=
-    (Real.toNNReal_pos.mpr (sq_pos_of_pos (norm_pos_iff.mpr hu))).ne'
-  apply (ae_map_iff (μ := stdGaussian E) (f := fun x => ⟪u, x⟫)
-    (p := fun t => t ≠ 0) (by fun_prop) (by measurability)).mp
-  rw [map_inner]
-  exact ae_iff.mpr (gaussianReal_absolutelyContinuous 0 h (by simp))
 
 lemma Arrangement.ae_regular (A : Arrangement ι E) :
     ∀ᵐ x ∂stdGaussian E, A.Regular x :=

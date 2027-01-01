@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.IntegralBudget
-public import TruthMines.Results.MahlerPeriods.ResidueFamily
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueFamily
 
 /-!
 # From algebraic products to rational residue families
@@ -20,7 +20,10 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith.IntegralBasisHeight
-open TruthMines.MahlerPeriods Filter Real Finset Module
+open Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (Powers)
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
 open scoped Classical Topology NumberField
 
 variable {K J : Type} [Field K] [NumberField K] {H : ℝ} {m : ℕ}
@@ -36,9 +39,9 @@ theorem scaling_exists (K : Type) [Field K] [NumberField K] (H : ℝ) :
   exact ⟨B,hB,h⟩
 
 abbrev index (K : Type) [Field K] [NumberField K] (J : Type) (m : ℕ) :=
-  Option (Free.ChooseBasisIndex ℤ (𝓞 K) × Box J m)
+  Option (Free.ChooseBasisIndex ℤ (𝓞 K) × Powers J m)
 
-def counts (a : Box J m) (j : J) : ℕ := (a j).val
+def counts (a : Powers J m) (j : J) : ℕ := (a j).val
 
 variable (s : Scaling K H) (u : (J → ℕ) → ℕ → K)
 
@@ -47,7 +50,7 @@ def row (m : ℕ) : index K J m → ℕ → ℚ
   | some (i,a) => fun n => (NumberField.integralBasis K).repr (u (counts a) n) i / (s.B : ℚ)^n
 
 private theorem row_norm {n d : ℕ} (hn : 1 ≤ n)
-    (h : ∀ a : Box J m, Covers d (H*n) (u (counts a) n)) :
+    (h : ∀ a : Powers J m, Covers d (H*n) (u (counts a) n)) :
     ∀ i : index K J m, ‖row s u m i n‖ ≤ 1 := by
   rintro (_|⟨i,a⟩)
   · simp [row]
@@ -57,7 +60,7 @@ private theorem row_norm {n d : ℕ} (hn : 1 ≤ n)
   exact s.bound n hn _ (h a).ht i
 
 private theorem row_den {n d : ℕ}
-    (h : ∀ a : Box J m, Covers d (H*n) (u (counts a) n)) :
+    (h : ∀ a : Powers J m, Covers d (H*n) (u (counts a) n)) :
     ∀ i : index K J m, ∃ p : ℤ, (p : ℚ) = ((d * s.B^n : ℕ) : ℚ) * row s u m i n := by
   rintro (_|⟨i,a⟩)
   · exact ⟨(d * s.B^n : ℕ), by simp [row]⟩
@@ -69,7 +72,7 @@ private theorem row_den {n d : ℕ}
 variable [Sampling]
 
 def Covered : Prop := ∀ m : ℕ, ∀ᶠ n : ℕ in along, ∃ d : ℕ,
-    ∀ a : Box J m, Covers d (H*n) (u (counts a) n)
+    ∀ a : Powers J m, Covers d (H*n) (u (counts a) n)
 
 variable {u}
 

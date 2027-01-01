@@ -17,6 +17,8 @@ open scoped BigOperators Matrix Matrix.Norms.Elementwise
 open Matrix Filter Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonLoopEquation
 
+open TruthMines.Core.LinearAlgebra
+
 open WilsonGradient
 
 variable {N : ℕ} {L : Fin 4 → ℕ}

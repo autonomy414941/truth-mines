@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
+public import TruthMines.Results.FrobergFiveVariableQuintics.QuinticEncoding
 
 /-!
 # Pure-Kernel `GF(2)` Maximal-Minor Certificates for `15 ≤ r ≤ 125` Quintic Forms
@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Verification.IndexedBinaryTree
 
 /-- Sparse degree-`5` Artinian witness forms for `quintics15To21Forms`. -/
 def quintics15To21Forms : BTree (List Mon5) :=

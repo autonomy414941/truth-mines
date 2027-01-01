@@ -19,6 +19,9 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (Powers)
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 open scoped Classical Topology
 
 variable {K I J ι : Type} [Field K] [NumberField K] [Fintype I] [Fintype J] [Sampling]
@@ -29,8 +32,8 @@ def term (σ : K →ₐ[ℚ] ℂ) (α : I → K) (c : ℕ → J → K) (u : ℕ 
   σ (c n j * mon α (u n j))
 
 private theorem step {m : ℕ} (hL : 0 < L) (hp : 0 < p) (hu : Band (cutoff I L p) u)
-    (a : Box (Sym K × J) m) (j : J) (τ : Sym K) :
-    ∃ (q : I → ℕ) (b : Box (Sym K × J) (m+1)), (∃ i, p ≤ q i) ∧ ∀ᶠ n in along,
+    (a : Powers (Sym K × J) m) (j : J) (τ : Sym K) :
+    ∃ (q : I → ℕ) (b : Powers (Sym K × J) (m+1)), (∃ i, p ≤ q i) ∧ ∀ᶠ n in along,
       τ (residues α L c u (counts a) n) * (c n j * mon α (u n j)) =
         τ (residues α L c u (counts b) n) * removed α (L*n) q := by
   obtain ⟨q,hq,he⟩ := hu.select hL hp (fun k => counts a (τ⁻¹,k)) j
@@ -62,11 +65,11 @@ theorem Clocks.act [IsGalois ℚ K] {s : Scaling K (charge α L)}
   apply acts_of_components σ s hF hn ha
   · intro m
     obtain ⟨q,b,⟨i,hi⟩,he⟩ := step (α := α) (c := c) hL hp hu
-      (0 : Box (Sym K × J) m) j 1
+      (0 : Powers (Sym K × J) m) j 1
     refine eventual_sup (Submodule.mul_mem_mul (h.funded q i hi)
       (component_mem σ s hF hn ha 1 b)) ?_
     filter_upwards [he] with n hstep
-    have hz : residues α L c u (counts (0 : Box (Sym K × J) m)) n = 1 :=
+    have hz : residues α L c u (counts (0 : Powers (Sym K × J) m)) n = 1 :=
       bundle_zero α (c n) (u n) _
     rw [hz, map_one, one_mul] at hstep
     rw [term, hstep, map_mul, Pi.mul_apply, component, mul_right_comm,

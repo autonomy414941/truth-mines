@@ -14,6 +14,8 @@ kernel of the parent matrix.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset TruthMines.ArcMatrixKernelRigidity

@@ -70,7 +70,7 @@ theorem Joint.free [Fintype J] [DecidableEq J] (h : Joint x y) (f : Ω → J) (h
   | inl he => simp [total, mass]
   | inr hn =>
     have hh := h.split_dec f (disclose hl y)
-    rw [hl.info_zero, zero_add, mul_left_comm (mass Ω), mass_avg] at hh
+    rw [hl.info_zero, zero_add, mul_left_comm (mass Ω), Fintype.card_mul_expect] at hh
     simpa [info] using hh
 
 theorem Joint.free_right [Fintype J] [DecidableEq J] (h : Joint x y) (f : Ω → J) (hl : Local y f) :

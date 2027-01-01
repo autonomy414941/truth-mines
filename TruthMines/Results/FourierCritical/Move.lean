@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Results.FourierCritical.Pulses
-public import TruthMines.Results.FourierTransport.Mesh
-public import TruthMines.Results.SlicingSharpness.Adjustment
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Mesh
 
 /-!
 # Separated copies of the unit ball at dyadic radii
@@ -11,6 +10,7 @@ public import TruthMines.Results.SlicingSharpness.Adjustment
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,18 +20,17 @@ namespace TruthMines.FourierCritical
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.SlicingSharpness
 open TruthMines.FourierTransport
 
 namespace Examples
 
-open Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 
 variable {d : ℕ} [NeZero d] {i j : ℕ}
 
-def shift (i : ℕ) (x : Space d) := radius i • (x + axis d 5)
+def shift (i : ℕ) (x : Space d) := radius i • (x + ((5 : ℝ) • e0 d))
 
-def unshift (i : ℕ) (x : Space d) := (radius i)⁻¹ • x - axis d 5
+def unshift (i : ℕ) (x : Space d) := (radius i)⁻¹ • x - ((5 : ℝ) • e0 d)
 
 @[fun_prop] lemma measurable_shift (i : ℕ) : Measurable (shift (d := d) i) := by
   unfold shift
@@ -64,10 +63,12 @@ lemma moved {P : Law d} {x : Space d} (hx : x ∈ (move i P).region) :
 lemma annulus {P : Law d} (h : ∀ x ∈ P.region, ‖x‖ ≤ 1) {x : Space d}
     (hx : x ∈ (move i P).region) : 4 * radius i ≤ ‖x‖ ∧ ‖x‖ ≤ 6 * radius i := by
   obtain ⟨y,hy,rfl⟩ := moved hx
-  have ha := norm_add_le y (axis d 5)
-  have hb := norm_sub_le (y + axis d 5) y
+  have ha := norm_add_le y (((5 : ℝ) • e0 d))
+  have hb := norm_sub_le (y + ((5 : ℝ) • e0 d)) y
   rw [add_sub_cancel_left] at hb
-  rw [norm_axis,abs_of_pos (by norm_num)] at ha hb
+  have hs : ‖(5 : ℝ) • e0 d‖ = 5 := by
+    rw [norm_smul,norm_e0,Real.norm_of_nonneg (by norm_num),mul_one]
+  rw [hs] at ha hb
   rw [shift,norm_smul,Real.norm_of_nonneg (radius_pos' i).le,mul_comm (radius i)]
   exact ⟨mul_le_mul_of_nonneg_right (by linarith [h y hy]) (radius_pos' i).le,
     mul_le_mul_of_nonneg_right (by linarith [h y hy]) (radius_pos' i).le⟩
@@ -78,7 +79,7 @@ lemma moved_inside {P : Law d} (i : ℕ) (h : ∀ x ∈ P.region, ‖x‖ ≤ 1)
 
 lemma moved_char (P : Law d) (i : ℕ) (ξ : Space d) :
     charFun (move i P).μ ξ =
-      charFun P.μ (radius i • ξ) * Complex.exp (↑⟪axis d 5,radius i • ξ⟫ * Complex.I) := by
+      charFun P.μ (radius i • ξ) * Complex.exp (↑⟪((5 : ℝ) • e0 d),radius i • ξ⟫ * Complex.I) := by
   rw [← charFun_map_add_const,← charFun_map_smul,Measure.map_map (by fun_prop) (by fun_prop)]
   rfl
 

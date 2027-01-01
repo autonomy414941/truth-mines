@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularProjectiveCompletion
-public import TruthMines.Core.Geometry.EtaleMotives.RelativeTautologicalSections
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.RelativeTautologicalSections
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedTimeCoordinates
 /-! # Positive polarization in a genuine regular projective bundle chart
 The scalar quotient coordinate is transported to the actual polynomial
@@ -9,9 +9,9 @@ parameter, with coefficient one even over nonreduced affine rings. -/
 open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization
 open TruthMines.Core.Algebra.SymmetricGrading
 open Projectivization.Relative
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

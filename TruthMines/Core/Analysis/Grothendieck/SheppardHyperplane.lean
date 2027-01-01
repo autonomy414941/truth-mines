@@ -5,11 +5,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import TruthMines.Core.Analysis.Grothendieck.TensorFeatureTransfer
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Sheppard's Hyperplane Correlation Law and Gaussian Sign Realizability
@@ -99,45 +97,6 @@ private lemma measurable_inner_pair {ι : Type*} [Fintype ι] (u w : EuclideanSp
     Measurable (fun ω : EuclideanSpace ℝ ι => (⟪u, ω⟫, ⟪w, ω⟫)) :=
   (measurable_inner_const u).prodMk (measurable_inner_const w)
 
-lemma map_inner_stdGaussian_eq_gaussianReal {ι : Type*} [Fintype ι]
-    (u : EuclideanSpace ℝ ι) (hu : ‖u‖ = 1) :
-    (stdGaussian (EuclideanSpace ℝ ι)).map (fun ω => ⟪u, ω⟫) = gaussianReal 0 1 := by
-  let E := EuclideanSpace ℝ ι
-  let L : StrongDual ℝ E := innerSL ℝ u
-  have hlaw : HasGaussianLaw (fun ω : E => L ω) (stdGaussian E) :=
-    (IsGaussian.hasGaussianLaw_id (μ := stdGaussian E)).map_fun L
-  have hmean : (stdGaussian E)[fun ω : E => L ω] = 0 :=
-    integral_strongDual_stdGaussian L
-  have hvar : Var[fun ω : E => ⟪u, ω⟫; stdGaussian E] = 1 := by
-    rw [← covarianceBilin_self IsGaussian.memLp_two_id u, covarianceBilin_stdGaussian,
-      innerSL_apply_apply ℝ, real_inner_self_eq_norm_sq, hu, one_pow]
-  have hmap := hlaw.map_eq_gaussianReal
-  change (stdGaussian E).map (fun ω : E => ⟪u, ω⟫) =
-    gaussianReal ((stdGaussian E)[fun ω : E => L ω])
-      (Var[fun ω : E => ⟪u, ω⟫; stdGaussian E]).toNNReal at hmap
-  rw [hmean, hvar] at hmap
-  simpa using hmap
-
-lemma map_orthogonal_inner_pair_stdGaussian {ι : Type*} [Fintype ι]
-    (u w : EuclideanSpace ℝ ι) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) (huw : ⟪u, w⟫ = 0) :
-    (stdGaussian (EuclideanSpace ℝ ι)).map (fun ω => (⟪u, ω⟫, ⟪w, ω⟫)) =
-      (gaussianReal 0 1).prod (gaussianReal 0 1) := by
-  let E := EuclideanSpace ℝ ι
-  let L : E →L[ℝ] ℝ × ℝ := (innerSL ℝ u).prod (innerSL ℝ w)
-  have hlaw : HasGaussianLaw (fun ω : E => (⟪u, ω⟫, ⟪w, ω⟫)) (stdGaussian E) :=
-    (IsGaussian.hasGaussianLaw_id (μ := stdGaussian E)).map_fun L
-  have hcov : cov[fun ω : E => ⟪u, ω⟫, fun ω : E => ⟪w, ω⟫; stdGaussian E] = 0 := by
-    rw [← covarianceBilin_apply_eq_cov IsGaussian.memLp_two_id u w,
-      covarianceBilin_stdGaussian, innerSL_apply_apply ℝ, huw]
-  have hindep : IndepFun (fun ω : E => ⟪u, ω⟫) (fun ω : E => ⟪w, ω⟫) (stdGaussian E) :=
-    hlaw.indepFun_of_covariance_eq_zero hcov
-  have hprod := (indepFun_iff_map_prod_eq_prod_map_map
-    (measurable_inner_const u).aemeasurable
-    (measurable_inner_const w).aemeasurable).mp hindep
-  dsimp [E] at hprod
-  rw [hprod, map_inner_stdGaussian_eq_gaussianReal u hu,
-    map_inner_stdGaussian_eq_gaussianReal w hw]
-
 /-- **Universal Bivariate Gaussian Inner-Product Projection**: for any two unit vectors
 `u, v ∈ EuclideanSpace ℝ ι`, the joint distribution of `(⟪u, ω⟫, ⟪v, ω⟫)` under
 `stdGaussian (EuclideanSpace ℝ ι)` is `bivarStdGaussian ⟪u, v⟫`. -/
@@ -192,7 +151,7 @@ theorem map_inner_pair_stdGaussian_eq_bivarStdGaussian {ι : Type*} [Fintype ι]
         field_simp [hs_ne]
         ring
     rw [hcomp, ← Measure.map_map (measurable_bivarShear t) (measurable_inner_pair u w),
-      map_orthogonal_inner_pair_stdGaussian u w hu hw huw]
+      TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair_unit hu hw huw]
     rfl
   · rcases eq_or_eq_neg_of_abs_eq heq with ht1 | htm1
     · have hvu_sq : ‖v - u‖ ^ 2 = 0 := by
@@ -210,7 +169,7 @@ theorem map_inner_pair_stdGaussian_eq_bivarStdGaussian {ι : Type*} [Fintype ι]
       have hlhs : (fun ω : EuclideanSpace ℝ ι => (⟪u, ω⟫, ⟪u, ω⟫)) =
           diagPos ∘ fun ω => ⟪u, ω⟫ := rfl
       rw [hlhs, ← Measure.map_map hdiagPos (measurable_inner_const u),
-        map_inner_stdGaussian_eq_gaussianReal u hu]
+        TruthMines.Core.Probability.GaussianProjection.map_inner_unit hu]
       unfold bivarStdGaussian
       rw [hshear1, ← Measure.map_map hdiagPos measurable_fst, Measure.map_fst_prod,
         measure_univ, one_smul]
@@ -231,7 +190,7 @@ theorem map_inner_pair_stdGaussian_eq_bivarStdGaussian {ι : Type*} [Fintype ι]
           diagNeg ∘ fun ω => ⟪u, ω⟫ := by
         ext ω <;> simp [inner_neg_left, diagNeg]
       rw [hlhs, ← Measure.map_map hdiagNeg (measurable_inner_const u),
-        map_inner_stdGaussian_eq_gaussianReal u hu]
+        TruthMines.Core.Probability.GaussianProjection.map_inner_unit hu]
       unfold bivarStdGaussian
       rw [hshearm1, ← Measure.map_map hdiagNeg measurable_fst, Measure.map_fst_prod,
         measure_univ, one_smul]

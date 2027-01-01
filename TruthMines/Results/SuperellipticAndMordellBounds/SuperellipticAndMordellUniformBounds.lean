@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SuperellipticAndMordellBounds.HyperellipticCurveUniformBounds
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Curve- and Field-Uniform Sub-Exponential Bounds for General Superelliptic and Mordell Equations
@@ -50,6 +51,8 @@ open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.SzpiroAndEffectiveShafarevich
+
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi subexpPsi_ge_2)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 

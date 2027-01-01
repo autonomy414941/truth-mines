@@ -60,11 +60,6 @@ lemma margin_bound {p s T n : ℝ} (hk : 0 < k) (hn : 0 < n) (hC : 1 ≤ C)
 /-- Tolerance in the exceptional-row test. -/
 noncomputable def tolerance (C h : ℝ) : ℝ := 1 / (exp C ^ 2 * h ^ 10)
 
-private lemma exp_half_le_two : exp (1 / 2) ≤ 2 := by
-  have h := add_one_le_exp (-(1 / 2))
-  rw [exp_neg, ← one_div, le_div_iff₀ (exp_pos _)] at h
-  linarith
-
 lemma total_error_bound {m : ℝ}
     (hh : 32 ≤ h) (hm : 0 ≤ m) (hm' : m ≤ 2 * exp C * h ^ 7) :
     exp (C + 1 / 2) * (2 * m * tolerance C h + m * (tolerance C h + 2 * tolerance C h)) ≤
@@ -76,7 +71,10 @@ lemma total_error_bound {m : ℝ}
     _ ≤ exp C * 2 * (2 * (2 * exp C * h ^ 7) * tolerance C h +
         2 * exp C * h ^ 7 * (tolerance C h + 2 * tolerance C h)) := by
       gcongr
-      exact exp_half_le_two
+      have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 2 : ℝ))
+        (by norm_num) (by norm_num)
+      norm_num at h
+      exact h
     _ ≤ _ := by
       unfold tolerance
       field_simp

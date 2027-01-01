@@ -1,41 +1,22 @@
 module
 
-public import TruthMines.Results.BinaryMultiplyingChannel.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Statement: Feedback gain near a one-way corner of Blackwell's binary multiplying channel
 
-Specification for `corner_lower`, along with `size` and the operational `Rates` predicate.
+Specification for `corner_lower` using the shared Core operational `Rates` predicate.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-namespace TruthMines.BMC.Corner
-
-open Filter Real
-open scoped Classical
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-def size (L : Labels) := log (mass L.type)
-
-/-- Two independent, uniform messages, both recovered with vanishing
-joint error. For each block size the number of uses is fixed in advance. -/
-def Rates (a b t : ℝ) : Prop :=
-  ∀ u : ℝ, t < u → ∀ l : ℝ, l < a → ∀ r : ℝ, r < b → ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ n : ℕ in atTop, ∃ (L R : Labels) (k : ℕ)
-      (f : L.type → R.type → R.type) (g : L.type → R.type → L.type),
-      (n : ℝ) * l ≤ size L ∧ (n : ℝ) * r ≤ size R ∧ (k : ℝ) ≤ n * u ∧
-        Talk k f g ∧ error f g ≤ ε
-
-end TruthMines.BMC.Corner
-
 namespace TruthMines.Results.BlackwellCorner
 
-open Real TruthMines.BMC.Corner
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner
 
 /-- At reverse rate 1−d in bits, a coefficient arbitrarily close to
 1/8 in nats (1/(8 log 2) in bits) is achievable for all small d. -/

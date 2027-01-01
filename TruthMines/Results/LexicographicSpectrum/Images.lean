@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Contexts
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.Field.Power
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card
@@ -17,7 +19,7 @@ the target.
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 open Finset

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Smooth
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Approximation on the sphere

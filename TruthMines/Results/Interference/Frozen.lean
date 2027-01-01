@@ -18,7 +18,7 @@ namespace TruthMines.Results.Interference
 
 open Finset Function
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}

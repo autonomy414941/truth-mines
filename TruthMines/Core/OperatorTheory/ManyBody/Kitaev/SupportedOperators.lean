@@ -60,7 +60,7 @@ theorem inflate_apply [DecidableEq γ] (e : α ≃ β × γ) (A : Op β) (x y : 
 theorem inflate_adjoint [DecidableEq γ] (e : α ≃ β × γ) (A : Op β) :
     (inflate e A)ᴴ = inflate e Aᴴ := by
   unfold inflate
-  rw [Matrix.conjTranspose_reindex, TruthMines.Core.kronecker_conjTranspose,
+  rw [Matrix.conjTranspose_reindex, TruthMines.Core.LinearAlgebra.kronecker_conjTranspose,
     Matrix.conjTranspose_one]
 
 theorem inflate_mul [Fintype α] [Fintype β] [Fintype γ]
@@ -69,7 +69,7 @@ theorem inflate_mul [Fintype α] [Fintype β] [Fintype γ]
     inflate e (A * B) = inflate e A * inflate e B := by
   have h := (Matrix.reindexRingEquiv ℂ e.symm).map_mul
     (A ⊗ₖ (1 : Op γ)) (B ⊗ₖ (1 : Op γ))
-  rw [TruthMines.Core.kronecker_mul_kronecker, one_mul] at h
+  rw [TruthMines.Core.LinearAlgebra.kronecker_mul_kronecker, one_mul] at h
   exact h
 
 @[simp] theorem inflate_one [DecidableEq α] [DecidableEq β] [DecidableEq γ]

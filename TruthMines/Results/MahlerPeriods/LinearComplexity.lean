@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.ReadSteps
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 
 /-!
 # Real numbers with low digit complexity
@@ -15,6 +15,8 @@ on those lengths.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 open Core.NumberTheory.Transcendence Filter
 open scoped Filter

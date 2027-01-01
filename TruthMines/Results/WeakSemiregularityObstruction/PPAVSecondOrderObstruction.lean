@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
 import TruthMines.Core.Analysis.MatrixSmoothness.Manifold
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DolbeaultHomotopy
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.LefschetzWedge
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -59,7 +59,7 @@ open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 noncomputable section
 
@@ -24003,7 +24003,7 @@ open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
-open TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge
 
 noncomputable section
 

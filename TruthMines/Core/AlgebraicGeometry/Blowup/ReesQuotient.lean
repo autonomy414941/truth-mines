@@ -11,7 +11,7 @@ closed immersion for a surjection on affine coordinates. -/
 
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

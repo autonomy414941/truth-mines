@@ -3,17 +3,17 @@ module
 public import TruthMines.Results.WeakSemiregularityObstruction.Statement
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVChernCharacter
-public import TruthMines.Core.Geometry.Hodge.Semiregularity.ChernConnection
-public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusComparison
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionGeometry
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicChernTypes
-import all TruthMines.Core.Geometry.Hodge.Semiregularity.Nonvanishing
-import TruthMines.Core.Geometry.Hodge.LeftWedgeCompatibility
-import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
-import all TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
-import all TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultContraction
-import all TruthMines.Core.Geometry.Hodge.ComplexTori.HochschildContraction
-import all TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDeRham
+public import TruthMines.Core.AlgebraicGeometry.Hodge.Semiregularity.ChernConnection
+public import TruthMines.Core.AlgebraicGeometry.Hodge.Semiregularity.TorusComparison
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernConnectionGeometry
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.HolomorphicChernTypes
+import all TruthMines.Core.AlgebraicGeometry.Hodge.Semiregularity.Nonvanishing
+import TruthMines.Core.AlgebraicGeometry.Hodge.LeftWedgeCompatibility
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernConnectionLocal
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DolbeaultDifferential
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DolbeaultContraction
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.HochschildContraction
+import all TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DolbeaultDeRham
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 
 /-!
@@ -30,12 +30,12 @@ contraction model alone.
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
 open Bundle Complex Set Filter
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff DirectSum ExteriorAlgebra Manifold Matrix Topology TensorProduct
-open scoped TruthMines.Core.Geometry.Hodge.TorusHochschildShortcuts Matrix.Norms.Operator
+open scoped TruthMines.Core.AlgebraicGeometry.Hodge.TorusHochschildShortcuts Matrix.Norms.Operator
 
 noncomputable section
 

@@ -13,7 +13,7 @@ public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 public import TruthMines.Results.ArcMatrixKernelRigidity.ChowdhuryMatrix
 public import TruthMines.Results.FanSubfieldObstruction.SubfieldArcKernel
 public import TruthMines.Results.FanSubfieldObstruction.Char3MatchingCollapse
@@ -40,6 +40,8 @@ for every `m ≥ 1` (including `GF(9)` and `GF(81)`).
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 namespace TruthMines.FanSubfieldObstruction
 

@@ -8,6 +8,8 @@ public import Mathlib.RingTheory.ClassGroup.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import TruthMines.Results.NumberFieldSubexponentialAbc.AdelicDeterminantBound
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Unit-Balanced Generators, Integer Basis Shells, and Adelic Pigeonhole over Number Fields
@@ -43,101 +45,17 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
+open TruthMines.Core.Analysis.SubexponentialGrowth (log_le_sqrt_of_one_le)
+
 namespace TruthMines.NumberFieldSubexponentialAbc
 
 open scoped Classical Finset BigOperators NumberField
 
 /-! ## Section 1: Canonical Number-Field `abc` Invariants, Involution, and Prime-Ideal Count -/
 
-export TruthMines.Core (absoluteLogHeight finrank_rat_pos finrank_rat_cast_pos
+export TruthMines.Core.NumberTheory (absoluteLogHeight finrank_rat_pos finrank_rat_cast_pos
   absoluteLogHeight_nonneg logHeight₁_eq_finrank_mul_absoluteLogHeight)
-
-/-- Equivalence between `HeightOneSpectrum.valuation K x = 1` and `(FinitePlace.mk v) x = 1`
-(valid for all `x : K`, including `x = 0` where both sides are `0 ≠ 1`). -/
-lemma heightOneSpectrum_valuation_eq_one_iff {K : Type*} [Field K] [NumberField K]
-    (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)) (x : K) :
-    v.valuation K x = 1 ↔ (NumberField.FinitePlace.mk v) x = 1 := by
-  by_cases hx : x = 0
-  · subst hx
-    simp
-  · rw [NumberField.FinitePlace.mk_apply, NumberField.FinitePlace.norm_embedding,
-      NumberField.HeightOneSpectrum.adicAbv_def,
-      WithZeroMulInt.toNNReal_neg_apply _ ((Valuation.ne_zero_iff _).mpr hx)]
-    push_cast
-    rw [zpow_eq_one_iff_right₀ (Nat.cast_nonneg' _)
-      (mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).ne')]
-    constructor
-    · intro h
-      rw [h, WithZero.log_one]
-    · intro h
-      have hne : v.valuation K x ≠ 0 := (Valuation.ne_zero_iff _).mpr hx
-      rw [← WithZero.exp_log hne, h, WithZero.exp_zero]
-
-/-- Finite set of finite places of `K` at which `x` or `1 - x` fails to be a local unit. -/
-noncomputable def abcFinSupport {K : Type*} [Field K] [NumberField K]
-    (x : K) (hx0 : x ≠ 0) (hx1 : x ≠ 1) : Finset (NumberField.FinitePlace K) :=
-  have h1x : 1 - x ≠ 0 := sub_ne_zero.mpr hx1.symm
-  ((NumberField.FinitePlace.hasFiniteMulSupport hx0).union
-    (NumberField.FinitePlace.hasFiniteMulSupport h1x)).toFinset
-
-lemma mem_abcFinSupport_iff {K : Type*} [Field K] [NumberField K]
-    {x : K} (hx0 : x ≠ 0) (hx1 : x ≠ 1) (v : NumberField.FinitePlace K) :
-    v ∈ abcFinSupport x hx0 hx1 ↔ v x ≠ 1 ∨ v (1 - x) ≠ 1 := by
-  unfold abcFinSupport
-  simp [Function.mem_mulSupport]
-
-/-- Expresses `[K : ℚ] * logarithmicRadical x` as an explicit finite sum over
-`abcFinSupport x hx0 hx1`. -/
-lemma finrank_mul_logarithmicRadical_eq {K : Type*} [Field K] [NumberField K]
-    {x : K} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
-    (Module.finrank ℚ K : ℝ) * logarithmicRadical x =
-      ∑ v ∈ abcFinSupport x hx0 hx1,
-        Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-  unfold logarithmicRadical
-  rw [mul_div_cancel₀ _ (finrank_rat_cast_pos K).ne']
-  rw [← finsum_comp_equiv (NumberField.FinitePlace.equivHeightOneSpectrum (K := K))]
-  have hterm :
-      (fun v : NumberField.FinitePlace K =>
-        if (NumberField.FinitePlace.equivHeightOneSpectrum v).valuation K x ≠ 1 ∨
-            (NumberField.FinitePlace.equivHeightOneSpectrum v).valuation K (1 - x) ≠ 1 then
-          Real.log (Ideal.absNorm (NumberField.FinitePlace.equivHeightOneSpectrum v).asIdeal : ℝ)
-        else 0) =
-      (fun v : NumberField.FinitePlace K =>
-        if v ∈ abcFinSupport x hx0 hx1 then
-          Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
-        else 0) := by
-    ext v
-    rw [NumberField.FinitePlace.equivHeightOneSpectrum_apply]
-    have hiff :
-        (v.maximalIdeal.valuation K x ≠ 1 ∨ v.maximalIdeal.valuation K (1 - x) ≠ 1) ↔
-          v ∈ abcFinSupport x hx0 hx1 := by
-      rw [mem_abcFinSupport_iff hx0 hx1 v, ne_eq, ne_eq,
-        heightOneSpectrum_valuation_eq_one_iff v.maximalIdeal x,
-        heightOneSpectrum_valuation_eq_one_iff v.maximalIdeal (1 - x),
-        NumberField.FinitePlace.mk_maximalIdeal]
-    by_cases hv : v ∈ abcFinSupport x hx0 hx1
-    · have h1 := hiff.mpr hv
-      simp only [hv, h1, ↓reduceIte]
-    · have hnot : ¬ (v.maximalIdeal.valuation K x ≠ 1 ∨ v.maximalIdeal.valuation K (1 - x) ≠ 1) :=
-        fun h => hv (hiff.mp h)
-      simp only [hv, hnot, ↓reduceIte]
-  rw [hterm, finsum_eq_sum_of_support_subset _ (s := abcFinSupport x hx0 hx1)]
-  · refine Finset.sum_congr rfl fun v hv => ?_
-    simp only [hv, ↓reduceIte]
-  · intro v hv
-    rw [Function.mem_support] at hv
-    by_contra hnot
-    have hnot' : v ∉ abcFinSupport x hx0 hx1 := fun hm => hnot (Finset.mem_coe.mpr hm)
-    simp only [hnot', ↓reduceIte] at hv
-    exact hv rfl
-
-lemma logarithmicRadical_nonneg {K : Type*} [Field K] [NumberField K] (x : K) :
-    0 ≤ logarithmicRadical x := by
-  unfold logarithmicRadical
-  refine div_nonneg (finsum_nonneg fun v => ?_) (finrank_rat_cast_pos K).le
-  split_ifs
-  · exact Real.log_nonneg (by exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).le)
-  · exact le_rfl
 
 /-! ### Projective `abc` Involution `y = x / (x - 1)` -/
 
@@ -312,21 +230,6 @@ lemma card_finitePlaces_dvd_absNorm_le {K : Type*} [Field K] [NumberField K]
       (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal))
       (hS v hv)
   exact (Nat.pow_le_pow_iff_right hp.one_lt).mp (hpow_le.trans hprod_le)
-
-/-- Elementary inequality `Real.log w ≤ Real.sqrt w` for `1 ≤ w`. -/
-lemma log_le_sqrt_of_one_le {w : ℝ} (hw : 1 ≤ w) : Real.log w ≤ Real.sqrt w := by
-  have hsqrt_pos : 0 < Real.sqrt w := Real.sqrt_pos_of_pos (zero_lt_one.trans_le hw)
-  have h2 : Real.log w = 2 * Real.log (Real.sqrt w) := by
-    rw [Real.sqrt_eq_rpow, Real.log_rpow (zero_lt_one.trans_le hw)]
-    ring
-  have hu : 0 < Real.sqrt w / 2 := by positivity
-  have h3 : Real.log (Real.sqrt w / 2) ≤ Real.sqrt w / 2 - 1 := Real.log_le_sub_one_of_pos hu
-  rw [Real.log_div hsqrt_pos.ne' (by norm_num)] at h3
-  have hlog2 : Real.log 2 < 1 := by
-    rw [Real.log_lt_iff_lt_exp zero_lt_two]
-    have hexp := Real.add_one_lt_exp (one_ne_zero)
-    linarith
-  linarith
 
 /-- Elementary prime-ideal count bound without PNT or Stirling: if a finite set `S` of finite
 places of `K` satisfies `∑_{v ∈ S} log N(v) ≤ [K : ℚ] * W̃` with `16 ≤ W̃`, then

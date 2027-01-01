@@ -15,7 +15,7 @@ an old and a new face cancel.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind cancel cancel_left pt_bind add_bind zero_bind sum_bind
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind cancel cancel_left pt_bind add_bind zero_bind sum_bind
   bind_bind)
 
 namespace Batch

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Space.Cells
+public import TruthMines.Core.Distributed.ExecutionCells.PriorityCells
 public import TruthMines.Results.SetAgreement.Protocol
 
 /-!
@@ -19,6 +19,8 @@ the induction.
 @[expose] public section
 
 namespace TruthMines.Results.SetAgreement.Space
+
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
 
 open Finset Function
 
@@ -45,43 +47,21 @@ inductive Path [DecidableEq A] (M : Protocol P A V S D) : (A → V) → S → Pr
 def Posted (M : Protocol P A V S D) (s : S) (a : A) :=
   ∃ v t, M.next s = .write a v t
 
-namespace Disk
+namespace RegisterDisk
 
-def select (x : Disk P A V S) (i : P) (s : S) : Prop :=
-  match x.act i with
-  | none => s ∈ x.box i
-  | some u => s = u.src
+open TruthMines.Core.Distributed.ExecutionCells.Space.Disk (Place)
 
 def Ready (x : Disk P A V S) (M : Protocol P A V S D) (i : P) (a : A) :=
   ∃ s, x.box i = {s} ∧ Posted M s a
 
-def Same (x y : Disk P A V S) (i : P) : Prop := x.box i = y.box i ∧ x.act i = y.act i
-
-theorem Same.symm {x y : Disk P A V S} {i : P} (h : x.Same y i) : y.Same x i :=
-  ⟨h.1.symm,h.2.symm⟩
-
-theorem Same.trans {x y z : Disk P A V S} {i : P} (h : x.Same y i) (g : y.Same z i) :
-    x.Same z i := ⟨h.1.trans g.1,h.2.trans g.2⟩
-
-theorem Same.select {x y : Disk P A V S} {i : P} (h : x.Same y i) (s : S) :
-    x.select i s ↔ y.select i s := by simp only [Disk.select,h.1,h.2]
-
-theorem fixed_away [DecidableEq P] [DecidableEq A] [DecidableEq S]
-    {T : Finset P} {x : Disk P A V S} {a : Place P S} (ha : a ∈ x.cuts T)
-    {i : P} {s : S} (h : x.box i = {s}) : (x.cut a).box i = {s} := by
-  apply (cut_away _).trans h
-  rintro rfl
-  have hc := (mem_cuts.mp ha).2.1
-  simp [h] at hc
-
 theorem Ready.cut [DecidableEq P] [DecidableEq A] [DecidableEq S]
     {T : Finset P} {x : Disk P A V S} {a : Place P S} (ha : a ∈ x.cuts T)
-    {M : Protocol P A V S D} {i : P} {b : A} (h : x.Ready M i b) :
-    (x.cut a).Ready M i b := by
+    {M : Protocol P A V S D} {i : P} {b : A} (h : Ready x M i b) :
+    Ready (x.cut a) M i b := by
   obtain ⟨s,hs,hb⟩ := h
-  exact ⟨s,fixed_away ha hs,hb⟩
+  exact ⟨s,Disk.fixed_away ha hs,hb⟩
 
-end Disk
+end RegisterDisk
 
 namespace Scene
 
@@ -96,7 +76,7 @@ def Dead (x : Disk P A V S) : Prop :=
   ∃ i ∈ W.team, ∃ s, x.box i = {s} ∧ W.Stop M i s
 
 def Covers (x : Disk P A V S) (a : A) : Prop :=
-  ∃ i ∈ W.team, i ∉ W.probe ∧ x.Ready M i a
+  ∃ i ∈ W.team, i ∉ W.probe ∧ RegisterDisk.Ready x M i a
 
 def Match (x : Disk P A V S) : Prop := ∀ a ∈ W.slots, W.Covers M x a
 

@@ -1,9 +1,6 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Statement
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for sparse population recovery from deletion traces
@@ -19,9 +16,9 @@ namespace TruthMines.Results.PopulationTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding channel
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 variable {n k : ℕ}
 
@@ -38,13 +35,8 @@ def Sparse (P : Population n) (l : ℕ) :=
 def tv (P Q : Population n) : ℝ :=
   (∑ x ∈ words 2 n, |P.mass x - Q.mass x|)/2
 
-def draw (P : Population n) : Experiment Bits where
-  E f := ∑ x ∈ words 2 n, P.mass x * f x
-  const c := by rw [← sum_mul,P.normalized,one_mul]
-  mono h := sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h _) (P.nonneg _)
-  add f g := by simp only [mul_add,sum_add_distrib]
-  mul c f := by rw [mul_sum]; exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
-  finite := ⟨words 2 n,fun _ _ h => sum_congr rfl fun x hx => by rw [h x hx]⟩
+def draw (P : Population n) : Experiment Bits :=
+  finiteLaw (words 2 n) P.mass (fun x _ => P.nonneg x) P.normalized
 
 /-- Each observation draws a new source word and deletes its bits independently. -/
 def channel (p : Parameter) (P : Population n) : Experiment Bits :=
@@ -63,7 +55,7 @@ def queries (n k : ℕ) := range (n+1) ×ˢ patterns n k
 def agrees (U : Pattern) (x : Bits) : Prop := ∀ a ∈ U, x[a.1]? = some a.2
 
 /-- An indicator that the output has a specified length and agrees with a bit pattern. -/
-def feature (q : Query) (x : Bits) := flag (x.length = q.1 ∧ agrees q.2 x)
+def feature (q : Query) (x : Bits) := ind (x.length = q.1 ∧ agrees q.2 x)
 
 abbrev Table (n k : ℕ) := ↥(queries n k) → ℝ
 

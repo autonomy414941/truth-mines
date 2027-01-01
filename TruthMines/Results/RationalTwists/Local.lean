@@ -14,7 +14,7 @@ even when the linear map giving it is singular.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -50,7 +50,7 @@ lemma prim_local (hn : 2 ≤ n) (hy : 0 < y) (hp : 0 < p.2)
   rw [noCommon_small h hg hle]
   simpa [multiple] using hq
 
-lemma congr.noCommon {T : ℕ} (h : congr T.factorial p q) : noCommon T p ↔ noCommon T q := by
+lemma noCommon_of_congr {T : ℕ} (h : congr T.factorial p q) : noCommon T p ↔ noCommon T q := by
   apply not_congr
   apply exists_congr
   intro g
@@ -61,7 +61,7 @@ lemma congr.noCommon {T : ℕ} (h : congr T.factorial p q) : noCommon T p ↔ no
   exact and_congr he.1.dvd_iff he.2.dvd_iff
 
 lemma stable_noCommon (T : ℕ) : Stable (fun _ => noCommon T) :=
-  Stable.of_congr (Nat.factorial_pos T) (fun _ _ _ _ _ _ h => h.noCommon)
+  Stable.of_congr (Nat.factorial_pos T) (fun _ _ _ _ _ _ h => noCommon_of_congr h)
 
 def noExtra (F : ℤ[X]) (n y T : ℕ) (p : Point) :=
   ¬∃ l ∈ Icc 2 T, (y*l)^2 ∣ (form F n p).natAbs

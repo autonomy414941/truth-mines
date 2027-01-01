@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 
 open Pairs Shares
@@ -105,8 +105,8 @@ theorem Scheme.finite (h : Scheme q β d) (hq : 0 < q) (hb : 0 ≤ β)
     (mul_nonneg hq.le (ent_positive one_pos hx)) (by positivity)
   have hr : 0 < send q β p x := add_pos_of_pos_of_nonneg (half_pos (binEntropy_pos hp hp'))
     (by positivity)
-  have hs : 0 < receive q β p x := add_pos_of_pos_of_nonneg (mul_pos (by linarith) log2pos)
-    (by unfold backRate; have := log2pos; positivity)
+  have hs : 0 < receive q β p x := add_pos_of_pos_of_nonneg (mul_pos (by linarith) ln2_pos)
+    (by unfold backRate; have := ln2_pos; positivity)
   apply realize (X := A ⊕ U) (Y := Bool) (by change 0 < 1+p*β; positivity) hr hs
   intro P
   obtain ⟨e,he,hg⟩ := zeroEquiv (A := A) (U := U)

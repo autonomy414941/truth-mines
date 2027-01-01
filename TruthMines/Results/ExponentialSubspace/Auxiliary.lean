@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.ExponentialSubspace.Counting
+public import TruthMines.Results.ExponentialSubspace.Lattice
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
 public import TruthMines.Results.ExponentialSubspace.ZeroEstimate
 
 /-! # Integral auxiliary polynomials of exponential height -/
@@ -9,6 +10,9 @@ public import TruthMines.Results.ExponentialSubspace.ZeroEstimate
 noncomputable section
 
 namespace TruthMines.ExponentialSubspace
+
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints (small_solution)
 
 open Module Finset
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods

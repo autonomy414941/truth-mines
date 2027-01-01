@@ -21,6 +21,7 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open Filter Real Finset
 open scoped Classical Topology
 

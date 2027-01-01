@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Definitions
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.PositiveCycleCones.Definitions
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Periods
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.AppellHumbertChern
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -72,13 +72,13 @@ varieties*, *Compositio Mathematica* 147(6) (2011), 1793–1818,
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
 

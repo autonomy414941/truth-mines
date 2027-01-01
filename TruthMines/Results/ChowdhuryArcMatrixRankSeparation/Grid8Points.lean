@@ -279,7 +279,7 @@ theorem arc8_grid_kernel (F : Type*) [Field F] [Finite F] [CharP F 3]
     · simpa [w] using hm0
     · simpa [w] using hm1
 
-open TruthMines.ArcMatrix Matrix in
+open TruthMines.Core.LinearAlgebra.ArcMatrix Matrix in
 /-- An eight-point arc with no coordinate unit over each characteristic-three field of
 order at least 27. The entries of its lifted matrix are the original determinants. -/
 theorem arc8_no_unit_of_large_field_char_3 (F : Type*) [Field F] [Finite F] [CharP F 3]

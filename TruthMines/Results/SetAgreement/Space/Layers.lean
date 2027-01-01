@@ -14,6 +14,8 @@ their states and posts are unchanged.
 
 namespace TruthMines.Results.SetAgreement.Space.Scene
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [DecidableEq P] [DecidableEq A] [DecidableEq S]

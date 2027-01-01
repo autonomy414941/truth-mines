@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.MixedSlicing.Statement
 public import TruthMines.Results.MixedSlicing.Rates
 public import TruthMines.Results.CriticalFourierDisk.Plan
+public import TruthMines.Results.MomentSlicing.PowerPlan
 
 /-!
 # A common range of growth for the critical distance costs
@@ -21,7 +22,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.CriticalFourierDisk
 open scoped ContDiff
@@ -75,7 +76,7 @@ lemma power_linear (d : ℕ) : angularPower d r - d = -(tilt d r * (r-1)) := by
 
 omit hd hs in
 lemma power_square (d : ℕ) : (angularPower d r - squareOrder d) * 2 = tilt d r * (2-r) := by
-  unfold angularPower tilt squareOrder FourierTransport.loss
+  unfold angularPower tilt squareOrder TruthMines.Core.Analysis.FourierTransport.loss
   field_simp
   ring
 

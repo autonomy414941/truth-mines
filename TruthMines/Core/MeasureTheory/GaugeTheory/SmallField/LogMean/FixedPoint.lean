@@ -52,11 +52,11 @@ theorem continuous_sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
     (htr : X.trace = 0) : Continuous (sunOfSkew X hX htr) := by
   rw [Topology.IsInducing.subtypeVal.continuous_iff]
   change Continuous (fun t : ℝ => (sunOfSkew X hX htr t : Mat N))
-  change Continuous (TruthMines.Core.unitaryExp ((-Complex.I) • X))
-  have h := TruthMines.Core.continuous_unitaryExpCurve (1 : Mat N) ((-Complex.I) • X)
+  change Continuous (TruthMines.Core.LinearAlgebra.unitaryExp ((-Complex.I) • X))
+  have h := TruthMines.Core.LinearAlgebra.continuous_unitaryExpCurve (1 : Mat N) ((-Complex.I) • X)
   convert h using 1
   ext t
-  simp [TruthMines.Core.unitaryExpCurve]
+  simp [TruthMines.Core.LinearAlgebra.unitaryExpCurve]
 
 theorem local_constants {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) :
     4*ρ < 1 ∧ 7*ρ < 1 ∧ ρ/(1-ρ) ≤ 2*ρ ∧

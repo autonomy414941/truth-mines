@@ -3,13 +3,13 @@ module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RefinedFiniteSquare
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.AffineChartMoments
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureConeCompletion
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedGysin
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.PureConeFundamental
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.RefinedGysin
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.PureConeFundamental
 
 /-! # Fulton moments after embedding the actual projective cone into the normal bundle completion -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option quotPrecheck false

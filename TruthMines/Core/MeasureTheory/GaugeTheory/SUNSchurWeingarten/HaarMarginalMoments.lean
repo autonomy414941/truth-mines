@@ -18,6 +18,8 @@ open scoped BigOperators Matrix Topology ENNReal Matrix.Norms.Frobenius
 open Matrix Finset Equiv MeasureTheory Filter Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.LinearAlgebra
+
 abbrev RankMatrix (n : ℕ) := Matrix (Fin (n+1)) (Fin (n+1)) ℂ
 abbrev MatrixSequence := ∀ n : ℕ, RankMatrix n
 

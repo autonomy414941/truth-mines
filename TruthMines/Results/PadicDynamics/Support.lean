@@ -27,6 +27,7 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core Core.NumberTheory Arith Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.Analysis
 open scoped Classical
 
 variable {K I : Type} [Field K] [NumberField K] [Sampling] [Fintype I]

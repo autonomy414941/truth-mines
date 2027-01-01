@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix
 
-namespace TruthMines.Core
+namespace TruthMines.Core.LinearAlgebra
 
 section Basic
 
@@ -254,4 +254,4 @@ theorem prod_diag_le_permanent {M : Matrix n n R} (hM : ∀ i j, 0 ≤ M i j) :
 
 end Order
 
-end TruthMines.Core
+end TruthMines.Core.LinearAlgebra

@@ -1,9 +1,10 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
-public import TruthMines.Results.SlicingSharpness.Statement
-public import TruthMines.Results.FourierTransport.Statement
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import TruthMines.Core.Analysis.TransportDual.DyadicWeights
 
 /-!
 # Statement: The sharp effect of moment weights on recovery from Fourier distance
@@ -14,12 +15,13 @@ Specification for `upper` and `lower`, along with shared `Profile` and `modulus`
 @[expose] public section
 
 open Finset MeasureTheory Real
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.SlicedTransport
 
 /-- The weight only enters for radii at least one. -/
 structure Profile where
@@ -52,8 +54,8 @@ end TruthMines.WeightedFourier
 
 namespace TruthMines.Results.WeightedFourier
 
-open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
-open TruthMines.FourierTransport TruthMines.WeightedFourier
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport
+open TruthMines.Core.Analysis.FourierTransport TruthMines.WeightedFourier
 
 def Claim.upper : Prop :=
   ∀ {p : ℝ} (d : ℕ) [NeZero d], 1 ≤ p →

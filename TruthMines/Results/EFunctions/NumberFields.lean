@@ -21,7 +21,7 @@ namespace TruthMines.EFunctions
 
 open Module Finset PowerSeries NumberField
 open scoped Nat NumberField
-open ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 variable {K : Type} [Field K] [NumberField K]
 

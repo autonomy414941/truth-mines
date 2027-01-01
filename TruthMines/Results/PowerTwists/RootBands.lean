@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Representation
-public import TruthMines.Results.RationalTwists.Intervals
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormIntervals
 
 /-!
 # Congruence bands at a fixed denominator
@@ -13,21 +13,14 @@ ordinary root classes of F scaled by that denominator.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {F : ℤ[X]} {p : Point} {q : ℕ}
-
-private lemma bin_one (F : ℤ[X]) (x : ZMod q) :
-    bin F F.natDegree x 1 = (F.map (Int.castRingHom (ZMod q))).eval x := by
-  rw [bin,eval_map,eval₂_eq_sum_range' _ (Nat.lt_succ_self _)]
-  simp
 
 private lemma root_class (hF : F.Monic) (hp : prim p) (hq : 0 < q)
     (hd : q ∣ magnitude F p) :
@@ -43,7 +36,7 @@ private lemma root_class (hF : F.Monic) (hp : prim p) (hq : 0 < q)
     unfold x
     rw [← mul_assoc,Units.mul_inv,one_mul]
   refine ⟨x.val,mem_filter.mpr ⟨mem_range.mpr (ZMod.val_lt _),?_⟩,?_⟩
-  · rw [certifies,ZMod.natCast_zmod_val,← bin_one]
+  · rw [certifies,ZMod.natCast_zmod_val,← bin_one F le_rfl]
     apply (u.isUnit.pow F.natDegree).mul_right_inj.mp
     rw [mul_zero,← bin_scale,he,mul_one,hu,← cast_form,ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact Int.natCast_dvd.mpr hd

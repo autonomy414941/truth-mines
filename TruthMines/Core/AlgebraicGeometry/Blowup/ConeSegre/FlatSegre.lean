@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedConeChange
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.GeometricSegreClass
-public import TruthMines.Core.Geometry.EtaleMotives.GradedProjectiveSquares
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.GradedProjectiveSquares
 
 /-! # Flat pullback of the Segre class of any closed subscheme
 
@@ -12,11 +12,11 @@ The proof compares the actual projective cones, not their reduced supports. -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveSpace
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 universe u
 variable {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X)
 variable {K : Type u} [Field K]

@@ -38,6 +38,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Groups
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 /-! ### Flattened proper normed space representation and Frobenius geometry -/
 
 /-- Flattens `Matrix α α ℂ` into `α × α → ℂ`, which carries Mathlib's standard sup-norm and

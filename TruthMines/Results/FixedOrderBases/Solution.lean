@@ -5,6 +5,8 @@ import TruthMines.Results.FixedOrderBases.Limit
 
 /-! # The counting constant for directed circulants at every fixed diameter -/
 
+open TruthMines.Core.Combinatorics.PowerScaleCounting
+
 namespace TruthMines.Results.FixedOrderBases
 
 /-- At every sufficiently large size budget and every fixed order at least two,

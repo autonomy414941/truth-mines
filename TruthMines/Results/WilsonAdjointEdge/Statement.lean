@@ -18,6 +18,7 @@ constant uses the Euclidean Dirichlet energy.
 @[expose] public section
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.LinearAlgebra
 open Filter MeasureTheory Matrix
 open scoped Topology ContDiff
 

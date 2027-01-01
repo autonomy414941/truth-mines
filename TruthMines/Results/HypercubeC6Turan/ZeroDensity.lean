@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 public import TruthMines.Results.HypercubeC6Turan.Defs
 
 /-!
@@ -22,6 +25,8 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.Results.HypercubeC6Turan
+
+open TruthMines.Core.Combinatorics.Hypercube
 
 section ZeroDensity
 

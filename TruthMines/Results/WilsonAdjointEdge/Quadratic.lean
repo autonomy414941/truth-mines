@@ -7,6 +7,7 @@ import Mathlib.Tactic.Linarith
 /-! Mass and the covariant quadratic form in Euclidean coordinates. -/
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory Matrix
+open TruthMines.Core.LinearAlgebra
 open MeasureTheory Metric Filter Set
 open scoped ENNReal ContDiff Topology RealInnerProductSpace
 

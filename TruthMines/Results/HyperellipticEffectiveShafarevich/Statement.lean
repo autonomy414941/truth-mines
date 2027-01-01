@@ -18,6 +18,7 @@ namespace TruthMines.Results.HyperellipticEffectiveShafarevich.Claim
 open scoped NumberField Polynomial
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.HyperellipticEffectiveShafarevich
 
 /-- **Unconditional Class-Number-Free Polynomial Monic Discriminant Translation Theorem Over

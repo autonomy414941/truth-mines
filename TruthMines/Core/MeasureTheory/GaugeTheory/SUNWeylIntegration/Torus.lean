@@ -26,6 +26,8 @@ open scoped Matrix BigOperators
 open Matrix MeasureTheory Finset Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 open CompactHarmonic.Homogeneous
 
 variable {N : ℕ}

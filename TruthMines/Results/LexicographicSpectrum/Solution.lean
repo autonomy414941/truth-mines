@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Statement
-import TruthMines.Results.LexicographicSpectrum.Catalyst
+import TruthMines.Core.Combinatorics.GraphSpectrum.Catalyst
 import TruthMines.Results.LexicographicSpectrum.Packing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -15,7 +15,7 @@ Answers Roberson's question (Fritz, arXiv:1901.01090, Problem 6.10).
 noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace TruthMines.Results.LexicographicSpectrum
 

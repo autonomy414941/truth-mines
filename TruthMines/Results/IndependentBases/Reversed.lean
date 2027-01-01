@@ -16,10 +16,10 @@ noncomputable section
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable [Sampling] {d e : ℕ → ℤ} {i : ℕ → ℕ} {a : ℕ} {x : ℝ}
 

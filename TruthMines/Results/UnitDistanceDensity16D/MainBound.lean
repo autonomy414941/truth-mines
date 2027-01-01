@@ -118,7 +118,7 @@ theorem upperCubeDensity_le_111_div_5000000 {A : Set Space16}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_45046 {k : ℕ} (hk : k < 45046) :
     ¬ ∃ c : Space16 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 45045) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 16) (m := 45045) hc
     unitDistanceSupremeDensity_le_111_div_5000000
     (by norm_num : (0 : ℝ) ≤ (111 : ℝ) / 5000000)
     (by norm_num : ((45045 : ℕ) : ℝ) * ((111 : ℝ) / 5000000) < 1)
@@ -128,7 +128,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_45046 {k : ℕ} (hk : k 
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹⁶` requires at least `45046` colors. -/
 theorem measurableChromaticNumber_ge_45046 :
     45046 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 45045)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 16) (m := 45045)
     unitDistanceSupremeDensity_le_111_div_5000000
     (by norm_num : (0 : ℝ) ≤ (111 : ℝ) / 5000000)
     (by norm_num : ((45045 : ℕ) : ℝ) * ((111 : ℝ) / 5000000) < 1)

@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.Analysis
 
 /-- Weighted Cauchy–Schwarz for a finite set with nonnegative weights. -/
 theorem weighted_sum_sq_le {ι : Type*} (s : Finset ι) (w x : ι → ℝ)
@@ -40,4 +40,4 @@ theorem eq_weighted_mean_of_sq_eq {ι : Type*} (s : Finset ι) (w x : ι → ℝ
     (fun j hj => mul_nonneg (hw j hj) (sq_nonneg (x j - c)))).mp hzero i hi
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp hterm).resolve_left (ne_of_gt hwi)))
 
-end TruthMines.Core
+end TruthMines.Core.Analysis

@@ -13,7 +13,7 @@ cubic identities. We compare sets of signed squarefree integers.
 
 @[expose] public section
 
-open Polynomial Finset
+open Polynomial Finset TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical
 
 noncomputable section
@@ -21,7 +21,7 @@ noncomputable section
 namespace ThreeOrbits
 
 open TruthMines.Core.NumberTheory.PowerFree (free_two Free exact_signed exact_unique)
-open IntegralTwists (box mem_box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 open RationalTwists (twists)
 
 lemma substitution_related {F : ℤ[X]} {x z : ℚ} (h : substitution F x z) :

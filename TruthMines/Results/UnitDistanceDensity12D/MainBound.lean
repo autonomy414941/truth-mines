@@ -118,7 +118,7 @@ theorem upperCubeDensity_le_1413_div_4000000 {A : Set Space12}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_2831 {k : ℕ} (hk : k < 2831) :
     ¬ ∃ c : Space12 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 2830) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 12) (m := 2830) hc
     unitDistanceSupremeDensity_le_1413_div_4000000
     (by norm_num : (0 : ℝ) ≤ (1413 : ℝ) / 4000000)
     (by norm_num : ((2830 : ℕ) : ℝ) * ((1413 : ℝ) / 4000000) < 1)
@@ -128,7 +128,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_2831 {k : ℕ} (hk : k <
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹²` requires at least `2831` colors. -/
 theorem measurableChromaticNumber_ge_2831 :
     2831 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 2830)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 12) (m := 2830)
     unitDistanceSupremeDensity_le_1413_div_4000000
     (by norm_num : (0 : ℝ) ≤ (1413 : ℝ) / 4000000)
     (by norm_num : ((2830 : ℕ) : ℝ) * ((1413 : ℝ) / 4000000) < 1)

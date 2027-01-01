@@ -23,12 +23,12 @@ def DIRTY_UB_SENTINEL : Nat := 999999999
 structure Q3MaskInfo where
   ub : Nat
   base : Nat
-  fXMin : TruthMines.Results.KroneckerSDP.PackedVec
-  fXMax : TruthMines.Results.KroneckerSDP.PackedVec
-  fYMin : TruthMines.Results.KroneckerSDP.PackedVec
-  fYMax : TruthMines.Results.KroneckerSDP.PackedVec
-  fZMin : TruthMines.Results.KroneckerSDP.PackedVec
-  fZMax : TruthMines.Results.KroneckerSDP.PackedVec
+  fXMin : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  fXMax : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  fYMin : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  fYMax : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  fZMin : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  fZMax : TruthMines.Core.Verification.KroneckerPacking.PackedVec
 
 inductive OctArray (α : Type) where
   | leaf (val : α)
@@ -50,7 +50,7 @@ def OctArray.get {α : Type} : OctArray α -> Nat -> α
       else
         if Nat.beq r 6 then vTTF.get q else vTTT.get q
 
-def zeroPackedVec : TruthMines.Results.KroneckerSDP.PackedVec := ⟨0, 0, 0⟩
+def zeroPackedVec : TruthMines.Core.Verification.KroneckerPacking.PackedVec := ⟨0, 0, 0⟩
 
 def dirtyMaskInfo : Q3MaskInfo :=
   ⟨DIRTY_UB_SENTINEL, 0, zeroPackedVec, zeroPackedVec, zeroPackedVec, zeroPackedVec, zeroPackedVec, zeroPackedVec⟩
@@ -124,9 +124,9 @@ def check16 {α : Type} (f : α -> Bool) (v : Nat) (b : Bucket16 α) : Bool :=
   (if Nat.beq (Nat.mod (Nat.div v 16384) 2) 0 then true else f b.mTTTF) &&
   (if Nat.beq (Nat.mod (Nat.div v 32768) 2) 0 then true else f b.mTTTT)
 
-def kdotDirect (u v : TruthMines.Results.KroneckerSDP.PackedVec) : Nat × Nat :=
+def kdotDirect (u v : TruthMines.Core.Verification.KroneckerPacking.PackedVec) : Nat × Nat :=
   if Nat.beq u.polyAsc 0 then (0, 0) else if Nat.beq v.polyDesc 0 then (0, 0) else
-  TruthMines.Results.KroneckerSDP.kdotSignedParts c10Spec u v
+  TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts c10Spec u v
 
 def checkTightDirect (iXMin iXMax iYMin iYMax iZMin iZMax iLo iHi : Q3MaskInfo) : Bool :=
   let baseSum := Nat.add iXMin.base (Nat.add iXMax.base (Nat.add iYMin.base (Nat.add iYMax.base (Nat.add iZMin.base (Nat.add iZMax.base (Nat.add iLo.base iHi.base))))))
@@ -289,7 +289,7 @@ theorem mk_checkFastRootSpec {mTbl : OctArray Q3MaskInfo} {b5Tr : B5Trie} {frs :
 
 /-! ## Pure-Kernel Table Consistency Checkers for `fastMaskTbl` and `fastB5Trie` -/
 
-def packedVecEq (u v : TruthMines.Results.KroneckerSDP.PackedVec) : Bool :=
+def packedVecEq (u v : TruthMines.Core.Verification.KroneckerPacking.PackedVec) : Bool :=
   Nat.beq u.polyAsc v.polyAsc && Nat.beq u.polyDesc v.polyDesc && Nat.beq u.sumBiased v.sumBiased
 
 def maskInfoEq (a b : Q3MaskInfo) : Bool :=
@@ -298,7 +298,7 @@ def maskInfoEq (a b : Q3MaskInfo) : Bool :=
   packedVecEq a.fYMin b.fYMin && packedVecEq a.fYMax b.fYMax &&
   packedVecEq a.fZMin b.fZMin && packedVecEq a.fZMax b.fZMax
 
-def unpackFastVec (g : Nat) : TruthMines.Results.KroneckerSDP.PackedVec :=
+def unpackFastVec (g : Nat) : TruthMines.Core.Verification.KroneckerPacking.PackedVec :=
   if Nat.beq g 0 then zeroPackedVec
   else ⟨getPolyAsc polyAscTbl g, getPolyDesc polyDescTbl g, getSumBiased sumBiasedTbl g⟩
 

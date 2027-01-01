@@ -9,9 +9,11 @@ import TruthMines.Results.CircularTrace.Budget
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.CircularTrace
 
-open Finset Real Filter LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace SyncTrace
+open Finset Real Filter AverageTrace SyncTrace
 open scoped ComplexConjugate
 
 private lemma exponent_small (p : Parameter) {ε : ℝ} (hε : 0 < ε) :

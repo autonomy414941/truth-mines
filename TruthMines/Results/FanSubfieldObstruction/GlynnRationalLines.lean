@@ -13,6 +13,8 @@ reduced rows used by the finite line enumeration.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity

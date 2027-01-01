@@ -32,6 +32,7 @@ open scoped BigOperators Matrix
 namespace TruthMines.Results.AlmostHadamardAmplification
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-! ## Unitarity, flatness, and universal phase selection for `hadamard4` -/
 

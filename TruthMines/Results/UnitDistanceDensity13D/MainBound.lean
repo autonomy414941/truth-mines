@@ -81,7 +81,7 @@ theorem upperCubeDensity_lt_rational {A : Set Space13}
 /-- **No Proper Lebesgue-Measurable `5615`-Coloring of `ℝ¹³` Exists**. -/
 theorem not_exists_measurable_coloring_5615 :
     ¬ ∃ c : Space13 → Fin 5615, IsMeasurableUnitDistanceColoring 5615 c :=
-  not_exists_measurable_coloring_of_lt
+  TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 13)
     unitDistanceSupremeDensity_lt_rational_aux.le (by norm_num)
 
 /-- Every proper Lebesgue-measurable `k`-coloring of `ℝ¹³` requires at least `5616` colors. -/
@@ -89,14 +89,15 @@ theorem card_ge_5616_of_measurable_coloring
     {k : ℕ} {c : Space13 → Fin k}
     (hc : IsMeasurableUnitDistanceColoring k c) :
     5616 ≤ k :=
-  card_ge_of_measurable_coloring (m := 5615) hc
+  TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 13) (m := 5615) hc
     unitDistanceSupremeDensity_lt_rational_aux.le (by norm_num) (by norm_num)
 
 /-- **Measurable Chromatic Number Lower Bound for Thirteen-Dimensional Euclidean Space**:
 `5616 ≤ measurableChromaticNumber` (`χ_m(ℝ¹³) ≥ 5616`). -/
 theorem measurableChromaticNumber_ge_5616_aux :
     5616 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 5615)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 13) (m := 5615)
     unitDistanceSupremeDensity_lt_rational_aux.le (by norm_num) (by norm_num)
 
 end TruthMines.Results.UnitDistanceDensity13D

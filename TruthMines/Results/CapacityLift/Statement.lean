@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Switching.Statement
-public import TruthMines.Results.MycielskiHaemers.Statement
+public import TruthMines.Core.Combinatorics.GraphConstructions
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -16,7 +16,7 @@ Declares `Separates`, `IsCode`, `Plan`, `Local`, `M`, `Approaches`, `Wheel.Point
 
 open scoped Classical
 open Finset Real SimpleGraph TruthMines.Core.Combinatorics
-  TruthMines.Results.MycielskiHaemers TruthMines.Results.Switching
+  TruthMines.Results.Switching
 
 namespace TruthMines.Results.CapacityLift
 

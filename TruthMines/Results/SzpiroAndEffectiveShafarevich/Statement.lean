@@ -22,6 +22,7 @@ namespace TruthMines.SzpiroAndEffectiveShafarevich
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial WithZero
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 /-! ## Section 1: Local Valuation DVR `localRingAtPlace v` & `VariableChange`-Invariant Conductors -/
 
@@ -47,7 +48,7 @@ instance instIsDiscreteValuationRingLocalRingAtPlace {K : Type*} [Field K] [Numb
     IsDiscreteValuationRing (localRingAtPlace v) :=
   Valuation.valuationSubring_isDiscreteValuationRing (v.maximalIdeal.valuation K)
 
-export TruthMines.Core (finitePlace_mk_maximalIdeal
+export TruthMines.Core.NumberTheory (finitePlace_mk_maximalIdeal
   heightOne_valuation_le_one_iff_finitePlace_le_one finitePlace_le_one_iff_ordPlace_nonneg
   exists_place_uniformizer ordPlace_intCast_nonneg sum_posLog_finitePlace_le_logHeight₁
   max_zero_neg_ordPlace_mul_log_eq_posLog exists_ringOfIntegers_of_forall_finitePlace_le_one
@@ -175,6 +176,7 @@ namespace TruthMines.Results.SzpiroAndEffectiveShafarevich.Claim
 open scoped NumberField
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 /-- **Unconditional Class-Number-Free Polynomial Szpiro & Effective Shafarevich Theorem for

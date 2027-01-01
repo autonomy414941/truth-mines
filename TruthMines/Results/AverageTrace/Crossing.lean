@@ -12,7 +12,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 variable {α : Type} {n i : ℕ}
 
@@ -76,7 +78,7 @@ lemma crossing (hk : 0 < k) :
       have ht := count_tail p hh ha ha'
       rw [he] at ht
       unfold prob wobble
-      rw [sample_take _ hh (fun v => flag
+      rw [sample_take _ hh (fun v => ind
         ((b.w:ℝ) ≤ |(v.count true:ℝ) - (↑(i*b.C):ℝ)*rate p|))]
       exact ht
   rw [card_range,Nat.cast_succ] at hu

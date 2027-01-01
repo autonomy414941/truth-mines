@@ -22,14 +22,11 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial Matrix
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 
 namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
-
-private lemma charZero_of_ringHom {K L : Type*} [Field K] [CharZero K] [Field L] (φ : K →+* L) :
-    CharZero L :=
-  ⟨fun _ _ h => Nat.cast_injective (R := K) (φ.injective (by simpa only [map_natCast] using h))⟩
 
 private lemma separable_X_pow_add_C {F : Type*} [Field F] [CharZero F]
     {n : ℕ} (hn : 1 ≤ n) {c : F} (hc : c ≠ 0) :
@@ -2035,7 +2032,7 @@ theorem finitePlace_Δ_le_one_of_isLocalIntegral {W : GeneralHyperellipticCurve 
       simp [A_c]
     rwa [hF_eq_act]
   let G := W₁.completedBinaryForm.SplittingField
-  have : CharZero G := charZero_of_ringHom (algebraMap K G)
+  have : CharZero G := charZero_of_injective_ringHom (algebraMap K G).injective
   have : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ G := Module.Finite.trans K G
   have : NumberField G := {}

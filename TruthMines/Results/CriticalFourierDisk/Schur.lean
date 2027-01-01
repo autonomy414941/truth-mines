@@ -9,6 +9,7 @@ public import TruthMines.Results.CriticalFourierDisk.Threshold
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_nn band_sum scale scale_pos size total total_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,8 +21,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
 open Finset
 
 lemma schur (A : ℕ → ℕ → ℝ) (a : ℕ → ℝ) (N J : ℕ) {R C : ℝ} (hR : 0 ≤ R)
@@ -63,7 +62,7 @@ def overlap (p : ℝ) (t : ℕ → ℝ) (i j : ℕ) :=
 lemma overlap_row (hp : 1 < p) (ht : ∀ j, 0 < t j) (hg : ∀ j, 2*t (j+1) ≤ t j)
     (N i : ℕ) : ∑ j ∈ range (N+1), overlap p t i j ≤ total (decayGap p) := by
   simp only [overlap,band,min_comm (t _ ^ margin p / _)]
-  apply WeakSlicing.Profile.geometric_total
+  apply TruthMines.Core.Analysis.GeometricBand.geometric_total
     (Real.rpow_pos_of_pos (scale_pos _) _) (decayGap_pos hp)
     (fun j => t j ^ margin p) (fun j => Real.rpow_pos_of_pos (ht j) _)
   intro j

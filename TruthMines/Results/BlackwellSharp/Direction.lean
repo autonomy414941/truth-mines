@@ -16,7 +16,8 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel (ln2_pos)
 open scoped Classical
 
 open Converse
@@ -30,15 +31,13 @@ def ceiling (s e : ℝ) :=
 
 variable {s e b : ℝ}
 
-theorem log_two_pos : 0 < log 2 := log_pos (by norm_num)
-
 theorem Range.price_ge (h : Range s e) : 1 ≤ price s := by
-  rw [price,le_div_iff₀ log_two_pos]
+  rw [price,le_div_iff₀ ln2_pos]
   linarith [slope_pos (show 0 ≤ s by linarith [h.large]),h.large,
     log_le_sub_one_of_pos (show (0:ℝ) < 2 by norm_num)]
 
 theorem Range.price_eq (s : ℝ) : price s*log 2 = s+slope s/2 :=
-  div_mul_cancel₀ _ log_two_pos.ne'
+  div_mul_cancel₀ _ ln2_pos.ne'
 
 theorem Range.tilt_ok (h : Range s e) : (tilt (slope s/(2*price s))).Kraft := by
   have hs : 0 ≤ s := by linarith [h.large]
@@ -82,7 +81,7 @@ theorem operational (h : Range s e) {a : ℝ} (hr : Rates a ((1-exp (-2*s))*log 
   obtain ⟨r⟩ := price_rule h
   have hν := (exp_pos _).le.trans h.paid
   have hp := zero_le_one.trans h.price_ge
-  have hc : 0 ≤ ceiling s e := by unfold ceiling; have := log_two_pos; positivity
+  have hc : 0 ≤ ceiling s e := by unfold ceiling; have := ln2_pos; positivity
   have hh := r.line hν hp hc hr
   unfold ceiling at hh
   linarith [congrArg (fun z ↦ exp (-2*s)*z) (Range.price_eq s)]

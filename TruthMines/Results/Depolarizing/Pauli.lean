@@ -23,26 +23,26 @@ open Matrix
 open scoped ComplexOrder Matrix
 
 theorem letter_star (a : Letter) (i j : Bit) : star (letter a j i) = letter a i j :=
-  congrFun (congrFun (Core.pauliMatrix_conjTranspose a) i) j
+  congrFun (congrFun (Core.LinearAlgebra.pauliMatrix_conjTranspose a) i) j
 
 theorem letter_sq (a : Letter) (i j : Bit) :
     (∑ k, letter a i k * letter a k j) = if i = j then 1 else 0 := by
-  change (Core.pauliMatrix a * Core.pauliMatrix a) i j = _
-  rw [Core.pauliMatrix_sq, Matrix.one_apply]
+  change (Core.LinearAlgebra.pauliMatrix a * Core.LinearAlgebra.pauliMatrix a) i j = _
+  rw [Core.LinearAlgebra.pauliMatrix_sq, Matrix.one_apply]
 
 set_option maxHeartbeats 800000 in
 theorem letter_swap (a b : Letter) (i j : Bit) :
     (∑ k, letter b i k * letter a k j) =
     (localSign a b : ℂ) * ∑ k, letter a i k * letter b k j := by
   fin_cases a <;> fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    norm_num [Fin.sum_univ_two, letter, Core.pauliMatrix, localSign, Complex.I_mul_I]
+    norm_num [Fin.sum_univ_two, letter, Core.LinearAlgebra.pauliMatrix, localSign, Complex.I_mul_I]
 
 theorem local_basis (i j k l : Bit) :
     (∑ a, star (letter a k l) / 2 * letter a i j) =
       (if k = i then 1 else 0 : ℂ) * (if l = j then 1 else 0) := by
   simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
-  change (∑ a : Fin 4, star (Core.pauliMatrix a k l) * Core.pauliMatrix a i j) / 2 = _
-  rw [Core.pauliMatrix_complete_entry]
+  change (∑ a : Fin 4, star (Core.LinearAlgebra.pauliMatrix a k l) * Core.LinearAlgebra.pauliMatrix a i j) / 2 = _
+  rw [Core.LinearAlgebra.pauliMatrix_complete_entry]
   by_cases hk : k = i <;> by_cases hl : l = j <;> norm_num [hk, hl]
 
 variable {ι : Type*} [Fintype ι]

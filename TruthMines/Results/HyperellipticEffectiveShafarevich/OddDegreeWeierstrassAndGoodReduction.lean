@@ -40,6 +40,7 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 @[expose] public section
 

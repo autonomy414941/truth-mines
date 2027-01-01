@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.ReciprocalIsotropy.Rotation
 public import TruthMines.Results.ReciprocalIsotropy.Gaussian
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Absolute integrability for the two-sample identities
@@ -16,6 +17,7 @@ to a square-integrable Gaussian and the remaining singularity to the test.
 
 open MeasureTheory ProbabilityTheory Set Real Finset
 open scoped RealInnerProductSpace
+open TruthMines.Core.Probability.GaussianProjection
 
 noncomputable section
 
@@ -129,7 +131,7 @@ lemma integrable_ratio (i : ι) {g : ℝ → ℝ} (hg : Measurable g) (hi : Inte
     (A.integrable_cube i) (g := fun t => g t ^ 2) (by fun_prop) hg₂
     (K := K ^ 2) (fun t => by rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (hb t) 2)
   have hy : Integrable (fun y => ⟪A.v i, y⟫ ^ 2) γ :=
-    (memLp_two_iff_integrable_sq (by fun_prop)).mp (inner_gaussian _).memLp_two
+    (memLp_two_iff_integrable_sq (by fun_prop)).mp (IsGaussian.memLp_dual γ (innerSL ℝ (A.v i)) 2 (by simp))
   refine (((integrable_halfInv (A.ne_zero i)).mul_prod hy).add ht).mono'
     (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun z => ?_)
   exact young _ _ _

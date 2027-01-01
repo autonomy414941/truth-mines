@@ -6,7 +6,7 @@ For any two cancellative families F,G on an n-element set,
 
 The result applies in both orders. In the nonadaptive zero-error region of Blackwell's binary multiplying channel, if the second rate is 1−d bits per use, the first is **at most (101/42)d**. Time division gives d. Thus the order at the endpoint is linear. The exact coefficient remains open.
 
-The public results live in `TruthMines.Results.CancellativeRegion` ([Statement.lean](Statement.lean), [Solution.lean](Solution.lean)): `corner_bound_nat` (including empty families) and `corner_bound` (the logarithmic version, proved via [Corner.lean](Corner.lean)), and `no_feedback_corner`. The latter uses injectivity of the common output for every fixed opposite message in each direction, the `NoFeedback` definition from [the feedback comparison](../BlackwellFeedback/Statement.lean).
+The public results live in `TruthMines.Results.CancellativeRegion` ([Statement.lean](Statement.lean), [Solution.lean](Solution.lean)): `corner_bound_nat` (including empty families) and `corner_bound` (the logarithmic version, proved via [Corner.lean](Corner.lean)), and `no_feedback_corner`. The latter uses injectivity of the common output for every fixed opposite message in each direction, the shared [`NoFeedback` definition](../../Core/InformationTheory/BinaryMultiplyingChannel/RateDefinitions.lean).
 
 ## Context
 

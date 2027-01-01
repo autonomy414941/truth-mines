@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveHyperplaneEquation
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveHyperplaneEquation
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRegular
 
 /-! # The scheme and regular section at infinity on a completed normal cone
@@ -10,8 +10,8 @@ nonzero divisor already on the possibly nonreduced total graded algebra. -/
 @[expose] public noncomputable section
 open CategoryTheory Opposite AlgebraicGeometry Polynomial HomogeneousLocalization
 open scoped Polynomial nonZeroDivisors
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 attribute [local instance] completionRing
 set_option backward.isDefEq.respectTransparency false

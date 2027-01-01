@@ -12,8 +12,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -43,7 +44,7 @@ lemma unreliable (hn : 0 < n) (hδ : 0 < δ) (hk : 0 < k) :
   let F (i : ℕ) (x : Bits) := ¬ b.good k δ (x.rotate i)
   have he (i : ℕ) (hi : i ∈ range n) :
       prob (source n) (F i) ≤ ((n:ℝ)+1)*(b.missBound k n/δ) := by
-    rw [prob,source_rotate (mem_range.mp hi).le (fun u => flag (¬ b.good k δ u))]
+    rw [prob,source_rotate (mem_range.mp hi).le (fun u => ind (¬ b.good k δ u))]
     exact b.atypical hδ hk n
   have hh := prob_union (source n) (range n) F he
   rw [card_range] at hh

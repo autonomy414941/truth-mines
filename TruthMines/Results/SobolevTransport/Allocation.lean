@@ -11,6 +11,7 @@ public import TruthMines.Results.WeightedFourier.Pitch
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -23,10 +24,9 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 namespace Examples
 

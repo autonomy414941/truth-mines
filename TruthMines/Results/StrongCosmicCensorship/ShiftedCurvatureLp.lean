@@ -45,6 +45,10 @@ open scoped Manifold ContDiff Topology NNReal ENNReal
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero_zero norm_sq_vec4_split
+  continuous_spatialProj4 continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.BlackHoleUniqueness
 
@@ -52,80 +56,22 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Time-Spatial Splitting, Graph Shear Equivalence, and Under-Graph Collars -/
 
-/-- Spatial projection `(y₀, y₁, y₂, y₃) ↦ (y₁, y₂, y₃)` from `Vec4` onto `Vec3`. -/
-def spatialProj4 (y : Vec4) : Vec3 :=
-  WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
-
 /-- Standard unit coordinate vector `e_i ∈ Vec3`. -/
 def basisVec3 (i : Fin 3) : Vec3 :=
   EuclideanSpace.single i (1 : ℝ)
 
-@[simp] lemma spatialProj4_apply (y : Vec4) (i : Fin 3) :
-    spatialProj4 y i = y i.succ := rfl
-
-@[simp] lemma joinTimeSpatial4_zero (y₀ : ℝ) (y' : Vec3) :
-    joinTimeSpatial4 y₀ y' 0 = y₀ := by
-  simp [joinTimeSpatial4, mkVec4]
-
-@[simp] lemma joinTimeSpatial4_succ (y₀ : ℝ) (y' : Vec3) (i : Fin 3) :
-    joinTimeSpatial4 y₀ y' i.succ = y' i := by
-  fin_cases i <;> rfl
-
-@[simp] lemma spatialProj4_joinTimeSpatial4 (y₀ : ℝ) (y' : Vec3) :
-    spatialProj4 (joinTimeSpatial4 y₀ y') = y' := by
-  ext i
-  exact joinTimeSpatial4_succ y₀ y' i
-
-@[simp] lemma joinTimeSpatial4_spatialProj4 (y : Vec4) :
-    joinTimeSpatial4 (y 0) (spatialProj4 y) = y := by
-  ext a
-  fin_cases a <;> rfl
-
-lemma continuous_spatialProj4 : Continuous spatialProj4 := by
-  unfold spatialProj4
-  exact (PiLp.continuous_toLp 2 _).comp
-    (continuous_pi fun i : Fin 3 => PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) i.succ)
-
-lemma continuous_joinTimeSpatial4 :
-    Continuous (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) := by
-  unfold joinTimeSpatial4 mkVec4
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun a : Fin 4 => ?_)
-  fin_cases a
-  · exact continuous_fst
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).comp continuous_snd
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).comp continuous_snd
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).comp continuous_snd
-
 lemma joinTimeSpatial4_add_time (y₀ t : ℝ) (y' : Vec3) :
     joinTimeSpatial4 (y₀ + t) y' = joinTimeSpatial4 y₀ y' + t • basisVec4 0 := by
   ext a
-  fin_cases a <;> simp [joinTimeSpatial4, mkVec4, basisVec4_apply]
+  refine Fin.cases ?_ (fun i => ?_) a <;> simp [basisVec4_apply]
 
 lemma joinTimeSpatial4_add_spatial (y₀ t : ℝ) (y' : Vec3) (i : Fin 3) :
     joinTimeSpatial4 y₀ (y' + t • basisVec3 i) =
       joinTimeSpatial4 y₀ y' + t • basisVec4 i.succ := by
   ext a
-  fin_cases i <;> fin_cases a <;>
-    simp [joinTimeSpatial4, mkVec4, basisVec3, basisVec4_apply]
-
-/-- Continuous linear equivalence `(y₀, y') ↦ joinTimeSpatial4 y₀ y'` between `ℝ × Vec3` and `Vec4`. -/
-def joinTimeSpatialCLE4 : (ℝ × Vec3) ≃L[ℝ] Vec4 where
-  toFun p := joinTimeSpatial4 p.1 p.2
-  map_add' p q := by
-    ext a
-    fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-  map_smul' c p := by
-    ext a
-    fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-  invFun y := (y 0, spatialProj4 y)
-  left_inv p := by
-    ext
-    · exact joinTimeSpatial4_zero p.1 p.2
-    · simp
-  right_inv y := joinTimeSpatial4_spatialProj4 y
-  continuous_toFun := continuous_joinTimeSpatial4
-  continuous_invFun :=
-    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).prodMk continuous_spatialProj4
+  refine Fin.cases ?_ (fun j => ?_) a
+  · simp [basisVec4_apply, Ne.symm (Fin.succ_ne_zero i)]
+  · simp [basisVec3, basisVec4_apply, PiLp.single_apply]
 
 /-- Measurable equivalence `(y₀, y') ↦ joinTimeSpatial4 y₀ y'` between `ℝ × Vec3` and `Vec4`. -/
 def joinTimeSpatialEquiv4 : (ℝ × Vec3) ≃ᵐ Vec4 :=
@@ -631,11 +577,11 @@ lemma norm_basisVec3 (i : Fin 3) : ‖basisVec3 i‖ = 1 := by
 lemma dist_joinTimeSpatial4_sq (a₁ a₂ : ℝ) (z₁ z₂ : Vec3) :
     dist (joinTimeSpatial4 a₁ z₁) (joinTimeSpatial4 a₂ z₂) ^ 2 =
       (a₁ - a₂) ^ 2 + dist z₁ z₂ ^ 2 := by
-  rw [dist_eq_norm, dist_eq_norm, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
-    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
-    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
-  simp [Fin.sum_univ_four, Fin.sum_univ_three, joinTimeSpatial4, mkVec4]
-  ring
+  rw [dist_eq_norm, dist_eq_norm, TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.norm_sq_vec4_split]
+  have hsp : spatialProj4 (joinTimeSpatial4 a₁ z₁ - joinTimeSpatial4 a₂ z₂) = z₁ - z₂ := by
+    ext i; simp
+  rw [hsp]
+  simp
 
 lemma abs_boundaryNormalWeight4_le {f : Vec3 → ℝ} {Kf : ℝ≥0}
     (hf : LipschitzWith Kf f) (a : Fin 4) (y' : Vec3) :
@@ -711,12 +657,7 @@ lemma hasLineDerivAt_shifted_spatial {H : Vec4 → ℝ} {f : Vec3 → ℝ} {y' :
     change joinTimeSpatial4 (fderiv ℝ f y' (basisVec3 i)) (basisVec3 i) = _
     rw [h1]
     have h3 : joinTimeSpatial4 0 (basisVec3 i) = basisVec4 i.succ := by
-      have := h2
-      simp [one_smul] at this
-      have h00 : joinTimeSpatial4 0 0 = 0 := by
-        ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-      rw [h00, zero_add] at this
-      exact this
+      simpa only [zero_add, one_smul, TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_zero_zero] using h2
     rw [h3, add_comm]
   rw [hcle_val, map_add, map_smul, smul_eq_mul, mul_comm] at hcomp
   exact hcomp

@@ -1,39 +1,21 @@
 module
 
-public import TruthMines.Results.BlackwellConverse.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Statement: Strict separation of fixed-length zero error from vanishing error
 
 Specification for `blackwell_zero_error_converse`, `zeroErrorCapacity_le`,
-`zeroErrorCapacity_gap`, and `zeroErrorCapacity_lt_symmetricCapacity`, along with
-`ZeroErrorAchievable` and `zeroErrorCapacity`.
+`zeroErrorCapacity_gap`, and `zeroErrorCapacity_lt_symmetricCapacity`, using Core zero-error capacity.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-namespace TruthMines.BMC
-
-open Real
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-/-- Symmetric rates in the closure with zero error at each block
-length in the witnessing sequence. -/
-def ZeroErrorAchievable (r : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n a b : ℕ, N ≤ n ∧ 0 < a ∧ 0 < b ∧
-    (r - ε) * n * log 2 ≤ log a ∧ (r - ε) * n * log 2 ≤ log b ∧
-    ∃ (f : Fin a → Fin b → Fin b) (g : Fin a → Fin b → Fin a),
-      Talk n f g ∧ ∀ i j, f i j = j ∧ g i j = i
-
-def zeroErrorCapacity : ℝ := sSup {r | ZeroErrorAchievable r}
-
-end TruthMines.BMC
-
 namespace TruthMines.Results.BlackwellPerfect
 
-open Real TruthMines.BMC
+open Real
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- For every pair of finite nonempty alphabets and every block length,

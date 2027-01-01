@@ -1,13 +1,14 @@
 module
 
-public import TruthMines.Results.BlackwellCorner.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Statement: Shannon's inner region is not zero-error achievable
 
 Specification for `zeroErrorPair_weighted`, `shannon_point_separation`, and
-`shannon_inner_fails_zero_error`, along with `ZeroErrorPair` and `shannonInner`.
+`shannon_inner_fails_zero_error`, using the shared Core `ZeroErrorPair`, and defines `shannonInner`.
 -/
 
 @[expose] public section
@@ -18,13 +19,6 @@ namespace TruthMines.BMC
 
 open Real
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-/-- Closure of fixed-length zero-error rate pairs, with downward closure. -/
-def ZeroErrorPair (r s : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ n a b : ℕ, 0 < n ∧ 0 < a ∧ 0 < b ∧
-    n * (r-ε) ≤ log a ∧ n * (s-ε) ≤ log b ∧
-    ∃ (f : Fin a → Fin b → Fin b) (g : Fin a → Fin b → Fin a),
-      Talk n f g ∧ ∀ i j, f i j = j ∧ g i j = i
 
 /-- Shannon's inner region for the binary multiplying channel,
 with nonnegative rates in nats. The variables x,y are the
@@ -37,7 +31,7 @@ end TruthMines.BMC
 
 namespace TruthMines.Results.BlackwellShannon
 
-open Real TruthMines.BMC
+open Real TruthMines.BMC TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- A supporting half-plane for every adaptive zero-error code. -/
 def Claim.zeroErrorPair_weighted : Prop :=

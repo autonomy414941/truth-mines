@@ -345,7 +345,7 @@ theorem spectrum_shiftOp : spectrum ℂ shiftOp = Metric.closedBall (0 : ℂ) 1 
       intro z hz
       rw [Metric.mem_ball, dist_zero_right] at hz
       intro hres
-      have h1 := TruthMines.Core.mul_resolvent_eq_one hres
+      have h1 := TruthMines.Core.OperatorTheory.mul_resolvent_eq_one hres
       have hne : szegoKernel z hz ≠ 0 := szegoKernel_ne_zero z hz
       have hinner :
           ⟪szegoKernel z hz, ((algebraMap ℂ _ z - shiftOp) * resolvent shiftOp z) (szegoKernel z hz)⟫_ℂ =
@@ -385,7 +385,7 @@ theorem evalH2_neg_resolvent_e0 (p : Polynomial ℂ) {lam z : ℂ}
       exact hz.le
     exact hmem hlam
   have hmul : (toeplitzPolyOp p - algebraMap ℂ _ lam) * (-resolvent (toeplitzPolyOp p) lam) = 1 := by
-    have h := TruthMines.Core.mul_resolvent_eq_one hlam
+    have h := TruthMines.Core.OperatorTheory.mul_resolvent_eq_one hlam
     calc
       (toeplitzPolyOp p - algebraMap ℂ _ lam) * (-resolvent (toeplitzPolyOp p) lam)
           = (-(algebraMap ℂ _ lam - toeplitzPolyOp p)) * (-resolvent (toeplitzPolyOp p) lam) := by

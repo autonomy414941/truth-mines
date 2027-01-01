@@ -144,7 +144,7 @@ omit [Fintype m] [Fintype n] [DecidableEq n] in
 private theorem complTensor_star (U : Matrix n n ℂ) :
     star (complTensor (m := m) U) = complTensor (star U) := by
   simp only [Matrix.star_eq_conjTranspose, complTensor,
-    TruthMines.Core.kronecker_conjTranspose, Matrix.conjTranspose_one]
+    TruthMines.Core.LinearAlgebra.kronecker_conjTranspose, Matrix.conjTranspose_one]
 
 private noncomputable def prodTwirl (A : Matrix (m × n) (m × n) ℂ) :
     Matrix (m × n) (m × n) ℂ :=

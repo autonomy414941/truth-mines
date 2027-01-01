@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Returns
-public import TruthMines.Results.BetaExpansions.Compression
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Compression
 
 /-!
 # Compressing an itinerary at one scale
@@ -17,7 +17,7 @@ noncomputable section
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Core.Combinatorics.Words
-open BetaExpansions (Pair Key)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion (Key)
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v : Place K} {y : ℕ → K}

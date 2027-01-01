@@ -23,6 +23,7 @@ open scoped Topology
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 variable {N : ℕ} {L b : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {β : ℝ} {ι : Type}
 

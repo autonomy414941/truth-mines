@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.PhaseOverlap.Pairs
 public import TruthMines.Results.PhaseOverlap.PhaseDensity
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Sharpness in Gaussian coordinates
@@ -70,7 +71,7 @@ lemma linear_lower (p : E × E) {s : ℕ → ℝ} (hs : ∀ n, 0 < s n)
     simp only [gap, linear, mem_ofPred_eq, mem_preimage, mem_ball, dist_zero_right, inner_sub_left,
       Real.dist_eq, Real.norm_eq_abs]
   rw [he', ← Measure.map_apply (by fun_prop) measurableSet_ball,
-    ReciprocalIsotropy.map_inner, gaussianReal_apply _ hn, width,
+    TruthMines.Core.Probability.GaussianProjection.map_inner, gaussianReal_apply _ hn, width,
     ← Real.volume_ball 0 (s n), ← setLIntegral_const]
   exact lintegral_mono_ae ((ae_restrict_mem measurableSet_ball).mono fun t ht' =>
     (he t (ball_subset_ball hδ'.le ht')).le)

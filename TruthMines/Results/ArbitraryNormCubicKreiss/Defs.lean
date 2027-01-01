@@ -244,8 +244,8 @@ theorem isKreissBounded_unit_smul {E : Type*} [NormedAddCommGroup E] [NormedSpac
   have hu0 : u ≠ 0 := by intro h; rw [h, norm_zero] at hu; norm_num at hu
   have hznorm : 1 < ‖u⁻¹ * z‖ := by rw [norm_mul, norm_inv, hu, inv_one, one_mul]; exact hz
   obtain ⟨hres, hbound⟩ := hA (u⁻¹ * z) hznorm
-  refine ⟨(TruthMines.Core.mem_resolventSet_smul_iff hu0).2 hres, ?_⟩
-  rw [TruthMines.Core.resolvent_smul hu0 hres, norm_smul, norm_inv, hu, inv_one, one_mul]
+  refine ⟨(TruthMines.Core.OperatorTheory.mem_resolventSet_smul_iff hu0).2 hres, ?_⟩
+  rw [TruthMines.Core.OperatorTheory.resolvent_smul hu0 hres, norm_smul, norm_inv, hu, inv_one, one_mul]
   rw [norm_mul, norm_inv, hu, inv_one, one_mul] at hbound
   exact hbound
 
@@ -346,12 +346,12 @@ theorem isKreissBounded_conjCLM [NormedAddCommGroup E] [NormedSpace ℂ E]
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
       conjCLM_sub, conjCLM_smul, conjCLM_one, RingHomCompTriple.comp_apply, RingHom.id_apply]
   have hm1 : (algebraMap ℂ (ConjSpace E →L[ℂ] ConjSpace E) z - conjCLM A) * R = 1 := by
-    rw [hlin, ← conjCLM_mul, TruthMines.Core.mul_resolvent_eq_one hres, conjCLM_one]
+    rw [hlin, ← conjCLM_mul, TruthMines.Core.OperatorTheory.mul_resolvent_eq_one hres, conjCLM_one]
   have hm2 : R * (algebraMap ℂ (ConjSpace E →L[ℂ] ConjSpace E) z - conjCLM A) = 1 := by
-    rw [hlin, ← conjCLM_mul, TruthMines.Core.resolvent_mul_eq_one hres, conjCLM_one]
+    rw [hlin, ← conjCLM_mul, TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hres, conjCLM_one]
   have hres' : z ∈ resolventSet ℂ (conjCLM A) := ⟨⟨_, R, hm1, hm2⟩, rfl⟩
   have hreq : resolvent (conjCLM A) z = R :=
-    TruthMines.Core.ringInverse_eq_of_mul_eq_one hm1 hm2
+    TruthMines.Core.OperatorTheory.ringInverse_eq_of_mul_eq_one hm1 hm2
   refine ⟨hres', ?_⟩
   rw [hreq, norm_conjCLM]
   rwa [Complex.norm_conj] at hbound
@@ -476,7 +476,7 @@ theorem cubic_mul_resolvent {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
     rw [hsc1, hsc2]
     abel
   have hmul := congrArg (resolvent A z * ·) h1
-  rw [← mul_assoc, TruthMines.Core.resolvent_mul_eq_one hz, one_mul,
+  rw [← mul_assoc, TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hz, one_mul,
     mul_smul_comm, mul_one] at hmul
   exact hmul.symm
 

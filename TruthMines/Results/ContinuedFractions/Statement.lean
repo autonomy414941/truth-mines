@@ -22,6 +22,7 @@ namespace TruthMines.Results.ContinuedFractions
 
 open Filter Core.Combinatorics.Words Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 def Claim.complexity_growth : Prop :=
   ∀ {b : ℕ} {d : ℕ → ℤ} {K : IntermediateField qbar ℂ},

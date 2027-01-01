@@ -141,7 +141,7 @@ theorem one_le_of_isKreissBounded [Nontrivial E] {A : E →L[ℂ] E} {K : ℝ}
     rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
   have ⟨hres, hbound⟩ := hK (R : ℂ) (by rwa [hR_norm])
   rw [hR_norm] at hbound
-  have hmul := TruthMines.Core.mul_resolvent_eq_one hres
+  have hmul := TruthMines.Core.OperatorTheory.mul_resolvent_eq_one hres
   have h1 : (1 : ℝ) ≤ ‖algebraMap ℂ (E →L[ℂ] E) (R : ℂ) - A‖ * ‖resolvent A (R : ℂ)‖ := by
     calc (1 : ℝ) = ‖(1 : E →L[ℂ] E)‖ := by
           rw [show (1 : E →L[ℂ] E) = ContinuousLinearMap.id ℂ E from rfl,
@@ -200,8 +200,8 @@ theorem isKreissBounded_smul_of_mem_Ioo {A : E →L[ℂ] E} {K η : ℝ}
       linarith
     simpa [div_eq_inv_mul] using this
   have ⟨hres, hbound⟩ := hK ((η : ℂ)⁻¹ * z) hznorm
-  refine ⟨(TruthMines.Core.mem_resolventSet_smul_iff hηc).2 hres, ?_⟩
-  rw [TruthMines.Core.resolvent_smul hηc hres, norm_smul, norm_inv,
+  refine ⟨(TruthMines.Core.OperatorTheory.mem_resolventSet_smul_iff hηc).2 hres, ?_⟩
+  rw [TruthMines.Core.OperatorTheory.resolvent_smul hηc hres, norm_smul, norm_inv,
     Complex.norm_real, Real.norm_of_nonneg hη0.le]
   have hfactor : (‖z‖ - 1) * η⁻¹ ≤ ‖(η : ℂ)⁻¹ * z‖ - 1 := by
     rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hη0.le]
@@ -235,7 +235,7 @@ theorem norm_le_one_of_mul_eq_zero_of_isKreissBounded {A B : E →L[ℂ] E} {K :
     change A (B x) - r • (B x) = 0 at h0
     exact sub_eq_zero.mp h0
   exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-    (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
+    (TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector A hx heig)
 
 /-- Radial scaling limit: if `η ^ k * x ≤ M` for all `η ∈ (0, 1)` with `0 ≤ M`, then `x ≤ M`. -/
 theorem le_of_mul_pow_le_for_Ioo {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
@@ -535,8 +535,8 @@ theorem sub_smul_eq_resolvent {A : E →L[ℂ] E} {a c z : ℂ}
       Algebra.algebraMap_eq_smul_one, mul_smul, smul_sub, smul_sub, sub_smul z c, smul_sub]
     abel
   have hmul := congrArg (resolvent A z * ·) hident
-  rw [← mul_assoc, TruthMines.Core.resolvent_mul_eq_one hz, one_mul, mul_sub, mul_smul_comm,
-    mul_one, mul_smul_comm, TruthMines.Core.resolvent_mul_eq_one hz] at hmul
+  rw [← mul_assoc, TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hz, one_mul, mul_sub, mul_smul_comm,
+    mul_one, mul_smul_comm, TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hz] at hmul
   exact hmul
 
 /-- Optimal radial probe choice minimizing `(h + s)(h + D + s) / s + (h + s)` over `s > 0`
@@ -639,11 +639,11 @@ theorem norm_le_four_mul_of_banach {E : Type*} [NormedAddCommGroup E]
       have hgt : 1 < ‖(w / 2)⁻¹‖ := by
         rw [hnorm, one_lt_div hwpos]
         linarith
-      exact (TruthMines.Core.isUnit_one_sub_smul_iff hw2_ne).mpr (hA _ hgt).1
+      exact (TruthMines.Core.OperatorTheory.isUnit_one_sub_smul_iff hw2_ne).mpr (hA _ hgt).1
   have hg_diff : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) 1) := by
     intro w hw
     have hinv : DifferentiableAt ℂ (fun ζ : ℂ => Ring.inverse (1 - ζ • A)) (w / 2) :=
-      TruthMines.Core.differentiableAt_ringInverse_one_sub_smul A (hunit w hw)
+      TruthMines.Core.OperatorTheory.differentiableAt_ringInverse_one_sub_smul A (hunit w hw)
     have hdiv : DifferentiableAt ℂ (fun z : ℂ => z / 2) w :=
       differentiableAt_id.div_const (2 : ℂ)
     exact (hinv.comp w hdiv).differentiableWithinAt
@@ -666,7 +666,7 @@ theorem norm_le_four_mul_of_banach {E : Type*} [NormedAddCommGroup E]
     obtain ⟨hres, hbound⟩ := hA _ hgt
     rw [hinv_norm] at hbound
     have hgz : g z = (z / 2)⁻¹ • resolvent A (z / 2)⁻¹ :=
-      TruthMines.Core.ringInverse_one_sub_smul hz2_ne hres
+      TruthMines.Core.OperatorTheory.ringInverse_one_sub_smul hz2_ne hres
     rw [norm_smul, sub_zero, norm_div, norm_one, norm_pow, hz, one_pow, div_one, one_mul,
       hgz, norm_smul, hinv_norm]
     linarith
@@ -675,7 +675,7 @@ theorem norm_le_four_mul_of_banach {E : Type*} [NormedAddCommGroup E]
     simpa using circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const
       zero_le_one hcircle_bound
   have hg_deriv : HasDerivAt g ((1 / 2 : ℂ) • A) 0 := by
-    have h0 := TruthMines.Core.hasDerivAt_ringInverse_one_sub_smul_zero A
+    have h0 := TruthMines.Core.OperatorTheory.hasDerivAt_ringInverse_one_sub_smul_zero A
     have hdiv : HasDerivAt (fun z : ℂ => z / 2) (1 / 2 : ℂ) 0 := by
       simpa using (hasDerivAt_id (0 : ℂ)).div_const (2 : ℂ)
     exact h0.scomp_of_eq (0 : ℂ) hdiv (by simp)
@@ -762,7 +762,7 @@ private theorem resolvent_of_pow_eq_zero {E : Type*} [NormedAddCommGroup E] [Nor
   obtain ⟨hl, hr⟩ := mul_truncGeom_eq N hz d
   rw [hNd, smul_zero, sub_zero] at hl hr
   have hres : z ∈ resolventSet ℂ N := ⟨⟨_, Rz, hl, hr⟩, rfl⟩
-  exact ⟨hres, TruthMines.Core.ringInverse_eq_of_mul_eq_one hl hr⟩
+  exact ⟨hres, TruthMines.Core.OperatorTheory.ringInverse_eq_of_mul_eq_one hl hr⟩
 
 private theorem normKreissMultiplier_ge_of_pow_eq_zero
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

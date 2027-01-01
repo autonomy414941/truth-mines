@@ -107,11 +107,11 @@ theorem even_cycle_count_of_comm_sq_zmod_proof {c ℓ : ℕ} {d : ℤ}
 
 /-- Structurally recursive binary modular exponentiation over `ℕ` for fast pure-kernel reduction. -/
 abbrev modPowFuel (fuel b e m : ℕ) : ℕ :=
-  TruthMines.Core.modPowNat m b fuel e
+  TruthMines.Core.NumberTheory.modPowNat m b fuel e
 
 lemma modPowFuel_cast_zmod (fuel b e m : ℕ) (hfuel : e < 2 ^ fuel) :
     (modPowFuel fuel b e m : ZMod m) = (b : ZMod m) ^ e :=
-  TruthMines.Core.modPowNat_cast_zmod m b fuel e hfuel
+  TruthMines.Core.NumberTheory.modPowNat_cast_zmod m b fuel e hfuel
 
 /-- Structural trial-division check avoiding `WellFounded.fix` memory blowup in kernel reduction. -/
 def noDivisorFuel : ℕ → ℕ → ℕ → Bool

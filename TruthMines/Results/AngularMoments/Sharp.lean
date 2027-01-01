@@ -27,7 +27,7 @@ open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
 
-open TruthMines.SlicingSharpness (Inside)
+open TruthMines.Core.Analysis.SlicedTransport (Inside)
 
 variable {d : ℕ} {r q δ D B : ℝ} {μ : Measure (Space d)}
 

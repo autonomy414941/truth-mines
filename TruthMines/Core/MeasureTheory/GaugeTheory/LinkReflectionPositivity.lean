@@ -224,7 +224,7 @@ private theorem linkReflect_partial_integral_eq {N : ℕ}
         star (∫ uP, ψ f uP ∂(Measure.pi fun _ : LinkPosSub M L => sunHaar N)) :=
     integral_conj
   rw [hstar_int, mul_comm]
-  exact TruthMines.Core.complex_star_mul_eq_norm_sq (linkModeInt heven hM2 β F f)
+  exact TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq (linkModeInt heven hM2 β F f)
 
 /-- The factor which lowers the coupling of each crossing plaquette `p` from `β` to
 `β (1 - t p)`. -/

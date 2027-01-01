@@ -122,9 +122,8 @@ theorem unitDistanceSupremeDensity_lt_davies :
 theorem not_exists_measurableUnitDistanceColoring_of_lt_24716 {k : ℕ} (hk : k < 24716) :
     ¬ ∃ c : Space15 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   have hk_le : (k : ℝ) ≤ 24715 := by exact_mod_cast Nat.lt_succ_iff.mp hk
-  refine not_exists_measurableUnitDistanceColoring_of_supreme_le
-    unitDistanceSupremeDensity_le_2023_div_50000000
-    (by norm_num : (0 : ℝ) ≤ (2023 : ℝ) / 50000000) ?_
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 15)
+    unitDistanceSupremeDensity_le_2023_div_50000000 ?_
   calc (k : ℝ) * ((2023 : ℝ) / 50000000)
     _ ≤ 24715 * ((2023 : ℝ) / 50000000) := by linarith
     _ < 1 := by norm_num
@@ -134,7 +133,8 @@ Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹⁵` requires
 colors. -/
 theorem measurableChromaticNumber_ge_24716 :
     24716 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 24715)
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 15) (m := 24715)
     unitDistanceSupremeDensity_le_2023_div_50000000
     (by norm_num : (0 : ℝ) ≤ (2023 : ℝ) / 50000000)
     (by norm_num : ((24715 : ℕ) : ℝ) * ((2023 : ℝ) / 50000000) < 1)

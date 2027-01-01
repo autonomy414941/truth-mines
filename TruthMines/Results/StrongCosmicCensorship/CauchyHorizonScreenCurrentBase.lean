@@ -77,6 +77,13 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  screenField4 SmoothTangentFieldOn4 chiScreen4 trChi4 chiHat11_4 chiHat12_4 omegaSpin4 psiChi4
+  alphaTidal4 psiAlphaTf4 chiScreen4_sub_comm)
+
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  joinTimeSpatial4 continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -85,17 +92,6 @@ open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
-
-
-
-
-
-
-
-
-
-
-
 
 /-! ## Section 1: Sobolev Exponent Monotonicity and Collar Curvature-to-Shear `L^p_V` Bridge -/
 

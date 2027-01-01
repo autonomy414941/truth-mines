@@ -18,7 +18,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "Jt" => center I

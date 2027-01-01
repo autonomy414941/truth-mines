@@ -52,3 +52,9 @@ this development does not depend on or copy that proposal. The existing
 [oscillatory spherical average](../Geometry/SphericalRotationalAverage.lean)
 is the Fourier counterpart of the real exponential partition, not a
 substitute for the actual tilted measure.
+
+* `TruthMines.Core.Probability.VonMisesFisher.Poincare` develops the
+  sharp round-sphere Poincare inequality in every ambient dimension
+  at least two and the uniform von Mises–Fisher bound in ambient
+  dimensions at least three, with the true projected-gradient energy
+  and exact zero-tilt optimality.

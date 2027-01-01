@@ -35,7 +35,7 @@ open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
@@ -84,30 +84,6 @@ lemma connectedSpace_extHorizonDomain4 {V_max : ℝ} (hV : 0 < V_max) :
     ⟨mkVec4 0 0 0 0, by simp [extHorizonDomain4, mkVec4, hV]⟩
   exact isConnected_iff_connectedSpace.mp ⟨hne, (convex_extHorizonDomain4 V_max).isPreconnected⟩
 
-/-- Continuous bilinear form families on an open Euclidean domain `U : Opens Vec4` induce
-continuous bundle sections of `TangentSpace I₄ z →L[ℝ] TangentSpace I₄ z →L[ℝ] ℝ`. -/
-lemma open_continuous_bilinear4 (U : TopologicalSpace.Opens Vec4)
-    {A : U → Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ} (hA : Continuous A) :
-    Continuous (fun x : U => (TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (A x) :
-      Bundle.TotalSpace (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)
-        (fun z : U => TangentSpace I₄ z →L[ℝ] TangentSpace I₄ z →L[ℝ] ℝ))) := by
-  rw [← contMDiff_zero_iff (I := I₄) (I' := (𝓘(ℝ, Vec4)).prod 𝓘(ℝ, Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ))]
-  intro x
-  rw [contMDiffAt_section]
-  convert ((contMDiff_zero_iff (I := I₄)
-      (I' := 𝓘(ℝ, Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ))).mpr hA x) using 1
-  funext y
-  apply ContinuousLinearMap.ext
-  intro u
-  apply ContinuousLinearMap.ext
-  intro v
-  simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply, open_triv_inv,
-    Trivialization.linearMapAt_apply]
-  split_ifs with hc
-  · rfl
-  · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
-
-
 /-! ## Section 2: Diagonal Double-Null Matrices, Lorentzian Realization, and Causal Diamonds -/
 
 
@@ -144,8 +120,8 @@ diagonal double-null metric satisfies `u₀ > 0`, `u₁ > 0`, and spatial cone b
 `u₂² ≤ (a / f₁) (u₀ + u₁)²`, `u₃² ≤ (a / f₂) (u₀ + u₁)²`. -/
 lemma diagDoubleNull_future_timelike_cone {a f₁ f₂ : ℝ}
     (ha : 0 < a) (hf₁ : 0 < f₁) (hf₂ : 0 < f₂) {u : Vec4}
-    (htime : matrixPair4 (diagDoubleNullMat4 a f₁ f₂) u u < 0)
-    (hfut : matrixPair4 (diagDoubleNullMat4 a f₁ f₂) (mkVec4 1 1 0 0) u < 0) :
+    (htime : matrixPair (diagDoubleNullMat4 a f₁ f₂) u u < 0)
+    (hfut : matrixPair (diagDoubleNullMat4 a f₁ f₂) (mkVec4 1 1 0 0) u < 0) :
     0 < u 0 ∧ 0 < u 1 ∧
       (u 2) ^ 2 ≤ (a / f₁) * (u 0 + u 1) ^ 2 ∧
       (u 3) ^ 2 ≤ (a / f₂) * (u 0 + u 1) ^ 2 := by
@@ -1288,7 +1264,8 @@ lemma metricInChart4_eventuallyEq_field (E : ExpDiagDoubleNullData4)
     metricInChart4 E.toDiag.metric.toPseudoRiemannianMetric (chartAt Vec4 p) =ᶠ[𝓝 (p : Vec4)]
       E.toDiag.field := by
   filter_upwards [futureHorizonDomain4.isOpen.mem_nhds p.2] with z hz
-  exact metricOfComponents_chart futureHorizonDomain4 E.toDiag.field
+  exact TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4
+    futureHorizonDomain4 E.toDiag.field
     E.toDiag.smooth_field
     (fun w hw => (E.toDiag.isLorentzian w hw).isSymm)
     (fun w hw => (E.toDiag.isLorentzian w hw).det_neg.ne)
@@ -1888,7 +1865,7 @@ lemma future_timelike_frame_cone (E : ExpDiagDoubleNullData4) {q_conn : ℝ} (S 
     rw [hdV_p]; simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
     exact mul_pos hvp hcone.2.1
   refine ⟨hdU_pos, hdV_pos, ?_⟩
-  have htime' : matrixPair4 (E.toDiag.field p) (show Vec4 from v) (show Vec4 from v) < 0 := htime
+  have htime' : matrixPair (E.toDiag.field p) (show Vec4 from v) (show Vec4 from v) < 0 := htime
   unfold DiagDoubleNullData4.field toDiag diagDoubleNullField4 at htime'
   rw [matrixPair4_diagDoubleNullMat4] at htime'
   have hef₁ : Real.exp (2 * E.f₁ (z 0) (z 1)) = (Real.exp (E.f₁4 z)) ^ 2 := by
@@ -2374,7 +2351,7 @@ def mkTidalStructure (E : ExpDiagDoubleNullData4) {q_conn : ℝ} (S : TidalGauge
     have hvp : deriv S.v_opt ((p : Vec4) 1) ≠ 0 :=
       (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
     have hform : E.toDiag.metric.form p u v =
-        matrixPair4 (E.toDiag.field p) (show Vec4 from u) (show Vec4 from v) := rfl
+        matrixPair (E.toDiag.field p) (show Vec4 from u) (show Vec4 from v) := rfl
     rw [hform, hdV_p]
     unfold DiagDoubleNullData4.field toDiag diagDoubleNullField4
     rw [matrixPair4_diagDoubleNullMat4]

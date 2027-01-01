@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -36,7 +36,7 @@ theorem Joint.free_avg (h : Joint x y) (f : Ω → J) (hl : Local x f)
       r j ≤ credit (piece f j x) (piece f j y)) :
     avg (r ∘ f) ≤ credit x y := by
   apply le_of_mul_le_mul_left _ (mass_pos Ω)
-  rw [mass_avg, ← Fintype.sum_fiberwise f (r ∘ f)]
+  rw [Fintype.card_mul_expect, ← Fintype.sum_fiberwise f (r ∘ f)]
   refine le_trans ?_ (h.free f hl)
   apply sum_le_sum
   intro j _

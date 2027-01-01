@@ -28,6 +28,7 @@ noncomputable section
 open scoped BigOperators ENNReal NNReal
 open MeasureTheory Complex Real Set Filter ProbabilityTheory
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 namespace TruthMines.Core.Probability.ComplexGaussian
 
 def gaussianDensity (v : ℝ) (z : ℂ) : ℝ :=

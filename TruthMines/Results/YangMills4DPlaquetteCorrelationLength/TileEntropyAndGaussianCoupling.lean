@@ -1030,13 +1030,13 @@ private theorem link_hsNormSq_le_of_surfBall {N : ℕ} {L : Fin 4 → ℕ} [∀ 
     (hV_surf : ∀ α, V α ∈ boxSurfSet N (tileSide L n α) β)
     {V_cross : CrossCfg N hn hL}
     (hVc_ball : ∀ e_c : CrossTileLink hn hL,
-      TruthMines.Core.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β)
+      TruthMines.Core.LinearAlgebra.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β)
     (e : Link4D L)
     (hface_site : ∃ σ : Fin 4,
       (((tileSiteEquiv hn hL).symm e.1).2 σ : ℕ) = 0 ∨
       (((tileSiteEquiv hn hL).symm e.1).2 σ : ℕ) + 1 =
         tileSide L n ((tileSiteEquiv hn hL).symm e.1).1 σ) :
-    TruthMines.Core.hsNormSq
+    TruthMines.Core.LinearAlgebra.hsNormSq
       (((assembleConfig hn hL 1 V V_cross e : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
         1 / β := by
   by_cases hc : isCrossTileLink hn hL e
@@ -1051,8 +1051,8 @@ private theorem link_hsNormSq_le_of_surfBall {N : ℕ} {L : Fin 4 → ℕ} [∀ 
     · rw [extendTreeOne_tree (tileSide L n α) (V α) ht]
       have h1 : (((1 : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) = 0 := sub_self 1
       rw [h1]
-      have h0 : TruthMines.Core.hsNormSq (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
-        simp [TruthMines.Core.hsNormSq]
+      have h0 : TruthMines.Core.LinearAlgebra.hsNormSq (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
+        simp [TruthMines.Core.LinearAlgebra.hsNormSq]
       rw [h0]
       positivity
     · let e_nt : BoxNonTreeLink (tileSide L n α) := ⟨e_box, ht⟩
@@ -1075,7 +1075,7 @@ theorem crossAction_le_on_surfBall {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} 
     (hV_surf : ∀ α, V α ∈ boxSurfSet N (tileSide L n α) β)
     {V_cross : CrossCfg N hn hL}
     (hVc_ball : ∀ e_c : CrossTileLink hn hL,
-      TruthMines.Core.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β) :
+      TruthMines.Core.LinearAlgebra.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β) :
     crossAction β hn hL V V_cross ≤
       1024 * (n : ℝ) ^ 3 * (Fintype.card (TileIdx L n) : ℝ) := by
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -1138,14 +1138,14 @@ theorem crossAction_le_on_surfBall {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} 
       (hface_shift μ ν (ne_of_lt hμν) hend)
     have he3 := link_hsNormSq_le_of_surfBall hβ_pos hn hL hV_surf hVc_ball (shiftSite x ν, μ)
       (hface_shift ν μ (ne_of_gt hμν) hend.symm)
-    have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
-    have hhol_le : TruthMines.Core.hsNormSq
+    have h4 := TruthMines.Core.LinearAlgebra.hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
+    have hhol_le : TruthMines.Core.LinearAlgebra.hsNormSq
         (((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
         16 / β := by
       unfold plaquetteHolonomy
       dsimp only [U]
       simpa only [mul_one_div] using h4
-    have hunit := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+    have hunit := TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect
       (Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).2).1
     rw [hunit] at hhol_le
     have hdef_eq : β * (1 - ((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).1.trace.re) / (N : ℝ)) =
@@ -1487,7 +1487,7 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
     {β : ℝ} (hβ_e : Real.exp 1 < β)
     (h_surf_one : Real.exp (-(((N ^ 2 - 1 : ℕ) : ℝ) * Real.log β)) ≤
       (sunHaar N).real {U : SUN N |
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β})
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β})
     (h_tile_part : ∀ α : TileIdx L n,
       0 < boxTileSurfPartFn N (tileSide L n α) β ∧
       boxTilePartFn N (tileSide L n α) β ≤
@@ -1511,17 +1511,17 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
     MeasurableSet.univ_pi fun α => measurableSet_boxSurfSet N (tileSide L n α) β
   let B_c : Set (CrossCfg N hn1 hL) :=
     {V_cross | ∀ e_c : CrossTileLink hn1 hL,
-      TruthMines.Core.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β}
+      TruthMines.Core.LinearAlgebra.hsNormSq (((V_cross e_c : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β}
   have hBc_meas : MeasurableSet B_c := by
     have h1 : B_c = Set.univ.pi fun _ : CrossTileLink hn1 hL =>
         {U : SUN N |
-          TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β} := by
+          TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / β} := by
       ext V_cross; simp [B_c]
     rw [h1]
     refine MeasurableSet.univ_pi fun _ => ?_
     have hcont : Continuous (fun U : SUN N =>
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
-      unfold TruthMines.Core.hsNormSq
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
+      unfold TruthMines.Core.LinearAlgebra.hsNormSq
       refine continuous_finsetSum Finset.univ fun i _ =>
         continuous_finsetSum Finset.univ fun j _ => ?_
       have hent : Continuous (fun U : SUN N =>
@@ -1539,7 +1539,7 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
       dsimp only [ρ]; rw [div_pow, one_pow, Real.sq_sqrt (le_of_lt hβ_pos)]
     have hone_ρ : Real.exp (-(D * Real.log β)) ≤
         (sunHaar N).real {U : SUN N |
-          TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2} := by
+          TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2} := by
       rwa [hρ_sq]
     have hpi := pi_sunHaar_ball_ge (E := CrossTileLink hn1 hL)
       (le_of_lt (Real.exp_pos _)) hone_ρ
@@ -2247,9 +2247,9 @@ private theorem sqrt_le_linear_amgm {u t : ℝ} (hu : 0 ≤ u) (ht : 0 < t) :
 
 private theorem hsNormSq_le_two_mul_sub_add {N : ℕ}
     (A B : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq A ≤
-      2 * TruthMines.Core.hsNormSq (A - B) + 2 * TruthMines.Core.hsNormSq B := by
-  unfold TruthMines.Core.hsNormSq
+    TruthMines.Core.LinearAlgebra.hsNormSq A ≤
+      2 * TruthMines.Core.LinearAlgebra.hsNormSq (A - B) + 2 * TruthMines.Core.LinearAlgebra.hsNormSq B := by
+  unfold TruthMines.Core.LinearAlgebra.hsNormSq
   simp_rw [Finset.mul_sum]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ => ?_
@@ -2271,10 +2271,10 @@ theorem boxPlaqScaledMat_control {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ_pos :
     (∀ (p : BoxPlaquette m) (j k : Fin N),
       Measurable (fun ω => boxPlaqScaledMat β m (π_V ω) p j k)) ∧
     (∀ (p : BoxPlaquette m) (ω : Ω),
-      TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β) ∧
+      TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β) ∧
     (∀ (p : BoxPlaquette m) (ω : Ω),
       boxTilePlaqObs β m p (π_V ω) =
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p)) := by
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p)) := by
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
   have hu_meas : ∀ (p : BoxPlaquette m) (j k : Fin N),
       Measurable (fun ω => boxPlaqScaledMat β m (π_V ω) p j k) := by
@@ -2289,7 +2289,7 @@ theorem boxPlaqScaledMat_control {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ_pos :
     simp only [Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
     exact (continuous_const.mul ((hij.comp hhol_c).sub continuous_const)).measurable.comp hπV_meas
   have hu_bd : ∀ (p : BoxPlaquette m) (ω : Ω),
-      TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β := by
+      TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β := by
     intro p ω
     let W := boxPlaquetteHolonomy m (extendTreeOne m (π_V ω)) p
     have hdef := boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
@@ -2304,7 +2304,7 @@ theorem boxPlaqScaledMat_control {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ_pos :
       unfold boxPlaqDefect
       have h2 : 1 - W.1.trace.re / (N : ℝ) ≤ 2 := by linarith only [hdiv]
       nlinarith only [h2, hβ_pos]
-    have hhs_eq : TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) =
+    have hhs_eq : TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) =
         2 * (N : ℝ) * boxPlaqDefect β W := by
       rw [hdef]
       field_simp [ne_of_gt hNr_pos]
@@ -2312,7 +2312,7 @@ theorem boxPlaqScaledMat_control {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ_pos :
     nlinarith only [hdef_le, hNr_pos]
   have hobs_eq_hs : ∀ (p : BoxPlaquette m) (ω : Ω),
       boxTilePlaqObs β m p (π_V ω) =
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) :=
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) :=
     fun p ω => boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
   exact ⟨hu_meas, hu_bd, hobs_eq_hs⟩
 
@@ -2337,7 +2337,7 @@ private theorem singleTile_axialCorrelator_lowerBound
       (stdNormalPi (Fin (Fintype.card (BoxNonTreeLink m)) × Fin (N ^ 2 - 1))))
     (hL2_sum : (∑ p : BoxPlaquette m,
       (1 / (N : ℝ)) * ∫ ω,
-        TruthMines.Core.hsNormSq
+        TruthMines.Core.LinearAlgebra.hsNormSq
           (boxPlaqScaledMat β m (π_V ω) p - boxLinearPlaqMat hm_pos p (π_Z ω)) ∂P) ≤
       C_B * (n : ℝ) ^ 3 * Real.log β)
     {μ_B C_torus : ℝ} (hμB_nn : 0 ≤ μ_B) (hC_ge_neg : -(μ_B ^ 2) ≤ C_torus)
@@ -2377,10 +2377,10 @@ private theorem singleTile_axialCorrelator_lowerBound
   -- Per-plaquette L² error e_p p ≥ 0
   let e_p : BoxPlaquette m → ℝ := fun p =>
     (1 / (N : ℝ)) * ∫ ω,
-      TruthMines.Core.hsNormSq
+      TruthMines.Core.LinearAlgebra.hsNormSq
         (boxPlaqScaledMat β m (π_V ω) p - boxLinearPlaqMat hm_pos p (π_Z ω)) ∂P
   have hep_nn : ∀ p, 0 ≤ e_p p := fun p =>
-    mul_nonneg (by positivity) (integral_nonneg fun _ => TruthMines.Core.hsNormSq_nonneg _)
+    mul_nonneg (by positivity) (integral_nonneg fun _ => TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
   let p0_fn : { y : BoxSite m // y ∈ boxAxialSites m r } → BoxPlaquette m :=
     fun x => boxAxialPlaq0 x.1 (mem_boxAxialSites.mp x.2).2.1 (mem_boxAxialSites.mp x.2).2.2
   let pr_fn : { y : BoxSite m // y ∈ boxAxialSites m r } → BoxPlaquette m :=
@@ -2431,7 +2431,7 @@ private theorem singleTile_axialCorrelator_lowerBound
       (h_site_moments x).1.symm
     have hpt_le : ∀ ω : Ω,
         boxTilePlaqObs β m p0 (π_V ω) ≤
-          (1 / (N : ℝ)) * TruthMines.Core.hsNormSq
+          (1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq
             (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω)) +
           2 * gaussianHalfNormSq (N ^ 2 - 1) (colorGaussianVec (N ^ 2 - 1) v0 (π_Z ω)) := by
       intro ω
@@ -2439,7 +2439,7 @@ private theorem singleTile_axialCorrelator_lowerBound
       have h2 := hsNormSq_le_two_mul_sub_add
         (boxPlaqScaledMat β m (π_V ω) p0) (boxLinearPlaqMat hm_pos p0 (π_Z ω))
       have hlin_norm : (1 / (N : ℝ)) *
-          TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) =
+          TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) =
           2 * gaussianHalfNormSq (N ^ 2 - 1) (colorGaussianVec (N ^ 2 - 1) v0 (π_Z ω)) := by
         unfold boxLinearPlaqMat gaussianHalfNormSq
         rw [hsNormSq_suLinearPlaquetteMap hN1]
@@ -2447,12 +2447,12 @@ private theorem singleTile_axialCorrelator_lowerBound
         field_simp [ne_of_gt hNr_pos]
       have hdiv := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * (N : ℝ)))
       have hsimp : (1 / (2 * (N : ℝ))) *
-          (2 * TruthMines.Core.hsNormSq
+          (2 * TruthMines.Core.LinearAlgebra.hsNormSq
               (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω)) +
-            2 * TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
-          (1 / (N : ℝ)) * TruthMines.Core.hsNormSq
+            2 * TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
+          (1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq
               (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω)) +
-            (1 / (N : ℝ)) * TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) := by
+            (1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) := by
         field_simp [ne_of_gt hNr_pos]
       rw [hsimp, hlin_norm] at hdiv
       exact hdiv
@@ -2462,7 +2462,7 @@ private theorem singleTile_axialCorrelator_lowerBound
         (2 * β) (Eventually.of_forall fun ω => ?_)
       rw [Real.norm_eq_abs, abs_of_nonneg (by
         rw [hobs_eq_hs p0 ω]
-        exact mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))]
+        exact mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))]
       rw [hobs_eq_hs p0 ω]
       have hbd := hu_bd p0 ω
       have hm_bd := mul_le_mul_of_nonneg_left hbd (by positivity : (0 : ℝ) ≤ 1 / (2 * (N : ℝ)))
@@ -2484,7 +2484,7 @@ private theorem singleTile_axialCorrelator_lowerBound
       rw [← hπZ_mp.map_eq] at hg_int_std
       exact (integrable_map_measure hg_meas.aestronglyMeasurable hπZ_meas.aemeasurable).mp hg_int_std
     have hdiff_int : Integrable (fun ω => (1 / (N : ℝ)) *
-        TruthMines.Core.hsNormSq
+        TruthMines.Core.LinearAlgebra.hsNormSq
           (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω))) P := by
       have hdom : Integrable (fun ω =>
           (1 / (N : ℝ)) * (2 * (4 * (N : ℝ) * β)) +
@@ -2493,19 +2493,19 @@ private theorem singleTile_axialCorrelator_lowerBound
       refine hdom.mono'
         (measurable_const.mul (measurable_boxPlaqDiff_hsNormSq hm_pos β hπV_meas hπZ_meas p0)).aestronglyMeasurable
         (Eventually.of_forall fun ω => ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) (TruthMines.Core.hsNormSq_nonneg _))]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _))]
       have h2 := hsNormSq_le_two_mul_sub_add
         (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω))
         (-(boxLinearPlaqMat hm_pos p0 (π_Z ω)))
       rw [sub_neg_eq_add, sub_add_cancel] at h2
-      have hneg_norm : TruthMines.Core.hsNormSq (-(boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
-          TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) := by
-        unfold TruthMines.Core.hsNormSq
+      have hneg_norm : TruthMines.Core.LinearAlgebra.hsNormSq (-(boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
+          TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) := by
+        unfold TruthMines.Core.LinearAlgebra.hsNormSq
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
         simp
       rw [hneg_norm] at h2
       have hlin_norm : (1 / (N : ℝ)) *
-          TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) =
+          TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω)) =
           2 * gaussianHalfNormSq (N ^ 2 - 1) (colorGaussianVec (N ^ 2 - 1) v0 (π_Z ω)) := by
         unfold boxLinearPlaqMat gaussianHalfNormSq
         rw [hsNormSq_suLinearPlaquetteMap hN1]
@@ -2514,10 +2514,10 @@ private theorem singleTile_axialCorrelator_lowerBound
       have hm2 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
       have hbd := mul_le_mul_of_nonneg_left (hu_bd p0 ω) (by positivity : (0 : ℝ) ≤ 2 / (N : ℝ))
       have hexp1 : (1 / (N : ℝ)) *
-          (2 * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) +
-            2 * TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
-          (2 / (N : ℝ)) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) +
-            2 * ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) := by
+          (2 * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) +
+            2 * TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) =
+          (2 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) +
+            2 * ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (boxLinearPlaqMat hm_pos p0 (π_Z ω))) := by
         ring
       have hexp2 : (1 / (N : ℝ)) * (2 * (4 * (N : ℝ) * β)) = (2 / (N : ℝ)) * (4 * (N : ℝ) * β) := by
         ring
@@ -2525,7 +2525,7 @@ private theorem singleTile_axialCorrelator_lowerBound
       rw [hexp2]
       linarith only [hm2, hbd]
     have hmono : (∫ ω, boxTilePlaqObs β m p0 (π_V ω) ∂P) ≤
-        ∫ ω, ((1 / (N : ℝ)) * TruthMines.Core.hsNormSq
+        ∫ ω, ((1 / (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq
             (boxPlaqScaledMat β m (π_V ω) p0 - boxLinearPlaqMat hm_pos p0 (π_Z ω)) +
           2 * gaussianHalfNormSq (N ^ 2 - 1) (colorGaussianVec (N ^ 2 - 1) v0 (π_Z ω))) ∂P :=
       integral_mono hobs_int (hdiff_int.add (hg_int_P.const_mul 2)) hpt_le
@@ -2600,10 +2600,10 @@ private theorem singleTile_axialCorrelator_lowerBound
         (boxMaxwellProj_diag_le_one hm_pos pr)
         hε_nn hε_le1 herr0 herr_r
       have hcov_eq :
-          ((∫ ω, ((1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0)) *
-              ((1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) pr)) ∂P) -
-            (∫ ω, (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) ∂P) *
-              (∫ ω, (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) pr) ∂P)) =
+          ((∫ ω, ((1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0)) *
+              ((1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) pr)) ∂P) -
+            (∫ ω, (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) p0) ∂P) *
+              (∫ ω, (1 / (2 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq (boxPlaqScaledMat β m (π_V ω) pr) ∂P)) =
           C_torus := by
         simp_rw [← hobs_eq_hs]
         exact (h_site_moments x).2.2.symm
@@ -2848,7 +2848,7 @@ structure WilsonTileCoupling (N : ℕ) (L : Fin 4 → ℕ) [∀ ν, NeZero (L ν
   sample_meas : Measurable sample
   normal_mp : MeasurePreserving normal P (stdNormalPi _)
   error : (∑ p : BoxPlaquette (tileSide L n idx), (1 / (N : ℝ)) * ∫ ω,
-    TruthMines.Core.hsNormSq
+    TruthMines.Core.LinearAlgebra.hsNormSq
       (boxPlaqScaledMat β _ (sample ω) p -
         boxLinearPlaqMat (tileSide_pos hn hL idx) p (normal ω)) ∂P) ≤
     C_B * (n : ℝ) ^ 3 * Real.log β

@@ -12,7 +12,7 @@ namespace TruthMines.Results.CircularTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace SyncTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace SyncTrace
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -59,7 +59,7 @@ lemma reroot_bound
   refine (add_le_add (hf _ hx) (mul_le_mul_of_nonneg_left (hf _
     (by rw [List.length_tail]; omega)) (div_nonneg p.pos.le hp.le))).trans_eq ?_
   field_simp
-  unfold AverageTrace.rate
+  unfold rate
   ring
 
 lemma read_bound (hz : ‖z‖ ≤ 1) (hB : 0 ≤ B)

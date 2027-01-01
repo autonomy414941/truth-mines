@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Parts
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Recovering the even part with wedges

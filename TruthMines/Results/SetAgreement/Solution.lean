@@ -9,6 +9,8 @@ import TruthMines.Results.SetAgreement.Sharp
 
 namespace TruthMines.Results.SetAgreement
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 /-- Obstruction-free one-shot k-set agreement needs at least n − k + 1
 registers, even allowing full-bank read-only inspections. -/
 public theorem sharp : Claim.sharp := by

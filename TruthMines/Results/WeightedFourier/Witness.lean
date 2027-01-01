@@ -9,6 +9,7 @@ public import TruthMines.Results.WeightedFourier.Assembly
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,9 +21,9 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.FourierCritical
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d n N : ℕ} [NeZero d] {p : ℝ} {U : ℕ → Pair d} {t : ℕ → ℝ}
 
@@ -41,7 +42,7 @@ lemma witness_zero (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) : witness U N p 0
 lemma against_target (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) (t : ℕ → ℝ) :
     ∀ᵐ y ∂law (fun i => (U i).r) p t N, ∀ x, witness U N p x ≤ dist x y ^ p := by
   have he : ∀ᵐ y ∂base (fun i => (U i).r) p t N, y ∈ targetSet U N := by
-    refine ae_layers _ (zero_target U N) fun i hi => adjust_ae ?_ (zero_target U N)
+    refine ae_layers _ (zero_target U N) fun i hi => diracMixture_ae ?_ (zero_target U N)
     filter_upwards [(move i (U i).r).full] with y hy using Or.inr ⟨i,hi,hy⟩
   have hc : IsClosed {y | ∀ x, witness U N p x ≤ dist x y ^ p} := by
     rw [ofPred_forall]
@@ -60,14 +61,14 @@ lemma against_target (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) (t : ℕ → �
 
 lemma layer_bound {r : ℕ → ℝ} {a : ℝ} (h : Pattern U a r N) (hp : 0 < p)
     {i : ℕ} (hi : i < N) :
-    (Sharp.spacing d ⌈a⌉₊ / 6)^p * (radius i * r i)^p ≤
+    (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈a⌉₊ / 6)^p * (radius i * r i)^p ≤
       ∫ x, witness U N p (shrink x) ∂(move i (U i).l).μ := by
-  have hs := Sharp.spacing_pos d ⌈a⌉₊
+  have hs := TruthMines.Core.Analysis.FourierTransport.Sharp.spacing_pos d ⌈a⌉₊
   have he := h.physical_pos i
   have hc := (witness_cont U N hp).comp shrink_cont
   rw [← Real.mul_rpow (by positivity) he.le]
   refine le_trans (le_of_eq ?_) (integral_mono_ae
-    (integrable_const ((Sharp.spacing d ⌈a⌉₊ / 6 * (radius i * r i))^p))
+    (integrable_const ((TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈a⌉₊ / 6 * (radius i * r i))^p))
     ((moved_inside i (h.left i hi)).int hc) ?_)
   · simp
   filter_upwards [(move i (U i).l).full] with x hx
@@ -77,7 +78,7 @@ lemma layer_bound {r : ℕ → ℝ} {a : ℝ} (h : Pattern U a r N) (hp : 0 < p)
     (h.away hi hx) (by norm_num)) hp.le
 
 lemma witness_layer {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N) :
-    (Sharp.spacing d ⌈p⌉₊ / 6)^p * (radius i * r i)^p ≤
+    (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈p⌉₊ / 6)^p * (radius i * r i)^p ≤
       ∫ x, witness U N p (shrink x) ∂(move i (U i).l).μ :=
   layer_bound h (zero_lt_one.trans_le h.hp) hi
 

@@ -31,7 +31,7 @@ variable {K : Type} [Field K] [NumberField K] {v w : Place K}
 
 theorem Orbit.height_growth (H : Orbit v r t d y) :
     ∃ C : ℝ, 0 < C ∧ ∀ i m, height (y (i+m)) ≤ height (y i) + C*m := by
-  obtain ⟨B,hB,hb⟩ := BetaExpansions.letter_bound H.finite
+  obtain ⟨B,hB,hb⟩ := TruthMines.Core.Combinatorics.Words.letter_bound H.finite
     (fun j => height (t j) + height (r j))
   have hl : 0 < log 2 := log_pos (by norm_num)
   refine ⟨log 2 + B, by positivity, fun i m => ?_⟩

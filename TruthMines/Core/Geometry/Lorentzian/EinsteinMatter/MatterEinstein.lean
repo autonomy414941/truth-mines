@@ -18,7 +18,7 @@ open Set Bundle
 open scoped Manifold ContDiff Topology BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian
 
-open TruthMines.Core.Geometry.Hodge CurvatureOperator
+open TruthMines.Core.AlgebraicGeometry.Hodge CurvatureOperator
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)

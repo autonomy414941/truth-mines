@@ -29,7 +29,7 @@ theorem energy_real_diagonal (d : ι → ℝ) (v : ι → ℂ) :
   simp only [energy, overlap, dotProduct, Complex.re_sum, Matrix.mulVec_diagonal, Pi.star_apply]
   refine sum_congr rfl fun j _ => ?_
   have h : star (v j) * ((d j : ℂ) * v j) = (d j : ℂ) * (star (v j) * v j) := by ring
-  rw [h, TruthMines.Core.complex_star_mul_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [h, TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 omit [DecidableEq ι] in
 private theorem energy_conjugate (U M : Op ι) (v : ι → ℂ) :

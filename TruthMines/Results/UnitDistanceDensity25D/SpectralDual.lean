@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
-public import TruthMines.Results.UnitDistanceDensity25D.Defs
+public import TruthMines.Results.UnitDistanceDensity25D.Statement
 
 /-!
 # Twelve-Rung Spherical Ladder and Planar Hypermetric Spectral Dual in `ℝ²⁵`

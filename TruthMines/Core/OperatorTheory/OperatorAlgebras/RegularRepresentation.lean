@@ -9,7 +9,7 @@ public import TruthMines.Core.OperatorTheory.Resolvent
 
 The left and right translations of a discrete group `Γ` on the Hilbert space `ℓ²(Γ, ℂ)`, their
 action on the point masses, and the matrix coefficients of the operators that commute with one of
-the two actions. Right translation is the conjugate (`TruthMines.Core.conjIsometry`) of left
+the two actions. Right translation is the conjugate (`TruthMines.Core.OperatorTheory.conjIsometry`) of left
 translation by the unitary `f ↦ f (·⁻¹)`.
 -/
 

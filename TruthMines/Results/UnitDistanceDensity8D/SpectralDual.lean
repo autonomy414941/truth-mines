@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity8D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity8D.RotationalAverage
 
 /-!
@@ -19,6 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity8D
 
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 open TruthMines.Core.Analysis.BesselKernels
 
 noncomputable section

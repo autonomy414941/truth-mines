@@ -22,6 +22,10 @@ open TruthMines.BlackHoleUniqueness
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_spatialProj4 continuous_spatialProj4
+  continuous_joinTimeSpatial4)
+
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-- Outside the open boost window `(b_min / 2, 2 * b_max)`, both `boostWindowCutoff4 b_min b_max`

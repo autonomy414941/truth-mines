@@ -1,9 +1,7 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
 public import TruthMines.Results.HybridDensity.CharacterDisc
-import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
@@ -19,38 +17,12 @@ samples have different ordinates but the same primitive character.
 
 namespace TruthMines.Results.HybridDensity
 
-open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly poly_band smoothIntegrand smooth_right)
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (vertical_pole)
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial
 
 open Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open scoped Classical
-
-def diffPower (X Y : ℝ) : ℂ → ℂ :=
-  dslope (fun z : ℂ => (Y : ℂ) ^ z - (X : ℂ) ^ z) 0
-
-theorem diffPower_eq (X Y : ℝ) {z : ℂ} (hz : z ≠ 0) :
-    diffPower X Y z = ((Y : ℂ) ^ z - (X : ℂ) ^ z) / z := by
-  rw [diffPower, dslope_of_ne _ hz, slope_def_field]
-  simp
-
-theorem differentiable_diffPower {X Y : ℝ} (hX : 0 < X) (hY : 0 < Y) :
-    Differentiable ℂ (diffPower X Y) := by
-  rw [← differentiableOn_univ, diffPower, Complex.differentiableOn_dslope (by simp)]
-  exact ((differentiable_id.const_cpow (.inl (ofReal_ne_zero.mpr hY.ne'))).sub
-    (differentiable_id.const_cpow (.inl (ofReal_ne_zero.mpr hX.ne')))).differentiableOn
-
-theorem norm_diffPower_le {X Y e b : ℝ} {z : ℂ} (hX : 0 < X) (hY : 0 < Y)
-    (he : 0 < e) (hz : e ≤ ‖z‖) (hYb : Y ^ z.re ≤ b) (hXb : X ^ z.re ≤ b) :
-    ‖diffPower X Y z‖ ≤ 2 * b / e := by
-  have hn := norm_pos_iff.mp (he.trans_le hz)
-  rw [diffPower_eq X Y hn, norm_div]
-  refine (div_le_div_of_nonneg_left (norm_nonneg _) he hz).trans ?_
-  apply div_le_div_of_nonneg_right _ he.le
-  refine (norm_sub_le _ _).trans ?_
-  rw [norm_cpow_eq_rpow_re_of_pos hX, norm_cpow_eq_rpow_re_of_pos hY]
-  linarith
 
 def regularL {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (w : ℂ) : ℂ :=
   if χ = 1 then poleFreeLFunction χ w else (w - 1) * poleFreeLFunction χ w
@@ -101,18 +73,17 @@ theorem regularL_coarse {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {w 
 
 def correlationNumerator {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (k : ℕ)
     (X Y : ℝ) (s z : ℂ) : ℂ :=
-  diffPower X Y z * regularL χ (s + z) * rieszNumerator k z
+  bandNumerator (regularL χ) k X Y s z
 
 def correlationIntegrand {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (k : ℕ)
     (X Y : ℝ) (s z : ℂ) : ℂ :=
-  correlationNumerator χ k X Y s z / (z - (1 - s))
+  bandPoleIntegrand (regularL χ) k X Y s z
 
 theorem correlation_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (k : ℕ)
     (X Y : ℝ) (s : ℂ) {z : ℂ} (hs : s + z ≠ 1) :
     correlationIntegrand χ k X Y s z = diffPower X Y z * LFunction χ (s + z) *
       rieszNumerator k z := by
-  unfold correlationIntegrand correlationNumerator
-  rw [regularL_eq χ hs, show z - (1 - s) = s + z - 1 by ring]
+  rw [correlationIntegrand, bandPoleIntegrand_eq, regularL_eq χ hs]
   field_simp [sub_ne_zero.mpr hs]
 
 theorem correlation_right {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
@@ -131,63 +102,21 @@ theorem correlation_right {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     intro n hn
     have hn' := (Finset.mem_Icc.mp hn).1
     simp [a, show n ≠ 0 by omega]
-  obtain ⟨iX, eX⟩ := smooth_right ha hf hk hX (hXY.trans hN) hs
-  obtain ⟨iY, eY⟩ := smooth_right ha hf hk (hX.trans_le hXY) hN hs
-  have he (t : ℝ) : correlationIntegrand χ k X Y s (2 + (t : ℂ) * I) =
-      smoothIntegrand (LFunction χ) k s Y (2 + (t : ℂ) * I) -
-        smoothIntegrand (LFunction χ) k s X (2 + (t : ℂ) * I) := by
-    have ht : (2 : ℂ) + (t : ℂ) * I ≠ 0 := by
-      intro h; have := congrArg Complex.re h; norm_num at this
-    have ht' : s + (2 + (t : ℂ) * I) ≠ 1 := by
-      intro h; have := congrArg Complex.re h; simp at this; linarith
-    rw [correlation_eq χ k X Y s ht', diffPower_eq _ _ ht, smoothIntegrand,
-      smoothIntegrand, rieszMellinKernel_eq]
-    ring
-  rw [hχ, poly_band, ← eX, ← eY]
-  unfold verticalIntegral
-  norm_num
-  simp_rw [he]
-  rw [integral_sub iY iX, mul_sub]
+  rw [hχ]
+  refine band_right ha hf hk hX hXY hN hs ?_
+  intro t
+  have ht : s + (2 + (t : ℂ) * I) ≠ 1 := by
+    intro h; have := congrArg Complex.re h; simp at this; linarith
+  rw [correlation_eq χ k X Y s ht, bandNumerator]
 
 private theorem correlation_holomorphic {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (k : ℕ) {X Y : ℝ} (hX : 0 < X) (hY : 0 < Y) (s : ℂ) {δ : ℝ} (hδ : δ ≤ 1 / 2) :
     DifferentiableOn ℂ (correlationNumerator χ k X Y s)
       {z : ℂ | -δ ≤ z.re ∧ z.re ≤ 2} := by
-  exact ((differentiable_diffPower hX hY).mul
-    ((differentiable_regularL χ).comp (differentiable_const s |>.add differentiable_id))).differentiableOn.mul
-      ((differentiableOn_rieszNumerator _).mono fun z hz => show -1 < z.re by linarith [hz.1])
-
-private theorem correlation_decay {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    {k : ℕ} (hk : 5 ≤ k) {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y)
-    {s : ℂ} {δ : ℝ} (hδ : δ ≤ 1 / 2) (hs : 1 / 2 + δ ≤ s.re) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ z : ℂ, -δ ≤ z.re → z.re ≤ 2 →
-      ‖correlationNumerator χ k X Y s z‖ ≤ D / (1 + |z.im|) ^ 2 := by
-  have hX0 : 0 < X := by linarith
-  have hY := hX.trans hXY
-  let B := 2 * Y ^ 2 * ((4 * (q : ℝ) + 2) * (‖s‖ + 3) ^ 3)
-  have hB : 0 ≤ B := by unfold B; positivity
-  refine strip_decay_of_tail (T := 1) (mul_nonneg hB (rieszBound_pos k).le)
-    (correlation_holomorphic χ k hX0 (hX0.trans_le hXY) s hδ).continuousOn ?_
-  intro z hz hz' ht
-  have hdp : ‖diffPower X Y z‖ ≤ 2 * Y ^ 2 := by
-    have hb {U : ℝ} (hU : 1 ≤ U) (hu : U ≤ Y) : U ^ z.re ≤ Y ^ 2 := by
-      have h := Real.rpow_le_rpow_of_exponent_le hU hz'
-      rw [Real.rpow_ofNat] at h
-      exact h.trans (by gcongr)
-    simpa using norm_diffPower_le hX0 (hX0.trans_le hXY) one_pos
-      (ht.trans (abs_im_le_norm z)) (hb hY le_rfl) (hb hX hXY)
-  have hr : ‖s + z‖ + 1 ≤ (‖s‖ + 3) * (1 + |z.im|) := by
-    have ha : |z.re| ≤ 2 := abs_le.mpr ⟨by linarith, hz'⟩
-    nlinarith [norm_add_le s z, norm_le_abs_re_add_abs_im z, abs_nonneg z.im,
-      mul_nonneg (norm_nonneg s) (abs_nonneg z.im)]
-  apply norm_kernel_product (m := 3) hk (by linarith) hB
-  rw [norm_mul]
-  refine (mul_le_mul hdp (regularL_coarse χ (w := s + z) (by rw [add_re]; linarith))
-    (norm_nonneg _) (by positivity)).trans ?_
-  unfold B
-  calc
-    _ ≤ 2 * Y ^ 2 * ((4 * (q : ℝ) + 2) * ((‖s‖ + 3) * (1 + |z.im|)) ^ 3) := by gcongr
-    _ = _ := by ring
+  exact bandNumerator_differentiableOn hX hY
+    ((differentiable_regularL χ).comp
+      (differentiable_const s |>.add differentiable_id)).differentiableOn
+    (fun z hz => by linarith [hz.1])
 
 theorem band_formula {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     {N k : ℕ} (hk : 5 ≤ k) {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y) (hN : Y ≤ N)
@@ -197,9 +126,15 @@ theorem band_formula {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
       verticalIntegral (correlationIntegrand χ k X Y s) (-δ) +
         correlationNumerator χ k X Y s (1 - s) := by
   have hX0 : 0 < X := by linarith
-  obtain ⟨D, hD, hb⟩ := correlation_decay χ hk hX hXY hδ' hs
   rw [← correlation_right χ (by omega : 2 ≤ k) hX0 hXY hN (by linarith : 0 ≤ s.re)]
-  exact vertical_pole (p := 1 - s) (by simp; linarith) (by simp; linarith)
-    (by simp; linarith) (correlation_holomorphic χ k hX0 (hX0.trans_le hXY) s hδ') hD hb
+  refine band_shift (G := regularL χ) hX hXY (K := 16) (m := 3) (by norm_num)
+    (by linarith) hk (A := (4 * (q : ℝ) + 2) * (‖s‖ + 3) ^ 3) (by positivity)
+    (by simp; linarith) (by simp; linarith) (by simp; linarith)
+    (correlation_holomorphic χ k hX0 (hX0.trans_le hXY) s hδ') ?_
+  intro z hz hz' _
+  have hr := norm_band_argument s z (abs_le.mpr ⟨by linarith, hz'⟩)
+  refine (regularL_coarse χ (w := s + z) (by rw [add_re]; linarith)).trans ?_
+  rw [mul_assoc, ← mul_pow]
+  gcongr
 
 end TruthMines.Results.HybridDensity

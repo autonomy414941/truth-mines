@@ -58,6 +58,7 @@ namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 open scoped Classical BigOperators NumberField Polynomial Matrix
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 /-! ## Settled questions -/
 

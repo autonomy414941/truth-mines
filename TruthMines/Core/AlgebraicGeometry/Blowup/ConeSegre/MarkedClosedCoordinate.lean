@@ -9,7 +9,7 @@ exceptional scheme as a function would incorrectly give zero. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)

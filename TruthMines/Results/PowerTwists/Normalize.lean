@@ -11,14 +11,12 @@ changes the height of the twist label by at most fixed factors.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
 
 private lemma simple_scaled {F G : ℚ[X]} {c k : ℚ} (hc : c ≠ 0) (hk : k ≠ 0)
     (hf : F.Separable) (h : ∀ x : ℚ, G.eval (c*x) = k * F.eval x) : G.Separable := by

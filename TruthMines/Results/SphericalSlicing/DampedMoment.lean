@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SphericalSlicing.Response
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Second moment in a Gaussian strip
@@ -61,7 +62,7 @@ lemma strip_integrable {r : ℝ} (hr : 0 < r) (h : E) :
 lemma strip_bound {h : E} (hh : h ≠ 0) {r : ℝ} (hr : 0 < r) :
     (∫ y, damp (r^2) ⟪y,h⟫ * ⟪y,h⟫^2 ∂γ) ≤ r^3/‖h‖ := by
   have H := scalar_damped (norm_pos_iff.mpr hh) hr
-  rw [← inner_unit (NormedSpace.norm_normalize hh),
+  rw [← TruthMines.Core.Probability.GaussianProjection.map_inner_unit (NormedSpace.norm_normalize hh),
     integral_map (by fun_prop) (by apply Measurable.aestronglyMeasurable; fun_prop)] at H
   simp_rw [← real_inner_smul_left, NormedSpace.norm_smul_normalize, real_inner_comm _ h] at H
   exact H

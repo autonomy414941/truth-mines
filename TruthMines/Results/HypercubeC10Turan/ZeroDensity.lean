@@ -1,8 +1,10 @@
 module
 
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.Ring
 public import TruthMines.Results.HypercubeC10Turan.Defs
 
 /-!
@@ -32,7 +34,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
-open TruthMines.Results.HypercubeC6Turan
+open TruthMines.Core.Combinatorics.Hypercube
 
 /-! ## Part 1: `P₅`-Dirty `Q₃` Subcubes -/
 

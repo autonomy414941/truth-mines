@@ -7,6 +7,7 @@ import Mathlib.Tactic.Linarith
 /-! Real coordinates for Pauli conjugation and the adjoint action. -/
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory Matrix
+open TruthMines.Core.LinearAlgebra
 open MeasureTheory Metric Filter Set
 open scoped ENNReal ContDiff Topology RealInnerProductSpace
 

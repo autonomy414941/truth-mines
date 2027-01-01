@@ -36,7 +36,7 @@ The proof combines:
    at period `L + 2`, exact quaternion `B⁴ \ {0}` rotational autocorrelation averaging
    (`∫ q in quatBall, cos ⟨ξ, quatRotMap q v⟩ = Real.sinc (‖ξ‖ * ‖v‖) * (volume quatBall).toReal`),
    multivariate torus Parseval identity, and Davies's radial-derivative Fourier constraint
-   (`δ² + ∑'_{n ≠ 0} ‖f̂(n)‖² cos ‖ξ(n)‖ = 0`) in `Defs.lean`, `Periodization.lean`,
+   (`δ² + ∑'_{n ≠ 0} ‖f̂(n)‖² cos ‖ξ(n)‖ = 0`) in `TruthMines.Core.Geometry.EuclideanPeriodization`,
    `RotationalAverage.lean`, and `SpectralDual.lean`.
 2. Soundness of the fixed-point degree-9 Taylor + dyadic Ruffini-Horner verifier against
    `Mathlib.Analysis.Real.Pi.Bounds` in `GlobalCertSoundness.lean`, `TrigHornerSoundness.lean`,

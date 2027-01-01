@@ -52,11 +52,11 @@ open NumberField Polynomial MeasureTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.SzpiroAndEffectiveShafarevich
-open TruthMines.Core (absoluteLogHeight_le_of_forall_finitePlace_le_one infinitePlace_natCast_le)
+open TruthMines.Core.NumberTheory
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
-export TruthMines.Core (exists_infinitePlace_one_le_of_ringOfIntegers_ne_zero
+export TruthMines.Core.NumberTheory (exists_infinitePlace_one_le_of_ringOfIntegers_ne_zero
   infinitePlace_le_eucl_mixed_norm exists_ringOfIntegers_arch_approx
   natCast_le_ordPlace_of_mem_pow_maximalIdeal exists_sIntegral_trace_approx)
 

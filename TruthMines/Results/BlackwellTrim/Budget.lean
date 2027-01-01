@@ -45,7 +45,7 @@ private theorem label_budget (hm : m ≤ n) : bound n m j k ≤ 2^(2*n+1) := by
     (Nat.pow_le_pow_right (by decide) hm)) (count_le ..)
 
 theorem cost_bounds : 0 ≤ cost best ∧ cost best ≤ 2*log 2 := by
-  have hh : 0 ≤ best := by linarith only [log_two,best_lower]
+  have hh : 0 ≤ best := by linarith only [ln2_pos,best_lower]
   have hx : exp best ≤ 2 := by simpa only [exp_log (by norm_num : (0:ℝ) < 2)] using exp_le_exp.mpr best_le
   have he : exp (-best) ≤ 1 := exp_le_one_iff.mpr (by linarith)
   have hp : 1 ≤ exp best + (1 - exp (-best)) := by linarith only [one_le_exp hh,he]
@@ -62,7 +62,7 @@ theorem uniform_length (hK : 0 < K) (hw : Width K t l) (hm : m ≤ K*t)
   let : Nonempty (Msg (K*t) m) := inhabited hm
   let B := (↑(K*t) : ℝ)*log 2 + m*cost best + 13*t*log 2
   have ht := hw.pos
-  have hB : 0 ≤ B := by unfold B; have := log_two; have := cost_bounds.1; positivity
+  have hB : 0 ≤ B := by unfold B; have := ln2_pos; have := cost_bounds.1; positivity
   refine ⟨⌊B/r⌋₊,?_,construct ?_⟩
   · rw [mul_comm]
     exact (le_div_iff₀ hr).mp (Nat.floor_le (div_nonneg hB hr.le))
@@ -78,7 +78,7 @@ theorem uniform_length (hK : 0 < K) (hw : Width K t l) (hm : m ≤ K*t)
   rw [Nat.cast_succ] at hg
   rw [Nat.cast_add]
   unfold B
-  linarith only [hs,hg,hu,mul_le_mul_of_nonneg_right ht' log_two.le,
+  linarith only [hs,hg,hu,mul_le_mul_of_nonneg_right ht' ln2_pos.le,
     mul_le_mul_of_nonneg_right hr' (Nat.cast_nonneg (α := ℝ) (m-j+2*k))]
 
 theorem upgrade : log (1 + exp (-cost best)) ≤ best :=

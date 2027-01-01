@@ -4,7 +4,8 @@ public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-public import TruthMines.Results.NumberFieldSubexponentialAbc.Statement
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 set_option autoImplicit false
 
@@ -16,13 +17,12 @@ Public definitions and claim statements for `TruthMines.Results.UniformAbcAndHyp
 
 @[expose] public section
 
+open TruthMines.Core.NumberTheory (logarithmicRadical)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
+
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 open scoped BigOperators Polynomial
-
-/-- Canonical sub-exponential growth exponent `Ψ(W) = W * log (log W) / log W`. -/
-noncomputable def subexpPsi (W : ℝ) : ℝ :=
-  W * Real.log (Real.log W) / Real.log W
 
 /-- Binary homogenization `F_hom(x, y) = ∑_{i=0}^{deg F} c_i x^i y^{deg F - i}` of a univariate
 polynomial `F`. -/
@@ -37,7 +37,7 @@ open scoped Classical NumberField Polynomial
 open Polynomial
 open NumberField
 open TruthMines.Core
-open TruthMines.NumberFieldSubexponentialAbc
+open TruthMines.Core.NumberTheory
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 /-- **Field-Uniform, Discriminant-Polynomial Sub-Exponential `abc` Theorem**:

@@ -22,6 +22,7 @@ namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 variable {b q : ℕ} {d : ℕ → ℤ} {K : IntermediateField qbar ℂ}
 

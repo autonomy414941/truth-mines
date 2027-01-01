@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset
 open scoped Classical
 
 variable {U T D : Type}

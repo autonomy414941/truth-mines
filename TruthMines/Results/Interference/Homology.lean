@@ -16,7 +16,7 @@ complex K.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind pt_bind sum_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind pt_bind sum_bind)
 
 variable {E : Type} [DecidableEq E] {n : ℕ} {s : Finset E}
 

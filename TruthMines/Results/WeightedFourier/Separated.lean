@@ -10,6 +10,7 @@ public import TruthMines.Results.WeightedFourier.Witness
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -21,9 +22,9 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.FourierCritical
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 namespace Profile
 
@@ -31,7 +32,7 @@ variable {W : Profile} {p s : ℝ} {d n : ℕ} [NeZero d] {U : ℕ → Pair d}
 
 lemma witness_sum {a : ℝ} {r t : ℕ → ℝ} (h : Pattern U a r (n+1)) (hp : 0 < p)
     (ht : ∀ i, t i ∈ Icc (0:ℝ) 1) :
-    (Sharp.spacing d ⌈a⌉₊ / 6)^p *
+    (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈a⌉₊ / 6)^p *
         (∑ i ∈ range (n+1), mass p i * t i * (radius i * r i)^p) ≤
       ∫ x, witness U (n+1) p x ∂law (fun i => (U i).l) p t (n+1) := by
   have hc := witness_cont U (n+1) hp
@@ -44,7 +45,7 @@ lemma witness_sum {a : ℝ} {r t : ℕ → ℝ} (h : Pattern U a r (n+1)) (hp : 
     (mul_nonneg (mass_pos_of_pos hp i).le (ht i).1)
 
 lemma witness_total (h : Pattern U p (W.pitch p s) (n+1)) (hs : 0 < s) {u : ℝ} (hu : 0 < u) :
-    (Sharp.spacing d ⌈p⌉₊ / 6)^p * (s * (share p / 24)) ≤
+    (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈p⌉₊ / 6)^p * (s * (share p / 24)) ≤
       ∫ x, witness U (n+1) p x ∂law (fun i => (U i).l) p (W.portion u n) (n+1) := by
   have hp := zero_lt_one.trans_le h.hp
   rw [← W.pitch_moment hp hs u n]
@@ -55,7 +56,7 @@ lemma separated (h : Pattern U p (W.pitch p s) (n+1)) (hs : 0 < s) {u : ℝ} (hu
     (hl : γ.fst = law (fun i => (U i).l) p (W.portion u n) (n+1))
     (hr : γ.snd = law (fun i => (U i).r) p (W.portion u n) (n+1)) :
     Integrable (fun z => dist z.1 z.2 ^ p) γ ∧
-      (Sharp.spacing d ⌈p⌉₊ / 6)^p * (s * (share p / 24)) ≤ ∫ z, dist z.1 z.2 ^ p ∂γ := by
+      (TruthMines.Core.Analysis.FourierTransport.Sharp.spacing d ⌈p⌉₊ / 6)^p * (s * (share p / 24)) ≤ ∫ z, dist z.1 z.2 ^ p ∂γ := by
   have hp := zero_lt_one.trans_le h.hp
   exact Inside.cost_lower (law_inside h.left) (law_inside h.right) hp.le hl hr
     (witness_cont U _ hp) (witness_total h hs hu) (against_target U _ hp _)

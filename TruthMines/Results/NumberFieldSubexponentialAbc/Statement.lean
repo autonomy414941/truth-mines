@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 set_option autoImplicit false
 
@@ -13,26 +14,12 @@ Public definitions and claim statements for `TruthMines.Results.NumberFieldSubex
 
 @[expose] public section
 
-namespace TruthMines.NumberFieldSubexponentialAbc
-
-open scoped Classical NumberField
-
-/-- Degree-normalized logarithmic radical `log rad_K(x, 1 - x, 1)` of an affine `abc` point
-`x ∈ K`, summing `log N_{K/ℚ}(𝔭)` over all nonzero prime ideals `𝔭` of `𝓞 K` at which `x` or
-`1 - x` fails to be a `𝔭`-adic unit, divided by `[K : ℚ]`. Over `ℚ`, for coprime `a + b = c` and
-`x = a / c`, this equals `∑_{p ∣ abc} log p = log rad(abc)`. -/
-noncomputable def logarithmicRadical {K : Type*} [Field K] [NumberField K] (x : K) : ℝ :=
-  (∑ᶠ (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)),
-    if v.valuation K x ≠ 1 ∨ v.valuation K (1 - x) ≠ 1 then
-      Real.log (Ideal.absNorm v.asIdeal : ℝ)
-    else 0) / (Module.finrank ℚ K : ℝ)
-
-end TruthMines.NumberFieldSubexponentialAbc
+open TruthMines.Core.NumberTheory (logarithmicRadical)
 
 namespace TruthMines.Results.NumberFieldSubexponentialAbc.Claim
 
 open TruthMines.Core
-open TruthMines.NumberFieldSubexponentialAbc
+open TruthMines.Core.NumberTheory
 
 /-- **Quantitative Unconditional Sub-Exponential `abc` Bound over Arbitrary Number Fields**:
 For every algebraic number field `K : Type` (`[Field K] [NumberField K]`), there exists `C_K > 0`

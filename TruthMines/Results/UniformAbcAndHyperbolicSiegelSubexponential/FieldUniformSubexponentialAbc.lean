@@ -3,6 +3,8 @@ module
 public import TruthMines.Results.NumberFieldSubexponentialAbc.ArcsAndPrimes
 public import TruthMines.Results.NumberFieldSubexponentialAbc.SubexponentialBound
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BlichfeldtShellAndIdealLattice
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Field-Uniform Discriminant-Polynomial Sub-Exponential `abc` Inequality Across Number Fields
@@ -39,6 +41,9 @@ Compared against Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorems A, B,
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq logarithmicRadical_nonneg)
+open TruthMines.Core.Analysis.SubexponentialGrowth (exp_half_le_two self_le_exp log_le_sqrt_of_one_le two_le_W_mul_log_log_div_log)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

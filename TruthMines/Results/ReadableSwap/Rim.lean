@@ -15,8 +15,8 @@ Its correction keeps the rank-d masks and batch d available.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk On Ch pt bind pt_bind bind_pt add_bind sum_bind bind_bind
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk On Ch pt bind pt_bind bind_pt add_bind sum_bind bind_bind
   zero_bind)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]

@@ -37,6 +37,7 @@ namespace TruthMines.Results.StrongErrorReductionQPCP
 
 open scoped BigOperators Matrix MatrixOrder ComplexOrder
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 
 /-! ## 1. `ℓ²` Vector Norm and Spectral Operator-Norm Predicate -/

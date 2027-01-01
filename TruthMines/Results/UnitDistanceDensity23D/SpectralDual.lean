@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
-public import TruthMines.Results.UnitDistanceDensity23D.Defs
+public import TruthMines.Results.UnitDistanceDensity23D.Statement
 
 /-!
 # Eleven-Rung Spherical Ladder and Collinear Hypermetric Spectral Dual in `ℝ²³`

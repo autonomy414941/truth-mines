@@ -17,7 +17,8 @@ open TruthMines.Core.NumberTheory.Arith
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open MahlerPeriods Filter Matrix
+open Filter Matrix
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 private def BoundedHeight (M : ℕ → Mat ℚ) : Prop :=
   ∀ r s, LinearHeight fun n => M n r s

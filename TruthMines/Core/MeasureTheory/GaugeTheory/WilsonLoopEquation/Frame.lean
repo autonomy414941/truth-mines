@@ -19,6 +19,8 @@ open scoped BigOperators Matrix
 open Matrix Complex Finset
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonLoopEquation
 
+open TruthMines.Core.LinearAlgebra
+
 variable {N : ℕ}
 
 abbrev Mat (N : ℕ) := Matrix (Fin N) (Fin N) ℂ

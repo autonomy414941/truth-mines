@@ -12,9 +12,8 @@ namespace TruthMines.Results.PopulationTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}
@@ -34,7 +33,7 @@ def indicator (q : Query) : Signal := fun x => (feature q x : ℂ)
 lemma piece_const (p : Parameter) (N i : ℕ) (U : Pattern) (c : ℂ) :
     piece p N i U (fun _ => c) = c • indicator (N,U) := by
   funext x
-  simp only [piece, inv_const, Pi.smul_apply, smul_eq_mul, indicator, feature, flag]
+  simp only [piece, inv_const, Pi.smul_apply, smul_eq_mul, indicator, feature, ind]
   split <;> simp
 
 lemma piece_mix (p : Parameter) (N i : ℕ) (U : Pattern) (f g : Signal) (α β : ℂ) :

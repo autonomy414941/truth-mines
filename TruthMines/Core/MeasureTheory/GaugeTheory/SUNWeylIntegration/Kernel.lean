@@ -20,6 +20,8 @@ open scoped BigOperators Matrix
 open Finset MeasureTheory
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
+open TruthMines.Core.LinearAlgebra
+
 variable {N d : ℕ}
 
 private theorem integrable_continuousMap {G : Type*} [TopologicalSpace G] [CompactSpace G]

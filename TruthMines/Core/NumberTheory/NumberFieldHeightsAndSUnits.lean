@@ -40,7 +40,7 @@ algebraic number theory packages:
 
 set_option autoImplicit false
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory
 
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors WithZero
 open NumberField
@@ -1354,4 +1354,4 @@ theorem siegelLogConductor_liftFinitePlaceSet_le (L : Type*) {K : Type*}
         field_simp [hnK.ne']
 
 
-end TruthMines.Core
+end TruthMines.Core.NumberTheory

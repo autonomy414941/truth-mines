@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Results.UnitDistanceDensity24D.Periodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Results.UnitDistanceDensity24D.RotationalAverage
 
 /-!
@@ -18,6 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj)
 open TruthMines.UnitDistanceDensity10D
   (omega6 omega8 continuous_omega4 continuous_omega6 continuous_omega8 abs_omega6_le_one
    abs_omega8_le_one hasDerivAt_omega6_scale hasDerivAt_omega8_scale omega10 continuous_omega10

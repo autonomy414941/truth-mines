@@ -29,7 +29,7 @@ The proof combines:
 1. Inner-regularity reduction, periodic torus embedding on `(ℝ / (L + 2)ℤ)⁴`, four-dimensional
    rotational autocorrelation averaging (`∫_{S³} e^{i ⟨ξ, r u⟩} dσ(u) = Ω₄(r ‖ξ‖) = 2 J₁(r ‖ξ‖) / (r ‖ξ‖)`),
    Parseval's identity, and the Davies radial-derivative Fourier constraint (`∫ 2 J₂(‖ξ‖) dμ = 0`)
-   in `Defs.lean`, `Periodization.lean`, `BesselKernels.lean`, `RotationalAverage.lean`, and
+   in `TruthMines.Core.Geometry.EuclideanPeriodization`, `BesselKernels.lean`, `RotationalAverage.lean`, and
    `SpectralDual.lean`.
 2. Pure-kernel verification of the independence number `α = 26` of the 120-vertex regular 600-cell
    unit-distance shell (`r² = 1/3`) in `SixHundredCellCert.lean` and `SixHundredCell.lean`.
@@ -176,7 +176,7 @@ theorem volume_inter_centeredCube_le_447209_div_5000000
     {L : ℝ} (hL : 0 < L) :
     (volume (A ∩ centeredCube L)).toReal ≤ (447209 / 5000000) * (L + 2) ^ 4 := by
   rcases exists_certified_dualProfile with ⟨validCuts, h_zero, h_pos⟩
-  refine volume_inter_centeredCube_le_of_compact_volume_bound ?_ hA_meas hA_avoid hL
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.volume_inter_centeredCube_le_of_compact_volume_bound (d := 4) ?_ hA_meas hA_avoid hL
   intro L hL K hK_comp hK_cube hK_avoid
   exact compact_volume_le_of_dualProfile (by norm_num) (hdrA4 certHeader4) (hdrD4 certHeader4)
     validCuts h_zero h_pos hL hK_comp hK_cube hK_avoid

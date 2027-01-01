@@ -55,7 +55,7 @@ takes $d$ to one first, a different regime.
 
 ## Model and bounds for every alphabet
 
-[Statement.lean](Statement.lean) (with basic lemmas in [Channel.lean](Channel.lean)) defines the law by independently dropping
+[Statement.lean](Statement.lean) (with basic lemmas in [the Core deletion kernel](../../Core/InformationTheory/DeletionChannel/Words.lean)) defines the law by independently dropping
 or retaining each successive letter, with output in all words of lengths
 zero through the input length. The input ranges over all probability
 weights on length-$n$ words. Lean starts from the standard information

@@ -214,9 +214,9 @@ theorem mem_wordSpan_pair_iff {m : ℕ} (M : Matrix (Fin m) (Fin m) ℂ) (k : �
 
 theorem hsInner_eval_starWord_eq {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
     (hTr : TracesAgreeUpTo A B t) {u v : StarWord} (huv : u.length + v.length ≤ t) :
-    TruthMines.Core.hsInner (u.eval A) (v.eval A) =
-      TruthMines.Core.hsInner (u.eval B) (v.eval B) := by
-  unfold TruthMines.Core.hsInner
+    TruthMines.Core.LinearAlgebra.hsInner (u.eval A) (v.eval A) =
+      TruthMines.Core.LinearAlgebra.hsInner (u.eval B) (v.eval B) := by
+  unfold TruthMines.Core.LinearAlgebra.hsInner
   rw [← StarWord.eval_inv, ← StarWord.eval_append,
     ← StarWord.eval_inv B, ← StarWord.eval_append B]
   apply hTr
@@ -226,13 +226,13 @@ theorem hsInner_eval_starWord_eq {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
 theorem hsInner_evalCombo_right_eq {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
     (hTr : TracesAgreeUpTo A B t) (u : StarWord) :
     ∀ (LB : List (ℂ × StarWord)), u.length + maxComboLen LB ≤ t →
-      TruthMines.Core.hsInner (u.eval A) (evalCombo A LB) =
-        TruthMines.Core.hsInner (u.eval B) (evalCombo B LB) := by
+      TruthMines.Core.LinearAlgebra.hsInner (u.eval A) (evalCombo A LB) =
+        TruthMines.Core.LinearAlgebra.hsInner (u.eval B) (evalCombo B LB) := by
   intro LB
   induction LB with
   | nil =>
       intro _
-      simp [evalCombo, TruthMines.Core.hsInner]
+      simp [evalCombo, TruthMines.Core.LinearAlgebra.hsInner]
   | cons hd tl ih =>
       rcases hd with ⟨c, v⟩
       intro hLen
@@ -241,19 +241,19 @@ theorem hsInner_evalCombo_right_eq {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ
         le_trans (Nat.add_le_add_left (le_max_left _ _) _) hLen
       have htl : u.length + maxComboLen tl ≤ t :=
         le_trans (Nat.add_le_add_left (le_max_right _ _) _) hLen
-      simp only [evalCombo, TruthMines.Core.hsInner_add_right, TruthMines.Core.hsInner_smul_right]
+      simp only [evalCombo, TruthMines.Core.LinearAlgebra.hsInner_add_right, TruthMines.Core.LinearAlgebra.hsInner_smul_right]
       rw [hsInner_eval_starWord_eq hTr huv, ih htl]
 
 theorem hsInner_evalCombo_eq_of_tracesAgreeUpTo {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
     (hTr : TracesAgreeUpTo A B t) :
     ∀ (LA LB : List (ℂ × StarWord)), maxComboLen LA + maxComboLen LB ≤ t →
-      TruthMines.Core.hsInner (evalCombo A LA) (evalCombo A LB) =
-        TruthMines.Core.hsInner (evalCombo B LA) (evalCombo B LB) := by
+      TruthMines.Core.LinearAlgebra.hsInner (evalCombo A LA) (evalCombo A LB) =
+        TruthMines.Core.LinearAlgebra.hsInner (evalCombo B LA) (evalCombo B LB) := by
   intro LA
   induction LA with
   | nil =>
       intro LB _
-      simp [evalCombo, TruthMines.Core.hsInner]
+      simp [evalCombo, TruthMines.Core.LinearAlgebra.hsInner]
   | cons hd tl ih =>
       rcases hd with ⟨c, u⟩
       intro LB hLen
@@ -262,15 +262,15 @@ theorem hsInner_evalCombo_eq_of_tracesAgreeUpTo {m t : ℕ} {A B : Matrix (Fin m
         le_trans (Nat.add_le_add_right (le_max_left _ _) _) hLen
       have htl : maxComboLen tl + maxComboLen LB ≤ t :=
         le_trans (Nat.add_le_add_right (le_max_right _ _) _) hLen
-      simp only [evalCombo, TruthMines.Core.hsInner_add_left, TruthMines.Core.hsInner_smul_left]
+      simp only [evalCombo, TruthMines.Core.LinearAlgebra.hsInner_add_left, TruthMines.Core.LinearAlgebra.hsInner_smul_left]
       rw [hsInner_evalCombo_right_eq hTr u LB hu, ih LB htl]
 
 theorem hsNormSq_evalCombo_eq_of_tracesAgreeUpTo {m t : ℕ} {A B : Matrix (Fin m) (Fin m) ℂ}
     (hTr : TracesAgreeUpTo A B t) {L : List (ℂ × StarWord)}
     (hLen : maxComboLen L + maxComboLen L ≤ t) :
-    TruthMines.Core.hsNormSq (evalCombo A L) = TruthMines.Core.hsNormSq (evalCombo B L) := by
+    TruthMines.Core.LinearAlgebra.hsNormSq (evalCombo A L) = TruthMines.Core.LinearAlgebra.hsNormSq (evalCombo B L) := by
   have h := hsInner_evalCombo_eq_of_tracesAgreeUpTo hTr L L hLen
-  rw [TruthMines.Core.hsInner_self_eq_hsNormSq, TruthMines.Core.hsInner_self_eq_hsNormSq] at h
+  rw [TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq, TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq] at h
   exact Complex.ofReal_injective h
 
 /-- A trace-preserving `ℂ`-linear `*-`algebra isomorphism between `ᴴ`-closed matrix subalgebras
@@ -342,9 +342,9 @@ theorem exists_tracePreservingStarAlgIso_of_length_le {m g : ℕ}
       (L := subCombo LA LB) (by omega)
     have hZeroA : evalCombo A (subCombo LA LB) = 0 := by
       rw [evalCombo_subCombo, hEqA, sub_self]
-    rw [hZeroA, (TruthMines.Core.hsNormSq_eq_zero_iff 0).mpr rfl] at hNormEq
+    rw [hZeroA, (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff 0).mpr rfl] at hNormEq
     have hZeroB : evalCombo B (subCombo LA LB) = 0 :=
-      (TruthMines.Core.hsNormSq_eq_zero_iff _).mp hNormEq.symm
+      (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff _).mp hNormEq.symm
     rw [evalCombo_subCombo] at hZeroB
     exact sub_eq_zero.mp hZeroB
   have hEqA_of_eqB : ∀ {LA LB : List (ℂ × StarWord)},
@@ -357,9 +357,9 @@ theorem exists_tracePreservingStarAlgIso_of_length_le {m g : ℕ}
       (L := subCombo LA LB) (by omega)
     have hZeroB : evalCombo B (subCombo LA LB) = 0 := by
       rw [evalCombo_subCombo, hEqB, sub_self]
-    rw [hZeroB, (TruthMines.Core.hsNormSq_eq_zero_iff 0).mpr rfl] at hNormEq
+    rw [hZeroB, (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff 0).mpr rfl] at hNormEq
     have hZeroA : evalCombo A (subCombo LA LB) = 0 :=
-      (TruthMines.Core.hsNormSq_eq_zero_iff _).mp hNormEq.symm
+      (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff _).mp hNormEq.symm
     rw [evalCombo_subCombo] at hZeroA
     exact sub_eq_zero.mp hZeroA
   have hPhiCombo : ∀ (L : List (ℂ × StarWord)), maxComboLen L ≤ g →
@@ -447,7 +447,7 @@ theorem exists_tracePreservingStarAlgIso_of_length_le {m g : ℕ}
     have hUnitEvalB : evalCombo B [(1, StarWord.empty)] = 1 := by simp [evalCombo, StarWord.eval]
     have hHS := hsInner_evalCombo_eq_of_tracesAgreeUpTo hTr [(1, StarWord.empty)] L (by omega)
     rw [hUnitEvalA, hUnitEvalB] at hHS
-    unfold TruthMines.Core.hsInner at hHS
+    unfold TruthMines.Core.LinearAlgebra.hsInner at hHS
     simpa using hHS.symm
   -- Single-letter left multiplication (`u.length = 1`): uses `g + (g + 1) = 2 * g + 1`!
   have hPhiMulLetter : ∀ (u : StarWord), u.length = 1 → u.eval A ∈ 𝒜 → u.eval B ∈ ℬ →
@@ -479,13 +479,13 @@ theorem exists_tracePreservingStarAlgIso_of_length_le {m g : ℕ}
       rw [evalCombo_subCombo, evalCombo_mulWordCombo, hLReq]
     have hPair := hsInner_evalCombo_eq_of_tracesAgreeUpTo hTr LR LD (by omega)
     rw [hEvalDA, hEvalDB] at hPair
-    have hZeroA : TruthMines.Core.hsInner (evalCombo A LR) 0 = 0 := by
-      simp [TruthMines.Core.hsInner]
-    rw [hZeroA, TruthMines.Core.hsInner_self_eq_hsNormSq] at hPair
-    have hNormZero : TruthMines.Core.hsNormSq (evalCombo B LR) = 0 :=
+    have hZeroA : TruthMines.Core.LinearAlgebra.hsInner (evalCombo A LR) 0 = 0 := by
+      simp [TruthMines.Core.LinearAlgebra.hsInner]
+    rw [hZeroA, TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq] at hPair
+    have hNormZero : TruthMines.Core.LinearAlgebra.hsNormSq (evalCombo B LR) = 0 :=
       Complex.ofReal_injective (by simpa using hPair.symm)
     have hEvalRZero : evalCombo B LR = 0 :=
-      (TruthMines.Core.hsNormSq_eq_zero_iff _).mp hNormZero
+      (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff _).mp hNormZero
     have hEqB : u.eval B * evalCombo B LX = evalCombo B LQ :=
       sub_eq_zero.mp (hLReq.symm.trans hEvalRZero)
     rw [hPhiProd, hPhiX, hEqB]
@@ -589,7 +589,7 @@ theorem vecInner_self_eq_vecNormSq {m : ℕ} (u : Fin m → ℂ) :
   rw [vecInner, vecNormSq]
   push_cast
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [TruthMines.Core.complex_star_mul_eq_norm_sq, Complex.ofReal_pow]
+  rw [TruthMines.Core.LinearAlgebra.complex_star_mul_eq_norm_sq, Complex.ofReal_pow]
 
 theorem vecNormSq_nonneg {m : ℕ} (u : Fin m → ℂ) : 0 ≤ vecNormSq u :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -977,14 +977,14 @@ theorem minimal_selfAdjointProj_compress_hermitian {m : ℕ}
         _ = Gᴴ * (Z * (x : Matrix (Fin m) (Fin m) ℂ)) := by
               rw [hZherm, Matrix.mul_assoc]
         _ = 0 := by rw [hZx, mul_zero]
-    have hNormSq : TruthMines.Core.hsNormSq (x : Matrix (Fin m) (Fin m) ℂ) = 0 := by
-      have hHS : TruthMines.Core.hsInner (x : Matrix (Fin m) (Fin m) ℂ)
+    have hNormSq : TruthMines.Core.LinearAlgebra.hsNormSq (x : Matrix (Fin m) (Fin m) ℂ) = 0 := by
+      have hHS : TruthMines.Core.LinearAlgebra.hsInner (x : Matrix (Fin m) (Fin m) ℂ)
           (x : Matrix (Fin m) (Fin m) ℂ) = 0 := by
-        unfold TruthMines.Core.hsInner
+        unfold TruthMines.Core.LinearAlgebra.hsInner
         rw [hAdjMul, Matrix.trace_zero]
-      rw [TruthMines.Core.hsInner_self_eq_hsNormSq] at hHS
+      rw [TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq] at hHS
       exact Complex.ofReal_injective (by simpa using hHS)
-    exact Subtype.ext ((TruthMines.Core.hsNormSq_eq_zero_iff _).mp hNormSq)
+    exact Subtype.ext ((TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff _).mp hNormSq)
   have hRangeTop : LinearMap.range leftMulZ = ⊤ := by
     have hRN := LinearMap.finrank_range_add_finrank_ker leftMulZ
     rw [LinearMap.ker_eq_bot.mpr hInj, finrank_bot, add_zero] at hRN
@@ -1287,21 +1287,21 @@ theorem exists_partialIsometry_of_nonzero_sandwich {m : ℕ}
   obtain ⟨c, hc⟩ := minimal_selfAdjointProj_compress hStar𝒜
     ⟨hPiMem, hPiProj, hPiNe, hPiMin⟩ (𝒜.mul_mem (hStar𝒜 hYmem) hYmem)
   rw [hPiYYPi] at hc
-  have hTraceEq : (TruthMines.Core.hsNormSq Y : ℂ) = c * (Pi.rank : ℂ) := by
-    have hHS : TruthMines.Core.hsInner Y Y = (c • Pi).trace := by
-      unfold TruthMines.Core.hsInner
+  have hTraceEq : (TruthMines.Core.LinearAlgebra.hsNormSq Y : ℂ) = c * (Pi.rank : ℂ) := by
+    have hHS : TruthMines.Core.LinearAlgebra.hsInner Y Y = (c • Pi).trace := by
+      unfold TruthMines.Core.LinearAlgebra.hsInner
       rw [hc]
-    rw [TruthMines.Core.hsInner_self_eq_hsNormSq, Matrix.trace_smul, smul_eq_mul,
+    rw [TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq, Matrix.trace_smul, smul_eq_mul,
       selfAdjointProj_trace_eq_rank hPiProj] at hHS
     exact hHS
   have hRankIPos : 1 ≤ Pi.rank := selfAdjointProj_rank_pos_of_ne_zero hPiProj hPiNe
-  have hNormYPos : 0 < TruthMines.Core.hsNormSq Y :=
-    (TruthMines.Core.hsNormSq_pos_iff Y).mpr hNonzero
-  let alpha : ℝ := TruthMines.Core.hsNormSq Y / (Pi.rank : ℝ)
+  have hNormYPos : 0 < TruthMines.Core.LinearAlgebra.hsNormSq Y :=
+    (TruthMines.Core.LinearAlgebra.hsNormSq_pos_iff Y).mpr hNonzero
+  let alpha : ℝ := TruthMines.Core.LinearAlgebra.hsNormSq Y / (Pi.rank : ℝ)
   have hAlphaPos : 0 < alpha := div_pos hNormYPos (by exact_mod_cast hRankIPos)
   have hcEqAlpha : c = (alpha : ℂ) := by
     have hRankNe : ((Pi.rank : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hAlphaMul : (alpha : ℂ) * (Pi.rank : ℂ) = (TruthMines.Core.hsNormSq Y : ℂ) := by
+    have hAlphaMul : (alpha : ℂ) * (Pi.rank : ℂ) = (TruthMines.Core.LinearAlgebra.hsNormSq Y : ℂ) := by
       dsimp [alpha]
       push_cast
       exact div_mul_cancel₀ _ hRankNe

@@ -24,7 +24,8 @@ open TruthMines.Core.NumberTheory.Arith
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open MahlerPeriods Filter
+open Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 def window (n : ℕ) := 8*(n+1)
 

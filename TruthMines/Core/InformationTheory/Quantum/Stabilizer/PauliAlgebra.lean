@@ -23,6 +23,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-- Index of the Pauli matrix appearing in `pauliMatrix a * pauliMatrix b`. -/
 def pauliMulIdx (a b : Fin 4) : Fin 4 :=

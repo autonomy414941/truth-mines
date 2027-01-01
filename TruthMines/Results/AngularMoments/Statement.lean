@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
 public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
-public import TruthMines.Results.SlicingSharpness.Statement
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 public import TruthMines.Results.FourierCritical.Statement
 public import TruthMines.Results.MixedSlicing.Statement
 
@@ -49,7 +49,7 @@ end TruthMines.AngularMoments
 namespace TruthMines.Results.AngularMoments
 
 open MeasureTheory TruthMines.Core.Analysis.SlicedTransport
-open TruthMines.SlicingSharpness TruthMines.FourierCritical TruthMines.MixedSlicing
+open TruthMines.FourierCritical TruthMines.MixedSlicing
 open TruthMines.AngularMoments
 
 def Claim.sharp : Prop :=

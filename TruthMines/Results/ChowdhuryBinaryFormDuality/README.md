@@ -4,9 +4,9 @@
 
 Let $F$ be an arbitrary field, $k = b + 1 \ge 2$ the ambient vector dimension, $e \ge 0$ a lift
 degree, and $v \in F^{m \times (b+1)}$ an $m$-point projective arc in $\mathrm{PG}(b, F)$
-(`TruthMines.ArcMatrix.IsArc v`). Chowdhury ([*Electron. J. Combin.* 23(4), #P4.29, 2016](https://doi.org/10.37236/5713);
+(`TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc v`). Chowdhury ([*Electron. J. Combin.* 23(4), #P4.29, 2016](https://doi.org/10.37236/5713);
 preprint [*arXiv:1511.03623*](https://arxiv.org/abs/1511.03623)) introduced the lifted
-determinant-inclusion matrix $M_v^{\uparrow e}$ (`TruthMines.ArcMatrix.chowdhury v e`), whose rows
+determinant-inclusion matrix $M_v^{\uparrow e}$ (`TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury v e`), whose rows
 are indexed by $b$-subsets $C \subseteq \{0, \dots, m-1\}$ and whose columns are indexed by
 disjoint pairs $(U, S)$ with $|U| = e$ and $|S| = b - 1$:
 

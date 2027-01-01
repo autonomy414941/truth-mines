@@ -1499,11 +1499,11 @@ theorem su2_partitionFunction_ge_of_defectBall
         · rw [forestChordEmbed_notMem T uC he]
           exact huC ⟨e, he⟩ (Set.mem_univ _)
       have hlink_hs : ∀ e : Link4D L,
-          TruthMines.Core.hsNormSq (((forestChordEmbed T uC e : SUN 2) :
+          TruthMines.Core.LinearAlgebra.hsNormSq (((forestChordEmbed T uC e : SUN 2) :
             Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 8 * r ^ 2 := by
         intro e
         have hdef_e := hlink_le e
-        have hunit_e := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+        have hunit_e := TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect
           (Matrix.mem_specialUnitaryGroup_iff.mp (forestChordEmbed T uC e).2).1
         rw [hunit_e]
         push_cast
@@ -1511,16 +1511,16 @@ theorem su2_partitionFunction_ge_of_defectBall
       have hplaq_le : ∀ p : Plaquette4D L,
           1 - (((plaquetteHolonomy (forestChordEmbed T uC) p).1.trace.re) / 2) ≤ 32 * r ^ 2 := by
         intro p
-        have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le
+        have h4 := TruthMines.Core.LinearAlgebra.hsNormSq_fourLink_holonomy_sub_one_le
           (hlink_hs (p.1.1, p.1.2.1))
           (hlink_hs (shiftSite p.1.1 p.1.2.1, p.1.2.2))
           (hlink_hs (shiftSite p.1.1 p.1.2.2, p.1.2.1))
           (hlink_hs (p.1.1, p.1.2.2))
-        have hhol : TruthMines.Core.hsNormSq
+        have hhol : TruthMines.Core.LinearAlgebra.hsNormSq
             (((plaquetteHolonomy (forestChordEmbed T uC) p : SUN 2) :
               Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 16 * (8 * r ^ 2) := by
           simpa only [plaquetteHolonomy] using h4
-        rw [TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+        rw [TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect
           (Matrix.mem_specialUnitaryGroup_iff.mp
             (plaquetteHolonomy (forestChordEmbed T uC) p).2).1] at hhol
         push_cast at hhol

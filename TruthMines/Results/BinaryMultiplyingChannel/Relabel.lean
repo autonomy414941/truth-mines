@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset Filter
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 

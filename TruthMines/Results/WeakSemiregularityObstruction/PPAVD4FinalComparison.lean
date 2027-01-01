@@ -10,12 +10,12 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBrid
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open Bundle Set Filter Complex TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
 open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra Matrix.Norms.Operator
-open scoped TruthMines.Core.Geometry.Hodge.TorusHochschildShortcuts
+open scoped TruthMines.Core.AlgebraicGeometry.Hodge.TorusHochschildShortcuts
 noncomputable section
 
 set_option synthInstance.maxHeartbeats 100000

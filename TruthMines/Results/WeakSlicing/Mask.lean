@@ -9,6 +9,7 @@ public import TruthMines.Results.WeakSlicing.Smoothing
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos scale_step)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

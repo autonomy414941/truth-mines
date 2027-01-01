@@ -1730,7 +1730,7 @@ private theorem isL1_neg_resolvent_e0 (a : Polynomial ℂ) {lam : ℂ}
   rw [hop] at hy_eq
   have hres : lam ∈ resolventSet ℂ (toeplitzPolyOp a) := not_not.1 hlam
   have hmul : (-resolvent (toeplitzPolyOp a) lam) * (toeplitzPolyOp a - algebraMap ℂ _ lam) = 1 := by
-    have h1 := TruthMines.Core.resolvent_mul_eq_one hres
+    have h1 := TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hres
     calc
       (-resolvent (toeplitzPolyOp a) lam) * (toeplitzPolyOp a - algebraMap ℂ _ lam)
           = (-resolvent (toeplitzPolyOp a) lam) * (-(algebraMap ℂ _ lam - toeplitzPolyOp a)) := by

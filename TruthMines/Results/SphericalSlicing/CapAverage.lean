@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SphericalSlicing.CapMass
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # The angular average has order ε to the power n−1

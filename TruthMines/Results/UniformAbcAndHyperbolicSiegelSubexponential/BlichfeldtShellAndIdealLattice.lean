@@ -6,6 +6,7 @@ public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import TruthMines.Results.NumberFieldSubexponentialAbc.MinkowskiShellAndGenerators
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Blichfeldt Difference-Body Shells, Bounded-Norm Ideal Counts, and Adelic Fractional-Power Lattices
@@ -39,6 +40,8 @@ of numbers over an arbitrary algebraic number field `K` (`[Field K] [NumberField
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
@@ -566,7 +569,7 @@ theorem card_nonzero_ideals_absNorm_le {K : Type*} [Field K] [NumberField K]
 
 /-! ## Section 3: Exact Finite-Place Valuation via `FractionalIdeal.count` & Adelic Fractional-Power Lattice Approximation -/
 
-export TruthMines.Core (fractionalIdeal_count_coe_eq_multiplicity
+export TruthMines.Core.NumberTheory (fractionalIdeal_count_coe_eq_multiplicity
   finitePlace_eq_absNorm_zpow_neg_count primeUnitIdeal primeUnitIdeal_coe
   count_prod_primeUnitIdeal_zpow absNorm_prod_primeUnitIdeal_zpow
   sum_abs_log_places_eq_two_mul_logHeight₁)

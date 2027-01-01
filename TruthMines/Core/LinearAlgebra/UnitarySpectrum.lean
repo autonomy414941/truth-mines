@@ -123,7 +123,7 @@ theorem unitary_spectral_diagonalization {N : ℕ} (U : Matrix.unitaryGroup (Fin
     change (Matrix.diagonal d * (Matrix.diagonal d)ᴴ) i i = _ at hz
     rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal] at hz
     have hh : d i * star (d i) = 1 := by simpa using hz
-    rw [TruthMines.Core.complex_mul_star_eq_norm_sq] at hh
+    rw [TruthMines.Core.LinearAlgebra.complex_mul_star_eq_norm_sq] at hh
     have hh' : ‖d i‖ ^ 2 = 1 := by exact_mod_cast hh
     nlinarith [norm_nonneg (d i)]
   exact ⟨W,d,hdd,hdiag⟩

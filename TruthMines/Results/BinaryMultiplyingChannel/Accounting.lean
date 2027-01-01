@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BinaryMultiplyingChannel.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 public import TruthMines.Results.BinaryMultiplyingChannel.Partition
 
 /-!
@@ -18,21 +19,15 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
 variable {Ω J X Y : Type} [Fintype Ω]
 
 
-theorem mass_pos (Ω : Type) [Fintype Ω] [Nonempty Ω] : 0 < mass Ω :=
-  Nat.cast_pos.mpr Fintype.card_pos
-
-theorem mass_avg (f : Ω → ℝ) : mass Ω * avg f = ∑ w, f w := by
-  exact Fintype.card_mul_expect f
-
 theorem mass_portion (P : Ω → Prop) : mass Ω * portion P = mass {w // P w} := by
-  rw [portion, mass_avg, mass, Fintype.card_subtype, ← sum_boole]
+  rw [portion, Fintype.card_mul_expect, mass, Fintype.card_subtype, ← sum_boole]
   apply sum_congr rfl
   intro w _
   by_cases h : P w <;> simp [h]
@@ -57,7 +52,7 @@ theorem total_swap (x : Ω → X) (y : Ω → Y) : total x y = total y x := by
 
 theorem total_eq (x : Ω → X) (y : Ω → Y) :
     total x y = price * ((∑ w, logCount x w) + ∑ w, logCount y w) - mass Ω * cost x y := by
-  rw [total, credit, mul_sub, mul_left_comm, mul_add, mass_avg, mass_avg]
+  rw [total, credit, mul_sub, mul_left_comm, mul_add, Fintype.card_mul_expect, Fintype.card_mul_expect]
 
 theorem sum_logCount [Fintype J] (f : Ω → J) (x : Ω → X) :
     (∑ j, ∑ w, logCount (piece f j x) w) = (∑ w, logCount x w) - info f x := by

@@ -218,13 +218,13 @@ theorem mem_spectrum_add_rankOne_iff {A : H →L[ℂ] H} {u : H} {L : H →L[ℂ
       (A - algebraMap ℂ _ lam) * R
           = (-(algebraMap ℂ _ lam - A)) * (-resolvent A lam) := by rw [neg_sub]
       _ = (algebraMap ℂ _ lam - A) * resolvent A lam := by rw [neg_mul, mul_neg, neg_neg]
-      _ = 1 := TruthMines.Core.mul_resolvent_eq_one hlam
+      _ = 1 := TruthMines.Core.OperatorTheory.mul_resolvent_eq_one hlam
   have hRA : R * (A - algebraMap ℂ _ lam) = 1 := by
     calc
       R * (A - algebraMap ℂ _ lam)
           = (-resolvent A lam) * (-(algebraMap ℂ _ lam - A)) := by rw [neg_sub]
       _ = resolvent A lam * (algebraMap ℂ _ lam - A) := by rw [neg_mul, mul_neg, neg_neg]
-      _ = 1 := TruthMines.Core.resolvent_mul_eq_one hlam
+      _ = 1 := TruthMines.Core.OperatorTheory.resolvent_mul_eq_one hlam
   let w : H := R u
   have hfac : A + k • rankOneOp u L - algebraMap ℂ _ lam =
       (A - algebraMap ℂ _ lam) * (1 + k • rankOneOp w L) := by
@@ -315,7 +315,7 @@ theorem mem_spectrum_add_rankOne_iff {A : H →L[ℂ] H} {u : H} {L : H →L[ℂ
     have heig : (A + k • rankOneOp u L) w = lam • w := by
       have h := sub_eq_zero.1 heig_sub
       simpa [Algebra.algebraMap_eq_smul_one] using h
-    exact TruthMines.Core.mem_spectrum_of_eigenvector (A + k • rankOneOp u L) hw_ne heig
+    exact TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector (A + k • rankOneOp u L) hw_ne heig
 
 end RankOneFeedback
 

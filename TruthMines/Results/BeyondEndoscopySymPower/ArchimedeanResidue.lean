@@ -6,6 +6,8 @@ public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaStripBounds
 
 /-! # Tail control for the symmetric-square residue
 
@@ -19,32 +21,20 @@ lower bound for its modulus.
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (norm_riemannZeta_one_add_le_log)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE (norm_sq_gamma_half_add_mul_I_eq)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology ComplexConjugate
 noncomputable section
-
-private theorem Gamma_half_norm_sq (y : ℝ) :
-    ‖Complex.Gamma (1/2 + I*(y : ℂ))‖^2 = Real.pi / Real.cosh (Real.pi*y) := by
-  let z : ℂ := 1/2+I*(y : ℂ)
-  have hz : 1-z = conj z := by
-    apply Complex.ext <;> simp [z,Complex.div_re,Complex.div_im,Complex.normSq_apply] <;> norm_num
-  have hsin : Complex.sin ((Real.pi : ℂ)*z) =
-      (Real.cosh (Real.pi*y) : ℂ) := by
-    rw [show (Real.pi : ℂ)*z = ((Real.pi*y : ℝ) : ℂ)*I + (Real.pi : ℂ)/2 by
-      unfold z; push_cast; ring, Complex.sin_add_pi_div_two, Complex.cos_mul_I,
-      ← Complex.ofReal_cosh]
-  have h := Complex.Gamma_mul_Gamma_one_sub z
-  rw [hz,Complex.Gamma_conj,hsin,← Complex.ofReal_div,Complex.mul_conj] at h
-  simpa only [Complex.ofReal_inj, Complex.normSq_eq_norm_sq, z] using h
 
 private theorem GammaR_one_imag_norm_sq (y : ℝ) :
     ‖Gammaℝ (1+I*(y : ℂ))‖^2 = 1 / Real.cosh (Real.pi * y / 2) := by
   rw [Gammaℝ_def, norm_mul, mul_pow, Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
   rw [show (-(1+I*(y : ℂ))/2).re = -(1:ℝ)/2 by
     simp [Complex.div_re,Complex.normSq_apply] <;> ring,
-    show (1+I*(y : ℂ))/2 = 1/2+I*((y/2 : ℝ) : ℂ) by push_cast; ring,
-    Gamma_half_norm_sq, ← Real.rpow_natCast, ← Real.rpow_mul Real.pi_pos.le]
+    show (1+I*(y : ℂ))/2 = 1/2+((y/2 : ℝ) : ℂ)*I by push_cast; ring,
+    norm_sq_gamma_half_add_mul_I_eq, ← Real.rpow_natCast, ← Real.rpow_mul Real.pi_pos.le]
   have hp := Real.pi_pos.ne'
   rw [show (-(1:ℝ)/2)*((2:ℕ):ℝ) = -1 by norm_num, Real.rpow_neg_one]
   ring_nf

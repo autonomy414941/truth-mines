@@ -158,7 +158,7 @@ This package builds directly on existing Mathlib and repository APIs without red
   product indices `Matrix (α × ι) (α × ι) ℂ`, whereas `matMulEquiv` in `MatrixBasic.lean` covers
   arbitrary unital `ℂ`-`⋆`-algebras `A` and `Fin (m * n)` indices (extending `Matrix.compAlgEquiv`
   and `Matrix.reindexAlgEquiv`).
-- **`TruthMines/Core/Geometry/Hodge/ChernWeil/SmoothProjectorKZero.lean`**: constructs the
+- **`TruthMines/Core/AlgebraicGeometry/Hodge/ChernWeil/SmoothProjectorKZero.lean`**: constructs the
   Grothendieck ring and Chern character of smooth projectors (a distinct geometric object, not
   C*-algebra `K₀`/`K₁`).
 - **`TruthMines/Results/WeakComplexityRankRealRank/`**: formalizes weak complexity rank at most one and

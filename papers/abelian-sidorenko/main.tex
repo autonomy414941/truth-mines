@@ -1,0 +1,781 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Sidorenko's Inequality Fails on Abelian Cayley Graphs},
+  pdfauthor={},
+  pdfsubject={Extremal Graph Theory; Cayley Graphs; Formal Verification},
+  pdfkeywords={Sidorenko's conjecture, abelian Cayley graphs, homomorphism density, four-cycle rigidity, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{fact}[theorem]{Fact}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Cay}{\operatorname{Cay}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\rng}{\operatorname{rng}}
+\newcommand{\coll}{\operatorname{coll}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sha}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Sidorenko's Inequality Fails on Abelian Cayley Graphs}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that Sidorenko's inequality fails on finite abelian Cayley graphs. Specifically, let $H$ be the $35$-vertex, $66$-edge bipartite vertex--face incidence graph of the $22$-triangle, $13$-point simplicial complex introduced in OpenAI's counterexample to Sidorenko's conjecture on general hosts. We prove that there exist a finite abelian group $G$ and a symmetric subset $S = -S \subseteq G \setminus \{0\}$ such that the simple Cayley graph $C = \Cay(G, S)$ satisfies
+\[
+  t(H, C) < t(K_2, C)^{66}.
+\]
+
+Whereas Szegedy's transitivity reduction reduces Sidorenko's conjecture to Cayley graphs over general (typically non-abelian) finite groups, restricting to abelian Cayley hosts genuinely eliminates some counterexamples: Zhao proved that every even subdivision satisfies Sidorenko's inequality on all abelian Cayley graphs, whereas Li and Xu showed that certain $1$-subdivisions fail on general hosts. Our theorem shows that the abelian Cayley restriction does not restore Sidorenko's inequality in general.
+
+Building on OpenAI's even-rank symmetric-matrix rank-layer machinery (adapted under Apache~2.0), the core obstruction on an abelian group is that edge activation laws may depend only on the group difference between endpoints, with all vertices sampled uniformly. We overcome this by (i)~proving via a $5$-round color refinement on the $33$-vertex four-cycle intersection graph that the $66$ basis edge differences of $H$ in $\F_2^{35}$ are rigid under difference-preserving permutations, (ii)~converting rigidity into a unique global maximum of a partition function over all $66^{66}$ role assignments via subset-count inversion, quadratic exponential tilting, and tensor-power amplification, and (iii)~rounding the resulting mean-$1$ symmetric difference kernel to a simple abelian Cayley graph using an auxiliary elementary abelian $2$-group that suppresses pairwise edge-difference collisions. The proof is machine-checked in Lean~4 without \code{sorry} or non-standard axioms.
+\end{abstract}
+
+\begin{tcolorbox}[colback=white,colframe=black!45,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt]
+\small\raggedright
+\textbf{Authorship, Attribution, and Formalization Disclosure.}
+No human author is claimed for this work (\code{authorshipMode: no-human-author-claimed}, \code{humanUnderstanding: none}). Submitting contributor: Toru Tanaka. License: CC~BY~4.0.
+AI systems: Gemini (mathematical exposition, manuscript drafting, and verification); OpenAI Codex and Muse (Muse Code) (independent pre-submission peer review and formalization audit).
+The pattern definitions in \code{Statement.lean} and the $29$-module rank-layer library (\code{RankLayer/}) are adapted under the Apache~2.0 license from OpenAI's Lean family~161 (\code{openai/math}, commit \sha{d8a83e95f2784780115951f4e26343f0de305676})~\cite{OpenAI2026Sidorenko}; the remaining eight proof modules ($1{,}163$ lines) and headline claim definitions in \code{Statement.lean} ($76$ lines) implement and verify the abelian-Cayley proof atop that interface.
+Machine-checked Lean~4 package \sha{TruthMines.Results.AbelianSidorenko}~\cite{TruthMinesAbelianSidorenko} pinned at commit \sha{75af08c034e2e006793aa3a761442ba5d6efc58f} (tree SHA \sha{513789f2a1fd4aff4a7c1dda6c3be67c0d91ed02}, Lean~\code{v4.35.0}, Mathlib~\sha{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+\end{tcolorbox}
+
+% ==============================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+% ==============================================================================
+
+For finite simple graphs $H = (V(H), E(H))$ and $X = (V(X), E(X))$ with $|V(X)| \ge 1$, the \emph{homomorphism count} $\hom(H, X)$ is the number of adjacency-preserving maps $\varphi : V(H) \to V(X)$ (not necessarily injective), the \emph{homomorphism density} is
+\[
+  t(H, X) := \frac{\hom(H, X)}{|V(X)|^{|V(H)|}},
+\]
+and the \emph{edge density} is
+\[
+  t(K_2, X) := \frac{2 |E(X)|}{|V(X)|^2}.
+\]
+Sidorenko's conjecture~\cite{Sidorenko1992,Sidorenko1993} (closely related to an earlier supersaturation conjecture of Erd\H{o}s and Simonovits~\cite{ErdosSimonovits1983}) predicted that every bipartite graph $H$ satisfies the correlation inequality
+\begin{equation}
+\label{eq:sidorenko}
+  t(H, X) \ge t(K_2, X)^{|E(H)|}
+\end{equation}
+for every finite simple host graph $X$.
+
+In a September~2026 preprint, OpenAI~\cite{OpenAI2026Sidorenko} disproved~\eqref{eq:sidorenko} on general host graphs using a $35$-vertex, $66$-edge bipartite incidence graph $H$ (Definition~\ref{def:pattern} below). In that construction, vertices are partitioned into explicit vertex types and edge kernels depend on both endpoint types, without imposing a Cayley structure on the host. Meanwhile, Szegedy's transitivity reduction~\cite{Szegedy2015} (see Zhao~\cite[Proposition~1.2]{Zhao2025} for the Cayley-graph formulation) shows that a bipartite graph $H$ satisfies~\eqref{eq:sidorenko} on all finite simple graphs if and only if it satisfies~\eqref{eq:sidorenko} on all Cayley graphs over \emph{general (not necessarily abelian)} finite groups.
+
+Whether~\eqref{eq:sidorenko} continues to fail when host graphs are restricted to \emph{abelian} Cayley graphs is a genuinely subtler question. Indeed, the abelian restriction strictly changes the family of bipartite graphs satisfying~\eqref{eq:sidorenko}: Zhao~\cite[Theorem~1.4]{Zhao2025} proved via Fourier analysis over finite abelian groups that \emph{every even subdivision} of an arbitrary graph satisfies~\eqref{eq:sidorenko} on all abelian Cayley graphs, whereas Li and Xu~\cite[Corollary~1.1(ii)]{LiXu2026KNRS} showed that the $1$-subdivision of $H(2, 3, 4)$, namely the $34$-vertex, $36$-edge bipartite graph $H(4, 6, 8)$ obtained from $K_4$ by replacing opposite edge pairs with paths of lengths $4, 6, 8$, violates~\eqref{eq:sidorenko} on general hosts. Thus, counterexamples to~\eqref{eq:sidorenko} on general hosts need not persist on abelian Cayley graphs. In parallel, Green's Problem~12~\cite{GreenOpenProblems} asks whether the $10$-vertex M\"obius ladder $K_{5,5} \setminus C_{10}$ satisfies the abelian-group form of~\eqref{eq:sidorenko} for arbitrary subsets $A \subseteq G$ (not required to satisfy $A = -A$ or $0 \notin A$, with edge condition $x_i + y_j \in A$, which passes to $x_i - y_j \in A$ via $y_j \mapsto -y_j$); that specific graph remains open.
+
+In this paper, we resolve the general abelian Cayley question in the negative using the same $35$-vertex, $66$-edge bipartite graph $H$ of~\cite{OpenAI2026Sidorenko} (which has minimum degree~$3$ and is not an even subdivision).
+
+\begin{definition}[The $35$-vertex, $66$-edge incidence graph $H$]
+\label{def:pattern}
+Let $P := \{0, 1, \dots, 12\}$ and $F := \{0, 1, \dots, 21\}$. Define the $22$ triples $F_0, \dots, F_{21} \subset P$ as in~\cite{OpenAI2026Sidorenko} by
+\begin{align*}
+  F_0 &= \{0,1,3\},   & F_1 &= \{0,1,9\},    & F_2 &= \{0,2,3\},    & F_3 &= \{0,2,9\}, \\
+  F_4 &= \{1,3,10\},  & F_5 &= \{1,7,10\},   & F_6 &= \{1,7,12\},   & F_7 &= \{1,9,12\}, \\
+  F_8 &= \{2,3,4\},   & F_9 &= \{2,4,9\},    & F_{10} &= \{3,4,11\}, & F_{11} &= \{3,10,11\}, \\
+  F_{12} &= \{4,8,9\}, & F_{13} &= \{4,8,11\}, & F_{14} &= \{5,6,7\}, & F_{15} &= \{5,6,11\}, \\
+  F_{16} &= \{5,7,10\}, & F_{17} &= \{5,10,11\}, & F_{18} &= \{6,7,12\}, & F_{19} &= \{6,8,11\}, \\
+  F_{20} &= \{6,8,12\}, & F_{21} &= \{8,9,12\}.
+\end{align*}
+The bipartite graph $H = (V(H), E(H))$ has vertex set $V(H) := P \sqcup F$ ($|V(H)| = 35$) and edges $\{i, j\}$ between $i \in P$ and $j \in F$ whenever $i \in F_j$. Each $j \in F$ has degree~$3$, and the degrees of $i \in P$ lie in $\{4, 5, 6\}$ (three vertices of degree~$4$, six of degree~$5$, and four of degree~$6$), so $H$ has minimum degree~$3$ and $|E(H)| = 22 \cdot 3 = 66$. Every $2$-element subset of $P$ contained in some $F_j$ lies in exactly two triples $F_j$; there are $33$ such pairs, forming a triangulation of Euler characteristic $13 - 33 + 22 = 2$.
+\end{definition}
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $H$ be the $35$-vertex, $66$-edge bipartite incidence graph of Definition~\ref{def:pattern}.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item \emph{(Simple abelian Cayley graph.)} There exist a finite abelian group $G$, a symmetric subset $S \subseteq G$ with $0 \notin S$ and $-S = S$, and the simple Cayley graph $C = \Cay(G, S)$ on vertex set $G$ with adjacency $x \sim y \iff x - y \in S$ such that
+  \[
+    t(H, C) < t(K_2, C)^{|E(H)|} = t(K_2, C)^{66}.
+  \]
+  \item \emph{(Explicit difference-sum formulation.)} Equivalently, there exist a finite abelian group $G$ and a symmetric subset $S \subseteq G \setminus \{0\}$ ($-S = S$) such that
+  \[
+    \sum_{x : P \to G} \; \sum_{y : F \to G} \; \prod_{j=0}^{21} \prod_{i \in F_j} \ind_S(x_i - y_j)
+    \;<\; |G|^{35} \left(\frac{|S|}{|G|}\right)^{66}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+The proof is purely existential: it relies on a prime-limit convergence theorem, tensor-power amplification, and probabilistic rounding over an enlarged binary vector space, and therefore yields no small numerical witness.
+
+\paragraph{Overview of the proof.}
+Section~\ref{sec:rank-layer} summarizes the exact rank-layer interface imported from OpenAI's construction~\cite{OpenAI2026Sidorenko}: given a difference-indexed family of centered activation laws $p : A \to \mathcal{L}$ on a finite abelian group $A$, the even-rank typed symmetric-matrix kernels on $G_q = A \times \Sym_{4r}(\F_q)^E$ depend only on group differences, are symmetric when $p(-z) = p(z)$, have mean~$1$, and have $H$-density converging as the odd prime $q \to \infty$ to $1$ plus an averaged multilinear correction over all $66^{66}$ role assignments $\sigma : E \to E$, whose identity coefficient is $\gamma(\id) = -(1/4)^{66} < 0$.
+The difficulty is that a single rule $p(z)$ depending only on the group difference $z = x_i - y_j$ must simultaneously assign the $66$ roles so that the identity assignment dominates all $66^{66} - 1$ non-identity assignments (including non-bijective maps that repeat roles).
+
+We solve this selection problem in four modular steps:
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=4.2em]
+  \item \emph{Four-cycle rigidity (Section~\ref{sec:rigidity}).} Assign the $35$ vertices of $H$ the standard basis vectors of $\F_2^{35}$. The $66$ edge differences are distinct, and any difference-preserving permutation $\sigma : E \to E$ maps each of the $33$ four-cycles to a four-cycle, inducing an automorphism of their $4$-regular intersection graph $\Gamma$. Five rounds of squared-neighbor color refinement modulo $100003$ assign $33$ distinct colors to $\Gamma$, proving $\Aut(\Gamma) = \{\id\}$ and hence $\sigma = \id$ because every edge is the unique intersection of its two incident four-cycles.
+  \item \emph{General position pinning (Section~\ref{sec:pinning}).} Abstracting the rigidity property to any finite observation system, subset inversion over ranges $S \subseteq B$ shows that every pair of distinct positions $i \neq j$ has unequal marginal counts $h_S(b, i) \neq h_S(b, j)$ for some $(S, b)$. A quadratic exponential tilt $w_t(e, z) = \ind_{z \in S}\exp(t(2m u_e \ind_{z=b} - u_e^2))$ yields first-derivative gap $Z'_{\id}(0) - Z'_\rho(0) = m \sum_i (u_i - u_{\rho(i)})^2 \ge 0$, strictly positive when $\rho$ moves a distinguished position. Multiplying one test per non-identity map on independent coordinates gives a strict global maximum $Z(\id) > Z(\rho)$ for all $\rho \neq \id$, and taking a large tensor power $n$ forces $\sum_\sigma Z(\sigma)^n \gamma(\sigma) < 0$.
+  \item \emph{Symmetric difference kernel (Section~\ref{sec:kernel}).} Dividing the pinning weights by a common constant $M_W$ and placing the unused probability on the inactive law $p_\varnothing$ yields centered mixtures whose averaged active correction is exactly $|A_0|^{-35} M_W^{-66}\sum_\sigma Z(\sigma)^n \gamma(\sigma) < 0$. Over the elementary abelian $2$-group $A_0 = (\F_2^{35})^{T \times \{1,\dots,n\}}$ we have $-z = z$, so combining with the even-rank symmetric-matrix limit produces a mean-$1$ nonnegative symmetric difference kernel $w : G_0 \to \R_{\ge 0}$ with $t(H, w) < 1$.
+  \item \emph{Opposite-difference random rounding (Section~\ref{sec:rounding}).} Rescaling $w$ to $f \in [0, 1]$ with mean $\mu$ and density $\tau < \mu^{66}$, we pass to $G = G_0 \times \F_2^m$ ($N = 2^m$) and draw one independent coin of bias $f(g)$ per opposite pair $\{(g, t), (-g, t)\}$ with $t \neq 0$. Excluding $t = 0$ ensures $0 \notin S$ and shifts the expected edge density to $(1 - 1/N)\mu$, while any two distinct edges of $H$ have equal $\F_2^m$-differences with probability $1/N$, bounding the expected pattern density by $\tau + 66^2/N$. For large $N$ this lies strictly below $((1 - 1/N)\mu)^{66}$, and Jensen's inequality yields a deterministic symmetric set $S \subseteq G \setminus \{0\}$ satisfying Theorem~\ref{thm:main}.
+\end{enumerate}
+Section~\ref{sec:formalization} documents the machine-checked Lean~4 formalization, exact module and declaration correspondence, axiom audit, and Apache~2.0 provenance.
+
+% ==============================================================================
+\section{The Rank-Layer Input and the Abelian Obstruction}
+\label{sec:rank-layer}
+% ==============================================================================
+
+We record the combinatorial structure of $H$ and the two black-box inputs from OpenAI's rank-layer construction~\cite{OpenAI2026Sidorenko} (both fully formalized inside the accompanying Lean package).
+
+\subsection{Corners, point pairs, and four-cycles}
+Index the $66$ edges (or \emph{corners}) of $H$ by $E := F \times \{0, 1, 2\}$. For each face $j \in F$, fix the enumeration of the three points of $F_j$ in increasing order so that each corner $k = (j, a) \in E$ specifies a unique face $f(k) := j \in F$ and a unique point $v(k) \in F_j \subset P$, with $a \mapsto v(j, a)$ injective for each $j$. Thus $k \mapsto \{v(k), f(k)\}$ bijects $E$ with $E(H)$.
+
+Every $2$-element subset of $P$ appearing inside some triple $F_j$ lies in exactly two triples. There are $33$ such unordered pairs $P_0, \dots, P_{32} \subset P$, listed explicitly in Table~\ref{tab:rigidity} together with the two faces $\phi_0(e), \phi_1(e) \in F$ containing $P_e$. Each pair $e \in \{0, \dots, 32\}$ defines a $4$-element set of corners (a four-cycle in $H$),
+\[
+  Q_e := \{k \in E : v(k) \in P_e \text{ and } P_e \subseteq F_{f(k)}\}, \qquad |Q_e| = 4.
+\]
+Conversely, each corner $k = (j, a) \in E$ consists of one point $v(k)$ inside the triple $F_j$; pairing $v(k)$ with each of the other two points of $F_j$ yields exactly two distinct point pairs $e_L(k), e_R(k) \in \{0, \dots, 32\}$ such that $k \in Q_e \iff e \in \{e_L(k), e_R(k)\}$. In particular,
+\begin{equation}
+\label{eq:corner-inter}
+  Q_{e_L(k)} \cap Q_{e_R(k)} = \{k\} \qquad \text{for every } k \in E.
+\end{equation}
+For any abelian group $G$, write $\mathrm{Draw}(G) := G^P \times G^F$ for vertex labelings $x = (x^{(P)}, x^{(F)})$ of $H$ by $G$, and define the edge difference at $k \in E$ by
+\[
+  \Delta(x, k) := x^{(P)}_{v(k)} - x^{(F)}_{f(k)} \in G.
+\]
+
+\subsection{Activation laws and the even-rank symmetric-matrix limit}
+Let $\mathcal{A} := \mathcal{P}(E) \times \{\pm 1\}^E$ be the finite set of activation states $(U, \eta)$, and let $\mathcal{L}$ be the simplex of probability distributions on $\mathcal{A}$. For each subset $\alpha \subseteq E$, define the activation observable $\phi_\alpha : \mathcal{A} \to \R$ by
+\[
+  \phi_\alpha(U, \eta) := \begin{cases}
+    \prod_{k \in \alpha} \eta_k & \text{if } \alpha \subseteq U,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+A law $p \in \mathcal{L}$ is \emph{centered} if $\E_p[\phi_\alpha] = 0$ for every nonempty $\alpha \subseteq E$. Its \emph{activation pair moment} is
+\[
+  M(p; \alpha, \beta) := \E_p[\phi_\alpha \phi_\beta] \qquad (\alpha, \beta \subseteq E).
+\]
+The \emph{inactive law} $p_\varnothing \in \mathcal{L}$ is the point mass on $(\emptyset, (-1)_{k \in E})$, which satisfies $\phi_\alpha(\emptyset, -1) = \ind_{\alpha = \emptyset}$ and therefore is centered with
+\begin{equation}
+\label{eq:inactive-moment}
+  M(p_\varnothing; \alpha, \beta) = \begin{cases}
+    1 & \text{if } \alpha = \emptyset \text{ and } \beta = \emptyset,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+Given any $66$-tuple of laws $q = (q_k)_{k \in E} \in \mathcal{L}^E$, its \emph{active correction coefficient} is
+\begin{equation}
+\label{eq:active-coeff}
+  \mathcal{C}(q) := \sum_{\substack{\alpha : \{0,\dots,32\} \to \mathcal{P}(E) \\ \forall e,\, \alpha(e) \neq \emptyset}} \; \prod_{k \in E} M\bigl(q_k;\, \alpha(e_L(k)),\, \alpha(e_R(k))\bigr).
+\end{equation}
+
+For each corner $k \in E$, set $M_k := Q_{e_L(k)} \cup Q_{e_R(k)}$ ($|M_k| = 7$), $D_k := Q_{e_L(k)} \triangle Q_{e_R(k)}$ ($|D_k| = 6$), and $\varepsilon_k := -1$ if $k = (0, 0)$ and $\varepsilon_k := +1$ otherwise. Following~\cite[Lemma~3.3]{OpenAI2026Sidorenko}, define the \emph{corner law} $p_k \in \mathcal{L}$ as the equal-weight mixture of two branches on $\mathcal{A}$: with probability $1/2$ it selects $U = M_k$ and samples $\eta \in \{\pm 1\}^E$ with density $1 + \frac{\varepsilon_k}{2}\prod_{l \in D_k} \eta_l$ relative to uniform, and with probability $1/2$ it selects $U = D_k$ and samples $\eta \in \{\pm 1\}^E$ with density $1 - \frac{\varepsilon_k}{2}\prod_{l \in D_k} \eta_l$. (Both densities lie in $[1/2, 3/2]$ and integrate to~$1$.)
+
+\begin{fact}[Identity active coefficient~{\cite[Lemma~3.3]{OpenAI2026Sidorenko}}]
+\label{fact:id-coeff}
+For every role assignment $\sigma : E \to E$, define
+\[
+  \gamma(\sigma) := \mathcal{C}\bigl((p_{\sigma(k)})_{k \in E}\bigr).
+\]
+Then each corner law $p_k$ is centered, and for the identity map $\id : E \to E$,
+\[
+  \gamma(\id) = -\left(\frac{1}{4}\right)^{66} < 0.
+\]
+\end{fact}
+
+To realize the averaged correction from~\eqref{eq:active-coeff} in the limiting $H$-density of symmetric difference kernels, fix $r \ge 1$ and set $D := 4r$ and $s := 2r$. For an odd prime $q$ and $\xi \in \{\pm 1\}$, let
+\[
+  L_\xi := \bigl\{Z \in \Sym_D(\F_q) : \operatorname{rank}(Z) = s,\; \operatorname{sign}(Z) = \xi\bigr\},
+  \qquad
+  K_\xi(Z) := \frac{\ind_{L_\xi}(Z)}{|L_\xi| / |\Sym_D(\F_q)|},
+\]
+where $\Sym_D(\F_q)$ is the additive group of symmetric $D \times D$ matrices over $\F_q$ and $\operatorname{sign}(Z) \in \{\pm 1\}$ is the quadratic character $\chi_q$ applied to the determinant of the nondegenerate symmetric bilinear form induced by $Z$ on $\F_q^D / \ker(Z)$. Given a finite abelian group $A$ and a centered law map $p : A \to \mathcal{L}$, form the finite abelian group $G_q := A \times \Sym_{4r}(\F_q)^E$ (under componentwise addition) and define the \emph{typed symmetric-matrix kernel} $W_q : G_q \times G_q \to \R_{\ge 0}$ by
+\begin{equation}
+\label{eq:typed-kernel}
+  W_q\bigl((a, X), (b, Y)\bigr)
+  := \E_{(U, \eta) \sim p(a - b)}\left[\prod_{\kappa \in U} K_{\eta_\kappa}(X_\kappa - Y_\kappa)\right].
+\end{equation}
+OpenAI's rank-layer analysis~\cite[Section~3.1, Lemmas~3.1--3.2]{OpenAI2026Sidorenko} establishes the existence of a sufficiently large threshold $r_0 \ge 1642$ (non-explicit in the formalization; see Section~\ref{sec:formalization}) for which the following holds.
+
+\begin{fact}[Even-rank typed symmetric-matrix limit~{\cite[Section~3.1]{OpenAI2026Sidorenko}}]
+\label{fact:matrix-limit}
+Let $A$ be a finite abelian group, let $p : A \to \mathcal{L}$ assign a centered activation law to every element of $A$, and set $r := r_0 + 1$ so that $4r \ge r_0$. For each odd prime $q$, let $W_q$ be the kernel~\eqref{eq:typed-kernel} on $G_q = A \times \Sym_{4r}(\F_q)^E$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{(Nonnegative difference kernel.)} $W_q(x, y) = W_q(x - y, 0) \ge 0$ for all $x, y \in G_q$.
+  \item \emph{(Symmetry.)} If $p(-z) = p(z)$ for all $z \in A$, then $W_q(x, y) = W_q(y, x)$ for all $x, y \in G_q$ (and hence $W_q(-x, 0) = W_q(x, 0)$), because $\chi_q((-1)^{2r}) = 1$ for even rank $2r$ implies $K_\xi(-Z) = K_\xi(Z)$.
+  \item \emph{(Unit double mean.)} For every odd prime $q$, $|G_q|^{-2} \sum_{x, y \in G_q} W_q(x, y) = 1$.
+  \item \emph{(Limiting $H$-density.)} Writing $t(H, W_q) := |G_q|^{-35} \sum_{x \in G_q^P} \sum_{y \in G_q^F} \prod_{k \in E} W_q(x_{v(k)}, y_{f(k)})$, we have as $q \to \infty$ through odd primes:
+  \[
+    \lim_{q \to \infty} t(H, W_q)
+    \;=\; 1 + \frac{1}{|A|^{35}} \sum_{x \in \mathrm{Draw}(A)} \mathcal{C}\Bigl(\bigl(p(\Delta(x, k))\bigr)_{k \in E}\Bigr).
+  \]
+\end{enumerate}
+\end{fact}
+
+\paragraph{The abelian obstruction.}
+To apply Fact~\ref{fact:matrix-limit} and obtain a symmetric mean-$1$ difference kernel with $t(H, W_q) < 1$, we must construct a finite abelian group $A$ and a centered law assignment $p : A \to \mathcal{L}$ with $p(-z) = p(z)$ such that
+\begin{equation}
+\label{eq:goal-neg}
+  \sum_{x \in \mathrm{Draw}(A)} \mathcal{C}\Bigl(\bigl(p(\Delta(x, k))\bigr)_{k \in E}\Bigr) < 0.
+\end{equation}
+Unlike in~\cite{OpenAI2026Sidorenko}, where vertex types allow assigning law $p_k$ directly to the pair of vertex types $(v(k), f(k))$, here $p$ sees only the group difference $\Delta(x, k) = x^{(P)}_{v(k)} - x^{(F)}_{f(k)}$. Sections~\ref{sec:rigidity}--\ref{sec:kernel} construct $A$ and $p$ satisfying~\eqref{eq:goal-neg}.
+
+% ==============================================================================
+\section{Four-Cycle Rigidity of the Incidence Graph}
+\label{sec:rigidity}
+% ==============================================================================
+
+Let $\Gamma$ be the simple graph on the $33$ point pairs $P_0, \dots, P_{32}$ (indexed by $\{0, \dots, 32\}$) in which distinct pairs $e \neq e'$ are adjacent if and only if they lie on a common face, i.e., $\{\phi_0(e), \phi_1(e)\} \cap \{\phi_0(e'), \phi_1(e')\} \neq \emptyset$. Equivalently,
+\begin{equation}
+\label{eq:gamma-adj}
+  e \sim_\Gamma e' \iff e \neq e' \;\text{ and }\; Q_e \cap Q_{e'} \neq \emptyset.
+\end{equation}
+Indeed, if $P_e$ and $P_{e'}$ share a face $j$, then the unique common point $i \in P_e \cap P_{e'}$ (since $|P_e| = |P_{e'}| = 2$ and $|F_j| = 3$) gives the corner $(j, a)$ with $v(j, a) = i$ lying in $Q_e \cap Q_{e'}$; conversely, any corner $k \in Q_e \cap Q_{e'}$ has $f(k) \in \{\phi_0(e), \phi_1(e)\} \cap \{\phi_0(e'), \phi_1(e')\}$. Direct inspection of Definition~\ref{def:pattern} confirms that every pair $e$ has exactly four neighbors in $\Gamma$ (two from each of $\phi_0(e)$ and $\phi_1(e)$), so $\Gamma$ is $4$-regular.
+
+\begin{lemma}[Rigidity of the four-cycle intersection graph]
+\label{lem:pair-rigid}
+Every automorphism $\pi \in \Aut(\Gamma)$ is the identity: $\pi(e) = e$ for all $e \in \{0, \dots, 32\}$.
+\end{lemma}
+
+\begin{proof}
+For each vertex $e \in \{0, \dots, 32\}$, let $N(e)$ be its $4$-element neighborhood in $\Gamma$, and define the initial color
+\[
+  c_0(e) := \Bigl|\bigcup_{u \in N(e)} N(u)\Bigr|
+\]
+(the number of vertices reachable from $e$ by a walk of length~$2$ in $\Gamma$). Define five successive color-refinement rounds $c_1, c_2, c_3, c_4, c_5 : \{0, \dots, 32\} \to \{0, \dots, 100002\}$ by
+\[
+  c_{t+1}(e) := \left(c_t(e) + \sum_{u \in N(e)} c_t(u)^2\right) \bmod 100003 \qquad (t = 0, 1, 2, 3, 4).
+\]
+For any automorphism $\pi \in \Aut(\Gamma)$, we have $N(\pi(e)) = \pi(N(e))$ for all $e$, so $\bigcup_{u \in N(\pi(e))} N(u) = \pi\bigl(\bigcup_{u \in N(e)} N(u)\bigr)$ and thus $c_0(\pi(e)) = c_0(e)$. By induction on $t$, if $c_t \circ \pi = c_t$, then
+\begin{align*}
+  c_{t+1}(\pi(e))
+  &= \left(c_t(\pi(e)) + \sum_{u \in \pi(N(e))} c_t(u)^2\right) \bmod 100003 \\
+  &= \left(c_t(e) + \sum_{w \in N(e)} c_t(\pi(w))^2\right) \bmod 100003
+   = c_{t+1}(e),
+\end{align*}
+so $c_5(\pi(e)) = c_5(e)$ for all $e$. Table~\ref{tab:rigidity} records the exact neighborhoods $N(e)$ and the resulting values $c_0(e), \dots, c_5(e)$ computed directly from Definition~\ref{def:pattern}. The $33$ entries of $c_5$ are pairwise distinct ($c_5$ is injective), forcing $\pi(e) = e$ for every $e \in \{0, \dots, 32\}$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{The $33$ point pairs $P_e$, their two incident faces $\{\phi_0(e), \phi_1(e)\}$, their four-element neighborhoods $N(e)$ in $\Gamma$, and the $5$-round color refinement $c_0, \dots, c_5 \pmod{100003}$ certifying $\Aut(\Gamma) = \{\id\}$.}
+\label{tab:rigidity}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}r c c c r r r r r r@{}}
+\toprule
+$e$ & $P_e$ & $\{\phi_0,\phi_1\}$ & $N(e)$ & $c_0$ & $c_1$ & $c_2$ & $c_3$ & $c_4$ & $c_5$ \\
+\midrule
+0  & $\{0,2\}$   & $\{2,3\}$   & $\{1,2,3,4\}$     & 11 & 587 & 92948 & 81080 & 77691 &   950 \\
+1  & $\{0,3\}$   & $\{0,2\}$   & $\{0,2,5,6\}$     & 12 & 590 &  8579 & 40428 & 70413 & 53887 \\
+2  & $\{2,3\}$   & $\{2,8\}$   & $\{0,1,7,8\}$     & 12 & 590 &  8579 & 40428 & 41921 &  8149 \\
+3  & $\{0,9\}$   & $\{1,3\}$   & $\{0,4,5,9\}$     & 12 & 590 &  8579 & 40428 & 76926 & 66361 \\
+4  & $\{2,9\}$   & $\{3,9\}$   & $\{0,3,7,10\}$    & 12 & 590 &  8579 & 40428 & 76926 & 13164 \\
+5  & $\{0,1\}$   & $\{0,1\}$   & $\{1,3,6,9\}$     & 12 & 638 & 13435 & 46448 & 70589 & 32108 \\
+6  & $\{1,3\}$   & $\{0,4\}$   & $\{1,5,11,12\}$   & 13 & 639 &  5174 & 79486 & 73181 & 96561 \\
+7  & $\{2,4\}$   & $\{8,9\}$   & $\{2,4,8,10\}$    & 12 & 638 & 13435 & 46448 & 42097 & 90944 \\
+8  & $\{3,4\}$   & $\{8,10\}$  & $\{2,7,13,14\}$   & 13 & 639 &  5174 & 23007 & 86412 & 58534 \\
+9  & $\{1,9\}$   & $\{1,7\}$   & $\{3,5,15,16\}$   & 13 & 639 &  5174 & 66531 & 13733 & 72142 \\
+10 & $\{4,9\}$   & $\{9,12\}$  & $\{4,7,17,18\}$   & 13 & 639 &  5174 & 66531 & 13733 & 62456 \\
+11 & $\{1,10\}$  & $\{4,5\}$   & $\{6,12,19,20\}$  & 13 & 689 & 66722 & 57778 & 49562 & 11896 \\
+12 & $\{3,10\}$  & $\{4,11\}$  & $\{6,11,13,21\}$  & 13 & 689 & 66722 & 14254 & 41897 & 12879 \\
+13 & $\{3,11\}$  & $\{10,11\}$ & $\{8,12,14,21\}$  & 13 & 689 & 66722 & 57778 & 73203 & 57067 \\
+14 & $\{4,11\}$  & $\{10,13\}$ & $\{8,13,17,22\}$  & 13 & 689 & 33119 & 64838 & 82664 & 91077 \\
+15 & $\{1,12\}$  & $\{6,7\}$   & $\{9,16,19,23\}$  & 13 & 689 & 33119 &  8359 &  2371 & 52007 \\
+16 & $\{9,12\}$  & $\{7,21\}$  & $\{9,15,18,24\}$  & 13 & 689 & 33119 &  7352 & 92971 & 15818 \\
+17 & $\{4,8\}$   & $\{12,13\}$ & $\{10,14,18,22\}$ & 13 & 689 & 33119 &  8359 & 83679 & 67990 \\
+18 & $\{8,9\}$   & $\{12,21\}$ & $\{10,16,17,24\}$ & 13 & 689 & 33119 &  7352 & 92971 & 59329 \\
+19 & $\{1,7\}$   & $\{5,6\}$   & $\{11,15,20,23\}$ & 13 & 689 & 33119 & 89960 & 29493 & 17956 \\
+20 & $\{7,10\}$  & $\{5,16\}$  & $\{11,19,25,26\}$ & 13 & 639 & 64118 & 17051 & 91772 & 46760 \\
+21 & $\{10,11\}$ & $\{11,17\}$ & $\{12,13,26,27\}$ & 13 & 639 & 64118 & 73530 & 59846 & 11791 \\
+22 & $\{8,11\}$  & $\{13,19\}$ & $\{14,17,28,29\}$ & 13 & 689 & 33119 & 33481 & 93985 & 55157 \\
+23 & $\{7,12\}$  & $\{6,18\}$  & $\{15,19,30,31\}$ & 13 & 689 & 33119 & 33481 & 12677 &  9393 \\
+24 & $\{8,12\}$  & $\{20,21\}$ & $\{16,18,28,31\}$ & 13 & 689 & 99519 & 40541 & 99188 & 23686 \\
+25 & $\{5,7\}$   & $\{14,16\}$ & $\{20,26,30,32\}$ & 12 & 638 & 31320 & 46454 & 13638 & 24018 \\
+26 & $\{5,10\}$  & $\{16,17\}$ & $\{20,21,25,27\}$ & 12 & 638 & 31320 & 46454 & 91797 & 55989 \\
+27 & $\{5,11\}$  & $\{15,17\}$ & $\{21,26,29,32\}$ & 12 & 638 & 31320 & 46454 & 84466 & 83790 \\
+28 & $\{6,8\}$   & $\{19,20\}$ & $\{22,24,29,31\}$ & 13 & 689 & 33119 & 32474 & 49171 & 92904 \\
+29 & $\{6,11\}$  & $\{15,19\}$ & $\{22,27,28,32\}$ & 13 & 639 & 64118 & 60575 & 52105 & 50235 \\
+30 & $\{6,7\}$   & $\{14,18\}$ & $\{23,25,31,32\}$ & 13 & 639 & 64118 & 60575 & 52105 & 34842 \\
+31 & $\{6,12\}$  & $\{18,20\}$ & $\{23,24,28,30\}$ & 13 & 689 & 33119 & 32474 & 49171 & 79174 \\
+32 & $\{5,6\}$   & $\{14,15\}$ & $\{25,27,29,30\}$ & 12 & 638 & 31320 & 46454 &  6307 & 86060 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now let $B_0 := \F_2^{V(H)} \cong \F_2^{35}$ be the $35$-dimensional binary vector space indexed by $V(H) = P \sqcup F$, and define the reference labeling $x_0 = (x_0^{(P)}, x_0^{(F)}) \in \mathrm{Draw}(B_0)$ by assigning each vertex $u \in V(H)$ its standard basis vector $\mathbf{e}_u \in B_0$. For each corner $k \in E$,
+\[
+  \Delta(x_0, k) = \mathbf{e}_{v(k)} + \mathbf{e}_{f(k)} \in B_0,
+\]
+since $-z = z$ in $B_0$.
+
+\begin{proposition}[Rigidity of binary basis edge differences]
+\label{prop:rigid-tags}
+The reference map $k \mapsto \Delta(x_0, k)$ from $E$ to $B_0$ is injective. Moreover, if $x \in \mathrm{Draw}(B_0)$ and a bijection $\sigma : E \to E$ satisfy
+\[
+  \Delta(x, k) = \Delta(x_0, \sigma(k)) \qquad \text{for all } k \in E,
+\]
+then $\sigma(k) = k$ for every $k \in E$.
+\end{proposition}
+
+\begin{proof}
+For injectivity, evaluating $\Delta(x_0, k) = \Delta(x_0, l)$ at coordinates $v(k) \in P$ and $f(k) \in F$ yields $v(k) = v(l)$ and $f(k) = f(l)$, hence $k = l$ because $a \mapsto v(j, a)$ is injective on each face $j$.
+
+Next, for any $x \in \mathrm{Draw}(B_0)$ and any pair $e \in \{0, \dots, 32\}$ with $P_e = \{p_0, p_1\}$ and faces $\{\phi_0(e), \phi_1(e)\}$, each of the four endpoints $p_0, p_1, \phi_0(e), \phi_1(e)$ appears twice among the four corners in $Q_e$; since $z + z = 0$ in $B_0$,
+\begin{equation}
+\label{eq:cycle-zero}
+  \sum_{k \in Q_e} \Delta(x, k) = 0.
+\end{equation}
+Conversely, let $S \subseteq E$ be any $4$-element subset satisfying $\sum_{k \in S} \Delta(x_0, k) = 0$. Examining each coordinate $i \in P$ and $j \in F$ of $\sum_{k \in S} (\mathbf{e}_{v(k)} + \mathbf{e}_{f(k)}) = 0$ in $\F_2$ shows that every point and every face incident to $S$ has even (hence $\ge 2$) incidence in $S$. In particular, for every $k \in S$ there exists $l \in S \setminus \{k\}$ with $v(k) = v(l)$, and there exists $l' \in S \setminus \{k\}$ with $f(k) = f(l')$. Since $|S| = 4$ and every nonempty fiber of $v|_S$ has size at least~$2$, the image $V_S := \{v(k) : k \in S\} \subseteq P$ satisfies $|V_S| \le 2$. On the other hand, for any $k \in S$, choosing $l' \in S \setminus \{k\}$ with $f(l') = f(k)$ forces $v(l') \neq v(k)$ (as $k \neq l'$ share a face), so $\{v(k), v(l')\} \subseteq V_S \cap F_{f(k)}$; hence $|V_S| = 2$ and $V_S \subseteq F_{f(k)}$ for every $k \in S$. Picking any $k \in S$, the $2$-element subset $V_S \subset F_{f(k)}$ is one of the $33$ pairs, say $V_S = P_e$. Then every $l \in S$ satisfies $v(l) \in P_e$ and $P_e \subseteq F_{f(l)}$, so $S \subseteq Q_e$. Since $|S| = 4 = |Q_e|$, we conclude $S = Q_e$.
+
+Now suppose $x \in \mathrm{Draw}(B_0)$ and $\sigma : E \to E$ is a bijection with $\Delta(x, k) = \Delta(x_0, \sigma(k))$ for all $k \in E$. For each $e \in \{0, \dots, 32\}$, the image $\sigma(Q_e)$ has cardinality~$4$ and satisfies
+\[
+  \sum_{l \in \sigma(Q_e)} \Delta(x_0, l)
+  = \sum_{k \in Q_e} \Delta(x_0, \sigma(k))
+  = \sum_{k \in Q_e} \Delta(x, k) = 0
+\]
+by~\eqref{eq:cycle-zero}. By the characterization just proved, there exists $e' \in \{0, \dots, 32\}$ such that $\sigma(Q_e) = Q_{e'}$. Because the map $e \mapsto Q_e$ is injective (distinct pairs $P_e \neq P_{e'}$ have distinct point projections $\{v(k) : k \in Q_e\} = P_e$), the index $e' =: \pi(e)$ is unique, and $\pi : \{0, \dots, 32\} \to \{0, \dots, 32\}$ is injective, hence a bijection. Moreover, for any $e_1, e_2$,
+\[
+  Q_{e_1} \cap Q_{e_2} \neq \emptyset
+  \iff \sigma(Q_{e_1}) \cap \sigma(Q_{e_2}) \neq \emptyset
+  \iff Q_{\pi(e_1)} \cap Q_{\pi(e_2)} \neq \emptyset,
+\]
+so by~\eqref{eq:gamma-adj} we have $\pi \in \Aut(\Gamma)$. Lemma~\ref{lem:pair-rigid} forces $\pi = \id$, so $\sigma(Q_e) = Q_e$ for every $e$. Finally, for any $k \in E$, since $k \in Q_{e_L(k)} \cap Q_{e_R(k)}$ we obtain $\sigma(k) \in \sigma(Q_{e_L(k)}) \cap \sigma(Q_{e_R(k)}) = Q_{e_L(k)} \cap Q_{e_R(k)} = \{k\}$ by~\eqref{eq:corner-inter}, hence $\sigma(k) = k$.
+\end{proof}
+
+% ==============================================================================
+\section{General Position Pinning via Subset Counts and Exponential Tilting}
+\label{sec:pinning}
+% ==============================================================================
+
+The pinning mechanism works in complete generality for any finite observation system possessing a rigid injective sample. Let $\mathcal{E}$, $\Omega$, and $\mathcal{B}$ be finite sets, and let $\delta : \Omega \to \mathcal{E} \to \mathcal{B}$ be a map assigning to each sample $x \in \Omega$ and position $i \in \mathcal{E}$ an observation $\delta(x, i) \in \mathcal{B}$. Assume there exists a reference sample $x_0 \in \Omega$ satisfying:
+\begin{enumerate}[label=(R\arabic*), leftmargin=2.8em]
+  \item \emph{(Injectivity.)} The map $i \mapsto \delta(x_0, i)$ from $\mathcal{E}$ to $\mathcal{B}$ is injective.
+  \item \emph{(Rigidity.)} For every $x \in \Omega$ and every bijection $\sigma : \mathcal{E} \to \mathcal{E}$, if $\delta(x, i) = \delta(x_0, \sigma(i))$ for all $i \in \mathcal{E}$, then $\sigma = \id$.
+\end{enumerate}
+
+For each $x \in \Omega$, write $\rng(x) := \{\delta(x, i) : i \in \mathcal{E}\} \subseteq \mathcal{B}$ for its set of observed values. For any subset $S \subseteq \mathcal{B}$, value $b \in \mathcal{B}$, and position $i \in \mathcal{E}$, define the subset-restricted hit count
+\[
+  h_S(b, i) := \sum_{x \in \Omega} \ind_{\rng(x) \subseteq S}\, \ind_{\delta(x, i) = b}.
+\]
+
+\begin{lemma}[Distinguishing pairs of positions by subset counts]
+\label{lem:distinguish}
+Under hypotheses~\textup{(R1)}--\textup{(R2)}, for any two distinct positions $i \neq j$ in $\mathcal{E}$ there exist $S \subseteq \mathcal{B}$ and $b \in \mathcal{B}$ such that $h_S(b, i) \neq h_S(b, j)$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $h_S(b, i) = h_S(b, j)$ for all $S \subseteq \mathcal{B}$ and $b \in \mathcal{B}$. Fix $b_0 := \delta(x_0, i)$ and define the exact-range count
+\[
+  g(e, T) := \sum_{x \in \Omega} \ind_{\rng(x) = T}\, \ind_{\delta(x, e) = b_0} \qquad (e \in \mathcal{E},\; T \subseteq \mathcal{B}).
+\]
+For every $U \subseteq \mathcal{B}$, partitioning $\{x \in \Omega : \rng(x) \subseteq U\}$ by the exact value of $\rng(x)$ gives $\sum_{T \subseteq U} g(e, T) = h_U(b_0, e)$. By strong induction on $|S|$, the hypothesis $h_S(b_0, i) = h_S(b_0, j)$ for all $S$ implies $g(i, S) = g(j, S)$ for every $S \subseteq \mathcal{B}$: indeed, isolating $T = S$ in $\sum_{T \subseteq S} g(i, T) = \sum_{T \subseteq S} g(j, T)$ and canceling all proper subsets $T \subsetneq S$ by the induction hypothesis leaves $g(i, S) = g(j, S)$.
+
+Specialize to $S_0 := \rng(x_0)$. Consider any $x \in \Omega$ with $\rng(x) = S_0$. For each $k \in \mathcal{E}$, since $\delta(x, k) \in \rng(x) = S_0$, there is a (unique, by~(R1)) index $\sigma(k) \in \mathcal{E}$ with $\delta(x, k) = \delta(x_0, \sigma(k))$. Conversely, every $l \in \mathcal{E}$ satisfies $\delta(x_0, l) \in S_0 = \rng(x)$, so $\delta(x_0, l) = \delta(x, k) = \delta(x_0, \sigma(k))$ for some $k \in \mathcal{E}$, whence $\sigma(k) = l$ by~(R1). Thus $\sigma : \mathcal{E} \to \mathcal{E}$ is surjective, hence a bijection on the finite set $\mathcal{E}$. By~(R2), $\sigma = \id$, so $\delta(x, j) = \delta(x_0, j) \neq \delta(x_0, i) = b_0$ (using $i \neq j$ and~(R1)). Consequently $g(j, S_0) = 0$. On the other hand, $x = x_0$ contributes $1$ to $g(i, S_0)$, so $g(i, S_0) \ge 1 > 0 = g(j, S_0)$, contradicting $g(i, S_0) = g(j, S_0)$.
+\end{proof}
+
+For any real-valued weight table $w : \mathcal{E} \times \mathcal{B} \to \R$ and any map (not necessarily bijective) $\rho : \mathcal{E} \to \mathcal{E}$, define the \emph{partition function}
+\[
+  Z_\delta(w, \rho) := \sum_{x \in \Omega} \prod_{i \in \mathcal{E}} w\bigl(\rho(i), \delta(x, i)\bigr).
+\]
+In the lemmas below we construct nonnegative weight tables ($w \ge 0$) so that partition functions remain nonnegative under products and tensor powers.
+
+\begin{lemma}[Single-test quadratic exponential tilt]
+\label{lem:one-test}
+Let $\sigma : \mathcal{E} \to \mathcal{E}$, $k \in \mathcal{E}$, $S \subseteq \mathcal{B}$, and $b \in \mathcal{B}$ satisfy $h_S(b, k) \neq h_S(b, \sigma(k))$. Then there exists a nonnegative weight table $w : \mathcal{E} \times \mathcal{B} \to \R_{\ge 0}$ such that
+\[
+  Z_\delta(w, \rho) \le Z_\delta(w, \id) \quad \text{for all } \rho : \mathcal{E} \to \mathcal{E},
+  \qquad\text{and}\qquad
+  Z_\delta(w, \sigma) < Z_\delta(w, \id).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $A := \{x \in \Omega : \rng(x) \subseteq S\}$, $m := |A|$, and $u_e := h_S(b, e) = \sum_{x \in A} \ind_{\delta(x, e) = b}$ for $e \in \mathcal{E}$. Note that $m > 0$, since $A = \emptyset$ would force $u_k = 0 = u_{\sigma(k)}$, contradicting $u_k \neq u_{\sigma(k)}$. Define the score
+\[
+  s(e, z) := 2 m u_e \ind_{z = b} - u_e^2,
+\]
+and for $t \in \R$ define the nonnegative weights
+\[
+  w_t(e, z) := \begin{cases}
+    \exp\bigl(t\, s(e, z)\bigr) & \text{if } z \in S,\\
+    0 & \text{if } z \notin S.
+  \end{cases}
+\]
+For any $x \in \Omega$, we have $\prod_{i \in \mathcal{E}} \ind_{\delta(x, i) \in S} = \ind_{\rng(x) \subseteq S} = \ind_{x \in A}$, so for every $\rho : \mathcal{E} \to \mathcal{E}$,
+\[
+  Z_\delta(w_t, \rho) = \sum_{x \in A} \exp\bigl(t\, F_\rho(x)\bigr),
+  \qquad\text{where}\quad
+  F_\rho(x) := \sum_{i \in \mathcal{E}} s\bigl(\rho(i), \delta(x, i)\bigr).
+\]
+Summing $F_\rho(x)$ over $x \in A$ and interchanging the sums gives
+\[
+  \sum_{x \in A} F_\rho(x)
+  = \sum_{i \in \mathcal{E}} \sum_{x \in A} \bigl(2 m u_{\rho(i)} \ind_{\delta(x, i) = b} - u_{\rho(i)}^2\bigr)
+  = \sum_{i \in \mathcal{E}} \bigl(2 m u_{\rho(i)} u_i - m u_{\rho(i)}^2\bigr).
+\]
+Subtracting from the identity case $\rho = \id$ yields the exact identity
+\begin{equation}
+\label{eq:deriv-gap}
+  \sum_{x \in A} F_{\id}(x) - \sum_{x \in A} F_\rho(x)
+  = m \sum_{i \in \mathcal{E}} \bigl(u_i - u_{\rho(i)}\bigr)^2 \ge 0.
+\end{equation}
+At $t = 0$, every function $t \mapsto Z_\delta(w_t, \rho)$ equals $m$ and has derivative $\sum_{x \in A} F_\rho(x)$. Consider the two cases for each $\rho : \mathcal{E} \to \mathcal{E}$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If there exists $i \in \mathcal{E}$ with $u_i \neq u_{\rho(i)}$, then by~\eqref{eq:deriv-gap} and $m > 0$ we have $\sum_{x \in A} F_\rho(x) < \sum_{x \in A} F_{\id}(x)$. Since $\lim_{t \to 0^+} t^{-1}\bigl(Z_\delta(w_t, \id) - Z_\delta(w_t, \rho)\bigr) = \sum_{x \in A} F_{\id}(x) - \sum_{x \in A} F_\rho(x) > 0$, there exists $\varepsilon_\rho > 0$ such that $Z_\delta(w_t, \rho) < Z_\delta(w_t, \id)$ for all $t \in (0, \varepsilon_\rho)$.
+  \item If $u_{\rho(i)} = u_i$ for all $i \in \mathcal{E}$, then $s(\rho(i), z) = s(i, z)$ for all $i, z$, so $w_t(\rho(i), z) = w_t(i, z)$ and hence $Z_\delta(w_t, \rho) = Z_\delta(w_t, \id)$ identically for all $t \in \R$.
+\end{itemize}
+Because $\mathcal{E}^{\mathcal{E}}$ is finite and $\sigma$ falls into the first case (witnessed by $i = k$), choosing $t > 0$ smaller than $\min\{\varepsilon_\rho : \exists i,\, u_i \neq u_{\rho(i)}\}$ yields $w := w_t \ge 0$ with $Z_\delta(w, \rho) \le Z_\delta(w, \id)$ for all $\rho$ and $Z_\delta(w, \sigma) < Z_\delta(w, \id)$.
+\end{proof}
+
+\begin{theorem}[Tensor-product unique maximum and power amplification]
+\label{thm:pin}
+Assume~\textup{(R1)}--\textup{(R2)}, and let $C : \mathcal{E}^{\mathcal{E}} \to \R$ be any real-valued function with $C(\id) < 0$. Let $T := \{\tau : \mathcal{E} \to \mathcal{E} \mid \tau \neq \id\}$. Then there exist a nonnegative weight table $W : \mathcal{E} \times \mathcal{B}^T \to \R_{\ge 0}$ and an integer $n \in \N$ such that, writing $\delta^T : \Omega^T \to \mathcal{E} \to \mathcal{B}^T$ for the coordinatewise observation map $\delta^T(\mathbf{x}, i)_\tau := \delta(x_\tau, i)$, we have
+\[
+  \sum_{\sigma : \mathcal{E} \to \mathcal{E}} Z_{\delta^T}(W, \sigma)^n \, C(\sigma) < 0.
+\]
+\end{theorem}
+
+\begin{proof}
+For each $\tau \in T$, since $\tau \neq \id$, pick $k_\tau \in \mathcal{E}$ with $k_\tau \neq \tau(k_\tau)$. By Lemma~\ref{lem:distinguish}, there exist $S_\tau \subseteq \mathcal{B}$ and $b_\tau \in \mathcal{B}$ with $h_{S_\tau}(b_\tau, k_\tau) \neq h_{S_\tau}(b_\tau, \tau(k_\tau))$. Applying Lemma~\ref{lem:one-test} yields a nonnegative weight table $w^{(\tau)} : \mathcal{E} \times \mathcal{B} \to \R_{\ge 0}$ satisfying $Z_\delta(w^{(\tau)}, \rho) \le Z_\delta(w^{(\tau)}, \id)$ for all $\rho$ and $Z_\delta(w^{(\tau)}, \tau) < Z_\delta(w^{(\tau)}, \id)$. In particular, $0 \le Z_\delta(w^{(\tau)}, \tau) < Z_\delta(w^{(\tau)}, \id)$, so $Z_\delta(w^{(\tau)}, \id) > 0$.
+
+Define the product weight table $W : \mathcal{E} \times \mathcal{B}^T \to \R_{\ge 0}$ by $W(e, \mathbf{z}) := \prod_{\tau \in T} w^{(\tau)}(e, z_\tau)$. Reordering the finite products over $i \in \mathcal{E}$ and $\tau \in T$, and factoring the sum over the independent coordinates $x_\tau \in \Omega$, gives
+\[
+  Z_{\delta^T}(W, \rho)
+  = \sum_{\mathbf{x} \in \Omega^T} \prod_{i \in \mathcal{E}} \prod_{\tau \in T} w^{(\tau)}\bigl(\rho(i), \delta(x_\tau, i)\bigr)
+  = \prod_{\tau \in T} \sum_{x \in \Omega} \prod_{i \in \mathcal{E}} w^{(\tau)}\bigl(\rho(i), \delta(x, i)\bigr)
+  = \prod_{\tau \in T} Z_\delta(w^{(\tau)}, \rho).
+\]
+Write $Z(\rho) := Z_{\delta^T}(W, \rho) \ge 0$. Then $Z(\id) = \prod_{\tau \in T} Z_\delta(w^{(\tau)}, \id) > 0$. For any $\rho \neq \id$, the factor $\tau = \rho \in T$ satisfies $0 \le Z_\delta(w^{(\rho)}, \rho) < Z_\delta(w^{(\rho)}, \id)$, while every other factor $\tau \neq \rho$ satisfies $0 \le Z_\delta(w^{(\tau)}, \rho) \le Z_\delta(w^{(\tau)}, \id)$ with positive right-hand side; hence $Z(\rho) < Z(\id)$.
+
+Therefore, as $n \to \infty$, $(Z(\rho)/Z(\id))^n \to 0$ for every $\rho \neq \id$, while $(Z(\id)/Z(\id))^n = 1$, so
+\[
+  \lim_{n \to \infty} \frac{1}{Z(\id)^n} \sum_{\sigma : \mathcal{E} \to \mathcal{E}} Z(\sigma)^n C(\sigma)
+  = \lim_{n \to \infty} \sum_{\sigma : \mathcal{E} \to \mathcal{E}} \left(\frac{Z(\sigma)}{Z(\id)}\right)^n C(\sigma)
+  = C(\id) < 0.
+\]
+Choosing $n \in \N$ sufficiently large makes the sum strictly negative, and multiplying by $Z(\id)^n > 0$ completes the proof.
+\end{proof}
+
+% ==============================================================================
+\section{From Pinning Weights to a Symmetric Difference Kernel}
+\label{sec:kernel}
+% ==============================================================================
+
+We now convert nonnegative pinning weights on a finite abelian group into a centered activation-law map $p : A \to \mathcal{L}$ whose averaged active coefficient is strictly negative, and invoke Fact~\ref{fact:matrix-limit}.
+
+\begin{lemma}[Multilinear mixture with inactive padding]
+\label{lem:select-law}
+Let $A$ be a finite abelian group and let $W : E \times A \to \R_{\ge 0}$ satisfy
+\[
+  \sum_{\sigma : E \to E} Z_\Delta(W, \sigma)\, \gamma(\sigma) < 0,
+\]
+where $Z_\Delta(W, \sigma) := \sum_{x \in \mathrm{Draw}(A)} \prod_{k \in E} W(\sigma(k), \Delta(x, k))$. Then there exists a map $p : A \to \mathcal{L}$ such that $p(z)$ is centered for every $z \in A$ and
+\[
+  \frac{1}{|A|^{35}} \sum_{x \in \mathrm{Draw}(A)} \mathcal{C}\Bigl(\bigl(p(\Delta(x, k))\bigr)_{k \in E}\Bigr) < 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $M_W := 1 + \sum_{z \in A} \sum_{i \in E} W(i, z) \ge 1 > 0$, and for each $z \in A$ and $i \in E$ set $v(z, i) := W(i, z) / M_W \ge 0$. Clearly $\sum_{i \in E} v(z, i) \le 1$ for every $z \in A$, so we may define the convex combination of activation laws
+\[
+  p(z) := \sum_{i \in E} v(z, i)\, p_i + \left(1 - \sum_{i \in E} v(z, i)\right) p_\varnothing \in \mathcal{L}.
+\]
+Because every corner law $p_i$ (Fact~\ref{fact:id-coeff}) and the inactive law $p_\varnothing$ are centered, their convex combination $p(z)$ is centered for every $z \in A$.
+
+Moreover, for any nonempty $\alpha \subseteq E$ and any $\beta \subseteq E$, equation~\eqref{eq:inactive-moment} gives $M(p_\varnothing; \alpha, \beta) = 0$, so by linearity of expectation,
+\[
+  M(p(z); \alpha, \beta) = \sum_{i \in E} v(z, i)\, M(p_i; \alpha, \beta).
+\]
+In the definition~\eqref{eq:active-coeff} of $\mathcal{C}$, every label assignment $\alpha : \{0, \dots, 32\} \to \mathcal{P}(E) \setminus \{\emptyset\}$ has $\alpha(e_L(k)) \neq \emptyset$ for all $k \in E$. Expanding the $66$-fold product over $k \in E$ by multilinearity and interchanging sums therefore gives, for every $x \in \mathrm{Draw}(A)$,
+\begin{align*}
+  &\mathcal{C}\Bigl(\bigl(p(\Delta(x, k))\bigr)_{k \in E}\Bigr) \\
+  &\quad= \sum_{\substack{\alpha : \{0,\dots,32\} \to \mathcal{P}(E)\setminus\{\emptyset\}}} \;
+     \prod_{k \in E} \sum_{i \in E} v(\Delta(x, k), i)\, M\bigl(p_i; \alpha(e_L(k)), \alpha(e_R(k))\bigr) \\
+  &\quad= \sum_{\sigma : E \to E} \left(\prod_{k \in E} v(\Delta(x, k), \sigma(k))\right) \gamma(\sigma)
+   = \frac{1}{M_W^{66}} \sum_{\sigma : E \to E} \left(\prod_{k \in E} W(\sigma(k), \Delta(x, k))\right) \gamma(\sigma).
+\end{align*}
+Summing over $x \in \mathrm{Draw}(A)$ and dividing by $|A|^{35} > 0$ yields
+\[
+  \frac{1}{|A|^{35}} \sum_{x \in \mathrm{Draw}(A)} \mathcal{C}\Bigl(\bigl(p(\Delta(x, k))\bigr)_{k \in E}\Bigr)
+  = \frac{1}{|A|^{35} M_W^{66}} \sum_{\sigma : E \to E} Z_\Delta(W, \sigma)\, \gamma(\sigma) < 0. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Symmetric mean-$1$ difference kernel violating Sidorenko's inequality]
+\label{prop:kernel}
+There exist a finite abelian group $G_0$ and a function $w : G_0 \to \R_{\ge 0}$ such that:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item $w(-x) = w(x)$ for all $x \in G_0$;
+  \item $\sum_{x \in G_0} w(x) = |G_0|$;
+  \item $\sum_{x \in G_0^P} \sum_{y \in G_0^F} \prod_{j=0}^{21} \prod_{i \in F_j} w(x_i - y_j) < |G_0|^{35}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:rigid-tags}, the observation system $\Delta : \mathrm{Draw}(B_0) \to E \to B_0$ with reference draw $x_0$ satisfies~(R1)--(R2), and by Fact~\ref{fact:id-coeff} we have $\gamma(\id) = -(1/4)^{66} < 0$. Applying Theorem~\ref{thm:pin} gives a finite index set $T = \{\tau : E \to E \mid \tau \neq \id\}$, a nonnegative weight table $W_1 : E \times B_0^T \to \R_{\ge 0}$, and an integer $n \in \N$ such that
+\[
+  \sum_{\sigma : E \to E} Z_{\Delta^T}(W_1, \sigma)^n \, \gamma(\sigma) < 0.
+\]
+Set $A_1 := B_0^T$ and $A_0 := A_1^n$ (finite elementary abelian $2$-groups, so $-z = z$ for all $z \in A_0$). Under the canonical bijection $\mathrm{Draw}(B_0^T) \cong \mathrm{Draw}(B_0)^T$, the coordinatewise map $\Delta^T$ coincides with the group-difference map $\Delta$ on $A_1$, so $Z_\Delta(W_1, \sigma) = Z_{\Delta^T}(W_1, \sigma)$. Defining the $n$-fold tensor weight $W : E \times A_0 \to \R_{\ge 0}$ by $W(e, (z_1, \dots, z_n)) := \prod_{s=1}^n W_1(e, z_s) \ge 0$, the same factorization over $\mathrm{Draw}(A_1^n) \cong \mathrm{Draw}(A_1)^n$ gives
+\[
+  Z_\Delta(W, \sigma) = Z_\Delta(W_1, \sigma)^n = Z_{\Delta^T}(W_1, \sigma)^n \qquad \text{for every } \sigma : E \to E,
+\]
+and hence $\sum_{\sigma : E \to E} Z_\Delta(W, \sigma)\, \gamma(\sigma) < 0$.
+
+Lemma~\ref{lem:select-law} therefore yields a centered law map $p : A_0 \to \mathcal{L}$ satisfying~\eqref{eq:goal-neg}. Since $-z = z$ for all $z \in A_0$, we automatically have $p(-z) = p(z)$. By Fact~\ref{fact:matrix-limit}(iv) applied to $(A_0, p)$ with $r := r_0 + 1$, the limiting $H$-density of the kernels $W_q$ on $G_q = A_0 \times \Sym_{4r}(\F_q)^E$ as $q \to \infty$ is strictly less than~$1$. Pick an odd prime $q$ with $t(H, W_q) < 1$, set $G_0 := G_q$, and define $w(x) := W_q(x, 0) \ge 0$. Then Fact~\ref{fact:matrix-limit}(i)--(ii) give $w(-x) = W_q(-x, 0) = W_q(0, x) = W_q(x, 0) = w(x)$. By translation invariance $W_q(x, y) = W_q(x - y, 0)$, the inner sum $\sum_{x \in G_0} W_q(x, y)$ equals $\sum_{x \in G_0} w(x)$ for every $y \in G_0$, so Fact~\ref{fact:matrix-limit}(iii) gives $|G_0|^{-1}\sum_{x \in G_0} w(x) = |G_0|^{-2}\sum_{x, y \in G_0} W_q(x, y) = 1$, i.e., $\sum_{x \in G_0} w(x) = |G_0|$. Finally,
+\[
+  \frac{1}{|G_0|^{35}} \sum_{x \in G_0^P} \sum_{y \in G_0^F} \prod_{j=0}^{21} \prod_{i \in F_j} w(x_i - y_j)
+  = t(H, W_q) < 1,
+\]
+yielding~(iii) upon multiplying by $|G_0|^{35}$.
+\end{proof}
+
+% ==============================================================================
+\section{Random Rounding with Opposite-Difference Collision Suppression}
+\label{sec:rounding}
+% ==============================================================================
+
+To pass from the nonnegative real-valued symmetric difference kernel $w : G_0 \to \R_{\ge 0}$ of Proposition~\ref{prop:kernel} to a $\{0, 1\}$-valued indicator $\ind_S$ on a finite abelian group $G$ with $0 \notin S$ and $-S = S$, we round randomly on an enlarged product group $G = G_0 \times V$ with $V = \F_2^m$. The auxiliary coordinate $V$ decorrelates distinct edges of $H$ even when they share a vertex or land on opposite differences in $G_0$.
+
+For any finite abelian group $V$ and any $y \in \mathrm{Draw}(V)$, define the ordered pair-collision count
+\[
+  \coll(y) := \sum_{\substack{k, l \in E \\ k \neq l}} \ind_{\Delta(y, k) = \Delta(y, l)}.
+\]
+
+\begin{lemma}[Pairwise edge-difference collision bound]
+\label{lem:collisions}
+For every finite abelian group $V$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $\coll(y) \ge 0$ for all $y \in \mathrm{Draw}(V)$, and $\coll(y) \ge 1$ whenever $k \mapsto \Delta(y, k)$ is not injective on $E$.
+  \item For every pair of distinct corners $k \neq l$ in $E$,
+  \[
+    \Prob_{y \sim \Unif(\mathrm{Draw}(V))}\bigl[\Delta(y, k) = \Delta(y, l)\bigr] = \frac{1}{|V|}.
+  \]
+  \item Consequently,
+  \[
+    \E_{y \sim \Unif(\mathrm{Draw}(V))}\bigl[\coll(y)\bigr] \le \frac{66^2}{|V|}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate from the definition: if $k \mapsto \Delta(y, k)$ fails to be injective, some pair $k \neq l$ satisfies $\Delta(y, k) = \Delta(y, l)$, contributing at least~$1$ to $\coll(y)$.
+
+For part~(2), fix $k \neq l$ in $E$. We claim that for every $t \in V$ there exists $s \in \mathrm{Draw}(V)$ such that $\Delta(s, k) - \Delta(s, l) = t$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $v(k) \neq v(l)$, define $s = (s^{(P)}, 0)$ by $s^{(P)}_{v(k)} = t$ and $s^{(P)}_i = 0$ for $i \neq v(k)$; then $\Delta(s, k) = t$ and $\Delta(s, l) = 0$.
+  \item If $v(k) = v(l)$, then $f(k) \neq f(l)$ (since $k \neq l$ and $a \mapsto v(j, a)$ is injective on each face $j$); define $s = (0, s^{(F)})$ by $s^{(F)}_{f(k)} = -t$ and $s^{(F)}_j = 0$ for $j \neq f(k)$, giving $\Delta(s, k) = -(-t) = t$ and $\Delta(s, l) = 0$.
+\end{itemize}
+Because $\Delta(y + s, k) - \Delta(y + s, l) = \Delta(y, k) - \Delta(y, l) + t$ and translation $y \mapsto y + s$ preserves $\Unif(\mathrm{Draw}(V))$, the probability $\Prob[\Delta(y, k) - \Delta(y, l) = t]$ is independent of $t \in V$. Since these $|V|$ probabilities sum to~$1$, each equals $1/|V|$; taking $t = 0$ proves~(2).
+
+Summing~(2) over all $k \neq l$ in $E$ gives $\E[\coll(y)] = 66 \cdot 65 / |V| \le 66^2 / |V|$, proving~(3).
+\end{proof}
+
+For any finite abelian group $G$ and any function $h : G \to \R$, write $\bar{h} := |G|^{-1} \sum_{z \in G} h(z)$ for its uniform mean and
+\[
+  t(H, h) := \frac{1}{|G|^{35}} \sum_{x \in \mathrm{Draw}(G)} \prod_{k \in E} h(\Delta(x, k))
+  = \frac{1}{|G|^{35}} \sum_{x \in G^P} \sum_{y \in G^F} \prod_{j=0}^{21} \prod_{i \in F_j} h(x_i - y_j).
+\]
+
+\begin{proposition}[Probabilistic rounding to a symmetric zero-free subset]
+\label{prop:rounding}
+Let $G_0$ be a finite abelian group and let $f : G_0 \to [0, 1]$ satisfy $f(-g) = f(g)$ for all $g \in G_0$ and $t(H, f) < \bar{f}^{66}$. Then there exist a finite abelian group $G$ and a subset $S \subseteq G$ such that $0 \notin S$, $-S = S$, and
+\[
+  t(H, \ind_S) < \left(\frac{|S|}{|G|}\right)^{66}.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\mu := \bar{f}$ and $\tau := t(H, f) < \mu^{66}$. As $m \to \infty$ with $N := 2^m$, we have $\tau + 66^2 / N \to \tau$ and $((1 - 1/N)\mu)^{66} \to \mu^{66}$, so we may fix $m \in \N$ such that
+\begin{equation}
+\label{eq:choose-N}
+  \tau + \frac{66^2}{N} < \left(\left(1 - \frac{1}{N}\right)\mu\right)^{66}.
+\end{equation}
+Set $V := \F_2^m$ (so $|V| = N$ and $-t = t$ for all $t \in V$) and $G := G_0 \times V$.
+
+Fix one representative $\mathrm{rep}(g) \in \{g, -g\}$ for each negation orbit $\{g, -g\} \subseteq G_0$ (with $\mathrm{rep}(g) = g$ forced whenever $-g = g$), so that $\mathrm{rep}(-g) = \mathrm{rep}(g)$ and $f(\mathrm{rep}(g)) = f(g)$ (by symmetry of $f$). Define the pair key $\kappa(g, t) := (\mathrm{rep}(g), t) \in G$. Let $b = (b_z)_{z \in G}$ be a family of independent Bernoulli random variables with $\Prob[b_{(g, t)} = 1] = f(g)$, so that
+\[
+  \E\bigl[b_{\kappa(g, t)}\bigr] = f(\mathrm{rep}(g)) = f(g) \qquad \text{for all } (g, t) \in G.
+\]
+Define the random indicator $X_b : G \to \{0, 1\}$ by
+\[
+  X_b(g, t) := \begin{cases}
+    0 & \text{if } t = 0,\\
+    b_{\kappa(g, t)} & \text{if } t \neq 0.
+  \end{cases}
+\]
+For every realization $b$, we have $X_b(0, 0) = 0$ and, because $-t = t$ in $V$ and $\mathrm{rep}(-g) = \mathrm{rep}(g)$,
+\[
+  X_b(-(g, t)) = X_b(-g, t) = X_b(g, t) \qquad \text{for all } (g, t) \in G.
+\]
+
+\emph{Expected mean.} For each $(g, t) \in G$, $\E[X_b(g, t)] = f(g) \cdot \ind_{t \neq 0}$. Averaging uniformly over $(g, t) \in G_0 \times V$ gives
+\begin{equation}
+\label{eq:exp-mean}
+  \E\bigl[\bar{X}_b\bigr]
+  = \frac{1}{|G_0|} \sum_{g \in G_0} f(g) \cdot \frac{1}{N} \sum_{t \in V} \ind_{t \neq 0}
+  = \left(1 - \frac{1}{N}\right) \mu.
+\end{equation}
+
+\emph{Expected pattern density.} Under the canonical bijection $\mathrm{Draw}(G_0 \times V) \cong \mathrm{Draw}(G_0) \times \mathrm{Draw}(V)$, fix any $x \in \mathrm{Draw}(G_0)$ and $y \in \mathrm{Draw}(V)$. We claim
+\begin{equation}
+\label{eq:exp-prod}
+  \E_b\left[\prod_{k \in E} X_b\bigl(\Delta(x, k), \Delta(y, k)\bigr)\right]
+  \le \prod_{k \in E} f(\Delta(x, k)) + \coll(y).
+\end{equation}
+Indeed:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $k \mapsto \Delta(y, k)$ is injective on $E$, then the $66$ keys $\kappa(\Delta(x, k), \Delta(y, k)) = (\mathrm{rep}(\Delta(x, k)), \Delta(y, k))$ are pairwise distinct (their $V$-coordinates are already pairwise distinct). Since $0 \le X_b(g, t) \le b_{\kappa(g, t)}$ pointwise, independence of the coins $\{b_z\}$ gives
+  \begin{align*}
+    \E_b\left[\prod_{k \in E} X_b\bigl(\Delta(x, k), \Delta(y, k)\bigr)\right]
+    &\le \E_b\left[\prod_{k \in E} b_{\kappa(\Delta(x, k), \Delta(y, k))}\right] \\
+    &= \prod_{k \in E} f(\Delta(x, k))
+     \le \prod_{k \in E} f(\Delta(x, k)) + \coll(y).
+  \end{align*}
+  \item If $k \mapsto \Delta(y, k)$ is not injective on $E$, then $\prod_{k \in E} X_b(\cdot) \le 1 \le \coll(y)$ by Lemma~\ref{lem:collisions}(1), while $\prod_{k \in E} f(\Delta(x, k)) \ge 0$, so~\eqref{eq:exp-prod} again holds.
+\end{itemize}
+Averaging~\eqref{eq:exp-prod} uniformly over $(x, y) \in \mathrm{Draw}(G_0) \times \mathrm{Draw}(V)$ and applying Lemma~\ref{lem:collisions}(3) yields
+\[
+  \E_b\bigl[t(H, X_b)\bigr] \le \tau + \frac{66^2}{N}.
+\]
+
+\emph{Probabilistic selection via Jensen's inequality.} Combining this bound with~\eqref{eq:choose-N}, \eqref{eq:exp-mean}, and convexity of $u \mapsto u^{66}$ on $[0, \infty)$ gives
+\[
+  \E_b\bigl[t(H, X_b)\bigr]
+  \le \tau + \frac{66^2}{N}
+  < \left(\left(1 - \frac{1}{N}\right)\mu\right)^{66}
+  = \bigl(\E_b[\bar{X}_b]\bigr)^{66}
+  \le \E_b\bigl[\bar{X}_b^{66}\bigr].
+\]
+Hence there exists at least one deterministic realization $b$ such that $t(H, X_b) < \bar{X}_b^{66}$. Setting $S := \{z \in G : X_b(z) = 1\}$ gives $X_b = \ind_S$, $0 \notin S$ (since $X_b(0, 0) = 0$), $-S = S$ (since $X_b(-z) = X_b(z)$), and $\bar{X}_b = |S| / |G|$, whence $t(H, \ind_S) < (|S| / |G|)^{66}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $(G_0, w)$ be given by Proposition~\ref{prop:kernel}. Set $M_w := 1 + \sum_{g \in G_0} w(g) = 1 + |G_0| > 0$ and define $f(g) := M_w^{-1} w(g)$ for $g \in G_0$. Then $0 \le f(g) \le 1$ (since $w(g) \le \sum_{x \in G_0} w(x) < M_w$), $f(-g) = f(g)$, $\bar{f} = M_w^{-1} \bar{w} = M_w^{-1}$, and
+\[
+  t(H, f) = M_w^{-66} t(H, w) < M_w^{-66} = \bar{f}^{66}
+\]
+by Proposition~\ref{prop:kernel}(iii). Applying Proposition~\ref{prop:rounding} produces a finite abelian group $G$ and a subset $S \subseteq G \setminus \{0\}$ with $-S = S$ satisfying $t(H, \ind_S) < (|S|/|G|)^{66}$. Multiplying both sides by $|G|^{35}$ establishes part~(2).
+
+For part~(1), define the Cayley graph $C = \Cay(G, S)$ on vertex set $G$ by $x \sim_C y \iff x - y \in S$. Because $0 \notin S$ and $-S = S$, the relation $\sim_C$ is irreflexive and symmetric, so $C$ is a finite simple graph. Every vertex $x \in G$ has degree $|S|$ in $C$ (via the bijection $y \mapsto x - y$ from $N_C(x)$ to $S$), so the handshaking lemma $2|E(C)| = \sum_{x \in G} \deg_C(x) = |G|\cdot |S|$ gives
+\[
+  t(K_2, C) = \frac{2|E(C)|}{|G|^2} = \frac{|S|}{|G|}.
+\]
+Finally, since $H$ is bipartite with parts $P$ and $F$, a map $\varphi = (x, y) : P \sqcup F \to G$ is a graph homomorphism $H \to C$ if and only if $x_i - y_j \in S$ for every $j \in F$ and every $i \in F_j$ (symmetry of $S$ makes $y_j - x_i \in S$ equivalent to $x_i - y_j \in S$). Thus $\hom(H, C) = |G|^{35} t(H, \ind_S)$, so $t(H, C) = t(H, \ind_S) < (|S|/|G|)^{66} = t(K_2, C)^{|E(H)|}$.
+\end{proof}
+
+% ==============================================================================
+\section{Formalization Audit, Provenance, and Open Questions}
+\label{sec:formalization}
+% ==============================================================================
+
+The entire proof of Theorem~\ref{thm:main} is formally verified in Lean~4 inside the self-contained package \sha{TruthMines.Results.AbelianSidorenko}~\cite{TruthMinesAbelianSidorenko} (zero imports from outside Mathlib and the package itself), pinned at:
+\begin{itemize}[leftmargin=1.8em]
+  \item Repository commit: \sha{75af08c034e2e006793aa3a761442ba5d6efc58f}
+  \item Package tree SHA (\sha{TruthMines/Results/AbelianSidorenko}): \sha{513789f2a1fd4aff4a7c1dda6c3be67c0d91ed02}
+  \item Toolchain: Lean~\code{v4.35.0}, Mathlib~\sha{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\end{itemize}
+
+\paragraph{Provenance and Apache~2.0 attribution.}
+The pattern definitions in \code{Statement.lean} (\code{faces}, \code{H}, \code{homCount}, \code{homDensity}, \code{edgeDensity}) and the $29$-module directory \code{RankLayer/} ($21{,}262$ lines) are adapted under the Apache~2.0 license from OpenAI's Lean family~161 (\code{openai/math}, commit \sha{d8a83e95f2784780115951f4e26343f0de305676})~\cite{OpenAI2026Sidorenko}. The port adapts module imports to the repository layout and Mathlib version, supplies an explicit finite instance for \code{TailBox}, and omits OpenAI's vertex-typed host argument and unused auxiliary lemmas. The threshold $r_0$ in Section~\ref{sec:rank-layer} corresponds to \code{singularTailThreshold := Classical.choose globalTail_dichotomy} in \code{RankLayer/Tail.lean} (proved to satisfy $1642 \le r_0$ without an explicit upper bound). The main outputs consumed from \code{RankLayer/} are \code{cornerLaw_zero} and \code{identity_activeCoefficient} (Fact~\ref{fact:id-coeff}), together with \code{typedMatrixKernel_tendsto}, \code{typedMatrixKernel_mean}, \code{typedMatrixKernel_nonneg}, and \code{activationMatrixKernel_symm} (Fact~\ref{fact:matrix-limit}, combined with the difference-kernel lemma and single-sum mean reduction in \code{Main.lean}). The remaining eight proof modules ($1{,}163$ lines) and the two headline claim definitions in \code{Statement.lean} ($76$ lines) implement and verify the abelian-Cayley argument atop that interface.
+
+\begin{table}[t]
+\centering
+\caption{Module inventory of \sha{TruthMines.Results.AbelianSidorenko} ($38$ files, $22{,}501$ lines total).}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+Module & Lines & Role in the formalization \\
+\midrule
+\code{Statement.lean} & 76 & Definitions of \code{faces}, \code{H}, \code{homDensity}, \code{edgeDensity}, and the two headline \code{Claim.*} statements \\
+\code{Rigidity.lean} & 74 & Kernel-checked (\code{decide +kernel}) $5$-round color refinement on $\Gamma$ and \code{pair_rigid} \\
+\code{Labels.lean} & 150 & Binary basis draw \code{basisDraw}, four-cycle recovery, and \code{rigid_tags} \\
+\code{Pinning.lean} & 243 & Subset inversion (\code{distinguish}), quadratic tilt (\code{one_test}), product max (\code{unique_maximum}), amplification (\code{pin}) \\
+\code{Selection.lean} & 145 & Inactive-padded law mixture (\code{mix}, \code{select_law}) and \code{negative_selection} \\
+\code{Main.lean} & 124 & Even-rank symmetric-matrix limit yielding \code{exists_abelian_counterexample} (mean-$1$ symmetric kernel) \\
+\code{Collisions.lean} & 93 & Translation-invariance pair probability (\code{pair_mean}) and \code{mean_collision_le} \\
+\code{Sampling.lean} & 208 & Opposite-pair Bernoulli sampling, Jensen's inequality, and \code{rounding} \\
+\code{Solution.lean} & 126 & Public proofs of \code{exists_abelian_cayley_counterexample} and \code{exists_simple_graph} \\
+\code{RankLayer/*.lean} ($29$ files) & 21{,}262 & Adapted OpenAI rank-layer formalization (Apache~2.0) establishing Facts~\ref{fact:id-coeff} and~\ref{fact:matrix-limit} \\
+\midrule
+\textbf{Total ($38$ files)} & \textbf{22{,}501} & Zero external \code{TruthMines} imports \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Correspondence between results in this paper and Lean~4 declarations. Namespace prefixes are abbreviated as \code{TM} (\sha{TruthMines.Results.AbelianSidorenko}), \code{AS} (\code{AbelianSidorenko}), and \code{OAI} (\sha{OAI.SidorenkoCounterexample}).}
+\label{tab:mapping}
+\small
+\begin{tabular}{@{}p{3.5cm} >{\raggedright\arraybackslash}p{10.5cm}@{}}
+\toprule
+Paper statement & Verified Lean~4 declaration(s) \\
+\midrule
+Theorem~\ref{thm:main}(1) & \code{TM.exists_simple_graph} (\code{Claim.exists_simple_graph}; private \code{pattern_size} in \code{Solution.lean} proves \code{Nat.card H.edgeSet = 66}) \\
+Theorem~\ref{thm:main}(2) & \code{TM.exists_abelian_cayley_counterexample} (\code{Claim.exists_abelian_cayley_counterexample}) \\
+Fact~\ref{fact:id-coeff} & \code{OAI.cornerLaw_zero}, \code{OAI.identity_activeCoefficient} \\
+Fact~\ref{fact:matrix-limit} & \code{OAI.typedMatrixKernel_tendsto}, \code{OAI.typedMatrixKernel_mean}, \code{OAI.typedMatrixKernel_nonneg}, \code{OAI.activationMatrixKernel_symm}; private \code{AS.difference} (\code{Main.lean}) \\
+Lemma~\ref{lem:pair-rigid} & \code{AS.pair_rigid} \\
+Proposition~\ref{prop:rigid-tags} & \code{AS.distinct_tags}, \code{AS.rigid_tags} \\
+Lemma~\ref{lem:distinguish} & \code{AS.distinguish} \\
+Lemma~\ref{lem:one-test} & \code{AS.one_test} \\
+Theorem~\ref{thm:pin} & \code{AS.Tests}, \code{AS.unique_maximum}, \code{AS.amplify}, \code{AS.pin} \\
+Lemma~\ref{lem:select-law} & \code{AS.mixed_coeff}, \code{AS.select_law} \\
+Proposition~\ref{prop:kernel} & \code{AS.negative_selection}, \code{AS.exists_abelian_counterexample} (including single-sum mean reduction in \code{Main.lean}) \\
+Lemma~\ref{lem:collisions} & \code{AS.collision_nonneg}, \code{AS.collision_one}, private \code{AS.pair_mean}, \code{AS.mean_collision_le} \\
+Proposition~\ref{prop:rounding} & \code{AS.rounding} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Build, axiom, and trust-boundary audit.}
+Building the entry module \code{Solution.lean} at the pinned commit completes cleanly with zero errors and zero warnings ($3{,}492$ Lake build jobs). Running \texttt{\#check} and \texttt{\#print axioms} on both public theorems confirms exact type agreement with \code{Statement.lean}. Specifically, \code{Claim.exists_abelian_cayley_counterexample} matches Theorem~\ref{thm:main}(2) verbatim (with a \code{DecidableEq} instance on the finite group), while \code{Claim.exists_simple_graph} matches Theorem~\ref{thm:main}(1) with an existentially quantified graph \code{C} of type \code{SimpleGraph G} satisfying \code{C.Adj x y} $\iff$ $x - y \in S$ and exponent \code{Nat.card H.edgeSet} (proved equal to~$66$ by private lemma \code{pattern_size} in \code{Solution.lean}). Both theorems depend exclusively on Lean's three standard axioms:
+\begin{verbatim}
+'TruthMines.Results.AbelianSidorenko.exists_abelian_cayley_counterexample'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.Results.AbelianSidorenko.exists_simple_graph'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+A token scan across all $38$ Lean files ($22{,}501$ lines) finds zero proof-code occurrences of \code{sorry}, \code{admit}, custom \code{axiom}, \code{native_decide}, \code{implemented_by}, \code{@[extern]}, or \code{unsafe} (the three raw text occurrences of the English words ``admit'' and ``axiom'' appear solely inside docstring comments in \code{RankLayer/Orbits.lean} and \code{RankLayer/Reduction.lean}). All finite combinatorial checks in \code{Rigidity.lean}, \code{Labels.lean}, and \code{Solution.lean} use kernel-verified proofs via \code{decide} and \code{decide +kernel}.
+
+\paragraph{Open questions.}
+Our theorem settles the existence of abelian Cayley counterexamples to Sidorenko's inequality, while leaving several natural questions open:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item \emph{Green's Problem~12~\cite{GreenOpenProblems}.} Does the $10$-vertex M\"obius ladder $K_{5,5} \setminus C_{10}$ satisfy Sidorenko's inequality on all finite abelian groups (for arbitrary subsets $A \subseteq G$, without imposing $A = -A$ or $0 \notin A$)?
+  \item \emph{Minimal abelian counterexamples.} What are the smallest vertex and edge counts of a bipartite graph failing Sidorenko's inequality on an abelian Cayley graph, and can an explicit finite abelian group (rather than an existential prime limit and high tensor power) be constructed?
+  \item \emph{Structural boundary.} Given Zhao's positive theorem for all even subdivisions on abelian Cayley hosts~\cite{Zhao2025} and our negative result for a minimum-degree-$3$ incidence graph, which structural properties separate bipartite graphs that are abelian-Cayley Sidorenko from those that are not?
+\end{enumerate}
+
+\begingroup
+\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+
+\end{document}

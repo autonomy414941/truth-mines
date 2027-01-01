@@ -2,13 +2,15 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Order.LiminfLimsup
+public import TruthMines.Core.Combinatorics.Hypercube.Basic
 public import TruthMines.Results.HypercubeC6Turan.Statement.Defs
 
 /-!
 # Core Definitions for Hypercube `C₁₀`-Free Subgraphs and Edge Turán Density
 
-Reuses `QVert`, `hypercubeGraph`, `IsC6Free`, and `edgeDensity` from
-`TruthMines.Results.HypercubeC6Turan.Statement.Defs`, and defines `HasC10`, `IsC10Free`,
+Reuses `QVert`, `hypercubeGraph`, and `edgeDensity` directly from
+`TruthMines.Core.Combinatorics.Hypercube.Basic`, and imports the original C₆ predicate
+for the downstream headline comparisons. It defines `HasC10`, `IsC10Free`,
 `extremalEdgeDensity`, and `hypercubeTuranDensity`.
 -/
 
@@ -18,7 +20,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
-open TruthMines.Results.HypercubeC6Turan
+open TruthMines.Core.Combinatorics.Hypercube
 
 /-- A graph `G` on `Qₙ` contains a 10-cycle `C₁₀`. -/
 def HasC10 {n : ℕ} (G : SimpleGraph (QVert n)) : Prop :=

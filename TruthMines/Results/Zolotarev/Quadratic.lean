@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Windows
+import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Derivatives of a quadratic argument
@@ -19,7 +20,7 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 open Finset
 open scoped ContDiff
 

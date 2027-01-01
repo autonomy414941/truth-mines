@@ -46,7 +46,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ChowdhuryBinaryFormDuality
 
-open Matrix TruthMines.ArcMatrix TruthMines.Results.ChowdhuryArcMatrixRankSeparation
+open Matrix TruthMines.Core.LinearAlgebra.ArcMatrix TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
 /-! ### Frobenius-socle slack and GRS dual degree invariants -/
 

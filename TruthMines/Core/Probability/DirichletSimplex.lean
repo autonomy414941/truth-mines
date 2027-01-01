@@ -27,8 +27,8 @@ private theorem betaWeight_lintegral (a b : ℝ) (ha : 0<a) (hb : 0<b) :
   have hn : ∀ᵐ t ∂(volume : Measure ℝ).restrict (Set.Ioo 0 1),0≤t^(a-1)*(1-t)^(b-1) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
     exact mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _)
-  rw [← ofReal_integral_eq_lintegral_ofReal (TruthMines.Core.BetaIntegral.integrableOn_beta_Ioo ha hb) hn,
-    TruthMines.Core.BetaIntegral.real_betaIntegral_eq ha hb,ProbabilityTheory.beta]
+  rw [← ofReal_integral_eq_lintegral_ofReal (TruthMines.Core.Analysis.BetaIntegral.integrableOn_beta_Ioo ha hb) hn,
+    TruthMines.Core.Analysis.BetaIntegral.real_betaIntegral_eq ha hb,ProbabilityTheory.beta]
 
 /-- The beta mass in an interval of arbitrary positive length. -/
 theorem betaWeight_scaled_lintegral (a b R : ℝ) (ha : 0<a) (hb : 0<b) (hR : 0<R) :

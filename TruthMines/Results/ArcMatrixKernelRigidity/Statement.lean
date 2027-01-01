@@ -3,13 +3,14 @@ module
 public import Mathlib.Algebra.Field.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import TruthMines.Core.LinearAlgebra.ArcMatrix
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 
 /-!
 # Statements for Arc Matrix Kernel Rigidity, H4*(5), and Projected-NRC Obstructions
 
-Defines the shared general arc, normal rational curve, Chowdhury left-kernel, Fan matching
-kernel, and degree-`e` form-relation vocabulary, together with the four headline claims:
+Uses the shared Core projective arc and normal rational curve vocabulary, and defines the
+Chowdhury left-kernel, Fan matching kernel, and degree-`e` form-relation vocabulary,
+together with the four headline claims:
 
 * `Claim.eightArcChowdhuryKernelRigidity`
 * `Claim.projectedNrcDefectStratificationThree_refuted`
@@ -19,50 +20,13 @@ kernel, and degree-`e` form-relation vocabulary, together with the four headline
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 set_option autoImplicit false
 
 namespace TruthMines.ArcMatrixKernelRigidity
 
 open Finset Matrix
-
-section GeneralArcs
-
-variable {K : Type*} [Field K]
-
-/-- An `m`-arc in `PG(k - 1, K)`: any `k` distinct vectors are linearly independent. -/
-def IsArc {m k : ℕ} (v : Fin m → Fin k → K) : Prop :=
-  ∀ idx : Fin k → Fin m, Function.Injective idx → (Matrix.of fun r => v (idx r)).det ≠ 0
-
-/-- Explicit coordinate-elimination linear map `K^{k+1} → K^k` with kernel `K • u₀`
-(provided `u₀ c₀ ≠ 0`). -/
-def elimCoord {k : ℕ} (u₀ : Fin (k + 1) → K) (c₀ : Fin (k + 1)) (u : Fin (k + 1) → K) :
-    Fin k → K :=
-  fun j => u (c₀.succAbove j) - (u c₀ * (u₀ c₀)⁻¹) * u₀ (c₀.succAbove j)
-
-/-- Projection of an `(m + 1)`-point configuration in `PG(k, K)` from point `x₀`, using a chosen
-nonzero coordinate of `v x₀`. -/
-noncomputable def projectFrom {m k : ℕ} (v : Fin (m + 1) → Fin (k + 1) → K) (x₀ : Fin (m + 1)) :
-    Fin m → Fin k → K := by
-  classical
-  exact if h : ∃ c : Fin (k + 1), v x₀ c ≠ 0 then
-    fun i => elimCoord (v x₀) (Classical.choose h) (v (x₀.succAbove i))
-  else 0
-
-/-- Homogeneous moment vector `j ↦ u^j * w^(k - 1 - j)` on the degree-`(k - 1)` rational normal
-curve in `PG(k - 1, K)`. -/
-def homMomentVec (k : ℕ) (u w : K) : Fin k → K :=
-  fun j => u ^ (j : ℕ) * w ^ (k - 1 - (j : ℕ))
-
-/-- A point configuration `v : Fin m → Fin k → K` lies on a normal rational curve (NRC) in
-`PG(k - 1, K)` if it is projectively equivalent to `m` distinct points of the degree-`(k - 1)`
-homogeneous moment curve. -/
-def LiesOnNRC {m k : ℕ} (v : Fin m → Fin k → K) : Prop :=
-  ∃ (P : Matrix (Fin k) (Fin k) K) (s u w : Fin m → K),
-    P.det ≠ 0 ∧ (∀ i, s i ≠ 0) ∧
-    (∀ i j, i ≠ j → u i * w j - u j * w i ≠ 0) ∧
-    ∀ i, s i • P.mulVec (v i) = homMomentVec k (u i) (w i)
-
-end GeneralArcs
 
 section ChowdhuryDefinitions
 
@@ -143,19 +107,19 @@ arc matrix `M_v^{↑1}` on eight-arcs in `PG(4, K)` in characteristic three, tog
 unconditional full row rank on all eight-arcs outside characteristics two and three. -/
 def Claim.eightArcChowdhuryKernelRigidity : Prop :=
   (∀ (K : Type) [Field K] [CharP K 3] (v : Fin 8 → Fin 5 → K),
-    TruthMines.ArcMatrix.IsArc (Matrix.of v) →
+    TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) →
       ((∃ y : Finset (Fin 8) → K,
-          (∃ C : TruthMines.ArcMatrix.Row 8 4, y C.val ≠ 0) ∧
-          (TruthMines.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
-            (fun C : TruthMines.ArcMatrix.Row 8 4 => y C.val) = 0) ↔
+          (∃ C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4, y C.val ≠ 0) ∧
+          (TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
+            (fun C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 => y C.val) = 0) ↔
         LiesOnNRC v)) ∧
   (∀ (K : Type) [Field K], (2 : K) ≠ 0 → (3 : K) ≠ 0 →
     ∀ (v : Fin 8 → Fin 5 → K),
-      TruthMines.ArcMatrix.IsArc (Matrix.of v) →
+      TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) →
       ∀ (y : Finset (Fin 8) → K),
-        (TruthMines.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
-          (fun C : TruthMines.ArcMatrix.Row 8 4 => y C.val) = 0 →
-        ∀ C : TruthMines.ArcMatrix.Row 8 4, y C.val = 0)
+        (TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of v) 1)ᵀ.mulVec
+          (fun C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4 => y C.val) = 0 →
+        ∀ C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row 8 4, y C.val = 0)
 
 /-- Refutation of proposed three-defect normal-rational-curve stratification for rank-deficient
 `M_v^{↑1}` on twelve-arcs in `PG(6, F)`: it is false that every twelve-arc with nontrivial

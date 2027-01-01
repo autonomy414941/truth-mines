@@ -278,7 +278,7 @@ theorem satisfiesBGConjecture23_of_isConnected_resolventSet {H : Type*} [NormedA
         Real.norm_of_nonneg hR_pos.le] at hle
       linarith
     have hres_bound : (R - ‖A‖) * ‖resolvent A (R : ℂ)‖ ≤ 1 := by
-      have hmul := TruthMines.Core.mul_resolvent_eq_one (spectrum.notMem_iff.1 hz_mem)
+      have hmul := TruthMines.Core.OperatorTheory.mul_resolvent_eq_one (spectrum.notMem_iff.1 hz_mem)
       have hsplit : (R : ℂ) • resolvent A (R : ℂ) = 1 + A * resolvent A (R : ℂ) := by
         have h1 : (R : ℂ) • resolvent A (R : ℂ) - A * resolvent A (R : ℂ) = 1 := by
           simpa [sub_mul, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul] using hmul
@@ -435,7 +435,7 @@ private theorem isConnected_resolventSet_smul {H : Type*} [NormedAddCommGroup H]
     have hcompl : ∀ (B : H →L[ℂ] H) (w : ℂ), w ∈ (spectrum ℂ B)ᶜ ↔ w ∈ resolventSet ℂ B :=
       fun _ _ => not_not
     ext z
-    simp only [Set.mem_image, hcompl, TruthMines.Core.mem_resolventSet_smul_iff hη]
+    simp only [Set.mem_image, hcompl, TruthMines.Core.OperatorTheory.mem_resolventSet_smul_iff hη]
     constructor
     · intro h; exact ⟨η⁻¹ * z, h, mul_inv_cancel_left₀ hη z⟩
     · rintro ⟨w, hw, rfl⟩; simpa [inv_mul_cancel_left₀ hη] using hw
@@ -921,7 +921,7 @@ private noncomputable def diagUnitary (ω : ℂ) (hω : ‖ω‖ = 1) : Ell2Nat 
       nlinarith [norm_nonneg (mulDiag ω hω f), norm_nonneg f] }
 
 private theorem conjIsometry_diagUnitary_shiftOp (ω : ℂ) (hω : ‖ω‖ = 1) :
-    TruthMines.Core.conjIsometry (diagUnitary ω hω) shiftOp = ω • shiftOp := by
+    TruthMines.Core.OperatorTheory.conjIsometry (diagUnitary ω hω) shiftOp = ω • shiftOp := by
   have hω_ne : ω ≠ 0 := fun h => by rw [h, norm_zero] at hω; norm_num at hω
   ext f n
   cases n with
@@ -936,7 +936,7 @@ private theorem conjIsometry_diagUnitary_shiftOp (ω : ℂ) (hω : ‖ω‖ = 1)
       one_mul]
 
 private theorem conjIsometry_diagUnitary_backShiftOp (ω : ℂ) (hω : ‖ω‖ = 1) :
-    TruthMines.Core.conjIsometry (diagUnitary ω hω) backShiftOp = ω⁻¹ • backShiftOp := by
+    TruthMines.Core.OperatorTheory.conjIsometry (diagUnitary ω hω) backShiftOp = ω⁻¹ • backShiftOp := by
   have hω_ne : ω ≠ 0 := fun h => by rw [h, norm_zero] at hω; norm_num at hω
   ext f n
   change ω ^ n * (backShiftOp ((diagUnitary ω hω).symm f)) n = ω⁻¹ * (backShiftOp f n)
@@ -975,7 +975,7 @@ private theorem resolventSet_tridiag_gt {α γ : ℂ} (hγ : γ ≠ 0) (hgt : �
       have hz : (0 : ℂ) • shiftOp = 0 := by ext x; simp
       rw [hz, sub_zero]
       exact isUnit_one
-    · rw [TruthMines.Core.isUnit_one_sub_smul_iff h0]
+    · rw [TruthMines.Core.OperatorTheory.isUnit_one_sub_smul_iff h0]
       refine not_not.1 ?_
       change r₂⁻¹ ∉ spectrum ℂ shiftOp
       rw [spectrum_shiftOp, Metric.mem_closedBall, dist_zero_right, norm_inv]
@@ -1034,7 +1034,7 @@ private theorem resolventSet_tridiag_gt {α γ : ℂ} (hγ : γ ≠ 0) (hgt : �
         have h0' : (T - algebraMap ℂ _ (α * (r₁ + r₂))) v = 0 := by rwa [hEq]
         simpa [Algebra.algebraMap_eq_smul_one] using h0'
       exact sub_eq_zero.1 hsub
-    exact TruthMines.Core.mem_spectrum_of_eigenvector T hv_ne hTv
+    exact TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector T hv_ne hTv
   ext lam
   simp only [Set.mem_image, Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le]
   constructor
@@ -1213,7 +1213,7 @@ private theorem isConnected_resolventSet_tridiag_zero (α γ : ℂ) :
           nlinarith [norm_nonneg ω]
         have hω_ne : ω ≠ 0 := fun h => by rw [h, norm_zero] at hω_norm; norm_num at hω_norm
         have hconj :
-            TruthMines.Core.conjIsometry (diagUnitary ω hω_norm) (α • backShiftOp + γ • shiftOp) =
+            TruthMines.Core.OperatorTheory.conjIsometry (diagUnitary ω hω_norm) (α • backShiftOp + γ • shiftOp) =
               (γ * ω) • (backShiftOp + shiftOp) := by
           rw [map_add, map_smul, map_smul, conjIsometry_diagUnitary_backShiftOp,
             conjIsometry_diagUnitary_shiftOp, smul_smul, smul_smul]
@@ -1225,7 +1225,7 @@ private theorem isConnected_resolventSet_tridiag_zero (α γ : ℂ) :
             (spectrum ℂ ((γ * ω) • (backShiftOp + shiftOp)))ᶜ := by
           ext z
           simp only [Set.mem_compl_iff, spectrum.notMem_iff]
-          have hset := TruthMines.Core.resolventSet_conjIsometry (diagUnitary ω hω_norm)
+          have hset := TruthMines.Core.OperatorTheory.resolventSet_conjIsometry (diagUnitary ω hω_norm)
             (α • backShiftOp + γ • shiftOp)
           rw [hconj] at hset
           exact Set.ext_iff.1 hset.symm z

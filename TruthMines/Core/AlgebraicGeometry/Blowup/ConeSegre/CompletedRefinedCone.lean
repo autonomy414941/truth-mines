@@ -3,8 +3,8 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedConeChange
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularSegrePolarization
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedConeEmbedding
-public import TruthMines.Core.Geometry.EtaleMotives.ChowChernSheafIsomorphism
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.RefinedConeEmbedding
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ChowChernSheafIsomorphism
 
 /-! # The projective completion of the refined cone embedding
 
@@ -14,7 +14,7 @@ identifying this cone with the pullback of the ambient normal cone. -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open NormalDeformation Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
