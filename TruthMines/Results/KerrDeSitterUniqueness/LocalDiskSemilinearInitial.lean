@@ -150,7 +150,9 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     have H := (hFL (J x) (J y) (hKJ x hx) (hKJ y hy)).trans
       (mul_le_mul_of_nonneg_left (hJholder x y hx hy) L.coe_nonneg)
     rw [dist_eq_norm] at H
-    exact hc.trans (H.trans_eq (by dsimp [Cf,f]; ring))
+    exact hc.trans (H.trans_eq (by
+      change (L:ℝ)*(B*dist x y^(α:ℝ))=(L:ℝ)*B*dist x y^(α:ℝ)
+      ring))
   have hu_i (i:Fin n) : ContDiffOn ℝ 1 (fun x=>u x i) (ball z (2*R)) :=
     (EuclideanSpace.proj (𝕜:=ℝ) i).contDiff.comp_contDiffOn (hu.mono hΩ')
   have hdu_i (i:Fin n) : HolderOnWith (‖EuclideanSpace.proj (𝕜:=ℝ) i‖₊*Cd) α
@@ -164,7 +166,7 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     have H := hd.dist_le (hKr hx) (hKr hy)
     rw [dist_eq_norm] at H
     refine (ContinuousLinearMap.opNorm_comp_le P _).trans ?_
-    exact (mul_le_mul_of_nonneg_left H (norm_nonneg P)).trans_eq (by dsimp [P]; rw [NNReal.coe_mul,coe_nnnorm]; ring)
+    exact (mul_le_mul_of_nonneg_left H (norm_nonneg P)).trans_eq (by dsimp [P]; ring)
   have hw_i (i:Fin n) (φ:Plane→ℝ) (hφ:IsSmoothTestOn (ball z (2*R)) φ) :
       (∫x,u x i*Laplacian.laplacian φ x)=∫x,f x i*φ x := hw i φ (hφ.mono hΩ')
   choose U hU _hLap using fun i:Fin n=>local_weak_poisson_schauder hα hα₁ hR z
