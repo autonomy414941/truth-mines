@@ -140,7 +140,7 @@ theorem nativeCornerD0Normalized_static_edge_slice_L1
       have h1:Tendsto (fun n=>1+bval n^2) atTop (𝓝 (1:ℝ)):=by
         simpa using (tendsto_const_nhds (x:=(1:ℝ))).add hsq
       have hlog: Tendsto (fun n=>Real.log (1+bval n^2)) atTop (𝓝 0):=by
-        simpa using (Real.continuousAt_log (show (1:ℝ)≠0 by norm_num)).tendsto.comp h1
+        simpa [Function.comp_def] using (Real.continuousAt_log (show (1:ℝ)≠0 by norm_num)).tendsto.comp h1
       simpa [corr,bval,logCornerAxisCorrection] using hlog.add (tendsto_const_nhds.mul hsq :
         Tendsto (fun n=>axisSquareEta B*bval n^2) atTop (𝓝 (axisSquareEta B*0)))
     have heq:∀ᶠ n in atTop,W n (s,y)=C n x+
@@ -158,11 +158,12 @@ theorem nativeCornerD0Normalized_static_edge_slice_L1
       exact nativeCornerD0Normalized_edgePotential_interior_eq (S n) (T n) left north upper r0 B (t n) hnD he
     have hlogq:Tendsto (fun n=>Real.log (q n x)) atTop (𝓝 (Real.log (v x))):=
       (Real.continuousAt_log (hpos x hx).ne').tendsto.comp hqv
-    apply Tendsto.congr' (f:=fun n=>C n x+(if upper then P n x else Real.log (q n x)-P n x-corr n))
-      (heq.mono fun n hn=>hn.symm)
-    cases upper
-    · simpa [cornerStaticEdgeSlice,x,z] using hcl.add ((hlogq.sub hpl).sub hcorr)
-    · simpa [cornerStaticEdgeSlice,x,z] using hcl.add hpl
+    have hmain:Tendsto (fun n=>C n x+(if upper then P n x else Real.log (q n x)-P n x-corr n))
+        atTop (𝓝 (cornerStaticEdgeSlice v p σ upper s y)):=by
+      cases upper
+      · simpa [cornerStaticEdgeSlice,x,z] using hcl.add ((hlogq.sub hpl).sub hcorr)
+      · simpa [cornerStaticEdgeSlice,x,z] using hcl.add hpl
+    exact hmain.congr' (heq.mono fun n hn=>hn.symm)
   let g:=fun s=>|cornerStaticEdgeSlice v p σ upper s y-G s|
   have hvc:ContinuousOn v U:=hv.continuousOn.mono hUV
   have hsl:ContinuousOn (fun s=>cornerStaticEdgeSlice v p σ upper s y) (Icc a b):=by
@@ -195,7 +196,7 @@ theorem nativeCornerD0Normalized_static_edge_slice_L1
     filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Icc] with s hs
     exact ((hpoint s).sub (htrace s hs)).abs
   exact centered_fatou_bound (μ:=volume.restrict (Icc a b))
-    (by positivity:0≤((b-a)*y)^(1/3:ℝ)*N^(2/3:ℝ))
+    (mul_nonneg (Real.rpow_nonneg (mul_nonneg (sub_nonneg.mpr hab.le) hy.1.le) _) (Real.rpow_nonneg hN _))
     (fun _ _=>abs_nonneg _) (fun _=>abs_nonneg _) (hgc.aestronglyMeasurable measurableSet_Icc) hin hconv
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
