@@ -97,6 +97,7 @@ theorem original_centered_pair (b:ℝ) (s t:ZMod p) :
   simp_rw [centered_score_shift,zero_add,sub_add_cancel] at h
   simpa only [integral_wilsonMeasure,originalScoreCovariance] using h
 
+omit [NeZero p] in
 theorem original_covariance_neg (b:ℝ) (t:ZMod p) :
     originalScoreCovariance (S:=S) (N:=N) b (-t)=originalScoreCovariance (S:=S) (N:=N) (p:=p) b t := by
   have h:=original_centered_pair (S:=S) (N:=N) b t 0
@@ -120,8 +121,9 @@ theorem original_covariance_le_zero (b:ℝ) (t:ZMod p) :
   have hfg:Integrable (fun U=>f U*g U) μ:=(hf.mul hg).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have h := integral_mono (hfg.const_mul 2) (hff.add hgg)
     (fun U=>by dsimp; nlinarith [sq_nonneg (f U-g U)])
+  change (∫ U,2*(f U*g U) ∂μ)≤(∫ U,f U*f U+g U*g U ∂μ) at h
   rw [integral_const_mul,integral_add hff hgg] at h
-  have he:(∫ U,g U*g U ∂μ)=originalScoreCovariance (S:=S) (N:=N) b 0:=by
+  have he:(∫ U,g U*g U ∂μ)=originalScoreCovariance (S:=S) (N:=N) (p:=p) b 0:=by
     simpa only [g,μ,sub_self] using original_centered_pair (S:=S) (N:=N) b t t
   rw [he] at h
   change 2*originalScoreCovariance (S:=S) (N:=N) b t≤
