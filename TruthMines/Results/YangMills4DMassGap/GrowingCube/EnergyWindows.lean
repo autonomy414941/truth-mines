@@ -39,8 +39,11 @@ private theorem energy_angle_uncertainty {U θ:ℝ→ℝ} {a b:ℝ}
   let f (x:ℝ):=U x-2*rate*θ x+rate^2*x
   have hD (x:ℝ)(hx:x∈Ioo a b) :
       HasDerivAt f (deriv U x-2*rate*deriv θ x+rate^2) x:=by
-    convert (((hUd x hx).hasDerivAt.sub ((hθd x hx).hasDerivAt.const_mul (2*rate))).add
-      ((hasDerivAt_id x).const_mul (rate^2))) using 1 <;> first | (funext y; dsimp [f]; ring) | ring
+    have h := (((hUd x hx).hasDerivAt.sub ((hθd x hx).hasDerivAt.const_mul (2*rate))).add
+      ((hasDerivAt_id x).const_mul (rate^2)))
+    change HasDerivAt (fun y=>U y-(2*rate)*θ y+rate^2*y)
+      (deriv U x-(2*rate)*deriv θ x+rate^2*1) x at h
+    simpa only [f,mul_one] using h
   have hmono:MonotoneOn f (Icc a b):=by
     apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
     · exact (hU.sub (continuousOn_const.mul hθ)).add (continuousOn_const.mul continuous_id.continuousOn)
@@ -129,7 +132,8 @@ theorem actual_energy_window_uncertainty {a b:ℝ} (ha:0<a) (hab:a<b)
   exact h.trans (mul_le_mul (by linarith [hdab.1]) (by linarith [hmono hdab.1])
     (sub_nonneg.mpr (hmono hdb.le)) (by linarith))
 
-omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] [NeZero (2*p)]
+  [∀ i : Fin 4,NeZero ((Fin.cons (2*p) S : Fin 4→ℕ) i)] in
 /-- The finite-volume variance is continuous, being the difference
 between the second moment of the fixed bounded energy and the square
 of its first moment. -/
