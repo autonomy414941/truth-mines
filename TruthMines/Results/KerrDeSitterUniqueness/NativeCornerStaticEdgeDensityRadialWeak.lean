@@ -88,7 +88,7 @@ theorem cornerStatic_edge_density_radial_weak
     change staticEdgeOrbitChart t0 upper (euclideanPlane z)=_
     rw [staticEdgeOrbitChart_coords,euclideanPlane_apply]
     ext i
-    fin_cases i <;> cases upper <;> simp [o,P,cornerNormalCLM,cornerNormalOffset,cornerNormalSign,microscopicEuclideanCLM,microscopicEuclidean,euclideanPlane_apply] <;> ring
+    fin_cases i <;> cases upper <;> simp [o,P,cornerNormalCLM,cornerNormalOffset,cornerNormalSign,microscopicEuclideanCLM,microscopicEuclidean,euclideanPlane_apply]
   have hPN(z:E₂):‖P z‖=‖z‖:=by
     have h:‖P z‖^2=‖z‖^2:=by
       rw [EuclideanSpace.norm_sq_eq,EuclideanSpace.norm_sq_eq]
