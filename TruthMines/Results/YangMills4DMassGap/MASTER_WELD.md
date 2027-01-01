@@ -121,6 +121,87 @@ The existence of the additional-blocking representations is not proved.
   Construction of the required physical parallel layer operator and its
   full slow-mode/H-minus-one estimate remains separate.
 
+## Exact coupled-boundary continuation and growing-box components
+
+- [TwoSeamReplica.lean](TwoSeamReplica.lean) identifies the two actual
+  short-torus replicas with the doubled temporal cylinder by a link
+  reindexing preserving product Haar. The alternative seam is the
+  partial replica exchange at floor(L/2). The bounded measurable
+  endpoint actions have the exact four partition values
+  Zs², Zd, Zd, Zs², and [TwoSeamDifferentiation.lean](TwoSeamDifferentiation.lean)
+  proves the actual integrated mixed covariance minus mixed-action
+  expectation equals twice the signed log defect. For densities with
+  zeros, [TwoSeamRegularization.lean](TwoSeamRegularization.lean) adds
+  epsilon to the four actual endpoint densities themselves and proves
+  convergence of the integrated response; no uniform termwise
+  derivative bound is asserted as epsilon tends to zero.
+- [TerminalWeldBankResponse.lean](TerminalWeldBankResponse.lean) applies
+  the native common compact kernel bank to every subsequence.
+  Every resulting positive L¹ limit has bounded nonnegative
+  representatives a.e. equal to its actual densities.
+  [TerminalWeldResponse.lean](TerminalWeldResponse.lean) proves
+  the signed integrated response is twice the defect, independent of
+  such a representative. The real limsup attains its maximum over
+  all simultaneous limits, and eventual terminal sup below 0.060 is
+  equivalent to the attained maximum response below 0.120. The
+  starting index is existential, not arbitrarily prescribed.
+- [TwoSeamBoundaryEstimate.lean](TwoSeamBoundaryEstimate.lean) proves
+  the boundary-area estimate from actual row-integrated covariance
+  and mixed-error bounds. [TwoSeamInteractionTail.lean](TwoSeamInteractionTail.lean)
+  gives the weighted site-counting bound for the common quasilocal
+  action with explicitly specified nonempty interaction supports and
+  seam-locality. [TwoSeamOvershoot.lean](TwoSeamOvershoot.lean)
+  proves the exact logarithmic sufficient threshold, zero-power
+  case, dyadic rounding and O(b xi(b)) scale from the stated log
+  prefactor/correlation-length premises. None supplies the required
+  interpolating-state covariance decay by itself.
+- [CommonLatticeMatching.lean](CommonLatticeMatching.lean) constructs
+  the actual rooted occurrence bijection for two periodic quotients
+  of one finite translation-invariant Z^4 template family. Incremental
+  connected overlap lifting, the sum of template diameters, projection
+  injectivity and rooted uniqueness give the full site incidence,
+  overlap graph, order and activity matching. Repeated diameter-zero
+  physical singleton labels remain allowed at every order.
+  [CommonLatticeAggregation.lean](CommonLatticeAggregation.lean)
+  proves exact activity summation for colliding nonempty projected
+  supports using the native partition recursion.
+  [CommonLatticeWindingBound.lean](CommonLatticeWindingBound.lean)
+  obtains the native total-diameter tail 32 ell^4 q^(-ell) under
+  the explicit weighted KP and partition representation premises.
+  This does not establish that a terminal Yang–Mills trajectory has
+  the common representation or quantify method-of-images perturbations.
+- [FiniteRGContinuation.lean](FiniteRGContinuation.lean) proves the
+  exact J-step partition-preserving identity and error telescope,
+  including compatible integer blocking side lengths. The literal
+  extensive factors cancel. [ClusterDiameterBudget.lean](ClusterDiameterBudget.lean)
+  gives the source's more general conditional exponential cluster-norm
+  bound 32 ell^4 B exp(-mu ell/2) and accumulated absolute RG errors,
+  with actual convergent cluster expansion and genuine short-rooted
+  matching for the specified diameter. This general diameter
+  hypothesis is not conflated with the stronger concrete template
+  total-order cutoff. The true quotient construction supplies that
+  latter case, not an uncontrolled shape-dependent action.
+- [GrowingCube](GrowingCube/) identifies the genuine growing-spatial
+  cube transfer with the native two-box entry. From alpha≤0.023 it
+  proves a uniform positive spectral gap on the actual vacuum
+  complement. The stronger log 72 + 0.845·2^j estimate uses the
+  separately stated smaller first-step alpha/excited-tail hypotheses;
+  the stronger Theorem A (0.023 to 0.00511 and five-step 0.060 to
+  0.0154) is not derived. Actual finite energy variance hierarchy and
+  numerical window bounds are established; the score-window mean
+  retains its explicit interval-integrability premise. The growing
+  spatial geometry is not the frozen fixed-spatial realization.
+- [HighMomentDerivative.lean](HighMomentDerivative.lean) and the
+  HighMoment modules give true even signed-kernel trace estimates via
+  the actual operator absolute value and full basis/diagonal
+  integrals, noncommuting Jensen, and the explicit normalized K_m
+  chord/Hölder formula. The physical finite log-purity derivative
+  uses the actual Wilson energy insertion and the stated normalized
+  slab mean realization, reflection/self-adjointness, and endpoint
+  interval conditions. The necessary small-interval estimate is not
+  established, and no fixed-m linear small-angle asymptotic is
+  inferred.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
