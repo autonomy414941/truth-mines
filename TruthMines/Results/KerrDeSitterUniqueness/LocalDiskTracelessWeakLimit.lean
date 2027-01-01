@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskCommonGradientWeakLimit
 import all TruthMines.Results.KerrDeSitterUniqueness.LocalDiskWeakSchauderGreen
 import Mathlib.Tactic
+import TruthMines.Core.Analysis.EllipticRegularity.Frequency.ConductivityRellich
 
 /-! # Compact-test passage of the real traceless second derivative
 
@@ -95,25 +96,134 @@ theorem tracelessSecond_green {U:Set Plane}{q φ:Plane→ℝ}
   simp only [tracelessSecond,mul_sub,sub_mul]
   rw [integral_sub (gI 0) (gI 1),integral_sub (qI 0) (qI 1),hi 0,hi 1]
 
-private theorem tracelessSecond_green_open {U:Set Plane}(hU:IsOpen U)
+
+/-- The actual mixed second partial in the fixed Euclidean coordinates. -/
+def mixedSecond (q:Plane→ℝ)(z:Plane):ℝ :=
+  partialDeriv 0 (partialDeriv 1 q) z
+
+private def selectedSecond (mixed:Bool)(q:Plane→ℝ)(z:Plane):ℝ :=
+  if mixed then mixedSecond q z else tracelessSecond q z
+
+private theorem selectedSecond_contDiffAt (mixed:Bool) {q:Plane→ℝ}{z:Plane}
+    (hq:ContDiffAt ℝ ∞ q z):ContDiffAt ℝ ∞ (selectedSecond mixed q) z:=by
+  cases mixed
+  · exact tracelessSecond_contDiffAt hq
+  · have H {f:Plane→ℝ}(hf:ContDiffAt ℝ ∞ f z)(i:Fin 2):
+        ContDiffAt ℝ ∞ (partialDeriv i f) z:=
+      (hf.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
+    exact H (H hq 1) 0
+
+private theorem selectedSecond_germ (mixed:Bool) {q v:Plane→ℝ}{z:Plane}(h:q=ᶠ[𝓝 z]v):
+    selectedSecond mixed q z=selectedSecond mixed v z:=by
+  cases mixed
+  · exact tracelessSecond_germ h
+  · have H:partialDeriv 1 q=ᶠ[𝓝 z]partialDeriv 1 v:=
+      h.eventuallyEq_nhds.mono fun x hx=>by unfold partialDeriv;rw [hx.fderiv_eq]
+    change (fderiv ℝ (partialDeriv 1 q) z) (stdBasis 0)=
+      (fderiv ℝ (partialDeriv 1 v) z) (stdBasis 0)
+    rw [H.fderiv_eq]
+
+private theorem selectedSecond_test (mixed:Bool) {U:Set Plane}{φ:Plane→ℝ}
+    (hφ:IsSmoothTestOn U φ):IsSmoothTestOn U (selectedSecond mixed φ):=by
+  cases mixed
+  · exact tracelessSecond_test hφ
+  · exact (hφ.partialDeriv_test 1).partialDeriv_test 0
+
+private theorem selectedSecond_support (mixed:Bool) {φ:Plane→ℝ}(hφ:ContDiff ℝ ∞ φ)
+    (hc:HasCompactSupport φ):tsupport (selectedSecond mixed φ)⊆tsupport φ:=
+  (selectedSecond_test mixed (U:=tsupport φ) ⟨hφ,hc,Subset.rfl⟩).2.2
+
+/-- Genuine self-adjointness of the mixed derivative on compact tests.
+The order of the two derivatives is reversed by integration by parts
+and restored by smooth Hessian symmetry. -/
+theorem mixedSecond_green {U:Set Plane}{q φ:Plane→ℝ}
+    (hq:ContDiff ℝ ∞ q)(hφ:IsSmoothTestOn U φ):
+    (∫z,q z*mixedSecond φ z)=∫z,mixedSecond q z*φ z:=by
+  have ht:IsC1TestOn U (partialDeriv 1 φ):=
+    ⟨(hφ.partialDeriv_test 1).contDiff_one,(hφ.partialDeriv_test 1).2.1,
+      (hφ.partialDeriv_test 1).2.2⟩
+  have hφ1:IsC1TestOn U φ:=⟨hφ.contDiff_one,hφ.2.1,hφ.2.2⟩
+  have he:(∫z,q z*partialDeriv 0 (partialDeriv 1 φ) z)=
+      -(∫z,partialDeriv 0 q z*partialDeriv 1 φ z):=
+    ht.integral_mul_fderiv (μ:=volume) (hq.of_le (by simp)) (stdBasis 0)
+  have hh:(∫z,partialDeriv 0 q z*partialDeriv 1 φ z)=
+      -(∫z,partialDeriv 1 (partialDeriv 0 q) z*φ z):=
+    hφ1.integral_mul_fderiv (μ:=volume) ((partialDeriv_smooth hq 0).of_le (by simp)) (stdBasis 1)
+  unfold mixedSecond
+  rw [he,hh,neg_neg]
+  congr 1
+  funext z
+  rw [partialDeriv_comm_of_smooth hq 1 0 z]
+
+private theorem selectedSecond_green (mixed:Bool) {U:Set Plane}{q φ:Plane→ℝ}
+    (hq:ContDiff ℝ ∞ q)(hφ:IsSmoothTestOn U φ):
+    (∫z,q z*selectedSecond mixed φ z)=∫z,selectedSecond mixed q z*φ z:=by
+  cases mixed
+  · exact tracelessSecond_green hq hφ
+  · exact mixedSecond_green hq hφ
+
+private theorem selectedSecond_green_open (mixed:Bool) {U:Set Plane}(hU:IsOpen U)
     {q φ:Plane→ℝ}(hq:∀z∈U,ContDiffAt ℝ ∞ q z)(hφ:IsSmoothTestOn U φ):
-    (∫z,q z*tracelessSecond φ z)=∫z,tracelessSecond q z*φ z:=by
+    (∫z,q z*selectedSecond mixed φ z)=∫z,selectedSecond mixed q z*φ z:=by
   let K:=tsupport φ
   obtain ⟨w,hw,_,he⟩:=exists_compact_smooth_extension hφ.2.1 hU hφ.2.2 hq
-  have E(z:Plane):q z*tracelessSecond φ z=w z*tracelessSecond φ z:=by
+  have E(z:Plane):q z*selectedSecond mixed φ z=w z*selectedSecond mixed φ z:=by
     by_cases hz:z∈K
     · rw [(he z hz).eq_of_nhds]
-    · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (tracelessSecond_support hφ.1 hφ.2.1 h)),
+    · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (selectedSecond_support mixed hφ.1 hφ.2.1 h)),
         mul_zero,mul_zero]
-  have F(z:Plane):tracelessSecond q z*φ z=tracelessSecond w z*φ z:=by
+  have F(z:Plane):selectedSecond mixed q z*φ z=selectedSecond mixed w z*φ z:=by
     by_cases hz:z∈K
-    · rw [tracelessSecond_germ (he z hz)]
+    · rw [selectedSecond_germ mixed (he z hz)]
     · rw [image_eq_zero_of_notMem_tsupport hz,mul_zero,mul_zero]
   rw [integral_congr_ae (Eventually.of_forall E),integral_congr_ae (Eventually.of_forall F)]
-  exact tracelessSecond_green hw hφ
+  exact selectedSecond_green mixed hw hφ
 
 /-- Genuine weak traceless equation under local value and source L¹
 convergence, without any pointwise second-jet convergence. -/
+private theorem weak_selectedSecond_of_compact_L1_limit (mixed:Bool) {U:Set Plane}(hU:IsOpen U)
+    (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
+    (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
+    (hv:∀K:Set Plane,IsCompact K → K⊆U → IntegrableOn v K volume)
+    (hf:∀K:Set Plane,IsCompact K → K⊆U → IntegrableOn f K volume)
+    (hval:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|q n z-v z|) atTop (𝓝 0))
+    (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|selectedSecond mixed (q n) z-f z|) atTop (𝓝 0)):
+    ∀φ:Plane→ℝ,IsSmoothTestOn U φ →
+      (∫z,v z*selectedSecond mixed φ z)=∫z,f z*φ z:=by
+  intro φ hφ
+  let K:=tsupport φ
+  have hK:IsCompact K:=hφ.2.1
+  have hKU:K⊆U:=hφ.2.2
+  obtain ⟨O,hO,hKO,hOU,hOc⟩:=exists_open_between_and_isCompact_closure hK hU hKU
+  obtain ⟨k,hk⟩:=eventually_atTop.1 (hq (closure O) hOc hOU)
+  let shift:ℕ→ℕ:=fun n=>k+n
+  have hshift:StrictMono shift:=fun a b hab=>Nat.add_lt_add_left hab k
+  let Q (n:ℕ):=q (shift n)
+  let F (n:ℕ):=selectedSecond mixed (Q n)
+  have hQ(n:ℕ)(z:Plane)(hz:z∈O):ContDiffAt ℝ ∞ (Q n) z:=
+    hk (shift n) (Nat.le_add_right k n) z (subset_closure hz)
+  have hI(n:ℕ):IntegrableOn (Q n) K volume∧IntegrableOn (F n) K volume:=by
+    have hqC:ContinuousOn (Q n) K:=fun z hz=>(hQ n z (hKO hz)).continuousAt.continuousWithinAt
+    have hfC:ContinuousOn (F n) K:=fun z hz=>(selectedSecond_contDiffAt mixed (hQ n z (hKO hz))).continuousAt.continuousWithinAt
+    exact ⟨hqC.integrableOn_compact hK,hfC.integrableOn_compact hK⟩
+  have hvlim:Tendsto (fun n=>∫z in K,|Q n z-v z|) atTop (𝓝 0):=
+    (hval K hK hKU).comp hshift.tendsto_atTop
+  have hflim:Tendsto (fun n=>∫z in K,|F n z-f z|) atTop (𝓝 0):=
+    (hsrc K hK hKU).comp hshift.tendsto_atTop
+  have hφD:=selectedSecond_test mixed hφ
+  have L:=integral_weighted_L1_limit hK.measurableSet Q v (selectedSecond mixed φ)
+    hφD.continuous hφD.2.1 (selectedSecond_support mixed hφ.1 hφ.2.1)
+    (fun n=>(hI n).1) (hv K hK hKU) hvlim
+  have H:=integral_weighted_L1_limit hK.measurableSet F f φ
+    hφ.continuous hφ.2.1 (Subset.rfl) (fun n=>(hI n).2) (hf K hK hKU) hflim
+  have hφO:IsSmoothTestOn O φ:=⟨hφ.1,hφ.2.1,hKO⟩
+  have E:(fun n=>∫z,Q n z*selectedSecond mixed φ z)=(fun n=>∫z,F n z*φ z):=
+    funext fun n=>selectedSecond_green_open mixed hO (hQ n) hφO
+  rw [E] at L
+  exact tendsto_nhds_unique L H
+
 theorem weak_tracelessSecond_of_compact_L1_limit {U:Set Plane}(hU:IsOpen U)
     (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
     (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
@@ -124,38 +234,21 @@ theorem weak_tracelessSecond_of_compact_L1_limit {U:Set Plane}(hU:IsOpen U)
     (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
       Tendsto (fun n=>∫z in K,|tracelessSecond (q n) z-f z|) atTop (𝓝 0)):
     ∀φ:Plane→ℝ,IsSmoothTestOn U φ →
-      (∫z,v z*tracelessSecond φ z)=∫z,f z*φ z:=by
-  intro φ hφ
-  let K:=tsupport φ
-  have hK:IsCompact K:=hφ.2.1
-  have hKU:K⊆U:=hφ.2.2
-  obtain ⟨O,hO,hKO,hOU,hOc⟩:=exists_open_between_and_isCompact_closure hK hU hKU
-  obtain ⟨k,hk⟩:=eventually_atTop.1 (hq (closure O) hOc hOU)
-  let shift:ℕ→ℕ:=fun n=>k+n
-  have hshift:StrictMono shift:=fun a b hab=>Nat.add_lt_add_left hab k
-  let Q (n:ℕ):=q (shift n)
-  let F (n:ℕ):=tracelessSecond (Q n)
-  have hQ(n:ℕ)(z:Plane)(hz:z∈O):ContDiffAt ℝ ∞ (Q n) z:=
-    hk (shift n) (Nat.le_add_right k n) z (subset_closure hz)
-  have hI(n:ℕ):IntegrableOn (Q n) K volume∧IntegrableOn (F n) K volume:=by
-    have hqC:ContinuousOn (Q n) K:=fun z hz=>(hQ n z (hKO hz)).continuousAt.continuousWithinAt
-    have hfC:ContinuousOn (F n) K:=fun z hz=>(tracelessSecond_contDiffAt (hQ n z (hKO hz))).continuousAt.continuousWithinAt
-    exact ⟨hqC.integrableOn_compact hK,hfC.integrableOn_compact hK⟩
-  have hvlim:Tendsto (fun n=>∫z in K,|Q n z-v z|) atTop (𝓝 0):=
-    (hval K hK hKU).comp hshift.tendsto_atTop
-  have hflim:Tendsto (fun n=>∫z in K,|F n z-f z|) atTop (𝓝 0):=
-    (hsrc K hK hKU).comp hshift.tendsto_atTop
-  have hφD:=tracelessSecond_test hφ
-  have L:=integral_weighted_L1_limit hK.measurableSet Q v (tracelessSecond φ)
-    hφD.continuous hφD.2.1 (tracelessSecond_support hφ.1 hφ.2.1)
-    (fun n=>(hI n).1) (hv K hK hKU) hvlim
-  have H:=integral_weighted_L1_limit hK.measurableSet F f φ
-    hφ.continuous hφ.2.1 (Subset.rfl) (fun n=>(hI n).2) (hf K hK hKU) hflim
-  have hφO:IsSmoothTestOn O φ:=⟨hφ.1,hφ.2.1,hKO⟩
-  have E:(fun n=>∫z,Q n z*tracelessSecond φ z)=(fun n=>∫z,F n z*φ z):=
-    funext fun n=>tracelessSecond_green_open hO (hQ n) hφO
-  rw [E] at L
-  exact tendsto_nhds_unique L H
+      (∫z,v z*tracelessSecond φ z)=∫z,f z*φ z:=
+  weak_selectedSecond_of_compact_L1_limit false hU q v f hq hv hf hval hsrc
+
+theorem weak_mixedSecond_of_compact_L1_limit {U:Set Plane}(hU:IsOpen U)
+    (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
+    (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
+    (hv:∀K:Set Plane,IsCompact K → K⊆U → IntegrableOn v K volume)
+    (hf:∀K:Set Plane,IsCompact K → K⊆U → IntegrableOn f K volume)
+    (hval:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|q n z-v z|) atTop (𝓝 0))
+    (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|mixedSecond (q n) z-f z|) atTop (𝓝 0)):
+    ∀φ:Plane→ℝ,IsSmoothTestOn U φ →
+      (∫z,v z*mixedSecond φ z)=∫z,f z*φ z:=
+  weak_selectedSecond_of_compact_L1_limit true hU q v f hq hv hf hval hsrc
 
 private theorem compactTest_integrable_global {U:Set Plane}(hU:IsOpen U){u φ:Plane→ℝ}
     (hu:ContinuousOn u U)(hφ:IsSmoothTestOn U φ):Integrable (fun z=>u z*φ z) volume:=by
@@ -170,41 +263,53 @@ private theorem compactTest_integrable_global {U:Set Plane}(hU:IsOpen U){u φ:Pl
 
 /-- If the actual limiting function is smooth and the source continuous,
 the weak identity determines its classical traceless second derivative. -/
-theorem tracelessSecond_eq_of_weak {U:Set Plane}(hU:IsOpen U){v f:Plane→ℝ}
+private theorem selectedSecond_eq_of_weak (mixed:Bool) {U:Set Plane}(hU:IsOpen U){v f:Plane→ℝ}
     (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
-    (hw:∀φ:Plane→ℝ,IsSmoothTestOn U φ → (∫z,v z*tracelessSecond φ z)=∫z,f z*φ z):
-    EqOn (tracelessSecond v) f U:=by
-  have hd:ContinuousOn (tracelessSecond v) U:=fun z hz=>
-    (tracelessSecond_contDiffAt (hv.contDiffAt (hU.mem_nhds hz))).continuousAt.continuousWithinAt
-  have hdiff:ContinuousOn (fun z=>tracelessSecond v z-f z) U:=hd.sub hf
-  have hz:∀ᵐ z ∂(volume:Measure Plane),z∈U → tracelessSecond v z-f z=0:=by
+    (hw:∀φ:Plane→ℝ,IsSmoothTestOn U φ → (∫z,v z*selectedSecond mixed φ z)=∫z,f z*φ z):
+    EqOn (selectedSecond mixed v) f U:=by
+  have hd:ContinuousOn (selectedSecond mixed v) U:=fun z hz=>
+    (selectedSecond_contDiffAt mixed (hv.contDiffAt (hU.mem_nhds hz))).continuousAt.continuousWithinAt
+  have hdiff:ContinuousOn (fun z=>selectedSecond mixed v z-f z) U:=hd.sub hf
+  have hz:∀ᵐ z ∂(volume:Measure Plane),z∈U → selectedSecond mixed v z-f z=0:=by
     apply hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero (hdiff.locallyIntegrableOn hU.measurableSet)
     intro φ hφ hc hs
     have ht:IsSmoothTestOn U φ:=⟨hφ,hc,hs⟩
     have H:=hw φ ht
-    rw [tracelessSecond_green_open hU (fun z hz=>hv.contDiffAt (hU.mem_nhds hz)) ht] at H
+    rw [selectedSecond_green_open mixed hU (fun z hz=>hv.contDiffAt (hU.mem_nhds hz)) ht] at H
     have I1:=compactTest_integrable_global hU hd ht
     have I2:=compactTest_integrable_global hU hf ht
     simp only [smul_eq_mul,mul_sub]
     rw [integral_sub (by simpa only [mul_comm] using I1) (by simpa only [mul_comm] using I2)]
     simpa only [mul_comm] using sub_eq_zero.mpr H
-  have he:(fun z=>tracelessSecond v z-f z)=ᵐ[volume.restrict U] fun _=>0:=
+  have he:(fun z=>selectedSecond mixed v z-f z)=ᵐ[volume.restrict U] fun _=>0:=
     (ae_restrict_iff' hU.measurableSet).2 hz
   have E:=Measure.eqOn_open_of_ae_eq he hU hdiff continuousOn_const
   exact fun z hz=>sub_eq_zero.mp (E hz)
+
+theorem tracelessSecond_eq_of_weak {U:Set Plane}(hU:IsOpen U){v f:Plane→ℝ}
+    (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
+    (hw:∀φ:Plane→ℝ,IsSmoothTestOn U φ → (∫z,v z*tracelessSecond φ z)=∫z,f z*φ z):
+    EqOn (tracelessSecond v) f U:=
+  selectedSecond_eq_of_weak false hU hv hf hw
+
+theorem mixedSecond_eq_of_weak {U:Set Plane}(hU:IsOpen U){v f:Plane→ℝ}
+    (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
+    (hw:∀φ:Plane→ℝ,IsSmoothTestOn U φ → (∫z,v z*mixedSecond φ z)=∫z,f z*φ z):
+    EqOn (mixedSecond v) f U:=
+  selectedSecond_eq_of_weak true hU hv hf hw
 
 /-- The usual compact-uniform value convergence supplies the actual
 compact L¹ value limit; the traceless sources converge in local L¹.
 No derivative convergence beyond the explicit smoothness assumptions
 is needed for this distributional passage. -/
-theorem tracelessSecond_eq_of_compact_uniform_L1_source {U:Set Plane}(hU:IsOpen U)
+private theorem selectedSecond_eq_of_compact_uniform_L1_source (mixed:Bool) {U:Set Plane}(hU:IsOpen U)
     (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
     (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
     (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
     (hval:∀K:Set Plane,IsCompact K → K⊆U → TendstoUniformlyOn q v atTop K)
     (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
-      Tendsto (fun n=>∫z in K,|tracelessSecond (q n) z-f z|) atTop (𝓝 0)):
-    EqOn (tracelessSecond v) f U:=by
+      Tendsto (fun n=>∫z in K,|selectedSecond mixed (q n) z-f z|) atTop (𝓝 0)):
+    EqOn (selectedSecond mixed v) f U:=by
   have hL:∀K:Set Plane,IsCompact K → K⊆U →
       Tendsto (fun n=>∫z in K,|q n z-v z|) atTop (𝓝 0):=by
     intro K hK hKU
@@ -230,10 +335,30 @@ theorem tracelessSecond_eq_of_compact_uniform_L1_source {U:Set Plane}(hU:IsOpen 
     rw [integral_const,smul_eq_mul,show (volume.restrict K).real univ=V by simp [V,measureReal_def]] at H
     rw [Real.dist_eq,sub_zero,abs_of_nonneg (integral_nonneg fun _=>abs_nonneg _)]
     exact H.trans_lt (by simpa only [mul_comm] using hηV)
-  apply tracelessSecond_eq_of_weak hU hv hf
-  exact weak_tracelessSecond_of_compact_L1_limit hU q v f hq
+  apply selectedSecond_eq_of_weak mixed hU hv hf
+  exact weak_selectedSecond_of_compact_L1_limit mixed hU q v f hq
     (fun K hK hKU=>(hv.continuousOn.mono hKU).integrableOn_compact hK)
     (fun K hK hKU=>(hf.mono hKU).integrableOn_compact hK) hL hsrc
+
+theorem tracelessSecond_eq_of_compact_uniform_L1_source {U:Set Plane}(hU:IsOpen U)
+    (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
+    (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
+    (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
+    (hval:∀K:Set Plane,IsCompact K → K⊆U → TendstoUniformlyOn q v atTop K)
+    (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|tracelessSecond (q n) z-f z|) atTop (𝓝 0)):
+    EqOn (tracelessSecond v) f U:=
+  selectedSecond_eq_of_compact_uniform_L1_source false hU q v f hq hv hf hval hsrc
+
+theorem mixedSecond_eq_of_compact_uniform_L1_source {U:Set Plane}(hU:IsOpen U)
+    (q:ℕ→Plane→ℝ)(v f:Plane→ℝ)
+    (hq:∀K:Set Plane,IsCompact K → K⊆U → ∀ᶠ n in atTop,∀z∈K,ContDiffAt ℝ ∞ (q n) z)
+    (hv:ContDiffOn ℝ ∞ v U)(hf:ContinuousOn f U)
+    (hval:∀K:Set Plane,IsCompact K → K⊆U → TendstoUniformlyOn q v atTop K)
+    (hsrc:∀K:Set Plane,IsCompact K → K⊆U →
+      Tendsto (fun n=>∫z in K,|mixedSecond (q n) z-f z|) atTop (𝓝 0)):
+    EqOn (mixedSecond v) f U:=
+  selectedSecond_eq_of_compact_uniform_L1_source true hU q v f hq hv hf hval hsrc
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 end
