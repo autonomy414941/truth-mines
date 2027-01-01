@@ -119,7 +119,7 @@ theorem compactnessWeightedSlice_mono {f g : OrbitPlane→ℝ} (hf : Continuous 
     (weightedSlice_integrable hg x) (fun y hy=>mul_le_mul_of_nonneg_left (h y hy)
       (Real.sin_nonneg_of_nonneg_of_le_pi hy.1 hy.2))
 
-theorem compactnessWeightedSlice_abs_le {f : OrbitPlane→ℝ} (hf : Continuous f) (x : ℝ) :
+theorem compactnessWeightedSlice_abs_le {f : OrbitPlane→ℝ} (_hf : Continuous f) (x : ℝ) :
     |compactnessWeightedSlice f x|≤compactnessWeightedSlice (fun p=>|f p|) x := by
   unfold compactnessWeightedSlice
   refine (intervalIntegral.abs_integral_le_integral_abs Real.pi_pos.le).trans_eq ?_

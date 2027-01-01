@@ -153,12 +153,14 @@ theorem compactness_weighted_unit_window {Λ J : ℝ} (_hΛ : 0<Λ) (hJ : J≠0)
   let E (s : ℝ) := compactnessWindowEnergy S T (S.μ⁻¹*s)
   have hμ := S.μ_pos
   have hiμ : 0<S.μ⁻¹ := inv_pos.mpr hμ
+  have hμmul (t:ℝ) : S.μ⁻¹*(S.μ*t)=t := by field_simp [hμ.ne']
   have gs : ContDiff ℝ ∞ g := compactnessWindowProfile_smooth S
   have hW : Periodic W (2*Real.pi) := weightedSlice_periodic (reflected_periodicX (windowProfile_reflected S))
   have hfP : Periodic f (2*Real.pi*S.μ) := by
     intro s
     change W (S.μ⁻¹*(s+2*Real.pi*S.μ))=W (S.μ⁻¹*s)
-    rw [show S.μ⁻¹*(s+2*Real.pi*S.μ)=S.μ⁻¹*s+2*Real.pi by field_simp [hμ.ne']; ring]
+    have hshift : S.μ⁻¹*(s+2*Real.pi*S.μ)=S.μ⁻¹*s+2*Real.pi := by field_simp [hμ.ne']
+    rw [hshift]
     exact hW _
   have hf (s : ℝ) : HasDerivAt f (d s) s := by
     have H := (compactnessWeightedSlice_hasDerivAt gs (S.μ⁻¹*s)).comp s
@@ -185,7 +187,7 @@ theorem compactness_weighted_unit_window {Λ J : ℝ} (_hΛ : 0<Λ) (hJ : J≠0)
       ((mul_nonneg hμ.le ha).trans hs.1)
     have hsπ : S.μ⁻¹*s≤Real.pi := by
       have H := mul_le_mul_of_nonneg_left hs.2 hiμ.le
-      rw [show S.μ⁻¹*(S.μ*b)=b by field_simp [hμ.ne']] at H
+      rw [hμmul b] at H
       exact H.trans hb
     have H := (compactnessWindow_slice_coercive S T hj (S.μ⁻¹*s) ⟨hs0,hsπ⟩).1
     simpa only [hΛ',hJ'] using H
@@ -193,8 +195,7 @@ theorem compactness_weighted_unit_window {Λ J : ℝ} (_hΛ : 0<Λ) (hJ : J≠0)
     (S.μ*a) (S.μ*b) (mul_le_mul_of_nonneg_left hab hμ.le) hbound
   have eq := intervalIntegral.integral_comp_mul_left (f:=compactnessWindowEnergy S T)
     (a:=S.μ*a) (b:=S.μ*b) (c:=S.μ⁻¹) hiμ.ne'
-  rw [inv_inv,show S.μ⁻¹*(S.μ*a)=a by field_simp [hμ.ne'],
-    show S.μ⁻¹*(S.μ*b)=b by field_simp [hμ.ne'],smul_eq_mul] at eq
+  rw [inv_inv,hμmul a,hμmul b,smul_eq_mul] at eq
   change (∫ s in S.μ*a..S.μ*b,E s)=_ at eq
   rw [eq,show S.μ*b-S.μ*a=S.μ*(b-a) by ring] at H
   rw [physicalWindow_rectIntegral S T hab]
