@@ -95,7 +95,7 @@ theorem staticCorner_density_C2At_of_edge_chart {a:ℝ}(ha:0<a)(v:E₂→ℝ)(t:
 /-- The actual new conformal extension has vanishing inward normal
 derivative at an arbitrary true edge center. -/
 theorem staticCornerSignedConformalExtension_normal_of_density_C2
-    {Λ Dstar r R a:ℝ}(hr:0<r)(hrπ:r≤Real.pi/8)(hR:0<R)(hRr:8*R≤r)(ha:0<a)
+    {Λ Dstar r R a:ℝ}(_hr:0<r)(hrπ:r≤Real.pi/8)(hR:0<R)(hRr:8*R≤r)(ha:0<a)
     (v p σ h Sconf:E₂→ℝ)(t:ℝ)(upper:Bool)
     (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
     (hp:ContDiffOn ℝ ∞ p (nativeCornerStrip 0 (Real.pi/2)))
@@ -163,7 +163,7 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
         rw [(polarAffine_coords 0 (2*e) true z).1];ring
       · change (polarAffine 0 (2*e) true z) 1=(if upper then Real.pi-z 1 else -z 1)
         rw [(polarAffine_coords 0 (2*e) true z).2]
-        cases upper <;> simp [e,cornerNormalOffset,sub_eq_add_neg] <;> ring
+        cases upper <;> simp [e,cornerNormalOffset,sub_eq_add_neg]; ring
     change v (Ref z)= -v z
     have hz0:microscopicEuclidean (z 0,z 1)∈V:=by rw [E0];exact hz
     have hzR:microscopicEuclidean (z 0,if upper then Real.pi-z 1 else -z 1)∈V:=by rw [←ER];exact hz'

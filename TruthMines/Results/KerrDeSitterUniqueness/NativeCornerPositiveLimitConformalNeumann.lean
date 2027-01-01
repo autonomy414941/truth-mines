@@ -65,7 +65,7 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_normal_zero
       TendstoUniformlyOn (fun n=>nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n)) p atTop K∧
       TendstoUniformlyOn (fun n=>fderiv ℝ (nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n))) (fderiv ℝ p) atTop K∧
       TendstoUniformlyOn (fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)) σ atTop K∧
-      TendstoUniformlyOn (fun n=>fderiv ℝ (nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n))) (fderiv ℝ σ) atTop K):
+      TendstoUniformlyOn (fun n=>fderiv ℝ (nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n))) (fderiv ℝ σ) atTop K)
     (hTF:∀z∈nativeCornerStrip 0 (Real.pi/2),tracelessSecond v z=cornerStaticTracelessSource v p σ z):
     ∃r>0,r≤Real.pi/8∧∃R>0,8*R≤r∧16*R≤1∧
       ∃M≥0,∃W≥0,∃L≥0,∃D≥0,∃K:ℝ≥0,∃g:Bool→E₂→ℝ,∀upper:Bool,
