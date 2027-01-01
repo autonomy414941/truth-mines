@@ -89,7 +89,7 @@ private theorem mixed_lower_rows (hα : 0<α) (ha : α≤1) (Λ J k : ℝ) (v : 
   funext i
   fin_cases i <;>
     simp [holderMixedRegularResidual,HolderMapCalculus.pairedRows,HolderMapCalculus.regularRows,
-      regularRow,map_sub,map_smul]
+      regularRow,evenMul]
 
 /-- The entire nonlinear lower part can be evaluated at a higher order
 using the original high fields as its lower input. -/
@@ -108,9 +108,26 @@ theorem holderMixedLower_order_congr (hα : 0<α) (ha : α≤1) (Λ J k : ℝ)
     simp only [EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,hv]
   have D' := lowerGradientProduct_order_congr ha k
     (v 0-(4:ℝ)•v 1) (v 3) (v' 0-(4:ℝ)•v' 1) (v' 3) hdiff (hv 3) p
-  fin_cases i <;> simp only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
-    evenConst_apply,evenExp_apply,lowerToScalar_apply,hv,D,N,D']
+  fin_cases i
+  · change (lowerGradientProduct ha k (v 0) (v 0)-evenConst (k^2+1)+
+       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2)))) p =
+      (lowerGradientProduct ha k (v' 0) (v' 0)-evenConst (k^2+1)+
+       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2)))) p
+    simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
+      evenConst_apply,evenExp_apply,lowerToScalar_apply,hv,D]
+  · change (lowerGradientProduct ha k (v 0) (v 1)-evenConst 1+
+       (2:ℝ)•lowerSpinDensity ha J k (v 1) (v 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2))) p =
+      (lowerGradientProduct ha k (v' 0) (v' 1)-evenConst 1+
+       (2:ℝ)•lowerSpinDensity ha J k (v' 1) (v' 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2))) p
+    simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
+      evenConst_apply,evenExp_apply,lowerToScalar_apply,hv,D,N]
+  · change (lowerGradientProduct ha k (v 1) (v 1)-lowerGradientProduct ha k (v 0) (v 1)-
+       lowerSpinDensity ha J k (v 1) (v 3)) p =
+      (lowerGradientProduct ha k (v' 1) (v' 1)-lowerGradientProduct ha k (v' 0) (v' 1)-
+       lowerSpinDensity ha J k (v' 1) (v' 3)) p
+    simp only [EvenPeriodic2.sub_apply,D,N]
+  · exact D'
+
 
 /-- Compatibility of the full genuine mixed nonlinear residual at
 ordinary points. The high triangular part and the nonlinear lower part
@@ -135,13 +152,60 @@ theorem holderMixedRegularResidual_order_congr (hα : 0<α) (ha : α≤1) (Λ J 
   have TY (a : Fin 4) := cotDerivativeY_order_congr hα ha (u a) (u' a) (hu a) x y
   have DY (a : Fin 4) := sinDivisionY_order_congr hα ha (u a) (u' a) (hu a) x y
   have B := holderPrincipalCoefficient_order_congr ha J v v' hv (x,y)
+  let f := holderMixedRegularResidual hα ha Λ J k
+  let f' := holderMixedRegularResidual (m:=n) hα ha Λ J k
+  let p : Plane := (x,y)
   fin_cases i
-  all_goals
-    simp only [Pi.sub_apply,EvenPeriodic2.sub_apply,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.cons_val_three,EvenPeriodic2.add_apply,
-      EvenPeriodic2.smul_apply,evenRepresentation_apply] at H H'
-    simp only [E,TX,TY,DY,B] at H
+  · change f (u,v) 0 p-f (0,v) 0 p=regularRow hα ha 2 2 0 k (u 0) p at H
+    change f' (u',v') 0 p-f' (0,v') 0 p=regularRow hα ha 2 2 0 k (u' 0) p at H'
+    change f (0,v) 0 p=f' (0,v') 0 p at L
+    change f (u,v) 0 p=f' (u',v') 0 p
+    rw [show regularRow hα ha 2 2 0 k (u 0) p=
+      regularRow hα ha 2 2 0 k (u' 0) p from E 2 2 0 0] at H
     linarith only [H,H',L]
+  · change f (u,v) 1 p-f (0,v) 1 p=
+      regularRow hα ha 1 1 0 k (u 1) p+cotDerivativeYCLM hα ha (u 0) p at H
+    change f' (u',v') 1 p-f' (0,v') 1 p=
+      regularRow hα ha 1 1 0 k (u' 1) p+cotDerivativeYCLM hα ha (u' 0) p at H'
+    change f (0,v) 1 p=f' (0,v') 1 p at L
+    change f (u,v) 1 p=f' (u',v') 1 p
+    rw [show regularRow hα ha 1 1 0 k (u 1) p=
+      regularRow hα ha 1 1 0 k (u' 1) p from E 1 1 0 1,
+      show cotDerivativeYCLM hα ha (u 0) p=cotDerivativeYCLM hα ha (u' 0) p from TY 0] at H
+    linarith only [H,H',L]
+  · change f (u,v) 2 p-f (0,v) 2 p=
+      regularRow hα ha 0 0 0 k (u 2) p-cotDerivativeYCLM hα ha (u 0) p+
+      (cotDerivativeYCLM hα ha (u 1) p-k^2*cotDerivativeXCLM hα ha (u 1) p) at H
+    change f' (u',v') 2 p-f' (0,v') 2 p=
+      regularRow hα ha 0 0 0 k (u' 2) p-cotDerivativeYCLM hα ha (u' 0) p+
+      (cotDerivativeYCLM hα ha (u' 1) p-k^2*cotDerivativeXCLM hα ha (u' 1) p) at H'
+    change f (0,v) 2 p=f' (0,v') 2 p at L
+    change f (u,v) 2 p=f' (u',v') 2 p
+    rw [show regularRow hα ha 0 0 0 k (u 2) p=
+      regularRow hα ha 0 0 0 k (u' 2) p from E 0 0 0 2,
+      show cotDerivativeYCLM hα ha (u 0) p=cotDerivativeYCLM hα ha (u' 0) p from TY 0,
+      show cotDerivativeYCLM hα ha (u 1) p=cotDerivativeYCLM hα ha (u' 1) p from TY 1,
+      show cotDerivativeXCLM hα ha (u 1) p=cotDerivativeXCLM hα ha (u' 1) p from TX 1] at H
+    linarith only [H,H',L]
+  · let C := evenRepresentation ha (holderPrincipalCoefficient ha J v)
+    let C' := evenRepresentation ha (holderPrincipalCoefficient ha J v')
+    change f (u,v) 3 p-f (0,v) 3 p=
+      regularRow hα ha 1 5 4 k (u 3) p+C (sinDivisionYCLM hα ha (u 0)) p-
+      4*C (sinDivisionYCLM hα ha (u 1)) p at H
+    change f' (u',v') 3 p-f' (0,v') 3 p=
+      regularRow hα ha 1 5 4 k (u' 3) p+C' (sinDivisionYCLM hα ha (u' 0)) p-
+      4*C' (sinDivisionYCLM hα ha (u' 1)) p at H'
+    change f (0,v) 3 p=f' (0,v') 3 p at L
+    change f (u,v) 3 p=f' (u',v') 3 p
+    have Hc (a : Fin 4) : C (sinDivisionYCLM hα ha (u a)) p=
+        C' (sinDivisionYCLM hα ha (u' a)) p := by
+      simp only [C,C',evenRepresentation_apply]
+      rw [show holderPrincipalCoefficient ha J v p=holderPrincipalCoefficient ha J v' p from B,
+        show sinDivisionYCLM hα ha (u a) p=sinDivisionYCLM hα ha (u' a) p from DY a]
+    rw [show regularRow hα ha 1 5 4 k (u 3) p=
+      regularRow hα ha 1 5 4 k (u' 3) p from E 1 5 4 3,Hc 0,Hc 1] at H
+    linarith only [H,H',L]
+
 
 /-- Compatibility also at poles after lowering the higher output to the
 common order. This uses continuity and the genuine even-periodic
