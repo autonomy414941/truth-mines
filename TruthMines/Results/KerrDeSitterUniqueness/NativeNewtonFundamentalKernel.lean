@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.MeasureTheory.SphereMeasure.BallFlux
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeEuclideanHarmonicMean
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
@@ -22,29 +22,20 @@ open Set Filter Metric MeasureTheory Function
 open scoped Topology ContDiff BigOperators Laplacian RealInnerProductSpace
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 namespace TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
 
 abbrev E (n:ℕ):=EuclideanSpace ℝ (Fin n)
 
-def surfaceMass (n:ℕ):ℝ:=(surfaceMeasure n).real univ
-
-theorem surfaceMass_pos {n:ℕ}(hn:0<n):0<surfaceMass n:=by
-  have : Nonempty (Fin n):=⟨⟨0,hn⟩⟩
-  have : Nontrivial (E n):=inferInstance
-  unfold surfaceMass
-  rw [Measure.toSphere_real_apply_univ,show Module.finrank ℝ (E n)=n by simp]
-  exact mul_pos (by exact_mod_cast hn) (ENNReal.toReal_pos
-    (measure_ball_pos volume _ zero_lt_one).ne' measure_ball_lt_top.ne)
-
 /-- Squared-radius presentation of the Newton kernel. -/
 def gamma (n:ℕ)(x:E n):ℝ:=
-  (((2:ℝ)-n)*surfaceMass n)⁻¹*(‖x‖^2)^(((2:ℝ)-n)/2)
+  (((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹*(‖x‖^2)^(((2:ℝ)-n)/2)
 
 def radialWeight (n:ℕ)(x:E n):ℝ:=
-  (surfaceMass n)⁻¹*(‖x‖^2)^(-(n:ℝ)/2)
+  (euclideanSurfaceMass n)⁻¹*(‖x‖^2)^(-(n:ℝ)/2)
 
 theorem gamma_eq (n:ℕ)(x:E n):
-    gamma n x=‖x‖^((2:ℝ)-n)/(((2:ℝ)-n)*surfaceMass n):=by
+    gamma n x=‖x‖^((2:ℝ)-n)/(((2:ℝ)-n)*euclideanSurfaceMass n):=by
   unfold gamma
   rw [←Real.rpow_natCast,←Real.rpow_mul (norm_nonneg _)]
   norm_num only [Nat.cast_ofNat]
@@ -52,7 +43,7 @@ theorem gamma_eq (n:ℕ)(x:E n):
   ring
 
 theorem radialWeight_eq (n:ℕ)(x:E n):
-    radialWeight n x=‖x‖^(-(n:ℝ))/surfaceMass n:=by
+    radialWeight n x=‖x‖^(-(n:ℝ))/euclideanSurfaceMass n:=by
   unfold radialWeight
   rw [←Real.rpow_natCast,←Real.rpow_mul (norm_nonneg _)]
   norm_num only [Nat.cast_ofNat]
@@ -61,7 +52,7 @@ theorem radialWeight_eq (n:ℕ)(x:E n):
 
 theorem radialWeight_nonneg {n:ℕ}(hn:0<n)(x:E n):0≤radialWeight n x:=by
   rw [radialWeight_eq]
-  exact div_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (surfaceMass_pos hn).le
+  exact div_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (euclideanSurfaceMass_pos hn).le
 
 theorem gamma_smoothAt {n:ℕ}{x:E n}(hx:x≠0):ContDiffAt ℝ ∞ (gamma n) x:=by
   unfold gamma
@@ -73,11 +64,11 @@ theorem gamma_fderiv {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
   have hN:(2:ℝ)-(n:ℝ)≠0:=by
     have h:(3:ℝ)≤n:=by exact_mod_cast hn
     linarith
-  have hS:surfaceMass n≠0:=(surfaceMass_pos (by omega)).ne'
+  have hS:euclideanSurfaceMass n≠0:=(euclideanSurfaceMass_pos (by omega)).ne'
   have H:=((hasStrictFDerivAt_norm_sq x).hasFDerivAt.rpow_const
     (p:=((2:ℝ)-n)/2) (Or.inl (pow_ne_zero _ (norm_ne_zero_iff.mpr hx)))).const_mul
-      ((((2:ℝ)-n)*surfaceMass n)⁻¹)
-  change fderiv ℝ (fun y:E n=>(((2:ℝ)-n)*surfaceMass n)⁻¹*(‖y‖^2)^(((2:ℝ)-n)/2)) x=_
+      ((((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹)
+  change fderiv ℝ (fun y:E n=>(((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹*(‖y‖^2)^(((2:ℝ)-n)/2)) x=_
   rw [H.fderiv]
   ext y
   simp only [smul_apply,smul_eq_mul,radialWeight,
@@ -88,15 +79,15 @@ theorem radialWeight_fderiv {n:ℕ}(_hn:0<n){x:E n}(hx:x≠0):
     fderiv ℝ (radialWeight n) x=(-(n:ℝ)*radialWeight n x/‖x‖^2) • innerSL ℝ x:=by
   have hsq:‖x‖^2≠0:=pow_ne_zero _ (norm_ne_zero_iff.mpr hx)
   have H:=((hasStrictFDerivAt_norm_sq x).hasFDerivAt.rpow_const
-    (p:=-(n:ℝ)/2) (Or.inl hsq)).const_mul (surfaceMass n)⁻¹
-  change fderiv ℝ (fun y:E n=>(surfaceMass n)⁻¹*(‖y‖^2)^(-(n:ℝ)/2)) x=_
+    (p:=-(n:ℝ)/2) (Or.inl hsq)).const_mul (euclideanSurfaceMass n)⁻¹
+  change fderiv ℝ (fun y:E n=>(euclideanSurfaceMass n)⁻¹*(‖y‖^2)^(-(n:ℝ)/2)) x=_
   rw [H.fderiv]
   ext y
   simp only [smul_apply,smul_eq_mul,radialWeight,Real.rpow_sub_one hsq]
   ring
 
 theorem gamma_fderiv_norm {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
-    ‖fderiv ℝ (gamma n) x‖=‖x‖^(1-(n:ℝ))/surfaceMass n:=by
+    ‖fderiv ℝ (gamma n) x‖=‖x‖^(1-(n:ℝ))/euclideanSurfaceMass n:=by
   rw [gamma_fderiv hn hx,norm_smul,Real.norm_eq_abs,abs_of_nonneg (radialWeight_nonneg (by omega) x),
     innerSL_apply_norm,radialWeight_eq]
   have h:‖x‖^(1-(n:ℝ))=‖x‖^(-(n:ℝ))*‖x‖:=by
@@ -129,7 +120,7 @@ theorem gamma_hessian_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(u v:E n):
 
 theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     ‖fderiv ℝ (fderiv ℝ (gamma n)) x‖≤
-      ((n:ℝ)+1)*‖x‖^(-(n:ℝ))/surfaceMass n:=by
+      ((n:ℝ)+1)*‖x‖^(-(n:ℝ))/euclideanSurfaceMass n:=by
   have hR:0<‖x‖:=norm_pos_iff.mpr hx
   have hw:=radialWeight_nonneg (by omega:0<n) x
   have Ebound(u v:E n):
@@ -149,7 +140,7 @@ theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
         · exact abs_real_inner_le_norm _ _
         · exact abs_real_inner_le_norm _ _
       _=_:=by field_simp;ring
-  rw [show ((n:ℝ)+1)*‖x‖^(-(n:ℝ))/surfaceMass n=((n:ℝ)+1)*radialWeight n x by
+  rw [show ((n:ℝ)+1)*‖x‖^(-(n:ℝ))/euclideanSurfaceMass n=((n:ℝ)+1)*radialWeight n x by
     rw [radialWeight_eq];ring]
   apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
   intro u
@@ -176,7 +167,7 @@ theorem gamma_locallyIntegrable {n:ℕ}(hn:3≤n):
     LocallyIntegrable (gamma n) (volume:Measure (E n)):=by
   have hdim:1≤Module.finrank ℝ (E n):=by simpa using (show 1≤n by omega)
   have hmeas:Measurable (gamma n):=by unfold gamma;fun_prop
-  refine locallyIntegrable_of_norm_le_rpow (C:=|(((2:ℝ)-n)*surfaceMass n)⁻¹|) (α:=(n:ℝ)-2)
+  refine locallyIntegrable_of_norm_le_rpow (C:=|(((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹|) (α:=(n:ℝ)-2)
     hdim (by simp) ?_ hmeas.aestronglyMeasurable
   filter_upwards with x
   rw [gamma_eq,Real.norm_eq_abs,abs_div,abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
@@ -187,7 +178,7 @@ theorem gamma_fderiv_locallyIntegrable {n:ℕ}(hn:3≤n):
   have : Nonempty (Fin n):=⟨⟨0,by omega⟩⟩
   have : Nontrivial (E n):=inferInstance
   have hdim:1≤Module.finrank ℝ (E n):=by simpa using (show 1≤n by omega)
-  refine locallyIntegrable_of_norm_le_rpow (C:=(surfaceMass n)⁻¹) (α:=(n:ℝ)-1) hdim (by simp) ?_
+  refine locallyIntegrable_of_norm_le_rpow (C:=(euclideanSurfaceMass n)⁻¹) (α:=(n:ℝ)-1) hdim (by simp) ?_
     (measurable_fderiv ℝ (gamma n)).aestronglyMeasurable
   filter_upwards [(volume:Measure (E n)).ae_ne 0] with x hx
   rw [gamma_fderiv_norm hn hx,show -((n:ℝ)-1)=1-n by ring,div_eq_mul_inv,mul_comm]
