@@ -82,19 +82,20 @@ theorem nativeTargetX_lap (S:Space)(T:GlobalTwist S){p:OrbitPlane}(hp:p∈Exteri
     rw [show 2*Real.log (S.V q)=Real.log ((S.V q)^2) by rw [Real.log_pow];norm_num,
       Real.exp_log (pow_pos (V_pos S hq) 2)]
   have E:expWeight 2 w p=nativeTargetX S p:=Xeq.eq_of_nhds.symm
-  calc Bochner.lap S.μ F.k (logDensity F) (nativeTargetX S) p=
-      4*nativeTargetX S p*gradSq S.μ F.k w p+
-        2*nativeTargetX S p*Bochner.lap S.μ F.k (logDensity F) w p:=by
-    rw [lap_congr S.μ F.k (logDensity F) Xeq,lap_eq_drift hd hn,expWeight_drift S.μ 2 _ w2,E,
-      lap_eq_drift hd hn]
-    unfold gradSq
-    ring
-  _=_:=by
-    rw [log_lap OO (nativeAreaFields_solves S T) hp]
-    change _=4*(S.V p)^2*gradSq S.μ F.k w p-2*S.Λ-(S.V p)^2*spinSq S.μ F p
-    change 4*(S.V p)^2*gradSq S.μ F.k w p+2*(S.V p)^2*(-S.Λ/(S.V p)^2-spinSq S.μ F p/2)=_
-    field_simp [v0.ne']
-    ring
+  calc
+    Bochner.lap S.μ F.k (logDensity F) (nativeTargetX S) p=
+        4*nativeTargetX S p*gradSq S.μ F.k w p+
+          2*nativeTargetX S p*Bochner.lap S.μ F.k (logDensity F) w p:=by
+      rw [lap_congr S.μ F.k (logDensity F) Xeq,lap_eq_drift hd hn,expWeight_drift S.μ 2 _ w2,E,
+        lap_eq_drift hd hn]
+      unfold gradSq
+      ring
+    _=_:=by
+      rw [log_lap OO (nativeAreaFields_solves S T) hp]
+      change _=4*(S.V p)^2*gradSq S.μ F.k w p-2*S.Λ-(S.V p)^2*spinSq S.μ F p
+      change 4*(S.V p)^2*gradSq S.μ F.k w p+2*(S.V p)^2*(-S.Λ/(S.V p)^2-spinSq S.μ F p/2)=_
+      field_simp [v0.ne']
+      ring
 
 theorem targetChristoffel_quad_zero {z:Plane}(hz:0<z 0)(v:Plane):
     targetQuadratic (fun i j=>targetChristoffel z 0 i j) v= (-(v 0)^2+(v 1)^2)/(z 0):=by
@@ -123,7 +124,7 @@ private theorem native_connTrace_zero (S:Space)(T:GlobalTwist S){p:OrbitPlane}(h
   simp_rw [nativeTargetX_partial_log S T hp]
   unfold gradSq spinSq rotationSq conformalDot dxConformal dyConformal
   change scale F.k p*
-    (S.μ⁻¹^2*(-(2*nativeTargetX S p*orbitD 0 (logRadius F) p)^2+(orbitD 0 T.Y p)^2)/(nativeTargetX S p)+
+    (S.μ⁻¹^2*((-(2*nativeTargetX S p*orbitD 0 (logRadius F) p)^2+(orbitD 0 T.Y p)^2)/(nativeTargetX S p))+
       (-(2*nativeTargetX S p*orbitD 1 (logRadius F) p)^2+(orbitD 1 T.Y p)^2)/(nativeTargetX S p))=_
   unfold nativeTargetX
   have v0:0<S.V p:=V_pos S hp
@@ -148,7 +149,7 @@ private theorem native_connTrace_one (S:Space)(T:GlobalTwist S){p:OrbitPlane}(hp
   simp_rw [nativeTargetX_partial_log S T hp]
   unfold pairing conformalDot dxConformal dyConformal
   change scale F.k p*
-    (S.μ⁻¹^2*(-2*(2*nativeTargetX S p*orbitD 0 (logRadius F) p)*orbitD 0 T.Y p)/(nativeTargetX S p)+
+    (S.μ⁻¹^2*((-2*(2*nativeTargetX S p*orbitD 0 (logRadius F) p)*orbitD 0 T.Y p)/(nativeTargetX S p))+
       -2*(2*nativeTargetX S p*orbitD 1 (logRadius F) p)*orbitD 1 T.Y p/(nativeTargetX S p))=_
   unfold nativeTargetX
   have v0:0<S.V p:=V_pos S hp
