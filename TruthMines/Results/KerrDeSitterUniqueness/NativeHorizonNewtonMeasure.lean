@@ -104,7 +104,8 @@ private theorem newton_lintegral_polar3 {f:E₃→ℝ≥0∞}(hf:Measurable f):
       rw [Measure.volumeIoiPow,lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hm]
       change (∫⁻ r:Ioi (0:ℝ),(fun s:ℝ=>ENNReal.ofReal (s^2)*
         (∫⁻ w:UnitSphere 3,f (s•(w:E₃)) ∂surfaceMeasure 3)) r.val ∂volume.comap Subtype.val)=_
-      exact lintegral_subtype_comap (show MeasurableSet (Ioi (0:ℝ)) from measurableSet_Ioi) _
+      exact lintegral_subtype_comap (μ:=volume) (show MeasurableSet (Ioi (0:ℝ)) from measurableSet_Ioi)
+        (fun s:ℝ=>ENNReal.ofReal (s^2)*(∫⁻ w:UnitSphere 3,f (s•(w:E₃)) ∂surfaceMeasure 3))
 
 private theorem newtonAngular_enn_eq {a:E₃}{r b:ℝ}(hr:0≤r)
     (hd:0<newtonPlanarSq ‖a‖ r b):
