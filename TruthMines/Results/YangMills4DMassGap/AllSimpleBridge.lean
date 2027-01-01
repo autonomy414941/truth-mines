@@ -41,7 +41,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Results.YangMills4DMassGap
 
-open Filter Set MeasureTheory TruthMines.QuaternionRotation
+open Filter Set MeasureTheory TruthMines.Core.Geometry.QuaternionRotation
 open TruthMines.Core.MeasureTheory.GaugeTheory TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped BigOperators Matrix Topology NNReal ENNReal
 
