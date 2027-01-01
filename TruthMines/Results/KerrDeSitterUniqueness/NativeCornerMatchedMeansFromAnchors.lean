@@ -108,7 +108,7 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
       (show (-1:ℝ)≤ -(Real.pi/512) by linarith [Real.pi_lt_four])
       (show Real.pi/512≤(1:ℝ) by linarith [Real.pi_lt_four]))
       (cornerPackedRect_compact _ _ _ _).isClosed
-    rw [closure_ball (by positivity : 0<Real.pi/512)] at H
+    rw [closure_ball (microscopicEuclidean (0,Real.pi/8)) (by positivity : Real.pi/512≠0)] at H
     exact H
   have hD0:D⊆K0:=by
     simpa [K0,cornerAnchorLower,cornerAnchorWidth] using hball false
