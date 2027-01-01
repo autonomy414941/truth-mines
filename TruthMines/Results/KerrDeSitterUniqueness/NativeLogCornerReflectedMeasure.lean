@@ -191,7 +191,7 @@ theorem cornerNormalizedPull_gradSq (M t:ℝ){f:OrbitPlane→ℝ}{z:E₂}
   have hs:DifferentiableAt ℝ (f∘euclideanPlane) (horizonAffine t 0 false z):=
     hf'.comp _ euclideanPlane.differentiableAt
   let g: E₂→ℝ:=(f∘euclideanPlane)∘horizonAffine t 0 false
-  have hd:DifferentiableAt ℝ g z:=hs.comp z (horizonAffine_smooth t 0 false).differentiable (by simp) z
+  have hd:DifferentiableAt ℝ g z:=hs.comp z ((horizonAffine_smooth t 0 false).differentiable (by simp) z)
   have hp(i:Fin 2):partialDeriv i (cornerNormalizedPull M t f) z=M⁻¹*partialDeriv i g z:=by
     unfold partialDeriv
     rw [cornerNormalizedPull_eq,
