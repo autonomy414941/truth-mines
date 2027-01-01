@@ -12,7 +12,7 @@ to zero. Thus it is precisely the hyperplane embedding, as a morphism
 of projective schemes rather than merely as a set of points. -/
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

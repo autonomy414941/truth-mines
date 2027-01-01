@@ -10,7 +10,7 @@ nilpotents. No flatness of the center and no reduction is assumed. -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open ChowPush SingularTame ProjectiveSpace
 universe u

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.QuotientProjectiveBaseChange
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.QuotientProjectiveBaseChange
 
 /-! # Composing actual quotient embeddings of projective bundles
 
@@ -8,7 +8,7 @@ Their maps are compared on simultaneous affine frames for all three
 locally free sheaves, not by an abstract identification of the images. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits SymmetricAlgebra
-open TruthMines.Core.Geometry.EtaleMotives Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives Projectivization
 open TruthMines.Core.Algebra.SymmetricGrading
 open Projectivization.Relative TopologicalSpace.Opens
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

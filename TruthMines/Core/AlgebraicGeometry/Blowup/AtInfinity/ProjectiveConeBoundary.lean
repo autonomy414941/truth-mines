@@ -11,7 +11,7 @@ quotient S ↦ 0. This comparison is over the global blowup and retains the
 entire scheme structure of the boundary (Stacks 42.53(5)--(7)). -/
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

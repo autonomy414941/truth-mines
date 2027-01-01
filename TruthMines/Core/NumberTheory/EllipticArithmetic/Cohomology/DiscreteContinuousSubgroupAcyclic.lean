@@ -18,7 +18,7 @@ open TruthMines.Core.CategoryTheory
 open TruthMines.Core.CategoryTheory.DerivedExactPostcomposition
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open _root_.ContinuousCohomology TopRep ContRepresentation HomologicalComplex
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open TruthMines.Core.NumberTheory.PadicHodge
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

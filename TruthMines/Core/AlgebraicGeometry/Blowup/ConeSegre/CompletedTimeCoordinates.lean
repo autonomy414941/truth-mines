@@ -10,7 +10,7 @@ the exceptional divisor its initial form goes to the polynomial variable
 with coefficient one in the independent grading on (gr I)[S]. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)

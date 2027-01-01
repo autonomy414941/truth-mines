@@ -16,7 +16,7 @@ global continuous section of the subgroup quotient is assumed. -/
 open CategoryTheory TopRep ContRepresentation HomologicalComplex
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteTuples
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 

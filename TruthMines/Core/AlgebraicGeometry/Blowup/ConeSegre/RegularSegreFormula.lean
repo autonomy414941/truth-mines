@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularSegrePolarization
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.GeometricSegreClass
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSegreMoments
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveSegreMoments
 /-! # Transfer of the genuine geometric moments
 The ordinary fundamental family of a mixed-dimensional scheme, with its
 generic lengths, pulls back under a flat bundle projection. Thus transfer
@@ -10,7 +10,7 @@ under the *polarized* comparison uses the whole scheme, not a top-dimensional
 or reduced replacement. The signed quotient convention is explicit. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 open Projectivization Relative ProjectiveSpace
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre

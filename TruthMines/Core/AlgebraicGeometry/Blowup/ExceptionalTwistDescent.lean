@@ -1,14 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalChartMaps
-public import TruthMines.Core.Geometry.EtaleMotives.LocallyDirectedChartDescent
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveBundleChowFormula
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTautologicalQuotient
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.LocallyDirectedChartDescent
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveBundleChowFormula
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveTautologicalQuotient
 
 /-! # The positive relative Rees twist is the exceptional divisor ideal -/
 public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 set_option backward.isDefEq.respectTransparency false

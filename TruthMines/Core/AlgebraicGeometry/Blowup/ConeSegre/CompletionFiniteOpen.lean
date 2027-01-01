@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedRefinedCone
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ProjectiveQuotientComposition
-public import TruthMines.Core.Geometry.EtaleMotives.VectorAffineZeroSection
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorAffineZeroSection
 
 /-! # Base change preserves the finite open of a completed normal bundle
 
@@ -11,7 +11,7 @@ The description at infinity uses the quotient by the scalar line,
 so no flatness or reducedness assumption is imposed on the test. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives Projectivization
 open Projectivization.Relative NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
