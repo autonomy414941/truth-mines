@@ -59,6 +59,8 @@ theorem logCorner_logDensity_gradient_sq (S:Space)(T:GlobalTwist S)(left north:B
       (fun p=>(g∘m) p-Real.log κ) z:=by
     rw [dot_eq_dsum,dot_eq_dsum]
     simp_rw [d_local_eq 1 _ he]
+  change conformalDot 1 f f z=(logCornerRadius r0 z)^2*
+    ∑i:Fin 2,(d S.μ i (nativeAxisLogLapse S) (m z)+d S.μ i A.p (m z))^2
   rw [hD,conformalDot_sub_const 1 _ hgm,logCornerPull_dot _ _ _ _ hg hg]
   rw [dot_eq_dsum]
   congr 1
@@ -119,19 +121,19 @@ theorem logCorner_overlap_densities_compare (S:Space)(T:GlobalTwist S)(left nort
   have hr2:0≤r2:=sq_nonneg _
   have hη:0<η:=axisSquareEta_pos B
   have hAcomp:AA≤2*DD+2*PP:=by
-    calc AA ≤ ∑i:Fin 2,2*(aD i+pD i)^2+2*pD i^2:=by
+    calc AA ≤ ∑i:Fin 2,(2*(aD i+pD i)^2+2*pD i^2):=by
           apply Finset.sum_le_sum
           intro i _
           nlinarith [corner_square_add_bound (aD i+pD i) (pD i)]
       _ = _ := by unfold DD PP; rw [Finset.sum_add_distrib,Finset.mul_sum,Finset.mul_sum]
   have hPcomp:PP≤2*DD+2*AA:=by
-    calc PP ≤ ∑i:Fin 2,2*(aD i+pD i)^2+2*aD i^2:=by
+    calc PP ≤ ∑i:Fin 2,(2*(aD i+pD i)^2+2*aD i^2):=by
           apply Finset.sum_le_sum
           intro i _
           nlinarith [corner_square_add_bound (aD i+pD i) (aD i)]
       _ = _ := by unfold DD AA; rw [Finset.sum_add_distrib,Finset.mul_sum,Finset.mul_sum]
   have hBcomp:BB≤8*TT+8*B^2*PP:=by
-    calc BB ≤ ∑i:Fin 2,8*Z i^2+8*B^2*pD i^2:=by
+    calc BB ≤ ∑i:Fin 2,(8*Z i^2+8*B^2*pD i^2):=by
           apply Finset.sum_le_sum
           intro i _
           have hbi:bD i=2*Z i-2*b*pD i:=nativeAxisNormalizedTwist_gradient S T north hz i
@@ -165,11 +167,13 @@ theorem logCorner_overlap_densities_compare (S:Space)(T:GlobalTwist S)(left nort
     calc G=r2*(Q+PP+TT):=hG
          _≤r2*(2*(2*Q+AA+TT+BB)+2*DD):=mul_le_mul_of_nonneg_left hGE hr2
          _=2*E+2*D:=by rw [hD]; dsimp [E]; ring
-         _≤2*(10/η*H)+2*D:=add_le_add_right (mul_le_mul_of_nonneg_left hEbound (by norm_num)) _
+         _≤2*(10/η*H)+2*D:=add_le_add_right (mul_le_mul_of_nonneg_left hEbound (by norm_num : 0≤(2:ℝ))) (2*D)
          _≤_:=by
            have H1:0≤(20/η)*D:=mul_nonneg (div_nonneg (by norm_num) hη.le) hDpos
            have H2:0≤2*H:=by positivity
-           nlinarith only [H1,H2]
+           calc 2*(10/η*H)+2*D ≤ (2*(10/η*H)+2*D)+(20/η*D+2*H):=
+                  le_add_of_nonneg_right (add_nonneg H1 H2)
+                _ = _:=by ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
