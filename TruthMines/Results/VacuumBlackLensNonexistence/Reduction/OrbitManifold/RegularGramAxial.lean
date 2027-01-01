@@ -138,7 +138,7 @@ theorem regular_axial_block_det_pos (S : SmoothVacuumBlackHoleExterior)
   exact (OrbitSpace.axial_gram_posSemidef_and_det_pos (S.Φ₁ p) (S.Φ₂ p)
     (OrbitSpace.axialBlock G) haxsym
     (fun c hc=>by rw [haxquad];exact axial_tangent_spacelike_in_exterior S hp.1 _ _ hc)
-    (fun c hc=>by rw [haxquad,hc,map_zero];simp)).2 hLI
+    (fun c hc=>by rw [haxquad,hc,map_zero])).2 hLI
 
 end
 
