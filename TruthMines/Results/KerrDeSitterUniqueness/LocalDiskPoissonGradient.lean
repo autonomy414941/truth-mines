@@ -106,7 +106,7 @@ theorem normalized_firstMoment_tendsto {u : Plane→ℝ} (hu : ContDiff ℝ ∞ 
       exact (hmod (mem_ball.mp (ball_subset_ball hrδ.le hy))).le)
   rw [Real.norm_eq_abs,E,diskVolume_real _ hr0.le,← show c=surfaceMass/2 from rfl] at hb
   rw [show (∫ y in ball (0:Plane) r,d y)/r^2-c*d 0=
-    ((∫ y in ball (0:Plane) r,d y)-c*r^2*d 0)/r^2 by field_simp [hr0.ne']; ring,
+    ((∫ y in ball (0:Plane) r,d y)-c*r^2*d 0)/r^2 by field_simp [hr0.ne'],
     abs_div,abs_of_pos (sq_pos_of_pos hr0)]
   -- Use the estimate before division, with the strictly smaller target ε/2.
   have hsmall : |(∫ y in ball (0:Plane) r,d y)-c*r^2*d 0|≤ε/2*r^2 := by
@@ -134,7 +134,7 @@ private theorem firstMoment_source_bound {f : Plane→ℝ} (hf : Continuous f)
   have hpow : (r^2)^(3/4:ℝ)=r*Real.sqrt r := by
     rw [← Real.rpow_natCast,← Real.rpow_mul hr.le]
     norm_num only [Nat.cast_ofNat]
-    rw [show (2:ℝ)*(3/4)=1+1/2 by norm_num,Real.rpow_add hr,Real.rpow_one,← Real.sqrt_eq_rpow]
+    rw [show (3/2:ℝ)=1+1/2 by norm_num,Real.rpow_add hr,Real.rpow_one,← Real.sqrt_eq_rpow]
   refine H.trans ((mul_le_mul_of_nonneg_left hL hr.le).trans_eq ?_)
   rw [diskVolume_real _ hr.le,Real.mul_rpow (div_nonneg surfaceMass_pos.le (by norm_num)) (sq_nonneg r),hpow]
   ring
@@ -198,7 +198,7 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
     change |∫ w : UnitSphere 2,(R•(w:Plane)) j*u (R•(w:Plane)) ∂surfaceMeasure 2|≤_
     have HB : |∫ w : UnitSphere 2,(R•(w:Plane)) j*u (R•(w:Plane)) ∂surfaceMeasure 2|≤R*M*surfaceMass :=
       by simpa only [Real.norm_eq_abs,surfaceMass] using H
-    exact HB.trans_eq (by field_simp [hR.ne']; ring)
+    exact HB.trans_eq (by field_simp [hR.ne'])
   have hd : |d|≤surfaceMass*M/R+2*Real.sqrt R*C := by
     have e : d=F R-(F R-d) := by ring
     rw [e]
@@ -207,6 +207,67 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
   rw [abs_mul,abs_of_pos (div_pos surfaceMass_pos (by norm_num))] at hd
   apply (le_div_iff₀ (div_pos surfaceMass_pos (by norm_num))).2
   simpa [C,mul_comm,mul_left_comm,mul_assoc] using hd
+
+/-- Localizing the signed derivative estimate by an actual smooth disk
+extension; the source and boundary data remain those of the original
+function. -/
+theorem signed_poisson_partial_bound {u : Plane→ℝ} {x : Plane} {r R M : ℝ}
+    (hr : 0<r) (hrR : r<R) (hu : ContDiffOn ℝ ∞ u (ball x R))
+    (hbound : ∀ y∈closedBall x r, |u y|≤M) (j : Fin 2) :
+    |partialDeriv j u x|≤
+      (surfaceMass*M/r+2*Real.sqrt r*(surfaceMass/2)^(3/4:ℝ)*
+        diskFourthNorm (Laplacian.laplacian u) x r)/(surfaceMass/2) := by
+  obtain ⟨v,hv,hev,hlap⟩ := exists_smooth_disk_extension hr hrR hu
+  let w (y : Plane) := v (y+x)
+  have hw : ContDiff ℝ ∞ w := hv.comp (contDiff_id.add contDiff_const)
+  have hb (y : Plane) (hy : y∈closedBall (0:Plane) r) : |w y|≤M := by
+    have hy' : y+x∈closedBall x r := by simpa [mem_closedBall,dist_zero_right,dist_eq_norm] using hy
+    rw [show w y=u (y+x) from hev hy']
+    exact hbound _ hy'
+  have H := signed_poisson_partial_bound_origin hw j hr hb
+  have e : v=ᶠ[𝓝 x] u := by
+    filter_upwards [Metric.ball_mem_nhds x hr] with y hy
+    exact hev (ball_subset_closedBall hy)
+  have hgrad : partialDeriv j w 0=partialDeriv j u x := by
+    unfold partialDeriv
+    rw [show fderiv ℝ w 0=fderiv ℝ v (0+x) from fderiv_comp_add_right v x 0,zero_add,e.fderiv_eq]
+  have hsource : diskFourthNorm (Laplacian.laplacian w) 0 r=
+      diskFourthNorm (Laplacian.laplacian u) x r := by
+    unfold diskFourthNorm
+    congr 1
+    simp_rw [show Laplacian.laplacian w=fun y=>Laplacian.laplacian v (y+x)
+      from funext (laplacian_translate v x)]
+    rw [integral_ball_translate (fun y=>|Laplacian.laplacian v y|^(4:ℝ))]
+    apply setIntegral_congr_fun measurableSet_ball
+    intro y hy
+    rw [hlap hy]
+  rwa [hgrad,hsource] at H
+
+theorem signed_poisson_fderiv_bound {u : Plane→ℝ} {x : Plane} {r R M : ℝ}
+    (hr : 0<r) (hrR : r<R) (hu : ContDiffOn ℝ ∞ u (ball x R))
+    (hbound : ∀ y∈closedBall x r, |u y|≤M) :
+    ‖fderiv ℝ u x‖≤
+      2*((surfaceMass*M/r+2*Real.sqrt r*(surfaceMass/2)^(3/4:ℝ)*
+        diskFourthNorm (Laplacian.laplacian u) x r)/(surfaceMass/2)) := by
+  let B := (surfaceMass*M/r+2*Real.sqrt r*(surfaceMass/2)^(3/4:ℝ)*
+        diskFourthNorm (Laplacian.laplacian u) x r)/(surfaceMass/2)
+  have hB : ∀ j : Fin 2, |partialDeriv j u x|≤B :=
+    fun j=>signed_poisson_partial_bound hr hrR hu hbound j
+  have hp : 0≤B := (abs_nonneg _).trans (hB 0)
+  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
+  intro v
+  rw [Real.norm_eq_abs,directional_eq_sum]
+  calc
+    |∑ i : Fin 2, v i*partialDeriv i u x| ≤ ∑ i : Fin 2, |v i*partialDeriv i u x| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : Fin 2, ‖v‖*B := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [abs_mul]
+      exact mul_le_mul (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v i)
+        (hB i) (abs_nonneg _) (norm_nonneg _)
+    _ = 2*B*‖v‖ := by simp [Fin.sum_univ_two]; ring
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 end
