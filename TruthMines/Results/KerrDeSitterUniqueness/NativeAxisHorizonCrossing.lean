@@ -60,8 +60,10 @@ theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠
     have H:=acc t ht
     rw [←compat t ht] at H
     fin_cases i
-    · simpa using (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
-    · simpa using (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
+    · change HasDerivAt (fun s=>(deriv q s).1) (geoAcceleration S.μ F (q t) (deriv q t).1 (deriv q t).2 0) t
+      exact (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
+    · change HasDerivAt (fun s=>(deriv q s).2) (geoAcceleration S.μ F (q t) (deriv q t).1 (deriv q t).2 1) t
+      exact (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
   obtain ⟨a,b,ap,ab,br,W0,Wd,_,_,c,cn,hE⟩:=
     native_crossing_negativeVariation S T hJ hr hc reg hin unit ac hcross hx hy htrans h0 h1
   let d:=r-2*a
@@ -95,8 +97,9 @@ theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠
     rw [show 0+a-(d+a)=-d by ring,abs_neg,abs_of_pos dp]
   have N:=actual_affine_energy_minimum_second CD oo OD (fun p hp=>V_pos S hp) kin
     isOpen_Ioo dp inc gs Ws img unit' minim W0 Wd
-  have H:=actual_affine_energy_line_jet oo kin isOpen_Ioo dp.le inc gs Ws img
-  have eq:=H.2.unique hE
+  have H:=actual_affine_energy_line_jet (μ:=S.μ) oo kin isOpen_Ioo dp.le inc gs Ws img
+  have hE':HasDerivAt (deriv (fun e:ℝ=>∫t in (0:ℝ)..d,affineAreaEnergy S.μ F (γ t) (deriv γ t) (W t) (deriv W t) e)) c 0:=hE
+  have eq:=H.2.unique hE'
   linarith only [N,eq,cn]
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
