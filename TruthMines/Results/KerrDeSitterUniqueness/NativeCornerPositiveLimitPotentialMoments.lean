@@ -59,7 +59,9 @@ theorem nativeCorner_positive_limit_potential_moments
   have hQc:ContinuousOn Q U:=continuousOn_const.mul (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hs))
   have hDpos:∀ᶠ n in atTop,0<D n (t n):=(tendsto_order.1 hD).1 0 hDstar
   have point(z:E₂)(hz:z∈U):Tendsto (fun n=>W (Qn n z)) atTop (𝓝 (W (Q z))):=by
-    have hs₀:= (hlim {z} isCompact_singleton (singleton_subset_iff.mpr hz)).tendsto_at (by simp)
+    have hs₀:Tendsto (fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n) z)
+        atTop (𝓝 (σ z)):=
+      (hlim {z} isCompact_singleton (singleton_subset_iff.mpr hz)).tendsto_at (show z∈({z}:Set E₂) by simp)
     have hs₁:Tendsto (fun n=>2*nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n) z)
         atTop (𝓝 (2*σ z)):=tendsto_const_nhds.mul hs₀
     have he:=Real.continuous_exp.continuousAt.tendsto.comp hs₁
@@ -115,9 +117,9 @@ theorem nativeCorner_positive_limit_potential_moments
       have E1:u+(1/2)=t n+(s+1):=by dsimp [u];ring
       rw [E0,E1] at H0
       have hF0:IntegrableOn (fun z=>f (cornerShiftEquiv u z)) K₀:=by
-        simpa [f,cornerNormalizedPull] using HF.1
+        simpa [f,cornerNormalizedPull,K₀] using HF.1
       have hB0:(∫z in K₀,f (cornerShiftEquiv u z))≤N*(D n u)^k:=by
-        simpa [f,cornerNormalizedPull,D] using HF.2
+        simpa [f,cornerNormalizedPull,D,K₀] using HF.2
       have hB1:(∫z in K₀,f (cornerShiftEquiv u z))≤C:=hB0.trans
         (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hd₀.le hdu hk.le) hN)
       have Hf:IntegrableOn (fun z=>f (cornerShiftEquiv (t n) z)) K:=Hs.1.mpr (H0.1.mp hF0)
@@ -134,8 +136,8 @@ theorem nativeCorner_positive_limit_potential_moments
   let f:OrbitPlane→ℝ:=fun z=>W (Q (microscopicEuclidean z))
   have H(s:ℝ):IntegrableOn f (rect s (s+1) (Real.pi/2)):=by
     have E:microscopicEuclidean ⁻¹' cornerPackedRect s (s+1) 0 (Real.pi/2)=rect s (s+1) (Real.pi/2):=by ext p;rfl
-    rw [←E,←microscopicEuclidean_integrableOn]
-    exact (hunit s).1
+    rw [←E]
+    exact (microscopicEuclidean_integrableOn (fun z=>W (Q z)) _).1 (hunit s).1
   have E:microscopicEuclidean ⁻¹' cornerPackedRect a b 0 (Real.pi/2)=rect a b (Real.pi/2):=by ext p;rfl
   rw [microscopicEuclidean_integrableOn,E]
   exact orbitRect_integrable_of_unit f H a b
