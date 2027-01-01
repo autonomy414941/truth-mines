@@ -77,8 +77,8 @@ theorem halfTrace_sub_sq_le (A B : SUN 2) :
       sq_nonneg ‖B.1 1 0 - A.1 1 0‖]
   linarith
 
-/-- Exact multisurface defect bound for the one-time-step wrapping rectangle. -/
 omit [∀ μ, NeZero (L μ)] in
+/-- Exact multisurface defect bound for the one-time-step wrapping rectangle. -/
 theorem temporalRectangle_defect_le (U : GaugeConfig 2 L) (x : Site4D L)
     {d : Fin 4} (hd : 0 < d) (n : ℕ) :
     1-halfTrace (rectangleHolonomy U x 0 d 1 n) ≤
@@ -168,6 +168,6 @@ theorem windingTrace_adjacent_expectation_le (β : ℝ) (x : Site4D L)
   simp_rw [integral_wilsonMeasure, ht] at hh
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hh
   change _ ≤ 2*(L d:ℝ)^2 * wilsonExpectation 2 L β (e x)
-  convert hh using 1 <;> ring
+  convert hh using 1; ring
 
 end TruthMines.Results.YangMills4DMassGap.PolyakovCeiling
