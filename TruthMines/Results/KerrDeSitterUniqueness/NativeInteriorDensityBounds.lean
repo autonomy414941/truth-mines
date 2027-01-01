@@ -134,15 +134,17 @@ theorem nativeInterior_p_disk_bounds {Λ J δ:ℝ}
         exact (le_add_of_nonneg_left (abs_nonneg (p z))).trans he)).trans hEB
   exact ⟨hU,hps,hIp,hIg,hP,hGrad⟩
 
-/-- A uniform density comparison on any fixed-radius physical
-interior disk centered a positive distance from all four edges. -/
-theorem nativeInterior_density_harnack {Λ J δ R:ℝ}
+/-- A uniform density comparison and true logarithmic first-derivative
+bound on a fixed-radius physical interior disk centered a positive
+distance from all four edges. -/
+theorem nativeInterior_density_harnack_gradient {Λ J δ R:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδ':δ<Real.pi/2)(hR:0<R)(hsmall:4*R≤δ/2):
     ∃ C≥1,∀ (S:Space)(T:GlobalTwist S)(c:E₂),S.Λ=Λ→T.J=J→
       c 0∈Icc δ (S.μ*Real.pi-δ)→c 1∈Icc δ (Real.pi-δ)→
       ball c (4*R)⊆interiorDomain2 S ∧
       let ρ:=physicalCoord S T 0
-      ∀ z∈closedBall c (2*R),1/C≤ρ z/ρ c ∧ ρ z/ρ c≤C:=by
+      ∀ z∈closedBall c (2*R),1/C≤ρ z/ρ c ∧ ρ z/ρ c≤C ∧
+        ‖fderiv ℝ (fun x=>Real.log (ρ x)) z‖≤C:=by
   obtain ⟨K,HK⟩:=fixedSpin_interior_sigma_upper_physical hΛ hJ
     (by linarith:0<δ/2) (by linarith:δ/2<Real.pi/2)
   obtain ⟨C,hC,HC⟩:=positive_potential_harnack_gradient
@@ -186,9 +188,24 @@ theorem nativeInterior_density_harnack {Λ J δ R:ℝ}
   have H:=HC c ρ V (Ueq.symm ▸ hs) (Ueq.symm ▸ hV)
     (by rw [Ueq];exact hpw) z hz
   have hCp:0<C:=by linarith
-  refine ⟨(le_div_iff₀ h0).2 ?_,(div_le_iff₀ h0).2 H.2.1⟩
+  refine ⟨(le_div_iff₀ h0).2 ?_,(div_le_iff₀ h0).2 H.2.1,H.2.2.2⟩
   convert H.1 using 1
   ring
+
+/-- A uniform density comparison on any fixed-radius physical
+interior disk centered a positive distance from all four edges. -/
+theorem nativeInterior_density_harnack {Λ J δ R:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδ':δ<Real.pi/2)(hR:0<R)(hsmall:4*R≤δ/2):
+    ∃ C≥1,∀ (S:Space)(T:GlobalTwist S)(c:E₂),S.Λ=Λ→T.J=J→
+      c 0∈Icc δ (S.μ*Real.pi-δ)→c 1∈Icc δ (Real.pi-δ)→
+      ball c (4*R)⊆interiorDomain2 S ∧
+      let ρ:=physicalCoord S T 0
+      ∀ z∈closedBall c (2*R),1/C≤ρ z/ρ c ∧ ρ z/ρ c≤C:=by
+  obtain ⟨C,hC,H⟩:=nativeInterior_density_harnack_gradient hΛ hJ hδ hδ' hR hsmall
+  refine ⟨C,hC,?_⟩
+  intro S T c hS hT hc0 hc1
+  obtain ⟨hU,h⟩:=H S T c hS hT hc0 hc1
+  exact ⟨hU,fun z hz=>⟨(h z hz).1,(h z hz).2.1⟩⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
