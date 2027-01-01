@@ -125,7 +125,7 @@ theorem logCornerAxisGradient_compare (S : Space) (left north : Bool) {r0 : ℝ}
   have hf : ContDiff ℝ ∞ f := hS.comp euclideanPlane.contDiff
   have hg : ContDiff ℝ ∞ g := by
     change ContDiff ℝ ∞ (fun x:E₂=>Real.log r0-(EuclideanSpace.proj (0:Fin 2)) x)
-    exact contDiff_const.sub (EuclideanSpace.proj (0:Fin 2)).contDiff
+    exact contDiff_const.sub (EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)).contDiff
   have hfd : ‖fderiv ℝ f z‖=r*nativeOpenAxisGradient S (m p) := by
     rw [show ‖fderiv ℝ f z‖=
       Real.sqrt (conformalDot 1 (S.a∘m) (S.a∘m) p) from cornerPacked_gradient_norm (hS.differentiable (by simp) _)]
@@ -138,8 +138,12 @@ theorem logCornerAxisGradient_compare (S : Space) (left north : Bool) {r0 : ℝ}
     rw [dot_eq_dsum]
   have hgd : ‖fderiv ℝ g z‖≤1 := by
     have he : fderiv ℝ g z= -(EuclideanSpace.proj (0:Fin 2)) := by
-      rw [show g=(fun x:E₂=>Real.log r0-(EuclideanSpace.proj (0:Fin 2)) x) from rfl,
-        ((hasFDerivAt_const z (Real.log r0)).sub (EuclideanSpace.proj (0:Fin 2)).hasFDerivAt).fderiv,zero_sub]
+      have h0 : HasFDerivAt (fun _ : E₂=>Real.log r0) (0:E₂→L[ℝ]ℝ) z := hasFDerivAt_const _ _
+      have h1 : HasFDerivAt (EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2))
+          (EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)) z := (EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)).hasFDerivAt
+      have hh := (h0.sub h1).fderiv
+      change fderiv ℝ g z=0-EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2) at hh
+      simpa only [zero_sub] using hh
     rw [he,norm_neg]
     apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
     intro v
@@ -154,10 +158,10 @@ theorem logCornerAxisGradient_compare (S : Space) (left north : Bool) {r0 : ℝ}
   rw [logCornerPhysicalMap_target,logCornerAxisGradient,he,fderiv_add
     (hf.differentiable (by simp) z) (hg.differentiable (by simp) z),←hfd]
   constructor
-  · exact (norm_add_le _ _).trans (add_le_add_left hgd _)
+  · exact (norm_add_le _ _).trans (add_le_add (le_refl _) hgd)
   · have H:=norm_sub_le (fderiv ℝ f z+fderiv ℝ g z) (fderiv ℝ g z)
     rw [add_sub_cancel_right] at H
-    exact H.trans (add_le_add_left hgd _)
+    exact H.trans (add_le_add (le_refl _) hgd)
 
 /-- The bounded outer logarithmic seam specified by the actual polar
 overlap geometry, with a small negative longitudinal margin. -/
@@ -270,7 +274,7 @@ theorem logCornerAxisOuterSeam_transport (S : Space) (T : GlobalTwist S) (left n
       _ ≤ r z*Gc z := mul_le_mul_of_nonneg_right hlo hc
       _ ≤ r z*(r z*Gp (m z)+1) := mul_le_mul_of_nonneg_left H hrp
       _ = (r z)^2*Gp (m z)+r z := by ring
-      _ ≤ _ := add_le_add_left hhi _
+      _ ≤ _ := add_le_add (le_refl _) (show r z≤C from hhi)
   · rw [hGeq,←integral_const_mul,←hconst,←integral_add (hGc.const_mul C) (integrable_const C)]
     apply setIntegral_mono_on hrG ((hGc.const_mul C).add (integrable_const C)) hD
     intro z hz
