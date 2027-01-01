@@ -83,7 +83,7 @@ private theorem positive_newton_upper4 {R:ℝ}(hR:0<R)(c:E₄)(u V:E₄→ℝ)
   have hsrc:(16*u p)/(2*surfaceMass4)*(∫ y in ball p r,(‖p-y‖^2)⁻¹*V y)≤u p/2:=by
     calc _≤(16*u p)/(2*surfaceMass4)*(surfaceMass4/16):=
           mul_le_mul_of_nonneg_left hs.2 (by positivity)
-      _=_:=by field_simp [hm.ne'];ring
+      _=_:=by field_simp [hm.ne']
   have H:u p≤4/(surfaceMass4*r^4)*L+u p/2:=
     Hmean.trans (add_le_add (mul_le_mul_of_nonneg_left hmean (by positivity)) hsrc)
   have Hhalf:u p/2≤4/(surfaceMass4*r^4)*L:=by linarith
