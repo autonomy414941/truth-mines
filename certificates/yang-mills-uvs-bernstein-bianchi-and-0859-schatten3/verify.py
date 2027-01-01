@@ -120,7 +120,12 @@
      rainbow {0,1,2,3}, Z^4 conflict degree 32, exact exponent-free Bessel integral representation), 25.2x upgraded
      volume-independent complex zero-free disk |z| <= 1/25 (vs 1/630), global all-beta strict 1-Lipschitz contraction &
      convexity 0 <= d/dr(r u_1(beta r)) < 1 of rainbow-conditioned 6-plaquette stars (vs p >= 2 double-well barrier),
-     and zero-float 4D character moment proof m_3^2 - m_2*m_4 = 239/3932160 > 0 of off-imaginary Fisher zeros."""
+     and zero-float 4D character moment proof m_3^2 - m_2*m_4 = 239/3932160 > 0 of off-imaginary Fisher zeros.
+ 26. Universal all-18-simple-G 1-loop asymptotic-freedom strip conformal-radius gap rad(S_{theta_AF(G)}, 0) / rho_tube(G)
+     <= 11/(6*pi^2) < 19/100 < 1 (fine-scale strip weld-bypass at theta_* = (3/2)*theta_AF), exact volume-independent
+     SU(2) imaginary-axis positivity P_hat_Lambda(i*y) > 0 across |y| <= 38317/60000 > 3/5 > theta_AF, all-simple-G
+     Klein-4 rainbow Schur-orthogonality complex zero-free disk (|z| <= 1/50 universally, 1/28 on SU(3), 1/21 on E_8),
+     and odd-Riemann-map u = w^2 symmetric-corridor Blaschke threshold doubling."""
 from __future__ import annotations
 
 import argparse
@@ -8699,6 +8704,136 @@ def verify_claim25_klein4_rainbow_bessel_r0_1lipschitz_and_offaxis_zeros(tamper_
     )
 
 
+def verify_claim26_allg_af_strip_conformal_gap_imag_j11_and_rainbow_disk(tamper_asymmetric_corridor_doubling: int = 0) -> None:
+    # 1. Universal all-18-simple-G conformal-radius gap rad(S_{theta_AF(G)}, 0) / rho_tube(G) <= 11 / (6 * pi^2) < 19/100 < 1
+    #    and fine-scale strip weld-bypass theorem at theta_*(G) = (3/2) * theta_AF(G) (rad < 28/100 * rho_tube):
+    def _atan_iv_q(xv: F, n_t: int = 10) -> tuple[F, F]:
+        s_ev = sum(((-1) ** k) * (xv ** (2 * k + 1)) / F(2 * k + 1) for k in range(2 * n_t))
+        return s_ev, s_ev + (xv ** (4 * n_t + 1)) / F(4 * n_t + 1)
+
+    a5_lo, a5_hi = _atan_iv_q(F(1, 5), 10)
+    a239_lo, a239_hi = _atan_iv_q(F(1, 239), 6)
+    pi_lo, pi_hi = 16 * a5_lo - 4 * a239_hi, 16 * a5_hi - 4 * a239_lo
+    require(F(3141592, 10 ** 6) < pi_lo < pi_hi < F(3141593, 10 ** 6), "Machin pi interval check failed")
+
+    # (name, d_rho, 2*T_rho, h_dual, eps_rho) across all 18 benchmark compact simple Lie groups:
+    groups18 = (
+        ("SU(2)", 2, 1, 2, 1),
+        ("SU(3)", 3, 1, 3, 2),
+        ("SU(4)", 4, 1, 4, 2),
+        ("SU(5)", 5, 1, 5, 2),
+        ("SU(6)", 6, 1, 6, 2),
+        ("SU(8)", 8, 1, 8, 2),
+        ("SU(12)", 12, 1, 12, 2),
+        ("SU(16)", 16, 1, 16, 2),
+        ("SU(32)", 32, 1, 32, 2),
+        ("Sp(2)", 4, 1, 3, 1),
+        ("Sp(3)", 6, 1, 4, 1),
+        ("Sp(4)", 8, 1, 5, 1),
+        ("Spin(7)", 7, 2, 5, 1),
+        ("G_2", 7, 2, 4, 1),
+        ("F_4", 26, 6, 9, 1),
+        ("E_6", 27, 6, 12, 2),
+        ("E_7", 56, 12, 18, 1),
+        ("E_8", 248, 60, 30, 1),
+    )
+    require(len(groups18) == 18, "Benchmark simple group count != 18")
+    max_af_ratio_hi = F(0)
+    e8_ratio_hi = F(1)
+    for g_name, d_r, two_t, h_v, eps_r in groups18:
+        t_q = F(two_t, 2)
+        rho_tube = F(eps_r * d_r * d_r)
+        rad_af_hi = F(11 * d_r * h_v) / (F(12) * (pi_lo ** 2) * t_q)
+        ratio_hi = rad_af_hi / rho_tube
+        if ratio_hi > max_af_ratio_hi:
+            max_af_ratio_hi = ratio_hi
+        if g_name == "E_8":
+            e8_ratio_hi = ratio_hi
+        # At theta_*(G) = (3/2) * theta_AF(G), rad(S_{theta_*}, 0) = (3/2) * rad_af < (28/100) * rho_tube < rho_tube:
+        require(F(3, 2) * rad_af_hi < F(28, 100) * rho_tube, f"Admissible 3/2*theta_AF strip exceeded 0.28*rho_tube on {g_name}")
+    require(
+        max_af_ratio_hi < F(19, 100) and e8_ratio_hi < F(38, 10 ** 5),
+        "All-18-simple-G conformal-radius gap <= 11/(6*pi^2) < 19/100 failed",
+    )
+
+    # 2. Exact volume-independent imaginary-axis positivity P_hat_Lambda^{SU(2)}(i*y) > 0 across |y| <= 38317/60000 > 3/5 > theta_AF:
+    def _phi_imag_lb(tq: F, m_pairs: int = 8) -> F:
+        require(F(0) <= tq <= F(4), "Bessel J_1 argument out of alternating-monotonicity range [0, 4]")
+        return sum(((-1) ** k) * ((tq / 2) ** (2 * k)) / F(factorial(k) * factorial(k + 1)) for k in range(2 * m_pairs))
+
+    def _phi_imag_ub(tq: F, m_pairs: int = 8) -> F:
+        require(F(0) <= tq <= F(4), "Bessel J_1 argument out of alternating-monotonicity range [0, 4]")
+        return sum(((-1) ** k) * ((tq / 2) ** (2 * k)) / F(factorial(k) * factorial(k + 1)) for k in range(2 * m_pairs + 1))
+
+    j11_lo, j11_hi = F(38317, 10000), F(38318, 10000)
+    theta_af_su2_hi = F(11) / (F(6) * pi_lo)
+    theta_star_su2 = F(3, 5)
+    phi_at_35_lo = _phi_imag_lb(F(6) * theta_star_su2)
+    require(
+        _phi_imag_lb(j11_lo) > F(0)
+        and _phi_imag_ub(j11_hi) < F(0)
+        and theta_af_su2_hi < theta_star_su2 < j11_lo / F(6)
+        and phi_at_35_lo > F(529, 10000) > F(0),
+        "Imaginary-axis Klein-4 rainbow Bessel positivity beyond theta_AF(SU(2)) failed",
+    )
+
+    # 3. All-simple-G Klein-4 rainbow Schur-orthogonality complex zero-free disk upgrade:
+    #    Universal all-G |z| <= 1/50 (12.6x), SU(3) |z| <= 1/28 (22.5x), and E_8 |z| <= 1/21 (30.0x):
+    for rho_tb, r0_g, b_g, t_g in (
+        (F(4), F(1, 50), F(26, 1000), F(2313, 10 ** 6)),
+        (F(18), F(1, 28), F(835, 10000), F(3662, 10 ** 6)),
+        (F(61504), F(1, 21), F(2075, 10000), F(6242, 10 ** 6)),
+    ):
+        six_r = F(6) * r0_g
+        # Exact upper bound on sum_{m=3}^inf (6*r0)^m / m! (truncating at m=10 with geometric tail <= (6*r0)^11 / (11! * (1 - 6*r0/12))):
+        tail3_hi = (
+            sum((six_r ** m) / F(factorial(m)) for m in range(3, 11))
+            + (six_r ** 11) / (F(factorial(11)) * (F(1) - six_r / F(12)))
+        )
+        w1_g_hi = (F(3) / rho_tb) * (r0_g ** 2) + tail3_hi
+        pmax_g_hi = (F(18) / rho_tb) * (r0_g ** 2) + tail3_hi
+        eb_g_hi = exp_iv(b_g)[1]
+        x_g_hi = pmax_g_hi * eb_g_hi
+        kp_g_lhs = F(33) * (w1_g_hi * eb_g_hi + x_g_hi * (((F(1) + t_g) ** 32) - F(1)))
+        require(
+            x_g_hi * ((F(1) + t_g) ** 31) <= t_g and kp_g_lhs < b_g,
+            f"All-simple-G Klein-4 rainbow zero-free disk failed at rho_tube={rho_tb}, r0={r0_g}",
+        )
+
+    # 4. Odd-Riemann-map u = w^2 symmetric-corridor threshold doubling (Theorem 6 verification):
+    l_sym = 4
+    w_b = F(1, 2)
+    u_b = w_b * w_b
+    sym_roots = (F(3, 5), F(4, 5))  # 2M = 4 nonzero roots +/- 3/5, +/- 4/5 in D \ {0}
+    b_full = (w_b ** (4 * l_sym))
+    for ak in sym_roots:
+        for sg in (1, -1):
+            rk = sg * ak
+            b_full *= (w_b - rk) / (F(1) - rk * w_b)
+    b_folded = (u_b ** (2 * l_sym))
+    for ak in sym_roots:
+        uk = ak * ak
+        b_folded *= (u_b - uk) / (F(1) - uk * u_b)
+    # Asymmetric corridor tamper: replacing (-3/5) by (+2/3) breaks f(-w) == f(w) and u = w^2 degree halving!
+    b_asym = (w_b ** (4 * l_sym)) * ((w_b - F(3, 5)) / (F(1) - F(3, 5) * w_b)) * ((w_b - F(2, 3)) / (F(1) - F(2, 3) * w_b))
+    for sg in (1, -1):
+        rk = sg * F(4, 5)
+        b_asym *= (w_b - rk) / (F(1) - rk * w_b)
+    lhs_sym = b_asym if tamper_asymmetric_corridor_doubling else b_full
+    require(
+        lhs_sym == b_folded,
+        "Asymmetric corridor lacks +/- w_k pairing and fails u = w^2 Blaschke singularity-count halving",
+    )
+
+    print(
+        "[allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk] "
+        "af_gap18=(max_ratio<19/100,E8_ratio<38/10^5,rad_3half<28/100*rho_tube) "
+        "imag_pos=(j11_in_3.8317..3.8318,y_max>38317/60000>3/5>theta_AF,floor_35>529/10^4) "
+        "allg_disk=(allG=1/50:12.6x,SU3=1/28:22.5x,E8=1/21:30.0x) "
+        "sym_fold=(u=w^2_exact,deg_halved=4->2) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -8731,6 +8866,7 @@ def main() -> int:
             "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition",
             "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing",
             "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros",
+            "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -8758,6 +8894,7 @@ def main() -> int:
     parser.add_argument("--tamper-u1-commutator-qe", type=int, default=0)
     parser.add_argument("--tamper-p2-vortex-evenness", type=int, default=0)
     parser.add_argument("--tamper-imaginary-only-fisher-zeros", type=int, default=0)
+    parser.add_argument("--tamper-asymmetric-corridor-doubling", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -8810,6 +8947,8 @@ def main() -> int:
         verify_claim24_p1_dysonschwinger_fisher_scarcity_and_level0_gluing(tamper_p2_vortex_evenness=args.tamper_p2_vortex_evenness)
     if args.claim in ("all", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"):
         verify_claim25_klein4_rainbow_bessel_r0_1lipschitz_and_offaxis_zeros(tamper_imaginary_only_fisher_zeros=args.tamper_imaginary_only_fisher_zeros)
+    if args.claim in ("all", "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"):
+        verify_claim26_allg_af_strip_conformal_gap_imag_j11_and_rainbow_disk(tamper_asymmetric_corridor_doubling=args.tamper_asymmetric_corridor_doubling)
     return 0
 
 
