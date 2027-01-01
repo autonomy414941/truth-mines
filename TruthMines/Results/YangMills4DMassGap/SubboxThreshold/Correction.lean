@@ -38,22 +38,24 @@ private theorem correction_mono {k θ E Y C:ℝ}
     have h12:=h1.sub h2
     change HasDerivAt f _ y at h12
     convert h12 using 1
-    rw [show 1+θ-1=θ by ring]
+    rw [show 1+θ-1=θ by ring,id_eq]
     ring
   apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
   · intro y hy
+    have hy0:0≤y:=hy.1
     have h1:ContinuousAt (fun y:ℝ=>Real.log (1+y)) y:=
-      (continuousAt_const.add continuousAt_id).log (by have:=hy.1;positivity)
+      (continuousAt_const.add continuousAt_id).log (by positivity)
     have h2:ContinuousAt (fun y:ℝ=>Real.log (1+y^(1+θ)/E^θ)) y:=
       (continuousAt_const.add ((Real.continuous_rpow_const (by linarith : 0≤1+θ)).continuousAt.div_const _)).log
-        (by have:=hy.1;positivity)
+        (by positivity)
     exact ((h1.const_mul k).sub h2).continuousWithinAt
   · intro y hy
     rw [interior_Icc] at hy
     exact (hd y hy.1).differentiableAt.differentiableWithinAt
   · intro y hy
     rw [interior_Icc] at hy
-    rw [(hd y hy.1).deriv]
+    have hy0:0<y:=hy.1
+    rw [(hd y hy0).deriv]
     have hpow: y^θ/E^θ≤C:=by
       rw [←Real.div_rpow hy.1.le hE.le]
       exact (Real.rpow_le_rpow (div_nonneg hy.1.le hE.le)
@@ -61,7 +63,7 @@ private theorem correction_mono {k θ E Y C:ℝ}
     have hpos:0≤(1+θ)*y^θ/E^θ:=by positivity
     have hpart:((1+θ)*y^θ/E^θ)/(1+y^(1+θ)/E^θ)≤(1+θ)*C:=by
       calc
-        _≤(1+θ)*y^θ/E^θ:=div_le_self hpos (by have hn:0≤y^(1+θ)/E^θ:=by positivity;linarith)
+        _≤(1+θ)*y^θ/E^θ:=div_le_self hpos (by exact le_add_of_nonneg_right (div_nonneg (Real.rpow_nonneg hy0.le _) hEP.le))
         _=(1+θ)*(y^θ/E^θ):=by ring
         _≤_:=mul_le_mul_of_nonneg_left hpow (by positivity)
     have hkpart:k/(1+Y)≤k/(1+y):=
@@ -87,8 +89,8 @@ theorem correction_power_le {m n v:ℕ} (hmn:m<n)(hnv:n<v)
   have hnR:0<(n:ℝ):=by exact_mod_cast hn
   have hnmp:0<n-m:=by omega
   have hnmR:0<((n-m:ℕ):ℝ):=by exact_mod_cast hnmp
-  have hθ:0<θ:=by dsimp [θ];positivity
-  have hk:0<k:=by dsimp [k];positivity
+  have hθ:0<θ:=by dsimp [θ];exact div_pos (by exact_mod_cast (show 0<v-n by omega)) hnmR
+  have hk:0<k:=by dsimp [k];exact div_pos (by exact_mod_cast (show 0<v by omega)) hnR
   have hEθ:0<E^θ:=Real.rpow_pos_of_pos hE θ
   have hθmul:θ*((n-m:ℕ):ℝ)=((v-n:ℕ):ℝ):=div_mul_cancel₀ _ hnmR.ne'
   have hθsum:(1+θ)*((n-m:ℕ):ℝ)=((v-m:ℕ):ℝ):=by
@@ -99,12 +101,12 @@ theorem correction_power_le {m n v:ℕ} (hmn:m<n)(hnv:n<v)
       Real.rpow_natCast,Real.rpow_natCast,div_mul_cancel₀ _ (pow_pos hE _).ne']
   have hRy: R y≤z:=by
     apply (pow_le_pow_iff_left₀ (by dsimp [R];positivity) hz hnmp.ne').mp
-    apply (mul_le_mul_iff_right₀ (pow_pos hE (v-n))).mp
+    apply le_of_mul_le_mul_right _ (pow_pos hE (v-n))
     rw [hRpow y hy]
     exact (hH.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ he heE _) (pow_nonneg hz _))).trans_eq (by ring)
   have hRL:L≤R Y:=by
     apply (pow_le_pow_iff_left₀ hL (by dsimp [R];positivity) hnmp.ne').mp
-    apply (mul_le_mul_iff_right₀ (pow_pos hE (v-n))).mp
+    apply le_of_mul_le_mul_right _ (pow_pos hE (v-n))
     rw [hRpow Y hY.le]
     exact hLpow
   have hCY:(Y/E)^θ≤C:=by
