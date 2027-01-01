@@ -194,7 +194,6 @@ theorem retainedScaledPotential_unit_lp_le {pExp h : ℝ} (hpExp : 1<pExp)
     funext z
     change |s^2*Q (s • z+c)|^pExp=_
     rw [abs_mul,abs_of_nonneg (sq_nonneg s),Real.mul_rpow (sq_nonneg s) (abs_nonneg _)]
-    rfl
   change (∫ z in ball (0:E₂) 1, |retainedScaledPotential Q y s z|^pExp) ≤ _
   rw [E,integral_const_mul,affineDiskIntegral F c hs 1,mul_one,←mul_assoc]
   have hpow : (s^2)^pExp≤s^2 := by
@@ -257,7 +256,7 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
     have heq : s*‖microscopicEuclidean (x/s,(t-y)/s)‖=‖microscopicEuclidean (x,t)-c‖ := by
       rw [←hpoint x t,blowupAffine,add_sub_cancel_right,norm_smul,Real.norm_eq_abs,abs_of_pos hs]
     apply mem_closedBall_zero_iff.mpr
-    apply (mul_le_mul_left hs).mp
+    apply (mul_le_mul_left₀ hs).mp
     rw [heq]
     rw [mem_closedBall,dist_eq_norm] at hb
     simpa only [show s*r=h*r/2 by dsimp [s]; ring] using hb
@@ -280,9 +279,9 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
     rw [hcenter,hD _ hb1,htpoint] at Kt
     change _≤_ ∧ _≤_
     constructor
-    · apply (mul_le_mul_left hs).mp
+    · apply (mul_le_mul_left₀ hs).mp
       convert Kt.1 using 1 <;> ring
-    · apply (mul_le_mul_left hs).mp
+    · apply (mul_le_mul_left₀ hs).mp
       convert Kt.2 using 1 <;> ring
 
 /-- A uniform reference disk and genuine logarithmic comparison from the
@@ -339,7 +338,6 @@ theorem retainedOddDensity_log_mean_concentric {M : ℝ} (hM : 0≤M) :
   have hDN : r*orbD 0 G (0,0) =
       (h*r/2)*partialDeriv 0 f (microscopicEuclidean (0,y)) := by
     rw [hD _ hzeroBall,hzero,blowupAffine_zero]
-    unfold c s
     ring
   change |diskMean (fun z:E₂=>Real.log (G (euclideanPlane z))) c₀ d-
     Real.log (r*orbD 0 G (0,0))|≤Real.log 2048 at hmean
