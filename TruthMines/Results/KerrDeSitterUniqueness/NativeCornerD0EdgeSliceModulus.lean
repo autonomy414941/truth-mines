@@ -68,7 +68,7 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
     ext i
     fin_cases i
     · change (polarAffine 0 e upper (microscopicEuclidean p)) 0=p.1
-      rw [H.1];rfl
+      rw [H.1,zero_add];rfl
     · change (polarAffine 0 e upper (microscopicEuclidean p)) 1=e+cornerNormalSign upper*p.2
       rw [H.2]
       cases upper <;> simp [cornerNormalSign,microscopicEuclidean]
@@ -122,8 +122,12 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
     rw [hE]
     change p.1∈Icc a b∧e+cornerNormalSign upper*p.2∈Icc (if upper then Real.pi/2-r else 0)
       (if upper then Real.pi/2 else r)↔_
-    cases upper <;> simp only [cornerNormalSign,cornerNormalOffset,e,ite_true,ite_false,one_mul,zero_add,
-      mem_Icc] <;> constructor <;> rintro ⟨hx,hy⟩ <;> exact ⟨hx,⟨by linarith [hy.1,hy.2],by linarith [hy.1,hy.2]⟩⟩
+    cases upper
+    · change (p.1∈Icc a b∧0+1*p.2∈Icc 0 r)↔_
+      simp
+    · change (p.1∈Icc a b∧Real.pi/2+(-1)*p.2∈Icc (Real.pi/2-r) (Real.pi/2))↔_
+      constructor <;> rintro ⟨hx,hy⟩ <;>
+        exact ⟨hx,⟨by linarith [hy.1,hy.2],by linarith [hy.1,hy.2]⟩⟩
   let F:=fun z=>‖planarGradient q z‖^(3/2:ℝ)
   have hF:IntegrableOn F K:=hraw.1.1
   have hFb:(∫z in K,F z)≤N:=hraw.1.2
@@ -134,6 +138,7 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
   have hFm:(∫p in rect a b r,(F∘E) p)≤N:=by
     have HE:=hEp.setIntegral_preimage_emb E.measurableEmbedding F J
     rw [hEJ] at HE
+    change (∫p in rect a b r,F (E p))≤N
     rw [HE]
     exact (setIntegral_mono_set hF (Eventually.of_forall fun z=>Real.rpow_nonneg (norm_nonneg _) _) hJK.eventuallySubset).trans hFb
   have hdi:IntegrableOn (fun p=>|orbD 1 u p|^(3/2:ℝ)) (rect a b r):=by
@@ -145,16 +150,22 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
     intro p hp
     have hdiff:DifferentiableAt ℝ W (E p):=(hWs p (hrect hp)).differentiableAt (by simp)
     have hEdef:E=(polarAffine 0 e upper)∘microscopicEuclidean:=rfl
+    have hdiff':DifferentiableAt ℝ W (polarAffine 0 e upper (microscopicEuclidean p)):=hdiff
     have hcomp:DifferentiableAt ℝ (W∘polarAffine 0 e upper) (microscopicEuclidean p):=
-      hdiff.comp _ ((polarAffine_smooth 0 e upper).differentiable (by simp) _)
+      hdiff'.comp _ ((polarAffine_smooth 0 e upper).differentiable (by simp) _)
     have H:orbD 1 u p=polarSign upper 1*partialDeriv 1 W (E p):=by
-      rw [heu,hEdef,←Function.comp_assoc,retainedPacked_orbD_at hcomp 1,polarAffine_partial 0 e upper hdiff 1]
+      rw [heu,hEdef,←Function.comp_assoc]
+      calc
+        _ = partialDeriv 1 (W∘polarAffine 0 e upper) (microscopicEuclidean p):=
+          retainedPacked_orbD_at hcomp 1
+        _ = _ := polarAffine_partial 0 e upper hdiff' 1
     have HW:partialDeriv 1 W (E p)=partialDeriv 1 q (E p):=by
       unfold W nativeCornerD0NormalizedEdgePotential partialDeriv q
       rw [fderiv_sub_const]
     rw [H,HW,abs_mul,show |polarSign upper 1|=1 by cases upper <;> simp [polarSign],one_mul]
+    change |partialDeriv 1 q (E p)|^(3/2:ℝ)≤‖planarGradient q (E p)‖^(3/2:ℝ)
     apply Real.rpow_le_rpow (abs_nonneg _) _ (by norm_num)
-    simpa [F,planarGradient] using microscopic_coordinate_abs_le (planarGradient q (E p)) 1
+    exact microscopic_coordinate_abs_le (planarGradient q (E p)) 1
   have hm:(∫p in rect a b r,|orbD 1 u p|^(3/2:ℝ))≤N:=
     (setIntegral_mono_on hdi hFi (measurableSet_Icc.prod measurableSet_Icc) hle).trans hFm
   exact rectangle_trace_L1_modulus_of_threeHalves hU hab.le (by positivity:r≥0) hN u hu hrect hdi hm
