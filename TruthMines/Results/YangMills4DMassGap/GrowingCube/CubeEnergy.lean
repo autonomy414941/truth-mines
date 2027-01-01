@@ -75,7 +75,7 @@ theorem cubeMean_zero (hL:2≤L) : cubeMean L 0=0:=by
     simp [twoBoxStage]
     omega
   · intro p _
-    exact (((continuous_plaquetteHolonomy p).subtype_val.matrix_trace).re.div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    exact ((Complex.continuous_re.comp ((continuous_plaquetteHolonomy p).subtype_val.matrix_trace)).div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 theorem cubeMean_le (b:ℝ) : cubeMean L b≤48*(L:ℝ)^4:=by
   unfold cubeMean
@@ -102,7 +102,8 @@ theorem cube_energy_window {a b:ℝ} (ha:0<a) (hab:a<b)
   have h0':actualWilsonLogPurity (S:=cubeSpatial) (N:=2) (p:=L) a=23/1000:=by simpa [growingLogPurity] using h0
   have h1':actualWilsonLogPurity (S:=cubeSpatial) (N:=2) (p:=L) b=3/50:=by simpa [growingLogPurity] using h1
   have h:=actual_energy_window_uncertainty (S:=cubeSpatial) (N:=2) (p:=L) ha hab h0' h1' hp hm
-  have hD:0<48*(L:ℝ)^4 := by have hL:0<(L:ℝ):=by exact_mod_cast NeZero.pos L;positivity
+  have hL:0<(L:ℝ):=by exact_mod_cast (NeZero.pos L)
+  have hD:0<48*(L:ℝ)^4 := by positivity
   unfold cubeEnergyDensity
   rw [←sub_div,←mul_div_assoc]
   exact div_le_div_of_nonneg_right h hD.le
