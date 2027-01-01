@@ -50,9 +50,10 @@ theorem logCornerAxisGradient_native (S : Space) (left north : Bool) {r0 : ℝ}
   cornerPacked_gradient_norm ((logCornerSigma_smooth_reflected S left north hr).differentiable (by simp) _)
 
 theorem logCornerAxisGradient_continuous (S : Space) (left north : Bool) {r0 : ℝ}
-    (hr : 0<r0) : Continuous (logCornerAxisGradient S left north r0) :=
-  (((logCornerSigma_smooth_reflected S left north hr).comp euclideanPlane.contDiff)
-    .fderiv_right (m:=0) (by simp)).continuous.norm
+    (hr : 0<r0) : Continuous (logCornerAxisGradient S left north r0) := by
+  have hs : ContDiff ℝ ∞ (logCornerSigma S left north r0∘euclideanPlane) :=
+    (logCornerSigma_smooth_reflected S left north hr).comp euclideanPlane.contDiff
+  exact (hs.fderiv_right (m:=0) (by simp)).continuous.norm
 
 private theorem logCorner_constLap (c : ℝ) (z : OrbitPlane) :
     conformalLaplacian 1 (fun _=>c) z=0 := by
@@ -122,7 +123,9 @@ theorem logCornerAxisGradient_compare (S : Space) (left north : Bool) {r0 : ℝ}
   let g: E₂→ℝ:=fun x=>Real.log r0-x 0
   have hS := S.a_smooth.comp (logCornerMap_smooth S.μ left north r0)
   have hf : ContDiff ℝ ∞ f := hS.comp euclideanPlane.contDiff
-  have hg : ContDiff ℝ ∞ g := contDiff_const.sub (EuclideanSpace.proj (0:Fin 2)).contDiff
+  have hg : ContDiff ℝ ∞ g := by
+    change ContDiff ℝ ∞ (fun x:E₂=>Real.log r0-(EuclideanSpace.proj (0:Fin 2)) x)
+    exact contDiff_const.sub (EuclideanSpace.proj (0:Fin 2)).contDiff
   have hfd : ‖fderiv ℝ f z‖=r*nativeOpenAxisGradient S (m p) := by
     rw [show ‖fderiv ℝ f z‖=
       Real.sqrt (conformalDot 1 (S.a∘m) (S.a∘m) p) from cornerPacked_gradient_norm (hS.differentiable (by simp) _)]
@@ -169,7 +172,7 @@ theorem logCornerAxisOuterSeam_compact : IsCompact logCornerAxisOuterSeam := by
     · intro hz
       exact ⟨euclideanPlane z,hz,microscopicEuclidean_leftInv z⟩
     · rintro ⟨p,hp,rfl⟩
-      change euclideanPlane (microscopicEuclidean p)∈_
+      change euclideanPlane (microscopicEuclidean p)∈Icc (-Real.log (5/4)) (Real.log 2)×ˢ Icc 0 (Real.pi/6)
       rw [microscopicEuclidean_plane]
       exact hp
   rw [he]
@@ -223,14 +226,14 @@ theorem logCornerAxisOuterSeam_transport (S : Space) (T : GlobalTwist S) (left n
   have hb : b<S.μ*Real.pi := by dsimp [b]; linarith
   have hO : IsCompact O := logCornerAxisOuterSeam_compact
   have hP₀ : IsCompact P₀ := hO.image (logCornerPhysicalMap_smooth S left north r0).continuous
-  have hPP : P⊆P₀ := image_subset m hsub
+  have hPP : P⊆P₀ := Set.image_mono hsub
   have hsector : D⊆logCornerAxisSector := hsub.trans logCornerAxisOuterSeam_sector
   have hmap (x : E₂) (hx : x∈P₀) : physicalTargetPoint S x∈nativeOpenAxisWindow S north δ a b := by
     rcases hx with ⟨z,hz,rfl⟩
     exact logCornerAxisOuterSeam_window S left north hr hrδ hrx hz
-  have hGp : IntegrableOn Gp P volume :=
-    (((nativeOpenAxisGradient_continuous S).comp (physicalTargetPoint_smooth S).continuous)
-      .continuousOn.integrableOn_compact hP₀).mono_set hPP
+  have cg : Continuous Gp :=
+    (nativeOpenAxisGradient_continuous S).comp (physicalTargetPoint_smooth S).continuous
+  have hGp : IntegrableOn Gp P volume := (cg.continuousOn.integrableOn_compact hP₀).mono_set hPP
   have hHp : IntegrableOn Hp P volume :=
     (((nativeOpenAxisSquareDensity_continuousOn S T north ha hb hδ hδπ).comp
       (physicalTargetPoint_smooth S).continuous.continuousOn hmap).integrableOn_compact hP₀).mono_set hPP
@@ -250,7 +253,7 @@ theorem logCornerAxisOuterSeam_transport (S : Space) (T : GlobalTwist S) (left n
     (logCornerPhysicalMap_integrableOn_iff S left north hr hD hsector Gp).mp hGp
   have hGeq : (∫ z in P,Gp z)=(∫ z in D,(r z)^2*Gp (m z)):=
     logCornerPhysicalMap_integral S left north hr hD hsector Gp
-  letI : IsFiniteMeasure (volume.restrict D : Measure E₂) :=
+  let _ : IsFiniteMeasure (volume.restrict D : Measure E₂) :=
     isFiniteMeasure_restrict.mpr ((measure_mono hsub).trans_lt hO.measure_lt_top).ne
   have hconst : (∫ _z in D,C)=C*(volume : Measure E₂).real D := by
     rw [setIntegral_const,smul_eq_mul,mul_comm]
@@ -258,6 +261,7 @@ theorem logCornerAxisOuterSeam_transport (S : Space) (T : GlobalTwist S) (left n
   · rw [hGeq,←integral_const_mul,←hconst,←integral_add hrG (integrable_const C)]
     apply setIntegral_mono_on (hGc.const_mul _) (hrG.add (integrable_const C)) hD
     intro z hz
+    change (r0/2)*Gc z≤(r z)^2*Gp (m z)+C
     have hrp : 0≤r z := (logCornerRadius_pos hr _).le
     have ⟨hlo,hhi⟩:=logCorner_outer_radius_bounds hr (θ:=z 1) (hsub hz).1
     have hc : 0≤Gc z := norm_nonneg _
@@ -270,6 +274,7 @@ theorem logCornerAxisOuterSeam_transport (S : Space) (T : GlobalTwist S) (left n
   · rw [hGeq,←integral_const_mul,←hconst,←integral_add (hGc.const_mul C) (integrable_const C)]
     apply setIntegral_mono_on hrG ((hGc.const_mul C).add (integrable_const C)) hD
     intro z hz
+    change (r z)^2*Gp (m z)≤C*Gc z+C
     have hrp : 0≤r z := (logCornerRadius_pos hr _).le
     have ⟨_,hhi⟩:=logCorner_outer_radius_bounds hr (θ:=z 1) (hsub hz).1
     have H:r z*Gp (m z)≤Gc z+1 := (logCornerAxisGradient_compare S left north hr z).2
