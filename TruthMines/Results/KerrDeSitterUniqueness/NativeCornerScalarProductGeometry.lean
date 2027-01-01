@@ -39,7 +39,7 @@ theorem cornerProductChart_coords (l:ℝ)(p:OrbitPlane):
     (cornerProductChart l p) 0=p.1 ∧ (cornerProductChart l p) 1=l+p.2:=by
   change (horizonAffine 0 l false (microscopicEuclidean p)) 0=p.1 ∧
     (horizonAffine 0 l false (microscopicEuclidean p)) 1=l+p.2
-  simpa only [Bool.false_eq_true,ite_false,zero_add] using
+  simpa [microscopicEuclidean] using
     horizonAffine_coords 0 l false (microscopicEuclidean p)
 
 theorem cornerProductChart_smooth (l:ℝ):ContDiff ℝ ∞ (cornerProductChart l):=
@@ -49,13 +49,15 @@ theorem cornerProductChart_orbD (l:ℝ){f:E₂→ℝ}{p:OrbitPlane}
     (hf:DifferentiableAt ℝ f (cornerProductChart l p))(i:Fin 2):
     orbD i (f∘cornerProductChart l) p=partialDeriv i f (cornerProductChart l p):=by
   let v:=f∘horizonAffine 0 l false
+  have hfa:DifferentiableAt ℝ f (horizonAffine 0 l false (microscopicEuclidean p)):=hf
   have hd:DifferentiableAt ℝ v (microscopicEuclidean p):=
-    hf.comp _ ((horizonAffine_smooth 0 l false).differentiable (by simp) _)
+    hfa.comp (microscopicEuclidean p) ((horizonAffine_smooth 0 l false).differentiable (by simp) (microscopicEuclidean p))
   change orbD i (v∘microscopicEuclidean) p=_
   rw [retainedPacked_orbD_at hd i]
   change partialDeriv i (f∘horizonAffine 0 l false) (microscopicEuclidean p)=_
-  rw [horizonAffine_partial 0 l false hf]
-  cases i using Fin.cases <;> simp [horizonSign,cornerProductChart]
+  rw [horizonAffine_partial 0 l false hfa]
+  change horizonSign false i * partialDeriv i f (horizonAffine 0 l false (microscopicEuclidean p)) = _
+  fin_cases i <;> simp [horizonSign,cornerProductChart]
 
 def cornerPackedRect (a b l u:ℝ):Set E₂:=
   {z|z 0∈Icc a b∧z 1∈Icc l u}
