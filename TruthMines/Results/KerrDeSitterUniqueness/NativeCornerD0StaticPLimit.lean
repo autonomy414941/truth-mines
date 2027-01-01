@@ -99,7 +99,7 @@ theorem nativeCornerD0NormalizedP_equation (S:Space)(T:GlobalTwist S)(left north
   unfold halfPlanePSource halfPlaneDriftDot cornerStaticDrift
   rw [H.2.2.1,hv]
   simp only [Fin.sum_univ_two]
-  rw [fd 0,fd 1,←pdv 0,←pdv 1]
+  rw [fd 0,fd 1,←pdv 0,←pdv 1,hv]
 
 /-- Compact interior sets have one actual time window and a strictly
 positive angular margin. -/
@@ -427,16 +427,27 @@ theorem nativeCornerD0NormalizedP_static_limit
           simp [Q,cornerNormalizedPull]] at he
         rw [he,show cornerStaticDrift (q n) (p n) z-2*V n z-Q n z/2-F z=
           (cornerStaticDrift (q n) (p n) z-F z)+(-2*V n z)+(-(Q n z/2)) by ring]
-        calc
-          _≤|(cornerStaticDrift (q n) (p n) z-F z)+(-2*V n z)|+|-(Q n z/2)|:=abs_add_le _ _
-          _≤|cornerStaticDrift (q n) (p n) z-F z|+|-2*V n z|+|-(Q n z/2)|:=
-            add_le_add_right (abs_add_le _ _) _
-          _=_:=by rw [abs_mul,abs_of_nonneg (hVi n z),abs_neg,abs_div];norm_num;ring
+        change |(cornerStaticDrift (q n) (p n) z-F z)+(-2*V n z)+(-(Q n z/2))|≤
+          |cornerStaticDrift (q n) (p n) z-F z|+2*V n z+(1/2)*|Q n z|
+        have Hneg:|-2*V n z|=2*V n z:=by
+          rw [abs_mul,abs_of_nonneg (hVi n z)]
+          norm_num
+        have HQ:|-(Q n z/2)|=(1/2)*|Q n z|:=by
+          rw [abs_neg,abs_div]
+          norm_num [div_eq_mul_inv,mul_comm]
+        have H1:=abs_add_le (cornerStaticDrift (q n) (p n) z-F z) (-2*V n z)
+        have H2:=abs_add_le ((cornerStaticDrift (q n) (p n) z-F z)+(-2*V n z)) (-(Q n z/2))
+        rw [Hneg] at H1
+        rw [HQ] at H2
+        linarith
       _=_:=by
-        change (∫z in K,((fun z=>|cornerStaticDrift (q n) (p n) z-F z|)+(fun z=>2*V n z)+
-          (fun z=>(1/2)*|Q n z|)) z)=_
-        rw [integral_add (hi.add (hvi.1.const_mul 2)) (hqi.const_mul (1/2)),
-          integral_add hi (hvi.1.const_mul 2),integral_const_mul,integral_const_mul]
+        have H1:(∫z in K,|cornerStaticDrift (q n) (p n) z-F z|+2*V n z)=
+            (∫z in K,|cornerStaticDrift (q n) (p n) z-F z|)+∫z in K,2*V n z:=
+          integral_add hi (hvi.1.const_mul 2)
+        have H2:(∫z in K,|cornerStaticDrift (q n) (p n) z-F z|+2*V n z+(1/2)*|Q n z|)=
+            (∫z in K,|cornerStaticDrift (q n) (p n) z-F z|+2*V n z)+∫z in K,(1/2)*|Q n z|:=
+          integral_add (hi.add (hvi.1.const_mul 2)) (hqi.const_mul (1/2))
+        rw [H2,H1,integral_const_mul,integral_const_mul]
   have hpweak:=weak_poisson_of_compact_L1_source_limit hU p w F hps
     (fun K hK hKU=>(hwc.mono hKU).integrableOn_compact hK)
     (fun K hK hKU=>(hFc.mono hKU).integrableOn_compact hK) hpL1 hpsrc
