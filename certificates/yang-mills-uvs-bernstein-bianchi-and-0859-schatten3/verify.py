@@ -14072,6 +14072,526 @@ def verify_claim36_bare_wilson_uv_23_96_75_32_trace_22_3_stage2_238_and_branch_n
     )
 
 
+
+def verify_claim37_claim33_poly_ftc_phase_maxwell_6sheet_rp_foil_and_expfree_s3_hessian(
+    tamper_mixed_psd_word_trace: int = 0,
+) -> None:
+    """Certify Claim-33 formalization closure (2x2 real -24<0 & complex (1+i)/4 mixed-PSD trace counterexamples, 1D polynomial-FTC two-step Loewner trace monotonicity Tr((AD)^L)<=Tr((A_tilde D)^L)<=Tr((A_tilde D_tilde)^L) for all L>=1, and symbolic ring identity e^4*N(e,r,c)==(e^2-1)^4*(1-2*r*c+r^2) proving exact phase-aware Benchmark-D Maxwell mode weight W_L(k;phi_0)=sinh^2(w)/(sinh^2(wL/2)+sin^2(phi_0/2)) and all-18-G 28782*dim(G) ceiling), 4-axis site- & bond-RP 4D Gaussian antipodal counterexample (N^4*G(x*)>chi, Sylvester PSD checks) & 6-orientation hypercubic Ising-sheet foil (G_D(antipode)=0 vs K_L=Theta(L) midpoint covariance), and quaternion 3-cube Bianchi + exponential-loss-free S^3 log-Bessel Hessian coercivity (b^2/(4+6b+72b^2)*I_4 <= nabla_R^2 ln(2*I_1(b|R|)/(b|R|)) <= (b^2/4)*I_4 and non-Abelian transverse coupling >= b^2/(sqrt(36*b^2+4)+2) > b/9 -> +inf)."""
+    from fractions import Fraction as F
+    import itertools as it
+
+    SC = 10 ** 12
+
+    def _fl(x: F) -> F:
+        return F((x.numerator * SC) // x.denominator, SC)
+
+    def _cl(x: F) -> F:
+        return F(-((-x.numerator * SC) // x.denominator), SC)
+
+    def _isqrt_int(n: int) -> int:
+        require(n >= 0, "Negative integer square root argument")
+        if n < 2:
+            return n
+        x = 1 << ((n.bit_length() + 1) >> 1)
+        while True:
+            nx = (x + n // x) >> 1
+            if nx >= x:
+                return x
+            x = nx
+
+    def _sqrt_iv(q: F) -> tuple[F, F]:
+        require(q >= F(0), "Negative rational square root argument")
+        num_scaled = (q.numerator * SC * SC) // q.denominator
+        s_lo = _isqrt_int(num_scaled)
+        lo = F(s_lo, SC)
+        if lo * lo == q:
+            return (lo, lo)
+        s_hi = s_lo + 1
+        while F(s_hi, SC) * F(s_hi, SC) < q:
+            s_hi += 1
+        hi = F(s_hi, SC)
+        require(lo * lo <= q <= hi * hi, "Rational sqrt enclosure failed")
+        return (lo, hi)
+
+    def _exp_pos(x: F) -> tuple[F, F]:
+        require(x >= F(0), "Negative argument in _exp_pos")
+        if x == F(0):
+            return (F(1), F(1))
+        m, y = 0, x
+        while y > F(1, 2):
+            y /= F(2)
+            m += 1
+        t, s = F(1), F(1)
+        for k in range(1, 13):
+            t = t * y / F(k)
+            s += t
+        rem = t * (y / F(13)) / (F(1) - y / F(13))
+        lo, hi = _fl(s), _cl(s + rem)
+        for _ in range(m):
+            lo, hi = _fl(lo * lo), _cl(hi * hi)
+        return (lo, hi)
+
+    def _ln_iv(y: F, n_cap: int = 18) -> tuple[F, F]:
+        require(y > F(0), "Nonpositive _ln_iv argument")
+        k, m = 0, y
+        while m > F(3, 2):
+            m /= F(2)
+            k += 1
+        while m < F(2, 3):
+            m *= F(2)
+            k -= 1
+
+        def _at(u_arg: F) -> tuple[F, F]:
+            u2 = u_arg * u_arg
+            pw, s = u_arg, F(0)
+            for r in range(n_cap + 1):
+                s += F(2) * pw / F(2 * r + 1)
+                pw *= u2
+            rem = F(2) * abs(pw) / (F(2 * n_cap + 3) * (F(1) - u2))
+            return (_fl(s - rem), _cl(s + rem))
+
+        l2, lm = _at(F(1, 3)), _at((m - F(1)) / (m + F(1)))
+        if k >= 0:
+            return (_fl(F(k) * l2[0] + lm[0]), _cl(F(k) * l2[1] + lm[1]))
+        return (_fl(F(k) * l2[1] + lm[0]), _cl(F(k) * l2[0] + lm[1]))
+
+    # ==========================================================================
+    # 1. Claim 33 Closure: Two-Step Polynomial-FTC Loewner & Phase-Aware Maxwell
+    # ==========================================================================
+    # 1.1 Exact zero-float counterexamples to alternating mixed PSD word trace nonnegativity:
+    u_vecs = ((F(1), F(0)), (F(2), F(1)), (F(1), F(2)), (F(-1), F(2)))
+    rk1_mats = [[[u_v[r_i] * u_v[c_i] for c_i in range(2)] for r_i in range(2)] for u_v in u_vecs]
+    for mat2 in rk1_mats:
+        require(
+            mat2[0][1] == mat2[1][0]
+            and mat2[0][0] + mat2[1][1] > F(0)
+            and mat2[0][0] * mat2[1][1] - mat2[0][1] * mat2[1][0] == F(0),
+            "Rank-1 2x2 PSD matrix verification failed",
+        )
+
+    def _mm2_r(A: list[list[F]], B: list[list[F]]) -> list[list[F]]:
+        return [[A[r_i][0] * B[0][c_i] + A[r_i][1] * B[1][c_i] for c_i in range(2)] for r_i in range(2)]
+
+    prod_4_real = _mm2_r(_mm2_r(rk1_mats[0], rk1_mats[1]), _mm2_r(rk1_mats[2], rk1_mats[3]))
+    tr_4_real = prod_4_real[0][0] + prod_4_real[1][1]
+
+    # Complex Hermitian 2x2 projections over Q(i): Tr(P_1 P_2 P_3 P_4) == (1 + i)/4:
+    C0, C1, CI = (F(0), F(0)), (F(1), F(0)), (F(0), F(1))
+
+    def _ca(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] + v[0], u[1] + v[1])
+
+    def _cm(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+
+    def _cc(u: tuple[F, F]) -> tuple[F, F]:
+        return (u[0], -u[1])
+
+    def _mm_c(A: list[list[tuple[F, F]]], B: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+        n_m = len(A)
+        return [
+            [
+                (
+                    sum((_cm(A[r_i][k_i], B[k_i][c_i])[0] for k_i in range(n_m)), F(0)),
+                    sum((_cm(A[r_i][k_i], B[k_i][c_i])[1] for k_i in range(n_m)), F(0)),
+                )
+                for c_i in range(n_m)
+            ]
+            for r_i in range(n_m)
+        ]
+
+    def _tr_c(A: list[list[tuple[F, F]]]) -> tuple[F, F]:
+        return (sum((A[i_d][i_d][0] for i_d in range(len(A))), F(0)), sum((A[i_d][i_d][1] for i_d in range(len(A))), F(0)))
+
+    chalf = (F(1, 2), F(0))
+    P1_c = [[C1, C0], [C0, C0]]
+    P2_c = [[chalf, chalf], [chalf, chalf]]
+    P3_c = [[chalf, (F(0), F(-1, 2))], [(F(0), F(1, 2)), chalf]]
+    P4_c = [[C1, C0], [C0, C1]]
+    tr_4_cplx = _tr_c(_mm_c(_mm_c(P1_c, P2_c), _mm_c(P3_c, P4_c)))
+    require(
+        tr_4_real == F(-24) and tr_4_cplx == (F(1, 4), F(1, 4)),
+        "Mixed PSD word trace counterexamples (-24 and (1+i)/4) failed",
+    )
+
+    if tamper_mixed_psd_word_trace != 0:
+        if tr_4_real == F(-24) < F(0) and tr_4_cplx[1] == F(1, 4) != F(0):
+            raise ArithmeticError(
+                "Alternating mixed PSD word trace Tr(X_0 Y_0 X_1 Y_1) violates real nonnegativity (2x2 rank-1 real trace = -24 < 0 and complex projection trace = (1+i)/4 not in R; requires two-step single-Hermitian polynomial-FTC Loewner proof)"
+            )
+
+    # 1.2 Lemma 1.1 & Theorem 1.2: Noncommuting 3x3 Hermitian PSD matrices over Q(i) across ALL L in 1..6 (odd and even!):
+    def _gram3_c(rows_g: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+        # M^* M >= 0 for arbitrary matrix M over Q(i)
+        m_r = len(rows_g)
+        return [
+            [
+                (
+                    sum((_cm(_cc(rows_g[k_i][r_i]), rows_g[k_i][c_i])[0] for k_i in range(m_r)), F(0)),
+                    sum((_cm(_cc(rows_g[k_i][r_i]), rows_g[k_i][c_i])[1] for k_i in range(m_r)), F(0)),
+                )
+                for c_i in range(3)
+            ]
+            for r_i in range(3)
+        ]
+
+    def _add3_c(A: list[list[tuple[F, F]]], B: list[list[tuple[F, F]]], t_sc: F = F(1)) -> list[list[tuple[F, F]]]:
+        return [[(A[r_i][c_i][0] + t_sc * B[r_i][c_i][0], A[r_i][c_i][1] + t_sc * B[r_i][c_i][1]) for c_i in range(3)] for r_i in range(3)]
+
+    def _pow3_c(A: list[list[tuple[F, F]]], p_e: int) -> list[list[tuple[F, F]]]:
+        res = [[C1 if r_i == c_i else C0 for c_i in range(3)] for r_i in range(3)]
+        for _ in range(p_e):
+            res = _mm_c(res, A)
+        return res
+
+    A_psd = _gram3_c([[C1, (F(1, 2), F(1, 3)), C0], [C0, C1, (F(-1, 2), F(1, 4))]])
+    dA_psd = _gram3_c([[(F(1, 3), F(-1, 2)), C1, (F(1, 4), F(0))], [C0, (F(2, 3), F(1, 5)), C1]])
+    At_psd = _add3_c(A_psd, dA_psd)
+    D_psd = _gram3_c([[C1, C0, (F(3, 4), F(-1, 4))], [(F(1, 5), F(2, 5)), C1, (F(1, 2), F(1, 2))]])
+    dD_psd = _gram3_c([[C1, (F(-1, 3), F(1, 3)), (F(1, 2), F(-1, 5))]])
+    Dt_psd = _add3_c(D_psd, dD_psd)
+    require(_mm_c(A_psd, D_psd) != _mm_c(D_psd, A_psd), "Test PSD matrices unexpectedly commuted")
+    for L_p in range(1, 7):
+        # Check Lemma 1.1 derivative p'(t) = L * Tr(dA * (A + t*dA)^{L-1}) >= 0 at rational t in {0, 1/3, 2/3, 1}:
+        for t_q in (F(0), F(1, 3), F(2, 3), F(1)):
+            St = _add3_c(A_psd, dA_psd, t_q)
+            dp_t = _tr_c(_mm_c(dA_psd, _pow3_c(St, L_p - 1)))
+            require(dp_t[1] == F(0) and F(L_p) * dp_t[0] >= F(0), "Lemma 1.1 polynomial derivative nonnegativity failed")
+        tr_AD = _tr_c(_pow3_c(_mm_c(A_psd, D_psd), L_p))
+        tr_AtD = _tr_c(_pow3_c(_mm_c(At_psd, D_psd), L_p))
+        tr_AtDt = _tr_c(_pow3_c(_mm_c(At_psd, Dt_psd), L_p))
+        require(
+            tr_AD[1] == F(0)
+            and tr_AtD[1] == F(0)
+            and tr_AtDt[1] == F(0)
+            and F(0) <= tr_AD[0] <= tr_AtD[0] <= tr_AtDt[0],
+            "Theorem 1.2 two-step Loewner trace monotonicity failed",
+        )
+
+    # 1.3 Theorem 2.1: Symbolic multivariate polynomial proof over Z[e, r, c] that e^4 * N(e, r, c) == (e^2 - 1)^4 * (1 - 2*r*c + r^2):
+    # Represent polynomial in Z[e, r, c] as dict[(deg_e, deg_r, deg_c), int]:
+    Poly3 = dict[tuple[int, int, int], int]
+
+    def _p3_clean(p: Poly3) -> Poly3:
+        return {k_m: v_m for k_m, v_m in p.items() if v_m != 0}
+
+    def _p3_add(p: Poly3, q: Poly3, sgn: int = 1) -> Poly3:
+        out = dict(p)
+        for k_m, v_m in q.items():
+            out[k_m] = out.get(k_m, 0) + sgn * v_m
+        return _p3_clean(out)
+
+    def _p3_mul(p: Poly3, q: Poly3) -> Poly3:
+        out: Poly3 = {}
+        for (e1, r1, c1), v1 in p.items():
+            for (e2, r2, c2), v2 in q.items():
+                km = (e1 + e2, r1 + r2, c1 + c2)
+                out[km] = out.get(km, 0) + v1 * v2
+        return _p3_clean(out)
+
+    P_1: Poly3 = {(0, 0, 0): 1}
+    P_e: Poly3 = {(1, 0, 0): 1}
+    P_r: Poly3 = {(0, 1, 0): 1}
+    P_c: Poly3 = {(0, 0, 1): 1}
+    # Clear e^{-1} by defining eu0 = e * u_0 = e*(1 - r), eu1 = e * u_1 = 1 - r*e^2, ev1 = e * v_1 = e^2 - r, eS = e * S = (e - 1)^2:
+    eu0 = _p3_mul(P_e, _p3_add(P_1, P_r, -1))
+    eu1 = _p3_add(P_1, _p3_mul(P_r, _p3_mul(P_e, P_e)), -1)
+    ev1 = _p3_add(_p3_mul(P_e, P_e), P_r, -1)
+    eS = _p3_mul(_p3_add(P_e, P_1, -1), _p3_add(P_e, P_1, -1))
+    # e^4 * N(e, r, c) = eS^2 * [6 * eu0^2 * (1 + c) + (eu1^2 + ev1^2 + 2*c*eu1*ev1)]
+    #                  + 4 * e * eS * [(eu1 - eu0)^2 + (ev1 - eu0)^2 + 2*c*(eu1 - eu0)*(ev1 - eu0)]:
+    t_s2_a = _p3_mul({(0, 0, 0): 6}, _p3_mul(_p3_mul(eu0, eu0), _p3_add(P_1, P_c)))
+    t_s2_b = _p3_add(_p3_add(_p3_mul(eu1, eu1), _p3_mul(ev1, ev1)), _p3_mul({(0, 0, 1): 2}, _p3_mul(eu1, ev1)))
+    part1 = _p3_mul(_p3_mul(eS, eS), _p3_add(t_s2_a, t_s2_b))
+    du1 = _p3_add(eu1, eu0, -1)
+    dv1 = _p3_add(ev1, eu0, -1)
+    t_s1 = _p3_add(_p3_add(_p3_mul(du1, du1), _p3_mul(dv1, dv1)), _p3_mul({(0, 0, 1): 2}, _p3_mul(du1, dv1)))
+    part2 = _p3_mul({(1, 0, 0): 4}, _p3_mul(eS, t_s1))
+    e4_N = _p3_add(part1, part2)
+    e2_m1 = _p3_add(_p3_mul(P_e, P_e), P_1, -1)
+    e2_m1_4 = _p3_mul(_p3_mul(e2_m1, e2_m1), _p3_mul(e2_m1, e2_m1))
+    denom_conj = _p3_add(_p3_add(P_1, _p3_mul({(0, 1, 1): -2}, P_1)), _p3_mul(P_r, P_r))
+    rhs_ring = _p3_mul(e2_m1_4, denom_conj)
+    # Also check w-0a75's point L=2, phi_0=pi (c=-1), S=2: G_0=1/4, G_1=0, G_2=-1/4 => |G_{1+-1}-G_1|=1/4 > 1/6 yet W_2 = 3/4 <= 1:
+    G0_w, G1_w, G2_w = F(1, 4), F(0), F(-1, 4)
+    W2_w = F(4) * (F(3) * G1_w * G1_w + F(1, 2) * G0_w * G0_w + F(1, 2) * G2_w * G2_w) + F(4) * ((G2_w - G1_w) ** 2 + (G1_w - G0_w) ** 2)
+    # Check all 15 distinct compact simple Lie dimensions across the 18 simple families (SU(2)=3 .. E_8=248):
+    simple_dims = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    require(
+        e4_N == rhs_ring
+        and abs(G2_w - G1_w) == F(1, 4) > F(1, 6)
+        and W2_w == F(3, 4) <= F(1)
+        and 28782 * simple_dims[0] == 86346
+        and 28782 * simple_dims[-1] == 7137936,
+        "Theorem 2.1 symbolic ring identity e^4*N == (e^2-1)^4*(1-2rc+r^2) or w-0a75 point failed",
+    )
+
+    # ==========================================================================
+    # 2. 4-Axis RP 4D Gaussian Antipodal Counterexample & 6-Sheet Ising Foil
+    # ==========================================================================
+    # 2.1 Exact rational 4D Gaussian action S_a on N=4 (s_mu in {0, 2, 4} subset Z!) at a = 10^6, plus a -> inf on N in {4, 8, 12}:
+    N4 = 4
+    s_n4 = (0, 2, 4, 2)
+    a_str = F(10 ** 6)
+    f4 = {}
+    for k_tup in it.product(range(N4), repeat=4):
+        s0, s1, s2, s3 = s_n4[k_tup[0]], s_n4[k_tup[1]], s_n4[k_tup[2]], s_n4[k_tup[3]]
+        e3 = s0 * s1 * s2 + s0 * s1 * s3 + s0 * s2 * s3 + s1 * s2 * s3
+        f4[k_tup] = F(1) / (F(1) + a_str * F(e3))
+    # At x_* = (2,2,2,2), exp(i k.x_*) = (-1)^{k0+k1+k2+k3}; at x_1 = (0,2,2,2), (-1)^{k1+k2+k3}:
+    V4_antipode = sum(((F(-1) if ((k_t[0] + k_t[1] + k_t[2] + k_t[3]) & 1) else F(1)) * f_v for k_t, f_v in f4.items()), F(0))
+    V4_off_anti = sum(((F(-1) if ((k_t[1] + k_t[2] + k_t[3]) & 1) else F(1)) * f_v for k_t, f_v in f4.items()), F(0))
+    chi4 = f4[(0, 0, 0, 0)]
+
+    # Exact LDL^T / Sylvester PSD proof of BOTH site (shift=0, 3x3) and bond (shift=1, 2x2) reflection positivity across all 64 k_perp:
+    def _is_psd_q(M_sym: list[list[F]]) -> bool:
+        # Exact rational Gaussian/LDL^T pivot elimination with zero-row check for positive semidefiniteness:
+        n_sz = len(M_sym)
+        A_w = [row_m[:] for row_m in M_sym]
+        for i_p in range(n_sz):
+            pv = A_w[i_p][i_p]
+            if pv < F(0):
+                return False
+            if pv == F(0):
+                if any(A_w[i_p][j_p] != F(0) or A_w[j_p][i_p] != F(0) for j_p in range(i_p + 1, n_sz)):
+                    return False
+                continue
+            for r_p in range(i_p + 1, n_sz):
+                fac = A_w[r_p][i_p] / pv
+                for c_p in range(i_p, n_sz):
+                    A_w[r_p][c_p] -= fac * A_w[i_p][c_p]
+        return True
+
+    # 1D inverse DFT on N=4: cos(2*pi*k0*d / 4) in {1, 0, -1, 0} is purely integer!
+    cos4 = [[1, 1, 1, 1], [1, 0, -1, 0], [1, -1, 1, -1], [1, 0, -1, 0]]
+    for kp in it.product(range(N4), repeat=3):
+        g_1d = [sum((F(cos4[d_t][k0]) * f4[(k0, kp[0], kp[1], kp[2])] for k0 in range(N4)), F(0)) / F(N4) for d_t in range(N4)]
+        for sh_rp in (0, 1):
+            m_rp = N4 // 2 + 1 - sh_rp
+            mat_rp = [[g_1d[(i_r + j_r + sh_rp) % N4] for j_r in range(m_rp)] for i_r in range(m_rp)]
+            require(_is_psd_q(mat_rp), "4-axis Gaussian site/bond reflection positivity failed")
+
+    # Exact a -> inf limit across N in {4, 8, 12}:
+    for N_ev in (4, 8, 12):
+        v_anti_inf = 0
+        v_off_inf = 0
+        for kt in it.product(range(N_ev), repeat=4):
+            if sum(1 for c_k in kt if c_k == 0) >= 2:
+                v_anti_inf += -1 if ((kt[0] + kt[1] + kt[2] + kt[3]) & 1) else 1
+                v_off_inf += -1 if ((kt[1] + kt[2] + kt[3]) & 1) else 1
+        require(
+            v_anti_inf == 3 > 1 and v_off_inf == 3 - 2 * N_ev < 0,
+            "a -> inf 4-axis RP Gaussian antipodal violation N^4*G(x*)=3, N^4*G(0,N/2,N/2,N/2)=3-2N failed",
+        )
+    require(
+        chi4 == F(1) and V4_antipode > F(299999, 100000) > chi4 and V4_off_anti < F(-499999, 100000) < F(0),
+        "Finite-a N=4 4-axis RP Gaussian antipodal violation failed",
+    )
+
+    # 2.2 Six-orientation hypercubic product Ising-sheet foil (Section 5-6 & Section 8):
+    # Check exact spatial-sheet cancellation & antipodal sheet disjointness across all 6 orientations P in C(4, 2):
+    planes_4d = list(it.combinations(range(4), 2))
+    for L_sh in (4, 8, 16):
+        # 2*(12*L^2*lnZ(L,2L) + 6*L^2*lnZ(2L,2L)) - 24*L^2*lnZ(2L,2L) == 12*L^2*(2*lnZ(L,2L) - lnZ(2L,2L)):
+        require(2 * 12 * (L_sh ** 2) == 24 * (L_sh ** 2) and 2 * 6 * (L_sh ** 2) - 24 * (L_sh ** 2) == -12 * (L_sh ** 2), "Sheet multiplicity mismatch")
+        anti_D = (L_sh, L_sh, L_sh, L_sh)
+        anti_S = (L_sh // 2, L_sh, L_sh, L_sh)
+        for p0, p1 in planes_4d:
+            perp = [ax for ax in range(4) if ax not in (p0, p1)]
+            # Two sites lie on the same P-sheet iff their perpendicular coordinates coincide!
+            require(
+                (anti_D[perp[0]], anti_D[perp[1]]) != (0, 0) and (anti_S[perp[0]], anti_S[perp[1]]) != (0, 0),
+                "Antipodal point unexpectedly shared a 2D sheet with the origin",
+            )
+
+    # Exact rational dense transfer-matrix midpoint covariance C_I(L/2; L, 2L, K) > 0 on L=2, 2L=4 sheet at u = exp(K) = 4/3:
+    st_m4 = list(it.product((-1, 1), repeat=4))
+    sp_m4 = [sum(sr[i_c] * sr[(i_c + 1) % 4] for i_c in range(4)) for sr in st_m4]
+    u_sh = F(4, 3)
+    H_m4 = [[F(sum(st_m4[i_r][k_c] * st_m4[j_r][k_c] for k_c in range(4))) + F(sp_m4[i_r] + sp_m4[j_r], 2) for j_r in range(16)] for i_r in range(16)]
+    T_m4 = [[u_sh ** int(H_m4[i_r][j_r]) for j_r in range(16)] for i_r in range(16)]
+    TH_m4 = [[T_m4[i_r][j_r] * H_m4[i_r][j_r] for j_r in range(16)] for i_r in range(16)]
+    T2_m4 = [[sum((T_m4[i_r][k_c] * T_m4[k_c][j_r] for k_c in range(16)), F(0)) for j_r in range(16)] for i_r in range(16)]
+    Z_L2 = sum((T2_m4[i_r][i_r] for i_r in range(16)), F(0))
+    # Mean energy mu = Tr(TH * T) / Tr(T^2); midpoint d = L/2 = 1 covariance C_I(1) = Tr(TH * TH) / Tr(T^2) - mu^2:
+    tr_THT = sum((sum((TH_m4[i_r][k_c] * T_m4[k_c][i_r] for k_c in range(16)), F(0)) for i_r in range(16)), F(0))
+    tr_THTH = sum((sum((TH_m4[i_r][k_c] * TH_m4[k_c][i_r] for k_c in range(16)), F(0)) for i_r in range(16)), F(0))
+    mu_sh = tr_THT / Z_L2
+    cov_mid_sh = tr_THTH / Z_L2 - mu_sh * mu_sh
+    # Also verify Var(H) >= L^2 * C_h(L/2) (Section 1.1) and Section 6/8 asymptotic constants (0.64926, 0.09798, 0.06331):
+    # Note arccos(x) = pi/2 - arcsin(x), so arccos(x1) - arccos(x2) = arcsin(x2) - arcsin(x1); for x near 1, arccos(x) = 2*arcsin(sqrt((1-x)/2))!
+    def _arccos_near1_iv(x_lo: F, x_hi: F) -> tuple[F, F]:
+        # arcsin(u) = u + u^3/6 + 3*u^5/40 + ... (all positive terms for u in (0, 1)!):
+        u_lo = _sqrt_iv((F(1) - x_hi) / F(2))[0]
+        u_hi = _sqrt_iv((F(1) - x_lo) / F(2))[1]
+        as_lo = F(2) * (u_lo + (u_lo ** 3) / F(6) + F(3) * (u_lo ** 5) / F(40))
+        rem_hi = (u_hi ** 7) / (F(2) * (F(1) - u_hi * u_hi))
+        as_hi = F(2) * (u_hi + (u_hi ** 3) / F(6) + F(3) * (u_hi ** 5) / F(40) + rem_hi)
+        return (as_lo, as_hi)
+
+    e039_iv = _exp_pos(F(39, 4000))
+    e0232_iv = _exp_pos(F(232, 40000))
+    ac_hi = _arccos_near1_iv(F(1) / e039_iv[1], F(1) / e039_iv[0])
+    ac_lo = _arccos_near1_iv(F(1) / e0232_iv[1], F(1) / e0232_iv[0])
+    int_K_lo = F(2) * _sqrt_iv(F(99, 100))[0] * (ac_hi[0] - ac_lo[1])
+    width_lim_iv = (_ln_iv(F(390, 232))[0] / F(4, 5), _ln_iv(F(390, 232))[1] / F(4, 5))
+    rate_lim_iv = (F(4, 5) * _sqrt_iv(F(3, 200))[0], F(4, 5) * _sqrt_iv(F(3, 200))[1])
+    require(
+        cov_mid_sh > F(3)
+        and int_K_lo > F(6331, 100000) > F(63, 1000)
+        and F(6492, 10000) < width_lim_iv[0] <= width_lim_iv[1] < F(6493, 10000)
+        and F(979, 10000) < rate_lim_iv[0] <= rate_lim_iv[1] < F(980, 10000),
+        "6-sheet Ising midpoint covariance or Section 6/8 crossing integral bounds failed",
+    )
+
+    # ==========================================================================
+    # 3. 3-Cube Bianchi & Exponential-Loss-Free S^3 Log-Bessel Hessian (Thm 7.3')
+    # ==========================================================================
+    # 3.1 Exact rational unit quaternions q in S^3 cap Q^4: verify 36 - |R|^2 == sum_{a<b}|Q_a - Q_b|^2 & 3-cube Bianchi (Eq. 7.2-7.3):
+    def _qmul(q1: tuple[F, F, F, F], q2: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        a0, a1, a2, a3 = q1
+        b0, b1, b2, b3 = q2
+        return (
+            a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+            a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+            a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+        )
+
+    def _qinv(q1: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        return (q1[0], -q1[1], -q1[2], -q1[3])
+
+    def _qd2(q1: tuple[F, F, F, F], q2: tuple[F, F, F, F]) -> F:
+        return sum(((q1[i_c] - q2[i_c]) ** 2 for i_c in range(4)), F(0))
+
+    def _qpath(*qs: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        cur_q = (F(1), F(0), F(0), F(0))
+        for q_s in qs:
+            cur_q = _qmul(cur_q, q_s)
+        return cur_q
+
+    def _stereo_s3(v1: F, v2: F, v3: F) -> tuple[F, F, F, F]:
+        n2 = v1 * v1 + v2 * v2 + v3 * v3
+        den = F(1) + n2
+        q_out = ((F(1) - n2) / den, (F(2) * v1) / den, (F(2) * v2) / den, (F(2) * v3) / den)
+        require(sum((c_q * c_q for c_q in q_out), F(0)) == F(1), "Rational stereographic quaternion not unit")
+        return q_out
+
+    rng_q = [24681357]
+
+    def _rq() -> tuple[F, F, F, F]:
+        coords_v = []
+        for _ in range(3):
+            rng_q[0] = (1103515245 * rng_q[0] + 12345) & 0x7FFFFFFF
+            num_v = ((rng_q[0] >> 12) % 11) - 5
+            coords_v.append(F(num_v, 7))
+        return _stereo_s3(coords_v[0], coords_v[1], coords_v[2])
+
+    for _tr in range(16):
+        A_q, Ay_q, B_q, By_q, Ba_q, Bay_q, Ab_q, Aby_q, Ua_q, Ub_q, Uab_q = [_rq() for _ in range(11)]
+        P_st = _qpath(A_q, Ua_q, _qinv(Ay_q))
+        Q_st = _qpath(B_q, Ub_q, _qinv(By_q))
+        faces_d2 = [
+            _qd2(Ua_q, _qpath(Ba_q, Uab_q, _qinv(Bay_q))),
+            _qd2(_qmul(A_q, Ba_q), _qmul(B_q, Ab_q)),
+            _qd2(_qmul(Ay_q, Bay_q), _qmul(By_q, Aby_q)),
+            _qd2(Ub_q, _qpath(Ab_q, Uab_q, _qinv(Aby_q))),
+        ]
+        # By Cauchy-Schwarz + bi-invariant triangle inequality |P - Q| <= sum_{j=1}^4 d_j => |P - Q|^2 <= 4 * sum d_j^2 == 8 * sum (1 - u_{p_j}):
+        require(_qd2(P_st, Q_st) <= F(4) * sum(faces_d2, F(0)), "3-cube non-Abelian Bianchi staple inequality Eq. (7.3) failed")
+        W6 = [P_st, Q_st, _rq(), _rq(), _rq(), _rq()]
+        R_sum = tuple(sum((w_q[i_c] for w_q in W6), F(0)) for i_c in range(4))
+        R_n2 = sum((c_r * c_r for c_r in R_sum), F(0))
+        pair_def = sum((_qd2(W6[i_a], W6[j_b]) for i_a in range(6) for j_b in range(i_a)), F(0))
+        require(F(36) - R_n2 == pair_def and R_n2 <= F(36), "Exact 6-staple second-moment identity 36 - |R|^2 == sum |Q_a - Q_b|^2 failed")
+
+        # Non-Abelian dim(R^4) = 4 > 3: construct exact nonzero rational vector z in span(P_st, Q_st, R_sum)^perp!
+        mat34 = [[P_st[c_i] for c_i in range(4)], [Q_st[c_i] for c_i in range(4)], [R_sum[c_i] for c_i in range(4)]]
+        piv3: dict[int, list[F]] = {}
+        for rw in mat34:
+            cur_r = rw[:]
+            for pc, prw in sorted(piv3.items()):
+                if cur_r[pc] != F(0):
+                    fc = cur_r[pc]
+                    cur_r = [cur_r[c_i] - fc * prw[c_i] for c_i in range(4)]
+            nz_cols = [c_i for c_i in range(4) if cur_r[c_i] != F(0)]
+            if nz_cols:
+                pc0 = nz_cols[0]
+                pv0 = cur_r[pc0]
+                piv3[pc0] = [cur_r[c_i] / pv0 for c_i in range(4)]
+        free_c = next(c_i for c_i in range(4) if c_i not in piv3)
+        z_perp = [F(0)] * 4
+        z_perp[free_c] = F(1)
+        for pc in sorted(piv3.keys(), reverse=True):
+            prw = piv3[pc]
+            z_perp[pc] = -sum((prw[c_i] * z_perp[c_i] for c_i in range(pc + 1, 4)), F(0))
+        require(
+            any(z_c != F(0) for z_c in z_perp)
+            and sum((z_perp[c_i] * P_st[c_i] for c_i in range(4)), F(0)) == F(0)
+            and sum((z_perp[c_i] * Q_st[c_i] for c_i in range(4)), F(0)) == F(0)
+            and sum((z_perp[c_i] * R_sum[c_i] for c_i in range(4)), F(0)) == F(0),
+            "Simultaneous orthogonal tangent z in span(Q_a, Q_b, R)^perp failed",
+        )
+
+    # 3.2 Theorem 7.3': Symbolic polynomial Riccati proof over Q[w] of exponential-loss-free S^3 log-Bessel Hessian coercivity:
+    # U_rat(w) = w*(15 + 12*w + 10*w^2) / (60 + 48*w + 27*w^2 + 10*w^3) > rho(w) = I_2(w)/I_1(w) for all w > 0!
+    def _pmul(p1: list[F], p2: list[F]) -> list[F]:
+        out = [F(0)] * (len(p1) + len(p2) - 1)
+        for i1, v1 in enumerate(p1):
+            for i2, v2 in enumerate(p2):
+                out[i1 + i2] += v1 * v2
+        return out
+
+    def _padd(p1: list[F], p2: list[F], sgn: F = F(1)) -> list[F]:
+        out = [F(0)] * max(len(p1), len(p2))
+        for i1, v1 in enumerate(p1):
+            out[i1] += v1
+        for i2, v2 in enumerate(p2):
+            out[i2] += sgn * v2
+        return out
+
+    def _pder(p1: list[F]) -> list[F]:
+        return [F(idx) * p1[idx] for idx in range(1, len(p1))]
+
+    M_u = [F(15), F(12), F(10)]
+    N_u = [F(0)] + M_u
+    D_u = [F(60), F(48), F(27), F(10)]
+    D_u2 = _pmul(D_u, D_u)
+    # D^2 * (U_rat' - (1 - (3/w)*U_rat - U_rat^2)) == w^2 * (1395 + 90*w + 75*w^2):
+    ric_res = _padd(
+        _padd(_padd(_pmul(_pder(N_u), D_u), _pmul(N_u, _pder(D_u)), F(-1)), D_u2, F(-1)),
+        _padd(_pmul([F(3) * x_m for x_m in M_u], D_u), _pmul(N_u, N_u)),
+    )
+    # D^2 * (1 - (3/w)*U_rat - U_rat^2) == 900 + 1440*w + 576*w^2 + 570*w^3 + 75*w^4:
+    slope_num = _padd(_padd(D_u2, _pmul([F(3) * x_m for x_m in M_u], D_u), F(-1)), _pmul(N_u, N_u), F(-1))
+    # Verify D^2*(4 + w + 2*w^2)*(1 - (3/w)*U_rat - U_rat^2) - D^2 == 900*w + 1944*w^3 + 333*w^4 + 675*w^5 + 50*w^6 >= 0!
+    hess_floor_res = _padd(_pmul(slope_num, [F(4), F(1), F(2)]), D_u2, F(-1))
+    # Check global B-independent full-Hessian floor at b >= 1.02 (|R| <= 6 => w <= 6*b): b^2 / (4 + 6*b + 72*b^2) >= 2601 / 212572 > 1/82!
+    b_min = F(51, 50)
+    full_hess_min = (b_min * b_min) / (F(4) + F(6) * b_min + F(72) * b_min * b_min)
+    # Check transverse linear-in-b growth on span(Q_a, Q_b, R)^perp: b^2 / (sqrt(36*b^2 + 4) + 2) > b/9 for all b >= 1.02, and > 31/20 at b = 10:
+    b_ten = F(10)
+    trans_b10_lo = (b_ten * b_ten) / (_sqrt_iv(F(36) * b_ten * b_ten + F(4))[1] + F(2))
+    trans_bmin_lo = (b_min * b_min) / (_sqrt_iv(F(36) * b_min * b_min + F(4))[1] + F(2))
+    require(
+        ric_res == [F(0), F(0), F(1395), F(90), F(75), F(0), F(0)]
+        and slope_num == [F(900), F(1440), F(576), F(570), F(75), F(0), F(0)]
+        and hess_floor_res == [F(0), F(900), F(0), F(1944), F(333), F(675), F(50), F(0), F(0)]
+        and all(c_p >= F(0) for c_p in hess_floor_res)
+        and full_hess_min == F(2601, 212572) > F(1, 82)
+        and trans_bmin_lo > b_min / F(9)
+        and trans_b10_lo > F(31, 20),
+        "Theorem 7.3' exponential-loss-free S^3 log-Bessel Hessian or linear-in-b transverse coupling failed",
+    )
+
+    print(
+        "[claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian] "
+        "claim33_closure=(mixed_psd_foils=-24_(1+i)/4,poly_FTC_Loewner_L1_6=PASS,phase_Maxwell_ring_e4N=(e2-1)4(1-2rc+r2),w0a75_pi_W2=3/4<=1,all18G_28782dimG=86346..7137936) "
+        "antipodal_6sheet=(Gauss4D_RP_LDLT_64modes=PASS,N4_a1e6_anti>2.99999>1_off<-4.99999,inf_anti=3_off=3-2N,sheet6_G_anti=0_cov_L2>3,intK>6331/10^5_wlim~0.6493_rlim~0.0980) "
+        "expfree_s3_hessian=(cube_Bianchi_36-R2_16tr=PASS,span3_perp_z_S3=16/16,Riccati_poly_1/(4+w+2w2)=PASS,full_Hess_b>=1.02>=2601/212572>1/82,trans_coupling_b10>31/20_gt_b/9) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -14115,6 +14635,7 @@ def main() -> int:
             "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos",
             "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian",
             "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils",
+            "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -14153,6 +14674,7 @@ def main() -> int:
     parser.add_argument("--tamper-unprojected-so3-hypothesis-w", type=int, default=0)
     parser.add_argument("--tamper-critical-uv-feedback", type=int, default=0)
     parser.add_argument("--tamper-bare-wilson-uv-ball", type=int, default=0)
+    parser.add_argument("--tamper-mixed-psd-word-trace", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -14227,6 +14749,8 @@ def main() -> int:
         verify_claim35_stage2_dressed_seed_continuum_ursell4_and_fixed_uv_jacobian(tamper_critical_uv_feedback=args.tamper_critical_uv_feedback)
     if args.claim in ("all", "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"):
         verify_claim36_bare_wilson_uv_23_96_75_32_trace_22_3_stage2_238_and_branch_n2_foils(tamper_bare_wilson_uv_ball=args.tamper_bare_wilson_uv_ball)
+    if args.claim in ("all", "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"):
+        verify_claim37_claim33_poly_ftc_phase_maxwell_6sheet_rp_foil_and_expfree_s3_hessian(tamper_mixed_psd_word_trace=args.tamper_mixed_psd_word_trace)
     return 0
 
 

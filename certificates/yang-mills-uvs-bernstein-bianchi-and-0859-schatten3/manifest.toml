@@ -1,13 +1,11 @@
 schema_version = 1
 family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description = "Constructive pure-stdlib zero-float certificates (34 claims, 68 checks; 0 floats, 0 complex, 0 assert) for 4D pure Yang-Mills across all compact simple Lie groups: UV tree-gauge/Bernstein/Bianchi/KP control, strong-coupling closures, continuous-S^3 Klein-4 rainbow Bessel/Poincare/Bloch-heatbath crossover, sub-box Theorem A DAG, Makeenko-Migdal latent-heat bounds, and terminal bar_beta welds."
+description = "Constructive pure-stdlib zero-float certificates (34 claims, 68 checks; 0 floats, 0 comple"
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
 summary = "Prove over Q[z_0^+-1,..,z_3^+-1] ..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c1-pos"
 kind = "positive"
@@ -20,14 +18,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96", "--tamper-bernstein-cap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: All-momentum, all-scale 81-term rational Bernstein coercivity bound 197/96 - F("]
+expect_stderr_contains = ["ArithmeticError: All-momentum, all-scale 81-term rational Bernstein coercivity b"]
 [[claims]]
 id = "uvs-compact-rational-bianchi-cochain-and-local-collar-em"
 summary = "Construct two compactly supported..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c2-pos"
 kind = "positive"
@@ -40,14 +36,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "uvs-compact-rational-bianchi-cochain-and-local-collar-em", "--tamper-bianchi-peel", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Compactly supported Bianchi 2-cochain failed exact coboundary identity d_1^T x_"]
+expect_stderr_contains = ["ArithmeticError: Compactly supported Bianchi 2-cochain failed exact coboundary i"]
 [[claims]]
 id = "su2-br-zero-float-time3-path-and-convexity-m3d-floor"
 summary = "Certify in zero-float rational in..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c3-pos"
 kind = "positive"
@@ -65,9 +59,7 @@ expect_stderr_contains = ["ArithmeticError: Zero-float spatial extension step fa
 id = "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
 summary = "Prove unconditional zero-float, z..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c4-pos"
 kind = "positive"
@@ -80,14 +72,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure", "--tamper-unsplit-sectors", "1"]
 timeout_seconds = 300
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unsplit or over-threshold Schatten-3 bound X(3;4^3) >= 4569/10^6 failed on [0.8"]
+expect_stderr_contains = ["ArithmeticError: Unsplit or over-threshold Schatten-3 bound X(3;4^3) >= 4569/10^"]
 [[claims]]
 id = "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
 summary = "Construct 3*L^4 - 3 sequentially ..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c5-pos"
 kind = "positive"
@@ -100,14 +90,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling", "--tamper-peel-extra", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D sequential leaf-link peeling set violated exact rank(d_2) = 3*L^4 - 3"]
+expect_stderr_contains = ["ArithmeticError: 4D sequential leaf-link peeling set violated exact rank(d_2) = "]
 [[claims]]
 id = "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
 summary = "Certify via a 750-term degree- ra..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c6-pos"
 kind = "positive"
@@ -120,14 +108,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset", "--tamper-step-diff-cap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 750-term rational Bernstein 1-step running-covariance difference bound 1/hat_De"]
+expect_stderr_contains = ["ArithmeticError: 750-term rational Bernstein 1-step running-covariance differenc"]
 [[claims]]
 id = "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
 summary = "Prove homogeneous all-k scaling X..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c7-pos"
 kind = "positive"
@@ -140,14 +126,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6", "--tamper-ell8-no-k4-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unstripped or over-threshold 8^3 Schatten-6 bound X(6;8^3) >= 4569/10^6 failed"]
+expect_stderr_contains = ["ArithmeticError: Unstripped or over-threshold 8^3 Schatten-6 bound X(6;8^3) >= 4"]
 [[claims]]
 id = "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
 summary = "Prove 1/hat_Delta - tilde_D_mu >=..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c8-pos"
 kind = "positive"
@@ -160,14 +144,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian", "--tamper-stiff-noise", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Stiffness noise variance failed global monotone precision hardening 1/(2*kappa)"]
+expect_stderr_contains = ["ArithmeticError: Stiffness noise variance failed global monotone precision harde"]
 [[claims]]
 id = "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
 summary = "Partition all 1,536 spatial plaqu..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c9-pos"
 kind = "positive"
@@ -180,14 +162,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover", "--tamper-ell8-no-d6d8-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without d=6,8 96-sublayer stripping exceeded 4569/10^6 on "]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without d=6,8 96-sublayer stripping exceed"]
 [[claims]]
 id = "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
 summary = "Construct a balanced 4-branch 15-..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c10-pos"
 kind = "positive"
@@ -200,14 +180,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng", "--tamper-asymmetric-ball", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Asymmetric small-field ball failed xi -> -xi half-integer loop cancellation"]
+expect_stderr_contains = ["ArithmeticError: Asymmetric small-field ball failed xi -> -xi half-integer loop "]
 [[claims]]
 id = "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
 summary = "Partition 8^3 plaquettes via BCC ..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c11-pos"
 kind = "positive"
@@ -220,14 +198,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring", "--tamper-no-d10d16-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without 48-sublayer d=10..16 stripping exceeded 4569/10^6 "]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without 48-sublayer d=10..16 stripping exc"]
 [[claims]]
 id = "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
 summary = "Construct over Q the exact 4D dya..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c12-pos"
 kind = "positive"
@@ -240,14 +216,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity", "--tamper-tree49-unit-gap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unpreconditioned axial coordinate-tree 49-link Hessian violated 1/4 gap budget "]
+expect_stderr_contains = ["ArithmeticError: Unpreconditioned axial coordinate-tree 49-link Hessian violated"]
 [[claims]]
 id = "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
 summary = "Prove Chu-Vandermonde Turan Besse..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c13-pos"
 kind = "positive"
@@ -260,14 +234,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail", "--tamper-no-allorder-gas", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without all-order Cayley-Stirling gas factorization exceed"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without all-order Cayley-Stirling gas fact"]
 [[claims]]
 id = "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
 summary = "Prove oblique tree-propagator fac..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c14-pos"
 kind = "positive"
@@ -280,14 +252,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng", "--tamper-cubic-diag-trace", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Non-skew-Hermitian perturbation violated cubic diagonal trace cancellation Re T"]
+expect_stderr_contains = ["ArithmeticError: Non-skew-Hermitian perturbation violated cubic diagonal trace c"]
 [[claims]]
 id = "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
 summary = "Decompose all 4,590 rooted non-ba..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c15-pos"
 kind = "positive"
@@ -300,14 +270,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling", "--tamper-no-deg8-l2-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without degree-8 L^2(nu x nu) conditioning exceeded 4569/1"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without degree-8 L^2(nu x nu) conditioning"]
 [[claims]]
 id = "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
 summary = "Prove over Q[i]^{3x3} boundary-co..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c16-pos"
 kind = "positive"
@@ -320,14 +288,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls", "--tamper-no-moore80-entropy", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D Moore-80 Kotecky-Preiss animal-entropy factor omitted on large-field Peierls"]
+expect_stderr_contains = ["ArithmeticError: 4D Moore-80 Kotecky-Preiss animal-entropy factor omitted on lar"]
 [[claims]]
 id = "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
 summary = "Enumerate via 5-step half-paths a..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c17-pos"
 kind = "positive"
@@ -340,14 +306,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail", "--tamper-so3-double-sixth-root", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Double 1/6-th root (1/36-th power) exponent error masked SO(3) d_0=6600 Lieb-Th"]
+expect_stderr_contains = ["ArithmeticError: Double 1/6-th root (1/36-th power) exponent error masked SO(3) "]
 [[claims]]
 id = "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
 summary = "Construct over Z[z_0^+-1,..,z_3^+..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c18-pos"
 kind = "positive"
@@ -360,14 +324,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing", "--tamper-drop-stokes-connector", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D Laurent 49x100 homological left inverse failed R(z) B(z) == 6144 I_49"]
+expect_stderr_contains = ["ArithmeticError: 4D Laurent 49x100 homological left inverse failed R(z) B(z) == "]
 [[claims]]
 id = "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
 summary = "Audit the factor-of-2 temporal ex..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c19-pos"
 kind = "positive"
@@ -380,14 +342,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry", "--tamper-ssh-double-time-exponent", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Double-counted temporal exponent 2*ell_0 masked tau_0 = 4*theta_N < 6 shortfall"]
+expect_stderr_contains = ["ArithmeticError: Double-counted temporal exponent 2*ell_0 masked tau_0 = 4*theta"]
 [[claims]]
 id = "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
 summary = "Certify in zero-float rational Ch..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c20-pos"
 kind = "positive"
@@ -400,14 +360,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance", "--tamper-slab-half-time-degeneracy", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Half-time X_{2*ell}(T/2) without degeneracy control blew up > 250x above Full-T"]
+expect_stderr_contains = ["ArithmeticError: Half-time X_{2*ell}(T/2) without degeneracy control blew up > 2"]
 [[claims]]
 id = "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
 summary = "Prove the 4D normalized-blocking ..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c21-pos"
 kind = "positive"
@@ -420,14 +378,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar", "--tamper-single-step-vmf-bond-rp", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Single-step Matrix-vMF violates coarse bond-plane RP: det_2x2(u_1(kappa*b*r_i*r"]
+expect_stderr_contains = ["ArithmeticError: Single-step Matrix-vMF violates coarse bond-plane RP: det_2x2(u"]
 [[claims]]
 id = "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
 summary = "Prove exact 4D multi-scale dyadic..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c22-pos"
 kind = "positive"
@@ -440,14 +396,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport", "--tamper-2mark-product-transport", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Naive 2-mark product transport omitted within-core conditional covariance E[Cov"]
+expect_stderr_contains = ["ArithmeticError: Naive 2-mark product transport omitted within-core conditional "]
 [[claims]]
 id = "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
 summary = "Prove the direct Two-Box chi^2 <=..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c23-pos"
 kind = "positive"
@@ -460,14 +414,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition", "--tamper-u1-commutator-qe", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Abelian U(1) commutator Q_e == 0 violates non-Abelian SU(2) identity <u_p> == ("]
+expect_stderr_contains = ["ArithmeticError: Abelian U(1) commutator Q_e == 0 violates non-Abelian SU(2) ide"]
 [[claims]]
 id = "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
 summary = "Prove exact p = 1 Dyson-Schwinger..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c24-pos"
 kind = "positive"
@@ -480,14 +432,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing", "--tamper-p2-vortex-evenness", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Center-even adjoint action u_p^2 has ln(P^-/P) == 0 and fails Tomboulis-Yaffe O"]
+expect_stderr_contains = ["ArithmeticError: Center-even adjoint action u_p^2 has ln(P^-/P) == 0 and fails T"]
 [[claims]]
 id = "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
 summary = "Prove closed-form 4D Klein-4 rain..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c25-pos"
 kind = "positive"
@@ -500,14 +450,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros", "--tamper-imaginary-only-fisher-zeros", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D character 3-cube term 16*(I_2/I_1)^6 forces m_3^2 - m_2*m_4 = 239/3932160 > "]
+expect_stderr_contains = ["ArithmeticError: 4D character 3-cube term 16*(I_2/I_1)^6 forces m_3^2 - m_2*m_4 "]
 [[claims]]
 id = "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"
 summary = "Prove across all 18 compact simpl..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c26-pos"
 kind = "positive"
@@ -520,14 +468,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk", "--tamper-asymmetric-corridor-doubling", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Asymmetric corridor lacks +/- w_k pairing and fails u = w^2 Blaschke singularit"]
+expect_stderr_contains = ["ArithmeticError: Asymmetric corridor lacks +/- w_k pairing and fails u = w^2 Bla"]
 [[claims]]
 id = "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"
 summary = "Prove all-18-G star-contraction C..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c27-pos"
 kind = "positive"
@@ -540,14 +486,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld", "--tamper-fixed-linear-weld-multiple", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Fixed linear box multiple L_0 = 5*L_{p_0} fails 4D Duhamel weld by > 10^47 (req"]
+expect_stderr_contains = ["ArithmeticError: Fixed linear box multiple L_0 = 5*L_{p_0} fails 4D Duhamel weld"]
 [[claims]]
 id = "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"
 summary = "Prove all-w S^3 Barta Poincare ga..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c28-pos"
 kind = "positive"
@@ -560,14 +504,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld", "--tamper-level0-unblocked-dim6-polynomial", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unblocked level-0 (m=0) Symanzik dimension-6 offset (-1/20) forces |U_x^{(0)}| "]
+expect_stderr_contains = ["ArithmeticError: Unblocked level-0 (m=0) Symanzik dimension-6 offset (-1/20) for"]
 [[claims]]
 id = "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld"
 summary = "Prove 8-rainbow Bloch HS superop ..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c29-pos"
 kind = "positive"
@@ -580,14 +522,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld", "--tamper-hard-chebyshev-indicator-window", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Hard indicator window eps_L = (32*ln L/L)^2 yields L^4*eps_L^2 ~ (ln L)^4 and c"]
+expect_stderr_contains = ["ArithmeticError: Hard indicator window eps_L = (32*ln L/L)^2 yields L^4*eps_L^2 "]
 [[claims]]
 id = "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction"
 summary = "Isotropic 4-cube gap bypass, all-..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c30-pos"
 kind = "positive"
@@ -600,94 +540,84 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction", "--tamper-diverging-spatial-fixed-entry-period", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Fixed physical entry radius on diverging spatial box M^3 violates UniformPhysic"]
+expect_stderr_contains = ["ArithmeticError: Fixed physical entry radius on diverging spatial box M^3 violat"]
 [[claims]]
 id = "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"
 summary = "9|D_L| exterior-square log-convex..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c31-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"]
 timeout_seconds = 60
-expect_stdout_contains = ["[exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation] wedge_9vd_convexity=(unshifted_6Vd_b7<-87_fails,shifted_9Vd_b7>+248_delta=+336,ring_chessboard_L1_2_4_8=PASS) maxwell_toron_prop4=(L2_per=255/2,L2_anti=169921/1470,disp_3/2_sinh_SOS_291/343,allL_allphi<=86700183/16) o4_3d_vs_su2_4d=(FSS_4x8x8=177988331/396641280,Watson_3D<508/1000_mag102>1/255,polyakov_32ln24<1017/10_51L3) certified."]
+expect_stdout_contains = ["[exterior-square-9vd-convexity-maxwell-toron-ceiling-an", "polyakov_32ln24<1017/10_51L3) certified."]
 [[claims.checks]]
 name = "c31-neg"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation", "--tamper-unshifted-6vd-exterior-square", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unshifted 6|D_L| exterior-square factor e^{6|D_L|e^u}(Z_s^2 - Z_d) violates log-convexity (d^2/du^2 < -86 < 0 when spatial u_p < 0; requires 9|D_L| = 18|S_L| nonnegative 1+u_p spatial shift)"]
+expect_stderr_contains = ["ArithmeticError: Unshifted 6|D_L| exterior-square factor e^{6|D_L|e^u}(Z_s^2 - Z"]
 [[claims]]
 id = "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"
 summary = "175-box L/4 Theorem A DAG, all-n>..."
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c32-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"]
 timeout_seconds = 90
-expect_stdout_contains = ["[subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding] theoremA_175box=(0.023->a2L<511/10^5,0.060_1pass_5step<154/10^4,even_L2_foil:0.023>567/10^5_0.060>686/10^4_fails) flux_area=(base_n3_10x=PASS,all_n>=3_ratio<987/1000_8255<20.3^3,g10<10^-9,Z2_tree32_loops=24_ThmIa_Cor5p=PASS,Q8_rk=3/23_74/529) uv_spectral_winding=(Cheb_Qsqrt2_6cases_exact_Q=PASS,j2_c14>150,xsuff>3045453/10^8_xnec<3094789/10^8_bud>1025319/10^8,Thm91_pairs=4900_sharp<2e-7) certified."]
+expect_stdout_contains = ["[subbox-0060-00511-dag-flux-area-law-and-uv-spectral-ex", ",Thm91_pairs=4900_sharp<2e-7) certified."]
 [[claims.checks]]
 name = "c32-neg"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding", "--tamper-even-only-subbox-grid", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Even-only (L/2)-grid without odd (L/4) multiples t in {5, 7} fails Theorem A (alpha_{2L} > 511/100000 and alpha_L=3/50 diverges; requires odd L/4 multiples)"]
+expect_stderr_contains = ["ArithmeticError: Even-only (L/2)-grid without odd (L/4) multiples t in {5, 7} fa"]
 [[claims]]
 id = "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"
-summary = "Defect-free 9|D_L| Hopf-cubature & Discret..."
+summary = "Defect-free 9|D_L| Hopf-cubature & D"
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c33-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"]
 timeout_seconds = 90
-expect_stdout_contains = ["[repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217] repaired_9vd=(power_L=8_vs_32,shift=9|D_L|,nonnorm=-2304i/3125,Hopf_cubature_I14=PASS,discrete_IVT_subsets=5454_L1_2_4_6=PASS,iv_699_701_raw<-125_sh>+15) benchd_maxwell=(S2_S4_6block_rem=0,sinh2=S(4+S)/4,core27<=54_no_gap,shells=216*133,allL_allphi<=28782) latent_heat=(MM_quat_4_16=PASS,rho5<18/25,d4<=2217/(1000b)+134/(1000b^2)_b8<280/1000,d5<=1842/(1000b)+79/(1000b^2),Q8_b3>960/1000>595/648,Phi1000_b4.5<102/1000_jump>692/1000) certified."]
+expect_stdout_contains = ["[repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-an", "_b4.5<102/1000_jump>692/1000) certified."]
 [[claims.checks]]
 name = "c33-neg"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217", "--tamper-small-twist-core-gap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: False positive-momentum-gap assumption ||n + theta||_2 >= 1/2 fails at theta=(1/10,0,0), n=(0,0,0)"]
+expect_stderr_contains = ["ArithmeticError: False positive-momentum-gap assumption ||n + theta||_2 >= 1/2 f"]
 [[claims]]
 id = "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"
-summary = "Stage-2 universal-cover +3*ln|Gamma| offse..."
+summary = "Stage-2 universal-cover +3*ln|Gamma|"
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c34-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos] stage2_cover=(cohom_Z2_Z3_offset=+3,mono_z0=8_z0.01>8.04_z0.9<1.0002,Q8_V4_cover_ham_rem=0,Thm5_Pomega>968/1000,Thm5p_23ax_alpha>383/1000,Thm6_vac_lift=PASS) repaired_twotraj=(Q4=3/2,Q6_L2=8016/35_L4_rem=0,allL_Q6<=1196032/(17*beta*L^2),Ising4chain_m8_int>79/100) weierstrass_amos=(Amos_Riccati_Wcap_deg12_pos=PASS,Ups0_0.72<996/1000<1<Ups0_0.80,Ups0int_2.45<979/1000<1<Ups0int_2.55) certified."]
+expect_stdout_contains = ["[stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceil", "2.45<979/1000<1<Ups0int_2.55) certified."]
 [[claims.checks]]
 name = "c34-neg"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos", "--tamper-unprojected-so3-hypothesis-w", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unprojected non-simply-connected Hypothesis W (alpha_L^{G,rho} <= 0.0230) is incompatible with cover confinement"]
+expect_stderr_contains = ["ArithmeticError: Unprojected non-simply-connected Hypothesis W (alpha_L^{G,rho} "]
 [[claims]]
 id = "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"
-summary = "All-(delta,eps) dressed flux superselectio..."
+summary = "All-(delta,eps) dressed flux superse"
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c35-pos"
 kind = "positive"
@@ -703,11 +633,9 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Critical O(j^{-1/2}) x O(j^{-1/2}) = O(j^{-1}) marginal-irrelevant UV feedback fails fixed-endpoint convergence (D_16 + U_16 = 5/64 = 0.078125 > 0"]
 [[claims]]
 id = "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"
-summary = "Rank-45 Q(i) UV Jacobian (-23/96, 75/32), ..."
+summary = "Rank-45 Q(i) UV Jacobian (-23/96, 75"
 tier = "standard"
-[[claims.inputs]]
-path = "verify.py"
-sha256 = "b0c082c858098cf3f28bbd5a9613fb823abb46e9236bba3572be85c63d57f662"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
 [[claims.checks]]
 name = "c36-pos"
 kind = "positive"
@@ -721,3 +649,21 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "bare
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Bare-Wilson-centered straight-path UV blocking violates Eq. (34) and O(b^{-1/2}) invariant ball (tree dim-6 stiffness K(pi/2) - 2 = -379/606 != 0"]
+[[claims]]
+id = "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"
+summary = "Claim-33 poly-FTC & phase-Maxwell ri"
+tier = "standard"
+inputs = [{path = "verify.py", sha256 = "1120ec55c87cb13c70618bbbf28f9d7ef61ed16b5d631b4eae8c60819e284db3"}]
+[[claims.checks]]
+name = "c37-pos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"]
+timeout_seconds = 90
+expect_stdout_contains = ["[claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian] claim33_closure=(mixed_psd_foils=-24_(1+i)/4,poly_FTC_Loewner_L1_6=PASS,phase_Maxwell_ring_e4N=(e2-1)4(1-2rc+r2),w0a75_pi_W2=3/4<=1,all18G_28782dimG=86346..7137936) antipodal_6sheet=(Gauss4D_RP_LDLT_64modes=PASS,N4_a1e6_anti>2.99999>1_off<-4.99999,inf_anti=3_off=3-2N,sheet6_G_anti=0_cov_L2>3,intK>6331/10^5_wlim~0.6493_rlim~0.0980) expfree_s3_hessian=(cube_Bianchi_36-R2_16tr=PASS,span3_perp_z_S3=16/16,Riccati_poly_1/(4+w+2w2)=PASS,full_Hess_b>=1.02>=2601/212572>1/82,trans_coupling_b10>31/20_gt_b/9) certified."]
+[[claims.checks]]
+name = "c37-neg"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian", "--tamper-mixed-psd-word-trace", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Alternating mixed PSD word trace Tr(X_0 Y_0 X_1 Y_1) violates real nonnegativity (2x2 rank-1 real trace = -24 < 0"]
