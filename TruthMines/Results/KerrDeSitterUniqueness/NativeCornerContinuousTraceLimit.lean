@@ -16,6 +16,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Function
 open scoped Topology ContDiff NNReal
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
@@ -23,7 +24,7 @@ open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
 theorem rectangle_continuous_trace_of_L1_modulus {a b r N:ℝ}
-    (hab:a<b)(hr:0<r)(hN:0≤N)(F:OrbitPlane→ℝ)(G:ℝ→ℝ)
+    (hab:a<b)(hr:0<r)(_hN:0≤N)(F:OrbitPlane→ℝ)(G:ℝ→ℝ)
     (hF:ContinuousOn F (Icc a b×ˢIcc 0 r))(hG:ContinuousOn G (Icc a b))
     (hmod:∀y∈Ioc 0 r,IntegrableOn (fun s=>|F (s,y)-G s|) (Icc a b)∧
       (∫s in Icc a b,|F (s,y)-G s|)≤((b-a)*y)^(1/3:ℝ)*N^(2/3:ℝ)):
