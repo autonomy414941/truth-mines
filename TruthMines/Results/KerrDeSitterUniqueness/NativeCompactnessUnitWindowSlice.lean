@@ -46,7 +46,7 @@ theorem compactnessWeightedSlice_continuous {f : OrbitPlane→ℝ} (hf : Continu
     (Real.continuous_sin.comp continuous_snd).mul hf
   obtain ⟨C,hC'⟩ := (isCompact_Icc.prod isCompact_Icc :
       IsCompact (Icc (x-1) (x+1) ×ˢ Icc (0:ℝ) Real.pi)).exists_bound_of_continuousOn hC.continuousOn
-  apply continuousAt_of_dominated_interval (μ:=volume) (bound:=fun _=>C)
+  apply intervalIntegral.continuousAt_of_dominated_interval (μ:=volume) (bound:=fun _=>C)
     (Eventually.of_forall fun a=>(hF a).aestronglyMeasurable)
   · filter_upwards [Ioo_mem_nhds (by linarith : x-1<x) (by linarith : x<x+1)] with a ha
     exact Eventually.of_forall fun y hy=>hC' (a,y) ⟨Ioo_subset_Icc_self ha,
@@ -109,7 +109,7 @@ theorem compactnessWeightedSlice_scale (k : ℝ) (f : OrbitPlane→ℝ) (x : ℝ
     compactnessWeightedSlice (fun p=>k*f p) x=k*compactnessWeightedSlice f x := by
   unfold compactnessWeightedSlice
   simp_rw [show ∀ y,Real.sin y*(k*f (x,y))=k*(Real.sin y*f (x,y)) from fun y=>by ring]
-  exact intervalIntegral.integral_const_mul
+  rw [intervalIntegral.integral_const_mul]
 
 theorem compactnessWeightedSlice_mono {f g : OrbitPlane→ℝ} (hf : Continuous f) (hg : Continuous g)
     (x : ℝ) (h : ∀ y∈Icc (0:ℝ) Real.pi,f (x,y)≤g (x,y)) :
@@ -126,6 +126,7 @@ theorem compactnessWeightedSlice_abs_le {f : OrbitPlane→ℝ} (hf : Continuous 
   apply intervalIntegral.integral_congr
   intro y hy
   rw [uIcc_of_le Real.pi_pos.le] at hy
+  change |Real.sin y*f (x,y)|=Real.sin y*|f (x,y)|
   rw [abs_mul,abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hy.1 hy.2)]
 
 variable (S : Space) (T : GlobalTwist S)
@@ -151,6 +152,7 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
   let v := regularLogV S
   let w := S.a
   let g := compactnessWindowProfile S
+  let X := fun p=>S.μ⁻¹^2*Real.sin p.2*orbD 0 g p
   let Y := fun p=>Real.sin p.2*orbD 1 g p+Real.cos p.2*(v p-w p)
   have vs := regularLogV_smooth S
   have ws := S.a_smooth
@@ -162,7 +164,9 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
       S.μ⁻¹^2*(Real.sin y*orbD 0 (orbD 0 g) (x,y))+orbD 1 Y (x,y)=
         Real.sin y*(1-compactnessEnergy S T (x,y)+w (x,y)-v (x,y)) := by
     have h := H (show (x,y)∈closedOrbitRect2 from ⟨hx,hy⟩)
-    rw [xd] at h
+    change orbD 0 X (x,y)+orbD 1 Y (x,y)=_ at h
+    have hX : orbD 0 X (x,y)=S.μ⁻¹^2*Real.sin y*orbD 0 (orbD 0 g) (x,y) := xd (x,y)
+    rw [hX] at h
     change S.μ⁻¹^2*Real.sin y*orbD 0 (orbD 0 g) (x,y)+orbD 1 Y (x,y)=_ at h
     simpa only [mul_assoc] using h
   have hyI := intervalIntegral.integral_eq_sub_of_hasDerivAt

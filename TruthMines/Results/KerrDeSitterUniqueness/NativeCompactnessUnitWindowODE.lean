@@ -227,7 +227,7 @@ theorem periodic_coercive_interval_energy {C c : ℝ} (hC : 0<C) (hc : 0<c) :
     linarith only [hi,(abs_le.mp (Hd a).2).2,(abs_le.mp (Hd b).2).1]
   exact ((le_div_iff₀ hc).2 (by linarith only [H1]) :
       (∫ x in a..b,E x)≤(C*(b-a)+2*D)/c).trans (by
-    rw [← mul_div_assoc]
+    rw [div_mul_eq_mul_div]
     apply div_le_div_of_nonneg_right _ hc.le
     nlinarith only [mul_nonneg hD.le (sub_nonneg.mpr hab),hC.le])
 
