@@ -77,7 +77,7 @@ theorem radialAxisCutoff4_error_tendsto (r a b:ℝ)(hab:a≤b){f:E₄→ℝ}
     calc
       _≤∫z in Z,|f z*d n z|:=by
         simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ:=volume.restrict Z) (fun z=>f z*d n z)
-      _≤Real.sqrt (∫z in Z,f z^2)*Real.sqrt (∫z in Z,(d n z)^2):=integral_abs_mul_le_sqrt hf (hI n)
+      _≤Real.sqrt (∫z in Z,f z^2)*Real.sqrt (∫z in Z,(d n z)^2):=DivergenceEllipticOp.integral_abs_mul_le_sqrt hf (hI n)
       _≤_:=mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (HD (radialAxisScale4 n) (radialAxisScale4_pos n) i).2)
         (Real.sqrt_nonneg _)
   have hLim:Tendsto (fun n=>Real.sqrt (∫z in Z,f z^2)*Real.sqrt (D*radialAxisScale4 n)) atTop (𝓝 0):=by
