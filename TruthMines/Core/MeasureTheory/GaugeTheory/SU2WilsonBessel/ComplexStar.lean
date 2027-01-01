@@ -114,7 +114,6 @@ theorem integral_complex_exp_halfTrace (z : ℂ) :
     push_cast
     rw [pow_mul,div_pow]
     field_simp [Nat.factorial_ne_zero]
-    ring
   change (∑' k, B k)=_
   have hodd (k : ℕ) : B (2*k+1)=0 := by
     rw [hB,halfTrace_odd_moment,Complex.ofReal_zero,mul_zero]

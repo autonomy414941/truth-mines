@@ -103,7 +103,7 @@ theorem starEnergy_eq_adjointMean (b r : ℝ) (V : SUN 2) :
     calc
       _ = r*(3*angularMoment 1 1 x) := by ring
       _ = r*(x*angularMoment 2 0 x) := by rw [h1]
-      _ = _ := by rw [← hx,show angularMoment 2 0 x=angularMoment 1 0 x-angularMoment 1 2 x by linarith]; ring
+      _ = _ := by rw [show angularMoment 2 0 x=angularMoment 1 0 x-angularMoment 1 2 x by linarith,← hx]; ring
   field_simp [hM.ne']
   linear_combination 4*h3
 
