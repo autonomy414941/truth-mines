@@ -204,7 +204,7 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
       2*(∑ i:Fin 2,(partialDeriv i χ x*partialDeriv i a x)*φ x)) := hsub₁.sub hk₂
   rw [e₁,e₂,integral_sub hφa hΔ,integral_sub hsub₂ hl,
     integral_sub hsub₁ hk₂,integral_sub hφa hfa,
-    integral_const_mul,integral_finsetSum (fun i _=>hK i),integral_finsetSum (fun i _=>hL i)]
+    integral_const_mul,integral_finsetSum _ (fun i _=>hK i),integral_finsetSum _ (fun i _=>hL i)]
   rw [w4]
   ring
 
