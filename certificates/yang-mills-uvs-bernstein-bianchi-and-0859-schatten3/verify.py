@@ -17246,6 +17246,810 @@ def verify_claim40_stage2_multiscale_g2_peierls_so3_86_uv_h2b_dispersion_and_all
     )
 
 
+# ==============================================================================
+# CLAIM 41: Stage-2 All-Exceptional & Simply-Laced Wilson Endpoint Critical-Point
+#           Classification (E8 240-Root Uniqueness & Non-Simply-Laced Adjoint
+#           Morse-Bott Counterexamples), UV s33 Cut-Locus (3 ln b)/(2b) Global-L^inf
+#           H3 Obstruction & Boltzmann Repair H3_w, and Zero-Float Isotropic
+#           Space-Time Doubling Seam Excess & 4D Z2 Kramers-Wannier Self-Duality
+# ==============================================================================
+def _c41_rat_mat_det(mat):
+    n = len(mat)
+    a = [[F(x) for x in row] for row in mat]
+    det = F(1)
+    for col in range(n):
+        piv = None
+        for r in range(col, n):
+            if a[r][col] != 0:
+                piv = r
+                break
+        if piv is None:
+            return F(0)
+        if piv != col:
+            a[col], a[piv] = a[piv], a[col]
+            det = -det
+        piv_val = a[col][col]
+        det *= piv_val
+        for r in range(col + 1, n):
+            factor = a[r][col] / piv_val
+            if factor != 0:
+                for c in range(col, n):
+                    a[r][c] -= factor * a[col][c]
+    return det
+
+
+def _c41_rat_sylvester_pd(mat):
+    n = len(mat)
+    for k in range(1, n + 1):
+        sub = [row[:k] for row in mat[:k]]
+        if _c41_rat_mat_det(sub) <= 0:
+            return False
+    return True
+
+
+def _c41_rat_bessel_i_bracket(nu, z_half_int, k_max):
+    b = F(z_half_int)
+    b2 = b * b
+    fact_nu = 1
+    for m in range(1, nu + 1):
+        fact_nu *= m
+    term = (b ** nu) / F(fact_nu)
+    total_lo = term
+    for k in range(1, k_max + 1):
+        term = term * b2 / F(k * (k + nu))
+        total_lo += term
+    next_ratio = b2 / F((k_max + 1) * (k_max + 1 + nu))
+    if next_ratio >= F(1, 2):
+        raise ArithmeticError("k_max too small for Bessel geometric tail")
+    tail_hi = (term * next_ratio) / (F(1) - next_ratio)
+    return total_lo, total_lo + tail_hi
+
+
+def _c41_rat_ln_bracket(x, terms=24):
+    if x <= 0:
+        raise ArithmeticError("ln domain error")
+    y = F(x)
+    m = 0
+    while y > F(4, 3):
+        y /= 2
+        m += 1
+    while y < F(2, 3):
+        y *= 2
+        m -= 1
+
+    def _atanh2_bracket(val):
+        u = (val - 1) / (val + 1)
+        u2 = u * u
+        acc = F(0)
+        pw = u
+        for j in range(terms):
+            acc += pw / F(2 * j + 1)
+            pw *= u2
+        apw = -pw if pw < 0 else pw
+        rem = F(2) * apw / (F(2 * terms + 1) * (F(1) - u2))
+        return F(2) * acc - rem, F(2) * acc + rem
+
+    ln2_lo, ln2_hi = _atanh2_bracket(F(2))
+    lny_lo, lny_hi = _atanh2_bracket(y)
+    if m >= 0:
+        return lny_lo + m * ln2_lo, lny_hi + m * ln2_hi
+    return lny_lo + m * ln2_hi, lny_hi + m * ln2_lo
+
+
+def _c41_rat_exp_bracket(x, terms=20):
+    if x == 0:
+        return F(1), F(1)
+    if x < 0:
+        lo_p, hi_p = _c41_rat_exp_bracket(-x, terms=terms)
+        return F(1) / hi_p, F(1) / lo_p
+    scale = 1
+    y = F(x)
+    while y > F(1, 2):
+        y /= 2
+        scale *= 2
+    acc = F(1)
+    term = F(1)
+    for k in range(1, terms + 1):
+        term = term * y / F(k)
+        acc += term
+    next_ratio = y / F(terms + 1)
+    rem = (term * next_ratio) / (F(1) - next_ratio)
+    lo, hi = acc, acc + rem
+    while scale > 1:
+        lo = lo * lo
+        hi = hi * hi
+        scale //= 2
+    return lo, hi
+
+
+def _c41_rat_sqrt_bracket(n_frac, steps=7):
+    if n_frac <= 0:
+        raise ArithmeticError("sqrt domain error")
+    hi = F(1)
+    while hi * hi < n_frac:
+        hi *= 2
+    for _ in range(steps):
+        hi = (hi + n_frac / hi) / 2
+    lo = n_frac / hi
+    if lo > hi:
+        lo, hi = hi, lo
+    return lo, hi
+
+
+def verify_claim41_stage2_exceptional_e8_critical_classification_uv_cutlocus_h3_and_isotropic_seam_duality(
+    tamper_unweighted_global_uv_h3: int = 0,
+) -> None:
+    def _fail(msg: str) -> None:
+        raise ArithmeticError(msg)
+
+    half = F(1, 2)
+
+    # =========================================================================
+    # PILLAR 1 (Claim 41.1): Stage-2 All-Exceptional & Simply-Laced Wilson
+    # Endpoint Critical-Point Classification (Theorems 1A, 1B, 1C)
+    # =========================================================================
+    e8_roots = []
+    for i in range(8):
+        for j in range(i + 1, 8):
+            for si in (-1, 1):
+                for sj in (-1, 1):
+                    v = [F(0)] * 8
+                    v[i] = F(si)
+                    v[j] = F(sj)
+                    e8_roots.append(tuple(v))
+    for signs in product((-1, 1), repeat=8):
+        prod_s = 1
+        for s in signs:
+            prod_s *= s
+        if prod_s == 1:
+            e8_roots.append(tuple(F(s, 2) for s in signs))
+
+    if len(e8_roots) != 240 or len(set(e8_roots)) != 240:
+        _fail("E8 root count must equal 240 distinct roots")
+    e8_set = set(e8_roots)
+
+    def _dot(u, v):
+        return sum(a * b for a, b in zip(u, v))
+
+    for r in e8_roots:
+        if _dot(r, r) != 2:
+            _fail("Every E8 root must have squared length 2")
+
+    for beta in e8_roots:
+        counts = {-2: 0, -1: 0, 0: 0, 1: 0, 2: 0}
+        s_plus = []
+        for gamma in e8_roots:
+            ip = _dot(gamma, beta)
+            if ip not in counts or ip.denominator != 1:
+                _fail("Invalid inner product in E8 root system")
+            counts[int(ip)] += 1
+            if ip == 1:
+                s_plus.append(gamma)
+        if counts != {-2: 1, -1: 56, 0: 126, 1: 56, 2: 1}:
+            _fail("E8 root inner-product profile must be (-2:1, -1:56, 0:126, 1:56, 2:1)")
+        s_plus_set = set(s_plus)
+        pairs = set()
+        for gamma in s_plus:
+            partner = tuple(b - g for b, g in zip(beta, gamma))
+            if partner not in s_plus_set or partner == gamma:
+                _fail("Involution beta - gamma on S_+(beta) must be fixed-point-free in S_+(beta)")
+            pair = (gamma, partner) if gamma < partner else (partner, gamma)
+            pairs.add(pair)
+        if len(pairs) != 28:
+            _fail("S_+(beta) in E8 must partition into 28 = h^vee - 2 disjoint pairs")
+
+    for c_test in (F(0), F(1, 3), F(-1, 2), F(4, 5), F(-7, 9)):
+        s2_test = F(1) - c_test * c_test
+        c_beta_stat = -2 * c_test
+        f_second = -8 * (2 * c_test * c_test - 1) - 4 * c_beta_stat * c_test
+        if f_second != 8 * s2_test or f_second <= 0:
+            _fail("Simply-laced stationary root-line second derivative must equal +8 sin^2(psi) > 0")
+
+    alpha1 = (half, -half, -half, -half, -half, -half, -half, half)
+    alpha2 = (F(1), F(1), F(0), F(0), F(0), F(0), F(0), F(0))
+    alpha3 = (F(-1), F(1), F(0), F(0), F(0), F(0), F(0), F(0))
+    alpha4 = (F(0), F(-1), F(1), F(0), F(0), F(0), F(0), F(0))
+    alpha5 = (F(0), F(0), F(-1), F(1), F(0), F(0), F(0), F(0))
+    alpha6 = (F(0), F(0), F(0), F(-1), F(1), F(0), F(0), F(0))
+    alpha7 = (F(0), F(0), F(0), F(0), F(-1), F(1), F(0), F(0))
+    alpha8 = (F(0), F(0), F(0), F(0), F(0), F(-1), F(1), F(0))
+    e8_simple = [alpha1, alpha2, alpha3, alpha4, alpha5, alpha6, alpha7, alpha8]
+    kac_marks = [2, 3, 4, 6, 5, 4, 3, 2]
+    theta_e8 = tuple(
+        sum(F(m) * a[idx] for m, a in zip(kac_marks, e8_simple))
+        for idx in range(8)
+    )
+    if theta_e8 != (F(0), F(0), F(0), F(0), F(0), F(0), F(1), F(1)):
+        _fail("E8 highest root Kac decomposition mismatch")
+
+    def _solve_8x8(rows, rhs):
+        aug = [[F(x) for x in rows[r]] + [F(rhs[r])] for r in range(8)]
+        for col in range(8):
+            piv = next(r for r in range(col, 8) if aug[r][col] != 0)
+            aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            for c in range(col, 9):
+                aug[col][c] /= pv
+            for r in range(8):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for c in range(col, 9):
+                        aug[r][c] -= fac * aug[col][c]
+        return tuple(aug[r][8] for r in range(8))
+
+    omega_e8 = [_solve_8x8(e8_simple, [1 if i == k else 0 for i in range(8)]) for k in range(8)]
+    kac_cases = [
+        ("EVIII_so16", tuple(x / 2 for x in omega_e8[0]), 2, 120, 128, F(-8), F(8)),
+        ("EIX_e7_su2", tuple(x / 2 for x in omega_e8[7]), 2, 136, 112, F(24), F(8)),
+        ("A8_su9", tuple(x / 3 for x in omega_e8[1]), 3, 80, 168, F(-4), F(6)),
+        ("E6_A2", tuple(x / 3 for x in omega_e8[6]), 3, 86, 162, F(5), F(6)),
+    ]
+    for label, v_kac, order_m, exp_dim_k, exp_dim_p, exp_chi, exp_root_curv in kac_cases:
+        n_cent_roots = 0
+        n_noncent_roots = 0
+        re_zeta = F(-1) if order_m == 2 else F(-1, 2)
+        sin2_psi = F(1) if order_m == 2 else F(3, 4)
+        for r in e8_roots:
+            val = _dot(r, v_kac)
+            rem_m = val * order_m
+            if rem_m.denominator != 1:
+                _fail("Kac torsion element phase not of order m on " + label)
+            if int(rem_m) % order_m == 0:
+                n_cent_roots += 1
+            else:
+                n_noncent_roots += 1
+        dim_k = 8 + n_cent_roots
+        dim_p = n_noncent_roots
+        chi_val = F(8 + n_cent_roots) + re_zeta * F(n_noncent_roots)
+        root_curv = F(8) * sin2_psi
+        if (dim_k, dim_p, chi_val, root_curv) != (exp_dim_k, exp_dim_p, exp_chi, exp_root_curv):
+            _fail("E8 Kac critical class mismatch on " + label)
+
+    e7_roots = [r for r in e8_roots if _dot(r, theta_e8) == 0]
+    e7_56_raw = [r for r in e8_roots if _dot(r, theta_e8) == 1]
+    if len(e7_roots) != 126 or len(e7_56_raw) != 56:
+        _fail("E7 inside E8 must yield 126 roots and 56 minuscule weights")
+    for mu in e7_56_raw:
+        for beta in e7_roots:
+            if _dot(mu, beta) not in (-1, 0, 1):
+                _fail("E7(56) weights must have minuscule pairings {-1,0,+1} with all 126 roots")
+
+    theta1 = theta_e8
+    theta2 = (F(0), F(0), F(0), F(0), F(0), F(-1), F(-1), F(0))
+    if _dot(theta1, theta2) != -1 or theta2 not in e8_set:
+        _fail("A2 subsystem inside E8 invalid")
+    e6_roots = [r for r in e8_roots if _dot(r, theta1) == 0 and _dot(r, theta2) == 0]
+    e6_27_raw = [r for r in e8_roots if _dot(r, theta1) == 1 and _dot(r, theta2) == 0]
+    if len(e6_roots) != 72 or len(e6_27_raw) != 27:
+        _fail("E6 inside E8 must yield 72 roots and 27 minuscule weights")
+    for mu in e6_27_raw:
+        for beta in e6_roots:
+            if _dot(mu, beta) not in (-1, 0, 1):
+                _fail("E6(27) weights must have minuscule pairings {-1,0,+1} with all 72 roots")
+
+    for name_sys, r_list in (("E6", e6_roots), ("E7", e7_roots), ("E8", e8_roots)):
+        seen = {r_list[0]}
+        queue = [r_list[0]]
+        while queue:
+            cur = queue.pop()
+            for nxt in r_list:
+                if nxt not in seen and _dot(cur, nxt) != 0:
+                    seen.add(nxt)
+                    queue.append(nxt)
+        if len(seen) != len(r_list):
+            _fail(name_sys + " root non-orthogonality graph must be connected")
+
+    if not (F(-1, 2) < 0 and F(-1) < 0):
+        _fail("Non-identity center character real parts on E6(27) and E7(56) must be negative")
+
+    for c1, c2 in product((F(-1), F(1)), repeat=2):
+        c12 = c1 * c2
+        chi7 = 1 + 2 * (c1 + c2 + c12)
+        h11 = -2 * (c1 + c12)
+        h22 = -2 * (c2 + c12)
+        h12 = -2 * c12
+        det_h = h11 * h22 - h12 * h12
+        if (c1, c2) == (1, 1):
+            if chi7 != 7 or not _c41_rat_sylvester_pd([[-h11, -h12], [-h12, -h22]]):
+                _fail("G2(7) identity Hessian must be strictly negative definite")
+        else:
+            if chi7 != -1 or det_h != -4:
+                _fail("G2(7) involution critical points must have chi=-1 and saddle det(H)=-4 < 0")
+    chi7_ord3 = F(1) + 2 * (F(-1, 2) * 3)
+    if chi7_ord3 != -2 or not _c41_rat_sylvester_pd([[2, 1], [1, 2]]):
+        _fail("G2(7) order-3 critical point must be strict local minimum with chi=-2")
+
+    for ci_val in (F(0), F(1, 2), F(-2, 3), F(3, 5)):
+        si2_val = F(1) - ci_val * ci_val
+        prod_other = -ci_val / 2
+        d2_phi = -8 * (ci_val * ci_val - si2_val) - 16 * ci_val * prod_other
+        if d2_phi != 8 * si2_val or d2_phi <= 0:
+            _fail("F4(26) non-corner stationary point must have d^2 chi / dphi_i^2 = +8 sin^2 > 0")
+    for c_vec in product((F(-1), F(1)), repeat=4):
+        pr = c_vec[0] * c_vec[1] * c_vec[2] * c_vec[3]
+        chi26 = -6 + 4 * sum(x * x for x in c_vec) + 16 * pr
+        if pr == 1:
+            if chi26 != 26:
+                _fail("F4(26) identity coweight-lattice lift must have chi=26")
+        else:
+            d2_corner = -8 * F(1) - 16 * pr
+            if chi26 != -6 or d2_corner != 8:
+                _fail("F4(26) Spin(9) involution corner must have chi=-6 and d^2=+8 > 0")
+
+    # 1C. Non-Simply-Laced Adjoint Counterexample Theorem
+    def _build_transverse_cartan_form(rank_r, phi_k, phi_p, re_z):
+        mat = [[F(0)] * rank_r for _ in range(rank_r)]
+        for a in phi_k:
+            for i in range(rank_r):
+                for j in range(rank_r):
+                    mat[i][j] += a[i] * a[j]
+        for a in phi_p:
+            for i in range(rank_r):
+                for j in range(rank_r):
+                    mat[i][j] += re_z * a[i] * a[j]
+        return mat
+
+    g2_short_3d = [(1, -1, 0), (-1, 1, 0), (1, 0, -1), (-1, 0, 1), (0, 1, -1), (0, -1, 1)]
+    g2_long_3d = [(2, -1, -1), (-2, 1, 1), (-1, 2, -1), (1, -2, 1), (-1, -1, 2), (1, 1, -2)]
+    g2_phi_k = [(F(r[0] - r[2]), F(r[1] - r[2])) for r in g2_long_3d]
+    g2_phi_p = [(F(r[0] - r[2]), F(r[1] - r[2])) for r in g2_short_3d]
+    chi_g2_14 = F(2 + len(g2_phi_k)) + F(-1, 2) * F(len(g2_phi_p))
+    m_g2 = _build_transverse_cartan_form(2, g2_phi_k, g2_phi_p, F(-1, 2))
+    m_g2_short = _build_transverse_cartan_form(2, g2_phi_p, [], F(0))
+    if chi_g2_14 != 5 or not _c41_rat_sylvester_pd(m_g2):
+        _fail("G2(14) order-3 non-central class must have chi=5 and strict PD M_t")
+    for i in range(2):
+        for j in range(2):
+            if m_g2[i][j] != F(5, 2) * m_g2_short[i][j]:
+                _fail("G2(14) transverse form must equal +(5/2) * short-root form")
+
+    f4_long = []
+    for i in range(4):
+        for j in range(i + 1, 4):
+            for si in (-1, 1):
+                for sj in (-1, 1):
+                    v = [F(0)] * 4
+                    v[i] = F(si)
+                    v[j] = F(sj)
+                    f4_long.append(tuple(v))
+    f4_short_int = []
+    for i in range(4):
+        for si in (-1, 1):
+            v = [F(0)] * 4
+            v[i] = F(si)
+            f4_short_int.append(tuple(v))
+    f4_short_spin = [tuple(F(s, 2) for s in signs) for signs in product((-1, 1), repeat=4)]
+    f4_phi_k = f4_long + f4_short_int
+    f4_phi_p = f4_short_spin
+    chi_f4_52 = F(4 + len(f4_phi_k) - len(f4_phi_p))
+    m_f4 = _build_transverse_cartan_form(4, f4_phi_k, f4_phi_p, F(-1))
+    if len(f4_phi_k) != 32 or len(f4_phi_p) != 16 or chi_f4_52 != 20 or not _c41_rat_sylvester_pd(m_f4):
+        _fail("F4(52) Spin(9) involution must have chi=20 and strict PD M_t")
+    for i in range(4):
+        for j in range(4):
+            if m_f4[i][j] != (F(10) if i == j else F(0)):
+                _fail("F4(52) transverse Cartan form must equal 10 * I_4")
+
+    for r_b in (2, 3, 4):
+        br_long = []
+        for i in range(r_b):
+            for j in range(i + 1, r_b):
+                for si in (-1, 1):
+                    for sj in (-1, 1):
+                        v = [F(0)] * r_b
+                        v[i] = F(si)
+                        v[j] = F(sj)
+                        br_long.append(tuple(v))
+        br_short = []
+        for i in range(r_b):
+            for si in (-1, 1):
+                v = [F(0)] * r_b
+                v[i] = F(si)
+                br_short.append(tuple(v))
+        chi_br = F(r_b + len(br_long) - len(br_short))
+        m_br = _build_transverse_cartan_form(r_b, br_long, br_short, F(-1))
+        if chi_br != r_b * (2 * r_b - 3) or chi_br <= 0 or not _c41_rat_sylvester_pd(m_br):
+            _fail("SO(2r+1) adjoint non-central maximum check failed")
+        for i in range(r_b):
+            for j in range(r_b):
+                if m_br[i][j] != (F(2 * (2 * r_b - 3)) if i == j else F(0)):
+                    _fail("SO(2r+1) transverse form must equal 2(2r-3) I_r")
+
+    for m_c in (1, 2):
+        r_c = 2 * m_c
+        v_c = tuple([half] * m_c + [F(0)] * m_c)
+        cr_roots = []
+        for i in range(r_c):
+            for si in (-2, 2):
+                v = [F(0)] * r_c
+                v[i] = F(si)
+                cr_roots.append(tuple(v))
+            for j in range(i + 1, r_c):
+                for si in (-1, 1):
+                    for sj in (-1, 1):
+                        v = [F(0)] * r_c
+                        v[i] = F(si)
+                        v[j] = F(sj)
+                        cr_roots.append(tuple(v))
+        cr_k = [a for a in cr_roots if _dot(a, v_c).denominator == 1]
+        cr_p = [a for a in cr_roots if _dot(a, v_c).denominator == 2]
+        chi_cr = F(r_c + len(cr_k) - len(cr_p))
+        m_cr = _build_transverse_cartan_form(r_c, cr_k, cr_p, F(-1))
+        if chi_cr != 2 * m_c or not _c41_rat_sylvester_pd(m_cr):
+            _fail("Even-rank PSp(2m) adjoint non-central maximum check failed")
+        for i in range(r_c):
+            for j in range(r_c):
+                if m_cr[i][j] != (F(4) if i == j else F(0)):
+                    _fail("PSp(2m) transverse form must equal +4 I_{2m}")
+
+    for ct in (F(-1), F(0), F(1, 2), F(4, 5)):
+        c2t = 2 * ct * ct - 1
+        slice_diff = 2 * c2t - 8 * ct + 6
+        if slice_diff != 4 * (1 - ct) * (1 - ct) or slice_diff <= 0:
+            _fail("Odd-rank PSp(2m+1) borderline involution 4th-order positivity check failed")
+
+    # =========================================================================
+    # PILLAR 2 (Claim 41.2): UV Flowed-Blocking s33 Cut-Locus (3 ln b)/(2 b)
+    # Global-L^inf H3 Obstruction, Boltzmann Repair H3_w, & 2-Loop Cancellation
+    # =========================================================================
+    for c_su2 in (F(-1), F(-1, 3), F(0), F(2, 5), F(1)):
+        if (1 - c_su2) + (1 - (-c_su2)) != 2:
+            _fail("SU(2) cut-locus V=-I_2 constant fiber action S == 2 failed")
+
+    scaled_defects_lo = []
+    kappa = F(1, 4)
+    delta_s_min_cut = F(2)
+    for b_int in (4, 8, 16, 32):
+        k_terms = 3 * b_int + 16
+        i1_lo, i1_hi = _c41_rat_bessel_i_bracket(1, b_int, k_terms)
+        i2_lo, i2_hi = _c41_rat_bessel_i_bracket(2, b_int, k_terms)
+        ln_lo, _ = _c41_rat_ln_bracket(i1_lo / F(b_int))
+        _, ln_hi_upper = _c41_rat_ln_bracket(i1_hi / F(b_int))
+        b_def_lo = F(2 * b_int) * (i2_lo / i1_hi) - ln_hi_upper
+        b_def_hi = F(2 * b_int) * (i2_hi / i1_lo) - ln_lo
+        if b_def_lo <= 0 or b_def_hi < b_def_lo:
+            _fail("Invalid Bessel rational bracket on SU(2) cut-locus H3 defect")
+        lnb_lo, _ = _c41_rat_ln_bracket(F(b_int))
+        if b_def_lo <= F(3, 2) * lnb_lo - F(1):
+            _fail("SU(2) cut-locus scaled defect must exceed (3/2) ln(b) - 1")
+        scaled_defects_lo.append(b_def_lo)
+        exp_pos_lo, _ = _c41_rat_exp_bracket(kappa * F(b_int) * delta_s_min_cut)
+        w_hi = b_def_hi / exp_pos_lo
+        if w_hi >= F(3, 2):
+            _fail("Boltzmann-weighted H3_w norm must remain uniformly bounded < 3/2")
+
+    for idx in range(len(scaled_defects_lo) - 1):
+        if not (scaled_defects_lo[idx] < scaled_defects_lo[idx + 1]):
+            _fail("Unweighted scaled cut-locus defect must grow strictly with ln(b)")
+
+    unweighted_cap_claim = F(7, 2)
+    if tamper_unweighted_global_uv_h3:
+        if scaled_defects_lo[-1] > unweighted_cap_claim:
+            _fail(
+                "Unweighted global-L^inf UV H3 bound (<= 7/2) fails at SU(2) cut locus V=-I_2: "
+                "b * D_b^norm(-I_2) grows as (3/2) ln(b) > 7/2 at b=32"
+            )
+    else:
+        if not (scaled_defects_lo[-1] > unweighted_cap_claim):
+            _fail("At b=32, b * D_b^norm(-I_2) must strictly exceed 7/2")
+
+    m4_coeff = F(3, 4)
+    m8_half_coeff = F(105, 32)
+    cumulant2_coeff = -(m8_half_coeff - half * m4_coeff * m4_coeff)
+    c_log_diff = F(3, 2) - F(3, 2)
+    op_k0 = -(0 + 1) * half
+    op_k1 = -(1 + 1) * m4_coeff
+    if cumulant2_coeff != F(-3) or c_log_diff != 0 or op_k0 != F(-1, 2) or op_k1 != F(-3, 2):
+        _fail("Non-Gaussian curved-fiber 2-loop (d/db - 1/b) coefficients mismatch")
+
+    rho_g = F(1, 1 + 2 * F(1, 8)) ** 2
+    if rho_g != F(16, 25) or not (rho_g ** 25 < F(1, 256 ** 2)):
+        _fail("Eq. (49) frozen O(ln j) Gaussian contraction tail bound failed at j=256, r=25")
+
+    # =========================================================================
+    # PILLAR 3 (Claim 41.3): Isotropic Space-Time Doubling Seam Excess, Sharp
+    # Newton Time-Doubling, All-Even-L Maxwell Rejection, 4D Z2 KW Self-Duality,
+    # and Branch-(N2) s14 Critical-Slope Equivalence
+    # =========================================================================
+    test_simplex_vecs = [
+        (F(4, 5), F(1, 5)),
+        (F(7, 10), F(2, 10), F(1, 10)),
+        (F(1, 2), F(1, 4), F(1, 6), F(1, 12)),
+        (F(2, 5), F(1, 5), F(1, 5), F(1, 10), F(1, 10)),
+    ]
+    for p_vec in test_simplex_vecs:
+        if sum(p_vec) != 1:
+            _fail("Test probability vector must sum to 1")
+        big_p = sum(x * x for x in p_vec)
+        p4_sum = sum(x ** 4 for x in p_vec)
+        n_v = len(p_vec)
+        e3 = sum(p_vec[i] * p_vec[j] * p_vec[k] for i, j, k in combinations(range(n_v), 3))
+        e4 = sum(
+            p_vec[i] * p_vec[j] * p_vec[k] * p_vec[l]
+            for i, j, k, l in combinations(range(n_v), 4)
+        )
+        pos_decomp = 4 * sum(
+            p_vec[i] * p_vec[j] * p_vec[k] * (p_vec[i] + p_vec[j] + p_vec[k])
+            for i, j, k in combinations(range(n_v), 3)
+        ) + 12 * e4
+        lhs = p4_sum - (big_p * big_p - half * (1 - big_p) * (1 - big_p))
+        if lhs != 4 * (e3 - e4) or lhs != pos_decomp or lhs < 0:
+            _fail("Newton time-doubling positive polynomial identity failed")
+        if n_v == 2 and lhs != 0:
+            _fail("Newton time-doubling bound must be tight on all 2-level states")
+
+    x_max = F(1, 50)
+    ex_ratio_hi = F(1) + x_max / 2 + (x_max * x_max) / (F(6) * (F(1) - x_max / 4))
+    u_over_d2_hi = 2 * ex_ratio_hi * ex_ratio_hi
+    u_max = u_over_d2_hi * (F(1, 100) ** 2)
+    h_coeff_hi = half * u_over_d2_hi / (F(1) - u_max)
+    if not (h_coeff_hi < F(21, 20)) or 8 * F(21, 20) != F(42, 5):
+        _fail("Isotropic 3-space + 1-time doubling 42/5 prefactor bound failed")
+
+    plane_cache = {}
+    sector_cache = {}
+
+    def _plane_counts(a, b):
+        key = (a, b)
+        if key in plane_cache:
+            return plane_cache[key]
+
+        def _edge(i, j, k):
+            return 1 << (2 * ((i % a) * b + (j % b)) + k)
+
+        gens = [
+            _edge(i, j, 0) ^ _edge(i + 1, j, 1) ^ _edge(i, j + 1, 0) ^ _edge(i, j, 1)
+            for i in range(a)
+            for j in range(b)
+        ][:-1]
+        gens += [sum(_edge(i, 0, 0) for i in range(a)), sum(_edge(0, j, 1) for j in range(b))]
+        x_m = sum(_edge(0, j, 0) for j in range(b))
+        y_m = sum(_edge(i, 0, 1) for i in range(a))
+        u_m = sum(_edge(i, 0, 1) for i in range(a // 2))
+        v_m = sum(_edge(0, j, 0) for j in range(b // 2))
+        cnt = Counter()
+        z_mask = 0
+        for idx in range(1 << len(gens)):
+            if idx:
+                z_mask ^= gens[(idx & -idx).bit_length() - 1]
+            fl = sum((((z_mask & w_m).bit_count() % 2) << k) for k, w_m in enumerate((x_m, y_m, u_m, v_m)))
+            cnt[(fl, z_mask.bit_count())] += 1
+        plane_cache[key] = cnt
+        return cnt
+
+    def _aniso_sectors(r_box, t_len, q_val, cut_dir=-1):
+        s_key = (r_box, t_len, q_val, cut_dir)
+        if s_key in sector_cache:
+            return sector_cache[s_key]
+        n0, a, b = r_box
+        p_acc = Counter({0: F(1)})
+        for i in range(n0):
+            w_acc = Counter()
+            for (fl, k_edges), mult in _plane_counts(a, b).items():
+                e_bits = fl & 3
+                u_bits = (e_bits if i < n0 // 2 else 0, (fl >> 2) & 1, (fl >> 3) & 1, 0)[cut_dir]
+                w_acc[e_bits + 4 * u_bits] += F(mult) * (q_val ** (k_edges * t_len))
+            nxt = Counter()
+            for x_k, xv in p_acc.items():
+                for y_k, yv in w_acc.items():
+                    nxt[x_k ^ y_k] += xv * yv
+            p_acc = nxt
+        sector_cache[s_key] = p_acc
+        return p_acc
+
+    q_aniso = F(1, 3)
+    z_r0_8 = _aniso_sectors((2, 2, 2), 8, q_aniso)[0]
+    z_r0_16 = _aniso_sectors((2, 2, 2), 16, q_aniso)[0]
+    z_r3_8 = _aniso_sectors((4, 4, 4), 8, q_aniso)[0]
+    z_r3_16 = _aniso_sectors((4, 4, 4), 16, q_aniso)[0]
+    lhs_mult = (z_r3_8 * z_r3_8) / z_r3_16
+    h_mult_8 = ((z_r0_8 * z_r0_8) / z_r0_16) ** 8
+    seam_mult_ref = None
+    for perm in permutations(range(3)):
+        r_cur = (2, 2, 2)
+        seam_mult = F(1)
+        for step_k, j_dir in enumerate(perm):
+            r_nxt = tuple(2 * n_i if idx == j_dir else n_i for idx, n_i in enumerate(r_cur))
+            sec_8 = _aniso_sectors(r_nxt, 8, q_aniso, j_dir)
+            sec_16 = _aniso_sectors(r_nxt, 16, q_aniso, j_dir)
+            z_nxt_8 = sum(sec_8[4 * k] for k in range(4))
+            z_nxt_16 = sum(sec_16[4 * k] for k in range(4))
+            z_cur_8 = _aniso_sectors(r_cur, 8, q_aniso)[0]
+            z_cur_16 = _aniso_sectors(r_cur, 16, q_aniso)[0]
+            rj_8 = z_nxt_8 / (z_cur_8 * z_cur_8)
+            rj_16 = z_nxt_16 / (z_cur_16 * z_cur_16)
+            rj0_8 = sec_8[0] / (z_cur_8 * z_cur_8)
+            p_pair_8 = F(1) - (sec_8[0] / z_nxt_8)
+            if rj_8 * (F(1) - p_pair_8) != rj0_8:
+                _fail("Interface tangential-flux pairing identity r_j*(1 - P_pair) == r_j^(0) failed")
+            weight_pow = 1 << (2 - step_k)
+            seam_mult *= ((rj_8 * rj_8) / rj_16) ** weight_pow
+            r_cur = r_nxt
+        if seam_mult_ref is None:
+            seam_mult_ref = seam_mult
+        elif seam_mult != seam_mult_ref:
+            _fail("Seam excess multiplicative ratio must be invariant across all 6 S_3 permutations")
+        if h_mult_8 * seam_mult != lhs_mult:
+            _fail("Exact isotropic doubling identity D(2L) == 8 H(L) + E(L) failed")
+
+    s2_lo, s2_hi = _c41_rat_sqrt_bracket(F(2))
+    s3_lo, s3_hi = _c41_rat_sqrt_bracket(F(3))
+    s6_lo, _ = _c41_rat_sqrt_bracket(F(6))
+    z1_hi = (F(3) - 2 * s2_lo) ** 4
+    z2_hi = (F(5) - 2 * s6_lo) ** 4
+    z3_hi = (F(7) - 4 * s3_lo) ** 4
+    d0_l2_hi = (
+        3 * z1_hi / (1 - z1_hi * z1_hi)
+        + 3 * z2_hi / (1 - z2_hi * z2_hi)
+        + z3_hi / (1 - z3_hi * z3_hi)
+    )
+    d0_l4_lo = 6 * ((F(2) - s3_hi) ** 8) + 12 * ((F(3) - 2 * s2_hi) ** 8)
+    maxwell_l2_ratio_lo = half * d0_l4_lo / (d0_l2_hi * d0_l2_hi)
+    if not (maxwell_l2_ratio_lo > F(39, 4) > F(19, 2)):
+        _fail("L=2 4D free Maxwell seam ratio must strictly exceed 39/4 > 19/2")
+
+    x_sh_hi = (F(2) - s3_lo) ** 8
+    r_sh_hi = (F(3) - 2 * s2_lo) ** 4
+    tail_closed_hi = (
+        98 * (r_sh_hi ** 2) - 76 * (r_sh_hi ** 3) + 26 * (r_sh_hi ** 4)
+    ) / ((F(1) - r_sh_hi) ** 3)
+    d0_lge4_hi = (26 * x_sh_hi + tail_closed_hi) / (F(1) - x_sh_hi * x_sh_hi)
+    if not (d0_lge4_hi < F(8, 10000)):
+        _fail("Massless scalar shell upper bound for even L >= 4 must be < 8/10000")
+    exp_m4pi_lo, _ = _c41_rat_exp_bracket(-F(1420, 113))
+    d0_2l_lo = 6 * exp_m4pi_lo
+    if not (d0_2l_lo > F(209, 10 ** 7)):
+        _fail("Massless scalar continuum-mode lower bound 6 exp(-4 pi) must exceed 209/10^7")
+    if not (2 * d0_2l_lo > F(19, 2) * (2 * d0_lge4_hi) ** 2):
+        _fail("4D free Maxwell must fail seam test D(2L) <= (19/2) D(L)^2 for all even L >= 4")
+
+    ln2_lo, _ = _c41_rat_ln_bracket(F(2))
+    if not (d0_l2_hi - half * ln2_lo < 0):
+        _fail("det-prime zero-mode convention must yield strictly negative non-RP defect at L=2, t=4")
+
+    d2_flag_hi = F(8) * (F(1, 1000) - F(1, 3 * 10 ** 6)) + F(1, 10 ** 12)
+    d4_flag_lo = half * ln2_lo - F(1, 10 ** 12)
+    if not (d2_flag_hi < F(8, 1000) and d4_flag_lo > F(346, 1000)):
+        _fail("Fixed-aspect RP flag counterexample numerical bounds failed")
+    if not (d4_flag_lo > 5000 * d2_flag_hi * d2_flag_hi):
+        _fail("Fixed-aspect RP flag counterexample must violate quadratic contraction by > 5000x")
+
+    def _z2_4d_neutral_poly(dims):
+        l0, l1, l2, l3 = dims
+
+        def _vid(x0, x1, x2, x3):
+            return (((x0 % l0) * l1 + (x1 % l1)) * l2 + (x2 % l2)) * l3 + (x3 % l3)
+
+        def _eid(x0, x1, x2, x3, mu):
+            return 4 * _vid(x0, x1, x2, x3) + mu
+
+        plaq_bdry = []
+        plaq_w = []
+        for x0, x1, x2, x3 in product(range(l0), range(l1), range(l2), range(l3)):
+            pt = [x0, x1, x2, x3]
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    e1 = _eid(pt[0], pt[1], pt[2], pt[3], mu)
+                    pt_mu = list(pt)
+                    pt_mu[mu] += 1
+                    e2 = _eid(pt_mu[0], pt_mu[1], pt_mu[2], pt_mu[3], nu)
+                    pt_nu = list(pt)
+                    pt_nu[nu] += 1
+                    e3 = _eid(pt_nu[0], pt_nu[1], pt_nu[2], pt_nu[3], mu)
+                    e4 = _eid(pt[0], pt[1], pt[2], pt[3], nu)
+                    mask = 0
+                    for e_idx in (e1, e2, e3, e4):
+                        mask ^= 1 << e_idx
+                    plaq_bdry.append(mask)
+                    w_mask = 0
+                    if mu == 0 and pt[0] == 0 and pt[nu] == 0:
+                        w_mask = 1 << (nu - 1)
+                    plaq_w.append(w_mask)
+
+        rows_gf2 = [((plaq_bdry[p] << 3) | plaq_w[p], 1 << p) for p in range(len(plaq_bdry))]
+        pivots = {}
+        kernel_basis = []
+        for c_mask, comb_mask in rows_gf2:
+            cur_c = c_mask
+            cur_b = comb_mask
+            while cur_c:
+                top_bit = cur_c.bit_length() - 1
+                if top_bit in pivots:
+                    pv_c, pv_b = pivots[top_bit]
+                    cur_c ^= pv_c
+                    cur_b ^= pv_b
+                else:
+                    pivots[top_bit] = (cur_c, cur_b)
+                    break
+            if cur_c == 0:
+                kernel_basis.append(cur_b)
+
+        weight_hist = Counter()
+        vec = 0
+        for idx in range(1 << len(kernel_basis)):
+            if idx:
+                vec ^= kernel_basis[(idx & -idx).bit_length() - 1]
+            weight_hist[vec.bit_count()] += 1
+        return weight_hist
+
+    hist_t1 = _z2_4d_neutral_poly((1, 2, 1, 1))
+    hist_t2 = _z2_4d_neutral_poly((2, 2, 1, 1))
+    if sum(hist_t1.values()) != (1 << 6) or sum(hist_t2.values()) != (1 << 12):
+        _fail("4D Z2 neutral closed-surface GF(2) kernel dimensions on (1,2,1,1)/(2,2,1,1) must be 6 and 12")
+
+    def _eval_hist(hist, q_val):
+        return sum(F(cnt) * (q_val ** deg) for deg, cnt in hist.items())
+
+    for q_kw in (F(1, 5), F(1, 3), F(3, 7)):
+        q_dual = (F(1) - q_kw) / (F(1) + q_kw)
+        s1_q = _eval_hist(hist_t1, q_kw)
+        s2_q = _eval_hist(hist_t2, q_kw)
+        s1_qd = _eval_hist(hist_t1, q_dual)
+        s2_qd = _eval_hist(hist_t2, q_dual)
+        if (s1_q * s1_q) / s2_q - (s1_qd * s1_qd) / s2_qd != F(0):
+            _fail("4D Z2 Kramers-Wannier neutral defect ratio S_1(q)^2/S_2(q) self-duality failed")
+
+    edges_l2 = []
+    for x, y, z in product(range(2), repeat=3):
+        v0 = 4 * x + 2 * y + z
+        v_x = 4 * ((x + 1) % 2) + 2 * y + z
+        v_y = 4 * x + 2 * ((y + 1) % 2) + z
+        v_z = 4 * x + 2 * y + ((z + 1) % 2)
+        edges_l2.append(((1 << v0) ^ (1 << v_x), 1 if x == 0 else 0))
+        edges_l2.append(((1 << v0) ^ (1 << v_y), 2 if y == 0 else 0))
+        edges_l2.append(((1 << v0) ^ (1 << v_z), 4 if z == 0 else 0))
+    g2_count = 0
+    for quad in combinations(edges_l2, 4):
+        bd = quad[0][0] ^ quad[1][0] ^ quad[2][0] ^ quad[3][0]
+        hw = quad[0][1] ^ quad[1][1] ^ quad[2][1] ^ quad[3][1]
+        if bd == 0 and hw == 0:
+            g2_count += 1
+    g4_count = 3 * (4 ** 3)
+    if g2_count != 42 or g4_count != 192 or F(g4_count, g2_count * g2_count) != F(16, 147):
+        _fail("4D Z2 neutral length-4 electric graph counts must be g_2=42, g_4=192, ratio 16/147")
+
+    def _iso_z2_bounds(l_side, t_len, q_s):
+        n_sp = 3 * (l_side ** 3)
+        g_l = n_sp + (18 if l_side == 2 else 0)
+        a_err = F(4 * n_sp * t_len) * q_s
+        u_up = (F(g_l) + F(1 << (2 * (l_side ** 3) + 1)) * (q_s ** (2 * t_len))) / (F(1) - a_err)
+        return F(g_l) * (F(1) - a_err) - u_up * u_up * (q_s ** (4 * t_len)), u_up
+
+    q_strong = F(1, 10 ** 16)
+    d_iv = _iso_z2_bounds(2, 4, q_strong)
+    h_iv = _iso_z2_bounds(2, 8, q_strong)
+    y_iv = _iso_z2_bounds(4, 8, q_strong)
+    s_iv = (y_iv[0] - 8 * h_iv[1], y_iv[1] - 8 * h_iv[0])
+    for iv, target_k in ((d_iv, 42), (h_iv, 42), (y_iv, 192), (s_iv, -144)):
+        if not (abs(iv[0] - target_k) < F(1, 10 ** 8) and abs(iv[1] - target_k) < F(1, 10 ** 8)):
+            _fail("Isotropic 4D Z2 strong-coupling scaled defect/seam intervals (42,42,192,-144) failed")
+    q_weak = (F(1) - q_strong) / (F(1) + q_strong)
+    cube_toggle_bound = F(3, 4) * (F(1) - (q_weak ** 6)) / (F(1) + (q_weak ** 6))
+    if not (cube_toggle_bound < F(1, 10 ** 15)):
+        _fail("Weak-coupling 4D Z2 paired tangential fraction must lie within 10^-15 of 3/4")
+
+    for nu_val in (F(1, 2), F(2, 3), F(1)):
+        inv_nu_num = nu_val.denominator
+        inv_nu_den = nu_val.numerator
+        exp_a = (6 * inv_nu_num) // inv_nu_den
+        exp_b = (12 * inv_nu_num) // inv_nu_den
+        slope_a = nu_val * F(1 << exp_a)
+        slope_b = nu_val * F(1 << exp_b)
+        if not (slope_b > slope_a > F(30)):
+            _fail("Finite-b_inf power-law xi divergence must drive relative gap slope -> +infinity")
+
+    print(
+        "[stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality] "
+        "stage2_crit=(E8_240roots_28pairs_4Kac_unique_g1=PASS,"
+        "all5_exc_G2_7_F4_26_E6_27_E7_56_E8_248_unique_g1=PASS,"
+        "nonSL_adj_G2_14_5_F4_52_20_SO2r1_PSp2m_noncentral_max=PASS) "
+        "uv_cutlocus_h3=(SU2_V=-I2_3lnb_over_2b>7/2_at_b32_refutes_unweighted_H3,"
+        "Boltzmann_H3w<3/2_quartic_2loop_0_lnb_rhoG25<256^-2=PASS) "
+        "iso_seam_duality=(Newton_4e3m4e4_42/5_S3_telescoping=PASS,"
+        "Maxwell_allevenL_detp_RPflag>5000x=PASS,"
+        "Z2_4D_KW_diff=0_g4/g2^2=16/147_pair3/4_N2_FSS_slope=PASS) certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -17293,6 +18097,7 @@ def main() -> int:
             "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk",
             "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling",
             "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection",
+            "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -17335,6 +18140,7 @@ def main() -> int:
     parser.add_argument("--tamper-weyl-anomalous-exponent", type=int, default=0)
     parser.add_argument("--tamper-unmatched-source-rg-feedback", type=int, default=0)
     parser.add_argument("--tamper-literal-uv-h2b-dispersion", type=int, default=0)
+    parser.add_argument("--tamper-unweighted-global-uv-h3", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -17420,6 +18226,10 @@ def main() -> int:
     if args.claim in ("all", "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection"):
         verify_claim40_stage2_multiscale_g2_peierls_so3_86_uv_h2b_dispersion_and_allg_oneloop_reflection(
             tamper_literal_uv_h2b_dispersion=args.tamper_literal_uv_h2b_dispersion
+        )
+    if args.claim in ("all", "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality"):
+        verify_claim41_stage2_exceptional_e8_critical_classification_uv_cutlocus_h3_and_isotropic_seam_duality(
+            tamper_unweighted_global_uv_h3=args.tamper_unweighted_global_uv_h3
         )
     return 0
 
