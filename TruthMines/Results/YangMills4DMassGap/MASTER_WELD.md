@@ -371,6 +371,48 @@ interpolated-response proof.
   hypotheses. A restricted selected-tail comparison is not
   represented as the older stronger global response premise.
 
+## Fixed ultraviolet endpoint, diffusive cascade, and central cover
+
+- [FixedUVStability.lean](FixedUVStability.lean) proves the source
+  weighted marginal/irrelevant difference estimate, the summable
+  inverse-square product, the logarithmic rate, and the separate
+  cone argument under literal exact matching at the fixed endpoint.
+  [FixedUVEndpoint.lean](FixedUVEndpoint.lean) proves the actual
+  finite Haar partition comparison with common-volume cancellation,
+  exact integer dyadic compatibility, and the single-depth fixed
+  physical radius threshold. [FixedUVEndpointWeld.lean](FixedUVEndpointWeld.lean)
+  uses real marginal coordinates, actual normed irrelevant
+  differences, and the explicit global effective-action norm
+  realization. Under the original two-trajectory recurrence and
+  bounded endpoint geometry this gives the actual paired Wilson
+  defect rate and the separate exact-matched endpoint bound.
+  The finite-size spectral criterion, when supplied, gives the
+  source physical lower bound. No individual trajectory estimates
+  are substituted for the genuine coupled stability; no retuning
+  is assumed. Source-only handoff e9f23969c37b2917357771524e36e4311b878459.
+- [DyadicCascadeEnvelope.lean](DyadicCascadeEnvelope.lean),
+  [DyadicCascadeLocalWindow.lean](DyadicCascadeLocalWindow.lean),
+  and [DyadicCascadeDiffusiveWindow.lean](DyadicCascadeDiffusiveWindow.lean)
+  are the exact three-file checkpoint from
+  615a6ae938301a8a6885cee483fa6b31d54bb473. They prove the repaired
+  conditional diffusive-window spectral integral and dyadic
+  reciprocal nonsummability bound. The actual Wilson local
+  spectral-measure input, not merely positivity of the cascade,
+  remains required. No physical unconditional K estimate.
+- The nineteen CenterCover modules from exact handoff
+  cb2c39a9a4e21305bc33f901f4d3bf8699eef2a3 use genuine finite
+  signed central-cover groups, cochain and torus periods, exact
+  Haar sector decomposition and monopole fibers. The actual
+  signed-cube and monopole action floor, orientation Peierls
+  estimates, connected animals, and conditional dressed defect
+  comparison and vacuum lift are proved under their stated
+  geometric, measurable lift, reflection-positive denominator,
+  and actual physical trace realization hypotheses. The safe
+  corrected numerical bound for the source intermediate threshold
+  is 0.04353, not an unsupported rounded-down 0.0435. These
+  modules do not assert all-sector physical clustering, a full
+  universality theorem, or the stage-2 continuum Claim.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
