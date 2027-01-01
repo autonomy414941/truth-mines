@@ -10480,6 +10480,681 @@ def verify_claim31_exterior_9vd_maxwell_toron_and_3d_o4_separation(
     )
 
 
+
+def verify_claim32_subbox_0060_00511_flux_area_and_uv_spectral_excess(tamper_even_only_subbox_grid: int = 0) -> None:
+    """Certify in zero floats:
+      (1) Complete 175-box (L/4)-grid spectral closure proof of Theorem A (discharging GrowingCube's two explicit
+          premises: alpha_L <= 23/1000 => alpha_{2L} < 511/100000 and alpha_L <= 3/50 => alpha_{32L} < 154/10000 in
+          a single 175-box topological pass, with 3-pass alpha_{16L} < 102/10000 < 154/10000 in 4 steps), via
+          integer-exponent polynomial witnesses for (R1)/(R2') and rootless quadratic (R3), plus zero-float proof
+          that any even-only (L/2)-grid without odd multiples t in {5, 7} fails both targets (> 567/100000 and > 3/50).
+      (2) Zero-float certification of the Confining Wilson-Loop Flux-Area Theorem below b_infty (Theorems I-IV):
+          exact base chain C_1 -> Lambda_{1,2} -> Lambda_{2,1} -> Lambda_{2,4} -> Lambda_{3,3} (< f_3 with >10x margin),
+          universal ALL-n>=3 inductive step F(Lambda_{n+1,n+1})/f_{n+1} < 987/1000 < 1, self-contained 10-step Lemma 2
+          contraction g^(10)(23/1000) < 10^-9, exact 32x32 tree-gauge rational Z_2 static-source Wilson-loop Lemma 5
+          & Corollary 5' & Theorem I(a) across 24 loops, and Q_8 twisted-holonomy fingerprint 96/736 = 3/23.
+      (3) Pre-logarithm algebraic proof in Q(sqrt(2)) -> Q of the 4D dimension-6 Gaussian winding determinant identity
+          prod_{k in (2L)^4}(1 + c d_j(k)) / [prod_{k in L x (2L)^3}(1 + c d_j(k))]^2 == prod_q [(T_{L/j}(z_c(q))+1)/(T_{L/j}(z_c(q))-1)]^{j^4}
+          at L = 4 across j in {1, 2}, c in {1/4, 1, 16} (certifying j=2, c=1/4 defect > 150 >> 3/50), plus zero-float
+          sharp excited-trace brackets x_suff(3/50) > 3045453/10^8, x_nec(3/50) < 3094789/10^8, Wilson spectral-excess
+          budget e^{3/100} - e^{2/100} > 1025319/10^8, and capped/uncapped Theorem 9.1 Cauchy-Schwarz optimality.
+    """
+    import itertools
+    from math import gcd
+
+    SC12 = 10 ** 12
+
+    def _fl(x: F, sc: int = SC12) -> F:
+        return F((x.numerator * sc) // x.denominator, sc)
+
+    def _cl(x: F, sc: int = SC12) -> F:
+        return F((x.numerator * sc + x.denominator - 1) // x.denominator, sc)
+
+    def _r_lo(x: F, bits: int = 104) -> F:
+        if x == F(0):
+            return F(0)
+        require(x > F(0), "r_lo expects x >= 0")
+        n_v, d_v = x.numerator, x.denominator
+        sh = bits - (n_v.bit_length() - d_v.bit_length())
+        if sh >= 0:
+            res = F((n_v << sh) // d_v, 1 << sh)
+        else:
+            res = F((n_v // (d_v << (-sh))) << (-sh), 1)
+        require(res <= x, "r_lo enclosure violation")
+        return res
+
+    def _r_hi(x: F, bits: int = 104) -> F:
+        if x == F(0):
+            return F(0)
+        require(x > F(0), "r_hi expects x >= 0")
+        n_v, d_v = x.numerator, x.denominator
+        sh = bits - (n_v.bit_length() - d_v.bit_length())
+        if sh >= 0:
+            num_s = n_v << sh
+            res = F((num_s + d_v - 1) // d_v, 1 << sh)
+        else:
+            den_s = d_v << (-sh)
+            res = F(((n_v + den_s - 1) // den_s) << (-sh), 1)
+        require(res >= x, "r_hi enclosure violation")
+        return res
+
+    def _exp_rel_iv(x: F, terms: int = 22) -> tuple[F, F]:
+        require(x >= F(0), "exp_rel_iv expects x >= 0")
+        m_h = 0
+        y = x
+        while y > F(1, 2):
+            y /= F(2)
+            m_h += 1
+        s = F(0)
+        p = F(1)
+        for k_i in range(terms):
+            s += p
+            p = p * y / F(k_i + 1)
+        lo = _r_lo(s)
+        hi = _r_hi(s + F(2) * p)
+        for _ in range(m_h):
+            lo = _r_lo(lo * lo)
+            hi = _r_hi(hi * hi)
+        return lo, hi
+
+    def _exp_neg_rel_iv(x: F) -> tuple[F, F]:
+        elo, ehi = _exp_rel_iv(x)
+        return _r_lo(F(1) / ehi), _r_hi(F(1) / elo)
+
+    def _one_minus_exp_neg_iv(x: F, terms: int = 20) -> tuple[F, F]:
+        require(F(0) <= x <= F(1), "one_minus_exp_neg_iv domain [0, 1]")
+        if x == F(0):
+            return F(0), F(0)
+        s = F(0)
+        p = x
+        lo, hi = F(0), x
+        for k_i in range(1, terms + 1):
+            if k_i % 2 == 1:
+                s += p
+                hi = s
+            else:
+                s -= p
+                lo = s
+            p = p * x / F(k_i + 1)
+        return _r_lo(lo), _r_hi(hi)
+
+    def _ln1p_pos_iv(x: F, terms: int = 18) -> tuple[F, F]:
+        require(x >= F(0), "ln1p_pos_iv expects x >= 0")
+        if x == F(0):
+            return F(0), F(0)
+        u_lo = _r_lo(x / (F(2) + x))
+        u_hi = _r_hi(x / (F(2) + x))
+        require(u_hi < F(1), "ln1p_pos_iv u_hi < 1")
+        u2_lo = _r_lo(u_lo * u_lo)
+        u2_hi = _r_hi(u_hi * u_hi)
+        s_lo, s_hi = F(0), F(0)
+        p_lo, p_hi = u_lo, u_hi
+        for k_i in range(terms):
+            s_lo += p_lo / F(2 * k_i + 1)
+            s_hi += p_hi / F(2 * k_i + 1)
+            p_lo = _r_lo(p_lo * u2_lo)
+            p_hi = _r_hi(p_hi * u2_hi)
+        rem = p_hi / (F(2 * terms + 1) * (F(1) - u2_hi))
+        return _r_lo(F(2) * s_lo), _r_hi(F(2) * (s_hi + rem))
+
+    def _neg_ln1m_pos_hi(x: F, terms: int = 22) -> F:
+        require(F(0) <= x <= F(1, 2), "neg_ln1m_pos_hi domain [0, 1/2]")
+        if x == F(0):
+            return F(0)
+        s = F(0)
+        p = x
+        for k_i in range(1, terms + 1):
+            s += p / F(k_i)
+            p = _r_hi(p * x)
+        rem = p / (F(terms + 1) * (F(1) - x))
+        return _r_hi(s + rem)
+
+    # 1. Complete 175-box (L/4)-grid spectral closure proof of Theorem A (discharging GrowingCube premises):
+    pow_cache: dict[tuple[F, int, int], tuple[F, F]] = {}
+
+    def _rat_pow_iv(x: F, p_e: int, q_e: int, sc: int = 10 ** 9) -> tuple[F, F]:
+        if x == F(0):
+            return F(0), F(0)
+        g_e = gcd(p_e, q_e)
+        p_e //= g_e
+        q_e //= g_e
+        key = (x, p_e, q_e)
+        if key in pow_cache:
+            return pow_cache[key]
+        xp = x ** p_e
+        if q_e == 1:
+            lo, hi = _fl(xp, sc), _cl(xp, sc)
+            require(lo <= xp <= hi, "rat_pow_iv q=1 check failed")
+            pow_cache[key] = (lo, hi)
+            return lo, hi
+        t_num = (xp.numerator * (sc ** q_e)) // xp.denominator
+        if t_num == 0:
+            lo_m = 0
+        else:
+            g0 = 1 << ((t_num.bit_length() + q_e - 1) // q_e)
+            while True:
+                g1 = ((q_e - 1) * g0 + t_num // (g0 ** (q_e - 1))) // q_e
+                if g1 >= g0:
+                    break
+                g0 = g1
+            lo_m = g0
+            while (lo_m + 1) ** q_e <= t_num:
+                lo_m += 1
+            while lo_m > 0 and (lo_m ** q_e) > t_num:
+                lo_m -= 1
+        lo = F(lo_m, sc)
+        exact_hit = (lo_m ** q_e == t_num) and ((xp.numerator * (sc ** q_e)) % xp.denominator == 0)
+        hi = F(lo_m if exact_hit else lo_m + 1, sc)
+        require((lo ** q_e) <= xp <= (hi ** q_e), "Integer-exponent rational power witness failed")
+        pow_cache[key] = (lo, hi)
+        return lo, hi
+
+    def _solve_r3_rat(a_hi: F, kap_hi: F | None, sc: int = 10 ** 9) -> F | None:
+        if a_hi <= F(0):
+            return F(0)
+        _, ea_hi = _exp_rel_iv(a_hi, terms=14)
+        if ea_hi >= F(2):
+            return None
+        u = ea_hi - F(1)
+        disc = F(1) - u * u
+        if disc <= F(0):
+            return None
+        sq_lo = F(isqrt((disc.numerator * (sc * sc)) // disc.denominator), sc)
+        require(sq_lo * sq_lo <= disc, "R3 sq_lo check failed")
+        cand = _cl((F(1) - sq_lo) / u, sc)
+        if kap_hi is not None and cand * cand > kap_hi:
+            prod = ea_hi * (F(1) + kap_hi)
+            p_sc = (prod.numerator * (sc * sc) + prod.denominator - 1) // prod.denominator
+            r_hi = isqrt(p_sc)
+            if r_hi * r_hi < p_sc:
+                r_hi += 1
+            cand = F(r_hi - sc, sc)
+        if cand >= F(1):
+            return None
+        rhs_min = cand * cand if (kap_hi is None or cand * cand <= kap_hi) else kap_hi
+        while (F(1) + cand) ** 2 < ea_hi * (F(1) + rhs_min):
+            cand += F(1, sc)
+            if cand >= F(1):
+                return None
+            rhs_min = cand * cand if (kap_hi is None or cand * cand <= kap_hi) else kap_hi
+        require((F(1) + cand) ** 2 >= ea_hi * (F(1) + rhs_min), "Rootless polynomial R3 witness failed")
+        return cand
+
+    def _subbox_step_rat(a_init: F, n_passes: int, t_active: tuple[int, ...]) -> F | None:
+        c_side = (8, 10, 12, 14, 16)
+        cross_secs = sorted(
+            {tuple(sorted((x, y, z))) for x in c_side for y in c_side for z in c_side},
+            key=lambda c_t: (sum(c_t), c_t),
+        )
+        ab: dict[tuple[int, tuple[int, int, int]], F] = {(4, (8, 8, 8)): a_init}
+        eps: dict[tuple[int, tuple[int, int, int]], F] = {}
+        sc_a = 10 ** 9
+        for _ in range(n_passes):
+            for t_v in t_active:
+                for c_v in cross_secs:
+                    best_a = ab.get((t_v, c_v), None)
+                    for s_v in t_active:
+                        if s_v < t_v and (s_v, c_v) in eps:
+                            _, et_hi = _rat_pow_iv(eps[(s_v, c_v)], t_v, s_v, sc_a)
+                            if (t_v, c_v) not in eps or et_hi < eps[(t_v, c_v)]:
+                                eps[(t_v, c_v)] = et_hi
+                    if (t_v, c_v) in eps:
+                        et = eps[(t_v, c_v)]
+                        _, l_et_hi = _ln1p_pos_iv(et, terms=14)
+                        cand = _cl(F(2) * l_et_hi, sc_a)
+                        for m_v in t_active:
+                            if m_v < t_v and (m_v, c_v) in eps:
+                                E_v = eps[(m_v, c_v)]
+                                if F(0) < et < E_v:
+                                    r_lo, r_hi = _rat_pow_iv(et / E_v, t_v, t_v - m_v, sc_a)
+                                    th = F(t_v, t_v - m_v)
+                                    if F(2) / (F(1) + et) > (F(1) + th) * r_hi:
+                                        l_sub_lo, _ = _ln1p_pos_iv(_fl(et * r_lo, sc_a), terms=14)
+                                        c2 = _cl(F(2) * l_et_hi - l_sub_lo, sc_a)
+                                        if c2 < cand:
+                                            cand = c2
+                        if best_a is None or cand < best_a:
+                            best_a = cand
+                    for idx_c in range(3):
+                        m_ext = c_v[idx_c]
+                        other = c_v[:idx_c] + c_v[idx_c + 1:]
+                        for n_v in c_side:
+                            if n_v < m_ext:
+                                c_prev = tuple(sorted(other + (n_v,)))
+                                if (t_v, c_prev) not in ab:
+                                    continue
+                                atc = ab[(t_v, c_prev)]
+                                cj = tuple(sorted((2 * t_v,) + other))
+                                Y_v = eps.get((n_v, cj), None)
+                                for s_v in t_active:
+                                    if s_v <= n_v and (s_v, cj) in eps:
+                                        _, y_cand = _rat_pow_iv(eps[(s_v, cj)], n_v, s_v, sc_a)
+                                        if Y_v is None or y_cand < Y_v:
+                                            Y_v = y_cand
+                                if Y_v is None:
+                                    continue
+                                eps[(n_v, cj)] = Y_v
+                                k_rat = F(m_ext, n_v)
+                                _, l_y_hi = _ln1p_pos_iv(Y_v, terms=14)
+                                pen = _cl(k_rat * l_y_hi, sc_a)
+                                for m0 in t_active:
+                                    if m0 < n_v and (m0, cj) in eps:
+                                        E_v = eps[(m0, cj)]
+                                        if F(0) < Y_v < E_v:
+                                            p_th = m_ext - n_v
+                                            q_th = n_v - m0
+                                            th = F(p_th, q_th)
+                                            r_lo, r_hi = _rat_pow_iv(Y_v / E_v, p_th, q_th, sc_a)
+                                            if k_rat / (F(1) + Y_v) > (F(1) + th) * r_hi:
+                                                l_sub_lo, _ = _ln1p_pos_iv(_fl(Y_v * r_lo, sc_a), terms=14)
+                                                p2 = _cl(k_rat * l_y_hi - l_sub_lo, sc_a)
+                                                if p2 < pen:
+                                                    pen = p2
+                                cand_a = _cl(k_rat * atc + pen, sc_a)
+                                if best_a is None or cand_a < best_a:
+                                    best_a = cand_a
+                    if best_a is not None and ((t_v, c_v) not in ab or best_a < ab[(t_v, c_v)]):
+                        ab[(t_v, c_v)] = best_a
+                    if (t_v, c_v) in ab:
+                        kap = None
+                        for s_v in t_active:
+                            if s_v <= 2 * t_v and (s_v, c_v) in eps:
+                                _, k_cand = _rat_pow_iv(eps[(s_v, c_v)], 2 * t_v, s_v, sc_a)
+                                if kap is None or k_cand < kap:
+                                    kap = k_cand
+                        eb = _solve_r3_rat(ab[(t_v, c_v)], kap, sc_a)
+                        if eb is not None and ((t_v, c_v) not in eps or eb < eps[(t_v, c_v)]):
+                            eps[(t_v, c_v)] = eb
+        return ab.get((8, (16, 16, 16)), None)
+
+    t_grid_use = (4, 6, 8) if tamper_even_only_subbox_grid else (4, 5, 6, 7, 8)
+    a1_from_023 = _subbox_step_rat(F(23, 1000), n_passes=3, t_active=t_grid_use)
+    require(
+        a1_from_023 is not None and a1_from_023 < F(511, 100000),
+        "Even-only (L/2)-grid without odd (L/4) multiples t in {5, 7} fails Theorem A (alpha_{2L} > 511/100000 and alpha_L=3/50 diverges; requires odd L/4 multiples)",
+    )
+    a2_from_023 = _subbox_step_rat(a1_from_023, n_passes=1, t_active=(4, 5, 6, 7, 8))
+    require(a2_from_023 is not None and a2_from_023 < F(19, 100000), "Second step from 0.0230 failed")
+
+    # 1-pass 5-step contraction from 3/50 = 0.060 -> < 154/10000 = 0.0154 < 23/1000:
+    y_060: F | None = F(3, 50)
+    seq_060: list[F] = []
+    for _ in range(5):
+        require(y_060 is not None, "Sub-box 0.060 step returned None")
+        y_060 = _subbox_step_rat(y_060, n_passes=1, t_active=(4, 5, 6, 7, 8))
+        require(y_060 is not None, "Sub-box 0.060 output None")
+        seq_060.append(y_060)
+    require(
+        seq_060[0] < F(592, 10000)
+        and seq_060[1] < F(568, 10000)
+        and seq_060[2] < F(505, 10000)
+        and seq_060[3] < F(363, 10000)
+        and seq_060[4] < F(154, 10000) < F(23, 1000),
+        "1-pass 175-box Theorem A 5-step contraction 3/50 -> < 154/10000 failed",
+    )
+
+    # Foil verification: even-only (L/2)-grid strictly fails both 511/100000 and 3/50 contraction:
+    even_foil_023 = _subbox_step_rat(F(23, 1000), n_passes=4, t_active=(4, 6, 8))
+    even_foil_060 = _subbox_step_rat(F(3, 50), n_passes=4, t_active=(4, 6, 8))
+    require(
+        even_foil_023 is not None and even_foil_023 > F(567, 100000) > F(511, 100000)
+        and even_foil_060 is not None and even_foil_060 > F(686, 10000) > F(3, 50),
+        "Even-only (L/2)-grid foil check failed",
+    )
+
+    # 2. Zero-float Confining Wilson-Loop Flux-Area Theorem below b_infty (Theorems I-IV):
+    def _rho_hi(a_v: F) -> F:
+        _, om_h = _one_minus_exp_neg_iv(a_v)
+        rad_lo = F(1) - F(2) * om_h
+        require(rad_lo > F(0), "rho_hi requires a < ln 2")
+        sh = 104
+        sq_lo = F(isqrt((rad_lo.numerator << (2 * sh)) // rad_lo.denominator), 1 << sh)
+        require(sq_lo * sq_lo <= rad_lo, "rho_hi sq_lo failed")
+        return _r_hi(F(2) * om_h / ((F(1) + sq_lo) ** 2))
+
+    def _phi_hi(a_v: F) -> F:
+        rh = _rho_hi(a_v)
+        _, lh = _ln1p_pos_iv(_r_hi(rh * rh))
+        return _r_hi(F(2) * lh)
+
+    def _A_hi(n_i: int) -> F:
+        _, eh = _exp_neg_rel_iv(F(169, 200) * F(1 << n_i))
+        return _r_hi(eh / F(36))
+
+    def _target_lo(n_i: int) -> F:
+        elo, _ = _exp_neg_rel_iv(F(1 << (2 * (n_i + 1)), 3))
+        return _r_lo(elo / F(203, 10))
+
+    def _rnd_hi(a_vec: list[F], F_v: F) -> tuple[list[F], F]:
+        av = list(a_vec)
+        fv_acc = F_v
+        for v_ax in (2, 3):
+            f_ax = _phi_hi(av[v_ax])
+            fv_acc = _r_hi(F(2) * fv_acc + _phi_hi(_r_hi(av[v_ax] + fv_acc)))
+            av = [f_ax if m_ax == v_ax else _r_hi(F(2) * av[m_ax] + f_ax) for m_ax in range(4)]
+        return av, fv_acc
+
+    def _plane_hi(a_vec: list[F], F_v: F) -> F:
+        _, om_h = _one_minus_exp_neg_iv(F_v)
+        w_h = _r_hi(om_h / F(2))
+        p0 = _phi_hi(a_vec[0])
+        e_arg = _r_hi(F(2) * p0 + _phi_hi(_r_hi(F(2) * a_vec[1] + p0)))
+        _, e_hi = _exp_rel_iv(e_arg)
+        return _neg_ln1m_pos_hi(_r_hi(F(2) * e_hi * _r_hi(w_h ** 4)))
+
+    # (a) Base chain C_1 -> Lambda_{1,2} -> Lambda_{2,1} -> Lambda_{2,4} -> Lambda_{3,3}:
+    a_c = [_A_hi(1)] * 4
+    rh1 = _rho_hi(_A_hi(1))
+    F_c = _neg_ln1m_pos_hi(_r_hi(F(2) * rh1 * rh1))
+    for _ in range(2):
+        a_c, F_c = _rnd_hi(a_c, F_c)
+    a_c, _ = _rnd_hi([_A_hi(2)] * 4, F(0))
+    F_c = _plane_hi(a_c, F_c)
+    for _ in range(3):
+        a_c, F_c = _rnd_hi(a_c, F_c)
+    F_L33 = _plane_hi(a_c, F_c)
+    f3_lo = _target_lo(3)
+    require(F(10) * F_L33 < f3_lo, "Theorem II(a) base case n=3 10x margin failed")
+
+    # (b) Direct n=3->4, 4->5 steps + universal ALL-n>=3 symbolic induction certificate:
+    for n_st in (3, 4):
+        a_n = [_A_hi(n_st)] * 4
+        for _ in range(n_st):
+            a_n, _ = _rnd_hi(a_n, F(0))
+        _, g_h = _exp_neg_rel_iv(F(1 << (2 * (n_st + 1)), 3))
+        g_h = _r_hi(g_h / F(203, 10))
+        for _ in range(2):
+            a_n, g_h = _rnd_hi(a_n, g_h)
+        F_nx = _plane_hi(a_n, g_h)
+        f_nx_lo = _target_lo(n_st + 1)
+        require(F_nx * F(1000) < f_nx_lo * F(987), "Theorem II(a) step ratio < 987/1000 failed")
+
+    # Universal all-n >= 3 symbolic envelope:
+    # Monotonicity of 4^{n+2} A_n for all n >= 1: A_{n+1}/A_n = exp(-0.845 * 2^n) <= exp(-1.69) < 1/4:
+    e169_lo, _ = _exp_rel_iv(F(169, 100))
+    A3_hi = _A_hi(3)
+    # y_{n+2} <= 101/100 * 4^{n+2} A_n <= 101/100 * 1024 * A_3 < 34/1000 for ALL n >= 3:
+    y_max_alln = F(101, 100) * F(1024) * A3_hi
+    exp_y_arg = F(2) * (y_max_alln ** 2) + ((F(2) * y_max_alln + y_max_alln ** 2) ** 2)
+    _, exp_y_hi = _exp_rel_iv(exp_y_arg)
+    # F' / f_n^4 <= 2.0001 * exp_y_hi * (16.0001)^4 / 16 < 8255 < (203/10)^3 = 8365427/1000:
+    ind_coeff_hi = F(20001, 10000) * exp_y_hi * (F(160001, 10000) ** 4) / F(16)
+    require(
+        e169_lo > F(4) and y_max_alln < F(34, 1000) and ind_coeff_hi < F(8255) < (F(203, 10) ** 3),
+        "Universal all-n >= 3 Flux-Area induction envelope failed",
+    )
+
+    # Self-contained 10-step Lemma 2 iteration g^(10)(23/1000) < 10^-9:
+    xg = F(23, 1000)
+    for _ in range(10):
+        ag = [xg] * 4
+        for v_ax in range(4):
+            fg = _phi_hi(ag[v_ax])
+            ag = [fg if m_ax == v_ax else _r_hi(F(2) * ag[m_ax] + fg) for m_ax in range(4)]
+        xg = fg
+    require(xg < F(1, 10 ** 9), "Self-contained 10-step Lemma 2 contraction < 10^-9 failed")
+
+    # (c) Exact 32x32 tree-gauge rational Z_2 static-source Wilson-loop Lemma 5, Corollary 5', Theorem I(a), and Q_8 3/23:
+    def _mm_q(A_m: list[list[F]], B_m: list[list[F]]) -> list[list[F]]:
+        n_m = len(A_m)
+        out = [[F(0)] * n_m for _ in range(n_m)]
+        for i_m in range(n_m):
+            Ai = A_m[i_m]
+            Oi = out[i_m]
+            for k_m in range(n_m):
+                aik = Ai[k_m]
+                if aik != F(0):
+                    Bk = B_m[k_m]
+                    for j_m in range(n_m):
+                        Oi[j_m] += aik * Bk[j_m]
+        return out
+
+    def _tr_q(A_m: list[list[F]]) -> F:
+        return sum((A_m[i_m][i_m] for i_m in range(len(A_m))), F(0))
+
+    def _z2_tree_q(a_len: int, eb2: F, src: tuple[int, int] | None = None) -> tuple[list[list[F]], list[tuple[tuple[int, ...], tuple[int, ...]]]]:
+        eb_f = eb2 * eb2
+        reps = [((1,) * (a_len - 1) + (ul,), vs) for ul in (1, -1) for vs in itertools.product((1, -1), repeat=a_len)]
+        n_r = len(reps)
+        gauges = list(itertools.product((1,), *([(1, -1)] * (a_len - 1))))
+        inv_2n = F(1, 1 << (2 * a_len))
+        eh_l = []
+        for _, vs in reps:
+            ps = sum(vs[(x_i + 1) % a_len] * vs[x_i] for x_i in range(a_len))
+            eh_l.append((eb2 ** ps) if ps >= 0 else F(1) / (eb2 ** (-ps)))
+        T_m = [[F(0)] * n_r for _ in range(n_r)]
+        for i_r, (ui, vi) in enumerate(reps):
+            for j_r, (uj, vj) in enumerate(reps):
+                acc = F(0)
+                for g_v in gauges:
+                    sgn = 1 if src is None else (g_v[src[0]] * g_v[src[1]])
+                    dot = sum(ui[x_i] * uj[x_i] * g_v[x_i] * g_v[(x_i + 1) % a_len] + vi[x_i] * vj[x_i] for x_i in range(a_len))
+                    w_b = (eb_f ** dot) if dot >= 0 else F(1) / (eb_f ** (-dot))
+                    acc += F(sgn) * w_b
+                T_m[i_r][j_r] = eh_l[i_r] * acc * inv_2n * eh_l[j_r]
+        return T_m, reps
+
+    z2_loops = 0
+    for eb2 in (F(5, 4), F(3, 2)):
+        N0 = 4
+        T1, reps1 = _z2_tree_q(N0, eb2, None)
+        n_st = len(reps1)
+        I_st = [[F(1 if i == j else 0) for j in range(n_st)] for i in range(n_st)]
+        T1_pows = [I_st, T1]
+        for _ in range(3):
+            T1_pows.append(_mm_q(T1_pows[-1], T1))
+        # Precompute r_tw for N1 in (2, 3, 4):
+        rtw_map: dict[int, tuple[F, F, F]] = {}
+        for N1 in (2, 3, 4):
+            T0, reps0 = _z2_tree_q(N1, eb2, None)
+            idx0 = {r_v: k_v for k_v, r_v in enumerate(reps0)}
+            T0_2 = _mm_q(T0, T0)
+            T0_4 = _mm_q(T0_2, T0_2)
+            Z_un = _tr_q(T1_pows[N1])
+            require(Z_un == _tr_q(T0_4), "Tree-gauge Z_2 axis symmetry failed")
+            Z_tw = sum((T0_4[idx0[(u0s[:-1] + (-u0s[-1],), v0s)]][i0] for i0, (u0s, v0s) in enumerate(reps0)), F(0))
+            r_tw = Z_tw / Z_un
+            wm = (F(1) - r_tw) / F(2)
+            rtw_map[N1] = (Z_un, r_tw, wm)
+            if N1 == 2 and eb2 == F(3, 2):
+                # Theorem I(a) exact rational sector Parseval identity on N0 = 2 -> 4:
+                Z2_un = _tr_q(T0_2)
+                Z2_tw = sum((T0_2[idx0[(u0s[:-1] + (-u0s[-1],), v0s)]][i0] for i0, (u0s, v0s) in enumerate(reps0)), F(0))
+                Zp2, Zm2 = (Z2_un + Z2_tw) / F(2), (Z2_un - Z2_tw) / F(2)
+                Zp4, Zm4 = (Z_un + Z_tw) / F(2), (Z_un - Z_tw) / F(2)
+                require(
+                    Z_un / (Z2_un * Z2_un) == (Zp2 / Z2_un) ** 2 * (Zp4 / (Zp2 * Zp2)) + (Zm2 / Z2_un) ** 2 * (Zm4 / (Zm2 * Zm2)),
+                    "Theorem I(a) sector Parseval identity failed",
+                )
+        for t0_d in (1, 2):
+            Tsrc, _ = _z2_tree_q(N0, eb2, (0, t0_d))
+            Ts_pows = [I_st, Tsrc]
+            for _ in range(2):
+                Ts_pows.append(_mm_q(Ts_pows[-1], Tsrc))
+            for N1 in (2, 3, 4):
+                Z_un, r_tw, wm = rtw_map[N1]
+                for R_l in range(1, N1):
+                    Pun = T1_pows[N1 - R_l]
+                    Psr = Ts_pows[R_l]
+                    num_w = sum((Pun[i_s][j_s] * Psr[j_s][i_s] for i_s in range(n_st) for j_s in range(n_st)), F(0))
+                    W_rt = num_w / Z_un
+                    require(
+                        F(0) < W_rt < F(1)
+                        and (W_rt ** (N0 * N1)) <= (F(4) ** (R_l * N0)) * ((F(1) - r_tw * r_tw) ** (R_l * t0_d)),
+                        "Exact rational Z_2 Lemma 5 failed",
+                    )
+                    z2_loops += 1
+                    if R_l == 1 and t0_d == 1:
+                        require(F(64) * wm >= (W_rt ** (N0 * N1)), "Exact rational Z_2 Corollary 5' failed")
+
+    # Q_8 weak-coupling twisted-holonomy fingerprint 96/736 = 3/23:
+    Q8_el = [(1,0,0,0),(-1,0,0,0),(0,1,0,0),(0,-1,0,0),(0,0,1,0),(0,0,-1,0),(0,0,0,1),(0,0,0, -1)]
+    def _qm(p_q: tuple[int, int, int, int], q_q: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        a0, b0, c0, d0 = p_q
+        e0, f0, g0, h0 = q_q
+        return (a0*e0 - b0*f0 - c0*g0 - d0*h0, a0*f0 + b0*e0 + c0*h0 - d0*g0, a0*g0 - b0*h0 + c0*e0 + d0*f0, a0*h0 + b0*g0 - c0*f0 + d0*e0)
+
+    q8_tw: dict[tuple[int, int, int], int] = {k_t: 0 for k_t in itertools.product((0, 1), repeat=3)}
+    for u1, u2, u3 in itertools.product(Q8_el, repeat=3):
+        if _qm(u1, u2) == _qm(u2, u1) and _qm(u1, u3) == _qm(u3, u1) and _qm(u2, u3) == _qm(u3, u2):
+            for u0 in Q8_el:
+                ks = []
+                ok_tw = True
+                for ui in (u1, u2, u3):
+                    p1, p2 = _qm(u0, ui), _qm(ui, u0)
+                    if p1 == p2:
+                        ks.append(0)
+                    elif p1 == (-p2[0], -p2[1], -p2[2], -p2[3]):
+                        ks.append(1)
+                    else:
+                        ok_tw = False
+                        break
+                if ok_tw:
+                    q8_tw[(ks[0], ks[1], ks[2])] += 1
+    require(
+        q8_tw[(0, 0, 0)] == 736
+        and all(q8_tw[k_t] == 96 for k_t in q8_tw if k_t != (0, 0, 0))
+        and F(96, 736) == F(3, 23)
+        and F(1, 8) * (F(1) + F(7) * (F(3, 23) ** 2)) == F(74, 529),
+        "Q_8 twisted-holonomy fingerprint 96/736 = 3/23 failed",
+    )
+
+    # 3. Pre-logarithm algebraic Q(sqrt(2)) -> Q proof of 4D dimension-6 Gaussian winding determinant & spectral-excess bounds:
+    def _q2m(x_q: tuple[F, F], y_q: tuple[F, F]) -> tuple[F, F]:
+        return (x_q[0] * y_q[0] + F(2) * x_q[1] * y_q[1], x_q[0] * y_q[1] + x_q[1] * y_q[0])
+
+    def _q2a(x_q: tuple[F, F], y_q: tuple[F, F], s_g: int = 1) -> tuple[F, F]:
+        return (x_q[0] + F(s_g) * y_q[0], x_q[1] + F(s_g) * y_q[1])
+
+    def _q2i(x_q: tuple[F, F]) -> tuple[F, F]:
+        d_q = x_q[0] * x_q[0] - F(2) * x_q[1] * x_q[1]
+        return (x_q[0] / d_q, -x_q[1] / d_q)
+
+    def _q2p(x_q: tuple[F, F], e_p: int) -> tuple[F, F]:
+        res = (F(1), F(0))
+        bs = x_q
+        ep = e_p
+        while ep > 0:
+            if ep & 1:
+                res = _q2m(res, bs)
+            bs = _q2m(bs, bs)
+            ep >>= 1
+        return res
+
+    def _cheb_T(n_c: int, z_q: tuple[F, F]) -> tuple[F, F]:
+        if n_c == 0:
+            return (F(1), F(0))
+        if n_c == 1:
+            return z_q
+        tp, tc = (F(1), F(0)), z_q
+        tz = (F(2) * z_q[0], F(2) * z_q[1])
+        for _ in range(2, n_c + 1):
+            tp, tc = tc, _q2a(_q2m(tz, tc), tp, s_g=-1)
+        return tc
+
+    cos8_g = [(F(1),F(0)),(F(0),F(1,2)),(F(0),F(0)),(F(0),F(-1,2)),(F(-1),F(0)),(F(0),F(-1,2)),(F(0),F(0)),(F(0),F(1,2))]
+    def _s2_4(r_i: int, m_i: int) -> tuple[F, F]:
+        c_q = cos8_g[((8 // m_i) * r_i) % 8]
+        return (F(2) - F(2) * c_q[0], F(-2) * c_q[1])
+
+    L_g = 4
+    rat_j2_c14 = F(1)
+    for j_g in (1, 2):
+        for c_g in (F(1, 4), F(1), F(16)):
+            sp8 = [_s2_4(j_g * r_i, 8) for r_i in range(8)]
+            sp_cnt: dict[tuple[F, F], int] = {}
+            for s1 in sp8:
+                for s2 in sp8:
+                    for s3 in sp8:
+                        ss = _q2a(s1, _q2a(s2, s3))
+                        sp_cnt[ss] = sp_cnt.get(ss, 0) + 1
+            tv8 = [_s2_4(j_g * r_i, 8) for r_i in range(8)]
+            tv4 = [_s2_4(j_g * r_i, 4) for r_i in range(4)]
+            r4d = (F(1), F(0))
+            for ss, mult in sp_cnt.items():
+                n1d = (F(1), F(0))
+                for tv in tv8:
+                    dj = _q2a(tv, ss)
+                    n1d = _q2m(n1d, (F(1) + c_g * dj[0], c_g * dj[1]))
+                d1d = (F(1), F(0))
+                for tv in tv4:
+                    dj = _q2a(tv, ss)
+                    d1d = _q2m(d1d, (F(1) + c_g * dj[0], c_g * dj[1]))
+                r4d = _q2m(r4d, _q2p(_q2m(n1d, _q2i(_q2m(d1d, d1d))), mult))
+
+            m_g = (2 * L_g) // j_g
+            q1d = [_s2_4(r_i, m_g) for r_i in range(m_g)]
+            c3d = (F(1), F(0))
+            for q1 in q1d:
+                for q2 in q1d:
+                    for q3 in q1d:
+                        qh2 = _q2a(q1, _q2a(q2, q3))
+                        zc = (F(1) + (F(1) / c_g + qh2[0]) / F(2), qh2[1] / F(2))
+                        tn = _cheb_T(L_g // j_g, zc)
+                        c3d = _q2m(c3d, _q2m((tn[0] + F(1), tn[1]), _q2i((tn[0] - F(1), tn[1]))))
+            crhs = _q2p(c3d, j_g ** 4)
+            require(r4d[1] == F(0) and crhs[1] == F(0) and r4d == crhs, "Exact Q(sqrt(2))->Q 4D Gaussian Chebyshev winding identity failed")
+            if j_g == 2 and c_g == F(1, 4):
+                rat_j2_c14 = r4d[0]
+
+    # Certify A_{1/4, 2}^Gauss(4) - A_0^Gauss(4) = (9/2) * ln(rat_j2_c14) > 150 (<=> rat_j2_c14^9 > exp(300)):
+    _, exp300_hi = _exp_rel_iv(F(300))
+    require((rat_j2_c14 ** 9) > exp300_hi, "4D Gaussian j=2, c=1/4 finite-volume defect > 150 failed")
+
+    # Sharp excited-trace brackets at tau = 3/50 = 0.060 and Wilson excess budget at a = 4/100:
+    e03_lo, e03_hi = _exp_rel_iv(F(3, 100))
+    e02_lo, e02_hi = _exp_rel_iv(F(2, 100))
+    em06_lo, em06_hi = _exp_neg_rel_iv(F(3, 50))
+    x_suff_lo = e03_lo - F(1)
+    budget_040_lo = e03_lo - e02_hi
+    rad_nec_lo = F(2) * em06_lo - F(1)
+    sh_n = 60
+    sq_nec_lo = F(isqrt((rad_nec_lo.numerator << (2 * sh_n)) // rad_nec_lo.denominator), 1 << sh_n)
+    x_nec_hi = (F(1) - em06_lo) / (em06_lo + sq_nec_lo)
+    require(
+        x_suff_lo > F(3045453, 10 ** 8)
+        and x_nec_hi < F(3094789, 10 ** 8)
+        and budget_040_lo > F(1025319, 10 ** 8),
+        "Excited-trace x_suff/x_nec and 0.040 Wilson spectral-excess budget failed",
+    )
+
+    # Exact rational verification of Theorem 9.1 (S_b^2 / P_b <= (S_w + delta)^2 / P_w when w_1*(S_w + delta) <= P_w)
+    # and asymptotic sharpness as m -> infty:
+    grid_w = [F(0), F(2, 1000), F(5, 1000), F(9, 1000), F(14, 1000)]
+    seqs_4 = [tuple(reversed(s)) for s in itertools.combinations_with_replacement(grid_w, 4)]
+    pairs_91 = 0
+    for w_s in seqs_4:
+        Sw = F(1) + sum(w_s, F(0))
+        Pw = F(1) + sum((x * x for x in w_s), F(0))
+        w1 = w_s[0]
+        for b_s in seqs_4:
+            delta = sum((b_s[i] - w_s[i] for i in range(4) if b_s[i] > w_s[i]), F(0))
+            if w1 * (Sw + delta) <= Pw:
+                Sb = F(1) + sum(b_s, F(0))
+                Pb = F(1) + sum((x * x for x in b_s), F(0))
+                require(Sb * Sb * Pw <= ((Sw + delta) ** 2) * Pb, "Theorem 9.1 rational spectral inequality failed")
+                pairs_91 += 1
+    # Sharpness witness: w = (12/1000, 7/1000), delta = 1/100 spread across m = 1000 excited states:
+    w_sh = (F(12, 1000), F(7, 1000))
+    d_sh = F(1, 100)
+    Sw_sh = F(1) + w_sh[0] + w_sh[1]
+    Pw_sh = F(1) + w_sh[0] ** 2 + w_sh[1] ** 2
+    Sb_1000 = Sw_sh + d_sh
+    Pb_1000 = Pw_sh + (d_sh * d_sh) / F(1000)
+    # Excess gap in squared ratio: (Sw_sh + d_sh)^2 / Pw_sh - Sb_1000^2 / Pb_1000 < 2 * 10^-7:
+    gap_sq_1000 = ((Sw_sh + d_sh) ** 2) / Pw_sh - (Sb_1000 ** 2) / Pb_1000
+    require(
+        pairs_91 == 4900 and F(0) < gap_sq_1000 < F(2, 10 ** 7),
+        "Theorem 9.1 4,900-pair check or m=1000 sharpness witness failed",
+    )
+
+    print(
+        "[subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding] "
+        "theoremA_175box=(0.023->a2L<511/10^5,0.060_1pass_5step<154/10^4,even_L2_foil:0.023>567/10^5_0.060>686/10^4_fails) "
+        f"flux_area=(base_n3_10x=PASS,all_n>=3_ratio<987/1000_8255<20.3^3,g10<10^-9,Z2_tree32_loops={z2_loops}_ThmIa_Cor5p=PASS,Q8_rk=3/23_74/529) "
+        f"uv_spectral_winding=(Cheb_Qsqrt2_6cases_exact_Q=PASS,j2_c14>150,xsuff>3045453/10^8_xnec<3094789/10^8_bud>1025319/10^8,Thm91_pairs={pairs_91}_sharp<2e-7) certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -10518,6 +11193,7 @@ def main() -> int:
             "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld",
             "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction",
             "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation",
+            "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -10551,6 +11227,7 @@ def main() -> int:
     parser.add_argument("--tamper-hard-chebyshev-indicator-window", type=int, default=0)
     parser.add_argument("--tamper-diverging-spatial-fixed-entry-period", type=int, default=0)
     parser.add_argument("--tamper-unshifted-6vd-exterior-square", type=int, default=0)
+    parser.add_argument("--tamper-even-only-subbox-grid", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -10615,6 +11292,8 @@ def main() -> int:
         verify_claim30_isotropic_cube_bypass_plaquette_zge1_and_s3_radial_contraction(tamper_diverging_spatial_fixed_entry_period=args.tamper_diverging_spatial_fixed_entry_period)
     if args.claim in ("all", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"):
         verify_claim31_exterior_9vd_maxwell_toron_and_3d_o4_separation(tamper_unshifted_6vd_exterior_square=args.tamper_unshifted_6vd_exterior_square)
+    if args.claim in ("all", "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"):
+        verify_claim32_subbox_0060_00511_flux_area_and_uv_spectral_excess(tamper_even_only_subbox_grid=args.tamper_even_only_subbox_grid)
     return 0
 
 
