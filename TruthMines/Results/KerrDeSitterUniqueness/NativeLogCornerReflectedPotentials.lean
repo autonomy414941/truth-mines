@@ -45,7 +45,9 @@ private theorem cornerThetaReflect_deriv (e:ℝ)(z:OrbitPlane):
     HasFDerivAt (cornerThetaReflect e) cornerThetaReflectD z:=by
   have h := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.prodMk
     ((hasFDerivAt_const (2*e) z).sub (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt)
-  convert h using 1 <;> simp [cornerThetaReflectD,cornerThetaReflect]
+  convert h using 1
+  · rfl
+  · simp [cornerThetaReflectD]
 
 private def cornerReflectSign (i:Fin 2):ℝ:=if i=0 then 1 else -1
 
