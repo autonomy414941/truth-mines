@@ -93,7 +93,7 @@ theorem cornerStatic_edge_density_radial_weak
     have h:‖P z‖^2=‖z‖^2:=by
       rw [EuclideanSpace.norm_sq_eq,EuclideanSpace.norm_sq_eq]
       simp only [Fin.sum_univ_two,Real.norm_eq_abs,sq_abs]
-      cases upper <;> simp [P,cornerNormalCLM,cornerNormalSign,microscopicEuclideanCLM] <;> ring
+      cases upper <;> simp [P,cornerNormalCLM,cornerNormalSign,microscopicEuclideanCLM,euclideanPlane_apply] <;> ring
     exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h
   have hPnorm:‖P‖≤1:=by
     apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
@@ -165,7 +165,11 @@ theorem cornerStatic_edge_density_radial_weak
     change 0<(if upper then Real.pi/2-p.1 else p.1)∧(if upper then Real.pi/2-p.1 else p.1)<Real.pi/2
     have hpos:=hp.1.1
     have hlt:=hp.1.2
-    cases upper <;> simp only [ite_false,ite_true] <;> constructor <;> linarith [Real.pi_pos]
+    cases upper
+    · change 0<p.1∧p.1<Real.pi/2
+      constructor <;> linarith [Real.pi_pos]
+    · change 0<Real.pi/2-p.1∧Real.pi/2-p.1<Real.pi/2
+      constructor <;> linarith [Real.pi_pos]
   have hfpos:ContDiffOn ℝ ∞ f {z:E₂|z 0∈Ioo 0 r∧z 1∈Ioo (-r) r}:=
     hvSmooth.comp hφs.contDiffOn (fun z hz=>hmapW (euclideanPlane z) hz)
   have hB₀(p:OrbitPlane)(hp:p∈B):microscopicEuclidean (p.2,p.1)∈K₀:=by
@@ -208,7 +212,11 @@ theorem cornerStatic_edge_density_radial_weak
     have h1:=hp.1.1
     have h2:=hp.1.2
     refine ⟨⟨by linarith [hp.2.1],by linarith [hp.2.2]⟩,?_⟩
-    cases upper <;> simp only [ite_false,ite_true] <;> constructor <;> linarith [Real.pi_pos]
+    cases upper
+    · change 0≤p.1∧p.1≤Real.pi/2
+      constructor <;> linarith [Real.pi_pos]
+    · change 0≤Real.pi/2-p.1∧Real.pi/2-p.1≤Real.pi/2
+      constructor <;> linarith [Real.pi_pos]
   have hQeI(k:ℝ)(hk:0<k):IntegrableOn (fun p=>|Qe p|^k) A:=by
     have J:=((staticEdgeOrbitEquiv_preserving t0 upper).integrableOn_comp_preimage
       (staticEdgeOrbitEquiv t0 upper).measurableEmbedding).mpr (hQmom k hk (t0-r) (t0+r))
@@ -230,9 +238,10 @@ theorem cornerStatic_edge_density_radial_weak
       (hQeI1.aestronglyMeasurable.mul ((hgC.mono hAB).aestronglyMeasurable hm))
     filter_upwards [ae_restrict_mem (μ:=(volume:Measure OrbitPlane)) hm] with p hp
     change ‖Qe p*g p‖≤2*C*‖Qe p‖
-    rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (show 0≤g p from
+    simp only [norm_mul,Real.norm_eq_abs]
+    rw [abs_of_nonneg (show 0≤g p from
       le_trans (by positivity : 0≤4*c/Real.pi) (hgB p (hAB hp)).1),mul_comm (2*C)]
-    exact mul_le_mul_of_nonneg_left (hgB p (hAB hp)).2 (norm_nonneg _)
+    exact mul_le_mul_of_nonneg_left (hgB p (hAB hp)).2 (abs_nonneg _)
   have hF4:IntegrableOn (lift4 (fun p=>Qe p*g p)) Z:=
     radialLift4_halfRect_integrable hr (hQec.mul (hgC.mono hWB)) hFg
   have hforbit:ContDiffOn ℝ ∞ (v∘E) W:=
