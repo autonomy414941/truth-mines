@@ -121,7 +121,7 @@ theorem logCornerInnerAxisPatch_window (S : Space) (left north : Bool) {r0 δ : 
   cases left <;> cases north <;>
     simp only [nativeOpenAxisPhysicalRect,logCornerSide,logCornerSign,relativeAxisCollarLower,
       relativeAxisCollarUpper,Bool.false_eq_true,ite_false,ite_true,Set.mem_prod,Set.mem_Icc,
-      mul_zero,mul_one,zero_add,neg_one_mul,add_neg_eq_sub] <;>
+      mul_zero,zero_add,neg_one_mul] <;>
     exact ⟨⟨by linarith,by linarith⟩,⟨by linarith,by linarith⟩⟩
 
 private theorem packed_mass {A : Set OrbitPlane} (f : OrbitPlane→ℝ)
@@ -137,7 +137,8 @@ private theorem packed_mass {A : Set OrbitPlane} (f : OrbitPlane→ℝ)
     rw [←he.restrict_map,euclideanPlane_measurePreserving.map_eq]
   refine ⟨?_,?_,?_⟩
   · exact he.integrable_map_iff.mp (by rw [hm];exact hi)
-  · apply he.ae_map_iff.mp
+  · change ∀ᵐ z ∂(volume.restrict (euclideanPlane ⁻¹' A)),0≤f (euclideanPlane z)
+    apply he.ae_map_iff.mp
     rw [hm]
     exact hn
   · rw [←he.setIntegral_map f A,euclideanPlane_measurePreserving.map_eq]
@@ -212,13 +213,13 @@ theorem nativeLogCorner_innerAxis_normalization_mass (S : Space) (T : GlobalTwis
   have hM : 1≤M := nativePolarNormalization_pos S T r0 δ B d
   have gbound : (∫ z in D,Gc z)/M≤K := by
     rw [hF]
-    refine (div_le_div_of_nonneg_right (setIntegral_mono_set ifp nfp hQg) hMp.le).trans ?_
+    refine (div_le_div_of_nonneg_right (setIntegral_mono_set ifp nfp (Filter.Eventually.of_forall hQg)) hMp.le).trans ?_
     change (∫ z in euclideanPlane ⁻¹' Qg,F (euclideanPlane z))/M≤K
     rw [efp]
     simpa only [sub_zero] using bF
   have hbound : (∫ z in D,Hc z)/M≤K := by
     rw [hH]
-    refine (div_le_div_of_nonneg_right (setIntegral_mono_set ihp nhp hQh) hMp.le).trans ?_
+    refine (div_le_div_of_nonneg_right (setIntegral_mono_set ihp nhp (Filter.Eventually.of_forall hQh)) hMp.le).trans ?_
     change (∫ z in euclideanPlane ⁻¹' Qh,H (euclideanPlane z))/M≤K
     rw [ehp]
     simpa only [sub_zero] using bH
