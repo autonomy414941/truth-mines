@@ -137,7 +137,10 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     ((contDiffOn_infty_iff_fderiv_of_isOpen hV).mp hF).2.continuousOn
   have hKtc : IsCompact Kt := isCompact_closedBall (J z) (t/2)
   have hFdK : ContinuousOn (fderiv ℝ F) Kt := hFd.mono hKt
-  obtain ⟨L₀,hL₀⟩ := hKtc.exists_bound_of_continuousOn hFdK
+  have hnorm : ContinuousOn (fun p : SemilinearJet n=>‖fderiv ℝ F p‖) Kt := hFdK.norm
+  obtain ⟨L₀,hL₀'⟩ := hKtc.exists_bound_of_continuousOn hnorm
+  have hL₀ (p:SemilinearJet n) (hp:p∈Kt) : ‖fderiv ℝ F p‖≤L₀ := by
+    simpa [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)] using hL₀' p hp
   let L := max L₀ 0
   have hL : 0≤L := le_max_right _ _
   have hFL (p q:SemilinearJet n) (hp:p∈Kt) (hq:q∈Kt) : dist (F p) (F q)≤L*dist p q := by
