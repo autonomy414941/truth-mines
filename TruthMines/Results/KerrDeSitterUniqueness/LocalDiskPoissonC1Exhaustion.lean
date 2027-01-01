@@ -63,7 +63,7 @@ variable (q : ℕ→Plane→ℝ)
     (fun n=>lpNorm (Laplacian.laplacian (q n)) 4 (volume.restrict (ball (0:Plane) (2*R))))
     atTop (𝓝 0))
 
-include hlocal hmem hsource in
+include hlocal hmem hsource
 theorem exists_signed_poisson_disk_subsequence {r:ℝ} (hr:0<r) (f:ℕ→ℕ) (hf:StrictMono f) :
     ∃ g:ℕ→ℕ,StrictMono g∧Nonempty (SignedPoissonDiskLimit q r (f∘g)) := by
   let R := 4*r
@@ -126,7 +126,6 @@ theorem exists_signed_poisson_disk_subsequence {r:ℝ} (hr:0<r) (f:ℕ→ℕ) (h
 /-- A single subsequence with actual uniform value and first-derivative
 convergence on all closed disks, for signed Poisson fields whose
 local fourth-power source norms tend to zero. -/
-include hlocal hmem hsource in
 theorem exists_global_signed_poisson_harmonic_C1_limit :
     ∃ ψ:ℕ→ℕ,StrictMono ψ∧∃ h:Plane→ℝ,
       ContDiff ℝ ∞ h∧AnalyticOnNhd ℝ h univ∧HarmonicOnNhd h univ∧
