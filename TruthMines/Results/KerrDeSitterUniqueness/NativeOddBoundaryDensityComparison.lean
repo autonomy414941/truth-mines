@@ -58,7 +58,7 @@ private theorem radialFlatPoint_representative (p:OrbitPlane)(hp:0≤p.1):
 the actual reflected density and potential, their ordinary flat cubic
 moment on the unit disk, and positivity of the actual normal derivative
 at the edge. No good-set or boundary trace hypothesis is inferred. -/
-theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
+theorem oddDensity_boundary_normal_comparison_all_lp {M pExp:ℝ}(hM:0≤M)(hpExp:1<pExp):
     ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
       ContDiff ℝ ∞ f→(∀x y,f (-x,y)= -f (x,y))→
       ContDiff ℝ ∞ V→(∀x y,V (-x,y)=V (x,y))→
@@ -67,15 +67,21 @@ theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
       (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→
         conformalLaplacian 1 f p= -(V p*f p))→
       (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
-      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
-      ∀p:OrbitPlane,0<p.1→microscopicEuclidean p∈closedBall (0:E₂) r→
-      p.1*orbD 0 f (0,0)/512≤f p ∧ f p≤512*p.1*orbD 0 f (0,0):=by
-  let p:ℝ:=3
-  let q:ℝ:=3/2
+      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^pExp)≤M→
+      (∀p:OrbitPlane,0<p.1→microscopicEuclidean p∈closedBall (0:E₂) r→
+        p.1*orbD 0 f (0,0)/512≤f p ∧ f p≤512*p.1*orbD 0 f (0,0)) ∧
+      (∀y:ℝ,microscopicEuclidean (0,y)∈closedBall (0:E₂) r→
+        orbD 0 f (0,0)/512≤orbD 0 f (0,y) ∧ orbD 0 f (0,y)≤512*orbD 0 f (0,0)):=by
+  let p:ℝ:=pExp
+  let q:ℝ:=p/(p-1)
+  have hp:0<p:=by dsimp [p];linarith
+  have hp1:0<p-1:=by dsimp [p];linarith
   have hpq:p.HolderConjugate q:=by
     apply Real.holderConjugate_iff.mpr
-    norm_num [p,q]
-  have hp:0<p:=by norm_num [p]
+    refine ⟨hpExp,?_⟩
+    unfold q
+    field_simp [hp.ne',hp1.ne']
+    ring
   have hq:0<q:=hpq.symm.pos
   let B:=M^(1/p:ℝ)
   have hB:0≤B:=Real.rpow_nonneg hM _
@@ -104,7 +110,7 @@ theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
     simp only [ENNReal.toReal_ofReal hp.le,Real.norm_eq_abs,abs_of_nonneg (hFn _)]
     exact hFp
   have hFMom:(∫x in ball (0:E₂) 1,F x^p)≤M:=by
-    have E:(∫x in ball (0:E₂) 1,F x^p)=∫x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ):=by
+    have E:(∫x in ball (0:E₂) 1,F x^p)=∫x in ball (0:E₂) 1,|V (euclideanPlane x)|^pExp:=by
       apply setIntegral_congr_fun measurableSet_ball
       intro x hx
       dsimp [F,p]
@@ -165,21 +171,47 @@ theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
           (mul_le_mul_of_nonneg_left hpMom (mul_nonneg (newtonLogConstant_pos 1).le (by positivity)))
           (Real.rpow_nonneg (mul_nonneg surfaceMass_pos.le hs.le) _)).trans hRate.le)
   have HH:=positive_horizon_newton_harnack hr 0 u W hu.contDiffOn hPE hK
-  intro p hp hb
-  obtain ⟨z,hz,hrp⟩:=radialFlatPoint_representative p hp.le
-  have hzB:z∈closedBall (0:E₄) r:=by
-    rw [mem_closedBall,dist_zero_right,hz]
-    exact mem_closedBall_zero_iff.mp hb
-  have H:=HH z hzB
-  change a (radialPoint4 0)/512≤a (radialPoint4 z) ∧
-    a (radialPoint4 z)≤512*a (radialPoint4 0) at H
-  rw [radialPoint4_zero,hrp,edge] at H
-  rw [fac p]
-  constructor
-  · calc p.1*orbD 0 f (0,0)/512=p.1*(orbD 0 f (0,0)/512):=by ring
-      _≤_:=mul_le_mul_of_nonneg_left H.1 hp.le
-  · calc p.1*a p≤p.1*(512*orbD 0 f (0,0)):=mul_le_mul_of_nonneg_left H.2 hp.le
-      _=_:=by ring
+  have Hcomp (v:OrbitPlane)(hv:0≤v.1)(hb:microscopicEuclidean v∈closedBall (0:E₂) r):
+      orbD 0 f (0,0)/512≤a v ∧ a v≤512*orbD 0 f (0,0):=by
+    obtain ⟨z,hz,hrp⟩:=radialFlatPoint_representative v hv
+    have hzB:z∈closedBall (0:E₄) r:=by
+      rw [mem_closedBall,dist_zero_right,hz]
+      exact mem_closedBall_zero_iff.mp hb
+    have H:=HH z hzB
+    change a (radialPoint4 0)/512≤a (radialPoint4 z) ∧
+      a (radialPoint4 z)≤512*a (radialPoint4 0) at H
+    rw [radialPoint4_zero,hrp,edge] at H
+    exact H
+  refine ⟨?_,?_⟩
+  · intro v hv hb
+    have H:=Hcomp v hv.le hb
+    rw [fac v]
+    constructor
+    · calc v.1*orbD 0 f (0,0)/512=v.1*(orbD 0 f (0,0)/512):=by ring
+        _≤_:=mul_le_mul_of_nonneg_left H.1 hv.le
+    · calc v.1*a v≤v.1*(512*orbD 0 f (0,0)):=mul_le_mul_of_nonneg_left H.2 hv.le
+        _=_:=by ring
+  · intro y hb
+    have H:=Hcomp (0,y) (by simp) hb
+    rwa [edge] at H
+
+/-- The original cubic comparison, with its exact public statement. -/
+theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
+    ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
+      ContDiff ℝ ∞ f→(∀x y,f (-x,y)= -f (x,y))→
+      ContDiff ℝ ∞ V→(∀x y,V (-x,y)=V (x,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→0<f p)→
+      (∀y,microscopicEuclidean (0,y)∈ball 0 1→0<orbD 0 f (0,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→
+        conformalLaplacian 1 f p= -(V p*f p))→
+      (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
+      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
+      ∀p:OrbitPlane,0<p.1→microscopicEuclidean p∈closedBall (0:E₂) r→
+      p.1*orbD 0 f (0,0)/512≤f p ∧ f p≤512*p.1*orbD 0 f (0,0):=by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_all_lp (pExp:=3) hM (by norm_num)
+  refine ⟨r,hr,hr1,?_⟩
+  intro f V fs fo Vs Ve hpos hedge hEq hV hMom
+  exact (H f V fs fo Vs Ve hpos hedge hEq hV hMom).1
 
 /-- The original normal-line comparison at the chosen radius. -/
 theorem oddDensity_boundary_normal_comparison {M:ℝ}(hM:0≤M):
