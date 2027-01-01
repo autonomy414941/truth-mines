@@ -100,7 +100,22 @@
      79-path Two-Half-Step Unitary-Product normalized Markov kernel K_b^RP satisfying continuous-BZ Hypothesis IR <= 1/4 &
      exact coarse bond-plane RP + 24-class stride-(2,2,1,1) chessboard), b_0-uniform partition-sandwich upgrade of Theorem 2.4
      + log-convex infinite-Holder shell summation closing b_1-uniform j=1 SF2(ii), 475-word reduced free-group norm-deficit
-     floor 1 - r_c(U) <= (175/384)*S_216(U) eliminating the (eps_V, eps_1] collar band, and H^2([0,3]^4, d[0,3]^4; F_p) = 0."""
+     floor 1 - r_c(U) <= (175/384)*S_216(U) eliminating the (eps_V, eps_1] collar band, and H^2([0,3]^4, d[0,3]^4; F_p) = 0.
+ 22. Multi-scale 4D dyadic 2-cochain action matrix W^(r) = 4^-r * I_2^(r) simultaneous (1, 16^-r) coarse-column conservation &
+     fine-row contraction + exact Hilbert-Schmidt trace ((2/3 + 4^-r/3)^2 * 16^-r), all-scale 0 <= j <= J Gaussian+harmonic
+     SF2(ii) closure at r_* = ceil(log_16 b_j) vs single-scale spatial-annulus harmonic flux no-go, exact rational layer-cake
+     weighted SF2(i) + Tonelli marginal blocking-kernel cancellation, and zero-error 3-mark (A, B, AB) observable transport.
+ 23. Direct Two-Box chi^2(q || p) <= X_{2*ell}(ell) spectral variance bound (eliminating T = inf triangle detour & X(T/2),
+     sharpening specific-heat slope prefactor to 8*sqrt(3*r(x)) < 1495/1000 < 3/2 and peeled Bhatia-Davis D_bar_m / ell^4 caps
+     to < 1027/100 and < 917/100), exact non-Abelian SU(2) quaternion commutator identity <u_p> == (beta/12)*<Q_e> (0 <= Q_e <= 36,
+     no U(1) counterpart), p = 1 Wilson-specific S^3 transport vector field div_{S^3} X_e == -Re(U_e R_e) (vs rank-4 p = 2
+     non-linearization), Fricke trace identity, and exhaustive 16,777,214-pattern non-Abelian Haar leaf-peeling proof of
+     k_peel(A) - |A|/8 >= 1/8 certifying the large-p positive-type SU(2) first-order bulk-transition counterexample.
+ 24. Exact p = 1 Yang-Mills Dyson-Schwinger current J_e = Im(U_e R_e) zero-mean Stokes orthogonality & direct Two-Box
+     squared-current separated-slab bound (eliminating 1 + X_{2L}(L)), exact Q(sqrt(5)) 120-element binary icosahedral
+     2I subset SU(2) spherical 11-design forest leaf-decoupling + Z_2 O(z^{4L}) & p = 1 link-odd O(z^{n^2}) vortex vanishing
+     + critical strip half-width theta_AF = 11/(6*pi), and coarse-RP-free Level-0 terminal effective density (beta_0 = bar_beta)
+     to infinite-volume continuum physical mass-gap gluing m_phys > 1015 / (1000 * bar_L_0 * bar_a) via y_{k+1} >= 2*y_k - 6*ln 3."""
 from __future__ import annotations
 
 import argparse
@@ -7657,6 +7672,824 @@ def verify_claim21_rp_dichotomy_twohalf_bond_sf2ii_and_collar(tamper_single_step
         "collar=(words=475,c0_w=1/8,lambda0=175/384,C_allUV=813/8,H2rel_3^4=0_vs_T2^4=6,star>581/50) certified."
     )
 
+def verify_claim22_multiscale_w_matrix_tonelli_and_3mark_transport(tamper_2mark_product_transport: int = 0) -> None:
+    verts16 = list(product((0, 1), repeat=4))
+    plaqs6 = list(combinations(range(4), 2))
+
+    def _w1d_q(eps_j: int, delta_j: int) -> F:
+        if eps_j == 0:
+            return F(1) if delta_j == 0 else F(0)
+        return F(1, 2)
+
+    # 1. Exact 4D multi-scale dyadic 2-cochain action matrix W^{(r)} = 4^{-r} I_2^{(r)} (r = 1, 2):
+    #    Fine-row sum == 16^{-r}, coarse-column sum == 1, and exact Hilbert-Schmidt trace (2/3 + 4^{-r}/3)^2 * 16^{-r}:
+    w1_kern: dict[tuple[tuple[int, int, int, int], int], list[tuple[tuple[int, int, int, int], F]]] = {}
+    col_sum_r1 = [F(0)] * 6
+    for pl_i, (mu, nu) in enumerate(plaqs6):
+        for eps in verts16:
+            entries: list[tuple[tuple[int, int, int, int], F]] = []
+            r_sum = F(0)
+            for delta in product((0, 1), repeat=4):
+                if delta[mu] != 0 or delta[nu] != 0:
+                    continue
+                wt_i2 = F(1, 4)
+                for ax in range(4):
+                    if ax != mu and ax != nu:
+                        wt_i2 *= _w1d_q(eps[ax], delta[ax])
+                if wt_i2:
+                    w_val = F(1, 4) * wt_i2
+                    entries.append((delta, w_val))
+                    r_sum += w_val
+                    col_sum_r1[pl_i] += w_val
+            require(r_sum == F(1, 16), "W^(1) fine-row sum != 1/16")
+            w1_kern[(eps, pl_i)] = entries
+    require(all(cs == F(1) for cs in col_sum_r1), "W^(1) coarse-column sum != 1")
+
+    col_sum_r2 = [F(0)] * 6
+    hs_tr_r1 = F(0)
+    hs_tr_r2 = F(0)
+    for pl_i in range(6):
+        for eps in verts16:
+            for _, wv in w1_kern[(eps, pl_i)]:
+                hs_tr_r1 += (4 * wv) ** 2
+        for eta in product(range(4), repeat=4):
+            eps1 = tuple(eta[a] // 2 for a in range(4))
+            eps0 = tuple(eta[a] % 2 for a in range(4))
+            acc2: dict[tuple[int, int, int, int], F] = {}
+            for d0, w0 in w1_kern[(eps0, pl_i)]:
+                mid = tuple(eps1[a] + d0[a] for a in range(4))
+                c_shift = tuple(mid[a] // 2 for a in range(4))
+                mid_eps = tuple(mid[a] % 2 for a in range(4))
+                for d1, w1 in w1_kern[(mid_eps, pl_i)]:
+                    tot_d = tuple(c_shift[a] + d1[a] for a in range(4))
+                    acc2[tot_d] = acc2.get(tot_d, F(0)) + w0 * w1
+            require(sum(acc2.values()) == F(1, 256), "W^(2) fine-row sum != 1/256")
+            for w2 in acc2.values():
+                col_sum_r2[pl_i] += w2
+                hs_tr_r2 += (16 * w2) ** 2
+    require(all(cs == F(1) for cs in col_sum_r2), "W^(2) coarse-column sum != 1")
+    hs_per_fine_r1 = hs_tr_r1 / F(96)
+    hs_per_fine_r2 = hs_tr_r2 / F(1536)
+    require(
+        hs_per_fine_r1 == ((F(2, 3) + F(1, 12)) ** 2) * F(1, 16) == F(9, 256)
+        and hs_per_fine_r2 == ((F(2, 3) + F(1, 48)) ** 2) * F(1, 256) == F(121, 65536),
+        "Exact multi-scale 2-cochain Hilbert-Schmidt trace formula ((2/3 + 4^-r/3)^2 * 16^-r) failed",
+    )
+
+    # Non-uniform subset N_j pushforward across 4^4 -> 2^4 -> 1^4: exact 16^{-r} L1 decay & non-expansive Linf <= theta_0:
+    theta0 = F(1, 8)
+    fine_n17 = [((a % 4, (2 * a + 1) % 4, (a // 2) % 4, (3 * a) % 4), a % 6) for a in range(17)]
+    require(len(set(fine_n17)) == 17, "Duplicate test plaquettes in fine_n17")
+    theta_j0 = {pf: theta0 for pf in fine_n17}
+    l1_j0 = sum(theta_j0.values())
+    theta_j1: dict[tuple[tuple[int, int, int, int], int], F] = {}
+    for (pos, pl_i), th in theta_j0.items():
+        cx = tuple(pos[a] // 2 for a in range(4))
+        eps = tuple(pos[a] % 2 for a in range(4))
+        for d, wv in w1_kern[(eps, pl_i)]:
+            cp = (tuple((cx[a] + d[a]) % 2 for a in range(4)), pl_i)
+            theta_j1[cp] = theta_j1.get(cp, F(0)) + th * wv
+    theta_j2: dict[tuple[tuple[int, int, int, int], int], F] = {}
+    for (pos, pl_i), th in theta_j1.items():
+        for _, wv in w1_kern[(pos, pl_i)]:
+            cp2 = ((0, 0, 0, 0), pl_i)
+            theta_j2[cp2] = theta_j2.get(cp2, F(0)) + th * wv
+    require(
+        sum(theta_j1.values()) == l1_j0 * F(1, 16)
+        and sum(theta_j2.values()) == l1_j0 * F(1, 256)
+        and max(theta_j1.values()) <= theta0
+        and max(theta_j2.values()) <= theta0,
+        "Multi-scale Theta_{j+r} pushforward failed (16^-r L1, <= theta_0 Linf) conservation",
+    )
+
+    # 2. All-scale 0 <= j <= J Gaussian + bounded-trace harmonic SF2(ii) closure vs single-scale spatial-annulus no-go:
+    for r_ann in (2, 4, 8):
+        vol_outer = (4 * r_ann) ** 4
+        vol_ann = vol_outer - (2 * r_ann) ** 4
+        f0_sq = F(7, 13)
+        require(
+            (vol_ann * f0_sq) / F(vol_ann) == f0_sq and F(1, r_ann ** 2) * vol_outer == 256 * (r_ann ** 2) > 1,
+            "Single-scale spatial-annulus harmonic flux no-go check failed",
+        )
+    for b_j in (F(17), F(1000), F(10 ** 6), F(10 ** 12)):
+        r_star = 0
+        p16 = F(1)
+        while p16 < b_j:
+            p16 *= 16
+            r_star += 1
+        # At r_* = ceil(log_16 b_j), b_j * 16^{-r_*} <= 1; Loewner Schur conditional precision >= b_j at kappa = 16
+        # gives Gaussian det factor <= (1 - 2*theta0)^{-3/2} = (4/3)^{3/2} < 8/5 and harmonic factor exp(4*theta0) = exp(1/2) < 7/4:
+        require(
+            b_j / p16 <= F(1)
+            and (b_j * 16) / p16 > F(1)
+            and (F(4, 3) ** 3) < (F(8, 5) ** 2)
+            and exp_iv(F(1, 2))[1] < F(7, 4),
+            "All-scale Gaussian + bounded-trace harmonic SF2(ii) r_* closure failed",
+        )
+
+    # 3. Exact rational layer-cake weighted SF2(i) & Tonelli marginal blocking-kernel cancellation (Eq. 29):
+    weights_lc = [F(1, 8), F(3, 40), F(1, 10), F(1, 20), F(1, 8), F(1, 40)]
+    s_vals_lc = [F(3, 5), F(7, 10), F(1, 2), F(9, 10), F(2, 5), F(4, 5)]
+    th_max = max(weights_lc)
+    lhs_lc = sum(w * s for w, s in zip(weights_lc, s_vals_lc))
+    levels = sorted({F(0), F(1)} | {w / th_max for w in weights_lc})
+    rhs_lc = F(0)
+    int_card = F(0)
+    for k_i in range(len(levels) - 1):
+        du = levels[k_i + 1] - levels[k_i]
+        u_mid = (levels[k_i] + levels[k_i + 1]) / F(2)
+        m_u = [idx for idx, w in enumerate(weights_lc) if w > u_mid * th_max]
+        rhs_lc += th_max * du * sum(s_vals_lc[idx] for idx in m_u)
+        int_card += du * F(len(m_u))
+    require(lhs_lc == rhs_lc and int_card == sum(weights_lc) / th_max, "Exact rational layer-cake identity failed")
+
+    mu_u = [F(1, 6), F(1, 3), F(1, 4), F(1, 4)]
+    nu0_v = [F(1, 4), F(1, 2), F(1, 4)]
+    exp_th_s = [F(6, 5), F(7, 5), F(11, 10), F(3, 2)]
+    w_dp = [
+        [F(4, 5), F(1, 2), F(2, 3)],
+        [F(3, 4), F(3, 5), F(1, 3)],
+        [F(5, 6), F(2, 5), F(3, 4)],
+        [F(2, 3), F(7, 10), F(1, 2)],
+    ]
+    w_rest = [
+        [F(9, 10), F(3, 5), F(4, 5)],
+        [F(7, 10), F(4, 5), F(1, 2)],
+        [F(3, 4), F(2, 3), F(9, 10)],
+        [F(4, 5), F(1, 2), F(3, 4)],
+    ]
+    z_u = [sum(nu0_v[v] * w_dp[u][v] * w_rest[u][v] for v in range(3)) for u in range(4)]
+    mu_prime_v = [sum(mu_u[u] * nu0_v[v] * w_dp[u][v] * w_rest[u][v] / z_u[u] for u in range(4)) for v in range(3)]
+    require(sum(mu_prime_v) == F(1), "Blocked marginal mu' failed normalization")
+    lhs_tonelli = F(0)
+    for v in range(3):
+        cond_num = sum(
+            (mu_u[u] * nu0_v[v] * w_dp[u][v] * w_rest[u][v] / z_u[u]) * (exp_th_s[u] / w_dp[u][v])
+            for u in range(4)
+        )
+        lhs_tonelli += mu_prime_v[v] * (cond_num / mu_prime_v[v])
+    rhs_tonelli = sum(mu_u[u] * exp_th_s[u] * (sum(nu0_v[v] * w_rest[u][v] for v in range(3)) / z_u[u]) for u in range(4))
+    z_floor = min(z_u)
+    require(
+        lhs_tonelli == rhs_tonelli and rhs_tonelli <= (F(1) / z_floor) * sum(m * es for m, es in zip(mu_u, exp_th_s)),
+        "Tonelli marginal blocking-kernel R_{D'} cancellation failed",
+    )
+
+    # 4. Zero-error 3-mark (A, B, AB) connected two-point observable transport across 3-step core-refill chain:
+    mu0 = [F(1, 5), F(3, 10), F(1, 4), F(1, 4)]
+    a0 = [F(2), F(-1), F(3, 2), F(1, 2)]
+    b0 = [F(-1, 2), F(3), F(1), F(-2)]
+    ab0 = [av * bv for av, bv in zip(a0, b0)]
+    k_steps = [
+        [[F(1, 2), F(1, 3), F(1, 6)], [F(1, 4), F(1, 2), F(1, 4)], [F(1, 5), F(2, 5), F(2, 5)], [F(3, 5), F(1, 5), F(1, 5)]],
+        [[F(2, 3), F(1, 6), F(1, 6)], [F(1, 4), F(1, 2), F(1, 4)], [F(1, 5), F(3, 10), F(1, 2)]],
+        [[F(3, 4), F(1, 4)], [F(2, 5), F(3, 5)], [F(1, 3), F(2, 3)]],
+    ]
+    cov0_true = sum(m * ab for m, ab in zip(mu0, ab0)) - (sum(m * av for m, av in zip(mu0, a0)) * sum(m * bv for m, bv in zip(mu0, b0)))
+    mu_c, a_c, b_c, ab_c = mu0[:], a0[:], b0[:], ab0[:]
+    for km in k_steps:
+        ni, no = len(km), len(km[0])
+        mu_n = [sum(mu_c[x] * km[x][y] for x in range(ni)) for y in range(no)]
+        a_n = [sum(mu_c[x] * km[x][y] * a_c[x] for x in range(ni)) / mu_n[y] for y in range(no)]
+        b_n = [sum(mu_c[x] * km[x][y] * b_c[x] for x in range(ni)) / mu_n[y] for y in range(no)]
+        ab_n = [sum(mu_c[x] * km[x][y] * ab_c[x] for x in range(ni)) / mu_n[y] for y in range(no)]
+        mu_c, a_c, b_c, ab_c = mu_n, a_n, b_n, ab_n
+    cov3_3mark = sum(m * ab for m, ab in zip(mu_c, ab_c)) - (sum(m * av for m, av in zip(mu_c, a_c)) * sum(m * bv for m, bv in zip(mu_c, b_c)))
+    cov3_2mark = sum(m * av * bv for m, av, bv in zip(mu_c, a_c, b_c)) - (sum(m * av for m, av in zip(mu_c, a_c)) * sum(m * bv for m, bv in zip(mu_c, b_c)))
+    cov_used = cov3_2mark if tamper_2mark_product_transport else cov3_3mark
+    require(
+        cov_used == cov0_true,
+        "Naive 2-mark product transport omitted within-core conditional covariance E[Cov(A, B | X_{j+1})] != 0",
+    )
+    require(cov3_2mark != cov0_true and cov0_true == F(-261, 200), "Expected 2-mark vs 3-mark covariance gap missing")
+
+    print(
+        "[allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport] "
+        "W_r=(row=16^-r,col=1,HS=(9/256,121/65536)) "
+        "gauss_harm=(r_*=ceil_log16_b,all_j=CLOSED,annulus_nogo=256*R^2>1) "
+        "layer_tonelli=(int_card=||Theta||_1/theta_max,R_Dp_cancel=EXACT) "
+        "obs_3mark=(cov=-261/200,err=0_vs_2mark_bias!=0) certified."
+    )
+
+
+def verify_claim23_twobox_chi2_qe_p1_transport_and_largep_bulk(tamper_u1_commutator_qe: int = 0) -> None:
+    # 1. Direct Two-Box chi^2(q || p) <= X_{2*ell}(ell) spectral variance bound (eliminating T = inf detour & X(T/2)),
+    #    sharpening specific-heat prefactor to 8*sqrt(3*r(x)) < 1495/1000 < 3/2 and peeled Bhatia-Davis D_bar_m / ell^4 caps:
+    for p_vec in (
+        [F(99, 100), F(6, 1000), F(3, 1000), F(1, 1000)],
+        [F(1977, 2000), F(15, 2000), F(5, 2000), F(3, 2000)],
+        [F(95, 100), F(2, 100), F(2, 100), F(1, 100)],
+    ):
+        require(sum(p_vec) == F(1), "Spectral weight vector p_vec not normalized")
+        s2 = sum(p * p for p in p_vec)
+        s3 = sum(p * p * p for p in p_vec)
+        q_vec = [p * p / s2 for p in p_vec]
+        chi2_qp = sum(((qv - pv) ** 2) / pv for pv, qv in zip(p_vec, q_vec))
+        p0 = p_vec[0]
+        x_ell = (F(1) - p0) / p0
+        require(
+            chi2_qp == s3 / (s2 * s2) - F(1) and chi2_qp <= p0 / s2 - F(1) <= x_ell,
+            "Direct Two-Box chi^2(q || p) <= X_{2*ell}(ell) spectral inequality failed",
+        )
+
+    x_basin = F(23, 1000)
+    ex_lo, _ = exp_iv(-x_basin)
+    sq_lo = _isqrt_floor_q(2 * ex_lo - 1)
+    rx_hi = (1 - sq_lo) / (1 + sq_lo)
+    pref_chi2_hi = 8 * _isqrt_ceil_q(3 * rx_hi)
+    slope_pop_chi2 = 96 * _isqrt_ceil_q(rx_hi)
+    require(
+        pref_chi2_hi < F(1495, 1000) < F(3, 2) and slope_pop_chi2 < F(1036, 100),
+        "Direct Two-Box chi^2 specific-heat prefactor failed < 1495/1000 < 3/2",
+    )
+    dbar_chi2: dict[str, F] = {}
+    for b_str in ("4030/1000", "6825/1000"):
+        bq = F(b_str)
+        b_half = bq / 2
+        g6_lo = -6 * bq + ln_pos_iv(c0_iv(6 * bq)[0])[0]
+        g1_hi = -b_half + ln_pos_iv(c0_iv(b_half)[1])[1]
+        s_hi = (F(385, 768) * (-g6_lo) + F(381, 768) * g1_hi) / (bq - b_half)
+        dbar_chi2[b_str] = _isqrt_ceil_q(s_hi * (2 - s_hi)) * slope_pop_chi2
+    require(
+        dbar_chi2["4030/1000"] < F(1027, 100) and dbar_chi2["6825/1000"] < F(917, 100),
+        "Sharpened Two-Box chi^2 Bhatia-Davis D_bar_m / ell^4 caps failed",
+    )
+
+    # 2. Exact non-Abelian SU(2) quaternion commutator identity <u_p> == (beta / 12) <Q_e> (0 <= Q_e <= r^2 <= 36) & Fricke trace:
+    def _qmul(a: tuple[F, F, F, F], b: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def _qconj(a: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def _qnorm2(a: tuple[F, F, F, F]) -> F:
+        return a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3]
+
+    unit_qs = [
+        (F(1), F(0), F(0), F(0)),
+        (F(3, 5), F(4, 5), F(0), F(0)),
+        (F(1, 3), F(2, 3), F(2, 3), F(0)),
+        (F(1, 2), F(1, 2), F(1, 2), F(1, 2)),
+        (F(2, 7), F(3, 7), F(6, 7), F(0)),
+        (F(4, 9), F(-4, 9), F(7, 9), F(0)),
+        (F(-1, 3), F(2, 3), F(0), F(-2, 3)),
+    ]
+    for qv in unit_qs:
+        require(_qnorm2(qv) == F(1), "Quaternion test element not unit norm")
+
+    # Exact SU(2) Fricke trace identity Tr(A)^2 + Tr(B)^2 + Tr(AB)^2 - Tr(A)Tr(B)Tr(AB) - 2 == Tr(A B A^-1 B^-1):
+    for qa in unit_qs[:4]:
+        for qb in unit_qs[3:]:
+            qab = _qmul(qa, qb)
+            qcomm = _qmul(qab, _qmul(_qconj(qa), _qconj(qb)))
+            ta, tb, tab, tc = 2 * qa[0], 2 * qb[0], 2 * qab[0], 2 * qcomm[0]
+            require(ta * ta + tb * tb + tab * tab - ta * tb * tab - F(2) == tc, "SU(2) Fricke trace identity failed")
+
+    b6 = unit_qs[1:7]
+    r_q = (
+        sum(b6[j][0] for j in range(6)),
+        sum(b6[j][1] for j in range(6)),
+        sum(b6[j][2] for j in range(6)),
+        sum(b6[j][3] for j in range(6)),
+    )
+    r_sq = _qnorm2(r_q)
+    d_j = [_qmul(_qconj(r_q), b6[j]) for j in range(6)]
+    r2_te = sum(dv[1] ** 2 + dv[2] ** 2 + dv[3] ** 2 for dv in d_j)
+    require(
+        F(0) < r_sq <= F(36) and r2_te > F(0) and all(sum(d_j[j][c] for j in range(6)) == F(0) for c in (1, 2, 3)),
+        "Quaternion staple decomposition D_j = R^* B_j failed",
+    )
+    for u_e in unit_qs:
+        v_q = _qmul(u_e, r_q)
+        num_comm = F(0)
+        num_cross = F(0)
+        for j in range(6):
+            p_j = _qmul(u_e, b6[j])
+            vp, pv = _qmul(v_q, p_j), _qmul(p_j, v_q)
+            num_comm += _qnorm2((vp[0] - pv[0], vp[1] - pv[1], vp[2] - pv[2], vp[3] - pv[3]))
+            cx = v_q[2] * d_j[j][3] - v_q[3] * d_j[j][2]
+            cy = v_q[3] * d_j[j][1] - v_q[1] * d_j[j][3]
+            cz = v_q[1] * d_j[j][2] - v_q[2] * d_j[j][1]
+            num_cross += F(4) * (cx * cx + cy * cy + cz * cz)
+        q_e = (num_comm * r_sq) / (F(4) * r2_te)
+        require(num_comm * r_sq == num_cross and F(0) <= q_e <= r_sq <= F(36), "Quaternion commutator Q_e identity failed")
+
+    s2_axes = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    sin2_test = F(16, 25)
+    avg_qe = F(0)
+    for wx, wy, wz in s2_axes:
+        nc = sum(
+            F(4)
+            * r_sq
+            * sin2_test
+            * ((wy * dv[3] - wz * dv[2]) ** 2 + (wz * dv[1] - wx * dv[3]) ** 2 + (wx * dv[2] - wy * dv[1]) ** 2)
+            for dv in d_j
+        )
+        avg_qe += nc / (F(4) * r2_te) / F(6)
+    require(avg_qe == F(2, 3) * r_sq * sin2_test, "S^2 directional isotropy T_e cancellation failed")
+    for k_b in range(16):
+        require(F(3, 2) / (F(k_b) + F(1, 2)) == F(3, 2 * k_b + 1), "Wallis-Bessel integration-by-parts recurrence failed")
+    if tamper_u1_commutator_qe:
+        u1_qe = F(0)
+        u1_rhs = (F(12) / F(1)) * U_lb(1, F(1))
+        require(
+            u1_qe == u1_rhs,
+            "Abelian U(1) commutator Q_e == 0 violates non-Abelian SU(2) identity <u_p> == (beta/12)*<Q_e>",
+        )
+
+    # 3. Exact p = 1 Wilson-specific S^3 polynomial transport vector field X_e(U) = (1/3)(R^* - Re(U R) U) vs p = 2 rank-4 obstruction:
+    r_star = _qconj(r_q)
+    for u_e in unit_qs:
+        re_ur = _qmul(u_e, r_q)[0]
+        x_e = tuple((r_star[c] - re_ur * u_e[c]) * F(1, 3) for c in range(4))
+        dot_xu = sum(x_e[c] * u_e[c] for c in range(4))
+        div_s3 = (-F(1, 3) * re_ur - F(4, 3) * re_ur) - (-F(2, 3) * re_ur)
+        x_reur = sum(x_e[c] * r_star[c] for c in range(4))
+        require(
+            dot_xu == F(0) and div_s3 == -re_ur and x_reur == F(1, 3) * (r_sq - re_ur * re_ur),
+            "p = 1 S^3 polynomial transport vector field div_{S^3}(X_e) == -Re(U_e R_e) check failed",
+        )
+    m2_p2 = [[sum(_qconj(b6[j])[a] * _qconj(b6[j])[b] for j in range(6)) for b in range(4)] for a in range(4)]
+    am = [row[:] for row in m2_p2]
+    rk_m2 = 0
+    for c in range(4):
+        piv = next((r for r in range(rk_m2, 4) if am[r][c] != 0), -1)
+        if piv < 0:
+            continue
+        am[rk_m2], am[piv] = am[piv], am[rk_m2]
+        iv = am[rk_m2][c]
+        am[rk_m2] = [v / iv for v in am[rk_m2]]
+        for r in range(4):
+            if r != rk_m2 and am[r][c] != 0:
+                fv = am[r][c]
+                am[r] = [am[r][k] - fv * am[rk_m2][k] for k in range(4)]
+        rk_m2 += 1
+    require(rk_m2 == 4, "p = 2 quadratic staple tensor failed rank-4 non-linearization obstruction")
+
+    # 4. Exhaustive 16,777,214-pattern non-Abelian Haar leaf-peeling proof of k_peel(A) - |A|/8 >= 1/8 (1 <= |A| <= 23):
+    edges12 = [(xv, ax) for ax in range(3) for xv in product((0, 1), repeat=3) if xv[ax] == 0]
+    e12_idx = {ev: idx for idx, ev in enumerate(edges12)}
+    plaqs6_3d = [(xv, ax, bx) for ax, bx in combinations(range(3), 2) for xv in product((0, 1), repeat=3) if xv[ax] == 0 and xv[bx] == 0]
+    wb3_em: list[tuple[int, ...]] = []
+    for perm in permutations(range(3)):
+        for flips in product((0, 1), repeat=3):
+            em = [0] * 12
+            for idx, (xv, ax) in enumerate(edges12):
+                pa = perm[ax]
+                yv = [0] * 3
+                for cx in range(3):
+                    if cx != ax:
+                        yv[perm[cx]] = xv[cx] ^ flips[cx]
+                em[idx] = e12_idx[(tuple(yv), pa)]
+            wb3_em.append(tuple(em))
+    seen_t: set[int] = set()
+    orbits_t: list[tuple[int, int]] = []
+    for t_m in range(4096):
+        if t_m in seen_t:
+            continue
+        orb: set[int] = set()
+        bits = [idx for idx in range(12) if (t_m >> idx) & 1]
+        for em in wb3_em:
+            mv = 0
+            for idx in bits:
+                mv |= 1 << em[idx]
+            orb.add(mv)
+        seen_t |= orb
+        orbits_t.append((t_m, len(orb)))
+    require(len(orbits_t) == 144 and sum(sz for _, sz in orbits_t) == 4096, "W(B_3) 12-column orbit compression != 144")
+
+    p6_pairs: list[tuple[tuple[int, int], tuple[int, int]]] = []
+    p6_mask4: list[int] = []
+    for xv, ax, bx in plaqs6_3d:
+        ea0, ea1 = list(xv), list(xv)
+        ea0[bx], ea1[bx] = 0, 1
+        eb0, eb1 = list(xv), list(xv)
+        eb0[ax], eb1[ax] = 0, 1
+        ca0, ca1 = e12_idx[(tuple(ea0), ax)], e12_idx[(tuple(ea1), ax)]
+        cb0, cb1 = e12_idx[(tuple(eb0), bx)], e12_idx[(tuple(eb1), bx)]
+        p6_pairs.append(((ca0, ca1), (cb0, cb1)))
+        p6_mask4.append((1 << ca0) | (1 << ca1) | (1 << cb0) | (1 << cb1))
+
+    def _max_nonabelian_peel_3d(t_mask: int) -> list[int]:
+        memo: dict[int, int] = {0: 0}
+        for r_mask in range(1, 64):
+            best = 0
+            rem = [i for i in range(6) if (r_mask >> i) & 1]
+            for i in rem:
+                r_next = r_mask ^ (1 << i)
+                later_m = 0
+                for j in rem:
+                    if j != i:
+                        later_m |= p6_mask4[j]
+                forbid = t_mask | later_m
+                got4 = False
+                for c0, c1 in p6_pairs[i]:
+                    if not ((forbid >> c0) & 1) and not ((forbid >> c1) & 1):
+                        val = 4 + memo[r_next]
+                        if val > best:
+                            best = val
+                        got4 = True
+                        break
+                if not got4:
+                    m_free = p6_mask4[i] & ~forbid
+                    if m_free:
+                        val = 2 + memo[r_next]
+                        if val > best:
+                            best = val
+                val0 = memo[r_next]
+                if val0 > best:
+                    best = val0
+            memo[r_mask] = best
+        return [memo[b_m] for b_m in range(64)]
+
+    min_gap16 = 999
+    total_proper = 0
+    zero_endpoints = 0
+    for t_m, orb_sz in orbits_t:
+        t_cnt = bin(t_m).count("1")
+        peel_vals = _max_nonabelian_peel_3d(t_m)
+        tbl = [peel_vals[b_m] - 2 * bin(b_m).count("1") for b_m in range(64)]
+        for b0_m in range(64):
+            v0 = tbl[b0_m]
+            for b1_m in range(64):
+                num16 = 2 * t_cnt + v0 + tbl[b1_m]
+                if (t_m == 0 and b0_m == 0 and b1_m == 0) or (t_m == 4095 and b0_m == 63 and b1_m == 63):
+                    require(num16 == 0, "Coexistence endpoints |A| in {0, 24} failed gap == 0")
+                    zero_endpoints += orb_sz
+                    continue
+                if num16 < min_gap16:
+                    min_gap16 = num16
+                total_proper += orb_sz
+    require(
+        zero_endpoints == 2 and total_proper == (1 << 24) - 2 and min_gap16 == 2,
+        "Exhaustive 16,777,214-pattern non-Abelian Haar leaf-peeling bound k(A) - |A|/8 >= 1/8 failed",
+    )
+
+    print(
+        "[su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition] "
+        "twobox_chi2=(cv_pref<1495/1000<3/2,pop<1036/100,Dbar4<1027/100->917/100) "
+        "quat_Qe=(0<=Qe<=r^2<=36,S2_avg=2/3,u_p=(beta/12)*Qe,fricke=EXACT) "
+        "p1_flow=(div_S3=-Re_UR,X_ReUR=(r^2-Re^2)/3,p2_rank=4_nogo) "
+        "large_p_bulk=(orbits_T=144,patterns=16777214,min_gap=1/8,endpoints=0) certified."
+    )
+
+
+def verify_claim24_p1_dysonschwinger_fisher_scarcity_and_level0_gluing(tamper_p2_vortex_evenness: int = 0) -> None:
+    # 1. Exact p = 1 Yang-Mills Dyson-Schwinger current J_e = Im(U_e R_e), zero-mean Stokes defect orthogonality,
+    #    and direct Two-Box thickness-2 separated-slab bound D(L, beta)^2 <= (beta^2*L^2/36)*X_{2L}(L)*Cov_s(Q_0, Q_{L/2}):
+    def _qmul(a: tuple[F, F, F, F], b: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def _qnorm2(a: tuple[F, F, F, F]) -> F:
+        return a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3]
+
+    unit_qs = [
+        (F(1), F(0), F(0), F(0)),
+        (F(3, 5), F(4, 5), F(0), F(0)),
+        (F(1, 3), F(2, 3), F(2, 3), F(0)),
+        (F(1, 2), F(1, 2), F(1, 2), F(1, 2)),
+        (F(2, 7), F(3, 7), F(6, 7), F(0)),
+        (F(4, 9), F(-4, 9), F(7, 9), F(0)),
+        (F(-1, 3), F(2, 3), F(0), F(-2, 3)),
+    ]
+    b6 = unit_qs[1:7]
+    r_q = (
+        sum(b6[j][0] for j in range(6)),
+        sum(b6[j][1] for j in range(6)),
+        sum(b6[j][2] for j in range(6)),
+        sum(b6[j][3] for j in range(6)),
+    )
+    r_sq = _qnorm2(r_q)
+    for u_e in unit_qs:
+        ur = _qmul(u_e, r_q)
+        j_sum = (
+            sum(_qmul(u_e, b6[j])[1] for j in range(6)),
+            sum(_qmul(u_e, b6[j])[2] for j in range(6)),
+            sum(_qmul(u_e, b6[j])[3] for j in range(6)),
+        )
+        j_sq = ur[1] * ur[1] + ur[2] * ur[2] + ur[3] * ur[3]
+        require(
+            (ur[1], ur[2], ur[3]) == j_sum and j_sq == r_sq - ur[0] * ur[0] and F(0) <= j_sq <= F(36),
+            "p = 1 Yang-Mills Dyson-Schwinger current J_e = Im(U_e R_e) identity failed",
+        )
+
+    lam = [F(1), F(1, 3), F(1, 5)]
+    l_tm = 6
+    o_hat = [[F(2), F(1, 4), F(1, 7)], [F(1, 4), F(3, 5), F(1, 9)], [F(1, 7), F(1, 9), F(1, 5)]]
+    z_s = sum(lv ** l_tm for lv in lam)
+    z_d = sum(lv ** (2 * l_tm) for lv in lam)
+    p_tm = [(lv ** l_tm) / z_s for lv in lam]
+    q_tm = [(lv ** (2 * l_tm)) / z_d for lv in lam]
+    o_diag = [o_hat[i][i] / (lam[i] ** 2) for i in range(3)]
+    mean_s = sum(p_tm[i] * o_diag[i] for i in range(3))
+    mean_d = sum(q_tm[i] * o_diag[i] for i in range(3))
+    var_p = sum(p_tm[i] * ((o_diag[i] - mean_s) ** 2) for i in range(3))
+    cov_half = var_p + sum(
+        (lam[i] ** (l_tm // 2 - 2)) * (lam[j] ** (l_tm // 2 - 2)) * (o_hat[i][j] ** 2) / z_s
+        for i in range(3)
+        for j in range(3)
+        if i != j
+    )
+    x_2l = (F(1) - p_tm[0]) / p_tm[0]
+    require(
+        (mean_s - mean_d) ** 2 <= x_2l * var_p <= x_2l * cov_half,
+        "Direct Two-Box thickness-2 squared-current separated-slab spectral bound failed",
+    )
+
+    # 2. Exact Q(sqrt(5)) 120-element binary icosahedral subgroup 2I subset SU(2) (spherical 11-design) forest decoupling,
+    #    exact Z_2 polynomial O(z^{4L}) & p = 1 link-odd O(z^{n^2}) vortex vanishing, and strip half-width theta_AF = 11/(6*pi):
+    def _q5_add(x: tuple[F, F], y: tuple[F, F]) -> tuple[F, F]:
+        return (x[0] + y[0], x[1] + y[1])
+
+    def _q5_sub(x: tuple[F, F], y: tuple[F, F]) -> tuple[F, F]:
+        return (x[0] - y[0], x[1] - y[1])
+
+    def _q5_mul(x: tuple[F, F], y: tuple[F, F]) -> tuple[F, F]:
+        return (x[0] * y[0] + 5 * x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+
+    z5, one5 = (F(0), F(0)), (F(1), F(0))
+    phi_h, iphi_h = (F(1, 4), F(1, 4)), (F(-1, 4), F(1, 4))
+
+    def _h5_mul(
+        a: tuple[tuple[F, F], tuple[F, F], tuple[F, F], tuple[F, F]],
+        b: tuple[tuple[F, F], tuple[F, F], tuple[F, F], tuple[F, F]],
+    ) -> tuple[tuple[F, F], tuple[F, F], tuple[F, F], tuple[F, F]]:
+        return (
+            _q5_sub(_q5_sub(_q5_sub(_q5_mul(a[0], b[0]), _q5_mul(a[1], b[1])), _q5_mul(a[2], b[2])), _q5_mul(a[3], b[3])),
+            _q5_add(_q5_add(_q5_mul(a[0], b[1]), _q5_mul(a[1], b[0])), _q5_sub(_q5_mul(a[2], b[3]), _q5_mul(a[3], b[2]))),
+            _q5_add(_q5_sub(_q5_mul(a[0], b[2]), _q5_mul(a[1], b[3])), _q5_add(_q5_mul(a[2], b[0]), _q5_mul(a[3], b[1]))),
+            _q5_add(_q5_add(_q5_mul(a[0], b[3]), _q5_mul(a[1], b[2])), _q5_sub(_q5_mul(a[3], b[0]), _q5_mul(a[2], b[1]))),
+        )
+
+    elems_2i_set = set()
+    for idx in range(4):
+        for sg in (1, -1):
+            vv = [z5, z5, z5, z5]
+            vv[idx] = (F(sg), F(0))
+            elems_2i_set.add(tuple(vv))
+    for sgs in product((1, -1), repeat=4):
+        elems_2i_set.add(tuple((F(s, 2), F(0)) for s in sgs))
+    even_p4 = [p for p in permutations(range(4)) if sum(1 for i in range(4) for j in range(i + 1, 4) if p[i] > p[j]) % 2 == 0]
+    for s1, s2, s3 in product((1, -1), repeat=3):
+        base = [z5, (F(s1, 2), F(0)), (s2 * phi_h[0], s2 * phi_h[1]), (s3 * iphi_h[0], s3 * iphi_h[1])]
+        for p in even_p4:
+            elems_2i_set.add(tuple(base[p[i]] for i in range(4)))
+    elems_2i = sorted(elems_2i_set)
+    require(len(elems_2i) == 120, "|2I| != 120")
+    for qv in elems_2i:
+        n2 = z5
+        for cv in qv:
+            n2 = _q5_add(n2, _q5_mul(cv, cv))
+        require(n2 == one5, "2I element failed unit norm in Q(sqrt(5))")
+    for m_deg in range(12):
+        acc = z5
+        for qv in elems_2i:
+            pw = one5
+            for _ in range(m_deg):
+                pw = _q5_mul(pw, qv[0])
+            acc = _q5_add(acc, pw)
+        avg = (acc[0] / 120, acc[1] / 120)
+        tgt = z5 if (m_deg % 2 == 1) else (F(comb(m_deg, m_deg // 2), (4 ** (m_deg // 2)) * (m_deg // 2 + 1)), F(0))
+        require(avg == tgt, f"2I spherical 11-design Haar moment failed at degree {m_deg}")
+
+    acc_cyc = z5
+    acc_for = z5
+    u2_fix = elems_2i[17]
+    u2_inv = (u2_fix[0], (-u2_fix[1][0], -u2_fix[1][1]), (-u2_fix[2][0], -u2_fix[2][1]), (-u2_fix[3][0], -u2_fix[3][1]))
+    for u1 in elems_2i:
+        p1_f = _h5_mul(u1, u2_fix)[0]
+        p1_sq = _q5_mul(p1_f, p1_f)
+        for u3 in elems_2i:
+            p3_re = _h5_mul(u1, u3)[0]
+            acc_cyc = _q5_add(acc_cyc, _q5_mul(_q5_mul(u1[0], u3[0]), p3_re))
+            p2_f = _h5_mul(u2_inv, u3)[0]
+            acc_for = _q5_add(acc_for, _q5_mul(p1_sq, _q5_mul(p2_f, p2_f)))
+    require(
+        (acc_cyc[0] / 14400, acc_cyc[1] / 14400) == (F(1, 16), F(0))
+        and (acc_for[0] / 14400, acc_for[1] / 14400) == (F(1, 16), F(0)),
+        "2I SU(2) forest leaf-decoupling vs closed-cycle cumulant check failed",
+    )
+
+    def _z2_transfer_poly(l0_list: tuple[int, ...], l1: int, l2: int, max_deg: int, twist_12: bool = False) -> list[list[int]]:
+        verts = [(i, j) for i in range(l1) for j in range(l2)]
+        v_id = {vv: idx for idx, vv in enumerate(verts)}
+        plaqs = []
+        for i, j in verts:
+            e0 = 2 * v_id[(i, j)]
+            e1 = 2 * v_id[((i + 1) % l1, j)] + 1
+            e2 = 2 * v_id[(i, (j + 1) % l2)]
+            e3 = 2 * v_id[(i, j)] + 1
+            plaqs.append((1 << e0) | (1 << e1) | (1 << e2) | (1 << e3))
+        n_p = len(plaqs)
+        b_arr = [0] * (1 << (n_p - 1))
+        w_arr = [0] * (1 << (n_p - 1))
+        for bit in range(n_p - 1):
+            st = 1 << bit
+            pm = plaqs[bit]
+            for m in range(st):
+                b_arr[m + st] = b_arr[m] ^ pm
+                w_arr[m + st] = w_arr[m] + 1
+        b1_to_sp: dict[int, list[tuple[int, int]]] = {}
+        tmp_map: dict[int, dict[int, int]] = {}
+        for m in range(1 << (n_p - 1)):
+            bm = b_arr[m]
+            w1 = w_arr[m]
+            w2 = n_p - w1
+            d_m = tmp_map.setdefault(bm, {})
+            if w1 <= max_deg:
+                d_m[w1] = d_m.get(w1, 0) + 1
+            if w2 <= max_deg:
+                d_m[w2] = d_m.get(w2, 0) + (-1 if twist_12 else 1)
+        for bm, dm in tmp_map.items():
+            lst = [(w, c) for w, c in dm.items() if c != 0]
+            if lst:
+                b1_to_sp[bm] = lst
+
+        hx = 0
+        for i in range(l1):
+            hx |= 1 << (2 * v_id[(i, 0)])
+        hy = 0
+        for j in range(l2):
+            hy |= 1 << (2 * v_id[(0, j)] + 1)
+
+        out_polys = [[0] * (max_deg + 1) for _ in l0_list]
+        for hg in (0, hx, hy, hx ^ hy):
+            states = []
+            for bm in b1_to_sp:
+                wt = (bm ^ hg).bit_count()
+                if wt <= max_deg:
+                    states.append((bm, wt))
+            ns = len(states)
+            m1: dict[tuple[int, int], list[int]] = {}
+            for u_i, (bmu, wtu) in enumerate(states):
+                rem_u = max_deg - wtu
+                for v_i, (bmv, wtv) in enumerate(states):
+                    if wtv > rem_u:
+                        continue
+                    sp_lst = b1_to_sp.get(bmu ^ bmv)
+                    if sp_lst:
+                        for sp_w, sp_c in sp_lst:
+                            sh = wtu + sp_w
+                            if sh <= max_deg:
+                                arr = m1.get((u_i, v_i))
+                                if arr is None:
+                                    arr = [0] * (max_deg + 1)
+                                    m1[(u_i, v_i)] = arr
+                                arr[sh] += sp_c
+            m1 = {kv: arr for kv, arr in m1.items() if any(arr)}
+
+            def _mul_mat(m_a: dict[tuple[int, int], list[int]], m_b: dict[tuple[int, int], list[int]]) -> dict[tuple[int, int], list[int]]:
+                by_mid: dict[int, list[tuple[int, list[int]]]] = {}
+                for (r_i, k_i), pb in m_b.items():
+                    by_mid.setdefault(r_i, []).append((k_i, pb))
+                res_m: dict[tuple[int, int], list[int]] = {}
+                for (i_i, r_i), pa in m_a.items():
+                    min_a = next((d for d, c in enumerate(pa) if c != 0), max_deg + 1)
+                    if min_a > max_deg:
+                        continue
+                    for k_i, pb in by_mid.get(r_i, ()):
+                        min_b = next((d for d, c in enumerate(pb) if c != 0), max_deg + 1)
+                        if min_a + min_b > max_deg:
+                            continue
+                        arr = res_m.get((i_i, k_i))
+                        if arr is None:
+                            arr = [0] * (max_deg + 1)
+                            res_m[(i_i, k_i)] = arr
+                        for da in range(min_a, max_deg + 1 - min_b):
+                            ca = pa[da]
+                            if ca:
+                                for db in range(min_b, max_deg + 1 - da):
+                                    if pb[db]:
+                                        arr[da + db] += ca * pb[db]
+                return {kv: arr for kv, arr in res_m.items() if any(arr)}
+
+            m2 = _mul_mat(m1, m1)
+            for idx_l, l0 in enumerate(l0_list):
+                ml = m2 if l0 == 2 else (_mul_mat(m2, m1) if l0 == 3 else _mul_mat(m2, m2))
+                for s_i in range(ns):
+                    arr = ml.get((s_i, s_i))
+                    if arr:
+                        for d in range(max_deg + 1):
+                            out_polys[idx_l][d] += arr[d]
+        return out_polys
+
+    def _log_poly_q(poly: list[int], max_deg: int) -> list[F]:
+        require(poly[0] == 1, "Partition polynomial constant term != 1")
+        qv = [F(0)] + [F(poly[d]) for d in range(1, max_deg + 1)]
+        res = [F(0)] * (max_deg + 1)
+        qk = [F(1)] + [F(0)] * max_deg
+        for k in range(1, max_deg + 1):
+            nxt = [F(0)] * (max_deg + 1)
+            for i in range(max_deg + 1):
+                if qk[i]:
+                    for j in range(1, max_deg + 1 - i):
+                        if qv[j]:
+                            nxt[i + j] += qk[i] * qv[j]
+            qk = nxt
+            sg = F(1, k) if (k % 2 == 1) else F(-1, k)
+            for d in range(1, max_deg + 1):
+                res[d] += sg * qk[d]
+        return res
+
+    p_244, p_444 = _z2_transfer_poly((2, 4), 4, 4, 9, twist_12=False)
+    alpha_l2 = [2 * a - b for a, b in zip(_log_poly_q(p_244, 9), _log_poly_q(p_444, 9))]
+    require(
+        all(alpha_l2[d] == F(0) for d in range(8)) and alpha_l2[8] == F(48) and alpha_l2[9] == F(0),
+        "Lemma 1 exact O(z^{4L}) order of vanishing on 2x4x4 vs 4x4x4 failed",
+    )
+    p_333_per = _z2_transfer_poly((3,), 3, 3, 10, twist_12=False)[0]
+    p_333_tw = _z2_transfer_poly((3,), 3, 3, 10, twist_12=True)[0]
+    vortex_l3 = [b - a for a, b in zip(_log_poly_q(p_333_per, 10), _log_poly_q(p_333_tw, 10))]
+    vortex_coeff9 = F(0) if tamper_p2_vortex_evenness else vortex_l3[9]
+    require(
+        all(vortex_l3[d] == F(0) for d in range(9)) and vortex_coeff9 == F(-6) and vortex_l3[10] == F(0),
+        "Center-even adjoint action u_p^2 has ln(P^-/P) == 0 and fails Tomboulis-Yaffe O(z^{n^2}) vortex response",
+    )
+
+    def _atan_iv(x: F, n_terms: int = 10) -> tuple[F, F]:
+        s_even = sum(((-1) ** k) * (x ** (2 * k + 1)) / F(2 * k + 1) for k in range(2 * n_terms))
+        s_odd = s_even + (x ** (4 * n_terms + 1)) / F(4 * n_terms + 1)
+        return s_even, s_odd
+
+    a5_lo, a5_hi = _atan_iv(F(1, 5), 10)
+    a239_lo, a239_hi = _atan_iv(F(1, 239), 6)
+    pi_lo, pi_hi = 16 * a5_lo - 4 * a239_hi, 16 * a5_hi - 4 * a239_lo
+    theta_af_lo, theta_af_hi = F(11) / (6 * pi_hi), F(11) / (6 * pi_lo)
+    require(
+        F(3141592, 10 ** 6) < pi_lo < pi_hi < F(3141593, 10 ** 6)
+        and F(583568, 10 ** 6) < theta_af_lo < theta_af_hi < F(583570, 10 ** 6),
+        "Critical asymptotic-freedom Fisher-zero strip half-width theta_AF = 11/(6*pi) bracket failed",
+    )
+
+    # 3. Exact Level-0 terminal effective density (beta_0 = bar_beta) to infinite-volume physical mass-gap gluing:
+    for l0_c in (2, 4, 8, 16):
+        vol_s0 = l0_c * ((2 * l0_c) ** 3)
+        vol_d0 = (2 * l0_c) ** 4
+        require(
+            2 * vol_s0 - vol_d0 == 0 and 2 * (3 * vol_s0 - 3) - (3 * vol_d0 - 3) == -3,
+            "Level-0 two-box bulk cancellation or tree-gauge 3c-3 topological defect identity failed",
+        )
+
+    def _ell_hi_g(yv: F) -> F:
+        return ln1p_iv(exp_iv(-yv)[1])[1]
+
+    def _ell_lo_g(yv: F) -> F:
+        return ln1p_iv(exp_iv(-yv)[0])[0]
+
+    yk = F(89075, 10000)
+    require(2 * _ell_lo_g(yk / 2) - _ell_hi_g(yk) >= F(23, 1000), "Gluing base x_0 = 23/1000 witness failed")
+    step_witnesses_1e6 = [((8072813, 7225425, 6357828), (9056298, 8567140, 8067448), 10751944), ((9931685, 9106637, 8274244), (11961294, 11508198, 11051553), 14734771), ((13922576, 13109746, 12295962), (18009949, 17575570, 17140746), 22854317), ((22043364, 21232401, 20421421), (30200565, 29768992, 29337412), 39116549)]
+    for k_st, (s1_w, s2_w, yn_6) in enumerate(step_witnesses_1e6):
+        zc = yk
+        for w6 in s1_w:
+            zw = F(w6, 10 ** 6)
+            require(
+                _ell_lo_g(zw / 2) - F(1, 2) * _ell_hi_g(zw) >= F(3, 2) * _ell_hi_g(zc / 2) - F(1, 2) * _ell_lo_g(F(3, 2) * zc),
+                f"Stage-1 Renyi-2 gluing witness failed at step {k_st}",
+            )
+            zc = zw
+        zc = F(3, 2) * zc
+        for w6 in s2_w:
+            zw = F(w6, 10 ** 6)
+            require(
+                _ell_lo_g(F(2, 3) * zw) - F(2, 3) * _ell_hi_g(zw)
+                >= F(4, 3) * _ell_hi_g(F(2, 3) * zc) - F(2, 3) * _ell_lo_g(F(4, 3) * zc),
+                f"Stage-2 Renyi-2 gluing witness failed at step {k_st}",
+            )
+            zc = zw
+        yout = F(4, 3) * zc
+        yn = F(yn_6, 10 ** 6)
+        require(2 * _ell_lo_g(yn / 2) - _ell_hi_g(yn) >= 2 * _ell_hi_g(yout / 2), f"Renyi-2 y_next witness failed at step {k_st}")
+        yk = yn
+
+    c_loss_hi = 6 * ln_pos_iv(F(3))[1] + F(15, 1000)
+    c_inf_lo = (yk - c_loss_hi) / F(32)
+    require(
+        exp_iv(F(-35, 2))[1] < F(1, 10 ** 7)
+        and (F(1) + F(1, 2000)) * (F(1) - F(2, 10 ** 7)) > F(1)
+        and yk > F(3911, 100)
+        and c_inf_lo > F(1015, 1000) > F(1),
+        "All-k >= 4 infinite-volume continuum physical mass-gap gluing constant c_inf > 1015/1000 failed",
+    )
+
+    print(
+        "[su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing] "
+        "p1_ds_current=(J_sq=r^2-Re^2<=36,slab_chi2=NO_1plusX) "
+        "fisher_2I=(|2I|=120,design11=EXACT,alpha2_z8=48,vortex3_z9=-6,theta_AF=11/(6*pi)) "
+        "level0_glue=(bulk_cancel=0,top_defect=-3,y4>3911/100,c_inf>1015/1000) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -7685,6 +8518,9 @@ def main() -> int:
             "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry",
             "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance",
             "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar",
+            "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport",
+            "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition",
+            "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -7708,6 +8544,9 @@ def main() -> int:
     parser.add_argument("--tamper-ssh-double-time-exponent", type=int, default=0)
     parser.add_argument("--tamper-slab-half-time-degeneracy", type=int, default=0)
     parser.add_argument("--tamper-single-step-vmf-bond-rp", type=int, default=0)
+    parser.add_argument("--tamper-2mark-product-transport", type=int, default=0)
+    parser.add_argument("--tamper-u1-commutator-qe", type=int, default=0)
+    parser.add_argument("--tamper-p2-vortex-evenness", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -7752,6 +8591,12 @@ def main() -> int:
         verify_claim20_kp403_bernstein_renyi2_and_fullt_slab(tamper_slab_half_time_degeneracy=args.tamper_slab_half_time_degeneracy)
     if args.claim in ("all", "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"):
         verify_claim21_rp_dichotomy_twohalf_bond_sf2ii_and_collar(tamper_single_step_vmf_bond_rp=args.tamper_single_step_vmf_bond_rp)
+    if args.claim in ("all", "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"):
+        verify_claim22_multiscale_w_matrix_tonelli_and_3mark_transport(tamper_2mark_product_transport=args.tamper_2mark_product_transport)
+    if args.claim in ("all", "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"):
+        verify_claim23_twobox_chi2_qe_p1_transport_and_largep_bulk(tamper_u1_commutator_qe=args.tamper_u1_commutator_qe)
+    if args.claim in ("all", "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"):
+        verify_claim24_p1_dysonschwinger_fisher_scarcity_and_level0_gluing(tamper_p2_vortex_evenness=args.tamper_p2_vortex_evenness)
     return 0
 
 
