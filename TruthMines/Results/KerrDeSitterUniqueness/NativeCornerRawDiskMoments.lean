@@ -62,8 +62,9 @@ private theorem defect_threeHalves_of_square {R : ℝ} (hR : 0<R) (c : E₂)
   have hpow (x : E₂) : (f x^(3/2:ℝ))^(4/3:ℝ)=f x^2 := by
     rw [←Real.rpow_mul (hn x)]
     norm_num
-  simp only [mul_one,one_rpow,integral_const,smul_eq_mul,mul_one,μ,
-    show (1:ℝ)/(4/3)=3/4 by norm_num,Measure.restrict_apply_univ] at H
+  simp only [mul_one,Real.one_rpow,integral_const,smul_eq_mul,μ,
+    show (1:ℝ)/(4/3)=3/4 by norm_num,
+    show (volume.restrict (ball c R)).real univ=volume.real (ball c R) by simp [measureReal_def]] at H
   simp_rw [hpow] at H
   rw [plane_ball_real_volume c hR.le] at H
   exact ⟨h43.integrable (by norm_num),H⟩
@@ -74,9 +75,9 @@ and radius. The reference field's moment is controlled by the actual
 potential gradient and its squared difference. -/
 theorem reflectedCorner_raw_local_disk_bounds {Mmax K C R : ℝ}
     (hMmax : 0≤Mmax) (hK : 0≤K) (hC : 0≤C) (hR : 0<R) :
-    ∃ N≥0,∀ {M t : ℝ} (hMM : M≤Mmax) (c : E₂) (f sigma : OrbitPlane→ℝ) (U : Set OrbitPlane)
-      (hp : ReflectedCornerPatchBounds M K C U f sigma)
-      (hsub : closedBall c (4*R)⊆cornerShiftEquiv t ⁻¹' U),
+    ∃ N≥0,∀ {M t : ℝ} (_hMM : M≤Mmax) (c : E₂) (f sigma : OrbitPlane→ℝ) (U : Set OrbitPlane)
+      (_hp : ReflectedCornerPatchBounds M K C U f sigma)
+      (_hsub : closedBall c (4*R)⊆cornerShiftEquiv t ⁻¹' U),
       let q := cornerNormalizedPull 1 t f
       let s := cornerNormalizedPull 1 t sigma
       let V := ball c (3*R)
