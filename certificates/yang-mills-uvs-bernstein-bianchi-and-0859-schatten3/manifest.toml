@@ -4,12 +4,12 @@ description = "Constructive pure-stdlib zero-float certificates (19 claims, 38 c
 
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
-summary = "Prove over Q[z_0^+-1,..,z_3^+-1] across all 633 paths of the W-symmetric 81-shift kernel exact gauge covariance Q_sym f == f and 81-term degree- rational Bernstein..."
+summary = "Prove over Q[z_0^+-1,..,z_3^+-1] across all 633 paths of the W-symmetric 81-shift kernel exact gauge covariance Q_sym f == f an..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
@@ -28,12 +28,12 @@ expect_stderr_contains = ["ArithmeticError: All-momentum, all-scale 81-term rati
 
 [[claims]]
 id = "uvs-compact-rational-bianchi-cochain-and-local-collar-em"
-summary = "Construct two compactly supported rational Bianchi 2-cochains solving d_1^T x_Q == w_{P_0} with zero residual on Z^4: 724-plaquette x_Q^tight on [-1,3]^2 x [-1,1]^2 and..."
+summary = "Construct two compactly supported rational Bianchi 2-cochains solving d_1^T x_Q == w_{P_0} with zero residual on Z^4: 724-plaqu..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-uvs-compact-rational-bianchi-cochain-and-local-collar-em"
@@ -52,12 +52,12 @@ expect_stderr_contains = ["ArithmeticError: Compactly supported Bianchi 2-cochai
 
 [[claims]]
 id = "su2-br-zero-float-time3-path-and-convexity-m3d-floor"
-summary = "Certify in zero-float rational interval arithmetic the 39-step path -> -> proving X_G <= 4569/10^6 => m_G > 0, and establish zero-GKS-II 3D log-partition convexity..."
+summary = "Certify in zero-float rational interval arithmetic the 39-step path -> -> proving X_G <= 4569/10^6 => m_G > 0, and establish ze..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-zero-float-time3-path-and-convexity-m3d-floor"
@@ -76,12 +76,12 @@ expect_stderr_contains = ["ArithmeticError: Zero-float spatial extension step fa
 
 [[claims]]
 id = "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
-summary = "Prove unconditional zero-float, zero-GKS-II isotropic 4D SU bare-Wilson all-sector mass gap across [1687/2000, 859/1000] (extending the verified domain to via 8-sector..."
+summary = "Prove unconditional zero-float, zero-GKS-II isotropic 4D SU bare-Wilson all-sector mass gap across [1687/2000, 859/1000] (exten..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
@@ -100,12 +100,12 @@ expect_stderr_contains = ["ArithmeticError: Unsplit or over-threshold Schatten-3
 
 [[claims]]
 id = "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
-summary = "Construct 3*L^4 - 3 sequentially peelable 4D plaquettes and spanning-tree cotree incidence 6* proving Z_tilde^ <= Z_{L^4}^{G,+} <= Z_tilde^; prove Z_tilde >= Z_tilde via..."
+summary = "Construct 3*L^4 - 3 sequentially peelable 4D plaquettes and spanning-tree cotree incidence 6* proving Z_tilde^ <= Z_{L^4}^{G,+}..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
@@ -124,12 +124,12 @@ expect_stderr_contains = ["ArithmeticError: 4D sequential leaf-link peeling set 
 
 [[claims]]
 id = "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
-summary = "Certify via a 750-term degree- rational Bernstein expansion that 0 <= 1/hat_Delta - tilde_D_mu <= 1/4 on [-pi, pi]^4 without {0}, proving - 4^-m P_tr <= C_{m+1}^trans -..."
+summary = "Certify via a 750-term degree- rational Bernstein expansion that 0 <= 1/hat_Delta - tilde_D_mu <= 1/4 on [-pi, pi]^4 without {0..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
@@ -148,12 +148,12 @@ expect_stderr_contains = ["ArithmeticError: 750-term rational Bernstein 1-step r
 
 [[claims]]
 id = "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
-summary = "Prove homogeneous all-k scaling X_G(3k;^3) <= 4569/10^6 => m_G > 0 (plus X <= 2950/10^5 and X <= 1222/10^5), evaluate exact 8^3 twisted Bass-Ihara traces over Z[a]/..."
+summary = "Prove homogeneous all-k scaling X_G(3k;^3) <= 4569/10^6 => m_G > 0 (plus X <= 2950/10^5 and X <= 1222/10^5), evaluate exact 8^3..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
@@ -172,12 +172,12 @@ expect_stderr_contains = ["ArithmeticError: Unstripped or over-threshold 8^3 Sch
 
 [[claims]]
 id = "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
-summary = "Prove 1/hat_Delta - tilde_D_mu >= 31/512 via 16-vertex multi-affine evaluation, harden running precision monotonically at stiffness kappa = 16 via Kernel-Free Equivalence..."
+summary = "Prove 1/hat_Delta - tilde_D_mu >= 31/512 via 16-vertex multi-affine evaluation, harden running precision monotonically at stiff..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
@@ -196,12 +196,12 @@ expect_stderr_contains = ["ArithmeticError: Stiffness noise variance failed glob
 
 [[claims]]
 id = "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
-summary = "Partition all 1,536 spatial plaquettes of 8^3 into 96 zero-conflict 16-plaquette sublayers, strip all 11,264 simple 6-cycles and quaternion degree-8 multi-plaquette..."
+summary = "Partition all 1,536 spatial plaquettes of 8^3 into 96 zero-conflict 16-plaquette sublayers, strip all 11,264 simple 6-cycles an..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
@@ -220,12 +220,12 @@ expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without d=6,8 9
 
 [[claims]]
 id = "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
-summary = "Construct a balanced 4-branch 15-edge cell-tree Haar factorization, prove zero-box 49-link tree-gauge coercivity H_{49,16}^tree >= c_tree I_49 via Collatz-Wielandt Perron..."
+summary = "Construct a balanced 4-branch 15-edge cell-tree Haar factorization, prove zero-box 49-link tree-gauge coercivity H_{49,16}^tree..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
@@ -244,12 +244,12 @@ expect_stderr_contains = ["ArithmeticError: Asymmetric small-field ball failed x
 
 [[claims]]
 id = "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
-summary = "Partition 8^3 plaquettes via BCC staggering into 48 zero-conflict 32-plaquette sublayers, strip d=8..16 disconnected clusters to push 8^3 Schatten-6 closure to (0, 12/25 =..."
+summary = "Partition 8^3 plaquettes via BCC staggering into 48 zero-conflict 32-plaquette sublayers, strip d=8..16 disconnected clusters t..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
@@ -268,12 +268,12 @@ expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without 48-subl
 
 [[claims]]
 id = "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
-summary = "Construct over Q the exact 4D dyadic multilinear cochain map, peel divergence-free blocking mismatch r_mu into compact Poincare homotopy 2-cochains M_mu, prove non-flat..."
+summary = "Construct over Q the exact 4D dyadic multilinear cochain map, peel divergence-free blocking mismatch r_mu into compact Poincare..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
@@ -292,12 +292,12 @@ expect_stderr_contains = ["ArithmeticError: Unpreconditioned axial coordinate-tr
 
 [[claims]]
 id = "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
-summary = "Prove Chu-Vandermonde Turan Bessel submultiplicativity u_k < u_1^k, partition all 11,264 simple 6-cycles on 8^3 into 204 zero-conflict sublayers, and apply all-order..."
+summary = "Prove Chu-Vandermonde Turan Bessel submultiplicativity u_k < u_1^k, partition all 11,264 simple 6-cycles on 8^3 into 204 zero-c..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
@@ -316,12 +316,12 @@ expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without all-ord
 
 [[claims]]
 id = "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
-summary = "Prove oblique tree-propagator factorization^-1 == Gamma_tree C_perp Gamma_tree^* and Parseval single-link variance max_{e in E_49} G_{ee}^tree <= 15/2, skew-Hermitian..."
+summary = "Prove oblique tree-propagator factorization^-1 == Gamma_tree C_perp Gamma_tree^* and Parseval single-link variance max_{e in E_..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
@@ -340,12 +340,12 @@ expect_stderr_contains = ["ArithmeticError: Non-skew-Hermitian perturbation viol
 
 [[claims]]
 id = "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
-summary = "Decompose all 4,590 rooted non-backtracking length-8 walks per site on 8^3, apply O_h-orbit spin-1/2 L^2 link conditioning across 105,984 simple 8-cycles, 15,360..."
+summary = "Decompose all 4,590 rooted non-backtracking length-8 walks per site on 8^3, apply O_h-orbit spin-1/2 L^2 link conditioning acro..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
@@ -364,12 +364,12 @@ expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without degree-
 
 [[claims]]
 id = "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
-summary = "Prove over Q[i]^{3x3} boundary-commutator cubic trace factorization, verify Jacobi K_4 tetrahedron Casimir contraction 2*^2*dim across 3,348 = 108+1944+1296 tadpole-free..."
+summary = "Prove over Q[i]^{3x3} boundary-commutator cubic trace factorization, verify Jacobi K_4 tetrahedron Casimir contraction 2*^2*dim..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
@@ -388,12 +388,12 @@ expect_stderr_contains = ["ArithmeticError: 4D Moore-80 Kotecky-Preiss animal-en
 
 [[claims]]
 id = "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
-summary = "Enumerate via 5-step half-paths all 1,234,944 simple 10-cycles on 8^3, apply 2-subset L^2 conditioning + Penrose BFS branching caps + exp Holder L^4 factorization to push..."
+summary = "Enumerate via 5-step half-paths all 1,234,944 simple 10-cycles on 8^3, apply 2-subset L^2 conditioning + Penrose BFS branching ..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
@@ -412,12 +412,12 @@ expect_stderr_contains = ["ArithmeticError: Double 1/6-th root (1/36-th power) e
 
 [[claims]]
 id = "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
-summary = "Construct over Z[z_0^+-1,..,z_3^+-1] the 48-offset 49x100 homological left inverse R solving R B == 6144 I_49 via 216-plaquette Stokes 2-chains S_alpha; prove..."
+summary = "Construct over Z[z_0^+-1,..,z_3^+-1] the 48-offset 49x100 homological left inverse R solving R B == 6144 I_49 via 216-plaquette..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
@@ -436,12 +436,12 @@ expect_stderr_contains = ["ArithmeticError: 4D Laurent 49x100 homological left i
 
 [[claims]]
 id = "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
-summary = "Audit the factor-of-2 temporal exponent shortfall in alpha_ell, certify in zero-float rational interval arithmetic the 26-step aspect-7/8 path X_G(7k;^3;beta) <= 912/10^6..."
+summary = "Audit the factor-of-2 temporal exponent shortfall in alpha_ell, certify in zero-float rational interval arithmetic the 26-step ..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
@@ -460,12 +460,12 @@ expect_stderr_contains = ["ArithmeticError: Double-counted temporal exponent 2*e
 
 [[claims]]
 id = "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
-summary = "Certify in zero-float rational Chebyshev-Bernstein arithmetic the slashed 4D SU all-orientation connectivity & 2-type DFS Kotecky-Preiss thresholds; prove unconditional..."
+summary = "Certify in zero-float rational Chebyshev-Bernstein arithmetic the slashed 4D SU all-orientation connectivity & 2-type DFS Kotec..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
@@ -484,12 +484,12 @@ expect_stderr_contains = ["ArithmeticError: Half-time X_{2*ell}(T/2) without deg
 
 [[claims]]
 id = "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
-summary = "Prove the 4D normalized-blocking reflection-positivity dichotomy (site-plane RP Cauchy-Schwarz no-go forcing 2*I_4 >*I_4, single-step vMF bond-plane RP Riccati-Turan..."
+summary = "Prove the 4D normalized-blocking reflection-positivity dichotomy (site-plane RP Cauchy-Schwarz no-go forcing 2*I_4 >*I_4, singl..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
@@ -508,12 +508,12 @@ expect_stderr_contains = ["ArithmeticError: Single-step Matrix-vMF violates coar
 
 [[claims]]
 id = "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
-summary = "Prove exact 4D multi-scale dyadic 2-cochain action matrix W^ = 4^-r * I_2^ simultaneous conservation & Hilbert-Schmidt trace (^2 * 16^-r), close all-scale 0 <= j <= J..."
+summary = "Prove exact 4D multi-scale dyadic 2-cochain action matrix W^ = 4^-r * I_2^ simultaneous conservation & Hilbert-Schmidt trace (^..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
@@ -532,12 +532,12 @@ expect_stderr_contains = ["ArithmeticError: Naive 2-mark product transport omitt
 
 [[claims]]
 id = "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
-summary = "Prove the direct Two-Box chi^2 <= X_{2*ell} spectral variance bound (eliminating T = inf detour & X, sharpening specific-heat prefactor to 8*sqrt(3*r) < 1495/1000 < 3/2..."
+summary = "Prove the direct Two-Box chi^2 <= X_{2*ell} spectral variance bound (eliminating T = inf detour & X, sharpening specific-heat p..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
@@ -556,12 +556,12 @@ expect_stderr_contains = ["ArithmeticError: Abelian U(1) commutator Q_e == 0 vio
 
 [[claims]]
 id = "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
-summary = "Prove exact p = 1 Dyson-Schwinger zero-mean Stokes orthogonality & direct Two-Box squared-current separated-slab bound D^2 <=*X_{2L}*Cov_s; certify over Q(sqrt) all 120..."
+summary = "Prove exact p = 1 Dyson-Schwinger zero-mean Stokes orthogonality & direct Two-Box squared-current separated-slab bound D^2 <=*X..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
@@ -580,12 +580,12 @@ expect_stderr_contains = ["ArithmeticError: Center-even adjoint action u_p^2 has
 
 [[claims]]
 id = "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
-summary = "Prove closed-form 4D Klein-4 rainbow exact 4-color co-plaquette link partition (conflict degree 32, exponent-free Bessel integral), upgrade the volume-independent complex..."
+summary = "Prove closed-form 4D Klein-4 rainbow exact 4-color co-plaquette link partition (conflict degree 32, exponent-free Bessel integr..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
@@ -604,12 +604,12 @@ expect_stderr_contains = ["ArithmeticError: 4D character 3-cube term 16*(I_2/I_1
 
 [[claims]]
 id = "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"
-summary = "Prove across all 18 compact simple Lie groups rad(S_{theta_AF(G)},0)/rho_tube(G) <= 11/(6*pi^2) < 19/100 < 1 (fine-scale strip weld-bypass at theta_* = 3/2*theta_AF),..."
+summary = "Prove across all 18 compact simple Lie groups rad(S_{theta_AF(G)},0)/rho_tube(G) <= 11/(6*pi^2) < 19/100 < 1 (fine-scale strip ..."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3a652a1d1f559c24e06632192d7a1bfdc9316db737a6233321a36d4d1a4ba647"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
 
 [[claims.checks]]
 name = "verify-allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"
@@ -626,3 +626,26 @@ timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Asymmetric corridor lacks +/- w_k pairing and fails u = w^2 Blaschke singularity-count halving"]
 
+[[claims]]
+id = "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"
+summary = "Prove all-18-G star-contraction Casimir law A_1=((dim G)^2/8)*(1-h^vee/(2*c_2)) (<0 on SU(N),Sp(r); >0 on U(1),SO(3)_adj), infi..."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3750a2ede556ed6f7fbb153cfdfe8e94dccd0ca1fe7191dfd247aecade7264b7"
+
+[[claims.checks]]
+name = "verify-allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld] casimir_a1=(SU_N=-dimG/8<0,Sp_r=-r^2(2r+1)/8<0,G2=0,U1=+1/8_slope2>1.026,SO3=+9/16_slope5>1.043,wick4_exact) elec_fh=(M_kin<=gamma1*E_kin_all_spins,coex_alpha<0.02211_slope=128160/737191*ell^4) rhp_subharm=(u1'<=3/(2*(t+1/4)^2)_all_t>=0,riccati_deg4_cap_deg6_pos) log_weld18=(fixed_M5_SU2_b10>10^46_refuted,log_SU2_b10<6/10^4,all18_max<10^-3) certified."]
+
+[[claims.checks]]
+name = "reject-fixed-linear-multiple-4d-duhamel-weld"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld", "--tamper-fixed-linear-weld-multiple", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Fixed linear box multiple L_0 = 5*L_{p_0} fails 4D Duhamel weld by > 10^47 (requires logarithmic overshoot M ~ 5*bar_beta/kappa_G)"]

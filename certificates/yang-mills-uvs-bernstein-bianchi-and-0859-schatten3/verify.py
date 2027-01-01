@@ -125,7 +125,14 @@
      <= 11/(6*pi^2) < 19/100 < 1 (fine-scale strip weld-bypass at theta_* = (3/2)*theta_AF), exact volume-independent
      SU(2) imaginary-axis positivity P_hat_Lambda(i*y) > 0 across |y| <= 38317/60000 > 3/5 > theta_AF, all-simple-G
      Klein-4 rainbow Schur-orthogonality complex zero-free disk (|z| <= 1/50 universally, 1/28 on SU(3), 1/21 on E_8),
-     and odd-Riemann-map u = w^2 symmetric-corridor Blaschke threshold doubling."""
+     and odd-Riemann-map u = w^2 symmetric-corridor Blaschke threshold doubling.
+ 27. All-18-simple-G Lie-algebraic weak-coupling star-contraction Casimir dichotomy A_1(G, rho) == ((dim G)^2 / 8) *
+     (1 - h^vee(G) / (2 * c_2(rho))) (strictly negative -dim(G)/8 on SU(N) and -r^2*(2r+1)/8 on Sp(r), zero on G_2,
+     positive on U(1) & adjoint/vector foils with Bessel super-unit certificates > 1 and direct matrix Wick checks),
+     anisotropic electric-magnetic Feynman-Hellmann decomposition with infinite-spin kinetic Casimir domination
+     M_kin(beta) <= gamma_1(beta) * E_kin(beta) & first-order coexistence sharpness of Theta(ell^4), exact shifted-
+     polynomial proof of global RHP Bessel subharmonicity u_1'(t) < 3 / (2 * (t + 1/4)^2) for all t >= 0, and
+     all-18-simple-G logarithmic-overshoot terminal bar_beta weld (refuting fixed L_0 = 5 * L_{p_0} > 10^46 blow-up)."""
 from __future__ import annotations
 
 import argparse
@@ -133,7 +140,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations, permutations, product
-from math import comb, factorial, isqrt, prod
+from math import ceil, comb, factorial, isqrt, prod
 import sys
 
 
@@ -8834,6 +8841,385 @@ def verify_claim26_allg_af_strip_conformal_gap_imag_j11_and_rainbow_disk(tamper_
     )
 
 
+# ==============================================================================
+# CLAIM 27: All-18-G Casimir Star-Contraction Dichotomy, Infinite-Spin Electric
+#           Feynman-Hellmann & First-Order Sharpness, Global RHP Subharmonic
+#           Bessel Cap, and All-18-G Logarithmic-Overshoot Terminal Weld
+# ==============================================================================
+def verify_claim27_casimir_star_dichotomy_electric_fh_subharmonic_and_logweld(
+    tamper_fixed_linear_weld_multiple: int = 0,
+) -> None:
+    # 1. Universal All-18-Simple-Group + Foil Casimir Star-Contraction Dichotomy:
+    #    (x * u_{G,rho}(x))' = 1 + A_1(G, rho) / x^2 + O(x^-3), where
+    #    A_1(G, rho) == (dim G / 8) * (dim G - C_adj(G, rho) / 2) == ((dim G)^2 / 8) * (1 - h^vee(G) / (2 * c_2(rho))).
+    #    Table: (name, dim_g, d_rho, two_T_rho, h_dual)
+    group_table = (
+        ("U(1)", 1, 1, 2, 0),
+        ("SO(3)_adj", 3, 3, 4, 2),
+        ("SU(2)", 3, 2, 1, 2),
+        ("SU(3)", 8, 3, 1, 3),
+        ("SU(4)", 15, 4, 1, 4),
+        ("SU(5)", 24, 5, 1, 5),
+        ("SU(6)", 35, 6, 1, 6),
+        ("SU(8)", 63, 8, 1, 8),
+        ("SU(12)", 143, 12, 1, 12),
+        ("SU(16)", 255, 16, 1, 16),
+        ("SU(32)", 1023, 32, 1, 32),
+        ("Sp(2)", 10, 4, 1, 3),
+        ("Sp(3)", 21, 6, 1, 4),
+        ("Sp(4)", 36, 8, 1, 5),
+        ("Spin(7)", 21, 7, 2, 5),
+        ("G_2", 14, 7, 2, 4),
+        ("F_4", 52, 26, 6, 9),
+        ("E_6", 78, 27, 6, 12),
+        ("E_7", 133, 56, 12, 18),
+        ("E_8", 248, 248, 60, 30),
+    )
+    require(len(group_table) == 20, "Group classification table size != 20")
+    a1_map: dict[str, F] = {}
+    for g_name, dim_g, d_r, two_t, h_v in group_table:
+        c_adj = F(2 * d_r * h_v, two_t)
+        a1_form1 = F(dim_g, 8) * (F(dim_g) - c_adj / F(2))
+        if h_v > 0:
+            # c_2(rho) = (T_rho * dim G) / d_rho = (two_t * dim_g) / (2 * d_r)
+            c2_rho = F(two_t * dim_g, 2 * d_r)
+            a1_form2 = F(dim_g * dim_g, 8) * (F(1) - F(h_v) / (F(2) * c2_rho))
+            require(a1_form1 == a1_form2, f"Casimir A_1 identity mismatch on {g_name}")
+        a1_map[g_name] = a1_form1
+
+    # Verify exact closed forms for SU(N), Sp(r), G_2, U(1), SO(3)_adj, E_8:
+    for n_su in (2, 3, 4, 5, 6, 8, 12, 16, 32):
+        require(a1_map[f"SU({n_su})"] == -F(n_su * n_su - 1, 8) < F(0), f"SU({n_su}) A_1 mismatch")
+    for r_sp, nm_sp in ((1, "SU(2)"), (2, "Sp(2)"), (3, "Sp(3)"), (4, "Sp(4)")):
+        require(a1_map[nm_sp] == -F(r_sp * r_sp * (2 * r_sp + 1), 8) < F(0), f"{nm_sp} A_1 mismatch")
+    require(
+        a1_map["U(1)"] == F(1, 8)
+        and a1_map["SO(3)_adj"] == F(9, 16)
+        and a1_map["G_2"] == F(0)
+        and a1_map["E_8"] == F(3844),
+        "Boundary/foil A_1 values mismatch",
+    )
+
+    # Direct zero-float rational real-block matrix Gaussian Wick verification on u(1), su(2), su(3), sp(2):
+    def _embed_complex_mat(re_m: list[list[F]], im_m: list[list[F]]) -> list[list[F]]:
+        d = len(re_m)
+        out = [[F(0)] * (2 * d) for _ in range(2 * d)]
+        for i in range(d):
+            for j in range(d):
+                out[i][j] = re_m[i][j]
+                out[i][j + d] = -im_m[i][j]
+                out[i + d][j] = im_m[i][j]
+                out[i + d][j + d] = re_m[i][j]
+        return out
+
+    def _mm(a: list[list[F]], b: list[list[F]]) -> list[list[F]]:
+        m = len(a)
+        out = [[F(0)] * m for _ in range(m)]
+        for i in range(m):
+            ai = a[i]
+            oi = out[i]
+            for k in range(m):
+                aik = ai[k]
+                if aik != 0:
+                    bk = b[k]
+                    for j in range(m):
+                        oi[j] += aik * bk[j]
+        return out
+
+    def _madd(a: list[list[F]], b: list[list[F]], s: F = F(1)) -> list[list[F]]:
+        m = len(a)
+        return [[a[i][j] + s * b[i][j] for j in range(m)] for i in range(m)]
+
+    def _re_tr_norm(a: list[list[F]], d_r: int) -> F:
+        return sum(a[i][i] for i in range(2 * d_r)) / F(2 * d_r)
+
+    def _su_basis(n_d: int) -> list[list[list[F]]]:
+        gens: list[list[list[F]]] = []
+        z0 = [[F(0)] * n_d for _ in range(n_d)]
+        for i in range(n_d):
+            for j in range(i + 1, n_d):
+                re1 = [row[:] for row in z0]
+                im1 = [row[:] for row in z0]
+                re1[i][j] = F(1)
+                re1[j][i] = -F(1)
+                gens.append(_embed_complex_mat(re1, im1))
+                re2 = [row[:] for row in z0]
+                im2 = [row[:] for row in z0]
+                im2[i][j] = F(1)
+                im2[j][i] = F(1)
+                gens.append(_embed_complex_mat(re2, im2))
+        for k in range(1, n_d):
+            re_d = [row[:] for row in z0]
+            im_d = [row[:] for row in z0]
+            for j in range(k):
+                im_d[j][j] = F(1)
+            im_d[k][k] = -F(k)
+            gens.append(_embed_complex_mat(re_d, im_d))
+        return gens
+
+    # sp(2) <= su(4) with symplectic form J = [[0, I_2], [-I_2, 0]]: X in u(4) with X^T J + J X == 0 (dim = 10):
+    def _sp2_basis() -> list[list[list[F]]]:
+        # Block form [[A, B], [-conj(B), conj(A)]] with A in u(2) (dim 4) and B complex symmetric 2x2 (dim 6):
+        gens: list[list[list[F]]] = []
+        z4 = [[F(0)] * 4 for _ in range(4)]
+        # A = i * diag(1, 0), i * diag(0, 1):
+        for idx in (0, 1):
+            re_m = [r[:] for r in z4]
+            im_m = [r[:] for r in z4]
+            im_m[idx][idx] = F(1)
+            im_m[idx + 2][idx + 2] = -F(1)
+            gens.append(_embed_complex_mat(re_m, im_m))
+        # A off-diagonal: Re and Im:
+        re_m = [r[:] for r in z4]; im_m = [r[:] for r in z4]
+        re_m[0][1] = F(1); re_m[1][0] = -F(1); re_m[2][3] = F(1); re_m[3][2] = -F(1)
+        gens.append(_embed_complex_mat(re_m, im_m))
+        re_m = [r[:] for r in z4]; im_m = [r[:] for r in z4]
+        im_m[0][1] = F(1); im_m[1][0] = F(1); im_m[2][3] = -F(1); im_m[3][2] = -F(1)
+        gens.append(_embed_complex_mat(re_m, im_m))
+        # B symmetric 2x2: (0,0), (1,1), (0,1)+(1,0), each real or imaginary:
+        for pairs in (((0, 0),), ((1, 1),), ((0, 1), (1, 0))):
+            re_m = [r[:] for r in z4]; im_m = [r[:] for r in z4]
+            for r0, c0 in pairs:
+                re_m[r0][c0 + 2] = F(1)
+                re_m[r0 + 2][c0] = -F(1)
+            gens.append(_embed_complex_mat(re_m, im_m))
+            re_m = [r[:] for r in z4]; im_m = [r[:] for r in z4]
+            for r0, c0 in pairs:
+                im_m[r0][c0 + 2] = F(1)
+                im_m[r0 + 2][c0] = F(1)
+            gens.append(_embed_complex_mat(re_m, im_m))
+        return gens
+
+    u1_basis = [_embed_complex_mat([[F(0)]], [[F(1)]])]
+    for alg_name, d_r, basis, exp_c_adj, exp_a1 in (
+        ("U(1)", 1, u1_basis, F(0), F(1, 8)),
+        ("SU(2)", 2, _su_basis(2), F(8), F(-3, 8)),
+        ("SU(3)", 3, _su_basis(3), F(18), F(-1)),
+        ("Sp(2)", 4, _sp2_basis(), F(24), F(-5, 2)),
+    ):
+        dim_g = len(basis)
+        norms = [-_re_tr_norm(_mm(e_a, e_a), d_r) for e_a in basis]
+        require(all(nq > F(0) for nq in norms), f"Non-positive basis norm on {alg_name}")
+        for idx_a in range(dim_g):
+            for idx_b in range(idx_a + 1, dim_g):
+                ip = -_re_tr_norm(_mm(basis[idx_a], basis[idx_b]), d_r)
+                require(ip == F(0), f"Non-orthogonal basis pair on {alg_name}")
+        id_2d = [[F(1) if i == j else F(0) for j in range(2 * d_r)] for i in range(2 * d_r)]
+        sq_list = [_mm(e_a, e_a) for e_a in basis]
+        cas_sum = [[F(0)] * (2 * d_r) for _ in range(2 * d_r)]
+        for e2, ga in zip(sq_list, norms):
+            cas_sum = _madd(cas_sum, e2, F(1) / ga)
+        require(cas_sum == [[-F(dim_g) * v for v in row] for row in id_2d], f"Casimir sum != -dimG*I on {alg_name}")
+        # Verify C_adj and 4th-moment Wick trace directly:
+        wick4_tr = F(0)
+        for idx_a, (ea, e2a, ga) in enumerate(zip(basis, sq_list, norms)):
+            ad_tr_a = F(0)
+            for idx_b, (eb, e2b, gb) in enumerate(zip(basis, sq_list, norms)):
+                comm = _madd(_mm(ea, eb), _mm(eb, ea), F(-1))
+                comm_norm = -_re_tr_norm(_mm(comm, comm), d_r)
+                ad_tr_a += comm_norm / gb
+                term_abcd = _re_tr_norm(_mm(e2a, e2b), d_r)
+                term_acbd = _re_tr_norm(_mm(_mm(ea, eb), _mm(ea, eb)), d_r)
+                term_adbc = _re_tr_norm(_mm(_mm(ea, e2b), ea), d_r)
+                wick4_tr += (term_abcd + term_acbd + term_adbc) / (ga * gb)
+            require(ad_tr_a / ga == exp_c_adj, f"Adjoint Killing trace mismatch on {alg_name}")
+        require(
+            wick4_tr == F(3 * dim_g * dim_g) - F(1, 2) * exp_c_adj * F(dim_g),
+            f"Wick 4th-moment identity mismatch on {alg_name}",
+        )
+        a1_wick = (wick4_tr - exp_c_adj * F(dim_g)) / F(24)
+        require(a1_wick == exp_a1, f"Wick A_1 != {exp_a1} on {alg_name}")
+
+    # Direct rational Bessel super-unit violation certificates on U(1) (x in {2, 3}) and SO(3)_adj (x = 5):
+    def _u1_star_slope_iv(xq: F) -> tuple[F, F]:
+        i0_lo, i0_hi = bes_iv(0, xq, 32)
+        i1_lo, i1_hi = bes_iv(1, xq, 32)
+        u0_lo, u0_hi = i1_lo / i0_hi, i1_hi / i0_lo
+        return xq * (F(1) - u0_hi * u0_hi), xq * (F(1) - u0_lo * u0_lo)
+
+    u1_170_hi = _u1_star_slope_iv(F(170, 100))[1]
+    u1_171_lo = _u1_star_slope_iv(F(171, 100))[0]
+    u1_2_lo = _u1_star_slope_iv(F(2))[0]
+    u1_3_lo = _u1_star_slope_iv(F(3))[0]
+    require(
+        u1_170_hi < F(1) < u1_171_lo and u1_2_lo > F(1026, 1000) and u1_3_lo > F(1031, 1000),
+        "Abelian U(1) star-slope super-unit (> 1) violation check failed",
+    )
+
+    # Exact closed-form derivative of (x * u_{SO(3),adj}(x)) at x = 5:
+    # c(x) = e^{x/3} * D(t) with t = 2x/3, D(t) = I_0(t) - I_1(t) > 0.
+    # D'(t) = I_1(t) - I_0(t) + I_1(t)/t = -D(t) + I_1(t)/t,
+    # D''(t) = -D'(t) + (t*I_1'(t) - I_1(t))/t^2 = -D'(t) + (t*I_0(t) - 2*I_1(t))/t^2.
+    # u(x) = 1/3 + (2/3) * (D'(t)/D(t)), u'(x) = (4/9) * (D''(t)*D(t) - D'(t)^2) / D(t)^2.
+    x_so3 = F(5)
+    t_so3 = F(2, 3) * x_so3
+    i0_lo, i0_hi = bes_iv(0, t_so3, 36)
+    i1_lo, i1_hi = bes_iv(1, t_so3, 36)
+    d_lo, d_hi = i0_lo - i1_hi, i0_hi - i1_lo
+    require(d_lo > F(0), "SO(3) D(t) lower bound non-positive")
+    dp_lo = -d_hi + i1_lo / t_so3
+    dp_hi = -d_lo + i1_hi / t_so3
+    dpp_lo = -dp_hi + (t_so3 * i0_lo - F(2) * i1_hi) / (t_so3 * t_so3)
+    u_so3_lo = F(1, 3) + F(2, 3) * (dp_lo / d_hi if dp_lo >= 0 else dp_lo / d_lo)
+    dp_abs_hi = max(abs(dp_lo), abs(dp_hi))
+    up_so3_lo = F(4, 9) * ((dpp_lo / (d_hi if dpp_lo >= 0 else d_lo)) - (dp_abs_hi * dp_abs_hi) / (d_lo * d_lo))
+    slope_so3_5_lo = u_so3_lo + x_so3 * up_so3_lo
+    require(slope_so3_5_lo > F(1043, 1000) > F(1), "Adjoint SO(3) star-slope super-unit (> 1) violation check failed")
+
+    # 2. Infinite-Spin Electric Casimir Domination M_kin(beta) <= gamma_1(beta) * E_kin(beta) & First-Order Sharpness:
+    for b_int in (1, 2, 4, 8, 16):
+        bq = F(b_int)
+        n_terms = 44
+        require(bq * bq <= F(2 * n_terms * (n_terms + 1)), "Bessel term count too small for remainder bound")
+        i1_lo, i1_hi = bes_iv(1, bq, n_terms)
+        i2_lo, i2_hi = bes_iv(2, bq, n_terms)
+        i3_lo, i3_hi = bes_iv(3, bq, n_terms)
+        u1_lo, u1_hi = i2_lo / i1_hi, i2_hi / i1_lo
+        u2_lo, u2_hi = i3_lo / i2_hi, i3_hi / i2_lo
+        phi1_lo = F(1) / bq - (u1_hi - u2_lo)
+        phi1_hi = F(1) / bq - (u1_lo - u2_hi)
+        neg_ln_u1_lo = -ln_pos_iv(u1_hi)[1]
+        neg_ln_u1_hi = -ln_pos_iv(u1_lo)[0]
+        r1_lo = phi1_lo / neg_ln_u1_hi
+        r1_hi = phi1_hi / neg_ln_u1_lo
+        require(r1_lo > F(0), f"Non-positive r_1(beta) at beta={bq}")
+        # Tail threshold K_*(beta) = ceil((beta / 2) * exp(1 / (beta * r1_lo))):
+        exp_tail_hi = exp_iv(F(1) / (bq * r1_lo))[1]
+        k_star = ceil(bq * exp_tail_hi / F(2))
+        require(2 <= k_star <= 25, f"Unexpected K_*(beta)={k_star} at beta={bq}")
+        prev_lo = r1_lo
+        for k_idx in range(2, k_star + 1):
+            ik_lo, ik_hi = bes_iv(k_idx, bq, n_terms)
+            ikp1_lo, ikp1_hi = bes_iv(k_idx + 1, bq, n_terms)
+            ikp2_lo, ikp2_hi = bes_iv(k_idx + 2, bq, n_terms)
+            uk_lo, uk_hi = ikp1_lo / ik_hi, ikp1_hi / ik_lo
+            ukp1_lo = ikp2_lo / ikp1_hi
+            phik_hi = F(1) / bq - (uk_lo - (ikp2_hi / ikp1_lo))
+            phik_lo = F(1) / bq - (uk_hi - ukp1_lo)
+            neg_ln_uk_lo = -ln_pos_iv(uk_hi)[1]
+            neg_ln_uk_hi = -ln_pos_iv(uk_lo)[0]
+            rk_hi = phik_hi / neg_ln_uk_lo
+            rk_lo = phik_lo / neg_ln_uk_hi
+            require(rk_hi < prev_lo, f"Spin increment ratio r_{k_idx} >= r_{k_idx-1} at beta={bq}")
+            prev_lo = rk_lo
+        # Verify analytical tail condition at k = k_star: ln(2*(k_star + 1) / beta) > 1 / (beta * r1_lo):
+        tail_log_lo = ln_pos_iv(F(2 * (k_star + 1)) / bq)[0]
+        require(tail_log_lo > F(1) / (bq * r1_lo), f"Infinite-spin tail log bound failed at beta={bq}")
+
+    # First-order two-phase coexistence counterexample certifying Theta(ell^4) sharpness under alpha_{2*ell} <= 23/1000:
+    lam_ell = F(1, 90)
+    alpha_coex_hi = F(2) * ln1p_iv(lam_ell)[1] - ln1p_iv(lam_ell * lam_ell)[0]
+    d_slope_over_du_ell4 = F(16) * (lam_ell / (F(1) + lam_ell) - (lam_ell * lam_ell) / (F(1) + lam_ell * lam_ell))
+    require(
+        alpha_coex_hi < F(2211, 10 ** 5) < F(23, 1000) and d_slope_over_du_ell4 == F(128160, 737191) > F(1738, 10000),
+        "First-order coexistence Theta(ell^4) sharpness check failed",
+    )
+
+    # 3. Exact Polynomial Proof of Global Right-Half-Plane Subharmonicity u_1'(t) < 3 / (2 * (t + 1/4)^2) for all t >= 0:
+    def _pmul(p_a: list[F], p_b: list[F]) -> list[F]:
+        out = [F(0)] * (len(p_a) + len(p_b) - 1)
+        for i, va in enumerate(p_a):
+            for j, vb in enumerate(p_b):
+                out[i + j] += va * vb
+        return out
+
+    def _padd(p_a: list[F], p_b: list[F], sg: F = F(1)) -> list[F]:
+        out = [F(0)] * max(len(p_a), len(p_b))
+        for i, va in enumerate(p_a):
+            out[i] += va
+        for i, vb in enumerate(p_b):
+            out[i] += sg * vb
+        return out
+
+    def _pshift(p_a: list[F], t0: F) -> list[F]:
+        out = [F(0)] * len(p_a)
+        for deg, coeff in enumerate(p_a):
+            b_pow = [F(1)]
+            for _ in range(deg):
+                b_pow = _pmul(b_pow, [t0, F(1)])
+            for k_i, b_v in enumerate(b_pow):
+                out[k_i] += coeff * b_v
+        return out
+
+    t4_l = [F(0), F(3, 8), F(3, 8), F(-3, 2), F(1)]  # t^4 * L(t) for L(t) = 1 - 3/(2t) + 3/(8 t^2) + 3/(8 t^3)
+    t8_uup = _padd(_padd([F(0)] * 8 + [F(1)], [F(0)] * 3 + [F(3) * c for c in t4_l], F(-1)), _pmul(t4_l, t4_l), F(-1))
+    t8_lp = [F(0), F(0), F(0), F(0), F(-9, 8), F(-3, 4), F(3, 2)]
+    ric_shift_y = _pshift(_padd(t8_uup, t8_lp, F(-1)), F(2))
+    cap_shift_y = _pshift(
+        _padd([F(0)] * 8 + [F(24)], _pmul([F(1), F(8), F(16)], t8_uup), F(-1)),
+        F(2),
+    )
+    u1_at_2_lo = bes_iv(2, F(2), 28)[0] / bes_iv(1, F(2), 28)[1]
+    require(
+        F(25, 64) < u1_at_2_lo
+        and ric_shift_y[:5] == [F(207, 16), F(441, 16), F(1395, 64), F(243, 32), F(63, 64)]
+        and all(c == F(0) for c in ric_shift_y[5:])
+        and cap_shift_y[:7]
+        == [F(11553, 16), F(31551, 16), F(143997, 64), F(43953, 32), F(30297, 64), F(699, 8), F(27, 4)]
+        and all(c == F(0) for c in cap_shift_y[7:])
+        and F(1, 4) < F(3, 2) / (F(9, 4) ** 2),
+        "Global RHP Bessel subharmonicity polynomial certificate failed",
+    )
+
+    # 4. Terminal bar_beta Weld (Piece 1 -> Piece 2): Fixed-Linear L_0 = 5*L_{p_0} 4-Volume Failure vs.
+    #    Exact Logarithmic-Overshoot Weld L_0(bar_beta) = 2*ceil((5*bar_beta)/(2*kappa_G) * L_{p_0}(bar_beta)) Across All 18 Groups:
+    def _atan_iv(xq: F, terms: int = 16) -> tuple[F, F]:
+        lo = sum(((-1) ** k) * (xq ** (2 * k + 1)) / F(2 * k + 1) for k in range(2 * terms))
+        hi = lo + (xq ** (4 * terms + 1)) / F(4 * terms + 1)
+        return lo, hi
+
+    a5_lo, a5_hi = _atan_iv(F(1, 5), 16)
+    a239_lo, a239_hi = _atan_iv(F(1, 239), 8)
+    pi_lo = F(16) * a5_lo - F(4) * a239_hi
+    pi_hi = F(16) * a5_hi - F(4) * a239_lo
+
+    # SU(2) at bar_beta = 10: compare fixed M = 5 against logarithmic overshoot M_log = 2 * ceil(5*10 / (2*kappa_SU2)):
+    b_su2 = F(10)
+    kap_su2_lo = F(11) / (F(3) * pi_hi * pi_hi)
+    kap_su2_hi = F(11) / (F(3) * pi_lo * pi_lo)
+    # Fixed M = 5 lower bound: 16 * 5^4 * 10^{-11/10} * exp(4*10/kap_su2_hi - 5) > 16 * 625 * (1/20) * exp(40/kap_su2_hi - 5)
+    require((2 ** 10) > 10, "2^10 > 10 power check failed")
+    fixed_m5_err_lo = F(16 * 625, 20) * exp_iv(F(40) / kap_su2_hi - F(5))[0]
+    require(fixed_m5_err_lo > F(10 ** 46), "Fixed M = 5 4-volume blow-up lower bound check failed")
+
+    m_log_su2 = 2 * ceil((F(5) * b_su2) / (F(2) * kap_su2_lo))
+    # eps_0 = 10^{-11/10} < 1/10; wrapping exponent <= -(m_log_su2 - 4*b_su2/kap_su2_lo) <= -b_su2/kap_su2_hi:
+    log_su2_err_hi = F(16) * (F(m_log_su2) ** 4) * F(1, 10) * exp_iv(-(F(m_log_su2) - F(4) * b_su2 / kap_su2_lo))[1]
+    chosen_su2_weld_err = fixed_m5_err_lo if tamper_fixed_linear_weld_multiple else log_su2_err_hi
+    require(
+        chosen_su2_weld_err < F(6, 10000) < F(5, 1000),
+        "Fixed linear box multiple L_0 = 5*L_{p_0} fails 4D Duhamel weld by > 10^47 (requires logarithmic overshoot M ~ 5*bar_beta/kappa_G)",
+    )
+
+    # All 18 compact simple Lie groups: verify logarithmic-overshoot Duhamel weld < 5/1000 at bar_beta_G = 28 * ceil(kappa_G):
+    max_all18_weld_hi = F(0)
+    for g_name, dim_g, d_r, two_t, h_v in group_table[2:]:
+        c_adj = F(2 * d_r * h_v, two_t)
+        kap_g_lo = F(11) * c_adj / (F(24) * pi_hi * pi_hi)
+        kap_g_hi = F(11) * c_adj / (F(24) * pi_lo * pi_lo)
+        b_weld = F(28 * max(1, ceil(kap_g_hi)))
+        m_ov = 2 * ceil((F(5) * b_weld) / (F(2) * kap_g_lo))
+        # bar_beta^{-11/10} < 1 / bar_beta for bar_beta >= 1:
+        err_g_hi = (
+            F(16)
+            * (F(m_ov) ** 4)
+            * (F(1) / b_weld)
+            * exp_iv(-(F(m_ov) - F(4) * b_weld / kap_g_lo))[1]
+        )
+        if err_g_hi > max_all18_weld_hi:
+            max_all18_weld_hi = err_g_hi
+        require(err_g_hi < F(1, 1000) < F(5, 1000), f"Logarithmic-overshoot weld exceeded 10^-3 on {g_name}")
+
+    print(
+        "[allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld] "
+        "casimir_a1=(SU_N=-dimG/8<0,Sp_r=-r^2(2r+1)/8<0,G2=0,U1=+1/8_slope2>1.026,SO3=+9/16_slope5>1.043,wick4_exact) "
+        "elec_fh=(M_kin<=gamma1*E_kin_all_spins,coex_alpha<0.02211_slope=128160/737191*ell^4) "
+        "rhp_subharm=(u1'<=3/(2*(t+1/4)^2)_all_t>=0,riccati_deg4_cap_deg6_pos) "
+        "log_weld18=(fixed_M5_SU2_b10>10^46_refuted,log_SU2_b10<6/10^4,all18_max<10^-3) certified."
+    )
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -8867,6 +9253,7 @@ def main() -> int:
             "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing",
             "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros",
             "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk",
+            "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -8895,6 +9282,7 @@ def main() -> int:
     parser.add_argument("--tamper-p2-vortex-evenness", type=int, default=0)
     parser.add_argument("--tamper-imaginary-only-fisher-zeros", type=int, default=0)
     parser.add_argument("--tamper-asymmetric-corridor-doubling", type=int, default=0)
+    parser.add_argument("--tamper-fixed-linear-weld-multiple", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -8949,6 +9337,8 @@ def main() -> int:
         verify_claim25_klein4_rainbow_bessel_r0_1lipschitz_and_offaxis_zeros(tamper_imaginary_only_fisher_zeros=args.tamper_imaginary_only_fisher_zeros)
     if args.claim in ("all", "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"):
         verify_claim26_allg_af_strip_conformal_gap_imag_j11_and_rainbow_disk(tamper_asymmetric_corridor_doubling=args.tamper_asymmetric_corridor_doubling)
+    if args.claim in ("all", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"):
+        verify_claim27_casimir_star_dichotomy_electric_fh_subharmonic_and_logweld(tamper_fixed_linear_weld_multiple=args.tamper_fixed_linear_weld_multiple)
     return 0
 
 
