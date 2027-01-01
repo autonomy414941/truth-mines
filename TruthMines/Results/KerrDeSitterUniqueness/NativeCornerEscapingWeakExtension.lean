@@ -121,11 +121,15 @@ theorem nativeCornerEscaping_weak_periodic_extension
   have hr0(n:ℕ)(z:E₂):s n (angularReflect 0 z)=s n z:=by
     unfold s cornerCenteredSigma
     rw [show angularReflect 0 z=microscopicEuclidean (z 0,2*0-z 1) from rfl]
-    rw [(nativeCornerNormalizedSigmaFamily_even S T left north r0 δ B d t (ψ n) z).1]
+    have E:sigma (ψ n) (microscopicEuclidean (z 0,2*0-z 1))=sigma (ψ n) z:=
+      (nativeCornerNormalizedSigmaFamily_even S T left north r0 δ B d t (ψ n) z).1
+    rw [E]
   have hr1(n:ℕ)(z:E₂):s n (angularReflect (Real.pi/2) z)=s n z:=by
     unfold s cornerCenteredSigma
     rw [show angularReflect (Real.pi/2) z=microscopicEuclidean (z 0,2*(Real.pi/2)-z 1) from rfl]
-    rw [(nativeCornerNormalizedSigmaFamily_even S T left north r0 δ B d t (ψ n) z).2]
+    have E:sigma (ψ n) (microscopicEuclidean (z 0,2*(Real.pi/2)-z 1))=sigma (ψ n) z:=
+      (nativeCornerNormalizedSigmaFamily_even S T left north r0 δ B d t (ψ n) z).2
+    rw [E]
   have h0:nativeCornerStrip (0-Real.pi/6) (0+Real.pi/6)⊆U:=by
     intro z hz
     have h:0-Real.pi/6<z 1∧z 1<0+Real.pi/6:=hz
