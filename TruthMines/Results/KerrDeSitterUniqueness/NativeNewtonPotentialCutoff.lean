@@ -148,7 +148,7 @@ theorem cutGamma_defect_bounds (hn:3≤n):
     _≤‖fderiv ℝ (gamma n) x‖+abs (gamma n x)*(C/‖x‖):=by
       simp only [norm_smul,Real.norm_eq_abs]
       gcongr
-      · exact hval
+      · exact mul_le_of_le_one_left (norm_nonneg _) hval
       · exact hD ε hε x hx
     _=_:=by
       rw [gamma_fderiv_norm hn hx,gamma_abs]
