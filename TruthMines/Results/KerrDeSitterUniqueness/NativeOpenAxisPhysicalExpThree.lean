@@ -120,7 +120,7 @@ private theorem axisAffine_disk_contains (north:Bool){c r:ℝ}{z:E₂}
   · change nativeOpenAxisAffine north c w 1=z 1
     unfold nativeOpenAxisAffine
     rw [H.2]
-    cases north <;> simp [w,axisInwardDistance,microscopicEuclidean,stdBasis]
+    cases north <;> simp [w,axisInwardDistance,microscopicEuclidean]
 
 /-- Each central physical horizontal interval of width at most one
 has bounded raw cubic conformal mass in either fixed ordinary collar.
@@ -211,7 +211,6 @@ theorem nativeOpenAxis_physical_unit_interval_expThree_bound {Λ J A r0 δ B Mma
         exact ⟨hlow,by linarith [hy.2]⟩
     have H:=HU S T hS hJ' hAl hAr (physicalTargetPoint S z) ⟨hxp,hyp⟩
     apply Real.exp_le_exp.mpr
-    change 3*S.a (physicalTargetPoint S z)≤3*U
     linarith [(le_abs_self _).trans H]
   have hEi:IntegrableOn F E volume:=hFI.mono_set inter_subset_left
   have hconst:IntegrableOn (fun _:E₂=>Real.exp (3*U)) P volume:=
