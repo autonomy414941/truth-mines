@@ -67,8 +67,8 @@ private theorem polar_gamma_test {n:ℕ}(hn:3≤n){f:E n→ℝ}(hf:Continuous f)
     rw [←hInd]
     exact (integrable_indicator_iff measurableSet_ball).mpr hI
   refine ⟨hFull,?_⟩
-  rw [integral_polar (by omega:0<n) hFull,div_eq_mul_inv,←integral_mul_const,
-    intervalIntegral.integral_of_le hR.le,←setIntegral_congr_set Ioo_ae_eq_Ioc,
+  rw [integral_polar (by omega:0<n) hFull,div_eq_mul_inv,
+    intervalIntegral.integral_of_le hR.le,←setIntegral_congr_set Ioo_ae_eq_Ioc,←integral_mul_const,
     ←integral_indicator measurableSet_Ioi,←integral_indicator measurableSet_Ioo]
   apply integral_congr_ae
   filter_upwards with r
@@ -125,7 +125,7 @@ theorem gamma_distribution_identity {n:ℕ}(hn:3≤n)(φ:E n→ℝ)
   have hM(r:ℝ):HasDerivAt M (G r) r:=hasDerivAt_sphereIntegral (hφ.of_le (by simp)) r
   have hPM(r:ℝ)(hr:0<r):P r=r^(n-1)*G r:=by
     have eq: G r=P r/r^(n-1):=(hM r).unique (euclidean_sphereIntegral_derivative (by omega) hφ hr)
-    exact ((div_eq_iff (pow_ne_zero _ hr.ne')).mp eq).symm.trans (mul_comm _ _)
+    exact ((div_eq_iff (pow_ne_zero _ hr.ne')).mp eq.symm).trans (mul_comm _ _)
   have hHc:Continuous H:= (continuous_id.mul hGc).add (continuous_const.mul (continuous_sphereIntegral hφ.continuous))
   have hH(r:ℝ)(hr:0<r):HasDerivAt H (r*sphereIntegral (Δ φ) r) r:=by
     have he:H=ᶠ[𝓝 r](fun s=>s^((2:ℝ)-n)*P s+((n:ℝ)-2)*M s):=by
@@ -141,19 +141,23 @@ theorem gamma_distribution_identity {n:ℕ}(hn:3≤n)(φ:E n→ℝ)
       rw [pow_radius_cancel (by omega) hr,show ((2:ℝ)-n-1)+(n:ℝ)-1=0 by ring,Real.rpow_zero]
     have h2:r^((2:ℝ)-n)*r^(n-1)=r:=by
       rw [pow_radius_cancel (by omega) hr,show ((2:ℝ)-n)+(n:ℝ)-1=1 by ring,Real.rpow_one]
-    convert hd.congr_of_eventuallyEq he using 1
-    rw [hPM r hr]
-    calc
-      _=((2:ℝ)-n)*(r^((2:ℝ)-n-1)*r^(n-1))*G r+
-          (r^((2:ℝ)-n)*r^(n-1))*sphereIntegral (Δ φ) r+((n:ℝ)-2)*G r:=by ring
-      _=_:=by rw [h1,h2];ring
+    have hder:((2:ℝ)-n)*r^((2:ℝ)-n-1)*P r+
+        r^((2:ℝ)-n)*(r^(n-1)*sphereIntegral (Δ φ) r)+((n:ℝ)-2)*G r=
+        r*sphereIntegral (Δ φ) r:=by
+      rw [hPM r hr]
+      calc
+        _=((2:ℝ)-n)*(r^((2:ℝ)-n-1)*r^(n-1))*G r+
+            (r^((2:ℝ)-n)*r^(n-1))*sphereIntegral (Δ φ) r+((n:ℝ)-2)*G r:=by ring
+        _=_:=by rw [h1,h2];ring
+    rw [hder] at hd
+    exact hd.congr_of_eventuallyEq he
   have hG0:G R=0:=by
     unfold G
     have J:(fun w:UnitSphere n=>fderiv ℝ φ (R•(w:E n)) w)=fun _=>0:=by
       funext w
       have hw:‖(w:E n)‖=1:=by simpa only [mem_sphere,dist_zero_right] using w.property
       have he:R≤‖R•(w:E n)‖:=by rw [norm_smul,hw,mul_one,Real.norm_eq_abs,abs_of_pos hR]
-      rw [fderiv_of_notMem_tsupport (hv _ he),ContinuousLinearMap.zero_apply]
+      rw [fderiv_of_notMem_tsupport ℝ (hv _ he),ContinuousLinearMap.zero_apply]
     simp [J]
   have hMR:M R=0:=by
     unfold M sphereIntegral
@@ -173,8 +177,9 @@ theorem gamma_distribution_identity {n:ℕ}(hn:3≤n)(φ:E n→ℝ)
   obtain ⟨hI,hInt⟩:=polar_gamma_test hn hLc hR hLap0
   refine ⟨hI,?_⟩
   rw [hInt,hFTC]
-  have hn':(2:ℝ)-(n:ℝ)≠0:=by have h:(3:ℝ)≤n:=by exact_mod_cast hn
-                              linarith
+  have hn':(2:ℝ)-(n:ℝ)≠0:=by
+    have h:(3:ℝ)≤n:=by exact_mod_cast hn
+    linarith
   have hs:euclideanSurfaceMass n≠0:=(euclideanSurfaceMass_pos (by omega:0<n)).ne'
   apply (div_eq_iff (mul_ne_zero hn' hs)).2
   ring
@@ -197,7 +202,9 @@ theorem gamma_distribution_identity_at {n:ℕ}(hn:3≤n)(c:E n)(φ:E n→ℝ)
   have hmp:= (volume:Measure (E n)).measurePreserving_sub_left c
   have hb:MeasurableEmbedding (Homeomorph.subLeft c):=(Homeomorph.subLeft c).measurableEmbedding
   refine ⟨(hmp.integrable_comp_emb hb).mp (he.symm ▸ hI),?_⟩
-  rw [← hmp.integral_comp hb,he,hEq]
+  rw [← hmp.integral_comp hb]
+  change (∫y,((fun x=>gamma n (x-c)*Δ φ x)∘(Homeomorph.subLeft c)) y)=φ c
+  rw [he,hEq]
   simp [ψ]
 
 end TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
