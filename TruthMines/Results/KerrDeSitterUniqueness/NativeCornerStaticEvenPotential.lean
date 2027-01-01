@@ -60,8 +60,8 @@ private theorem exp_interval_lipschitz {M:ℝ} {a b:ℝ}
 including the axis. The conformal field is only assumed C¹,
 not even. -/
 theorem staticCornerEvenPotential_lipschitz {Λ Dstar R a M W:ℝ}
-    (hΛ:0<Λ)(hD:0<Dstar)(hR:0<R)(ha:0<a)(haR:2*a≤R/4)
-    (hM:0≤M)(hW:0≤W)(Sconf:E₂→ℝ)
+    (hΛ:0<Λ)(hD:0<Dstar)(_hR:0<R)(ha:0<a)(haR:2*a≤R/4)
+    (_hM:0≤M)(hW:0≤W)(Sconf:E₂→ℝ)
     (hS:ContDiffOn ℝ 1 Sconf (nativeCornerStrip (-R/2) (R/2)))
     (hB:∀z:E₂,|z 1|≤R/4→|Sconf z|≤M∧‖fderiv ℝ Sconf z‖≤W):
     ∀t:ℝ,let A:=closedBall (microscopicEuclidean (t,0)) a
@@ -221,18 +221,22 @@ theorem staticCornerEvenPotential_radial_bounds {Λ Dstar R a M W:ℝ}
 private theorem staticCorner_inward_chart_eq (t:ℝ)(upper:Bool)(q:OrbitPlane):
     polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (t+q.2,q.1))=
       staticEdgeOrbitChart t upper q:=by
+  rw [staticEdgeOrbitChart_coords]
   ext i
   fin_cases i
-  · rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).1]
-    simp [staticEdgeOrbitChart_coords,microscopicEuclidean]
-  · rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).2]
-    cases upper <;> simp [staticEdgeOrbitChart_coords,cornerNormalOffset,microscopicEuclidean,sub_eq_add_neg]
+  · change (polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (t+q.2,q.1))) 0=t+q.2
+    rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).1]
+    simp [microscopicEuclidean]
+  · change (polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (t+q.2,q.1))) 1=
+      (if upper then Real.pi/2-q.1 else q.1)
+    rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).2]
+    cases upper <;> simp [cornerNormalOffset,microscopicEuclidean,sub_eq_add_neg]
 
 /-- The true original potential equals the new even potential
 off the radial axis, and hence the old lifted source equals the
 new bounded-coefficient source almost everywhere. -/
 theorem staticCornerEvenPotential_radial_source_ae {Λ Dstar R a:ℝ}
-    (ha:0<a)(haR:a≤R/2)(v σ Sconf:E₂→ℝ)(t:ℝ)(upper:Bool)
+    (_ha:0<a)(haR:a≤R/2)(v σ Sconf:E₂→ℝ)(t:ℝ)(upper:Bool)
     (he:∀z∈nativeCornerStrip 0 (R/2),Sconf z=σ (polarAffine 0 (cornerNormalOffset upper) upper z)):
     let gp:=staticEdgeCoefficient v t upper
     let Qe:=cornerStaticPotential Λ Dstar σ∘staticEdgeOrbitChart t upper
