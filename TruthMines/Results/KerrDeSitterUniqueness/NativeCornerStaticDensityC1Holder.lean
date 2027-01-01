@@ -123,6 +123,7 @@ theorem staticDensity_lift4_C1_holder_at_radius {r:ℝ}(hr:0<r)
   refine ⟨hwc.contDiffOn.congr he,K,?_⟩
   have Hexp:Real.toNNReal (1-(4:ℝ)/20)=(4/5:ℝ≥0):=by
     ext;norm_num
+  change HolderOnWith K (Real.toNNReal (1-(4:ℝ)/20)) (fderiv ℝ w) (closedBall (0:E₄) R) at hKH
   rw [Hexp] at hKH
   have hs:closedBall (0:E₄) (r/16)⊆ball (0:E₄) R:=closedBall_subset_ball (by dsimp [R];linarith)
   have hD(z:E₄)(hz:z∈closedBall (0:E₄) (r/16)):fderiv ℝ u z=fderiv ℝ w z:=
