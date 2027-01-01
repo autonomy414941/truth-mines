@@ -71,8 +71,8 @@ theorem moment_holder_comparison {ι:Type*} (x:ι→ℝ) (hx:∀i,0≤x i)
   let a:ℝ:=((v-n:ℕ):ℝ)/((v-m:ℕ):ℝ)
   let b:ℝ:=((n-m:ℕ):ℝ)/((v-m:ℕ):ℝ)
   have hd:0<((v-m:ℕ):ℝ):=by exact_mod_cast (show 0<v-m by omega)
-  have ha:0<a:=by dsimp [a];positivity
-  have hb:0<b:=by dsimp [b];positivity
+  have ha:0<a:=by dsimp [a];exact div_pos (by exact_mod_cast (show 0<v-n by omega)) hd
+  have hb:0<b:=by dsimp [b];exact div_pos (by exact_mod_cast (show 0<n-m by omega)) hd
   have hab:a+b=1:=by
     dsimp [a,b]
     rw [←add_div,←Nat.cast_add,show v-n+(n-m)=v-m by omega,div_self hd.ne']
@@ -95,12 +95,13 @@ theorem moment_holder_comparison {ι:Type*} (x:ι→ℝ) (hx:∀i,0≤x i)
       field_simp
       ring
     rw [he,Real.rpow_natCast]
-  have hf_sum:HasSum (fun i=>f i^(a⁻¹)) E:=hE.congr_fun fun i=>(hf i).symm
-  have hg_sum:HasSum (fun i=>g i^(b⁻¹)) V:=hV.congr_fun fun i=>(hg i).symm
-  have h := Real.inner_le_Lp_mul_Lq_tsum_of_nonneg hpq
+  have hf_sum:HasSum (fun i=>f i^(a⁻¹)) E:=hE.congr_fun hf
+  have hg_sum:HasSum (fun i=>g i^(b⁻¹)) V:=hV.congr_fun hg
+  have h : (∑'i,f i*g i)≤(∑'i,f i^(a⁻¹))^(1/a⁻¹)*(∑'i,g i^(b⁻¹))^(1/b⁻¹) := Real.inner_le_Lp_mul_Lq_tsum_of_nonneg hpq
     (fun i=>Real.rpow_nonneg (hx i) _) (fun i=>Real.rpow_nonneg (hx i) _)
     hf_sum.summable hg_sum.summable
-  simp_rw [hfg,hY.tsum_eq,hf_sum.tsum_eq,hg_sum.tsum_eq,one_div,inv_inv] at h
+  simp_rw [hfg] at h
+  rw [hY.tsum_eq,hf_sum.tsum_eq,hg_sum.tsum_eq,one_div,inv_inv,one_div,inv_inv] at h
   have hE0:0≤E:=hE.nonneg fun i=>pow_nonneg (hx i) _
   have hV0:0≤V:=hV.nonneg fun i=>pow_nonneg (hx i) _
   have hY0:0≤Y:=hY.nonneg fun i=>pow_nonneg (hx i) _
@@ -121,31 +122,45 @@ theorem scaled_trace_power_comparison (T:ThermalTransfer H) {d s t:ℕ}
   · simpa only [pow_mul] using T.powers (d*s) (Nat.mul_pos hd hs)
   · simpa only [pow_mul] using T.powers (d*t) (Nat.mul_pos hd (hs.trans_le hst))
 
+private def excitedBase (T:ThermalTransfer H) (i:T.Index) (d:ℕ) (j:T.Index) : ℝ := by
+  classical
+  exact if j=i then 0 else (T.value j/T.value i)^d
+
+private theorem excitedBase_nonneg (T:ThermalTransfer H) (i:T.Index) (d:ℕ)
+    (hi:0<T.value i) (j:T.Index) : 0≤excitedBase T i d j := by
+  classical
+  unfold excitedBase
+  split
+  · exact le_rfl
+  · exact pow_nonneg (div_nonneg (T.nonneg j) hi.le) d
+
 private theorem scaled_excited_moment (T:ThermalTransfer H) {i:T.Index}
     (hi:0<T.value i) {d t:ℕ}(hd:0<d)(ht:0<t):
-    HasSum (fun j=> (if j=i then 0 else (T.value j/T.value i)^d)^t)
+    HasSum (fun j=> (excitedBase T i d j)^t)
       (T.excess (d*t) i):=by
+  classical
   have h:=hasSum_ite_sub_hasSum ((T.powers (d*t) (Nat.mul_pos hd ht)).div_const (T.value i^(d*t))) i
   refine (by
     simpa only [ThermalTransfer.excess,div_pow,div_self (pow_pos hi (d*t)).ne'] using h : 
     HasSum (fun j=>if j=i then 0 else (T.value j/T.value i)^(d*t)) (T.excess (d*t) i)).congr_fun ?_
   intro j
-  split <;> simp [*,ht.ne',pow_mul]
+  unfold excitedBase
+  by_cases hj:j=i <;> simp [hj,ht.ne',pow_mul]
 
 /-- Rule R1 for the actual relative excited moments. -/
 theorem scaled_tail_power_comparison (T:ThermalTransfer H) {i:T.Index}
     (hi:0<T.value i) {d s t:ℕ}(hd:0<d)(hs:0<s)(hst:s≤t):
     (T.excess (d*t) i)^s≤(T.excess (d*s) i)^t :=
-  moment_power_comparison (fun j=>if j=i then 0 else (T.value j/T.value i)^d)
-    (fun j=>by split; exact le_rfl; exact pow_nonneg (div_nonneg (T.nonneg j) hi.le) d) hs hst
+  moment_power_comparison (excitedBase T i d)
+    (excitedBase_nonneg T i d hi) hs hst
     (scaled_excited_moment T hi hd hs) (scaled_excited_moment T hi hd (hs.trans_le hst))
 
 /-- The actual log-convexity input to the sharper spatial update R2'. -/
 theorem scaled_tail_holder (T:ThermalTransfer H) {i:T.Index}
     (hi:0<T.value i) {d m n v:ℕ}(hd:0<d)(hm:0<m)(hmn:m<n)(hnv:n<v):
     (T.excess (d*n) i)^(v-m)≤(T.excess (d*m) i)^(v-n)*(T.excess (d*v) i)^(n-m) :=
-  moment_holder_comparison (fun j=>if j=i then 0 else (T.value j/T.value i)^d)
-    (fun j=>by split; exact le_rfl; exact pow_nonneg (div_nonneg (T.nonneg j) hi.le) d) hm hmn hnv
+  moment_holder_comparison (excitedBase T i d)
+    (excitedBase_nonneg T i d hi) hm hmn hnv
     (scaled_excited_moment T hi hd hm) (scaled_excited_moment T hi hd (hm.trans hmn))
     (scaled_excited_moment T hi hd (hm.trans (hmn.trans hnv)))
 
