@@ -84,8 +84,11 @@ theorem compactnessWindow_slice_coercive (hJ : T.J≠0) (x : ℝ)
         change max (w (x,y)) 0≤(1/2)*pot (x,y)+compactnessPositiveConstant S.Λ
         dsimp [pot]
         linarith)
-    rw [compactnessWeightedSlice_add (continuous_const.mul pc) continuous_const,
-      compactnessWeightedSlice_scale,compactnessWeightedSlice_const] at H
+    change compactnessWeightedSlice pn x≤compactnessWeightedSlice
+      (fun z:OrbitPlane=>(1/2:ℝ)*pot z+compactnessPositiveConstant S.Λ) x at H
+    have H1 := compactnessWeightedSlice_add (f:=fun z:OrbitPlane=>(1/2:ℝ)*pot z)
+      (g:=fun _=>compactnessPositiveConstant S.Λ) (continuous_const.mul pc) continuous_const x
+    rw [H1,compactnessWeightedSlice_scale,compactnessWeightedSlice_const] at H
     exact H
   have hPQ : P+Q≤e := by
     have H := compactnessWeightedSlice_mono (bc.add pc) ec x (fun y _=>by
@@ -95,7 +98,8 @@ theorem compactnessWindow_slice_coercive (hJ : T.J≠0) (x : ℝ)
       have h : 0≤S.μ⁻¹^2*(orbD 0 (regularLogV S) (x,y))^2+
           (compactnessTwistX S T (x,y))^2 := by positivity
       linarith)
-    rw [compactnessWeightedSlice_add bc pc] at H
+    change compactnessWeightedSlice (fun z:OrbitPlane=>pol z+pot z) x≤compactnessWeightedSlice ep x at H
+    rw [compactnessWeightedSlice_add bc pc x] at H
     exact H
   have hPN : p+n≤(15/16)*e+K := by
     dsimp [K]
@@ -104,7 +108,8 @@ theorem compactnessWindow_slice_coercive (hJ : T.J≠0) (x : ℝ)
     have H := compactnessWeightedSlice_mono (pnc.add nnc) abc x (fun y _=>by
       change max (w (x,y)) 0+max (-v (x,y)) 0≤|w (x,y)|+|v (x,y)|
       exact add_le_add (max_le (le_abs_self _) (abs_nonneg _)) (max_le (neg_le_abs _) (abs_nonneg _)))
-    rw [compactnessWeightedSlice_add pnc nnc] at H
+    change compactnessWeightedSlice (fun z:OrbitPlane=>pn z+nn z) x≤compactnessWeightedSlice ab x at H
+    rw [compactnessWeightedSlice_add pnc nnc x] at H
     exact H
   have hE : E=e+A := by
     unfold E compactnessWindowEnergy
@@ -126,8 +131,10 @@ theorem compactnessWindow_slice_coercive (hJ : T.J≠0) (x : ℝ)
           max_eq_right (le_of_not_ge hw),max_eq_left (neg_nonneg.mpr (le_of_not_ge hv))]
         ring
     have H := congrArg (fun f=>compactnessWeightedSlice f x) eq
-    rw [compactnessWeightedSlice_add (wc.sub vc) abc,compactnessWeightedSlice_scale,
-      compactnessWeightedSlice_add pnc nnc] at H
+    have H1 := compactnessWeightedSlice_add (f:=fun z:OrbitPlane=>w z-v z)
+      (g:=ab) (wc.sub vc) abc x
+    have H2 := compactnessWeightedSlice_scale 2 (fun z:OrbitPlane=>pn z+nn z) x
+    rw [H1,H2,compactnessWeightedSlice_add pnc nnc x] at H
     exact H
   have hFlux := compactnessWindow_slice_flux S T x hx
   change S.μ⁻¹^2*compactnessWeightedSlice (orbD 0 (orbD 0 (compactnessWindowProfile S))) x=
