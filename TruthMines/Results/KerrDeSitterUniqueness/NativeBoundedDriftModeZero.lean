@@ -27,8 +27,8 @@ open TruthMines.Core.Analysis.EllipticPDE
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-private theorem mode_cosh_barrier_sign {a λ:ℝ}(hλ:3<λ)(ha:|a|≤2)(t:ℝ):
-    0<λ*Real.cosh t-Real.cosh t-a*Real.sinh t:=by
+private theorem mode_cosh_barrier_sign {a lam:ℝ}(hlam:3<lam)(ha:|a|≤2)(t:ℝ):
+    0<lam*Real.cosh t-Real.cosh t-a*Real.sinh t:=by
   have hs:|Real.sinh t|≤Real.cosh t:=abs_le.mpr
     ⟨by linarith [Real.cosh_add_sinh t,Real.exp_pos t],
       by linarith [Real.cosh_sub_sinh t,Real.exp_pos (-t)]⟩
@@ -38,12 +38,12 @@ private theorem mode_cosh_barrier_sign {a λ:ℝ}(hλ:3<λ)(ha:|a|≤2)(t:ℝ):
       _=|a|*|Real.sinh t|:=abs_mul _ _
       _≤2*|Real.sinh t|:=mul_le_mul_of_nonneg_right ha (abs_nonneg _)
       _≤2*Real.cosh t:=mul_le_mul_of_nonneg_left hs (by norm_num)
-  have hg:0<(λ-3)*Real.cosh t:=mul_pos (by linarith) (Real.cosh_pos _)
+  have hg:0<(lam-3)*Real.cosh t:=mul_pos (by linarith) (Real.cosh_pos _)
   nlinarith only [hg,H]
 
-private theorem bounded_drift_mode_nonpos {a h:ℝ→ℝ}{λ M:ℝ}
-    (hλ:3<λ)(hh:ContDiff ℝ 2 h)(hbound:∀t,|h t|≤M)(ha:∀t,|a t|≤2)
-    (hEq:∀t,deriv (deriv h) t+a t*deriv h t-λ*h t=0):
+private theorem bounded_drift_mode_nonpos {a h:ℝ→ℝ}{lam M:ℝ}
+    (hlam:3<lam)(hh:ContDiff ℝ 2 h)(hbound:∀t,|h t|≤M)(ha:∀t,|a t|≤2)
+    (hEq:∀t,deriv (deriv h) t+a t*deriv h t-lam*h t=0):
     ∀x,h x≤0:=by
   intro x
   by_contra hpos
@@ -95,34 +95,34 @@ private theorem bounded_drift_mode_nonpos {a h:ℝ→ℝ}{λ M:ℝ}
   have dU2:deriv (deriv u) z=deriv (deriv h) z-δ*Real.cosh z:=by
     rw [dU]
     exact (((hds z).hasDerivAt).sub ((Real.hasDerivAt_sinh z).const_mul δ)).deriv
-  have hLu:deriv (deriv u) z+a z*deriv u z-λ*u z=
-      δ*(λ*Real.cosh z-Real.cosh z-a z*Real.sinh z):=by
+  have hLu:deriv (deriv u) z+a z*deriv u z-lam*u z=
+      δ*(lam*Real.cosh z-Real.cosh z-a z*Real.sinh z):=by
     rw [dU2,dU]
     change deriv (deriv h) z-δ*Real.cosh z+a z*(deriv h z-δ*Real.sinh z)-
-      λ*(h z-δ*Real.cosh z)=_
+      lam*(h z-δ*Real.cosh z)=_
     linear_combination hEq z
-  have hlpos:0<deriv (deriv u) z+a z*deriv u z-λ*u z:=by
+  have hlpos:0<deriv (deriv u) z+a z*deriv u z-lam*u z:=by
     rw [hLu]
-    exact mul_pos hδ (mode_cosh_barrier_sign hλ (ha z) z)
+    exact mul_pos hδ (mode_cosh_barrier_sign hlam (ha z) z)
   rw [hd0,mul_zero,add_zero] at hlpos
-  nlinarith only [hdd,hlpos,mul_pos (show 0<λ by linarith) huz]
+  nlinarith only [hdd,hlpos,mul_pos (show 0<lam by linarith) huz]
 
 /-- A bounded, genuine C² homogeneous mode with bounded drift and
 strictly positive spectral gap is identically zero. -/
-theorem bounded_drift_positive_mode_zero {a h:ℝ→ℝ}{λ M:ℝ}
-    (hλ:3<λ)(hh:ContDiff ℝ 2 h)(hbound:∀t,|h t|≤M)(ha:∀t,|a t|≤2)
-    (hEq:∀t,deriv (deriv h) t+a t*deriv h t-λ*h t=0):
+theorem bounded_drift_positive_mode_zero {a h:ℝ→ℝ}{lam M:ℝ}
+    (hlam:3<lam)(hh:ContDiff ℝ 2 h)(hbound:∀t,|h t|≤M)(ha:∀t,|a t|≤2)
+    (hEq:∀t,deriv (deriv h) t+a t*deriv h t-lam*h t=0):
     h=fun _=>0:=by
-  have H:=bounded_drift_mode_nonpos hλ hh hbound ha hEq
+  have H:=bounded_drift_mode_nonpos hlam hh hbound ha hEq
   have hneg:ContDiff ℝ 2 (-h):=hh.neg
   have hn:∀t,|(-h) t|≤M:=fun t=>by simpa using hbound t
   have E:deriv (-h)=-(deriv h):=funext fun _=>deriv.neg
-  have hEq':∀t,deriv (deriv (-h)) t+a t*deriv (-h) t-λ*(-h) t=0:=by
+  have hEq':∀t,deriv (deriv (-h)) t+a t*deriv (-h) t-lam*(-h) t=0:=by
     intro t
     rw [E,deriv.neg]
     simp only [Pi.neg_apply]
     linear_combination -(hEq t)
-  have H':=bounded_drift_mode_nonpos hλ hneg hn ha hEq'
+  have H':=bounded_drift_mode_nonpos hlam hneg hn ha hEq'
   exact funext fun t=>le_antisymm (H t) (neg_nonpos.mp (H' t))
 
 /-- The exact positive Legendre-mode spectral parameters in the
@@ -132,7 +132,7 @@ theorem bounded_legendre_mode_zero (j:ℕ)(hj:0<j){a h:ℝ→ℝ}{M:ℝ}
     (hEq:∀t,deriv (deriv h) t+a t*deriv h t-4*(j:ℝ)*((j:ℝ)+1)*h t=0):
     h=fun _=>0:=by
   have hj':(1:ℝ)≤j:=by exact_mod_cast hj
-  apply bounded_drift_positive_mode_zero (λ:=4*(j:ℝ)*((j:ℝ)+1)) (M:=M) _ hh hbound ha hEq
+  apply bounded_drift_positive_mode_zero (lam:=4*(j:ℝ)*((j:ℝ)+1)) (M:=M) _ hh hbound ha hEq
   nlinarith [sq_nonneg ((j:ℝ)-1)]
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
