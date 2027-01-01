@@ -115,7 +115,7 @@ theorem nativeCorner_interior_twist_energy_uniform_decay {Λ r0 δ B d Mmax:ℝ}
       le_min hz.2.1.le (by linarith [hz.2.2])⟩
   have hgeom(z:E₂)(hz:z∈U):logCornerMap S.μ left north r0 (euclideanPlane (A z))∈Exterior:=
     logCornerMap_interior S.μ_pos hr (by linarith [mul_pos S.μ_pos Real.pi_pos])
-      (by linarith [Real.pi_pos]) left north (by linarith [(htime z hz).1]) (hangle z hz).1
+      (by linarith [Real.pi_pos]) left north (by change 0≤A z 0;linarith [(htime z hz).1,ht₀]) (hangle z hz).1
   have hs(z:E₂)(hz:z∈U):ContDiffAt ℝ ∞ b₀ (A z) ∧
       ContDiffAt ℝ ∞ f₀ (A z) ∧ ContDiffAt ℝ ∞ V₀ (A z):=
     logCornerTwist_fields_smoothAt S T left north r0 (hgeom z hz)
@@ -175,7 +175,7 @@ theorem nativeCorner_interior_twist_energy_uniform_decay {Λ r0 δ B d Mmax:ℝ}
       (((hφ.1.continuous.continuousAt).pow 2).mul
       ((planarGradient_continuousAt' (hfs z (hφ.2.2 hz))).norm.pow 2)).continuousWithinAt).integrableOn_compact hφ.2.1
   have hFmass:(∫z,φ z^2*‖planarGradient f z‖^2)≤M^2*A₁:=by
-    have H:=setIntegral_mono_on hiφF (hφI.integrableOn.const_mul (M^2)) isClosed_tsupport.measurableSet
+    have H:=setIntegral_mono_on hiφF (hφI.integrableOn.const_mul (M^2)) hφ.2.1.measurableSet
       (fun z hz=>by
         have hG:=pow_le_pow_left₀ (norm_nonneg _) (hF z (hφ.2.2 hz)) 2
         nlinarith only [mul_le_mul_of_nonneg_left hG (sq_nonneg (φ z))])
@@ -196,7 +196,7 @@ theorem nativeCorner_interior_twist_energy_uniform_decay {Λ r0 δ B d Mmax:ℝ}
   refine ⟨hGI,hVint.mono_set hKφ,hEmass.trans ?_⟩
   calc
     _≤(32*β^2)*(A₀+∫z,φ z^2*‖planarGradient f z‖^2):=by simpa only [one_pow,div_one] using Hcut
-    _≤32*β^2*W:=mul_le_mul_of_nonneg_left (add_le_add_left hFmass _) (by positivity)
+    _≤32*β^2*W:=mul_le_mul_of_nonneg_left (by dsimp [W];linarith [hFmass]) (by positivity)
     _≤ε:=hβW
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
