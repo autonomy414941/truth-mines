@@ -91,15 +91,18 @@ private theorem logAxial_flux (S:Space)(T:GlobalTwist S){q:OrbitPlane}(hq:q∈Ex
     have hρ:A.ρ z=S.U z*S.V z:=congrFun (nativeRegularFields_rho S T) z
     rw [hρ,show A.p=(fun z=>Real.log (S.V z)) from target_p_eq S T]
     fin_cases i
-    · rw [d0]
+    · change S.U z*S.V z*d S.μ 0 (fun w=>Real.log (S.V w)) z=
+          S.μ⁻¹*G 0 z
+      rw [d0]
       change S.U z*S.V z*(S.μ⁻¹*orbD 0 (fun w=>Real.log (S.V w)) z)=_
       rw [log_rate ((V_smooth S).differentiable (by simp) z) (V_pos S hz).ne']
-      simp only [G,ite_true]
+      dsimp [G]
       field_simp [(V_pos S hz).ne']
-    · rw [d1]
+    · change S.U z*S.V z*d S.μ 1 (fun w=>Real.log (S.V w)) z=G 1 z
+      rw [d1]
       change S.U z*S.V z*orbD 1 (fun w=>Real.log (S.V w)) z=_
       rw [log_rate ((V_smooth S).differentiable (by simp) z) (V_pos S hz).ne']
-      simp only [G,Fin.isValue,one_ne_zero,ite_false,one_mul]
+      dsimp [G]
       field_simp [(V_pos S hz).ne']
   have H:targetDivergence S.μ A q= -A.ρ q*(2*(∑i,(targetB S.μ A i q)^2)+targetPotential A q):=
     (actualTargetBackground_equations S T hq).2.1
@@ -145,19 +148,17 @@ private theorem horizonLogAxial_weighted_equation (S:Space)(T:GlobalTwist S)(rig
     change _=(if i=0 then orbitNormalScale S right else 1)*
       (S.U (horizonOrbit S right z)*orbD i S.V (horizonOrbit S right z))
     field_simp [show S.V (horizonOrbit S right z)≠0 from (horizonAxialProfile_pos S right hz).ne']
-    ring
   have h0:= (E 0).fderiv_eq
   have h1:= (E 1).fderiv_eq
   have D0:orbD 0 (fun z=>z.1*R z*orbD 0 u z) p=
       orbD 0 (fun z=>orbitNormalScale S right*(G 0∘horizonOrbit S right) z) p:=by
     unfold orbD
-    rw [h0]
-    rfl
+    simpa only [ite_true] using congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 0)) h0
   have D1:orbD 1 (fun z=>z.1*R z*orbD 1 u z) p=
       orbD 1 (G 1∘horizonOrbit S right) p:=by
     unfold orbD
-    rw [h1]
-    simp only [Fin.isValue,one_ne_zero,ite_false,one_mul]
+    simpa only [Fin.isValue,one_ne_zero,ite_false,one_mul] using
+      congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 1)) h1
   change orbD 0 (fun z=>z.1*R z*orbD 0 u z) p+
     orbD 1 (fun z=>z.1*R z*orbD 1 u z) p=_
   rw [D0,D1,orbD_scale_local 0 _ (((gs 0).comp (horizonOrbit_smooth S right)).differentiable (by simp) p),
@@ -212,7 +213,7 @@ private theorem horizonLogAxial_source_continuousOn (S:Space)(T:GlobalTwist S)(r
     intro i _
     rw [nativeCurrentTwist_eq_target S T i hp]
   apply ContinuousOn.congr _ E
-  exact ((continuous_const.mul ((continuous_const.mul (S.a_smooth.continuous.comp Qc)).exp)).add
+  exact ((continuous_const.mul (Real.continuous_exp.comp ((continuous_const (c:=(2:ℝ))).mul (S.a_smooth.continuous.comp Qc)))).add
     (continuous_const.mul (continuous_finsetSum _ fun i _=>((nativeCurrentTwist_smooth S T i).continuous.comp Qc).pow 2))).continuousOn
 
 private theorem horizonLogAxial3_equation_away (S:Space)(T:GlobalTwist S)(right:Bool)
@@ -303,11 +304,13 @@ private theorem horizonLogAxial3_equation_away (S:Space)(T:GlobalTwist S)(right:
   rw [d0eq,d1eq] at H
   have D0:orbD 0 (fun q=>q.1^2*b q) p=2*p.1*b p+p.1^2*orbD 0 b p:=by
     unfold orbD
+    change fderiv ℝ ((fun q:OrbitPlane=>q.1^2)*b) p (planarBasis 0)=_
     rw [(((hasFDerivAt_fst (𝕜:=ℝ) (p:=p)).pow 2).mul (bs.differentiableAt (by simp)).hasFDerivAt).fderiv]
     simp [planarBasis]
     ring
   have D1:orbD 1 (fun q=>q.1*c q) p=p.1*orbD 1 c p:=by
     unfold orbD
+    change fderiv ℝ ((Prod.fst:OrbitPlane→ℝ)*c) p (planarBasis 1)=_
     rw [((hasFDerivAt_fst (𝕜:=ℝ) (p:=p)).mul (cs.differentiableAt (by simp)).hasFDerivAt).fderiv]
     simp [planarBasis]
   rw [D0,D1] at H
@@ -318,7 +321,7 @@ private theorem horizonLogAxial3_equation_away (S:Space)(T:GlobalTwist S)(right:
   simp [stdBasis,lift3]
   change b p+z 0*(z 0/‖radialProj z‖*orbD 0 b p)+
       (b p+z 1*(z 1/‖radialProj z‖*orbD 0 b p))+orbD 1 c p=
-      -a p*horizonLogAxialSource S T right p
+      -(a p*horizonLogAxialSource S T right p)
   change 2*b p+‖radialProj z‖*orbD 0 b p+orbD 1 c p=_ at E
   field_simp [(norm_pos_iff.mpr ha).ne']
   linear_combination ‖radialProj z‖*E - orbD 0 b p*RN
