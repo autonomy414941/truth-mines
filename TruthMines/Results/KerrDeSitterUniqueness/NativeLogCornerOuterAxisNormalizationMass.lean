@@ -161,7 +161,7 @@ theorem nativeLogCorner_outerAxis_normalization_mass (S:Space)(T:GlobalTwist S)
       _=((r0/2)*(∫z in D,Gc z))/M:=by ring
       _≤(C*M+(5*r0/4)*J)/M:=div_le_div_of_nonneg_right G hM.le
       _=C+((5*r0/4)*J)/M:=by rw [add_div,mul_div_cancel_right₀ _ hM.ne']
-      _≤_:=add_le_add_left (div_le_self hJ hM1) C
+      _≤_:=add_le_add le_rfl (div_le_self hJ hM1)
   have G'' : (∫z in D,Gc z)/M≤(2/r0)*C+(5/2)*J:=by
     have hh:=mul_le_mul_of_nonneg_left G' (show 0≤2/r0 by positivity)
     convert hh using 1 <;> field_simp [hr.ne'] <;> ring
