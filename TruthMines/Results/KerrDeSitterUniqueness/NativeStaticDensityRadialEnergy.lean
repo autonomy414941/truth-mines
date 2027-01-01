@@ -96,7 +96,7 @@ theorem staticDensity_normal_quotient_derivative_bound
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       have D:HasDerivAt (fun y=>F (y,t)) (orbD 0 F (s,t)) s:=
         (hFd (hmem hsc htC)).hasFDerivAt.comp_hasDerivAt s ((hasDerivAt_id s).prodMk (hasDerivAt_const s t))
-      simpa only [u,Pi.sub_apply,id_eq,one_mul] using D.sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
+      simpa only [u,id_eq,one_mul] using D.fun_sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
     have hbound(s:ℝ)(hs:s∈Icc 0 x):‖deriv u s‖≤(H:ℝ)*x^(α:ℝ):=by
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       rw [(hder s hs).deriv,Real.norm_eq_abs]
