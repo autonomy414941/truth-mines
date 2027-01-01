@@ -40,7 +40,7 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
     simpa [rep,hp] using (Finset.not_disjoint_iff.mp hp).choose_spec
   let opts (x : X) : Finset (Option P) :=
     insert none ((polymers.filter (fun p => x ∈ support p)).map
-      ⟨some,Option.some.inj⟩)
+      ⟨some,fun _ _ h => Option.some.inj h⟩)
   let choices := bad.pi opts
   let allEmpty : ∀ x ∈ bad, Option P := fun _ _ => none
   have he0 : allEmpty ∈ choices := by simp [choices,allEmpty,opts,mem_pi]
@@ -57,22 +57,23 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
   have hencode_rep {F : Finset P} (hF : F ∈ forcedCores polymers support bad) {p : P} (hp : p ∈ F) :
       encode F (rep p) (hrepF hF hp).2 = some p := by
     have he : ∃ q ∈ F, rep q = rep p := ⟨p,hp,rfl⟩
-    simp only [encode,dif_pos he]
+    simp only [encode,dite_eq_left he]
     congr 1
     exact hinj hF he.choose_spec.1 hp he.choose_spec.2
   have hencode_mem {F : Finset P} (hF : F ∈ forcedCores polymers support bad)
       {x : X} (hx : x ∈ bad) {p : P} (he : encode F x hx = some p) : p ∈ F ∧ rep p = x := by
     by_cases h : ∃ q ∈ F, rep q = x
-    · simp only [encode,dif_pos h,Option.some.injEq] at he
+    · simp only [encode,dite_eq_left h,Option.some.injEq] at he
       exact he ▸ h.choose_spec
     · simp [encode,h] at he
   have hc_in {F : Finset P} (hF : F ∈ forcedCores polymers support bad) : encode F ∈ choices := by
-    rw [choices,mem_pi]
+    change encode F ∈ bad.pi opts
+    rw [mem_pi]
     intro x hx
     by_cases h : ∃ p ∈ F, rep p = x
     · have hp := h.choose_spec
       have hsub := (mem_coverFamilies.mp (mem_forcedCores.mp hF).1).1
-      simp only [opts,encode,dif_pos h,mem_insert,Option.some_ne_none,mem_map,mem_filter,false_or]
+      simp only [opts,encode,dite_eq_left h,mem_insert,Option.some_ne_none,mem_map,mem_filter,false_or]
       exact ⟨h.choose,⟨hsub hp.1,by rw [← hp.2]; exact (hrepF hF hp.1).1⟩,rfl⟩
     · simp [encode,h,opts]
   have hc_ne {F : Finset P} (hF : F ∈ forcedCores polymers support bad) : encode F ≠ allEmpty := by
@@ -103,7 +104,8 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
     let S := bad.attach.filter (fun x => ∃ p ∈ F, rep p = x.1)
     calc
       _ = ∏ x ∈ S, optionWeight w (encode F x.1 x.2) := by
-        rw [S,prod_filter]
+        dsimp [S]
+        rw [prod_filter]
         unfold val
         refine prod_congr rfl fun x _ => ?_
         by_cases h : ∃ p ∈ F, rep p = x.1 <;> simp [encode,h,optionWeight]
@@ -139,7 +141,7 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
       obtain ⟨F,hF,rfl⟩ := mem_image.mp hf
       exact mem_erase.mpr ⟨hc_ne hF,hc_in hF⟩
     _ = _ := by
-      rw [hprod,← hv0,sum_erase_add _ _ he0]
+      rw [hprod,← hv0,← sum_erase_add _ _ he0]
       ring
 
 end TruthMines.Results.YangMills4DMassGap.ForcedGasIsolation

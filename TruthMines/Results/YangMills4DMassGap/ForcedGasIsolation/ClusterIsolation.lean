@@ -31,6 +31,7 @@ real activity. In this case its imaginary part vanishes identically. -/
 def clusterReal (support : P → Finset X) (K : P → ℝ) (c : Cluster P) : ℝ :=
   (polymerClusterWeight (supportGraph support) (fun p => (K p : ℂ)) c).re
 
+omit [DecidableEq X] in
 theorem clusterReal_cast (support : P → Finset X) (K : P → ℝ) (c : Cluster P) :
     (clusterReal support K c : ℂ) =
       polymerClusterWeight (supportGraph support) (fun p => (K p : ℂ)) c := by
@@ -62,6 +63,7 @@ def deletedLog (polymers : Finset P) (support : P → Finset X)
   ∑' c, ({c : Cluster P | touches support U c} : Set (Cluster P)).indicator
     (clusterOn polymers support K) c
 
+omit [DecidableEq X] in
 theorem complex_kp_of_real {support : P → Finset X} {K a : P → ℝ}
     (h : KoteckyPreissCondition (supportGraph support) K a) :
     KoteckyPreissCondition (supportGraph support) (fun p => (K p : ℂ)) a := by
@@ -84,7 +86,7 @@ theorem exp_clusterLog_eq_partition (polymers : Finset P) (support : P → Finse
   have hcast : (clusterLog polymers support K : ℂ) =
       ∑' c : clustersIn (polymers : Set P),
         polymerClusterWeight (supportGraph support) (fun p => (K p : ℂ)) c := by
-    rw [clusterLog, clusterOn, ← tsum_subtype, Complex.ofReal_tsum]
+    rw [clusterLog, clusterOn, ← _root_.tsum_subtype, Complex.ofReal_tsum]
     simp_rw [clusterReal_cast]
   have hpart := map_polymerPartition (G := supportGraph support) Complex.ofRealHom polymers K
   change ((polymerPartition (supportGraph support) polymers K : ℝ) : ℂ) =
@@ -104,12 +106,13 @@ theorem clusterOn_split (polymers : Finset P) (support : P → Finset X)
   have hmem :
       c ∈ clustersIn (available polymers support F : Set P) ↔
         c ∈ clustersIn (polymers : Set P) ∧ ¬touches support (covered support F) c := by
-    simp only [clustersIn, Set.mem_setOf_eq, Finset.mem_coe,available,mem_filter,touches]
-    push_neg
-    tauto
+    simp only [clustersIn, Set.mem_ofPred_eq, Finset.mem_coe,available,mem_filter,touches]
+    push Not
+    exact ⟨fun h => ⟨fun i => (h i).1,fun i => (h i).2⟩,
+      fun h i => ⟨h.1 i,h.2 i⟩⟩
   by_cases hc : c ∈ clustersIn (polymers : Set P) <;>
     by_cases ht : touches support (covered support F) c <;>
-      simp [clusterOn,Set.indicator_apply,hmem,hc,ht]
+      simp [clusterOn,hmem,hc,ht]
 
 theorem clusterLog_split (polymers : Finset P) (support : P → Finset X) {K a : P → ℝ}
     (h : KoteckyPreissCondition (supportGraph support) K a) (F : Finset P) :
@@ -126,8 +129,9 @@ theorem residual_partition_eq (polymers : Finset P) (support : P → Finset X)
     polymerPartition (supportGraph support) (available polymers support F) K =
       Real.exp (clusterLog polymers support K) *
         Real.exp (-deletedLog polymers support K (covered support F)) := by
-  rw [← exp_clusterLog_eq_partition _ _ h, ← Real.exp_add, clusterLog_split _ _ h F]
-  ring_nf
+  rw [← exp_clusterLog_eq_partition _ _ h, ← Real.exp_add]
+  congr 1
+  linarith [clusterLog_split polymers support h F]
 
 /-- The literal signed bad factor. No logarithm of this quantity is taken. -/
 def badFactor (polymers : Finset P) (support : P → Finset X)
@@ -154,17 +158,18 @@ theorem action_weighted_factorization (polymers : Finset P) (support : P → Fin
     Real.exp (-A) * mandatoryGas polymers support bad K =
       Real.exp (-A - (-clusterLog polymers support K)) * badFactor polymers support K bad := by
   rw [mandatoryGas_factorization _ _ _ hn hKP, ← mul_assoc, ← Real.exp_add]
-  congr 2 <;> ring
+  congr 2; ring
 
+omit [DecidableEq X] in
 theorem deletedLog_empty (polymers : Finset P) (support : P → Finset X) (K : P → ℝ) :
     deletedLog polymers support K ∅ = 0 := by
-  simp [deletedLog,touches,Set.indicator_apply]
+  simp [deletedLog,touches]
 
 theorem forcedCores_empty (polymers : Finset P) (support : P → Finset X) :
     forcedCores polymers support ∅ = {∅} := by
   classical
   ext F
-  rw [mem_forcedCores,mem_coverFamilies,mem_singleton]
+  rw [mem_forcedCores,mem_coverFamilies,Finset.mem_singleton]
   constructor
   · rintro ⟨_,h⟩
     exact eq_empty_iff_forall_notMem.mpr (fun p hp => h p hp (disjoint_empty_right _))
