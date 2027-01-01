@@ -35,12 +35,12 @@ private theorem energy_angle_uncertainty {U θ:ℝ→ℝ} {a b:ℝ}
     (hθd:∀x∈Ioo a b,DifferentiableAt ℝ θ x)
     (hineq:∀x∈Ioo a b,|deriv θ x|^2≤deriv U x) :
     (θ b-θ a)^2≤(b-a)*(U b-U a) := by
-  let λ:ℝ:=(θ b-θ a)/(b-a)
-  let f (x:ℝ):=U x-2*λ*θ x+λ^2*x
+  let rate:ℝ:=(θ b-θ a)/(b-a)
+  let f (x:ℝ):=U x-2*rate*θ x+rate^2*x
   have hD (x:ℝ)(hx:x∈Ioo a b) :
-      HasDerivAt f (deriv U x-2*λ*deriv θ x+λ^2) x:=by
-    exact (((hUd x hx).hasDerivAt.sub ((hθd x hx).hasDerivAt.const_mul (2*λ))).add
-      ((hasDerivAt_id x).const_mul (λ^2))).congr_deriv (by ring)
+      HasDerivAt f (deriv U x-2*rate*deriv θ x+rate^2) x:=by
+    convert (((hUd x hx).hasDerivAt.sub ((hθd x hx).hasDerivAt.const_mul (2*rate))).add
+      ((hasDerivAt_id x).const_mul (rate^2))) using 1 <;> ring
   have hmono:MonotoneOn f (Icc a b):=by
     apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
     · exact (hU.sub (continuousOn_const.mul hθ)).add (continuousOn_const.mul continuous_id.continuousOn)
@@ -52,19 +52,24 @@ private theorem energy_angle_uncertainty {U θ:ℝ→ℝ} {a b:ℝ}
       rw [(hD x hx).deriv]
       have h:=hineq x hx
       rw [sq_abs] at h
-      nlinarith [sq_nonneg (deriv θ x-λ)]
+      nlinarith [sq_nonneg (deriv θ x-rate)]
   have h:=hmono ⟨le_rfl,hab.le⟩ ⟨hab.le,le_rfl⟩ hab.le
-  change U a-2*λ*θ a+λ^2*a≤U b-2*λ*θ b+λ^2*b at h
-  have hλ:λ*(b-a)=θ b-θ a:=div_mul_cancel₀ _ (sub_pos.mpr hab).ne'
-  have hm:=mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hab.le)
-  nlinarith [congrArg (fun x:ℝ=>λ*(b-a)*x) hλ,
-    congrArg (fun x:ℝ=> (θ b-θ a)*x) hλ]
+  change U a-2*rate*θ a+rate^2*a≤U b-2*rate*θ b+rate^2*b at h
+  have hrate:rate*(b-a)=θ b-θ a:=div_mul_cancel₀ _ (sub_pos.mpr hab).ne'
+  have h' : 2*rate*(θ b-θ a)-rate^2*(b-a)≤U b-U a:=by linarith
+  have he:(b-a)*(2*rate*(θ b-θ a)-rate^2*(b-a))=(θ b-θ a)^2:=by
+    calc
+      _=2*(rate*(b-a))*(θ b-θ a)-(rate*(b-a))^2:=by ring
+      _=_:=by rw [hrate];ring
+  rw [←he]
+  exact mul_le_mul_of_nonneg_left h' (sub_nonneg.mpr hab.le)
 
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 variable [∀ i : Fin 4,NeZero ((Fin.cons p S : Fin 4→ℕ) i)]
 variable [NeZero (2*p)] [∀ i,NeZero ((Fin.cons (2*p) S : Fin 4→ℕ) i)]
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] [NeZero (2*p)] in
 private theorem continuous_logPurity : Continuous (actualWilsonLogPurity (S:=S) (N:=N) (p:=p)) := by
   let F:=partitionFunction N Box
   let G:=partitionFunction N (Fin.cons (2*p) S)
@@ -87,6 +92,8 @@ theorem actual_energy_window_uncertainty {a b:ℝ} (ha:0<a) (hab:a<b)
     (angle (3/50)-angle (23/1000))^2≤(b-a)*
       (fullMean (S:=S) (N:=N) (p:=p) b-fullMean (S:=S) (N:=N) (p:=p) a) := by
   let α:=actualWilsonLogPurity (S:=S) (N:=N) (p:=p)
+  change α a=23/1000 at h0
+  change α b=3/50 at h1
   let θ:=angle∘α
   let U:=fullMean (S:=S) (N:=N) (p:=p)
   have hα:Continuous α:=continuous_logPurity
@@ -140,11 +147,15 @@ theorem fullVariance_continuous :
     have hf1:Integrable F μ:=hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     change (∫ x,(F x-U b)^2 ∂μ)=_
     simp_rw [show ∀ x,(F x-U b)^2=F x^2-(2*U b)*F x+U b^2 by intro;ring]
-    rw [integral_add (hf2.sub (hf1.const_mul _)) (integrable_const _),
-      integral_sub hf2 (hf1.const_mul _),integral_const_mul,integral_const,probReal_univ,one_smul]
+    have he1 : (∫ x,F x^2-(2*U b)*F x+U b^2 ∂μ)=
+      (∫x,F x^2-(2*U b)*F x ∂μ)+(∫ _ : GaugeConfig N Box,U b^2 ∂μ):=
+      integral_add (hf2.sub (hf1.const_mul (2*U b))) (integrable_const _)
+    have he2 : (∫ x,F x^2-(2*U b)*F x ∂μ)=
+      (∫x,F x^2 ∂μ)-(∫x,(2*U b)*F x ∂μ):=integral_sub hf2 (hf1.const_mul _)
+    rw [he1,he2,integral_const_mul,integral_const,probReal_univ,one_smul]
     change _-(2*U b)*U b+U b^2=_
     ring
-  simp_rw [he]
+  rw [show fullVariance (S:=S) (N:=N) (p:=p) = fun b=>(∫ x,F x^2 ∂wilsonMeasure N Box b)-U b^2 from funext he]
   exact hQ.sub (hU.pow 2)
 
 /-- The finite-window integral of the diagonal score variance, when it

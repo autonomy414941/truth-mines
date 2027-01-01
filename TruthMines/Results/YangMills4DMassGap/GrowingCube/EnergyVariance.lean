@@ -91,6 +91,7 @@ theorem fullMean_hasDerivAt (b:ℝ) :
   rw [integral_add hci' (hci.const_mul m),integral_const_mul,hc,mul_zero,add_zero] at h
   exact h
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullMean_mono : Monotone (fullMean (S:=S) (N:=N) (p:=p)) := by
   apply monotone_of_deriv_nonneg
   · intro b
