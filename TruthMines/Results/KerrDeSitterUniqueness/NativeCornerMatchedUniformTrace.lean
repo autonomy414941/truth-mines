@@ -94,7 +94,8 @@ theorem nativeCornerMatchedEdge_uniform_trace {Λ r0 δ B d Mmax:ℝ}
   have Htrace:=logCorner_conditional_annular_range_trace S T left north upper hr hx hy hR hRA hAB hBR hRθ m t htR
     hB hD hN hSmooth hbB (fun z hz=>(Hs z hz).1) (fun z hz=>(Hs z hz).2) hgi hTi
   let q:=nativeCornerMatchedEdgeQ S T left north upper r0 B t
-  change IntegrableOn (fun x:ℝ=>Real.exp (q (x•stdBasis 0))) (Ioo (-R) R)∧_≤C
+  change IntegrableOn (fun x:ℝ=>Real.exp (q (x•stdBasis 0))) (Ioo (-R) R)∧
+    (∫x in Ioo (-R) R,Real.exp (q (x•stdBasis 0)))≤C
   simp_rw [show ∀x:ℝ,q (x•stdBasis 0)=cornerRetainedOrbitW S T left north upper r0 B (t+x,cornerNormalOffset upper)-m
     from nativeCornerMatchedEdgeQ_trace_eq S T left north upper r0 B t]
   simpa only [C,C0,V,show s+b-(s-b)=2*b by ring] using Htrace
