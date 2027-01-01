@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.WeightedFourier.Band
+public import TruthMines.Core.Analysis.GeometricBand
+public import TruthMines.Results.WeightedFourier.Stopping
 
 /-!
 # Choosing a dyadic window at each transport scale
@@ -9,6 +10,7 @@ public import TruthMines.Results.WeightedFourier.Band
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,7 +22,7 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.FourierCritical
 
 variable {p m F x : ℝ} {k : ℕ} {W : Profile}
 

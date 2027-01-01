@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.FundamentalPartFunctoriality
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveBundleColumns
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FundamentalPartFunctoriality
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveBundleColumns
 
 /-! # Finite index set for the hyperplane moments of a completed cone
 
@@ -9,7 +9,7 @@ The allowable powers for a fixed output degree use actual component
 dimensions, not equidimensionality or an external numerical cutoff. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace Order
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {K : Type u} [Field K] {X : Scheme.{u}}

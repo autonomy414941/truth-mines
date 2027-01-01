@@ -27,7 +27,6 @@ open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 
 open TruthMines.CramerWold (wave unitDir unitDir_norm unitDir_scale norming)
 

@@ -15,6 +15,8 @@ the marks commutes with the boundary.
 
 namespace TruthMines.Results.SetAgreement.Space
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 structure Marked (P A V S : Type) where

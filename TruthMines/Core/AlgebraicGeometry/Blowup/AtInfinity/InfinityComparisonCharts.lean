@@ -11,7 +11,7 @@ chart and the actual Rees quotient respectively, in the *same*
 open of the same projective blowup over each affine base. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

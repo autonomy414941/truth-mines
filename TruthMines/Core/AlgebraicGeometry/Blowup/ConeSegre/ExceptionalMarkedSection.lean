@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.MarkedTimeLift
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.SegreMoment
-public import TruthMines.Core.Geometry.EtaleMotives.ModuleSectionPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ModuleSectionPullback
 
 /-! # A distinguished section on the completed cone
 
@@ -11,7 +11,7 @@ marked section is the *pullback of the ideal-valued* time coordinate, not
 the restriction as a regular function (which would give zero). -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option backward.isDefEq.respectTransparency false

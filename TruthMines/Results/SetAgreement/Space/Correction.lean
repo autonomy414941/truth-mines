@@ -15,6 +15,8 @@ they have empty boundary. This preserves the augmentation.
 
 namespace TruthMines.Results.SetAgreement.Space
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [Fintype P] [Fintype A] [DecidableEq P]

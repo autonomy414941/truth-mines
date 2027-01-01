@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.EvenSlicing.SmoothRules
 public import TruthMines.Results.EvenSlicing.Cut
+public import TruthMines.Core.Analysis.GeometricBand
 
 /-!
 # A partition of unity with exact cancellation after signed inversion
@@ -10,6 +11,7 @@ public import TruthMines.Results.EvenSlicing.Cut
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -19,23 +21,6 @@ namespace TruthMines.EvenSlicing
 open TruthMines.Core.Analysis.SlicedTransport
 
 open Finset
-
-def scale (i : ℕ) : ℝ := (1/256)^i
-
-lemma scale_pos (i : ℕ) : 0 < scale i := by unfold scale; positivity
-
-lemma scale_step (i : ℕ) : 256 * scale (i+1) = scale i := by
-  rw [scale, scale, pow_succ]
-  ring
-
-lemma scale_anti : Antitone scale := by
-  exact antitone_nat_of_succ_le fun i => by linarith [scale_step i, scale_pos (i+1)]
-
-lemma scale_unit (i : ℕ) : scale i ≤ 1 := by
-  simpa only [scale, pow_zero] using scale_anti (Nat.zero_le i)
-
-lemma scale_limit : Tendsto scale atTop (𝓝 0) :=
-  tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
 
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
 

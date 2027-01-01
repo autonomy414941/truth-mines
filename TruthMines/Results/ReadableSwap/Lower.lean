@@ -16,22 +16,22 @@ different proposals are possible.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (On sum_bind sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (On sum_bind sum_eval)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Model P A V S D} {B : Box P D} {x y : Cell P A V S D}
   {i p : P} {a : A} {s t : Local D S} {c : Cut P D S} {k n : ℕ}
 
-open SetAgreement (BoxLabeling unitTerm)
-open SetAgreement.Space (aug)
+open TruthMines.Core.Distributed.ExecutionCells (BoxLabeling unitTerm)
+open TruthMines.Core.Distributed.ExecutionCells.Space (aug)
 
 variable [Fintype A] [Fintype D]
 
 theorem labeling (hs : M.Safe k) (g : M.ObstructionFree)
     (ht : threshold k (Fintype.card A) ≤ Fintype.card P) :
-    ∃ f : Box P D → SetAgreement.Chain D, BoxLabeling k f := by
+    ∃ f : Box P D → TruthMines.Core.Distributed.ExecutionCells.Chain D, BoxLabeling k f := by
   classical
   obtain ⟨F,h⟩ := chain_map g ht le_rfl
   let valid (B : Box P D) := Box.full B ∧ Box.dim B ≤ k

@@ -17,7 +17,7 @@ open CategoryTheory Limits TopRep ContRepresentation
 open _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.PadicHodge
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open TruthMines.Core.CategoryTheory
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

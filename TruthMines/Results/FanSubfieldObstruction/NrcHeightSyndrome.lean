@@ -15,6 +15,8 @@ height has projective syndrome on the rational normal quartic.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity

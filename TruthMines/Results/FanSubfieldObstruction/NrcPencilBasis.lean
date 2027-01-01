@@ -9,6 +9,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 /-! The five `210 x 77` tail coefficient matrices of the rational normal quartic

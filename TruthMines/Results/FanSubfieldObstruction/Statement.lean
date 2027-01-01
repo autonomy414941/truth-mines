@@ -20,6 +20,8 @@ configurations, `NrcSecant.ReciprocalClass`, and the three settled claims:
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 set_option autoImplicit false
 
 namespace TruthMines.FanSubfieldObstruction

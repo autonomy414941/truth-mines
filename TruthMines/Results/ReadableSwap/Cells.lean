@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.ReadableSwap.Protocol
-public import TruthMines.Results.SetAgreement.Space.Edge
-public import TruthMines.Results.SetAgreement.Space.Homotopy
+public import TruthMines.Core.Distributed.ExecutionCells.Edges
+public import TruthMines.Core.Distributed.ExecutionCells.Homotopy
 
 /-!
 # Execution cells with retirement
@@ -23,8 +23,8 @@ higher worker and make no claim about the response it received.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk Post bind)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk Post bind)
 
 abbrev Tag (D S : Type) := D × Bool × S
 abbrev Local (D S : Type) := Option (Tag D S)

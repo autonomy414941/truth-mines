@@ -10,8 +10,8 @@ component of dimension p+i. This gives a finite support even for p<0
 and in the presence of generic nilpotents. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {K : Type u} [Field K] {X : Scheme.{u}}

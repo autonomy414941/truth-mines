@@ -18,6 +18,8 @@ the restriction of H4*(6) to these lifts.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open TruthMines.ArcMatrixKernelRigidity

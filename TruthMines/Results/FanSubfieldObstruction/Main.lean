@@ -83,6 +83,8 @@ Headline results:
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open TruthMines.ArcMatrixKernelRigidity

@@ -25,8 +25,7 @@ open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport TruthMin
 open Finset
 open scoped ContDiff
 
-open TruthMines.WeightedFourier TruthMines.SlicingSharpness
-
+open TruthMines.WeightedFourier
 variable {d p k : ℕ} {W : Profile} {μ ν : Measure (Space d)}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {f : Space d → ℝ} {D F L : ℝ}

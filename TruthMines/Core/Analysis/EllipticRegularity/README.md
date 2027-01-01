@@ -69,6 +69,43 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_of_lipschitz` | special case of Gilbarg–Trudinger §8.3, Theorem 8.8 | Interior `H²` regularity and quantitative `L²`-based `H²` estimate for uniformly Lipschitz principal coefficients |
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_evans`, `memH2LocOn_of_weakSolution` | Evans §6.3.1, Theorem 1 | Interior `H²` regularity (`u ∈ H²_loc(U)`) and `‖u‖²_{H²(V)} ≤ C (‖f‖²_{L²(U)} + ‖u‖²_{L²(U)})` for `C¹(U)` principal coefficients |
 
+## Classical Hölder regularity
+
+The independent [Schauder chapter](Schauder/README.md) proves the whole-space shifted
+Euclidean Laplacian isomorphism on bounded Hölder Banach spaces, including the actual
+heat-resolvent inverse and full two-derivative norm bound at every finite order.
+It also proves the global scalar Schauder a priori inequality on actual round
+sphere products of arbitrary positive factor dimensions, for arbitrary functions
+and real constant shifts. The complete Hölder spaces agree with genuine
+stereographic-atlas regularity, and the tangent-trace formula identifies the
+actual round-product Laplacian. Positive shifts give isomorphisms, every real
+shift has Fredholm index zero, and at zero the kernel is constant and the
+range is the true surface-mean-zero space. The genuine zonal subspace is
+isomorphic to the even-periodic angular Hölder space. The operator conjugacy
+gives the weighted angular estimate; its positive/zero-shift solvability
+is also proved by direct weighted polynomial approximation, and the actual
+surface and angular means agree.
+
+## Strong unique continuation
+
+The [frequency chapter](Frequency/README.md) establishes the Garofalo--Lin
+scalar conductivity frequency method and strong unique continuation for smooth
+positive conductivity on open preconnected Euclidean domains.
+
+## Finite-order harmonic nodal models
+
+The [nodal chapter](Nodal/README.md) proves the nonzero homogeneous harmonic
+leading Taylor polynomial of a smooth scalar conductivity critical germ and
+its uniform spherical remainder, the planar and axially invariant angular
+models, and actual cyclic alternating signed rays.
+
+## Interior analytic regularity
+
+The [analyticity chapter](Analyticity/README.md) proves classical interior
+analytic regularity for smooth semilinear Euclidean Laplace systems
+with analytic first-order nonlinearities, including explicit base-point dependence by a cutoff-weighted Schauder
+recursion and a convergent Taylor majorant.
+
 ## License
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).

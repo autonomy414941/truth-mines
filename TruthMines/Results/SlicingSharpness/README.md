@@ -101,7 +101,7 @@ Since h_i ≤ κ R_i, the intervals of axial coordinates are separated.
 Telescoping the weights gives a uniform weak q-tail bound with
 M = (6m+2)^q. Convexity bounds the average projected cost by B N L,
 since w_i h_i (h_i/R_i)^m = (1−2^(−q)) L. See
-[Parameters](Parameters.lean), [Pile](Pile.lean) and
+[DyadicWeights](../../Core/Analysis/TransportDual/DyadicWeights.lean), [DyadicLayers](../../Core/Analysis/TransportDual/DyadicLayers.lean), [Parameters](Parameters.lean), [Pile](Pile.lean) and
 [PileBounds](PileBounds.lean).
 
 On the other hand **no** target band meets the open interval of

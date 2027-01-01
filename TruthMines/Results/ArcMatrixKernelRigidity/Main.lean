@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 public import TruthMines.Results.ArcMatrixKernelRigidity.ChowdhuryMatrix
 public import TruthMines.Results.ArcMatrixKernelRigidity.CoreBridge
 public import TruthMines.Results.ArcMatrixKernelRigidity.FormRelationKernel
@@ -13,7 +13,7 @@ public import TruthMines.Results.ArcMatrixKernelRigidity.ProjectedNrcObstruction
 Root entry point for the `TruthMines.ArcMatrixKernelRigidity` package.
 
 Headline results:
-- `all_dim_nrc_gluing` (`nrc_gluing_of_two_projections` in `ArcAndNrc.lean`):
+- `all_dim_nrc_gluing` (`nrc_gluing_of_two_projections` in Core `NormalRationalCurves.lean`):
   over any field `K`, for any `k ≥ 4` and `m ≥ k + 2`, if two distinct projections of an `m`-arc
   in `PG(k - 1, K)` lie on normal rational curves, then the arc itself lies on an NRC.
 - `universal_chowdhury_double_projection` (`chowdhury_double_projection_to_fan_and_chowdhury` in
@@ -60,6 +60,8 @@ Headline results:
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 namespace TruthMines.ArcMatrixKernelRigidity
 

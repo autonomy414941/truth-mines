@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
@@ -2151,14 +2152,14 @@ theorem analyticTorsionEquiv_of_sl2
     (Ψ_p : (Fin 2 → ZMod ℓ) ≃+
       torsionAddSubgroup
         (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar) ℓ)
-    (hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = sl2ToGL s) :
+    (hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s) :
     ∃ (Ψ_an : ∀ n : ℕ,
         (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
           torsionAddSubgroup
             (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
             (ellLvl ℓ n)),
       (∀ n : ℕ, (Ψ_an n).toAddMonoidHom = D₀.torsionHom (ellLvl ℓ n)) ∧
-      (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s) ∧
+      (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s) ∧
       (∀ (σ : GQ) (n : ℕ),
         (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
           (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
@@ -2183,7 +2184,7 @@ theorem analyticTorsionEquiv_of_sl2
     fun _ ↦ rfl
   -- Step 2: Transfer `SL(2, ZMod ℓ)` from `Ψ_p` to `Ψ_an 0`.
   have hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ),
-      ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s := by
+      ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s := by
     intro s
     let e_chg : (Fin 2 → ZMod ℓ) ≃+ (Fin 2 → ZMod ℓ) :=
       Ψ_p.trans (Ψ_an 0).symm
@@ -2259,7 +2260,7 @@ theorem bashmakov_sah_target_exists
           (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
           (ellLvl ℓ n))
     (hΨ_an_hom : ∀ n : ℕ, (Ψ_an n).toAddMonoidHom = (D ⟨0, hr⟩).torsionHom (ellLvl ℓ n))
-    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s)
+    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s)
     (hrep_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
@@ -2655,7 +2656,7 @@ theorem exists_bashmakov_sah_heisenberg_elements
   have hℓ_fact : Fact ℓ.Prime := ⟨hℓ⟩
   have hℓ_ne : NeZero ℓ := ⟨hℓ.ne_zero⟩
   obtain ⟨Ψ_p, hΨ_p_solv⟩ := hL₀_open ℓ hℓ_L₀
-  have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = sl2ToGL s :=
+  have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s :=
     hΨ_p_solv 1 (GK K_gauss) derivedSeries_one_le_GK_gauss
   obtain ⟨Ψ_an, hΨ_an_hom, hΨ_an0_sl2, hrep_compat, σ₁, hσ₁_0, hσ₁_pow_negI⟩ :=
     analyticTorsionEquiv_of_sl2 hω₁ τ hA_τ hB_τ D₀ hℓ hℓ_odd Ψ_p hΨ_p_sl2

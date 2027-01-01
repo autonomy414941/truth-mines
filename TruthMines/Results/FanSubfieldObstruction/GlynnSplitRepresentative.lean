@@ -35,7 +35,7 @@ def certificate : SplitRowCertificate (mixed line.origin) (mixed line.direction)
 /-- Every nonrational parameter of this admissible line gives an arc with
 trivial Chowdhury left kernel, over any field extension of the base field. -/
 theorem exclusion {L : Type*} [Field L] (φ : F9 →+* L) (t : L) (ht : ∀ s, t ≠ φ s) :
-    TruthMines.ArcMatrixKernelRigidity.IsArc (glynnLift φ (line.eval φ t)) ∧
+    TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs.IsArc (glynnLift φ (line.eval φ t)) ∧
       ¬ DeficientGlynnHeight φ (line.eval φ t) :=
   ⟨(line.arc_iff φ t ht).mpr admissible, exclude_line line certificate φ t ht⟩
 

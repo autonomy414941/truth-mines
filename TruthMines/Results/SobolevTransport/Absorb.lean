@@ -9,6 +9,7 @@ public import TruthMines.Results.SobolevTransport.Energy
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -21,7 +22,6 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
 variable {d : ℕ} {r x : ℝ} {μ ν : Measure (Space d)} [IsProbabilityMeasure μ]

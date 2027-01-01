@@ -10,6 +10,7 @@ public import TruthMines.Results.WeightedFourier.Frequencies
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_sum size total total_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -21,8 +22,7 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
-
+open TruthMines.FourierCritical
 open Finset
 
 variable {d k : ℕ} {p m D F K L : ℝ} {μ ν : Measure (Space d)}

@@ -9,7 +9,7 @@ on the old normal cone, fixing the added variable. This is verified on
 all degrees, not inferred from an abstract isomorphism of the charts. -/
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

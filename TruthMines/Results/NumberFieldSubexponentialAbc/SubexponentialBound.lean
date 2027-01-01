@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.NumberFieldSubexponentialAbc.ArcsAndPrimes
 public import TruthMines.Results.NumberFieldSubexponentialAbc.MinkowskiShellAndGenerators
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Unconditional Sub-Exponential `abc` Inequality over Arbitrary Algebraic Number Fields
@@ -33,6 +35,9 @@ general number fields:
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical abcFinSupport mem_abcFinSupport_iff finrank_mul_logarithmicRadical_eq logarithmicRadical_nonneg)
+open TruthMines.Core.Analysis.SubexponentialGrowth (exp_half_le_two self_le_exp log_le_sqrt_of_one_le two_le_W_mul_log_log_div_log)
 
 namespace TruthMines.NumberFieldSubexponentialAbc
 
@@ -1139,70 +1144,12 @@ lemma abcLogFloor_bounds (K : Type*) [Field K] [NumberField K] :
         Real.log (2 * shellArchFactor K) := rfl
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-lemma exp_half_le_two : Real.exp (1 / 2 : ℝ) ≤ 2 := by
-  have h1 : (1 / 2 : ℝ) ≤ Real.exp (-1 / 2 : ℝ) := by
-    have h := Real.add_one_le_exp (-1 / 2 : ℝ)
-    linarith
-  have hmul : (1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ) ≤ 1 := by
-    calc
-      (1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ)
-        ≤ Real.exp (-1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ) :=
-          mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      _ = 1 := by
-          rw [← Real.exp_add]
-          norm_num
-  linarith
-
-lemma self_le_exp (u : ℝ) : u ≤ Real.exp u := by
-  linarith [Real.add_one_le_exp u]
-
 lemma self_le_exp_posLog (u : ℝ) : u ≤ Real.exp (Real.posLog u) := by
   by_cases hu : u ≤ 1
   · exact hu.trans (Real.one_le_exp Real.posLog_nonneg)
   · push Not at hu
     have hu_pos : 0 < u := zero_lt_one.trans hu
     rw [Real.posLog_eq_log_max_one hu_pos.le, max_eq_right hu.le, Real.exp_log hu_pos]
-
-/-- For every `W ≥ 16`, `2 ≤ W * Real.log (Real.log W) / Real.log W`. -/
-lemma two_le_W_mul_log_log_div_log {W : ℝ} (hW : 16 ≤ W) :
-    2 ≤ W * Real.log (Real.log W) / Real.log W := by
-  have hW1 : 1 ≤ W := by linarith
-  have hW_pos : 0 < W := by linarith
-  have hexp2_le16 : Real.exp 2 ≤ 16 := by
-    have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
-      rw [← Real.exp_nat_mul]
-      norm_num
-    rw [h4]
-    calc
-      (Real.exp (1 / 2 : ℝ)) ^ 4 ≤ (2 : ℝ) ^ 4 :=
-        pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4
-      _ = 16 := by norm_num
-  have hlogW_ge2 : 2 ≤ Real.log W := by
-    rw [Real.le_log_iff_exp_le hW_pos]
-    exact hexp2_le16.trans hW
-  have hlogW_pos : 0 < Real.log W := by linarith
-  have hlog2_ge_half : (1 / 2 : ℝ) ≤ Real.log 2 := by
-    rw [Real.le_log_iff_exp_le (by norm_num)]
-    exact exp_half_le_two
-  have hloglog_ge : (1 / 2 : ℝ) ≤ Real.log (Real.log W) :=
-    hlog2_ge_half.trans (Real.log_le_log (by norm_num) hlogW_ge2)
-  have hdiv_ge4 : 4 ≤ W / Real.log W := by
-    rw [le_div_iff₀ hlogW_pos]
-    have h1 : Real.log W ≤ Real.sqrt W := log_le_sqrt_of_one_le hW1
-    have h2 : (4 : ℝ) ≤ Real.sqrt W := by
-      have h16 : Real.sqrt 16 ≤ Real.sqrt W := Real.sqrt_le_sqrt hW
-      have hs16 : Real.sqrt (16 : ℝ) = 4 := by
-        rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      rwa [hs16] at h16
-    calc
-      4 * Real.log W ≤ Real.sqrt W * Real.sqrt W :=
-        mul_le_mul h2 h1 hlogW_pos.le (Real.sqrt_nonneg W)
-      _ = W := Real.mul_self_sqrt hW_pos.le
-  calc
-    (2 : ℝ) = 4 * (1 / 2) := by norm_num
-    _ ≤ (W / Real.log W) * Real.log (Real.log W) :=
-        mul_le_mul hdiv_ge4 hloglog_ge (by norm_num) (by positivity)
-    _ = W * Real.log (Real.log W) / Real.log W := by ring
 
 /-- Elementary bound `((m : ℝ) + 2) * 2 ^ m ≤ W / log W` whenever `1 ≤ W`, `64 ≤ log W`, and
 `m ≤ (1 / 4) * log W`. -/

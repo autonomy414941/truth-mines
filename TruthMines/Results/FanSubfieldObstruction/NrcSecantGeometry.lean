@@ -11,6 +11,8 @@ is nonzero. Thus every nonrational parameter gives an 11-arc.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary

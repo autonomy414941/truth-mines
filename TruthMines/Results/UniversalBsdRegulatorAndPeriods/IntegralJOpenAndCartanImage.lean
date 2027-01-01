@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -1320,7 +1321,7 @@ private theorem exists_unified_span_neg_hyperbolic
     obtain ⟨ι_ℓ⟩ := (inferInstance : Nonempty (qbar →+* Qpbar ℓ))
     by_cases hord : HasNonFormalEllTorsion A B ℓ ι_ℓ
     · obtain ⟨Ψ_p, hΨ_p_solv⟩ := hL₀_open ℓ hℓ_L₀
-      have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = sl2ToGL s :=
+      have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s :=
         hΨ_p_solv 1 (GK K_gauss) derivedSeries_one_le_GK_gauss
       obtain ⟨Ψ_ord, hcompat, _, hdiag, hinertia⟩ :=
         ordinary_adic_tower_and_diag A B ℓ hℓ5 hℓ_good ι_ℓ hord

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.SpatialCharts
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineFamily
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.AffineFamily
 
 /-! # The affine cover of the blowup at zero time
 
@@ -13,7 +13,7 @@ cover the blowup even for an infinitely generated centre. -/
 open AlgebraicGeometry CategoryTheory Polynomial
 open scoped Polynomial
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (deformationScheme polynomialTime)
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation (deformationScheme polynomialTime)
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "J" => center I

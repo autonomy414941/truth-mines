@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.DiracMixture
-public import TruthMines.Results.SlicingSharpness.Mixture
+public import TruthMines.Core.Analysis.TransportDual.DyadicLayers
 public import TruthMines.Results.CriticalFourierDisk.Allocation
 
 /-!
@@ -11,6 +11,7 @@ public import TruthMines.Results.CriticalFourierDisk.Allocation
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -22,8 +23,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
 open Finset
 
 open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp

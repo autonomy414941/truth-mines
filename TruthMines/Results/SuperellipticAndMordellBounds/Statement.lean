@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Statement
+public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
+public import TruthMines.Core.Analysis.SubexponentialGrowth
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 set_option autoImplicit false
 
@@ -14,6 +16,8 @@ Public definitions and claim statements for `TruthMines.Results.SuperellipticAnd
 @[expose] public section
 
 noncomputable section
+
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 
@@ -61,7 +65,6 @@ open scoped Polynomial
 open NumberField
 open TruthMines.Core
 open TruthMines.Core.NumberTheory
-open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.SuperellipticAndMordellBounds
 
 /-- **Curve- and Field-Uniform Sub-Exponential Height Bound for General Hyperelliptic Equations**:

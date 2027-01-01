@@ -17,8 +17,8 @@ cells at different covered sets to be processed in the same stage.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk On Ch pt bind pt_bind sum_bind zero_bind)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk On Ch pt bind pt_bind sum_bind zero_bind)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]

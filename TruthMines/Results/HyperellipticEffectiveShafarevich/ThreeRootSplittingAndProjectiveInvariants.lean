@@ -3,7 +3,8 @@ module
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.OddDegreeWeierstrassAndGoodReduction
 public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
 
 /-!
 # Three-Root Splitting Subextensions & Polynomial Bounds on Projective Root Invariants
@@ -49,6 +50,9 @@ open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
@@ -600,7 +604,7 @@ lemma exists_global_ringOfIntegers_monic_lift_at_place {K : Type*} [Field K] [Nu
   have hgv_sep : g_v.Separable := affineScalePoly_separable hmon hsep (inv_ne_zero hs_ne) 0
   have hdiscr_int_Z : IsIntegral ℤ g_v.discr := by
     let G₀ := g_v.SplittingField
-    letI : CharZero G₀ := charZero_of_ringHom (algebraMap K G₀)
+    letI : CharZero G₀ := charZero_of_injective_ringHom (algebraMap K G₀).injective
     letI : IsScalarTower ℚ K G₀ := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
     letI : FiniteDimensional ℚ G₀ := Module.Finite.trans K G₀
     letI : NumberField G₀ := {}
@@ -1948,7 +1952,7 @@ theorem depressed_projective_invariants_height_bound
   refine ⟨C_inv, hC_inv_pos, ?_⟩
   intro K _ _ hdeg_K f₁ hmon hsep hdeg_n hcoeff_sub S S_rad hcond_rad hlocal_unram hlocal_rad
   let G := f₁.SplittingField
-  letI : CharZero G := charZero_of_ringHom (algebraMap K G)
+  letI : CharZero G := charZero_of_injective_ringHom (algebraMap K G).injective
   letI : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   letI : FiniteDimensional ℚ G := Module.Finite.trans K G
   letI : NumberField G := {}

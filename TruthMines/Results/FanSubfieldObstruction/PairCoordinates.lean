@@ -14,6 +14,8 @@ The same parent row must be recovered for all choices of determinant pair.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset TruthMines.ArcMatrixKernelRigidity

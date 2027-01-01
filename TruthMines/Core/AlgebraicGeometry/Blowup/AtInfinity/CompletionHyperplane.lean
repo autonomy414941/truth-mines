@@ -16,7 +16,7 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 attribute [local instance] completionRing
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open NormalDeformation
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)

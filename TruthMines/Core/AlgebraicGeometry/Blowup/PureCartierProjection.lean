@@ -1,15 +1,15 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.CartierScalarRegularity
-public import TruthMines.Core.Geometry.EtaleMotives.PureScalarFundamental
-public import TruthMines.Core.Geometry.EtaleMotives.SectionZeroFlatComparison
-public import TruthMines.Core.Geometry.EtaleMotives.AffineIdealSheafPullback
-public import TruthMines.Core.Geometry.EtaleMotives.ScalarCutProper
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.CartierScalarRegularity
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.PureScalarFundamental
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.SectionZeroFlatComparison
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.AffineIdealSheafPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ScalarCutProper
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureTimeTransfer
 /-! # Proper covariance on the nonreduced effective exceptional schemes -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Order
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open ChowPush SingularTame
 universe u

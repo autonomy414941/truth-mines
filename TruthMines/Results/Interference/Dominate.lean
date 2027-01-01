@@ -16,7 +16,7 @@ open conflict neighborhoods of the recorded endpoints.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (pt bind bind_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (pt bind bind_bind)
 
 namespace Graph
 
