@@ -38,7 +38,7 @@ theorem core_bad_card_le {polymers : Finset P} {support : P → Finset X}
     {bad : Finset X} {F : Finset P} (hF : F ∈ forcedCores polymers support bad) :
     (bad.card : ℝ) ≤ ∑ p ∈ F, size support p := by
   rw [← core_covered_card_eq hF]
-  exact_mod_cast card_le_card (mem_coverFamilies.mp (mem_forcedCores.mp hF).1).2.2
+  exact_mod_cast Finset.card_le_card (mem_coverFamilies.mp (mem_forcedCores.mp hF).1).2.2
 
 /-- One term of the actual bad factor carries the full source weight and
 a leftover exp(-(kappa+3)|bad| - kappa T) when its total diameter is >= T. -/
@@ -61,9 +61,9 @@ theorem badFactor_term_bound (polymers : Finset P) (support : P → Finset X)
   have hdel' : -deletedLog polymers support K (covered support F) ≤ ε * ∑ p ∈ F, size support p := by
     have hh : ∑ x ∈ covered support F, kpA support ε (single x) =
       ε * ∑ p ∈ F, size support p := by
-      simp only [kpA,size,hsingle,card_singleton,Nat.cast_one,mul_one,sum_const,nsmul_eq_mul]
-      rw [← core_covered_card_eq hF]
-      ring
+      calc
+        _ = ((covered support F).card : ℝ) * ε := by simp [kpA,size,hsingle,nsmul_eq_mul]
+        _ = _ := by rw [core_covered_card_eq hF]; ring
     rw [hh,Real.norm_eq_abs] at hdel
     exact (neg_le_abs _).trans hdel
   have hsize := core_bad_card_le hF
@@ -79,8 +79,8 @@ theorem badFactor_term_bound (polymers : Finset P) (support : P → Finset X)
     _ ≤ (∏ p ∈ F, z p) *
         Real.exp ((∑ p ∈ F, ((κ+4)*size support p + κ*diam p)) -
           (κ+3)*(bad.card : ℝ)-κ*T) := by
-      gcongr
-      exact hK _
+      exact mul_le_mul (Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) (fun p _ => hK p))
+        (Real.exp_le_exp.mpr hexp) (Real.exp_pos _).le (prod_nonneg fun p _ => hz p)
     _ = _ := by
       simp_rw [majorantWeight,prod_mul_distrib,← Real.exp_sum]
       rw [← mul_assoc, mul_comm (Real.exp _),mul_assoc,← Real.exp_add]
@@ -100,13 +100,13 @@ theorem core_majorant_sum_le (polymers : Finset P) (support : P → Finset X)
   apply sub_le_sub_right
   calc
     _ ≤ ∏ x ∈ bad, Real.exp ε := by
-      refine prod_le_prod (fun _ _ => by positivity) fun x _ => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun x _ => ?_
       have he := Real.add_one_le_exp (∑ p ∈ polymers.filter (fun p => x ∈ support p), majorantWeight support diam z κ p)
       exact (by simpa [add_comm] using he : (1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), majorantWeight support diam z κ p) ≤ _).trans
         (Real.exp_le_exp.mpr (hs x _ fun p hp => (mem_filter.mp hp).2))
     _ = _ := by rw [← Real.exp_sum, sum_const, nsmul_eq_mul, mul_comm]
 
-private theorem exp_sub_one_le_mul_exp {s : ℝ} (hs : 0 ≤ s) :
+private theorem exp_sub_one_le_mul_exp {s : ℝ} (_hs : 0 ≤ s) :
     Real.exp s - 1 ≤ s * Real.exp s := by
   have hh := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-s)) (Real.exp_pos s).le
   rw [← Real.exp_add,neg_add_cancel,Real.exp_zero] at hh
@@ -164,7 +164,7 @@ theorem badFactor_bound (polymers : Finset P) (support : P → Finset X)
       ε*(bad.card : ℝ)*Real.exp (-(κ+2)*(bad.card : ℝ)) := by
   simpa [badFactor] using badFactor_subcollection_bound polymers support diam bad
     (T := 0) hκ hε₀ hε₁ hz hK hd hn hs single hsingle hb
-      (forcedCores polymers support bad) Subset.rfl (fun F _ => sum_nonneg fun p _ => hd p)
+      (forcedCores polymers support bad) Finset.Subset.rfl (fun F _ => sum_nonneg fun p _ => hd p)
 
 open Classical in
 /-- The part of the actual bad factor whose core contains at least one
@@ -184,12 +184,46 @@ theorem windingCoreFactor_bound (polymers : Finset P) (support : P → Finset X)
     ‖windingCoreFactor polymers support diam K bad T‖ ≤
       ε*(bad.card : ℝ)*Real.exp (-(κ+2)*(bad.card : ℝ))*Real.exp (-κ*T) := by
   classical
-  rw [← mul_assoc,← Real.exp_add]
+  rw [mul_assoc,← Real.exp_add]
   unfold windingCoreFactor
   apply badFactor_subcollection_bound polymers support diam bad hκ hε₀ hε₁
     hz hK hd hn hs single hsingle hb _ (filter_subset _ _)
   intro F hF
   obtain ⟨p,hp,hdiam⟩ := (mem_filter.mp hF).2
   exact hdiam.trans (single_le_sum (fun q _ => hd q) hp)
+
+/-- Pointwise Theorem 2 isolation and both true bad-factor bounds under
+the source site majorant. The site-envelope theorem gives the common
+quasilocal weight separately, including for varying configurations.
+No comparison between different torus shapes is asserted here. -/
+theorem forcedGas_isolation (polymers : Finset P) (support : P → Finset X)
+    (diam : P → ℝ) (bad : Finset X) {K z : P → ℝ} {κ ε : ℝ} (A : ℝ)
+    (hκ : 0 ≤ κ) (hε₀ : 0 ≤ ε) (hε₁ : ε ≤ 1)
+    (hz : ∀ p, 0 ≤ z p) (hK : ∀ p, ‖K p‖ ≤ z p)
+    (hd : ∀ p, 0 ≤ diam p) (hn : ∀ p, (support p).Nonempty)
+    (hs : SiteMajorant support diam z κ ε)
+    (single : X → P) (hsingle : ∀ x, support (single x) = {x}) :
+    Real.exp (-A) * mandatoryGas polymers support bad K =
+      Real.exp (-A - (-clusterLog polymers support K)) * badFactor polymers support K bad ∧
+    (bad = ∅ → badFactor polymers support K bad = 1) ∧
+    (bad.Nonempty → ‖badFactor polymers support K bad‖ ≤
+      ε*(bad.card : ℝ)*Real.exp (-(κ+2)*(bad.card : ℝ))) ∧
+    (∀ T, bad.Nonempty → ‖windingCoreFactor polymers support diam K bad T‖ ≤
+      ε*(bad.card : ℝ)*Real.exp (-(κ+2)*(bad.card : ℝ))*Real.exp (-κ*T)) := by
+  have hW := weighted_kp_of_siteMajorant support diam z hε₁ hz hn hs
+  have hKP := real_kp_of_majorant support hK hz
+    (hW.of_weighted (kpD_nonneg support diam hκ hd))
+  refine ⟨action_weighted_factorization _ _ _ A hn hKP,?_,?_,?_⟩
+  · intro h; subst bad; exact badFactor_empty _ _ _
+  · exact badFactor_bound polymers support diam bad hκ hε₀ hε₁ hz hK hd hn hs single hsingle
+  · intro T
+    exact windingCoreFactor_bound polymers support diam bad hκ hε₀ hε₁ hz hK hd hn hs single hsingle
+
+/-- Invariance of the unconstrained potential under an actual
+configuration transformation preserving the real activity kernels. -/
+theorem clusterLog_invariant {V : Type*} (polymers : Finset P) (support : P → Finset X)
+    (K : V → P → ℝ) (g : V → V) (h : ∀ v p, K (g v) p = K v p) (v : V) :
+    clusterLog polymers support (K (g v)) = clusterLog polymers support (K v) := by
+  rw [show K (g v) = K v from funext (h v)]
 
 end TruthMines.Results.YangMills4DMassGap.ForcedGasIsolation

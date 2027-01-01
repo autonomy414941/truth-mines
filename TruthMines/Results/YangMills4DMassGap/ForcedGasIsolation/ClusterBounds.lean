@@ -199,6 +199,7 @@ theorem source_site_quasilocal (support : P → Finset X) (diam z : P → ℝ)
     rw [siteEnvelope,Set.indicator_of_mem (show c ∈ {c : Cluster P | touches support {x} c} from hc)]
     exact clusterReal_weighted_le_envelope support hK hz c
 
+omit [DecidableEq X] in
 /-- Uniform deletion bound for an arbitrary union U of sites, by the
 actual per-site bounds. The finite family may be any restriction. -/
 theorem deletedLog_abs_le (polymers : Finset P) (support : P → Finset X)
