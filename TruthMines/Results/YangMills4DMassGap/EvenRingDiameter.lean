@@ -87,9 +87,11 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
     obtain ⟨x,a,y,b,he,ha,hb⟩ :=
       split_even_word (l.rotate j) hh (by simpa using hl)
     have h₁ : F j = a.countP mark + if mark x then 1 else 0 := by
-      rw [F,he,halfCount_split mark x y a b ha]
+      dsimp only [F]
+      rw [he,halfCount_split mark x y a b ha]
     have h₂ : F (j+1) = a.countP mark + if mark y then 1 else 0 := by
-      rw [F,← List.rotate_rotate,he,halfCount_cross mark x y a b ha]
+      dsimp only [F]
+      rw [← List.rotate_rotate,he,halfCount_cross mark x y a b ha]
     have hc := hcnt j
     rw [he,List.countP_append] at hc
     have hx : mark x=false := by
@@ -127,8 +129,10 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
   have h₁ := hbal pre.length
   have h₂ := hbal (pre.length+1)
   have hcnt' := hcnt pre.length
-  rw [F,he,halfCount_split mark x y a b ha] at h₁
-  rw [F,← List.rotate_rotate,he,halfCount_cross mark x y a b ha] at h₂
+  dsimp only [F] at h₁
+  rw [he,halfCount_split mark x y a b ha] at h₁
+  dsimp only [F] at h₂
+  rw [← List.rotate_rotate,he,halfCount_cross mark x y a b ha] at h₂
   rw [he,List.countP_append] at hcnt'
   have hy : mark y=true := by
     cases hy:mark y <;> simp [hmark,hy] at h₁ h₂ ⊢ <;> omega

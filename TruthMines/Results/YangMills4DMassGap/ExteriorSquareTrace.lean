@@ -47,6 +47,7 @@ private def pairOf (s : powersetCard I 2 × Bool) : {p : I×I // p.1≠p.2} :=
       have := (enumSub s.1).injective h
       exact (by decide : (0:Fin 2)≠1) this⟩
 
+omit [Fintype I] in
 private theorem pairOf_unordered (s : powersetCard I 2 × Bool) :
     ({(pairOf s).val.1,(pairOf s).val.2}:Finset I)=s.1.val := by
   rcases s with ⟨s,b⟩
@@ -90,7 +91,7 @@ private theorem pairMinor_compound (A : Matrix I I R) (p : powersetCard I 2×Boo
     pairMinor A (pairOf p).val = A.compound 2 p.1 p.1 := by
   rw [Matrix.compound_apply,Matrix.det_fin_two]
   rcases p with ⟨s,b⟩
-  cases b <;> (simp [pairOf,pairMinor,Matrix.submatrix_apply]; ring)
+  cases b <;> simp [pairOf,pairMinor,Matrix.submatrix_apply]
 
 /-- Twice the trace on the genuine second compound equals the ordinary
 trace square minus the trace of the ordinary square. -/
@@ -110,12 +111,12 @@ theorem two_trace_compound (A : Matrix I I R) :
     intro p hp
     exact hz p (Finset.mem_filter.mp hp).2
   rw [hzero,add_zero]
-  rw [Finset.sum_subtype (Finset.univ.filter (fun p:I×I=>p.1≠p.2)) (fun p=>by simp)]
+  rw [Finset.sum_subtype (p:=fun p:I×I=>p.1≠p.2) (Finset.univ.filter (fun p:I×I=>p.1≠p.2)) (fun p=>by simp)]
   let e : powersetCard I 2×Bool ≃ {p:I×I // p.1≠p.2} :=
     Equiv.ofBijective pairOf pairOf_bijective
   rw [← e.sum_comp (fun p=>pairMinor A p.val)]
   simp only [e,Equiv.ofBijective_apply,pairMinor_compound,Fintype.sum_prod_type]
-  simp [Matrix.trace,Matrix.diag_apply,mul_comm,two_mul]
+  simp [Matrix.trace,Matrix.diag_apply,two_mul,Finset.sum_add_distrib]
 
 theorem compound_pow (A : Matrix I I R) (L : ℕ) :
     (A^L).compound 2 = (A.compound 2)^L := by
