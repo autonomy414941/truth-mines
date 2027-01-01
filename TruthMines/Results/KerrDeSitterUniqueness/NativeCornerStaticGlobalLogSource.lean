@@ -125,13 +125,14 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
     let t0:=z 0
     let p:OrbitPlane:=(z 1,0)
     have hp:p∈W:=⟨hz,⟨by linarith,ha⟩⟩
-    have hzE:E t0 p=z:=by
+    have hzE:staticEdgeOrbitChart t0 false p=z:=by
       rw [staticEdgeOrbitChart_coords]
       change microscopicEuclidean (z 0+0,z 1)=z
       rw [add_zero,microscopicEuclidean_leftInv]
     have H:g t0=ᶠ[𝓝 p]G∘E t0:=by
       filter_upwards [hW.mem_nhds hp] with q hq
       have hw:inv t0 (E t0 q)=q:=by
+        change ((staticEdgeOrbitChart t0 false q) 1,(staticEdgeOrbitChart t0 false q) 0-t0)=q
         rw [staticEdgeOrbitChart_coords]
         change (q.1,t0+q.2-t0)=q
         ext <;> simp
@@ -139,7 +140,7 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
       rw [hw] at h
       exact h.symm
     have hLap:conformalLaplacian 1 (G∘E t0) p=Δ G z:=by
-      have hmap:E t0 p∈U:=hzE.symm▸hz
+      have hmap:staticEdgeOrbitChart t0 false p∈U:=hzE.symm▸hz
       have Hc:=staticEdgeOrbit_conductivity t0 false hU (q:=fun _=>1) contDiffOn_const hSmooth hmap
       have hs:ContDiffAt ℝ ∞ (G∘E t0) p:=(hSmooth.contDiffAt (hU.mem_nhds hmap)).comp p (staticEdgeOrbitChart_smooth t0 false).contDiffAt
       change conformalDiv 1 (fun _=>1) (G∘E t0) p=conductivityDiv (fun _=>1) G (E t0 p) at Hc
@@ -148,7 +149,9 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
       have HL:conformalLaplacian 1 (G∘E t0) p=orbD 0 (orbD 0 (G∘E t0)) p+orbD 1 (orbD 1 (G∘E t0)) p:=by
         change (1:ℝ)⁻¹^2*orbD 0 (orbD 0 (G∘E t0)) p+orbD 1 (orbD 1 (G∘E t0)) p=_
         norm_num
-      rw [HL,Hc,hzE]
+      rw [HL,Hc]
+      change conductivityDiv (fun _=>1) G (staticEdgeOrbitChart t0 false p)=Δ G z
+      rw [hzE]
       unfold conductivityDiv
       simp only [one_mul]
       rw [euclidean_laplacian_eq_partial_sum (hSmooth.contDiffAt (hU.mem_nhds hz))]
@@ -180,7 +183,7 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
     change Real.log (staticEdgeCoefficient v 0 upper (0,t))=_
     rw [staticEdgeCoefficient_axis_eq v hv 0 t upper,zero_add]
 
-private theorem global_unit_normal_integral {δ:ℝ}(hδ:0<δ)(s:ℝ)
+private theorem global_unit_normal_integral {δ:ℝ}(_hδ:0<δ)(s:ℝ)
     (F:ℝ→ℝ)(hF:IntegrableOn F (Icc 0 δ)):
     IntegrableOn (fun z:E₂=>F (z 1)) (cornerPackedRect s (s+1) 0 δ)∧
       (∫z in cornerPackedRect s (s+1) 0 δ,F (z 1))=∫d in Icc 0 δ,F d:=by
@@ -335,6 +338,7 @@ theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(hD:
     apply ((H' 0).continuousOn.add (H' 1).continuousOn).congr
     intro z hz
     rw [euclidean_laplacian_eq_partial_sum (hGs.contDiffAt (hV.mem_nhds hz)),Fin.sum_univ_two]
+    rfl
   have hmeas:Measurable (V.indicator (fun z=>|Δ G z|^4)):=by
     classical
     rw [show V.indicator (fun z=>|Δ G z|^4)=V.piecewise (fun z=>|Δ G z|^4) (fun _=>0) by
@@ -351,8 +355,13 @@ theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(hD:
     _≤∫z in K,27*(|Q z|^4+(2*L)^4*(z 1)^(-(4/5):ℝ)+D^8):=
       integral_mono_ae hInt hMajI (hae.mono fun z hz=>hMajor z hz.1 hz.2)
     _=27*((∫z in K,|Q z|^4)+(2*L)^4*J+δ*D^8):=by
-      rw [integral_const_mul,integral_add ((hQ s).1.add (Hpow.1.const_mul ((2*L)^4))) Hconst.1,
-        integral_add (hQ s).1 (Hpow.1.const_mul ((2*L)^4)),integral_const_mul,Hpow.2,hConst]
+      have I1:=integral_add ((hQ s).1.add (Hpow.1.const_mul ((2*L)^4))) Hconst.1
+      change (∫z in K,|Q z|^4+(2*L)^4*(z 1)^(-(4/5):ℝ)+D^8)=
+        (∫z in K,|Q z|^4+(2*L)^4*(z 1)^(-(4/5):ℝ))+(∫z in K,D^8) at I1
+      have I2:=integral_add (hQ s).1 (Hpow.1.const_mul ((2*L)^4))
+      change (∫z in K,|Q z|^4+(2*L)^4*(z 1)^(-(4/5):ℝ))=
+        (∫z in K,|Q z|^4)+(∫z in K,(2*L)^4*(z 1)^(-(4/5):ℝ)) at I2
+      rw [integral_const_mul,I1,I2,integral_const_mul,Hpow.2,hConst]
     _≤M:=by dsimp [M];linarith [(hQ s).2]
 
 /-- The actual global logarithmic coefficient has its exact inward
