@@ -190,8 +190,11 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
   have ef : Continuous (compactnessEnergy S T) := (compactnessEnergy_smooth S T).continuous
   have Hf : (fun p:OrbitPlane=>1-compactnessEnergy S T p+w p-v p)=
       fun p=>(1-compactnessEnergy S T p)+(w p-v p) := by funext p; ring
-  rw [Hf,compactnessWeightedSlice_add (continuous_const.sub ef) (ws.continuous.sub vs.continuous),
-    compactnessWeightedSlice_sub continuous_const ef,compactnessWeightedSlice_const] at I
+  have A := compactnessWeightedSlice_add (f:=fun p:OrbitPlane=>1-compactnessEnergy S T p)
+    (g:=fun p=>w p-v p) (continuous_const.sub ef) (ws.continuous.sub vs.continuous) x
+  have B := compactnessWeightedSlice_sub (f:=fun _:OrbitPlane=>1) (g:=compactnessEnergy S T)
+    continuous_const ef x
+  rw [Hf,A,B,compactnessWeightedSlice_const] at I
   exact I
 
 end TruthMines.Results.KerrDeSitterUniqueness
