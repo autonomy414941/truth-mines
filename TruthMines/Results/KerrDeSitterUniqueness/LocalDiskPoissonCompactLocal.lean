@@ -35,8 +35,9 @@ private theorem global_smooth_bounded_poisson_C1_subseq {R M N : ℝ}
   let : FiniteDimensional ℝ DiskJet1 := ContinuousLinearMap.finiteDimensional
   let : ProperSpace DiskJet1 := FiniteDimensional.proper_real DiskJet1
   let Y := ℝ×DiskJet1
+  have hfd (n : ℕ) : ContDiff ℝ ∞ (fderiv ℝ (q n)) := (hq n).fderiv_right (by simp)
   let F₀ (n : ℕ) : C(K,Y) := ⟨fun x=>(q n x,fderiv ℝ (q n) x),
-    ((hq n).continuous.prodMk ((hq n).fderiv_right (by simp)).continuous).continuousOn.domRestrict⟩
+    ((hq n).continuous.prodMk (hfd n).continuous).continuousOn.domRestrict⟩
   let F (n : ℕ) : K→ᵇY := BoundedContinuousFunction.mkOfCompact (F₀ n)
   let E : Set (K→ᵇY) := range F
   obtain ⟨D,hD,hb⟩ := bounded_poisson_fderiv_inner hR hM hN
