@@ -45,7 +45,10 @@ private theorem cornerNormalized_gradient_unit_integral {M:ℝ}(hM:0<M)(t l u:�
       apply setIntegral_congr_fun ((measurableSet_Icc.prod measurableSet_Icc).preimage (cornerShiftEquiv t).measurable)
       intro z _
       exact cornerNormalizedPull_planarGradient_norm hM t ((hf.differentiable (by simp)) _)
-    _=_:=by rw [integral_div,cornerShift_integral]
+    _=_:=by
+      rw [integral_div]
+      exact congrArg (fun x:ℝ=>x/M) (cornerShift_integral t
+        (fun p=>Real.sqrt (conformalDot 1 f f p)) (Icc t (t+1)×ˢ Icc l u))
 
 private theorem cornerNormalized_source_unit_integral (M t l u:ℝ)
     (f:OrbitPlane→ℝ)(hf:∀p∈Icc t (t+1)×ˢ Icc l u,ContDiffAt ℝ ∞ f p):
@@ -57,8 +60,13 @@ private theorem cornerNormalized_source_unit_integral (M t l u:ℝ)
       (-conformalLaplacian 1 f (cornerShiftEquiv t z))/M:=by
       apply setIntegral_congr_fun ((measurableSet_Icc.prod measurableSet_Icc).preimage (cornerShiftEquiv t).measurable)
       intro z hz
+      change -Laplacian.laplacian (cornerNormalizedPull M t f) z=
+        (-conformalLaplacian 1 f (cornerShiftEquiv t z))/M
       rw [cornerNormalizedPull_laplacian M t (hf _ hz),neg_div]
-    _=_:=by rw [integral_div,cornerShift_integral]
+    _=_:=by
+      rw [integral_div]
+      exact congrArg (fun x:ℝ=>x/M) (cornerShift_integral t
+        (fun p=>-conformalLaplacian 1 f p) (Icc t (t+1)×ˢ Icc l u))
 
 theorem nativeCorner_normalized_energy_integral (S:Space)(T:GlobalTwist S)(left north:Bool)
     {r0 δ B d t:ℝ}(hr:0<r0)(hrx:r0<S.μ*Real.pi)(hry:r0<Real.pi)(ht:0≤t):
@@ -160,7 +168,7 @@ theorem nativeCornerEscaping_normalized_energy_zero_of_constant
     intro z hz
     have h:z 1∈Icc 0 (Real.pi/2):=hz.2
     exact ⟨by change -(Real.pi/6)<z 1;linarith [h.1,Real.pi_pos],by linarith [h.2,Real.pi_pos]⟩
-  have hΣ:Tendsto (fun n=>∫z in K0,‖planarGradient (sigma (ψ n)) z‖) atTop (𝓝 0):=by
+  have hSig:Tendsto (fun n=>∫z in K0,‖planarGradient (sigma (ψ n)) z‖) atTop (𝓝 0):=by
     simpa only [cornerCenteredSigma_gradient] using hGL K0 (cornerPackedRect_compact _ _ _ _) hk0
   obtain ⟨hlA,hlH⟩:=nativeCornerEscaping_local_disk_inputs S T left north hr hry hrδ hδ hδπ hB hd hparam t ht hM A H
   have hq(K:Set E₂)(hK:IsCompact K)(hKD:K⊆nativeCornerStrip (-(5*Real.pi/12)) (5*Real.pi/12)):
@@ -183,7 +191,7 @@ theorem nativeCornerEscaping_normalized_energy_zero_of_constant
   have hWH:=corner_patch_source_zero H w sigma ψ hψ v hs hlH hw hv hc (cornerPackedRect_compact _ _ _ _) hkH
   have hLim:Tendsto (fun n=>(∫z in K0,‖planarGradient (sigma (ψ n)) z‖)+
       (∫z in KA,-Laplacian.laplacian (q (ψ n)) z)+(∫z in KH,-Laplacian.laplacian (w (ψ n)) z)) atTop (𝓝 0):=by
-    simpa only [add_zero] using (hΣ.add hQA).add hWH
+    simpa only [add_zero] using (hSig.add hQA).add hWH
   apply hLim.congr'
   filter_upwards [hψ.tendsto_atTop.eventually (tendsto_atTop.1 ht 0)] with n hn
   exact (nativeCorner_normalized_energy_integral (S (ψ n)) (T (ψ n)) left north hr
