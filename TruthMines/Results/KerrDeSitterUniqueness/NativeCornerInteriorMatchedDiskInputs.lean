@@ -101,7 +101,7 @@ private theorem center_disk_moment {f:E₂→ℝ}{K:Set E₂}{R N:ℝ}(c:E₂)
 theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
     (hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)(hrδ:r0≤δ)(hδ:0<δ)
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)
-    (hη:0<η)(hR:0<R)(hRη:4*R≤η/2)(hR1:4*R≤1/2)(hRπ:4*R≤Real.pi/24):
+    (_hη:0<η)(hR:0<R)(hRη:4*R≤η/2)(hR1:4*R≤1/2)(hRπ:4*R≤Real.pi/24):
     ∃tmin≥2,∃N≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool)(t:ℝ),
       tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
