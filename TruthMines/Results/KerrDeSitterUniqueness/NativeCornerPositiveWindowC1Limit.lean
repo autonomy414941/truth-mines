@@ -108,7 +108,7 @@ theorem nativeCornerD0Normalized_limit_global_sine_of_positive_windows
       dsimp [q,z,j,u]
       rw [nativeCornerD0NormalizedDensity_eval,nativeCornerD0NormalizedDensity_eval,add_zero]
       change _ / D n (t n)=D n (t n+s)/D n (t n)*(_/D n (t n+s))
-      field_simp [hcD.ne',hsD.ne'] <;> ring
+      field_simp [hcD.ne',hsD.ne']
     rw [he]
     constructor
     · calc
@@ -232,7 +232,7 @@ theorem nativeCornerD0Normalized_positive_window_C1_limit
     intro z hz
     obtain ⟨r,hr',hrU,Cq,Hq⟩:=hHv z (hUV hz)
     obtain ⟨s,hs',hsU,Cp,HP⟩:=hHp z hz
-    obtain ⟨a,ha',haU,Cσ,HΣ⟩:=hHσ z hz
+    obtain ⟨a,ha',haU,Cσ,Hsig⟩:=hHσ z hz
     let ρ:=min r (min s a)
     have hr₀:ρ≤r:=min_le_left _ _
     have hs₀:ρ≤s:=(min_le_right _ _).trans (min_le_left _ _)
@@ -249,7 +249,7 @@ theorem nativeCornerD0Normalized_positive_window_C1_limit
     · intro x hx y hy
       rw [(hσk x (haU (closedBall_subset_closedBall ha₀ hx))).fderiv,
         (hσk y (haU (closedBall_subset_closedBall ha₀ hy))).fderiv]
-      exact HΣ x (closedBall_subset_closedBall ha₀ hx) y (closedBall_subset_closedBall ha₀ hy)
+      exact Hsig x (closedBall_subset_closedBall ha₀ hx) y (closedBall_subset_closedBall ha₀ hy)
   exact ⟨Dstar,hDb.1,hDp,S',T',t',fun n=>hclass (ψ n),ht',hD.comp hψ.tendsto_atTop,hwin',
     v,p,σ,hv,hp,hσ,hpos,hedge,hHolder,hlimq,hlimp,c,hc,C,hC,Hsin⟩
 
