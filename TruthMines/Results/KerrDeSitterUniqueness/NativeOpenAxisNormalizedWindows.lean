@@ -81,7 +81,7 @@ private theorem physicalTargetPoint_ae_of_normalized (S : Space) {K : Set OrbitP
   apply (physicalTargetPoint_measurableEmbedding S).ae_map_iff.mp
   rw [← (physicalTargetPoint_measurableEmbedding S).restrict_map,physicalTargetPoint_map_volume,
     Measure.restrict_smul]
-  exact ae_smul_measure h _
+  exact Measure.ae_smul_measure h _
 
 /-- For arbitrary length, both physical pullbacks are integrable; their
 nonnegativity follows from the genuine conformal norm and coercive
