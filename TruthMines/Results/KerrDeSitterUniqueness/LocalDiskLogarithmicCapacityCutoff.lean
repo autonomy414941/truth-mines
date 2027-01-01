@@ -36,7 +36,7 @@ private theorem logCutoffOrigin_nonneg_le (R k:ℝ)(x:Plane):
     0≤logCutoffOrigin R k x∧logCutoffOrigin R k x≤1:=by
   by_cases hx:x=0
   · simp [logCutoffOrigin,hx]
-  · simp only [logCutoffOrigin,hx,if_false]
+  · simp only [logCutoffOrigin,hx,ite_false]
     exact ⟨Real.smoothTransition.nonneg _,Real.smoothTransition.le_one _⟩
 
 private theorem logCutoffOrigin_inner {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
@@ -48,7 +48,7 @@ private theorem logCutoffOrigin_inner {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
     dsimp [logCutoffInner] at H
     rw [Real.log_mul hR.ne' (Real.exp_pos _).ne',Real.log_exp] at H
     have harg:1≤logCutoffArg R k ‖x‖:=(le_div_iff₀ hk).mpr (by linarith)
-    rw [logCutoffOrigin,if_neg hz,Real.smoothTransition.one_of_one_le harg]
+    rw [logCutoffOrigin,ite_eq_right hz,Real.smoothTransition.one_of_one_le harg]
 
 private theorem logCutoffOrigin_outer {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
     (hx:R≤‖x‖):logCutoffOrigin R k x=0:=by
@@ -56,7 +56,7 @@ private theorem logCutoffOrigin_outer {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
   have hz:x≠0:=norm_pos_iff.mp hn
   have harg:logCutoffArg R k ‖x‖≤0:=
     div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (Real.log_le_log hR hx)) hk.le
-  rw [logCutoffOrigin,if_neg hz,Real.smoothTransition.zero_of_nonpos harg]
+  rw [logCutoffOrigin,ite_eq_right hz,Real.smoothTransition.zero_of_nonpos harg]
 
 private theorem logCutoffOrigin_inner_germ {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
     (hx:‖x‖<logCutoffInner R k):
@@ -195,10 +195,10 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
     calc _=∫r in Ioo R (R+1),(0:ℝ):=setIntegral_congr_fun measurableSet_Ioo hlarge
          _=0:=by simp
   have hsplit:=intervalIntegral.integral_add_adjacent_intervals
-    (hg.intervalIntegrable (0:ℝ) a) (hg.intervalIntegrable a R)
+    (hg.intervalIntegrable (μ:=volume) (0:ℝ) a) (hg.intervalIntegrable (μ:=volume) a R)
   rw [hI0,zero_add] at hsplit
   have hsplit':=intervalIntegral.integral_add_adjacent_intervals
-    (hg.intervalIntegrable (0:ℝ) R) (hg.intervalIntegrable R (R+1))
+    (hg.intervalIntegrable (μ:=volume) (0:ℝ) R) (hg.intervalIntegrable (μ:=volume) R (R+1))
   rw [hI2,add_zero] at hsplit'
   have hpoint (r:ℝ)(hr:r∈Icc a R):g r≤(surfaceMass*M^2/k^2)*r⁻¹:=by
     have hr0:0<r:=ha.trans_le hr.1
@@ -224,7 +224,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
     continuousOn_const.mul (continuousOn_inv₀.mono (fun r hr=>by
       have h:=ha.trans_le hr.1
       exact h.ne'))
-  have hBound:=intervalIntegral.integral_mono_on haR (hg.intervalIntegrable a R)
+  have hBound:=intervalIntegral.integral_mono_on (μ:=volume) haR (hg.intervalIntegrable (μ:=volume) a R)
     (hInv.intervalIntegrable_of_Icc haR) hpoint
   rw [hglobal,hball,←hsplit',←hsplit]
   calc
