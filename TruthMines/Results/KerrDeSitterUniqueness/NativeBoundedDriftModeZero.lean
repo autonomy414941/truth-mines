@@ -35,7 +35,7 @@ private theorem mode_cosh_barrier_sign {a lam:ℝ}(hlam:3<lam)(ha:|a|≤2)(t:ℝ
   have H:a*Real.sinh t≤2*Real.cosh t:=by
     calc
       _≤|a*Real.sinh t|:=le_abs_self _
-      _=|a|*|Real.sinh t|:=abs_mul _ _
+      _=|a| * |Real.sinh t|:=abs_mul _ _
       _≤2*|Real.sinh t|:=mul_le_mul_of_nonneg_right ha (abs_nonneg _)
       _≤2*Real.cosh t:=mul_le_mul_of_nonneg_left hs (by norm_num)
   have hg:0<(lam-3)*Real.cosh t:=mul_pos (by linarith) (Real.cosh_pos _)
@@ -86,7 +86,7 @@ private theorem bounded_drift_mode_nonpos {a h:ℝ→ℝ}{lam M:ℝ}
   have hloc:IsLocalMax u z:=hmax.isLocalMax
     (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hzi) Ioo_subset_Icc_self)
   have hd0:deriv u z=0:=hloc.deriv_eq_zero
-  have hdd:deriv (deriv u) z≤0:=isLocalMax_deriv_deriv_nonpos us.contDiffAt hloc
+  have hdd:deriv (deriv u) z≤0:=SecondOrderLinearOperator.isLocalMax_deriv_deriv_nonpos us.contDiffAt hloc
   have dU:deriv u=fun t=>deriv h t-δ*Real.sinh t:=by
     funext t
     exact (((hh.differentiable two_ne_zero t).hasDerivAt).sub
