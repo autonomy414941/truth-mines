@@ -40,8 +40,9 @@ private theorem axis_endpoint_ball_subset {R h s:ℝ}
   intro z hz
   let c:=microscopicEuclidean (s,0)
   have hdist:‖z-c‖≤4*h:=by simpa only [mem_closedBall,dist_eq_norm] using hz
-  have hc:‖c‖≤2*R:=by simpa [c] using (microscopicEuclidean_norm_le ((s,0):OrbitPlane)).trans
-    (by simpa using hs)
+  have hc:‖c‖≤2*R:=by
+    have H:=microscopicEuclidean_norm_le ((s,0):OrbitPlane)
+    exact (show ‖c‖≤|s| by simpa [c] using H).trans hs
   have htri:=norm_add_le (z-c) c
   rw [sub_add_cancel] at htri
   apply mem_ball_zero_iff.mpr
@@ -83,7 +84,8 @@ theorem nativeOpenAxis_matched_select_endpoint_small_mass {Λ J A r0 δ B Mmax �
       (r0≤S.μ*Real.pi/2) → r0/4≤c → c≤S.μ*Real.pi-r0/4 →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
       nativePolarNormalization S T r0 δ B (r0/4)≤Mmax →
-      let R:=r0/2048
+      classical
+  let R:=r0/2048
       let D:=nativeOpenAxisReferenceDisk (r0/4)
       let f:=(fun z=>Real.log (S.U z*S.V z))∘nativeOpenAxisChart S north c
       let m:=(∫z in D,f z)/volume.real D
