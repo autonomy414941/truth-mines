@@ -19,9 +19,33 @@ For $0<\alpha\le1$ this is the classical **big** bounded Hölder space. The impl
 - [Inclusion.lean](Inclusion.lean): `lowerCLM` is the whole-space lower-order Hölder inclusion for `α ≤ 1`, with norm at most two; bounded Lipschitz regularity supplies the lower-order Hölder estimates used in the Schauder chapter.
 - [Invariant.lean](Invariant.lean): arbitrary families of source symmetries define closed linear subspaces with inherited completeness for complete codomain. This covers periodicity and evenness as particular invariance constraints; no separately chosen coordinate system, dimension or period is built into the API.
 
+### Calculus and compact even periodic subspaces
+
+The weighted angular Schauder chapter adds native bounded pointwise multiplication
+(`Product`, `TameProduct`), affine pullback and pointwise probability averaging
+(`AffinePullback`, `Averaging`, `AffineAverage`), bounded jet composition and
+local estimates (`Composition`, `LocalBounds`, `CompactExtension`), and explicit
+smooth radial coefficient and lift estimates. They use actual derivatives at
+every point, not merely the jets on a finite sampling set.
+
+`Periodic` constructs `EvenPeriodic2 m α` as the closed submodule for the two
+genuine translations and two separate reflections, of period 2π. `PeriodicDerivatives`
+provides the actual angular partial derivatives and vanishing of their first
+normal derivative at the reflection axes. `UniformJetLimit`, `CompactJets` and
+`PeriodicCompact` give sequential compactness of bounded balls in the topology
+of every uniform derivative jet; the limit retains its given top Hölder bound.
+`LowerCompact` and `CompactSupportEhrling` give lower-order compactness
+and interpolation at 0 < α < 1. `PeriodicUniformNorm` provides the
+ordinary function supremum norm of the even periodic spaces.
+`CompactSupportJets` gives bounded-jet compactness on a common compact support;
+`PeriodicCompactInclusion` gives actual compact operators for every strict
+order-lowering inclusion of the even periodic spaces. No top-order smooth
+density is used. These tools support the [actual round-product Schauder estimate
+and zonal Fredholm theorem](../EllipticRegularity/Schauder/README.md).
+
 ## Scope and references
 
-This is the global Banach construction and its bounded linear differential calculus, not an elliptic PDE estimate or a Fredholm solvability theorem. It uses the existing Mathlib bounded continuous function norm and native Hölder and Fréchet differentiation APIs.
+The Hölder-space modules provide the global Banach construction and its actual calculus and compact interpolation. The elliptic PDE estimates and Fredholm solvability statements belong to the independent Schauder chapter. It uses the existing Mathlib bounded continuous function norm and native Hölder and Fréchet differentiation APIs.
 
 - D. Nenning and A. Rainer, *On groups of Hölder diffeomorphisms and their regularity*, §2.1, printed p. 4, [author's PDF](https://www.tuwien.at/mg/arainer/wp-content/uploads/2025/03/hoelder-ode.pdf#page=4). The global max-norm construction above specializes their open-domain definition to the whole domain $U=E$.
 - L. C. Evans, *Partial Differential Equations*, 2nd ed., §5.1, Theorem 1 and equation (3): completeness of classical Hölder spaces, with a sum-of-partial-derivatives norm convention in finite dimension. The classical whole-space case in finite dimension has an equivalent norm; this construction uses the max-norm convention and works for a normed source and Banach codomain.
