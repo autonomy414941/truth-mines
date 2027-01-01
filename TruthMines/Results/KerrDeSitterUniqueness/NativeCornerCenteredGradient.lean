@@ -58,11 +58,14 @@ theorem cornerCommonGradient_centered_compact
     have h:=hKU hz.1
     have h0:cornerExpandedLower<z 1:=h.1
     unfold cornerExpandedLower at h0
-    exact ⟨by linarith [Real.pi_pos],by linarith [hz.2,Real.pi_pos]⟩
+    have hz0:z 1≤Real.pi/4:=hz.2
+    exact ⟨by linarith [Real.pi_pos],by linarith [hz0,Real.pi_pos]⟩
   have hU1:K1⊆nativeCornerStrip (Real.pi/12) (11*Real.pi/12):=by
     intro z hz
     have h:=hKU hz.1
-    exact ⟨by linarith [hz.2,Real.pi_pos],by linarith [h.2,Real.pi_pos]⟩
+    have hz1:Real.pi/4≤z 1:=hz.2
+    have h1:z 1<2*Real.pi/3:=h.2
+    exact ⟨by linarith [hz1,Real.pi_pos],by linarith [h1,Real.pi_pos]⟩
   have hu:K0∪K1=K:=by
     ext z
     change (z∈K∧z 1≤Real.pi/4)∨(z∈K∧Real.pi/4≤z 1)↔z∈K
