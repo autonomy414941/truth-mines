@@ -104,7 +104,7 @@ private theorem cornerEscaping_one_disk (M t:ℕ→ℝ)(f sigma:ℕ→OrbitPlane
       simpa only [div_eq_mul_inv,mul_zero] using
         (tendsto_const_nhds (x:=C*K)).mul hInv
     have hLim:Tendsto (fun n=>Real.sqrt (C*K/M n)*Real.sqrt (volume.real V)) atTop (𝓝 0):=by
-      simpa only [Real.sqrt_zero,zero_mul] using
+      simpa only [Function.comp_apply,Real.sqrt_zero,zero_mul] using
         (Real.continuous_sqrt.continuousAt.tendsto.comp hScale).mul
           (tendsto_const_nhds (x:=Real.sqrt (volume.real V)))
     apply squeeze_zero' (Eventually.of_forall fun n=>integral_nonneg (fun _=>norm_nonneg _)) _ hLim
