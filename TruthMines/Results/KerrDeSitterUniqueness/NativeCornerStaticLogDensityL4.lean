@@ -233,7 +233,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
       exact ((fderiv ℝ f z-fderiv ℝ f z₀).le_opNorm (stdBasis 0)).trans (by rw [norm_stdBasis,mul_one];exact HD)
     rw [hLog 0 p hp,abs_div,abs_of_nonneg (hm.trans_le (hgpos p hpA)).le]
     calc
-      _≤((K:ℝ)*p.1^(4/5:ℝ))/m:=div_le_div₀ (by positivity) hV hm (hgpos p hpA)
+      _≤((K:ℝ)*p.1^(4/5:ℝ))/m:=div_le_div₀ (mul_nonneg K.coe_nonneg (Real.rpow_nonneg hp.1.1.le _)) hV hm (hgpos p hpA)
       _=_:=by unfold L;ring
   have hGPbound(i:Fin 2)(p:OrbitPlane)(hp:p∈W):|orbD i G p|≤B:=by
     have hpA:=hWA hp
@@ -247,7 +247,13 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     have H:=hQmom (t0-a) (t0+a)
     have J:IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^4)
         (cornerPackedRect (t0-a) (t0+a) 0 (Real.pi/2)):=by
-      simpa only [Real.rpow_natCast] using H
+      have E':(fun z:E₂=>|cornerStaticPotential Λ Dstar σ z|^4) =
+          (fun z:E₂=>|cornerStaticPotential Λ Dstar σ z|^(4:ℝ)):=by
+        funext z
+        exact (Real.rpow_natCast _ 4).symm
+      rw [E'];exact H
+    change IntegrableOn ((fun z:E₂=>|cornerStaticPotential Λ Dstar σ z|^4)∘staticEdgeOrbitChart t0 upper)
+      (Icc 0 a×ˢIcc (-a) a)
     apply staticEdge_integrableOn ha (by linarith [Real.pi_pos])
     apply J.mono_set
     intro z hz
@@ -265,9 +271,10 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     unfold D0
     linarith
   have hDrift(p:OrbitPlane)(hp:p∈W):|(2/p.1)*orbD 0 G p|≤(2*L)*p.1^(-(1/5):ℝ):=by
-    rw [abs_mul,abs_of_nonneg (by positivity :0≤2/p.1)]
+    have hN:0≤(2:ℝ)/p.1:=div_nonneg (by norm_num) hp.1.1.le
+    rw [abs_mul,abs_of_nonneg hN]
     calc
-      _≤(2/p.1)*(L*p.1^(4/5:ℝ)):=mul_le_mul_of_nonneg_left (hNormal p hp) (by positivity)
+      _≤(2/p.1)*(L*p.1^(4/5:ℝ)):=mul_le_mul_of_nonneg_left (hNormal p hp) hN
       _=2*L*(p.1^(4/5:ℝ)/p.1):=by ring
       _=_:=by rw [←Real.rpow_sub_one hp.1.1.ne',show (4/5:ℝ)-1= -(1/5) by norm_num]
   have hMajor(p:OrbitPlane)(hp:p∈W):
@@ -276,9 +283,11 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     have H:|conformalLaplacian 1 G p|≤|Qe p| +(2*L)*p.1^(-(1/5):ℝ)+D0:=by
       rw [hGPeq p hp]
       calc
-        _≤| -Qe p-(2/p.1)*orbD 0 G p| +|conformalDot 1 G G p|:=abs_sub _ _
-        _≤(| -Qe p| +|(2/p.1)*orbD 0 G p|)+|conformalDot 1 G G p|:=by gcongr;exact abs_sub _ _
-        _≤_:=by rw [abs_neg];gcongr;exact hDrift p hp;exact hDot p hp
+        _≤abs (-Qe p-(2/p.1)*orbD 0 G p)+abs (conformalDot 1 G G p):=abs_sub _ _
+        _≤(abs (-Qe p)+abs ((2/p.1)*orbD 0 G p))+abs (conformalDot 1 G G p):=by gcongr;exact abs_sub _ _
+        _≤_:=by
+          rw [abs_neg]
+          gcongr <;> first | exact hDrift p hp | exact hDot p hp
     calc
       _≤(|Qe p| +(2*L)*p.1^(-(1/5):ℝ)+D0)^4:=pow_le_pow_left₀ (abs_nonneg _) H 4
       _≤27*(|Qe p|^4+((2*L)*p.1^(-(1/5):ℝ))^4+D0^4):=
