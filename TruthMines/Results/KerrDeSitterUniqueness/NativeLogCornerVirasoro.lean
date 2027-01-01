@@ -196,9 +196,13 @@ theorem nativePhysical_virasoro_tensor (S:Space)(T:GlobalTwist S)(k:ℝ)
   change cornerVirasoroTensor μ ρ S.a a P T.Y p 0 0-
     cornerVirasoroTensor μ ρ S.a a P T.Y p 1 1=0∧cornerVirasoroTensor μ ρ S.a a P T.Y p 0 1=0
   constructor
-  · simp only [cornerVirasoroTensor,hDD,hD,ha,hP,hV,d_orb00 μ us,d_orb00 μ vs,d_orb0,d_orb1,ρ,μ]
+  · unfold cornerVirasoroTensor
+    rw [hDD 0 0,hDD 1 1]
+    simp only [hD,ha,hP,hV,d_orb00 μ us,d_orb00 μ vs,d_orb0,d_orb1,ρ,μ]
     linear_combination (norm:= (field_simp [u0.ne',v0.ne'];ring)) -k*H0
-  · simp only [cornerVirasoroTensor,hDD,hD,ha,hP,hV,d_orb01,d_orb0,d_orb1,ρ,μ]
+  · unfold cornerVirasoroTensor
+    rw [hDD 0 1]
+    simp only [hD,ha,hP,hV,d_orb0,d_orb1,ρ,μ]
     linear_combination (norm:= (field_simp [u0.ne',v0.ne'];ring)) (k/2)*H1
 
 private theorem corner_logRadius_gradient {r0:ℝ}(hr:0<r0)(z:OrbitPlane):
@@ -214,19 +218,19 @@ private theorem corner_logRadius_gradient {r0:ℝ}(hr:0<r0)(z:OrbitPlane):
     (sliceY_hasDeriv (contDiff_const.sub contDiff_fst) z.1 z.2).unique (hasDerivAt_const z.2 (Real.log r0-z.1))⟩
 
 /-- Both actual logarithmic-cylinder traceless Einstein constraints.
-The radial correction in Σ is exactly the coordinate Hessian correction. -/
+The radial correction in sbar is exactly the coordinate Hessian correction. -/
 theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left north:Bool)
     {r0:ℝ}(hr:0<r0){z:OrbitPlane}(hz:logCornerMap S.μ left north r0 z∈Exterior):
     let R:=logCornerR S T left north r0
     let A:=logCornerA S T left north r0
     let P:=logCornerP S T left north r0
-    let Σ:=logCornerSigma S left north r0
+    let sbar:=logCornerSigma S left north r0
     let Y:=logCornerActualY S T left north r0
     orbD 0 (orbD 0 R) z-orbD 1 (orbD 1 R) z-
-      2*(orbD 0 Σ z*orbD 0 R z-orbD 1 Σ z*orbD 1 R z)-
+      2*(orbD 0 sbar z*orbD 0 R z-orbD 1 sbar z*orbD 1 R z)-
       2*R z*(orbD 0 A z*orbD 0 P z-orbD 1 A z*orbD 1 P z)+
       R z/(2*Real.exp (4*P z))*((orbD 0 Y z)^2-(orbD 1 Y z)^2)=0 ∧
-    orbD 0 (orbD 1 R) z-orbD 0 Σ z*orbD 1 R z-orbD 1 Σ z*orbD 0 R z-
+    orbD 0 (orbD 1 R) z-orbD 0 sbar z*orbD 1 R z-orbD 1 sbar z*orbD 0 R z-
       R z*(orbD 0 A z*orbD 1 P z+orbD 1 A z*orbD 0 P z)+
       R z/(2*Real.exp (4*P z))*orbD 0 Y z*orbD 1 Y z=0:=by
   let m:=logCornerMap S.μ left north r0
@@ -241,7 +245,7 @@ theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left no
   let R:=logCornerR S T left north r0
   let A:=logCornerA S T left north r0
   let P:=logCornerP S T left north r0
-  let Σ:=logCornerSigma S left north r0
+  let sbar:=logCornerSigma S left north r0
   let Y:=logCornerActualY S T left north r0
   have hρ:ContDiff ℝ ∞ ρ:=contDiff_const.mul ((U_smooth S).mul (V_smooth S))
   have ha:ContDiffAt ℝ ∞ a (m z):=(U_smooth S).contDiffAt.log (U_pos S hz).ne'
@@ -257,16 +261,16 @@ theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left no
   have Apull:A=fun w=>(a∘m) w-Real.log κ:=rfl
   have Ppull:P=p∘m:=rfl
   have Ypull:Y=T.Y∘m:=rfl
-  have Spull:Σ=fun w=>(S.a∘m) w+Real.log (logCornerRadius r0 w):=rfl
+  have Spull:sbar=fun w=>(S.a∘m) w+Real.log (logCornerRadius r0 w):=rfl
   have AD(i:Fin 2):orbD i A z=orbD i (a∘m) z:=by
     rw [Apull]
     unfold orbD
     rw [fderiv_sub_const]
-  have S0:orbD 0 Σ z=orbD 0 (S.a∘m) z-1:=by
+  have S0:orbD 0 sbar z=orbD 0 (S.a∘m) z-1:=by
     rw [Spull,orbD_add_at ((S.a_smooth.comp hm).differentiable (by simp) z)
       ((logCorner_logRadius_smooth hr).differentiable (by simp) z), (corner_logRadius_gradient hr z).1]
     ring
-  have S1:orbD 1 Σ z=orbD 1 (S.a∘m) z:=by
+  have S1:orbD 1 sbar z=orbD 1 (S.a∘m) z:=by
     rw [Spull,orbD_add_at ((S.a_smooth.comp hm).differentiable (by simp) z)
       ((logCorner_logRadius_smooth hr).differentiable (by simp) z), (corner_logRadius_gradient hr z).2,add_zero]
   have H:=logCornerPull_traceless_hessian S.μ r0 left north (z:=z) hρ.contDiffAt
@@ -294,10 +298,10 @@ theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left no
       sx*sy*(Z^2-X^2)*d S.μ 0 (d S.μ 1 ρ) (m z)-orbD 1 (ρ∘m) z:=by
     linarith only [H.2]
   change orbD 0 (orbD 0 R) z-orbD 1 (orbD 1 R) z-
-    2*(orbD 0 Σ z*orbD 0 R z-orbD 1 Σ z*orbD 1 R z)-
+    2*(orbD 0 sbar z*orbD 0 R z-orbD 1 sbar z*orbD 1 R z)-
     2*R z*(orbD 0 A z*orbD 0 P z-orbD 1 A z*orbD 1 P z)+
     R z/(2*Real.exp (4*P z))*((orbD 0 Y z)^2-(orbD 1 Y z)^2)=0∧
-    orbD 0 (orbD 1 R) z-orbD 0 Σ z*orbD 1 R z-orbD 1 Σ z*orbD 0 R z-
+    orbD 0 (orbD 1 R) z-orbD 0 sbar z*orbD 1 R z-orbD 1 sbar z*orbD 0 R z-
     R z*(orbD 0 A z*orbD 1 P z+orbD 1 A z*orbD 0 P z)+
     R z/(2*Real.exp (4*P z))*orbD 0 Y z*orbD 1 Y z=0
   unfold cornerVirasoroTensor at Hre Him
