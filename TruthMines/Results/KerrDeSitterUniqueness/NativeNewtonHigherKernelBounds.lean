@@ -17,6 +17,7 @@ one-sided regularity result is asserted here.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxSize 512
 open Set Filter Metric MeasureTheory Function
 open scoped Topology ContDiff BigOperators RealInnerProductSpace
 open TruthMines.Core.Analysis.EllipticRegularity
@@ -61,7 +62,20 @@ theorem gamma_third_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(w u v:E n):
       ((-(n:ℝ)*radialWeight n x/‖x‖^2) • innerSL ℝ x) x:=by
     rw [←radialWeight_fderiv (by omega:0<n) hx]
     exact hw0.hasFDerivAt
-  have hcoef:= (hasFDerivAt_const (c:=(n:ℝ)) x).div (hasStrictFDerivAt_norm_sq x).hasFDerivAt hr
+  have hcoef0:=((hasStrictFDerivAt_norm_sq x).hasFDerivAt.rpow_const
+      (p:=(-1:ℝ)) (Or.inl hr)).const_mul (n:ℝ)
+  have hcoef:HasFDerivAt (fun y:E n=>(n:ℝ)/‖y‖^2)
+      ((-2*(n:ℝ)/(‖x‖^2)^2) • innerSL ℝ x) x:=by
+    convert hcoef0 using 1
+    · funext y
+      rw [Real.rpow_neg_one]
+      ring
+    · ext z
+      simp only [smul_apply,smul_eq_mul]
+      rw [show (-1:ℝ)-1= -2 by norm_num,Real.rpow_neg (sq_nonneg ‖x‖),
+        show (2:ℝ)=((2:ℕ):ℝ) by norm_num,Real.rpow_natCast]
+      field_simp
+      ring
   have hU:HasFDerivAt (fun y:E n=>inner ℝ y u) (innerSL ℝ u) x:=by
     convert (innerSL ℝ u).hasFDerivAt (x:=x) using 1
     funext y
@@ -99,8 +113,8 @@ theorem gamma_third_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     have hsum:|A+B+D-Q|≤|A|+|B|+|D|+|Q|:=by
       calc
         _≤|A+B+D|+|Q|:=abs_sub _ _
-        _≤(|A+B|+|D|)+|Q|:=by gcongr;exact abs_add _ _
-        _≤_:=by gcongr;exact abs_add _ _
+        _≤(|A+B|+|D|)+|Q|:=by gcongr;exact abs_add_le _ _
+        _≤_:=by gcongr;exact abs_add_le _ _
     calc
       _≤((n:ℝ)*radialWeight n x/‖x‖^2)*(|A|+|B|+|D|+|Q|):=
         mul_le_mul_of_nonneg_left hsum (by positivity)
@@ -113,8 +127,9 @@ theorem gamma_third_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
       _=_:=by unfold C;field_simp;ring
   have E:C=((n:ℝ)*((n:ℝ)+5))*‖x‖^(-(n:ℝ)-1)/euclideanSurfaceMass n:=by
     unfold C
-    rw [radialWeight_eq,←Real.rpow_sub_one (norm_ne_zero_iff.mpr hx)]
-    ring
+    rw [radialWeight_eq,show (n:ℝ)*((n:ℝ)+5)*(‖x‖^(-(n:ℝ))/euclideanSurfaceMass n)/‖x‖=
+      (n:ℝ)*((n:ℝ)+5)*(‖x‖^(-(n:ℝ))/‖x‖)/euclideanSurfaceMass n by ring,
+      ←Real.rpow_sub_one (norm_ne_zero_iff.mpr hx)]
   rw [←E]
   apply ContinuousLinearMap.opNorm_le_bound _ hC
   intro w
@@ -159,11 +174,10 @@ theorem cutGamma_exact_scaling {n:ℕ}{ε:ℝ}(hε:0<ε)(x:E n):
     unfold cutArg
     rw [hnorm]
     field_simp
-    ring
   have hG:gamma n x=ε^((2:ℝ)-n)*gamma n (ε⁻¹ • x):=by
     rw [gamma_eq,gamma_eq,hnorm,Real.mul_rpow (inv_nonneg.mpr hε.le) (norm_nonneg _),
       Real.inv_rpow hε.le]
-    field_simp [Real.rpow_ne_zero_of_pos hε]
+    field_simp [(Real.rpow_pos_of_pos hε _).ne']
   unfold cutGamma cutEta
   rw [harg]
   nth_rw 1 [hG]
@@ -211,7 +225,8 @@ theorem cutGamma_hessian_norm_bound {n:ℕ}(hn:3≤n):
   have hs:0<euclideanSurfaceMass n:=euclideanSurfaceMass_pos (by omega)
   let K:=fderiv ℝ (fderiv ℝ (cutGamma (n:=n) 1))
   have hK:Continuous K:=(((cutGamma_smooth (n:=n) (by norm_num:0<(1:ℝ))).fderiv_right (m:=∞) (by simp)).fderiv_right (m:=∞) (by simp)).continuous
-  obtain ⟨M,hM⟩:=(isCompact_closedBall (0:E n) 2).exists_bound_of_continuousOn hK.continuousOn
+  have hNorm:Continuous (fun z:E n=>‖K z‖):=continuous_norm.comp hK
+  obtain ⟨M,hM⟩:=(isCompact_closedBall (0:E n) 2).exists_bound_of_continuousOn hNorm.continuousOn
   let B:=max M 0
   let C:=max (B*2^(n:ℝ)) (((n:ℝ)+1)/euclideanSurfaceMass n)
   have hB:0≤B:=le_max_right _ _
@@ -228,13 +243,16 @@ theorem cutGamma_hessian_norm_bound {n:ℕ}(hn:3≤n):
   · have hxB:ε⁻¹ • x∈closedBall (0:E n) 2:=by
       rw [mem_closedBall,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr hε),inv_mul_eq_div]
       exact (div_le_iff₀ hε).mpr (le_of_not_gt houter)
-    have hKx:‖K (ε⁻¹ • x)‖≤B:=(hM _ hxB).trans (le_max_left _ _)
+    have hKx:‖K (ε⁻¹ • x)‖≤B:=by
+      have J:=hM _ hxB
+      rw [Real.norm_of_nonneg (norm_nonneg (K (ε⁻¹ • x)))] at J
+      exact J.trans (le_max_left _ _)
     have H:=cutGamma_scaled_hessian_norm hε x hB hKx
     have hpow:ε^(-(n:ℝ))≤(‖x‖/2)^(-(n:ℝ)):=
       Real.rpow_le_rpow_of_nonpos (half_pos hr) (by linarith [le_of_not_gt houter]) (neg_nonpos.mpr (Nat.cast_nonneg _))
     have hEq:(‖x‖/2)^(-(n:ℝ))=2^(n:ℝ)*‖x‖^(-(n:ℝ)):=by
       rw [Real.div_rpow hr.le (by norm_num:0≤(2:ℝ)),Real.rpow_neg (by norm_num:0≤(2:ℝ))]
-      field_simp [Real.rpow_ne_zero_of_pos (by norm_num:0<(2:ℝ))]
+      field_simp [(Real.rpow_pos_of_pos (by norm_num:0<(2:ℝ)) _).ne']
       ring
     rw [hEq] at hpow
     calc
