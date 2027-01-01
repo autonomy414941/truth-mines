@@ -53,7 +53,7 @@ theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠
     rw [directional_components,directional_components]
     unfold rotateTangent
     ext <;> simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
-    all_goals field_simp [S.μ_pos.ne'] <;> ring
+    all_goals (field_simp [S.μ_pos.ne']; ring)
   have ac(t:ℝ)(ht:t∈Ioo 0 r)(i:Fin 2):
       HasDerivAt (fun s=>if i=0 then (deriv q s).1 else (deriv q s).2)
         (geoAcceleration S.μ F (q t) (deriv q t).1 (deriv q t).2 i) t:=by

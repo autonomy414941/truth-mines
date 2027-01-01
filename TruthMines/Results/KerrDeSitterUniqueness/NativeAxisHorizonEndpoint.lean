@@ -33,7 +33,8 @@ private theorem root_endpoint_limit {γ β:ℝ→OrbitPlane}
     have H:ContinuousAt Real.sqrt (0:ℝ):=Real.continuous_sqrt.continuousAt
     refine ⟨by simpa only [Real.sqrt_zero] using (H.tendsto.mono_left
       (show 𝓝[>] (0:ℝ)≤𝓝 0 from nhdsWithin_le_nhds)),?_⟩
-    exact self_mem_nhdsWithin.mono fun s hs=>Real.sqrt_pos.2 hs
+    have E:∀ᶠ t in 𝓝[>] (0:ℝ),0<t:=self_mem_nhdsWithin
+    exact E.mono fun s hs=>Real.sqrt_pos.2 hs
   have T:=hb.tendsto.comp (root.mono_right nhdsWithin_le_nhds)
   refine T.congr' ?_
   filter_upwards [root.eventually agree,self_mem_nhdsWithin] with t ht tp
@@ -113,11 +114,13 @@ theorem native_axis_coordinate_limit (S:Space)(T:GlobalTwist S)
     have vr'(x y:ℝ):v' (-x,y)=v' (x,y)∧v' (2*Real.pi-x,y)=v' (x,y)∧v' (x,-y)=v' (x,y):=by
       refine ⟨(S.v₀_reflected x (Real.pi-y)).1,(S.v₀_reflected x (Real.pi-y)).2.1,?_⟩
       change S.v₀ (x,Real.pi-(-y))=S.v₀ (x,Real.pi-y)
-      convert (S.v₀_reflected x (Real.pi-y)).2.2.2 using 1 <;> ring
+      rw [show Real.pi-(-y)=2*Real.pi-(Real.pi-y) by ring]
+      exact (S.v₀_reflected x (Real.pi-y)).2.2.2
     have ar'(x y:ℝ):a' (-x,y)=a' (x,y)∧a' (2*Real.pi-x,y)=a' (x,y)∧a' (x,-y)=a' (x,y):=by
       refine ⟨(S.a_reflected x (Real.pi-y)).1,(S.a_reflected x (Real.pi-y)).2.1,?_⟩
       change S.a (x,Real.pi-(-y))=S.a (x,Real.pi-y)
-      convert (S.a_reflected x (Real.pi-y)).2.2.2 using 1 <;> ring
+      rw [show Real.pi-(-y)=2*Real.pi-(Real.pi-y) by ring]
+      exact (S.a_reflected x (Real.pi-y)).2.2.2
     have inside':MapsTo γ' (Ioo 0 L) Exterior:=fun t ht=>
       ⟨(inside ht).1,sub_pos.mpr (inside ht).2.2,sub_lt_self _ (inside ht).2.1⟩
     have ylim':Tendsto (fun t=>(γ' t).2) (𝓝[>] (0:ℝ)) (𝓝 0):=by
@@ -136,9 +139,13 @@ theorem native_axis_coordinate_limit (S:Space)(T:GlobalTwist S)
       funext s;dsimp [rev,γ'];rw [show L-(L-s)=s by ring]
     rw [eq] at jd
     obtain ⟨x,hx,lim⟩:=lower_polar_start_limit S.μ_pos hL vs' as' V' A' vp' vr' ar'
-      (fun t ht=>(jd t ht).1) inside' ylim' distance' (fun t ht=>(jd t ht).2.2.1) (fun t ht=>(jd t ht).2.2.2)
+      (fun t ht=>(jd t ht).1) inside' ylim' distance'
+      (fun t ht=>by rw [←congrFun eq t];exact (jd t ht).2.2.1)
+      (fun t ht=>by rw [←congrFun eq t]; exact (jd t ht).2.2.2)
     have H:=((verticalReflect_smooth Real.pi).continuous.continuousAt (x:=(x,0))).tendsto.comp lim
     refine ⟨x,hx,?_⟩
-    simpa only [Function.comp_def,γ',verticalReflect_involutive,verticalReflect,sub_zero] using H
+    change Tendsto (fun t=>verticalReflect Real.pi (verticalReflect Real.pi (γ t))) _ (𝓝 (verticalReflect Real.pi (x,0))) at H
+    rw [show (fun t=>verticalReflect Real.pi (verticalReflect Real.pi (γ t)))=γ from funext (fun t=>verticalReflect_involutive Real.pi (γ t))] at H
+    simpa [verticalReflect] using H
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
