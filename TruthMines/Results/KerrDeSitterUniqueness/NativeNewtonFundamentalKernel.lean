@@ -82,8 +82,7 @@ theorem gamma_fderiv {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
   ext y
   simp only [smul_apply,smul_eq_mul,radialWeight,
     show ((2:ℝ)-n)/2-1=-(n:ℝ)/2 by ring]
-  field_simp
-  <;> ring
+  field_simp; ring
 
 theorem radialWeight_fderiv {n:ℕ}(_hn:0<n){x:E n}(hx:x≠0):
     fderiv ℝ (radialWeight n) x=(-(n:ℝ)*radialWeight n x/‖x‖^2) • innerSL ℝ x:=by
@@ -121,7 +120,9 @@ theorem gamma_hessian_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(u v:E n):
       ((-(n:ℝ)*radialWeight n x/‖x‖^2) • innerSL ℝ x) x:=by
     rw [←radialWeight_fderiv (by omega : 0<n) hx]
     exact hd.hasFDerivAt
-  rw [H.fderiv_eq,(hw.smul (innerSL ℝ (E:=E n)).hasFDerivAt).fderiv]
+  have hd' := (hw.smul (innerSL ℝ (E:=E n)).hasFDerivAt).fderiv
+  change fderiv ℝ (fun y=>radialWeight n y • innerSL ℝ y) x=_ at hd'
+  rw [H.fderiv_eq,hd']
   simp only [ContinuousLinearMap.add_apply,smul_apply,
     ContinuousLinearMap.smulRight_apply,smul_eq_mul,innerSL_apply_apply]
   ring
@@ -137,7 +138,7 @@ theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     rw [gamma_hessian_apply hn hx,abs_mul,abs_of_nonneg hw]
     have hs:0≤(n:ℝ)/‖x‖^2:=by positivity
     calc
-      _≤radialWeight n x*(|(inner ℝ u v)|+(n:ℝ)/‖x‖^2*|(inner ℝ x u)|*|(inner ℝ x v)|):=by
+      _≤radialWeight n x*(abs (inner ℝ u v)+(n:ℝ)/‖x‖^2*abs (inner ℝ x u)*abs (inner ℝ x v)):=by
         apply mul_le_mul_of_nonneg_left _ hw
         simpa only [abs_mul,abs_of_nonneg hs] using
           (abs_sub (inner ℝ u v) ((n:ℝ)/‖x‖^2*(inner ℝ x u)*(inner ℝ x v)))
@@ -164,12 +165,12 @@ theorem gamma_laplacian_zero {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
       ![EuclideanSpace.basisFun (Fin n) ℝ i,EuclideanSpace.basisFun (Fin n) ℝ i]=
       radialWeight n x*(1-(n:ℝ)/‖x‖^2*(x i)^2):=by
     rw [iteratedFDeriv_two_apply,gamma_hessian_apply hn hx]
+    simp only [EuclideanSpace.inner_basisFun_real]
     simp [pow_two]
   simp_rw [E,←Finset.mul_sum,Finset.sum_sub_distrib,←Finset.mul_sum]
   rw [←EuclideanSpace.real_norm_sq_eq]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
-  field_simp
-  <;> ring
+  field_simp; ring
 
 theorem gamma_locallyIntegrable {n:ℕ}(hn:3≤n):
     LocallyIntegrable (gamma n) (volume:Measure (E n)):=by
