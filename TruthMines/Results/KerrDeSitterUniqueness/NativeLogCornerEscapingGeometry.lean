@@ -41,7 +41,7 @@ theorem cornerShift_closedBall_rectangle (t:ℝ)(c:E₂){R l u:ℝ}
     simpa only [PiLp.sub_apply] using H
   obtain ⟨h0L,h0R⟩:=abs_le.mp h0
   obtain ⟨h1L,h1R⟩:=abs_le.mp h1
-  change cornerShiftEquiv t z∈_
+  change cornerShiftEquiv t z∈Icc (t+c 0-R) (t+c 0+R)×ˢ Icc l u
   rw [cornerShiftEquiv_apply]
   exact ⟨⟨by linarith,by linarith⟩,⟨by linarith,by linarith⟩⟩
 
