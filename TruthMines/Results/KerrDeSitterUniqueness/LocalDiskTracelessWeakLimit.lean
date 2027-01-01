@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskWeakPoissonL1Limit
+public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskCommonGradientWeakLimit
 import all TruthMines.Results.KerrDeSitterUniqueness.LocalDiskWeakSchauderGreen
 import Mathlib.Tactic
 
