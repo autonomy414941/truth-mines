@@ -54,10 +54,13 @@ theorem actionExp_tendsto {A : ℕ → Ω →ᵇ ℝ} {Alim : Ω →ᵇ ℝ}
     filter_upwards [h1] with n hn x
     simp only [S, Metric.mem_closedBall, dist_zero_right]
     have hx := hn x
-    rw [dist_eq_norm] at hx
+    rw [dist_eq_norm, norm_sub_rev] at hx
     have hnorm := norm_add_le (A n x - Alim x) (Alim x)
     rw [sub_add_cancel] at hnorm
-    exact hnorm.trans (by dsimp [B]; linarith [norm_coe_le_norm Alim x])
+    exact hnorm.trans (by
+      dsimp [B]
+      calc _ ≤ 1 + ‖Alim‖ := add_le_add hx.le (norm_coe_le_norm Alim x)
+           _ = _ := add_comm _ _)
   have hc : UniformContinuousOn (fun r : ℝ => Real.exp (-r)) S :=
     (isCompact_closedBall _ _).uniformContinuousOn_of_continuous
       (Real.continuous_exp.comp continuous_neg).continuousOn
@@ -72,9 +75,9 @@ def weightedFamily (A : Ω →ᵇ ℝ) (K : P → Ω →ᵇ ℝ) (Γ : Finset P)
     weightedFamily A K Γ x = Real.exp (-A x) * ∏ p ∈ Γ, K p x := by
   simp [weightedFamily, BoundedContinuousFunction.coe_prod]
 
+open Classical in
 /-- Rewrite the actual covered gas as a finite sum of fixed indicators
 multiplying continuous bounded factors. -/
-open Classical in
 theorem terminalDensity_eq_indicator_sum (polymers : Finset P) (support : P → Finset X)
     (bad : Ω → Finset X) (A : Ω →ᵇ ℝ) (K : P → Ω →ᵇ ℝ) (x : Ω) :
     terminalDensity polymers support bad A K x =
@@ -146,6 +149,7 @@ theorem terminalDensity_integrable (polymers : Finset P) (support : P → Finset
   exact ((weightedFamily A K Γ).continuous.integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)).indicator (hb Γ)
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] in
 /-- Uniform convergence of integrable densities on the probability space
 is convergence in L1, expressed by the integral of the absolute difference. -/
 theorem uniform_integral_abs_tendsto {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ}
@@ -163,6 +167,7 @@ theorem uniform_integral_abs_tendsto {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ
       exact le_of_lt (by simpa [dist_eq_norm, Real.norm_eq_abs, abs_sub_comm] using hn x)
   simpa using hle.trans_lt (by simpa using half_lt_self hε)
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] in
 theorem uniform_integral_tendsto {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ}
     (hQ : ∀ n, Integrable (Q n) μ) (hlim0 : Integrable Qlim μ)
     (hu : TendstoUniformly Q Qlim atTop) :
@@ -176,6 +181,7 @@ theorem uniform_integral_tendsto {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ}
   simpa [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg
       (integral_nonneg (fun x => abs_nonneg (Q n x-Qlim x)))] using hn
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] in
 /-- The a.e. nonnegativity of the actual positive pushforward is
 preserved by uniform convergence. It is not inferred from the activity
 bounds. -/
@@ -184,6 +190,6 @@ theorem uniform_nonneg_ae {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ}
     (hu : TendstoUniformly Q Qlim atTop) :
     ∀ᵐ x ∂μ, 0 ≤ Qlim x := by
   filter_upwards [ae_all_iff.2 hQ] with x hx
-  exact le_of_tendsto' (hu.tendsto_at x) hx
+  exact ge_of_tendsto' (hu.tendsto_at x) hx
 
 end TruthMines.Results.YangMills4DMassGap.TerminalPrecompactness

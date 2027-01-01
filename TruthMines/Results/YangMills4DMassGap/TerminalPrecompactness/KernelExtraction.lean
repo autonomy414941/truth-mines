@@ -55,6 +55,7 @@ theorem exists_common_kernel_subseq (K : ℕ → KernelBank X)
   refine ⟨φ,Klim,hφ,fun i => hlim0 i (mem_univ i),fun i => ?_⟩
   exact (tendsto_pi_nhds.mp hlim) i
 
+omit [Countable I] [∀ i, CompactSpace (X i)] in
 /-- Preservation of every closed kernel constraint, such as a common norm
 bound or a gauge, translation, or hypercubic symmetry equation. -/
 theorem common_kernel_subseq_closed {K : ℕ → KernelBank X} {Klim : KernelBank X}
