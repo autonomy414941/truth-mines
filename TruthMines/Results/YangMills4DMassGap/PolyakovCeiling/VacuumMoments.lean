@@ -54,7 +54,9 @@ private theorem winding_real_mean {n : ℕ} [NeZero n] (d : Fin 3) :
       (wilsonExpectation 2 (Fin.cons n S) β (windingTrace d.succ 0):ℂ) := by
   rw [initialWord_expectation, ← wilsonExpectationC_ofReal_eq]
   congr 1; funext U
-  rw [spatialWinding_at_time, insertTime_zero]
+  have hh := spatialWinding_at_time (S := S) U 0 d
+  rw [insertTime_zero] at hh
+  exact hh
 
 private theorem winding_sq_mean {n : ℕ} [NeZero n] (d : Fin 3) :
     (initialWord ((spatialWinding (S := S) d)*(spatialWinding d))).expectation β n =
@@ -63,9 +65,12 @@ private theorem winding_sq_mean {n : ℕ} [NeZero n] (d : Fin 3) :
   congr 1; funext U
   change (spatialWinding (S := S) d).1 (spatialSliceAt U 0) *
     (spatialWinding (S := S) d).1 (spatialSliceAt U 0) = _
-  rw [spatialWinding_at_time, insertTime_zero]
-  push_cast
-  ring
+  have hh := spatialWinding_at_time (S := S) U 0 d
+  rw [insertTime_zero] at hh
+  calc
+    _ = (windingTrace d.succ 0 U:ℂ)*(windingTrace d.succ 0 U:ℂ) :=
+      congrArg₂ (·*·) hh hh
+    _ = _ := by push_cast; ring
 
 private theorem winding_adjacent_mean {n : ℕ} [NeZero n] (hn : 2 ≤ n) (d : Fin 3) :
     (adjacentWord (spatialWinding (S := S) d) (spatialWinding d)).expectation β n =
@@ -73,9 +78,14 @@ private theorem winding_adjacent_mean {n : ℕ} [NeZero n] (hn : 2 ≤ n) (d : F
         (fun U => windingTrace d.succ 0 U*windingTrace d.succ (shiftSite 0 0) U):ℂ) := by
   rw [adjacentWord_expectation hn, ← wilsonExpectationC_ofReal_eq]
   congr 1; funext U
-  rw [spatialWinding_at_time, spatialWinding_at_time, insertTime_zero, insertTime_one]
-  push_cast
-  rfl
+  have hh := spatialWinding_at_time (S := S) U 0 d
+  have hh' := spatialWinding_at_time (S := S) U 1 d
+  rw [insertTime_zero] at hh
+  rw [insertTime_one] at hh'
+  calc
+    _ = (windingTrace d.succ 0 U:ℂ)*(windingTrace d.succ (shiftSite 0 0) U:ℂ) :=
+      congrArg₂ (·*·) hh hh'
+    _ = _ := (Complex.ofReal_mul _ _).symm
 
 /-- The genuine centered Polyakov vector in the physical Hilbert space. -/
 def windingVector (hβ : 0 ≤ β) (i : (transfer 2 S hβ).Index) (d : Fin 3) :
@@ -89,7 +99,8 @@ theorem windingVector_orthogonal (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     ⟪(transfer 2 S hβ).basis i, windingVector hβ i d⟫_ℂ = 0 := by
   have h := word_limit hβ hi hstrict (initialWord (spatialWinding d))
   simp only [initialWord, Word.width, List.length_nil, pow_zero, div_one] at h
-  change Tendsto _ atTop (𝓝 (⟪(transfer 2 S hβ).basis i, windingVector hβ i d⟫_ℂ)) at h
+  change Tendsto (fun k : ℕ => (initialWord (spatialWinding (S := S) d)).expectation β (k+2))
+    atTop (𝓝 (⟪(transfer 2 S hβ).basis i, windingVector hβ i d⟫_ℂ)) at h
   have h0 : (fun k : ℕ => (initialWord (spatialWinding (S := S) d)).expectation β (k+2)) =
       fun _ => (0:ℂ) := by
     funext k; rw [winding_real_mean, windingTrace_expectation_zero, Complex.ofReal_zero]
@@ -112,10 +123,14 @@ theorem winding_square_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
   have he : (initialWord (F*F)).op β = star (SliceObs.M F) * SliceObs.M F :=
     (initial_op (F*F)).trans hM
   change Tendsto _ atTop (𝓝 ⟪T.basis i, (initialWord (F*F)).op β (T.basis i)⟫_ℂ) at h
-  rw [he, ContinuousLinearMap.mul_apply, ← ContinuousLinearMap.adjoint_inner_right] at h
+  rw [he, ContinuousLinearMap.mul_apply, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right] at h
   have hh := (Complex.continuous_re.tendsto _).comp h
-  simpa only [Function.comp_apply, F, winding_sq_mean, Complex.ofReal_re,
-    inner_self_eq_norm_sq_to_K, windingVector] using hh
+  change Tendsto (fun k : ℕ => ((initialWord (F*F)).expectation β (k+2)).re) atTop
+    (𝓝 (⟪F.M (T.basis i), F.M (T.basis i)⟫_ℂ).re) at hh
+  rw [inner_self_eq_norm_sq_to_K, Complex.ofReal_re] at hh
+  refine hh.congr fun k => ?_
+  exact congrArg Complex.re (winding_sq_mean (S := S) (β := β) (n := k+2) d)
 
 /-- The lower second moment survives the actual finite-cylinder projection. -/
 theorem windingVector_norm_sq_ge (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
@@ -132,7 +147,7 @@ theorem winding_pair_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     (d : Fin 3) :
     Tendsto (fun k : ℕ => wilsonExpectation 2 (Fin.cons (k+2) S) β
       (fun U => windingTrace d.succ 0 U*windingTrace d.succ (shiftSite 0 0) U)) atTop
-      (𝓝 (⟪windingVector hβ i d, (transfer 2 S hβ).op (windingVector hβ i d)⟫_ℂ.re /
+      (𝓝 ((⟪windingVector hβ i d, (transfer 2 S hβ).op (windingVector hβ i d)⟫_ℂ).re /
         (transfer 2 S hβ).value i)) := by
   let F := spatialWinding (S := S) d
   let T := transfer 2 S hβ
@@ -141,13 +156,17 @@ theorem winding_pair_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     rw [← SliceObs.M_star, show star F = F from spatialWinding_star d]
   simp only [adjacentWord, Word.width, List.length_cons, List.length_nil, zero_add, pow_one] at h
   have he : (adjacentWord F F).op β = star (SliceObs.M F) * T.op * SliceObs.M F := by
-    rw [adjacent_op, hM, op_eq]
+    rw [adjacent_op, op_eq]
+    exact congrArg (fun A => A*spatialPhysicalWilsonTransfer β*F.M) hM
   change Tendsto _ atTop (𝓝 (⟪T.basis i, (adjacentWord F F).op β (T.basis i)⟫_ℂ /
     (T.value i:ℂ))) at h
   rw [he, ContinuousLinearMap.mul_apply, ContinuousLinearMap.mul_apply,
-    ← ContinuousLinearMap.adjoint_inner_right] at h
+    ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] at h
   have hh := (Complex.continuous_re.tendsto _).comp h
-  simpa only [Function.comp_apply, F, winding_adjacent_mean (by omega), Complex.ofReal_re,
-    Complex.div_ofReal_re, windingVector] using hh
+  change Tendsto (fun k : ℕ => ((adjacentWord F F).expectation β (k+2)).re) atTop
+    (𝓝 (⟪F.M (T.basis i), T.op (F.M (T.basis i))⟫_ℂ / (T.value i:ℂ)).re) at hh
+  rw [Complex.div_ofReal_re] at hh
+  refine hh.congr fun k => ?_
+  exact congrArg Complex.re (winding_adjacent_mean (S := S) (β := β) (n := k+2) (by omega) d)
 
 end TruthMines.Results.YangMills4DMassGap.PolyakovCeiling

@@ -72,8 +72,8 @@ theorem windingIncrement_limit (m : ℕ) [NeZero m] {β : ℝ} (hβ : 0 ≤ β)
       (transfer 2 (fun _ : Fin 3 => m) hβ).value i) (d : Fin 3) :
     Tendsto (fun k : ℕ => windingIncrement m (k+2) β d) atTop
       (𝓝 (2*(‖windingVector hβ i d‖^2 -
-        ⟪windingVector hβ i d, (transfer 2 (fun _ : Fin 3 => m) hβ).op
-          (windingVector hβ i d)⟫_ℂ.re / (transfer 2 (fun _ : Fin 3 => m) hβ).value i))) := by
+        (⟪windingVector hβ i d, (transfer 2 (fun _ : Fin 3 => m) hβ).op
+          (windingVector hβ i d)⟫_ℂ).re / (transfer 2 (fun _ : Fin 3 => m) hβ).value i))) := by
   simpa only [windingIncrement_eq] using
     ((winding_square_limit hβ hi hstrict d).sub
       (winding_pair_limit hβ hi hstrict d)).const_mul 2
@@ -87,8 +87,8 @@ theorem windingVector_sum_deficit_le (m : ℕ) [NeZero m] (hm : 2 ≤ m)
     (hstrict : ∀ j, j ≠ i → (transfer 2 (fun _ : Fin 3 => m) hβ.le).value j <
       (transfer 2 (fun _ : Fin 3 => m) hβ.le).value i) :
     (∑ d : Fin 3, 2*(‖windingVector hβ.le i d‖^2 -
-      ⟪windingVector hβ.le i d, (transfer 2 (fun _ : Fin 3 => m) hβ.le).op
-        (windingVector hβ.le i d)⟫_ℂ.re / (transfer 2 (fun _ : Fin 3 => m) hβ.le).value i)) ≤
+      (⟪windingVector hβ.le i d, (transfer 2 (fun _ : Fin 3 => m) hβ.le).op
+        (windingVector hβ.le i d)⟫_ℂ).re / (transfer 2 (fun _ : Fin 3 => m) hβ.le).value i)) ≤
       2*(m:ℝ)^2*(6*Real.log 24/β) := by
   let C := 4/(3*β)*(-3*Real.log (I (β/4))-Real.log (I (6*β)))
   have ht : Tendsto (fun k : ℕ => ((k+2:ℕ):ℝ)*(m:ℝ)^3) atTop atTop :=
@@ -135,7 +135,7 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
   let z (d : Fin 3) := windingVector hbp.le i d
   have hvar (d : Fin 3) : (1/4:ℝ) ≤ ‖z d‖^2 :=
     windingVector_norm_sq_ge hbp.le hi hstrict d rfl
-  have hray (d : Fin 3) : ⟪z d, T.op (z d)⟫_ℂ.re / T.value i ≤ c*‖z d‖^2 := by
+  have hray (d : Fin 3) : (⟪z d, T.op (z d)⟫_ℂ).re / T.value i ≤ c*‖z d‖^2 := by
     have h := T.spectral_row_bound hc hrest (z d) 1
     rw [pow_one, pow_one, pow_one, windingVector_orthogonal hbp.le hi hstrict d] at h
     simp only [norm_zero, zero_pow (by norm_num : (2:ℕ) ≠ 0), zero_add] at h
@@ -143,9 +143,9 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
     have hh := Complex.re_le_norm ⟪z d, T.op (z d)⟫_ℂ
     exact hh.trans (h.trans_eq (by ring))
   have hsum : (3/2:ℝ)*(1-c) ≤ ∑ d : Fin 3,
-      2*(‖z d‖^2 - ⟪z d, T.op (z d)⟫_ℂ.re / T.value i) := by
+      2*(‖z d‖^2 - (⟪z d, T.op (z d)⟫_ℂ).re / T.value i) := by
     have he (d : Fin 3) : (1-c)/2 ≤
-         2*(‖z d‖^2 - ⟪z d, T.op (z d)⟫_ℂ.re / T.value i) := by
+         2*(‖z d‖^2 - (⟪z d, T.op (z d)⟫_ℂ).re / T.value i) := by
       nlinarith [mul_le_mul_of_nonneg_left (hvar d) hc1, hray d]
     simpa [Fin.sum_univ_three] using add_le_add (add_le_add (he 0) (he 1)) (he 2)
   have h := hsum.trans (windingVector_sum_deficit_le (2*L) (by omega) hbp hi hstrict)
