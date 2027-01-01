@@ -43,21 +43,21 @@ private theorem radialDefect_bound {F:Type*}[NormedAddCommGroup F][NormedSpace �
   obtain ⟨hW,hWI⟩:=radialPower_translated_Lq measurableSet_Ioo hpq.symm.pos hRP.1 x
   have hW0(y:E n):0≤W y:=radialPower_nonneg _ _ _
   let :ENNReal.HolderConjugate (ENNReal.ofReal p) (ENNReal.ofReal q):=hpq.ennrealOfReal
-  have hP:Integrable (fun y=>|f y|*W y):=by
+  have hP:Integrable (fun y=>abs (f y)*W y):=by
     have H:=hf.norm.integrable_mul hW
     simpa only [Real.norm_eq_abs] using H
-  have hB:∀ᵐ y ∂(volume:Measure (E n)),‖f y • D (x-y)‖≤C*(|f y|*W y):=by
+  have hB:∀ᵐ y ∂(volume:Measure (E n)),‖f y • D (x-y)‖≤C*(abs (f y)*W y):=by
     filter_upwards [(volume:Measure (E n)).ae_ne x] with y hy
     rw [norm_smul,Real.norm_eq_abs]
     calc
-      _≤|f y|*(C*W y):=mul_le_mul_of_nonneg_left (hsize (x-y) (sub_ne_zero.mpr (Ne.symm hy))) (abs_nonneg _)
+      _≤abs (f y)*(C*W y):=mul_le_mul_of_nonneg_left (hsize (x-y) (sub_ne_zero.mpr (Ne.symm hy))) (abs_nonneg _)
       _=_:=by ring
   have hI:Integrable (fun y=>f y • D (x-y)):=
     (hP.const_mul C).mono' (hf.aestronglyMeasurable.smul
       (hD.comp (continuous_const.sub continuous_id).measurable).aestronglyMeasurable) hB
-  have hHolder:(∫y,|f y|*W y)≤(∫y,|f y|^p)^(1/p)*(∫y,‖W y‖^q)^(1/q):=by
+  have hHolder:(∫y,abs (f y)*W y)≤(∫y,|f y|^p)^(1/p)*(∫y,‖W y‖^q)^(1/q):=by
     have J:=integral_mul_norm_le_Lp_mul_Lq hpq hf hW
-    have H:(∫y,|f y|*W y)=∫y,‖f y‖*‖W y‖:=by
+    have H:(∫y,abs (f y)*W y)=∫y,‖f y‖*‖W y‖:=by
       simp_rw [Real.norm_eq_abs,abs_of_nonneg (hW0 _)]
     rw [←H] at J
     simpa only [Real.norm_eq_abs] using J
@@ -74,8 +74,8 @@ private theorem radialDefect_bound {F:Type*}[NormedAddCommGroup F][NormedSpace �
   unfold euclideanConvolution
   calc
     _≤∫y,‖f y • D (x-y)‖:=norm_integral_le_integral_norm _
-    _≤∫y,C*(|f y|*W y):=integral_mono_ae hI.norm (hP.const_mul C) hB
-    _=C*(∫y,|f y|*W y):=integral_const_mul _ _
+    _≤∫y,C*(abs (f y)*W y):=integral_mono_ae hI.norm (hP.const_mul C) hB
+    _=C*(∫y,abs (f y)*W y):=integral_const_mul _ _
     _≤C*((∫y,|f y|^p)^(1/p)*(∫y,‖W y‖^q)^(1/q)):=mul_le_mul_of_nonneg_left hHolder hC
     _=_:=by rw [hPower];ring
 
@@ -87,11 +87,19 @@ private theorem cutoffPower_tendsto {b:ℝ}(hb:0<b)(C:ℝ):
     Tendsto (fun j=>C*(3*cutoffScale j)^b) atTop (𝓝 0):=by
   have hs:Tendsto cutoffScale atTop (𝓝 0):=tendsto_one_div_add_atTop_nhds_zero_nat
   have ht:Tendsto (fun j=>3*cutoffScale j) atTop (𝓝 (0:ℝ)):=by
-    simpa only [mul_zero] using tendsto_const_nhds.mul hs (c:=(3:ℝ))
+    have hc:Tendsto (fun _:ℕ=>(3:ℝ)) atTop (𝓝 3):=tendsto_const_nhds
+    have J:=hc.mul hs
+    change Tendsto (fun j=>3*cutoffScale j) atTop (𝓝 (3*(0:ℝ))) at J
+    simpa only [mul_zero] using J
   have H:ContinuousAt (fun r:ℝ=>r^b) 0:=Real.continuousAt_rpow_const 0 b (Or.inr hb.le)
   have ht':Tendsto (fun j=> (3*cutoffScale j)^b) atTop (𝓝 0):=by
-    simpa only [Function.comp_apply,Real.zero_rpow hb.ne'] using H.tendsto.comp ht
-  simpa only [mul_zero] using tendsto_const_nhds.mul ht' (c:=C)
+    have J:=H.tendsto.comp ht
+    change Tendsto (fun j=>(3*cutoffScale j)^b) atTop (𝓝 ((0:ℝ)^b)) at J
+    simpa only [Real.zero_rpow hb.ne'] using J
+  have hc:Tendsto (fun _:ℕ=>C) atTop (𝓝 C):=tendsto_const_nhds
+  have J:=hc.mul ht'
+  change Tendsto (fun j=>C*(3*cutoffScale j)^b) atTop (𝓝 (C*(0:ℝ))) at J
+  simpa only [mul_zero] using J
 
 /-- The actual Newton potential of L¹∩Lp data, p>n, is genuinely C¹
 and its real Fréchet derivative is the literal gradient convolution.
@@ -130,6 +138,7 @@ theorem gamma_convolution_C1 (hn:3≤n){p q:ℝ}(hp:(n:ℝ)<p)(hpq:p.HolderConju
     apply radialDefect_bound (by omega:0<n) hpq (by positivity:0<3*ε) hd hA hf
       (hgm.sub (cutGamma_smooth hε).continuous.measurable) _ x
     intro z hz
+    change ‖gamma n z-cutGamma ε z‖≤A*radialPower (Ioo 0 (3*ε)) ((2:ℝ)-n) z
     rw [Real.norm_eq_abs]
     by_cases h:‖z‖<3*ε
     · rw [radialPower,indicator_of_mem (show ‖z‖∈Ioo 0 (3*ε) from ⟨norm_pos_iff.mpr hz,h⟩)]
@@ -143,6 +152,7 @@ theorem gamma_convolution_C1 (hn:3≤n){p q:ℝ}(hp:(n:ℝ)<p)(hpq:p.HolderConju
     apply radialDefect_bound (by omega:0<n) hpq (by positivity:0<3*ε) ha hB hf
       (hGm.sub ((cutGamma_smooth hε).continuous_fderiv (by simp)).measurable) _ x
     intro z hz
+    change ‖fderiv ℝ (gamma n) z-fderiv ℝ (cutGamma ε) z‖≤B*radialPower (Ioo 0 (3*ε)) (1-(n:ℝ)) z
     by_cases h:‖z‖<3*ε
     · rw [radialPower,indicator_of_mem (show ‖z‖∈Ioo 0 (3*ε) from ⟨norm_pos_iff.mpr hz,h⟩)]
       exact (hDef ε hε z hz).2
@@ -193,7 +203,7 @@ theorem gamma_convolution_C1 (hn:3≤n){p q:ℝ}(hp:(n:ℝ)<p)(hpq:p.HolderConju
     (cutGamma_convolution hn (cutoffScale_pos j) hfI).2.2
   have hF(x:E n):HasFDerivAt u (v x) x:=
     hasFDerivAt_of_tendstoUniformly hv (fun j=> (hPer j).1) (fun x=>hu.tendsto_at x) x
-  exact ⟨hUI,hDI,contDiff_one_iff_hasFDerivAt.mpr ⟨v,hv.continuous (Eventually.of_forall fun j=>(hPer j).2),hF⟩,
+  exact ⟨hUI,hDI,contDiff_one_iff_hasFDerivAt.mpr ⟨v,hv.continuous ((Eventually.of_forall fun j=>(hPer j).2).frequently),hF⟩,
     funext fun x=>(hF x).fderiv⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
