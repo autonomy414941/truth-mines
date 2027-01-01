@@ -156,7 +156,7 @@ theorem nativeCorner_interior_difference_pointwise_uniform {Λ r0 δ B d Mmax η
   have hpre:A⁻¹' K'=K:=by
     ext z
     change (A z∈ball zc (2*R)\closedBall zc R)↔z∈ball c (2*R)\closedBall c R
-    simp only [mem_sdiff,mem_ball,mem_closedBall,hdist]
+    simp only [Set.mem_sdiff,mem_ball,mem_closedBall,hdist]
   have heq:h=g∘horizonAffine t 0 false:=by
     funext z
     simp [h,g,logCornerDifferencePlane,cornerNormalizedPull]
