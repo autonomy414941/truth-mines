@@ -95,16 +95,18 @@ theorem temporalRectangle_defect_le (U : GaugeConfig 2 L) (x : Site4D L)
     exact (Matrix.mem_specialUnitaryGroup_iff.mp A.2).1
   have h := unitary_hsNormSq_one_sub_listProd_le (l.map Subtype.val) hU
   rw [← hsNormSq_mapped_prod, ← hrect, hsNormSq_defect] at h
+  have hsum0 (f : ℕ → ℝ) (m : ℕ) :
+      ((List.range m).map f).sum = ∑ j ∈ Finset.range m, f j := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      simp only [List.range_succ, List.map_append, List.sum_append, List.map_cons,
+        List.map_nil, List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
   have hsum : ((l.map Subtype.val).map (fun M => hsNormSq (1-M))).sum =
       4 * ∑ j ∈ Finset.range n,
         (1-halfTrace (plaquetteHolonomy U ⟨(shiftSiteN x d j,0,d),hd⟩)) := by
     simp only [List.map_map, l, Function.comp_def, hsNormSq_defect, F, halfTrace_conj]
-    rw [Finset.mul_sum]
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      simp only [List.range_succ, List.map_append, List.sum_append, List.map_cons,
-        List.map_nil, List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
+    rw [hsum0, Finset.mul_sum]
   rw [hsum] at h
   simp only [l, List.length_map, List.length_range] at h
   linarith
@@ -150,8 +152,8 @@ theorem windingTrace_adjacent_expectation_le (β : ℝ) (x : Site4D L)
     continuous_const.sub (continuous_halfTrace.comp (continuous_plaquetteHolonomy _))
   have ht (y : Site4D L) : wilsonExpectation 2 L β (e y) = wilsonExpectation 2 L β (e x) := by
     rw [← wilsonExpectation_translateConfig β (y-x) (F := e x) (hc x)]
-    simp only [e, plaquetteHolonomy_translateConfig, translatePlaquetteEquiv_mk, add_sub_cancel_left]
-  rw [← integral_wilsonMeasure, ← integral_wilsonMeasure]
+    simp only [e, plaquetteHolonomy_translateConfig, translatePlaquetteEquiv_mk]
+    rw [show x+(y-x)=y by abel]
   have hi (y : Site4D L) : Integrable (e y) (wilsonMeasure 2 L β) :=
     (hc y).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hdiff : Integrable (fun U : GaugeConfig 2 L =>
@@ -164,7 +166,7 @@ theorem windingTrace_adjacent_expectation_le (β : ℝ) (x : Site4D L)
   rw [integral_const_mul, integral_finsetSum _ (fun j _ => hi (shiftSiteN x d j))] at hh
   simp_rw [integral_wilsonMeasure, ht] at hh
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hh
-  rw [integral_wilsonMeasure]
+  rw [integral_wilsonMeasure] at hh
   change _ ≤ 2*(L d:ℝ)^2 * wilsonExpectation 2 L β (e x)
   convert hh using 1 <;> ring
 
