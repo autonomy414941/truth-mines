@@ -20,6 +20,7 @@ open Set Metric MeasureTheory Filter Function
 open scoped Topology ContDiff Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
+open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
