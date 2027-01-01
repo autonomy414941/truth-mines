@@ -35,29 +35,30 @@ private theorem radialPoint4_zero:radialPoint4 (0:E₄)=(0,0):=by
   rw [map_zero,norm_zero]
   simp
 
-/-- The actual normal line in the four-dimensional lift has its
-literal physical radius. -/
-private theorem radialLine_point {r:ℝ}(hr:0≤r):
-    let z:E₄:=WithLp.toLp 2 ![r,0,0,0]
-    ‖z‖=r ∧ radialPoint4 z=(r,0):=by
-  let z:E₄:=WithLp.toLp 2 ![r,0,0,0]
-  have hs:‖radialProj4 z‖^2=r^2:=by
+/-- All positive-radius flat points have an actual representative in the
+four-dimensional lift, of the same norm. -/
+private theorem radialFlatPoint_representative (p:OrbitPlane)(hp:0≤p.1):
+    ∃z:E₄, ‖z‖=‖microscopicEuclidean p‖ ∧ radialPoint4 z=p:=by
+  let z:E₄:=WithLp.toLp 2 ![p.1,0,0,p.2]
+  have hs:‖radialProj4 z‖^2=p.1^2:=by
     rw [radialNorm4_sq]
-    change r^2+0^2+0^2=r^2
+    change p.1^2+0^2+0^2=p.1^2
     ring
-  have hs':‖z‖^2=r^2:=by
+  have hs':‖z‖^2=p.1^2+p.2^2:=by
     rw [radialSplit4_norm_sq,hs]
-    change r^2+0^2=r^2
-    ring
-  have h1:‖z‖=r:=by nlinarith [norm_nonneg z]
-  have h2:‖radialProj4 z‖=r:=by nlinarith [norm_nonneg (radialProj4 z)]
-  exact ⟨h1,Prod.ext h2 rfl⟩
+    rfl
+  have hm:‖microscopicEuclidean p‖^2=p.1^2+p.2^2:=by
+    rw [EuclideanSpace.norm_sq_eq,Fin.sum_univ_two]
+    change |p.1|^2+|p.2|^2=p.1^2+p.2^2
+    rw [sq_abs,sq_abs]
+  exact ⟨z,by nlinarith [norm_nonneg z,norm_nonneg (microscopicEuclidean p)],
+    Prod.ext (by change ‖radialProj4 z‖=p.1; nlinarith [norm_nonneg (radialProj4 z)]) rfl⟩
 
 /-- Uniform conditional boundary comparison. The hypotheses specify
 the actual reflected density and potential, their ordinary flat cubic
 moment on the unit disk, and positivity of the actual normal derivative
 at the edge. No good-set or boundary trace hypothesis is inferred. -/
-theorem oddDensity_boundary_normal_comparison {M:ℝ}(hM:0≤M):
+theorem oddDensity_boundary_normal_comparison_all {M:ℝ}(hM:0≤M):
     ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
       ContDiff ℝ ∞ f→(∀x y,f (-x,y)= -f (x,y))→
       ContDiff ℝ ∞ V→(∀x y,V (-x,y)=V (x,y))→
@@ -67,7 +68,8 @@ theorem oddDensity_boundary_normal_comparison {M:ℝ}(hM:0≤M):
         conformalLaplacian 1 f p= -(V p*f p))→
       (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
       (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
-      f (r,0)/(512*r)≤orbD 0 f (0,0) ∧ orbD 0 f (0,0)≤512*f (r,0)/r:=by
+      ∀p:OrbitPlane,0<p.1→microscopicEuclidean p∈closedBall (0:E₂) r→
+      p.1*orbD 0 f (0,0)/512≤f p ∧ f p≤512*p.1*orbD 0 f (0,0):=by
   let p:ℝ:=3
   let q:ℝ:=3/2
   have hpq:p.HolderConjugate q:=by
@@ -163,23 +165,46 @@ theorem oddDensity_boundary_normal_comparison {M:ℝ}(hM:0≤M):
           (mul_le_mul_of_nonneg_left hpMom (mul_nonneg (newtonLogConstant_pos 1).le (by positivity)))
           (Real.rpow_nonneg (mul_nonneg surfaceMass_pos.le hs.le) _)).trans hRate.le)
   have HH:=positive_horizon_newton_harnack hr 0 u W hu.contDiffOn hPE hK
-  let z:E₄:=WithLp.toLp 2 ![r,0,0,0]
-  have hz0:‖z‖=r∧radialPoint4 z=(r,0):=radialLine_point hr.le
-  have hz:z∈closedBall (0:E₄) r:=by rw [mem_closedBall,dist_zero_right,hz0.1]
-  have H:=HH z hz
+  intro p hp hb
+  obtain ⟨z,hz,hrp⟩:=radialFlatPoint_representative p hp.le
+  have hzB:z∈closedBall (0:E₄) r:=by
+    rw [mem_closedBall,dist_zero_right,hz]
+    exact mem_closedBall_zero_iff.mp hb
+  have H:=HH z hzB
   change a (radialPoint4 0)/512≤a (radialPoint4 z) ∧
     a (radialPoint4 z)≤512*a (radialPoint4 0) at H
-  rw [radialPoint4_zero,hz0.2,edge] at H
-  rw [fac (r,0)]
-  change r*a (r,0)/(512*r)≤orbD 0 f (0,0)∧orbD 0 f (0,0)≤512*(r*a (r,0))/r
+  rw [radialPoint4_zero,hrp,edge] at H
+  rw [fac p]
   constructor
-  · rw [div_le_iff₀ (by positivity:0<512*r)]
-    have H0:=H.2
-    nlinarith only [H0,mul_le_mul_of_nonneg_left H0 hr.le]
-  · rw [le_div_iff₀ hr]
-    have H0:orbD 0 f (0,0)≤512*a (r,0):=by
-      simpa [mul_comm] using (div_le_iff₀ (by norm_num:0<(512:ℝ))).mp H.1
-    nlinarith only [H0,mul_le_mul_of_nonneg_left H0 hr.le]
+  · calc p.1*orbD 0 f (0,0)/512=p.1*(orbD 0 f (0,0)/512):=by ring
+      _≤_:=mul_le_mul_of_nonneg_left H.1 hp.le
+  · calc p.1*a p≤p.1*(512*orbD 0 f (0,0)):=mul_le_mul_of_nonneg_left H.2 hp.le
+      _=_:=by ring
+
+/-- The original normal-line comparison at the chosen radius. -/
+theorem oddDensity_boundary_normal_comparison {M:ℝ}(hM:0≤M):
+    ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
+      ContDiff ℝ ∞ f→(∀x y,f (-x,y)= -f (x,y))→
+      ContDiff ℝ ∞ V→(∀x y,V (-x,y)=V (x,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→0<f p)→
+      (∀y,microscopicEuclidean (0,y)∈ball 0 1→0<orbD 0 f (0,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→
+        conformalLaplacian 1 f p= -(V p*f p))→
+      (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
+      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
+      f (r,0)/(512*r)≤orbD 0 f (0,0) ∧ orbD 0 f (0,0)≤512*f (r,0)/r:=by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_all hM
+  refine ⟨r,hr,hr1,?_⟩
+  intro f V fs fo Vs Ve hp he hEq hV hM
+  have hb:microscopicEuclidean (r,0)∈closedBall (0:E₂) r:=by
+    apply mem_closedBall_zero_iff.mpr
+    simpa [abs_of_pos hr] using microscopicEuclidean_norm_le ((r,0):OrbitPlane)
+  have K:=H f V fs fo Vs Ve hp he hEq hV hM (r,0) hr hb
+  constructor
+  · apply (div_le_iff₀ (by positivity:0<512*r)).2
+    linarith only [K.2]
+  · apply (le_div_iff₀ hr).2
+    linarith only [K.1]
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

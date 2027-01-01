@@ -93,7 +93,7 @@ private theorem conformalLaplacian_eqOn_flat_disk {f g:OrbitPlane→ℝ}
 /-- Conditional comparison with only local reflected smoothness and
 parity. Neither the cubic source bound nor positivity of the
 edge derivative is inferred from a window construction. -/
-theorem oddDensity_boundary_normal_comparison_local {M:ℝ}(hM:0≤M):
+theorem oddDensity_boundary_normal_comparison_local_all {M:ℝ}(hM:0≤M):
     ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
       ContDiffOn ℝ ∞ f (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
       (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→f (-x,y)= -f (x,y))→
@@ -105,8 +105,9 @@ theorem oddDensity_boundary_normal_comparison_local {M:ℝ}(hM:0≤M):
         conformalLaplacian 1 f p= -(V p*f p))→
       (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
       (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
-      f (r,0)/(512*r)≤orbD 0 f (0,0) ∧ orbD 0 f (0,0)≤512*f (r,0)/r:=by
-  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison hM
+      ∀p:OrbitPlane,0<p.1→microscopicEuclidean p∈closedBall (0:E₂) r→
+      p.1*orbD 0 f (0,0)/512≤f p ∧ f p≤512*p.1*orbD 0 f (0,0):=by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_all hM
   refine ⟨r,hr,hr1,?_⟩
   intro f V fs fo Vs Ve hpos hedge hEq hV hMom
   obtain ⟨g,gs,go,ge⟩:=exists_signed_flat_disk_extension (by norm_num: (-1:ℝ)*(-1)=1)
@@ -138,12 +139,39 @@ theorem oddDensity_boundary_normal_comparison_local {M:ℝ}(hM:0≤M):
     norm_num at E
     rw [E,norm_zero]
     norm_num
-  have h1:(r,0)∈reflectedFlatDisk 1:=by
-    apply mem_ball_zero_iff.mpr
-    have E:=microscopicEuclidean_norm_le ((r,0):OrbitPlane)
-    simp [abs_of_pos hr] at E
-    exact E.trans_lt (hr1.trans_lt (by norm_num))
-  rwa [ge h1,dEq h0] at K
+  intro p hp hb
+  have h1:p∈reflectedFlatDisk 1:=by
+    change microscopicEuclidean p∈ball (0:E₂) 1
+    exact mem_ball_zero_iff.mpr ((mem_closedBall_zero_iff.mp hb).trans_lt (hr1.trans_lt (by norm_num)))
+  have Kp:=K p hp hb
+  rwa [ge h1,dEq h0] at Kp
+
+/-- The original local normal-line comparison. -/
+theorem oddDensity_boundary_normal_comparison_local {M:ℝ}(hM:0≤M):
+    ∃ r>0,r≤1/8 ∧ ∀ (f V:OrbitPlane→ℝ),
+      ContDiffOn ℝ ∞ f (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
+      (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→f (-x,y)= -f (x,y))→
+      ContDiffOn ℝ ∞ V (microscopicEuclidean ⁻¹' ball (0:E₂) 2)→
+      (∀x y,microscopicEuclidean (x,y)∈ball (0:E₂) 1→V (-x,y)=V (x,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→0<f p)→
+      (∀y,microscopicEuclidean (0,y)∈ball 0 1→0<orbD 0 f (0,y))→
+      (∀p,0<p.1→microscopicEuclidean p∈ball 0 1→
+        conformalLaplacian 1 f p= -(V p*f p))→
+      (∀x∈ball (0:E₂) 1,0≤V (euclideanPlane x))→
+      (∫ x in ball (0:E₂) 1,|V (euclideanPlane x)|^(3:ℝ))≤M→
+      f (r,0)/(512*r)≤orbD 0 f (0,0) ∧ orbD 0 f (0,0)≤512*f (r,0)/r:=by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_local_all hM
+  refine ⟨r,hr,hr1,?_⟩
+  intro f V fs fo Vs Ve hp he hEq hV hM
+  have hb:microscopicEuclidean (r,0)∈closedBall (0:E₂) r:=by
+    apply mem_closedBall_zero_iff.mpr
+    simpa [abs_of_pos hr] using microscopicEuclidean_norm_le ((r,0):OrbitPlane)
+  have K:=H f V fs fo Vs Ve hp he hEq hV hM (r,0) hr hb
+  constructor
+  · apply (div_le_iff₀ (by positivity:0<512*r)).2
+    linarith only [K.2]
+  · apply (le_div_iff₀ hr).2
+    linarith only [K.1]
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
