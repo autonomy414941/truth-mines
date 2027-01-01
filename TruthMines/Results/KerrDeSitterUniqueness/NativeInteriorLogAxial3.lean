@@ -166,6 +166,26 @@ theorem interiorFlatDensity3_ratio (S:Space)(T:GlobalTwist S)(c:E₂){R C:ℝ}
   intro z hz
   exact h (radialProj z) ((radialProj_dist_center_le z c).trans hz)
 
+/-- Dividing the scalar conductivity by a fixed number divides the
+actual divergence by that same number. This does not require a
+lower bound for the original conductivity. -/
+theorem conductivityDiv_div_const {n:ℕ}{a u:EuclideanSpace ℝ (Fin n)→ℝ}
+    {z:EuclideanSpace ℝ (Fin n)}(ha:ContDiffAt ℝ ∞ a z)(hu:ContDiffAt ℝ ∞ u z)(k:ℝ):
+    conductivityDiv (fun x=>a x/k) u z=k⁻¹*conductivityDiv a u z:=by
+  unfold conductivityDiv
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hd:DifferentiableAt ℝ (fun y=>a y*partialDeriv i u y) z:=
+    (ha.mul ((hu.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const)).differentiableAt (by simp)
+  have He:(fun y=>a y/k*partialDeriv i u y)=
+      (fun y=>k⁻¹*(a y*partialDeriv i u y)):=by funext y;ring
+  rw [He]
+  change fderiv ℝ (fun y=>k⁻¹*(a y*partialDeriv i u y)) z (stdBasis i)=
+    k⁻¹*fderiv ℝ (fun y=>a y*partialDeriv i u y) z (stdBasis i)
+  rw [(hd.hasFDerivAt.const_mul k⁻¹).fderiv]
+  rfl
+
 /-- Division by the positive center density preserves the actual
 superharmonic inequality in the flat three-dimensional lift. -/
 theorem interiorFlatP3_superharmonic (S:Space)(T:GlobalTwist S){c:E₂}
@@ -180,22 +200,8 @@ theorem interiorFlatP3_superharmonic (S:Space)(T:GlobalTwist S){c:E₂}
   have hps:ContDiffOn ℝ ∞ p V:=physicalCoord_smoothOn S T 1
   have hq:radialProj z∈V:=hz
   have H:=interiorLogAxial2_weighted_equation S T hq
-  have hscale:conductivityDiv (fun x=>ρ x/ρ c) p (radialProj z)=
-      (ρ c)⁻¹*conductivityDiv ρ p (radialProj z):=by
-    unfold conductivityDiv
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    have hd:DifferentiableAt ℝ (fun y=>ρ y*partialDeriv i p y) (radialProj z):=
-      ((hρs.contDiffAt (hV.mem_nhds hq)).mul
-        (((hps.contDiffAt (hV.mem_nhds hq)).fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const)).differentiableAt (by simp)
-    have He:(fun y=>ρ y/ρ c*partialDeriv i p y)=
-        (fun y=>(ρ c)⁻¹*(ρ y*partialDeriv i p y)):=by funext y;ring
-    rw [He]
-    change fderiv ℝ (fun y=>(ρ c)⁻¹*(ρ y*partialDeriv i p y)) (radialProj z) (stdBasis i)=
-      (ρ c)⁻¹*fderiv ℝ (fun y=>ρ y*partialDeriv i p y) (radialProj z) (stdBasis i)
-    rw [(hd.hasFDerivAt.const_mul (ρ c)⁻¹).fderiv]
-    rfl
+  have hscale:=conductivityDiv_div_const (hρs.contDiffAt (hV.mem_nhds hq))
+    (hps.contDiffAt (hV.mem_nhds hq)) (ρ c)
   rw [interiorFlatDensity3,interiorFlatP3,flatPull_conductivityDiv hV (hρs.div_const _) hps hq,hscale,H]
   have hpos:0<ρ (radialProj z):=physicalCoord_rho_pos S T hq
   have hs:0≤2*(∑ i:Fin 2,(LocalDisk.hyperbolicZ p (physicalCoord S T 3) i (radialProj z))^2)+
