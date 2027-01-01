@@ -87,7 +87,6 @@ theorem local_weak_poisson_schauder {α Cf Cd:ℝ≥0} (hα:0<α) (hα₁:α<1)
   have hs : tsupport χ⊆closedBall c (5*R/4) := by
     change tsupport b⊆_
     rw [b.tsupport_eq]
-    exact Subset.rfl
   have hdea (x:Plane) (hx:x∈closedBall c (3*R/2)) : fderiv ℝ a x=fderiv ℝ u x := by
     have hxin : x∈ball c (7*R/4) := closedBall_subset_ball (by linarith) hx
     have e : a=ᶠ[𝓝 x] u := by
@@ -139,11 +138,13 @@ theorem local_weak_poisson_schauder {α Cf Cd:ℝ≥0} (hα:0<α) (hα₁:α<1)
     have H := hB x
     change ‖χ x*a x‖≤B at H
     rw [Real.norm_eq_abs] at H
-    dsimp [W]
+    change |χ x*a x-U x|≤max B 0+‖U‖
     have hU' := U.norm_apply_le x
     rw [Real.norm_eq_abs] at hU'
     rw [sub_eq_add_neg]
-    exact (abs_add_le _ _).trans (by rw [abs_neg]; linarith [H,hU',le_max_left B 0])
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_neg]
+    exact add_le_add (H.trans (le_max_left B 0)) hU'
   have hWweak (φ:Plane→ℝ) (hφ:IsSmoothTestOn (univ:Set Plane) φ) :
       (∫ x,W x*(φ x-Laplacian.laplacian φ x))=0 := by
     have H := weakSchauder_cutoff_identity ha hχ hfχ hwext φ hφ
