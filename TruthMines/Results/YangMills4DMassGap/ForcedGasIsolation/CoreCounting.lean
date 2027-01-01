@@ -74,7 +74,7 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
     · have hp := h.choose_spec
       have hsub := (mem_coverFamilies.mp (mem_forcedCores.mp hF).1).1
       simp only [opts,encode,dite_eq_left h,mem_insert,Option.some_ne_none,mem_map,mem_filter,false_or]
-      exact ⟨h.choose,⟨hsub hp.1,by rw [← hp.2]; exact (hrepF hF hp.1).1⟩,rfl⟩
+      exact ⟨h.choose,⟨hsub hp.1,Eq.mp (congrArg (fun y => y ∈ support h.choose) hp.2) (hrepF hF hp.1).1⟩,rfl⟩
     · simp [encode,h,opts]
   have hc_ne {F : Finset P} (hF : F ∈ forcedCores polymers support bad) : encode F ≠ allEmpty := by
     obtain ⟨x,hx⟩ := hb
@@ -125,7 +125,7 @@ theorem forcedCores_weight_bound (polymers : Finset P) (support : P → Finset X
   have hsumopts (x : X) :
       ∑ o ∈ opts x, optionWeight w o =
         1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), w p := by
-    simp [opts,optionWeight,Finset.sum_insert,Finset.sum_map]
+    simp [opts,optionWeight,Finset.sum_insert,Finset.sum_map,Function.Embedding.coeFn_mk]
   have hprod : (∏ x ∈ bad, (1 + ∑ p ∈ polymers.filter (fun p => x ∈ support p), w p)) =
       ∑ f ∈ choices, val f := by
     simp_rw [← hsumopts]

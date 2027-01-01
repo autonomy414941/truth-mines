@@ -69,6 +69,7 @@ theorem complex_kp_of_real {support : P → Finset X} {K a : P → ℝ}
     KoteckyPreissCondition (supportGraph support) (fun p => (K p : ℂ)) a := by
   simpa [KoteckyPreissCondition, Complex.norm_real, Real.norm_eq_abs] using h
 
+omit [DecidableEq X] in
 theorem clusterOn_summable (polymers : Finset P) (support : P → Finset X) {K a : P → ℝ}
     (h : KoteckyPreissCondition (supportGraph support) K a) :
     Summable (clusterOn polymers support K) := by
@@ -77,6 +78,7 @@ theorem clusterOn_summable (polymers : Finset P) (support : P → Finset X) {K a
   have hr := (Complex.hasSum_re hs'.hasSum).summable
   exact summable_subtype_iff_indicator.mp hr
 
+omit [DecidableEq X] in
 theorem exp_clusterLog_eq_partition (polymers : Finset P) (support : P → Finset X)
     {K a : P → ℝ} (h : KoteckyPreissCondition (supportGraph support) K a) :
     Real.exp (clusterLog polymers support K) =
