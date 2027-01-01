@@ -186,7 +186,7 @@ theorem logCorner_interior_smallBall_energy {R:ℝ}(hR:0<R):
     exact hd
   rw [hleft,hright,htrans g,htrans (fun z=>‖fderiv ℝ ψ z‖^2)] at htest
   have hKsub:K⊆closedBall c R:=closedBall_subset_closedBall (by
-    have H:=Real.exp_le_one_iff.mpr (show -((n:ℝ)+1)≤0 by positivity)
+    have H:=Real.exp_le_one_iff.mpr (neg_nonpos.mpr (show 0≤(n:ℝ)+1 by positivity))
     simpa using mul_le_mul_of_nonneg_left H hR.le)
   have hKi:IntegrableOn E K volume:=
     (show ContinuousOn E K from fun z hz=>(hE z (hc' (hKsub hz))).continuousWithinAt).integrableOn_compact
