@@ -36,7 +36,7 @@ private theorem even_comp {f:OrbitPlane→ℝ}(hf:SignedPeriodic f 1 1)
   signX:=fun x y=>by rw [hf.signX,one_mul,one_mul]
   signY:=fun x y=>by rw [hf.signY,one_mul,one_mul]
 
-private theorem even_reflected {f:OrbitPlane→ℝ}(h:SignedPeriodic f 1 1):IsReflectedEven2D f:=by
+theorem even_reflected {f:OrbitPlane→ℝ}(h:SignedPeriodic f 1 1):IsReflectedEven2D f:=by
   intro x y
   have X:=h.px (-x,y)
   have Y:=h.py (x,-y)
@@ -185,7 +185,7 @@ def cornerCorrectionE (μ:ℝ)(i:Fin 4)(ε:ℝ)(p:OrbitPlane):ℝ:=
     F.actualCorrectionRHSx i ε p*F.correction10 p)*
       F.correctionDet μ p/F.correctedDenominator μ i ε p
 
-private theorem transition_deriv_zero {z:ℝ}(hz:z<0):deriv Real.smoothTransition z=0:=by
+theorem transition_deriv_zero {z:ℝ}(hz:z<0):deriv Real.smoothTransition z=0:=by
   have H:Real.smoothTransition=ᶠ[𝓝 z] fun _=>0:=
     Filter.eventually_of_mem (Iio_mem_nhds hz) (fun w hw=>Real.smoothTransition.zero_of_nonpos hw.le)
   rw [H.deriv_eq]
@@ -221,7 +221,7 @@ theorem cornerCorrection_rows {μ:ℝ}{i:Fin 4}{ε:ℝ}(hε:0<ε)
     have Y:F.actualCorrectionRHSy μ i ε p=0:=by simp [actualCorrectionRHSy,Z]
     simp [cornerCorrectionG,cornerCorrectionE,X,Y]
 
-private theorem correctionRHSSigned {i:Fin 4}{ε:ℝ}(hε:ε≠0)(μ:ℝ):
+theorem correctionRHSSigned {i:Fin 4}{ε:ℝ}(hε:ε≠0)(μ:ℝ):
     SignedPeriodic (F.actualCorrectionRHSx i ε) 1 1 ∧
       SignedPeriodic (F.actualCorrectionRHSy μ i ε) 1 1:=by
   have sd:=even_comp (cornerCutoffArgument_signed i ε hε)
