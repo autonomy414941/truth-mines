@@ -97,7 +97,7 @@ theorem nativeBoundedCorner_normalizedSigma_pointwise_gradient_zero
     (hfamily:∀n,(S n).Λ=Λ∧(T n).J=J∧(S n).horizonAreaLeft≤A∧(S n).horizonAreaRight≤A)
     (hrx:∀n,r0≤(S n).μ*Real.pi/2)
     (hM:Tendsto (nativeCornerSequenceNormalization S T r0 δ B d) atTop atTop)
-    (z:E₂)(ht:-(Real.log (5/4))≤z 0)(hθ:0<|z 1|)(hθ':|z 1|<Real.pi/6):
+    (z:E₂)(ht:-(Real.log (5/4))≤z 0)(hθ:0 < |z 1|)(hθ': |z 1| <Real.pi/6):
     Tendsto (fun n=>planarGradient (nativeCornerNormalizedSigmaFamily S T left north r0 δ B d
       (fun _=>0) n) z) atTop (𝓝 0):=by
   let zp:=microscopicEuclidean (z 0, |z 1|)
@@ -158,10 +158,10 @@ theorem nativeOpenAxis_normalizedSigma_pointwise_gradient_zero
     (hfamily:∀n,(S n).Λ=Λ∧(T n).J=J∧(S n).horizonAreaLeft≤A∧(S n).horizonAreaRight≤A)
     (hM:Tendsto (nativeCornerSequenceNormalization S T r0 δ B d) atTop atTop)
     (z:E₂)(hax:∀ᶠ n in atTop,a n+z 0∈Icc 0 ((S n).μ*Real.pi))
-    (hθ:0<|z 1|)(hθ':|z 1|<Real.pi/2):
+    (hθ:0 < |z 1|)(hθ': |z 1| <Real.pi/2):
     Tendsto (fun n=>planarGradient (nativeOpenAxisNormalizedSigmaFamily S T north r0 δ B d a n) z) atTop (𝓝 0):=by
   let zp:=microscopicEuclidean (z 0, |z 1|)
-  let δz:=|z 1|/2
+  let δz:= |z 1|/2
   have hδz:0<δz:=by dsimp [δz];positivity
   have hδz':δz<Real.pi/2:=by dsimp [δz];linarith [Real.pi_pos]
   obtain ⟨L,hL,H⟩:=fixedSpin_awayAxis_physical_sigma_gradient_bounds (A:=A) hΛ hJ hδz hδz'
