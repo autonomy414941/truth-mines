@@ -46,6 +46,7 @@ theorem laplacian_coord_mul {u : Plane→ℝ} (hu : ContDiff ℝ ∞ u) (j : Fin
   have H (i : Fin 2) : partialDeriv i (fun y : Plane=>y j*u y)=
       fun y => (if i=j then 1 else 0)*u y+c y*partialDeriv i u y := by
     funext y
+    change partialDeriv i (fun y=>c y*u y) y=_
     rw [partialDeriv_mul (hc.differentiable (by simp) y) (hu.differentiable (by simp) y)]
     change partialDeriv i c y*u y+c y*partialDeriv i u y=_
     rw [partialDeriv_proj]
@@ -58,6 +59,7 @@ theorem laplacian_coord_mul {u : Plane→ℝ} (hu : ContDiff ℝ ∞ u) (j : Fin
         ((partialDeriv_smooth hu i).differentiable (by simp) x),
       partialDeriv_const,partialDeriv_proj]
     ring
+  change Laplacian.laplacian (fun y=>c y*u y) x=c x*Laplacian.laplacian u x+2*partialDeriv j u x
   rw [laplacian_eq_coordinate_sum (hc.mul hu) x,laplacian_eq_coordinate_sum hu x]
   simp_rw [H2,Finset.sum_add_distrib,← Finset.mul_sum]
   simp [c]
@@ -73,9 +75,10 @@ theorem sphere_coord_mul_eq_integral_partial {u : Plane→ℝ} (hu : ContDiff �
   have hcomp (i : Fin 2) : (fun y : Plane=>F y i)=
       fun y=>if i=j then u y else 0 := by
     funext y
-    by_cases h:i=j <;> simp [F,stdBasis,PiLp.single_apply,PiLp.smul_apply,h,Ne.symm]
+    by_cases h:i=j <;> simp [F,stdBasis,PiLp.smul_apply,h]
   have hdiv : (TruthMines.Core.Topology.BrouwerDegree.divergence F : Plane→ℝ)=partialDeriv j u := by
     funext y
+    change coordDiv F y=_
     rw [coordDiv_eq_sum_partial (hF.differentiable (by simp) y)]
     simp_rw [hcomp]
     rw [Finset.sum_eq_single j]
@@ -101,7 +104,8 @@ theorem sphere_coord_mul_eq_integral_partial {u : Plane→ℝ} (hu : ContDiff �
       simp [hij]
     · simp
   rw [hh]
-  simp [PiLp.smul_apply,smul_eq_mul,mul_comm,mul_left_comm]
+  simp only [PiLp.smul_apply,smul_eq_mul]
+  ring
 
 /-- The normalized first moment has the exact radial Poisson derivative.
 The cancellation of the derivative's own volume moment is crucial. -/
@@ -118,15 +122,23 @@ theorem normalized_firstMoment_hasDerivAt {u : Plane→ℝ} (hu : ContDiff ℝ �
       (∫ y in ball (0:Plane) r, y j*Laplacian.laplacian u y)+2*sphereIntegral v r := by
     simp_rw [show Laplacian.laplacian v = fun y=>y j*Laplacian.laplacian u y+
       2*partialDeriv j u y from funext (laplacian_coord_mul hu j)]
-    rw [integral_add (continuous_integrableOn_ball (hc.continuous.mul (laplacian_continuous hu)) _ _)
-      (continuous_integrableOn_ball (continuous_const.mul (partialDeriv_smooth hu j).continuous) _ _),
-      integral_const_mul,← sphere_coord_mul_eq_integral_partial hu j hr]
-  change HasDerivAt (fun t=>sphereIntegral v t/t^2) _ r
-  convert h using 1
-  rw [E]
-  simp only [id_eq,mul_one,Nat.cast_ofNat,Nat.reduceSub,pow_one]
-  field_simp [hr.ne']
-  ring
+    have h1 : IntegrableOn (fun y:Plane=>y j*Laplacian.laplacian u y) (ball 0 r) :=
+      continuous_integrableOn_ball (hc.continuous.mul (laplacian_continuous hu)) _ _
+    have h2 : IntegrableOn (fun y:Plane=>2*partialDeriv j u y) (ball 0 r) :=
+      continuous_integrableOn_ball (continuous_const.mul (partialDeriv_smooth hu j).continuous) _ _
+    rw [integral_add h1 h2,integral_const_mul,← sphere_coord_mul_eq_integral_partial hu j hr]
+  change HasDerivAt (fun t=>sphereIntegral v t/t^2) _ r at h
+  have H : ((∫ y in ball (0:Plane) r,Laplacian.laplacian v y)/r*r^2-
+      sphereIntegral v r*(2*r))/(r^2)^2 =
+      (∫ y in ball (0:Plane) r,y j*Laplacian.laplacian u y)/r^3 := by
+    rw [E]
+    field_simp [hr.ne']
+    ring
+  change HasDerivAt (fun t=>sphereIntegral v t/t^2)
+    (((∫ y in ball (0:Plane) r,Laplacian.laplacian v y)/r*r^2-
+      sphereIntegral v r*(2*r))/(r^2)^2) r at h
+  rw [H] at h
+  exact h
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 end
