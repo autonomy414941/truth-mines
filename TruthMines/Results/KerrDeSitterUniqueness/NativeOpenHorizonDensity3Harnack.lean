@@ -36,7 +36,8 @@ theorem horizonEmbed34_isometry:Isometry horizonEmbed34:=by
   have H:‖horizonEmbed34 x-horizonEmbed34 y‖^2=‖x-y‖^2:=by
     rw [EuclideanSpace.norm_sq_eq,EuclideanSpace.norm_sq_eq,Fin.sum_univ_four,Fin.sum_univ_three]
     simp only [Real.norm_eq_abs,sq_abs]
-    change (x 0-y 0)^2+(x 1-y 1)^2+((0:ℝ)-0)^2+(x 2-y 2)^2=_
+    change (x 0-y 0)^2+(x 1-y 1)^2+((0:ℝ)-0)^2+(x 2-y 2)^2=
+      (x 0-y 0)^2+(x 1-y 1)^2+(x 2-y 2)^2
     ring
   nlinarith [norm_nonneg (horizonEmbed34 x-horizonEmbed34 y),norm_nonneg (x-y)]
 
