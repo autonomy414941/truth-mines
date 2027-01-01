@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineIdealPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.AffineIdealPullback
 public import Mathlib.AlgebraicGeometry.AffineSpace
 
 /-! # The closed centre at time zero in the relative affine line
@@ -11,7 +11,7 @@ for the inverse-image ideal, even for a nonflat morphism. -/
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

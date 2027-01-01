@@ -3,13 +3,13 @@ module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PolarizedCompletionCharts
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.MarkedLineCover
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.LocalMarkedComparisons
-public import TruthMines.Core.Geometry.EtaleMotives.UnimodularSymmetricSection
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.UnimodularSymmetricSection
 /-! # Global polarized identification of a regular completed normal cone
 The equality of the section in both local models is essential: merely
 identifying the underlying schemes cannot rule out a twist from the base. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation Projectivization
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u

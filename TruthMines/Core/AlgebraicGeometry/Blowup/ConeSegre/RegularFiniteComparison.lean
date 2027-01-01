@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularTargetMark
-public import TruthMines.Core.Geometry.EtaleMotives.PolynomialProjectiveBaseChange
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.PolynomialProjectiveBaseChange
 
 /-! # The finite chart of the regular normal-cone completion
 
@@ -11,8 +11,8 @@ the degree-one sections, not merely the underlying open subset. -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits SymmetricAlgebra
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation Projectivization
 open TruthMines.Core.Algebra.SymmetricGrading
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre

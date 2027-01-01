@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.BoundaryTopology
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.CornerCircularity
+import Mathlib.Topology.DiscreteSubset
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -123,6 +124,110 @@ theorem isClosed_HorB (S : SmoothVacuumBlackHoleExterior) : IsClosed (HorB S) :=
   rw [HorB_eq_compl_range_inclIntToAll]
   exact (inclIntToAll_isOpenEmbedding S).isOpen_range.isClosed_compl
 
+private theorem axisCorners_closed (S : SmoothVacuumBlackHoleExterior) :
+    IsClosed (axisCorners S) := by
+  have heq : axisCorners S =
+      S.slice ∩ ⋂ θ₁ : ℝ, ⋂ θ₂ : ℝ, {p | S.axialFlow θ₁ θ₂ p = p} := by
+    ext p
+    simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+    constructor
+    · intro hp
+      exact ⟨hp.1, axialFlow_fix_of_Φ_zero S hp.2.1 hp.2.2⟩
+    · rintro ⟨hp, hfix⟩
+      refine ⟨hp, ?_, ?_⟩
+      · have h : (fun θ => S.axialFlow θ 0 p) = fun _ => p := funext fun θ => hfix θ 0
+        rw [S.Φ₁_gen, h, mfderiv_const]
+        rfl
+      · have h : (fun θ => S.axialFlow 0 θ p) = fun _ => p := funext fun θ => hfix 0 θ
+        rw [S.Φ₂_gen, h, mfderiv_const]
+        rfl
+  rw [heq]
+  exact S.slice_closed.inter (isClosed_iInter fun θ₁ =>
+    isClosed_iInter fun θ₂ => isClosed_eq (axialFlow_contMDiff S θ₁ θ₂).continuous continuous_id)
+
+private theorem axisCorners_subset_core (S : SmoothVacuumBlackHoleExterior) :
+    axisCorners S ⊆ S.slice \ S.endRegion := by
+  intro p hp
+  refine ⟨hp.1, ?_⟩
+  rintro ⟨x, hx, rfl⟩
+  have hr : axialRot5 Real.pi Real.pi x ∈ endDomain S.R_end := by
+    simpa [endDomain, spatialRadius_axialRot5] using hx
+  have hfix := axialFlow_fix_of_Φ_zero S hp.2.1 hp.2.2 Real.pi Real.pi
+  have hchart : S.endChart (axialRot5 Real.pi Real.pi x) = S.endChart x :=
+    (S.endChart_axial _ _ _ hx).trans hfix
+  have hcoord : axialRot5 Real.pi Real.pi x = x := by
+    simpa only [S.endChart_left_inv _ hr, S.endChart_left_inv _ hx] using
+      congrArg S.endChartInv hchart
+  have h1 : x 1 = 0 := by
+    have := congrFun hcoord 1
+    simp [axialRot5] at this
+    linarith
+  have h2 : x 2 = 0 := by
+    have := congrFun hcoord 2
+    simp [axialRot5] at this
+    linarith
+  have h3 : x 3 = 0 := by
+    have := congrFun hcoord 3
+    simp [axialRot5] at this
+    linarith
+  have h4 : x 4 = 0 := by
+    have := congrFun hcoord 4
+    simp [axialRot5] at this
+    linarith
+  have hxpos : S.R_end < spatialRadius x := hx
+  simp [spatialRadius, h1, h2, h3, h4] at hxpos
+  exact (not_lt_of_gt S.R_end_pos) hxpos
+
+private theorem axisCorners_discrete (S : SmoothVacuumBlackHoleExterior) :
+    IsDiscrete (axisCorners S) := by
+  rw [isDiscrete_iff_forall_mem_exists_isOpen]
+  intro p hp
+  have hpRange : p ∈ Set.range S.sliceMarking.map := by
+    rw [S.sliceMarking_range]
+    exact axisCorners_subset_exterior S hp
+  obtain ⟨q, rfl⟩ := hpRange
+  obtain ⟨vL, vR, ⟨C⟩⟩ := rawAxisCornerChart_exists S hp
+  let ball : Set Coord4 := {w | ∑ i : Fin 4, w i ^ 2 < C.r_euc ^ 2}
+  obtain ⟨U, hU, hUeq⟩ :=
+    S.sliceMarking.embedded.isEmbedding.toIsInducing.isOpen_iff.mp C.sliceMap_open
+  have h0 : (0 : Coord4) ∈ ball := by simp [ball, sq_pos_of_pos C.r_euc_pos]
+  have hCenter : q ∈ C.sliceMap '' ball := ⟨0, h0, C.sliceMap_zero⟩
+  refine ⟨U, hU, Set.Subset.antisymm ?_ ?_⟩
+  · intro x hx
+    have hxRange : x ∈ Set.range S.sliceMarking.map := by
+      rw [S.sliceMarking_range]
+      exact axisCorners_subset_exterior S hx.2
+    obtain ⟨q', rfl⟩ := hxRange
+    have hq' : q' ∈ C.sliceMap '' ball := by rw [← hUeq]; exact hx.1
+    obtain ⟨w, hw, rfl⟩ := hq'
+    have hrot : rotCoord4 Real.pi Real.pi w = w := by
+      have hwrot : rotCoord4 Real.pi Real.pi w ∈ ball := by
+        simpa only [ball, Set.mem_ofPred_eq, rotCoord4_sq_sum] using hw
+      refine C.sliceMap_inj hwrot hw ?_
+      rw [← C.sliceMap_equiv Real.pi Real.pi w hw]
+      apply S.sliceMarking.embedded.isEmbedding.injective
+      rw [sliceMarking_axialSlice]
+      exact axialFlow_fix_of_Φ_zero S hx.2.2.1 hx.2.2.2 _ _
+    have hw0 : w = 0 := by
+      ext i
+      have hi := congrFun hrot i
+      fin_cases i <;> simp [rotCoord4] at hi ⊢ <;> linarith
+    simp [hw0, C.sliceMap_zero]
+  · intro x hx
+    have hEq : x = S.sliceMarking.map q := hx
+    subst x
+    refine ⟨?_, hp⟩
+    change q ∈ S.sliceMarking.map ⁻¹' U
+    rw [hUeq]
+    exact hCenter
+
+/-- The torus fixed points form a closed, discrete subset of the compact slice core. -/
+theorem axisCorners_finite (S : SmoothVacuumBlackHoleExterior) : (axisCorners S).Finite :=
+  IsCompact.finite
+    (S.slice_compact_core.of_isClosed_subset (axisCorners_closed S) (axisCorners_subset_core S))
+    (axisCorners_discrete S)
+
+
 theorem isCompact_CornerB (S : SmoothVacuumBlackHoleExterior) : IsCompact (CornerB S) := by
   let f : S.M → BAll S := fun p =>
     if hp : p ∈ S.slice then qAll S ⟨p, hp⟩ else Classical.arbitrary (BAll S)
@@ -133,7 +238,7 @@ theorem isCompact_CornerB (S : SmoothVacuumBlackHoleExterior) : IsCompact (Corne
     · rintro ⟨p, hp_cor, rfl⟩
       exact ⟨⟨p, hp_cor.1⟩, hp_cor, by simp [f, hp_cor.1]⟩
   rw [heq]
-  exact (S.axis_corners_finite.image f).isCompact
+  exact ((axisCorners_finite S).image f).isCompact
 
 theorem isClosed_CornerB (S : SmoothVacuumBlackHoleExterior) : IsClosed (CornerB S) :=
   (isCompact_CornerB S).isClosed
@@ -4806,8 +4911,8 @@ theorem rodChainData_exists (S : SmoothVacuumBlackHoleExterior) : Nonempty (RodC
   classical
   -- Step 1: Raw horizon meridian & raw corner charts at the finite set `F_cor` of axis corners
   obtain ⟨vL_raw, vR_raw, hvL_raw, hvR_raw, ⟨hm_raw⟩⟩ := exists_horizonMeridianRaw S
-  let F_cor : Finset S.M := S.axis_corners_finite.toFinset
-  have hF_eq : (F_cor : Set S.M) = axisCorners S := S.axis_corners_finite.coe_toFinset
+  let F_cor : Finset S.M := (axisCorners_finite S).toFinset
+  have hF_eq : (F_cor : Set S.M) = axisCorners S := (axisCorners_finite S).coe_toFinset
   have hex_qc : ∀ c : {p : S.M // p ∈ F_cor}, ∃ q : S.SliceInt, S.sliceMarking.map q = c.1 := fun c => by
     have hc : c.1 ∈ axisCorners S := hF_eq ▸ c.2
     have hmem : c.1 ∈ Set.range S.sliceMarking.map := by

@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalTwistDescent
-public import TruthMines.Core.Geometry.EtaleMotives.FundamentalPartFunctoriality
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FundamentalPartFunctoriality
 
 /-! # Integral Segre moments of a closed subscheme
 
@@ -11,8 +11,8 @@ the exceptional divisor of the blowup at infinity, not just P(C) and not a
 reduced scheme. Its fundamental cycle keeps all generic multiplicities. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
