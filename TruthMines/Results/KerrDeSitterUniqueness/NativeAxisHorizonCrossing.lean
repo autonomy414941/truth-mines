@@ -23,7 +23,7 @@ open TruthMines.Results.KerrDeSitterUniqueness.AreaMetric
 open TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Optical
 namespace TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
 
-local notation "Dπ" => (Icc (0:ℝ) Real.pi ×ˢ Icc 0 Real.pi)
+local notation "Dπ" => (Set.prod (Icc (0:ℝ) Real.pi) (Icc 0 Real.pi))
 
 theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠0)
     {r:ℝ}(hr:0<r){q:ℝ→OrbitPlane}
@@ -60,8 +60,8 @@ theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠
     have H:=acc t ht
     rw [←compat t ht] at H
     fin_cases i
-    · simpa using H.fst
-    · simpa using H.snd
+    · simpa using HasDerivAt.fst H
+    · simpa using HasDerivAt.snd H
   obtain ⟨a,b,ap,ab,br,W0,Wd,_,_,c,cn,hE⟩:=
     native_crossing_negativeVariation S T hJ hr hc reg hin unit ac hcross hx hy htrans h0 h1
   let d:=r-2*a
