@@ -330,6 +330,47 @@ homomorphism/surjectivity/kernel and compact-simple group results
 in AllSimpleBridge and Witness continue to be used directly;
 no unused duplicate cover module was added.
 
+## Repaired interpolated response and selected terminal tails
+
+Source-only verified handoff `57545c83c7aa42f461dc8073a684704ba3c15dba`
+adds six modules, following the explicit hypotheses of the repaired
+interpolated-response proof.
+
+- [RelativeGapContinuation.lean](RelativeGapContinuation.lean) proves
+  the positive absolutely continuous relative-gap continuation under
+  the specified almost-everywhere flow inequality and integrated
+  budget. It derives the individual exponential comparisons and the
+  two optimised scalar moment factors.
+- [RelativeSpectrumResponse.lean](RelativeSpectrumResponse.lean)
+  proves the response of the convergent excited spectral sums, the
+  cancellation of the common vacuum factor, and the resulting trace
+  log-purity Lipschitz estimate. The spectral counting and relative
+  flow inputs are explicit conditions on the genuine representation.
+- [MacroscopicClusterResponse.lean](MacroscopicClusterResponse.lean)
+  uses exact root incidences and a finite site sum. Its common-block
+  matching requires both the short cluster weights and the actual
+  rates to agree, with the short-cluster indexing equivalence.
+  Sitewise summability and the weighted large-cluster rate bounds
+  give the physical box response with the explicit scale ratio.
+  [MacroscopicClusterAnalyticResponse.lean](MacroscopicClusterAnalyticResponse.lean)
+  obtains the rate estimates from actual analytic disk families
+  through finite phase-aligned Cauchy bounds and summation.
+- [ActualInterpolatedResponse.lean](ActualInterpolatedResponse.lean)
+  connects each of those representations to actual finite Haar
+  partition action paths, deriving the signed score response, its
+  ordinary interval integrability and endpoint bound.
+- [InterpolatedResponseWeld.lean](InterpolatedResponseWeld.lean)
+  gives distinct exact routes: all-step/all-box representations
+  yield the existing global uniform response; direct endpoint paths
+  at the selected pairs `N ≥ m, p ≥ k m − m` suffice for the
+  repaired selected-tail conclusion. The latter uses the summable
+  two-trajectory estimate and obtains the strict 0.059 tail budget
+  without any upper bound on the crossover index. The actual
+  spectral or analytic cluster representation, contraction bounds,
+  pure-Wilson seed and endpoint identities remain necessary
+  hypotheses. A restricted selected-tail comparison is not
+  represented as the older stronger global response premise.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
