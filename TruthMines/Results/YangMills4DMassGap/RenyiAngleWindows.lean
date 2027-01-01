@@ -107,7 +107,7 @@ private theorem atan_remainder_monotone :
       (((hasDerivAt_id x).pow 5).div_const 5)).sub (((hasDerivAt_id x).pow 7).div_const 7)
     convert (Real.hasDerivAt_arctan x).sub h using 1
     · rfl
-    · simp; ring
+    · simp
   apply monotone_of_deriv_nonneg (fun x => (hd x).differentiableAt)
   intro x
   rw [(hd x).deriv]
@@ -126,6 +126,9 @@ theorem window_angle_separation :
   have hm := atan_remainder_monotone (show x≤y by norm_num [x,y])
   have hl := Real.arctan_mono rational_y_lower
   have hu := Real.arctan_mono rational_y_upper
+  change Real.arctan x-atanLowerPrimitive x ≤ Real.arctan y-atanLowerPrimitive y at hm
+  change Real.arctan y ≤ _ at hl
+  change _ ≤ Real.arctan x at hu
   have hr : (13125/100000:ℝ) ≤ 2*(atanLowerPrimitive y-atanLowerPrimitive x) := by
     norm_num [atanLowerPrimitive,x,y]
   unfold angle
@@ -155,7 +158,9 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
     · intro x hx
       rw [interior_Icc] at hx
       have h := angle_rate_bound (hD x hx) (ha x hx) (hcov x hx)
-      rw [(((hasDerivAt_id x).const_mul K).sub h.1).deriv]
+      have hd : HasDerivAt f (K-D x/(2*Real.sqrt (Real.exp (α x/2)-1))) x :=
+        ((hasDerivAt_id x).const_mul K).sub h.1
+      rw [hd.deriv]
       exact sub_nonneg.mpr ((abs_le.mp h.2).2)
   have h := hmono ⟨le_rfl,hbc.le⟩ ⟨hbc.le,le_rfl⟩ hbc.le
   change K*b-angle (α b) ≤ K*c-angle (α c) at h
@@ -165,7 +170,7 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
 
 /-- Exact finite telescoping of the five-step windows. -/
 theorem five_window_sum {b K : ℕ→ℝ} {B : ℝ}
-    (hK : ∀ n,0<K n)
+    (_hK : ∀ n,0<K n)
     (hlo : ∀ n, (102/100:ℝ)≤b n) (hhi : ∀ n,b n≤B)
     (hwidth : ∀ n,(13125/100000:ℝ)/K n≤b (n+5)-b n)
     (N : ℕ) :

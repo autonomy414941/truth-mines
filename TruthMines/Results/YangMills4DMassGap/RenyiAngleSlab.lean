@@ -32,6 +32,7 @@ private theorem mem_translatedBlock (τ : ZMod (L 0)) (B : Finset (Link4D L)) (e
     timeShiftLinkEquiv L τ e ∈ translatedBlock τ B ↔ e ∈ B := by
   simp [translatedBlock]
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem splice_timeShift (τ : ZMod (L 0)) (B : Finset (Link4D L))
     (W U : GaugeConfig N L) :
     timeShiftConfig τ (spliceConfig (translatedBlock τ B) W U) =
@@ -66,6 +67,7 @@ theorem blockHeatBath_timeShift (b : ℝ) (τ : ZMod (L 0))
       f (spliceConfig B W (timeShiftConfig τ U)))]
     apply integral_congr_ae
     exact Eventually.of_forall fun W => by
+      dsimp only
       rw [← splice_timeShift, hbw]
   have hd : (∫ W : GaugeConfig N L, boltzmannWeight b (spliceConfig B W (timeShiftConfig τ U))
       ∂configHaar N L) =
@@ -73,7 +75,9 @@ theorem blockHeatBath_timeShift (b : ℝ) (τ : ZMod (L 0))
       ∂configHaar N L := by
     rw [← hmp.integral_comp' (fun W => boltzmannWeight b (spliceConfig B W (timeShiftConfig τ U)))]
     apply integral_congr_ae
-    exact Eventually.of_forall fun W => by rw [← splice_timeShift, hbw]
+    exact Eventually.of_forall fun W => by
+      dsimp only
+      rw [← splice_timeShift, hbw]
   rw [hn,hd]
 
 /-- Finite ordered composition of genuine Wilson block heat baths. -/

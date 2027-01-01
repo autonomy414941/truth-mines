@@ -155,10 +155,10 @@ private theorem variance_term_le {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) (i
     have hh : (⟪T.basis i,B (T.basis i)⟫_ℂ).re^2 ≤ ‖⟪T.basis i,B (T.basis i)⟫_ℂ‖^2 := by
       rw [← sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) hnorm _
-    have hEq : ell^(p-2)*ell^2/T.Z p*((p:ℝ)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re/ell)^2 =
-        (p:ℝ)^2*(ell^(p-2)/T.Z p)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re^2 := by
+    have hEq : ell^(p-2)*ell^2/T.Z p*((p:ℝ)*(⟪T.basis i,B (T.basis i)⟫_ℂ).re/ell)^2 =
+        (p:ℝ)^2*(ell^(p-2)/T.Z p)*(⟪T.basis i,B (T.basis i)⟫_ℂ).re^2 := by
       field_simp
-    rw [hEq,mul_assoc]
+    rw [hEq,← mul_assoc ((p:ℝ)^2)]
     exact mul_le_mul_of_nonneg_left hh (by positivity [T.nonneg i, (T.pos p (by omega)).le])
 
 private theorem scoreVariance_summable {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) :
@@ -226,8 +226,9 @@ theorem insertionContrast_bounds {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) :
     (fun i => by
       rw [Real.norm_eq_abs,sq_abs,escort_eq T (p:=p) (by omega)]
       field_simp [hs.ne']
-      ring)
+      ring_nf)
   rw [Real.norm_eq_abs] at hcs
+  change |insertionContrast T p A/2|^2 ≤ escortChi T p * scoreVariance T p A at hcs
   constructor
   · have h1 := Real.le_sqrt_of_sq_le hcs
     rw [Real.sqrt_mul hχ,abs_div,abs_of_pos (by norm_num : (0:ℝ)<2)] at h1
