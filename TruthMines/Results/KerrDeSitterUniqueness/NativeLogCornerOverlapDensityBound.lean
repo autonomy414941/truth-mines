@@ -37,6 +37,7 @@ private theorem cornerTranslation_dot {f:OrbitPlane→ℝ}(hf:ContDiff ℝ ∞ f
     (hasFDerivAt_id z).add_const s
   have H(i:Fin 2):d 1 i (fun p=>f (p+s)) z=d 1 i f (z+s):=by
     unfold d directional
+    change fderiv ℝ (f∘fun p:OrbitPlane=>p+s) z _=_
     rw [((hf.differentiable (by simp) (z+s)).hasFDerivAt.comp z hT).fderiv,
       ContinuousLinearMap.comp_apply,ContinuousLinearMap.id_apply]
   rw [dot_eq_dsum,dot_eq_dsum]
@@ -65,7 +66,7 @@ private theorem logCornerMiddle_density_grad_integrable (S:Space)(T:GlobalTwist 
 
 theorem logCornerMiddle_density_unit_bound :
     ∃C≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool){r0:ℝ},
-      0<r0→r0<S.μ*Real.pi→r0<Real.pi→∀a:ℝ,1≤a→
+      0<r0 → r0<S.μ*Real.pi → r0<Real.pi → ∀a:ℝ,1≤a →
       let f:=fun p=>Real.log (logCornerR S T left north r0 p)
       IntegrableOn (fun p=>conformalDot 1 f f p)
         (Icc a (a+1)×ˢ Icc (Real.pi/12) (5*Real.pi/12)) ∧
@@ -153,7 +154,7 @@ theorem logCornerMiddle_density_unit_bound :
 
 theorem logCornerMiddle_density_window_bound :
     ∃C≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool){r0:ℝ},
-      0<r0→r0<S.μ*Real.pi→r0<Real.pi→∀a b:ℝ,1≤a→a≤b→
+      0<r0 → r0<S.μ*Real.pi → r0<Real.pi → ∀a b:ℝ,1≤a → a≤b →
       let f:=fun p=>Real.log (logCornerR S T left north r0 p)
       IntegrableOn (fun p=>conformalDot 1 f f p)
         (Icc a b×ˢ Icc (Real.pi/12) (5*Real.pi/12)) ∧
