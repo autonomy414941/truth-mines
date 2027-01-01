@@ -50,7 +50,7 @@ theorem logCornerPhysicalMap_coords (S : Space) (left north : Bool) (r0 : ℝ) (
       logCornerSide north+logCornerSign north*logCornerY r0 (euclideanPlane z) := by
   change S.μ*(logCornerSide left+logCornerSign left*logCornerX r0 (euclideanPlane z)/S.μ)=_ ∧ _=_
   constructor
-  · field_simp [S.μ_pos.ne']; ring
+  · field_simp [S.μ_pos.ne']
   · rfl
 
 theorem logCornerPhysicalMap_smooth (S : Space) (left north : Bool) (r0 : ℝ) :
@@ -71,6 +71,7 @@ private theorem logCornerPhysicalMap_dcoord (S : Space) (left north : Bool) (r0 
     (fderiv ℝ (logCornerPhysicalMap S left north r0) z (stdBasis i)) j =
       partialDeriv i (fun q=>logCornerPhysicalMap S left north r0 q j) z := by
   unfold partialDeriv
+  change _ = fderiv ℝ ((EuclideanSpace.proj j)∘logCornerPhysicalMap S left north r0) z (stdBasis i)
   rw [((EuclideanSpace.proj j).hasFDerivAt.comp z
     ((logCornerPhysicalMap_smooth S left north r0).differentiable (by simp) z).hasFDerivAt).fderiv]
   rfl
@@ -97,14 +98,14 @@ theorem logCornerPhysicalMap_derivatives (S : Space) (left north : Bool) (r0 : �
     plane_partial (hs1.differentiable (by simp) _),affine_orbD _ _ (logCornerX_smooth _),
     affine_orbD _ _ (logCornerY_smooth _),(logCornerX_derivatives _ _).1,
     (logCornerX_derivatives _ _).2,(logCornerY_derivatives _ _).1,(logCornerY_derivatives _ _).2]
-  exact ⟨by ring,by ring,by ring,rfl⟩
+  exact ⟨by ring,by ring,by ring,trivial⟩
 
 /-- The true physical Jacobian determinant, with both inward signs. -/
 theorem logCornerPhysicalMap_det (S : Space) (left north : Bool) (r0 : ℝ) (z : E₂) :
     (fderiv ℝ (logCornerPhysicalMap S left north r0) z).det =
       -(logCornerSign left)*logCornerSign north*(logCornerRadius r0 (euclideanPlane z))^2 := by
   let A:=fderiv ℝ (logCornerPhysicalMap S left north r0) z
-  let e:Basis (Fin 2) ℝ E₂:=(EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+  let e:Module.Basis (Fin 2) ℝ E₂:=(EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
   let M:=LinearMap.toMatrix e e A.toLinearMap
   have hM (i j : Fin 2) : M i j=A (stdBasis j) i := by
     change (LinearMap.toMatrix e e A.toLinearMap) i j=_
@@ -121,7 +122,7 @@ theorem logCornerPhysicalMap_det (S : Space) (left north : Bool) (r0 : ℝ) (z :
 theorem logCornerPhysicalMap_abs_det (S : Space) (left north : Bool) (r0 : ℝ) (z : E₂) :
     |(fderiv ℝ (logCornerPhysicalMap S left north r0) z).det|=
       (logCornerRadius r0 (euclideanPlane z))^2 := by
-  rw [logCornerPhysicalMap_det,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg _)]
+  rw [logCornerPhysicalMap_det,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg (logCornerRadius r0 (euclideanPlane z)))]
   cases left <;> cases north <;> simp [logCornerSign]
 
 def logCornerAxisSector : Set E₂:={z|0≤z 1 ∧ z 1≤Real.pi/6}
@@ -170,8 +171,7 @@ theorem logCornerPhysicalMap_integrableOn_iff (S : Space) (left north : Bool) {r
       IntegrableOn (fun z=>(logCornerRadius r0 (euclideanPlane z))^2*
         f (logCornerPhysicalMap S left north r0 z)) D volume := by
   rw [integrableOn_image_iff_integrableOn_abs_det_fderiv_smul volume hD
-    (fun z _=>((logCornerPhysicalMap_smooth S left north r0).differentiable (by simp) z)
-      .hasFDerivAt.hasFDerivWithinAt) ((logCornerPhysicalMap_injOn S left north hr).mono hsub)]
+    (fun z _=>((logCornerPhysicalMap_smooth S left north r0).differentiable (by simp) z).hasFDerivAt.hasFDerivWithinAt) ((logCornerPhysicalMap_injOn S left north hr).mono hsub)]
   simp only [logCornerPhysicalMap_abs_det,smul_eq_mul]
 
 theorem logCornerPhysicalMap_integral (S : Space) (left north : Bool) {r0 : ℝ}
@@ -180,8 +180,7 @@ theorem logCornerPhysicalMap_integral (S : Space) (left north : Bool) {r0 : ℝ}
     (∫ x in logCornerPhysicalMap S left north r0 '' D,f x)=
       ∫ z in D,(logCornerRadius r0 (euclideanPlane z))^2*f (logCornerPhysicalMap S left north r0 z) := by
   rw [integral_image_eq_integral_abs_det_fderiv_smul volume hD
-    (fun z _=>((logCornerPhysicalMap_smooth S left north r0).differentiable (by simp) z)
-      .hasFDerivAt.hasFDerivWithinAt) ((logCornerPhysicalMap_injOn S left north hr).mono hsub)]
+    (fun z _=>((logCornerPhysicalMap_smooth S left north r0).differentiable (by simp) z).hasFDerivAt.hasFDerivWithinAt) ((logCornerPhysicalMap_injOn S left north hr).mono hsub)]
   simp only [logCornerPhysicalMap_abs_det,smul_eq_mul]
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
