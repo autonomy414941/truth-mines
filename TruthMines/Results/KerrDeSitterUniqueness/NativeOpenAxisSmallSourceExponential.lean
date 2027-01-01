@@ -84,8 +84,7 @@ theorem nativeOpenAxis_matched_select_endpoint_small_mass {Λ J A r0 δ B Mmax �
       (r0≤S.μ*Real.pi/2) → r0/4≤c → c≤S.μ*Real.pi-r0/4 →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
       nativePolarNormalization S T r0 δ B (r0/4)≤Mmax →
-      classical
-  let R:=r0/2048
+      let R:=r0/2048
       let D:=nativeOpenAxisReferenceDisk (r0/4)
       let f:=(fun z=>Real.log (S.U z*S.V z))∘nativeOpenAxisChart S north c
       let m:=(∫z in D,f z)/volume.real D
@@ -95,6 +94,7 @@ theorem nativeOpenAxis_matched_select_endpoint_small_mass {Λ J A r0 δ B Mmax �
           (∫z in ball (microscopicEuclidean (s,0)) (4*h),-Δ q z)≤ε)∧
         (IntegrableOn (fun z=>-Δ q z) (ball (microscopicEuclidean (-s,0)) (4*h))∧
           (∫z in ball (microscopicEuclidean (-s,0)) (4*h),-Δ q z)≤ε):=by
+  classical
   let R:=r0/2048
   have hR:0<R:=by positivity
   obtain ⟨N,hN,H⟩:=nativeOpenAxis_matched_source_mass_bound (A:=A) hΛ hJ hr hry hrδ hδ hδπ hB hMmax
