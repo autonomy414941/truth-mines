@@ -178,7 +178,7 @@ theorem compactTest_energy (a w η:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff �
           ring
         rw [Dv,show I i x=a x*partialDeriv i w x*partialDeriv i φ x by rfl,Dφ]
         convert energy_pointwise hκ (hp x hx).1 (hp x hx).2.1
-          (A:=η x*partialDeriv i w x) (B:=w x*partialDeriv i η x) using 1 <;> ring
+          (A:=η x*partialDeriv i w x) (B:=w x*partialDeriv i η x) using 1; ring
       have Hsum:=Finset.sum_le_sum fun i (_:i∈(Finset.univ:Finset (Fin 3)))=>H i
       simp only [Finset.sum_add_distrib,←Finset.mul_sum] at Hsum
       exact Hsum
@@ -220,7 +220,8 @@ theorem sobolev_six_cube (v:E→ℝ)(hv:ContDiff ℝ ∞ v)(hK:HasCompactSupport
     have htop: (↑(SNormLESNormFDerivOfEqConst ℝ (volume:Measure E) 2):ℝ≥0∞)*
       eLpNorm (fderiv ℝ v) 2 volume≠(⊤:ℝ≥0∞):=ENNReal.mul_ne_top ENNReal.coe_ne_top M.eLpNorm_ne_top
     have h:=ENNReal.toReal_mono htop G
-    simpa only [ENNReal.toReal_mul,ENNReal.coe_toReal,toReal_eLpNorm] using h
+    simpa only [ENNReal.toReal_mul,ENNReal.coe_toReal,toReal_eLpNorm,
+      show ((6:ℝ≥0):ℝ≥0∞)=6 by norm_num] using h
   have H':lpNorm v 6 volume≤sobolevConstant3*lpNorm (fderiv ℝ v) 2 volume:=
     H.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) lpNorm_nonneg)
   let M6:=∫ x,v x^6
