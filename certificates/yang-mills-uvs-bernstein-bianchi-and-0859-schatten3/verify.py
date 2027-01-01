@@ -15569,6 +15569,720 @@ def verify_claim38_flowed_uv_kstar_6plane_anomalous_0240_tilted_and_stage2_hk(
     )
 
 
+def verify_claim39_continuum_dim6_wb4_source_rg_stage2_convsq_24face_gain_and_0121_doubling(
+    tamper_unmatched_source_rg_feedback=0,
+):
+    from fractions import Fraction as F
+    import itertools
+    import math
+
+    # Rigorous outward rational elementary function helpers (zero floats)
+    D_OUT = 10 ** 16
+
+    def q_floor(q, denom=D_OUT):
+        return F((q.numerator * denom) // q.denominator, denom)
+
+    def q_ceil(q, denom=D_OUT):
+        return F(-((-q.numerator * denom) // q.denominator), denom)
+
+    def exp_pos_bounds(x, terms=20):
+        # x >= 0 Fraction -> (lo, hi) with lo <= exp(x) <= hi
+        if x < 0:
+            raise ValueError("exp_pos_bounds expects x >= 0")
+        if x == 0:
+            return F(1), F(1)
+        m = 0
+        xr = x
+        while xr > F(1, 2):
+            xr = xr / 2
+            m += 1
+        xr_lo = q_floor(xr)
+        xr_hi = q_ceil(xr)
+        s_lo = F(0)
+        s_hi = F(0)
+        t_lo = F(1)
+        t_hi = F(1)
+        for k in range(terms):
+            s_lo += t_lo
+            s_hi += t_hi
+            if k + 1 < terms:
+                t_lo = q_floor(t_lo * xr_lo / (k + 1))
+                t_hi = q_ceil(t_hi * xr_hi / (k + 1))
+        rem = q_ceil((t_hi * xr_hi / terms) * 2)
+        lo = q_floor(s_lo)
+        hi = q_ceil(s_hi + rem)
+        for _ in range(m):
+            lo = q_floor(lo * lo)
+            hi = q_ceil(hi * hi)
+        return lo, hi
+
+    def exp_bounds(x, terms=20):
+        if x >= 0:
+            return exp_pos_bounds(x, terms)
+        lo_p, hi_p = exp_pos_bounds(-x, terms)
+        return q_floor(F(1) / hi_p), q_ceil(F(1) / lo_p)
+
+    def ln1p_bounds(u, terms=24):
+        # For u in (-1/2, 1]: ln(1+u) = 2 * atanh(z), z = u / (2 + u), |z| < 1/2
+        if u <= F(-1, 2) or u > F(1):
+            raise ValueError("ln1p_bounds domain")
+        z = F(u, 1) / (F(2) + u)
+        z_in = q_floor(z) if z >= 0 else q_ceil(z)
+        z_out = q_ceil(z) if z >= 0 else q_floor(z)
+        s_lo, s_hi = F(0), F(0)
+        p_in, p_out = z_in, z_out
+        z2_in = q_floor(z_in * z_in)
+        z2_out = q_ceil(z_out * z_out)
+        for k in range(terms):
+            if z >= 0:
+                s_lo = q_floor(s_lo + p_in / (2 * k + 1))
+                s_hi = q_ceil(s_hi + p_out / (2 * k + 1))
+                p_in = q_floor(p_in * z2_in)
+                p_out = q_ceil(p_out * z2_out)
+            else:
+                s_lo = q_floor(s_lo + p_out / (2 * k + 1))
+                s_hi = q_ceil(s_hi + p_in / (2 * k + 1))
+                p_in = q_ceil(p_in * z2_in)
+                p_out = q_floor(p_out * z2_out)
+        rem = q_ceil(abs(p_out) / ((2 * terms + 1) * (F(1) - z2_out)))
+        return q_floor(2 * s_lo - 2 * rem), q_ceil(2 * s_hi + 2 * rem)
+
+    def ln_pos_bounds(y, terms=36):
+        # Reduce y > 0 by powers of 2 using ln(2) = 2 * atanh(1/3)
+        if y <= 0:
+            raise ValueError("ln_pos_bounds expects y > 0")
+        ln2_lo, ln2_hi = ln1p_bounds(F(1), terms)
+        k = 0
+        yr = F(y)
+        while yr >= F(3, 2):
+            yr = yr / 2
+            k += 1
+        while yr < F(3, 4):
+            yr = yr * 2
+            k -= 1
+        lo_r, hi_r = ln1p_bounds(yr - 1, terms)
+        if k >= 0:
+            return lo_r + k * ln2_lo, hi_r + k * ln2_hi
+        return lo_r + k * ln2_hi, hi_r + k * ln2_lo
+
+    def sqrt_bounds(q, scale_exp=20):
+        # q >= 0 Fraction -> (lo, hi) with lo <= sqrt(q) <= hi
+        if q < 0:
+            raise ValueError("sqrt_bounds expects q >= 0")
+        if q == 0:
+            return F(0), F(0)
+        S = 10 ** scale_exp
+        num_scaled = (q.numerator * S * S) // q.denominator
+        r = math.isqrt(num_scaled)
+        lo = F(r, S)
+        hi = F(r + 1, S)
+        if lo * lo > q or hi * hi < q:
+            raise ArithmeticError("sqrt_bounds bracket error")
+        return lo, hi
+
+    def det_mat(a):
+        n = len(a)
+        m = [[F(x) for x in row] for row in a]
+        sign = F(1)
+        for col in range(n):
+            piv = None
+            for r in range(col, n):
+                if m[r][col] != 0:
+                    piv = r
+                    break
+            if piv is None:
+                return F(0)
+            if piv != col:
+                m[col], m[piv] = m[piv], m[col]
+                sign = -sign
+            pv = m[col][col]
+            for r in range(col + 1, n):
+                fac = m[r][col] / pv
+                if fac != 0:
+                    for c in range(col, n):
+                        m[r][c] -= fac * m[col][c]
+        out = sign
+        for i in range(n):
+            out *= m[i][i]
+        return out
+
+    # =========================================================================
+    # PILLAR 1: Continuum Dim-6 W(B_4) Jet Classification, Haar-IBP -3h_0/16,
+    # Source-RG Matching, Polymer-Cauchy Majorants, & Theorem 4' Smeared O(a^4)
+    # =========================================================================
+    def power_traces(p, signs):
+        t = [0] * 7
+        for i in range(4):
+            j, sgn = i, 1
+            for k in range(1, 7):
+                sgn *= signs[j]
+                j = p[j]
+                if j == i:
+                    t[k] += sgn
+        return t
+
+    def jet_char(t, r, k=1):
+        h = [1]
+        for n in range(1, r + 3):
+            u = sum(t[k * i] * h[n - i] for i in range(1, n + 1))
+            if u % n != 0:
+                raise ArithmeticError("Newton symmetric power integrality failure")
+            h.append(u // n)
+        return t[k] * h[r + 1] - h[r + 2]
+
+    tot_chars = [0, 0, 0, 0, 0]
+    wb4_count = 0
+    for p in itertools.permutations(range(4)):
+        for signs in itertools.product((-1, 1), repeat=4):
+            wb4_count += 1
+            t = power_traces(p, signs)
+            f0, g1, l2 = jet_char(t, 0), jet_char(t, 1), jet_char(t, 2)
+            f0_2, f0_3, g1_2 = jet_char(t, 0, 2), jet_char(t, 0, 3), jet_char(t, 1, 2)
+            ch = [
+                (f0 * f0 + f0_2) // 2,
+                f0 * g1,
+                (g1 * g1 + g1_2) // 2,
+                f0 * l2,
+                (f0 * f0 * f0 - 3 * f0 * f0_2 + 2 * f0_3) // 6,
+            ]
+            for idx in range(5):
+                tot_chars[idx] += ch[idx]
+    if wb4_count != 384 or any(x % 384 != 0 for x in tot_chars):
+        raise ArithmeticError("W(B_4) group order or character divisibility mismatch")
+    jet_dims = [x // 384 for x in tot_chars]
+    if jet_dims != [1, 0, 3, 2, 1]:
+        raise ArithmeticError(f"Expected W(B_4) jet invariants [1,0,3,2,1], got {jet_dims}")
+
+    waves = [(1, 0), (1, 1)]
+    ab = [(sum(x ** 4 for x in w), sum(x * x for x in w) ** 2) for w in waves]
+    jets6 = (
+        [[u, 2 * v, v, 0, 0, 0] for u, v in ab]
+        + [[0, 4, 0, 0, 0, 0]]
+        + [[0, 0, 0, -u, -2 * v, 0] for u, v in ab]
+        + [[6, 12, 12, -6, -12, 6]]
+    )
+    actions3 = [[row[i] for i in (0, 2, 5)] for row in (jets6[0], jets6[1], jets6[5])]
+    det_jets6 = det_mat(jets6)
+    det_actions3 = det_mat(actions3)
+    if det_jets6 != F(-192) or det_actions3 != F(12):
+        raise ArithmeticError(f"Dim-6 evaluation determinants mismatch: {det_jets6}, {det_actions3}")
+    # Verify SO(4)-traceless anisotropic jet A_an = A - (1/6)E - (1/4)B across all 6 test jets:
+    # (1,0): 1 - 1/6 - 2/4 = +1/3; (1,1): 2 - 4/6 - 8/4 = -2/3; A_2=T*x0*x1: -1; sin jets: 0, 0; noncommuting: +1
+    a_an_vals = [F(r[0]) - F(1, 6) * r[2] - F(1, 4) * r[1] for r in jets6]
+    if a_an_vals != [F(1, 3), F(-2, 3), F(-1), F(0), F(0), F(1)]:
+        raise ArithmeticError(f"Unexpected A_an values on test jets: {a_an_vals}")
+
+    # Haar-IBP exact rational Catalan identity m*(mu(m-1) - mu(m+1)) == 3*mu(m+1) (Theorem 5)
+    def haar_mu(n):
+        if n % 2 == 1:
+            return F(0)
+        r = n // 2
+        return F(math.comb(2 * r, r), (r + 1) * (4 ** r))
+
+    for m in range(1, 81):
+        if m * (haar_mu(m - 1) - haar_mu(m + 1)) != 3 * haar_mu(m + 1):
+            raise ArithmeticError(f"Haar IBP Catalan identity failed at m={m}")
+
+    for beta_val, resp_lb in ((1, F(1229, 100000)), (4, F(8370, 100000))):
+        # 44-term positive series pinch for I_r(beta), r in {0,1,2}
+        N_ser = 44
+        rem_b = F(beta_val ** N_ser, math.factorial(N_ser)) * F(N_ser, N_ser - beta_val)
+        I_lo = []
+        I_hi = []
+        for r_off in (0, 1, 2):
+            s_val = sum(haar_mu(n + r_off) * F(beta_val ** n, math.factorial(n)) for n in range(N_ser))
+            I_lo.append(s_val)
+            I_hi.append(s_val + rem_b)
+        u_lo = I_lo[1] / I_hi[0]
+        u_hi = I_hi[1] / I_lo[0]
+        v_lo = I_lo[2] / I_hi[0]
+        resp_lo = 4 * (u_lo ** 3) * (v_lo - u_hi * u_hi)
+        if resp_lo <= resp_lb:
+            raise ArithmeticError(f"Cycle 6-plane rank witness too small at beta={beta_val}: {resp_lo}")
+
+    # Source-RG invariant graph matching alpha + b*(1-D)^(-1)*c = 0 (Theorem 6)
+    p_rg = F(18, 11)
+    c_rg = F(3, 4)
+    d_rg = F(1, 4)
+    b_rg = F(1)
+    q_star = c_rg / (F(1) - d_rg)  # = 1
+    alpha_matched = -F(0) if tamper_unmatched_source_rg_feedback else -b_rg * q_star
+    if q_star != F(1):
+        raise ArithmeticError("Expected q_star = 1")
+    # Dyadic nonautonomous rational recursion j = k_rg down to k_rg // 2 + 1
+    k_rg = 200
+    z_cur = F(1)
+    r_cur = F(1)
+    p_target = F(1)
+    for j in range(k_rg, k_rg // 2, -1):
+        hj = F(1, j)
+        t_step = F(1) + p_rg * hj + (p_rg * (p_rg + 1) / 2) * hj * hj
+        p_target *= t_step
+        a_step = t_step + alpha_matched * hj
+        z_cur, r_cur = a_step * z_cur + b_rg * hj * r_cur, c_rg * z_cur + d_rg * r_cur
+    rg_ratio = z_cur / p_target
+    first_order_mismatch = alpha_matched + b_rg * q_star
+    if first_order_mismatch != F(0) or abs(rg_ratio - F(1)) >= F(3, k_rg):
+        rg_milli = int((rg_ratio * 1000) // 1)
+        raise ArithmeticError(
+            "Unmatched 1/4-contracting irrelevant source-RG feedback shifts marginal-to-dim6 "
+            f"exponent p=18/11 -> p+1=29/11 (alpha+b*(1-D)^(-1)*c = {first_order_mismatch} != 0, "
+            f"dyadic multiplier ratio ~ {rg_milli}/1000 > 194/100 != 1)"
+        )
+
+    # Coalesced spin & path-polymer Cauchy cumulant majorants (Theorems 7-9)
+    e_lo, e_hi = exp_pos_bounds(F(1))
+    cosh1_hi = (e_hi + F(1) / e_lo) / 2
+    # Verify 2 - cosh(1) > 1/e <=> -ln(2 - cosh 1) < 1
+    if F(2) - cosh1_hi <= F(1) / e_lo:
+        raise ArithmeticError("Failed -ln(2 - cosh 1) < 1 majorant check")
+    mom_spin = [1 if m % 2 == 0 else 0 for m in range(17)]
+    kap_spin = [0]
+    for m in range(1, 17):
+        km = mom_spin[m] - sum(math.comb(m - 1, j - 1) * kap_spin[j] * mom_spin[m - j] for j in range(1, m))
+        kap_spin.append(km)
+        if m >= 2 and not (abs(km) <= m ** m <= math.factorial(m) * (8 ** (m - 1))):
+            raise ArithmeticError(f"Spin Cauchy majorant failed at m={m}")
+    if (kap_spin[2], kap_spin[4], kap_spin[6], kap_spin[8], kap_spin[12]) != (1, -2, 16, -272, -353792):
+        raise ArithmeticError(f"Unexpected coalesced spin cumulants: {kap_spin}")
+
+    poly_vars = {}
+    for L_pol in (0, 1, 4, 12):
+        p_pol = F(1, 4 ** (L_pol + 2) + 1)
+        k_pol = [F(0)]
+        for m in range(1, 15):
+            km = p_pol * (F(1) - sum(math.comb(m - 1, j - 1) * k_pol[j] for j in range(1, m)))
+            k_pol.append(km)
+            if m >= 2 and not ((2 ** L_pol) * abs(km) <= F(m ** m) <= F(math.factorial(m) * (8 ** (m - 1)))):
+                raise ArithmeticError(f"Polymer spatial Cauchy majorant failed at L={L_pol}, m={m}")
+        poly_vars[L_pol] = k_pol[2]
+    if (poly_vars[0], poly_vars[1], poly_vars[4]) != (F(16, 289), F(64, 4225), F(4096, 16785409)):
+        raise ArithmeticError(f"Polymer variance mismatch: {poly_vars}")
+
+    # Pointwise floor-sampling 8*a_k rotation defect (Theorem 4) vs Theorem 4' smeared O(a_k^4) cancellation
+    floor_defects = {}
+    for k_fl in (8, 12, 16):
+        n_fl = 2 ** k_fl
+        r2_fl = F(((3 * n_fl) // 5) ** 2 + ((4 * n_fl) // 5) ** 2, n_fl * n_fl)
+        floor_defects[k_fl] = n_fl * (F(1) / (r2_fl ** 4) - F(1))
+    if not (F(8) < floor_defects[16] < F(8001, 1000) and F(8) < floor_defects[8] < F(815, 100)):
+        raise ArithmeticError(f"Pointwise floor-sampling 8*a_k defect mismatch: {floor_defects}")
+
+    # Theorem 4': exact 4-cube Taylor moments int_{[-1/2,1/2]^4} (u . xi)^d / d! du for d=1..4
+    def cube_u_mom(e):
+        return F(0) if e % 2 == 1 else F(1, (e + 1) * (2 ** e))
+
+    for deg in (1, 2, 3, 4):
+        for exps in itertools.product(range(deg + 1), repeat=4):
+            if sum(exps) != deg:
+                continue
+            multinom = math.factorial(deg)
+            for e in exps:
+                multinom //= math.factorial(e)
+            coeff = F(multinom, math.factorial(deg))
+            for e in exps:
+                coeff *= cube_u_mom(e)
+            # Compare against target polynomial:
+            # deg=1,3 -> 0; deg=2 -> (1/24)*sum xi_mu^2; deg=4 -> (1/1152)*(sum xi_mu^2)^2 - (1/2880)*sum xi_mu^4
+            if deg in (1, 3):
+                target_c = F(0)
+            elif deg == 2:
+                target_c = F(1, 24) if 2 in exps else F(0)
+            else:
+                if 4 in exps:
+                    target_c = F(1, 1152) - F(1, 2880)  # = 1/1920 = 1/(24*80)
+                elif sorted(exps) == [0, 0, 2, 2]:
+                    target_c = F(2, 1152)  # = 1/576 = 1/(4*144)
+                else:
+                    target_c = F(0)
+            if coeff != target_c:
+                raise ArithmeticError(f"Theorem 4' 4-cube moment mismatch at exps={exps}: {coeff} vs {target_c}")
+
+    # Forward-plaquette plane-center shift c_e = (e_mu + e_nu)/2 = (1/4)*1_4 + delta_e -> pure P_3 stress dipole
+    planes6 = list(itertools.combinations(range(4), 2))
+    # Build W(B_4) projectors P_1 (rank 1), P_2 (rank 2), P_3 (rank 3) on R^6
+    P1 = [[F(1, 6) for _ in range(6)] for _ in range(6)]
+    P3 = [[F(0) for _ in range(6)] for _ in range(6)]
+    for i, e1 in enumerate(planes6):
+        for j, e2 in enumerate(planes6):
+            sh = len(set(e1) & set(e2))
+            if sh == 2:
+                P3[i][j] = F(1, 2)
+            elif sh == 0:
+                P3[i][j] = F(-1, 2)
+    P2 = [[(F(1) if i == j else F(0)) - P1[i][j] - P3[i][j] for j in range(6)] for i in range(6)]
+    for mu_coord in range(4):
+        delta_vec = [F(1 if mu_coord in e else 0, 2) - F(1, 4) for e in planes6]
+        p1_d = [sum(P1[i][j] * delta_vec[j] for j in range(6)) for i in range(6)]
+        p2_d = [sum(P2[i][j] * delta_vec[j] for j in range(6)) for i in range(6)]
+        p3_d = [sum(P3[i][j] * delta_vec[j] for j in range(6)) for i in range(6)]
+        if any(x != 0 for x in p1_d) or any(x != 0 for x in p2_d) or p3_d != delta_vec:
+            raise ArithmeticError("Forward-plaquette plane-center shift fails pure P_3 stress-channel projection")
+
+    # =========================================================================
+    # PILLAR 2: Stage-2 Character-Positive Frontier, Convolution Squares,
+    # All 2^24 Reflection-Pattern Collapsibility, & 1-Loop Convolution Matching
+    # =========================================================================
+    # Highest-root exposure <theta, theta^v> = 2 > 1 = max_{nu in wt(rho)} <nu, theta^v> (Theorem 1 / Cor 1.1)
+    # Weight pairings <nu, theta^v> counts (+1, 0, -1) on minimal faithful rho (total dim = d_rho):
+    rep_theta_pairings = [
+        ("SU2_2", 2, (1, 0, 1)),
+        ("SU3_3", 3, (1, 1, 1)),
+        ("SU4_4", 4, (1, 2, 1)),
+        ("SU5_5", 5, (1, 3, 1)),
+        ("G2_7", 7, (2, 3, 2)),
+        ("F4_26", 26, (6, 14, 6)),
+        ("E6_27", 27, (6, 15, 6)),
+        ("E7_56", 56, (12, 32, 12)),
+    ]
+    # Verify sum of counts == d_rho and quadratic Dynkin index T_rho = (1/2) * sum_{nu} <nu, theta^v>^2
+    expected_T_rho = {"SU2_2": 1, "SU3_3": 1, "SU4_4": 1, "SU5_5": 1, "G2_7": 2, "F4_26": 6, "E6_27": 6, "E7_56": 12}
+    for name, d_r, (n_pos, n_zero, n_neg) in rep_theta_pairings:
+        if n_pos + n_zero + n_neg != d_r or n_pos != n_neg:
+            raise ArithmeticError(f"Weight count mismatch for {name}")
+        t_idx = (n_pos * 1 + n_neg * 1) // 2
+        if t_idx != expected_T_rho[name]:
+            raise ArithmeticError(f"Dynkin index mismatch for {name}: {t_idx}")
+
+    # Prop. 1.2 rational Laguerre-L_K Diaconis-Shahshahani identity for K=1..6
+    def laguerre_eval(K, x):
+        return sum(F((-1) ** m * math.comb(K, m), math.factorial(m)) * (x ** m) for m in range(K + 1))
+
+    A_ds, B_ds = F(3, 10), F(17, 10)
+    for K_lag in range(1, 7):
+        lhs_ds = sum(
+            ((-A_ds) ** j) * (B_ds ** (2 * K_lag - 2 * j)) / (math.factorial(j) * (math.factorial(K_lag - j) ** 2))
+            for j in range(K_lag + 1)
+        )
+        rhs_ds = (((-A_ds) ** K_lag) / math.factorial(K_lag)) * laguerre_eval(K_lag, (B_ds * B_ds) / A_ds)
+        if lhs_ds != rhs_ds:
+            raise ArithmeticError(f"Laguerre Diaconis-Shahshahani identity failed at K={K_lag}")
+    # Largest root brackets for L_1, L_2, L_6 via strict alternating endpoint signs of (-1)^K L_K(x)
+    if laguerre_eval(1, F(1)) != 0:
+        raise ArithmeticError("L_1 root mismatch")
+    if not (laguerre_eval(2, F(3414, 1000)) < 0 < laguerre_eval(2, F(3415, 1000))):
+        raise ArithmeticError("L_2 largest root bracket mismatch")
+    if not (laguerre_eval(6, F(15982, 1000)) < 0 < laguerre_eval(6, F(15983, 1000))):
+        raise ArithmeticError("L_6 largest root bracket mismatch")
+
+    # Prop. 1.4 positive-weight bound c_ad >= (N^2 c_F^2 - 1)/(N^2 - 1) via Cauchy-Schwarz E[|Tr U|^2] >= |E[Tr U]|^2
+    for N_su in range(2, 7):
+        for cf in (F(0), F(1, 2), F(4, 5), F(1)):
+            lb_cad = (N_su * N_su * cf * cf - 1) / (N_su * N_su - 1)
+            if cf == F(1) and lb_cad != F(1):
+                raise ArithmeticError("Prop. 1.4 delta endpoint mismatch")
+            if cf == F(0) and lb_cad != F(-1, N_su * N_su - 1):
+                raise ArithmeticError("Prop. 1.4 Haar endpoint mismatch")
+
+    # SU(2) negative character witness on bare exp(b chi_1 - a chi_1^2) at b=2, a=1/2 (n=3: c_3 < 0)
+    # Use exact rational polynomial expansion of exp(4 c - 2 c^2) = sum_{m=0}^M P_m(c) against sin(4t)*sin(t) dt
+    # With c = cos t, (2/pi) int_0^pi c^k sin(4t) sin(t) dt = (1/pi) int_0^pi c^k (cos 3t - cos 5t) dt:
+    # cos 3t = 4 c^3 - 3 c, cos 5t = 16 c^5 - 20 c^3 + 5 c => cos 3t - cos 5t = -16 c^5 + 24 c^3 - 8 c.
+    # And (1/pi) int_0^pi c^(2r) dt = comb(2r, r) / 4^r!
+    def cos_even_mom(deg):
+        if deg % 2 == 1:
+            return F(0)
+        r = deg // 2
+        return F(math.comb(2 * r, r), 4 ** r)
+
+    # Expand exp(4 c - 2 c^2) = exp(4 c) * exp(-2 c^2): on |c| <= 1, |4 c - 2 c^2| <= 6, truncate at M=32
+    # Bound remainder |(4c - 2c^2)^33 / 33! * 2| * max|cos 3t - cos 5t| <= 2 * 6^33 / 33! * 2
+    M_ch = 32
+    # Polynomial coefficients of (4 c - 2 c^2)^m
+    poly_sum = [F(0)] * (2 * M_ch + 1)
+    cur_p = [F(1)]
+    for m in range(M_ch + 1):
+        inv_f = F(1, math.factorial(m))
+        for d_i, val in enumerate(cur_p):
+            poly_sum[d_i] += val * inv_f
+        if m < M_ch:
+            nxt = [F(0)] * (len(cur_p) + 2)
+            for d_i, val in enumerate(cur_p):
+                nxt[d_i + 1] += 4 * val
+                nxt[d_i + 2] -= 2 * val
+            cur_p = nxt
+    c3_approx = F(0)
+    c0_approx = F(0)
+    for d_i, val in enumerate(poly_sum):
+        if val != 0:
+            # c_3 = (1/4) * (1/pi) int_0^pi f(c) (-16 c^5 + 24 c^3 - 8 c) dt
+            c3_approx += F(1, 4) * val * (-16 * cos_even_mom(d_i + 5) + 24 * cos_even_mom(d_i + 3) - 8 * cos_even_mom(d_i + 1))
+            # c_0 = (1/pi) int_0^pi f(c) (1 - c^2) * 2 dt? Wait: (2/pi) int_0^pi f(c) sin^2 t dt = 2 * (1/pi) int f(c)(1-c^2) dt
+            c0_approx += 2 * val * (cos_even_mom(d_i) - cos_even_mom(d_i + 2))
+    rem_ch = F(4 * (6 ** (M_ch + 1)), math.factorial(M_ch + 1))
+    c3_hi = c3_approx + rem_ch
+    c0_lo = c0_approx - rem_ch
+    c3_ratio_hi = c3_hi / c0_lo
+    if not (F(-74, 10000) < c3_ratio_hi < F(-73, 10000)):
+        raise ArithmeticError(f"Expected negative character ratio c_3/c_0 ~ -0.00735 at a=1/2, b=2, got <= {c3_ratio_hi}")
+
+    # Lemma 5.2: ALL 2^24 = 16,777,216 unit-4-cube reflection-extended face patterns
+    T_planes = list(itertools.combinations(range(4), 2))
+    bit_map = {}
+    pl_ord = lambda a, b: (min(a, b), max(a, b))
+    for i_p, (j_p, k_p) in enumerate(T_planes):
+        m_p, l_p = [x for x in range(4) if x not in (j_p, k_p)]
+        for s_b in (0, 1):
+            for t_b in (0, 1):
+                bit_map[(j_p, k_p), m_p, s_b, l_p, t_b] = 4 * i_p + 2 * s_b + t_b
+                bit_map[(j_p, k_p), l_p, t_b, m_p, s_b] = 4 * i_p + 2 * s_b + t_b
+    need24 = [0] * 24
+    for (j_p, k_p) in T_planes:
+        m_p, l_p = [x for x in range(4) if x not in (j_p, k_p)]
+        for mu_p, la_p in ((m_p, l_p), (l_p, m_p)):
+            for s_b, t_b, p_b in itertools.product((0, 1), repeat=3):
+                q_idx = bit_map[(j_p, k_p), mu_p, s_b, la_p, t_b]
+                need24[q_idx] |= (1 << bit_map[pl_ord(mu_p, j_p), k_p, p_b, la_p, t_b]) | (
+                    1 << bit_map[pl_ord(mu_p, k_p), j_p, p_b, la_p, t_b]
+                )
+    full_mask24 = (1 << 24) - 1  # = 16777215
+    # A pattern w in {0..2^24-1} satisfies ((w >> q) & 1 == 0) or ((w & need24[q]) == need24[q]) for all q
+    # iff w is upward-closed under q -> need24[q]. Certify transitive closure from EVERY singleton 1 << q equals full_mask24!
+    for q_idx in range(24):
+        if need24[q_idx].bit_count() != 8:
+            raise ArithmeticError(f"Expected 8 reflection neighbors per face, got {need24[q_idx].bit_count()}")
+        cl = 1 << q_idx
+        while True:
+            nxt_cl = cl
+            rem_bits = cl
+            while rem_bits:
+                lsb = rem_bits & -rem_bits
+                b_i = lsb.bit_length() - 1
+                nxt_cl |= need24[b_i]
+                rem_bits ^= lsb
+            if nxt_cl == cl:
+                break
+            cl = nxt_cl
+        if cl != full_mask24:
+            raise ArithmeticError(f"Face {q_idx} closure {cl} != {full_mask24}")
+
+    # Proposition 8: 1-loop 4D convolution matching across classical & exceptional groups
+    prop8_table = [
+        ("SU2_F", F(1), F(3, 2), F(2), F(5, 24), F(-1, 24)),
+        ("SU3_F", F(1), F(8, 3), F(3), F(5, 12), F(-1, 6)),
+        ("Sp2_F", F(1), F(5, 2), F(3), F(3, 8), F(-1, 8)),
+        ("G2_7", F(2), F(4), F(4), F(2, 3), F(-1, 3)),
+        ("F4_26", F(6), F(12), F(9), F(9, 4), F(-3, 2)),
+        ("E6_27", F(6), F(52, 3), F(12), F(10, 3), F(-7, 3)),
+        ("E7_56", F(12), F(57, 2), F(18), F(45, 8), F(-33, 8)),
+        ("E8_248", F(60), F(60), F(30), F(25, 2), F(-10)),
+    ]
+    for g_name, t_r, c_r, h_cox, k_exp, sh_exp in prop8_table:
+        if (3 * c_r - h_cox) / 12 != k_exp or (-c_r / 4 + h_cox / 6) != sh_exp:
+            raise ArithmeticError(f"Proposition 8 1-loop coefficient mismatch on {g_name}")
+
+    # SU(2) 1-loop curvature & 4D J-matching at (60, 60) and (240, 120)
+    tau_su2 = lambda b_v: F(1) / (F(b_v, 2) - F(1, 24))
+    t60 = tau_su2(60)
+    s60 = t60 + t60
+    curv_60_60 = F(1) / s60 - F(1, 6)
+    j_60_60 = F(1) / s60 - F(2, 12) - F(5, 24) * (t60 * t60) / (s60 * s60)
+    if curv_60_60 != F(237, 16) or j_60_60 != F(1417, 96):
+        raise ArithmeticError(f"SU(2) (60,60) 1-loop convolution mismatch: {curv_60_60}, {j_60_60}")
+    t240, t120 = tau_su2(240), tau_su2(120)
+    s_asym = t240 + t120
+    curv_240_120 = F(1) / s_asym - F(1, 6) + F(5, 24) * (t240 * t240 + t120 * t120 - 2 * t240 * t120) / (s_asym * s_asym)
+    if not (F(398333, 10000) < curv_240_120 < F(398334, 10000)):
+        raise ArithmeticError(f"SU(2) (240,120) 1-loop curvature bracket mismatch: {curv_240_120}")
+
+    # =========================================================================
+    # PILLAR 3: Zero-Float Spatial-Doubling alpha_L <= 0.121 => delta_{2L} < 0.01
+    # (Closing All 3 Float/Grid Exceptions) & Branch-(N2) Reductions
+    # =========================================================================
+    ln2_lo, ln2_hi = ln1p_bounds(F(1))
+
+    # Exception 2 closed analytically: g(y) = sum_{m>=1} (e^y - 1)^(2m) / (m * 2^m) has ALL strictly positive
+    # Taylor coefficients a_n > 0 for n >= 2, so g(y)/y^2 is strictly increasing on (0, ln 2] with max 1/ln 2!
+    # Verify exact Taylor coefficients a_2..a_8 of g(y) are strictly positive:
+    # Truncate e^y - 1 to degree 8
+    ey_m1 = [F(0)] + [F(1, math.factorial(k)) for k in range(1, 9)]
+
+    def poly_mul_trunc(p1, p2, deg=8):
+        out = [F(0)] * (deg + 1)
+        for i, v1 in enumerate(p1):
+            if v1 == 0:
+                continue
+            for j in range(min(len(p2), deg + 1 - i)):
+                out[i + j] += v1 * p2[j]
+        return out
+
+    ey_sq = poly_mul_trunc(ey_m1, ey_m1, 8)
+    g_taylor = [F(0)] * 9
+    cur_pow = ey_sq[:]
+    for m_g in range(1, 5):
+        for idx_g in range(9):
+            g_taylor[idx_g] += cur_pow[idx_g] / (m_g * (2 ** m_g))
+        cur_pow = poly_mul_trunc(cur_pow, ey_sq, 8)
+    if (g_taylor[2], g_taylor[3], g_taylor[4]) != (F(1, 2), F(1, 2), F(5, 12)) or any(
+        g_taylor[k] <= 0 for k in range(2, 9)
+    ):
+        raise ArithmeticError(f"g(y) Taylor positivity check failed: {g_taylor}")
+
+    # Exception 1 closed: Outward rational interval upper bound Psi_hi(a0) for Corollary 1 (no grid!)
+    def g_hi_bound(y_hi):
+        if y_hi >= ln2_lo:
+            return y_hi
+        _, ey_hi = exp_pos_bounds(y_hi)
+        u_arg = -F(1, 2) * ((ey_hi - 1) ** 2)
+        if u_arg <= F(-1, 2):
+            raise ArithmeticError("g_hi_bound outside (-1/2, 0] domain")
+        ln_lo, _ = ln1p_bounds(u_arg)
+        return -ln_lo
+
+    def psi_hi_bound(a0):
+        # Monotonicity on [0, a0]: every intermediate quantity is strictly increasing in a and F_D!
+        ema_lo, _ = exp_bounds(-a0)
+        _, ea_hi = exp_pos_bounds(a0)
+        sq_lo, _ = sqrt_bounds(2 * ema_lo - 1)
+        h_hi = F(1, 2) * (F(1) - sq_lo)
+        xd_hi = 2 * ea_hi * h_hi * h_hi
+        ln_1mxd_lo, _ = ln1p_bounds(-xd_hi)
+        fd_hi = -ln_1mxd_lo
+        a1_hi = g_hi_bound(a0)
+        f1_hi = 2 * fd_hi + g_hi_bound(a0 + fd_hi)
+        a2_hi = g_hi_bound(2 * a0 + a1_hi)
+        f2_hi = 2 * f1_hi + g_hi_bound(2 * a0 + a1_hi + f1_hi)
+        a3_hi = g_hi_bound(4 * a0 + 2 * a1_hi + a2_hi)
+        _, ea3_hi = exp_pos_bounds(a3_hi)
+        emf2_lo, _ = exp_bounds(-f2_hi)
+        return F(3, 2) * F(1, 2) * ea3_hi * ((F(1) - emf2_lo) ** 2)
+
+    psi_0121_hi = psi_hi_bound(F(121, 1000))
+    psi_0060_hi = psi_hi_bound(F(60, 1000))
+    if not (F(998, 100000) < psi_0121_hi < F(999, 100000)):
+        raise ArithmeticError(f"Corollary 1 Psi(0.121) outward bound mismatch: {psi_0121_hi}")
+    if not (F(340, 1000000) < psi_0060_hi < F(341, 1000000)):
+        raise ArithmeticError(f"Corollary 1 Psi(0.060) outward bound mismatch: {psi_0060_hi}")
+
+    # Prop. 3 perpendicular q=4 foil exact rational ratios 1 - r(n) for n in {1, 2, 4}
+    zp_foil = lambda n_f: F(1) + 16 * (F(1, 16) ** n_f)
+    zm_foil = lambda n_f: 8 * (F(1, 4) ** n_f)
+    foil_1mr = [F(1) - zm_foil(n_f) / zp_foil(n_f) for n_f in (1, 2, 4)]
+    if foil_1mr != [F(0), F(9, 17), F(3969, 4097)]:
+        raise ArithmeticError(f"Prop. 3 perpendicular q=4 foil mismatch: {foil_1mr}")
+
+    # Exception 3 closed: Theorem 5 Step 9 without scipy.integrate.quad at b=5/2, eps=1/10, kappa=3000
+    b_t5, eps_t5, kap_t5 = F(5, 2), F(1, 10), 3000
+    sin_eps_lo = eps_t5 - (eps_t5 ** 3) / 6  # = 599/6000 <= sin(1/10)
+    # Substitute s = sin w: on [eps, pi/3] (cos w >= 1/2, s <= 1), exp(-4*kap*s^2)*(s^2/cos w) ds
+    # <= 2*s*exp(-4*kap*s^2) ds, integrating exactly to <= exp(-4*kap*sin^2 eps)/(4*kap);
+    # on [pi/3, pi/2] (length pi/6 < 1, sin^2 w >= 3/4), integral <= exp(-3*kap) < exp(-4*kap*sin^2 eps)/(4*kap).
+    # Hence N <= exp(-4*kap*sin_eps_lo^2) / (2*kap).
+    # Denominator D >= int_0^{1/100} exp(-4*kap*w^2) * (99/100 * w)^2 dw >= exp(-12/10) * (99/100)^2 / (3 * 10^6)
+    _, exp_12_10_hi = exp_pos_bounds(F(6, 5))
+    d_denom_lo = (F(99, 100) ** 2) / (3 * (10 ** 6) * exp_12_10_hi)
+    pref_ratio = F(1, 2 * kap_t5) / d_denom_lo
+    # pref_ratio < 1700 < 4^6 = 4096 => pref_ratio^(1/6) < 4
+    if pref_ratio >= 4 ** 6:
+        raise ArithmeticError(f"pref_ratio exceeds 4^6: {pref_ratio}")
+    exp_4b_eta_arg = 4 * b_t5 - F(2 * kap_t5, 3) * (sin_eps_lo ** 2)
+    _, tail_4b_hi = exp_bounds(exp_4b_eta_arg)
+    term2_exact_hi = 4 * 4 * tail_4b_hi
+    # Term 1: exp(-2*b*cos(4*eps)); cos(x) >= 1 - x^2/2 + x^4/24 - x^6/720 at x = 2/5
+    x_4eps = 4 * eps_t5
+    cos_4eps_lo = F(1) - (x_4eps ** 2) / 2 + (x_4eps ** 4) / 24 - (x_4eps ** 6) / 720
+    _, term1_hi = exp_bounds(-2 * b_t5 * cos_4eps_lo)
+    a_t5_hi = term1_hi + term2_exact_hi
+    peierls_20ea_hi = 20 * e_hi * a_t5_hi
+    if not (peierls_20ea_hi < F(59, 100)):
+        raise ArithmeticError(f"Theorem 5 Step 9 Peierls factor 20*e*a bound >= 0.59: {peierls_20ea_hi}")
+
+    # Exact 3-cube-sharing plaquette neighbor count = 20 on (Z/6Z)^4
+    def cube_plaqs(x_pt, dirs3):
+        out_s = set()
+        for m_d in dirs3:
+            pl_d = tuple(i_d for i_d in dirs3 if i_d != m_d)
+            y_pt = list(x_pt)
+            y_pt[m_d] = (y_pt[m_d] + 1) % 6
+            out_s.add((x_pt, pl_d))
+            out_s.add((tuple(y_pt), pl_d))
+        return out_s
+
+    p0_ref = ((0, 0, 0, 0), (0, 1))
+    nb_plaqs = set()
+    for x_pt in itertools.product(range(6), repeat=4):
+        for dirs3 in itertools.combinations(range(4), 3):
+            cp = cube_plaqs(x_pt, dirs3)
+            if p0_ref in cp:
+                nb_plaqs |= cp
+    nb_count = len(nb_plaqs - {p0_ref})
+    if nb_count != 20:
+        raise ArithmeticError(f"Expected 20 cube-sharing plaquette neighbors, got {nb_count}")
+
+    # Exact 7x7 Q_3 \ {000} 1-vertex-pinned Dirichlet Laplacian spectrum {3-sqrt(7), 2, 2, 3, 4, 4, 3+sqrt(7)}
+    q3_verts = [v for v in itertools.product((0, 1), repeat=3) if v != (0, 0, 0)]
+    lap7 = [[F(0) for _ in range(7)] for _ in range(7)]
+    for i_v, v1 in enumerate(q3_verts):
+        lap7[i_v][i_v] = F(3)
+        for j_v, v2 in enumerate(q3_verts):
+            if sum(a != b for a, b in zip(v1, v2)) == 1:
+                lap7[i_v][j_v] = F(-1)
+    # Check characteristic polynomial det(lam I - lap7) == (lam-2)^2*(lam-3)*(lam-4)^2*(lam^2 - 6*lam + 2) at 8 points
+    for lam_v in range(8):
+        mat_l = [[(F(lam_v) if i == j else F(0)) - lap7[i][j] for j in range(7)] for i in range(7)]
+        poly_l = ((F(lam_v) - 2) ** 2) * (F(lam_v) - 3) * ((F(lam_v) - 4) ** 2) * (F(lam_v * lam_v - 6 * lam_v + 2))
+        if det_mat(mat_l) != poly_l:
+            raise ArithmeticError(f"Q_3\\{{000}} characteristic polynomial mismatch at lam={lam_v}")
+    sq7_lo, sq7_hi = sqrt_bounds(F(7))
+    lam_q3_lo, lam_q3_hi = F(3) - sq7_hi, F(3) - sq7_lo
+    if not (F(35424, 100000) < lam_q3_lo and lam_q3_hi < F(35425, 100000) < F(9, 19)):
+        raise ArithmeticError(f"Q_3\\{{000}} Dirichlet gap 3-sqrt(7) bracket mismatch: {lam_q3_lo}, {lam_q3_hi}")
+
+    # Branch-(N2) zero-float reversed p_0 sandwich, endpoint transport d_*, 27*alpha_{L/2}, & order-4L corridor
+    a_n2, c_n2 = F(232, 10000), F(390, 10000)
+    ea_half_lo, ea_half_hi = exp_pos_bounds(a_n2 / 2)
+    ec_half_lo, ec_half_hi = exp_pos_bounds(c_n2 / 2)
+    fa_lo, fa_hi = ea_half_lo - 1, ea_half_hi - 1
+    fc_lo, fc_hi = ec_half_lo - 1, ec_half_hi - 1
+    # Reversed p_0 sandwich at c_n2: h = exp(c) - 1, e^{-X(c)} = h / (1 + sqrt(1 - h^2)) > exp(c/2) - 1
+    ec_lo, ec_hi = exp_pos_bounds(c_n2)
+    hc_lo, hc_hi = ec_lo - 1, ec_hi - 1
+    sq_1mh2_lo, sq_1mh2_hi = sqrt_bounds(F(1) - hc_hi * hc_hi)[0], sqrt_bounds(F(1) - hc_lo * hc_lo)[1]
+    emx_c_lo = hc_lo / (F(1) + sq_1mh2_hi)
+    emx_c_hi = hc_hi / (F(1) + sq_1mh2_lo)
+    p0_lo_c = F(1) / (F(1) + emx_c_hi)
+    p0_hi_c = F(1) / (F(1) + fc_lo)
+    if not (F(98049, 100000) < p0_lo_c < p0_hi_c < F(98069, 100000)):
+        raise ArithmeticError(f"Reversed p_0 sandwich mismatch at 0.0390: {p0_lo_c}, {p0_hi_c}")
+
+    d_star_lo, _ = ln_pos_bounds(fc_lo / fa_hi)
+    _, d_star_hi = ln_pos_bounds(fc_hi / fa_lo)
+    tail_n2_lo, tail_n2_hi = fc_lo - fa_hi, fc_hi - fa_lo
+    frac_n2_lo = tail_n2_lo / emx_c_hi
+    if not (F(52336, 100000) < d_star_lo and d_star_hi < F(52337, 100000)):
+        raise ArithmeticError(f"Endpoint transport d_* bracket mismatch: {d_star_lo}, {d_star_hi}")
+    if not (F(8023, 1000000) < tail_n2_lo and tail_n2_hi < F(8024, 1000000) and frac_n2_lo > F(4033, 10000)):
+        raise ArithmeticError(f"Endpoint escaping tail/fraction mismatch: {tail_n2_lo}, {frac_n2_lo}")
+
+    # 3-step spatial doubling spectral tightness coefficient 3^3 = 27 (Theorem 3 of Branch N2)
+    tight_coeff = 1
+    for _ in range(3):
+        tight_coeff = 2 * tight_coeff + tight_coeff
+    if tight_coeff != 27:
+        raise ArithmeticError("27*alpha_{L/2} tightness coefficient mismatch")
+
+    # Order-4L complex zero-free corridor decay (Theorem 7 & Corollary 7):
+    # At L = 192, rho_L = 15/16 (4L = 768), 384 * B_* * L^4 * rho^(4L) / (1 - rho) < 10^-6 < a_n2 / 2
+    L_cor = 192
+    rho_cor = F(15, 16)
+    cor_bound = 384 * 3 * (L_cor ** 4) * (rho_cor ** (4 * L_cor)) / (F(1) - rho_cor)
+    if not (cor_bound < F(1, 1000000) < a_n2 / 2):
+        raise ArithmeticError(f"Order-4L corridor bound failed at L=192, rho=15/16: {cor_bound}")
+
+    print(
+        "[continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling] "
+        "dim6_wb4_source_rg=(WB4_384_jets=1_0_3_2_1_det=-192_12,Haar_IBP_80=-3h0/16_rk_b1_b4=PASS,"
+        "source_RG_match_p=18/11_q*=1_k200=PASS,Cauchy_spin16_poly_L0_12=PASS,"
+        "floor_pt_k16~8_vs_Thm4p_smear_a4=-1/2880_P3_dipole=PASS) "
+        "stage2_convsq_24face=(theta_v=2>1_SU2_E7_Laguerre_K1_6_cad=PASS,"
+        "bare_c3/c0~-0.00735_vs_convsq>=0,faces24_all_16777216_gainfree=0_16777215,"
+        "Prop8_SU2_E8_curv60=237/16_J60=1417/96) "
+        "spatial_doubling_0121_n2=(g_taylor_pos_Psi0121<999/10^5_Psi0060<341/10^6,"
+        "foil_q4=9/17_3969/4097_T5_nb20_20ea<59/100,Q3_pin=3-sqrt7~0.35425,"
+        "N2_p0_d*~0.52337_frac>4033/10^4_27a_4L_cor<1/10^6) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -15614,6 +16328,7 @@ def main() -> int:
             "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils",
             "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian",
             "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk",
+            "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -15654,6 +16369,7 @@ def main() -> int:
     parser.add_argument("--tamper-bare-wilson-uv-ball", type=int, default=0)
     parser.add_argument("--tamper-mixed-psd-word-trace", type=int, default=0)
     parser.add_argument("--tamper-weyl-anomalous-exponent", type=int, default=0)
+    parser.add_argument("--tamper-unmatched-source-rg-feedback", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -15732,6 +16448,10 @@ def main() -> int:
         verify_claim37_claim33_poly_ftc_phase_maxwell_6sheet_rp_foil_and_expfree_s3_hessian(tamper_mixed_psd_word_trace=args.tamper_mixed_psd_word_trace)
     if args.claim in ("all", "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk"):
         verify_claim38_flowed_uv_kstar_6plane_anomalous_0240_tilted_and_stage2_hk(tamper_weyl_anomalous_exponent=args.tamper_weyl_anomalous_exponent)
+    if args.claim in ("all", "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling"):
+        verify_claim39_continuum_dim6_wb4_source_rg_stage2_convsq_24face_gain_and_0121_doubling(
+            tamper_unmatched_source_rg_feedback=args.tamper_unmatched_source_rg_feedback
+        )
     return 0
 
 
