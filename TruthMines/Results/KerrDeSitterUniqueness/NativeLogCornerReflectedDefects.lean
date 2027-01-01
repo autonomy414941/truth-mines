@@ -191,7 +191,7 @@ theorem cornerNormalizedPull_gradient_difference (M t:ℝ){f g:OrbitPlane→ℝ}
   rw [H]
   change _=fderiv ℝ (cornerNormalizedPull M t f-cornerNormalizedPull M t g) z (stdBasis i)
   rw [fderiv_sub ((cornerNormalizedPull_smoothAt M t hf).differentiableAt (by simp))
-    ((cornerNormalizedPull_smoothAt M t hg).differentiableAt (by simp)),ContinuousLinearMap.sub_apply]
+    ((cornerNormalizedPull_smoothAt M t hg).differentiableAt (by simp)),sub_apply]
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
