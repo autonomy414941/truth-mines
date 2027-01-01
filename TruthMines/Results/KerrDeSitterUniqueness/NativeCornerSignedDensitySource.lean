@@ -195,9 +195,10 @@ theorem nativeCornerD0NormalizedDensity_signed_source_tendsto_zero
     have H(n:ℕ):(∫z in E,|Q n z|^p)≤3*(∫z in K,|Q n z|^p):=
       cornerExpandedRect_even_integral_le (fun z=>|Q n z|^p) (hQcont n)
         (fun _=>Real.rpow_nonneg (abs_nonneg _) _)
-        (fun upper z=>by change |cornerNormalizedPull 1 (t n) (logCornerQ (S n) left north r0)
-          (angularReflect (cornerNormalOffset upper) z)|^p=|Q n z|^p
-        rw [cornerPotential_even (S n) left north r0 (t n) upper z];rfl)
+        (fun upper z=>by
+          have HE:=cornerPotential_even (S n) left north r0 (t n) upper z
+          change Q n (angularReflect (cornerNormalOffset upper) z)=Q n z at HE
+          rw [HE])
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (by simpa using hQlim.const_mul (3:ℝ))
       (Eventually.of_forall fun _=>integral_nonneg fun _=>Real.rpow_nonneg (abs_nonneg _) _)
