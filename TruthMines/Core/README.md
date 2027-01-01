@@ -45,6 +45,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Analysis
 
+* [PolynomialPowerApproximation](Analysis/PolynomialPowerApproximation.lean) — exact binomial Chebyshev expansion, uniform truncation error and Gaussian tail bound (see [Varopoulos–Carne](Probability/CarneVaropoulos/README.md))
+
 * [C0Semigroup/](Analysis/C0Semigroup/README.md) — strongly continuous ($C_0$) contraction semigroups on real/complex Banach spaces, infinitesimal generators (`LinearPMap.IsClosed`), Yosida approximations, and the Hille–Yosida and Lumer–Phillips generation theorems
 * [EllipticPDE/](Analysis/EllipticPDE/README.md) — Gilbarg–Trudinger Ch. 3 weak and strong maximum principles, comparison principle, Dirichlet uniqueness, global $C^0$ a priori estimate, and Hopf boundary-point lemma (with harmonic specializations)
 * [EllipticRegularity/](Analysis/EllipticRegularity/README.md) — domain Sobolev Hilbert spaces $H^1(U)$ and $H^1_0(U)$, local Sobolev membership $H^2_{\mathrm{loc}}(U)$, divergence-form elliptic operators, Gårding/Poincaré energy estimates, Lax–Milgram weak existence, Caccioppoli inequalities, Nirenberg difference quotients, interior $H^2$ elliptic regularity (Evans Chs. 5–6; Gilbarg–Trudinger Chs. 7–8), and scalar conductivity strong unique continuation (smooth isotropic case of Garofalo–Lin, Thms. 1.2(i), 2.1), and leading harmonic Taylor polynomial with planar and axial nodal rays (Han, Lemma 1.2; classical spherical harmonics)
@@ -214,6 +216,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [PriestleyStoneDuality/](Order/PriestleyStoneDuality/README.md) — prime-pair / `Bool`-homomorphism bijections and separation, Priestley's representation theorem and categorical Priestley duality (`BddDistLatᵒᵖ ≌ PriestleyCat`), functorial Birkhoff duality (`FinBddDistLatᵒᵖ ≌ FinPartOrd`), and Stone's representation theorem & categorical Stone duality (`BoolAlgᵒᵖ ≌ Profinite`)
 
 ### Probability
+
+* [CarneVaropoulos/](Probability/CarneVaropoulos/README.md) — the Varopoulos–Carne bound on countable reversible Markov chains with the actual L² operator norm, using Chebyshev monomial approximation and finite propagation
 
 * [FreeProbability/](Probability/FreeProbability/README.md) — free cumulants, free independence, and the free central limit theorem (Nica–Speicher)
 * [PointProcess/](Probability/PointProcess) — determinantal/projection point processes, label invariance, factorial moment measures, and gap probabilities
