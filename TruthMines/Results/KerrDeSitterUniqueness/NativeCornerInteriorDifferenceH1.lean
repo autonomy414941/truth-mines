@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerMiddleDifferenceH1
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerInteriorLogDensityH1
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerMiddleDifferenceH1
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEscapingLocalInputs
 import Mathlib.Tactic
 
 /-! # The true difference on arbitrary compact interior subwindows
@@ -98,7 +99,7 @@ theorem nativeCorner_interior_difference_H1_on_subset {Λ r0 δ B d Mmax l u:ℝ
   have hfs(z:E₂)(hz:z∈U):ContDiffAt ℝ ∞ F z:=by
     apply ((has z hz).add (hps z hz)).congr_of_eventuallyEq
     filter_upwards [hU.mem_nhds hz] with v hv
-    exact (hFa v hv).symm
+    exact hFa v hv
   have hAs(z:E₂)(hz:z∈U):ContDiffAt ℝ ∞ A z:=by
     cases upper
     · exact has z hz
@@ -135,7 +136,7 @@ theorem nativeCorner_interior_difference_H1_on_subset {Λ r0 δ B d Mmax l u:ℝ
         calc
           _≤‖(2:ℝ)•fderiv ℝ A z‖+‖fderiv ℝ F z‖:=norm_sub_le _ _
           _=_:=by rw [norm_smul,Real.norm_of_nonneg (by norm_num : 0≤(2:ℝ))];ring
-    rw [planarGradient_norm_fderiv,planarGradient_norm_fderiv,planarGradient_norm_fderiv]
+    simp_rw [planarGradient_norm_fderiv]
     calc
       _≤(‖fderiv ℝ F z‖+2*‖fderiv ℝ A z‖)^2:=pow_le_pow_left₀ (norm_nonneg _) hnorm 2
       _≤_:=by nlinarith [sq_nonneg (‖fderiv ℝ F z‖-2*‖fderiv ℝ A z‖)]
