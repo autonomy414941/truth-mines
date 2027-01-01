@@ -1,0 +1,262 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain.CompactChains
+
+/-!
+# Actual compact Bianchi frame overlaps
+
+Transport to each positively oriented coordinate plane is the literal
+permutation of the four integer coordinates, with the orientation sign.
+The Gram row is the convolution of the actual compact face coefficients
+along even translations. Matching in a common fine-plane/parity class
+is an exact integer reduction, proved before the finite norm check.
+-/
+
+@[expose] public section
+
+open scoped BigOperators
+
+namespace TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain
+
+def orientationMap : Fin 6 → Fin 4 → Fin 4 :=
+  ![![0,1,2,3],![0,2,1,3],![0,3,1,2],
+    ![1,2,0,3],![1,3,0,2],![2,3,0,1]]
+
+def orientationInv : Fin 6 → Fin 4 → Fin 4 :=
+  ![![0,1,2,3],![0,2,1,3],![0,2,3,1],
+    ![2,0,1,3],![2,0,3,1],![2,3,0,1]]
+
+theorem orientation_left : ∀ (p:Fin 6) (i:Fin 4),
+    orientationInv p (orientationMap p i)=i := by decide
+
+theorem orientation_right : ∀ (p:Fin 6) (i:Fin 4),
+    orientationMap p (orientationInv p i)=i := by decide
+
+def orientPerm (p : Fin 6) : Equiv.Perm (Fin 4) where
+  toFun := orientationMap p
+  invFun := orientationInv p
+  left_inv := orientation_left p
+  right_inv := orientation_right p
+
+theorem orientPerm_base (p : Fin 6) :
+    (orientPerm p 0, orientPerm p 1) = (planeCode p).val := by
+  revert p
+  decide
+
+def permSite (σ : Equiv.Perm (Fin 4)) (x : SiteZ4) : SiteZ4 :=
+  fun i => x (σ.symm i)
+
+theorem permSite_shift (σ : Equiv.Perm (Fin 4)) (x : SiteZ4) (i : Fin 4) :
+    permSite σ (shiftSiteZ4 x i) = shiftSiteZ4 (permSite σ x) (σ i) := by
+  funext k
+  by_cases h : k=σ i
+  · subst k
+    simp [permSite,shiftSiteZ4]
+  · have hh : σ.symm k ≠ i := fun he => h (by rw [← he,σ.apply_symm_apply])
+    simp [permSite,shiftSiteZ4,h,hh]
+
+/-- Image of a signed positive face under the actual axis permutation.
+If the two image directions are reversed, its coefficient changes sign. -/
+def orientTerm (p : Fin 6) (t : FaceZ4 × ℤ) : FaceZ4 × ℤ :=
+  let σ := orientPerm p
+  let i := σ t.1.2.val.1
+  let j := σ t.1.2.val.2
+  let x := permSite σ t.1.1
+  if h : i<j then ((x,⟨(i,j),h⟩),t.2)
+  else ((x,⟨(j,i),lt_of_le_of_ne (le_of_not_gt h)
+    (fun e => (ne_of_lt t.1.2.property) (σ.injective e.symm))⟩),-t.2)
+
+def orientTerms (p : Fin 6) (t : Terms FaceZ4) : Terms FaceZ4 :=
+  t.map (orientTerm p)
+
+/-- Pull an arbitrary link field back through the orientation map. -/
+def pullLinks (p : Fin 6) (a : LinkField ℚ) : LinkField ℚ :=
+  fun e => a (permSite (orientPerm p) e.1,orientPerm p e.2)
+
+theorem orientTerm_boundary (p : Fin 6) (t : FaceZ4 × ℤ) (a : LinkField ℚ) :
+    (orientTerm p t).2 * d₁ a (orientTerm p t).1 =
+      t.2 * d₁ (pullLinks p a) t.1 := by
+  unfold orientTerm
+  dsimp only
+  split
+  · simp [d₁,axisDiff,pullLinks,permSite_shift]
+  · simp [d₁,axisDiff,pullLinks,permSite_shift]
+    ring
+
+theorem orientTerms_boundary (p : Fin 6) (t : Terms FaceZ4) (a : LinkField ℚ) :
+    pair (boundary (orientTerms p t)) a = pair (boundary t) (pullLinks p a) := by
+  rw [pair_boundary,pair_boundary]
+  induction t with
+  | nil => rfl
+  | cons x t ih =>
+    change pair (orientTerm p x::orientTerms p t) (d₁ a) = _
+    rw [pair_cons,pair_cons,orientTerm_boundary,ih]
+
+/-- Code of the actual fine-cell parity and positively oriented plane.
+The code is used only for grouping equal classes. -/
+def faceClass (p : FaceZ4) : Nat :=
+  let ε := parity p.1
+  (((ε 0).val*2+(ε 1).val)*2+(ε 2).val)*2*16+
+    (ε 3).val*16+p.2.val.1.val*4+p.2.val.2.val
+
+theorem faceClass_eq_iff (p q : FaceZ4) :
+    faceClass p=faceClass q ↔ parity p.1 = parity q.1 ∧ p.2=q.2 := by
+  constructor
+  · intro h
+    have h0 := (parity p.1 0).isLt
+    have h1 := (parity p.1 1).isLt
+    have h2 := (parity p.1 2).isLt
+    have h3 := (parity p.1 3).isLt
+    have k0 := (parity q.1 0).isLt
+    have k1 := (parity q.1 1).isLt
+    have k2 := (parity q.1 2).isLt
+    have k3 := (parity q.1 3).isLt
+    have hp0 := p.2.val.1.isLt
+    have hp1 := p.2.val.2.isLt
+    have hq0 := q.2.val.1.isLt
+    have hq1 := q.2.val.2.isLt
+    change (((parity p.1 0).val*2+(parity p.1 1).val)*2+(parity p.1 2).val)*2*16+
+      (parity p.1 3).val*16+p.2.val.1.val*4+p.2.val.2.val =
+      (((parity q.1 0).val*2+(parity q.1 1).val)*2+(parity q.1 2).val)*2*16+
+      (parity q.1 3).val*16+q.2.val.1.val*4+q.2.val.2.val at h
+    have e0 : (parity p.1 0).val=(parity q.1 0).val := by omega
+    have e1 : (parity p.1 1).val=(parity q.1 1).val := by omega
+    have e2 : (parity p.1 2).val=(parity q.1 2).val := by omega
+    have e3 : (parity p.1 3).val=(parity q.1 3).val := by omega
+    have ea : p.2.val.1.val=q.2.val.1.val := by omega
+    have eb : p.2.val.2.val=q.2.val.2.val := by omega
+    constructor
+    · funext i
+      fin_cases i
+      · exact Fin.ext e0
+      · exact Fin.ext e1
+      · exact Fin.ext e2
+      · exact Fin.ext e3
+    · exact Subtype.ext (Prod.ext (Fin.ext ea) (Fin.ext eb))
+  · rintro ⟨h,k⟩
+    simp [faceClass,h,k]
+
+/-- A true even translation match of two fine plaquettes, with integer
+numerator product and the coarse displacement of the translated row. -/
+def overlapTerm (p q : FaceZ4 × ℤ) : Terms SiteZ4 :=
+  if faceClass p.1=faceClass q.1 then
+    [((fun i => (p.1.1 i-q.1.1 i)/2),p.2*q.2)] else []
+
+theorem overlapTerm_shift (p q : FaceZ4 × ℤ) (h : faceClass p.1=faceClass q.1) :
+    ∀ i, 2*((p.1.1 i-q.1.1 i)/2)=p.1.1 i-q.1.1 i := by
+  intro i
+  have hh := congrArg Fin.val (congrFun ((faceClass_eq_iff _ _).mp h).1 i)
+  simp only [parity] at hh
+  omega
+
+/-- Literal finite correlation before grouping. -/
+def rawOverlap (s t : Terms FaceZ4) : Terms SiteZ4 :=
+  s.flatMap fun p => t.flatMap (overlapTerm p)
+
+def siteDecEq (x y : SiteZ4) : Decidable (x=y) :=
+  decidable_of_iff (linkCode (x,0)=linkCode (y,0))
+    ⟨fun h => congrArg Prod.fst (linkCode_injective h),fun h => by rw [h]⟩
+
+def siteKey (x : SiteZ4) : Nat := linkKey (x,0)/4
+
+def normalizeSite (t : Terms SiteZ4) : Terms SiteZ4 :=
+  match t with
+  | [] => []
+  | [p] => if p.2=0 then [] else [p]
+  | _::_::_ => @normalizeTerms SiteZ4 siteDecEq siteKey 12 t
+
+theorem pair_normalizeSite (t : Terms SiteZ4) (f : SiteZ4 → ℚ) :
+    pair (normalizeSite t) f = pair t f := by
+  cases t with
+  | nil => rfl
+  | cons p t =>
+    cases t with
+    | nil => by_cases h : p.2=0 <;> simp [normalizeSite,h]
+    | cons q t => exact @pair_normalizeTerms SiteZ4 siteDecEq siteKey 12 (p::q::t) f
+
+private theorem pair_row_filter (b : FaceZ4 → Bool)
+    (hb : ∀ p q,faceClass p=faceClass q → b p=b q)
+    (p : FaceZ4 × ℤ) (t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
+    pair (t.flatMap (overlapTerm p)) f =
+      pair ((t.filter fun q => b q.1 == b p.1).flatMap (overlapTerm p)) f := by
+  induction t with
+  | nil => rfl
+  | cons q t ih =>
+    by_cases h : b q.1=b p.1
+    · simp [h,ih]
+    · have hn : faceClass p.1≠faceClass q.1 := fun e => h (hb p.1 q.1 e).symm
+      simp [h,overlapTerm,hn,ih]
+
+private theorem pair_overlap_partition (b : FaceZ4 → Bool)
+    (hb : ∀ p q,faceClass p=faceClass q → b p=b q)
+    (s t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
+    pair (rawOverlap s t) f =
+      pair (rawOverlap (s.filter fun p => !(b p.1)) (t.filter fun q => !(b q.1))) f+
+      pair (rawOverlap (s.filter fun p => b p.1) (t.filter fun q => b q.1)) f := by
+  induction s with
+  | nil => simp [rawOverlap]
+  | cons p s ih =>
+    have hr := pair_row_filter b hb p t f
+    simp only [rawOverlap] at ih
+    cases hp : b p.1
+    · simp [hp] at hr
+      simp only [rawOverlap,List.flatMap_cons,pair_append,List.filter_cons, hp,
+        Bool.not_false,ite_true,Bool.false_eq_true,ite_false]
+      rw [hr,ih]
+      ring
+    · simp [hp] at hr
+      simp only [rawOverlap,List.flatMap_cons,pair_append,List.filter_cons,hp,
+        Bool.not_true,ite_true,Bool.false_eq_true,ite_false]
+      rw [hr,ih]
+      ring
+
+/-- The kernel can partition matching pairs into parity/plane buckets
+and normalize intermediate compact shift rows. This avoids constructing
+the full Cartesian product of large sparse witnesses. -/
+def groupedOverlap : Nat → Terms FaceZ4 → Terms FaceZ4 → Terms SiteZ4
+  | 0,s,t => if s.isEmpty || t.isEmpty then [] else normalizeSite (rawOverlap s t)
+  | n+1,s,t =>
+    if s.isEmpty || t.isEmpty then [] else
+    let b := fun p : FaceZ4 × ℤ => Nat.testBit (faceClass p.1) n
+    normalizeSite
+      (groupedOverlap n (s.filter fun p => !(b p)) (t.filter fun q => !(b q)) ++
+       groupedOverlap n (s.filter b) (t.filter b))
+
+theorem pair_groupedOverlap (n : Nat) (s t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
+    pair (groupedOverlap n s t) f = pair (rawOverlap s t) f := by
+  have hempty (s : Terms FaceZ4) : rawOverlap s [] = [] := by
+    induction s with
+    | nil => rfl
+    | cons p s ih => simp [rawOverlap]
+  induction n generalizing s t with
+  | zero =>
+    cases s with
+    | nil => rfl
+    | cons p s =>
+      cases t with
+      | nil => simp [groupedOverlap,hempty]
+      | cons q t =>
+        simp only [groupedOverlap,List.isEmpty_cons,Bool.false_or,ite_false,
+          Bool.false_eq_true,pair_normalizeSite]
+  | succ n ih =>
+    cases s with
+    | nil => rfl
+    | cons p s =>
+      cases t with
+      | nil => simp [groupedOverlap,hempty]
+      | cons q t =>
+        simp only [groupedOverlap,List.isEmpty_cons,Bool.false_or,Bool.false_eq_true,
+          ite_false,pair_normalizeSite,pair_append,ih]
+        exact (pair_overlap_partition (fun p => Nat.testBit (faceClass p) n)
+          (fun p q h => by rw [h]) _ _ f).symm
+
+/-- The actual overlap numerator between two orientation rows. -/
+def overlapNumerators (t : Terms FaceZ4) (p q : Fin 6) : Terms SiteZ4 :=
+  groupedOverlap 8 (orientTerms p t) (orientTerms q t)
+
+theorem pair_overlapNumerators (t : Terms FaceZ4) (p q : Fin 6) (f : SiteZ4 → ℚ) :
+    pair (overlapNumerators t p q) f = pair (rawOverlap (orientTerms p t) (orientTerms q t)) f :=
+  pair_groupedOverlap _ _ _ _
+
+end TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain
