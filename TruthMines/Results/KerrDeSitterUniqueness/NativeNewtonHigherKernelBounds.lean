@@ -24,6 +24,19 @@ open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 namespace TruthMines.Results.KerrDeSitterUniqueness.NewtonFundamental
 
+-- Standard Mathlib operator norm instances, registered as local
+-- elaboration shortcuts for nested continuous linear maps.
+local instance newtonFirstNorm (n:ℕ):NormedAddCommGroup (E n→L[ℝ]ℝ):=
+  ContinuousLinearMap.toNormedAddCommGroup
+local instance newtonFirstSpace (n:ℕ):NormedSpace ℝ (E n→L[ℝ]ℝ):=
+  ContinuousLinearMap.toNormedSpace
+local instance newtonSecondNorm (n:ℕ):NormedAddCommGroup (E n→L[ℝ]E n→L[ℝ]ℝ):=
+  ContinuousLinearMap.toNormedAddCommGroup
+local instance newtonSecondSpace (n:ℕ):NormedSpace ℝ (E n→L[ℝ]E n→L[ℝ]ℝ):=
+  ContinuousLinearMap.toNormedSpace
+local instance newtonThirdNorm (n:ℕ):NormedAddCommGroup (E n→L[ℝ]E n→L[ℝ]E n→L[ℝ]ℝ):=
+  ContinuousLinearMap.toNormedAddCommGroup
+
 private theorem fderiv_apply_fixed {n:ℕ}{F:E n→E n→L[ℝ]ℝ}{x:E n}
     (hF:DifferentiableAt ℝ F x)(u w:E n):
     fderiv ℝ (fun y=>F y u) x w=fderiv ℝ F x w u:=by
@@ -85,9 +98,11 @@ theorem gamma_third_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(w u v:E n):
     funext y
     exact real_inner_comm _ _
   have hF:=hw.mul ((hasFDerivAt_const (c:=inner ℝ u v) x).sub ((hcoef.mul hU).mul hV))
-  rw [←gamma_hessian_scalar_derivative hx u v w,hEq.fderiv_eq,hF.fderiv]
+  have HF:=hF.fderiv
+  change fderiv ℝ (fun y=>radialWeight n y*((inner ℝ u v)-(n:ℝ)/‖y‖^2*(inner ℝ y u)*(inner ℝ y v))) x=_ at HF
+  rw [←gamma_hessian_scalar_derivative hx u v w,hEq.fderiv_eq,HF]
   simp only [add_apply,sub_apply,smul_apply,zero_apply,smul_eq_mul,ContinuousLinearMap.neg_apply,
-    innerSL_apply_apply,real_inner_comm u w,real_inner_comm v w]
+    innerSL_apply_apply,real_inner_comm u w,real_inner_comm v w,Pi.mul_apply,Pi.sub_apply]
   field_simp
   ring
 
@@ -225,7 +240,8 @@ theorem cutGamma_hessian_norm_bound {n:ℕ}(hn:3≤n):
   have hs:0<euclideanSurfaceMass n:=euclideanSurfaceMass_pos (by omega)
   let K:=fderiv ℝ (fderiv ℝ (cutGamma (n:=n) 1))
   have hK:Continuous K:=(((cutGamma_smooth (n:=n) (by norm_num:0<(1:ℝ))).fderiv_right (m:=∞) (by simp)).fderiv_right (m:=∞) (by simp)).continuous
-  have hNorm:Continuous (fun z:E n=>‖K z‖):=continuous_norm.comp hK
+  have hOp:Continuous (fun L:E n→L[ℝ]E n→L[ℝ]ℝ=>‖L‖):=@continuous_norm _ inferInstance
+  have hNorm:Continuous (fun z:E n=>‖K z‖):=hOp.comp hK
   obtain ⟨M,hM⟩:=(isCompact_closedBall (0:E n) 2).exists_bound_of_continuousOn hNorm.continuousOn
   let B:=max M 0
   let C:=max (B*2^(n:ℝ)) (((n:ℝ)+1)/euclideanSurfaceMass n)
