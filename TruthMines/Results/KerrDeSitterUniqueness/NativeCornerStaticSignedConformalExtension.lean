@@ -50,7 +50,9 @@ theorem zeroTraceOddExtension_eqOn_signed_ball {r R:ℝ}(hR:0<R)(hRr:R≤r)
     rw [sub_zero] at J
     exact (J.trans_lt hz).trans_le hRr
   have hPos(z:E₂)(hz:z∈B)(hp:0<z 1):w z=v z:=by
-    have hu:z∈nativeCornerStrip 0 r:=⟨hp,by rw [abs_of_pos hp] at *;exact hmargin z hz⟩
+    have J:=hmargin z hz
+    rw [abs_of_pos hp] at J
+    have hu:z∈nativeCornerStrip 0 r:=⟨hp,J⟩
     exact (zeroTraceOddExtension_positive u hu).trans (he ⟨hz,hu⟩)
   intro z hz
   by_cases hp:0<z 1
@@ -114,8 +116,10 @@ theorem zeroTraceOddExtension_signed_global_C1 {r R:ℝ}(hR:0<R)(hRr:8*R≤r)
       ext i;fin_cases i <;> simp [c,microscopicEuclidean]
     rw [dist_eq_norm,E]
     exact (microscopicEuclidean_norm_le (0,z 1)).trans_eq (by simp)
-  have hBallSub(t:ℝ):closedBall (c t) (R/2)⊆ball (c t) (3*R/4):=
-    fun z hz=>lt_of_le_of_lt hz (by linarith)
+  have hBallSub(t:ℝ):closedBall (c t) (R/2)⊆ball (c t) (3*R/4):=by
+    intro z hz
+    change dist z (c t)<3*R/4
+    exact (show dist z (c t)≤R/2 from hz).trans_lt (by linarith)
   refine ⟨?_,?_,?_,?_⟩
   · intro z hz
     have hz':z∈ball (c (z 0)) (3*R/4):=by
@@ -267,8 +271,9 @@ theorem staticCornerSignedConformalExtension_C1
   · intro t
     change w (microscopicEuclidean (t,0))+G (microscopicEuclidean (t,0))-h (microscopicEuclidean (t,0))+
       h (microscopicEuclidean (t,0))=_
-    rw [hw0 t]
-    linarith [haxis t]
+    have Hw:w (microscopicEuclidean (t,0))=0:=hw0 t
+    have HG:G (microscopicEuclidean (t,0))=Real.log (cornerInwardDerivative v upper t):=haxis t
+    linarith
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
