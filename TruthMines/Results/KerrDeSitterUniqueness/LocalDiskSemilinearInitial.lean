@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskSemilinearHolder
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-! # First local gain for a genuine semilinear weak system
 
@@ -133,23 +134,13 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     · exact (hd.dist_le (hKr hx) (hKr hy)).trans
         (mul_le_mul_of_nonneg_right (by dsimp [B]; linarith [mul_nonneg hD (le_trans (by norm_num : (0:ℝ)≤1) (le_max_left 1 (3*R)))] : (Cd:ℝ)≤B)
           (Real.rpow_nonneg dist_nonneg _))
-  have hFd : ContinuousOn (fderiv ℝ F) V :=
-    ((contDiffOn_infty_iff_fderiv_of_isOpen hV).mp hF).2.continuousOn
-  have hKtc : IsCompact Kt := isCompact_closedBall (J z) (t/2)
-  have hFdK : ContinuousOn (fderiv ℝ F) Kt := hFd.mono hKt
-  have hnorm : ContinuousOn (fun p : SemilinearJet n=>‖fderiv ℝ F p‖) Kt := hFdK.norm
-  obtain ⟨L₀,hL₀'⟩ := hKtc.exists_bound_of_continuousOn hnorm
-  have hL₀ (p:SemilinearJet n) (hp:p∈Kt) : ‖fderiv ℝ F p‖≤L₀ := by
-    simpa [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)] using hL₀' p hp
-  let L := max L₀ 0
-  have hL : 0≤L := le_max_right _ _
-  have hFL (p q:SemilinearJet n) (hp:p∈Kt) (hq:q∈Kt) : dist (F p) (F q)≤L*dist p q := by
-    simp only [dist_eq_norm]
-    exact (convex_closedBall (J z) (t/2)).norm_image_sub_le_of_norm_fderiv_le
-      (fun p hp=>(hF.contDiffAt (hV.mem_nhds (hKt hp))).differentiableAt (by simp))
-      (fun p hp=>(hL₀ p hp).trans (le_max_left _ _)) hq hp
+  have hKtC : IsCompact Kt := isCompact_closedBall (J z) (t/2)
+  obtain ⟨L,hL⟩ := (hF.mono hKt).exists_lipschitzOnWith (by simp)
+    (convex_closedBall (J z) (t/2)) hKtC
+  have hFL (p q:SemilinearJet n) (hp:p∈Kt) (hq:q∈Kt) : dist (F p) (F q)≤(L:ℝ)*dist p q :=
+    hL.dist_le_mul p hp q hq
   let f (x:Plane) := F (J x)
-  let Cf : ℝ≥0 := ⟨L*B,mul_nonneg hL hB⟩
+  let Cf : ℝ≥0 := ⟨(L:ℝ)*B,mul_nonneg L.coe_nonneg hB⟩
   have hf (i:Fin n) : HolderOnWith Cf α (fun x=>f x i) K := by
     apply holder_from_dist
     intro x hx y hy
@@ -157,7 +148,7 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     have hc : |f x i-f y i|≤‖f x-f y‖ := by
       simpa [Real.norm_eq_abs] using (PiLp.norm_apply_le (f x-f y) i)
     have H := (hFL (J x) (J y) (hKJ x hx) (hKJ y hy)).trans
-      (mul_le_mul_of_nonneg_left (hJholder x y hx hy) hL)
+      (mul_le_mul_of_nonneg_left (hJholder x y hx hy) L.coe_nonneg)
     rw [dist_eq_norm] at H
     exact hc.trans (H.trans_eq (by dsimp [Cf,f]; ring))
   have hu_i (i:Fin n) : ContDiffOn ℝ 1 (fun x=>u x i) (ball z (2*R)) :=
