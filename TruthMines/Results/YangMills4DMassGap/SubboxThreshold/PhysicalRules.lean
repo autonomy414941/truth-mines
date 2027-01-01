@@ -82,6 +82,8 @@ theorem subboxZ_perm {t t':ℕ}[NeZero t][NeZero t']{c c':SectionSizes}
       (Fin.cons (d*t') (scaledSpatial d c'):Fin 4→ℕ)∘σ:=by
     rw [hs t c,hs t' c',hσ]
     rfl
+  let : ∀j:Fin 4,NeZero (((Fin.cons (d*t') (scaledSpatial d c'):Fin 4→ℕ)∘σ) j):=
+    fun j=>scaledBox_neZero d t' c' (σ j)
   unfold subboxZ
   rw [Z_eq,Z_eq,partitionFunction_congr hdim β,partitionFunction_comp_perm]
 
