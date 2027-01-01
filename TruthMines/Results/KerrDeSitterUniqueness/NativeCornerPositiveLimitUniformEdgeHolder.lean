@@ -20,6 +20,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
 open scoped Topology ContDiff NNReal
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.HolderSpaces
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
@@ -45,7 +46,7 @@ private theorem d0density_shift_scale (S:Space)(T:GlobalTwist S)(left north:Bool
       ring
   unfold nativeCornerD0NormalizedDensity cornerNormalizedPull
   rw [E]
-  field_simp [hD.ne',hDs.ne']
+  field_simp [hD.ne',hDs.ne'];rfl
 
 private theorem positive_limit_one_edge_holder
     {Λ r0 δ B d Mmax dstar:ℝ}(hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)
@@ -133,7 +134,7 @@ private theorem positive_limit_one_edge_holder
     change dist (fderiv ℝ (q n) x) (fderiv ℝ (q n) y)≤(K*(H:ℝ))*(dist x y)^(1/3:ℝ)
     rw [dist_eq_norm,hd,hd,←smul_sub,norm_smul,Real.norm_eq_abs,abs_of_pos hβ]
     exact (mul_le_mul hβK J (norm_nonneg _) hK).trans_eq (by ring)
-  exact cornerHolderOnWith_of_eventually_uniform_limit hH (hlim _ isCompact_closedBall hsub)
+  exact cornerHolderOnWith_of_eventually_uniform_limit hH (hlim _ (isCompact_closedBall _ _) hsub)
 
 /-- A fixed radius and one derivative Hölder constant work at every
 time on both true signed edges of the positive-window limit. -/
@@ -163,18 +164,22 @@ theorem nativeCornerD0Normalized_positive_limit_uniform_edge_holder
   refine ⟨r,lt_min hr₀ hr₁,(min_le_left _ _).trans hr₀π,H₀+H₁,?_⟩
   intro s upper
   cases upper
-  · have hs:=closedBall_subset_closedBall (min_le_left r₀ r₁)
+  · have hs:closedBall (microscopicEuclidean (s,cornerNormalOffset false)) r⊆
+        closedBall (microscopicEuclidean (s,cornerNormalOffset false)) r₀:=
+      closedBall_subset_closedBall (min_le_left r₀ r₁)
     refine ⟨hs.trans (G₀ s).1,?_⟩
     apply holderOnWith_of_real_bound
     intro x hx y hy
     exact ((G₀ s).2.dist_le (hs hx) (hs hy)).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast (show H₀≤H₀+H₁ by positivity)) (Real.rpow_nonneg (dist_nonneg) _))
-  · have hs:=closedBall_subset_closedBall (min_le_right r₀ r₁)
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_right (show 0≤H₁ from zero_le _))) (Real.rpow_nonneg (dist_nonneg) _))
+  · have hs:closedBall (microscopicEuclidean (s,cornerNormalOffset true)) r⊆
+        closedBall (microscopicEuclidean (s,cornerNormalOffset true)) r₁:=
+      closedBall_subset_closedBall (min_le_right r₀ r₁)
     refine ⟨hs.trans (G₁ s).1,?_⟩
     apply holderOnWith_of_real_bound
     intro x hx y hy
     exact ((G₁ s).2.dist_le (hs hx) (hs hy)).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast (show H₁≤H₀+H₁ by positivity)) (Real.rpow_nonneg (dist_nonneg) _))
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_left (show 0≤H₀ from zero_le _))) (Real.rpow_nonneg (dist_nonneg) _))
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
