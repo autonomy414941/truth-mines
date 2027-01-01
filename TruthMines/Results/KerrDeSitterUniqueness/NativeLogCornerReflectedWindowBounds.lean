@@ -52,6 +52,7 @@ theorem nativeLogCorner_reflected_window_bounds (S:Space)(T:GlobalTwist S)(left 
     apply hb north p
     cases north
     · change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-r0) Real.pi at hp
+      change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-δ) Real.pi
       exact ⟨hp.1,by linarith [hp.2.1],hp.2.2⟩
     · change p∈Icc 0 Real.pi×ˢ Icc 0 r0 at hp
       exact ⟨hp.1,hp.2.1,hp.2.2.trans hrδ⟩
@@ -106,6 +107,7 @@ theorem nativeLogCorner_wide_reflected_window_bounds {B:ℝ}(hB:0≤B):
     apply hb north p
     cases north
     · change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-r0) Real.pi at hp
+      change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-δ) Real.pi
       exact ⟨hp.1,by linarith [hp.2.1],hp.2.2⟩
     · change p∈Icc 0 Real.pi×ˢ Icc 0 r0 at hp
       exact ⟨hp.1,hp.2.1,hp.2.2.trans hrδ⟩
