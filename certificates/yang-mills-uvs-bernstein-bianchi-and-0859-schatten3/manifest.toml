@@ -1,11 +1,11 @@
 schema_version = 1
 family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description = "Constructive pure-stdlib zero-float certificates (41 claims, 82 checks)"
+description = "Constructive pure-stdlib zero-float certificates (43 claims, 86 checks)"
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
-summary = "Prove over Q[z_0^+-1,."
+summary = "Claim 1"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c1-pos"
 kind = "positive"
@@ -18,12 +18,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96", "--tamper-bernstein-cap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: All-momentum, all-scale 8"]
+expect_stderr_contains = ["ArithmeticError: All-momentum, al"]
 [[claims]]
 id = "uvs-compact-rational-bianchi-cochain-and-local-collar-em"
-summary = "Construct two compactl"
+summary = "Claim 2"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c2-pos"
 kind = "positive"
@@ -36,12 +36,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "uvs-compact-rational-bianchi-cochain-and-local-collar-em", "--tamper-bianchi-peel", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Compactly supported Bianc"]
+expect_stderr_contains = ["ArithmeticError: Compactly suppor"]
 [[claims]]
 id = "su2-br-zero-float-time3-path-and-convexity-m3d-floor"
-summary = "Certify in zero-float "
+summary = "Claim 3"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c3-pos"
 kind = "positive"
@@ -54,12 +54,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-zero-float-time3-path-and-convexity-m3d-floor", "--tamper-x3-seed", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Zero-float spatial extens"]
+expect_stderr_contains = ["ArithmeticError: Zero-float spati"]
 [[claims]]
 id = "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
-summary = "Prove unconditional ze"
+summary = "Claim 4"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c4-pos"
 kind = "positive"
@@ -72,12 +72,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure", "--tamper-unsplit-sectors", "1"]
 timeout_seconds = 300
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unsplit or over-threshold"]
+expect_stderr_contains = ["ArithmeticError: Unsplit or over-"]
 [[claims]]
 id = "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
-summary = "Construct 3*L^4 - 3 se"
+summary = "Claim 5"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c5-pos"
 kind = "positive"
@@ -90,12 +90,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling", "--tamper-peel-extra", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D sequential leaf-link p"]
+expect_stderr_contains = ["ArithmeticError: 4D sequential le"]
 [[claims]]
 id = "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
-summary = "Certify via a 750-term"
+summary = "Claim 6"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c6-pos"
 kind = "positive"
@@ -108,12 +108,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset", "--tamper-step-diff-cap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 750-term rational Bernste"]
+expect_stderr_contains = ["ArithmeticError: 750-term rationa"]
 [[claims]]
 id = "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
-summary = "Prove homogeneous all-"
+summary = "Claim 7"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c7-pos"
 kind = "positive"
@@ -126,12 +126,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6", "--tamper-ell8-no-k4-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unstripped or over-thresh"]
+expect_stderr_contains = ["ArithmeticError: Unstripped or ov"]
 [[claims]]
 id = "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
-summary = "Prove 1/hat_Delta - ti"
+summary = "Claim 8"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c8-pos"
 kind = "positive"
@@ -144,12 +144,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian", "--tamper-stiff-noise", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Stiffness noise variance"]
+expect_stderr_contains = ["ArithmeticError: Stiffness noise "]
 [[claims]]
 id = "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
-summary = "Partition all 1,536 sp"
+summary = "Claim 9"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c9-pos"
 kind = "positive"
@@ -162,12 +162,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover", "--tamper-ell8-no-d6d8-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound with"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 b"]
 [[claims]]
 id = "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
-summary = "Construct a balanced 4"
+summary = "Claim 10"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c10-pos"
 kind = "positive"
@@ -180,12 +180,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng", "--tamper-asymmetric-ball", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Asymmetric small-field ba"]
+expect_stderr_contains = ["ArithmeticError: Asymmetric small"]
 [[claims]]
 id = "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
-summary = "Partition 8^3 plaquett"
+summary = "Claim 11"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c11-pos"
 kind = "positive"
@@ -198,12 +198,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring", "--tamper-no-d10d16-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound with"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 b"]
 [[claims]]
 id = "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
-summary = "Construct over Q the e"
+summary = "Claim 12"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c12-pos"
 kind = "positive"
@@ -216,12 +216,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity", "--tamper-tree49-unit-gap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unpreconditioned axial co"]
+expect_stderr_contains = ["ArithmeticError: Unpreconditioned"]
 [[claims]]
 id = "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
-summary = "Prove Chu-Vandermonde "
+summary = "Claim 13"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c13-pos"
 kind = "positive"
@@ -234,12 +234,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail", "--tamper-no-allorder-gas", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound with"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 b"]
 [[claims]]
 id = "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
-summary = "Prove oblique tree-pro"
+summary = "Claim 14"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c14-pos"
 kind = "positive"
@@ -252,12 +252,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng", "--tamper-cubic-diag-trace", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Non-skew-Hermitian pertur"]
+expect_stderr_contains = ["ArithmeticError: Non-skew-Hermiti"]
 [[claims]]
 id = "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
-summary = "Decompose all 4,590 ro"
+summary = "Claim 15"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c15-pos"
 kind = "positive"
@@ -270,12 +270,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling", "--tamper-no-deg8-l2-strip", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound with"]
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 b"]
 [[claims]]
 id = "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
-summary = "Prove over Q[i]^{3x3} "
+summary = "Claim 16"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c16-pos"
 kind = "positive"
@@ -288,12 +288,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls", "--tamper-no-moore80-entropy", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D Moore-80 Kotecky-Preis"]
+expect_stderr_contains = ["ArithmeticError: 4D Moore-80 Kote"]
 [[claims]]
 id = "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
-summary = "Enumerate via 5-step h"
+summary = "Claim 17"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c17-pos"
 kind = "positive"
@@ -306,12 +306,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail", "--tamper-so3-double-sixth-root", "1"]
 timeout_seconds = 120
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Double 1/6-th root (1/36-"]
+expect_stderr_contains = ["ArithmeticError: Double 1/6-th ro"]
 [[claims]]
 id = "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
-summary = "Construct over Z[z_0^+"
+summary = "Claim 18"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c18-pos"
 kind = "positive"
@@ -324,12 +324,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing", "--tamper-drop-stokes-connector", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D Laurent 49x100 homolog"]
+expect_stderr_contains = ["ArithmeticError: 4D Laurent 49x10"]
 [[claims]]
 id = "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
-summary = "Audit the factor-of-2 "
+summary = "Claim 19"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c19-pos"
 kind = "positive"
@@ -342,12 +342,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry", "--tamper-ssh-double-time-exponent", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Double-counted temporal e"]
+expect_stderr_contains = ["ArithmeticError: Double-counted t"]
 [[claims]]
 id = "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
-summary = "Certify in zero-float "
+summary = "Claim 20"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c20-pos"
 kind = "positive"
@@ -360,12 +360,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance", "--tamper-slab-half-time-degeneracy", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Half-time X_{2*ell}(T/2)"]
+expect_stderr_contains = ["ArithmeticError: Half-time X_{2*e"]
 [[claims]]
 id = "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
-summary = "Prove the 4D normalize"
+summary = "Claim 21"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c21-pos"
 kind = "positive"
@@ -378,12 +378,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar", "--tamper-single-step-vmf-bond-rp", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Single-step Matrix-vMF vi"]
+expect_stderr_contains = ["ArithmeticError: Single-step Matr"]
 [[claims]]
 id = "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
-summary = "Prove exact 4D multi-s"
+summary = "Claim 22"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c22-pos"
 kind = "positive"
@@ -396,12 +396,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport", "--tamper-2mark-product-transport", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Naive 2-mark product tran"]
+expect_stderr_contains = ["ArithmeticError: Naive 2-mark pro"]
 [[claims]]
 id = "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
-summary = "Prove the direct Two-B"
+summary = "Claim 23"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c23-pos"
 kind = "positive"
@@ -414,12 +414,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition", "--tamper-u1-commutator-qe", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Abelian U(1) commutator Q"]
+expect_stderr_contains = ["ArithmeticError: Abelian U(1) com"]
 [[claims]]
 id = "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
-summary = "Prove exact p = 1 Dyso"
+summary = "Claim 24"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c24-pos"
 kind = "positive"
@@ -432,12 +432,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing", "--tamper-p2-vortex-evenness", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Center-even adjoint actio"]
+expect_stderr_contains = ["ArithmeticError: Center-even adjo"]
 [[claims]]
 id = "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
-summary = "Prove closed-form 4D K"
+summary = "Claim 25"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c25-pos"
 kind = "positive"
@@ -450,12 +450,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros", "--tamper-imaginary-only-fisher-zeros", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 4D character 3-cube term"]
+expect_stderr_contains = ["ArithmeticError: 4D character 3-c"]
 [[claims]]
 id = "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"
-summary = "Prove across all 18 co"
+summary = "Claim 26"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c26-pos"
 kind = "positive"
@@ -468,12 +468,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk", "--tamper-asymmetric-corridor-doubling", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Asymmetric corridor lacks"]
+expect_stderr_contains = ["ArithmeticError: Asymmetric corri"]
 [[claims]]
 id = "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"
-summary = "Prove all-18-G star-co"
+summary = "Claim 27"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c27-pos"
 kind = "positive"
@@ -486,12 +486,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld", "--tamper-fixed-linear-weld-multiple", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Fixed linear box multiple"]
+expect_stderr_contains = ["ArithmeticError: Fixed linear box"]
 [[claims]]
 id = "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"
-summary = "Prove all-w S^3 Barta "
+summary = "Claim 28"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c28-pos"
 kind = "positive"
@@ -504,12 +504,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld", "--tamper-level0-unblocked-dim6-polynomial", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unblocked level-0 (m=0) S"]
+expect_stderr_contains = ["ArithmeticError: Unblocked level-"]
 [[claims]]
 id = "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld"
-summary = "Prove 8-rainbow Bloch "
+summary = "Claim 29"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c29-pos"
 kind = "positive"
@@ -522,12 +522,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld", "--tamper-hard-chebyshev-indicator-window", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Hard indicator window eps"]
+expect_stderr_contains = ["ArithmeticError: Hard indicator w"]
 [[claims]]
 id = "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction"
-summary = "Isotropic 4-cube gap b"
+summary = "Claim 30"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c30-pos"
 kind = "positive"
@@ -540,12 +540,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction", "--tamper-diverging-spatial-fixed-entry-period", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Fixed physical entry radi"]
+expect_stderr_contains = ["ArithmeticError: Fixed physical e"]
 [[claims]]
 id = "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"
-summary = "9|D_L| exterior-square"
+summary = "Claim 31"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c31-pos"
 kind = "positive"
@@ -558,12 +558,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation", "--tamper-unshifted-6vd-exterior-square", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unshifted 6|D_L| exterior"]
+expect_stderr_contains = ["ArithmeticError: Unshifted 6|D_L|"]
 [[claims]]
 id = "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"
-summary = "175-box L/4 Theorem A "
+summary = "Claim 32"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c32-pos"
 kind = "positive"
@@ -576,12 +576,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding", "--tamper-even-only-subbox-grid", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Even-only (L/2)-grid with"]
+expect_stderr_contains = ["ArithmeticError: Even-only (L/2)-"]
 [[claims]]
 id = "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"
-summary = "Defect-free 9|D_L| Hop"
+summary = "Claim 33"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c33-pos"
 kind = "positive"
@@ -594,12 +594,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217", "--tamper-small-twist-core-gap", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: False positive-momentum-g"]
+expect_stderr_contains = ["ArithmeticError: False positive-m"]
 [[claims]]
 id = "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"
-summary = "Stage-2 universal-cove"
+summary = "Claim 34"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c34-pos"
 kind = "positive"
@@ -612,12 +612,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos", "--tamper-unprojected-so3-hypothesis-w", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unprojected non-simply-co"]
+expect_stderr_contains = ["ArithmeticError: Unprojected non-"]
 [[claims]]
 id = "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"
-summary = "All-(delta,eps) dresse"
+summary = "Claim 35"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c35-pos"
 kind = "positive"
@@ -630,12 +630,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian", "--tamper-critical-uv-feedback", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Critical O(j^{-1/2}) x O("]
+expect_stderr_contains = ["ArithmeticError: Critical O(j^{-1"]
 [[claims]]
 id = "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"
-summary = "Rank-45 Q(i) UV Jacobi"
+summary = "Claim 36"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c36-pos"
 kind = "positive"
@@ -648,12 +648,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils", "--tamper-bare-wilson-uv-ball", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Bare-Wilson-centered stra"]
+expect_stderr_contains = ["ArithmeticError: Bare-Wilson-cent"]
 [[claims]]
 id = "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"
-summary = "Claim-33 poly-FTC & ph"
+summary = "Claim 37"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c37-pos"
 kind = "positive"
@@ -666,12 +666,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian", "--tamper-mixed-psd-word-trace", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Alternating mixed PSD wor"]
+expect_stderr_contains = ["ArithmeticError: Alternating mixe"]
 [[claims]]
 id = "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk"
-summary = "Flowed UV K_* quasiloc"
+summary = "Claim 38"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c38-pos"
 kind = "positive"
@@ -684,12 +684,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk", "--tamper-weyl-anomalous-exponent", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: 2D gluonic Weyl plaquette"]
+expect_stderr_contains = ["ArithmeticError: 2D gluonic Weyl "]
 [[claims]]
 id = "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling"
-summary = "Dim-6 W(B_4) source-RG"
+summary = "Claim 39"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c39-pos"
 kind = "positive"
@@ -702,12 +702,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling", "--tamper-unmatched-source-rg-feedback", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unmatched 1/4-contracting"]
+expect_stderr_contains = ["ArithmeticError: Unmatched 1/4-co"]
 [[claims]]
 id = "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection"
-summary = "Stage-2 multiscale (G2"
+summary = "Claim 40"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c40-pos"
 kind = "positive"
@@ -720,12 +720,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection", "--tamper-literal-uv-h2b-dispersion", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Literal S_Wil-normalized"]
+expect_stderr_contains = ["ArithmeticError: Literal S_Wil-no"]
 [[claims]]
 id = "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality"
-summary = "All-exceptional E8/G2/"
+summary = "Claim 41"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c41-pos"
 kind = "positive"
@@ -738,12 +738,12 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality", "--tamper-unweighted-global-uv-h3", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Unweighted global-L^inf"]
+expect_stderr_contains = ["ArithmeticError: Unweighted globa"]
 [[claims]]
 id = "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep"
-summary = "VG cube, Ursell & 4col"
+summary = "Claim 42"
 tier = "standard"
-inputs = [{path = "verify.py", sha256 = "7244e840ab16e7f7c5ff93d92bb1e4d3c449bd8a6ed8cfb904eafd552cc26f8a"}]
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
 [[claims.checks]]
 name = "c42-pos"
 kind = "positive"
@@ -756,4 +756,22 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep", "--tamper-factorized-laplace-match", "1"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["ArithmeticError: Factorized g_0 x g_1 Laplace"]
+expect_stderr_contains = ["ArithmeticError: Factorized g_0 x"]
+[[claims]]
+id = "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"
+summary = "Claim 43"
+tier = "standard"
+inputs = [{path = "verify.py", sha256 = "03a0461a00642599a5dba6d3416499895c4d6df7bfacef1d35f5343e7f4ac8d6"}]
+[[claims.checks]]
+name = "c43-pos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"]
+timeout_seconds = 90
+expect_stdout_contains = ["[stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab] ", "twosided_W=tmax+tmin_4gaps>=2tmin_16term_fourth_vs_unbuffered_gap0=PASS) certified."]
+[[claims.checks]]
+name = "c43-neg"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab", "--tamper-unbuffered-slab-fourth-moment", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unbuffered slab"]

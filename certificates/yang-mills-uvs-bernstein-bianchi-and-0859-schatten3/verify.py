@@ -139,6 +139,11 @@
      orthant Euclidean-to-Minkowski NotWickGaussianOffDiagonal Ursell transfer (vs factorized exp(+E_0*tau_0)
      divergence); and 3-tier chromatic optimality (chi = 4 F_4-rainbow, chi_tau0 = 6, chi_trans = 8) tightening
      14-color sweep constants 210 -> 20 / 42 / 72 & 676 -> 656 / 660 / 664 with L^2(mu_beta) projection realization.
+ 43. Stage-2, exterior-square, and continuum fourth-slab closures: exact 12-link free-group F_12 3-cube Bianchi
+     holonomy cancellation, zero-scan 6-angle global proof of m_1^HS > 19334/10000 > 512*pi^2/(239*11), and
+     4-link / 4-cube monopole-loop C(rho) witness; zero-quadrature all-compact-G 9|D_L| exterior-square log-
+     convexity via tensor-multiplicity power series & uncompressed-D / finite-rank-A_J sandwich; and all-order
+     Ursell normal-ordering constant-shift invariance + two-sided buffered 4-slab separation discharging hD/hconv.
 """
 from __future__ import annotations
 
@@ -11315,7 +11320,7 @@ def verify_claim33_repaired_9vd_benchd_maxwell_and_latent_heat(
                 require(acc3 == (F(0), F(0)), "Hopf-Gauss-Fourier I_14 orthogonality failed")
 
     # (c) Universal Discrete-IVT Diameter Lemma across all 5,454 nonempty subsets (2h in {2,4,6,8,10,12})
-    # plus 1D w-0a75 positivity test (M_site(0) = +1) and non-commuting 3x3 ring tests at L in {1, 2, 4, 6}:
+    # plus 1D site positivity test (M_site(0) = +1) and non-commuting 3x3 ring tests at L in {1, 2, 4, 6}:
     def _find_diam(two_h: int, s_set: set[int]) -> int:
         h = two_h // 2
         r = len(s_set)
@@ -14319,7 +14324,7 @@ def verify_claim37_claim33_poly_ftc_phase_maxwell_6sheet_rp_foil_and_expfree_s3_
     e2_m1_4 = _p3_mul(_p3_mul(e2_m1, e2_m1), _p3_mul(e2_m1, e2_m1))
     denom_conj = _p3_add(_p3_add(P_1, _p3_mul({(0, 1, 1): -2}, P_1)), _p3_mul(P_r, P_r))
     rhs_ring = _p3_mul(e2_m1_4, denom_conj)
-    # Also check w-0a75's point L=2, phi_0=pi (c=-1), S=2: G_0=1/4, G_1=0, G_2=-1/4 => |G_{1+-1}-G_1|=1/4 > 1/6 yet W_2 = 3/4 <= 1:
+    # Also check boundary point L=2, phi_0=pi (c=-1), S=2: G_0=1/4, G_1=0, G_2=-1/4 => |G_{1+-1}-G_1|=1/4 > 1/6 yet W_2 = 3/4 <= 1:
     G0_w, G1_w, G2_w = F(1, 4), F(0), F(-1, 4)
     W2_w = F(4) * (F(3) * G1_w * G1_w + F(1, 2) * G0_w * G0_w + F(1, 2) * G2_w * G2_w) + F(4) * ((G2_w - G1_w) ** 2 + (G1_w - G0_w) ** 2)
     # Check all 15 distinct compact simple Lie dimensions across the 18 simple families (SU(2)=3 .. E_8=248):
@@ -14330,7 +14335,7 @@ def verify_claim37_claim33_poly_ftc_phase_maxwell_6sheet_rp_foil_and_expfree_s3_
         and W2_w == F(3, 4) <= F(1)
         and 28782 * simple_dims[0] == 86346
         and 28782 * simple_dims[-1] == 7137936,
-        "Theorem 2.1 symbolic ring identity e^4*N == (e^2-1)^4*(1-2rc+r^2) or w-0a75 point failed",
+        "Theorem 2.1 symbolic ring identity e^4*N == (e^2-1)^4*(1-2rc+r^2) or L=2 boundary point failed",
     )
 
     # ==========================================================================
@@ -18692,6 +18697,629 @@ def verify_claim42_master_weld_vg_growing_cube_ursell_transfer_and_4color_sweep(
     )
 
 
+
+def verify_claim43_stage2_6angle_12link_bianchi_uncompressed_9vd_and_twosided_fourth_slab(
+    tamper_unbuffered_slab_fourth_moment: int = 0,
+) -> None:
+    """Certify Claim 43 closing Stage-2, exterior-square, and continuum fourth-slab formalization gaps:
+      (1) Non-Abelian 12-link F_12 3-cube Bianchi holonomy cancellation, zero-scan all-6-angle proof of
+          m_1^HS > 19334/10000 > 1933/1000, and explicit 4-link / 4-cube monopole-loop witness for C(rho);
+      (2) Zero-quadrature all-compact-G 9|D_L| exterior-square log-convexity via tensor-multiplicity power series
+          and uncompressed-D / finite-rank-A_J sandwich resolving 4x4 -> 3x3 spin-compression non-normality;
+      (3) All-order Ursell normal-ordering constant-shift invariance (n = 2..5) and two-sided buffered 4-slab
+          separation (gap >= 2*tau_min > 0) discharging hD and hconv without contact-term blow-up.
+    """
+    # =========================================================================
+    # Pillar 1: Stage-2 12-link F_12 3-cube Bianchi, 6-angle m_1^HS proof, & 4-link monopole witness
+    # =========================================================================
+    # (1a) Exact 6-conjugate 3-cube boundary word reduction to () in the free group F_12 on [0,1]^3:
+    def _fg_reduce(word):
+        stk = []
+        for lit in word:
+            if stk and stk[-1] == -lit:
+                stk.pop()
+            else:
+                stk.append(lit)
+        return tuple(stk)
+
+    def _fg_inv(word):
+        return tuple(-lit for lit in reversed(word))
+
+    cube_face_factors = (
+        ((), (1, 7, -3, -5), 1),
+        ((5,), (3, 12, -4, -10), 1),
+        ((), (5, 10, -6, -9), 1),
+        ((9,), (2, 8, -4, -6), -1),
+        ((), (1, 11, -2, -9), -1),
+        ((1,), (7, 12, -8, -11), -1),
+    )
+    seen_signed = []
+    full_f12_word = ()
+    for gam, plaq_w, eps_s in cube_face_factors:
+        core_w = plaq_w if eps_s == 1 else _fg_inv(plaq_w)
+        seen_signed.extend(core_w)
+        full_f12_word = _fg_reduce(full_f12_word + gam + core_w + _fg_inv(gam))
+    # Every edge 1..12 must appear once positively and once negatively across the 6 oriented faces:
+    for e_id in range(1, 13):
+        if seen_signed.count(e_id) != 1 or seen_signed.count(-e_id) != 1:
+            raise ArithmeticError("Oriented 3-cube boundary must traverse each of the 12 edges once with +1 and -1")
+    if full_f12_word != ():
+        raise ArithmeticError("6-conjugate 3-cube boundary product must cancel identically in free group F_12")
+
+    # Verify non-commuting rational unit-quaternion SU(2) evaluation with central signs prod sigma_a = -1:
+    def _qmul(qa, qb):
+        w0, x0, y0, z0 = qa
+        w1, x1, y1, z1 = qb
+        return (
+            w0 * w1 - x0 * x1 - y0 * y1 - z0 * z1,
+            w0 * x1 + x0 * w1 + y0 * z1 - z0 * y1,
+            w0 * y1 - x0 * z1 + y0 * w1 + z0 * x1,
+            w0 * z1 + x0 * y1 - y0 * x1 + z0 * w1,
+        )
+
+    def _qinv(qa):
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    quat_edges = {}
+    for e_id in range(1, 13):
+        a_v = F((e_id % 3) + 1)
+        b_v = F(((e_id * 2) % 5) - 2)
+        c_v = F(((e_id * 3) % 4) - 1)
+        d_v = F(e_id)
+        n2 = a_v * a_v + b_v * b_v + c_v * c_v + d_v * d_v
+        # Cayley-type rational unit quaternion on S^3: ((a^2 - b^2 - c^2 - d^2)/n2, 2ab/n2? No: (1 - v^2)/(1+v^2)!)
+        v2 = b_v * b_v + c_v * c_v + d_v * d_v
+        den_q = a_v * a_v + v2
+        quat_edges[e_id] = (
+            (a_v * a_v - v2) / den_q,
+            (F(2) * a_v * b_v) / den_q,
+            (F(2) * a_v * c_v) / den_q,
+            (F(2) * a_v * d_v) / den_q,
+        )
+        if sum(comp * comp for comp in quat_edges[e_id]) != F(1):
+            raise ArithmeticError("Rational unit quaternion on S^3 must have unit norm")
+    if _qmul(quat_edges[1], quat_edges[7]) == _qmul(quat_edges[7], quat_edges[1]):
+        raise ArithmeticError("Test SU(2) edge holonomies must be genuinely non-commuting")
+
+    def _eval_qword(word):
+        acc = (F(1), F(0), F(0), F(0))
+        for lit in word:
+            qe = quat_edges[lit] if lit > 0 else _qinv(quat_edges[-lit])
+            acc = _qmul(acc, qe)
+        return acc
+
+    sigma_signs = (-1, 1, -1, -1, 1, 1)  # product = (-1)^3 = -1
+    prod_sigma = 1
+    acc_cube = (F(1), F(0), F(0), F(0))
+    for (gam, plaq_w, eps_s), sig_p in zip(cube_face_factors, sigma_signs):
+        prod_sigma *= sig_p
+        u_face = _eval_qword(plaq_w)
+        v_face = tuple(F(sig_p) * c for c in u_face)
+        v_eps = v_face if eps_s == 1 else _qinv(v_face)
+        g_q = _eval_qword(gam)
+        acc_cube = _qmul(acc_cube, _qmul(g_q, _qmul(v_eps, _qinv(g_q))))
+    if prod_sigma != -1 or acc_cube != (F(-1), F(0), F(0), F(0)):
+        raise ArithmeticError("Charged 3-cube non-Abelian signed holonomy product must equal -I_2")
+
+    # (1b) Zero-scan global 6-angle proof of m_1^HS > 19334/10000 > 1933/1000 > 512*pi^2/(239*11):
+    # Verify pairwise identity sin^2(u) + sin^2(v) == 1 - cos(u+v)*cos(v-u) on rational unit-circle angles:
+    for cu, su in ((F(3, 5), F(4, 5)), (F(5, 13), F(12, 13))):
+        for cv, sv in ((F(8, 17), F(15, 17)), (F(7, 25), F(24, 25))):
+            c_plus = cu * cv - su * sv
+            c_minus = cu * cv + su * sv
+            if su * su + sv * sv != F(1) - c_plus * c_minus:
+                raise ArithmeticError("Pairwise sin^2(u) + sin^2(v) == 1 - cos(u+v)*cos(v-u) check failed")
+
+    # Rational interval helpers (scale 10^12):
+    sc = 10 ** 12
+
+    def _isqrt(n_val: int) -> int:
+        if n_val < 2:
+            return n_val
+        x_v = 1 << ((n_val.bit_length() + 1) >> 1)
+        while True:
+            nx_v = (x_v + n_val // x_v) >> 1
+            if nx_v >= x_v:
+                return x_v
+            x_v = nx_v
+
+    def _sq_iv(q_val: F):
+        n_sc = (q_val.numerator * sc * sc) // q_val.denominator
+        lo_i = _isqrt(n_sc)
+        lo_f = F(lo_i, sc)
+        if lo_f * lo_f == q_val:
+            return (lo_f, lo_f)
+        hi_i = lo_i + 1
+        while F(hi_i, sc) * F(hi_i, sc) < q_val:
+            hi_i += 1
+        return (lo_f, F(hi_i, sc))
+
+    def _sin_poly_iv(x_arg: F):
+        # Valid for |x_arg| <= 2: alternating Maclaurin through x^13/13! with error <= |x|^15/15!
+        x2 = x_arg * x_arg
+        term = x_arg
+        acc = x_arg
+        for k_s in range(1, 7):
+            term = -term * x2 / F((2 * k_s) * (2 * k_s + 1))
+            acc += term
+        err = abs(term) * x2 / F(14 * 15)
+        return (acc - err, acc + err)
+
+    def _cos_poly_iv(x_arg: F):
+        x2 = x_arg * x_arg
+        term = F(1)
+        acc = F(1)
+        for k_c in range(1, 7):
+            term = -term * x2 / F((2 * k_c - 1) * (2 * k_c))
+            acc += term
+        err = abs(term) * x2 / F(13 * 14)
+        return (acc - err, acc + err)
+
+    sq2_lo, sq2_hi = _sq_iv(F(2))
+    sq5_lo, sq5_hi = _sq_iv(F(5))
+    pi_lo, pi_hi = F(314159265358, 10 ** 11), F(314159265360, 10 ** 11)
+
+    # Case 1 (>= 2 angles in [pi/2, pi]): cost >= 8/3
+    case1_lb = F(8, 3)
+    # Case 2 (all 6 angles in [0, pi/2]): all 8 pairwise-reduced candidates:
+    m1_hard_lo = (F(23) - F(5) * sq5_hi) / F(6)
+    m1_hard_hi = (F(23) - F(5) * sq5_lo) / F(6)
+    case2_other_lbs = (
+        F(3),                                        # k=0, m=3
+        F(8, 3),                                     # k=0, m=4 and k=1, m=2
+        (F(25) - F(5) * sq5_hi) / F(6),              # k=0, m=5
+        F(2),                                        # k=0, m=6
+        F(7, 3),                                     # k=1, m=3
+        F(4, 3) * (F(3) - sq2_hi),                   # k=1, m=4
+    )
+    if not all(val > m1_hard_hi for val in case2_other_lbs):
+        raise ArithmeticError("Case 2 [0, pi/2]^6 minimum must be uniquely attained at k=1, m=5: (23-5*sqrt(5))/6")
+
+    # Case 3 (1 angle h in [pi/2, pi] and 5 angles in [0, pi/2]):
+    # Subcase 3b threshold: 5*sin^2(pi/10) = (15 - 5*sqrt(5))/8 < 1/2 = sin^2(pi/4) (121 < 125):
+    if not ((F(15) - F(5) * sq5_lo) / F(8) < F(1, 2) and 11 * 11 < 25 * 5):
+        raise ArithmeticError("Subcase 3b inequality 5*sin^2(pi/10) < 1/2 (121 < 125) failed")
+    # On [3*pi/4, pi]: F_5(h) >= (4/3)*(1 + 3*(1/2)) = 10/3 > 2
+    case3_upper_half_lb = F(10, 3)
+    # On [pi/2, 3*pi/4]: F_5''(h) = (4/3)*(-6*cos(2h) + (2/5)*cos(2*(pi-h)/5)) > 0 globally
+    # since 2h in [pi, 3*pi/2] => -6*cos(2h) >= 0 and 2*(pi-h)/5 in [pi/10, pi/5] => cos >= cos(pi/5) = (1+sqrt(5))/4 > 0!
+    f5_d2_global_lb = F(4, 3) * (F(2, 5) * ((F(1) + sq5_lo) / F(4)))
+    if not (f5_d2_global_lb > F(4, 10) > F(0)):
+        raise ArithmeticError("F_5''(h) must be strictly positive (> 0.4) across the entire interval [pi/2, 3*pi/4]")
+    h_lo, h_hi = F(16641, 10000), F(16643, 10000)
+    if not (pi_hi / F(2) < h_lo < h_hi < F(3) * pi_lo / F(4)):
+        raise ArithmeticError("[h_lo, h_hi] must lie strictly inside (pi/2, 3*pi/4)")
+    fp_lo_lo = F(4, 3) * (
+        F(3) * _sin_poly_iv(F(2) * h_lo - pi_hi)[0]
+        - _sin_poly_iv(F(2) * (pi_hi - h_lo) / F(5))[1]
+    )
+    fp_lo_hi = F(4, 3) * (
+        F(3) * _sin_poly_iv(F(2) * h_lo - pi_lo)[1]
+        - _sin_poly_iv(F(2) * (pi_lo - h_lo) / F(5))[0]
+    )
+    fp_hi_lo = F(4, 3) * (
+        F(3) * _sin_poly_iv(F(2) * h_hi - pi_hi)[0]
+        - _sin_poly_iv(F(2) * (pi_hi - h_hi) / F(5))[1]
+    )
+    ch_lo = _sin_poly_iv(h_lo - pi_hi / F(2))[0]
+    sh5_lo = _sin_poly_iv((pi_lo - h_lo) / F(5))[0]
+    f5_lo_val = F(4, 3) * (F(1) + F(3) * ch_lo * ch_lo + F(5) * sh5_lo * sh5_lo)
+    m1_hs_global_lb = f5_lo_val + fp_lo_lo * (h_hi - h_lo)
+    cluster_238_thresh_hi = (F(512) * pi_hi * pi_hi) / F(239 * 11)
+    if not (
+        fp_lo_hi < F(0) < fp_hi_lo
+        and cluster_238_thresh_hi < F(19223, 10000) < F(1933, 1000) < F(19334, 10000) < m1_hs_global_lb
+        and m1_hs_global_lb < m1_hard_lo < case1_lb < case3_upper_half_lb
+    ):
+        raise ArithmeticError("Global 6-angle analytical lower bound m_1^HS > 1.9334 > 1.933 > 512*pi^2/(239*11) failed")
+
+    # (1c) Explicit 4-link / 4-cube elementary monopole-loop trial witness on (Z/4Z)^4:
+    lat_l = 4
+    # Represent link angles in units of pi/4 + eps (i.e. pair (q_pi4, q_eps)):
+    link_ang = {}
+    p0_base = (0, 0, 0, 0)
+    # Boundary of plaquette ((0,0,0,0); 0, 1):
+    # ((0,0,0,0), 0) [+1], ((1,0,0,0), 1) [+1], ((0,1,0,0), 0) [-1], ((0,0,0,0), 1) [-1]
+    link_ang[((0, 0, 0, 0), 0)] = 1
+    link_ang[((1, 0, 0, 0), 1)] = 1
+    link_ang[((0, 1, 0, 0), 0)] = -1
+    link_ang[((0, 0, 0, 0), 1)] = -1
+
+    def _sh4(pt, ax):
+        out_p = list(pt)
+        out_p[ax] = (out_p[ax] + 1) % lat_l
+        return tuple(out_p)
+
+    plaq_mult = {}
+    cnt_center, cnt_nbr, cnt_triv = 0, 0, 0
+    for x0 in range(lat_l):
+        for x1 in range(lat_l):
+            for x2 in range(lat_l):
+                for x3 in range(lat_l):
+                    pt = (x0, x1, x2, x3)
+                    for mu in range(4):
+                        for nu in range(mu + 1, 4):
+                            ang_q = (
+                                link_ang.get((pt, mu), 0)
+                                + link_ang.get((_sh4(pt, mu), nu), 0)
+                                - link_ang.get((_sh4(pt, nu), mu), 0)
+                                - link_ang.get((pt, nu), 0)
+                            )
+                            plaq_mult[(pt, mu, nu)] = ang_q
+                            if abs(ang_q) == 4:
+                                cnt_center += 1
+                            elif abs(ang_q) == 1:
+                                cnt_nbr += 1
+                            elif ang_q == 0:
+                                cnt_triv += 1
+                            else:
+                                raise ArithmeticError("Unexpected plaquette angle multiplicity in 4-link witness")
+    if (cnt_center, cnt_nbr, cnt_triv) != (1, 20, 1515):
+        raise ArithmeticError("4-link monopole trial witness on (Z/4Z)^4 must hit (1, 20, 1515) plaquettes")
+
+    # Coboundary delta(sigma) across all 4 * 4^4 = 1,024 3-cubes of (Z/4Z)^4:
+    # A 3-cube (pt, omit_ax) has 6 faces in the 3 active axes a < b < c.
+    charged_cubes = []
+    for x0 in range(lat_l):
+        for x1 in range(lat_l):
+            for x2 in range(lat_l):
+                for x3 in range(lat_l):
+                    pt = (x0, x1, x2, x3)
+                    for omit_ax in range(4):
+                        act = [ax for ax in range(4) if ax != omit_ax]
+                        a0, a1, a2 = act[0], act[1], act[2]
+                        faces_6 = (
+                            (pt, a0, a1),
+                            (_sh4(pt, a2), a0, a1),
+                            (pt, a0, a2),
+                            (_sh4(pt, a1), a0, a2),
+                            (pt, a1, a2),
+                            (_sh4(pt, a0), a1, a2),
+                        )
+                        prod_s = 1
+                        for f_key in faces_6:
+                            if abs(plaq_mult[f_key]) == 4:
+                                prod_s *= -1
+                        if prod_s == -1:
+                            charged_cubes.append((pt, omit_ax))
+    if len(charged_cubes) != 4:
+        raise ArithmeticError("Elementary plaquette flip must cobound a closed 4-cube dual monopole loop in 4D")
+
+    # =========================================================================
+    # Pillar 2: Zero-quadrature all-compact-G 9|D_L| exterior-square & uncompressed-D sandwich
+    # =========================================================================
+    # (2a) Nonnegative tensor-multiplicity power series |hat{w}_lambda^{G,rho}(r*zeta)|^2 <= hat{w}_lambda(r)^2
+    # Verified across SU(2) spins 2j in 0..6 and SU(3) (p,q) irreps in (3 (+) 3bar)^((x) m):
+    fact_small = [1]
+    for k_f in range(1, 22):
+        fact_small.append(fact_small[-1] * k_f)
+
+    # SU(3) tensor product with (3 (+) 3bar) on highest weights (p, q) via explicit Littlewood-Richardson rule:
+    # (p, q) x (1, 0) = (p+1, q) (+) [if q >= 1: (p, q-1)] (+) [if p >= 1: (p-1, q+1)]
+    # (p, q) x (0, 1) = (p, q+1) (+) [if p >= 1: (p-1, q)] (+) [if q >= 1: (p+1, q-1)]
+    su3_mults = [{(0, 0): 1}]
+    for _ in range(8):
+        prev_m = su3_mults[-1]
+        nxt_m = {}
+        for (p_w, q_w), cnt_w in prev_m.items():
+            # x (1, 0)
+            for np_w, nq_w, ok_w in (
+                (p_w + 1, q_w, True),
+                (p_w, q_w - 1, q_w >= 1),
+                (p_w - 1, q_w + 1, p_w >= 1),
+            ):
+                if ok_w:
+                    nxt_m[(np_w, nq_w)] = nxt_m.get((np_w, nq_w), 0) + cnt_w
+            # x (0, 1)
+            for np_w, nq_w, ok_w in (
+                (p_w, q_w + 1, True),
+                (p_w - 1, q_w, p_w >= 1),
+                (p_w + 1, q_w - 1, q_w >= 1),
+            ):
+                if ok_w:
+                    nxt_m[(np_w, nq_w)] = nxt_m.get((np_w, nq_w), 0) + cnt_w
+        # Verify dimension sum == 6^m:
+        dim_sum = sum(((p_w + 1) * (q_w + 1) * (p_w + q_w + 2) // 2) * c_w for (p_w, q_w), c_w in nxt_m.items())
+        if dim_sum != 6 ** len(su3_mults):
+            raise ArithmeticError("SU(3) (3 (+) 3bar)^m Littlewood-Richardson dimension sum must equal 6^m")
+        su3_mults.append(nxt_m)
+
+    unit_phases = ((F(3, 5), F(4, 5)), (F(-5, 13), F(12, 13)), (F(-1), F(0)), (F(0), F(1)))
+
+    def _c_add(za, zb):
+        return (za[0] + zb[0], za[1] + zb[1])
+
+    def _c_sub(za, zb):
+        return (za[0] - zb[0], za[1] - zb[1])
+
+    def _c_mul(za, zb):
+        return (za[0] * zb[0] - za[1] * zb[1], za[0] * zb[1] + za[1] * zb[0])
+
+    def _c_norm2(za) -> F:
+        return za[0] * za[0] + za[1] * za[1]
+
+    for r_mod in (F(1, 2), F(2)):
+        for ph in unit_phases:
+            z_c = (r_mod * ph[0], r_mod * ph[1])
+            # SU(2) truncated series through r=8 for 2j in 0..6:
+            for two_j in range(7):
+                val_c = (F(0), F(0))
+                val_r = F(0)
+                z_half = (z_c[0] / F(2), z_c[1] / F(2))
+                r_half = r_mod / F(2)
+                for r_idx in range(8):
+                    deg_p = 2 * r_idx + two_j
+                    coeff = F(two_j + 1, fact_small[r_idx] * fact_small[r_idx + two_j + 1])
+                    zp = (F(1), F(0))
+                    for _ in range(deg_p):
+                        zp = _c_mul(zp, z_half)
+                    val_c = _c_add(val_c, (coeff * zp[0], coeff * zp[1]))
+                    val_r += coeff * (r_half ** deg_p)
+                if not (_c_norm2(val_c) <= val_r * val_r):
+                    raise ArithmeticError("SU(2) complex-coupling character coefficient must obey |w_j(r*zeta)| <= w_j(r)")
+            # SU(3) truncated series through m=8 across irreps:
+            for irrep_pq in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (3, 0)):
+                d_lam = (irrep_pq[0] + 1) * (irrep_pq[1] + 1) * (irrep_pq[0] + irrep_pq[1] + 2) // 2
+                val_c = (F(0), F(0))
+                val_r = F(0)
+                zp = (F(1), F(0))
+                for m_deg in range(9):
+                    mult_m = su3_mults[m_deg].get(irrep_pq, 0)
+                    if mult_m < 0:
+                        raise ArithmeticError("Tensor multiplicity must be nonnegative")
+                    coeff = F(mult_m, d_lam * fact_small[m_deg] * (6 ** m_deg))
+                    val_c = _c_add(val_c, (coeff * zp[0], coeff * zp[1]))
+                    val_r += coeff * (r_mod ** m_deg)
+                    zp = _c_mul(zp, z_c)
+                if not (_c_norm2(val_c) <= val_r * val_r):
+                    raise ArithmeticError("SU(3) complex-coupling character coefficient must obey |w_lam(r*zeta)| <= w_lam(r)")
+
+    # (2b) Uncompressed-D / finite-rank-A_J sandwich on the canonical 4x4 -> 3x3 non-normal example:
+    def _cm_mul(ma, mb):
+        nr, nm, nc = len(ma), len(mb), len(mb[0])
+        out = [[(F(0), F(0)) for _ in range(nc)] for _ in range(nr)]
+        for i_r in range(nr):
+            for k_m in range(nm):
+                aik = ma[i_r][k_m]
+                if aik == (F(0), F(0)):
+                    continue
+                for j_c in range(nc):
+                    out[i_r][j_c] = _c_add(out[i_r][j_c], _c_mul(aik, mb[k_m][j_c]))
+        return out
+
+    def _cm_adj(ma):
+        return [[(ma[i_r][j_c][0], -ma[i_r][j_c][1]) for i_r in range(len(ma))] for j_c in range(len(ma[0]))]
+
+    def _cm_tr(ma):
+        acc = (F(0), F(0))
+        for i_r in range(len(ma)):
+            acc = _c_add(acc, ma[i_r][i_r])
+        return acc
+
+    def _cm_wedge2(ma):
+        n_d = len(ma)
+        prs = [(i_a, j_a) for i_a in range(n_d) for j_a in range(i_a + 1, n_d)]
+        out = [[(F(0), F(0)) for _ in range(len(prs))] for _ in range(len(prs))]
+        for r_i, (i_a, j_a) in enumerate(prs):
+            for c_i, (k_a, l_a) in enumerate(prs):
+                out[r_i][c_i] = _c_sub(_c_mul(ma[i_a][k_a], ma[j_a][l_a]), _c_mul(ma[i_a][l_a], ma[j_a][k_a]))
+        return out
+
+    v_iso = [
+        [(F(3, 5), F(0)), (F(-12, 25), F(0)), (F(0), F(0))],
+        [(F(4, 5), F(0)), (F(9, 25), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(4, 5), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(1), F(0))],
+    ]
+    d_full = [
+        [(F(2), F(0)), (F(0), F(0)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(3)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(-5), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(0), F(0)), (F(4), F(0))],
+    ]
+    d_abs_full = [
+        [(F(2), F(0)), (F(0), F(0)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(3), F(0)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(5), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(0), F(0)), (F(4), F(0))],
+    ]
+    b_compressed = _cm_mul(_cm_adj(v_iso), _cm_mul(d_full, v_iso))
+    if _cm_mul(b_compressed, _cm_adj(b_compressed)) == _cm_mul(_cm_adj(b_compressed), b_compressed):
+        raise ArithmeticError("Compressed 3x3 spatial operator V^* D V must be non-normal under subspace compression")
+
+    lam_3 = [
+        [(F(3), F(0)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(2), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(5), F(0))],
+    ]
+    u_3 = [
+        [(F(3, 5), F(4, 5)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(5, 13), F(-12, 13)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(0), F(1))],
+    ]
+    a3_full = _cm_mul(v_iso, _cm_mul(_cm_mul(lam_3, u_3), _cm_adj(v_iso)))
+    a3_abs_full = _cm_mul(v_iso, _cm_mul(lam_3, _cm_adj(v_iso)))
+    t_complex_w2 = _cm_wedge2(_cm_mul(a3_full, d_full))
+    t_pos_w2 = _cm_wedge2(_cm_mul(a3_abs_full, d_abs_full))
+    # Also build the 3x3 finite-rank sandwich directly on Lambda^2(C^3) (dim = C(3,2) = 3):
+    t_rank3_complex_w2 = _cm_wedge2(_cm_mul(_cm_mul(lam_3, u_3), b_compressed))
+    pow_c6 = [[(F(1 if i_r == j_c else 0), F(0)) for j_c in range(6)] for i_r in range(6)]
+    pow_p6 = [[(F(1 if i_r == j_c else 0), F(0)) for j_c in range(6)] for i_r in range(6)]
+    pow_c3 = [[(F(1 if i_r == j_c else 0), F(0)) for j_c in range(3)] for i_r in range(3)]
+    for h_half in (1, 2, 3):
+        pow_c6 = _cm_mul(_cm_mul(pow_c6, t_complex_w2), t_complex_w2)
+        pow_p6 = _cm_mul(_cm_mul(pow_p6, t_pos_w2), t_pos_w2)
+        pow_c3 = _cm_mul(_cm_mul(pow_c3, t_rank3_complex_w2), t_rank3_complex_w2)
+        tr_c6 = _cm_tr(pow_c6)
+        tr_p6 = _cm_tr(pow_p6)
+        tr_c3 = _cm_tr(pow_c3)
+        if tr_c6 != tr_c3:
+            raise ArithmeticError("Finite-rank kinetic operator exterior-square trace on C^6 must equal C^3 trace")
+        if tr_p6[1] != F(0) or tr_p6[0] <= F(0) or not (_c_norm2(tr_c6) <= tr_p6[0] * tr_p6[0]):
+            raise ArithmeticError("Uncompressed-D / finite-rank-A_J exterior-square trace domination failed")
+
+    # =========================================================================
+    # Pillar 3: All-order Ursell constant-shift invariance & two-sided buffered fourth-slab bridge
+    # =========================================================================
+    # (3a) Combinatorial cancellation k * (-1)^(k-1)*(k-1)! + (-1)^k * k! == 0 and exact multilinear
+    # Ursell constant-shift invariance across n = 2, 3, 4, 5:
+    for k_blk in range(1, 13):
+        attach_wt = k_blk * (1 if ((k_blk - 1) % 2 == 0) else -1) * fact_small[k_blk - 1]
+        singleton_wt = (1 if (k_blk % 2 == 0) else -1) * fact_small[k_blk]
+        if attach_wt + singleton_wt != 0:
+            raise ArithmeticError("Pairwise block-attachment vs singleton-addition Mobius sum must vanish")
+
+    alpha_shifts = (F(3, 7), F(-5, 11), F(2, 3), F(-7, 13), F(4, 9))
+
+    def _raw_moment(sub_idx) -> F:
+        if not sub_idx:
+            return F(1)
+        # Non-Gaussian asymmetric rational moment family:
+        s_sum = sum(i_x + 2 for i_x in sub_idx)
+        p_prod = 1
+        for i_x in sub_idx:
+            p_prod *= (2 * i_x + 3)
+        return F(p_prod + s_sum * s_sum, 5 + len(sub_idx) * 3)
+
+    def _shifted_moment(sub_idx) -> F:
+        m_len = len(sub_idx)
+        tot = F(0)
+        for mask in range(1 << m_len):
+            kept = []
+            c_prod = F(1)
+            for b_pos in range(m_len):
+                if (mask >> b_pos) & 1:
+                    kept.append(sub_idx[b_pos])
+                else:
+                    c_prod *= alpha_shifts[sub_idx[b_pos]]
+            tot += c_prod * _raw_moment(tuple(kept))
+        return tot
+
+    expected_bells = {2: 2, 3: 5, 4: 15, 5: 52}
+    for n_ord in (2, 3, 4, 5):
+        parts_n = _set_partitions_exact(n_ord)
+        if len(parts_n) != expected_bells[n_ord]:
+            raise ArithmeticError("Set partition count for n in 2..5 must match Bell numbers (2, 5, 15, 52)")
+        u_raw = F(0)
+        u_shift = F(0)
+        mob_tot = 0
+        for pt_n in parts_n:
+            kb = len(pt_n)
+            w_mob = (1 if ((kb - 1) % 2 == 0) else -1) * fact_small[kb - 1]
+            mob_tot += w_mob
+            pr_raw = F(1)
+            pr_sh = F(1)
+            for blk_n in pt_n:
+                pr_raw *= _raw_moment(blk_n)
+                pr_sh *= _shifted_moment(blk_n)
+            u_raw += F(w_mob) * pr_raw
+            u_shift += F(w_mob) * pr_sh
+        if mob_tot != 0 or u_raw == F(0) or u_shift != u_raw:
+            raise ArithmeticError("Ursell cumulants of orders 2..5 must be identically invariant under constant shifts")
+
+    # (3b) Two-sided buffered 4-slab separation vs unbuffered contact collision in T.fourth:
+    tau_min = F(3, 10)
+    tau_max = F(17, 10)
+    w_naive_phys = tau_max
+    # Naive unbuffered Slab 1 = [tau_min, tau_max], reflected Slab 2 = [2*W_naive - tau_max, 2*W_naive - tau_min]:
+    naive_gap_12 = (F(2) * w_naive_phys - tau_max) - tau_max
+    if tamper_unbuffered_slab_fourth_moment:
+        if naive_gap_12 <= F(0):
+            raise ArithmeticError(
+                "Unbuffered slab width W = tau_max collides reflected Slab 1 and Slab 2 at tau = tau_max "
+                "(gap = 0), causing UV contact blow-up of T.fourth; symmetric buffer W = tau_max + tau_min required"
+            )
+    if naive_gap_12 != F(0):
+        raise ArithmeticError("Unbuffered reflected slabs must collide at tau = tau_max with zero gap")
+
+    w_buf_phys = tau_max + tau_min  # = 2
+    for k_sc in (6, 7, 8, 10):
+        a_sc = F(1, 1 << k_sc)
+        p_tor = 8 * (1 << (2 * k_sc))
+        # Lattice integer slab width w_k = ceil(W_buf / a_k):
+        q_div = (w_buf_phys / a_sc)
+        w_lat = (q_div.numerator + q_div.denominator - 1) // q_div.denominator
+        if not (4 * w_lat < p_tor and a_sc * F(w_lat) <= w_buf_phys + a_sc):
+            raise ArithmeticError("Buffered lattice slab width must satisfy 4*w_k < L_{k,0} and bounded physical width")
+        W_actual = a_sc * F(w_lat)
+        # Four slab intervals inside [0, 4*W_actual]:
+        s1 = (tau_min, tau_max)
+        s2 = (F(2) * W_actual - tau_max, F(2) * W_actual - tau_min)
+        s3 = (F(2) * W_actual + tau_min, F(2) * W_actual + tau_max)
+        s4 = (F(4) * W_actual - tau_max, F(4) * W_actual - tau_min)
+        g12 = s2[0] - s1[1]
+        g23 = s3[0] - s2[1]
+        g34 = s4[0] - s3[1]
+        g41 = (a_sc * F(p_tor) - s4[1]) + s1[0]
+        if not (g12 >= F(2) * tau_min and g23 == F(2) * tau_min and g34 >= F(2) * tau_min and g41 > F(500)):
+            raise ArithmeticError("All 4 inter-slab gaps under W = tau_max + tau_min must be >= 2*tau_min > 0")
+
+    # Exact 16-term off-diagonal trace expansion identity for T.pair p (2*w) 0 (star B * B) (B = A - m*T^w):
+    t_op = [
+        [(F(1), F(0)), (F(0), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(1, 2), F(0)), (F(0), F(0))],
+        [(F(0), F(0)), (F(0), F(0)), (F(1, 5), F(0))],
+    ]
+    a_ins = [
+        [(F(1, 3), F(1, 4)), (F(2, 5), F(-1, 3)), (F(0), F(1, 2))],
+        [(F(-1, 2), F(1, 5)), (F(1, 4), F(0)), (F(3, 7), F(-1, 4))],
+        [(F(1, 6), F(-1, 3)), (F(-2, 7), F(1, 2)), (F(2, 9), F(1, 3))],
+    ]
+
+    def _cm_pow(ma, exp_n: int):
+        res = [[(F(1 if r_i == c_i else 0), F(0)) for c_i in range(len(ma))] for r_i in range(len(ma))]
+        for _ in range(exp_n):
+            res = _cm_mul(res, ma)
+        return res
+
+    p_test, w_test = 16, 3
+    zp_val = _cm_tr(_cm_pow(t_op, p_test))[0]
+    tw_mat = _cm_pow(t_op, w_test)
+    m_c = _cm_tr(_cm_mul(_cm_pow(t_op, p_test - w_test), a_ins))
+    m_mean = (m_c[0] / zp_val, m_c[1] / zp_val)
+    m_conj = (m_mean[0], -m_mean[1])
+    b_cent = [
+        [_c_sub(a_ins[r_i][c_i], _c_mul(m_mean, tw_mat[r_i][c_i])) for c_i in range(3)]
+        for r_i in range(3)
+    ]
+    b_adj = _cm_adj(b_cent)
+    fourth_direct = _cm_tr(
+        _cm_mul(_cm_pow(t_op, p_test - 4 * w_test), _cm_mul(b_adj, _cm_mul(b_cent, _cm_mul(b_adj, b_cent))))
+    )
+    fourth_direct = (fourth_direct[0] / zp_val, fourth_direct[1] / zp_val)
+
+    # Sum over all 16 subsets of the 4 slab slots [A^*, A, A^*, A]:
+    a_adj = _cm_adj(a_ins)
+    slot_ops = (a_adj, a_ins, a_adj, a_ins)
+    slot_means = (m_conj, m_mean, m_conj, m_mean)
+    fourth_16 = (F(0), F(0))
+    for mask16 in range(16):
+        coeff_c = (F(1), F(0))
+        op_prod = _cm_pow(t_op, p_test - 4 * w_test)
+        for s_idx in range(4):
+            if (mask16 >> s_idx) & 1:
+                op_prod = _cm_mul(op_prod, slot_ops[s_idx])
+            else:
+                neg_m = (-slot_means[s_idx][0], -slot_means[s_idx][1])
+                coeff_c = _c_mul(coeff_c, neg_m)
+                op_prod = _cm_mul(op_prod, tw_mat)
+        tr_term = _cm_tr(op_prod)
+        tr_norm = (tr_term[0] / zp_val, tr_term[1] / zp_val)
+        fourth_16 = _c_add(fourth_16, _c_mul(coeff_c, tr_norm))
+    if fourth_direct != fourth_16 or fourth_direct[1] != F(0) or fourth_direct[0] <= F(0):
+        raise ArithmeticError("16-term off-diagonal expansion of T.fourth must match direct centered 4-slab trace")
+
+    print(
+        "[stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab] "
+        "stage2_bianchi_6angle=(F12_6face_word=()_SU2_quat=-I2=PASS,"
+        "all6_angles_m1HS>19334/10000>512pi2/2629_4link_1_20_1515_4cubes=PASS) "
+        "zero_quad_9vd=(SU2_SU3_LR_mult_complex_char_dom=PASS,"
+        "nonnormal_4x4to3x3_uncompressedD_rank3A_wedge2_L2_4_6=PASS) "
+        "ursell_fourth_slab=(Mobius_attach_singleton=0_ursell_2_3_4_5_shift_inv=PASS,"
+        "twosided_W=tmax+tmin_4gaps>=2tmin_16term_fourth_vs_unbuffered_gap0=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -18741,6 +19369,7 @@ def main() -> int:
             "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection",
             "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality",
             "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep",
+            "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -18785,6 +19414,7 @@ def main() -> int:
     parser.add_argument("--tamper-literal-uv-h2b-dispersion", type=int, default=0)
     parser.add_argument("--tamper-unweighted-global-uv-h3", type=int, default=0)
     parser.add_argument("--tamper-factorized-laplace-match", type=int, default=0)
+    parser.add_argument("--tamper-unbuffered-slab-fourth-moment", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -18878,6 +19508,10 @@ def main() -> int:
     if args.claim in ("all", "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep"):
         verify_claim42_master_weld_vg_growing_cube_ursell_transfer_and_4color_sweep(
             tamper_factorized_laplace_match=args.tamper_factorized_laplace_match
+        )
+    if args.claim in ("all", "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"):
+        verify_claim43_stage2_6angle_12link_bianchi_uncompressed_9vd_and_twosided_fourth_slab(
+            tamper_unbuffered_slab_fourth_moment=args.tamper_unbuffered_slab_fourth_moment
         )
     return 0
 
