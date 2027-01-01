@@ -52,7 +52,8 @@ theorem nativeOpenAxis_failure_impossible {Λ J A r0 δ B:ℝ}
   have hM₁:Tendsto (nativeCornerSequenceNormalization S₁ T₁ r0 δ B d) atTop atTop:=hM.comp hχ.tendsto_atTop
   have hI₁:∀ᶠ n in atTop,r0/8≤a₁ n+(-η)∧a₁ n+(L+η)≤(S₁ n).μ*Real.pi-r0/8:=by
     filter_upwards [hI] with n hn
-    exact ⟨by simpa only [sub_eq_add_neg] using hn.1,by change a (χ n)+(L+η)≤_;linarith [hn.2.1]⟩
+    change r0/8≤a (χ n)+(-(r0/64)) ∧ a (χ n)+(L+r0/64)≤(S (χ n)).μ*Real.pi-r0/8
+    exact ⟨by linarith [hn.1],by linarith [hn.2.1]⟩
   obtain ⟨ψ,hψ,hDecay⟩:=nativeOpenAxis_fixedChart_decay (A:=A) hΛ hJ hr hry hrδ hδ hδπ hB hd
     (show r0/8≤d by dsimp [d];linarith) le_rfl
     (l:= -η) (u:=L+η) (by linarith [hL.1]) S₁ T₁ north a₁
@@ -74,9 +75,9 @@ theorem nativeOpenAxis_failure_impossible {Λ J A r0 δ B:ℝ}
   have hi₂:∀ᶠ n in atTop,r0/8≤a₂ n-η/2∧a₂ n+L+η/2≤(S₂ n).μ*Real.pi-r0/8:=by
     filter_upwards [hψ.tendsto_atTop.eventually hI] with n hn
     refine ⟨?_,?_⟩
-    · change r0/8≤a (χ (ψ n))-η/2
+    · change r0/8≤a (χ (ψ n))-(r0/64)/2
       linarith [hn.1]
-    · change a (χ (ψ n))+L+η/2≤_
+    · change a (χ (ψ n))+L+(r0/64)/2≤(S (χ (ψ n))).μ*Real.pi-r0/8
       linarith [hn.2.1]
   obtain ⟨hNearG,hNearH⟩:=nativeOpenAxis_near_window_mass_zero S₂ T₂ north hr hrδ hδπ hB hd hη hL.1 hp₂ a₂ b₂
     (fun n=>⟨(hv₂ n).1,(hv₂ n).2.1,(hv₂ n).2.2.1⟩) hw₂ hi₂ hS hQ

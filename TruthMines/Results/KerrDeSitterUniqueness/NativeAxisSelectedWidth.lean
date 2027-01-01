@@ -47,7 +47,7 @@ theorem nativeOpenAxis_selected_width_subsequence
   dsimp [η] at *
   exact ⟨by linarith [h.1],by linarith [h.2.2.1],by linarith⟩
 
-theorem nativeOpenAxis_selected_compact_subset {r0 L:ℝ}(hr:0<r0)(hL:0≤L):
+theorem nativeOpenAxis_selected_compact_subset {r0 L:ℝ}(hr:0<r0)(_hL:0≤L):
     let η:=r0/64
     cornerPackedRect (-η/2) (L+η/2) 0 (r0/32)⊆nativeOpenAxisFixedChart (-η) (L+η) r0:=by
   dsimp only
