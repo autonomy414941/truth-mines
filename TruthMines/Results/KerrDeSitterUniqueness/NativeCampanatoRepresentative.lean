@@ -83,26 +83,35 @@ private theorem halfPower_radius {T α:ℝ}(hT:0<T)(n:ℕ):
 actual Hölder representative on a smaller closed ball. All source
 oscillations are unnormalized Lebesgue integrals over genuine balls.
 The domain margin permits the same nested-ball proof at every center. -/
-theorem campanato_ball_holder_representative_three
-    {R α M:ℝ}(hR:0<R)(hα:0<α)(_hα1:α≤1)(hM:0≤M)
-    (x₀:E3)(f:E3→F)
-    (hf:MemLp f 2 (volume.restrict (closedBall x₀ (5*R))))
-    (hO : ∀ x ∈ closedBall x₀ R, ∀ (r : ℝ), 0 < r → r ≤ 4*R →
-      ballL2Oscillation f x r ≤ M*r^(3+2*α)):
-    ∃g:E3→F, g=ᵐ[volume.restrict (closedBall x₀ R)] f∧
-      ∃H:ℝ≥0,HolderOnWith H ⟨α,hα.le⟩ g (closedBall x₀ R):=by
+theorem campanato_ball_holder_representative_three_uniform
+    {R α M:ℝ}(hR:0<R)(hα:0<α)(_hα1:α≤1)(hM:0≤M):
+    ∃D≥0,∃H:ℝ≥0,∀(x₀:E3)(f:E3→F),
+      MemLp f 2 (volume.restrict (closedBall x₀ (5*R)))→
+      (∀ x ∈ closedBall x₀ R, ∀ (r : ℝ), 0 < r → r ≤ 4*R →
+        ballL2Oscillation f x r≤M*r^(3+2*α))→
+      ∃g:E3→F,g=ᵐ[volume.restrict (closedBall x₀ R)]f∧
+        HolderOnWith H ⟨α,hα.le⟩ g (closedBall x₀ R) ∧
+        ∀ x ∈ closedBall x₀ R, ∀ {r : ℝ}, 0 < r → r ≤ 4*R →
+          dist (g x) (ballL2Mean f x r)≤D*r^α:=by
   classical
+  let τ:ℝ:=(1/2:ℝ)^α
+  let K:=Real.sqrt (8*M/ballUnitVolume3)
+  have hτ:0<τ:=Real.rpow_pos_of_pos (by norm_num) _
+  have hτ1:τ<1:=Real.rpow_lt_one (by norm_num) (by norm_num) hα
+  have hK:0≤K:=Real.sqrt_nonneg _
+  let D:ℝ:=2^α*(K+K/(1-τ))
+  have hD:0≤D:=by dsimp [D];positivity
+  let H:ℝ:=D*2^α+K*2^α+D
+  have hH:0≤H:=by dsimp [H];positivity
+  let Hnn:ℝ≥0:=⟨H,hH⟩
+  refine ⟨D,hD,Hnn,?_⟩
+  intro x₀ f hf hO
   let T:=4*R
   let S:=closedBall x₀ R
   let L:=closedBall x₀ (5*R)
   let δ:=fun n:ℕ=>(1/2:ℝ)^n*T
-  let τ:ℝ:=(1/2:ℝ)^α
-  let K:=Real.sqrt (8*M/ballUnitVolume3)
   let B:=K*T^α
   have hT:0<T:=by dsimp [T];positivity
-  have hτ:0<τ:=Real.rpow_pos_of_pos (by norm_num) _
-  have hτ1:τ<1:=Real.rpow_lt_one (by norm_num) (by norm_num) hα
-  have hK:0≤K:=Real.sqrt_nonneg _
   have hB:0≤B:=mul_nonneg hK (Real.rpow_nonneg hT.le _)
   have hδ(n:ℕ):0<δ n:=mul_pos (pow_pos (by norm_num) _) hT
   have hδT(n:ℕ):δ n≤T:=mul_le_of_le_one_left hT.le (pow_le_one₀ (by norm_num) (by norm_num))
@@ -139,8 +148,6 @@ theorem campanato_ball_holder_representative_three
     exact Classical.choose_spec (hExist x hx)
   have hTail(x:E3)(hx:x∈S)(n:ℕ):dist (means x n) (g x)≤B*τ^n/(1-τ):=
     dist_le_of_le_geometric_of_tendsto τ B hτ1 (hstep x hx) (hglim x hx) n
-  let D:ℝ:=2^α*(K+K/(1-τ))
-  have hD:0≤D:=by dsimp [D];positivity
   have hmean(x:E3)(hx:x∈S){r:ℝ}(hr:0<r)(hrT:r≤T):
       dist (g x) (ballL2Mean f x r)≤D*r^α:=by
     obtain ⟨n,hn1,hn2⟩:=exists_nat_pow_near_of_lt_one (div_pos hr hT)
@@ -166,8 +173,6 @@ theorem campanato_ball_holder_representative_three
         have J:=mul_le_mul_of_nonneg_left hpow (show 0≤K+K/(1-τ) by positivity)
         dsimp [D]
         nlinarith [J]
-  let H:ℝ:=D*2^α+K*2^α+D
-  have hH:0≤H:=by dsimp [H];positivity
   have hdist(x:E3)(hx:x∈S)(y:E3)(hy:y∈S):dist (g x) (g y)≤H*(dist x y)^α:=by
     by_cases hxy:x=y
     · subst y
@@ -214,8 +219,7 @@ theorem campanato_ball_holder_representative_three
     have Hconv:Tendsto (means x) atTop (𝓝 (fcut x)):=J.congr (fun n=>E n)
     have he:=tendsto_nhds_unique (hglim x hx) Hconv
     exact he.trans (indicator_of_mem (hsub hx (hδT 0) (by simp [(hδ 0).le])) f)
-  let Hnn:ℝ≥0:=⟨H,hH⟩
-  refine ⟨g,hAE,Hnn,?_⟩
+  refine ⟨g,hAE,?_,hmean⟩
   intro x hx y hy
   rw [edist_nndist,edist_nndist]
   change (↑(nndist (g x) (g y)):ℝ≥0∞)≤(↑Hnn:ℝ≥0∞)*(↑(nndist x y):ℝ≥0∞)^α
@@ -223,5 +227,21 @@ theorem campanato_ball_holder_representative_three
   have J:=hdist x hx y hy
   change _≤(Hnn:ℝ)*(dist x y)^α at J
   exact_mod_cast J
+
+
+/-- The original qualitative representative interface, specialized
+from the same quantitative mean and Hölder estimates. -/
+theorem campanato_ball_holder_representative_three
+    {R α M:ℝ}(hR:0<R)(hα:0<α)(_hα1:α≤1)(hM:0≤M)
+    (x₀:E3)(f:E3→F)
+    (hf:MemLp f 2 (volume.restrict (closedBall x₀ (5*R))))
+    (hO : ∀ x ∈ closedBall x₀ R, ∀ (r : ℝ), 0 < r → r ≤ 4*R →
+      ballL2Oscillation f x r ≤ M*r^(3+2*α)):
+    ∃g:E3→F, g=ᵐ[volume.restrict (closedBall x₀ R)] f∧
+      ∃H:ℝ≥0,HolderOnWith H ⟨α,hα.le⟩ g (closedBall x₀ R):=by
+  obtain ⟨D,hD,H,Rep⟩:=campanato_ball_holder_representative_three_uniform
+    (F:=F) hR hα _hα1 hM
+  obtain ⟨g,hg,hgH,_⟩:=Rep x₀ f hf hO
+  exact ⟨g,hg,H,hgH⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.Campanato

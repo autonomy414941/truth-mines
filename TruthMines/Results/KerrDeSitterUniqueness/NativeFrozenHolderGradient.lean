@@ -96,6 +96,44 @@ private theorem rpow_three_eq (r:ℝ):r^(3:ℝ)=r^3:=by
 private theorem rpow_five_eq (r:ℝ):r^(5:ℝ)=r^5:=by
   rw [show (5:ℝ)=(5:ℕ) by norm_num,Real.rpow_natCast]
 
+private theorem ball_mean_norm_le_energy {d:E3→E3}{c:E3}{r E:ℝ}
+    (hr:0<r)(hE:0≤E)(hd:MemLp d 2 (volume.restrict (closedBall c r)))
+    (he:en d c r≤E):
+    ‖ballL2Mean d c r‖≤Real.sqrt (E/((4*Real.pi/3)*r^3)):=by
+  let μ:=volume.restrict (closedBall c r)
+  let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr measure_closedBall_lt_top.ne
+  have hV:0<(4*Real.pi/3)*r^3:=by positivity
+  have H:=l2Average_square_distance μ hd (0:E3)
+  rw [measureReal_restrict_apply_univ] at H
+  change volume.real (closedBall c r)*‖ballL2Mean d c r-0‖^2≤∫z in closedBall c r,‖d z-0‖^2 at H
+  simp only [sub_zero] at H
+  rw [real_ball_volume_three hr.le] at H
+  apply (Real.le_sqrt (norm_nonneg _) (div_nonneg hE hV.le)).2
+  apply (le_div_iff₀ hV).2
+  rw [mul_comm]
+  exact H.trans he
+
+private theorem representative_sup_le_mean_error {g d:E3→E3}{c:E3}{r β D Q:ℝ}
+    (hr:0<r)(hβ:0<β)(H:ℝ≥0)
+    (hh:HolderOnWith H ⟨β,hβ.le⟩ g (closedBall c r))
+    (hm:dist (g c) (ballL2Mean d c r)≤D*r^β)
+    (hq:‖ballL2Mean d c r‖≤Q):
+    ∀z∈closedBall c r,‖g z‖≤Q+(D+(H:ℝ))*r^β:=by
+  rw [dist_eq_norm] at hm
+  have hcenter:‖g c‖≤Q+D*r^β:=by
+    calc
+      _=‖g c-ballL2Mean d c r+ballL2Mean d c r‖:=by rw [sub_add_cancel]
+      _≤‖g c-ballL2Mean d c r‖+‖ballL2Mean d c r‖:=norm_add_le _ _
+      _≤_:=by linarith
+  intro z hz
+  have hh0:=hh.dist_le_of_le hz (mem_closedBall_self hr.le) (mem_closedBall.mp hz)
+  rw [dist_eq_norm] at hh0
+  change ‖g z-g c‖≤(H:ℝ)*r^β at hh0
+  calc
+    _=‖g z-g c+g c‖:=by rw [sub_add_cancel]
+    _≤‖g z-g c‖+‖g c‖:=norm_add_le _ _
+    _≤_:=by nlinarith
+
 set_option maxHeartbeats 1500000 in
 /-- Genuine local scalar weak-gradient Hölder regularity in
 dimension three for a uniformly positive scalar coefficient and
@@ -104,9 +142,9 @@ of the weak gradient is required. The radius depends only on the
 original radius, ellipticity, coefficient Hölder constant and
 exponent; the representative's Hölder constant may depend on the
 solution and forcing. -/
-theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
+theorem scalar_divergence_gradient_holder_local_three_uniform {R0 α lam M:ℝ}
     (hR0:0<R0)(hα:0<α)(hα1:α<1)(hlam:0<lam)(hM:0≤M)(c:E3)(A B:ℝ≥0):
-    ∃τ∈Ioo (0:ℝ) R0,∀(a u:E3→ℝ)(Du F:Fin 3→E3→ℝ),
+    ∃τ∈Ioo (0:ℝ) R0,∀Ebar≥0,∃W≥0,∃H:ℝ≥0,∀(a u:E3→ℝ)(Du F:Fin 3→E3→ℝ),
       let U:=ball c R0
       AEStronglyMeasurable a (volume.restrict U)→
       (∀z∈U,|a z|≤M)→(∀z∈U,lam≤a z)→
@@ -116,8 +154,10 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
       (∀φ:E3→ℝ,IsSmoothTestOn U φ→
         (∫z in U,∑i:Fin 3,a z*Du i z*partialDeriv i φ z)=
           ∫z in U,∑i:Fin 3,F i z*partialDeriv i φ z)→
+      (∫z in U,‖weakGradientVector3 Du z‖^2)≤Ebar→
       ∃g:E3→E3,g=ᵐ[volume.restrict (closedBall c τ)]weakGradientVector3 Du ∧
-        ∃H:ℝ≥0,HolderOnWith H ⟨α,hα.le⟩ g (closedBall c τ):=by
+        HolderOnWith H ⟨α,hα.le⟩ g (closedBall c τ) ∧
+        ∀z∈closedBall c τ,‖g z‖≤W:=by
   obtain ⟨C,hC,Hrec⟩:=scalar_frozen_holder_ball_decay_three
   let L:ℝ:=max 1 (4*C)
   let K:ℝ:=(8*C+4)/lam^2
@@ -156,18 +196,42 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
   have hτT:τ≤T:=by dsimp [τ,s];linarith
   have hτR:τ<R0:=by linarith
   refine ⟨τ,⟨hτ,hτR⟩,?_⟩
-  intro a u Du F U ha hab hla hA hB hu hF hweak
+  intro E0 hE0
+  let B1:=K*V*(B:ℝ)^2
+  have hB1:0≤B1:=by dsimp [B1];positivity
+  let N1:=C1*(E0/T^(3-α)+B1)
+  have hN1:0≤N1:=by dsimp [N1];positivity
+  let B2:=K*(V*(B:ℝ)^2+(A:ℝ)^2*N1)
+  have hB2:0≤B2:=by dsimp [B2];positivity
+  let N2:=C2*(E0/T^(3+α)+B2)
+  have hN2:0≤N2:=by dsimp [N2];positivity
+  obtain ⟨D0,hD0,H0,Rep0⟩:=campanato_ball_holder_representative_three_uniform
+    (F:=E3) hs (show 0<α/2 by positivity) (show α/2≤1 by linarith) hN2
+  let W:=Real.sqrt (E0/(V*s^3))+(D0+(H0:ℝ))*s^(α/2)
+  have hW:0≤W:=by dsimp [W];positivity
+  let T3:=4*τ
+  have hT3:0<T3:=by dsimp [T3];positivity
+  have hT3T:T3≤T:=by dsimp [T3,τ,s];linarith
+  have h5τ:5*τ≤s:=by dsimp [τ];linarith
+  let B3:=K*(V*(B:ℝ)^2+(A:ℝ)^2*V*W^2)
+  have hB3:0≤B3:=by dsimp [B3];positivity
+  let N3:=C3*(E0/T3^(3+2*α)+B3)
+  have hN3:0≤N3:=by dsimp [N3];positivity
+  obtain ⟨D3,hD3,H3,Rep3⟩:=campanato_ball_holder_representative_three_uniform
+    (F:=E3) hτ hα hα1.le hN3
+  let Wf:=Real.sqrt (E0/(V*τ^3))+(D3+(H3:ℝ))*τ^α
+  have hWf:0≤Wf:=by dsimp [Wf];positivity
+  refine ⟨Wf,hWf,H3,?_⟩
+  intro a u Du F U ha hab hla hA hB hu hF hweak hEbar
   let d:=weakGradientVector3 Du
   have hd:MemLp d 2 (volume.restrict U):=weakGradientVector3_memLp fun i=>(hu.2 i).1
-  let E0:ℝ:=∫z in U,‖d z‖^2
-  have hE0:0≤E0:=integral_nonneg fun _=>sq_nonneg _
   have hsub(x:E3)(hx:x∈closedBall c T){r:ℝ}(hr:r≤T):closedBall x r⊆U:=
     local_ball_in_ball hx hr (by linarith)
   have hmem(x:E3)(hx:x∈closedBall c T){r:ℝ}(hr:r≤T):
       MemLp d 2 (volume.restrict (closedBall x r)):=
     hd.mono_measure (Measure.restrict_mono (hsub x hx hr) le_rfl)
   have hE(x:E3)(hx:x∈closedBall c T){r:ℝ}(hr:r≤T):en d x r≤E0:=
-    setIntegral_mono_set hd.norm.integrable_sq (Eventually.of_forall fun _=>sq_nonneg _) (hsub x hx hr).eventuallySubset
+    (setIntegral_mono_set hd.norm.integrable_sq (Eventually.of_forall fun _=>sq_nonneg _) (hsub x hx hr).eventuallySubset).trans hEbar
   have hO(x:E3)(hx:x∈closedBall c T){r:ℝ}(hr:r≤T):ballL2Oscillation d x r≤E0:=by
     refine (ballL2Oscillation_minimal (hmem x hx hr) (0:E3)).trans ?_
     simpa only [sub_zero,en] using hE x hx hr
@@ -186,8 +250,6 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
         K*(V*(B:ℝ)^2*R^(3+2*α)+(A:ℝ)^2*R^(2*α)*en d x R):=
     Hrec U hα hlam hM a u Du F A B ha hab hla hA hB hu hF hweak x
       (hρ.trans_le hρR) (hsub x hx hRT) ρ hρ hρR
-  let B1:=K*V*(B:ℝ)^2
-  have hB1:0≤B1:=by dsimp [B1];positivity
   have hrec1(x:E3)(hx:x∈closedBall c T)(ρ R:ℝ)(hρ:0<ρ)(hρR:ρ≤R)(hRT:R≤T):
       en d x ρ≤L*((ρ/R)^(3:ℝ)+ε0)*en d x R+B1*R^(3-α):=by
     have hR:=hρ.trans_le hρR
@@ -207,15 +269,11 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
     have H4:=(hraw x hx hρ hρR hRT).1
     unfold B1 at H3 ⊢
     nlinarith
-  let N1:=C1*(E0/T^(3-α)+B1)
-  have hN1:0≤N1:=by dsimp [N1];positivity
   have henergy(x:E3)(hx:x∈closedBall c T)(r:ℝ)(hr:0<r)(hrT:r≤T):
       en d x r≤N1*r^(3-α):=by
     have H0:=I1 hT hB1 hε0.le le_rfl (en d x) (enMon x hx le_rfl)
       (fun r _=>en_nonneg d x r) (hrec1 x hx) r T hr hrT le_rfl
     exact H0.trans (outer_decay_to_power hC1 hT hr (hE x hx le_rfl))
-  let B2:=K*(V*(B:ℝ)^2+(A:ℝ)^2*N1)
-  have hB2:0≤B2:=by dsimp [B2];positivity
   have hrec2(x:E3)(hx:x∈closedBall c T)(ρ R:ℝ)(hρ:0<ρ)(hρR:ρ≤R)(hRT:R≤T):
       ballL2Oscillation d x ρ≤L*((ρ/R)^(5:ℝ)+0)*ballL2Oscillation d x R+B2*R^(3+α):=by
     have hR:=hρ.trans_le hρR
@@ -238,8 +296,6 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
     have H5:=(hraw x hx hρ hρR hRT).2
     unfold B2
     nlinarith
-  let N2:=C2*(E0/T^(3+α)+B2)
-  have hN2:0≤N2:=by dsimp [N2];positivity
   have hosc(x:E3)(hx:x∈closedBall c T)(r:ℝ)(hr:0<r)(hrT:r≤T):
       ballL2Oscillation d x r≤N2*r^(3+α):=by
     have H0:=I2 hT hB2 (show 0≤(0:ℝ) by norm_num) hε1.le
@@ -249,38 +305,25 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
   have hsub5s:closedBall c (5*s)⊆U:=by
     intro z hz
     exact mem_ball.mpr (by have H0:=mem_closedBall.mp hz;dsimp [s] at H0;linarith)
-  obtain ⟨g0,hg0, H0,hH0⟩:=campanato_ball_holder_representative_three
-    hs (show 0<α/2 by positivity) (show α/2≤1 by linarith) hN2 c d
+  obtain ⟨g0,hg0,hH0,hm0⟩:=Rep0 c d
     (hd.mono_measure (Measure.restrict_mono hsub5s le_rfl)) (by
       intro x hx r hr hrS
       rw [show 3+2*(α/2)=3+α by ring]
       exact hosc x (closedBall_subset_closedBall hsT hx) r hr (by dsimp [s] at hrS;linarith))
-  let W:=‖g0 c‖+(H0:ℝ)*s^(α/2)
-  have hW:0≤W:=by dsimp [W];positivity
-  have hbound:∀z∈closedBall c s,‖g0 z‖≤W:=by
-    intro z hz
-    have H1:=hH0.dist_le_of_le hz (mem_closedBall_self hs.le) (mem_closedBall.mp hz)
-    rw [dist_eq_norm] at H1
-    change ‖g0 z-g0 c‖≤(H0:ℝ)*s^(α/2) at H1
-    calc
-      ‖g0 z‖=‖g0 z-g0 c+g0 c‖:=by rw [sub_add_cancel]
-      _≤‖g0 z-g0 c‖+‖g0 c‖:=norm_add_le _ _
-      _≤W:=by dsimp [W];linarith
+  have hcT:c∈closedBall c T:=mem_closedBall_self hT.le
+  have hmean0:=ball_mean_norm_le_energy hs hE0 (hmem c hcT hsT) (hE c hcT hsT)
+  have hbound:∀z∈closedBall c s,‖g0 z‖≤W:=
+    representative_sup_le_mean_error hs (show 0<α/2 by positivity) H0 hH0
+      (hm0 c (mem_closedBall_self hs.le) hs (by linarith)) hmean0
   have hdb:∀ᵐ z∂volume.restrict (closedBall c s),‖d z‖≤W:=by
     filter_upwards [hg0,ae_restrict_mem measurableSet_closedBall] with z hz hm
     rw [←hz]
     exact hbound z hm
-  let T3:=4*τ
-  have hT3:0<T3:=by dsimp [T3];positivity
-  have hT3T:T3≤T:=by dsimp [T3,τ,s];linarith
-  have h5τ:5*τ≤s:=by dsimp [τ];linarith
   have hsmallE(x:E3)(hx:x∈closedBall c τ){r:ℝ}(hr:0<r)(hr3:r≤T3):
       en d x r≤V*W^2*r^3:=by
     have hsb:=local_ball_in_closedBall hx hr3 h5τ
     exact en_bound_of_ae hr hW (hmem x (closedBall_subset_closedBall hτT hx) (hr3.trans hT3T))
       (hdb.filter_mono (ae_mono (Measure.restrict_mono hsb le_rfl)))
-  let B3:=K*(V*(B:ℝ)^2+(A:ℝ)^2*V*W^2)
-  have hB3:0≤B3:=by dsimp [B3];positivity
   have hrec3(x:E3)(hx:x∈closedBall c τ)(ρ R:ℝ)(hρ:0<ρ)(hρR:ρ≤R)(hRT:R≤T3):
       ballL2Oscillation d x ρ≤L*((ρ/R)^(5:ℝ)+0)*ballL2Oscillation d x R+B3*R^(3+2*α):=by
     have hR:=hρ.trans_le hρR
@@ -299,8 +342,6 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
     rw [rpow_five_eq,add_zero]
     unfold B3
     nlinarith
-  let N3:=C3*(E0/T3^(3+2*α)+B3)
-  have hN3:0≤N3:=by dsimp [N3];positivity
   have hosc3(x:E3)(hx:x∈closedBall c τ)(r:ℝ)(hr:0<r)(hr3:r≤T3):
       ballL2Oscillation d x r≤N3*r^(3+2*α):=by
     have hxT:=closedBall_subset_closedBall hτT hx
@@ -310,8 +351,39 @@ theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
     exact H1.trans (outer_decay_to_power hC3 hT3 hr (hO x hxT hT3T))
   have hsub5τ:closedBall c (5*τ)⊆U:=
     (closedBall_subset_closedBall h5τ).trans ((closedBall_subset_closedBall (by linarith: s≤5*s)).trans hsub5s)
-  exact campanato_ball_holder_representative_three hτ hα hα1.le hN3 c d
+  obtain ⟨g,hg,hgH,hmg⟩:=Rep3 c d
     (hd.mono_measure (Measure.restrict_mono hsub5τ le_rfl)) hosc3
+  have hmean3:=ball_mean_norm_le_energy hτ hE0 (hmem c hcT hτT) (hE c hcT hτT)
+  refine ⟨g,hg,hgH,?_⟩
+  exact representative_sup_le_mean_error hτ hα H3 hgH
+    (hmg c (mem_closedBall_self hτ.le) hτ (by linarith)) hmean3
+
+
+/-- The original local qualitative Hölder-gradient interface. The
+radius is chosen before the actual outer energy is supplied. -/
+theorem scalar_divergence_gradient_holder_local_three {R0 α lam M:ℝ}
+    (hR0:0<R0)(hα:0<α)(hα1:α<1)(hlam:0<lam)(hM:0≤M)(c:E3)(A B:ℝ≥0):
+    ∃τ∈Ioo (0:ℝ) R0,∀(a u:E3→ℝ)(Du F:Fin 3→E3→ℝ),
+      let U:=ball c R0
+      AEStronglyMeasurable a (volume.restrict U)→
+      (∀z∈U,|a z|≤M)→(∀z∈U,lam≤a z)→
+      HolderOnWith A ⟨α,hα.le⟩ a U→
+      HolderOnWith B ⟨α,hα.le⟩ (weakGradientVector3 F) U→
+      HasH1GradOn U u Du→(∀i,MemLp (F i) 2 (volume.restrict U))→
+      (∀φ:E3→ℝ,IsSmoothTestOn U φ→
+        (∫z in U,∑i:Fin 3,a z*Du i z*partialDeriv i φ z)=
+          ∫z in U,∑i:Fin 3,F i z*partialDeriv i φ z)→
+      ∃g:E3→E3,g=ᵐ[volume.restrict (closedBall c τ)]weakGradientVector3 Du ∧
+        ∃H:ℝ≥0,HolderOnWith H ⟨α,hα.le⟩ g (closedBall c τ):=by
+  obtain ⟨τ,hτ,H⟩:=scalar_divergence_gradient_holder_local_three_uniform
+    hR0 hα hα1 hlam hM c A B
+  refine ⟨τ,hτ,?_⟩
+  intro a u Du F U ha hab hla hA hB hu hF hweak
+  let E0:=∫z in U,‖weakGradientVector3 Du z‖^2
+  have hE0:0≤E0:=integral_nonneg fun _=>sq_nonneg _
+  obtain ⟨W,hW,Hh,Hdata⟩:=H E0 hE0
+  obtain ⟨g,hg,hgH,_⟩:=Hdata a u Du F ha hab hla hA hB hu hF hweak le_rfl
+  exact ⟨g,hg,Hh,hgH⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.FrozenComparison
 end
