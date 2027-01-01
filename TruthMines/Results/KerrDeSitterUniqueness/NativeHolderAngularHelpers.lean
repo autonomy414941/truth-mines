@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularOperator
+import Mathlib.Analysis.Normed.Operator.Prod
 
 /-! # Holder operations used by the native B1 residual maps
 
