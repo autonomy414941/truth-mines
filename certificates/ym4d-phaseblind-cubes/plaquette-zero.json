@@ -1,0 +1,13 @@
+{
+  "box": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "cell_dimension": 2,
+  "p": 0,
+  "q": 2500,
+  "vertices": 96,
+  "integer_sha256": "a7324004e3043c00633f53dcc18060696b8ac1e67a57beabd987348a628586ed"
+}
