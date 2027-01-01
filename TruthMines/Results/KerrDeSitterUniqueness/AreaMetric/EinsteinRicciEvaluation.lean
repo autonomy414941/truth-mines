@@ -56,7 +56,6 @@ theorem ricci_pair_gradient_of_components {μ Λ:ℝ}(hm:0<μ)(F:Fields)(y:Orbit
     ring
   have HJ : dot μ (rotationComponent F y) (d f y)=conformalDot μ f F.twist y/(F.axial y)^2 := by
     rw [dot_forms]; unfold rotationComponent dot d; ring
-  dsimp only
   change (scale F.k y)^2*contract μ (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) (d f y) (d f y)=_
   have T : (fun i j=>WarpedChart.ricci (conformalBase μ F.k) (orbitRadius F) y (.inl i) (.inl j)) =
       (fun i j=>2*d (logRadius F) y i*d (logRadius F) y j+(1/2:ℝ)*rotationComponent F y i*rotationComponent F y j+
