@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-open Matrix Finset TruthMines.ArcMatrix
+open Matrix Finset TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

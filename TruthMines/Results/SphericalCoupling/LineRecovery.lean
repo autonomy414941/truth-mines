@@ -11,13 +11,14 @@ public import TruthMines.Results.SphericalCoupling.WeakRecovery
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.SphericalCoupling
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual
 
 open Finset TruthMines.WeakSlicing
 

@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalAffine
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistingModule
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveScalarFunctions
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveTwistingModule
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveScalarFunctions
 public import TruthMines.Core.AlgebraicGeometry.SchemeModuleKernelSections
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
@@ -21,8 +21,8 @@ in the original ring nor passage to the underlying reduced space.
 This is the affine-base form of Stacks, Lemma 31.33.4(3) (dual convention).
 -/
 open _root_.AlgebraicGeometry CategoryTheory Opposite TopCat TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (normalHomogeneous normalRing)
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation (normalHomogeneous normalRing)
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 public noncomputable section
 set_option backward.isDefEq.respectTransparency false

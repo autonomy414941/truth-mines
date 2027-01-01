@@ -200,3 +200,5 @@ $O_\sigma(q^{-1-\sigma}+q^{-2\sigma})$ for $\sigma=\Re z>1/2$.
 This is the summable estimate used before the global Euler product.
 
 The [statement](Statement.lean) is the source of truth for the exact scope.
+
+The actual averaged local monogenic Dirichlet factor and evaluated prime Euler product are shared directly from `TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeEulerProduct`; the dyadic proof no longer imports another result package’s local or global proof modules.

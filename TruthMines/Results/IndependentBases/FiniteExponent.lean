@@ -16,9 +16,12 @@ subsequence, an irrational number must be Liouville.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Core.Combinatorics.Words
@@ -43,7 +46,7 @@ theorem denominator_grows (hx : Irrational x) (h : allOrders (algebraMap ℚ ℝ
 
 theorem denominator_bound (h : Moderate u) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, log (u n).den ≤ B * n := by
-  obtain ⟨B,hB,h⟩ := h
+  obtain ⟨B,hB,h⟩ := moderate_iff.mp h
   refine ⟨B,hB,?_⟩
   filter_upwards [h] with n hn
   exact (log_le_iff_le_exp (by exact_mod_cast (u n).den_pos)).mpr

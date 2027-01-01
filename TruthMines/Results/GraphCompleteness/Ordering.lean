@@ -4,6 +4,7 @@ public import TruthMines.Results.GraphCompleteness.Shift
 public import Mathlib.Data.Fintype.Perm
 import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Ring
 
 /-!

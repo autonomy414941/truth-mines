@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ProuhetTarryEscott11
 
-export TruthMines.Core.IdealPte (tuplePowerSum HasEqualPowerSumsUpTo monicTuplePoly
+export TruthMines.Core.Algebra.IdealPte (tuplePowerSum HasEqualPowerSumsUpTo monicTuplePoly
   IsIdealPtePolyPair HasPointwisePolyDiff)
 
 /-- An `n`-tuple `a` has vanishing odd moments `1, 3, ..., 2m + 1`, the moment condition for an

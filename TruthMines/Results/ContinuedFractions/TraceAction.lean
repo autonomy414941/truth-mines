@@ -13,9 +13,14 @@ to the small parameter space, so the ordinary degree cost is zero.
 public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open Filter MahlerPeriods Submodule
+namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
+
+open Filter Submodule
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 variable [Sampling] {F : IntermediateField ℚ ℂ} {ι κ : Type} {x : ι → ℕ → ℚ}
     {w : ℝ} {a b : ℕ → ℂ}

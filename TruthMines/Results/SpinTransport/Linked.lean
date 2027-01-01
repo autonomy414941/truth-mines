@@ -89,7 +89,7 @@ theorem Linked.initial (h : Linked n n' p p' m k A B) (hn : p+m ≤ n)
   have he := (pad_trace hn f).trans (pad_trace hn' f).symm
   rw [← hf, ← hg] at he
   rw [pair_swap, pair_swap B]
-  simpa only [pair, TruthMines.Core.hsInner, spin_adj, Complex.div_natCast_re] using
+  simpa only [pair, TruthMines.Core.LinearAlgebra.hsInner, spin_adj, Complex.div_natCast_re] using
     congrArg Complex.re he
 
 theorem Linked.outside (h : Linked n n' p p' m k A B) (a : Axis) {j : ℕ} (hj : j < n)

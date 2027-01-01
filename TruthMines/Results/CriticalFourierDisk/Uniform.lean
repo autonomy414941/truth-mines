@@ -9,22 +9,21 @@ public import TruthMines.Results.CriticalFourierDisk.Mixture
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.CriticalFourierDisk
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples
@@ -66,7 +65,7 @@ lemma uniform (C : Cells c N) (hb : 0 < b) (hu : b ≤ 1) (hs : b ≤ h)
     (div_pos (share_pos_of_pos hq) (Real.rpow_pos_of_pos (radius_pos' _) _))
     (Real.rpow_pos_of_pos hL _)
   have hk : h+b ≤ (⌈h+loss d⌉₊:ℝ)+1 :=
-    add_le_add ((le_add_of_nonneg_right (by unfold FourierTransport.loss; positivity)).trans
+    add_le_add ((le_add_of_nonneg_right (by unfold TruthMines.Core.Analysis.FourierTransport.loss; positivity)).trans
       (Nat.le_ceil _)) hu
   refine ⟨hD.le,fun ξ => ?_⟩
   let u := fun i => (L * pitch b N i * ‖ξ‖)^b

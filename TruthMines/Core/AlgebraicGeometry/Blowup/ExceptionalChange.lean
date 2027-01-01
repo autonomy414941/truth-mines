@@ -3,15 +3,15 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalTwistDescent
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Functorial
-public import TruthMines.Core.Geometry.EtaleMotives.BundleQuotientKernelRank
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConormalSurjection
-public import TruthMines.Core.Geometry.EtaleMotives.VectorSheafLineFiltration
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.BundleQuotientKernelRank
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.ConormalSurjection
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorSheafLineFiltration
 
 /-! # Arbitrary base change of the exceptional divisor and its invertible ideal -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 variable {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X)
@@ -51,7 +51,7 @@ theorem exceptionalChange_overCenter_cartesian [Flat f] :
     exact (IsPullback.of_hasPullback (projection J) (J).subschemeι).paste_horiz (flat_base_change I f)
   · exact exceptionalChange_overCenter I f
 
-open TruthMines.Core.Geometry.EtaleMotives Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives Projectivization
 
 theorem iso_of_epi_equal_frames {T : Scheme.{u}} {P Q : T.Modules} (g : P ⟶ Q) [Epi g]
     (r : ℕ) (hp : HasLocalFrames P r) (hq : HasLocalFrames Q r) : IsIso g := by

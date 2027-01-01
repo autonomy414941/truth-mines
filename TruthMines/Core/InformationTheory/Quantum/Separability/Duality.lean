@@ -42,6 +42,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Groups
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 /-! ### Trace pairings and Choi–Jamiołkowski utilities -/
 
 theorem trace_mul_pureProj {α : Type*} [Fintype α]

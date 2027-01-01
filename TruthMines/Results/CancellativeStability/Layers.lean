@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Results.CancellativeDensity.Growth
-public import TruthMines.Results.CancellativeRegion.Slices
-public import TruthMines.Results.Sandglass.Aggregate
+public import TruthMines.Core.Combinatorics.CancellativeFamily
 
 /-!
 # Two unequal layers of parity checks
@@ -20,15 +19,15 @@ noncomputable section
 namespace TruthMines.Cancellative.Stability
 
 open Finset Real Filter
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.Sandglass
 
 open Density
 
 variable {n k l : ℕ}
 
 private theorem layer (n k : ℕ) :
-    ∃ (f : Fin n → Label k) (F : Family (Fin n)),
+    ∃ (f : Fin n → Label k) (F : Finset (Finset (Fin n))),
       (∀ a ∈ F, Free f a) ∧ n.choose k ≤ 2*F.card := by
   let S := (univ : Finset (Fin n)).powersetCard k
   obtain ⟨f,h⟩ := many_free (k := k) S (fun a ha ↦ (mem_powersetCard.mp ha).2)
@@ -36,7 +35,7 @@ private theorem layer (n k : ℕ) :
     by simpa only [S,card_powersetCard,card_univ,Fintype.card_fin] using h⟩
 
 private theorem finite (n k l : ℕ) :
-    ∃ F G : Family (Fin n), Decodes F G ∧ Decodes G F ∧
+    ∃ F G : Finset (Finset (Fin n)), Decodes F G ∧ Decodes G F ∧
       n.choose k ≤ 4*2^l*F.card ∧ n.choose l ≤ 4*2^k*G.card := by
   obtain ⟨f,S,hf,hs⟩ := layer n k
   obtain ⟨g,T,hg,ht⟩ := layer n l
@@ -47,7 +46,7 @@ private theorem finite (n k l : ℕ) :
   · exact hs.trans ((Nat.mul_le_mul_left 2 h₁).trans_eq (by rw [pow_succ]; ring))
   exact ht.trans ((Nat.mul_le_mul_left 2 h₃).trans_eq (by rw [pow_succ]; ring))
 
-private theorem estimate {F : Family (Fin n)} (hn : 0 < n) (hk : 2*k ≤ n)
+private theorem estimate {F : Finset (Finset (Fin n))} (hn : 0 < n) (hk : 2*k ≤ n)
     (hc : n.choose k ≤ 4*2^l*F.card) :
     F.Nonempty ∧ (n:ℝ)*binEntropy ((k:ℝ)/n) - l*log 2 - log (4*((n:ℝ)+1)) ≤ log F.card := by
   have hp := Nat.pos_of_mul_pos_left ((Nat.choose_pos (show k ≤ n by omega)).trans_le hc)
@@ -78,7 +77,7 @@ private theorem estimate {F : Family (Fin n)} (hn : 0 < n) (hk : 2*k ≤ n)
   linarith only [h]
 
 theorem layers (hn : 0 < n) (hk : 2*k ≤ n) (hl : 2*l ≤ n) :
-    ∃ F G : Family (Fin n), F.Nonempty ∧ G.Nonempty ∧ Decodes F G ∧ Decodes G F ∧
+    ∃ F G : Finset (Finset (Fin n)), F.Nonempty ∧ G.Nonempty ∧ Decodes F G ∧ Decodes G F ∧
       (n:ℝ)*binEntropy ((k:ℝ)/n) - l*log 2 - log (4*((n:ℝ)+1)) ≤ log F.card ∧
       (n:ℝ)*binEntropy ((l:ℝ)/n) - k*log 2 - log (4*((n:ℝ)+1)) ≤ log G.card := by
   obtain ⟨F,G,hd,hd',hf,hg⟩ := finite n k l

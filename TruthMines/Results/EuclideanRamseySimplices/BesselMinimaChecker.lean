@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.EuclideanRamseySimplices
 
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.SphericalBesselChecker
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Verification.SphericalBesselChecker
 
 /-- Dyadic grid denominator `2^16 = 65536`. -/
 def DYADIC_DEN : Nat := 65536

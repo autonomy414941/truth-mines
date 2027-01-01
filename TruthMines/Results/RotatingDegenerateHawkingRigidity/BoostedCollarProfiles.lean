@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLowerTensorPullback
 
 /-!
 # Step 4E — Boosted-frame wave and transport profiles
@@ -81,183 +82,17 @@ theorem covDerivSym2_pullbackSym2_4_eq
       ∑ α : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
         J z α c * J z μ a * J z ν b * covDerivSym2_4 g P (Ξ z) α μ ν := by
   intro J
-  have hxU : Ξ z ∈ U := hMaps hz
-  have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
-  have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
-  have hJd (μ p : Fin 4) := differentiableComponent4 hOpenV hz (hJ_sm μ p)
-  have hPd_U (μ ν : Fin 4) := differentiableComponent4 hOpenU hxU (hP μ ν)
-  have hPd_V : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun w => P (Ξ w) μ ν) z := fun μ ν =>
-    (((hP μ ν).comp hΞ hMaps).contDiffAt (hOpenV.mem_nhds hz)).differentiableAt (by simp)
-  have hPpb_eq : ∀ w p q, pullbackSym2_4 Ξ P w p q =
-      ∑ μ : Fin 4, ∑ ν : Fin 4, J w μ p * P (Ξ w) μ ν * J w ν q := by
-    intro w p q
-    unfold pullbackSym2_4
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-  have hpd_Ppb : pderiv4 c (fun w => pullbackSym2_4 Ξ P w a b) z =
-      ∑ μ : Fin 4, ∑ ν : Fin 4,
-        (pderiv4 c (fun w => J w μ a) z * P (Ξ z) μ ν * J z ν b +
-         J z μ a * (∑ α : Fin 4, J z α c * pderiv4 α (fun x => P x μ ν) (Ξ z)) * J z ν b +
-         J z μ a * P (Ξ z) μ ν * pderiv4 c (fun w => J w ν b) z) := by
-    have hfn : (fun w => pullbackSym2_4 Ξ P w a b) =
-        fun w => ∑ μ : Fin 4, ∑ ν : Fin 4, J w μ a * P (Ξ w) μ ν * J w ν b := by
-      ext w; exact hPpb_eq w a b
-    rw [hfn, pderiv4_sum_cl univ (fun μ _ => DifferentiableAt.fun_sum fun ν _ =>
-      ((hJd μ a).fun_mul (hPd_V μ ν)).fun_mul (hJd ν b)) c]
-    refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [pderiv4_sum_cl univ (fun ν _ => ((hJd μ a).fun_mul (hPd_V μ ν)).fun_mul (hJd ν b)) c]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [pderiv4_mul_cl ((hJd μ a).fun_mul (hPd_V μ ν)) (hJd ν b) c,
-        pderiv4_mul_cl (hJd μ a) (hPd_V μ ν) c]
-    have hcomp_p := pderiv4_comp_vec4 hOpenV hΞ hz (hPd_U μ ν) c
-    dsimp only [J]; rw [hcomp_p]
-    ring
-  unfold covDerivSym2_4
-  rw [hpd_Ppb]
-  have hgam1 : ∀ μ : Fin 4, pderiv4 c (fun w => J w μ a) z =
-      (∑ d : Fin 4, J z μ d * christoffel4 (pullbackSym2_4 Ξ g) z d c a) -
-      (∑ α : Fin 4, ∑ lam : Fin 4, christoffel4 g (Ξ z) μ α lam * J z α c * J z lam a) :=
-    fun μ => hgam.2.1 μ c a
-  have hgam2 : ∀ ν : Fin 4, pderiv4 c (fun w => J w ν b) z =
-      (∑ d : Fin 4, J z ν d * christoffel4 (pullbackSym2_4 Ξ g) z d c b) -
-      (∑ α : Fin 4, ∑ lam : Fin 4, christoffel4 g (Ξ z) ν α lam * J z α c * J z lam b) :=
-    fun ν => hgam.2.1 ν c b
-  simp only [hPpb_eq z, hgam1, hgam2, Fin.sum_univ_four]
-  ring
-
-/-- Forward `(1, 2)` covariant derivative pullback identity:
-`∇^{Ξ^* g}_f (Ξ^* S)^e_{c b} = ∑_{β, σ, α, ν} J^β_f (J⁻¹)^e_σ (∇^g_β S)^σ_{α ν} J^α_c J^ν_b`. -/
-theorem covDeriv12_pullbackSym2_4_eq
-    {V U : Set Vec4} (hOpenV : IsOpen V) (hOpenU : IsOpen U)
-    {Ξ : Vec4 → Vec4} (hΞ : ContDiffOn ℝ (⊤ : ℕ∞) Ξ V) (hMaps : MapsTo Ξ V U)
-    {g : Sym2Field4} (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) U)
-    (hSymm : ∀ x ∈ U, (g x).IsSymm) (hdet_g : ∀ x ∈ U, (g x).det ≠ 0)
-    {S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
-    (hS : ∀ σ α ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => S x σ α ν) U)
-    {z : Vec4} (hz : z ∈ V) (hdet_J : (jacobianMat4 Ξ z).det ≠ 0) (f e c b : Fin 4) :
-    let J := jacobianMat4 Ξ
-    let S_pb : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun w e' c' b' =>
-      ∑ σ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
-        (J w)⁻¹ e' σ * S (Ξ w) σ α ν * J w α c' * J w ν b'
-    covDeriv12_4 (pullbackSym2_4 Ξ g) S_pb z f e c b =
-      ∑ β : Fin 4, ∑ σ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
-        J z β f * (J z)⁻¹ e σ * covDeriv12_4 g S (Ξ z) β σ α ν * J z α c * J z ν b := by
-  intro J S_pb
-  have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
-  have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
-  let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
-  have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
-  let B_pb : Fin 4 → Vec4 → Fin 4 → Fin 4 → ℝ := fun α w e' b' =>
-    ∑ σ : Fin 4, ∑ ν : Fin 4, (J w)⁻¹ e' σ * S (Ξ w) σ α ν * J w ν b'
-  have hSpb_eq : ∀ w e' c' b',
-      S_pb w e' c' b' = ∑ α : Fin 4, J w α c' * B_pb α w e' b' := by
-    intro w e' c' b'
-    dsimp [S_pb, B_pb]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    simp only [Finset.mul_sum]
-    refine contractCongr2 fun σ ν => by ring
-  have hJd : ∀ α c' : Fin 4, DifferentiableAt ℝ (fun w => J w α c') z := fun α c' =>
-    ((hJ_sm α c').contDiffAt (hOpenV.mem_nhds hz)).differentiableAt (by simp)
-  have hBpb_sm : ∀ α : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => B_pb α w e b) V_nz := fun α =>
-    ContDiffOn.sum fun σ _ => ContDiffOn.sum fun ν _ =>
-      ((contDiffOn_matrix4_inv (fun i j => (hJ_sm i j).mono (fun _ hw => hw.1))
-            (fun _ hw => hw.2) e σ).mul
-        (((hS σ α ν).comp hΞ hMaps).mono (fun _ hw => hw.1))).mul
-        ((hJ_sm ν b).mono (fun _ hw => hw.1))
-  have hBpb_d (α : Fin 4) := differentiableComponent4 hOpen_Vnz hz_Vnz (hBpb_sm α)
-  have hcov11_α : ∀ α : Fin 4,
-      covDeriv11_4 (pullbackSym2_4 Ξ g) (B_pb α) z f e b =
-        ∑ β : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
-          J z β f * (J z)⁻¹ e σ * covDeriv11_4 g (fun x s n => S x s α n) (Ξ z) β σ ν * J z ν b :=
-    fun α => covDeriv11_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g
-      (fun s n => hS s α n) hz hdet_J f e b
-  unfold covDeriv12_4
-  have hpd_Spb : pderiv4 f (fun w => S_pb w e c b) z =
-      ∑ α : Fin 4, (pderiv4 f (fun w => J w α c) z * B_pb α z e b +
-        J z α c * pderiv4 f (fun w => B_pb α w e b) z) := by
-    have hfn : (fun w => S_pb w e c b) = fun w => ∑ α : Fin 4, J w α c * B_pb α w e b := by
-      ext w; exact hSpb_eq w e c b
-    rw [hfn, pderiv4_sum_cl univ (fun α _ => (hJd α c).fun_mul (hBpb_d α)) f]
-    refine Finset.sum_congr rfl fun α _ => pderiv4_mul_cl (hJd α c) (hBpb_d α) f
-  rw [hpd_Spb]
-  have hgam_fc : ∀ α : Fin 4, pderiv4 f (fun w => J w α c) z =
-      (∑ d : Fin 4, J z α d * christoffel4 (pullbackSym2_4 Ξ g) z d f c) -
-      (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) α μ ν * J z μ f * J z ν c) :=
-    fun α => hgam.2.1 α f c
-  simp only [hSpb_eq z, hgam_fc]
-  have hgroup :
-      (∑ α : Fin 4, (((∑ d : Fin 4, J z α d * christoffel4 (pullbackSym2_4 Ξ g) z d f c) -
-        (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) α μ ν * J z μ f * J z ν c)) *
-          B_pb α z e b +
-        J z α c * pderiv4 f (fun w => B_pb α w e b) z)) +
-      (∑ lam : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z e f lam *
-        (∑ α : Fin 4, J z α c * B_pb α z lam b)) -
-      (∑ lam : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z lam f c *
-        (∑ α : Fin 4, J z α lam * B_pb α z e b)) -
-      (∑ lam : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z lam f b *
-        (∑ α : Fin 4, J z α c * B_pb α z e lam)) =
-      (∑ α : Fin 4, J z α c * covDeriv11_4 (pullbackSym2_4 Ξ g) (B_pb α) z f e b) -
-      (∑ α : Fin 4, (∑ μ : Fin 4, ∑ lam : Fin 4,
-        christoffel4 g (Ξ z) α μ lam * J z μ f * J z lam c) * B_pb α z e b) := by
-    unfold covDeriv11_4
-    simp only [Fin.sum_univ_four]
-    ring
-  rw [hgroup]
-  simp_rw [hcov11_α]
-  dsimp only [B_pb]
-  have hterm2_swap :
-      (∑ lam : Fin 4, (∑ β : Fin 4, ∑ α : Fin 4,
-        christoffel4 g (Ξ z) lam β α * J z β f * J z α c) *
-        (∑ σ : Fin 4, ∑ ν : Fin 4, (J z)⁻¹ e σ * S (Ξ z) σ lam ν * J z ν b)) =
-      ∑ α : Fin 4, J z α c *
-        (∑ β : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
-          J z β f * (J z)⁻¹ e σ *
-            (∑ lam : Fin 4, christoffel4 g (Ξ z) lam β α * S (Ξ z) σ lam ν) * J z ν b) := by
-    conv_lhs =>
-      arg 2; ext lam
-      rw [Finset.sum_mul]
-      arg 2; ext β
-      rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-    conv_lhs => arg 2; ext β; rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    simp_rw [Finset.mul_sum, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun lam _ => by ring
-  rw [hterm2_swap, ← Finset.sum_sub_distrib]
-  have halign :
-      (∑ α : Fin 4,
-        (J z α c *
-          (∑ β : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
-            J z β f * (J z)⁻¹ e σ * covDeriv11_4 g (fun x s n => S x s α n) (Ξ z) β σ ν * J z ν b) -
-         J z α c *
-          (∑ β : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
-            J z β f * (J z)⁻¹ e σ *
-              (∑ lam : Fin 4, christoffel4 g (Ξ z) lam β α * S (Ξ z) σ lam ν) * J z ν b))) =
-      ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
-        J z β f * (J z)⁻¹ e σ * covDeriv12_4 g S (Ξ z) β σ α ν * J z α c * J z ν b := by
-    refine Finset.sum_congr rfl fun α _ => ?_
-    rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    unfold covDeriv11_4 covDeriv12_4
-    ring
-  rw [halign, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun β _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => rfl
+  have h := CoordinateTensor.coordinateCovariantTwo_pullback_c2 basisVec4
+    (EuclideanSpace.proj (𝕜 := ℝ)) vec4_eq_sum_basis hOpenV hOpenU
+    (hΞ.of_le (by simp)) hMaps (G := g) (P := P)
+    (fun μ ν => (hg μ ν).differentiableOn (by simp)) hSymm
+    hz (hdet_g _ (hMaps hz)) hdet_J
+    (fun μ ν => differentiableComponent4 hOpenU (hMaps hz) (hP μ ν)) c a b
+  change covDerivSym2_4 (pullbackSym2_4 Ξ g) (pullbackSym2_4 Ξ P) z c a b =
+    ∑ α, ∑ μ, ∑ ν, covDerivSym2_4 g P (Ξ z) α μ ν * J z α c * J z μ a * J z ν b at h
+  rw [h]
+  exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ =>
+    Finset.sum_congr rfl fun ν _ => by ring
 
 /-! ### Part 2: Pullback Naturality of the Ionescu–Klainerman System -/
 
@@ -294,48 +129,22 @@ theorem ricci4_pullbackSym2_4_eq
     ricci4 (pullbackSym2_4 Ξ g) z μ ν =
       ∑ ρ : Fin 4, ∑ τ : Fin 4,
         jacobianMat4 Ξ z ρ μ * jacobianMat4 Ξ z τ ν * ricci4 g (Ξ z) ρ τ := by
-  let J := jacobianMat4 Ξ z
-  have hJ_unit : IsUnit J.det := isUnit_iff_ne_zero.mpr hdet_J
-  have hJJi : ∀ σ α : Fin 4, ∑ k : Fin 4, J⁻¹ k σ * J α k = (1 : Matrix (Fin 4) (Fin 4) ℝ) α σ := by
-    intro σ α
-    have h1 := congr_fun (congr_fun (Matrix.mul_nonsing_inv J hJ_unit) α) σ
-    rw [Matrix.mul_apply] at h1
-    rw [← h1]
-    exact Finset.sum_congr rfl fun k _ => mul_comm _ _
-  have hR := riemann4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
-  unfold ricci4 Coordinate.ricci
-  simp_rw [hR]
-  change (∑ k : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4, ∑ β : Fin 4, ∑ τ : Fin 4,
-    J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν) =
-    ∑ ρ : Fin 4, ∑ τ : Fin 4, J ρ μ * J τ ν * (∑ α : Fin 4, riemann4 g (Ξ z) α ρ α τ)
-  trans (∑ ρ : Fin 4, ∑ τ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-    (∑ k : Fin 4, J⁻¹ k α * J β k) * (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν))
-  · calc (∑ k, ∑ α, ∑ ρ, ∑ β, ∑ τ,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν)
-        = ∑ α, ∑ ρ, ∑ β, ∑ τ, ∑ k,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν := by
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun β _ => Finset.sum_comm
-      _ = ∑ ρ, ∑ τ, ∑ α, ∑ β, ∑ k,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν := by
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-            conv_lhs => arg 2; ext α; rw [Finset.sum_comm]
-            rw [Finset.sum_comm]
-      _ = ∑ ρ, ∑ τ, ∑ α, ∑ β,
-            (∑ k, J⁻¹ k α * J β k) * (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν) := by
-            refine contractCongr4 fun ρ τ α β => ?_
-            rw [Finset.sum_mul]
-            exact Finset.sum_congr rfl fun k _ => by ring
-  · refine contractCongr2 fun ρ τ => ?_
-    simp_rw [hJJi]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    have hite : (∑ β : Fin 4, (1 : Matrix (Fin 4) (Fin 4) ℝ) β α *
-        (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν)) =
-        riemann4 g (Ξ z) α ρ α τ * J ρ μ * J τ ν := by
-      simp [Matrix.one_apply]
-    rw [hite]; ring
+  have hΞ3 : ContDiffOn ℝ 3 Ξ V := hΞ.of_le (by simp)
+  have hg2 (i j : Fin 4) : ContDiffOn ℝ 2 (fun w => g w i j) U :=
+    (hg i j).of_le (by simp)
+  have hpbg : ∀ i j : Fin 4, ContDiffOn ℝ 2 (fun w => pullbackSym2_4 Ξ g w i j) V :=
+    Coordinate.pullback_contDiffOn_c2 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+      hOpenV hΞ3 hMaps hg2
+  have hdet := (pullbackSym2_4_symm_and_det_and_inv
+    (hSymm _ (hMaps hz)) (hdet_g _ (hMaps hz)) hdet_J).2.1
+  have hr := Coordinate.ricci_pullback_c3 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+    vec4_eq_sum_basis hOpenV hOpenU hΞ3 hMaps hg2 hSymm hpbg (fun _ _ => rfl)
+    hz hdet (hdet_g _ (hMaps hz)) μ ν
+  change ricci4 (pullbackSym2_4 Ξ g) z μ ν =
+    ∑ ρ, ∑ τ, ricci4 g (Ξ z) ρ τ * jacobianMat4 Ξ z ρ μ *
+      jacobianMat4 Ξ z τ ν at hr
+  rw [hr]
+  exact Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun τ _ => by ring
 
 /-- Forward pullback naturality of `ikDeformB4` given pullback naturality of `lieDerivMetric4`. -/
 theorem ikDeformB4_pullbackSym2_4_eq

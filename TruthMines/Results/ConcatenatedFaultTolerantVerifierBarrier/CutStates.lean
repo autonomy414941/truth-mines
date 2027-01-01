@@ -57,7 +57,7 @@ theorem ftConcatSignedLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D
   · apply Matrix.diagonal_mem_unitary.mpr
     apply Pi.mem_unitary_iff.mpr
     intro x
-    rw [Unitary.mem_iff_self_mul_star,TruthMines.Core.complex_mul_star_eq_norm_sq,hs]
+    rw [Unitary.mem_iff_self_mul_star,TruthMines.Core.LinearAlgebra.complex_mul_star_eq_norm_sq,hs]
     norm_num
   · exact abnLayerUnitary_mem_unitaryGroup
       (isWirePartitionLayer_ftConcatVerifierLayersL false D L ℓ)

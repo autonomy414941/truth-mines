@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for sharp mean-based complexity of ordered graph reconstruction
@@ -19,7 +17,8 @@ namespace TruthMines.Results.GraphMean
 
 noncomputable section
 
-open Finset Real Filter RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {n : ℕ}
 

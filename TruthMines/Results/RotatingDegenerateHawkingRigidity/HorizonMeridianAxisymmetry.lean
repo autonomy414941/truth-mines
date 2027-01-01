@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.ODE.InvariantFlow
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonSectionIsometry
 
 /-!
@@ -39,6 +40,8 @@ open scoped ContDiff NNReal Pointwise Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+open TruthMines.Core.Analysis.ODE (exists_global_contDiffOn_ode_flow_on_open_invariant ode_solution_unique_on_Ioo)
 
 /-! ### Part 1: Open Spherical Shell `shellO_S2`, Radial Projection `radProjS2`, and 3D Cylindrical Metric `cylMetricMat3` -/
 

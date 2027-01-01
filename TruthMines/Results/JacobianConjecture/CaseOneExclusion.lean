@@ -1146,7 +1146,7 @@ theorem not_exists_caseOne_twoCorner_jacobian_counterexample :
 /-! ### Unconditional Exclusion of Pre-Inversion & Pre-`φ₃` Case (c) Laurent Keller Pairs
     (Unifying All Three GGHV Proposition 4.3 Cases (a), (b), and (c) in `L^{(1)} = K[x^{±1}, y]`) -/
 
-open LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 /-- **Unconditional nonexistence of pre-inversion Case (c) Laurent Keller pairs in
 `L^{(1)} = K[x^{±1}, y]`** (which contains Cases (a) and (b) as sub-polygons

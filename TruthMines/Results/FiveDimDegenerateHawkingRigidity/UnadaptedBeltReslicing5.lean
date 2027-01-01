@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -45,7 +46,7 @@ lemma collarBeltMetric5_helixShift5 {S : CompactT2HorizonShell3} {g : Sym2Field5
     have hcongr : jacobianMat5 (fun u => collarBeltChart5 S (u + helixShift5 Ω₁ Ω₂ s)) w =
         jacobianMat5 (stationaryFlow5 Ω₁ Ω₂ s ∘ collarBeltChart5 S) w := by
       ext σ α
-      exact partialAlong_congr_nhds basisVec5 (hev.fun_comp (proj5CLM σ)) α
+      exact Coordinate.partialAlong_congr_nhds basisVec5 (hev.fun_comp (proj5CLM σ)) α
     rw [hcongr]
     exact jacobianMat5_comp (isOpen_collarBeltBox5 S) hOpenDom
       (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S) hΦs_sm hw
@@ -152,7 +153,7 @@ theorem ricci5_collarBeltMetric5_eq_zero {S : CompactT2HorizonShell3} {g : Sym2F
   have hOpenReg : IsOpen (collarBeltRegSet5 S g) :=
     isOpen_collarBeltRegSet5 S D.vacuum.smooth
   have hsub : collarBeltRegSet5 S g ⊆ collarBeltBox5 S := fun _ h => h.1
-  have hpb := ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis
+  have hpb := Coordinate.ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis
     hOpenReg hOpenDom
     ((contDiffOn_collarBeltChart5 S).mono hsub)
     ((mapsTo_collarBeltChart5 S).mono_left hsub)
@@ -299,13 +300,13 @@ lemma pderiv5_collarBeltMetric5_one_eq_zero {S : CompactT2HorizonShell3} {g : Sy
   · have hev : (fun u => collarBeltMetric5 S g u 1 α) =ᶠ[𝓝 w] fun _ => c₁ := by
       filter_upwards [(isOpen_collarBeltBox5 S).mem_nhds hw] with u hu using hc₁ u hu
     rw [show pderiv5 μ (fun u => collarBeltMetric5 S g u 1 α) w =
-        pderiv5 μ (fun _ => c₁) w from partialAlong_congr_nhds basisVec5 hev μ]
-    exact partialAlong_const basisVec5 μ c₁ w
+        pderiv5 μ (fun _ => c₁) w from Coordinate.partialAlong_congr_nhds basisVec5 hev μ]
+    exact Coordinate.partialAlong_const basisVec5 μ c₁ w
   · have hev : (fun u => collarBeltMetric5 S g u α 1) =ᶠ[𝓝 w] fun _ => c₂ := by
       filter_upwards [(isOpen_collarBeltBox5 S).mem_nhds hw] with u hu using hc₂ u hu
     rw [show pderiv5 μ (fun u => collarBeltMetric5 S g u α 1) w =
-        pderiv5 μ (fun _ => c₂) w from partialAlong_congr_nhds basisVec5 hev μ]
-    exact partialAlong_const basisVec5 μ c₂ w
+        pderiv5 μ (fun _ => c₂) w from Coordinate.partialAlong_congr_nhds basisVec5 hev μ]
+    exact Coordinate.partialAlong_const basisVec5 μ c₂ w
 
 lemma christoffel5_collarBeltMetric5_zero {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)

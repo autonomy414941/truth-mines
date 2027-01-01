@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPulse.Predictions
-public import TruthMines.Results.BlackwellShannon.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # A sequence of supporting lines at the endpoint

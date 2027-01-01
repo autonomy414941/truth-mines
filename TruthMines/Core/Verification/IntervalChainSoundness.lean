@@ -10,7 +10,7 @@ public import TruthMines.Core.Verification.IntervalChainEngine
 # Mathematical Soundness of the Interval-Chain and Balanced-Search Engine
 
 Establishes Mathlib real-valued, order, and list-membership soundness for
-`TruthMines.Core.IntervalChainEngine` and `TruthMines.KernelFixedPoint.{minNat, natAbsDiff}`:
+`TruthMines.Core.IntervalChainEngine` and `TruthMines.Core.Verification.KernelFixedPoint.{minNat, natAbsDiff}`:
 
 1. **`KernelFixedPoint` order and absolute-difference bridge lemmas**:
    `minNat_eq_min` and `natAbsDiff_cast`.
@@ -25,9 +25,9 @@ Establishes Mathlib real-valued, order, and list-membership soundness for
 
 set_option autoImplicit false
 
-namespace TruthMines.IntervalChain
+namespace TruthMines.Core.Verification.IntervalChain
 
-open TruthMines.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.Core.Verification.KernelFixedPoint (minNat natAbsDiff)
 
 /-! ### `KernelFixedPoint` `minNat` and `natAbsDiff` Soundness -/
 
@@ -254,4 +254,4 @@ theorem BalancedSearchTree.lookupBy_mem {α : Type} (cmp : α → Ordering) :
     | gt => simp only [hcmp] at h; exact BalancedSearchTree.lookupBy_mem cmp r xs v hr h
     | eq => simp only [hcmp, Option.some.injEq] at h; subst h; exact ha
 
-end TruthMines.IntervalChain
+end TruthMines.Core.Verification.IntervalChain

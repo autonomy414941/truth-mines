@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
+public import TruthMines.Core.GroupTheory.AugmentationTransfer
+public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 
 /-!
 # Universal Index-`p` Cyclic-Power Extension Transfer for Integer Group Determinants
@@ -40,6 +41,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (transferVec sum_transferVec_one det_circulant_transferVec_eq det_circulant_comp_addEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ)
 open Finset Matrix TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Coset Bijection `(G₀ × ZMod (p^r)) × ZMod p ≃ G₀ × ZMod (p^(r + 1))` -/
@@ -224,12 +226,13 @@ theorem groupDet_cyclicPowerStepVec_eq {G₀ : Type*} [AddGroup G₀] [Fintype G
   have hmat : Matrix.reindex e.symm e.symm (groupMatrix (cyclicPowerStepVec p r v₁ k)) =
       groupMatrix (transferVec p v₁ k) := by
     ext x₁ x₂
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, groupMatrix]
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, groupMatrix, Matrix.circulant_apply]
     exact cyclicPowerStepVec_sub_equiv p r v₁ k x₁ x₂
   have hdet_eq : groupDet (cyclicPowerStepVec p r v₁ k) = groupDet (transferVec p v₁ k) := by
     unfold groupDet
     rw [← Matrix.det_reindex_self e.symm (groupMatrix (cyclicPowerStepVec p r v₁ k)), hmat]
-  rw [hdet_eq, groupDet_transferVec_eq hp hp_odd v₁ hsum k]
+  rw [hdet_eq, (show groupDet (transferVec p v₁ k) = k * (p : ℤ) ^ 2 * (groupDet v₁) ^ p from
+        det_circulant_transferVec_eq hp hp_odd v₁ hsum k)]
 
 /-! ## Inductive Propagation Along `G₀ × ZMod (p^s)` for All `s ≥ 1` -/
 
@@ -259,14 +262,15 @@ theorem exists_augmentation_matched_witness_prod_zmod_pow {G₀ : Type*}
     · have heq : ∑ x : G₀ × ZMod (p ^ 1), (v₁ ∘ e0) x = ∑ y : G₀ × ZMod p, v₁ y :=
         Fintype.sum_equiv e0.toEquiv (fun x => v₁ (e0 x)) v₁ (fun _ => rfl)
       rw [heq, hsum₁, Fintype.card_congr e0.toEquiv]
-    · rw [groupDet_comp_addEquiv e0 v₁, higherRankTransferExponent_zero, hdet₁]
+    · rw [(show groupDet (v₁ ∘ e0) = groupDet v₁ from det_circulant_comp_addEquiv e0 v₁), (show higherRankTransferExponent p e₁ 0 = e₁ from augmentationTransferExponent_zero p e₁), hdet₁]
   | succ m ih =>
     rcases ih with ⟨vm, hsum_m, hdet_m⟩
     refine ⟨cyclicPowerStepVec p (m + 1) vm 1,
       sum_cyclicPowerStepVec_one p (m + 1) hp_odd vm hsum_m, ?_⟩
     rw [groupDet_cyclicPowerStepVec_eq hp hp_odd (m + 1) vm hsum_m 1, hdet_m, one_mul,
       ← pow_mul, mul_comm (higherRankTransferExponent p e₁ m) p, ← pow_add, add_comm 2,
-      ← higherRankTransferExponent_succ (by omega) e₁ m]
+      ← (show higherRankTransferExponent p e₁ (m + 1) = p * higherRankTransferExponent p e₁ m + 2 from
+        augmentationTransferExponent_succ (by omega) e₁ m)]
 
 /-- **Universal Full-Tail Realization for `G₀ × ZMod (p^s)` (`s ≥ 2`) from a `G₀ × ZMod p`
 Augmentation-Matched Witness**:
@@ -293,6 +297,7 @@ theorem full_tail_prod_zmod_pow_of_witness {G₀ : Type*}
     k * (p : ℤ) ^ 2 * (p : ℤ) ^ (p * higherRankTransferExponent p e₁ m)
       = ((p : ℤ) ^ (p * higherRankTransferExponent p e₁ m) * (p : ℤ) ^ 2) * k := by ring
     _ = (p : ℤ) ^ higherRankTransferExponent p e₁ (m + 1) * k := by
-        rw [← pow_add, ← higherRankTransferExponent_succ (by omega) e₁ m]
+        rw [← pow_add, ← (show higherRankTransferExponent p e₁ (m + 1) = p * higherRankTransferExponent p e₁ m + 2 from
+        augmentationTransferExponent_succ (by omega) e₁ m)]
 
 end TruthMines.MixedAbelianGroupDeterminants

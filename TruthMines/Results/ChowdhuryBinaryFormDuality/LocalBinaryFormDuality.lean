@@ -14,7 +14,7 @@ public import TruthMines.Results.ChowdhuryBinaryFormDuality.Statement
 For any field `F`, ambient projective dimension `b` (vector dimension `k = b + 1`), lift degree `e`,
 dual degree `d`, and arc `v : Matrix (Fin m) (Fin (b + 1)) F` of size `m = b + e + 1 + d`, this
 module proves an exact characteristic-free description of the left kernel of Chowdhury's matrix
-`M_v^{↑e} = TruthMines.ArcMatrix.chowdhury v e`:
+`M_v^{↑e} = TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury v e`:
 
 1. **Homogeneous Euler–Lagrange residue vanishing & projective GRS duality**
    (`homogeneous_euler_lagrange_sum_eq_zero`, `projective_grs_duality_iff`):
@@ -47,7 +47,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ChowdhuryBinaryFormDuality
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 section HomogeneousBinaryForms
 

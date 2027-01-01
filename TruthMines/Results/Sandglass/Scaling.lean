@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Sandglass.Law
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # Scaling a positive rectangular matrix to uniform marginals

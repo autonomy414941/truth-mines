@@ -5,6 +5,7 @@ public import TruthMines.Results.MahlerPeriods.SparseIndependence
 public import TruthMines.Results.MahlerPeriods.SparseApproximation
 public import TruthMines.Results.MahlerPeriods.MahlerField
 public import TruthMines.Results.MahlerPeriods.LogErrorsField
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Algebraic independence of sparse expansions over curve periods
@@ -19,6 +20,8 @@ algebraically independent families.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -52,7 +55,7 @@ theorem sparseValue_algebraicIndependent (hq : 1 < q) (hb : 1 < b)
     {I : Type} {A : I → Set ℕ} (hi : ∀ i, (A i).Infinite)
     (ha : Pairwise fun i j => Disjoint (A i) (A j)) :
     AlgebraicIndependent Curves.periodField (fun i => sparseValue q b (A i)) :=
-  algebraicIndependent_of_disjoint combinedField_linearDisjoint
+  TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint combinedField_linearDisjoint
     (fun i => (show lacunaryField ≤ combinedField from le_sup_right.trans le_sup_left)
       (sparseValue_mem hq hb (A i))) (Gaps.independent hq hb hi ha)
 

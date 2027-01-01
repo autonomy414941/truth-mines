@@ -13,7 +13,7 @@ open scoped ContDiff
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 lemma threePoint_subset (A : Set ℝ) : threePointLosses A ⊆ experimentLosses A := by
   rintro _ ⟨P, Q, hp, hq, hpq, hqp, rfl⟩

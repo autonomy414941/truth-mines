@@ -28,8 +28,8 @@ namespace TruthMines.UnitDistanceDensity23D
 
 noncomputable section
 
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 /-! ## Section 1: Closed-Form Trigonometric Identities (`d = 3, …, 23`) -/
 
@@ -184,11 +184,11 @@ theorem sphericalOmega_23_eq {x : ℝ} (hx : x ≠ 0) :
 
 theorem abs_sphericalOmega_sub_one_le {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
     |sphericalOmega d x - 1| ≤ x ^ 2 / (2 * (d : ℝ)) :=
-  TruthMines.Core.SphericalBesselHorner.abs_sphericalOmega_sub_one_le hd x
+  TruthMines.Core.Verification.SphericalBesselHorner.abs_sphericalOmega_sub_one_le hd x
 
 theorem abs_sphericalOmegaDeriv2_le_sum {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
     |sphericalOmegaDeriv2 d x| ≤ |sphericalOmega d x| + |sphericalOmega (d + 2) x| :=
-  TruthMines.Core.SphericalBesselHorner.abs_sphericalOmegaDeriv2_le_sum hd x
+  TruthMines.Core.Verification.SphericalBesselHorner.abs_sphericalOmegaDeriv2_le_sum hd x
 
 theorem abs_sphericalOmega_25_le {x : ℝ} (hx : 0 < x) :
     |sphericalOmega 25 x| ≤
@@ -755,24 +755,24 @@ theorem homog_omega_23_sens_le {n dy : ℝ} (hdy : 0 < dy) (h32 : 32 * dy ≤ n)
 
 /-- Recursive nested-ratio denominator generator for the even branch of `sphericalOmega d`. -/
 abbrev omEvenDensFrom : Nat → Nat → Nat → List Nat :=
-  TruthMines.Core.SphericalBesselChecker.omEvenDensFrom
+  TruthMines.Core.Verification.SphericalBesselChecker.omEvenDensFrom
 
 /-- Recursive nested-ratio denominator generator for the odd branch of `sphericalOmega d`. -/
 abbrev omOddDensFrom : Nat → Nat → Nat → List Nat :=
-  TruthMines.Core.SphericalBesselChecker.omOddDensFrom
+  TruthMines.Core.Verification.SphericalBesselChecker.omOddDensFrom
 
 theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : ℝ) :
     realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d 0 N) -
       ((y ^ 2 / 2) / (d : ℝ)) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d 0 N) =
     sphericalOmegaSeries d (2 * N + 2) y :=
-  TruthMines.Core.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
+  TruthMines.Core.Verification.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
 
 theorem sphericalOmegaCoeff_nonneg (d k : Nat) : 0 ≤ sphericalOmegaCoeff d k :=
-  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_nonneg d k
+  TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaCoeff_nonneg d k
 
 theorem sphericalOmegaCoeff_anti {d1 d2 : Nat} (hd1 : 1 ≤ d1) (h12 : d1 ≤ d2) (k : Nat) :
     sphericalOmegaCoeff d2 k ≤ sphericalOmegaCoeff d1 k :=
-  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_anti hd1 h12 k
+  TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaCoeff_anti hd1 h12 k
 
 theorem abs_sphericalOmega_sub_horner58_le {d : Nat} (hd : 3 ≤ d) {y : ℝ}
     (hy0 : 0 ≤ y) (hy32 : y ≤ 32) :
@@ -785,7 +785,7 @@ theorem abs_sphericalOmega_sub_horner58_le {d : Nat} (hd : 3 ≤ d) {y : ℝ}
   have hcoeff := sphericalOmegaCoeff_anti (d1 := 3) (d2 := d) (by omega) hd 58
   have hpow : y ^ 116 ≤ 32 ^ 116 := pow_le_pow_left₀ hy0 hy32 116
   have hc3 : sphericalOmegaCoeff 3 58 * 32 ^ 116 ≤ 1 / 2 ^ 42 := by
-    rw [TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_3_eq 58]
+    rw [TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaCoeff_3_eq 58]
     have hnat : Nat.ble (32 ^ 116 * 2 ^ 42) ((117).factorial) = true := by decide
     have hle_nat := Nat.ble_eq.mp hnat
     have hle_real : ((32 : ℝ) ^ 116) * ((2 : ℝ) ^ 42) ≤ (((117).factorial : Nat) : ℝ) := by

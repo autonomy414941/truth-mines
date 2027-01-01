@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FixedOrderBases.Fill
-public import TruthMines.Results.CyclicTripleBasis.Residues
+import Mathlib.Data.ZMod.QuotientRing
 
 /-! # Exact coverage over each good mark -/
 
@@ -85,7 +85,7 @@ theorem good_cover :
     ∃ A : Finset (ZMod q × ZMod F.M),
       A.card ≤ Fintype.card V * copies q k (Fintype.card S) L ∧
       ∀ s, D.good s → ∀ y, Reaches k A (s, y) := by
-  obtain ⟨e⟩ := rows_cyclic F.m F.positive F.cop
+  let e := (ZMod.prodEquivPi F.m F.cop).symm.toAddEquiv
   let f (a : Data V S q k L) : ZMod q × ZMod F.M := (D.point a.1, e (F.encode a))
   refine ⟨outputs f, (card_outputs_le _).trans card_data.le, ?_⟩
   intro s hs y

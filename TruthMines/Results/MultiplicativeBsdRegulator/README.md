@@ -56,6 +56,9 @@ $\Lambda$.
   deduces as the $r = 1$ specialization that for every non-torsion rational point
   $P \in W(\mathbb Q)$ (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height $\hat h_W(P)$ is
   transcendental over $\mathbb Q$ (`Transcendental ℚ (neronTateHeight W P)`).
+* The shared [canonical height](../../Core/NumberTheory/EllipticArithmetic/Heights/CanonicalHeight.lean)
+  and [variable-change](../../Core/NumberTheory/EllipticArithmetic/Heights/VariableChange.lean)
+  theorems supply the existing rational height and regulator interface.
 * [`bsdHeightMatrix_posDef`](CanonicalHeightFoundations.lean) and
   [`bsdRegulator_pos`](CanonicalHeightFoundations.lean) establish unconditional positive
   definiteness of $\bigl(\langle P_i, P_j \rangle_{\mathrm{NT}}\bigr)_{1 \le i, j \le r}$ and
@@ -213,7 +216,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
    torsion classification $E_{\mathrm{short}}(q)(\mathbb C_p)[\ell] \cong (\mathbb F_\ell)^2$
    ([`tateShort_torsion_eq_grid_of_isAlgClosed`](VeluQuotientAndOpenImage.lean)).
 2. **Hasse/Faltings/Mazur/Serre-free $\operatorname{SL}_2(\mathbb F_\ell)$ open-image theorem
-   ([`MultiplicativeBorelAndSl2.lean`](MultiplicativeBorelAndSl2.lean),
+   ([`SL2.lean`](../../Core/GroupTheory/SL2.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Proves [`multiplicative_sl2_open_image`](VeluQuotientAndOpenImage.lean) from scratch:
    combining Kummer ramification of $q_W^{1/\ell}$ with an adelic product-formula lower bound on

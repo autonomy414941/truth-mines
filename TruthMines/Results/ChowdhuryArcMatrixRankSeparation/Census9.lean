@@ -152,7 +152,7 @@ theorem exists_sorted_tail (a : Fin 5 → K9) (ha0 : a 0 = 1) (ha : Function.Inj
 theorem sortedCensus (a b : Fin 5 → K9) (ha0 : a 0 = 1) (hb0 : b 0 = 1)
     (ha : Function.Injective a) (hb : Function.Injective b)
     (haz : ∀ i, a i ≠ 0) (hbz : ∀ i, b i ≠ 0)
-    (hs : StrictMono (encodeK9 ∘ a)) (h : TruthMines.ArcMatrix.IsArc (systematicArc a b)) :
+    (hs : StrictMono (encodeK9 ∘ a)) (h : TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (systematicArc a b)) :
     List.ofFn (fun i => (encodeK9 (a i), encodeK9 (b i))) ∈ census9 :=
   sortedCensus_of_minors a b ha0 hb0 hb hs hbz
     (fun _ _ => systematicArc_cross a b h haz)

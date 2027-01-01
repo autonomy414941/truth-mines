@@ -13,7 +13,7 @@ bound on the number of rational points on a twist.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
@@ -41,7 +41,7 @@ theorem twist_density (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n ≤ F.nat
     · exact Or.inr ⟨hp,hm⟩
     have hr : regular f p := ⟨hp,hm⟩
     have hl' : limited F n X p y :=
-      ⟨hy,((IntegralTwists.exact_signed hy).mpr ⟨_,hf',h₀⟩).2.1,(size_iff hy h₀).mpr hb⟩
+      ⟨hy,((TruthMines.Core.NumberTheory.PowerFree.exact_signed hy).mpr ⟨_,hf',h₀⟩).2.1,(size_iff hy h₀).mpr hb⟩
     refine Or.inl ⟨hr,y,hl',?_⟩
     by_contra! h'
     exact hd' (mem_truncated.mpr ⟨hf',hb,p,hr,h'.2,y,mem_Icc.mpr ⟨hy,h'.1⟩,h₀⟩)

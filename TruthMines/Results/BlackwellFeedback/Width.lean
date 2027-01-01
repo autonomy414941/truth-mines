@@ -51,7 +51,7 @@ def Realized (r : ℝ) : Prop :=
   ∃ l a : ℕ, 0 < l ∧ 0 < a ∧ r*l*log 2 ≤ log a ∧ Exact (Fin a) l
 
 theorem start : Realized 0.5 := by
-  have hx : Exact (Fin 2) (2*1) := small (by simp)
+  have hx : Exact (Fin 2) (2*1) := Exact.small (by simp)
   exact ⟨2,2,by decide,by decide,by push_cast; norm_num,hx⟩
 
 theorem Realized.boost {r s : ℝ} (hr : Realized r) (d : ℕ)

@@ -39,9 +39,9 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 
-namespace TruthMines.Core.BesselEnvelopes
+namespace TruthMines.Core.Analysis.BesselEnvelopes
 
-open TruthMines.Core.BesselKernels
+open TruthMines.Core.Analysis.BesselKernels
 
 /-! ## Section 1: Universal 1D Lagrange Taylor Remainder and Trigonometric Polynomials -/
 
@@ -1843,7 +1843,7 @@ theorem abs_besselJ_two_sub_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
     _ = 1 / (5000000 * Real.sqrt x) := by
         field_simp [hsq_pos.ne']
 
-end TruthMines.Core.BesselEnvelopes
+end TruthMines.Core.Analysis.BesselEnvelopes
 
 end
 

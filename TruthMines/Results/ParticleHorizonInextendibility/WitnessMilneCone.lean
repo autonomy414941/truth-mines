@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 import TruthMines.Core.Geometry.Lorentzian.FlatModelConnection
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 import TruthMines.Core.Geometry.Lorentzian.MGHD.IsometryRigidity
 import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
 import Mathlib.Analysis.Calculus.Rademacher
@@ -37,6 +38,9 @@ open Set Filter Topology Bundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.ParticleHorizonInextendibility
+
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4)
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
@@ -178,7 +182,7 @@ lemma cMetricInChart4_etaExt4_refl (y : Vec4) (μ ν : Fin 4) :
       (fderiv ℝ (fun z : Vec4 => z) y) (basisVec4 σ) at hr
     rw [fderiv_fun_id] at hr
     exact hr
-  dsimp only [cMetricInChart4]
+  dsimp only [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
   rw [etaExt4_form_apply]
   change etaBilin4 (AtlasChart.field (OpenPartialHomeomorph.refl Vec4) (basisVec4 μ) y)
     (AtlasChart.field (OpenPartialHomeomorph.refl Vec4) (basisVec4 ν) y) = _
@@ -335,7 +339,7 @@ lemma hasWeakChartDerivativesInLpLoc4_etaExt4 (p : ℝ≥0∞) :
         have hr := AtlasChart.rate c hc (c.map_target hy) (@id Vec4) (basisVec4 σ)
         rw [mfderiv_id, c.right_inv hy] at hr
         exact hr
-      dsimp only [cMetricInChart4]
+      dsimp only [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
       rw [etaExt4_form_apply, hf μ, hf ν]
     refine ContDiffOn.congr ?_ hEq
     intro y hy
@@ -390,43 +394,10 @@ lemma spatialProjL4_apply (y : Vec4) : spatialProjL4 y = spatialProj4 y := by
   ext k
   fin_cases k <;> simp [spatialProjL4, spatialProj4, Fin.sum_univ_three]
 
-lemma open_frame4 (U : TopologicalSpace.Opens Vec4) {p x : U} (u : Vec4) :
-    AtlasChart.field (chartAt Vec4 p) u x = u := by
-  change (mfderiv I₄ I₄ (fun z : U => (z : Vec4)) x).inverse u = u
-  have id_map : mfderiv I₄ I₄ (fun z : U => (z : Vec4)) x = ContinuousLinearMap.id ℝ Vec4 :=
-    mfderiv_extChartAt_self (I := I₄) (x := x)
-  rw [id_map]
-  change (ContinuousLinearMap.id ℝ Vec4).inverse u = u
-  rw [ContinuousLinearMap.inverse_id]
-  rfl
-
-private lemma open_triv_inv4 (U : TopologicalSpace.Opens Vec4) (p x : U) :
-    (trivializationAt Vec4 (TangentSpace I₄) p).symmL ℝ x = (1 : Vec4 →L[ℝ] Vec4) := by
-  rw [TangentBundle.symmL_trivializationAt_eq_core
-    (show x ∈ (chartAt Vec4 p).source from mem_chart_source Vec4 x)]
-  apply ContinuousLinearMap.ext
-  intro v
-  have hach : achart Vec4 p = achart Vec4 x := Subtype.ext rfl
-  rw [hach]
-  exact (tangentBundleCore I₄ U).coordChange_self (achart Vec4 x) x (mem_chart_source Vec4 x) v
-
 /-- Induced smooth flat Minkowski metric on an open subset `U : TopologicalSpace.Opens Vec4`. -/
 def etaOpenMetric4 (U : TopologicalSpace.Opens Vec4) : LorentzianMetric I₄ U where
   form _ := etaBilin4
-  smooth_form := by
-    intro x
-    rw [contMDiffAt_section]
-    convert (contMDiffAt_const (c := etaBilin4)) using 1
-    funext y
-    apply ContinuousLinearMap.ext
-    intro u
-    apply ContinuousLinearMap.ext
-    intro v
-    simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply, open_triv_inv4,
-      Trivialization.linearMapAt_apply]
-    split_ifs with hc
-    · rfl
-    · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
+  smooth_form := OpenMetricRealization.open_contMDiff_bilinear U contMDiff_const
   symmetric _ := etaBilin4_symm
   nondegenerate _ := etaBilin4_injective
   index_one _ := ⟨basisVec4 0, by
@@ -464,7 +435,7 @@ def etaOpenTimeOrient4 (U : TopologicalSpace.Opens Vec4) :
   continuous := continuous_iff_continuousAt.mpr fun p => by
     have h := (AtlasChart.field_smooth (chartAt Vec4 p) (IsManifold.chart_mem_maximalAtlas p)
       (basisVec4 0) (mem_chart_source Vec4 p)).continuousAt
-    simpa only [open_frame4 U (p := p)] using h
+    simpa only [OpenMetricRealization.open_frame U (p := p)] using h
   timelike _ := by
     rw [etaOpenMetric4_form_apply, etaBilin4_basis]
     norm_num

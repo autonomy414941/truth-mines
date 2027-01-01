@@ -12,7 +12,7 @@ open scoped ENNReal ContDiff
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 

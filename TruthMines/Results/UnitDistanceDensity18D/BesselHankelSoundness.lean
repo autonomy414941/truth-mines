@@ -16,10 +16,10 @@ open TruthMines.UnitDistanceDensity10D
 open TruthMines.UnitDistanceDensity12D (omega12 sq_mul_omega12_eq_sub abs_omega12_le_div_pow_5)
 open TruthMines.UnitDistanceDensity14D (omega14 sq_mul_omega14_eq_sub abs_omega14_le_div_pow_6)
 open TruthMines.UnitDistanceDensity16D (omega16 sq_mul_omega16_eq_sub abs_omega16_le_div_pow_7)
-open TruthMines.Core.BesselIntervalSoundness (bilinear_err)
+open TruthMines.Core.Verification.BesselIntervalSoundness (bilinear_err)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -752,7 +752,6 @@ theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om6 (sNeg om4)) (24 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega8 y| ≤ 90 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -765,9 +764,6 @@ theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
   have hy2_sq_1024 : (1024 : ℝ) ≤ y ^ 2 * Real.sqrt y := by
     calc (1024 : ℝ) = 256 * 4 := by norm_num
       _ ≤ y ^ 2 * Real.sqrt y := mul_le_mul hy2 hsq4 (by norm_num) (sq_nonneg y)
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om6 (sNeg om4)) (24 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom6_decay : |omega6 y| ≤ 8 / 1024 :=
     (abs_omega6_le_8_div_sq_sqrt hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy2_sq_1024)
@@ -778,32 +774,11 @@ theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega6 y - omega4 y| ≤ 1 / 16 := by linarith [abs_sub (omega6 y) (omega4 y)]
     nlinarith
-  have hdiff_err : |(om6.toReal + -om4.toReal) - (B_EVAL : ℝ) * (omega6 y - omega4 y)| ≤ 905 := by
-    have h : (om6.toReal + -om4.toReal) - (B_EVAL : ℝ) * (omega6 y - omega4 y) =
-        (om6.toReal - (B_EVAL : ℝ) * omega6 y) - (om4.toReal - (B_EVAL : ℝ) * omega4 y) := by ring
-    rw [h]
-    linarith [abs_sub (om6.toReal - (B_EVAL : ℝ) * omega6 y) (om4.toReal - (B_EVAL : ℝ) * omega4 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom8_id : omega8 y = 24 * (omega6 y - omega4 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega8_eq_sub]
-  have hq :
-      |((om6.toReal + -om4.toReal) * (24 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega8 y| ≤ 88 := by
-    rw [hom8_id]
-    have hrew :
-        ((om6.toReal + -om4.toReal) * (24 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (24 * (omega6 y - omega4 y) / y ^ 2) =
-        24 * ((om6.toReal + -om4.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega6 y - omega4 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 24),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 24) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega8_eq_sub y)
+    hom6_err hom4_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y) (hsq4 : 4 ≤ Real.sqrt y)
@@ -814,7 +789,6 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om8 (sNeg om6)) (48 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega10 y| ≤ 66 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -827,9 +801,6 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
   have hy2_sq_1024 : (1024 : ℝ) ≤ y ^ 2 * Real.sqrt y := by
     calc (1024 : ℝ) = 256 * 4 := by norm_num
       _ ≤ y ^ 2 * Real.sqrt y := mul_le_mul hy2 hsq4 (by norm_num) (sq_nonneg y)
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om8 (sNeg om6)) (48 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom8_decay : |omega8 y| ≤ 24 / 4096 :=
     (abs_omega8_le_24_div_cube hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy3)
@@ -840,32 +811,11 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega8 y - omega6 y| ≤ 1 / 64 := by linarith [abs_sub (omega8 y) (omega6 y)]
     nlinarith
-  have hdiff_err : |(om8.toReal + -om6.toReal) - (B_EVAL : ℝ) * (omega8 y - omega6 y)| ≤ 330 := by
-    have h : (om8.toReal + -om6.toReal) - (B_EVAL : ℝ) * (omega8 y - omega6 y) =
-        (om8.toReal - (B_EVAL : ℝ) * omega8 y) - (om6.toReal - (B_EVAL : ℝ) * omega6 y) := by ring
-    rw [h]
-    linarith [abs_sub (om8.toReal - (B_EVAL : ℝ) * omega8 y) (om6.toReal - (B_EVAL : ℝ) * omega6 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom10_id : omega10 y = 48 * (omega8 y - omega6 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega10_eq_sub]
-  have hq :
-      |((om8.toReal + -om6.toReal) * (48 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega10 y| ≤ 65 := by
-    rw [hom10_id]
-    have hrew :
-        ((om8.toReal + -om6.toReal) * (48 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (48 * (omega8 y - omega6 y) / y ^ 2) =
-        48 * ((om8.toReal + -om6.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega8 y - omega6 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 48),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 48) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega10_eq_sub y)
+    hom8_err hom6_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 theorem hankelOut_om12_sound {om10 om8 : SInt} {invY2 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y)
@@ -876,7 +826,6 @@ theorem hankelOut_om12_sound {om10 om8 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om10 (sNeg om8)) (80 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega12 y| ≤ 54 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -886,9 +835,6 @@ theorem hankelOut_om12_sound {om10 om8 : SInt} {invY2 : Nat} {y : ℝ}
   have hy4 : (65536 : ℝ) ≤ y ^ 4 := by
     calc (65536 : ℝ) = 16 ^ 4 := by norm_num
       _ ≤ y ^ 4 := pow_le_pow_left₀ (by norm_num) hy16 4
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om10 (sNeg om8)) (80 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom10_decay : |omega10 y| ≤ 384 / 65536 :=
     (abs_omega10_le_div_pow_4 hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy4)
@@ -899,32 +845,11 @@ theorem hankelOut_om12_sound {om10 om8 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega10 y - omega8 y| ≤ 1 / 64 := by linarith [abs_sub (omega10 y) (omega8 y)]
     nlinarith
-  have hdiff_err : |(om10.toReal + -om8.toReal) - (B_EVAL : ℝ) * (omega10 y - omega8 y)| ≤ 156 := by
-    have h : (om10.toReal + -om8.toReal) - (B_EVAL : ℝ) * (omega10 y - omega8 y) =
-        (om10.toReal - (B_EVAL : ℝ) * omega10 y) - (om8.toReal - (B_EVAL : ℝ) * omega8 y) := by ring
-    rw [h]
-    linarith [abs_sub (om10.toReal - (B_EVAL : ℝ) * omega10 y) (om8.toReal - (B_EVAL : ℝ) * omega8 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom12_id : omega12 y = 80 * (omega10 y - omega8 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega12_eq_sub]
-  have hq :
-      |((om10.toReal + -om8.toReal) * (80 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega12 y| ≤ 52 := by
-    rw [hom12_id]
-    have hrew :
-        ((om10.toReal + -om8.toReal) * (80 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (80 * (omega10 y - omega8 y) / y ^ 2) =
-        80 * ((om10.toReal + -om8.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega10 y - omega8 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 80),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 80) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega12_eq_sub y)
+    hom10_err hom8_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y)
@@ -935,7 +860,6 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om12 (sNeg om10)) (120 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega14 y| ≤ 62 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -945,9 +869,6 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
   have hy5 : (1048576 : ℝ) ≤ y ^ 5 := by
     calc (1048576 : ℝ) = 16 ^ 5 := by norm_num
       _ ≤ y ^ 5 := pow_le_pow_left₀ (by norm_num) hy16 5
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om12 (sNeg om10)) (120 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom12_decay : |omega12 y| ≤ 3840 / 1048576 :=
     (abs_omega12_le_div_pow_5 hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy5)
@@ -958,32 +879,11 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega12 y - omega10 y| ≤ 1 / 100 := by linarith [abs_sub (omega12 y) (omega10 y)]
     nlinarith
-  have hdiff_err : |(om12.toReal + -om10.toReal) - (B_EVAL : ℝ) * (omega12 y - omega10 y)| ≤ 120 := by
-    have h : (om12.toReal + -om10.toReal) - (B_EVAL : ℝ) * (omega12 y - omega10 y) =
-        (om12.toReal - (B_EVAL : ℝ) * omega12 y) - (om10.toReal - (B_EVAL : ℝ) * omega10 y) := by ring
-    rw [h]
-    linarith [abs_sub (om12.toReal - (B_EVAL : ℝ) * omega12 y) (om10.toReal - (B_EVAL : ℝ) * omega10 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom14_id : omega14 y = 120 * (omega12 y - omega10 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega14_eq_sub]
-  have hq :
-      |((om12.toReal + -om10.toReal) * (120 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega14 y| ≤ 59 := by
-    rw [hom14_id]
-    have hrew :
-        ((om12.toReal + -om10.toReal) * (120 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (120 * (omega12 y - omega10 y) / y ^ 2) =
-        120 * ((om12.toReal + -om10.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega12 y - omega10 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 120),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 120) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega14_eq_sub y)
+    hom12_err hom10_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y)
@@ -994,7 +894,6 @@ theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om14 (sNeg om12)) (168 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega16 y| ≤ 82 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -1004,9 +903,6 @@ theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
   have hy6 : (16777216 : ℝ) ≤ y ^ 6 := by
     calc (16777216 : ℝ) = 16 ^ 6 := by norm_num
       _ ≤ y ^ 6 := pow_le_pow_left₀ (by norm_num) hy16 6
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om14 (sNeg om12)) (168 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom14_decay : |omega14 y| ≤ 46080 / 16777216 :=
     (abs_omega14_le_div_pow_6 hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy6)
@@ -1017,32 +913,11 @@ theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega14 y - omega12 y| ≤ 1 / 150 := by linarith [abs_sub (omega14 y) (omega12 y)]
     nlinarith
-  have hdiff_err : |(om14.toReal + -om12.toReal) - (B_EVAL : ℝ) * (omega14 y - omega12 y)| ≤ 116 := by
-    have h : (om14.toReal + -om12.toReal) - (B_EVAL : ℝ) * (omega14 y - omega12 y) =
-        (om14.toReal - (B_EVAL : ℝ) * omega14 y) - (om12.toReal - (B_EVAL : ℝ) * omega12 y) := by ring
-    rw [h]
-    linarith [abs_sub (om14.toReal - (B_EVAL : ℝ) * omega14 y) (om12.toReal - (B_EVAL : ℝ) * omega12 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom16_id : omega16 y = 168 * (omega14 y - omega12 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega16_eq_sub]
-  have hq :
-      |((om14.toReal + -om12.toReal) * (168 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega16 y| ≤ 79 := by
-    rw [hom16_id]
-    have hrew :
-        ((om14.toReal + -om12.toReal) * (168 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (168 * (omega14 y - omega12 y) / y ^ 2) =
-        168 * ((om14.toReal + -om12.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega14 y - omega12 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 168),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 168) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega16_eq_sub y)
+    hom14_err hom12_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y)
@@ -1053,7 +928,6 @@ theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_EVAL : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om16 (sNeg om14)) (224 * invY2)) B_EVAL).toReal -
       (B_EVAL : ℝ) * omega18 y| ≤ 132 := by
-  have hBLO_nat : 1 ≤ B_EVAL := by unfold B_EVAL; omega
   have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
   have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy16
   have hy4_le : 4 ≤ y := by linarith
@@ -1063,9 +937,6 @@ theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
   have hy7 : (268435456 : ℝ) ≤ y ^ 7 := by
     calc (268435456 : ℝ) = 16 ^ 7 := by norm_num
       _ ≤ y ^ 7 := pow_le_pow_left₀ (by norm_num) hy16 7
-  have ht := abs_sTdivNat_sub_div_le (sMulNat (sAdd om16 (sNeg om14)) (224 * invY2)) hBLO_nat
-  rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom16_decay : |omega16 y| ≤ 645120 / 268435456 :=
     (abs_omega16_le_div_pow_7 hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy7)
@@ -1076,32 +947,11 @@ theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega16 y - omega14 y| ≤ 1 / 150 := by linarith [abs_sub (omega16 y) (omega14 y)]
     nlinarith
-  have hdiff_err : |(om16.toReal + -om14.toReal) - (B_EVAL : ℝ) * (omega16 y - omega14 y)| ≤ 144 := by
-    have h : (om16.toReal + -om14.toReal) - (B_EVAL : ℝ) * (omega16 y - omega14 y) =
-        (om16.toReal - (B_EVAL : ℝ) * omega16 y) - (om14.toReal - (B_EVAL : ℝ) * omega14 y) := by ring
-    rw [h]
-    linarith [abs_sub (om16.toReal - (B_EVAL : ℝ) * omega16 y) (om14.toReal - (B_EVAL : ℝ) * omega14 y)]
-  have hiy2_err : |(invY2 : ℝ) - (B_EVAL : ℝ) / y ^ 2| ≤ 2 := by
-    rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hiy2_abs : |(invY2 : ℝ)| ≤ (B_EVAL : ℝ) / 256 := by
-    rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hiy2_256
-  have hbi := bilinear_err hdiff_err hiy2_err hiy2_abs hdiff_abs
-  have hom18_id : omega18 y = 224 * (omega16 y - omega14 y) / y ^ 2 := by
-    rw [eq_div_iff (sq_pos_of_pos hy_pos).ne', mul_comm, sq_mul_omega18_eq_sub]
-  have hq :
-      |((om16.toReal + -om14.toReal) * (224 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-        (B_EVAL : ℝ) * omega18 y| ≤ 129 := by
-    rw [hom18_id]
-    have hrew :
-        ((om16.toReal + -om14.toReal) * (224 * (invY2 : ℝ))) / (B_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (224 * (omega16 y - omega14 y) / y ^ 2) =
-        224 * ((om16.toReal + -om14.toReal) * (invY2 : ℝ) -
-          ((B_EVAL : ℝ) * (omega16 y - omega14 y)) * ((B_EVAL : ℝ) / y ^ 2)) / (B_EVAL : ℝ) := by
-      field_simp [hBLO_pos.ne', hy_pos.ne']
-    rw [hrew, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 224),
-        abs_of_pos hBLO_pos, div_le_iff₀ hBLO_pos]
-    linarith
-  exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
+  have hstep := TruthMines.Core.Verification.BesselIntervalSoundness.scaledRecurrenceStep_sound
+    (scale := B_EVAL) (coeff := 224) (yMinSq := 256) (by unfold B_EVAL; omega)
+    hy_pos (by simpa using sq_mul_omega18_eq_sub y)
+    hom16_err hom14_err hiy2_hi hiy2_lo hiy2_256 hdiff_abs
+  exact hstep.trans (by unfold B_EVAL; norm_num)
 
 end
 

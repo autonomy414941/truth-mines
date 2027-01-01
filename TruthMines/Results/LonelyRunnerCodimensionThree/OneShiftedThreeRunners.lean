@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.CodimensionThreeCollapse
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -36,7 +40,7 @@ codimension-`3` Lonely Runner spectra across all `n ≥ 4`:
 namespace TruthMines.LonelyRunnerCodimensionThree
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap Module
+open Module
 
 /-! ### Section 1: Exact Closed-Form Loneliness of `T_{(1, 2, 3, 4s)}` and `U_{a, b}` -/
 
@@ -76,17 +80,17 @@ lemma le_distInt_mul_fourRunner_threshold {s : ℤ} (hs : 1 ≤ s) :
   have hδ_ge_fifth : 1 / 5 ≤ δ := by
     dsimp [δ]; rw [div_le_div_iff₀ (by norm_num) hden]; linarith
   have hd1 : distInt δ = δ := by
-    unfold distInt
+    simp only [distInt_eq_fract]
     have hfr : Int.fract δ = δ :=
       Int.fract_eq_iff.mpr ⟨le_of_lt hδ_pos, by linarith, ⟨0, by push_cast; ring⟩⟩
     rw [hfr]; exact min_eq_left (by linarith)
   have hd2 : distInt (2 * δ) = 2 * δ := by
-    unfold distInt
+    simp only [distInt_eq_fract]
     have hfr : Int.fract (2 * δ) = 2 * δ :=
       Int.fract_eq_iff.mpr ⟨by linarith, by linarith, ⟨0, by push_cast; ring⟩⟩
     rw [hfr]; exact min_eq_left (by linarith)
   have hd3 : distInt (3 * δ) = 1 - 3 * δ := by
-    unfold distInt
+    simp only [distInt_eq_fract]
     have hfr : Int.fract (3 * δ) = 3 * δ :=
       Int.fract_eq_iff.mpr ⟨by linarith, by linarith, ⟨0, by push_cast; ring⟩⟩
     rw [hfr]; exact min_eq_right (by linarith)
@@ -637,7 +641,7 @@ lemma exists_int_add_mul_distInt_ge_quarter {α : ℝ} (hα : ∀ z : ℤ, α �
   by_cases hhalf : distInt α = 1 / 2
   · -- Then `Int.fract α = 1 / 2`, so `α = ⌊α⌋ + 1 / 2`:
     have hfr : Int.fract α = 1 / 2 := by
-      unfold distInt at hhalf
+      simp only [distInt_eq_fract] at hhalf
       have h1 : 1 / 2 ≤ Int.fract α :=
         hhalf ▸ min_le_left (Int.fract α) (1 - Int.fract α)
       have h2 : 1 / 2 ≤ 1 - Int.fract α :=
@@ -657,10 +661,10 @@ lemma exists_int_add_mul_distInt_ge_quarter {α : ℝ} (hα : ∀ z : ℤ, α �
     have hex_sign : ∃ (σ : ℤ) (z : ℤ), (σ = 1 ∨ σ = -1) ∧ (σ : ℝ) * α = (z : ℝ) + d := by
       by_cases hle : Int.fract α ≤ 1 - Int.fract α
       · refine ⟨1, ⌊α⌋, Or.inl rfl, ?_⟩
-        dsimp [d]; unfold distInt; rw [min_eq_left hle]
+        dsimp [d]; simp only [distInt_eq_fract]; rw [min_eq_left hle]
         push_cast; linarith [Int.floor_add_fract α]
       · refine ⟨-1, -(⌊α⌋ + 1), Or.inr rfl, ?_⟩
-        dsimp [d]; unfold distInt; rw [min_eq_right (le_of_not_ge hle)]
+        dsimp [d]; simp only [distInt_eq_fract]; rw [min_eq_right (le_of_not_ge hle)]
         push_cast; linarith [Int.floor_add_fract α]
     rcases hex_sign with ⟨σ, z₀, hσ, hσα⟩
     let ψ : ℝ := Int.fract θ
@@ -1526,9 +1530,9 @@ private lemma one_shifted_exc_hit_of_distInt_ge {m : ℤ} (hm : 1 ≤ m) {θ : �
   have h16m : (0 : ℝ) < 16 * (m : ℝ) := by linarith
   let f : ℝ := Int.fract (θ - 1 / 2)
   have hf_lo : 1 / (16 * (m : ℝ)) ≤ f := by
-    unfold distInt at hθ; exact le_trans hθ (min_le_left _ _)
+    simp only [distInt_eq_fract] at hθ; exact le_trans hθ (min_le_left _ _)
   have hf_hi : f ≤ 1 - 1 / (16 * (m : ℝ)) := by
-    unfold distInt at hθ
+    simp only [distInt_eq_fract] at hθ
     have := le_trans hθ (min_le_right _ _)
     linarith
   have hθ_decomp : θ = (f - 1 / 2) + ((⌊θ - 1 / 2⌋ : ℝ) + 1) := by
@@ -1927,9 +1931,9 @@ theorem not_exists_one_shifted_quarter_of_four_mul {m : ℤ} (hm : 1 ≤ m) {θ 
   let r : ℝ := Int.fract t
   let kt : ℤ := ⌊t⌋
   have hr_eq : t = r + (kt : ℝ) := by dsimp [r, kt]; linarith [Int.floor_add_fract t]
-  have hr_lo : 1 / 4 ≤ r := le_trans ht0 (min_le_left _ _)
+  have hr_lo : 1 / 4 ≤ r := (distInt_ge_iff t (1 / 4)).mp ht0 |>.1
   have hr_hi : r ≤ 3 / 4 := by
-    have h : 1 / 4 ≤ 1 - Int.fract t := le_trans ht0 (min_le_right _ _)
+    have h := (distInt_ge_iff t (1 / 4)).mp ht0 |>.2
     dsimp [r]; linarith
   let s : ℝ := Int.fract (θ - 1 / 2)
   have hs0 : 0 ≤ s := Int.fract_nonneg _
@@ -1939,12 +1943,15 @@ theorem not_exists_one_shifted_quarter_of_four_mul {m : ℤ} (hm : 1 ≤ m) {θ 
   have hδ_ex : ∃ (z : ℤ) (δ : ℝ), θ = 1 / 2 + δ + (z : ℝ) ∧ |δ| < 1 / (16 * (m : ℝ)) := by
     by_cases hslt : s < 1 / 2
     · refine ⟨⌊θ - 1 / 2⌋, s, by linarith, ?_⟩
-      have hd : distInt (θ - 1 / 2) = s := min_eq_left (by dsimp [s] at hslt ⊢; linarith)
+      have hd : distInt (θ - 1 / 2) = s := by
+        rw [distInt_eq_fract]
+        exact min_eq_left (by dsimp [s] at hslt ⊢; linarith)
       rw [abs_of_nonneg hs0, ← hd]
       exact hθ
     · refine ⟨⌊θ - 1 / 2⌋ + 1, s - 1, by push_cast; linarith, ?_⟩
-      have hd : distInt (θ - 1 / 2) = 1 - s :=
-        min_eq_right (by dsimp [s] at hslt ⊢; linarith)
+      have hd : distInt (θ - 1 / 2) = 1 - s := by
+        rw [distInt_eq_fract]
+        exact min_eq_right (by dsimp [s] at hslt ⊢; linarith)
       have habs : |s - 1| = 1 - s := by rw [abs_of_neg (by linarith)]; ring
       rw [habs, ← hd]
       exact hθ

@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerShiftedLacunary.Statement
 public import TruthMines.Results.LonelyRunnerShiftedLacunary.TwoStepPhaseSeparation
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -36,7 +40,7 @@ speed sequences and arbitrary real phase shifts `s_k ∈ ℝ`:
 namespace TruthMines.LonelyRunnerShiftedLacunary
 
 open scoped BigOperators
-open Set TruthMines.LonelyRunnerSpectralGap
+open Set
 
 /-! ### Shared base-interval helper -/
 
@@ -61,7 +65,7 @@ private lemma exists_base_validGoodInterval {v s : ℕ → ℝ} {δ α : ℝ}
       rw [le_div_iff₀ hv0] at h2
       push_cast
       linarith
-    exact distInt_ge_of_mem_Icc_int hlow hhigh
+    exact distInt_ge_of_Icc _ hlow hhigh
 
 /-! ### Headline Theorem 1: Shifted weakly-superincreasing loneliness `(2√3 - 3) / 10` -/
 

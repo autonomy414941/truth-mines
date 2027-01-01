@@ -27,7 +27,7 @@ abbrev Bit := Fin 2
 abbrev Bits (ι : Type*) := ι → Bit
 abbrev Block (ι : Type*) := Matrix (Bits ι) (Bits ι) ℂ
 
-def letter : Letter → Matrix Bit Bit ℂ := Core.pauliMatrix
+def letter : Letter → Matrix Bit Bit ℂ := Core.LinearAlgebra.pauliMatrix
 
 def pauli {ι : Type*} [Fintype ι] (P : Word ι) : Block ι :=
   Matrix.of fun i j => ∏ a, letter (P a) (i a) (j a)

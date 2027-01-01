@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Statement
+public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
+public import TruthMines.Core.Analysis.SubexponentialGrowth
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 set_option autoImplicit false
 
@@ -15,11 +17,14 @@ Public definitions and claim statements for `TruthMines.Results.SuperellipticAnd
 
 noncomputable section
 
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
+
 namespace TruthMines.SuperellipticAndMordellBounds
 
 open scoped Classical BigOperators Polynomial
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 
 /-- Finite places `v` of `K` where at least one coefficient of `f : K[X]` is not `v`-integral
 (`1 < v (f.coeff i)`). -/
@@ -59,7 +64,7 @@ namespace TruthMines.Results.SuperellipticAndMordellBounds.Claim
 open scoped Polynomial
 open NumberField
 open TruthMines.Core
-open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core.NumberTheory
 open TruthMines.SuperellipticAndMordellBounds
 
 /-- **Curve- and Field-Uniform Sub-Exponential Height Bound for General Hyperelliptic Equations**:

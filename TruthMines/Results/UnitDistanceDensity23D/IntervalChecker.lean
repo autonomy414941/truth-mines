@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 /-!
 # Pure-Kernel Fixed-Point Interval Checker for `ℝ²³`
 
-Zero-Mathlib Lean 4 verifier (using only `Nat`, `Bool`, `List`, and `TruthMines.KernelFixedPoint`)
+Zero-Mathlib Lean 4 verifier (using only `Nat`, `Bool`, `List`, and `TruthMines.Core.Verification.KernelFixedPoint`)
 for the 23D unit-distance-avoiding dual certificate:
 
 1. Collinear three-point hypermetric cuts `(0, i / coordDen, (i + j) / coordDen)` with integer
@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity23D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sNegNat sSigned sNeg sDiffNat sAdd sSub sMul sMulNat sTdivNat sEq sGeNat

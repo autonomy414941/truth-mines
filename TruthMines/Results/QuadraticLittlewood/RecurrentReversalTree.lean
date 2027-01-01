@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import TruthMines.Results.QuadraticLittlewood.Foundations
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Lagrange
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.Analysis.Real.Cardinality
 
@@ -40,7 +41,10 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Cardinal Filter Matrix TruthMines.LittlewoodConjecture TruthMines.ContinuedFractions
+open Cardinal Filter Matrix TruthMines.Core.NumberTheory.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
 
 /-! ## Section 1: Recurrent Continued-Fraction Sequences and Morse–Hedlund Prefix-Branching -/
 
@@ -408,8 +412,8 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
     (hd_rec : IsRecurrentSeq (gaussD (α - (⌊α⌋ : ℝ)))) :
     ∃ (hd_nper : ¬ UltimatelyPeriodic (gaussD (α - (⌊α⌋ : ℝ)))),
       ∀ ω : ℕ → Bool, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-        (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) *
-          nearestIntDist ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ 1 := by
+        (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) *
+          distInt ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ 1 := by
   set x₀ : ℝ := α - (⌊α⌋ : ℝ)
   set d : ℕ → ℤ := gaussD x₀
   rcases alphabet_gaussD_of_isBadlyApproximable hα with ⟨b, hdb, hx₀_val⟩
@@ -424,7 +428,7 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
     cantorD_alphabet hd_rec hd_nper hdb ω
   rcases hdω.exists_expansion with ⟨y, hy⟩
   have hy0_eq : y 0 = cantorVal hd_rec hd_nper ω := (hy.value_eq hdω).symm
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hd_rec hd_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hd_rec hd_nper ω K)
   set qz : ℤ := word d 0 L 0 0
@@ -433,9 +437,9 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
   have hq_cast_z : (q : ℤ) = qz := Int.toNat_of_nonneg (by omega)
   have hq_cast_r : (q : ℝ) = (qz : ℝ) := by exact_mod_cast hq_cast_z
   have hq_ge : max N 1 ≤ q := by
-    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (ContinuedFractions.q d 0 K : ℝ) := hK
-    have h2 : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-      simp [ContinuedFractions.q, product]
+    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) := hK
+    have h2 : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
     have h3 : word d 0 K 0 0 ≤ qz := hdb.mono 0 hKL
     have h4 : ((max N 1 : ℕ) : ℝ) ≤ (q : ℝ) := by
       rw [hq_cast_r]
@@ -447,34 +451,34 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
   have h00_ω : word (cantorD hd_rec hd_nper ω) 0 L 0 0 = qz := by
     have h := congrFun (congrFun htr 0) 0
     simpa [qz] using h
-  have hdist_α : nearestIntDist ((q : ℝ) * α) ≤ (qz : ℝ)⁻¹ := by
-    have hfl : nearestIntDist ((q : ℝ) * α) = nearestIntDist ((q : ℝ) * x₀) := by
+  have hdist_α : distInt ((q : ℝ) * α) ≤ (qz : ℝ)⁻¹ := by
+    have hfl : distInt ((q : ℝ) * α) = distInt ((q : ℝ) * x₀) := by
       have hα_eq : α = x₀ + (⌊α⌋ : ℝ) := (sub_add_cancel α (⌊α⌋ : ℝ)).symm
       rw [hα_eq, mul_add,
         show (q : ℝ) * (⌊α⌋ : ℝ) = (((q : ℤ) * ⌊α⌋ : ℤ) : ℝ) by push_cast; rfl,
-        nearestIntDist_add_int]
+        distInt_add_int]
     rw [hfl, hq_cast_r, mul_comm]
     have herr := (hx.errors hdb 0 L).1
-    have hqc : (ContinuedFractions.q d 0 L : ℝ) = (qz : ℝ) := by
-      simp [ContinuedFractions.q, product, qz]
+    have hqc : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 L : ℝ) = (qz : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, qz]
     rw [hx0_eq, hqc] at herr
-    exact (nearestIntDist_le_abs_sub_int _ (word d 0 L 1 0)).trans herr
-  have hdist_β : nearestIntDist ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ (qz : ℝ)⁻¹ := by
+    exact (distInt_le_abs_sub_int _ (word d 0 L 1 0)).trans herr
+  have hdist_β : distInt ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ (qz : ℝ)⁻¹ := by
     rw [hq_cast_r, ← hy0_eq, mul_comm]
     have herr := (hy.errors hdω 0 L).1
-    have hqc : (ContinuedFractions.q (cantorD hd_rec hd_nper ω) 0 L : ℝ) = (qz : ℝ) := by
-      simp [ContinuedFractions.q, product, h00_ω]
+    have hqc : (TruthMines.Core.NumberTheory.ContinuedFractions.q (cantorD hd_rec hd_nper ω) 0 L : ℝ) = (qz : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, h00_ω]
     rw [hqc, h00_ω] at herr
-    exact (nearestIntDist_le_abs_sub_int _ (word (cantorD hd_rec hd_nper ω) 0 L 1 0)).trans herr
+    exact (distInt_le_abs_sub_int _ (word (cantorD hd_rec hd_nper ω) 0 L 1 0)).trans herr
   have hqz_pos_r : (0 : ℝ) < (qz : ℝ) := by exact_mod_cast (by omega : 0 < qz)
   refine ⟨q, hq_ge, ?_⟩
   rw [hq_cast_r] at hdist_α hdist_β ⊢
   calc
-    (qz : ℝ) ^ 2 * nearestIntDist ((qz : ℝ) * α) *
-        nearestIntDist ((qz : ℝ) * cantorVal hd_rec hd_nper ω)
+    (qz : ℝ) ^ 2 * distInt ((qz : ℝ) * α) *
+        distInt ((qz : ℝ) * cantorVal hd_rec hd_nper ω)
         ≤ (qz : ℝ) ^ 2 * (qz : ℝ)⁻¹ * (qz : ℝ)⁻¹ := by
           have h1 := mul_le_mul_of_nonneg_left hdist_α (sq_nonneg (qz : ℝ))
-          exact mul_le_mul h1 hdist_β (nearestIntDist_nonneg _) (by positivity)
+          exact mul_le_mul h1 hdist_β (distInt_nonneg _) (by positivity)
     _ = 1 := by field_simp [hqz_pos_r.ne']
 
 /-- General eventually-recurrent bound (`c ≥ 0`): if the shifted tail `w n = d (c + n)` of
@@ -488,8 +492,8 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
     (hw_alph : Alphabet (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n)) M) :
     ∃ (hw_nper : ¬ UltimatelyPeriodic (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n))),
       ∀ ω : ℕ → Bool, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-        (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) *
-          nearestIntDist ((q : ℝ) * cantorVal hw_rec hw_nper ω) ≤
+        (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) *
+          distInt ((q : ℝ) * cantorVal hw_rec hw_nper ω) ≤
           8 * ((word (gaussD (α - (⌊α⌋ : ℝ))) 0 c 0 0 : ℝ) ^ 2) := by
   set x₀ : ℝ := α - (⌊α⌋ : ℝ)
   set d : ℕ → ℤ := gaussD x₀
@@ -507,7 +511,7 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hx0_eq : x 0 = x₀ := (hx.value_eq hdb).symm.trans hx₀_val.symm
   have hdω : Alphabet (cantorD hw_rec hw_nper ω) M :=
     cantorD_alphabet hw_rec hw_nper hw_alph ω
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hw_rec hw_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hw_rec hw_nper ω K)
   let m : ℕ := c + L
@@ -521,9 +525,9 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hq_cast_z : (q : ℤ) = qm := Int.toNat_of_nonneg (by omega)
   have hq_cast_r : (q : ℝ) = (qm : ℝ) := by exact_mod_cast hq_cast_z
   have hq_ge : max N 1 ≤ q := by
-    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (ContinuedFractions.q d 0 K : ℝ) := hK
-    have h2 : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-      simp [ContinuedFractions.q, product]
+    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) := hK
+    have h2 : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
     have h3 : word d 0 K 0 0 ≤ qm := hdb.mono 0 hKm
     have h4 : ((max N 1 : ℕ) : ℝ) ≤ (q : ℝ) := by
       rw [hq_cast_r]
@@ -567,12 +571,12 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hclose_β : |cantorVal hw_rec hw_nper ω - (qm1 : ℝ) / (qm : ℝ)| ≤ 2 / ((Q : ℝ) ^ 2) := by
     rw [← hcenter_rev]
     exact abs_value_sub_center_le_of_prefix_eq hdω hd_rev_alph (Nat.le_add_left L c) hprefix_eq
-  have hdist_β : nearestIntDist ((qm : ℝ) * cantorVal hw_rec hw_nper ω) ≤
+  have hdist_β : distInt ((qm : ℝ) * cantorVal hw_rec hw_nper ω) ≤
       2 * (qm : ℝ) / ((Q : ℝ) ^ 2) := by
     calc
-      nearestIntDist ((qm : ℝ) * cantorVal hw_rec hw_nper ω)
+      distInt ((qm : ℝ) * cantorVal hw_rec hw_nper ω)
           ≤ |(qm : ℝ) * cantorVal hw_rec hw_nper ω - (qm1 : ℝ)| :=
-            nearestIntDist_le_abs_sub_int _ qm1
+            distInt_le_abs_sub_int _ qm1
       _ = (qm : ℝ) * |cantorVal hw_rec hw_nper ω - (qm1 : ℝ) / (qm : ℝ)| := by
           have hid : (qm : ℝ) * cantorVal hw_rec hw_nper ω - (qm1 : ℝ) =
               (qm : ℝ) * (cantorVal hw_rec hw_nper ω - (qm1 : ℝ) / (qm : ℝ)) := by
@@ -581,19 +585,19 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
       _ ≤ (qm : ℝ) * (2 / ((Q : ℝ) ^ 2)) :=
           mul_le_mul_of_nonneg_left hclose_β hqm_pos_r.le
       _ = 2 * (qm : ℝ) / ((Q : ℝ) ^ 2) := by ring
-  have hdist_α : nearestIntDist ((qm : ℝ) * α) ≤ (qm : ℝ)⁻¹ := by
-    have hfl : nearestIntDist ((qm : ℝ) * α) = nearestIntDist ((qm : ℝ) * x₀) := by
+  have hdist_α : distInt ((qm : ℝ) * α) ≤ (qm : ℝ)⁻¹ := by
+    have hfl : distInt ((qm : ℝ) * α) = distInt ((qm : ℝ) * x₀) := by
       rw [← hq_cast_r]
       have hα_eq : α = x₀ + (⌊α⌋ : ℝ) := (sub_add_cancel α (⌊α⌋ : ℝ)).symm
       rw [hα_eq, mul_add,
         show (q : ℝ) * (⌊α⌋ : ℝ) = (((q : ℤ) * ⌊α⌋ : ℤ) : ℝ) by push_cast; rfl,
-        nearestIntDist_add_int]
+        distInt_add_int]
     rw [hfl, mul_comm]
     have herr := (hx.errors hdb 0 m).1
-    have hqc_m : (ContinuedFractions.q d 0 m : ℝ) = (qm : ℝ) := by
-      simp [ContinuedFractions.q, product, qm]
+    have hqc_m : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 m : ℝ) = (qm : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, qm]
     rw [hx0_eq, hqc_m] at herr
-    exact (nearestIntDist_le_abs_sub_int _ (word d 0 m 1 0)).trans herr
+    exact (distInt_le_abs_sub_int _ (word d 0 m 1 0)).trans herr
   refine ⟨q, hq_ge, ?_⟩
   rw [hq_cast_r]
   have hqm_sq_le : (qm : ℝ) ^ 2 ≤ 4 * ((qc : ℝ) ^ 2) * ((Q : ℝ) ^ 2) := by
@@ -606,11 +610,11 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
       _ ≤ (2 * (qc : ℝ) * (Q : ℝ)) * (2 * (qc : ℝ) * (Q : ℝ)) := h1
       _ = 4 * ((qc : ℝ) ^ 2) * ((Q : ℝ) ^ 2) := by ring
   calc
-    (qm : ℝ) ^ 2 * nearestIntDist ((qm : ℝ) * α) *
-        nearestIntDist ((qm : ℝ) * cantorVal hw_rec hw_nper ω)
+    (qm : ℝ) ^ 2 * distInt ((qm : ℝ) * α) *
+        distInt ((qm : ℝ) * cantorVal hw_rec hw_nper ω)
         ≤ (qm : ℝ) ^ 2 * (qm : ℝ)⁻¹ * (2 * (qm : ℝ) / ((Q : ℝ) ^ 2)) := by
           have h1 := mul_le_mul_of_nonneg_left hdist_α (sq_nonneg (qm : ℝ))
-          exact mul_le_mul h1 hdist_β (nearestIntDist_nonneg _) (by positivity)
+          exact mul_le_mul h1 hdist_β (distInt_nonneg _) (by positivity)
     _ = 2 * ((qm : ℝ) ^ 2) / ((Q : ℝ) ^ 2) := by
           field_simp [hqm_pos_r.ne', (sq_pos_of_pos hQ_pos_r).ne']
     _ ≤ 2 * (4 * ((qc : ℝ) ^ 2) * ((Q : ℝ) ^ 2)) / ((Q : ℝ) ^ 2) := by
@@ -690,7 +694,7 @@ theorem question2_eventuallyRecurrent_continuum {α : ℝ}
       ¬ IsRationalHomographyOf α β ∧
       QuadraticLittlewoodBounded α β ∧
       (∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-        (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤
+        (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) ≤
           8 * ((word (gaussD (α - (⌊α⌋ : ℝ))) 0 c 0 0 : ℝ) ^ 2))} = continuum := by
   rcases cantorVal_quadraticLittlewood_eventuallyRecurrent hα hnonquad c M hw_rec hw_alph
     with ⟨hw_nper, hbound⟩
@@ -705,7 +709,7 @@ theorem question2_eventuallyRecurrent_continuum {α : ℝ}
     ¬ IsRationalHomographyOf α β ∧
     QuadraticLittlewoodBounded α β ∧
     (∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-      (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤
+      (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) ≤
         8 * ((word (gaussD (α - (⌊α⌋ : ℝ))) 0 c 0 0 : ℝ) ^ 2))}
   have hsub : Set.range f \ E ⊆ W := by
     rintro β ⟨⟨ω, rfl⟩, hnotE⟩

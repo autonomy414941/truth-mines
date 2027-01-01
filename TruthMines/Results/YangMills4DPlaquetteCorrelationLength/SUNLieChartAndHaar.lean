@@ -40,7 +40,7 @@ open scoped BigOperators Matrix ENNReal
 /-! ## Section 1: Explicit `(N² - 1)`-Element Orthonormal `𝔰𝔲(N)` Basis and Coordinate Map -/
 
 /-- Index type for the `(N² - 1)`-element Hilbert–Schmidt orthonormal basis of traceless Hermitian
-`N × N` matrices: `N (N - 1)` off-diagonal elements of `TruthMines.Core.hermitianBasis N` together
+`N × N` matrices: `N (N - 1)` off-diagonal elements of `TruthMines.Core.LinearAlgebra.hermitianBasis N` together
 with `N - 1` generalized Gell-Mann Cartan diagonal matrices. -/
 abbrev SUBasisIdx (N : ℕ) :=
   {α : Fin N × Fin N // α.1 ≠ α.2} ⊕ Fin (N - 1)
@@ -132,10 +132,10 @@ private theorem suCartan_trace_eq_zero (N : ℕ) (k : Fin (N - 1)) :
   rw [Matrix.trace_diagonal, ← Complex.ofReal_sum, sum_suCartanDiag_eq_zero, Complex.ofReal_zero]
 
 private theorem hsInner_suCartan (N : ℕ) (k₁ k₂ : Fin (N - 1)) :
-    TruthMines.Core.hsInner (suCartan N k₁) (suCartan N k₂) = if k₁ = k₂ then 1 else 0 := by
-  have hdiag_inner : TruthMines.Core.hsInner (suCartan N k₁) (suCartan N k₂) =
+    TruthMines.Core.LinearAlgebra.hsInner (suCartan N k₁) (suCartan N k₂) = if k₁ = k₂ then 1 else 0 := by
+  have hdiag_inner : TruthMines.Core.LinearAlgebra.hsInner (suCartan N k₁) (suCartan N k₂) =
       ((∑ r : Fin N, suCartanDiag N k₁ r * suCartanDiag N k₂ r : ℝ) : ℂ) := by
-    rw [TruthMines.Core.hsInner_eq_sum]
+    rw [TruthMines.Core.LinearAlgebra.hsInner_eq_sum]
     push_cast
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [Finset.sum_eq_single r]
@@ -233,13 +233,13 @@ private theorem hsInner_suCartan (N : ℕ) (k₁ k₂ : Fin (N - 1)) :
 
 /-- Explicit orthonormal basis of `𝔰𝔲(N)` indexed by `SUBasisIdx N`. -/
 noncomputable def suBasis (N : ℕ) : SUBasisIdx N → Matrix (Fin N) (Fin N) ℂ
-  | Sum.inl α => TruthMines.Core.hermitianBasis N α.1
+  | Sum.inl α => TruthMines.Core.LinearAlgebra.hermitianBasis N α.1
   | Sum.inr k => suCartan N k
 
 private theorem suBasis_isHermitian (N : ℕ) (idx : SUBasisIdx N) :
     (suBasis N idx).IsHermitian := by
   cases idx with
-  | inl α => exact TruthMines.Core.hermitianBasis_isHermitian N α.1
+  | inl α => exact TruthMines.Core.LinearAlgebra.hermitianBasis_isHermitian N α.1
   | inr k => exact suCartan_isHermitian N k
 
 private theorem suBasis_trace_eq_zero (N : ℕ) (idx : SUBasisIdx N) :
@@ -251,13 +251,13 @@ private theorem suBasis_trace_eq_zero (N : ℕ) (idx : SUBasisIdx N) :
   | inr k => exact suCartan_trace_eq_zero N k
 
 private theorem hsInner_suBasis (N : ℕ) (i j : SUBasisIdx N) :
-    TruthMines.Core.hsInner (suBasis N i) (suBasis N j) = if i = j then 1 else 0 := by
+    TruthMines.Core.LinearAlgebra.hsInner (suBasis N i) (suBasis N j) = if i = j then 1 else 0 := by
   cases i with
   | inl α =>
       cases j with
       | inl β =>
           dsimp only [suBasis]
-          rw [TruthMines.Core.hsInner_hermitianBasis]
+          rw [TruthMines.Core.LinearAlgebra.hsInner_hermitianBasis]
           by_cases h : α.1 = β.1
           · have heq : (Sum.inl α : SUBasisIdx N) = Sum.inl β := congrArg Sum.inl (Subtype.ext h)
             simp [h, heq]
@@ -266,7 +266,7 @@ private theorem hsInner_suBasis (N : ℕ) (i j : SUBasisIdx N) :
             simp [h, hne]
       | inr k =>
           dsimp only [suBasis]
-          rw [TruthMines.Core.hsInner_hermitianBasis_eq]
+          rw [TruthMines.Core.LinearAlgebra.hsInner_hermitianBasis_eq]
           have hne : α.1.1 ≠ α.1.2 := α.2
           have hd1 : suCartan N k α.1.1 α.1.2 = 0 := Matrix.diagonal_apply_ne _ hne
           have hd2 : suCartan N k α.1.2 α.1.1 = 0 := Matrix.diagonal_apply_ne _ (Ne.symm hne)
@@ -274,14 +274,14 @@ private theorem hsInner_suBasis (N : ℕ) (i j : SUBasisIdx N) :
   | inr k₁ =>
       cases j with
       | inl β =>
-          have h0 : TruthMines.Core.hsInner (suBasis N (Sum.inl β)) (suBasis N (Sum.inr k₁)) = 0 := by
+          have h0 : TruthMines.Core.LinearAlgebra.hsInner (suBasis N (Sum.inl β)) (suBasis N (Sum.inr k₁)) = 0 := by
             dsimp only [suBasis]
-            rw [TruthMines.Core.hsInner_hermitianBasis_eq]
+            rw [TruthMines.Core.LinearAlgebra.hsInner_hermitianBasis_eq]
             have hne : β.1.1 ≠ β.1.2 := β.2
             have hd1 : suCartan N k₁ β.1.1 β.1.2 = 0 := Matrix.diagonal_apply_ne _ hne
             have hd2 : suCartan N k₁ β.1.2 β.1.1 = 0 := Matrix.diagonal_apply_ne _ (Ne.symm hne)
             simp [hne, hd1, hd2]
-          have hsym := (TruthMines.Core.hsInner_conj_symm (suBasis N (Sum.inl β))
+          have hsym := (TruthMines.Core.LinearAlgebra.hsInner_conj_symm (suBasis N (Sum.inl β))
             (suBasis N (Sum.inr k₁))).symm
           rw [h0, star_zero] at hsym
           simpa using hsym
@@ -313,7 +313,7 @@ theorem suFinBasis_trace_eq_zero (N : ℕ) (a : Fin (N ^ 2 - 1)) :
   · simp
 
 theorem hsInner_suFinBasis {N : ℕ} (hN : 1 ≤ N) (a b : Fin (N ^ 2 - 1)) :
-    TruthMines.Core.hsInner (suFinBasis N a) (suFinBasis N b) = if a = b then 1 else 0 := by
+    TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) (suFinBasis N b) = if a = b then 1 else 0 := by
   simp only [suFinBasis, hN, ↓reduceDIte, hsInner_suBasis, (suFinEquiv hN).injective.eq_iff]
 
 /-- **Orthonormal Completeness of `suFinBasis N` on Traceless Hermitian Matrices**:
@@ -322,7 +322,7 @@ Every Hermitian `M ∈ M_N(ℂ)` with `M.trace = 0` expands as
 theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ N)
     {M : Matrix (Fin N) (Fin N) ℂ} (hMH : M.IsHermitian) (hMtr : M.trace = 0) :
     M = ∑ a : Fin (N ^ 2 - 1),
-      ((TruthMines.Core.hsInner (suFinBasis N a) M).re : ℂ) • suFinBasis N a := by
+      ((TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M).re : ℂ) • suFinBasis N a := by
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
   let T_id : Matrix (Fin N) (Fin N) ℂ :=
     (((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹) • (1 : Matrix (Fin N) (Fin N) ℂ)
@@ -338,7 +338,7 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
     · exact suFinBasis_isHermitian N a
     · exact hTid_herm
   have hext_orth : ∀ u v : Fin (N ^ 2 - 1) ⊕ Unit,
-      (TruthMines.Core.hsInner (extB u) (extB v)).re = if u = v then 1 else 0 := by
+      (TruthMines.Core.LinearAlgebra.hsInner (extB u) (extB v)).re = if u = v then 1 else 0 := by
     intro u v
     cases u with
     | inl a =>
@@ -349,28 +349,28 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
             by_cases hab : a = b <;> simp [hab]
         | inr _ =>
             dsimp only [extB, T_id]
-            rw [TruthMines.Core.hsInner_smul_right]
-            have htr : TruthMines.Core.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
-              unfold TruthMines.Core.hsInner
+            rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right]
+            have htr : TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
+              unfold TruthMines.Core.LinearAlgebra.hsInner
               rw [(suFinBasis_isHermitian N a).eq, Matrix.mul_one]
             rw [htr, suFinBasis_trace_eq_zero, mul_zero]; simp
     | inr _ =>
         cases v with
         | inl b =>
             dsimp only [extB, T_id]
-            rw [TruthMines.Core.hsInner_smul_left]
-            have htr : TruthMines.Core.hsInner 1 (suFinBasis N b) = (suFinBasis N b).trace := by
-              unfold TruthMines.Core.hsInner
+            rw [TruthMines.Core.LinearAlgebra.hsInner_smul_left]
+            have htr : TruthMines.Core.LinearAlgebra.hsInner 1 (suFinBasis N b) = (suFinBasis N b).trace := by
+              unfold TruthMines.Core.LinearAlgebra.hsInner
               rw [Matrix.conjTranspose_one, Matrix.one_mul]
             rw [htr, suFinBasis_trace_eq_zero, mul_zero]; simp
         | inr _ =>
             dsimp only [extB, T_id]
-            have h1 := congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq T_id)
+            have h1 := congrArg Complex.re (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq T_id)
             rw [Complex.ofReal_re] at h1
             rw [h1]
             dsimp only [T_id]
-            rw [TruthMines.Core.hsNormSq_smul,
-              TruthMines.Core.hsNormSq_unitary (Submonoid.one_mem _), Fintype.card_fin,
+            rw [TruthMines.Core.LinearAlgebra.hsNormSq_smul,
+              TruthMines.Core.LinearAlgebra.hsNormSq_unitary (Submonoid.one_mem _), Fintype.card_fin,
               ← Complex.ofReal_inv, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow,
               Real.sq_sqrt (le_of_lt hNr_pos), inv_mul_cancel₀ (ne_of_gt hNr_pos)]
             simp
@@ -382,7 +382,7 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
   let e : (Fin N × Fin N) ≃ (Fin (N ^ 2 - 1) ⊕ Unit) := Fintype.equivOfCardEq hcard_eq
   -- Transition matrix Q_{α, β} = Re ⟨E_β, extB(e α)⟩ satisfies Q * Qᵀ = 1, hence Qᵀ * Q = 1!
   let Q : Matrix (Fin N × Fin N) (Fin N × Fin N) ℝ :=
-    fun α β => (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α))).re
+    fun α β => (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α))).re
   have hQQT : Q * Qᵀ = 1 := by
     ext α₁ α₂
     have hmul : (Q * Qᵀ) α₁ α₂ = ∑ β : Fin N × Fin N, Q α₁ β * Q α₂ β := by
@@ -390,24 +390,24 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
     rw [hmul, Matrix.one_apply]
     dsimp only [Q]
     -- Parseval in hermitianBasis: Re ⟨extB(e α₁), extB(e α₂)⟩ = ∑ β, Q α₁ β * Q α₂ β
-    have hexp1 := TruthMines.Core.hermitianBasis_expand_real (hext_herm (e α₁))
-    have hinner : TruthMines.Core.hsInner (extB (e α₁)) (extB (e α₂)) =
+    have hexp1 := TruthMines.Core.LinearAlgebra.hermitianBasis_expand_real (hext_herm (e α₁))
+    have hinner : TruthMines.Core.LinearAlgebra.hsInner (extB (e α₁)) (extB (e α₂)) =
         ∑ β : Fin N × Fin N,
-          (((TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β)
+          (((TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β)
               (extB (e α₁))).re : ℂ) *
-            TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α₂))) := by
+            TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α₂))) := by
       conv_lhs => rw [hexp1]
-      rw [TruthMines.Core.hsInner_sum_left]
+      rw [TruthMines.Core.LinearAlgebra.hsInner_sum_left]
       refine Finset.sum_congr rfl fun β _ => ?_
-      rw [TruthMines.Core.hsInner_smul_left, Complex.star_def, Complex.conj_ofReal]
+      rw [TruthMines.Core.LinearAlgebra.hsInner_smul_left, Complex.star_def, Complex.conj_ofReal]
     have hre := congrArg Complex.re hinner
     rw [hext_orth (e α₁) (e α₂), Complex.re_sum] at hre
     have hcongr : (∑ β : Fin N × Fin N,
-        (((TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α₁))).re : ℂ) *
-          TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α₂))).re) =
+        (((TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α₁))).re : ℂ) *
+          TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α₂))).re) =
         ∑ β : Fin N × Fin N,
-          (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α₁))).re *
-            (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) (extB (e α₂))).re :=
+          (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α₁))).re *
+            (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) (extB (e α₂))).re :=
       Finset.sum_congr rfl fun β _ => Complex.re_ofReal_mul _ _
     rw [hcongr] at hre
     rw [← hre]
@@ -416,54 +416,54 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
     · simp [hα, e.injective.ne hα]
   have hQTQ : Qᵀ * Q = 1 := mul_eq_one_comm.mp hQQT
   -- Expand M in hermitianBasis and insert Qᵀ * Q = 1
-  have hM_exp := TruthMines.Core.hermitianBasis_expand_real hMH
+  have hM_exp := TruthMines.Core.LinearAlgebra.hermitianBasis_expand_real hMH
   have hcoeff_u : ∀ u : Fin (N ^ 2 - 1) ⊕ Unit,
-      (TruthMines.Core.hsInner (extB u) M).re =
+      (TruthMines.Core.LinearAlgebra.hsInner (extB u) M).re =
         ∑ γ : Fin N × Fin N,
-          (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) (extB u)).re *
-            (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) M).re := by
+          (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) (extB u)).re *
+            (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) M).re := by
     intro u
-    have hu_exp := TruthMines.Core.hermitianBasis_expand_real (hext_herm u)
-    have h1 : TruthMines.Core.hsInner (extB u) M =
+    have hu_exp := TruthMines.Core.LinearAlgebra.hermitianBasis_expand_real (hext_herm u)
+    have h1 : TruthMines.Core.LinearAlgebra.hsInner (extB u) M =
         ∑ γ : Fin N × Fin N,
-          (((TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) (extB u)).re : ℂ) *
-            TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) M) := by
+          (((TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) (extB u)).re : ℂ) *
+            TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) M) := by
       conv_lhs => rw [hu_exp]
-      rw [TruthMines.Core.hsInner_sum_left]
+      rw [TruthMines.Core.LinearAlgebra.hsInner_sum_left]
       refine Finset.sum_congr rfl fun γ _ => ?_
-      rw [TruthMines.Core.hsInner_smul_left, Complex.star_def, Complex.conj_ofReal]
+      rw [TruthMines.Core.LinearAlgebra.hsInner_smul_left, Complex.star_def, Complex.conj_ofReal]
     have hre := congrArg Complex.re h1
     rw [Complex.re_sum] at hre
     rw [hre]
     exact Finset.sum_congr rfl fun γ _ => Complex.re_ofReal_mul _ _
-  have hTid_M : (TruthMines.Core.hsInner (extB (Sum.inr ())) M).re = 0 := by
+  have hTid_M : (TruthMines.Core.LinearAlgebra.hsInner (extB (Sum.inr ())) M).re = 0 := by
     dsimp only [extB, T_id]
-    rw [TruthMines.Core.hsInner_smul_left]
-    have htr : TruthMines.Core.hsInner 1 M = M.trace := by
-      unfold TruthMines.Core.hsInner; rw [Matrix.conjTranspose_one, Matrix.one_mul]
+    rw [TruthMines.Core.LinearAlgebra.hsInner_smul_left]
+    have htr : TruthMines.Core.LinearAlgebra.hsInner 1 M = M.trace := by
+      unfold TruthMines.Core.LinearAlgebra.hsInner; rw [Matrix.conjTranspose_one, Matrix.one_mul]
     rw [htr, hMtr, mul_zero, Complex.zero_re]
   -- Sum over u : Fin (N^2 - 1) ⊕ Unit equals ∑ a, ... • suFinBasis N a
   have hsum_ext : (∑ a : Fin (N ^ 2 - 1),
-      ((TruthMines.Core.hsInner (suFinBasis N a) M).re : ℂ) • suFinBasis N a) =
+      ((TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M).re : ℂ) • suFinBasis N a) =
       ∑ u : Fin (N ^ 2 - 1) ⊕ Unit,
-        ((TruthMines.Core.hsInner (extB u) M).re : ℂ) • extB u := by
+        ((TruthMines.Core.LinearAlgebra.hsInner (extB u) M).re : ℂ) • extB u := by
     rw [Fintype.sum_sum_type, Fintype.univ_punit, Finset.sum_singleton]
-    change _ = _ + ((TruthMines.Core.hsInner (extB (Sum.inr ())) M).re : ℂ) • extB (Sum.inr ())
+    change _ = _ + ((TruthMines.Core.LinearAlgebra.hsInner (extB (Sum.inr ())) M).re : ℂ) • extB (Sum.inr ())
     rw [hTid_M, Complex.ofReal_zero, zero_smul, add_zero]
   rw [hsum_ext, ← Equiv.sum_comp e]
   -- Expand each extB (e α) in hermitianBasis N β and exchange sums
   have hswap : (∑ α : Fin N × Fin N,
-      ((TruthMines.Core.hsInner (extB (e α)) M).re : ℂ) • extB (e α)) =
+      ((TruthMines.Core.LinearAlgebra.hsInner (extB (e α)) M).re : ℂ) • extB (e α)) =
       ∑ β : Fin N × Fin N,
-        ((∑ α : Fin N × Fin N, Q α β * (TruthMines.Core.hsInner (extB (e α)) M).re : ℝ) : ℂ) •
-          TruthMines.Core.hermitianBasis N β := by
+        ((∑ α : Fin N × Fin N, Q α β * (TruthMines.Core.LinearAlgebra.hsInner (extB (e α)) M).re : ℝ) : ℂ) •
+          TruthMines.Core.LinearAlgebra.hermitianBasis N β := by
     have hterm : ∀ α : Fin N × Fin N,
-        ((TruthMines.Core.hsInner (extB (e α)) M).re : ℂ) • extB (e α) =
+        ((TruthMines.Core.LinearAlgebra.hsInner (extB (e α)) M).re : ℂ) • extB (e α) =
           ∑ β : Fin N × Fin N,
-            (((TruthMines.Core.hsInner (extB (e α)) M).re * Q α β : ℝ) : ℂ) •
-              TruthMines.Core.hermitianBasis N β := by
+            (((TruthMines.Core.LinearAlgebra.hsInner (extB (e α)) M).re * Q α β : ℝ) : ℂ) •
+              TruthMines.Core.LinearAlgebra.hermitianBasis N β := by
       intro α
-      have hexp_α := TruthMines.Core.hermitianBasis_expand_real (hext_herm (e α))
+      have hexp_α := TruthMines.Core.LinearAlgebra.hermitianBasis_expand_real (hext_herm (e α))
       conv_lhs => rhs; rw [hexp_α]
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl fun β _ => ?_
@@ -489,16 +489,16 @@ theorem suFinBasis_expand_of_isHermitian_of_trace_eq_zero {N : ℕ} (hN : 1 ≤ 
     simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using h
   have hsum_γ : (∑ γ : Fin N × Fin N,
       ∑ α : Fin N × Fin N, Q α β * (Q α γ *
-        (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) M).re)) =
+        (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) M).re)) =
       ∑ γ : Fin N × Fin N, (if β = γ then (1 : ℝ) else 0) *
-        (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) M).re := by
+        (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) M).re := by
     refine Finset.sum_congr rfl fun γ _ => ?_
     rw [← hid_entry γ, Finset.sum_mul]
     exact Finset.sum_congr rfl fun α _ => by ring
-  change (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N β) M).re =
+  change (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N β) M).re =
     ∑ γ : Fin N × Fin N,
       ∑ α : Fin N × Fin N, Q α β * (Q α γ *
-        (TruthMines.Core.hsInner (TruthMines.Core.hermitianBasis N γ) M).re)
+        (TruthMines.Core.LinearAlgebra.hsInner (TruthMines.Core.LinearAlgebra.hermitianBasis N γ) M).re)
   rw [hsum_γ]
   simp
 
@@ -553,20 +553,20 @@ theorem suAlgOfCoord_trace_eq_zero (N : ℕ) (x : Fin (N ^ 2 - 1) → ℝ) :
   rw [Matrix.trace_smul, suFinBasis_trace_eq_zero, smul_zero]
 
 theorem hsNormSq_suAlgOfCoord {N : ℕ} (hN : 1 ≤ N) (x : Fin (N ^ 2 - 1) → ℝ) :
-    TruthMines.Core.hsNormSq (suAlgOfCoord N x) = ∑ a : Fin (N ^ 2 - 1), (x a) ^ 2 := by
-  have h1 := (TruthMines.Core.hsInner_self_eq_hsNormSq (suAlgOfCoord N x)).symm
-  have h2 : TruthMines.Core.hsInner (suAlgOfCoord N x) (suAlgOfCoord N x) =
+    TruthMines.Core.LinearAlgebra.hsNormSq (suAlgOfCoord N x) = ∑ a : Fin (N ^ 2 - 1), (x a) ^ 2 := by
+  have h1 := (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq (suAlgOfCoord N x)).symm
+  have h2 : TruthMines.Core.LinearAlgebra.hsInner (suAlgOfCoord N x) (suAlgOfCoord N x) =
       ((∑ a : Fin (N ^ 2 - 1), (x a) ^ 2 : ℝ) : ℂ) := by
     unfold suAlgOfCoord
-    rw [TruthMines.Core.hsInner_sum_left]
+    rw [TruthMines.Core.LinearAlgebra.hsInner_sum_left]
     push_cast
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [TruthMines.Core.hsInner_smul_left, TruthMines.Core.hsInner_sum_right,
+    rw [TruthMines.Core.LinearAlgebra.hsInner_smul_left, TruthMines.Core.LinearAlgebra.hsInner_sum_right,
       Complex.star_def, Complex.conj_ofReal, Finset.sum_eq_single a]
-    · rw [TruthMines.Core.hsInner_smul_right, hsInner_suFinBasis hN a a]
+    · rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, hsInner_suFinBasis hN a a]
       simp; ring
     · intro b _ hba
-      rw [TruthMines.Core.hsInner_smul_right, hsInner_suFinBasis hN a b]
+      rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, hsInner_suFinBasis hN a b]
       simp [Ne.symm hba]
     · intro h; exact (h (Finset.mem_univ a)).elim
   rw [h2] at h1
@@ -588,24 +588,24 @@ theorem continuous_suLinearPlaquetteMap (N : ℕ) :
   exact hsum.const_smul (((Real.sqrt (N : ℝ) : ℝ) : ℂ)) |>.const_smul Complex.I
 
 theorem hsNormSq_suLinearPlaquetteMap {N : ℕ} (hN : 1 ≤ N) (g : Fin (N ^ 2 - 1) → ℝ) :
-    TruthMines.Core.hsNormSq (suLinearPlaquetteMap N g) =
+    TruthMines.Core.LinearAlgebra.hsNormSq (suLinearPlaquetteMap N g) =
       (N : ℝ) * ∑ a : Fin (N ^ 2 - 1), (g a) ^ 2 := by
   have hNr_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
   unfold suLinearPlaquetteMap
-  rw [TruthMines.Core.hsNormSq_smul, TruthMines.Core.hsNormSq_smul,
+  rw [TruthMines.Core.LinearAlgebra.hsNormSq_smul, TruthMines.Core.LinearAlgebra.hsNormSq_smul,
     Complex.norm_I, one_pow, one_mul, Complex.norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hNr_nn, hsNormSq_suAlgOfCoord hN]
 
 /-- Real-linear orthogonal projection `Π_N : M_N(ℂ) → ℝ^{N² - 1}`,
 `Π_N(M)_a = Im ⟨suFinBasis N a, M⟩_HS`. -/
 noncomputable def suProj (N : ℕ) (M : Matrix (Fin N) (Fin N) ℂ) : Fin (N ^ 2 - 1) → ℝ :=
-  fun a => (TruthMines.Core.hsInner (suFinBasis N a) M).im
+  fun a => (TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M).im
 
 theorem suProj_one (N : ℕ) : suProj N (1 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
   funext a
   unfold suProj
-  have htr : TruthMines.Core.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
-    unfold TruthMines.Core.hsInner
+  have htr : TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
+    unfold TruthMines.Core.LinearAlgebra.hsInner
     rw [(suFinBasis_isHermitian N a).eq, Matrix.mul_one]
   rw [htr, suFinBasis_trace_eq_zero, Complex.zero_im, Pi.zero_apply]
 
@@ -614,19 +614,19 @@ theorem suProj_sub (N : ℕ) (A B : Matrix (Fin N) (Fin N) ℂ) :
   funext a
   unfold suProj
   have h : A - B = A + (-1 : ℂ) • B := by simp [sub_eq_add_neg]
-  rw [h, TruthMines.Core.hsInner_add_right, TruthMines.Core.hsInner_smul_right]
+  rw [h, TruthMines.Core.LinearAlgebra.hsInner_add_right, TruthMines.Core.LinearAlgebra.hsInner_smul_right]
   simp [Pi.sub_apply, sub_eq_add_neg]
 
 theorem suProj_I_smul_suAlgOfCoord {N : ℕ} (hN : 1 ≤ N) (x : Fin (N ^ 2 - 1) → ℝ) :
     suProj N (Complex.I • suAlgOfCoord N x) = x := by
   funext a
   unfold suProj suAlgOfCoord
-  rw [TruthMines.Core.hsInner_smul_right, TruthMines.Core.hsInner_sum_right,
+  rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, TruthMines.Core.LinearAlgebra.hsInner_sum_right,
     Finset.sum_eq_single a]
-  · rw [TruthMines.Core.hsInner_smul_right, hsInner_suFinBasis hN a a]
+  · rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, hsInner_suFinBasis hN a a]
     simp
   · intro b _ hba
-    rw [TruthMines.Core.hsInner_smul_right, hsInner_suFinBasis hN a b]
+    rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, hsInner_suFinBasis hN a b]
     simp [Ne.symm hba]
   · intro h; exact (h (Finset.mem_univ a)).elim
 
@@ -636,24 +636,24 @@ noncomputable def sunExpCoord {N : ℕ} (_hN : 1 ≤ N) (x : Fin (N ^ 2 - 1) →
 
 theorem sunExpCoord_zero {N : ℕ} (hN : 1 ≤ N) : sunExpCoord hN 0 = 1 := by
   apply Subtype.ext
-  change TruthMines.Core.unitaryExp (suAlgOfCoord N 0) 1 = 1
+  change TruthMines.Core.LinearAlgebra.unitaryExp (suAlgOfCoord N 0) 1 = 1
   rw [suAlgOfCoord_zero]
-  simp [TruthMines.Core.unitaryExp, NormedSpace.exp_zero]
+  simp [TruthMines.Core.LinearAlgebra.unitaryExp, NormedSpace.exp_zero]
 
 theorem sunExpCoord_neg {N : ℕ} (hN : 1 ≤ N) (x : Fin (N ^ 2 - 1) → ℝ) :
     sunExpCoord hN (-x) = (sunExpCoord hN x)⁻¹ := by
   apply Subtype.ext
-  change TruthMines.Core.unitaryExp (suAlgOfCoord N (-x)) 1 =
-    star (TruthMines.Core.unitaryExp (suAlgOfCoord N x) 1)
+  change TruthMines.Core.LinearAlgebra.unitaryExp (suAlgOfCoord N (-x)) 1 =
+    star (TruthMines.Core.LinearAlgebra.unitaryExp (suAlgOfCoord N x) 1)
   rw [Matrix.star_eq_conjTranspose,
-    TruthMines.Core.unitaryExp_conjTranspose (suAlgOfCoord_isHermitian N x) 1,
+    TruthMines.Core.LinearAlgebra.unitaryExp_conjTranspose (suAlgOfCoord_isHermitian N x) 1,
     suAlgOfCoord_neg]
-  unfold TruthMines.Core.unitaryExp
+  unfold TruthMines.Core.LinearAlgebra.unitaryExp
   congr 1
   simp [smul_neg]
 
 theorem hsNormSq_sunExpCoord_sub_one_le {N : ℕ} (hN : 1 ≤ N) (x : Fin (N ^ 2 - 1) → ℝ) :
-    TruthMines.Core.hsNormSq (((sunExpCoord hN x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+    TruthMines.Core.LinearAlgebra.hsNormSq (((sunExpCoord hN x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
       ∑ a : Fin (N ^ 2 - 1), (x a) ^ 2 := by
   have h := hsNormSq_unitaryExp_sub_one_le (suAlgOfCoord_isHermitian N x) 1
   rw [one_pow, one_mul, hsNormSq_suAlgOfCoord hN] at h
@@ -667,11 +667,11 @@ noncomputable def sunExpScaled {N : ℕ} (hN : 1 ≤ N) (β : ℝ) (ξ : Fin (N 
 theorem sunExpScaled_val_eq_unitaryExp {N : ℕ} (hN : 1 ≤ N) {β : ℝ} (_hβ : 0 < β)
     (ξ : Fin (N ^ 2 - 1) → ℝ) :
     ((sunExpScaled hN β ξ : SUN N) : Matrix (Fin N) (Fin N) ℂ) =
-      TruthMines.Core.unitaryExp
+      TruthMines.Core.LinearAlgebra.unitaryExp
         (((Real.sqrt (N : ℝ) : ℝ) : ℂ) • suAlgOfCoord N ξ) (1 / Real.sqrt β) := by
-  change TruthMines.Core.unitaryExp (suAlgOfCoord N (Real.sqrt ((N : ℝ) / β) • ξ)) 1 = _
+  change TruthMines.Core.LinearAlgebra.unitaryExp (suAlgOfCoord N (Real.sqrt ((N : ℝ) / β) • ξ)) 1 = _
   rw [suAlgOfCoord_smul]
-  unfold TruthMines.Core.unitaryExp
+  unfold TruthMines.Core.LinearAlgebra.unitaryExp
   congr 1
   have hNr_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
   rw [Real.sqrt_div hNr_nn, one_smul]
@@ -683,8 +683,8 @@ theorem sunExpScaled_val_eq_unitaryExp {N : ℕ} (hN : 1 ≤ N) {β : ℝ} (_hβ
 /-! ## Section 2: Strict Derivative of `Matrix.det` at `1` and Local Injectivity of `suProj` -/
 
 private theorem entry_norm_sq_le_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
-    ‖A i j‖ ^ 2 ≤ TruthMines.Core.hsNormSq A := by
-  unfold TruthMines.Core.hsNormSq
+    ‖A i j‖ ^ 2 ≤ TruthMines.Core.LinearAlgebra.hsNormSq A := by
+  unfold TruthMines.Core.LinearAlgebra.hsNormSq
   have h1 : ‖A i j‖ ^ 2 ≤ ∑ c : Fin N, ‖A i c‖ ^ 2 :=
     Finset.single_le_sum (f := fun c : Fin N => ‖A i c‖ ^ 2)
       (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
@@ -694,7 +694,7 @@ private theorem entry_norm_sq_le_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) 
   exact le_trans h1 h2
 
 private theorem entry_norm_le_sqrt_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
-    ‖A i j‖ ≤ Real.sqrt (TruthMines.Core.hsNormSq A) := by
+    ‖A i j‖ ≤ Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq A) := by
   rw [← Real.sqrt_sq (norm_nonneg (A i j))]
   exact Real.sqrt_le_sqrt (entry_norm_sq_le_hsNormSq A i j)
 
@@ -707,25 +707,25 @@ private def toMFlat {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : MFlat N :=
 
 private theorem mflat_norm_le_sqrt_card_mul_hsNormSq {N : ℕ} (hN : 1 ≤ N)
     (A : Matrix (Fin N) (Fin N) ℂ) :
-    ‖toMFlat A‖ ≤ Real.sqrt ((N : ℝ) * TruthMines.Core.hsNormSq A) := by
+    ‖toMFlat A‖ ≤ Real.sqrt ((N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq A) := by
   have h1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have hmax : ‖toMFlat A‖ ≤ Real.sqrt (TruthMines.Core.hsNormSq A) := by
+  have hmax : ‖toMFlat A‖ ≤ Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq A) := by
     rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
     intro i
     rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
     intro j
     exact entry_norm_le_sqrt_hsNormSq A i j
   refine le_trans hmax (Real.sqrt_le_sqrt ?_)
-  nlinarith [TruthMines.Core.hsNormSq_nonneg A]
+  nlinarith [TruthMines.Core.LinearAlgebra.hsNormSq_nonneg A]
 
 private theorem mflat_norm_sq_le_card_mul_hsNormSq {N : ℕ} (hN : 1 ≤ N)
     (A : Matrix (Fin N) (Fin N) ℂ) :
-    ‖toMFlat A‖ ^ 2 ≤ (N : ℝ) * TruthMines.Core.hsNormSq A := by
+    ‖toMFlat A‖ ^ 2 ≤ (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq A := by
   calc
-    ‖toMFlat A‖ ^ 2 ≤ (Real.sqrt ((N : ℝ) * TruthMines.Core.hsNormSq A)) ^ 2 :=
+    ‖toMFlat A‖ ^ 2 ≤ (Real.sqrt ((N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq A)) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) (mflat_norm_le_sqrt_card_mul_hsNormSq hN A) 2
-    _ = (N : ℝ) * TruthMines.Core.hsNormSq A :=
-      Real.sq_sqrt (mul_nonneg (Nat.cast_nonneg N) (TruthMines.Core.hsNormSq_nonneg A))
+    _ = (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq A :=
+      Real.sq_sqrt (mul_nonneg (Nat.cast_nonneg N) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg A))
 
 private noncomputable def flatEntryCLM (N : ℕ) (i j : Fin N) : MFlat N →L[ℝ] ℂ :=
   LinearMap.toContinuousLinearMap
@@ -845,8 +845,8 @@ For every `N ≥ 1`, there exists `δ_inj > 0` such that `suProj N` is injective
 theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     ∃ δ_inj : ℝ, 0 < δ_inj ∧
       ∀ {U V : SUN N},
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_inj ^ 2 →
-        TruthMines.Core.hsNormSq (((V : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_inj ^ 2 →
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_inj ^ 2 →
+        TruthMines.Core.LinearAlgebra.hsNormSq (((V : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_inj ^ 2 →
         suProj N (U : Matrix (Fin N) (Fin N) ℂ) = suProj N (V : Matrix (Fin N) (Fin N) ℂ) →
         U = V := by
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
@@ -863,35 +863,35 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     fun _ _ => rfl
   have hU_op : ‖toMFlat ((U : Matrix (Fin N) (Fin N) ℂ) - 1)‖ < r_det := by
     have h1 := mflat_norm_le_sqrt_card_mul_hsNormSq hN ((U : Matrix (Fin N) (Fin N) ℂ) - 1)
-    have h2 : (N : ℝ) * TruthMines.Core.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1) < r_det ^ 2 := by
+    have h2 : (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1) < r_det ^ 2 := by
       calc
-        (N : ℝ) * TruthMines.Core.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1)
+        (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1)
             < (N : ℝ) * δ_inj ^ 2 := mul_lt_mul_of_pos_left hU_ball hNr_pos
         _ ≤ (N : ℝ) * (r_det / Real.sqrt (N : ℝ)) ^ 2 :=
               mul_le_mul_of_nonneg_left
                 (pow_le_pow_left₀ (le_of_lt hδ_pos) (min_le_left _ _) 2) (le_of_lt hNr_pos)
         _ = r_det ^ 2 := by
               rw [div_pow, Real.sq_sqrt (le_of_lt hNr_pos), mul_div_cancel₀ _ (ne_of_gt hNr_pos)]
-    have h3 : Real.sqrt ((N : ℝ) * TruthMines.Core.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1)) < r_det := by
+    have h3 : Real.sqrt ((N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1)) < r_det := by
       rw [← Real.sqrt_sq (le_of_lt hr_det_pos)]
       exact Real.sqrt_lt_sqrt
-        (mul_nonneg (le_of_lt hNr_pos) (TruthMines.Core.hsNormSq_nonneg _)) h2
+        (mul_nonneg (le_of_lt hNr_pos) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)) h2
     exact lt_of_le_of_lt h1 h3
   have hV_op : ‖toMFlat ((V : Matrix (Fin N) (Fin N) ℂ) - 1)‖ < r_det := by
     have h1 := mflat_norm_le_sqrt_card_mul_hsNormSq hN ((V : Matrix (Fin N) (Fin N) ℂ) - 1)
-    have h2 : (N : ℝ) * TruthMines.Core.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1) < r_det ^ 2 := by
+    have h2 : (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1) < r_det ^ 2 := by
       calc
-        (N : ℝ) * TruthMines.Core.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1)
+        (N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1)
             < (N : ℝ) * δ_inj ^ 2 := mul_lt_mul_of_pos_left hV_ball hNr_pos
         _ ≤ (N : ℝ) * (r_det / Real.sqrt (N : ℝ)) ^ 2 :=
               mul_le_mul_of_nonneg_left
                 (pow_le_pow_left₀ (le_of_lt hδ_pos) (min_le_left _ _) 2) (le_of_lt hNr_pos)
         _ = r_det ^ 2 := by
               rw [div_pow, Real.sq_sqrt (le_of_lt hNr_pos), mul_div_cancel₀ _ (ne_of_gt hNr_pos)]
-    have h3 : Real.sqrt ((N : ℝ) * TruthMines.Core.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1)) < r_det := by
+    have h3 : Real.sqrt ((N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ((V : Matrix (Fin N) (Fin N) ℂ) - 1)) < r_det := by
       rw [← Real.sqrt_sq (le_of_lt hr_det_pos)]
       exact Real.sqrt_lt_sqrt
-        (mul_nonneg (le_of_lt hNr_pos) (TruthMines.Core.hsNormSq_nonneg _)) h2
+        (mul_nonneg (le_of_lt hNr_pos) (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)) h2
     exact lt_of_le_of_lt h1 h3
   have hUV_mem : (toMFlat (U : Matrix (Fin N) (Fin N) ℂ), toMFlat (V : Matrix (Fin N) (Fin N) ℂ)) ∈
       Metric.ball (toMFlat (1 : Matrix (Fin N) (Fin N) ℂ), toMFlat (1 : Matrix (Fin N) (Fin N) ℂ)) r_det := by
@@ -904,7 +904,7 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
   let A : Matrix (Fin N) (Fin N) ℂ := (U : Matrix (Fin N) (Fin N) ℂ) - 1
   let B : Matrix (Fin N) (Fin N) ℂ := (V : Matrix (Fin N) (Fin N) ℂ) - 1
   let Δ : Matrix (Fin N) (Fin N) ℂ := (U : Matrix (Fin N) (Fin N) ℂ) - (V : Matrix (Fin N) (Fin N) ℂ)
-  have htr_sq_le : ‖Δ.trace‖ ^ 2 ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
+  have htr_sq_le : ‖Δ.trace‖ ^ 2 ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
     have h1 := hr_det _ hUV_mem
     dsimp only at h1
     rw [hdetU, hdetV, sub_self, hto_sub, flatTraceCLM_apply, zero_sub, norm_neg] at h1
@@ -912,12 +912,12 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     have hop := mflat_norm_sq_le_card_mul_hsNormSq hN Δ
     calc
       ‖Δ.trace‖ ^ 2 ≤ ε_det ^ 2 * ‖toMFlat Δ‖ ^ 2 := by rw [← mul_pow]; exact hsq
-      _ ≤ ε_det ^ 2 * ((N : ℝ) * TruthMines.Core.hsNormSq Δ) :=
+      _ ≤ ε_det ^ 2 * ((N : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ) :=
             mul_le_mul_of_nonneg_left hop (sq_nonneg _)
-      _ = ((1 / (16 * (N : ℝ))) * TruthMines.Core.hsNormSq Δ) := by
+      _ = ((1 / (16 * (N : ℝ))) * TruthMines.Core.LinearAlgebra.hsNormSq Δ) := by
             dsimp [ε_det]; field_simp [ne_of_gt hNr_pos]; ring
-      _ ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
-            refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.hsNormSq_nonneg Δ)
+      _ ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+            refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg Δ)
             have h16N : (16 : ℝ) ≤ 16 * (N : ℝ) := by
               have : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
               linarith
@@ -947,25 +947,25 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
         _ = (2 : ℂ)⁻¹ := by rw [Complex.I_mul_I]; ring
     rw [hc]
     ext i j; simp; ring
-  have hnorm_HK : TruthMines.Core.hsNormSq Δ =
-      TruthMines.Core.hsNormSq H + TruthMines.Core.hsNormSq K := by
+  have hnorm_HK : TruthMines.Core.LinearAlgebra.hsNormSq Δ =
+      TruthMines.Core.LinearAlgebra.hsNormSq H + TruthMines.Core.LinearAlgebra.hsNormSq K := by
     have horth_gen : ∀ {M₁ M₂ : Matrix (Fin N) (Fin N) ℂ},
         M₁.IsHermitian → M₂.IsHermitian →
-        TruthMines.Core.hsNormSq (M₁ + Complex.I • M₂) =
-          TruthMines.Core.hsNormSq M₁ + TruthMines.Core.hsNormSq M₂ := by
+        TruthMines.Core.LinearAlgebra.hsNormSq (M₁ + Complex.I • M₂) =
+          TruthMines.Core.LinearAlgebra.hsNormSq M₁ + TruthMines.Core.LinearAlgebra.hsNormSq M₂ := by
       intro M₁ M₂ h1 h2
       have hre := congrArg Complex.re
-        (TruthMines.Core.hsInner_self_eq_hsNormSq (M₁ + Complex.I • M₂))
+        (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq (M₁ + Complex.I • M₂))
       rw [Complex.ofReal_re] at hre
-      rw [← hre, TruthMines.Core.hsInner_add_left, TruthMines.Core.hsInner_add_right,
-        TruthMines.Core.hsInner_add_right, TruthMines.Core.hsInner_self_eq_hsNormSq,
-        TruthMines.Core.hsInner_smul_right, TruthMines.Core.hsInner_smul_left,
-        TruthMines.Core.hsInner_smul_left, TruthMines.Core.hsInner_smul_right,
-        TruthMines.Core.hsInner_self_eq_hsNormSq]
-      have him1 : (TruthMines.Core.hsInner M₁ M₂).im = 0 :=
-        TruthMines.Core.hsInner_hermitian_im_eq_zero h1 h2
-      have him2 : (TruthMines.Core.hsInner M₂ M₁).im = 0 :=
-        TruthMines.Core.hsInner_hermitian_im_eq_zero h2 h1
+      rw [← hre, TruthMines.Core.LinearAlgebra.hsInner_add_left, TruthMines.Core.LinearAlgebra.hsInner_add_right,
+        TruthMines.Core.LinearAlgebra.hsInner_add_right, TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq,
+        TruthMines.Core.LinearAlgebra.hsInner_smul_right, TruthMines.Core.LinearAlgebra.hsInner_smul_left,
+        TruthMines.Core.LinearAlgebra.hsInner_smul_left, TruthMines.Core.LinearAlgebra.hsInner_smul_right,
+        TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq]
+      have him1 : (TruthMines.Core.LinearAlgebra.hsInner M₁ M₂).im = 0 :=
+        TruthMines.Core.LinearAlgebra.hsInner_hermitian_im_eq_zero h1 h2
+      have him2 : (TruthMines.Core.LinearAlgebra.hsInner M₂ M₁).im = 0 :=
+        TruthMines.Core.LinearAlgebra.hsInner_hermitian_im_eq_zero h2 h1
       simp [him1, him2]
     rw [hΔ_decomp, horth_gen hH_herm hK_herm]
   -- Bound 1: Unitarity Uᴴ U = Vᴴ V = 1 implies hsNormSq H ≤ (1 / 8) hsNormSq Δ
@@ -1006,42 +1006,42 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     have h1 : Δ + Δᴴ = (A + Aᴴ) - (B + Bᴴ) := by
       rw [hΔ_AB, Matrix.conjTranspose_sub]; abel
     rw [h1, hAA, hBB, hquad_alg A B, ← hΔ_AB, sub_eq_add_neg]
-  have hH_hs : TruthMines.Core.hsNormSq H ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
-    rw [hH_quad, TruthMines.Core.hsNormSq_smul]
+  have hH_hs : TruthMines.Core.LinearAlgebra.hsNormSq H ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+    rw [hH_quad, TruthMines.Core.LinearAlgebra.hsNormSq_smul]
     have hhalf_sq : ‖((2 : ℂ)⁻¹)‖ ^ 2 = (1 / 4 : ℝ) := by norm_num
     rw [hhalf_sq]
     have hsum_le := hsNormSq_add_le_two_mul (-(Δᴴ * A)) (-(Bᴴ * Δ))
-    rw [TruthMines.Core.hsNormSq_neg, TruthMines.Core.hsNormSq_neg] at hsum_le
-    have hm1 : TruthMines.Core.hsNormSq (Δᴴ * A) ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
+    rw [TruthMines.Core.LinearAlgebra.hsNormSq_neg, TruthMines.Core.LinearAlgebra.hsNormSq_neg] at hsum_le
+    have hm1 : TruthMines.Core.LinearAlgebra.hsNormSq (Δᴴ * A) ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
       calc
-        TruthMines.Core.hsNormSq (Δᴴ * A)
-            ≤ TruthMines.Core.hsNormSq Δᴴ * TruthMines.Core.hsNormSq A := hsNormSq_mul_le _ _
-        _ = TruthMines.Core.hsNormSq A * TruthMines.Core.hsNormSq Δ := by
-              rw [TruthMines.Core.hsNormSq_conjTranspose, mul_comm]
-        _ ≤ (1 / 4) ^ 2 * TruthMines.Core.hsNormSq Δ := by
-              refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.hsNormSq_nonneg Δ)
+        TruthMines.Core.LinearAlgebra.hsNormSq (Δᴴ * A)
+            ≤ TruthMines.Core.LinearAlgebra.hsNormSq Δᴴ * TruthMines.Core.LinearAlgebra.hsNormSq A := hsNormSq_mul_le _ _
+        _ = TruthMines.Core.LinearAlgebra.hsNormSq A * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+              rw [TruthMines.Core.LinearAlgebra.hsNormSq_conjTranspose, mul_comm]
+        _ ≤ (1 / 4) ^ 2 * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+              refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg Δ)
               exact le_trans (le_of_lt hU_ball)
                 (pow_le_pow_left₀ (le_of_lt hδ_pos) (min_le_right _ _) 2)
-        _ = (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by ring
-    have hm2 : TruthMines.Core.hsNormSq (Bᴴ * Δ) ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
+        _ = (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by ring
+    have hm2 : TruthMines.Core.LinearAlgebra.hsNormSq (Bᴴ * Δ) ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
       calc
-        TruthMines.Core.hsNormSq (Bᴴ * Δ)
-            ≤ TruthMines.Core.hsNormSq Bᴴ * TruthMines.Core.hsNormSq Δ := hsNormSq_mul_le _ _
-        _ = TruthMines.Core.hsNormSq B * TruthMines.Core.hsNormSq Δ := by
-              rw [TruthMines.Core.hsNormSq_conjTranspose]
-        _ ≤ (1 / 4) ^ 2 * TruthMines.Core.hsNormSq Δ := by
-              refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.hsNormSq_nonneg Δ)
+        TruthMines.Core.LinearAlgebra.hsNormSq (Bᴴ * Δ)
+            ≤ TruthMines.Core.LinearAlgebra.hsNormSq Bᴴ * TruthMines.Core.LinearAlgebra.hsNormSq Δ := hsNormSq_mul_le _ _
+        _ = TruthMines.Core.LinearAlgebra.hsNormSq B * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+              rw [TruthMines.Core.LinearAlgebra.hsNormSq_conjTranspose]
+        _ ≤ (1 / 4) ^ 2 * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+              refine mul_le_mul_of_nonneg_right ?_ (TruthMines.Core.LinearAlgebra.hsNormSq_nonneg Δ)
               exact le_trans (le_of_lt hV_ball)
                 (pow_le_pow_left₀ (le_of_lt hδ_pos) (min_le_right _ _) 2)
-        _ = (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by ring
+        _ = (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by ring
     linarith
   -- Bound 2: suProj N U = suProj N V implies traceless part K₀ of K is 0!
   have hK_helper : ∀ (M : Matrix (Fin N) (Fin N) ℂ), M.IsHermitian →
       let M₀ := M - (M.trace / (N : ℂ)) • (1 : Matrix (Fin N) (Fin N) ℂ)
       M₀.IsHermitian ∧ M₀.trace = 0 ∧
         (∀ a : Fin (N ^ 2 - 1),
-          TruthMines.Core.hsInner (suFinBasis N a) M₀ =
-            TruthMines.Core.hsInner (suFinBasis N a) M) := by
+          TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M₀ =
+            TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M) := by
     intro M hMH M₀
     have hMtr_im : M.trace.im = 0 := by
       have hst : star M.trace = M.trace := by
@@ -1063,9 +1063,9 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     refine ⟨h1, h2, fun a => ?_⟩
     have hsub : M₀ = M + (-(M.trace / (N : ℂ))) • (1 : Matrix (Fin N) (Fin N) ℂ) := by
       dsimp only [M₀]; simp [sub_eq_add_neg]
-    rw [hsub, TruthMines.Core.hsInner_add_right, TruthMines.Core.hsInner_smul_right]
-    have htr1 : TruthMines.Core.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
-      unfold TruthMines.Core.hsInner
+    rw [hsub, TruthMines.Core.LinearAlgebra.hsInner_add_right, TruthMines.Core.LinearAlgebra.hsInner_smul_right]
+    have htr1 : TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) 1 = (suFinBasis N a).trace := by
+      unfold TruthMines.Core.LinearAlgebra.hsInner
       rw [(suFinBasis_isHermitian N a).eq, Matrix.mul_one]
     rw [htr1, suFinBasis_trace_eq_zero, mul_zero, add_zero]
   rcases hK_helper K hK_herm with ⟨hK₀_herm, hK₀_tr, hK₀_inner⟩
@@ -1077,18 +1077,18 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     refine Finset.sum_eq_zero fun a _ => ?_
     have hproj_zero : suProj N Δ a = 0 := by
       dsimp only [Δ]; rw [suProj_sub, hproj, sub_self, Pi.zero_apply]
-    have hinner_K : (TruthMines.Core.hsInner (suFinBasis N a) K).re = suProj N Δ a := by
+    have hinner_K : (TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) K).re = suProj N Δ a := by
       dsimp only [K, suProj]
       have hsub : Δ - Δᴴ = Δ + (-1 : ℂ) • Δᴴ := by simp [sub_eq_add_neg]
-      rw [TruthMines.Core.hsInner_smul_right, hsub, TruthMines.Core.hsInner_add_right,
-        TruthMines.Core.hsInner_smul_right]
-      have hconj_Δ : TruthMines.Core.hsInner (suFinBasis N a) Δᴴ =
-          star (TruthMines.Core.hsInner (suFinBasis N a) Δ) := by
-        rw [TruthMines.Core.hsInner_conj_symm]
-        unfold TruthMines.Core.hsInner
+      rw [TruthMines.Core.LinearAlgebra.hsInner_smul_right, hsub, TruthMines.Core.LinearAlgebra.hsInner_add_right,
+        TruthMines.Core.LinearAlgebra.hsInner_smul_right]
+      have hconj_Δ : TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) Δᴴ =
+          star (TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) Δ) := by
+        rw [TruthMines.Core.LinearAlgebra.hsInner_conj_symm]
+        unfold TruthMines.Core.LinearAlgebra.hsInner
         rw [(suFinBasis_isHermitian N a).eq, Matrix.trace_mul_comm]
       rw [hconj_Δ]
-      set z := TruthMines.Core.hsInner (suFinBasis N a) Δ
+      set z := TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) Δ
       simp only [Complex.star_def, Complex.mul_re, Complex.neg_re, Complex.neg_im,
         Complex.add_re, Complex.add_im, Complex.I_re, Complex.I_im,
         Complex.conj_re, Complex.conj_im]
@@ -1108,9 +1108,9 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
         ‖Δ.trace - star Δ.trace‖ ≤ ‖Δ.trace‖ + ‖star Δ.trace‖ := norm_sub_le _ _
         _ = 2 * ‖Δ.trace‖ := by rw [norm_star]; ring
     linarith
-  have hK_hs : TruthMines.Core.hsNormSq K ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
-    rw [hK_eq_scalar, TruthMines.Core.hsNormSq_smul,
-      TruthMines.Core.hsNormSq_unitary (Submonoid.one_mem _), Fintype.card_fin, norm_div,
+  have hK_hs : TruthMines.Core.LinearAlgebra.hsNormSq K ≤ (1 / 16 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq Δ := by
+    rw [hK_eq_scalar, TruthMines.Core.LinearAlgebra.hsNormSq_smul,
+      TruthMines.Core.LinearAlgebra.hsNormSq_unitary (Submonoid.one_mem _), Fintype.card_fin, norm_div,
       Complex.norm_natCast, div_pow]
     have hcanc : ‖K.trace‖ ^ 2 / (N : ℝ) ^ 2 * (N : ℝ) = ‖K.trace‖ ^ 2 / (N : ℝ) := by
       field_simp [ne_of_gt hNr_pos]
@@ -1120,9 +1120,9 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     have h2 : ‖K.trace‖ ^ 2 ≤ ‖Δ.trace‖ ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) hKtr_le 2
     linarith
-  have hΔ_hs_zero : TruthMines.Core.hsNormSq Δ = 0 := by
-    linarith [TruthMines.Core.hsNormSq_nonneg Δ]
-  have hΔ_zero : Δ = 0 := (TruthMines.Core.hsNormSq_eq_zero_iff Δ).mp hΔ_hs_zero
+  have hΔ_hs_zero : TruthMines.Core.LinearAlgebra.hsNormSq Δ = 0 := by
+    linarith [TruthMines.Core.LinearAlgebra.hsNormSq_nonneg Δ]
+  have hΔ_zero : Δ = 0 := (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff Δ).mp hΔ_hs_zero
   exact Subtype.ext (sub_eq_zero.mp hΔ_zero)
 
 end LocalInjectivity
@@ -1178,8 +1178,8 @@ private theorem contDiff_sunExpCoord_entry {N : ℕ} (hN : 1 ≤ N) (i j : Fin N
       (fun M : Matrix (Fin N) (Fin N) ℂ => M i j) ∘
         (NormedSpace.exp ∘ fun x : Fin (N ^ 2 - 1) → ℝ => Complex.I • suAlgOfCoord N x) := by
     funext x
-    change (TruthMines.Core.unitaryExp (suAlgOfCoord N x) 1) i j = _
-    unfold TruthMines.Core.unitaryExp
+    change (TruthMines.Core.LinearAlgebra.unitaryExp (suAlgOfCoord N x) 1) i j = _
+    unfold TruthMines.Core.LinearAlgebra.unitaryExp
     rw [one_smul]
     rfl
   rw [hfn]
@@ -1197,7 +1197,7 @@ private theorem continuous_suProj_on_SUN (N : ℕ) :
   refine continuous_pi fun a => ?_
   unfold suProj
   refine Complex.continuous_im.comp ?_
-  simp_rw [TruthMines.Core.hsInner_eq_sum]
+  simp_rw [TruthMines.Core.LinearAlgebra.hsInner_eq_sum]
   refine continuous_finsetSum Finset.univ fun i _ =>
     continuous_finsetSum Finset.univ fun j _ => ?_
   exact continuous_const.mul
@@ -1214,7 +1214,7 @@ private theorem contDiff_suProj_of_entries {E : Type*}
         star (suFinBasis N a i j) * M x i j) := by
     funext x
     unfold suProj
-    rw [TruthMines.Core.hsInner_eq_sum]
+    rw [TruthMines.Core.LinearAlgebra.hsInner_eq_sum]
     rfl
   rw [hfn]
   refine Complex.imCLM.contDiff.comp ?_
@@ -1251,13 +1251,13 @@ private theorem contDiff_suProj_comp_mul_sunExpCoord {N : ℕ} (hN : 1 ≤ N) :
 
 private theorem suProj_norm_le_card_mul_sqrt_hsNormSq {N : ℕ} (hN : 1 ≤ N)
     (M : Matrix (Fin N) (Fin N) ℂ) :
-    ‖suProj N M‖ ≤ ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.hsNormSq M) := by
+    ‖suProj N M‖ ≤ ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq M) := by
   rw [pi_norm_le_iff_of_nonneg (by positivity)]
   intro a
   rw [Real.norm_eq_abs]
   unfold suProj
-  have hbasis_hs1 : TruthMines.Core.hsNormSq (suFinBasis N a) = 1 := by
-    have hre := congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq (suFinBasis N a))
+  have hbasis_hs1 : TruthMines.Core.LinearAlgebra.hsNormSq (suFinBasis N a) = 1 := by
+    have hre := congrArg Complex.re (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq (suFinBasis N a))
     rw [hsInner_suFinBasis hN a a] at hre
     simp only [ ↓reduceIte, Complex.one_re, Complex.ofReal_re] at hre
     exact hre.symm
@@ -1267,22 +1267,22 @@ private theorem suProj_norm_le_card_mul_sqrt_hsNormSq {N : ℕ} (hN : 1 ≤ N)
     rw [hbasis_hs1, Real.sqrt_one] at h1
     exact h1
   calc
-    |(TruthMines.Core.hsInner (suFinBasis N a) M).im|
-        ≤ ‖TruthMines.Core.hsInner (suFinBasis N a) M‖ := Complex.abs_im_le_norm _
+    |(TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M).im|
+        ≤ ‖TruthMines.Core.LinearAlgebra.hsInner (suFinBasis N a) M‖ := Complex.abs_im_le_norm _
     _ ≤ ∑ i : Fin N, ∑ j : Fin N, ‖star (suFinBasis N a i j) * M i j‖ := by
-          rw [TruthMines.Core.hsInner_eq_sum]
+          rw [TruthMines.Core.LinearAlgebra.hsInner_eq_sum]
           exact le_trans (norm_sum_le _ _)
             (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
-    _ ≤ ∑ _i : Fin N, ∑ _j : Fin N, Real.sqrt (TruthMines.Core.hsNormSq M) := by
+    _ ≤ ∑ _i : Fin N, ∑ _j : Fin N, Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq M) := by
           refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
           rw [norm_mul, norm_star]
           calc
             ‖suFinBasis N a i j‖ * ‖M i j‖
-                ≤ 1 * Real.sqrt (TruthMines.Core.hsNormSq M) :=
+                ≤ 1 * Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq M) :=
                   mul_le_mul (hbasis_le1 i j) (entry_norm_le_sqrt_hsNormSq M i j)
                     (norm_nonneg _) zero_le_one
-            _ = Real.sqrt (TruthMines.Core.hsNormSq M) := one_mul _
-    _ = ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.hsNormSq M) := by
+            _ = Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq M) := one_mul _
+    _ = ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq M) := by
           simp [sq]
           ring
 
@@ -1315,9 +1315,9 @@ private theorem hasFDerivAt_suProj_comp_sunExpCoord_zero {N : ℕ} (hN : 1 ≤ N
         intro A B
         ext a
         unfold suProj
-        rw [sub_eq_add_neg, TruthMines.Core.hsInner_add_right]
+        rw [sub_eq_add_neg, TruthMines.Core.LinearAlgebra.hsInner_add_right]
         have hneg : -B = (-1 : ℂ) • B := by ext i j; simp
-        rw [hneg, TruthMines.Core.hsInner_smul_right]
+        rw [hneg, TruthMines.Core.LinearAlgebra.hsInner_smul_right]
         simp
         ring
       dsimp only [R_rem]
@@ -1332,20 +1332,20 @@ private theorem hasFDerivAt_suProj_comp_sunExpCoord_zero {N : ℕ} (hN : 1 ≤ N
           have h1 : |x a| ≤ ‖x‖ := by simpa only [Real.norm_eq_abs] using norm_le_pi_norm x a
           simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) h1 2
         _ = (D : ℝ) * ‖x‖ ^ 2 := by simp
-    have hsqrt_le : Real.sqrt (TruthMines.Core.hsNormSq R_rem) ≤ ((D : ℝ) + 1) * ‖x‖ ^ 2 := by
-      have h1 : TruthMines.Core.hsNormSq R_rem ≤ (((D : ℝ) + 1) * ‖x‖ ^ 2) ^ 2 := by
+    have hsqrt_le : Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq R_rem) ≤ ((D : ℝ) + 1) * ‖x‖ ^ 2 := by
+      have h1 : TruthMines.Core.LinearAlgebra.hsNormSq R_rem ≤ (((D : ℝ) + 1) * ‖x‖ ^ 2) ^ 2 := by
         have hs_nn : 0 ≤ ∑ a : Fin D, (x a) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
         have hD1 : (∑ a : Fin D, (x a) ^ 2) ≤ ((D : ℝ) + 1) * ‖x‖ ^ 2 := by
           nlinarith [sq_nonneg ‖x‖]
         have hsq := pow_le_pow_left₀ hs_nn hD1 2
-        have hrem' : TruthMines.Core.hsNormSq R_rem ≤
+        have hrem' : TruthMines.Core.LinearAlgebra.hsNormSq R_rem ≤
             (5 / 12 : ℝ) * (∑ a : Fin D, (x a) ^ 2) ^ 2 := hrem
         nlinarith [sq_nonneg (∑ a : Fin D, (x a) ^ 2)]
       rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ ((D : ℝ) + 1) * ‖x‖ ^ 2)]
       exact Real.sqrt_le_sqrt h1
     calc
       ‖suProj N R_rem‖
-          ≤ ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.hsNormSq R_rem) :=
+          ≤ ((N : ℝ) ^ 2) * Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq R_rem) :=
             suProj_norm_le_card_mul_sqrt_hsNormSq hN R_rem
       _ ≤ ((N : ℝ) ^ 2) * (((D : ℝ) + 1) * ‖x‖ ^ 2) :=
             mul_le_mul_of_nonneg_left hsqrt_le (sq_nonneg _)
@@ -1762,7 +1762,7 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
       IsOpen V_chart ∧ (1 : SUN N) ∈ V_chart ∧
       Continuous Φ_inv ∧ Continuous j_haar ∧
       (∀ U : SUN N,
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_chart ^ 2 →
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_chart ^ 2 →
           U ∈ V_chart) ∧
       (∀ x : Fin (N ^ 2 - 1) → ℝ, (∑ a, (x a) ^ 2) < r_chart ^ 2 →
         sunExpCoord hN1 x ∈ V_chart ∧ Φ_inv (sunExpCoord hN1 x) = x) ∧
@@ -1813,7 +1813,7 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
   -- Wait: Φ_inv only needs to be Continuous on SUN N and agree with R.symm ∘ suProj N near 1!
   have hev_r0 : ∀ᶠ x : E in 𝓝 0,
       x ∈ R.source ∧ f_N x ∈ Metric.ball (0 : E) (r_symm / 2) ∧
-      TruthMines.Core.hsNormSq (((sunExpCoord hN1 x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) <
+      TruthMines.Core.LinearAlgebra.hsNormSq (((sunExpCoord hN1 x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) <
         (δ_inj / 2) ^ 2 := by
     have h1 : R.source ∈ 𝓝 (0 : E) := R.open_source.mem_nhds h0_src
     have h2 : f_N ⁻¹' Metric.ball (0 : E) (r_symm / 2) ∈ 𝓝 (0 : E) := by
@@ -1821,29 +1821,29 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
       rw [hf0]; exact Metric.ball_mem_nhds 0 (half_pos hr_symm_pos)
     have hcont_exp : Continuous (sunExpCoord hN1) := continuous_sunExpCoord hN1
     have hcont_hs : Continuous (fun U : SUN N =>
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
-      unfold TruthMines.Core.hsNormSq
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
+      unfold TruthMines.Core.LinearAlgebra.hsNormSq
       refine continuous_finsetSum Finset.univ fun i _ =>
         continuous_finsetSum Finset.univ fun j _ => ?_
       exact (((continuous_apply j).comp ((continuous_apply i).comp
         ((continuous_subtype_val : Continuous fun U : SUN N => (U : Matrix (Fin N) (Fin N) ℂ)).sub continuous_const))).norm).pow 2
     have h3 : (fun x : E =>
-        TruthMines.Core.hsNormSq (((sunExpCoord hN1 x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) ⁻¹'
+        TruthMines.Core.LinearAlgebra.hsNormSq (((sunExpCoord hN1 x : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) ⁻¹'
         Set.Iio ((δ_inj / 2) ^ 2) ∈ 𝓝 (0 : E) := by
       refine (hcont_hs.comp hcont_exp).continuousAt.preimage_mem_nhds ?_
       refine isOpen_Iio.mem_nhds ?_
       dsimp only [Function.comp_apply]
       rw [sunExpCoord_zero hN1]
-      change TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) < (δ_inj / 2) ^ 2
-      rw [sub_self, (TruthMines.Core.hsNormSq_eq_zero_iff 0).mpr rfl]
+      change TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) < (δ_inj / 2) ^ 2
+      rw [sub_self, (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff 0).mpr rfl]
       positivity
     exact Filter.inter_mem h1 (Filter.inter_mem h2 h3)
   rcases Metric.eventually_nhds_iff_ball.mp hev_r0 with ⟨r₀, hr₀_pos, hr₀⟩
   -- Check that for any r ∈ (0, r₀], W_r := f_N '' ball 0 r is open in E and V_r := sunExpCoord '' ball 0 r is open in SUN N!
   have hcont_exp : Continuous (sunExpCoord hN1) := continuous_sunExpCoord hN1
   have hcont_hs : Continuous (fun U : SUN N =>
-      TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
-    unfold TruthMines.Core.hsNormSq
+      TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
+    unfold TruthMines.Core.LinearAlgebra.hsNormSq
     refine continuous_finsetSum Finset.univ fun i _ =>
       continuous_finsetSum Finset.univ fun j _ => ?_
     exact (((continuous_apply j).comp ((continuous_apply i).comp
@@ -1873,7 +1873,7 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
     exact (hr_symm y hy_ball).2.continuousAt.preimage_mem_nhds (Metric.isOpen_ball.mem_nhds hy_pre)
   let V_ball : ℝ → Set (SUN N) := fun r =>
     {U : SUN N |
-      TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < (δ_inj / 2) ^ 2 ∧
+      TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < (δ_inj / 2) ^ 2 ∧
       suProj N ((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) ∈ f_N '' Metric.ball (0 : E) r}
   have hV_open : ∀ {r : ℝ}, 0 < r → r ≤ r₀ → IsOpen (V_ball r) := by
     intro r hr hr_le
@@ -1881,9 +1881,9 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
   have h1_mem_V : ∀ {r : ℝ}, 0 < r → (1 : SUN N) ∈ V_ball r := by
     intro r hr
     refine ⟨?_, ⟨0, Metric.mem_ball_self hr, by rw [hf0]; exact (suProj_one N).symm⟩⟩
-    have h0_hs : TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) = 0 := by
-      rw [sub_self, (TruthMines.Core.hsNormSq_eq_zero_iff 0).mpr rfl]
-    change TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) < _
+    have h0_hs : TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) = 0 := by
+      rw [sub_self, (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff 0).mpr rfl]
+    change TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - 1) < _
     rw [h0_hs]; positivity
   let Φ_raw : SUN N → E := fun U => R.symm (suProj N ((U : SUN N) : Matrix (Fin N) (Fin N) ℂ))
   have hbij_V : ∀ {r : ℝ}, r ≤ r₀ →
@@ -2783,18 +2783,18 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
   -- Compactness of V_chartᶜ in compact SUN N gives δ_chart > 0 with {hsNormSq(U - 1) < δ_chart²} ⊆ V_chart!
   have hδ_chart_exists : ∃ δ_chart : ℝ, 0 < δ_chart ∧
       ∀ U : SUN N,
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_chart ^ 2 →
+        TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_chart ^ 2 →
           U ∈ V_chart := by
     by_cases hcompl : (V_chartᶜ : Set (SUN N)).Nonempty
     · rcases hVchart_open.isClosed_compl.isCompact.exists_isMinOn hcompl hcont_hs.continuousOn
         with ⟨U_min, hU_min_mem, hU_min⟩
-      have hpos : 0 < TruthMines.Core.hsNormSq
+      have hpos : 0 < TruthMines.Core.LinearAlgebra.hsNormSq
           (((U_min : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
-        rw [TruthMines.Core.hsNormSq_pos_iff, sub_ne_zero]
+        rw [TruthMines.Core.LinearAlgebra.hsNormSq_pos_iff, sub_ne_zero]
         intro h1
         have hU1 : U_min = 1 := Subtype.ext h1
         exact hU_min_mem (hU1 ▸ h1_Vchart)
-      refine ⟨Real.sqrt (TruthMines.Core.hsNormSq
+      refine ⟨Real.sqrt (TruthMines.Core.LinearAlgebra.hsNormSq
         (((U_min : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)), Real.sqrt_pos.mpr hpos, ?_⟩
       intro U hU_lt
       rw [Real.sq_sqrt (le_of_lt hpos)] at hU_lt
@@ -3229,7 +3229,7 @@ theorem sunHaar_hsNormSq_ball_ge {N : ℕ} (hN : 2 ≤ N) :
         c_ball * ρ ^ (N ^ 2 - 1) ≤
           (sunHaar N).real
             {U : SUN N |
-              TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2} := by
+              TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2} := by
   have hN1 : 1 ≤ N := le_trans (by decide) hN
   let D : ℕ := N ^ 2 - 1
   have hD_pos : 0 < D := by
@@ -3249,10 +3249,10 @@ theorem sunHaar_hsNormSq_ball_ge {N : ℕ} (hN : 2 ≤ N) :
   intro ρ hρ_pos hρ_le
   let S_ball : Set (SUN N) :=
     {U : SUN N |
-      TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2}
+      TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ ^ 2}
   have hcont_hs : Continuous (fun U : SUN N =>
-      TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
-    unfold TruthMines.Core.hsNormSq
+      TruthMines.Core.LinearAlgebra.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1)) := by
+    unfold TruthMines.Core.LinearAlgebra.hsNormSq
     refine continuous_finsetSum Finset.univ fun i _ =>
       continuous_finsetSum Finset.univ fun j _ => ?_
     exact (((continuous_apply j).comp ((continuous_apply i).comp

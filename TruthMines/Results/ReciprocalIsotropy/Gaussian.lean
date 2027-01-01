@@ -1,13 +1,11 @@
 module
 
 public import TruthMines.Results.ReciprocalIsotropy.Arrangement
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Independence.Integration
+import Mathlib.Probability.Independence.Integration
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
-# Gaussian estimates and linear regression
+# Gaussian reciprocal estimates
 
 One-dimensional integration gives an absolute half-moment of the reciprocal.
 For two nonparallel normals a Gram–Schmidt step then controls the smaller
@@ -18,6 +16,7 @@ reciprocal by a product of two independent half-powers.
 
 open MeasureTheory ProbabilityTheory Set Real Finset
 open scoped RealInnerProductSpace
+open TruthMines.Core.Probability.GaussianProjection
 
 noncomputable section
 
@@ -27,40 +26,6 @@ variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [InnerProductSpace �
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 local notation "γ" => stdGaussian E
-
-lemma inner_gaussian (u : E) : HasGaussianLaw (fun x => ⟪u, x⟫) γ :=
-  IsGaussian.hasGaussianLaw_id.map_fun (innerSL ℝ u)
-
-lemma inner_indep {u v : E} (h : ⟪u, v⟫ = 0) :
-    IndepFun (fun x => ⟪u, x⟫) (fun x => ⟪v, x⟫) γ := by
-  refine HasGaussianLaw.indepFun_of_covariance_eq_zero
-    (IsGaussian.hasGaussianLaw_id.map_fun ((innerSL ℝ u).prod (innerSL ℝ v))) ?_
-  rw [← covarianceBilin_apply_eq_cov IsGaussian.memLp_two_id, covarianceBilin_stdGaussian]
-  exact h
-
-lemma inner_mean (u : E) : (∫ x, ⟪u, x⟫ ∂γ) = 0 :=
-  integral_strongDual_stdGaussian (innerSL ℝ u)
-
-/-- Regression against a single linear observation. -/
-lemma gaussian_regression (u : E) {v : E} (hv : v ≠ 0) {g : ℝ → ℝ}
-    (hg : Measurable g) {K : ℝ} (hb : ∀ t, ‖g t‖ ≤ K) :
-    (∫ y, ⟪u, y⟫ * g ⟪v, y⟫ ∂γ) =
-      (⟪u, v⟫ / ‖v‖ ^ 2) * ∫ y, ⟪v, y⟫ * g ⟪v, y⟫ ∂γ := by
-  let c := ⟪u, v⟫ / ‖v‖ ^ 2
-  have hn := (sq_pos_of_pos (norm_pos_iff.mpr hv)).ne'
-  have ho : ⟪u - c • v, v⟫ = 0 := by
-    rw [inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
-      show c = _ from rfl, div_mul_cancel₀ _ hn, sub_self]
-  have hi := (inner_indep ho).comp measurable_id hg
-  have H := hi.integral_fun_mul_eq_mul_integral (by fun_prop) (by apply Measurable.aestronglyMeasurable; fun_prop)
-  change (∫ y, ⟪u - c • v, y⟫ * g ⟪v, y⟫ ∂γ) =
-    (∫ y, ⟪u - c • v, y⟫ ∂γ) * (∫ y, g ⟪v, y⟫ ∂γ) at H
-  have hI (a : E) : Integrable (fun y => ⟪a, y⟫ * g ⟪v, y⟫) γ :=
-    (inner_gaussian a).integrable.mul_bdd (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun _ => hb _)
-  rw [inner_mean, zero_mul] at H
-  simp only [inner_sub_left, real_inner_smul_left, sub_mul, mul_assoc] at H
-  rw [integral_sub (hI u) ((hI v).const_mul c), integral_const_mul] at H
-  exact sub_eq_zero.mp H
 
 /-- The locally integrable singularity used in both Fubini arguments. -/
 def halfInv (x : ℝ) : ℝ := (√|x|)⁻¹

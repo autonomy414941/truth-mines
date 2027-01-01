@@ -1,10 +1,13 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Tests
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

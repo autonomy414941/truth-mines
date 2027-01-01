@@ -14,7 +14,7 @@ need only the last deadline for each low-degree incident pair.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

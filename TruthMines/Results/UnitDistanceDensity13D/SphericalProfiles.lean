@@ -20,11 +20,11 @@ namespace TruthMines.Results.UnitDistanceDensity13D
 noncomputable section
 
 open MeasureTheory Set
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalOmega sphericalOmega_zero sphericalOmega_neg abs_sphericalOmega_le_one
     continuous_sphericalOmega hasDerivAt_sphericalOmega_scale sq_mul_sphericalOmega_add_two
     wallisIntegral wallisIntegral_one wallisIntegral_succ_succ)
-open TruthMines.Core.SphericalBesselProfiles
+open TruthMines.Core.Geometry.SphericalBesselProfiles
 
 @[simp] theorem omega5_zero : omega5 0 = 1 := by simp [omega5]
 @[simp] theorem omega7_zero : omega7 0 = 1 := by simp [omega7]
@@ -119,11 +119,11 @@ theorem omega13_neg (x : ℝ) : omega13 (-x) = omega13 x := by
 /-! ## Universal `cos` Quadratic-Quartic Envelopes -/
 
 theorem one_sub_sq_div_two_le_cos (z : ℝ) : 1 - z ^ 2 / 2 ≤ Real.cos z :=
-  TruthMines.Core.SphericalBesselProfiles.one_sub_sq_div_two_le_cos z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.one_sub_sq_div_two_le_cos z
 
 theorem cos_le_one_sub_sq_add_pow_four (z : ℝ) :
     Real.cos z ≤ 1 - z ^ 2 / 2 + z ^ 4 / 24 :=
-  TruthMines.Core.SphericalBesselProfiles.cos_le_one_sub_sq_add_pow_four z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_le_one_sub_sq_add_pow_four z
 
 /-! ## Integral Representations, Uniform Bounds, and Continuity -/
 
@@ -249,7 +249,7 @@ theorem hasDerivAt_omega13_all (x : ℝ) :
 theorem hasDerivAt_sinc_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun r : ℝ => Real.sinc (r * t))
       ((1 : ℝ) * (Real.cos (ρ * t) - Real.sinc (ρ * t)) / ρ) ρ := by
-  simpa using TruthMines.Core.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
+  simpa using TruthMines.Core.Geometry.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
 
 theorem hasDerivAt_omega5_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun r : ℝ => omega5 (r * t))

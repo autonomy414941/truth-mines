@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.SunflowerBounds
 
-open TruthMines.Core.ChvatalHanson
+open TruthMines.Core.Combinatorics.ChvatalHanson
 
 /-- A family `F` of finite sets is `3`-uniform if every member has cardinality `3`. -/
 def IsThreeUniform {α : Type*} (F : Finset (Finset α)) : Prop :=

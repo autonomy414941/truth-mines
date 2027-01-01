@@ -8,7 +8,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingTe
 open Finset Function Matrix
 open scoped BigOperators
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- Reindexing the lower slots commutes with the genuine moving frame. -/
 theorem frameTensor_reindex5 {κ η : Type*}
@@ -17,7 +17,7 @@ theorem frameTensor_reindex5 {κ η : Type*}
     (T : Fin 5 → (κ → Fin 5) → ℝ) (k : Fin 5) (i : η → Fin 5) :
     frameTensor B (fun r j => T r (j ∘ e)) k i =
       frameTensor B T k (i ∘ e) := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   refine Finset.sum_congr rfl fun r _ => congrArg (fun z => B⁻¹ k r * z) ?_
   refine Fintype.sum_equiv (e.symm.arrowCongr (Equiv.refl (Fin 5))) _ _ fun j => ?_
   have hweight : lowerWeight (fun a b => B a b) i j =
@@ -33,7 +33,7 @@ theorem frameTensor_sum5 {κ J : Type*} [Fintype κ] [DecidableEq κ] [Fintype J
     (T : J → Fin 5 → (κ → Fin 5) → ℝ) (k : Fin 5) (i : κ → Fin 5) :
     frameTensor B (fun r j => ∑ s, T s r j) k i =
       ∑ s, frameTensor B (T s) k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp only [Finset.mul_sum]
   calc
     _ = ∑ r : Fin 5, ∑ s : J, ∑ j : κ → Fin 5,
@@ -48,7 +48,7 @@ theorem frameTensor_add5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     (T U : Fin 5 → (κ → Fin 5) → ℝ) (k : Fin 5) (i : κ → Fin 5) :
     frameTensor B (fun r j => T r j + U r j) k i =
       frameTensor B T k i + frameTensor B U k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp_rw [mul_add, Finset.sum_add_distrib, mul_add, Finset.sum_add_distrib]
 
 theorem frameTensor_sub5 {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -56,14 +56,14 @@ theorem frameTensor_sub5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     (T U : Fin 5 → (κ → Fin 5) → ℝ) (k : Fin 5) (i : κ → Fin 5) :
     frameTensor B (fun r j => T r j - U r j) k i =
       frameTensor B T k i - frameTensor B U k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp_rw [mul_sub, Finset.sum_sub_distrib, mul_sub, Finset.sum_sub_distrib]
 
 theorem frameTensor_const_mul5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     (B : Matrix (Fin 5) (Fin 5) ℝ) (c : ℝ)
     (T : Fin 5 → (κ → Fin 5) → ℝ) (k : Fin 5) (i : κ → Fin 5) :
     frameTensor B (fun r j => c * T r j) k i = c * frameTensor B T k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp_rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ => by ring
 
@@ -102,7 +102,7 @@ private lemma frameTensor_product5 {κ η : Type*}
       rfl
     rw [hw]
     ring
-  unfold frameTensor vectorPush
+  unfold frameTensor mixedPull vectorPush
   simp_rw [hsplit]
   rw [Finset.sum_mul]
   exact Finset.sum_congr rfl fun r _ => by ring

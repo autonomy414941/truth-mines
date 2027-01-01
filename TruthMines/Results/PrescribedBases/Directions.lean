@@ -7,7 +7,7 @@ import Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
-open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis TruthMines.Core.Combinatorics.PowerScaleCounting
 open scoped Classical
 
 namespace TruthMines.Results.PrescribedBases
@@ -45,7 +45,7 @@ theorem sharp_directions_proof (ε : ℝ) (hε : 0 < ε) :
         (S.card : ℝ) ^ 2 ≤ (2 + ε) * p := by
   have he : 0 < ε / 2 := by positivity
   obtain ⟨N,hN⟩ := sharp_prescribed_proof 2 le_rfl _ he
-  obtain ⟨K,hK⟩ := FixedOrderBases.absorb 2 2 (show 0 < 2+ε/2 by positivity)
+  obtain ⟨K,hK⟩ := absorb 2 2 (show 0 < 2+ε/2 by positivity)
     (show 2 + ε/2 < 2 + ε by linarith)
   refine ⟨max N ((K+2)^2), fun q hq hp => ?_⟩
   have : Fact q.Prime := ⟨hp⟩

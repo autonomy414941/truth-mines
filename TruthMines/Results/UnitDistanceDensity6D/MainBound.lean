@@ -100,7 +100,7 @@ theorem upperCubeDensity_le_911_div_50000 {A : Set Space6}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_55 {k : ℕ} (hk : k < 55) :
     ¬ ∃ c : Space6 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 54) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 6) (m := 54) hc
     unitDistanceSupremeDensity_le_911_div_50000
     (by norm_num : (0 : ℝ) ≤ (911 : ℝ) / 50000)
     (by norm_num : ((54 : ℕ) : ℝ) * ((911 : ℝ) / 50000) < 1)
@@ -110,7 +110,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_55 {k : ℕ} (hk : k < 5
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ⁶` requires at least `55` colors. -/
 theorem measurableChromaticNumber_ge_55 :
     55 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 54)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 6) (m := 54)
     unitDistanceSupremeDensity_le_911_div_50000
     (by norm_num : (0 : ℝ) ≤ (911 : ℝ) / 50000)
     (by norm_num : ((54 : ℕ) : ℝ) * ((911 : ℝ) / 50000) < 1)

@@ -7,6 +7,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Identify the polynomial contractions with Ricci of the smooth ingoing metric. -/
 
@@ -36,7 +37,7 @@ theorem rate_gTable (a b m : ℝ) {y : Vec5} (hy : y ∈ belt) (i j k : I) :
     filter_upwards [open_belt.mem_nhds hy] with x hx
     exact gTable_f a b m hx j k
   unfold rate
-  rw [← (gTable a b m j k).rate y hy, pderiv5, partialAlong_congr_nhds _ h]
+  rw [← (gTable a b m j k).rate y hy, pderiv5, Coordinate.partialAlong_congr_nhds _ h]
   rfl
 
 theorem christoffel_num (a b m : ℝ) {y : Vec5} (hy : y ∈ belt) (l i j : I) :
@@ -69,7 +70,7 @@ theorem d_gamma (a b m : ℝ) {y : Vec5} (hy : y ∈ belt) (k l i j : I) :
     filter_upwards [open_belt.mem_nhds hy] with x hx
     exact (eq_div_iff (den_pos a b hx).ne').mpr ((mul_comm _ _).trans
       (christoffel_num a b m hx l i j))
-  rw [pderiv5, partialAlong_congr_nhds _ hh]
+  rw [pderiv5, Coordinate.partialAlong_congr_nhds _ hh]
   exact d_quot _ hy k
 
 theorem d_trace (a b m : ℝ) {y : Vec5} (hy : y ∈ belt) (i j : I) :
@@ -87,7 +88,7 @@ theorem d_trace (a b m : ℝ) {y : Vec5} (hy : y ∈ belt) (i j : I) :
     rw [eq_div_iff (den_pos a b hx).ne', mul_comm, Finset.mul_sum]
     simp only [christoffel_num a b m hx, trace_conn]
   unfold pderiv5
-  rw [← partialAlong_sum _ _ hd, partialAlong_congr_nhds _ hh]
+  rw [← Coordinate.partialAlong_sum _ _ hd, Coordinate.partialAlong_congr_nhds _ hh]
   exact d_quot _ hy j
 
 /-- In the first divergence the term ∂ᵣd cancels the radial

@@ -26,7 +26,7 @@ Real-analytic soundness proofs live in `TruthMines.Core.Verification.TrigHornerS
 
 set_option autoImplicit false
 
-namespace TruthMines.KernelFixedPoint
+namespace TruthMines.Core.Verification.KernelFixedPoint
 
 /-! ### Fixed-Point Scale Constants -/
 
@@ -268,4 +268,4 @@ theorem listNthNat_eq_getElem?_sub {α : Type} (xs : List α) (cur target : Nat)
       simp only [hbeq, Bool.false_eq_true, ↓reduceIte, nat_add_def]
       rw [ih (cur + 1) (by omega), hsub, List.getElem?_cons_succ]
 
-end TruthMines.KernelFixedPoint
+end TruthMines.Core.Verification.KernelFixedPoint

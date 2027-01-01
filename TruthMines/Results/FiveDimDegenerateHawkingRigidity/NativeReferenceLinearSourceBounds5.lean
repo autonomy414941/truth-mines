@@ -14,7 +14,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 lemma nativeTensorFibre_component_abs_le5 {n : ℕ} (u : NativeTensorFibre5 n) (p : NativeTensorIndex5 n) :
     |u p|≤‖u‖ := by

@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.WeakSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 open Finset
 

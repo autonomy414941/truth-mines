@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalLineCharts
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistDirectImage
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveTwistDirectImage
 
 /-! # Naturality of the exceptional ideal comparison under Rees base change -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 variable {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) (I : Ideal R) (J : Ideal S)

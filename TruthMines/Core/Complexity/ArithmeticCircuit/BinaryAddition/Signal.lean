@@ -16,7 +16,7 @@ array cannot delay an already available wire.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.BinaryAddition
 open Brent
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 abbrev Meaning (n : ℕ) := BitVec n → BitVec n → Bool
 abbrev ADag (n m : ℕ) := CircuitDag B (Inputs n) m

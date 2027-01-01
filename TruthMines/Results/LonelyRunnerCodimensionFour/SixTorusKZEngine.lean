@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusKZMod5
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusDAGNodes
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ box (`¬ ∃ x ∈ U, ∀ j, 1 / 5 ≤ distInt (x j)`) is a signed coordinate pe
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: Primitive Sign Normalization, Biased Decoders, and `𝔽_5` Column Helpers -/

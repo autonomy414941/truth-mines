@@ -118,7 +118,7 @@ theorem upperCubeDensity_le_19_div_250000 {A : Set Space14}
 theorem not_exists_measurableUnitDistanceColoring_of_lt_13158 {k : ℕ} (hk : k < 13158) :
     ¬ ∃ c : Space14 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   rintro ⟨c, hc⟩
-  have hge := card_ge_of_measurable_coloring (m := 13157) hc
+  have hge := TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 14) (m := 13157) hc
     unitDistanceSupremeDensity_le_19_div_250000
     (by norm_num : (0 : ℝ) ≤ (19 : ℝ) / 250000)
     (by norm_num : ((13157 : ℕ) : ℝ) * ((19 : ℝ) / 250000) < 1)
@@ -128,7 +128,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_13158 {k : ℕ} (hk : k 
 Every Lebesgue-measurable unit-distance-avoiding coloring of `ℝ¹⁴` requires at least `13158` colors. -/
 theorem measurableChromaticNumber_ge_13158 :
     13158 ≤ measurableChromaticNumber := by
-  exact measurableChromaticNumber_ge_of_supreme_le (m := 13157)
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le (d := 14) (m := 13157)
     unitDistanceSupremeDensity_le_19_div_250000
     (by norm_num : (0 : ℝ) ≤ (19 : ℝ) / 250000)
     (by norm_num : ((13157 : ℕ) : ℝ) * ((19 : ℝ) / 250000) < 1)

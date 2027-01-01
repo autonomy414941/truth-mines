@@ -22,6 +22,8 @@ open scoped Classical
 
 namespace Grid
 
+open TruthMines.Core.InformationTheory.Grid
+
 abbrev Edges := List (Line × Knot)
 
 def chain : Knot → Edges → Bool
@@ -51,8 +53,8 @@ private theorem cover {a : Knot} {e : Edges} (hc : chain a e = true)
         c h₁ h₂ (h a (by simp [knots])) (h b (by simp [knots]))
     rcases he with he|he
     · have h1 : b.v.x = 1 := by
-        change val b.x = 1
-        rw [he,val,div_self scale_pos.ne']
+        change TruthMines.Core.InformationTheory.Grid.val b.x = 1
+        rw [he,TruthMines.Core.InformationTheory.Grid.val,div_self scale_pos.ne']
       exact False.elim (hbx.not_ge (hx1.trans_eq h1.symm))
     · have hm : ∀ d ∈ knots b rest, d ∈ knots a ((l,b)::rest) :=
         fun d hd ↦ List.mem_cons_of_mem _ hd
@@ -64,7 +66,7 @@ theorem square {a : Knot} {e : Edges} (hm : mesh a e = true) (hp : pairs (knots 
   simp only [mesh,Bool.and_eq_true,beq_iff_eq,List.all_eq_true] at hm
   obtain ⟨⟨ha,hc⟩,hg⟩ := hm
   simp only [pairs,List.all_eq_true] at hp
-  have he : a.v.x = 0 := by simp [Knot.v,ha,val]
+  have he : a.v.x = 0 := by simp [Knot.v,ha,TruthMines.Core.InformationTheory.Grid.val]
   refine cover hc hg hx hx1 (he.trans_le hx) _ hy (binEntropy_nonneg hy hy1) ?_
   intro b hb
   rw [score_swap]

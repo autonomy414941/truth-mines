@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.SparseFractions.Grid
-public import TruthMines.Results.ContinuedFractions.LowComplexity
 
 /-!
 # Counting factors of sparse continued fractions
@@ -15,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 

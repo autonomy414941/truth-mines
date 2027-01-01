@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SlicingSharpness.Statement
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 public import TruthMines.Results.SlicingSharpness.Noise
 public import TruthMines.Core.Probability.ProbabilityMixtures
 
@@ -17,24 +17,12 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d : ℕ} {P Q : Measure (Space d)} {A B : ℝ}
-
-lemma Inside.int [IsFiniteMeasure P] (h : Inside P B) {f : Space d → ℝ}
-    (hf : Continuous f) : Integrable f P := by
-  obtain ⟨C,hC⟩ := (isCompact_closedBall (0:Space d) B).exists_bound_of_continuousOn hf.continuousOn
-  refine Integrable.of_bound hf.aestronglyMeasurable C ?_
-  filter_upwards [h] with x hx using hC x (by simpa using hx)
-
-lemma Inside.first [IsFiniteMeasure P] (h : Inside P B) : First P := h.int continuous_norm
-
-lemma ae_half {p : Space d → Prop} (hp : ∀ᵐ x ∂P, p x) (hq : ∀ᵐ x ∂Q, p x) :
-    ∀ᵐ x ∂half P Q, p x :=
-  Measure.ae_smul_measure (ae_add_measure_iff.mpr ⟨hp,hq⟩) _
 
 variable [NeZero d]
 
@@ -95,7 +83,7 @@ lemma ae_cloud [IsProbabilityMeasure P] {R a : ℝ} {p : Space d → Prop}
   filter_upwards [noise_norm d] with z hz
   filter_upwards [h] with x hx using hx z hz
 
-lemma Inside.cloud [IsProbabilityMeasure P] (h : Inside P B) (R a : ℝ) :
+lemma inside_cloud [IsProbabilityMeasure P] (h : Inside P B) (R a : ℝ) :
     Inside (cloud R a P) (B + |a| + 2*|R|) := by
   apply ae_cloud (measurableSet_le (by fun_prop) (by fun_prop))
   filter_upwards [h] with x hx z hz
@@ -108,6 +96,6 @@ lemma cloud_integral [IsProbabilityMeasure P] (h : Inside P B) (R a : ℝ)
       ∫ z, ∫ x, f (x + axis d a + lateral R z) ∂P ∂noise d := by
   rw [cloud,integral_map (by fun_prop) hf.aestronglyMeasurable]
   apply integral_prod
-  exact ((h.cloud R a).int hf).comp_aemeasurable (by fun_prop)
+  exact ((inside_cloud h R a).int hf).comp_aemeasurable (by fun_prop)
 
 end TruthMines.SlicingSharpness

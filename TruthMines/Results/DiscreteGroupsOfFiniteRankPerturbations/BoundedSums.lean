@@ -21,7 +21,7 @@ corresponding elements. Hence the finite sums of the operators `s n - 1` have no
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -102,7 +102,8 @@ theorem exists_almostFixesRanges {𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)}
   choose σ hσ𝒢 hσp hσL hσ using step
   let next : ℕ → State → State := fun n W => ⟨W.1 ⊔ (displacement (σ n W)).range, by
     have := W.2.1
-    have := finiteDimensional_range_displacement (hfin _ (hσ𝒢 n W))
+    have : FiniteDimensional ℝ (displacement (σ n W)).range :=
+      (hfin _ (hσ𝒢 n W)).finiteDimensional_range
     infer_instance, sup_le W.2.2 (by
       rintro _ ⟨x, rfl⟩
       exact hσL n W x)⟩

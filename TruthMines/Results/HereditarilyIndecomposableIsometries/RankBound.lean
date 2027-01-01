@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Topology.PointwiseMetric
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.InvariantSubspace
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.SingleIsometry
@@ -18,6 +19,8 @@ them has interior points, and finitely many translates of a neighbourhood of `1`
 -/
 
 @[expose] public section
+
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 open Module Set
 
@@ -137,21 +140,6 @@ theorem isClosed_rankSet (R : ℕ) : IsClosed (rankSet Y R) := by
     isCompact_iff_compactSpace.mp (isCompact_sphere (0 : ℂ) 1)
   exact isClosedMap_snd_of_compactSpace C hC
 
-omit [NormedSpace ℂ Y] in
-/-- An open set in the topology of pointwise convergence contains a basic neighbourhood of each of
-its points. -/
-theorem exists_finset_dist_lt {V : Set (Y → Y)} (hV : IsOpen V) {f : Y → Y} (hf : f ∈ V) :
-    ∃ (I : Finset Y) (ε : ℝ), 0 < ε ∧ ∀ f', (∀ y ∈ I, dist (f' y) (f y) < ε) → f' ∈ V := by
-  classical
-  obtain ⟨I, u, hu, hIu⟩ := isOpen_pi_iff.mp hV f hf
-  have h1 : ∀ y ∈ I, ∃ ε > 0, Metric.ball (f y) ε ⊆ u y := fun y hy =>
-    Metric.isOpen_iff.mp (hu y hy).1 _ (hu y hy).2
-  choose! ε hε hball using h1
-  rcases I.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨∅, 1, one_pos, fun f' _ => hIu (by simp)⟩
-  · refine ⟨I, I.inf' hne ε, (Finset.lt_inf'_iff hne).mpr hε, fun f' h => hIu fun y hy => ?_⟩
-    exact hball y hy (Metric.mem_ball.mpr ((h y hy).trans_le (Finset.inf'_le ε hy)))
-
 /-- An operator for which no `R + 1` values are linearly independent has rank at most `R`. -/
 theorem finiteDimensional_range_of_forall (A : Y →ₗ[ℂ] Y) (R : ℕ)
     (h : ∀ v : Fin (R + 1) → Y, ¬ LinearIndependent ℂ fun i => A (v i)) :
@@ -171,17 +159,10 @@ theorem finiteDimensional_range_of_forall (A : Y →ₗ[ℂ] Y) (R : ℕ)
   rw [← finrank_eq_rank, Nat.cast_lt] at h1
   exact Nat.lt_succ_iff.mp h1
 
-theorem IsFinitary.finiteDimensional_range {g : Y ≃ₗᵢ[ℂ] Y} (hg : IsFinitary g) :
-    FiniteDimensional ℂ (subOne g : Y →ₗ[ℂ] Y).range := by
-  obtain ⟨M, hMfin, hM⟩ := hg
-  refine Submodule.finiteDimensional_of_le (S₂ := M) ?_
-  rintro _ ⟨y, rfl⟩
-  exact hM y
-
 /-- If a finite-rank isometry `g` of an infinite-dimensional space differs from a scalar by an
 operator of rank at most `R`, then `g - 1` has rank at most `R`. -/
 theorem finrank_range_le_of_mem_rankSet (hY : ¬ FiniteDimensional ℂ Y) {g : Y ≃ₗᵢ[ℂ] Y}
-    (hg : IsFinitary g) {R : ℕ} (h : (g : Y → Y) ∈ rankSet Y R) :
+    (hg : IsFiniteRankIsometry g) {R : ℕ} (h : (g : Y → Y) ∈ rankSet Y R) :
     finrank ℂ (subOne g : Y →ₗ[ℂ] Y).range ≤ R := by
   obtain ⟨c, hc⟩ := h
   let A : Y →ₗ[ℂ] Y := (g.toLinearEquiv : Y →ₗ[ℂ] Y) - (c : ℂ) • LinearMap.id
@@ -214,7 +195,7 @@ group of finite-rank isometries such that the vectors in finite-dimensional `�
 are dense. Then the ranks of the operators `g - 1`, for `g ∈ 𝒢`, are bounded. -/
 theorem IsHereditarilyIndecomposable.exists_finrank_range_le [CompleteSpace Y]
     (hY : IsHereditarilyIndecomposable Y) (𝒢 : Subgroup (Y ≃ₗᵢ[ℂ] Y))
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) (hD : Dense {y | HasFiniteOrbit 𝒢 y}) :
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) (hD : Dense {y | HasFiniteOrbit 𝒢 y}) :
     ∃ R : ℕ, ∀ g ∈ 𝒢, finrank ℂ (subOne g : Y →ₗ[ℂ] Y).range ≤ R := by
   classical
   let 𝒦 : Set (Y → Y) := closure (functionSet 𝒢)
@@ -240,7 +221,7 @@ theorem IsHereditarilyIndecomposable.exists_finrank_range_le [CompleteSpace Y]
   obtain ⟨V', hV'sub, hV'open, hf₀V'⟩ := mem_interior.mp hf₀
   obtain ⟨V, hV, rfl⟩ := isOpen_induced_iff.mp hV'open
   obtain ⟨_, hg₀V, g₀, hg₀, rfl⟩ := mem_closure_iff.mp f₀.2 V hV hf₀V'
-  obtain ⟨I, ε, hε, hI⟩ := exists_finset_dist_lt hV hg₀V
+  obtain ⟨I, ε, hε, hI⟩ := TruthMines.Core.Topology.PointwiseMetric.exists_finset_dist_lt hV hg₀V
   let W : (Y → Y) → Set (Y → Y) := fun f' => {f | ∀ y ∈ I, dist (f y) (f' y) < ε}
   have hWopen : ∀ f', IsOpen (W f') := by
     intro f'
@@ -274,8 +255,10 @@ theorem IsHereditarilyIndecomposable.exists_finrank_range_le [CompleteSpace Y]
     have hq : q ∈ (Subtype.val ⁻¹' rankSet Y R : Set 𝒦) := hV'sub hakV
     exact hq
   have h1 := finrank_range_le_of_mem_rankSet hY.infinite (hfin _ hak) hakR
-  have h2 := (hfin _ hak).finiteDimensional_range
-  have h3 := (hfin _ (𝒢.inv_mem ha)).finiteDimensional_range
+  have h2 : FiniteDimensional ℂ (subOne (a * k) : Y →ₗ[ℂ] Y).range :=
+    (hfin _ hak).finiteDimensional_range
+  have h3 : FiniteDimensional ℂ (subOne a⁻¹ : Y →ₗ[ℂ] Y).range :=
+    (hfin _ (𝒢.inv_mem ha)).finiteDimensional_range
   have h4 : (subOne k : Y →ₗ[ℂ] Y).range ≤ (subOne a⁻¹ : Y →ₗ[ℂ] Y).range ⊔
       (subOne (a * k) : Y →ₗ[ℂ] Y).range.map (a⁻¹.toLinearEquiv : Y →ₗ[ℂ] Y) := by
     rintro _ ⟨y, rfl⟩

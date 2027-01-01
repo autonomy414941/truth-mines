@@ -34,7 +34,7 @@ private theorem matrix_exp_eigenvector (hH : H.IsHermitian) (z : ℂ) (j : n) :
   let U : Matrix n n ℂ := (hH.eigenvectorUnitary : Matrix n n ℂ)
   have hmat : exp (z • H) =
       U * Matrix.diagonal (fun k => Complex.exp (z * (hH.eigenvalues k : ℂ))) * star U :=
-    TruthMines.Core.exp_smul_isHermitian_eq_conj_diagonal hH z
+    TruthMines.Core.LinearAlgebra.exp_smul_isHermitian_eq_conj_diagonal hH z
   apply WithLp.ofLp_injective 2
   rw [Matrix.ofLp_toEuclideanCLM, hmat, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   change U *ᵥ (Matrix.diagonal (fun k => Complex.exp (z * (hH.eigenvalues k : ℂ))) *ᵥ

@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BinaryMultiplyingChannel
 
-open Finset Real Filter TruthMines.BMC
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real Filter TruthMines.BMC
 
 private theorem opening_entropy : 108.141750 ≤ ent 121 54 := by
   apply ent_lower (by norm_num) (by norm_num) 12

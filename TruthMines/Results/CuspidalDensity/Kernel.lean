@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! # Contour estimates with a variable gap from minus one -/
@@ -9,10 +10,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothIntegrand)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory
@@ -28,32 +31,17 @@ theorem decay_pos {δ : ℝ} (hδ : 0 < δ) (k : ℕ) : 0 < decay δ k := by
 theorem kernel_decay {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1) {k l : ℕ} (hl : l ≤ k)
     {z : ℂ} (hz : δ - 1 ≤ z.re) :
     ‖rieszNumerator k z‖ ≤ decay δ k / (1 + |z.im|) ^ l := by
-  have hh (j : ℕ) : (1 + |z.im|) / (2 / δ) ≤ ‖z + (j : ℂ) + 1‖ := by
-    have h1 := Complex.re_le_norm (z + (j : ℂ) + 1)
-    have h2 := Complex.abs_im_le_norm (z + (j : ℂ) + 1)
-    simp only [add_re, natCast_re, one_re, add_im, natCast_im, add_zero, one_im] at h1 h2
-    rw [div_div_eq_mul_div, div_le_iff₀ (by norm_num)]
-    linarith [mul_le_of_le_one_right (abs_nonneg z.im) hδ', Nat.cast_nonneg (α := ℝ) j]
-  have hprod : ((1 + |z.im|) / (2 / δ)) ^ k ≤ ∏ j ∈ range k, ‖z + (j : ℂ) + 1‖ :=
-    (by simp only [prod_const, card_range] : ((1 + |z.im|) / (2 / δ)) ^ k =
-      ∏ _j ∈ range k, ((1 + |z.im|) / (2 / δ))).trans_le
-      (prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hh j))
-  refine le_trans ?_ (div_le_div_of_nonneg_left (decay_pos hδ k).le
-    (by positivity) (pow_le_pow_right₀ (by simp) hl))
-  rw [rieszNumerator, norm_div, Complex.norm_natCast, norm_prod, decay,
-    ← div_div_eq_mul_div, ← div_pow]
-  exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
+  have hK : (2 : ℝ) ≤ 2 / δ := (le_div_iff₀ hδ).mpr (by linarith)
+  have he : (2 : ℝ) / (2 / δ) = δ := by field_simp [hδ.ne']
+  exact norm_riesz_margin_decay hK hl (by rw [he]; linarith)
 
 theorem kernel_mul {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1)
     {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : δ - 1 ≤ z.re)
     {f : ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
     ‖f * rieszNumerator k z‖ ≤ B * decay δ k / (1 + |z.im|) ^ 2 := by
-  rw [norm_mul]
-  refine (mul_le_mul hf (kernel_decay hδ hδ' hk hz) (norm_nonneg _)
-    (by positivity)).trans (le_of_eq ?_)
-  rw [pow_add]
-  have ht : 0 < 1 + |z.im| := by positivity
-  field_simp
+  have hK : (2 : ℝ) ≤ 2 / δ := (le_div_iff₀ hδ).mpr (by linarith)
+  have he : (2 : ℝ) / (2 / δ) = δ := by field_simp [hδ.ne']
+  exact norm_riesz_margin_product hK hk (by rw [he]; linarith) hB hf
 
 theorem smooth_zero_shift {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4)
     {k m : ℕ} (hk : m + 2 ≤ k) {s : ℂ} (hs : 1 / 2 + δ ≤ s.re) (hs' : s.re ≤ 1)

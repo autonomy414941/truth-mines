@@ -1,6 +1,9 @@
 module
 
 public import TruthMines.Results.SuperellipticAndMordellBounds.CurveRadicalAndKummerUnramified
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Curve- and Field-Uniform Sub-Exponential Bounds for General Hyperelliptic Equations
@@ -58,9 +61,15 @@ open scoped Classical BigOperators NumberField Polynomial nonZeroDivisors
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 universe u
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi subexpPsi_ge_2)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 

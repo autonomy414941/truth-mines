@@ -4,7 +4,6 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.TidalShea
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.LocalBoxDiamond
 public import TruthMines.Results.BlackHoleUniqueness.Defs
 import TruthMines.Results.StrongCosmicCensorship.ShiftedCurvatureLp
-import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Function.Jacobian
@@ -26,6 +25,9 @@ open Set Filter Topology Bundle FiberBundle MeasureTheory
 open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
+
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 continuous_spatialProj4 joinTimeSpatialCLE4)
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
@@ -198,7 +200,7 @@ lemma underGraph_metric_smooth_and_coercive
     have hev : (fun z => cMetricInChart4 g_ext B.c z μ ν) =ᶠ[𝓝 w]
         (fun z => metricInChart4 g.toPseudoRiemannianMetric cp z μ ν) := by
       filter_upwards [cp.open_target.mem_nhds hw_cp] with z hz
-      dsimp [metricInChart4, cMetricInChart4]
+      dsimp [metricInChart4, cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
       have hz_src : cp.symm z ∈ cp.source := cp.map_target hz
       have hsymm := pullbackChart4_symm_ι hc0 B.c B.hc_atlas q₀ hz
       have hmf1 := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hz_src (basisVec4 μ)
@@ -216,7 +218,7 @@ lemma underGraph_metric_smooth_and_coercive
   have hK_ne : (underGraphBox4 B).Nonempty := ⟨0, h0_mem⟩
   have hM_cont : ∀ a b : Fin 4,
       ContinuousOn (fun w => cMetricInChart4 g_ext B.c w a b) (underGraphBox4 B) :=
-    fun a b => (cMetricInChart4_continuousOn g_ext B.c B.hc_atlas a b).mono hK_sub
+    fun a b => (C0ExtensionChart.chartComponents_continuousOn g_ext B.c B.hc_atlas basisVec4 a b).mono hK_sub
   have hg00_pos : ∀ w ∈ underGraphBox4 B, 0 < -cMetricInChart4 g_ext B.c w 0 0 := by
     intro w hw
     obtain ⟨ht, hx⟩ := (mem_underGraphBox4_iff B w).mp hw
@@ -329,7 +331,7 @@ lemma underGraph_metric_smooth_and_coercive
     have hWW_nn : 0 ≤ g_ext.form x W_perp W_perp := by
       by_cases hW0 : W_perp = 0
       · simp [hW0]
-      · exact (continuousMetric_positive_perpendicular g_ext hT₀_neg hW0 horth).le
+      · exact (g_ext.positive_perpendicular hT₀_neg hW0 horth).le
     have hQ_eq : Q_obs (w, u) = (-g_ext.form x T₀ T₀) * α ^ 2 + g_ext.form x W_perp W_perp := by
       dsimp [Q_obs]
       rw [← hUU, ← hTU, ← hT₀_sq]
@@ -350,7 +352,7 @@ lemma underGraph_metric_smooth_and_coercive
         have hp : mvfderiv I₄ B.c x U = u := AtlasChart.push_field B.c B.hc_atlas u hx_src
         rw [hU0, map_zero] at hp
         exact hu_ne hp.symm
-      have hWW_pos := continuousMetric_positive_perpendicular g_ext hT₀_neg hW_ne horth
+      have hWW_pos := g_ext.positive_perpendicular hT₀_neg hW_ne horth
       rw [hα0]; nlinarith [hWW_pos]
     · have h1 : 0 < (-g_ext.form x T₀ T₀) * α ^ 2 :=
         mul_pos (by linarith [hT₀_neg]) (sq_pos_of_ne_zero hα0)

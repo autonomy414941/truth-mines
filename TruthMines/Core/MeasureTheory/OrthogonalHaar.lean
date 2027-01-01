@@ -18,9 +18,9 @@ The orthogonal group acts transitively on the unit sphere by Householder reflect
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.OrthogonalHaar
+namespace TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open MeasureTheory Set Finset
+open _root_.MeasureTheory Set Finset
 open scoped Matrix BigOperators
 
 /-- The orthogonal group `O(d)` as a subgroup of `d × d` real matrices. -/
@@ -336,4 +336,4 @@ theorem inner_e0 {d : ℕ} [NeZero d] (q : EuclideanSpace ℝ (Fin d)) :
   rw [inner_eq_sum]
   simp [e0]
 
-end TruthMines.Core.OrthogonalHaar
+end TruthMines.Core.MeasureTheory.OrthogonalHaar

@@ -4,7 +4,7 @@ public import TruthMines.Results.SparseFractions.Independence
 public import TruthMines.Results.SparseFractions.Necessity
 public import TruthMines.Results.SparseFractions.Complexity
 public import TruthMines.Results.ContinuedFractions.Disjoint
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Exact criteria for joint algebraic independence
@@ -21,11 +21,12 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 variable {I : Type} {a : ℤ} {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 
@@ -49,7 +50,7 @@ theorem one_iff (hu : Grid u) (hd : ∀ i, Sparse u 1 (d i)) :
   independent_iff le_rfl hu hd (positive_column hd)
 
 theorem over_of_linear {K : IntermediateField qbar ℂ} (hK : ProductField K)
-    (hd : ∀ i, ∃ b, Alphabet (d i) b) (hc : ∀ i, ContinuedFractions.LinearComplexity (d i)) :
+    (hd : ∀ i, ∃ b, Alphabet (d i) b) (hc : ∀ i, TruthMines.Core.NumberTheory.ContinuedFractions.LinearComplexity (d i)) :
     AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔
       AlgebraicIndependent ℚ (fun i => value (d i)) := by
   let f := Complex.ofRealHom.toRatAlgHom
@@ -61,7 +62,7 @@ theorem over_of_linear {K : IntermediateField qbar ℂ} (hK : ProductField K)
     have hm (i : I) : (value (d i) : ℂ) ∈ fractionField := by
       obtain ⟨b,hb⟩ := hd i
       exact IntermediateField.subset_adjoin qbar _ ⟨d i,b,hb,hc i,rfl⟩
-    refine algebraicIndependent_of_disjoint (ContinuedFractions.disjoint hK)
+    refine TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint (ContinuedFractions.disjoint hK)
       (fun i => ?_) (h.map' f.injective).algebraicClosure
     exact (le_sup_left.trans (IntermediateField.le_acl _)) (hm i)
 

@@ -40,6 +40,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -1196,8 +1200,7 @@ lemma image_graphShearEquiv4_eq_underGraphCollar4
     refine ⟨(f (spatialProj4 y) - y 0, spatialProj4 y), ?_, ?_⟩
     · exact ⟨⟨by linarith, by linarith⟩, hy'⟩
     · simp only [graphShearEquiv4_apply]
-      ext a
-      fin_cases a <;> simp [joinTimeSpatial4, mkVec4, spatialProj4]
+      rw [sub_sub_cancel, joinTimeSpatial4_spatialProj4]
 
 /-- 1D optical pullback `L^q` integrability (`1 ≤ q`): on `{y ∈ U_col | b_half ≤ ξ₀ y}` where
 `ξ₀ y = pderiv4 0 V_opt y > 0`, pulling back any nonnegative measurable `H_v ∈ L^q(-V_max, 0)`
@@ -1397,8 +1400,6 @@ lemma memLp_indicator_optical_pullback4
 
 
 /-! ## Section 3: Intrinsic Double-Null Tidal Structure and Auxiliary Windowed Test Tensor -/
-
-
 
 /-- Coordinate components of a smooth `1`-form `α` in any maximal-atlas chart `cp` are `C^∞` on
 `cp.target`. -/

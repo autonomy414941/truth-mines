@@ -15,8 +15,11 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
 open Core.NumberTheory.Transcendence CurvePeriods
-open MahlerPeriods Module IntermediateField
+open Module IntermediateField
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 variable (K : IntermediateField ℚ ℂ) [NumberField K] [Sampling]
 
@@ -48,7 +51,7 @@ theorem blockField_disjoint : LinearDisjointOver K (blockField K) PeriodComplex 
 
 variable {K} {z : ℂ}
 
-theorem Approximable.mem (h : Approximable K z) : z ∈ blockField K :=
+theorem approximable_mem_blockField (h : Approximable K z) : z ∈ blockField K :=
   subset_adjoin K (blockAlgebra K : Set ℂ) h
 
 /-- No additional algebraic values, even with curve periods as coefficients. -/

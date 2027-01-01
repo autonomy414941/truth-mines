@@ -1,6 +1,13 @@
 module
 
-public import TruthMines.Results.TwoCycleReset.Profile
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!

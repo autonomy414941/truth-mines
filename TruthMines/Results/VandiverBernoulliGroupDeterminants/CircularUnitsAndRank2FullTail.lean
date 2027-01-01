@@ -26,6 +26,7 @@ set_option autoImplicit false
 namespace TruthMines.VandiverBernoulliGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot)
 open Finset PowerSeries Polynomial
 
 /-! ## Cyclic group ring `(ZMod p → ℤ)` and its three homomorphisms -/
@@ -341,7 +342,7 @@ theorem prod_cycEval_unitGen {K : Type*} [Field K] [CharZero K] {p : ℕ} [NeZer
     conv_rhs => rw [← Nat.div_add_mod n p, pow_add, pow_mul, hζ.pow_eq_one, one_pow, one_mul]
   have hmul_val : ∀ x y : ZMod p, ζ ^ (x * y).val = (ζ ^ x.val) ^ y.val := by
     intro x y; rw [ZMod.val_mul, hpow_mod, pow_mul]
-  have hprod_p := prod_one_sub_pow_primitiveRoot hp hζ
+  have hprod_p := prod_zmod_one_sub_pow_isPrimitiveRoot hζ
   apply mul_left_cancel₀ (a := ∏ c ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ c.val))
     (by rw [hprod_p]; exact hp_ne)
   rw [mul_one, ← Finset.prod_mul_distrib]

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Statement
-public import TruthMines.Results.Cobham.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.ShiftSpace
 
 /-!
 # Affine codings of finite words
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
-open Core.NumberTheory Arith MahlerPeriods Filter Finset
+open Core.NumberTheory Arith Filter Finset
 
 variable {A K : Type} [Field K] (r t : A → K)
 

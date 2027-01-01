@@ -110,7 +110,7 @@ Write $c_j=\log |a_j|_p/\log a_j$. We have $c_i\ne c_j$ for $j\ne i$.
   [relation of width at most $d$](Width.lean) in the $p$-rates,
   with $d$ depending only on $H,N$ and the place. Translating one
   dependence produces [many independent relations](Nullity.lean).
-  If all width-$d$ windows were independent, [counting ranks](Windows.lean)
+  If all width-$d$ windows were independent, [counting ranks](../../Core/LinearAlgebra/GreedyBasis/Threshold.lean)
   across thresholds would separate the weights of two bases by at least
   $d$ times the nullity. The [local height bound](Cost.lean) forbids
   this for sufficiently large $d$.

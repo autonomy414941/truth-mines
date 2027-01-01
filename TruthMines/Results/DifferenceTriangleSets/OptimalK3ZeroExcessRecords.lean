@@ -42,7 +42,7 @@ Pure-kernel certificates and infinite-family consequences for `k = 3` (`M = 3` i
 
 set_option autoImplicit false
 
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

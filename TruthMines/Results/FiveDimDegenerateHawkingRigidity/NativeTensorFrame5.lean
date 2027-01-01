@@ -9,13 +9,14 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeDilation
 open Finset Function Matrix Set
 open scoped BigOperators
 open TruthMines.Core.Geometry.Lorentzian
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
-namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity.TensorPull5
+namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
 def frameTensor (B : Matrix ι ι ℝ) (T : ι→(κ→ι)→ℝ) : ι→(κ→ι)→ℝ :=
-  vectorPush (fun a b=>B⁻¹ a b) (lowerPull (fun a b=>B a b) T)
+  mixedPull B T
 
 omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
 lemma vectorPush_matrix_mul (A B : Matrix ι ι ℝ) (T : ι→(κ→ι)→ℝ) :
@@ -134,4 +135,4 @@ lemma lowerPull_bound {J : ι→ι→ℝ} {T : ι→(κ→ι)→ℝ} {C D : ℝ}
       exact mul_le_mul (lowerWeight_bound hJ i j) (hT k j) (abs_nonneg _) (pow_nonneg hC _)
     _ = _ := by simp [mul_assoc]
 
-end TruthMines.Results.FiveDimDegenerateHawkingRigidity.TensorPull5
+end TruthMines.Results.FiveDimDegenerateHawkingRigidity

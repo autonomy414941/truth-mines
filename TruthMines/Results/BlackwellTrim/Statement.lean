@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackwellPerfect.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Statement: Early disclosure on Blackwell's binary multiplying channel
@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellTrim
 
-open Real TruthMines.BMC
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- Fixed-length, zero-error exchange with noiseless feedback.
 The cubic is increasing for x at least one. -/

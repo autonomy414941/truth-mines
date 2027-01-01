@@ -58,6 +58,7 @@ super-quasinilpotent factorial decay condition `IsSuperQuasinilpotent A`
 open Polynomial Module Filter Topology Metric Set
 open scoped InnerProductSpace ENNReal NNReal
 open TruthMines.Core
+open TruthMines.Core.OperatorTheory
 
 noncomputable section
 

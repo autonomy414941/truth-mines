@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Quotient
 public import TruthMines.Results.HybridDensity.FirstMoment
 public import TruthMines.Results.HybridDensity.BandBound
@@ -16,6 +18,9 @@ samples belonging to the same primitive character.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band band_nonneg band_le_one poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open Complex Finset DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

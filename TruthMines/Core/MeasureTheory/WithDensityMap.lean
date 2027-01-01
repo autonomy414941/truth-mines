@@ -10,7 +10,7 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 open MeasureTheory MeasureTheory.Measure Set
 open scoped ENNReal
 
-namespace TruthMines.Core.MeasureTransport
+namespace TruthMines.Core.MeasureTheory.MeasureTransport
 
 /-- Push a density through a measurable equivalence by composing it with the inverse. -/
 theorem map_withDensity_equiv {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
@@ -51,4 +51,4 @@ theorem map_withDensity_eq_self_of_reciprocal {X : Type*} [MeasurableSpace X] (e
   rw [map_withDensity_equiv e μ hw, hμ, withDensity_smul_measure, hw',
     withDensity_smul _ hw, smul_smul, hab, one_smul]
 
-end TruthMines.Core.MeasureTransport
+end TruthMines.Core.MeasureTheory.MeasureTransport

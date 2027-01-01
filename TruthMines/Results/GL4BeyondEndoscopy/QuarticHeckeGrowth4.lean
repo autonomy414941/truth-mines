@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticArtinDivisibility
-public import TruthMines.Results.BeyondEndoscopySymPower.MellinVerticalDecay
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaStripBounds
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Continuation
 
 /-! # Explicit horizontal-sequence bounds for genuine Hecke L-functions
@@ -22,9 +22,9 @@ open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.CFT
 open TruthMines.Core.NumberTheory.Arith.Thesis
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE (exists_gamma_strip_exp_bounds)
 
 section TateBound
 variable (K : Type) [Field K] [NumberField K]

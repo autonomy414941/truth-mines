@@ -15,9 +15,12 @@ can change. Their directions are preserved.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling] [Fintype A]
@@ -32,7 +35,7 @@ def uses (v w : Place K) (p : ℝ × ℝ) (x : A → ℕ → K) (u : ℕ → ℕ
 theorem moderate_form (hm : ∀ i, Moderate (x i))
     (hc : ∀ i, controlled v w p (fun j => c j i)) (j : ℕ) :
     Moderate (form x c j) :=
-  moderate_sum (fun i => (hm i).mul (coeff_moderate ((hc i).coefficient j)))
+  Moderate.sum (fun i => (hm i).mul (coeff_moderate ((hc i).coefficient j)))
 
 private theorem uses.reduce (h : uses v w p x u) {b : A → ℕ → K}
     (hb : ∀ i, b i ∈ coeff K) (he : atScale (∑ i, x i * b i) = 0) (k : A) :
@@ -52,7 +55,7 @@ theorem clear_denominator {A : Type} [Fintype A] {x : A → ℕ → K} (hm : ∀
   · refine ⟨A,inferInstance,x,1,hm,hx,coeff_mem (shifts K).one_mem,
       shift_ne (shifts K).one_mem,fun v w p u hu => ?_⟩
     simpa only [mul_one] using hu
-  unfold Free at hx
+  unfold Free FreeOn at hx
   push Not at hx
   obtain ⟨b,hb,he,k,hk⟩ := hx
   obtain ⟨I,hI,z,d,hz,hf,hd,hn,h⟩ := clear_denominator
@@ -75,7 +78,7 @@ theorem extract_on {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K) (v : Place 
   have hM {u : ℕ → K} (hu : u ∈ coeffOn S) : Moderate u :=
     coeff_moderate (Submodule.span_mono (show (S : Set (ℕ → K)) ⊆ shifts K from hS) hu)
   by_cases hn : ∃ i, atScale (x i) ≠ 0
-  · obtain ⟨W,_,h⟩ := hf.accuracy hS hm hn v (1 - r)
+  · obtain ⟨W,_,h⟩ := PadicDynamics.FreeOn.accuracy hf hS hm hn v (1 - r)
     refine ⟨-W,fun b hb ht i => ⟨hM (hb i),fun hi => ?_⟩⟩
     have hu := tiny_of_below ht
     rw [neg_neg] at hu

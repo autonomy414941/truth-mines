@@ -3,6 +3,10 @@ module
 public import Mathlib.Topology.Order.IntermediateValue
 public import TruthMines.Results.LittlewoodConjecture.FibonacciLatticeAndCoprimeSieve
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Continuum Golden-Ratio Interval in the Multiplicative Dirichlet Spectrum (`Schleischitz Problem 4`)
 
@@ -79,23 +83,6 @@ theorem half_notMem_multiplicativeDirichletSpectrum :
 
 /-! ## Section 2: Lipschitz Perturbation and Window-Maximum Intermediate Value Theorem -/
 
-/-- `nearestIntDist` is `1`-Lipschitz on `ℝ`: `|‖x‖ - ‖y‖| ≤ |x - y|`. -/
-theorem abs_nearestIntDist_sub_le (x y : ℝ) :
-    |nearestIntDist x - nearestIntDist y| ≤ |x - y| := by
-  have h_le_abs : ∀ u : ℝ, nearestIntDist u ≤ |u| := by
-    intro u
-    simpa using nearestIntDist_le_abs_sub_int u 0
-  have h1 : nearestIntDist x - nearestIntDist y ≤ |x - y| := by
-    have ha := nearestIntDist_add_le y (x - y)
-    rw [add_sub_cancel] at ha
-    linarith [h_le_abs (x - y)]
-  have h2 : nearestIntDist y - nearestIntDist x ≤ |x - y| := by
-    have hb := nearestIntDist_add_le x (y - x)
-    rw [add_sub_cancel] at hb
-    have hsymm : |y - x| = |x - y| := abs_sub_comm y x
-    linarith [h_le_abs (y - x), hsymm]
-  exact abs_sub_le_iff.mpr ⟨h1, h2⟩
-
 /-- Finite-scale perturbation inequality for `uniformLittlewoodMinNat N`:
 `|V_N(x₁, y₁) - V_N(x₂, y₂)| ≤ N · (|x₁ - x₂| + |y₁ - y₂|)`. -/
 theorem abs_uniformLittlewoodMinNat_sub_le (N : ℕ) (x1 y1 x2 y2 : ℝ) :
@@ -103,56 +90,56 @@ theorem abs_uniformLittlewoodMinNat_sub_le (N : ℕ) (x1 y1 x2 y2 : ℝ) :
       (N : ℝ) * (|x1 - x2| + |y1 - y2|) := by
   by_cases hN : 1 ≤ N
   · have hterm' : ∀ (a b u v : ℝ), ∀ q ∈ Finset.Icc 1 N,
-        nearestIntDist ((q : ℝ) * u) * nearestIntDist ((q : ℝ) * v) -
-          nearestIntDist ((q : ℝ) * a) * nearestIntDist ((q : ℝ) * b) ≤
+        distInt ((q : ℝ) * u) * distInt ((q : ℝ) * v) -
+          distInt ((q : ℝ) * a) * distInt ((q : ℝ) * b) ≤
           (N : ℝ) * (|a - u| + |b - v|) := by
         intro a b u v q hq
         have hqN : (q : ℝ) ≤ (N : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hq).2
-        have hda : |nearestIntDist ((q : ℝ) * a) - nearestIntDist ((q : ℝ) * u)| ≤
+        have hda : |distInt ((q : ℝ) * a) - distInt ((q : ℝ) * u)| ≤
             (N : ℝ) * |a - u| := by
           calc
-            |nearestIntDist ((q : ℝ) * a) - nearestIntDist ((q : ℝ) * u)|
-                ≤ |(q : ℝ) * a - (q : ℝ) * u| := abs_nearestIntDist_sub_le _ _
+            |distInt ((q : ℝ) * a) - distInt ((q : ℝ) * u)|
+                ≤ |(q : ℝ) * a - (q : ℝ) * u| := abs_distInt_sub_distInt_le _ _
             _ = (q : ℝ) * |a - u| := by
                   rw [← mul_sub, abs_mul, abs_of_nonneg (Nat.cast_nonneg q)]
             _ ≤ (N : ℝ) * |a - u| := mul_le_mul_of_nonneg_right hqN (abs_nonneg _)
-        have hdb : |nearestIntDist ((q : ℝ) * b) - nearestIntDist ((q : ℝ) * v)| ≤
+        have hdb : |distInt ((q : ℝ) * b) - distInt ((q : ℝ) * v)| ≤
             (N : ℝ) * |b - v| := by
           calc
-            |nearestIntDist ((q : ℝ) * b) - nearestIntDist ((q : ℝ) * v)|
-                ≤ |(q : ℝ) * b - (q : ℝ) * v| := abs_nearestIntDist_sub_le _ _
+            |distInt ((q : ℝ) * b) - distInt ((q : ℝ) * v)|
+                ≤ |(q : ℝ) * b - (q : ℝ) * v| := abs_distInt_sub_distInt_le _ _
             _ = (q : ℝ) * |b - v| := by
                   rw [← mul_sub, abs_mul, abs_of_nonneg (Nat.cast_nonneg q)]
             _ ≤ (N : ℝ) * |b - v| := mul_le_mul_of_nonneg_right hqN (abs_nonneg _)
         have hid :
-            nearestIntDist ((q : ℝ) * u) * nearestIntDist ((q : ℝ) * v) -
-              nearestIntDist ((q : ℝ) * a) * nearestIntDist ((q : ℝ) * b) =
-            nearestIntDist ((q : ℝ) * u) *
-              (nearestIntDist ((q : ℝ) * v) - nearestIntDist ((q : ℝ) * b)) +
-            (nearestIntDist ((q : ℝ) * u) - nearestIntDist ((q : ℝ) * a)) *
-              nearestIntDist ((q : ℝ) * b) := by ring
-        have hu_half := nearestIntDist_le_half ((q : ℝ) * u)
-        have hb_half := nearestIntDist_le_half ((q : ℝ) * b)
+            distInt ((q : ℝ) * u) * distInt ((q : ℝ) * v) -
+              distInt ((q : ℝ) * a) * distInt ((q : ℝ) * b) =
+            distInt ((q : ℝ) * u) *
+              (distInt ((q : ℝ) * v) - distInt ((q : ℝ) * b)) +
+            (distInt ((q : ℝ) * u) - distInt ((q : ℝ) * a)) *
+              distInt ((q : ℝ) * b) := by ring
+        have hu_half := distInt_le_half ((q : ℝ) * u)
+        have hb_half := distInt_le_half ((q : ℝ) * b)
         rw [abs_sub_comm] at hda hdb
-        have h1 : nearestIntDist ((q : ℝ) * v) - nearestIntDist ((q : ℝ) * b) ≤
+        have h1 : distInt ((q : ℝ) * v) - distInt ((q : ℝ) * b) ≤
             (N : ℝ) * |b - v| := (le_abs_self _).trans hdb
-        have h2 : nearestIntDist ((q : ℝ) * u) - nearestIntDist ((q : ℝ) * a) ≤
+        have h2 : distInt ((q : ℝ) * u) - distInt ((q : ℝ) * a) ≤
             (N : ℝ) * |a - u| := (le_abs_self _).trans hda
-        have hm1 : nearestIntDist ((q : ℝ) * u) *
-            (nearestIntDist ((q : ℝ) * v) - nearestIntDist ((q : ℝ) * b)) ≤
+        have hm1 : distInt ((q : ℝ) * u) *
+            (distInt ((q : ℝ) * v) - distInt ((q : ℝ) * b)) ≤
             (1 / 2) * ((N : ℝ) * |b - v|) := by
-          by_cases hpos : 0 ≤ nearestIntDist ((q : ℝ) * v) - nearestIntDist ((q : ℝ) * b)
+          by_cases hpos : 0 ≤ distInt ((q : ℝ) * v) - distInt ((q : ℝ) * b)
           · exact mul_le_mul hu_half h1 hpos (by norm_num)
-          · exact (mul_nonpos_of_nonneg_of_nonpos (nearestIntDist_nonneg _)
+          · exact (mul_nonpos_of_nonneg_of_nonpos (distInt_nonneg _)
               (le_of_lt (not_le.mp hpos))).trans (by positivity)
-        have hm2 : (nearestIntDist ((q : ℝ) * u) - nearestIntDist ((q : ℝ) * a)) *
-            nearestIntDist ((q : ℝ) * b) ≤
+        have hm2 : (distInt ((q : ℝ) * u) - distInt ((q : ℝ) * a)) *
+            distInt ((q : ℝ) * b) ≤
             ((N : ℝ) * |a - u|) * (1 / 2) := by
-          by_cases hpos : 0 ≤ nearestIntDist ((q : ℝ) * u) - nearestIntDist ((q : ℝ) * a)
-          · exact mul_le_mul h2 hb_half (nearestIntDist_nonneg _)
+          by_cases hpos : 0 ≤ distInt ((q : ℝ) * u) - distInt ((q : ℝ) * a)
+          · exact mul_le_mul h2 hb_half (distInt_nonneg _)
               (mul_nonneg (Nat.cast_nonneg N) (abs_nonneg _))
           · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_lt (not_le.mp hpos))
-              (nearestIntDist_nonneg _)).trans (by positivity)
+              (distInt_nonneg _)).trans (by positivity)
         have hN_nonneg : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
         have habs_nonneg : 0 ≤ |a - u| + |b - v| := add_nonneg (abs_nonneg _) (abs_nonneg _)
         nlinarith
@@ -161,9 +148,9 @@ theorem abs_uniformLittlewoodMinNat_sub_le (N : ℕ) (x1 y1 x2 y2 : ℝ) :
           uniformLittlewoodMinNat N u v + (N : ℝ) * (|a - u| + |b - v|) := by
       intro a b u v
       rcases Finset.exists_mem_eq_inf' (Finset.nonempty_Icc.mpr hN)
-        (fun q => nearestIntDist ((q : ℝ) * u) * nearestIntDist ((q : ℝ) * v)) with ⟨q0, hq0, hmin⟩
+        (fun q => distInt ((q : ℝ) * u) * distInt ((q : ℝ) * v)) with ⟨q0, hq0, hmin⟩
       have huv_eq : uniformLittlewoodMinNat N u v =
-          nearestIntDist ((q0 : ℝ) * u) * nearestIntDist ((q0 : ℝ) * v) := by
+          distInt ((q0 : ℝ) * u) * distInt ((q0 : ℝ) * v) := by
         simp only [uniformLittlewoodMinNat, hN, ↓reduceDIte]
         exact hmin
       have hab_le := uniformLittlewoodMinNat_le_of_mem
@@ -264,10 +251,10 @@ theorem exists_scale_near_windowMaxScale {q0 M : ℕ} (hq1 : 1 ≤ q0) (hq : q0 
     have hV_le_one : uniformLittlewoodMinNat N x y ≤ 1 := by
       have h1 := uniformLittlewoodMinNat_le_of_mem (le_refl 1) (hq1.trans hN_bounds.1) x y
       rw [Nat.cast_one] at h1
-      have hx := nearestIntDist_le_half ((1 : ℝ) * x)
-      have hy := nearestIntDist_le_half ((1 : ℝ) * y)
-      nlinarith [h1, hx, hy, nearestIntDist_nonneg ((1 : ℝ) * x),
-        nearestIntDist_nonneg ((1 : ℝ) * y)]
+      have hx := distInt_le_half ((1 : ℝ) * x)
+      have hy := distInt_le_half ((1 : ℝ) * y)
+      nlinarith [h1, hx, hy, distInt_nonneg ((1 : ℝ) * x),
+        distInt_nonneg ((1 : ℝ) * y)]
     nlinarith [hδ_pos, hV_le_one]
 
 theorem abs_windowMaxScale_sub_le {q0 M : ℕ} (hq : q0 ≤ M) (x1 x2 y : ℝ) :
@@ -369,7 +356,7 @@ private theorem exists_ivt_window_target {c l' u' : ℝ}
         have hqx1 : (q0 : ℝ) * x1 = (p0 : ℝ) := by
           dsimp [x1]
           exact mul_div_cancel₀ (p0 : ℝ) (by positivity)
-        rw [hqx1, nearestIntDist_intCast, zero_mul] at hle
+        rw [hqx1, distInt_int_cast, zero_mul] at hle
         exact hle
       have hV_eq0 : uniformLittlewoodMinNat N x1 y0 = 0 :=
         le_antisymm hV0 (uniformLittlewoodMinNat_nonneg N x1 y0)
@@ -458,8 +445,8 @@ private theorem exists_next_spectrum_stage {c : ℝ}
       Nat.fib (2 * S.r + 1) < Nat.fib (2 * S'.r + 1) ∧
       (∀ x y : ℝ, S'.v ≤ y → y ≤ S'.w →
         (Nat.fib (2 * S.r + 1) : ℝ) *
-          nearestIntDist ((Nat.fib (2 * S.r + 1) : ℝ) * x) *
-          nearestIntDist ((Nat.fib (2 * S.r + 1) : ℝ) * y) ≤
+          distInt ((Nat.fib (2 * S.r + 1) : ℝ) * x) *
+          distInt ((Nat.fib (2 * S.r + 1) : ℝ) * y) ≤
           1 / (2 * ((n + 2 : ℕ) : ℝ))) ∧
       (∀ x y Q : ℝ, S'.l ≤ x → x ≤ S'.u → S'.v ≤ y → y ≤ S'.w →
         (Nat.fib (2 * S.r + 1) : ℝ) ≤ Q → Q < (Nat.fib (2 * S'.r + 1) : ℝ) →
@@ -608,15 +595,15 @@ private theorem exists_next_spectrum_stage {c : ℝ}
       ((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_right _ _)
     change y' + δp ≤ w1; linarith
   have hy_bridge_dist : ∀ y : ℝ, S'.v ≤ y → y ≤ S'.w →
-      nearestIntDist ((Fn : ℝ) * y) ≤ 1 / (((n + 2 : ℕ) : ℝ) * (q0 : ℝ)) := by
+      distInt ((Fn : ℝ) * y) ≤ 1 / (((n + 2 : ℕ) : ℝ) * (q0 : ℝ)) := by
     intro y hy_lo hy_hi
     have hv_lo : v1 ≤ y := hS'_v_ge.trans hy_lo
     have hw_hi : y ≤ w1 := hy_hi.trans hS'_w_le
     have habs_y : |y - yn| ≤ δy := abs_le.mpr ⟨by dsimp [v1] at hv_lo; linarith,
       by dsimp [w1] at hw_hi; linarith⟩
     calc
-      nearestIntDist ((Fn : ℝ) * y)
-          ≤ |(Fn : ℝ) * y - (S.b : ℝ)| := nearestIntDist_le_abs_sub_int _ S.b
+      distInt ((Fn : ℝ) * y)
+          ≤ |(Fn : ℝ) * y - (S.b : ℝ)| := distInt_le_abs_sub_int _ S.b
       _ = (Fn : ℝ) * |y - yn| := by
             have hid : (Fn : ℝ) * y - (S.b : ℝ) = (Fn : ℝ) * (y - yn) := by
               dsimp [yn]; field_simp
@@ -629,14 +616,14 @@ private theorem exists_next_spectrum_stage {c : ℝ}
       exact ⟨hS'_l_ge, hS'_u_le⟩
   · intro x y hy_lo hy_hi
     have hdist_y := hy_bridge_dist y hy_lo hy_hi
-    have hdist_x := nearestIntDist_le_half ((Fn : ℝ) * x)
+    have hdist_x := distInt_le_half ((Fn : ℝ) * x)
     have hFn_le_q0 : (Fn : ℝ) ≤ (q0 : ℝ) := by exact_mod_cast (by omega : Fn ≤ q0)
     calc
-      (Fn : ℝ) * nearestIntDist ((Fn : ℝ) * x) * nearestIntDist ((Fn : ℝ) * y)
+      (Fn : ℝ) * distInt ((Fn : ℝ) * x) * distInt ((Fn : ℝ) * y)
           ≤ (q0 : ℝ) * (1 / 2) * (1 / (((n + 2 : ℕ) : ℝ) * (q0 : ℝ))) := by
-            have h1 : (Fn : ℝ) * nearestIntDist ((Fn : ℝ) * x) ≤ (q0 : ℝ) * (1 / 2) :=
-              mul_le_mul hFn_le_q0 hdist_x (nearestIntDist_nonneg _) (le_of_lt hq0_pos_r)
-            exact mul_le_mul h1 hdist_y (nearestIntDist_nonneg _) (by positivity)
+            have h1 : (Fn : ℝ) * distInt ((Fn : ℝ) * x) ≤ (q0 : ℝ) * (1 / 2) :=
+              mul_le_mul hFn_le_q0 hdist_x (distInt_nonneg _) (le_of_lt hq0_pos_r)
+            exact mul_le_mul h1 hdist_y (distInt_nonneg _) (by positivity)
       _ = 1 / (2 * ((n + 2 : ℕ) : ℝ)) := by
             field_simp
   · intro x y Q hx_lo hx_hi hy_lo hy_hi hQ_lo hQ_hi
@@ -646,14 +633,14 @@ private theorem exists_next_spectrum_stage {c : ℝ}
       have hFn_le_floor : Fn ≤ ⌊Q⌋₊ := Nat.le_floor hQ_lo
       have hV := uniformLittlewoodMinNat_le_of_mem (by omega : 1 ≤ Fn) hFn_le_floor x y
       have hdist_y := hy_bridge_dist y hy_lo hy_hi
-      have hdist_x := nearestIntDist_le_half ((Fn : ℝ) * x)
+      have hdist_x := distInt_le_half ((Fn : ℝ) * x)
       unfold uniformLittlewoodScale
       calc
         Q * uniformLittlewoodMinNat ⌊Q⌋₊ x y
             ≤ (q0 : ℝ) * ((1 / 2) * (1 / (((n + 2 : ℕ) : ℝ) * (q0 : ℝ)))) := by
               have hprod : uniformLittlewoodMinNat ⌊Q⌋₊ x y ≤
                   (1 / 2) * (1 / (((n + 2 : ℕ) : ℝ) * (q0 : ℝ))) :=
-                hV.trans (mul_le_mul hdist_x hdist_y (nearestIntDist_nonneg _) (by norm_num))
+                hV.trans (mul_le_mul hdist_x hdist_y (distInt_nonneg _) (by norm_num))
               exact mul_le_mul (le_of_lt hQ_bridge) hprod
                 (uniformLittlewoodMinNat_nonneg _ x y) (le_of_lt hq0_pos_r)
         _ = 1 / (2 * ((n + 2 : ℕ) : ℝ)) := by field_simp
@@ -1098,16 +1085,18 @@ theorem schleischitz_problem4_continuum_interval_mathlib_primitives :
         else 0) = (fun Q : ℝ => uniformLittlewoodScale Q x y) := by
     intro x y
     funext Q
-    unfold uniformLittlewoodScale uniformLittlewoodMinNat nearestIntDist
+    unfold uniformLittlewoodScale uniformLittlewoodMinNat
+    simp only [distInt_eq_round]
     split_ifs <;> ring
   refine ⟨?_, ?_⟩
   · intro c a1 b1 a2 b2 hc0 hc_hi h1 h2
     rcases exists_cantor_embedding_exact_level_and_littlewood hc0 hc_hi h1 h2 with ⟨f, hinj, hf⟩
     refine ⟨f, hinj, fun ω => ?_⟩
     rcases hf ω with ⟨⟨ha1, hb1⟩, ⟨ha2, hb2⟩, hL, hlit⟩
-    refine ⟨ha1, hb1, ha2, hb2, ?_, hlit⟩
-    rw [hfun_eq]
-    exact hL
+    refine ⟨ha1, hb1, ha2, hb2, ?_, ?_⟩
+    · rw [hfun_eq]
+      exact hL
+    · simpa only [LittlewoodPair, distInt_eq_round] using hlit
   · intro x y
     rw [hfun_eq]
     exact ⟨uniformLittlewoodConstant_nonneg x y, uniformLittlewoodConstant_le_two_fifths x y⟩

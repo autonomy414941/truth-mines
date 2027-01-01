@@ -146,7 +146,7 @@ By the imbalance bound a heavy cell is mandatory through $H$.
 [ShortOmissions.lean](ShortOmissions.lean) reduces $h$ to $4n$.
 If a triple is already available in $2n$ letters, steer it.
 Otherwise every singleton is avoidable within $2n$ letters by
-[Cells.lean](../TripleRendezvous/Cells.lean). Some preimage of
+[Avoidance.lean](../../Core/Automata/SubsetReset/Avoidance.lean). Some preimage of
 the mandatory cell through $n$ letters has size at most two, since
 a constant size of three would persist by linear span stabilization
 and contradict a reset. Avoid one point if necessary, leaving just
@@ -346,7 +346,7 @@ merging word. [PairBounds.lean](PairBounds.lean) gives two cases.
   degree. Apply the [sparse reachable-pair count](../../Core/Automata/ReachablePairs/Bounds.lean)
   to obtain $2t\le c^2$. Here $3c\le2n$ since $v$ has no fiber of size four.
 
-At this same corank the [triple estimates](../TripleRendezvous/README.md)
+At this same corank the [low-corank](../../Core/Automata/ReachablePairs/NoTripleBound.lean) and [high-corank](../../Core/Automata/SubsetReset/HallPlateau.lean) triple estimates
 give $2j\le c^2$ and either $j\le L$ or $4j+4c^2\le n^2$.
 The first case of the pair count yields $j+t\le n^2/18+n^2/6$.
 In the second, a short first triple costs only linear time and

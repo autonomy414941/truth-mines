@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real
 open scoped Classical
 
 def ent (a b : ℝ) : ℝ :=

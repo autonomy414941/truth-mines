@@ -35,7 +35,7 @@ open MeasureTheory Filter Set Topology
 
 namespace TruthMines.Results.ReciprocalGammaLogConcavity
 
-export TruthMines.Core.BetaIntegral (integral_Ioo_of_hasDerivAt_of_tendsto
+export TruthMines.Core.Analysis.BetaIntegral (integral_Ioo_of_hasDerivAt_of_tendsto
   integrableOn_rpow_Ioo_zero_one integrableOn_one_sub_rpow_Ioo_zero_one
   integrableOn_beta_Ioo real_betaIntegral_eq)
 

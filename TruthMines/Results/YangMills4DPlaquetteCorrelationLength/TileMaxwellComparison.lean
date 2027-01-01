@@ -979,13 +979,13 @@ theorem boxNonTree_unitary_hsNormSq_le {N : ℕ} {m : Fin 4 → ℕ} {n : ℕ}
     (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
     {hs_list_le : ∀ (W : List (Matrix (Fin N) (Fin N) ℂ)),
       (∀ M ∈ W, M ∈ Matrix.unitaryGroup (Fin N) ℂ) →
-      TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod) ≤
+      TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod) ≤
         (W.length : ℝ) * (W.map fun M =>
-          TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - M)).sum}
+          TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - M)).sum}
     (U : BoxLink m → SUN N) (hU_tree : ∀ e, isBoxTreeLink e → U e = 1) (e : BoxLink m) :
-    TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - (U e : Matrix (Fin N) (Fin N) ℂ)) ≤
+    TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - (U e : Matrix (Fin N) (Fin N) ℂ)) ≤
       (6 * (n : ℝ)) * ∑ p : BoxPlaquette m,
-        TruthMines.Core.hsNormSq
+        TruthMines.Core.LinearAlgebra.hsNormSq
           ((1 : Matrix (Fin N) (Fin N) ℂ) - (boxPlaquetteHolonomy m U p : Matrix (Fin N) (Fin N) ℂ)) := by
   classical
   let L := boxTreePlaquettePath hm e
@@ -1016,19 +1016,19 @@ theorem boxNonTree_unitary_hsNormSq_le {N : ℕ} {m : Fin 4 → ℕ} {n : ℕ}
   have hlen : (L.length : ℝ) ≤ 6 * (n : ℝ) := by
     exact_mod_cast boxTreePlaquettePath_length_le hm hm_le e
   have hnodup := list_sum_map_le_finset_sum_of_nodup (boxTreePlaquettePath_nodup hm e)
-    (fun p => TruthMines.Core.hsNormSq_nonneg
+    (fun p => TruthMines.Core.LinearAlgebra.hsNormSq_nonneg
       ((1 : Matrix (Fin N) (Fin N) ℂ) - (boxPlaquetteHolonomy m U p : Matrix (Fin N) (Fin N) ℂ)))
-  have hsum_nn : 0 ≤ (L.map fun p => TruthMines.Core.hsNormSq
+  have hsum_nn : 0 ≤ (L.map fun p => TruthMines.Core.LinearAlgebra.hsNormSq
       ((1 : Matrix (Fin N) (Fin N) ℂ) - (boxPlaquetteHolonomy m U p : Matrix (Fin N) (Fin N) ℂ))).sum :=
     List.sum_nonneg (by
       intro x hx; rcases List.mem_map.mp hx with ⟨p, _, rfl⟩
-      exact TruthMines.Core.hsNormSq_nonneg _)
+      exact TruthMines.Core.LinearAlgebra.hsNormSq_nonneg _)
   calc
-    TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod)
-        ≤ (L.length : ℝ) * (L.map fun p => TruthMines.Core.hsNormSq
+    TruthMines.Core.LinearAlgebra.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod)
+        ≤ (L.length : ℝ) * (L.map fun p => TruthMines.Core.LinearAlgebra.hsNormSq
             ((1 : Matrix (Fin N) (Fin N) ℂ) -
               (boxPlaquetteHolonomy m U p : Matrix (Fin N) (Fin N) ℂ))).sum := h1
-    _ ≤ (6 * (n : ℝ)) * ∑ p : BoxPlaquette m, TruthMines.Core.hsNormSq
+    _ ≤ (6 * (n : ℝ)) * ∑ p : BoxPlaquette m, TruthMines.Core.LinearAlgebra.hsNormSq
           ((1 : Matrix (Fin N) (Fin N) ℂ) -
             (boxPlaquetteHolonomy m U p : Matrix (Fin N) (Fin N) ℂ)) :=
           mul_le_mul hlen hnodup hsum_nn (by positivity)

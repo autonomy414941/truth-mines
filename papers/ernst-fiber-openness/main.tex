@@ -1,0 +1,957 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Curve Covering of Singular Null Ernst Fibers and Quantitative Local Openness at the Stationary Limit in Smooth Stationary Vacuum Spacetimes},
+  pdfauthor={},
+  pdfsubject={math.DG; math-ph; math.AP; math.LO}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lcode}[1]{{\upshape\nolinkurl{#1}}}
+\newcommand{\Preh}{\operatorname{Preh}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\dscr}{d_{\mathrm{scr}}}
+
+\title{Curve Covering of Singular Null Ernst Fibers and Quantitative Local Openness at the Stationary Limit in Smooth Stationary Vacuum Spacetimes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\vspace{-2.2em}
+\noindent\fcolorbox{black!30}{black!3}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Authorship, AI Provenance, and Verification Disclosure.}
+No human author is claimed for this manuscript (\emph{authorship mode}: \texttt{no-human-author-claimed}; \emph{human understanding}: \texttt{none}; \emph{sponsor}: Toru Tanaka).
+The Lean~4 formalization, mathematical exposition, and verification checks were produced and audited by AI systems (Gemini by Google, Codex by OpenAI, and Muse by Muse).
+The countable curve-covering assertion of Theorem~\ref{thm:fiber} (\lcode{null_ernst_fibers}) and the quantitative local openness assertion of Theorem~\ref{thm:open} (\lcode{critical_ernst_open}) are machine-checked in Lean~4 (\lcode{leanprover/lean4:v4.35.0}, Mathlib commit \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}) under \lcode{TruthMines/Results/ErnstFiberRigidity} and \lcode{TruthMines/Results/OpenErnstMap} at pinned repository commit \lcode{de1f127d95bff78b99b5da13d0b777f3228b1cdc}~\cite{TruthMines2026}, depending only on the standard Lean~4 axioms (\lcode{propext}, \lcode{Classical.choice}, \lcode{Quot.sound}); the reused local prehorizon closedness theorem in \lcode{TruthMines/Results/StationaryPrehorizonClosure} is formalized in the same repository (see Section~\ref{sec:lean}).
+The Hausdorff-dimension consequence noted after Theorem~\ref{thm:fiber}, the illustrative coordinate examples in Section~\ref{sec:examples}, the literature comparisons in Section~\ref{sec:prior-art}, and supplementary explanatory derivations not listed as separate Lean declarations are not claimed as separately machine-checked theorems.
+\end{minipage}}
+
+\vspace{1.2em}
+
+\begin{abstract}
+We establish two local geometric rigidity theorems at the stationary limit $\{X = 0\}$ in arbitrary smooth ($C^\infty$) four-dimensional stationary vacuum Lorentzian charts $(U, g)$ with Killing field $T = \partial_t$, Killing norm $X = g(T, T)$, and local twist potential $\psi$ defined by the volume-normalized Papapetrou four-form.
+No axial symmetry, real analyticity, exterior global geometry, nondegeneracy condition on $(dX, d\psi)$, or \emph{a priori} finite vanishing order is assumed.
+First, on any constant-time coordinate section $\{t = t_0\}$ within the adapted patch $\{g_{03} > 0\}$, for every real value $a \in \R$ the null Ernst fiber $\{X = 0,\ \psi = a\}$ minus the points lying on local $T$-prehorizons is covered by countably many smooth curves (which implies as an immediate unformalized analytical consequence that its Hausdorff dimension is at most one), even at singular points where both $dX$ and $d\psi$ vanish.
+Second, at every point $p \in U$ with $g_{03}(p) > 0$, $X(p) = 0$, $d\psi(p) = 0$, and no local $T$-prehorizon through $p$, the Ernst map $(X, \psi)$ restricted to the constant-time section $\{t = p^0\}$ is quantitatively locally open with a polynomial radius: there exist an integer $N \ge 1$ and constants $c_*, R > 0$ such that for all $0 < r < R$, the image of the spatial ball of radius $r$ around $p$ contains every $(b, a) \in \R^2$ with $|b| + |a - \psi(p)| < c_* r^N$.
+Both proofs rest on a regularized horizontal Vekua--Cauchy--Riemann system across $\{X = 0\}$ and a flat-center horizontal-disk prehorizon theorem that converts infinite-order radial vanishing into a local Killing prehorizon without approximating sequences.
+For the curve covering, eliminating noncharacteristic conormals makes the vanishing ideal of the residual set horizontally invariant, forces the horizontal curvature and the variation of surface gravity from its central value to vanish to all orders along the radial lift, and empties the residual set.
+For quantitative openness, finite order of the frozen-gravity state produces three exhaustive leading-term regimes on a horizontal radial lift: a planar holomorphic monomial on the lift, a displaced continuous disk driven by the transverse jet, or an explicit biharmonic polynomial correction when $\partial_z X(p) \ne 0$, resolved respectively by a continuous winding argument and norm rectification.
+The countable curve-covering assertion of Theorem~\ref{thm:fiber} and the quantitative local openness assertion of Theorem~\ref{thm:open} are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In four-dimensional stationary vacuum general relativity ($\Ric(g) = 0$, $\Lambda = 0$), a nonvanishing Killing vector field $T$ defines two fundamental local scalars: the Killing norm $X := g(T, T)$ and the twist potential $\psi$, whose differential is the closed twist one-form $\omega = \ast(T^\flat \wedge dT^\flat)$ (up to orientation and normalization).
+Together they form the complex Ernst potential $W = X + i\psi$~\cite{Ernst1968}.
+In the strictly stationary region $\{X < 0\}$, the orthogonal distribution $T^\perp$ is spacelike, the reduced vacuum equations form an elliptic system on the three-dimensional quotient, and the metric is real-analytic in suitable harmonic coordinates~\cite{MuellerZumHagen1970}.
+Where $X > 0$, by contrast, $T^\perp$ has Lorentzian signature $(-,+,+)$, while at the stationary limit $\{X = 0\}$ itself the quotient metric degenerates and the reduced system becomes singular.
+Understanding the local geometry of the stationary limit and of the Ernst map $(X, \psi)$ across $\{X = 0\}$---especially at critical points where $dX$ and $d\psi$ become linearly dependent or vanish identically---is a central analytical issue in the non-analytic black hole uniqueness program~\cite{CGMS2006,CG2010,CCH2012,Radu2026,Alexakis2026}.
+
+This paper proves two local theorems about the singular stationary limit in arbitrary smooth ($C^\infty$) four-dimensional stationary vacuum charts, without assuming real analyticity, a second (axial) Killing field, global exterior structure, nondegeneracy of $(dX, d\psi)$, or any \emph{a priori} finite-order vanishing condition.
+
+\subsection{Main results}\label{sec:main}
+
+Fix an open set $U \subseteq \R^4$ with coordinates $p = (p^0, p^1, p^2, p^3) = (t, x, y, z)$, and equip $\R^4$ with its coordinate sup metric $\dist(q, p) = \max_{0 \le \mu \le 3} |q^\mu - p^\mu|$.
+Let $g$ be a smooth Lorentzian metric of signature $(-,+,+,+)$ on $U$ satisfying the Einstein vacuum equations $\Ric(g) = 0$ on $U$, and suppose that $T := \partial_t = e_0$ is a Killing vector field on $U$ (so $\partial_0 g_{\mu\nu} = 0$ on $U$).
+Write $X(p) := g_{00}(p) = g_p(T, T)$, and let $\psi : \R^4 \to \R$ be smooth on $U$ and satisfy the volume-normalized Papapetrou four-form twist relation for all $p \in U$ and $\mu \in \{0, 1, 2, 3\}$:
+\begin{equation}\label{eq:twist-def}
+  \sqrt{-\det g(p)}\,\partial_\mu \psi(p)
+  = \sum_{\sigma \in S_4} \operatorname{sgn}(\sigma)\,(T^\flat)_{\sigma(0)}(p)\,(e_\mu^\flat)_{\sigma(1)}(p)\,(\nabla_{\sigma(2)} T^\flat)_{\sigma(3)}(p),
+\end{equation}
+where $(v^\flat)_\alpha = \sum_\beta g_{\alpha\beta} v^\beta$ and $\nabla$ is the Levi-Civita connection of $g$.
+(Because $\Ric(g) = 0$ and $\mathcal{L}_T g = 0$, the right-hand side divided by $\sqrt{-\det g}$ is locally closed, so local potentials $\psi$ always exist; reversing spacetime orientation only negates $\psi$.)
+
+At any point $p \in U$ where $T$ is null ($X(p) = 0$), Lorentzian nondegeneracy implies that at least one of $g_{01}(p), g_{02}(p), g_{03}(p)$ is nonzero, so after permuting and orienting the spatial coordinates one may always work in an adapted patch where $g_{03}(p) > 0$.
+The constant-time slice $\{q^0 = t_0\}$ is not required to be spacelike.
+Following Definition~\ref{def:prehorizon} below, we write $\Preh(g, U, p)$ to mean that $p$ lies on a germ of a smooth local stationary Killing prehorizon of $T$, represented in the slice $\{q^0 = p^0\}$ as a smooth graph $z = h(x, y)$ through $p$ on which $T$ is null and $g$-orthogonal to both graph tangents.
+We say that a subset $S \subseteq \R^4$ is \emph{countably curve-covered} if there exist sequences of open sets $D_n \subseteq \R$ and maps $\gamma_n : \R \to \R^4$ that are $C^\infty$ on $D_n$ such that $S \subseteq \bigcup_{n=0}^\infty \gamma_n(D_n)$.
+
+\begin{theorem}[Curve covering of all null Ernst fibers]\label{thm:fiber}
+Let $(U, g, \psi)$ be a smooth four-dimensional stationary vacuum chart with Killing field $T = \partial_t$ and twist potential $\psi$ satisfying~\eqref{eq:twist-def}.
+Then for every $t_0, a \in \R$, the null Ernst fiber away from local $T$-prehorizons,
+\[
+  S_{t_0, a} := \bigl\{p \in U : p^0 = t_0,\ g_{03}(p) > 0,\ g_{00}(p) = 0,\ \psi(p) = a,\ \neg\Preh(g, U, p)\bigr\},
+\]
+is countably curve-covered.
+\end{theorem}
+
+Theorem~\ref{thm:fiber} rules out any two-dimensional sheet of constant twist inside the stationary limit except along local Killing prehorizons, even on the fully singular locus $\{X = 0,\ dX = 0,\ d\psi = 0\}$.
+As a standard unformalized analytical consequence of countable curve-covering, $S_{t_0, a}$ has Hausdorff dimension at most~$1$: each open set $D_n \subseteq \R$ is a countable union of compact intervals with rational endpoints on which the smooth curve $\gamma_n$ is Lipschitz, and Hausdorff dimension is countably stable.
+
+Our second theorem characterizes the local image of the joint Ernst map $(X, \psi)$ at every twist-stationary point of the stationary limit outside local Killing prehorizons.
+
+\begin{theorem}[Quantitative local openness at twist-stationary null points]\label{thm:open}
+Let $(U, g, \psi)$ be a smooth four-dimensional stationary vacuum chart with Killing field $T = \partial_t$ and twist potential $\psi$ satisfying~\eqref{eq:twist-def}.
+Let $p \in U$ satisfy
+\[
+  g_{03}(p) > 0, \qquad g_{00}(p) = 0, \qquad \partial_\mu \psi(p) = 0 \ \ (\forall \mu \in \{0,1,2,3\}), \qquad \neg\Preh(g, U, p).
+\]
+Then there exist an integer $N \ge 1$ and constants $c_*, R > 0$ (depending on $g, U, \psi, p$) such that for every $r \in (0, R)$ and every $(b, a) \in \R^2$ satisfying $|b| + |a - \psi(p)| < c_* r^N$, there exists $q \in U$ with
+\[
+  q^0 = p^0, \qquad \dist(q, p) < r, \qquad g_{00}(q) = b, \qquad \psi(q) = a.
+\]
+\end{theorem}
+
+Notice that Theorem~\ref{thm:open} does not require $dX(p) = 0$: it holds uniformly whether $\partial_z X(p) = 0$ or $\partial_z X(p) \ne 0$.
+Setting $b = 0$ and $a = \psi(p) \pm \tfrac12 c_* r_j^N$ with $r_j \downarrow 0$ shows immediately that every non-prehorizon point of $\{X = 0,\ d\psi = 0\}$ can be approached along the stationary limit $\{X = 0\}$ inside the slice $\{q^0 = p^0\}$ by points whose twist potential lies strictly above and strictly below $\psi(p)$.
+By equivalence of norms on $\R^4$ and $\R^2$, Theorem~\ref{thm:open} holds equally with Euclidean norms after adjusting $c_*$.
+
+\subsection{Relation to the literature and prior work}\label{sec:prior-art}
+
+For stationary \emph{axisymmetric} vacuum spacetimes, Chru\'sciel, Greuel, Meinel, and Szybka~\cite{CGMS2006} analyzed the two-dimensional Ernst equation in Weyl coordinates away from the axis under a finite-order vanishing hypothesis at a point of the ergosurface: \cite[Theorem~5.6]{CGMS2006} classifies the leading homogeneous polynomial as holomorphic, anti-holomorphic, or real and radial, and \cite[Proposition~5.1]{CGMS2006} rules out the real radial case to obtain a harmonic leading polynomial in the proof of \cite[Theorem~1.1]{CGMS2006}.
+Chru\'sciel and Szybka~\cite[Theorem~1.1]{CS2008} extended this analysis to electrovacuum under finite-order vanishing and subdominant electromagnetic-field hypotheses.
+Theorems~\ref{thm:fiber} and~\ref{thm:open} drop both axisymmetry and any \emph{a priori} finite-order assumption, working on arbitrary three-dimensional constant-time slices in general smooth four-dimensional stationary vacuum charts.
+In three spatial dimensions, new genuinely transverse phenomena arise: as Example~\ref{ex:transverse} illustrates, the first nonvanishing jet of the covector system can be purely transverse to the horizontal screen, producing either a displaced-disk scaling or a biharmonic leading polynomial on the horizontal radial lift.
+
+In the broader smooth black hole uniqueness literature, Chru\'sciel and Galloway~\cite[Theorem~1.1]{CG2010} exclude Killing prehorizons in an $I^+$-regular stationary domain of outer communications satisfying the null energy condition under the assumption that the union of prehorizons is closed; the local relative closedness of Killing prehorizons in adapted stationary vacuum charts ($\{g_{03} > 0\}$) is formalized in \lcode{TruthMines/Results/StationaryPrehorizonClosure} (\lcode{Claim.local_prehorizon_closed}, whose regularized horizontal system and disk estimates are reused here).
+In recent work on smooth stationary black hole rigidity:
+\begin{itemize}[leftmargin=1.8em]
+  \item Radu~\cite[Lemma~2.2]{Radu2026} shows, under global regularity (GR), the smooth bifurcation sphere hypothesis (SBS), and orthogonal nontrapping (NT), that the stationary limit $E_0$ in the quotient is a smooth embedded hypersurface along which $dX$ and $d\psi$ are orthogonal with equal positive squared norm ($g^{\alpha\beta}\partial_\alpha X \partial_\beta \psi = 0$ and $|dX|_g^2 = |d\psi|_g^2 > 0$).
+  \item Alexakis~\cite[Lemmas~3.1--3.2]{Alexakis2026} works under Condition~(E), namely $g^{-1}(dX, dX) \ne 0$ on $\{X = 0\} \cap D$, analyzing regular Ernst fibers and ruling out critical points of the restricted twist and detached ergosurface components with compact quotient projection.
+  \item Huang, Li, Li, and Zhu~\cite[Theorem~1.1]{HLLZ2026} establish smooth Kerr uniqueness for regular non-degenerate stationary vacuum rotating black holes admitting an exterior maximal slice.
+  \item A global exterior classification for smooth stationary Einstein--Maxwell black holes---under a complete stationary Killing field, a stationarity-inheriting Maxwell field, asymptotic flatness, global hyperbolicity, and compact-core cut hypotheses---has been proposed by Lin~\cite[Theorem~1.2]{Lin2026} (with a Lean formalization reported by the author that has not been independently rebuilt or audited here).
+\end{itemize}
+By contrast, Theorems~\ref{thm:fiber} and~\ref{thm:open} are purely local statements requiring no global exterior geometry, nontrapping, or pointwise nondegeneracy hypothesis.
+Theorem~\ref{thm:fiber} covers both regular and singular non-prehorizon points of every null Ernst fiber, while Theorem~\ref{thm:open} treats every non-prehorizon null point with $d\psi(p) = 0$ (whereas Example~\ref{ex:flat-counter} shows that mere linear dependence of $dX(p)$ and $d\psi(p)$ with $d\psi(p) \ne 0$ does not suffice for local openness); conversely, neither theorem claims that Condition~(E) holds globally or rules out compact ergosurface components on its own.
+
+\section{Geometric Setup and Illustrative Sharpness Examples}\label{sec:setup}
+
+\subsection{Adapted coordinates and local Killing prehorizons}\label{sec:preh}
+
+Let $(U, g, \psi)$ satisfy the hypotheses of Section~\ref{sec:main}.
+Denote the spatial indices by $i, j \in \{1, 2, 3\}$ (corresponding to $(x, y, z)$) and spacetime indices by $\mu, \nu \in \{0, 1, 2, 3\}$.
+Write
+\[
+  \alpha_\mu := g_{\mu 0} = g_{0\mu}, \qquad X := \alpha_0 = g_{00}, \qquad c := \alpha_3 = g_{30}, \qquad \rho := \sqrt{-\det g}.
+\]
+Because $T = \partial_0$ is Killing, $\partial_0 g_{\mu\nu} = 0$ on $U$, and in particular $\partial_0 \alpha_\mu = 0$ and $\partial_0 \psi = 0$ on $U$ (as verified directly from~\eqref{eq:twist-def}: when $\mu = 0$, the summand contains $\alpha_{\sigma(0)}\alpha_{\sigma(1)}$ which is symmetric in $(\sigma(0),\sigma(1))$, while $\operatorname{sgn}(\sigma)$ is antisymmetric).
+
+\begin{definition}[Local stationary Killing prehorizon; \lcode{PrehorizonAt}]\label{def:prehorizon}
+A point $p \in U$ satisfies $\Preh(g, U, p)$ if there exists $h : \R^2 \to \R$ with $h(p^1, p^2) = p^3$ such that, for all $y = (y_1, y_2)$ in a neighborhood of $(p^1, p^2)$ in $\R^2$, the function $h$ is $C^\infty$ at $y$, the embedded slice point $\Gamma_{p,h}(y) := (p^0, y_1, y_2, h(y_1, y_2))$ lies in $U$, and
+\begin{gather*}
+  g_{00}\bigl(\Gamma_{p,h}(y)\bigr) = 0, \\
+  g_{01}\bigl(\Gamma_{p,h}(y)\bigr) + g_{03}\bigl(\Gamma_{p,h}(y)\bigr)\,\partial_1 h(y) = 0, \qquad
+  g_{02}\bigl(\Gamma_{p,h}(y)\bigr) + g_{03}\bigl(\Gamma_{p,h}(y)\bigr)\,\partial_2 h(y) = 0.
+\end{gather*}
+\end{definition}
+
+Because $g$ is independent of $t = x^0$ locally, the time saturation $(t, y_1, y_2, h(y_1, y_2))$ of such a graph is a smooth local null hypersurface to which $T = \partial_t$ is tangent and normal.
+
+\subsection{The horizontal screen frame}\label{sec:screen}
+
+Whenever $c(p) > 0$, define the horizontal connection coefficients and horizontal vector fields
+\begin{equation}\label{eq:H-def}
+  A_i := -\frac{\alpha_i}{c}, \qquad H_i := \partial_i + A_i \partial_z \qquad (i \in \{1, 2\}),
+\end{equation}
+which span the kernel of the spatial pullback of $T^\flat$ inside $\{t = \text{const}\}$, since $T^\flat(H_i) = \alpha_i + A_i c = 0$.
+Let $G_{ij} := g(H_i, H_j) = g_{ij} + A_i g_{3j} + A_j g_{i3} + A_i A_j g_{33}$ ($i, j \in \{1, 2\}$) be the induced $2\times 2$ screen metric, let $\Delta_G := G_{11}G_{22} - G_{12}^2$, and let $m_i := g_{i3} + A_i g_{33}$ ($i \in \{1, 2\}$).
+
+\begin{lemma}[Regularity of the horizontal screen near null points; \lcode{regular_of_null}]\label{lem:regular}
+At every $p \in U$ with $c(p) > 0$, the determinant of $g(p)$ satisfies the algebraic identity
+\begin{equation}\label{eq:det-id}
+  \det g(p) = X(p)\,\det\bigl(g_{ij}(p)\bigr)_{1 \le i,j \le 3} - c(p)^2 \Delta_G(p).
+\end{equation}
+If moreover $X(p) = 0$, then $G_{22}(p) > 0$, $\Delta_G(p) > 0$, and $c(p)^2 - X(p) g_{33}(p) = c(p)^2 > 0$.
+Consequently, these four strict inequalities ($c > 0$, $G_{22} > 0$, $\Delta_G > 0$, $c^2 - X g_{33} > 0$) hold on an open neighborhood of $p$ in $U$.
+\end{lemma}
+
+\begin{proof}
+Identity~\eqref{eq:det-id} follows by direct expansion of the $4 \times 4$ determinant after substituting $\alpha_i = -A_i c$ for $i = 1, 2$.
+When $X(p) = 0$, the vector $T = e_0$ is nonzero and null, while $H_2(p) = e_2 + A_2(p) e_3$ is $g(p)$-orthogonal to $e_0$ and not collinear with $e_0$ (its $e_2$-component is~$1$).
+By Lorentzian signature $(-,+,+,+)$, every vector orthogonal and not collinear to a nonzero null vector is strictly spacelike, so $G_{22}(p) = g_p(H_2, H_2) > 0$.
+Since $\det g(p) < 0$ and $X(p) = 0$,~\eqref{eq:det-id} gives $c(p)^2 \Delta_G(p) = -\det g(p) > 0$, hence $\Delta_G(p) > 0$.
+Openness follows from continuity of the smooth metric components.
+\end{proof}
+
+We call a point $p \in U$ \emph{regular} (matching \lcode{Regular} in \lcode{StationaryFrame.lean}) if $c(p) > 0$, $G_{22}(p) > 0$, $\Delta_G(p) > 0$, and $c(p)^2 - X(p) g_{33}(p) > 0$.
+On the open set of regular points, the screen area $\sqrt{\Delta_G}$, the shift $s := -G_{12}/G_{22}$, and the positive screen scale $\dscr := \sqrt{\Delta_G}/G_{22} > 0$ are smooth, and we define the complex symbol and horizontal Cauchy--Riemann operator
+\begin{equation}\label{eq:L-def}
+  \sigma := s + i \dscr, \qquad L := H_1 + \sigma H_2 = L_{\mathrm{re}} + i L_{\mathrm{im}},
+\end{equation}
+where $L_{\mathrm{re}} := H_1 + s H_2$ and $L_{\mathrm{im}} := \dscr H_2$.
+Note also that the twist one-form $\omega_\mu := \partial_\mu \psi$ defined by~\eqref{eq:twist-def} coincides with $\omega_\mu = -\rho^{-1} \sum_{\nu} g_{\mu\nu} \mathcal{T}^\nu$, where $\mathcal{T}^\nu = \tfrac12 \sum_{\alpha,\beta,\gamma} \varepsilon^{\nu\alpha\beta\gamma} \alpha_\alpha (\partial_\beta \alpha_\gamma - \partial_\gamma \alpha_\beta)$ and $\varepsilon^{\nu\alpha\beta\gamma}$ denotes the Levi-Civita alternating symbol ($\varepsilon^{0123} = +1$), verified in \lcode{chart_of_volume}.
+
+\subsection{Illustrative sharpness and boundary examples}\label{sec:examples}
+
+The following explicit coordinate calculations are \emph{not} part of the Lean formalization; they are included to illustrate the sharpness of several conclusions and the role of selected hypotheses in Theorems~\ref{thm:fiber} and~\ref{thm:open}.
+In each example below, $\det g = -1$, $g_{03} = 1 > 0$, $T = \partial_t$ is Killing, and $\Ric(g) = 0$ identically on $\R^4$.
+
+\begin{example}[Sharpness of dimension~$1$ in Theorem~\ref{thm:fiber}]\label{ex:dim1}
+Consider the smooth stationary vacuum metric
+\[
+  g = 2\,dt\,dz + dx^2 + dy^2 + 2x\,dt\,dy + \tfrac12 x^2\,dt^2.
+\]
+Here $X = \tfrac12 x^2$ and~\eqref{eq:twist-def} gives $d\psi = -dz$, so $\psi = -z$ up to an additive constant.
+The stationary limit $\{X = 0\} = \{x = 0\}$ has induced metric $2\,dt\,dz + dy^2$ of signature $(-,+,+)$, so it is timelike and contains no local $\partial_t$-prehorizon (indeed, no graph $z = h(x,y)$ can satisfy $x^2/2 = 0$ on an open set in $\R^2$).
+Each null Ernst fiber $\{X = 0,\ \psi = a\}$ is the straight line $\{x = 0,\ z = -a\}$ inside $\{t = t_0\}$, showing that dimension~$1$ in Theorem~\ref{thm:fiber} is optimal even along a degenerate stationary limit where $dX = 0$.
+By contrast, finite order of $X$ alone only yields a covering of $\{X = 0\}$ by smooth surfaces (which is sharp for $\{x = 0\}$).
+\end{example}
+
+\begin{example}[Necessity of excluding local prehorizons]\label{ex:preh}
+In flat Minkowski spacetime with metric $g = 2\,dt\,dz + dx^2 + dy^2$, the parallel null Killing field $T = \partial_t$ has $X \equiv 0$ and $\psi \equiv 0$.
+Every hyperplane $z = \text{const}$ is a local $T$-prehorizon, so the entire three-dimensional slice $\{t = t_0\}$ is a single null Ernst fiber and $(X, \psi)$ is constant.
+Thus excluding $\Preh(g, U, p)$ is indispensable in both Theorem~\ref{thm:fiber} and Theorem~\ref{thm:open}.
+\end{example}
+
+\begin{example}[Purely transverse first jet and unbounded openness exponent]\label{ex:transverse}
+Consider the smooth stationary vacuum metric
+\[
+  g = 2\,dt\,dz + dx^2 + dy^2 + x^2\,dt\,dy + \bigl(yz + \tfrac16 x^4\bigr)\,dt^2.
+\]
+Direct computation shows $\Ric(g) = 0$, $X = yz + \tfrac16 x^4$, and~\eqref{eq:twist-def} yields $d\psi = (-z + \tfrac12 x^2 y)\,dx + \tfrac16 x^3\,dy - x\,dz$, so $\psi = -xz + \tfrac16 x^3 y$.
+The horizontal fields are $H_1 = \partial_x$ and $H_2 = \partial_y - \tfrac12 x^2 \partial_z$.
+No local $T$-prehorizon exists anywhere: any graph $z = h(x, y)$ satisfying Definition~\ref{def:prehorizon} would obey $\partial_x h = 0$ and $\partial_y h = -\tfrac12 x^2$ on an open set, whose mixed partials disagree ($0 \ne -x$).
+At the origin, $X = 0$, $dX = 0$, $d\psi = 0$, and $X + i\psi = z(y - ix) + \tfrac16 x^3(x + iy)$.
+The quadratic part $z(y - ix)$ vanishes on the horizontal tangent plane $\{z = 0\}$; on the horizontal radial lift $Z(x, y) = -\tfrac16 x^2 y$ solving $(x\partial_x + y\partial_y)Z = -\tfrac12 x^2 y$, it contributes $-\tfrac16 x^2 y(y - ix)$ at degree~$4$, and the full restriction is
+\[
+  F(x, y) = -\tfrac16 x^2 y(y - ix) + \tfrac16 x^3(x + iy) = \tfrac16 x^2(x + iy)^2 = O_4.
+\]
+Since $k = 1$ (with $V = \partial_z(X + i\psi) = y - ix$) and $F = O_{2k+1} = O_3$, the origin exemplifies Case~2 of Theorem~\ref{thm:open}.
+At $p = (0, 0, y_0, 0)$ with $y_0 \ne 0$, one has $X(p) = 0$, $d\psi(p) = 0$, and $dX(p) = y_0\,dz \ne 0$; shifting $v := y - y_0$, the radial lift is $Z_p(x, v) = -\tfrac16 x^2 v$ and the restriction
+\[
+  F_p(x, v) = -\tfrac16 y_0 x^2 v + \tfrac{i}{6} y_0 x^3 + \tfrac16 x^2(x + iv)^2
+\]
+has degree-$3$ leading term matching Proposition~\ref{prop:case3-profile} with $k = 1$, $\zeta = v - ix$, $b = 1$, $D_0 = -y_0/12$, and $e = y_0/24$, exemplifying Case~3 ($\partial_z X(p) \ne 0$); along $\{X = 0\}$ one has $z = -x^4/(6y)$ and $\psi = \tfrac16 y x^3 + \tfrac16 x^5/y$.
+
+Furthermore, for any integer $n \ge 2$, the Ricci-flat pp-wave metric
+\[
+  g = 2\,dt\,dz + dx^2 + dy^2 + \RePart\bigl((x + i y)^n\bigr)\,dt^2
+\]
+has $X = \RePart((x + i y)^n)$ and $\psi = \ImPart((x + i y)^n)$ under~\eqref{eq:twist-def} (and no local $T$-prehorizon since $X$ cannot vanish on an open set), so $W = (x + iy)^n$.
+At the origin, $B_{\C}(0, r^n) \subseteq W(B_\infty(0, r)) \subseteq B_{\C}(0, 2^{n/2} r^n)$, so $N = n$ is the sharp (minimal) exponent in Theorem~\ref{thm:open} at the origin (any $N > n$ also satisfies the containment for adjusted $c_*, R$, while every $N < n$ fails).
+Hence no universal exponent $N$ independent of $(g, p)$ can exist.
+\end{example}
+
+\begin{example}[Necessity of $d\psi(p) = 0$ in Theorem~\ref{thm:open}]\label{ex:flat-counter}
+Consider the metric
+\[
+  g = 2\,dt\,dz + (dx - y\,dt)^2 + (dy + x\,dt)^2 + 2z\,dt^2.
+\]
+Under the coordinate change $U = -z e^t$, $V = e^{-t}$, $P = x\cos t - y\sin t$, $Q = x\sin t + y\cos t$, this is the flat Minkowski metric $2\,dU\,dV + dP^2 + dQ^2$, hence vacuum.
+One computes $X = 2z + x^2 + y^2$ and~\eqref{eq:twist-def} gives $d\psi = 2x\,dx + 2y\,dy - 2\,dz$, so $\psi = x^2 + y^2 - 2z$.
+At the origin, $X(0) = 0$, $dX(0) = 2\,dz$, and $d\psi(0) = -2\,dz = -dX(0) \ne 0$, so $dX$ and $d\psi$ are linearly dependent (nondegeneracy fails).
+No local $T$-prehorizon passes through~$0$: any graph $z = h(x, y)$ in $\{X = 0\}$ must be $h(x, y) = -\tfrac12(x^2 + y^2)$, for which $g_{01} + g_{03}\,\partial_x h = -y - x$ does not vanish identically on any neighborhood of $(0, 0)$ (equivalently, $(T^\flat \wedge dT^\flat)|_0 = 2\,dx \wedge dy \wedge dz \ne 0$).
+Yet on $\{X = 0\}$ we have $2z = -(x^2 + y^2)$ and therefore $\psi = 2(x^2 + y^2) \ge 0$; on the constant-time section $\{t = 0\}$, the restriction of $\psi$ to $\{X = 0\}$ thus attains a strict minimum at the origin.
+Hence $(X, \psi)$ is \emph{not} locally open at~$0$, showing that the hypothesis $d\psi(p) = 0$ in Theorem~\ref{thm:open} cannot be weakened to linear dependence of $dX(p)$ and $d\psi(p)$.
+\end{example}
+
+\section{Regularized Horizontal System and the Flat-Center Prehorizon Theorem}\label{sec:vekua}
+
+Both Theorems~\ref{thm:fiber} and~\ref{thm:open} build on the regularized horizontal system and radial lift established in \lcode{TruthMines/Results/StationaryPrehorizonClosure} together with the log-polar Carleman uniqueness theorem of \lcode{TruthMines/Results/StationaryKillingPrehorizonExclusion}.
+We summarize the exact algebraic identities needed in Sections~\ref{sec:fiber}--\ref{sec:open} and then prove the flat-center prehorizon theorem (Theorem~\ref{thm:flat-preh}).
+
+\subsection{The regularized Vekua and differentiated frozen-gravity systems}\label{sec:system}
+
+On the open regular region, set $u_i := H_i X$, $Q_i := \partial_i c - \partial_z \alpha_i$ ($i \in \{1, 2\}$), and let
+\[
+  \Omega_H := d\alpha(H_1, H_2) = (\partial_1 \alpha_2 - \partial_2 \alpha_1) + A_2 Q_1 - A_1 Q_2
+\]
+be the horizontal curl of $\alpha = T^\flat$.
+Define the horizontal curvature
+\[
+  \kappa_H := H_1(A_2) - H_2(A_1).
+\]
+Direct differentiation using $A_i c = -\alpha_i$ and equality of mixed partials yields two exact identities (\lcode{bracket_formula} and \lcode{curvature_eq}):
+\begin{equation}\label{eq:bracket-curv}
+  [H_1, H_2] f = \kappa_H\,\partial_z f \quad (\forall f \in C^\infty), \qquad
+  \kappa_H = -\frac{\Omega_H}{c}.
+\end{equation}
+From the determinant identity~\eqref{eq:det-id}, $\rho^2 - (c\sqrt{\Delta_G})^2 = -X \det(g_{ij})_{1\le i,j\le 3}$, so the strictly positive denominator $\rho + c\sqrt{\Delta_G} > 0$ yields the smooth ratio
+\[
+  \varrho := \frac{-\det(g_{ij})_{1\le i,j\le 3}}{\rho + c\sqrt{\Delta_G}}, \qquad
+  \rho - c\sqrt{\Delta_G} = \varrho\,X.
+\]
+Substituting this into the horizontal contractions of $\omega$ gives the regularized first-order Vekua--Cauchy--Riemann equation without dividing by $X$ (\lcode{vekua_re}, \lcode{vekua_im}, \lcode{scalar_equations}):
+
+\begin{proposition}[Regularized horizontal Vekua equation]\label{prop:vekua}
+On the regular region, for every $a \in \R$ the complex potential $W_a := X + i(\psi - a)$ satisfies
+\begin{equation}\label{eq:vekua}
+  L W_a = B\,X,
+\end{equation}
+where $B = b_r + i b_i$ is smooth on the regular region, with real and imaginary parts
+\[
+  L_{\mathrm{re}} X - L_{\mathrm{im}} \psi = b_r X, \qquad
+  L_{\mathrm{re}} \psi + L_{\mathrm{im}} X = b_i X.
+\]
+Moreover, the vertical twist component $\omega_3 = \partial_z \psi$ satisfies the exact identity (\lcode{twistScreen_eq}, \lcode{curvature_expansion})
+\begin{equation}\label{eq:curv-expansion}
+  \kappa_H - \varpi\,\omega_3 = \frac{X(m_2 Q_1 - m_1 Q_2) + c(m_1 u_2 - m_2 u_1)}{c(c^2 - X g_{33})},
+  \qquad \varpi := \frac{\rho}{c(c^2 - X g_{33})} > 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expanding the four-form twist contraction in the horizontal basis $(H_1, H_2, \partial_z)$ gives
+\[
+  \rho\,\omega(H_i) = G_{i1}(X Q_2 - c u_2) + G_{i2}(c u_1 - X Q_1) + m_i X \Omega_H \qquad (i \in \{1, 2\}),
+\]
+and $\rho\,\omega_3 = -(c^2 - X g_{33})\Omega_H + m_1(X Q_2 - c u_2) + m_2(c u_1 - X Q_1)$.
+Forming the combinations corresponding to $L_{\mathrm{re}} = H_1 + s H_2$ and $L_{\mathrm{im}} = \dscr H_2$ using $s G_{22} = -G_{12}$, $\dscr G_{22} = \sqrt{\Delta_G}$, $G_{11} + s G_{12} = \dscr\sqrt{\Delta_G}$, and $\rho - c\sqrt{\Delta_G} = \varrho X$ cancels the $O(1)$ terms in $u_1, u_2$ and leaves an explicit smooth multiple $B X$ with
+\begin{align*}
+  b_r &= \rho^{-1}\bigl(\varrho(u_1 + s u_2) + \sqrt{\Delta_G}(Q_1 + s Q_2) - \dscr m_2 \Omega_H\bigr), \\
+  b_i &= \rho^{-1}\bigl(\varrho \dscr u_2 + \sqrt{\Delta_G} \dscr Q_2 + (m_1 + s m_2)\Omega_H\bigr).
+\end{align*}
+Solving the $\rho\omega_3$ identity for $\Omega_H$ and dividing by $-c$ yields~\eqref{eq:curv-expansion}.
+\end{proof}
+
+To handle points where $dX$ need not vanish transversely, fix a frozen real parameter $\lambda \in \R$ (representing twice a frozen surface gravity) and define the four-component complex vector field
+\[
+  Y_\lambda := \Bigl(X,\ (P_\lambda)_1 + i\omega_1,\ (P_\lambda)_2 + i\omega_2,\ (P_\lambda)_3 + i\omega_3\Bigr) \in \C^4,
+  \qquad (P_\lambda)_j := \partial_j X + \lambda \alpha_j \ \ (j \in \{1, 2, 3\}).
+\]
+Notice that $(P_\lambda)_i + A_i (P_\lambda)_3 = u_i$ for $i \in \{1, 2\}$ independently of $\lambda$ because $\alpha_i + A_i c = 0$.
+Thus $L_{\mathrm{re}} \cdot P_\lambda - L_{\mathrm{im}} \cdot \omega = b_r X$ and $L_{\mathrm{re}} \cdot \omega + L_{\mathrm{im}} \cdot P_\lambda = b_i X$.
+Writing $C_j := (P_\lambda)_j + i\omega_j$ ($j \in \{1, 2, 3\}$) and differentiating these two identities in each spatial coordinate $j \in \{1, 2, 3\}$ using $d\omega = 0$ and $\partial_j (P_\lambda)_i - \partial_i (P_\lambda)_j = -\lambda(\partial_i \alpha_j - \partial_j \alpha_i)$ yields (\lcode{diff_real}, \lcode{diff_imag} in \lcode{Differentiated.lean})
+\begin{equation}\label{eq:vector-diff}
+  L C_j = (\partial_j B) X + B (P_\lambda)_j - \sum_{i=1}^3 (\partial_j L^i) C_i + \lambda E_j,
+  \qquad E_j := \sum_{i=1}^3 L^i (\partial_i \alpha_j - \partial_j \alpha_i) - B \alpha_j.
+\end{equation}
+By \lcode{Discrepancy.lean}, the complex discrepancy terms $E_j$ satisfy the exact identities
+\begin{gather*}
+  E_1 = -\sigma\,\Omega_H - A_1 E_3, \qquad E_2 = \Omega_H - A_2 E_3, \\
+  \rho E_3 = \varrho X (Q_1 + \sigma Q_2) - c \varrho (u_1 + \sigma u_2) + c\bigl(\dscr m_2 - i(m_1 + s m_2)\bigr)\Omega_H.
+\end{gather*}
+Eliminating $\Omega_H = -c\kappa_H$ via~\eqref{eq:curv-expansion} and substituting $u_i = (P_\lambda)_i + A_i (P_\lambda)_3$ expresses every component of $L Y_\lambda$ as a smooth real-linear combination of the components of $Y_\lambda$ (since $L X$ is controlled by $u_1, u_2$ and $L W_0 = B X$).
+In Lean (\lcode{StationaryPrehorizonClosure/VectorSystem.lean}), this closed system is formalized directly as the local Lipschitz-type estimate around any frozen parameter $\lambda_* \in \R$ and regular $p \in U$ (\lcode{boundSystem}) and its zero-point consequence (\lcode{system_zero_of_zero}):
+\begin{equation}\label{eq:vector-sys}
+  \bigl|L Y_\lambda(q)\bigr| \le C\,\bigl|Y_\lambda(q)\bigr| \quad \text{near } (\lambda_*, p), \qquad
+  Y_\lambda(p) = 0 \implies (L Y_\lambda)(p) = 0.
+\end{equation}
+Moreover, defining the smooth gravity function $K(q) := -\partial_z X(q) / c(q)$ on the regular region, we have $(P_{K(q)})_3(q) = 0$ identically; if $X(p) = 0$, $u_1(p) = u_2(p) = 0$, and $\kappa_H(p) = 0$, then~\eqref{eq:curv-expansion} gives $\omega_3(p) = 0$, Proposition~\ref{prop:vekua} gives $\omega(H_1)(p) = \omega(H_2)(p) = 0$, and hence $Y_{K(p)}(p) = 0$ (\lcode{zero_on_null}).
+
+\subsection{Radial horizontal lifts and the flat-center prehorizon theorem}\label{sec:flat-preh}
+
+Fix a regular basepoint $p \in U$.
+By \lcode{DiskLift.lean} and \lcode{RadialFlow.lean} (\lcode{IsLift}), there exists a smooth horizontal radial lift $Z(q, w)$ defined for $(q, w)$ in a neighborhood of $(p, 0) \in U \times \R^2$, satisfying $Z(q, 0) = q^3$, agreeing locally with every smooth horizontal graph through $q$, and solving the radial ODE
+\begin{equation}\label{eq:radial-lift}
+  w_1 \partial_1 Z(q, w) + w_2 \partial_2 Z(q, w)
+  = w_1 A_1\bigl(\Phi_q(w)\bigr) + w_2 A_2\bigl(\Phi_q(w)\bigr),
+\end{equation}
+where $\Phi_q(w) := (q^0, q^1 + w_1, q^2 + w_2, Z(q, w)) \in U$ is the lifted disk map (\lcode{diskMap}), defined on an open disk $B_{\delta_p}(0) \subseteq \R^2$ around~$0$ for $q = p$.
+Along $\Phi_p$, define the lifted state $U_\lambda(w) := Y_\lambda(\Phi_p(w)) \in \C^4$ and the complex angular lift discrepancy
+\[
+  \zeta_{\mathrm{err}}(w) := \bigl(\partial_1 Z(p, w) - A_1(\Phi_p(w))\bigr) + i\bigl(\partial_2 Z(p, w) - A_2(\Phi_p(w))\bigr) \in \C.
+\]
+The radial relation~\eqref{eq:radial-lift} says $w_1 \RePart \zeta_{\mathrm{err}}(w) + w_2 \ImPart \zeta_{\mathrm{err}}(w) = 0$.
+Differentiating this identity in $w_1$ and $w_2$ yields the exact Euler radial transport system (\lcode{second_eq}, \lcode{DiskBounds.lean}):
+\begin{equation}\label{eq:euler-defect}
+  (w \cdot \nabla + 1)\,\RePart \zeta_{\mathrm{err}}(w) = w_2\,\mathcal{K}_{\mathrm{disk}}(w), \qquad
+  (w \cdot \nabla + 1)\,\ImPart \zeta_{\mathrm{err}}(w) = -w_1\,\mathcal{K}_{\mathrm{disk}}(w),
+\end{equation}
+where
+\begin{equation}\label{eq:disk-curl}
+  \mathcal{K}_{\mathrm{disk}}(w)
+  := \kappa_H(\Phi_p(w))
+   + \RePart\zeta_{\mathrm{err}}(w)\,\partial_z A_2(\Phi_p(w))
+   - \ImPart\zeta_{\mathrm{err}}(w)\,\partial_z A_1(\Phi_p(w)).
+\end{equation}
+By the chain rule along $\Phi_p$,
+\begin{equation}\label{eq:disk-chain}
+  \partial_1 U_\lambda + \sigma(\Phi_p)\,\partial_2 U_\lambda
+  = (L Y_\lambda)\circ\Phi_p
+    + \bigl(\RePart\zeta_{\mathrm{err}} + \sigma(\Phi_p)\,\ImPart\zeta_{\mathrm{err}}\bigr)\,(\partial_z Y_\lambda)\circ\Phi_p.
+\end{equation}
+Combining~\eqref{eq:disk-chain} and~\eqref{eq:euler-defect}--\eqref{eq:disk-curl} with~\eqref{eq:vector-sys} and~\eqref{eq:curv-expansion} yields a constant $K_0 > 0$ such that near $w = 0$ (\lcode{disk_tests}):
+\begin{equation}\label{eq:disk-tests}
+  \bigl|\partial_1 U_\lambda + (s + i \dscr)\partial_2 U_\lambda\bigr| \le K_0\bigl(|U_\lambda| + |\zeta_{\mathrm{err}}|\bigr), \qquad
+  \bigl|(w \cdot \nabla + 1)\zeta_{\mathrm{err}}\bigr| \le K_0 |w|\bigl(|U_\lambda| + |\zeta_{\mathrm{err}}|\bigr),
+\end{equation}
+where $s, \dscr$ are evaluated at $\Phi_p(w)$.
+
+For a function $f$ on a neighborhood of $0 \in \R^2$ into a normed space, write $f = O_n$ (matching \texttt{Order n f}) if $f(w) = O(|w|^n)$ as $w \to 0$, and call $f$ \emph{flat} (\texttt{Flat f}) if $f = O_n$ for every $n \in \N$.
+
+\begin{lemma}[Radial order raising and defect flatness; \lcode{LiftOrders.lean}, \lcode{FlatSystem.lean}]\label{lem:order-lift}
+Let $f : \R^4 \to \R$ be smooth near $p$ and let $g_0 : \R^2 \to E$ be smooth near $0 \in \R^2$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Euler integration} (\lcode{euler_order_of_bound}): If $(w \cdot \nabla + 1) g_0(w) = O(|w|^n)$ near $0$, then $g_0 = O_n$.
+  In particular, if $U_\lambda = O_m$, then~\eqref{eq:disk-tests} implies $\zeta_{\mathrm{err}} = O_{m+1}$ by induction on $n \le m+1$ (\lcode{Frozen.Model.defect_order}); hence if $U_\lambda$ is flat, then $\zeta_{\mathrm{err}}$ is flat (\lcode{flat_defect}).
+  \item \emph{Horizontal ideal flatness} (\lcode{Invariant.flat}): Suppose $\mathcal{I}$ is a family of smooth germs at $p$ such that every $f \in \mathcal{I}$ satisfies $f(p) = 0$ and $H_1 f, H_2 f \in \mathcal{I}$.
+  Then $f \circ \Phi_p$ is flat for every $f \in \mathcal{I}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Along each ray $t \mapsto t w$ ($t \in [0, 1]$), $\frac{d}{dt}\bigl(t\,g_0(t w)\bigr) = \bigl((w\cdot\nabla + 1) g_0\bigr)(t w)$, so integrating from $0$ to $1$ gives $|g_0(w)| \le \sup_{t \in [0,1]} |(w\cdot\nabla + 1) g_0(tw)| \le C |w|^n$.
+Applying this inductively to the second inequality of~\eqref{eq:disk-tests} starts from $\zeta_{\mathrm{err}} = O_0$ (by continuity) and raises the order of $\zeta_{\mathrm{err}}$ by~$1$ at each step up to $m+1$.
+
+(b) By~\eqref{eq:radial-lift} and the chain rule,
+\[
+  w \cdot \nabla(f \circ \Phi_p)(w) = w_1 (H_1 f)(\Phi_p(w)) + w_2 (H_2 f)(\Phi_p(w)).
+\]
+Integrating $t \mapsto f(\Phi_p(tw))$ from $0$ to $1$ using $f(\Phi_p(0)) = f(p) = 0$ shows that if $(H_1 f)\circ\Phi_p = O_n$ and $(H_2 f)\circ\Phi_p = O_n$, then $f \circ \Phi_p = O_{n+1}$ (\lcode{lift_raise}).
+Simultaneous induction on $n \ge 0$ over all $f \in \mathcal{I}$ (starting from continuity at $n = 0$) gives $f \circ \Phi_p = O_n$ for every $n \in \N$.
+\end{proof}
+
+\begin{theorem}[Flat-center prehorizon theorem; \lcode{prehorizon_of_flat}]\label{thm:flat-preh}
+Let $p \in U$ be regular, let $Z$ be a horizontal radial lift at $p$ (\lcode{IsLift}), and suppose there exists $\lambda \in \R$ such that the lifted state $U_\lambda = Y_\lambda \circ \Phi_p$ is flat at $0 \in \R^2$.
+Then $\Preh(g, U, p)$ holds.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:order-lift}(a), $\zeta_{\mathrm{err}}$ is also flat at $0$.
+Clipping the local smooth disk data to a global smooth extension on $\R^2$ that agrees with $(U_\lambda, \zeta_{\mathrm{err}}, s\circ\Phi_p, \dscr\circ\Phi_p)$ on a neighborhood of $0$ (\lcode{clip}, \lcode{flat_germ}) preserves both flatness and the differential inequalities~\eqref{eq:disk-tests} near $0$.
+From these disk inequalities, \lcode{disk_controls_exist} produces a threshold $T_0 \in \R$ and cylinder bounds on $(-\infty, T_0] \times [0, 2\pi]$ in the frozen log-polar coordinates $w = e^\tau(\cos\tilde{\theta},\, s(p)\cos\tilde{\theta} + \dscr(p)\sin\tilde{\theta})$ (implemented in \lcode{Polar.lean} with the shifted angle $\tilde{\theta} = \theta - \pi$).
+Because both $U_\lambda$ and $\zeta_{\mathrm{err}}$ vanish to all orders at $0$, one-dimensional Taylor's theorem along every ray implies that all radial derivatives vanish at $0$, and \lcode{disk_circle_flat} converts this into uniform exponential decay as $\tau \to -\infty$ on $[0, 2\pi]$ together with angular derivatives, supplying the flat-cylinder hypothesis of the weighted log-polar Carleman uniqueness theorem (\lcode{HorizontalDisk.Cylinder.flat_solution_zero}).
+That theorem forces $U_\lambda$ and $\zeta_{\mathrm{err}}$ to vanish identically on $(-\infty, T_0] \times [0, 2\pi]$.
+Surjectivity of the frozen log-polar map onto a punctured neighborhood of $0 \in \R^2$ (\lcode{polar_surj}), together with $U_\lambda(0) = 0$ and $\zeta_{\mathrm{err}}(0) = 0$ from $O_1$, transfers this vanishing to a full neighborhood of $0 \in \R^2$ (\lcode{D.Germ}).
+Vanishing of the first component of $U_\lambda$ gives $X(\Phi_p(w)) = 0$, while vanishing of $\zeta_{\mathrm{err}}$ gives $\partial_i Z(p, w) = A_i(\Phi_p(w)) = -\alpha_i(\Phi_p(w))/c(\Phi_p(w))$ for $i = 1, 2$ near $w = 0$.
+Shifting coordinates to $h(x, y) := Z(p, (x - p^1, y - p^2))$ (\lcode{prehorizon_of_germ}) therefore verifies every condition of Definition~\ref{def:prehorizon}, proving $\Preh(g, U, p)$.
+\end{proof}
+
+\section{Curve Covering of Singular Null Ernst Fibers}\label{sec:fiber}
+
+In this section we prove Theorem~\ref{thm:fiber} (\lcode{TruthMines/Results/ErnstFiberRigidity}).
+Fix $(U, g, \psi)$ and $t_0, a \in \R$, and abbreviate $S := S_{t_0, a}$ and $\tilde{\psi} := \psi - a$.
+By Lemma~\ref{lem:regular}, every point of $S$ is regular.
+
+\subsection{The residual set and rank-one conormal property}\label{sec:residual}
+
+Define the \emph{residual set} (\lcode{Cover.lean})
+\[
+  \Res(S) := \bigl\{p \in S : \text{for every neighborhood } V \text{ of } p,\ S \cap V \text{ is not countably curve-covered}\bigr\}.
+\]
+Because $\R^4$ is second countable (hence hereditarily Lindel\"of), the union of all open sets $V \subseteq \R^4$ for which $S \cap V$ is countably curve-covered equals a countable subunion; therefore $S \setminus \Res(S)$ is countably curve-covered (\lcode{covered_complement}).
+Moreover, for every $p \in \Res(S)$ and every neighborhood $V$ of $p$, the set $\Res(S) \cap V$ cannot be countably curve-covered (\lcode{residual_obstruction}), because otherwise $S \cap V \subseteq (\Res(S) \cap V) \cup (S \setminus \Res(S))$ would be countably curve-covered.
+Hence Theorem~\ref{thm:fiber} reduces to showing that $\Res(S) = \emptyset$.
+
+Call a function $f : \R^4 \to \R$ a \emph{vanishing germ at $p$} (written $f \in \mathcal{I}_p$, matching \texttt{Vanishes S p f}) if $f$ is $C^\infty$ on a neighborhood of $p$ and $f(q) = 0$ for all $q \in \Res(S)$ in a neighborhood of $p$.
+
+\begin{lemma}[Rank-at-most-one conormal space; \lcode{Rank.lean}]\label{lem:rank}
+Let $p \in \Res(S)$ and let $f, w \in \mathcal{I}_p$.
+Then for all spatial indices $i, j \in \{1, 2, 3\}$,
+\begin{equation}\label{eq:minor}
+  \partial_i f(p)\,\partial_j w(p) = \partial_j f(p)\,\partial_i w(p).
+\end{equation}
+Consequently, for any spatial vector field $V_{\mathrm{sp}} = \sum_{i=1}^3 V_{\mathrm{sp}}^i \partial_i$ and any $j \in \{1, 2, 3\}$,
+\begin{equation}\label{eq:cross}
+  (V_{\mathrm{sp}} f)(p)\,\partial_j w(p) = \partial_j f(p)\,(V_{\mathrm{sp}} w)(p).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose~\eqref{eq:minor} failed for some $i \ne j \in \{1, 2, 3\}$, and choose the third spatial index $m \in \{1, 2, 3\} \setminus \{i, j\}$.
+Consider the smooth map $\mathcal{F}(q) := (q^0, f(q), w(q), q^m)$ near $p$.
+Its Fr\'echet derivative at $p$ is invertible because the $2\times 2$ minor $\partial_i f(p)\partial_j w(p) - \partial_j f(p)\partial_i w(p)$ is nonzero (\lcode{straighten_injective}).
+By the smooth inverse function theorem (\lcode{inverse_near}), $\mathcal{F}$ admits a smooth local inverse $\mathcal{G}$ near $\mathcal{F}(p)$.
+For all $q \in \Res(S)$ sufficiently close to $p$, we have $q^0 = t_0$ and $f(q) = w(q) = 0$, so $\mathcal{F}(q) = \gamma_0(q^m)$ where $\gamma_0(\tau) := (t_0, 0, 0, \tau)$.
+Thus $\Res(S)$ near $p$ lies in the image of the single smooth curve $\mathcal{G} \circ \gamma_0$ on an open interval around $p^m$ (\lcode{no_straightening}), contradicting \lcode{residual_obstruction}.
+Summing~\eqref{eq:minor} against $V_{\mathrm{sp}}^i(p)$ yields~\eqref{eq:cross}.
+\end{proof}
+
+\subsection{Exclusion of noncharacteristic conormals}\label{sec:nonchar}
+
+\begin{proposition}[Every conormal to $\Res(S)$ is horizontally characteristic]\label{prop:char}
+Let $p \in \Res(S)$ and $v \in \mathcal{I}_p$.
+Then $(L_{\mathrm{re}} v)(p) = (L_{\mathrm{im}} v)(p) = 0$, and hence $(H_1 v)(p) = (H_2 v)(p) = 0$.
+In particular, the vanishing ideal $\mathcal{I}_p$ is preserved by both $H_1$ and $H_2$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $(L_{\mathrm{re}} v)(p)^2 + (L_{\mathrm{im}} v)(p)^2 \ne 0$.
+By continuity, there is an open neighborhood $V$ of $p$ such that on the relatively open subset $R := \Res(S) \cap V$, every point $q \in R$ satisfies $v \in \mathcal{I}_q$ and $(L_{\mathrm{re}} v)(q)^2 + (L_{\mathrm{im}} v)(q)^2 \ne 0$ (\lcode{Transverse}).
+
+For $n \in \N$, say that a function $f$ has \emph{vanishing spatial $n$-jet on $R$} (\texttt{Jets R n f}) if $f$ is smooth on a neighborhood of each $q \in R$ and every iterated spatial partial derivative $\partial_{j_1}\cdots\partial_{j_m} f$ of order $0 \le m \le n$ vanishes identically on $R$.
+We claim that for every $n \in \N$, both $X$ and $\tilde{\psi} = \psi - a$ have vanishing spatial $n$-jet on $R$ (\lcode{all_jets}).
+The base case $n = 0$ holds because $X = \tilde{\psi} = 0$ on $S \supseteq R$.
+For the induction step, suppose $f, w$ have vanishing spatial $n$-jet on $R$ and that $L_{\mathrm{re}} f - L_{\mathrm{im}} w$ and $L_{\mathrm{re}} w + L_{\mathrm{im}} f$ also have vanishing spatial $n$-jet on $R$.
+We show by inner induction on $n$ that $f, w$ have vanishing spatial $(n+1)$-jet on $R$ (\lcode{Transverse.raise}):
+\begin{itemize}[leftmargin=1.8em]
+  \item At $n = 0$, for any $q \in R$ and $j \in \{1, 2, 3\}$, multiplying $(L_{\mathrm{re}} f - L_{\mathrm{im}} w)(q) = 0$ and $(L_{\mathrm{re}} w + L_{\mathrm{im}} f)(q) = 0$ by $\partial_j v(q)$ and applying~\eqref{eq:cross} to $(v, f)$ and $(v, w)$ converts them into
+  \begin{align*}
+    (L_{\mathrm{re}} v)(q)\,\partial_j f(q) - (L_{\mathrm{im}} v)(q)\,\partial_j w(q) &= 0, \\
+    (L_{\mathrm{re}} v)(q)\,\partial_j w(q) + (L_{\mathrm{im}} v)(q)\,\partial_j f(q) &= 0.
+  \end{align*}
+  Since $(L_{\mathrm{re}} v)(q)^2 + (L_{\mathrm{im}} v)(q)^2 \ne 0$, this linear system forces $\partial_j f(q) = \partial_j w(q) = 0$ (\lcode{Transverse.force}).
+  \item At $n + 1$, differentiating $L_{\mathrm{re}} f - L_{\mathrm{im}} w$ in $\partial_j$ yields
+  \[
+    L_{\mathrm{re}}(\partial_j f) - L_{\mathrm{im}}(\partial_j w)
+    = \partial_j(L_{\mathrm{re}} f - L_{\mathrm{im}} w)
+      - \sum_{i=1}^3 \bigl(\partial_j (L_{\mathrm{re}})^i\,\partial_i f - \partial_j (L_{\mathrm{im}})^i\,\partial_i w\bigr),
+  \]
+  and similarly for $L_{\mathrm{re}}(\partial_j w) + L_{\mathrm{im}}(\partial_j f)$ (\lcode{real_commute}, \lcode{imag_commute}).
+  Every term on the right has vanishing spatial $n$-jet on $R$ because $f, w$ have vanishing $(n+1)$-jets on $R$ and the coefficients of $L_{\mathrm{re}}, L_{\mathrm{im}}$ are smooth.
+  The inner induction hypothesis therefore gives vanishing $(n+1)$-jets for $\partial_j f, \partial_j w$, hence vanishing $(n+2)$-jets for $f, w$.
+\end{itemize}
+Applying this step to $(f, w) = (X, \tilde{\psi})$, where $L_{\mathrm{re}} X - L_{\mathrm{im}} \tilde{\psi} = b_r X$ and $L_{\mathrm{re}} \tilde{\psi} + L_{\mathrm{im}} X = b_i X$ by Proposition~\ref{prop:vekua}, completes the outer induction: $X$ and $\tilde{\psi}$ have vanishing spatial $n$-jet on $R$ for every $n \in \N$.
+
+The class of functions having vanishing spatial $n$-jet on $R$ for all $n \in \N$ is preserved by $H_1$ and $H_2$ (\lcode{invariant_spatial}) and contains $X$, $\partial_j X = (P_0)_j$, and $\partial_j \tilde{\psi} = \omega_j$ for all $j \in \{1, 2, 3\}$.
+By Lemma~\ref{lem:order-lift}(b), every component of $Y_0 \circ \Phi_p$ is flat at $0$ (\lcode{transverse_flat}).
+Theorem~\ref{thm:flat-preh} then gives $\Preh(g, U, p)$, contradicting $p \in S$.
+
+Thus $(L_{\mathrm{re}} v)(p) = (L_{\mathrm{im}} v)(p) = 0$.
+Since $L_{\mathrm{im}} v = \dscr\,(H_2 v)$ with $\dscr(p) > 0$, we obtain $(H_2 v)(p) = 0$, and then $L_{\mathrm{re}} v = H_1 v + s H_2 v = 0$ yields $(H_1 v)(p) = 0$.
+Because $v \in \mathcal{I}_q$ for all $q \in \Res(S)$ near $p$, we have $H_1 v = H_2 v = 0$ on $\Res(S)$ near $p$, so $H_1 v, H_2 v \in \mathcal{I}_p$.
+\end{proof}
+
+\subsection{Commutator twist vanishing, frozen gravity, and proof of Theorem~\ref{thm:fiber}}\label{sec:frozen-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fiber}]
+As noted in Section~\ref{sec:residual}, it suffices to prove that $\Res(S) = \emptyset$.
+Suppose for contradiction that $p \in \Res(S)$.
+By Proposition~\ref{prop:char}, $\mathcal{I}_p$ is preserved by $H_1$ and $H_2$.
+
+\emph{Step 1: Vanishing of $Y_{K(q)}(q)$ along $\Res(S)$.}
+For every $q \in \Res(S)$, both $X$ and $\tilde{\psi}$ lie in $\mathcal{I}_q$.
+Hence $u_1(q) = (H_1 X)(q) = 0$, $u_2(q) = (H_2 X)(q) = 0$, and $H_1 H_2 \tilde{\psi}, H_2 H_1 \tilde{\psi} \in \mathcal{I}_q$.
+By~\eqref{eq:bracket-curv},
+\[
+  0 = [H_1, H_2]\tilde{\psi}(q) = \kappa_H(q)\,\partial_z \tilde{\psi}(q) = \kappa_H(q)\,\omega_3(q)
+\]
+(\lcode{bracket_twist}).
+On the other hand, substituting $X(q) = 0$ and $u_1(q) = u_2(q) = 0$ into~\eqref{eq:curv-expansion} gives $\kappa_H(q) = \varpi(q)\,\omega_3(q)$ with $\varpi(q) > 0$, whence $\varpi(q)\,\omega_3(q)^2 = 0$ and therefore $\omega_3(q) = \kappa_H(q) = 0$.
+As noted after~\eqref{eq:vector-sys}, this gives $Y_{K(q)}(q) = 0$ for every $q \in \Res(S)$, where $K(q) = -\partial_z X(q) / c(q)$ (\lcode{state_zero}).
+In particular, $\omega_j \in \mathcal{I}_p$ for all $j \in \{1, 2, 3\}$ (\lcode{vanishes_W}), and $(P_{K(\cdot)})_j \in \mathcal{I}_p$.
+
+\emph{Step 2: Horizontal derivatives of $K$ vanish on $\Res(S)$.}
+Freeze the constant $\lambda_0 := K(p)$.
+Near $p$, $(P_{\lambda_0})_3(q) = \partial_z X(q) + \lambda_0 c(q) = (\lambda_0 - K(q)) c(q)$, so differentiating at $p$ (where $\lambda_0 - K(p) = 0$) gives $\partial_i (P_{\lambda_0})_3(p) = -c(p)\,\partial_i K(p)$ for $i \in \{1, 2, 3\}$, and hence (\lcode{last_row})
+\[
+  L_{\mathrm{re}}\bigl((P_{\lambda_0})_3\bigr)(p) = -c(p)\,(L_{\mathrm{re}} K)(p), \qquad
+  L_{\mathrm{im}}\bigl((P_{\lambda_0})_3\bigr)(p) = -c(p)\,(L_{\mathrm{im}} K)(p).
+\]
+On the other hand, since $Y_{\lambda_0}(p) = Y_{K(p)}(p) = 0$, the differentiated system~\eqref{eq:vector-sys} evaluated at $p$ gives $(L Y_{\lambda_0})(p) = 0$.
+Taking the real and imaginary parts of its $z$-component yields
+\[
+  L_{\mathrm{re}}\bigl((P_{\lambda_0})_3\bigr)(p) - (L_{\mathrm{im}} \omega_3)(p) = 0, \qquad
+  (L_{\mathrm{re}} \omega_3)(p) + L_{\mathrm{im}}\bigl((P_{\lambda_0})_3\bigr)(p) = 0.
+\]
+Since $\omega_3 \in \mathcal{I}_p$, Proposition~\ref{prop:char} gives $(L_{\mathrm{re}} \omega_3)(p) = (L_{\mathrm{im}} \omega_3)(p) = 0$.
+Because $c(p) > 0$, we conclude $(L_{\mathrm{re}} K)(p) = (L_{\mathrm{im}} K)(p) = 0$, and since $\dscr(p) > 0$, this forces $(H_1 K)(p) = (H_2 K)(p) = 0$ (\lcode{gravity_horizontal}).
+Since $p \in \Res(S)$ was arbitrary, $H_1 K = H_2 K = 0$ everywhere on $\Res(S)$.
+
+\emph{Step 3: Flatness of the frozen state and contradiction.}
+Let $f_K(q) := K(p) - K(q)$ and let $Z$ be a horizontal radial lift at $p$.
+For $i \in \{1, 2\}$, $H_i f_K = -H_i K$ vanishes on $\Res(S)$ near $p$, so $H_i f_K \in \mathcal{I}_p$.
+By Lemma~\ref{lem:order-lift}(b), $(H_i f_K) \circ \Phi_p$ is flat for $i \in \{1, 2\}$; since $f_K(p) = 0$, one further application of radial integration (\lcode{lift_raise}) shows that $f_K \circ \Phi_p$ is flat at $0$ (\lcode{gravity_flat}).
+Now every component of $Y_{\lambda_0} \circ \Phi_p$ is flat at $0$ (\lcode{frozen_flat}):
+\begin{itemize}[leftmargin=1.8em]
+  \item $X \circ \Phi_p$ and $\omega_j \circ \Phi_p$ ($j \in \{1, 2, 3\}$) are flat by Lemma~\ref{lem:order-lift}(b) because $X, \omega_j \in \mathcal{I}_p$;
+  \item $(P_{\lambda_0})_j(q) = (P_{K(q)})_j(q) + f_K(q)\,\alpha_j(q)$ is a sum of a function in $\mathcal{I}_p$ and a flat function times a continuous function along $\Phi_p$, hence flat.
+\end{itemize}
+By Theorem~\ref{thm:flat-preh}, $\Preh(g, U, p)$ holds, contradicting $p \in S$.
+Therefore $\Res(S) = \emptyset$, and $S$ is countably curve-covered.
+\end{proof}
+
+\section{Quantitative Local Openness at the Critical Stationary Limit}\label{sec:open}
+
+We now prove Theorem~\ref{thm:open} (\lcode{TruthMines/Results/OpenErnstMap}).
+Throughout this section, fix $(U, g, \psi)$ and $p \in U$ with $g_{03}(p) > 0$, $X(p) = 0$, $\partial_\mu \psi(p) = 0$ for all $\mu \in \{0, 1, 2, 3\}$, and $\neg\Preh(g, U, p)$.
+Let $Z$ be a horizontal radial lift at $p$ with local disk map $\Phi_p : B_{\delta_p}(0) \to U$, freeze the gravity parameter $\lambda_0 := K(p) = -\partial_z X(p)/c(p)$, and set
+\begin{gather*}
+  \sigma_0 := \sigma(p) = s(p) + i \dscr(p) \quad \bigl(\ImPart \sigma_0 = \dscr(p) > 0\bigr), \\
+  \zeta(w) := w_2 - \sigma_0 w_1, \qquad
+  \operatorname{cr}_{\sigma_0} F := \partial_1 F + \sigma_0\,\partial_2 F.
+\end{gather*}
+Let $W_p(q) := X(q) + i(\psi(q) - \psi(p))$ be the centered Ernst potential, and define the disk restriction $F(w) := W_p(\Phi_p(w))$ and vertical derivative $V(w) := \partial_z W_p(\Phi_p(w))$.
+
+\subsection{Finite-order derivative calculus and perturbed CR leading terms}\label{sec:cr-leading}
+
+To extract leading homogeneous polynomials from $O(|w|^n)$ remainders without appealing to analyticity or formal Taylor expansions, we first establish that differentiating a smooth $O(|w|^{n+1})$ function loses at most one order.
+
+\begin{lemma}[Differentiation of finite-order smooth remainders; \lcode{Sample.lean}, \lcode{Bounds.lean}]\label{lem:order-diff}
+Let $f : \R^2 \to \R$ be $C^\infty$ on a neighborhood of $0 \in \R^2$ and let $v \in \R^2$.
+If $f = O_{n+1}$, then the directional derivative $D_v f$ satisfies $D_v f = O_n$.
+\end{lemma}
+
+\begin{proof}
+Define the sampling property $\operatorname{Seen}(v, m, h)$ to mean that for every $\alpha > 0$ there exist $\beta \ge \alpha$ and $C \ge 0$ such that for all sufficiently small $w \ne 0$, there exists $t \in [\alpha|w|, \beta|w|]$ with $|h(w + t v)| \le C |w|^m$.
+Clearly $h = O_m \implies \operatorname{Seen}(v, m, h)$ (taking $\beta = \alpha$, since $|w + \alpha |w| v| \le (1 + \alpha|v|)|w|$).
+Second, $\operatorname{Seen}(v, m+1, h)$ for smooth $h$ implies $\operatorname{Seen}(v, m, D_v h)$ (\lcode{Seen.diff}): given $\alpha > 0$, apply $\operatorname{Seen}(v, m+1, h)$ at $\alpha$ to obtain $\beta \ge \alpha$ and a point $t \in [\alpha|w|, \beta|w|]$, then apply it again at $\beta + 1$ to obtain $\gamma \ge \beta + 1$ and $u \in [(\beta+1)|w|, \gamma|w|]$; since $u - t \ge |w|$, the mean value theorem along $[t, u]$ yields $\tau \in (t, u) \subseteq [\alpha|w|, \gamma|w|]$ with $|D_v h(w + \tau v)| \le (C_1 + C_2)|w|^m$.
+Third, $\operatorname{Seen}(v, m, h)$ for smooth $h$ implies $h = O_m$ by induction on $m$ (\lcode{Seen.order}): $m = 0$ is continuity; for $m + 1$, the induction hypothesis gives $D_v h = O_m$, while $\operatorname{Seen}(v, m+1, h)$ at $\alpha = 1$ gives $t \in [|w|, \beta|w|]$ with $|h(w + tv)| \le C|w|^{m+1}$, and the mean value theorem on $[0, t]$ moves this bound back to $w$:
+\[
+  |h(w)| \le |h(w + tv)| + t \sup_{\tau \in [0, t]} |D_v h(w + \tau v)| \le \bigl(C + \beta D (1 + \beta|v|)^m\bigr)|w|^{m+1}.
+\]
+Combining the three steps for $f = O_{n+1}$ yields $\operatorname{Seen}(v, n, D_v f)$ and therefore $D_v f = O_n$.
+\end{proof}
+
+\begin{lemma}[Leading monomial for perturbed CR equations; \lcode{Leading.lean}]\label{lem:cr-leading}
+Let $\sigma_0 \in \C$, $n \in \N$, and let $G : \R^2 \to \C$ be $C^\infty$ near $0$.
+If $G = O_n$ and $\operatorname{cr}_{\sigma_0} G = O_n$, then there exists $b \in \C$ such that
+\[
+  G(w) - b\,\zeta(w)^n = O_{n+1}.
+\]
+In particular, if $G \ne O_{n+1}$, then $b \ne 0$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $n$.
+For $n = 0$, $G(w) - G(0)$ is smooth and vanishes at $0$, hence $O_1$.
+For the step from $n$ to $n + 1$, suppose $G = O_{n+1}$ and $\operatorname{cr}_{\sigma_0} G = O_{n+1}$.
+By Lemma~\ref{lem:order-diff} (applied to real and imaginary parts), $\partial_2 G = O_n$ and $\operatorname{cr}_{\sigma_0}(\partial_2 G) = \partial_2(\operatorname{cr}_{\sigma_0} G) = O_n$.
+By the induction hypothesis, there exists $b_0 \in \C$ such that $\partial_2 G(w) - b_0 \zeta(w)^n = O_{n+1}$.
+Set $b := b_0 / (n + 1)$ and $\mathcal{R}(w) := G(w) - b\,\zeta(w)^{n+1}$.
+Since $\partial_2 \zeta = 1$ and $\operatorname{cr}_{\sigma_0} \zeta = -\sigma_0 + \sigma_0 \cdot 1 = 0$, we have $\mathcal{R}(0) = 0$, $\partial_2 \mathcal{R} = \partial_2 G - b_0 \zeta^n = O_{n+1}$, and $\operatorname{cr}_{\sigma_0} \mathcal{R} = \operatorname{cr}_{\sigma_0} G = O_{n+1}$.
+Therefore $\partial_1 \mathcal{R} = \operatorname{cr}_{\sigma_0} \mathcal{R} - \sigma_0\,\partial_2 \mathcal{R} = O_{n+1}$ as well.
+Integrating $t \mapsto \mathcal{R}(tw)$ from $0$ to $1$ using both partial derivative bounds gives $\mathcal{R} = O_{n+2}$ (\lcode{cr_raise}).
+\end{proof}
+
+\subsection{Finite vanishing order and the three exhaustive regimes}\label{sec:three-cases}
+
+At the twist-stationary null point $p$, we have $X(p) = 0$ and $\omega_j(p) = \partial_j \psi(p) = 0$ for $j \in \{1, 2, 3\}$.
+Evaluating Proposition~\ref{prop:vekua} at $p$ gives $(L_{\mathrm{re}} X)(p) = (L_{\mathrm{im}} X)(p) = 0$, hence $u_1(p) = u_2(p) = 0$ (\lcode{horizontal_zero}).
+Substituting into~\eqref{eq:curv-expansion} yields $\kappa_H(p) = 0$, and therefore $U_{\lambda_0}(0) = Y_{\lambda_0}(p) = 0$ (\lcode{frozen_zero}), so $U_{\lambda_0} = O_1$.
+Since $\neg\Preh(g, U, p)$, Theorem~\ref{thm:flat-preh} ensures that $U_{\lambda_0}$ is \emph{not} flat at $0$.
+Hence there exists an exact finite vanishing order $k \ge 1$ such that (\lcode{Pole.finite}):
+\begin{equation}\label{eq:exact-k}
+  U_{\lambda_0} = O_k \qquad \text{and} \qquad U_{\lambda_0} \ne O_{k+1}.
+\end{equation}
+By Lemma~\ref{lem:order-lift}(a), the angular lift discrepancy satisfies $\zeta_{\mathrm{err}} = O_{k+1}$.
+Moreover, by the chain rule along $\Phi_p$ and Proposition~\ref{prop:vekua}, the disk restriction $F = W_p \circ \Phi_p$ satisfies (\lcode{scalar_disk}):
+\begin{equation}\label{eq:scalar-disk}
+  \operatorname{cr}_{\sigma(\Phi_p(w))} F(w)
+  = B(\Phi_p(w))\,X(\Phi_p(w)) + \bigl(\RePart\zeta_{\mathrm{err}}(w) + \sigma(\Phi_p(w))\,\ImPart\zeta_{\mathrm{err}}(w)\bigr)\,V(w).
+\end{equation}
+Freezing the smooth symbol $\sigma(\Phi_p(w)) = \sigma_0 + O_1$ loses no order in $\operatorname{cr}_{\sigma_0}$ (\lcode{freeze}): for every smooth function $G : \R^2 \to \C$ near $0$ and every $n \ge 1$, if $G = O_n$ and $\operatorname{cr}_{\sigma\circ\Phi_p} G = O_n$, then Lemma~\ref{lem:order-diff} gives $\partial_2 G = O_{n-1}$, so $(\sigma\circ\Phi_p - \sigma_0)\partial_2 G = O_1 \cdot O_{n-1} = O_n$ and hence $\operatorname{cr}_{\sigma_0} G = \operatorname{cr}_{\sigma\circ\Phi_p} G - (\sigma\circ\Phi_p - \sigma_0)\partial_2 G = O_n$.
+In particular, since $X \circ \Phi_p = \RePart F$ and $\zeta_{\mathrm{err}} = O_{k+1}$, whenever $V = O_m$ and $1 \le n \le k + 1 + m$, $F = O_n$ implies $\operatorname{cr}_{\sigma_0} F = O_n$ by~\eqref{eq:scalar-disk} and symbol freezing (\lcode{scalar_cr}).
+Because $F(0) = 0$ gives $F = O_1$, if $V = O_m$ and $F \ne O_{k+m+2}$ then taking the largest $n \in \{1, \dots, k+m+1\}$ with $F = O_n$ yields $F = O_n$, $F \ne O_{n+1}$, and $\operatorname{cr}_{\sigma_0} F = O_n$, so Lemma~\ref{lem:cr-leading} produces (\lcode{first_term}):
+\begin{equation}\label{eq:first-term}
+\begin{aligned}
+  &\text{if } V = O_m \text{ and } F \ne O_{k+m+2}, \\
+  &\quad\text{then } \exists\, n \in \{1, \dots, k+m+1\},\ b \in \C \setminus \{0\} \text{ with } F - b\zeta^n = O_{n+1}.
+\end{aligned}
+\end{equation}
+
+We now divide into three exhaustive alternatives (\lcode{Pole.radius} in \lcode{Image.lean}):
+\begin{enumerate}[label=\textbf{Case~\arabic*.}, leftmargin=4.2em]
+  \item Either $F \ne O_{k+2}$, or else $\partial_z X(p) = 0$ and $F \ne O_{2k+1}$.
+  \item $\partial_z X(p) = 0$ and $F = O_{2k+1}$.
+  \item $\partial_z X(p) \ne 0$ and $F = O_{k+2}$.
+\end{enumerate}
+
+Let us isolate the transverse leading term needed in both Cases~2 and~3.
+
+\begin{lemma}[Transverse leading monomial in the delayed regime; \lcode{Late.lean}]\label{lem:late-vert}
+Suppose $F = O_{k+2}$, where $k \ge 1$ is the exact order in~\eqref{eq:exact-k}.
+Let $V_{\lambda_0}(w) := \bigl((P_{\lambda_0})_3 + i\omega_3\bigr)(\Phi_p(w))$ be the vertical component of $U_{\lambda_0}$.
+Then $V_{\lambda_0} \ne O_{k+1}$, and there exists $b \in \C \setminus \{0\}$ such that
+\begin{equation}\label{eq:vert-term}
+  V_{\lambda_0}(w) - b\,\zeta(w)^k = O_{k+1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $F = O_{k+2}$, we have $X \circ \Phi_p = O_{k+1}$ and, by Lemma~\ref{lem:order-diff}, $\partial_1 F, \partial_2 F = O_{k+1}$.
+Because $\zeta_{\mathrm{err}} = O_{k+1}$ and $V$ is continuous, the graph derivative identities $\partial_i F = (H_i W_p)\circ\Phi_p + (\partial_i Z - A_i) V$ give $(H_i W_p) \circ \Phi_p = O_{k+1}$ for $i \in \{1, 2\}$ (\lcode{horiz_high}).
+Using $(P_{\lambda_0})_i + A_i (P_{\lambda_0})_3 = u_i$ and $\omega_i + A_i \omega_3 = \omega(H_i)$, if we had $V_{\lambda_0} = O_{k+1}$, then both horizontal components of $U_{\lambda_0}$ would also be $O_{k+1}$, forcing $U_{\lambda_0} = O_{k+1}$ and contradicting~\eqref{eq:exact-k} (\lcode{normal_first}).
+Thus $V_{\lambda_0} \ne O_{k+1}$.
+On the other hand, $V_{\lambda_0} = O_k$ and the first inequality of~\eqref{eq:disk-tests} together with $\zeta_{\mathrm{err}} = O_{k+1}$ and symbol freezing yield $\operatorname{cr}_{\sigma_0} V_{\lambda_0} = O_k$ (\lcode{Frozen.Model.component_cr}).
+Lemma~\ref{lem:cr-leading} then supplies $b \ne 0$ satisfying~\eqref{eq:vert-term}.
+\end{proof}
+
+\subsection{Cases~1 and~2: continuous displaced disks and the winding argument}\label{sec:winding}
+
+Recall $\sigma_0 = s(p) + i \dscr(p)$ with $\dscr(p) > 0$, and let $J_{\sigma_0} : \C \to \R^2$ be the real-linear inverse of $w \mapsto \zeta(w) = w_2 - \sigma_0 w_1$, explicitly $J_{\sigma_0}(\xi) = \bigl(-\ImPart(\xi)/\dscr(p),\ \RePart(\xi) - (s(p)/\dscr(p))\ImPart(\xi)\bigr)$ (\lcode{Normal.lean}).
+We say that a continuous map $f : \C \to \C$ near $0$ satisfies the \emph{winding growth estimate} (\lcode{Growth}) if there exist integers $m \ge 0$, $n \ge 1$ and $b' \in \C \setminus \{0\}$ such that near $\xi = 0$,
+\begin{equation}\label{eq:growth}
+  \bigl|f(\xi) - |\xi|^m\,b'\,\xi^n\bigr| \le \tfrac12 |b'|\,|\xi|^{m+n}.
+\end{equation}
+
+\begin{proposition}[Winding openness for Cases~1 and~2]\label{prop:winding}
+In Case~1 and Case~2, there exists a continuous displacement $u : \C \to \R$ with $u(0) = 0$ and $|u(\xi)| \le |\xi|$ near $0$ such that the map $f(\xi) := W_p\bigl(\Phi_p(J_{\sigma_0}(\xi)) + u(\xi) e_3\bigr)$ satisfies~\eqref{eq:growth}.
+Consequently, Theorem~\ref{thm:open} holds in Cases~1 and~2.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Construction of $u$ and $f$.}
+In Case~1, if $F \ne O_{k+2}$ we apply~\eqref{eq:first-term} with $m = 0$ (continuity of $V$); if instead $\partial_z X(p) = 0$ and $F \ne O_{2k+1}$, then $\lambda_0 = 0$, so $V = V_{\lambda_0} = O_k$ and we apply~\eqref{eq:first-term} with $m = k$ (since $F \ne O_{2k+1}$ implies $F \ne O_{2k+2}$).
+In either subcase, there exist $n \ge 1$ and $b \ne 0$ with $F(w) - b\zeta(w)^n = O_{n+1}$.
+Taking $u \equiv 0$, $m = 0$, and $b' = b$ gives~\eqref{eq:growth} immediately near $\xi = 0$ since $\zeta(J_{\sigma_0}(\xi)) = \xi$.
+
+In Case~2 ($\partial_z X(p) = 0$ and $F = O_{2k+1}$), we have $\lambda_0 = 0$, hence $V = V_{\lambda_0}$, and Lemma~\ref{lem:late-vert} yields $b \ne 0$ with $V(w) - b\zeta(w)^k = O_{k+1}$.
+Because $W_p$ is $C^\infty$ near $p$, Taylor's theorem along $e_3$ yields a uniform constant $C \ge 0$ such that for $(q, t)$ near $(p, 0)$ (\lcode{quadratic}),
+\[
+  \bigl|W_p(q + t e_3) - W_p(q) - t\,\partial_z W_p(q)\bigr| \le C t^2.
+\]
+Choose $\varepsilon \in (0, 1]$ small enough that $C\varepsilon \le |b|/8$, and define the continuous radial displacement $u(\xi) := \varepsilon |\xi|^k$.
+Near $\xi = 0$, since $F(J_{\sigma_0}(\xi)) = O(|\xi|^{2k+1})$ and $V(J_{\sigma_0}(\xi)) - b \xi^k = O(|\xi|^{k+1})$, we have $|F(J_{\sigma_0}(\xi))| \le \varepsilon(|b|/8)|\xi|^{2k}$ and $|V(J_{\sigma_0}(\xi)) - b \xi^k| \le (|b|/8)|\xi|^k$.
+Therefore, with $f(\xi) = W_p(\Phi_p(J_{\sigma_0}(\xi)) + u(\xi) e_3)$ (\lcode{transverse_estimate}),
+\begin{align*}
+  \bigl|f(\xi) - |\xi|^k (\varepsilon b)\,\xi^k\bigr|
+  &\le \bigl|f(\xi) - F(J_{\sigma_0}(\xi)) - u(\xi) V(J_{\sigma_0}(\xi))\bigr| + |F(J_{\sigma_0}(\xi))| + u(\xi)\bigl|V(J_{\sigma_0}(\xi)) - b \xi^k\bigr| \\
+  &\le C \varepsilon^2 |\xi|^{2k} + \frac{\varepsilon |b|}{8} |\xi|^{2k} + \frac{\varepsilon |b|}{8} |\xi|^{2k}
+  \le \frac{3}{8}\,\varepsilon |b|\,|\xi|^{2k}
+  \le \frac{1}{2}\,|\varepsilon b|\,|\xi|^{2k},
+\end{align*}
+establishing~\eqref{eq:growth} with $m = n = k$ and $b' = \varepsilon b \ne 0$.
+
+\emph{Step 2: Winding surjectivity.}
+Suppose $f$ is continuous on $B(0, R_0) \subseteq \C$ and satisfies~\eqref{eq:growth} there.
+Fix $\rho_0 \in (0, R_0 / 2)$ and any target $y \in \C$ with $|y| < \tfrac12 |b'| \rho_0^{m+n}$.
+We claim there exists $\xi \in B(0, 2\rho_0)$ with $f(\xi) = y$ (\lcode{Growth.fills}).
+Suppose not.
+Then $g_y(\xi) := (f(\xi) - y) / (b' \rho_0^{m+n})$ is continuous and nonvanishing on the simply connected open disk $B(0, 2\rho_0)$, so it admits a continuous logarithm $\mathcal{L}_y : B(0, 2\rho_0) \to \C$ with $e^{\mathcal{L}_y(\xi)} = g_y(\xi)$ (\lcode{winding}).
+Along the circle $\xi(\theta) = \rho_0 e^{i\theta}$ ($\theta \in \R$),~\eqref{eq:growth} and the bound on $|y|$ give
+\[
+  \bigl|e^{\mathcal{L}_y(\rho_0 e^{i\theta})} - e^{i n \theta}\bigr|
+  = \frac{\bigl|f(\rho_0 e^{i\theta}) - y - b' \rho_0^{m+n} e^{i n \theta}\bigr|}{|b'| \rho_0^{m+n}}
+  \le \frac{\tfrac12 |b'| \rho_0^{m+n} + |y|}{|b'| \rho_0^{m+n}} < 1.
+\]
+Hence $\bigl|e^{\mathcal{L}_y(\rho_0 e^{i\theta}) - i n \theta} - 1\bigr| < 1$, whose real part forces
+\[
+  e^{\RePart \mathcal{L}_y(\rho_0 e^{i\theta})}\cos\bigl(\ImPart \mathcal{L}_y(\rho_0 e^{i\theta}) - n\theta\bigr) > 0
+  \implies \cos\bigl(\ImPart \mathcal{L}_y(\rho_0 e^{i\theta}) - n\theta\bigr) > 0 \qquad (\forall \theta \in \R)
+\]
+(\lcode{positive_cos}).
+Set $\phi(\theta) := \ImPart \mathcal{L}_y(\rho_0 e^{i\theta}) - n\theta$.
+Because $\ImPart \mathcal{L}_y(\rho_0 e^{i \cdot 2\pi}) = \ImPart \mathcal{L}_y(\rho_0)$ and $n \ge 1$, we have $\phi(2\pi) = \phi(0) - 2\pi n \le \phi(0) - 2\pi < \phi(0) - \pi < \phi(0)$.
+By the intermediate value theorem, $\phi(\theta_0) = \phi(0) - \pi$ for some $\theta_0 \in [0, 2\pi]$, giving $\cos\phi(\theta_0) = -\cos\phi(0) < 0$, a contradiction (\lcode{phase_obstruction}).
+
+\emph{Step 3: Pullback to the spatial slice.}
+Because $\Phi_p$ is smooth and $|u(\xi)| \le |\xi|$ near $0$, there exist $L_0 > 0$ and $\delta_0 > 0$ such that $q(\xi) := \Phi_p(J_{\sigma_0}(\xi)) + u(\xi) e_3$ lies in $U$ with $q(\xi)^0 = p^0$ and $\dist(q(\xi), p) \le L_0 |\xi|$ for $|\xi| < \delta_0$ (\lcode{disk_bounds}).
+Set $N := m + n \ge 1$, $R := L_0 \min(R_0, \delta_0) > 0$, and $c_* := \tfrac12 |b'| / (2 L_0)^N > 0$.
+Given any $r \in (0, R)$ and any $(b_0, a) \in \R^2$ with $|b_0| + |a - \psi(p)| < c_* r^N$, put $\rho_0 := r / (2 L_0) \in (0, \min(R_0, \delta_0)/2)$ and $y := b_0 + i(a - \psi(p))$.
+Then $|y| \le |b_0| + |a - \psi(p)| < \tfrac12 |b'| \rho_0^N$, so Step~2 produces $\xi \in B(0, 2\rho_0) = B(0, r / L_0) \subseteq B(0, \delta_0)$ with $W_p(q(\xi)) = y$, i.e., $X(q(\xi)) = b_0$, $\psi(q(\xi)) = a$, and $\dist(q(\xi), p) \le L_0 |\xi| < r$ (\lcode{image_radius}).
+\end{proof}
+
+\subsection{Case~3: biharmonic leading profile and norm rectification}\label{sec:case3}
+
+It remains to treat Case~3, where $\partial_z X(p) \ne 0$ and $F = O_{k+2}$ with $k \ge 1$ from~\eqref{eq:exact-k}.
+In this regime $V(0) = \partial_z X(p) \ne 0$ (since $d\psi(p) = 0$), so the discrepancy term in~\eqref{eq:scalar-disk} enters at the leading order $k + 1$ and drives an explicit inhomogeneous profile that is biharmonic in the complex coordinate $\xi = \zeta(w)$ ($\Delta_\xi^2 \Pi = 0$).
+
+\begin{proposition}[Biharmonic leading profile and two-sign separation]\label{prop:case3-profile}
+In Case~3, let $b \in \C \setminus \{0\}$ be given by Lemma~\ref{lem:late-vert}, set $\ell := \varpi(p)\,\partial_z X(p) = \bigl(\rho(p)/c(p)^3\bigr)\partial_z X(p) \ne 0$, and define
+\[
+  D_0 := -\frac{\ell}{4\,\dscr(p)\,(k + 2)} \ne 0.
+\]
+Then there exists $e \in \C$ such that the homogeneous degree-$(k+2)$ polynomial
+\begin{equation}\label{eq:biharmonic}
+  \Pi(\xi) := D_0\,|\xi|^2\left(b \xi^k - \frac{\overline{b \xi^k}}{k + 1}\right) + e \xi^{k+2}
+\end{equation}
+satisfies $F(w) - \Pi(\zeta(w)) = O_{k+3}$.
+Moreover, there exist constants $M, \delta > 0$ such that for all sufficiently small $r > 0$, there exist $v, w \in B(0, M r) \subseteq \R^2$ with
+\begin{equation}\label{eq:two-signs}
+  \ImPart F(v) < -\delta r^{k+2} \qquad \text{and} \qquad \ImPart F(w) > \delta r^{k+2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Leading horizontal curvature and radial integration of the discrepancy.}
+As in the proof of Lemma~\ref{lem:late-vert}, $F = O_{k+2}$ implies $X \circ \Phi_p = O_{k+1}$ and $u_1 \circ \Phi_p, u_2 \circ \Phi_p = O_{k+1}$.
+From~\eqref{eq:curv-expansion} and smoothness of $\varpi$ near $p$, freezing $\varpi(\Phi_p(w)) = \varpi(p) + O_1$ while $\omega_3 \circ \Phi_p = \ImPart V_{\lambda_0} = O_k$ yields
+\[
+  \kappa_H(\Phi_p(w)) - \varpi(p)\,\omega_3(\Phi_p(w)) = O_{k+1}
+\]
+(\lcode{fixed_curl}).
+By~\eqref{eq:vert-term}, $\omega_3(\Phi_p(w)) = \ImPart(b \zeta(w)^k) + O_{k+1}$.
+Since $\zeta_{\mathrm{err}} = O_{k+1}$,~\eqref{eq:disk-curl} gives
+\[
+  \mathcal{K}_{\mathrm{disk}}(w) - \varpi(p)\,\ImPart(b \zeta(w)^k) = O_{k+1}
+\]
+(\lcode{disk_curl}).
+Forming the projected discrepancy $D_{\sigma_0}(w) := \RePart\zeta_{\mathrm{err}}(w) + \sigma_0\,\ImPart\zeta_{\mathrm{err}}(w)$, the Euler equations~\eqref{eq:euler-defect} combine into (\lcode{projected_error})
+\[
+  (w \cdot \nabla + 1) D_{\sigma_0}(w) = (w_2 - \sigma_0 w_1)\,\mathcal{K}_{\mathrm{disk}}(w) = \zeta(w)\,\mathcal{K}_{\mathrm{disk}}(w).
+\]
+Now $Q_{\mathrm{rad}}(w) := \frac{\varpi(p)}{k+2}\,\zeta(w)\,\ImPart(b \zeta(w)^k)$ is homogeneous of degree $k + 1$ in $w$, so Euler's theorem gives $(w \cdot \nabla + 1) Q_{\mathrm{rad}}(w) = (k + 2) Q_{\mathrm{rad}}(w) = \varpi(p)\,\zeta(w)\,\ImPart(b \zeta(w)^k)$ (\lcode{primitive_radial}).
+Hence $(w \cdot \nabla + 1)(D_{\sigma_0} - Q_{\mathrm{rad}}) = \zeta(\mathcal{K}_{\mathrm{disk}} - \varpi(p)\ImPart(b\zeta^k)) = O_{k+2}$, and Lemma~\ref{lem:order-lift}(a) yields
+\[
+  D_{\sigma_0}(w) - \frac{\varpi(p)}{k+2}\,\zeta(w)\,\ImPart(b \zeta(w)^k) = O_{k+2}
+\]
+(\lcode{error_leading}).
+
+\emph{Step 2: Inhomogeneous Cauchy--Riemann equation and polynomial primitive.}
+In~\eqref{eq:scalar-disk}, $X \circ \Phi_p = O_{k+2}$, $\sigma(\Phi_p(w)) - \sigma_0 = O_1$, $V(w) - \partial_z X(p) = O_1$, $\zeta_{\mathrm{err}} = O_{k+1}$, and $\partial_2 F = O_{k+1}$.
+Collecting these remainders gives $\operatorname{cr}_{\sigma_0} F(w) - D_{\sigma_0}(w)\,\partial_z X(p) = O_{k+2}$ (\lcode{defect_product}), and substituting Step~1 yields (\lcode{Late.source})
+\begin{equation}\label{eq:cr-inhom}
+  \operatorname{cr}_{\sigma_0} F(w) - \frac{\ell}{k+2}\,\zeta(w)\,\ImPart(b \zeta(w)^k) = O_{k+2}.
+\end{equation}
+Define the smooth polynomial $Q_{\mathrm{bih}}(w) := D_0 |\zeta(w)|^2 \bigl(b \zeta(w)^k - \overline{b \zeta(w)^k}/(k+1)\bigr)$.
+Since $\operatorname{cr}_{\sigma_0} \zeta = 0$ and $\operatorname{cr}_{\sigma_0} \overline{\zeta} = -\overline{\sigma_0} + \sigma_0 = 2 i\,\ImPart \sigma_0 = 2 i \dscr(p)$, applying the Leibniz rule to $Q_{\mathrm{bih}} = D_0 b\,\zeta^{k+1}\bar{\zeta} - \frac{D_0 \bar{b}}{k+1}\,\zeta\bar{\zeta}^{k+1}$ gives identically (\lcode{correction_cr})
+\begin{align*}
+  \operatorname{cr}_{\sigma_0} Q_{\mathrm{bih}}(w)
+  &= D_0\,\zeta(w)\,(2 i \dscr(p))\,\bigl(b \zeta(w)^k - \overline{b \zeta(w)^k}\bigr) \\
+  &= -4 D_0 \dscr(p)\,\zeta(w)\,\ImPart(b \zeta(w)^k)
+   = \frac{\ell}{k+2}\,\zeta(w)\,\ImPart(b \zeta(w)^k).
+\end{align*}
+Consequently $F - Q_{\mathrm{bih}} = O_{k+2}$ and $\operatorname{cr}_{\sigma_0}(F - Q_{\mathrm{bih}}) = O_{k+2}$, so Lemma~\ref{lem:cr-leading} provides $e \in \C$ such that $F(w) - Q_{\mathrm{bih}}(w) - e\zeta(w)^{k+2} = F(w) - \Pi(\zeta(w)) = O_{k+3}$.
+
+\emph{Step 3: Two-frequency sign cancellation.}
+Taking the imaginary part of~\eqref{eq:biharmonic} gives
+\[
+  \ImPart \Pi(\xi) = D_0\left(1 + \frac{1}{k+1}\right)|\xi|^2\,\ImPart(b \xi^k) + \ImPart(e \xi^{k+2})
+\]
+(\lcode{profile_im}).
+Let $\chi := \exp\bigl(i\pi/(k+2)\bigr)$.
+Then $|\chi| = 1$, $\chi^{k+2} = -1$, and because $k \ge 1$ we have $0 < \pi/(k+2) < \pi$, hence $\ImPart\chi > 0$ and $\chi^2 \ne 1$, which implies $1 + \chi^k \ne 0$ (otherwise $\chi^k = -1$ and $\chi^{k+2} = -1$ would force $\chi^2 = 1$; \lcode{angle_flip}).
+Since $D_0(1 + (k+1)^{-1}) \ne 0$ and $b(1 + \chi^k) \ne 0$, for either sign $\epsilon_0 \in \{-1, +1\}$ we can pick $\xi \in \C \setminus \{0\}$ such that $\epsilon_0 D_0(1 + (k+1)^{-1}) \ImPart\bigl(b(1 + \chi^k) \xi^k\bigr) > 0$.
+Because $e(\chi \xi)^{k+2} = -e \xi^{k+2}$, adding the values at $\xi$ and $\chi \xi$ cancels the $e$-term:
+\[
+  \epsilon_0\ImPart\Pi(\xi) + \epsilon_0\ImPart\Pi(\chi \xi)
+  = \epsilon_0 D_0\left(1 + \frac{1}{k+1}\right)|\xi|^2\,\ImPart\bigl(b(1+\chi^k)\xi^k\bigr) > 0,
+\]
+so at least one of $\xi, \chi \xi$ satisfies $\epsilon_0\ImPart\Pi(\cdot) > 0$ (\lcode{profile_sign}).
+Choosing $\xi_-, \xi_+ \in \C$ with $\ImPart\Pi(\xi_-) < 0 < \ImPart\Pi(\xi_+)$, setting $\delta := \tfrac13 \min(-\ImPart\Pi(\xi_-), \ImPart\Pi(\xi_+)) > 0$ and $M := \max(|J_{\sigma_0}(\xi_-)|, |J_{\sigma_0}(\xi_+)|) + 1$, homogeneity $\Pi(r \xi) = r^{k+2}\Pi(\xi)$ and the remainder bound $F(w) - \Pi(\zeta(w)) = O_{k+3}$ yield~\eqref{eq:two-signs} at $v = J_{\sigma_0}(r \xi_-)$ and $w = J_{\sigma_0}(r \xi_+)$ for all sufficiently small $r > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:open}]
+By Proposition~\ref{prop:winding}, Cases~1 and~2 are proved; assume Case~3 ($\partial_z X(p) \ne 0$ and $F = O_{k+2}$), and let $M, \delta > 0$ be given by Proposition~\ref{prop:case3-profile}.
+
+Since $\partial_z X(p) \ne 0$, the smooth map $\Xi(q) := (q^0, q^1, q^2, X(q))$ has invertible derivative at $p$, hence admits a smooth local inverse $G$ near $\Xi(p) = (p^0, p^1, p^2, 0)$ (\lcode{Lifted.rechart}).
+Define the reparametrized slice chart $H : \R^2 \times \R \to \R^4$ near $(0, 0)$ by
+\[
+  H(w, b_0) := G\bigl(p^0,\ p^1 + w_1,\ p^2 + w_2,\ b_0\bigr).
+\]
+Then $H(0, 0) = p$, $H$ is smooth near $(0, 0)$, and near $(0, 0)$ we have $H(w, b_0) \in U$, $H(w, b_0)^0 = p^0$, $X(H(w, b_0)) = b_0$, $\dist(H(w, b_0), p) \le L_1 \|(w, b_0)\|$ for a constant $L_1 > 0$, and $H(w, X(\Phi_p(w))) = \Phi_p(w)$ (\lcode{Rechart}, \lcode{Pole.fit}).
+Because $d\psi(p) = 0$, the chain rule gives $d(\psi \circ H)(0, 0) = 0$ (\lcode{Pole.superpose}).
+Hence for every $\eta > 0$, the map $\psi \circ H$ is $\eta$-Lipschitz on a neighborhood of $(0, 0)$, so comparing $(w, b_0)$ with $(w, \RePart F(w)) = (w, X(\Phi_p(w)))$ yields (\lcode{Pole.change_bound})
+\begin{equation}\label{eq:small-change}
+  \bigl|\psi(H(w, b_0)) - \psi(p) - \ImPart F(w)\bigr| \le \eta\,\bigl|b_0 - \RePart F(w)\bigr|
+\end{equation}
+for all $(w, b_0)$ sufficiently close to $(0, 0)$.
+
+Because $F = O_{k+2}$, there exists $C_F \ge 0$ with $|F(w)| \le C_F |w|^{k+2}$ near $0$.
+Put $B_0 := 1 + C_F M^{k+2}$ and apply~\eqref{eq:small-change} with $\eta := (\delta / 2)/B_0$.
+Then there exists $R_1 \in (0, 1]$ such that for every $r \in (0, R_1)$, every $b_0 \in \R$ with $|b_0| < r^{k+2}$, and every $w \in B(0, M r)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\|(w, b_0)\| < (M + 1)r$ (since $r < 1$ and $k + 2 \ge 1$), so $\dist(H(w, b_0), p) < L_1(M + 1)r$;
+  \item $|b_0 - \RePart F(w)| \le |b_0| + C_F (M r)^{k+2} \le B_0 r^{k+2}$, whence~\eqref{eq:small-change} gives
+  \[
+    \bigl|\psi(H(w, b_0)) - \psi(p) - \ImPart F(w)\bigr| \le \frac{\delta}{2}\,r^{k+2};
+  \]
+  \item Proposition~\ref{prop:case3-profile} furnishes $v_r, w_r \in B(0, M r)$ with $\ImPart F(v_r) < -\delta r^{k+2}$ and $\ImPart F(w_r) > \delta r^{k+2}$.
+\end{itemize}
+Combining the last two bullets shows that for every $a \in \R$ with $|a - \psi(p)| < \frac{\delta}{2} r^{k+2}$,
+\[
+  \psi(H(v_r, b_0)) < \psi(p) - \frac{\delta}{2} r^{k+2} < a < \psi(p) + \frac{\delta}{2} r^{k+2} < \psi(H(w_r, b_0)).
+\]
+Since the ball $B(0, M r)$ is convex (hence connected) and $w \mapsto \psi(H(w, b_0))$ is continuous on $B(0, M r)$, the intermediate value theorem supplies $w_* \in B(0, M r)$ with $\psi(H(w_*, b_0)) = a$ (\lcode{transfer}).
+Rescaling $r_* := L_1(M + 1) r$ yields Theorem~\ref{thm:open} with $N = k + 2$, $R = R_1 L_1(M + 1)$, and $c_* = \min(1, \delta/2) / \bigl(L_1(M + 1)\bigr)^{k+2}$.
+\end{proof}
+
+\section{Lean~4 Formalization, Module Inventory, and Trust Boundary}\label{sec:lean}
+
+The countable curve-covering statement of Theorem~\ref{thm:fiber} and the quantitative local openness statement of Theorem~\ref{thm:open} are formalized and machine-checked in Lean~4 (\lcode{leanprover/lean4:v4.35.0}, Mathlib commit \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}) under \lcode{TruthMines/Results/ErnstFiberRigidity/} and \lcode{TruthMines/Results/OpenErnstMap/} at pinned repository commit \lcode{de1f127d95bff78b99b5da13d0b777f3228b1cdc}~\cite{TruthMines2026}.
+(For readers inspecting the Lean source alongside Sections~\ref{sec:vekua}--\ref{sec:open}, note that \lcode{W} in \lcode{StationaryPrehorizonClosure/Differentiated.lean} denotes the spatial twist one-form components $\omega_j$, whereas \lcode{potential} in \lcode{OpenErnstMap/Scalar.lean} denotes the centered complex Ernst potential $W_p$.)
+
+\subsection{Package module inventories and dependency closure}\label{sec:inventory}
+
+Tables~\ref{tab:fiber-modules} and~\ref{tab:open-modules} list all 15 modules of \lcode{ErnstFiberRigidity} (1,365 lines) and all 24 modules of \lcode{OpenErnstMap} (2,480 lines), totaling 39 package modules and 3,845 lines.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of all 15 modules in \lcode{TruthMines/Results/ErnstFiberRigidity/} at commit \lcode{de1f127d95bff78b99b5da13d0b777f3228b1cdc} (directory tree \lcode{4c290459d495c3cdae576d97c9010db492f395dc}).}
+\label{tab:fiber-modules}
+\small
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+Module & Lines & Principal public declarations \\
+\midrule
+\lcode{Statement.lean} & 45 & \lcode{CurveCovered}, \lcode{Claim.null_ernst_fibers} \\
+\lcode{Cover.lean} & 88 & \lcode{residual}, \lcode{covered_complement}, \lcode{covered_of_no_residual}, \lcode{residual_obstruction} \\
+\lcode{Inverse.lean} & 85 & \lcode{Vanishes}, \lcode{inverse_near}, \lcode{no_straightening} \\
+\lcode{Rank.lean} & 123 & \lcode{straighten}, \lcode{residual_minor}, \lcode{residual_cross} \\
+\lcode{Jets.lean} & 126 & \lcode{Smooth}, \lcode{Jets} (algebraic closure of vanishing spatial jets) \\
+\lcode{Transport.lean} & 135 & \lcode{Transverse}, \lcode{real_commute}, \lcode{imag_commute}, \lcode{Transverse.raise} \\
+\lcode{Level.lean} & 103 & \lcode{level}, \lcode{Chart}, \lcode{chart_of_volume}, \lcode{Chart.scalar_equations}, \lcode{Chart.all_jets} \\
+\lcode{LiftOrders.lean} & 114 & \lcode{horizontal}, \lcode{diskMap}, \lcode{Invariant}, \lcode{lift_raise}, \lcode{Invariant.flat} \\
+\lcode{FlatSystem.lean} & 83 & \lcode{flat_state}, \lcode{flat_defect}, \lcode{Chart.transverse_flat} \\
+\lcode{FluxDecay.lean} & 55 & \lcode{disk_circle_flat} (flat-cylinder transfer) \\
+\lcode{Continuation.lean} & 73 & \lcode{flat_germ}, \lcode{prehorizon_of_flat} \\
+\lcode{Characteristic.lean} & 91 & \lcode{Chart.conormal}, \lcode{Chart.characteristic}, \lcode{Chart.invariant} \\
+\lcode{Bracket.lean} & 86 & \lcode{bracket_formula}, \lcode{Chart.bracket_twist}, \lcode{Chart.state_zero} \\
+\lcode{Frozen.lean} & 138 & \lcode{last_row}, \lcode{Chart.gravity_horizontal}, \lcode{Chart.gravity_flat}, \lcode{Chart.frozen_flat} \\
+\lcode{Solution.lean} & 20 & \lcode{null_ernst_fibers} \\
+\midrule
+\textbf{Total} & \textbf{1,365} & \textbf{15 package modules} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of all 24 modules in \lcode{TruthMines/Results/OpenErnstMap/} at commit \lcode{de1f127d95bff78b99b5da13d0b777f3228b1cdc} (directory tree \lcode{0ffc0d7950edeaa2eb8f6bf259b0ee3b564b4640}).}
+\label{tab:open-modules}
+\small
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+Module & Lines & Principal public declarations \\
+\midrule
+\lcode{Statement.lean} & 39 & \lcode{Claim.critical_ernst_open} \\
+\lcode{Sample.lean} & 148 & \lcode{Seen}, \lcode{Seen.diff}, \lcode{Seen.order}, \lcode{order_diff} \\
+\lcode{Bounds.lean} & 85 & \lcode{complex_diff}, \lcode{gradient_raise}, \lcode{one_of_zero} \\
+\lcode{Leading.lean} & 119 & \lcode{lin}, \lcode{cr}, \lcode{leading}, \lcode{leading_nonzero} \\
+\lcode{Frozen.lean} & 132 & \lcode{freeze}, \lcode{last_order}, \lcode{Frozen.Model}, \lcode{Frozen.Model.defect_order}, \lcode{Frozen.Model.component_cr} \\
+\lcode{Scalar.lean} & 128 & \lcode{Lifted}, \lcode{restriction}, \lcode{horizontal_eq}, \lcode{Lifted.scalar_disk} \\
+\lcode{Capture.lean} & 55 & \lcode{normal}, \lcode{Term}, \lcode{EitherDisk} \\
+\lcode{Pole.lean} & 116 & \lcode{Pole}, \lcode{Pole.frozen_zero}, \lcode{Pole.finite}, \lcode{Pole.scalar_cr}, \lcode{Pole.first_term} \\
+\lcode{Late.lean} & 125 & \lcode{Late}, \lcode{Late.horiz_high}, \lcode{Late.normal_first}, \lcode{Late.vertical_term} \\
+\lcode{Curvature.lean} & 116 & \lcode{weight}, \lcode{curvature_expansion}, \lcode{Late.fixed_curl}, \lcode{Late.disk_curl} \\
+\lcode{Radial.lean} & 128 & \lcode{primitive}, \lcode{primitive_radial}, \lcode{Late.projected_error}, \lcode{Late.error_leading} \\
+\lcode{Source.lean} & 76 & \lcode{Late.defect_product}, \lcode{Late.source} \\
+\lcode{Polynomial.lean} & 131 & \lcode{correction}, \lcode{multiplier}, \lcode{correction_cr}, \lcode{correction_order} \\
+\lcode{Profile.lean} & 113 & \lcode{profile}, \lcode{angle_flip}, \lcode{choose_phase}, \lcode{profile_sign} \\
+\lcode{Signs.lean} & 118 & \lcode{TwoSigns}, \lcode{signs_from_profile}, \lcode{Late.two_signs} \\
+\lcode{Rectify.lean} & 102 & \lcode{Rechart}, \lcode{Lifted.rechart} \\
+\lcode{Change.lean} & 91 & \lcode{Target}, \lcode{SmallChange}, \lcode{Pole.change_bound}, \lcode{Pole.fit} \\
+\lcode{Transfer.lean} & 134 & \lcode{Radius}, \lcode{keep_eventually}, \lcode{transfer}, \lcode{Late.radius} \\
+\lcode{Normal.lean} & 104 & \lcode{quadratic}, \lcode{inverse}, \lcode{right_inv}, \lcode{scaled_small} \\
+\lcode{Growth.lean} & 94 & \lcode{Growth}, \lcode{SmallGraph}, \lcode{transverse_estimate}, \lcode{graph_of_alternatives} \\
+\lcode{Graph.lean} & 93 & \lcode{displaced}, \lcode{Lifted.choose_disk}, \lcode{Lifted.disk_bounds} \\
+\lcode{Winding.lean} & 138 & \lcode{phase_obstruction}, \lcode{positive_cos}, \lcode{winding}, \lcode{Growth.fills} \\
+\lcode{Image.lean} & 74 & \lcode{Lifted.image_radius}, \lcode{Pole.radius} \\
+\lcode{Solution.lean} & 21 & \lcode{critical_ernst_open} \\
+\midrule
+\textbf{Total} & \textbf{2,480} & \textbf{24 package modules} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Beyond Mathlib, the combined transitive Truth Mines import closure of \lcode{ErnstFiberRigidity.Solution} and \lcode{OpenErnstMap.Solution} comprises 39 additional modules (16,215 lines; 78 Truth Mines modules / 20,060 lines combined):
+\begin{itemize}[leftmargin=1.8em]
+  \item \lcode{TruthMines.Core} (7 modules, 2,424 lines): \lcode{Analysis.FlatTaylor}, \lcode{Analysis.ODE} (3 modules), \lcode{Analysis.VanishingOrder}, and \lcode{Geometry.Lorentzian} (2 modules).
+  \item \lcode{TruthMines.Results.StationaryPrehorizonClosure} (23 modules, 3,852 lines): horizontal screen frame, Vekua equations, differentiated frozen-gravity system, radial disk lift, and disk inequalities.
+  \item \lcode{TruthMines.Results.StationaryKillingPrehorizonExclusion} (2 modules, 381 lines): \lcode{PolarFlatness} and \lcode{HorizontalDisk} (the weighted log-polar Carleman uniqueness theorem).
+  \item \lcode{TruthMines.Results.DegenerateErgoregionKillingExtension} (6 modules, 8,917 lines) and \lcode{TruthMines.Results.SmoothExtremalKerrUniqueness.Statement} (1 module, 641 lines): 4D coordinate Lorentzian calculus, vacuum twist closure, Papapetrou four-form vocabulary, and Lorentzian null-screen positivity.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Formal theorem statements and axiom audit}\label{sec:axioms}
+
+The two public entry points match Theorems~\ref{thm:fiber} and~\ref{thm:open} verbatim:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \lcode{TruthMines.Results.ErnstFiberRigidity.null_ernst_fibers} \texttt{:} \lcode{Claim.null_ernst_fibers}.
+  \item \lcode{TruthMines.Results.OpenErnstMap.critical_ernst_open} \texttt{:} \lcode{Claim.critical_ernst_open}.
+\end{enumerate}
+
+\noindent\textbf{Verification and trust boundary.}
+Running \texttt{lake build} on both \lcode{TruthMines.Results.ErnstFiberRigidity.Solution} and \lcode{TruthMines.Results.OpenErnstMap.Solution} at commit \lcode{de1f127d95bff78b99b5da13d0b777f3228b1cdc} succeeds cleanly with zero errors and zero warnings (3,177 Lake jobs).
+A source scan across the entire 78-module (20,060-line) Truth Mines transitive closure confirms zero occurrences of \lcode{sorry}, \lcode{admit}, custom \lcode{axiom}, \lcode{native_decide}, \lcode{implemented_by}, \lcode{extern}, or \lcode{unsafe}.
+Checking \texttt{\#print axioms} on both \lcode{null_ernst_fibers} and \lcode{critical_ernst_open} shows that each theorem depends exclusively on the three standard Lean~4 axioms (\lcode{propext}, \lcode{Classical.choice}, \lcode{Quot.sound}), with no external oracle or compiler-trust axioms.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -10,6 +10,7 @@ public import TruthMines.Results.FourierCritical.Dilution
 @[expose] public section
 
 open TruthMines.Core.MeasureTheory.WeakMoment
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
@@ -18,17 +19,17 @@ noncomputable section
 
 namespace TruthMines.AngularMoments
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
 
 open TruthMines.FourierCritical.Examples
-open TruthMines.FourierTransport.Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.SlicingSharpness hiding axis tilt
 open Fan (Model signal spacingFactor cost)
 
@@ -86,7 +87,7 @@ theorem lower (A : Setting d r q) :
   intro s
   have hw : 0 < spacingFactor d := Fan.shrink_pos _
   have hq := zero_lt_one.trans A.tail
-  have hc := share_pos A.tail
+  have hc := share_pos_of_pos (zero_lt_one.trans A.tail)
   have hv := divisor_pos q
   have ha := allowance_pos A
   refine ⟨spacingFactor d ^ s * share q / (4*q*divisor q*(1+allowance d r q)),by positivity,?_⟩

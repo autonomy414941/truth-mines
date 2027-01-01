@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Representation
-public import TruthMines.Results.RationalTwists.Directions
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormDirections
 
 /-!
 # Finite slopes for a form with no zero at infinity
@@ -13,14 +13,12 @@ leading coefficient forces a large value, so slope zero suffices.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
 
 variable {F : ℤ[X]} {p : Point}
 

@@ -17,7 +17,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 open scoped ComplexConjugate
 
 variable {k m : ℕ}

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
@@ -1623,7 +1624,7 @@ theorem GHom_eq_heisenberg4_of_fix_torsion (EF : EllipticPeriodFrame D)
       change (ellLvl ℓ n) • T_n = 0
       have h1 : (ellLvl ℓ n) • Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom
           (D.divPt (ellLvl ℓ n)) = (ellLvl ℓ n) • D.divPt (ellLvl ℓ n) := by
-        rw [← map_nsmul, D.nsmul_divPt, point_map_toBaseChangePoint E (τ_g : GQ).toAlgHom S]
+        rw [← map_nsmul, D.nsmul_divPt, point_map_baseChangePointHom E (τ_g : GQ).toAlgHom S]
       have hsplit : Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom (D.divPt (ellLvl ℓ n)) =
           T_n + D.divPt (ellLvl ℓ n) := by dsimp [T_n]; abel
       have h2 := congrArg (fun X ↦ (ellLvl ℓ n) • X) hsplit
@@ -2394,9 +2395,9 @@ theorem transcendental_bsdRegulator_shortIntegral
     let M_n := ellLvl ℓ n
     change M_n • ((D_all (.inr ij)).divPt M_n -
       ((D_all (.inl ij.1.1)).divPt M_n + (D_all (.inl ij.1.2)).divPt M_n)) = 0
-    have hpt_map : toBaseChangePoint E qbar (ptOf (.inr ij)) =
-        toBaseChangePoint E qbar (ptOf (.inl ij.1.1)) +
-          toBaseChangePoint E qbar (ptOf (.inl ij.1.2)) := by
+    have hpt_map : baseChangePointHom qbar E (ptOf (.inr ij)) =
+        baseChangePointHom qbar E (ptOf (.inl ij.1.1)) +
+          baseChangePointHom qbar E (ptOf (.inl ij.1.2)) := by
       dsimp only [ptOf]; rw [nsmul_add, map_add]
     have hsplit : (D_all (.inr ij)).divPt M_n =
         ((D_all (.inr ij)).divPt M_n -
@@ -2455,7 +2456,7 @@ theorem transcendental_bsdRegulator_shortIntegral
         have h1 : (ellLvl ℓ n) • Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom
             ((D_all s).divPt (ellLvl ℓ n)) = (ellLvl ℓ n) • (D_all s).divPt (ellLvl ℓ n) := by
           rw [← map_nsmul, (D_all s).nsmul_divPt,
-            point_map_toBaseChangePoint E (τ_g : GQ).toAlgHom (ptOf s)]
+            point_map_baseChangePointHom E (τ_g : GQ).toAlgHom (ptOf s)]
         have hsp : Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom
             ((D_all s).divPt (ellLvl ℓ n)) = T_n + (D_all s).divPt (ellLvl ℓ n) := by
           dsimp [T_n]; abel

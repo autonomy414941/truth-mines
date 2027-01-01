@@ -23,6 +23,7 @@ namespace TruthMines.Core.InformationTheory.Quantum
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-- Computational basis of an `N`-qubit register (`false = |0⟩`, `true = |1⟩`). -/
 abbrev QubitBasis (N : ℕ) : Type := Fin N → Bool
@@ -34,7 +35,7 @@ def bitToFin2 (b : Bool) : Fin 2 := if b then 1 else 0
 def allZeroBasis (M : ℕ) : QubitBasis M := fun _ => false
 
 /-- `M`-qubit Hermitian Pauli string `⨂_{i=0}^{M-1} σ_{p(i)}` built from
-`TruthMines.Core.pauliMatrix` (`0 = I`, `1 = X`, `2 = Y`, `3 = Z`). -/
+`TruthMines.Core.LinearAlgebra.pauliMatrix` (`0 = I`, `1 = X`, `2 = Y`, `3 = Z`). -/
 def pauliString {M : ℕ} (p : Fin M → Fin 4) :
     Matrix (QubitBasis M) (QubitBasis M) ℂ :=
   Matrix.of fun x y =>

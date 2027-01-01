@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Exponents
 public import TruthMines.Results.CuspidalDensity.Absorb
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -9,6 +10,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CuspidalDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (intBound)
 
 open Finset Complex
 open scoped ComplexConjugate

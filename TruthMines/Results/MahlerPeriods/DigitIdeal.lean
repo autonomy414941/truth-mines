@@ -15,6 +15,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Core.NumberTheory.Transcendence MvPolynomial
 

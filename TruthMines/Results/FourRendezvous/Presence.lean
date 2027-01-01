@@ -14,7 +14,7 @@ the same class until at least the earlier deadline.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 open scoped Classical
 
 namespace TruthMines.Results.FourRendezvous.Cover

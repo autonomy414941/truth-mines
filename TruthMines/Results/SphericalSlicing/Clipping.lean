@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Mixtures
 public import TruthMines.Results.SphericalSlicing.EvenEstimate
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Detecting the first positive offset

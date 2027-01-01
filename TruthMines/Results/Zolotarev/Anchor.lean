@@ -15,17 +15,16 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 
 variable {d n p : ℕ} {W : Profile} {D L : ℝ} {μ ν : Measure (Space d)}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : Space d → ℝ}

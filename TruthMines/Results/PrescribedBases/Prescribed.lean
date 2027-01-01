@@ -6,7 +6,7 @@ public import TruthMines.Results.PrescribedBases.Scale
 
 @[expose] public section
 
-open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis
+open Finset TruthMines.Results.FixedOrderBases TruthMines.Results.CyclicTripleBasis TruthMines.Core.Combinatorics.PowerScaleCounting
 open scoped Classical
 
 namespace TruthMines.Results.PrescribedBases
@@ -25,7 +25,7 @@ theorem Plan.large [Fintype V] [Fintype S] [Nonempty S] [NeZero q] (D : Plan V S
   let g := Fintype.card S
   let E := enlargement q k d B
   have hg : 0 < g := Fintype.card_pos
-  obtain ⟨m, hm⟩ := FixedOrderBases.absorb ((k+1) * dim q k) (d+E+1) hu hv
+  obtain ⟨m, hm⟩ := absorb ((k+1) * dim q k) (d+E+1) hu hv
   let K := B + H.card + shifts (k+1) * (2 * Fintype.card V + 1) +
     4 * padding q k d B + 4 * (dim q k * B * D.rowBound + B + 1) +
     2 * (k+1) * (E+1) + m + 1

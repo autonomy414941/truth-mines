@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeTensorNaturality5
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateMixedTensorPullback
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeDilationCurvatureJets5
 
 @[expose] public noncomputable section
@@ -11,19 +12,7 @@ open scoped BigOperators ContDiff
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 UnadaptedReslicing
-
-lemma sum_fin_cons5 {ι : Type*} [Fintype ι] {n : ℕ} (f : (Fin (n+1)→ι)→ℝ) :
-    (∑ j,f j)=∑ a : ι,∑ j : Fin n→ι,f (Fin.cons a j) := by
-  rw [←Fintype.sum_prod_type']
-  exact Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (n+1)=>ι)).symm _ _ fun j=>by simp
-
-lemma lowerWeight_cons5 {ι : Type*} [Fintype ι] {n : ℕ} (J : ι→ι→ℝ)
-    (i : Fin (n+1)→ι) (a : ι) (j : Fin n→ι) :
-    lowerWeight J i (Fin.cons a j)=J a (i 0)*lowerWeight J (Fin.tail i) j := by
-  unfold lowerWeight
-  rw [Fin.prod_univ_succ]
-  rfl
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor UnadaptedReslicing
 
 def nativeTensorDerivative5 {n : ℕ} (g : Sym2Field5)
     (T : Vec5→Fin 5→(Fin n→Fin 5)→ℝ) (x : Vec5) (k : Fin 5) (i : Fin (n+1)→Fin 5) : ℝ :=
@@ -51,8 +40,8 @@ lemma nativeTensorDerivative_pullback5 {n : ℕ}
     ∑ j,lowerWeight (fun a b=>jacobianMat5 F x a b) (Fin.tail i) j*
       (∑ p,jacobianMat5 F x p (i 0)*coordinateCovariant basisVec5 g T' (F x) p k j) at he
   unfold vectorPush lowerPull nativeTensorDerivative5
-  rw [he,sum_fin_cons5]
-  simp only [lowerWeight_cons5,Fin.cons_zero,Fin.tail_cons,Finset.mul_sum]
+  rw [he,sum_fin_cons]
+  simp only [lowerWeight_cons,Fin.cons_zero,Fin.tail_cons,Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _=>Finset.sum_congr rfl fun p _=>by ring
 
@@ -119,13 +108,13 @@ lemma nativeRiemannTensor_pullback5
     {x : Vec5} (hx : x∈U) (k : Fin 5) (i : Fin 3→Fin 5) :
     vectorPush (fun a b=>jacobianMat5 F x a b) (nativeRiemannTensor5 (pullbackSym2_5 F g) x) k i=
       lowerPull (fun a b=>jacobianMat5 F x a b) (nativeRiemannTensor5 g (F x)) k i := by
-  have hpb := riemann_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hu hv hf hm hg hs
+  have hpb := Coordinate.riemann_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hu hv hf hm hg hs
     (pullbackSym2_5_smooth hu hf hg hm) (fun _ _=>rfl) hdg hdG hx k (i 0) (i 1) (i 2)
   change (∑ s,jacobianMat5 F x k s*riemann5 (pullbackSym2_5 F g) x s (i 0) (i 1) (i 2))=
     ∑ p,∑ l,∑ q,jacobianMat5 F x p (i 1)*jacobianMat5 F x l (i 2)*jacobianMat5 F x q (i 0)*riemann5 g (F x) k q p l at hpb
   unfold vectorPush lowerPull nativeRiemannTensor5
   rw [hpb]
-  simp_rw [sum_fin_cons5]
+  simp_rw [sum_fin_cons]
   have hzero (f : (Fin 0→Fin 5)→ℝ) : (∑ j,f j)=f (fun i=>Fin.elim0 i) := by
     exact Fintype.sum_unique _
   simp_rw [hzero]

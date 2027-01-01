@@ -9,19 +9,19 @@ public import TruthMines.Results.SobolevTransport.Spectrum
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (size total total_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.SobolevTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
 open Finset

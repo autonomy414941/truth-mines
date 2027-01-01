@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 variable {Ω Γ X Y A B : Type} [Fintype Ω] [Fintype Γ]

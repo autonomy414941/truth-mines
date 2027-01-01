@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.Analysis.ExponentialGap
 
 /-!
 # Eliminating a dependent block
@@ -14,9 +15,13 @@ the scale of approximation changes.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.Analysis
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling] [Fintype A]

@@ -15,10 +15,13 @@ nonsplit dyadic rank-two Kloosterman Dirichlet series, and the quartic trace-iso
 * `PrimeCoefficients` specializes these averages at the actual prime localizations
   using the shared number-field ideal exponent coordinates and CRT in
   `Arith.Place.IdealExponents`.
+* `GlobalIndexDefinitions` and `GlobalDecomposition` give the actual number-field index ideal, its existence and uniqueness, primary product counts and the native Möbius-reduced coefficient definition.
+* `MonicShiftReduction` proves the constant-term valuation, exact characteristic-coefficient fiber count and weighted monic-shift reduction.
+* `ColonChildLifts` and `ColonChildFiber` establish the actual colon-child lift geometry and the two-state jump/flat finite-fiber counting theorem.
+* `ColonMarkovZeta` proves the resulting all-rank formal generating-series identity, using Mathlib's natural polynomial-to-power-series ring map.
+* `LocalIdealZeta` proves the evaluated all-rank local averaged reduced ideal-zeta series for every DVR with finite residue field, including the uniform unramified coefficient bounds.
+* `PrimeEulerProduct` specializes the series to actual finite places and evaluates the infinite product of the normalized prime factors; it also provides the corresponding ideal exponent weight formula.
 
-These are the same ideal-counting objects and proofs already used by all three archive
-results. The existing generic absolutely convergent Euler expansion is shared through
-`TruthMines.Core.Analysis.FinsuppEuler`. The constant-term filtration, characteristic-coefficient fiber calculation, all-rank generating-series identities and analytic evaluation, the
-global index-ideal condition, and the dyadic Hilbert-symbol restriction remain in
-their respective result packages. No new mathematical result or orbital-integral
-identification is claimed by the extraction.
+`ReducedCoefficientDecomposition` proves the actual global reduced count using the finite-place Möbius factorization and ordered ideal factor-pair equivalence. `GlobalIdealZeta` proves the normalized coefficient average as the product of the local residue averages by CRT for arbitrary residue sections. `GlobalConvergence` proves absolute convergence for Re(z) > 1/2 and the all-rank Dedekind Euler evaluation.
+
+HigherRankBeyondEndoscopy and GL4BeyondEndoscopy now consume this complete global-average theorem directly. BeyondEndoscopyDyadicKloosterman uses the shared local and prime-Euler proof chapter directly; the dyadic Hilbert-symbol restriction remains result-specific. The generic absolutely convergent Euler expansion lives in `TruthMines.Core.Analysis.FinsuppEuler`. No new external mathematical result or orbital-integral identification is claimed by the extraction.

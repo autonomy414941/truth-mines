@@ -42,6 +42,7 @@ noncomputable section
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial Matrix
 open NumberField Polynomial
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
@@ -142,7 +143,7 @@ theorem binary_form_sunit_discriminant_sl2_reduction_bound
   have hF_sep : F.Separable :=
     separable_of_binaryFormDiscr_ne_zero (by omega) hF_deg hF_discr_ne
   let G := F.SplittingField
-  haveI : CharZero G := charZero_of_ringHom (algebraMap K G)
+  haveI : CharZero G := charZero_of_injective_ringHom (algebraMap K G).injective
   letI : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   haveI : FiniteDimensional ℚ G := Module.Finite.trans K G
   haveI : NumberField G := {}
@@ -2870,7 +2871,7 @@ theorem general_hyperelliptic_effective_shafarevich
   have hF_sep : F.Separable :=
     separable_of_binaryFormDiscr_ne_zero (by omega) hF_deg hΔF_ne
   let G := F.SplittingField
-  haveI : CharZero G := charZero_of_ringHom (algebraMap K G)
+  haveI : CharZero G := charZero_of_injective_ringHom (algebraMap K G).injective
   letI : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   haveI : FiniteDimensional ℚ G := Module.Finite.trans K G
   haveI : NumberField G := {}

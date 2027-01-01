@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LowComplexityNumbers.Pivot
 public import TruthMines.Results.PadicDynamics.Extraction
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Comparing expansions on a free table
@@ -14,9 +15,15 @@ other local rate.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {A : Type} [Fintype A] {x : A → ℕ → ℚ} {w : Place ℚ}
@@ -34,7 +41,7 @@ theorem Budget.entry_small (h : Budget x H) (hH : 0 < H)
     · rw [hz,map_zero]
       exact (exp_pos _).le
     rw [neg_mul,neg_neg,div_mul_eq_mul_div]
-    exact (localSize_le_iff v hz).mp ((BetaExpansions.localSize_height ..).2.trans hh)
+    exact (localSize_le_iff v hz).mp ((TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height ..).2.trans hh)
   have he := rate_le_of_tiny hm ht hn
   rw [neg_neg] at he
   exact he.trans_lt ((div_lt_iff₀' v.weight_pos).mpr hM)
@@ -49,8 +56,8 @@ private theorem extract (hH : 0 < H) (hh : Budget x H)
   have hmc (i) := coeff_moderate (hc i)
   have he (i) := (hm i).mul (hmc i)
   simp_rw [← value_mul (hm _) (hmc _)] at hs
-  rw [← value_sum he,value_small (moderate_sum he)] at hs
-  have ht := FreeOn.accuracy_bound (S := shifts ℚ) (R := -(R-1))
+  rw [← value_sum he,value_small (Moderate.sum he)] at hs
+  have ht := PadicDynamics.FreeOn.accuracy_bound (S := shifts ℚ) (R := -(R-1))
     hf le_rfl hm h0 realPlace hH.le hh (by linarith only [hS]) hc (tiny_of_below hs) i
   refine ⟨hmc i,fun hn => (rate_le_of_tiny (hmc i) ht hn).trans_lt ?_⟩
   linarith

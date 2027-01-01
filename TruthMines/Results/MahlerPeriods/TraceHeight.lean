@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Representations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Representations
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.TraceCoordinates
 
 /-!
@@ -14,25 +14,17 @@ basis so every coordinate is a sum of a fixed number of conjugates.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Filter Module Core.NumberTheory.Arith Core.NumberTheory.Transcendence
 open scoped NumberField
 
 /-- A complex sequence in a generating space of controlled coordinates. -/
 def Generated (v : ℕ → ℂ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators qbar x
-
-theorem controlled_of_linearHeight {u : ℕ → ℚ} (h : LinearHeight u) : Controlled u := by
-  obtain ⟨B, hB, h⟩ := h
-  refine ⟨B, hB, fun n => (u n).num, fun n => (u n).den, ?_⟩
-  filter_upwards [h] with n hn
-  have hd := (u n).den_pos
-  have hb := height_rat_num_den_bounds (u n)
-  have he := Real.exp_le_exp.mpr hn
-  refine ⟨by positivity, ?_, ?_, by rw [Int.norm_natCast]; exact hb.2.trans he⟩
-  · rw [Int.cast_natCast, Rat.den_mul_eq_num]
-  · simpa only [Int.norm_eq_abs, Nat.cast_natAbs, Int.cast_abs, scale] using hb.1.trans he
+  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧ v ∈ generators qbar x
 
 variable {K : Type} [Field K] [NumberField K] {u : ℕ → K}
 
@@ -46,7 +38,7 @@ theorem generated_of_linearHeight (h : LinearHeight u) (σ : K →ₐ[ℚ] ℂ) 
       (IsAlgebraic.algHom σ (Algebra.IsAlgebraic.isAlgebraic _))⟩
   refine ⟨_, inferInstance, x, fun i => ?_, ?_⟩
   · simp only [x, Basis.traceDual_repr_apply, Algebra.traceForm_apply]
-    exact controlled_of_linearHeight (h.trace_mul (b i))
+    exact h.trace_mul (b i)
   · have he : (fun n => σ (u n)) = ∑ i, a i • complexify (x i) := by
       funext n
       conv_lhs => rw [← b.traceDual.sum_repr (u n)]

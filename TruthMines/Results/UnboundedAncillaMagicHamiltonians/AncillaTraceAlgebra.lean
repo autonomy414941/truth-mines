@@ -27,6 +27,7 @@ namespace TruthMines.Results.UnboundedAncillaMagicHamiltonians
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.InformationTheory.Quantum
 theorem pureProjMat_apply {ι : Type*} (ψ : ι → ℂ) (i j : ι) :
     pureProjMat ψ i j = ψ i * star (ψ j) := rfl

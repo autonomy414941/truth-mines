@@ -16,12 +16,15 @@ differences with the upper corner.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 variable [Sampling] {K I : Type} [Field K] [NumberField K]
   {v w : Place K} {X Y : ℕ → K}
@@ -101,7 +104,7 @@ theorem escapes_grid (D : ℕ) (hx : X ∈ shifts K) (hy : Y ∈ shifts K)
     · linear_combination rate v X * hh.2 - rate w X * hh.1
   have hs := (affineIndependent_iff_linearIndependent_vsub K _ (corner D)).mp
     ((independent_rates hM hi).affineIndependent K)
-  apply Cobham.escapes (x := fun (i : Index D) => M i.val - M (corner D))
+  apply TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.escapes (x := fun (i : Index D) => M i.val - M (corner D))
   simpa only [Function.comp_def,map_sub,vsub_eq_sub] using hs
 
 end Grid

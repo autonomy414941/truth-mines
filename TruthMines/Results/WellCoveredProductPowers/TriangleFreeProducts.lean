@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.WellCoveredProductPowers
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 section TriangleFreeHelpers
 

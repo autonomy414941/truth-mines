@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.ExponentialDigits.ExponentialValues
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.FieldTheory.LinearDisjointOver
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 
 /-!
 # Monomials in independent exponentials
@@ -15,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.ExponentialDigits
 
-open Core.NumberTheory.Transcendence MahlerPeriods
+open Core.NumberTheory.Transcendence
 
 variable {I : Type} {a : I → qbar}
 
@@ -42,7 +43,7 @@ private theorem frequency_injective (ha : LinearIndependent ℚ a) :
 including infinite families. -/
 theorem independent_exp (ha : LinearIndependent ℚ a) :
     AlgebraicIndependent qbar (fun i => Complex.exp (a i)) := by
-  rw [monomials_iff, linearIndependent_iff_finset_linearIndependent]
+  rw [TruthMines.Core.FieldTheory.algebraicIndependent_iff_monomials, linearIndependent_iff_finset_linearIndependent]
   intro s
   have h := Exponential.Hermite.independent
     ((frequency_injective ha).comp (fun _ _ h => (Subtype.val_injective h :

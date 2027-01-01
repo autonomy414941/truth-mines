@@ -14,7 +14,7 @@ This reindexes the pairing with that column over the complement of `S`.
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 open scoped BigOperators Matrix
 
 /-- A sum supported on the rows extending `S` is a sum over the new index. -/

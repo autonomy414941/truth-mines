@@ -7,6 +7,7 @@ public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedRigidityPushforward5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -51,8 +52,8 @@ lemma pullbackSym2_5_smooth {U V : Set Vec5} (hU : IsOpen U)
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => pullbackSym2_5 F g x i j) U := by
   simp only [pullbackSym2_5,Matrix.mul_apply,Matrix.transpose_apply]
   exact ContDiffOn.sum fun k _ => (ContDiffOn.sum fun l _ =>
-    (smooth_jacobian_entry basisVec5 proj5CLM hU hF l i).mul ((hg l k).comp hF hm)).mul
-      (smooth_jacobian_entry basisVec5 proj5CLM hU hF k j)
+    (Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hU hF l i).mul ((hg l k).comp hF hm)).mul
+      (Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hU hF k j)
 
 lemma derivative_inverse_right {U V : Set Vec5} (hU : IsOpen U) (hV : IsOpen V)
     {F G : Vec5→Vec5} (hf : ContDiffOn ℝ (⊤ : ℕ∞) F U) (hg : ContDiffOn ℝ (⊤ : ℕ∞) G V)
@@ -116,7 +117,7 @@ theorem pullback_vacuum_of_inverse {U V : Set Vec5} (hU : IsOpen U)
   have hLor := pullback_lorentzian_of_inverse hU hg.isOpen_domain hf hG hmF hmG hl hr hg.lorentzian
   refine ⟨hU,hreg,hLor,?_⟩
   intro x hx i j
-  have he := ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hU hg.isOpen_domain hf hmF hg.smooth
+  have he := Coordinate.ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hU hg.isOpen_domain hf hmF hg.smooth
     (fun y hy => (hg.lorentzian y hy).isSymm) hreg (fun _ _ => rfl)
     (fun y hy => (hLor y hy).det_neg.ne) (fun y hy => (hg.lorentzian y hy).det_neg.ne) hx i j
   change ricci5 (pullbackSym2_5 F g) x i j=∑ a : Fin 5,∑ b : Fin 5,

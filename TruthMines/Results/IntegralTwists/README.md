@@ -53,7 +53,7 @@ $$
 m_y = \sum_{j\ge1}\mu(j)\frac{\rho((yj)^k)}{(yj)^k}.
 $$
 
-[`mass`](Extraction.lean) indexes this inclusion-exclusion series by
+[`mass`](../../Core/NumberTheory/PowerFree/ExactExtractionDefs.lean) indexes this inclusion-exclusion series by
 finite sets of primes. It gives the density of $x$ for which $y^k$
 is the largest $k$th power dividing the nonzero integer $F(x)$.
 [`leading`](Estimate.lean) is the positive number

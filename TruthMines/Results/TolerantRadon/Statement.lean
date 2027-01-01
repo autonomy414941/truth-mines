@@ -20,7 +20,8 @@ Montejano, Question 1.5), together with five closed `Claim.*` definitions.
 
 namespace TruthMines.Results.TolerantRadon
 
-open Finset TolerantTverberg
+open Finset TruthMines.Core.Geometry.TolerantTverberg
+open TruthMines.Core.Combinatorics (binomialVolume)
 open scoped symmDiff
 
 /-- Hull of the points with the given labels. Different labels can coincide in space. -/

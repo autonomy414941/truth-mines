@@ -9,22 +9,23 @@ public import TruthMines.Results.Zolotarev.Moment
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
-open TruthMines.WeightedFourier TruthMines.SlicingSharpness
+open TruthMines.WeightedFourier
 
 variable {d p k : ℕ} {W : Profile} {μ ν : Measure (Space d)}
     {f g χ : Space d → ℝ} {F L K : ℝ}

@@ -9,7 +9,7 @@ public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Local
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
-public import TruthMines.Results.ExponentialSubspace.Statement
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 public import TruthMines.Results.MahlerPeriods.Statement
 
 /-!
@@ -28,7 +28,7 @@ namespace TruthMines.EFunctions
 open PowerSeries Module Finset NumberField
 open scoped Nat Polynomial
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 abbrev Poly := ℚ[X]
 
@@ -96,6 +96,7 @@ open TruthMines.Core.Combinatorics.Words
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open TruthMines.MahlerPeriods TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.EFunctions
 
 def Claim.subspace_theorem : Prop :=

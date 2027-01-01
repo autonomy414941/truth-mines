@@ -15,15 +15,15 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.RadialDecay
+open TruthMines.Core.Analysis.RadialDecay
 
 variable {d m : ℕ} (V : Submodule ℝ (Space d)) {ε : ℝ}
 
 lemma cap_cont (m : ℕ) (ε : ℝ) : Continuous (cap m ε) := by
-  unfold TruthMines.Core.RadialDecay.cap
+  unfold TruthMines.Core.Analysis.RadialDecay.cap
   apply Continuous.inv₀ (by fun_prop)
   intro x
   positivity
@@ -59,7 +59,7 @@ lemma ball_tube (hm : 0 < m) (hv : Module.finrank ℝ V = m) (he : 0 < ε) :
       indicator_of_mem hu _,mul_one]
     change _ = F (V.orthogonalDecomposition x).fst
     rw [V.fst_orthogonalDecomposition_apply]
-    unfold F TruthMines.Core.RadialDecay.cap
+    unfold F TruthMines.Core.Analysis.RadialDecay.cap
     rw [norm_smul,norm_inv,Real.norm_eq_abs,abs_of_pos he,div_eq_inv_mul]
     rfl
   calc

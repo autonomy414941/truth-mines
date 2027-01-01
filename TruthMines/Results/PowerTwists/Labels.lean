@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.PowerTwists.Statement
 public import TruthMines.Results.PowerTwists.Classes
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 
 /-!
 # Signed and absolute twist labels
@@ -9,16 +11,14 @@ public import TruthMines.Results.PowerTwists.Classes
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
-open IntegralTwists (box mem_box free_ne_zero)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def labels (F : ℤ[X]) (m : ℕ) (D : ℝ) := (twists F m D).image Int.natAbs
 

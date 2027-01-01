@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.BlackwellConverse.Loss
 public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+import Mathlib.Tactic.GCongr
 
 /-!
 # An exponential moment on a product of message sets

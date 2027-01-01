@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Results.MahlerPeriods.Companion
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # The field of all Mahler values and the field of curve periods
@@ -15,6 +16,8 @@ coefficients upon adjoining the curve periods.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -41,6 +44,6 @@ over the algebraic numbers stays so over the field of curve periods. -/
 theorem mahlerField_algebraicIndependent {I : Type} {y : I → ℂ}
     (h : ∀ i, y i ∈ mahlerField) (hy : AlgebraicIndependent qbar y) :
     AlgebraicIndependent Curves.periodField y :=
-  algebraicIndependent_of_disjoint mahlerField_linearDisjoint h hy
+  TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint mahlerField_linearDisjoint h hy
 
 end TruthMines.MahlerPeriods

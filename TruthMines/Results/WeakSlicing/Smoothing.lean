@@ -9,13 +9,14 @@ public import TruthMines.Results.WeakSlicing.Thickening
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.WeakSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 open scoped InnerProductSpace
 

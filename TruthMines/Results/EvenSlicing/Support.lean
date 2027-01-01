@@ -9,6 +9,7 @@ public import TruthMines.Results.EvenSlicing.Partition
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_anti scale_pos scale_step)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,9 +21,9 @@ open TruthMines.Core.Analysis.SlicedTransport
 lemma add_dist {d : ℕ} (x z : Space d) : dist x (x+z) = ‖z‖ := by
   rw [dist_comm, dist_eq_norm, add_sub_cancel_left]
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 namespace Averages
 

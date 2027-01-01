@@ -19,6 +19,8 @@ open TruthMines.Results.WeakNullPatchEnergy
 
 namespace TruthMines.Results.NullFaceAttachment
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (joinTimeSpatial4)
+
 open scoped Manifold
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianF11.Corner
-public import TruthMines.Results.JacobianConjecture.Proposition43LaurentReduction
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.CoordinateChanges
 
 
 /-!
@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianF11
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 noncomputable section
 
@@ -26,17 +26,9 @@ variable {K : Type*} [Field K]
 
 variable {r s d k : ℤ} {P : LaurentPolyY K}
 
-theorem part_sum {ι : Type*} (r s d : ℤ) (T : Finset ι) (F : ι → LaurentPolyY K) :
-    homogPart r s d (∑ i ∈ T, F i) = ∑ i ∈ T, homogPart r s d (F i) := by
-  induction T using Finset.cons_induction with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact (bound_zero r s (d-1)).miss (by omega)
-  | cons a t _ ih => rw [Finset.sum_cons, Finset.sum_cons, homogPart_add, ih]
-
 theorem face_sum {ι : Type*} (r s d : ℤ) (T : Finset ι) (F : ι → LaurentPolyY K) :
     face r s d (∑ i ∈ T, F i) = ∑ i ∈ T, face r s d (F i) := by
-  simp only [face, part_sum, map_sum]
+  simp only [face, homogPart_sum, map_sum]
 
 theorem bound_Y (r s : ℤ) : Bound r s s (Y : LaurentPolyY K) := by
   simpa only [Y, Nat.cast_one, mul_zero, zero_add, mul_one] using bound_monom r s 0 1 (1 : K)

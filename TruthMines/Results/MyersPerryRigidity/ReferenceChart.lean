@@ -9,7 +9,7 @@ import Mathlib.Tactic.Ring
 
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 
 /-! Dense ingoing coordinates. The angular endpoints are needed for
 density only. We never invert either spin or the horizon polynomial. -/

@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Clusters
 public import TruthMines.Results.LacunarySeries.Transfer
 public import TruthMines.Results.LacunarySeries.Spread
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Cancellation for the Taylor coefficients of a polynomial relation
@@ -17,6 +18,8 @@ window has stabilized on those labels before applying the cluster argument.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

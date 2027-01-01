@@ -13,9 +13,12 @@ left after arbitrary such moves.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling]
@@ -89,7 +92,7 @@ private theorem translate (hx : x ∈ shifts K) (hy : y ∈ band v w (region p C
 
 theorem controlled.mul (h : controlled v w p u) (hx : x ∈ coeff K) :
     controlled v w p (fun j => u j * x) := by
-  unfold coeff at hx
+  unfold coeff coeffOn at hx
   induction hx using Submodule.span_induction with
   | zero => simp only [mul_zero]; exact .zero _ _ _
   | add _ _ _ _ ha hb => simp only [mul_add]; exact ha.add hb

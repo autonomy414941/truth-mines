@@ -3,6 +3,7 @@ module
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import TruthMines.Core.Analysis.ODE.InvariantFlow
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonFoundation
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionRegularity
@@ -44,6 +45,8 @@ open scoped ContDiff NNReal Pointwise Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+open TruthMines.Core.Analysis.ODE (exists_global_contDiffOn_ode_flow_on_open_invariant ode_solution_unique_on_Ioo)
 
 /-! ### Part 1: `C^∞` Radial-Tangent Shift Vector Field and Complete Norm-Preserving Flow -/
 

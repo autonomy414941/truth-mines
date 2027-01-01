@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 abbrev NativeTensorIndex5 (n : ℕ) := Fin 5×(Fin n→Fin 5)
 abbrev NativeTensorFibre5 (n : ℕ) := EuclideanSpace ℝ (NativeTensorIndex5 n)

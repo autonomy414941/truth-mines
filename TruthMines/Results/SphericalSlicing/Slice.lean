@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Arc
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Great-circle projections and spherical sliced distance
@@ -64,7 +65,7 @@ lemma slice_unit : ∀ᵐ p ∂law E, ∀ᵐ x ∂μ, ‖slice p x‖ = 1 := by
       (measurable_const (a := x)))).norm measurable_const)).mpr
   have he : (x:E) ≠ 0 := norm_ne_zero_iff.mp (by simp)
   filter_upwards [(Measure.quasiMeasurePreserving_fst (ν := γ)).ae
-    (ReciprocalIsotropy.ae_inner_ne he)] with p hp
+    (TruthMines.Core.Probability.GaussianProjection.ae_inner_ne he)] with p hp
   apply NormedSpace.norm_normalize
   intro h
   apply hp

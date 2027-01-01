@@ -15,9 +15,13 @@ nonpositive real rate restores exactly the cost of the later endpoint.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {c d C : ℝ} {x : Limit}
@@ -64,7 +68,7 @@ variable {A I : Type} [Fintype A] [Fintype I] {y : A → Limit} {z : I → Limit
 
 theorem Reduction.rigid (h : Reduction w c y z v C) (hp : Repeats w c y x)
     (hb : ∀ i, b i ∈ limits (sums w c)) (he : ∑ i, z i * b i = v * x)
-    (ha : ∀ i, IsAlgebraic (RationalField w c) (b i)) : ∀ i, b i ∈ DigitIndependence.blocks := by
+    (ha : ∀ i, IsAlgebraic (RationalField w c) (b i)) : ∀ i, b i ∈ TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.blocks := by
   intro i
   obtain ⟨r,hr⟩ := normalized_gap (hb i) (ha i) h.nonneg
   obtain ⟨e,he'⟩ := limit_coordinates (generated_line w c) h.blocks h.independent r

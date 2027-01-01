@@ -11,7 +11,7 @@ open scoped Topology
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 private theorem cap_mix {A B c y k : ℝ}
     (hA : 0 ≤ A) (hAB : A ≤ B) (hB : B ≤ 1) :

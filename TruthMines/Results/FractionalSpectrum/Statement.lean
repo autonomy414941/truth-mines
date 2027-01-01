@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LexicographicSpectrum.Statement
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 
 /-!
 # Statements for fractionally equivalent graphs with different spectral values
@@ -10,7 +10,7 @@ Declares `Claim.fritz`, answering Fritz's Problem 6.8 (arXiv:1901.01090).
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace TruthMines.Results.FractionalSpectrum
 

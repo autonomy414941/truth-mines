@@ -8,7 +8,7 @@ public import TruthMines.Results.RationalTwists.Compact
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -55,7 +55,8 @@ lemma IsPoly.sum {α : Type} (s : Finset α) {v : α → ℝ × ℝ → ℝ} (hv
 
 lemma IsPoly.bin (hg : IsPoly g) (hh : IsPoly h) (F : ℤ[X]) (n : ℕ) :
     IsPoly (fun u => poly F n (g u,h u)) := by
-  exact IsPoly.sum (range (n+1)) (fun i => ((IsPoly.const (F.coeff i : ℝ)).mul (hg.pow i)).mul (hh.pow (n-i)))
+  simpa only [poly, bin_eq_sum] using
+    (IsPoly.sum (range (n+1)) (fun i => ((IsPoly.const (F.coeff i : ℝ)).mul (hg.pow i)).mul (hh.pow (n-i))))
 
 lemma IsPoly.positive (hg : IsPoly g) : Stable (fun X p => 0 < g (scaled X p)) := by
   obtain ⟨P,hP⟩ := hg

@@ -95,7 +95,7 @@ theorem pair_flow {G : Op ι} (hG : Gᴴ = -G) (t : ℝ) (A B : Op ι) :
     pair (flow G t A) (flow G t B) = pair A B := by
   have he := exp_cancel (-G) t
   rw [neg_neg] at he
-  unfold pair TruthMines.Core.hsInner
+  unfold pair TruthMines.Core.LinearAlgebra.hsInner
   rw [flow_adj hG, ← flow_mul, flow, trace_mul_cycle, he, one_mul]
 
 omit [Nonempty ι] in

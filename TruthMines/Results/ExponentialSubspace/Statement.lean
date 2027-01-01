@@ -30,8 +30,6 @@ def exponentialValues : Set ℂ :=
 def exponentialField : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ exponentialValues
 
-/-- The subring of rational integers inside `ℚ`. -/
-def integers : Subring ℚ := (Int.castRingHom ℚ).range
 
 end TruthMines.ExponentialSubspace
 

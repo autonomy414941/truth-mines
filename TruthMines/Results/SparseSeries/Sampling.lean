@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SparseSeries.Estimates
 public import TruthMines.Results.MahlerPeriods.LogErrorsField
-public import TruthMines.Results.MahlerPeriods.ProductField
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ProductField
 
 /-!
 # A field admitting simultaneous sampling
@@ -19,6 +19,8 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 open scoped Classical Topology
 
 def Admits (z : ℂ) : Prop :=

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
+
 public import TruthMines.Results.GraphCompleteness.Statement
 public import Mathlib.Topology.Instances.Real.Lemmas
 
@@ -14,7 +16,7 @@ de Boer, Buys and Zuiddam (arXiv:2404.16763).
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum TruthMines.Results.GraphCompleteness Filter Topology
+open TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.GraphCompleteness Filter Topology
 
 namespace TruthMines.Results.StrictCircle
 

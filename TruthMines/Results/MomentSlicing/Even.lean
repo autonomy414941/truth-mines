@@ -12,13 +12,14 @@ A linear isometry then identifies the enlarged fiber with the given one.
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 
 open Finset
 open scoped InnerProductSpace

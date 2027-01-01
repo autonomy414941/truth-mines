@@ -5,8 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import TruthMines.Results.QuadraticLittlewood.Statement
-public import TruthMines.Results.LittlewoodConjecture.Definitions
-public import TruthMines.Results.ContinuedFractions.Lagrange
+public import TruthMines.Results.LittlewoodConjecture.Statement
+public import TruthMines.Core.Geometry.UnitCircleDistance
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Expansion
 public import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -33,7 +34,10 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.ContinuedFractions
+open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.Core.NumberTheory.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
 
 /-! ## Section 1: Badly Approximable Numbers and Optimal Quadratic-Rate Simultaneous Approximation -/
 
@@ -42,18 +46,18 @@ for every `α, β ∈ Bad`, there exists `c > 0` with `c ≤ q² · ‖q α‖ �
 theorem IsBadlyApproximable.quadratic_floor {α β : ℝ}
     (hα : IsBadlyApproximable α) (hβ : IsBadlyApproximable β) :
     ∃ c : ℝ, 0 < c ∧ ∀ q : ℕ, 1 ≤ q →
-      c ≤ (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) := by
+      c ≤ (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) := by
   rcases hα with ⟨c₁, hc₁, h₁⟩
   rcases hβ with ⟨c₂, hc₂, h₂⟩
   refine ⟨c₁ * c₂, mul_pos hc₁ hc₂, fun q hq => ?_⟩
   have ha := h₁ q hq
   have hb := h₂ q hq
-  have hprod : c₁ * c₂ ≤ ((q : ℝ) * nearestIntDist ((q : ℝ) * α)) *
-      ((q : ℝ) * nearestIntDist ((q : ℝ) * β)) :=
-    mul_le_mul ha hb hc₂.le (mul_nonneg (Nat.cast_nonneg q) (nearestIntDist_nonneg _))
-  have hcomm : ((q : ℝ) * nearestIntDist ((q : ℝ) * α)) *
-      ((q : ℝ) * nearestIntDist ((q : ℝ) * β)) =
-    (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) := by ring
+  have hprod : c₁ * c₂ ≤ ((q : ℝ) * distInt ((q : ℝ) * α)) *
+      ((q : ℝ) * distInt ((q : ℝ) * β)) :=
+    mul_le_mul ha hb hc₂.le (mul_nonneg (Nat.cast_nonneg q) (distInt_nonneg _))
+  have hcomm : ((q : ℝ) * distInt ((q : ℝ) * α)) *
+      ((q : ℝ) * distInt ((q : ℝ) * β)) =
+    (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) := by ring
   linarith
 
 /-- Optimal quadratic-rate simultaneous approximation implies Littlewood's conjecture for `(α, β)`. -/
@@ -77,9 +81,9 @@ theorem QuadraticLittlewoodBounded.littlewoodPair {α β : ℝ}
     nlinarith
   refine ⟨q, (le_max_left N 1).trans hqN, (le_max_right N 1).trans hqN, ?_⟩
   have hCB : C ≤ B := le_max_left C 1
-  have hmul : (q : ℝ) * ((q : ℝ) * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β)) ≤ B := by
-    have : (q : ℝ) * ((q : ℝ) * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β)) =
-        (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) := by ring
+  have hmul : (q : ℝ) * ((q : ℝ) * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β)) ≤ B := by
+    have : (q : ℝ) * ((q : ℝ) * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β)) =
+        (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) := by ring
     linarith
   exact (mul_lt_mul_iff_right₀ hqpos).mp (hmul.trans_lt hBq)
 
@@ -92,16 +96,16 @@ theorem IsBadlyApproximable.irrational {α : ℝ} (hα : IsBadlyApproximable α)
   have hmul : (r.den : ℝ) * (r : ℝ) = (r.num : ℝ) := by
     rw [mul_comm]
     exact_mod_cast Rat.mul_den_eq_num r
-  rw [hmul, nearestIntDist_intCast, mul_zero] at hb
+  rw [hmul, distInt_int_cast, mul_zero] at hb
   linarith
 
 theorem IsBadlyApproximable.add_int {α : ℝ} (h : IsBadlyApproximable α) (k : ℤ) :
     IsBadlyApproximable (α + (k : ℝ)) := by
   rcases h with ⟨c, hc, hb⟩
   refine ⟨c, hc, fun q hq => ?_⟩
-  have heq : nearestIntDist ((q : ℝ) * (α + (k : ℝ))) = nearestIntDist ((q : ℝ) * α) := by
+  have heq : distInt ((q : ℝ) * (α + (k : ℝ))) = distInt ((q : ℝ) * α) := by
     rw [mul_add, show (q : ℝ) * (k : ℝ) = (((q : ℤ) * k : ℤ) : ℝ) by push_cast; ring,
-      nearestIntDist_add_int]
+      distInt_add_int]
   rw [heq]
   exact hb q hq
 
@@ -267,19 +271,19 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
     have := (hd 0).1.trans (hd 0).2
     omega
   refine ⟨1 / (((b : ℝ) + 1) * ((b : ℝ) + 2)), by positivity, fun q hq => ?_⟩
-  have hdist_eq : nearestIntDist ((q : ℝ) * α) = nearestIntDist ((q : ℝ) * x 0) := by
+  have hdist_eq : distInt ((q : ℝ) * α) = distInt ((q : ℝ) * x 0) := by
     rw [hx0, mul_sub, show (q : ℝ) * (⌊α⌋ : ℝ) = (((q : ℤ) * ⌊α⌋ : ℤ) : ℝ) by push_cast; ring,
-      nearestIntDist_sub_int]
+      distInt_sub_int]
   rw [hdist_eq]
   -- Find smallest m with q < word d 0 (m + 1) 0 0
   have hex : ∃ m : ℕ, (q : ℤ) < word d 0 (m + 1) 0 0 := by
-    have ht := Expansion.q_tends hd 0
+    have ht := TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hd 0
     rcases (Filter.tendsto_atTop.mp ht ((q : ℝ) + 1)).exists with ⟨K, hK⟩
     refine ⟨K, ?_⟩
-    have hle : (ContinuedFractions.q d 0 K : ℝ) ≤ (word d 0 (K + 1) 0 0 : ℝ) := by
+    have hle : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) ≤ (word d 0 (K + 1) 0 0 : ℝ) := by
       have hm : word d 0 K 0 0 ≤ word d 0 (K + 1) 0 0 := hd.col_mono 0 K 0
-      have hqeq : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-        simp [ContinuedFractions.q, product]
+      have hqeq : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+        simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       rw [hqeq]
       exact_mod_cast hm
     have hlt : (q : ℝ) < (word d 0 (K + 1) 0 0 : ℝ) := by linarith
@@ -378,10 +382,10 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
       eq_one_div_of_mul_eq_one_left habs_ex]
     exact one_div_le_one_div_of_le hQp hDen_ge
   have htri : |((q : ℝ) * (P1 : ℝ) - (p : ℝ) * (Q1 : ℝ))| ≤
-      (q : ℝ) * |x 0 * (Q1 : ℝ) - (P1 : ℝ)| + (Q1 : ℝ) * nearestIntDist ((q : ℝ) * x 0) := by
+      (q : ℝ) * |x 0 * (Q1 : ℝ) - (P1 : ℝ)| + (Q1 : ℝ) * distInt ((q : ℝ) * x 0) := by
     have hid : (q : ℝ) * (P1 : ℝ) - (p : ℝ) * (Q1 : ℝ) =
         -(q : ℝ) * (x 0 * (Q1 : ℝ) - (P1 : ℝ)) + (Q1 : ℝ) * ((q : ℝ) * x 0 - (p : ℝ)) := by ring
-    have hnd : nearestIntDist ((q : ℝ) * x 0) = |(q : ℝ) * x 0 - (p : ℝ)| := rfl
+    have hnd : distInt ((q : ℝ) * x 0) = |(q : ℝ) * x 0 - (p : ℝ)| := distInt_eq_round _
     rw [hid, hnd]
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, abs_neg, abs_of_nonneg (Nat.cast_nonneg q),
@@ -392,7 +396,7 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
   have hq_lt_Q1 : (q : ℝ) < (Q1 : ℝ) := by exact_mod_cast hm_gt
   have hQ0_le_q : (Q0 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hm_le
   have hQ1_le_r : (Q1 : ℝ) ≤ ((b : ℝ) + 1) * (Q0 : ℝ) := by exact_mod_cast hQ1_le
-  have hstep1 : (Q0 : ℝ) / ((Q1 : ℝ) + (Q0 : ℝ)) ≤ (Q1 : ℝ) * nearestIntDist ((q : ℝ) * x 0) := by
+  have hstep1 : (Q0 : ℝ) / ((Q1 : ℝ) + (Q0 : ℝ)) ≤ (Q1 : ℝ) * distInt ((q : ℝ) * x 0) := by
     have hq_err : (q : ℝ) * |x 0 * (Q1 : ℝ) - (P1 : ℝ)| ≤ (Q1 : ℝ) / ((Q1 : ℝ) + (Q0 : ℝ)) := by
       calc
         (q : ℝ) * |x 0 * (Q1 : ℝ) - (P1 : ℝ)|
@@ -413,12 +417,12 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
     calc
       (Q1 : ℝ) ≤ ((b : ℝ) + 1) * (Q0 : ℝ) := hQ1_le_r
       _ ≤ ((b : ℝ) + 1) * (q : ℝ) := mul_le_mul_of_nonneg_left hQ0_le_q (by positivity)
-  have hstep3 : 1 / ((b : ℝ) + 2) ≤ ((b : ℝ) + 1) * ((q : ℝ) * nearestIntDist ((q : ℝ) * x 0)) := by
+  have hstep3 : 1 / ((b : ℝ) + 2) ≤ ((b : ℝ) + 1) * ((q : ℝ) * distInt ((q : ℝ) * x 0)) := by
     calc
-      1 / ((b : ℝ) + 2) ≤ (Q1 : ℝ) * nearestIntDist ((q : ℝ) * x 0) := hstep2.trans hstep1
-      _ ≤ (((b : ℝ) + 1) * (q : ℝ)) * nearestIntDist ((q : ℝ) * x 0) :=
-            mul_le_mul_of_nonneg_right hQ1_le_bq (nearestIntDist_nonneg _)
-      _ = ((b : ℝ) + 1) * ((q : ℝ) * nearestIntDist ((q : ℝ) * x 0)) := by ring
+      1 / ((b : ℝ) + 2) ≤ (Q1 : ℝ) * distInt ((q : ℝ) * x 0) := hstep2.trans hstep1
+      _ ≤ (((b : ℝ) + 1) * (q : ℝ)) * distInt ((q : ℝ) * x 0) :=
+            mul_le_mul_of_nonneg_right hQ1_le_bq (distInt_nonneg _)
+      _ = ((b : ℝ) + 1) * ((q : ℝ) * distInt ((q : ℝ) * x 0)) := by ring
   rw [div_le_iff₀ (by positivity)]
   have hb2 : (0 : ℝ) < (b : ℝ) + 2 := by positivity
   have hmul2 := (div_le_iff₀ hb2).mp hstep3
@@ -447,17 +451,17 @@ theorem alphabet_gaussD_of_isBadlyApproximable {α : ℝ} (hα : IsBadlyApproxim
     have hqn_eq : (qn : ℤ) = Qk := Int.toNat_of_nonneg (by omega)
     have hqn1 : 1 ≤ qn := by omega
     have hbc := hbound qn hqn1
-    have hdist_eq : nearestIntDist ((qn : ℝ) * α) = nearestIntDist ((qn : ℝ) * x₀) := by
+    have hdist_eq : distInt ((qn : ℝ) * α) = distInt ((qn : ℝ) * x₀) := by
       have : α = x₀ + (⌊α⌋ : ℝ) := by simp [x₀]
       rw [this, mul_add,
         show (qn : ℝ) * (⌊α⌋ : ℝ) = (((qn : ℤ) * ⌊α⌋ : ℤ) : ℝ) by push_cast; ring,
-        nearestIntDist_add_int]
+        distInt_add_int]
     rw [hdist_eq] at hbc
-    have hle_abs : nearestIntDist ((qn : ℝ) * x₀) ≤ |x₀ * (Qk : ℝ) - (Pk : ℝ)| := by
+    have hle_abs : distInt ((qn : ℝ) * x₀) ≤ |x₀ * (Qk : ℝ) - (Pk : ℝ)| := by
       have hcast : (qn : ℝ) = (Qk : ℝ) := by exact_mod_cast hqn_eq
       calc
-        nearestIntDist ((qn : ℝ) * x₀) ≤ |(qn : ℝ) * x₀ - (Pk : ℝ)| :=
-          nearestIntDist_le_abs_sub_int ((qn : ℝ) * x₀) Pk
+        distInt ((qn : ℝ) * x₀) ≤ |(qn : ℝ) * x₀ - (Pk : ℝ)| :=
+          distInt_le_abs_sub_int ((qn : ℝ) * x₀) Pk
         _ = |x₀ * (Qk : ℝ) - (Pk : ℝ)| := by rw [hcast, mul_comm]
     have hexact := expansion_exact_error hx k
     let Den : ℝ := (Qk1 : ℝ) + (Qk : ℝ) * gaussX x₀ (k + 1)
@@ -490,7 +494,7 @@ theorem alphabet_gaussD_of_isBadlyApproximable {α : ℝ} (hα : IsBadlyApproxim
       have hcast : (qn : ℝ) = (Qk : ℝ) := by exact_mod_cast hqn_eq
       have h1 : c ≤ (Qk : ℝ) * |x₀ * (Qk : ℝ) - (Pk : ℝ)| := by
         calc
-          c ≤ (qn : ℝ) * nearestIntDist ((qn : ℝ) * x₀) := hbc
+          c ≤ (qn : ℝ) * distInt ((qn : ℝ) * x₀) := hbc
           _ ≤ (qn : ℝ) * |x₀ * (Qk : ℝ) - (Pk : ℝ)| :=
                 mul_le_mul_of_nonneg_left hle_abs (Nat.cast_nonneg qn)
           _ = (Qk : ℝ) * |x₀ * (Qk : ℝ) - (Pk : ℝ)| := by rw [hcast]
@@ -576,7 +580,7 @@ theorem center_rev_eq_ratio {d d' : ℕ → ℤ} {m : ℕ}
   have h10 : word d' 0 m 1 0 = word d 0 m 0 1 := by
     have := congrFun (congrFun htr 1) 0
     simpa using this
-  simp [center, norm_entry, ContinuedFractions.q, product, h00, h10]
+  simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product, h00, h10]
 
 /-- Upper continuant submultiplicativity (`K_{k+l} ≤ 2 · K_k · K_l`, Adamczewski–Bugeaud Lemma 3). -/
 theorem word_00_add_le_two_mul {d : ℕ → ℤ} {b : ℕ} (hd : Alphabet d b) (i k l : ℕ) :
@@ -603,10 +607,10 @@ theorem abs_value_sub_center_le_of_prefix_eq {d d' : ℕ → ℤ} {b b' n m : �
   have hw_eq : word d 0 n = word d' 0 n :=
     word_congr (fun t ht => by simpa using heq t ht)
   have hc_eq : center d 0 n = center d' 0 n := by
-    unfold center normalized ContinuedFractions.q product
+    unfold center normalized TruthMines.Core.NumberTheory.ContinuedFractions.q product
     rw [hw_eq]
   have hq_eq : (q d 0 n : ℝ) = (word d 0 n 0 0 : ℝ) := by
-    simp [ContinuedFractions.q, product]
+    simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
   have hclose1 : |x 0 - (center d 0 n : ℝ)| ≤ ((word d 0 n 0 0 : ℝ)⁻¹) ^ 2 := by
     simpa [hq_eq] using hx.close hd 0 n
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
@@ -651,10 +655,10 @@ theorem abs_value_sub_center_le_of_prefix_eq {d d' : ℕ → ℤ} {b b' n m : �
         rw [halg, hdet, abs_mul, abs_neg, abs_pow, abs_neg, abs_one, one_pow, one_mul]
         exact abs_of_nonneg (by exact_mod_cast hd'.nonneg n k 1 0)
       have hc1 : (center d' 0 n : ℝ) = (word d' 0 n 1 0 : ℝ) / (word d' 0 n 0 0 : ℝ) := by
-        simp [center, norm_entry, ContinuedFractions.q, product]
+        simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       have hc2 : (center d' 0 (n + k) : ℝ) =
           (word d' 0 (n + k) 1 0 : ℝ) / (word d' 0 (n + k) 0 0 : ℝ) := by
-        simp [center, norm_entry, ContinuedFractions.q, product]
+        simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       have hQn'_eq : (word d' 0 n 0 0 : ℝ) = (word d 0 n 0 0 : ℝ) := by
         rw [← hw_eq]
       rw [hc1, hc2, div_sub_div _ _ (by rw [hQn'_eq]; exact hQn_pos.ne') hQnk_pos.ne',

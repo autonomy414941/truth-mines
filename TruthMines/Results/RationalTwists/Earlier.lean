@@ -12,14 +12,12 @@ the rational parameter. Both tests are unchanged by positive dilation.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
-
-open IntegralTwists (Exact exact_signed)
 
 variable {F : ℤ[X]} (f : Pullback F) {n y v : ℕ} {p q : Point} {M : Move} {X L : ℝ}
 

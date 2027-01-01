@@ -7,7 +7,7 @@ public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
-public import TruthMines.Results.MahlerPeriods.Statement
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Spec
 public import TruthMines.Results.EFunctions.Statement
 public import TruthMines.Results.IndependentBases.Statement
 
@@ -42,7 +42,8 @@ namespace TruthMines.Results.DigitIndependence
 open Filter
 open TruthMines.Core.Combinatorics.Words
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.IndependentBases
+open TruthMines.IndependentBases
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.DigitIndependence
 
 def Claim.one_exception : Prop :=

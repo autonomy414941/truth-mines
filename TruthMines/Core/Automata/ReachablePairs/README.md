@@ -23,6 +23,11 @@ The independent combinatorial packing theorem and representative selection
 live in `TruthMines.Core.Combinatorics.FiniteRelationPacking`.
 The closure argument is based on Alex Gu, *Reset thresholds of synchronizing
 automata are at most (1/8 − δ)n³*, [§6](https://doi.org/10.5281/zenodo.25196201),
-as in the original result proofs. The special paired-fiber upper bound
-assuming the absence of triples, and the result-specific balance of the
-different bounds, remain in their result packages.
+as in the original result proofs. [NoTripleBound](NoTripleBound.lean) derives the already-used triple
+low-corank estimate from the general sparse reachable-pair count,
+using doubled-output steering to bound internal degree by rank loss.
+The original error constant is preserved, even when the loss is zero,
+without the former separate paired-fiber projection and agreement machinery.
+Both TripleRendezvous and FourRendezvous invoke this shared estimate.
+The complementary [Hall deficiency bound](../SubsetReset/README.md#hall-deficiency)
+and the final result-specific balancing remain separate.

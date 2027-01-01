@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]

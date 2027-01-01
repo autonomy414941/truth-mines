@@ -12,7 +12,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 namespace Marker
 
@@ -45,8 +47,8 @@ lemma miss_fixed {v : List Bool} (hv : v.length = k*b.C) (h : b.inside k v) (y :
 
 lemma miss_read (hk : 0 < k) {y : Bits} {n : ℕ} (hy : y.length ≤ n) :
     (source (k*b.C)).E (fun x => (trace p x).E fun z =>
-      flag (¬ b.locked k x (y ++ z))) ≤ b.missBound k n := by
-  let F := fun (x : Bits) (v : List Bool) => flag (¬ b.locked k x (y ++ selectBits v x))
+      ind (¬ b.locked k x (y ++ z))) ≤ b.missBound k n := by
+  let F := fun (x : Bits) (v : List Bool) => ind (¬ b.locked k x (y ++ selectBits v x))
   let P := sample (toss p) (k*b.C)
   let a := ((n:ℝ)+2)*b.scoreError k
   calc
@@ -55,16 +57,16 @@ lemma miss_read (hk : 0 < k) {y : Bits} {n : ℕ} (hy : y.length ≤ n) :
       intro x hx
       rw [trace,eval_push,source_len hx]
     _ = P.E (fun v => (source (k*b.C)).E (fun x => F x v)) := switch _ _ _
-    _ ≤ P.E (fun v => flag (¬ b.inside k v) + a) := by
+    _ ≤ P.E (fun v => ind (¬ b.inside k v) + a) := by
       apply P.mono_mass
       intro v hv
       by_cases h : b.inside k v
-      · simp only [flag,h,not_true_eq_false,ite_false,zero_add]
+      · simp only [ind,h,not_true_eq_false,ite_false,zero_add]
         have hn : (y.length:ℝ) ≤ n := by exact_mod_cast hy
         refine (b.miss_fixed (sample_len hv) h y).trans ?_
         unfold a
         exact mul_le_mul_of_nonneg_right (by linarith) (exp_pos _).le
-      rw [flag,ite_eq_left h]
+      rw [ind,ite_eq_left h]
       exact (prob_le _ (fun x => ¬ b.locked k x (y ++ selectBits v x))).trans
         (le_add_of_nonneg_right (by unfold a scoreError; positivity))
     _ ≤ _ := by
@@ -79,7 +81,7 @@ lemma miss_prefix {n : ℕ} (hk : 0 < k) (hn : k*b.C ≤ n) :
   refine le_trans ?_ ((source j).const (b.missBound k (j+k*b.C))).le
   apply Experiment.mono_mass
   intro u hu
-  let F := fun (x y : Bits) => (trace p x).E fun z => flag (¬ b.locked k x (y ++ z))
+  let F := fun (x y : Bits) => (trace p x).E fun z => ind (¬ b.locked k x (y ++ z))
   calc
     _ = (source (k*b.C)).E (fun x => (trace p u).E (F x)) := by
       apply econgr

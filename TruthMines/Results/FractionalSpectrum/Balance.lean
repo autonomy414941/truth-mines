@@ -15,6 +15,7 @@ m, m, 1 exactly recovers the (2m+1)-st power of the original entry. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d n a b m : ℕ} {u r : ℝ} {f : Input d a n → Output d b n}

@@ -17,12 +17,12 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
@@ -31,7 +31,7 @@ open TruthMines.SlicingSharpness hiding axis
 
 namespace Plates
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 open TruthMines.SlicingSharpness renaming axis → along, noise → jitter, band → strata
 
 open TruthMines.Core.NumberTheory.Transcendence.Packing

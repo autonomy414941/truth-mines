@@ -9,19 +9,16 @@ public import TruthMines.Results.CriticalFourierDisk.Aperture
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_nn band_sum band_unit total)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.CriticalFourierDisk
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level
-open TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 open Finset
 
 variable {d m N i : ℕ} {P : Gauge} (E : Envelope d m P) (p : ℝ)

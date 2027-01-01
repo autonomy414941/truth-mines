@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.Switching.Average
 public import TruthMines.Results.Switching.Vectors
-public import TruthMines.Results.HaemersProduct.Statement
+public import TruthMines.Core.Combinatorics.GraphConstructions
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Tactic.NormNum
 
@@ -13,7 +13,7 @@ summand and for the real bound on the left. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset SimpleGraph TruthMines.Results.HaemersProduct
+open Finset SimpleGraph TruthMines.Core.Combinatorics
 namespace TruthMines.Results.Switching
 
 variable {n : ℕ}

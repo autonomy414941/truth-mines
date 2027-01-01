@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.TatePrimitiveTower
-public import TruthMines.Core.Geometry.EtaleMotives.AbsoluteCyclotomicCharacter
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.AbsoluteCyclotomicCharacter
 public import TruthMines.Core.NumberTheory.PadicHodge.AdicRationalRepresentation
 
 /-!
@@ -20,7 +20,7 @@ namespace TruthMines.Core.NumberTheory.PadicHodge
 
 open scoped Padic TensorProduct
 open CategoryTheory
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 set_option autoImplicit false

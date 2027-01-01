@@ -9,6 +9,7 @@ public import TruthMines.Results.FourierCritical.Schedule
 @[expose] public section
 
 open TruthMines.Core.Analysis.SlicedTransport
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
@@ -17,10 +18,9 @@ noncomputable section
 
 namespace TruthMines.FourierCritical
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.SlicingSharpness
 open TruthMines.FourierTransport
 
 namespace Examples

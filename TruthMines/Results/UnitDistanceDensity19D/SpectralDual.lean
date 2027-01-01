@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
-public import TruthMines.Results.UnitDistanceDensity19D.Defs
+public import TruthMines.Results.UnitDistanceDensity19D.Statement
 
 /-!
 # Nine-Rung Spherical Ladder and Collinear Hypermetric Spectral Dual in `ℝ¹⁹`
@@ -25,8 +25,8 @@ namespace TruthMines.Results.UnitDistanceDensity19D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Collinear 3-point hypermetric cut at `((0, 0), (r₁, 0), (r₁ + r₂, 0)) ∈ ℝ²` with integer
 weights `b = (1, -1, 1)` and dual multiplier `w ≥ 0`. -/

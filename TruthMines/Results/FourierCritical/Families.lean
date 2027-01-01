@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.FourierCritical.Carriers
 public import TruthMines.Results.FourierCritical.Char
-public import TruthMines.Results.SlicingSharpness.CostLower
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 
 /-!
 # Lower bound against all couplings of the assembled laws
@@ -11,21 +11,21 @@ public import TruthMines.Results.SlicingSharpness.CostLower
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.FourierCritical
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.SlicingSharpness
-open TruthMines.FourierTransport
+open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples
 
-open Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 
 variable {d N : ℕ} [NeZero d] {p q E s t A : ℝ} {U : ℕ → Pair d}
 

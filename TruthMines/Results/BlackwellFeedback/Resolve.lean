@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.BlackwellFeedback.Exact
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
 public import TruthMines.Results.BlackwellFeedback.Lists
+import Mathlib.Data.Finset.Filter
 
 /-!
 # Resolving the short lists with feedback
@@ -18,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open Finset
 open scoped Classical
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
@@ -66,8 +67,8 @@ theorem by_labels [Fintype A] [Nonempty A] [NeZero n] [Fintype C] [Nonempty C]
   obtain ⟨f,hf⟩ := coloring s hs ht
   let ctx (p : A × C) := (s p.1).filter (fun a ↦ f a = p.2)
   choose req dec hd using fun p ↦ separate code hc (ctx p) (hf p.1 p.2)
-  have hr : Exact (Request n L) (2*t) := small (by simpa [Request])
-  have ha : Exact (Reply L) (2*t) := small (by
+  have hr : Exact (Request n L) (2*t) := Exact.small (by simpa [Request])
+  have ha : Exact (Reply L) (2*t) := Exact.small (by
     simp only [Reply,Fintype.card_fun,Fintype.card_prod,Fintype.card_fin,Fintype.card_bool]
     exact Nat.pow_le_pow_right (by decide) hans)
   let ans := fun p : (A × C) × Request n L ↦ readAt code p.2 (label p.1.1)

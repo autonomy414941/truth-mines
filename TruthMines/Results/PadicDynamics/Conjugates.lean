@@ -16,9 +16,14 @@ exponentially large conjugate, even if the original orbit is bounded.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core.NumberTheory Arith Cobham Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}
@@ -26,7 +31,7 @@ variable {K : Type} [Field K] [NumberField K] {v w : Place K}
 
 theorem Orbit.height_growth (H : Orbit v r t d y) :
     ∃ C : ℝ, 0 < C ∧ ∀ i m, height (y (i+m)) ≤ height (y i) + C*m := by
-  obtain ⟨B,hB,hb⟩ := BetaExpansions.letter_bound H.finite
+  obtain ⟨B,hB,hb⟩ := TruthMines.Core.Combinatorics.Words.letter_bound H.finite
     (fun j => height (t j) + height (r j))
   have hl : 0 < log 2 := log_pos (by norm_num)
   refine ⟨log 2 + B, by positivity, fun i m => ?_⟩
@@ -43,7 +48,7 @@ theorem Orbit.height_growth (H : Orbit v r t d y) :
 theorem Orbit.moderate [Sampling] (H : Orbit v r t d y) {i : ℕ → ℕ} {L : ℕ}
     (hi : ∀ᶠ n in along, i n ≤ L*n) : Moderate (y ∘ i) := by
   obtain ⟨C,hC,hb⟩ := H.height_growth
-  refine ⟨C*L + 1,by positivity,?_⟩
+  refine moderate_iff.mpr ⟨C*L + 1,by positivity,?_⟩
   filter_upwards [hi,scale_tendsto.eventually (eventually_ge_atTop (height (y 0)))]
     with n hn hn'
   have hh : C * i n ≤ C * (L * (n : ℝ)) :=

@@ -16,7 +16,7 @@ flag. Its nonvanishing suffices for all tests over any field.
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine MvPolynomial Module
+open TruthMines.Core.Algebra.ArtinianMinorEngine MvPolynomial Module
 
 noncomputable section
 

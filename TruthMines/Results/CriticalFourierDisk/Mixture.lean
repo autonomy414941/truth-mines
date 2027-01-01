@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Analysis.TransportDual.DiracMixture
+public import TruthMines.Core.Analysis.TransportDual.DyadicLayers
 public import TruthMines.Results.CriticalFourierDisk.Allocation
 
 /-!
@@ -9,22 +11,21 @@ public import TruthMines.Results.CriticalFourierDisk.Allocation
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.CriticalFourierDisk
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp
 open TruthMines.FourierCritical
 
 namespace Examples
@@ -65,12 +66,12 @@ lemma place_dist (v : Space d) (hL : 0 < L) {x : Space d} (hx : ‖x‖ ≤ 1) :
   exact mul_le_of_le_one_right hL.le hx
 
 def mixture (c : ℕ → Space d) (M : ℕ → Law d) (N : ℕ) (q t : ℝ) :=
-  adjust (layers (fun i => copy (c i) (side d N) (M i)) q N) t
+  diracMixture (layers (fun i => copy (c i) (side d N) (M i)) q N) t
 
 lemma mixture_prob (c : ℕ → Space d) (M : ℕ → Law d) (N : ℕ)
     (hq : 0 < q) (ht : t ∈ Icc (0:ℝ) 1) : IsProbabilityMeasure (mixture c M N q t) := by
   have := layers_prob (fun i => copy (c i) (side d N) (M i)) hq N
-  exact adjust_prob ht
+  exact diracMixture_prob ht
 
 variable (C : Cells c N) (H : FourierCritical.Examples.Bounded M N)
 
@@ -85,7 +86,7 @@ lemma copy_inside (i : ℕ) (hi : i < N) : Inside (copy (c i) (side d N) (M i)) 
   linarith [C.small i hi,side_le d C.pos]
 
 lemma mixture_inside : Inside (mixture c M N q t) 1 :=
-  adjust_inside (ae_layers _ (by simp) (copy_inside C H)) zero_le_one
+  diracMixture_ae_norm_le (ae_layers _ (by simp) (copy_inside C H)) zero_le_one
 
 end Examples
 

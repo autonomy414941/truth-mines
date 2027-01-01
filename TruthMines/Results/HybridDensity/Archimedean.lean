@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.HybridDensity.Polynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaRatio
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -15,6 +15,8 @@ retains the exact exponent, including for negative archimedean shifts.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open Complex
 open scoped ComplexConjugate

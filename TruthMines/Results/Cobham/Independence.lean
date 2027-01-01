@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Approximation
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.FixedTableApproximation
 
 /-!
 # Lifting linear independence to the curve-period field
@@ -14,10 +14,15 @@ Increasing the requested precision contradicts the uniform bound.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods Filter Module
+open Filter Module
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical Topology
 
 variable {K D : Type} [Field K] [NumberField K] [Algebra K ℂ] [Sampling] [Fintype D]

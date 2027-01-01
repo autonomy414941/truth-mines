@@ -15,12 +15,12 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
@@ -29,7 +29,7 @@ open TruthMines.SlicingSharpness hiding axis
 
 namespace Plates
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 open TruthMines.SlicingSharpness renaming axis → along, noise → jitter, band → strata
 
 variable {d : ℕ} [NeZero d] {R h : ℝ} {f : Space d → ℝ}
@@ -49,9 +49,9 @@ lemma face (hh : 0 < h) (hr : h ≤ R) (k : ℕ) (hf : Continuous f) (hn : ∀ x
         ∂strata d R h k true) (jitter d) :=
       (show Integrable (fun z : Space d × Space d => f (z.2 + along d 0 + lateral R z.1))
         ((jitter d).prod (strata d R h k true)) from
-        ((h₁.cloud R 0).int hf).comp_aemeasurable (by fun_prop)).integral_prod_left
-    rw [strata,Bool.not_true,half_integral_of_integrable ((h₁.cloud R 0).int hf)
-      ((h₂.cloud R h).int hf),cloud_integral h₁ R 0 hf,pow_succ,← div_div]
+        ((inside_cloud h₁ R 0).int hf).comp_aemeasurable (by fun_prop)).integral_prod_left
+    rw [strata,Bool.not_true,half_integral_of_integrable ((inside_cloud h₁ R 0).int hf)
+      ((inside_cloud h₂ R h).int hf),cloud_integral h₁ R 0 hf,pow_succ,← div_div]
     refine div_le_div_of_nonneg_right (le_add_of_le_of_nonneg ?_
       (integral_nonneg hn)) (by norm_num)
     have he : 1 / (2:ℝ)^k = ∫ _ : Space d, 1 / (2:ℝ)^k ∂jitter d := by simp

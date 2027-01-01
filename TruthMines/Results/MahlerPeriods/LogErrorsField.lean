@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Results.MahlerPeriods.PrefixErrors
-public import TruthMines.Results.MahlerPeriods.FiniteCoefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.FiniteCoefficients
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-!
@@ -17,6 +17,8 @@ can choose a different sampling for each such finite set.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence Filter Finset Module
 

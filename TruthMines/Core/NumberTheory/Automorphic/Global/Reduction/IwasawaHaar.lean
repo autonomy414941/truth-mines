@@ -13,7 +13,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
 open TruthMines.Core.NumberTheory.Automorphic.PatternUnipotent
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.HaarFactorization
+open TruthMines.Core.MeasureTheory.HaarFactorization
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
 variable {K : Type*} [Field K] [NumberField K] {r : ℕ}

@@ -167,7 +167,7 @@ Subextremality is unnecessary for these checks.
   contractions for the upper triangle and the interchange of indices.
   ReferenceVacuum identifies the contraction with d² Ric in the
   repository's index order. The merged
-  `ricci5_eq_zero_of_dense_chart_pullback` transfers this to the axes.
+  `Coordinate.ricci_eq_zero_of_dense_chart_pullback` transfers this to the axes.
   No inverse spin or inverse horizon polynomial enters the proof.
 
 The separate exact check in `checks/reference.py` works in (t,r,z,φ,ψ),

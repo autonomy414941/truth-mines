@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Distributed.ExecutionCells.Product
 public import TruthMines.Results.ReadableSwap.Stages
 
 /-!
@@ -15,15 +16,15 @@ pending in the protocol and no active edges are needed.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk pt sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk pt sum_eval)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Model P A V S D} {B : Box P D} {x y : Cell P A V S D}
   {i p : P} {a : A} {s t : Local D S} {c : Cut P D S} {k n : ℕ}
 
-open SetAgreement (weight)
+open TruthMines.Core.Distributed.ExecutionCells (weight)
 
 variable (M)
 

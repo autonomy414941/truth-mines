@@ -13,7 +13,7 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real LargeAlphabetDeletion
 
 variable {q t n : ℕ}
 
@@ -27,10 +27,10 @@ namespace Parameter
 
 variable (p : Parameter)
 
-def error (q t : ℕ) := 1/(q:ℝ) + premium t q * p.waitThree t
+def error (q t : ℕ) := 1/(q:ℝ) + premium t q * (Parameter.waitThree p) t
 
 lemma recover_pos (hq : 0 < q) (ht : 0 < t)
-    (z : Skeleton t × Views t (Fin q)) (hz : 0 < (p.reference hq t n).mass z) :
+    (z : Skeleton t × Views t (Fin q)) (hz : 0 < ((Parameter.reference p) hq t n).mass z) :
     0 < (recover n z.2).mass z := by
   obtain ⟨⟨w,x⟩,h,rfl⟩ := from_push hz
   obtain ⟨hw,hx⟩ := from_joint h
@@ -40,8 +40,8 @@ lemma recover_pos (hq : 0 < q) (ht : 0 < t)
   exact (hf x (((random hq n).size x hx).trans he.symm)).pos
 
 lemma recover_cost (hq : 0 < q) (ht : 0 < t) (n : ℕ) :
-    (p.reference hq t n).E (fun z => -log ((recover n z.2).mass z)) ≤ n * p.error q t := by
-  have he (w : Frames t) (hw : 0 < (p.masks t n).mass w) :
+    ((Parameter.reference p) hq t n).E (fun z => -log ((recover n z.2).mass z)) ≤ n * (Parameter.error p) q t := by
+  have he (w : Frames t) (hw : 0 < ((Parameter.masks p) t n).mass w) :
       (random hq n).dist.E (fun x => -log ((recover n (read w x)).mass (shape w,read w x))) ≤
         n / (q:ℝ) + premium t q * budget w := by
     have hh : w.length = n := sample_len hw
@@ -53,45 +53,45 @@ lemma recover_cost (hq : 0 < q) (ht : 0 < t) (n : ℕ) :
     rw [recover_mass]
     exact (hf x (((random hq n).size x hx).trans hh.symm)).cost
   rw [reference,marked_eval]
-  apply ((p.masks t n).mono_mass he).trans
+  apply (((Parameter.masks p) t n).mono_mass he).trans
   rw [Experiment.add,Experiment.const,Experiment.mul,error]
   simp only [div_eq_mul_inv]
-  linarith only [mul_le_mul_of_nonneg_left (p.mean_budget t n) (premium_nn t q)]
+  linarith only [mul_le_mul_of_nonneg_left ((Parameter.mean_budget p) t n) (premium_nn t q)]
 
 lemma entropy_lower (hq : 0 < q) (ht : 0 < t) (n : ℕ) :
-    entropy (p.skeleton t n) + n * p.leading q t ≤
-      entropy (p.output t (random hq n)) + n * p.error q t := by
-  have hh := entropy_guess (p.reference hq t n) Prod.snd (recover n) (p.recover_pos hq ht)
-  rw [p.reference_entropy] at hh
-  rw [p.forget,leading,← mul_assoc]
-  exact hh.trans (add_le_add le_rfl (p.recover_cost hq ht n))
+    entropy ((Parameter.skeleton p) t n) + n * (Parameter.leading p) q t ≤
+      entropy ((Parameter.output p) t (random hq n)) + n * (Parameter.error p) q t := by
+  have hh := entropy_guess ((Parameter.reference p) hq t n) Prod.snd (recover n) ((Parameter.recover_pos p) hq ht)
+  rw [(Parameter.reference_entropy p)] at hh
+  rw [(Parameter.forget p),leading,← mul_assoc]
+  exact hh.trans (add_le_add le_rfl ((Parameter.recover_cost p) hq ht n))
 
 lemma iid_lower (hq : 0 < q) (ht : 0 < t) (n : ℕ) :
-    (n:ℝ) * (p.leading q t - p.loss t - p.error q t) ≤
-      p.information t (random hq n) := by
-  have hs : (n:ℝ) * p.alignmentRate t ≤ entropy (p.skeleton t n) := by
+    (n:ℝ) * ((Parameter.leading p) q t - (Parameter.loss p) t - (Parameter.error p) q t) ≤
+      (Parameter.information p) t (random hq n) := by
+  have hs : (n:ℝ) * (Parameter.alignmentRate p) t ≤ entropy ((Parameter.skeleton p) t n) := by
     cases n with
-    | zero => simpa using entropy_nn (p.skeleton t 0)
+    | zero => simpa using entropy_nn ((Parameter.skeleton p) t 0)
     | succ m =>
       rw [mul_comm,Nat.cast_succ]
-      exact (le_div_iff₀ (by positivity)).mp (p.alignment_le t m)
+      exact (le_div_iff₀ (by positivity)).mp ((Parameter.alignment_le p) t m)
   let X := random hq n
-  have hu : X.dist.E (fun x => entropy (p.given t x)) ≤ -(n:ℝ)*t*noise p.d := by
+  have hu : X.dist.E (fun x => entropy ((Parameter.given p) t x)) ≤ -(n:ℝ)*t*noise p.d := by
     rw [← X.dist.const (-(n:ℝ)*t*noise p.d)]
     apply X.dist.mono_mass
     intro x hx
-    simpa only [X.size x hx] using p.given_upper t x
+    simpa only [X.size x hx] using (Parameter.given_upper p) t x
   dsimp only [X] at hu
   rw [information,loss]
-  linarith only [hs,hu,p.entropy_lower hq ht n]
+  linarith only [hs,hu,(Parameter.entropy_lower p) hq ht n]
 
 theorem capacity_lower (hq : 0 < q) (ht : 0 < t) :
-    p.leading q t - p.loss t - p.error q t ≤ p.capacity q t := by
+    (Parameter.leading p) q t - (Parameter.loss p) t - (Parameter.error p) q t ≤ (Parameter.capacity p) q t := by
   apply le_csInf (Set.range_nonempty _)
   rintro _ ⟨n,rfl⟩
-  apply le_trans _ (p.source_block hq ht (Nat.succ_pos n) (random hq (n+1)))
+  apply le_trans _ ((Parameter.source_block p) hq ht (Nat.succ_pos n) (random hq (n+1)))
   rw [le_div_iff₀ (by positivity),mul_comm]
-  exact p.iid_lower hq ht _
+  exact (Parameter.iid_lower p) hq ht _
 
 end Parameter
 

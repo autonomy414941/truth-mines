@@ -15,9 +15,14 @@ number of selected exponents is large.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions.TraceScale
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open Filter MahlerPeriods Finset
+namespace TruthMines.ContinuedFractions.TraceScale
+open TruthMines.Core.NumberTheory.ContinuedFractions
+
+open Filter Finset
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 variable {κ : Type} [Fintype κ] (P : TraceScale) (f : κ → ℕ → ℕ)
 

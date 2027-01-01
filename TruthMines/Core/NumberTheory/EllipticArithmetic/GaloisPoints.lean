@@ -113,4 +113,38 @@ def basePointsEquivInvariants : BasePoints W ≃+ (pointRep W).ρ.invariants :=
         obtain ⟨Q,hQ⟩ := exists_basePoint_of_fixed W P.val (fun g => P.prop g)
         exact ⟨Q,Subtype.ext hQ⟩)
 
+/-- Galois-fixed geometric points of a rational model come from the
+number-field points of its base change. This is the fixed-point descent underlying
+`basePointsEquivInvariants`, transported along the base-change tower. -/
+theorem exists_rationalBaseChangePoint_of_GK_fixed
+    (K : IntermediateField ℚ ℂ) [NumberField K] (W : WeierstrassCurve ℚ)
+    (P : (W.toAffine⁄qbar).Point)
+    (hP : ∀ g : GK K,
+      Point.map (W' := W.toAffine) (g : GQ).toAlgHom P = P) :
+    ∃ Q : (W.toAffine⁄K).Point,
+      Point.map (W' := W.toAffine) (inclQbar K) Q = P := by
+  let WK : WeierstrassCurve K := W.baseChange K
+  have hG : (WK.toAffine⁄qbar) = (W.toAffine⁄qbar) := by
+    change (W.toAffine⁄K).map (inclQbar K) = W.toAffine⁄qbar
+    exact W.toAffine.map_baseChange (inclQbar K)
+  have hK : (WK.toAffine⁄K) = (W.toAffine⁄K) := by
+    ext <;> simp [WK, WeierstrassCurve.Affine.baseChange]
+  let TQ : GeometricPoints WK ≃+ (W.toAffine⁄qbar).Point := affineCurveEqPointEquiv hG
+  let TK : BasePoints WK ≃+ (W.toAffine⁄K).Point := affineCurveEqPointEquiv hK
+  have comm_g (g : GK K) (R : GeometricPoints WK) :
+      TQ (pointGaloisMap WK g R) =
+        Point.map (W' := W.toAffine) (g : GQ).toAlgHom (TQ R) := by
+    cases R <;> rfl
+  have comm_base (R : BasePoints WK) :
+      TQ (basePointMap WK R) = Point.map (W' := W.toAffine) (inclQbar K) (TK R) := by
+    cases R <;> rfl
+  have hp : ∀ g : GK K, pointGaloisMap WK g (TQ.symm P) = TQ.symm P := by
+    intro g
+    apply TQ.injective
+    rw [comm_g, TQ.apply_symm_apply]
+    exact hP g
+  obtain ⟨Q, hQ⟩ := exists_basePoint_of_fixed WK (TQ.symm P) hp
+  refine ⟨TK Q, ?_⟩
+  rw [← comm_base, hQ, TQ.apply_symm_apply]
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic

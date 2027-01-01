@@ -15,9 +15,13 @@ modular law on spaces of differentials over the finite sums field.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open IntermediateField Fields KaehlerDifferential
@@ -61,7 +65,7 @@ theorem Model.lineField {I : Type} [Fintype I] {y : I → Limit}
     (h : Model w c y x) : x ∈ LineField w c := by
   obtain ⟨J,hJ,z,v,C,hr⟩ := reduction w c h.blocks
   obtain ⟨b,hb,hb'⟩ := hr.expand h
-  have hl : DigitIndependence.blocks ≤ LineField w c := le_sup_left
+  have hl : TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.blocks ≤ LineField w c := le_sup_left
   have ht : LimitField w c ≤ LineField w c := le_sup_right
   have hv : v ∈ LineField w c := hl (mem_sums.mp hr.mem).block
   have hvx : v*x ∈ LineField w c := by

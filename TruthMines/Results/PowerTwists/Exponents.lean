@@ -19,8 +19,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {m r : ℕ}
 
 private lemma slot_gap (hg : r+m+m.gcd r < m*r) (i : Fin m) :

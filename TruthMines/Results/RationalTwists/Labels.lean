@@ -12,14 +12,12 @@ set under this label, so that each signed twist counts once.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
-
-open IntegralTwists (Exact exact_signed exists_exact free_ne_zero)
 
 def extraction (a : ℕ) :=
   if h : a ≠ 0 then (exists_exact h (by decide : 2 ≠ 0)).choose else 1

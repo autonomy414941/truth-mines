@@ -19,7 +19,7 @@ namespace TruthMines.EvenSlicing
 
 open TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 variable {d m : ℕ} {P : Gauge}
 

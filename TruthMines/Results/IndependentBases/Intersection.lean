@@ -13,9 +13,12 @@ that limit has a single representative of linear logarithmic height.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A B : Type} [Field K] [NumberField K] [Sampling] [Fintype A] [Fintype B]
@@ -25,8 +28,8 @@ variable {K A B : Type} [Field K] [NumberField K] [Sampling] [Fintype A] [Fintyp
 theorem uses.moderate (hm : ∀ i, Moderate (x i)) (hu : uses v w p x u) (j : ℕ) :
     Moderate (u j) := by
   obtain ⟨c,hc,he⟩ := hu
-  obtain ⟨H,hH,h⟩ := moderate_form hm hc j
-  refine ⟨H,hH,?_⟩
+  obtain ⟨H,hH,h⟩ := moderate_iff.mp (moderate_form hm hc j)
+  refine moderate_iff.mpr ⟨H,hH,?_⟩
   filter_upwards [h,atScale_eq.mp (he j)] with n hn he'
   rwa [he']
 
@@ -69,7 +72,7 @@ theorem common_limit (h : transverse p q)
   have he' : negligible v (form z (fun j i => a j i - b j i)) := by
     refine (he.mul (coeff_moderate hd)).congr (fun j => ?_) (fun j => ?_)
     · simp only [form,mul_sub,Finset.sum_sub_distrib]
-      exact moderate_sub (moderate_form hz ha j) (moderate_form hz hb j)
+      exact Moderate.sub (moderate_form hz ha j) (moderate_form hz hb j)
     · rw [sub_mul,map_sub,ha',hb']
       simp only [form,mul_sub,Finset.sum_sub_distrib,map_sub]
   have hi := extract_small hz hf (fun j i => (coeff K).sub_mem

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SparseFractions.Statement
 public import TruthMines.Results.SparseFractions.Height
-public import TruthMines.Results.ContinuedFractions.Expansion
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Expansion
 public import Mathlib.Tactic.Linarith
 
 /-!
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open Filter Finset Real
 open TruthMines.Core.NumberTheory.Arith
 open scoped Classical Topology

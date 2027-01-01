@@ -15,7 +15,10 @@ needs to be shared by different values to which we apply the theorem.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Filter
 

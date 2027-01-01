@@ -20,6 +20,8 @@ open scoped BigOperators Matrix
 open Finset Matrix MeasureTheory Classical
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
 
+open TruthMines.Core.LinearAlgebra
+
 open CompactGraph CompactHarmonic SUNWeylIntegration
 variable {N : ℕ}
 

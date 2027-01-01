@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.LacunarySeries.Coordinates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
+public import Mathlib.Order.Filter.Ultrafilter.Basic
+import TruthMines.Core.NumberTheory.ABC.HeightBounds
 
 /-!
 # Products in a moving window of exponents
@@ -15,6 +18,8 @@ factor can vanish and is charged separately.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
@@ -116,7 +121,9 @@ theorem balanced (z : Term S s) : ∑ v, z.w v = 0 := by
   exact tendsto_nhds_unique hh tendsto_const_nhds
 
 private theorem unit_height {u : K} (hu : Supported S u) : height u ≤ ∑ v, |vector S u v| := by
-  rw [← (height_mean u).eq, S.mean_eq_sum]
+  have hm := ABC.hasMean_height_div u 1
+  simp only [map_one, div_one] at hm
+  rw [← hm.eq, S.mean_eq_sum]
   · refine Finset.sum_le_sum fun v _ => ?_
     rcases le_total (v.val.abv u) 1 with h | h
     · rw [max_eq_right h, log_one, mul_zero]

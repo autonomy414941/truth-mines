@@ -11,23 +11,23 @@ public import TruthMines.Results.CramerWold.Moments
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
-open TruthMines.WeightedFourier TruthMines.SlicingSharpness
-
+open TruthMines.WeightedFourier
 open TruthMines.CramerWold (charge charge_int charge_eq charge_pointwise)
 
 variable {d p : ℕ} {W : Profile} {μ : Measure (Space d)} [IsProbabilityMeasure μ]

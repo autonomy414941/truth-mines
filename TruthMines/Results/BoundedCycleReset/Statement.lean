@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.TwoCycleReset.Statement
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.LetterCycles.Definitions
 
 /-!
 # Statement for Bounded-Cycle Reset Threshold Bound
@@ -13,7 +12,7 @@ directed cycles.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

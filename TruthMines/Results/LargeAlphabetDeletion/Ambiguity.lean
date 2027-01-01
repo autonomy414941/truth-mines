@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Channel
+public import TruthMines.Results.LargeAlphabetDeletion.Statement
+
 
 /-!
 # Where a deletion can be hidden
@@ -16,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import TruthMines.Core.RingTheory.LocalHomological.HomologyBasics
 public import TruthMines.Core.RingTheory.LocalHomological.TensorSingle
+public import TruthMines.Core.RingTheory.LocalHomological.TensorHomotopy
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
@@ -208,23 +209,8 @@ namespace ComplexTensor
 /-- Tensor with any complex preserves the native chain homotopy
 equivalence in the first variable. -/
 def tensorHomotopyEquiv {K L : Cpx R} (h : HomotopyEquiv K L) (W : Cpx R) :
-    HomotopyEquiv (tensor K W) (tensor L W) where
-  hom := map h.hom (𝟙 W)
-  inv := map h.inv (𝟙 W)
-  homotopyHomInvId := by
-    have e := HomologicalComplex.mapBifunctorMapHomotopy₁ h.homotopyHomInvId
-      (𝟙 W) (curriedTensor (ModuleCat R)) (.up ℤ)
-    change Homotopy ((rightFunctor W).map (h.hom≫h.inv)) ((rightFunctor W).map (𝟙 K)) at e
-    change Homotopy ((rightFunctor W).map h.hom ≫ (rightFunctor W).map h.inv) (𝟙 ((rightFunctor W).obj K))
-    rw [← Functor.map_comp, ← (rightFunctor W).map_id K]
-    exact e
-  homotopyInvHomId := by
-    have e := HomologicalComplex.mapBifunctorMapHomotopy₁ h.homotopyInvHomId
-      (𝟙 W) (curriedTensor (ModuleCat R)) (.up ℤ)
-    change Homotopy ((rightFunctor W).map (h.inv≫h.hom)) ((rightFunctor W).map (𝟙 L)) at e
-    change Homotopy ((rightFunctor W).map h.inv ≫ (rightFunctor W).map h.hom) (𝟙 ((rightFunctor W).obj L))
-    rw [← Functor.map_comp, ← (rightFunctor W).map_id L]
-    exact e
+    HomotopyEquiv (tensor K W) (tensor L W) :=
+  nativeTensorHomotopyEquiv h (HomotopyEquiv.refl W)
 
 end ComplexTensor
 

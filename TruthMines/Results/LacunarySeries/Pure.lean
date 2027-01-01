@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Statement
 public import TruthMines.Results.LacunarySeries.PrefixGerm
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Algebraic independence from independence of the prefix records
@@ -17,6 +18,8 @@ sequences need not have common terms or common gap ratios.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

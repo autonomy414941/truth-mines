@@ -24,6 +24,8 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (spatialProj4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
@@ -454,7 +456,7 @@ lemma collarTransitionPhi4_properties
     have hsymm_ι : ι p = B.c.symm w := pullbackChart4_symm_ι hc0 B.c B.hc_atlas q₀ hw_cp
     have hmf_a := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hp_cp (basisVec4 a)
     have hmf_b := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hp_cp (basisVec4 b)
-    dsimp [cMetricInChart4]
+    dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
     rw [← hsymm_ι, ← hmf_a, ← hmf_b, hc0.isometry p,
       hpush_basis w q₀ hw hw_cp hev a, hpush_basis w q₀ hw hw_cp hev b]
     simp only [map_sum, map_smul, FunLike.coe_sum, FunLike.coe_smul,
@@ -1159,7 +1161,7 @@ lemma sph_observer_and_jacobian_bounds4
       (fun w => |(Matrix.of (cMetricInChart4 g_ext B.c w)).det|) (underGraphBox4 B) := by
     have hmat : ContinuousOn (fun w => Matrix.of (cMetricInChart4 g_ext B.c w)) (underGraphBox4 B) :=
       continuousOn_pi.mpr fun a => continuousOn_pi.mpr fun b =>
-        (cMetricInChart4_continuousOn g_ext B.c B.hc_atlas a b).mono hK_sub
+        (C0ExtensionChart.chartComponents_continuousOn g_ext B.c B.hc_atlas basisVec4 a b).mono hK_sub
     exact (Continuous.matrix_det continuous_id).comp_continuousOn hmat |>.abs
   obtain ⟨w_maxd, hw_maxd, hmax_det⟩ := hK_comp.exists_isMaxOn ⟨0, h0_mem⟩ hdet_cont
   let C_gdet : ℝ := |(Matrix.of (cMetricInChart4 g_ext B.c w_maxd)).det|

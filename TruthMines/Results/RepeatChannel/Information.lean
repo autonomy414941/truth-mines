@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Expectation
+public import TruthMines.Results.RepeatChannel.Statement
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Basic
 public import TruthMines.Results.LargeAlphabetDeletion.Uniform
 
 /-!
@@ -13,7 +14,7 @@ namespace TruthMines.Results.RepeatChannel
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real LargeAlphabetDeletion
 
 variable {q n : ℕ} {β : Type}
 

@@ -16,12 +16,12 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold (gap massBeyond axis)
-open TruthMines.Core.TransportDual TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.FourierTransport
 open Finset
 open scoped ContDiff
 
@@ -30,7 +30,7 @@ open TruthMines.SlicingSharpness hiding axis
 
 namespace Plates
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 open TruthMines.SlicingSharpness renaming axis → along, noise → jitter, band → strata
 
 variable {d : ℕ} {u : Space d} {g : ℝ → ℝ} {μ ν : Measure (Space d)}
@@ -86,7 +86,7 @@ lemma signal_succ (R h : ℝ) (k : ℕ) (u : Space d) (hg : Continuous g) (t : �
       Integrable (fun z => read (strata d R h k b) u g
         (t + ⟪lateral R z,u⟫)) (jitter d) := by simpa using hb b 0
   simp only [signal,strata,Bool.not_false,Bool.not_true,
-    read_half ((ha _).cloud R 0) ((ha _).cloud R h) u hg,read_cloud (ha _) _ _ u hg,
+    read_half (inside_cloud (ha _) R 0) (inside_cloud (ha _) R h) u hg,read_cloud (ha _) _ _ u hg,
     zero_mul,add_zero,integral_sub (hb _ _) (hb _ _),integral_sub (hz _) (hz _)]
   ring
 

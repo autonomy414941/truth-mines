@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.BlackHoleUniqueness.Statement.Geometry
 
 public import TruthMines.Core.Geometry.Lorentzian.TimelikeFrame
-public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
 import TruthMines.Results.BlackHoleUniqueness.WeylErnstVacuum
 import Mathlib.Tactic.NormNum
@@ -26,27 +26,23 @@ open Set Bundle
 open scoped Manifold ContDiff Topology
 open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 local notation "I₄" => 𝓘(ℝ,Vec4)
 
 /-- The actual application matrix contraction agrees on all vectors with Mathlib's basis pairing. -/
 theorem matrixPair4_eq_bilinForm4 (A : Matrix (Fin 4) (Fin 4) ℝ) (v w : Vec4) :
-    matrixPair4 A v w = bilinForm4 A v w := by
-  change (Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis A) v w = _
-  rw [Matrix.toBilin_apply]
-  unfold bilinForm4
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  change v i * A i j * w j = A i j * v i * w j
-  ring
+    matrixPair A v w = bilinForm4 A v w := matrixPair_apply A v w
+
+/-- Evaluation in the application's existing coordinate-basis vocabulary. -/
+theorem matrixPair_on_basisVec4 (A : Matrix (Fin 4) (Fin 4) ℝ) (i j : Fin 4) :
+    matrixPair A (basisVec4 i) (basisVec4 j) = A i j := by
+  simpa only [basisVec4] using (matrixPair_on_basis (n := 4) A i j)
 
 /-- The application's four-dimensional matrix-signature certificate supplies a
 unit timelike vector with a positive orthogonal complement, on the original fibre. -/
 theorem matrix4_index_one (A : Matrix (Fin 4) (Fin 4) ℝ) (h : IsLorentzianMatrix4 A) :
-    ∃ t : Vec4, matrixPair4 A t t = -1 ∧
-      ∀ v : Vec4, matrixPair4 A t v = 0 → v ≠ 0 → 0 < matrixPair4 A v v := by
+    ∃ t : Vec4, matrixPair A t t = -1 ∧
+      ∀ v : Vec4, matrixPair A t v = 0 → v ≠ 0 → 0 < matrixPair A v v := by
   let B := Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis A
   obtain ⟨t,ht⟩ := h.timelike_exists
   obtain ⟨e₁,e₂,e₃,he⟩ := h.spacelike3_exists
@@ -61,11 +57,11 @@ theorem matrix4_index_one (A : Matrix (Fin 4) (Fin 4) ℝ) (h : IsLorentzianMatr
       apply hw
       funext i
       fin_cases i <;> simp [hh]
-    change 0 < matrixPair4 A (w 0 • e₁ + w 1 • e₂ + w 2 • e₃) (w 0 • e₁ + w 1 • e₂ + w 2 • e₃)
+    change 0 < matrixPair A (w 0 • e₁ + w 1 • e₂ + w 2 • e₃) (w 0 • e₁ + w 1 • e₂ + w 2 • e₃)
     rw [matrixPair4_eq_bilinForm4]
     exact he _ _ _ hh
   have hneg : B t t < 0 := by
-    change matrixPair4 A t t < 0
+    change matrixPair A t t < 0
     rw [matrixPair4_eq_bilinForm4]
     exact ht
   exact Inertia.normalized_timelike_of_spacelike_frame B hB S hd hS hneg

@@ -6,6 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Angular divergence of the homogeneous extension of the horizon flux. -/
 
@@ -78,7 +79,7 @@ theorem ray_flux (h : StationaryVacuum g U) (hx : radius x = 1) :
   have hs (i) : Coordinate.partialAlong B 0 (J i) x =
       pderiv5 i radius x * fderiv ℝ (fun y => flux m y i) x x := by
     unfold J m
-    rw [partialAlong_mul B (hd i) (hj i)]
+    rw [Coordinate.partialAlong_mul B (hd i) (hj i)]
     simp only [Coordinate.partialAlong,B,ray_cov hx,zero_mul,zero_add]
   have he : (fun y => ∑ i, J i y) = (fun y => nativeMetricDensity5 m y * normSq m y) :=
     funext (radial_component m)
@@ -92,10 +93,10 @@ theorem ray_flux (h : StationaryVacuum g U) (hx : radius x = 1) :
       mul_left_comm (x _) (radial _ _),← Finset.mul_sum]
     rw [show (∑ i, x i * cov radius x i) = 1 from hw,mul_one]
     rfl
-  have hf := partialAlong_sum B Finset.univ (f := J) (fun i _ => (hd i).mul (hj i)) 0
+  have hf := Coordinate.partialAlong_sum B Finset.univ (f := J) (fun i _ => (hd i).mul (hj i)) 0
   rw [he] at hf
   unfold m at hf
-  rw [partialAlong_mul B hdens (diff hp hu (cd_norm h)),ht,null h hx,mul_zero,zero_add] at hf
+  rw [Coordinate.partialAlong_mul B hdens (diff hp hu (cd_norm h)),ht,null h hx,mul_zero,zero_add] at hf
   refine Eq.trans (Finset.sum_congr rfl fun i _ => (hs i).symm) hf.symm
 
 def angular (m : Sym2Field5) (x : Vec5) := flux m (project x)

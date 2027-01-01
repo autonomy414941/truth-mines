@@ -257,7 +257,7 @@ theorem lintegral_quotientMeasure_leftAverage (μ : Measure G) (η : Measure H)
   let _ : SecondCountableTopology H :=
     (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
   let _ : IsInvInvariant η :=
-    TruthMines.Core.HaarFactorization.invInvariant_of_left_right η D
+    TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right η D
   exact lintegral_of_normalizedCutoff H μ η (measurable_compactOpenCutoff η hKo)
     (lintegral_compactOpenCutoff η hH hKo hKc) hf
 

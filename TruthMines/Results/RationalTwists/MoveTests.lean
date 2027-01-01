@@ -13,7 +13,7 @@ matrix directly to the scaled real point.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -62,7 +62,7 @@ lemma stable_feasible (M : Move) (v : ℕ) : Stable (fun _ => feasible M v) := b
       feasible M v p → feasible M v p' := by
     rintro ⟨q,hq,hc⟩
     obtain ⟨q',h₁,h₂⟩ := move_shift he hq
-    exact ⟨q',h₁,h₂.noCommon.mp hc⟩
+    exact ⟨q',h₁,(noCommon_of_congr h₂).mp hc⟩
   have hv := Nat.factorial_pos v
   exact Stable.of_congr (Nat.mul_pos (period_pos M.1 hv) (period_pos M.2 hv))
     (fun _ _ _ _ p q he => ⟨h p q he,h q p ⟨he.1.symm,he.2.symm⟩⟩)

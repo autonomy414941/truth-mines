@@ -11,7 +11,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianF11
 
-open MvPolynomial JacobianConjecture
+open MvPolynomial
 
 variable {K : Type*} [Field K]
 

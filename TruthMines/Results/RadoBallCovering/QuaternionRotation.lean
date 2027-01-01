@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.RadoBallCovering
 
-export TruthMines.QuaternionRotation (
+export TruthMines.Core.Geometry.QuaternionRotation (
   mk2 mk3 mk4 mk2_0 mk2_1 mk3_0 mk3_1 mk3_2 mk4_0 mk4_1 mk4_2 mk4_3
   eq_of_coords3 eq_of_coords4 norm_sq_eq_two norm_sq_eq_three norm_sq_eq_four
   inner_eq_three e3 norm_e3

@@ -7,7 +7,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Topology.Order.LiminfLimsup
 public import Mathlib.Analysis.Convex.Hull
-import TruthMines.Core.NumberTheory.Transcendence.TensorRate.GaussianLimit
+import TruthMines.Core.Probability.GaussianProjection
 
 /-
 Modified port from OpenAI's November release,
@@ -46,7 +46,7 @@ theorem ae_no_ties (S : Finset E) :
   · exact Filter.Eventually.of_forall fun _ _ ↦ hxy
   have h : ∀ᵐ u ∂stdGaussian E, ⟪u, x⟫ ≠ ⟪u, y⟫ := by
     simpa only [← real_inner_comm (x - y), inner_sub_right, Ne, sub_eq_zero]
-      using Pole.regular (sub_ne_zero.mpr hxy)
+      using TruthMines.Core.Probability.GaussianProjection.ae_inner_ne (sub_ne_zero.mpr hxy)
   filter_upwards [h] with u hu heq using False.elim (hu heq)
 
 end

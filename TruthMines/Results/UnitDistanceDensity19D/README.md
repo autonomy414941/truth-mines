@@ -18,7 +18,7 @@ $$m_1(\mathbb{R}^{19}) \le \frac{349}{125000000} = 0.000002792 < \frac{1}{358166
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.Geometry.EuclideanPeriodization` to $d = 19$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{19}$ into $(\mathbb{R}/\mathbb{Z})^{19}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Nine-Rung Odd-Dimensional Radial-Derivative Ladder & Collinear Hypermetric Dual (`SpectralDual.lean`, `SphericalProfiles.lean`)**:
    Uses `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual` for the odd-dimensional ultraspherical Fourier profiles

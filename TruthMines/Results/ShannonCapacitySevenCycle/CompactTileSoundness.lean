@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
-open TruthMines.PureKernelStream
+open TruthMines.Core.Verification.PureKernelStream
 
 noncomputable section
 

@@ -1,5 +1,9 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.ScreenFields4
+
+public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetric
+
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import TruthMines.Results.BlackHoleUniqueness.Statement.Geometry
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
@@ -58,7 +62,7 @@ open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
@@ -66,15 +70,9 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 /-- A continuous symmetric nondegenerate covariant `(0, 2)` metric of Lorentzian index one
 `(-, +, +, +)` on a smooth four-manifold `M_ext`. This is the exact `C⁰` counterpart of
 `TruthMines.Core.Geometry.Lorentzian.LorentzianMetric I₄ M_ext`. -/
-structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] where
-  form : (x : M_ext) → TangentSpace I₄ x →L[ℝ] TangentSpace I₄ x →L[ℝ] ℝ
-  continuous_form :
-    Continuous (fun x ↦ TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (form x))
-  symmetric : ∀ (x : M_ext) (u v : TangentSpace I₄ x), form x u v = form x v u
-  nondegenerate : ∀ x : M_ext, Function.Injective (form x)
-  index_one : ∀ x : M_ext, ∃ t : TangentSpace I₄ x, form x t t = -1 ∧
-    ∀ u : TangentSpace I₄ x, form x t u = 0 → u ≠ 0 → 0 < form x u u
+abbrev ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] :=
+  ContinuousLorentzianMetric I₄ M_ext
 
 
 /-- Coordinate matrix components `g̃_{μν}(y)` of a continuous Lorentzian metric in a smooth chart
@@ -82,9 +80,8 @@ structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
 def cMetricInChart4 {M_ext : Type*} [TopologicalSpace M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext)
-    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 := fun y i j =>
-  let x := c.symm y
-  g_ext.form x (AtlasChart.field c (basisVec4 i) x) (AtlasChart.field c (basisVec4 j) x)
+    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 :=
+  g_ext.chartComponents c basisVec4
 
 
 /-- Distributional `W^{1,p}_{loc}` regularity of a continuous Lorentzian metric `g_ext` across
@@ -117,18 +114,13 @@ structure TimeOrientation4 {M : Type*} [TopologicalSpace M]
 
 /-- Proper `C⁰` Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)` into a connected Hausdorff
 smooth four-manifold `M_ext` (imposing no symmetry and no field equation on `(M_ext, g_ext)`). -/
-structure IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
+abbrev IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     (g : LorentzianMetric I₄ M)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop where
-  smooth_emb : ContMDiff I₄ I₄ ∞ ι
-  injective : Function.Injective ι
-  isOpenMap : IsOpenMap ι
-  proper_range : Set.range ι ≠ Set.univ
-  isometry : ∀ (x : M) (u v : TangentSpace I₄ x),
-    g_ext.form (ι x) (mfderiv I₄ I₄ ι x u) (mfderiv I₄ I₄ ι x v) = g.form x u v
+    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop :=
+  IsProperC0Extension g g_ext ι
 
 
 /-- Proper `C⁰ ∩ W^{1,p}_{loc}` Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)`. -/
@@ -284,14 +276,8 @@ lemma open_continuous_const_vec4 (U : TopologicalSpace.Opens Vec4) (v₀ : Vec4)
       Bundle.TotalSpace Vec4 (TangentSpace I₄ : U → Type _))) =
       (fun y : U => TotalSpace.mk' Vec4 y v₀) := by
     funext y
-    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ := by
-      change (mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y).inverse v₀ = v₀
-      have id_map : mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y = ContinuousLinearMap.id ℝ Vec4 :=
-        mfderiv_extChartAt_self (I := I₄) (x := y)
-      rw [id_map]
-      change (ContinuousLinearMap.id ℝ Vec4).inverse v₀ = v₀
-      rw [ContinuousLinearMap.inverse_id]
-      rfl
+    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ :=
+      open_frame U v₀
     exact congrArg (TotalSpace.mk' Vec4 y) h_frame
   rw [← heq]
   exact hsm.continuousAt
@@ -318,14 +304,10 @@ lemma bilinForm4_diagDoubleNullMat4 (a f₁ f₂ : ℝ) (u v : Vec4) :
 
 
 lemma matrixPair4_diagDoubleNullMat4 (a f₁ f₂ : ℝ) (u v : Vec4) :
-    matrixPair4 (diagDoubleNullMat4 a f₁ f₂) u v =
+    matrixPair (diagDoubleNullMat4 a f₁ f₂) u v =
       -2 * a * (u 0 * v 1 + u 1 * v 0) + f₁ * (u 2 * v 2) + f₂ * (u 3 * v 3) := by
-  rw [show matrixPair4 (diagDoubleNullMat4 a f₁ f₂) u v = bilinForm4 (diagDoubleNullMat4 a f₁ f₂) u v from by
-    change (Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis (diagDoubleNullMat4 a f₁ f₂)) u v = _
-    rw [Matrix.toBilin_apply]; unfold bilinForm4
-    apply Finset.sum_congr rfl; intro i _
-    apply Finset.sum_congr rfl; intro j _
-    change u i * diagDoubleNullMat4 a f₁ f₂ i j * v j = diagDoubleNullMat4 a f₁ f₂ i j * u i * v j; ring,
+  rw [show matrixPair (diagDoubleNullMat4 a f₁ f₂) u v = bilinForm4 (diagDoubleNullMat4 a f₁ f₂) u v from
+    matrixPair_apply _ _ _,
     bilinForm4_diagDoubleNullMat4]
 
 
@@ -467,7 +449,7 @@ def timeOrient (D : DiagDoubleNullData4) : TimeOrientation4 D.metric where
   vec _ := mkVec4 1 1 0 0
   continuous_vec := open_continuous_const_vec4 futureHorizonDomain4 (mkVec4 1 1 0 0)
   timelike x := by
-    change matrixPair4 (D.field x) (mkVec4 1 1 0 0) (mkVec4 1 1 0 0) < 0
+    change matrixPair (D.field x) (mkVec4 1 1 0 0) (mkVec4 1 1 0 0) < 0
     unfold field diagDoubleNullField4
     rw [matrixPair4_diagDoubleNullMat4]
     have hA := D.hA_pos ((x : Vec4) 0) x.2.1 ((x : Vec4) 1) ⟨x.2.2.1, x.2.2.2⟩
@@ -672,54 +654,8 @@ structure IntrinsicDoubleNullTidalStructure4
 
 
 -- From UnpolarizedTidalPropagation
-section UnpolarizedTidalPart
-/-- Two-element screen frame selector `0 ↦ E₁`, `1 ↦ E₂`. -/
-def screenField4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
-    (E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) :
-    Fin 2 → PseudoRiemannianMetric.TangentField I₄ M
-  | 0 => E₁
-  | 1 => E₂
-
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-
-
-/-- Smoothness on `U ⊆ M` of a tangent vector field `X` on a 4-manifold `M`. -/
-abbrev SmoothTangentFieldOn4
-    (U : Set M) (X : PseudoRiemannianMetric.TangentField I₄ M) : Prop :=
-  ContMDiffOn (𝓘(ℝ, Vec4)) (𝓘(ℝ, Vec4)).tangent ∞
-    (fun q => TotalSpace.mk' Vec4 (E := TangentSpace (𝓘(ℝ, Vec4))) q (X q)) U
-
-
-/-- Screen spin connection coefficient `ω_spin(p) = g(∇_{e₄} E₁, E₂)(p)` along `e₄`. -/
-def omegaSpin4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (p : M) : ℝ :=
-  g.form p (along D e₄ E₁ p) (E₂ p)
-
-
-/-- Null tidal curvature matrix `α_{AB}(p) = g(R(e₄, E_A) e₄, E_B)(p)` built from the intrinsic
-fibrewise `curvatureTensor` in `TruthMines.Core.Geometry.Lorentzian.CurvatureTensor`. -/
-def alphaTidal4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
-    (ht : D.torsion = 0)
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (A B : Fin 2) (p : M) : ℝ :=
-  g.form p (curvatureTensor D hs ht p (e₄ p) (screenField4 E₁ E₂ A p) (e₄ p))
-    (screenField4 E₁ E₂ B p)
-
-
-/-- Complex trace-free tidal curvature scalar
-`Ψ_α^{tf}(p) = (1/2)(α₁₁ - α₂₂) + i · (1/2)(α₁₂ + α₂₁)`. In 4D Einstein vacuum (`Ric(e₄, e₄) = 0`),
-`α` is already symmetric and trace-free so `Ψ_α^{tf} = α₁₁ + i α₁₂`. -/
-def psiAlphaTf4 (g : LorentzianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
-    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
-    (ht : D.torsion = 0)
-    (e₄ E₁ E₂ : PseudoRiemannianMetric.TangentField I₄ M) (p : M) : ℂ :=
-  ⟨(1 / 2 : ℝ) * (alphaTidal4 g D hs ht e₄ E₁ E₂ 0 0 p - alphaTidal4 g D hs ht e₄ E₁ E₂ 1 1 p),
-   (1 / 2 : ℝ) * (alphaTidal4 g D hs ht e₄ E₁ E₂ 0 1 p + alphaTidal4 g D hs ht e₄ E₁ E₂ 1 0 p)⟩
-
-end UnpolarizedTidalPart
+-- Native screen components, shared with the black-hole Cauchy-horizon package.
+export TruthMines.Core.Geometry.Lorentzian.NullOptics (screenField4 SmoothTangentFieldOn4 omegaSpin4 alphaTidal4 psiAlphaTf4)
 
 -- From CauchyHorizonScreenCurrentBase
 /-- Coordinate `4 × 4` symmetric matrix of the standard unpolarized double-null metric

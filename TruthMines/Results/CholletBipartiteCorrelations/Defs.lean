@@ -96,7 +96,7 @@ theorem hadamard_star_eq_map_ofReal {ι : Type*} (A : Matrix ι ι ℂ) :
 theorem hadamard_star_permanent_eq_ofReal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℂ) :
     (A ⊙ A.map star).permanent = (((Matrix.of fun u v => ‖A u v‖ ^ 2).permanent : ℝ) : ℂ) := by
-  rw [hadamard_star_eq_map_ofReal, TruthMines.Core.permanent_map]
+  rw [hadamard_star_eq_map_ofReal, TruthMines.Core.LinearAlgebra.permanent_map]
   rfl
 
 theorem hadamard_star_permanent_re {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -113,7 +113,7 @@ theorem hadamard_star_permanent_re_nonneg {ι : Type*} [Fintype ι] [DecidableEq
     (A : Matrix ι ι ℂ) :
     0 ≤ (A ⊙ A.map star).permanent.re := by
   rw [hadamard_star_permanent_re]
-  exact TruthMines.Core.permanent_nonneg fun _ _ => sq_nonneg _
+  exact TruthMines.Core.LinearAlgebra.permanent_nonneg fun _ _ => sq_nonneg _
 
 theorem one_le_hadamard_star_permanent_re {ι : Type*} [Fintype ι] [DecidableEq ι]
     {C : Matrix ι ι ℂ} (hdiag : ∀ u, C u u = 1) :
@@ -122,7 +122,7 @@ theorem one_le_hadamard_star_permanent_re {ι : Type*} [Fintype ι] [DecidableEq
   have h1 : (1 : ℝ) = ∏ u : ι, (Matrix.of fun u v => ‖C u v‖ ^ 2) u u := by
     simp [hdiag]
   rw [h1]
-  exact TruthMines.Core.prod_diag_le_permanent fun _ _ => sq_nonneg _
+  exact TruthMines.Core.LinearAlgebra.prod_diag_le_permanent fun _ _ => sq_nonneg _
 
 theorem hadamard_star_submatrix {ι κ : Type*} (A : Matrix ι ι ℂ) (e : κ → ι) :
     A.submatrix e e ⊙ (A.submatrix e e).map star = (A ⊙ A.map star).submatrix e e := by
@@ -264,11 +264,11 @@ theorem row_eq_zero_of_diag_eq_zero {A : Matrix ι ι ℂ} (hA : A.PosSemidef) {
 
 theorem permanent_eq_zero_of_diag_eq_zero {A : Matrix ι ι ℂ} (hA : A.PosSemidef) {u : ι}
     (hu : A u u = 0) : A.permanent = 0 :=
-  TruthMines.Core.permanent_eq_zero_of_row_zero A u (row_eq_zero_of_diag_eq_zero hA hu)
+  TruthMines.Core.LinearAlgebra.permanent_eq_zero_of_row_zero A u (row_eq_zero_of_diag_eq_zero hA hu)
 
 theorem hadamard_star_permanent_eq_zero_of_diag_eq_zero {A : Matrix ι ι ℂ} (hA : A.PosSemidef)
     {u : ι} (hu : A u u = 0) : (A ⊙ A.map star).permanent = 0 := by
-  refine TruthMines.Core.permanent_eq_zero_of_row_zero _ u fun v => ?_
+  refine TruthMines.Core.LinearAlgebra.permanent_eq_zero_of_row_zero _ u fun v => ?_
   simp [Matrix.hadamard_apply, row_eq_zero_of_diag_eq_zero hA hu v]
 
 end PosSemidefBasics
@@ -341,7 +341,7 @@ theorem permanent_eq_prod_diag_mul_diagonalNormalization {A : Matrix ι ι ℂ} 
     (hpos : ∀ u, A u u ≠ 0) :
     A.permanent = (∏ u, A u u) * (diagonalNormalization A).permanent := by
   conv_lhs => rw [eq_diagonal_mul_diagonalNormalization_mul_diagonal hA hpos]
-  rw [TruthMines.Core.permanent_mul_diagonal, TruthMines.Core.permanent_diagonal_mul]
+  rw [TruthMines.Core.LinearAlgebra.permanent_mul_diagonal, TruthMines.Core.LinearAlgebra.permanent_diagonal_mul]
   have hprod : (∏ u : ι, (Real.sqrt (A u u).re : ℂ)) * (∏ u : ι, (Real.sqrt (A u u).re : ℂ)) =
       ∏ u : ι, A u u := by
     rw [← Finset.prod_mul_distrib]
@@ -379,7 +379,7 @@ theorem hadamard_star_permanent_eq_prod_diag_sq_mul_diagonalNormalization {A : M
     rw [hdu, hdv]
     simp only [Complex.ofReal_re]
     field_simp [hu', hv']
-  rw [hmat, TruthMines.Core.permanent_mul_diagonal, TruthMines.Core.permanent_diagonal_mul]
+  rw [hmat, TruthMines.Core.LinearAlgebra.permanent_mul_diagonal, TruthMines.Core.LinearAlgebra.permanent_diagonal_mul]
   ring
 
 end DiagonalNormalization
@@ -555,7 +555,7 @@ section UnitModulusBlocks
 
 theorem permanent_unitModulusBlock {ω : ℂ} (hω : ‖ω‖ = 1) :
     (unitModulusBlock ω).permanent = 2 := by
-  rw [TruthMines.Core.permanent_fin2]
+  rw [TruthMines.Core.LinearAlgebra.permanent_fin2]
   simp only [unitModulusBlock, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one]
   rw [mul_star_self_eq_ofReal_norm_sq, hω]
@@ -563,7 +563,7 @@ theorem permanent_unitModulusBlock {ω : ℂ} (hω : ‖ω‖ = 1) :
 
 theorem hadamard_star_permanent_unitModulusBlock {ω : ℂ} (hω : ‖ω‖ = 1) :
     (unitModulusBlock ω ⊙ (unitModulusBlock ω).map star).permanent = 2 := by
-  rw [TruthMines.Core.permanent_fin2]
+  rw [TruthMines.Core.LinearAlgebra.permanent_fin2]
   simp only [hadamard_star_apply, unitModulusBlock, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, norm_one, norm_star, hω]
   norm_num
@@ -573,15 +573,15 @@ theorem permanent_eq_hadamard_star_of_isDirectSum {ι : Type*} [Fintype ι] [Dec
     (C ⊙ C.map star).permanent = C.permanent := by
   obtain ⟨k, ℓ, ω, e, hω, heq⟩ := hC
   have hP : C.permanent = (2 : ℂ) ^ k := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e C, heq,
-      TruthMines.Core.permanent_fromBlocks_zero, TruthMines.Core.permanent_blockDiagonal,
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e C, heq,
+      TruthMines.Core.LinearAlgebra.permanent_fromBlocks_zero, TruthMines.Core.LinearAlgebra.permanent_blockDiagonal,
       Matrix.permanent_one, mul_one]
     have hprod : ∏ r : Fin k, (unitModulusBlock (ω r)).permanent = ∏ _r : Fin k, (2 : ℂ) :=
       Finset.prod_congr rfl fun r _ => permanent_unitModulusBlock (hω r)
     rw [hprod]
     simp
   have hQ : (C ⊙ C.map star).permanent = (2 : ℂ) ^ k := by
-    rw [← TruthMines.Core.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
+    rw [← TruthMines.Core.LinearAlgebra.permanent_submatrix_equiv e (C ⊙ C.map star), ← hadamard_star_submatrix,
       heq]
     have hblock :
         Matrix.fromBlocks (Matrix.blockDiagonal fun r => unitModulusBlock (ω r)) 0 0
@@ -601,7 +601,7 @@ theorem permanent_eq_hadamard_star_of_isDirectSum {ι : Type*} [Fintype ι] [Dec
       · by_cases hb : b = b'
         · subst hb; simp [Matrix.hadamard_apply]
         · simp [Matrix.hadamard_apply, hb]
-    rw [hblock, TruthMines.Core.permanent_fromBlocks_zero, TruthMines.Core.permanent_blockDiagonal,
+    rw [hblock, TruthMines.Core.LinearAlgebra.permanent_fromBlocks_zero, TruthMines.Core.LinearAlgebra.permanent_blockDiagonal,
       Matrix.permanent_one, mul_one]
     have hprod :
         ∏ r : Fin k, (unitModulusBlock (ω r) ⊙ (unitModulusBlock (ω r)).map star).permanent =

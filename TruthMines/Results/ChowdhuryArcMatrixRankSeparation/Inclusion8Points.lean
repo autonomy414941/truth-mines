@@ -16,7 +16,7 @@ Its integer right-inverse numerator has four coefficients and denominator 12.
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 open scoped BigOperators
 
 variable {F : Type*} [Field F]

@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Relative
 public import TruthMines.Results.SphericalSlicing.Reconstruction
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Controlling both reconstruction errors by spherical slices

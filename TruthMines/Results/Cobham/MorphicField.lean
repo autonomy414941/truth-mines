@@ -16,7 +16,10 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
-open IntermediateField MahlerPeriods Morphism
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
+open IntermediateField Morphism
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open Core.NumberTheory.Transcendence.CurvePeriods
 
 variable (K : IntermediateField ℚ ℂ)
@@ -34,7 +37,7 @@ variable (K) [NumberField K]
 theorem morphicField_le [Sampling] : morphicField K ≤ blockField K := by
   refine sup_le (base_le K) (adjoin_le_iff.mpr ?_)
   rintro _ ⟨A,B,hA,σ,a,code,d,r,t,he,hg,hn,hr,rfl⟩
-  exact (hg.approximable r t he hn hr).mem
+  exact approximable_mem_blockField (hg.approximable r t he hn hr)
 
 /-- Extending scalars from K to all curve periods creates no new
 linear relations in the joint field of morphic affine codings. -/

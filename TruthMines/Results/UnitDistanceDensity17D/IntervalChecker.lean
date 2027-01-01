@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity17D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-- Rational certificate weight denominator `10¹⁶`. -/
 def W_DEN : Nat := 10000000000000000

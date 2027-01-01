@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.AdderCorner.Statement
 import TruthMines.Results.AdderCorner.Projection
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Unbalanced uniquely decodable code pairs
@@ -21,13 +22,13 @@ open scoped Classical Topology
 private theorem fixed_cost :
     0.76134 + log (3/2) + 0.8 * log (2 + exp (-(16 * log 2))) ≤
       1.8 * 1.37965 * log 2 := by
-  have hh := Grid.log_upper (n := 3) (d := 2) (x := 405465200) (by decide +kernel)
-  have hc := Grid.log_upper (n := 131073) (d := 65536) (x := 693154900) (by decide +kernel)
+  have hh := TruthMines.Core.InformationTheory.Grid.log_upper (n := 3) (d := 2) (x := 405465200) (by decide +kernel)
+  have hc := TruthMines.Core.InformationTheory.Grid.log_upper (n := 131073) (d := 65536) (x := 693154900) (by decide +kernel)
   have he : exp (-(16 * log 2)) = (1:ℝ)/65536 := by
     rw [exp_neg,show (16:ℝ)=↑(16:ℕ) by norm_num,exp_nat_mul,exp_log (by norm_num : (0:ℝ)<2)]
     norm_num
   rw [he,show (2:ℝ)+1/65536 = 131073/65536 by norm_num]
-  norm_num [Grid.val,Grid.scale] at hh hc
+  norm_num [TruthMines.Core.InformationTheory.Grid.val,TruthMines.Core.InformationTheory.Grid.scale] at hh hc
   linarith only [hh,hc,log_two_gt_d9]
 
 private theorem error_cost (n : ℕ) {t : ℝ} (ht : 0 < t) :

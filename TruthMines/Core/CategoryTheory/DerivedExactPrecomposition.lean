@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedSupport
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.EtaleClosedSupport
 
 /-! An exact, injective-preserving precomposition commutes with
 ordinary right derived functors, by transporting actual injective
@@ -10,7 +10,7 @@ resolutions. -/
 @[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
-open TruthMines.Core.Geometry.EtaleMotives.EtaleClosedSupport
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.EtaleClosedSupport
 
 namespace TruthMines.Core.CategoryTheory.DerivedExactPrecomposition
 

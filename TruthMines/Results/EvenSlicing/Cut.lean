@@ -19,7 +19,7 @@ open TruthMines.Core.Analysis.SlicedTransport
 
 variable {d m : ℕ}
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 namespace Envelope
 

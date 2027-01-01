@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetsAndCalibration
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Shared subcollar geometry and torus rotation calculus
@@ -131,8 +132,8 @@ lemma lieDerivMetric5_stationaryGen5_split (Ω₁ Ω₂ : ℝ) (g : Sym2Field5) 
         fun z => torusLinGen5 Ω₁ Ω₂ z σ + basisVec5 0 σ := by
       ext z; simp [stationaryGen5, horizonNullGen5, torusLinGen5]; ring
     unfold pderiv5
-    rw [hfn, partialAlong_add basisVec5 (hdiff_tor σ) (differentiableAt_const (basisVec5 0 σ)) α,
-        partialAlong_const, add_zero]
+    rw [hfn, Coordinate.partialAlong_add basisVec5 (hdiff_tor σ) (differentiableAt_const (basisVec5 0 σ)) α,
+        Coordinate.partialAlong_const, add_zero]
   have hT_apply : ∀ σ : Fin 5,
       stationaryGen5 Ω₁ Ω₂ x σ = horizonNullGen5 x σ + torusLinGen5 Ω₁ Ω₂ x σ := by
     intro σ; simp [stationaryGen5, torusLinGen5, add_assoc]

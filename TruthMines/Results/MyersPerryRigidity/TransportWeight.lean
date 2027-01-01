@@ -6,6 +6,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Uniform transport potential for both weights. The singular side
 requires no bounds on derivatives of a reciprocal at the horizon. -/
@@ -55,7 +56,7 @@ private theorem quot (h : Patch m U) (hx : x ∈ U) (h₀ : s x ≠ 0)
         (hs.contDiffAt (h.ho.mem_nhds hx)) h₀
     exact hm.differentiableAt (by simp)
   have he : pderiv5 i (fun y => s y * f y) x = pderiv5 i (fun y => l*v y) x := by
-    apply partialAlong_congr_nhds
+    apply Coordinate.partialAlong_congr_nhds
     filter_upwards [hd.continuousAt.eventually_ne h₀] with y hy
     exact mul_div_cancel₀ _ hy
   rw [pd_prod hd hf, pd_scale h hx hv] at he

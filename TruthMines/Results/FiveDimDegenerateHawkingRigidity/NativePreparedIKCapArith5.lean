@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing IKFive TensorPull5
+open UnadaptedReslicing IKFive TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- Uniform genuine cap absorption along arbitrarily large frequencies
 for every irrational angular ratio. The mean coefficient is chosen

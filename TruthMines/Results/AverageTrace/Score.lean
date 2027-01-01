@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AverageTrace.Channel
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # One lattice step of binomial smoothing
@@ -12,7 +12,7 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 variable {n : ℕ} (p : Parameter)
 

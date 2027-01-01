@@ -31,7 +31,7 @@ set_option linter.unusedVariables false
 namespace TruthMines.Results.FullBasisFormulaDegree
 
 open MvPolynomial Finset Classical
-open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-! ### Real-exponent helper inequalities for `79/80`, `1/8`, and `99/100` -/
 

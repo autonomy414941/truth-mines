@@ -15,10 +15,10 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.RadialDecay
+open TruthMines.Core.Analysis.RadialDecay
 
 variable {d m : ℕ} [NeZero d] (V : Submodule ℝ (Space d)) {ε : ℝ}
 
@@ -58,7 +58,7 @@ private lemma angular_inner (m : ℕ) (he : 0 < ε) {x : Space d} (hx : ‖x‖ 
   rw [unit_orbit hf,spin f x,orbit,sqrt_sq (norm_nonneg x)]
   refine integral_mono (compact_int (hf.comp (by fun_prop)))
     (compact_int (hf.comp (by fun_prop))) fun g => ?_
-  dsimp only [f,TruthMines.Core.RadialDecay.cap]
+  dsimp only [f,TruthMines.Core.Analysis.RadialDecay.cap]
   rw [map_smul,norm_smul,norm_norm]
   exact inv_anti₀ (by positivity)
     (pow_le_pow_left₀ (by positivity) (add_le_add_right

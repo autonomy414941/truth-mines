@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Slopes
-public import TruthMines.Results.BetaExpansions.Prefixes
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Prefixes
 
 /-!
 # Simultaneously simple expansions give exceptional rational approximations
@@ -14,12 +14,15 @@ arbitrary size between consecutive good scales.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable {a b p B : ℕ} {x : ℝ}
 

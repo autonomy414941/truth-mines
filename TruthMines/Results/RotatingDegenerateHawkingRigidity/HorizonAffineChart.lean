@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.ODE.InvariantFlow
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonIntrinsicAxisymmetry
 
@@ -27,6 +28,8 @@ open scoped ContDiff Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+open TruthMines.Core.Analysis.ODE (exists_contDiffOn_ode_flow_on_compact)
 
 /-! ### Part 1: Pole-Free Transverse Null Section Field and Affine Null Geodesic Shooting -/
 

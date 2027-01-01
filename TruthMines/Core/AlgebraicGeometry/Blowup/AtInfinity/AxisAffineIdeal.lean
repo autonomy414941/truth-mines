@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AxisAffine
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.VectorZeroRegular
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.VectorZeroRegular
 
 /-! # Affine equations of the relative zero-time centre
 
@@ -11,7 +11,7 @@ This also applies on every affine open of an arbitrary base scheme. -/
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open ChowPush.ProjectiveLine NormalDeformation
 open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false

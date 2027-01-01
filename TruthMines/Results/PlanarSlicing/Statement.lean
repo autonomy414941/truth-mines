@@ -24,7 +24,7 @@ noncomputable section
 
 namespace TruthMines.Results.PlanarSlicing
 
-export TruthMines.Core.TransportDual (Charge quadratic Potentials payoff cost)
+export TruthMines.Core.Analysis.TransportDual (Charge quadratic Potentials payoff cost)
 
 /-- Push forward uniform angle in radians to the unit circle. -/
 def directions : Measure ℂ :=

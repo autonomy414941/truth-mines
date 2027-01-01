@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 open scoped BigOperators
 open MeasureTheory Filter Set Topology
 
-namespace TruthMines.Core.BetaIntegral
+namespace TruthMines.Core.Analysis.BetaIntegral
 
 /-- Fundamental theorem of calculus on a bounded open interval `(a, b)` for functions with
 one-sided limits at the endpoints and integrable derivative on `(a, b)`. -/
@@ -184,4 +184,4 @@ lemma real_betaIntegral_eq {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   rw [hLHS, hRHS] at hC
   exact Complex.ofReal_injective hC
 
-end TruthMines.Core.BetaIntegral
+end TruthMines.Core.Analysis.BetaIntegral

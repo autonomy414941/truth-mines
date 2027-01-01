@@ -74,7 +74,7 @@ def WilsonSmallFieldNormalForm [NeZero N] [∀ μ, NeZero (L μ)] (B : Link4D L 
       ‖W - t • plaquetteLinearCurvature B p - t ^ 2 • plaquetteBCHCorrection B p‖ ≤
         3 * (|t| * plaquetteExpBudget B p) ^ 3) ∧
   |wilsonAction β U - β * t ^ 2 / (2 * (N : ℝ)) *
-        ∑ p : Plaquette4D L, TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p)| ≤
+        ∑ p : Plaquette4D L, TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p)| ≤
     |β| * |t| ^ 3 * ∑ p : Plaquette4D L, (plaquetteExpBudget B p) ^ 3
 
 private noncomputable def linkSelfAdjoint
@@ -95,8 +95,8 @@ private theorem sunExp_neg_time (B : Matrix (Fin N) (Fin N) ℂ)
     sunExp B hB htr (-t) = (sunExp B hB htr t)⁻¹ := by
   apply eq_inv_of_mul_eq_one_left
   apply Subtype.ext
-  change TruthMines.Core.unitaryExp B (-t) * TruthMines.Core.unitaryExp B t = 1
-  rw [← TruthMines.Core.unitaryExp_add, neg_add_cancel, TruthMines.Core.unitaryExp_zero]
+  change TruthMines.Core.LinearAlgebra.unitaryExp B (-t) * TruthMines.Core.LinearAlgebra.unitaryExp B t = 1
+  rw [← TruthMines.Core.LinearAlgebra.unitaryExp_add, neg_add_cancel, TruthMines.Core.LinearAlgebra.unitaryExp_zero]
 
 private theorem plaquetteHolonomy_eq_four_exp
     (B : Link4D L → Matrix (Fin N) (Fin N) ℂ) (hB : ∀ e, (B e).IsHermitian)
@@ -108,7 +108,7 @@ private theorem plaquetteHolonomy_eq_four_exp
         unitary (Matrix (Fin N) (Fin N) ℂ)) : Matrix (Fin N) (Fin N) ℂ) := by
   unfold plaquetteHolonomy exponentialGaugeConfig
   rw [← sunExp_neg_time, ← sunExp_neg_time]
-  simp [plaquetteFactors, sunExp, linkSelfAdjoint, TruthMines.Core.unitaryExp,
+  simp [plaquetteFactors, sunExp, linkSelfAdjoint, TruthMines.Core.LinearAlgebra.unitaryExp,
     smul_comm Complex.I t, neg_smul]
 
 private theorem factor_skew_eq_smul
@@ -202,15 +202,15 @@ private theorem plaquette_log_trace (hN : 2 ≤ N)
   let V (r : ℝ) := plaquetteHolonomy (exponentialGaugeConfig B hB htr (r * t)) p
   have h0 : V 0 = 1 := by
     apply Subtype.ext
-    simp [V, plaquetteHolonomy, exponentialGaugeConfig, sunExp, TruthMines.Core.unitaryExp_zero]
+    simp [V, plaquetteHolonomy, exponentialGaugeConfig, sunExp, TruthMines.Core.LinearAlgebra.unitaryExp_zero]
   have hpath : Continuous V := by
     refine (continuous_plaquetteHolonomy p).comp (continuous_pi fun e => ?_)
     rw [Topology.IsInducing.subtypeVal.continuous_iff]
-    change Continuous (fun r : ℝ => TruthMines.Core.unitaryExp (B e) (r * t))
-    have he : Continuous (TruthMines.Core.unitaryExp (B e)) := by
-      have h := TruthMines.Core.continuous_unitaryExpCurve (1 : Matrix (Fin N) (Fin N) ℂ) (B e)
+    change Continuous (fun r : ℝ => TruthMines.Core.LinearAlgebra.unitaryExp (B e) (r * t))
+    have he : Continuous (TruthMines.Core.LinearAlgebra.unitaryExp (B e)) := by
+      have h := TruthMines.Core.LinearAlgebra.continuous_unitaryExpCurve (1 : Matrix (Fin N) (Fin N) ℂ) (B e)
       change Continuous (fun s : ℝ => (1 : Matrix (Fin N) (Fin N) ℂ) *
-        TruthMines.Core.unitaryExp (B e) s) at h
+        TruthMines.Core.LinearAlgebra.unitaryExp (B e) s) at h
       simpa only [one_mul] using h
     exact he.comp (continuous_id.mul continuous_const)
   have hball (r : ℝ) (hr : r ∈ Set.Icc (0 : ℝ) 1) : ‖(V r).1 - 1‖ < 2 := by
@@ -225,12 +225,12 @@ private theorem plaquette_log_trace (hN : 2 ≤ N)
   simpa [V] using h
 
 private theorem hsNormSq_real_smul {N : ℕ} (t : ℝ) (M : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (t • M) = t ^ 2 * TruthMines.Core.hsNormSq M := by
+    TruthMines.Core.LinearAlgebra.hsNormSq (t • M) = t ^ 2 * TruthMines.Core.LinearAlgebra.hsNormSq M := by
   have h : (t : ℂ) • M = t • M := by
     calc
       _ = (t • (1 : ℂ)) • M := by simp [Complex.real_smul]
       _ = _ := by rw [smul_assoc, one_smul]
-  rw [← h, TruthMines.Core.hsNormSq_smul, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  rw [← h, TruthMines.Core.LinearAlgebra.hsNormSq_smul, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
 /-- The one-plaquette weak-field action estimate, valid without a
 logarithm smallness cut. The explicit error is cubic in the local
@@ -240,7 +240,7 @@ theorem wilson_plaquette_quadratic_remainder (hN : 2 ≤ N)
     (hB : ∀ e, (B e).IsHermitian) (htr : ∀ e, (B e).trace = 0) (t : ℝ) (p : Plaquette4D L) :
     let u := (plaquetteHolonomy (exponentialGaugeConfig B hB htr t) p).1
     |1 - u.trace.re / (N : ℝ) -
-        t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p)| ≤
+        t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p)| ≤
       (|t| * plaquetteExpBudget B p) ^ 3 := by
   let _ : NeZero N := ⟨by omega⟩
   let M := Matrix (Fin N) (Fin N) ℂ
@@ -285,10 +285,10 @@ theorem wilson_plaquette_quadratic_remainder (hN : 2 ≤ N)
     change (q - (1 / 2 : ℝ) • ell ^ 2).trace = (commutatorQuadraticFour a b c d).trace at h
     rw [hC, Matrix.trace_sub, Matrix.trace_smul, sub_eq_zero] at h
     exact h
-  have htq_re : q.trace.re = -(1 / 2 : ℝ) * TruthMines.Core.hsNormSq ell := by
+  have htq_re : q.trace.re = -(1 / 2 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ell := by
     rw [htq]
     simp [Complex.real_smul, Complex.mul_re, re_trace_sq_eq_neg_hsNormSq_of_skew hell_skew]
-  have hR : R.trace.re = (U : M).trace.re - (N : ℝ) + (1 / 2 : ℝ) * TruthMines.Core.hsNormSq ell := by
+  have hR : R.trace.re = (U : M).trace.re - (N : ℝ) + (1 / 2 : ℝ) * TruthMines.Core.LinearAlgebra.hsNormSq ell := by
     change (((U : M) - 1 - ell - q).trace).re = _
     rw [Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_one]
     simp [hz, htq_re]
@@ -297,7 +297,7 @@ theorem wilson_plaquette_quadratic_remainder (hN : 2 ≤ N)
     (div_le_iff₀ hNp).2 (by simpa [mul_comm] using abs_re_trace_le_dim_mul_l2_opNorm R)
   have hh :
       1 - (U : M).trace.re / (N : ℝ) -
-        t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p) =
+        t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p) =
           -(R.trace.re / (N : ℝ)) := by
     rw [hR, hell, hsNormSq_real_smul]
     field_simp
@@ -314,14 +314,14 @@ theorem wilsonAction_quadratic_remainder (hN : 2 ≤ N) [∀ μ, NeZero (L μ)]
     (B : Link4D L → Matrix (Fin N) (Fin N) ℂ)
     (hB : ∀ e, (B e).IsHermitian) (htr : ∀ e, (B e).trace = 0) (t β : ℝ) :
     |wilsonAction β (exponentialGaugeConfig B hB htr t) - β * t ^ 2 / (2 * (N : ℝ)) *
-        ∑ p : Plaquette4D L, TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p)| ≤
+        ∑ p : Plaquette4D L, TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p)| ≤
       |β| * |t| ^ 3 * ∑ p : Plaquette4D L, (plaquetteExpBudget B p) ^ 3 := by
   let err (p : Plaquette4D L) :=
     1 - (plaquetteHolonomy (exponentialGaugeConfig B hB htr t) p).1.trace.re / (N : ℝ) -
-       t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p)
+       t ^ 2 / (2 * (N : ℝ)) * TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p)
   have he : wilsonAction β (exponentialGaugeConfig B hB htr t) -
       β * t ^ 2 / (2 * (N : ℝ)) *
-        ∑ p : Plaquette4D L, TruthMines.Core.hsNormSq (plaquetteLinearCurvature B p) =
+        ∑ p : Plaquette4D L, TruthMines.Core.LinearAlgebra.hsNormSq (plaquetteLinearCurvature B p) =
       β * ∑ p : Plaquette4D L, err p := by
     simp only [err, wilsonAction, Finset.sum_sub_distrib, ← Finset.mul_sum, mul_sub]
     ring

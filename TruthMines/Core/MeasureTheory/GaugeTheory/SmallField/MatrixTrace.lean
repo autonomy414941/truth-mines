@@ -60,9 +60,9 @@ theorem re_trace_eq_zero_of_skew {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
 /-- For a skew generator the real trace of its square is the negative
 squared Hilbert–Schmidt norm used by the existing Wilson assets. -/
 theorem re_trace_sq_eq_neg_hsNormSq_of_skew {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
-    (hA : Aᴴ = -A) : (A ^ 2).trace.re = -TruthMines.Core.hsNormSq A := by
-  have h := congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq A)
-  simp [TruthMines.Core.hsInner, hA, pow_two, Matrix.trace_neg] at h ⊢
+    (hA : Aᴴ = -A) : (A ^ 2).trace.re = -TruthMines.Core.LinearAlgebra.hsNormSq A := by
+  have h := congrArg Complex.re (TruthMines.Core.LinearAlgebra.hsInner_self_eq_hsNormSq A)
+  simp [TruthMines.Core.LinearAlgebra.hsInner, hA, pow_two, Matrix.trace_neg] at h ⊢
   linarith
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

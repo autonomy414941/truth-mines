@@ -18,7 +18,9 @@ noncomputable section
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Core.Combinatorics.Words IntermediateField
@@ -35,7 +37,7 @@ private theorem finite_independence {I : Type} [Fintype I] {a : I → ℕ} {x : 
       finite_independence (a := fun j : {j // j ≠ i} => a j.val)
         (fun j => ha j.val) (hi.comp_of_injective Subtype.val_injective)
         (fun j => hx j.val) (fun j => hw j.val)
-    obtain ⟨p,hp,hp'⟩ := Core.PolynomialCircuit.equation hn ht
+    obtain ⟨p,hp,hp'⟩ := Core.Algebra.PolynomialCircuit.equation hn ht
     obtain ⟨σ,_⟩ := sampling_of_frequently (p := fun _ => True)
       (Eventually.of_forall fun _ => trivial).frequently
     refine exclusion ha hi hx hw (fun i => ?_) hp hp'

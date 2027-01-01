@@ -14,7 +14,11 @@ precision by a polynomial in a single exponentially small parameter.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods.Gaps
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 open Core.NumberTheory.Transcendence Filter Finset
 

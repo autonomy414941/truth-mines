@@ -9,7 +9,7 @@ public import TruthMines.Results.ChowdhuryArcMatrixRankSeparation.OrbitChecks
 
 @[expose] public section
 
-open Matrix TruthMines.ArcMatrix
+open Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

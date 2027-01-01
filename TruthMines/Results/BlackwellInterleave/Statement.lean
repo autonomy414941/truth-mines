@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackwellConverse.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellInterleave
 
-open Filter Real TruthMines.BMC
+open Filter Real
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- Every sufficiently long block admits independent uniform

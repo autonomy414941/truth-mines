@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellSharp
 
-open Finset Filter Real TruthMines.BMC.Corner TruthMines.BMC.Corner.Sharp
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real TruthMines.BMC.Corner TruthMines.BMC.Corner.Sharp
 open scoped Classical Topology
 
 /-- The feedback gain over half the binary entropy has coefficient

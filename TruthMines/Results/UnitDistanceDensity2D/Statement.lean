@@ -21,37 +21,37 @@ set_option autoImplicit false
 namespace TruthMines.UnitDistanceDensity2D
 
 /-- Two-dimensional Euclidean space `ℝ²` equipped with the `L²` norm. -/
-abbrev Space2 : Type := TruthMines.Core.EuclideanPeriodization.Space 2
+abbrev Space2 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 2
 
 /-- The closed centered square `[-L / 2, L / 2]²` of side length `L` in `ℝ²`. -/
 abbrev centeredSquare (L : ℝ) : Set Space2 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 2 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 2 L
 
 /-- A subset `A ⊆ ℝ²` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space2) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized area fraction of `A` inside the centered square `[-L / 2, L / 2]²`. -/
 noncomputable abbrev squareDensityAt (A : Set Space2) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-square upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]²) / L²`. -/
 noncomputable abbrev upperSquareDensity (A : Set Space2) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-square upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ²`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 2
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 2
 
 /-- The supreme centered-square upper density `m₁(ℝ²)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ²`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 2
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 2
 
 /-- Integer-order Bessel function of the first kind `J_n(x)` defined by Bessel's integral. -/
 noncomputable abbrev besselJ (n : ℕ) (x : ℝ) : ℝ :=
-  TruthMines.Core.BesselKernels.besselJ n x
+  TruthMines.Core.Analysis.BesselKernels.besselJ n x
 
 /-- A congruence relation term `(I, J, weight)` on an `N`-point planar configuration. -/
 structure CongruenceTerm (N : ℕ) where

@@ -1,9 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
+
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -16,10 +20,6 @@ Public definitions and claim statements for `TruthMines.Results.LonelyRunnerSpec
 @[expose] public section
 
 namespace TruthMines.LonelyRunnerSpectralGap
-
-/-- Distance from a real number `x` to the nearest integer `ℤ`. -/
-noncomputable def distInt (x : ℝ) : ℝ :=
-  min (Int.fract x) (1 - Int.fract x)
 
 /-- Open good-times set on `[0, 1)`: times `t ∈ [0, 1)` where every runner `i` has torus distance
 strictly greater than `δ i`. -/

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.Arith.Prime.QuadraticSplitting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.QuadraticBaseChange.QuadraticFiniteFieldEuler
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
@@ -27,7 +28,7 @@ theorem goodFiniteFieldEuler_map_equiv
     goodFiniteFieldEuler (W.map e.toRingHom) = goodFiniteFieldEuler W := by
   unfold goodFiniteFieldEuler
   rw [Nat.card_congr e.symm.toEquiv,
-    Nat.card_congr (weierstrassPointEquivOfRingEquiv e W).symm]
+    Nat.card_congr (TruthMines.Core.NumberTheory.EllipticArithmetic.weierstrassPointEquivOfRingEquiv e W).symm]
 
 section NumberFieldPlace
 

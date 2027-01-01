@@ -13,6 +13,7 @@ An antipodal shattering bound counts all reorientations with a monochromatic cir
 namespace TruthMines.Results.TolerantRadon
 
 open Finset
+open TruthMines.Core.Combinatorics (binomialVolume card_antipodal_le exists_far_signs)
 open scoped symmDiff
 
 variable {n r : ℕ} {M : Matroid (Fin n)}

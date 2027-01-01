@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellCorner
 
-open Finset Filter Real TruthMines.BMC TruthMines.BMC.Corner TruthMines.BMC.Corner.Pairs
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real TruthMines.BMC TruthMines.BMC.Corner TruthMines.BMC.Corner.Pairs
 open scoped Classical
 
 private def coefficient (x : ℝ) :=

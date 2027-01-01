@@ -1,6 +1,9 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Projection
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
+import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Uniform accuracy of coefficient extraction
@@ -14,9 +17,16 @@ height constants.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open Core.LinearAlgebra.ThresholdBasis (rows row_selection)
+open Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Fintype A] [Sampling]
@@ -100,7 +110,7 @@ theorem FreeOn.accuracy (hx : FreeOn S x) (hS : S ≤ shifts K) (hm : ∀ a, Mod
     rw [mul_div_cancel₀ _ v.weight_pos.ne']
     exact (le_max_right ..).trans_lt (lt_add_one _)
   exact ⟨W, div_nonneg (by positivity) v.weight_pos.le,
-    fun _ => hx.accuracy_bound hS hm hx' v hH.le hh hW⟩
+    fun _ => FreeOn.accuracy_bound hx hS hm hx' v hH.le hh hW⟩
 
 /-- Extract any coefficient with a prescribed exponential accuracy. -/
 theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))

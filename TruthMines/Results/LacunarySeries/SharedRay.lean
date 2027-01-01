@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Directions
 public import TruthMines.Results.LacunarySeries.Magnitude
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Expansions at a shared point
@@ -15,6 +16,8 @@ series even at the same label, because actual exponents can differ.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

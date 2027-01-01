@@ -15,10 +15,10 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d : ℕ} [NeZero d] {R h : ℝ}
 
@@ -54,10 +54,10 @@ lemma band_inside (d : ℕ) [NeZero d] (R h : ℝ) (k : ℕ) (b : Bool) :
   | succ k ih =>
     rw [band]
     apply ae_half
-    · filter_upwards [(ih b).cloud R 0] with x hx
+    · filter_upwards [inside_cloud (ih b) R 0] with x hx
       simp only [extent,Nat.cast_succ,abs_zero] at hx ⊢
       linarith [abs_nonneg h]
-    filter_upwards [(ih (!b)).cloud R h] with x hx
+    filter_upwards [inside_cloud (ih (!b)) R h] with x hx
     simp only [extent,Nat.cast_succ] at hx ⊢
     linarith
 
@@ -94,8 +94,8 @@ lemma band_atom (d : ℕ) [NeZero d] (R h : ℝ) (k : ℕ) {f : ℝ → ℝ} (hf
     have h₁ := band_inside d R h k true
     have h₂ := band_inside d R h k false
     have hc : Continuous (fun x : Space d => f (coord x)) := by fun_prop
-    rw [band,Bool.not_true,half_integral_of_integrable ((h₁.cloud R 0).int hc)
-      ((h₂.cloud R h).int hc),cloud_integral h₁ R 0 hc,pow_succ,← div_div]
+    rw [band,Bool.not_true,half_integral_of_integrable ((inside_cloud h₁ R 0).int hc)
+      ((inside_cloud h₂ R h).int hc),cloud_integral h₁ R 0 hc,pow_succ,← div_div]
     simp only [coord_add,coord_axis,coord_lateral,add_zero,integral_const,
       probReal_univ,one_smul]
     exact div_le_div_of_nonneg_right (ih.trans (le_add_of_nonneg_right

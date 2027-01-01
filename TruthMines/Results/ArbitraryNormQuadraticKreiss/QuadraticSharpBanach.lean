@@ -2597,7 +2597,7 @@ theorem norm_pow_le_four_mul_banach_quadratic
       · obtain ⟨v, hv⟩ := exists_ne (0 : E)
         have heig : A v = r • v := by rw [hAr]; simp
         have hr_le : ‖r‖ ≤ 1 := norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-          (TruthMines.Core.mem_spectrum_of_eigenvector A hv heig)
+          (TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector A hv heig)
         rw [hAr, smul_pow, one_pow, norm_smul, norm_pow]
         have h1 : ‖(1 : E →L[ℂ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
         have hpow : ‖r‖ ^ (m + 2) ≤ 1 := pow_le_one₀ (norm_nonneg r) hr_le

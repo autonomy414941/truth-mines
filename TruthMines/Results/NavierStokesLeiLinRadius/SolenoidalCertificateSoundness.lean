@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.NavierStokesLeiLinRadius
 
-open TruthMines.PureKernelStream
+open TruthMines.Core.Verification.PureKernelStream
 open TruthMines.Results.NavierStokesLeiLinRadius.CertEngine
 
 /-! ## Reduced 5D/6D Solenoidal Kernel Definitions -/

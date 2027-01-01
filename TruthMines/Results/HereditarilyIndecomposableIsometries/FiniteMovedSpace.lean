@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpaceDimension
+public import TruthMines.Results.HereditarilyIndecomposableIsometries.RankBound
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 
 /-!
 # The moved space is finite-dimensional
@@ -18,6 +19,8 @@ space larger than `V`.
 -/
 
 @[expose] public section
+
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 open Module Set
 
@@ -69,7 +72,7 @@ theorem exists_common_subspace {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} {n : ℕ} 
 subspace. -/
 theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [CompleteSpace X]
     (hX : IsHereditarilyIndecomposable X) (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X))
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) : FiniteDimensional ℂ (finiteMovedSpace 𝒢) := by
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) : FiniteDimensional ℂ (finiteMovedSpace 𝒢) := by
   by_contra hV
   let V := finiteMovedSpace 𝒢
   let Y : Submodule ℂ X := V.topologicalClosure
@@ -83,7 +86,10 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
   have hD : Dense {y : Y | HasFiniteOrbit (restrictGroup 𝒢 Y) y} := by
     have h1 : ∀ y : Y, (y : X) ∈ V → HasFiniteOrbit (restrictGroup 𝒢 Y) y := by
       rintro y ⟨U, hUfin, hU, -, hyU⟩
-      refine ⟨U.comap Y.subtype, finiteDimensional_comap_subtype Y U, ?_, hyU⟩
+      have : FiniteDimensional ℂ Y.subtype.ker := by
+        rw [Submodule.ker_subtype]
+        infer_instance
+      refine ⟨U.comap Y.subtype, inferInstance, ?_, hyU⟩
       rintro h ⟨g, hg, hh⟩ u hu
       change (h u : X) ∈ U
       rw [hh]
@@ -99,7 +105,7 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
       exact y.2
     exact h3.mono h1
   obtain ⟨R, hR⟩ := hYHI.exists_finrank_range_le (restrictGroup 𝒢 Y)
-    (isFinitary_of_mem_restrictGroup hfin) hD
+    (isFiniteRankIsometry_of_mem_restrictGroup hfin) hD
   have h1 : ((2 * R + 1 : ℕ) : Cardinal) ≤ Module.rank ℂ V := by
     by_contra h
     exact hV (Module.rank_lt_aleph0_iff.mp ((not_le.mp h).trans Cardinal.natCast_lt_aleph0))
@@ -115,7 +121,8 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
   have hUV : U ≤ V := fun u hu => ⟨U, hUfin, hU, hUm, hu⟩
   obtain ⟨h, hh, hhg⟩ := exists_mem_restrictGroup hYinv hg
   have h5 := hR h hh
-  have h6 := (isFinitary_of_mem_restrictGroup hfin h hh).finiteDimensional_range
+  have h6 : FiniteDimensional ℂ (subOne h : Y →ₗ[ℂ] Y).range :=
+    (isFiniteRankIsometry_of_mem_restrictGroup hfin h hh).finiteDimensional_range
   have h7 : U.map ((g.toLinearEquiv : X →ₗ[ℂ] X) - LinearMap.id) ≤
       ((subOne h : Y →L[ℂ] Y) : Y →ₗ[ℂ] Y).range.map Y.subtype := by
     rintro _ ⟨u, hu, rfl⟩
@@ -131,12 +138,13 @@ hereditarily indecomposable complex Banach space, the vectors `g y - y` with `g 
 finite-dimensional subspace. -/
 theorem IsHereditarilyIndecomposable.finiteDimensional_movedSpace [CompleteSpace X]
     (hX : IsHereditarilyIndecomposable X) (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X))
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) : FiniteDimensional ℂ (movedSpace 𝒢) := by
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) : FiniteDimensional ℂ (movedSpace 𝒢) := by
   let V := finiteMovedSpace 𝒢
   have hVfin : FiniteDimensional ℂ V := hX.finiteDimensional_finiteMovedSpace 𝒢 hfin
   have hVcl : IsClosed (V : Set X) := V.closed_of_finiteDimensional
   have hVinv : ∀ g ∈ 𝒢, ∀ v ∈ V, g v ∈ V := fun g hg v hv => apply_mem_finiteMovedSpace hg hv
   suffices h : movedSpace 𝒢 ≤ V from Submodule.finiteDimensional_of_le h
+  rw [movedSpace_eq_span]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨g, hg, y, rfl⟩
   by_contra hgy
@@ -150,7 +158,7 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_movedSpace [CompleteSpace
     rw [map_sub, ← hTg, h, sub_eq_zero]
     rfl
   obtain ⟨q, hq, hqfin⟩ := (hX.quotient V).exists_finiteDimensional_orbit (quotientGroup V 𝒢)
-    (isFinitary_of_mem_quotientGroup hfin) hT hT1
+    (isFiniteRankIsometry_of_mem_quotientGroup hfin) hT hT1
   obtain ⟨z, rfl⟩ := V.mkQ_surjective q
   let x : X := g z - z
   have hx : T (V.mkQ z) - V.mkQ z = V.mkQ x := by rw [hTg, ← map_sub]

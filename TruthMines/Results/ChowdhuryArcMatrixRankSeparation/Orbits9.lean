@@ -7,7 +7,7 @@ import Mathlib.Data.Nat.Bitwise
 
 @[expose] public section
 
-open Matrix TruthMines.ArcMatrix
+open Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

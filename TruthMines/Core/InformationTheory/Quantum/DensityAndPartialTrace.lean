@@ -34,6 +34,8 @@ open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+open TruthMines.Core.LinearAlgebra
+
 /-- The `(a₁, a₂)`-block of a bipartite matrix `M : Matrix (α × ι) (α × ι) ℂ`. -/
 def blockSlice {ι : Type*} {α : Type*} (M : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) : Matrix ι ι ℂ :=
   Matrix.of fun i₁ i₂ => M (a₁, i₁) (a₂, i₂)

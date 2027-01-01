@@ -2,8 +2,9 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Compression
-public import TruthMines.Results.ReciprocalIsotropy.Gaussian
+import TruthMines.Core.Probability.GaussianProjection
 public import Mathlib.Basic.Real.Sign
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Hemisphere tests and the Gaussian first absolute moment
@@ -45,7 +46,7 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 local notation "γ" => stdGaussian E
 local notation "N" => gaussianReal 0 1
 
-open ReciprocalIsotropy
+open TruthMines.Core.Probability.GaussianProjection
 
 lemma gauss_pos {f : ℝ → ℝ} (hi : Integrable f N) (hp : ∀ t, t ≠ 0 → 0 < f t) :
     0 < ∫ t, f t ∂N := by
@@ -59,15 +60,12 @@ lemma gauss_pos {f : ℝ → ℝ} (hi : Integrable f N) (hp : ∀ t, t ≠ 0 →
 lemma moment_pos : 0 < moment :=
   gauss_pos IsGaussian.integrable_id.abs fun _ ht => abs_pos.mpr ht
 
-lemma inner_unit {x : E} (hx : ‖x‖ = 1) : (γ).map (fun h => ⟪x,h⟫) = N := by
-  simp [map_inner, hx]
-
 lemma abs_inner (x : E) : (∫ h, |⟪x,h⟫| ∂γ) = ‖x‖ * moment := by
   by_cases hx : x = 0
   · simp [hx]
   have H := integral_map (μ := γ) (φ := fun h => ⟪NormedSpace.normalize x,h⟫)
     (f := fun t : ℝ => |t|) (by fun_prop) (by fun_prop)
-  rw [inner_unit (NormedSpace.norm_normalize hx)] at H
+  rw [map_inner_unit (NormedSpace.norm_normalize hx)] at H
   rw [moment, H, ← integral_const_mul]
   refine integral_congr_ae (ae_of_all _ fun h => ?_)
   dsimp only

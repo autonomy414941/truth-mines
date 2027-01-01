@@ -14,7 +14,7 @@ digits of the upper rows. A sparse dot product checks their product.
 
 @[expose] public section
 
-open Matrix Finset TruthMines.ArcMatrix
+open Matrix Finset TruthMines.Core.LinearAlgebra.ArcMatrix
 
 namespace TruthMines.Results.ChowdhuryArcMatrixRankSeparation
 

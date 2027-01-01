@@ -4,7 +4,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.Definitions
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.PointModelChange
 public import TruthMines.Core.NumberTheory.Arith.Relative
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.ModelChange
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.Transport
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.VariableChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
 
 /-!

@@ -77,10 +77,10 @@ theorem CompletelyPositive.gram (hb : CompletelyPositive B) {K : ℝ} (hk : 0 �
 
 theorem CompletelyPositive.averaged {T : I → I → Op (S × J)}
     (hb : CompletelyPositive T) (hp : Private T c) (hc : 0 ≤ c) (x : Vec (S × J)) :
-    avg (fun j => ∑ i, ‖T i j x‖^2) ≤
+    Finset.expect Finset.univ (fun j => ∑ i, ‖T i j x‖^2) ≤
       (Fintype.card J * c) * RCLike.re ⟪x, diagonal T x⟫_ℂ := by
-  rw [diagonal, meanOp_re, ← avg_mul]
-  exact avg_mono fun j =>
+  rw [diagonal, meanOp_re, Finset.mul_expect]
+  exact Finset.expect_le_expect fun j _ =>
     hb.gram (mul_nonneg (Nat.cast_nonneg _) hc) (hb.private_bound hp) j x
 
 

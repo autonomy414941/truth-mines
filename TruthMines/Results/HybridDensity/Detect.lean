@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Approximation
 public import TruthMines.Results.HybridDensity.Aggregate
 import TruthMines.Results.HybridDensity.Detector
@@ -9,6 +10,8 @@ import TruthMines.Results.HybridDensity.Detector
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_le_one cutoff_vanish poly)
 
 open HybridDensity Complex Finset MeasureTheory
 

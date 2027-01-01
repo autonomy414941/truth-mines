@@ -19,8 +19,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {ι : Type} [Fintype ι]
 
 def grade (w t : ι → ℕ) := ∑ i, w i * t i

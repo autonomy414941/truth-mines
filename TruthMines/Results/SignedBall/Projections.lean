@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.AmpleObstruction.Faces
 public import TruthMines.Results.AmpleObstruction.Supports
-public import TruthMines.Results.NonpartitionableBall.Construction
+public import Mathlib.Combinatorics.SetFamily.Shatter
+import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # Counting traces on a face of the cube
@@ -16,7 +17,7 @@ fixing a collection of labels.
 
 namespace TruthMines.Results.SignedBall
 
-open Finset AmpleObstruction IntersectionEmbedding
+open Finset AmpleObstruction Core.Combinatorics.ExtremalSetFamily
 open scoped FinsetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)}
@@ -28,10 +29,7 @@ theorem traces_mono {D : Finset (Finset X)} (h : D ⊆ C) (s : Finset X) :
 
 private theorem drop_one (hc : C.card = C.shatterer.card) (i : X) :
     (C.image (·.erase i)).card = (C.image (·.erase i)).shatterer.card := by
-  have hd : (𝓓 i C).card = (𝓓 i C).shatterer.card := by
-    refine le_antisymm (card_le_card_shatterer _) ?_
-    rw [Down.card_compression, hc]
-    exact card_le_card (shatterer_compress_subset_shatterer i C)
+  have hd := extremal_down_compression hc i
   have he : C.image (·.erase i) = (𝓓 i C).filter (fun x => i ∉ x) := by
     ext x
     rw [mem_image, mem_filter, Down.mem_compression]

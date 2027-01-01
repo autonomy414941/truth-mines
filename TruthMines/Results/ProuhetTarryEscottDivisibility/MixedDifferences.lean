@@ -20,7 +20,7 @@ namespace TruthMines.Results.ProuhetTarryEscottDivisibility
 
 open Finset Function
 
-export TruthMines.Core.MixedDifferences (mixed mixed_eq mixed_monomial)
+export TruthMines.Core.Algebra.MixedDifferences (mixed mixed_eq mixed_monomial)
 
 variable {n q k : ℕ} {a b : Fin n → ℤ}
 
@@ -46,7 +46,7 @@ def gapLinear (a b : Fin n → ℤ) : (ℤ → ℤ) →ₗ[ℤ] ℤ where
 theorem Moments.dvd_gap (hm : Moments a b) (hb : Balanced a b q)
     (hq : 0 < q) (hk : k < n) (f : ℤ → ℤ) (m : ℤ)
     (hf : ∀ x, m ∣ mixed q k f x) : m ∣ gap a b f := by
-  exact Core.MixedDifferences.dvd_of_mixed (gapLinear a b) hb
+  exact Core.Algebra.MixedDifferences.dvd_of_mixed (gapLinear a b) hb
     (fun j _ hj => hm.vanish (hj.trans_lt hk)) hq f m hf
 
 /-- A full period of matched residue counts contributes a factor q in addition

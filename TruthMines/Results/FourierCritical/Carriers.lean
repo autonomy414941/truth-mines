@@ -9,21 +9,21 @@ public import TruthMines.Results.FourierCritical.Choice
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.FourierCritical
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
-open TruthMines.SlicingSharpness
-open TruthMines.FourierTransport
+open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples
 
-open Sharp
+open TruthMines.Core.Analysis.FourierTransport.Sharp
 
 variable {d N : ℕ} [NeZero d] {p q E t : ℝ} {U : ℕ → Pair d}
 
@@ -34,7 +34,7 @@ lemma zero_target (U : ℕ → Pair d) (N : ℕ) : (0:Space d) ∈ targetSet U N
 
 lemma target_full (U : ℕ → Pair d) (N : ℕ) :
     ∀ᵐ y ∂blend (fun i => (U i).r) q t N, y ∈ targetSet U N := by
-  refine adjust_ae (ae_layers _ (zero_target U N) ?_) (zero_target U N)
+  refine diracMixture_ae (ae_layers _ (zero_target U N) ?_) (zero_target U N)
   intro j hj
   filter_upwards [(move j (U j).r).full] with y hy using Or.inr ⟨j,hj,hy⟩
 

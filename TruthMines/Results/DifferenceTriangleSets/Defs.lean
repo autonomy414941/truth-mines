@@ -17,7 +17,7 @@ Helper lemmas for `dtsMaxScope` and `IsOptimalScopeDTS` together with layer-sum 
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.FullBasisFormulaDegree
 
 open MvPolynomial Finset Classical
-open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-- A Boolean formula on `n` variables over the full binary basis `B₂` of all `16` binary
 operations `Bool → Bool → Bool`. -/

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.MixedHodgeRiemann
+public import TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality.MixedHodgeRiemann
 
 /-!
 # Non-vacuity witness for convex mixed Hodge–Riemann
@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ConvexMixedHodgeRiemann
 
-open TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
+open TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality
 open DirectSum
 open scoped BigOperators
 

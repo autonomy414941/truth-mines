@@ -7,6 +7,10 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Height & Siegel-Conductor Base Change, Multipunctured `ℙ¹`, Thue–Mahler Equations, and Monic Polynomial Discriminants
@@ -53,6 +57,12 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi subexpPsi_ge_2 subexpPsi_mono subexpPsi_affine_le)
+
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
@@ -61,7 +71,7 @@ open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Section 1: `S`-Integrality, `S`-Units, Siegel Conductor & Base Change (`K ⊆ L`) -/
 
-export TruthMines.Core (IsSIntegral IsSUnit siegelLogConductor
+export TruthMines.Core.NumberTheory (IsSIntegral IsSUnit siegelLogConductor
   siegelLogConductor_nonneg siegelLogConductor_union_le
   sUnitSupport mem_sUnitSupport_iff isSUnit_sUnitSupport siegelLogConductor_sUnitSupport_le
   absoluteLogHeight_zero absoluteLogHeight_one absoluteLogHeight_neg absoluteLogHeight_inv
@@ -74,12 +84,12 @@ export TruthMines.Core (IsSIntegral IsSUnit siegelLogConductor
   siegelLogConductor_liftFinitePlaceSet_le)
 
 namespace IsSIntegral
-export TruthMines.Core.IsSIntegral (mono zero one neg add sub mul pow ringOfIntegers_coe
+export TruthMines.Core.NumberTheory.IsSIntegral (mono zero one neg add sub mul pow ringOfIntegers_coe
   natCast intCast finset_sum finset_prod baseChange)
 end IsSIntegral
 
 namespace IsSUnit
-export TruthMines.Core.IsSUnit (mono isSIntegral one neg mul inv div pow
+export TruthMines.Core.NumberTheory.IsSUnit (mono isSIntegral one neg mul inv div pow
   of_mul_isSUnit of_finset_prod_isSUnit baseChange)
 end IsSUnit
 
@@ -94,151 +104,6 @@ lemma IsSUnit.zpow {K : Type*} [Field K] [NumberField K]
     {S : Finset (FinitePlace K)} {x : K} (hx : IsSUnit S x) (n : ℤ) :
     IsSUnit S (x ^ n) :=
   ⟨zpow_ne_zero n hx.1, fun v hv => by rw [map_zpow₀, hx.2 v hv, one_zpow]⟩
-
-/-- If `x ∈ K \ {0, 1}` satisfies `IsSUnit S x` and `IsSUnit S (1 - x)`, then
-`logarithmicRadical x ≤ siegelLogConductor S`. -/
-lemma logarithmicRadical_le_siegelLogConductor {K : Type*} [Field K] [NumberField K]
-    {S : Finset (FinitePlace K)} {x : K} (hx0 : x ≠ 0) (hx1 : x ≠ 1)
-    (hux : IsSUnit S x) (hu1x : IsSUnit S (1 - x)) :
-    logarithmicRadical x ≤ siegelLogConductor S := by
-  have hsub : abcFinSupport x hx0 hx1 ⊆ S := by
-    intro v hv
-    by_contra hnot
-    rcases (mem_abcFinSupport_iff hx0 hx1 v).mp hv with h1 | h2
-    · exact h1 (hux.2 v hnot)
-    · exact h2 (hu1x.2 v hnot)
-  have hn_pos := finrank_rat_cast_pos K
-  have hsum_le :
-      (∑ v ∈ abcFinSupport x hx0 hx1,
-          Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ≤
-        ∑ v ∈ S, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-    refine Finset.sum_le_sum_of_subset_of_nonneg hsub fun v _ _ => Real.log_nonneg ?_
-    exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
-  have hrad_eq := finrank_mul_logarithmicRadical_eq hx0 hx1
-  unfold siegelLogConductor
-  rw [le_div_iff₀ hn_pos, mul_comm]
-  linarith
-
-
-/-! ### Sub-Exponential Growth Function `subexpPsi W = W * log (log W) / log W` & Affine Shift -/
-
-lemma log_16_ge_2 : (2 : ℝ) ≤ Real.log 16 := by
-  rw [Real.le_log_iff_exp_le (by norm_num)]
-  have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
-    rw [← Real.exp_nat_mul]; norm_num
-  rw [h4]
-  exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4).trans (by norm_num)
-
-lemma half_le_log_log_of_16_le {W : ℝ} (hW : 16 ≤ W) :
-    (1 / 2 : ℝ) ≤ Real.log (Real.log W) := by
-  have hlog2 : (2 : ℝ) ≤ Real.log W :=
-    log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
-  rw [Real.le_log_iff_exp_le (by linarith)]
-  exact exp_half_le_two.trans hlog2
-
-lemma subexpPsi_ge_2 {W : ℝ} (hW : 16 ≤ W) : 2 ≤ subexpPsi W :=
-  two_le_W_mul_log_log_div_log hW
-
-lemma subexpPsi_mono {R W : ℝ} (hR : 16 ≤ R) (hRW : R ≤ W) :
-    subexpPsi R ≤ subexpPsi W := by
-  have hR_pos : 0 < R := by linarith
-  have hW_pos : 0 < W := by linarith
-  set t₁ : ℝ := Real.log R
-  set t₂ : ℝ := Real.log W
-  have ht₁_ge2 : 2 ≤ t₁ := log_16_ge_2.trans (Real.log_le_log (by norm_num) hR)
-  have ht₁_le_t₂ : t₁ ≤ t₂ := Real.log_le_log hR_pos hRW
-  have ht₁_pos : 0 < t₁ := by linarith
-  have ht₂_pos : 0 < t₂ := by linarith
-  set u : ℝ := t₂ - t₁
-  have hu_nn : 0 ≤ u := sub_nonneg.mpr ht₁_le_t₂
-  have hW_eq : W = R * Real.exp u := by
-    have h1 : Real.exp t₂ = Real.exp (t₁ + u) := by congr 1; dsimp only [u]; ring
-    rw [Real.exp_add, Real.exp_log hR_pos, Real.exp_log hW_pos] at h1
-    exact h1
-  have ht₂_le : t₂ ≤ t₁ * Real.exp u := by
-    calc
-      t₂ = t₁ + u := by dsimp only [u]; ring
-      _ ≤ t₁ + t₁ * u := by nlinarith only [ht₁_ge2, hu_nn]
-      _ = t₁ * (1 + u) := by ring
-      _ ≤ t₁ * Real.exp u :=
-          mul_le_mul_of_nonneg_left (by linarith [Real.add_one_le_exp u]) ht₁_pos.le
-  have hdiv_le : R / t₁ ≤ W / t₂ := by
-    rw [div_le_div_iff₀ ht₁_pos ht₂_pos, hW_eq]
-    have hm := mul_le_mul_of_nonneg_left ht₂_le hR_pos.le
-    linarith
-  have hlog_le : Real.log t₁ ≤ Real.log t₂ := Real.log_le_log ht₁_pos ht₁_le_t₂
-  have hlog_nn : 0 ≤ Real.log t₁ := Real.log_nonneg (by linarith)
-  unfold subexpPsi
-  have hrw1 : R * Real.log t₁ / t₁ = (R / t₁) * Real.log t₁ := by ring
-  have hrw2 : W * Real.log t₂ / t₂ = (W / t₂) * Real.log t₂ := by ring
-  change R * Real.log t₁ / t₁ ≤ W * Real.log t₂ / t₂
-  rw [hrw1, hrw2]
-  exact mul_le_mul hdiv_le hlog_le hlog_nn (div_nonneg hW_pos.le ht₂_pos.le)
-
-lemma subexpPsi_mul_le {W M : ℝ} (hW : 16 ≤ W) (hM : 1 ≤ M) :
-    subexpPsi (M * W) ≤ (M * (2 * M + 1)) * subexpPsi W := by
-  have hW_pos : 0 < W := by linarith
-  have hM_pos : 0 < M := by linarith
-  have hMW_pos : 0 < M * W := mul_pos hM_pos hW_pos
-  have hlogW_ge2 : 2 ≤ Real.log W := log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
-  have hlogW_pos : 0 < Real.log W := by linarith
-  have hW_le_MW : W ≤ M * W := le_mul_of_one_le_left hW_pos.le hM
-  have hlogW_le_MW : Real.log W ≤ Real.log (M * W) := Real.log_le_log hW_pos hW_le_MW
-  have hlogMW_pos : 0 < Real.log (M * W) := hlogW_pos.trans_le hlogW_le_MW
-  have hlogMW_le : Real.log (M * W) ≤ (M + 1) * Real.log W := by
-    rw [Real.log_mul hM_pos.ne' hW_pos.ne']
-    have hlogM_le : Real.log M ≤ M := by
-      rw [Real.log_le_iff_le_exp hM_pos]
-      exact self_le_exp M
-    nlinarith only [hlogM_le, hlogW_ge2, hM]
-  have hloglogMW_le :
-      Real.log (Real.log (M * W)) ≤ (2 * M + 1) * Real.log (Real.log W) := by
-    have h1 := Real.log_le_log hlogMW_pos hlogMW_le
-    rw [Real.log_mul (by linarith) hlogW_pos.ne'] at h1
-    have hlogM1 : Real.log (M + 1) ≤ M := by
-      rw [Real.log_le_iff_le_exp (by linarith)]
-      linarith [Real.add_one_le_exp M]
-    have hhalf := half_le_log_log_of_16_le hW
-    nlinarith only [h1, hlogM1, hhalf, hM]
-  have hdiv_le : (M * W) / Real.log (M * W) ≤ M * (W / Real.log W) := by
-    calc
-      (M * W) / Real.log (M * W)
-        ≤ (M * W) / Real.log W :=
-          div_le_div_of_nonneg_left hMW_pos.le hlogW_pos hlogW_le_MW
-      _ = M * (W / Real.log W) := mul_div_assoc M W _
-  have hloglogMW_nn : 0 ≤ Real.log (Real.log (M * W)) :=
-    Real.log_nonneg (by linarith)
-  unfold subexpPsi
-  calc
-    (M * W) * Real.log (Real.log (M * W)) / Real.log (M * W)
-      = ((M * W) / Real.log (M * W)) * Real.log (Real.log (M * W)) := by ring
-    _ ≤ (M * (W / Real.log W)) * ((2 * M + 1) * Real.log (Real.log W)) :=
-        mul_le_mul hdiv_le hloglogMW_le hloglogMW_nn (by positivity)
-    _ = (M * (2 * M + 1)) * (W * Real.log (Real.log W) / Real.log W) := by ring
-
-/-- **Affine Shift Bound for `subexpPsi`**:
-Whenever `R ≤ A * W + B` with `0 ≤ A` and `0 ≤ B`, setting `R₀ = max R 16` and `W₀ = max W 16`,
-`subexpPsi R₀ ≤ ((A + B + 1) * (2 * (A + B + 1) + 1)) * subexpPsi W₀`. -/
-lemma subexpPsi_affine_le {R W A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hR : R ≤ A * W + B) :
-    subexpPsi (max R 16) ≤
-      ((A + B + 1) * (2 * (A + B + 1) + 1)) * subexpPsi (max W 16) := by
-  set R₀ : ℝ := max R 16
-  set W₀ : ℝ := max W 16
-  set M : ℝ := A + B + 1
-  have hR₀_ge16 : 16 ≤ R₀ := le_max_right _ _
-  have hW₀_ge16 : 16 ≤ W₀ := le_max_right _ _
-  have hM_ge1 : 1 ≤ M := by dsimp only [M]; linarith
-  have hR₀_le : R₀ ≤ M * W₀ := by
-    refine max_le ?_ ?_
-    · have hW_le : W ≤ W₀ := le_max_left _ _
-      calc
-        R ≤ A * W + B := hR
-        _ ≤ A * W₀ + B * 1 := add_le_add (mul_le_mul_of_nonneg_left hW_le hA) (by linarith)
-        _ ≤ A * W₀ + B * W₀ + 1 * W₀ := by nlinarith only [hA, hB, hW₀_ge16]
-        _ = M * W₀ := by dsimp only [M]; ring
-    · nlinarith only [hW₀_ge16, hM_ge1]
-  exact (subexpPsi_mono hR₀_ge16 hR₀_le).trans (subexpPsi_mul_le hW₀_ge16 hM_ge1)
-
 
 /-! ## Section 2: Multipunctured Projective Line `ℙ¹ \ D` (`|D| ≥ 3`) — Sub-Exponential Siegel Bounds -/
 
@@ -422,43 +287,6 @@ theorem multipunctured_p1_split_field_uniform_subexponential (d_max : ℕ)
 
 /-! ### Splitting-Field Infrastructure, Polynomial Coefficient Bad Places & Root `S`-Integrality -/
 
-lemma charZero_of_ringHom {K L : Type*} [Field K] [CharZero K] [Field L] (φ : K →+* L) :
-    CharZero L :=
-  ⟨fun _ _ h => Nat.cast_injective (R := K) (φ.injective (by simpa only [map_natCast] using h))⟩
-
-lemma absoluteLogHeight_natCast_le {K : Type*} [Field K] [NumberField K] (m : ℕ) :
-    absoluteLogHeight (m : K) ≤ Real.log (m : ℝ) := by
-  have heq : (m : K) = ∑ _i ∈ Finset.range m, (1 : K) := by simp
-  rw [heq]
-  have hsum := absoluteLogHeight_finset_sum_le (Finset.range m) (fun _ => (1 : K))
-  simpa only [Finset.card_range, absoluteLogHeight_one, Finset.sum_const_zero, add_zero] using hsum
-
-lemma multiset_map_prod_eq_finset_prod {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ a ∈ s.toFinset, f a := by
-  change (s.map f).prod = (s.toFinset.val.map f).prod
-  rw [Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hs]
-
-lemma multiset_toFinset_card_of_nodup {α : Type*} [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) :
-    s.toFinset.card = s.card := by
-  change Multiset.card s.toFinset.val = Multiset.card s
-  rw [Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hs]
-
-lemma multiset_erase_toFinset_of_nodup {α : Type*} [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) (a : α) :
-    (s.erase a).toFinset = s.toFinset.erase a := by
-  ext x
-  simp only [Multiset.mem_toFinset, Finset.mem_erase]
-  by_cases hxa : x = a
-  · subst hxa
-    have hcnt : Multiset.count x (s.erase x) = 0 := by
-      have hle : Multiset.count x s ≤ 1 := Multiset.nodup_iff_count_le_one.mp hs x
-      rw [Multiset.count_erase_self]
-      omega
-    simp [Multiset.count_eq_zero.mp hcnt]
-  · simp [hxa, Multiset.mem_erase_of_ne hxa]
-
 lemma finitePlace_finset_sum_le {K ι : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) (I : Finset ι) (f : ι → K) {B : ℝ} (hB : 0 ≤ B)
     (hf : ∀ i ∈ I, v (f i) ≤ B) :
@@ -569,7 +397,7 @@ theorem multipunctured_p1_siegel_subexponential
         let W₀ := max (siegelLogConductor S) 16
         absoluteLogHeight x ≤ C₀ * Real.exp (C₁ * subexpPsi W₀) := by
   let L := D.SplittingField
-  have : CharZero L := charZero_of_ringHom (algebraMap K L)
+  have : CharZero L := charZero_of_injective_ringHom (algebraMap K L).injective
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   have : NumberField L := {}
@@ -586,7 +414,7 @@ theorem multipunctured_p1_siegel_subexponential
   have hnodup : D_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := D_L.roots.toFinset
   have hcard_R : R.card = D.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   obtain ⟨T, hTR, hT_card⟩ := Finset.le_card_iff_exists_subset_card.mp hcard3
   obtain ⟨α₁, α₂, α₃, h12, h13, h23, hT_eq⟩ := Finset.card_eq_three.mp hT_card
@@ -744,7 +572,7 @@ lemma homogenizeEval_eq_leadingCoeff_mul_prod_roots {L : Type*} [Field L]
   let R : Finset L := F.roots.toFinset
   have hcard : R.card = F.natDegree := by
     dsimp only [R]
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots]
   by_cases hy : y = 0
   · subst hy
     have hrhs : F.leadingCoeff * ∏ a ∈ R, (x - a * 0) = F.leadingCoeff * x ^ F.natDegree := by
@@ -1231,7 +1059,7 @@ theorem thue_mahler_subexponential_bound
         max (absoluteLogHeight X) (absoluteLogHeight Y) ≤
           C₀ * (1 + absoluteLogHeight δ) * Real.exp (C₁ * subexpPsi W_δ) := by
   let L := F.SplittingField
-  have : CharZero L := charZero_of_ringHom (algebraMap K L)
+  have : CharZero L := charZero_of_injective_ringHom (algebraMap K L).injective
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   have : NumberField L := {}
@@ -1247,7 +1075,7 @@ theorem thue_mahler_subexponential_bound
   have hnodup : F_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := F_L.roots.toFinset
   have hcard_R : R.card = F.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   let S_F : Finset (FinitePlace K) := polyCoeffBadPlaces F
   let n_K : ℝ := (Module.finrank ℚ K : ℝ)
@@ -1429,7 +1257,7 @@ theorem thue_mahler_projective_sunit_subexponential_bound
         let W₀ := max (siegelLogConductor S) 16
         absoluteLogHeight (X / Y) ≤ C₀ * Real.exp (C₁ * subexpPsi W₀) := by
   let L := F.SplittingField
-  have : CharZero L := charZero_of_ringHom (algebraMap K L)
+  have : CharZero L := charZero_of_injective_ringHom (algebraMap K L).injective
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ L := Module.Finite.trans K L
   have : NumberField L := {}
@@ -1445,7 +1273,7 @@ theorem thue_mahler_projective_sunit_subexponential_bound
   have hnodup : F_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := F_L.roots.toFinset
   have hcard_R : R.card = F.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   obtain ⟨T, hTR, hT_card⟩ := Finset.le_card_iff_exists_subset_card.mp hcard3
   obtain ⟨α₁, α₂, α₃, h12, h13, h23, hT_eq⟩ := Finset.card_eq_three.mp hT_card
@@ -1591,49 +1419,6 @@ Improves Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem 3.1, p. 320) f
 dependence on `siegelLogConductor S` to sub-exponential `exp (C * subexpPsi W)` with explicit
 polynomial dependence on `|discr L|` across all splitting fields `[L : ℚ] ≤ d_max`. -/
 
-/-- Exact root-difference product formula for the discriminant of a monic separable polynomial
-splitting over `L`:
-`∏ α ∈ R, ∏ β ∈ R.erase α, (α - β) = (-1) ^ (m * (m - 1) / 2) * algebraMap K L P.discr`. -/
-lemma prod_root_diffs_eq_sign_mul_discr
-    {K L : Type*} [Field K] [Field L] [Algebra K L]
-    {P : K[X]} (hmon : P.Monic) (hsep : P.Separable) (hdeg1 : 1 ≤ P.natDegree)
-    (hsp : (P.map (algebraMap K L)).Splits) :
-    let φ := algebraMap K L
-    let P_L := P.map φ
-    let R := P_L.roots.toFinset
-    let m := P.natDegree
-    (∏ α ∈ R, ∏ β ∈ R.erase α, (α - β)) =
-      (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-  intro φ P_L R m
-  have hdeg_pos : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp hdeg1
-  have hres_K := Polynomial.resultant_deriv hdeg_pos
-  change Polynomial.resultant P P.derivative m (m - 1) =
-    (-1 : K) ^ (m * (m - 1) / 2) * P.leadingCoeff * P.discr at hres_K
-  rw [hmon.leadingCoeff, mul_one] at hres_K
-  have hmap_res :
-      Polynomial.resultant P_L P_L.derivative m (m - 1) =
-        (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-    have hderiv_map : P_L.derivative = P.derivative.map φ := Polynomial.derivative_map P φ
-    dsimp only [P_L] at hderiv_map ⊢
-    rw [hderiv_map, Polynomial.resultant_map_map, hres_K, map_mul, map_pow, map_neg, map_one]
-  have hm_L : P_L.natDegree = m := P.natDegree_map_eq_of_injective φ.injective
-  have hmon_L : P_L.Monic := hmon.map φ
-  have hnodup : P_L.roots.Nodup := Polynomial.nodup_roots hsep.map
-  have hderiv_deg : P_L.derivative.natDegree ≤ m - 1 := by
-    have h := Polynomial.natDegree_derivative_le P_L
-    omega
-  have hres_L := Polynomial.resultant_eq_prod_eval P_L P_L.derivative (m - 1) hderiv_deg hsp
-  rw [hm_L, hmon_L.leadingCoeff, one_pow, one_mul,
-    multiset_map_prod_eq_finset_prod hnodup] at hres_L
-  have hinner :
-      (∏ α ∈ R, P_L.derivative.eval α) = ∏ α ∈ R, ∏ β ∈ R.erase α, (α - β) := by
-    refine Finset.prod_congr rfl fun α hα => ?_
-    have hα_mem : α ∈ P_L.roots := Multiset.mem_toFinset.mp hα
-    rw [hsp.eval_root_derivative hmon_L hα_mem,
-      multiset_map_prod_eq_finset_prod (hnodup.erase α),
-      multiset_erase_toFinset_of_nodup hnodup α]
-  rw [← hinner, ← hres_L, hmap_res]
-
 /-- **Field-Uniform Monic Polynomial Discriminant Sub-Exponential Root-Difference &
 Trace-Centered Height Theorem**:
 For every degree bound `d_max : ℕ`, every number field `K` and extension `L` with
@@ -1679,7 +1464,7 @@ theorem monic_polynomial_discriminant_field_uniform_in_splitting_field (d_max : 
   have hnodup : P_L.roots.Nodup := Polynomial.nodup_roots hsep.map
   have hcard_R : R.card = m := by
     dsimp only [R, P_L, m]
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hm_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hm_L]
   let S_δ : Finset (FinitePlace K) := S ∪ sUnitSupport P.discr hdiscr0
   let S_L : Finset (FinitePlace L) := liftFinitePlaceSet L S_δ
   have hsub_S : S ⊆ S_δ := Finset.subset_union_left
@@ -1933,7 +1718,7 @@ theorem monic_polynomial_discriminant_subexponential_bound
     {P : K[X]} (hmon : P.Monic) (hsep : P.Separable) (hdeg3 : 3 ≤ P.natDegree)
     (hcoeff : ∀ i : ℕ, IsSIntegral S (P.coeff i))
     (hdiscr0 : P.discr ≠ 0) :
-    letI : CharZero P.SplittingField := charZero_of_ringHom (algebraMap K P.SplittingField)
+    letI : CharZero P.SplittingField := charZero_of_injective_ringHom (algebraMap K P.SplittingField).injective
     letI : IsScalarTower ℚ K P.SplittingField :=
       IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
     letI : FiniteDimensional ℚ P.SplittingField := Module.Finite.trans K P.SplittingField
@@ -1953,7 +1738,7 @@ theorem monic_polynomial_discriminant_subexponential_bound
     (∀ α ∈ R,
       absoluteLogHeight (α - (1 / (m : P.SplittingField)) * (∑ β ∈ R, β)) ≤
         2 * Real.log (m : ℝ) + (m : ℝ) * B_diff) := by
-  have : CharZero P.SplittingField := charZero_of_ringHom (algebraMap K P.SplittingField)
+  have : CharZero P.SplittingField := charZero_of_injective_ringHom (algebraMap K P.SplittingField).injective
   have : IsScalarTower ℚ K P.SplittingField :=
     IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have : FiniteDimensional ℚ P.SplittingField := Module.Finite.trans K P.SplittingField

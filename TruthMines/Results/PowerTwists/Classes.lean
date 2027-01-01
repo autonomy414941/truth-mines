@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.RationalTwists.Results
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
+public import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Power classes of rational values
@@ -18,10 +20,6 @@ open scoped Classical Topology
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
-
-open IntegralTwists (free_ne_zero)
 
 /-- Equality up to multiplication by a positive rational m-th power. -/
 def Related (m : ℕ) (u v : ℚ) : Prop := ∃ t : ℚ, 0 < t ∧ u = v * t^m
@@ -80,10 +78,10 @@ lemma unique_label (ha : Free m a) (hb : Free m b) (h : Related m a b) : a = b :
 
 lemma factor_out (hm : 0 < m) (ha : a ≠ 0) :
     ∃ d y : ℕ, Free m d ∧ 0 < y ∧ a = d*y^m := by
-  obtain ⟨y,hy,h⟩ := IntegralTwists.exists_exact ha hm.ne'
+  obtain ⟨y,hy,h⟩ := TruthMines.Core.NumberTheory.PowerFree.exists_exact ha hm.ne'
   obtain ⟨d,hd⟩ := h.2.1
   rw [hd] at h
-  exact ⟨d,y,(IntegralTwists.exact_mul hy).mp h,hy,hd.trans (mul_comm ..)⟩
+  exact ⟨d,y,(TruthMines.Core.NumberTheory.PowerFree.exact_mul hy).mp h,hy,hd.trans (mul_comm ..)⟩
 
 lemma related_nat {y : ℕ} (hy : 0 < y) (h : a = b*y^m) : Related m a b :=
   ⟨y,by positivity,by exact_mod_cast h⟩

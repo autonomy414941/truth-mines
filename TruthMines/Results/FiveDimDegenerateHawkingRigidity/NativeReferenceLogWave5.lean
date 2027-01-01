@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- Exact time-zero logarithmic wave reduction with the actual,
 uniformly bounded physical density discrepancy. This is the

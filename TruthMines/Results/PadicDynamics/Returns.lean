@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Affine
+public import TruthMines.Core.Combinatorics.Words.RauzyMarking
 
 /-!
 # Short transitions for affine maps

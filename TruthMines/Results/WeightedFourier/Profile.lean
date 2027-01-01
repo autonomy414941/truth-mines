@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.WeightedFourier.Statement
 public import TruthMines.Results.FourierCritical.Upper
-public import TruthMines.Results.SlicingSharpness.Parameters
+public import TruthMines.Core.Analysis.TransportDual.DyadicWeights
 
 /-!
 # A moment with an arbitrary nondecreasing weight
@@ -11,18 +11,19 @@ public import TruthMines.Results.SlicingSharpness.Parameters
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.FourierCritical
 
 variable {d : ℕ} {p : ℝ}
 

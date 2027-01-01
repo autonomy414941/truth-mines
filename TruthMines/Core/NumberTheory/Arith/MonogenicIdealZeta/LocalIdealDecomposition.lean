@@ -164,18 +164,18 @@ theorem eq_span_sup_scale_colon_of_monicDeg_eq {R : Type*}
       obtain ⟨h, hh, rfl⟩ := mem_scaleUniformizer_iff.mp hf
       exact mem_colonUniformizer_iff.mp hh
 
-/-- Converse of `eq_span_sup_scale_colon_of_monicDeg_eq`: for any `J' ◁ R[X]` containing monic `P`
-with `|R[X] ⧸ J'| = q ^ m`, `J = (P) ⊔ C ϖ · J'` satisfies `(J : ϖ) = J'`,
-`|R[X] ⧸ J| = q ^ (m + P.natDegree)`, and `monicDeg J = P.natDegree`. -/
-theorem span_sup_scale_properties {R : Type*}
+/-- Span-and-scale reconstruction for any generator whose residue polynomial is monic.
+The quotient cardinality and monic degree depend on the residue degree; monicity of
+the original lift is not required. -/
+theorem span_sup_scale_properties_of_res_monic {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    {ϖ : R} (hϖ : Irreducible ϖ) {P : R[X]} (hP : P.Monic) {J' : Ideal R[X]} {m : ℕ}
+    {ϖ : R} (hϖ : Irreducible ϖ) {P : R[X]} (hP_res_mon : (resPolyHom R P).Monic) {J' : Ideal R[X]} {m : ℕ}
     (hPJ' : P ∈ J') (hcard' : Nat.card (R[X] ⧸ J') = (residueCard R) ^ m) :
     let J := Ideal.span {P} ⊔ scaleUniformizer ϖ J'
     P ∈ J ∧
       colonUniformizer ϖ J = J' ∧
-      Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + P.natDegree) ∧
-      monicDeg J = P.natDegree := by
+      Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + (resPolyHom R P).natDegree) ∧
+      monicDeg J = (resPolyHom R P).natDegree := by
   let J := Ideal.span {P} ⊔ scaleUniformizer ϖ J'
   have hPJ : P ∈ J := Submodule.mem_sup_left (Ideal.subset_span rfl)
   have hcolon : colonUniformizer ϖ J = J' := by
@@ -195,7 +195,7 @@ theorem span_sup_scale_properties {R : Type*}
         rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]
         exact Ideal.subset_span rfl
       rw [map_add, map_mul, map_mul, map_mul, hCϖ0, zero_mul, zero_mul, add_zero] at hres0
-      have hP_res_ne : resPolyHom R P ≠ 0 := (hP.map (IsLocalRing.residue R)).ne_zero
+      have hP_res_ne : resPolyHom R P ≠ 0 := hP_res_mon.ne_zero
       have hQ_res0 : resPolyHom R Q = 0 :=
         (mul_eq_zero.mp hres0).resolve_left hP_res_ne
       have hQ_span : Q ∈ Ideal.span {C ϖ} := by
@@ -213,46 +213,30 @@ theorem span_sup_scale_properties {R : Type*}
     · intro h hhJ'
       rw [mem_colonUniformizer_iff]
       exact Submodule.mem_sup_right (mem_scaleUniformizer_iff.mpr ⟨h, hhJ', rfl⟩)
-  -- Compute `J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ}` and `resIdeal J`
-  have hsup_eq : J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ} := by
-    dsimp only [J]
-    rw [sup_assoc, sup_eq_right.mpr (scaleUniformizer_le_span ϖ J')]
   have hres_J : resIdeal J = Ideal.span {resPolyHom R P} := by
-    apply le_antisymm
-    · unfold resIdeal
-      rw [Ideal.map_le_iff_le_comap]
-      refine sup_le ?_ ?_
-      · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
-        exact Ideal.subset_span rfl
-      · intro f hf
-        obtain ⟨h, _, rfl⟩ := mem_scaleUniformizer_iff.mp hf
-        rw [Ideal.mem_comap, map_mul]
-        have h0 : resPolyHom R (C ϖ) = 0 := by
-          rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]
-          exact Ideal.subset_span rfl
-        rw [h0, zero_mul]
-        exact Submodule.zero_mem _
-    · rw [Ideal.span_singleton_le_iff_mem]
-      exact Ideal.mem_map_of_mem (resPolyHom R) hPJ
+    unfold resIdeal
+    dsimp only [J]
+    rw [Ideal.map_sup, Ideal.map_span, Set.image_singleton]
+    have hscale0 : Ideal.map (resPolyHom R) (scaleUniformizer ϖ J') = ⊥ := by
+      rw [Ideal.map_eq_bot_iff_le_ker, ker_resPolyHom_eq_span_C hϖ]
+      exact scaleUniformizer_le_span ϖ J'
+    rw [hscale0, sup_bot_eq]
   -- Compute `Nat.card (R[X] ⧸ J)` via Lagrange on `W = Ideal.map (mk J) (J ⊔ Ideal.span {C ϖ})`
   let M := R[X] ⧸ J
   let W : Ideal M := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
   have hle : J ≤ J ⊔ Ideal.span {C ϖ} := le_sup_left
-  have hP_res_mon : (resPolyHom R P).Monic := hP.map (IsLocalRing.residue R)
-  have hP_res_deg : (resPolyHom R P).natDegree = P.natDegree :=
-    hP.natDegree_map (IsLocalRing.residue R)
-  have hMW_card : Nat.card (M ⧸ W) = (residueCard R) ^ P.natDegree := by
+  have hMW_card : Nat.card (M ⧸ W) = (residueCard R) ^ (resPolyHom R P).natDegree := by
     have heq1 := DoubleQuot.quotQuotEquivQuotOfLE hle
     have heq2 := quotSupUniformizerEquivResQuot hϖ J
     have hcard_res :
         Nat.card ((IsLocalRing.ResidueField R)[X] ⧸ resIdeal J) =
-          (residueCard R) ^ P.natDegree := by
-      rw [hres_J, card_quot_monic_span hP_res_mon, hP_res_deg]
+          (residueCard R) ^ (resPolyHom R P).natDegree := by
+      rw [hres_J, card_quot_monic_span hP_res_mon]
       rfl
     exact (Nat.card_congr (heq1.trans heq2).toEquiv).trans hcard_res
   have hW_card : Nat.card W = (residueCard R) ^ m := by
     rw [Nat.card_congr (colonUniformizerQuotEquivImage ϖ J).symm, hcolon, hcard']
-  have hM_card : Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + P.natDegree) := by
+  have hM_card : Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + (resPolyHom R P).natDegree) := by
     have hlag := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup W.toAddSubgroup
     have hq_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl
     have hw_eq : Nat.card W.toAddSubgroup = Nat.card W := rfl
@@ -260,11 +244,28 @@ theorem span_sup_scale_properties {R : Type*}
   have hfin_J : Finite (R[X] ⧸ J) :=
     Nat.finite_of_card_ne_zero (by
       rw [hM_card]; exact (pow_pos (residueCard_pos R) _).ne')
-  have hdeg_J : monicDeg J = P.natDegree := by
+  have hdeg_J : monicDeg J = (resPolyHom R P).natDegree := by
     have h1 := card_resQuot_eq_pow_monicDeg hfin_J
-    rw [hres_J, card_quot_monic_span hP_res_mon, hP_res_deg] at h1
+    rw [hres_J, card_quot_monic_span hP_res_mon] at h1
     exact Nat.pow_right_injective (residueCard_one_lt R) h1.symm
   exact ⟨hPJ, hcolon, hM_card, hdeg_J⟩
+
+/-- Converse of `eq_span_sup_scale_colon_of_monicDeg_eq`: for any `J' ◁ R[X]` containing monic `P`
+with `|R[X] ⧸ J'| = q ^ m`, `J = (P) ⊔ C ϖ · J'` satisfies `(J : ϖ) = J'`,
+`|R[X] ⧸ J| = q ^ (m + P.natDegree)`, and `monicDeg J = P.natDegree`. -/
+theorem span_sup_scale_properties {R : Type*}
+    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
+    {ϖ : R} (hϖ : Irreducible ϖ) {P : R[X]} (hP : P.Monic) {J' : Ideal R[X]} {m : ℕ}
+    (hPJ' : P ∈ J') (hcard' : Nat.card (R[X] ⧸ J') = (residueCard R) ^ m) :
+    let J := Ideal.span {P} ⊔ scaleUniformizer ϖ J'
+    P ∈ J ∧
+      colonUniformizer ϖ J = J' ∧
+      Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + P.natDegree) ∧
+      monicDeg J = P.natDegree := by
+  have hdegree : (resPolyHom R P).natDegree = P.natDegree :=
+    hP.natDegree_map (IsLocalRing.residue R)
+  simpa only [hdegree] using
+    (span_sup_scale_properties_of_res_monic hϖ (hP.map (IsLocalRing.residue R)) hPJ' hcard')
 
 /-- Exact cardinality split of `{J ◁ R[X] : P ∈ J ∧ |R[X] ⧸ J| = q ^ k}` into
 `monicDeg J ≤ P.natDegree - 1` and `monicDeg J = P.natDegree` (bijective with `k - P.natDegree`). -/

@@ -13,6 +13,8 @@ open scoped BigOperators Matrix
 
 namespace TruthMines.Core.OperatorTheory.ManyBody
 
+open TruthMines.Core.LinearAlgebra
+
 variable {α β σ ι : Type*}
 
 theorem inner_matrix_entries [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) (z : EuclideanSpace ℂ ι) :

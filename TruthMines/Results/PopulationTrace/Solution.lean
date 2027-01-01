@@ -9,11 +9,11 @@ import TruthMines.Results.PopulationTrace.Samples
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 namespace TruthMines.Results.PopulationTrace
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace CircularTrace
+open Finset Real Filter AverageTrace CircularTrace
 open scoped ComplexConjugate
 
 /-- Uniform recovery of sparse populations using joint probabilities involving only

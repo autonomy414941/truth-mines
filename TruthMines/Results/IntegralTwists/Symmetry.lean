@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.IntegralTwists.Statement
-public import TruthMines.Results.IntegralTwists.Extraction
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
 
 /-!
 # Signs and integral reflections

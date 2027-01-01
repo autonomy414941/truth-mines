@@ -5,6 +5,7 @@ import TruthMines.Results.SignedBall.Cycle
 import TruthMines.Results.SignedBall.Charge
 import TruthMines.Results.SignedBall.Faces
 import TruthMines.Results.NonpartitionableBall.Ridges
+import TruthMines.Results.NonpartitionableBall.Construction
 
 /-!
 # A signed measure on a triangulated ball

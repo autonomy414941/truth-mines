@@ -4,7 +4,7 @@ public import TruthMines.Results.HybridDensity.Archimedean
 public import TruthMines.Results.HybridDensity.Completion
 public import TruthMines.Results.HybridDensity.Series
 public import TruthMines.Results.HybridDensity.Strip
-public import TruthMines.Results.HybridDensity.Smoothing
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszSmoothing
 
 /-!
 # Reflection and growth of the ordinary functions
@@ -17,6 +17,7 @@ archimedean and conductor data, and absolute convergence on the right.
 
 namespace TruthMines.Results.HybridDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (stripPolynomial)
 open Complex Finset
 open scoped ComplexConjugate
 

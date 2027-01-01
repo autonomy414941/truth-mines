@@ -17,7 +17,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -173,7 +173,6 @@ lemma emitted_le (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (hf : fits q d)
       simp only [mul_left_comm (sourceK d z _) (boundary q d), ← mul_sum,
         ← mul_assoc (sourceK d z _) (traceK d _ _), ← sum_mul]
       exact le_of_eq (by ring)
-
 
 end
 

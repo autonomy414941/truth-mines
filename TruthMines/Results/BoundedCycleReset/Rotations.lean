@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BoundedCycleReset.Cycles
-public import TruthMines.Results.TwoCycleReset.Rotations
+public import TruthMines.Core.Automata.LetterCycles.Flow
 
 /-!
 # Averaging over a common list of rotations
@@ -13,7 +13,7 @@ give the same rotation. The length bound does not use a common period.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

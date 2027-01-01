@@ -12,7 +12,7 @@ namespace TruthMines.EFunctions
 
 open Polynomial Finset Matrix
 open scoped Nat
-open ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 variable {I : Type} {d e N : ℕ} {p : I → Poly} {g : Poly} {A : Matrix I I Poly}
 

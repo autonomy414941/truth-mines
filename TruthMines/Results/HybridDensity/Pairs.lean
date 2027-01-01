@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Scaled
 public import TruthMines.Results.HybridDensity.Sample
 import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.ZeroFree
@@ -9,6 +10,8 @@ import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.ZeroFree
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (poly)
 
 open HybridDensity Complex Finset
 open TruthMines.Core.NumberTheory.Analytic

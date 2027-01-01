@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Blocks
-public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
 
 /-!
 # Affine branches and their products
@@ -16,7 +16,8 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter Real Finset
+open Core.NumberTheory Arith Core.Combinatorics.Words Filter Real Finset
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] (r t : ℤ → K) (d : ℕ → ℤ)
@@ -102,7 +103,7 @@ theorem ratio_ne (h : Orbit v r t d y) (i : ℕ) {m : ℕ} (hm : 0 < m) :
 theorem budget (h : Orbit v r t d y) :
     ∃ C : ℝ, 0 ≤ C ∧ log 2 ≤ C ∧ ∀ i m,
       height (part r t d i m) ≤ C * m ∧ height (ratio r d i m) ≤ C * m := by
-  obtain ⟨B,hB,hb⟩ := BetaExpansions.letter_bound h.finite
+  obtain ⟨B,hB,hb⟩ := TruthMines.Core.Combinatorics.Words.letter_bound h.finite
     (fun a => height (t a) + height (r a))
   have hl : 0 ≤ log 2 := log_nonneg (by norm_num)
   let C := log 2 + B
@@ -121,7 +122,7 @@ theorem budget (h : Orbit v r t d y) :
 theorem shift [Sampling] (h : Orbit v r t d y) {τ m : ℕ → ℕ} {L : ℕ}
     (hm : ∀ᶠ n in along, m n ≤ L*n) : (fun n => ratio r d (τ n) (m n)) ∈ shifts K := by
   obtain ⟨C,hC,-,hb⟩ := h.budget
-  refine ⟨⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
+  refine ⟨moderate_iff.mpr ⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
   · filter_upwards [hm] with n hn
     refine (hb (τ n) (m n)).2.trans ?_
     rw [add_mul, mul_assoc]

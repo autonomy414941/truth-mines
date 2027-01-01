@@ -22,7 +22,7 @@ set_option autoImplicit false
 open MeasureTheory MeasureTheory.Measure Set Topology TopologicalSpace
 open scoped Pointwise
 
-namespace TruthMines.Core.HaarFactorization
+namespace TruthMines.Core.MeasureTheory.HaarFactorization
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
@@ -194,14 +194,14 @@ theorem factorization_pushforward_isHaar (H K : Subgroup G) [BorelSpace (H × K)
   rw [hProdMap]
   exact IsHaarMeasure.smul μ (ENNReal.inv_ne_zero.mpr hctop) (ENNReal.inv_ne_top.mpr hc)
 
-end TruthMines.Core.HaarFactorization
+end TruthMines.Core.MeasureTheory.HaarFactorization
 
 /-! ## Non-injective homogeneous-space factorization -/
 
 open MeasureTheory MeasureTheory.Measure Set Topology Function
 open scoped ENNReal Pointwise
 
-namespace TruthMines.Core.HaarFactorization
+namespace TruthMines.Core.MeasureTheory.HaarFactorization
 
 variable {P X : Type*}
   [Group P] [TopologicalSpace P] [IsTopologicalGroup P] [T2Space P]
@@ -417,4 +417,4 @@ theorem compactFactorization_measure_eq_smul (H K : Subgroup G)
 
 end CompactProduct
 
-end TruthMines.Core.HaarFactorization
+end TruthMines.Core.MeasureTheory.HaarFactorization

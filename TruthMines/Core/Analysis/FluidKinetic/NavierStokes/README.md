@@ -34,7 +34,7 @@ All proofs are Lean 4 kernel-verified using only the standard axioms
 
 All statements operate on the unit three-torus $\mathbb{T}^3 = (\mathbb{R}/\mathbb{Z})^3$ with
 wavevector frequency `torusFreq k = 2π k` (`k : Fin 3 → ℤ`), Haar probability measure
-(`open scoped TruthMines.Core.EuclideanPeriodization`), and unforced viscosity $\nu > 0$.
+(`open scoped TruthMines.Core.Geometry.EuclideanPeriodization`), and unforced viscosity $\nu > 0$.
 
 1. **Convective form and skew-symmetry (`Convection.lean`):**
    - `lerayConvCLM` is a bounded bilinear map `H⁰(𝕋³)³ →L[ℂ] H⁰(𝕋³)³ →L[ℂ] H^{-r}(𝕋³)³` for $5 < 2r$.

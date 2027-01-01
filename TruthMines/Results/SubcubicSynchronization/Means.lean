@@ -12,12 +12,9 @@ with a different word.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
-namespace TruthMines.Results.TransitiveReset
-
-def cut (r C q : ℕ) :=
-  saving r q * limit r (2^r) (C*r) (saving r q) (2^r+1)
+namespace TruthMines.Results.SubcubicSynchronization
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
     {F : Finset Q} {q r C : ℕ} {g : Q → ℕ}
@@ -42,7 +39,7 @@ lemma low (G : Permutes A) (hc : A.IsStronglyConnected)
   have hw : D*finalSize K B D (B*a) K ≤ n :=
     (Nat.mul_le_mul_left _ (hu.trans hl)).trans hn
   have hs : #s ≤ K := (card_le_card H.within).trans ((card_powerset F).le.trans hp)
-  have H' := H.weighted_costs G hc g hg hF
+  have H' := WeightedCosts.weighted_costs H G hc g hg hF
   rw [show C*r*(Fintype.card Q*a) = n*(B*a) from by change B*(n*a)=_; ring] at H'
   let L := K*window n D
   have htime : q*L ≤ n^2 := by
@@ -54,12 +51,12 @@ lemma low (G : Permutes A) (hc : A.IsStronglyConnected)
   let m := ∑ x ∈ A.image F w, g x
   have ht : Floor A s (charges t g) L m := by
     intro v hv
-    rw [H.total_charges G]
+    rw [WeightedCosts.total_charges H G]
     exact Nat.cast_le.mpr (he.trans_le (Nat.sInf_le (show _ ∈ R from ⟨v,hv,rfl⟩)))
   have hle : m ≤ B := weight_le _ hg _ ((G.card F w).le.trans hF)
   have hh := floor_le G hk hb hd (Nat.mul_pos hb ha) hw (Nat.mul_le_mul_left n hu)
     hs le_rfl H' H.family (nonneg_credits t g) (Nat.cast_le.mpr hle) ht
-  rw [H.total_credits] at hh
+  rw [WeightedCosts.total_credits H] at hh
   refine ⟨w,(Nat.mul_le_mul_left _ hw').trans htime,?_⟩
   have hn' : (0:ℚ) < n := by exact_mod_cast Fintype.card_pos
   have hh' : (m:ℚ) ≤ (#F:ℚ)*(↑(∑ x, g x):ℚ)/n + (K:ℚ)^2 :=
@@ -87,4 +84,4 @@ lemma high (G : Permutes A) (hc : A.IsStronglyConnected)
   unfold f at *
   linarith only [hl,congrArg (fun t => #F*t) hs,congrArg (fun t => Fintype.card Q*t) hh]
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Results.SubcubicSynchronization

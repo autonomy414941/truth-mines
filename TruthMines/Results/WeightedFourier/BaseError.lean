@@ -9,20 +9,21 @@ public import TruthMines.Results.WeightedFourier.Assembly
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
+open TruthMines.FourierCritical
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d n N : ℕ} [NeZero d] {p D : ℝ} {M P : ℕ → Law d} {t : ℕ → ℝ}
 
@@ -31,16 +32,16 @@ lemma base_char (M : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ 
     charFun (base M p t N) ξ =
       (∑ i ∈ range N, mass p i • (t i • charFun (move i (M i)).μ ξ +
         (ENNReal.ofReal (1-t i)).toReal • (1:ℂ))) + residue p N • (1:ℂ) := by
-  let A (i : ℕ) := adjust (move i (M i)).μ (t i)
-  have inst (i : ℕ) : IsProbabilityMeasure (A i) := adjust_prob (ht i)
-  simp only [charFun_apply,base]
-  rw [layers_integral A (N := N) hp (fun i _ => exp_int (A i) ξ)]
-  simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
+  let A (i : ℕ) := diracMixture (move i (M i)).μ (t i)
+  have inst (i : ℕ) : IsProbabilityMeasure (A i) := diracMixture_prob (ht i)
+  simp only [charFun_eq_integral_innerProbChar,base]
+  rw [layers_integral A (N := N) hp (fun i _ => (BoundedContinuousFunction.innerProbChar ξ).integrable (A i))]
+  simp only [BoundedContinuousFunction.innerProbChar_apply ξ (0 : Space d),inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
   congr 1
   refine sum_congr rfl fun i _ => ?_
   unfold A
-  rw [adjust_integral (exp_int (move i (M i)).μ ξ) (ht i).1]
-  simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
+  rw [diracMixture_integral ((BoundedContinuousFunction.innerProbChar ξ).integrable (move i (M i)).μ) (ht i).1]
+  simp only [BoundedContinuousFunction.innerProbChar_apply,inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 lemma base_diff (M P : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ Icc (0:ℝ) 1)
     (ξ : Space d) :

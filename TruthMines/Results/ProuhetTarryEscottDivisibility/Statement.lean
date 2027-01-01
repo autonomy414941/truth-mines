@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ProuhetTarryEscottDivisibility
 
-open Finset Function Polynomial Core.IdealPte
+open Finset Function Polynomial Core.Algebra.IdealPte
 open scoped Classical
 
 /-- The difference between the sums of a test function on two lists. -/

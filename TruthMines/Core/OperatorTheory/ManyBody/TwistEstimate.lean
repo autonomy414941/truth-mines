@@ -14,6 +14,8 @@ open scoped BigOperators Matrix
 
 namespace TruthMines.Core.OperatorTheory.ManyBody
 
+open TruthMines.Core.LinearAlgebra
+
 variable {L r : ℕ} {σ : Type*} [Fintype σ] [DecidableEq σ]
 
 /-- Entry multiplier after conjugating by the specified charge twist. -/

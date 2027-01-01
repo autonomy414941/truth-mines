@@ -1,9 +1,10 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
-public import TruthMines.Results.SlicingSharpness.Statement
-public import TruthMines.Results.FourierTransport.Statement
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import TruthMines.Results.WeightedFourier.Statement
+public import TruthMines.Core.Analysis.TransportDual.DyadicWeights
 
 /-!
 # Statement: Optimal transport from a homogeneous negative Sobolev norm
@@ -14,12 +15,13 @@ Specification for `upper` and `lower`, along with shared Sobolev `Energy` and `m
 @[expose] public section
 
 open Finset MeasureTheory Real
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 noncomputable section
 
 namespace TruthMines.SobolevTransport
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness TruthMines.FourierTransport
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.Analysis.FourierTransport
 
 section EnergyDefs
 
@@ -55,8 +57,8 @@ end TruthMines.SobolevTransport
 
 namespace TruthMines.Results.SobolevTransport
 
-open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
-open TruthMines.FourierTransport TruthMines.SobolevTransport
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport
+open TruthMines.Core.Analysis.FourierTransport TruthMines.SobolevTransport
 
 def Claim.upper : Prop :=
   ∀ {p h : ℝ} (d : ℕ) [NeZero d], 1 ≤ p → 0 < h → p < h + loss d →

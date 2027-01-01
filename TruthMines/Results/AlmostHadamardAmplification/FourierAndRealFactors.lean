@@ -43,6 +43,7 @@ open scoped BigOperators Matrix Kronecker
 namespace TruthMines.Results.AlmostHadamardAmplification
 
 open TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 
 /-! ## Cyclic Fourier matrices and phase-grid realization -/
 

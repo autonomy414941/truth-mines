@@ -1,6 +1,7 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ReferenceVacuum
 public import TruthMines.Results.MyersPerryRigidity.ReferenceFamily
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Joint satisfiability of the metric hypotheses for every spin pair. -/
 
@@ -29,12 +30,16 @@ theorem reference_stationaryVacuum (a b : ℝ) :
         (fun w => (reference a b ∘ coords) w i j) Ref.domain :=
       (Ref.smooth a b i j).comp coords.contDiff.contDiffOn (fun _ hw => hw)
     have he : coords.symm x ∈ Ref.domain := by simpa [Ref.domain] using hx
-    have hv := ricci5_eq_zero_of_dense_chart_pullback
+    have hv := Coordinate.ricci_eq_zero_of_dense_chart_pullback basisVec5 proj5CLM
+      (fun u => by
+        simpa [basisVec5, proj5CLM] using
+          ((EuclideanSpace.basisFun (Fin 5) ℝ).sum_repr u).symm)
       Ref.open_belt Ref.open_ref Ref.smooth_ingoing Ref.maps Ref.dense hs
       (fun w _ => Ref.symmetric a b (coords w)) (Ref.smooth_model a b (Ref.mass a b))
       (Ref.pullback a b) (fun _ hw => Ref.model_det_ne a b _ hw)
       (fun _ hw => (Ref.det_neg a b hw).ne)
       (fun _ hw => Ref.ricci_model a b _ hw) (coords.symm x) he i j
+    change ricci5 (reference a b ∘ coords) (coords.symm x) i j = 0 at hv
     simpa only [ricci_coords, ContinuousLinearEquiv.apply_symm_apply] using hv
   null _ hx := Ref.null a b hx
 

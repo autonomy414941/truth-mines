@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
 open IntermediateField Morphism Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {A : Type} [Fintype A] {σ : A → List A} {a : A} {code : A → ℕ} {d : ℕ → ℕ}

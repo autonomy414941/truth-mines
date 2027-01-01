@@ -67,7 +67,7 @@ Ruling out slow sets of size at least $n/k$ gives
 $k\,\mathrm{rt}(A)\le 2n^3$ by paying for each loss and then using
 ordinary pair mergers at low rank.
 
-Assume there is such a slow set. [Balance](../SubcubicSynchronization/Balanced.lean)
+Assume there is such a slow set. [Balance](../../Core/Automata/MassBalance/Balanced.lean)
 supplies a set $F$ of size at most $10k$, a nonnegative mass on states
 and a positive target. At any prescribed constant accuracy, the mass
 of the full preimage $Fv^{-1}$ is within that accuracy of the target

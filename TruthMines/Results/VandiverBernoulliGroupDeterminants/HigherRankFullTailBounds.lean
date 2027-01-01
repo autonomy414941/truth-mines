@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VandiverBernoulliGroupDeterminants.PanraksaRank2AdmissibleWitness
+public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
 public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 
 /-!

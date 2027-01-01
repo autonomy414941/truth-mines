@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Representation
+public import TruthMines.Results.RationalTwists.Support
 
 /-!
 # Prime support with the denominator included
@@ -12,7 +13,7 @@ keep just the slots where the correction exponent vanishes.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section

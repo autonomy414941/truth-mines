@@ -411,7 +411,7 @@ theorem posDefRelativeEntropy_partialTraceRight_le
     let G := Equiv.Perm κ × (κ → Bool)
     let U : G → Matrix (ι × κ) (ι × κ) ℂ := fun g => (1 : Matrix ι ι ℂ) ⊗ₖ W g
     have hU_unit (g : G) : U g ∈ Matrix.unitaryGroup (ι × κ) ℂ :=
-      TruthMines.Core.kronecker_mem_unitaryGroup
+      TruthMines.Core.LinearAlgebra.kronecker_mem_unitaryGroup
         (Matrix.mem_unitaryGroup_iff.mpr (by simp)) (hW g)
     have htwirl (M : Matrix (ι × κ) (ι × κ) ℂ) :
         (Fintype.card G : ℝ)⁻¹ • ∑ g : G, U g * M * (U g)ᴴ =

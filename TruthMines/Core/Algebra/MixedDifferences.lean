@@ -20,7 +20,7 @@ pointwise multiple of a divisor then transfers that divisor to the functional.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.MixedDifferences
+namespace TruthMines.Core.Algebra.MixedDifferences
 
 open Finset Function fwdDiff
 
@@ -172,4 +172,4 @@ theorem dvd_of_mixed_mod {p T : ℕ} (hp : p.Prime)
   rw [← Nat.cast_pow, Int.natCast_dvd, hp.pow_dvd_iff_le_factorization hnz]
   omega
 
-end TruthMines.Core.MixedDifferences
+end TruthMines.Core.Algebra.MixedDifferences

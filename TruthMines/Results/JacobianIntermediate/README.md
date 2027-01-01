@@ -32,8 +32,8 @@ intermediate extension of $K(P, Q)$ inside $K(x, y)$ is rational over $K(P)$.
    Reduces $\deg Q$ by base shears in $P$ and rules out the affine, single-pole,
    and two-pole cases over an algebraically closed field.
 
-Uses helper modules from [JacobianConjecture](../JacobianConjecture/README.md),
-[JacobianConsecutive](../JacobianConsecutive/README.md), and
+Uses the shared planar Jacobian algebra in [Core](../../Core/Algebra/Polynomial/PlanarJacobian/README.md)
+and helper modules from [JacobianConsecutive](../JacobianConsecutive/README.md) and
 [JacobianDoubleGap](../JacobianDoubleGap/README.md).
 
 ## Verification

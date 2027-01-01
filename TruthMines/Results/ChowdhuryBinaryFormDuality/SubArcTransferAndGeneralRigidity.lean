@@ -66,7 +66,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ChowdhuryBinaryFormDuality
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 section SubArcDeletionTransfer
 

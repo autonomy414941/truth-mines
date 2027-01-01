@@ -24,8 +24,6 @@ open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {K t n l a D : ℕ} {r : ℝ}
 
-theorem log_two : 0 < log 2 := log_pos (by norm_num)
-
 structure Width (K t l : ℕ) : Prop where
   pos : 0 < t
   length : l ≤ t
@@ -61,7 +59,7 @@ private theorem colors {A C : Type} [Fintype A] [Nonempty A] [Fintype C] [Nonemp
     log_mul (by positivity) (by positivity),log_pow,log_pow]
   push_cast at ha' hd' ⊢
   linarith only [ha',hd',mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg (α := ℝ) K),
-    mul_le_mul_of_nonneg_right hn log_two.le,log_two]
+    mul_le_mul_of_nonneg_right hn ln2_pos.le,ln2_pos]
 
 /-- Exchange a function of each message with a list indexed by the
 receiver's whole message. The length is uniform in both maps. -/
@@ -81,7 +79,7 @@ theorem resolve_labels {A : Type} [Fintype A] [Nonempty A]
   let : NeZero (2*(K*t)) := ⟨by positivity⟩
   let B := log D + 6*t*log 2
   have hb : 0 ≤ B := add_nonneg (log_nonneg (by exact_mod_cast hd))
-    (mul_nonneg (by positivity) log_two.le)
+    (mul_nonneg (by positivity) ln2_pos.le)
   have hp : 0 < r*l := by positivity
   let b := ⌈B / (r*l)⌉₊
   let C := Word (Fin a) b
@@ -97,7 +95,7 @@ theorem resolve_labels {A : Type} [Fintype A] [Nonempty A]
   · have hh : (l:ℝ) ≤ t := by exact_mod_cast hw.length
     unfold B at h₂
     push_cast
-    linarith only [h₂,mul_le_mul hr' hh (by positivity) log_two.le,
+    linarith only [h₂,mul_le_mul hr' hh (by positivity) ln2_pos.le,
       mul_le_mul_of_nonneg_right hr' (Nat.cast_nonneg (α := ℝ) t)]
   intro label s hs
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := A) (β := Word Bool (2*(K*t)))

@@ -1,7 +1,13 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TruthMines.Results.LonelyRunnerShiftedLacunary.TwoStepPhaseSeparation
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -49,7 +55,7 @@ R. Kim, and B. Bu (`arXiv:2610.40694v3`, Dec 2026, Section 21):
 namespace TruthMines.LonelyRunnerShiftedLacunary
 
 open scoped BigOperators
-open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
+open MeasureTheory Set
 
 /-! ### Explicit pairwise-disjoint closed-interval lists and Lebesgue measure -/
 
@@ -589,7 +595,7 @@ private lemma subdivideAndPruneOne_props {v s δ h : ℝ} {p : ℝ × ℝ}
     have hhigh : t ≤ ((m : ℝ) + 1 - δ - s) / v := le_trans ht.2 (min_le_right _ _)
     rw [div_le_iff₀ hv] at hlow
     rw [le_div_iff₀ hv] at hhigh
-    exact distInt_ge_of_mem_Icc_int (m := m) (by linarith) (by linarith)
+    exact distInt_ge_of_Icc (m) (by linarith) (by linarith)
   have hpair_map :
       ((Finset.Icc ⌊v * p.1 + s⌋ ⌈v * p.2 + s⌉).toList.map (clipGoodForInt v s δ p)).Pairwise
         (fun q₁ q₂ ↦ Disjoint (Set.Icc q₁.1 q₁.2) (Set.Icc q₂.1 q₂.2)) := by
@@ -618,13 +624,10 @@ private lemma subdivideAndPruneOne_props {v s δ h : ℝ} {p : ℝ × ℝ}
   · linarith
   · have hge_δ : δ ≤ distInt (v * t + s) := not_lt.mp hlt_δ
     set m : ℤ := ⌊v * t + s⌋
-    have hf_eq : (m : ℝ) + Int.fract (v * t + s) = v * t + s := Int.floor_add_fract (v * t + s)
-    have hm_low : (m : ℝ) + δ ≤ v * t + s := by
-      unfold distInt at hge_δ
-      linarith [le_trans hge_δ (min_le_left _ _)]
-    have hm_high : v * t + s ≤ (m : ℝ) + 1 - δ := by
-      unfold distInt at hge_δ
-      linarith [le_trans hge_δ (min_le_right _ _)]
+    have hm_low : (m : ℝ) + δ ≤ v * t + s :=
+      (le_distInt_iff_floor_Icc.mp hge_δ).1
+    have hm_high : v * t + s ≤ (m : ℝ) + 1 - δ :=
+      (le_distInt_iff_floor_Icc.mp hge_δ).2
     have hm_mem : m ∈ (Finset.Icc ⌊v * p.1 + s⌋ ⌈v * p.2 + s⌉).toList := by
       rw [Finset.mem_toList, Finset.mem_Icc]
       refine ⟨Int.floor_mono (by nlinarith [htp.1]),

@@ -17,7 +17,7 @@ two-point spaces gives a two-colouring of the entire graph.
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum Finset
+open TruthMines.Core.Combinatorics.GraphSpectrum Finset
 open scoped Classical
 
 namespace TruthMines.Results.GraphCompleteness
@@ -87,9 +87,9 @@ theorem local_two (g : G.Eligible) (h : localCost G ≤ 2) : G.Maps (.clique 2) 
     exact (isClosed_discrete s).preimage hc
   have ok (E : Finset (G.V × G.V)) : (⋂ e ∈ E, good e).Nonempty := by
     let s := E.image Prod.fst ∪ E.image Prod.snd
-    let A := restrict G (s : Set G.V)
+    let A := Graph.induced G (s : Set G.V)
     have a : A.Small := inferInstanceAs (Finite s)
-    obtain ⟨f, hf⟩ := finite_two a ((le_localCost g a (incl _ _)).trans h)
+    obtain ⟨f, hf⟩ := finite_two a ((le_localCost g a (Graph.induced_maps _ _)).trans h)
     let c (x : G.V) : Fin 2 := if hx : x ∈ s then f ⟨x, hx⟩ else 0
     refine ⟨c, Set.mem_iInter₂.mpr ?_⟩
     rintro ⟨x,y⟩ e

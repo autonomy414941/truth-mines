@@ -20,8 +20,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {ι : Type} [Fintype ι] {c w : ι → ℕ} {α : ℝ}
 
 def loss (c w : ι → ℕ) (α : ℝ) (T : ℕ) (t : ι → ℕ) :=

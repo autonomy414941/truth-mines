@@ -15,10 +15,10 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d : ℕ} (V : Submodule ℝ (Space d)) (p : Probe d) (g : Orth d)
   {P Q : Measure (Space d)} {A B : ℝ}
@@ -90,7 +90,7 @@ lemma contrast_succ (R h : ℝ) (k : ℕ) (x : Space d) :
     Inside.int (noise_norm d) ((readout_cont V p g (ha b)).comp (by fun_prop))
   have hz : axis d 0 = 0 := by simp [axis]
   simp only [contrast,band,Bool.not_false,Bool.not_true,
-    readout_half V p g ((ha _).cloud R 0) ((ha _).cloud R h),readout_cloud V p g (ha _),
+    readout_half V p g (inside_cloud (ha _) R 0) (inside_cloud (ha _) R h),readout_cloud V p g (ha _),
     hz,add_zero,integral_sub (hb _ _) (hb _ _)]
   ring
 

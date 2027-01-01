@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods Core.Combinatorics.Words Cobham.Morphism Filter
+open Core.Combinatorics.Words Cobham.Morphism Filter
 open scoped Classical
 
 variable {A : Type} {d : ℕ → ℤ} {i j : ℕ} {u w : List ℤ}

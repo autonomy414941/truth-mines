@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Core.LinearAlgebra.Matrix.TraceTwo
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
@@ -18,6 +18,7 @@ Only one further inverse of τ(m) is needed in the reduction.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.LinearAlgebra
 

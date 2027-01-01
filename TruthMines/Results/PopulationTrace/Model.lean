@@ -15,9 +15,7 @@ namespace TruthMines.Results.PopulationTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real AverageTrace CircularTrace
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}
@@ -30,8 +28,6 @@ instance : Inhabited (Population n) where
     nonneg := fun _ => ite_nonneg zero_le_one le_rfl
     support := fun x h => ite_eq_right (by intro he; simp [he] at h)
     normalized := by simp }
-
-
 
 lemma channel_mean (p : Parameter) (P : Population n) (F : Bits → ℝ) :
     (channel p P).E F = ∑ x ∈ words 2 n, P.mass x * (trace p x).E F := rfl

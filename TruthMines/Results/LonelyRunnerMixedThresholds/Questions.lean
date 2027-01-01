@@ -1,8 +1,14 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerMixedThresholds.NonFiniteDetermination
 public import TruthMines.Results.LonelyRunnerMixedThresholds.BoundaryConvexHull
 public import TruthMines.Results.LonelyRunnerMixedThresholds.NonConvexStaircase
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -63,7 +69,7 @@ def MixedLonelinessNotFinitelyDetermined : Prop :=
   ∀ k : ℕ, 3 ≤ k → ∀ F : Finset (Fin k → ℕ),
     ∃ d : Fin k → ℝ, IsValidThresholdVec d ∧
       (∀ s ∈ F, IsDistinctPosSpeeds s →
-        ∃ t : ℝ, ∀ i : Fin k, d i ≤ TruthMines.LonelyRunnerSpectralGap.distInt ((s i : ℝ) * t)) ∧
+        ∃ t : ℝ, ∀ i : Fin k, d i ≤ distInt ((s i : ℝ) * t)) ∧
       d ∉ mixedLonelinessParamSpace k
 
 theorem mixedLonelinessNotFinitelyDetermined_proved :

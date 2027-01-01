@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5 UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5 UnadaptedReslicing
 
 /-- Actual moving data with the precise radial weights used in the
 six-field transport equations. -/

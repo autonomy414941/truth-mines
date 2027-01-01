@@ -15,7 +15,7 @@ cycle structure, primitivity or alphabet size.
 `onset (2*m)` from [Charge.lean](Charge.lean), an explicit and very large
 integer. The automaton model is the one in
 [AutomataAndCorank](../CernyCubicResetBound/AutomataAndCorank.lean).
-`Transitive` in [Statement](../TransitiveReset/Statement.lean) is strong
+`Transitive` in [PermutationWords.Basic](../../Core/Automata/PermutationWords/Basic.lean) is strong
 connectivity using just the injective letters. On a finite state set
 these are precisely the permutations, and positive words in them
 realize their group. Equivalently some subset of the letters generates
@@ -70,7 +70,7 @@ $(|S|+\min(k|S|,n))n^2$ pays $k$ times the word length.
 
 ### A nearly constant mass on a small fiber
 
-[Balanced.lean](Balanced.lean) and its prerequisites develop the
+[Balanced.lean](../../Core/Automata/MassBalance/Balanced.lean) and its prerequisites develop the
 variational estimate from [the general research draft](https://github.com/tomato414941/truth-mines/pull/481).
 This part needs no permutation group. If $S$ is slow and $n\le k|S|$,
 put $V=40000(1+1000k)^3 k^3$. For $50k\le n$ and $4V(L+1)\le n^2$
@@ -88,7 +88,7 @@ The main issue is uniformity in $u$ after the fiber has been chosen.
    $100\sum_j\phi((pw)_j)+c|w|-\sum_i p_i$. The empty word bounds the
    total mass. A competitor $q$ yields a response $w$ whose value for
    $q$ can be compared with the value at $p$ for every $uw$.
-2. Before choosing $w$, use [Design](Design.lean) and [Mass](Mass.lean)
+2. Before choosing $w$, use [Design](../../Core/LinearAlgebra/OptimalDesign.lean) and [Mass](../../Core/Automata/MassBalance/Mass.lean)
    to sample prefix words of length at most $L$ with expected length
    at most one and at least half the probability on the empty word.
    For every $v$ within the horizon and every fiber indicator $h$,
@@ -98,15 +98,15 @@ The main issue is uniformity in $u$ after the fiber has been chosen.
    This follows by maximizing a regularized determinant on the finite
    set of distinct word actions, with prices $|v|+1$.
 3. Choose $q$ to be the mean sampled mass plus $2c$ spread uniformly on
-   $S$. By [Potential](Potential.lean), $c|w|\le200n+4c$, and the sum of
+   $S$. By [Potential](../../Core/Automata/MassBalance/Potential.lean), $c|w|\le200n+4c$, and the sum of
    the utility gain from the perturbation and the Jensen gaps from the
    mixture is at most $c/20$. Slowness retains at least $3|S|/4$ states
    in $Sw$. Small loads would make the perturbation too profitable.
-   Counting also by total mass and fiber sizes, [Fibers](Fibers.lean)
+   Counting also by total mass and fiber sizes, [Fibers](../../Core/Automata/MassBalance/Fibers.lean)
    leaves at least $|S|/4$ outputs with fiber size at most $10k$, mean
    load between $1$ and $1000k$, and Jensen gap at most $c/(3|S|)$.
 4. The tangent gap at mean $y$ for a sample load $x$ is exactly
-   $(x-y)^2/((1+x)(1+y)^2)$. In [Variation](Variation.lean) the
+   $(x-y)^2/((1+x)(1+y)^2)$. In [Variation](../../Core/Automata/MassBalance/Variation.lean) the
    second-moment test bounds the largest deviation by the square root
    of a multiple of the second moment. Substitution in the tangent
    gap bound controls the factor $1+x$ and yields the displayed
@@ -121,7 +121,7 @@ Each atom can be steered into $F$ within $n$ letters by transitivity,
 so $p_x\le z+1\le 1000k+2$. Set $g_x=\lfloor Dp_x\rfloor$.
 
 [Weights](Weights.lean) and [Means](Means.lean) apply the
-[permutation cost elimination](../TransitiveReset/Iteration.lean)
+[permutation cost elimination](../../Core/Automata/PermutationWords/Placement/Iteration.lean)
 to $g$ and its complement in $D(1000k+2)$. The weighted table is the
 sum of the original costs of missing the complements of singletons,
 with coefficients $g_x$. It has a bound depending only on $k$ because

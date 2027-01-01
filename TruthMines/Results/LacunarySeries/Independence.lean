@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Directions
 public import TruthMines.Results.LacunarySeries.Rays
 public import TruthMines.Results.LacunarySeries.Transfer
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Algebraic independence of lacunary values and their Euler derivatives
@@ -17,6 +18,8 @@ public section
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

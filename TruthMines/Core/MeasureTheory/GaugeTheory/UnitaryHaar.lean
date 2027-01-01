@@ -23,6 +23,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
+open TruthMines.Core.LinearAlgebra
+
 open BigOperators Matrix Finset _root_.MeasureTheory Set Metric
 open scoped Matrix
 variable {N : ℕ}

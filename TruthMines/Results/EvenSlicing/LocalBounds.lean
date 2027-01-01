@@ -9,6 +9,7 @@ public import TruthMines.Results.EvenSlicing.Overlap
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_anti scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -17,7 +18,7 @@ namespace TruthMines.EvenSlicing
 
 open TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 namespace Slice
 
@@ -67,7 +68,7 @@ lemma mid_local {N i : ℕ} (hi : i ≤ N) {x y : Space d} (a : A.Near E N i x)
   have e := E.drift (by positivity) (A.near_gap E hi a)
     (hxy.trans (mul_le_mul_of_nonneg_right factorLength_ge hs.le))
   refine e.2.trans ?_
-  dsimp only [Core.TransportDual.monomial]
+  dsimp only [Core.Analysis.TransportDual.monomial]
   rw [baseCost, mul_pow, mul_pow, ← mul_assoc]
   gcongr
   omega

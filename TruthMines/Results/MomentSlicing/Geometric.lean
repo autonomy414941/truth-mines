@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.MomentSlicing.Statement
 public import TruthMines.Results.MomentSlicing.Limited
+public import TruthMines.Core.Analysis.GeometricBand
 
 /-!
 # Summing the normalized prices of a distance threshold
@@ -10,6 +11,7 @@ public import TruthMines.Results.MomentSlicing.Limited
 @[expose] public section
 
 open TruthMines.Core.Analysis.SlicedTransport
+open TruthMines.Core.Analysis.GeometricBand (scale scale_decay scale_pos)
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
@@ -18,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 
 open Finset
 
@@ -42,18 +44,6 @@ lemma target_compare (hk : 0 < k) (ht : 0 < t) (h0 : 0 ≤ a) (ha : a ≤ s-1) (
       (Real.rpow_le_rpow (by positivity) (hl.trans hu) h0)
   exact Real.rpow_le_rpow_of_exponent_ge (by positivity) hl hb
 
-lemma scale_decay (ha : 0 < a) (i : ℕ) :
-    (1+a) * (scale (i+1))^a ≤ (scale i)^a := by
-  have hi := scale_pos (i+1)
-  have he : 1 ≤ log 256 := by
-    rw [show (256:ℝ) = 2^8 by norm_num,Real.log_pow]
-    norm_num
-    linarith [Real.log_two_gt_d9]
-  rw [← scale_step i,Real.mul_rpow (by norm_num) hi.le, Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 256)]
-  apply mul_le_mul_of_nonneg_right _ (by positivity)
-  exact (by linarith [mul_le_mul_of_nonneg_right he ha.le] :
-    1+a ≤ log 256 * a + 1).trans (Real.add_one_le_exp _)
-
 lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s ≤ k)
     (ht : 0 < t) : Funded s (t^(k+1)/t^s * (4 * lossFactor q)) (target hk ht).cost := by
   let a := (q-1)/(q+1)
@@ -69,7 +59,7 @@ lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s
   refine (sum_le_sum (s := range (N+1)) (fun i _ =>
     target_compare hk ht ha.le hs (by linarith) (scale_pos (i+1)))).trans ?_
   rw [← Finset.mul_sum,← hl]
-  exact mul_le_mul_of_nonneg_left (Profile.geometric_total (by positivity) ha
+  exact mul_le_mul_of_nonneg_left (TruthMines.Core.Analysis.GeometricBand.geometric_total (by positivity) ha
     (fun i => scale (i+1) ^ a) (fun i => Real.rpow_pos_of_pos (scale_pos _) _)
     (fun i => scale_decay ha (i+1)) N) (by positivity)
 

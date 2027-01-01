@@ -2,7 +2,7 @@ module
 
 public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 public import TruthMines.Core.NumberTheory.Arith.Place.Budget
-public import TruthMines.Results.NumberFieldSubexponentialAbc.Statement
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 set_option autoImplicit false
 
@@ -14,13 +14,15 @@ Public definitions and claim statements for `TruthMines.Results.NumberFieldNonWi
 
 @[expose] public section
 
+open TruthMines.Core.NumberTheory (logarithmicRadical)
+
 namespace TruthMines.NumberFieldNonWieferich
 
 open scoped Classical NumberField
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.NumberFieldSubexponentialAbc
 
 /-- A finite place `𝔭 : FinPlace K` is **non-Wieferich in base `α`** (`α : 𝓞 K`) if `α ∉ 𝔭.asIdeal`
 and `α ^ (Ideal.absNorm 𝔭.asIdeal - 1) - 1 ∉ 𝔭.asIdeal ^ 2`. -/
@@ -70,6 +72,7 @@ namespace TruthMines.Results.NumberFieldNonWieferich.Claim
 open scoped NumberField
 open NumberField
 open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldNonWieferich
 

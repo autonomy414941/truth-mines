@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.DiscreteContinuousRep
-public import TruthMines.Core.Geometry.EtaleMotives.NativeDiscreteResolution
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.NativeDiscreteResolution
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -19,7 +19,7 @@ open CategoryTheory Limits TopRep ContRepresentation HomologicalComplex
 open _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.PadicHodge
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 

@@ -16,7 +16,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -80,7 +80,6 @@ theorem capacity_sharp (hd : 0 < d) (hd' : d < 1) (he : 0 < ε) :
   obtain ⟨K,hk,h⟩ := sharp_price hd hd' he
   filter_upwards [eventually_ge_atTop 2, eventually_large d K he] with q hq hl
   exact capacity_le_of_information hq hd hd' fun _ P => information_sharp hd hd' he hk hl h P
-
 
 end
 

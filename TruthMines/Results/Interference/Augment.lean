@@ -15,9 +15,9 @@ and the deletion of the earlier event.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt twice sum_eval)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt sum_eval)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 open Batch
 
 variable {P D E : Type} [Fintype P] [DecidableEq P] [DecidableEq D] [DecidableEq E]
@@ -25,26 +25,12 @@ variable {P D E : Type} [Fintype P] [DecidableEq P] [DecidableEq D] [DecidableEq
 
 def aug (n : ℕ) : ZMod 2 := if n = 0 then 1 else 0
 
-theorem tests {X : Type} {B : X → Prop} {z : Ch X} (h : On B z)
-    {u v : X → ZMod 2} (e : ∀ x, B x → u x = v x) : z u = z v := by
-  induction h with
-  | zero => rfl
-  | atom hz => exact e _ hz
-  | add _ _ u v => exact congrArg₂ (· + ·) u v
-
-theorem test_zero {X : Type} {B : X → Prop} {z : Ch X} (h : On B z)
-    {u : X → ZMod 2} (e : ∀ x, B x → u x = 0) : z u = 0 := by
-  induction h with
-  | zero => rfl
-  | atom hz => exact e _ hz
-  | add _ _ u v => exact (congrArg₂ (· + ·) u v).trans (zero_add _)
-
 private theorem shifted (r : E → E → Prop)
     (ih : Log.bd r x (fun y => aug y.dim) = 0) (n : ℕ) :
     Log.bd r x (fun y => aug (y.dim + n)) = 0 := by
   by_cases hn : n = 0
   · simpa only [hn,Nat.add_zero] using ih
-  apply test_zero (Log.faces r x)
+  apply On.eval_zero (Log.faces r x)
   intro y _
   simp [aug,hn]
 
@@ -69,9 +55,9 @@ private theorem closed_pair (r : E → E → Prop) [IsStrictOrder E r] (x : Log 
     ⟨i,by simp,j,by simp,ne⟩
   by_cases hij : r i j
   · simp [tip,loose,cuts,powers_two,filter_insert,filter_singleton,Lower,Below,
-      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,twice]
+      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,CharTwo.add_self_eq_zero]
   · simp [more,tip,loose,cuts,powers_two,filter_insert,filter_singleton,Lower,Below,
-      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,twice]
+      ne,ne.symm,h,g,hij,hji,sdiff_singleton_eq_erase,pt,Log.dim,CharTwo.add_self_eq_zero]
 
 theorem Log.augmented (r : E → E → Prop) [IsStrictOrder E r] (x : Log P D E) :
     Log.bd r x (fun y => aug y.dim) = 0 := by
@@ -79,10 +65,10 @@ theorem Log.augmented (r : E → E → Prop) [IsStrictOrder E r] (x : Log P D E)
   induction x with
   | start B =>
     simp only [bd,sum_eval,pt,dim]
-    simpa [aug,SetAgreement.unitTerm] using Box.cuts_unit B (∅ : Finset ℕ)
+    simpa [aug,TruthMines.Core.Distributed.ExecutionCells.unitTerm] using Box.cuts_unit B (∅ : Finset ℕ)
   | commit l s ih =>
     by_cases large : 2 < s.card
-    · apply test_zero (faces r _)
+    · apply On.eval_zero (faces r _)
       intro y hy
       have h := hy.degree.1
       rw [dim] at h
@@ -106,7 +92,7 @@ theorem Cell.augmented (r : E → E → Prop) [IsStrictOrder E r] (c : Cell P D 
   classical
   rcases c with ⟨x,s⟩
   by_cases large : 1 < s.card
-  · apply test_zero (faces r _)
+  · apply On.eval_zero (faces r _)
     intro y hy
     have h := hy.degree
     change y.dim + 1 = x.dim + s.card at h
@@ -118,6 +104,6 @@ theorem Cell.augmented (r : E → E → Prop) [IsStrictOrder E r] (c : Cell P D 
   · simp [card_eq_zero.mp e,tip,loose,cuts,filter_singleton]
   obtain ⟨i,rfl⟩ := card_eq_one.mp e
   simp [tip,loose,cuts,powers_one,filter_insert,filter_singleton,Lower,Below,
-    pt,dim,Log.dim,twice]
+    pt,dim,Log.dim,CharTwo.add_self_eq_zero]
 
 end TruthMines.Results.Interference

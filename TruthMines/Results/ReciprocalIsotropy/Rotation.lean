@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.ReciprocalIsotropy.Arrangement
 public import TruthMines.Results.ReciprocalIsotropy.Phase
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Rotating two Gaussian samples
@@ -16,6 +17,7 @@ determinant, giving a cross product of reciprocal projections.
 
 open MeasureTheory ProbabilityTheory Set Real Finset
 open scoped RealInnerProductSpace
+open TruthMines.Core.Probability.GaussianProjection
 open ContinuousLinearMap (rotation)
 
 noncomputable section

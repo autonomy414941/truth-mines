@@ -18,7 +18,7 @@ The reference sequence need not stay away from zero.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.Analysis
 
 open Filter Real
 
@@ -100,4 +100,4 @@ theorem not_self [l.NeBot] (hl : l ≤ atTop) (hy : ∀ᶠ n in l, y n ≠ 0) :
 
 end ExpGap
 
-end TruthMines.Core
+end TruthMines.Core.Analysis

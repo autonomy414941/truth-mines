@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FractionalSpectrum.Pentagon
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.CapacityLift.Route
 public import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Tactic.NormNum
@@ -11,7 +11,7 @@ in distinguishability notation (disjoint union in confusability notation). -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset Real SimpleGraph TruthMines.Results.FractionalSpectrum
+open Finset Real SimpleGraph TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.CapacityLift
 
 namespace Wheel
@@ -48,8 +48,8 @@ theorem code (a : Bool) : IsCode graph (inner a) := by
   · intro x y ne
     have e : ∀ i j : Site, i ≠ j → Near i j ∨ Near (2*i) (2*j) := by decide
     rcases e x y ne with h|h
-    · exact ⟨0,h⟩
-    · exact ⟨1,h⟩
+    · exact ⟨0,(near_iff_add _ _).mp h⟩
+    · exact ⟨1,(near_iff_add _ _).mp h⟩
 
 theorem ge_one (a : Bool) : 1 ≤ size a := by
   cases a

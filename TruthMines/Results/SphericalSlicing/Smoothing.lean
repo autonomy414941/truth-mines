@@ -59,7 +59,7 @@ lemma smooth_far {r : ℝ} (hr : 0 < r) (hh : 0 ≤ h) (hm : Measurable f)
   rw [he, show 2 * (h/a) = 2 * √(k:ℝ) * (h/r) by unfold a; field_simp] at H
   exact H
 
-export TruthMines.Core.RadialDecay (cap cap_nonneg cap_le_one)
+export TruthMines.Core.Analysis.RadialDecay (cap cap_nonneg cap_le_one)
 
 def capCost (n : ℕ) := (8 * (2*(n:ℝ)+1))^n
 

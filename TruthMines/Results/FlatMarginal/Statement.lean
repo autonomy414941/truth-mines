@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
@@ -28,9 +29,6 @@ abbrev Op (R : Type) [Fintype R] := Module.End ℂ (Vec R)
 variable {I S J E R : Type} [Fintype I] [Fintype S] [Fintype J] [Fintype E] [Fintype R]
 variable {η c : ℝ}
 
-def avg (v : E → ℝ) : ℝ := (Fintype.card E : ℝ)⁻¹ * ∑ a, v a
-def avgC (v : E → ℂ) : ℂ := (Fintype.card E : ℂ)⁻¹ * ∑ a, v a
-
 /-- Pairing of the matrix units of a pure state with a coefficient array. -/
 def eval (v : I → ℂ) (A : I → I → ℂ) : ℂ :=
   ∑ i, ∑ j, v i * conj (v j) * A i j
@@ -40,10 +38,12 @@ on the orthogonal complement of the scalar matrices. The condition
 applies to all complex coefficient arrays. -/
 structure Ensemble (v : E → I → ℂ) (η : ℝ) : Prop where
   unit : ∀ a, ∑ i, ‖v a i‖^2 = 1
-  mean : ∀ A : I → I → ℂ, avgC (fun a => eval (v a) A) = avgC (fun i => A i i)
+  mean : ∀ A : I → I → ℂ,
+    Finset.expect Finset.univ (fun a => eval (v a) A) = Finset.expect Finset.univ (fun i => A i i)
   moment : ∀ A : I → I → ℂ,
-    avg (fun a => ‖eval (v a) A‖^2) ≤
-      (1 - η) * ‖avgC (fun i => A i i)‖^2 + η * avg (fun j => ∑ i, ‖A i j‖^2)
+    Finset.expect Finset.univ (fun a => ‖eval (v a) A‖^2) ≤
+      (1 - η) * ‖Finset.expect Finset.univ (fun i => A i i)‖^2 +
+        η * Finset.expect Finset.univ (fun j => ∑ i, ‖A i j‖^2)
 
 /-- The linear image of the pure state with amplitudes v, from the
 images B of the matrix units. -/

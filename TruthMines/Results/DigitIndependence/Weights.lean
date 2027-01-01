@@ -12,10 +12,12 @@ noncomputable section
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable [Sampling] {a p M : ℕ} [Fact p.Prime] {i j : ℕ → ℕ}
 
@@ -69,15 +71,15 @@ namespace Read
 
 theorem congr (hu : Read w c z u) (he : u =ᶠ[along] v) : Read w c z v := by
   have hv : Moderate v := by
-    obtain ⟨B,hB,h⟩ := hu.1
-    exact ⟨B,hB,(he.and h).mono fun _ h => h.1 ▸ h.2⟩
+    obtain ⟨B,hB,h⟩ := moderate_iff.mp hu.1
+    exact moderate_iff.mpr ⟨B,hB,(he.and h).mono fun _ h => h.1 ▸ h.2⟩
   exact ⟨hv,by rw [← (value_eq hu.1 hv).mpr (atScale_eq.mpr he)]; exact hu.2⟩
 
 theorem add (hu : Read w c z u) (hv : Read w c z v) : Read w c z (u+v) :=
   ⟨hu.1.add hv.1,by rw [value_add hu.1 hv.1]; exact hu.2.add hv.2⟩
 
 theorem sub (hu : Read w c z u) (hv : Read w c z v) : Read w c z (u-v) :=
-  ⟨moderate_sub hu.1 hv.1,by rw [value_sub hu.1 hv.1]; exact hu.2.sub hv.2⟩
+  ⟨Moderate.sub hu.1 hv.1,by rw [value_sub hu.1 hv.1]; exact hu.2.sub hv.2⟩
 
 theorem shifted (ha : 1 < a) (hz : ∀ k, Moderate (z k)) (k : T)
     (hj : ∀ᶠ n in along, j n ≤ M*n) :

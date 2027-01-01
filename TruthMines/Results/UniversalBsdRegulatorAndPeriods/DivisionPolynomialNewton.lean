@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -317,7 +318,7 @@ theorem galoisTorsionRep_conjQ
         intro hmem
         rw [(ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ z).mpr hmem] at hPz
         dsimp [qbarToComplexPoint] at hPz
-        rw [Point.map_some, affineEqPointEquiv_some] at hPz
+        simp only [Point.map_some, affineCurveEqPointEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk] at hPz
         nomatch hPz
       have hcz_not : starRingEnd ℂ z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) :=
         mt hconj_Λ.mpr hz_not
@@ -325,11 +326,12 @@ theorem galoisTorsionRep_conjQ
       obtain ⟨_, hpt_cz⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hcz_not
       rw [hpt_z] at hPz
       dsimp [qbarToComplexPoint] at hPz
-      rw [Point.map_some, affineEqPointEquiv_some] at hPz
+      simp only [Point.map_some, affineCurveEqPointEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk] at hPz
       have hinj := Affine.Point.some.inj hPz
       rw [Point.map_some, hpt_cz]
       dsimp [qbarToComplexPoint]
-      erw [Point.map_some, affineEqPointEquiv_some]
+      erw [Point.map_some]
+      change Point.some (conjQ x : ℂ) (conjQ y : ℂ) _ = _
       congr 1
       · have hx_eq : (x : ℂ) = XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z := hinj.1
         change (conjQ x : ℂ) = XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (starRingEnd ℂ z)
@@ -549,7 +551,7 @@ private theorem GHom_topLeft_and_row3
       change (ellLvl ℓ n) • T_n = 0
       have h1 : (ellLvl ℓ n) • Point.map (W' := E.toAffine) (σ : GQ).toAlgHom
           (D.divPt (ellLvl ℓ n)) = (ellLvl ℓ n) • D.divPt (ellLvl ℓ n) := by
-        rw [← map_nsmul, D.nsmul_divPt, point_map_toBaseChangePoint E (σ : GQ).toAlgHom S]
+        rw [← map_nsmul, D.nsmul_divPt, point_map_baseChangePointHom E (σ : GQ).toAlgHom S]
       have hsplit : Point.map (W' := E.toAffine) (σ : GQ).toAlgHom (D.divPt (ellLvl ℓ n)) =
           T_n + D.divPt (ellLvl ℓ n) := by dsimp [T_n]; abel
       have h2 := congrArg (fun X ↦ (ellLvl ℓ n) • X) hsplit
@@ -2574,40 +2576,6 @@ theorem sub_mem_formalDiskSubgroup_of_good_reduction
     · exact hWX_ne hWX_res0
     · exact hWY_ne (by linear_combination hWY_res0)
 
-/-- Group homomorphism on affine points induced by a field homomorphism `f : F →+* K`. -/
-def ringHomPointMap {F K : Type*} [Field F] [DecidableEq F] [Field K] [DecidableEq K]
-    (W : WeierstrassCurve F) (f : F →+* K) :
-    W.toAffine.Point →+ (W.map f).toAffine.Point where
-  toFun P := match P with
-    | 0 => 0
-    | Point.some x y h =>
-        Point.some (f x) (f y) ((W.toAffine.map_nonsingular f.injective x y).mpr h)
-  map_zero' := rfl
-  map_add' := by
-    rintro (_ | ⟨x₁, y₁, h₁⟩) (_ | ⟨x₂, y₂, h₂⟩)
-    any_goals rfl
-    by_cases hxy : x₁ = x₂ ∧ y₁ = W.toAffine.negY x₂ y₂
-    · rw [Point.add_of_Y_eq hxy.1 hxy.2,
-        Point.add_of_Y_eq (congrArg f hxy.1) (by rw [hxy.2, W.toAffine.map_negY])]
-    · have hxy' : ¬(f x₁ = f x₂ ∧ f y₁ = (W.map f).toAffine.negY (f x₂) (f y₂)) := by
-        rintro ⟨hx', hy'⟩
-        rw [W.toAffine.map_negY] at hy'
-        exact hxy ⟨f.injective hx', f.injective hy'⟩
-      simp only [Point.add_some hxy, Point.add_some hxy',
-        W.toAffine.map_addX, W.toAffine.map_addY, W.toAffine.map_slope]
-
-/-- Injectivity of `ringHomPointMap W f`. -/
-theorem ringHomPointMap_injective {F K : Type*} [Field F] [DecidableEq F] [Field K] [DecidableEq K]
-    (W : WeierstrassCurve F) (f : F →+* K) :
-    Function.Injective (ringHomPointMap W f) := by
-  rintro (_ | ⟨x₁, y₁, h₁⟩) (_ | ⟨x₂, y₂, h₂⟩) h
-  · rfl
-  · exact (Point.some_ne_zero _ h.symm).elim
-  · exact (Point.some_ne_zero _ h).elim
-  · rw [ringHomPointMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Point.some.injEq] at h
-    rw [Point.some.injEq]
-    exact ⟨f.injective h.1, f.injective h.2⟩
-
 private lemma norm_intCast_qpbar_eq_one_of_not_dvd {p : ℕ} [Fact p.Prime] {z : ℤ}
     (hz : ¬ (p : ℤ) ∣ z) : ‖(z : Qpbar p)‖ = 1 := by
   have hp : p.Prime := Fact.out
@@ -2667,10 +2635,10 @@ theorem good_model_inertia_fixes_coprime_torsion
       change Point.map σ.toAlgHom (e_chg 0) = e_chg (σ_W 0)
       rw [map_zero, map_zero, map_zero, map_zero]
     | some x y hns =>
-      dsimp only [e_chg, σ_W, AddEquiv.trans_apply, AddMonoidHom.comp_apply,
-        AddEquiv.coe_toAddMonoidHom, ringHomPointMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
+      simp only [e_chg, σ_W, AddEquiv.trans_apply, AddMonoidHom.comp_apply,
+        AddEquiv.coe_toAddMonoidHom, ringHomPointMap_some,
         affineCurveEqPointEquiv, variableChangePointEquiv, AddEquiv.symm_mk,
-        AddEquiv.coe_mk, Equiv.coe_fn_symm_mk, Equiv.coe_fn_mk, variableChangePointFun]
+        AddEquiv.coe_mk, Equiv.coe_fn_symm_mk, Equiv.coe_fn_mk]
       change Point.map σ.toAlgHom (Point.some _ _ _) = Point.some _ _ _
       rw [Point.map_some, Point.some.injEq]
       change σ (variableChangeXInv C_good x) = variableChangeXInv C_good (σ x) ∧
@@ -5222,7 +5190,7 @@ theorem shortWeierstrass_divPoly_eval_qbar
     have hPC_some : ∃ hnsC, qbarToComplexPoint A B (Point.some x y hns) =
         Point.some (x : ℂ) (y : ℂ) hnsC := by
       dsimp [qbarToComplexPoint]
-      rw [Point.map_some, affineEqPointEquiv_some]
+      rw [Point.map_some]
       exact ⟨_, rfl⟩
     obtain ⟨hnsC, hPC_eq⟩ := hPC_some
     have hz_not : z ∉ Λ := by

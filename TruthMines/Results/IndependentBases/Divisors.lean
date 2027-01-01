@@ -15,9 +15,12 @@ amount to the logarithm of the difference.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable [Sampling] {K : Type} [Field K] [NumberField K] {v w : Place K}
@@ -101,7 +104,7 @@ theorem den_ne (u : ℕ → ℚ) : atScale (den u) ≠ 0 :=
 
 theorem den_moderate {B : ℝ} (hB : 0 < B) (h : ∀ᶠ n in along, log (u n).den ≤ B * n) :
     Moderate (den u) := by
-  refine ⟨B,hB,?_⟩
+  refine moderate_iff.mpr ⟨B,hB,?_⟩
   filter_upwards [h] with n hn
   rw [den,height_rat_eq_log_max,
     Rat.num_natCast,Int.natAbs_natCast,Rat.den_natCast,max_eq_left (u n).den_pos]

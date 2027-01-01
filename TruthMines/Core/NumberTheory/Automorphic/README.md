@@ -1087,3 +1087,14 @@ global integral on the actual quotient by rational matrices and the adelic
 center, its functional equation and both residues for rationally invariant inputs
 continuous on the norm-one group and with all square height moments. Cuspidal corollaries in higher rank explicitly assume
 decay; this does not identify a completed Euler product.
+
+## Archimedean Weil groups, representations, and local factors
+
+[ArchimedeanWeil/](ArchimedeanWeil/README.md) (MIT) formalizes the archimedean
+Weil groups `W_ℂ` and `W_ℝ`, the classification of their irreducible and
+semisimple continuous finite-dimensional complex representations (and
+`d`-dimensional semisimple archimedean Langlands parameters, alongside
+non-semisimple counterexamples), Tate–Langlands local `L`-, `ε`-, and
+`γ`-factors built on Mathlib's `Complex.Gammaℝ` and `Complex.Gammaℂ` (with
+representation-level functoriality and uniqueness), and Tate's archimedean
+local zeta integrals and functional equation on the convergence strip.

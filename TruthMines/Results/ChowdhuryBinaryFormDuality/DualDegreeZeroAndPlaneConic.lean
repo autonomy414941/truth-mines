@@ -44,7 +44,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ChowdhuryBinaryFormDuality
 
-open Finset Matrix TruthMines.ArcMatrix
+open Finset Matrix TruthMines.Core.LinearAlgebra.ArcMatrix
 
 theorem forall_fin_two {P : Fin 2 → Prop} (hZero : P 0) (hOne : P 1) : ∀ i : Fin 2, P i :=
   Fin.cases hZero (Fin.cases hOne fun i => i.elim0)

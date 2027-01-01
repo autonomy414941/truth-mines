@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- The six actual heterogeneous mixed tensor components, all in the
 same weighted frame and with their genuine finite lower slots. -/

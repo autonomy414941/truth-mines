@@ -84,11 +84,11 @@ theorem fourierBlocksRepresentation_apply_row
   let U := h.linearIsometryEquiv.symm
   let T := blockOperator (repeatFourierBlocks A)
   change ‖U.conjStarAlgEquiv T‖ = ‖A‖
-  have he : U.conjStarAlgEquiv T = TruthMines.Core.conjIsometry U T := by
+  have he : U.conjStarAlgEquiv T = TruthMines.Core.OperatorTheory.conjIsometry U T := by
     apply ContinuousLinearMap.ext
     intro v
-    rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, TruthMines.Core.conjIsometry_apply]
-  rw [he, TruthMines.Core.norm_conjIsometry]
+    rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, TruthMines.Core.OperatorTheory.conjIsometry_apply]
+  rw [he, TruthMines.Core.OperatorTheory.norm_conjIsometry]
   exact (norm_blockOperator _).trans (norm_repeatFourierBlocks A)
 
 theorem isometry_fourierBlocksRepresentation

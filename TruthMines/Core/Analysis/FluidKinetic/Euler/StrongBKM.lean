@@ -47,7 +47,7 @@ incompressible Euler equations (`ν = 0`) on `𝕋³ = (ℝ/ℤ)³` in `H^m(𝕋
 namespace TruthMines.Core.Analysis.FluidKinetic.Euler
 
 open MeasureTheory Set Filter Topology ComplexConjugate
-open scoped InnerProductSpace NNReal ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped InnerProductSpace NNReal ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open TruthMines.Core.Analysis.FluidKinetic
 open TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 

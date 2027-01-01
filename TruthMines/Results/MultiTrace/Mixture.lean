@@ -12,7 +12,7 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real LargeAlphabetDeletion
 
 variable {α β : Type} {t : ℕ}
 
@@ -45,14 +45,14 @@ namespace Parameter
 variable (p : Parameter)
 
 lemma active_sandwich (ht : 0 < t) (n : ℕ) :
-    let H := (p.masks t n).E (fun w => entropy (shapes (p.active ht) (live w)))
-    H ≤ entropy (p.skeleton t n) ∧ entropy (p.skeleton t n) ≤ log ((n:ℝ)+1) + H := by
-  let F (w : Frames t) := shapes (p.active ht) (live w)
-  have he : entropy (p.skeleton t n) = entropy ((p.masks t n).bind F) :=
-    entropy_formula (p.skeleton_mixture ht n)
+    let H := ((Parameter.masks p) t n).E (fun w => entropy (shapes ((Parameter.active p) ht) (live w)))
+    H ≤ entropy ((Parameter.skeleton p) t n) ∧ entropy ((Parameter.skeleton p) t n) ≤ log ((n:ℝ)+1) + H := by
+  let F (w : Frames t) := shapes ((Parameter.active p) ht) (live w)
+  have he : entropy ((Parameter.skeleton p) t n) = entropy (((Parameter.masks p) t n).bind F) :=
+    entropy_formula ((Parameter.skeleton_mixture p) ht n)
   rw [he]
   refine ⟨bind_lower _ _,?_⟩
-  let G (j : Fin (n+1)) := shapes (p.active ht) j.val
+  let G (j : Fin (n+1)) := shapes ((Parameter.active p) ht) j.val
   let Q := fair (Fin (n+1)) (by simp)
   apply bind_upper _ _ (Q.bind G)
   intro w hw s hs

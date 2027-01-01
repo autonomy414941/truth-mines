@@ -1,14 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularMarkedLineDescent
-public import TruthMines.Core.Geometry.EtaleMotives.LineBundleFrames
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.LineBundleFrames
 /-! # Descent from ordinary covering opens of a locally free line
 Uniqueness is certified by its regular section; no global frame or cover
 by one chosen system of homogeneous coordinates is required. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory TopologicalSpace TopologicalSpace.Opens
 open scoped nonZeroDivisors
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u v
 variable {X : Scheme.{u}} {M N : X.Modules} {ι : Type v}

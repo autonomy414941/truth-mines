@@ -12,8 +12,8 @@ component can contribute. This is not an element of a completion of A_*. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory
 open scoped DirectSum
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {K : Type u} [Field K] {X : Scheme.{u}}

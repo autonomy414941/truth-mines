@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.Taylor
-public import TruthMines.Results.MahlerPeriods.FiniteCoefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.FiniteCoefficients
 public import TruthMines.Results.MahlerPeriods.TraceHeight
 
 /-!
@@ -14,14 +14,20 @@ independence condition on the germs, the weights, or the parameter.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along_le)
 
 open Core.NumberTheory.Transcendence Filter
 
 variable {I : Type} [Fintype I] {u : I → ℕ → ℂ} {t : ℕ → ℂ} {f : I → ℂ → ℂ} {z : ℂ}
 
 theorem Generated.together (h : ∀ i, Generated (u i)) :
-    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧
       ∀ i, u i ∈ generators qbar x := by
   unfold Generated at h
   choose ι fi x hx hu using h
@@ -33,7 +39,7 @@ theorem Generated.together (h : ∀ i, Generated (u i)) :
 
 theorem Generated.together_finite (h : ∀ i, Generated (u i)) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ) (G : IntermediateField ℚ ℂ),
-      (∀ i, Controlled (x i)) ∧ Module.Finite ℚ G ∧ ∀ i, u i ∈ generators G x := by
+      (∀ i, LinearHeight (x i)) ∧ Module.Finite ℚ G ∧ ∀ i, u i ∈ generators G x := by
   obtain ⟨ι, _, x, hx, hu⟩ := Generated.together h
   choose G hg hm using fun i => finite_generators (hu i)
   exact ⟨ι, inferInstance, x, _, hx, finite_sup hg Finset.univ, fun i =>

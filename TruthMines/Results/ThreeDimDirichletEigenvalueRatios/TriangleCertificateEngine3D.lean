@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Verification.MomentCertificateKernel
 public import TruthMines.Results.ThreeDimDirichletEigenvalueRatios.Full3DSystem
 public import TruthMines.Results.DirichletEigenvalueRatioBounds.CertificateBatching
 
@@ -30,6 +31,10 @@ set_option autoImplicit false
 
 open scoped BigOperators
 open TruthMines.DirichletEigenvalueRatioBounds
+
+open TruthMines.Core.Verification
+open TruthMines.Core.Verification.SparseAffineFormScaling
+open TruthMines.Core.Verification.MomentCertificateKernel
 
 namespace TruthMines.ThreeDimDirichletEigenvalueRatios
 
@@ -220,7 +225,7 @@ def addTermsStrict (w : Int) : Acc64 → List (Fin 63 × Int) → Acc64
       match (acc.addAtStrict (Nat.succ idx.val) prod).forceStrict with
       | ⟨acc'⟩ => addTermsStrict w acc' rest
 
-def addScaledFormStrict (a : Acc64) (w : Int) (f : SparseForm63 Int) : Acc64 :=
+def addScaledFormStrict (a : Acc64) (w : Int) (f : SparseAffineForm 63 Int) : Acc64 :=
   if intEqB w (Int.ofNat 0) then a
   else
     match forceIntStrict (Int.mul w f.const) with
@@ -330,7 +335,17 @@ lemma evalReal_addAtStrict_var (a : Acc64) (idx : Fin 63) (d : Int) (v : Fin 63 
   simp
   ring
 
-lemma evalReal_addScaledFormStrict (a : Acc64) (w : Int) (f : SparseForm63 Int) (v : Fin 63 → ℝ) :
+private lemma addTermsStrict_eq_foldl (w : Int) (a : Acc64) (ts : List (Fin 63 × Int)) :
+    addTermsStrict w a ts =
+      ts.foldl (fun b p => b.addAtStrict (Nat.succ p.1.val) (w * p.2)) a := by
+  induction ts generalizing a with
+  | nil => rfl
+  | cons p ts ih =>
+    rcases p with ⟨idx, coeff⟩
+    simp only [addTermsStrict, forceIntStrict_eq, Acc64.forceStrict_eq, Int.mul_def, List.foldl_cons]
+    exact ih _
+
+lemma evalReal_addScaledFormStrict (a : Acc64) (w : Int) (f : SparseAffineForm 63 Int) (v : Fin 63 → ℝ) :
     (a.addScaledFormStrict w f).evalReal v =
       a.evalReal v + (w : ℝ) * (f.map (Int.cast : Int → ℝ)).eval v := by
   unfold addScaledFormStrict
@@ -341,24 +356,11 @@ lemma evalReal_addScaledFormStrict (a : Acc64) (w : Int) (f : SparseForm63 Int) 
   · have hbeq : (w == 0) = false := beq_false_of_ne hw
     rw [hbeq]
     simp only [Bool.false_eq_true, ↓reduceIte, forceIntStrict_eq, Acc64.forceStrict_eq, Int.mul_def]
-    have hterms :
-        ∀ (ts : List (Fin 63 × Int)) (acc : Acc64),
-          (addTermsStrict w acc ts).evalReal v =
-            acc.evalReal v +
-              (w : ℝ) * (ts.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
-      intro ts
-      induction ts with
-      | nil => intro acc; simp [addTermsStrict]
-      | cons hd tl ih =>
-        intro acc
-        rcases hd with ⟨idx, coeff⟩
-        simp only [addTermsStrict, forceIntStrict_eq, Acc64.forceStrict_eq, Int.mul_def,
-          List.map_cons, List.sum_cons]
-        rw [ih, evalReal_addAtStrict_var]
-        push_cast
-        ring
-    rw [hterms f.terms (a.addAtStrict 0 (w * f.const)), evalReal_addAtStrict_zero,
-      SparseForm63.eval_map_intCast]
+    rw [addTermsStrict_eq_foldl,
+      eval_foldl_scaledTerms v (fun b : Acc64 => b.evalReal v)
+        (fun b idx z => b.addAtStrict (Nat.succ idx.val) z)
+        (fun b idx z => evalReal_addAtStrict_var b idx z v),
+      evalReal_addAtStrict_zero, SparseAffineForm.eval_map_intCast_sum]
     push_cast
     ring
 
@@ -395,53 +397,22 @@ end Acc64
 
 /-! ### Kernel-Reducible `ℚ` Builder `buildFull3DSystemQ` -/
 
-def formZero63Q : SparseForm63 ℚ := { const := Rat.ofInt 0, terms := [] }
-
-def formConst63Q (c : ℚ) : SparseForm63 ℚ := { const := c, terms := [] }
-
-def formVar63Q (k : Fin 63) : SparseForm63 ℚ := { const := Rat.ofInt 0, terms := [(k, Rat.ofInt 1)] }
-
-def formAdd63Q (a b : SparseForm63 ℚ) : SparseForm63 ℚ :=
-  { const := ratAdd a.const b.const, terms := a.terms ++ b.terms }
-
-def formSmul63Q (s : ℚ) (a : SparseForm63 ℚ) : SparseForm63 ℚ :=
-  { const := ratMul s a.const, terms := a.terms.map (fun p => (p.1, ratMul s p.2)) }
-
-def formSub63Q (a b : SparseForm63 ℚ) : SparseForm63 ℚ :=
-  formAdd63Q a (formSmul63Q (Rat.ofInt (-1)) b)
-
-@[simp] lemma formZero63Q_eq : formZero63Q = (SparseForm63.zero : SparseForm63 ℚ) := rfl
-@[simp] lemma formConst63Q_eq (c : ℚ) : formConst63Q c = SparseForm63.ofConst c := rfl
-@[simp] lemma formVar63Q_eq (k : Fin 63) : formVar63Q k = (SparseForm63.ofVar k : SparseForm63 ℚ) := rfl
-
-@[simp]
-lemma formAdd63Q_eq (a b : SparseForm63 ℚ) : formAdd63Q a b = a.add b := by
-  simp [formAdd63Q, SparseForm63.add]
-
-@[simp]
-lemma formSmul63Q_eq (s : ℚ) (a : SparseForm63 ℚ) : formSmul63Q s a = a.smul s := by
-  simp [formSmul63Q, SparseForm63.smul]
-
-@[simp]
-lemma formSub63Q_eq (a b : SparseForm63 ℚ) : formSub63Q a b = a.sub b := by
-  simp [formSub63Q, SparseForm63.sub]
-
-def massForm63Q (i j : ModeIdx) : SparseForm63 ℚ :=
-  if i = j then formConst63Q (Rat.ofInt 1) else formVar63Q idxM63
+def massForm63Q (i j : ModeIdx) : SparseAffineForm 63 ℚ :=
+  if i = j then formConstQ (Rat.ofInt 1) else formVarQ idxM63
 
 @[simp]
 lemma massForm63Q_eq (i j : ModeIdx) : massForm63Q i j = massForm63 (F := ℚ) i j := by
   unfold massForm63Q massForm63; split_ifs <;> rfl
 
-def derivForm63Q (beta : ℚ) (i j : ModeIdx) (a b : Axis3D) : SparseForm63 ℚ :=
+def derivForm63Q (beta : ℚ) (i j : ModeIdx) (a b : Axis3D) : SparseAffineForm 63 ℚ :=
   match symAxisPair5_3D a b with
-  | some s => formVar63Q (idxG_63 i j s)
+  | some s => formVarQ (idxG_63 i j s)
   | none =>
-    formSub63Q
-      (formSub63Q
-        (formSmul63Q (traceFactorQ beta i j) (massForm63Q i j))
-        (formVar63Q (idxG_63 i j ⟨0, by decide⟩)))
-      (formVar63Q (idxG_63 i j ⟨3, by decide⟩))
+    formSubQ
+      (formSubQ
+        (formSmulQ (traceFactorQ beta i j) (massForm63Q i j))
+        (formVarQ (idxG_63 i j ⟨0, by decide⟩)))
+      (formVarQ (idxG_63 i j ⟨3, by decide⟩))
 
 @[simp]
 lemma derivForm63Q_eq (beta : ℚ) (i j : ModeIdx) (a b : Axis3D) :
@@ -449,63 +420,63 @@ lemma derivForm63Q_eq (beta : ℚ) (i j : ModeIdx) (a b : Axis3D) :
   unfold derivForm63Q derivForm63
   cases symAxisPair5_3D a b <;> simp
 
-def gramSlotForm63Q (beta x y : ℚ) : GramSlot3D → GramSlot3D → SparseForm63 ℚ
+def gramSlotForm63Q (beta x y : ℚ) : GramSlot3D → GramSlot3D → SparseAffineForm 63 ℚ
   | .F i, .F j => massForm63Q i j
-  | .F i, .P j a | .P j a, .F i => formVar63Q (idxX1_63 i j a)
-  | .F _, .Q _ _ | .Q _ _, .F _ => formZero63Q
-  | .F i, .U2 | .U2, .F i => if i.val = 0 then formZero63Q else formVar63Q idxC2_63
-  | .F i, .U3 | .U3, .F i => if i.val = 0 then formZero63Q else formVar63Q idxC3_63
-  | .P i a, .P j b => formVar63Q (idxX2_63 i j a b)
+  | .F i, .P j a | .P j a, .F i => formVarQ (idxX1_63 i j a)
+  | .F _, .Q _ _ | .Q _ _, .F _ => formZeroQ
+  | .F i, .U2 | .U2, .F i => if i.val = 0 then formZeroQ else formVarQ idxC2_63
+  | .F i, .U3 | .U3, .F i => if i.val = 0 then formZeroQ else formVarQ idxC3_63
+  | .P i a, .P j b => formVarQ (idxX2_63 i j a b)
   | .P i a, .Q j b | .Q j b, .P i a =>
       if a = b then
         let coeff : ℚ := ratDiv (ratNeg (modeExpQ beta j)) (ratAdd (modeExpQ beta i) (modeExpQ beta j))
-        formSmul63Q coeff (massForm63Q i j)
+        formSmulQ coeff (massForm63Q i j)
       else
-        formZero63Q
-  | .P i a, .U2 | .U2, .P i a => formVar63Q (idxR2_63 i a)
-  | .P i a, .U3 | .U3, .P i a => formVar63Q (idxR3_63 i a)
+        formZeroQ
+  | .P i a, .U2 | .U2, .P i a => formVarQ (idxR2_63 i a)
+  | .P i a, .U3 | .U3, .P i a => formVarQ (idxR3_63 i a)
   | .Q i a, .Q j b => derivForm63Q beta i j a b
   | .Q i a, .U2 | .U2, .Q i a =>
       if i.val = 0 then
-        formSmul63Q (ratDiv (ratSub (Rat.ofInt 1) x) (Rat.ofInt 2)) (formVar63Q (idxR2_63 ⟨0, by decide⟩ a))
+        formSmulQ (ratDiv (ratSub (Rat.ofInt 1) x) (Rat.ofInt 2)) (formVarQ (idxR2_63 ⟨0, by decide⟩ a))
       else
-        formSmul63Q (Rat.ofInt (-1)) (formVar63Q (idxH2_63 a))
+        formSmulQ (Rat.ofInt (-1)) (formVarQ (idxH2_63 a))
   | .Q i a, .U3 | .U3, .Q i a =>
       if i.val = 0 then
-        formSmul63Q (ratDiv (ratSub (Rat.ofInt 1) y) (Rat.ofInt 2)) (formVar63Q (idxR3_63 ⟨0, by decide⟩ a))
+        formSmulQ (ratDiv (ratSub (Rat.ofInt 1) y) (Rat.ofInt 2)) (formVarQ (idxR3_63 ⟨0, by decide⟩ a))
       else
-        formSmul63Q (Rat.ofInt (-1)) (formVar63Q (idxH3_63 a))
-  | .U2, .U2 => formConst63Q (Rat.ofInt 1)
-  | .U3, .U3 => formConst63Q (Rat.ofInt 1)
-  | .U2, .U3 | .U3, .U2 => formZero63Q
+        formSmulQ (Rat.ofInt (-1)) (formVarQ (idxH3_63 a))
+  | .U2, .U2 => formConstQ (Rat.ofInt 1)
+  | .U3, .U3 => formConstQ (Rat.ofInt 1)
+  | .U2, .U3 | .U3, .U2 => formZeroQ
 
 @[simp]
 lemma gramSlotForm63Q_eq (beta x y : ℚ) (s1 s2 : GramSlot3D) :
     gramSlotForm63Q beta x y s1 s2 = gramSlotForm63 (F := ℚ) beta x y s1 s2 := by
   cases s1 <;> cases s2 <;> simp [gramSlotForm63Q, gramSlotForm63, neg_div]
 
-def chordForm63Q (lo hi : ℚ) (form : SparseForm63 ℚ) : SparseForm63 ℚ :=
-  formSub63Q (formSmul63Q (ratAdd lo hi) form) (formConst63Q (ratMul lo hi))
+def chordForm63Q (lo hi : ℚ) (form : SparseAffineForm 63 ℚ) : SparseAffineForm 63 ℚ :=
+  formSubQ (formSmulQ (ratAdd lo hi) form) (formConstQ (ratMul lo hi))
 
 @[simp]
-lemma chordForm63Q_eq (lo hi : ℚ) (form : SparseForm63 ℚ) :
+lemma chordForm63Q_eq (lo hi : ℚ) (form : SparseAffineForm 63 ℚ) :
     chordForm63Q lo hi form = chordForm63 (F := ℚ) lo hi form := by
   simp [chordForm63Q, chordForm63]
 
-def shiftedEnergyForm63Q (beta : ℚ) (w : ℚ × ℚ) (ax : Axis3D) (shift : ℚ) : SparseForm63 ℚ :=
+def shiftedEnergyForm63Q (beta : ℚ) (w : ℚ × ℚ) (ax : Axis3D) (shift : ℚ) : SparseAffineForm 63 ℚ :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let term (i j : ModeIdx) (mult : ℚ) : SparseForm63 ℚ :=
+  let term (i j : ModeIdx) (mult : ℚ) : SparseAffineForm 63 ℚ :=
     let wi := if i.val = 0 then w.1 else w.2
     let wj := if j.val = 0 then w.1 else w.2
     let weight : ℚ := ratMul (ratMul wi wj) mult
     let fac : ℚ := traceFactorQ beta i j
     let cst : ℚ := ratDiv (ratMul (Rat.ofInt 2) fac) (ratAdd (modeExpQ beta i) (modeExpQ beta j))
-    formSmul63Q weight
-      (formAdd63Q
-        (formSmul63Q (ratSub fac shift) (formVar63Q (idxX2_63 i j ax ax)))
-        (formSmul63Q cst (massForm63Q i j)))
-  formAdd63Q (formAdd63Q (term m0 m0 (Rat.ofInt 1)) (term m0 m1 (Rat.ofInt 2))) (term m1 m1 (Rat.ofInt 1))
+    formSmulQ weight
+      (formAddQ
+        (formSmulQ (ratSub fac shift) (formVarQ (idxX2_63 i j ax ax)))
+        (formSmulQ cst (massForm63Q i j)))
+  formAddQ (formAddQ (term m0 m0 (Rat.ofInt 1)) (term m0 m1 (Rat.ofInt 2))) (term m1 m1 (Rat.ofInt 1))
 
 @[simp]
 lemma shiftedEnergyForm63Q_eq (beta : ℚ) (w : ℚ × ℚ) (ax : Axis3D) (shift : ℚ) :
@@ -519,21 +490,21 @@ def buildFull3DSystemQ
     Full3DSystemForms ℚ :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let mForm := formVar63Q idxM63
-  let c2Form := formVar63Q idxC2_63
-  let c3Form := formVar63Q idxC3_63
-  let overlapU1 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 ℚ :=
-    formAdd63Q
-      (formSmul63Q al.1 (formVar63Q (idxX1_63 m0 m0 ax)))
-      (formSmul63Q al.2 (formVar63Q (idxX1_63 m0 m1 ax)))
-  let overlapU2 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 ℚ :=
-    formAdd63Q
-      (formSmul63Q al.1 (formVar63Q (idxR2_63 m0 ax)))
-      (formSmul63Q al.2 (formVar63Q (idxR2_63 m1 ax)))
-  let overlapU3 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 ℚ :=
-    formAdd63Q
-      (formSmul63Q al.1 (formVar63Q (idxR3_63 m0 ax)))
-      (formSmul63Q al.2 (formVar63Q (idxR3_63 m1 ax)))
+  let mForm := formVarQ idxM63
+  let c2Form := formVarQ idxC2_63
+  let c3Form := formVarQ idxC3_63
+  let overlapU1 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 ℚ :=
+    formAddQ
+      (formSmulQ al.1 (formVarQ (idxX1_63 m0 m0 ax)))
+      (formSmulQ al.2 (formVarQ (idxX1_63 m0 m1 ax)))
+  let overlapU2 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 ℚ :=
+    formAddQ
+      (formSmulQ al.1 (formVarQ (idxR2_63 m0 ax)))
+      (formSmulQ al.2 (formVarQ (idxR2_63 m1 ax)))
+  let overlapU3 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 ℚ :=
+    formAddQ
+      (formSmulQ al.1 (formVarQ (idxR3_63 m0 ax)))
+      (formSmulQ al.2 (formVarQ (idxR3_63 m1 ax)))
   let eq0 := overlapU1 alZ .zAxis
   let eq1 := overlapU2 alZ .zAxis
   let eq2 := overlapU3 alZ .zAxis
@@ -544,19 +515,19 @@ def buildFull3DSystemQ
   let ineqY := shiftedEnergyForm63Q beta alY .yAxis y
   let ineqX := shiftedEnergyForm63Q beta alX .xAxis x
   let ineqW :=
-    formAdd63Q
-      (formAdd63Q
-        (formAdd63Q
-          (formSmul63Q (ratSub w (Rat.ofInt 1)) (chordForm63Q C.mLo C.mHi mForm))
-          (formSmul63Q (ratSub w x) (chordForm63Q C.c2Lo C.c2Hi c2Form)))
-        (formSmul63Q (ratSub w y) (chordForm63Q C.c3Lo C.c3Hi c3Form)))
-      (formConst63Q (ratSub (traceFactorQ beta m1 m1) w))
-  let ineqMlo := formSub63Q mForm (formConst63Q C.mLo)
-  let ineqMhi := formSub63Q (formConst63Q C.mHi) mForm
-  let ineqC2lo := formSub63Q c2Form (formConst63Q C.c2Lo)
-  let ineqC2hi := formSub63Q (formConst63Q C.c2Hi) c2Form
-  let ineqC3lo := formSub63Q c3Form (formConst63Q C.c3Lo)
-  let ineqC3hi := formSub63Q (formConst63Q C.c3Hi) c3Form
+    formAddQ
+      (formAddQ
+        (formAddQ
+          (formSmulQ (ratSub w (Rat.ofInt 1)) (chordForm63Q C.mLo C.mHi mForm))
+          (formSmulQ (ratSub w x) (chordForm63Q C.c2Lo C.c2Hi c2Form)))
+        (formSmulQ (ratSub w y) (chordForm63Q C.c3Lo C.c3Hi c3Form)))
+      (formConstQ (ratSub (traceFactorQ beta m1 m1) w))
+  let ineqMlo := formSubQ mForm (formConstQ C.mLo)
+  let ineqMhi := formSubQ (formConstQ C.mHi) mForm
+  let ineqC2lo := formSubQ c2Form (formConstQ C.c2Lo)
+  let ineqC2hi := formSubQ (formConstQ C.c2Hi) c2Form
+  let ineqC3lo := formSubQ c3Form (formConstQ C.c3Lo)
+  let ineqC3hi := formSubQ (formConstQ C.c3Hi) c3Form
   { gram16 := fun r s => gramSlotForm63Q beta x y (decodeGramSlot3D r) (decodeGramSlot3D s)
     mixed4 := mixed4Entry3D
     grad3 := fun r s => derivForm63Q beta m0 m1 (Axis3D.ofIdx r) (Axis3D.ofIdx s)
@@ -587,44 +558,44 @@ theorem buildFull3DSystemQ_eq
 
 @[simp]
 private lemma map_ratCast63_zero (v : Fin 63 → ℝ) :
-    ((SparseForm63.zero : SparseForm63 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = 0 := by
-  simp [SparseForm63.zero, SparseForm63.map, SparseForm63.eval]
+    ((SparseAffineForm.zero : SparseAffineForm 63 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = 0 := by
+  simp [SparseAffineForm.zero, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
 private lemma map_ratCast63_ofConst (c : ℚ) (v : Fin 63 → ℝ) :
-    ((SparseForm63.ofConst c).map (Rat.cast : ℚ → ℝ)).eval v = (c : ℝ) := by
-  simp [SparseForm63.ofConst, SparseForm63.map, SparseForm63.eval]
+    ((SparseAffineForm.ofConst c).map (Rat.cast : ℚ → ℝ)).eval v = (c : ℝ) := by
+  simp [SparseAffineForm.ofConst, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
 private lemma map_ratCast63_ofVar (k : Fin 63) (v : Fin 63 → ℝ) :
-    ((SparseForm63.ofVar k : SparseForm63 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = v k := by
-  simp [SparseForm63.ofVar, SparseForm63.map, SparseForm63.eval]
+    ((SparseAffineForm.ofVar k : SparseAffineForm 63 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = v k := by
+  simp [SparseAffineForm.ofVar, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
-private lemma map_ratCast63_add (a b : SparseForm63 ℚ) (v : Fin 63 → ℝ) :
+private lemma map_ratCast63_add (a b : SparseAffineForm 63 ℚ) (v : Fin 63 → ℝ) :
     ((a.add b).map (Rat.cast : ℚ → ℝ)).eval v =
       (a.map (Rat.cast : ℚ → ℝ)).eval v + (b.map (Rat.cast : ℚ → ℝ)).eval v := by
-  rw [SparseForm63.eval_map_ratCast, SparseForm63.eval_map_ratCast, SparseForm63.eval_map_ratCast]
-  unfold SparseForm63.add; dsimp only
+  rw [SparseAffineForm.eval_map_ratCast_sum, SparseAffineForm.eval_map_ratCast_sum, SparseAffineForm.eval_map_ratCast_sum]
+  unfold SparseAffineForm.add; dsimp only
   induction a.terms with
   | nil => simp; ring
   | cons hd tl ih => simp at ih ⊢; linarith
 
 @[simp]
-private lemma map_ratCast63_smul (s : ℚ) (a : SparseForm63 ℚ) (v : Fin 63 → ℝ) :
+private lemma map_ratCast63_smul (s : ℚ) (a : SparseAffineForm 63 ℚ) (v : Fin 63 → ℝ) :
     ((a.smul s).map (Rat.cast : ℚ → ℝ)).eval v =
       (s : ℝ) * (a.map (Rat.cast : ℚ → ℝ)).eval v := by
-  rw [SparseForm63.eval_map_ratCast, SparseForm63.eval_map_ratCast]
-  unfold SparseForm63.smul; dsimp only
+  rw [SparseAffineForm.eval_map_ratCast_sum, SparseAffineForm.eval_map_ratCast_sum]
+  unfold SparseAffineForm.smul; dsimp only
   induction a.terms with
   | nil => simp
   | cons hd tl ih => simp [List.map_cons] at ih ⊢; linarith
 
 @[simp]
-private lemma map_ratCast63_sub (a b : SparseForm63 ℚ) (v : Fin 63 → ℝ) :
+private lemma map_ratCast63_sub (a b : SparseAffineForm 63 ℚ) (v : Fin 63 → ℝ) :
     ((a.sub b).map (Rat.cast : ℚ → ℝ)).eval v =
       (a.map (Rat.cast : ℚ → ℝ)).eval v - (b.map (Rat.cast : ℚ → ℝ)).eval v := by
-  unfold SparseForm63.sub
+  unfold SparseAffineForm.sub
   rw [map_ratCast63_add, map_ratCast63_smul]; simp; ring
 
 private lemma massForm63_ratCast_eval (i j : ModeIdx) (v : Fin 63 → ℝ) :
@@ -693,9 +664,9 @@ private lemma buildFull3DSystem_ineq_ratCast_eval
     (beta : ℚ) (alZ alY alX : ℚ × ℚ) (x y w : ℚ) (C : CubeCell3D) (idx : Fin 10)
     (v : Fin 63 → ℝ) :
     ((((buildFull3DSystem (F := ℚ) beta alZ alY alX x y w C).inequalities.getD idx.val
-        SparseForm63.zero).map (Rat.cast : ℚ → ℝ)).eval v) =
+        SparseAffineForm.zero).map (Rat.cast : ℚ → ℝ)).eval v) =
       (((buildFull3DSystem (F := ℝ) beta alZ alY alX (x : ℝ) (y : ℝ) (w : ℝ) C).inequalities.getD
-        idx.val SparseForm63.zero).eval v) := by
+        idx.val SparseAffineForm.zero).eval v) := by
   rcases idx with ⟨i, hi⟩
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
       i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 := by omega
@@ -826,7 +797,7 @@ lemma gram16Entry3D_bary_eval (beta : ℚ)
       | U2 =>
         simp only [gramSlotForm63]
         split_ifs
-        · simp only [SparseForm63.eval_smul, SparseForm63.eval_ofVar]
+        · simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
           calc ((1 - (θ0 * x0 + θ1 * x1 + θ2 * x2)) / 2) * v (idxR2_63 ⟨0, by decide⟩ a)
               = (((θ0 + θ1 + θ2) - (θ0 * x0 + θ1 * x1 + θ2 * x2)) / 2) *
                   v (idxR2_63 ⟨0, by decide⟩ a) := by rw [hθ]
@@ -835,7 +806,7 @@ lemma gram16Entry3D_bary_eval (beta : ℚ)
       | U3 =>
         simp only [gramSlotForm63]
         split_ifs
-        · simp only [SparseForm63.eval_smul, SparseForm63.eval_ofVar]
+        · simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
           calc ((1 - (θ0 * y0 + θ1 * y1 + θ2 * y2)) / 2) * v (idxR3_63 ⟨0, by decide⟩ a)
               = (((θ0 + θ1 + θ2) - (θ0 * y0 + θ1 * y1 + θ2 * y2)) / 2) *
                   v (idxR3_63 ⟨0, by decide⟩ a) := by rw [hθ]
@@ -847,7 +818,7 @@ lemma gram16Entry3D_bary_eval (beta : ℚ)
       | Q j b =>
         simp only [gramSlotForm63]
         split_ifs
-        · simp only [SparseForm63.eval_smul, SparseForm63.eval_ofVar]
+        · simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
           calc ((1 - (θ0 * x0 + θ1 * x1 + θ2 * x2)) / 2) * v (idxR2_63 ⟨0, by decide⟩ b)
               = (((θ0 + θ1 + θ2) - (θ0 * x0 + θ1 * x1 + θ2 * x2)) / 2) *
                   v (idxR2_63 ⟨0, by decide⟩ b) := by rw [hθ]
@@ -859,7 +830,7 @@ lemma gram16Entry3D_bary_eval (beta : ℚ)
       | Q j b =>
         simp only [gramSlotForm63]
         split_ifs
-        · simp only [SparseForm63.eval_smul, SparseForm63.eval_ofVar]
+        · simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
           calc ((1 - (θ0 * y0 + θ1 * y1 + θ2 * y2)) / 2) * v (idxR3_63 ⟨0, by decide⟩ b)
               = (((θ0 + θ1 + θ2) - (θ0 * y0 + θ1 * y1 + θ2 * y2)) / 2) *
                   v (idxR3_63 ⟨0, by decide⟩ b) := by rw [hθ]
@@ -896,7 +867,7 @@ private lemma shiftedEnergyForm63_bary_eval
            ((2 * traceFactor beta m1 m1 / (modeExp beta m1 + modeExp beta m1) : ℚ) : ℝ) *
              (massForm63 (F := ℝ) m1 m1).eval v) := by
     unfold shiftedEnergyForm63; dsimp only
-    simp only [↓reduceIte, h10, SparseForm63.eval_add, SparseForm63.eval_smul, SparseForm63.eval_ofVar]
+    simp only [↓reduceIte, h10, SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
     rfl
   rw [hexp (θ0 * τ0 + θ1 * τ1 + θ2 * τ2), hexp τ0, hexp τ1, hexp τ2]
   have h1 : (1 : ℝ) = θ0 + θ1 + θ2 := hθ.symm
@@ -927,9 +898,9 @@ lemma buildFull3DSystem_ineq_indep_ge4
     (beta : ℚ) (alZ alY alX : ℚ × ℚ) (x y w x' y' w' : ℝ) (C : CubeCell3D)
     (idx : Fin 10) (hge : 4 ≤ idx.val) :
     (buildFull3DSystem (F := ℝ) beta alZ alY alX x y w C).inequalities.getD idx.val
-        SparseForm63.zero =
+        SparseAffineForm.zero =
       (buildFull3DSystem (F := ℝ) beta alZ alY alX x' y' w' C).inequalities.getD idx.val
-        SparseForm63.zero := by
+        SparseAffineForm.zero := by
   rcases idx with ⟨i, hi⟩
   dsimp only at hge ⊢
   obtain rfl | rfl | rfl | rfl | rfl | rfl :
@@ -944,13 +915,13 @@ lemma buildFull3DSystem_ineq_bary_eval
     let yθ := θ0 * y0 + θ1 * y1 + θ2 * y2
     let wθ := θ0 * w0 + θ1 * w1 + θ2 * w2
     (((buildFull3DSystem (F := ℝ) beta alZ alY alX xθ yθ wθ C).inequalities.getD idx.val
-        SparseForm63.zero).eval v) =
+        SparseAffineForm.zero).eval v) =
       θ0 * (((buildFull3DSystem (F := ℝ) beta alZ alY alX x0 y0 w0 C).inequalities.getD idx.val
-        SparseForm63.zero).eval v) +
+        SparseAffineForm.zero).eval v) +
       θ1 * (((buildFull3DSystem (F := ℝ) beta alZ alY alX x1 y1 w1 C).inequalities.getD idx.val
-        SparseForm63.zero).eval v) +
+        SparseAffineForm.zero).eval v) +
       θ2 * (((buildFull3DSystem (F := ℝ) beta alZ alY alX x2 y2 w2 C).inequalities.getD idx.val
-        SparseForm63.zero).eval v) := by
+        SparseAffineForm.zero).eval v) := by
   intro xθ yθ wθ
   obtain h0 | h1 | h2 | h3 : idx.val = 0 ∨ idx.val = 1 ∨ idx.val = 2 ∨ idx.val = 3 := by omega
   · rw [h0]; exact shiftedEnergyForm63_bary_eval beta alZ .zAxis w0 w1 w2 θ0 θ1 θ2 hθ v
@@ -958,10 +929,10 @@ lemma buildFull3DSystem_ineq_bary_eval
   · rw [h2]; exact shiftedEnergyForm63_bary_eval beta alX .xAxis x0 x1 x2 θ0 θ1 θ2 hθ v
   · rw [h3]
     dsimp only [buildFull3DSystem, getD_cons_succ, getD_cons_zero, xθ, yθ, wθ]
-    simp only [SparseForm63.eval_add, SparseForm63.eval_smul, SparseForm63.eval_ofConst]
-    set cm := (chordForm63 (F := ℝ) C.mLo C.mHi (SparseForm63.ofVar idxM63)).eval v
-    set cc2 := (chordForm63 (F := ℝ) C.c2Lo C.c2Hi (SparseForm63.ofVar idxC2_63)).eval v
-    set cc3 := (chordForm63 (F := ℝ) C.c3Lo C.c3Hi (SparseForm63.ofVar idxC3_63)).eval v
+    simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofConst]
+    set cm := (chordForm63 (F := ℝ) C.mLo C.mHi (SparseAffineForm.ofVar idxM63)).eval v
+    set cc2 := (chordForm63 (F := ℝ) C.c2Lo C.c2Hi (SparseAffineForm.ofVar idxC2_63)).eval v
+    set cc3 := (chordForm63 (F := ℝ) C.c3Lo C.c3Hi (SparseAffineForm.ofVar idxC3_63)).eval v
     set tf := ((traceFactor beta ⟨1, by decide⟩ ⟨1, by decide⟩ : ℚ) : ℝ)
     calc ((θ0 * w0 + θ1 * w1 + θ2 * w2 - 1) * cm +
           (θ0 * w0 + θ1 * w1 + θ2 * w2 - (θ0 * x0 + θ1 * x1 + θ2 * x2)) * cc2 +
@@ -976,150 +947,38 @@ lemma buildFull3DSystem_ineq_bary_eval
 
 /-! ### Exact Integer Scaling, `PreRat` Caching, and Upper-Triangular Dual Accumulation -/
 
-def scaleTerms63Exact (S : Int) : List (Fin 63 × ℚ) → Option (List (Fin 63 × Int))
-  | [] => some []
-  | (k, q) :: rest =>
-    match scaleRatExactB S q, scaleTerms63Exact S rest with
-    | some m, some rest' => some ((k, m) :: rest')
-    | _, _ => none
-
-def scaleForm63Exact (S : Int) (f : SparseForm63 ℚ) : Option (SparseForm63 Int) :=
-  match scaleRatExactB S f.const, scaleTerms63Exact S f.terms with
-  | some c, some ts => some ⟨c, ts⟩
-  | _, _ => none
-
-lemma scaleForm63Exact_sound {S : Int} {f : SparseForm63 ℚ} {fi : SparseForm63 Int}
-    (h : scaleForm63Exact S f = some fi) (v : Fin 63 → ℝ) :
-    (fi.map (Int.cast : Int → ℝ)).eval v =
-      (S : ℝ) * (f.map (Rat.cast : ℚ → ℝ)).eval v := by
-  unfold scaleForm63Exact at h
-  rw [scaleRatExactB_eq] at h
-  cases hc : scaleRatExact S f.const with
-  | none => rw [hc] at h; cases h
-  | some c =>
-    rw [hc] at h
-    cases hts : scaleTerms63Exact S f.terms with
-    | none => rw [hts] at h; cases h
-    | some ts =>
-      rw [hts] at h
-      simp only [Option.some.injEq] at h
-      subst h
-      rw [SparseForm63.eval_map_ratCast, SparseForm63.eval_map_intCast]
-      dsimp only
-      rw [scaleRatExact_sound hc]
-      have hsum :
-          ∀ (l : List (Fin 63 × ℚ)) (li : List (Fin 63 × Int)),
-            scaleTerms63Exact S l = some li →
-            (li.map (fun p => (p.2 : ℝ) * v p.1)).sum =
-              (S : ℝ) * (l.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
-        intro l
-        induction l with
-        | nil =>
-          intro li hli
-          simp only [scaleTerms63Exact, Option.some.injEq] at hli
-          subst hli; simp
-        | cons hd tl ih =>
-          intro li hli
-          rcases hd with ⟨k, q⟩
-          unfold scaleTerms63Exact at hli
-          rw [scaleRatExactB_eq] at hli
-          cases hq : scaleRatExact S q with
-          | none => rw [hq] at hli; cases hli
-          | some mq =>
-            rw [hq] at hli
-            cases htl : scaleTerms63Exact S tl with
-            | none => rw [htl] at hli; cases hli
-            | some tli =>
-              rw [htl] at hli
-              simp only [Option.some.injEq] at hli
-              subst hli
-              simp only [List.map_cons, List.sum_cons]
-              rw [ih tli htl, scaleRatExact_sound hq]
-              ring
-      rw [hsum f.terms ts hts]
-      ring
-
-def scaleFormList63Exact (S : Int) : List (SparseForm63 ℚ) → Option (List (SparseForm63 Int))
-  | [] => some []
-  | f :: fs =>
-    match scaleForm63Exact S f, scaleFormList63Exact S fs with
-    | some fi, some fsi => some (fi :: fsi)
-    | _, _ => none
-
-lemma scaleFormList63Exact_length {S : Int} :
-    ∀ (fs : List (SparseForm63 ℚ)) (fsi : List (SparseForm63 Int)),
-      scaleFormList63Exact S fs = some fsi → fsi.length = fs.length
-  | [], fsi, h => by simp only [scaleFormList63Exact, Option.some.injEq] at h; subst h; rfl
-  | f :: fs, fsi, h => by
-    unfold scaleFormList63Exact at h
-    cases hf : scaleForm63Exact S f with
-    | none => rw [hf] at h; cases h
-    | some fi =>
-      rw [hf] at h
-      cases hfs : scaleFormList63Exact S fs with
-      | none => rw [hfs] at h; cases h
-      | some rest =>
-        rw [hfs] at h
-        simp only [Option.some.injEq] at h
-        subst h
-        simp [scaleFormList63Exact_length fs rest hfs]
-
-lemma scaleFormList63Exact_getD_sound {S : Int} :
-    ∀ (fs : List (SparseForm63 ℚ)) (fsi : List (SparseForm63 Int)) (i : Nat) (v : Fin 63 → ℝ),
-      scaleFormList63Exact S fs = some fsi → i < fs.length →
-      ((fsi.getD i SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v =
-        (S : ℝ) * ((fs.getD i SparseForm63.zero).map (Rat.cast : ℚ → ℝ)).eval v
-  | [], _, _, _, _, hi => by cases hi
-  | f :: fs, fsi, i, v, h, hi => by
-    unfold scaleFormList63Exact at h
-    cases hf : scaleForm63Exact S f with
-    | none => rw [hf] at h; cases h
-    | some fi =>
-      rw [hf] at h
-      cases hfs : scaleFormList63Exact S fs with
-      | none => rw [hfs] at h; cases h
-      | some rest =>
-        rw [hfs] at h
-        simp only [Option.some.injEq] at h
-        subst h
-        cases i with
-        | zero => exact scaleForm63Exact_sound hf v
-        | succ k =>
-          simp only [List.length_cons, Nat.succ_lt_succ_iff] at hi
-          exact scaleFormList63Exact_getD_sound fs rest k v hfs hi
-
 def scaleFormMat63Exact (S : Int) :
-    List (List (SparseForm63 ℚ)) → Option (List (List (SparseForm63 Int)))
+    List (List (SparseAffineForm 63 ℚ)) → Option (List (List (SparseAffineForm 63 Int)))
   | [] => some []
   | r :: rs =>
-    match scaleFormList63Exact S r, scaleFormMat63Exact S rs with
+    match scaleFormListExactB S r, scaleFormMat63Exact S rs with
     | some ri, some rsi => some (ri :: rsi)
     | _, _ => none
 
-def matFormEntry63 (fRows : List (List (SparseForm63 Int))) (r c : Nat) : SparseForm63 Int :=
-  (fRows.getD r []).getD c SparseForm63.zero
+def matFormEntry63 (fRows : List (List (SparseAffineForm 63 Int))) (r c : Nat) : SparseAffineForm 63 Int :=
+  (fRows.getD r []).getD c SparseAffineForm.zero
 
 lemma scaleFormMat63Exact_entry_sound {n : Nat} {S : Int}
-    {B : Fin n → Fin n → SparseForm63 ℚ} {rows : List (List (SparseForm63 Int))}
+    {B : Fin n → Fin n → SparseAffineForm 63 ℚ} {rows : List (List (SparseAffineForm 63 Int))}
     (h : scaleFormMat63Exact S
       ((List.finRange n).map (fun r => (List.finRange n).map (fun c => B r c))) = some rows)
     (r c : Fin n) (v : Fin 63 → ℝ) :
     ((matFormEntry63 rows r.val c.val).map (Int.cast : Int → ℝ)).eval v =
       (S : ℝ) * ((B r c).map (Rat.cast : ℚ → ℝ)).eval v := by
   have hgen :
-      ∀ (matQ : List (List (SparseForm63 ℚ))) (matI : List (List (SparseForm63 Int)))
+      ∀ (matQ : List (List (SparseAffineForm 63 ℚ))) (matI : List (List (SparseAffineForm 63 Int)))
         (ri ci : Nat),
         scaleFormMat63Exact S matQ = some matI →
         ri < matQ.length → ci < (matQ.getD ri []).length →
-        (((matI.getD ri []).getD ci SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v =
-          (S : ℝ) * (((matQ.getD ri []).getD ci SparseForm63.zero).map (Rat.cast : ℚ → ℝ)).eval v := by
+        (((matI.getD ri []).getD ci SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v =
+          (S : ℝ) * (((matQ.getD ri []).getD ci SparseAffineForm.zero).map (Rat.cast : ℚ → ℝ)).eval v := by
     intro matQ
     induction matQ with
     | nil => intros _ _ _ _ hri; cases hri
     | cons rowQ restQ ih =>
       intro matI ri ci hm hri hci
       unfold scaleFormMat63Exact at hm
-      cases hrow : scaleFormList63Exact S rowQ with
+      cases hrow : scaleFormListExactB S rowQ with
       | none => rw [hrow] at hm; cases hm
       | some rowI =>
         rw [hrow] at hm
@@ -1132,7 +991,7 @@ lemma scaleFormMat63Exact_entry_sound {n : Nat} {S : Int}
           cases ri with
           | zero =>
             dsimp only [getD_cons_zero] at hci ⊢
-            exact scaleFormList63Exact_getD_sound rowQ rowI ci v hrow hci
+            exact scaleFormListExactB_getD_sound rowQ rowI ci v hrow hci
           | succ rk =>
             simp only [List.length_cons, Nat.succ_lt_succ_iff] at hri
             dsimp only [getD_cons_succ] at hci ⊢
@@ -1143,182 +1002,30 @@ lemma scaleFormMat63Exact_entry_sound {n : Nat} {S : Int}
     dsimp only [matQ]
     rw [getD_map_eq _ (List.finRange n) r.val r [] (by simp), getD_finRange n r.val r r.isLt]
   have hc_lt : c.val < (matQ.getD r.val []).length := by rw [hrowQ]; simp
-  have hentryQ : (matQ.getD r.val []).getD c.val SparseForm63.zero = B r c := by
-    rw [hrowQ, getD_map_eq _ (List.finRange n) c.val c SparseForm63.zero (by simp),
+  have hentryQ : (matQ.getD r.val []).getD c.val SparseAffineForm.zero = B r c := by
+    rw [hrowQ, getD_map_eq _ (List.finRange n) c.val c SparseAffineForm.zero (by simp),
       getD_finRange n c.val c c.isLt]
   unfold matFormEntry63
   rw [hgen matQ rows r.val c.val h hr_lt hc_lt, hentryQ]
 
-def forceTerms63Strict : List (Fin 63 × Int) → StrictVal (List (Fin 63 × Int))
-  | [] => ⟨[]⟩
-  | (idx, val) :: ts =>
-    match forceIntStrict val, forceTerms63Strict ts with
-    | ⟨v'⟩, ⟨ts'⟩ => ⟨(idx, v') :: ts'⟩
-
 @[simp]
-lemma forceTerms63Strict_eq (ts : List (Fin 63 × Int)) : forceTerms63Strict ts = ⟨ts⟩ := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih => rcases hd with ⟨idx, val⟩; simp [forceTerms63Strict, ih]
-
-def forceForm63Strict (f : SparseForm63 Int) : StrictVal (SparseForm63 Int) :=
-  match forceIntStrict f.const, forceTerms63Strict f.terms with
-  | ⟨c'⟩, ⟨ts'⟩ => ⟨⟨c', ts'⟩⟩
-
-@[simp]
-lemma forceForm63Strict_eq (f : SparseForm63 Int) : forceForm63Strict f = ⟨f⟩ := by
-  rcases f with ⟨c, ts⟩; simp [forceForm63Strict]
-
-def forceFormList63Strict : List (SparseForm63 Int) → StrictVal (List (SparseForm63 Int))
-  | [] => ⟨[]⟩
-  | f :: fs =>
-    match forceForm63Strict f, forceFormList63Strict fs with
-    | ⟨f'⟩, ⟨fs'⟩ => ⟨f' :: fs'⟩
-
-@[simp]
-lemma forceFormList63Strict_eq (fs : List (SparseForm63 Int)) : forceFormList63Strict fs = ⟨fs⟩ := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih => simp [forceFormList63Strict, ih]
-
-def forceFormMat63Strict : List (List (SparseForm63 Int)) → StrictVal (List (List (SparseForm63 Int)))
-  | [] => ⟨[]⟩
-  | r :: rs =>
-    match forceFormList63Strict r, forceFormMat63Strict rs with
-    | ⟨r'⟩, ⟨rs'⟩ => ⟨r' :: rs'⟩
-
-@[simp]
-lemma forceFormMat63Strict_eq (rs : List (List (SparseForm63 Int))) :
-    forceFormMat63Strict rs = ⟨rs⟩ := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [forceFormMat63Strict, ih]
-
-def toPreTerms63 : List (Fin 63 × ℚ) → List (Fin 63 × PreRat)
-  | [] => []
-  | (k, q) :: ts => (k, toPreRat q) :: toPreTerms63 ts
-
-def forcePreTerms63 : List (Fin 63 × ℚ) → StrictVal (List (Fin 63 × PreRat))
-  | [] => ⟨[]⟩
-  | (k, q) :: ts =>
-    match forcePreRat q, forcePreTerms63 ts with
-    | ⟨p⟩, ⟨rest⟩ => ⟨(k, p) :: rest⟩
-
-@[simp]
-lemma forcePreTerms63_eq (ts : List (Fin 63 × ℚ)) : forcePreTerms63 ts = ⟨toPreTerms63 ts⟩ := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih => rcases hd with ⟨k, q⟩; simp [forcePreTerms63, toPreTerms63, ih]
-
-def toPreForm63 (f : SparseForm63 ℚ) : SparseForm63 PreRat :=
-  ⟨toPreRat f.const, toPreTerms63 f.terms⟩
-
-def forcePreForm63 (f : SparseForm63 ℚ) : StrictVal (SparseForm63 PreRat) :=
-  match forcePreRat f.const, forcePreTerms63 f.terms with
-  | ⟨c⟩, ⟨ts⟩ => ⟨⟨c, ts⟩⟩
-
-@[simp]
-lemma forcePreForm63_eq (f : SparseForm63 ℚ) : forcePreForm63 f = ⟨toPreForm63 f⟩ := by
-  rcases f with ⟨c, ts⟩; simp [forcePreForm63, toPreForm63]
-
-def forcePreFormList63 : List (SparseForm63 ℚ) → StrictVal (List (SparseForm63 PreRat))
-  | [] => ⟨[]⟩
-  | f :: fs =>
-    match forcePreForm63 f, forcePreFormList63 fs with
-    | ⟨p⟩, ⟨rest⟩ => ⟨p :: rest⟩
-
-@[simp]
-lemma forcePreFormList63_eq (fs : List (SparseForm63 ℚ)) :
-    forcePreFormList63 fs = ⟨fs.map toPreForm63⟩ := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih => simp [forcePreFormList63, ih]
-
-def forcePreFormMat63 : List (List (SparseForm63 ℚ)) → StrictVal (List (List (SparseForm63 PreRat)))
-  | [] => ⟨[]⟩
-  | r :: rs =>
-    match forcePreFormList63 r, forcePreFormMat63 rs with
-    | ⟨pr⟩, ⟨prs⟩ => ⟨pr :: prs⟩
-
-@[simp]
-lemma forcePreFormMat63_eq (rs : List (List (SparseForm63 ℚ))) :
-    forcePreFormMat63 rs = ⟨rs.map (List.map toPreForm63)⟩ := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [forcePreFormMat63, ih]
-
-def scalePreTerms63B (S : Int) : List (Fin 63 × PreRat) → Option (List (Fin 63 × Int))
-  | [] => some []
-  | (k, p) :: rest =>
-    match scalePreRatB S p, scalePreTerms63B S rest with
-    | some m, some rest' => some ((k, m) :: rest')
-    | _, _ => none
-
-@[simp]
-lemma scalePreTerms63B_toPreTerms (S : Int) (ts : List (Fin 63 × ℚ)) :
-    scalePreTerms63B S (toPreTerms63 ts) = scaleTerms63Exact S ts := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih =>
-    rcases hd with ⟨k, q⟩
-    unfold toPreTerms63 scalePreTerms63B scaleTerms63Exact
-    rw [scalePreRatB_toPreRat, scaleRatExactB_eq, ih]
-
-def scalePreForm63B (S : Int) (f : SparseForm63 PreRat) : Option (SparseForm63 Int) :=
-  match scalePreRatB S f.const, scalePreTerms63B S f.terms with
-  | some c, some ts => some ⟨c, ts⟩
-  | _, _ => none
-
-@[simp]
-lemma scalePreForm63B_toPreForm (S : Int) (f : SparseForm63 ℚ) :
-    scalePreForm63B S (toPreForm63 f) = scaleForm63Exact S f := by
-  rcases f with ⟨c, ts⟩
-  unfold toPreForm63 scalePreForm63B scaleForm63Exact
-  dsimp only
-  rw [scalePreRatB_toPreRat, scaleRatExactB_eq, scalePreTerms63B_toPreTerms]
-
-def scalePreFormList63B (S : Int) : List (SparseForm63 PreRat) → Option (List (SparseForm63 Int))
-  | [] => some []
-  | f :: fs =>
-    match scalePreForm63B S f, scalePreFormList63B S fs with
-    | some fi, some fsi => some (fi :: fsi)
-    | _, _ => none
-
-@[simp]
-lemma scalePreFormList63B_map (S : Int) (fs : List (SparseForm63 ℚ)) :
-    scalePreFormList63B S (fs.map toPreForm63) = scaleFormList63Exact S fs := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih =>
-    simp only [List.map_cons]
-    unfold scalePreFormList63B scaleFormList63Exact
-    rw [scalePreForm63B_toPreForm, ih]
-
-def scalePreFormMat63B (S : Int) :
-    List (List (SparseForm63 PreRat)) → Option (List (List (SparseForm63 Int)))
-  | [] => some []
-  | r :: rs =>
-    match scalePreFormList63B S r, scalePreFormMat63B S rs with
-    | some ri, some rsi => some (ri :: rsi)
-    | _, _ => none
-
-@[simp]
-lemma scalePreFormMat63B_map (S : Int) (rs : List (List (SparseForm63 ℚ))) :
-    scalePreFormMat63B S (rs.map (List.map toPreForm63)) = scaleFormMat63Exact S rs := by
+lemma scalePreFormMat63B_map (S : Int) (rs : List (List (SparseAffineForm 63 ℚ))) :
+    scalePreFormMatB S (rs.map (List.map toPreForm)) = scaleFormMat63Exact S rs := by
   induction rs with
   | nil => rfl
   | cons r rs ih =>
     simp only [List.map_cons]
-    unfold scalePreFormMat63B scaleFormMat63Exact
-    rw [scalePreFormList63B_map, ih]
+    unfold scalePreFormMatB scaleFormMat63Exact
+    rw [scalePreFormListB_map, scaleFormListExactB_eq, ih]
+    cases scaleFormListExact S r <;> cases scaleFormMat63Exact S rs <;> rfl
 
 /-- Integer-scaled representation of `Full3DSystemForms ℚ`. -/
 structure ScaledSystem63Int where
-  gram16 : List (List (SparseForm63 Int))
-  mixed4 : List (List (SparseForm63 Int))
-  grad3 : List (List (SparseForm63 Int))
-  equations : List (SparseForm63 Int)
-  inequalities : List (SparseForm63 Int)
+  gram16 : List (List (SparseAffineForm 63 Int))
+  mixed4 : List (List (SparseAffineForm 63 Int))
+  grad3 : List (List (SparseAffineForm 63 Int))
+  equations : List (SparseAffineForm 63 Int)
+  inequalities : List (SparseAffineForm 63 Int)
 
 def scaleFull3DSystemExact (S : Int) (sys : Full3DSystemForms ℚ) : Option ScaledSystem63Int :=
   let rawG16 := (List.finRange 16).map (fun r => (List.finRange 16).map (fun c => sys.gram16 r c))
@@ -1328,8 +1035,8 @@ def scaleFull3DSystemExact (S : Int) (sys : Full3DSystemForms ℚ) : Option Scal
   match scaleFormMat63Exact S rawG16,
         scaleFormMat63Exact S rawM4,
         scaleFormMat63Exact S rawD3,
-        scaleFormList63Exact S rawEqs,
-        scaleFormList63Exact S sys.inequalities with
+        scaleFormListExactB S rawEqs,
+        scaleFormListExactB S sys.inequalities with
   | some g16, some m4, some d3, some eqs, some ineqs =>
     some ⟨g16, m4, d3, eqs, ineqs⟩
   | _, _, _, _, _ => none
@@ -1345,7 +1052,7 @@ private lemma getD_succ_eq_tail63 {α : Type} (xs : List α) (k : Nat) (d : α) 
   cases xs <;> rfl
 
 def accumOffDiagCols63Peel :
-    Nat → Acc64 → List Int → List (SparseForm63 Int) → Acc64
+    Nat → Acc64 → List Int → List (SparseAffineForm 63 Int) → Acc64
   | 0, acc, _, _ => acc
   | k + 1, acc, wRow, fRow =>
     let w := wRow.headD (Int.ofNat 0)
@@ -1354,16 +1061,16 @@ def accumOffDiagCols63Peel :
     else
       match forceIntStrict (Int.mul (Int.ofNat 2) w) with
       | ⟨w2⟩ =>
-        match (acc.addScaledFormStrict w2 (fRow.headD SparseForm63.zero)).forceStrict with
+        match (acc.addScaledFormStrict w2 (fRow.headD SparseAffineForm.zero)).forceStrict with
         | ⟨acc'⟩ => accumOffDiagCols63Peel k acc' wRow.tail fRow.tail
 
 lemma accumOffDiagCols63Peel_evalReal (k : Nat) (acc : Acc64)
-    (wRow : List Int) (fRow : List (SparseForm63 Int)) (v : Fin 63 → ℝ) :
+    (wRow : List Int) (fRow : List (SparseAffineForm 63 Int)) (v : Fin 63 → ℝ) :
     (accumOffDiagCols63Peel k acc wRow fRow).evalReal v =
       acc.evalReal v +
         ∑ j : Fin k,
           (2 : ℝ) * (wRow.getD j.val 0 : ℝ) *
-            ((fRow.getD j.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v := by
+            ((fRow.getD j.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v := by
   induction k generalizing acc wRow fRow with
   | zero => simp [accumOffDiagCols63Peel]
   | succ k ih =>
@@ -1386,23 +1093,23 @@ lemma accumOffDiagCols63Peel_evalReal (k : Nat) (acc : Acc64)
       ring
 
 def accumUpperCols63Peel (skip : Nat) :
-    Nat → Acc64 → List Int → List (SparseForm63 Int) → Acc64
+    Nat → Acc64 → List Int → List (SparseAffineForm 63 Int) → Acc64
   | 0, acc, _, _ => acc
   | k + 1, acc, wRow, fRow =>
     match skip with
     | s + 1 => accumUpperCols63Peel s k acc wRow.tail fRow.tail
     | 0 =>
-      match (acc.addScaledFormStrict (wRow.headD (Int.ofNat 0)) (fRow.headD SparseForm63.zero)).forceStrict with
+      match (acc.addScaledFormStrict (wRow.headD (Int.ofNat 0)) (fRow.headD SparseAffineForm.zero)).forceStrict with
       | ⟨acc'⟩ => accumOffDiagCols63Peel k acc' wRow.tail fRow.tail
 
 lemma accumUpperCols63Peel_evalReal (cols skip : Nat) (acc : Acc64)
-    (wRow : List Int) (fRow : List (SparseForm63 Int)) (v : Fin 63 → ℝ) :
+    (wRow : List Int) (fRow : List (SparseAffineForm 63 Int)) (v : Fin 63 → ℝ) :
     (accumUpperCols63Peel skip cols acc wRow fRow).evalReal v =
       acc.evalReal v +
         ∑ c : Fin cols,
           (if skip < c.val then (2 : ℝ) else if skip = c.val then 1 else 0) *
             (wRow.getD c.val 0 : ℝ) *
-            ((fRow.getD c.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v := by
+            ((fRow.getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v := by
   induction cols generalizing skip acc wRow fRow with
   | zero => simp [accumUpperCols63Peel]
   | succ k ih =>
@@ -1434,14 +1141,14 @@ lemma accumUpperCols63Peel_evalReal (cols skip : Nat) (acc : Acc64)
           simp only [hnot1, hnot2, h1, h2, ↓reduceIte]
 
 def accumUpperRows63Peel (rIdx cols : Nat) :
-    Nat → Acc64 → List (List Int) → List (List (SparseForm63 Int)) → Acc64
+    Nat → Acc64 → List (List Int) → List (List (SparseAffineForm 63 Int)) → Acc64
   | 0, acc, _, _ => acc
   | k + 1, acc, mRows, fRows =>
     match (accumUpperCols63Peel rIdx cols acc (mRows.headD []) (fRows.headD [])).forceStrict with
     | ⟨acc'⟩ => accumUpperRows63Peel (Nat.succ rIdx) cols k acc' mRows.tail fRows.tail
 
 lemma accumUpperRows63Peel_evalReal (rows rIdx cols : Nat) (acc : Acc64)
-    (mRows : List (List Int)) (fRows : List (List (SparseForm63 Int))) (v : Fin 63 → ℝ) :
+    (mRows : List (List Int)) (fRows : List (List (SparseAffineForm 63 Int))) (v : Fin 63 → ℝ) :
     (accumUpperRows63Peel rIdx cols rows acc mRows fRows).evalReal v =
       acc.evalReal v +
         ∑ r : Fin rows, ∑ c : Fin cols,
@@ -1461,12 +1168,12 @@ lemma accumUpperRows63Peel_evalReal (rows rIdx cols : Nat) (acc : Acc64)
           (if Nat.succ rIdx + x.val < c.val then (2 : ℝ)
            else if Nat.succ rIdx + x.val = c.val then 1 else 0) *
             ((mRows.tail.getD x.val []).getD c.val 0 : ℝ) *
-            (((fRows.tail.getD x.val []).getD c.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v) =
+            (((fRows.tail.getD x.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
         (∑ x : Fin k, ∑ c : Fin cols,
           (if rIdx + (x.val + 1) < c.val then (2 : ℝ)
            else if rIdx + (x.val + 1) = c.val then 1 else 0) *
             ((mRows.tail.getD x.val []).getD c.val 0 : ℝ) *
-            (((fRows.tail.getD x.val []).getD c.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v) := by
+            (((fRows.tail.getD x.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) := by
       refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun c _ => ?_))
       have ha : Nat.succ rIdx + x.val = rIdx + (x.val + 1) := by omega
       rw [ha]
@@ -1507,19 +1214,19 @@ lemma upper_double_sum_eq_full {n : Nat} (A : Fin n → Fin n → ℝ)
           simp_rw [← Finset.mul_sum]
   linarith
 
-def accumList63Peel : Nat → Acc64 → List Int → List (SparseForm63 Int) → Acc64
+def accumList63Peel : Nat → Acc64 → List Int → List (SparseAffineForm 63 Int) → Acc64
   | 0, acc, _, _ => acc
   | k + 1, acc, ws, fs =>
-    match (acc.addScaledFormStrict (ws.headD (Int.ofNat 0)) (fs.headD SparseForm63.zero)).forceStrict with
+    match (acc.addScaledFormStrict (ws.headD (Int.ofNat 0)) (fs.headD SparseAffineForm.zero)).forceStrict with
     | ⟨acc'⟩ => accumList63Peel k acc' ws.tail fs.tail
 
 lemma accumList63Peel_evalReal (n : Nat) (acc : Acc64)
-    (ws : List Int) (fs : List (SparseForm63 Int)) (v : Fin 63 → ℝ) :
+    (ws : List Int) (fs : List (SparseAffineForm 63 Int)) (v : Fin 63 → ℝ) :
     (accumList63Peel n acc ws fs).evalReal v =
       acc.evalReal v +
         ∑ i : Fin n,
           (ws.getD i.val 0 : ℝ) *
-            ((fs.getD i.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v := by
+            ((fs.getD i.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v := by
   induction n generalizing acc ws fs with
   | zero => simp [accumList63Peel]
   | succ k ih =>
@@ -1561,7 +1268,7 @@ noncomputable def realDualEval63 (cert : EndpointCert) (sys : Full3DSystemForms 
         (matEntry cert.z3.mRows r.val c.val : ℝ) * (sys.grad3 r c).eval v) +
      (∑ l : Fin 6, (cert.mu.getD l.val 0 : ℝ) * (sys.equations l).eval v) +
      (∑ i : Fin 10,
-        (cert.nu.getD i.val 0 : ℝ) * (sys.inequalities.getD i.val SparseForm63.zero).eval v))
+        (cert.nu.getD i.val 0 : ℝ) * (sys.inequalities.getD i.val SparseAffineForm.zero).eval v))
 
 private lemma pdWitness_matEntry_symm {n : Nat} {w : PDWitness}
     (hw : checkPDWitness n w = true) (r c : Fin n) :
@@ -1600,9 +1307,9 @@ theorem checkVertexCertScaledStrict_sound
       scaleFormMat63Exact S
         ((List.finRange 3).map (fun r => (List.finRange 3).map (fun c => sysQ.grad3 r c))) = od3 at hscale
   generalize heqs :
-      scaleFormList63Exact S ((List.finRange 6).map sysQ.equations) = oeqs at hscale
+      scaleFormListExactB S ((List.finRange 6).map sysQ.equations) = oeqs at hscale
   generalize hineqs :
-      scaleFormList63Exact S sysQ.inequalities = oineqs at hscale
+      scaleFormListExactB S sysQ.inequalities = oineqs at hscale
   cases og16 with
   | none => simp at hscale
   | some g16I =>
@@ -1652,7 +1359,7 @@ theorem checkVertexCertScaledStrict_sound
                      (∑ l : Fin 6, (cert.mu.getD l.val 0 : ℝ) * (sysR.equations l).eval v) +
                      (∑ i : Fin 10,
                         (cert.nu.getD i.val 0 : ℝ) *
-                          (sysR.inequalities.getD i.val SparseForm63.zero).eval v)) := by
+                          (sysR.inequalities.getD i.val SparseAffineForm.zero).eval v)) := by
               dsimp only [total, a4, a3, a2, a1]
               rw [accumList63Peel_evalReal, accumList63Peel_evalReal,
                 accumUpperRows63Peel_evalReal, accumUpperRows63Peel_evalReal,
@@ -1748,14 +1455,14 @@ theorem checkVertexCertScaledStrict_sound
               have heq_sum :
                   (∑ l : Fin 6,
                     (cert.mu.getD l.val 0 : ℝ) *
-                      ((eqsI.getD l.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v) =
+                      ((eqsI.getD l.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * ∑ l : Fin 6, (cert.mu.getD l.val 0 : ℝ) * (sysR.equations l).eval v := by
                 rw [Finset.mul_sum]
                 refine Finset.sum_congr rfl (fun l _ => ?_)
-                rw [scaleFormList63Exact_getD_sound _ eqsI l.val v heqs (by simp)]
-                have hget : ((List.finRange 6).map sysQ.equations).getD l.val SparseForm63.zero =
+                rw [scaleFormListExactB_getD_sound _ eqsI l.val v heqs (by simp)]
+                have hget : ((List.finRange 6).map sysQ.equations).getD l.val SparseAffineForm.zero =
                     sysQ.equations l := by
-                  rw [getD_map_eq _ (List.finRange 6) l.val l SparseForm63.zero (by simp),
+                  rw [getD_map_eq _ (List.finRange 6) l.val l SparseAffineForm.zero (by simp),
                     getD_finRange 6 l.val l l.isLt]
                 rw [hget]
                 dsimp only [sysQ, sysR]
@@ -1764,13 +1471,13 @@ theorem checkVertexCertScaledStrict_sound
               have hineq_sum :
                   (∑ i : Fin 10,
                     (cert.nu.getD i.val 0 : ℝ) *
-                      ((ineqsI.getD i.val SparseForm63.zero).map (Int.cast : Int → ℝ)).eval v) =
+                      ((ineqsI.getD i.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * ∑ i : Fin 10,
                     (cert.nu.getD i.val 0 : ℝ) *
-                      (sysR.inequalities.getD i.val SparseForm63.zero).eval v := by
+                      (sysR.inequalities.getD i.val SparseAffineForm.zero).eval v := by
                 rw [Finset.mul_sum]
                 refine Finset.sum_congr rfl (fun i _ => ?_)
-                rw [scaleFormList63Exact_getD_sound _ ineqsI i.val v hineqs i.isLt]
+                rw [scaleFormListExactB_getD_sound _ ineqsI i.val v hineqs i.isLt]
                 dsimp only [sysQ, sysR]
                 rw [buildFull3DSystem_ineq_ratCast_eval]
                 ring
@@ -1787,7 +1494,7 @@ theorem checkVertexCertScaledStrict_sound
                  (∑ l : Fin 6, (cert.mu.getD l.val 0 : ℝ) * (sysR.equations l).eval v) +
                  (∑ i : Fin 10,
                     (cert.nu.getD i.val 0 : ℝ) *
-                      (sysR.inequalities.getD i.val SparseForm63.zero).eval v)) =
+                      (sysR.inequalities.getD i.val SparseAffineForm.zero).eval v)) =
                 (total.constTerm : ℝ) / (S : ℝ) := by
               rw [← htot_const, htot_exp]
               field_simp [hS_pos.ne']
@@ -1820,14 +1527,14 @@ lemma realDualEval63_nonneg_of_satisfies
       0 ≤ ∑ i : Fin 10,
         (cert.nu.getD i.val 0 : ℝ) *
           ((buildFull3DSystem (F := ℝ) beta alZ alY alX x y w C).inequalities.getD i.val
-            SparseForm63.zero).eval v := by
+            SparseAffineForm.zero).eval v := by
     refine Finset.sum_nonneg (fun i _ => ?_)
     have hw_nn : (0 : ℝ) ≤ (cert.nu.getD i.val 0 : ℝ) := by exact_mod_cast hnu i
     have hmem :
         (buildFull3DSystem (F := ℝ) beta alZ alY alX x y w C).inequalities.getD i.val
-          SparseForm63.zero ∈
+          SparseAffineForm.zero ∈
         (buildFull3DSystem (F := ℝ) beta alZ alY alX x y w C).inequalities :=
-      getD_mem_of_lt _ i.val SparseForm63.zero i.isLt
+      getD_mem_of_lt _ i.val SparseAffineForm.zero i.isLt
     exact mul_nonneg hw_nn (hineqs _ hmem)
   linarith
 
@@ -2067,17 +1774,17 @@ theorem checkTriangleTripleCert_unsat_on_triangle
                 gram16Entry3D_indep_of_not_shared T.beta (T.v2.1 : ℝ) (T.v2.2.1 : ℝ) (T.v0.1 : ℝ) (T.v0.2.1 : ℝ) r c hpair]
         have hIneq :
             θ0 * ((1 / (ct.c0.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c0.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseForm63.zero).eval v) +
+                (ct.c0.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseAffineForm.zero).eval v) +
               θ1 * ((1 / (ct.c1.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c1.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseForm63.zero).eval v) +
+                (ct.c1.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseAffineForm.zero).eval v) +
               θ2 * ((1 / (ct.c2.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c2.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseForm63.zero).eval v) =
+                (ct.c2.nu.getD i.val 0 : ℝ) * (sysθ.inequalities.getD i.val SparseAffineForm.zero).eval v) =
             θ0 * ((1 / (ct.c0.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c0.nu.getD i.val 0 : ℝ) * (sys0.inequalities.getD i.val SparseForm63.zero).eval v) +
+                (ct.c0.nu.getD i.val 0 : ℝ) * (sys0.inequalities.getD i.val SparseAffineForm.zero).eval v) +
               θ1 * ((1 / (ct.c1.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c1.nu.getD i.val 0 : ℝ) * (sys1.inequalities.getD i.val SparseForm63.zero).eval v) +
+                (ct.c1.nu.getD i.val 0 : ℝ) * (sys1.inequalities.getD i.val SparseAffineForm.zero).eval v) +
               θ2 * ((1 / (ct.c2.certScale : ℝ)) * ∑ i : Fin 10,
-                (ct.c2.nu.getD i.val 0 : ℝ) * (sys2.inequalities.getD i.val SparseForm63.zero).eval v) := by
+                (ct.c2.nu.getD i.val 0 : ℝ) * (sys2.inequalities.getD i.val SparseAffineForm.zero).eval v) := by
           simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl (fun i _ => ?_)
           by_cases hlt : i.val < 4
@@ -2137,12 +1844,12 @@ theorem checkTriangleTripleCert_unsat_on_triangle
 /-! ### `PreTriangleBase3D` WHNF-Forced Batch Checker and `[0, 1]³` BSP Coverage Tree -/
 
 structure PreTriangleBase3D where
-  g16_0 : List (List (SparseForm63 PreRat))
-  g16_1 : List (List (SparseForm63 PreRat))
-  g16_2 : List (List (SparseForm63 PreRat))
-  m4 : List (List (SparseForm63 PreRat))
-  d3 : List (List (SparseForm63 PreRat))
-  eqs : List (SparseForm63 PreRat)
+  g16_0 : List (List (SparseAffineForm 63 PreRat))
+  g16_1 : List (List (SparseAffineForm 63 PreRat))
+  g16_2 : List (List (SparseAffineForm 63 PreRat))
+  m4 : List (List (SparseAffineForm 63 PreRat))
+  d3 : List (List (SparseAffineForm 63 PreRat))
+  eqs : List (SparseAffineForm 63 PreRat)
 
 def buildPreTriangleBase3D (T : TriangleSpec3D) : StrictVal PreTriangleBase3D :=
   let dummy := fullCubeDomain3D
@@ -2155,22 +1862,22 @@ def buildPreTriangleBase3D (T : TriangleSpec3D) : StrictVal PreTriangleBase3D :=
   let rawM4 := (List.finRange 4).map (fun r => (List.finRange 4).map (fun c => s0.mixed4 r c))
   let rawD3 := (List.finRange 3).map (fun r => (List.finRange 3).map (fun c => s0.grad3 r c))
   let rawEqs := (List.finRange 6).map s0.equations
-  match forcePreFormMat63 rawG0, forcePreFormMat63 rawG1, forcePreFormMat63 rawG2,
-        forcePreFormMat63 rawM4, forcePreFormMat63 rawD3, forcePreFormList63 rawEqs with
+  match forcePreFormMat rawG0, forcePreFormMat rawG1, forcePreFormMat rawG2,
+        forcePreFormMat rawM4, forcePreFormMat rawD3, forcePreFormList rawEqs with
   | ⟨g0⟩, ⟨g1⟩, ⟨g2⟩, ⟨m4⟩, ⟨d3⟩, ⟨eqs⟩ =>
     ⟨⟨g0, g1, g2, m4, d3, eqs⟩⟩
 
-def scaleFull3DWithBaseB (S : Int) (g16 m4 d3 : List (List (SparseForm63 PreRat)))
-    (eqs : List (SparseForm63 PreRat)) (ineqsQ : List (SparseForm63 ℚ)) :
+def scaleFull3DWithBaseB (S : Int) (g16 m4 d3 : List (List (SparseAffineForm 63 PreRat)))
+    (eqs : List (SparseAffineForm 63 PreRat)) (ineqsQ : List (SparseAffineForm 63 ℚ)) :
     Option ScaledSystem63Int :=
-  match scalePreFormMat63B S g16,
-        scalePreFormMat63B S m4,
-        scalePreFormMat63B S d3,
-        scalePreFormList63B S eqs,
-        scaleFormList63Exact S ineqsQ with
+  match scalePreFormMatB S g16,
+        scalePreFormMatB S m4,
+        scalePreFormMatB S d3,
+        scalePreFormListB S eqs,
+        scaleFormListExactB S ineqsQ with
   | some g16I, some m4I, some d3I, some eqsI, some ineqsI =>
-    match forceFormMat63Strict g16I, forceFormMat63Strict m4I, forceFormMat63Strict d3I,
-          forceFormList63Strict eqsI, forceFormList63Strict ineqsI with
+    match forceFormMatStrict g16I, forceFormMatStrict m4I, forceFormMatStrict d3I,
+          forceFormListStrict eqsI, forceFormListStrict ineqsI with
     | ⟨g16S⟩, ⟨m4S⟩, ⟨d3S⟩, ⟨eqsS⟩, ⟨ineqsS⟩ =>
       some ⟨g16S, m4S, d3S, eqsS, ineqsS⟩
   | _, _, _, _, _ => none
@@ -2182,12 +1889,12 @@ private lemma scaleFull3DWithBaseB_vertex_eq
     let s0d := buildFull3DSystemQ T.beta T.alZ T.alY T.alX T.v0.1 T.v0.2.1 T.v0.2.2 d
     let sC := buildFull3DSystemQ T.beta T.alZ T.alY T.alX ve.1 ve.2.1 ve.2.2 C
     let g16P := ((List.finRange 16).map (fun r => (List.finRange 16).map (fun c => sd.gram16 r c))).map
-      (List.map toPreForm63)
+      (List.map toPreForm)
     let m4P := ((List.finRange 4).map (fun r => (List.finRange 4).map (fun c => s0d.mixed4 r c))).map
-      (List.map toPreForm63)
+      (List.map toPreForm)
     let d3P := ((List.finRange 3).map (fun r => (List.finRange 3).map (fun c => s0d.grad3 r c))).map
-      (List.map toPreForm63)
-    let eqsP := ((List.finRange 6).map s0d.equations).map toPreForm63
+      (List.map toPreForm)
+    let eqsP := ((List.finRange 6).map s0d.equations).map toPreForm
     scaleFull3DWithBaseB S g16P m4P d3P eqsP sC.inequalities =
       scaleFull3DSystemExact S (buildFull3DSystem (F := ℚ) T.beta T.alZ T.alY T.alX ve.1 ve.2.1 ve.2.2 C) := by
   intro d sd s0d sC g16P m4P d3P eqsP
@@ -2199,12 +1906,12 @@ private lemma scaleFull3DWithBaseB_vertex_eq
   unfold scaleFull3DWithBaseB scaleFull3DSystemExact
   dsimp only [sC]
   rw [scalePreFormMat63B_map, scalePreFormMat63B_map, scalePreFormMat63B_map,
-    scalePreFormList63B_map]
+    scalePreFormListB_map, ← scaleFormListExactB_eq]
   cases scaleFormMat63Exact S _ <;>
     cases scaleFormMat63Exact S _ <;>
     cases scaleFormMat63Exact S _ <;>
-    cases scaleFormList63Exact S _ <;>
-    cases scaleFormList63Exact S _ <;>
+    cases scaleFormListExactB S _ <;>
+    cases scaleFormListExactB S _ <;>
     simp
 
 def checkTriangleCellWithBaseB (T : TriangleSpec3D) (base : PreTriangleBase3D)
@@ -2233,7 +1940,7 @@ lemma checkTriangleCellWithBaseB_eq (T : TriangleSpec3D) (b : PreTriangleBase3D)
     (hb : ⟨b⟩ = buildPreTriangleBase3D T) (ct : CellTripleCert3D) :
     checkTriangleCellWithBaseB T b ct = checkTriangleTripleCert T ct := by
   unfold buildPreTriangleBase3D at hb
-  simp only [forcePreFormMat63_eq, forcePreFormList63_eq, StrictVal.mk.injEq] at hb
+  simp only [forcePreFormMat_eq, forcePreFormList_eq, StrictVal.mk.injEq] at hb
   subst hb
   unfold checkTriangleCellWithBaseB checkTriangleTripleCert
   dsimp only

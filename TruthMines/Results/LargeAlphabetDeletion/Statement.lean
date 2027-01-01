@@ -1,13 +1,13 @@
 module
 
+public import TruthMines.Core.InformationTheory.DeletionChannel.Words
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Statements for large-alphabet deletion capacity at fixed deletion probability
 
-Declares the finite-alphabet independent deletion channel model (`Word`, `words`,
-`traces`, `channel`, `avg`, `Law`, `marginal`, `information`, `block`, `capacity`,
-`benchmark`, `phi`, `noise`, `priceOne`, `priceTwo`, `excess`) and the five
+Uses the shared Core finite-alphabet deletion kernel and declares `Law`, `marginal`, `information`, `block`, `capacity`,
+`benchmark`, `phi`, `noise`, `priceOne`, `priceTwo`, `excess` and the five
 headline claims: `Claim.capacity_le`, `Claim.capacity_bounds`,
 `Claim.correction_order`, `Claim.capacity_limit`, and `Claim.capacity_coefficient`.
 -/
@@ -18,37 +18,9 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real Filter Topology
-
-abbrev Word (q : ℕ) := List (Fin q)
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real Filter Topology
 
 variable {q n : ℕ} {d : ℝ}
-
-def extend (w : Finset (Word q)) : Finset (Word q) :=
-  (univ ×ˢ w).image (fun p : Fin q × Word q => p.1 :: p.2)
-
-/-- Words of length exactly n. -/
-def words (q : ℕ) : ℕ → Finset (Word q)
-  | 0 => {[]}
-  | n+1 => extend (words q n)
-
-/-- All possible trace lengths from 0 to n. -/
-def traces (q : ℕ) : ℕ → Finset (Word q)
-  | 0 => {[]}
-  | n+1 => insert [] (extend (traces q n))
-
-/-- Prepending a letter at the input either drops it (probability d),
-or retains it and requires the same letter at the head of the trace. -/
-def channel (d : ℝ) : Word q → Word q → ℝ
-  | [], [] => 1
-  | [], _ :: _ => 0
-  | _ :: x, [] => d * channel d x []
-  | a :: x, b :: y => d * channel d x (b :: y) +
-      if b = a then (1 - d) * channel d x y else 0
-
-/-- Expected value of a trace statistic for a fixed input. -/
-def avg (d : ℝ) (x : Word q) (f : Word q → ℝ) : ℝ :=
-  ∑ y ∈ traces q x.length, channel d x y * f y
 
 /-- An arbitrary law on the length-n input words. Values elsewhere are immaterial. -/
 structure Law (q n : ℕ) where

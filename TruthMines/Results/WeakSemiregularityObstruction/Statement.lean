@@ -1,17 +1,17 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Atlas
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.ChernWeilDeRham
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Dolbeault
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDeRham
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.HochschildContraction
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleSplitting
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleIsomorphism
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionGeometry
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicBundleCharts
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.TotalCharacter
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Periods
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Atlas
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.AppellHumbertChern
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.ChernWeilDeRham
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.Dolbeault
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DolbeaultDeRham
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.HochschildContraction
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.BundleSplitting
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.BundleIsomorphism
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.ChernConnectionGeometry
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.HolomorphicBundleCharts
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.TotalCharacter
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -78,11 +78,11 @@ namespace TruthMines.Results.WeakSemiregularityObstruction
 
 open Complex Set
 open scoped BigOperators ContDiff DirectSum ExteriorAlgebra Manifold Matrix Topology TensorProduct
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open scoped TruthMines.Core.Geometry.Hodge.TorusHochschildShortcuts
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open scoped TruthMines.Core.AlgebraicGeometry.Hodge.TorusHochschildShortcuts
 
 noncomputable section
 
@@ -192,7 +192,7 @@ abbrev PolarizedPeriodData.L₀ {g : ℕ} (F : PolarizedPeriodData g) :
 
 /-- The Karoubi-normalized first Chern character class `θ = -[R₀]` in the even smooth de Rham
 cohomology ring of `Y₀ = ComplexTorus F.L₀` associated to the ample principal polarization `Θ` of
-`F.R 0` (in `TruthMines.Core.Geometry.Hodge.AppellHumbert`, the negative line bundle `L(H, α)` has
+`F.R 0` (in `TruthMines.Core.AlgebraicGeometry.Hodge.AppellHumbert`, the negative line bundle `L(H, α)` has
 `ch₁ = +[R₀]`, so the ample polarizing theta line bundle `Θ = L(-H, α⁻¹)` has `ch₁ = -[R₀]`). -/
 def principalThetaClass {g : ℕ} (F : PolarizedPeriodData g) :
     letI : DiscreteTopology F.L₀ := F.fiberDiscrete 0
@@ -727,7 +727,7 @@ def weightedSlotEndLM {ι : Type} [Fintype ι] [DecidableEq ι]
     exact algebraMap_smul ℂ r _
 
 /-- Karoubi-normalized `(1, 1)` Chern–Atiyah curvature `(2πi)⁻¹ F_c` of a finite weighted bundle
-chart presentation `c` of `E₀` (`TruthMines.Core.Geometry.Hodge.ChernWeil`). -/
+chart presentation `c` of `E₀` (`TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil`). -/
 def atiyahCurvatureForm {ι : Type} [Fintype ι] [DecidableEq ι]
     (c : WeightedBundleCharts (E := AbelianCover g) (M := ComplexTorus L) (κ := Fin 4) E₀ ι) :
     RawEndForm L E₀ 2 :=

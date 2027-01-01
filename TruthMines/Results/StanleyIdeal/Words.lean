@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.StanleyIdeal.Blocks
+public import TruthMines.Core.Combinatorics.SimplicialComplex.BlockExpansion
+public import TruthMines.Results.StanleyIdeal.Certificate
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Option
 
@@ -16,6 +17,8 @@ makes the resulting set independent of the symbol at S.
 @[expose] public section
 
 namespace TruthMines.Results.StanleyIdeal
+
+open TruthMines.Core.Combinatorics.BlockExpansion
 
 open Finset
 

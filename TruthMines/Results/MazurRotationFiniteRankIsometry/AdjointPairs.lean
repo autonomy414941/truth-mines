@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PositiveFormSpectral
 
 /-!
 # The adjoint algebra of the finite-rank isometries

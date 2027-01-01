@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Scale
 public import TruthMines.Results.HybridDensity.AveragedRatio
 
@@ -8,6 +9,8 @@ public import TruthMines.Results.HybridDensity.AveragedRatio
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (poly)
 
 open HybridDensity Complex DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

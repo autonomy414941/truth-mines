@@ -7,7 +7,7 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Ideal.Colon
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Analysis.SpecificLimits.Normed
+import TruthMines.Core.Analysis.PolynomialGrowth
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.Ideal.MinimalPrime.Colon
 import TruthMines.Core.NumberTheory.Transcendence.Shared.PolyAction.Coords
@@ -63,42 +63,6 @@ private lemma exists_component_flag {R : Type*} [CommRing R] [IsNoetherianRing R
 
 open Filter
 
-/-- Find a step of slow relative growth. -/
-lemma exists_slow_step {g : ℕ → ℝ} (pos : ∀ n, 0 < g n)
-    {d : ℕ} (bound : ∀ n, g n ≤ ((n : ℝ) + 1) ^ d)
-    {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) (b : ℕ) :
-    ∃ n, C * (g (n + b) - g n) < δ * g (n + b) := by
-  by_contra! fast
-  let r := 1 + δ / (C+1)
-  have hr : 1 < r := (lt_add_iff_pos_right _).mpr (by positivity)
-  have hr0 : 0 < r := one_pos.trans hr
-  have step (n) : r * g n ≤ g (n + b) := by
-    have hp := mul_pos hδ (pos (n+b))
-    have mono : 0 ≤ g (n+b) - g n := by
-      by_contra! h
-      exact not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hC h.le)
-        (hp.trans_le (fast n))
-    dsimp only [r]
-    rw [add_mul, one_mul, ← le_sub_iff_add_le', div_mul_eq_mul_div,
-      div_le_iff₀' (by positivity)]
-    exact ((mul_le_mul_of_nonneg_left (sub_nonneg.mp mono) hδ.le).trans (fast n)).trans
-      (mul_le_mul_of_nonneg_right (by simp) mono)
-  have lower (n : ℕ) : r ^ n * g 0 ≤ g (n*b) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', mul_assoc, Nat.succ_mul]
-      exact (mul_le_mul_of_nonneg_left ih hr0.le).trans (step _)
-  have t := (tendsto_pow_const_div_const_pow_of_one_lt d hr).const_mul (((b:ℝ)+1)^d)
-  rw [mul_zero] at t
-  obtain ⟨n,hn,hn'⟩ :=
-    ((t.eventually (gt_mem_nhds (pos 0))).and (eventually_ge_atTop 1)).exists
-  apply hn.not_ge
-  rw [← mul_div_assoc, ← mul_pow, le_div_iff₀' (pow_pos hr0 _)]
-  refine ((lower n).trans (bound _)).trans (pow_le_pow_left₀ (by positivity) ?_ d)
-  rw [Nat.cast_mul, mul_comm (_+1), mul_add, mul_one]
-  exact add_le_add le_rfl (by exact_mod_cast hn')
-
 variable {σ K : Type} [Field K]
 
 /-- Bounded-degree piece. -/
@@ -136,7 +100,7 @@ private lemma small_boundary {I : Submodule K (MvPolynomial σ K)} (hi : 1 ∉ I
         (coeffVec_ext (mem_piece.mp p.property) (mem_piece.mp q.property) e)
     exact (LinearMap.finrank_le_finrank_of_injective h).trans
       ((finrank_fintype_fun_eq_card K).le.trans (Mon.card_le σ n))
-  obtain ⟨n,hn⟩ := exists_slow_step pos bound hC hδ b
+  obtain ⟨n,hn⟩ := TruthMines.Core.Analysis.exists_slow_step pos bound hC hδ b
   refine ⟨n, ?_⟩
   intro W V
   have sub : W ≤ V := piece_mono (Nat.le_add_right _ _)

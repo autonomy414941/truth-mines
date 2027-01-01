@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
@@ -38,7 +38,7 @@ theorem ordinary_gap : Profit (gx : Hole → _) gy gapGain := by
       (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
   apply (Profit.ask joint_gap f Sum.isRight Sum.isRight (by rintro (a|a|a) <;> rfl)).mono
   unfold info at hx hy
-  rw [← mass_avg,hole_size,hub_size,thin_size] at hx hy
+  rw [← Fintype.card_mul_expect,show (Fintype.card Hole : ℝ) = 189 from hole_size,hub_size,thin_size] at hx hy
   unfold gapGain
   linarith
 
@@ -71,7 +71,7 @@ theorem trio_plan : ∃ c, Plan tx ty c ∧ trioGain ≤ avg c := by
     learns_left learns_right (clean_stake Retained.second_use)
   refine ⟨c,hc,?_⟩
   apply le_of_mul_le_mul_left _ (mass_pos Trio)
-  rw [mass_avg,trioGain,gapGain]
+  rw [Fintype.card_mul_expect,trioGain,gapGain]
   refine le_trans ?_ hd
   norm_num [mass,Trio,Support,Extras,Tag,Arms,Data,Hole,Gap,Big,Hub,Thin]
   exact le_of_eq (by ring)

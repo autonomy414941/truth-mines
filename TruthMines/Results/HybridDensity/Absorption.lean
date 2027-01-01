@@ -15,6 +15,8 @@ coefficient of this unknown constant, independently of the translation.
 
 namespace TruthMines.Results.HybridDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothingConstant smoothingConstant_nonneg)
+
 variable {d k : ℕ} {F : Family d} {S : Finset Mark}
 variable {α L B C R A T η ε σ₀ σ : ℝ}
 

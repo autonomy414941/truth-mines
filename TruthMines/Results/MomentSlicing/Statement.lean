@@ -23,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.WeakSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.WeakSlicing
 
 def localConstant := 72 * inflation * rateConstant^4
 

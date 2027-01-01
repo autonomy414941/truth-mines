@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.CancellativeRegion.Slices
+public import TruthMines.Core.Combinatorics.CancellativeFamily
+public import TruthMines.Results.CancellativeRegion.Interpolation
 
 /-!
 # A weighted inequality for one-sided cancellative families
@@ -17,8 +18,30 @@ noncomputable section
 namespace TruthMines.Cancellative
 
 open Finset Filter Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-variable {I : Type*} [DecidableEq I] {F G : Family I}
+variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)}
+
+/-- The multivariate weight of a finite family. -/
+def weight (F : Finset (Finset I)) (x : I → ℝ) := ∑ a ∈ F, ∏ i ∈ a, x i
+
+omit [DecidableEq I] in
+theorem weight_nonneg {x : I → ℝ} (hx : ∀ i, 0 ≤ x i) (F : Finset (Finset I)) :
+    0 ≤ weight F x :=
+  sum_nonneg fun _ _ ↦ prod_nonneg fun i _ ↦ hx i
+
+theorem weight_split (i : I) (F : Finset (Finset I)) (x : I → ℝ) :
+    weight F x = weight (nonMemberSubfamily i F) x + x i * weight (memberSubfamily i F) x := by
+  unfold weight nonMemberSubfamily memberSubfamily
+  rw [sum_image,mul_sum,add_comm]
+  · have he (a : Finset I) (ha : a ∈ F.filter (fun a ↦ i ∈ a)) :
+        x i * ∏ j ∈ a.erase i, x j = ∏ j ∈ a, x j := by
+      exact (mul_comm ..).trans (prod_erase_mul _ _ (mem_filter.mp ha).2)
+    rw [sum_congr rfl he]
+    exact (sum_filter_add_sum_filter_not F (fun a ↦ i ∈ a) _).symm
+  intro a ha b hb he
+  dsimp only at he
+  exact (erase_injOn' i) (mem_filter.mp ha).2 (mem_filter.mp hb).2 he
 
 omit [DecidableEq I] in
 private theorem empty_ground {x : I → ℝ} (hx : ∀ i, 0 ≤ x i)
@@ -41,18 +64,18 @@ theorem Decodes.weighted {t : ℝ} (ht : 1 ≤ t)
     rw [prod_empty]
     simpa using mul_le_mul hu (empty_ground hy hg) (weight_nonneg hy G) zero_le_one
   | @insert i s hi ih =>
-    obtain ⟨hl,hr⟩ := parts hf
-    obtain ⟨gl,gr⟩ := parts hg
-    have hu := ih (h.left i) hl gl
-    have hv := ih (h.right_left i) hr gl
-    have hw : (weight (Cancellative.left i F) x + weight (right i F) x)^t * weight (right i G) y
-        ≤ ∏ j ∈ s, factor t (x j) (y j) := by
-      rcases (right i G).eq_empty_or_nonempty with he|he
+    obtain ⟨hl,hr⟩ := slices_subset_powerset hf
+    obtain ⟨gl,gr⟩ := slices_subset_powerset hg
+    have hu := ih (h.nonMember i) hl gl
+    have hv := ih (h.member_nonMember i) hr gl
+    have hw : (weight (nonMemberSubfamily i F) x + weight (memberSubfamily i F) x)^t *
+        weight (memberSubfamily i G) y ≤ ∏ j ∈ s, factor t (x j) (y j) := by
+      rcases (memberSubfamily i G).eq_empty_or_nonempty with he|he
       · rw [he,show weight ∅ y = 0 by simp [weight],mul_zero]
         exact le_trans (mul_nonneg (rpow_nonneg (weight_nonneg hx _) _)
           (weight_nonneg hy _)) hu
-      have hh := ih (h.union_right i) (union_subset hl hr) gr
-      rwa [weight,sum_union (h.disjoint he)] at hh
+      have hh := ih (h.union_member i) (union_subset hl hr) gr
+      rwa [weight,sum_union (h.disjoint_slices he)] at hh
     rw [weight_split i F,weight_split i G,prod_insert hi]
     exact combine ht (hx i) (hx' i) (hy i) (weight_nonneg hx _) (weight_nonneg hx _)
       (weight_nonneg hy _) (weight_nonneg hy _) hu hv hw
@@ -64,7 +87,7 @@ theorem Decodes.enumerators {t x y : ℝ} (ht : 1 ≤ t)
     (∑ a ∈ F, x^a.card)^t * (∑ b ∈ G, y^b.card) ≤
       (max (1+y) ((1+x)^t*(1+y/2^t)))^s.card := by
   simpa only [factor,weight,prod_const] using
-    h.weighted ht (fun _ ↦ hx) (fun _ ↦ hx') (fun _ ↦ hy) hf hg
+    Decodes.weighted ht (fun _ ↦ hx) (fun _ ↦ hx') (fun _ ↦ hy) h hf hg
 
 
 end TruthMines.Cancellative

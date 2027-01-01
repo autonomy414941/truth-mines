@@ -11,8 +11,8 @@ namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure
 
 def withZ (v : Int) (k : Int → Bool) : Bool :=
   match v with
-  | .ofNat n => TruthMines.PureKernelStream.withNat n fun u => k (.ofNat u)
-  | .negSucc n => TruthMines.PureKernelStream.withNat n fun u => k (.negSucc u)
+  | .ofNat n => TruthMines.Core.Verification.PureKernelStream.withNat n fun u => k (.ofNat u)
+  | .negSucc n => TruthMines.Core.Verification.PureKernelStream.withNat n fun u => k (.negSucc u)
 
 theorem withZ_eq (v : Int) (k : Int → Bool) : withZ v k = k v := by cases v <;> rfl
 def withI (i : I) (k : I → Bool) : Bool :=

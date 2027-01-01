@@ -12,7 +12,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianDegreeColumn
 
-open MvPolynomial JacobianConjecture
+open MvPolynomial
 
 /-- The gcd of the total degrees in ratio m : (3m−1), for even m ≥ 2, is at least 35.
 There are no Newton support or coordinate hypotheses. -/

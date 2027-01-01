@@ -13,7 +13,7 @@ This is `TruthMines.Results.LexicographicSpectrum.roberson` in
 outer graph and works for **every** inner clique size $d\ge 512^{16}$. The invariant can depend on $d$.
 The two-vertex version allows a different outer graph.
 
-We use [GraphSpectrum](../GraphSpectrum/Statement.lean) with edges denoting
+We use [GraphSpectrum](../../Core/Combinatorics/GraphSpectrum/Definitions.lean) with edges denoting
 distinguishability, as in Fritz. The function takes nonnegative real
 values on finite graphs, respects homomorphisms, takes $K_n$ to $n$,
 adds on joins and multiplies on OR products. The lexicographic product
@@ -78,7 +78,12 @@ $$aD^k\longrightarrow bH^k
 
 ## From the packing bound to a spectral point
 
-The proof includes the needed separation argument. Compare
+The finite graph semiring, catalytic amplification and algebraic separation are provided by
+[Core.Combinatorics.GraphSpectrum](../../Core/Combinatorics/GraphSpectrum/README.md).
+The generic preorder separation is in
+[Core.Algebra.SemiringSpectrum](../../Core/Algebra/SemiringSpectrum/README.md).
+
+The shared separation argument follows the algebraic maximal-preorder route. Compare
 [Fritz, Corollary 2.18 and Remark 2.19](https://arxiv.org/abs/1810.08667).
 Work modulo mutual homomorphisms and set $X=(d-1)D$, $Y=H$.
 

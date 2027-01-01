@@ -2,6 +2,9 @@ module
 
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.OddDegreeWeierstrassAndGoodReduction
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.NaturalCast
 
 /-!
 # Three-Root Splitting Subextensions & Polynomial Bounds on Projective Root Invariants
@@ -20,7 +23,7 @@ general-genus Effective Hyperelliptic Shafarevich theorem:
    outside `S_rad` (`S ⊆ S_rad`), every triple of distinct roots `α₁, α₂, α₃` in a splitting field
    `G` generates an intermediate number field `L = K(α₁, α₂, α₃) ⊆ G` of relative degree
    `1 ≤ [L : K] ≤ m_n := n(n - 1)(n - 2)` that is unramified outside `S` at all primes of `𝓞 L`
-   with `heightOneCharPrime 𝔓 > [L : K]`. Combining `TruthMines.Core.natAbs_discr_le_of_unramified_outside`
+   with `heightOneCharPrime 𝔓 > [L : K]`. Combining `TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside`
    with `linear_discriminant_uniform_abc_eps_subexponential (m_n * d_max)` bounds every 3-root
    ratio `h_G((α₁ - α₃) / (α₂ - α₃))` polynomially by
    `C₁(n, d_max, ε) * |discr K|^{m_n + ε} * N_S^{m_n - 1 + ε/2} * exp((ε/2) * [K : ℚ] * r_K(S_rad \ S))`.
@@ -42,22 +45,18 @@ open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
+open TruthMines.Core.NumberTheory
 open TruthMines.SzpiroAndEffectiveShafarevich
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory (absoluteLogHeight_natCast_le)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
 universe u
-
-private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
-    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert ha_not_fin, ih ht_nodup]
 
 private lemma splits_finset_prod_X_sub_C {L ι : Type*} [Field L]
     (s : Finset ι) (f : ι → L) :
@@ -605,7 +604,7 @@ lemma exists_global_ringOfIntegers_monic_lift_at_place {K : Type*} [Field K] [Nu
   have hgv_sep : g_v.Separable := affineScalePoly_separable hmon hsep (inv_ne_zero hs_ne) 0
   have hdiscr_int_Z : IsIntegral ℤ g_v.discr := by
     let G₀ := g_v.SplittingField
-    letI : CharZero G₀ := charZero_of_ringHom (algebraMap K G₀)
+    letI : CharZero G₀ := charZero_of_injective_ringHom (algebraMap K G₀).injective
     letI : IsScalarTower ℚ K G₀ := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
     letI : FiniteDimensional ℚ G₀ := Module.Finite.trans K G₀
     letI : NumberField G₀ := {}
@@ -1151,7 +1150,7 @@ theorem three_root_ratio_height_le_of_local_models
   have hunram :
       ∀ 𝔓 : IsDedekindDomain.HeightOneSpectrum (𝓞 L),
         𝔓.asIdeal ∣ differentIdeal (𝓞 K) (𝓞 L) →
-        Module.finrank K L < TruthMines.Core.heightOneCharPrime 𝔓 →
+        Module.finrank K L < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 →
         ∃ v_sp ∈ S_spec,
           v_sp.asIdeal = Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal := by
     intro 𝔓 hdvd hlt_p
@@ -1176,8 +1175,8 @@ theorem three_root_ratio_height_le_of_local_models
       rw [hderiv1, map_one] at h1_mem
       exact 𝔓.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr ((Ideal.dvd_iff_le.mp hdvd) h1_mem))
     · have hm_ge2 : 2 ≤ Module.finrank K L := by omega
-      have hp_gt2 : 2 < TruthMines.Core.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
-      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.heightOneCharPrime_spec 𝔓
+      have hp_gt2 : 2 < TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 := lt_of_le_of_lt hm_ge2 hlt_p
+      obtain ⟨hp_prime, hp_mem_𝔓, _⟩ := TruthMines.Core.NumberTheory.heightOneCharPrime_spec 𝔓
       let v_sp : IsDedekindDomain.HeightOneSpectrum (𝓞 K) :=
         ⟨Ideal.comap (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
           Ideal.comap_isPrime (algebraMap (𝓞 K) (𝓞 L)) 𝔓.asIdeal,
@@ -1191,11 +1190,11 @@ theorem three_root_ratio_height_le_of_local_models
       by_contra hv_notS
       have h2_notMem : (2 : 𝓞 K) ∉ v_sp.asIdeal := by
         intro h2_in
-        have hp_in : ((TruthMines.Core.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
+        have hp_in : ((TruthMines.Core.NumberTheory.heightOneCharPrime 𝔓 : ℕ) : 𝓞 K) ∈ v_sp.asIdeal := by
           change algebraMap (𝓞 K) (𝓞 L) _ ∈ 𝔓.asIdeal
           simpa using hp_mem_𝔓
-        have hq2 := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
-        have hqp := TruthMines.Core.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
+        have hq2 := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp Nat.prime_two h2_in
+        have hqp := TruthMines.Core.NumberTheory.heightOneCharPrime_eq_of_mem v_sp hp_prime hp_in
         omega
       have hv2 : v (2 : K) = 1 := by
         have hcoe : (2 : K) = algebraMap (𝓞 K) K (2 : 𝓞 K) := by norm_cast
@@ -1539,7 +1538,7 @@ theorem three_root_ratio_height_le_of_local_models
           ext x
           rw [Multiset.mem_toFinset, hnodup_G.mem_erase_iff, ← Multiset.mem_toFinset, hPZ_roots,
             Finset.mem_erase]
-        rw [multiset_map_prod_of_nodup (hnodup_G.erase _), her_eq]
+        rw [multiset_map_prod_eq_finset_prod (hnodup_G.erase _), her_eq]
       have hderiv_dvd_D_in_OG :
           ∀ α ∈ R,
             ∃ w_α : G, IsIntegral ℤ w_α ∧
@@ -1671,7 +1670,7 @@ theorem three_root_ratio_height_le_of_local_models
         𝔓.isPrime.mem_of_pow_mem 3 hD3_in_𝔓
       exact hD_notMem hD_in_𝔓
   -- 5. Apply Serre's `natAbs_discr_le_of_unramified_outside` to `L / K`
-  have hserre := TruthMines.Core.natAbs_discr_le_of_unramified_outside S_spec hunram
+  have hserre := TruthMines.Core.NumberTheory.natAbs_discr_le_of_unramified_outside S_spec hunram
   have hdiscrL_le :
       |(NumberField.discr L : ℝ)| ≤
         (m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2) *
@@ -1953,7 +1952,7 @@ theorem depressed_projective_invariants_height_bound
   refine ⟨C_inv, hC_inv_pos, ?_⟩
   intro K _ _ hdeg_K f₁ hmon hsep hdeg_n hcoeff_sub S S_rad hcond_rad hlocal_unram hlocal_rad
   let G := f₁.SplittingField
-  letI : CharZero G := charZero_of_ringHom (algebraMap K G)
+  letI : CharZero G := charZero_of_injective_ringHom (algebraMap K G).injective
   letI : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   letI : FiniteDimensional ℚ G := Module.Finite.trans K G
   letI : NumberField G := {}
@@ -2154,7 +2153,7 @@ theorem depressed_projective_invariants_height_bound
   -- 3. Sum of roots `∑ β ∈ R, β = 0` from `f₁.coeff (n - 1) = 0`, hence `h_G(δ₁₂⁻¹ * β)` bounded
   have hf₁G_prod : f₁.map φ_KG = ∏ β ∈ R, (X - C β) := by
     have h1 := hsp.eq_prod_roots_of_monic (hmon.map φ_KG)
-    rw [multiset_map_prod_of_nodup hnodup] at h1
+    rw [multiset_map_prod_eq_finset_prod hnodup] at h1
     exact h1
   have hsum_roots_zero : ∑ β ∈ R, β = 0 := by
     obtain ⟨_, _, hsub_coeff⟩ := prod_X_sub_C_monic_deg_subleading R (fun β : G => β)

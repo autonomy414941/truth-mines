@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.IndependentBases.Rates
-public import TruthMines.Results.Cobham.Tables
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Tables
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Local cost of changing bases in a shifted table
@@ -14,9 +15,14 @@ heights per basis vector.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Module
@@ -34,7 +40,7 @@ theorem Budget.entry (h : Budget x H) (i : A) :
     (Finset.mem_univ i)).trans hn
 
 theorem Budget.moderate (h : Budget x H) (hH : 0 < H) (i : A) : Moderate (x i) :=
-  ⟨H,hH,h.entry i⟩
+  moderate_iff.mpr ⟨H,hH,h.entry i⟩
 
 omit [NumberField K] in
 private theorem change_rows {y z : J → ℕ → K} (hz : LinearIndependent K (atScale ∘ z))
@@ -66,7 +72,7 @@ private theorem strip (w : Place K) {a : J → A} {y t : J → ℕ → K}
   have hz := hn' j
   rw [he,Pi.mul_apply] at hz ⊢
   rw [localSize_mul w (left_ne_zero_of_mul hz) ((ht j).2.1 _),add_sub_cancel_right]
-  exact (abs_le.mpr (BetaExpansions.localSize_height ..)).trans (hn _)
+  exact (abs_le.mpr (TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height ..)).trans (hn _)
 
 private theorem local_rate (w : Place K) {t : J → ℕ → K} (ht : ∀ i, t i ∈ shifts K) :
     Tendsto (fun n => (∑ j, localSize w (t j n)) / n) along

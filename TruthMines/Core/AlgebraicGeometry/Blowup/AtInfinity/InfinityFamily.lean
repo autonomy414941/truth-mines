@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.DeformationOpen
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveHyperplaneLocalization
-public import TruthMines.Core.Geometry.EtaleMotives.AffineSpaceLineTower
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveHyperplaneLocalization
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.AffineSpaceLineTower
 
 /-! # The extended deformation in the projective blowup at infinity
 
@@ -13,7 +13,7 @@ its affine neighbourhood. -/
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

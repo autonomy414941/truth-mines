@@ -32,6 +32,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot)
 open Finset Matrix Polynomial TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## General Cyclotomic Root Identities for Arbitrary Order `N ≥ 1` -/
@@ -414,25 +415,10 @@ theorem groupDet_mixedPullbackVec_eq {p : ℕ} [NeZero p] (hp : p.Prime)
     have hp_ne : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
     apply mul_left_cancel₀ hp_ne
     have hprod_ζ : (∏ c ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ c.val)) = (p : K) :=
-      prod_one_sub_pow_primitiveRoot hp hζ
+      prod_zmod_one_sub_pow_isPrimitiveRoot hζ
     have hprod_ω : (∏ α ∈ Finset.univ.erase (0 : ZMod (p ^ t)), (1 - ω ^ α.val)) =
         ((p ^ t : ℕ) : K) := by
-      rw [← prod_one_sub_pow_isPrimitiveRoot hpt_pos hω]
-      refine Finset.prod_bij (fun (α : ZMod (p ^ t)) _ => α.val) ?_ ?_ ?_ ?_
-      · intro α hα
-        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_range.mpr (ZMod.val_lt α)⟩
-        intro hv0; exact (Finset.mem_erase.mp hα).1 ((ZMod.val_eq_zero α).mp hv0)
-      · intro α₁ _ α₂ _ h; exact ZMod.val_injective _ h
-      · intro j hj
-        have hj0 := (Finset.mem_erase.mp hj).1
-        have hjlt := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
-        refine ⟨(j : ZMod (p ^ t)), Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩,
-          ZMod.val_natCast_of_lt hjlt⟩
-        intro hz
-        have hv := congrArg ZMod.val hz
-        rw [ZMod.val_natCast_of_lt hjlt, ZMod.val_zero] at hv
-        exact hj0 hv
-      · intro _ _; rfl
+      exact prod_zmod_one_sub_pow_isPrimitiveRoot hω
     have hlow_erase :
         (∏ α ∈ S_low.erase 0, (1 - ω ^ α.val)) = (p : K) := by
       rw [← hprod_ζ]

@@ -14,7 +14,7 @@ squares `G □ G` and their distance powers, settling Question 1.2 of Ma, Vu, an
 
 @[expose] public section
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 namespace TruthMines.Results.WellCoveredCartesianSquares
 

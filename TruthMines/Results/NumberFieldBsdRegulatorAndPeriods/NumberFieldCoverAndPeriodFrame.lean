@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFinitePlaceFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -9,6 +10,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexS
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.Galois.Basic
+
+import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPoints
 
 /-!
 # Polymorphic Number-Field Punctured Elliptic Covers, `4 × 4` Period Frames, and Cleared-Denominator Height Identity
@@ -45,6 +48,8 @@ open scoped Topology Matrix BigOperators MatrixGroups
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 
@@ -1753,6 +1758,28 @@ def toQbarPointNF (L : IntermediateField ℚ ℂ) [NumberField L] (A B : ℤ) :
         Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine L =
           (shortWeierstrassCurve (A : L) (B : L)).toAffine)).symm.toAddMonoidHom
 
+/-- The existing fixed-field descent in the concrete short model used by
+the ordinary and CM number-field Kummer proofs. -/
+theorem exists_toQbarPointNF_of_GK_fixed
+    (L : IntermediateField ℚ ℂ) [NumberField L] (A B : ℤ)
+    (P : (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar).Point)
+    (hP : ∀ g : GK L,
+      Point.map (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine)
+        (g : GQ).toAlgHom P = P) :
+    ∃ Q : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point,
+      toQbarPointNF L A B Q = P := by
+  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
+  obtain ⟨Q, hQ⟩ := exists_rationalBaseChangePoint_of_GK_fixed L E P hP
+  let eqv := affineCurveEqPointEquiv (by
+    ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
+      Affine.baseChange E.toAffine L =
+        (shortWeierstrassCurve (A : L) (B : L)).toAffine)
+  refine ⟨eqv Q, ?_⟩
+  dsimp [toQbarPointNF]
+  change Point.map (inclQbar L) (eqv.symm (eqv Q)) = _
+  rw [eqv.symm_apply_apply]
+  exact hQ
+
 theorem qbarToComplexPoint_toQbarPointNF (L : IntermediateField ℚ ℂ) [NumberField L] (A B : ℤ)
     (P : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) :
     qbarToComplexPoint A B (toQbarPointNF L A B P) =
@@ -1774,7 +1801,7 @@ theorem qbarToComplexPoint_toQbarPointNF (L : IntermediateField ℚ ℂ) [Number
               (shortWeierstrassCurve (A : L) (B : L)).toAffine := by
             ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
           rwa [h]) := rfl
-    rw [h1, Point.map_some, Point.map_some, affineEqPointEquiv_some]
+    rw [h1, Point.map_some, Point.map_some]
     rfl
 
 theorem point_map_toQbarPointNF (L : IntermediateField ℚ ℂ) [NumberField L] (A B : ℤ)

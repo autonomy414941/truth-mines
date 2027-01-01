@@ -61,9 +61,9 @@ giving the threshold $q-1$. The argument below exploits
 the normalizer of the split torus as well. It requires neither
 Artin holomorphy on the critical line nor a zero location hypothesis.
 
-[Transport.lean](Transport.lean) passes to the field fixed by the given
+[Density.lean (Transport)](Density.lean) passes to the field fixed by the given
 action. The ground field may vary, and the full automorphism group can
-be larger. [Continuation.lean](Continuation.lean) identifies the orders
+be larger. [Density.lean (Continuation)](Density.lean) identifies the orders
 in the proof with those of the canonical meromorphic continuation `zeta` of
 the ideal-counting series (used by `Split.density`, `Split.high_zeros`, and
 `Split.constituent_density`). For the critical-line frequency theorems
@@ -84,7 +84,7 @@ when $M^H$ has no nontrivial automorphisms. The proof for all $H$ is
 
 Write $B,T,D$ for the upper triangular, diagonal and monomial subgroups
 of $\mathrm{SL}_2(\mathbf F_q)$. Write $P_H$ for the permutation character on
-cosets of $H$. The calculation in [Permutation.lean](Permutation.lean) gives
+cosets of $H$. The calculation in [Density.lean (Permutation)](Density.lean) gives
 
 $$
 P_1+qP_B=2P_D+(q-1)P_T .
@@ -103,25 +103,25 @@ m_1=m_B+(q+1)(m_D-m_B)+(q-1)(m_T-m_D)
 \ \ge\ m_B+(q+1)(m_D-m_B).
 $$
 
-[FixedFields.lean](FixedFields.lean) proves this inequality and the
+[Density.lean (FixedFields)](Density.lean) proves this inequality and the
 relevant field degrees in the class field theory and Artin formalism
 of the arithmetic library. A positive integer excess $m_D-m_B$ forces
 a zero of order at least $q+1$ upstairs. At every point of the open
 strip the contribution to $N_{M,\ge q+1}$ is at least
 $(q+1)(m_D-m_B)$, including when the right side is negative.
-[Excess.lean](Excess.lean) sums this inequality.
+[Density.lean (Excess)](Density.lean) sums this inequality.
 
 ## Counting zeros
 
-[ZeroProduct.lean](ZeroProduct.lean) estimates a three-point difference
+[ZeroCounts.lean (ZeroProduct)](ZeroCounts.lean) estimates a three-point difference
 of log moduli using a finite product over the zeros of an entire
 function. Subtracting the affine part makes a subquadratic growth
-hypothesis sufficient. [Tauberian.lean](Tauberian.lean) converts convergence
+hypothesis sufficient. [ZeroCounts.lean (Tauberian)](ZeroCounts.lean) converts convergence
 on the functions $t\mapsto\log(1+b/t^2)$ for every $b>0$ to convergence
 on a sharp interval cutoff. The constant follows by integrating the
 Stieltjes kernels on the positive half-line.
 
-[RiemannVonMangoldt.lean](RiemannVonMangoldt.lean) proves
+[Density.lean (RiemannVonMangoldt)](Density.lean) proves
 $N_M(X)\sim([M:\mathbf Q]/\pi)X\log X$. For the analytic input we use
 a centered Tate integral, multiplying the completed zeta function by
 $(1-e^{-s})(1-e^{1-s})$. The integral is entire and bounded on the
@@ -138,7 +138,7 @@ difference of their main terms gives the stated lower bound.
 ## A bound for small stabilizers
 
 For even $q$ and $G=\mathrm{SL}_2(\mathbf F_q)$ acting faithfully on $M$,
-[SmallStabilizers.lean](SmallStabilizers.lean) gives a certificate for
+[EvenCharacters.lean (SmallStabilizers)](EvenCharacters.lean) gives a certificate for
 
 $$
 \liminf_{X\to\infty} \frac{N_{M^H,\ge n+1}(X)}{N_{M^H}(X)}
@@ -151,20 +151,20 @@ of order $q$, and write $m,a,b$ for the orders at the same point
 for $M,M^U,M^G$. The Frobenius relation shows that $w=(m-a)/(q-1)$
 is an integer. It is nonnegative by monotonicity in a Galois extension.
 
-If $w=0$, [InvolutionOrders.lean](InvolutionOrders.lean) propagates the
+If $w=0$, [EvenCharacters.lean (InvolutionOrders)](EvenCharacters.lean) propagates the
 equality to all intermediate fields. In particular $m_H=b$. If $w>0$,
 then $nw\ge n$. In both cases the contribution of zeros of $M^H$ of
 order at most $n$ is bounded above by $nw+b$. Subtract this from
 $m_H$ and use the field degrees to get the bound, as in
-[InvolutionModel.lean](InvolutionModel.lean).
+[EvenCharacters.lean (InvolutionModel)](EvenCharacters.lean).
 
 ## Odd projective general linear groups
 
 Suppose now that $M$ has a faithful action of $\mathrm{PGL}_2(\mathbf F_q)$,
-where $q>3$ is odd. [SquareOrders.lean](SquareOrders.lean) and
-[TernaryOrders.lean](TernaryOrders.lean) prove the ERH-free certified
+where $q>3$ is odd. [ProjectiveZeros.lean (SquareOrders)](ProjectiveZeros.lean) and
+[ProjectiveZeros.lean (TernaryOrders)](ProjectiveZeros.lean) prove the ERH-free certified
 density bounds (`square_certificate` and `ternary_certificate`, which yield
-weighted lower proportions via `certified_le` in [Certified.lean](Certified.lean))
+weighted lower proportions via `certified_le` in [Heilbronn.lean (Certified)](Heilbronn.lean))
 at **order at least $q+1$**; [ProjectiveZeros.lean](ProjectiveZeros.lean)
 bundles each weighted proportion with the ERH-dependent critical-line
 `Frequent` conclusion (`projective_square` and `projective_ternary`):
@@ -185,7 +185,7 @@ Let $U$ be the translations, $C$ the square dilations, and $B=CU$.
 These last two are the split torus and Borel of $L=\mathrm{PSL}_2$.
 Write $m$ for the upstairs order and $a,c,b,\ell$ for the orders in
 the fixed fields of $U,C,B,L$. At each point of the open strip,
-[ProjectiveOrders.lean](ProjectiveOrders.lean) gives
+[ProjectiveTrace.lean (ProjectiveOrders)](ProjectiveTrace.lean) gives
 
 $$
 m=a+(q-1)w,\quad c=b+2w,\quad 0\le b\le a,\quad 2\mid a-b
@@ -204,41 +204,41 @@ $$
  c+n=4w+2\ell.
 $$
 
-[TraceFibers.lean](TraceFibers.lean) counts matrices of a given trace
+[ProjectiveTrace.lean (TraceFibers)](ProjectiveTrace.lean) counts matrices of a given trace
 in $\mathrm{SL}_2$. For each trace, the characteristic roots lie in
 the split or the norm-one torus, with both tori contributing at
 traces $\pm2$. Separating the central matrices from the other matrices
-at those two traces gives the [average identity](TraceAverages.lean)
-and hence [the relation for orders](ProjectiveSums.lean).
+at those two traces gives the [average identity](ProjectiveTrace.lean)
+and hence [the relation for orders](ProjectiveZeros.lean).
 
 The involution inverts the nonsplit torus, giving $m\le2e+n$.
 The affine comparison gives $m-a\le2(e-b)$. Thus
 $d=b+m-2e-2\ell$ is at most both $a-b$ and $2w$. If $d>0$, then
 $a\ge2$ by parity and $w\ge1$, so $m\ge q+1$. The same bounds
 give $(q+1)d\le2m$. Summing this minorant with its degree weights
-gives the [first bound](SquareOrders.lean).
+gives the [first bound](ProjectiveZeros.lean).
 
 In characteristic three, a nonzero translation rotates the three
-involutions of a Klein four group. The [tetrahedral comparison](TetrahedralRotation.lean)
+involutions of a Klein four group. The [tetrahedral comparison](ProjectiveTrace.lean)
 bounds $a$ above by the order $r$ for the Weyl involution. Since
 $2r-m\le c$, the case $w=0$ forces $a=b$. Consequently $a-b>0$
 again forces $w\ge1$ and $a\ge2$. Summing the minorant $a-b$ gives
-the [second bound](TernaryOrders.lean).
+the [second bound](ProjectiveZeros.lean).
 
 ### Why the threshold is the maximum degree
 
-[ProjectiveDegree.lean](ProjectiveDegree.lean) proves that the largest
+[ProjectiveZeros.lean (ProjectiveDegree)](ProjectiveZeros.lean) proves that the largest
 complex irreducible degree is $q+1$ for every odd $q>3$. Here $m,a,b$
 stand for the dimensions of the representation and its $U$- and
 $B$-invariants. If $a>0$, some line of $U$-invariants is stable under
 the full affine group. Frobenius reciprocity bounds $m$ by its index
 $q+1$. If $a=0$, the indicator bound gives $m\le q-1$.
 
-For the latter bound, the [square-map calculation](ProjectiveSquare.lean)
+For the latter bound, the [square-map calculation](ProjectiveTrace.lean)
 uses $A\mapsto[A+I]$ for $A\in\mathrm{SL}_2$ of trace different
 from $-2$. Its square is $[A]$, and its image consists of all classes
 of nonzero trace. Subtracting the exceptional trace fiber in
-[ProjectiveIndicator.lean](ProjectiveIndicator.lean) gives the indicator
+[ProjectiveZeros.lean (ProjectiveIndicator)](ProjectiveZeros.lean) gives the indicator
 $\dim V^L+(m-a)/(q-1)$. Finally, $|U|<|B|$ forces an irreducible
 with $a>b$. Parity implies $a\ge2$, and triviality on $U$ would imply
 triviality on $B$ by normal generation. The positive drop $m-a$ is
@@ -292,9 +292,9 @@ The proofs use linear characters of the upper triangular group $B$
 inflated from its diagonal quotient. At a given zero let $w_\chi$ be
 the nonnegative integer coefficient of such a character in the
 restricted Heilbronn character and $m$ the order upstairs.
-[PrincipalBound.lean](PrincipalBound.lean) proves
+[OrbitOrders.lean (PrincipalBound)](OrbitOrders.lean) proves
 $2m\ge(q+1)\sum_{\chi\ne1}w_\chi$.
-[Slices.lean](Slices.lean) preserves positivity when taking a coefficient
+[OrbitOrders.lean (Slices)](OrbitOrders.lean) preserves positivity when taking a coefficient
 in one factor, so the inequality iterates with constants $2^n$ and
 $(q+1)^n$. In the first case each faithful character has $2d$ different
 powers with exponents $\pm2^{rj}$, $0\le j<d$, of equal weight.
@@ -303,7 +303,7 @@ coordinates nontrivial and distinct up to inversion have $2^nn!$
 different images of equal weight. An orbit of positive weight forces
 the stated order.
 
-[CharacterMass.lean](CharacterMass.lean) counts the selected characters.
+[OrbitOrders.lean (CharacterMass)](OrbitOrders.lean) counts the selected characters.
 Summing over a subgroup gives a fixed-field order by orthogonality.
 Subtraction on the subgroup lattice isolates generators of each cyclic
 subgroup. Both selections are closed under changing generators, so each
@@ -346,7 +346,7 @@ simple and the stabilizer is proper. This last identification is the
 usual Galois correspondence.
 
 Write $m,m_J$ for the orders in $M,M^J$. For $q\equiv7\bmod 8$,
-[FourDivides.lean](FourDivides.lean) proves
+[ProjectiveSpecialOrders.lean (FourDivides)](ProjectiveSpecialOrders.lean) proves
 $4\mid 2m_D-m_U-m_B$ by comparing a four group and the dihedral
 group. A positive difference forces $m_D\ge2$.
 For $q\equiv3\bmod 4$ one uses $w=m_D$ or $m_T-m_D$ according to
@@ -356,18 +356,18 @@ $m_T-m_B\ge2$, hence $m\ge q-1$ by the affine identity.
 For $q\equiv1\bmod4$, let $C$ have index two in $T$, put $t=|T|$
 and $e=m_{UC}-m_{UT}\ge0$. Comparing the two dihedral subgroups
 and the two affine subgroups gives $2t\mid m-m_U-te$ in
-[RefinedOrders.lean](RefinedOrders.lean). The trivial stabilizer and
+[ProjectiveSpecialOrders.lean (RefinedOrders)](ProjectiveSpecialOrders.lean). The trivial stabilizer and
 the tetrahedral stabilizer use this same congruence. For the latter,
 the seven cyclic subgroups partitioning its nonidentity elements give
 $m\le12m_H+7m_U$. Summing the resulting pointwise bound yields the
 last row. The same calculation with invariant dimensions gives the
-constituent lower bound. [Maximal.lean](Maximal.lean) and
-[TetrahedralMaximal.lean](TetrahedralMaximal.lean) prove maximality
+constituent lower bound. [ProjectiveSpecialOrders.lean (Maximal)](ProjectiveSpecialOrders.lean) and
+[Tetrahedral.lean (TetrahedralMaximal)](Tetrahedral.lean) prove maximality
 in the indicated ranges.
 
 ## Distinct zeros at the mean spacing
 
-[Abundance.lean](Abundance.lean) gives a way to turn a positive lower
+[CriticalOrders.lean (Abundance)](CriticalOrders.lean) gives a way to turn a positive lower
 proportion **weighted by order** into a lower bound for **distinct**
 zeros. By `onLine` in [CriticalOrders.lean](CriticalOrders.lean) all
 nontrivial zeros of $\zeta_K$ lie on the critical line. For fixed $n$,
@@ -379,7 +379,7 @@ Here $c>0$ may depend on $K$ and $n$.
 
 Take $s=3/2+it$, and put $J_j(f,s)=(-1)^j(f'/f)^{(j)}(s)/j!$.
 For $u=\log|f|$ we use the additive functional
-[defined in Probe.lean](Probe.lean)
+[defined in Probe.lean](ProbeZeta.lean)
 
 $$
 100N\big(u(s+2)-u(s)+2u(-2)-2u(-1)\big)
@@ -390,9 +390,9 @@ $$
 It vanishes on exponentials of affine functions. Applied to the
 linear factor at $\rho=1/2+i\gamma$, it gives a nonnegative kernel
 which is at least $N^2/4$ if $N|t-\gamma|\le1/2$.
-[Kernel.lean](Kernel.lean) proves this by a triangular sum of powers
+[ProbeZeta.lean (Kernel)](ProbeZeta.lean) proves this by a triangular sum of powers
 of $(s-\rho)^{-1}$. On finite products these estimates add.
-[FlatLog.lean](FlatLog.lean) controls the zero-free remainder by
+[ProbeZeta.lean (FlatLog)](ProbeZeta.lean) controls the zero-free remainder by
 Cauchy estimates after removal of the affine part of its logarithm.
 
 Write $M(t)$ for the total order in that short interval. Applying this
@@ -412,25 +412,25 @@ Here $\Lambda_K$ groups prime ideal powers by norm. The last sum in
 $b_m$ is bounded by both $Nm$ and $N4^N m^{1/4}$. The latter pays
 for the tail and the former, together with the simple pole of the
 logarithmic derivative at one, gives $\sum b_m^2\ll_K N^4$.
-See [Taper.lean](Taper.lean) and [Truncate.lean](Truncate.lean).
+See [PoissonLimit.lean (Taper)](PoissonLimit.lean) and [CriticalOrders.lean (Truncate)](CriticalOrders.lean).
 
 Take $N=\lfloor(\log T)/64\rfloor$ and sample at spacing $1/(64N)$.
 For distinct $m,n$ the difference of the logarithms is at least
 $e^{-32N}$ in absolute value, and at most $32N$. A geometric sum
 therefore bounds the off-diagonal terms without aliasing.
-[MeanSquare.lean](MeanSquare.lean) and [Energy.lean](Energy.lean)
+[CriticalOrders.lean (MeanSquare)](CriticalOrders.lean) and [CriticalOrders.lean (Energy)](CriticalOrders.lean)
 give an $O_K(T\log T)$ bound for the sum of the squared cell counts.
 Cauchy–Schwarz now forces $\gg_{K,n}T\log T$ occupied cells.
-[Selection.lean](Selection.lean) keeps one parity class of cells and
+[CriticalOrders.lean (Selection)](CriticalOrders.lean) keeps one parity class of cells and
 one zero per retained cell, giving the claimed spacing.
 
 ## Every sufficiently high short interval
 
 A global lower density by itself allows large gaps. The proof in
-[ShortIntervals.lean](ShortIntervals.lean) uses the pointwise inequality
+[CriticalOrders.lean (ShortIntervals)](CriticalOrders.lean) uses the pointwise inequality
 that produced the density bound. Write $m_K(z)$ for the order at a
 nontrivial zero and zero elsewhere. A certificate in
-[Certified.lean](Certified.lean) gives a rational linear combination
+[Heilbronn.lean (Certified)](Heilbronn.lean) gives a rational linear combination
 $m=\sum_i a_i m_{K_i}$ with $w=\sum_i a_i[K_i:\mathbf Q]>0$ such that
 
 $$
@@ -438,7 +438,7 @@ m(z)\le \ell\,m_K(z)\,\mathbf1_{m_K(z)\ge n}
 $$
 
 for a fixed positive integer $\ell$. Negative values of $m$ are allowed.
-[LocalMass.lean](LocalMass.lean) evaluates the signed sum against
+[CriticalOrders.lean (LocalMass)](CriticalOrders.lean) evaluates the signed sum against
 
 $$
 Q_N(y)=\operatorname{Re}\sum_{j=0}^{N-1}(N-j)(1+iy)^{-j-1}.
@@ -449,24 +449,24 @@ $m(\rho)Q_N(t-\operatorname{Im}\rho)$ divided by $N\log t$ tends to
 $w/2$. Here one takes $t$ sufficiently large and then sums in every
 sufficiently large disk, whose radius may depend on $t$.
 
-For the normalization, [PoissonComparison.lean](PoissonComparison.lean)
+For the normalization, [PoissonLimit.lean (PoissonComparison)](PoissonLimit.lean)
 compares the logarithmic increment from $1/2+a+it$ to $1/2+a+2+it$
 with the kernel $a/(a^2+y^2)$ times $2+O(1/a)$. The first logarithmic
 derivative compares Poisson sums at $a$ and $a+2$ with bounded error.
 Taking arbitrarily large fixed even $a$ determines the leading term
-at $a=2$. [LocalLimit.lean](LocalLimit.lean) then bounds the error in
+at $a=2$. [PoissonLimit.lean (LocalLimit)](PoissonLimit.lean) then bounds the error in
 passing to $Q_N$ by $O_K(N4^N+\log t)$.
 
 Choose a sufficiently large fixed integer $k$ and put
 $M=\lfloor\log\log t/(8k)\rfloor$, $N=kM$. By
-[Vertical.lean](Vertical.lean), $0\le Q_N\le N^2$, and when
+[ProbeZeta.lean (Vertical)](ProbeZeta.lean), $0\le Q_N\le N^2$, and when
 $M|y|\ge4$ we have
 
 $$
 M Q_N(y) \le 4\sum_{j=1}^M Q_j(y).
 $$
 
-[WindowBound.lean](WindowBound.lean) uses the shorter sums for $K$ to
+[CriticalOrders.lean (WindowBound)](CriticalOrders.lean) uses the shorter sums for $K$ to
 bound the contribution outside the window by $O_K(M\log t)$. Increasing
 $k$ makes this less than half the lower bound from the signed sum
 after division by $\ell$. The bound $Q_N\le N^2$ now gives the claimed
@@ -474,17 +474,17 @@ total order inside the window.
 
 ## Irreducible degrees and the Gelfand model
 
-[EvenMaximum.lean](EvenMaximum.lean) gives the statement with an
+[ProjectiveZeros.lean (EvenMaximum)](ProjectiveZeros.lean) gives the statement with an
 arbitrary complex irreducible of the even group as input. For $q>2$
 the maximum degree is exactly $q+1$. The proof uses the
 translation subgroup to bound the dimensions of irreducibles.
 
 Write $d$ for the degree, $a$ for the dimension of translation
 invariants, and $z$ for that of group invariants. Averaging the
-alternating part of the tensor square in [Indicator.lean](Indicator.lean)
+alternating part of the tensor square in [LinearCore.lean (Indicator)](LinearCore.lean)
 gives the Frobenius–Schur upper bound. Outside the $q^2$ solutions of
 $g^2=1$ the square map permutes the elements, by odd order.
-[SquareSum.lean](SquareSum.lean) then evaluates the indicator as
+[EvenCharacters.lean (SquareSum)](EvenCharacters.lean) then evaluates the indicator as
 $z+(d-a)/(q-1)$. The Frobenius relation gives integrality, and the
 translations normally generate the whole group. It follows that
 
@@ -497,7 +497,7 @@ difference of the regular and translation coset representations divided
 by $q-1$, plus the trivial representation. Twice the dimension of
 dihedral invariants equals $a$ plus the dimension of Borel invariants.
 
-[EvenDegrees.lean](EvenDegrees.lean) proves that each coset of the
+[EvenCharacters.lean (EvenDegrees)](EvenCharacters.lean) proves that each coset of the
 dihedral subgroup contains a solution of $x^2=1$. Given a matrix with
 nonzero diagonal entries, right multiplication by
 $\operatorname{diag}(u,u^{-1})$ equalizes them if $u^2$ is the ratio
@@ -505,7 +505,7 @@ of the second to the first. Such a square root exists in the even field.
 If a diagonal entry is zero, the off-diagonal entries are both nonzero
 and we can first interchange the columns. The resulting trace is zero,
 so Cayley–Hamilton gives the claim. This makes the dihedral coset
-representation multiplicity-free by [Gelfand.lean](Gelfand.lean).
+representation multiplicity-free by [LinearCore.lean (Gelfand)](LinearCore.lean).
 Hence $a\le2$. For $q>2$ the larger index of the
 dihedral subgroup forces a constituent with $a=2$ and no Borel
 invariants. This attains $d=q+1$.
@@ -556,9 +556,9 @@ Otherwise both multiplicities are two. Then $K$ and $J$ each fix all
 of $V^U$, and their join $L$ is proper in $B$. The difference of the
 orders for $M^L$ and $M^B$ works by parity. In both cases the difference,
 when positive, forces order at least $n$ and is bounded above by that
-order. See [SplitDensity.lean](SplitDensity.lean).
+order. See [AllMultiplicities.lean (SplitDensity)](AllMultiplicities.lean).
 
-If $C$ does not split, [NonsplitMultiplicity.lean](NonsplitMultiplicity.lean)
+If $C$ does not split, [AllMultiplicities.lean (NonsplitMultiplicity)](AllMultiplicities.lean)
 proves $c\dim V^C\le q+1$. Apply the same partition to the whole
 group and the squared absolute character. The split and nonsplit
 maximal tori have orders $q-1$ and $q+1$. The sum of the two squared
@@ -566,7 +566,7 @@ restriction norms is $2(\dim V+\dim V^U)$. The split torus contributes
 at least $\dim V+2\dim V^U$ by $r^2\ge3r-2$ on integer multiplicities.
 Thus restriction to the nonsplit torus is multiplicity-free.
 
-When only $D$ splits, [MixedSizes.lean](MixedSizes.lean) proves $d<c$
+When only $D$ splits, [AllMultiplicities.lean (MixedSizes)](AllMultiplicities.lean) proves $d<c$
 by counting involutions over their fixed points. Substitution then gives
 $h(n-1)\le q+(h/2)(1/c-1/d)<q$. When neither splits, the bound is
 $h(n-1)\le q+1+j-h<q$. The fixed-field estimate applies in either
@@ -575,6 +575,31 @@ case.
 For $q=2$ the sum of squares of the irreducible degrees is six, so
 $n\le2$. If $n=2$, then $\dim V\ge2$ and $[G:H]\ge n\dim V\ge4$.
 Consequently $|H|=1$ and the small-stabilizer bound applies directly.
+
+## Module layout
+
+The proof is organized into 16 cohesive Lean 4.35 `module` files plus the untouched `Statement.lean` and `Solution.lean` entrypoints:
+
+| Module | Role |
+| --- | --- |
+| [`Statement.lean`](Statement.lean) | Headline claim definitions and specifications |
+| [`ZeroCounts.lean`](ZeroCounts.lean) | Hadamard finite products, Stieltjes transforms, moment approximations, Tauberian counting, weights, and strip zero sums |
+| [`CompletedZeta.lean`](CompletedZeta.lean) | Functional-equation dual, archimedean Gamma factors, Dirichlet series, strip growth, pole factor, counting integral, and reflection |
+| [`Density.lean`](Density.lean) | Cosets, split torus in even characteristic, zeta orders, Riemann-von Mangoldt main terms, fixed-field bounds, and `Split.density` |
+| [`LinearCore.lean`](LinearCore.lean) | Rank-two matrices, coset characters, Gelfand criterion, Frobenius-Schur indicator, involutions, PSL₂/PGL₂ subgroups, Frobenius identities, and odd-order structure |
+| [`Heilbronn.lean`](Heilbronn.lean) | Conjugate sums, local Heilbronn character and bounds, Aramata-Brauer, rigidity, abelian Fourier coefficients, character weights, signed counting, and certified minorants |
+| [`EvenCharacters.lean`](EvenCharacters.lean) | Centralizer trace coordinates, square map, translation degree, Borel parity, Gelfand model, irreducible degree bounds, involution models, and small-stabilizer density |
+| [`TwoTori.lean`](TwoTori.lean) | Semisimple centralizers and orbits, two-tori formulas, torus means, Borel characters, abelian orders, and class averages |
+| [`AllMultiplicities.lean`](AllMultiplicities.lean) | Split parts, diagonal and involution counts, mixed centralizers, ambient tori, nonsplit multiplicity bounds, fixed detection, and `Split.constituent_density` |
+| [`ProbeZeta.lean`](ProbeZeta.lean) | Fejér and vertical kernels, logarithmic jets, additive probes, von Mangoldt grouping, Euler bounds, Dirichlet log series, and Gamma shifts |
+| [`PoissonLimit.lean`](PoissonLimit.lean) | Probe zeta upper bounds, jet series, tapering, shift estimates, horizontal increments, Poisson kernel comparison, local limit, and double-logarithm resolution |
+| [`CriticalOrders.lean`](CriticalOrders.lean) | Local mass, window bounds, short intervals, Fourier truncation, mean-square energy, spaced selection, abundance, and `Split.frequent_constituent` |
+| [`OrbitOrders.lean`](OrbitOrders.lean) | Binary Frobenius powers, character mass algebra, orbit density, principal-series bounds, product characters, signed tuples, torus orbits, `Split.field_orders`, and `Wreath.permutation_orders` |
+| [`Tetrahedral.lean`](Tetrahedral.lean) | Trace-zero conjugacy, double cosets, projective dihedral and tetrahedral subgroups, axis orbits, exceptional orbits, generation, primitive extensions, and maximal tetrahedral stabilizers |
+| [`ProjectiveSpecialOrders.lean`](ProjectiveSpecialOrders.lean) | Maximal dihedral fixed fields, odd permutation characters, refined toral estimates, regular actions, tetrahedral refinements, `Odd.frequent_irreducible`, `Odd.regular_orders`, `Odd.dihedral_fixed_orders`, and `Odd.tetrahedral_orders` |
+| [`ProjectiveTrace.lean`](ProjectiveTrace.lean) | Projective affine subgroups, trace fibers, norm-one tori, trace classes and averages, projective square map, commutative complements, tetrahedral rotation, reflections, and affine orders |
+| [`ProjectiveZeros.lean`](ProjectiveZeros.lean) | Even maximum degrees, affine induction, projective sums, nonsplit frame, Frobenius-Schur indicator, maximum irreducible degrees, `Odd.projective_square`, and `Odd.projective_ternary` |
+| [`Solution.lean`](Solution.lean) | Top-level assembly proving all headline claims in `Statement.lean` |
 
 ## Statement and solution
 

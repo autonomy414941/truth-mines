@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Tilt
-public import TruthMines.Results.SandglassCoupling.Condition
+public import TruthMines.Core.InformationTheory.FiniteConditional
 
 /-!
 # Covariance bounds under sequential resampling
@@ -19,6 +19,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]
@@ -47,12 +48,12 @@ def independent (p : Law Ω) : Controlled p := by
     fun f ↦ by rw [he]; exact sub_le_self _ (mul_nonneg (by norm_num) (spread_nonneg ..)),
     fun f ↦ by rw [he]; exact le_add_of_nonneg_right (mul_nonneg (by norm_num) (spread_nonneg ..))⟩
 
-variable (o : Ω → Γ) (u : ∀ a : Ω, Signal (posterior p o (o a)))
+variable (o : Ω → Γ) (u : ∀ a : Ω, Signal (Law.posterior p o (o a)))
 
 def refresh : Law (Ω × Ω) := mix q.joint (fun z ↦ (u z.1).joint (u z.2))
 
 def smooth (p : Law Ω) (o : Ω → Γ) (f : Ω → ℝ) (a : Ω) :=
-  (posterior p o (o a)).mean f
+  (Law.posterior p o (o a)).mean f
 
 def drift (f : Ω → ℝ) (a : Ω) := (u a).cross f
 
@@ -67,14 +68,14 @@ theorem drift_bound (f : Ω → ℝ) :
     (p.mean (drift o u f))^2 + spread p (drift o u f) ≤
       0.36 * (spread p f - spread p (smooth p o f)) := by
   have h := p.mono (fun a _ ↦ (u a).cauchy f)
-  simp only [Law.mul,spread_eq,Law.sub,condition_mean,smooth,drift] at h ⊢
-  rw [show p.mean (smooth p o f) = p.mean f from condition_mean p o f]
+  simp only [Law.mul,spread_eq,Law.sub,Law.condition_mean,smooth,drift] at h ⊢
+  rw [show p.mean (smooth p o f) = p.mean f from Law.condition_mean p o f]
   linarith only [h]
 
 theorem refresh_low (f : Ω → ℝ) :
     (p.mean f)^2 - 0.36*spread p f ≤ productMean (q.refresh o u) f := by
   have hh := q.low (smooth p o f)
-  have he : p.mean (smooth p o f) = p.mean f := condition_mean p o f
+  have he : p.mean (smooth p o f) = p.mean f := Law.condition_mean p o f
   rw [he] at hh
   rw [q.refresh_product]
   linarith only [hh,q.high (drift o u f),drift_bound o u f,spread_nonneg p (drift o u f)]
@@ -83,7 +84,7 @@ theorem refresh_high (f : Ω → ℝ) :
     productMean (q.refresh o u) f ≤ (p.mean f)^2 + 0.1296*spread p f -
       1.36 * (p.mean (drift o u f))^2 := by
   have hh := q.high (smooth p o f)
-  have he : p.mean (smooth p o f) = p.mean f := condition_mean p o f
+  have he : p.mean (smooth p o f) = p.mean f := Law.condition_mean p o f
   rw [he] at hh
   rw [q.refresh_product]
   linarith only [hh,q.low (drift o u f),drift_bound o u f]
@@ -92,10 +93,10 @@ def step : Controlled p where
   joint := q.refresh o u
   left f := by
     simp only [refresh,mix_mean,Signal.left]
-    exact (q.left (smooth p o f)).trans (condition_mean p o f)
+    exact (q.left (smooth p o f)).trans (Law.condition_mean p o f)
   right f := by
     simp only [refresh,mix_mean,Signal.right]
-    exact (q.right (smooth p o f)).trans (condition_mean p o f)
+    exact (q.right (smooth p o f)).trans (Law.condition_mean p o f)
   low := q.refresh_low o u
   high f := (q.refresh_high o u f).trans (sub_le_self _ (by positivity))
 

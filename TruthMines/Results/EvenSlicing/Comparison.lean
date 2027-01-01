@@ -17,7 +17,7 @@ namespace TruthMines.EvenSlicing
 
 open TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual
 
 variable {d j : ℕ} (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 

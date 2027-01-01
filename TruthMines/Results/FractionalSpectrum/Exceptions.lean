@@ -14,6 +14,7 @@ moment over the fibers controls the squared norm used below. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d n a b q : ℕ} {f : Input d a n → Output d b n}

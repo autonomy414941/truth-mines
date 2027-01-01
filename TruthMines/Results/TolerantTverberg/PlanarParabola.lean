@@ -27,6 +27,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- Number of distinct parabola vertices used for tolerance `tol`. -/
 def parabolaVertexCount (tol : ℕ) : ℕ := 2 * tol + 3
 

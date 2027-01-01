@@ -5,6 +5,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Integer powers and the exact inverse-square potential at the horizon.
 Here s is the affine parameter, distinct from the comparison radius. -/
@@ -24,7 +25,7 @@ variable {m : Sym2Field5} {U : Set Vec5} {x : Vec5} {s u f p : Scalar}
 
 theorem pd_congr (ho : IsOpen U) (hx : x ∈ U) (he : EqOn u f U) (i : I) :
     pderiv5 i u x = pderiv5 i f x := by
-  apply partialAlong_congr_nhds
+  apply Coordinate.partialAlong_congr_nhds
   filter_upwards [ho.mem_nhds hx] with y hy
   exact he hy
 
@@ -41,7 +42,7 @@ theorem box_scale (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) (
     scalarBox m (fun y => c * u y) x = c * scalarBox m u x := by
   rw [scalarBox_mul h hx (contDiffOn_const (c := c)) hu]
   have hk (i : I) (t : ℝ) : pderiv5 i (fun _ => t) = fun _ => 0 :=
-    funext fun _ => partialAlong_const basisVec5 i t _
+    funext fun _ => Coordinate.partialAlong_const basisVec5 i t _
   simp [scalarBox, pair, grad, hk]
 
 theorem cd_box (h : Patch m U) (hu : ContDiffOn ℝ ∞ u U) :
@@ -65,7 +66,7 @@ theorem logPower_law (h : Patch m U) (hs : ContDiffOn ℝ ∞ s U)
   | zero =>
     intro x _ i
     rw [show logPower s 0 = fun _ => 1 by ext; simp [logPower]]
-    simp [pderiv5, partialAlong_const]
+    simp [pderiv5, Coordinate.partialAlong_const]
   | succ n ih =>
     intro x hx i
     have he : EqOn (fun y => s y * logPower s (n+1) y) (logPower s n) U := by
@@ -149,7 +150,7 @@ theorem pair_sigma (h : Patch m U) (hx : x ∈ U) (hs : ContDiffOn ℝ ∞ s U)
     exact mul_div_cancel₀ _ (hpos y hy).ne'
   have hq := pair_congr h.ho hx he m v
   rw [pair_mul h hx hs (cd_sigma hs hpos l)] at hq
-  have hz : pair m v (fun _ => l) x = 0 := by simp [pair, pderiv5, partialAlong_const]
+  have hz : pair m v (fun _ => l) x = 0 := by simp [pair, pderiv5, Coordinate.partialAlong_const]
   rw [hz] at hq
   linarith
 

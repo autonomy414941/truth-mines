@@ -52,7 +52,7 @@ open SimplePolytopeCert
 open ThreeContactAdaptiveFrames
 open ThreeContactCellBounds (InEquilateralHull admissible_subset_inEquilateralHull
   cell_firstPlane_dist_sq_le)
-open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
+open TruthMines.Core.Geometry.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 
 local notation "E" => EuclideanSpace ℝ (Fin 4)
 abbrev R3 := Fin 3 → ℝ

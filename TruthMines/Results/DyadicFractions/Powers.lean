@@ -21,8 +21,9 @@ open Filter Finset
 open scoped Polynomial
 open scoped Classical Topology
 
-open TruthMines.GeometricFractions TruthMines.SparseFractions TruthMines.ContinuedFractions
+open TruthMines.GeometricFractions TruthMines.SparseFractions TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open scoped symmDiff
 
 variable {b : ℤ} {I : Type}

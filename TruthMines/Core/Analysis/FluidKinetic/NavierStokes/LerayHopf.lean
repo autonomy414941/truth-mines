@@ -45,7 +45,7 @@ Main results:
 namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 
 open Filter MeasureTheory Set Topology
-open scoped ComplexConjugate InnerProductSpace ENNReal NNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate InnerProductSpace ENNReal NNReal TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Leray–Hopf Weak Solution Definition -/
 

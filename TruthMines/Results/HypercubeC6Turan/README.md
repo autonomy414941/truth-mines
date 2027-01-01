@@ -25,7 +25,7 @@ Our bound `π_e(C₆) ≤ 36037459 / 100663296 < 179 / 500 = 0.358` (exact ratio
 2. **Exact integer `Q₁` and `Q₂` flag-algebra SDP certificate (`Core.lean`, `CertData.lean`, `CertU2Check.lean`, `CertTablesCheck.lean`, `CertMath.lean`)**:
    We evaluate a scaled integer test function `ψ(H)` on all `C₆`-free subgraphs `H ≤ Q₄` built from:
    * a `Q₁`-rooted SDP block (`M₁ = F₁ F₁ᵀ`, with 7 clean extensions of rank `≤ 3` for the empty `Q₁` type and 4 clean extensions of rank `≤ 2` for the edge `Q₁` type, diagonal bound `D₁ = 1394529`),
-   * a `Q₂`-rooted SDP block (`M₂ = F₂ F₂ᵀ`, across the 4 clean `Q₂` types with `122 / 80 / 51 / 56` clean extensions and factor ranks `2 / 7 / 0 / 6` packed into 7 columns, diagonal bound `D₂ = 393955`), verified for all `12,339` upper-triangular `(i ≤ j)` pairs of Types 0, 1, and 3 (`258` diagonal + `12,081` off-diagonal) via `TruthMines.Results.KroneckerSDP` (`CertU2Check.lean`), and
+   * a `Q₂`-rooted SDP block (`M₂ = F₂ F₂ᵀ`, across the 4 clean `Q₂` types with `122 / 80 / 51 / 56` clean extensions and factor ranks `2 / 7 / 0 / 6` packed into 7 columns, diagonal bound `D₂ = 393955`), verified for all `12,339` upper-triangular `(i ≤ j)` pairs of Types 0, 1, and 3 (`258` diagonal + `12,081` off-diagonal) via `TruthMines.Core.Verification.KroneckerPacking` (`CertU2Check.lean`), and
    * exact integer upper-bound pruning tables over all `768` clean `Q₃` masks (35 canonical `Aut(Q₃)` orbits: 23 pruned by upper bound, 12 surviving roots) and 24 parallel `decide +kernel` branch-and-bound shards (`Shard*.lean`), exploiting `Aut(Q₄)` symmetry (`384 = 2⁴ · 4!` elements) and facet stabilizer orbits.
 3. **Hypercube geometry, invariance, and soundness (`Geometry.lean`, `Sound.lean`)**:
    Establishes `Aut(Q₄)`-invariance of `ψ`, proves `ψ(H) ≤ 36037459` for every clean `C₆`-free `H ≤ Q₄` (every `Q₂` 2-face has at most 2 edges), and adds the dirty-face slack `G_DIRTY = 236320301` per dirty `Q₂` face to obtain `any_c6free_q4_psi_le` for every `C₆`-free `H ≤ Q₄`.
@@ -42,3 +42,13 @@ python3 tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines/Re
 python3 -O -B experiments/hypercube-c6-turan/verify_certificate.py
 python3 -O -B -m unittest discover -s experiments/hypercube-c6-turan -p 'test_*.py' -v
 ```
+
+
+### Shared implementation
+
+The graph, oriented-subcube, mask/automorphism geometry and incidence/Gram
+averaging proofs now import [Core/Combinatorics/Hypercube](../../Core/Combinatorics/Hypercube/README.md).
+The exact zero-Mathlib packing and mask/table checks and their soundness are
+in [Core/Verification](../../Core/Verification/KroneckerPacking.lean).
+All numerical certificate data, cycle-specific pruning and density
+estimates remain here; the headline Statement and Solution are unchanged.

@@ -55,7 +55,7 @@ theorem quotientMeasureLCSC_eq_cutoff (μ : Measure G) (η : Measure H)
   let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
   let : SecondCountableTopology H :=
     (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
-  let : IsInvInvariant η := TruthMines.Core.HaarFactorization.invInvariant_of_left_right η
+  let : IsInvInvariant η := TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right η
     (Classical.arbitrary (TopologicalSpace.PositiveCompacts H))
   exact quotientMeasureLCSC_unique H μ η hH _
     (fun hf => lintegral_of_normalizedCutoff H μ η hc hc₁ hf)

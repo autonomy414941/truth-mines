@@ -1,12 +1,14 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
+
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Set.Card
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import TruthMines.Results.LonelyRunnerSpectralGap.Statement
 
+open TruthMines.Core.Geometry.UnitCircleDistance
 set_option autoImplicit false
 
 /-!
@@ -20,7 +22,7 @@ Public definitions and claim statements for `TruthMines.Results.LonelyRunnerShif
 namespace TruthMines.LonelyRunnerShiftedLacunary
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 
 /-- Closed-form shifted loneliness threshold `(2√3 - 3) / 10 ≈ 0.04641016` for weakly
 superincreasing positive real speed sequences. -/
@@ -55,7 +57,7 @@ namespace TruthMines.Results.LonelyRunnerShiftedLacunary.Claim
 
 open scoped BigOperators
 open MeasureTheory
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerShiftedLacunary
 
 /-- All-`k ≥ 1` shifted lacunary Lonely Runner bound at `c = 37/5 = 7.4`. -/

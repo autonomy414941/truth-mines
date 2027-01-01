@@ -15,6 +15,7 @@ What remains is the product of two centered kernels. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {I J : Type} {d : ℕ}
@@ -74,7 +75,7 @@ theorem price_pos (hd : 0 < d) : 0 < price d := by unfold price; positivity
 
 theorem IdK_pair (p q : Oriented d) :
     IdK _ p q = IdK _ p.1 q.1 * IdK _ p.2 q.2 := by
-  simp [IdK, Prod.ext_iff, ite_and]
+  simp [IdK, Matrix.one_apply, Prod.ext_iff, ite_and]
   split_ifs <;> rfl
 
 private theorem centered_bound (hd : 0 < d) :
@@ -92,7 +93,7 @@ private theorem centered_bound (hd : 0 < d) :
     (by norm_num : (0 : ℝ) ≤ 427/400)
   convert ((r.add s).add t).add (flat_psd he) using 1
   ext p q
-  simp only [major, price, hitsMatrix, residual, withFlip, mix, centered, flat,
+  simp only [major, price, hitsMatrix, residual, withFlip, mix, centered, flat_apply,
     of_apply, submatrix_apply, hadamard_apply, Matrix.smul_apply, smul_eq_mul,
     Matrix.add_apply, Matrix.sub_apply, IdK_pair, Prod.fst_swap, Prod.snd_swap]
   field_simp

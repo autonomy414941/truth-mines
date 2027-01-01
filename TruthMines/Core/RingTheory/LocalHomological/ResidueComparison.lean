@@ -12,7 +12,7 @@ namespace TruthMines.Core.RingTheory.LocalHomological
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor HomologyBasics
-open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
+open TruthMines.Core.AlgebraicGeometry.Hodge.PolynomialHKR.Koszul
 open scoped TensorProduct
 
 universe u
@@ -131,13 +131,13 @@ theorem generator_mem (j : Fin G.e) : G.x j ∈ maximalIdeal R := by
 theorem contract_covector_expansion (n : ℕ) (z : ⋀[R]^(n+1) (Fin G.e → R)) :
     contract G.covector n z =
       ∑ j, G.x j • contract (LinearMap.proj j) n z :=
-  TruthMines.Core.Geometry.Hodge.Hochschild.coordinateCovector_contract G.x n z
+  TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.coordinateCovector_contract G.x n z
 
 theorem differential_residue_zero (i j : ℕ) :
     G.chain.d i j ▷ ModuleCat.of R (ResidueField R)=0 := by
   by_cases h : i=j+1
   · subst i
-    rw [TruthMines.Core.Geometry.Hodge.Hochschild.covectorComplex_d]
+    rw [TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.covectorComplex_d]
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     apply LinearMap.ext
@@ -198,6 +198,12 @@ theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (h
   letI : Subsingleton (T.homology (-i)) := ModuleCat.subsingleton_of_isZero he.isZero_homology
   change ((Module.length R (T.homology (-i))).toNat:ℝ)=0
   simp [Module.length_eq_zero]
+
+/-- The identical base-length bound transported through the actual free resolution. -/
+theorem base_resolution_vanish (X : FiniteMod R) (i : ℤ) (hi : (G.e:ℤ)< i) :
+    G.baseTheory.value i X.freeCpx.toFiniteComplex = 0 := by
+  rw [G.baseTheory.quasiIso i X.freeCpx.toFiniteComplex X.pointCpx X.augmentation]
+  exact G.baseSingle_vanish X.obj i hi
 
 end MaximalGenerators
 

@@ -69,55 +69,72 @@ theorem quasiIso (i : ℤ) (K L : FiniteComplex R) (f : K.obj ⟶ L.obj) [QuasiI
   simp only [Nat.cast_one, hi', zero_add,add_zero] at h₁ h₂
   exact le_antisymm h₂ h₁
 
+/-- A shifted free point in a fixed two-sided tensor context contributes
+its actual multiplicity in the corresponding homological degree. -/
+theorem nestedFreePoint (W A : FiniteComplex R) (P : FiniteFreeComplex R)
+    (i : ℤ) (j : ℕ) :
+    F.value i (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-(j:ℤ)))).shift j) A)) =
+      (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
+  let T := rightFunctor A.obj ⋙ leftFunctor W.obj
+  let B := FiniteComplex.single (P.obj.X (-(j:ℤ)))
+  let C := FiniteComplex.single (FiniteComplex.freeModule R (P.rank j))
+  rw [F.iso i _ ((finiteTensor W (finiteTensor B A)).shift j)
+    ((leftFunctor W.obj).mapIso (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)) ≪≫
+      CochainComplex.mapBifunctorShift₂Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)), F.shift]
+  rw [F.iso _ _ (finiteTensor W (finiteTensor C A))
+    (T.mapIso ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso j)))]
+  rw [F.iso _ _ (FiniteComplex.sum (fun _ : Fin (P.rank j) => finiteTensor W A))
+    ((leftFunctor W.obj).mapIso (freeSingleTensorIso A (P.rank j)) ≪≫ sumRightIso W _), F.sum]
+  simp
+
+/-- Finite-head filtration inside an arbitrary fixed left and right
+tensor context, without making a strict associativity identification. -/
+theorem nestedCutBound (W A : FiniteComplex R)
+    (P : FiniteFreeComplex R) (i : ℤ) (n : ℕ) :
+    F.value i (finiteTensor W (finiteTensor (P.toFiniteComplex.cut n) A)) ≤
+      ∑ j∈range (n+1), (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
+  let K := P.toFiniteComplex
+  let T := rightFunctor A.obj ⋙ leftFunctor W.obj
+  have hpoint (j : ℕ) := F.nestedFreePoint W A P i j
+  induction n with
+  | zero =>
+    rw [F.iso i _ (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X 0)).shift 0) A))
+      (T.mapIso K.cutZeroIso)]
+    simpa using (hpoint 0).le
+  | succ n ih =>
+    let S := K.cutSequence n
+    let B := FiniteComplex.ofIso (K.cut n) S.X₁ (K.cutSequence_leftIso n)
+    let C := FiniteComplex.ofIso ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1))
+      S.X₃ (K.cutSequence_rightIso n)
+    let J := (S.map (rightFunctor A.obj)).map (leftFunctor W.obj)
+    have h := (F.triangle i (finiteTensor W (finiteTensor B A))
+      (finiteTensor W (finiteTensor (K.cut (n+1)) A)) (finiteTensor W (finiteTensor C A))
+      J.f J.g J.zero (splitLeft W.obj _ (splitRight A.obj _ (K.cutSequence_split n)))).1
+    rw [F.iso i (finiteTensor W (finiteTensor B A)) (finiteTensor W (finiteTensor (K.cut n) A)) (T.mapIso (K.cutSequence_leftIso n)),
+      F.iso i (finiteTensor W (finiteTensor C A)) (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1)) A))
+        (T.mapIso (K.cutSequence_rightIso n)), hpoint] at h
+    rw [sum_range_succ]
+    exact h.trans (add_le_add ih le_rfl)
+
+private theorem leftUnit_value (K : FiniteComplex R) (i : ℤ) :
+    F.value i (finiteTensor (FiniteComplex.single (ModuleCat.of R R)) K) = F.value i K :=
+  F.iso i _ _ (HomologicalComplex.leftUnitor K.obj)
+
 /-- Tensoring a free point factor gives its number of copies, in the
 genuine shifted degree. -/
 theorem freePoint (P : FiniteFreeComplex R) (W : FiniteComplex R) (i : ℤ) (j : ℕ) :
     F.value i (finiteTensor ((FiniteComplex.single (P.obj.X (-(j:ℤ)))).shift j) W) =
       (P.rank j : ℝ)*F.value (i-j) W := by
-  let A := FiniteComplex.single (FiniteComplex.freeModule R (P.rank j))
-  let B := FiniteComplex.single (P.obj.X (-(j:ℤ)))
-  let e := (_root_.CategoryTheory.shiftFunctor (Cpx R) (j:ℤ)).mapIso
-    ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso j))
-  rw [F.iso i (finiteTensor (B.shift j) W) (finiteTensor (A.shift j) W)
-      ((rightFunctor W.obj).mapIso e),
-    F.iso i (finiteTensor (A.shift j) W) ((finiteTensor A W).shift j)
-      (CochainComplex.mapBifunctorShift₁Iso A.obj W.obj (curriedTensor (ModuleCat R)) (j:ℤ)),
-    F.shift,
-    F.iso (i-j) (finiteTensor A W) (FiniteComplex.sum (fun _ : Fin (P.rank j) => W))
-      (freeSingleTensorIso W (P.rank j)), F.sum]
-  simp
+  simpa only [leftUnit_value] using
+    F.nestedFreePoint (FiniteComplex.single (ModuleCat.of R R)) W P i j
 
 /-- Finite filtration by true terms of a free complex bounds the length
-on a tensor product. The zeroth cut starts with a point factor, and each
-later cut adjoins its genuine shifted free term. -/
+on a tensor product, the left-unit instance of the nested filtration. -/
 theorem cutBound (P : FiniteFreeComplex R) (W : FiniteComplex R) (i : ℤ) (n : ℕ) :
     F.value i (finiteTensor (P.toFiniteComplex.cut n) W) ≤
       ∑ j ∈ range (n+1), (P.rank j : ℝ)*F.value (i-j) W := by
-  let K := P.toFiniteComplex
-  induction n with
-  | zero =>
-    rw [F.iso i (finiteTensor (K.cut 0) W)
-      (finiteTensor ((FiniteComplex.single (P.obj.X 0)).shift 0) W)
-      ((rightFunctor W.obj).mapIso K.cutZeroIso)]
-    simpa using (F.freePoint P W i 0).le
-  | succ n ih =>
-    let S := K.cutSequence n
-    let A := FiniteComplex.ofIso (K.cut n) S.X₁ (K.cutSequence_leftIso n)
-    let C := FiniteComplex.ofIso
-      ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1))
-      S.X₃ (K.cutSequence_rightIso n)
-    let T := S.map (rightFunctor W.obj)
-    have h := (F.triangle i (finiteTensor A W) (finiteTensor (K.cut (n+1)) W)
-      (finiteTensor C W) T.f T.g T.zero
-      (splitRight W.obj S (K.cutSequence_split n))).1
-    rw [F.iso i (finiteTensor A W) (finiteTensor (K.cut n) W)
-      ((rightFunctor W.obj).mapIso (K.cutSequence_leftIso n)),
-      F.iso i (finiteTensor C W)
-        (finiteTensor ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1)) W)
-        ((rightFunctor W.obj).mapIso (K.cutSequence_rightIso n)),
-      F.freePoint] at h
-    rw [sum_range_succ]
-    exact h.trans (add_le_add ih le_rfl)
+  simpa only [leftUnit_value] using
+    F.nestedCutBound (FiniteComplex.single (ModuleCat.of R R)) W P i n
 
 /-- Only the cut through the incoming differential at degree i+1 is
 needed in homological degree i; its last point contribution vanishes

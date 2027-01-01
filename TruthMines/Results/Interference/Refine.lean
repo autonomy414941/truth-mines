@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Interference.Frozen
-public import TruthMines.Results.SetAgreement.Space.Start
+public import TruthMines.Core.Distributed.ExecutionCells.BoxFaces
 
 /-!
 # Validity of refinements
@@ -16,9 +16,9 @@ memory but preserves previous fixed decisions.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (On)
+open TruthMines.Core.Distributed.ExecutionCells.Space (On)
 
-open SetAgreement (Box)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
 
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [DecidableEq U] [Nonempty D]
   {M : Protocol P D S U V} {R : Plan M}
@@ -87,7 +87,7 @@ variable [DecidableEq D]
 theorem Face.refines (h : Face R.prior l w) (g : l.Legal M R) : Refines M R l w := by
   induction h with
   | @input B a ha =>
-    have sub := SetAgreement.Space.box_sub B a
+    have sub := TruthMines.Core.Distributed.ExecutionCells.Space.box_sub B a
     refine ⟨Box.full.cut g ha,sub,?_,rfl,?_⟩
     · intro i hi
       obtain ⟨hu,hc⟩ := mem_filter.mp (show i ∈ univ.filter (fun j => 1 < (B.cut a j).card) from hi)

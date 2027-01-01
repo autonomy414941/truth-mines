@@ -18,6 +18,8 @@ open scoped BigOperators Topology ENNReal
 open Finset MeasureTheory Filter Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
 
+open TruthMines.Core.LinearAlgebra
+
 theorem unitCoord_sq_sum (u : UN 1) :
     (un1Entry u).re^2+(un1Entry u).im^2=1 := by
   have h := Complex.sq_norm (un1Entry u)

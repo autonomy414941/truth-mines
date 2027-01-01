@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ContinuedFractions.TraceAction
-public import TruthMines.Results.MahlerPeriods.ActionAlgebra
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ActionAlgebra
 
 /-!
 # Simultaneous trace systems
@@ -15,16 +15,23 @@ many exponent sequences.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open Filter MahlerPeriods Finset
+open TruthMines.Core.NumberTheory.Arith
+
+namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
+
+open Filter Finset
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 
 abbrev Selection := Finset (ℕ → ℕ)
 
 variable [Sampling]
 
 structure System (F : IntermediateField ℚ ℂ) {ι : Type} (x : ι → ℕ → ℚ) where
-  control : ∀ i, Controlled (x i)
+  control : ∀ i, LinearHeight (x i)
   cost : ℝ
   nonneg : 0 ≤ cost
   family : Selection → ResidueFamily cost
@@ -57,7 +64,7 @@ private theorem combine (P : I → TraceScale)
     · exact (TraceScale.acts (f := f) (hc j) ⟨s,hs⟩ h w).left R
     · exact (hR j hj s hs h w).right _
 
-theorem exists_reads [Fintype I] (P : I → TraceScale) (hx : ∀ i, Controlled (x i))
+theorem exists_reads [Fintype I] (P : I → TraceScale) (hx : ∀ i, LinearHeight (x i))
     (hc : ∀ i, complexify (P i).clock ∈ parameters F x) :
     ∃ A : System F x, ∀ S i, Reads F x (A.family S) S (P i) := by
   choose R h using fun S => combine P hc S univ

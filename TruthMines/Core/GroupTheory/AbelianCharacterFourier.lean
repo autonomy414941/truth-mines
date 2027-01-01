@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Circulant
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Lemmas
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Ring
 
@@ -26,7 +27,8 @@ Fourier diagonalization over arbitrary commutative rings, built directly on Math
   constant-shift determinant identity `s * det(M + c • J) = (s + |G| * c) * det M` for any matrix
   with constant row sum `s`,
 * `exists_charZero_primitiveRoot_pos`, `prod_one_sub_pow_isPrimitiveRoot`,
-  `sum_zmod_pow_isPrimitiveRoot`: general `N > 0` cyclotomic primitive-root existence, norm
+  `prod_zmod_one_sub_pow_isPrimitiveRoot`, `sum_zmod_pow_isPrimitiveRoot`, and
+  `sum_zmod_pow_primitiveRoot_eq_zero`: general `N > 0` cyclotomic primitive-root existence, norm
   product `∏_{j=1}^{N-1} (1 - ω^j) = N`, and 1D character orthogonality,
 * `OrthogonalCharacterPairing G R`: abstract orthogonal character pairing closed under cyclic
   primitive roots (`ofZModPrimitiveRoot`) and binary products (`prod`), yielding the
@@ -263,78 +265,51 @@ theorem exists_charZero_primitiveRoot_pos (N : ℕ) (hN : 0 < N) :
 theorem prod_one_sub_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} (hN : 0 < N)
     {ω : K} (hω : IsPrimitiveRoot ω N) :
     (∏ j ∈ (Finset.range N).erase 0, (1 - ω ^ j)) = (N : K) := by
-  classical
-  let P₁ : K[X] := X ^ N - 1
-  let P₂ : K[X] := ∏ c ∈ Finset.range N, (X - C (ω ^ c))
-  have hmon₁ : P₁.Monic := by
-    simpa [P₁] using Polynomial.monic_X_pow_sub_C (1 : K) hN.ne'
-  have hdeg₁ : P₁.natDegree = N := by
-    simpa [P₁] using Polynomial.natDegree_X_pow_sub_C (n := N) (r := (1 : K))
-  have hmon₂ : P₂.Monic :=
-    Polynomial.monic_prod_of_monic _ _ fun c _ => Polynomial.monic_X_sub_C (ω ^ c)
-  have hdeg₂ : P₂.natDegree = N := by
-    dsimp only [P₂]
-    rw [Polynomial.natDegree_prod_of_monic (h := fun c _ => Polynomial.monic_X_sub_C (ω ^ c))]
-    have hterm : ∀ c ∈ Finset.range N, (X - C (ω ^ c)).natDegree = 1 :=
-      fun c _ => Polynomial.natDegree_X_sub_C (ω ^ c)
-    rw [Finset.sum_congr rfl hterm]
-    simp
-  have hP_eq : P₁ = P₂ := by
-    by_contra hne
-    have hsub_ne : P₁ - P₂ ≠ 0 := sub_ne_zero.mpr hne
-    have hdeg_lt : (P₁ - P₂).natDegree < N := by
-      refine (Polynomial.natDegree_lt_iff_degree_lt hsub_ne).mpr ?_
-      rw [Polynomial.degree_lt_iff_coeff_zero]
-      intro m hm
-      rw [Polynomial.coeff_sub, sub_eq_zero]
-      rcases lt_or_eq_of_le hm with hgt | rfl
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-      · have hc1 : P₁.coeff N = P₁.leadingCoeff := by rw [← hdeg₁]; rfl
-        have hc2 : P₂.coeff N = P₂.leadingCoeff := by rw [← hdeg₂]; rfl
-        rw [hc1, hc2, hmon₁.leadingCoeff, hmon₂.leadingCoeff]
-    let S : Finset K := (Finset.range N).image (fun c => ω ^ c)
-    have hS_card : S.card = N := by
-      dsimp only [S]
-      rw [Finset.card_image_of_injOn]
-      · exact Finset.card_range N
-      · intro a ha b hb hab
-        exact hω.pow_inj (Finset.mem_range.mp ha) (Finset.mem_range.mp hb) hab
-    have hS_roots : S.val ≤ (P₁ - P₂).roots := by
-      rw [Multiset.le_iff_subset S.nodup]
-      intro z hz
-      have hz_mem : z ∈ S := hz
-      rw [Polynomial.mem_roots hsub_ne, Polynomial.IsRoot, Polynomial.eval_sub, sub_eq_zero]
-      rcases Finset.mem_image.mp hz_mem with ⟨c, hc, rfl⟩
-      have hev₁ : P₁.eval (ω ^ c) = 0 := by
-        simp only [P₁, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-          Polynomial.eval_one]
-        rw [← pow_mul, mul_comm c N, pow_mul, hω.pow_eq_one, one_pow, sub_self]
-      have hev₂ : P₂.eval (ω ^ c) = 0 := by
-        rw [Polynomial.eval_prod]
-        exact Finset.prod_eq_zero hc (by simp)
-      rw [hev₁, hev₂]
-    have hcard_le : S.card ≤ (P₁ - P₂).natDegree :=
-      le_trans (Multiset.card_le_card hS_roots) (Polynomial.card_roots' _)
-    omega
-  have h0_mem : 0 ∈ Finset.range N := Finset.mem_range.mpr hN
-  have hP₂_split : P₂ = (X - 1) * ∏ c ∈ (Finset.range N).erase 0, (X - C (ω ^ c)) := by
-    dsimp only [P₂]
-    rw [← Finset.mul_prod_erase _ _ h0_mem]
-    simp
-  have hP₁_split : P₁ = (X - 1) * (∑ j ∈ Finset.range N, X ^ j) := by
-    dsimp only [P₁]
-    rw [mul_comm, geom_sum_mul]
-  have hXm1_ne : (X - 1 : K[X]) ≠ 0 := Polynomial.X_sub_C_ne_zero 1
-  have hquot : (∏ c ∈ (Finset.range N).erase 0, (X - C (ω ^ c))) =
-      ∑ j ∈ Finset.range N, X ^ j := by
-    apply mul_left_cancel₀ hXm1_ne
-    rw [← hP₂_split, ← hP₁_split, hP_eq]
-  have heval := congrArg (Polynomial.eval (1 : K)) hquot
-  rw [Polynomial.eval_prod, Polynomial.eval_finsetSum] at heval
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_pow,
-    one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at heval
-  exact heval
+  obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
+  have h := hω.prod_one_sub_pow_eq_order
+  calc
+    (∏ j ∈ (Finset.range (n + 1)).erase 0, (1 - ω ^ j)) =
+        ∏ j ∈ Finset.range n, (1 - ω ^ (j + 1)) := by
+      symm
+      refine Finset.prod_bij (fun j _ => j + 1) ?_ ?_ ?_ ?_
+      · intro j hj
+        exact Finset.mem_erase.mpr ⟨by omega, Finset.mem_range.mpr (by
+          have := Finset.mem_range.mp hj
+          omega)⟩
+      · intro a _ b _ hab
+        omega
+      · intro j hj
+        have hj' := Finset.mem_erase.mp hj
+        refine ⟨j - 1, Finset.mem_range.mpr (by
+          have := Finset.mem_range.mp hj'.2
+          omega), by omega⟩
+      · intro _ _
+        rfl
+    _ = ((n + 1 : ℕ) : K) := by simpa using h
+
+/-- The primitive-root norm product indexed by nonzero residues rather than natural exponents. -/
+theorem prod_zmod_one_sub_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
+    {ω : K} (hω : IsPrimitiveRoot ω N) :
+    (∏ j ∈ Finset.univ.erase (0 : ZMod N), (1 - ω ^ j.val)) = (N : K) := by
+  rw [← prod_one_sub_pow_isPrimitiveRoot (NeZero.pos N) hω]
+  refine Finset.prod_bij (fun (j : ZMod N) _ => j.val) ?_ ?_ ?_ ?_
+  · intro j hj
+    have hj0 : j ≠ 0 := (Finset.mem_erase.mp hj).1
+    exact Finset.mem_erase.mpr ⟨fun h => hj0 ((ZMod.val_eq_zero j).mp h),
+      Finset.mem_range.mpr j.val_lt⟩
+  · intro a _ b _ hab
+    exact ZMod.val_injective N hab
+  · intro j hj
+    have hj0 := (Finset.mem_erase.mp hj).1
+    have hjlt := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
+    refine ⟨(j : ZMod N), Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩,
+      ZMod.val_natCast_of_lt hjlt⟩
+    intro h
+    have hv := congrArg ZMod.val h
+    rw [ZMod.val_natCast_of_lt hjlt, ZMod.val_zero] at hv
+    exact hj0 hv
+  · intro _ _
+    rfl
 
 /-- 1D character orthogonality on `ZMod N` for any `N > 0` and primitive `N`-th root `ω`. -/
 theorem sum_zmod_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
@@ -371,6 +346,14 @@ theorem sum_zmod_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
     rw [hbij]
     apply mul_right_cancel₀ hξ_ne
     rw [geom_sum_mul, hξ_pow, sub_self, zero_mul]
+
+/-- The nontrivial primitive character itself has zero sum over the residue group. -/
+theorem sum_zmod_pow_primitiveRoot_eq_zero {K : Type*} [Field K] {N : ℕ} [NeZero N]
+    (hN : 1 < N) {ω : K} (hω : IsPrimitiveRoot ω N) :
+    (∑ x : ZMod N, ω ^ x.val) = 0 := by
+  have : Fact (1 < N) := ⟨hN⟩
+  have h1 : (1 : ZMod N) ≠ 0 := one_ne_zero
+  simpa only [one_mul, h1, ↓reduceIte] using sum_zmod_pow_isPrimitiveRoot hω 1
 
 /-! ## General `OrthogonalCharacterPairing` and Dedekind–Frobenius Diagonalization -/
 

@@ -4,6 +4,7 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Product rules for the connection and Ricci variations. -/
 
@@ -62,9 +63,9 @@ theorem cov_linear (M : Patch m U) (hx : x ∈ U) (hp : ContDiffOn ℝ ∞ p U)
   have h₃ := diff M hx (ha a i j)
   have h₄ := diff M hx (hb a i j)
   simp only [pderiv5] at ep
-  rw [partialAlong_add basisVec5 (h₁.fun_mul h₃) (h₂.fun_mul h₄)] at ep
-  simp only [covDeriv12_5,pderiv5,ep,partialAlong_mul basisVec5 h₁ h₃,
-    partialAlong_mul basisVec5 h₂ h₄,he x hx,mul_add,mul_left_comm _ (p x),
+  rw [Coordinate.partialAlong_add basisVec5 (h₁.fun_mul h₃) (h₂.fun_mul h₄)] at ep
+  simp only [covDeriv12_5,pderiv5,ep,Coordinate.partialAlong_mul basisVec5 h₁ h₃,
+    Coordinate.partialAlong_mul basisVec5 h₂ h₄,he x hx,mul_add,mul_left_comm _ (p x),
     mul_left_comm _ (q x),Finset.sum_add_distrib,← Finset.mul_sum]
   ring
 

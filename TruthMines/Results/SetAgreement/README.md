@@ -79,7 +79,7 @@ then perform the winning write. All the losing writes are hidden and
 each writer has advanced as specified. This proves joint feasibility of
 the new face. Two deletions commute, since the highest-priority write
 committed at a slot determines its final value. Thus $\partial^2=0$.
-See [Cells](Space/Cells.lean), [Domain](Space/Domain.lean) and
+See [Cells](../../Core/Distributed/ExecutionCells/PriorityCells.lean), [Domain](Space/Domain.lean) and
 [Faces](Space/Faces.lean).
 
 ## What the induction proves
@@ -109,7 +109,7 @@ to a lower layer, the part of a relative cycle carrying fixed data is
 itself a cycle modulo lower layers and $D$. Fill there, restore the
 frozen data, and add the resulting boundary. This removes that part at
 the cost of terms lower in the filtration. All chains have finite support.
-See [Filtration](Space/Filtration.lean) and [Lifting](Space/Lifting.lean).
+See [Filtration](../../Core/Distributed/ExecutionCells/Filtration.lean) and [Lifting](Space/Lifting.lean).
 
 **No ordinary slots.** For $c=0$ the two complexes coincide. Choose the
 distinguished worker $p$ if present, otherwise any worker. All other
@@ -259,4 +259,4 @@ validity. Otherwise evaluate the boundary at $U$ with one label
 removed. Validity leaves just the coefficient of $U$ on one side,
 and the diagonal coefficient for the smaller set on the other.
 Taking $|U|=k+1$ contradicts the size bound.
-See [Split](Split.lean) and [Boxes](Boxes.lean).
+See [Split](../../Core/Distributed/ExecutionCells/Diagonal.lean) and [Boxes](../../Core/Distributed/ExecutionCells/Boxes.lean).

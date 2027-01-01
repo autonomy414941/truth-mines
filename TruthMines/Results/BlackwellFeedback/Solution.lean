@@ -18,7 +18,7 @@ public theorem feedback_lower : Claim.feedback_lower :=
   TruthMines.BMC.Feedback.feedback_lower
 
 public theorem noFeedback_protocol : Claim.noFeedback_protocol :=
-  fun h ↦ TruthMines.BMC.Feedback.NoFeedback.protocol h
+  fun h ↦ TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback.NoFeedback.protocol h
 
 public theorem no_feedback_bound : Claim.no_feedback_bound :=
   fun h ↦ TruthMines.BMC.Feedback.no_feedback_bound h

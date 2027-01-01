@@ -11,8 +11,9 @@ families, even a set meeting all members must contain the common token. -/
 
 @[expose] public noncomputable section
 
-open scoped Classical Matrix
-open Finset Matrix
+open scoped Classical
+open Finset
+open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d : ℕ}

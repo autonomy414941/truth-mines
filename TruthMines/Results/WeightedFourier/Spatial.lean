@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.WeightedFourier.Band
+public import TruthMines.Core.Analysis.GeometricBand
+public import TruthMines.Results.WeightedFourier.Profile
 
 /-!
 # Spatial losses summed against the weighted moment
@@ -9,19 +10,20 @@ public import TruthMines.Results.WeightedFourier.Band
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (band band_nn band_sum band_unit low size size_pos total total_pos)
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
-
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.FourierCritical
 open Finset
 
 namespace Profile

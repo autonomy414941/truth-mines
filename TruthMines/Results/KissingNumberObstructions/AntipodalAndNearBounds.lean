@@ -45,7 +45,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.KissingNumberObstructions
 
-open TruthMines.Core
+open TruthMines.Core.Analysis
 open scoped BigOperators
 
 /-! ### 0. Computable Integer `E₈` Root Slices (`D₅`, `E₆`, `E₇`, `E₈`) -/

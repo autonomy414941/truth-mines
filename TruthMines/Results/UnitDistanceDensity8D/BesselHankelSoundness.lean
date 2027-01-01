@@ -11,11 +11,11 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity8D
 
-open TruthMines.Core.BesselKernels
-open TruthMines.Core.BesselEnvelopes
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Analysis.BesselKernels
+open TruthMines.Core.Analysis.BesselEnvelopes
+open TruthMines.Core.Verification.KernelFixedPoint
 
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 theorem evalSinCosNat_sound {rHi t0Num : Nat} {r : ℝ}
     (hr_lo : (rHi : ℝ) ≤ (B_HI : ℝ) * r)
@@ -33,7 +33,7 @@ theorem evalSinCosNat_sound {rHi t0Num : Nat} {r : ℝ}
     unfold T_TAIL_MAX_NUM at ht0
     unfold T_GRID
     omega
-  have h := TruthMines.KernelFixedPoint.evalSinCosNat_sound hgrid hr_lo hr_hi ht0' hok
+  have h := TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat_sound hgrid hr_lo hr_hi ht0' hok
   have hT : (T_GRID : ℝ) = 1024 := by unfold T_GRID; norm_num
   dsimp only at h ⊢
   rw [hT] at h

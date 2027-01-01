@@ -20,6 +20,7 @@ noncomputable section
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.LinearAlgebra
 open MeasureTheory Filter
 open scoped Topology Matrix
 

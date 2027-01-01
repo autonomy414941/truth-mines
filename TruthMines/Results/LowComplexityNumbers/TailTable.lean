@@ -14,13 +14,17 @@ uniform in D.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open Core.Combinatorics.Words
-open BetaExpansions (powers uniform_prefixes)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion (uniform_prefixes)
 
 variable {a K : ℕ} {x D C : ℝ} {T : Type} [Fintype T]
 
@@ -68,10 +72,10 @@ theorem tail_table (ha : 1 < a) (hw : LinearBound a x K) :
     filter_upwards [hrd,scale_tendsto.eventually (eventually_ge_atTop (log 2))] with n hn hl
     exact (shadow_height ha hD hn.2.2).trans (by linarith only [hn.1,hl])
   have hd : ∀ᶠ n in along, height (d n) ≤ n := hrd.mono fun _ hn => hn.2.1
-  have hm : Moderate d := ⟨1,one_pos,by simpa using hd⟩
-  have hm' : Moderate r := ⟨1,one_pos,by simpa using hrd.mono fun _ hn => hn.1⟩
-  have hms : Moderate s := ⟨2,by norm_num,hs⟩
-  have hmz (j) : Moderate (z j) := ⟨B,hB,hz j⟩
+  have hm : Moderate d := moderate_iff.mpr ⟨1,one_pos,by simpa using hd⟩
+  have hm' : Moderate r := moderate_iff.mpr ⟨1,one_pos,by simpa using hrd.mono fun _ hn => hn.1⟩
+  have hms : Moderate s := moderate_iff.mpr ⟨2,by norm_num,hs⟩
+  have hmz (j) : Moderate (z j) := moderate_iff.mpr ⟨B,hB,hz j⟩
   refine ⟨_,table_budget hB hz hs hd,?_⟩
   intro p hpr R
   obtain ⟨U,hU⟩ := bounded (value d)

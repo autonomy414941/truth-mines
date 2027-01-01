@@ -1,10 +1,10 @@
 module
 
 public import TruthMines.Results.AbelianCyclePositivityCones.Basic
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.ConeInclusions
-import TruthMines.Core.Geometry.Hodge.ChernWeil.WedgeAlgebra
-import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamCup
-import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.PositiveCycleCones.ConeInclusions
+import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.WedgeAlgebra
+import TruthMines.Core.AlgebraicGeometry.Hodge.ChernWeil.DeRhamCup
+import TruthMines.Core.AlgebraicGeometry.Hodge.HodgeCovectorWedge
 import Mathlib.LinearAlgebra.Determinant
 
 /-!
@@ -19,15 +19,15 @@ and rank-one divisor decompositions for the Rempel result.
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
-open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+open TruthMines.Core.AlgebraicGeometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
-open TruthMines.Core.Geometry.Hodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge
-open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
-open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
+open TruthMines.Core.AlgebraicGeometry.Hodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusHodgeRiemann
+open TruthMines.Core.AlgebraicGeometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
 

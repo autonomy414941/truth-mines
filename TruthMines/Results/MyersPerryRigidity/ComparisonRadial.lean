@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ComparisonCompact
-import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp

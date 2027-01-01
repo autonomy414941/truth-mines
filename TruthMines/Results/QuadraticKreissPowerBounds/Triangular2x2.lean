@@ -189,14 +189,14 @@ theorem mem_resolventSet_upperTriOp {a b c z : ℂ} (ha : z ≠ a) (hc : z ≠ c
 theorem resolvent_upperTriOp {a b c z : ℂ} (ha : z ≠ a) (hc : z ≠ c) :
     resolvent (upperTriOp a b c) z =
       upperTriOp (z - a)⁻¹ (b / ((z - a) * (z - c))) (z - c)⁻¹ :=
-  TruthMines.Core.ringInverse_eq_of_mul_eq_one
+  TruthMines.Core.OperatorTheory.ringInverse_eq_of_mul_eq_one
     (upperTriOp_sub_mul_resolvent ha hc)
     (upperTriOp_resolvent_mul_sub ha hc)
 
 /-- The top-left diagonal entry `a` lies in `spectrum ℂ (upperTriOp a b c)`. -/
 theorem mem_spectrum_upperTriOp_left (a b c : ℂ) :
     a ∈ spectrum ℂ (upperTriOp a b c) := by
-  refine TruthMines.Core.mem_spectrum_of_eigenvector (upperTriOp a b c) (v := e0) ?_ ?_
+  refine TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector (upperTriOp a b c) (v := e0) ?_ ?_
   · intro h
     have h0 : e0 0 = 0 := by rw [h]; rfl
     simp [e0] at h0
@@ -209,7 +209,7 @@ theorem mem_spectrum_upperTriOp_right (a b c : ℂ) :
   · subst hac
     exact mem_spectrum_upperTriOp_left a b a
   · let v : EuclideanSpace ℂ (Fin 2) := mk2 b (c - a)
-    refine TruthMines.Core.mem_spectrum_of_eigenvector (upperTriOp a b c) (v := v) ?_ ?_
+    refine TruthMines.Core.OperatorTheory.mem_spectrum_of_eigenvector (upperTriOp a b c) (v := v) ?_ ?_
     · intro h
       have h1 : v 1 = 0 := by rw [h]; rfl
       simp only [v, mk2_one, sub_eq_zero] at h1
@@ -399,7 +399,7 @@ entries ordered so that `‖c‖ ≤ ‖a‖`. -/
 theorem exists_schur_upperTriOp
     (A : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) :
     ∃ (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) (a b c : ℂ),
-      ‖c‖ ≤ ‖a‖ ∧ TruthMines.Core.conjIsometry U A = upperTriOp a b c := by
+      ‖c‖ ≤ ‖a‖ ∧ TruthMines.Core.OperatorTheory.conjIsometry U A = upperTriOp a b c := by
   let m00 : ℂ := A e0 0
   let m10 : ℂ := A e0 1
   let m01 : ℂ := A e1 0
@@ -485,18 +485,18 @@ theorem exists_schur_upperTriOp
   let U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) := unitary2x2 α β hunit
   have hUsymm_e0 : U.symm e0 = u₀ := by
     refine eq_of_coords2 ?_ ?_ <;> simp [U, e0, α, β]
-  have hUe0 : TruthMines.Core.conjIsometry U A e0 = a • e0 := by
-    rw [TruthMines.Core.conjIsometry_apply, hUsymm_e0, hu₀_eig, map_smul, ← hUsymm_e0,
+  have hUe0 : TruthMines.Core.OperatorTheory.conjIsometry U A e0 = a • e0 := by
+    rw [TruthMines.Core.OperatorTheory.conjIsometry_apply, hUsymm_e0, hu₀_eig, map_smul, ← hUsymm_e0,
       U.apply_symm_apply]
-  let b : ℂ := TruthMines.Core.conjIsometry U A e1 0
-  let c' : ℂ := TruthMines.Core.conjIsometry U A e1 1
+  let b : ℂ := TruthMines.Core.OperatorTheory.conjIsometry U A e1 0
+  let c' : ℂ := TruthMines.Core.OperatorTheory.conjIsometry U A e1 1
   have hc'_eq : c' = c := by
     have hc_unit : star α * α + star β * β = 1 := by
       rw [complex_star_mul_self, complex_star_mul_self]
       exact_mod_cast hunit
     have ha_val : a = star α * (m00 * α + m01 * β) + star β * (m10 * α + m11 * β) := by
       have h0 := congrArg (fun x : EuclideanSpace ℂ (Fin 2) => x 0) hUe0
-      simp only [TruthMines.Core.conjIsometry_apply, PiLp.smul_apply, smul_eq_mul,
+      simp only [TruthMines.Core.OperatorTheory.conjIsometry_apply, PiLp.smul_apply, smul_eq_mul,
         e0, mk2_zero, mul_one] at h0
       rw [← h0]
       change (U (A (U.symm e0))) 0 = _
@@ -517,8 +517,8 @@ theorem exists_schur_upperTriOp
     linear_combination htr - hsum
   refine ⟨U, a, b, c, hca, ?_⟩
   refine ContinuousLinearMap.ext fun x => ?_
-  have hx : TruthMines.Core.conjIsometry U A x =
-      x 0 • TruthMines.Core.conjIsometry U A e0 + x 1 • TruthMines.Core.conjIsometry U A e1 := by
+  have hx : TruthMines.Core.OperatorTheory.conjIsometry U A x =
+      x 0 • TruthMines.Core.OperatorTheory.conjIsometry U A e0 + x 1 • TruthMines.Core.OperatorTheory.conjIsometry U A e1 := by
     conv_lhs => rw [decomp_fin2 x]
     rw [map_add, map_smul, map_smul]
   rw [hx, hUe0]

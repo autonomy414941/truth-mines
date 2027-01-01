@@ -14,6 +14,7 @@ public import TruthMines.Results.BeyondEndoscopySymPower.Statement
 public import TruthMines.Results.BeyondEndoscopySymPower.GlobalCollapse
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinVerticalDecay
 public import TruthMines.Results.BeyondEndoscopySymPower.ContourContinuation
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaStripBounds
 
 /-!
 # Fourier and Mellin–Barnes Kernel Representations of the $\mathrm{GL}_2$ $\mathrm{Sym}^k$ Orbital Terms
@@ -44,6 +45,7 @@ This module establishes the exact vertical divisor-power integral representation
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE (exists_gamma_strip_exp_bounds)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology

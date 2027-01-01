@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
-public import TruthMines.Results.DigitIndependence.Rational
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 /-!
 # Rescaling an exceptionally small positive error
@@ -14,9 +14,11 @@ is then small enough for the noncancellation theorem.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith MahlerPeriods Real
+open Core.NumberTheory Arith Real
 
 variable {D H C W e : ℝ} {m n : ℕ}
 

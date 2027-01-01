@@ -57,7 +57,7 @@ private lemma decay_aux (k : ℕ) (u : ℝ) :
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-export TruthMines.Core.RadialDecay (integrable_decay)
+export TruthMines.Core.Analysis.RadialDecay (integrable_decay)
 
 lemma profile_moments {k : ℕ} (hk : Module.finrank ℝ E < 2*k) :
     Integrable (fun x : E => profile k 0 ‖x‖) ∧

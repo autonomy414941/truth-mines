@@ -21,7 +21,7 @@ weaker than the upper bound here by a factor `√(2m + 1)`.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.CentralBinomialBound
+namespace TruthMines.Core.Combinatorics.CentralBinomialBound
 
 /-- Squared central binomial coefficients: `C(2m, m) ^ 2 * (2m + 1) ≤ 16 ^ m`. -/
 lemma centralBinom_sq_mul_le (m : ℕ) : m.centralBinom ^ 2 * (2 * m + 1) ≤ 16 ^ m := by
@@ -62,4 +62,4 @@ lemma choose_half_sq_mul_le (n : ℕ) : n.choose (n / 2) ^ 2 * (n + 1) ≤ 4 ^ n
     rw [h16] at h
     nlinarith
 
-end TruthMines.Core.CentralBinomialBound
+end TruthMines.Core.Combinatorics.CentralBinomialBound

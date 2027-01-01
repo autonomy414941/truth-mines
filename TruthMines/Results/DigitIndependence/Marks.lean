@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.DigitIndependence.Models
 public import TruthMines.Results.IndependentBases.Ordinary
-public import TruthMines.Results.BetaExpansions.Coincidence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Compression
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
 
 /-!
 # Selecting two marked occurrences of a repeated word
@@ -17,10 +18,11 @@ noncomputable section
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable {a B n K : ℕ} {x : ℝ} {T : Type}
 
@@ -83,7 +85,7 @@ theorem reading (ha : 1 < a) (hw : ∀ᶠ n in along, complexity a x (4*n) ≤ B
   let : Fintype (Set.range (digit a x)) := hd.fintype
   refine ⟨Key (digit a x) B,inferInstance,fun i n => z n i,P,ha,fun i => ?_,
     (show ∀ᶠ n in along, n ∈ s from hs).mono fun n hn => ⟨h₀ n hn,hstep n hn⟩⟩
-  refine ⟨(6 + (B+1 : ℝ))*C+1,by positivity,?_⟩
+  refine moderate_iff.mpr ⟨(6 + (B+1 : ℝ))*C+1,by positivity,?_⟩
   filter_upwards [hs] with n hn
   rw [add_mul _ 1,one_mul]
   exact (hz n hn i).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))

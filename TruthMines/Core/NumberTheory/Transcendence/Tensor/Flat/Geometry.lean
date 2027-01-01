@@ -4,6 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Flat.Defs
 import TruthMines.Core.NumberTheory.Transcendence.Shared.GaussianAbsolute
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Width geometry for the polygon argument
@@ -34,16 +35,10 @@ abbrev μ := stdGaussian Plane
 lemma integ (x : Plane) : Integrable (fun g => ⟪x, g⟫) μ :=
   IsGaussian.integrable_dual μ (InnerProductSpace.toDual ℝ _ x)
 
-lemma marginal (x : Plane) :
-    μ.map (fun g => ⟪x, g⟫) = gaussianReal 0 (‖x‖^2).toNNReal := by
-  simpa only [LinearIsometryEquiv.norm_map, variance_dual_stdGaussian, integral_strongDual_stdGaussian] using!
-    (IsGaussian.map_eq_gaussianReal (μ := stdGaussian Plane)
-      (InnerProductSpace.toDual ℝ _ x))
-
 lemma abs_projection (x : Plane) :
     √(2 * Real.pi) * (∫ g, |⟪x, g⟫| ∂μ) = 2 * ‖x‖ := by
   have h : μ.map (fun g => ⟪x, g⟫) = (gaussianReal 0 1).map (fun t => ‖x‖ * t) := by
-    rw [marginal, gaussianReal_map_const_mul, mul_zero, mul_one]
+    rw [TruthMines.Core.Probability.GaussianProjection.map_inner, gaussianReal_map_const_mul, mul_zero, mul_one]
     congr 1
     ext
     exact Real.coe_toNNReal _ (by positivity)
@@ -51,14 +46,6 @@ lemma abs_projection (x : Plane) :
     integral_map (by fun_prop) (by fun_prop)]
   simp only [abs_mul, abs_norm, integral_const_mul]
   rw [mul_left_comm, normalized_integral_abs_gaussianReal, mul_comm]
-
-lemma projection_ae {x : Plane} (hx : x ≠ 0) : ∀ᵐ g ∂μ, ⟪x, g⟫ ≠ 0 := by
-  have h : (‖x‖^2).toNNReal ≠ 0 := by positivity
-  have := nullSingletonClass_gaussianReal (μ := 0) h
-  refine (ae_map_iff (f := fun g => ⟪x, g⟫) (p := (· ≠ 0))
-    (by fun_prop) (measurableSet_singleton _).compl).mp ?_
-  rw [marginal, ae_iff]
-  simp
 
 variable {s : Finset Plane}
 
@@ -151,7 +138,7 @@ lemma far (hs : s.Nonempty) {ε : ℝ} (he : 0 < ε) :
       rw [hd, Real.norm_eq_abs, abs_of_nonneg (le_max_left ..)]
       exact max_le (abs_nonneg _) ((sub_le_self _ (abs_nonneg _)).trans (le_abs_self _))
 
-    · filter_upwards [projection_ae hu] with g hg
+    · filter_upwards [TruthMines.Core.Probability.GaussianProjection.ae_inner_ne hu] with g hg
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_ge_atTop (support s g / |⟪u, g⟫|)] with r hr
       rw [hd, abs_mul, max_eq_left]

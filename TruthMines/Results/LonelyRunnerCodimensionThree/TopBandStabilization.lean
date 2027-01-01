@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.FiveTorusStabilization
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -33,7 +37,7 @@ five-form dichotomy (`FiveTorusStabilization.lean`):
 
 namespace TruthMines.LonelyRunnerCodimensionThree
 
-open LonelyRunnerSpectralGap Module
+open Module
 
 /-! ### Section 1: Finite `(ZMod 2)^3` / `(ZMod 4)^3` Kernel Certificate for `5` Distinct Columns -/
 

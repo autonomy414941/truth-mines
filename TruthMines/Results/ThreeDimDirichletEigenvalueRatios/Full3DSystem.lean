@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Verification.SparseAffineForm
+
 public import TruthMines.Results.DirichletEigenvalueRatioBounds.RelaxedSystem
 
 /-!
@@ -31,6 +33,8 @@ set_option autoImplicit false
 
 open TruthMines.DirichletEigenvalueRatioBounds
 
+open TruthMines.Core.Verification
+
 namespace TruthMines.ThreeDimDirichletEigenvalueRatios
 
 /-- Coordinate axis in an adapted orthonormal frame `(eX, eY, eZ)` on `ℝ³`. -/
@@ -58,98 +62,6 @@ lemma Axis3D.toIdx_ofIdx (k : Fin 3) : (Axis3D.ofIdx k).toIdx = k := by
 @[simp]
 lemma Axis3D.ofIdx_toIdx (a : Axis3D) : Axis3D.ofIdx a.toIdx = a := by
   cases a <;> rfl
-
-/-- Sparse affine form `const + ∑ (idx, coeff) * v[idx]` in `63` moment variables. -/
-structure SparseForm63 (F : Type) where
-  const : F
-  terms : List (Fin 63 × F)
-  deriving DecidableEq, Repr
-
-namespace SparseForm63
-
-def zero {F : Type} [Zero F] : SparseForm63 F :=
-  { const := 0, terms := [] }
-
-def ofConst {F : Type} (c : F) : SparseForm63 F :=
-  { const := c, terms := [] }
-
-def ofVar {F : Type} [Zero F] [One F] (idx : Fin 63) : SparseForm63 F :=
-  { const := 0, terms := [(idx, 1)] }
-
-def add {F : Type} [Add F] (a b : SparseForm63 F) : SparseForm63 F :=
-  { const := a.const + b.const, terms := a.terms ++ b.terms }
-
-def smul {F : Type} [Mul F] (s : F) (a : SparseForm63 F) : SparseForm63 F :=
-  { const := s * a.const, terms := a.terms.map (fun p => (p.1, s * p.2)) }
-
-def sub {F : Type} [Add F] [Mul F] [Neg F] [One F] (a b : SparseForm63 F) : SparseForm63 F :=
-  a.add (b.smul (-1))
-
-def map {F G : Type} (f : F → G) (a : SparseForm63 F) : SparseForm63 G :=
-  { const := f a.const, terms := a.terms.map (fun p => (p.1, f p.2)) }
-
-def eval {F : Type} [Add F] [Mul F] [Zero F] (a : SparseForm63 F) (v : Fin 63 → F) : F :=
-  a.const + (a.terms.map (fun p => p.2 * v p.1)).sum
-
-@[simp]
-lemma eval_zero {F : Type} [Semiring F] (v : Fin 63 → F) :
-    (zero : SparseForm63 F).eval v = 0 := by
-  simp [zero, eval]
-
-@[simp]
-lemma eval_ofConst {F : Type} [Semiring F] (c : F) (v : Fin 63 → F) :
-    (ofConst c).eval v = c := by
-  simp [ofConst, eval]
-
-@[simp]
-lemma eval_ofVar {F : Type} [Semiring F] (k : Fin 63) (v : Fin 63 → F) :
-    (ofVar k : SparseForm63 F).eval v = v k := by
-  simp [ofVar, eval]
-
-@[simp]
-lemma eval_add {F : Type} [CommSemiring F] (a b : SparseForm63 F) (v : Fin 63 → F) :
-    (a.add b).eval v = a.eval v + b.eval v := by
-  simp [add, eval, List.map_append, List.sum_append]
-  ring
-
-@[simp]
-lemma eval_smul {F : Type} [CommSemiring F] (s : F) (a : SparseForm63 F) (v : Fin 63 → F) :
-    (a.smul s).eval v = s * a.eval v := by
-  unfold smul eval
-  dsimp only
-  have hsum :
-      ∀ ts : List (Fin 63 × F),
-        ((ts.map (fun p => (p.1, s * p.2))).map (fun p => p.2 * v p.1)).sum =
-          s * (ts.map (fun p => p.2 * v p.1)).sum := by
-    intro ts
-    induction ts with
-    | nil => simp
-    | cons hd tl ih =>
-      simp only [List.map_cons, List.sum_cons, ih]
-      ring
-  rw [hsum]
-  ring
-
-@[simp]
-lemma eval_sub {F : Type} [CommRing F] (a b : SparseForm63 F) (v : Fin 63 → F) :
-    (a.sub b).eval v = a.eval v - b.eval v := by
-  unfold sub
-  rw [eval_add, eval_smul]
-  ring
-
-lemma eval_map_ratCast (a : SparseForm63 ℚ) (v : Fin 63 → ℝ) :
-    (a.map (Rat.cast : ℚ → ℝ)).eval v =
-      (a.const : ℝ) + (a.terms.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
-  simp [map, eval, List.map_map]
-  rfl
-
-lemma eval_map_intCast (a : SparseForm63 Int) (v : Fin 63 → ℝ) :
-    (a.map (Int.cast : Int → ℝ)).eval v =
-      (a.const : ℝ) + (a.terms.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
-  simp [map, eval, List.map_map]
-  rfl
-
-end SparseForm63
 
 /-! ### Compact overlap cell `[mLo, mHi] × [c2Lo, c2Hi] × [c3Lo, c3Hi]` in `[0, 1]³` -/
 
@@ -280,8 +192,8 @@ lemma idxG_63_symm (i j : ModeIdx) (s : Fin 5) : idxG_63 i j s = idxG_63 j i s :
 
 /-! ### Core affine forms, 16-slot Gram matrix, 4×4 mixed block, 3×3 gradient block -/
 
-def massForm63 {F : Type} [Field F] (i j : ModeIdx) : SparseForm63 F :=
-  if i = j then SparseForm63.ofConst 1 else SparseForm63.ofVar idxM63
+def massForm63 {F : Type} [Field F] (i j : ModeIdx) : SparseAffineForm 63 F :=
+  if i = j then SparseAffineForm.ofConst 1 else SparseAffineForm.ofVar idxM63
 
 lemma massForm63_symm {F : Type} [Field F] (i j : ModeIdx) :
     massForm63 (F := F) i j = massForm63 j i := by
@@ -294,15 +206,15 @@ lemma massForm63_symm {F : Type} [Field F] (i j : ModeIdx) :
 /-- 3D gradient inner-product form `⟨∂̃_a f_i, ∂̃_b f_j⟩` with `zz` eliminated by the 3D trace
 relation `g_{ij}^{zz} = traceFactor(β, i, j) * M_{ij} - g_{ij}^{xx} - g_{ij}^{yy}`. -/
 def derivForm63 {F : Type} [Field F] (beta : ℚ) (i j : ModeIdx) (a b : Axis3D) :
-    SparseForm63 F :=
+    SparseAffineForm 63 F :=
   match symAxisPair5_3D a b with
-  | some s => SparseForm63.ofVar (idxG_63 i j s)
+  | some s => SparseAffineForm.ofVar (idxG_63 i j s)
   | none =>
-    SparseForm63.sub
-      (SparseForm63.sub
-        (SparseForm63.smul ((traceFactor beta i j : ℚ) : F) (massForm63 i j))
-        (SparseForm63.ofVar (idxG_63 i j ⟨0, by decide⟩)))
-      (SparseForm63.ofVar (idxG_63 i j ⟨3, by decide⟩))
+    SparseAffineForm.sub
+      (SparseAffineForm.sub
+        (SparseAffineForm.smul ((traceFactor beta i j : ℚ) : F) (massForm63 i j))
+        (SparseAffineForm.ofVar (idxG_63 i j ⟨0, by decide⟩)))
+      (SparseAffineForm.ofVar (idxG_63 i j ⟨3, by decide⟩))
 
 lemma traceFactor_symm3D (beta : ℚ) (i j : ModeIdx) :
     traceFactor beta i j = traceFactor beta j i := by
@@ -345,37 +257,37 @@ def decodeGramSlot3D (r : Fin 16) : GramSlot3D :=
   | _ => .U3
 
 def gramSlotForm63 {F : Type} [Field F] (beta : ℚ) (x y : F) :
-    GramSlot3D → GramSlot3D → SparseForm63 F
+    GramSlot3D → GramSlot3D → SparseAffineForm 63 F
   | .F i, .F j => massForm63 i j
-  | .F i, .P j a | .P j a, .F i => SparseForm63.ofVar (idxX1_63 i j a)
-  | .F _, .Q _ _ | .Q _ _, .F _ => SparseForm63.zero
-  | .F i, .U2 | .U2, .F i => if i.val = 0 then SparseForm63.zero else SparseForm63.ofVar idxC2_63
-  | .F i, .U3 | .U3, .F i => if i.val = 0 then SparseForm63.zero else SparseForm63.ofVar idxC3_63
-  | .P i a, .P j b => SparseForm63.ofVar (idxX2_63 i j a b)
+  | .F i, .P j a | .P j a, .F i => SparseAffineForm.ofVar (idxX1_63 i j a)
+  | .F _, .Q _ _ | .Q _ _, .F _ => SparseAffineForm.zero
+  | .F i, .U2 | .U2, .F i => if i.val = 0 then SparseAffineForm.zero else SparseAffineForm.ofVar idxC2_63
+  | .F i, .U3 | .U3, .F i => if i.val = 0 then SparseAffineForm.zero else SparseAffineForm.ofVar idxC3_63
+  | .P i a, .P j b => SparseAffineForm.ofVar (idxX2_63 i j a b)
   | .P i a, .Q j b | .Q j b, .P i a =>
       if a = b then
         let coeff : ℚ := -modeExp beta j / (modeExp beta i + modeExp beta j)
-        SparseForm63.smul (coeff : F) (massForm63 i j)
+        SparseAffineForm.smul (coeff : F) (massForm63 i j)
       else
-        SparseForm63.zero
-  | .P i a, .U2 | .U2, .P i a => SparseForm63.ofVar (idxR2_63 i a)
-  | .P i a, .U3 | .U3, .P i a => SparseForm63.ofVar (idxR3_63 i a)
+        SparseAffineForm.zero
+  | .P i a, .U2 | .U2, .P i a => SparseAffineForm.ofVar (idxR2_63 i a)
+  | .P i a, .U3 | .U3, .P i a => SparseAffineForm.ofVar (idxR3_63 i a)
   | .Q i a, .Q j b => derivForm63 beta i j a b
   | .Q i a, .U2 | .U2, .Q i a =>
       if i.val = 0 then
-        SparseForm63.smul ((1 - x) / 2) (SparseForm63.ofVar (idxR2_63 ⟨0, by decide⟩ a))
+        SparseAffineForm.smul ((1 - x) / 2) (SparseAffineForm.ofVar (idxR2_63 ⟨0, by decide⟩ a))
       else
-        SparseForm63.smul (-1) (SparseForm63.ofVar (idxH2_63 a))
+        SparseAffineForm.smul (-1) (SparseAffineForm.ofVar (idxH2_63 a))
   | .Q i a, .U3 | .U3, .Q i a =>
       if i.val = 0 then
-        SparseForm63.smul ((1 - y) / 2) (SparseForm63.ofVar (idxR3_63 ⟨0, by decide⟩ a))
+        SparseAffineForm.smul ((1 - y) / 2) (SparseAffineForm.ofVar (idxR3_63 ⟨0, by decide⟩ a))
       else
-        SparseForm63.smul (-1) (SparseForm63.ofVar (idxH3_63 a))
-  | .U2, .U2 => SparseForm63.ofConst 1
-  | .U3, .U3 => SparseForm63.ofConst 1
-  | .U2, .U3 | .U3, .U2 => SparseForm63.zero
+        SparseAffineForm.smul (-1) (SparseAffineForm.ofVar (idxH3_63 a))
+  | .U2, .U2 => SparseAffineForm.ofConst 1
+  | .U3, .U3 => SparseAffineForm.ofConst 1
+  | .U2, .U3 | .U3, .U2 => SparseAffineForm.zero
 
-def gram16Entry3D {F : Type} [Field F] (beta : ℚ) (x y : F) (r s : Fin 16) : SparseForm63 F :=
+def gram16Entry3D {F : Type} [Field F] (beta : ℚ) (x y : F) (r s : Fin 16) : SparseAffineForm 63 F :=
   gramSlotForm63 beta x y (decodeGramSlot3D r) (decodeGramSlot3D s)
 
 def decodeMixed4Slot3D (r : Fin 4) : Option Axis3D :=
@@ -385,49 +297,49 @@ def decodeMixed4Slot3D (r : Fin 4) : Option Axis3D :=
   | 2 => some .yAxis
   | _ => some .zAxis
 
-def mixed4Entry3D {F : Type} [Field F] (r s : Fin 4) : SparseForm63 F :=
+def mixed4Entry3D {F : Type} [Field F] (r s : Fin 4) : SparseAffineForm 63 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
   match decodeMixed4Slot3D r, decodeMixed4Slot3D s with
-  | none, none => SparseForm63.ofVar idxM63
-  | none, some a => SparseForm63.ofVar (idxX1_63 m0 m1 a)
-  | some a, none => SparseForm63.ofVar (idxX1_63 m0 m1 a)
-  | some a, some b => SparseForm63.ofVar (idxX2_63 m0 m1 a b)
+  | none, none => SparseAffineForm.ofVar idxM63
+  | none, some a => SparseAffineForm.ofVar (idxX1_63 m0 m1 a)
+  | some a, none => SparseAffineForm.ofVar (idxX1_63 m0 m1 a)
+  | some a, some b => SparseAffineForm.ofVar (idxX2_63 m0 m1 a b)
 
-def grad3Entry3D {F : Type} [Field F] (beta : ℚ) (r s : Fin 3) : SparseForm63 F :=
+def grad3Entry3D {F : Type} [Field F] (beta : ℚ) (r s : Fin 3) : SparseAffineForm 63 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
   derivForm63 beta m0 m1 (Axis3D.ofIdx r) (Axis3D.ofIdx s)
 
-def chordForm63 {F : Type} [Field F] (lo hi : ℚ) (form : SparseForm63 F) : SparseForm63 F :=
-  SparseForm63.sub
-    (SparseForm63.smul (((lo + hi : ℚ) : F)) form)
-    (SparseForm63.ofConst (((lo * hi : ℚ) : F)))
+def chordForm63 {F : Type} [Field F] (lo hi : ℚ) (form : SparseAffineForm 63 F) : SparseAffineForm 63 F :=
+  SparseAffineForm.sub
+    (SparseAffineForm.smul (((lo + hi : ℚ) : F)) form)
+    (SparseAffineForm.ofConst (((lo * hi : ℚ) : F)))
 
 def shiftedEnergyForm63 {F : Type} [Field F] (beta : ℚ) (w : ℚ × ℚ) (ax : Axis3D) (shift : F) :
-    SparseForm63 F :=
+    SparseAffineForm 63 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let term (i j : ModeIdx) (mult : ℚ) : SparseForm63 F :=
+  let term (i j : ModeIdx) (mult : ℚ) : SparseAffineForm 63 F :=
     let wi := if i.val = 0 then w.1 else w.2
     let wj := if j.val = 0 then w.1 else w.2
     let weight : F := (((wi * wj * mult : ℚ) : F))
     let fac : ℚ := traceFactor beta i j
     let cst : ℚ := 2 * fac / (modeExp beta i + modeExp beta j)
-    SparseForm63.smul weight
-      (SparseForm63.add
-        (SparseForm63.smul (((fac : ℚ) : F) - shift) (SparseForm63.ofVar (idxX2_63 i j ax ax)))
-        (SparseForm63.smul ((cst : ℚ) : F) (massForm63 i j)))
-  SparseForm63.add (SparseForm63.add (term m0 m0 1) (term m0 m1 2)) (term m1 m1 1)
+    SparseAffineForm.smul weight
+      (SparseAffineForm.add
+        (SparseAffineForm.smul (((fac : ℚ) : F) - shift) (SparseAffineForm.ofVar (idxX2_63 i j ax ax)))
+        (SparseAffineForm.smul ((cst : ℚ) : F) (massForm63 i j)))
+  SparseAffineForm.add (SparseAffineForm.add (term m0 m0 1) (term m0 m1 2)) (term m1 m1 1)
 
 /-- Full 63-moment 3D QR-flag system forms (`16×16` Gram, `4×4` mixed, `3×3` gradient,
 `6` QR-flag equations, `10` Rayleigh–Ritz / box inequalities). -/
 structure Full3DSystemForms (F : Type) where
-  gram16 : Fin 16 → Fin 16 → SparseForm63 F
-  mixed4 : Fin 4 → Fin 4 → SparseForm63 F
-  grad3 : Fin 3 → Fin 3 → SparseForm63 F
-  equations : Fin 6 → SparseForm63 F
-  inequalities : List (SparseForm63 F)
+  gram16 : Fin 16 → Fin 16 → SparseAffineForm 63 F
+  mixed4 : Fin 4 → Fin 4 → SparseAffineForm 63 F
+  grad3 : Fin 3 → Fin 3 → SparseAffineForm 63 F
+  equations : Fin 6 → SparseAffineForm 63 F
+  inequalities : List (SparseAffineForm 63 F)
 
 /-- Build $\mathcal{S}_{3\mathrm{D}}^{\mathrm{full}}(x, y, w; C)$ at weights `alZ, alY, alX : ℚ × ℚ`. -/
 def buildFull3DSystem {F : Type} [Field F]
@@ -435,21 +347,21 @@ def buildFull3DSystem {F : Type} [Field F]
     Full3DSystemForms F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let mForm : SparseForm63 F := SparseForm63.ofVar idxM63
-  let c2Form : SparseForm63 F := SparseForm63.ofVar idxC2_63
-  let c3Form : SparseForm63 F := SparseForm63.ofVar idxC3_63
-  let overlapU1 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 F :=
-    SparseForm63.add
-      (SparseForm63.smul ((al.1 : ℚ) : F) (SparseForm63.ofVar (idxX1_63 m0 m0 ax)))
-      (SparseForm63.smul ((al.2 : ℚ) : F) (SparseForm63.ofVar (idxX1_63 m0 m1 ax)))
-  let overlapU2 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 F :=
-    SparseForm63.add
-      (SparseForm63.smul ((al.1 : ℚ) : F) (SparseForm63.ofVar (idxR2_63 m0 ax)))
-      (SparseForm63.smul ((al.2 : ℚ) : F) (SparseForm63.ofVar (idxR2_63 m1 ax)))
-  let overlapU3 (al : ℚ × ℚ) (ax : Axis3D) : SparseForm63 F :=
-    SparseForm63.add
-      (SparseForm63.smul ((al.1 : ℚ) : F) (SparseForm63.ofVar (idxR3_63 m0 ax)))
-      (SparseForm63.smul ((al.2 : ℚ) : F) (SparseForm63.ofVar (idxR3_63 m1 ax)))
+  let mForm : SparseAffineForm 63 F := SparseAffineForm.ofVar idxM63
+  let c2Form : SparseAffineForm 63 F := SparseAffineForm.ofVar idxC2_63
+  let c3Form : SparseAffineForm 63 F := SparseAffineForm.ofVar idxC3_63
+  let overlapU1 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul ((al.1 : ℚ) : F) (SparseAffineForm.ofVar (idxX1_63 m0 m0 ax)))
+      (SparseAffineForm.smul ((al.2 : ℚ) : F) (SparseAffineForm.ofVar (idxX1_63 m0 m1 ax)))
+  let overlapU2 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul ((al.1 : ℚ) : F) (SparseAffineForm.ofVar (idxR2_63 m0 ax)))
+      (SparseAffineForm.smul ((al.2 : ℚ) : F) (SparseAffineForm.ofVar (idxR2_63 m1 ax)))
+  let overlapU3 (al : ℚ × ℚ) (ax : Axis3D) : SparseAffineForm 63 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul ((al.1 : ℚ) : F) (SparseAffineForm.ofVar (idxR3_63 m0 ax)))
+      (SparseAffineForm.smul ((al.2 : ℚ) : F) (SparseAffineForm.ofVar (idxR3_63 m1 ax)))
   let eq0 := overlapU1 alZ .zAxis
   let eq1 := overlapU2 alZ .zAxis
   let eq2 := overlapU3 alZ .zAxis
@@ -460,19 +372,19 @@ def buildFull3DSystem {F : Type} [Field F]
   let ineqY := shiftedEnergyForm63 beta alY .yAxis y
   let ineqX := shiftedEnergyForm63 beta alX .xAxis x
   let ineqW :=
-    SparseForm63.add
-      (SparseForm63.add
-        (SparseForm63.add
-          (SparseForm63.smul (w - 1) (chordForm63 C.mLo C.mHi mForm))
-          (SparseForm63.smul (w - x) (chordForm63 C.c2Lo C.c2Hi c2Form)))
-        (SparseForm63.smul (w - y) (chordForm63 C.c3Lo C.c3Hi c3Form)))
-      (SparseForm63.ofConst (((traceFactor beta m1 m1 : ℚ) : F) - w))
-  let ineqMlo := SparseForm63.sub mForm (SparseForm63.ofConst ((C.mLo : ℚ) : F))
-  let ineqMhi := SparseForm63.sub (SparseForm63.ofConst ((C.mHi : ℚ) : F)) mForm
-  let ineqC2lo := SparseForm63.sub c2Form (SparseForm63.ofConst ((C.c2Lo : ℚ) : F))
-  let ineqC2hi := SparseForm63.sub (SparseForm63.ofConst ((C.c2Hi : ℚ) : F)) c2Form
-  let ineqC3lo := SparseForm63.sub c3Form (SparseForm63.ofConst ((C.c3Lo : ℚ) : F))
-  let ineqC3hi := SparseForm63.sub (SparseForm63.ofConst ((C.c3Hi : ℚ) : F)) c3Form
+    SparseAffineForm.add
+      (SparseAffineForm.add
+        (SparseAffineForm.add
+          (SparseAffineForm.smul (w - 1) (chordForm63 C.mLo C.mHi mForm))
+          (SparseAffineForm.smul (w - x) (chordForm63 C.c2Lo C.c2Hi c2Form)))
+        (SparseAffineForm.smul (w - y) (chordForm63 C.c3Lo C.c3Hi c3Form)))
+      (SparseAffineForm.ofConst (((traceFactor beta m1 m1 : ℚ) : F) - w))
+  let ineqMlo := SparseAffineForm.sub mForm (SparseAffineForm.ofConst ((C.mLo : ℚ) : F))
+  let ineqMhi := SparseAffineForm.sub (SparseAffineForm.ofConst ((C.mHi : ℚ) : F)) mForm
+  let ineqC2lo := SparseAffineForm.sub c2Form (SparseAffineForm.ofConst ((C.c2Lo : ℚ) : F))
+  let ineqC2hi := SparseAffineForm.sub (SparseAffineForm.ofConst ((C.c2Hi : ℚ) : F)) c2Form
+  let ineqC3lo := SparseAffineForm.sub c3Form (SparseAffineForm.ofConst ((C.c3Lo : ℚ) : F))
+  let ineqC3hi := SparseAffineForm.sub (SparseAffineForm.ofConst ((C.c3Hi : ℚ) : F)) c3Form
   { gram16 := gram16Entry3D beta x y
     mixed4 := mixed4Entry3D
     grad3 := grad3Entry3D beta

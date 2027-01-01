@@ -12,10 +12,11 @@ Hadwiger–Nelson chromatic number problem on `ℝ²`, implying `χ_m(ℝ²) ≥
 
 ## Module Architecture
 
-- **Analytic & Spectral Dual Core** (`Defs.lean`, `Periodization.lean`, `BesselKernels.lean`,
-  `PlanarIsometry.lean`, `SpectralDual.lean`): Planar square density `upperSquareDensity`,
-  `unitDistanceSupremeDensity`, Falconer density-to-chromatic inequality, toroidal periodization,
-  Hankel–Bessel `J₀` radialized inner-product identity, and the `AmbrusBooleanCert` dual bound.
+- **Analytic & Spectral Dual Core**: `Statement.lean` specializes the planar square density
+  and states the result claims. `TruthMines.Core.Geometry.EuclideanPeriodization` supplies the density-to-coloring
+  inequality and torus periodization. `Defs.lean` provides the planar coordinate
+  identities; `BesselKernels.lean`, `PlanarIsometry.lean` and `SpectralDual.lean`
+  furnish the radialized inner-product identity and the `AmbrusBooleanCert` dual bound.
 - **Radial Bessel `J₀` Certificate & Soundness** (`ProfileChecker.lean`, `CertificateData.lean`,
   `CertificateOriginResonanceBand.lean`, `CertificateMidOscillationBand.lean`,
   `CertificatePreAsymptoticBand.lean`, `CertificateFarAsymptoticBand.lean`,

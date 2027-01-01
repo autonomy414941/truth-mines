@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ContinuedFractions.TracePeriod
-public import TruthMines.Results.MahlerPeriods.ResidueAction
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueAction
 
 /-!
 # Sequences of trace denominators
@@ -14,9 +14,16 @@ share a denominator. Its inverse is a parameter of filtered degree zero.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open MahlerPeriods Filter
+open TruthMines.Core.NumberTheory.Arith
+
+namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
+
+open Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
 
 structure TraceScale where
   period : ℕ → TracePeriod
@@ -36,7 +43,8 @@ def length (n : ℕ) := (P.period n).m
 
 def entry (s : ℕ → ℕ) (n : ℕ) := (P.period n).ratio (s n)
 
-theorem controlled : Controlled P.clock := by
+theorem controlled : LinearHeight P.clock := by
+  apply linearHeight_iff_representatives.mpr
   refine ⟨P.cost, P.nonneg, fun _ => 1, fun n => (P.period n).den, ?_⟩
   filter_upwards [P.upper] with n hn
   have hd := (P.period n).den_pos

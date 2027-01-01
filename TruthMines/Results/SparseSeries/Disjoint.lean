@@ -19,10 +19,12 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 open scoped Classical Topology
 
 open TruthMines.LacunarySeries (Small)
-open TruthMines.ContinuedFractions (fractionField curve_product)
+open TruthMines.Core.NumberTheory.ContinuedFractions (fractionField)
+open TruthMines.ContinuedFractions (curve_product)
 
 theorem sparse_le : sparseField ≤ windowField := by
   apply IntermediateField.adjoin_le_iff.mpr

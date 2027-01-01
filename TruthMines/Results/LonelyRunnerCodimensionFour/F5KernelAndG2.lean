@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.Statement
 public import TruthMines.Results.LonelyRunnerCodimensionThree.TopBandStabilization
 public import Mathlib.Algebra.Field.ZMod
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -40,17 +44,11 @@ the first accumulation ceiling `3 / 10` (`ML(U) < 1 / 5`):
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
 /-! ### Section 1: The `G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6` -/
-
-private lemma distInt_of_mem_Ico {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
-    distInt x = min x (1 - x) := by
-  unfold distInt
-  have hfr : Int.fract x = x := Int.fract_eq_iff.mpr ⟨h0, h1, ⟨0, by push_cast; ring⟩⟩
-  rw [hfr]
 
 private lemma int_bounds_of_real {m a b : ℤ} (hlo : (a : ℝ) < (m : ℝ)) (hhi : (m : ℝ) < (b : ℝ)) :
     a < m ∧ m < b :=
@@ -58,9 +56,8 @@ private lemma int_bounds_of_real {m a b : ℤ} (hlo : (a : ℝ) < (m : ℝ)) (hh
 
 private lemma distInt_gt_sixth_bounds {x : ℝ} (h : 1 / 6 < distInt x) :
     1 / 6 < Int.fract x ∧ Int.fract x < 5 / 6 := by
-  have h1 : 1 / 6 < Int.fract x := lt_of_lt_of_le h (min_le_left _ _)
-  have h2 : 1 / 6 < 1 - Int.fract x := lt_of_lt_of_le h (min_le_right _ _)
-  exact ⟨h1, by linarith⟩
+  obtain ⟨h1,h2⟩ := (distInt_gt_iff x (1 / 6)).mp h
+  exact ⟨h1,by linarith⟩
 
 private lemma fract_bounds_of_distInt_gt_sixth {x : ℝ} (h : 1 / 6 < distInt x) :
     ∃ m : ℤ, (m : ℝ) + 1 / 6 < x ∧ x < (m : ℝ) + 5 / 6 := by
@@ -235,7 +232,7 @@ theorem subtorusMaxLoneliness_g2Subtorus :
         fin_cases i <;> (dsimp [x, g2Generators]; norm_num)
       · fin_cases i <;>
           (dsimp [x]
-           rw [distInt_of_mem_Ico (by norm_num) (by norm_num)]
+           rw [distInt_of_mem_Ico_zero_one (by norm_num) (by norm_num)]
            norm_num)
   have hd : subtorusCenterDist g2Subtorus = 1 / 3 := by
     rw [subtorusCenterDist_eq_half_sub_maxLoneliness hdim, hml]; norm_num
@@ -1092,7 +1089,7 @@ private lemma fifth_le_distInt_of_zmod5_ne_zero {z : ZMod 5} (hz : z ≠ 0) :
   · exact False.elim (hz rfl)
   all_goals
     dsimp [ZMod.val]
-    rw [distInt_of_mem_Ico (by norm_num) (by norm_num)]
+    rw [distInt_of_mem_Ico_zero_one (by norm_num) (by norm_num)]
     norm_num
 
 /-- **Codimension-Four Loneliness Bound in the No-`𝔽_5`-Coloop Regime (`∀ n ≥ 7`)**:

@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.DifferencePacking
+namespace TruthMines.Core.Combinatorics.DifferencePacking
 
 /-- A normalized `(k + 1)`-mark integer ruler `0 = m₀ < m₁ < ⋯ < mₖ`. -/
 structure NormalizedRuler (k : Nat) where
@@ -1079,4 +1079,4 @@ theorem cyclicDifferenceFamily_of_perfectDTS {n k : Nat} {A : Fin n → Normaliz
         _ = δ := by rw [hcast_u]; ring
     exact ⟨(r, ⟨(i, j), hne⟩), hwit, fun y hy => huniq y _ (hy.trans hwit.symm)⟩
 
-end TruthMines.DifferencePacking
+end TruthMines.Core.Combinatorics.DifferencePacking

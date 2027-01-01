@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Statement
-public import TruthMines.Results.FourierTransport.Order
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
 public import TruthMines.Results.CramerWold.Pairing
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Analysis.Calculus.Taylor
@@ -19,11 +19,11 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 open Finset
 open scoped ContDiff
 

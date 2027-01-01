@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for subexponential worst-case circular trace reconstruction
@@ -17,7 +15,8 @@ namespace TruthMines.Results.CircularTrace
 
 noncomputable section
 
-open Real Filter RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 /-- Choose a uniform cyclic shift of the output including repeated
 rotations with their multiplicities. The empty word stays empty. -/

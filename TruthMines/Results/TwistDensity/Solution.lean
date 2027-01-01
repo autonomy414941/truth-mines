@@ -7,6 +7,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 namespace TruthMines.Results.TwistDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothingConstant)
+
 open HybridDensity Filter
 open scoped Classical Topology
 

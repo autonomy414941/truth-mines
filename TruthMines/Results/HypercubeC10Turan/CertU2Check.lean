@@ -16,16 +16,16 @@ def u2Rows_adjacentPair : List U2CheckRow := mkU2RowsGo f2CompactRows (u2Table.g
 def u2Rows_threeEdgePath : List U2CheckRow := mkU2RowsGo f2CompactRows (u2Table.getD 4 []) 672 0 60
 def u2Rows_fourCycle : List U2CheckRow := mkU2RowsGo f2CompactRows (u2Table.getD 5 []) 732 0 34
 
-theorem cert_u2Bound_empty : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 231 u2Rows_empty = true := by decide +kernel
+theorem cert_u2Bound_empty : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 231 u2Rows_empty = true := by decide +kernel
 
-theorem cert_u2Bound_singleEdge : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 180 u2Rows_singleEdge = true := by decide +kernel
+theorem cert_u2Bound_singleEdge : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 180 u2Rows_singleEdge = true := by decide +kernel
 
-theorem cert_u2Bound_parallelPair : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 148 u2Rows_parallelPair = true := by decide +kernel
+theorem cert_u2Bound_parallelPair : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 148 u2Rows_parallelPair = true := by decide +kernel
 
-theorem cert_u2Bound_adjacentPair : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 112 u2Rows_adjacentPair = true := by decide +kernel
+theorem cert_u2Bound_adjacentPair : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 112 u2Rows_adjacentPair = true := by decide +kernel
 
-theorem cert_u2Bound_threeEdgePath : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 60 u2Rows_threeEdgePath = true := by decide +kernel
+theorem cert_u2Bound_threeEdgePath : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 60 u2Rows_threeEdgePath = true := by decide +kernel
 
-theorem cert_u2Bound_fourCycle : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 34 u2Rows_fourCycle = true := by decide +kernel
+theorem cert_u2Bound_fourCycle : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 34 u2Rows_fourCycle = true := by decide +kernel
 
 end TruthMines.Results.HypercubeC10Turan

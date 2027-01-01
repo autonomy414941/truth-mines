@@ -5,6 +5,7 @@ public import TruthMines.Results.LacunarySeries.Dominant
 public import TruthMines.Results.LacunarySeries.Minimal
 public import TruthMines.Results.LacunarySeries.Rays
 public import TruthMines.Results.LacunarySeries.CollisionTransfer
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # First variation at an isolated exponent
@@ -19,6 +20,8 @@ annihilate the residue vector of these coefficients.
 noncomputable section
 
 namespace TruthMines.LacunarySeries.Realization
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

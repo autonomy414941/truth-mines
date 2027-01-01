@@ -15,8 +15,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {m : ℕ}
 
 lemma pow_grade {R : Type} [CommMonoid R] (a : R) (c t : Fin m → ℕ) :

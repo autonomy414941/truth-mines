@@ -5,6 +5,10 @@ public import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 public import TruthMines.Results.LittlewoodConjecture.Definitions
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Stern–Brocot Ray Elimination and the Exact `2 / 5` Finite-Scale Uniform Littlewood Supremum
 
@@ -107,7 +111,7 @@ structure OrderedSternBrocotBracket (N : ℕ) (x : ℝ) where
   hα2_nonneg : 0 ≤ α2
   hα_ident : (q2 : ℝ) * α1 + (q1 : ℝ) * α2 = 1
   hlin_dist : ∀ a b : ℕ,
-    nearestIntDist ((Int.natAbs ((a : ℤ) * (q2 : ℤ) - (b : ℤ) * (q1 : ℤ)) : ℝ) * x) ≤
+    distInt ((Int.natAbs ((a : ℤ) * (q2 : ℤ) - (b : ℤ) * (q1 : ℤ)) : ℝ) * x) ≤
       (a : ℝ) * α2 + (b : ℝ) * α1
 
 /-- Construction of the ordered Stern–Brocot bracket from `rawSternBrocotBracket` for `N ≥ 2`,
@@ -143,10 +147,10 @@ noncomputable def orderedSternBrocotBracketOfRaw {N : ℕ} (hN : 2 ≤ N) {x : �
           linear_combination hu
         hlin_dist := ?_ }
     intro a b
-    rw [nearestIntDist_natAbs_mul]
+    rw [distInt_natAbs_mul]
     set k : ℤ := (a : ℤ) * (B.qPlus : ℤ) - (b : ℤ) * (B.qMinus : ℤ)
     set m : ℤ := (a : ℤ) * B.pPlus - (b : ℤ) * B.pMinus
-    have hle := nearestIntDist_le_abs_sub_int ((k : ℝ) * x) m
+    have hle := distInt_le_abs_sub_int ((k : ℝ) * x) m
     have hnonneg : 0 ≤ (a : ℝ) * ((B.pPlus : ℝ) - (B.qPlus : ℝ) * x) +
         (b : ℝ) * ((B.qMinus : ℝ) * x - (B.pMinus : ℝ)) := by
       have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
@@ -176,10 +180,10 @@ noncomputable def orderedSternBrocotBracketOfRaw {N : ℕ} (hN : 2 ≤ N) {x : �
           linear_combination hu
         hlin_dist := ?_ }
     intro a b
-    rw [nearestIntDist_natAbs_mul]
+    rw [distInt_natAbs_mul]
     set k : ℤ := (a : ℤ) * (B.qMinus : ℤ) - (b : ℤ) * (B.qPlus : ℤ)
     set m : ℤ := (a : ℤ) * B.pMinus - (b : ℤ) * B.pPlus
-    have hle := nearestIntDist_le_abs_sub_int ((k : ℝ) * x) m
+    have hle := distInt_le_abs_sub_int ((k : ℝ) * x) m
     have hnonneg : 0 ≤ (a : ℝ) * ((B.qMinus : ℝ) * x - (B.pMinus : ℝ)) +
         (b : ℝ) * ((B.pPlus : ℝ) - (B.qPlus : ℝ) * x) := by
       have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
@@ -214,19 +218,19 @@ theorem OrderedSternBrocotBracket.min_le_lattice {N : ℕ} {x : ℝ}
     (hdN : Int.natAbs ((a : ℤ) * (B.q2 : ℤ) - (b : ℤ) * (B.q1 : ℤ)) ≤ N) :
     uniformLittlewoodMinNat N x y ≤
       ((a : ℝ) * B.α2 + (b : ℝ) * B.α1) *
-        nearestIntDist ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) := by
+        distInt ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) := by
   set q : ℕ := Int.natAbs ((a : ℤ) * (B.q2 : ℤ) - (b : ℤ) * (B.q1 : ℤ))
   have hmem := uniformLittlewoodMinNat_le_of_mem hd1 hdN x y
   have hx := B.hlin_dist a b
-  have hy : nearestIntDist ((q : ℝ) * y) =
-      nearestIntDist ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) := by
+  have hy : distInt ((q : ℝ) * y) =
+      distInt ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) := by
     dsimp [q]
-    rw [nearestIntDist_natAbs_mul]
+    rw [distInt_natAbs_mul]
     congr 1
     push_cast
     ring
   rw [hy] at hmem
-  exact hmem.trans (mul_le_mul_of_nonneg_right hx (nearestIntDist_nonneg _))
+  exact hmem.trans (mul_le_mul_of_nonneg_right hx (distInt_nonneg _))
 
 /-- **Harmonic Ray-Elimination Inequality**:
 For opposite-sign admissible vectors `(a_-, b_-)` (with `d_- = b_- q₁ - a_- q₂ ∈ [1, N]`) and
@@ -240,21 +244,21 @@ theorem OrderedSternBrocotBracket.harmonic_ray_elimination {N : ℕ} {x : ℝ}
     (hdP1 : 1 ≤ (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ))
     (hdPN : (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ) ≤ N) :
     ((((aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)) *
-        nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) +
+        distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) +
       ((bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)) *
-        nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))) *
+        distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))) *
       uniformLittlewoodMinNat N x y) ≤
     ((aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)) *
-      nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) *
-      nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) := by
+      distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) *
+      distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) := by
   have habsM1 : 1 ≤ Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) := by omega
   have habsMN : Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) ≤ N := by omega
   have habsP1 : 1 ≤ Int.natAbs ((aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ)) := by omega
   have habsPN : Int.natAbs ((aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ)) ≤ N := by omega
   have hVM := B.min_le_lattice y aM bM habsM1 habsMN
   have hVP := B.min_le_lattice y aP bP habsP1 habsPN
-  set Ym : ℝ := nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
-  set Yp : ℝ := nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
+  set Ym : ℝ := distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
+  set Yp : ℝ := distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
   set dM : ℝ := (bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)
   set dP : ℝ := (aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)
   have hdM_pos : 0 < dM := by
@@ -263,8 +267,8 @@ theorem OrderedSternBrocotBracket.harmonic_ray_elimination {N : ℕ} {x : ℝ}
   have hdP_pos : 0 < dP := by
     have h1 : (1 : ℝ) ≤ dP := by dsimp [dP]; exact_mod_cast hdP1
     linarith
-  have hYm0 : 0 ≤ Ym := nearestIntDist_nonneg _
-  have hYp0 : 0 ≤ Yp := nearestIntDist_nonneg _
+  have hYm0 : 0 ≤ Ym := distInt_nonneg _
+  have hYp0 : 0 ≤ Yp := distInt_nonneg _
   have hdet : dP * ((aM : ℝ) * B.α2 + (bM : ℝ) * B.α1) +
       dM * ((aP : ℝ) * B.α2 + (bP : ℝ) * B.α1) =
       ((aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)) := by
@@ -300,12 +304,12 @@ theorem OrderedSternBrocotBracket.am_ray_elimination {N : ℕ} {x : ℝ}
         uniformLittlewoodMinNat N x y ≤
     ((aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)) *
       (((aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)) *
-        nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) +
+        distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) +
       ((bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)) *
-        nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))) := by
+        distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))) := by
   have hharm := B.harmonic_ray_elimination y aM bM aP bP hdM1 hdMN hdP1 hdPN
-  set Ym : ℝ := nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
-  set Yp : ℝ := nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
+  set Ym : ℝ := distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
+  set Yp : ℝ := distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
   set dM : ℝ := (bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)
   set dP : ℝ := (aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)
   set Δ : ℝ := (aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)
@@ -315,8 +319,8 @@ theorem OrderedSternBrocotBracket.am_ray_elimination {N : ℕ} {x : ℝ}
   have hdP_pos : 0 < dP := by
     have h1 : (1 : ℝ) ≤ dP := by dsimp [dP]; exact_mod_cast hdP1
     linarith
-  have hYm0 : 0 ≤ Ym := nearestIntDist_nonneg _
-  have hYp0 : 0 ≤ Yp := nearestIntDist_nonneg _
+  have hYm0 : 0 ≤ Ym := distInt_nonneg _
+  have hYp0 : 0 ≤ Yp := distInt_nonneg _
   have hΔ_nonneg : 0 ≤ Δ := by
     have hq1_pos : (0 : ℝ) < B.q1 := by
       have : (1 : ℝ) ≤ B.q1 := by exact_mod_cast B.hq1_pos
@@ -381,7 +385,7 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
   have hN1_pos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
   have hM_pos : 0 < M := by linarith
   -- Pair 1: e_- = (0, 1), e_+ = (1, 0), valid in both regimes
-  have hPair1 : M ^ 2 * V ≤ q2 * nearestIntDist u + q1 * nearestIntDist v := by
+  have hPair1 : M ^ 2 * V ≤ q2 * distInt u + q1 * distInt v := by
     have h := B.am_ray_elimination y 0 1 1 0
       (by have := B.hq1_pos; omega)
       (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
@@ -400,7 +404,7 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
   by_cases hcase : 2 * B.q1 ≤ N
   · -- Regime 1 (`2 q₁ ≤ N`): Pair 2 uses e_- = (0, 2) and e_+ = (1, 1)
     have hPair2 : M ^ 2 * V ≤
-        2 * (q2 - q1) * nearestIntDist (2 * u) + 4 * q1 * nearestIntDist (u + v) := by
+        2 * (q2 - q1) * distInt (2 * u) + 4 * q1 * distInt (u + v) := by
       have h := B.am_ray_elimination y 0 2 1 1
         (by have := B.hq1_pos; omega)
         (by omega)
@@ -416,13 +420,13 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
       rw [hsimpM, hsimp2u, hsimpuv] at h
       dsimp [q1, q2, V]
       linarith
-    have hdouble := nearestIntDist_two_mul_add_le_one u
-    have htriple := nearestIntDist_triple_add_le_one u v
+    have hdouble := distInt_two_mul_add_le_one u
+    have htriple := distInt_triple_add_le_one u v
     have h5 : 5 * M ^ 2 * V ≤ 2 * M := by
-      have hcomb : 4 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-          (2 * (q2 - q1) * nearestIntDist (2 * u) + 4 * q1 * nearestIntDist (u + v)) =
-          2 * (q2 - q1) * (2 * nearestIntDist u + nearestIntDist (2 * u)) +
-            4 * q1 * (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) := by ring
+      have hcomb : 4 * (q2 * distInt u + q1 * distInt v) +
+          (2 * (q2 - q1) * distInt (2 * u) + 4 * q1 * distInt (u + v)) =
+          2 * (q2 - q1) * (2 * distInt u + distInt (2 * u)) +
+            4 * q1 * (distInt u + distInt v + distInt (u + v)) := by ring
       nlinarith [hPair1, hPair2, hcomb, hdouble, htriple]
     have hMV : 5 * M * V ≤ 2 := by nlinarith [h5, hM_pos]
     have hNV : V * (5 * ((N : ℝ) + 1)) ≤ 2 := by
@@ -436,7 +440,7 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
       have h2q1N : (N : ℝ) + 1 ≤ 2 * q1 := by dsimp [q1]; exact_mod_cast h2q1_gt
       dsimp [q2]; linarith
     have hPair3 : q2 ^ 2 * V ≤
-        (q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v) := by
+        (q2 - q1) * distInt u + q1 * distInt (u + v) := by
       have h := B.am_ray_elimination y 0 1 1 1
         (by have := B.hq1_pos; omega)
         (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
@@ -453,7 +457,7 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
       dsimp [q1, q2, V]
       linarith
     have hPair4 : 2 * q1 ^ 2 * V ≤
-        q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v := by
+        q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v := by
       have h := B.am_ray_elimination y 1 2 1 0
         (by have := B.hq2_le; omega)
         (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
@@ -475,24 +479,24 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
     have hw1 : 0 ≤ w1 := by dsimp [w1]; linarith
     have hw3 : 0 ≤ w3 := by dsimp [w3]; linarith
     have hw4 : 0 ≤ w4 := by dsimp [w4]; linarith
-    have htriple1 := nearestIntDist_triple_add_le_one u v
-    have htriple2 := nearestIntDist_shifted_triple_le_one u v
+    have htriple1 := distInt_triple_add_le_one u v
+    have htriple2 := distInt_shifted_triple_le_one u v
     have hlhs_id : w1 * M ^ 2 + w3 * q2 ^ 2 + w4 * (2 * q1 ^ 2) =
         (q1 * q2) * (5 * q1) := by
       dsimp [w1, w3, w4, M]; ring
-    have hrhs_id : w1 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-        w3 * ((q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v)) +
-        w4 * (q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v) =
+    have hrhs_id : w1 * (q2 * distInt u + q1 * distInt v) +
+        w3 * ((q2 - q1) * distInt u + q1 * distInt (u + v)) +
+        w4 * (q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v) =
         q2 * (2 * q1 - q2) *
-            (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) +
+            (distInt u + distInt v + distInt (u + v)) +
           q2 * (q2 - q1) *
-            (nearestIntDist u + nearestIntDist (u + v) + nearestIntDist (v + 2 * u)) := by
+            (distInt u + distInt (u + v) + distInt (v + 2 * u)) := by
       dsimp [w1, w3, w4]; ring
     have hsum_le : (q1 * q2) * (5 * q1 * V) ≤ (q1 * q2) * 1 := by
       have hcomb1 : (w1 * M ^ 2 + w3 * q2 ^ 2 + w4 * (2 * q1 ^ 2)) * V ≤
-          w1 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-            w3 * ((q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v)) +
-            w4 * (q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v) := by
+          w1 * (q2 * distInt u + q1 * distInt v) +
+            w3 * ((q2 - q1) * distInt u + q1 * distInt (u + v)) +
+            w4 * (q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v) := by
         nlinarith [mul_le_mul_of_nonneg_left hPair1 hw1,
           mul_le_mul_of_nonneg_left hPair3 hw3,
           mul_le_mul_of_nonneg_left hPair4 hw4]
@@ -500,9 +504,9 @@ theorem uniformLittlewoodMinNat_le_two_fifths {N : ℕ} (hN : 2 ≤ N) (x y : �
       have hfac2 : 0 ≤ q2 * (q2 - q1) := by nlinarith
       have hrhs_le :
           q2 * (2 * q1 - q2) *
-              (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) +
+              (distInt u + distInt v + distInt (u + v)) +
             q2 * (q2 - q1) *
-              (nearestIntDist u + nearestIntDist (u + v) + nearestIntDist (v + 2 * u)) ≤
+              (distInt u + distInt (u + v) + distInt (v + 2 * u)) ≤
           q1 * q2 := by
         have hstep := add_le_add (mul_le_mul_of_nonneg_left htriple1 hfac1)
           (mul_le_mul_of_nonneg_left htriple2 hfac2)
@@ -551,23 +555,23 @@ theorem uniformLittlewoodScale_at_one_fifth_two_fifths {Q : ℝ}
     apply le_antisymm
     · exact Nat.lt_succ_iff.mp ((Nat.floor_lt hQ0).mpr (by norm_num; exact hQ5))
     · exact (Nat.le_floor_iff hQ0).mpr (by norm_num; exact hQ4)
-  have hd1 : nearestIntDist ((1 : ℝ) / 5) = 1 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (1 : ℝ) / 5) (m := 0) (by norm_num)
+  have hd1 : distInt ((1 : ℝ) / 5) = 1 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (1 : ℝ) / 5) (m := 0) (by norm_num)
     norm_num at h ⊢; exact h
-  have hd2 : nearestIntDist ((2 : ℝ) / 5) = 2 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (2 : ℝ) / 5) (m := 0) (by norm_num)
+  have hd2 : distInt ((2 : ℝ) / 5) = 2 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (2 : ℝ) / 5) (m := 0) (by norm_num)
     norm_num at h ⊢; exact h
-  have hd3 : nearestIntDist ((3 : ℝ) / 5) = 2 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (3 : ℝ) / 5) (m := 1) (by norm_num)
+  have hd3 : distInt ((3 : ℝ) / 5) = 2 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (3 : ℝ) / 5) (m := 1) (by norm_num)
     norm_num at h ⊢; exact h
-  have hd4 : nearestIntDist ((4 : ℝ) / 5) = 1 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (4 : ℝ) / 5) (m := 1) (by norm_num)
+  have hd4 : distInt ((4 : ℝ) / 5) = 1 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (4 : ℝ) / 5) (m := 1) (by norm_num)
     norm_num at h ⊢; exact h
-  have hd6 : nearestIntDist ((6 : ℝ) / 5) = 1 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (6 : ℝ) / 5) (m := 1) (by norm_num)
+  have hd6 : distInt ((6 : ℝ) / 5) = 1 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (6 : ℝ) / 5) (m := 1) (by norm_num)
     norm_num at h ⊢; exact h
-  have hd8 : nearestIntDist ((8 : ℝ) / 5) = 2 / 5 := by
-    have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (8 : ℝ) / 5) (m := 2) (by norm_num)
+  have hd8 : distInt ((8 : ℝ) / 5) = 2 / 5 := by
+    have h := distInt_eq_abs_sub_int_of_le_half (x := (8 : ℝ) / 5) (m := 2) (by norm_num)
     norm_num at h ⊢; exact h
   have hmin : uniformLittlewoodMinNat 4 (1 / 5) (2 / 5) = 2 / 25 := by
     apply le_antisymm
@@ -621,19 +625,19 @@ theorem uniformLittlewoodScale_regime_one_le_lt_two {Q : ℝ} (hQ1 : 1 ≤ Q) (h
     rw [hfloor1]
     have h1 := uniformLittlewoodMinNat_le_of_mem (N := 1) (q := 1) le_rfl le_rfl x y
     simp only [Nat.cast_one, one_mul] at h1
-    have hx : nearestIntDist x ≤ 1 / 2 := nearestIntDist_le_half _
-    have hy : nearestIntDist y ≤ 1 / 2 := nearestIntDist_le_half _
-    have hprod : nearestIntDist x * nearestIntDist y ≤ 1 / 4 := by
-      have hx0 := nearestIntDist_nonneg x
+    have hx : distInt x ≤ 1 / 2 := distInt_le_half _
+    have hy : distInt y ≤ 1 / 2 := distInt_le_half _
+    have hprod : distInt x * distInt y ≤ 1 / 4 := by
+      have hx0 := distInt_nonneg x
       nlinarith
     have hQle : Q * uniformLittlewoodMinNat 1 x y ≤ Q / 4 := by
       nlinarith [h1.trans hprod, hQ0]
     exact ⟨hQle, by linarith⟩
   · unfold uniformLittlewoodScale
     rw [hfloor1]
-    have hd : nearestIntDist ((1 : ℝ) / 2) = 1 / 2 := by
-      have h := nearestIntDist_eq_abs_sub_int_of_le_half (x := (1 : ℝ) / 2) (m := 0) (by norm_num)
-      norm_num at h ⊢; exact h
+    have hd : distInt ((1 : ℝ) / 2) = 1 / 2 := by
+      have h := distInt_eq_abs_sub_int_of_le_half (x := (1 : ℝ) / 2) (m := 0) (by norm_num)
+      norm_num at h ⊢
     have hmin1 : uniformLittlewoodMinNat 1 (1 / 2) (1 / 2) = 1 / 4 := by
       apply le_antisymm
       · have h1 := uniformLittlewoodMinNat_le_of_mem (N := 1) (q := 1) le_rfl le_rfl

@@ -13,7 +13,7 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real LargeAlphabetDeletion
 
 variable {α : Type} {t m n : ℕ}
 
@@ -65,21 +65,21 @@ namespace Parameter
 
 variable (p : Parameter)
 
-lemma concat_entropy (t m n : ℕ) : entropy (p.skeleton t (m+n)) =
-    entropy (push (joint (p.skeleton t m) (p.skeleton t n)) (fun z => fuse z.1 z.2)) := by
+lemma concat_entropy (t m n : ℕ) : entropy ((Parameter.skeleton p) t (m+n)) =
+    entropy (push (joint ((Parameter.skeleton p) t m) ((Parameter.skeleton p) t n)) (fun z => fuse z.1 z.2)) := by
   apply entropy_formula
   intro f
   simp only [skeleton,eval_push,eval_joint,masks,sample_split,shape_append]
 
 lemma concat_upper (t m n : ℕ) :
-    entropy (p.skeleton t (m+n)) ≤ entropy (p.skeleton t m) + entropy (p.skeleton t n) := by
+    entropy ((Parameter.skeleton p) t (m+n)) ≤ entropy ((Parameter.skeleton p) t m) + entropy ((Parameter.skeleton p) t n) := by
   rw [concat_entropy,← entropy_joint]
   exact entropy_push _ _
 
 lemma concat_lower (t m n : ℕ) :
-    entropy (p.skeleton t m) + entropy (p.skeleton t n) ≤
-      entropy (p.skeleton t (m+n)) + t * log ((m:ℝ)+1) := by
-  let P := joint (p.skeleton t m) (p.skeleton t n)
+    entropy ((Parameter.skeleton p) t m) + entropy ((Parameter.skeleton p) t n) ≤
+      entropy ((Parameter.skeleton p) t (m+n)) + t * log ((m:ℝ)+1) := by
+  let P := joint ((Parameter.skeleton p) t m) ((Parameter.skeleton p) t n)
   let f (z : Skeleton t × Skeleton t) := fuse z.1 z.2
   have hc (z : Skeleton t × Skeleton t) (hz : 0 < P.mass z) :
       Covers (guessSplit m (f z)) z (t * log ((m:ℝ)+1)) := by

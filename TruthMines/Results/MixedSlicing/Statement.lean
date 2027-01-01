@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.MixedSlicing
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.CramerWold
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.CramerWold
 
 def axis {d : ℕ} [NeZero d] (g : Orth d) := turn g (e0 d)
 

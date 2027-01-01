@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]
@@ -37,7 +38,7 @@ theorem exposed (s : Finset I) : ∃ q : Controlled p,
     let q' := q.expose X i o
     have he (j : I) (hj : j ∈ s) :
         productMean q'.joint (miss X j) = productMean q.joint (miss X j) := by
-      apply q.retained o (fun a ↦ bitSignal (posterior p o (o a)) X i)
+      apply q.retained o (fun a ↦ bitSignal (Law.posterior p o (o a)) X i)
       intro a b hab
       have hh := Finset.ext_iff.mp hab j
       simp only [o,Law.proj,mem_inter,hj,and_true] at hh

@@ -15,14 +15,12 @@ of the coordinates, which are counted before imposing primitivity.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
-
-open IntegralTwists (Exact)
 
 variable {F : ℤ[X]} (f : Pullback F) {n T y : ℕ} {S : Finset Move} {L X : ℝ} {p : Point}
 

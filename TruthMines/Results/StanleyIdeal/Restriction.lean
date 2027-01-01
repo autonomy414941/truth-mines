@@ -15,6 +15,8 @@ the upper endpoint drops by exactly the number of extra variables.
 
 namespace TruthMines.Results.StanleyIdeal
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset
 
 open Core.Combinatorics

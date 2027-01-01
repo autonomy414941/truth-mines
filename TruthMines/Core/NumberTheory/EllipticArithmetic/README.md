@@ -645,8 +645,9 @@ This does not assert finite generation or the BSD leading-term formula.
 existing native point-group map under base extension. The scalar
 [relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean)
 is obtained by clearing denominators in Core's normalized-height
-embedding invariance. The comparison and
-[canonical height transport](Heights/Transport.lean) retain their
+embedding invariance. The comparison,
+[canonical height variable changes](Heights/VariableChange.lean) and
+[canonical height base-field transport](Heights/Transport.lean) retain their
 existing number-field BSD callers.
 
 [QuadraticTwistPoints.lean](QuadraticTwistPoints.lean) identifies the
@@ -1236,6 +1237,12 @@ actual smooth reduction subgroup.
 [LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
 proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
+[LocalReduction/ShortFinitePlaceFormalDisk.lean](LocalReduction/ShortFinitePlaceFormalDisk.lean)
+specializes the ultrametric formal-disc addition theorem to actual global
+short Weierstrass points at a number-field finite place. It provides their
+formal-disc subgroup and positive-multiple clearing at every finite place via
+the native completion's finite quotient, including simultaneous clearing at
+the finitely many bad places.
 [LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
 proves that the formal parameter is additive to first order on the identity
 residue disc of an integral equation over a complete field, given an integral

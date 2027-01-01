@@ -1,15 +1,15 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalDivisor
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NormalInitialNaturality
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.NormalInitialNaturality
 
 /-! # Restriction of the projectivized normal cone atlas -/
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation Polynomial
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation Polynomial
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open _root_.AlgebraicGeometry CategoryTheory
-open TruthMines.Core.Geometry.EtaleMotives HomogeneousIdeal
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives HomogeneousIdeal
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 universe u

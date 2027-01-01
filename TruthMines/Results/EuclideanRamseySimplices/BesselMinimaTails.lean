@@ -27,7 +27,7 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 
 noncomputable section
 
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Global first-derivative bound `|Ω_d'(x)| ≤ 1` for all `d, x`. -/
 theorem abs_sphericalOmegaDeriv_le_one (d : ℕ) (x : ℝ) :

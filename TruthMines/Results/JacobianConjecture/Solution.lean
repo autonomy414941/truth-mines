@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianConjecture.Statement
-import TruthMines.Results.JacobianConjecture.JosephCentralTheorem
+import TruthMines.Results.JacobianConjecture.JosephApplications
 import TruthMines.Results.JacobianConjecture.Proposition43LaurentReduction
 import TruthMines.Results.JacobianConjecture.CaseOneExclusion
 
@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.JacobianConjecture
 
-open TruthMines.JacobianConjecture
+open TruthMines.JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian
 
 public theorem laurentJosephAndCentralTheoremUnconditional :
     Claim.laurentJosephAndCentralTheoremUnconditional :=

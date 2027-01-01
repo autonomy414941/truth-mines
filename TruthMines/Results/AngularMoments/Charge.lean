@@ -9,17 +9,19 @@ public import TruthMines.Results.AngularMoments.Exponents
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
 namespace TruthMines.AngularMoments
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff
@@ -30,11 +32,11 @@ variable [NeZero d] {μ ν : Measure (Space d)}
 def charge (μ ν : Measure (Space d)) (D β r : ℝ) (i : ℕ) :=
   linearCharge μ ν D β r i + squareCharge μ ν D β r i ^ 2 / D
 
-def price (β r : ℝ) := penalty (β*(r-1)) + penalty (β*(2-r))
+def price (β r : ℝ) := GeometricBand.total (β*(r-1)) + GeometricBand.total (β*(2-r))
 
 omit [NeZero d] in
 lemma price_pos (ha : 0 < β) (hr : 1 < r) (hs : r < 2) : 0 < price β r :=
-  add_pos (penalty_pos (mul_pos ha (sub_pos.mpr hr))) (penalty_pos (mul_pos ha (sub_pos.mpr hs)))
+  add_pos (GeometricBand.total_pos (mul_pos ha (sub_pos.mpr hr))) (GeometricBand.total_pos (mul_pos ha (sub_pos.mpr hs)))
 
 omit [NeZero d] in
 lemma normalize (hr : 1 < r) (hD : 0 < D) (hh : 0 < depth D) (hz : 0 ≤ x) :

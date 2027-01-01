@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Verification.HypercubeFlagChecks
 public import TruthMines.Results.HypercubeC6Turan.CertData
 
 /-!
@@ -18,7 +19,8 @@ set_option maxHeartbeats 20000000
 
 namespace TruthMines.Results.HypercubeC6Turan
 
-def q3GenEdgePerms : List (List Nat) := [[4, 5, 6, 7, 0, 1, 2, 3, 8, 10, 9, 11], [0, 2, 1, 3, 8, 9, 10, 11, 4, 5, 6, 7], [0, 1, 2, 3, 5, 4, 7, 6, 9, 8, 11, 10]]
+open TruthMines.Core.Verification.HypercubeMask
+
 def canonQ3Bitset : Nat := 97773887831168232836780525251333059100959246170821905879554132958261253460074186309675426512044967656758446547290548073628768669437066433308986410843054494678107726201800845014002830322377210959325592570161596568454876235405494954315948750207067840822176286719882350203509448057597963070488654068197437286034564039226890782086466585539462814019491228258809324079649502097814543197676154690264463887237860280032715204638510430170405547030178003336961341838834439594451260615820550689022062788811
 def q3C6VertCycles : List (List Nat) := [[0, 2, 3, 1, 5, 4], [0, 1, 5, 7, 6, 4], [0, 1, 3, 2, 6, 4], [0, 2, 6, 7, 5, 4], [0, 1, 5, 4, 6, 2], [1, 3, 2, 6, 4, 5], [0, 1, 5, 7, 6, 2], [1, 3, 2, 6, 7, 5], [0, 2, 3, 7, 6, 4], [0, 1, 3, 7, 6, 4], [0, 2, 3, 7, 5, 4], [0, 1, 3, 7, 5, 4], [1, 3, 7, 6, 4, 5], [0, 1, 5, 7, 3, 2], [0, 1, 3, 7, 6, 2], [2, 3, 7, 5, 4, 6]]
 
@@ -80,15 +82,6 @@ def checkCanonCoverFast : Bool :=
 def checkBitsetsMatch : Bool :=
   Nat.beq canonQ3Bitset (mkBitset canonQ3Masks)
 
-/-- Fast check that `getQ3Ub` is invariant under the 3 generators of `Aut(Q₃)`. -/
-def checkQ3UbGenInv : Bool :=
-  cleanQ3Masks.all fun m =>
-    let c := getQ3Idx q3IdxTbl m
-    let u := getQ3Ub q3UbTbl c
-    q3GenEdgePerms.all fun ep =>
-      let c' := getQ3Idx q3IdxTbl (permMask m ep)
-      Nat.blt c' CLEAN_Q3_COUNT && Nat.beq (getQ3Ub q3UbTbl c') u
-
 /-- Check that `q2AutEdgePerms` and `q2ExtPerms` reduce every `Aut(Q₂)` action on `f2GlobalIdx`
 to a certified stabilizer element in `stabColCerts`. -/
 def checkQ2AutStabLaw : Bool :=
@@ -113,15 +106,6 @@ def checkQ2AutStabLaw : Bool :=
               Nat.beq (ep2.getD (eph.getD i 0) 0) (eps.getD (ep1.getD i 0) 0)
 
 /-- Fast bitset check that `extPerm s` preserves `cleanExtsByType[t]` for every stabilizer cert. -/
-def checkStabPreservesCleanGo (cleanBits : Nat) (s : Nat) : Nat → List Nat → Bool
-  | _, [] => true
-  | em, g :: rest =>
-    let inClean := Nat.beq (bit cleanBits em) 1
-    let inClean' := Nat.beq (bit cleanBits (extPerm s em)) 1
-    let gOk := if inClean then Nat.blt 0 g else Nat.beq g 0
-    if (inClean == inClean') && gOk then checkStabPreservesCleanGo cleanBits s (Nat.add em 1) rest
-    else false
-
 def checkStabPreservesClean : Bool :=
   stabColCerts.all fun (t, s, _, _) =>
     let cleanBits := mkBitset (cleanExtsByType.getD t [])
@@ -208,7 +192,8 @@ theorem cert_stabPreservesClean : checkStabPreservesClean = true := by decide +k
 theorem cert_extIdxConsistent : checkExtIdxConsistent = true := by decide +kernel
 theorem cert_cleanQ3FacesValid : checkCleanQ3FacesValid = true := by decide +kernel
 theorem cert_f1InvAndDiag : checkF1InvAndDiag f1EmptyRows f1EdgeRows = true := by decide +kernel
-theorem cert_q3UbGenInv : checkQ3UbGenInv = true := by decide +kernel
+theorem cert_q3UbGenInv :
+    checkQ3UbGenInv cleanQ3Masks (getQ3Idx q3IdxTbl) (getQ3Ub q3UbTbl) CLEAN_Q3_COUNT = true := by decide +kernel
 theorem cert_canonCoverage : checkCanonCoverFast = true := by decide +kernel
 theorem cert_prunedRoots : checkPrunedRoots q3IdxTbl q3UbTbl canonQ3Masks survivingRootMasks = true := by
   decide +kernel

@@ -11,7 +11,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open PowerSeries Finset
-open ExponentialSubspace (integers clear_den)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers clear_den)
 
 variable {a b : Series}
 

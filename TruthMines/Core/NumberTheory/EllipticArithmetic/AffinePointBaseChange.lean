@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
 
 /-!
 # Base-change homomorphism of actual Weierstrass point groups
@@ -78,28 +77,53 @@ theorem baseChangePointHom_injective {K : Type*} [Field K] [DecidableEq K]
     (L : Type*) [Field L] [DecidableEq L] [Algebra K L]
     (W : WeierstrassCurve K) :
     Function.Injective (baseChangePointHom L W) := by
-  intro P₁ P₂ h
-  cases P₁ with
+  exact (affineCurveEqPointEquiv (F := L)
+    (rfl : Affine.baseChange W.toAffine L = (W.baseChange L).toAffine)).injective.comp
+    ((Point.map_injective (W' := W.toAffine) (Algebra.ofId K L)).comp
+      (affineCurveEqPointEquiv (F := K)
+        (by ext <;> simp [Affine.baseChange] :
+          W.toAffine = Affine.baseChange W.toAffine K)).injective)
+
+/-- Native base-point maps commute with a homomorphism of extension fields. -/
+theorem point_map_baseChangePointHom {K L M : Type*} [Field K] [DecidableEq K]
+    [Field L] [DecidableEq L] [Field M] [DecidableEq M]
+    [Algebra K L] [Algebra K M]
+    (W : WeierstrassCurve K) (f : L →ₐ[K] M) (P : W.toAffine.Point) :
+    Point.map (W' := W.toAffine) f (baseChangePointHom L W P) = baseChangePointHom M W P := by
+  cases P with
   | zero =>
-    cases P₂ with
-    | zero => rfl
-    | some x₂ y₂ hns₂ =>
-      obtain ⟨hnsL₂, hs₂⟩ := baseChangePointHom_some L W hns₂
-      change baseChangePointHom L W 0 = _ at h
-      rw [map_zero, hs₂] at h
-      exact absurd h (by simp)
-  | some x₁ y₁ hns₁ =>
-    obtain ⟨hnsL₁, hs₁⟩ := baseChangePointHom_some L W hns₁
-    cases P₂ with
-    | zero =>
-      change _ = baseChangePointHom L W 0 at h
-      rw [hs₁, map_zero] at h
-      exact absurd h (by simp)
-    | some x₂ y₂ hns₂ =>
-      obtain ⟨hnsL₂, hs₂⟩ := baseChangePointHom_some L W hns₂
-      have hinj := Point.some.inj (hs₁.symm.trans (h.trans hs₂))
-      rw [Point.some.injEq]
-      exact ⟨(algebraMap K L).injective hinj.1, (algebraMap K L).injective hinj.2⟩
+    change Point.map f (baseChangePointHom L W 0) = baseChangePointHom M W 0
+    rw [map_zero, map_zero, map_zero]
+  | some x y h =>
+    obtain ⟨_, hL⟩ := baseChangePointHom_some L W h
+    obtain ⟨_, hM⟩ := baseChangePointHom_some M W h
+    rw [hL, hM, Point.map_some, Point.some.injEq]
+    exact ⟨f.commutes x, f.commutes y⟩
+
+/-- The actual point map induced by a field homomorphism. The algebra
+structure induced by the ring homomorphism gives the native base-change
+map on the same equation. -/
+def ringHomPointMap {F K : Type*} [Field F] [DecidableEq F] [Field K] [DecidableEq K]
+    (W : WeierstrassCurve F) (f : F →+* K) :
+    W.toAffine.Point →+ (W.map f).toAffine.Point :=
+  letI : Algebra F K := f.toAlgebra
+  baseChangePointHom K W
+
+/-- This map preserves the actual affine coordinates. -/
+theorem ringHomPointMap_some {F K : Type*} [Field F] [DecidableEq F] [Field K] [DecidableEq K]
+    (W : WeierstrassCurve F) (f : F →+* K) {x y : F}
+    (h : W.toAffine.Nonsingular x y) :
+    ringHomPointMap W f (Point.some x y h) =
+      Point.some (f x) (f y) ((W.toAffine.map_nonsingular f.injective x y).mpr h) := by
+  let : Algebra F K := f.toAlgebra
+  obtain ⟨_, hp⟩ := baseChangePointHom_some K W h
+  exact hp
+
+theorem ringHomPointMap_injective {F K : Type*} [Field F] [DecidableEq F] [Field K] [DecidableEq K]
+    (W : WeierstrassCurve F) (f : F →+* K) :
+    Function.Injective (ringHomPointMap W f) := by
+  let : Algebra F K := f.toAlgebra
+  exact baseChangePointHom_injective K W
 
 /-- If the two coordinates of a nonsingular point over the extension
 are in the image of the base field, the point itself comes from the base
@@ -118,24 +142,48 @@ theorem exists_baseChangePoint_some_of_coordinate_range
   refine ⟨Point.some a b hn, ?_⟩
   simp only [Point.baseChange, Point.map_some, Algebra.ofId_apply, ha, hb]
 
+/-- The point bijection induced by a field isomorphism. -/
+def weierstrassPointEquivOfRingEquiv {F₁ F₂ : Type*} [Field F₁] [Field F₂]
+    (e : F₁ ≃+* F₂) (W : WeierstrassCurve F₁) :
+    W.toAffine.Point ≃ (W.map e.toRingHom).toAffine.Point where
+  toFun
+    | 0 => 0
+    | Point.some x y h =>
+        Point.some (e x) (e y)
+          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective x y).2 h)
+  invFun
+    | 0 => 0
+    | Point.some x y h =>
+        Point.some (e.symm x) (e.symm y)
+          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective
+            (e.symm x) (e.symm y)).1 (by simpa using h))
+  left_inv P := by
+    rcases P with _ | ⟨x, y, h⟩
+    · rfl
+    · simp
+  right_inv P := by
+    rcases P with _ | ⟨x, y, h⟩
+    · rfl
+    · simp
+
 /-- Additive equivalence on nonsingular affine points induced by a field equivalence `e : F ≃+* L`. -/
 def pointAddEquivOfFieldEquiv {F L : Type*} [Field F] [Field L] [DecidableEq F] [DecidableEq L]
     (e : F ≃+* L) (V : WeierstrassCurve F) :
     V.toAffine.Point ≃+ (V.map e.toRingHom).toAffine.Point where
-  __ := RationalEuler.weierstrassPointEquivOfRingEquiv e V
+  __ := weierstrassPointEquivOfRingEquiv e V
   map_add' P Q := by
     let : Algebra F L := e.toRingHom.toAlgebra
     have hm (R : V.toAffine.Point) :
-        RationalEuler.weierstrassPointEquivOfRingEquiv e V R = baseChangePointHom L V R := by
+        weierstrassPointEquivOfRingEquiv e V R = baseChangePointHom L V R := by
       cases R with
       | zero => exact (map_zero (baseChangePointHom L V)).symm
       | some x y h =>
         obtain ⟨h', he⟩ := baseChangePointHom_some L V h
         rw [he]
         rfl
-    change RationalEuler.weierstrassPointEquivOfRingEquiv e V (P + Q) =
-      RationalEuler.weierstrassPointEquivOfRingEquiv e V P +
-        RationalEuler.weierstrassPointEquivOfRingEquiv e V Q
+    change weierstrassPointEquivOfRingEquiv e V (P + Q) =
+      weierstrassPointEquivOfRingEquiv e V P +
+        weierstrassPointEquivOfRingEquiv e V Q
     simp only [hm, map_add]
     rfl
 

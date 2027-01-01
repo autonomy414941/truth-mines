@@ -16,7 +16,7 @@ set_option maxHeartbeats 4000000
 
 namespace TruthMines.Results.AlpernRendezvous
 
-theorem lowerCert_checkPrefixMPMM : TruthMines.Results.KroneckerSDP.checkUpperRange RowData.idx checkPair 64 80 allRows = true := by
+theorem lowerCert_checkPrefixMPMM : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange RowData.idx checkPair 64 80 allRows = true := by
   decide +kernel
 
 end TruthMines.Results.AlpernRendezvous

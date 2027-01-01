@@ -323,7 +323,7 @@ private theorem ambientWilsonAction_fderiv_gauge {N : ℕ} {L : Fin 4 → ℕ} [
 private theorem trace_gram_real_eq_zero {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (h : (Aᴴ * A).trace.re = 0) : A = 0 := by
   rw [trace_gram_real_eq_hsNormSq] at h
-  exact (TruthMines.Core.hsNormSq_eq_zero_iff A).mp h
+  exact (TruthMines.Core.LinearAlgebra.hsNormSq_eq_zero_iff A).mp h
 
 private theorem ambientWilsonGradient_gauge {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) (g : Site4D L → SUN N) (U : WilsonMatrixConfig N L) :

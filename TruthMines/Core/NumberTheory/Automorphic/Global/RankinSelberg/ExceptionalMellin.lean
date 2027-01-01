@@ -167,7 +167,7 @@ private theorem compactQuotientMellin (hH : IsClosed (H:Set G))
     letI : SecondCountableTopology H :=
       (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H→G)).secondCountableTopology
     let D : TopologicalSpace.PositiveCompacts H := Classical.arbitrary _
-    letI : IsInvInvariant η := TruthMines.Core.HaarFactorization.invInvariant_of_left_right η D
+    letI : IsInvInvariant η := TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right η D
     apply quotientMeasureLCSC_unique H μ η hH _
     intro z hz
     exact lintegral_of_normalizedCutoff H μ η hcm hc hz

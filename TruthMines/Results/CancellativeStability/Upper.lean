@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.CancellativeFamily
 public import TruthMines.Results.CancellativeStability.Local
 
 /-!
@@ -17,6 +18,8 @@ noncomputable section
 namespace TruthMines.Cancellative.Stability
 
 open Finset Real Filter
+open TruthMines.Core.Combinatorics.CancellativeFamily
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 
@@ -64,7 +67,7 @@ theorem prices (hs : 0 ≤ s) (hu : s ≤ 1/25) (u : A → Finset I) (v : B → 
   rw [mul_sum,mul_sum,← sum_add_distrib]
   exact (sum_le_sum (fun i _ ↦ coordinate h hs hu i)).trans_eq (by simp [mul_add])
 
-theorem upper [d : DecidableEq I] {F G : Family I} (hs : 0 ≤ s) (hu : s ≤ 1/25)
+theorem upper [d : DecidableEq I] {F G : Finset (Finset I)} (hs : 0 ≤ s) (hu : s ≤ 1/25)
     (hf : F.Nonempty) (hg : G.Nonempty) (hd : Decodes F G) (hd' : Decodes G F) :
     (1+s)*log F.card + (1-s)*log G.card ≤ Fintype.card I * (2*log (3/2)+2*s^2) := by
   have hi : d = Classical.typeDecidableEq I := Subsingleton.elim ..

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CapacityLift.Wheel
+public import TruthMines.Core.Combinatorics.PentagonKernel
 import Mathlib.Tactic.NormNum
 
 /-! A Lovász certificate for the wheel, extending the pentagon matrix.
@@ -9,7 +10,7 @@ The two exceptional directions handle the join and the common entry. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset Real SimpleGraph TruthMines.Results.FractionalSpectrum Matrix
+open Finset Real SimpleGraph TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel Matrix
 namespace TruthMines.Results.CapacityLift
 
 namespace Wheel
@@ -42,18 +43,18 @@ theorem dominates : (kernel - flat _ 1).PosSemidef := by
     (((oneDir_psd mask).hadamard (W_psd.submatrix proj)).smul (by positivity))
 
 theorem diagonal (x : Point) : kernel x x = 1 + √5 := by
-  cases x <;> simp [kernel, flat, oneDir, mask, proj, sign, W, beta] <;> field_simp
+  cases x <;> simp [kernel, oneDir, mask, proj, sign, W, beta] <;> field_simp
   · exact (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)).symm
   · ring
 
 theorem edge (x y : Point) (e : graph.Adj x y) : kernel x y = 0 := by
   cases x <;> cases y
   · exact e.elim
-  · simp [kernel,flat,oneDir,mask,sign]
-  · simp [kernel,flat,oneDir,mask,sign]
+  · simp [kernel,oneDir,mask,sign]
+  · simp [kernel,oneDir,mask,sign]
   rename_i i j
-  change Near i j at e
-  simp [kernel,flat,oneDir,mask,proj,sign,W,near_ne i j e,e]
+  have en : Near i j := (near_iff_add _ _).mpr e
+  simp [kernel,oneDir,mask,proj,sign,W,near_ne i j en,en]
 
 theorem bound {I : Type} [Fintype I] {n : ℕ} (w : I → Fin n → Point)
     (c : IsCode graph w) : (Fintype.card I : ℝ) ≤ (1+√5)^n := by
@@ -63,14 +64,14 @@ theorem bound {I : Type} [Fintype I] {n : ℕ} (w : I → Fin n → Point)
     ext a b
     by_cases ne : a = b
     · subst b
-      simp [tensor,diagonal,IdK]
+      simp [tensor_apply,diagonal,IdK]
     obtain ⟨i,e⟩ := c a b ne
-    simp only [submatrix_apply, tensor, of_apply, IdK, ite_eq_right ne, Matrix.smul_apply,
+    simp only [submatrix_apply, tensor_apply, IdK, Matrix.one_apply, ite_eq_right ne, Matrix.smul_apply,
       smul_eq_mul, mul_zero]
     exact prod_eq_zero (mem_univ i) (edge _ _ e)
   have he := total_le (A := flat I 1) (B := (tensor kernel n).submatrix w w) (h.submatrix w)
   rw [h'] at he
-  simp [total,flat,IdK,mul_ite] at he
+  simp [total,IdK, Matrix.one_apply,mul_ite] at he
   rcases isEmpty_or_nonempty I with _ | _
   · simp; positivity
   exact (mul_le_mul_iff_right₀ (by positivity : 0 < (Fintype.card I : ℝ))).mp he

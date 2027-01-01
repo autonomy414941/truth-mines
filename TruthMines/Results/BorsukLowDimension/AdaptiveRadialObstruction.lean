@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 namespace TruthMines.BorsukLowDimension.AdaptiveRadialObstruction
 
-open TruthMines.QuaternionRotation (mk4 norm_sq_eq_four)
+open TruthMines.Core.Geometry.QuaternionRotation (mk4 norm_sq_eq_four)
 
 local notation "E" => EuclideanSpace ℝ (Fin 4)
 

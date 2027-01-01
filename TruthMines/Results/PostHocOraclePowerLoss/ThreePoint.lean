@@ -12,7 +12,7 @@ open scoped ENNReal
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 private noncomputable def atomicLaw (w : Fin 3 → ℝ) : Measure (Fin 3) :=
   Measure.sum fun i => ENNReal.ofReal (w i) • Measure.dirac i

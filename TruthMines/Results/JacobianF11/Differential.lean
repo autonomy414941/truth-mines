@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianF11.Subduction
+public import TruthMines.Core.Algebra.Polynomial.Wronskian
 
 
 /-!
@@ -45,7 +46,7 @@ theorem Equation.divide (h : Equation d e D B G c) (hb : B ≠ 0) (hc : c ≠ 0)
     intro p hp hu
     exact (irreducible_of_normalized_factor p hp).not_isUnit (isUnit_of_dvd_one hu)
   have hdiv : B ^ (D + 1) ∣ G * B := by
-    apply JacobianConjecture.dvd_mul_of_euler_wronskian
+    apply TruthMines.Core.Algebra.Polynomial.Wronskian.dvd_mul_of_euler_wronskian
       (dA := (D : ℤ) * d + e) (μ := 0) (w₂ := -C c)
       (h.nonzero hb hc) hb (pow_ne_zero _ hb) hd he hw
     · rw [show (D : ℤ) * d + e + d - e = d * ((D + 1 : ℕ) : ℤ) by push_cast; ring,

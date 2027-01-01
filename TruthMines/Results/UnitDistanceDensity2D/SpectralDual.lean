@@ -36,8 +36,23 @@ namespace TruthMines.UnitDistanceDensity2D
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj torusProj_sub exists_thickened_unit_distance_gap
+  scaledTorusSet measurableSet_scaledTorusSet integral_indicator_scaledTorusSet
+  scaledTorusSet_disjoint_shift)
+
+/-- Convenient specialization of `scaledTorusSet_disjoint_shift` at exact unit norm `‖h‖ = 1`. -/
+theorem scaledTorusSet_disjoint_unit_shift {L η : ℝ} (hL : 0 < L) (hη_pos : 0 < η)
+    (hη_lt : η < 1 / 2) {K : Set Space2} (hK_sq : K ⊆ centeredSquare L)
+    (hK_gap : ∀ ⦃x : Space2⦄, x ∈ K → ∀ ⦃y : Space2⦄, y ∈ K →
+      dist x y ∉ Set.Ioo (1 - η) (1 + η))
+    {h : Space2} (hh : ‖h‖ = 1)
+    {u : UnitAddTorus (Fin 2)} (hu : u ∈ scaledTorusSet L K) :
+    u + torusProj ((L + 2)⁻¹ • h) ∉ scaledTorusSet L K := by
+  refine scaledTorusSet_disjoint_shift hL hη_lt hK_sq hK_gap ?_ hu
+  rw [hh]
+  exact ⟨by linarith, by linarith⟩
 
 /-- First standard basis vector `e₀ = (1, 0)` in `ℝ²`. -/
 def e0 : Space2 := mk2 1 0
@@ -51,18 +66,18 @@ theorem norm_e0 : ‖e0‖ = 1 := by
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * (n₀, n₁) ∈ ℝ²` associated to the 2-torus
 Fourier mode `n : Fin 2 → ℤ` at period `L + 2`. -/
 abbrev freqVec (L : ℝ) (n : Fin 2 → ℤ) : Space2 :=
-  TruthMines.Core.TorusSpectralDual.freqVec L n
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec L n
 
 theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 2 → ℤ) (h : Space2) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
       Real.cos (inner ℝ (freqVec L n) h) :=
-  TruthMines.Core.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
+  TruthMines.Core.Geometry.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
 
 theorem mFourierCoeff_translate (f : UnitAddTorus (Fin 2) → ℂ)
     (w : UnitAddTorus (Fin 2)) (n : Fin 2 → ℤ) :
     UnitAddTorus.mFourierCoeff (fun u => f (u + w)) n =
       UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_translate f w n
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_translate f w n
 
 /-- **2-Torus Parseval Autocorrelation Formula**:
 For any measurable set `S ⊆ UnitAddTorus (Fin 2)` and vector `h ∈ ℝ²`,
@@ -76,14 +91,14 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 2))}
       (∫ u : UnitAddTorus (Fin 2),
         S.indicator (fun _ => (1 : ℝ)) u *
           S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
-  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+  TruthMines.Core.Geometry.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 2))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 2 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
       (∫ u : UnitAddTorus (Fin 2), S.indicator (fun _ => (1 : ℝ)) u) :=
-  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+  TruthMines.Core.Geometry.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 theorem continuous_orthoMap_angle (σ : Bool) (h : Space2) :
     Continuous (fun θ : ℝ => orthoMap σ θ h) := by
@@ -243,7 +258,7 @@ theorem intervalIntegrable_torus_prod_indicator {S : Set (UnitAddTorus (Fin 2))}
   have hjoint_meas : Measurable joint := by
     refine Finset.measurable_prod _ fun a _ => hfR_meas.comp ?_
     refine measurable_snd.add ?_
-    exact (continuous_torusProj.comp
+    exact ((TruthMines.Core.Geometry.EuclideanPeriodization.continuous_torusProj 2).comp
       ((continuous_const_smul c).comp
         (continuous_orthoMap_angle σ (p a)))).measurable.comp measurable_fst
   have hjoint_int : Integrable joint (μI.prod volume) := by
@@ -1286,7 +1301,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t)
     {A : Set Space2} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperSquareDensity A ≤ cert.bound :=
-  upperSquareDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
     hA_meas hA_avoid
@@ -1294,7 +1309,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
 theorem unitDistanceSupremeDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t) :
     unitDistanceSupremeDensity ≤ cert.bound :=
-  unitDistanceSupremeDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
 

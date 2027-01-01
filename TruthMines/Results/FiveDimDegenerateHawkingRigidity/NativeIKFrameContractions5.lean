@@ -8,7 +8,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeIKFrameC
 open Finset Function Matrix
 open scoped BigOperators
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- Actual pointwise type (1,n) tensor components. -/
 abbrev IKTensor5 (n : ℕ) := Fin 5 → (Fin n → Fin 5) → ℝ

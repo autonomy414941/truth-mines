@@ -20,7 +20,7 @@ open scoped ContDiff Manifold Topology BigOperators
 open TruthMines.Core.Geometry.Lorentzian TruthMines.BlackHoleUniqueness
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.VacuumTrappedSurfaces.GaussianData
 namespace TruthMines.VacuumTrappedSurfaces.CoordinateGaussian
 local notation "I₃" => 𝓘(ℝ,Vec3)

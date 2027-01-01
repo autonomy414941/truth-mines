@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.AnalyticOrbitalMoments4
 public import TruthMines.Results.GL4BeyondEndoscopy.GaussianMultipoleShift4
 public import Mathlib.NumberTheory.LSeries.Dirichlet
+public import TruthMines.Core.Combinatorics.GaussianBinomial
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-! # Absolute vertical decay of the quartic arithmetic factors (including the reciprocal zeta factors) -/
 
@@ -14,10 +16,12 @@ open MeasureTheory Set Filter Complex
 open scoped Classical BigOperators Topology
 open ArithmeticFunction
 open scoped Moebius LSeries.notation
-open TruthMines.Results.BeyondEndoscopySymPower
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic (norm_trapezoid_tail_le riemannZeta_eq_trapezoid_cutoff
+  trapezoidTerm)
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-- Uniform absolute bound for the inverse of the real zeta function to
 the right of one, from the true Möbius Dirichlet series. -/
@@ -103,7 +107,7 @@ theorem exists_zeroFreqZeta_stripBound4 (p k : ℕ) (hp : p.Prime) (a b : ℝ) (
        ‖zeroFreqZetaSeries4 p k s‖≤C*(1+|s.im|)^6 := by
   obtain ⟨D,hD,hDb⟩ := exists_invZetaBound4 (1+a) (by linarith)
   obtain ⟨Z,hZ,hZb⟩ := exists_quarticZeta_stripBound4 (4*b) (by linarith)
-  let P := qBinomPoly k 3
+  let P := qBinomPoly ℂ k 3
   have hPcont : Continuous (fun z : ℂ=>P.eval z) := P.continuous
   obtain ⟨Q,hQ⟩ := (isCompact_closedBall (0:ℂ) 1).bddAbove_image hPcont.norm.continuousOn
   let B := max 1 Q

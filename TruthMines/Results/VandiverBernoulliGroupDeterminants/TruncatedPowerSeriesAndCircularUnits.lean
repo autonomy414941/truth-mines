@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.VandiverBernoulliGroupDeterminants.BernoulliIrregularityAndRaabeIdentity
-public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
 public import Mathlib.Algebra.Polynomial.Roots
 
 /-!

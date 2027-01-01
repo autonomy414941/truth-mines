@@ -1,10 +1,13 @@
 module
 
+import TruthMines.Core.NumberTheory.MixedRadix
 public import TruthMines.Results.CyclicTripleBasis.Encoding
 
 /-! # What equality of two three-term sums implies in each row -/
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory.MixedRadix
 
 namespace TruthMines.Results.CyclicTripleBasis.Encoding
 

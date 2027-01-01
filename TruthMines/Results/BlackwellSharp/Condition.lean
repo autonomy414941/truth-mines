@@ -92,11 +92,12 @@ theorem mean_pieces {Ω I : Type} [Fintype Ω] [Nonempty Ω] [Fintype I] (f : Ω
     avg ((fun i ↦ avg (piece f i a)) ∘ f) = avg a := by
   rw [← portion_average]
   apply mul_left_cancel₀ (mass_pos Ω).ne'
-  rw [mul_sum,mass_avg]
-  simp_rw [← mul_assoc,mass_portion,mass_avg]
+  rw [mul_sum,Fintype.card_mul_expect]
+  simp_rw [← mul_assoc,mass_portion,Fintype.card_mul_expect]
   exact Fintype.sum_fiberwise f a
 
-theorem avg_inst {Δ : Type} {s₁ s₂ : Fintype Δ} (g : Δ → ℝ) : @avg Δ s₁ g = @avg Δ s₂ g := by
+theorem avg_inst {Δ : Type} {s₁ s₂ : Fintype Δ} (g : Δ → ℝ) :
+    Finset.expect (@Finset.univ Δ s₁) g = Finset.expect (@Finset.univ Δ s₂) g := by
   rw [Subsingleton.elim s₁ s₂]
 
 theorem stage (e : S → R → Bool) (f : S → J → A) (u : S → Bool) (v : R → A → Bool)

@@ -12,7 +12,7 @@ $$
 Edges denote distinguishability. Arrows are graph homomorphisms and
 $\circ$ is the lexicographic product. Fritz asks whether a homomorphism between
 blow-ups of the same positive order forces $f(G)\le f(H)$. The proof
-uses order two. The [spectral point](../GraphSpectrum/Statement.lean) takes
+uses order two. The [spectral point](../../Core/Combinatorics/GraphSpectrum/Definitions.lean) takes
 nonnegative real values on finite graphs, respects homomorphisms, takes
 $K_n$ to $n$, adds on joins and multiplies on OR products.
 
@@ -73,7 +73,7 @@ The proof bounds three entrywise reweightings, with $1\le u\le2\beta$.
   with diagonal one, value $u$ on $F$ and operator norm at most
   $R(\beta u)$. To handle equal site words it uses a partition into
   $w$ cliques from a [round-robin schedule](Rounds.lean). The
-  matrix comparisons tensorize by [Matrices.lean](Matrices.lean).
+  matrix comparisons tensorize via the shared [PSD product bounds](../../Core/LinearAlgebra/Matrix/PSDProducts.lean); the [pentagon kernels](../../Core/Combinatorics/PentagonKernel.lean) use Mathlib’s actual five-cycle and its adjacency matrix.
 * [Boxes.lean](Boxes.lean) compares $K_z/R(z)$ in positive semidefinite
   order to its value at $1/2$. At that endpoint a row of $K_{1/2}$
   averages the indicators of independent pairs. Preimages of products
@@ -137,7 +137,7 @@ gives $a/b\le r^n(3+b/a)$.
 
 Finally, choose $c$ with $r(1+1/c)^4<1$. The obstruction rules out
 maps $(c^2)^nG^n\to B((c+1)^2)^nH^n$ for all $n$ at any fixed $B$.
-[Amplification](../LexicographicSpectrum/Catalyst.lean) and
-[separation](../LexicographicSpectrum/GraphOrder.lean) then give a
+[Amplification](../../Core/Combinatorics/GraphSpectrum/Catalyst.lean) and
+[separation](../../Core/Combinatorics/GraphSpectrum/FiniteOrder.lean) then give a
 point with $(c+1)f(H)\le cf(G)$. Since $f(H)\ge1$, this is strict
 on the original pair.

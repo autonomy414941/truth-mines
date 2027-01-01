@@ -33,6 +33,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.ParticleHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4 norm_joinTimeSpatial4_le
+  joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
@@ -1708,17 +1712,6 @@ end ContractingExitMeasureZero
 
 section GlobalSubBallisticContractingInextendibility
 
-/-- Type bridge from `ContinuousLorentzianMetric4` to `TruthMines.StrongCosmicCensorship`. -/
-private def toSCMetric4_ms
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) :
-    TruthMines.StrongCosmicCensorship.ContinuousLorentzianMetric4 M_ext where
-  form := g_ext.form
-  continuous_form := g_ext.continuous_form
-  symmetric := g_ext.symmetric
-  nondegenerate := g_ext.nondegenerate
-  index_one := g_ext.index_one
-
 /-- Type bridge from `TimeOrientation` to `TruthMines.StrongCosmicCensorship.TimeOrientation4`. -/
 private def toSCTimeOrient4_ms
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -1727,31 +1720,6 @@ private def toSCTimeOrient4_ms
   vec := T.field
   continuous_vec := T.continuous
   timelike := T.timelike
-
-private lemma toSCProperC0_ms
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M}
-    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (hc0 : IsProperC0Extension4 g g_ext ι) :
-    TruthMines.StrongCosmicCensorship.IsProperC0Extension4 g (toSCMetric4_ms g_ext) ι where
-  smooth_emb := hc0.smooth_emb
-  injective := hc0.injective
-  isOpenMap := hc0.isOpenMap
-  proper_range := hc0.proper_range
-  isometry := hc0.isometry
-
-private lemma joinTimeSpatial4_toSC_eq_ms (t : ℝ) (x : Vec3) :
-    TruthMines.StrongCosmicCensorship.joinTimeSpatial4 t x = joinTimeSpatial4 t x := by
-  ext a
-  refine Fin.cases ?_ (fun i => ?_) a
-  · rfl
-  · fin_cases i <;> rfl
-
-private lemma spatialProj4_toSC_eq_ms (y : Vec4) :
-    TruthMines.StrongCosmicCensorship.spatialProj4 y = spatialProj4 y := by
-  ext i; fin_cases i <;> rfl
 
 private lemma basisVec4_eq_bhu_ms (μ : Fin 4) :
     TruthMines.BlackHoleUniqueness.basisVec4 μ = basisVec4 μ := by
@@ -1762,10 +1730,8 @@ private lemma cMetricInChart4_toSC_eq_ms
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext) (c : OpenPartialHomeomorph M_ext Vec4)
     (y : Vec4) (a b : Fin 4) :
-    TruthMines.StrongCosmicCensorship.cMetricInChart4 (toSCMetric4_ms g_ext) c y a b =
-      cMetricInChart4 g_ext c y a b := by
-  dsimp [TruthMines.StrongCosmicCensorship.cMetricInChart4, cMetricInChart4, toSCMetric4_ms]
-  rw [basisVec4_eq_bhu_ms a, basisVec4_eq_bhu_ms b]
+    TruthMines.StrongCosmicCensorship.cMetricInChart4 g_ext c y a b =
+      cMetricInChart4 g_ext c y a b := rfl
 
 private lemma hasCompactCausalDiamonds4_of_globallyHyperbolic_ms
     {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -1804,27 +1770,9 @@ private lemma mem_sc_futureBoundary4_of_mem_futureBoundary4
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     {p_ext : M_ext} (hp : p_ext ∈ futureBoundary4 g T g_ext ι) :
     p_ext ∈ TruthMines.StrongCosmicCensorship.futureBoundary4 g
-      (toSCTimeOrient4_ms T) (toSCMetric4_ms g_ext) ι := by
+      (toSCTimeOrient4_ms T) g_ext ι := by
   rcases hp with ⟨hnot, γ, hsm, h1, htl, hfut⟩
   exact ⟨hnot, γ, hsm, h1, htl, hfut⟩
-
-lemma norm_joinTimeSpatial4_le_add_ms (t : ℝ) (x : Vec3) :
-    ‖joinTimeSpatial4 t x‖ ≤ |t| + ‖x‖ := by
-  have hrhs : 0 ≤ |t| + ‖x‖ := by positivity
-  rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq hrhs]
-  apply Real.sqrt_le_sqrt
-  rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_four]
-  have hx : ‖x‖ ^ 2 = (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 := by
-    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three]
-    simp only [Real.norm_eq_abs, sq_abs]
-  simp only [show (1 : Fin 4) = (0 : Fin 3).succ from rfl,
-    show (2 : Fin 4) = (1 : Fin 3).succ from rfl,
-    show (3 : Fin 4) = (2 : Fin 3).succ from rfl,
-    Real.norm_eq_abs, sq_abs]
-  change t ^ 2 + (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 ≤ (|t| + ‖x‖) ^ 2
-  have ht2 : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
-  have hprod : 0 ≤ 2 * |t| * ‖x‖ := by positivity
-  nlinarith only [hx, ht2, hprod]
 
 /-- Converts a `FirstExitGraphChart4` from `BoundaryChart.lean` directly into an
 `UnderGraphBoundaryChart4 g T g_ext ι`. -/
@@ -1836,7 +1784,7 @@ private def underGraphBoundaryChart4_of_firstExitGraphChart4
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     {p_ext : M_ext}
     (F : TruthMines.StrongCosmicCensorship.FirstExitGraphChart4 g
-      (toSCTimeOrient4_ms T) (toSCMetric4_ms g_ext) ι p_ext) :
+      (toSCTimeOrient4_ms T) g_ext ι p_ext) :
     UnderGraphBoundaryChart4 g T g_ext ι :=
   let ε_B : ℝ := min F.τ₀ (F.R₀ / 4)
   let r_B : ℝ := min F.r (ε_B / 8)
@@ -1852,7 +1800,7 @@ private def underGraphBoundaryChart4_of_firstExitGraphChart4
     rw [Metric.mem_ball, dist_zero_right]
     have ht_abs : |t| ≤ ε_B := abs_le.mpr ht
     have hx_norm : ‖x‖ ≤ r_B := by simpa [Metric.mem_closedBall, dist_zero_right] using hx
-    have hle := norm_joinTimeSpatial4_le_add_ms t x
+    have hle := norm_joinTimeSpatial4_le t x
     linarith only [hle, ht_abs, hx_norm, hr_le_ε, hε_le_R, F.hR₀_pos]
   have hf_abs_le : ∀ x ∈ Metric.closedBall (0 : Vec3) r_B, |F.f x| ≤ ε_B / 4 := by
     intro x hx
@@ -1880,8 +1828,8 @@ private def underGraphBoundaryChart4_of_firstExitGraphChart4
       have hx_lt : dist x 0 < F.r := lt_of_lt_of_le (Metric.mem_ball.mp hx) hr_le_Fr
       have hw_col : joinTimeSpatial4 t x ∈
           TruthMines.StrongCosmicCensorship.underGraphCollar4 F.f F.r (2 * F.τ₀) := by
-        have hsp : TruthMines.StrongCosmicCensorship.spatialProj4 (joinTimeSpatial4 t x) = x := by
-          rw [spatialProj4_toSC_eq_ms]; ext i; fin_cases i <;> rfl
+        have hsp : spatialProj4 (joinTimeSpatial4 t x) = x :=
+          spatialProj4_joinTimeSpatial4 t x
         have h0 : (joinTimeSpatial4 t x) 0 = t := rfl
         refine ⟨?_, ?_, ?_⟩
         · rw [hsp]; exact hx_lt
@@ -1892,7 +1840,7 @@ private def underGraphBoundaryChart4_of_firstExitGraphChart4
       have hx_cb : x ∈ Metric.closedBall (0 : Vec3) F.r :=
         Metric.closedBall_subset_closedBall hr_le_Fr (Metric.ball_subset_closedBall hx)
       have hex := (F.hgraph_exit x hx_cb).2
-      rwa [joinTimeSpatial4_toSC_eq_ms] at hex
+      exact hex
     hdt_timelike := fun t ht x hx => by
       have hnear := F.hM_near (joinTimeSpatial4 t x) (hbox_ball t ht x hx) 0 0
       rw [cMetricInChart4_toSC_eq_ms] at hnear
@@ -1906,14 +1854,13 @@ private def underGraphBoundaryChart4_of_firstExitGraphChart4
       have habs := abs_le.mp (hf_abs_le (spatialProj4 w) hsp_cb)
       have hw_col : w ∈
           TruthMines.StrongCosmicCensorship.underGraphCollar4 F.f F.r (2 * F.τ₀) := by
-        change dist (TruthMines.StrongCosmicCensorship.spatialProj4 w) 0 < F.r ∧
-          F.f (TruthMines.StrongCosmicCensorship.spatialProj4 w) - 2 * F.τ₀ < w 0 ∧
-          w 0 < F.f (TruthMines.StrongCosmicCensorship.spatialProj4 w)
-        rw [spatialProj4_toSC_eq_ms]
+        change dist (spatialProj4 w) 0 < F.r ∧
+          F.f (spatialProj4 w) - 2 * F.τ₀ < w 0 ∧
+          w 0 < F.f (spatialProj4 w)
         exact ⟨lt_of_lt_of_le (Metric.mem_ball.mp hsp) hr_le_Fr,
           by linarith only [ht_lo, habs.2, hε_le_τ, hε_pos], ht_hi⟩
       have htc := F.hT_collar p hp_src hw_col
-      dsimp [toSCMetric4_ms, toSCTimeOrient4_ms] at htc
+      dsimp [toSCTimeOrient4_ms] at htc
       rwa [basisVec4_eq_bhu_ms 0] at htc }
 
 /-- Every future timelike boundary point of a globally hyperbolic 4D spacetime admits an adapted
@@ -1929,7 +1876,7 @@ lemma exists_underGraphBoundaryChart4_of_mem_futureBoundary4
     {p_ext : M_ext} (hp_ext : p_ext ∈ futureBoundary4 g T g_ext ι) :
     Nonempty (UnderGraphBoundaryChart4 g T g_ext ι) := by
   obtain ⟨F⟩ := TruthMines.StrongCosmicCensorship.exists_firstExitGraphChart4
-    (toSCProperC0_ms hc0) (hasCompactCausalDiamonds4_of_globallyHyperbolic_ms h_gh)
+    hc0 (hasCompactCausalDiamonds4_of_globallyHyperbolic_ms h_gh)
     (mem_sc_futureBoundary4_of_mem_futureBoundary4 hp_ext)
   exact ⟨underGraphBoundaryChart4_of_firstExitGraphChart4 F⟩
 
@@ -2061,7 +2008,7 @@ lemma pderiv4_zero_chartOverlapPhi0_lt_zero
       ⟨hw.1.2.1.le, hw.1.2.2.le.trans (by linarith only [hfw.2, B.hε₀_pos])⟩
       (spatialProj4 w) hw_sp_cb
     rw [joinTimeSpatial4_eta_local w] at hdt
-    dsimp [cMetricInChart4] at hdt
+    dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents] at hdt
     rwa [hι_q]
   have hT_vB : g.form q (T.field q) v_B < 0 := by
     rw [← hc0.isometry q,
@@ -2733,10 +2680,8 @@ theorem pastBoundary4_eq_empty_of_globalSubBallisticContracting
       dsimp only at hfc
       rwa [hsymm_y] at hfc
     have hue_vγ : g_ext.form (ι x) u_e v_γ < 0 :=
-      TruthMines.StrongCosmicCensorship.continuousMetric_timelike_same_cone
-        (toSCMetric4_ms g_ext) hue_tl hurev_tl hvγ_tl hue_urev hrev_vγ
-    exact TruthMines.StrongCosmicCensorship.continuousMetric_timelike_same_cone
-      (toSCMetric4_ms g_ext) huT_tl hue_tl hvγ_tl huT_ue hue_vγ
+      g_ext.timelike_same_cone hue_tl hurev_tl hvγ_tl hue_urev hrev_vγ
+    exact g_ext.timelike_same_cone huT_tl hue_tl hvγ_tl huT_ue hue_vγ
   have hemp := futureBoundary4_eq_empty_of_globalSubBallisticContracting h_gh hglob hs h_ext
   rw [hemp] at hp_fut
   exact hp_fut

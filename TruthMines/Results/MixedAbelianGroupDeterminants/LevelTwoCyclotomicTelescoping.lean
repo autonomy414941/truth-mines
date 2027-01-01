@@ -39,6 +39,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot)
 open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Part 1: Functorial Ring Homomorphisms on `CycGroupRing N` -/
@@ -473,40 +474,10 @@ theorem groupDet_mixedLevelPullbackVec_eq {p : ℕ} [NeZero p] (hp : p.Prime)
     apply mul_left_cancel₀ hps_ne
     have hprod_η : (∏ c ∈ Finset.univ.erase (0 : ZMod (p ^ s)), (1 - η ^ c.val)) =
         ((p ^ s : ℕ) : K) := by
-      rw [← prod_one_sub_pow_isPrimitiveRoot hps_pos hη]
-      refine Finset.prod_bij (fun (c : ZMod (p ^ s)) _ => c.val) ?_ ?_ ?_ ?_
-      · intro c hc
-        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_range.mpr (ZMod.val_lt c)⟩
-        intro hv0; exact (Finset.mem_erase.mp hc).1 ((ZMod.val_eq_zero c).mp hv0)
-      · intro c₁ _ c₂ _ h; exact ZMod.val_injective _ h
-      · intro j hj
-        have hj0 := (Finset.mem_erase.mp hj).1
-        have hjlt := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
-        refine ⟨(j : ZMod (p ^ s)), Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩,
-          ZMod.val_natCast_of_lt hjlt⟩
-        intro hz
-        have hv := congrArg ZMod.val hz
-        rw [ZMod.val_natCast_of_lt hjlt, ZMod.val_zero] at hv
-        exact hj0 hv
-      · intro _ _; rfl
+      exact prod_zmod_one_sub_pow_isPrimitiveRoot hη
     have hprod_ω : (∏ α ∈ Finset.univ.erase (0 : ZMod (p ^ t)), (1 - ω ^ α.val)) =
         ((p ^ t : ℕ) : K) := by
-      rw [← prod_one_sub_pow_isPrimitiveRoot hpt_pos hω]
-      refine Finset.prod_bij (fun (α : ZMod (p ^ t)) _ => α.val) ?_ ?_ ?_ ?_
-      · intro α hα
-        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_range.mpr (ZMod.val_lt α)⟩
-        intro hv0; exact (Finset.mem_erase.mp hα).1 ((ZMod.val_eq_zero α).mp hv0)
-      · intro α₁ _ α₂ _ h; exact ZMod.val_injective _ h
-      · intro j hj
-        have hj0 := (Finset.mem_erase.mp hj).1
-        have hjlt := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
-        refine ⟨(j : ZMod (p ^ t)), Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩,
-          ZMod.val_natCast_of_lt hjlt⟩
-        intro hz
-        have hv := congrArg ZMod.val hz
-        rw [ZMod.val_natCast_of_lt hjlt, ZMod.val_zero] at hv
-        exact hj0 hv
-      · intro _ _; rfl
+      exact prod_zmod_one_sub_pow_isPrimitiveRoot hω
     have hlow_erase :
         (∏ α ∈ S_low.erase 0, (1 - ω ^ α.val)) = ((p ^ s : ℕ) : K) := by
       rw [← hprod_η]

@@ -127,7 +127,7 @@ noncomputable def su2OfUnitBall (u : EuclideanSpace ℝ (Fin 3)) : SUN 2 :=
       refine quatMat_mem_SUN_of_normSq_eq_one ?_
       have hu2 : ‖u‖ ^ 2 < 1 := by nlinarith [norm_nonneg u]
       have hsum : (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = ‖u‖ ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
       rw [quatNormSq_eq]
       change (Real.sqrt (1 - ‖u‖ ^ 2)) ^ 2 + (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = 1
       rw [Real.sq_sqrt (by linarith)]
@@ -215,7 +215,7 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
   have hlt : ‖u‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hu
   have hu2_lt : ‖u‖ ^ 2 < 1 := by nlinarith [norm_nonneg u]
   have hsum : (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = ‖u‖ ^ 2 := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
   set u₀ : ℝ := Real.sqrt (1 - ‖u‖ ^ 2)
   have hu₀_pos : 0 < u₀ := Real.sqrt_pos.mpr (by linarith)
   have hu₀_sq : u₀ ^ 2 = 1 - ‖u‖ ^ 2 := Real.sq_sqrt (by linarith)
@@ -258,11 +258,11 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
 /-! ### Step 1A: `4`-Ball Orthogonal Equivariance and `sunHaar 2` Characterization -/
 
 private theorem quatMat_qmul_swap (p q : EuclideanSpace ℝ (Fin 4)) :
-    quatMat (TruthMines.QuaternionRotation.qmul q p).ofLp =
+    quatMat (TruthMines.Core.Geometry.QuaternionRotation.qmul q p).ofLp =
       quatMat p.ofLp * quatMat q.ofLp := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [quatMat, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4,
+    simp [quatMat, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4,
       Matrix.mul_apply, Fin.sum_univ_two] <;>
     apply Complex.ext <;> simp <;> ring
 
@@ -273,7 +273,7 @@ private theorem norm_quatVecOfSU2 (g : SUN 2) :
     ‖quatVecOfSU2 g‖ = 1 := by
   have hdet_g : g.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
   have hsqC : ((‖quatVecOfSU2 g‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
     change (quatNormSq (quatOfMat g.1) : ℂ) = 1
     rw [← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
   have hsq : ‖quatVecOfSU2 g‖ ^ 2 = 1 := by exact_mod_cast hsqC
@@ -281,7 +281,7 @@ private theorem norm_quatVecOfSU2 (g : SUN 2) :
 
 private noncomputable def su2LeftIsometry (g : SUN 2) :
     EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4) :=
-  TruthMines.QuaternionRotation.rightMulIsometry (quatVecOfSU2 g) (norm_quatVecOfSU2 g)
+  TruthMines.Core.Geometry.QuaternionRotation.rightMulIsometry (quatVecOfSU2 g) (norm_quatVecOfSU2 g)
 
 private noncomputable def su2RadialProj (q : EuclideanSpace ℝ (Fin 4)) : SUN 2 :=
   if h : q = 0 then 1
@@ -291,7 +291,7 @@ private noncomputable def su2RadialProj (q : EuclideanSpace ℝ (Fin 4)) : SUN 2
         rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_nonneg (norm_nonneg q),
           inv_mul_cancel₀ (norm_ne_zero_iff.mpr h)]
       change ∑ i : Fin 4, ((‖q‖⁻¹ • q).ofLp i) ^ 2 = 1
-      rw [← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, hnorm, one_pow])⟩
+      rw [← TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, hnorm, one_pow])⟩
 
 private theorem measurable_su2RadialProj : Measurable su2RadialProj := by
   let U0 : Set (EuclideanSpace ℝ (Fin 4)) := {0}ᶜ
@@ -342,7 +342,7 @@ private theorem su2RadialProj_su2LeftIsometry (g : SUN 2)
   change (su2RadialProj (su2LeftIsometry g q)).1 i j = (g.1 * (su2RadialProj q).1) i j
   simp only [su2RadialProj, hq, hne', ↓reduceDIte, hnorm]
   rw [← (su2LeftIsometry g).map_smul]
-  change (quatMat (TruthMines.QuaternionRotation.qmul (‖q‖⁻¹ • q) (quatVecOfSU2 g)).ofLp) i j =
+  change (quatMat (TruthMines.Core.Geometry.QuaternionRotation.qmul (‖q‖⁻¹ • q) (quatVecOfSU2 g)).ofLp) i j =
     (g.1 * quatMat ((‖q‖⁻¹ • q).ofLp)) i j
   rw [quatMat_qmul_swap, show quatMat (quatVecOfSU2 g).ofLp = g.1 from quatMat_quatOfMat_su2 g]
 
@@ -357,7 +357,7 @@ private theorem sunHaar_two_eq_map_ball4 :
     change ENNReal.ofReal (2 / Real.pi ^ 2) * (volume.restrict B4) Set.univ = 1
     rw [Measure.restrict_apply_univ,
       ← Measure.addHaar_closedBall_eq_addHaar_ball,
-      TruthMines.QuaternionRotation.volume_closedBall_four_one 0,
+      TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_four_one 0,
       ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 / Real.pi ^ 2)]
     have hpi : Real.pi ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
     have h1 : (2 / Real.pi ^ 2) * (Real.pi ^ 2 / 2) = 1 := by field_simp [hpi]
@@ -832,7 +832,7 @@ private theorem su2RadialProj_polarSqMap {p : Fin 4 → ℝ} (hp : p ∈ polarSq
   have hp0_pos : 0 < p 0 := hp.1
   have hq_norm : ‖q‖ = p 0 := by
     have hsq : ‖q‖ ^ 2 = (p 0) ^ 2 := by
-      rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
+      rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
       exact quatNormSq_polarSqMap hp
     nlinarith [norm_nonneg q]
   have hq_ne : q ≠ 0 := by
@@ -840,7 +840,7 @@ private theorem su2RadialProj_polarSqMap {p : Fin 4 → ℝ} (hp : p ∈ polarSq
     have : ‖q‖ = 0 := by rw [h0, norm_zero]
     linarith
   have hu_norm_sq : ‖u‖ ^ 2 = polarSqRad p := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
     simp [u, Fin.tail, polarSqRad]
   have hu_lt : ‖u‖ < 1 := by
     have : ‖u‖ ^ 2 < 1 ^ 2 := by rw [hu_norm_sq, one_pow]; exact hp.2.2
@@ -926,10 +926,10 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
     · intro hlt
       have : ‖(WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))‖ ^ 2 < 1 := by
         nlinarith [norm_nonneg (WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))]
-      rwa [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum] at this
+      rwa [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum] at this
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))‖ ^ 2 < 1 ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, one_pow]; exact hlt
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, one_pow]; exact hlt
       nlinarith [norm_nonneg (WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))]
   let fFlat : (Fin 4 → ℝ) → SUN 2 := fun q => su2RadialProj (WithLp.toLp 2 q)
   have hfFlat_meas : Measurable fFlat :=
@@ -1059,13 +1059,13 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
     constructor
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 < 1 ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three, one_pow]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three, one_pow]
         linarith
       nlinarith [norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))]
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 < 1 := by
         nlinarith [norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))]
-      rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three] at hsq
+      rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three] at hsq
       linarith
   let hU : EuclideanSpace ℝ (Fin 3) → ℝ≥0∞ := fun u =>
     ENNReal.ofReal (Real.sqrt (1 - ‖u‖ ^ 2)) * S.indicator 1 ((su2OfUnitBall u) ^ 2)
@@ -1081,7 +1081,7 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
       intro v
       have hn : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 =
           (v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
       by_cases hv : v ∈ B3_flat
       · have hu : (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3)) ∈ B3 := by
           rwa [hB3_pre] at hv
@@ -1410,7 +1410,7 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
       _ = ENNReal.ofReal (4 / Real.pi ^ 2) * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) r) :=
         setLIntegral_const _ _
       _ = ENNReal.ofReal ((16 / (3 * Real.pi)) * r ^ 3) := by
-        rw [TruthMines.QuaternionRotation.volume_closedBall_three 0 hr₀,
+        rw [TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_three 0 hr₀,
           ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 4 / Real.pi ^ 2)]
         congr 1
         field_simp [hpi_ne]
@@ -1499,11 +1499,11 @@ theorem su2_partitionFunction_ge_of_defectBall
         · rw [forestChordEmbed_notMem T uC he]
           exact huC ⟨e, he⟩ (Set.mem_univ _)
       have hlink_hs : ∀ e : Link4D L,
-          TruthMines.Core.hsNormSq (((forestChordEmbed T uC e : SUN 2) :
+          TruthMines.Core.LinearAlgebra.hsNormSq (((forestChordEmbed T uC e : SUN 2) :
             Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 8 * r ^ 2 := by
         intro e
         have hdef_e := hlink_le e
-        have hunit_e := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+        have hunit_e := TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect
           (Matrix.mem_specialUnitaryGroup_iff.mp (forestChordEmbed T uC e).2).1
         rw [hunit_e]
         push_cast
@@ -1511,16 +1511,16 @@ theorem su2_partitionFunction_ge_of_defectBall
       have hplaq_le : ∀ p : Plaquette4D L,
           1 - (((plaquetteHolonomy (forestChordEmbed T uC) p).1.trace.re) / 2) ≤ 32 * r ^ 2 := by
         intro p
-        have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le
+        have h4 := TruthMines.Core.LinearAlgebra.hsNormSq_fourLink_holonomy_sub_one_le
           (hlink_hs (p.1.1, p.1.2.1))
           (hlink_hs (shiftSite p.1.1 p.1.2.1, p.1.2.2))
           (hlink_hs (shiftSite p.1.1 p.1.2.2, p.1.2.1))
           (hlink_hs (p.1.1, p.1.2.2))
-        have hhol : TruthMines.Core.hsNormSq
+        have hhol : TruthMines.Core.LinearAlgebra.hsNormSq
             (((plaquetteHolonomy (forestChordEmbed T uC) p : SUN 2) :
               Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 16 * (8 * r ^ 2) := by
           simpa only [plaquetteHolonomy] using h4
-        rw [TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+        rw [TruthMines.Core.LinearAlgebra.unitary_hsNormSq_sub_one_eq_two_mul_defect
           (Matrix.mem_specialUnitaryGroup_iff.mp
             (plaquetteHolonomy (forestChordEmbed T uC) p).2).1] at hhol
         push_cast at hhol

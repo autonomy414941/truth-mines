@@ -6,6 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! The divergence of the acceleration in the actual five-dimensional connection. -/
 
@@ -50,7 +51,7 @@ private theorem derivative_entry (h : Patch m U) (hx : x ∈ U)
   have hd (k) := diff h hx ((hc k).mul (hy k))
   have he : ContDiffOn ℝ ∞ (fun z => ∑ k, f k z) U :=
     ContDiffOn.sum fun k _ => (hc k).mul (hy k)
-  exact (partialAlong_add basisVec5 (diff h hx (cd_deriv h (hy i) j)) (diff h hx he) a).trans
+  exact (Coordinate.partialAlong_add basisVec5 (diff h hx (cd_deriv h (hy i) j)) (diff h hx he) a).trans
     (congrArg (_ + ·) ((pd_sum f hd _).trans
       (Finset.sum_congr rfl fun k _ => pd_prod (diff h hx (hc k)) (diff h hx (hy k)) a)))
 

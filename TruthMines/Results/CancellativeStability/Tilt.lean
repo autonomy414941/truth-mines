@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CancellativeStability.Remainder
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Two estimates for the asymmetric part
@@ -17,6 +18,7 @@ noncomputable section
 namespace TruthMines.Cancellative.Stability
 
 open Finset Real Filter
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 

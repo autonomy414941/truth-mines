@@ -18,7 +18,7 @@ open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 open TruthMines.VacuumTrappedSurfaces.GaussianData
 open TruthMines.VacuumTrappedSurfaces.WaveCoordinates
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 namespace TruthMines.VacuumTrappedSurfaces.CoordinateGaussian
 local notation "I₃" => 𝓘(ℝ,Vec3)
@@ -77,8 +77,8 @@ theorem gaussianBlock_pullback {φ : Vec3 → Vec3} {h : Sym2Field4} {O V : Set 
     (inj : ∀ z∈O,Function.Injective (fderiv ℝ φ (splitChart z).2)) :
     IsGaussianBlock (pullbackSym2_4 (liftSpatial φ) h) O := by
   have pair (z : Vec4) (hz : z∈O) (v w : Vec4) :
-      matrixPair4 (pullbackSym2_4 (liftSpatial φ) h z) v w =
-        matrixPair4 (h (liftSpatial φ z)) (fderiv ℝ (liftSpatial φ) z v) (fderiv ℝ (liftSpatial φ) z w) := by
+      matrixPair (pullbackSym2_4 (liftSpatial φ) h z) v w =
+        matrixPair (h (liftSpatial φ z)) (fderiv ℝ (liftSpatial φ) z v) (fderiv ℝ (liftSpatial φ) z w) := by
     have E := pullbackSym2_4_to_bilinForm4 (g₁ := pullbackSym2_4 (liftSpatial φ) h) (g₂ := h)
       (liftSpatial_hasFDerivAt (diff z hz)).differentiableAt rfl v w
     rw [←matrixPair4_eq_bilinForm4,←matrixPair4_eq_bilinForm4] at E
@@ -89,15 +89,15 @@ theorem gaussianBlock_pullback {φ : Vec3 → Vec3} {h : Sym2Field4} {O V : Set 
       fderiv ℝ (liftSpatial φ) z (splitChart.symm (0,v)) = splitChart.symm (0,fderiv ℝ φ (splitChart z).2 v) := by
     rw [liftSpatial_derivative (diff z hz),splitChart.apply_symm_apply]
   have ort (z : Vec4) (hz : z∈O) (v : Vec3) :
-      matrixPair4 (h (liftSpatial φ z)) (basisVec4 0) (splitChart.symm (0,v)) = 0 := by
+      matrixPair (h (liftSpatial φ z)) (basisVec4 0) (splitChart.symm (0,v)) = 0 := by
     rw [spatial_expansion]
-    simp only [map_sum,map_smul,matrixPair4_on_basis,B.orthogonal _ (maps hz),smul_zero,sum_const_zero]
+    simp only [map_sum,map_smul,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,B.orthogonal _ (maps hz),smul_zero,sum_const_zero]
   refine ⟨?_,?_,?_⟩
   · intro z hz
-    rw [←matrixPair4_on_basis (pullbackSym2_4 (liftSpatial φ) h z) 0 0,pair z hz,time z hz,matrixPair4_on_basis]
+    rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (pullbackSym2_4 (liftSpatial φ) h z) 0 0,pair z hz,time z hz,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]
     exact B.unit _ (maps hz)
   · intro z hz i
-    rw [←matrixPair4_on_basis (pullbackSym2_4 (liftSpatial φ) h z) 0 i.succ,pair z hz,time z hz]
+    rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (pullbackSym2_4 (liftSpatial φ) h z) 0 i.succ,pair z hz,time z hz]
     have bx : basisVec4 i.succ = splitChart.symm (0,basisVec3 i) := by
       apply splitChart.injective
       rw [basisVec4,split_spatial_axis,splitChart.apply_symm_apply]

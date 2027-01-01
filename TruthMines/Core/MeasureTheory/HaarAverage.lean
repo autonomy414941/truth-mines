@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 open MeasureTheory MeasureTheory.Measure
 
-namespace TruthMines.Core.HaarAverage
+namespace TruthMines.Core.MeasureTheory.HaarAverage
 
 /-- Averaging a left-Haar-integrable function by a subgroup probability
 preserves both integrability and its integral. -/
@@ -49,4 +49,4 @@ theorem integral_leftSubgroupAverage {G : Type*} [Group G] [MeasurableSpace G]
   rw [← hFub]
   simp only [hK, integral_const, probReal_univ, one_smul]
 
-end TruthMines.Core.HaarAverage
+end TruthMines.Core.MeasureTheory.HaarAverage

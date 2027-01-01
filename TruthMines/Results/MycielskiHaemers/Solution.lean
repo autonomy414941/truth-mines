@@ -18,6 +18,8 @@ open scoped Classical
 
 namespace TruthMines.Results.MycielskiHaemers
 
+open TruthMines.Core.Combinatorics.FractionalHaemers TruthMines.Core.Combinatorics
+
 section
 
 variable {V A B : Type} [Nonempty V] [Fintype A] [Fintype B] [DecidableEq A]

@@ -11,6 +11,7 @@ non-self-adjoint words. The normalization is independent of the number of sites.
 -/
 
 open Matrix Finset ComplexConjugate TruthMines.Core
+open TruthMines.Core.LinearAlgebra
 @[expose] public noncomputable section
 namespace TruthMines.Results.SpinTransport
 

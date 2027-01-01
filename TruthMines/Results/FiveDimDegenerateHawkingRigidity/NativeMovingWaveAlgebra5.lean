@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 def nativeFrameMetric5 (g B : Sym2Field5) (x : Vec5) : Matrix (Fin 5) (Fin 5) ℝ :=
   (B x).transpose*g x*B x

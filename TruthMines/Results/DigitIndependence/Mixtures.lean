@@ -14,9 +14,13 @@ are still limits in a translated half-plane.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
+
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {c d : ℝ} {a : Limit}

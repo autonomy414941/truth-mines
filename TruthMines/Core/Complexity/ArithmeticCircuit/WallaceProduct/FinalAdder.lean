@@ -15,7 +15,7 @@ output bit. The existing splice clock adds its actual horizon.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.WallaceProduct
 open BinaryAddition Brent
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 private theorem weaken_atomic {K V : Type*} {m : ℕ} {v : WireRef K V m}
     (h : atomOrGate v) : atomOrGate v.weaken := by

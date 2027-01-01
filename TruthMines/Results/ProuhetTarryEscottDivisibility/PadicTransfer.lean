@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ProuhetTarryEscottDivisibility.Padic
 
-open Finset Polynomial ThickRoots Core.IdealPte Core.MixedDifferences
+open Finset Polynomial ThickRoots Core.Algebra.IdealPte Core.Algebra.MixedDifferences
 
 variable {p n k s j N T m : ℕ} [Fact p.Prime]
 

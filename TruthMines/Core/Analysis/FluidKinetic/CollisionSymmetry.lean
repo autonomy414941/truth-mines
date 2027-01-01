@@ -72,23 +72,23 @@ theorem collisionOperator_comp_isometry (f : E → ℝ) (R : E ≃ₗᵢ[ℝ] E)
 theorem collisionOperator_isotropic {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : ∀ v w, ‖v‖ = ‖w‖ → f v = f w) (v w : EuclideanSpace ℝ (Fin d)) (hvw : ‖v‖ = ‖w‖) :
     K.collisionOperator f v = K.collisionOperator f w := by
-  obtain ⟨g, hg⟩ : ∃ g : OrthogonalHaar.Orth d, OrthogonalHaar.orthApply g v = w := by
+  obtain ⟨g, hg⟩ : ∃ g : TruthMines.Core.MeasureTheory.OrthogonalHaar.Orth d, TruthMines.Core.MeasureTheory.OrthogonalHaar.orthApply g v = w := by
     rcases eq_or_ne v 0 with rfl | hv
     · have hw : w = 0 := by simpa using hvw.symm
-      exact ⟨1, by rw [OrthogonalHaar.orthApply_one, hw]⟩
+      exact ⟨1, by rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.orthApply_one, hw]⟩
     · have hw : w ≠ 0 := fun h => hv (by simpa [h] using hvw)
-      obtain ⟨g, hg⟩ := OrthogonalHaar.exists_orth_apply_eq (norm_smul_inv_norm (𝕜 := ℝ) hv)
+      obtain ⟨g, hg⟩ := TruthMines.Core.MeasureTheory.OrthogonalHaar.exists_orth_apply_eq (norm_smul_inv_norm (𝕜 := ℝ) hv)
         (norm_smul_inv_norm (𝕜 := ℝ) hw)
       refine ⟨g, ?_⟩
-      rw [OrthogonalHaar.orthApply_smul] at hg
+      rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.orthApply_smul] at hg
       have hn : ‖w‖⁻¹ ≠ 0 := inv_ne_zero (norm_ne_zero_iff.2 hw)
       exact smul_right_injective _ hn (by simpa [hvw] using hg)
-  have hR := K.collisionOperator_comp_isometry f (OrthogonalHaar.orthToLinearIsometryEquiv g) v
-  rw [OrthogonalHaar.orthToLinearIsometryEquiv_apply, hg] at hR
+  have hR := K.collisionOperator_comp_isometry f (TruthMines.Core.MeasureTheory.OrthogonalHaar.orthToLinearIsometryEquiv g) v
+  rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.orthToLinearIsometryEquiv_apply, hg] at hR
   rw [← hR]
   congr 1
   funext z
-  exact hf _ _ (OrthogonalHaar.norm_orthApply g z).symm
+  exact hf _ _ (TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_orthApply g z).symm
 
 end CollisionKernel
 

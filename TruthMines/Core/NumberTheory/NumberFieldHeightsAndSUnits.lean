@@ -40,7 +40,7 @@ algebraic number theory packages:
 
 set_option autoImplicit false
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory
 
 open scoped Classical Finset BigOperators NumberField nonZeroDivisors WithZero
 open NumberField
@@ -346,6 +346,29 @@ lemma finitePlace_le_one_iff_ordPlace_nonneg {K : Type*} [Field K] [NumberField 
     linarith
   · intro h
     exact zpow_le_one_of_nonpos₀ hgt.le (by omega)
+
+/-- The real finite-place absolute value reverses the intrinsic integral valuation order. -/
+lemma finitePlace_le_iff_ordPlace_ge {K : Type*} [Field K] [NumberField K]
+    (v : FinitePlace K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
+    v x ≤ v y ↔ ordPlace v y ≤ ordPlace v x := by
+  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace v hx,
+    finitePlace_eq_absNorm_zpow_neg_ordPlace v hy,
+    zpow_le_zpow_iff_right₀ (by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal)]
+  omega
+
+/-- A nonzero element has unit absolute value exactly when its intrinsic valuation is zero. -/
+lemma finitePlace_eq_one_iff_ordPlace_eq_zero {K : Type*} [Field K] [NumberField K]
+    (v : FinitePlace K) {x : K} (hx : x ≠ 0) :
+    v x = 1 ↔ ordPlace v x = 0 := by
+  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace v hx]
+  have hgt : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
+    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
+  rw [zpow_eq_one_iff_right₀ (zero_le_one.trans hgt.le) hgt.ne', neg_eq_zero]
+
+lemma ordPlace_eq_zero_of_finitePlace_eq_one {K : Type*} [Field K] [NumberField K]
+    (v : FinitePlace K) {x : K} (hx : v x = 1) : ordPlace v x = 0 := by
+  have hn : x ≠ 0 := by intro h; rw [h, map_zero] at hx; norm_num at hx
+  exact (finitePlace_eq_one_iff_ordPlace_eq_zero v hn).mp hx
 
 lemma ordPlace_mul {K : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -1331,4 +1354,4 @@ theorem siegelLogConductor_liftFinitePlaceSet_le (L : Type*) {K : Type*}
         field_simp [hnK.ne']
 
 
-end TruthMines.Core
+end TruthMines.Core.NumberTheory

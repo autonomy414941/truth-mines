@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.Gram
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSpinFoam.TensorHaar
 
@@ -21,6 +22,7 @@ noncomputable section
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace
 open Matrix Finset MeasureTheory
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

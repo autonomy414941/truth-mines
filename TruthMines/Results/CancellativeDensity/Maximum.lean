@@ -19,12 +19,13 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
 variable {n k : ℕ}
 
 theorem attained (n k : ℕ) :
-    ∃ F G : Family (Fin n), Decodes F G ∧ Decodes G F ∧ (∀ a ∈ F, a.card = k) ∧
+    ∃ F G : Finset (Finset (Fin n)), Decodes F G ∧ Decodes G F ∧ (∀ a ∈ F, a.card = k) ∧
       (∀ a ∈ G, a.card = k) ∧ maximum n k = F.card * G.card := by
   have hh : (pairs n k).Nonempty :=
     ⟨(∅,∅),mem_filter.mpr ⟨mem_product.mpr ⟨by simp,by simp⟩,by simp [Decodes]⟩⟩

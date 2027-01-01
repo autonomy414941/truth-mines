@@ -3,7 +3,11 @@ module
 public import Mathlib.Topology.Sion
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Tactic.FieldSimp
-public import TruthMines.Results.TripleRendezvous.Cells
+public import TruthMines.Core.Automata.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fractional covers by cells of at most three points

@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.FourierTransport.Radial
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Radial
+public import TruthMines.Results.FourierTransport.Bump
 
 /-!
 # Pairing the smoothed measure with an arbitrary smooth test
@@ -15,7 +16,9 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.FourierTransport
+
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold

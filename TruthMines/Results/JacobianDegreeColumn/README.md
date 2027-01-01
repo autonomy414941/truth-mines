@@ -34,7 +34,7 @@ sheet counts would require separate geometric hypotheses.
 The [even F11 exclusion](../JacobianF11/README.md) applies to a specified
 supporting line, face and endpoint. The task here is to get all the way to
 that face from the total degrees. The proof below is a direct descent using
-the [Laurent central theorem](../JacobianConjecture/JosephCentralTheorem.lean).
+the [Laurent central theorem](../../Core/Algebra/Polynomial/PlanarJacobian/LaurentCentralTheorem.lean).
 It makes no appeal to the completeness of a published list of chains.
 
 ## Faces and multiplicities

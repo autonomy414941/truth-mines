@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Results.ContinuedFractions.TracePeriod
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp
@@ -19,17 +19,9 @@ normalized traces at m-2h and 2h. We do not invert the discriminant.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.LinearAlgebra
-
-@[simp] theorem liftMat_apply (M : Mat ℤ) (i j : Fin 2) :
-    liftMat M i j = (M i j : ℚ) := rfl
-
-@[simp] theorem liftMat_trace (M : Mat ℤ) :
-    (liftMat M).trace = (M.trace : ℚ) := by simp [trace_fin_two]
-
-@[simp] theorem liftMat_det (M : Mat ℤ) :
-    (liftMat M).det = (M.det : ℚ) := by simp [det_fin_two]
 
 private theorem sq (M : Mat ℚ) :
     (M - M.adjugate) * (M - M.adjugate) =

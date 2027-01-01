@@ -27,9 +27,9 @@ Reference: Peter Humphries, *Archimedean Newform Theory for GL_n*, section 2.1.4
 
 set_option autoImplicit false
 
-open TruthMines.Core.NumberTheory.Automorphic TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.NumberTheory.Automorphic TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.LinearAlgebra TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.HaarFactorization
+open TruthMines.Core.MeasureTheory.HaarFactorization
 open Matrix Set Topology MeasureTheory MeasureTheory.Measure TopologicalSpace
 open scoped Matrix ENNReal
 

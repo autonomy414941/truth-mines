@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
-open TruthMines.Core.SphericalRotationalAverage (sphericalOmega eq_sphericalOmega_add_two)
+open TruthMines.Core.Geometry.SphericalRotationalAverage (sphericalOmega eq_sphericalOmega_add_two)
 open TruthMines.UnitDistanceDensity10D
   (omega6 omega8 omega4_eq_sphericalOmega omega6_eq_sphericalOmega omega8_eq_sphericalOmega
    abs_omega6_le_8_div_sq_sqrt abs_omega8_le_24_div_cube
@@ -22,7 +22,7 @@ open TruthMines.UnitDistanceDensity18D (omega18 omega18_eq_sphericalOmega abs_om
 open TruthMines.UnitDistanceDensity20D (omega20 omega20_eq_sphericalOmega abs_omega20_le_div_pow_9)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -56,7 +56,7 @@ theorem inv_powers_sound {n dy : Nat} (hdy : 1 ≤ dy) (h40 : 40 * dy ≤ n) :
     (invSqrtY : ℝ) ≤ (B_EVAL : ℝ) / Real.sqrt y ∧
     (B_EVAL : ℝ) / Real.sqrt y - (invSqrtY : ℝ) ≤ 1 ∧
     (invSqrtY : ℝ) ≤ (B_EVAL : ℝ) / 4 :=
-  TruthMines.Core.SphericalBesselHorner.inv_powers_sound hdy h40
+  TruthMines.Core.Verification.SphericalBesselHorner.inv_powers_sound hdy h40
 
 theorem hankelPQ_sInt_sound {invY invY2 invY3 invY4 invY5 : Nat} {y : ℝ}
     (hy16 : 16 ≤ y)
@@ -79,7 +79,7 @@ theorem hankelPQ_sInt_sound {invY invY2 invY3 invY4 invY5 : Nat} {y : ℝ}
       (B_EVAL : ℝ) * hankelQ2 y| ≤ 5 ∧
     |hankelP1 y| ≤ 17 / 16 ∧ |hankelQ1 y| ≤ 1 / 32 ∧
     |hankelP2 y| ≤ 17 / 16 ∧ |hankelQ2 y| ≤ 1 / 8 :=
-  TruthMines.Core.SphericalBesselHorner.hankelPQ_sInt_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelPQ_sInt_sound
     hy16 hiy_hi hiy_lo hiy2_hi hiy2_lo hiy3_hi hiy3_lo hiy4_hi hiy4_lo hiy5_hi hiy5_lo
 
 theorem hankelH1_sInt_sound {p1 q1 sVal cVal : SInt} {y : ℝ}
@@ -93,7 +93,7 @@ theorem hankelH1_sInt_sound {p1 q1 sVal cVal : SInt} {y : ℝ}
                         HANKEL_AMP_HI) (B_HI * B_EVAL)).toReal -
       (B_EVAL : ℝ) * hankelH1 y| ≤ 3424 ∧
     |hankelH1 y| ≤ 2 :=
-  TruthMines.Core.SphericalBesselHorner.hankelH1_sInt_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelH1_sInt_sound
     hp1_err hq1_err hp1_abs hq1_abs hsVal_abs hcVal_abs hsin_err hcos_err
 
 theorem hankelH2_sInt_sound {p2 q2 sVal cVal : SInt} {y : ℝ}
@@ -107,7 +107,7 @@ theorem hankelH2_sInt_sound {p2 q2 sVal cVal : SInt} {y : ℝ}
                         HANKEL_AMP_HI) (B_HI * B_EVAL)).toReal -
       (B_EVAL : ℝ) * hankelH2 y| ≤ 3744 ∧
     |hankelH2 y| ≤ 2 :=
-  TruthMines.Core.SphericalBesselHorner.hankelH2_sInt_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelH2_sInt_sound
     hp2_err hq2_err hp2_abs hq2_abs hsVal_abs hcVal_abs hsin_err hcos_err
 
 theorem hankelOut_j1_sound {h1 : SInt} {invSqrtY : Nat} {y : ℝ}
@@ -118,7 +118,7 @@ theorem hankelOut_j1_sound {h1 : SInt} {invSqrtY : Nat} {y : ℝ}
     (hisq_lo : (B_EVAL : ℝ) / Real.sqrt y - (invSqrtY : ℝ) ≤ 1)
     (hisq_4 : (invSqrtY : ℝ) ≤ (B_EVAL : ℝ) / 4) :
     |(sTdivNat (sMulNat h1 invSqrtY) B_EVAL).toReal - (B_EVAL : ℝ) * besselJ 1 y| ≤ 84000 :=
-  TruthMines.Core.SphericalBesselHorner.hankelOut_j1_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelOut_j1_sound
     hy16 hsq4 hh1_err hH1_abs hisq_hi hisq_lo hisq_4
 
 theorem hankelOut_j2_sound {h2 : SInt} {invSqrtY : Nat} {y : ℝ}
@@ -129,7 +129,7 @@ theorem hankelOut_j2_sound {h2 : SInt} {invSqrtY : Nat} {y : ℝ}
     (hisq_lo : (B_EVAL : ℝ) / Real.sqrt y - (invSqrtY : ℝ) ≤ 1)
     (hisq_4 : (invSqrtY : ℝ) ≤ (B_EVAL : ℝ) / 4) :
     |(sTdivNat (sMulNat h2 invSqrtY) B_EVAL).toReal - (B_EVAL : ℝ) * besselJ 2 y| ≤ 448000 :=
-  TruthMines.Core.SphericalBesselHorner.hankelOut_j2_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelOut_j2_sound
     hy16 hsq4 hh2_err hH2_abs hisq_hi hisq_lo hisq_4
 
 theorem hankelOut_om4_sound {h1 : SInt} {invY invSqrtY : Nat} {y : ℝ}
@@ -143,7 +143,7 @@ theorem hankelOut_om4_sound {h1 : SInt} {invY invSqrtY : Nat} {y : ℝ}
     (hisq_4 : (invSqrtY : ℝ) ≤ (B_EVAL : ℝ) / 4) :
     |(sTdivNat (sMulNat h1 (2 * (invY * invSqrtY))) (B_EVAL * B_EVAL)).toReal -
       (B_EVAL : ℝ) * omega4 y| ≤ 5440 :=
-  TruthMines.Core.SphericalBesselHorner.hankelOut_om4_sound
+  TruthMines.Core.Verification.SphericalBesselHorner.hankelOut_om4_sound
     hy16 hsq4 hh1_err hH1_abs hiy_hi hiy_lo hiy_16 hisq_hi hisq_lo hisq_4
 
 theorem hankelOut_om6_sound {h2 : SInt} {invY2 invSqrtY : Nat} {y : ℝ}
@@ -158,10 +158,10 @@ theorem hankelOut_om6_sound {h2 : SInt} {invY2 invSqrtY : Nat} {y : ℝ}
     |(sTdivNat (sMulNat h2 (8 * (invY2 * invSqrtY))) (B_EVAL * B_EVAL)).toReal -
       (B_EVAL : ℝ) * omega6 y| ≤ 2000 := by
   rw [omega6_eq_sphericalOmega]
-  exact TruthMines.Core.SphericalBesselHorner.hankelOut_om6_sound
+  exact TruthMines.Core.Verification.SphericalBesselHorner.hankelOut_om6_sound
     hy16 hsq4 hh2_err hH2_abs hiy2_hi hiy2_lo hiy2_256 hisq_hi hisq_lo hisq_4
 
-private theorem b_eval_eq_core : B_EVAL = TruthMines.Core.SphericalBesselChecker.B_EVAL := rfl
+private theorem b_eval_eq_core : B_EVAL = TruthMines.Core.Verification.SphericalBesselChecker.B_EVAL := rfl
 
 theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
     (hy40 : 40 ≤ y) (hsq4 : 4 ≤ Real.sqrt y)
@@ -190,7 +190,7 @@ theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega6_eq_sphericalOmega] at hom6_err
   rw [omega4_eq_sphericalOmega] at hom4_err
   rw [omega8_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 6) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom6_err hom4_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 6 * (6 - 2) = 24 by rfl, show 6 + 2 = 8 by rfl] using
@@ -225,7 +225,7 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega8_eq_sphericalOmega] at hom8_err
   rw [omega6_eq_sphericalOmega] at hom6_err
   rw [omega10_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 8) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom8_err hom6_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 8 * (8 - 2) = 48 by rfl, show 8 + 2 = 10 by rfl] using
@@ -260,7 +260,7 @@ theorem hankelOut_om12_sound {om10 om8 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega10_eq_sphericalOmega] at hom10_err
   rw [omega8_eq_sphericalOmega] at hom8_err
   rw [omega12_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 10) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom10_err hom8_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 10 * (10 - 2) = 80 by rfl, show 10 + 2 = 12 by rfl] using
@@ -295,7 +295,7 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega12_eq_sphericalOmega] at hom12_err
   rw [omega10_eq_sphericalOmega] at hom10_err
   rw [omega14_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 12) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom12_err hom10_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 12 * (12 - 2) = 120 by rfl, show 12 + 2 = 14 by rfl] using
@@ -330,7 +330,7 @@ theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega14_eq_sphericalOmega] at hom14_err
   rw [omega12_eq_sphericalOmega] at hom12_err
   rw [omega16_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 14) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom14_err hom12_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 14 * (14 - 2) = 168 by rfl, show 14 + 2 = 16 by rfl] using
@@ -365,7 +365,7 @@ theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega16_eq_sphericalOmega] at hom16_err
   rw [omega14_eq_sphericalOmega] at hom14_err
   rw [omega18_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 16) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom16_err hom14_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 16 * (16 - 2) = 224 by rfl, show 16 + 2 = 18 by rfl] using
@@ -400,7 +400,7 @@ theorem hankelOut_om20_sound {om18 om16 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega18_eq_sphericalOmega] at hom18_err
   rw [omega16_eq_sphericalOmega] at hom16_err
   rw [omega20_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 18) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom18_err hom16_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 18 * (18 - 2) = 288 by rfl, show 18 + 2 = 20 by rfl] using
@@ -435,7 +435,7 @@ theorem hankelOut_om22_sound {om20 om18 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega20_eq_sphericalOmega] at hom20_err
   rw [omega18_eq_sphericalOmega] at hom18_err
   rw [omega22_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 20) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom20_err hom18_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 20 * (20 - 2) = 360 by rfl, show 20 + 2 = 22 by rfl] using
@@ -470,7 +470,7 @@ theorem hankelOut_om24_sound {om22 om20 : SInt} {invY2 : Nat} {y : ℝ}
   rw [omega22_eq_sphericalOmega] at hom22_err
   rw [omega20_eq_sphericalOmega] at hom20_err
   rw [omega24_eq_sphericalOmega]
-  have hstep := TruthMines.Core.SphericalBesselHorner.sphericalOmegaStep_sound
+  have hstep := TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaStep_sound
     (d := 22) (yMinSq := 1600) (by omega) hy_pos (by norm_num)
     hom22_err hom20_err hiy2_hi hiy2_lo hiy2_1600 hdiff
   simpa only [← b_eval_eq_core, show 22 * (22 - 2) = 440 by rfl, show 22 + 2 = 24 by rfl] using

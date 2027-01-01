@@ -20,8 +20,9 @@ open scoped Polynomial
 open scoped Classical Topology
 open TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 theorem dyadic_gap (n : ℕ) : gap dyadic n = 2 ^ n := by
   rw [gap,dyadic,dyadic,pow_succ]

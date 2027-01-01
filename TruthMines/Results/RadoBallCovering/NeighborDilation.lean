@@ -23,7 +23,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.RadoBallCovering
 
 open MeasureTheory Set Filter
-open TruthMines.RadoCovering (unionClosedBalls)
+open TruthMines.Core.Geometry.RadoCovering (unionClosedBalls)
 
 local notation "E" n:arg => EuclideanSpace ℝ (Fin n)
 

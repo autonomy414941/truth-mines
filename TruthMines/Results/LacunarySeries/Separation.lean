@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Term
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.GermCoordinates
 
 /-!
 # Separation by logarithmic vectors
@@ -16,6 +20,12 @@ vector above the precision threshold.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.GermCoordinates
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

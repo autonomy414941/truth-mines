@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.LetterCycles.Definitions
 public import Mathlib.Data.Nat.Log
 
 /-!
@@ -13,14 +13,9 @@ two directed cycles.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.TwoCycleReset
-
-/-- A nonempty set closed under a particular letter. -/
-structure Closed {Q α : Type*} (A : Automaton Q α) (c : α) (X : Finset Q) : Prop where
-  nonempty : X.Nonempty
-  step : ∀ x ∈ X, A.step x c ∈ X
 
 /-- Every nonempty forward-invariant set contains a cycle, so three
 disjoint such sets are precisely the obstruction to this condition. -/

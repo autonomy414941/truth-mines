@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Resonance.Balance
 public import TruthMines.Results.LacunarySeries.Representatives
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Independence by levels
@@ -16,6 +17,8 @@ ordinary, unweighted leading alphabets separately at every degree.
 noncomputable section
 
 namespace TruthMines.LacunarySeries.Resonance
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real
