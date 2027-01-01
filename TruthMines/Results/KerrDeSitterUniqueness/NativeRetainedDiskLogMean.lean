@@ -70,22 +70,25 @@ private theorem retainedReference_geometry {h r y : ℝ} (hh : 0<h) (hr : 0<r) (
     linarith
   · linarith
 
-/-- A uniform reference disk and genuine logarithmic comparison from the
-actual normalized cubic moment of the physical potential. -/
-theorem retainedOddDensity_log_mean_concentric {M : ℝ} (hM : 0≤M) :
-    ∃ r>0, r≤1/8 ∧ ∀ (f Q : E₂ → ℝ) (y h : ℝ), 0<h →
-      RetainedOddDensityData f Q y h →
-      (∫ z in ball (0:E₂) (1/2), |retainedScaledPotential Q y h z|^3)≤M →
-      ∀ d : ℝ, 0<d → d≤r/4 →
-      let c:=microscopicEuclidean (h*r/4,y)
-      let a:=partialDeriv 0 f (microscopicEuclidean (0,y))
-      IntegrableOn (fun z=>Real.log (f z)) (ball c ((h/2)*d)) ∧
-      |diskMean (fun z=>Real.log (f z)) c ((h/2)*d)-Real.log ((h*r/2)*a)| ≤ Real.log 2048 := by
-  obtain ⟨r,hr,hr₁,H⟩ := oddDensity_boundary_log_mean_comparison_concentric
-    (M:=M/16) (by positivity)
-  refine ⟨r,hr,hr₁,?_⟩
-  intro f Q y h hh data hMom d hd hdR
-  dsimp only
+/-- The unchanged affine unit rescaling of the actual local signed density
+and its potential, including the actual normal derivative. -/
+private theorem retainedOddDensity_unit_data (f Q : E₂ → ℝ) (y h : ℝ)
+    (hh : 0<h) (data : RetainedOddDensityData f Q y h) :
+    let c:=microscopicEuclidean (0,y)
+    let s:=h/2
+    let G:=blowupScalar f c s 1 0∘microscopicEuclidean
+    let W:=retainedScaledPotential Q y s∘microscopicEuclidean
+    ContDiffOn ℝ ∞ G (microscopicEuclidean ⁻¹' ball (0:E₂) 2) ∧
+    (∀ x t, microscopicEuclidean (x,t)∈ball (0:E₂) 1 → G (-x,t)= -G (x,t)) ∧
+    ContDiffOn ℝ ∞ W (microscopicEuclidean ⁻¹' ball (0:E₂) 2) ∧
+    (∀ x t, microscopicEuclidean (x,t)∈ball (0:E₂) 1 → W (-x,t)=W (x,t)) ∧
+    (∀ p : OrbitPlane, 0<p.1 → microscopicEuclidean p∈ball (0:E₂) 1 → 0<G p) ∧
+    (∀ t, microscopicEuclidean (0,t)∈ball (0:E₂) 1 → 0<orbD 0 G (0,t)) ∧
+    (∀ p : OrbitPlane, 0<p.1 → microscopicEuclidean p∈ball (0:E₂) 1 →
+      conformalLaplacian 1 G p= -(W p*G p)) ∧
+    (∀ z∈ball (0:E₂) 1, 0≤W (euclideanPlane z)) ∧
+    (∀ p : OrbitPlane, microscopicEuclidean p∈ball (0:E₂) 1 →
+      orbD 0 G p=s*partialDeriv 0 f (blowupAffine c s (microscopicEuclidean p))) := by
   let c:=microscopicEuclidean (0,y)
   let s:=h/2
   have hs : 0<s := by dsimp [s]; positivity
@@ -172,6 +175,142 @@ theorem retainedOddDensity_log_mean_concentric {M : ℝ} (hM : 0≤M) :
     change 0≤V (microscopicEuclidean (euclideanPlane z))
     rw [microscopicEuclidean_leftInv,hvval]
     exact mul_nonneg (sq_nonneg _) (data.potential_nonneg _ (hmap1 _ hz))
+  exact ⟨hgO,hodd,hvO,heven,hpos,hedge,hPDE,hnon,hD⟩
+
+/-- The rescaled potential moment is bounded by the physical moment when
+the affine scale is at most one and the exponent exceeds one. -/
+theorem retainedScaledPotential_unit_lp_le {pExp h : ℝ} (hpExp : 1<pExp)
+    (hh : 0<h) (hh2 : h≤2) (Q : E₂→ℝ) (y : ℝ) :
+    (∫ z in ball (0:E₂) 1, |retainedScaledPotential Q y (h/2) z|^pExp) ≤
+      ∫ z in ball (microscopicEuclidean (0,y)) (h/2), |Q z|^pExp := by
+  let s:=h/2
+  let c:=microscopicEuclidean (0,y)
+  let F (z:E₂):=|Q z|^pExp
+  have hs : 0<s := by dsimp [s]; positivity
+  have hs1 : s≤1 := by dsimp [s]; linarith
+  have hs2 : s^2≤1 := by simpa [pow_two] using mul_le_mul hs1 hs1 hs.le zero_le_one
+  have E : (fun z:E₂=>|retainedScaledPotential Q y s z|^pExp)=
+      fun z=> (s^2)^pExp*F (s • z+c) := by
+    funext z
+    change |s^2*Q (s • z+c)|^pExp=_
+    rw [abs_mul,abs_of_nonneg (sq_nonneg s),Real.mul_rpow (sq_nonneg s) (abs_nonneg _)]
+    rfl
+  change (∫ z in ball (0:E₂) 1, |retainedScaledPotential Q y s z|^pExp) ≤ _
+  rw [E,integral_const_mul,affineDiskIntegral F c hs 1,mul_one,←mul_assoc]
+  have hpow : (s^2)^pExp≤s^2 := by
+    simpa only [Real.rpow_one] using
+      (Real.rpow_le_rpow_of_exponent_ge (sq_pos_of_pos hs) hs2 hpExp.le)
+  have hc : (s^2)^pExp*(s^2)⁻¹≤1 := by
+    calc
+      _ ≤ s^2*(s^2)⁻¹ := mul_le_mul_of_nonneg_right hpow (by positivity)
+      _ = 1 := mul_inv_cancel₀ (by positivity)
+  exact mul_le_of_le_one_left (integral_nonneg (fun _=>by dsimp [F]; positivity)) hc
+
+/-- The actual affine boundary density comparison for every potential
+moment exponent exceeding one. No singular representation is required. -/
+theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1<pExp) :
+    ∃ r>0,r≤1/8 ∧ ∀ (f Q:E₂→ℝ) (y h:ℝ), 0<h → h≤2 →
+      RetainedOddDensityData f Q y h →
+      (∫ z in ball (microscopicEuclidean (0,y)) (h/2), |Q z|^pExp)≤M →
+      (∀ x t:ℝ, 0<x → microscopicEuclidean (x,t)∈
+          closedBall (microscopicEuclidean (0,y)) (h*r/2) →
+        x*partialDeriv 0 f (microscopicEuclidean (0,y))/512≤f (microscopicEuclidean (x,t)) ∧
+        f (microscopicEuclidean (x,t))≤512*x*partialDeriv 0 f (microscopicEuclidean (0,y))) ∧
+      (∀ t:ℝ, microscopicEuclidean (0,t)∈closedBall (microscopicEuclidean (0,y)) (h*r/2) →
+        partialDeriv 0 f (microscopicEuclidean (0,y))/512≤partialDeriv 0 f (microscopicEuclidean (0,t)) ∧
+        partialDeriv 0 f (microscopicEuclidean (0,t))≤512*partialDeriv 0 f (microscopicEuclidean (0,y))) := by
+  obtain ⟨r,hr,hr1,H⟩:=oddDensity_boundary_normal_comparison_local_all_lp hM hpExp
+  refine ⟨r,hr,hr1,?_⟩
+  intro f Q y h hh hh2 data hMom
+  let c:=microscopicEuclidean (0,y)
+  let s:=h/2
+  have hs : 0<s := by dsimp [s]; positivity
+  let g:=blowupScalar f c s 1 0
+  let V:=retainedScaledPotential Q y s
+  let G:=g∘microscopicEuclidean
+  let W:=V∘microscopicEuclidean
+  obtain ⟨hgO,hodd,hvO,heven,hpos,hedge,hPDE,hnon,hD⟩ :=
+    retainedOddDensity_unit_data f Q y h hh data
+  have hG (v:OrbitPlane) : G v=f (blowupAffine c s (microscopicEuclidean v)) := by
+    simp [G,g,blowupScalar]
+  have hMom' : (∫ z in ball (0:E₂) 1, |W (euclideanPlane z)|^pExp)≤M := by
+    have E : (∫ z in ball (0:E₂) 1, |W (euclideanPlane z)|^pExp)=
+        ∫ z in ball (0:E₂) 1, |retainedScaledPotential Q y s z|^pExp := by
+      apply setIntegral_congr_fun measurableSet_ball
+      intro z hz
+      change |V (microscopicEuclidean (euclideanPlane z))|^pExp=_
+      rw [microscopicEuclidean_leftInv]
+    rw [E]
+    exact (retainedScaledPotential_unit_lp_le hpExp hh hh2 Q y).trans hMom
+  have K:=H G W hgO hodd hvO heven hpos hedge hPDE hnon hMom'
+  have hzero : microscopicEuclidean (0,0)=(0:E₂) := by ext i; fin_cases i <;> rfl
+  have hzeroBall : microscopicEuclidean (0,0)∈ball (0:E₂) 1 := by rw [hzero]; simp
+  have hcenter : orbD 0 G (0,0)=s*partialDeriv 0 f c := by
+    rw [hD _ hzeroBall,hzero,blowupAffine_zero]
+  have hpoint (x t:ℝ) :
+      blowupAffine c s (microscopicEuclidean (x/s,(t-y)/s))=microscopicEuclidean (x,t) := by
+    rw [show c=microscopicEuclidean (0,y) from rfl,retainedEdgeAffine_coords]
+    congr 1
+    ext <;> field_simp [hs.ne'] <;> ring
+  have hpre (x t:ℝ) (hb:microscopicEuclidean (x,t)∈closedBall c (h*r/2)) :
+      microscopicEuclidean (x/s,(t-y)/s)∈closedBall (0:E₂) r := by
+    have heq : s*‖microscopicEuclidean (x/s,(t-y)/s)‖=‖microscopicEuclidean (x,t)-c‖ := by
+      rw [←hpoint x t,blowupAffine,add_sub_cancel_right,norm_smul,Real.norm_eq_abs,abs_of_pos hs]
+    apply mem_closedBall_zero_iff.mpr
+    apply (mul_le_mul_left hs).mp
+    rw [heq]
+    rw [mem_closedBall,dist_eq_norm] at hb
+    simpa only [show s*r=h*r/2 by dsimp [s]; ring] using hb
+  constructor
+  · intro x t hx hb
+    have Kp:=K.1 (x/s,(t-y)/s) (div_pos hx hs) (hpre x t hb)
+    rw [hcenter,hG,hpoint] at Kp
+    have E : (x/s)*(s*partialDeriv 0 f c)=x*partialDeriv 0 f c := by field_simp [hs.ne'] <;> ring
+    change (x/s)*(s*partialDeriv 0 f c)/512≤_ ∧ _≤512*(x/s)*(s*partialDeriv 0 f c) at Kp
+    rw [E,show 512*(x/s)*(s*partialDeriv 0 f c)=512*x*partialDeriv 0 f c by field_simp [hs.ne'] <;> ring] at Kp
+    exact Kp
+  · intro t hb
+    have hb' : microscopicEuclidean (0,(t-y)/s)∈closedBall (0:E₂) r := by
+      simpa only [zero_div] using hpre 0 t hb
+    have hb1 : microscopicEuclidean (0,(t-y)/s)∈ball (0:E₂) 1 :=
+      mem_ball_zero_iff.mpr ((mem_closedBall_zero_iff.mp hb').trans_lt (hr1.trans_lt (by norm_num)))
+    have htpoint : blowupAffine c s (microscopicEuclidean (0,(t-y)/s))=microscopicEuclidean (0,t) := by
+      simpa only [zero_div] using hpoint 0 t
+    have Kt:=K.2 ((t-y)/s) hb'
+    rw [hcenter,hD _ hb1,htpoint] at Kt
+    change _≤_ ∧ _≤_
+    constructor
+    · apply (mul_le_mul_left hs).mp
+      convert Kt.1 using 1 <;> ring
+    · apply (mul_le_mul_left hs).mp
+      convert Kt.2 using 1 <;> ring
+
+/-- A uniform reference disk and genuine logarithmic comparison from the
+actual normalized cubic moment of the physical potential. -/
+theorem retainedOddDensity_log_mean_concentric {M : ℝ} (hM : 0≤M) :
+    ∃ r>0, r≤1/8 ∧ ∀ (f Q : E₂ → ℝ) (y h : ℝ), 0<h →
+      RetainedOddDensityData f Q y h →
+      (∫ z in ball (0:E₂) (1/2), |retainedScaledPotential Q y h z|^3)≤M →
+      ∀ d : ℝ, 0<d → d≤r/4 →
+      let c:=microscopicEuclidean (h*r/4,y)
+      let a:=partialDeriv 0 f (microscopicEuclidean (0,y))
+      IntegrableOn (fun z=>Real.log (f z)) (ball c ((h/2)*d)) ∧
+      |diskMean (fun z=>Real.log (f z)) c ((h/2)*d)-Real.log ((h*r/2)*a)| ≤ Real.log 2048 := by
+  obtain ⟨r,hr,hr₁,H⟩ := oddDensity_boundary_log_mean_comparison_concentric
+    (M:=M/16) (by positivity)
+  refine ⟨r,hr,hr₁,?_⟩
+  intro f Q y h hh data hMom d hd hdR
+  dsimp only
+  let c:=microscopicEuclidean (0,y)
+  let s:=h/2
+  have hs : 0<s := by dsimp [s]; positivity
+  let g:=blowupScalar f c s 1 0
+  let V:=retainedScaledPotential Q y s
+  let G:=g∘microscopicEuclidean
+  let W:=V∘microscopicEuclidean
+  obtain ⟨hgO,hodd,hvO,heven,hpos,hedge,hPDE,hnon,hD⟩ :=
+    retainedOddDensity_unit_data f Q y h hh data
+  have hgval (z:E₂) : g z=f (blowupAffine c s z) := by simp [g,blowupScalar]
   have hMom' : (∫ z in ball (0:E₂) 1, |W (euclideanPlane z)|^(3:ℝ))≤M/16 := by
     have E : (∫ z in ball (0:E₂) 1, |W (euclideanPlane z)|^(3:ℝ)) =
         ∫ z in ball (0:E₂) 1, |retainedScaledPotential Q y s z|^(3:ℝ) := by
