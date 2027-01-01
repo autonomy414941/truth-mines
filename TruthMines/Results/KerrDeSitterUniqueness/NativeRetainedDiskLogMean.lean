@@ -256,7 +256,7 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
     have heq : s*‖microscopicEuclidean (x/s,(t-y)/s)‖=‖microscopicEuclidean (x,t)-c‖ := by
       rw [←hpoint x t,blowupAffine,add_sub_cancel_right,norm_smul,Real.norm_eq_abs,abs_of_pos hs]
     apply mem_closedBall_zero_iff.mpr
-    apply (mul_le_mul_left₀ hs).mp
+    apply (mul_le_mul_iff_of_pos_left hs).mp
     rw [heq]
     rw [mem_closedBall,dist_eq_norm] at hb
     simpa only [show s*r=h*r/2 by dsimp [s]; ring] using hb
@@ -279,9 +279,9 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
     rw [hcenter,hD _ hb1,htpoint] at Kt
     change _≤_ ∧ _≤_
     constructor
-    · apply (mul_le_mul_left₀ hs).mp
+    · apply (mul_le_mul_iff_of_pos_left hs).mp
       convert Kt.1 using 1 <;> ring
-    · apply (mul_le_mul_left₀ hs).mp
+    · apply (mul_le_mul_iff_of_pos_left hs).mp
       convert Kt.2 using 1 <;> ring
 
 /-- A uniform reference disk and genuine logarithmic comparison from the
