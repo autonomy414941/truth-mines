@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerPositiveLimitUniformWeakRadius
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerStaticEdgeRadialWeak
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeRadialLift4SourceIntegrable
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEscapingLocalInputs
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerInteriorDifferencePointwise
 import Mathlib.Tactic
 
 /-! # Quantitative ordinary moments on the actual fixed radial cylinders
@@ -46,7 +48,8 @@ private theorem staticEdge_half_window_integral {r t0:ℝ}{upper:Bool}{f:E₂→
         (if upper then Real.pi/2 else Real.pi/4)
     refine ⟨⟨by linarith [hp.2.1],by linarith [hp.2.2,Real.pi_lt_four]⟩,?_⟩
     cases upper
-    · exact ⟨hp.1.1,hp.1.2.trans (hrπ.trans (by linarith [Real.pi_pos]))⟩
+    · change 0≤p.1∧p.1≤Real.pi/4
+      exact ⟨hp.1.1,hp.1.2.trans (hrπ.trans (by linarith [Real.pi_pos]))⟩
     · change Real.pi/4≤Real.pi/2-p.1∧Real.pi/2-p.1≤Real.pi/2
       constructor <;> linarith [hp.1.1,hp.1.2,Real.pi_pos]
   have hE:=staticEdgeOrbitEquiv_preserving t0 upper
@@ -65,7 +68,8 @@ private theorem staticEdge_open_half_maps {r:ℝ}(hrπ:r≤Real.pi/8)(t0:ℝ)(up
   change 0<(if upper then Real.pi/2-w.1 else w.1)∧
     (if upper then Real.pi/2-w.1 else w.1)<Real.pi/2
   cases upper
-  · exact ⟨hw.1.1,by linarith [hw.1.2,Real.pi_pos]⟩
+  · change 0<w.1∧w.1<Real.pi/2
+    exact ⟨hw.1.1,by linarith [hw.1.2,Real.pi_pos]⟩
   · change 0<Real.pi/2-w.1∧Real.pi/2-w.1<Real.pi/2
     constructor <;> linarith [hw.1.1,hw.1.2,Real.pi_pos]
 
@@ -148,8 +152,10 @@ theorem cornerStatic_radial_uniform_force_bounds
     intro z hz
     refine ⟨hz.1,?_⟩
     cases upper
-    · exact ⟨hz.2.1,by linarith [hz.2.2,Real.pi_pos]⟩
-    · exact ⟨by linarith [hz.2.1,Real.pi_pos],hz.2.2⟩
+    · have hθ:z 1∈Icc 0 (Real.pi/4):=hz.2
+      exact ⟨hθ.1,by linarith [hθ.2,Real.pi_pos]⟩
+    · have hθ:z 1∈Icc (Real.pi/4) (Real.pi/2):=hz.2
+      exact ⟨by linarith [hθ.1,Real.pi_pos],hθ.2⟩
   have H:=hMom (t0-r)
   have hW0(z:E₂):0≤W z:=Real.rpow_nonneg (abs_nonneg _) _
   have hWI:IntegrableOn W (cornerRegularHalfWindow (t0-r) upper):=H.1.mono_set hB'
@@ -159,10 +165,10 @@ theorem cornerStatic_radial_uniform_force_bounds
   have hQb:(∫w in A,|Qe w|^k)≤N:=hQI.2.trans hWb
   have hgc:ContinuousOn g A:=(hcoeff t0 upper).1.mono hAB
   have hgb(w:OrbitPlane)(hw:w∈A):0≤g w∧g w≤2*C:=(hcoeff t0 upper).2 w (hAB hw)
-  have hQV:ContinuousOn Qe V:=
-    ((continuousOn_const.mul (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hσ)) :
-      ContinuousOn (cornerStaticPotential Λ Dstar σ) (nativeCornerStrip 0 (Real.pi/2))).comp
-        (staticEdgeOrbitChart_smooth _ _).continuous.continuousOn (staticEdge_open_half_maps hrπ t0 upper)
+  have hPot:ContinuousOn (cornerStaticPotential Λ Dstar σ) (nativeCornerStrip 0 (Real.pi/2)):=
+    continuousOn_const.mul (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hσ))
+  have hQV:ContinuousOn Qe V:=hPot.comp
+    (staticEdgeOrbitChart_smooth _ _).continuous.continuousOn (staticEdge_open_half_maps hrπ t0 upper)
   -- Work with one scalar multiple of the actual planar product.
   have Hmoment(α:ℝ)(hα:0≤α):
       let F:=fun w:OrbitPlane=>α*(Qe w*g w)
