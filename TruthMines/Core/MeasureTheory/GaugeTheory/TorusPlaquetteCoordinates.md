@@ -1,53 +1,50 @@
 # Proposed axial plaquette coordinates on the periodic torus
 
-**Early-feedback design, not a completed or formalized theorem.** This
-scope is for the compact-group Haar coordinate chapter of a planned
-periodic-lattice integral bound. It does not claim a new result.
+**Early-feedback design, not a completed or formalized theorem.**
+This is the compact-group Haar coordinate chapter of a planned
+periodic-lattice integral bound. It claims no new result.
 
 ## Mathematical target
 
-Let (L_ige 2), (i=0,ldots,3), and let (c=prod_iL_i).
-Use the existing `Site4D L`, `Link4D L`, `Plaquette4D L`,
-`maximalAxialCombTree L` and `ChordLinkSub`. The tree has (c-1)
-links. Denote its complement by (C), and remove from (C) the four
+Let Lᵢ ≥ 2, i = 0, …, 3, and c = ∏ᵢ Lᵢ. Use the existing
+`Site4D L`, `Link4D L`, `Plaquette4D L`,
+`maximalAxialCombTree L` and `ChordLinkSub`. The tree has c−1
+links. Denote its complement by C, and remove from C the four
 links joining the last site on each coordinate axis to the origin.
-Call the remaining set (S), so (|C|=3c+1) and (|S|=3c-3).
+Call the remaining set S, so |C| = 3c+1 and |S| = 3c−3.
 All links refer to the original positive orientations; there is no
 unoriented-edge identification on side length two.
 
-Construct an injection (P:S	omathrm{Plaquette4D}(L)) and an order
-on (S) with:
+Construct an injection P : S → Plaquette4D(L) and an order on S with:
 
-* each (P(e)) uses the link (e) exactly once, in either direction;
-* every other link in (P(e)) is a tree link, a residual axis link,
-  or an element of (S) strictly below (e).
+* each P(e) uses the link e exactly once, in either direction;
+* every other link in P(e) is a tree link, a residual axis link,
+  or an element of S strictly below e.
 
 For an arbitrary compact Hausdorff second-countable topological group
-(G), with its normalized Borel Haar probability (mu), let
-(H(U,p)) be the actual signed plaquette word evaluated by Mathlib's
-`FreeGroup.lift U`. Use the existing `WilsonLoopEquation.plaquetteWord`
-and the four native `WilsonGradient.plaquetteEdge` slots.
+G, with its normalized Borel Haar probability μ, let H(U,p) be the
+actual signed plaquette word evaluated by Mathlib's `FreeGroup.lift U`.
+Use the existing `WilsonLoopEquation.plaquetteWord` and the four
+native `WilsonGradient.plaquetteEdge` slots.
 
-The substantive construction is a **Haar-preserving homeomorphism** on
-the original configuration space (G^{E}), (E=mathrm{Link4D}(L)):
-[
-   Phi(U)_e=egin{cases}H(U,P(e))&ein S,\\ U_e&e
-otin S.end{cases}
-]
+The substantive construction is a **Haar-preserving homeomorphism**
+on the original configuration space G^E, E = Link4D(L):
+
+    Φ(U)(e) = H(U,P(e)) if e ∈ S, and U(e) otherwise.
+
 The same construction on the original chord space, setting the existing
-comb-tree coordinates to the group unit before evaluating (H), gives a
-Haar-preserving homeomorphism (G^C	o G^C). Its selected coordinates
+comb-tree coordinates to the group unit before evaluating H, gives a
+Haar-preserving homeomorphism G^C → G^C. Its selected coordinates
 are the actual plaquette values and its four remaining coordinates are
 the original axis links. Consequently the selected plaquette values
 are jointly independent, each Haar-distributed, under product Haar in
 either space. This is stronger than a cardinality or rank statement.
-In particular for measurable (f_p:G	o[0,1]),
-[
- \int\prod_p f_p(H(U,p))\,d\mu^E(U)
- \le\prod_{e\in S}\int f_{P(e)}\,d\mu .
-]
+In particular for measurable f_p : G → [0,1],
+
+    ∫ ∏ₚ f_p(H(U,p)) dμ^E(U) ≤ ∏_{e∈S} ∫ f_{P(e)} dμ.
+
 The same inequality holds on the comb-tree slice. In the constant-weight
-case the right hand side is ((\int f\,d\mu)^{3c-3}).
+case the right hand side is (∫ f dμ)^(3c−3).
 
 The support lemma uses the existing ranked comb tree, not a second
 tree definition. The coordinate ordering gives priority to the largest
@@ -57,15 +54,15 @@ back in the largest active direction. A non-residual axial wrap link is
 paired with the face one step back in the largest nonzero coordinate of
 its target. The other three links are tree, residual, or strictly
 lower in this order. Positive side lengths at least two ensure four
-distinct boundary links. The strict order proves injectivity of (P).
+distinct boundary links. The strict order proves injectivity of P.
 
 For the measure theorem, split the finite product at one coordinate
 using Mathlib's `MeasurableEquiv.piEquivPiSubtypeProd` and its product
-measure identity. For fixed remaining coordinates, replacing (u_e)
-by (a u_e^{\pm1} b) preserves Haar by left and right multiplication and
+measure identity. For fixed remaining coordinates, replacing u_e
+by a·u_e^(±1)·b preserves Haar by left and right multiplication and
 inversion, and is a continuous bijection with explicit inverse.
 The finite compositions in decreasing priority actually produce
-(Phi) because previously changed coordinates do not occur in any
+Φ because previously changed coordinates do not occur in any
 later substituted word. The inverse is obtained by reversing this
 composition. The product-measure assertion therefore proves actual
 independence, including the residual coordinates, rather than assuming
@@ -75,7 +72,7 @@ For the denominator of the subsequent integral estimate, the
 ordinary maximal-tree Fubini reduction is already available for
 `SUN` in `TreeGaugeFixing.lean` and `BlockAxialGauge/ChordLaw.lean`.
 For a general compact group, its short supporting reduction needs
-only the *existence*, for each fixed tree assignment, of a gauge
+only the existence, for each fixed tree assignment, of a gauge
 normalizing that assignment, by the existing ranked forest's
 in-degree/rank theorem and the generic `CompactGraph.edgeAction`.
 Then on that slice use product Haar left/right invariance. Do not
@@ -99,7 +96,7 @@ Wilson measure theory.
   assert this exact residual-four-coordinate construction.
 * For the exact periodic elimination order, the public Apache-2.0
   formalization `yang-mills-group/OpenAI-YM-20261028` at
-  `3456e5e75cf8d4cd558955a5c7638fba2d68f464`, 
+  `3456e5e75cf8d4cd558955a5c7638fba2d68f464`,
   `YM/Next/RANK/Axial.lean`, especially `exists_face` and
   `charged_integral` (lines 161, 347 in this revision), is mathematical
   prior art. It is consulted as an external proof, not copied,
@@ -121,12 +118,12 @@ intended.
 
 The ultimate separately planned bound uses genuine compact Lie local
 metric charts and actual normalized Haar small-ball estimates, not an
-assumed power bound. A pointwise *lower* bound on the nonnegative
+assumed power bound. A pointwise lower bound on the nonnegative
 denominator integrand over a small chord product is essential; an
 upper bound by one alone is insufficient. Combining the integral
-bounds then yields the exact residual (g^{-4\dim G}) and a
-volume-exponential factor with constants independent of lattice size.
-This design does not yet claim those subsequent analytic theorems.
+bounds yields the exact residual g^(−4 dim G) and a volume-exponential
+factor with constants independent of lattice size. This design does
+not yet claim those subsequent analytic theorems.
 
 Early feedback requested: does the full periodic plaquette-and-axis
 coordinate construction (both actual measure-preserving homeomorphisms
