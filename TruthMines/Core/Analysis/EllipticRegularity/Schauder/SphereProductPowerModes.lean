@@ -35,8 +35,6 @@ theorem unitPower_smooth (a : Z) (n : ℕ) {x : Z} (hx : x≠0) :
   (((innerSL ℝ a).contDiff.contDiffAt.div (contDiffAt_norm ℝ hx)
     (norm_pos_iff.mpr hx).ne')).pow n
 
-variable [FiniteDimensional ℝ V]
-
 /-- Actual spherical Laplace trace of a power of any unit coordinate.
 The reflection is an isometry and the trace is evaluated in its mapped
 orthonormal basis. -/
