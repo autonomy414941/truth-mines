@@ -144,7 +144,6 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
       fun x=>(a x*partialDeriv i χ x)*partialDeriv i φ x+(χ x*partialDeriv i a x)*partialDeriv i φ x := by
       funext x; ring
     rw [eq,integral_add (hJ i) (hI i)]
-    rfl
   have w2 : -(∑ i:Fin 2,(K i+I i))=∫ x,(χ x*f x)*φ x := by
     have hχφ := hφ.mul_left_of_contDiff hχ
     have hh := hweak φ hφ
@@ -159,7 +158,6 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
       rw [partialDeriv_mul (χ1.differentiable one_ne_zero x) (φ1.differentiable one_ne_zero x)]
       ring
     rw [eq,integral_add (hK i) (hI i)]
-    rfl
   have w3 (i:Fin 2) : J i=-(K i+L i) := by
     have ht : IsC1TestOn (univ:Set Plane) φ := ⟨φ1,hφ.2.1,subset_univ _⟩
     have H := ht.integral_mul_fderiv (μ:=volume) (ha.mul (weakSchauder_partial_C1 χ2 i)) (stdBasis i)
@@ -175,7 +173,7 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
   have w4 : (∫ x,(χ x*a x)*Laplacian.laplacian φ x)=
       (∫ x,(χ x*f x)*φ x)+2*(∑ i:Fin 2,K i)+∑ i:Fin 2,L i := by
     simp_rw [w3,Finset.sum_add_distrib,Finset.sum_neg_distrib] at w1
-    rw [Finset.sum_add_distrib] at w2
+    rw [Finset.sum_add_distrib] at w1 w2
     linarith
   have hφa : Integrable (fun x=>(χ x*a x)*φ x) := int_mul (χ1.continuous.mul ha.continuous) hφ.continuous hφ.2.1
   have hfa := int_mul hfχ hφ.continuous hφ.2.1
@@ -197,11 +195,15 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
         (∑i:Fin 2,partialDeriv i χ x*partialDeriv i a x)*φ x := by rw [Finset.sum_mul]
     have eB : (∑i:Fin 2,(a x*partialDeriv i (partialDeriv i χ) x)*φ x)=
         a x*(∑i:Fin 2,partialDeriv i (partialDeriv i χ) x)*φ x := by
-      rw [Finset.sum_mul,Finset.mul_sum]
+      rw [Finset.mul_sum,Finset.sum_mul]
     rw [eA,eB,weakSchauder_laplacian_eq_sum χ2]
     ring
-  rw [e₁,e₂,integral_sub hφa hΔ,integral_sub ((hφa.sub hfa).sub (hk.const_mul 2)) hl,
-    integral_sub (hφa.sub hfa) (hk.const_mul 2),integral_sub hφa hfa,
+  have hsub₁ : Integrable (fun x=>(χ x*a x)*φ x-(χ x*f x)*φ x) := hφa.sub hfa
+  have hk₂ : Integrable (fun x=>2*(∑ i:Fin 2,(partialDeriv i χ x*partialDeriv i a x)*φ x)) := hk.const_mul 2
+  have hsub₂ : Integrable (fun x=>(χ x*a x)*φ x-(χ x*f x)*φ x-
+      2*(∑ i:Fin 2,(partialDeriv i χ x*partialDeriv i a x)*φ x)) := hsub₁.sub hk₂
+  rw [e₁,e₂,integral_sub hφa hΔ,integral_sub hsub₂ hl,
+    integral_sub hsub₁ hk₂,integral_sub hφa hfa,
     integral_const_mul,integral_finsetSum (fun i _=>hK i),integral_finsetSum (fun i _=>hL i)]
   rw [w4]
   ring
