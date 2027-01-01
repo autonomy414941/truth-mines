@@ -58,7 +58,7 @@ theorem nativeOpenHorizonFlatPotential_smooth (S:Space)(right:Bool):
 theorem nativeOpenHorizonFlatPotential_pos (S:Space)(right:Bool)(x:E₂):
     0<nativeOpenHorizonFlatPotential S right x:=by
   unfold nativeOpenHorizonFlatPotential horizonDensityPotential
-  positivity [S.Λ_pos]
+  exact mul_pos (mul_pos (by norm_num) S.Λ_pos) (Real.exp_pos _)
 
 theorem nativeOpenHorizonFlatPotential_lift (S:Space)(right:Bool)(x:E₄):
     nativeOpenHorizonFlatPotential S right (newtonFlatPoint x)=horizonDensityPotential4 S right x:=rfl
@@ -72,7 +72,7 @@ private theorem nativeOpenHorizonFlatPotential_power (S:Space)(right:Bool)(c t:�
     change (x 0-0,c+(x 1-c))=(x 0,x 1)
     ext <;> ring
   unfold nativeOpenHorizonFlatPotential horizonDensityPotential nativeOpenHorizonPull
-  rw [E,Real.mul_rpow (by positivity [S.Λ_pos]) (Real.exp_pos _).le,←Real.exp_mul]
+  rw [E,Real.mul_rpow (mul_nonneg (by norm_num) S.Λ_pos.le) (Real.exp_pos _).le,←Real.exp_mul]
   congr 2
   ring
 
@@ -103,7 +103,7 @@ private theorem nativeOpenHorizonFlatPotential_moment (S:Space)(right:Bool)(c:�
     exact hI
   refine ⟨hlp,hI,?_⟩
   rw [E,integral_const_mul,integral_ball_sub_translate g d r]
-  exact mul_le_mul_of_nonneg_left hMom (Real.rpow_nonneg (by positivity [S.Λ_pos]) _)
+  exact mul_le_mul_of_nonneg_left hMom (Real.rpow_nonneg (mul_nonneg (by norm_num) S.Λ_pos.le) _)
 
 /-- Actual uniform radius for positive radial density Harnack, at either
 open horizon in a fixed-spin bounded-area family, away from the axes.
@@ -145,8 +145,9 @@ theorem nativeOpenHorizon_density_harnack_local {Λ J A δ:ℝ}
   have hM:0≤M:=Real.rpow_nonneg hB _
   have hsmall:∀ᶠ r:ℝ in 𝓝[>] 0,
       newtonLogConstant r0*(1+2*q)*M*(surfaceMass*r)^(1/q:ℝ)<surfaceMass4/16:=
-    (tendsto_order.1 (horizonNewton_holder_rate_zero hq r0 M)).2 _ (by positivity [surfaceMass4_pos])
+    (tendsto_order.1 (horizonNewton_holder_rate_zero hq r0 M)).2 _ (div_pos surfaceMass4_pos (by norm_num))
   obtain ⟨η,hη,hηs⟩:=mem_nhdsGT_iff_exists_Ioo_subset.mp hsmall
+  have hη0:0<η:=hη
   let R:=min (min (min (r0/8) (δ/8)) (ℓ/8)) (min 1 (η/2))
   have hR:0<R:=by
     dsimp [R]
@@ -186,9 +187,11 @@ theorem nativeOpenHorizon_density_harnack_local {Λ J A δ:ℝ}
   have huf:ContDiff ℝ ∞ u:=horizonDensityLift4_smooth (S n) (right n)
   have hEq:∀x∈ball z (4*R),0<u x ∧ 0≤V x ∧ Δ u x=-(V x*u x):=by
     intro x hx
-    exact ⟨horizonDensityLift4_pos (S n) (right n) (hdom hx),
-      (nativeOpenHorizonFlatPotential_lift (S n) (right n) x) ▸
-        (nativeOpenHorizonFlatPotential_pos (S n) (right n) (newtonFlatPoint x)).le,
+    have hv:0≤V x:=by
+      change 0≤horizonDensityPotential4 (S n) (right n) x
+      rw [←nativeOpenHorizonFlatPotential_lift]
+      exact (nativeOpenHorizonFlatPotential_pos (S n) (right n) _).le
+    exact ⟨horizonDensityLift4_pos (S n) (right n) (hdom hx),hv,
       by simpa [u,V,neg_mul] using horizonDensityLift4_equation (S n) (T n) (right n) (hdom hx)⟩
   have hK:∀x∈ball z (3*R),∀r:ℝ,0<r → r≤R →
       IntegrableOn (fun y=>(‖x-y‖^2)⁻¹*V y) (ball x r) ∧
@@ -230,7 +233,7 @@ theorem nativeOpenHorizon_density_harnack_local {Λ J A δ:ℝ}
       _≤_:=W.2
       _≤newtonLogConstant r0*(1+2*q)*M*(surfaceMass*r)^(1/q:ℝ):=
         mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hpMom (by positivity [newtonLogConstant_pos r0]))
+          (mul_le_mul_of_nonneg_left hpMom (mul_nonneg (newtonLogConstant_pos r0).le (by positivity)))
           (Real.rpow_nonneg (mul_nonneg surfaceMass_pos.le hr.le) _)
       _≤_:=hRate.le
   exact ⟨hdom,positive_horizon_newton_harnack hR z u V huf.contDiffOn hEq hK⟩
