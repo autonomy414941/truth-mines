@@ -125,7 +125,7 @@ private theorem control_partial {α D:ℝ≥0} {K:Set Plane} {a:Plane→ℝ}
     have HH := ContinuousLinearMap.le_opNorm (fderiv ℝ a x-fderiv ℝ a y) (stdBasis i)
     rw [norm_stdBasis,mul_one] at HH
     change ‖(fderiv ℝ a x-fderiv ℝ a y) (stdBasis i)‖≤_ at HH
-    rw [ContinuousLinearMap.sub_apply,Real.norm_eq_abs] at HH
+    rw [sub_apply,Real.norm_eq_abs] at HH
     exact HH.trans (H.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg dist_nonneg _)))
 
 private theorem extend_control {α:ℝ≥0} (hα:0<α) {c:Plane} {s R:ℝ}
@@ -183,7 +183,7 @@ private theorem extend_control {α:ℝ≥0} (hα:0<α) {c:Plane} {s R:ℝ}
   · rw [iteratedFDeriv_zero_eq_comp]
     have hk : HolderWith 1 1 ((continuousMultilinearCurryFin0 ℝ Plane ℝ).symm :
       ℝ→ContinuousMultilinearMap ℝ (fun _ : Fin 0=>Plane) ℝ) :=
-        (continuousMultilinearCurryFin0 ℝ Plane ℝ).symm.isometry.lipschitz.holderWith
+        (continuousMultilinearCurryFin0 ℝ Plane ℝ).symm.isometry.lipschitzWith.holderWith
     simpa using hk.comp hH
 
 /-- The compactly supported weak cutoff data really belong to the global

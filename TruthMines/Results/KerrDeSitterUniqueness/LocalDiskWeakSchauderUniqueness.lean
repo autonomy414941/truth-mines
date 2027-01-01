@@ -93,7 +93,7 @@ private theorem abs_integral_radial_kernel_le {r:ℝ} (hr:0<r) {f:Plane→ℝ}
     _ = C := by rw [integral_const_mul,radialMeanKernel_integral hr,mul_one]
 
 private theorem bounded_shifted_smooth_zero {v:Plane→ℝ} (hv:ContDiff ℝ ∞ v)
-    {C:ℝ} (hC:0≤C) (hb:∀ x,|v x|≤C)
+    {C:ℝ} (_hC:0≤C) (hb:∀ x,|v x|≤C)
     (he:∀ x,Laplacian.laplacian v x=v x) (x:Plane) : v x=0 := by
   let a (y:Plane) := C^2-v y^2
   have ha : ContDiff ℝ ∞ a := contDiff_const.sub (hv.pow 2)
