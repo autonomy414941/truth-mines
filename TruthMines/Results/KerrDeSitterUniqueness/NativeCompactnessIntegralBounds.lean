@@ -113,7 +113,7 @@ theorem compactness_negative_integral (hJ : T.J≠0) :
 
 def compactnessPositiveConstant (Λ : ℝ) : ℝ := |Real.log Λ|/2+1
 
-private theorem positive_le_exp {Λ : ℝ} (hΛ : 0<Λ) (w : ℝ) :
+theorem positive_le_exp {Λ : ℝ} (hΛ : 0<Λ) (w : ℝ) :
     max w 0≤(Λ/2)*Real.exp (2*w)+compactnessPositiveConstant Λ := by
   have H := Real.log_le_sub_one_of_pos (mul_pos hΛ (Real.exp_pos (2*w)))
   rw [Real.log_mul hΛ.ne' (Real.exp_ne_zero _),Real.log_exp] at H
