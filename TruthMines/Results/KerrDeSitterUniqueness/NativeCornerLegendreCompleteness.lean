@@ -212,6 +212,7 @@ theorem cornerLegendre_slice_constant_of_positive_modes_zero
           _≤_:=mul_le_mul_of_nonneg_left he' (abs_nonneg _)
       have P:=mul_le_mul_of_nonneg_left HH (cornerLegendreWeight_nonneg hθ)
       change w θ*(g θ*(g θ-p.eval (cornerLegendreCoordinate θ)))≤w θ*(|g θ| * ε) at P
+      change w θ*(g θ)^2≤w θ*g θ*p.eval (cornerLegendreCoordinate θ)+ε*(w θ*|g θ|)
       nlinarith only [P]
     have hP0:(∫θ in (0:ℝ)..Real.pi/2,w θ*g θ*p.eval (cornerLegendreCoordinate θ))=0:=hP p
     rw [intervalIntegral.integral_add (hc2.intervalIntegrable_of_Icc (by positivity))
