@@ -57,6 +57,9 @@ structure NativeCornerLocalDiskInputs (q sigma:ℕ→E₂→ℝ)(c:E₂)(R:ℝ):
   sourceMoment : ∃K≥0,∀ᶠ n in atTop,
     IntegrableOn (fun x=>|Laplacian.laplacian (q n) x|) (ball c R)∧
     (∫x in ball c R,|Laplacian.laplacian (q n) x|)≤K
+  gradientMass : ∃K≥0,∀ᶠ n in atTop,
+    IntegrableOn (fun x=>‖planarGradient (q n) x‖) (ball c R)∧
+    (∫x in ball c R,‖planarGradient (q n) x‖)≤K
   gradientMoment : ∃K≥0,∀ᶠ n in atTop,
     IntegrableOn (fun x=>‖planarGradient (q n) x‖^(3/2:ℝ)) (ball c R)∧
     (∫x in ball c R,‖planarGradient (q n) x‖^(3/2:ℝ))≤K
@@ -81,25 +84,26 @@ private theorem cornerEscaping_one_disk (M t:ℕ→ℝ)(f sigma:ℕ→OrbitPlane
       h.1.meas h.1.smooth h.1.sigmaSmooth h.1.sourceNonneg h.1.sourceIntegrable
       h.1.sigmaGradientIntegrable h.1.sourceMass h.1.sigmaGradientMass h.1.defect h.2
   have hSub:ball c R⊆V:=ball_subset_ball (by linarith)
+  have hQN(n:ℕ):K+Real.sqrt (C*K/M n)*Real.sqrt (volume.real V)≤N:=
+    add_le_add le_rfl (mul_le_mul_of_nonneg_right
+      (Real.sqrt_le_sqrt (div_le_self (mul_nonneg hC hK) (hM1 n))) (Real.sqrt_nonneg _))
   have hLocal:∀ᶠ n in atTop,
       ContDiffOn ℝ ∞ (q n) (ball c (4*R))∧
       (∫x in V,|Laplacian.laplacian (q n) x|)≤K ∧
       (∫x in V,‖planarGradient (q n) x‖)≤N:=by
     filter_upwards [hPatch] with n hn
     obtain ⟨hq,hs,⟨hI,hB⟩,⟨hSI,hSB⟩,⟨hDI2,hDB2⟩,⟨hDI,hDB⟩,⟨hQI,hQB⟩⟩:=hOut n hn
-    refine ⟨hq,hB,hQB.trans ?_⟩
-    exact add_le_add_left (mul_le_mul_of_nonneg_right
-      (Real.sqrt_le_sqrt (div_le_self (mul_nonneg hC hK) (hM1 n))) (Real.sqrt_nonneg _)) K
+    exact ⟨hq,hB,hQB.trans (hQN n)⟩
   have hDefI:∀ᶠ n in atTop,IntegrableOn (E n) (ball c R):=by
     filter_upwards [hPatch] with n hn
     obtain ⟨_,_,_,_,_,⟨hDI,_⟩,_⟩:=hOut n hn
     exact hDI.mono_set hSub
-  have hDefLim:Tendsto (fun n=>∫x in ball c R,E n x) atTop (𝓝0):=by
-    have hInv:Tendsto (fun n=>(M n)⁻¹) atTop (𝓝0):=tendsto_inv_atTop_zero.comp hM
-    have hScale:Tendsto (fun n=>C*K/M n) atTop (𝓝0):=by
+  have hDefLim:Tendsto (fun n=>∫x in ball c R,E n x) atTop (𝓝 0):=by
+    have hInv:Tendsto (fun n=>(M n)⁻¹) atTop (𝓝 0):=tendsto_inv_atTop_zero.comp hM
+    have hScale:Tendsto (fun n=>C*K/M n) atTop (𝓝 0):=by
       simpa only [div_eq_mul_inv,mul_zero] using
         (tendsto_const_nhds (x:=C*K)).mul hInv
-    have hLim:Tendsto (fun n=>Real.sqrt (C*K/M n)*Real.sqrt (volume.real V)) atTop (𝓝0):=by
+    have hLim:Tendsto (fun n=>Real.sqrt (C*K/M n)*Real.sqrt (volume.real V)) atTop (𝓝 0):=by
       simpa only [Real.sqrt_zero,zero_mul] using
         (Real.continuous_sqrt.continuousAt.tendsto.comp hScale).mul
           (tendsto_const_nhds (x:=Real.sqrt (volume.real V)))
@@ -114,6 +118,13 @@ private theorem cornerEscaping_one_disk (M t:ℕ→ℝ)(f sigma:ℕ→OrbitPlane
     obtain ⟨_,_,⟨hI,hB⟩,_,_,_,_⟩:=hOut n hn
     exact ⟨hI.mono_set hSub,(setIntegral_mono_set hI
       (Eventually.of_forall fun _=>abs_nonneg _) hSub.eventuallySubset).trans hB⟩
+  have hGradMass:∀ᶠ n in atTop,
+      IntegrableOn (fun x=>‖planarGradient (q n) x‖) (ball c R)∧
+      (∫x in ball c R,‖planarGradient (q n) x‖)≤N:=by
+    filter_upwards [hPatch] with n hn
+    obtain ⟨_,_,_,_,_,_,⟨hI,hB⟩⟩:=hOut n hn
+    exact ⟨hI.mono_set hSub,(setIntegral_mono_set hI
+      (Eventually.of_forall fun _=>norm_nonneg _) hSub.eventuallySubset).trans (hB.trans (hQN n))⟩
   obtain ⟨Km,hKm,hMoment⟩:=gradient_threeHalves_bound hR hK hN
   have hGrad:∀ᶠ n in atTop,
       IntegrableOn (fun x=>‖planarGradient (q n) x‖^(3/2:ℝ)) (ball c R)∧
@@ -122,7 +133,7 @@ private theorem cornerEscaping_one_disk (M t:ℕ→ℝ)(f sigma:ℕ→OrbitPlane
     have hg:(∫x in V,‖fderiv ℝ (q n) x‖)≤N:=by
       simpa only [planarGradient_norm_fderiv] using hn.2.2
     simpa only [planarGradient_norm_fderiv] using hMoment c (q n) hn.1 hn.2.1 hg
-  exact ⟨⟨K,N,hK,hN,hLocal⟩,hDefI,hDefLim,⟨K,hK,hSource⟩,⟨Km,hKm,hGrad⟩⟩
+  exact ⟨⟨K,N,hK,hN,hLocal⟩,hDefI,hDefLim,⟨K,hK,hSource⟩,⟨N,hN,hGradMass⟩,⟨Km,hKm,hGrad⟩⟩
 
 theorem nativeCornerEscaping_local_disk_inputs
     (S:ℕ→Space)(T:∀n,GlobalTwist (S n))(left north:Bool)
