@@ -49,8 +49,8 @@ theorem nativeCornerD0Normalized_edge_slice_modulus
       nativePolarNormalization S T r0 δ B d≤Mmax→
       let u:=nativeCornerD0EdgeSlice S T left north upper r0 B t
       ∀y∈Icc 0 (Real.pi/8),
-        IntegrableOn (fun s=>|u(s,y)-u(s,0)|) (Icc a b)∧
-        (∫s in Icc a b,|u(s,y)-u(s,0)|)≤((b-a)*y)^(1/3:ℝ)*N^(2/3:ℝ):=by
+        IntegrableOn (fun s=>|u (s,y)-u (s,0)|) (Icc a b)∧
+        (∫s in Icc a b,|u (s,y)-u (s,0)|)≤((b-a)*y)^(1/3:ℝ)*N^(2/3:ℝ):=by
   obtain ⟨t₀,ht₀,N,hN,HN⟩:=nativeCorner_uniform_raw_rectangle_anchor
     hr hry hrδ hδ hδπ hB hd hMmax hab
   let tmin:=max 2 (max t₀ (1-a))
