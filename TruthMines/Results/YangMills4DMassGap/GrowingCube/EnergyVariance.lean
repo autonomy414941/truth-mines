@@ -61,6 +61,7 @@ omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullVariance_nonneg (b:ℝ) : 0≤fullVariance (S:=S) (N:=N) (p:=p) b :=
   integral_nonneg fun _=>sq_nonneg _
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 /-- Exact coupling fluctuation-response identity; no derivative of a
 thermodynamic-limit energy is used. -/
 theorem fullMean_hasDerivAt (b:ℝ) :
@@ -138,10 +139,11 @@ theorem fullVariance_eq_period_sum (b:ℝ) :
   · have h (s:ZMod p) :
         (∫U,∑t:ZMod p,f s U*f t U ∂μ)=∑t:ZMod p,originalScoreCovariance (S:=S) (N:=N) b t:=by
       rw [integral_finsetSum]
-      · simp_rw [original_centered_pair]
+      · simp_rw [f,μ,original_centered_pair]
         exact Fintype.sum_equiv (Equiv.subRight s) _ _ (fun _=>rfl)
       · intro t _
         exact centered_score_product_integrable (S:=S) (N:=N) (p:=p) b s t
+    change (∑ s:ZMod p,∫U,∑t:ZMod p,f s U*f t U ∂μ)=_
     simp_rw [h,sum_const,nsmul_eq_mul,card_univ,ZMod.card]
   · intro s _
     exact integrable_finsetSum _ fun t _=>centered_score_product_integrable (S:=S) (N:=N) (p:=p) b s t
