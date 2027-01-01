@@ -47,7 +47,7 @@ private theorem logDensity_normalPower_integrable {a:ℝ}(ha:0<a):
   rw [IntegrableOn,Measure.volume_eq_prod,←Measure.prod_restrict]
   exact h1.comp_fst ν
 
-private theorem fourth_sum_bound {u v w:ℝ}(hu:0≤u)(hv:0≤v)(hw:0≤w):
+private theorem fourth_sum_bound (u v w:ℝ):
     (u+v+w)^4≤27*(u^4+v^4+w^4):=by
   have h1:(u+v+w)^2≤3*(u^2+v^2+w^2):=by nlinarith [sq_nonneg (u-v),sq_nonneg (u-w),sq_nonneg (v-w)]
   have h2:(u^2+v^2+w^2)^2≤3*(u^4+v^4+w^4):=by
@@ -112,8 +112,9 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     apply (microscopicEuclidean_norm_le p).trans
     rw [abs_of_nonneg hp.1.1]
     have h:=abs_le.mpr hp.2
-    unfold a at hp h ⊢
-    linarith [hp.1.2]
+    have hp₁:p.1≤a:=hp.1.2
+    dsimp [a] at hp₁ h ⊢
+    linarith
   have hD0(s:ℝ)(hs:s∈Icc (-a) a):microscopicEuclidean (0,s)∈D:=
     hD (0,s) ⟨⟨le_rfl,ha.le⟩,hs⟩
   have hDsub:D⊆ball (0:E₂) (r/8):=closedBall_subset_ball (by linarith)
@@ -175,7 +176,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
   have hgs:ContDiffOn ℝ ∞ gp W:=hg₀.congr hge
   have hPDE(p:OrbitPlane)(hp:p∈W):conformalLaplacian 1 gp p+(2/p.1)*orbD 0 gp p= -Qe p*gp p:=by
     have hGerm:gp=ᶠ[𝓝 p]g₀:=hge.eventuallyEq_of_mem (hW.mem_nhds hp)
-    rw [flat_lap_germ 1 hGerm,show orbD 0 gp p=orbD 0 g₀ p from directional_congr _ hGerm,hge hp]
+    rw [flat_lap_germ 1 hGerm,show orbD 0 gp p=orbD 0 g₀ p by unfold orbD;rw [hGerm.fderiv_eq],hge hp]
     exact hPDE₀ p hp
   have hGs:ContDiffOn ℝ ∞ G W:=hgs.log (fun p hp=>(hm.trans_le (hgpos p (hWA hp))).ne')
   have hLog(i:Fin 2)(p:OrbitPlane)(hp:p∈W):orbD i G p=orbD i gp p/gp p:=by
@@ -214,7 +215,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     have hpA:=hWA hp
     have Hz:=hHolder.dist_le (hD p hpA) (hD0 p.2 hpA.2)
     have hd:dist z z₀≤p.1:=by
-      rw [dist_eq_norm,show z-z₀=microscopicEuclidean(p.1,0) by
+      rw [dist_eq_norm,show z-z₀=microscopicEuclidean (p.1,0) by
         ext i;fin_cases i <;> simp [z,z₀,microscopicEuclidean]]
       exact (microscopicEuclidean_norm_le (p.1,0)).trans_eq (by simp [abs_of_pos hp.1.1])
     rw [dist_eq_norm] at Hz
@@ -232,7 +233,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
       exact ((fderiv ℝ f z-fderiv ℝ f z₀).le_opNorm (stdBasis 0)).trans (by rw [norm_stdBasis,mul_one];exact HD)
     rw [hLog 0 p hp,abs_div,abs_of_nonneg (hm.trans_le (hgpos p hpA)).le]
     calc
-      _≤((K:ℝ)*p.1^(4/5:ℝ))/m:=div_le_div_of_nonneg_of_le hV (abs_nonneg _) hm (hgpos p hpA)
+      _≤((K:ℝ)*p.1^(4/5:ℝ))/m:=div_le_div₀ (by positivity) hV hm (hgpos p hpA)
       _=_:=by unfold L;ring
   have hGPbound(i:Fin 2)(p:OrbitPlane)(hp:p∈W):|orbD i G p|≤B:=by
     have hpA:=hWA hp
@@ -241,7 +242,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
       exact ((fderiv ℝ f (microscopicEuclidean p)).le_opNorm (stdBasis i)).trans
         (by rw [norm_stdBasis,mul_one];exact hnorm p hpA)
     rw [hLog i p hp,abs_div,abs_of_nonneg (hm.trans_le (hgpos p hpA)).le]
-    exact div_le_div_of_nonneg_of_le H (abs_nonneg _) hm (hgpos p hpA)
+    exact div_le_div₀ hM0 H hm (hgpos p hpA)
   have hQ4:IntegrableOn (fun p=>|Qe p|^4) A:=by
     have H:=hQmom (t0-a) (t0+a)
     have J:IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^4)
@@ -281,10 +282,12 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     calc
       _≤(|Qe p| +(2*L)*p.1^(-(1/5):ℝ)+D0)^4:=pow_le_pow_left₀ (abs_nonneg _) H 4
       _≤27*(|Qe p|^4+((2*L)*p.1^(-(1/5):ℝ))^4+D0^4):=
-        fourth_sum_bound (abs_nonneg _) (by positivity) hD0
+        fourth_sum_bound _ _ _
       _=_:=by
-        rw [mul_pow,←Real.rpow_natCast,←Real.rpow_mul (norm_nonneg _)]
-        norm_num
+        have E:(p.1^(-(1/5):ℝ))^4=p.1^(-(4/5):ℝ):=by
+          rw [←Real.rpow_natCast,←Real.rpow_mul hp.1.1.le]
+          norm_num
+        rw [mul_pow,E]
   let μ:=(volume:Measure OrbitPlane).restrict A
   let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr (isCompact_Icc.prod isCompact_Icc).measure_lt_top.ne
   have hMajI:IntegrableOn (fun p=>27*(|Qe p|^4+(2*L)^4*p.1^(-(4/5):ℝ)+D0^4)) A:=
