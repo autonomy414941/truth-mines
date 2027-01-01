@@ -64,7 +64,7 @@ theorem nativeCornerMatchedEdgeQ_trace_normal_derivative (S:Space)(T:GlobalTwist
     change _∧_∧orbD 1 (logCornerR S T left north r0) (t+x,Real.pi/2)<0∧
       logCornerw S T left north r0 (t+x,Real.pi/2)=
         Real.log (-orbD 1 (logCornerR S T left north r0) (t+x,Real.pi/2)) at H
-    simp only [cornerRetainedOrbitW,if_true,cornerNormalOffset,cornerNormalSign]
+    simp only [cornerRetainedOrbitW,ite_true,cornerNormalOffset,cornerNormalSign]
     rw [H.2.2.2,Real.exp_log (neg_pos.mpr H.2.2.1),neg_one_mul]
 
 /-- The same trace, expressed directly as the actual matched
