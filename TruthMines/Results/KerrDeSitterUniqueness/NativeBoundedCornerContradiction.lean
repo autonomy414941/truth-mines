@@ -80,14 +80,18 @@ theorem nativeBoundedCorner_failure_impossible
     obtain ⟨⟨iF,nF,_⟩,⟨iH,nH,_⟩,_⟩:=nativeLogCorner_normalized_window_bounds
       (S' n) (T' n) left north hr (hparam (ψ n)).1 (by linarith [Real.pi_pos]) hrδ0 hδ hδπ hB hd
       (hparam (ψ n)).2 (a:=t' n) (b:=t' n+1) (ht (ψ n)).1 (by linarith)
-    have iFI:IntegrableOn (F n) (I n):=iF.mono_set (by rw [hP];exact subset_union_left)
-    have iFJ:IntegrableOn (F n) (JF n):=iF.mono_set (by rw [hP];exact subset_union_right)
-    have iHI:IntegrableOn (H n) (I n):=iH.mono_set (by rw [hQ];exact subset_union_left)
-    have iHJ:IntegrableOn (H n) (JH n):=iH.mono_set (by rw [hQ];exact subset_union_right)
-    have nFI:0≤ᵐ[volume.restrict (I n)] F n:=ae_restrict_of_ae_restrict_of_subset (by rw [hP];exact subset_union_left) nF
-    have nFJ:0≤ᵐ[volume.restrict (JF n)] F n:=ae_restrict_of_ae_restrict_of_subset (by rw [hP];exact subset_union_right) nF
-    have nHI:0≤ᵐ[volume.restrict (I n)] H n:=ae_restrict_of_ae_restrict_of_subset (by rw [hQ];exact subset_union_left) nH
-    have nHJ:0≤ᵐ[volume.restrict (JH n)] H n:=ae_restrict_of_ae_restrict_of_subset (by rw [hQ];exact subset_union_right) nH
+    have iF0:IntegrableOn (F n) P:=iF
+    have iH0:IntegrableOn (H n) Q:=iH
+    have nF0:0≤ᵐ[volume.restrict P] F n:=nF
+    have nH0:0≤ᵐ[volume.restrict Q] H n:=nH
+    have iFI:IntegrableOn (F n) (I n):=iF0.mono_set (by rw [hP];exact subset_union_left)
+    have iFJ:IntegrableOn (F n) (JF n):=iF0.mono_set (by rw [hP];exact subset_union_right)
+    have iHI:IntegrableOn (H n) (I n):=iH0.mono_set (by rw [hQ];exact subset_union_left)
+    have iHJ:IntegrableOn (H n) (JH n):=iH0.mono_set (by rw [hQ];exact subset_union_right)
+    have nFI:0≤ᵐ[volume.restrict (I n)] F n:=ae_restrict_of_ae_restrict_of_subset (by rw [hP];exact subset_union_left) nF0
+    have nFJ:0≤ᵐ[volume.restrict (JF n)] F n:=ae_restrict_of_ae_restrict_of_subset (by rw [hP];exact subset_union_right) nF0
+    have nHI:0≤ᵐ[volume.restrict (I n)] H n:=ae_restrict_of_ae_restrict_of_subset (by rw [hQ];exact subset_union_left) nH0
+    have nHJ:0≤ᵐ[volume.restrict (JH n)] H n:=ae_restrict_of_ae_restrict_of_subset (by rw [hQ];exact subset_union_right) nH0
     obtain ⟨_,_,hF⟩:=mass_union (measurableSet_Icc.prod measurableSet_Icc) (measurableSet_Icc.prod measurableSet_Icc)
       iFI iFJ nFI nFJ
     obtain ⟨_,_,hH⟩:=mass_union (measurableSet_Icc.prod measurableSet_Icc) (measurableSet_Icc.prod measurableSet_Icc)
@@ -100,7 +104,7 @@ theorem nativeBoundedCorner_failure_impossible
     rw [hP,hQ]
     linarith
   have hCL:Tendsto (fun n=>C/M n) atTop (𝓝 0):=by
-    simpa only [div_eq_mul_inv,mul_zero] using (tendsto_const_nhds (x:=C)).mul
+    simpa only [div_eq_mul_inv,mul_zero,Function.comp_apply] using (tendsto_const_nhds (x:=C)).mul
       (tendsto_inv_atTop_zero.comp hM')
   have hUpper:Tendsto (fun n=>(∫p in I n,F n p)/M n+(∫p in I n,H n p)/M n+C/M n) atTop (𝓝 0):=by
     simpa only [add_zero] using (hNearF.add hNearH).add hCL
