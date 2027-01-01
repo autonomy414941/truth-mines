@@ -99,7 +99,10 @@ theorem staticCornerEvenConformalSource_holder
   have hG:ContDiffOn ℝ 1 G U:=hh.fderiv_of_isOpen hU (by norm_num)
   have hGD:ContDiffOn ℝ 0 (fderiv ℝ G) U:=hG.fderiv_of_isOpen hU (by norm_num)
   obtain ⟨M₀,hM₀⟩:=(isCompact_closedBall c b).exists_bound_of_continuousOn (hG.continuousOn.mono hsub)
-  obtain ⟨L₀,hL₀⟩:=(isCompact_closedBall c b).exists_bound_of_continuousOn (hGD.continuousOn.mono hsub)
+  have hGDnorm:ContinuousOn (fun z=>‖fderiv ℝ G z‖) (closedBall c b):=hGD.continuousOn.norm.mono hsub
+  obtain ⟨L₀,hL₀⟩:=(isCompact_closedBall c b).exists_bound_of_continuousOn hGDnorm
+  have hL₀'(z:E₂)(hz:z∈B):‖fderiv ℝ G z‖≤L₀:=by
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)] using hL₀ z hz
   let M₁:=max M₀ 0
   let L₁:=max L₀ 0
   have hM₁:0≤M₁:=le_max_right _ _
@@ -108,7 +111,7 @@ theorem staticCornerEvenConformalSource_holder
   have hLipG(x:E₂)(hx:x∈B)(y:E₂)(hy:y∈B):‖G x-G y‖≤L₁*dist x y:=by
     have H:=(convex_closedBall c b).norm_image_sub_le_of_norm_fderiv_le
       (fun z hz=>(hG.contDiffAt (hU.mem_nhds (hsub hz))).differentiableAt (by simp))
-      (fun z hz=>(hL₀ z hz).trans (le_max_left _ _)) hy hx
+      (fun z hz=>(hL₀' z hz).trans (le_max_left _ _)) hy hx
     simpa only [dist_eq_norm] using H
   have hFold:MapsTo evenNormalFold B B:=cornerEvenFold_maps_closedBall t b
   have hKG(x:E₂)(hx:x∈B)(y:E₂)(hy:y∈B):
@@ -293,6 +296,204 @@ theorem staticCornerEvenConformal_local_C2 {r ρ:ℝ}(hρ:0<ρ)(hρr:2*ρ<r)
     rw [(hU.symm.eventuallyEq_of_mem (isOpen_ball.mem_nhds (hsub hx))).iteratedFDeriv (𝕜:=ℝ) 2 |>.eq_of_nhds,
       (hU.symm.eventuallyEq_of_mem (isOpen_ball.mem_nhds (hsub hy))).iteratedFDeriv (𝕜:=ℝ) 2 |>.eq_of_nhds]
     exact H x y
+
+/-- Actual common signed strip C²/Holder data for the even conformal
+extension. Only local Hessian constants are needed. -/
+theorem staticCornerEvenConformal_C2_of_selected
+    {Λ Dstar r R a ρ M W:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(hr:0<r)(hrπ:r≤Real.pi/8)(hR:0<R)
+    (hρ:0<ρ)(hρr:2*ρ<2*r)(hρR:4*ρ≤R/4)(hρa:2*ρ<a/2)(hρ1:4*ρ≤1)
+    (hM:0≤M)(hW:0≤W)
+    (v p σ conf g:E₂→ℝ)(upper:Bool)(Kc Kg:ℝ≥0)
+    (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
+    (hp:ContDiffOn ℝ ∞ p (nativeCornerStrip 0 (Real.pi/2)))
+    (hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
+    (hpos:∀z∈nativeCornerStrip 0 (Real.pi/2),0<v z)
+    (hQ:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ v z= -cornerStaticPotential Λ Dstar σ z*v z)
+    (hP:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ p z=cornerStaticDrift v p z-cornerStaticPotential Λ Dstar σ z/2)
+    (hS:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ σ z= -cornerStaticDrift v p z-‖planarGradient p z‖^2)
+    (hConf:ContDiffOn ℝ 1 conf (nativeCornerStrip (-R/2) (R/2)))
+    (hB:∀z:E₂,|z 1|≤R/4→|conf z|≤M∧‖fderiv ℝ conf z‖≤W)
+    (heConf:∀z∈nativeCornerStrip 0 (R/2),conf z=σ (polarAffine 0 (cornerNormalOffset upper) upper z))
+    (hNconf:∀t:ℝ,partialDeriv 1 conf (microscopicEuclidean (t,0))=0)
+    (hHconf:∀t:ℝ,HolderOnWith Kc (1/4:ℝ≥0) (fderiv ℝ conf)
+      (closedBall (microscopicEuclidean (t,0)) (R/4)))
+    (hg:ContDiffOn ℝ 1 g (nativeCornerStrip (-(2*r)) (2*r)))
+    (heG:∀z∈nativeCornerStrip 0 (2*r),g z=cornerStaticRegularField v p upper
+      (polarAffine 0 (cornerNormalOffset upper) upper z))
+    (hNg:∀t:ℝ,partialDeriv 1 g (microscopicEuclidean (t,0))=0)
+    (hHg:∀t:ℝ,HolderOnWith Kg (1/3:ℝ≥0) (fderiv ℝ g)
+      (closedBall (microscopicEuclidean (t,0)) (2*r)))
+    (hEvenC:ContDiffOn ℝ 2 (staticCornerRegularEvenFold g) (nativeCornerStrip (-a/2) (a/2)))
+    (hEvenH:∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/3:ℝ≥0) (iteratedFDeriv ℝ 2 (staticCornerRegularEvenFold g))
+      (closedBall (microscopicEuclidean (t,0)) (a/2)))
+    (hTrace:∀t:ℝ,conf (microscopicEuclidean (t,0))+g (microscopicEuclidean (t,0))=
+      Real.log (cornerInwardDerivative v upper t)):
+    let H:=staticCornerRegularEvenFold g
+    let S:=evenLineExtension conf
+    let W₀:=evenLineExtension (conf+g)
+    let U:=nativeCornerStrip (-ρ/2) (ρ/2)
+    ContDiffOn ℝ 2 H U∧ContDiffOn ℝ 2 S U∧ContDiffOn ℝ 2 W₀ U∧
+      (∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/3:ℝ≥0) (iteratedFDeriv ℝ 2 H)
+        (closedBall (microscopicEuclidean (t,0)) (ρ/4)))∧
+      (∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/4:ℝ≥0) (iteratedFDeriv ℝ 2 S)
+        (closedBall (microscopicEuclidean (t,0)) (ρ/4)))∧
+      (∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/4:ℝ≥0) (iteratedFDeriv ℝ 2 W₀)
+        (closedBall (microscopicEuclidean (t,0)) (ρ/4)))∧
+      (∀z∈U,Δ W₀ z=staticCornerEvenConformalSource Λ Dstar conf H z)∧
+      (∀z∈nativeCornerStrip 0 (ρ/2),S z=σ (polarAffine 0 (cornerNormalOffset upper) upper z)∧
+        H z=cornerStaticRegularField v p upper (polarAffine 0 (cornerNormalOffset upper) upper z))∧
+      (∀t:ℝ,S (microscopicEuclidean (t,0))+H (microscopicEuclidean (t,0))=
+        Real.log (cornerInwardDerivative v upper t))∧
+      (∀t d:ℝ,S (microscopicEuclidean (t,-d))=S (microscopicEuclidean (t,d))∧
+        H (microscopicEuclidean (t,-d))=H (microscopicEuclidean (t,d))):=by
+  intro H S W₀ U
+  let r':=min (2*r) (R/2)
+  let f:=conf+g
+  let F:=staticCornerEvenConformalSource Λ Dstar conf H
+  let P:=nativeCornerStrip (-r') r'
+  have hρ':2*ρ<r':=lt_min hρr (by linarith)
+  have hr'g:r'≤2*r:=min_le_left _ _
+  have hr'c:r'≤R/2:=min_le_right _ _
+  have hg':P⊆nativeCornerStrip (-(2*r)) (2*r):=fun z hz=>⟨by linarith [hz.1],by linarith [hz.2]⟩
+  have hc':P⊆nativeCornerStrip (-R/2) (R/2):=fun z hz=>⟨by linarith [hz.1],by linarith [hz.2]⟩
+  have hf:ContDiffOn ℝ 1 f P:=(hConf.mono hc').add (hg.mono hg')
+  have hPopen:IsOpen P:=nativeCornerStrip_open _ _
+  have hN(t:ℝ):partialDeriv 1 f (microscopicEuclidean (t,0))=0:=by
+    let c:=microscopicEuclidean (t,0)
+    have hcP:c∈P:=⟨by change -r'<0;linarith,by change 0<r';linarith⟩
+    change partialDeriv 1 (conf+g) c=0
+    rw [partialDeriv_add
+      ((hConf.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hc' hcP))).differentiableAt (by simp))
+      ((hg.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hg' hcP))).differentiableAt (by simp)),
+      hNconf,hNg,add_zero]
+  have hFD:∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/4:ℝ≥0) (fderiv ℝ f)
+      (closedBall (microscopicEuclidean (t,0)) (2*ρ)):=by
+    intro t
+    let c:=microscopicEuclidean (t,0)
+    let B:=closedBall c (2*ρ)
+    have hsubP:B⊆P:=by
+      intro z hz
+      have H:=abs_le.mp (cornerClosedBall_normal hz)
+      exact ⟨by linarith [H.1],by linarith [H.2]⟩
+    have hD(z:E₂)(hz:z∈B):fderiv ℝ f z=fderiv ℝ conf z+fderiv ℝ g z:=by
+      change fderiv ℝ (conf+g) z=_
+      exact (((hConf.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hc' (hsubP hz)))).differentiableAt (by simp)).hasFDerivAt.add
+        ((hg.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hg' (hsubP hz)))).differentiableAt (by simp)).hasFDerivAt).fderiv
+    have hsubC:B⊆closedBall c (R/4):=closedBall_subset_closedBall (by linarith)
+    have hsubG:B⊆closedBall c (2*r):=closedBall_subset_closedBall (by linarith)
+    refine ⟨Kc+Kg,?_⟩
+    apply holder_from_dist
+    intro x hx y hy
+    change x∈B at hx
+    change y∈B at hy
+    by_cases hxy:x=y
+    · subst y;simp
+    have hd:dist x y≤1:=by
+      have J:=dist_triangle x c y
+      rw [dist_comm c y] at J
+      linarith [show dist x c≤2*ρ from hx,show dist y c≤2*ρ from hy]
+    have hcH:dist (fderiv ℝ conf x) (fderiv ℝ conf y)≤(Kc:ℝ)*(dist x y)^(1/4:ℝ):=by
+      have J:=(hHconf t).dist_le (hsubC hx) (hsubC hy)
+      norm_num at J
+      exact J
+    have hgH:dist (fderiv ℝ g x) (fderiv ℝ g y)≤(Kg:ℝ)*(dist x y)^(1/4:ℝ):=by
+      have J:=(hHg t).dist_le (hsubG hx) (hsubG hy)
+      norm_num at J
+      exact J.trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_ge (dist_pos.mpr hxy) hd (by norm_num)) Kg.coe_nonneg)
+    rw [dist_eq_norm] at hcH hgH
+    rw [dist_eq_norm,hD x hx,hD y hy,
+      show (fderiv ℝ conf x+fderiv ℝ g x)-(fderiv ℝ conf y+fderiv ℝ g y)=
+        (fderiv ℝ conf x-fderiv ℝ conf y)+(fderiv ℝ g x-fderiv ℝ g y) by abel]
+    calc
+      _≤‖fderiv ℝ conf x-fderiv ℝ conf y‖+‖fderiv ℝ g x-fderiv ℝ g y‖:=norm_add_le _ _
+      _≤_:=by norm_num;nlinarith
+  have hF:=staticCornerEvenConformalSource_holder hΛ hD hR (by positivity:0<2*ρ)
+    (by linarith:2*(2*ρ)≤R/4) hρa hρ1 hM hW conf H hConf hB hEvenC
+  obtain ⟨hSmooth,hEq⟩:=staticCornerEvenConformal_positive_poisson (Λ:=Λ) (Dstar:=Dstar)
+    (by linarith: r'≤Real.pi/2) v p σ conf g upper hv hp hσ hpos hQ hP hS
+    (fun z hz=>heG z ⟨hz.1,hz.2.trans_le hr'g⟩)
+    (fun z hz=>heConf z ⟨hz.1,hz.2.trans_le hr'c⟩)
+  obtain ⟨hLoc,hWC,hWH⟩:=staticCornerEvenConformal_local_C2 hρ hρ' f F hf hN hFD hF hSmooth hEq
+    (staticCornerEvenConformalSource_even Λ Dstar conf H)
+  have hHC:ContDiffOn ℝ 2 H U:=hEvenC.mono (fun z hz=>⟨by linarith [hz.1],by linarith [hz.2]⟩)
+  have hId:S=W₀-H:=by
+    funext z
+    change conf (evenNormalFold z)=conf (evenNormalFold z)+g (evenNormalFold z)-g (evenNormalFold z)
+    ring
+  have hSC:ContDiffOn ℝ 2 S U:=(hWC.sub hHC).congr (fun z _=>congrFun hId z)
+  have hSmall(t:ℝ):closedBall (microscopicEuclidean (t,0)) (ρ/4)⊆U:=by
+    intro z hz
+    have J:=abs_le.mp (cornerClosedBall_normal hz)
+    exact ⟨by linarith [J.1],by linarith [J.2]⟩
+  refine ⟨hHC,hSC,hWC,?_,?_,?_,?_,?_,?_,?_⟩
+  · intro t
+    obtain ⟨K,hK⟩:=hEvenH t
+    exact ⟨K,hK.mono (closedBall_subset_closedBall (by linarith))⟩
+  · intro t
+    obtain ⟨J,hJ⟩:=hWH t
+    obtain ⟨K,hK⟩:=hEvenH t
+    let c:=microscopicEuclidean (t,0)
+    let B:=closedBall c (ρ/4)
+    have hSubW:B⊆closedBall c (ρ/2):=closedBall_subset_closedBall (by linarith)
+    have hSubH:B⊆closedBall c (a/2):=closedBall_subset_closedBall (by linarith)
+    have h2(z:E₂)(hz:z∈B):iteratedFDeriv ℝ 2 S z=iteratedFDeriv ℝ 2 W₀ z-iteratedFDeriv ℝ 2 H z:=by
+      rw [hId]
+      exact iteratedFDeriv_sub_apply
+        (hWC.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hSmall t hz)))
+        (hHC.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hSmall t hz)))
+    refine ⟨J+K,?_⟩
+    apply holder_from_dist
+    intro x hx y hy
+    change x∈B at hx
+    change y∈B at hy
+    by_cases hxy:x=y
+    · subst y;simp
+    have hd:dist x y≤1:=by
+      have L₀:=dist_triangle x c y
+      rw [dist_comm c y] at L₀
+      linarith [show dist x c≤ρ/4 from hx,show dist y c≤ρ/4 from hy]
+    have hJW:dist (iteratedFDeriv ℝ 2 W₀ x) (iteratedFDeriv ℝ 2 W₀ y)≤(J:ℝ)*(dist x y)^(1/4:ℝ):=by
+      have L₀:=hJ.dist_le (hSubW hx) (hSubW hy)
+      norm_num at L₀;exact L₀
+    have hKH:dist (iteratedFDeriv ℝ 2 H x) (iteratedFDeriv ℝ 2 H y)≤(K:ℝ)*(dist x y)^(1/4:ℝ):=by
+      have L₀:=hK.dist_le (hSubH hx) (hSubH hy)
+      norm_num at L₀
+      exact L₀.trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_ge (dist_pos.mpr hxy) hd (by norm_num)) K.coe_nonneg)
+    rw [dist_eq_norm] at hJW hKH
+    rw [dist_eq_norm,h2 x hx,h2 y hy,
+      show (iteratedFDeriv ℝ 2 W₀ x-iteratedFDeriv ℝ 2 H x)-(iteratedFDeriv ℝ 2 W₀ y-iteratedFDeriv ℝ 2 H y)=
+        (iteratedFDeriv ℝ 2 W₀ x-iteratedFDeriv ℝ 2 W₀ y)-(iteratedFDeriv ℝ 2 H x-iteratedFDeriv ℝ 2 H y) by abel]
+    calc
+      _≤‖iteratedFDeriv ℝ 2 W₀ x-iteratedFDeriv ℝ 2 W₀ y‖+‖iteratedFDeriv ℝ 2 H x-iteratedFDeriv ℝ 2 H y‖:=norm_sub_le _ _
+      _≤_:=by norm_num;nlinarith
+  · intro t
+    obtain ⟨K,hK⟩:=hWH t
+    exact ⟨K,hK.mono (closedBall_subset_closedBall (by linarith))⟩
+  · intro z hz
+    let c:=microscopicEuclidean (z 0,0)
+    have E:z-c=microscopicEuclidean (0,z 1):=by ext i;fin_cases i <;> simp [c,microscopicEuclidean]
+    have hd:dist z c≤|z 1|:=by rw [dist_eq_norm,E];exact (microscopicEuclidean_norm_le _).trans_eq (by simp)
+    have hz':z∈ball c ρ:=hd.trans_lt ((abs_lt.mpr ⟨by linarith [hz.1],hz.2⟩).trans (by linarith))
+    obtain ⟨_,_,hPDE⟩:=hLoc (z 0)
+    exact hPDE z hz'
+  · intro z hz
+    change conf (evenNormalFold z)=_∧g (evenNormalFold z)=_
+    rw [evenNormalFold_fixed_nonneg hz.1.le]
+    exact ⟨heConf z ⟨hz.1,by linarith [hz.2]⟩,heG z ⟨hz.1,by linarith [hz.2]⟩⟩
+  · intro t
+    change conf (evenNormalFold (microscopicEuclidean (t,0)))+
+      g (evenNormalFold (microscopicEuclidean (t,0)))=_
+    rw [evenNormalFold_fixed_nonneg (by norm_num [microscopicEuclidean])]
+    exact hTrace t
+  · intro t d
+    have E:evenNormalFold (microscopicEuclidean (t,-d))=evenNormalFold (microscopicEuclidean (t,d)):=by
+      ext i;fin_cases i <;> simp [evenNormalFold,microscopicEuclidean]
+    change conf (evenNormalFold (microscopicEuclidean (t,-d)))=conf (evenNormalFold (microscopicEuclidean (t,d)))∧
+      g (evenNormalFold (microscopicEuclidean (t,-d)))=g (evenNormalFold (microscopicEuclidean (t,d)))
+    rw [E]
+    exact ⟨rfl,rfl⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
