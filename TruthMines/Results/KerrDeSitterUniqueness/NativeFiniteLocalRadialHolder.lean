@@ -185,7 +185,8 @@ theorem exists_finiteLocal_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα₁:α�
   let U₁:=BoundedHolder.affineHolder reflectFirstCLM (0,t₀) reflectFirstCLM_norm_le hα₁ U
   let E:BoundedHolder (ℝ×ℝ) ℝ m α:=(1/2:ℝ)•(U₀+U₁)
   have hE(z:ℝ×ℝ):E z=(U (z.1,z.2+t₀)+U (-z.1,z.2+t₀))/2:=by
-    simp [E,U₀,U₁,reflectFirstCLM_apply,BoundedHolder.add_apply,BoundedHolder.smul_apply]
+    simp [E,U₀,U₁,reflectFirstCLM_apply,BoundedHolder.add_apply,BoundedHolder.smul_apply,
+      show z+(0,t₀)=(z.1,z.2+t₀) by apply Prod.ext <;> simp]
     ring
   have hEeven(x y:ℝ):E (-x,y)=E (x,y):=by
     rw [hE,hE]
@@ -230,7 +231,7 @@ theorem exists_finiteLocal_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα₁:α�
       rw [BoundedHolder.affineHolder_apply,reflectLastCLM_apply]
       congr 1
       apply Prod.ext
-      · rfl
+      · simp
       · change -z.2+(Real.pi/2+t₀)=_
         ring
     rw [H,congrFun hv]
