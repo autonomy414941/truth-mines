@@ -6,6 +6,8 @@ public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerShiftedViras
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskWeakPoissonL1Limit
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskHarmonicDensityDriftBootstrap
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerHalfPlaneSystem
+import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerInteriorTwistDecay
+import TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteRegularConstraintJets
 import Mathlib.Tactic
 
 /-! # Static interior regularity in the vanishing-density limit
@@ -29,6 +31,7 @@ open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
+open TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteConstraint
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
 def cornerStaticDrift (q p:E₂→ℝ)(z:E₂):ℝ:=
@@ -95,12 +98,8 @@ theorem nativeCornerD0NormalizedP_equation (S:Space)(T:GlobalTwist S)(left north
   rw [hΔ,H.1]
   unfold halfPlanePSource halfPlaneDriftDot cornerStaticDrift
   rw [H.2.2.1,hv]
-  congr 1
-  · congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [fd,pdv]
-  · rw [hv]
+  simp only [Fin.sum_univ_two]
+  rw [fd 0,fd 1,←pdv 0,←pdv 1]
 
 /-- Compact interior sets have one actual time window and a strictly
 positive angular margin. -/
@@ -139,7 +138,7 @@ private theorem compact_uniform_l1 {K:Set E₂}(hK:IsCompact K)(q:ℕ→E₂→�
     (hlim:TendstoUniformlyOn q v atTop K):
     Tendsto (fun n=>∫z in K,|q n z-v z|) atTop (𝓝 0):=by
   let μ:=volume.restrict K
-  letI:IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
+  let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
   rw [show (0:ℝ)=∫ _z:E₂,(0:ℝ) ∂μ by simp]
   apply tendsto_integral_filter_of_dominated_convergence (fun _=>1)
   · filter_upwards [hq] with n hn
@@ -151,7 +150,7 @@ private theorem compact_uniform_l1 {K:Set E₂}(hK:IsCompact K)(q:ℕ→E₂→�
     simpa [Real.norm_eq_abs] using H.le
   · exact integrable_const _
   · filter_upwards [ae_restrict_mem (μ:=(volume:Measure E₂)) hK.measurableSet] with x hx
-    simpa using ((hlim.tendsto_at hx).sub tendsto_const_nhds).abs
+    simpa using ((hlim.tendsto_at hx).sub (tendsto_const_nhds (x:=v x))).abs
 
 private theorem partial_norm_le (f:E₂→ℝ)(z:E₂)(i:Fin 2):
     |partialDeriv i f z|≤‖fderiv ℝ f z‖:=by
@@ -226,7 +225,7 @@ private theorem compact_static_drift_l1 {K:Set E₂}(hK:IsCompact K)
           _≤‖fderiv ℝ (p n) z-fderiv ℝ w z‖+‖fderiv ℝ w z‖:=norm_add_le _ _
           _≤M:=by linarith [hC z hz]
     let μ:=volume.restrict K
-    letI:IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
+    let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
     let N:=4*(M/m*M)
     rw [show (0:ℝ)=∫ _z:E₂,(0:ℝ) ∂μ by simp]
     apply tendsto_integral_filter_of_dominated_convergence (fun _=>N)
@@ -237,7 +236,8 @@ private theorem compact_static_drift_l1 {K:Set E₂}(hK:IsCompact K)
     · filter_upwards [hbnd] with n hn
       filter_upwards [ae_restrict_mem (μ:=(volume:Measure E₂)) hK.measurableSet] with z hz
       have Ha:=staticDrift_abs_le hm hM (hn z hz).1 (hn z hz).2.1 (hn z hz).2.2
-      have Hq:m≤v z:=by dsimp [m];linarith [hmin hz,hpos c hc]
+      have Hm:v c≤v z:=hmin hz
+      have Hq:m≤v z:=by dsimp [m];linarith [Hm,hpos c hc]
       have Hb:=staticDrift_abs_le hm hM Hq (by linarith [hB z hz]) (by linarith [hC z hz])
       rw [Real.norm_eq_abs,abs_abs]
       exact (abs_sub _ _).trans (by dsimp [N];linarith)
@@ -252,7 +252,7 @@ private theorem compact_static_drift_l1 {K:Set E₂}(hK:IsCompact K)
         exact (dqi.div (hval.tendsto_at hz) (hpos z hz).ne').mul dpi
       have H:(Tendsto (fun n=>cornerStaticDrift (q n) (p n) z) atTop (𝓝 (cornerStaticDrift v w z))):=by
         simpa only [cornerStaticDrift,Fin.sum_univ_two] using ((hi 0).add (hi 1)).neg
-      simpa using (H.sub tendsto_const_nhds).abs
+      simpa using (H.sub (tendsto_const_nhds (x:=cornerStaticDrift v w z))).abs
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]
     simp
 
@@ -407,15 +407,24 @@ theorem nativeCornerD0NormalizedP_static_limit
     have hi:IntegrableOn (fun z=>|cornerStaticDrift (q n) (p n) z-F z|) K:=
       (((staticDrift_continuousOn hqcn.1 hqcn.2.1 hqcn.2.2 qpos).sub (hFc.mono hKU)).abs).integrableOn_compact hK
     have hLi:IntegrableOn (fun z=>|Δ (p n) z-F z|) K:=by
-      have hs:ContinuousOn (Δ (p n)) K:=fun z hz=>
-        ((hpn z hz).of_le (by simp:(2:ℕ∞ω)≤∞)).continuousAt_laplacian.continuousWithinAt
+      have hsecond(i:Fin 2):ContinuousOn (partialDeriv i (partialDeriv i (p n))) K:=by
+        intro z hz
+        have h0:ContDiffAt ℝ ∞ (partialDeriv i (p n)) z:=
+          ((hpn z hz).fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
+        exact ((h0.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const).continuousAt.continuousWithinAt
+      have hs:ContinuousOn (Δ (p n)) K:=((hsecond 0).add (hsecond 1)).congr fun z hz=>by
+        rw [euclidean_laplacian_eq_partial_sum (hpn z hz),Fin.sum_univ_two]
+        rfl
       exact ((hs.sub (hFc.mono hKU)).abs).integrableOn_compact hK
     calc
       _≤∫z in K,|cornerStaticDrift (q n) (p n) z-F z|+2*V n z+(1/2)*|Q n z|:=by
         apply setIntegral_mono_on hLi ((hi.add (hvi.1.const_mul 2)).add (hqi.const_mul (1/2))) hK.measurableSet
         intro z hz
         have he:=nativeCornerD0NormalizedP_equation (S n) (T n) left north hr (t n) hdn (hg z hz)
-        change Δ (p n) z=cornerStaticDrift (q n) (p n) z-2*V n z-Q n z/2 at he
+        change Δ (p n) z=cornerStaticDrift (q n) (p n) z-2*V n z-
+          logCornerQ (S n) left north r0 (cornerShiftEquiv (t n) z)/2 at he
+        rw [show logCornerQ (S n) left north r0 (cornerShiftEquiv (t n) z)=Q n z by
+          simp [Q,cornerNormalizedPull]] at he
         rw [he,show cornerStaticDrift (q n) (p n) z-2*V n z-Q n z/2-F z=
           (cornerStaticDrift (q n) (p n) z-F z)+(-2*V n z)+(-(Q n z/2)) by ring]
         calc
@@ -424,6 +433,8 @@ theorem nativeCornerD0NormalizedP_static_limit
             add_le_add_right (abs_add_le _ _) _
           _=_:=by rw [abs_mul,abs_of_nonneg (hVi n z),abs_neg,abs_div];norm_num;ring
       _=_:=by
+        change (∫z in K,((fun z=>|cornerStaticDrift (q n) (p n) z-F z|)+(fun z=>2*V n z)+
+          (fun z=>(1/2)*|Q n z|)) z)=_
         rw [integral_add (hi.add (hvi.1.const_mul 2)) (hqi.const_mul (1/2)),
           integral_add hi (hvi.1.const_mul 2),integral_const_mul,integral_const_mul]
   have hpweak:=weak_poisson_of_compact_L1_source_limit hU p w F hps
