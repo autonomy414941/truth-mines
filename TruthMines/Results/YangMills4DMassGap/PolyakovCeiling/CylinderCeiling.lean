@@ -119,7 +119,7 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
     let T := transfer 2 (fun _ : Fin 3 => 2*L) hbp.le
     ∃ i j, j ≠ i ∧ 0 < T.value i ∧ (∀ a, T.value a ≤ T.value i) ∧
       (1-(1017/10:ℝ)*(L:ℝ)^2/β)*T.value i < T.value j := by
-  letI : NeZero (2*L) := ⟨by omega⟩
+  haveI : NeZero (2*L) := ⟨by omega⟩
   let hbp : 0 < β := lt_of_lt_of_le (by positivity) hβ
   let T := transfer 2 (fun _ : Fin 3 => 2*L) hbp.le
   obtain ⟨i, hi, htop, hr⟩ := exists_wilson_vacuum 2 (fun _ : Fin 3 => 2*L) hbp.le
@@ -165,7 +165,7 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
   have h := hsum.trans (windingVector_sum_deficit_le (2*L) (by omega) hbp hi hstrict)
   have h' : (3/2:ℝ)*((1017/10:ℝ)*(L:ℝ)^2/β) ≤
       (48*(L:ℝ)^2*Real.log 24)/β := by
-    convert h using 1 <;> dsimp only [c] <;> push_cast <;> ring
+    convert h using 1 <;> (try dsimp only [c]) <;> push_cast <;> ring
   have h'' := mul_le_mul_of_nonneg_right h' hbp.le
   have hleft : (3/2:ℝ)*((1017/10:ℝ)*(L:ℝ)^2/β)*β =
       (3/2:ℝ)*(1017/10:ℝ)*(L:ℝ)^2 := by field_simp
@@ -182,8 +182,8 @@ theorem su2_polyakov_ceiling (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L)
     letI : NeZero (2*L) := ⟨by omega⟩
     (3/50:ℝ) < 2*Real.log (partitionFunction 2 (cylinderLengths (2*L) L) β) -
       Real.log (partitionFunction 2 (cylinderLengths (2*L) (2*L)) β) := by
-  letI : NeZero L := ⟨by omega⟩
-  letI : NeZero (2*L) := ⟨by omega⟩
+  haveI : NeZero L := ⟨by omega⟩
+  haveI : NeZero (2*L) := ⟨by omega⟩
   let hbp : 0 < β := lt_of_lt_of_le (by positivity) hβ
   let T := transfer 2 (fun _ : Fin 3 => 2*L) hbp.le
   obtain ⟨i,j,hij,hi,htop,hj⟩ := exists_polyakov_excited L hL hβ
@@ -194,5 +194,34 @@ theorem su2_polyakov_ceiling (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L)
   rw [show 1+(T.Z L^2/T.Z (2*L)-1)=T.Z L^2/T.Z (2*L) by ring,
       Real.log_div (pow_ne_zero _ hz.ne') hz₂.ne', Real.log_pow] at h
   simpa only [Nat.cast_ofNat, T, Z_eq] using h
+
+
+/-- Identification with the existing literal bare logarithmic Rényi entry
+of the master bridge. Both normalized actions are definitionally the
+same SU(2) fundamental Wilson action. -/
+theorem boxLogPurity_polyakov_ceiling (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L)
+    {β : ℝ} (hβ : 51*(L:ℝ)^3 ≤ β) :
+    letI : NeZero L := ⟨by omega⟩
+    letI : NeZero (2*L) := ⟨by omega⟩
+    (3/50:ℝ) < ContinuumBridge.boxLogPurity (CompactGraph.sunUnitaryInclusion 2)
+      (cylinderLengths (2*L) L) β L (by omega) := by
+  haveI : NeZero L := ⟨by omega⟩
+  haveI : NeZero (2*L) := ⟨by omega⟩
+  have hp (p : ℕ) (hp : 0<p) :
+      ContinuumBridge.boxPartition (CompactGraph.sunUnitaryInclusion 2)
+        (cylinderLengths (2*L) L) β p hp =
+        (letI : NeZero p := ⟨hp.ne'⟩; partitionFunction 2 (cylinderLengths (2*L) p) β) := by
+    haveI : NeZero p := ⟨hp.ne'⟩
+    unfold ContinuumBridge.boxPartition
+    change partitionFunction 2 (ContinuumBridge.timeBox (cylinderLengths (2*L) L) p) β = _
+    have he : ContinuumBridge.timeBox (cylinderLengths (2*L) L) p = cylinderLengths (2*L) p := by
+      funext i
+      refine Fin.cases ?_ (fun j => ?_) i
+      · simp [ContinuumBridge.timeBox, cylinderLengths]
+      · simp [ContinuumBridge.timeBox, cylinderLengths, Fin.succ_ne_zero]
+    congr 1
+  unfold ContinuumBridge.boxLogPurity
+  rw [hp L (by omega), hp (2*L) (by omega)]
+  exact su2_polyakov_ceiling L hL hdiv hβ
 
 end TruthMines.Results.YangMills4DMassGap.PolyakovCeiling
