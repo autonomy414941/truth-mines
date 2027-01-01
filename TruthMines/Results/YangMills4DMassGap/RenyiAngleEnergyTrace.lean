@@ -264,7 +264,7 @@ private theorem integral_double_expectation [∀ i,NeZero (Box i)] (b : ℝ) (j 
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
         ∂wilsonMeasure N Box b : ℝ):ℂ) := by
   rw [double_observable j hj,← integral_wilsonMeasure_complex]
-  simp only [← Complex.ofReal_mul,integral_complex_ofReal]
+  simp only [integral_complex_ofReal]
 
 private theorem score_mean_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (hp : 1<p) (T : ThermalTransfer H) (A : H→L[ℂ]H)

@@ -65,10 +65,16 @@ theorem originalScoreCovariance_eq_pair_minus_mean (b : ℝ) (t : ZMod p) :
     (hf.mul hg).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   change (∫ U, (f U-m)*(g U-m) ∂μ) = (∫ U, f U*g U ∂μ)-m^2
   simp_rw [show ∀ U, (f U-m)*(g U-m)=f U*g U-m*f U-m*g U+m^2 by intro;ring]
-  rw [integral_add ((hfg.sub (hfi.const_mul m)).sub (hgi.const_mul m)) (integrable_const (m^2)),
-    integral_sub (hfg.sub (hfi.const_mul m)) (hgi.const_mul m),
-    integral_sub hfg (hfi.const_mul m),integral_const_mul,integral_const_mul,
-    integral_const,probReal_univ,one_smul]
+  have hA : (∫ U, f U*g U-m*f U-m*g U+m^2 ∂μ) =
+      (∫ U, f U*g U-m*f U-m*g U ∂μ)+(∫ _ : GaugeConfig N Box, m^2 ∂μ) := by
+    exact integral_add ((hfg.sub (hfi.const_mul m)).sub (hgi.const_mul m)) (integrable_const (m^2))
+  have hB : (∫ U, f U*g U-m*f U-m*g U ∂μ) =
+      (∫ U, f U*g U-m*f U ∂μ)-(∫ U,m*g U ∂μ) := by
+    exact integral_sub (hfg.sub (hfi.const_mul m)) (hgi.const_mul m)
+  have hC : (∫ U, f U*g U-m*f U ∂μ) =
+      (∫ U,f U*g U ∂μ)-(∫ U,m*f U ∂μ) := by
+    exact integral_sub hfg (hfi.const_mul m)
+  rw [hA,hB,hC,integral_const_mul,integral_const_mul,integral_const,probReal_univ,one_smul]
   have hm : (∫ U,g U ∂μ)=m := integral_originalSlabScore_eq_zero b t
   rw [hm,show (∫ U,f U ∂μ)=m from rfl]
   ring
@@ -116,7 +122,7 @@ theorem actualWilsonLogPurity_hasDerivAt {b : ℝ} (hb : 0<b) (hp : 1<p) :
     HasDerivAt (actualWilsonLogPurity (N:=N) (S:=S) (p:=p))
       (insertionContrast (transfer N S hb.le) p (insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore)) b := by
   let T := transfer N S hb.le
-  let A := insertedWilsonSlabTransfer b slabScore
+  let A := insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore
   have hp' : 1<2*p := by omega
   have hm := originalSlabScore_mean_eq (N:=N) (S:=S) hb hp
   have hm' := originalSlabScore_mean_eq (N:=N) (S:=S) (p:=2*p) hb hp'
@@ -141,7 +147,7 @@ in the first inequality. -/
 theorem wilson_renyi_covariance_bound {b : ℝ} (hb : 0<b) (j : Fin p)
     (hj : 0<j.val) (hj' : j.val+1<p) :
     let T := transfer N S hb.le
-    let A := insertedWilsonSlabTransfer b slabScore
+    let A := insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore
     let α := actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b
     let K := (p:ℝ)*Real.sqrt (originalScoreCovariance (N:=N) (S:=S) b (ZMod.finEquiv p j))
     |deriv (actualWilsonLogPurity (N:=N) (S:=S) (p:=p)) b|≤
@@ -165,7 +171,7 @@ theorem wilson_renyi_angle_derivative_bound {b : ℝ} (hb : 0<b) (j : Fin p)
     |deriv (fun t=>angle (actualWilsonLogPurity (N:=N) (S:=S) (p:=p) t)) b|≤
       (p:ℝ)*Real.sqrt (originalScoreCovariance (N:=N) (S:=S) b (ZMod.finEquiv p j)) := by
   have h := wilson_renyi_covariance_bound (N:=N) (S:=S) hb j hj hj'
-  have hd := actualWilsonLogPurity_hasDerivAt (N:=N) (S:=S) hb (by omega)
+  have hd := actualWilsonLogPurity_hasDerivAt (N:=N) (S:=S) (p:=p) hb (by omega)
   have hh := h.1.trans h.2
   rw [hd.deriv] at hh
   have hr := angle_rate_bound hd hpos hh
