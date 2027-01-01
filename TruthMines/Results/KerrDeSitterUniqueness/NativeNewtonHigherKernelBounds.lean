@@ -101,7 +101,7 @@ theorem gamma_third_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(w u v:E n):
   have HF:=hF.fderiv
   change fderiv ℝ (fun y=>radialWeight n y*((inner ℝ u v)-(n:ℝ)/‖y‖^2*(inner ℝ y u)*(inner ℝ y v))) x=_ at HF
   rw [←gamma_hessian_scalar_derivative hx u v w,hEq.fderiv_eq,HF]
-  simp only [add_apply,sub_apply,smul_apply,zero_apply,smul_eq_mul,ContinuousLinearMap.neg_apply,
+  simp only [add_apply,sub_apply,smul_apply,zero_apply,smul_eq_mul,
     innerSL_apply_apply,real_inner_comm u w,real_inner_comm v w,Pi.mul_apply,Pi.sub_apply]
   field_simp
   ring
@@ -269,7 +269,6 @@ theorem cutGamma_hessian_norm_bound {n:ℕ}(hn:3≤n):
     have hEq:(‖x‖/2)^(-(n:ℝ))=2^(n:ℝ)*‖x‖^(-(n:ℝ)):=by
       rw [Real.div_rpow hr.le (by norm_num:0≤(2:ℝ)),Real.rpow_neg (by norm_num:0≤(2:ℝ))]
       field_simp [(Real.rpow_pos_of_pos (by norm_num:0<(2:ℝ)) _).ne']
-      ring
     rw [hEq] at hpow
     calc
       _≤B*ε^(-(n:ℝ)):=H
