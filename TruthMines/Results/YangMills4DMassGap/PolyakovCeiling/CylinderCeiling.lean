@@ -213,7 +213,7 @@ theorem boxLogPurity_polyakov_ceiling (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L)
         (letI : NeZero p := ⟨hp.ne'⟩; partitionFunction 2 (cylinderLengths (2*L) p) β) := by
     have : NeZero p := ⟨hp.ne'⟩
     unfold ContinuumBridge.boxPartition
-    change partitionFunction 2 (ContinuumBridge.timeBox (cylinderLengths (2*L) L) p) β = _
+    change @partitionFunction 2 (ContinuumBridge.timeBox (cylinderLengths (2*L) L) p) (ContinuumBridge.timeBox_neZero _ hp) β = _
     have he : ContinuumBridge.timeBox (cylinderLengths (2*L) L) p = cylinderLengths (2*L) p := by
       funext i
       refine Fin.cases ?_ (fun j => ?_) i
