@@ -58,7 +58,7 @@ private theorem list_double_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ}
     omega
 
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
-local notation "L" => (Fin.cons p S : Fin 4→ℕ)
+local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 local notation "Cfg" => SliceSpace S N
 local notation "H" => gaugeFixed (S:=S) (N:=N)
 
@@ -155,8 +155,8 @@ private theorem ordered_double {b : ℝ} (hb : 0<b) (j : Fin p)
   simp_rw [he]
   exact list_double_prod _ _ hj j.isLt
 
-private theorem single_observable [∀ i,NeZero (L i)] :
-    wilsonPeriodicSlabObservable (N:=N) (L:=L) (markedScoreWord none) =
+private theorem single_observable [∀ i,NeZero (Box i)] :
+    wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord none) =
       fun U=> (originalSlabScore 0 U:ℂ) := by
   funext U
   unfold wilsonPeriodicSlabObservable
@@ -166,8 +166,8 @@ private theorem single_observable [∀ i,NeZero (L i)] :
     simp [markedScoreWord,ht]
   · simp
 
-private theorem double_observable [∀ i,NeZero (L i)] (j : Fin p) (hj : 0<j.val) :
-    wilsonPeriodicSlabObservable (N:=N) (L:=L) (markedScoreWord (some j)) =
+private theorem double_observable [∀ i,NeZero (Box i)] (j : Fin p) (hj : 0<j.val) :
+    wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord (some j)) =
       fun U => ((originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U : ℝ):ℂ) := by
   funext U
   let q := ZMod.finEquiv p j
@@ -184,41 +184,41 @@ private theorem double_observable [∀ i,NeZero (L i)] (j : Fin p) (hj : 0<j.val
 
 /-- The mean insertion of the actual energy kernel equals the genuine
 periodic Wilson expectation of the signed one-step action. -/
-theorem originalSlabScore_mean_eq [∀ i,NeZero (L i)] {b : ℝ} (hb : 0<b)
+theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (hp : 1<p) :
     let T := transfer N S hb.le
     let A := insertedWilsonSlabTransfer b slabScore
-    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N L b):ℂ) := by
+    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
   intro T A
-  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=L) hb.le
+  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=Box) hb.le
     (markedScoreWord none) (markedScoreWord_gauge none)
     (markedScoreWord_close hp none (by simp)) T.basis
   rw [ordered_single hb hp, single_observable,← integral_wilsonMeasure_complex,
     integral_complex_ofReal] at h
   have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
-  have hz : T.Z p=partitionFunction N L b := Z_eq N S hb.le p
+  have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
   rw [← ht,← hz] at h
   exact (T.hasSum_mean_ordered hp A).unique h
 
 /-- The third and fourth factors are precisely the free periods between
 the two width-one energy insertions. The self-adjoint energy operator
 identifies this ordered trace with the native Lehmann pair. -/
-theorem originalSlabScore_pair_eq [∀ i,NeZero (L i)] {b : ℝ} (hb : 0<b)
+theorem originalSlabScore_pair_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (j : Fin p) (hj : 0<j.val) (hj' : j.val+1<p) :
     let T := transfer N S hb.le
     let A := insertedWilsonSlabTransfer b slabScore
     T.pair p 1 (j.val-1) A =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
-        ∂wilsonMeasure N L b):ℂ) := by
+        ∂wilsonMeasure N Box b):ℂ) := by
   intro T A
   have hp : 1<p := by omega
-  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=L) hb.le
+  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=Box) hb.le
     (markedScoreWord (some j)) (markedScoreWord_gauge (some j))
     (markedScoreWord_close hp (some j) (by intro i hi; injection hi with hi; subst i; exact hj')) T.basis
   rw [ordered_double hb j hj,double_observable j hj,← integral_wilsonMeasure_complex,
     integral_complex_ofReal] at h
   have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
-  have hz : T.Z p=partitionFunction N L b := Z_eq N S hb.le p
+  have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
   rw [← ht,← hz] at h
   have hA : star A=A := inserted_slabScore_selfAdjoint hb
   have hmean := T.hasSum_mean_ordered (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
