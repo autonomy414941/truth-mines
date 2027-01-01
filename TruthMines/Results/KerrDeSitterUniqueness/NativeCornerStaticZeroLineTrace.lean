@@ -94,7 +94,7 @@ theorem zeroLineL1Trace_of_comparison_slice_modulus {ρ r D:ℝ}
     exact (((Real.continuous_rpow_const (q:=1/3) (by norm_num)).comp
       (continuous_const.mul continuous_id)).mul continuous_const).add
         (continuous_const.mul (continuous_const.mul continuous_id))
-  have hF0:F 0=0:=by simp [F,Real.zero_rpow (show (1/3:ℝ)≠0 by norm_num)]
+  have hF0:F 0=0:=by simp [F]
   obtain ⟨η,hη,hηF⟩:=Metric.continuousAt_iff.mp (hFc.continuousAt (x:=0)) ε hε
   refine ⟨min r η,lt_min hr hη,min_le_left _ _,?_⟩
   intro y hy
@@ -108,7 +108,7 @@ theorem zeroLineL1Trace_of_comparison_slice_modulus {ρ r D:ℝ}
       intro s _
       change -ρ<y∧y<ρ
       constructor <;> linarith [hy.1,hyr.2]
-    simpa only [continuousOn_univ] using hG.continuousOn.comp
+    simpa only [continuousOn_univ,Function.comp_def,id_eq] using hG.continuousOn.comp
       ((microscopicEuclidean_smooth.continuous.comp (continuous_id.prodMk continuous_const)).continuousOn) hmap
   have hI:IntegrableOn (fun s=>|W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,y))|) (Icc a b):=
     ((hW y hyr).sub hGy).abs.continuousOn.integrableOn_compact isCompact_Icc
@@ -120,14 +120,18 @@ theorem zeroLineL1Trace_of_comparison_slice_modulus {ρ r D:ℝ}
     calc
       _≤|W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0))|+
           |G (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0))|:=by
-        convert abs_sub (W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0)))
-          (G (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0))) using 1 <;> ring
-      _≤_:=add_le_add_left (staticZeroTrace_normal_bound hr hrρ G hG hDG s y hyr) _)
+        have J:=abs_sub (W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0)))
+          (G (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0)))
+        rw [show W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0))-
+          (G (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0)))=
+          W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,y)) by ring] at J
+        exact J
+      _≤_:=add_le_add le_rfl (staticZeroTrace_normal_bound hr hrρ G hG hDG s y hyr))
   change (∫s in Icc a b,|W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,y))|)≤
     ∫s in Icc a b,|W (microscopicEuclidean (s,y))-G (microscopicEuclidean (s,0))|+D*y at H
   rw [integral_add hT hC,setIntegral_const,smul_eq_mul,Real.volume_real_Icc_of_le hab] at H
   simp only [staticZeroTrace_chart_zero]
-  exact H.trans ((add_le_add_right hTbound _).trans hFlt.le)
+  exact H.trans ((add_le_add hTbound (le_refl ((b-a)*(D*y)))).trans hFlt.le)
 
 /-- The actual positive static limit, in the chosen inward chart,
 has zero ordinary L¹ trace after subtracting the true signed log
@@ -172,11 +176,15 @@ theorem staticCorner_zeroLineL1Trace_sigma_regular_minus_log_density
       ext i
       fin_cases i
       · simpa [cornerEdgeSlicePoint,microscopicEuclidean] using H.1
-      · rw [H.2]
+      · change (polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (s,y))) 1=
+          (cornerEdgeSlicePoint upper s y) 1
+        rw [H.2]
         cases upper <;> simp [cornerEdgeSlicePoint,cornerNormalSign,microscopicEuclidean]
     have H:microscopicEuclidean (s,y)∈nativeCornerStrip 0 δ0:=by exact hy
-    rw [show W (microscopicEuclidean (s,y))=_ from rfl,hext _ H,E]
-    rfl
+    change σ (polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (s,y)))+
+      h_ext (microscopicEuclidean (s,y))=cornerStaticEdgeSlice v p σ upper s y
+    rw [hext _ H,E]
+    cases upper <;> rfl
   apply zeroLineL1Trace_of_comparison_slice_modulus hδ0 hδρ W G hG hDG
   · intro y hy
     let U:=nativeCornerStrip 0 (Real.pi/2)
