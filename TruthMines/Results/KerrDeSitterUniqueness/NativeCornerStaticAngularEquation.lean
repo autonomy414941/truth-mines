@@ -65,7 +65,7 @@ private theorem logSin_first {w:OrbitPlane}(hw:w∈cornerStaticAngularDomain):
   change orbD 0 (fun w=>Real.log (g w)) w=0∧orbD 1 (fun w=>Real.log (g w)) w=_
   rw [orbD_log_at (gs.differentiable (by simp) w) hn 0,
     orbD_log_at (gs.differentiable (by simp) w) hn 1,h0,h1,zero_div]
-  rfl
+  exact ⟨rfl,rfl⟩
 
 private theorem orbD_sub_local {f g:OrbitPlane→ℝ}{w:OrbitPlane}
     (hf:DifferentiableAt ℝ f w)(hg:DifferentiableAt ℝ g w)(i:Fin 2):
@@ -154,11 +154,15 @@ private theorem separated_density_derivatives {q:E₂→ℝ}{H:ℝ→ℝ}
     change orbD i Q w=orbD i F w
     unfold orbD
     rw [hG.fderiv_eq]
-  have D0:orbD 0 F w=deriv H w.1*Real.sin (2*w.2):=
-    (sliceX_hasDeriv hF w.1 w.2).unique ((hH.differentiable (by simp) w.1).hasDerivAt.mul_const _)
+  have D0:orbD 0 F w=deriv H w.1*Real.sin (2*w.2):=by
+    apply (sliceX_hasDeriv hF w.1 w.2).unique
+    change HasDerivAt (fun s=>H s*Real.sin (2*w.2)) (deriv H w.1*Real.sin (2*w.2)) w.1
+    exact (hH.differentiable (by simp) w.1).hasDerivAt.mul_const _
   have D1:orbD 1 F w=H w.1*(2*Real.cos (2*w.2)):=by
     have d:HasDerivAt (fun θ=>Real.sin (2*θ)) (2*Real.cos (2*w.2)) w.2:=by
-      convert (Real.hasDerivAt_sin (2*w.2)).comp w.2 ((hasDerivAt_id w.2).const_mul 2) using 1 <;> ring
+      have d0:HasDerivAt (fun s:ℝ=>2*s) 2 w.2:=by
+        simpa using (hasDerivAt_id w.2).const_mul 2
+      convert (Real.hasDerivAt_sin (2*w.2)).comp w.2 d0 using 1 <;> try rfl <;> ring
     exact (sliceY_hasDeriv hF w.1 w.2).unique (d.const_mul _)
   have hval:q z=H w.1*Real.sin (2*w.2):=hsep z hz
   have sn:0<Real.sin (2*w.2):=Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2.1]) (by linarith [hw.2.2])
@@ -207,7 +211,9 @@ theorem cornerStaticAngularH_equation {q p:E₂→ℝ}{H:ℝ→ℝ}
   have gs:ContDiff ℝ ∞ g:=Real.contDiff_sin.comp (contDiff_const.mul contDiff_snd)
   have g1:orbD 1 g w=2*Real.cos (2*θ):=by
     have d:HasDerivAt (fun s=>Real.sin (2*s)) (2*Real.cos (2*θ)) θ:=by
-      convert (Real.hasDerivAt_sin (2*θ)).comp θ ((hasDerivAt_id θ).const_mul 2) using 1 <;> ring
+      have d0:HasDerivAt (fun s:ℝ=>2*s) 2 θ:=by
+        simpa using (hasDerivAt_id θ).const_mul 2
+      convert (Real.hasDerivAt_sin (2*θ)).comp θ d0 using 1 <;> try rfl <;> ring
     exact (sliceY_hasDeriv gs t θ).unique d
   have dh:ContDiffAt ℝ ∞ (orbD 1 h) w:=
     (hs.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
@@ -215,7 +221,6 @@ theorem cornerStaticAngularH_equation {q p:E₂→ℝ}{H:ℝ→ℝ}
       2*Real.cos (2*θ)*orbD 1 h w+Real.sin (2*θ)*orbD 1 (orbD 1 h) w:=by
     change orbD 1 (fun v=>g v*orbD 1 h v) w=_
     rw [orbD_mul_at (gs.differentiable (by simp) w) (dh.differentiableAt (by simp)),g1]
-    rfl
   have hL:orbD 0 (orbD 0 h) w+orbD 1 (orbD 1 h) w=Δ p z+1/(Real.sin θ)^2:=by
     change (1:ℝ)⁻¹^2*orbD 0 (orbD 0 h) w+orbD 1 (orbD 1 h) w=_ at hLap
     simpa using hLap
