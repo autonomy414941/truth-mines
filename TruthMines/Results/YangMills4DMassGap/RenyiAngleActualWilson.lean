@@ -102,6 +102,63 @@ theorem originalScoreCovariance_nonneg {b : ℝ} (hb : 0<b) (j : Fin p)
   rw [originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j hj hj',Complex.ofReal_re] at h
   exact h
 
+/-- The literal canonical energy insertion uses only the separated slab
+that contains the two adjacent spatial slices and the intervening temporal links. -/
+theorem originalSlabScore_zero_supported {m : ℕ} (hp : p=4*m) (hm : 2≤m)
+    (U V : GaugeConfig N Box) (hUV : ∀ e∈renyiSlab m,U e=V e) :
+    originalSlabScore (0:ZMod p) U=originalSlabScore 0 V := by
+  have hz (t : ZMod p) (ht : t.val≤m-1) :
+      spatialSliceAt (L:=Box) U t=spatialSliceAt (L:=Box) V t := by
+    funext j
+    unfold spatialSliceAt
+    apply hUV
+    simp only [renyiSlab,Finset.mem_filter,Finset.mem_univ,true_and,Fin.cons_zero,
+      j.property,ite_false]
+    exact Or.inl ht
+  have h0 := hz 0 (by simp)
+  have hv : (1:ZMod p).val=1 := by
+    rw [← Nat.cast_one]
+    exact ZMod.val_natCast_of_lt (by omega)
+  have h1 := hz 1 (by rw [hv]; omega)
+  have ht : temporalVertexFieldAt (L:=Box) U 0=temporalVertexFieldAt (L:=Box) V 0 := by
+    funext j
+    unfold temporalVertexFieldAt
+    apply hUV
+    simp only [renyiSlab,Finset.mem_filter,Finset.mem_univ,true_and,Fin.cons_zero,
+      ite_true,ZMod.val_zero]
+    exact Or.inl (by omega)
+  simp only [originalSlabScore_eq,zero_add,h0,h1,ht]
+
+/-- Arbitrarily many actual heat-bath updates in the first slab bound the
+long-time covariance of the *same signed insertion* used in the trace,
+not a different energy observable. -/
+theorem originalScoreCovariance_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤m)
+    (b : ℝ) (bs : List (Finset (Link4D Box))) (hbs : ∀ C∈bs,C⊆renyiSlab m) :
+    |originalScoreCovariance (N:=N) (S:=S) b ((2*m:ℕ):ZMod p)|≤
+      (∫ U,(blockHeatBath N b (renyiSlab m) (centeredOriginalScore b 0) U)^2
+        ∂wilsonMeasure N Box b) ∧
+    (∫ U,(blockHeatBath N b (renyiSlab m) (centeredOriginalScore b 0) U)^2
+        ∂wilsonMeasure N Box b)≤
+      ∫ U,(applyHeatBaths b bs (centeredOriginalScore b 0) U)^2 ∂wilsonMeasure N Box b := by
+  have hf : Continuous (centeredOriginalScore (N:=N) (S:=S) b (0:ZMod p)) :=
+    (continuous_originalSlabScore (N:=N) (S:=S) (p:=p) 0).sub continuous_const
+  have h := shifted_block_covariance_le (N:=N) (L:=Box) b ((2*m:ℕ):ZMod p)
+    (renyiSlab m) (renyiSlab_plaquetteSeparated hp hm) hf
+    (fun U V hUV => by unfold centeredOriginalScore; rw [originalSlabScore_zero_supported hp hm U V hUV])
+    bs hbs
+  simpa only [originalScoreCovariance,centeredOriginalScore,originalSlabScore_shift,zero_add] using h
+
+/-- The actual long-time quantity is bounded by the L² size after any
+finite collection of genuine slab heat-bath updates. -/
+theorem originalScoreK_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤m)
+    (b : ℝ) (bs : List (Finset (Link4D Box))) (hbs : ∀ C∈bs,C⊆renyiSlab m) :
+    (p:ℝ)*Real.sqrt (originalScoreCovariance (N:=N) (S:=S) b ((2*m:ℕ):ZMod p))≤
+      (p:ℝ)*Real.sqrt (∫ U,(applyHeatBaths b bs (centeredOriginalScore b 0) U)^2
+        ∂wilsonMeasure N Box b) := by
+  have h := originalScoreCovariance_heatBath_bound (N:=N) (S:=S) hp hm b bs hbs
+  exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ((le_abs_self _).trans (h.1.trans h.2)))
+    (by positivity)
+
 section TwoPeriods
 
 variable [NeZero (2*p)] [∀ i,NeZero ((Fin.cons (2*p) S : Fin 4→ℕ) i)]
@@ -200,6 +257,28 @@ theorem wilson_renyi_angle_deriv_bound_all {b : ℝ} (hb : 0<b) (j : Fin p)
     exact mul_nonneg (by norm_num) (by rw [← Real.arctan_zero]; exact Real.arctan_mono (Real.sqrt_nonneg _))
   rw [hmin.deriv_eq_zero,abs_zero]
   positivity
+
+/-- At the actual opposite time slice of a period divisible by four,
+the angular derivative is bounded by the norm after any sequence of
+heat-bath updates supported inside the separated slab. -/
+theorem wilson_renyi_halfPeriod_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤m)
+    {b : ℝ} (hb : 0<b) (bs : List (Finset (Link4D Box))) (hbs : ∀ C∈bs,C⊆renyiSlab m) :
+    |deriv (fun t=>angle (actualWilsonLogPurity (N:=N) (S:=S) (p:=p) t)) b|≤
+      (p:ℝ)*Real.sqrt (∫ U,(applyHeatBaths b bs (centeredOriginalScore b 0) U)^2
+        ∂wilsonMeasure N Box b) := by
+  let j : Fin p := ⟨2*m,by omega⟩
+  have hv : (ZMod.finEquiv p j).val=j.val := by
+    cases p with
+    | zero => exact Fin.elim0 j
+    | succ n => rfl
+  have hj : ZMod.finEquiv p j=((2*m:ℕ):ZMod p) := by
+    apply ZMod.val_injective p
+    rw [hv,ZMod.val_natCast_of_lt (by omega : 2*m<p)]
+    rfl
+  have h := wilson_renyi_angle_deriv_bound_all (N:=N) (S:=S) hb j
+    (by dsimp [j]; omega) (by dsimp [j]; omega)
+  rw [hj] at h
+  exact h.trans (originalScoreK_heatBath_bound hp hm b bs hbs)
 
 end TwoPeriods
 
