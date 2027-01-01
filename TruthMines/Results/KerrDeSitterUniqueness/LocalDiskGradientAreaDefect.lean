@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskGradientMeanDefect
+public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskGradientMoments
 import Mathlib.Tactic
 
 /-! # The actual local L¹ gradient approximation estimate
@@ -19,12 +20,6 @@ open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.MeasureTheory.SphereMeasure
 namespace TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
-
-theorem inverseDiskKernel_integrable {r : ℝ} (hr : 0<r) :
-    Integrable (inverseDiskKernel r) := by
-  unfold inverseDiskKernel
-  rw [integrable_indicator_iff measurableSet_ball]
-  simpa using continuous_mul_invNorm_integrableOn (f:=fun _=>1) continuous_const hr
 
 theorem inverseDiskKernel_integral {r : ℝ} (hr : 0<r) :
     (∫ y,inverseDiskKernel r y)=surfaceMass*r := by
