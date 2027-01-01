@@ -36,7 +36,7 @@ theorem secondBlowup_original_positive_mass {N:ℝ}(hN:0≤N):
       ∀(p Y:Plane→ℝ)(d:Plane→Fin 2→ℝ)(V:Plane→ℝ)
         (U:Set Plane)(c:Plane)(r:ℝ),
       IsOpen U→ContDiffOn ℝ ∞ p U→ContDiffOn ℝ ∞ Y U→ContinuousOn V U→
-      0<r→r≤1→closedBall c (8*r)⊆U→
+      0 < r → r ≤ 1 → closedBall c (8*r) ⊆ U →
       r^2*hyperbolicEnergy p Y c=1→
       (∀z∈closedBall c (4*r),r^2*hyperbolicEnergy p Y z≤4)→
       (∀z∈ball c (3*r),(∀i,|r*d z i|≤1)∧
