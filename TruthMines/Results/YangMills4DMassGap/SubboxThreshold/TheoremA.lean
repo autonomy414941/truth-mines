@@ -23,7 +23,7 @@ set_option maxHeartbeats 1000000
 
 open Set Finset
 open scoped BigOperators
-open TruthMines.Core.MeasureTheory.GaugeTheory WilsonThermal
+open TruthMines.Core.MeasureTheory.GaugeTheory WilsonThermal WilsonTransfer
 open TruthMines.Results.YangMills4DMassGap.ContinuumBridge
 open TruthMines.Results.YangMills4DMassGap.GrowingCube
 
@@ -39,7 +39,11 @@ private theorem ratio_cube_eq (N d t:ℕ)[NeZero d][NeZero t]{β:ℝ}(hb:0≤β)
     rw [hc]
     ring
   unfold subboxRatio subboxZ
-  rw [Z_eq,Z_eq,wilsonTwoBoxAlpha_partition,Real.exp_log (by positivity)]
+  rw [Z_eq,Z_eq,wilsonTwoBoxAlpha_partition]
+  have hp:0<partitionFunction N (Fin.cons (d*t) (twoBoxStage (d*t) 0)) β^2/
+      partitionFunction N (Fin.cons (2*(d*t)) (twoBoxStage (d*t) 0)) β:=
+    div_pos (pow_pos (partitionFunction_pos N _ β) _) (partitionFunction_pos N _ β)
+  rw [Real.exp_log hp]
   rw [partitionFunction_congr (congrArg (Fin.cons (d*t)) hS) β]
   have hdim:(Fin.cons (d*(2*t)) (scaledSpatial d c):Fin 4→ℕ)=Fin.cons (2*(d*t)) (twoBoxStage (d*t) 0):=by
     rw [hS]
@@ -60,7 +64,6 @@ private theorem next_seed_eq (N d:ℕ)[NeZero d]{β:ℝ}(hb:0≤β):
     subboxRatio N (2*d) hb 4 ![8,8,8]=subboxRatio N d hb 8 ![16,16,16]:=by
   rw [ratio_seed_eq,ratio_end_eq]
   simp only [←Nat.mul_assoc]
-  rfl
 
 theorem wilson_subbox_small_step (N L:ℕ)[NeZero L]{β:ℝ}(hb:0≤β)
     (h4:4∣L)(hα:wilsonTwoBoxAlpha N L hb≤(23/1000:ℝ)):
@@ -81,7 +84,7 @@ theorem wilson_subbox_small_step (N L:ℕ)[NeZero L]{β:ℝ}(hb:0≤β)
   have hcomp:(502561132571/500000000000:ℝ)≤∑i∈range 5,(511/100000:ℝ)^i/i.factorial:=by
     norm_num [Finset.sum_range_succ,Nat.factorial]
   have hh:=Real.exp_le_exp.mp (h.trans (hcomp.trans hex))
-  simpa only [←Nat.mul_assoc] using hh
+  simpa only [←Nat.mul_assoc,Nat.reduceMul,Nat.reducePow] using hh
 
 theorem wilson_subbox_five_step (N L:ℕ)[NeZero L]{β:ℝ}(hb:0≤β)
     (h4:4∣L)(hα:wilsonTwoBoxAlpha N L hb≤(3/50:ℝ)):
@@ -110,7 +113,7 @@ theorem wilson_subbox_five_step (N L:ℕ)[NeZero L]{β:ℝ}(hb:0≤β)
   have hcomp:(1015523202601/1000000000000:ℝ)≤∑i∈range 5,(1541/100000:ℝ)^i/i.factorial:=by
     norm_num [Finset.sum_range_succ,Nat.factorial]
   have hh:=Real.exp_le_exp.mp (h.trans (hcomp.trans hex))
-  simpa only [←Nat.mul_assoc] using hh
+  simpa only [←Nat.mul_assoc,Nat.reduceMul,Nat.reducePow] using hh
 
 /-- The requested strong uniform growing-cube gap now follows from
 the original 0.023 seed, on the actual multiples-of-four periods. -/
@@ -145,7 +148,7 @@ theorem growingLogPurity_five_step (N L:ℕ)[NeZero L](h4:4∣L)
   | succ j ih =>
     have hαj:wilsonTwoBoxAlpha N (2^(n+5+j)*L) ht.le≤(23/1000:ℝ):=by
       rw [←growingLogPurity_eq_twoBoxAlpha N L (n+5+j) ht.le]
-      exact ih
+      exact ih (by omega)
     have hs:=wilson_subbox_small_step N (2^(n+5+j)*L) ht.le (hdiv _) hαj
     rw [growingLogPurity_eq_twoBoxAlpha N L _ ht.le]
     have he:2^(n+5+(j+1))*L=2*(2^(n+5+j)*L):=by rw [show n+5+(j+1)=n+5+j+1 by omega,pow_succ];ring
@@ -157,6 +160,6 @@ theorem actual_growing_threshold_isLeast (N L:ℕ)[NeZero L](h4:4∣L)
     (hmax:∀n t,0≤t→(∀x,0≤x→x≤t→ growingLogPurity N L n x≤23/1000)→t≤b n):
     IsLeast {t:ℝ|0<t∧∀n,3/50≤growingLogPurity N L n t} B :=
   growing_threshold_isLeast N L b hB hLUB hmono hprefix hmax
-    (fun n t ht hα m hm=>growingLogPurity_five_step N L h4 n ht hα m hm)
+    (fun n _t ht hα m hm=>growingLogPurity_five_step N L h4 n ht hα m hm)
 
 end TruthMines.Results.YangMills4DMassGap.SubboxThreshold

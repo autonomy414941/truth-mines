@@ -141,7 +141,7 @@ private theorem scaled_excited_moment (T:ThermalTransfer H) {i:T.Index}
   classical
   have h:=hasSum_ite_sub_hasSum ((T.powers (d*t) (Nat.mul_pos hd ht)).div_const (T.value i^(d*t))) i
   refine (by
-    simpa only [ThermalTransfer.excess,div_pow,div_self (pow_pos hi (d*t)).ne'] using h : 
+    simpa only [ThermalTransfer.excess,div_pow,div_self (pow_pos hi (d*t)).ne'] using h :
     HasSum (fun j=>if j=i then 0 else (T.value j/T.value i)^(d*t)) (T.excess (d*t) i)).congr_fun ?_
   intro j
   unfold excitedBase
