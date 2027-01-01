@@ -30,10 +30,10 @@ theorem nativeCorner_physical_weighted_tail_bound {Λ r0 δ B d Mmax C_D Tstar:�
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(hCD:0≤C_D)
     (left north:Bool):
     ∃ Tmin≥max 2 Tstar,∃ C≥0,∀(S:Space)(T:GlobalTwist S),
-      S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
-      (∀t≥Tstar,nativeCornerDensityMoment S T left north r0 t≤C_D*Real.exp (-t))→
+      S.Λ=Λ → r0≤S.μ*Real.pi/2 →
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) →
+      nativePolarNormalization S T r0 δ B d≤Mmax →
+      (∀t≥Tstar,nativeCornerDensityMoment S T left north r0 t≤C_D*Real.exp (-t)) →
       let g:=fun x:E₂=>Real.exp (3*S.a (physicalTargetPoint S x))
       let K:=logCornerPhysicalQuarterRegion S left north r0 Tmin
       IntegrableOn g K volume∧(∫x in K,g x)≤C:=by
