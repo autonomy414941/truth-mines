@@ -70,7 +70,7 @@ theorem nativeCornerD0Normalized_turning_sequence_impossible
     intro z hz
     have E:microscopicEuclidean (z 0,z 1)=z:=by rw [←euclideanPlane_apply z,microscopicEuclidean_leftInv]
     have hzθ:z 1∈Icc 0 (Real.pi/2):=⟨hz.1.le,hz.2.le⟩
-    simpa only [H,E] using hform (z 0) (z 1) hzθ
+    simpa only [H,E,cornerMixedAmplitude] using hform (z 0) (z 1) hzθ
   let g:=fun z:E₂=>p z-Real.log (Real.sin (z 1))
   have hgs:ContDiffOn ℝ ∞ g U:=by
     intro z hz
