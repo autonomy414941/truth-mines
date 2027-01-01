@@ -29,6 +29,7 @@ private theorem laplacian_fourth_le {u : Plane→ℝ} {c : Plane} {s R A : ℝ}
     (hb : ∀ x∈ball c s, |Laplacian.laplacian u x|≤A) :
     diskFourthNorm (Laplacian.laplacian u) c s ≤
       ((surfaceMass/2)*s^2)^(1/4:ℝ)*A := by
+  have hmass := surfaceMass_pos
   obtain ⟨v,hv,_,hlap⟩ := exists_smooth_disk_extension hs hsR hu
   have hcont := laplacian_continuous hv
   have hI : (∫ x in ball c s, |Laplacian.laplacian u x|^(4:ℝ)) =
@@ -61,6 +62,7 @@ theorem positive_potential_fderiv_center {u V : Plane→ℝ} {c : Plane} {r R M 
     ‖fderiv ℝ u c‖≤
       2*((surfaceMass*32/(r/2)+2*Real.sqrt (r/2)*(surfaceMass/2)^(3/4:ℝ)*
         ((surfaceMass/2)*(r/2)^2)^(1/4:ℝ)*(M*32))/(surfaceMass/2))*u c := by
+  have hmass := surfaceMass_pos
   have hc := (h c (mem_ball_self hr)).1
   have hsmall := bounded_potential_smallness hr hrR hr1 hscale hM hV
     (fun x hx=>by rw [abs_of_nonneg (h x hx).2.1]; exact (h x hx).2.2.1)
@@ -106,6 +108,7 @@ theorem positive_potential_harnack_gradient {R M : ℝ} (hR : 0<R) (hM : 0≤M) 
   have hscale : 8*r*M≤1 := by
     have h := (le_div_iff₀ (show 0<8*(M+1) by positivity)).1 hrsmall
     nlinarith
+  have hmass := surfaceMass_pos
   let D := 2*((surfaceMass*32/(r/2)+2*Real.sqrt (r/2)*(surfaceMass/2)^(3/4:ℝ)*
       ((surfaceMass/2)*(r/2)^2)^(1/4:ℝ)*(M*32))/(surfaceMass/2))
   have hD : 0≤D := by dsimp [D]; positivity

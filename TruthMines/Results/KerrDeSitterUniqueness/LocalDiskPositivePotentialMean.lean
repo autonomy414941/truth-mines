@@ -94,7 +94,7 @@ theorem positive_potential_inner_bound {u V : Plane→ℝ} {c : Plane} {r R : �
     |u x| ≤ 64/(surfaceMass*r^2)*∫ y in ball c r, |u y| := H x hx
     _ ≤ 64/(surfaceMass*r^2)*((surfaceMass/2)*r^2*u c) := by
       rw [hi]
-      exact mul_le_mul_of_nonneg_left hm (by positivity)
+      exact mul_le_mul_of_nonneg_left hm (div_nonneg (by norm_num) (mul_nonneg surfaceMass_pos.le (sq_nonneg r)))
     _ = 32*u c := by field_simp [surfaceMass_pos.ne',hr.ne']; ring
 
 /-- A uniform small radius exists for every bounded nonnegative potential;
@@ -131,7 +131,7 @@ theorem bounded_potential_smallness {V : Plane→ℝ} {c : Plane} {r R M : ℝ}
       rw [show 8*Real.sqrt surfaceMass*r*(Real.sqrt surfaceMass*r*M)=
         (Real.sqrt surfaceMass)^2*(8*r*M)*r by ring,hs2]
     _ ≤ surfaceMass*1*1 :=
-      mul_le_mul (mul_le_mul_of_nonneg_left hscale surfaceMass_pos.le) hr1 hr.le (by positivity)
+      mul_le_mul (mul_le_mul_of_nonneg_left hscale surfaceMass_pos.le) hr1 hr.le (by simp [surfaceMass_pos.le])
     _ = surfaceMass := by ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
