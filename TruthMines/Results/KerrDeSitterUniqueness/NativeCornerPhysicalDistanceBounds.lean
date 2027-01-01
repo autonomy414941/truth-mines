@@ -54,10 +54,12 @@ theorem nativePhysicalRodMargin_le_cornerRadius (S:Space)(left north:Bool)
     · have E:S.μ*(Real.pi-z.1)=r*Real.cos θ:=by
         dsimp [z,logCornerMap,logCornerSide,logCornerSign,logCornerX,r]
         field_simp [S.μ_pos.ne']
+        ring
       exact H2.trans_eq E
     · have E:S.μ*z.1=r*Real.cos θ:=by
         dsimp [z,logCornerMap,logCornerSide,logCornerSign,logCornerX,r]
         field_simp [S.μ_pos.ne']
+        ring
       exact H1.trans_eq E
   have hy:D≤r*Real.sin θ:=by
     have H1:D≤z.2:=(min_le_right _ _).trans (min_le_left _ _)
@@ -106,14 +108,14 @@ theorem logCorner_currentNorm_logDensity_physical (S:Space)(T:GlobalTwist S)(lef
 /-- The original physical-coordinate estimate (5.6) on every late
 corner chart. This is a corner estimate, not yet a uniform global
 statement over all ordinary axis and horizon neighborhoods. -/
-theorem nativeCorner_physical_distance_estimate {Λ r0 δ B d Mmax:ℝ}
+theorem nativeCorner_physical_distance_estimate {Λ r0 δ B d₀ Mmax:ℝ}
     (hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)(hrδ:r0≤δ)(hδ:0<δ)
-    (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(left north:Bool):
+    (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d₀)(hMmax:0≤Mmax)(left north:Bool):
     ∃tmin≥2,∃K≥0,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
       tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
-      nativePolarNormalization S T r0 δ B d≤Mmax →
+      nativePolarNormalization S T r0 δ B d₀≤Mmax →
       ∀θ∈Ioo 0 (Real.pi/2),
       let q:=logCornerMap S.μ left north r0 (t,θ)
       let A:=actualTargetBackground S T
