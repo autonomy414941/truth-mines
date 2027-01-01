@@ -413,6 +413,45 @@ interpolated-response proof.
   modules do not assert all-sector physical clustering, a full
   universality theorem, or the stage-2 continuum Claim.
 
+## Exact finite ring reflection and supplied sweep comparison
+
+- [EvenRingDiameter.lean](EvenRingDiameter.lean),
+  [EvenRingReflection.lean](EvenRingReflection.lean),
+  [EvenRingUnitaryRemoval.lean](EvenRingUnitaryRemoval.lean), and
+  [ExteriorSquareTrace.lean](ExteriorSquareTrace.lean) are the four
+  exact finite modules from 15794d07d74d7ebb82e4e31cd48bfa0689e2f273.
+  They prove the balanced even-ring diameter, actual finite
+  Hilbert-Schmidt reflection inequality for absolute complex trace,
+  the finite local commuting-unitary removal with real target score,
+  and the same-period native exterior-square trace identity.
+  This is not the full interacting continuum convexity statement or
+  Claim 33. The actual Gauss/Hopf/Peter-Weyl convergence and the all-twist
+  Maxwell bound remain unproved here; the source intermediate bounds
+  with an invalid complex ordering and incorrect local adjacent
+  comparison are not adopted.
+- The exact thirteen-file completion of the separate sweep scope
+  05e6ef5ef05cf9ce3aa14bdb1d4bb87db9615190 adds
+  [OriginalFourierVariance.lean](OriginalFourierVariance.lean)
+  and the native thermal/temporal geometric chord identities,
+  [FourteenColorSweepComparison.lean](FourteenColorSweepComparison.lean)
+  and its ordered orthogonal projection layers, bounded-transform
+  and neighbor comparison, actual Wilson neighbor geometry and
+  pointwise nonneighbor commutation,
+  [StapleNormalizedAction.lean](StapleNormalizedAction.lean),
+  [StapleVarianceEnergy.lean](StapleVarianceEnergy.lean) and the
+  [StapleSpectralProjectionBound.lean](StapleSpectralProjectionBound.lean).
+  The actual centered Wilson action and covariance are connected
+  to the finite static variance identity. The ordered supplied
+  fourteen-color projections yield their bounded-transform estimate;
+  the actual conditional staple and low projection bounds retain
+  the genuine Hilbert projection and color-additive assumptions.
+  [DiffusiveWindowReduction.lean](DiffusiveWindowReduction.lean)
+  gives the conditional physical reduction using positive K,
+  the actual specified inequality and the local spectral measure.
+  Neither the full interacting fourteen-color L² schedule nor the
+  required interacting spectral-measure bound (12.1) is proved.
+  The earlier three-file diffusive checkpoint is reused unchanged.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
