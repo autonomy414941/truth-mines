@@ -95,8 +95,10 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
     have hj(z:ℝ×ℝ):‖iteratedFDeriv ℝ j.val f z‖≤δ:=by
       change ‖iteratedFDeriv ℝ j.val ((p a:ℝ×ℝ→ℝ)-(p b:ℝ×ℝ→ℝ)) z‖≤δ
       rw [iteratedFDeriv_sub_apply ((hpω a).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt
-        ((hpω b).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt,
-        (p a).val.iteratedFDeriv_eq_jet,(p b).val.iteratedFDeriv_eq_jet]
+        ((hpω b).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt]
+      change ‖iteratedFDeriv ℝ j.val ((p a).val:ℝ×ℝ→ℝ) z-
+        iteratedFDeriv ℝ j.val ((p b).val:ℝ×ℝ→ℝ) z‖≤δ
+      rw [(p a).val.iteratedFDeriv_eq_jet j,(p b).val.iteratedFDeriv_eq_jet j]
       exact (by
         have hdist:=BoundedContinuousFunction.dist_coe_le_dist
           (f:=(p a).val.val.1 j) (g:=(p b).val.val.1 j) z
