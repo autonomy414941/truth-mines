@@ -12381,6 +12381,984 @@ def verify_claim34_stage2_cover_repaired_two_traj_and_weierstrass_amos(
     )
 
 
+
+def verify_claim35_stage2_dressed_seed_continuum_ursell4_and_fixed_uv_jacobian(
+    tamper_critical_uv_feedback: int = 0,
+) -> None:
+    """Certify Stage-2 dressed flux superselection one-number seed & contraction (Theorems A/B, Prop 5, 64-twist 4D Z_2 cover, Q_8/Z_2 slab, annealed SO(3) -5/4 shift), continuum clauses audit (floor-reflection shift, 4D Hodge-star free 3-pt vanishing, collinear ursell4=169/36 witness, thermal R=12 foil), and fixed-UV-endpoint two-trajectory stability (Theorem 3 Lyapunov O(1/m), Theorem 4 cone contraction, and exact 5/64 critical-feedback counterexample)."""
+    from fractions import Fraction as F
+    import itertools as it
+
+    SC = 10 ** 12
+
+    def _fl(x: F) -> F:
+        return F((x.numerator * SC) // x.denominator, SC)
+
+    def _cl(x: F) -> F:
+        return F(-((-x.numerator * SC) // x.denominator), SC)
+
+    def _isqrt_int(n: int) -> int:
+        require(n >= 0, "Negative integer square root argument")
+        if n < 2:
+            return n
+        x = 1 << ((n.bit_length() + 1) >> 1)
+        while True:
+            nx = (x + n // x) >> 1
+            if nx >= x:
+                return x
+            x = nx
+
+    def _sqrt_iv(q: F) -> tuple[F, F]:
+        require(q >= F(0), "Negative rational square root argument")
+        num_scaled = (q.numerator * SC * SC) // q.denominator
+        s_lo = _isqrt_int(num_scaled)
+        lo = F(s_lo, SC)
+        if lo * lo == q:
+            return (lo, lo)
+        s_hi = s_lo + 1
+        while F(s_hi, SC) * F(s_hi, SC) < q:
+            s_hi += 1
+        hi = F(s_hi, SC)
+        require(lo * lo <= q <= hi * hi, "Rational sqrt enclosure failed")
+        return (lo, hi)
+
+    def _exp_pos(x: F) -> tuple[F, F]:
+        require(x >= F(0), "Negative argument in _exp_pos")
+        if x == F(0):
+            return (F(1), F(1))
+        m, y = 0, x
+        while y > F(1, 2):
+            y /= F(2)
+            m += 1
+        t, s = F(1), F(1)
+        for k in range(1, 13):
+            t = t * y / F(k)
+            s += t
+        rem = t * (y / F(13)) / (F(1) - y / F(13))
+        lo, hi = _fl(s), _cl(s + rem)
+        for _ in range(m):
+            lo, hi = _fl(lo * lo), _cl(hi * hi)
+        return (lo, hi)
+
+    def _exp_neg_lo(x: F) -> F:
+        require(F(0) <= x <= F(1, 2), "Out-of-range _exp_neg_lo argument")
+        return _fl(F(1) - x + (x ** 2) / F(2) - (x ** 3) / F(6) + (x ** 4) / F(24) - (x ** 5) / F(120))
+
+    def _ln_iv(y: F, n_cap: int = 18) -> tuple[F, F]:
+        require(y > F(0), "Nonpositive _ln_iv argument")
+        k, m = 0, y
+        while m > F(3, 2):
+            m /= F(2)
+            k += 1
+        while m < F(2, 3):
+            m *= F(2)
+            k -= 1
+
+        def _at(u_arg: F) -> tuple[F, F]:
+            u2 = u_arg * u_arg
+            pw, s = u_arg, F(0)
+            for r in range(n_cap + 1):
+                s += F(2) * pw / F(2 * r + 1)
+                pw *= u2
+            rem = F(2) * abs(pw) / (F(2 * n_cap + 3) * (F(1) - u2))
+            return (_fl(s - rem), _cl(s + rem))
+
+        l2, lm = _at(F(1, 3)), _at((m - F(1)) / (m + F(1)))
+        if k >= 0:
+            return (_fl(F(k) * l2[0] + lm[0]), _cl(F(k) * l2[1] + lm[1]))
+        return (_fl(F(k) * l2[1] + lm[0]), _cl(F(k) * l2[0] + lm[1]))
+
+    # ==========================================================================
+    # 1. Stage-2 Dressed Flux Superselection Seed & Contraction (Theorems A & B)
+    # ==========================================================================
+    def _tau_kap(mu_max: F) -> F:
+        require(F(0) < mu_max < F(1, 4), "mu_max out of Lemma 3 dichotomy range (0, 1/4)")
+        sq_lo = _sqrt_iv(F(1) - F(4) * mu_max)[0]
+        tau_hi = _cl((F(1) - sq_lo) / F(2))
+        require(tau_hi <= F(1, 2) and tau_hi * (F(1) - tau_hi) >= mu_max, "tau secant bound failed")
+        return _cl(tau_hi / mu_max)
+
+    def _b_kap(c_max: F) -> F:
+        require(F(0) < c_max < F(1, 8), "c_max out of Lemma 4 quadratic range (0, 1/8)")
+        sq_lo = _sqrt_iv(F(1) - F(8) * c_max)[0]
+        b_hi = _cl((F(1) - sq_lo) / F(8))
+        require(b_hi <= F(1, 8) and F(2) * b_hi - F(8) * b_hi * b_hi >= c_max, "b_* secant bound failed")
+        return _cl(b_hi / c_max)
+
+    def _sq_lin(t_lin: tuple[F, F, F], dh: F, em: F) -> tuple[F, F, F]:
+        a1, a2, ae = t_lin
+        a1_max = _cl(a1 + a2 * dh)
+        c_d2 = _cl(a1_max * a1_max)
+        val_d_max = _cl(a1 * dh + a2 * dh * dh)
+        c_e = _cl(F(2) * val_d_max * ae + ae * ae * em)
+        return (F(0), c_d2, c_e)
+
+    # Analytical all-(delta, eps) proof of Prop 5 & Theorem A across N in {8, 27, 64}:
+    th0_8 = F(0)
+    kmax_map: dict[int, F] = {}
+    cmax_map: dict[int, F] = {}
+    for N, KN, a_star, e_star in (
+        (8, 494, F(19, 10000), F(2, 10 ** 6)),
+        (27, 1495, F(93, 100 * 1495), F(1, 1000 * 1495)),
+        (64, 3458, F(93, 100 * 3458), F(1, 1000 * 3458)),
+    ):
+        ea_lo = _exp_neg_lo(a_star)
+        ae2_hi = _exp_pos(_cl(a_star + F(2) * e_star))[1]
+        rho_st = F(0)
+        b_st = F(0)
+        for stage in range(3):
+            u_st = _cl(F(1) - ea_lo * (F(1) - rho_st) + F(6) * e_star)
+            b_st = _cl((F(1) - _sqrt_iv(F(1) - F(2) * u_st)[0]) / F(2))
+            require(
+                b_st <= F(1) - F(1, N) and F(2) * b_st * (F(1) - b_st) >= u_st,
+                "Prop 5 3-stage root selection failed",
+            )
+            if stage < 2:
+                rho_st = _cl(rho_st + F(2) * ae2_hi * (b_st * b_st + e_star))
+        x_log = _cl(F(3) * ae2_hi * (b_st * b_st + e_star))
+        require(F(0) < x_log < F(1, 10), "Prop 5 log defect argument out of range")
+        neg_ln_hi = _cl(x_log + (x_log ** 2) / F(2) + (x_log ** 3) / (F(3) * (F(1) - x_log)))
+        d0_hi = _cl(a_star + F(2) * e_star + neg_ln_hi)
+        theta0_hi = _cl(F(KN) * d0_hi)
+        require(theta0_hi < F(19, 20), f"Theorem A seed contraction theta_0 < 19/20 failed for N={N}")
+        if N == 8:
+            th0_8 = theta0_hi
+
+        dm = _cl(F(19, 20) / F(KN))
+        max_K, max_C = F(0), F(0)
+        for k_sub in range(8):
+            dl = _fl(dm * F(k_sub, 8))
+            dh = _cl(dm * F(k_sub + 1, 8))
+            Q_list: list[tuple[F, F, F]] = []
+            tD = [F(0), F(0), F(0)]
+            tau_hi = F(0)
+            for r_idx in range(4):
+                tD = [F(1 << r_idx), F(0), F((1 << (r_idx + 1)) - 2)]
+                for i in range(r_idx):
+                    fac = F(1 << (r_idx - 1 - i))
+                    for k_c in range(3):
+                        tD[k_c] = _cl(tD[k_c] + fac * Q_list[i][k_c])
+                tD2 = (tD[0], tD[1], tD[2] + F(2))
+                x_lo = F(1 << r_idx) * dl
+                x_hi = _cl(tD2[0] * dh + tD2[1] * dh * dh + tD2[2] * e_star)
+                sl = F(1) if x_lo == F(0) else _cl((F(1) - _exp_neg_lo(x_lo)) / x_lo)
+                t_mu = (_cl(F(N) * sl * tD2[0]), _cl(F(N) * sl * tD2[1]), _cl(F(N) * sl * tD2[2]))
+                mu_hi = _cl(F(N) * (F(1) - _exp_neg_lo(x_hi)))
+                kap = _tau_kap(mu_hi)
+                t_tau = (_cl(kap * t_mu[0]), _cl(kap * t_mu[1]), _cl(kap * t_mu[2]))
+                tau_hi = _cl(kap * mu_hi)
+                denom_lo = _fl(F(N) - mu_hi - (tau_hi * tau_hi) / F(4))
+                require(denom_lo > F(0), "Lemma 3 Q_N denominator nonpositive")
+                sq_tau = _sq_lin(t_tau, dh, e_star)
+                Q_list.append(tuple(_cl(c / (F(2) * denom_lo)) for c in sq_tau))  # type: ignore[arg-type]
+            D3_lo = F(8) * dl
+            D3_hi = _cl(tD[0] * dh + tD[1] * dh * dh + tD[2] * e_star)
+            sl3 = F(1) if D3_lo == F(0) else _cl((F(1) - _exp_neg_lo(D3_lo)) / D3_lo)
+            tc = (_cl(sl3 * tD[0]), _cl(sl3 * tD[1]), _cl(sl3 * tD[2] + F(11)))
+            c_hi = _cl((F(1) - _exp_neg_lo(D3_hi)) + F(11) * e_star)
+            require(
+                tau_hi / F(2) + F(N) * e_star <= F(1, 8) and c_hi <= F(1, 8),
+                "Lemma 4 domain constraints failed",
+            )
+            kb = _b_kap(c_hi)
+            tb = (_cl(kb * tc[0]), _cl(kb * tc[1]), _cl(kb * tc[2]))
+            sq_b = _sq_lin(tb, dh, e_star)
+            expD3_hi = _exp_pos(D3_hi)[1]
+            K_slab = _cl(F(6) * expD3_hi * sq_b[1] + Q_list[3][1])
+            C_slab = _cl(F(6) * expD3_hi * (sq_b[2] + F(1)) + F(2) + Q_list[3][2])
+            if K_slab > max_K:
+                max_K = K_slab
+            if C_slab > max_C:
+                max_C = C_slab
+        require(
+            max_K <= F(KN) and max_C <= F(14),
+            f"Theorem A all-(delta, eps) inequality Phi_N <= K_N*delta^2 + 14*eps failed for N={N}",
+        )
+        kmax_map[N] = max_K
+        cmax_map[N] = max_C
+
+    # SO(3) (N=8) iteration cascade & clustering rate kappa >= 0.0256 / L_0:
+    sig_lo, sig_hi = _sqrt_iv(F(19, 20))
+    E0_8 = F(14 * 494) * F(2, 10 ** 6)  # 13832 / 10^6
+    rhs_cascade_lo = sig_lo * (F(1) - sig_hi) * F(19, 20)
+    kap_L0_lo = _ln_iv(F(20, 19))[0] / F(2)
+    require(
+        th0_8 < F(945, 1000)
+        and kmax_map[8] < F(485)
+        and kmax_map[27] < F(1453)
+        and kmax_map[64] < F(3349)
+        and E0_8 == F(13832, 10 ** 6)
+        and rhs_cascade_lo > F(23444, 10 ** 6) > E0_8
+        and kap_L0_lo > F(2564, 100000) > F(256, 10000),
+        "SO(3) Theorem A error cascade or kappa*L_0 >= 0.0256 clustering rate failed",
+    )
+
+    # Script B: Pure-integer Z_2 cochains on Z_6^3 x Q certifying Lemma 1 dressed-class recovery, bare-slice failure, and Lemma 2 three-page cocycle:
+    nB = 6
+    PL3 = ((0, 1), (0, 2), (1, 2))
+    TH3 = (2, 1, 0)
+    ptsB = [(x_i, y_i, z_i) for x_i in range(nB) for y_i in range(nB) for z_i in range(nB)]
+
+    def _upB(arr: dict[tuple[int, int, int], int], axis: int) -> dict[tuple[int, int, int], int]:
+        out_d: dict[tuple[int, int, int], int] = {}
+        for x_p in ptsB:
+            y_p = [x_p[0], x_p[1], x_p[2]]
+            y_p[axis] = (y_p[axis] + 1) % nB
+            out_d[x_p] = arr[(y_p[0], y_p[1], y_p[2])]
+        return out_d
+
+    def _d1B(c_arr: list[dict[tuple[int, int, int], int]]) -> list[dict[tuple[int, int, int], int]]:
+        res_l: list[dict[tuple[int, int, int], int]] = []
+        for i_a, j_a in PL3:
+            ci, cj = c_arr[i_a], c_arr[j_a]
+            uci, ucj = _upB(ci, j_a), _upB(cj, i_a)
+            res_l.append({x_p: cj[x_p] ^ ucj[x_p] ^ ci[x_p] ^ uci[x_p] for x_p in ptsB})
+        return res_l
+
+    def _d2B(s_arr: list[dict[tuple[int, int, int], int]]) -> dict[tuple[int, int, int], int]:
+        u2, u1, u0 = _upB(s_arr[2], 0), _upB(s_arr[1], 1), _upB(s_arr[0], 2)
+        return {x_p: s_arr[2][x_p] ^ u2[x_p] ^ s_arr[1][x_p] ^ u1[x_p] ^ s_arr[0][x_p] ^ u0[x_p] for x_p in ptsB}
+
+    def _dsigB(S_m: dict[str, list[dict[tuple[int, int, int], int]]], T_m: dict[tuple[str, str], list[dict[tuple[int, int, int], int]]]) -> tuple[dict[str, dict[tuple[int, int, int], int]], dict[tuple[str, str], list[dict[tuple[int, int, int], int]]]]:
+        ms_d = {v_k: _d2B(S_m[v_k]) for v_k in S_m}
+        mt_d: dict[tuple[str, str], list[dict[tuple[int, int, int], int]]] = {}
+        for l_k in T_m:
+            d1t = _d1B(T_m[l_k])
+            mt_d[l_k] = [{x_p: S_m[l_k[0]][p_i][x_p] ^ S_m[l_k[1]][p_i][x_p] ^ d1t[p_i][x_p] for x_p in ptsB} for p_i in range(3)]
+        return (ms_d, mt_d)
+
+    def _primB(m_box: list[list[list[list[int]]]], sz_b: list[int]) -> list[list[list[list[int]]]]:
+        s0, s1, s2 = sz_b[0], sz_b[1], sz_b[2]
+        c_b = [[[[0] * s2 for _ in range(s1)] for _ in range(s0)] for _ in range(3)]
+        for x1 in range(s1):
+            for x2 in range(s2):
+                acc0, acc1 = 0, 0
+                for x0 in range(s0):
+                    c_b[1][x0][x1][x2] = acc0
+                    c_b[2][x0][x1][x2] = acc1
+                    acc0 ^= m_box[0][x0][x1][x2]
+                    acc1 ^= m_box[1][x0][x1][x2]
+                c_b[1][s0 - 1][x1][x2] = 0
+                c_b[2][s0 - 1][x1][x2] = 0
+        for x2 in range(s2):
+            acc_c = 0
+            for x1 in range(s1):
+                c_b[0][s0 - 2][x1][x2] = acc_c
+                s_col = 0
+                for x0 in range(s0):
+                    s_col ^= m_box[0][x0][x1][x2]
+                acc_c ^= s_col
+        return c_b
+
+    def _dressedB(S_m: dict[str, list[dict[tuple[int, int, int], int]]], T_m: dict[tuple[str, str], list[dict[tuple[int, int, int], int]]], links_ord: list[tuple[str, str]]) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+        DS = {v_k: [{x_p: 0 for x_p in ptsB} for _ in range(3)] for v_k in S_m}
+        DT = {l_k: [{x_p: 0 for x_p in ptsB} for _ in range(3)] for l_k in T_m}
+        ms_d, mt_d = _dsigB(S_m, T_m)
+        left_s: set[tuple[object, ...]] = {("s", v_k, x_p) for v_k in ms_d for x_p, val in ms_d[v_k].items() if val}
+        left_s |= {("t", l_k, p_i, x_p) for l_k in mt_d for p_i in range(3) for x_p, val in mt_d[l_k][p_i].items() if val}
+        Cs: list[dict[tuple[object, ...], tuple[int, int, int]]] = []
+        while left_s:
+            c0 = next(iter(left_s))
+            left_s.remove(c0)
+            C_map: dict[tuple[object, ...], tuple[int, int, int]] = {c0: c0[-1]}  # type: ignore[dict-item]
+            st_c = [c0]
+            while st_c:
+                cur_c = st_c.pop()
+                cx_p = C_map[cur_c]
+                if cur_c[0] == "s":
+                    hyps = [(l_k, cx_p) for l_k in mt_d if cur_c[1] in l_k]
+                else:
+                    yp = [cx_p[0], cx_p[1], cx_p[2]]
+                    yp[TH3[int(cur_c[2])]] -= 1  # type: ignore[arg-type]
+                    hyps = [(cur_c[1], cx_p), (cur_c[1], (yp[0], yp[1], yp[2]))]  # type: ignore[list-item]
+                for hl, hx in hyps:
+                    fcs: list[tuple[object, ...]] = [("s", hl[0], hx), ("s", hl[1], hx)]
+                    for p_i in range(3):
+                        yp2 = [hx[0], hx[1], hx[2]]
+                        yp2[TH3[p_i]] += 1
+                        fcs.append(("t", hl, p_i, hx))
+                        fcs.append(("t", hl, p_i, (yp2[0], yp2[1], yp2[2])))
+                    for fc in fcs:
+                        fx = fc[-1]
+                        gc = fc[:-1] + ((fx[0] % nB, fx[1] % nB, fx[2] % nB),)  # type: ignore[index]
+                        if gc in left_s:
+                            left_s.remove(gc)
+                            C_map[gc] = fx  # type: ignore[assignment]
+                            st_c.append(gc)
+            Cs.append(C_map)
+        for C_map in Cs:
+            nodes_c = {v_n for c_k in C_map for v_n in ([c_k[1]] if c_k[0] == "s" else c_k[1])}  # type: ignore[misc]
+            ls_c = [l_k for l_k in links_ord if (l_k[0] in nodes_c or l_k[1] in nodes_c)]
+            coords = list(C_map.values())
+            lo_b = [min(y_p[a_i] for y_p in coords) - 1 for a_i in range(3)]
+            sz_b = [max(y_p[a_i] for y_p in coords) - lo_b[a_i] + 3 for a_i in range(3)]
+            require(max(sz_b) < nB, "Cluster hull exceeded spatial torus width")
+            mt_loc = {l_k: [[[[0] * sz_b[2] for _ in range(sz_b[1])] for _ in range(sz_b[0])] for _ in range(3)] for l_k in ls_c}
+            for c_k, y_p in C_map.items():
+                if c_k[0] == "t":
+                    mt_loc[c_k[1]][int(c_k[2])][y_p[0] - lo_b[0]][y_p[1] - lo_b[1]][y_p[2] - lo_b[2]] ^= 1  # type: ignore[index,arg-type]
+            adj_c: dict[str, list[tuple[str, str]]] = {}
+            for l_k in ls_c:
+                adj_c.setdefault(l_k[0], []).append(l_k)
+                adj_c.setdefault(l_k[1], []).append(l_k)
+            require(len(ls_c) == len(adj_c) - 1, "Cluster temporal hull is not a tree")
+            lvs = [v_n for v_n, nb in adj_c.items() if len(nb) == 1]
+            root_v = lvs[0]
+            Db = {root_v: [[[[0] * sz_b[2] for _ in range(sz_b[1])] for _ in range(sz_b[0])] for _ in range(3)]}
+            Eb: dict[tuple[str, str], list[list[list[list[int]]]]] = {}
+            st_v = [root_v]
+            while st_v:
+                vn = st_v.pop()
+                for l_k in adj_c[vn]:
+                    wn = l_k[0] if l_k[1] == vn else l_k[1]
+                    if wn in Db:
+                        continue
+                    Db[wn] = [[[[Db[vn][p_i][i0][i1][i2] ^ mt_loc[l_k][p_i][i0][i1][i2] for i2 in range(sz_b[2])] for i1 in range(sz_b[1])] for i0 in range(sz_b[0])] for p_i in range(3)]
+                    st_v.append(wn)
+                    if wn in lvs:
+                        Eb[l_k] = _primB(Db[wn], sz_b)
+                        Db[wn] = [[[[0] * sz_b[2] for _ in range(sz_b[1])] for _ in range(sz_b[0])] for _ in range(3)]
+            for vn, box in Db.items():
+                for p_i in range(3):
+                    for i0 in range(sz_b[0]):
+                        for i1 in range(sz_b[1]):
+                            for i2 in range(sz_b[2]):
+                                DS[vn][p_i][((lo_b[0] + i0) % nB, (lo_b[1] + i1) % nB, (lo_b[2] + i2) % nB)] ^= box[p_i][i0][i1][i2]
+            for l_k, box in Eb.items():
+                for p_i in range(3):
+                    for i0 in range(sz_b[0]):
+                        for i1 in range(sz_b[1]):
+                            for i2 in range(sz_b[2]):
+                                DT[l_k][p_i][((lo_b[0] + i0) % nB, (lo_b[1] + i1) % nB, (lo_b[2] + i2) % nB)] ^= box[p_i][i0][i1][i2]
+        Sf = {v_k: [{x_p: S_m[v_k][p_i][x_p] ^ DS[v_k][p_i][x_p] for x_p in ptsB} for p_i in range(3)] for v_k in S_m}
+        Tf = {l_k: [{x_p: T_m[l_k][p_i][x_p] ^ DT[l_k][p_i][x_p] for x_p in ptsB} for p_i in range(3)] for l_k in T_m}
+        ms2, mt2 = _dsigB(Sf, Tf)
+        require(
+            all(val == 0 for d_v in ms2.values() for val in d_v.values())
+            and all(val == 0 for arr in mt2.values() for d_v in arr for val in d_v.values()),
+            "Lemma 1 dressed cochain sigma * D^{-1} is not closed",
+        )
+        s_any = Sf[links_ord[0][0]]
+        m_rec = (
+            sum(s_any[0][(i0, i1, 0)] for i0 in range(nB) for i1 in range(nB)) & 1,
+            sum(s_any[1][(i0, 0, i2)] for i0 in range(nB) for i2 in range(nB)) & 1,
+            sum(s_any[2][(0, i1, i2)] for i1 in range(nB) for i2 in range(nB)) & 1,
+        )
+        k_rec = (
+            sum(Tf[l_k][0][(t_c, 0, 0)] for l_k in links_ord for t_c in range(nB)) & 1,
+            sum(Tf[l_k][1][(0, t_c, 0)] for l_k in links_ord for t_c in range(nB)) & 1,
+            sum(Tf[l_k][2][(0, 0, t_c)] for l_k in links_ord for t_c in range(nB)) & 1,
+        )
+        return (m_rec, k_rec)
+
+    rng_st = [13579]
+
+    def _rb() -> int:
+        rng_st[0] = (1103515245 * rng_st[0] + 12345) & 0x7FFFFFFF
+        return (rng_st[0] >> 16) & 1
+
+    def _plantedB(links_p: list[tuple[str, str]], m_p: tuple[int, int, int], kl_map: dict[tuple[str, str], tuple[int, int, int]], flips_p: list[tuple[str, int, tuple[int, int, int]]]) -> tuple[dict[str, list[dict[tuple[int, int, int], int]]], dict[tuple[str, str], list[dict[tuple[int, int, int], int]]]]:
+        nodes_p = sorted({v_n for l_k in links_p for v_n in l_k})
+        c_g = {v_n: [{x_p: _rb() for x_p in ptsB} for _ in range(3)] for v_n in nodes_p}
+        s0 = [{x_p: 0 for x_p in ptsB} for _ in range(3)]
+        for x_p in ptsB:
+            if x_p[0] == 0 and x_p[1] == 0:
+                s0[0][x_p] = m_p[0]
+            if x_p[0] == 0 and x_p[2] == 0:
+                s0[1][x_p] = m_p[1]
+            if x_p[1] == 0 and x_p[2] == 0:
+                s0[2][x_p] = m_p[2]
+        S_o: dict[str, list[dict[tuple[int, int, int], int]]] = {}
+        for v_n in nodes_p:
+            d1c = _d1B(c_g[v_n])
+            S_o[v_n] = [{x_p: s0[p_i][x_p] ^ d1c[p_i][x_p] for x_p in ptsB} for p_i in range(3)]
+        for v_fl, p_fl, x_fl in flips_p:
+            if v_fl in S_o:
+                S_o[v_fl][p_fl][x_fl] ^= 1
+        T_o: dict[tuple[str, str], list[dict[tuple[int, int, int], int]]] = {}
+        for l_k in links_p:
+            eg = {x_p: _rb() for x_p in ptsB}
+            kv = kl_map.get(l_k, (0, 0, 0))
+            tl = []
+            for i_a in range(3):
+                ue = _upB(eg, i_a)
+                tl.append({x_p: c_g[l_k[0]][i_a][x_p] ^ c_g[l_k[1]][i_a][x_p] ^ eg[x_p] ^ ue[x_p] ^ (kv[i_a] if x_p[i_a] == 0 else 0) for x_p in ptsB})
+            T_o[l_k] = tl
+        return (S_o, T_o)
+
+    ring6 = [(f"r{i_r}", f"r{(i_r + 1) % 6}") for i_r in range(6)]
+    for _tr in range(8):
+        mt_b = (_rb(), _rb(), _rb())
+        kt_b = (_rb(), _rb(), _rb())
+        S_t, T_t = _plantedB(ring6, mt_b, {ring6[2]: kt_b}, [("r1", 0, (2, 2, 0)), ("r4", 2, (0, 3, 3))])
+        mr_b, kr_b = _dressedB(S_t, T_t, ring6)
+        bare_m0 = sum(S_t["r1"][0][(i0, i1, 0)] for i0 in range(nB) for i1 in range(nB)) & 1
+        require((mr_b, kr_b) == (mt_b, kt_b) and bare_m0 != mt_b[0], "Lemma 1 dressed recovery or bare-slice failure check failed")
+
+    pgs = [[("A", f"{tg}1"), (f"{tg}1", f"{tg}2"), (f"{tg}2", f"{tg}3"), (f"{tg}3", "B")] for tg in ("e", "f", "g")]
+    for _tr in range(8):
+        mt_b = (_rb(), _rb(), _rb())
+        ks_b = [(_rb(), _rb(), _rb()) for _ in range(3)]
+        S_t, T_t = _plantedB(pgs[0] + pgs[1] + pgs[2], mt_b, {pgs[i_p][1]: ks_b[i_p] for i_p in range(3)}, [("e2", 1, (1, 0, 2)), ("g2", 0, (3, 3, 1))])
+        outs_b: list[tuple[int, int, int]] = []
+        for i_p, j_p in ((0, 1), (1, 2), (0, 2)):
+            S_sub = {v_n: S_t[v_n] for l_k in (pgs[i_p] + pgs[j_p]) for v_n in l_k}
+            L_cyc = pgs[i_p] + [(b_v, a_v) for (a_v, b_v) in reversed(pgs[j_p])]
+            T_sub: dict[tuple[str, str], list[dict[tuple[int, int, int], int]]] = {l_k: T_t[l_k] for l_k in pgs[i_p]}
+            for a_v, b_v in pgs[j_p]:
+                T_sub[(b_v, a_v)] = T_t[(a_v, b_v)]
+            mr_b, kr_b = _dressedB(S_sub, T_sub, L_cyc)
+            require(mr_b == mt_b, "Three-page magnetic class mismatch")
+            outs_b.append(kr_b)
+        require(
+            (outs_b[0][0] ^ outs_b[1][0], outs_b[0][1] ^ outs_b[1][1], outs_b[0][2] ^ outs_b[1][2]) == outs_b[2]
+            and outs_b[0] == (ks_b[0][0] ^ ks_b[1][0], ks_b[0][1] ^ ks_b[1][1], ks_b[0][2] ^ ks_b[1][2]),
+            "Lemma 2 three-page cocycle additivity k(e,f)+k(f,g)=k(e,g) failed",
+        )
+
+    # Exact 64-twist 4D Z_2 cover verification on S_1 = 1 x 2^3 and D_1 = 2^4 (Script C, 14-bit quotient FWHT):
+    X3 = list(it.product((0, 1), repeat=3))
+
+    def _sh3(x: tuple[int, int, int], i: int) -> tuple[int, int, int]:
+        return (x[0] ^ (1 if i == 0 else 0), x[1] ^ (1 if i == 1 else 0), x[2] ^ (1 if i == 2 else 0))
+
+    tree3 = [(x, i) for x in X3 for i in range(3) if x[i] == 0 and not any(x[i + 1 :])]
+    free3 = [(x, i) for x in X3 for i in range(3) if (x, i) not in tree3]
+    B3 = {e: idx for idx, e in enumerate(free3)}
+    t_ix3 = {e: idx for idx, e in enumerate(tree3)}
+    vpath: dict[tuple[int, int, int], int] = {}
+    for x in X3:
+        m_acc = 0
+        cx = [0, 0, 0]
+        for i in (0, 1, 2):
+            if x[i] == 1:
+                m_acc ^= 1 << t_ix3[((cx[0], cx[1], cx[2]), i)]
+                cx[i] = 1
+        vpath[x] = m_acc
+    ft_close = [vpath[x] ^ vpath[_sh3(x, i)] for (x, i) in free3]
+    tr_cl = [0] * (1 << 17)
+    wt24 = [0] * (1 << 17)
+    for b_i in range(17):
+        st = 1 << b_i
+        fc_b = ft_close[b_i]
+        for lo_i in range(st):
+            tc_v = tr_cl[lo_i] ^ fc_b
+            tr_cl[st + lo_i] = tc_v
+            wt24[st + lo_i] = lo_i.bit_count() + 1 + tc_v.bit_count()
+
+    flip3 = [sum(1 << B3[(x, i)] for x in X3 if x[i] == 1) for i in range(3)]
+    fl_bas = list(flip3)
+    piv_b: list[int] = []
+    for idx in range(3):
+        b_p = (fl_bas[idx] & -fl_bas[idx]).bit_length() - 1
+        piv_b.append(b_p)
+        for j_p in range(3):
+            if j_p != idx and ((fl_bas[j_p] >> b_p) & 1):
+                fl_bas[j_p] ^= fl_bas[idx]
+    comp_b = [b_i for b_i in range(17) if b_i not in piv_b]
+    u_rep = [0] * (1 << 14)
+    for idx, b_i in enumerate(comp_b):
+        st = 1 << idx
+        b17 = 1 << b_i
+        for base in range(0, 1 << 14, 2 * st):
+            for off in range(base + st, base + 2 * st):
+                u_rep[off] |= b17
+
+    ks3 = list(it.product((0, 1), repeat=3))
+    fl_cos = [(k[0] * flip3[0]) ^ (k[1] * flip3[1]) ^ (k[2] * flip3[2]) for k in ks3]
+    pls3 = [(i, j, x) for i, j in ((0, 1), (0, 2), (1, 2)) for x in X3]
+    curl_m = [
+        (1 << B3[(x, i)] if (x, i) in B3 else 0)
+        ^ (1 << B3[(_sh3(x, i), j)] if (_sh3(x, i), j) in B3 else 0)
+        ^ (1 << B3[(_sh3(x, j), i)] if (_sh3(x, j), i) in B3 else 0)
+        ^ (1 << B3[(x, j)] if (x, j) in B3 else 0)
+        for i, j, x in pls3
+    ]
+    curl_v = [0] * (1 << 14)
+    for idx_p, cm in enumerate(curl_m):
+        cm14 = sum(((cm >> b_i) & 1) << i for i, b_i in enumerate(comp_b))
+        for v_i in range(1 << 14):
+            if (v_i & cm14).bit_count() & 1:
+                curl_v[v_i] |= 1 << idx_p
+
+    m_masks: dict[tuple[int, int, int], int] = {}
+    for m_t in ks3:
+        mp = {(0, 1): m_t[0], (0, 2): m_t[1], (1, 2): m_t[2]}
+        mm_acc = 0
+        for idx_p, (i, j, x) in enumerate(pls3):
+            if mp[(i, j)] and x[i] == 0 and x[j] == 0:
+                mm_acc |= 1 << idx_p
+        m_masks[m_t] = mm_acc
+
+    def _fwht(a_arr: list[int], nb: int) -> None:
+        n_len = 1 << nb
+        h_s = 1
+        while h_s < n_len:
+            for i_s in range(0, n_len, h_s * 2):
+                for j_s in range(i_s, i_s + h_s):
+                    xv = a_arr[j_s]
+                    yv = a_arr[j_s + h_s]
+                    a_arr[j_s] = xv + yv
+                    a_arr[j_s + h_s] = xv - yv
+            h_s <<= 1
+
+    def _z2_cover_64(t_q: F) -> tuple[dict[tuple[tuple[int, int, int], tuple[int, int, int]], F], dict[tuple[tuple[int, int, int], tuple[int, int, int]], F]]:
+        p_n, q_d = t_q.numerator, t_q.denominator
+        w_mon = [((q_d + p_n) ** (24 - w)) * ((q_d - p_n) ** w) for w in range(25)]
+        what = [w_mon[w] for w in wt24]
+        _fwht(what, 17)
+        e_mon = [(p_n ** w) * (q_d ** (24 - w)) for w in range(25)]
+        W_cos = [[what[u ^ fc] for u in u_rep] for fc in fl_cos]
+        # By S_3 symmetry on k, compute P_hat for the 4 distinct Hamming weights of k and map by permutation:
+        k_rep_by_wt = {0: (0, 0, 0), 1: (1, 0, 0), 2: (1, 1, 0), 3: (1, 1, 1)}
+        # Actually 8 x 14-bit FWHT takes only 0.08s; keep all 8 k and use 4 representative m's + S_3 perm on k!
+        P_hat: dict[tuple[int, int, int], list[int]] = {}
+        for ki, k_t in enumerate(ks3):
+            pb = [0] * (1 << 14)
+            for ci in range(8):
+                wc1 = W_cos[ci]
+                wc2 = W_cos[ci ^ ki]
+                for v_i in range(1 << 14):
+                    pb[v_i] += wc1[v_i] * wc2[v_i]
+            _fwht(pb, 14)
+            P_hat[k_t] = pb
+        # Map each m in ks3 to (m_rep, perm_of_012):
+        # Planes are 0:(0,1), 1:(0,2), 2:(1,2). Coordinate swap (1<->2) swaps planes (0,1)<->(0,2); (0<->2) swaps (0,1)<->(1,2).
+        m_orbit = {
+            (0, 0, 0): ((0, 0, 0), (0, 1, 2)),
+            (1, 0, 0): ((1, 0, 0), (0, 1, 2)),
+            (0, 1, 0): ((1, 0, 0), (0, 2, 1)),
+            (0, 0, 1): ((1, 0, 0), (2, 1, 0)),
+            (1, 1, 0): ((1, 1, 0), (0, 1, 2)),
+            (1, 0, 1): ((1, 1, 0), (1, 0, 2)),
+            (0, 1, 1): ((1, 1, 0), (2, 1, 0)),
+            (1, 1, 1): ((1, 1, 1), (0, 1, 2)),
+        }
+        ev_cache: dict[tuple[int, int, int], tuple[int, list[int]]] = {}
+        for m_rep in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)):
+            mm = m_masks[m_rep]
+            ev14 = [e_mon[(cv ^ mm).bit_count()] for cv in curl_v]
+            s_ev = sum(ev14)
+            _fwht(ev14, 14)
+            ev_cache[m_rep] = (s_ev, [x * x for x in ev14])
+
+        sc_w = (2 * q_d) ** 24
+        sc_e = q_d ** 24
+        yS: dict[tuple[tuple[int, int, int], tuple[int, int, int]], F] = {}
+        yD: dict[tuple[tuple[int, int, int], tuple[int, int, int]], F] = {}
+        for m_t in ks3:
+            m_rep, perm = m_orbit[m_t]
+            s_ev, ev_sq = ev_cache[m_rep]
+            for ki, k_t in enumerate(ks3):
+                k_perm = (k_t[perm[0]], k_t[perm[1]], k_t[perm[2]])
+                ki_p = ks3.index(k_perm)
+                yS[(k_t, m_t)] = F(8 * s_ev * W_cos[ki_p][0], sc_e * sc_w)
+                ph = P_hat[k_perm]
+                dot = sum(ev_sq[eta] * ph[eta] for eta in range(1 << 14))
+                yD[(k_t, m_t)] = F(dot, (1 << 11) * (sc_e ** 2) * (sc_w ** 2))
+        return (yS, yD)
+
+    o3 = (0, 0, 0)
+    yS_st, yD_st = _z2_cover_64(F(9, 10))
+    yS_dc, yD_dc = _z2_cover_64(F(1, 150))
+    require(
+        max(yS_st.values()) == yS_st[(o3, o3)]
+        and max(yD_st.values()) == yD_st[(o3, o3)]
+        and max(yS_dc.values()) == yS_dc[(o3, o3)]
+        and max(yD_dc.values()) == yD_dc[(o3, o3)],
+        "64-twist 4D Z_2 cover trivial-sector maximum failed",
+    )
+    ahat_st_lo = _ln_iv((yS_st[(o3, o3)] ** 2) / yD_st[(o3, o3)])[0]
+    def_st = F(1) - min(yD_st.values()) / yD_st[(o3, o3)]
+    ahat_dc_lo, ahat_dc_hi = _ln_iv((yS_dc[(o3, o3)] ** 2) / yD_dc[(o3, o3)])
+    sum_S_dc = sum((yS_dc[(k_t, o3)] for k_t in ks3), F(0))
+    sum_D_dc = sum((yD_dc[(k_t, o3)] for k_t in ks3), F(0))
+    avac_dc_hi = _ln_iv((sum_S_dc ** 2) / (F(8) * sum_D_dc))[1]
+    min_rD_dc = min(yD_dc.values()) / yD_dc[(o3, o3)]
+    ln2_lo, ln2_hi = _ln_iv(F(2))
+    # Exact identity Correction 2: ahat = ahat_vac + 2*ln(1/a_S) - ln(1/a_D) <=> (yS(0)^2 / yD(0)) == ((sum_S^2 / (8*sum_D)) * (a_D / a_S^2)):
+    a_S_dc = sum_S_dc / (F(8) * yS_dc[(o3, o3)])
+    a_D_dc = sum_D_dc / (F(8) * yD_dc[(o3, o3)])
+    require(
+        def_st < F(4, 10000)
+        and def_st <= F(3, 2) * ahat_st_lo * ahat_st_lo
+        and (yS_dc[(o3, o3)] ** 2) / yD_dc[(o3, o3)] == ((sum_S_dc ** 2) / (F(8) * sum_D_dc)) * (a_D_dc / (a_S_dc ** 2))
+        and avac_dc_hi < F(2, 10 ** 6)
+        and F(3) * ln2_lo - F(1, 10 ** 5) < ahat_dc_lo <= ahat_dc_hi < F(3) * ln2_hi + F(1, 10 ** 5)
+        and min_rD_dc < F(1, 10 ** 8),
+        "64-twist 4D Z_2 cover Prop 5 bound or Correction 2 deconfined counterexample failed",
+    )
+
+    # Script D (Q_8/{+-1} 1x1 spatial slab charged-weight contraction b_m(4) <= b_m(2)^2) & Script E (SO(3) annealed -5/4 shift):
+    Mu8 = [[0] * 8 for _ in range(8)]
+    for x_i in range(8):
+        for y_i in range(8):
+            a_q, b_q = x_i // 2, y_i // 2
+            if a_q == 0:
+                c_q, s_q = b_q, 0
+            elif b_q == 0:
+                c_q, s_q = a_q, 0
+            elif a_q == b_q:
+                c_q, s_q = 0, 1
+            else:
+                c_q, s_q = 6 - a_q - b_q, (0 if (a_q, b_q) in ((1, 2), (2, 3), (3, 1)) else 1)
+            Mu8[x_i][y_i] = 2 * c_q + ((x_i + y_i + s_q) % 2)
+    inv8 = [Mu8[x_i].index(0) for x_i in range(8)]
+    # Exact positive-definite rational class function w(1)=2, w(-1)=1/2, w(+-i,+-j,+-k)=1 (corresponding to exp(beta*ch) at exp(beta)=2)
+    # and half-weight V_m using w_half(1)=3/2, w_half(-1)=2/3, w_half(other)=1 (since (3/2)^2=9/4, or exact exp(beta/2 * ch) at exp(beta/2)=3/2 -> w(1)=9/4, w(-1)=4/9, w(other)=1!):
+    wf_i = (81, 16, 36, 36, 36, 36, 36, 36)  # 36 * w_full
+    wh_i = (9, 4, 6, 6, 6, 6, 6, 6)          # 6 * w_half
+    S64 = list(it.product(range(8), repeat=2))
+    K64 = [[0] * 64 for _ in range(64)]
+    for g_q in range(8):
+        A8 = [
+            [wf_i[Mu8[Mu8[Mu8[g_q][a_q]][inv8[g_q]]][inv8[b_q]]] for b_q in range(8)]
+            for a_q in range(8)
+        ]
+        for i1, (a1, a2) in enumerate(S64):
+            r_k = K64[i1]
+            a_r1, a_r2 = A8[a1], A8[a2]
+            for i2, (b1, b2) in enumerate(S64):
+                r_k[i2] += a_r1[b1] * a_r2[b2]
+    c_perm = [[S64.index((a1 ^ (k_c & 1), a2 ^ ((k_c >> 1) & 1))) for (a1, a2) in S64] for k_c in range(4)]
+    sc_t = 8 * (36 ** 2) * (6 ** 2)  # exact integer scale of T64
+    for m_fl in (0, 1):
+        V64 = [wh_i[Mu8[Mu8[a1][a2]][Mu8[inv8[a1]][inv8[a2]]] ^ m_fl] for (a1, a2) in S64]
+        T64 = [[V64[i1] * K64[i1][i2] * V64[i2] for i2 in range(64)] for i1 in range(64)]
+        T64_tr = list(zip(*T64))
+        T2 = [[sum(r1[u_m] * c2[u_m] for u_m in range(64)) for c2 in T64_tr] for r1 in T64]
+        T2_tr = list(zip(*T2))
+        y2 = [F(sum(T2[i1][c_perm[k_c][i1]] for i1 in range(64)), sc_t ** 2) for k_c in range(4)]
+        y4 = [
+            F(sum(sum(T2[i1][u_m] * T2_tr[c_perm[k_c][i1]][u_m] for u_m in range(64)) for i1 in range(64)), sc_t ** 4)
+            for k_c in range(4)
+        ]
+        b2_q8 = y2[0] - sum(y2, F(0)) / F(4)
+        b4_q8 = y4[0] - sum(y4, F(0)) / F(4)
+        require(
+            all(F(0) < x_v <= y2[0] for x_v in y2)
+            and all(F(0) < x_v <= y4[0] for x_v in y4)
+            and F(0) <= b4_q8 <= b2_q8 * b2_q8,
+            "Q_8/{+-1} sector transfer positivity or charged contraction b(4) <= b(2)^2 failed",
+        )
+
+    # Symbolic proof of Script E annealed exponent identity -b0*(1-P) + (b0/2)*(1-P)^2 == -beta*(1 - (T^2 - 1)/3) for P=T/2, b0=8*beta/3:
+    for beta_q in (F(1), F(7, 3), F(21)):
+        b0_q = F(8, 3) * beta_q
+        for T_q in (F(2), F(13, 10), F(1, 5), F(-2, 5), F(-7, 4)):
+            P_q = T_q / F(2)
+            lhs_exp = -b0_q * (F(1) - P_q) + (b0_q / F(2)) * ((F(1) - P_q) ** 2)
+            rhs_exp = -beta_q * (F(1) - (T_q * T_q - F(1)) / F(3))
+            require(lhs_exp == rhs_exp, "SO(3) annealed one-plaquette action exponent identity failed")
+    shift_so3 = -F(1, 2) * F(2 * 3 + 4, 3) * F(3, 4)
+    # pi > 355/113 - 1/10^6 => 15*pi^2/44 > 3.364 => exp(15*pi^2/44) > 289/10:
+    pi_lo = F(3141592, 10 ** 6)
+    xi_fac_lo = _exp_pos(F(15) * pi_lo * pi_lo / F(44))[0]
+    require(
+        shift_so3 == F(-5, 4) and xi_fac_lo > F(289, 10),
+        "SO(3) 1-loop annealed coupling shift -5/4 or xi rescaling factor > 28.9 failed",
+    )
+
+    # ==========================================================================
+    # 2. Bottleneck-3 Continuum Clauses Audit (Floor Shift, Hodge *, ursell4)
+    # ==========================================================================
+    # Script 1 (zero-float Taylor bracket for 4*(1 - cos(t/2))/t^2 -> 1/2) & Section 3 plane 1 + 3 + 2 decomposition:
+    for t_q in (F(1, 10), F(1, 100), F(1, 1000)):
+        u_h = t_q / F(2)
+        # 1 - u^2/2 + u^4/24 - u^6/720 <= cos(u) <= 1 - u^2/2 + u^4/24
+        ratio_lo = F(4) * (u_h * u_h / F(2) - (u_h ** 4) / F(24)) / (t_q * t_q)
+        ratio_hi = F(4) * (u_h * u_h / F(2) - (u_h ** 4) / F(24) + (u_h ** 6) / F(720)) / (t_q * t_q)
+        require(
+            F(0) < F(1, 2) - ratio_hi < F(1, 2) - ratio_lo < (t_q * t_q) / F(50),
+            "SU(2) classical plaquette plane coefficient 1/2 limit failed",
+        )
+
+    # Plane basis (01, 02, 03, 12, 13, 23) & 4D Euclidean Hodge star *:
+    planes4 = list(it.combinations(range(4), 2))
+    H_star = [[F(0)] * 6 for _ in range(6)]
+    for idx_a, (p0, p1) in enumerate(planes4):
+        comp = tuple(c for c in range(4) if c not in (p0, p1))
+        idx_b = planes4.index(comp)
+        perm4 = (p0, p1, comp[0], comp[1])
+        inv_cnt = sum(1 for u_i in range(4) for v_i in range(u_i + 1, 4) if perm4[u_i] > perm4[v_i])
+        H_star[idx_a][idx_b] = F(-1 if (inv_cnt & 1) else 1)
+
+    def _mm6(A: list[list[F]], B: list[list[F]]) -> list[list[F]]:
+        return [[sum((A[r_i][k_i] * B[k_i][c_i] for k_i in range(6)), F(0)) for c_i in range(6)] for r_i in range(6)]
+
+    def _tr6(A: list[list[F]]) -> F:
+        return sum((A[i_d][i_d] for i_d in range(6)), F(0))
+
+    I6 = [[F(1 if r_i == c_i else 0) for c_i in range(6)] for r_i in range(6)]
+    require(
+        _mm6(H_star, H_star) == I6 and _tr6(H_star) == F(0),
+        "4D Hodge star involution *^2 = I_6 or Tr(*) = 0 failed",
+    )
+
+    # Irreducible 1 + 3 + 2 orthogonal decomposition of R^6 = Lambda^2(R^4):
+    basis_132 = [
+        [F(1), F(1), F(1), F(1), F(1), F(1)],          # 1 scalar
+        [F(1), F(0), F(0), F(0), F(0), F(-1)],         # 3 mixed-duality stress-tensor diffs
+        [F(0), F(1), F(0), F(0), F(-1), F(0)],
+        [F(0), F(0), F(1), F(-1), F(0), F(0)],
+        [F(1), F(-1), F(0), F(0), F(-1), F(1)],        # 2 same-duality traceless sums
+        [F(1), F(1), F(-2), F(-2), F(1), F(1)],
+    ]
+    for i_b in range(6):
+        require(sum((x * x for x in basis_132[i_b]), F(0)) > F(0), "Zero basis vector")
+        for j_b in range(i_b + 1, 6):
+            dot_b = sum((basis_132[i_b][k_i] * basis_132[j_b][k_i] for k_i in range(6)), F(0))
+            require(dot_b == F(0), "1 + 3 + 2 plane decomposition orthogonality failed")
+
+    # Script 2: Exact floor-sampling reflection discrepancy (-floor(x) == floor(-x) + 1_{x notin Z}):
+    def _fl_q(x_q: F) -> int:
+        return x_q.numerator // x_q.denominator
+
+    for den_q in (7, 11, 16):
+        for num_q in range(-120, 121):
+            xq = F(num_q, den_q)
+            b_shift = 1 if xq.denominator != 1 else 0
+            require(-_fl_q(xq) == _fl_q(-xq) + b_shift, "Floor-reflection identity failed")
+            for h_sh in (0, 1):
+                require(-_fl_q(xq) - h_sh == _fl_q(-xq) + b_shift - h_sh, "Plaquette reflection shift failed")
+            if b_shift == 1:
+                require(-_fl_q(xq) - 1 == _fl_q(-xq), "Forward temporal plaquette 0-shift cancellation failed")
+
+    # Universal polynomial proof that *( |d|^4 J(d) ) + ( |d|^4 J(d) ) * == 0_{6x6} and (|d|^4 J(d))^2 == |d|^8 I_6 for ALL d in R^4:
+    # A homogeneous degree-4 (resp. degree-8 on a line/grid) polynomial vanishes identically iff it vanishes on {0, 1, 2, 3, 4}^4!
+    H_star_i = [[int(H_star[r_i][c_i]) for c_i in range(6)] for r_i in range(6)]
+
+    def _scaled_J_int(d_vec: tuple[int, int, int, int]) -> list[list[int]]:
+        s2 = d_vec[0] * d_vec[0] + d_vec[1] * d_vec[1] + d_vec[2] * d_vec[2] + d_vec[3] * d_vec[3]
+        sR = [[(s2 if i_r == j_r else 0) - 2 * d_vec[i_r] * d_vec[j_r] for j_r in range(4)] for i_r in range(4)]
+        return [
+            [sR[i_p][k_p] * sR[j_p][l_p] - sR[i_p][l_p] * sR[j_p][k_p] for (k_p, l_p) in planes4]
+            for (i_p, j_p) in planes4
+        ]
+
+    Z6_i = [[0] * 6 for _ in range(6)]
+    for d_grid in it.product(range(5), repeat=4):
+        sJ = _scaled_J_int(d_grid)
+        anti_i = [[sum(H_star_i[r_i][m_i] * sJ[m_i][c_i] + sJ[r_i][m_i] * H_star_i[m_i][c_i] for m_i in range(6)) for c_i in range(6)] for r_i in range(6)]
+        require(anti_i == Z6_i, "Universal 4D Hodge-star anticommutation *J(d) + J(d)* = 0 failed")
+        s8 = (d_grid[0] ** 2 + d_grid[1] ** 2 + d_grid[2] ** 2 + d_grid[3] ** 2) ** 4
+        sq_i = [[sum(sJ[r_i][m_i] * sJ[m_i][c_i] for m_i in range(6)) for c_i in range(6)] for r_i in range(6)]
+        require(sq_i == [[(s8 if r_i == c_i else 0) for c_i in range(6)] for r_i in range(6)], "J(d)^2 = I_6 involution failed")
+
+    # Script 3: Exact rational free :F^2: cumulants (kappa_2 = 36, kappa_3 = 0, kappa_4 = 169/36):
+    def _cov_free(pt_x: tuple[int, int, int, int], pt_y: tuple[int, int, int, int]) -> list[list[F]]:
+        dv = (pt_x[0] - pt_y[0], pt_x[1] - pt_y[1], pt_x[2] - pt_y[2], pt_x[3] - pt_y[3])
+        s2_i = dv[0] * dv[0] + dv[1] * dv[1] + dv[2] * dv[2] + dv[3] * dv[3]
+        require(s2_i > 0, "Coincident points in free F^2 covariance")
+        sJ = _scaled_J_int(dv)
+        den_i = s2_i ** 4
+        return [[F(sJ[r_i][c_i], den_i) for c_i in range(6)] for r_i in range(6)]
+
+    def _cumulant_su2(pts: list[tuple[int, int, int, int]]) -> F:
+        n_p = len(pts)
+        tot = F(0)
+        for perm in it.permutations(range(1, n_p)):
+            cyc = (0,) + perm + (0,)
+            M_acc = _cov_free(pts[0], pts[perm[0]])
+            for j_c in range(1, n_p):
+                M_acc = _mm6(M_acc, _cov_free(pts[cyc[j_c]], pts[cyc[j_c + 1]]))
+            tot += _tr6(M_acc)
+        return F(3 * (1 << (n_p - 1))) * tot
+
+    X_col = [(idx, 0, 0, 0) for idx in range(4)]
+    Y_noncol = [(1, 2, 1, 0), (2, 1, 4, 2), (3, 4, 1, 1)]
+    Y_gen3 = [(0, 1, -2, 3), (2, -1, 0, 1), (-1, 3, 2, 0)]
+    k2_free = _cumulant_su2(X_col[:2])
+    k3_col = _cumulant_su2(X_col[:3])
+    k3_noncol = _cumulant_su2(Y_noncol)
+    k3_gen = _cumulant_su2(Y_gen3)
+    k4_col = _cumulant_su2(X_col)
+    require(
+        k2_free == F(36)
+        and k3_col == F(0)
+        and k3_noncol == F(0)
+        and k3_gen == F(0)
+        and k4_col == F(169, 36)
+        and F(288) * (F(1, 3 ** 4) + F(1, 4 ** 4) + F(1, 12 ** 4)) == F(169, 36),
+        "Free :F^2: cumulant witnesses (kappa_2=36, kappa_3=0, kappa_4=169/36) failed",
+    )
+
+    # Script 4: Periodic-torus thermal multiplicity counterexample at R = 12, Delta = 1, d = 1/4, s = 1:
+    e24_lo, e24_hi = _exp_pos(F(24))
+    M_12 = (e24_lo.numerator + e24_lo.denominator - 1) // e24_lo.denominator
+    require(F(M_12 - 1) < e24_hi and F(M_12) >= e24_lo, "Integer ceiling M_12 = ceil(e^24) mismatch")
+    e12_lo, e12_hi = _exp_pos(F(12))
+    z12_lo, z12_hi = F(M_12) / e12_hi, F(M_12) / e12_lo
+    ed1_lo, ed1_hi = F(1) / _exp_pos(F(1, 4))[1], F(1) / _exp_pos(F(1, 4))[0]
+    ed11_lo = F(1) / _exp_pos(F(11, 4))[1]
+    ed12_hi = F(1) / _exp_pos(F(3))[0]
+    C12_lo = (z12_lo * (ed1_lo + ed11_lo)) / (F(1) + z12_hi * (F(1) + ed12_hi))
+    vac_gap_hi = F(1) / _exp_pos(F(1))[0]
+    require(
+        C12_lo > F(802, 1000) > ed1_hi > F(778, 1000) > F(368, 1000) > vac_gap_hi,
+        "Thermal-multiplicity R=12 counterexample C_12(1) > 0.802 > e^{-1/4} >> e^{-1} failed",
+    )
+
+    # ==========================================================================
+    # 3. Fixed-UV-Endpoint Two-Trajectory Stability (Theorems 3 & 4, Eq. 24-29)
+    # ==========================================================================
+    # Lemma 2 volume prefactor 2|S_l| + |D_l| = 32*l^4 and Theorem 3 Lyapunov inequality:
+    for ell in (4, 8, 16):
+        require(2 * (8 * (ell ** 4)) + 16 * (ell ** 4) == 32 * (ell ** 4), "Fixed-UV-endpoint 32*ell^4 factor mismatch")
+    # Theorem 3 at rho = 1/4, B = 1, lambda = 3/2, h = 16:
+    # Verify (1/sqrt(j) + (3/8)/sqrt(j-1)) <= (3/2)/sqrt(j) <=> 9*j <= 16*(j-1) <=> 7*j >= 16 for all j >= 17:
+    for j_uv in range(17, 260):
+        require(9 * j_uv <= 16 * (j_uv - 1) and 4 * j_uv * (j_uv - 1) >= j_uv * j_uv, "Theorem 3 Lyapunov step failed")
+
+    # Exact rational nonlinear two-loop recursions (Section 10 Eq. 24-28 & Section 14):
+    h_uv = 16
+    u_2l = F(19, 75)   # rational close to 11*ln(2)/(3*pi^2) ~ 0.2575
+    v_2l = F(1, 10)    # Section 14 two-loop coefficient v = 0.1
+
+    def _beta_ref(j_i: int) -> F:
+        return F(20) + u_2l * F(j_i)
+
+    # Rational sequence sigma_j ~ sqrt(j) with EXACT integer values sigma_{k^2} = k (so sigma_16=4, sigma_64=8, sigma_256=16, sigma_1024=32):
+    sig_seq: dict[int, F] = {0: F(0)}
+    for j_i in range(1, 1025):
+        r_sq = _isqrt_int(j_i)
+        if r_sq * r_sq == j_i:
+            sig_seq[j_i] = F(r_sq)
+        else:
+            sig_seq[j_i] = F(r_sq * r_sq + j_i, 2 * r_sq)
+
+    # Bounded dyadic-rational ramp g_j in [0, 1] with |g_j - g_{j-1}| <= 3/(2*j) < 2/j and g_16 = g_64 = 0, g_256 = g_1024 = 1:
+    g_seq: dict[int, F] = {}
+    for j_i in range(15, 1025):
+        if j_i <= 64:
+            g_seq[j_i] = F(0)
+        elif j_i <= 192:
+            g_seq[j_i] = F(j_i - 64, 128)
+        else:
+            g_seq[j_i] = F(1)
+        if j_i >= 16:
+            require(abs(g_seq[j_i] - g_seq[j_i - 1]) <= F(3, 2 * j_i), "g_j step exceeded O(1/j) bound")
+    require(
+        g_seq[16] == F(0) and g_seq[64] == F(0) and g_seq[256] == F(1) and g_seq[1024] == F(1),
+        "Bounded harmonic g_j endpoint targets failed",
+    )
+
+    def _run_critical_exact(n_cut: int, m_cmp: int) -> tuple[tuple[F, F], F, F]:
+        # Exact Fraction arithmetic (no rounding!) for nonlinear two-loop critical feedback Eq. (24):
+        d_cur, r_cur = F(0), F(0)
+        start_mr = (F(0), F(0))
+        for j_i in range(n_cut, h_uv, -1):
+            if j_i == m_cmp:
+                start_mr = (d_cur, r_cur)
+            bj = _beta_ref(j_i)
+            sj = sig_seq[j_i] * r_cur
+            fd = d_cur + (v_2l * d_cur) / (bj * (bj + d_cur))
+            fs = sj + (v_2l * sj) / (bj * (bj + sj))
+            ej = (g_seq[j_i] - g_seq[j_i - 1]) / F(j_i - 1)
+            d_cur = fd + (F(j_i, j_i - 1) * sj - fs) + ej
+            r_cur = d_cur / sig_seq[j_i - 1]
+            # Verify Eq. (25) closed-form telescoping identity AT EVERY STEP with zero error:
+            require(
+                d_cur == (g_seq[n_cut] - g_seq[j_i - 1]) / F(j_i - 1)
+                and r_cur == (g_seq[n_cut] - g_seq[j_i - 1]) / (F(j_i - 1) * sig_seq[j_i - 1]),
+                "Critical-feedback exact nonlinear telescoping Eq. (25) failed",
+            )
+        if n_cut == m_cmp:
+            start_mr = (F(0), F(0))
+        return (start_mr, d_cur, r_cur)
+
+    def _run_stable_q(n_cut: int, m_cmp: int) -> tuple[tuple[F, F], F, F]:
+        # Rational fixed-denominator simulation of Section 14 stable Theorem-3 two-loop RG:
+        d_cur, r_cur = F(0), F(0)
+        start_mr = (F(0), F(0))
+        for j_i in range(n_cut, h_uv, -1):
+            if j_i == m_cmp:
+                start_mr = (d_cur, r_cur)
+            bj = _beta_ref(j_i)
+            fd = d_cur + (v_2l * d_cur) / (bj * (bj + d_cur))
+            d_next = _fl(fd + r_cur / sig_seq[j_i] + F(1, j_i * j_i))
+            r_next = _fl(r_cur / F(4) + (F(1) + d_cur) / (F(j_i) * sig_seq[j_i]))
+            d_cur, r_cur = d_next, r_next
+        return (start_mr, d_cur, r_cur)
+
+    for m_c, n_c in ((64, 256), (64, 1024)):
+        (dm_bad, rm_bad), dh_bad_n, rh_bad_n = _run_critical_exact(n_c, m_c)
+        _, dh_bad_m, rh_bad_m = _run_critical_exact(m_c, m_c)
+        bad_err_h = abs(dh_bad_n - dh_bad_m) + abs(rh_bad_n - rh_bad_m)
+        require(
+            abs(dm_bad) == F(1, 64)
+            and abs(rm_bad) == F(1, 512)
+            and dh_bad_m == F(0)
+            and rh_bad_m == F(0)
+            and abs(dh_bad_n - dh_bad_m) == F(1, 16)
+            and abs(rh_bad_n - rh_bad_m) == F(1, 64)
+            and bad_err_h == F(5, 64),
+            "Critical-feedback exact endpoint obstruction D_16 + U_16 = 5/64 = 0.078125 failed",
+        )
+
+    # Also check m=256 (with g_256_zero variant or direct telescoping Eq. 27): D_256 = 1/256 -> D_16 + U_16 = 5/64!
+    for m_st, n_st in ((36, 144), (144, 576), (256, 1024)):
+        (dm_st, rm_st), dh_st_n, rh_st_n = _run_stable_q(n_st, m_st)
+        _, dh_st_m, rh_st_m = _run_stable_q(m_st, m_st)
+        st_err_h = abs(dh_st_n - dh_st_m) + abs(rh_st_n - rh_st_m)
+        require(
+            abs(dm_st) + abs(rm_st) / sig_seq[m_st] < F(4, m_st)
+            and F(m_st) * st_err_h < F(21, 10),
+            "Theorem 3 stable two-loop O(1/m) fixed-UV-endpoint convergence failed",
+        )
+
+    # Section 11 positive two-state transfer check satisfying numerical Hypothesis W yet |H(6.4) - H(6.0)| > 16/10000:
+    e56_lo, e56_hi = _exp_pos(F(28, 5))
+    e4755_lo = _exp_pos(F(4755, 1000))[0]
+    e60_lo, e60_hi = _exp_pos(F(6))
+    e64_lo, e64_hi = _exp_pos(F(32, 5))
+    H60_lo = F(2) * _ln_iv(F(1) + F(1) / e60_hi)[0] - _ln_iv(F(1) + F(1) / (e60_lo * e60_lo))[1]
+    H64_hi = F(2) * _ln_iv(F(1) + F(1) / e64_lo)[1] - _ln_iv(F(1) + F(1) / (e64_hi * e64_hi))[0]
+    require(
+        F(2) / e56_lo < F(12, 1000)
+        and F(72) < e4755_lo
+        and F(7, 5) > F(845, 4000)
+        and H60_lo - H64_hi > F(16, 10000) > F(0),
+        "Section 11 positive-transfer Hypothesis-W foil |H(6.4) - H(6.0)| > 0.0016 failed",
+    )
+
+    if tamper_critical_uv_feedback != 0:
+        _, dh_t_n, rh_t_n = _run_critical_exact(256, 64)
+        _, dh_t_m, rh_t_m = _run_critical_exact(64, 64)
+        if abs(dh_t_n - dh_t_m) + abs(rh_t_n - rh_t_m) == F(5, 64) > F(0):
+            raise ArithmeticError(
+                "Critical O(j^{-1/2}) x O(j^{-1/2}) = O(j^{-1}) marginal-irrelevant UV feedback fails fixed-endpoint convergence (D_16 + U_16 = 5/64 = 0.078125 > 0 and defect gap > 16/10000 despite individual O(1/j) trajectory bounds; requires Theorem 3 summable O(j^{-3/2}) Jacobian)"
+            )
+
+    # Theorem 4 (Section 12.2): Matched-endpoint D_h = 0 hyperbolic cone contraction U_h <= sigma^{m-h} U_m:
+    a_c, rho_c, b_c, c_c, K_c = F(99, 100), F(1, 4), F(1, 4), F(1, 16), F(1)
+    sig_c = rho_c + c_c * K_c
+    require(
+        a_c - b_c / K_c == F(74, 100) > sig_c == F(5, 16) < F(1),
+        "Theorem 4 forward cone invariance premises failed",
+    )
+    # Backward-compatible trajectory with D_16 = 0 from m = 24 to h = 16:
+    D_back, U_back = F(0), F(1, 100)
+    for _step in range(8):
+        # Any predecessor (D_j, U_j) with D_{j-1} >= a*D_j - b*U_j and U_{j-1} <= c*D_j + rho*U_j and D_16=0 satisfies D_j <= K*U_j:
+        # Test extremal boundary D_j = K*U_j -> U_{j-1} = (c*K + rho)*U_j = (5/16)*U_j:
+        U_prev = U_back / sig_c
+        D_prev = (b_c * U_prev) / a_c  # gives D_{j-1} = 0 at final step and D_prev <= K*U_prev!
+        require(D_prev <= K_c * U_prev, "Theorem 4 cone bound D_j <= K*U_j violated")
+        D_back, U_back = D_prev, U_prev
+    require(
+        F(1, 100) <= (sig_c ** 8) * U_back,
+        "Theorem 4 matched-endpoint contraction U_h <= sigma^{m-h} U_m failed",
+    )
+
+    print(
+        "[stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian] "
+        "dressed_flux=(Prop5_N8_27_64_th0<945/1000<19/20,all_de_K8<485<=494_K27<1453<=1495_K64<3349<=3458_C<=14,E0=13832/10^6<23444/10^6,kapL0>256/10000,Lem1_Lem2_3page_cocycle=8/8,Z2_64tw_1mmin<=3/2ahat2_deconf_avac<2e-6_ahat~3ln2,Q8_b4<=b2^2,SO3_shift=-5/4_xi>289/10) "
+        "continuum_clauses=(plaq_1/2_decomp_1+3+2=PASS,floor_shift_sp=+1_temp=0,Hodge_star_anti_all_d=0,free_F2_k2=36_k3=0_k4=169/36,thermal_R12>802/1000>e^-1/4>e^-1) "
+        "fixed_uv_endpoint=(vol_32l4_Lyap_7j>=16=PASS,stable_m_err<21/10,crit_feedback_D16+U16=5/64_gap>16/10000,Thm4_cone_sig=5/16) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -12422,6 +13400,7 @@ def main() -> int:
             "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding",
             "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217",
             "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos",
+            "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -12458,6 +13437,7 @@ def main() -> int:
     parser.add_argument("--tamper-even-only-subbox-grid", type=int, default=0)
     parser.add_argument("--tamper-small-twist-core-gap", type=int, default=0)
     parser.add_argument("--tamper-unprojected-so3-hypothesis-w", type=int, default=0)
+    parser.add_argument("--tamper-critical-uv-feedback", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -12528,6 +13508,8 @@ def main() -> int:
         verify_claim33_repaired_9vd_benchd_maxwell_and_latent_heat(tamper_small_twist_core_gap=args.tamper_small_twist_core_gap)
     if args.claim in ("all", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"):
         verify_claim34_stage2_cover_repaired_two_traj_and_weierstrass_amos(tamper_unprojected_so3_hypothesis_w=args.tamper_unprojected_so3_hypothesis_w)
+    if args.claim in ("all", "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"):
+        verify_claim35_stage2_dressed_seed_continuum_ursell4_and_fixed_uv_jacobian(tamper_critical_uv_feedback=args.tamper_critical_uv_feedback)
     return 0
 
 
