@@ -39,7 +39,7 @@ theorem cornerBandCylinderEquiv_coords (upper:Bool)(z:E₂):
     (cornerNormalPlaneEquiv upper (cornerNormalPlaneEquiv false z)) 1=_
   rw [cornerNormalPlaneEquiv_apply,cornerNormalPlaneEquiv_apply,cornerNormalOrbit_apply,
     euclideanPlane_apply,cornerNormalOrbit_apply,euclideanPlane_apply]
-  simp [cornerNormalOffset,cornerNormalSign]
+  simp [cornerNormalOffset,cornerNormalSign,microscopicEuclidean]
 
 theorem cornerBandCylinderEquiv_preserving (upper:Bool):
     MeasurePreserving (cornerBandCylinderEquiv upper) volume volume:=
