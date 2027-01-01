@@ -99,6 +99,7 @@ private theorem integral_color_assemble (hL : ∀ ν,2 ∣ L ν) (c : F4)
     hmp.symm.integrable_comp_of_integrable hF
   rw [integral_prod_symm _ hI]
   simp_rw [he]
+  rfl
 
 private theorem color_holonomy_eq_update (hL : ∀ ν,2 ∣ L ν) (c : F4)
     (u : ForestLinkSub (rainbowClass hL c) → SUN 2)
@@ -163,11 +164,16 @@ private theorem integral_staple_bessel (z : ℂ) (U : GaugeConfig 2 L) (e : Link
     change r * ((g*V).1.trace.re)/2 = _
     unfold halfTrace
     ring
-  simp_rw [h,Complex.ofReal_mul,mul_assoc]
-  have he := integral_mul_right_eq_self (μ:=sunHaar 2)
-    (fun g : SUN 2 => Complex.exp ((z*(r:ℂ))*(halfTrace g:ℂ))) V
-  rw [← mul_assoc]
-  rw [he,integral_complex_exp_halfTrace]
+  have hφ : (fun g : SUN 2 => Complex.exp
+      (z*(((g.1*linkStapleMatrix U e).trace.re/2:ℝ):ℂ))) =
+      (fun g : SUN 2 => Complex.exp ((z*(r:ℂ))*(halfTrace (g*V):ℂ))) := by
+    funext g
+    rw [h,Complex.ofReal_mul]
+    congr 1
+    ring
+  rw [hφ,integral_mul_right_eq_self (μ:=sunHaar 2)
+    (fun g : SUN 2 => Complex.exp ((z*(r:ℂ))*(halfTrace g:ℂ))) V,
+    integral_complex_exp_halfTrace]
 
 /-- The exponent-free Bessel marginal of the actual unshifted SU(2)
 Wilson partition on every even periodic four-torus. -/
@@ -201,7 +207,8 @@ theorem rainbow_bessel_marginal (hL : ∀ ν,2 ∣ L ν) (c : F4) (z : ℂ) :
     congr 1
     rw [← Finset.mul_sum,← Finset.mul_sum,← Complex.ofReal_sum,← Complex.ofReal_sum,
       rainbow_action_eq_staple_sum hL c u v]
-  simp_rw [he]
+  change (∫ u : ForestLinkSub C → SUN 2,F (assembleForestChordCfg C u v) ∂forestHaar 2 C)=_
+  rw [funext he]
   unfold forestHaar
   rw [integral_fintype_prod_eq_prod]
   exact Finset.prod_congr rfl fun e _=>integral_staple_bessel z (forestChordEmbed C v) e.1
@@ -218,7 +225,6 @@ theorem unshiftedWilsonPartition_imaginary_positive (hL : ∀ ν,2 ∣ L ν) (c 
   let r (v : ChordLinkSub C → SUN 2) (e : ForestLinkSub C) :=
     su2StapleScale (forestChordEmbed C v) e.1
   let G (v : ChordLinkSub C → SUN 2) := ∏ e : ForestLinkSub C,omega4 (y*r v e)
-  rw [rainbow_bessel_marginal hL c]
   have he (v : ChordLinkSub C → SUN 2) :
       (∏ e : ForestLinkSub C,(∑' k : ℕ,((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)^k/
           ((k.factorial:ℂ)*((k+1).factorial:ℂ)))) = (G v:ℂ) := by
@@ -227,9 +233,14 @@ theorem unshiftedWilsonPartition_imaginary_positive (hL : ∀ ν,2 ∣ L ν) (c 
     refine Finset.prod_congr rfl fun e _=>?_
     rw [show (y:ℂ)*Complex.I*(r v e:ℂ)=((y*r v e:ℝ):ℂ)*Complex.I by push_cast; ring,
       normalizedBesselSeries_one_imaginary]
-  change (∫ v,∏ e : ForestLinkSub C,(∑' k : ℕ,((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)^k/
-      ((k.factorial:ℂ)*((k+1).factorial:ℂ))) ∂chordHaar 2 C).im=0 ∧ _
-  simp_rw [he,integral_complex_ofReal,Complex.ofReal_im,Complex.ofReal_re]
+  have hIntegral : unshiftedWilsonPartition 2 L ((y:ℂ)*Complex.I) =
+      ((∫ v : ChordLinkSub C → SUN 2,G v ∂chordHaar 2 C : ℝ):ℂ) := by
+    rw [rainbow_bessel_marginal hL c]
+    change (∫ v : ChordLinkSub C → SUN 2,∏ e : ForestLinkSub C,
+      (∑' k : ℕ,((((y:ℂ)*Complex.I)*(r v e:ℂ))^2/4)^k/
+        ((k.factorial:ℂ)*((k+1).factorial:ℂ))) ∂chordHaar 2 C)=_
+    rw [funext he,integral_complex_ofReal]
+  rw [hIntegral,Complex.ofReal_im,Complex.ofReal_re]
   have hG : Continuous G := by
     unfold G
     apply continuous_finsetProd
