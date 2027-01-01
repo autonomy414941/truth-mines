@@ -61,7 +61,8 @@ theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
     have hPr:Measurable (fun r:ℝ=>P (r,s)):=Pm.comp measurable_prodMk_right
     rw [newton_lintegral_polar3 (f:=fun w=>F (w,s)) (Fm.comp measurable_prodMk_right),
       ←lintegral_const_mul C hPr]
-    apply le_trans _ (lintegral_mono' Measure.restrict_le_self le_rfl)
+    have hle:(∫⁻ r in Ioi (0:ℝ),C*P (r,s))≤∫⁻ r:ℝ,C*P (r,s):=lintegral_mono' Measure.restrict_le_self le_rfl
+    apply le_trans _ hle
     apply lintegral_mono_ae
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
     have hr0:0<r:=hr
