@@ -112,7 +112,7 @@ theorem nativeOpenAxis_fixedChart_decay
   have hlocal(j:ℕ):NativeCornerLocalDiskInputs q sigma (D.center j) (D.radius j):=by
     rw [←eq,←es]
     apply cornerEscaping_one_disk M (fun _=>0) f s hM hM1 (D.center j) (D.positive j)
-      (mul_nonneg (by norm_num) hK) (axisDefectConstant_nonneg B) (fun _=>V)
+      (mul_nonneg (show (0:ℝ)≤2 by norm_num) hK) (axisDefectConstant_nonneg B) (fun _=>V)
     exact hp.mono fun n hn=>⟨hn,(D.enlarged j).trans hsub⟩
   have hs:∀n,ContDiff ℝ ∞ (sigma n):=nativeOpenAxisNormalizedSigmaFamily_smooth S T north r0 δ B d a
   have hq(K':Set E₂)(_hK':IsCompact K')(hKU:K'⊆U):∀ᶠ n in atTop,∀z∈K',
