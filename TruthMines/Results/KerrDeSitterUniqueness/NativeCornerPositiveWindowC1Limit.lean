@@ -73,7 +73,7 @@ theorem nativeCornerD0Normalized_limit_global_sine_of_positive_windows
     intro ε hε
     filter_upwards [(Metric.tendstoUniformlyOn_iff.mp (hlim {z} isCompact_singleton
       (singleton_subset_iff.mpr hz))) ε hε] with n hn
-    exact hn z (by simp)
+    simpa only [q,dist_comm] using hn z (by simp)
   have hbounds:∀ᶠ n in atTop,c*Real.sin (2*θ)≤q n z∧q n z≤C*Real.sin (2*θ):=by
     filter_upwards [hclass,ht.eventually_ge_atTop tup,ht.eventually_ge_atTop (tup-s),
       ht.eventually_ge_atTop (tmin-s),hwin |s| (abs_nonneg s)] with n hn htc hts ht0 hwd
@@ -158,11 +158,11 @@ theorem nativeCornerD0Normalized_positive_window_C1_limit
           TendstoUniformlyOn (fun n=>fderiv ℝ (q n)) (fderiv ℝ v) atTop K)∧
         (∀K:Set E₂,IsCompact K→K⊆U→
           let P:=fun n=>nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n)
-          let Σ:=fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)
+          let sConf:=fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)
           TendstoUniformlyOn P p atTop K∧
           TendstoUniformlyOn (fun n=>fderiv ℝ (P n)) (fderiv ℝ p) atTop K∧
-          TendstoUniformlyOn Σ σ atTop K∧
-          TendstoUniformlyOn (fun n=>fderiv ℝ (Σ n)) (fderiv ℝ σ) atTop K)∧
+          TendstoUniformlyOn sConf σ atTop K∧
+          TendstoUniformlyOn (fun n=>fderiv ℝ (sConf n)) (fderiv ℝ σ) atTop K)∧
         ∃c>0,∃C≥0,∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
           c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
           v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ):=by
@@ -200,12 +200,12 @@ theorem nativeCornerD0Normalized_positive_window_C1_limit
         (fun z hz=>(hvg z (hKV hz)).fderiv.symm)⟩
   have hlimp:∀K:Set E₂,IsCompact K→K⊆U→
       let P:=fun n=>nativeCornerD0NormalizedP (S' n) (T' n) left north r0 (t' n)
-      let Σ:=fun n=>nativeCornerD0NormalizedSigma (S' n) (T' n) left north r0 (t' n)
+      let sConf:=fun n=>nativeCornerD0NormalizedSigma (S' n) (T' n) left north r0 (t' n)
       TendstoUniformlyOn P p atTop K∧
       TendstoUniformlyOn (fun n=>fderiv ℝ (P n)) (fderiv ℝ p) atTop K∧
-      TendstoUniformlyOn Σ σ atTop K∧
-      TendstoUniformlyOn (fun n=>fderiv ℝ (Σ n)) (fderiv ℝ σ) atTop K:=by
-    intro K hK hKU P Σ
+      TendstoUniformlyOn sConf σ atTop K∧
+      TendstoUniformlyOn (fun n=>fderiv ℝ (sConf n)) (fderiv ℝ σ) atTop K:=by
+    intro K hK hKU P sConf
     have H:=hlimP K hK hKU
     exact ⟨H.1,corner_uniform_congr_target H.2.1 (fun z hz=>(hpj z (hKU hz)).fderiv.symm),
       H.2.2.1,corner_uniform_congr_target H.2.2.2 (fun z hz=>(hσk z (hKU hz)).fderiv.symm)⟩
