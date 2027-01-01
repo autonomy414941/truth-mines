@@ -32,7 +32,8 @@ theorem cornerInterior_sliceY_hasDeriv {h:OrbitPlane→ℝ}
     (s θ:ℝ)(hθ:θ∈Ioo 0 (Real.pi/2)):
     HasDerivAt (fun y=>h (s,y)) (orbD 1 h (s,θ)) θ:=by
   have hu:IsOpen ((univ:Set ℝ)×ˢIoo 0 (Real.pi/2)):=isOpen_univ.prod isOpen_Ioo
-  have hD:=((hs.contDiffAt (hu.mem_nhds ⟨mem_univ s,hθ⟩)).differentiableAt (by simp)).hasFDerivAt
+  have hmem:(s,θ)∈((univ:Set ℝ)×ˢIoo 0 (Real.pi/2)):=⟨mem_univ s,hθ⟩
+  have hD:=((hs.contDiffAt (hu.mem_nhds hmem)).differentiableAt (by simp)).hasFDerivAt
   have H:=hD.comp_hasDerivAt θ ((hasDerivAt_const θ s).prodMk (hasDerivAt_id θ))
   exact H
 
@@ -59,7 +60,7 @@ theorem cornerInterior_slice_continuous_extension {h:OrbitPlane→ℝ}
     exact ⟨(lt_min hθ₀.1 hθ.1).trans_le hy.1,hy.2.trans_lt (max_lt hθ₀.2 hθ.2)⟩
   have hd(y:ℝ)(hy:y∈uIcc θ₀ θ):HasDerivAt (fun y=>h (s,y)) (g₀ y) y:=by
     have hy':y∈Ioo 0 ℓ:=hsub hy
-    rw [show g₀ y=g y from indicator_of_mem ⟨hy'.1,hy'.2.le⟩ _]
+    rw [show g₀ y=g y from indicator_of_mem (show y∈Ioc 0 ℓ from ⟨hy'.1,hy'.2.le⟩) _]
     exact cornerInterior_sliceY_hasDeriv hs s y hy'
   have H:=intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hgi.intervalIntegrable (a:=θ₀) (b:=θ))
   change h (s,θ₀)+(∫y in θ₀..θ,g₀ y)=h (s,θ)
@@ -84,12 +85,14 @@ theorem cornerLegendre_angular_constant_of_ae_modes {h:OrbitPlane→ℝ}
     filter_upwards [hInt,hzero] with t ht hz
     obtain ⟨f,hf,he⟩:=cornerInterior_slice_continuous_extension hs t ht
     have H(j:ℕ)(hj:0<j):(∫θ in (0:ℝ)..Real.pi/2,Real.sin (2*θ)*cornerLegendreProfile j θ*f θ)=0:=by
-      rw [←hz j hj]
-      unfold cornerLegendreMode
-      simp only [intervalIntegral.integral_of_le (by positivity:0≤Real.pi/2),integral_Ioc_eq_integral_Ioo]
-      apply integral_congr_ae
-      filter_upwards [ae_restrict_mem (μ:=(volume:Measure ℝ)) (measurableSet_Ioo (a:=0) (b:=Real.pi/2))] with θ hθ
-      rw [he θ hθ]
+      calc
+        _=cornerLegendreMode h j t:=by
+          unfold cornerLegendreMode
+          simp only [intervalIntegral.integral_of_le (by positivity:0≤Real.pi/2),integral_Ioc_eq_integral_Ioo]
+          apply integral_congr_ae
+          filter_upwards [ae_restrict_mem (μ:=(volume:Measure ℝ)) (measurableSet_Ioo (a:=0) (b:=Real.pi/2))] with θ hθ
+          rw [he θ hθ]
+        _=0:=hz j hj
     have HC:=cornerLegendre_slice_constant_of_positive_modes_zero hf.continuousOn H
     exact (he θ₁ h₁).symm.trans ((HC (Ioo_subset_Icc_self h₁)).trans
       ((HC (Ioo_subset_Icc_self h₂)).symm.trans (he θ₂ h₂)))
@@ -103,7 +106,7 @@ theorem cornerLegendre_angular_derivative_zero_of_ae_modes {h:OrbitPlane→ℝ}
     (hs:ContDiffOn ℝ ∞ h ((univ:Set ℝ)×ˢIoo 0 (Real.pi/2)))
     (hInt:∀ᵐ s:ℝ ∂volume,IntervalIntegrable (fun θ=>orbD 1 h (s,θ)) volume 0 (Real.pi/2))
     (hmode:∀j:ℕ,0<j→cornerLegendreMode h j=ᵐ[volume] fun _=>0):
-    ∀s θ:ℝ,θ∈Ioo 0 (Real.pi/2)→orbD 1 h (s,θ)=0:=by
+    ∀s θ:ℝ,θ∈Ioo 0 (Real.pi/2) → orbD 1 h (s,θ)=0:=by
   intro s θ hθ
   have he:(fun y=>h (s,y))=ᶠ[𝓝 θ] fun _=>h (s,θ):=by
     filter_upwards [Ioo_mem_nhds hθ.1 hθ.2] with y hy
