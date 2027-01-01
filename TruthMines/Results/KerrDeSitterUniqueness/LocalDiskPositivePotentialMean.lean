@@ -49,7 +49,7 @@ private theorem superharmonic_disk_mean_origin {u : Plane→ℝ}
   rw [← hball,intervalIntegral.integral_mul_const] at hle
   have hlin : (∫ t in (0:ℝ)..r, t)=r^2/2 := by simp
   rw [hlin] at hle
-  convert hle using 1 <;> ring
+  convert hle using 1; ring
 
 /-- The actual normalized disk mean of a locally smooth superharmonic
 function is at most the center value. -/
