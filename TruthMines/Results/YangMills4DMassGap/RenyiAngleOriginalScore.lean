@@ -26,37 +26,36 @@ variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ}
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 local notation "Cfg" => SliceSpace S N
 
-/-- Actual signed one-step action for any period profile. -/
-def originalSlabScoreGeneric {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ)]
-    (t : ZMod (L' 0)) (U : GaugeConfig N L') : ℝ :=
-  slabScoreReal (spatialSliceAt U t)
-    (sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1)))
-
-set_option backward.isDefEq.respectTransparency true in
-theorem continuous_originalSlabScoreGeneric {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ)]
+/-- The native continuous pair of adjacent spatial fields, with temporal transport. -/
+def originalSlabPairCM {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ)]
     (t : ZMod (L' 0)) :
-    Continuous (originalSlabScoreGeneric (N:=N) t) := by
-  let S' : Fin 3 → ℕ := fun j => L' j.succ
-  haveI : ∀ j, NeZero (S' j) := inferInstance
-  let f : GaugeConfig N L' → SliceSpace S' N := fun U => spatialSliceAt U t
-  let g : GaugeConfig N L' → SliceGaugeGroup (S:=S') (N:=N) := fun U => temporalVertexFieldAt U t
-  let h : GaugeConfig N L' → SliceSpace S' N := fun U => spatialSliceAt U (t+1)
-  have hf : Continuous f := continuous_spatialSliceAt (N:=N) (L:=L') t
-  have hg : Continuous g := continuous_temporalVertexFieldAt (N:=N) (L:=L') t
-  have hh : Continuous h := continuous_spatialSliceAt (N:=N) (L:=L') (t+1)
-  have hpair : Continuous (fun U => (f U,sliceGauge (S:=S') (g U) (h U))) :=
-    hf.prodMk ((continuous_sliceGauge_pair (S:=S') (N:=N)).comp (hg.prodMk hh))
-  exact (continuous_slabScoreReal (S:=S') (N:=N)).comp hpair
+    C(GaugeConfig N L', SliceSpace (fun j=>L' j.succ) N × SliceSpace (fun j=>L' j.succ) N) :=
+  ⟨fun U => (spatialSliceAt U t,
+      sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1))),
+    (continuous_spatialSliceAt (N:=N) (L:=L') t).prodMk
+      (continuous_sliceGauge_pair.comp ((continuous_temporalVertexFieldAt t).prodMk
+        (continuous_spatialSliceAt (t+1))))⟩
+
+/-- The continuous signed one-step action on original periodic links. -/
+def originalSlabScoreCM {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ)]
+    (t : ZMod (L' 0)) : C(GaugeConfig N L',ℝ) :=
+  (⟨fun z => slabScoreReal z.1 z.2, continuous_slabScoreReal⟩ :
+    C(SliceSpace (fun j=>L' j.succ) N × SliceSpace (fun j=>L' j.succ) N,ℝ)).comp
+      (originalSlabPairCM t)
 
 /-- Actual signed action of one step, as a function of all original links. -/
 def originalSlabScore (t : ZMod p) (U : GaugeConfig N Box) : ℝ :=
   letI : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
-  originalSlabScoreGeneric (L':=Box) t U
+  originalSlabScoreCM (L':=Box) t U
+
+theorem originalSlabScore_eq (t : ZMod p) (U : GaugeConfig N Box) :
+    originalSlabScore t U = slabScoreReal (spatialSliceAt U t)
+      (sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1))) := rfl
 
 theorem continuous_originalSlabScore (t : ZMod p) :
     Continuous (originalSlabScore (N:=N) (S:=S) t) := by
   letI : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
-  exact continuous_originalSlabScoreGeneric (L':=Box) (N:=N) t
+  exact (originalSlabScoreCM (L':=Box) (N:=N) t).continuous
 
 private theorem shift_cons {L' : Fin 4→ℕ} (τ t : ZMod (L' 0))
     (x : (i : Fin 3)→ZMod (L' i.succ)) :
@@ -87,7 +86,7 @@ private theorem temporalVertexFieldAt_shift (τ t : ZMod p) (U : GaugeConfig N B
 /-- True periodic time shift of the actual signed slab energy. -/
 theorem originalSlabScore_shift (τ t : ZMod p) (U : GaugeConfig N Box) :
     originalSlabScore t (timeShiftConfig τ U) = originalSlabScore (t+τ) U := by
-  simp only [originalSlabScore,originalSlabScoreGeneric,spatialSliceAt_shift,temporalVertexFieldAt_shift]
+  simp only [originalSlabScore_eq,spatialSliceAt_shift,temporalVertexFieldAt_shift]
   try rw [show t+1+τ=t+τ+1 by abel]
 
 /-- The derivative observable summed over all steps is exactly minus
@@ -102,7 +101,8 @@ theorem sum_originalSlabScore [NeZero p] [∀ i,NeZero (Box i)] (U : GaugeConfig
     rw [← rawWilsonSlabKernel_withLinks,rawWilsonSlabKernel_apply,sliceWeight_apply,sliceWeight_apply,
       Complex.star_def,Complex.conj_ofReal,← Complex.ofReal_mul,← Complex.ofReal_mul,← Real.exp_add,← Real.exp_add]
     congr 2
-    unfold originalSlabScore originalSlabScoreGeneric slabScoreReal
+    rw [originalSlabScore_eq]
+    unfold slabScoreReal
     ring
   have h := boltzmannWeight_eq_temporalSpatial_product (N:=N) 1 U
   unfold boltzmannWeight at h
