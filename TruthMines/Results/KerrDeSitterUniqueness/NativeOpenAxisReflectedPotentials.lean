@@ -209,7 +209,7 @@ theorem nativeOpenAxisChart_coords (S : Space) (north : Bool) (a : ℝ) (z : E�
   change ((nativeOpenAxisAffine north a z) 0/S.μ,(nativeOpenAxisAffine north a z) 1)=_
   unfold nativeOpenAxisAffine
   rw [h.1,h.2]
-  cases north <;> simp
+  cases north <;> simp [sub_eq_add_neg]
 
 theorem nativeOpenAxisChart_smooth (S : Space) (north : Bool) (a : ℝ) :
     ContDiff ℝ ∞ (nativeOpenAxisChart S north a) :=
@@ -406,5 +406,78 @@ theorem nativeOpenAxisReflectedW_superharmonic (S : Space) (T : GlobalTwist S) (
     (self_mem_nhdsWithin : Ioi (0:ℝ)∈𝓝[>] (0:ℝ))] with t hqt htpos
   have hpos : 0<(q t) 1 := by simpa [q,stdBasis,hzero] using htpos
   exact nativeOpenAxisReflectedW_nonpos_positive S T north a hδπ hB htwist hqt hpos
+
+/-- The positive half of an actual translated axis window is exactly
+the affine preimage of the previously used physical rectangle. -/
+theorem nativeOpenAxisHalfWindow_preimage (S : Space) (north : Bool) (c δ a b : ℝ) :
+    nativeOpenAxisAffine north c ⁻¹'
+      (physicalTargetPoint S ⁻¹' nativeOpenAxisWindow S north δ a b)=
+      euclideanPlane ⁻¹' (Icc (a-c) (b-c) ×ˢ Icc 0 δ) := by
+  ext z
+  change nativeOpenAxisChart S north c z∈nativeOpenAxisWindow S north δ a b ↔
+    (a-c≤z 0 ∧ z 0≤b-c) ∧ (0≤z 1 ∧ z 1≤δ)
+  rw [nativeOpenAxisChart_coords]
+  change (a/S.μ≤(c+z 0)/S.μ ∧ (c+z 0)/S.μ≤b/S.μ) ∧
+    (if north then z 1 else Real.pi-z 1)∈
+      Icc (relativeAxisCollarLower north δ) (relativeAxisCollarUpper north δ) ↔ _
+  rw [div_le_div_iff_of_pos_right S.μ_pos,div_le_div_iff_of_pos_right S.μ_pos]
+  cases north
+  · change (a≤c+z 0 ∧ c+z 0≤b) ∧ (Real.pi-δ≤Real.pi-z 1 ∧ Real.pi-z 1≤Real.pi) ↔ _
+    constructor <;> rintro ⟨⟨h1,h2⟩,⟨h3,h4⟩⟩ <;>
+      exact ⟨⟨by linarith,by linarith⟩,by constructor <;> linarith⟩
+  · change (a≤c+z 0 ∧ c+z 0≤b) ∧ (0≤z 1 ∧ z 1≤δ) ↔ _
+    constructor <;> rintro ⟨⟨h1,h2⟩,h3⟩ <;> exact ⟨⟨by linarith,by linarith⟩,h3⟩
+
+/-- Exact normalization for the actual positive half-chart, now stated
+in terms of its genuine Euclidean derivative norm and negative
+Laplacian. The affine change preserves both integrals and integrability. -/
+theorem nativeOpenAxis_reflected_halfWindow_bound (S : Space) (T : GlobalTwist S)
+    (north : Bool) (c : ℝ) {r0 δ B d : ℝ}
+    (hr : 0<r0) (hrx : r0≤S.μ*Real.pi/2) (hry : r0≤Real.pi/2)
+    (hrδ : r0≤δ) (hδ : 0<δ) (hδπ : δ<Real.pi) (hB : 0≤B) (hd : 0<d)
+    (htwist : ∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)
+    {a b : ℝ} (ha : d≤a) (hab : a≤b) (hb : b≤S.μ*Real.pi-d) :
+    let M := nativePolarNormalization S T r0 δ B d
+    let Q := euclideanPlane ⁻¹' (Icc (a-c) (b-c) ×ˢ Icc 0 δ)
+    let G := fun z=>‖fderiv ℝ (nativeOpenAxisReflectedSigma S north c) z‖
+    let H := fun z=> -Δ (nativeOpenAxisReflectedW S T north c B) z
+    0<M ∧ IntegrableOn G Q volume ∧ IntegrableOn H Q volume ∧
+    (∫ z in Q,G z)+(∫ z in Q,H z)≤((⌈b-a⌉₊:ℝ)+1)*M := by
+  let K := nativeOpenAxisWindow S north δ a b
+  let P := physicalTargetPoint S ⁻¹' K
+  let Q := euclideanPlane ⁻¹' (Icc (a-c) (b-c) ×ˢ Icc 0 δ)
+  let F := nativeOpenAxisAffine north c
+  let G := fun z:E₂=>‖fderiv ℝ (nativeOpenAxisReflectedSigma S north c) z‖
+  let H := fun z:E₂=> -Δ (nativeOpenAxisReflectedW S T north c B) z
+  have hpre : F ⁻¹' P=Q := nativeOpenAxisHalfWindow_preimage S north c δ a b
+  have hQ : MeasurableSet Q :=
+    (measurableSet_Icc.prod measurableSet_Icc).preimage euclideanPlane.continuous.measurable
+  have hmp : MeasurePreserving F volume volume := polarAffine_preserving _ _ _
+  have he : MeasurableEmbedding F := (polarAffineEquiv _ _ _).measurableEmbedding
+  have hdom (z : E₂) (hz : z∈Q) : z∈nativeOpenAxisChartDomain S c Real.pi := by
+    change (a-c≤z 0 ∧ z 0≤b-c) ∧ (0≤z 1 ∧ z 1≤δ) at hz
+    exact ⟨by linarith [hz.1.1],by linarith [hz.1.2],by rw [abs_of_nonneg hz.2.1]; exact hz.2.2.trans_lt hδπ⟩
+  obtain ⟨hM,hIG,hIH,_,_,hsum,_⟩ := nativeOpenAxis_normalization_window_bound S T north
+    hr hrx hry hrδ hδ hδπ hB hd htwist ha hab hb
+  let G' := fun z:E₂=>nativeOpenAxisGradient S (physicalTargetPoint S z)
+  let H' := fun z:E₂=>nativeOpenAxisSquareDensity S T north B (physicalTargetPoint S z)
+  have hG : EqOn (G'∘F) G Q := fun z _=>(nativeOpenAxisReflected_sigma_gradient S north c z).symm
+  have hH : EqOn (H'∘F) H Q := fun z hz=>(nativeOpenAxisReflected_W_laplacian S T north c B (hdom z hz)).symm
+  have hIGQ : IntegrableOn (G'∘F) Q volume := by
+    rw [← hpre]
+    exact (hmp.integrableOn_comp_preimage he).mpr hIG
+  have hIHQ : IntegrableOn (H'∘F) Q volume := by
+    rw [← hpre]
+    exact (hmp.integrableOn_comp_preimage he).mpr hIH
+  have hGe : (∫ z in Q,G z)=∫ z in P,G' z := by
+    rw [← setIntegral_congr_fun hQ hG,← hpre]
+    exact polarAffine_preimage_integral _ _ _ G' P
+  have hHe : (∫ z in Q,H z)=∫ z in P,H' z := by
+    rw [← setIntegral_congr_fun hQ hH,← hpre]
+    exact polarAffine_preimage_integral _ _ _ H' P
+  refine ⟨hM,hIGQ.congr_fun hG hQ,hIHQ.congr_fun hH hQ,?_⟩
+  change (∫ z in Q,G z)+(∫ z in Q,H z)≤_
+  rw [hGe,hHe]
+  exact hsum
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
