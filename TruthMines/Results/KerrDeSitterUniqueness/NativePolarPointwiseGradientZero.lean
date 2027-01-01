@@ -100,7 +100,7 @@ theorem nativeBoundedCorner_normalizedSigma_pointwise_gradient_zero
     (z:E₂)(ht:-(Real.log (5/4))≤z 0)(hθ:0<|z 1|)(hθ':|z 1|<Real.pi/6):
     Tendsto (fun n=>planarGradient (nativeCornerNormalizedSigmaFamily S T left north r0 δ B d
       (fun _=>0) n) z) atTop (𝓝 0):=by
-  let zp:=microscopicEuclidean (z 0,|z 1|)
+  let zp:=microscopicEuclidean (z 0, |z 1|)
   let r:=logCornerRadius r0 (euclideanPlane zp)
   let δz:=r*Real.sin (zp 1)/2
   have hz0:zp 0=z 0:=rfl
@@ -160,7 +160,7 @@ theorem nativeOpenAxis_normalizedSigma_pointwise_gradient_zero
     (z:E₂)(hax:∀ᶠ n in atTop,a n+z 0∈Icc 0 ((S n).μ*Real.pi))
     (hθ:0<|z 1|)(hθ':|z 1|<Real.pi/2):
     Tendsto (fun n=>planarGradient (nativeOpenAxisNormalizedSigmaFamily S T north r0 δ B d a n) z) atTop (𝓝 0):=by
-  let zp:=microscopicEuclidean (z 0,|z 1|)
+  let zp:=microscopicEuclidean (z 0, |z 1|)
   let δz:=|z 1|/2
   have hδz:0<δz:=by dsimp [δz];positivity
   have hδz':δz<Real.pi/2:=by dsimp [δz];linarith [Real.pi_pos]
