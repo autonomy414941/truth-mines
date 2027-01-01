@@ -35,8 +35,8 @@ private theorem list_single_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ} (h
       simp [List.ofFn_const,List.prod_replicate]
     | succ j =>
       rw [List.ofFn_succ,List.prod_cons]
-      simp only [Fin.val_zero,Nat.zero_ne_succ,if_false,Fin.val_succ,Nat.succ.injEq]
-      rw [ih (by omega : j<p),pow_succ',show p+1-(j+1)-1=p-j-1 by omega]
+      simp only [Fin.val_zero,Fin.val_succ,Nat.succ.injEq]
+      rw [if_neg (by omega : ¬0=j+1),ih (by omega : j<p),pow_succ',show p+1-(j+1)-1=p-j-1 by omega]
       simp only [mul_assoc]
 
 private theorem list_double_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ}
@@ -50,12 +50,13 @@ private theorem list_double_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ}
     have he : (fun i : Fin p => if i.succ.val=0 ∨ i.succ.val=j then A else B) =
         fun i => if i.val=j-1 then A else B := by
       funext i
-      have h : i.succ.val=0 ∨ i.succ.val=j ↔ i.val=j-1 := by omega
-      rw [h]
+      have h : i.succ.val=0 ∨ i.succ.val=j ↔ i.val=j-1 := by
+        simp only [Fin.val_succ]
+        omega
+      simp only [h]
     rw [he,list_single_prod A B (by omega : j-1<p)]
-    simp only [Fin.val_zero,true_or,if_true,mul_assoc]
-    congr 3
-    omega
+    simp only [Fin.val_zero,true_or,ite_true,mul_assoc]
+    rw [show p-(j-1)-1=p+1-j-1 by omega]
 
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
@@ -102,6 +103,7 @@ private theorem val_neg_one (hp : 1<p) : (-1:ZMod p).val=p-1 := by
     rw [← finEquiv_last_eq_neg_one n,finEquiv_val]
     rfl
 
+omit [∀ j,NeZero (S j)] in
 private theorem unit_separated : IsSeparatedSlabObservable (1:C(Cfg × Cfg,ℂ)) := by
   have h : separatedSlabObservable (1:C(Cfg,ℂ)) 1=1 := by ext z; simp [separatedSlabObservable]
   rw [← h]
@@ -121,10 +123,10 @@ private theorem markedScoreWord_close (hp : 1<p) (j : Option (Fin p))
     rw [val_neg_one hp,finEquiv_val] at he
     have := hj i hi
     omega
-  simpa only [markedScoreWord,h0,hm,or_self,if_false] using (unit_separated (S:=S) (N:=N))
+  simpa only [markedScoreWord,h0,hm,or_self,ite_false] using (unit_separated (S:=S) (N:=N))
 
 private theorem ordered_single {b : ℝ} (hb : 0<b) (hp : 1<p) :
-    orderedWilsonSlabTransfer (S:=S) (N:=N) b (markedScoreWord none) =
+    orderedWilsonSlabTransfer (S:=S) (N:=N) (r:=p) b (markedScoreWord none) =
       insertedWilsonSlabTransfer b slabScore * spatialPhysicalWilsonTransfer b ^ (p-1) := by
   unfold orderedWilsonSlabTransfer
   have he (i : Fin p) :
@@ -133,7 +135,7 @@ private theorem ordered_single {b : ℝ} (hb : 0<b) (hp : 1<p) :
     simp only [markedScoreWord,Option.none_ne_some,false_and,exists_false,or_false,finEquiv_zero_iff]
     split_ifs
     · rfl
-    · exact inserted_unit_transfer hb.le
+    · exact inserted_unit_transfer (S:=S) (N:=N) hb.le
   simp_rw [he]
   simpa only [pow_zero,one_mul,Nat.sub_zero] using
     (list_single_prod (insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore)
@@ -149,22 +151,53 @@ private theorem ordered_double {b : ℝ} (hb : 0<b) (j : Fin p)
       insertedWilsonSlabTransfer b (markedScoreWord (S:=S) (N:=N) (some j) (ZMod.finEquiv p i)) =
         if i.val=0 ∨ i.val=j.val then insertedWilsonSlabTransfer b slabScore
         else spatialPhysicalWilsonTransfer b := by
-    simp only [markedScoreWord,Option.some.injEq,exists_eq_left,finEquiv_zero_iff,finEquiv_inj_iff]
+    have hm : ((ZMod.finEquiv p i=0) ∨ ∃ k, some j=some k ∧ ZMod.finEquiv p i=ZMod.finEquiv p k) ↔
+        (i.val=0 ∨ i.val=j.val) := by
+      simp only [Option.some.injEq,finEquiv_zero_iff,finEquiv_inj_iff]
+      constructor
+      · rintro (h|⟨k,rfl,h⟩)
+        · exact Or.inl h
+        · exact Or.inr h
+      · rintro (h|h)
+        · exact Or.inl h
+        · exact Or.inr ⟨j,rfl,h⟩
+    simp only [markedScoreWord,hm]
     split_ifs
     · rfl
-    · exact inserted_unit_transfer hb.le
+    · exact inserted_unit_transfer (S:=S) (N:=N) hb.le
   simp_rw [he]
   exact list_double_prod _ _ hj j.isLt
+
+private def originalMarkedScore (j : Option (Fin p)) (U : GaugeConfig N Box) (t : ZMod p) : ℂ :=
+  markedScoreWord (S:=S) (N:=N) j t
+    (spatialSliceAt (L:=Box) U t, sliceGauge (S:=S) (N:=N) (temporalVertexFieldAt (L:=Box) U t)
+      (spatialSliceAt (L:=Box) U (t+(1:ZMod p))))
+
+private theorem originalMarkedScore_marked (j : Option (Fin p)) (U : GaugeConfig N Box)
+    (t : ZMod p) (h : t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i) :
+    originalMarkedScore j U t = (originalSlabScore t U:ℂ) := by
+  unfold originalMarkedScore markedScoreWord
+  rw [if_pos h,slabScore_apply,originalSlabScore_eq]
+
+private theorem originalMarkedScore_unmarked (j : Option (Fin p)) (U : GaugeConfig N Box)
+    (t : ZMod p) (h : ¬(t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i)) :
+    originalMarkedScore j U t = 1 := by
+  unfold originalMarkedScore markedScoreWord
+  rw [if_neg h]
+  rfl
 
 private theorem single_observable [∀ i,NeZero (Box i)] :
     wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord none) =
       fun U=> (originalSlabScore 0 U:ℂ) := by
   funext U
-  unfold wilsonPeriodicSlabObservable
+  change (∏ t : ZMod p, originalMarkedScore none U t) = _
   rw [Finset.prod_eq_single (0:ZMod p)]
-  · simp [markedScoreWord,slabScore_apply,originalSlabScore_eq]
+  · exact originalMarkedScore_marked none U 0 (Or.inl rfl)
   · intro t _ ht
-    simp [markedScoreWord,ht]
+    apply originalMarkedScore_unmarked
+    rintro (h|⟨i,hi,_⟩)
+    · exact ht h
+    · contradiction
   · simp
 
 private theorem double_observable [∀ i,NeZero (Box i)] (j : Fin p) (hj : 0<j.val) :
@@ -175,13 +208,20 @@ private theorem double_observable [∀ i,NeZero (Box i)] (j : Fin p) (hj : 0<j.v
   have hq : q≠0 := by
     intro h
     exact (ne_of_gt hj) ((finEquiv_zero_iff j).mp h)
-  unfold wilsonPeriodicSlabObservable
-  rw [← Finset.prod_subset (show ({0,q}:Finset (ZMod p))⊆Finset.univ by simp)]
-  · simp [markedScoreWord,hq,slabScore_apply,originalSlabScore_eq,Complex.ofReal_mul,q]
-  · intro t _ ht
-    have h0 : t≠0 := fun h => ht (by simp [h])
-    have h1 : t≠q := fun h => ht (by simp [h])
-    simp [markedScoreWord,h0,h1,q] at *
+  change (∏ t : ZMod p, originalMarkedScore (some j) U t) = _
+  have hp : (∏ t ∈ ({0,q}:Finset (ZMod p)), originalMarkedScore (some j) U t) =
+      ∏ t : ZMod p, originalMarkedScore (some j) U t := by
+    apply Finset.prod_subset (by simp)
+    intro t _ ht
+    apply originalMarkedScore_unmarked
+    rintro (h|⟨i,hi,h⟩)
+    · exact ht (by simp [h])
+    · injection hi with hi
+      subst i
+      exact ht (by simp [h,q])
+  rw [← hp,Finset.prod_insert (by simpa only [Finset.mem_singleton] using Ne.symm hq),Finset.prod_singleton,
+    originalMarkedScore_marked _ _ _ (Or.inl rfl),
+    originalMarkedScore_marked _ _ _ (Or.inr ⟨j,rfl,rfl⟩),Complex.ofReal_mul]
 
 /-- The mean insertion of the actual energy kernel equals the genuine
 periodic Wilson expectation of the signed one-step action. -/
@@ -199,7 +239,7 @@ theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
   have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
   have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
   rw [← ht,← hz] at h
-  exact (T.hasSum_mean_ordered hp A).unique h
+  exact (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique h
 
 /-- The third and fourth factors are precisely the free periods between
 the two width-one energy insertions. The self-adjoint energy operator
