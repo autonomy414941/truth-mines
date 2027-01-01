@@ -64,7 +64,7 @@ theorem rectangle_integral_le_unit_partition (A : Set ℝ) (f : ℝ×ℝ→ℝ)
   | succ n ih =>
     by_cases hsmall : b-a≤1
     · exact (hunit a b le_rfl hab le_rfl hsmall).trans
-        (le_mul_of_one_le_left hM (by positivity))
+        (le_mul_of_one_le_left hM (le_add_of_nonneg_left (Nat.cast_nonneg (n+1))))
     · let c := a+1
       have hac : a≤c := by dsimp [c]; linarith
       have hcb : c≤b := by dsimp [c]; linarith
