@@ -172,6 +172,7 @@ private theorem axis_raw_defect_positive (S : Space) (T : GlobalTwist S) (north 
       gradSq (physicalTargetScalar S Dp) (nativeOpenAxisAffine north c z) at hA
     rw [hA,dot_eq_dsum]
     simp only [gradSq,physicalTargetScalar_partial S hfd,pow_two]
+    rfl
   change conformalDot 1 D D p≤axisDefectConstant B*(-conformalLaplacian 1 f p)
   rw [←hN,hP,raw_axis_laplacian S T north c B hx hx' (by rw [abs_of_pos hy];exact hy'.trans hδπ)]
   rw [nativeOpenAxisReflected_W_laplacian S T north c B hz]
