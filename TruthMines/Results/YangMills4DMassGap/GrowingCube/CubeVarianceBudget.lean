@@ -103,7 +103,7 @@ theorem cube_score_window_mean {a b:ℝ}(ha:0<a)(hab:a<b)
   have hA:D≤(13125/100000:ℝ)*(366*(L:ℝ)^4*e):=by
     rw [hDe]
     have h := mul_le_mul_of_nonneg_right (by norm_num : (48:ℝ)≤(13125/100000)*366)
-      (mul_nonneg (pow_nonneg hL.le _) he0)
+      (mul_nonneg (pow_nonneg hL.le 4) he0)
     nlinarith only [h]
   let B:=366*(L:ℝ)^4*e
   have hB:0≤B:=by dsimp [B];positivity
@@ -117,7 +117,7 @@ theorem cube_score_window_mean {a b:ℝ}(ha:0<a)(hab:a<b)
     rw [heq,mul_zero] at hwD
     norm_num at hwD
   have hbnd:D≤w*B^2:=by
-    apply (mul_le_mul_right₀ hDpos).mp
+    apply (mul_le_mul_iff_right₀ hDpos).mp
     nlinarith only [hD2.trans hW2]
   exact (div_le_div_of_nonneg_right hI' hw.le).trans ((div_le_iff₀ hw).mpr (by linarith [hbnd]))
 
