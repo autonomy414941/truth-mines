@@ -155,6 +155,21 @@ private theorem interior_density_le (S : Space) (T : GlobalTwist S) {z : OrbitPl
     orbD 1 (regularLogV S) z*orbD 1 (regularLogV S) z+twistEnergy S T z+S.Λ*Real.exp (2*S.a z))+2*m⁻¹+2*m⁻¹^2
   nlinarith only [a,b,ll,cot2,e,N,L,x,abs_nonneg (S.a z)]
 
+/-- Export the existing interior-density integrability estimate with a
+specific name, leaving other local strip lemmas private. -/
+theorem compactnessInterior_strip_integrable (S : Space) (T : GlobalTwist S) {a b : ℝ}
+    (ha : 0<a) (hb : b<Real.pi) :
+    IntegrableOn (compactnessInteriorDensity S T) (Icc (0:ℝ) Real.pi ×ˢ Icc a b) volume :=
+  strip_integrable S T ha hb
+
+/-- Export the existing away-from-axis majorization used for physical
+unit windows. -/
+theorem compactnessInterior_density_le (S : Space) (T : GlobalTwist S) {z : OrbitPlane}
+    (hz : z.2∈Ioo (0:ℝ) Real.pi) {m : ℝ} (hm : 0<m) (hs : m≤Real.sin z.2) :
+    compactnessInteriorDensity S T z≤2*(|regularLogV S z|+|S.a z|)+
+      2*compactnessEnergy S T z+2*m⁻¹+2*m⁻¹^2 :=
+  interior_density_le S T hz hm hs
+
 theorem compactness_interior_strip_bounds {Λ J a b : ℝ} (hΛ : 0<Λ) (hJ : J≠0)
     (ha : 0<a) (hab : a≤b) (hb : b<Real.pi) :
     ∃ C>0, ∀ (S : Space) (T : GlobalTwist S), S.Λ=Λ → T.J=J →
