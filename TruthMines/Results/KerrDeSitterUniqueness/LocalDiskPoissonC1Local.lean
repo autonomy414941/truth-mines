@@ -129,7 +129,7 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     have hcoef : 0≤2*Real.sqrt r*(surfaceMass/2)^(3/4:ℝ) := by positivity
     have hp : 0≤surfaceMass/2 := (div_pos surfaceMass_pos (by norm_num)).le
     refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
-      (add_le_add_left (mul_le_mul_of_nonneg_left hmass hcoef) (surfaceMass*δ/r)) hp)
+      (add_le_add (le_refl (surfaceMass*δ/r)) (mul_le_mul_of_nonneg_left hmass hcoef)) hp)
       (show (0:ℝ)≤2 by norm_num)).trans_eq ?_
     dsimp [A,B]
     ring
@@ -137,8 +137,11 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     fderiv_sub ((hq (ψ n)).differentiable (by simp) x)
       ((hharm x (closedBall_subset_ball (by linarith) hx)).1.differentiableAt (by norm_num))
   rw [dist_eq_norm,norm_sub_rev,← hDx]
-  exact (hnorm.trans ((add_le_add_left (mul_le_mul_of_nonneg_left hsrcn.le hB) _).trans_eq
-    (by ring))).trans_lt hδε
+  have hle : A*δ+B*E (ψ n)≤(A+B)*δ := by
+    calc
+      _ ≤ A*δ+B*δ := add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hsrcn.le hB)
+      _ = _ := by ring
+  exact (hnorm.trans hle).trans_lt hδε
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 end
