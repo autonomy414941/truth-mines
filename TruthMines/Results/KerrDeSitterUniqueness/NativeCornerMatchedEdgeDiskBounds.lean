@@ -94,10 +94,14 @@ theorem nativeCornerMatchedEdge_disk_bounds {Λ r0 δ B d Mmax:ℝ}
     funext z
     simp [cornerNormalizedPull,Fp]
   have hQm:=cornerMatchedEdge_disk_moment upper t Fq (R:=3*R) (N:=N0) (by positivity) hsmall'
-    (fun v _=>by dsimp [Fq];rw [congrFun hWr v]) (fun _=>Real.rpow_nonneg (abs_nonneg _) _)
+    (fun v _=>by
+      have E:W (cornerThetaReflect (cornerNormalOffset upper) v)=W v:=congrFun hWr v
+      dsimp [Fq];rw [E]) (fun _=>Real.rpow_nonneg (abs_nonneg _) _)
     (by rw [eqQ];exact hQ.1) (by simp only [eqQ];exact hQ.2)
   have hPm:=cornerMatchedEdge_disk_moment upper t Fp (R:=3*R) (N:=N0) (by positivity) hsmall'
-    (fun v _=>by dsimp [Fp];rw [congrFun hAr v]) (fun _=>sq_nonneg _)
+    (fun v _=>by
+      have E:A (cornerThetaReflect (cornerNormalOffset upper) v)=A v:=congrFun hAr v
+      dsimp [Fp];rw [E]) (fun _=>sq_nonneg _)
     (by rw [eqP];exact hP.1) (by simp only [eqP];exact hP.2)
   have hAs(v:OrbitPlane)(hv:v∈I):ContDiffAt ℝ ∞ A v:=by
     have ht':0≤v.1:=by linarith [hv.1.1]
@@ -162,14 +166,14 @@ theorem nativeCornerMatchedEdge_disk_bounds {Λ r0 δ B d Mmax:ℝ}
         (fun z _=>abs_le_one_add_threeHalves (q z))
       _=volume.real U+(∫z in U,|q z|^(3/2:ℝ)):=by
         rw [integral_add hone hQm.1,integral_const,smul_eq_mul,mul_one];simp [measureReal_def]
-      _≤N:=add_le_add_left hQm.2 _
+      _≤N:=add_le_add_right hQm.2 _
   have hpb:(∫z in U,|p z|)≤N:=by
     calc
       _≤∫z in U,1+(p z)^2:=setIntegral_mono_on hpi (hone.add hPm.1) measurableSet_ball
         (fun z _=>by rw [←sq_abs];nlinarith [sq_nonneg (|p z|-1/2)])
       _=volume.real U+(∫z in U,(p z)^2):=by
         rw [integral_add hone hPm.1,integral_const,smul_eq_mul,mul_one];simp [measureReal_def]
-      _≤N:=add_le_add_left hPm.2 _
+      _≤N:=add_le_add_right hPm.2 _
   exact ⟨hq,hp,fun z hz=>(hfs z (hsub hz)).2.2.1,⟨hqi,hqb⟩,⟨hpi,hpb⟩,
     ⟨hGi,hGb.trans (by dsimp [N];linarith [measureReal_nonneg (μ:=volume) (s:=U)])⟩⟩
 
