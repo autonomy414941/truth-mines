@@ -73,7 +73,7 @@ theorem temporalDefect_sum_le (U : GaugeConfig 2 L) :
   rw [← Fintype.sum_prod_type (fun q : Site4D L × Fin 3 => temporalDefect q.1 q.2 U)]
   change (∑ q : Site4D L × Fin 3,
     (1-halfTrace (plaquetteHolonomy U (temporalEmbedding q)))) ≤ _
-  rw [← Finset.sum_map]
+  rw [← Finset.sum_map Finset.univ temporalEmbedding (fun p => 1-halfTrace (plaquetteHolonomy U p))]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
     (fun p _ _ => defect_nonneg (plaquetteHolonomy U p))
 
@@ -124,9 +124,9 @@ theorem windingIncrement_sum_le (m n : ℕ) [NeZero m] [NeZero n]
       windingTrace_adjacent_expectation_le (L := K) β 0 (Fin.succ_pos d)
   have hE := temporalDefect_sum_expectation_le (L := K) β 0
   have hb := meanEnergy_le K hK hβ
-  have h := (le_div_iff₀ hc).mpr (show
-      (∑ d : Fin 3, wilsonExpectation 2 K β (temporalDefect 0 d)) *
-        (Fintype.card (Site4D K):ℝ) ≤ _ by rw [mul_comm]; exact hE.trans hb)
+  have hprod := hE.trans hb
+  rw [mul_comm (Fintype.card (Site4D K):ℝ)] at hprod
+  have h := (le_div_iff₀ hc).mpr hprod
   refine hsum.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   have hcard : Fintype.card (Site4D K) = n*m^3 := cylinder_volume m n
   rw [hcard] at h
