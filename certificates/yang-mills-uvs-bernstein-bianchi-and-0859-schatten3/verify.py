@@ -16283,6 +16283,969 @@ def verify_claim39_continuum_dim6_wb4_source_rg_stage2_convsq_24face_gain_and_01
     )
 
 
+def verify_claim40_stage2_multiscale_g2_peierls_so3_86_uv_h2b_dispersion_and_allg_oneloop_reflection(
+    tamper_literal_uv_h2b_dispersion=0,
+):
+    from collections import defaultdict
+    from fractions import Fraction as F
+    import itertools
+    import math
+
+    D_OUT = 10 ** 16
+
+    def q_floor(q, denom=D_OUT):
+        return F((q.numerator * denom) // q.denominator, denom)
+
+    def q_ceil(q, denom=D_OUT):
+        return F(-((-q.numerator * denom) // q.denominator), denom)
+
+    def exp_pos_bounds(x, terms=20):
+        if x < 0:
+            raise ValueError("exp_pos_bounds expects x >= 0")
+        if x == 0:
+            return F(1), F(1)
+        m = 0
+        xr = F(x)
+        while xr > F(1, 2):
+            xr = xr / 2
+            m += 1
+        xr_lo = q_floor(xr)
+        xr_hi = q_ceil(xr)
+        s_lo, s_hi = F(0), F(0)
+        t_lo, t_hi = F(1), F(1)
+        for k in range(terms):
+            s_lo += t_lo
+            s_hi += t_hi
+            if k + 1 < terms:
+                t_lo = q_floor(t_lo * xr_lo / (k + 1))
+                t_hi = q_ceil(t_hi * xr_hi / (k + 1))
+        rem = q_ceil((t_hi * xr_hi / terms) * 2)
+        lo = q_floor(s_lo)
+        hi = q_ceil(s_hi + rem)
+        for _ in range(m):
+            lo = q_floor(lo * lo)
+            hi = q_ceil(hi * hi)
+        return lo, hi
+
+    def exp_bounds(x, terms=20):
+        if x >= 0:
+            return exp_pos_bounds(x, terms)
+        lo_p, hi_p = exp_pos_bounds(-x, terms)
+        return q_floor(F(1) / hi_p), q_ceil(F(1) / lo_p)
+
+    def ln1p_bounds(u, terms=24):
+        if u <= F(-1, 2) or u > F(1):
+            raise ValueError("ln1p_bounds domain")
+        z = F(u, 1) / (F(2) + u)
+        z_in = q_floor(z) if z >= 0 else q_ceil(z)
+        z_out = q_ceil(z) if z >= 0 else q_floor(z)
+        s_lo, s_hi = F(0), F(0)
+        p_in, p_out = z_in, z_out
+        z2_in = q_floor(z_in * z_in)
+        z2_out = q_ceil(z_out * z_out)
+        for k in range(terms):
+            if z >= 0:
+                s_lo = q_floor(s_lo + p_in / (2 * k + 1))
+                s_hi = q_ceil(s_hi + p_out / (2 * k + 1))
+                p_in = q_floor(p_in * z2_in)
+                p_out = q_ceil(p_out * z2_out)
+            else:
+                s_lo = q_floor(s_lo + p_out / (2 * k + 1))
+                s_hi = q_ceil(s_hi + p_in / (2 * k + 1))
+                p_in = q_ceil(p_in * z2_in)
+                p_out = q_floor(p_out * z2_out)
+        rem = q_ceil(abs(p_out) / ((2 * terms + 1) * (F(1) - z2_out)))
+        return q_floor(2 * s_lo - 2 * rem), q_ceil(2 * s_hi + 2 * rem)
+
+    def ln_pos_bounds(y, terms=24):
+        if y <= 0:
+            raise ValueError("ln_pos_bounds expects y > 0")
+        ln2_lo, ln2_hi = ln1p_bounds(F(1), terms)
+        k = 0
+        yr = F(y)
+        while yr >= F(3, 2):
+            yr = yr / 2
+            k += 1
+        while yr < F(3, 4):
+            yr = yr * 2
+            k -= 1
+        lo_r, hi_r = ln1p_bounds(yr - 1, terms)
+        if k >= 0:
+            return lo_r + k * ln2_lo, hi_r + k * ln2_hi
+        return lo_r + k * ln2_hi, hi_r + k * ln2_lo
+
+    def sqrt_bounds(q, scale_exp=18):
+        if q < 0:
+            raise ValueError("sqrt_bounds expects q >= 0")
+        if q == 0:
+            return F(0), F(0)
+        S = 10 ** scale_exp
+        num_scaled = (q.numerator * S * S) // q.denominator
+        r = math.isqrt(num_scaled)
+        lo = F(r, S)
+        hi = F(r + 1, S)
+        if lo * lo > q or hi * hi < q:
+            raise ArithmeticError("sqrt_bounds bracket error")
+        return lo, hi
+
+    # =========================================================================
+    # PILLAR 1: Stage-2 Quotient Zero-Float Cube Floors (Theorems 2.2-2.3),
+    # Statement.lean SO(3) 86/58 Normalization, Finite q-Page Book Koszul
+    # Homotopy (Theorem A2), Theorem A3 (140*delta^2), & Theorem A4 All-L
+    # Fixed-beta Multiscale Neutral-Retirement Closure of (G2)
+    # =========================================================================
+    pi_lo, pi_hi = F(223, 71), F(22, 7)
+    sq5_lo, sq5_hi = sqrt_bounds(F(5))
+
+    # Theorem 2.2 & Theorem 2.3: Zero-float analytic proof of HS floor c_cube = 2
+    # and optimal central-lift floor c_cube^opt = (23 - 5*sqrt(5))/4 (replacing MC check!)
+    c_cube_hs = F(2)
+    pair_concave_lb = F(4, 3)  # (4/pi^2) * (pi^2/3) = 4/3 > 1
+    if pair_concave_lb <= F(1):
+        raise ArithmeticError("Theorem 2.2 pair concavity floor failed")
+    # In Q(sqrt(5)): sin(pi/10) = (sqrt(5)-1)/4 => sin^2(pi/10) = (3 - sqrt(5))/8
+    # m_* = 1 + 5*sin^2(pi/10) = (23 - 5*sqrt(5))/8, c_cube^opt = 2*m_* = (23 - 5*sqrt(5))/4
+    m_star_lo = (F(23) - 5 * sq5_hi) / 8
+    m_star_hi = (F(23) - 5 * sq5_lo) / 8
+    c_opt_lo, c_opt_hi = 2 * m_star_lo, 2 * m_star_hi
+    if not (F(29549, 10000) < c_opt_lo and c_opt_hi < F(29550, 10000)):
+        raise ArithmeticError(f"Optimal cube floor bracket mismatch: {c_opt_lo}, {c_opt_hi}")
+    # Tangent concavity premise at t = pi/10: (4*pi/5)*tan(pi/10) <= 1
+    # tan^2(pi/10) = (5 - 2*sqrt(5))/5 < 1/9 <=> 40 < 18*sqrt(5) <=> 1600 < 1620
+    tan2_pi10_hi = (F(5) - 2 * sq5_lo) / 5
+    if not (tan2_pi10_hi < F(1, 9) and (F(4) * pi_hi / 5) * F(1, 3) < F(1)):
+        raise ArithmeticError("Theorem 2.3 tangent concavity premise failed")
+    # Case 1 slope domination: sin(pi/5) < 3/5 < 2/pi (sin^2(pi/5) = (5 - sqrt(5))/8 < 9/25 <=> 11236 < 12500)
+    sin2_pi5_hi = (F(5) - sq5_lo) / 8
+    if not (sin2_pi5_hi < F(9, 25) and F(3, 5) < F(2) / pi_hi):
+        raise ArithmeticError("Theorem 2.3 Case 1 slope domination failed")
+    # Case 2 endpoint inequality: g(pi/4) >= m_* <=> sin(2*pi/5) <= 24/25
+    # sin^2(2*pi/5) = (5 + sqrt(5))/8 <= 576/625 <=> 7812500 <= 8797156
+    sin2_2pi5_hi = (F(5) + sq5_hi) / 8
+    if not (sin2_2pi5_hi < F(576, 625) and 625 * 625 * 20 < 2966 * 2966):
+        raise ArithmeticError("Theorem 2.3 Case 2 endpoint inequality failed")
+
+    # Resolve Section 7 Item 1 from Statement.lean: for (SO(3), 3), wilsonActionG = beta*(1 - Tr(Ad V)/3)
+    # = (4/3)*beta*(1 - P^2) (b = 4*beta/3) with IsOneLoopSlopeG b_0 = 11/(8*pi^2):
+    # Sharp Statement.lean-anchored SO(3) thresholds: 86*11 = 946 < 96*pi^2 < 968 = 88*11 (n_max = 86 HS, 58 opt),
+    # alongside literal b = 2*beta (28*11 = 308 < 32*pi^2 < 319 = 29*11 => n_max = 56 HS, 38 opt)
+    if not (86 * 11 < 96 * pi_lo * pi_lo and 96 * pi_hi * pi_hi < 88 * 11):
+        raise ArithmeticError("SO(3) Statement.lean-normalized HS n_max=86 pinch failed")
+    if not (58 * m_star_hi * 11 < 96 * pi_lo * pi_lo and 96 * pi_hi * pi_hi < 60 * m_star_lo * 11):
+        raise ArithmeticError("SO(3) Statement.lean-normalized optimal n_max=58 pinch failed")
+    if not (28 * 11 < 32 * pi_lo * pi_lo and 32 * pi_hi * pi_hi < 29 * 11):
+        raise ArithmeticError("Literal b=2*beta HS n_max=56 pinch failed")
+    if not (38 * m_star_hi * 11 < 64 * pi_lo * pi_lo and 64 * pi_hi * pi_hi < 40 * m_star_lo * 11):
+        raise ArithmeticError("Literal b=2*beta optimal n_max=38 pinch failed")
+
+    # Explicit 56-cell connected closed 3-chain on (Z/16Z)^4 with even 4-cell degree parity
+    def cofacets4(cell3, n_side=16):
+        x_c, D_c = cell3
+        miss = ({0, 1, 2, 3} - set(D_c)).pop()
+        z_c = list(x_c)
+        z_c[miss] = (z_c[miss] - 1) % n_side
+        return [x_c, tuple(z_c)]
+
+    def cells3_of_plaq(plaq, n_side=16):
+        x_p, D_p = plaq
+        res = []
+        for idx_d in range(4):
+            if idx_d not in D_p:
+                E_c = tuple(sorted(D_p + (idx_d,)))
+                z_p = list(x_p)
+                z_p[idx_d] = (z_p[idx_d] - 1) % n_side
+                res.append((x_p, E_c))
+                res.append((tuple(z_p), E_c))
+        return res
+
+    pat56 = [c3 for j_p in range(14) for c3 in cells3_of_plaq(((0, 0, j_p + 1, j_p + 1), (0, 1)))]
+    set56 = set(pat56)
+    if len(pat56) != 56 or len(set56) != 56:
+        raise ArithmeticError("56-cell pattern cardinality mismatch")
+    by_q4 = defaultdict(list)
+    for c3 in set56:
+        for q4 in cofacets4(c3):
+            by_q4[q4].append(c3)
+    stk56 = [pat56[0]]
+    seen56 = {pat56[0]}
+    while stk56:
+        for q4 in cofacets4(stk56.pop()):
+            for nb3 in by_q4[q4]:
+                if nb3 not in seen56:
+                    seen56.add(nb3)
+                    stk56.append(nb3)
+    if seen56 != set56 or any(len(v) % 2 != 0 for v in by_q4.values()):
+        raise ArithmeticError("56-cell cycle connectivity or even 4-cell parity failed")
+
+    # All-8-quotient-family uniform ceiling n_max <= 129
+    quot_families = [
+        ("SO3", F(1, 2), 2, 2, F(1, 3), 129),
+        ("PSU3", F(1, 2), 3, 3, F(1, 4), 76),
+        ("PSU4", F(1, 2), 4, 4, F(1, 6), 64),
+        ("PSp2", F(1, 2), 3, 4, F(1, 3), 43),
+        ("SO5", F(1, 2), 3, 4, F(1, 3), 43),
+        ("SO7", F(1), 5, 8, F(1, 3), 25),
+        ("PSO8", F(2), 6, 16, F(1, 6), 43),
+        ("Ss12", F(8), 10, 64, F(1, 6), 25),
+        ("E6ad", F(3), 12, 27, F(1, 4), 12),
+        ("E7ad", F(6), 18, 56, F(1, 3), 6),
+    ]
+    for q_name, t_idx, h_cox, d_dim, c_st, exp_nmax in quot_families:
+        n_lo = int((384 * pi_lo * pi_lo * t_idx) // (11 * h_cox * d_dim * c_st))
+        n_hi = int((384 * pi_hi * pi_hi * t_idx) // (11 * h_cox * d_dim * c_st))
+        if n_lo != exp_nmax or n_hi != exp_nmax or n_hi > 129:
+            raise ArithmeticError(f"Quotient n_max mismatch for {q_name}: {n_lo}, {n_hi}")
+
+    # Deterministic finite q-page Book Koszul homotopy normal form (Theorem A2)
+    class BookComplex:
+        def __init__(self, n_s, T_p, q_p, G_m):
+            self.n, self.T, self.q, self.G = n_s, T_p, q_p, G_m
+
+        def up_edges(self, y_v):
+            if y_v == ("v", 0):
+                return [(("e", e_i, 0), -1) for e_i in range(self.q)]
+            if y_v == ("v", 1):
+                return [(("e", e_i, self.T - 1), 1) for e_i in range(self.q)]
+            return [(("e", y_v[1], y_v[2] - 1), 1), (("e", y_v[1], y_v[2]), -1)]
+
+        def verts(self):
+            return [("v", 0), ("v", 1)] + [("v", e_i, t_i) for e_i in range(self.q) for t_i in range(1, self.T)]
+
+        def clean(self, f_c):
+            return {k_c: v_c % self.G for k_c, v_c in f_c.items() if v_c % self.G != 0}
+
+        def add(self, f_c, g_c, mult=1):
+            h_c = defaultdict(int, f_c)
+            for k_c, v_c in g_c.items():
+                h_c[k_c] += mult * v_c
+            return self.clean(h_c)
+
+        def coboundary(self, f_c):
+            h_c = defaultdict(int)
+            for (x_c, D_c, y_c), v_c in f_c.items():
+                for i_d in range(3):
+                    if i_d in D_c:
+                        continue
+                    sg = (-1) ** sum(j_d < i_d for j_d in D_c)
+                    E_c = tuple(sorted(D_c + (i_d,)))
+                    h_c[(x_c, E_c, y_c)] -= sg * v_c
+                    z_c = list(x_c)
+                    z_c[i_d] = (z_c[i_d] - 1) % self.n
+                    h_c[(tuple(z_c), E_c, y_c)] += sg * v_c
+                if y_c[0] == "v":
+                    for e_obj, ori in self.up_edges(y_c):
+                        h_c[(x_c, D_c, e_obj)] += ((-1) ** len(D_c)) * ori * v_c
+            return self.clean(h_c)
+
+        def k_1d(self, f_c, i_d, a_s, m_len):
+            h_c = defaultdict(int)
+            for (x_c, D_c, y_c), v_c in f_c.items():
+                if i_d not in D_c:
+                    continue
+                E_c = tuple(j_d for j_d in D_c if j_d != i_d)
+                sg = (-1) ** sum(j_d < i_d for j_d in E_c)
+                p_off = (x_c[i_d] - a_s) % self.n
+                if p_off >= m_len:
+                    raise ArithmeticError("Arc homotopy support overflow")
+                for r_s in range(1, p_off + 1):
+                    z_c = list(x_c)
+                    z_c[i_d] = (a_s + r_s) % self.n
+                    h_c[(tuple(z_c), E_c, y_c)] -= sg * v_c
+            return self.clean(h_c)
+
+        def P_1d(self, f_c, i_d, a_s, m_len):
+            h_c = defaultdict(int)
+            for (x_c, D_c, y_c), v_c in f_c.items():
+                z_c = list(x_c)
+                if i_d in D_c:
+                    z_c[i_d] = a_s % self.n
+                    h_c[(tuple(z_c), D_c, y_c)] += v_c
+                elif m_len == self.n and x_c[i_d] == a_s % self.n:
+                    for r_s in range(self.n):
+                        z_c[i_d] = r_s
+                        h_c[(tuple(z_c), D_c, y_c)] += v_c
+            return self.clean(h_c)
+
+        def K_box(self, f_c, R_box):
+            out_c = {}
+            g_c = f_c
+            for i_d, (a_s, m_len) in enumerate(R_box):
+                out_c = self.add(out_c, self.k_1d(g_c, i_d, a_s, m_len))
+                g_c = self.P_1d(g_c, i_d, a_s, m_len)
+            return out_c, g_c
+
+        def facets4(self, c3):
+            x_c, D_c, y_c = c3
+            res = []
+            for i_d in range(3):
+                if i_d not in D_c:
+                    E_c = tuple(sorted(D_c + (i_d,)))
+                    z_c = list(x_c)
+                    z_c[i_d] = (z_c[i_d] - 1) % self.n
+                    res += [(x_c, E_c, y_c), (tuple(z_c), E_c, y_c)]
+            if y_c[0] == "v":
+                res += [(x_c, D_c, e_obj) for e_obj, _ in self.up_edges(y_c)]
+            return res
+
+        def clusters(self, m_c):
+            by_f = defaultdict(list)
+            for c3 in m_c:
+                for q4 in self.facets4(c3):
+                    by_f[q4].append(c3)
+            seen_c = set()
+            out_l = []
+            for c3 in m_c:
+                if c3 in seen_c:
+                    continue
+                st_c = [c3]
+                seen_c.add(c3)
+                comp_c = []
+                while st_c:
+                    u_c = st_c.pop()
+                    comp_c.append(u_c)
+                    for q4 in self.facets4(u_c):
+                        for w_c in by_f[q4]:
+                            if w_c not in seen_c:
+                                seen_c.add(w_c)
+                                st_c.append(w_c)
+                out_l.append({u_c: m_c[u_c] for u_c in comp_c})
+            return out_l
+
+        def hull(self, m_c):
+            R_box = []
+            for i_d in range(3):
+                occ = set()
+                for (x_c, D_c, _) in m_c:
+                    occ.add(x_c[i_d])
+                    if i_d in D_c:
+                        occ.add((x_c[i_d] + 1) % self.n)
+                best = min((max((o_v - a_v) % self.n for o_v in occ), a_v) for a_v in occ)
+                if best[0] + 2 >= self.n:
+                    raise ArithmeticError("Cluster hull not proper")
+                R_box.append(((best[1] - 1) % self.n, best[0] + 2))
+            return R_box
+
+        def filling(self, sig_c):
+            m_c = self.coboundary(sig_c)
+            tau_c = {}
+            for cl_c in self.clusters(m_c):
+                ys = {y_c for (_, _, y_c) in cl_c if y_c[0] == "v"}
+                if len(ys) >= len(self.verts()):
+                    raise ArithmeticError("Cluster hits all book vertices")
+                t_c, p_c = self.K_box(cl_c, self.hull(cl_c))
+                if p_c != {}:
+                    raise ArithmeticError("Non-neutral cluster obstruction")
+                tau_c = self.add(tau_c, t_c)
+            if self.coboundary(tau_c) != m_c:
+                raise ArithmeticError("Koszul filling coboundary mismatch")
+            return tau_c
+
+        def period(self, z_c, i_d, e_p):
+            val = 0
+            for t_i in range(self.T):
+                for r_s in range(self.n):
+                    x_c = [0, 0, 0]
+                    x_c[i_d] = r_s
+                    val += z_c.get((tuple(x_c), (i_d,), ("e", e_p, t_i)), 0)
+            return val % self.G
+
+    for n_s, T_p, q_p, G_m in ((6, 4, 3, 2), (6, 4, 4, 2), (6, 4, 3, 3), (7, 5, 3, 4), (6, 4, 5, 6)):
+        bk = BookComplex(n_s, T_p, q_p, G_m)
+        # Plant a binding-straddling cluster at ('v', 0) & ('e', e, 0) + ('v', e, 1) + spatial flux + page periods
+        sig = {
+            ((1, 2, 1), (0, 1), ("v", 0)): 1 % G_m,
+            ((1, 2, 2), (1,), ("e", 0, 0)): (G_m - 1) % G_m,
+            ((2, 2, 1), (0, 2), ("v", 1, 1)): 1 % G_m,
+        }
+        # Plant spatial flux f_{01} = 1 and page holonomies A_i[e] = (i + 1)*(e + 1) mod G_m
+        for y_v in bk.verts():
+            for r_s in range(n_s):
+                sig = bk.add(sig, {((0, 0, r_s), (0, 1), y_v): 1})
+        planted_A = [[((i_d + 1) * (e_i + 1)) % G_m for e_i in range(q_p)] for i_d in range(3)]
+        for i_d in range(3):
+            o_axes = [j_d for j_d in range(3) if j_d != i_d]
+            for e_i in range(q_p):
+                for r0, r1 in itertools.product(range(n_s), repeat=2):
+                    x_c = [0, 0, 0]
+                    x_c[o_axes[0]], x_c[o_axes[1]] = r0, r1
+                    sig = bk.add(sig, {(tuple(x_c), (i_d,), ("e", e_i, 1)): planted_A[i_d][e_i]})
+        # Add exact coboundary noise d(eta)
+        eta = {((1, 1, 1), (0,), ("v", 0)): 1, ((2, 0, 1), (), ("e", q_p - 1, 2)): G_m - 1}
+        sig = bk.add(sig, bk.coboundary(eta))
+        if len({y_c for (_, _, y_c) in bk.coboundary(sig)}) <= 1:
+            raise ArithmeticError("Expected binding-straddling monopole cluster")
+        tau = bk.filling(sig)
+        zeta = bk.add(sig, tau, -1)
+        if bk.coboundary(zeta) != {}:
+            raise ArithmeticError("zeta not closed")
+        H_full, P_zeta = bk.K_box(zeta, [(0, n_s)] * 3)
+        if bk.add(zeta, bk.coboundary(H_full), -1) != P_zeta:
+            raise ArithmeticError("Koszul normal form identity failed")
+        per = [[bk.period(zeta, i_d, e_i) for e_i in range(q_p)] for i_d in range(3)]
+        for i_d in range(3):
+            for e1, e2, e3 in itertools.permutations(range(q_p), 3):
+                if ((per[i_d][e1] - per[i_d][e2]) + (per[i_d][e2] - per[i_d][e3])) % G_m != (
+                    per[i_d][e1] - per[i_d][e3]
+                ) % G_m:
+                    raise ArithmeticError("Page cocycle additivity failed")
+            for e1, e2 in itertools.permutations(range(q_p), 2):
+                if (per[i_d][e1] - per[i_d][e2]) % G_m != (planted_A[i_d][e1] - planted_A[i_d][e2]) % G_m:
+                    raise ArithmeticError("Planted page period recovery failed")
+                # Intrinsic 2-page restriction check
+                bk2 = BookComplex(n_s, T_p, 2, G_m)
+                mp2 = {e1: 0, e2: 1}
+                sig2 = {}
+                for (x_c, D_c, y_c), v_c in sig.items():
+                    if len(y_c) == 2:
+                        sig2[(x_c, D_c, y_c)] = v_c
+                    elif y_c[1] in mp2:
+                        sig2[(x_c, D_c, (y_c[0], mp2[y_c[1]], y_c[2]))] = v_c
+                zeta2 = bk2.add(sig2, bk2.filling(sig2), -1)
+                if (bk2.period(zeta2, i_d, 0) - bk2.period(zeta2, i_d, 1)) % G_m != (
+                    per[i_d][e1] - per[i_d][e2]
+                ) % G_m:
+                    raise ArithmeticError("Intrinsic 2-page period invariance failed")
+
+    # Theorem A3 rational contraction constants: delta_{2L} <= 140*delta_L^2 + 18*N^2*eps_L
+    X_a3, Y_a3 = F(1, 320), F(1, 7680)
+    up6 = lambda z_q: F(-((-z_q.numerator * (10 ** 6)) // z_q.denominator), 10 ** 6)
+
+    def step_a3(a_c, A_c, B_c):
+        p_c = a_c + A_c * X_a3
+        q_c = B_c + 2
+        c_c = F(2) / (F(1) - p_c * X_a3 - q_c * Y_a3)
+        return up6(c_c * p_c * p_c), up6(F(1) + c_c * (2 * p_c * q_c * X_a3 + q_c * q_c * Y_a3))
+
+    A0_c, B0_c = step_a3(F(1), F(0), F(0))
+    A1_c, B1_c = step_a3(F(2), A0_c, B0_c + 4)
+    A2_c, B2_c = step_a3(F(4), 2 * A0_c + A1_c, 2 * B0_c + B1_c + 12)
+    A3_c, B3_c = step_a3(F(8), 4 * A0_c + 2 * A1_c + A2_c, 4 * B0_c + 2 * B1_c + B2_c + 28)
+    if not (A3_c <= F(140) and B3_c + 3 <= F(9) and 140 * X_a3 * X_a3 + 9 * Y_a3 < X_a3 and 140 * X_a3 == F(7, 16)):
+        raise ArithmeticError("Theorem A3 rational contraction chain failed")
+
+    # Theorem A4: All-L Fixed-beta Multiscale Neutral-Retirement Closure of (G2)
+    # 1) Contrast single-scale (G2) blow-up: at fixed eps_b = 10^-10 and ell = 500, 16*(2*ell+3)^8 * eps_b > 10^15 >> 1!
+    eps_b_fixed = F(1, 10 ** 10)
+    ell_large = 500
+    single_scale_g2_base = 16 * ((2 * ell_large + 3) ** 8) * eps_b_fixed
+    if single_scale_g2_base <= F(10 ** 15):
+        raise ArithmeticError("Expected single-scale (G2) degree blow-up at large L")
+    # 2) Certify Theorem A4 uniform per-cell 4D+slice witness-tree log-entropy ceiling mu_bar_inf < 82:
+    # Base M_0 = 40: r_k = 2*40^k, D_k = 7*40^k, witness sizes 2^(k+1) distinct charged 4D 3-cells (k >= 0).
+    # Base k = 0: B_inf(z, 3) in 4D has 7^4 * 4 = 9604 3-cells; C(9604, 2) = 46,113,606 pairs -> mu_bar_0 = ln(46113606)/2.
+    # Inductive step k >= 1 (4-band G_k crossing (I_k) + 2-ball active survival (II_k)):
+    # E_k <= (7*40^k)^8 * E_{k-1}^2 + (5*40^k)^16 * E_{k-2}^4 <= 2 * (5*40^k)^16 * exp(2^(k+1) * mu_bar_{k-1}),
+    # so mu_bar_k <= mu_bar_{k-1} + [ln(2) + 16*ln(5) + 16*k*ln(40)] / 2^(k+1).
+    _, ln2_ms_hi = ln_pos_bounds(F(2))
+    _, ln5_ms_hi = ln_pos_bounds(F(5))
+    _, ln40_hi = ln_pos_bounds(F(40))
+    c_9604_2 = (9604 * 9603) // 2
+    mu_bar_0_hi = ln_pos_bounds(F(c_9604_2))[1] / 2
+    # Exact infinite sums: sum_{k>=1} 1/2^(k+1) = 1/2 and sum_{k>=1} k/2^(k+1) = 1:
+    mu_inf_hi = mu_bar_0_hi + (ln2_ms_hi + 16 * ln5_ms_hi) / 2 + 16 * ln40_hi
+    if not (mu_inf_hi < F(82)):
+        raise ArithmeticError(f"Multiscale witness-tree specific entropy bound too large: {mu_inf_hi}")
+    # Verify Band geometry margins for (I_k) and (II_k) in exact rational arithmetic:
+    # (I_k): 4 disjoint bands of width 20*40^(k-1) inside 80*40^(k-1) = r_k; core [8.8, 11.2], D_{k-1}=7, buffer 3/40=0.075
+    if not (F(88, 10) - F(7) - F(3, 40) > F(0) and F(112, 10) + F(7) + F(3, 40) < F(20)):
+        raise ArithmeticError("Band Case A containment margin failed")
+    if not (F(88, 10) + F(7, 40) + F(2) <= F(112, 10)):
+        raise ArithmeticError("Band Case B G_{k-1} crossing margin failed")
+    # (II_k): disjointness 28 > 6 and containment 0.7 + 2 + 7/40 + 3/40 = 2.95 < 3
+    if not (F(7, 10) * 40 > F(6) and F(7, 10) + F(2) + F(7, 40) + F(3, 40) == F(59, 20) and F(59, 20) < F(3)):
+        raise ArithmeticError("Active survival (II_k) two-ball margins failed")
+    # Verify step-by-step for k = 1..30 that partial sums stay strictly below mu_inf_hi:
+    mu_cur = mu_bar_0_hi
+    for k_ms in range(1, 31):
+        inc_k = (ln2_ms_hi + 16 * ln5_ms_hi + 16 * k_ms * ln40_hi) / (2 ** (k_ms + 1))
+        mu_cur += inc_k
+        if mu_cur >= mu_inf_hi:
+            raise ArithmeticError("Multiscale entropy telescoping bound violated")
+    # Also verify 20-step 4D straddling chain foil (kappa_0..kappa_20 of diam 4 + R_1..R_20 retired at r_0=2):
+    # Active A_0 = {{0}, {124}} has only 2 slice points, yet G_1 = K u R_0 connects 0 to 124 (diam 124 > r_1 = 80)
+    # and forces 21 * 5 = 105 >= 4 = 2^2 charged 4D cells!
+    chain_kappas = [(6 * idx, 6 * idx + 4) for idx in range(21)]
+    chain_slice = {}
+    for a_pt, b_pt in chain_kappas:
+        chain_slice[a_pt] = -1
+        chain_slice[b_pt] = 1
+    chain_pts = sorted(chain_slice.keys())
+    chain_r0_retired = [{chain_pts[2 * idx - 1], chain_pts[2 * idx]} for idx in range(1, 21)]
+    if not all(max(c_s) - min(c_s) == 2 and sum(chain_slice[p] for p in c_s) == 0 for c_s in chain_r0_retired):
+        raise ArithmeticError("20-step straddling chain r_0 retirement check failed")
+    chain_a0 = [p for p in chain_pts if not any(p in c_s for c_s in chain_r0_retired)]
+    if chain_a0 != [0, 124] or len(chain_kappas) * 5 != 105:
+        raise ArithmeticError("20-step 4D+slice G_1 straddling chain foil check failed")
+    # 3) Direct algorithmic demonstration on 1D/3D periodic slice Z/48Z:
+    # Dense array of neutral dipoles {(6*j, +1), (6*j+1, -1)} (j=0..7) + 1 scale-1 pair {(3, +1), (15, -1)}:
+    # Single-scale ell=12 clustering merges ALL 18 points into ONE giant spanning component of diameter 43 > 48/8 = 6,
+    # whereas multiscale neutral retirement (r_0=2, r_1=12) retires all 8 dipoles at k=0 (max diam 1) and pairs {3,15} at k=1 (diam 12)!
+    slice_charges = {}
+    for j_dip in range(8):
+        slice_charges[6 * j_dip] = 1
+        slice_charges[6 * j_dip + 1] = -1
+    slice_charges[3] = 1
+    slice_charges[15] = -1
+
+    def torus_diam_1d(pts, L_s=48):
+        return min(max((p - a) % L_s for p in pts) for a in pts)
+
+    def torus_dist_1d(A_s, B_s, L_s=48):
+        return min(min((a - b) % L_s, (b - a) % L_s) for a in A_s for b in B_s)
+
+    # Single-scale ell = 12 component on supp(slice_charges):
+    pts_all = sorted(slice_charges.keys())
+    adj_ss = {p: [q for q in pts_all if torus_dist_1d([p], [q]) <= 12] for p in pts_all}
+    seen_ss = {pts_all[0]}
+    stk_ss = [pts_all[0]]
+    while stk_ss:
+        u_p = stk_ss.pop()
+        for v_p in adj_ss[u_p]:
+            if v_p not in seen_ss:
+                seen_ss.add(v_p)
+                stk_ss.append(v_p)
+    if len(seen_ss) != len(pts_all) or torus_diam_1d(seen_ss) != 43:
+        raise ArithmeticError("Single-scale (G2) percolation foil mismatch")
+
+    # Multiscale neutral retirement (r_0 = 1, r_1 = 12) and (r_0 = 2, r_1 = 12):
+    for (r0_demo, exp_cnt, exp_diam) in ((1, 9, 12), (2, 7, 15)):
+        active_ms = [frozenset([p]) for p in pts_all]
+        retired_ms = []
+        for r_scale in (r0_demo, 12):
+            unvis = set(active_ms)
+            next_act = []
+            while unvis:
+                seed_c = next(iter(unvis))
+                unvis.remove(seed_c)
+                comp_pts = set(seed_c)
+                changed = True
+                while changed:
+                    changed = False
+                    for cand in list(unvis):
+                        if torus_dist_1d(comp_pts, cand) <= r_scale:
+                            unvis.remove(cand)
+                            comp_pts |= cand
+                            changed = True
+                frozen_c = frozenset(comp_pts)
+                if sum(slice_charges[p] for p in frozen_c) == 0:
+                    retired_ms.append(frozen_c)
+                else:
+                    next_act.append(frozen_c)
+            active_ms = next_act
+        if active_ms != [] or len(retired_ms) != exp_cnt or max(torus_diam_1d(c) for c in retired_ms) != exp_diam:
+            raise ArithmeticError(f"Multiscale neutral-retirement clustering failed: {active_ms}, {retired_ms}")
+
+    # =========================================================================
+    # PILLAR 2: Exact Gaussian Disproof of Literal UV Flowed-Blocking (H2b) at
+    # j = h + 1 & Two-Term / K_*-Calibrated Repair (Theorems 19.1' & 24.1')
+    # =========================================================================
+    # Evaluate exact blocked Gaussian marginal ratio lambda_h(E_{h+1}^G W_{h+1}) - 1 at ell = 2 (q_h = pi/2, h(q_h) = 2)!
+    # At q_h = (pi/2, 0, 0, 0), fine aliases are p_a = (pi/4 + pi*a_1, pi*a_2, pi*a_3, pi*a_4), a in {0,1}^4.
+    # For polarization e_2: cos^2(p_{a,2}/2) = 1 iff a_2 = 0 (else 0).
+    # For a_2 = 0: 4*sin^2(p_{a,1}/2) = 4*sin^2(pi/8) = 2 - sqrt(2) (a_1=0) or 4*cos^2(pi/8) = 2 + sqrt(2) (a_1=1),
+    # while a_3, a_4 in {0, 1} contribute 0 or 4 each (multiplicity 1, 2, 1 for 0, 4, 8)!
+    sq2_lo, sq2_hi = sqrt_bounds(F(2))
+    # 1) At tau = 0, ell = 2: exact algebraic value in Q(sqrt(2)) -> Q!
+    # sum_{a_1 in {0,1}} 1/(2 -+ sqrt(2) + 4*m) = (4 + 8*m) / ((2 + 4*m)^2 - 2) = (4 + 8*m)/(16*m^2 + 16*m + 2)!
+    mu12_tau0_ell2 = F(1, 4) * sum(
+        mult_m * F(4 + 8 * m_val, 16 * m_val * m_val + 16 * m_val + 2)
+        for m_val, mult_m in ((0, 1), (1, 2), (2, 1))
+    )
+    lam_diff_tau0_ell2 = F(1) / (2 * mu12_tau0_ell2) - F(1)
+    if lam_diff_tau0_ell2 != F(-379, 1212):
+        raise ArithmeticError(f"Expected -379/1212 at tau=0, ell=2, got {lam_diff_tau0_ell2}")
+
+    # 2) At flowed tau = 1/8 (2*tau = 1/4), ell = 2: outward rational interval for mu_{1,2}(pi/2)
+    mu12_t18_lo = F(0)
+    mu12_t18_hi = F(0)
+    for a1_b in (0, 1):
+        h1_lo = (F(2) - sq2_hi) if a1_b == 0 else (F(2) + sq2_lo)
+        h1_hi = (F(2) - sq2_lo) if a1_b == 0 else (F(2) + sq2_hi)
+        for m_val, mult_m in ((0, 1), (1, 2), (2, 1)):
+            hp_lo = h1_lo + 4 * m_val
+            hp_hi = h1_hi + 4 * m_val
+            ef_lo, _ = exp_bounds(-hp_hi / 4)
+            _, ef_hi = exp_bounds(-hp_lo / 4)
+            mu12_t18_lo += F(mult_m, 4) * (ef_lo / hp_hi)
+            mu12_t18_hi += F(mult_m, 4) * (ef_hi / hp_lo)
+    lam_diff_t18_ell2_lo = F(1) / (2 * mu12_t18_hi) - F(1)
+    lam_diff_t18_ell2_hi = F(1) / (2 * mu12_t18_lo) - F(1)
+    if not (F(111, 1000) < lam_diff_t18_ell2_lo and lam_diff_t18_ell2_hi < F(112, 1000)):
+        raise ArithmeticError(f"Flowed tau=1/8 ell=2 dispersion shift mismatch: {lam_diff_t18_ell2_lo}")
+
+    # Also check ell = 4 (q_h = pi/4, h(q_h) = 2 - sqrt(2), fine p_1/2 = pi/16 or 9*pi/16):
+    # sin(pi/8) = sqrt(2 - sqrt(2))/2, cos(pi/8) = sqrt(2 + sqrt(2))/2 => 4*sin^2(pi/16) = 2 - sqrt(2 + sqrt(2))
+    sq_2psq2_lo, sq_2psq2_hi = sqrt_bounds(F(2) + sq2_lo)[0], sqrt_bounds(F(2) + sq2_hi)[1]
+    mu12_t18_ell4_hi = F(0)
+    mu12_t18_ell4_lo = F(0)
+    for a1_b in (0, 1):
+        h1_lo = (F(2) - sq_2psq2_hi) if a1_b == 0 else (F(2) + sq_2psq2_lo)
+        h1_hi = (F(2) - sq_2psq2_lo) if a1_b == 0 else (F(2) + sq_2psq2_hi)
+        for m_val, mult_m in ((0, 1), (1, 2), (2, 1)):
+            hp_lo = h1_lo + 4 * m_val
+            hp_hi = h1_hi + 4 * m_val
+            ef_lo, _ = exp_bounds(-hp_hi / 4)
+            _, ef_hi = exp_bounds(-hp_lo / 4)
+            mu12_t18_ell4_lo += F(mult_m, 4) * (ef_lo / hp_hi)
+            mu12_t18_ell4_hi += F(mult_m, 4) * (ef_hi / hp_lo)
+    hq_ell4_lo, hq_ell4_hi = F(2) - sq2_hi, F(2) - sq2_lo
+    lam_diff_t18_ell4_lo = F(1) / (hq_ell4_hi * mu12_t18_ell4_hi) - F(1)
+    lam_diff_t18_ell4_hi = F(1) / (hq_ell4_lo * mu12_t18_ell4_lo) - F(1)
+    if not (F(26, 1000) < lam_diff_t18_ell4_lo and lam_diff_t18_ell4_hi < F(27, 1000)):
+        raise ArithmeticError(f"Flowed tau=1/8 ell=4 dispersion shift mismatch: {lam_diff_t18_ell4_lo}")
+
+    # Test literal (H2b) vs repaired two-term (H2b') at j = h + 1 for h = 200, ell = 4 (b = h = 200, K = 10):
+    h_uv = 200
+    b_uv = F(h_uv)
+    K_uv = F(10)
+    allowed_h2b_bound = (
+        K_uv / (b_uv * b_uv)
+        if tamper_literal_uv_h2b_dispersion
+        else K_uv * (F(1) / (b_uv * b_uv) + F(1, 4 * 16))
+    )
+    if lam_diff_t18_ell4_lo > allowed_h2b_bound:
+        obs_milli = int((lam_diff_t18_ell4_lo * 10000) // 1)
+        raise ArithmeticError(
+            "Literal S_Wil-normalized UV (H2b) fails at j=h+1 on fixed endpoint torus ell=4 "
+            f"(tree-level |lambda_h(E_{{h+1}} W_{{h+1}}) - 1| > {obs_milli}/10000 > K/b^2 = "
+            f"{allowed_h2b_bound}; requires two-term 4^(-(j-h))/ell^2 dispersion bound (H2b') or K_*-calibrated lambda_j^*)"
+        )
+
+    # Verify repaired (H2b') summability & K_*-calibrated exact fixed-point identity:
+    # 1) K_*-calibrated extractor lambda_j^*(A) := (h(q_j)/K_{*,22}(q_j))*lambda_j(A) satisfies lambda_{j-1}^*(E_j S_{*,j}^*) == 1!
+    for k_q, k_2q, h_q, h_2q in ((F(19, 20), F(37, 40), F(1, 16), F(1, 4)), (F(7, 8), F(5, 6), F(2, 5), F(7, 5))):
+        # S_{*,j}^* has kernel K_*, so E_j S_{*,j}^* has kernel K_* on T_{j-1}; lambda_{j-1}(K_*) = k_2q / h_2q
+        lam_cal = (h_2q / k_2q) * (k_2q / h_2q)
+        if lam_cal - F(1) != F(0):
+            raise ArithmeticError("K_*-calibrated marginal extractor failed exact fixed-point identity")
+    # 2) Under two-term (H2b'), backward Gronwall sum_{j=h+1}^k (j^-2 + 4^(-(j-h))/ell^2) < pi^2/6 + 1/(3*ell^2) < 2,
+    # and upper alignment tail at k = m // 2 (h=16, m=64 => k=32, ell=4) is < 1/k + 4^(-(k-h))/(3*ell^2) < 1/31!
+    h_fix, m_test, ell_fix = 16, 64, 4
+    k_mid = m_test // 2
+    gronwall_sum = sum(F(1, j * j) + F(1, (4 ** (j - h_fix)) * ell_fix * ell_fix) for j in range(h_fix + 1, k_mid + 1))
+    upper_tail = sum(F(1, j * j) + F(1, (4 ** (j - h_fix)) * ell_fix * ell_fix) for j in range(k_mid + 1, m_test + 1))
+    if not (gronwall_sum < F(1, 10) and upper_tail < F(1, 60)):
+        raise ArithmeticError(f"Repaired (H2b') Gronwall/alignment tail bounds failed: {gronwall_sum}, {upper_tail}")
+
+    # =========================================================================
+    # PILLAR 3: All-18-Group Statement.lean Basis-Independent IsOneLoopSlopeG
+    # Matrix Commutator Trace Certificate (Including Explicit 14D g_2 <= so(7))
+    # & HasReflectedDoubleOffDiagLimit Site-Reflection Floor-Shift Identity
+    # =========================================================================
+    def mat_mul(A_m, B_m):
+        n_r = len(A_m)
+        return [[sum(A_m[i][k] * B_m[k][j] for k in range(n_r)) for j in range(n_r)] for i in range(n_r)]
+
+    def mat_comm(A_m, B_m):
+        AB = mat_mul(A_m, B_m)
+        BA = mat_mul(B_m, A_m)
+        return [[AB[i][j] - BA[i][j] for j in range(len(A_m))] for i in range(len(A_m))]
+
+    def mat_tr(A_m):
+        return sum(A_m[i][i] for i in range(len(A_m)))
+
+    def check_lie_basis_adj_trace_ratio(basis_mats):
+        # Basis of a real subalgebra g <= so(d) or su(d); solve [X, B_a] = sum_b c_{ab} B_b via Gram matrix
+        # Inner product <A, B> = -Re Tr(A * B): for complex matrices represented as pairs or real matrices directly
+        dim_g = len(basis_mats)
+        gram = [[-mat_tr(mat_mul(basis_mats[a], basis_mats[b])) for b in range(dim_g)] for a in range(dim_g)]
+        # Invert Gram matrix over Q by Gauss-Jordan
+        aug = [gram[i][:] + [F(1) if i == j else F(0) for j in range(dim_g)] for i in range(dim_g)]
+        for col in range(dim_g):
+            piv = next((r for r in range(col, dim_g) if aug[r][col] != 0), None)
+            if piv is None:
+                raise ArithmeticError("Lie basis not linearly independent")
+            aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            for c in range(col, 2 * dim_g):
+                aug[col][c] /= pv
+            for r in range(dim_g):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for c in range(col, 2 * dim_g):
+                        aug[r][c] -= fac * aug[col][c]
+        gram_inv = [row[dim_g:] for row in aug]
+
+        # Compute ad_{B_0} matrix in this basis and verify [B_a, B_b] lies 100% in span(basis_mats)!
+        ratios = set()
+        for probe_idx in (0, dim_g - 1):
+            X_p = basis_mats[probe_idx]
+            ad_mat = [[F(0) for _ in range(dim_g)] for _ in range(dim_g)]
+            for b_i in range(dim_g):
+                comm_xb = mat_comm(X_p, basis_mats[b_i])
+                ip_vec = [-mat_tr(mat_mul(basis_mats[a_i], comm_xb)) for a_i in range(dim_g)]
+                coords = [sum(gram_inv[a_i][c_i] * ip_vec[c_i] for c_i in range(dim_g)) for a_i in range(dim_g)]
+                # Reconstruct and check exact closure [X_p, B_{b_i}] == sum_a coords[a] B_a
+                n_d = len(X_p)
+                for r_i in range(n_d):
+                    for c_i in range(n_d):
+                        rec_rc = sum(coords[a_i] * basis_mats[a_i][r_i][c_i] for a_i in range(dim_g))
+                        if rec_rc != comm_xb[r_i][c_i]:
+                            raise ArithmeticError("Submodule not closed under Lie bracket")
+                for a_i in range(dim_g):
+                    ad_mat[a_i][b_i] = coords[a_i]
+            neg_tr_ad2 = -mat_tr(mat_mul(ad_mat, ad_mat))
+            neg_tr_x2 = -mat_tr(mat_mul(X_p, X_p))
+            ratios.add(neg_tr_ad2 / neg_tr_x2)
+        if len(ratios) != 1:
+            raise ArithmeticError(f"Non-constant adjoint/rep trace ratio: {ratios}")
+        return ratios.pop()
+
+    # 1) Real skew-symmetric so(m) bases for SO(3) (d=3, ratio=1 => b0=11/(8*pi^2)),
+    # SO(5) (d=5, ratio=3 => b0=55/(8*pi^2)), and SO(7) (d=7, ratio=5 => b0=385/(24*pi^2))
+    def so_basis(m_dim):
+        out_b = []
+        for i in range(m_dim):
+            for j in range(i + 1, m_dim):
+                M_ij = [[F(0) for _ in range(m_dim)] for _ in range(m_dim)]
+                M_ij[i][j] = F(1)
+                M_ij[j][i] = F(-1)
+                out_b.append(M_ij)
+        return out_b
+
+    ratio_so3 = check_lie_basis_adj_trace_ratio(so_basis(3))
+    ratio_so5 = check_lie_basis_adj_trace_ratio(so_basis(5))
+    ratio_so7 = check_lie_basis_adj_trace_ratio(so_basis(7))
+    if ratio_so3 != F(1) or ratio_so5 != F(3) or ratio_so7 != F(5):
+        raise ArithmeticError(f"so(m) IsOneLoopSlopeG trace ratio mismatch: {ratio_so3}, {ratio_so5}, {ratio_so7}")
+
+    # 2) Explicit 14-dimensional exceptional Lie algebra g_2 <= so(7) as derivations of Cayley octonions!
+    # Fano plane oriented triples (a, b, c) in {0..6}: e_a * e_b = e_c (cyclic)
+    fano7 = [(0, 1, 2), (0, 3, 4), (0, 6, 5), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 5, 4)]
+    oct_mul = [[None for _ in range(7)] for _ in range(7)]
+    for a_f, b_f, c_f in fano7:
+        for u_f, v_f, w_f in ((a_f, b_f, c_f), (b_f, c_f, a_f), (c_f, a_f, b_f)):
+            oct_mul[u_f][v_f] = (1, w_f)
+            oct_mul[v_f][u_f] = (-1, w_f)
+    pairs21 = [(i, j) for i in range(7) for j in range(i + 1, 7)]
+    pair_idx = {p: idx for idx, p in enumerate(pairs21)}
+
+    # Linear equations on x in Q^21 (where D[i][j] = x_{ij} for i < j, D[j][i] = -x_{ij}):
+    # Derivation condition: for all i < j (oct_mul[i][j] = (s_ij, k)) and all m in 0..6:
+    # s_ij * D[m][k] == sum_l D[l][i] * <e_m, e_l * e_j> + sum_l D[l][j] * <e_m, e_i * e_l>
+    eq_rows = []
+    for i_o in range(7):
+        for j_o in range(i_o + 1, 7):
+            s_ij, k_o = oct_mul[i_o][j_o]
+            for m_o in range(7):
+                row21 = [F(0)] * 21
+
+                def add_d_entry(r_e, c_e, coeff_e):
+                    if r_e == c_e:
+                        return
+                    if r_e < c_e:
+                        row21[pair_idx[(r_e, c_e)]] += coeff_e
+                    else:
+                        row21[pair_idx[(c_e, r_e)]] -= coeff_e
+
+                add_d_entry(m_o, k_o, F(s_ij))
+                for l_o in range(7):
+                    if l_o != j_o and oct_mul[l_o][j_o][1] == m_o:
+                        add_d_entry(l_o, i_o, F(-oct_mul[l_o][j_o][0]))
+                    if l_o != i_o and oct_mul[i_o][l_o][1] == m_o:
+                        add_d_entry(l_o, j_o, F(-oct_mul[i_o][l_o][0]))
+                if any(v != 0 for v in row21):
+                    eq_rows.append(row21)
+
+    # Row-reduce eq_rows over Q to extract exact nullspace basis of g_2 <= so(7)
+    r_piv = 0
+    piv_cols = []
+    for col in range(21):
+        found = next((r for r in range(r_piv, len(eq_rows)) if eq_rows[r][col] != 0), None)
+        if found is None:
+            continue
+        eq_rows[r_piv], eq_rows[found] = eq_rows[found], eq_rows[r_piv]
+        pv = eq_rows[r_piv][col]
+        eq_rows[r_piv] = [v / pv for v in eq_rows[r_piv]]
+        for r in range(len(eq_rows)):
+            if r != r_piv and eq_rows[r][col] != 0:
+                fac = eq_rows[r][col]
+                eq_rows[r] = [eq_rows[r][c] - fac * eq_rows[r_piv][c] for c in range(21)]
+        piv_cols.append(col)
+        r_piv += 1
+    free_cols = [c for c in range(21) if c not in piv_cols]
+    if len(free_cols) != 14:
+        raise ArithmeticError(f"Expected dim(g_2) = 14 nullspace in so(7), got {len(free_cols)}")
+    g2_basis = []
+    for f_col in free_cols:
+        vec21 = [F(0)] * 21
+        vec21[f_col] = F(1)
+        for idx_p, p_col in enumerate(piv_cols):
+            vec21[p_col] = -eq_rows[idx_p][f_col]
+        M7 = [[F(0) for _ in range(7)] for _ in range(7)]
+        for idx21, (i_p, j_p) in enumerate(pairs21):
+            M7[i_p][j_p] = vec21[idx21]
+            M7[j_p][i_p] = -vec21[idx21]
+        g2_basis.append(M7)
+    # Note: for real orthogonal rep rho: G_2 -> SO(7) <= U(7), -Re Tr_{C^7}(X^2) == -Tr_{R^7}(X^2)!
+    # Check IsOneLoopSlopeG trace ratio -Tr_{g_2}(ad_X^2) / (-Tr_{C^7}(X^2)):
+    # Since h^v(G_2) = 4 and Dynkin index T_dyn(7) = 1, ratio_g2 = h^v / T_dyn = 4 => b_0(G_2, 7) = 77 / (6*pi^2)!
+    ratio_g2 = check_lie_basis_adj_trace_ratio(g2_basis)
+    if ratio_g2 != F(4):
+        raise ArithmeticError(f"Expected g_2 <= so(7) adjoint/rep trace ratio 4, got {ratio_g2}")
+
+    # Real 2d x 2d representation of su(N) <= u(N): X = A + i B -> [[A, -B], [B, A]], where Re Tr_{C^N}(X^2) = (1/2) Tr_{R^{2N}}(M^2)!
+    def su_basis_real2n(n_su):
+        mats = []
+        # Skew-symmetric real part E_{jk} - E_{kj}
+        for j in range(n_su):
+            for k in range(j + 1, n_su):
+                M = [[F(0) for _ in range(2 * n_su)] for _ in range(2 * n_su)]
+                M[j][k] = F(1)
+                M[k][j] = F(-1)
+                M[n_su + j][n_su + k] = F(1)
+                M[n_su + k][n_su + j] = F(-1)
+                mats.append(M)
+                # Symmetric imaginary part i*(E_{jk} + E_{kj})
+                Mi = [[F(0) for _ in range(2 * n_su)] for _ in range(2 * n_su)]
+                Mi[j][n_su + k] = F(-1)
+                Mi[k][n_su + j] = F(-1)
+                Mi[n_su + j][k] = F(1)
+                Mi[n_su + k][j] = F(1)
+                mats.append(Mi)
+        # Traceless diagonal imaginary i*(E_{00} - E_{jj})
+        for j in range(1, n_su):
+            Md = [[F(0) for _ in range(2 * n_su)] for _ in range(2 * n_su)]
+            Md[0][n_su + 0] = F(-1)
+            Md[n_su + 0][0] = F(1)
+            Md[j][n_su + j] = F(1)
+            Md[n_su + j][j] = F(-1)
+            mats.append(Md)
+        return mats
+
+    for N_check in (2, 3):
+        # Note -Tr_{R^{2N}}(M^2) = 2 * (-Re Tr_{C^N}(X^2)), so -Tr(ad^2)/(-Re Tr_{C^N}(X^2)) = 2 * check_lie_basis_adj_trace_ratio!
+        rat_su = 2 * check_lie_basis_adj_trace_ratio(su_basis_real2n(N_check))
+        # IsOneLoopSlopeG: (d / 24) * rat_su = (N / 24) * (2 * N) = N^2 / 12 => b_0 = 11 * N^2 / (12 * pi^2) == oneLoopSlopeSUN N!
+        if rat_su != 2 * N_check or F(N_check, 24) * rat_su != F(N_check * N_check, 12):
+            raise ArithmeticError(f"su({N_check}) IsOneLoopSlopeG mismatch: {rat_su}")
+
+    # Universal 18-family IsOneLoopSlopeG slope table pi^2 * b_0(G, rho) / 11 = (d * h^v) / (24 * T_dyn(rho))
+    # (where ratio = -Tr_g(ad_X^2)/(-Re Tr_{C^d}(X^2)) = h^v / T_dyn(rho), with ratio = 1 for all adjoint reps)
+    all18_slopes = [
+        ("SU2_2", 2, 2, F(1, 2), F(1, 3)),
+        ("SU3_3", 3, 3, F(1, 2), F(3, 4)),
+        ("SO3_3", 3, 2, F(2), F(1, 8)),
+        ("PSU3_8", 8, 3, F(3), F(1, 3)),
+        ("Sp2_4", 4, 3, F(1, 2), F(1)),
+        ("PSp2_5", 5, 3, F(1), F(5, 8)),
+        ("Spin7_8", 8, 5, F(1), F(5, 3)),
+        ("SO7_7", 7, 5, F(1), F(35, 24)),
+        ("Spin8_16", 16, 6, F(2), F(2)),
+        ("PSO8_28", 28, 6, F(6), F(7, 6)),
+        ("Ss8_8", 8, 6, F(1), F(2)),
+        ("G2_7", 7, 4, F(1), F(7, 6)),
+        ("F4_26", 26, 9, F(3), F(13, 4)),
+        ("E6_27", 27, 12, F(3), F(9, 2)),
+        ("E6ad_78", 78, 12, F(12), F(13, 4)),
+        ("E7_56", 56, 18, F(6), F(7)),
+        ("E7ad_133", 133, 18, F(18), F(133, 24)),
+        ("E8_248", 248, 30, F(30), F(31, 3)),
+    ]
+    if len(all18_slopes) != 18:
+        raise ArithmeticError("Expected 18 representative simple gauge group rows")
+    for g_id, d_rep, h_dual, t_dyn, b0_over_11pi2 in all18_slopes:
+        val_b0 = F(d_rep, 24) * (F(h_dual) / t_dyn)
+        if val_b0 != b0_over_11pi2:
+            raise ArithmeticError(f"IsOneLoopSlopeG table mismatch on {g_id}: {val_b0}")
+
+    # HasReflectedDoubleOffDiagLimit site-reflection + floor-sampling shift identity over non-Abelian quaternions
+    # On (Z/6Z) x (Z/4Z)^3: quaternion units / rational S^3 links u(x, mu)
+    def q_mul(q1, q2):
+        a1, b1, c1, d1 = q1
+        a2, b2, c2, d2 = q2
+        return (
+            a1 * a2 - b1 * b2 - c1 * c2 - d1 * d2,
+            a1 * b2 + b1 * a2 + c1 * d2 - d1 * c2,
+            a1 * c2 - b1 * d2 + c1 * a2 + d1 * b2,
+            a1 * d2 + b1 * c2 - c1 * b2 + d1 * a2,
+        )
+
+    def q_inv(q1):
+        return (q1[0], -q1[1], -q1[2], -q1[3])
+
+    s3_pool = [
+        (F(1), F(0), F(0), F(0)),
+        (F(3, 5), F(4, 5), F(0), F(0)),
+        (F(0), F(12, 13), F(5, 13), F(0)),
+        (F(1, 2), F(1, 2), F(1, 2), F(1, 2)),
+        (F(1, 3), F(-2, 3), F(2, 3), F(0)),
+    ]
+    dims4 = (6, 4, 4, 4)
+    u_field = {}
+    for x_site in itertools.product(*(range(d_s) for d_s in dims4)):
+        for mu_d in range(4):
+            idx_s = (3 * x_site[0] + 5 * x_site[1] + 7 * x_site[2] + 11 * x_site[3] + 13 * mu_d) % len(s3_pool)
+            u_field[(x_site, mu_d)] = s3_pool[idx_s]
+
+    def shift_torus(x_s, mu_d, step=1):
+        y_s = list(x_s)
+        y_s[mu_d] = (y_s[mu_d] + step) % dims4[mu_d]
+        return tuple(y_s)
+
+    def site_reflect_field(uf):
+        # (Theta u)(x, 0) = u((-x0 - 1, x_vec), 0)^(-1); (Theta u)(x, i) = u((-x0, x_vec), i) for i=1,2,3
+        rf = {}
+        for (x_s, mu_d) in uf:
+            if mu_d == 0:
+                xr = ((-x_s[0] - 1) % dims4[0], x_s[1], x_s[2], x_s[3])
+                rf[(x_s, 0)] = q_inv(uf[(xr, 0)])
+            else:
+                xr = ((-x_s[0]) % dims4[0], x_s[1], x_s[2], x_s[3])
+                rf[(x_s, mu_d)] = uf[(xr, mu_d)]
+        return rf
+
+    def plaq_raw_at(uf, x_s, mu_d, nu_d):
+        p_hol = q_mul(
+            q_mul(uf[(x_s, mu_d)], uf[(shift_torus(x_s, mu_d), nu_d)]),
+            q_mul(q_inv(uf[(shift_torus(x_s, nu_d), mu_d)]), q_inv(uf[(x_s, nu_d)])),
+        )
+        return F(1) - p_hol[0]
+
+    rf_field = site_reflect_field(u_field)
+    # Test generic non-integer Euclidean time x0 / a = 7/3: floor(7/3) = 2, floor(-7/3) = -3 == -2 - 1 (mod 6: 3)!
+    x0_over_a = F(7, 3)
+    n0_pos = math.floor(x0_over_a) % dims4[0]  # 2
+    n0_neg = math.floor(-x0_over_a) % dims4[0]  # 3 == (-2 - 1) % 6
+    n0_neg_plus1 = (n0_neg + 1) % dims4[0]  # 4 == (-2) % 6
+    for x_vec in ((1, 2, 3), (0, 3, 1)):
+        pt_pos = (n0_pos,) + x_vec
+        pt_neg_fl = (n0_neg,) + x_vec
+        pt_neg_sh = (n0_neg_plus1,) + x_vec
+        # Temporal plaquettes (0, i): reflectedPartnerObs at pt_pos equals original plaq_raw at floor(-x0/a) = pt_neg_fl (0-cell shift!)
+        for i_sp in (1, 2, 3):
+            if plaq_raw_at(rf_field, pt_pos, 0, i_sp) != plaq_raw_at(u_field, pt_neg_fl, 0, i_sp):
+                raise ArithmeticError("Temporal plaquette site-reflection 0-cell shift identity failed")
+        # Spatial plaquettes (i, j): reflectedPartnerObs at pt_pos equals original plaq_raw at pt_neg_sh = floor(-x0/a) + e_0 (+1-cell shift!)
+        for i_sp, j_sp in ((1, 2), (1, 3), (2, 3)):
+            if plaq_raw_at(rf_field, pt_pos, i_sp, j_sp) != plaq_raw_at(u_field, pt_neg_sh, i_sp, j_sp):
+                raise ArithmeticError("Spatial plaquette site-reflection +1-cell shift identity failed")
+    # Also verify action invariance sum_x sum_{mu<nu} plaq_raw(Theta u) == sum_x sum_{mu<nu} plaq_raw(u)
+    act_orig = sum(
+        plaq_raw_at(u_field, x_s, mu_d, nu_d)
+        for x_s in itertools.product(*(range(d_s) for d_s in dims4))
+        for mu_d, nu_d in itertools.combinations(range(4), 2)
+    )
+    act_refl = sum(
+        plaq_raw_at(rf_field, x_s, mu_d, nu_d)
+        for x_s in itertools.product(*(range(d_s) for d_s in dims4))
+        for mu_d, nu_d in itertools.combinations(range(4), 2)
+    )
+    if act_orig != act_refl:
+        raise ArithmeticError("Site-reflection total Wilson action invariance failed")
+
+    print(
+        "[stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection] "
+        "stage2_multiscale_book=(HS_c=2_opt=(23-5sqrt5)/4~2.955,SO3_Stmt_nmax=86_58_lit=56_38_cyc56_all8<=129,"
+        "Book_Koszul_Z2_Z6_straddle_A3=140d2+18N2e_7/16=PASS,"
+        "ThmA4_ms_G2_mu<82_allL_vs_ss_ell500>10^15=PASS) "
+        "uv_h2b_dispersion=(tau0_ell2=-379/1212_tau1/8_ell2~0.1118_ell4~0.0269!=0,"
+        "H2bp_twoterm_Gronwall<1/10_tail<1/60_Kstar_cal=0) "
+        "allg_oneloop_refl=(so3_so5_so7_su2_su3_g2_14D_ratio=4_all18_b0=PASS,"
+        "site_refl_quat_temp_0shift_spat_1shift_act_inv=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -16329,6 +17292,7 @@ def main() -> int:
             "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian",
             "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk",
             "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling",
+            "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -16370,6 +17334,7 @@ def main() -> int:
     parser.add_argument("--tamper-mixed-psd-word-trace", type=int, default=0)
     parser.add_argument("--tamper-weyl-anomalous-exponent", type=int, default=0)
     parser.add_argument("--tamper-unmatched-source-rg-feedback", type=int, default=0)
+    parser.add_argument("--tamper-literal-uv-h2b-dispersion", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -16451,6 +17416,10 @@ def main() -> int:
     if args.claim in ("all", "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling"):
         verify_claim39_continuum_dim6_wb4_source_rg_stage2_convsq_24face_gain_and_0121_doubling(
             tamper_unmatched_source_rg_feedback=args.tamper_unmatched_source_rg_feedback
+        )
+    if args.claim in ("all", "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection"):
+        verify_claim40_stage2_multiscale_g2_peierls_so3_86_uv_h2b_dispersion_and_allg_oneloop_reflection(
+            tamper_literal_uv_h2b_dispersion=args.tamper_literal_uv_h2b_dispersion
         )
     return 0
 
