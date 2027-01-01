@@ -122,15 +122,11 @@ private theorem staticRadialNormalLast_dist (x y:E₃):
   nlinarith [norm_nonneg (microscopicEuclidean (x 2,‖radialProj x‖)-
       microscopicEuclidean (y 2,‖radialProj y‖)),norm_nonneg (x-y)]
 
-/-- Actual local conductivity reduction for either regular static
-field. Finite energy and potential integrability remain explicit
-inputs, as do the two genuine scalar equations in the open strip. -/
-theorem cornerStatic_regular_radial_weak (v p σ:E₂→ℝ)
+/-- The genuine radial conductivity equation at the prescribed
+radius of the signed density quotient proof. -/
+theorem cornerStatic_regular_radial_weak_at_radius (v p σ:E₂→ℝ)
     {Λ Dstar c C:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(hc:0<c)(hC:0≤C)
     (hv1:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
-    (hHolder:∀x∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
-      ∃r>0,closedBall x r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
-        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall x r))
     (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
     (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
       microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
@@ -155,8 +151,12 @@ theorem cornerStatic_regular_radial_weak (v p σ:E₂→ℝ)
       IntegrableOn (fun z=>‖planarGradient h z‖^2) K)
     (hQInt:∀a b:ℝ,a<b→IntegrableOn (cornerStaticPotential Λ Dstar σ)
       (cornerPackedRect a b 0 (Real.pi/2)))
-    (t0:ℝ)(upper:Bool):
-    ∃r>0,r≤Real.pi/4∧∃H:ℝ≥0,
+    (t0:ℝ)(upper:Bool){ρ:ℝ}(hρ:0<ρ)
+    (hρV:closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ⊆
+      nativeCornerStrip (-(Real.pi/2)) Real.pi)
+    {H:ℝ≥0}(hH:HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v)
+      (closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ)):
+      let r:=min (ρ/4) (Real.pi/8)
       let E:=staticEdgeOrbitChart t0 upper
       let h:=cornerStaticRegularField v p upper∘E
       let g:=staticEdgeCoefficient v t0 upper
@@ -179,8 +179,11 @@ theorem cornerStatic_regular_radial_weak (v p σ:E₂→ℝ)
   let Q:=Pot∘E
   let f:=v∘E
   have hU:IsOpen U:=nativeCornerStrip_open _ _
-  obtain ⟨r,hr,hrπ,H,hfd,hfactor,haxis,hgH,hgC,heven,hbounds⟩:=
-    cornerStatic_edge_density_quotient v hv1 hHolder hzero hodd₀ hodd₁ hc hC hsine t0 upper
+  let r:=min (ρ/4) (Real.pi/8)
+  have hr:0<r:=lt_min (by positivity) (by positivity)
+  have hrπ:r≤Real.pi/4:=(min_le_right _ _).trans (by linarith [Real.pi_pos])
+  obtain ⟨hfd,hfactor,haxis,hgH,hgC,heven,hbounds⟩:=
+    cornerStatic_edge_density_quotient_at_radius v hv1 hzero hodd₀ hodd₁ hc hC hsine t0 upper hρ hρV hH
   let V:=Ioo (0:ℝ) r×ˢ Ioo (-r) r
   let K:=Icc (0:ℝ) r×ˢ Icc (-r) r
   let L:=cornerPackedRect (-r) r (-r) r
@@ -322,6 +325,64 @@ theorem cornerStatic_regular_radial_weak (v p σ:E₂→ℝ)
     rw [edist_nndist,edist_nndist,←ENNReal.coe_rpow_of_nonneg _ (show 0≤((1/3:ℝ≥0):ℝ) by positivity),
       ←ENNReal.coe_mul,ENNReal.coe_le_coe]
     exact_mod_cast J'
-  exact ⟨r,hr,hrπ,H,hcoef,hHold3,hF,weak⟩
+  exact ⟨hcoef,hHold3,hF,weak⟩
+
+/-- Actual local conductivity reduction for either regular static
+field. Finite energy and potential integrability remain explicit
+inputs, as do the two genuine scalar equations in the open strip. -/
+theorem cornerStatic_regular_radial_weak (v p σ:E₂→ℝ)
+    {Λ Dstar c C:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(hc:0<c)(hC:0≤C)
+    (hv1:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
+    (hHolder:∀x∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
+      ∃r>0,closedBall x r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
+        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall x r))
+    (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
+    (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,-θ))= -v (microscopicEuclidean (s,θ)))
+    (hodd₁:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,Real.pi-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,Real.pi-θ))= -v (microscopicEuclidean (s,θ)))
+    (hsine:∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
+      c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
+      v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ))
+    (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
+    (hp:ContDiffOn ℝ ∞ p (nativeCornerStrip 0 (Real.pi/2)))
+    (hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
+    (hpos:∀z∈nativeCornerStrip 0 (Real.pi/2),0<v z)
+    (hQ:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ v z= -cornerStaticPotential Λ Dstar σ z*v z)
+    (hP:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ p z=cornerStaticDrift v p z-cornerStaticPotential Λ Dstar σ z/2)
+    (hE:∀a b:ℝ,∀upper:Bool,a<b→
+      let K:=cornerPackedRect a b (if upper then Real.pi/4 else 0)
+        (if upper then Real.pi/2 else Real.pi/4)
+      let h:=cornerStaticRegularField v p upper
+      IntegrableOn (fun z=>(h z)^2) K∧
+      IntegrableOn (fun z=>‖planarGradient h z‖^2) K)
+    (hQInt:∀a b:ℝ,a<b→IntegrableOn (cornerStaticPotential Λ Dstar σ)
+      (cornerPackedRect a b 0 (Real.pi/2)))
+    (t0:ℝ)(upper:Bool):
+    ∃r>0,r≤Real.pi/4∧∃H:ℝ≥0,
+      let E:=staticEdgeOrbitChart t0 upper
+      let h:=cornerStaticRegularField v p upper∘E
+      let g:=staticEdgeCoefficient v t0 upper
+      let Q:=cornerStaticPotential Λ Dstar σ∘E
+      let Z:=radialOpenCylinder r (-r) r
+      let u:=lift3 h
+      let coeff:=lift3 g
+      let F:=lift3 (fun w=>g w*Q w/2)
+      (∀z∈Z,4*c/Real.pi≤coeff z∧coeff z≤2*C)∧
+      HolderOnWith H (1/3:ℝ≥0) coeff Z∧
+      IntegrableOn F Z∧
+      HasH1GradOn Z u (fun i=>partialDeriv i u)∧
+      (scalarConductivityOperator coeff).IsWeakSolutionWithGradOn Z F u (fun i=>partialDeriv i u):=by
+  let o:=microscopicEuclidean (t0,cornerNormalOffset upper)
+  have ho:o∈nativeCornerStrip (-(Real.pi/2)) Real.pi:=by
+    change -(Real.pi/2)<cornerNormalOffset upper∧cornerNormalOffset upper<Real.pi
+    cases upper <;> simp [cornerNormalOffset] <;> linarith [Real.pi_pos]
+  obtain ⟨ρ,hρ,hρV,H,hH⟩:=hHolder o ho
+  refine ⟨min (ρ/4) (Real.pi/8),lt_min (by positivity) (by positivity),
+    (min_le_right _ _).trans (by linarith [Real.pi_pos]),H,?_⟩
+  exact cornerStatic_regular_radial_weak_at_radius v p σ hΛ hD hc hC hv1 hzero hodd₀ hodd₁ hsine
+    hv hp hσ hpos hQ hP hE hQInt t0 upper hρ hρV hH
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
