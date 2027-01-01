@@ -182,7 +182,8 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
     (g:=fun y=>Real.sin y*(1-compactnessEnergy S T (x,y)+w (x,y)-v (x,y)))
     (fun y hy=>e y (by rwa [uIcc_of_le Real.pi_pos.le] at hy))
   have xi := weightedSlice_integrable (orbD_smooth (orbD_smooth gs 0) 0).continuous x
-  have yi := ((orbD_smooth Ys 1).continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 Real.pi
+  have yi : IntervalIntegrable (fun y=>orbD 1 Y (x,y)) volume 0 Real.pi :=
+    ((orbD_smooth Ys 1).continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 Real.pi
   rw [intervalIntegral.integral_add (xi.const_mul _) yi,intervalIntegral.integral_const_mul,hz,add_zero] at I
   change S.μ⁻¹^2*compactnessWeightedSlice (orbD 0 (orbD 0 g)) x=
     compactnessWeightedSlice (fun p=>1-compactnessEnergy S T p+w p-v p) x at I
