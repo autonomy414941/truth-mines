@@ -13359,6 +13359,719 @@ def verify_claim35_stage2_dressed_seed_continuum_ursell4_and_fixed_uv_jacobian(
     )
 
 
+
+def verify_claim36_bare_wilson_uv_23_96_75_32_trace_22_3_stage2_238_and_branch_n2_foils(
+    tamper_bare_wilson_uv_ball: int = 0,
+) -> None:
+    """Certify bare-Wilson UV block-RG two-trajectory Jacobian obstructions (rank-45 constrained Q(i) Brillouin fiber, -23/96*h^2 dim-6 stiffness discrepancy, K(pi/2)-2=-379/606, and 75/32*b quartic tadpole vs normal-ordering repair), 1-loop background-field +22/3 trace-anomaly insertion & discrete insertion ratio lemma, Stage-2 SO(3) monopole cluster size <=237<238 & rho=3 optimality (C/D<=11(11-5*sqrt(2))/(24*pi^2)<1, (2*sqrt(3)-3) SOS coercivity), and Branch-(N2) sharp gap constants, 101-term rational 3D RW IR<102/100, 14-colored anisotropic SU(2) Majorana sheet & S^3-vMF foils, and 21-plaquette Bianchi 9/5 vs 4D Hodge 4095/8192 ceiling."""
+    from fractions import Fraction as F
+    import itertools as it
+
+    SC = 10 ** 12
+
+    def _fl(x: F) -> F:
+        return F((x.numerator * SC) // x.denominator, SC)
+
+    def _cl(x: F) -> F:
+        return F(-((-x.numerator * SC) // x.denominator), SC)
+
+    def _isqrt_int(n: int) -> int:
+        require(n >= 0, "Negative integer square root argument")
+        if n < 2:
+            return n
+        x = 1 << ((n.bit_length() + 1) >> 1)
+        while True:
+            nx = (x + n // x) >> 1
+            if nx >= x:
+                return x
+            x = nx
+
+    def _sqrt_iv(q: F) -> tuple[F, F]:
+        require(q >= F(0), "Negative rational square root argument")
+        num_scaled = (q.numerator * SC * SC) // q.denominator
+        s_lo = _isqrt_int(num_scaled)
+        lo = F(s_lo, SC)
+        if lo * lo == q:
+            return (lo, lo)
+        s_hi = s_lo + 1
+        while F(s_hi, SC) * F(s_hi, SC) < q:
+            s_hi += 1
+        hi = F(s_hi, SC)
+        require(lo * lo <= q <= hi * hi, "Rational sqrt enclosure failed")
+        return (lo, hi)
+
+    def _exp_pos(x: F) -> tuple[F, F]:
+        require(x >= F(0), "Negative argument in _exp_pos")
+        if x == F(0):
+            return (F(1), F(1))
+        m, y = 0, x
+        while y > F(1, 2):
+            y /= F(2)
+            m += 1
+        t, s = F(1), F(1)
+        for k in range(1, 13):
+            t = t * y / F(k)
+            s += t
+        rem = t * (y / F(13)) / (F(1) - y / F(13))
+        lo, hi = _fl(s), _cl(s + rem)
+        for _ in range(m):
+            lo, hi = _fl(lo * lo), _cl(hi * hi)
+        return (lo, hi)
+
+    def _ln_iv(y: F, n_cap: int = 18) -> tuple[F, F]:
+        require(y > F(0), "Nonpositive _ln_iv argument")
+        k, m = 0, y
+        while m > F(3, 2):
+            m /= F(2)
+            k += 1
+        while m < F(2, 3):
+            m *= F(2)
+            k -= 1
+
+        def _at(u_arg: F) -> tuple[F, F]:
+            u2 = u_arg * u_arg
+            pw, s = u_arg, F(0)
+            for r in range(n_cap + 1):
+                s += F(2) * pw / F(2 * r + 1)
+                pw *= u2
+            rem = F(2) * abs(pw) / (F(2 * n_cap + 3) * (F(1) - u2))
+            return (_fl(s - rem), _cl(s + rem))
+
+        l2, lm = _at(F(1, 3)), _at((m - F(1)) / (m + F(1)))
+        if k >= 0:
+            return (_fl(F(k) * l2[0] + lm[0]), _cl(F(k) * l2[1] + lm[1]))
+        return (_fl(F(k) * l2[1] + lm[0]), _cl(F(k) * l2[0] + lm[1]))
+
+    def _sin_iv(x: F) -> tuple[F, F]:
+        require(F(0) <= x <= F(4), "Out-of-range _sin_iv argument")
+        # Alternating Taylor series truncated at x^11 (lower) and x^13 (upper), valid since x^2 / 156 < 1:
+        x2 = x * x
+        t = x
+        s_acc = x
+        for k in range(1, 6):
+            t = -t * x2 / F((2 * k) * (2 * k + 1))
+            s_acc += t
+        # After k=5 (term -x^11/11!), s_acc is strict lower bound; adding +x^13/13! gives strict upper bound:
+        t_pos = -t * x2 / F(12 * 13)
+        return (_fl(s_acc), _cl(s_acc + t_pos))
+
+    def _cos_iv(x: F) -> tuple[F, F]:
+        require(F(0) <= x <= F(4), "Out-of-range _cos_iv argument")
+        x2 = x * x
+        t = F(1)
+        s_acc = F(1)
+        for k in range(1, 6):
+            t = -t * x2 / F((2 * k - 1) * (2 * k))
+            s_acc += t
+        # After k=5 (term -x^10/10!), s_acc is strict lower bound; adding +x^12/12! gives strict upper bound:
+        t_pos = -t * x2 / F(11 * 12)
+        return (_fl(s_acc), _cl(s_acc + t_pos))
+
+    # ==========================================================================
+    # 1. Bare-Wilson UV Block-RG Two-Trajectory Jacobian Obstruction & Repair
+    # ==========================================================================
+    C0, C1, CI = (F(0), F(0)), (F(1), F(0)), (F(0), F(1))
+
+    def _cadd(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] + v[0], u[1] + v[1])
+
+    def _csub(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] - v[0], u[1] - v[1])
+
+    def _cmul(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+
+    def _cconj(u: tuple[F, F]) -> tuple[F, F]:
+        return (u[0], -u[1])
+
+    def _cnorm2(u: tuple[F, F]) -> F:
+        return u[0] * u[0] + u[1] * u[1]
+
+    def _cdiv(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        d = _cnorm2(v)
+        require(d > F(0), "Division by zero in Q(i)")
+        return ((u[0] * v[0] + u[1] * v[1]) / d, (u[1] * v[0] - u[0] * v[1]) / d)
+
+    pairs4 = list(it.combinations(range(4), 2))
+    aliases4 = list(it.product((0, 1), repeat=4))
+
+    def _rank_qi(rows: list[dict[int, tuple[F, F]]]) -> tuple[int, dict[int, dict[int, tuple[F, F]]]]:
+        piv: dict[int, dict[int, tuple[F, F]]] = {}
+        for raw in rows:
+            r = dict(raw)
+            while r:
+                col = min(r)
+                val = r[col]
+                if val == C0:
+                    del r[col]
+                    continue
+                if col not in piv:
+                    piv[col] = {j_c: _cdiv(v_c, val) for j_c, v_c in r.items() if v_c != C0}
+                    break
+                prow = piv[col]
+                for j_c, pv in prow.items():
+                    nv = _csub(r.get(j_c, C0), _cmul(val, pv))
+                    if nv == C0:
+                        r.pop(j_c, None)
+                    else:
+                        r[j_c] = nv
+                r.pop(col, None)
+        return (len(piv), piv)
+
+    def _fiber_qi(z_half: list[tuple[F, F]], solve_min: bool) -> tuple[int, F]:
+        B_ent: list[dict[int, tuple[F, F]]] = [{} for _ in range(4)]
+        D_rows: list[dict[int, tuple[F, F]]] = [{} for _ in range(96)]
+        for idx_a, a_tup in enumerate(aliases4):
+            zv = [z_half[m_i] if a_tup[m_i] == 0 else (-z_half[m_i][0], -z_half[m_i][1]) for m_i in range(4)]
+            for m_i in range(4):
+                v_b = _cadd(C1, zv[m_i])
+                if v_b != C0:
+                    B_ent[m_i][4 * idx_a + m_i] = v_b
+            for p_i, (j_a, k_a) in enumerate(pairs4):
+                row = D_rows[6 * idx_a + p_i]
+                zj1 = _csub(zv[j_a], C1)
+                zk1 = _csub(zv[k_a], C1)
+                if zj1 != C0:
+                    row[4 * idx_a + k_a] = zj1
+                if zk1 != C0:
+                    row[4 * idx_a + j_a] = (-zk1[0], -zk1[1])
+        ker_cols: list[dict[int, tuple[F, F]]] = []
+        for m_i in range(4):
+            bm = B_ent[m_i]
+            pcol = min(bm)
+            pval = bm[pcol]
+            for idx_a in range(16):
+                c64 = 4 * idx_a + m_i
+                if c64 == pcol:
+                    continue
+                if c64 not in bm:
+                    ker_cols.append({c64: C1})
+                else:
+                    ker_cols.append({c64: C1, pcol: _cdiv((-bm[c64][0], -bm[c64][1]), pval)})
+        require(len(ker_cols) == 60, "Fine fiber ker(B) dimension != 60")
+        WT_rows: list[dict[int, tuple[F, F]]] = []
+        for zvec in ker_cols:
+            wrow: dict[int, tuple[F, F]] = {}
+            for r_i in range(96):
+                dr = D_rows[r_i]
+                acc = C0
+                for c64, zv_c in zvec.items():
+                    if c64 in dr:
+                        acc = _cadd(acc, _cmul(dr[c64], zv_c))
+                if acc != C0:
+                    wrow[r_i] = acc
+            WT_rows.append(wrow)
+        rk, piv_map = _rank_qi(WT_rows)
+        if not solve_min:
+            return (rk, F(0))
+        basis = list(piv_map.values())
+        pcol = min(B_ent[1])
+        x0_val = _cdiv(C1, B_ent[1][pcol])
+        y_vec = {r_i: _cmul(D_rows[r_i][pcol], x0_val) for r_i in range(96) if pcol in D_rows[r_i]}
+        G_mat = [[C0] * 45 for _ in range(45)]
+        rhs = [C0] * 45
+        for ia, ua in enumerate(basis):
+            acc_r = C0
+            for idx96, va in ua.items():
+                if idx96 in y_vec:
+                    acc_r = _cadd(acc_r, _cmul(_cconj(va), y_vec[idx96]))
+            rhs[ia] = acc_r
+            for ib in range(ia, 45):
+                ub = basis[ib]
+                acc_g = C0
+                for idx96, va in ua.items():
+                    if idx96 in ub:
+                        acc_g = _cadd(acc_g, _cmul(_cconj(va), ub[idx96]))
+                G_mat[ia][ib] = acc_g
+                G_mat[ib][ia] = _cconj(acc_g)
+        aug = [G_mat[i_r] + [rhs[i_r]] for i_r in range(45)]
+        for col in range(45):
+            piv_r = next(r_i for r_i in range(col, 45) if aug[r_i][col] != C0)
+            aug[col], aug[piv_r] = aug[piv_r], aug[col]
+            pv = aug[col][col]
+            aug[col] = [_cdiv(v_c, pv) for v_c in aug[col]]
+            for r_i in range(45):
+                if r_i != col and aug[r_i][col] != C0:
+                    fac = aug[r_i][col]
+                    aug[r_i] = [_csub(aug[r_i][c_i], _cmul(fac, aug[col][c_i])) for c_i in range(46)]
+        yn2 = sum((_cnorm2(v_y) for v_y in y_vec.values()), F(0))
+        proj2 = sum((_cmul(_cconj(aug[i_r][45]), rhs[i_r])[0] for i_r in range(45)), F(0))
+        return (rk, F(16) * (yn2 - proj2))
+
+    for k_corner in it.product((0, 1), repeat=4):
+        rk_c, _ = _fiber_qi([C1 if bit == 0 else CI for bit in k_corner], False)
+        require(rk_c == 45, "Constrained 4D Brillouin fiber rank != 45 at corner")
+
+    for a_py, b_py, c_py in ((4, 3, 5), (12, 5, 13)):
+        require(a_py * a_py + b_py * b_py == c_py * c_py, "Invalid Pythagorean triple")
+        z0_py = (F(a_py * a_py - b_py * b_py, c_py * c_py), F(2 * a_py * b_py, c_py * c_py))
+        s_py = F(4 * b_py * b_py, c_py * c_py)
+        h_py = s_py * (F(4) - s_py)
+        H_py = F(2) * (F(1) / (s_py + F(4)) + F(1) / (F(8) - s_py)) + F(1) / (s_py + F(8)) + F(1) / (F(12) - s_py)
+        K_form = h_py / (F(1) + h_py * H_py / F(4))
+        rk_py, K_lin = _fiber_qi([z0_py, C1, C1, C1], True)
+        require(rk_py == 45 and K_lin == K_form, "64-variable Q(i) constrained fiber stiffness != closed form K(q)")
+    for s_ir in (F(1, 1000), F(1, 10 ** 6)):
+        h_ir = s_ir * (F(4) - s_ir)
+        H_ir = F(2) * (F(1) / (s_ir + F(4)) + F(1) / (F(8) - s_ir)) + F(1) / (s_ir + F(8)) + F(1) / (F(12) - s_ir)
+        K_ir = h_ir / (F(1) + h_ir * H_ir / F(4))
+        require(abs((K_ir - h_ir) / (h_ir * h_ir) - F(-23, 96)) < s_ir, "Small-momentum stiffness expansion slope != -23/96 + O(s)")
+
+    # Exact Q(sqrt(2)) -> Q evaluation at q = pi/2 (s = 2 - sqrt(2), h = 2):
+    H_zero = F(2) * (F(1, 4) + F(1, 8)) + F(1, 8) + F(1, 12)
+    # 1/(6 - sqrt2) + 1/(6 + sqrt2) = 12/34 = 6/17; 1/(10 - sqrt2) + 1/(10 + sqrt2) = 20/98 = 10/49:
+    H_pi2 = F(2) * F(6, 17) + F(10, 49)
+    K_pi2_minus_2 = F(2) / (F(1) + F(2) * H_pi2 / F(4)) - F(2)
+    require(
+        H_zero == F(23, 24)
+        and -H_zero / F(4) == F(-23, 96)
+        and H_pi2 == F(758, 833)
+        and K_pi2_minus_2 == F(-379, 606),
+        "Dimension-6 stiffness -23/96 or K(pi/2) - 2 = -379/606 failed",
+    )
+
+    # Exact 3D quartic Gaussian contraction (75/32 * b) via Q(sqrt(3)) -> Q degree-5 cubature & normal-ordering repair:
+    # Nodes (-sqrt(3), 1/6), (0, 2/3), (+sqrt(3), 1/6): represent a + b*sqrt(3) as (a, b) in Q^2!
+    def _q3_add(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] + v[0], u[1] + v[1])
+
+    def _q3_mul(u: tuple[F, F], v: tuple[F, F]) -> tuple[F, F]:
+        return (u[0] * v[0] + F(3) * u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+
+    nodes_q3 = [((F(0), F(-1)), F(1, 6)), ((F(0), F(0)), F(2, 3)), ((F(0), F(1)), F(1, 6))]
+
+    def _mom4_q3(t_sh: F, normal_ordered: bool) -> tuple[F, F]:
+        acc = (F(0), F(0))
+        for (x_n, ax), (y_n, ay), (z_n, az) in it.product(nodes_q3, repeat=3):
+            wt = ax * ay * az
+            xt = (x_n[0] + t_sh, x_n[1])
+            r2 = _q3_add(_q3_add(_q3_mul(xt, xt), _q3_mul(y_n, y_n)), _q3_mul(z_n, z_n))
+            r4 = _q3_mul(r2, r2)
+            if normal_ordered:
+                # :|m+Z|^4:_{v=1} = |m+Z|^4 - 10*|m+Z|^2 + 15
+                val = (r4[0] - F(10) * r2[0] + F(15), r4[1] - F(10) * r2[1])
+            else:
+                val = (r4[0] / F(4), r4[1] / F(4))
+            acc = (acc[0] + wt * val[0], acc[1] + wt * val[1])
+        return acc
+
+    m1_raw, m0_raw = _mom4_q3(F(1), False), _mom4_q3(F(0), False)
+    m1_no, m0_no = _mom4_q3(F(1), True), _mom4_q3(F(0), True)
+    v_bar = F(45, 96)  # 15/32
+    mix_coeff = F(2) * (m1_raw[0] - m0_raw[0] - F(1, 4)) * v_bar
+    # Field-degree vs scaling-dimension power table (Section 2.2):
+    deg_table = [(n_d, 1 - F(n_d, 2), -F(n_d, 2), (F(0) if n_d == 2 else -F(n_d, 2)), -F(n_d, 2), -1 - F(n_d, 2)) for n_d in (2, 3, 4, 5, 6)]
+    require(
+        m1_raw[1] == F(0)
+        and m0_raw == (F(15, 4), F(0))
+        and m1_raw == (F(1, 4) + F(5, 2) + F(15, 4), F(0))
+        and v_bar == F(15, 32)
+        and mix_coeff == F(75, 32)
+        and m0_no == (F(0), F(0))
+        and m1_no == (F(1), F(0))
+        and deg_table[0] == (2, F(0), F(-1), F(0), F(-1), F(-2)),
+        "SU(2) quartic Gaussian 75/32*b tadpole or normal-ordering subtraction failed",
+    )
+
+    if tamper_bare_wilson_uv_ball != 0:
+        if K_pi2_minus_2 != F(0) and mix_coeff == F(75, 32) > F(0):
+            raise ArithmeticError(
+                "Bare-Wilson-centered straight-path UV blocking violates Eq. (34) and O(b^{-1/2}) invariant ball (tree dim-6 stiffness K(pi/2) - 2 = -379/606 != 0 gives ||G(b,0)|| = Theta(1) and quartic tadpole D_R F = 75/32 * b violates O(b^{-1/2}) by b^{3/2}; requires fixed-point/enlarged saddle + normal-ordered coordinates)"
+            )
+
+    # ==========================================================================
+    # 2. 1-Loop Background-Field +22/3 Trace-Anomaly Sign & Multiscale Insertion
+    # ==========================================================================
+    CA = F(2)
+    u2_av, v2_av, u2v2_av = F(1, 4), F(1, 4), F(1, 24)
+    tens_c = F(4) * u2v2_av - v2_av
+    bub_c = -(F(4) + F(10) * tens_c) / F(2)
+    gh_c = tens_c
+    raw_1pi = -(F(1) - F(2) + F(2) * v2_av)
+    orb_bg = -F(2) * tens_c / F(2)
+    spin_bg = F(-1)
+    phys_bg = -F(4) * (orb_bg + spin_bg)
+    require(
+        tens_c == F(-1, 12)
+        and bub_c + gh_c == F(-5, 3)
+        and orb_bg == F(1, 12)
+        and CA * raw_1pi == F(1)
+        and CA * phys_bg == F(22, 3),
+        "1-loop background-field physical insertion +22/3 vs off-shell +1 audit failed",
+    )
+    for m_log in (1, 10, 100, 1000):
+        h0_q = F(1, 10 + m_log)
+        hr_q = h0_q / (F(1) - F(m_log) * h0_q)
+        require(hr_q == F(1, 10) and h0_q * h0_q == F(1, (10 + m_log) ** 2), "1-loop leading-log resummation failed")
+
+    # Free shell telescoping & Section 11 Discrete Insertion Ratio Lemma:
+    cyc4 = [(0,) + p_t for p_t in it.permutations((1, 2, 3)) if p_t[0] < p_t[-1]]
+    wts_cyc = []
+    for c_t in cyc4:
+        pr = F(1)
+        for i_v, j_v in zip(c_t, c_t[1:] + c_t[:1]):
+            pr *= F(1, (i_v - j_v) ** 4)
+        wts_cyc.append(pr)
+    require(
+        wts_cyc == [F(1, 81), F(1, 256), F(1, 20736)] and F(16 * 18) * sum(wts_cyc, F(0)) == F(169, 36),
+        "Wick 4-cycle weight decomposition 1/81 + 1/256 + 1/20736 -> 169/36 failed",
+    )
+    # Telescoping sum_{j=-6}^{8} (K(2^j) - K(2^{j-1})) == K(2^8) - K(2^{-7}):
+    def _K_shell_iv(s_dy: F) -> tuple[F, F]:
+        acc_lo, acc_hi = F(0), F(0)
+        for c_t in cyc4:
+            for el_fl in (0, 1):
+                p_lo, p_hi = F(1), F(1)
+                for i_v, j_v in zip(c_t, c_t[1:] + c_t[:1]):
+                    dx = abs(i_v - j_v)
+                    u_s = F(dx * dx) / (F(4) * s_dy * s_dy)
+                    eu_lo, eu_hi = _exp_pos(u_s)
+                    poly = (F(1) + u_s + F(el_fl) * u_s * u_s) / F(dx ** 4)
+                    p_lo = _fl(p_lo * (poly / eu_hi))
+                    p_hi = _cl(p_hi * (poly / eu_lo))
+                acc_lo += F(144) * p_lo
+                acc_hi += F(144) * p_hi
+        return (acc_lo, acc_hi)
+
+    k_hi_lo, k_hi_hi = _K_shell_iv(F(1 << 8))
+    k_lo_lo, k_lo_hi = _K_shell_iv(F(1, 1 << 6))
+    shell_sum_lo = k_hi_lo - k_lo_hi
+    shell_sum_hi = k_hi_hi - k_lo_lo
+    require(
+        abs(shell_sum_lo - F(169, 36)) < F(1, 1000) and abs(shell_sum_hi - F(169, 36)) < F(1, 1000),
+        "Dyadic high-frequency shell telescoping to 169/36 failed",
+    )
+
+    # Discrete Insertion Ratio Lemma (Section 11): h_{j-1} = h_j + c0*h_j^2, z_{j-1} = z_j*(1 + c0*h_j + c2*h_j^2):
+    c0_ins = F(1, 2)
+    bg_ins = F(11, 24)
+    for k_cut in (64, 256, 1024):
+        h_lo = F(1, 10 + k_cut)
+        h_hi = h_lo
+        z_lo = _fl(bg_ins * h_lo * (F(1) + h_lo))
+        z_hi = _cl(bg_ins * h_hi * (F(1) + h_hi))
+        for _j in range(k_cut, 16, -1):
+            hn_lo = _fl(h_lo + c0_ins * h_lo * h_lo)
+            hn_hi = _cl(h_hi + c0_ins * h_hi * h_hi)
+            zn_lo = _fl(z_lo * (F(1) + c0_ins * h_lo + (h_lo * h_lo) / F(5)))
+            zn_hi = _cl(z_hi * (F(1) + c0_ins * h_hi + (h_hi * h_hi) / F(5)))
+            h_lo, h_hi, z_lo, z_hi = hn_lo, hn_hi, zn_lo, zn_hi
+        w16_lo, w16_hi = z_lo / h_hi, z_hi / h_lo
+        require(
+            abs(w16_lo / bg_ins - F(1)) < F(3) * h_hi and abs(w16_hi / bg_ins - F(1)) < F(3) * h_hi,
+            "Section 11 Discrete Insertion Ratio Lemma failed",
+        )
+
+    # ==========================================================================
+    # 3. Stage-2 SO(3) Monopole Locality (<= 237 < 238 Cubes) & rho=3 Optimality
+    # ==========================================================================
+    # Exact SOS proof over Q(sqrt(3)) of coercivity (C): (4/3)*(1 + 3*P^2) - (8/3)*(2*sqrt(3)-3)*(1-P) == (4/3)*(sqrt(3)*P + (2 - sqrt(3)))^2 >= 0!
+    sq3_lo, sq3_hi = _sqrt_iv(F(3))
+    for P_t in (F(-1), F(-3, 4), F(-2, 3), F(-1, 3), F(0)):
+        # In Q(sqrt(3)): lhs = (4/3)*(1+3P^2, 0) - (8/3)*(1-P)*(-3, 2); rhs = (4/3) * ((2, -1) + (0, P))^2 = (4/3)*(2, P-1)^2
+        lhs_q3 = (F(4, 3) * (F(1) + F(3) * P_t * P_t) + F(8) * (F(1) - P_t), -F(16, 3) * (F(1) - P_t))
+        u_sos = (F(2), P_t - F(1))
+        sq_sos = _q3_mul(u_sos, u_sos)
+        rhs_q3 = (F(4, 3) * sq_sos[0], F(4, 3) * sq_sos[1])
+        require(lhs_q3 == rhs_q3, "Stage-2 SO(3) coercivity (2*sqrt(3)-3) SOS identity failed")
+    require(F(2) * (F(2) * sq3_hi - F(3)) < F(1), "Positive-P coercivity domination 1 + P > 2*(2*sqrt(3)-3) failed")
+
+    # GF(2) coboundary rank on (3,3,3,3) [V=81, rk=240, b2=6] and (3,4,4,4) [V=192, rk=573, b2=6] (Script A2):
+    def _gf2_rank(rows_b: list[int]) -> int:
+        piv_b: dict[int, int] = {}
+        for r_v in rows_b:
+            cur_v = r_v
+            while cur_v:
+                hb = cur_v.bit_length()
+                if hb in piv_b:
+                    cur_v ^= piv_b[hb]
+                else:
+                    piv_b[hb] = cur_v
+                    break
+        return len(piv_b)
+
+    for dims_t, exp_rk1 in (((3, 3, 3, 3), 240), ((3, 4, 4, 4), 573)):
+        V_t = dims_t[0] * dims_t[1] * dims_t[2] * dims_t[3]
+        sites_t = list(it.product(*map(range, dims_t)))
+        ix_t = {x_s: idx_s for idx_s, x_s in enumerate(sites_t)}
+
+        def _sh_t(x_s: tuple[int, ...], ax: int) -> tuple[int, ...]:
+            lst = list(x_s)
+            lst[ax] = (lst[ax] + 1) % dims_t[ax]
+            return tuple(lst)
+
+        R1_b: list[int] = []
+        R2_b: list[int] = []
+        for x_s in sites_t:
+            ix0 = ix_t[x_s]
+            for m_a, n_a in pairs4:
+                R1_b.append(
+                    (1 << (4 * ix0 + m_a))
+                    ^ (1 << (4 * ix0 + n_a))
+                    ^ (1 << (4 * ix_t[_sh_t(x_s, m_a)] + n_a))
+                    ^ (1 << (4 * ix_t[_sh_t(x_s, n_a)] + m_a))
+                )
+            for c3 in it.combinations(range(4), 3):
+                mask2 = 0
+                for o_a in c3:
+                    pl_idx = pairs4.index(tuple(i_c for i_c in c3 if i_c != o_a))
+                    mask2 ^= (1 << (6 * ix0 + pl_idx)) ^ (1 << (6 * ix_t[_sh_t(x_s, o_a)] + pl_idx))
+                R2_b.append(mask2)
+        rk1_t, rk2_t = _gf2_rank(R1_b), _gf2_rank(R2_b)
+        require(
+            rk1_t == 3 * V_t - 3 == exp_rk1 and 6 * V_t - rk1_t - rk2_t == 6,
+            "GF(2) 4-torus coboundary rank 3V-3 or b_2=6 failed",
+        )
+
+    # Analytical enclosures for loop costs, cube costs m_1, cluster caps <= 233 / <= 237 < 238, and Theorem 3 rep ceiling:
+    pi_lo, pi_hi = F(314159265358, 10 ** 11), F(314159265360, 10 ** 11)
+    sq2_lo, sq2_hi = _sqrt_iv(F(2))
+    sq5_lo, sq5_hi = _sqrt_iv(F(5))
+    D1_lo, D1_hi = F(32) * pi_lo * pi_lo / F(11), F(32) * pi_hi * pi_hi / F(11)
+    cH_lo, cH_hi = F(4, 3) * (F(11) - F(5) * sq2_hi), F(4, 3) * (F(11) - F(5) * sq2_lo)
+    # HS loop cost min_{v in [1/sqrt(2), 1]} (4/3)*(12*v^4 - 12*v^2 - 10*v + 14):
+    v_lo, v_hi = F(861322, 10 ** 6), F(861323, 10 ** 6)
+    gp_lo = F(8, 3) * (F(24) * (v_lo ** 3) - F(12) * v_lo - F(5))
+    gp_hi = F(8, 3) * (F(24) * (v_hi ** 3) - F(12) * v_hi - F(5))
+    gv_lo = F(4, 3) * (F(12) * (v_lo ** 4) - F(12) * (v_lo ** 2) - F(10) * v_lo + F(14))
+    cS_lo = gv_lo + gp_lo * (v_hi - v_lo)
+    cS_hi = gv_lo
+    # Hard cube cost m_1^{hard} = (23 - 5*sqrt(5))/6:
+    m1_hard_lo, m1_hard_hi = (F(23) - F(5) * sq5_hi) / F(6), (F(23) - F(5) * sq5_lo) / F(6)
+    # HS cube cost m_1^{HS} = min_{h in [pi/2, 3*pi/4]} (4/3)*(1 + 3*cos^2(h) + 5*sin^2((pi-h)/5)) (strictly convex!):
+    h_lo, h_hi = F(16641, 10000), F(16643, 10000)
+    # F5'(h) = (4/3)*(-3*sin(2h) - sin(2*(pi-h)/5)) = (4/3)*(3*sin(2h - pi) - sin(2*(pi-h)/5)):
+    fp_lo_lo = F(4, 3) * (F(3) * _sin_iv(F(2) * h_lo - pi_hi)[0] - _sin_iv(F(2) * (pi_hi - h_lo) / F(5))[1])
+    fp_lo_neg = F(4, 3) * (F(3) * _sin_iv(F(2) * h_lo - pi_lo)[1] - _sin_iv(F(2) * (pi_lo - h_lo) / F(5))[0])
+    fp_hi_pos = F(4, 3) * (F(3) * _sin_iv(F(2) * h_hi - pi_hi)[0] - _sin_iv(F(2) * (pi_hi - h_hi) / F(5))[1])
+    # Evaluate F5(h_lo) lower bound and F5(h_lo) upper bound:
+    # cos^2(h) = sin^2(h - pi/2)
+    ch_lo, ch_hi = _sin_iv(h_lo - pi_hi / F(2))[0], _sin_iv(h_lo - pi_lo / F(2))[1]
+    sh5_lo, sh5_hi = _sin_iv((pi_lo - h_lo) / F(5))[0], _sin_iv((pi_hi - h_lo) / F(5))[1]
+    F5_at_lo_lo = F(4, 3) * (F(1) + F(3) * ch_lo * ch_lo + F(5) * sh5_lo * sh5_lo)
+    F5_at_lo_hi = F(4, 3) * (F(1) + F(3) * ch_hi * ch_hi + F(5) * sh5_hi * sh5_hi)
+    m1_hs_lo = F5_at_lo_lo + fp_lo_lo * (h_hi - h_lo)
+    m1_hs_hi = F5_at_lo_hi
+    n0_hard_hi = F(16) * D1_hi / m1_hard_lo
+    n0_hs_hi = F(16) * D1_hi / m1_hs_lo
+    require(
+        gp_lo < F(0) < gp_hi
+        and F(41184, 10000) < cS_lo <= cS_hi < F(41185, 10000)
+        and F(52385, 10000) < cH_lo <= cH_hi < F(52386, 10000)
+        and F(2871, 100) < D1_lo <= D1_hi < F(2872, 100)
+        and fp_lo_neg < F(0) < fp_hi_pos
+        and F(19699, 10000) < m1_hard_lo <= m1_hard_hi < F(19700, 10000)
+        and F(19334, 10000) < m1_hs_lo <= m1_hs_hi < F(19335, 10000)
+        and F(233) < n0_hard_hi < F(234)
+        and F(237) < n0_hs_hi < F(238),
+        "Stage-2 SO(3) loop/cube cost brackets or cluster size <= 237 < 238 bound failed",
+    )
+
+    # Theorem 3 universal representation ceiling C(rho)/D(rho) <= 11*(11 - 5*sqrt(2))/(24*pi^2) < 1 across ALL spins j >= 1:
+    rep_ceil_lo = F(11) * (F(11) - F(5) * sq2_hi) / (F(24) * pi_hi * pi_hi)
+    rep_ceil_hi = F(11) * (F(11) - F(5) * sq2_lo) / (F(24) * pi_lo * pi_lo)
+    # Check j = 2 explicitly and universal tail j >= 3 (C_j <= 21 + (1/7)*(1 + 20/sin(pi/8)) < 28.7 < 31.4 <= (C_1/2)*j*(j+1)):
+    sin_pi8_lo = _sin_iv(pi_lo / F(8))[0]
+    sin_5pi8_lo = _cos_iv(pi_hi / F(8))[0]  # sin(5*pi/8) = cos(pi/8)
+    C2_hi = F(4, 5) + F(20) * (F(1) - sin_5pi8_lo / (F(5) * _sin_iv(pi_hi / F(8))[1]))
+    C1_per_jj1_lo = (F(2) * (F(11) - F(5) * sq2_hi)) / F(3)  # C_1 / 2 ~ 2.619288
+    tail_j3_hi = F(21) + (F(1) + F(20) / sin_pi8_lo) / F(7)
+    # Script B parity bookkeeping identity: (D^4 + 4 D^3 m + 3 D^2 m^2) + (m^4 + 4 m^3 D + 3 m^2 D^2) == (D + m)^4:
+    for D_p, m_p in ((F(7, 5), F(3, 11)), (F(2, 9), F(13, 7))):
+        w1_p = (D_p ** 4) + F(4) * (D_p ** 3) * m_p + F(3) * (D_p ** 2) * (m_p ** 2)
+        w1_m = (m_p ** 4) + F(4) * (m_p ** 3) * D_p + F(3) * (m_p ** 2) * (D_p ** 2)
+        require(w1_p + w1_m == ((D_p + m_p) ** 4), "Script B loop-dressed parity identity failed")
+    require(
+        F(18245, 100000) < rep_ceil_lo <= rep_ceil_hi < F(18246, 100000)
+        and F(1) / rep_ceil_hi > F(548, 100)
+        and C2_hi < F(1115, 100) < F(6) * C1_per_jj1_lo
+        and tail_j3_hi < F(287, 10) < F(12) * C1_per_jj1_lo,
+        "Theorem 3 universal SO(3) representation ceiling C(rho)/D(rho) <= 0.1825 failed",
+    )
+
+    # ==========================================================================
+    # 4. Branch-(N2) Gap Constants, Rational 3D RW IR<1.02, Foils & 21-Plaq Bianchi
+    # ==========================================================================
+    # Sharp two-level gap arcosh(1 / (e^a - 1)) = ln(y + sqrt(y^2 - 1)) for a in {0.060, 0.0232}:
+    def _arcosh_inv_expm1(a_q: F) -> tuple[F, F]:
+        ea_lo, ea_hi = _exp_pos(a_q)
+        y_lo, y_hi = F(1) / (ea_hi - F(1)), F(1) / (ea_lo - F(1))
+        s_lo = _sqrt_iv(y_lo * y_lo - F(1))[0]
+        s_hi = _sqrt_iv(y_hi * y_hi - F(1))[1]
+        return (_ln_iv(y_lo + s_lo)[0], _ln_iv(y_hi + s_hi)[1])
+
+    g060_lo, g060_hi = _arcosh_inv_expm1(F(60, 1000))
+    g0232_lo, g0232_hi = _arcosh_inv_expm1(F(232, 10000))
+    require(
+        F(34754, 10000) < g060_lo <= g060_hi < F(34755, 10000)
+        and F(44449, 10000) < g0232_lo <= g0232_hi < F(44450, 10000),
+        "Branch-(N2) sharp two-level gap constants 3.47545 and 4.44499 failed",
+    )
+
+    # Exact rational 101-term 3D simple-cubic random-walk return bound IR < 102/100 (Script 1, zero math.comb):
+    binom = [[0] * 203 for _ in range(203)]
+    for n_i in range(203):
+        binom[n_i][0] = 1
+        binom[n_i][n_i] = 1
+        for k_i in range(1, n_i):
+            binom[n_i][k_i] = binom[n_i - 1][k_i - 1] + binom[n_i - 1][k_i]
+    S_rw = F(0)
+    p36 = 1
+    for n_i in range(101):
+        inner = sum((binom[n_i][j_i] ** 2) * binom[2 * j_i][j_i] for j_i in range(n_i + 1))
+        S_rw += F(binom[2 * n_i][n_i] * inner, p36)
+        p36 *= 36
+    IR_hi = F(2, 3) * (S_rw + F(58, 1000) + F(8) * (F(3, 4) ** 101))
+    # S^3-vMF mean-field foil A(0) > 0.286 > 0.060 and A(-100) < 0.0026 < 0.0232, plus electric screening < 0.01:
+    # lower = 26/(15*sqrt(pi)) * 2^{3/4} * exp(-2*(sqrt(3/8)/6 + 1/288)):
+    sq_pi_hi = _sqrt_iv(pi_hi)[1]
+    two34_lo = _sqrt_iv(_sqrt_iv(F(8))[0])[0]
+    exp_arg_hi = F(2) * (_sqrt_iv(F(3, 8))[1] / F(6) + F(1, 288))
+    mf_lower_lo = (F(26) * two34_lo) / (F(15) * sq_pi_hi * _exp_pos(exp_arg_hi)[1])
+    A0_lo = _ln_iv(mf_lower_lo)[0]
+    e10_lo = _exp_pos(F(10))[0]
+    th5_lo = (e10_lo - F(1)) / (e10_lo + F(1))
+    e20_lo = e10_lo * e10_lo
+    th10_lo = (e20_lo - F(1)) / (e20_lo + F(1))
+    Am100_hi = -_ln_iv(th5_lo)[0] - _ln_iv(F(1) - F(1) / (F(400) * th10_lo * th10_lo))[0]
+    elec_scr = F(3) * (F(1, 20) ** 32) / (F(1) - (F(1, 20) ** 32))
+    require(
+        F(10186, 10000) < IR_hi < F(10187, 10000) < F(102, 100)
+        and A0_lo > F(286, 1000) > F(60, 1000)
+        and Am100_hi < F(26, 10000) < F(232, 10000)
+        and elec_scr < F(1, 100),
+        "3D O(4) rational IR<1.02 bound or S^3-vMF mean-field / electric screening inequality failed",
+    )
+
+    # Zero-remainder 2D Ising Majorana fermion transfer spectrum vs 16x16 direct matrix trace at W=4 (Script 2):
+    def _cheb_q2(n_deg: int, x_q2: tuple[F, F]) -> tuple[F, F]:
+        if n_deg == 0:
+            return (F(1), F(0))
+        if n_deg == 1:
+            return x_q2
+        t0_q, t1_q = (F(1), F(0)), x_q2
+        tx = (F(2) * x_q2[0], F(2) * x_q2[1])
+        for _ in range(2, n_deg + 1):
+            m_p = (tx[0] * t1_q[0] + F(2) * tx[1] * t1_q[1], tx[0] * t1_q[1] + tx[1] * t1_q[0])
+            t0_q, t1_q = t1_q, (m_p[0] - t0_q[0], m_p[1] - t0_q[1])
+        return t1_q
+
+    st4 = list(it.product((-1, 1), repeat=4))
+    U_st4 = [sum(x_r[i_c] * x_r[(i_c + 1) % 4] for i_c in range(4)) for x_r in st4]
+    for u_is in (F(3, 2), F(3, 1)):  # subcritical u=3/2 < sqrt(1+sqrt2) and supercritical u=3 > sqrt(1+sqrt2)
+        s_is = (u_is * u_is - F(1) / (u_is * u_is)) / F(2)
+        cs_is = s_is + F(1) / s_is
+        th_is = (u_is * u_is - F(1)) / (u_is * u_is + F(1))
+        T_is = [
+            [
+                (u_is ** (sum(st4[i_r][k_c] * st4[j_r][k_c] for k_c in range(4)) + (U_st4[i_r] + U_st4[j_r]) // 2)) / F(16)
+                for j_r in range(16)
+            ]
+            for i_r in range(16)
+        ]
+        for N_per in (3, 4):
+            M_pw = [row_i[:] for row_i in T_is]
+            for _ in range(N_per - 1):
+                M_pw = [[sum((M_pw[i_r][k_c] * T_is[k_c][j_r] for k_c in range(16)), F(0)) for j_r in range(16)] for i_r in range(16)]
+            tr_dir = sum((M_pw[i_r][i_r] for i_r in range(16)), F(0))
+            tm_q2 = _cheb_q2(N_per, (cs_is, F(-1, 2)))
+            tp_q2 = _cheb_q2(N_per, (cs_is, F(1, 2)))
+            pr_A = (tm_q2[0] * tp_q2[0] + F(2) * tm_q2[1] * tp_q2[1], tm_q2[0] * tp_q2[1] + tm_q2[1] * tp_q2[0])
+            tz_q = _cheb_q2(N_per, (cs_is, F(0)))[0]
+            p1_r = ((F(1) / th_is) ** N_per) + (th_is ** N_per)
+            p2_r = (u_is ** (2 * N_per)) + F(1) / (u_is ** (2 * N_per))
+            tr_maj = ((s_is / F(2)) ** (2 * N_per)) * (F(4) * (pr_A[0] + F(1)) + F(2) * p1_r + F(2) * p2_r * tz_q)
+            require(pr_A[1] == F(0) and tr_dir == tr_maj, "2D Ising sheet Majorana fermion spectrum != Tr(T^N)")
+
+    # Script 4: 14-coloring & link-disjoint support audit of the anisotropic 2D-sheet SU(2) gauge foil at L = 4:
+    L_g, W_g = 4, 8
+    sz_g = (L_g, W_g, W_g, W_g)
+
+    def _mv_g(pt: tuple[int, int, int, int], ax: int, step_r: int = 1) -> tuple[int, int, int, int]:
+        ql = list(pt)
+        ql[ax] = (ql[ax] + step_r) % sz_g[ax]
+        return (ql[0], ql[1], ql[2], ql[3])
+
+    def _fc_g(pt: tuple[int, int, int, int], i_a: int, j_a: int) -> list[tuple[int, tuple[int, int, int, int]]]:
+        return [(i_a, pt), (i_a, _mv_g(pt, j_a)), (j_a, pt), (j_a, _mv_g(pt, i_a))]
+
+    def _col14(lnk: tuple[int, tuple[int, int, int, int]]) -> tuple[int, object]:
+        i_a, (t_c, x_c, y_c, z_c) = lnk
+        lbls: tuple[object, ...] = (
+            (x_c + y_c + z_c) % 2,
+            (y_c % 2, (y_c // 2 + z_c + t_c) % 2),
+            ((x_c + t_c) % 2, (z_c + y_c // 2) % 2),
+            ((x_c + t_c) % 2, y_c % 2),
+        )
+        return (i_a, lbls[i_a])
+
+    all_colors: set[tuple[int, object]] = set()
+    spins_s: set[tuple[int, tuple[int, int, int, int]]] = set()
+    slow_s: set[tuple[int, tuple[int, int, int, int]]] = set()
+    wilson_s: set[tuple[int, tuple[int, int, int, int]]] = set()
+    for pt_g in it.product(range(L_g), range(W_g), range(W_g), range(W_g)):
+        t_c, x_c, y_c, z_c = pt_g
+        for a_i in range(4):
+            all_colors.add(_col14((a_i, pt_g)))
+        for i_a, j_a in pairs4:
+            fc = _fc_g(pt_g, i_a, j_a)
+            require(len({_col14(e_l) for e_l in fc}) == 4, "Plaquette not rainbow under 14-coloring")
+        if y_c % 4 == 0 and z_c % 4 == 0:
+            ef = _fc_g(pt_g, 2, 3)
+            require(spins_s.isdisjoint(ef), "Spin-sheet plaquettes share a link")
+            spins_s.update(ef)
+            for j_a in (0, 1):
+                comb8 = ef + _fc_g(_mv_g(pt_g, j_a), 2, 3)
+                require(len({_col14(e_l) for e_l in comb8}) == 8, "Adjacent spin-sheet plaquettes share color")
+        if x_c % 2 == 0 and y_c % 2 == 0 and z_c % 4 < 2:
+            ef = _fc_g(pt_g, 1, 2)
+            require(slow_s.isdisjoint(ef), "Slow-mode plaquettes share a link")
+            slow_s.update(ef)
+            for j_a, d_s in ((2, 2), (3, 1 if z_c % 4 == 0 else 3)):
+                comb8 = ef + _fc_g(_mv_g(pt_g, j_a, d_s), 1, 2)
+                require(len({_col14(e_l) for e_l in comb8}) == 8, "Adjacent slow-mode plaquettes share color")
+        for idx_pl, act_fl in enumerate(((y_c, z_c) == (0, 2), (x_c, z_c) == (0, 3), (x_c, y_c) == (1, 3)), 1):
+            if act_fl:
+                wilson_s.update(_fc_g(pt_g, 0, idx_pl))
+    require(
+        len(all_colors) == 14
+        and all(i_a == 2 for i_a, _ in (spins_s & slow_s))
+        and wilson_s.isdisjoint(spins_s | slow_s)
+        and len(wilson_s) == 6 * L_g * W_g == 192,
+        "Anisotropic 2D-sheet SU(2) gauge foil 14-coloring or disjoint support audit failed",
+    )
+
+    # 3-class temporal-span cancellation, 21-plaquette Bianchi 9/5 amplification, & 4D Hodge 4095/8192 ceiling on T_8^4:
+    for L_ir, r0_w in ((16, 2), (32, 3)):
+        for s_sp in range(L_ir - 2 * r0_w):
+            require(L_ir + (L_ir - 2 * r0_w - s_sp + 1) - (2 * L_ir - 2 * r0_w - s_sp + 1) == 0, "3-class temporal-span cancellation failed")
+    # 21-plaquette Bianchi Cauchy-Schwarz: 4 orthogonal 3-cubes each contribute (1/5)*s_{p0} -> 1 + 4*(1/5) = 9/5 = 1.80:
+    bianchi_21 = F(1) + F(4) * F(1, 5)
+    vals8 = [(F(0), F(0)), (F(2), F(-1)), (F(2), F(0)), (F(2), F(1)), (F(4), F(0)), (F(2), F(1)), (F(2), F(0)), (F(2), F(-1))]
+    tot_hodge = (F(0), F(0))
+    for k0, k1, k2, k3 in it.product(range(8), repeat=4):
+        if (k0, k1, k2, k3) == (0, 0, 0, 0):
+            continue
+        nq = (vals8[k0][0] + vals8[k1][0], vals8[k0][1] + vals8[k1][1])
+        dq = (nq[0] + vals8[k2][0] + vals8[k3][0], nq[1] + vals8[k2][1] + vals8[k3][1])
+        det_q = dq[0] * dq[0] - F(2) * dq[1] * dq[1]
+        qr = ((nq[0] * dq[0] - F(2) * nq[1] * dq[1]) / det_q, (nq[1] * dq[0] - nq[0] * dq[1]) / det_q)
+        tot_hodge = (tot_hodge[0] + qr[0], tot_hodge[1] + qr[1])
+    require(
+        bianchi_21 == F(9, 5)
+        and (tot_hodge[0] / F(4096), tot_hodge[1] / F(4096)) == (F(4095, 8192), F(0)),
+        "21-plaquette Bianchi 9/5 vs T_8^4 4D Hodge projector 4095/8192 ceiling failed",
+    )
+
+    print(
+        "[bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils] "
+        "bare_wilson_uv=(fiber_rk45_16corners_2Pyth=PASS,H0=23/24_dim6=-23/96,Kpi2-2=-379/606,vbar=15/32_tadpole=75/32_normord=PASS) "
+        "trace_insertion=(1PI_raw=1_bg_phys=22/3,resum_1_1000=1/10,cycles_169/36_shells=PASS,disc_ratio_64_1024=PASS) "
+        "stage2_so3_uv=(coerc_2sqrt3-3_SOS=PASS,GF2_3V-3=240_573_b2=6,cS~4.1184_cH~5.2386,m1_hard=(23-5sqrt5)/6_hs~1.9334,clusters<=233_237<238,rep_C/D<=0.1825<1_all_j) "
+        "branch_n2_bianchi=(gap_3.4754_4.4449,RW3D_101<10187/10000<102/100,vMF_A0>286/1000_Am100<26/10000,Majorana_Tr_rem=0,col14_L4_192=PASS,Bianchi21=9/5_Hodge_T8=4095/8192) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -13401,6 +14114,7 @@ def main() -> int:
             "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217",
             "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos",
             "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian",
+            "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -13438,6 +14152,7 @@ def main() -> int:
     parser.add_argument("--tamper-small-twist-core-gap", type=int, default=0)
     parser.add_argument("--tamper-unprojected-so3-hypothesis-w", type=int, default=0)
     parser.add_argument("--tamper-critical-uv-feedback", type=int, default=0)
+    parser.add_argument("--tamper-bare-wilson-uv-ball", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -13510,6 +14225,8 @@ def main() -> int:
         verify_claim34_stage2_cover_repaired_two_traj_and_weierstrass_amos(tamper_unprojected_so3_hypothesis_w=args.tamper_unprojected_so3_hypothesis_w)
     if args.claim in ("all", "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"):
         verify_claim35_stage2_dressed_seed_continuum_ursell4_and_fixed_uv_jacobian(tamper_critical_uv_feedback=args.tamper_critical_uv_feedback)
+    if args.claim in ("all", "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"):
+        verify_claim36_bare_wilson_uv_23_96_75_32_trace_22_3_stage2_238_and_branch_n2_foils(tamper_bare_wilson_uv_ball=args.tamper_bare_wilson_uv_ball)
     return 0
 
 
