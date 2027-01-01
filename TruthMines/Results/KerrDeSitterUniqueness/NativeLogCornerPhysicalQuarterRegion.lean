@@ -165,11 +165,11 @@ theorem logCornerPhysicalMap_tail_image_eq (S:Space)(left north:Bool){r0:ℝ}(hr
     · change logCornerPhysicalMap S left north r0 z 0=x 0
       rw [(logCornerPhysicalMap_coords S left north r0 z).1,hCX]
       dsimp [X,logCornerSignedPhysicalX]
-      cases left <;> simp [logCornerSign,logCornerSide] <;> ring
+      cases left <;> simp [logCornerSign,logCornerSide]
     · change logCornerPhysicalMap S left north r0 z 1=x 1
       rw [(logCornerPhysicalMap_coords S left north r0 z).2,hCY]
       dsimp [Y,logCornerSignedPhysicalY]
-      cases north <;> simp [logCornerSign,logCornerSide] <;> ring
+      cases north <;> simp [logCornerSign,logCornerSide]
 
 /-- The specialized physical quarter-region integral is exactly
 the corresponding full logarithmic tail integral. -/
