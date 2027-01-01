@@ -125,10 +125,10 @@ theorem nativeOpenAxis_reference_density_anchor_bounds {Λ J r0 d_in:ℝ}
     rw [PiLp.norm_eq_of_L2]
     simp only [Fin.sum_univ_two,Real.norm_eq_abs,sq_abs]
     apply (Real.sqrt_le_iff (by positivity)).2
-    have hz0:z 0^2≤R^2:=by nlinarith [mul_nonneg (show 0≤R-z 0 by linarith [hk.1.2])
-      (show 0≤R+z 0 by linarith [hk.1.1])]
-    have hz1:z 1^2≤R^2:=by nlinarith [mul_nonneg (show 0≤R-z 1 by linarith [hk.2.2])
-      (show 0≤R+z 1 by linarith [hk.2.1])]
+    have hprod0 := mul_nonneg (sub_nonneg.mpr hk.1.2) (show 0≤R+z 0 by linarith [hk.1.1])
+    have hprod1 := mul_nonneg (sub_nonneg.mpr hk.2.2) (show 0≤R+z 1 by linarith [hk.2.1])
+    have hz0:(z 0)^2≤R^2:=by nlinarith
+    have hz1:(z 1)^2≤R^2:=by nlinarith
     nlinarith
   have hpoint(z:E₂)(hz:z∈D):|f w-f z|≤L:=by
     have hb:=hKc.norm_image_sub_le_of_norm_fderiv_le
