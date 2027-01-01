@@ -176,6 +176,7 @@ private theorem integral_tail4 {d R:ℝ}(hd:0<d)(h:d<R)(c:ℝ):
     have E1:EqOn (fun t:ℝ=>t^(-3:ℝ)) (fun t=>(t^3)⁻¹) (uIcc d R):=by
       intro t ht
       rw [uIcc_of_le h.le] at ht
+      change t^(-3:ℝ)=(t^3)⁻¹
       rw [Real.rpow_neg (hd.trans_le ht.1).le]
       norm_num
     rw [intervalIntegral.integral_congr E1,Real.rpow_neg (hd.trans h).le,Real.rpow_neg hd.le] at H
