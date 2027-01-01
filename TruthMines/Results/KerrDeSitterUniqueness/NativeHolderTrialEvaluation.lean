@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderRegularResidual
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderReflectedFunctions
-public import TruthMines.Results.KerrDeSitterUniqueness.NativeRegularTrialResidual
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteTrialResidual
 import Mathlib.Tactic
 
 /-! # Exact evaluation of the Banach residual on native trial fields
@@ -91,34 +91,45 @@ private theorem partialY_eq_orbD:partialY=orbD 1:=rfl
 private theorem dot_orbD_eval (μ:ℝ)(f g:OrbitPlane→ℝ)(p:OrbitPlane):
     conformalDot μ f g p=μ⁻¹^2*(orbD 0 f p*orbD 0 g p)+orbD 1 f p*orbD 1 g p:=rfl
 
-theorem regularSpinDensity_apply_of_eq (ha:α≤1)(μ J:ℝ)(a W:X)
-    (F:RegularTrialFields)(ea:(a:OrbitPlane→ℝ)=F.a)(ew:(W:OrbitPlane→ℝ)=F.W)(p:OrbitPlane):
-    regularSpinDensity ha J μ⁻¹ a W p=trialSpinDensity F μ J p:=by
-  have e1:(lowerFirst ha W:OrbitPlane→ℝ)=F.W:=(funext (lowerFirst_apply ha W)).trans ew
+theorem regularSpinDensity_eval (ha:α≤1)(μ J:ℝ)(a W:X)(p:OrbitPlane):
+    regularSpinDensity ha J μ⁻¹ a W p=
+      μ⁻¹^2*((1/2:ℝ)*Real.exp (-2*a p)*(Real.sin p.2)^2*orbD 0 W p)^2+
+      ((1/2:ℝ)*Real.exp (-2*a p)*Real.sin p.2*twistRegularPolar J W p)^2:=by
+  have e1:(lowerFirst ha W:OrbitPlane→ℝ)=(W:OrbitPlane→ℝ):=
+    funext (lowerFirst_apply ha W)
   simp only [regularSpinDensity,HolderMapCalculus.spinDensity,EvenPeriodic2.add_apply,EvenPeriodic2.smul_apply,
     evenMul_apply,evenExp_apply,evenConst_apply,sineSqY_apply,cosY_apply,lowerScalar_apply,
-    sineYDerivativeCLM_apply,dxProductCLM_apply,e1,ea,ew]
+    sineYDerivativeCLM_apply,dxProductCLM_apply,e1]
   simp only [partialX_eq_orbD,partialY_eq_orbD]
-  unfold trialSpinDensity Bx By twistRegularPolar
-  rw [show Real.exp (-4*F.a p)=(Real.exp (-2*F.a p))^2 by
+  unfold twistRegularPolar
+  rw [show Real.exp (-4*a p)=(Real.exp (-2*a p))^2 by
     rw [pow_two,←Real.exp_add];congr 1;ring]
   ring
 
-theorem holderRegularResidual_eval_trial (hα:0<α)(ha:α≤1)(F:RegularTrialFields)
-    (μ Λ J:ℝ){p:OrbitPlane}(hp:p∈Exterior)(i:Fin 4):
-    holderRegularResidual hα ha Λ J (trialHolderCoefficients (m:=m) ha F,μ⁻¹) i p=
-      F.regularTrialRow μ Λ J i p:=by
-  let u:=trialHolderCoefficients (m:=m) ha F
-  obtain ⟨er,ea,eb,ew⟩:=trialHolderCoefficients_eq (m:=m) ha F
-  change (u 0:OrbitPlane→ℝ)=F.r at er
-  change (u 1:OrbitPlane→ℝ)=F.a at ea
-  change (u 2:OrbitPlane→ℝ)=F.b at eb
-  change (u 3:OrbitPlane→ℝ)=F.W at ew
+theorem regularSpinDensity_apply_of_eq (ha:α≤1)(μ J:ℝ)(a W:X)
+    (F:RegularTrialFields)(ea:(a:OrbitPlane→ℝ)=F.a)(ew:(W:OrbitPlane→ℝ)=F.W)(p:OrbitPlane):
+    regularSpinDensity ha J μ⁻¹ a W p=trialSpinDensity F μ J p:=by
+  rw [regularSpinDensity_eval,ea,ew]
+  rfl
+
+theorem holderRegularResidual_eval_finite (hα:0<α)(ha:α≤1)
+    (u:Fin 4→X)(μ Λ J:ℝ){p:OrbitPlane}(hp:p∈Exterior)(i:Fin 4):
+    let F:FiniteRegularTrialFields m α:=⟨u 0,u 1,u 2,u 3⟩
+    holderRegularResidual hα ha Λ J (u,μ⁻¹) i p=
+      F.finiteRegularTrialRow μ Λ J i p:=by
+  let F:FiniteRegularTrialFields m α:=⟨u 0,u 1,u 2,u 3⟩
+  have er:(u 0:OrbitPlane→ℝ)=F.r:=rfl
+  have ea:(u 1:OrbitPlane→ℝ)=F.a:=rfl
+  have eb:(u 2:OrbitPlane→ℝ)=F.b:=rfl
+  have ew:(u 3:OrbitPlane→ℝ)=F.W:=rfl
+  change holderRegularResidual hα ha Λ J (u,μ⁻¹) i p=F.finiteRegularTrialRow μ Λ J i p
   have E(i j:ℕ)(ν:ℝ)(v:X){f:OrbitPlane→ℝ}(eq:(v:OrbitPlane→ℝ)=f):=
     regularRow_apply_of_eq hα ha i j ν μ v eq hp
   have D(v w:X){f g:OrbitPlane→ℝ}(e:(v:OrbitPlane→ℝ)=f)(e':(w:OrbitPlane→ℝ)=g):=
     regularGradientProduct_apply_of_eq ha μ v w e e' p
-  have H:=regularSpinDensity_apply_of_eq ha μ J (u 1) (u 3) F ea ew p
+  have H:regularSpinDensity ha J μ⁻¹ (u 1) (u 3) p=
+      μ⁻¹^2*(F.Bx p)^2+(F.By J p)^2:=by
+    exact regularSpinDensity_eval ha μ J (u 1) (u 3) p
   have hy:Real.sin p.2≠0:=(Real.sin_pos_of_pos_of_lt_pi hp.2.1 hp.2.2).ne'
   have hx:Real.sin p.1≠0:=(Real.sin_pos_of_pos_of_lt_pi hp.1.1 hp.1.2).ne'
   have Yc(v:X)(f:OrbitPlane→ℝ)(eq:(v:OrbitPlane→ℝ)=f):
@@ -141,22 +152,26 @@ theorem holderRegularResidual_eval_trial (hα:0<α)(ha:α≤1)(F:RegularTrialFie
     simp [diff,er,ea]
   have dif(j:OrbitSlot):orbD j (fun q=>F.r q-4*F.a q) p=
       orbD j F.r p-4*orbD j F.a p:=by
-    rw [orbD_sub F.r_smooth (contDiff_const.mul F.a_smooth),
-      orbD_mul contDiff_const F.a_smooth]
+    have hr:DifferentiableAt ℝ (F.r:OrbitPlane→ℝ) p:=
+      F.r.contDiff.differentiable (by simp) p
+    have ha':DifferentiableAt ℝ (F.a:OrbitPlane→ℝ) p:=
+      F.a.contDiff.differentiable (by simp) p
+    change fderiv ℝ ((F.r:OrbitPlane→ℝ)-(fun q=>4*F.a q)) p (planarBasis j)=_
+    rw [(hr.hasFDerivAt.sub (ha'.hasFDerivAt.const_mul 4)).fderiv]
     simp [orbD]
   fin_cases i
   · change ((regularRow hα ha 2 2 0 μ⁻¹ (u 0)+regularGradientProduct ha μ⁻¹ (u 0) (u 0)-
         evenConst (m:=m) (α:=α) (μ⁻¹^2+1)+(2:ℝ)•(Λ•evenExp (m:=m) (α:=α) ha ((2:ℝ)•lowerScalar ha (u 2))):Y)) p=_
     simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
       evenConst_apply,evenExp_apply,lowerScalar_apply,E 2 2 0 _ er,D _ _ er er,eb]
-    unfold regularTrialRow
+    unfold FiniteRegularTrialFields.finiteRegularTrialRow
     rfl
   · change ((regularRow hα ha 1 1 0 μ⁻¹ (u 1)+cotDerivativeYCLM hα ha (u 0)+
         regularGradientProduct ha μ⁻¹ (u 0) (u 1)-evenConst (m:=m) (α:=α) 1+
         (2:ℝ)•regularSpinDensity ha J μ⁻¹ (u 1) (u 3)+Λ•evenExp (m:=m) (α:=α) ha ((2:ℝ)•lowerScalar ha (u 2)):Y)) p=_
     simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
       evenConst_apply,evenExp_apply,lowerScalar_apply,E 1 1 0 _ ea,D _ _ er ea,Yc _ _ er,H,eb]
-    unfold regularTrialRow
+    unfold FiniteRegularTrialFields.finiteRegularTrialRow
     rfl
   · change ((regularRow hα ha 0 0 0 μ⁻¹ (u 2)+cotDerivativeYCLM hα ha (u 1)-
         μ⁻¹^2•cotDerivativeXCLM hα ha (u 1)-cotDerivativeYCLM hα ha (u 0)+
@@ -164,7 +179,7 @@ theorem holderRegularResidual_eval_trial (hα:0<α)(ha:α≤1)(F:RegularTrialFie
         regularSpinDensity ha J μ⁻¹ (u 1) (u 3))) p=_
     simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
       E 0 0 0 _ eb,Yc _ _ ea,Xc _ _ ea,Yc _ _ er,D _ _ ea ea,D _ _ er ea,H]
-    simp [regularTrialRow]
+    simp [FiniteRegularTrialFields.finiteRegularTrialRow]
     ring
   · change ((regularRow hα ha 1 5 4 μ⁻¹ (u 3)+regularGradientProduct ha μ⁻¹ diff (u 3)+
         evenMul ha (evenConst (6*J)+(4:ℝ)•evenMul ha (cosY ha) (lowerScalar ha (u 3)))
@@ -173,7 +188,13 @@ theorem holderRegularResidual_eval_trial (hα:0<α)(ha:α≤1)(F:RegularTrialFie
       cosY_apply,lowerScalar_apply,E 1 5 4 _ ew,D _ _ de ew,ew]
     rcases p with ⟨x,y⟩
     rw [sinDivisionYCLM_apply,ite_eq_right hy,de]
-    simp [regularTrialRow,dot_orbD_eval,partialY_eq_orbD,dif]
+    simp [FiniteRegularTrialFields.finiteRegularTrialRow,dot_orbD_eval,partialY_eq_orbD,dif]
     ring
+
+theorem holderRegularResidual_eval_trial (hα:0<α)(ha:α≤1)(F:RegularTrialFields)
+    (μ Λ J:ℝ){p:OrbitPlane}(hp:p∈Exterior)(i:Fin 4):
+    holderRegularResidual hα ha Λ J (trialHolderCoefficients (m:=m) ha F,μ⁻¹) i p=
+      F.regularTrialRow μ Λ J i p:=by
+  exact holderRegularResidual_eval_finite hα ha (trialHolderCoefficients (m:=m) ha F) μ Λ J hp i
 
 end TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
