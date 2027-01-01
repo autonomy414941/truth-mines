@@ -162,8 +162,10 @@ private theorem separated_density_derivatives {q:E₂→ℝ}{H:ℝ→ℝ}
     have d:HasDerivAt (fun θ=>Real.sin (2*θ)) (2*Real.cos (2*w.2)) w.2:=by
       have d0:HasDerivAt (fun s:ℝ=>2*s) 2 w.2:=by
         simpa using (hasDerivAt_id w.2).const_mul 2
-      convert (Real.hasDerivAt_sin (2*w.2)).comp w.2 d0 using 1 <;> try rfl <;> ring
-    exact (sliceY_hasDeriv hF w.1 w.2).unique (d.const_mul _)
+      simpa only [Function.comp_def,mul_comm] using (Real.hasDerivAt_sin (2*w.2)).comp w.2 d0
+    apply (sliceY_hasDeriv hF w.1 w.2).unique
+    change HasDerivAt (fun θ=>H w.1*Real.sin (2*θ)) (H w.1*(2*Real.cos (2*w.2))) w.2
+    exact d.const_mul _
   have hval:q z=H w.1*Real.sin (2*w.2):=hsep z hz
   have sn:0<Real.sin (2*w.2):=Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2.1]) (by linarith [hw.2.2])
   change partialDeriv 0 q z/q z=_∧partialDeriv 1 q z/q z=_
@@ -213,7 +215,7 @@ theorem cornerStaticAngularH_equation {q p:E₂→ℝ}{H:ℝ→ℝ}
     have d:HasDerivAt (fun s=>Real.sin (2*s)) (2*Real.cos (2*θ)) θ:=by
       have d0:HasDerivAt (fun s:ℝ=>2*s) 2 θ:=by
         simpa using (hasDerivAt_id θ).const_mul 2
-      convert (Real.hasDerivAt_sin (2*θ)).comp θ d0 using 1 <;> try rfl <;> ring
+      simpa only [Function.comp_def,mul_comm] using (Real.hasDerivAt_sin (2*θ)).comp θ d0
     exact (sliceY_hasDeriv gs t θ).unique d
   have dh:ContDiffAt ℝ ∞ (orbD 1 h) w:=
     (hs.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
