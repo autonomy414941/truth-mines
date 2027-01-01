@@ -36,7 +36,7 @@ private theorem inward_affine_involution (upper:Bool)(z:E₂):
   · change (polarAffine 0 (cornerNormalOffset upper) upper (polarAffine 0 (cornerNormalOffset upper) upper z)) 1=z 1
     rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).2,
       (polarAffine_coords 0 (cornerNormalOffset upper) upper _).2]
-    cases upper <;> simp [cornerNormalOffset] <;> ring
+    cases upper <;> simp [cornerNormalOffset]
 
 private theorem inward_affine_edge (upper:Bool)(t:ℝ):
     polarAffine 0 (cornerNormalOffset upper) upper (microscopicEuclidean (t,cornerNormalOffset upper))=
@@ -61,7 +61,7 @@ private theorem inward_affine_line (upper:Bool)(t d:ℝ):
     simp [microscopicEuclidean]
   · change (polarAffine 0 (cornerNormalOffset upper) upper _) 1=d
     rw [(polarAffine_coords 0 (cornerNormalOffset upper) upper _).2]
-    cases upper <;> simp [cornerNormalOffset,microscopicEuclidean] <;> ring
+    cases upper <;> simp [cornerNormalOffset,microscopicEuclidean]
 
 /-- The actual C² density in the normal-first edge chart gives
 C² at the corresponding original signed edge point. -/
@@ -75,7 +75,7 @@ theorem staticCorner_density_C2At_of_edge_chart {a:ℝ}(ha:0<a)(v:E₂→ℝ)(t:
   have hJ:ContDiff ℝ ∞ J:=(densityRecenter_contDiff t).comp (polarAffine_smooth _ _ _)
   have hJo:J o=0:=by
     change densityRecenter t (E o)=0
-    rw [inward_affine_edge,densityRecenter_zero]
+    rw [show E o=microscopicEuclidean (t,0) from inward_affine_edge upper t,densityRecenter_zero]
   have hId:v=q∘J:=by
     funext z
     have H:microscopicEuclidean (t+J z 1,J z 0)=E z:=by
@@ -87,7 +87,7 @@ theorem staticCorner_density_C2At_of_edge_chart {a:ℝ}(ha:0<a)(v:E₂→ℝ)(t:
     change v z=v (staticEdgeOrbitChart t upper (J z 0,J z 1))
     rw [←staticCorner_inward_chart_eq]
     change v z=v (E (microscopicEuclidean (t+J z 1,J z 0)))
-    rw [H,inward_affine_involution]
+    rw [H,show E (E z)=z from inward_affine_involution upper z]
   rw [hId]
   have hmem:J o∈ball (0:E₂) a:=by rw [hJo];exact mem_ball_self ha
   exact (hq.contDiffAt (isOpen_ball.mem_nhds hmem)).comp o (hJ.contDiffAt.of_le (by simp))
@@ -151,6 +151,7 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
   have hOdd:v∘Ref=ᶠ[𝓝 o](fun z=> -v z):=by
     have hRefV:∀ᶠ z in 𝓝 o,Ref z∈V:=by
       apply (polarAffine_smooth 0 (2*e) true).continuous.continuousAt.tendsto.eventually
+      change ∀ᶠ y in 𝓝 (Ref o),y∈V
       rw [hRefO]
       exact hV.mem_nhds ho
     filter_upwards [hV.mem_nhds ho,hRefV] with z hz hz'
@@ -160,7 +161,7 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
       fin_cases i
       · change (polarAffine 0 (2*e) true z) 0=z 0
         rw [(polarAffine_coords 0 (2*e) true z).1];ring
-      · change (polarAffine 0 (2*e) true z) 1=_
+      · change (polarAffine 0 (2*e) true z) 1=(if upper then Real.pi-z 1 else -z 1)
         rw [(polarAffine_coords 0 (2*e) true z).2]
         cases upper <;> simp [e,cornerNormalOffset,sub_eq_add_neg] <;> ring
     change v (Ref z)= -v z
@@ -182,7 +183,9 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
   have hSOrig:ContDiffAt ℝ 1 sOrig o:=hSA.comp o (hE.contDiffAt.of_le (by simp))
   have hnH:partialDeriv 1 hOrig o=0:=by
     change partialDeriv 1 (h∘polarAffine 0 e upper) o=0
-    rw [polarAffine_partial _ _ _ (hhA.differentiableAt (by simp)),hEo,hhn,mul_zero]
+    rw [polarAffine_partial _ _ _ (hhA.differentiableAt (by simp))]
+    change polarSign upper 1*partialDeriv 1 h (E o)=0
+    rw [hEo,hhn,mul_zero]
   have hnV:partialDeriv 1 v o≠0:=by
     intro hn
     change 0<cornerNormalSign upper*partialDeriv 1 v o at hIn
@@ -205,7 +208,7 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
     intro x
     have hxY:x∈Y:=by
       change E x∈nativeCornerStrip 0 (R/2)
-      rw [inward_affine_line]
+      rw [show E x=microscopicEuclidean (t,d) from inward_affine_line upper t d]
       exact ⟨hd.1,by linarith [hd.2]⟩
     have hxU:x∈U:=by
       change 0<e+(if upper then -d else d)∧e+(if upper then -d else d)<Real.pi/2
@@ -230,7 +233,9 @@ theorem staticCornerSignedConformalExtension_normal_of_density_C2
   have H:=cornerStatic_sigma_edge_normal_of_normal_zero (by positivity:0<R/4) upper
     hv2 hhOrig hSOrig hOdd hnH hnV hTF'
   change partialDeriv 1 (Sconf∘polarAffine 0 e upper) o=0 at H
-  rw [polarAffine_partial _ _ _ (hSA.differentiableAt (by simp)),hEo] at H
+  rw [polarAffine_partial _ _ _ (hSA.differentiableAt (by simp))] at H
+  change polarSign upper 1*partialDeriv 1 Sconf (E o)=0 at H
+  rw [hEo] at H
   cases upper <;> simpa [polarSign] using H
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
