@@ -17,7 +17,6 @@ open Set Filter
 open scoped NNReal ContDiff Topology Matrix
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
 

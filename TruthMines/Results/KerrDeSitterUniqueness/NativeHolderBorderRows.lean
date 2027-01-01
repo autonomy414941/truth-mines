@@ -20,7 +20,6 @@ open Set Filter MeasureTheory
 open scoped NNReal ContDiff Topology Interval Matrix
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

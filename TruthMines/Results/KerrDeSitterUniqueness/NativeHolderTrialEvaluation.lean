@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderRegularResidual
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderReflectedFunctions
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteTrialResidual
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # Exact evaluation of the Banach residual on native trial fields
@@ -21,7 +22,7 @@ open scoped NNReal ContDiff Topology Matrix
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 open TruthMines.Results.KerrDeSitterUniqueness.RegularTrialFields
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular

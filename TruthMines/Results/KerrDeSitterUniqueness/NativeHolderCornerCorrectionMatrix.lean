@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderCornerFixed
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderFirstDerivatives
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # Actual variable-field corner coefficients in the Hölder spaces
@@ -20,7 +21,7 @@ open Set Filter
 open scoped NNReal ContDiff Topology
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.RegularTrialFields

@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.PeriodicCompactInclusion
-public import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.AngularOperator
+public import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompactInclusion
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularOperator
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Tactic
 
@@ -17,8 +17,7 @@ set_option synthInstance.maxHeartbeats 350000
 open Set Filter
 open scoped NNReal Topology ContDiff
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
 

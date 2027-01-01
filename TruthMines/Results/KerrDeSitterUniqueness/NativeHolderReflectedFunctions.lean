@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.LocalBounds
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.Periodic
+public import TruthMines.Core.Analysis.HolderSpaces.LocalBounds
+public import TruthMines.Core.Analysis.HolderSpaces.Periodic
 public import TruthMines.Results.KerrDeSitterUniqueness.RegularConstraintExtension
 import Mathlib.Algebra.Ring.Periodic
 import Mathlib.Tactic
@@ -21,7 +21,6 @@ open Set Function
 open scoped NNReal ContDiff Topology BigOperators
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
 

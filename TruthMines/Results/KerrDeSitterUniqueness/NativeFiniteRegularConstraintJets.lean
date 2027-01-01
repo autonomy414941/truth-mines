@@ -2,9 +2,9 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.RegularConstraintPropagation
-public import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.FejerPolynomials
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.FejerPolynomials
 import TruthMines.Results.KerrDeSitterUniqueness.HorizonDragging
-import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.PeriodicCompact
+import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompact
 
 /-! # Pointwise finite jets of the actual Fejér approximants
 
@@ -26,8 +26,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteConstraint
 

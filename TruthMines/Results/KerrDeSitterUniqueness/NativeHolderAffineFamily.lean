@@ -22,7 +22,6 @@ open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
 

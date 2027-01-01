@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.AngularEstimateAll
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.PeriodicCompactInclusion
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularAllRealFredholm
+public import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompactInclusion
 
 /-!
 # Promotion in the native weighted angular Hölder spaces
@@ -24,7 +24,9 @@ open scoped NNReal Topology ContDiff
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
+
+open TruthMines.Core.Analysis.HolderSpaces
 
 local notation "Plane" => ℝ × ℝ
 

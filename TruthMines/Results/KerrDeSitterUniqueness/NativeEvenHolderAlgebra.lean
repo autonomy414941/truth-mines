@@ -2,8 +2,9 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderFunctionalCalculus
-public import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.AngularOperator
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.PeriodicCompactInclusion
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularOperator
+public import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompactInclusion
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # The actual scalar algebra of regular reflected coefficients -/
@@ -14,7 +15,7 @@ set_option maxHeartbeats 700000
 open Set Filter
 open scoped NNReal ContDiff Topology
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

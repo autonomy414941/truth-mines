@@ -22,8 +22,7 @@ set_option maxHeartbeats 900000
 
 open scoped NNReal Topology ContDiff Matrix
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderMapCalculus
 

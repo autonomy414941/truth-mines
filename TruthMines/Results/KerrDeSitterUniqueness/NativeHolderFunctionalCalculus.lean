@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces.Product
+public import TruthMines.Core.Analysis.HolderSpaces.Product
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv

@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderRegularResidual
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderLowerTopology
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderPairedRows
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # The actual high/low split of the regular residual
@@ -18,7 +19,7 @@ set_option synthInstance.maxHeartbeats 350000
 set_option maxHeartbeats 700000
 open scoped NNReal Topology ContDiff Matrix
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

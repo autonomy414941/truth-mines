@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.AngularEstimateAll
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularAllRealFredholm
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # Principal lower-triangular blocks of the actual bordered equation
@@ -17,7 +18,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 350000
 open scoped NNReal ContDiff Matrix
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

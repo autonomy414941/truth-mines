@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeEvenHolderAlgebra
-import TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder.AngularOperator
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
+import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularOperator
 import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.Tactic
 
@@ -23,7 +24,7 @@ set_option maxHeartbeats 700000
 open Set Filter
 open scoped NNReal ContDiff Topology
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

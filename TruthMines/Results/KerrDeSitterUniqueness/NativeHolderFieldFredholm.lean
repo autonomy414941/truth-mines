@@ -20,8 +20,7 @@ set_option synthInstance.maxHeartbeats 350000
 set_option maxHeartbeats 700000
 open scoped NNReal Topology ContDiff Matrix BigOperators
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Core.OperatorTheory.Fredholm
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients

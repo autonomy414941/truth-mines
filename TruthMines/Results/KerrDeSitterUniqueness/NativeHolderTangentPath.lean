@@ -24,7 +24,6 @@ open TruthMines.Core.Analysis.HolderSpaces
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 open TruthMines.Results.KerrDeSitterUniqueness.RegularTrialFields
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation

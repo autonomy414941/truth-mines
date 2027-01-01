@@ -22,7 +22,6 @@ open TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 open TruthMines.Results.KerrDeSitterUniqueness.RegularTrialFields
 open TruthMines.Results.KerrDeSitterUniqueness.SmoothAxisDivision
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.HolderCoefficients
 

@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderGradientProducts
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderMapCalculus
 public import TruthMines.Results.KerrDeSitterUniqueness.RegularConstraintExtension
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderAngularHelpers
 import Mathlib.Tactic
 
 /-! # The four actual regular scalar equations as a smooth Banach map
@@ -20,7 +21,7 @@ set_option synthInstance.maxHeartbeats 350000
 set_option maxHeartbeats 700000
 open scoped NNReal Topology ContDiff Matrix
 open TruthMines.Core.Analysis.HolderSpaces
-open TruthMines.Results.KerrDeSitterUniqueness.HolderSpaces
+open TruthMines.Core.Analysis.EllipticRegularity.Schauder
 open TruthMines.Results.KerrDeSitterUniqueness.AngularSchauder
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
