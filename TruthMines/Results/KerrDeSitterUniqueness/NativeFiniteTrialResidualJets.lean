@@ -78,7 +78,10 @@ private theorem local_mul_second (hf : ContDiffAt ℝ 2 f p) (hg : ContDiffAt �
   have dg:=hg.differentiableAt (by norm_num)
   have dF:=deriv_diff hf j
   have dG:=deriv_diff hg j
-  rw [orbD_add_at (dF.mul dg) (df.mul dG) i,orbD_mul_at dF dg i,orbD_mul_at df dG i]
+  have H := orbD_add_at (dF.mul dg) (df.mul dG) i
+  change orbD i (fun q => orbD j f q*g q+f q*orbD j g q) p =
+    orbD i (fun q => orbD j f q*g q) p+orbD i (fun q => f q*orbD j g q) p at H
+  rw [H,orbD_mul_at dF dg i,orbD_mul_at df dG i]
 
 private theorem local_exp_first (hf : DifferentiableAt ℝ f p) (i : OrbitSlot) :
     orbD i (fun z => Real.exp (f z)) p = Real.exp (f p)*orbD i f p := by
