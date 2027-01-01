@@ -128,7 +128,8 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
     have hzE:staticEdgeOrbitChart t0 false p=z:=by
       rw [staticEdgeOrbitChart_coords]
       change microscopicEuclidean (z 0+0,z 1)=z
-      rw [add_zero,microscopicEuclidean_leftInv]
+      rw [add_zero]
+      exact microscopicEuclidean_leftInv z
     have H:g t0=ᶠ[𝓝 p]G∘E t0:=by
       filter_upwards [hW.mem_nhds hp] with q hq
       have hw:inv t0 (E t0 q)=q:=by
@@ -163,6 +164,7 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
       rw [unitConformalDot_sq,corner_orbD_germ H 0,corner_orbD_germ H 1,
         staticEdgeOrbit_gradSq t0 false]
       · rw [hzE,←gradientMagnitude_sq_eq_gradSq]
+        rfl
       · rw [hzE];exact (hSmooth.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)
     have he:staticEdgeOrbitChart t0 upper p=polarAffine 0 (cornerNormalOffset upper) upper z:=by
       rw [staticEdgeOrbitChart_coords]
@@ -245,7 +247,7 @@ private theorem global_edgePotential_unit_moment {Λ Dstar δ N:ℝ}(_hδ:0<δ)(
 /-- The singular normal drift has a uniform fourth moment in every
 unit window. All constants are actual positive-source and first
 derivative ceilings. -/
-theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(hD:0≤D)(hN:0≤N)
+theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(_hD:0≤D)(hN:0≤N)
     (G Q:E₂→ℝ)
     (hGs:ContDiffOn ℝ ∞ G (nativeCornerStrip 0 a))
     (hP:∀z∈nativeCornerStrip 0 a,Δ G z= -Q z-(2/z 1)*partialDeriv 1 G z-‖fderiv ℝ G z‖^2)
@@ -319,7 +321,9 @@ theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(hD:
       calc
         _≤abs (-Q z-(2/z 1)*partialDeriv 1 G z)+abs (‖fderiv ℝ G z‖^2):=abs_sub _ _
         _≤(abs (-Q z)+abs ((2/z 1)*partialDeriv 1 G z))+abs (‖fderiv ℝ G z‖^2):=by gcongr;exact abs_sub _ _
-        _≤_:=by rw [abs_neg];gcongr <;> first | exact hDrift z hz hzV | exact hG2
+        _≤_:=by
+          rw [abs_neg]
+          exact add_le_add (add_le_add le_rfl (hDrift z hz hzV)) hG2
     calc
       _≤(|Q z|+(2*L)*(z 1)^(-(1/5):ℝ)+D^2)^4:=pow_le_pow_left₀ (abs_nonneg _) H 4
       _≤27*(|Q z|^4+((2*L)*(z 1)^(-(1/5):ℝ))^4+(D^2)^4):=fourth_sum_bound _ _ _
