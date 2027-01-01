@@ -112,7 +112,7 @@ theorem logCornerMiddle_density_unit_bound :
     exact logCornerMap_interior S.μ_pos hr hrx hry left north hp0 (by simpa using h.2)
   have hone:∀p∈U,φ p=1:=by
     intro p hp
-    apply (hχone (p+s)).mpr
+    apply (hχone (p+s)).mp
     change p.1+(1-a)∈Icc 1 2∧p.2+0∈Icc (Real.pi/12) (5*Real.pi/12)
     exact ⟨⟨by linarith [hp.1.1],by linarith [hp.1.2]⟩,by simpa using hp.2⟩
   have hΩ:IsOpen Ω:=(isOpen_Ioo.prod isOpen_Ioo).preimage (logCornerMap_smooth _ _ _ _).continuous
@@ -137,8 +137,11 @@ theorem logCornerMiddle_density_unit_bound :
   have hTrans:(∫p,conformalDot 1 φ φ p)=∫p,conformalDot 1 χ χ p:=by
     have H:∀p,conformalDot 1 φ φ p=conformalDot 1 χ χ (p+s):=cornerTranslation_dot hχ s
     simp_rw [H]
-    exact (measurePreserving_add_right (volume:Measure OrbitPlane) s).integral_comp
-      (Homeomorph.addRight s).measurableEmbedding (fun p=>conformalDot 1 χ χ p)
+    have ht:MeasurePreserving (fun p:OrbitPlane=>p+s) volume volume:=by
+      rw [Measure.volume_eq_prod]
+      exact (measurePreserving_add_right (volume:Measure ℝ) s.1).prod
+        (measurePreserving_add_right (volume:Measure ℝ) s.2)
+    exact ht.integral_comp (Homeomorph.addRight s).measurableEmbedding (fun p=>conformalDot 1 χ χ p)
   refine ⟨hEI,?_⟩
   calc (∫p in U,E p)≤∫p in U,2*L p:=
         setIntegral_mono_on hEI ((hiL.const_mul 2).integrableOn)
