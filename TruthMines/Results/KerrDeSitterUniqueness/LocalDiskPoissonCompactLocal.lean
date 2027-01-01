@@ -45,7 +45,9 @@ private theorem global_smooth_bounded_poisson_C1_subseq {R M N : ℝ}
     intro f x hf
     obtain ⟨n,rfl⟩ := hf
     change dist (q n x,fderiv ℝ (q n) x) (0:Y)≤max M D
-    simp only [Prod.dist_eq,Prod.fst_zero,Prod.snd_zero,dist_zero_right,max_le_iff,Real.norm_eq_abs]
+    rw [dist_zero_right]
+    change max ‖q n x‖ ‖fderiv ℝ (q n) x‖≤max M D
+    rw [Real.norm_eq_abs,max_le_iff]
     exact ⟨(hsup n x (closedBall_subset_closedBall (by linarith : R≤3*R) x.property)).trans (le_max_left _ _),
       (hb c (q n) (hq n) (hsup n) (hsrc n) x
         (closedBall_subset_closedBall (by linarith : R≤2*R) x.property)).trans (le_max_right _ _)⟩
