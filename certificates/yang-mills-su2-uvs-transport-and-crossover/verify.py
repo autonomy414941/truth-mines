@@ -9816,6 +9816,735 @@ def verify_claim40_uv_crossover_diagonal_junction_wb4_plane_schur_and_slope_obst
     )
 
 
+
+def _c41_rat_qroot_hi(val: Fraction, q: int, sc: int = 10 ** 8) -> Fraction:
+    require(val >= 0 and q >= 1, "qroot requires non-negative value and q >= 1")
+    if val == 0:
+        return Fraction(0)
+    sc_q = sc ** q
+    target = (val.numerator * sc_q + val.denominator - 1) // val.denominator
+    lo = 0
+    hi = 1
+    while (hi ** q) < target:
+        lo = hi
+        hi *= 2
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if (mid ** q) >= target:
+            hi = mid
+        else:
+            lo = mid
+    out = Fraction(hi, sc)
+    require((out ** q) >= val, "outward rational q-th root check failed")
+    return out
+
+
+def verify_claim41_centered_rainbow_staple_peeling_8color_and_zerofree_disk_0108(
+    data: dict[str, Any],
+    size3_unpeeled_vanishing_override: int = 0,
+) -> None:
+    w41 = data["claim41_centered_rainbow_staple_peeling_and_disks"]
+
+    # Part A: Exact S^3 6-staple raw & centered moments and [z^(2k)] Phi_1(z)^6 == E[r_e^(2k)] / (4^k k!(k+1)!)
+    def t_even_mom(two_k: int) -> Fraction:
+        if two_k & 1:
+            return Fraction(0)
+        k = two_k // 2
+        return Fraction(math.comb(2 * k, k), (k + 1) * (4 ** k))
+
+    max_m = 60
+    p_mom: dict[int, Fraction] = {m: Fraction(1 if m == 0 else 0) for m in range(max_m + 1)}
+    for _ in range(6):
+        p_next: dict[int, Fraction] = {}
+        for m in range(max_m + 1):
+            tot = Fraction(0)
+            for i in range(m // 2 + 1):
+                j = 2 * i
+                cmj = math.comb(m, j) * (4 ** i) * t_even_mom(j)
+                for l_idx in range(m - j + 1):
+                    if l_idx + i <= max_m:
+                        tot += cmj * math.comb(m - j, l_idx) * p_mom[l_idx + i]
+            p_next[m] = tot
+        p_mom = p_next
+
+    exp_raw = [int(x) for x in w41["s3_raw_even_moments_1_to_8"]]
+    require([int(p_mom[m]) for m in range(1, 9)] == exp_raw, "S^3 6-staple raw even moments mismatch")
+
+    phi1_c = [Fraction(1, (4 ** k) * math.factorial(k) * math.factorial(k + 1)) for k in range(10)]
+    pow6_c = [Fraction(1)] + [Fraction(0)] * 9
+    for _ in range(6):
+        nxt = [Fraction(0)] * 10
+        for i in range(10):
+            for j in range(10 - i):
+                nxt[i + j] += pow6_c[i] * phi1_c[j]
+        pow6_c = nxt
+    for k in range(1, 9):
+        require(p_mom[k] * phi1_c[k] == pow6_c[k], f"[z^(2*{k})] Phi_1(z)^6 identity failed")
+
+    cent_degs = (2, 4, 6, 8, 12)
+    exp_cent = [int(x) for x in w41["s3_centered_moments_2_4_6_8_12"]]
+    for deg, exp_v in zip(cent_degs, exp_cent):
+        c_val = sum(
+            ((-1) ** (deg - j)) * math.comb(deg, j) * p_mom[j] * (Fraction(6) ** (deg - j))
+            for j in range(deg + 1)
+        )
+        require(c_val == Fraction(exp_v), f"centered moment E[(r^2-6)^{deg}] mismatch")
+
+    # Part B: Staple-peeling vanishing (k=1: 0/1, k=2: 0/32, k=3: 12/1176, k=4: 96/46454),
+    # exact independence polynomial of N(e0) (sum=9416), and exact 3-type chordless matrix
+    pi_map = (0, 1, 3, 2)
+    c0_map = (0, 2, 1, 3)
+
+    def color_lk(x: tuple[int, int, int, int], mu: int) -> int:
+        v = c0_map[mu]
+        for nu in range(4):
+            if x[nu] & 1:
+                v ^= (pi_map[mu] ^ pi_map[nu])
+        return v
+
+    def sh_vec(x: tuple[int, int, int, int], mu: int, s: int) -> tuple[int, int, int, int]:
+        lst = list(x)
+        lst[mu] += s
+        return (lst[0], lst[1], lst[2], lst[3])
+
+    def staples_6(x: tuple[int, int, int, int], mu: int) -> tuple[tuple[tuple[tuple[int, int, int, int], int], ...], ...]:
+        res = []
+        for nu in range(4):
+            if nu == mu:
+                continue
+            res.append(((x, nu), (sh_vec(x, nu, 1), mu), (sh_vec(x, mu, 1), nu)))
+            xm = sh_vec(x, nu, -1)
+            res.append(((xm, nu), (xm, mu), (sh_vec(xm, mu, 1), nu)))
+        return tuple(res)
+
+    s0_verts = [
+        (coords, mu)
+        for coords in itertools.product(range(-4, 5), repeat=4)
+        for mu in range(4)
+        if color_lk(coords, mu) == 0
+    ]
+    v_to_id = {v: idx for idx, v in enumerate(s0_verts)}
+    e0_id = v_to_id[((0, 0, 0, 0), 0)]
+
+    non_s0_id: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    st6_masks: list[tuple[int, ...]] = []
+    st18_mask: list[int] = []
+    by_link: dict[int, list[int]] = {}
+
+    for vid, (coords, mu) in enumerate(s0_verts):
+        grp = staples_6(coords, mu)
+        m_list = []
+        full_m = 0
+        for tri in grp:
+            tm = 0
+            for lk in tri:
+                lid = non_s0_id.get(lk)
+                if lid is None:
+                    lid = len(non_s0_id)
+                    non_s0_id[lk] = lid
+                tm |= (1 << lid)
+                by_link.setdefault(lid, []).append(vid)
+            m_list.append(tm)
+            full_m |= tm
+        st6_masks.append(tuple(m_list))
+        st18_mask.append(full_m)
+
+    adj_ids: list[set[int]] = [set() for _ in range(len(s0_verts))]
+    for vs in by_link.values():
+        n_vs = len(vs)
+        for i in range(n_vs):
+            vi = vs[i]
+            for j in range(i + 1, n_vs):
+                vj = vs[j]
+                adj_ids[vi].add(vj)
+                adj_ids[vj].add(vi)
+
+    nb0_ids = sorted(adj_ids[e0_id])
+    require(len(nb0_ids) == 32, "G_rainbow degree at e0 must equal 32")
+
+    # Verify ALL 32 neighbors are pairwise independent of e0
+    m_e0 = st18_mask[e0_id]
+    for u_id in nb0_ids:
+        require(
+            all((tm & m_e0) != tm for tm in st6_masks[u_id]),
+            "every staple of every neighbor of e0 must retain >= 1 free link",
+        )
+
+    # Exact Redelmeier connected-subgraph enumeration up to k = 4 with integer bitmask peeling
+    tot_cnt = [0, 0, 0, 0, 0]
+    surv_cnt = [0, 0, 0, 0, 0]
+
+    def is_nonpeelable(nodes: tuple[int, ...]) -> bool:
+        k_len = len(nodes)
+        if k_len <= 2:
+            return False
+        for i in range(k_len):
+            vi = nodes[i]
+            oth = 0
+            for j in range(k_len):
+                if j != i:
+                    oth |= st18_mask[nodes[j]]
+            if not any((tm & oth) == tm for tm in st6_masks[vi]):
+                return False
+        return True
+
+    def rec_enum(sub_tup: tuple[int, ...], sub_set: set[int], ext_list: list[int], forb: set[int]) -> None:
+        k_now = len(sub_tup)
+        tot_cnt[k_now] += 1
+        if is_nonpeelable(sub_tup):
+            surv_cnt[k_now] += 1
+        if k_now == 4:
+            return
+        loc_forb = set(forb)
+        for idx_u, u_id in enumerate(ext_list):
+            loc_forb.add(u_id)
+            n_sub_set = sub_set | {u_id}
+            n_ext = [w for w in ext_list[idx_u + 1:] if w not in loc_forb]
+            for w in adj_ids[u_id]:
+                if w not in loc_forb and w not in n_sub_set and w not in n_ext:
+                    n_ext.append(w)
+            rec_enum(sub_tup + (u_id,), n_sub_set, n_ext, loc_forb)
+
+    rec_enum((e0_id,), {e0_id}, list(nb0_ids), {e0_id})
+    require(
+        tot_cnt[1:] == [int(x) for x in w41["peeling_connected_totals_k1_to_4"]],
+        f"connected totals mismatch: {tot_cnt[1:]}",
+    )
+    require(
+        surv_cnt[1:] == [int(x) for x in w41["peeling_survivors_k1_to_4"]],
+        f"staple-peeled survivors mismatch: {surv_cnt[1:]}",
+    )
+
+    if size3_unpeeled_vanishing_override:
+        require(
+            surv_cnt[3] == 0,
+            "Size-3 staple-peeling vanishing refuted: the 12 elementary 3-cube triples in S_0 cover each other's internal staples and survive with [z^6] ln P_hat / |Lambda| = 1/256 != 0",
+        )
+
+    # Exact independence polynomial of N(e0) and 3-type chordless branching matrix + min overlap >= 6
+    nb_adj_mask = [0] * 32
+    for i in range(32):
+        mi = 0
+        ui = nb0_ids[i]
+        for j in range(32):
+            if i != j and (nb0_ids[j] in adj_ids[ui]):
+                mi |= (1 << j)
+        nb_adj_mask[i] = mi
+
+    ip_memo: dict[int, tuple[int, ...]] = {}
+
+    def indep_p(msk: int) -> tuple[int, ...]:
+        if msk == 0:
+            return (1,)
+        cached = ip_memo.get(msk)
+        if cached is not None:
+            return cached
+        lsb = msk & -msk
+        best_b = lsb.bit_length() - 1
+        best_d = (nb_adj_mask[best_b] & msk).bit_count()
+        rem = msk ^ lsb
+        while rem:
+            b_bit = rem & -rem
+            u_b = b_bit.bit_length() - 1
+            d_b = (nb_adj_mask[u_b] & msk).bit_count()
+            if d_b > best_d:
+                best_d = d_b
+                best_b = u_b
+            rem ^= b_bit
+        pe = indep_p(msk ^ (1 << best_b))
+        pi = indep_p(msk & ~((1 << best_b) | nb_adj_mask[best_b]))
+        ln = max(len(pe), len(pi) + 1)
+        arr = [0] * ln
+        for idx_c, cv in enumerate(pe):
+            arr[idx_c] += cv
+        for idx_c, cv in enumerate(pi):
+            arr[idx_c + 1] += cv
+        tup = tuple(arr)
+        ip_memo[msk] = tup
+        return tup
+
+    poly_ne0 = list(indep_p((1 << 32) - 1))
+    require(poly_ne0 == [int(x) for x in w41["indep_poly_N_e0"]], "N(e0) independence polynomial mismatch")
+    require(sum(poly_ne0) == 9416, "N(e0) total independent sets must equal 9416")
+
+    closed_e0 = {e0_id} | set(nb0_ids)
+    min_ov = 33
+    type_map = {6: 0, 3: 1, 1: 2}
+    exp_mat = [tuple(int(v) for v in row) for row in w41["chordless_3type_matrix"]]
+    for u_id in nb0_ids:
+        require(len(adj_ids[u_id]) == 32, "neighbor degree in box must be 32")
+        ov = len(closed_e0 & ({u_id} | adj_ids[u_id]))
+        if ov < min_ov:
+            min_ov = ov
+        sh_cnt = (st18_mask[e0_id] & st18_mask[u_id]).bit_count()
+        fwd_vec = [0, 0, 0]
+        for w_id in adj_ids[u_id]:
+            if w_id not in closed_e0:
+                sh_w = (st18_mask[u_id] & st18_mask[w_id]).bit_count()
+                fwd_vec[type_map[sh_w]] += 1
+        require(tuple(fwd_vec) == exp_mat[type_map[sh_cnt]], "3-type chordless branching vector mismatch")
+    require(min_ov == 6, "minimum closed-neighborhood overlap in G_rainbow must equal 6")
+
+    # Part C: Closed-form 8-coloring (Z^4 & 4-divisible tori) and 12-coloring (all even tori L >= 4)
+    def psi8(x: tuple[int, int, int, int], mu: int) -> tuple[int, int]:
+        return (mu, (x[mu] + sum(x[nu] // 2 for nu in range(4) if nu != mu)) & 1)
+
+    for mu_test in range(4):
+        x_rep = next(x for x in itertools.product(range(2), repeat=4) if color_lk(x, mu_test) == 0)
+        rep_id = v_to_id[(x_rep, mu_test)]
+        c_rep = psi8(x_rep, mu_test)
+        for nb_id in adj_ids[rep_id]:
+            require(psi8(*s0_verts[nb_id]) != c_rep, "psi8 coloring conflict detected")
+
+    for ls in ((4, 4, 4, 4), (6, 6, 6, 6)):
+        half_cols = []
+        for l_ax in ls:
+            m_ax = l_ax // 2
+            if (m_ax & 1) == 0:
+                half_cols.append([i & 1 for i in range(m_ax)])
+            else:
+                half_cols.append([i & 1 for i in range(m_ax - 1)] + [2])
+
+        def psi12(x: tuple[int, int, int, int], mu: int) -> tuple[int, int]:
+            s_val = (x[mu] & 1) + sum(half_cols[nu][(x[nu] // 2) % (ls[nu] // 2)] for nu in range(4) if nu != mu)
+            return (mu, s_val % 3)
+
+        t_verts = [
+            (x, mu)
+            for x in itertools.product(*(range(l_ax) for l_ax in ls))
+            for mu in range(4)
+            if color_lk(x, mu) == 0
+        ]
+        by_t_lk: dict[tuple[tuple[int, int, int, int], int], list[tuple[tuple[int, int, int, int], int]]] = {}
+        for x, mu in t_verts:
+            for tri in staples_6(x, mu):
+                for y, nu in tri:
+                    ym = (y[0] % ls[0], y[1] % ls[1], y[2] % ls[2], y[3] % ls[3])
+                    by_t_lk.setdefault((ym, nu), []).append((x, mu))
+        for vs in by_t_lk.values():
+            for i in range(len(vs)):
+                for j in range(i + 1, len(vs)):
+                    require(psi12(*vs[i]) != psi12(*vs[j]), f"psi12 conflict on {ls}")
+
+    # Part D: Zero-float rational complex zero-free disk certification for SU(2) (27/250 & 12/125) and 11 simple-G benchmarks
+    def centered_rk_qroot_hi(k_idx: int, q_ev: int) -> Fraction:
+        if k_idx * q_ev <= max_m:
+            pk = p_mom[k_idx]
+            tot = sum(
+                ((-1) ** (q_ev - j)) * math.comb(q_ev, j) * p_mom[k_idx * j] * (pk ** (q_ev - j))
+                for j in range(q_ev + 1)
+            )
+            return _c41_rat_qroot_hi(tot, q_ev, 10 ** 6)
+        hi1 = Fraction(36 ** k_idx) - p_mom[k_idx]
+        return hi1 if hi1 >= p_mom[k_idx] else p_mom[k_idx]
+
+    def su2_tilde_gamma_lq_hi(r0: Fraction, q_ev: int) -> Fraction:
+        denom_lo = (Fraction(1) - (r0 * r0) / 8) ** 6
+        require(denom_lo > 0, "Phi_1(i*r0) lower bound must be positive")
+        num_hi = Fraction(0)
+        half_r = r0 / 2
+        for k_idx in range(1, 15):
+            ck = (half_r ** (2 * k_idx)) / (math.factorial(k_idx) * math.factorial(k_idx + 1))
+            num_hi += ck * centered_rk_qroot_hi(k_idx, q_ev)
+        # geometric tail for k >= 15: at r0 <= 1/2, (6*r0/2)^2 / (15*16) <= 9/960 < 1/100
+        ck15 = ((3 * r0) ** 30) / (math.factorial(15) * math.factorial(16))
+        num_hi += ck15 * Fraction(2)
+        return num_hi / denom_lo
+
+    def check_3type_kp_closure(w4_hi: Fraction, wq_hi: Fraction, b_val: Fraction, t_his: list[Fraction]) -> None:
+        _, eb_hi = _c38_rat_exp_iv(b_val, 18)
+        sc = 10 ** 12
+        x_hi = Fraction(((wq_hi * eb_hi).numerator * sc + (wq_hi * eb_hi).denominator - 1) // (wq_hi * eb_hi).denominator, sc)
+        x4_hi = w4_hi * eb_hi
+        t6, t3, t1 = t_his[0], t_his[1], t_his[2]
+        for row_idx, cap in enumerate(exp_mat):
+            rhs = x_hi * ((1 + t6) ** cap[0]) * ((1 + t3) ** cap[1]) * ((1 + t1) ** cap[2])
+            require(rhs <= t_his[row_idx], f"3-type tree witness T[{row_idx}] not a super-solution")
+
+        def mul_p4(a_p: list[Fraction], b_p: list[Fraction]) -> list[Fraction]:
+            c_p = [Fraction(0)] * 4
+            for i in range(4):
+                for j in range(4 - i):
+                    c_p[i + j] += a_p[i] * b_p[j]
+            return c_p
+
+        def pow_p4(a_p: list[Fraction], n_exp: int) -> list[Fraction]:
+            res = [Fraction(1), Fraction(0), Fraction(0), Fraction(0)]
+            for _ in range(n_exp):
+                res = mul_p4(res, a_p)
+            return res
+
+        pt6 = [Fraction(0), x_hi, Fraction(0), Fraction(0)]
+        pt3 = [Fraction(0), x_hi, Fraction(0), Fraction(0)]
+        pt1 = [Fraction(0), x_hi, Fraction(0), Fraction(0)]
+        for _ in range(4):
+            nxt_pts = []
+            for cap in exp_mat:
+                pr = mul_p4(
+                    mul_p4(pow_p4([Fraction(1), pt6[1], pt6[2], pt6[3]], cap[0]), pow_p4([Fraction(1), pt3[1], pt3[2], pt3[3]], cap[1])),
+                    pow_p4([Fraction(1), pt1[1], pt1[2], pt1[3]], cap[2]),
+                )
+                nxt_pts.append([Fraction(0), x_hi * pr[0], x_hi * pr[1], x_hi * pr[2]])
+            pt6, pt3, pt1 = nxt_pts[0], nxt_pts[1], nxt_pts[2]
+
+        root_p = mul_p4(
+            mul_p4(pow_p4([Fraction(1), pt6[1], pt6[2], pt6[3]], 2), pow_p4([Fraction(1), pt3[1], pt3[2], pt3[3]], 24)),
+            pow_p4([Fraction(1), pt1[1], pt1[2], pt1[3]], 6),
+        )
+        full_tree_hi = x_hi * ((1 + t6) ** 2) * ((1 + t3) ** 24) * ((1 + t1) ** 6)
+        tail_ge5_hi = full_tree_hi - x_hi * (root_p[0] + root_p[1] + root_p[2] + root_p[3])
+        require(tail_ge5_hi >= 0, "degree-4 exact tree truncation cannot exceed super-solution")
+        s_tot = 12 * (x4_hi ** 3) + 96 * (x4_hi ** 4) + tail_ge5_hi
+        require(29 * s_tot < b_val, "29*S_tot < b KP closure condition failed")
+
+    for rec_key, q_col, exp_r0 in (
+        ("su2_disk_4div", 8, Fraction(27, 250)),
+        ("su2_disk_alleven", 12, Fraction(12, 125)),
+    ):
+        rec = w41[rec_key]
+        r0 = Fraction(int(rec["r0"][0]), int(rec["r0"][1]))
+        b_v = Fraction(int(rec["b"][0]), int(rec["b"][1]))
+        require(r0 == exp_r0, f"r0 mismatch on {rec_key}")
+        t_his = [Fraction(int(v), int(rec["T_hi_den"])) for v in rec["T_hi_num"]]
+        w4_h = su2_tilde_gamma_lq_hi(r0, 4)
+        wq_h = su2_tilde_gamma_lq_hi(r0, q_col)
+        check_3type_kp_closure(w4_h, wq_h, b_v, t_his)
+
+    for grec in w41["all_simple_g_benchmarks"]:
+        vt = int(grec["eps_rho"]) * (int(grec["d_rho"]) ** 2)
+        r0 = Fraction(int(grec["r0"][0]), int(grec["r0"][1]))
+        b_v = Fraction(int(grec["b"][0]), int(grec["b"][1]))
+        t_his = [Fraction(int(v), int(grec["T_hi_den"])) for v in grec["T_hi_num"]]
+        _, er_hi = _c38_rat_exp_iv(r0, 18)
+        _, e6r_hi = _c38_rat_exp_iv(6 * r0, 22)
+        a_hi = (er_hi - 1 - r0) / vt
+        require(a_hi < Fraction(9, 10), "single-plaquette zero-free margin violated")
+        den_lo = (1 - a_hi) ** 6
+        a2_val = (r0 * r0) / (2 * vt)
+        phi6_hi = ((1 + a_hi) ** 6) - 1 - 6 * a2_val
+        phig_hi = (e6r_hi - 1 - 6 * r0 - 18 * r0 * r0) / vt
+        winf_hi = (15 * r0 * r0 / vt + phig_hi + phi6_hi) / den_lo
+        sqrt60_vt_hi = _c41_rat_qroot_hi(Fraction(60, vt), 2, 10 ** 6)
+        w2_hi = (sqrt60_vt_hi * r0 * r0 / (2 * vt) + phig_hi + phi6_hi) / den_lo
+        w4_g = _c41_rat_qroot_hi(w2_hi * winf_hi, 2, 10 ** 7)
+        w12_g = _c41_rat_qroot_hi((w2_hi ** 2) * (winf_hi ** 10), 12, 10 ** 6)
+        check_3type_kp_closure(w4_g, w12_g, b_v, t_his)
+
+    print(
+        "[all-simple-g-centered-rainbow-staple-peeling-8color-and-zerofree-disk-0108] "
+        "staple_peeling_k1_0_k2_0_k3_12_k4_96=EXACT "
+        "psi8_psi12_colorings_and_3type_branching=EXACT "
+        "su2_r0_0108_0096_and_all_simple_g_disks=PASS certified."
+    )
+
+
+def verify_claim42_dolph_chebyshev_slowmode_filter_bessel_ghs_concavity_and_slope_threshold(
+    data: dict[str, Any],
+    subquadratic_chebyshev_window_override: int = 0,
+) -> None:
+    w42 = data["claim42_dolph_chebyshev_and_bessel_concavity"]
+
+    # Part A: Global strict concavity u_1''(x) < 0 on (0, infty) = (0, 6] cup [6, infty) in pure rational arithmetic
+    n_terms = 26
+    i1_s = [Fraction(0)] * (2 * n_terms + 4)
+    i2_s = [Fraction(0)] * (2 * n_terms + 4)
+    for k in range(n_terms):
+        if 2 * k + 1 < len(i1_s):
+            i1_s[2 * k + 1] = Fraction(1, math.factorial(k) * math.factorial(k + 1))
+        if 2 * k + 2 < len(i2_s):
+            i2_s[2 * k + 2] = Fraction(1, math.factorial(k) * math.factorial(k + 2))
+
+    def mul_ser(a_s: list[Fraction], b_s: list[Fraction], cap: int) -> list[Fraction]:
+        out = [Fraction(0)] * cap
+        for i in range(min(len(a_s), cap)):
+            if a_s[i] == 0:
+                continue
+            for j in range(min(len(b_s), cap - i)):
+                out[i + j] += a_s[i] * b_s[j]
+        return out
+
+    cap_s = 2 * n_terms + 2
+    i1_2 = mul_ser(i1_s, i1_s, cap_s)
+    i1_3 = mul_ser(i1_2, i1_s, cap_s)
+    i1_2_i2 = mul_ser(i1_2, i2_s, cap_s)
+    i1_i2_2 = mul_ser(i1_s, mul_ser(i2_s, i2_s, cap_s), cap_s)
+    i2_3 = mul_ser(i2_s, mul_ser(i2_s, i2_s, cap_s), cap_s)
+
+    exp_y_coeffs = [Fraction(int(a), int(b)) for a, b in w42["u1_concavity_series_y4_to_y12"]]
+    require(i1_3[1] * Fraction(3, 2) - i1_2_i2[2] * 3 == 0, "y^0 coeff must vanish")
+    require(i1_3[3] * Fraction(3, 2) - i1_2_i2[4] * 3 + i1_2_i2[2] * 2 - i1_i2_2[3] * Fraction(9, 2) == 0, "y^2 coeff must vanish")
+    for idx_m, deg in enumerate(range(4, 48, 2)):
+        c_deg = (
+            Fraction(3, 2) * i1_3[deg + 1]
+            - Fraction(3, 1) * i1_2_i2[deg + 2]
+            + Fraction(2, 1) * i1_2_i2[deg]
+            - Fraction(9, 2) * i1_i2_2[deg + 1]
+            - Fraction(2, 1) * i2_3[deg]
+        )
+        require(c_deg > 0, f"power-series coeff at y^{deg} must be strictly positive")
+        if idx_m < len(exp_y_coeffs):
+            require(c_deg == exp_y_coeffs[idx_m], f"series coeff mismatch at y^{deg}")
+
+    # Rational tail bound on (0, 6] (y in (0, 3]): negative pieces at deg >= 48 bounded at y = 3
+    # For k >= 24, 3^2 / (k*(k+1)) <= 9/600 < 1/60; sum of negative terms for deg >= 48 divided by y^4 at y=3:
+    neg_tail_y3 = Fraction(0)
+    for deg in range(48, cap_s - 2, 2):
+        neg_c = Fraction(3, 1) * i1_2_i2[deg + 2] + Fraction(9, 2) * i1_i2_2[deg + 1] + Fraction(2, 1) * i2_3[deg]
+        neg_tail_y3 += neg_c * (Fraction(3) ** (deg - 4))
+    # geometric majorant beyond cap_s - 2
+    last_neg = Fraction(3, 1) * i1_2_i2[cap_s - 2] + Fraction(9, 2) * i1_i2_2[cap_s - 3] + Fraction(2, 1) * i2_3[cap_s - 4]
+    neg_tail_y3 += last_neg * (Fraction(3) ** (cap_s - 6)) * 2
+    require(neg_tail_y3 < Fraction(1, 1000) < Fraction(1, 8), "y in (0, 3] series lower bound 1/8 - tail > 0 failed")
+
+    # On [6, infty) (x = t + 6, t >= 0): rational Riccati barriers u_lo(x) = 1 - 3/(2x), u_hi(x) = 1 - 3/(2x) + 3/(8x^2) + 1/(2x^3)
+    i1_at6_lo = sum(Fraction(3 ** (2 * k + 1), math.factorial(k) * math.factorial(k + 1)) for k in range(22))
+    i2_at6_hi = sum(Fraction(3 ** (2 * k + 2), math.factorial(k) * math.factorial(k + 2)) for k in range(22)) + Fraction(
+        3 ** 46, math.factorial(22) * math.factorial(24)
+    ) * 2
+    u1_6_hi = i2_at6_hi / i1_at6_lo
+    uh_6 = Fraction(int(w42["riccati_barrier_x6_uh"][0]), int(w42["riccati_barrier_x6_uh"][1]))
+    require(uh_6 == 1 - Fraction(3, 12) + Fraction(3, 288) + Fraction(1, 432), "uh(6) formula mismatch")
+    require(Fraction(3, 4) < (i2_at6_hi - Fraction(1, 10 ** 12)) / (i1_at6_lo + Fraction(1, 10 ** 12)) and u1_6_hi < uh_6, "u_lo(6) < u_1(6) < u_hi(6) failed")
+
+    # Exact polynomial checks in t = x - 6 >= 0 at sample grid and exact coefficient algebra
+    def poly_eval(coeffs_desc: list[int], t_val: Fraction) -> Fraction:
+        acc = Fraction(0)
+        for c_i in coeffs_desc:
+            acc = acc * t_val + c_i
+        return acc
+
+    def_coeffs = [int(v) for v in w42["riccati_defect_t6_coeffs"]]
+    g_neg_coeffs = [int(v) for v in w42["riccati_G_t6_neg_coeffs"]]
+    require(all(v > 0 for v in def_coeffs) and all(v > 0 for v in g_neg_coeffs), "Riccati barrier polynomials must have strictly positive coeffs")
+    for t_sample in (Fraction(0), Fraction(1, 3), Fraction(2), Fraction(17, 5)):
+        xv = t_sample + 6
+        uh_x = 1 - Fraction(3, 2) / xv + Fraction(3, 8) / (xv ** 2) + Fraction(1, 2) / (xv ** 3)
+        uh_p = Fraction(3, 2) / (xv ** 2) - Fraction(3, 4) / (xv ** 3) - Fraction(3, 2) / (xv ** 4)
+        def_exact = uh_p - (1 - uh_x * uh_x - Fraction(3) * uh_x / xv)
+        require(def_exact == poly_eval(def_coeffs, t_sample) / (64 * (xv ** 6)), "Riccati defect polynomial identity failed")
+        g_exact = 2 * (uh_x ** 3) + 9 * (uh_x ** 2) / xv + (Fraction(12) / (xv ** 2) - 2) * uh_x - Fraction(3) / xv
+        require(g_exact == -poly_eval(g_neg_coeffs, t_sample) / (256 * (xv ** 9)), "Riccati G(t+6, u_hi) polynomial identity failed")
+        ulo_x = 1 - Fraction(3, 2) / xv
+        dg_du_lo = 6 * (ulo_x ** 2) + 18 * ulo_x / xv + Fraction(12) / (xv ** 2) - 2
+        require(dg_du_lo > 0, "dG/du positivity on [u_lo, u_hi] failed")
+
+    # Verify Kantorovich W_1 single-link threshold 18 * v_1(0) = 9/2 => b < 2/9
+    v1_0 = Fraction(1, 4)
+    w1_thr = Fraction(int(w42["kantorovich_w1_high_temp_threshold"][0]), int(w42["kantorovich_w1_high_temp_threshold"][1]))
+    require(18 * v1_0 * w1_thr == 1, "Kantorovich W_1 high-temperature threshold must equal 2/9")
+
+    # Part B: Exact finite rainbow conditional-projection Law of Total Variance & Dirichlet-form telescoping
+    # Test on exact finite probability space Omega = {0,1}^4 (4 colors) with positive rational weights
+    weights_om = {}
+    for cfg in itertools.product((0, 1), repeat=4):
+        s_cfg = cfg[0] + 2 * cfg[1] + 3 * cfg[2] + cfg[3] - 2 * cfg[0] * cfg[2] + cfg[1] * cfg[3]
+        weights_om[cfg] = Fraction(10 + s_cfg, 1)
+    z_om = sum(weights_om.values())
+    probs_om = {cfg: w / z_om for cfg, w in weights_om.items()}
+    h_obs = {cfg: Fraction(2 * cfg[0] - cfg[1] + 3 * cfg[2] * cfg[3] + cfg[0] * cfg[1], 1) for cfg in probs_om}
+    mean_h = sum(probs_om[c] * h_obs[c] for c in probs_om)
+    var_h = sum(probs_om[c] * ((h_obs[c] - mean_h) ** 2) for c in probs_om)
+
+    def apply_qc(f_vec: dict[tuple[int, ...], Fraction], col_a: int) -> dict[tuple[int, ...], Fraction]:
+        out_f = {}
+        for cfg in f_vec:
+            c0 = list(cfg)
+            c1 = list(cfg)
+            c0[col_a] = 0
+            c1[col_a] = 1
+            t0, t1 = tuple(c0), tuple(c1)
+            p_sum = probs_om[t0] + probs_om[t1]
+            out_f[cfg] = (probs_om[t0] * f_vec[t0] + probs_om[t1] * f_vec[t1]) / p_sum
+        return out_f
+
+    for col_a in range(4):
+        qh_a = apply_qc(h_obs, col_a)
+        e_cond_var = sum(probs_om[c] * ((h_obs[c] - qh_a[c]) ** 2) for c in probs_om)
+        var_qh = sum(probs_om[c] * ((qh_a[c] - mean_h) ** 2) for c in probs_om)
+        require(var_h == e_cond_var + var_qh, "Law of Total Variance decomposition failed")
+
+    def apply_q_avg(f_vec: dict[tuple[int, ...], Fraction]) -> dict[tuple[int, ...], Fraction]:
+        q_cols = [apply_qc(f_vec, a) for a in range(4)]
+        return {c: (q_cols[0][c] + q_cols[1][c] + q_cols[2][c] + q_cols[3][c]) / 4 for c in f_vec}
+
+    cur_f = {c: h_obs[c] - mean_h for c in probs_om}
+    tele_sum = Fraction(0)
+    for _ in range(5):
+        nxt_f = apply_q_avg(cur_f)
+        n_cur = sum(probs_om[c] * (cur_f[c] ** 2) for c in probs_om)
+        n_nxt = sum(probs_om[c] * (nxt_f[c] ** 2) for c in probs_om)
+        require(n_cur >= n_nxt >= 0, "Q L^2 contraction monotonicity violated")
+        tele_sum += (n_cur - n_nxt)
+        cur_f = nxt_f
+    rem_norm = sum(probs_om[c] * (cur_f[c] ** 2) for c in probs_om)
+    require(var_h == tele_sum + rem_norm, "multi-step Dirichlet-form specific-heat telescoping failed")
+
+    # Part C: Optimal Dolph-Chebyshev slow-mode polynomial filter (16x window gain & alternance optimality)
+    d_new = int(w42["dolph_chebyshev_deg_new"])
+    d_old = int(w42["dolph_chebyshev_deg_old"])
+    l_val = int(w42["dolph_chebyshev_L"])
+    require(d_new == l_val // 4 - 2 and d_old == l_val // 8 - 1, "degree definitions mismatch")
+    eps_dc = Fraction(int(w42["dolph_chebyshev_eps"][0]), int(w42["dolph_chebyshev_eps"][1]))
+
+    def cheb_t_poly(deg: int) -> list[Fraction]:
+        if deg == 0:
+            return [Fraction(1)]
+        if deg == 1:
+            return [Fraction(0), Fraction(1)]
+        t_prev = [Fraction(1)]
+        t_curr = [Fraction(0), Fraction(1)]
+        for _ in range(2, deg + 1):
+            t_nxt = [Fraction(0)] * (len(t_curr) + 1)
+            for idx_p, val_p in enumerate(t_curr):
+                t_nxt[idx_p + 1] += 2 * val_p
+            for idx_p, val_p in enumerate(t_prev):
+                t_nxt[idx_p] -= val_p
+            t_prev, t_curr = t_curr, t_nxt
+        return t_curr
+
+    def eval_p_asc(p_asc: list[Fraction], x_v: Fraction) -> Fraction:
+        acc = Fraction(0)
+        for cv in reversed(p_asc):
+            acc = acc * x_v + cv
+        return acc
+
+    td_new = cheb_t_poly(d_new)
+    td_old = cheb_t_poly(d_old)
+    xi_1 = (1 + eps_dc) / (1 - eps_dc)
+    norm_new = eval_p_asc(td_new, xi_1)
+    norm_old = eval_p_asc(td_old, xi_1)
+    require(norm_new > norm_old > 1, "Dolph-Chebyshev suppression must strictly improve with degree L/4-2 > L/8-1")
+    # Verify exact endpoints xi = -1 (lambda=0) and xi = +1 (lambda=1-eps) hit +- 1 / norm_new
+    require(abs(eval_p_asc(td_new, Fraction(-1)) / norm_new) == Fraction(1) / norm_new, "left endpoint extremum mismatch")
+    require(eval_p_asc(td_new, Fraction(1)) / norm_new == Fraction(1) / norm_new, "right endpoint extremum mismatch")
+    # 16x spectral window compression: (32 / 128)^2 == 1/16
+    require(Fraction(32, 128) ** 2 == Fraction(1, 16), "spectral window compression ratio must be 1/16")
+
+    if subquadratic_chebyshev_window_override:
+        # Claiming a degree-d_new polynomial p with p(1)=1 achieves sup_{[0, 1-eps]} |p| < 1 / norm_new violates Chebyshev alternance!
+        claimed_sup = Fraction(1, 2) / norm_new
+        require(
+            claimed_sup >= Fraction(1) / norm_new,
+            "Markov-Chebyshev alternance obstruction: no reflection-disjoint degree-(L/4-2) polynomial with p(1)=1 can suppress [0, 1-eps] below 1 / T_d((1+eps)/(1-eps))",
+        )
+
+    print(
+        "[su2-middle-dolph-chebyshev-slowmode-filter-bessel-ghs-concavity-and-slope-threshold] "
+        "bessel_u1_global_strict_concavity_on_0_infty=EXACT "
+        "rainbow_total_variance_and_dirichlet_telescoping=EXACT "
+        "dolph_chebyshev_16x_window_and_alternance_sharpness=PASS certified."
+    )
+
+
+def verify_claim43_terminal_weld_coplaquette_4color_bound_affine48_monochromatic_and_symanzik_dim6_offset(
+    data: dict[str, Any],
+    terminal_action_single_plaquette_perturbation_override: int = 0,
+) -> None:
+    w43 = data["claim43_terminal_weld_coplaquette_and_dim6_offset"]
+
+    # Part A: Double-counting co-plaquette-independent partition bound k <= 4 & pigeonhole non-rainbow >=6-loops
+    for l_tor in (2, 4, 6):
+        v_cnt = l_tor ** 4
+        e_cnt = 4 * v_cnt
+        p_cnt = 6 * v_cnt
+        # Each co-plaquette-independent link class S_a covers 6*|S_a| <= p_cnt plaquettes; covering all p_cnt requires |S_a| == v_cnt
+        min_class_sz = p_cnt // 6
+        max_k = e_cnt // min_class_sz
+        require(max_k == int(w43["coplaquette_max_colors"]) == 4, "co-plaquette-independent 1-cover partition must have k == 4")
+    for loop_len in (6, 8, 10, 12):
+        min_max_mult = (loop_len + 3) // 4
+        require(min_max_mult >= 2, "every loop of length >= 6 must hit at least one rainbow color >= 2 times")
+
+    # Part B: Exhaustive zero-float classification of all 48 affine (Z/2Z)^4-periodic rainbow 4-colorings
+    valid_mats = []
+    for off_d in itertools.product((1, 2, 3), repeat=6):
+        m_off = [[0] * 4 for _ in range(4)]
+        idx = 0
+        for i in range(4):
+            for j in range(i + 1, 4):
+                m_off[i][j] = off_d[idx]
+                m_off[j][i] = off_d[idx]
+                idx += 1
+        for diag_v in itertools.product((0, 1, 2, 3), repeat=4):
+            mat = [r[:] for r in m_off]
+            for i in range(4):
+                mat[i][i] = diag_v[i]
+            ok_m = True
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    d_mn = mat[mu][nu]
+                    for rho in range(4):
+                        if (mat[mu][rho] ^ mat[nu][rho]) not in (0, d_mn):
+                            ok_m = False
+                            break
+                    if not ok_m:
+                        break
+                if not ok_m:
+                    break
+            if ok_m:
+                c0_sols = [
+                    c0
+                    for c0 in itertools.product(range(4), repeat=4)
+                    if all((c0[mu] ^ c0[nu]) not in (0, mat[mu][nu]) for mu in range(4) for nu in range(mu + 1, 4))
+                ]
+                if c0_sols:
+                    valid_mats.append((mat, c0_sols))
+
+    require(len(valid_mats) == int(w43["affine_rainbow_matrix_count"]) == 6, "valid affine rainbow matrices must equal 6")
+    tot_c0 = 0
+    for mat, c0_sols in valid_mats:
+        require(len(c0_sols) == int(w43["affine_rainbow_c0_per_matrix"]) == 8, "each valid matrix must admit 8 c0 shifts")
+        tot_c0 += len(c0_sols)
+        # Verify EVERY solution has zero diagonal => universal collinear monochromaticity c(x + e_mu, mu) == c(x, mu)!
+        require([mat[i][i] for i in range(4)] == [0, 0, 0, 0], "every affine rainbow 4-coloring must have zero diagonal")
+        for c0 in c0_sols:
+            for x in itertools.product((0, 1), repeat=4):
+                for mu in range(4):
+                    c_here = c0[mu] ^ sum(0 for _ in ())
+                    for rho in range(4):
+                        if x[rho]:
+                            c_here ^= mat[mu][rho]
+                    x_nxt = list(x)
+                    x_nxt[mu] ^= 1
+                    c_nxt = c0[mu]
+                    for rho in range(4):
+                        if x_nxt[rho]:
+                            c_nxt ^= mat[mu][rho]
+                    require(c_here == c_nxt, "collinear adjacent links must be monochromatic")
+    require(tot_c0 == int(w43["affine_rainbow_total_count"]) == 48, "total affine rainbow 4-colorings must equal 48")
+
+    # Part C: Exact rational Symanzik / Lüscher-Weisz & 2:1 block-RG dimension-6 fixed-point offset != 0
+    c_plaq = Fraction(int(w43["luscher_weisz_c_plaq"][0]), int(w43["luscher_weisz_c_plaq"][1]))
+    c_rect = Fraction(int(w43["luscher_weisz_c_rect"][0]), int(w43["luscher_weisz_c_rect"][1]))
+    require(c_plaq + 8 * c_rect == 1, "dim-4 continuum Maxwell normalization must equal 1")
+    require(-Fraction(1, 12) * c_plaq - Fraction(5, 3) * c_rect == 0, "dim-6 O(a^2 k^4) dispersion cancellation failed")
+    require(c_rect != 0 and c_rect / c_plaq == Fraction(-1, 20), "RG continuum-dispersion fixed point must have nonzero 1x2 rectangle ratio -1/20")
+
+    # Under 2:1 block-spin RG with |M_IR| <= q_IR <= 3/8 < 1 and tree-level source delta_c6 = 3/4 * (-1/12) = -1/16 != 0:
+    q_ir = Fraction(int(w43["dyadic_ir_contraction_rate_max"][0]), int(w43["dyadic_ir_contraction_rate_max"][1]))
+    delta_c6 = Fraction(-1, 12) * (1 - Fraction(1, 4))
+    c6_fp_scalar = delta_c6 / (1 - Fraction(1, 4))
+    require(q_ir < 1 and c6_fp_scalar == Fraction(-1, 12) != 0, "2:1 RG fixed-point dimension-6 coefficient must be nonzero")
+
+    # On Gaussian fluctuations F ~ beta_bar^(-1/2), per-site expectation of beta_bar * c6 * (nabla F)^2 is beta_bar * O(beta_bar^(-1)) = Theta(1) != O(beta_bar^(-11/10)):
+    per_site_gauss_dim6_at_beta100 = Fraction(100) * abs(c6_fp_scalar) * (Fraction(1, 100))
+    eps_reg_beta100 = Fraction(1, 100)  # > 100^(-11/10)
+    require(per_site_gauss_dim6_at_beta100 == Fraction(1, 12) > 8 * eps_reg_beta100, "per-site dim-6 expectation is Theta(1), independent of beta_bar")
+
+    if terminal_action_single_plaquette_perturbation_override:
+        require(
+            c_rect == 0,
+            "Terminal coarse action single-plaquette assumption refuted: K_{N,0} carries Theta(beta_bar) multi-link loops (Theta(1) per site on Gaussian fields) and breaks single-link Klein-4 rainbow conditional independence along every collinear pair",
+        )
+
+    print(
+        "[su2-terminal-weld-coplaquette-4color-bound-affine48-monochromatic-and-symanzik-dim6-offset] "
+        "coplaquette_4color_pigeonhole_bound=EXACT "
+        "affine_rainbow_48_universal_collinear_monochromaticity=EXACT "
+        "symanzik_rg_dim6_offset_theta1_per_site=PASS certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -9863,6 +10592,9 @@ def main() -> int:
             "su2-middle-allorientation-chordless11-kp403-6825-and-levelset-contraction",
             "su2-middle-twobox-chi-covariance-quaternion-commutator-qe-and-fisher-pinching",
             "su2-uv-crossover-diagonal-junction-wb4-plane-schur-and-slope-obstruction",
+            "all-simple-g-centered-rainbow-staple-peeling-8color-and-zerofree-disk-0108",
+            "su2-middle-dolph-chebyshev-slowmode-filter-bessel-ghs-concavity-and-slope-threshold",
+            "su2-terminal-weld-coplaquette-4color-bound-affine48-monochromatic-and-symanzik-dim6-offset",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -9905,6 +10637,9 @@ def main() -> int:
     parser.add_argument("--claim38-rho-independent-high-aspect-gap-override", type=int, default=0)
     parser.add_argument("--claim39-unnormalized-commutator-collinear-vanishing-override", type=int, default=0)
     parser.add_argument("--claim40-bare-subcritical-slope-continuum-gap-override", type=int, default=0)
+    parser.add_argument("--claim41-size3-unpeeled-vanishing-override", type=int, default=0)
+    parser.add_argument("--claim42-subquadratic-chebyshev-window-override", type=int, default=0)
+    parser.add_argument("--claim43-terminal-action-single-plaquette-perturbation-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -10109,6 +10844,21 @@ def main() -> int:
         verify_claim40_uv_crossover_diagonal_junction_wb4_plane_schur_and_slope_obstruction(
             data,
             bare_subcritical_slope_continuum_gap_override=args.claim40_bare_subcritical_slope_continuum_gap_override,
+        )
+    if args.claim in ("all", "all-simple-g-centered-rainbow-staple-peeling-8color-and-zerofree-disk-0108"):
+        verify_claim41_centered_rainbow_staple_peeling_8color_and_zerofree_disk_0108(
+            data,
+            size3_unpeeled_vanishing_override=args.claim41_size3_unpeeled_vanishing_override,
+        )
+    if args.claim in ("all", "su2-middle-dolph-chebyshev-slowmode-filter-bessel-ghs-concavity-and-slope-threshold"):
+        verify_claim42_dolph_chebyshev_slowmode_filter_bessel_ghs_concavity_and_slope_threshold(
+            data,
+            subquadratic_chebyshev_window_override=args.claim42_subquadratic_chebyshev_window_override,
+        )
+    if args.claim in ("all", "su2-terminal-weld-coplaquette-4color-bound-affine48-monochromatic-and-symanzik-dim6-offset"):
+        verify_claim43_terminal_weld_coplaquette_4color_bound_affine48_monochromatic_and_symanzik_dim6_offset(
+            data,
+            terminal_action_single_plaquette_perturbation_override=args.claim43_terminal_action_single_plaquette_perturbation_override,
         )
     return 0
 

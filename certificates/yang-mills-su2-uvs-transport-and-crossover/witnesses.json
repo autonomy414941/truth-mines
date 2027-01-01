@@ -5536,6 +5536,380 @@
     "torus_rank_gap": 4,
     "wb4_plane_commutant_dim": 3
   },
+  "claim41_centered_rainbow_staple_peeling_and_disks": {
+    "all_simple_g_benchmarks": [
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2034746,
+          2070413,
+          2388934
+        ],
+        "b": [
+          2,
+          25
+        ],
+        "d_rho": 2,
+        "eps_rho": 1,
+        "group": "SU(2)",
+        "r0": [
+          3,
+          50
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          1913449,
+          1945325,
+          2225499
+        ],
+        "b": [
+          3,
+          50
+        ],
+        "d_rho": 3,
+        "eps_rho": 1,
+        "group": "SO(3)",
+        "r0": [
+          43,
+          500
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          1899995,
+          1931461,
+          2207545
+        ],
+        "b": [
+          3,
+          50
+        ],
+        "d_rho": 4,
+        "eps_rho": 1,
+        "group": "Sp(4)",
+        "r0": [
+          11,
+          100
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          1960634,
+          1993966,
+          2288743
+        ],
+        "b": [
+          7,
+          100
+        ],
+        "d_rho": 3,
+        "eps_rho": 2,
+        "group": "SU(3)",
+        "r0": [
+          29,
+          250
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2102481,
+          2140333,
+          2481426
+        ],
+        "b": [
+          9,
+          100
+        ],
+        "d_rho": 4,
+        "eps_rho": 2,
+        "group": "SU(4)",
+        "r0": [
+          37,
+          250
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          1975815,
+          2009620,
+          2309180
+        ],
+        "b": [
+          7,
+          100
+        ],
+        "d_rho": 7,
+        "eps_rho": 1,
+        "group": "G2",
+        "r0": [
+          87,
+          500
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2109104,
+          2147172,
+          2490516
+        ],
+        "b": [
+          9,
+          100
+        ],
+        "d_rho": 8,
+        "eps_rho": 1,
+        "group": "Spin(7)",
+        "r0": [
+          97,
+          500
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2092300,
+          2129820,
+          2467467
+        ],
+        "b": [
+          9,
+          100
+        ],
+        "d_rho": 26,
+        "eps_rho": 1,
+        "group": "F4",
+        "r0": [
+          107,
+          250
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2155357,
+          2194949,
+          2554242
+        ],
+        "b": [
+          1,
+          10
+        ],
+        "d_rho": 27,
+        "eps_rho": 2,
+        "group": "E6",
+        "r0": [
+          53,
+          100
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2159442,
+          2199169,
+          2559890
+        ],
+        "b": [
+          1,
+          10
+        ],
+        "d_rho": 56,
+        "eps_rho": 1,
+        "group": "E7",
+        "r0": [
+          16,
+          25
+        ]
+      },
+      {
+        "T_hi_den": 100000000,
+        "T_hi_num": [
+          2153475,
+          2193005,
+          2551642
+        ],
+        "b": [
+          1,
+          10
+        ],
+        "d_rho": 248,
+        "eps_rho": 1,
+        "group": "E8",
+        "r0": [
+          139,
+          125
+        ]
+      }
+    ],
+    "chordless_3type_matrix": [
+      [
+        1,
+        12,
+        6
+      ],
+      [
+        1,
+        14,
+        5
+      ],
+      [
+        2,
+        20,
+        5
+      ]
+    ],
+    "indep_poly_N_e0": [
+      1,
+      32,
+      340,
+      1524,
+      3152,
+      3044,
+      1214,
+      108,
+      1
+    ],
+    "peeling_connected_totals_k1_to_4": [
+      1,
+      32,
+      1176,
+      46454
+    ],
+    "peeling_survivors_k1_to_4": [
+      0,
+      0,
+      12,
+      96
+    ],
+    "s3_centered_moments_2_4_6_8_12": [
+      15,
+      930,
+      132075,
+      28497210,
+      2530692301500
+    ],
+    "s3_raw_even_moments_1_to_8": [
+      6,
+      51,
+      546,
+      6906,
+      99156,
+      1573011,
+      27045906,
+      496875786
+    ],
+    "su2_disk_4div": {
+      "T_hi_den": 100000,
+      "T_hi_num": [
+        2274,
+        2317,
+        2719
+      ],
+      "b": [
+        3,
+        25
+      ],
+      "r0": [
+        27,
+        250
+      ]
+    },
+    "su2_disk_alleven": {
+      "T_hi_den": 100000,
+      "T_hi_num": [
+        2169,
+        2209,
+        2573
+      ],
+      "b": [
+        1,
+        10
+      ],
+      "r0": [
+        12,
+        125
+      ]
+    }
+  },
+  "claim42_dolph_chebyshev_and_bessel_concavity": {
+    "dolph_chebyshev_L": 64,
+    "dolph_chebyshev_deg_new": 14,
+    "dolph_chebyshev_deg_old": 7,
+    "dolph_chebyshev_eps": [
+      1,
+      64
+    ],
+    "kantorovich_w1_high_temp_threshold": [
+      2,
+      9
+    ],
+    "riccati_G_t6_neg_coeffs": [
+      640,
+      22968,
+      343056,
+      2729253,
+      12195630,
+      29015676,
+      28708712
+    ],
+    "riccati_barrier_x6_uh": [
+      659,
+      864
+    ],
+    "riccati_defect_t6_coeffs": [
+      16,
+      201,
+      708,
+      484
+    ],
+    "u1_concavity_series_y4_to_y12": [
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        12
+      ],
+      [
+        13,
+        480
+      ],
+      [
+        11,
+        1920
+      ],
+      [
+        71,
+        80640
+      ]
+    ]
+  },
+  "claim43_terminal_weld_coplaquette_and_dim6_offset": {
+    "affine_rainbow_c0_per_matrix": 8,
+    "affine_rainbow_matrix_count": 6,
+    "affine_rainbow_total_count": 48,
+    "coplaquette_max_colors": 4,
+    "dyadic_ir_contraction_rate_max": [
+      3,
+      8
+    ],
+    "luscher_weisz_c_plaq": [
+      5,
+      3
+    ],
+    "luscher_weisz_c_rect": [
+      -1,
+      12
+    ]
+  },
   "claim4_intermediate_box_ladder": {
     "alpha_crit": {
       "16": "6433/100000",
