@@ -41,7 +41,7 @@ private theorem orbDiv1_eq {a u:OrbitPlane→ℝ}{p:OrbitPlane}
     conformalDiv 1 a u p=
       orbD 0 (fun w=>a w*orbD 0 u w) p+orbD 1 (fun w=>a w*orbD 1 u w) p:=by
   rw [div_eq_dsum 1 ha hu,Fin.sum_univ_two]
-  simp [d0,d1,orbD,dxConformal,dyConformal,planarBasis,directions,radial,angular]
+  simp [d0,d1,orbD,dxConformal,dyConformal,planarBasis,directions,radial,polar,directional]
 
 private theorem radialLift3_weighted_flux {a u:OrbitPlane→ℝ}
     (as:ContDiff ℝ ∞ a)(us:ContDiff ℝ ∞ u)(ue:∀x y,u (-x,y)=u (x,y))
@@ -110,8 +110,10 @@ private theorem radialLift3_weighted_flux {a u:OrbitPlane→ℝ}
     rw [show (fun q:OrbitPlane=>q.1^2)=(fun q=>q.1*q.1) by funext q;ring,
       orbD_mul_at differentiableAt_fst differentiableAt_fst,F0]
     ring
-  rw [orbDiv1_eq ((contDiff_fst.mul as).contDiffAt) us.contDiffAt,hFb,hFc,
-    orbD_mul_at ((contDiff_fst.pow 2).differentiable (by simp) p) (bs.differentiable (by simp) p),
+  have ha:ContDiff ℝ ∞ (fun q:OrbitPlane=>q.1*a q):=contDiff_fst.mul as
+  have hb2:ContDiff ℝ ∞ (fun q:OrbitPlane=>q.1^2):=contDiff_fst.pow 2
+  rw [orbDiv1_eq ha.contDiffAt us.contDiffAt,hFb,hFc,
+    orbD_mul_at (hb2.differentiable (by simp) p) (bs.differentiable (by simp) p),
     orbD_mul_at differentiableAt_fst (cs.differentiable (by simp) p),F2,F1,hDiv]
   change _ = p.1*(2*b p+p.1*orbD 0 b p+orbD 1 c p)
   ring
@@ -265,7 +267,7 @@ theorem nativeCornerEdgeDensity3_uniform_bounds {Λ r0 δ B d Mmax:ℝ}
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(left north:Bool):
     ∃tmin≥2,∃κ≥1,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
       nativePolarNormalization S T r0 δ B d≤Mmax→
       ∀upper z,z∈cornerEdgeRadialDomain3→
