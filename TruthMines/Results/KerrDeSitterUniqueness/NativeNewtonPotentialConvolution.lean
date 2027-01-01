@@ -125,8 +125,7 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
       _=k (x-y)*|Δ φ x|+A*|Δ φ x|:=by ring
       _≤_:=by
         rw [mul_comm (k (x-y))]
-        gcongr
-        exact hk0 _
+        gcongr <;> first | exact hk0 _ | exact hb x
   have hSlice(y:E n):Integrable (fun x=>gamma n (x-y)*Δ φ x):=by
     have hi:=((hsI y).const_mul (max M 0)).add (hLi.abs.const_mul A)
     exact hi.mono' (((hgm.comp (measurable_id.sub measurable_const)).mul hLc.measurable).aestronglyMeasurable)
