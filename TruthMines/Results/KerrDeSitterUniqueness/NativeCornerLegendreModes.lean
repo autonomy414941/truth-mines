@@ -46,7 +46,10 @@ private theorem cornerLegendreWeight_smooth:ContDiff ℝ ∞ cornerLegendreWeigh
 
 private theorem cornerLegendreWeight_deriv (θ:ℝ):HasDerivAt cornerLegendreWeight (2*Real.cos (2*θ)) θ:=by
   have H:HasDerivAt (fun θ:ℝ=>2*θ) 2 θ:=by simpa using (hasDerivAt_id θ).const_mul 2
-  convert (Real.hasDerivAt_sin (2*θ)).comp θ H using 1 <;> simp [cornerLegendreWeight,mul_comm]
+  have D:=(Real.hasDerivAt_sin (2*θ)).comp θ H
+  change HasDerivAt cornerLegendreWeight (Real.cos (2*θ)*2) θ at D
+  convert D using 1
+  ring
 
 private theorem cornerLegendreWeight_edges:
     cornerLegendreWeight 0=0 ∧ cornerLegendreWeight (Real.pi/2)=0:=by
@@ -66,13 +69,19 @@ theorem cornerLegendreProfile_weighted_equation (j:ℕ)(θ:ℝ):
   have qd:deriv q=fun t=>2*deriv f (2*t):=by
     funext t
     have D:=((fs.differentiable (by simp) (2*t)).hasDerivAt).comp t (H t)
-    simpa [q,cornerLegendreProfile,f,mul_comm] using D.deriv
+    have J:=D.deriv
+    change deriv q t=deriv f (2*t)*2 at J
+    rw [J,mul_comm]
   have qdd:HasDerivAt (deriv q) (4*deriv (deriv f) (2*θ)) θ:=by
     rw [qd]
     have D:=(((ds.differentiable (by simp) (2*θ)).hasDerivAt).comp θ (H θ)).const_mul 2
-    convert D using 1 <;> ring
+    change HasDerivAt (fun t=>2*deriv f (2*t)) (2*(deriv (deriv f) (2*θ)*2)) θ at D
+    convert D using 1
+    ring
   change deriv (fun y=>cornerLegendreWeight y*deriv q y) θ=_
   have J:=((cornerLegendreWeight_deriv θ).mul qdd).deriv
+  change deriv (fun y=>cornerLegendreWeight y*deriv q y) θ=
+    2*Real.cos (2*θ)*deriv q θ+cornerLegendreWeight θ*(4*deriv (deriv f) (2*θ)) at J
   rw [J,qd]
   change (2*Real.cos (2*θ))*(2*deriv f (2*θ))+
     Real.sin (2*θ)*(4*deriv (deriv f) (2*θ))=
@@ -226,10 +235,10 @@ theorem cornerLegendreMode_equation (j:ℕ)(hj:0<j){h:OrbitPlane→ℝ}(hs:ContD
     ((orbD_smooth hs 0).continuous.comp (continuous_const.prodMk continuous_id)))
   have hBc:Continuous B:=qs.continuous.mul
     ((orbD_smooth As 1).continuous.comp (continuous_const.prodMk continuous_id))
-  have hFi:=hFc.intervalIntegrable 0 (Real.pi/2)
+  have hFi:IntervalIntegrable F volume 0 (Real.pi/2):=hFc.intervalIntegrable 0 (Real.pi/2)
   have hGi:IntervalIntegrable (fun θ=>a t*G θ) volume 0 (Real.pi/2):=
     (continuous_const.mul hGc).intervalIntegrable _ _
-  have hBi:=hBc.intervalIntegrable 0 (Real.pi/2)
+  have hBi:IntervalIntegrable B volume 0 (Real.pi/2):=hBc.intervalIntegrable 0 (Real.pi/2)
   have E:(∫θ in (0:ℝ)..Real.pi/2,(F θ+a t*G θ)+B θ)=
       ∫θ in (0:ℝ)..Real.pi/2,2*R θ:=by
     apply intervalIntegral.integral_congr
