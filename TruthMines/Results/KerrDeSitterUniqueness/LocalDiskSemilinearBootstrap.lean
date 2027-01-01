@@ -101,7 +101,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
   let Kt:=closedBall (J z) (t/2)
   have hKt:Kt⊆V := (closedBall_subset_ball (by linarith : t/2<t)).trans htV
   let : FiniteDimensional ℝ (Plane→L[ℝ]Z) := ContinuousLinearMap.finiteDimensional
-  obtain ⟨F̃,hFt,hFc,hFe⟩ := exists_compact_smooth_extension (isCompact_closedBall (J z) (t/2))
+  obtain ⟨Fext,hFt,hFc,hFe⟩ := exists_compact_smooth_extension (isCompact_closedBall (J z) (t/2))
     hV hKt (fun p hp=>hF.contDiffAt (hV.mem_nhds hp))
   obtain ⟨fH,hfH⟩ := exists_holder_compact_postcomposition hm hα₁.le J hFt hFc
   obtain ⟨δ,hδ,hδJ⟩ := Metric.continuousAt_iff.mp J.contDiff.continuous.continuousAt (t/2) (by positivity)
@@ -120,7 +120,7 @@ theorem local_semilinear_holder_succ {n m:ℕ} (hm:0<m) {α:ℝ≥0} (hα:0<α) 
   have hFeq (x:Plane) (hx:x∈closedBall z (3*s/2)) : fH x=F (actualSemilinearJet u x) := by
     have hxin : x∈ball z r := closedBall_subset_ball (by linarith) hx
     have hxt : J x∈Kt := (hδJ ((mem_closedBall.mp hx).trans_lt (by linarith : 3*s/2<δ))).le
-    rw [show fH x=F̃ (J x) from congrFun hfH x,(hFe _ hxt).eq_of_nhds,hJU x hxin]
+    rw [show fH x=Fext (J x) from congrFun hfH x,(hFe _ hxt).eq_of_nhds,hJU x hxin]
   let χB : BoundedHolder Plane ℝ m α := BoundedHolder.ofFun χ
     (hasBoundedHolder_of_compactSupport hα₁.le hχ hχc)
   let dχB (j:Fin 2) : BoundedHolder Plane ℝ m α := BoundedHolder.ofFun (partialDeriv j χ)
