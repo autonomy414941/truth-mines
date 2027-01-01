@@ -38,7 +38,7 @@ private theorem static_density_normal_dist (x y t:ℝ):
   rw [dist_eq_norm]
   have E:microscopicEuclidean (x,t)-microscopicEuclidean (y,t)=(x-y)•stdBasis 0:=by
     ext i
-    fin_cases i <;> simp [microscopicEuclidean,stdBasis,PiLp.single_apply]
+    fin_cases i <;> simp [microscopicEuclidean,stdBasis]
   rw [E,norm_smul,norm_stdBasis,mul_one,Real.norm_eq_abs]
 
 /-- True quotient first derivatives from the signed C¹ Holder
@@ -72,6 +72,7 @@ theorem staticDensity_normal_quotient_derivative_bound
       (fderiv ℝ f (microscopicEuclidean (x,t))-fderiv ℝ f (microscopicEuclidean (y,t))) (stdBasis i)
     rw [norm_stdBasis,mul_one] at L
     exact L.trans J
+  change ∀p∈Ioo 0 R×ˢIoo a b,∀i:Fin 2, |orbD i g p|≤(H:ℝ)*p.1^((α:ℝ)-1)
   intro p hp i
   let x:=p.1
   let t:=p.2
@@ -253,7 +254,7 @@ theorem staticDensity_radialLift4_finite_energy {R a b:ℝ}(hR:0<R)
     exact propext ⟨fun H=>⟨⟨norm_pos_iff.mpr hz,H.1⟩,H.2⟩,fun H=>hsub H⟩
   have hRstr:(volume:Measure E₄).restrict Z=(volume:Measure E₄).restrict Zp:=
     Measure.restrict_congr_set he
-  have hZfin:volume Z<∞:=by
+  have hZfin:volume Z<(⊤:ℝ≥0∞):=by
     have E:Z=radialSplit4 ⁻¹' (ball (0:E₃) R×ˢIoo a b):=by
       ext z
       simp [Z,radialOpenCylinder4,radialSplit4,mem_ball,dist_zero_right]
@@ -261,8 +262,8 @@ theorem staticDensity_radialLift4_finite_energy {R a b:ℝ}(hR:0<R)
       (measurableSet_ball.prod measurableSet_Ioo).nullMeasurableSet,Measure.prod_prod]
     exact ENNReal.mul_lt_top measure_ball_lt_top measure_Ioo_lt_top
   have hval:IntegrableOn (fun z=>(lift4 g z)^2) Zp volume:=by
-    apply (integrableOn_const (c:=M^2) ((measure_mono hsub).trans_lt hZfin).ne).mono'
-      ((hgc.pow 2).aestronglyMeasurable hZp.measurableSet)
+    have hconst:IntegrableOn (fun _:E₄=>M^2) Zp volume:=integrableOn_const ((measure_mono hsub).trans_lt hZfin).ne
+    apply hconst.mono' ((hgc.pow 2).aestronglyMeasurable hZp.measurableSet)
     filter_upwards [ae_restrict_mem (μ:=(volume:Measure E₄)) hZp.measurableSet] with z hz
     rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),←sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (hbound (radialPoint4 z) hz) _
