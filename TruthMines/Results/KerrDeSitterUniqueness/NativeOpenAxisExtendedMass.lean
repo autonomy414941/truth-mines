@@ -40,7 +40,7 @@ private theorem inner_patch_mem (S : Space) (left north : Bool) {r0 : ℝ} {z : 
   refine ⟨(X,Y),⟨hx,hY⟩,?_⟩
   calc
     _=microscopicEuclidean (euclideanPlane z) := by
-      congr 1
+      apply congrArg microscopicEuclidean
       change (S.μ*logCornerSide left+logCornerSign left*X,
         logCornerSide north+logCornerSign north*Y)=(z 0,z 1)
       cases left <;> cases north <;>
@@ -115,7 +115,7 @@ private theorem physical_mass_three {P U V W : Set E₂} {f : E₂→ℝ} {M A C
     _≤(∫z in U∪(V∪W),f z)/M := div_le_div_of_nonneg_right hb hM.le
     _≤((∫z in U,f z)+(∫z in V∪W,f z))/M := div_le_div_of_nonneg_right bun hM.le
     _≤((∫z in U,f z)+((∫z in V,f z)+(∫z in W,f z)))/M :=
-      div_le_div_of_nonneg_right (add_le_add_left bvw _) hM.le
+      div_le_div_of_nonneg_right (add_le_add_right bvw _) hM.le
     _≤2*A+C := by
       rw [add_div,add_div]
       linarith only [bU,bV,bW]
@@ -128,7 +128,7 @@ theorem nativeOpenAxis_extended_normalization_mass (S : Space) (T : GlobalTwist 
     (hry : r0≤Real.pi/2) (hrδ : r0≤δ) (hδ : 0<δ) (hδπ : δ<Real.pi)
     (hB : 0≤B) (hd : 0<d) (_hLower : r0/8≤d) (hUpper : d≤r0/4)
     (hb : ∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)
-    {a b L : ℝ} (ha : r0/8≤a) (hab : a≤b) (hbnd : b≤S.μ*Real.pi-r0/8) (hL : b-a≤L) :
+    {a b L : ℝ} (ha : r0/8≤a) (_hab : a≤b) (hbnd : b≤S.μ*Real.pi-r0/8) (hL : b-a≤L) :
     let P := physicalTargetPoint S ⁻¹' nativeOpenAxisWindow S north (r0/16) a b
     let Gp := nativeOpenAxisGradient S∘physicalTargetPoint S
     let Hp := nativeOpenAxisSquareDensity S T north B∘physicalTargetPoint S
@@ -175,8 +175,9 @@ theorem nativeOpenAxis_extended_normalization_mass (S : Space) (T : GlobalTwist 
         S T north hr hrx hry hrδ hδ hδπ hB hd hb (le_max_right a d) hc (min_le_right b _)
       have hlen : e-c≤L := by linarith [le_max_left a d,min_le_left b (S.μ*Real.pi-d)]
       have hceil : (⌈e-c⌉₊:ℝ)+1≤J := by
+        have hceil0 : (⌈e-c⌉₊:ℝ)≤(⌈L⌉₊:ℝ) := by exact_mod_cast Nat.ceil_mono hlen
         dsimp [J]
-        exact add_le_add_right (by exact_mod_cast Nat.ceil_mono hlen) _
+        linarith
       exact ⟨ig,ih,ng,nh,bg.trans hceil,bh.trans hceil⟩
     · have he : W=∅ := by
         apply eq_empty_iff_forall_notMem.mpr
@@ -185,7 +186,11 @@ theorem nativeOpenAxis_extended_normalization_mass (S : Space) (T : GlobalTwist 
         have hce : c/S.μ≤e/S.μ := h.1.1.trans h.1.2
         exact hc ((div_le_div_iff_of_pos_right S.μ_pos).mp hce)
       rw [he]
-      simp [hJ]
+      refine ⟨by simp,by simp,?_,?_,by simpa using hJ,by simpa using hJ⟩
+      · change ∀ᵐ z ∂(volume.restrict (∅:Set E₂)),0≤Gp z
+        simp
+      · change ∀ᵐ z ∂(volume.restrict (∅:Set E₂)),0≤Hp z
+        simp
   obtain ⟨iGW,iHW,nGW,nHW,bGW,bHW⟩ := hw
   obtain ⟨ig,ng,bg⟩ := physical_mass_three hM hU hV hW hcover iGU iGV iGW nGU nGV nGW bGU' bGV' bGW
   obtain ⟨ih,nh,bh⟩ := physical_mass_three hM hU hV hW hcover iHU iHV iHW nHU nHV nHW bHU' bHV' bHW
