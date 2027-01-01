@@ -65,6 +65,7 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
     {z:Plane} (hz:z∈Ω) :
     ∃ r>0,ball z r⊆Ω∧∃ U:BoundedHolder Plane (SemilinearField n) 2 α,
       EqOn (U:Plane→SemilinearField n) u (ball z r) := by
+  let : FiniteDimensional ℝ (Plane→L[ℝ]SemilinearField n) := ContinuousLinearMap.finiteDimensional
   let J := actualSemilinearJet u
   obtain ⟨r,hr,hrΩ,Cd,hd⟩ := hlocal z hz
   obtain ⟨t,ht,htV⟩ := Metric.isOpen_iff.mp hV (J z) (hmap z hz)
@@ -113,12 +114,14 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
             _ = (dist x y)^(1:ℝ) := (Real.rpow_one _).symm
             _ ≤ _ := Real.rpow_le_rpow_of_exponent_ge hp hd1 (by exact_mod_cast hα₁.le)
         exact hh.trans (by
-          have H := mul_le_mul_of_nonneg_right (le_max_left (1:ℝ) (3*R)) (Real.rpow_nonneg dist_nonneg (α:ℝ))
+          have H := mul_le_mul_of_nonneg_right (le_max_left (1:ℝ) (3*R)) (Real.rpow_nonneg (dist_nonneg (x:=x) (y:=y)) (α:ℝ))
           simpa using H)
       · have hh : 1≤(dist x y)^(α:ℝ) := Real.one_le_rpow (le_of_not_ge hd1) α.coe_nonneg
-        exact (hdmax.trans (le_max_right _ _)).trans (by
-          have H := mul_le_mul_of_nonneg_left hh (le_trans (by norm_num : (0:ℝ)≤1) (le_max_left _ _))
-          simpa using H)
+        calc
+          _ ≤ max 1 (3*R) := hdmax.trans (le_max_right 1 (3*R))
+          _ ≤ _ := by
+            have H := mul_le_mul_of_nonneg_left hh (le_trans (by norm_num : (0:ℝ)≤1) (le_max_left 1 (3*R)))
+            simpa using H
     change dist (u x,fderiv ℝ u x) (u y,fderiv ℝ u y)≤_
     rw [Prod.dist_eq,max_le_iff]
     constructor
@@ -132,7 +135,9 @@ theorem local_semilinear_initial_holder {n:ℕ} {Ω:Set Plane} (hΩ:IsOpen Ω)
           (Real.rpow_nonneg dist_nonneg _))
   have hFd : ContinuousOn (fderiv ℝ F) V :=
     ((contDiffOn_infty_iff_fderiv_of_isOpen hV).mp hF).2.continuousOn
-  obtain ⟨L₀,hL₀⟩ := (isCompact_closedBall (J z) (t/2)).exists_bound_of_continuousOn (hFd.mono hKt)
+  have hKtc : IsCompact Kt := isCompact_closedBall (J z) (t/2)
+  have hFdK : ContinuousOn (fderiv ℝ F) Kt := hFd.mono hKt
+  obtain ⟨L₀,hL₀⟩ := hKtc.exists_bound_of_continuousOn hFdK
   let L := max L₀ 0
   have hL : 0≤L := le_max_right _ _
   have hFL (p q:SemilinearJet n) (hp:p∈Kt) (hq:q∈Kt) : dist (F p) (F q)≤L*dist p q := by
