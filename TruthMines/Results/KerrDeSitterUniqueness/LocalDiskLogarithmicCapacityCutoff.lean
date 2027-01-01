@@ -20,6 +20,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Metric Filter Function MeasureTheory
 open scoped Topology ContDiff Interval
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.Frequency (unitSphere_norm)
 open TruthMines.Core.MeasureTheory.SphereMeasure
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
@@ -89,7 +90,8 @@ private theorem logCutoffOrigin_smooth {R k:ℝ}(hR:0<R)(hk:0<k):
     have hlog:=hn.log (norm_ne_zero_iff.mpr hx)
     have harg:ContDiffAt ℝ ∞ (fun y:Plane=>logCutoffArg R k ‖y‖) x:=
       (contDiffAt_const.sub hlog).div_const k
-    exact ((Real.smoothTransition.contDiff (n:=∞)).contDiffAt.comp x harg).congr_of_eventuallyEq
+    have hs:ContDiff ℝ ∞ Real.smoothTransition:=Real.smoothTransition.contDiff
+    exact (hs.contDiffAt.comp x harg).congr_of_eventuallyEq
       (logCutoffOrigin_away_germ R k hx)
 
 private theorem logCutoffOrigin_fderiv_inner {R k:ℝ}(hR:0<R)(hk:0<k){x:Plane}
@@ -115,9 +117,11 @@ private theorem logCutoffOrigin_fderiv_bound {R k M:ℝ}(hk:0<k)(hM:0≤M)
   have hstep:HasDerivAt Real.smoothTransition (deriv Real.smoothTransition (logCutoffArg R k r))
       (logCutoffArg R k r):=
     ((Real.smoothTransition.contDiff (n:=1)).differentiable (by norm_num) _).hasDerivAt
+  have hd:HasDerivAt (fun s=>Real.smoothTransition (logCutoffArg R k s))
+      (deriv Real.smoothTransition (logCutoffArg R k r)*(-r⁻¹/k)) r:=hstep.comp r harg
   have D:HasFDerivAt (fun y:Plane=>Real.smoothTransition (logCutoffArg R k ‖y‖))
-      ((deriv Real.smoothTransition (logCutoffArg R k r)*(-r⁻¹/k)) • N) x:=
-    (hstep.comp r harg).comp_hasFDerivAt x (hNorm.differentiableAt (by simp)).hasFDerivAt
+      ((deriv Real.smoothTransition (logCutoffArg R k r)*(-r⁻¹/k)) • N) x:=by
+    exact hd.comp_hasFDerivAt x (hNorm.differentiableAt (by simp)).hasFDerivAt
   rw [(logCutoffOrigin_away_germ R k hx).fderiv_eq,D.fderiv,norm_smul,Real.norm_eq_abs,
     abs_mul,abs_div,abs_neg,abs_of_nonneg (inv_nonneg.mpr hr.le),abs_of_pos hk]
   calc
@@ -163,7 +167,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
         funext w
         have Hnorm:‖r • (w:Plane)‖=r:=by rw [norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hr.1,mul_one]
         have hz:fderiv ℝ (logCutoffOrigin R k) (r • (w:Plane))=0:=
-          logCutoffOrigin_fderiv_inner hR hk (by rwa [Hnorm])
+          logCutoffOrigin_fderiv_inner hR hk (by rw [Hnorm];exact hr.2)
         simp [f,hz]
       rw [hzero]
       simp
@@ -177,7 +181,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
         funext w
         have Hnorm:‖r • (w:Plane)‖=r:=by rw [norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hr0,mul_one]
         have hz:fderiv ℝ (logCutoffOrigin R k) (r • (w:Plane))=0:=
-          logCutoffOrigin_fderiv_outer hR hk (by rwa [Hnorm])
+          logCutoffOrigin_fderiv_outer hR hk (by rw [Hnorm];exact hr.1)
         simp [f,hz]
       rw [hzero]
       simp
@@ -256,8 +260,9 @@ theorem exists_logarithmic_capacity_cutoffs {R:ℝ}(hR:0<R)(c:Plane):
     intro z hz
     by_contra h
     have hnorm:R<‖z-c‖:=by
-      have H:=not_le.mp h
-      simpa only [dist_eq_norm] using H
+      change ¬dist z c≤R at h
+      rw [dist_eq_norm] at h
+      exact not_le.mp h
     exact hz (logCutoffOrigin_outer hR hk hnorm.le)
   have hc:HasCompactSupport (φ n):=(isCompact_closedBall c R).of_isClosed_subset isClosed_closure hSupp
   have he:(∫z,‖fderiv ℝ (φ n) z‖^2)=
@@ -271,7 +276,7 @@ theorem exists_logarithmic_capacity_cutoffs {R:ℝ}(hR:0<R)(c:Plane):
       (Homeomorph.addRight (-c)).measurableEmbedding (fun z:Plane=>‖fderiv ℝ (logCutoffOrigin R k) z‖^2)
   refine ⟨hs,hc,hSupp,fun z=>logCutoffOrigin_nonneg_le _ _ _,?_,?_⟩
   · intro z hz
-    exact logCutoffOrigin_inner hR hk (by simpa only [mem_closedBall,dist_eq_norm] using hz)
+    exact logCutoffOrigin_inner hR hk (by simpa only [mem_closedBall,dist_eq_norm,logCutoffInner,k] using hz)
   · rw [he]
     exact logCutoffOrigin_energy hR hk hM.le hder
 
