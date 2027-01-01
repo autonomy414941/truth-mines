@@ -18,7 +18,7 @@ inputs, without assuming convergence of the original densities.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
-open scoped Topology ContDiff ENNReal Laplacian
+open scoped Topology ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
@@ -60,6 +60,7 @@ theorem nativeCornerStrip_local_holder_of_uniform_limit {l u:ℝ}
     intro z hz
     have H:‖z-c‖≤ρ:=by simpa only [mem_closedBall,dist_eq_norm] using hz
     have Hθ:=abs_le.mp ((microscopic_coordinate_abs_le (z-c) 1).trans H)
+    change -ρ≤z 1-c 1∧z 1-c 1≤ρ at Hθ
     change l<z 1∧z 1<u
     exact ⟨by linarith [Hθ.1,hmargin.1],by linarith [Hθ.2,hmargin.2]⟩
   exact ⟨ρ,hρ,hsub,C,cornerHolderOnWith_of_eventually_uniform_limit
@@ -73,9 +74,9 @@ theorem nativeCornerD0Normalized_signed_window_values_uniform
     (hrδ:r0≤δ)(hδ:0<δ)(hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)
     (hL:0≤L)(left north:Bool):
     ∃tmin≥2,∃C≥0,∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
+      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B) →
+      nativePolarNormalization S T r0 δ B d≤Mmax →
       ∀z∈cornerPackedRect (-L) L (-(Real.pi/2)) Real.pi,
         |nativeCornerD0NormalizedDensity S T left north r0 t z|≤C:=by
   obtain ⟨tmin,htmin,c,hc,C,hC,H⟩:=nativeCornerD0NormalizedDensity_uniform
