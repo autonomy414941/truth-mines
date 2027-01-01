@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleOpenChart
-public import TruthMines.Core.Geometry.EtaleMotives.RelativeTautologicalQuotient
-public import TruthMines.Core.Geometry.EtaleMotives.ComposedModuleSectionPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorBundleOpenChart
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.RelativeTautologicalQuotient
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ComposedModuleSectionPullback
 
 /-! # The marked hyperplane on the projective completion of a vector bundle
 
@@ -11,10 +11,10 @@ the augmented sheaf under the actual tautological quotient, not a chartwise
 choice of scalar multiple of the hyperplane. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts

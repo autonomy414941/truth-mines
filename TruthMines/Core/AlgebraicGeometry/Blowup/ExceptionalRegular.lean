@@ -1,17 +1,17 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalDivisor
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectivizationBaseChange
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RegularNormalCone
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectivizationBaseChange
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.RegularNormalCone
 
 /-! # The exceptional divisor of a regular centre -/
 @[expose] public noncomputable section
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 
 open TruthMines.Core.Algebra.SymmetricGrading
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open _root_.AlgebraicGeometry CategoryTheory
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true

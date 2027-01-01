@@ -33,8 +33,7 @@ Figueras–Lucietti (arXiv:0906.5565), and Lucietti–Tomlinson (arXiv:2012.0038
   `Σ \ ℳ_ext`, meets every stationary orbit in `ℰ` once, carries a smooth embedded spacelike
   4-manifold structure (`SpacelikeMarking`) on `Σ ∩ ℰ` everywhere transverse to `T` (valid inside
   ergoregions), coincides with `{x⁰ = 0}` inside `ℳ_ext`, extends smoothly across `H = Σ ∩ ∂ℰ`
-  via a `U(1)²`-equivariant two-sided spacelike collar transverse to `ℋ⁺`, and has finitely many
-  torus fixed points (`Φ₁ = Φ₂ = 0`, ruling out `C^∞` infinite turning-point accumulation).
+  via a `U(1)²`-equivariant two-sided spacelike collar transverse to `ℋ⁺`.
 * **Single connected smooth embedded 4D `KillingHorizon` (`HorizonGeometry.lean`):**
   `ℋ⁺ = ∂ℰ ∩ I⁺(ℳ_ext)` is realized globally as a single intrinsic `KillingHorizon` on `ℝ × H`
   swept out bijectively by `stationFlow` from the compact connected smooth 3-manifold cross-section
@@ -42,8 +41,7 @@ Figueras–Lucietti (arXiv:0906.5565), and Lucietti–Tomlinson (arXiv:2012.0038
   surface gravity `κ ≥ 0`. This rules out multi-horizon spacetimes such as Black Saturn.
 * **Explicitly recorded classical interior hypotheses:**
   `exterior_simplyConnected` (`SimplyConnectedSpace ℰ`), `regular_orbit_gram` (`det G < 0` and
-  positive-definite axial Gram block on regular interior orbits), and `axis_corners_finite`
-  are stated explicitly as fields of `SmoothVacuumBlackHoleExterior`.
+  positive-definite axial Gram block on regular interior orbits) are explicitly assumed.
 * **No uncoupled horizon gluing labels and no smuggled Weyl/spectral hypotheses:**
   no uncoupled `(v_L, v_R)` or non-equivariant torus gluing is placed in the spacetime structure;
   rod-diagram classification, spectral balance, constant near-horizon shift, and `PolarBounds`
@@ -262,9 +260,6 @@ structure SmoothVacuumBlackHoleExterior where
   of `endChart`, ruling out asymptotically null graphs. -/
   slice_end_compat :
     slice ∩ endRegionOf endChart R_end = endChart '' {x ∈ endDomain R_end | x 0 = 0}
-  /-- Finiteness of torus fixed points (`Φ₁ = Φ₂ = 0`, axis turning points) on `Σ`:
-  excludes `C^∞` infinite corner accumulation while permitting arbitrary finite rod structures. -/
-  axis_corners_finite : Set.Finite {p ∈ slice | Φ₁ p = 0 ∧ Φ₂ p = 0}
   /-- Compact connected smooth 3D cross-section `H = Σ ∩ ℋ⁺` of the future Killing horizon. -/
   H : Type
   [topH : TopologicalSpace H]

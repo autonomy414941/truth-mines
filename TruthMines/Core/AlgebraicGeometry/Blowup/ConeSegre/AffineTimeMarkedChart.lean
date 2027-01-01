@@ -2,14 +2,14 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ExceptionalMarkedSection
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedTimeCoordinates
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveScalarFunctions
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveScalarFunctions
 /-! # Affine coordinates for the ideal-valued time
 The positive parameter on the completed exceptional component is checked
 against the pullback of the original affine coordinate as a function on
 the whole blowup chart, before passing to the exceptional fibre. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option quotPrecheck false

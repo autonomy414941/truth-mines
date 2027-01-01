@@ -4,7 +4,7 @@ public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteForget
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.RingedSiteForget
 
 /-!
 # Exact direct image of modules under a closed embedding
@@ -33,7 +33,7 @@ set_option backward.isDefEq.respectTransparency.types false
 forgetting scalars preserves finite colimits. -/
 theorem forgetModuleSheaf_preservesFiniteColimits {X : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) :
     PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
-  TruthMines.Core.Geometry.EtaleMotives.ringedSite_toAb_finiteColimits R
+  TruthMines.Core.AlgebraicGeometry.EtaleMotives.ringedSite_toAb_finiteColimits R
 
 variable {X Y : TopCat.{u}}
 

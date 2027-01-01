@@ -6,7 +6,7 @@ The graded isomorphism identifies the two positive twists. Its action on
 the distinguished section is used in the marked gluing argument. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u

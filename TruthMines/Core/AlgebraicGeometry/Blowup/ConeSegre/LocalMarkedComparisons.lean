@@ -1,11 +1,11 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ChartComparisonSections
-public import TruthMines.Core.Geometry.EtaleMotives.ComposedModuleSectionPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ComposedModuleSectionPullback
 /-! # Marked comparisons and regularity descend through open chart maps -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory Opposite
-open TruthMines.Core.Geometry.EtaleMotives Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j] {M N : X.Modules}

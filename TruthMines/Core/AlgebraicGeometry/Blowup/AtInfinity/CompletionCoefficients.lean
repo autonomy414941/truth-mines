@@ -10,7 +10,7 @@ coefficient conditions characterize membership, including in degree zero. -/
 @[expose] public noncomputable section
 open Polynomial
 open scoped Polynomial
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
