@@ -45,6 +45,7 @@ private theorem radialDefect_bound {F:Type*}[NormedAddCommGroup F][NormedSpace �
   let :ENNReal.HolderConjugate (ENNReal.ofReal p) (ENNReal.ofReal q):=hpq.ennrealOfReal
   have hP:Integrable (fun y=>abs (f y)*W y):=by
     have H:=hf.norm.integrable_mul hW
+    change Integrable (fun y=>‖f y‖*W y) at H
     simpa only [Real.norm_eq_abs] using H
   have hB:∀ᵐ y ∂(volume:Measure (E n)),‖f y • D (x-y)‖≤C*(abs (f y)*W y):=by
     filter_upwards [(volume:Measure (E n)).ae_ne x] with y hy
