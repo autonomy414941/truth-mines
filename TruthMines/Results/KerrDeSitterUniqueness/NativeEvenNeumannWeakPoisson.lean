@@ -4,7 +4,8 @@ public import TruthMines.Results.KerrDeSitterUniqueness.NativeEvenNeumannReflect
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerStaticRegularEdgeWeak
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerStaticRegularEdgeWeak
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerAngularCutoff
-import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerD0RegularCenteredMoments
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerD0RegularLimitMoments
+import TruthMines.Core.Analysis.HolderSpaces.CompactExtension
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeEvenNeumannReflectionC1
 import Mathlib.Tactic
 
@@ -25,6 +26,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
 open scoped Topology ContDiff Laplacian NNReal ENNReal BigOperators
 open TruthMines.Core.Analysis
+open TruthMines.Core.Analysis.HolderSpaces
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
@@ -80,7 +82,7 @@ private theorem neumannCut_large (n:ℕ){d:ℝ}(hd:2/cornerAngularScale n≤|d|)
   · have hn:d<0:=lt_of_not_ge h
     rw [neumannEdge_zero n hn.le,zero_add,E (-d) (by simpa [abs_of_neg hn] using hd)]
 
-private theorem neumannCut_deriv_large (n:ℕ){d:ℝ}(hd:2/cornerAngularScale n<|d|):
+private theorem neumannCut_deriv_large (n:ℕ){d:ℝ}(hd:2/cornerAngularScale n< |d|):
     deriv (neumannCut n) d=0:=by
   have H:neumannCut n=ᶠ[𝓝 d](fun _=>1):=by
     filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds hd] with y hy
@@ -90,15 +92,16 @@ private theorem neumannCut_deriv_large (n:ℕ){d:ℝ}(hd:2/cornerAngularScale n<
 private theorem neumannCut_deriv_bound:
     ∃M≥0,∀n:ℕ,∀d:ℝ,|deriv (neumannCut n) d|≤2*M*cornerAngularScale n:=by
   obtain ⟨M,hM,hB⟩:=exists_bound_deriv_smoothTransition
-  refine ⟨M,hM,?_⟩
+  refine ⟨M,hM.le,?_⟩
   intro n d
   have hcd:=cornerEdgeCutoff_smooth n
   have hneg:=((hcd.differentiable (by simp) (-d)).hasDerivAt.comp d (hasDerivAt_id d).neg).deriv
   have he:deriv (fun t=>cornerEdgeCutoff n (-t)) d= -deriv (cornerEdgeCutoff n) (-d):=by
     simpa [Function.comp_def] using hneg
-  unfold neumannCut
-  rw [deriv_add (hcd.differentiable (by simp) d)
-    ((hcd.comp contDiff_id.neg).differentiable (by simp) d),he]
+  have hdiff:DifferentiableAt ℝ (fun t:ℝ=>cornerEdgeCutoff n (-t)) d:=
+    (hcd.comp contDiff_id.neg).differentiable (by simp) d
+  change |deriv (cornerEdgeCutoff n + fun t=>cornerEdgeCutoff n (-t)) d|≤_
+  rw [deriv_add (hcd.differentiable (by simp) d) hdiff,he]
   calc
     _≤|deriv (cornerEdgeCutoff n) d|+|deriv (cornerEdgeCutoff n) (-d)|:=abs_sub _ _
     _≤cornerAngularScale n*M+cornerAngularScale n*M:=by
@@ -157,6 +160,7 @@ private theorem neumannCut_mul_integrable {g:E₂→ℝ}(hg:Integrable g)(n:ℕ)
     Integrable (fun z=>neumannCut n (z 1)*g z):=by
   apply hg.norm.mono' (((neumannCut_smooth n).continuous.comp (EuclideanSpace.proj (1:Fin 2)).continuous).measurable.aestronglyMeasurable.mul hg.aestronglyMeasurable)
   filter_upwards with z
+  change ‖neumannCut n (z 1)*g z‖≤‖g z‖
   rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (neumannCut_bounds n _).1]
   exact mul_le_of_le_one_left (norm_nonneg _) (neumannCut_bounds n _).2
 
@@ -172,9 +176,11 @@ private theorem neumannCut_mul_tendsto {g:E₂→ℝ}(hg:Integrable g):
   · filter_upwards [ae_corner_angle_ne 0] with z hz
     apply tendsto_const_nhds.congr'
     filter_upwards [cornerAngularScale_tendsto.eventually (eventually_gt_atTop (2/|z 1|))] with n hn
-    rw [neumannCut_large n ((div_le_iff₀ (cornerAngularScale_pos n)).mpr
-      (by have J:0<|z 1|:=abs_pos.mpr hz;linarith [(div_lt_iff₀ J).mp hn])),
-      one_mul]
+    have hp:0< |z 1|:=abs_pos.mpr hz
+    have J:2/cornerAngularScale n≤|z 1|:=(div_le_iff₀ (cornerAngularScale_pos n)).mpr (by
+      have H:=(div_lt_iff₀ hp).mp hn
+      nlinarith)
+    rw [neumannCut_large n J,one_mul]
 
 private theorem neumann_compact_integrable {K:Set E₂}(hK:IsCompact K)
     {g:E₂→ℝ}(hg:ContinuousOn g K)(hzero:∀z∉K,g z=0):Integrable g:=by
@@ -269,7 +275,7 @@ private theorem neumann_error_tendsto {R s:ℝ}(hR:0<R)
     have hKm:=hK.measurableSet
     have hpoint(z:E₂):|E n z|≤Kthin.indicator (fun _=>L) z:=by
       by_cases hz:z∈T
-      · by_cases hd:a<|z 1|
+      · by_cases hd:a< |z 1|
         · rw [show E n z=0 by simp [E,neumannCut_deriv_large n hd],abs_zero]
           exact indicator_nonneg (fun _ _=>hL) _
         · have hzb:z∈closedBall o R:=ball_subset_closedBall (hSub hz)
@@ -277,7 +283,7 @@ private theorem neumann_error_tendsto {R s:ℝ}(hR:0<R)
           have J0:|z 0-s|≤R:=by
             have Ee:(z-o) 0=z 0-s:=rfl
             rw [Ee] at J
-            exact J.trans (mem_closedBall.mp hzb)
+            exact J.trans (by simpa only [mem_closedBall,dist_eq_norm] using hzb)
           have hzin:z∈Kthin:=by
             change z 0∈Icc (s-R) (s+R)∧z 1∈Icc (-a) a
             exact ⟨⟨by linarith [(abs_le.mp J0).1],by linarith [(abs_le.mp J0).2]⟩,abs_le.mp (le_of_not_gt hd)⟩
@@ -319,7 +325,7 @@ private theorem neumann_compact_C1_extension {U K:Set E₂}(hU:IsOpen U)(hK:IsCo
     by_cases hz:z∈U
     · exact (hχ.contDiffAt.of_le (by simp)).mul (hu.contDiffAt (hU.mem_nhds hz))
     · have hnot:z∉tsupport χ:=fun h=>hz (hχsub h)
-      apply contDiffAt_const.congr_of_eventuallyEq (c:=(0:ℝ))
+      apply (contDiffAt_const (c:=(0:ℝ))).congr_of_eventuallyEq
       filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with y hy
       change w y=0
       simp [w,image_eq_zero_of_notMem_tsupport hy]
@@ -407,8 +413,7 @@ theorem signed_normal_zero_weak_poisson {R s:ℝ}(hR:0<R)
     have ED(z:E₂):partialDeriv i u z*partialDeriv i φ z=partialDeriv i w z*partialDeriv i φ z:=by
       by_cases hz:z∈T
       · change fderiv ℝ u z (stdBasis i)*partialDeriv i φ z=_
-        rw [(hwEq z hz).fderiv_eq]
-        rfl
+        rw [←(hwEq z hz).fderiv_eq]
       · rw [hφ0 i z hz,mul_zero,mul_zero]
     have h1:Integrable (fun z=>w z*partialDeriv i (partialDeriv i φ) z):=
       (hw.continuous.mul (H.continuous_partialDeriv i)).integrable_of_hasCompactSupport
@@ -465,7 +470,9 @@ theorem evenLineExtension_weak_poisson {r R s:ℝ}(hR:0<R)(hRr:R<r)
     have Hz:=microscopic_coordinate_abs_le (z-microscopicEuclidean (s,0)) 1
     have E:(z-microscopicEuclidean (s,0)) 1=z 1:=by simp [microscopicEuclidean]
     rw [E] at Hz
-    have J:‖z-microscopicEuclidean (s,0)‖<R:=by simpa only [mem_ball,dist_eq_norm] using hz
+    have J:‖z-microscopicEuclidean (s,0)‖<R:=by
+      change dist z (microscopicEuclidean (s,0))<R at hz
+      simpa only [dist_eq_norm] using hz
     exact ⟨by linarith [(abs_le.mp (Hz.trans J.le)).1],by linarith [(abs_le.mp (Hz.trans J.le)).2]⟩
   have huC:ContDiffOn ℝ 1 u B:=(evenLineExtension_C1 f hf hN).mono hSub
   have huH:=evenLineExtension_fderiv_holder hRr f hf hN hH
