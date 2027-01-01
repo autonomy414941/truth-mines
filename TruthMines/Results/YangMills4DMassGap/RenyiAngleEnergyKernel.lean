@@ -4,15 +4,16 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSlabKernel
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Linear
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 /-! # The actual finite Wilson energy insertion
 
 Use the canonical compact continuous-kernel Banach algebra and actual
-Gauss-fixed Hilbert space. The operator-norm derivative follows by
-differentiating the exponential kernel, before the two bounded linear
-maps. This is not an assertion about the trace norm of an arbitrary
+Gauss-fixed Hilbert space. The continuous kernel exponential differentiates in norm, and the
+matrix-element derivative is then obtained by its scalar continuous
+linear functional. This is not an assertion about the trace norm of an arbitrary
 trace-class family.
 -/
 
@@ -120,7 +121,8 @@ theorem physicalTransfer_inner_hasDerivAt {b : ℝ} (hb : 0<b) (x y : H) :
   have hr := (hc'.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt b hd
   have hreal : HasDerivAt (fun t : ℝ => ⟪x,energyTransferComplex (t:ℂ) y⟫_ℂ)
       ⟪x,insertedWilsonSlabTransfer b slabScore y⟫_ℂ b := by
-    simpa only [Function.comp_apply,mul_one,smul_eq_mul] using hr
+    simpa only [Function.comp_apply,ContinuousLinearMap.restrictScalars_apply,
+      ContinuousLinearMap.toSpanSingleton_apply,one_smul] using hr
   apply hreal.congr_of_eventuallyEq
   filter_upwards [Ioi_mem_nhds hb] with t ht
   rw [energyTransferComplex_real ht.le]
