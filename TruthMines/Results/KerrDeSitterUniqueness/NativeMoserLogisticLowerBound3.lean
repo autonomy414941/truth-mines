@@ -39,7 +39,6 @@ theorem negativeSmoothing_hasDerivAt (t:ℝ):
   convert E.log h using 1
   · rfl
   · unfold negativeSmoothingRate
-    change _=_
     simp only [Pi.neg_apply,id_eq]
     ring
 
