@@ -39,7 +39,9 @@ theorem newtonSphere_le_log {a:E₃}{r b R:ℝ}
   have hL:1≤L:=newtonLogSq_ge_one D
   have hCL:C≤C*L:=by nlinarith [mul_nonneg hC.le (sub_nonneg.mpr hL)]
   have hlog:0≤Real.log (1+4*R^2):=Real.log_nonneg (by nlinarith [sq_nonneg R])
-  have hC16:16*Real.pi≤C:=by unfold C newtonLogConstant; nlinarith [mul_nonneg Real.pi_pos.le hlog]
+  have hC16:16*Real.pi≤C:=by
+    unfold C newtonLogConstant
+    exact le_add_of_nonneg_right (mul_nonneg (by positivity) (by linarith))
   change newtonSphere a r b≤C*L
   by_cases ha:a=0
   · subst a
@@ -56,7 +58,7 @@ theorem newtonSphere_le_log {a:E₃}{r b R:ℝ}
   have hd:0<D:=hD
   rw [newtonSphere_eq_log ha hrp hD]
   change Real.pi*r/t * Real.log (1+4*t*r/D)≤C*L
-  have hbase:0≤Real.log (1+4*t*r/D):=Real.log_nonneg (by positivity)
+  have hbase:0≤Real.log (1+4*t*r/D):=Real.log_nonneg (le_add_of_nonneg_right (by positivity))
   by_cases H:r≤2*t
   · have hratio:Real.pi*r/t≤2*Real.pi:=by
       apply (div_le_iff₀ htp).2
@@ -81,10 +83,15 @@ theorem newtonSphere_le_log {a:E₃}{r b R:ℝ}
     have Hl0:0≤max 0 (-Real.log D):=le_max_left _ _
     have hc0:0≤Real.log (1+4*R^2)+1:=by linarith
     have B:2*Real.pi*(Real.log (1+4*R^2)+max 0 (-Real.log D))≤C*L:=by
-      unfold C newtonLogConstant L newtonLogSq
-      nlinarith [mul_nonneg Real.pi_pos.le hlog,
-        mul_nonneg (mul_nonneg Real.pi_pos.le hlog) Hl0,
-        mul_nonneg Real.pi_pos.le Hl0]
+      have H1:Real.log (1+4*R^2)+max 0 (-Real.log D)≤(Real.log (1+4*R^2)+1)*L:=by
+        unfold L newtonLogSq
+        nlinarith only [mul_nonneg hlog Hl0]
+      have H2:2*Real.pi*(Real.log (1+4*R^2)+1)≤C:=by
+        unfold C newtonLogConstant
+        linarith [Real.pi_pos]
+      calc _≤2*Real.pi*((Real.log (1+4*R^2)+1)*L):=mul_le_mul_of_nonneg_left H1 (by positivity)
+        _=(2*Real.pi*(Real.log (1+4*R^2)+1))*L:=by ring
+        _≤C*L:=mul_le_mul_of_nonneg_right H2 (by linarith)
     exact (mul_le_mul_of_nonneg_right hratio hbase).trans
       ((mul_le_mul_of_nonneg_left Hlog (by positivity)).trans B)
   · have hd4:r^2≤4*D:=by
@@ -95,7 +102,7 @@ theorem newtonSphere_le_log {a:E₃}{r b R:ℝ}
       linarith
     calc
       _≤(Real.pi*r/t)*(4*t*r/D):=mul_le_mul_of_nonneg_left hloglin (by positivity)
-      _=4*Real.pi*r^2/D:=by field_simp [htp.ne',hd.ne'];ring
+      _=4*Real.pi*r^2/D:=by field_simp [htp.ne',hd.ne']
       _≤16*Real.pi:=by
         apply (div_le_iff₀ hd).2
         nlinarith [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hd4)]
