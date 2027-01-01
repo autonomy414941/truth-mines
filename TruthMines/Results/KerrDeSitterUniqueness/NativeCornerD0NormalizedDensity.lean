@@ -157,13 +157,17 @@ theorem nativeCornerD0NormalizedDensity_uniform {Λ r0 δ B d Mmax L:ℝ}
     rw [hp]
     have H:Real.sqrt (conformalDot 1 F F p)=currentNorm (fun i=>orbD i F) p:=by
       rw [currentNorm_eq,dot_eq_dsum]
-      simp only [Fin.sum_univ_two,d0,d1,inv_one,one_mul]
+      simp only [Fin.sum_univ_two,d0,d1,inv_one,one_mul,show dxConformal=orbD 0 from rfl,
+        show dyConformal=orbD 1 from rfl]
       congr 1
       ring
     rw [H]
     have HE:=logCornerMatchedR_currentNorm_shift S T left north r0 m 0 p
     have HE':currentNorm (fun i=>orbD i F) p=Real.exp m*currentNorm (fun i=>orbD i u) p:=by
-      simpa [F,u,logCornerMatchedR,Real.exp_zero,div_one] using HE
+      have E:logCornerMatchedR S T left north r0 0=F:=by
+        funext x;change F x/Real.exp 0=F x;simp
+      rw [E] at HE
+      simpa [u] using HE
     rw [HE']
     dsimp [β]
     ring
