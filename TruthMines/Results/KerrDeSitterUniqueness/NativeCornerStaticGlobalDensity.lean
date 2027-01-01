@@ -60,8 +60,10 @@ theorem staticEdgeCoefficient_time_shift (v:E₂→ℝ)
   have he:polarAffine t b upper x=polarAffine 0 b upper y:=by
     ext i
     fin_cases i
-    · exact ((polarAffine_coords t b upper x).1).trans
-        (by rw [(polarAffine_coords 0 b upper y).1];rfl)
+    · change (polarAffine t b upper x) 0=(polarAffine 0 b upper y) 0
+      rw [(polarAffine_coords t b upper x).1,(polarAffine_coords 0 b upper y).1]
+      change t+s=0+(t+s)
+      ring
     · change (polarAffine t b upper x) 1=(polarAffine 0 b upper y) 1
       rw [(polarAffine_coords t b upper x).2,(polarAffine_coords 0 b upper y).2]
       rfl
@@ -125,8 +127,10 @@ private theorem densityRecenter_contDiff (t:ℝ):ContDiff ℝ ∞ (densityRecent
 
 private theorem densityRecenter_deriv (t:ℝ)(z:E₂):
     HasFDerivAt (densityRecenter t) densityRecenterLinear z:=by
-  simpa only [densityRecenter,add_zero] using densityRecenterLinear.hasFDerivAt.add
-    (hasFDerivAt_const (microscopicEuclidean (0,-t)) z)
+  have H:=densityRecenterLinear.hasFDerivAt.add (hasFDerivAt_const (microscopicEuclidean (0,-t)) z)
+  have E:(⇑densityRecenterLinear+(fun _:E₂=>microscopicEuclidean (0,-t)))=densityRecenter t:=by funext x;rfl
+  rw [E,add_zero] at H
+  exact H
 
 private theorem densityRecenter_eq (v:E₂→ℝ)
     (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
@@ -177,7 +181,7 @@ theorem staticEdgeGlobalCoefficient_C1_of_uniform_local
       rw [dist_zero_right,hMap];exact hz
     have E:g=ᶠ[𝓝 z]f t∘densityRecenter t:=(hEq t).eventuallyEq_of_mem (isOpen_ball.mem_nhds hz)
     exact (((hLocal t).1.contDiffAt (isOpen_ball.mem_nhds H)).comp z
-      ((densityRecenter_contDiff t).contDiffAt.of_le (by simp))).congr_of_eventuallyEq E.symm
+      ((densityRecenter_contDiff t).contDiffAt.of_le (by simp))).congr_of_eventuallyEq E
   have hD(t:ℝ)(z:E₂)(hz:z∈ball (o t) (r/8)):
       fderiv ℝ g z=(fderiv ℝ (f t) (densityRecenter t z)).comp L:=by
     have H:densityRecenter t z∈ball (0:E₂) (r/8):=by
@@ -208,12 +212,14 @@ theorem staticEdgeGlobalCoefficient_C1_of_uniform_local
     rw [dist_zero_right,hMap];linarith
   refine ⟨?_,?_,?_,?_⟩
   · intro z hz
+    change -(r/32)<z 1∧z 1<r/32 at hz
     have H:|z 1|<r/32:=abs_lt.mpr hz
     exact (hCAt (z 0) z (by change dist z (o (z 0))<r/8;rw [hDist];linarith)).contDiffWithinAt
   · intro z hz
     have J:z∈closedBall (o (z 0)) (r/32):=by change dist z (o (z 0))≤r/32;rw [hDist];exact hz
     obtain ⟨hV,hP⟩:=hSmall (z 0) z J
     have H:=(hLocal (z 0)).2.1 _ hP
+    change 4*c/Real.pi≤g z∧g z≤2*C∧‖fderiv ℝ g z‖≤K
     rw [hEq (z 0) hV,hD (z 0) z hV]
     exact ⟨H.1,H.2.1,(ContinuousLinearMap.opNorm_comp_le _ _).trans
       ((mul_le_of_le_one_right (norm_nonneg _) hL).trans H.2.2)⟩
