@@ -46,7 +46,9 @@ theorem cornerInteriorCenterEquiv_plane (t:ℝ)(c z:E₂):
   rw [cornerInteriorCenterEquiv_apply,euclideanPlane_apply]
   have h:=horizonAffine_coords t 0 false c
   simp only [Bool.false_eq_true,ite_false,zero_add] at h
-  ext <;> simp [h.1,h.2] <;> ring
+  apply Prod.ext
+  · simp [h.1];ring
+  · simp [h.2]
 
 theorem cornerInteriorCenter_pull (t:ℝ)(c:E₂)(f:OrbitPlane→ℝ):
     f∘cornerInteriorCenterEquiv t c=cornerNormalizedPull 1 t f∘horizonAffine (c 0) (c 1) false:=by
@@ -180,16 +182,16 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
       · exact ⟨hcol.1,by linarith [hcol.2.1],hcol.2.2⟩
       · exact ⟨hcol.1,hcol.2.1,hcol.2.2.trans hrδ⟩
     refine ⟨?_,?_,hdom,hb'⟩
-    · cases upper
-      · exact logCornerW_reflected_smoothAt S T left north hr hx hy _ hc'.2.1
-          ⟨by linarith [hc'.2.2.1,Real.pi_pos],hc'.2.2.2⟩
-      · exact logCornerw_reflected_smoothAt S T left north hr hx hy hc'.2.1
-          ⟨hc'.2.2.1,hc'.2.2.2.trans (by linarith [Real.pi_pos])⟩
-    · cases upper
-      · exact logCornerA_reflected_smoothAt S T left north hr hx hy hc'.2.1
-          ⟨by linarith [hc'.2.2.1,Real.pi_pos],hc'.2.2.2⟩
-      · exact logCornerP_reflected_smoothAt S T left north hr hx hy hc'.2.1
-          ⟨hc'.2.2.1,hc'.2.2.2.trans (by linarith [Real.pi_pos])⟩
+    · by_cases e:upper=true
+      · simpa [W,cornerRetainedOrbitW,e] using (logCornerw_reflected_smoothAt S T left north hr hx hy hc'.2.1
+          ⟨hc'.2.2.1,hc'.2.2.2.trans (by linarith [Real.pi_pos])⟩)
+      · simpa [W,cornerRetainedOrbitW,e] using (logCornerW_reflected_smoothAt S T left north hr hx hy (axisSquareEta B) hc'.2.1
+          ⟨by linarith [hc'.2.2.1,Real.pi_pos],hc'.2.2.2⟩)
+    · by_cases e:upper=true
+      · simpa [A,cornerRetainedOrbitA,e] using (logCornerP_reflected_smoothAt S T left north hr hx hy hc'.2.1
+          ⟨hc'.2.2.1,hc'.2.2.2.trans (by linarith [Real.pi_pos])⟩)
+      · simpa [A,cornerRetainedOrbitA,e] using (logCornerA_reflected_smoothAt S T left north hr hx hy hc'.2.1
+          ⟨by linarith [hc'.2.2.1,Real.pi_pos],hc'.2.2.2⟩)
   have hqeq:q=fun z=>q0 (Φ z)-m:=by
     funext z
     change W (cornerInteriorCenterEquiv t c z)-m=q0 (Φ z)-m
@@ -215,13 +217,15 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
   have pmoment:=center_disk_moment c (R:=R) (K:=K) (N:=N0)
     (fun z hz=>hsub (ball_subset_ball (by linarith) hz))
     (fun z=>sq_nonneg (p0 z-m/2)) hP.1 hP.2
-  have gmoment:=center_disk_moment c (R:=R) (K:=K) (N:=N0)
+  have gmoment:=center_disk_moment c (R:=3*R) (K:=K) (N:=N0)
     (fun z hz=>hsub (ball_subset_ball (by linarith) hz))
     (fun z=>sq_nonneg ‖planarGradient p0 z‖) hDP.1 hDP.2
   have eqQ:(fun z=>|q z|^(3/2:ℝ))=(fun z=>|q0 z-m|^(3/2:ℝ))∘Φ:=by funext z;rw [hqeq];rfl
   have eqP:(fun z=>(p z)^2)=(fun z=>(p0 z-m/2)^2)∘Φ:=by funext z;rw [hpeq];rfl
   rw [←eqQ] at qmoment
   rw [←eqP] at pmoment
+  have hqMoment:(∫z in ball (0:E₂) (2*R),|q z|^(3/2:ℝ))≤N0:=by simpa only [hqeq,Φ] using qmoment.2
+  have hpMoment:(∫z in ball (0:E₂) R,p z^2)≤N0:=by simpa only [hpeq,Φ] using pmoment.2
   have hqOn:ContDiffOn ℝ ∞ q (ball 0 (4*R)):=fun z hz=>(hqs z (ball_subset_closedBall hz)).contDiffWithinAt
   have hpOn:ContDiffOn ℝ ∞ p (ball 0 (4*R)):=fun z hz=>(hps z (ball_subset_closedBall hz)).contDiffWithinAt
   have hqInt:IntegrableOn (fun z=>|q z|) (ball 0 (2*R)):=
@@ -238,21 +242,21 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
     rw [integral_add hi qmoment.1,integral_const,smul_eq_mul,mul_one] at J
     simp only [measureReal_def,Measure.restrict_apply_univ] at J
     dsimp [N,measureReal_def]
-    linarith [J,qmoment.2]
+    linarith [J,hqMoment]
   have hpM:(∫z in ball 0 R,|p z|)≤N:=by
     have hi:IntegrableOn (fun _:E₂=>(1:ℝ)) (ball 0 R):=integrableOn_const measure_ball_lt_top.ne
     have J:=setIntegral_mono_on hpInt (hi.add pmoment.1) measurableSet_ball
-      (fun z _=>by rw [←sq_abs];nlinarith [sq_nonneg (|p z|-1/2)])
+      (fun z _=>by change |p z|≤1+(p z)^2;rw [←sq_abs];nlinarith [sq_nonneg (|p z|-1/2)])
     change (∫z in ball 0 R,|p z|)≤∫z in ball 0 R,1+(p z)^2 at J
     rw [integral_add hi pmoment.1,integral_const,smul_eq_mul,mul_one] at J
     have hv:=measureReal_mono (μ:=volume) (ball_subset_ball (show R≤2*R by linarith)) (measure_ball_lt_top.ne)
     simp only [measureReal_def,Measure.restrict_apply_univ] at J hv
     dsimp [N,measureReal_def]
-    linarith [J,pmoment.2,hv]
-  have hg(z:E₂)(hz:z∈ball 0 R):gradSq p z=‖planarGradient p0 (Φ z)‖^2:=by
+    linarith [J,hpMoment,hv]
+  have hg(z:E₂)(hz:z∈ball 0 (3*R)):gradSq p z=‖planarGradient p0 (Φ z)‖^2:=by
     have hz4: z∈closedBall (0:E₂) (4*R):=ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith)) hz
-    have hP0:=cornerNormalizedPull_smoothAt 1 t (hfields z hz4).2.1
-    have hP1:=hP0.comp z (horizonAffine_smooth (c 0) (c 1) false).contDiffAt
+    have hP0:ContDiffAt ℝ ∞ p0 (Φ z):=cornerNormalizedPull_smoothAt 1 t (hfields z hz4).2.1
+    have hP1:ContDiffAt ℝ ∞ (p0∘Φ) z:=hP0.comp z (horizonAffine_smooth (c 0) (c 1) false).contDiffAt
     rw [hpeq]
     have E:gradSq (fun w=>p0 (Φ w)-m/2) z=gradSq (p0∘Φ) z:=by
       unfold gradSq
@@ -266,14 +270,16 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
     exact gmoment.2.trans (by dsimp [N];linarith [measureReal_nonneg (μ:=volume) (s:=ball (0:E₂) (2*R))])
   have hLap(z:E₂)(hz:z∈ball 0 (4*R)):
       Δ q z=conformalLaplacian 1 W (cornerInteriorCenterEquiv t c z):=by
-    have hW0:=cornerNormalizedPull_smoothAt 1 t (hfields z (ball_subset_closedBall hz)).1
-    have hW1:=hW0.comp z (horizonAffine_smooth (c 0) (c 1) false).contDiffAt
+    have hW0:ContDiffAt ℝ ∞ q0 (Φ z):=cornerNormalizedPull_smoothAt 1 t (hfields z (ball_subset_closedBall hz)).1
+    have hW1:ContDiffAt ℝ ∞ (q0∘Φ) z:=hW0.comp z (horizonAffine_smooth (c 0) (c 1) false).contDiffAt
     rw [hqeq]
     change Laplacian.laplacian ((q0∘Φ)-(fun _ :E₂=>m)) z=_
     rw [(hW1.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),
       InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero,
-      horizonAffine_laplacian _ _ _ hW0,cornerNormalizedPull_laplacian 1 t (hfields z (ball_subset_closedBall hz)).1,div_one]
-    rfl
+      horizonAffine_laplacian _ _ _ hW0]
+    have hw:ContDiffAt ℝ ∞ W (cornerShiftEquiv t (Φ z)):=(hfields z (ball_subset_closedBall hz)).1
+    have H:=cornerNormalizedPull_laplacian 1 t hw
+    simpa only [div_one] using H
   have hSource(z:E₂)(hz:z∈ball 0 (4*R)):-Δ q z=
       if upper then logCornerHorizonSourcePlane S T left north r0 (horizonAffine t 0 false c+z)
         else logCornerAxisSourcePlane S T left north r0 B (horizonAffine t 0 false c+z):=by
@@ -281,13 +287,15 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
     have hf:ContDiffAt ℝ ∞ W (euclideanPlane (horizonAffine t 0 false c+z)):=by
       rw [←cornerInteriorCenterEquiv_plane]
       exact (hfields z (ball_subset_closedBall hz)).1
-    cases upper
-    · change -conformalLaplacian 1 W (cornerInteriorCenterEquiv t c z)=
-        -Laplacian.laplacian (W∘euclideanPlane) (horizonAffine t 0 false c+z)
-      rw [cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
-    · change -conformalLaplacian 1 W (cornerInteriorCenterEquiv t c z)=
-        -Laplacian.laplacian (W∘euclideanPlane) (horizonAffine t 0 false c+z)
-      rw [cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
+    by_cases e:upper=true
+    · rw [if_pos e]
+      have ew:W=logCornerw S T left north r0:=by simp [W,cornerRetainedOrbitW,e]
+      unfold logCornerHorizonSourcePlane
+      rw [←ew,cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
+    · rw [if_neg e]
+      have ew:W=logCornerW S T left north r0 (axisSquareEta B):=by simp [W,cornerRetainedOrbitW,e]
+      unfold logCornerAxisSourcePlane
+      rw [←ew,cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
   refine ⟨hpOn,hqOn,?_,hqM,hpM,hgM,hSource,?_⟩
   · intro z hz
     have hf:=hfields z (ball_subset_closedBall hz)
@@ -301,23 +309,22 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
       exact hf.2.2.2
     have hs:=logCorner_packed_sources_upper S T left north hr hB hdom hBt
     rw [←neg_nonneg,hSource z hz]
-    cases upper
-    · exact hs.1
-    · exact hs.2.1
+    by_cases e:upper=true
+    · rw [if_pos e];exact hs.2.1
+    · rw [if_neg e];exact hs.1
   · intro z hz
     have hf:=hfields z (ball_subset_closedBall hz)
     let x:=cornerInteriorCenterEquiv t c z
-    cases upper
-    · change logCornerSigma S left north r0 x-m/2≤
-        logCornerW S T left north r0 (axisSquareEta B) x-m-(logCornerA S left north r0 x-m/2)+retainedCorrectionBound B
+    change logCornerSigma S left north r0 x-m/2≤W x-m-(A x-m/2)+retainedCorrectionBound B
+    by_cases e:upper=true
+    · simp only [W,A,cornerRetainedOrbitW,cornerRetainedOrbitA,e,ite_true]
+      rw [logCornerw_eq]
+      linarith [retainedCorrectionBound_nonneg B]
+    · simp only [W,A,cornerRetainedOrbitW,cornerRetainedOrbitA,e,ite_false]
       rw [logCornerW_eq]
       have hcB:=logCornerAxisCorrection_bound S T left north hf.2.2.2
       unfold logCornerAxisCorrection at hcB
       linarith [le_abs_self (Real.log (1+(logCornerB S T left north r0 x)^2)+axisSquareEta B*(logCornerB S T left north r0 x)^2),hcB]
-    · change logCornerSigma S left north r0 x-m/2≤
-        logCornerw S T left north r0 x-m-(logCornerP S T left north r0 x-m/2)+retainedCorrectionBound B
-      rw [logCornerw_eq]
-      linarith [retainedCorrectionBound_nonneg B]
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
