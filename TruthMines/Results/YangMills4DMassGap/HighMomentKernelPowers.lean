@@ -23,7 +23,7 @@ noncomputable section
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
   [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsFiniteMeasure μ]
 
-private theorem continuous_cintegral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+theorem continuous_cintegral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] : Continuous (fun f : C(X,F)=>∫ x,f x ∂μ) := by
   have he : (fun f : C(X,F)=>∫ x,f x ∂μ) =
       (fun u : Lp F 1 μ=>∫ x,u x ∂μ) ∘ ContinuousMap.toLp 1 μ ℝ := by
@@ -33,7 +33,7 @@ private theorem continuous_cintegral {F : Type*} [NormedAddCommGroup F] [NormedS
   exact continuous_integral.comp (ContinuousMap.toLp 1 μ ℝ).continuous
 
 /-- One actual integrated intermediate spatial slice. -/
-@[no_expose] def kernelConvolve (K L : C(X×X,ℂ)) : C(X×X,ℂ) := by
+def kernelConvolve (K L : C(X×X,ℂ)) : C(X×X,ℂ) := by
   let F (z : X×X) : C(X,ℂ) := ⟨fun y=>K (z.1,y)*L (y,z.2),by fun_prop⟩
   have hF : Continuous F := by
     apply ContinuousMap.continuous_of_continuous_uncurry
@@ -41,7 +41,6 @@ private theorem continuous_cintegral {F : Type*} [NormedAddCommGroup F] [NormedS
     fun_prop
   exact ⟨fun z=>∫ y,K (z.1,y)*L (y,z.2) ∂μ,(continuous_cintegral μ).comp hF⟩
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelConvolve_apply (K L : C(X×X,ℂ)) (x z : X) :
     kernelConvolve μ K L (x,z)=∫ y,K (x,y)*L (y,z) ∂μ := rfl
 
@@ -110,10 +109,8 @@ def kernelPower (K : C(X×X,ℂ)) : ℕ→C(X×X,ℂ)
   | 0=>K
   | n+1=>kernelConvolve μ K (kernelPower K n)
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelPower_zero (K : C(X×X,ℂ)) : kernelPower μ K 0=K := rfl
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelPower_succ (K : C(X×X,ℂ)) (n : ℕ) :
     kernelPower μ K (n+1)=kernelConvolve μ K (kernelPower μ K n) := rfl
 

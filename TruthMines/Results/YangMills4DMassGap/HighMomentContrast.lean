@@ -50,7 +50,7 @@ def highMomentK (m : ℕ) (α : ℝ) : ℝ :=
   let r := momentConjugate m
   ((C+C^r)/(1+C))^(1/r)
 
-theorem highMomentK_formula {m : ℕ} (hm : 1<m) {α : ℝ} (hα : 0≤α) :
+theorem highMomentK_formula {m : ℕ} (_hm : 1<m) {α : ℝ} (hα : 0≤α) :
     highMomentK m α =
       let q₀ := 1-Real.exp (-α/2)
       let r := momentConjugate m
