@@ -91,7 +91,7 @@ theorem nativeCorner_raw_regular_gradient_sq_bound {B Mmax:ℝ}(hB:0≤B)(hMmax:
       (by simpa only [sub_eq_add_neg] using iA)
     exact ⟨hi,he.le.trans (by simpa only [sub_eq_add_neg,I,N] using hBound.trans (le_max_left _ _))⟩
   · simp only [cornerAnchorLower,cornerAnchorWidth,ite_true,add_sub_cancel]
-        obtain ⟨iQ,iP,hP⟩:=HC S T left north hr hrx hry hrδ hδ hδπ hd hb hm (a:=t-1) (b:=t+1)
+    obtain ⟨iQ,iP,hP⟩:=HC S T left north hr hrx hry hrδ hδ hδπ hd hb hm (a:=t-1) (b:=t+1)
       (by linarith) (by linarith)
     rw [hLen,hceil] at hP
     let J:=Icc (t-1) (t+1)×ˢ Icc (Real.pi/10) (Real.pi/2)

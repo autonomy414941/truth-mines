@@ -105,7 +105,7 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
   have hball (upper:Bool):D⊆cornerPackedRect (-1) 1 (cornerAnchorLower upper)
       (cornerAnchorLower upper+cornerAnchorWidth upper):=by
     have H:=closure_minimal (cornerAnchor_reference_disk_subset upper
-      (show (-1:ℝ)≤-Real.pi/512 by linarith [Real.pi_lt_four])
+      (show (-1:ℝ)≤ -(Real.pi/512) by linarith [Real.pi_lt_four])
       (show Real.pi/512≤(1:ℝ) by linarith [Real.pi_lt_four]))
       (cornerPackedRect_compact _ _ _ _).isClosed
     rw [closure_ball (by positivity : 0<Real.pi/512)] at H
@@ -115,8 +115,11 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
   have hD1:D⊆K1:=by
     have e:cornerAnchorLower true+cornerAnchorWidth true=Real.pi/2:=by
       simp [cornerAnchorLower,cornerAnchorWidth]
-    simpa only [e,K1,cornerAnchorLower,ite_true] using hball true
+    have H:=hball true
+    rw [e] at H
+    simpa only [K1,cornerAnchorLower,ite_true] using H
   have hDs(z:E₂)(hz:z∈D):cornerShiftEquiv t z∈A:=by
+    change z∈nativeCornerRelativeReferenceDisk at hz
     rw [←nativeCornerReferenceDisk_shift_preimage t] at hz
     exact hz
   have hsW:ContinuousOn (cornerNormalizedPull 1 t W) D:=by
@@ -146,7 +149,7 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
     · change _∈Icc 0 Real.pi×ˢ Icc 0 r0 at hc
       change _∈Icc 0 Real.pi×ˢ Icc 0 δ
       exact ⟨hc.1,hc.2.1,hc.2.2.trans hrδ⟩
-  have hvol:v0≤volume.real A:=by rw [nativeCornerReferenceDisk_volume];exact le_rfl
+  have hvol:v0≤volume.real A:=by rw [nativeCornerReferenceDisk_volume]
   obtain ⟨⟨iQ,iA,hQA⟩,_⟩:=logCorner_regular_patch_energy_bound S T left north hr hrx hry hrδ
     hδ hδπ hB hd hb hMmax' (a:=t-1) (b:=t+1) (by linarith) (by linarith)
   let I:=Icc (t-1) (t+1)×ˢ Icc 0 (Real.pi/3)
@@ -158,20 +161,29 @@ theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
   have hA0:0≤(∫z in I,conformalDot 1 (logCornerA S left north r0) (logCornerA S left north r0) z):=by
     apply integral_nonneg
     intro z
-    unfold conformalDot
-    positivity
+    exact conformalGradientEnergy_nonneg 1 _ z
   have hQI:(∫z in I,Q z)≤E:=by
     change (∫z in I,Q z)+(∫z in I,conformalDot 1 (logCornerA S left north r0) (logCornerA S left north r0) z)≤_ at hQA
     have he:t+1-(t-1)=2:=by ring
-    rw [he] at hQA
-    norm_num at hQA
+    have hc:((⌈(2:ℝ)⌉₊:ℝ)+1)=3:=by norm_num
+    rw [he,hc] at hQA
     dsimp [E]
     linarith
   have hQmass:(∫z in A,Q z)≤E:=(setIntegral_mono_set iQ nQ hAI.eventuallySubset).trans hQI
+  have hm:m=NativeStrip.referenceMean A (fun z=>Real.log (logCornerR S T left north r0 z)):=
+    nativeCornerRetainedReference_eq_referenceMean S T left north r0 t
+  have hWmass':(∫z in A,|logCornerW S T left north r0 (axisSquareEta B) z-
+      NativeStrip.referenceMean A (fun z=>Real.log (logCornerR S T left north r0 z))|)≤Amax:=by
+    rw [←hm]
+    exact hWmass
+  have hwmass':(∫z in A,|logCornerw S T left north r0 z-
+      NativeStrip.referenceMean A (fun z=>Real.log (logCornerR S T left north r0 z))|)≤Amax:=by
+    rw [←hm]
+    exact hwmass
   obtain ⟨hSigma,hA,hP,hScale⟩:=HC S T hS left north r0 hr A (nativeCornerReferenceDisk_compact t) hvol
-    hphys hWmass hwmass hQmass
-  rw [←nativeCornerRetainedReference_eq_referenceMean S T left north r0 t] at hSigma hA hP hScale
-  rw [nativeCornerReferenceDisk_mean_shift] at hSigma hA hP
+    hphys hWmass' hwmass' hQmass
+  rw [←hm] at hSigma hA hP hScale
+  rw [show A=nativeCornerReferenceDisk t from rfl,nativeCornerReferenceDisk_mean_shift] at hSigma hA hP
   exact ⟨hSigma,hA,hP,hScale⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
