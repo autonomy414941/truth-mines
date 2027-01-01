@@ -273,7 +273,7 @@ private theorem edge_restrict_support {r:ℝ}{φ:E₂→ℝ}{f:E₂→ℝ}
 the lower edge. Both integrability hypotheses are on the actual
 intersection with the compact test support. The cutoff proves this
 identity without asserting an extension or a boundary trace for h. -/
-theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
+theorem cornerStatic_weighted_edge_weak {r C:ℝ}(_hr:0<r)(hC:0≤C)
     {q h Q φ:E₂→ℝ}
     (hq:ContDiffOn ℝ ∞ q (nativeCornerStrip 0 r))
     (hh:ContDiffOn ℝ ∞ h (nativeCornerStrip 0 r))
