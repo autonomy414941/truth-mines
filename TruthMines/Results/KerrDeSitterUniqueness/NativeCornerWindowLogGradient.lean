@@ -72,7 +72,6 @@ theorem nativeCornerMatchedWindow_logDensity_distance_bound {Λ r0 δ B d Mmax:�
       hNorm]
     change (R p)⁻¹*(Real.exp m*currentNorm (fun i=>orbD i u) p) = _
     rw [hRval]
-    change (Real.exp m*u p)⁻¹*(Real.exp m*currentNorm (fun i=>orbD i u) p)=_
     field_simp [Real.exp_ne_zero,hu.ne']
   have hdiv:x/u p≤1/c:=(div_le_div_iff₀ hu hc).2 (by simpa [mul_comm] using hlo)
   change x*currentNorm (fun i=>orbD i f) p≤D/c
