@@ -17,6 +17,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter MeasureTheory Metric Function
 open scoped Topology ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
@@ -34,7 +35,7 @@ theorem staticCornerNormalFold_distance (x y:E₂):
     ext i;fin_cases i <;> simp [staticCornerNormalFold,microscopicEuclidean]
   have h0:=microscopic_coordinate_abs_le (x-y) 0
   have h1:=microscopic_coordinate_abs_le (x-y) 1
-  have H:||x 1|-|y 1||≤|x 1-y 1|:=by
+  have H:abs (|x 1|-|y 1|)≤|x 1-y 1|:=by
     simpa [Real.norm_eq_abs] using abs_norm_sub_norm_le (x 1) (y 1)
   rw [dist_eq_norm,dist_eq_norm,E]
   refine (microscopicEuclidean_norm_le _).trans ?_
@@ -73,7 +74,7 @@ theorem staticCornerEvenPotential_lipschitz {Λ Dstar R a M W:ℝ}
   let V:=nativeCornerStrip (-R/2) (R/2)
   have hf:MapsTo staticCornerNormalFold A B:=by
     intro z hz
-    change dist (staticCornerNormalFold z) c≤2*a
+    change dist (staticCornerNormalFold z) (microscopicEuclidean (t,0))≤2*a
     rw [←staticCornerNormalFold_axis t]
     exact (staticCornerNormalFold_distance z c).trans (by linarith [show dist z c≤a from hz])
   have hmargin(z:E₂)(hz:z∈B):|z 1|≤R/4:=by
@@ -143,7 +144,7 @@ theorem staticCornerRadialInput3_distance (t:ℝ)(x y:E₃):
     (abs_norm_sub_norm_le _ _).trans (by rw [←map_sub];exact hp)
   have E:staticCornerRadialInput3 t x-staticCornerRadialInput3 t y=
       microscopicEuclidean (x 2-y 2,‖radialProj x‖-‖radialProj y‖):=by
-    ext i;fin_cases i <;> simp [staticCornerRadialInput3,radialPoint,microscopicEuclidean] <;> ring
+    ext i;fin_cases i <;> simp [staticCornerRadialInput3,radialPoint,microscopicEuclidean]
   rw [dist_eq_norm,dist_eq_norm,E]
   exact (microscopicEuclidean_norm_le _).trans (by linarith)
 
@@ -159,7 +160,7 @@ theorem staticCornerRadialInput4_distance (t:ℝ)(x y:E₄):
     (abs_norm_sub_norm_le _ _).trans (by rw [←map_sub];exact hp)
   have E:staticCornerRadialInput4 t x-staticCornerRadialInput4 t y=
       microscopicEuclidean (x 3-y 3,‖radialProj4 x‖-‖radialProj4 y‖):=by
-    ext i;fin_cases i <;> simp [staticCornerRadialInput4,radialPoint4,microscopicEuclidean] <;> ring
+    ext i;fin_cases i <;> simp [staticCornerRadialInput4,radialPoint4,microscopicEuclidean]
   rw [dist_eq_norm,dist_eq_norm,E]
   exact (microscopicEuclidean_norm_le _).trans (by linarith)
 
