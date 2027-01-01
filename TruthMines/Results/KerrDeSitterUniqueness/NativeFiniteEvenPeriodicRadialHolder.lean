@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.ZonalHolderLift
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.FejerPolynomials
+public import TruthMines.Core.Analysis.HolderSpaces.CompactSupportJets
 public import TruthMines.Core.Analysis.HolderSpaces.RadialBounded
 public import TruthMines.Core.Analysis.HolderSpaces.UniformJetLimit
 import Mathlib.Tactic
@@ -29,6 +30,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 variable {X:Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [FiniteDimensional ℝ X] [Nontrivial X]
 
+omit [FiniteDimensional ℝ X] [Nontrivial X] in
 private theorem cosinePolynomial_radial_analytic {f:ℝ×ℝ→ℝ}(hf:IsCosinePolynomial f):
     ContDiff ℝ ω (radialExtend f:X×ℝ→ℝ):=by
   apply hf.induction
@@ -48,7 +50,7 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
     ∃ C≥0,∀u:EvenPeriodic2 m α,
       ∃v:BoundedHolder (X×ℝ) ℝ m α,
         (v:X×ℝ→ℝ)=radialExtend (u:ℝ×ℝ→ℝ)∧‖v‖≤C*‖u‖:=by
-  obtain ⟨C,hC,hLift⟩:=exists_radialBoundedHolder_bound (X:=X)(P:=ℝ) m α hα hα₁
+  obtain ⟨C,hC,hLift⟩:=exists_radialBoundedHolder_bound (X:=X) (P:=ℝ) m α hα hα₁
   refine ⟨4*C,by positivity,?_⟩
   intro u
   let p:=fun n=>fejerPolynomial hα hα₁ n u
@@ -68,10 +70,10 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
     rw [hD]
     exact (hnorm n).trans ((mul_le_mul_of_nonneg_left
       (fejerPolynomial_norm hα hα₁ n u) hC).trans_eq (by ring))
-  have hCauchy(j:Fin(m+1)):CauchySeq (fun n=>(v n).val.1 j):=by
+  have hCauchy(j:Fin (m+1)):CauchySeq (fun n=>(v n).val.1 j):=by
     have hP:CauchySeq (fun n=>(p n).val.val.1 j):=
       (fejerPolynomial_uniform_jets hα hα₁ u j).cauchySeq
-    obtain ⟨K,hK,hTop⟩:=exists_radial_top_bound (X:=X)(P:=ℝ) j.val
+    obtain ⟨K,hK,hTop⟩:=exists_radial_top_bound (X:=X) (P:=ℝ) j.val
     apply Metric.cauchySeq_iff.mpr
     intro ε hε
     let δ:=ε/(K+1)
@@ -97,7 +99,7 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
         (p a).val.iteratedFDeriv_eq_jet,(p b).val.iteratedFDeriv_eq_jet]
       exact (by
         have hdist:=BoundedContinuousFunction.dist_coe_le_dist
-          ((p a).val.val.1 j) ((p b).val.val.1 j) z
+          (f:=(p a).val.val.1 j) (g:=(p b).val.val.1 j) z
         rw [dist_eq_norm] at hdist
         exact hdist.trans (hN a ha b hb).le)
     have H:=hTop hf (hfR.of_le (by simp)) hEven hδ.le hj
@@ -105,10 +107,11 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
       apply (BoundedContinuousFunction.dist_le (mul_nonneg hK hδ.le)).mpr
       intro z
       rw [dist_eq_norm,←(v a).iteratedFDeriv_eq_jet,←(v b).iteratedFDeriv_eq_jet,hv a,hv b]
+      have Hz:=H z
       rw [hR,iteratedFDeriv_sub_apply
         ((hpR a).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt
-        ((hpR b).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt] at H
-      exact H z
+        ((hpR b).of_le (show (j.val:ℕ∞ω)≤ω by simp)).contDiffAt] at Hz
+      exact Hz
     refine hJet.trans_lt ?_
     dsimp [δ]
     calc
@@ -118,8 +121,8 @@ theorem exists_finiteEvenPeriodic_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα
   obtain ⟨w,hw,hlim⟩:=exists_of_cauchyJets v D hbound hCauchy
   refine ⟨w,funext fun z=>?_,by simpa only [hD] using hw⟩
   apply tendsto_nhds_unique (BoundedHolder.tendsto_eval_from_zeroJet (hlim 0) z)
-  exact (fejerPolynomial_tendsto_apply hα hα₁ u (‖z.1‖,z.2)).congr'
-    (Eventually.of_forall fun n=>(congrFun (hv n) z).symm)
+  have H:=BoundedHolder.tendsto_eval_from_zeroJet (fejerPolynomial_uniform_jets hα hα₁ u 0) (‖z.1‖,z.2)
+  exact H.congr' (Eventually.of_forall fun n=>(congrFun (hv n) z).symm)
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
