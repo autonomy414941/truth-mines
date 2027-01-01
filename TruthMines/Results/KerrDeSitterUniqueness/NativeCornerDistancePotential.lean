@@ -180,7 +180,8 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
   obtain ⟨v,hv,_,hlap⟩:=exists_smooth_disk_extension (by norm_num : (0:ℝ)<1)
     (by norm_num : (1:ℝ)<2) hw'
   have hI:IntegrableOn (fun z=>|Δ w' z|^(4:ℕ)) (ball 0 1):=by
-    have hi:=(((laplacian_continuous hv).abs.pow 4).continuousOn.integrableOn_compact
+    have hi:IntegrableOn (fun z:E₂=>|Δ v z|^(4:ℕ)) (ball 0 1) volume:=
+      (((laplacian_continuous hv).abs.pow 4).continuousOn.integrableOn_compact
       (isCompact_closedBall (0:E₂) 1)).mono_set ball_subset_closedBall
     exact IntegrableOn.congr_fun hi (fun z hz=>by rw [hlap hz]) measurableSet_ball
   have hconst:IntegrableOn (fun _:E₂=>E^8) (ball 0 1):=integrableOn_const measure_ball_lt_top.ne
@@ -235,7 +236,10 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
   calc
     _≤1024*(Real.exp (2*(C+2*E))*(∫z in ball 0 1,Q' z)/Real.pi):=
       mul_le_mul_of_nonneg_left hQ0' (by norm_num)
-    _≤K:=by dsimp [K];gcongr
+    _≤1024*(Real.exp (2*(C+2*E))*(2*(Real.pi+N))/Real.pi):=
+      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hQM (Real.exp_nonneg _)) Real.pi_pos.le) (by norm_num)
+    _=K:=by dsimp [K];ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
