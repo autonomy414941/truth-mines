@@ -42,9 +42,9 @@ monomials using Chebyshev polynomials*, Theorem 1](https://arxiv.org/abs/2101.06
   the transition kernel (excluding loops). No transition can cross
   more graph edges than the number of steps. For n > 0,
   carne_varopoulos proves the standard bound
-  
+
   p_n(x,y) ≤ 2 sqrt(π{y}/π{x}) ‖P‖^n exp(−dist(x,y)²/(2n)).
-  
+
   The graph distance is Mathlib's natural-valued distance. Disconnected
   pairs have exactly zero transition probability, proved separately by
   kernel_pow_eq_zero_of_not_reachable; this accounts for Mathlib's
