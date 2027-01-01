@@ -216,4 +216,3 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-

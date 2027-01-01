@@ -202,4 +202,3 @@ theorem kernelPower_dominated (J K : C(X×X,ℂ)) (R : ℝ) (hR : 0≤R)
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-

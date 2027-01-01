@@ -233,4 +233,3 @@ theorem slabContrast_highMoment {p w m : ℕ} (hp : w<p) (hm : 1<m)
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-

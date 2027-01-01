@@ -180,4 +180,3 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-

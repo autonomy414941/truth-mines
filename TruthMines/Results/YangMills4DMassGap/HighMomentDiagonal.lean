@@ -162,4 +162,3 @@ theorem slabDiagonal_even_moment (w k : ℕ) (hw : 0<w) (hk : 0<k)
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-

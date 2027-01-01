@@ -28,7 +28,12 @@ local notation "Cfg" => SliceSpace S N
 /-- Doubled periodic four-dimensional volume (number of lattice sites). -/
 def highMomentVolume (S : Fin 3→ℕ) [∀ j,NeZero (S j)] (p : ℕ) [NeZero p] : ℝ := by
   letI : ∀ i,NeZero ((Fin.cons (2*p) S : Fin 4→ℕ) i) := instNeZeroConsExtent (2*p) S
-  exact Fintype.card (Site4D (Fin.cons (2*p) S))
+  exact (Fintype.card (Site4D (Fin.cons (2*p) S)) : ℝ)
+
+theorem highMomentVolume_nonneg (S : Fin 3→ℕ) [∀ j,NeZero (S j)] (p : ℕ) [NeZero p] :
+    0≤highMomentVolume S p := by
+  unfold highMomentVolume
+  exact Nat.cast_nonneg _
 
 /-- Equation (16) for the actual finite-volume derivative, conditional on
 the real inserted slab's pointwise interval and its common normalized means
@@ -56,6 +61,7 @@ theorem wilson_slab_logPurity_derivative {b : ℝ} (hb : 0<b) (w n : ℕ)
   let A := physicalWilsonKernel B
   let E := insertedWilsonSlabTransfer (S:=S) (N:=N) b RenyiAngle.slabScore
   let V := highMomentVolume S p
+  have hV : 0≤V := highMomentVolume_nonneg S p
   have hp' : 1<p := by rw [hp]; nlinarith
   have hD := (RenyiAngle.actualWilsonLogPurity_hasDerivAt (N:=N) (S:=S) hb hp').deriv
   have hC := (wilson_slab_even_moment hb.le w n B y l u hlu hB hy hfirst hsecond hself).2.2.2.2
@@ -67,12 +73,11 @@ theorem wilson_slab_logPurity_derivative {b : ℝ} (hb : 0<b) (w n : ℕ)
     change 3*V*(T.mean (2*p) (w+1) A).re=(p:ℝ)*(T.mean (2*p) 1 E).re+shift at hmean₂
     linear_combination -2*hmean+2*hmean₂
   rw [hD,hEq,RenyiAngle.actualWilsonLogPurity_eq hb.le,abs_mul,
-    abs_of_nonneg (by dsimp [V,highMomentVolume]; positivity)]
+    abs_of_nonneg (mul_nonneg (by norm_num) hV)]
   calc
     _ ≤ 6*V*((u-l)/2*highMomentK (2*(n+1)) (RenyiAngle.logPurity T p)) :=
-      mul_le_mul_of_nonneg_left hC (by dsimp [V,highMomentVolume]; positivity)
+      mul_le_mul_of_nonneg_left hC (mul_nonneg (by norm_num) hV)
     _ = _ := by ring
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
-
