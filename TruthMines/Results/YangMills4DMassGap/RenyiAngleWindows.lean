@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -138,7 +139,8 @@ theorem window_angle_separation :
   have hm' : atanLowerPrimitive y-atanLowerPrimitive x ≤ Real.arctan y-Real.arctan x := by
     linarith only [hm]
   have hdiff := sub_le_sub hl hu
-  exact hr.trans (mul_le_mul_of_nonneg_left (hm'.trans hdiff) (by norm_num))
+  have hmul := mul_le_mul_of_nonneg_left (hm'.trans hdiff) (by norm_num : (0:ℝ)≤2)
+  linarith only [hr,hmul]
 
 /-- Actual finite-window estimate under the log-purity and insertion
 derivative hypotheses. Continuity and the endpoint crossing are explicit. -/
@@ -162,6 +164,9 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
       rw [interior_Icc] at hx
       have h := angle_rate_bound (hD x hx) (ha x hx) (hcov x hx)
       have hd : HasDerivAt f (K-D x/(2*Real.sqrt (Real.exp (α x/2)-1))) x := by
+        have hf : f = ((fun y => K*id y)-angle∘α) := by
+          funext y; rfl
+        rw [hf]
         simpa only [mul_one] using ((hasDerivAt_id x).const_mul K).sub h.1
       rw [hd.deriv]
       exact sub_nonneg.mpr ((abs_le.mp h.2).2)
@@ -189,6 +194,29 @@ theorem five_window_sum {b K : ℕ→ℝ} {B : ℝ}
     simpa using (Finset.sum_le_sum (s:=range 5) (fun n _ => hhi (N+n)))
   have h3 : 5*(102/100:ℝ)≤(∑ n ∈ range 5,b n) := by
     simpa using (Finset.sum_le_sum (s:=range 5) (fun n _ => hlo n))
+  linarith
+
+/-- Uniform factor cap for any actual contrast in the log-purity window. -/
+theorem window_contrast_cap {a D K : ℝ} (ha : a≤3/50) (hK : 0≤K)
+    (h : |D|≤2*Real.sqrt (Real.exp (a/2)-1)*K) : |D|≤(3491/10000:ℝ)*K :=
+  h.trans (mul_le_mul_of_nonneg_right (window_covariance_factor ha) hK)
+
+/-- If the upper endpoint of the five-step sequence is finite, the
+reciprocal covariance bounds form a summable sequence, with the same
+quantitative lower bound on that endpoint. -/
+theorem five_window_tsum {b K : ℕ→ℝ} {B : ℝ}
+    (hK : ∀ n,0<K n)
+    (hlo : ∀ n,(102/100:ℝ)≤b n) (hhi : ∀ n,b n≤B)
+    (hwidth : ∀ n,(13125/100000:ℝ)/K n≤b (n+5)-b n) :
+    Summable (fun n => (K n)⁻¹) ∧
+    (102/100:ℝ)+(2625/100000:ℝ)*(∑' n,(K n)⁻¹)≤B := by
+  have hnn (n : ℕ) : 0≤(K n)⁻¹ := inv_nonneg.mpr (hK n).le
+  have hs (N : ℕ) : (∑ n∈range N,(K n)⁻¹)≤(B-102/100)/(2625/100000) := by
+    apply (le_div_iff₀ (by norm_num : 0<(2625/100000:ℝ))).2
+    linarith [five_window_sum hK hlo hhi hwidth N]
+  refine ⟨summable_of_sum_range_le hnn hs,?_⟩
+  have he := Real.tsum_le_of_sum_range_le hnn hs
+  have he' := (le_div_iff₀ (by norm_num : 0<(2625/100000:ℝ))).1 he
   linarith
 
 end

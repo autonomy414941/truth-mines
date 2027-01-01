@@ -59,6 +59,7 @@ private theorem translated_time {m : ℕ} (hL : L 0=4*m) (hm : 2≤m)
   rw [timeShift_half_val hL]
   split_ifs <;> omega
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem plaquetteEdge_time (p : Plaquette4D L) (i : Fin 4) :
     ((WilsonGradient.plaquetteEdge p i).1 0) = p.1.1 0 ∨
       ((WilsonGradient.plaquetteEdge p i).1 0) = p.1.1 0+1 := by
@@ -184,6 +185,22 @@ theorem centeredSlabEnergy_heatBath_bound {m : ℕ} (hL : L 0=4*m) (hm : 2≤m)
   have hf : Continuous (centeredSlabEnergy (L:=L) b) := continuous_slabZeroEnergy.sub continuous_const
   exact shifted_block_covariance_le b _ _ (renyiSlab_plaquetteSeparated hL hm) hf
     (fun U V hUV => by unfold centeredSlabEnergy; rw [slabZeroEnergy_supported hL hm U V hUV]) bs hbs
+
+/-- Exact scaled covariance inequality (the square of the long-time
+quantity), valid for any finite sequence of internal slab updates. -/
+theorem slab_scaled_covariance_heatBath_bound {m : ℕ} (hL : L 0=4*m) (hm : 2≤m)
+    (b : ℝ) (bs : List (Finset (Link4D L))) (hbs : ∀ C∈bs,C⊆renyiSlab m) :
+    (L 0:ℝ)^2 * (∫ U, centeredSlabEnergy b U *
+      centeredSlabEnergy b (timeShiftConfig ((2*m:ℕ):ZMod (L 0)) U)
+        ∂wilsonMeasure 2 L b) ≤
+      (L 0:ℝ)^2 * (∫ U,(blockHeatBath 2 b (renyiSlab m) (centeredSlabEnergy b) U)^2
+        ∂wilsonMeasure 2 L b) ∧
+    (L 0:ℝ)^2 * (∫ U,(blockHeatBath 2 b (renyiSlab m) (centeredSlabEnergy b) U)^2
+        ∂wilsonMeasure 2 L b) ≤
+      (L 0:ℝ)^2 * (∫ U,(applyHeatBaths b bs (centeredSlabEnergy b) U)^2 ∂wilsonMeasure 2 L b) := by
+  obtain ⟨h₁,h₂⟩ := centeredSlabEnergy_heatBath_bound hL hm b bs hbs
+  exact ⟨mul_le_mul_of_nonneg_left ((le_abs_self _).trans h₁) (sq_nonneg _),
+    mul_le_mul_of_nonneg_left h₂ (sq_nonneg _)⟩
 
 end
 
