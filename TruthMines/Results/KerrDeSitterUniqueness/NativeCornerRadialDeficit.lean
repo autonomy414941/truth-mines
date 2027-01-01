@@ -13,7 +13,7 @@ positive tolerance is retained explicitly.
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 open Set Filter Metric MeasureTheory
-open scoped Topology ContDiff ENNReal
+open scoped Topology ContDiff
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
