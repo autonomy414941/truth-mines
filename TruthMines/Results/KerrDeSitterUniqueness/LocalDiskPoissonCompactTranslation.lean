@@ -131,7 +131,8 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
     exact ((hlip x z hx' hz').trans (mul_le_mul_of_nonneg_left hd' hD)).trans_lt (by linarith)
   let h := z-x
   let w (y : Plane) := u (y+h)-u y
-  have hw : ContDiff ℝ ∞ w := (hu.comp (contDiff_id.add contDiff_const)).sub hu
+  have huT : ContDiff ℝ ∞ (fun p : Plane=>u (p+h)) := hu.comp (contDiff_id.add contDiff_const)
+  have hw : ContDiff ℝ ∞ w := huT.sub hu
   have hshift (y : Plane) : dist (y+h) z=dist y x := by
     rw [dist_eq_norm,dist_eq_norm]
     congr 1
@@ -148,11 +149,13 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
     simpa only [Real.norm_eq_abs,w,add_sub_cancel_left] using
       H.trans (mul_le_mul_of_nonneg_left (show ‖y+h-y‖≤δ by simpa [h] using hd') hD)
   have hf := laplacian_continuous hu
+  have hfT : Continuous (fun p : Plane=>Laplacian.laplacian u (p+h)) := hf.comp (continuous_id.add continuous_const)
   have hlap : Laplacian.laplacian w=(fun y=>Laplacian.laplacian u (y+h))-Laplacian.laplacian u := by
     funext y
     change Laplacian.laplacian ((fun p=>u (p+h))-u) y=_
-    rw [( (hu.comp (contDiff_id.add contDiff_const)).contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤(∞:ℕ∞ω))).laplacian_sub
-      (hu.contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤(∞:ℕ∞ω))),laplacian_translate]
+    have h₁ : ContDiffAt ℝ 2 (fun p : Plane=>u (p+h)) y := huT.contDiffAt.of_le (by simp)
+    have h₂ : ContDiffAt ℝ 2 u y := hu.contDiffAt.of_le (by simp)
+    rw [h₁.laplacian_sub h₂,laplacian_translate]
     rfl
   have hsub (a : Plane) (ha : a∈closedBall c R) : ball a r⊆ball c (3*R) := by
     intro y hy
@@ -160,7 +163,7 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
     linarith [dist_triangle y a c,mem_closedBall.mp ha]
   have hsrc : diskFourthNorm (Laplacian.laplacian w) x r≤2*N := by
     rw [hlap]
-    refine (diskFourthNorm_sub_le (hf.comp (continuous_id.add continuous_const)) hf x r).trans ?_
+    refine (diskFourthNorm_sub_le hfT hf x r).trans ?_
     rw [diskFourthNorm_translate,show x+h=z by dsimp [h]; abel]
     exact (add_le_add ((diskFourthNorm_mono_of_continuous hf (hsub z hz)).trans hn)
       ((diskFourthNorm_mono_of_continuous hf (hsub x hx)).trans hn)).trans_eq (by ring)
@@ -175,7 +178,7 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
   have heq : fderiv ℝ w x=fderiv ℝ u z-fderiv ℝ u x := by
     unfold w
     rw [show (fun y=>u (y+h)-u y)=(fun y=>u (y+h))-u from rfl,
-      fderiv_sub ((hu.comp (contDiff_id.add contDiff_const)).differentiable (by simp) x)
+      fderiv_sub (huT.differentiable (by simp) x)
         (hu.differentiable (by simp) x),
       fderiv_comp_add_right,show x+h=z by dsimp [h]; abel]
   rw [dist_eq_norm,norm_sub_rev,←heq]
