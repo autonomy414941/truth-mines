@@ -23,7 +23,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 
-theorem radialLift4_halfRect_integrable {R a b:ℝ}(hR:0<R)
+theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
     {f:OrbitPlane→ℝ}(hf:ContinuousOn f (Ioo 0 R×ˢIoo a b))
     (hi:IntegrableOn f (Icc 0 R×ˢIcc a b) volume):
     IntegrableOn (lift4 f) (radialOpenCylinder4 R a b) volume:=by
@@ -40,7 +40,7 @@ theorem radialLift4_halfRect_integrable {R a b:ℝ}(hR:0<R)
   have gi:Integrable g volume:=
     (integrable_indicator_iff hV).2 (hi.mono_set (fun p hp=>⟨Ioo_subset_Icc_self hp.1,Ioo_subset_Icc_self hp.2⟩))
   let P:=fun p:OrbitPlane=>ENNReal.ofReal |g p|
-  have Pm:Measurable P:=ENNReal.measurable_ofReal.comp gm.abs
+  have Pm:Measurable P:=ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp gm)
   have hPfin:(∫⁻ p,P p)<⊤:=by
     have H:=gi.hasFiniteIntegral
     rw [hasFiniteIntegral_iff_norm] at H
@@ -58,8 +58,9 @@ theorem radialLift4_halfRect_integrable {R a b:ℝ}(hR:0<R)
     apply lintegral_mono
     intro s
     change (∫⁻ w:E₃,F (w,s))≤C*(∫⁻ r:ℝ,P (r,s))
-    rw [newton_lintegral_polar3 (Fm.comp measurable_prodMk_right),
-      ←lintegral_const_mul C (Pm.comp measurable_prodMk_right)]
+    have hPr:Measurable (fun r:ℝ=>P (r,s)):=Pm.comp measurable_prodMk_right
+    rw [newton_lintegral_polar3 (f:=fun w=>F (w,s)) (Fm.comp measurable_prodMk_right),
+      ←lintegral_const_mul C hPr]
     apply le_trans _ (lintegral_mono' Measure.restrict_le_self le_rfl)
     apply lintegral_mono_ae
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
