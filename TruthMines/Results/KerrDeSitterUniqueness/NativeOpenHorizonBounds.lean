@@ -66,8 +66,8 @@ private theorem openHorizonPoint_closed (S:Space)(right:Bool)(c:ℝ){z:E₂}{δ 
   have h1:0≤z 0/S.μ:=div_nonneg hx S.μ_pos.le
   have h2:z 0/S.μ≤w/S.μ:=(div_le_div_iff_of_pos_right S.μ_pos).2 hx'
   cases right
-  · simp only [ite_false,zero_add,mem_prod,mem_Icc]
-    exact ⟨⟨h1,h2⟩,hy⟩
+  · simpa using (show (0≤z 0/S.μ ∧ δ/2≤c+z 1) ∧ z 0/S.μ≤w/S.μ ∧
+      c+z 1≤Real.pi-δ/2 from ⟨⟨h1,hy.1⟩,h2,hy.2⟩)
   · have E:(S.μ*Real.pi+-z 0)/S.μ=Real.pi-z 0/S.μ:=by
       field_simp [S.μ_pos.ne']; ring
     simp only [ite_true,E,mem_prod,mem_Icc]
@@ -247,7 +247,7 @@ theorem nativeOpenHorizon_disk_bounds_local {Λ J δ:ℝ}
   let lo:ℝ:=if right then Real.pi-4*R/S.μ else 0
   let hi:ℝ:=if right then Real.pi else 4*R/S.μ
   let D:=Icc lo hi×ˢIcc (δ/2) (Real.pi-δ/2)
-  have hdiv:4*R/S.μ≤Real.pi:=(div_le_iff₀ S.μ_pos).2 hwidth'.le
+  have hdiv:4*R/S.μ≤Real.pi:=(div_le_iff₀ S.μ_pos).2 (by linarith [hwidth'])
   have hdiv0:0≤4*R/S.μ:=div_nonneg (by positivity) S.μ_pos.le
   have hlo:0≤lo:=by cases right <;> simp [lo,hdiv]
   have hmid:lo≤hi:=by cases right <;> simp [lo,hi,hdiv0]
