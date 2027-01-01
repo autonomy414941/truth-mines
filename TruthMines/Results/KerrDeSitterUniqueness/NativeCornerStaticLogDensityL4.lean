@@ -62,10 +62,10 @@ private theorem fourth_sum_bound (u v w:ℝ):
 edge. Its positive-side Laplacian is a genuine fourth-integrable
 source, using the established 4/5 Hölder normal derivative. -/
 theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
-    (hr:0<r)(hrπ:r≤Real.pi/8)(hc:0<c)(hC:0≤C)
+    (hr:0<r)(hrπ:r≤Real.pi/8)(hc:0<c)(_hC:0≤C)
     (v σ:E₂→ℝ)(t0:ℝ)(upper:Bool)
     (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
-    (hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
+    (_hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
     (hEq:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ v z= -cornerStaticPotential Λ Dstar σ z*v z)
     (hQmom:∀a b:ℝ,IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^(4:ℝ))
       (cornerPackedRect a b 0 (Real.pi/2)))
@@ -192,7 +192,7 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
       unitConformalDot_sq gp,unitConformalDot_sq G,hLog 0 p hp,hLog 1 p hp,
       show conformalLaplacian 1 gp p= -Qe p*gp p-(2/p.1)*orbD 0 gp p by linarith only [H]]
     field_simp [hn,hp.1.1.ne']
-    <;> ring
+    ring
   have hdf:ContinuousOn (fderiv ℝ f) D:=
     (hfC.continuousOn_fderiv_of_isOpen isOpen_ball le_rfl).mono hDsub
   obtain ⟨M,hM⟩:=isCompact_closedBall (0:E₂) (r/16)|>.exists_bound_of_continuousOn hdf
