@@ -238,8 +238,8 @@ theorem nativeCornerMatchedEdge_normal_comparison_of_lp {Λ r0 δ B d Mmax r M p
       f (microscopicEuclidean (x,v))/Real.exp m≤512*x*D₀:=by
     obtain ⟨L1,L2⟩:=K1 x v hx hz
     constructor
-    · convert div_le_div_of_nonneg_right L1 he.le using 1 <;> dsimp [D₀] <;> ring
-    · convert div_le_div_of_nonneg_right L2 he.le using 1 <;> dsimp [D₀] <;> ring
+    · convert div_le_div_of_nonneg_right L1 he.le using 1; dsimp [D₀]; ring
+    · convert div_le_div_of_nonneg_right L2 he.le using 1; dsimp [D₀]; ring
   obtain ⟨Ha1,Ha2⟩:=hKN a y ha hAnchorBall
   have hDmin:L/(512*a)≤D₀:=by
     apply (div_le_iff₀ (by positivity:0<512*a)).mpr
@@ -267,9 +267,9 @@ theorem nativeCornerMatchedEdge_normal_comparison_of_lp {Λ r0 δ B d Mmax r M p
   intro v hv
   obtain ⟨Klow,Khigh⟩:=K2 v hv
   have Klow':D₀/512≤partialDeriv 0 f (microscopicEuclidean (0,v))/Real.exp m:=by
-    convert div_le_div_of_nonneg_right Klow he.le using 1 <;> dsimp [D₀] <;> ring
+    convert div_le_div_of_nonneg_right Klow he.le using 1; dsimp [D₀]; ring
   have Khigh':partialDeriv 0 f (microscopicEuclidean (0,v))/Real.exp m≤512*D₀:=by
-    convert div_le_div_of_nonneg_right Khigh he.le using 1 <;> dsimp [D₀] <;> ring
+    convert div_le_div_of_nonneg_right Khigh he.le using 1; dsimp [D₀]; ring
   exact ⟨(div_le_div_of_nonneg_right hDmin (by norm_num)).trans Klow',
     Khigh'.trans (mul_le_mul_of_nonneg_left hDmax (by norm_num))⟩
 
