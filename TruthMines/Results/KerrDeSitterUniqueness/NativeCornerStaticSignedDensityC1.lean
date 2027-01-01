@@ -135,7 +135,12 @@ theorem signedRadialDensity_C1_holder_of_lift4 {r:ℝ}(hr:0<r)
     have hNeg:HasDerivAt (fun x:ℝ=>q (-x)) (-(partialDeriv 0 f z)) 0:=by
       have hq' :HasDerivAt q (partialDeriv 0 f z) ((-id) (0:ℝ)):=by simpa using hq
       have H:=hq'.comp (0:ℝ) ((hasDerivAt_id (0:ℝ)).neg)
-      simpa only [Function.comp_apply,Pi.neg_apply,neg_zero,id_eq,mul_neg,mul_one] using H
+      have e:q∘(-id)=(fun x:ℝ=>q (-x)):=by
+        funext x
+        change q (-(id x))=q (-x)
+        rfl
+      rw [e] at H
+      simpa only [neg_zero,id_eq,mul_neg,mul_one] using H
     have H:=hpar.deriv_eq
     rw [hNeg.deriv,hq.deriv] at H
     change partialDeriv 0 f z=0
