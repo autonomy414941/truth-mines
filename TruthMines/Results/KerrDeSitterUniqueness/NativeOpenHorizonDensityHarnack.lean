@@ -198,6 +198,7 @@ theorem nativeOpenHorizon_density_harnack_local {Λ J A δ:ℝ}
       (∫ y in ball x r,(‖x-y‖^2)⁻¹*V y)≤surfaceMass4/16:=by
     intro x hx r hr hrR
     have hxc:dist (newtonFlatPoint x) d<3*R:=by
+      change dist (newtonFlatPoint x) (microscopicEuclidean (0,c n))<3*R
       rw [←nativeOpenHorizonCenter4_flat (c n)]
       exact (newtonFlatPoint_dist_le x z).trans_lt hx
     have hsub:ball (newtonFlatPoint x) r⊆ball d r0:=by
