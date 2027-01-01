@@ -79,7 +79,7 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
     ∀ ε>0, ∃ δ>0, ∀ (c : Plane) (u : Plane→ℝ), ContDiff ℝ ∞ u→
       (∀ x∈closedBall c (3*R), |u x|≤M)→
       diskFourthNorm (Laplacian.laplacian u) c (3*R)≤N→
-      ∀ x z∈closedBall c R, dist x z<δ→
+      ∀ x z : Plane, x∈closedBall c R→z∈closedBall c R→dist x z<δ→
         dist (u x) (u z)<ε ∧ dist (fderiv ℝ u x) (fderiv ℝ u z)<ε := by
   obtain ⟨D,hD,hDb⟩ := bounded_poisson_fderiv_inner hR hM hN
   have hmass := surfaceMass_pos
