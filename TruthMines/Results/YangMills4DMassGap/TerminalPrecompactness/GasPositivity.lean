@@ -65,7 +65,7 @@ theorem mandatoryGas_empty_lower (polymers : Finset P) (support : P → Finset X
   have hD := hKP.dobrushinCondition.mono hK
   have hp := polymerPartition_pos_of_dobrushin (supportGraph support) polymers hD
   have hh := hD.norm_partition_sdiff_le polymers polymers
-  rw [sdiff_self, polymerPartition_empty, norm_one, Real.norm_of_nonneg hp.le] at hh
+  rw [Finset.sdiff_self, polymerPartition_empty, norm_one, Real.norm_of_nonneg hp.le] at hh
   rw [mandatoryGas_empty_eq]
   calc
     _ ≤ Real.exp (-∑ p ∈ polymers, ‖z p‖ * Real.exp (a p)) *
@@ -83,12 +83,14 @@ def allPlaquettesSmall (L : Fin 4 → ℕ) (τ : ℝ) : Set (GaugeConfig 2 L) :=
 
 theorem allPlaquettesSmall_open (L : Fin 4 → ℕ) (τ : ℝ) :
     IsOpen (allPlaquettesSmall L τ) := by
-  change IsOpen (⋂ p : Plaquette4D L, {V : GaugeConfig 2 L |
-    1-halfTrace (plaquetteHolonomy V p) < τ})
+  rw [show allPlaquettesSmall L τ = ⋂ p : Plaquette4D L, {V : GaugeConfig 2 L |
+    1-halfTrace (plaquetteHolonomy V p) < τ} by
+      ext V; simp [allPlaquettesSmall]]
   exact isOpen_iInter_of_finite fun p =>
     isOpen_lt (continuous_const.sub (continuous_halfTrace.comp (continuous_plaquetteHolonomy p)))
       continuous_const
 
+omit [∀ d, NeZero (L d)] in
 theorem identity_mem_allPlaquettesSmall {τ : ℝ} (hτ : 0 < τ) :
     (fun _ => 1 : GaugeConfig 2 L) ∈ allPlaquettesSmall L τ := by
   intro p
