@@ -18,8 +18,9 @@ coverage is asserted.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set Metric MeasureTheory
+open Set Metric MeasureTheory Filter
 open scoped Topology ContDiff ENNReal BigOperators
+open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
@@ -158,7 +159,7 @@ theorem nativeOpenAxis_physical_unit_interval_expThree_bound {Λ J A r0 δ B Mma
   have hF0(z:E₂):0≤F z:=Real.exp_nonneg _
   let c:=fun i:Fin N=>min b (a+(i.val:ℝ)*e)
   have hc(i:Fin N):c i∈Icc a b:=by
-    exact ⟨le_min hab (by dsimp;positivity),min_le_left _ _⟩
+    exact ⟨le_min hab (by linarith [mul_nonneg (Nat.cast_nonneg (α:=ℝ) i.val) he.le]),min_le_left _ _⟩
   let D:=fun i:Fin N=>nativeOpenAxisAffine north (c i) '' ball (0:E₂) r
   have hDi(i:Fin N):IntegrableOn F (D i) volume∧(∫z in D i,F z)≤Cr:=by
     have had:nativeOpenAxisAdmissible Λ J A r0 δ B Mmax S T (c i):=
@@ -191,7 +192,7 @@ theorem nativeOpenAxis_physical_unit_interval_expThree_bound {Λ J A r0 δ B Mma
       apply mem_iUnion.mpr
       refine ⟨i,axisAffine_disk_contains north ?_⟩
       rw [hci,abs_of_nonneg (sub_nonneg.mpr hleft),abs_of_nonneg hy.1]
-      dsimp [e] at hright
+      dsimp [e] at hright ⊢
       linarith [not_le.mp hfar,hηr,hrr.1]
   have hEpt(z:E₂)(hz:z∈E):F z≤Real.exp (3*U):=by
     have hx:z 0∈Icc a b:=hz.1.1
