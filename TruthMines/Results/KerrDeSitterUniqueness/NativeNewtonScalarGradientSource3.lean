@@ -77,33 +77,46 @@ construct a globally C¹ Newton potential whose coordinate gradient
 is locally L² and has exponent 1/3 Hölder regularity on the whole
 closed ball. It realizes the actual positive weak source pairing
 on every compact smooth test in the ball. -/
-theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→ℝ)
-    (hFI:IntegrableOn F (ball c R))
-    (hF:MemLp F (ENNReal.ofReal (9/2:ℝ)) (volume.restrict (ball c R))):
-    ∃N:Euclidean 3→ℝ,ContDiff ℝ 1 N∧
-      (∀i:Fin 3,MemLp (partialDeriv i N) 2 (volume.restrict (ball c R)))∧
-      (∃H:ℝ≥0,HolderOnWith H (1/3:ℝ≥0)
-        (fun z=>WithLp.toLp 2 (fun i:Fin 3=>partialDeriv i N z)) (closedBall c R))∧
-      ∀φ,IsSmoothTestOn (ball c R) φ→
-        (∫z in ball c R,∑i:Fin 3,partialDeriv i N z*partialDeriv i φ z)=
-          ∫z in ball c R,F z*φ z:=by
+theorem scalarSource_gradient3_uniform {R:ℝ}(_hR:0<R)(c:Euclidean 3){Pbar:ℝ}(hPbar:0≤Pbar):
+    ∃H:ℝ≥0,∀(F:Euclidean 3→ℝ),
+      IntegrableOn F (ball c R)→
+      MemLp F (ENNReal.ofReal (9/2:ℝ)) (volume.restrict (ball c R))→
+      (∫z in ball c R,|F z|^(9/2:ℝ))^(2/9:ℝ)≤Pbar→
+      ∃N:Euclidean 3→ℝ,ContDiff ℝ 1 N∧
+        (∀i:Fin 3,MemLp (partialDeriv i N) 2 (volume.restrict (ball c R)))∧
+        HolderOnWith H (1/3:ℝ≥0)
+          (fun z=>WithLp.toLp 2 (fun i:Fin 3=>partialDeriv i N z)) (closedBall c R)∧
+        ∀φ,IsSmoothTestOn (ball c R) φ→
+          (∫z in ball c R,∑i:Fin 3,partialDeriv i N z*partialDeriv i φ z)=
+            ∫z in ball c R,F z*φ z:=by
+  have hpq:(9/2:ℝ).HolderConjugate (9/7:ℝ):=
+    (Real.holderConjugate_iff_eq_conjExponent (by norm_num : (1:ℝ)<9/2)).mpr (by norm_num)
+  obtain ⟨C,hC,hHolder⟩:=gamma_convolution_fderiv_holder (n:=3) (by decide)
+    (p:=9/2) (q:=9/7) (by norm_num) hpq
+  let H:ℝ≥0:=⟨Real.sqrt 3*C*Pbar,by positivity⟩
+  refine ⟨H,?_⟩
+  intro F hFI hF hPb
   let U:=ball c R
   let f0:=U.indicator (fun z=> -F z)
   have h0I:Integrable f0:=(integrable_indicator_iff measurableSet_ball).mpr hFI.neg
   have h0:MemLp f0 (ENNReal.ofReal (9/2:ℝ)) volume:=
     (memLp_indicator_iff_restrict measurableSet_ball.nullMeasurableSet).mpr hF.neg
-  have hpq:(9/2:ℝ).HolderConjugate (9/7:ℝ):=
-    (Real.holderConjugate_iff_eq_conjExponent (by norm_num : (1:ℝ)<9/2)).mpr (by norm_num)
   let N:=euclideanConvolution f0 (gamma 3)
   have hNC:ContDiff ℝ 1 N:=(gamma_convolution_C1 (n:=3) (by decide)
     (p:=9/2) (q:=9/7) (by norm_num) hpq h0 h0I).2.2.1
   have hDC:Continuous (fderiv ℝ N):=hNC.continuous_fderiv one_ne_zero
-  obtain ⟨C,hC,hHolder⟩:=gamma_convolution_fderiv_holder (n:=3) (by decide)
-    (p:=9/2) (q:=9/7) (by norm_num) hpq
   let P:ℝ:=(∫z,|f0 z|^(9/2:ℝ))^(1/(9/2:ℝ))
   have hP:0≤P:=Real.rpow_nonneg (integral_nonneg fun _=>Real.rpow_nonneg (abs_nonneg _) _) _
-  let H:ℝ≥0:=⟨Real.sqrt 3*C*P,by positivity⟩
-  refine ⟨N,hNC,?_,⟨H,?_⟩,?_⟩
+  have hPbound:P≤Pbar:=by
+    have hEq:(fun z=>|f0 z|^(9/2:ℝ))=U.indicator (fun z=>|F z|^(9/2:ℝ)):=by
+      funext z
+      by_cases hz:z∈U
+      · simp [f0,hz]
+      · simp [f0,hz,Real.zero_rpow (by norm_num: (9/2:ℝ)≠0)]
+    dsimp [P]
+    rw [hEq,integral_indicator measurableSet_ball,show (1/(9/2:ℝ))=2/9 by norm_num]
+    exact hPb
+  refine ⟨N,hNC,?_,?_,?_⟩
   · intro i
     exact continuous_ball_memLp2 (hDC.clm_apply continuous_const) c R
   · intro x hx y hy
@@ -122,7 +135,9 @@ theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→�
           change ‖fderiv ℝ N x-fderiv ℝ N y‖≤C*P*‖x-y‖^(1-(3:ℝ)/(9/2)) at Q
           rw [show (1:ℝ)-3/(9/2)=1/3 by norm_num] at Q
           exact Q
-        _=_:=by change _=Real.sqrt 3*C*P*‖x-y‖^(1/3:ℝ);ring
+        _≤Real.sqrt 3*(C*Pbar*‖x-y‖^(1/3:ℝ)):=by
+          gcongr
+        _=_:=by change _=Real.sqrt 3*C*Pbar*‖x-y‖^(1/3:ℝ);ring
     exact_mod_cast J
   · intro φ hφ
     have hW: (∫z,N z*Δ φ z)=∫z,f0 z*φ z:=
@@ -145,6 +160,25 @@ theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→�
         exact Finset.sum_eq_zero fun i _=>by rw [(hφ.partialDeriv_test i).eq_zero_of_notMem hz,mul_zero]
     rw [hgEq]
     linarith [hW,hGreen,hF0]
+
+
+/-- The original scalar-source interface, obtained from the
+uniform one by taking the actual local L^{9/2} norm as the bound. -/
+theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→ℝ)
+    (hFI:IntegrableOn F (ball c R))
+    (hF:MemLp F (ENNReal.ofReal (9/2:ℝ)) (volume.restrict (ball c R))):
+    ∃N:Euclidean 3→ℝ,ContDiff ℝ 1 N∧
+      (∀i:Fin 3,MemLp (partialDeriv i N) 2 (volume.restrict (ball c R)))∧
+      (∃H:ℝ≥0,HolderOnWith H (1/3:ℝ≥0)
+        (fun z=>WithLp.toLp 2 (fun i:Fin 3=>partialDeriv i N z)) (closedBall c R))∧
+      ∀φ,IsSmoothTestOn (ball c R) φ→
+        (∫z in ball c R,∑i:Fin 3,partialDeriv i N z*partialDeriv i φ z)=
+          ∫z in ball c R,F z*φ z:=by
+  let P:ℝ:=(∫z in ball c R,|F z|^(9/2:ℝ))^(2/9:ℝ)
+  have hP:0≤P:=Real.rpow_nonneg (integral_nonneg fun _=>Real.rpow_nonneg (abs_nonneg _) _) _
+  obtain ⟨H,Main⟩:=scalarSource_gradient3_uniform _hR c hP
+  obtain ⟨N,hN,hN2,hNH,hweak⟩:=Main F hFI hF le_rfl
+  exact ⟨N,hN,hN2,⟨H,hNH⟩,hweak⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 end
