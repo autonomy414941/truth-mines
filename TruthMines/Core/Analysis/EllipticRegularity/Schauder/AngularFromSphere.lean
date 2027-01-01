@@ -15,7 +15,7 @@ constant shift.
 
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 200000
-set_option maxHeartbeats 800000
+set_option maxHeartbeats 1800000
 
 open Set Filter
 open scoped NNReal ContDiff Topology

@@ -9,7 +9,7 @@ public import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompactInclusion
 
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 200000
-set_option maxHeartbeats 900000
+set_option maxHeartbeats 2200000
 
 open Set Filter
 open scoped NNReal ContDiff Topology
@@ -38,6 +38,7 @@ private theorem evenPeriodicLower_val (hα₁ : α≤1) (u : EvenPeriodic2 (m+2)
   apply BoundedHolder.ext
   intro z
   rw [BoundedHolder.coe_lowerHolder,EvenPeriodic2.coe_val,evenPeriodicLowerCLM_apply]
+  rfl
 
 /-- The lower-order version also follows by genuine conjugacy, with
 no polynomial hypothesis. -/
@@ -73,8 +74,9 @@ theorem exists_weightedAngular_schauder_lower_all (m : ℕ) (α : ℝ≥0) (hα 
   have hM : ‖wlow‖≤‖M‖*‖ul‖ := by
     have h' := M.le_opNorm (J u)
     change ‖(M (J u)).val.val‖≤‖M‖*‖(J u).val‖ at h'
-    rw [hJ] at h'
-    exact h'
+    have heM : ‖M‖*‖(J u).val‖=‖M‖*‖ul‖ :=
+      congrArg (fun v : BoundedHolder (ℝ×ℝ) ℝ (m+1) α => ‖M‖*‖v‖) hJ
+    exact h'.trans_eq heM
   clear_value v w wlow
   have h := hD' v
   rw [he,hlow] at h
