@@ -142,8 +142,11 @@ theorem cornerCommonGradient_coordinate_cauchy
     (∫p in R,|orbD i (u n) p-orbD i (u m) p|)≤
         ∫p in R,F n (cornerProductChart l p)+F m (cornerProductChart l p):=
       setIntegral_mono_on hdi (hnI'.add hmI') hR (fun p _=>hB p)
-    _=(∫z in K,F n z)+(∫z in K,F m z):=by
-      rw [integral_add hnI' hmI',cornerPackedRect_integral,cornerPackedRect_integral]
+    _=(∫p in R,F n (cornerProductChart l p))+(∫p in R,F m (cornerProductChart l p)):=
+      integral_add hnI' hmI'
+    _=(∫z in K,F n z)+(∫z in K,F m z):=
+      congrArg₂ (·+·) (cornerPackedRect_integral (F n) a b l ell).symm
+        (cornerPackedRect_integral (F m) a b l ell).symm
     _<eps:=by change (∫z in K,F n z)<eps/2 at hnL;change (∫z in K,F m z)<eps/2 at hmL;linarith
 
 /-- Scalar strong L¹ convergence on each actual compact subset of the
