@@ -50,7 +50,7 @@ theorem nativeCornerRetainedReference_shift_bound {L:ℝ}(hL:0≤L):
   have H:=logCornerWhitney_mean_bound S T left north hr hrx hry t t₀ h ht ht₀ hh (by rfl)
   have hb:|m-m₀|≤K:=by
     exact H.trans (mul_le_mul_of_nonneg_left
-      (add_le_add_left (div_le_div_of_nonneg_right hL' hp.le) _) hA)
+      (add_le_add_right (div_le_div_of_nonneg_right hL' hp.le) _) hA)
   obtain ⟨hl,hu⟩:=abs_le.mp hb
   change |m-m₀|≤K ∧ Real.exp (-K)*Real.exp m₀≤Real.exp m ∧
     Real.exp m≤Real.exp K*Real.exp m₀
