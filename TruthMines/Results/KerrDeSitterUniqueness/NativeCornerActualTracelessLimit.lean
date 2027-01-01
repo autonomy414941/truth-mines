@@ -314,8 +314,14 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
     have hVN:(∫z in K,Vn n z)≤εT:=by
       have HH:=setIntegral_mono_set hIV (Eventually.of_forall hV0) hsub.eventuallySubset
       rw [integral_add hIb hIV] at hmass
-      exact HH.trans (by linarith [integral_nonneg (f:=fun z=>‖planarGradient
-        (logCornerTwistPlane (S n) (T n) left north r0∘horizonAffine (t n) 0 false) z‖^2) (fun _=>sq_nonneg _) ])
+      have hB0:0≤∫z in cornerPackedRect (-L) L η (Real.pi/2-η),‖planarGradient
+        (logCornerTwistPlane (S n) (T n) left north r0∘horizonAffine (t n) 0 false) z‖^2:=
+        integral_nonneg fun _=>sq_nonneg _
+      change (∫z in K,Vn n z)≤∫z in cornerPackedRect (-L) L η (Real.pi/2-η),Vn n z at HH
+      change (∫z in cornerPackedRect (-L) L η (Real.pi/2-η),‖planarGradient
+        (logCornerTwistPlane (S n) (T n) left north r0∘horizonAffine (t n) 0 false) z‖^2)+
+        (∫z in cornerPackedRect (-L) L η (Real.pi/2-η),Vn n z)≤εT at hmass
+      exact HH.trans (by linarith)
     have hpoint(z:E₂)(hz:z∈K):|tracelessSecond (q n) z-F z|≤e+2*M*Vn n z:=by
       obtain ⟨H,Zsum⟩:=actual_shifted_static_source (S n) (T n) left north hr (t n) hDn (hgn z hz)
       let Z:=hyperbolicZ (nativeCornerShiftedRawP (S n) (T n) left north r0 (t n))
@@ -325,7 +331,7 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
       rw [Fin.sum_univ_two] at Zsum
       have HZ:|(Z 0 z)^2-(Z 1 z)^2|≤Vn n z:=by
         rw [←Zsum]
-        exact abs_sub_le_of_nonneg (sq_nonneg _) (sq_nonneg _)
+        exact abs_le.mpr ⟨by linarith [sq_nonneg (Z 0 z)],by linarith [sq_nonneg (Z 1 z)]⟩
       have HF:=hfn z hz
       rw [Real.dist_eq,abs_sub_comm] at HF
       rw [H,show Fn n z-2*q n z*((Z 0 z)^2-(Z 1 z)^2)-F z=
@@ -343,6 +349,7 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
     have hconst:IntegrableOn (fun _:E₂=>e) K volume:=
       continuous_const.continuousOn.integrableOn_compact hK
     have HI:=setIntegral_mono_on hI (hconst.add (hVK.const_mul (2*M))) hK.measurableSet hpoint
+    change (∫z in K,|tracelessSecond (q n) z-F z|)≤∫z in K,e+2*M*Vn n z at HI
     rw [integral_add hconst (hVK.const_mul (2*M)),integral_const,smul_eq_mul,integral_const_mul,
       show (volume.restrict K).real univ=W by simp [W,measureReal_def]] at HI
     have Hbound:W*e+2*M*(∫z in K,Vn n z)<ε:=by
