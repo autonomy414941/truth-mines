@@ -71,9 +71,11 @@ theorem fixed_reflectedChart_gradient_source_decay {U:Set E₂}(hU:IsOpen U)
       (fun _ _=>norm_nonneg _) (fun j=>(hDisk j).1) (fun j=>(hDisk j).2.1)
   have hS(K:Set E₂)(hK:IsCompact K)(hKU:K⊆U):=
     D.eventually_integrable_tendsto_zero hK hKU (fun n z=>‖planarGradient (S n) z‖)
-      (fun _ _=>norm_nonneg _) (fun j=>Eventually.of_forall fun n=>
-        (((planarGradient_smooth (hSs n)).continuous.continuousOn.integrableOn_compact
-          (isCompact_closedBall (D.center j) (D.radius j)))).norm.mono_set ball_subset_closedBall)
+      (fun _ _=>norm_nonneg _) (fun j=>Eventually.of_forall fun n=>by
+        have hi:IntegrableOn (planarGradient (S n)) (ball (D.center j) (D.radius j)):=
+          (((planarGradient_smooth (hSs n)).continuous.continuousOn.integrableOn_compact
+            (isCompact_closedBall (D.center j) (D.radius j)))).mono_set ball_subset_closedBall
+        exact hi.norm)
       (fun j=>(hDisk j).2.2)
   refine ⟨ψ,hψ,fun K hK hKU=>⟨(hS K hK hKU).2,(hQ K hK hKU).2,?_⟩⟩
   exact compact_source_mass_vanish_of_gradient_L1 hU Q
