@@ -60,8 +60,8 @@ theorem native_crossing_isometry_impossible (S:Space)(T:GlobalTwist S)(hJ:T.J≠
     have H:=acc t ht
     rw [←compat t ht] at H
     fin_cases i
-    · simpa using HasDerivAt.fst H
-    · simpa using HasDerivAt.snd H
+    · simpa using (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
+    · simpa using (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t H
   obtain ⟨a,b,ap,ab,br,W0,Wd,_,_,c,cn,hE⟩:=
     native_crossing_negativeVariation S T hJ hr hc reg hin unit ac hcross hx hy htrans h0 h1
   let d:=r-2*a
