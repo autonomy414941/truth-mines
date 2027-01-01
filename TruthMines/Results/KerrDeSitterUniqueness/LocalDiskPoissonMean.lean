@@ -84,7 +84,6 @@ theorem radialSmoothMean_signed_defect {q : Plane→ℝ} (hq : ContDiff ℝ ∞ 
     (hc₁.mul (continuous_const (y:=H))).intervalIntegrable _ _
   have ho := intervalIntegral.integral_mono_on_of_le_Ioo hR.le hi hj
     (fun t ht=>by
-      change |t*radialMeanProfile R t*(surfaceMass*q z-sphereIntegral u t)|≤t*radialMeanProfile R t*H
       rw [abs_mul,abs_of_nonneg (mul_nonneg ht.1.le (radialMeanProfile_nonneg hR t))]
       exact mul_le_mul_of_nonneg_left (hpt t ht) (mul_nonneg ht.1.le (radialMeanProfile_nonneg hR t)))
   change _≤∫ t in 0..R,t*radialMeanProfile R t*H at ho

@@ -52,6 +52,7 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     fun x hx=>plane_harmonicAt_analyticAt (hharm x hx)
   have hsmooth : ContDiffOn ℝ ∞ h (ball c (R/2)) :=
     fun x hx=>(han x hx).contDiffAt.contDiffWithinAt
+  have hS := surfaceMass_pos
   let K := 2*Real.sqrt surfaceMass*R/surfaceMass*V^(1/4:ℝ)
   have hK : 0≤K := by dsimp [K]; positivity
   have hKE : Tendsto (fun n=>K*E (ψ n)) atTop (𝓝 0) := by
@@ -65,8 +66,9 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     have H := radialSmoothMean_signed_error (hq (ψ n)) hR c hx'
     change |q (ψ n) x-radialSmoothMean R (q (ψ n)) x|≤K*E (ψ n) at H
     simp only [Real.dist_eq] at hm ⊢
-    exact (abs_sub_le _ (radialSmoothMean R (q (ψ n)) x) _).trans_lt
-      (add_lt_add (H.trans_lt hsmall) (hm x hx))
+    have a := abs_sub_le (h x) (radialSmoothMean R (q (ψ n)) x) (q (ψ n) x)
+    rw [abs_sub_comm (radialSmoothMean R (q (ψ n)) x) (q (ψ n) x)] at a
+    linarith [H.trans_lt hsmall,hm x hx]
   refine ⟨ψ,hψ,h,han,hharm,hval,?_⟩
   apply Metric.tendstoUniformlyOn_iff.mpr
   intro ε he
@@ -80,7 +82,7 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
   have hδ : 0<δ := by dsimp [δ]; positivity
   have hδε : (A+B)*δ<ε := by
     dsimp [δ]
-    rw [mul_div_assoc]
+    rw [← mul_div_assoc]
     apply (div_lt_iff₀ (by positivity : 0<2*(A+B+1))).2
     nlinarith [mul_nonneg he.le hA,mul_nonneg he.le hB]
   filter_upwards [Metric.tendstoUniformlyOn_iff.mp hval δ hδ,
@@ -101,7 +103,7 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
   have hw : ContDiffOn ℝ ∞ w (ball x (R/4)) :=
     (hq (ψ n)).contDiffOn.sub (hsmooth.mono subA)
   have hbd (y : Plane) (hy : y∈closedBall x r) : |w y|≤δ := by
-    simpa [w,Real.dist_eq] using (hv y (subB hy)).le
+    simpa [w,Real.dist_eq,abs_sub_comm] using (hv y (subB hy)).le
   have hgrad := signed_poisson_fderiv_bound hr (by dsimp [r]; linarith : r<R/4) hw hbd
   have hLap (y : Plane) (hy : y∈ball x r) :
       Laplacian.laplacian w y=Laplacian.laplacian (q (ψ n)) y := by
@@ -109,7 +111,7 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     have h1 : ContDiffAt ℝ 2 (q (ψ n)) y := ((hq (ψ n)).of_le (by simp)).contDiffAt
     have h2 : ContDiffAt ℝ 2 h y := (hharm y hy').1
     have hz : Laplacian.laplacian h y=0 := (hharm y hy').2.eq_of_nhds
-    change Laplacian.laplacian (fun z=>q (ψ n) z-h z) y=_
+    change Laplacian.laplacian (q (ψ n)-h) y=_
     rw [h1.laplacian_sub h2,hz,sub_zero]
   have hmass : diskFourthNorm (Laplacian.laplacian w) x r≤E (ψ n) := by
     have e : diskFourthNorm (Laplacian.laplacian w) x r=
@@ -127,13 +129,14 @@ theorem local_signed_poisson_harmonic_C1_limit {R M : ℝ} (hR : 0<R) (hM : 0≤
     have hcoef : 0≤2*Real.sqrt r*(surfaceMass/2)^(3/4:ℝ) := by positivity
     have hp : 0≤surfaceMass/2 := (div_pos surfaceMass_pos (by norm_num)).le
     refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
-      (add_le_add_left (mul_le_mul_of_nonneg_left hmass hcoef) _) hp) (by norm_num)).trans_eq ?_
+      (add_le_add_left (mul_le_mul_of_nonneg_left hmass hcoef) (surfaceMass*δ/r)) hp)
+      (show (0:ℝ)≤2 by norm_num)).trans_eq ?_
     dsimp [A,B]
     ring
   have hDx : fderiv ℝ w x=fderiv ℝ (q (ψ n)) x-fderiv ℝ h x :=
     fderiv_sub ((hq (ψ n)).differentiable (by simp) x)
       ((hharm x (closedBall_subset_ball (by linarith) hx)).1.differentiableAt (by norm_num))
-  rw [dist_eq_norm,← hDx]
+  rw [dist_eq_norm,norm_sub_rev,← hDx]
   exact (hnorm.trans ((add_le_add_left (mul_le_mul_of_nonneg_left hsrcn.le hB) _).trans_eq
     (by ring))).trans_lt hδε
 
