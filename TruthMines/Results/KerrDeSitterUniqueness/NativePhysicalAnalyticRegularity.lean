@@ -47,8 +47,10 @@ theorem native_target_analyticOnNhd (S:Space)(T:GlobalTwist S)(j:Fin 4):
   have hU:AnalyticAt ℝ (actualPhysicalTarget S T) z:=
     semilinear_laplace_analyticAt ho hs hf (fun q hq=>(he q hq).1)
       (fun q hq=>(he q hq).2) hz
-  have H:=((EuclideanSpace.proj j).analyticAt _).comp
-    (hU.comp (meridianCoordinate_analyticAt S p))
+  have hcomp : AnalyticAt ℝ (actualPhysicalTarget S T ∘ meridianCoordinate S false) p := by
+    exact AnalyticAt.comp hU (meridianCoordinate_analyticAt S p)
+  have H : AnalyticAt ℝ ((EuclideanSpace.proj j)∘(actualPhysicalTarget S T ∘ meridianCoordinate S false)) p :=
+    ((EuclideanSpace.proj j).analyticAt _).comp hcomp
   have E:((EuclideanSpace.proj j)∘(actualPhysicalTarget S T ∘ meridianCoordinate S false))=
       targetComponent (actualTargetBackground S T) j:=by
     funext q
