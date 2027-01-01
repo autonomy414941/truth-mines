@@ -68,11 +68,13 @@ theorem thermal_gap_of_exp_tail (T : ThermalTransfer H) {i:T.Index}
     (show T.value j/T.value i ∈ Ioi 0 from div_pos hjp hi)
     (show Real.exp (-B/(p:ℝ))∈Ioi 0 from Real.exp_pos _) (hr j hj)
   rw [Real.log_exp] at hh
-  linarith
+  rw [neg_div] at hh
+  simpa only [neg_neg] using neg_le_neg hh
 
 /-- Uniform positive physical transfer gap below the established weak
 entry threshold. The constant is the genuine positive native barrier
 rate; no stronger first-doubling seed is inferred from this threshold. -/
+set_option maxHeartbeats 2000000 in
 theorem wilson_growingCube_uniform_gap :
     ∃ c:ℝ,0<c ∧ ∀ (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β),
       wilsonTwoBoxAlpha N L hβ≤(23/1000:ℝ) → ∀ k:ℕ,
@@ -97,7 +99,8 @@ theorem wilson_growingCube_uniform_gap :
   let B:=c*(2:ℝ)^k
   have ht:=wilsonTwoBoxTail_iterate N L hβ hs hfix h k
   have he:(b/s)^((2:ℕ)^k)=Real.exp (-B):=by
-    rw [show -c=Real.log (b/s) by dsimp [c];rw [←Real.log_inv,inv_div]]
+    change _=Real.exp (-(c*(2:ℝ)^k))
+    rw [neg_mul,show -c=Real.log (b/s) by dsimp [c];rw [←Real.log_inv,inv_div]]
     change _=Real.exp (Real.log (b/s)*(2:ℝ)^k)
     calc
       _=Real.exp ((((2:ℕ)^k:ℕ):ℝ)*Real.log (b/s)):=by
@@ -108,7 +111,7 @@ theorem wilson_growingCube_uniform_gap :
     change wilsonTwoBoxTail N p hβ≤s*(b/s)^((2:ℕ)^k) at ht
     rw [he] at ht
     exact ht.trans (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith [hs.2]))
-  have hp:0<p:=by dsimp [p];positivity
+  have hp:0<p:=by dsimp [p];exact Nat.mul_pos (pow_pos (by decide : 0<(2:ℕ)) _) (NeZero.pos L)
   have hB:B/(p:ℝ)=c/(L:ℝ):=by
     dsimp [B,p];push_cast;field_simp
   obtain ⟨_,hsp,hlog⟩:=thermal_gap_of_exp_tail T (wilsonTop_pos N _ hβ) hp htail
@@ -119,6 +122,7 @@ theorem wilson_growingCube_uniform_gap :
 /-- Strong-rate version at every enlarged spatial cube, with the precise
 first-enlarged-box small-tail seed. The bound is strictly greater than
 0.845/L even as the spatial side grows without bound. -/
+set_option maxHeartbeats 2000000 in
 theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
     (hseed:wilsonTwoBoxTail N (2*L) hβ≤(2562/1000000:ℝ)) (k:ℕ) :
     let p:=2^(k+1)*L
@@ -136,7 +140,7 @@ theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
   let rate:ℝ:=(169/200)*(2:ℝ)^(k+1)
   let B:=Real.log 72+rate
   let m:=B/(p:ℝ)
-  have hp:0<p:=by dsimp [p];positivity
+  have hp:0<p:=by dsimp [p];exact Nat.mul_pos (pow_pos (by decide : 0<(2:ℕ)) _) (NeZero.pos L)
   have hpR:0<(p:ℝ):=by exact_mod_cast hp
   have htail:=wilsonTwoBoxTail_strong_iterate N L hβ hseed k
   have hExp:Real.exp (-B)=(1/72:ℝ)*Real.exp (-rate):=by
@@ -144,7 +148,8 @@ theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
     rw [neg_add,Real.exp_add,Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<72),one_div]
   have htail':T.excess p i≤Real.exp (-B):=by
     rw [hExp]
-    exact htail
+    change wilsonTwoBoxTail N p hβ≤(1/72:ℝ)*Real.exp (-rate)
+    simpa only [p,rate,neg_mul,neg_div] using htail
   obtain ⟨_,hsp,hlog⟩:=thermal_gap_of_exp_tail T (wilsonTop_pos N _ hβ) hp htail'
   have hl:0<Real.log 72:=Real.log_pos (by norm_num)
   have hrate:rate/(p:ℝ)=(169/200:ℝ)/(L:ℝ):=by
@@ -155,7 +160,8 @@ theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
     linarith [div_pos hl hpR]
   have ha := wilsonTwoBoxAlpha_le N p hβ
   have ha' : wilsonTwoBoxAlpha N p hβ≤(1/36:ℝ)*Real.exp (-rate):=by
-    have ht:wilsonTwoBoxTail N p hβ≤(1/72:ℝ)*Real.exp (-rate):=htail
+    have ht:wilsonTwoBoxTail N p hβ≤(1/72:ℝ)*Real.exp (-rate):=by
+      simpa only [p,rate,neg_mul,neg_div] using htail
     linarith only [ha,ht]
   have hneg:-B/(p:ℝ)=-m:=by dsimp [m];rw [neg_div]
   rw [hneg] at hsp
