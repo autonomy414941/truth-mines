@@ -33,7 +33,7 @@ private theorem nonneg_integral_union_bound {U V:Set E₂}{f:E₂→ℝ}
     (hI:IntegrableOn f U)(hJ:IntegrableOn f V)(hf:∀z,0≤f z):
     IntegrableOn f (U∪V) ∧ (∫z in U∪V,f z)≤(∫z in U,f z)+(∫z in V,f z):=by
   refine ⟨hI.union hJ,?_⟩
-  have he:U∪V=U∪(V\U):=by ext z;simp only [mem_union,mem_sdiff];tauto
+  have he:U∪V=U∪(V\U):=by ext z;simp only [Set.mem_union,Set.mem_sdiff];tauto
   have hd:Disjoint U (V\U):=disjoint_left.mpr fun _ hz h=>h.2 hz
   rw [he,setIntegral_union hd (hV.diff hU) hI (hJ.mono_set sdiff_subset)]
   exact add_le_add le_rfl (setIntegral_mono_set hJ (Eventually.of_forall hf) sdiff_subset.eventuallySubset)
@@ -93,7 +93,8 @@ private theorem product_derivative_difference_le
     |orbD i (sigma∘cornerProductChart l) p-orbD i (tau∘cornerProductChart l) p|≤
       ‖planarGradient sigma (cornerProductChart l p)-planarGradient tau (cornerProductChart l p)‖:=by
   rw [cornerProductChart_orbD l (hs _) i,cornerProductChart_orbD l (ht _) i]
-  exact microscopic_coordinate_abs_le _ i
+  simpa [planarGradient] using microscopic_coordinate_abs_le
+    (planarGradient sigma (cornerProductChart l p)-planarGradient tau (cornerProductChart l p)) i
 
 theorem cornerCommonGradient_coordinate_cauchy
     (A:NativeCornerStripDiskCover (-(5*Real.pi/12)) (5*Real.pi/12))
@@ -119,6 +120,7 @@ theorem cornerCommonGradient_coordinate_cauchy
   have hL':Tendsto (fun n=>∫z in K,F n z) atTop (𝓝 0):=by simp only [hKl];exact hL
   have hu(n:ℕ):ContDiff ℝ ∞ (u n):=(hs (ψ n)).comp (cornerProductChart_smooth l)
   have hR:MeasurableSet R:=measurableSet_Icc.prod measurableSet_Icc
+  dsimp only
   intro eps heps
   obtain ⟨N,hN⟩:=eventually_atTop.1 (hi'.and (hL'.eventually (Iio_mem_nhds (by linarith:0<eps/2))))
   refine ⟨N,?_⟩
