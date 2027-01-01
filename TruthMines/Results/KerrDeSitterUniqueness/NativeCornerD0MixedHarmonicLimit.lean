@@ -63,7 +63,9 @@ theorem cornerMixedMode_center_time_derivative {v:E₂→ℝ}{g:E₂→DiskJet1}
   have D₂:HasDerivAt (fun s:ℝ=>(A*Real.exp (2*s)+B*Real.exp (-2*s))*Real.sin (2*θ))
       (2*(A-B)*Real.sin (2*θ)) 0:=by
     convert D₁.mul_const (Real.sin (2*θ)) using 1
-    all_goals simp [id] <;> ring <;> simp
+    all_goals simp [id]
+    ring
+    simp
   exact D.unique D₂
 
 /-- A vanishing-density compact-local C1 limit in the turning regime
