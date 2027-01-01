@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerFiniteEnergyAngularRecovery
 public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskTracelessWeakLimit
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerShiftedVirasoro
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerActualTracelessLimit
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerActualTracelessLimit
 import Mathlib.Tactic
 
@@ -67,8 +68,11 @@ theorem cornerMixedOrbit_first (A B s θ:ℝ):
       (cornerMixedAmplitude A B s*(2*Real.cos (2*θ))) θ:=by
     convert h1.sin.const_mul (cornerMixedAmplitude A B s) using 1
     ring
-  exact ⟨(sliceX_hasDeriv (cornerMixedOrbit_smooth A B) s θ).unique
-    ((cornerMixedAmplitude_hasDerivAt A B s).mul_const _),
+  have h0:HasDerivAt (fun y=>cornerMixedOrbit A B (y,θ))
+      (cornerMixedAmplitudePrime A B s*Real.sin (2*θ)) s:=by
+    change HasDerivAt (fun y=>cornerMixedAmplitude A B y*Real.sin (2*θ)) _ s
+    exact (cornerMixedAmplitude_hasDerivAt A B s).mul_const _
+  exact ⟨(sliceX_hasDeriv (cornerMixedOrbit_smooth A B) s θ).unique h0,
     (sliceY_hasDeriv (cornerMixedOrbit_smooth A B) s θ).unique h2⟩
 
 theorem cornerMixedOrbit_second (A B s θ:ℝ):
@@ -89,7 +93,12 @@ theorem cornerMixedOrbit_second (A B s θ:ℝ):
     convert (h1.cos.const_mul 2).const_mul (cornerMixedAmplitude A B s) using 1
     unfold cornerMixedOrbit
     ring
-  exact ⟨h0.trans (by unfold cornerMixedOrbit;ring),D1.unique h2⟩
+  constructor
+  · rw [H0,h0]
+    unfold cornerMixedOrbit
+    ring
+  · rw [H1]
+    exact D1.unique h2
 
 /-- The true critical point of the two-mode density lies inside the
 principal strip and has positive density. -/
@@ -158,7 +167,7 @@ theorem cornerMixed_static_traceless_impossible {A B:ℝ}(hA:0<A)(hB:0<B)
     have H:partialDeriv j q=ᶠ[𝓝 x]partialDeriv j Fc:=by
       filter_upwards [hU.mem_nhds hx] with y hy
       exact hpc j y hy
-    unfold partialDeriv
+    change fderiv ℝ (partialDeriv j q) x (stdBasis i)=fderiv ℝ (partialDeriv j Fc) x (stdBasis i)
     rw [H.fderiv_eq]
   have hxw:cornerShiftEquiv 0 x=(s,θ):=by
     rw [cornerShiftEquiv_apply,zero_add]
@@ -188,7 +197,7 @@ theorem cornerMixed_static_traceless_impossible {A B:ℝ}(hA:0<A)(hB:0<B)
     positivity
   have hqs:DifferentiableAt ℝ q x:=(hq.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   have hps:DifferentiableAt ℝ p x:=(hp.contDiffAt (hU.mem_nhds hx)).differentiableAt (by norm_num)
-  have HA(i:Fin 2):partialDeriv i (fun z=>Real.log(q z)-p z) x=
+  have HA(i:Fin 2):partialDeriv i (fun z=>Real.log (q z)-p z) x=
       partialDeriv i q x/q x-partialDeriv i p x:=by
     rw [partialDeriv_sub (hqs.log hqpos.ne') hps,partial_log_at hqs hqpos.ne']
   have H:=htrace x hx
