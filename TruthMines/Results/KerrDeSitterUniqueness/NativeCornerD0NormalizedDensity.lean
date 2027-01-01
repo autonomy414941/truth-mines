@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerDensityMomentDecay
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerDensityCurrentNorm
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerTwistUniformDecay
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEscapingLocalInputs
 import Mathlib.Tactic
 
 /-! # Actual first-moment normalized density family
@@ -127,11 +128,9 @@ theorem nativeCornerD0NormalizedDensity_uniform {Λ r0 δ B d Mmax L:ℝ}
   have hβlow:k≤β:=by
     apply (le_div_iff₀ hD).mpr
     dsimp [k]
+    rw [show c₂/(C₁+1)*D=(c₂*D)/(C₁+1) by ring]
     apply (div_le_iff₀ (by linarith :0<C₁+1)).mpr
-    have H:=mul_le_mul_of_nonneg_right hDhigh (by norm_num:0≤(1:ℝ))
-    have he:(c₂/(C₁+1))*D*(C₁+1)=c₂*D:=by field_simp [show C₁+1≠0 by linarith]
-    rw [he]
-    linarith [hlo',hDhigh,Real.exp_nonneg m]
+    nlinarith [hlo',hDhigh,Real.exp_nonneg m]
   have hβhigh:β≤K:=by
     apply (div_le_iff₀ hD).mpr
     dsimp [K]
@@ -189,8 +188,7 @@ theorem nativeCornerD0NormalizedDensity_first_moment (S:Space)(T:GlobalTwist S)
         (nativeCornerDensityMoment S T left north r0 t)⁻¹:=by
     funext θ;ring
   rw [E,intervalIntegral.integral_mul_const]
-  unfold nativeCornerDensityMoment
-  ring
+  simp only [nativeCornerDensityMoment,div_eq_mul_inv,mul_assoc]
 
 theorem nativeCornerD0NormalizedDensity_center_moment (S:Space)(T:GlobalTwist S)
     (left north:Bool)(r0 t:ℝ)(hD:0<nativeCornerDensityMoment S T left north r0 t):
@@ -207,10 +205,13 @@ theorem nativeCornerD0NormalizedDensity_center_moment_derivative (S:Space)(T:Glo
       (deriv (nativeCornerDensityMoment S T left north r0) t) t:=
     ((nativeCornerDensityMoment_smooth S T left north r0).differentiable (by simp) t).hasDerivAt
   have hp:HasDerivAt (fun s:ℝ=>t+s) 1 0:=(hasDerivAt_id 0).const_add t
-  have H:=((hd.comp 0 (show HasDerivAt (fun s:ℝ=>t+s) 1 0 by exact hp)).div_const
-    (nativeCornerDensityMoment S T left north r0 t))
-  rw [mul_one] at H
-  exact H.congr_of_eq (funext (nativeCornerD0NormalizedDensity_first_moment S T left north r0 t)).symm
+  have hd0:HasDerivAt (nativeCornerDensityMoment S T left north r0)
+      (deriv (nativeCornerDensityMoment S T left north r0) t) (t+0):=by simpa using hd
+  have H:HasDerivAt (fun s:ℝ=>nativeCornerDensityMoment S T left north r0 (t+s)/
+      nativeCornerDensityMoment S T left north r0 t)
+      (deriv (nativeCornerDensityMoment S T left north r0) t/nativeCornerDensityMoment S T left north r0 t) 0:=by
+    simpa [Function.comp] using (hd0.comp 0 hp).div_const (nativeCornerDensityMoment S T left north r0 t)
+  simpa only [nativeCornerD0NormalizedDensity_first_moment] using H
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
