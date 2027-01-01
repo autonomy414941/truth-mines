@@ -121,7 +121,9 @@ theorem nativeCornerMatchedEdge_small_source_exponential {Λ r0 δ B d Mmax r k:
     simp_rw [gradientMagnitude_sq_eq_gradSq]
     rw [setIntegral_congr_fun measurableSet_ball (fun z hz=>horizonAffine_gradSq s 0 false
       ((hp.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball hR34
-        (hmap _ (by linarith) hz)))).differentiableAt (by simp))),cv (gradSq p)]
+        (hmap _ (by linarith) hz)))).differentiableAt (by simp)))]
+    change (∫z in ball 0 (3*r),gradSq p (A z))≤N
+    rw [cv (gradSq p)]
     exact (setIntegral_mono_set hgI.1 (Eventually.of_forall (gradSq_nonneg p))
       (Eventually.of_forall (sub _ (by linarith)))).trans hgI.2
   obtain ⟨hI,hC⟩:=HC p' q' hp' hq' hneg' hqL hE' hpG hpL

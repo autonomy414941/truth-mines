@@ -102,6 +102,7 @@ theorem nativeCornerMatchedEdge_source_mass_bound {Λ r0 δ B d Mmax:ℝ}
       rw [heq,((hU.comp z (horizonAffine_smooth 0 (cornerNormalOffset upper) false).contDiffAt).of_le (by simp)).laplacian_sub
         contDiffAt_const,InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero,
         horizonAffine_laplacian _ _ _ hU]
+      rfl
     have hn:=hneg z hz
     change Δ q z≤0 at hn
     rw [hLap] at hn
