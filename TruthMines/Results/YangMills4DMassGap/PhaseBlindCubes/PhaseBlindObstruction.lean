@@ -55,8 +55,11 @@ theorem polymerPartition_map_embedding {Q K : Type*} [CommSemiring K]
     have hrec' := polymerPartition_insert (G := G) hxM w
     rw [hL] at hrec
     rw [← map_insert, hL, hF] at hrec'
-    rw [hrec, hrec', ih U hU, ih A hA]
-    rfl
+    rw [hrec, hrec']
+    change polymerPartition (G.comap e) U (w ∘ e) +
+      w (e x) * polymerPartition (G.comap e) A (w ∘ e) =
+        polymerPartition G (U.map e) w + w (e x) * polymerPartition G (A.map e) w
+    rw [ih U hU, ih A hA]
 
 /-- Full zero-free activity polydisc, for all finite restrictions. -/
 def PhaseBlindZeroFree (G : SimpleGraph P) (r : P → ℝ) : Prop :=
