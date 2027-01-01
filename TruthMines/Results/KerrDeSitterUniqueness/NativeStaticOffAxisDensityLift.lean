@@ -65,7 +65,7 @@ private theorem positive_point_even_germ {V:Set OrbitPlane}(hV:IsOpen V)
 
 private theorem radial_local_first_germ {f g:OrbitPlane→ℝ}{p:OrbitPlane}
     (h:f=ᶠ[𝓝 p]g)(i:Fin 2):orbD i f=ᶠ[𝓝 p]orbD i g:=
-  h.eventuallyEq_nhds.mono fun z hz=>corner_orbD_germ hz i
+  h.eventuallyEq_nhds.mono fun _z hz=>corner_orbD_germ hz i
 
 private theorem radial_local_laplacian_germ {f g:OrbitPlane→ℝ}{p:OrbitPlane}
     (h:f=ᶠ[𝓝 p]g):
@@ -147,7 +147,7 @@ theorem staticDensity_off_axis_radial_equation {V:Set OrbitPlane}(hV:IsOpen V)
   refine ⟨hg,hdiv,?_⟩
   intro z hz
   obtain ⟨hs,H⟩:=lift4_laplacian_off_axis hV hpositive hg hz
-  exact ⟨hs,by rw [H,hdiv _ hz];rfl⟩
+  exact ⟨hs,by rw [H,hdiv _ hz];change -Q (radialPoint4 z)*g (radialPoint4 z)= -(Q (radialPoint4 z)*g (radialPoint4 z));ring⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
