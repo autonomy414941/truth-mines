@@ -64,7 +64,10 @@ theorem cornerNormalizedPull_second_partial (M t:ℝ){f:OrbitPlane→ℝ}{z:E₂
   have hs:ContDiffAt ℝ ∞ (orbD j f) (cornerShiftEquiv t z):=
     (hf.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
   calc
-    _=partialDeriv i (cornerNormalizedPull M t (orbD j f)) z:=by unfold partialDeriv;rw [he.fderiv_eq]
+    _=partialDeriv i (cornerNormalizedPull M t (orbD j f)) z:=by
+      change (fderiv ℝ (partialDeriv j (cornerNormalizedPull M t f)) z) (stdBasis i)=
+        (fderiv ℝ (cornerNormalizedPull M t (orbD j f)) z) (stdBasis i)
+      rw [he.fderiv_eq]
     _=_:=cornerNormalizedPull_partial M t (hs.differentiableAt (by simp)) i
 
 def nativeCornerShiftedRawP (S:Space)(T:GlobalTwist S)(left north:Bool)(r0 t:ℝ):E₂→ℝ :=
@@ -171,7 +174,14 @@ theorem nativeCornerD0Normalized_traceless_constraints (S:Space)(T:GlobalTwist S
     R w*(orbD 0 A w*orbD 1 P w+orbD 1 A w*orbD 0 P w)+
     R w/(2*Real.exp (4*P w))*orbD 0 Y w*orbD 1 Y w=0 at H1
   rw [hexp] at H0 H1
-  change _=0∧_=0∧(∑i:Fin 2,(Z i z)^2)=logCornerTwistSource S T left north r0 w
+  change partialDeriv 0 (partialDeriv 0 q) z-partialDeriv 1 (partialDeriv 1 q) z-
+    2*(partialDeriv 0 σ z*partialDeriv 0 q z-partialDeriv 1 σ z*partialDeriv 1 q z)-
+    2*q z*(partialDeriv 0 a z*partialDeriv 0 p z-partialDeriv 1 a z*partialDeriv 1 p z)+
+    2*q z*((Z 0 z)^2-(Z 1 z)^2)=0∧
+    partialDeriv 0 (partialDeriv 1 q) z-partialDeriv 0 σ z*partialDeriv 1 q z-
+    partialDeriv 1 σ z*partialDeriv 0 q z-
+    q z*(partialDeriv 0 a z*partialDeriv 1 p z+partialDeriv 1 a z*partialDeriv 0 p z)+
+    2*q z*Z 0 z*Z 1 z=0∧(∑i:Fin 2,(Z i z)^2)=logCornerTwistSource S T left north r0 w
   refine ⟨?_,?_,?_⟩
   · rw [qdd 0 0,qdd 1 1,qd 0,qd 1,ad 0,ad 1,pd 0,pd 1,sd 0,sd 1,qv,Zd 0,Zd 1]
     rw [show -2*P w= -(2*P w) by ring,Real.exp_neg]
