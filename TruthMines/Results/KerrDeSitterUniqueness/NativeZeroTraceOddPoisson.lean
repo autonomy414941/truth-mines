@@ -228,7 +228,10 @@ private theorem half_test_pair_integrable {r:ℝ}{u w:E₂→ℝ}
     exact ⟨abs_le.mp hX,⟨hz.1.1.le,hz.1.2.le⟩⟩
   have hu:IntegrableOn u K:=(hi (-M) M (by linarith)).mono_set hsub
   have hW:IntegrableOn (fun z=>u z*w z) K:=
-    by simpa only [mul_comm] using hu.mul_of_top_right (hw.memLp_top_of_hasCompactSupport hK (volume.restrict K))
+    by
+      change Integrable (u*w) (volume.restrict K)
+      rw [mul_comm]
+      exact hu.mul_of_top_right (hw.memLp_top_of_hasCompactSupport hK (volume.restrict K))
   have e:K.indicator (fun z=>u z*w z)=fun z=>U.indicator u z*w z:=by
     funext z
     by_cases hz:z∈K
@@ -402,8 +405,12 @@ theorem zeroLineL1Trace_half_poisson {r:ℝ}(hr:0<r){u F ψ:E₂→ℝ}
         rw [←mul_div_assoc]
         apply (div_lt_iff₀ (by positivity : 0<2*D+1)).mpr
         nlinarith
-  have hAlim:=cutoff_pair_tends hAi (fun z hz=>by simp [A,uP,indicator_of_notMem hz])
-  have hBlim:=cutoff_pair_tends hBi (fun z hz=>by simp [B,FP,indicator_of_notMem hz])
+  have hAlim:=cutoff_pair_tends (r:=r) hAi (fun z hz=>by
+    change U.indicator u z*Δ ψ z=0
+    rw [indicator_of_notMem hz,zero_mul])
+  have hBlim:=cutoff_pair_tends (r:=r) hBi (fun z hz=>by
+    change U.indicator F z*ψ z=0
+    rw [indicator_of_notMem hz,zero_mul])
   have H(n:ℕ):
       (∫z,cornerEdgeCutoff n (z 1)*A z)+(∫z,E n z)=∫z,cornerEdgeCutoff n (z 1)*B z:=by
     let φ:=edgeTest n ψ
@@ -467,7 +474,7 @@ private theorem odd_pair {r:ℝ}{u w:E₂→ℝ}
   let b:=fun z=>U.indicator u z*w (H z)
   have ha:Integrable a:=half_test_pair_integrable hi hw hK
   have hb:Integrable b:=half_test_pair_integrable hi (hw.comp (angularReflect_smooth 0).continuous) (reflect_support hK)
-  have hc:Integrable (b∘H):=hb.comp_measurePreserving (angularReflect_preserving 0)
+  have hc:Integrable (b∘H):=(angularReflect_preserving 0).integrable_comp_emb H.measurableEmbedding |>.2 hb
   have e:(fun z=>zeroTraceOddExtension r u z*w z)=fun z=>a z-(b∘H) z:=by
     funext z
     unfold zeroTraceOddExtension a b;rw [Function.comp_apply,show H (H z)=z from reflect_involutive z];ring
