@@ -37,7 +37,7 @@ theorem fullCenterSheet_boundary (d : Fin 4) (v : ZMod (L d)) (p : Plaquette4D L
     simp [boundarySign, fullCenterSheet, hne, Ne.symm hne, shiftSite]
   · by_cases hn : ν = d
     · subst ν
-      simp [boundarySign, fullCenterSheet, hm, shiftSite]
+      simp [boundarySign, fullCenterSheet, hm, Ne.symm hm, shiftSite]
     · simp [boundarySign, fullCenterSheet, hm, hn]
 
 theorem windingTrace_fullCenterSheet (d : Fin 4) (x : Site4D L) (U : GaugeConfig 2 L) :
@@ -77,7 +77,7 @@ theorem windingTrace_expectation_zero (β : ℝ) (d : Fin 4) (x : Site4D L) :
   have hw (U : GaugeConfig 2 L) :
       boltzmannWeight β (flipConfig s U) = boltzmannWeight β U := by
     rw [← twistedWeight_false, twistedWeight_flipConfig]
-    simpa only [s, fullCenterSheet_boundary, Bool.false_xor, twistedWeight_false]
+    simp only [s, fullCenterSheet_boundary, Bool.false_xor, twistedWeight_false]
   have h := integral_mul_left_eq_self (μ := configHaar 2 L)
     (fun U => windingTrace d x U * boltzmannWeight β U) c
   change (∫ U, windingTrace d x (flipConfig s U) * boltzmannWeight β (flipConfig s U)
