@@ -108,24 +108,36 @@ def weightedEnvelope (support : P → Finset X) (z d : P → ℝ) (c : Cluster P
 theorem weightedEnvelope_nonneg (support : P → Finset X) (z d : P → ℝ) (c : Cluster P) :
     0 ≤ weightedEnvelope support z d c := by unfold weightedEnvelope; positivity
 
-/-- Native real cluster weights are dominated by the common envelope
-for every configuration with the same coefficient majorants. -/
-theorem clusterReal_abs_le_envelope (support : P → Finset X) {K z d : P → ℝ}
-    (hK : ∀ p, ‖K p‖ ≤ z p) (hz : ∀ p, 0 ≤ z p) (hd : ∀ p, 0 ≤ d p)
-    (c : Cluster P) :
-    ‖clusterReal support K c‖ ≤ weightedEnvelope support z d c := by
+/-- An actual real coefficient is dominated by the native complex
+Ursell coefficient evaluated at the absolute majorants. -/
+theorem clusterReal_abs_le (support : P → Finset X) {K z : P → ℝ}
+    (hK : ∀ p, ‖K p‖ ≤ z p) (hz : ∀ p, 0 ≤ z p) (c : Cluster P) :
+    ‖clusterReal support K c‖ ≤
+      ‖polymerClusterWeight (supportGraph support) (fun p => (z p : ℂ)) c‖ := by
   have h1 : ‖polymerClusterWeight (supportGraph support) (fun p => (K p : ℂ)) c‖ ≤
       ‖polymerClusterWeight (supportGraph support) (fun p => (z p : ℂ)) c‖ := by
     simp only [polymerClusterWeight,norm_mul,norm_prod,Complex.norm_real]
     gcongr with i
     simpa [Real.norm_of_nonneg (hz (c.2 i))] using hK (c.2 i)
-  have h2 : 1 ≤ Real.exp (∑ i, d (c.2 i)) :=
-    Real.one_le_exp (sum_nonneg fun i _ => hd (c.2 i))
-  calc
-    _ ≤ ‖polymerClusterWeight (supportGraph support) (fun p => (K p : ℂ)) c‖ :=
-      Complex.abs_re_le_norm _
-    _ ≤ ‖polymerClusterWeight (supportGraph support) (fun p => (z p : ℂ)) c‖ := h1
-    _ ≤ _ := le_mul_of_one_le_right (norm_nonneg _) h2
+  exact (Complex.abs_re_le_norm _).trans h1
+
+/-- The exponentially weighted real cluster weight is bounded by the
+same native envelope, uniformly in every configuration with |K|≤z. -/
+theorem clusterReal_weighted_le_envelope (support : P → Finset X) {K z d : P → ℝ}
+    (hK : ∀ p, ‖K p‖ ≤ z p) (hz : ∀ p, 0 ≤ z p) (c : Cluster P) :
+    ‖clusterReal support K c‖ * Real.exp (∑ i, d (c.2 i)) ≤
+      weightedEnvelope support z d c :=
+  mul_le_mul_of_nonneg_right (clusterReal_abs_le support hK hz c) (Real.exp_pos _).le
+
+/-- The unweighted deleted-cluster estimate uses the same envelope
+when the penalties are nonnegative. -/
+theorem clusterReal_abs_le_envelope (support : P → Finset X) {K z d : P → ℝ}
+    (hK : ∀ p, ‖K p‖ ≤ z p) (hz : ∀ p, 0 ≤ z p) (hd : ∀ p, 0 ≤ d p)
+    (c : Cluster P) :
+    ‖clusterReal support K c‖ ≤ weightedEnvelope support z d c :=
+  (le_mul_of_one_le_right (norm_nonneg _)
+    (Real.one_le_exp (sum_nonneg fun i _ => hd (c.2 i)))).trans
+      (clusterReal_weighted_le_envelope support hK hz c)
 
 def siteEnvelope (support : P → Finset X) (z d : P → ℝ) (x : X) : Cluster P → ℝ :=
   ({c : Cluster P | touches support {x} c} : Set (Cluster P)).indicator (weightedEnvelope support z d)
@@ -153,6 +165,26 @@ theorem siteEnvelope_bound (support : P → Finset X) (z d : P → ℝ) {a : P �
   refine ⟨summable_subtype_iff_indicator.mp hh.1,?_⟩
   rw [siteEnvelope,← tsum_subtype]
   exact hh.2
+
+/-- Source per-site quasilocal majorant: the same summable
+exponentially weighted envelope controls every physical configuration. -/
+theorem source_site_quasilocal (support : P → Finset X) (diam z : P → ℝ)
+    {κ ε : ℝ} (hε : ε ≤ 1) (hz : ∀ p, 0 ≤ z p)
+    (hn : ∀ p, (support p).Nonempty) (hs : SiteMajorant support diam z κ ε)
+    (single : X → P) (hsingle : ∀ x, support (single x) = {x}) (x : X) :
+    Summable (siteEnvelope support z (kpD support diam κ) x) ∧
+      (∑' c, siteEnvelope support z (kpD support diam κ) x c) ≤ ε ∧
+      ∀ (K : P → ℝ), (∀ p, ‖K p‖ ≤ z p) → ∀ c : Cluster P,
+        touches support {x} c →
+        ‖clusterReal support K c‖ * Real.exp (∑ i, kpD support diam κ (c.2 i)) ≤
+          siteEnvelope support z (kpD support diam κ) x c := by
+  have hh := siteEnvelope_bound support z (kpD support diam κ)
+    (weighted_kp_of_siteMajorant support diam z hε hz hn hs) single hsingle x
+  refine ⟨hh.1,?_,?_⟩
+  · simpa [kpA,size,hsingle] using hh.2
+  · intro K hK c hc
+    rw [siteEnvelope,Set.indicator_of_mem hc]
+    exact clusterReal_weighted_le_envelope support hK hz c
 
 /-- Uniform deletion bound for an arbitrary union U of sites, by the
 actual per-site bounds. The finite family may be any restriction. -/
