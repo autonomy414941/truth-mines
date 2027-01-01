@@ -26,7 +26,7 @@ first derivative bounds, on a common edge-centered disk. -/
 theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
     (hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)(hrδ:r0≤δ)(hδ:0<δ)
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(left north upper:Bool):
-    ∃tmin≥2,∃a>0,a≤(Real.pi/64)/64∧∃m₀>0,∃C≥0,∃H:ℝ≥0,
+    ∃tmin≥2,∃a>0,a≤(Real.pi/64)/64∧∃m₀>0,∃C≥0,∃H:NNReal,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
       tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
       (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
@@ -37,7 +37,7 @@ theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
       (∀z∈closedBall c (a/2), |u z|≤C∧‖fderiv ℝ u z‖≤C)∧
       (∀x v:ℝ,0<x → microscopicEuclidean (x,v)∈closedBall c (a/2) → 
         m₀*x≤u (microscopicEuclidean (x,v))∧u (microscopicEuclidean (x,v))≤C*x)∧
-      HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ u) (closedBall c (a/3)):=by
+      HolderOnWith H (1/3:NNReal) (fderiv ℝ u) (closedBall c (a/3)):=by
   let R:=Real.pi/64
   have hR:0<R:=by dsimp [R];positivity
   obtain ⟨t0,ht0,r,hrr,N,hN,H0⟩:=nativeCornerMatchedEdge_all_orders_uniform hΛ hr hry hrδ hδ hδπ hB hd hMmax
@@ -65,7 +65,10 @@ theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
   have hzero:microscopicEuclidean (0,0)=(0:E₂):=by ext i;fin_cases i<;>rfl
   have Hcomp:=H1 S T left north upper t ((le_max_right _ _).trans ht) hS hrx hb hM
     0 (by rw [abs_zero];positivity) (by simpa only [hzero] using hQb)
-  have hval:∀z∈closedBall c a, |u z|≤D:=by simpa only [add_zero] using Hcomp.1
+  have hval:∀z∈closedBall c a, |u z|≤D:=by
+    intro z hz
+    change |cornerNormalDensity S T left north upper r0 z/Real.exp m|≤D
+    exact Hcomp.1 z (by simpa only [add_zero] using hz)
   have hVm:(∫z in ball c a,|V z|^(4:ℝ))≤N:=by
     have E:=cornerEndpoint_normalPotential_moment S left north upper r0 t 0 a 4
     rw [add_zero,hzero] at E
@@ -89,7 +92,10 @@ theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
     simpa only [show 4*a/8=a/2 by ring] using Gbound.2.2.2
   have hComp' : ∀x v:ℝ,0<x → microscopicEuclidean (x,v)∈closedBall c a → 
       m₀*x≤u (microscopicEuclidean (x,v))∧u (microscopicEuclidean (x,v))≤D*x:=by
-    simpa only [add_zero] using Hcomp.2.1
+    intro x v hx hz
+    change m₀*x≤cornerNormalDensity S T left north upper r0 (microscopicEuclidean (x,v))/Real.exp m ∧
+      cornerNormalDensity S T left north upper r0 (microscopicEuclidean (x,v))/Real.exp m≤D*x
+    exact Hcomp.2.1 x v hx (by simpa only [add_zero] using hz)
   refine ⟨?_,?_,?_⟩
   · intro z hz
     exact ⟨(hval z (closedBall_subset_closedBall (by linarith) hz)).trans (le_max_left _ _),
