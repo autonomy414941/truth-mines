@@ -49,7 +49,7 @@ def spatialWinding (d : Fin 3) : SliceObs S 2 where
     have hw : shiftSiteN (0 : Site4D (sliceLengths S)) d.succ (S d) = 0 := by
       funext i
       by_cases hi : i = d.succ
-      · subst i; simp [shiftSiteN_coord, sliceLengths]
+      · subst i; simp [shiftSiteN_coord, sliceLengths]; exact ZMod.natCast_self (S d)
       · simp [shiftSiteN_coord, hi]
     rw [hw]
     unfold halfTrace
@@ -65,9 +65,10 @@ theorem spatialWinding_star (d : Fin 3) :
     star (spatialWinding (S := S) d) = spatialWinding d := by
   apply Subtype.ext
   ext V
-  simp [spatialWinding_real, SliceObs.instStar]
+  change (star (spatialWinding (S := S) d).1) V = (spatialWinding d).1 V
+  simp [ContinuousMap.star_apply, spatialWinding_real]
 
-private def insertTime {n : ℕ} (t : ZMod n) (x : Site4D (sliceLengths S)) :
+def insertTime {n : ℕ} (t : ZMod n) (x : Site4D (sliceLengths S)) :
     Site4D (Fin.cons n S) := Fin.cons t (fun j => x j.succ)
 
 private theorem insertTime_shift {n : ℕ} (t : ZMod n) (x : Site4D (sliceLengths S))
@@ -75,10 +76,16 @@ private theorem insertTime_shift {n : ℕ} (t : ZMod n) (x : Site4D (sliceLength
       shiftSite (insertTime t x) d.succ := by
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
-  · simp [insertTime, shiftSite, Fin.succ_ne_zero]
-  · by_cases h : j = d
-    · subst j; simp [insertTime, shiftSite]
-    · simp [insertTime, shiftSite, h]
+  · change t = Function.update (insertTime t x) d.succ ((insertTime t x) d.succ+1) 0
+    rw [Function.update_of_ne (Ne.symm (Fin.succ_ne_zero d))]
+    rfl
+  · change Function.update x d.succ (x d.succ+1) j.succ =
+      Function.update (insertTime t x) d.succ ((insertTime t x) d.succ+1) j.succ
+    by_cases h : j=d
+    · subst j; simp only [Function.update_self]; rfl
+    · have hh : j.succ ≠ d.succ := fun he => h (Fin.succ_inj.mp he)
+      rw [Function.update_of_ne hh, Function.update_of_ne hh]
+      rfl
 
 private theorem sliceHolonomy_eq {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
     (t : ZMod n) (d : Fin 3) (k : ℕ) (x : Site4D (sliceLengths S)) :
@@ -87,7 +94,7 @@ private theorem sliceHolonomy_eq {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-      rw [straightHolonomy, straightHolonomy, ih, insertTime_shift]
+      simp only [straightHolonomy, ih, insertTime_shift]
       congr 1
       simp only [sliceLift, dite_eq_left (Fin.succ_ne_zero d), spatialSliceAt, insertTime]
 
@@ -113,7 +120,10 @@ def adjacentWord (F G : SliceObs S 2) : Word S 2 := ⟨[F], G⟩
 private theorem initialWord_slice {n : ℕ} [NeZero n] (F : SliceObs S 2) (t : ZMod n) :
     (initialWord F).slice n t = if t=0 then F else 1 := by
   classical
-  have hv : ((ZMod.finEquiv n).symm t).val = t.val := rfl
+  have hv : ((ZMod.finEquiv n).symm t).val = t.val := by
+    cases n with
+    | zero => exact (NeZero.ne 0 rfl).elim
+    | succ n => rfl
   rw [Word.slice, hv]
   by_cases ht : t=0
   · simp [ht, initialWord, Word.pad, Word.width]
@@ -126,12 +136,15 @@ private theorem adjacentWord_slice {n : ℕ} [NeZero n] (hn : 2 ≤ n)
     (F G : SliceObs S 2) (t : ZMod n) :
     (adjacentWord F G).slice n t = if t=0 then F else if t=1 then G else 1 := by
   classical
-  have hv : ((ZMod.finEquiv n).symm t).val = t.val := rfl
+  have hv : ((ZMod.finEquiv n).symm t).val = t.val := by
+    cases n with
+    | zero => exact (NeZero.ne 0 rfl).elim
+    | succ n => rfl
   rw [Word.slice, hv]
   by_cases ht : t=0
   · simp [ht, adjacentWord, Word.pad, Word.width]
   · by_cases h1 : t=1
-    · have hval : t.val = 1 := by rw [h1]; exact ZMod.val_one' (by omega : n ≠ 1)
+    · have hval : t.val = 1 := by rw [h1]; exact ZMod.val_one'' (by omega : n ≠ 1)
       simp [hval, ht, h1, adjacentWord, Word.pad, Word.width]
     · have hval0 : t.val ≠ 0 := fun h => ht (by
         rw [← ZMod.natCast_zmod_val t, h, Nat.cast_zero])
@@ -148,9 +161,12 @@ theorem initialWord_expectation {n : ℕ} [NeZero n] (β : ℝ) (F : SliceObs S 
   congr 1
   funext U
   simp only [initialWord_slice]
-  apply Finset.prod_eq_single (0 : ZMod n)
-  · intro b _ hb; simp [hb, SliceObs.instOne]
-  · simp
+  calc
+    _ = (if (0:ZMod n)=0 then F else 1).1 (spatialSliceAt U 0) := by
+      apply Finset.prod_eq_single (0 : ZMod n)
+      · intro b _ hb; simp [hb, SliceObs.instOne]
+      · simp
+    _ = _ := by simp
 
 theorem adjacentWord_expectation {n : ℕ} [NeZero n] (hn : 2 ≤ n) (β : ℝ)
     (F G : SliceObs S 2) :
@@ -163,10 +179,11 @@ theorem adjacentWord_expectation {n : ℕ} [NeZero n] (hn : 2 ≤ n) (β : ℝ)
   have h01 : (0 : ZMod n) ≠ 1 := by
     intro h
     have hv := congrArg ZMod.val h
-    rw [ZMod.val_zero, ZMod.val_one' (by omega : n ≠ 1)] at hv
+    rw [ZMod.val_zero, ZMod.val_one'' (by omega : n ≠ 1)] at hv
     omega
   simp only [adjacentWord_slice hn]
-  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun t : ZMod n => t=0 ∨ t=1)]
+  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun t : ZMod n => t=0 ∨ t=1)
+    (fun t => (if t=0 then F else if t=1 then G else 1).1 (spatialSliceAt U t))]
   have he : Finset.univ.filter (fun t : ZMod n => t=0 ∨ t=1) = {0,1} := by
     ext t; simp
   rw [he, Finset.prod_insert (by simpa using h01)]
