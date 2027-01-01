@@ -108,7 +108,7 @@ theorem staticCornerEvenConformalSource_holder
   have hUB(z:E₂)(hz:z∈B):‖G z‖≤M₁:=(hM₀ z hz).trans (le_max_left _ _)
   have hL₀'(z:E₂)(hz:z∈B):‖fderiv ℝ G z‖≤L₁:=by
     have hsub':B⊆closedBall c (a/2):=closedBall_subset_closedBall hba.le
-    have H:=hK.dist_le (hsub' hz) (mem_closedBall_self (by linarith:b≤a/2).trans' hb.le)
+    have H:=hK.dist_le (hsub' hz) (mem_closedBall_self (by linarith:0≤a/2))
     rw [dist_eq_norm] at H
     have H':‖iteratedFDeriv ℝ 2 h z-iteratedFDeriv ℝ 2 h c‖≤(K:ℝ)*b^(1/3:ℝ):=by
       norm_num at H
@@ -312,7 +312,7 @@ theorem staticCornerEvenConformal_local_C2 {r ρ:ℝ}(hρ:0<ρ)(hρr:2*ρ<r)
 /-- Actual common signed strip C²/Holder data for the even conformal
 extension. Only local Hessian constants are needed. -/
 theorem staticCornerEvenConformal_C2_of_selected
-    {Λ Dstar r R a ρ M W:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(hr:0<r)(hrπ:r≤Real.pi/8)(hR:0<R)
+    {Λ Dstar r R a ρ M W:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(_hr:0<r)(hrπ:r≤Real.pi/8)(hR:0<R)
     (hρ:0<ρ)(hρr:2*ρ<2*r)(hρR:4*ρ≤R/4)(hρa:2*ρ<a/2)(hρ1:4*ρ≤1)
     (hM:0≤M)(hW:0≤W)
     (v p σ conf g:E₂→ℝ)(upper:Bool)(Kc Kg:ℝ≥0)
