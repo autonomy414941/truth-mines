@@ -81,7 +81,9 @@ theorem staticCornerEvenConformalSource_holder
     (conf h:E₂→ℝ)
     (hConf:ContDiffOn ℝ 1 conf (nativeCornerStrip (-R/2) (R/2)))
     (hB:∀z:E₂,|z 1|≤R/4→|conf z|≤M∧‖fderiv ℝ conf z‖≤W)
-    (hh:ContDiffOn ℝ 2 h (nativeCornerStrip (-a/2) (a/2))):
+    (hh:ContDiffOn ℝ 2 h (nativeCornerStrip (-a/2) (a/2)))
+    (hHess:∀t:ℝ,∃K:ℝ≥0,HolderOnWith K (1/3:ℝ≥0) (iteratedFDeriv ℝ 2 h)
+      (closedBall (microscopicEuclidean (t,0)) (a/2))):
     ∀t:ℝ,∃J:ℝ≥0,HolderOnWith J (1/4:ℝ≥0) (staticCornerEvenConformalSource Λ Dstar conf h)
       (closedBall (microscopicEuclidean (t,0)) b):=by
   intro t
@@ -97,21 +99,31 @@ theorem staticCornerEvenConformalSource_holder
     have H:=abs_le.mp (cornerClosedBall_normal hz)
     exact ⟨by linarith [H.1],by linarith [H.2]⟩
   have hG:ContDiffOn ℝ 1 G U:=hh.fderiv_of_isOpen hU (by norm_num)
-  have hGD:ContDiffOn ℝ 0 (fderiv ℝ G) U:=hG.fderiv_of_isOpen hU (by norm_num)
   obtain ⟨M₀,hM₀⟩:=(isCompact_closedBall c b).exists_bound_of_continuousOn (hG.continuousOn.mono hsub)
-  have hGDnorm:ContinuousOn (fun z=>‖fderiv ℝ G z‖) (closedBall c b):=hGD.continuousOn.norm.mono hsub
-  obtain ⟨L₀,hL₀⟩:=(isCompact_closedBall c b).exists_bound_of_continuousOn hGDnorm
-  have hL₀'(z:E₂)(hz:z∈B):‖fderiv ℝ G z‖≤L₀:=by
-    simpa only [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)] using hL₀ z hz
+  obtain ⟨K,hK⟩:=hHess t
   let M₁:=max M₀ 0
-  let L₁:=max L₀ 0
+  let L₁:=‖iteratedFDeriv ℝ 2 h c‖+(K:ℝ)*b^(1/3:ℝ)
   have hM₁:0≤M₁:=le_max_right _ _
-  have hL₁:0≤L₁:=le_max_right _ _
+  have hL₁:0≤L₁:=by dsimp [L₁];positivity
   have hUB(z:E₂)(hz:z∈B):‖G z‖≤M₁:=(hM₀ z hz).trans (le_max_left _ _)
+  have hL₀'(z:E₂)(hz:z∈B):‖fderiv ℝ G z‖≤L₁:=by
+    have hsub':B⊆closedBall c (a/2):=closedBall_subset_closedBall hba.le
+    have H:=hK.dist_le (hsub' hz) (mem_closedBall_self (by linarith:b≤a/2).trans' hb.le)
+    rw [dist_eq_norm] at H
+    have H':‖iteratedFDeriv ℝ 2 h z-iteratedFDeriv ℝ 2 h c‖≤(K:ℝ)*b^(1/3:ℝ):=by
+      norm_num at H
+      exact H.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg hz (by norm_num)) K.coe_nonneg)
+    rw [←norm_iteratedFDeriv_one G]
+    change ‖iteratedFDeriv ℝ 1 (fderiv ℝ h) z‖≤L₁
+    rw [norm_iteratedFDeriv_fderiv]
+    have J:=norm_add_le (iteratedFDeriv ℝ 2 h z-iteratedFDeriv ℝ 2 h c) (iteratedFDeriv ℝ 2 h c)
+    rw [sub_add_cancel] at J
+    dsimp [L₁]
+    linarith
   have hLipG(x:E₂)(hx:x∈B)(y:E₂)(hy:y∈B):‖G x-G y‖≤L₁*dist x y:=by
     have H:=(convex_closedBall c b).norm_image_sub_le_of_norm_fderiv_le
       (fun z hz=>(hG.contDiffAt (hU.mem_nhds (hsub hz))).differentiableAt (by simp))
-      (fun z hz=>(hL₀' z hz).trans (le_max_left _ _)) hy hx
+      (fun z hz=>hL₀' z hz) hy hx
     simpa only [dist_eq_norm] using H
   have hFold:MapsTo evenNormalFold B B:=cornerEvenFold_maps_closedBall t b
   have hKG(x:E₂)(hx:x∈B)(y:E₂)(hy:y∈B):
@@ -361,7 +373,7 @@ theorem staticCornerEvenConformal_C2_of_selected
   have hN(t:ℝ):partialDeriv 1 f (microscopicEuclidean (t,0))=0:=by
     let c:=microscopicEuclidean (t,0)
     have hcP:c∈P:=⟨by change -r'<0;linarith,by change 0<r';linarith⟩
-    change partialDeriv 1 (conf+g) c=0
+    change partialDeriv 1 (fun y=>conf y+g y) c=0
     rw [partialDeriv_add
       ((hConf.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hc' hcP))).differentiableAt (by simp))
       ((hg.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hg' hcP))).differentiableAt (by simp)),
@@ -409,7 +421,7 @@ theorem staticCornerEvenConformal_C2_of_selected
       _≤‖fderiv ℝ conf x-fderiv ℝ conf y‖+‖fderiv ℝ g x-fderiv ℝ g y‖:=norm_add_le _ _
       _≤_:=by norm_num;nlinarith
   have hF:=staticCornerEvenConformalSource_holder hΛ hD hR (by positivity:0<2*ρ)
-    (by linarith:2*(2*ρ)≤R/4) hρa hρ1 hM hW conf H hConf hB hEvenC
+    (by linarith:2*(2*ρ)≤R/4) hρa (by linarith:2*(2*ρ)≤1) hM hW conf H hConf hB hEvenC hEvenH
   obtain ⟨hSmooth,hEq⟩:=staticCornerEvenConformal_positive_poisson (Λ:=Λ) (Dstar:=Dstar)
     (by linarith: r'≤Real.pi/2) v p σ conf g upper hv hp hσ hpos hQ hP hS
     (fun z hz=>heG z ⟨hz.1,hz.2.trans_le hr'g⟩)
