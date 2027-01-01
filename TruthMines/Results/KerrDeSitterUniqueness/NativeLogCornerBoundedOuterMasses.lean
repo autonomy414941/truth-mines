@@ -113,6 +113,7 @@ theorem nativeLogCorner_bounded_outer_axis_masses (S : Space) (T : GlobalTwist S
   obtain ⟨ig,ih,ng,nh,bh,bg⟩ := nativeLogCorner_outerAxis_normalization_mass S T left north
     hr hrx hry hrδ hδ hδπ hB hd hdr htwist hD (Subset.rfl)
   have hg (p : OrbitPlane) : Gc (microscopicEuclidean p)=F p := by
+    change logCornerAxisGradient S left north r0 (microscopicEuclidean p)=F p
     rw [logCornerAxisGradient_native S left north hr,microscopicEuclidean_plane]
   have hh (p : OrbitPlane) : Hc (microscopicEuclidean p)=H p := by
     change -conformalLaplacian 1 (logCornerW S T left north r0 (axisSquareEta B))
