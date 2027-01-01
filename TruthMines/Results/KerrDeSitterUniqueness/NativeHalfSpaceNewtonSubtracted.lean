@@ -138,7 +138,8 @@ theorem halfNewton_subtracted_radial_bound {m:ℕ}{R:ℝ}(hR:0<R)
       have hkB:=hsize y h hy
       calc
         _≤M*((K:ℝ)*‖x-y‖^(α:ℝ))*(C*radialPower (Ioo 0 r) (-(m+1:ℕ):ℝ) (x-y)):=by
-          gcongr <;> first | exact hχM y h | exact hdist | exact hkB
+          gcongr
+          exact hχM y h
         _=_:=by
           dsimp [D,radialPower]
           by_cases H:‖x-y‖∈Ioo 0 r

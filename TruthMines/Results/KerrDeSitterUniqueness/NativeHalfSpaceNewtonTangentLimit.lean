@@ -32,7 +32,7 @@ def halfNewtonTangentialHessian {m:ℕ}(c:E (m+1))(R:ℝ)
       χ y*(f y-f x)*partialDeriv i (partialDeriv j (gamma (m+1))) (x-y))+
     f x*(∫y in halfSpaceSet m,partialDeriv i χ y*partialDeriv j (gamma (m+1)) (x-y))
 
-private theorem halfNewton_cutoff_separated {m:ℕ}{R:ℝ}(hR:0<R)(c:E (m+1))
+private theorem halfNewton_cutoff_separated {m:ℕ}{R:ℝ}(_hR:0<R)(c:E (m+1))
     (χ:E (m+1)→ℝ)(hχ1:EqOn χ (fun _=>1) (ball c (2*R)))
     (i:Fin (m+1))(x:E (m+1))(hx:x∈closedBall c R)
     (y:E (m+1))(hy:partialDeriv i χ y≠0):R≤‖x-y‖:=by
@@ -101,7 +101,9 @@ theorem halfNewton_tangential_cutoff_error {m:ℕ}(hm:2≤m)
     have hdist:‖x-y‖<5*R:=by
       have h:=dist_triangle x c y
       rw [dist_comm c y,dist_eq_norm x y] at h
-      linarith [hx.2,hy.2]
+      have hxr:dist x c≤R:=hx.2
+      have hyr:dist y c≤3*R:=hy.2
+      linarith
     have hpos:0<‖x-y‖:=norm_pos_iff.mpr (sub_ne_zero.mpr hne.symm)
     rw [radialPower,indicator_of_mem (show ‖x-y‖∈Ioo 0 (5*R) from ⟨hpos,hdist⟩)]
     exact gamma_second_partial_bound (by omega:3≤m+1) i j (sub_ne_zero.mpr hne.symm)
@@ -159,7 +161,7 @@ theorem halfNewton_tangential_cutoff_error {m:ℕ}(hm:2≤m)
       fun y _ hy=>HC0 ε hε.1 i j _ (sub_ne_zero.mpr hy.symm)
     have hDm:Measurable (fun z=>kε z-k z):=(partial_kernel_measurable _ _).sub hk
     obtain ⟨_,hDef⟩:=halfNewton_subtracted_radial_bound hR c χ f hχ.continuous hα hf
-      hM hχM (by positivity:0<3*ε) hC0 (fun z=>kε z-k z) hDm x hx hDsize
+      hM hχM (mul_pos (by norm_num:0<(3:ℝ)) hε.1) hC0 (fun z=>kε z-k z) hDm x hx hDsize
     have E:(∫y in A,χ y*(f y-f x)*kε (x-y))-
         (∫y in A,χ y*(f y-f x)*k (x-y))=
         ∫y in A,χ y*(f y-f x)*(kε (x-y)-k (x-y)):=by
@@ -247,12 +249,14 @@ theorem halfNewton_tangential_gradient_derivative {m:ℕ}(hm:2≤m)
   let L:=fun t:ℝ=>x+t • stdBasis i
   have hL:MapsTo L (Ioo (-d) d) D:=by
     intro t ht
-    have hN:(stdBasis i:E (m+1)) 0=0:=by simp [stdBasis,EuclideanSpace.single,hi,Ne.symm hi]
     have J:dist (L t) x=|t|:=by
       rw [dist_eq_norm,show L t-x=t•stdBasis i by unfold L;abel,norm_smul,Real.norm_eq_abs,norm_stdBasis,mul_one]
     refine ⟨?_,?_⟩
     · change 0≤(x+t • stdBasis i) 0
-      simp [hN,hx.1]
+      have E:(x+t • stdBasis i) 0=x 0:=by
+        simp [stdBasis,EuclideanSpace.single,Ne.symm hi]
+      rw [E]
+      exact hx.1
     · change dist (L t) c≤R
       have E:=dist_triangle (L t) x c
       rw [J] at E
@@ -261,8 +265,8 @@ theorem halfNewton_tangential_gradient_derivative {m:ℕ}(hm:2≤m)
       linarith
   have hLine(t:ℝ):HasDerivAt L (stdBasis i) t:=by
     simpa only [L,one_smul] using ((hasDerivAt_id' t).smul_const (stdBasis i)).const_add x
-  have hUni:TendstoUniformlyOn (fun n=>Hε n∘L) (H∘L) atTop (Ioo (-d) d):=
-    (hHlim.comp L).mono hL
+  have hUni:TendstoUniformlyOn (fun n t=>Hε n (L t)) (fun t=>H (L t)) atTop (Ioo (-d) d):=by
+    simpa only [Function.comp_def] using (hHlim.comp L).mono hL
   have hDer(n:ℕ)(t:ℝ)(_ht:t∈Ioo (-d) d):
       HasDerivAt (fun s=>partialDeriv j (Uε n) (L s)) (Hε n (L t)) t:=by
     have J:=(cutGamma_convolution_coordinate_second (by omega:3≤m+1) (hε n).1 hFI i j).1 (L t)
