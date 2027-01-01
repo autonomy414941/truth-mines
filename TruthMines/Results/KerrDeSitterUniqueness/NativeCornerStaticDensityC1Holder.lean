@@ -130,7 +130,7 @@ theorem staticDensity_lift4_C1_holder_at_radius {r:ℝ}(hr:0<r)
     (he.eventuallyEq_of_mem (isOpen_ball.mem_nhds (hs hz))).fderiv_eq
   intro x hx y hy
   rw [hD x hx,hD y hy]
-  exact hKH (ball_subset_closedBall (hs hx)) (ball_subset_closedBall (hs hy))
+  exact hKH x (ball_subset_closedBall (hs hx)) y (ball_subset_closedBall (hs hy))
 
 /-- Actual positive-window density regularity at one common radius
 before all time centers and both edges. The Hölder constants themselves
