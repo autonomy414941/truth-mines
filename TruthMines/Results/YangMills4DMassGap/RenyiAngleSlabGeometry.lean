@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.YangMills4DMassGap.RenyiAngle
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory SU2WilsonBessel
 open _root_.MeasureTheory Finset Set Filter
 open scoped BigOperators
 
@@ -52,6 +52,7 @@ private theorem translated_time {m : ℕ} (hL : L 0=4*m) (hm : 2≤m)
   obtain ⟨e',he',rfl⟩ := Finset.mem_map.mp he
   rcases e' with ⟨x,i⟩
   have ht := renyiSlab_time he'
+  change (x 0).val≤m-1 ∨ 3*m+2≤(x 0).val at ht
   have hv := ZMod.val_lt (x 0)
   change (m+2≤(timeShiftSite ((2*m:ℕ):ZMod (L 0)) x 0).val) ∧
     (timeShiftSite ((2*m:ℕ):ZMod (L 0)) x 0).val≤3*m-1
@@ -64,10 +65,16 @@ private theorem plaquetteEdge_time (p : Plaquette4D L) (i : Fin 4) :
   fin_cases i
   · exact Or.inl rfl
   · by_cases h : p.1.2.1=0
-    · right; simp [WilsonGradient.plaquetteEdge,shiftSite,h]
+    · right
+      change shiftSite p.1.1 p.1.2.1 0 = _
+      rw [h]
+      simp [shiftSite]
     · left; simp [WilsonGradient.plaquetteEdge,shiftSite,Function.update_of_ne (Ne.symm h)]
   · by_cases h : p.1.2.2=0
-    · right; simp [WilsonGradient.plaquetteEdge,shiftSite,h]
+    · right
+      change shiftSite p.1.1 p.1.2.2 0 = _
+      rw [h]
+      simp [shiftSite]
     · left; simp [WilsonGradient.plaquetteEdge,shiftSite,Function.update_of_ne (Ne.symm h)]
   · exact Or.inl rfl
 
@@ -109,9 +116,9 @@ theorem renyiSlab_plaquetteSeparated {m : ℕ} (hL : L 0=4*m) (hm : 2≤m) :
       have hv := ZMod.val_lt (p.1.1 0)
       rcases h3 with h3|h3 <;> rcases h4 with h4|h4 <;>
         rw [h3] at h1 <;> rw [h4] at h2 <;>
-        simp only [val_succ] at h1 h2 <;> (split_ifs at h1 h2 <;> omega)
+        (try simp only [val_succ] at h1 h2) <;> (try split_ifs at h1 h2) <;> omega
 
-private def slabZeroWeight (p : Plaquette4D L) : ℝ :=
+def slabZeroWeight (p : Plaquette4D L) : ℝ :=
   if p.1.2.1=0 then if p.1.1 0=0 then 1 else 0
   else if p.1.1 0=0 ∨ p.1.1 0=1 then 1/2 else 0
 
@@ -131,6 +138,7 @@ private theorem slabZeroWeight_support {m : ℕ} (hL : L 0=4*m) (hm : 2≤m)
     rw [← Nat.cast_one]
     exact ZMod.val_natCast_of_lt (by omega)
   rcases p with ⟨⟨z,a,b⟩,hab⟩
+  change a<b at hab
   by_cases ha : a=0
   · have hz : z 0=0 := by
       by_contra hn

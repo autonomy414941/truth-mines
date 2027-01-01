@@ -145,6 +145,8 @@ private theorem variance_term_le {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) (i
   · have hh : T.mass p i=0 := by simp [ThermalTransfer.mass,← show ell=T.value i from rfl,hz,
         zero_pow (by omega : p≠0)]
     rw [hh,zero_mul]
+    have hλ : 0≤ell := T.nonneg i
+    have hZ := (T.pos p (by omega)).le
     positivity
   · have hscore : energyScore T p A i - (p:ℝ)*(T.mean p 1 A).re =
         (p:ℝ)*(⟪T.basis i,B (T.basis i)⟫_ℂ).re/ell := by
@@ -226,7 +228,8 @@ theorem insertionContrast_bounds {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) :
     (fun i => by
       rw [Real.norm_eq_abs,sq_abs,escort_eq T (p:=p) (by omega)]
       field_simp [hs.ne']
-      ring_nf)
+      ring_nf
+      exact le_rfl)
   rw [Real.norm_eq_abs] at hcs
   change |insertionContrast T p A/2|^2 ≤ escortChi T p * scoreVariance T p A at hcs
   constructor

@@ -135,7 +135,10 @@ theorem window_angle_separation :
   have hx : (23/1000:ℝ)/2=23/2000 := by norm_num
   have hy : (3/50:ℝ)/2=3/100 := by norm_num
   rw [hx,hy]
-  linarith
+  have hm' : atanLowerPrimitive y-atanLowerPrimitive x ≤ Real.arctan y-Real.arctan x := by
+    linarith only [hm]
+  have hdiff := sub_le_sub hl hu
+  exact hr.trans (mul_le_mul_of_nonneg_left (hm'.trans hdiff) (by norm_num))
 
 /-- Actual finite-window estimate under the log-purity and insertion
 derivative hypotheses. Continuity and the endpoint crossing are explicit. -/
@@ -158,8 +161,8 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
     · intro x hx
       rw [interior_Icc] at hx
       have h := angle_rate_bound (hD x hx) (ha x hx) (hcov x hx)
-      have hd : HasDerivAt f (K-D x/(2*Real.sqrt (Real.exp (α x/2)-1))) x :=
-        ((hasDerivAt_id x).const_mul K).sub h.1
+      have hd : HasDerivAt f (K-D x/(2*Real.sqrt (Real.exp (α x/2)-1))) x := by
+        simpa only [mul_one] using ((hasDerivAt_id x).const_mul K).sub h.1
       rw [hd.deriv]
       exact sub_nonneg.mpr ((abs_le.mp h.2).2)
   have h := hmono ⟨le_rfl,hbc.le⟩ ⟨hbc.le,le_rfl⟩ hbc.le
