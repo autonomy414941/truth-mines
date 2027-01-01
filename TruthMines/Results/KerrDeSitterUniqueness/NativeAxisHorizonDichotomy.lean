@@ -191,7 +191,7 @@ theorem native_horizon_axis_distance_dichotomy
     intro t _;exact (Real.arccos_cos (img t).2.1 (img t).2.2).symm
   have yc':ContinuousOn Y (Ioc 0 L):=ycont.mono (fun t ht=>⟨ht.1.le,ht.2⟩)
   let C':=(S.μ⁻¹+2*Real.pi)*C
-  have C'0:0≤C':=by dsimp [C'];positivity
+  have C'0:0≤C':=mul_nonneg (add_nonneg (inv_nonneg.mpr S.μ_pos.le) (by positivity)) C0.le
   have Hc:ContinuousOn (fun t=>horizontalRodTest (γ t)) (Icc 0 L):=by
     have Li:LipschitzOnWith ⟨C',C'0⟩ (fun t=>horizontalRodTest (γ t)) (Icc 0 L):=
       LipschitzOnWith.of_dist_le_mul fun s hs t ht=>by
@@ -261,11 +261,12 @@ theorem native_horizon_axis_distance_dichotomy
         rw [Real.exp_add,Real.exp_log P,completionDensity,mul_comm]
       have M:areaScale F (γ t)=W (Y t)^2:=by
         unfold areaScale
-        rw [show 2*F.k (γ t)=F.k (γ t)+F.k (γ t) by ring,Real.exp_add,U,G]
+        rw [show 2*F.k (γ t)=F.k (γ t)+F.k (γ t) by ring,Real.exp_add,U,G,pow_two]
         rfl
       have A:=(jets t ht).2.1
       unfold areaMetric at A
-      rw [M,D,(dy t ht).deriv]
+      rw [M,D] at A
+      rw [(dy t ht).deriv]
       simpa [pow_two] using A
     left
     change L=_
@@ -281,6 +282,44 @@ theorem native_horizon_axis_distance_dichotomy
         tendsto_nhdsWithin_iff.mpr ⟨continuousAt_id.tendsto.mono_left nhdsWithin_le_nhds,win⟩
       simpa only [Y,y0,Function.comp_id] using ((ycont 0 ⟨le_rfl,L0.le⟩).tendsto.comp H)
     exact False.elim (native_interior_rod_horizon_arc_impossible S T hJ L0 hc (fun t _=>img t)
-      inside (by rw [endp];rfl) (by rw [endp];exact py) ylim (fun t ht=>(data t (Ioo_subset_Icc_self ht)).1) iso)
+      inside (by rw [endp]) (by rw [endp];exact py) ylim (fun t ht=>(data t (Ioo_subset_Icc_self ht)).1) iso)
+
+
+/-- The northern and southern distance alternatives in the orientation
+used in the horizon index argument, before identifying the pole distance
+with the smaller horizon length. -/
+theorem native_right_horizon_distance_pair
+    (S:Space)(T:GlobalTwist S)(hJ:T.J≠0){y:ℝ}(hy:y∈Icc (0:ℝ) Real.pi):
+    let d:=finiteAreaDistance S.μ (nativeAreaFields S T) Dπ
+    let f:=d (0,0) (Real.pi,y)
+    let g:=d (0,Real.pi) (Real.pi,y)
+    let m:=d (0,0) (0,Real.pi)
+    let s:=∫z in (0:ℝ)..y,meridianDensity S (Real.pi,z)
+    let a:=∫z in (0:ℝ)..Real.pi,meridianDensity S (Real.pi,z)
+    (f=s∨f=m+g)∧(g=a-s∨g=m+f):=by
+  dsimp only
+  let W:=fun z:ℝ=>meridianDensity S (Real.pi,z)
+  have WC:Continuous W:=(meridianDensity_smooth S).continuous.comp (continuous_const.prodMk continuous_id)
+  have W0(z:ℝ)(hz:z∈Icc (0:ℝ) Real.pi):0≤W z:=by
+    change 0≤S.V (Real.pi,z)*Real.exp (S.a (Real.pi,z))
+    unfold TwoHorizonStationaryAxisymmetricDeSitterSpacetime4.V
+    exact mul_nonneg (mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hz.1 hz.2)
+      (vProfile_pos S _).le) (Real.exp_pos _).le
+  have N:0≤∫z in (0:ℝ)..y,W z:=
+    intervalIntegral.integral_nonneg hy.1 (fun z hz=>W0 z ⟨hz.1,hz.2.trans hy.2⟩)
+  have P:0≤∫z in y..Real.pi,W z:=
+    intervalIntegral.integral_nonneg hy.2 (fun z hz=>W0 z ⟨hy.1.trans hz.1,hz.2⟩)
+  have A:|∫z in Real.pi..y,W z|=(∫z in (0:ℝ)..Real.pi,W z)-(∫z in (0:ℝ)..y,W z):=by
+    rw [intervalIntegral.integral_symm,abs_neg,abs_of_nonneg P]
+    have H:=intervalIntegral.integral_add_adjacent_intervals (WC.intervalIntegrable 0 y)
+      (WC.intervalIntegrable y Real.pi)
+    linarith only [H]
+  have lo:=native_horizon_axis_distance_dichotomy S T hJ (c:=0) (Or.inl rfl) hy
+  have up:=native_horizon_axis_distance_dichotomy S T hJ (c:=Real.pi) (Or.inr rfl) hy
+  dsimp only at lo up
+  constructor
+  · simpa only [sub_zero,abs_of_nonneg N] using lo
+  · have E:=rod_distance_symmetric S.μ (nativeAreaFields S T) (0,Real.pi) (0,0)
+    simpa only [sub_self,A,E] using up
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
