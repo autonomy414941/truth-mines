@@ -222,7 +222,7 @@ The radial correction in sbar is exactly the coordinate Hessian correction. -/
 theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left north:Bool)
     {r0:ℝ}(hr:0<r0){z:OrbitPlane}(hz:logCornerMap S.μ left north r0 z∈Exterior):
     let R:=logCornerR S T left north r0
-    let A:=logCornerA S T left north r0
+    let A:=logCornerA S left north r0
     let P:=logCornerP S T left north r0
     let sbar:=logCornerSigma S left north r0
     let Y:=logCornerActualY S T left north r0
@@ -243,7 +243,7 @@ theorem nativeLogCorner_traceless_constraints (S:Space)(T:GlobalTwist S)(left no
   let sx:=logCornerSign left
   let sy:=logCornerSign north
   let R:=logCornerR S T left north r0
-  let A:=logCornerA S T left north r0
+  let A:=logCornerA S left north r0
   let P:=logCornerP S T left north r0
   let sbar:=logCornerSigma S left north r0
   let Y:=logCornerActualY S T left north r0
