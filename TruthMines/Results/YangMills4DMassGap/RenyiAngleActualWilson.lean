@@ -104,6 +104,7 @@ theorem originalScoreCovariance_nonneg {b : ℝ} (hb : 0<b) (j : Fin p)
 
 /-- The literal canonical energy insertion uses only the separated slab
 that contains the two adjacent spatial slices and the intervening temporal links. -/
+omit [NeZero p] in
 theorem originalSlabScore_zero_supported {m : ℕ} (hp : p=4*m) (hm : 2≤m)
     (U V : GaugeConfig N Box) (hUV : ∀ e∈renyiSlab m,U e=V e) :
     originalSlabScore (0:ZMod p) U=originalSlabScore 0 V := by
@@ -274,7 +275,6 @@ theorem wilson_renyi_halfPeriod_heatBath_bound {m : ℕ} (hp : p=4*m) (hm : 2≤
   have hj : ZMod.finEquiv p j=((2*m:ℕ):ZMod p) := by
     apply ZMod.val_injective p
     rw [hv,ZMod.val_natCast_of_lt (by omega : 2*m<p)]
-    rfl
   have h := wilson_renyi_angle_deriv_bound_all (N:=N) (S:=S) hb j
     (by dsimp [j]; omega) (by dsimp [j]; omega)
   rw [hj] at h
