@@ -63,6 +63,36 @@ private theorem lap_target {μ Λ : ℝ} {F : Fields} {Ω : Set OrbitPlane} (O :
   rw [lap_congr μ F.k (logDensity F) E,lap_linear μ F.k (logDensity F) u (contDiffAt_const.mul J),
     lap_scale_fun μ F.k (logDensity F) J]
 
+theorem target_energy_identity_of_components {F:Fields}{Ω:Set OrbitPlane}{μ Λ:ℝ}
+    (hm:0<μ)(hΩ:IsOpen Ω)(S:F.Solves μ Λ Ω){y:OrbitPlane}(hp:y∈Ω)
+    (hRic:AreaWarpedRicciComponents μ Λ F y)(V3:ContDiffAt ℝ 3 F.axial y)(Y3:ContDiffAt ℝ 3 F.twist y) :
+    let w:=logRadius F; let e:=energy μ F y
+    lap μ F.k (logDensity F) (energy μ F) y/2 =
+      2*firstTargetSq μ F y+secondTargetSq μ F y/2+
+      4*(gradSq μ F.k w y)^2+2*(spinPair μ F w y)^2+(spinSq μ F y)^2/4+
+      (4*Λ/(F.axial y)^2)*e := by
+  let w:=logRadius F; let l:=logDensity F
+  have N:=hΩ.mem_nhds hp
+  have u:=S.Ureg.contDiffAt N; have v:=S.Vreg.contDiffAt N
+  have nv:=(S.positive _ hp).2; have Y:=S.Yreg.contDiffAt N
+  have k : ContDiffAt ℝ 2 F.k y:=(S.Areg.contDiffAt N).add (v.log nv.ne')
+  have W:=lapse_energy_identity_of_components hm hΩ S hp hRic V3
+  have J:=spin_energy_identity_of_components hm hΩ S hp hRic Y3
+  have L:=lap_target hΩ S hp V3 Y3
+  have E:=energy_eq_components μ F (v.differentiableAt (by norm_num)) nv
+  have D':=pairing_spinSq hm.ne' (k.differentiableAt (by norm_num)) v Y nv
+  have JJ : spinSq μ F y=gradSq μ F.k F.twist y/(F.axial y)^4:=by unfold spinSq rotationSq gradSq; ring
+  dsimp only at W J ⊢
+  change lap μ F.k l (energy μ F) y/2=_
+  calc _ = 2*(lap μ F.k l (gradSq μ F.k w) y/2)+(lap μ F.k l (spinSq μ F) y/2)/2 := by rw [L]; ring
+       _ = _ := by
+         rw [W,J,firstTarget_expand,secondTarget_expand,spinDerivativeSq_expand,E,D']
+         dsimp only [w,l] at JJ ⊢
+         rw [JJ]
+         field_simp [nv.ne']
+         ring
+
+
 theorem target_energy_identity {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
     {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
@@ -75,27 +105,8 @@ theorem target_energy_identity {g : PseudoRiemannianMetric I₀ X}
       2*firstTargetSq μ F y+secondTargetSq μ F y/2+
       4*(gradSq μ F.k w y)^2+2*(spinPair μ F w y)^2+(spinSq μ F y)^2/4+
       (4*Λ/(F.axial y)^2)*e := by
-  let y:=proj (c p); let w:=logRadius F; let l:=logDensity F
-  have N:=P.regular.isOpen.mem_nhds P.interior
-  have u:=S.Ureg.contDiffAt N; have v:=S.Vreg.contDiffAt N
-  have nv:=(S.positive _ P.interior).2; have Y:=S.Yreg.contDiffAt N
-  have k : ContDiffAt ℝ 2 F.k y:=(S.Areg.contDiffAt N).add (v.log nv.ne')
-  have sh:=twist_of_isShift twist P.interior
-  have W:=lapse_energy_identity hm P S sh V3
-  have J:=spin_energy_identity hm P S sh Y3
-  have L:=lap_target P.regular.isOpen S P.interior V3 Y3
-  have E:=energy_eq_components μ F (v.differentiableAt (by norm_num)) nv
-  have D':=pairing_spinSq hm.ne' (k.differentiableAt (by norm_num)) v Y nv
-  have JJ : spinSq μ F y=gradSq μ F.k F.twist y/(F.axial y)^4:=by unfold spinSq rotationSq gradSq; ring
-  dsimp only at W J ⊢
-  change lap μ F.k l (energy μ F) y/2=_
-  calc _ = 2*(lap μ F.k l (gradSq μ F.k w) y/2)+(lap μ F.k l (spinSq μ F) y/2)/2 := by rw [L]; ring
-       _ = _ := by
-         rw [W,J,firstTarget_expand,secondTarget_expand,spinDerivativeSq_expand,E,D']
-         dsimp only [y,w,l] at JJ ⊢
-         rw [JJ]
-         field_simp [nv.ne']
-         ring
+  exact target_energy_identity_of_components hm P.regular.isOpen S P.interior
+    (fun i j=>WarpedChart.ricci_identity hm P S (twist_of_isShift twist P.interior) (.inl i) (.inl j)) V3 Y3
 
 /-- Differential inequality for the actual target energy on every native
 positive-cosmological-constant chart, without a bound on angular momentum. -/

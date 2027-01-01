@@ -114,6 +114,40 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsMan
 identity, with exactly its original circular Einstein chart,
 shift and smoothness hypotheses. The energy in EF2 is twice the
 existing target energy. -/
+theorem target_energy_identity_symmetric_of_components {F:Fields}{Ω:Set OrbitPlane}{μ Λ:ℝ}
+    (hm:0<μ)(hΩ:IsOpen Ω)(S:F.Solves μ Λ Ω){y:OrbitPlane}(hp:y∈Ω)
+    (hRic:AreaWarpedRicciComponents μ Λ F y)(V3:ContDiffAt ℝ 3 F.axial y)(Y3:ContDiffAt ℝ 3 F.twist y) :
+    let w:=logRadius F
+    let E:=2*energy μ F y
+    lap μ F.k (logDensity F) (energy μ F) y=
+      4*firstTargetSq μ F y+secondTargetSymSq μ F y+
+      E^2/2+4*(gradSq μ F.k w y*spinSq μ F y-(spinPair μ F w y)^2)+
+      2*(2*Λ/(F.axial y)^2)*E:=by
+  let y:=proj (c p)
+  let w:=logRadius F
+  let e:=energy μ F y
+  have N:=P.regular.isOpen.mem_nhds P.interior
+  have v:=S.Vreg.contDiffAt N
+  have nv:=(S.positive _ P.interior).2
+  have k:ContDiffAt ℝ 2 F.k y:=(S.Areg.contDiffAt N).add (v.log nv.ne')
+  have old:=target_energy_identity hm P S twist V3 Y3
+  have conv:=target_energy_residual_symmetric hm.ne'
+    (k.differentiableAt (by norm_num)) (Y3.of_le (by norm_num)) nv.ne'
+  have E:=energy_eq_components μ F (v.differentiableAt (by norm_num)) nv
+  have hE:2*e=4*gradSq μ F.k w y+spinSq μ F y:=by
+    change 2*energy μ F y=_
+    rw [E]
+    ring
+  dsimp only at old conv ⊢
+  change lap μ F.k (logDensity F) (energy μ F) y=_
+  calc
+    _ = 2*(2*firstTargetSq μ F y+secondTargetSq μ F y/2+
+          4*(gradSq μ F.k w y)^2+2*(spinPair μ F w y)^2+(spinSq μ F y)^2/4+
+          (4*Λ/(F.axial y)^2)*e):=by linarith only [old]
+    _ = (4*firstTargetSq μ F y+secondTargetSq μ F y+8*(gradSq μ F.k w y)^2+
+        4*(spinPair μ F w y)^2+(spinSq μ F y)^2/2)+2*(2*Λ/(F.axial y)^2)*(2*e):=by ring
+    _ = _ := by rw [conv,←hE]
+
 theorem target_energy_identity_symmetric {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X→Type _)}
     {c : OpenPartialHomeomorph X SpacetimeModel} {p : X} {F : Fields} {shift : OrbitPlane→ℝ}
@@ -151,7 +185,9 @@ theorem target_energy_identity_symmetric {g : PseudoRiemannianMetric I₀ X}
           (4*Λ/(F.axial y)^2)*e):=by linarith only [old]
     _ = (4*firstTargetSq μ F y+secondTargetSq μ F y+8*(gradSq μ F.k w y)^2+
         4*(spinPair μ F w y)^2+(spinSq μ F y)^2/2)+2*(2*Λ/(F.axial y)^2)*(2*e):=by ring
-    _ = _ := by rw [conv,←hE]
+    _ = _ := by
+  exact target_energy_identity_symmetric_of_components hm P.regular.isOpen S P.interior
+    (fun i j=>WarpedChart.ricci_identity hm P S (twist_of_isShift twist P.interior) (.inl i) (.inl j)) V3 Y3
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Bochner
 end
