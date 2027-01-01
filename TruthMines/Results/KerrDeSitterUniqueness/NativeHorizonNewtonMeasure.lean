@@ -104,7 +104,7 @@ private theorem newton_lintegral_polar3 {f:E₃→ℝ≥0∞}(hf:Measurable f):
       rw [Measure.volumeIoiPow,lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hm]
       change (∫⁻ r:Ioi (0:ℝ),(fun s:ℝ=>ENNReal.ofReal (s^2)*
         (∫⁻ w:UnitSphere 3,f (s•(w:E₃)) ∂surfaceMeasure 3)) r.val ∂volume.comap Subtype.val)=_
-      exact lintegral_subtype_comap measurableSet_Ioi _
+      exact lintegral_subtype_comap (show MeasurableSet (Ioi (0:ℝ)) from measurableSet_Ioi) _
 
 private theorem newtonAngular_enn_eq {a:E₃}{r b:ℝ}(hr:0≤r)
     (hd:0<newtonPlanarSq ‖a‖ r b):
@@ -199,7 +199,7 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
   filter_upwards [(volume:Measure ℝ).ae_ne y] with s hsy
   have hp3:=newton_lintegral_polar3 (f:=fun w=>F (w,s)) (Fm.comp measurable_prodMk_right)
   rw [hp3]
-  have Hle:(∫⁻ r in Ioi (0:ℝ),P (r,s))≤∫⁻ r,P (r,s):=lintegral_mono_measure Measure.restrict_le_self
+  have Hle:(∫⁻ r in Ioi (0:ℝ),P (r,s))≤∫⁻ r,P (r,s):=lintegral_mono' Measure.restrict_le_self le_rfl
   apply le_trans _ Hle
   apply lintegral_mono_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
@@ -219,7 +219,6 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
     intro w
     unfold F
     rw [E,mul_comm,←ENNReal.ofReal_mul (Gn x)]
-    rfl
   rw [I,mul_left_comm,newtonAngular_enn_eq hr0.le hd]
   rw [←ENNReal.ofReal_mul (Gn x)]
   change ENNReal.ofReal (G x*newtonSphere a r (y-s))≤
@@ -228,7 +227,7 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
   by_cases hx:x∈ball c ε
   · have hc0:‖c-x‖^2=newtonPlanarSq ‖a‖ r (y-s):=newtonFlatDist_sq a y r s
     have hxr:|r-‖a‖|≤‖x-c‖:=by
-      have H:=abs_coord_le_norm (x-c) 0
+      have H:=TruthMines.Core.Geometry.SphericalRotationalAverage.abs_coord_le_norm (x-c) 0
       exact H
     have hrR:r≤R:=by
       have hdist:‖x-c‖<ε:=by simpa [mem_ball,dist_eq_norm] using hx

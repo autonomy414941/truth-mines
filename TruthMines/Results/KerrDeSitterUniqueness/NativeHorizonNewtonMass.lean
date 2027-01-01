@@ -26,7 +26,7 @@ theorem newtonLogSq_le_power {q d:ℝ}(hq:0<q)(hd:0<d)(hd1:d≤1):
   have hv1:1≤v:=by
     unfold v
     rw [Real.rpow_def_of_pos hd]
-    exact Real.one_le_exp (mul_nonneg_of_nonpos_of_nonpos (by positivity) hl)
+    exact Real.one_le_exp (mul_nonneg_of_nonpos_of_nonpos hl (neg_nonpos.mpr (by positivity)))
   have H:=Real.log_le_sub_one_of_pos hv
   have E:Real.log v= -(1/q)*Real.log d:=Real.log_rpow hd _
   rw [E] at H
@@ -91,7 +91,9 @@ theorem horizonNewton_lintegral_le_holder (z:E₄)(f:E₂→ℝ)
       filter_upwards [ae_restrict_mem measurableSet_ball,
         ae_restrict_of_ae ((volume:Measure E₂).ae_ne c)] with x hx hxc
       have hd:0<‖c-x‖:=norm_pos_iff.mpr (sub_ne_zero.mpr hxc.symm)
-      have hd1:‖c-x‖≤1:=by rw [norm_sub_rev];exact (show ‖x-c‖<ε from hx).le.trans hε1
+      have hd1:‖c-x‖≤1:=by
+        rw [norm_sub_rev]
+        exact (show ‖x-c‖<ε by simpa [mem_ball,dist_eq_norm] using hx).le.trans hε1
       apply ENNReal.ofReal_le_ofReal
       have J:=newtonLogSq_le_power hq hd hd1
       calc _≤newtonLogConstant R*((1+2*q)*‖c-x‖^(-(1/q:ℝ)))*f x:=
@@ -115,9 +117,10 @@ theorem horizonNewton_holder_rate_zero {q:ℝ}(hq:0<q)(R M:ℝ):
   have he:ContinuousAt (fun ε:ℝ=>surfaceMass*ε) 0:=(continuous_const.mul continuous_id).continuousAt
   have hc:ContinuousAt (fun x:ℝ=>x^(1/q:ℝ)) 0:=
     Real.continuousAt_rpow_const _ _ (Or.inr (by positivity))
-  have H:=hc.tendsto.comp he.tendsto
+  have he':Tendsto (fun ε:ℝ=>surfaceMass*ε) (𝓝 0) (𝓝 0):=by simpa using he.tendsto
+  have H:=hc.tendsto.comp he'
   have H':Tendsto (fun ε:ℝ=>(surfaceMass*ε)^(1/q:ℝ)) (𝓝 0) (𝓝 0):=by
-    simpa [Real.zero_rpow (show 1/q≠0 by positivity)] using H
+    simpa [Function.comp_def,Real.zero_rpow (show 1/q≠0 by positivity)] using H
   have J:=tendsto_const_nhds.mul H'
   simpa using (show Tendsto (fun ε:ℝ=>newtonLogConstant R*(1+2*q)*M*(surfaceMass*ε)^(1/q:ℝ))
     (𝓝 0) (𝓝 ((newtonLogConstant R*(1+2*q)*M)*0)) from J).mono_left nhdsWithin_le_nhds
