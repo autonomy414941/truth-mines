@@ -42,6 +42,7 @@ theorem nativeCornerMatchedEdge_selected_endpoint_density {Λ r0 δ B d Mmax:ℝ
   let ε:=surfaceMass/(2*8)
   have hε:0<ε:=div_pos surfaceMass_pos (by norm_num)
   obtain ⟨t0,ht0,h,hh,hhR,H0⟩:=nativeCornerMatchedEdge_select_endpoint_small_mass hΛ hr hry hrδ hδ hδπ hB hd hMmax hε
+  change h≤R/32 at hhR
   let r:=2*h
   have hr':0<r:=by dsimp [r];positivity
   have hrsmall:r≤R/8:=by dsimp [r];linarith
@@ -61,13 +62,14 @@ theorem nativeCornerMatchedEdge_selected_endpoint_density {Λ r0 δ B d Mmax:ℝ
   let Q:=cornerMatchedEdgePull upper t (logCornerQ S left north r0)
   let V:=cornerNormalPotential S left north upper r0
   let c:=microscopicEuclidean (0,t+e)
+  have hsabs:|s|≤2*R:=by
+    change s∈Icc (5*R/4) (7*R/4) at hs
+    rw [abs_of_nonneg (by linarith [hs.1])]
+    linarith [hs.2]
   have heR:|e|≤2*R:=by
-    obtain ⟨hs1,hs2⟩:=hs
     rcases he with rfl|rfl
-    · rw [abs_of_nonneg (by linarith)]
-      linarith
-    · rw [abs_neg,abs_of_nonneg (by linarith)]
-      linarith
+    · exact hsabs
+    · simpa only [abs_neg] using hsabs
   have hmass:(∫z in ball (microscopicEuclidean (e,0)) (2*r),-Δ q z)≤ε:=by
     rw [show 2*r=4*h by dsimp [r];ring]
     rcases he with rfl|rfl
@@ -92,7 +94,7 @@ theorem nativeCornerMatchedEdge_selected_endpoint_density {Λ r0 δ B d Mmax:ℝ
   have hy:r0<Real.pi:=by linarith [Real.pi_pos]
   have ht2:2≤t:=ht0.trans ((le_max_left _ _).trans ht)
   have hgt:4*a<t+e:=by
-    have J:=-2*R≤e:=(neg_le_neg heR).trans (neg_abs_le e)
+    have J : -2*R≤e :=(neg_le_neg heR).trans (neg_abs_le e)
     linarith [Real.pi_lt_four,show R=Real.pi/64 from rfl]
   have hgπ:4*a≤Real.pi/4:=by dsimp [R] at haR;linarith [Real.pi_pos]
   have Hgrad:=HG S T left north upper r0 m (t+e) hr hx hy hgt hgπ
