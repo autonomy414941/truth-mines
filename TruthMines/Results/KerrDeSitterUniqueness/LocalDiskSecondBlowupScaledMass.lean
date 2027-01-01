@@ -106,12 +106,14 @@ theorem secondBlowup_original_positive_mass {N:ℝ}(hN:0≤N):
   have haff:Continuous (blowupAffine c r):=by
     unfold blowupAffine
     exact (continuous_const.smul continuous_id).add continuous_const
-  have hVcont:ContinuousOn V' (ball 0 3):=
-    continuousOn_const.mul (hV.comp haff.continuousOn (fun z hz=>h8 z (ball_subset_ball (by norm_num) hz)))
+  have hVcont:ContinuousOn V' (ball 0 3):=by
+    change ContinuousOn (fun z:Plane=>r^2*V (blowupAffine c r z)) (ball 0 3)
+    exact (continuousOn_const : ContinuousOn (fun _:Plane=>r^2) (ball 0 3)).mul
+      (hV.comp haff.continuousOn (fun z hz=>h8 z (ball_subset_ball (by norm_num) hz)))
   have hm:=hVcont.aestronglyMeasurable (μ:=volume) measurableSet_ball
   have hmV:MemLp V' 4 (volume.restrict (ball 0 3)):=by
     apply (integrable_norm_rpow_iff hm (by norm_num) (by norm_num)).mp
-    simpa only [Real.norm_eq_abs,ENNReal.toReal_ofNat,Real.rpow_natCast,IntegrableOn] using hVI'.1
+    simpa only [Real.norm_eq_abs,ENNReal.toReal_ofNat,show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast,IntegrableOn] using hVI'.1
   have hVN':lpNorm V' 4 (volume.restrict (ball 0 3))≤K:=by
     rw [←diskFourthNorm_eq_lpNorm hm]
     unfold diskFourthNorm K
