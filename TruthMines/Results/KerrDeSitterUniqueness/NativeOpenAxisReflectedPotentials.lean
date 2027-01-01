@@ -209,7 +209,7 @@ theorem nativeOpenAxisChart_coords (S : Space) (north : Bool) (a : ℝ) (z : E�
   change ((nativeOpenAxisAffine north a z) 0/S.μ,(nativeOpenAxisAffine north a z) 1)=_
   unfold nativeOpenAxisAffine
   rw [h.1,h.2]
-  cases north <;> simp; rfl
+  cases north <;> simp
 
 theorem nativeOpenAxisChart_smooth (S : Space) (north : Bool) (a : ℝ) :
     ContDiff ℝ ∞ (nativeOpenAxisChart S north a) :=
