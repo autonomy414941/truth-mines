@@ -124,9 +124,9 @@ private theorem nativeCornerD0Normalized_principal_local_C1_Holder_uniform {Λ r
     (c:E₂)(hc:c 1∈Icc 0 (Real.pi/2)):
     ∃tmin≥2,∃r>0,∃M≥0,∃H:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-        tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
-        (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
-        nativePolarNormalization S T r0 δ B d≤Mmax → 
+        tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
+        (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) →
+        nativePolarNormalization S T r0 δ B d≤Mmax →
         let q:=nativeCornerD0NormalizedDensity S T left north r0 t
         (∀z∈closedBall c r,|q z|≤M∧‖fderiv ℝ q z‖≤M)∧
         HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ q) (closedBall c r):=by
@@ -176,9 +176,9 @@ theorem nativeCornerD0Normalized_signed_local_C1_Holder_uniform {Λ r0 δ B d Mm
     (c:E₂)(hc:c∈nativeCornerStrip (-(Real.pi/2)) Real.pi):
     ∃tmin≥2,∃r>0,∃M≥0,∃H:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-        tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
-        (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
-        nativePolarNormalization S T r0 δ B d≤Mmax → 
+        tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 →
+        (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) →
+        nativePolarNormalization S T r0 δ B d≤Mmax →
         let q:=nativeCornerD0NormalizedDensity S T left north r0 t
         (∀z∈closedBall c r,|q z|≤M∧‖fderiv ℝ q z‖≤M)∧
         HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ q) (closedBall c r):=by
