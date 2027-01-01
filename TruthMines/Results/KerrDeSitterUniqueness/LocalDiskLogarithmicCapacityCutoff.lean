@@ -214,7 +214,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
           intro w
           have hn:‖r • (w:Plane)‖=r:=by rw [norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hr0,mul_one]
           have hz:r • (w:Plane)≠0:=norm_pos_iff.mp (by rwa [hn])
-          have H:=logCutoffOrigin_fderiv_bound hk hM hder hz
+          have H:=logCutoffOrigin_fderiv_bound (R:=R) hk hM hder hz
           rw [hn] at H
           exact pow_le_pow_left₀ (norm_nonneg _) H 2
         _=_:=by rw [integral_const,surfaceMass,smul_eq_mul]
