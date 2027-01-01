@@ -49,7 +49,7 @@ private theorem staticHalfPack_translate (t:ℝ)(p:ℝ×ℝ):
     staticHalfPack p+microscopicEuclidean (t,0)=microscopicEuclidean (t+p.2/2,p.1/2):=by
   rw [staticHalfPack_apply]
   ext i
-  fin_cases i <;> simp [microscopicEuclidean] <;> ring
+  fin_cases i <;> simp [microscopicEuclidean]
 
 private theorem exists_finiteLocal_native_radial
     {E X:Type*}[NormedAddCommGroup E][NormedSpace ℝ E][FiniteDimensional ℝ E]
@@ -81,7 +81,7 @@ private theorem exists_finiteLocal_native_radial
   obtain ⟨φ,hφ,hφc,hφeq⟩:=exists_compact_smooth_extension
     (K:=closedBall (0:E) b) (U:=univ) (isCompact_closedBall _ _) isOpen_univ
     (subset_univ _) (f:=(D:E→X×ℝ)) (fun z _=>D.contDiff.contDiffAt)
-  obtain ⟨K,_,hComp⟩:=exists_compactMap_Holder_bound m α hα₁ hφ hφc
+  obtain ⟨K,_,hComp⟩:=exists_compactMap_Holder_bound (G:=ℝ) m α hα₁ hφ hφc
   obtain ⟨V,hV,_⟩:=hComp W
   refine ⟨V,?_⟩
   intro z hz
@@ -97,13 +97,14 @@ private theorem exists_finiteLocal_native_radial
   rw [congrFun hV z,Function.comp_apply,hDü,hW hDom]
   change u (‖(D z).1‖,(D z).2)=_
   rw [hu,hDz]
-  congr 1
-  apply Prod.ext
-  · change t+2*(A z).2/2=t+(A z).2
-    ring
-  · change ‖(2:ℝ)•(A z).1‖/2=‖(A z).1‖
-    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (by norm_num:0≤(2:ℝ))]
-    ring
+  have H:(t+2*(A z).2/2,‖(2:ℝ)•(A z).1‖/2)=(t+(A z).2,‖(A z).1‖):=by
+    apply Prod.ext
+    · change t+2*(A z).2/2=t+(A z).2
+      ring
+    · change ‖(2:ℝ)•(A z).1‖/2=‖(A z).1‖
+      rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (by norm_num:0≤(2:ℝ))]
+      ring
+  rw [H]
 
 /-- The actual three-dimensional finite-order radial potential profile,
 with no loss of the derivative order or Hölder exponent. -/
