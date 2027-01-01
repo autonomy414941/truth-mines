@@ -41,7 +41,7 @@ private theorem center_large_derivative {p Y:Plane→ℝ} (hp:p 0=0)
 
 private theorem large_component_persists {u:Plane→ℝ}{C:ℝ≥0}
     (hH:HolderOnWith C (1/3:ℝ≥0) (fderiv ℝ u) (closedBall 0 1))
-    {r:ℝ}(hr:0<r)(hr1:r≤1)(hsmall:(C:ℝ)*r^(1/3:ℝ)≤1/4)
+    {r:ℝ}(_hr:0<r)(hr1:r≤1)(hsmall:(C:ℝ)*r^(1/3:ℝ)≤1/4)
     (i:Fin 2)(hi:1/2≤|partialDeriv i u 0|){z:Plane}(hz:z∈ball 0 r):
     1/4≤|partialDeriv i u z|:=by
   have hz1:=closedBall_subset_closedBall hr1 (ball_subset_closedBall hz)
