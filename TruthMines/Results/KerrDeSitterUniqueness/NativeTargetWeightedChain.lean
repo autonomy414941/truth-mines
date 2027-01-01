@@ -75,7 +75,7 @@ theorem targetMap_first {x y:OrbitPlane→ℝ}{p:OrbitPlane}
       (microscopicEuclideanCLM.comp ((fderiv ℝ x p).prod (fderiv ℝ y p))) p:=
     microscopicEuclideanCLM.hasFDerivAt.comp p (hx.hasFDerivAt.prodMk hy.hasFDerivAt)
   have A:=hf.hasFDerivAt.comp p H
-  unfold orbitD directional
+  unfold orbitD
   rw [A.fderiv]
   change fderiv ℝ f (targetMap x y p)
       (targetVector (fderiv ℝ x p (planarBasis i)) (fderiv ℝ y p (planarBasis i)))=_
@@ -85,10 +85,13 @@ theorem targetPartial_smoothOn {f:Plane→ℝ}(hf:ContDiffOn ℝ ∞ f targetPos
     ContDiffOn ℝ ∞ (D i f) targetPositive:=
   (hf.fderiv_of_isOpen (m:=∞) targetPositive_open (by simp)).clm_apply contDiffOn_const
 
+private def targetPartialHessian (f:Plane→ℝ)(z:Plane):Matrix (Fin 2) (Fin 2) ℝ:=
+  fun a b=>D a (D b f) z
+
 private theorem targetMap_second {x y:OrbitPlane→ℝ}(hx:ContDiff ℝ ∞ x)(hy:ContDiff ℝ ∞ y)
     {p:OrbitPlane}(hp:0<x p){f:Plane→ℝ}(hf:ContDiffOn ℝ ∞ f targetPositive)(i:Fin 2):
     orbitD i (orbitD i (f∘targetMap x y)) p=
-      targetQuadratic (fun a b=>D a (D b f) (targetMap x y p)) (targetMapD x y i p)+
+      targetQuadratic (targetPartialHessian f (targetMap x y p)) (targetMapD x y i p)+
         D 0 f (targetMap x y p)*orbitD i (orbitD i x) p+
         D 1 f (targetMap x y p)*orbitD i (orbitD i y) p:=by
   let Φ:=targetMap x y
@@ -111,13 +114,16 @@ private theorem targetMap_second {x y:OrbitPlane→ℝ}(hx:ContDiff ℝ ∞ x)(h
       D 0 (D j f) (Φ p)*orbitD i x p+D 1 (D j f) (Φ p)*orbitD i y p:=
     targetMap_first (hx.differentiable (by simp) p) (hy.differentiable (by simp) p) (dDf j) i
   change directional (planarBasis i) (orbitD i (f∘Φ)) p=_
-  rw [directional_congr _ E,directional_add_real _ ((dDf 0).comp p phid |>.mul DX)
-    ((dDf 1).comp p phid |>.mul DY),directional_mul_real _ ((dDf 0).comp p phid) DX,
-    directional_mul_real _ ((dDf 1).comp p phid) DY]
+  have h0:DifferentiableAt ℝ (fun q=>D 0 f (Φ q)) p:=(dDf 0).comp p phid
+  have h1:DifferentiableAt ℝ (fun q=>D 1 f (Φ q)) p:=(dDf 1).comp p phid
+  have h0x:DifferentiableAt ℝ (fun q=>D 0 f (Φ q)*orbitD i x q) p:=h0.mul DX
+  have h1y:DifferentiableAt ℝ (fun q=>D 1 f (Φ q)*orbitD i y q) p:=h1.mul DY
+  rw [directional_congr _ E,directional_add_real _ h0x h1y,directional_mul_real _ h0 DX,
+    directional_mul_real _ h1 DY]
   change orbitD i (fun q=>D 0 f (Φ q)) p*orbitD i x p+D 0 f (Φ p)*orbitD i (orbitD i x) p+
     (orbitD i (fun q=>D 1 f (Φ q)) p*orbitD i y p+D 1 f (Φ p)*orbitD i (orbitD i y) p)=_
   rw [A,A]
-  unfold targetQuadratic targetMapD
+  unfold targetQuadratic targetPartialHessian targetMapD
   simp only [Fin.sum_univ_two,targetVector_zero,targetVector_one]
   ring
 
@@ -125,8 +131,8 @@ private theorem targetMap_lap_euclidean (μ:ℝ)(k l x y:OrbitPlane→ℝ)
     (hx:ContDiff ℝ ∞ x)(hy:ContDiff ℝ ∞ y){p:OrbitPlane}(hp:0<x p)
     {f:Plane→ℝ}(hf:ContDiffOn ℝ ∞ f targetPositive):
     lap μ k l (f∘targetMap x y) p=
-      scale k p*(μ⁻¹^2*targetQuadratic (fun a b=>D a (D b f) (targetMap x y p)) (targetMapD x y 0 p)+
-        targetQuadratic (fun a b=>D a (D b f) (targetMap x y p)) (targetMapD x y 1 p))+
+      scale k p*(μ⁻¹^2*targetQuadratic (targetPartialHessian f (targetMap x y p)) (targetMapD x y 0 p)+
+        targetQuadratic (targetPartialHessian f (targetMap x y p)) (targetMapD x y 1 p))+
         D 0 f (targetMap x y p)*lap μ k l x p+D 1 f (targetMap x y p)*lap μ k l y p:=by
   have hpos:targetMap x y p∈targetPositive:=by
     change 0<targetVector (x p) (y p) 0
@@ -140,7 +146,13 @@ private theorem targetMap_lap_euclidean (μ:ℝ)(k l x y:OrbitPlane→ℝ)
   change scale k p*(μ⁻¹^2*orbitD 0 (orbitD 0 (f∘targetMap x y)) p+
     orbitD 1 (orbitD 1 (f∘targetMap x y)) p+
     (μ⁻¹^2*(orbitD 0 l p*orbitD 0 (f∘targetMap x y) p)+
-      orbitD 1 l p*orbitD 1 (f∘targetMap x y) p))=_
+      orbitD 1 l p*orbitD 1 (f∘targetMap x y) p))=
+    scale k p*(μ⁻¹^2*targetQuadratic (targetPartialHessian f (targetMap x y p)) (targetMapD x y 0 p)+
+      targetQuadratic (targetPartialHessian f (targetMap x y p)) (targetMapD x y 1 p))+
+      D 0 f (targetMap x y p)*(scale k p*(μ⁻¹^2*orbitD 0 (orbitD 0 x) p+orbitD 1 (orbitD 1 x) p+
+        (μ⁻¹^2*(orbitD 0 l p*orbitD 0 x p)+orbitD 1 l p*orbitD 1 x p)))+
+      D 1 f (targetMap x y p)*(scale k p*(μ⁻¹^2*orbitD 0 (orbitD 0 y) p+orbitD 1 (orbitD 1 y) p+
+        (μ⁻¹^2*(orbitD 0 l p*orbitD 0 y p)+orbitD 1 l p*orbitD 1 y p)))
   rw [B,B,A,A]
   ring
 
@@ -165,7 +177,7 @@ theorem targetMap_weighted_chain (μ:ℝ)(k l x y:OrbitPlane→ℝ)
   rw [targetMap_lap_euclidean μ k l x y hx hy hp hf]
   unfold targetTension targetConnectionTrace targetHessian
   rw [targetDerivative_vector]
-  unfold targetQuadratic
+  unfold targetQuadratic targetPartialHessian
   simp only [Fin.sum_univ_two]
   ring
 
