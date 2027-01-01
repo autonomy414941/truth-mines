@@ -125,7 +125,7 @@ theorem nativeCornerD0Normalized_positive_limit_density_radial_C2
   intro t0 upper gp u f q
   obtain ⟨_,_,_,_,_,_,_,_,hfact,_,_,_,hsol,_⟩:=HWeak t0 upper
   obtain ⟨hu,hBu,hHu,_,_,_,_⟩:=HC t0 upper
-  obtain ⟨_,_,_,_,_,_,_,_,H,hHG,C₀,_,_,_,_,hSc,hBSc,_,heSc,_⟩:=HS upper
+  obtain ⟨_,_,_,_,_,_,_,H,hHG,C₀,_,_,_,_,hSc,hBSc,_,heSc,_⟩:=HS upper
   let Sconf:=staticCornerSignedConformalExtension r v σ (g upper) upper
   obtain ⟨hC2,hRep,_⟩:=staticCorner_density_radial_C2_at_radius hΛ hDstar hR hrA ha
     (by linarith:8*a≤R/4) (by linarith:2*a≤rA/2) (by linarith:4*a≤1)
