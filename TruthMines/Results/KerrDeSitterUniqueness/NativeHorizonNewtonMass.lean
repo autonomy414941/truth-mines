@@ -38,7 +38,8 @@ theorem newtonLogSq_le_power {q d:ℝ}(hq:0<q)(hd:0<d)(hd1:d≤1):
   rw [Real.log_pow]
   norm_num
   rw [max_eq_right (by linarith : 0≤ -(2*Real.log d))]
-  change _≤(1+2*q)*v
+  have vE:v=d^(-q⁻¹):=by simp [v,one_div]
+  rw [←vE]
   nlinarith only [J,hv1,hq]
 
 private theorem newtonPower_rpow {q:ℝ}(hq:0<q)(c x:E₂):
@@ -59,7 +60,8 @@ private theorem newtonPower_integrable {c:E₂}{ε q:ℝ}(hε:0<ε)(hq:0<q):
 private theorem newtonPower_moment {c:E₂}{ε q:ℝ}(hε:0<ε)(hq:0<q):
     (∫ x in ball c ε,(‖c-x‖^(-(1/q:ℝ)))^q)=surfaceMass*ε:=by
   simp_rw [newtonPower_rpow hq,norm_sub_rev c]
-  rw [integral_ball_sub_translate,integral_norm_rpow hε (by norm_num : (1:ℝ)<2)]
+  rw [integral_ball_sub_translate (fun x:E₂=>‖x‖^(-1:ℝ)) c ε,
+    integral_norm_rpow hε (by norm_num : (1:ℝ)<2)]
   norm_num
 
 /-- Actual local Newton mass, bounded by the ordinary flat Lᵖ
@@ -81,7 +83,7 @@ theorem horizonNewton_lintegral_le_holder (z:E₄)(f:E₂→ℝ)
   have hC:0≤C:=mul_nonneg (newtonLogConstant_pos R).le (by positivity)
   have hK:∀x,0≤K x:=fun x=>Real.rpow_nonneg (norm_nonneg _) _
   have hKlp:MemLp K (ENNReal.ofReal q) μ:=newtonPower_integrable hε hq
-  haveI:=hpq.ennrealOfReal
+  have hconj:=hpq.ennrealOfReal
   have hMul:Integrable (fun x=>C*(f x*K x)) μ:=(hLp.integrable_mul hKlp).const_mul C
   have hb:=horizonNewton_lintegral_le_log z f hf hn hε hR
   apply hb.trans
@@ -149,9 +151,10 @@ theorem horizonNewton_holder_rate_zero {q:ℝ}(hq:0<q)(R M:ℝ):
   have he':Tendsto (fun ε:ℝ=>surfaceMass*ε) (𝓝 0) (𝓝 0):=by simpa using he.tendsto
   have H:=hc.tendsto.comp he'
   have H':Tendsto (fun ε:ℝ=>(surfaceMass*ε)^(1/q:ℝ)) (𝓝 0) (𝓝 0):=by
-    simpa [Function.comp_def,Real.zero_rpow (show 1/q≠0 by positivity)] using H
-  have J:=tendsto_const_nhds.mul H'
-  simpa using (show Tendsto (fun ε:ℝ=>newtonLogConstant R*(1+2*q)*M*(surfaceMass*ε)^(1/q:ℝ))
-    (𝓝 0) (𝓝 ((newtonLogConstant R*(1+2*q)*M)*0)) from J).mono_left nhdsWithin_le_nhds
+    rw [Real.zero_rpow (div_ne_zero one_ne_zero hq.ne')] at H
+    exact H
+  have J:Tendsto (fun ε:ℝ=>newtonLogConstant R*(1+2*q)*M*(surfaceMass*ε)^(1/q:ℝ))
+    (𝓝 0) (𝓝 ((newtonLogConstant R*(1+2*q)*M)*0)):=tendsto_const_nhds.mul H'
+  simpa only [mul_zero] using J.mono_left nhdsWithin_le_nhds
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
