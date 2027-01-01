@@ -91,6 +91,15 @@ theorem terminalDensity_eq_indicator_sum (polymers : Finset P) (support : P → 
   by_cases hI : (supportGraph support).IsIndepSet (Γ : Set P) <;>
     by_cases hB : bad x ⊆ covered support Γ <;> simp [hI,hB]
 
+open Classical in
+theorem terminalDensity_eq_indicator_fun (polymers : Finset P) (support : P → Finset X)
+    (bad : Ω → Finset X) (A : Ω →ᵇ ℝ) (K : P → Ω →ᵇ ℝ) :
+    terminalDensity polymers support bad A K =
+      fun x => ∑ Γ ∈ polymers.powerset with
+        (supportGraph support).IsIndepSet ((Γ : Finset P) : Set P),
+        ({y | bad y ⊆ covered support Γ} : Set Ω).indicator (weightedFamily A K Γ) x :=
+  funext (terminalDensity_eq_indicator_sum polymers support bad A K)
+
 omit [TopologicalSpace Ω] [CompactSpace Ω] in
 private theorem indicator_uniform {f : ℕ → Ω → ℝ} {g : Ω → ℝ}
     (S : Set Ω) (h : TendstoUniformly f g atTop) :
@@ -127,7 +136,7 @@ theorem terminalDensity_uniform (polymers : Finset P) (support : P → Finset X)
     TendstoUniformly (fun n => terminalDensity polymers support bad (A n) (K n))
       (terminalDensity polymers support bad Alim Klim) atTop := by
   classical
-  simp_rw [terminalDensity_eq_indicator_sum]
+  simp_rw [terminalDensity_eq_indicator_fun]
   apply sum_uniform
   intro Γ _
   apply indicator_uniform
@@ -143,7 +152,7 @@ theorem terminalDensity_integrable (polymers : Finset P) (support : P → Finset
     (A : Ω →ᵇ ℝ) (K : P → Ω →ᵇ ℝ) :
     Integrable (terminalDensity polymers support bad A K) μ := by
   classical
-  simp_rw [terminalDensity_eq_indicator_sum]
+  simp_rw [terminalDensity_eq_indicator_fun]
   apply integrable_finsetSum
   intro Γ _
   exact ((weightedFamily A K Γ).continuous.integrable_of_hasCompactSupport
@@ -181,7 +190,7 @@ theorem uniform_integral_tendsto {Q : ℕ → Ω → ℝ} {Qlim : Ω → ℝ}
   simpa [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg
       (integral_nonneg (fun x => abs_nonneg (Q n x-Qlim x)))] using hn
 
-omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] in
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] [IsProbabilityMeasure μ] in
 /-- The a.e. nonnegativity of the actual positive pushforward is
 preserved by uniform convergence. It is not inferred from the activity
 bounds. -/
