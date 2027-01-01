@@ -25,7 +25,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 /-- Source-Jacobian-weighted angular average of the true four-dimensional
 Newton kernel, with meridional separation b. -/
 def newtonSphere (a:E₃)(r b:ℝ):ℝ:=
-  r^2 * ∫ ω:UnitSphere 3, (‖a-r • (ω:E₃)‖^2+b^2)⁻¹ ∂surfaceMeasure 3
+  r^2 * ∫ w:UnitSphere 3, (‖a-r • (w:E₃)‖^2+b^2)⁻¹ ∂surfaceMeasure 3
 
 def newtonPlanarSq (t r b:ℝ):ℝ:=(t-r)^2+b^2
 
@@ -39,19 +39,19 @@ private theorem newtonSurfaceMass :
   ring
 
 private theorem newtonSurface_normalized (f:UnitSphere 3→ℝ):
-    (∫ ω,f ω ∂surfaceMeasure 3)=4*Real.pi*(∫ ω,f ω ∂uniformSphere E₃):=by
+    (∫ w,f w ∂surfaceMeasure 3)=4*Real.pi*(∫ w,f w ∂uniformSphere E₃):=by
   let σ:=surfaceMeasure 3
   have hσ:σ univ≠0:=fun h=>(volume:Measure E₃).toSphere_ne_zero (Measure.measure_univ_eq_zero.mp h)
   have he:σ=(σ univ) • uniformSphere E₃:=by
     rw [uniformSphere,smul_smul,ENNReal.mul_inv_cancel hσ (measure_ne_top _ _),one_smul]
   calc
-    _=(∫ ω,f ω ∂σ):=rfl
-    _=(σ univ).toReal*(∫ ω,f ω ∂uniformSphere E₃):=by rw [he,integral_smul_measure,smul_eq_mul]; rfl
-    _=_:=by rw [←Measure.real_def]; exact congrArg (fun q=>q*(∫ ω,f ω ∂uniformSphere E₃)) newtonSurfaceMass
+    _=(∫ w,f w ∂σ):=rfl
+    _=(σ univ).toReal*(∫ w,f w ∂uniformSphere E₃):=by rw [he,integral_smul_measure,smul_eq_mul]; rfl
+    _=_:=by rw [←Measure.real_def]; exact congrArg (fun q=>q*(∫ w,f w ∂uniformSphere E₃)) newtonSurfaceMass
 
 theorem newtonSphere_zero (r b:ℝ):newtonSphere 0 r b=4*Real.pi*r^2/(r^2+b^2):=by
   unfold newtonSphere
-  have E(ω:UnitSphere 3):‖(0:E₃)-r•(ω:E₃)‖^2=r^2:=by
+  have E(w:UnitSphere 3):‖(0:E₃)-r•(w:E₃)‖^2=r^2:=by
     rw [zero_sub,norm_neg,norm_smul,unitSphere_norm,mul_one,Real.norm_eq_abs,sq_abs]
   simp_rw [E]
   rw [integral_const,smul_eq_mul,newtonSurfaceMass]
@@ -61,18 +61,18 @@ theorem newtonSphere_rotate (a:E₃)(r b:ℝ)(U:E₃≃ₗᵢ[ℝ]E₃):
     newtonSphere (U a) r b=newtonSphere a r b:=by
   unfold newtonSphere
   congr 1
-  let f:=fun ω:UnitSphere 3=>(‖U a-r•(ω:E₃)‖^2+b^2)⁻¹
-  have H: (∫ ω,f (sphereEquiv U ω) ∂surfaceMeasure 3)=∫ ω,f ω ∂surfaceMeasure 3:=
+  let f:=fun w:UnitSphere 3=>(‖U a-r•(w:E₃)‖^2+b^2)⁻¹
+  have H: (∫ w,f (sphereEquiv U w) ∂surfaceMeasure 3)=∫ w,f w ∂surfaceMeasure 3:=
     (measurePreserving_sphereEquiv U).integral_comp (sphereEquiv U).measurableEmbedding f
   rw [←H]
   apply integral_congr_ae
-  filter_upwards with ω
-  change (‖U a-r•U (ω:E₃)‖^2+b^2)⁻¹=(‖a-r•(ω:E₃)‖^2+b^2)⁻¹
+  filter_upwards with w
+  change (‖U a-r•U (w:E₃)‖^2+b^2)⁻¹=(‖a-r•(w:E₃)‖^2+b^2)⁻¹
   rw [←map_smul,←map_sub,U.norm_map]
 
-private theorem newtonSphere_axis_eq (t r b:ℝ)(ω:UnitSphere 3):
-    ‖t • basisFirst 2-r • (ω:E₃)‖^2+b^2=
-      newtonPlanarSq t r b+2*t*r*(1-(ω:E₃) 0):=by
+private theorem newtonSphere_axis_eq (t r b:ℝ)(w:UnitSphere 3):
+    ‖t • basisFirst 2-r • (w:E₃)‖^2+b^2=
+      newtonPlanarSq t r b+2*t*r*(1-(w:E₃) 0):=by
   rw [norm_sub_sq_real,norm_smul,norm_smul,norm_basisFirst,unitSphere_norm,
     mul_one,mul_one,Real.norm_eq_abs,Real.norm_eq_abs,sq_abs,sq_abs,
     real_inner_smul_left,real_inner_smul_right,inner_basisFirst]
@@ -92,7 +92,8 @@ private theorem newton_latitude_integral {t r D:ℝ}(ht:0<t)(hr:0<r)(hD:0<D):
   have dF(θ:ℝ):HasDerivAt (fun s=>Real.log (B s)/(2*t*r))
       (Real.sin θ*(B θ)⁻¹) θ:=by
     convert (((Real.hasDerivAt_log (Bpos θ).ne').comp θ (dB θ)).div_const (2*t*r)) using 1
-    field_simp [(Bpos θ).ne',ht.ne',hr.ne']
+    · rfl
+    · field_simp [(Bpos θ).ne',ht.ne',hr.ne'];ring
   have hc:Continuous (fun θ=>Real.sin θ*(B θ)⁻¹):=
     Real.continuous_sin.mul (Bc.inv₀ fun θ=>(Bpos θ).ne')
   have H:=intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -117,9 +118,9 @@ private theorem newtonSphere_axis {t r b:ℝ}(ht:0<t)(hr:0<r)
     (fun θ=>(hB θ).ne')
   unfold newtonSphere
   rw [newtonSurface_normalized]
-  have E(ω:UnitSphere 3):(‖t•basisFirst 2-r•(ω:E₃)‖^2+b^2)⁻¹=f (sphereLatitude 1 ω):=by
+  have E(w:UnitSphere 3):(‖t•basisFirst 2-r•(w:E₃)‖^2+b^2)⁻¹=f (sphereLatitude 1 w):=by
     rw [newtonSphere_axis_eq]
-    have hw:=abs_le.mp ((abs_coord_le_norm (ω:E₃) 0).trans_eq (unitSphere_norm ω))
+    have hw:=abs_le.mp ((abs_coord_le_norm (w:E₃) 0).trans_eq (unitSphere_norm w))
     simp only [f,sphereLatitude,Real.cos_arccos hw.1 hw.2,D]
   simp_rw [E]
   rw [←integral_map (continuous_sphereLatitude 1).measurable.aemeasurable hf.aestronglyMeasurable,
