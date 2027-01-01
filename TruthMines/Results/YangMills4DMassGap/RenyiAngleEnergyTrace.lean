@@ -255,14 +255,14 @@ private theorem markedScoreWord_trace [hBox : ∀ i,NeZero (Box i)] {b : ℝ} (h
 
 private theorem integral_single_expectation [∀ i,NeZero (Box i)] (b : ℝ) :
     wilsonExpectationC N Box b (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord none)) =
-      ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
+      ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b : ℝ):ℂ) := by
   rw [single_observable,← integral_wilsonMeasure_complex,integral_complex_ofReal]
 
 private theorem integral_double_expectation [∀ i,NeZero (Box i)] (b : ℝ) (j : Fin p) (hj : 0<j.val) :
     wilsonExpectationC N Box b
       (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord (some j))) =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
-        ∂wilsonMeasure N Box b):ℂ) := by
+        ∂wilsonMeasure N Box b : ℝ):ℂ) := by
   rw [double_observable j hj,← integral_wilsonMeasure_complex]
   simp only [← Complex.ofReal_mul,integral_complex_ofReal]
 
@@ -270,7 +270,7 @@ private theorem score_mean_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ
     (hp : 1<p) (T : ThermalTransfer H) (A : H→L[ℂ]H)
     (ht : T.op=spatialPhysicalWilsonTransfer b) (hz : T.Z p=partitionFunction N Box b)
     (ha : A=insertedWilsonSlabTransfer b slabScore) :
-    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
+    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b : ℝ):ℂ) := by
   have h := markedScoreWord_trace (N:=N) (S:=S) hb hp none (by simp) T.basis
   have hB : orderedWilsonSlabTransfer (S:=S) (N:=N) (r:=p) b (markedScoreWord none) =
       A*T.op^(p-1) :=
@@ -284,7 +284,7 @@ theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     (hp : 1<p) :
     let T := transfer N S hb.le
     let A := insertedWilsonSlabTransfer b slabScore
-    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) :=
+    T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b : ℝ):ℂ) :=
   score_mean_of_native_realization hb hp (transfer N S hb.le) (insertedWilsonSlabTransfer b slabScore)
     (op_eq N S hb.le) (Z_eq N S hb.le p) rfl
 
@@ -295,7 +295,7 @@ private theorem score_pair_of_native_realization [∀ i,NeZero (Box i)] {b : ℝ
     (ha : A=insertedWilsonSlabTransfer b slabScore) (hA : star A=A) :
     T.pair p 1 (j.val-1) A =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
-        ∂wilsonMeasure N Box b):ℂ) := by
+        ∂wilsonMeasure N Box b : ℝ):ℂ) := by
   have hp : 1<p := by omega
   have h := markedScoreWord_trace (N:=N) (S:=S) hb hp (some j)
     (by intro i hi; injection hi with hi; subst i; exact hj') T.basis
@@ -316,7 +316,7 @@ theorem originalSlabScore_pair_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     let A := insertedWilsonSlabTransfer b slabScore
     T.pair p 1 (j.val-1) A =
       ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
-        ∂wilsonMeasure N Box b):ℂ) :=
+        ∂wilsonMeasure N Box b : ℝ):ℂ) :=
   score_pair_of_native_realization hb j hj hj' (transfer N S hb.le) (insertedWilsonSlabTransfer b slabScore)
     (op_eq N S hb.le) (Z_eq N S hb.le p) rfl (inserted_slabScore_selfAdjoint hb)
 

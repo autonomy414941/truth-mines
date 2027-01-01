@@ -19,10 +19,25 @@ open scoped BigOperators InnerProductSpace
 
 noncomputable section
 
+private theorem covariance_of_real_mean_pair {H' : Type*} [NormedAddCommGroup H']
+    [InnerProductSpace ℂ H'] [CompleteSpace H']
+    (T : ThermalTransfer H') {p n : ℕ} (hp : 2+n<p) (A : H'→L[ℂ]H')
+    {x y : ℝ} (hm : T.mean p 1 A=(x:ℂ)) (hy : T.pair p 1 n A=(y:ℂ)) :
+    T.covariance p 1 n A=((y-x^2:ℝ):ℂ) := by
+  rw [T.covariance_eq hp A,hm,hy]
+  simp only [Complex.norm_real,Real.norm_eq_abs,← Complex.ofReal_pow, sq_abs, Complex.ofReal_sub]
+
+private theorem covariance_re_nonneg {H' : Type*} [NormedAddCommGroup H']
+    [InnerProductSpace ℂ H'] [CompleteSpace H']
+    (T : ThermalTransfer H') {p n : ℕ} (hp : 2+n<p) (A : H'→L[ℂ]H') :
+    0≤(T.covariance p 1 n A).re := by
+  exact (T.lehmann hp (T.center p 1 A)).1.nonneg
+    (T.weight_nonneg (by omega) 1 n (T.center p 1 A))
+
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 local notation "H" => gaugeFixed (S:=S) (N:=N)
-variable [∀ i,NeZero (Box i)]
+variable [hBox : ∀ i : Fin 4, NeZero ((Fin.cons p S : Fin 4→ℕ) i)]
 
 /-- Actual centered one-step signed action, on the original Wilson law. -/
 def centeredOriginalScore (b : ℝ) (t : ZMod p) (U : GaugeConfig N Box) : ℝ :=
@@ -39,7 +54,7 @@ theorem originalScoreCovariance_eq_pair_minus_mean (b : ℝ) (t : ZMod p) :
       (∫ U, originalSlabScore 0 U*originalSlabScore t U ∂wilsonMeasure N Box b) -
         (∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b)^2 := by
   let μ := wilsonMeasure N Box b
-  let f := originalSlabScore (S:=S) (N:=N) 0
+  let f := originalSlabScore (S:=S) (N:=N) (p:=p) 0
   let g := originalSlabScore (S:=S) (N:=N) t
   let m := ∫ U, f U ∂μ
   have hf : Continuous f := continuous_originalSlabScore 0
@@ -58,42 +73,27 @@ theorem originalScoreCovariance_eq_pair_minus_mean (b : ℝ) (t : ZMod p) :
   rw [hm,show (∫ U,f U ∂μ)=m from rfl]
   ring
 
-private theorem covariance_of_real_mean_pair {H' : Type*} [NormedAddCommGroup H']
-    [InnerProductSpace ℂ H'] [CompleteSpace H']
-    (T : ThermalTransfer H') {p n : ℕ} (hp : 2+n<p) (A : H'→L[ℂ]H')
-    {x y : ℝ} (hm : T.mean p 1 A=(x:ℂ)) (hy : T.pair p 1 n A=(y:ℂ)) :
-    T.covariance p 1 n A=((y-x^2:ℝ):ℂ) := by
-  rw [T.covariance_eq hp A,hm,hy]
-  simp [Complex.norm_real,Real.norm_eq_abs,sq_abs]
-
-private theorem covariance_re_nonneg {H' : Type*} [NormedAddCommGroup H']
-    [InnerProductSpace ℂ H'] [CompleteSpace H']
-    (T : ThermalTransfer H') {p n : ℕ} (hp : 2+n<p) (A : H'→L[ℂ]H') :
-    0≤(T.covariance p 1 n A).re := by
-  exact (T.lehmann hp (T.center p 1 A)).1.nonneg
-    (T.weight_nonneg (by omega) 1 n (T.center p 1 A))
-
 /-- The true periodic connected expectation is the actual Lehmann
 covariance, with no operator-realization premise remaining. -/
 theorem originalScoreCovariance_eq_thermal {b : ℝ} (hb : 0<b) (j : Fin p)
     (hj : 0<j.val) (hj' : j.val+1<p) :
     let T := transfer N S hb.le
-    let A := insertedWilsonSlabTransfer b slabScore
+    let A := insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore
     T.covariance p 1 (j.val-1) A =
       (originalScoreCovariance (N:=N) (S:=S) b (ZMod.finEquiv p j):ℂ) := by
   have h := covariance_of_real_mean_pair (transfer N S hb.le) (by omega : 2+(j.val-1)<p)
-    (insertedWilsonSlabTransfer b slabScore)
+    (insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore)
     (originalSlabScore_mean_eq (p:=p) (N:=N) (S:=S) hb (by omega))
     (originalSlabScore_pair_eq (N:=N) (S:=S) hb j hj hj')
-  exact h.trans (congrArg Complex.ofReal (originalScoreCovariance_eq_pair_minus_mean b _).symm)
+  exact h.trans (congrArg Complex.ofReal (originalScoreCovariance_eq_pair_minus_mean (N:=N) (S:=S) b _).symm)
 
 /-- The exact long-time energy covariance on this finite period is nonnegative. -/
 theorem originalScoreCovariance_nonneg {b : ℝ} (hb : 0<b) (j : Fin p)
     (hj : 0<j.val) (hj' : j.val+1<p) :
     0≤originalScoreCovariance (N:=N) (S:=S) b (ZMod.finEquiv p j) := by
   have h := covariance_re_nonneg (transfer N S hb.le) (by omega : 2+(j.val-1)<p)
-    (insertedWilsonSlabTransfer b slabScore)
-  rw [originalScoreCovariance_eq_thermal hb j hj hj',Complex.ofReal_re] at h
+    (insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore)
+  rw [originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j hj hj',Complex.ofReal_re] at h
   exact h
 
 section TwoPeriods
@@ -114,7 +114,7 @@ theorem actualWilsonLogPurity_eq {b : ℝ} (hb : 0≤b) :
 The physical insertion identities are derived, not supplied as inputs. -/
 theorem actualWilsonLogPurity_hasDerivAt {b : ℝ} (hb : 0<b) (hp : 1<p) :
     HasDerivAt (actualWilsonLogPurity (N:=N) (S:=S) (p:=p))
-      (insertionContrast (transfer N S hb.le) p (insertedWilsonSlabTransfer b slabScore)) b := by
+      (insertionContrast (transfer N S hb.le) p (insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore)) b := by
   let T := transfer N S hb.le
   let A := insertedWilsonSlabTransfer b slabScore
   have hp' : 1<2*p := by omega
@@ -150,11 +150,11 @@ theorem wilson_renyi_covariance_bound {b : ℝ} (hb : 0<b) (j : Fin p)
       2*Real.sqrt (Real.exp (α/2)-1)*K := by
   intro T A α K
   have h := logPurity_insertionContrast_bounds T (p:=p) (n:=j.val-1) (by omega) A
-  have hCov := originalScoreCovariance_eq_thermal hb j hj hj'
+  have hCov := originalScoreCovariance_eq_thermal (N:=N) (S:=S) hb j hj hj'
   change T.covariance p 1 (j.val-1) A = _ at hCov
   rw [hCov,Complex.ofReal_re] at h
-  rw [show α=logPurity T p from actualWilsonLogPurity_eq hb.le,
-    (actualWilsonLogPurity_hasDerivAt hb (by omega)).deriv]
+  rw [show α=logPurity T p from actualWilsonLogPurity_eq (N:=N) (S:=S) (p:=p) hb.le,
+    (actualWilsonLogPurity_hasDerivAt (N:=N) (S:=S) (p:=p) hb (by omega)).deriv]
   exact h
 
 /-- At a strictly positive actual log purity, the genuine angle rate is
@@ -183,11 +183,12 @@ theorem wilson_renyi_angle_deriv_bound_all {b : ℝ} (hb : 0<b) (j : Fin p)
   by_cases ha : 0<actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b
   · exact wilson_renyi_angle_derivative_bound hb j hj hj' ha
   have hn : 0≤actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b :=
-    (actualWilsonLogPurity_eq hb.le).symm ▸ logPurity_nonneg (transfer N S hb.le) (by omega : 0<p)
+    (actualWilsonLogPurity_eq (N:=N) (S:=S) (p:=p) hb.le).symm ▸ logPurity_nonneg (transfer N S hb.le) (by omega : 0<p)
   have hzero : actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b=0 := le_antisymm (le_of_not_gt ha) hn
   have hmin : IsLocalMin (fun t=>angle (actualWilsonLogPurity (N:=N) (S:=S) (p:=p) t)) b := by
     apply IsMinOn.isLocalMin (s:=Set.univ) _ (by simp)
     intro x _
+    change angle (actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b) ≤ angle (actualWilsonLogPurity (N:=N) (S:=S) (p:=p) x)
     rw [hzero]
     simp only [angle,zero_div,Real.exp_zero,sub_self,Real.sqrt_zero,Real.arctan_zero,mul_zero]
     exact mul_nonneg (by norm_num) (by rw [← Real.arctan_zero]; exact Real.arctan_mono (Real.sqrt_nonneg _))
