@@ -57,7 +57,7 @@ theorem disk_abs_integral_le_fourth {f : Plane→ℝ} (hf : Continuous f)
     (∫ y in ball x r, |f y|)≤
       diskFourthNorm f c R * (volume.real (ball x r))^(3/4:ℝ) := by
   let μ := (volume:Measure Plane).restrict (ball x r)
-  letI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
+  let hμ : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   have h4 : MemLp (fun y=>|f y|) (ENNReal.ofReal 4) μ := by
     obtain ⟨B,hB⟩ := (isCompact_closedBall x r).exists_bound_of_continuousOn hf.continuousOn
     apply MemLp.of_bound hf.abs.aestronglyMeasurable B
@@ -110,7 +110,8 @@ theorem normalized_firstMoment_tendsto {u : Plane→ℝ} (hu : ContDiff ℝ ∞ 
     abs_div,abs_of_pos (sq_pos_of_pos hr0)]
   -- Use the estimate before division, with the strictly smaller target ε/2.
   have hsmall : |(∫ y in ball (0:Plane) r,d y)-c*r^2*d 0|≤ε/2*r^2 := by
-    convert hb using 1 <;> field_simp [hc.ne'] <;> ring
+    convert hb using 1
+    field_simp [hc.ne']
   exact ((div_le_iff₀ (sq_pos_of_pos hr0)).2 hsmall).trans_lt (by linarith)
 
 private theorem firstMoment_source_bound {f : Plane→ℝ} (hf : Continuous f)
@@ -177,7 +178,6 @@ theorem signed_poisson_partial_bound_origin {u : Plane→ℝ} (hu : ContDiff ℝ
     rw [abs_div,abs_of_pos (pow_pos hr.1 3)]
     refine (mul_le_mul_of_nonneg_left ((div_le_div_iff_of_pos_right (pow_pos hr.1 3)).2 hQ)
       (by positivity)).trans_eq ?_
-    change _ = 2*Real.sqrt R*C
     field_simp [hr.1.ne']
     nlinarith [hsr]
   have hboundary : |F R|≤surfaceMass*M/R := by
@@ -230,7 +230,7 @@ theorem signed_poisson_partial_bound {u : Plane→ℝ} {x : Plane} {r R M : ℝ}
     exact hev (ball_subset_closedBall hy)
   have hgrad : partialDeriv j w 0=partialDeriv j u x := by
     unfold partialDeriv
-    rw [show fderiv ℝ w 0=fderiv ℝ v (0+x) from fderiv_comp_add_right v x 0,zero_add,e.fderiv_eq]
+    rw [show fderiv ℝ w 0=fderiv ℝ v (0+x) from fderiv_comp_add_right (f:=v) (x:=0) x,zero_add,e.fderiv_eq]
   have hsource : diskFourthNorm (Laplacian.laplacian w) 0 r=
       diskFourthNorm (Laplacian.laplacian u) x r := by
     unfold diskFourthNorm
@@ -240,6 +240,7 @@ theorem signed_poisson_partial_bound {u : Plane→ℝ} {x : Plane} {r R M : ℝ}
     rw [integral_ball_translate (fun y=>|Laplacian.laplacian v y|^(4:ℝ))]
     apply setIntegral_congr_fun measurableSet_ball
     intro y hy
+    change |Laplacian.laplacian v y|^(4:ℝ)=|Laplacian.laplacian u y|^(4:ℝ)
     rw [hlap hy]
   rwa [hgrad,hsource] at H
 
@@ -266,7 +267,7 @@ theorem signed_poisson_fderiv_bound {u : Plane→ℝ} {x : Plane} {r R M : ℝ}
       rw [abs_mul]
       exact mul_le_mul (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v i)
         (hB i) (abs_nonneg _) (norm_nonneg _)
-    _ = 2*B*‖v‖ := by simp [Fin.sum_univ_two]; ring
+    _ = 2*B*‖v‖ := by simp; ring
 
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
