@@ -96,7 +96,7 @@ theorem staticDensity_normal_quotient_derivative_bound
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       have D:HasDerivAt (fun y=>F (y,t)) (orbD 0 F (s,t)) s:=
         (hFd (hmem hsc htC)).hasFDerivAt.comp_hasDerivAt s ((hasDerivAt_id s).prodMk (hasDerivAt_const s t))
-      simpa only [id_eq,one_mul] using D.sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
+      simpa only [u,Pi.sub_apply,id_eq,one_mul] using D.sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
     have hbound(s:ℝ)(hs:s∈Icc 0 x):‖deriv u s‖≤(H:ℝ)*x^(α:ℝ):=by
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       rw [(hder s hs).deriv,Real.norm_eq_abs]
@@ -128,17 +128,17 @@ theorem staticDensity_normal_quotient_derivative_bound
     change |(orbD 0 F (x,t)*x-F (x,t))/x^2|≤_
     rw [abs_div,abs_of_nonneg (sq_nonneg x),abs_sub_comm,mul_comm (orbD 0 F (x,t)) x]
     apply (div_le_div_of_nonneg_right hN (sq_nonneg x)).trans
+    apply le_of_eq
     rw [Real.rpow_sub hx,Real.rpow_one]
-    field_simp [hx.ne']
-    ring
+    field_simp [hx.ne'] <;> ring
   · change |orbD 1 g p|≤(H:ℝ)*x^((α:ℝ)-1)
     rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D1,mul_zero,sub_zero,hpE]
     change |(orbD 1 F (x,t)*x)/x^2|≤_
     rw [abs_div,abs_mul,abs_of_pos hx,abs_of_nonneg (sq_nonneg x)]
     apply (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hT hx.le) (sq_nonneg x)).trans
+    apply le_of_eq
     rw [Real.rpow_sub hx,Real.rpow_one]
-    field_simp [hx.ne']
-    ring
+    field_simp [hx.ne'] <;> ring
 
 /-- The true gradient squared of the four-dimensional radial lift at
 positive radial distance is the sum of the two planar squares. -/
@@ -228,7 +228,7 @@ theorem staticDensity_radialLift4_finite_energy {R a b:ℝ}(hR:0<R)
     {H α:ℝ≥0}
     (hh:HolderOnWith H α (fderiv ℝ f) (cornerPackedRect (-R) R a b))
     (hzero:∀t∈Icc a b,f (microscopicEuclidean (0,t))=0)
-    {M:ℝ}(hM:0≤M)
+    {M:ℝ}(_hM:0≤M)
     (hbound:∀p∈Ioo 0 R×ˢIoo a b,|f (microscopicEuclidean p)/p.1|≤M):
     let g:=fun p:OrbitPlane=>f (microscopicEuclidean p)/p.1
     let Z:=radialOpenCylinder4 R a b
