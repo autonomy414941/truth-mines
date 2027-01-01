@@ -96,9 +96,10 @@ theorem staticEdgeGlobalLog_source_of_local {Λ Dstar a:ℝ}(ha:0<a)(haπ:a≤Re
   let g:=fun t0=>fun p:OrbitPlane=>Real.log (staticEdgeCoefficient v t0 upper p)
   let E:=fun t0=>staticEdgeOrbitChart t0 false
   let inv:=fun t0:ℝ=>fun z:E₂=>(z 1,z 0-t0)
-  have hinv(t0:ℝ):ContDiff ℝ ∞ (inv t0):=
-    (EuclideanSpace.proj (1:Fin 2)).contDiff.prodMk
-      ((EuclideanSpace.proj (0:Fin 2)).contDiff.sub contDiff_const)
+  have hinv(t0:ℝ):ContDiff ℝ ∞ (inv t0):=by
+    change ContDiff ℝ ∞ (fun z:E₂=>(z 1,z 0-t0))
+    exact (EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).contDiff.prodMk
+      ((EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)).contDiff.sub contDiff_const)
   have hW:IsOpen W:=isOpen_Ioo.prod isOpen_Ioo
   have hU:IsOpen U:=nativeCornerStrip_open _ _
   have hEq(t0:ℝ)(z:E₂)(hz:inv t0 z∈W):G z=g t0 (inv t0 z):=by
@@ -190,7 +191,8 @@ private theorem global_unit_normal_integral {δ:ℝ}(hδ:0<δ)(s:ℝ)
   let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr measure_Icc_lt_top.ne
   have hi:Integrable (fun p:OrbitPlane=>F p.2) (μ.prod ν):=hF.comp_snd μ
   have hI:IntegrableOn (fun p:OrbitPlane=>F p.2) (A×ˢB):=by
-    rw [show (volume:Measure OrbitPlane).restrict (A×ˢB)=μ.prod ν by rw [Measure.volume_eq_prod,Measure.prod_restrict];rfl]
+    change Integrable (fun p:OrbitPlane=>F p.2) ((volume:Measure OrbitPlane).restrict (A×ˢB))
+    rw [Measure.volume_eq_prod,←Measure.prod_restrict]
     exact hi
   have e:(fun z:E₂=>F (z 1))∘cornerProductChart 0=(fun p:OrbitPlane=>F p.2):=by
     funext p
@@ -207,7 +209,7 @@ private theorem global_unit_normal_integral {δ:ℝ}(hδ:0<δ)(s:ℝ)
   change (∫x in A, ∫d in B,F d)=_
   rw [setIntegral_const,Measure.real_def,Real.volume_Icc,show s+1-s=1 by ring,ENNReal.toReal_ofReal (by norm_num:0≤(1:ℝ)),one_smul]
 
-private theorem global_edgePotential_unit_moment {Λ Dstar δ N:ℝ}(hδ:0<δ)(hδπ:δ≤Real.pi/2)
+private theorem global_edgePotential_unit_moment {Λ Dstar δ N:ℝ}(_hδ:0<δ)(hδπ:δ≤Real.pi/2)
     (σ:E₂→ℝ)(upper:Bool)
     (hMom:∀s:ℝ,let K:=cornerPackedRect s (s+1) 0 (Real.pi/2)
       IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^(4:ℕ)) K∧
@@ -334,8 +336,9 @@ theorem global_log_source_uniform_fourth {a δ D N:ℝ}(hδ:0<δ)(hδa:δ<a)(hD:
     intro z hz
     rw [euclidean_laplacian_eq_partial_sum (hGs.contDiffAt (hV.mem_nhds hz)),Fin.sum_univ_two]
   have hmeas:Measurable (V.indicator (fun z=>|Δ G z|^4)):=by
+    classical
     rw [show V.indicator (fun z=>|Δ G z|^4)=V.piecewise (fun z=>|Δ G z|^4) (fun _=>0) by
-      funext z;by_cases hz:z∈V <;> simp [hz]]
+      funext z;by_cases hz:z∈V <;> simp [hz] ]
     exact (hLapC.abs.pow 4).measurable_piecewise continuousOn_const hV.measurableSet
   have hInt:IntegrableOn (fun z=>|Δ G z|^4) K:=by
     apply hMajI.mono'
