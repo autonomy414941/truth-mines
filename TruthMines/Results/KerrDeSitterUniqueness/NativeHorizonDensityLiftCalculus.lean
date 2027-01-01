@@ -107,16 +107,16 @@ theorem lift4_laplacian {f g:OrbitPlane→ℝ}(fs:ContDiff ℝ ∞ f)
     split <;> rfl
   have J(i:Fin 4)(hi:i≠3):partialDeriv i (partialDeriv i (lift4 f)) z=
       g (radialPoint4 z)+z i^2*h (radialPoint4 z):=by
-    rw [D,if_neg hi,lift4_coord_product i i ((lift4_smooth gs ge).differentiable (by simp) z),
-      lift4_partial gs hh,if_neg hi]
+    rw [D,ite_eq_right hi,lift4_coord_product i i ((lift4_smooth gs ge).differentiable (by simp) z),
+      lift4_partial gs hh,ite_eq_right hi]
     simp [stdBasis,lift4]
     ring
   have J3:partialDeriv 3 (partialDeriv 3 (lift4 f)) z=orbD 1 (orbD 1 f) (radialPoint4 z):=by
-    rw [D,if_pos rfl,lift4_partial (orbD_smooth fs 1) hk,if_pos rfl]
+    rw [D,ite_eq_left rfl,lift4_partial (orbD_smooth fs 1) hk,ite_eq_left rfl]
     rfl
   rw [L,Fin.sum_univ_four,J 0 (by decide),J 1 (by decide),J 2 (by decide),J3,hh]
   change _=3*g (radialPoint4 z)+‖radialProj4 z‖*(‖radialProj4 z‖*h (radialPoint4 z))+_
-  calc _=3*g (radialPoint4 z)+(z 0^2+z 1^2+z 2^2)*h (radialPoint4 z)+_:=by ring
-    _=_:=by rw [←radialNorm4_sq];ring
+  have hn:=radialNorm4_sq z
+  linear_combination -h (radialPoint4 z)*hn
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
