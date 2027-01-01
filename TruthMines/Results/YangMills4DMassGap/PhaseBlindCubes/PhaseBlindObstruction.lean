@@ -32,6 +32,32 @@ It includes all finite restrictions and all bounded real weights. -/
 def RealPhaseBlindZeroFree (G : SimpleGraph P) (r : P → ℝ) : Prop :=
   ∀ (Λ : Finset P) (w : P → ℝ), (∀ x, |w x| ≤ r x) → polymerPartition G Λ w ≠ 0
 
+/-- An injective restriction of a polymer system has exactly the
+partition of the corresponding finite subset of the ambient system. -/
+theorem polymerPartition_map_embedding {Q K : Type*} [CommSemiring K]
+    (G : SimpleGraph Q) (e : P ↪ Q) (Λ : Finset P) (w : Q → K) :
+    polymerPartition (G.comap e) Λ (w ∘ e) = polymerPartition G (Λ.map e) w := by
+  classical
+  induction Λ using Finset.strongInduction with
+  | _ Λ ih =>
+    obtain rfl | ⟨x,hx⟩ := Λ.eq_empty_or_nonempty
+    · simp
+    let U := Λ.erase x
+    let A := U.filter (fun y => ¬ (G.comap e).Adj x y)
+    have hU : U ⊂ Λ := erase_ssubset hx
+    have hA : A ⊂ Λ := (filter_subset _ _).trans_ssubset hU
+    have hxU : x ∉ U := notMem_erase _ _
+    have hxM : e x ∉ U.map e := by simpa using hxU
+    have hL : insert x U = Λ := insert_erase hx
+    have hF : (U.map e).filter (fun y => ¬G.Adj (e x) y) = A.map e := by
+      rw [filter_map]; rfl
+    have hrec := polymerPartition_insert (G := G.comap e) hxU (w ∘ e)
+    have hrec' := polymerPartition_insert (G := G) hxM w
+    rw [hL] at hrec
+    rw [← map_insert, hL, hF] at hrec'
+    rw [hrec, hrec', ih U hU, ih A hA]
+    rfl
+
 /-- Full zero-free activity polydisc, for all finite restrictions. -/
 def PhaseBlindZeroFree (G : SimpleGraph P) (r : P → ℝ) : Prop :=
   ∀ (Λ : Finset P) (w : P → ℂ), (∀ x, ‖w x‖ ≤ r x) → polymerPartition G Λ w ≠ 0
@@ -44,6 +70,32 @@ theorem PhaseBlindZeroFree.real (G : SimpleGraph P) {r : P → ℝ}
   change polymerPartition G Λ (fun x => Complex.ofRealHom (w x)) = 0
   rw [← map_polymerPartition (G := G) Complex.ofRealHom Λ w, hz]
   simp
+
+/-- A phase-blind region restricts to every injectively embedded
+subsystem. The external activities are set to zero. -/
+theorem PhaseBlindZeroFree.comap {Q : Type*} (G : SimpleGraph Q)
+    {r : Q → ℝ} (h : PhaseBlindZeroFree G r) (hr : ∀ x, 0 ≤ r x)
+    (e : P ↪ Q) : PhaseBlindZeroFree (G.comap e) (r ∘ e) := by
+  classical
+  intro Λ w hw
+  let v : Q → ℂ := Function.extend e w (fun _ => 0)
+  have hve (x : P) : v (e x) = w x := e.injective.extend_apply w _ x
+  have hv (y : Q) : ‖v y‖ ≤ r y := by
+    by_cases he : ∃ x, e x = y
+    · obtain ⟨x,rfl⟩ := he
+      rw [hve]
+      exact hw x
+    · have hz : v y = 0 := Function.extend_apply' w (fun _ => 0) y he
+      rw [hz,norm_zero]
+      exact hr y
+  have hfun : w = v ∘ e := funext fun x => (hve x).symm
+  rw [hfun, polymerPartition_map_embedding]
+  exact h _ _ hv
+
+theorem PhaseBlindZeroFree.mono {G : SimpleGraph P} {r s : P → ℝ}
+    (h : PhaseBlindZeroFree G r) (hs : ∀ x, s x ≤ r x) :
+    PhaseBlindZeroFree G s :=
+  fun Λ w hw => h Λ w (fun x => (hw x).trans (hs x))
 
 theorem phaseBlindZeroFree_of_dobrushin (G : SimpleGraph P) {w : P → ℂ}
     {μ : P → ℝ} (h : DobrushinCondition G w μ) :
@@ -245,5 +297,29 @@ theorem plaquette_complex_obstruction_of_certificate {β : ℝ} (hβ : (2279/100
     (hsign : plaquetteCubeNumerator < 0) :
     ¬ PhaseBlindZeroFree H (fun _ => cubeCharacterActivity β) :=
   fun h => plaquette_obstruction_of_certificate hβ href hsign (h.real H)
+
+/-- Ambient-system consequence: the actual link-sharing cube family
+may be embedded into a larger incompatible-polymer family, with
+additional incompatibilities allowed and the other activities arbitrary. -/
+theorem link_ambient_obstruction_of_certificate {β : ℝ} (hβ : (1761/1000 : ℝ) ≤ β)
+    (G : SimpleGraph P) (e : OpenCube linkBox ↪ P)
+    (href : cubeGraph linkBox 1 ≤ G.comap e) (r : P → ℝ)
+    (hr : ∀ x, 0 ≤ r x) (he : ∀ x, cubeCharacterActivity β ≤ r (e x))
+    (hsign : linkCubeNumerator < 0) :
+    ¬ PhaseBlindZeroFree G r := by
+  intro h
+  exact link_complex_obstruction_of_certificate hβ href hsign
+    ((h.comap G hr e).mono he)
+
+/-- Ambient-system consequence for the full 2^4 plaquette-sharing family. -/
+theorem plaquette_ambient_obstruction_of_certificate {β : ℝ} (hβ : (2279/1000 : ℝ) ≤ β)
+    (G : SimpleGraph P) (e : OpenCube plaquetteBox ↪ P)
+    (href : cubeGraph plaquetteBox 2 ≤ G.comap e) (r : P → ℝ)
+    (hr : ∀ x, 0 ≤ r x) (he : ∀ x, cubeCharacterActivity β ≤ r (e x))
+    (hsign : plaquetteCubeNumerator < 0) :
+    ¬ PhaseBlindZeroFree G r := by
+  intro h
+  exact plaquette_complex_obstruction_of_certificate hβ href hsign
+    ((h.comap G hr e).mono he)
 
 end TruthMines.Results.YangMills4DMassGap.PhaseBlindCubes
