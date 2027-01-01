@@ -36,7 +36,7 @@ private theorem list_single_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ} (h
     | succ j =>
       rw [List.ofFn_succ,List.prod_cons]
       simp only [Fin.val_zero,Fin.val_succ,Nat.succ.injEq]
-      rw [if_neg (by omega : ¬0=j+1),ih (by omega : j<p),pow_succ',show p+1-(j+1)-1=p-j-1 by omega]
+      rw [ite_eq_right (by omega : ¬0=j+1),ih (by omega : j<p),pow_succ',show p+1-(j+1)-1=p-j-1 by omega]
       simp only [mul_assoc]
 
 private theorem list_double_prod {M : Type*} [Monoid M] (A B : M) {p j : ℕ}
@@ -132,7 +132,10 @@ private theorem ordered_single {b : ℝ} (hb : 0<b) (hp : 1<p) :
   have he (i : Fin p) :
       insertedWilsonSlabTransfer b (markedScoreWord (S:=S) (N:=N) none (ZMod.finEquiv p i)) =
         if i.val=0 then insertedWilsonSlabTransfer b slabScore else spatialPhysicalWilsonTransfer b := by
-    simp only [markedScoreWord,Option.none_ne_some,false_and,exists_false,or_false,finEquiv_zero_iff]
+    have hm : ((ZMod.finEquiv p i=0) ∨ ∃ k : Fin p, (none : Option (Fin p))=some k ∧
+        ZMod.finEquiv p i=ZMod.finEquiv p k) ↔ i.val=0 := by
+      simp [finEquiv_zero_iff]
+    simp only [markedScoreWord,hm]
     split_ifs
     · rfl
     · exact inserted_unit_transfer (S:=S) (N:=N) hb.le
@@ -177,13 +180,13 @@ private theorem originalMarkedScore_marked (j : Option (Fin p)) (U : GaugeConfig
     (t : ZMod p) (h : t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i) :
     originalMarkedScore j U t = (originalSlabScore t U:ℂ) := by
   unfold originalMarkedScore markedScoreWord
-  rw [if_pos h,slabScore_apply,originalSlabScore_eq]
+  rw [ite_eq_left h,slabScore_apply,originalSlabScore_eq]
 
 private theorem originalMarkedScore_unmarked (j : Option (Fin p)) (U : GaugeConfig N Box)
     (t : ZMod p) (h : ¬(t=0 ∨ ∃ i, j=some i ∧ t=ZMod.finEquiv p i)) :
     originalMarkedScore j U t = 1 := by
   unfold originalMarkedScore markedScoreWord
-  rw [if_neg h]
+  rw [ite_eq_right h]
   rfl
 
 private theorem single_observable [∀ i,NeZero (Box i)] :
@@ -223,6 +226,27 @@ private theorem double_observable [∀ i,NeZero (Box i)] (j : Fin p) (hj : 0<j.v
     originalMarkedScore_marked _ _ _ (Or.inl rfl),
     originalMarkedScore_marked _ _ _ (Or.inr ⟨j,rfl,rfl⟩),Complex.ofReal_mul]
 
+private theorem markedScoreWord_trace [hBox : ∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
+    (hp : 1<p) (j : Option (Fin p)) (hj : ∀ i,j=some i→i.val+1<p)
+    {I : Type*} (e : HilbertBasis I ℂ H) :
+    HasSum (fun i=>⟪e i,orderedWilsonSlabTransfer (S:=S) (N:=N) (r:=p) b (markedScoreWord j) (e i)⟫_ℂ /
+      (partitionFunction N Box b:ℂ))
+      (wilsonExpectationC N Box b (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord j))) := by
+  exact @wilsonExpectationC_hasSum_orderedWilsonSlabTransfer N Box hBox b hb.le
+    (markedScoreWord j) (markedScoreWord_gauge j) (markedScoreWord_close hp j hj) I e
+
+private theorem integral_single_expectation [∀ i,NeZero (Box i)] (b : ℝ) :
+    wilsonExpectationC N Box b (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord none)) =
+      ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
+  rw [single_observable,← integral_wilsonMeasure_complex,integral_complex_ofReal]
+
+private theorem integral_double_expectation [∀ i,NeZero (Box i)] (b : ℝ) (j : Fin p) (hj : 0<j.val) :
+    wilsonExpectationC N Box b
+      (wilsonPeriodicSlabObservable (N:=N) (L:=Box) (markedScoreWord (some j))) =
+      ((∫ U, originalSlabScore 0 U * originalSlabScore (ZMod.finEquiv p j) U
+        ∂wilsonMeasure N Box b):ℂ) := by
+  rw [double_observable j hj,← integral_wilsonMeasure_complex,integral_complex_ofReal]
+
 /-- The mean insertion of the actual energy kernel equals the genuine
 periodic Wilson expectation of the signed one-step action. -/
 theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
@@ -231,15 +255,12 @@ theorem originalSlabScore_mean_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
     let A := insertedWilsonSlabTransfer b slabScore
     T.mean p 1 A = ((∫ U, originalSlabScore 0 U ∂wilsonMeasure N Box b):ℂ) := by
   intro T A
-  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=Box) hb.le
-    (markedScoreWord none) (markedScoreWord_gauge none)
-    (markedScoreWord_close hp none (by simp)) T.basis
-  rw [ordered_single hb hp, single_observable,← integral_wilsonMeasure_complex,
-    integral_complex_ofReal] at h
+  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp none (by simp) T.basis
+  rw [integral_single_expectation b] at h
   have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
   have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
-  rw [← ht,← hz] at h
-  exact (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique h
+  refine (T.hasSum_mean_ordered (p:=p) (w:=1) hp A).unique (h.congr_fun fun i => ?_)
+  rw [ordered_single (S:=S) (N:=N) (p:=p) hb hp,← ht,← hz]
 
 /-- The third and fourth factors are precisely the free periods between
 the two width-one energy insertions. The self-adjoint energy operator
@@ -253,21 +274,19 @@ theorem originalSlabScore_pair_eq [∀ i,NeZero (Box i)] {b : ℝ} (hb : 0<b)
         ∂wilsonMeasure N Box b):ℂ) := by
   intro T A
   have hp : 1<p := by omega
-  have h := wilsonExpectationC_hasSum_orderedWilsonSlabTransfer (N:=N) (L:=Box) hb.le
-    (markedScoreWord (some j)) (markedScoreWord_gauge (some j))
-    (markedScoreWord_close hp (some j) (by intro i hi; injection hi with hi; subst i; exact hj')) T.basis
-  rw [ordered_double hb j hj,double_observable j hj,← integral_wilsonMeasure_complex,
-    integral_complex_ofReal] at h
+  have h := markedScoreWord_trace (N:=N) (S:=S) hb hp (some j)
+    (by intro i hi; injection hi with hi; subst i; exact hj') T.basis
+  rw [integral_double_expectation b j hj] at h
   have ht : T.op=spatialPhysicalWilsonTransfer b := op_eq N S hb.le
   have hz : T.Z p=partitionFunction N Box b := Z_eq N S hb.le p
-  rw [← ht,← hz] at h
   have hA : star A=A := inserted_slabScore_selfAdjoint hb
-  have hmean := T.hasSum_mean_ordered (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
-  rw [show p-(j.val+1)=p-j.val-1 by omega] at hmean
-  unfold ThermalTransfer.pair
-  change T.insertTrace (p-(2*1+(j.val-1))) (star A*T.op^(j.val-1)*A)/(T.Z p:ℂ)=_
-  rw [hA,show 2*1+(j.val-1)=j.val+1 by omega]
-  exact hmean.unique h
+  have hmean := T.hasSum_mean_ordered (p:=p) (w:=j.val+1) hj' (A*T.op^(j.val-1)*A)
+  have he : T.mean p (j.val+1) (A*T.op^(j.val-1)*A)=T.pair p 1 (j.val-1) A := by
+    unfold ThermalTransfer.mean ThermalTransfer.pair
+    rw [hA, show 2*1+(j.val-1)=j.val+1 by omega]
+  rw [← he]
+  refine hmean.unique (h.congr_fun fun i => ?_)
+  rw [ordered_double (S:=S) (N:=N) hb j hj,← ht,← hz,show p-(j.val+1)=p-j.val-1 by omega]
 
 end
 
