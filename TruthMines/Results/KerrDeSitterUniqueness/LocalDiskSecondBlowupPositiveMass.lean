@@ -54,9 +54,9 @@ private theorem large_component_persists {u:Plane→ℝ}{C:ℝ≥0}
     exact hD.trans ((mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg hx (by norm_num)) C.coe_nonneg).trans hsmall)
   have hdiff:|partialDeriv i u z-partialDeriv i u 0|≤1/4:=by
     unfold partialDeriv
-    rw [←ContinuousLinearMap.sub_apply,←Real.norm_eq_abs]
+    rw [←sub_apply,←Real.norm_eq_abs]
     exact ((fderiv ℝ u z-fderiv ℝ u 0).le_opNorm (stdBasis i)).trans (by
-      rw [stdBasis_norm,mul_one];exact hL)
+      rw [norm_stdBasis,mul_one];exact hL)
   have htri:=abs_add_le (partialDeriv i u z) (-(partialDeriv i u z-partialDeriv i u 0))
   rw [show partialDeriv i u z+ -(partialDeriv i u z-partialDeriv i u 0)=partialDeriv i u 0 by ring,abs_neg] at htri
   linarith
@@ -101,7 +101,7 @@ theorem normalized_halfPlane_positive_energy_mass {N:ℝ}(hN:0≤N):
   refine ⟨r,hr,hr1,c*Real.pi*r^2,by positivity,?_⟩
   intro p Y hp hY hp0 hY0 hE0 hE hMp hNp hMY hNY
   have hv:=normalized_halfPlane_value_bounds (L:=4) (by norm_num)
-    (by simpa using hp) (by simpa using hY) hp0 hY0 hE
+    (by norm_num;exact hp) (by norm_num;exact hY) hp0 hY0 hE
   have hp3:∀z∈closedBall (0:Plane) 3,|p z|≤32*Real.exp 32:=by
     intro z hz
     have hx: z∈closedBall (0:Plane) 4:=closedBall_subset_closedBall (by norm_num) hz
@@ -111,7 +111,8 @@ theorem normalized_halfPlane_positive_energy_mass {N:ℝ}(hN:0≤N):
     intro z hz
     have hx: z∈closedBall (0:Plane) 4:=closedBall_subset_closedBall (by norm_num) hz
     have H:=(hv z hx).2.2.2.1
-    convert H using 1 <;> ring
+    norm_num at H
+    linarith [H]
   have Hp:HolderOnWith C (1/3:ℝ≥0) (fderiv ℝ p) (closedBall 0 1):=
     hC 0 p (hp.mono (ball_subset_ball (by norm_num))) (by simpa using hp3)
       (by simpa using hMp) (by simpa using hNp)
@@ -140,7 +141,9 @@ theorem normalized_halfPlane_positive_energy_mass {N:ℝ}(hN:0≤N):
         have H:=mul_le_mul he h (by norm_num) (Real.exp_pos _).le
         linarith
       have hs:c≤(hyperbolicZ p Y i z)^2:=by
-        dsimp [c];rw [←sq_abs];nlinarith [abs_nonneg (hyperbolicZ p Y i z),Real.exp_pos (-32)]
+        dsimp [c]
+        rw [←sq_abs (hyperbolicZ p Y i z)]
+        exact pow_le_pow_left₀ (by positivity) hZ 2
       have hsum: (hyperbolicZ p Y i z)^2≤∑j:Fin 2,(hyperbolicZ p Y j z)^2:=
         Finset.single_le_sum (f:=fun j : Fin 2=>(hyperbolicZ p Y j z)^2)
           (fun _ _=>sq_nonneg _) (Finset.mem_univ i)
@@ -152,8 +155,8 @@ theorem normalized_halfPlane_positive_energy_mass {N:ℝ}(hN:0≤N):
     ((hcont.mono hsub).integrableOn_compact (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
   refine ⟨hI,?_⟩
   have hci:IntegrableOn (fun _ : Plane=>c) (ball 0 r):=
-    (integrableOn_const.2 (Or.inr ((measure_mono ball_subset_closedBall).trans_lt
-      (isCompact_closedBall _ _).measure_lt_top)))
+    integrableOn_const ((measure_mono ball_subset_closedBall).trans_lt
+      (isCompact_closedBall _ _).measure_lt_top).ne
   have H:=setIntegral_mono_on hci hI measurableSet_ball hcB
   rw [setIntegral_const,smul_eq_mul,plane_ball_real_volume _ hr.le] at H
   linarith
