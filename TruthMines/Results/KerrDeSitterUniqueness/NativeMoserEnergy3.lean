@@ -96,8 +96,8 @@ private theorem energy_pointwise {κ a A B:ℝ}
   have e2:a*A^2≤2*(a*A*(A+2*B))+4*a*B^2:=by
     nlinarith only [mul_nonneg a0 (sq_nonneg (A+2*B))]
   have e3:4*κ*a*B^2≤4*κ^2*B^2:=by
-    rw [pow_two]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha' (by positivity)) (sq_nonneg _)
+    rw [show 4*κ^2=4*κ*κ by ring]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha' (by positivity)) (sq_nonneg B)
   have e4:κ*(a*A^2)≤κ*(2*(a*A*(A+2*B))+4*a*B^2):=
     mul_le_mul_of_nonneg_left e2 hk.le
   nlinarith only [e1,e3,e4,sq_nonneg (A-B)]
