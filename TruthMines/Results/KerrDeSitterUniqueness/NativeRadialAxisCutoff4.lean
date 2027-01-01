@@ -81,8 +81,8 @@ private theorem radialAxisArg4_partial (ε:ℝ)(z:E₄)(i:Fin 4):
   have hd(k:Fin 4):DifferentiableAt ℝ (fun w:E₄=>w k) z:=
     (EuclideanSpace.proj (𝕜:=ℝ) k).differentiableAt
   have hdp(k:Fin 4):DifferentiableAt ℝ (fun w:E₄=>(w k)^2) z:=(hd k).pow 2
-  have hdS:DifferentiableAt ℝ (fun w:E₄=>(w 0)^2+(w 1)^2+(w 2)^2) z:=
-    ((hdp 0).add (hdp 1)).add (hdp 2)
+  have hdS01:DifferentiableAt ℝ (fun w:E₄=>(w 0)^2+(w 1)^2) z:=(hdp 0).add (hdp 1)
+  have hdS:DifferentiableAt ℝ (fun w:E₄=>(w 0)^2+(w 1)^2+(w 2)^2) z:=hdS01.add (hdp 2)
   have hf:DifferentiableAt ℝ f z:=hdS.sub (differentiableAt_const (ε^2))
   have F(k:Fin 4):partialDeriv i (fun w:E₄=>w k) z=stdBasis i k:=by
     change fderiv ℝ (EuclideanSpace.proj (𝕜:=ℝ) k) z (stdBasis i)=_
@@ -90,7 +90,7 @@ private theorem radialAxisArg4_partial (ε:ℝ)(z:E₄)(i:Fin 4):
   have D:partialDeriv i f z=2*z 0*stdBasis i 0+2*z 1*stdBasis i 1+2*z 2*stdBasis i 2:=by
     unfold f
     rw [partialDeriv_sub hdS (differentiableAt_const (ε^2)),
-      partialDeriv_add ((hdp 0).add (hdp 1)) (hdp 2),
+      partialDeriv_add hdS01 (hdp 2),
       partialDeriv_add (hdp 0) (hdp 1),partialDeriv_sq (hd 0),partialDeriv_sq (hd 1),
       partialDeriv_sq (hd 2),partialDeriv_const,F,F,F,sub_zero]
   change partialDeriv i (fun w=>f w/(3*ε^2)) z=_
@@ -229,7 +229,6 @@ theorem radialAxisCutoff4_energy_bound (r a b:ℝ)(hab:a≤b):
       rw [indicator_of_notMem hk,show d z=0 from radialAxisCutoff4_partial_zero hε hrad i,zero_pow (by norm_num)]
   have E:(∫z in Z,d z^2)=∫z in K,d z^2:=by
     rw [integral_congr_ae hEq,integral_indicator hK]
-    change _=_
     rw [show μ=volume.restrict Z by rfl,Measure.restrict_restrict hK,inter_eq_left.mpr (show K⊆Z from inter_subset_left)]
   rw [E]
   have hKfin:volume K≠⊤:=ne_top_of_le_ne_top hf (measure_mono inter_subset_left)
