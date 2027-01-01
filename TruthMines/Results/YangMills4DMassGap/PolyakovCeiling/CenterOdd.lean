@@ -28,6 +28,7 @@ variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 def fullCenterSheet (d : Fin 4) (v : ZMod (L d)) (e : Link4D L) : Bool :=
   decide (e.2 = d ∧ e.1 d = v)
 
+omit [∀ μ, NeZero (L μ)] in
 theorem fullCenterSheet_boundary (d : Fin 4) (v : ZMod (L d)) (p : Plaquette4D L) :
     boundarySign (fullCenterSheet d v) p = false := by
   rcases p with ⟨⟨x, μ, ν⟩, hp⟩

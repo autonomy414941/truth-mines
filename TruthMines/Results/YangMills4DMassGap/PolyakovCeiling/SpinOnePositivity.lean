@@ -65,7 +65,7 @@ theorem winding_unitary_character_nonneg {H : ℕ} (he : L 0 = 2*H)
   rw [heq, wilsonExpectationC_finsetSum Finset.univ β
     (fun a U => star (F a (siteReflectConfig U)) * F a U)
     (fun a _ => (continuous_star.comp ((hc a).comp continuous_siteReflectConfig)).mul (hc a))]
-  simp only [Complex.sum_re]
+  simp only [Complex.re_sum]
   exact Finset.sum_nonneg fun a _ => (wilsonExpectationC_siteReflect_pos he β (hc a) (hs a)).2
 
 /-- In an even direction, the actual spin-one character has nonnegative Wilson
