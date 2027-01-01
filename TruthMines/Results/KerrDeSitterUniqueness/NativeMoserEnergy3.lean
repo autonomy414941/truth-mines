@@ -22,7 +22,7 @@ Section 3.1.2, especially Lemmas 3.19--3.20.
 
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
-open Set Filter MeasureTheory Metric
+open Set Filter Function MeasureTheory Metric
 open scoped Topology ContDiff NNReal ENNReal RealInnerProductSpace
 open TruthMines.Core.Analysis
 open TruthMines.Core.Analysis.EllipticRegularity
@@ -38,7 +38,6 @@ private theorem partial_pow (i:Fin 3)(u:E→ℝ)(hu:ContDiff ℝ ∞ u)(m:ℕ)(x
   unfold partialDeriv
   rw [H]
   simp [smul_eq_mul]
-  ring
 
 theorem conductivityDiv_pow_nonneg (a u:E→ℝ)(ha:ContDiff ℝ ∞ a)(hu:ContDiff ℝ ∞ u)
     (m:ℕ){x:E}(ha0:0≤a x)(hu0:0≤u x)(hD:0≤conductivityDiv a u x):
@@ -55,9 +54,8 @@ theorem conductivityDiv_pow_nonneg (a u:E→ℝ)(ha:ContDiff ℝ ∞ a)(hu:ContD
         funext y
         rw [partial_pow i u hu]
         push_cast
-        simp only [Nat.add_sub_cancel]
         ring
-      rw [H,partialDeriv_mul (contDiff_const.mul (hu.pow k)).differentiable (by simp) |>.differentiableAt
+      rw [H,partialDeriv_mul ((contDiff_const.mul (hu.pow k)).differentiable (by simp) x)
         ((ha.mul (partialDeriv_smooth hu i)).differentiable (by simp) x)]
       rw [partialDeriv_mul (differentiableAt_const (c:=(k+1:ℝ))) ((hu.pow k).differentiable (by simp) x),
         partialDeriv_const,partial_pow i u hu]
@@ -65,7 +63,7 @@ theorem conductivityDiv_pow_nonneg (a u:E→ℝ)(ha:ContDiff ℝ ∞ a)(hu:ContD
     unfold conductivityDiv at *
     simp_rw [h,Finset.sum_add_distrib,← Finset.mul_sum]
     exact add_nonneg (mul_nonneg (mul_nonneg (by positivity) (pow_nonneg hu0 _)) hD)
-      (Finset.sum_nonneg fun i _=>by positivity)
+      (mul_nonneg (by positivity) (Finset.sum_nonneg fun i _=>sq_nonneg _))
 
 private theorem gradSq_eq_norm (u:E→ℝ)(x:E):
     gradSq u x=‖fderiv ℝ u x‖^2:=by
@@ -76,10 +74,11 @@ private theorem gradSq_eq_norm (u:E→ℝ)(x:E):
     have h:L (stdBasis i)=inner ℝ v (stdBasis i):=by simp [v]
     rw [partialDeriv,h,EuclideanSpace.inner_single_right]
     simp
-  unfold gradSq
-  simp_rw [hcoord,←hv,EuclideanSpace.norm_sq_eq]
-  refine Finset.sum_congr rfl fun i _=>?_
-  simp [Real.norm_eq_abs,sq_abs]
+  have hsum:∑ i:Fin 3,(partialDeriv i u x)^2=‖v‖^2:=by
+    simp_rw [hcoord,EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl fun i _=>?_
+    simp [Real.norm_eq_abs,sq_abs]
+  exact hsum.trans (congrArg (fun t:ℝ=>t^2) hv)
 
 /-- One coordinate of the compact-test energy estimate, with squared
 ellipticity ratio. This equality-of-squares argument avoids any loss
@@ -97,8 +96,8 @@ private theorem energy_pointwise {κ a A B:ℝ}
   have e2:a*A^2≤2*(a*A*(A+2*B))+4*a*B^2:=by
     nlinarith only [mul_nonneg a0 (sq_nonneg (A+2*B))]
   have e3:4*κ*a*B^2≤4*κ^2*B^2:=by
-    gcongr
-    exact hk.le
+    rw [pow_two]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha' (by positivity)) (sq_nonneg _)
   have e4:κ*(a*A^2)≤κ*(2*(a*A*(A+2*B))+4*a*B^2):=
     mul_le_mul_of_nonneg_left e2 hk.le
   nlinarith only [e1,e3,e4,sq_nonneg (A-B)]
@@ -114,7 +113,7 @@ private theorem gradSq_compact {u:E→ℝ}(hu:HasCompactSupport u):
   have he:u=ᶠ[𝓝 x] fun _=>0:=by
     filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hn] with y hy
     exact notMem_support.mp fun h=>hy (subset_closure h)
-  have hd:fderiv ℝ u x=0:=by rw [he.fderiv_eq,fderiv_const]
+  have hd:fderiv ℝ u x=0:=by rw [he.fderiv_eq]; simp
   apply hx
   unfold gradSq partialDeriv
   simp [hd]
@@ -195,6 +194,7 @@ theorem compactTest_energy (a w η:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff �
       rw [Nv,NT,show Q x=0 by unfold Q;rw [gradSq_zero_of_notMem hη hx,mul_zero]]
       simp
   have H:=integral_mono hvI ((hT.const_mul (4*κ)).add (hQ.const_mul (8*κ^2+2))) point
+  change (∫ x,gradSq v x)≤∫ x,4*κ*T x+(8*κ^2+2)*Q x at H
   rw [integral_add (hT.const_mul _) (hQ.const_mul _),integral_const_mul,integral_const_mul] at H
   have kk:0≤4*κ:=by positivity
   exact H.trans (by linarith only [mul_nonpos_of_nonneg_of_nonpos kk hTsign])
@@ -211,14 +211,14 @@ theorem sobolev_six_cube (v:E→ℝ)(hv:ContDiff ℝ ∞ v)(hK:HasCompactSupport
     (∫ x,v x^6)≤(sobolevConstant3^2*∫ x,gradSq v x)^3:=by
   have h1:ContDiff ℝ 1 v:=hv.of_le (by simp)
   have hD:Continuous (fderiv ℝ v):=h1.continuous_fderiv one_ne_zero
-  have hKD:HasCompactSupport (fderiv ℝ v):=hK.fderiv
+  have hKD:HasCompactSupport (fderiv ℝ v):=hK.fderiv ℝ
   have G:=eLpNorm_le_eLpNorm_fderiv_of_eq (volume:Measure E) h1 hK
     (p:=2) (p':=6) (by norm_num) (by simp) (by norm_num [E])
   have H:lpNorm v 6 volume≤(SNormLESNormFDerivOfEqConst ℝ (volume:Measure E) 2:ℝ)*
       lpNorm (fderiv ℝ v) 2 volume:=by
     have M:=hD.memLp_of_hasCompactSupport (μ:=(volume:Measure E)) (p:=2) hKD
     have htop: (↑(SNormLESNormFDerivOfEqConst ℝ (volume:Measure E) 2):ℝ≥0∞)*
-      eLpNorm (fderiv ℝ v) 2 volume≠∞:=ENNReal.mul_ne_top ENNReal.coe_ne_top M.eLpNorm_ne_top
+      eLpNorm (fderiv ℝ v) 2 volume≠(⊤:ℝ≥0∞):=ENNReal.mul_ne_top ENNReal.coe_ne_top M.eLpNorm_ne_top
     have h:=ENNReal.toReal_mono htop G
     simpa only [ENNReal.toReal_mul,ENNReal.coe_toReal,toReal_eLpNorm] using h
   have H':lpNorm v 6 volume≤sobolevConstant3*lpNorm (fderiv ℝ v) 2 volume:=
@@ -229,14 +229,17 @@ theorem sobolev_six_cube (v:E→ℝ)(hv:ContDiff ℝ ∞ v)(hK:HasCompactSupport
   have M2n:0≤M2:=integral_nonneg fun x=>Finset.sum_nonneg fun i _=>sq_nonneg _
   have E6:lpNorm v 6 volume=M6^(1/6:ℝ):=by
     rw [lpNorm_eq_integral_norm_rpow_toReal (by norm_num) (by norm_num) hv.continuous.aestronglyMeasurable]
-    norm_num [Real.norm_eq_abs,Real.rpow_natCast,abs_pow,M6]
+    norm_num [Real.norm_eq_abs,Real.rpow_natCast,M6]
+    congr 1
+    apply integral_congr_ae (Eventually.of_forall fun x=>?_)
+    rw [←abs_pow,abs_of_nonneg (by positivity : 0≤v x^6)]
   have E2:lpNorm (fderiv ℝ v) 2 volume=M2^(1/2:ℝ):=by
     rw [lpNorm_eq_integral_norm_rpow_toReal (by norm_num) (by norm_num) hD.aestronglyMeasurable]
     norm_num [Real.rpow_natCast,M2,gradSq_eq_norm]
   rw [E6,E2] at H'
   have hpow: (M6^(1/6:ℝ))^6≤(sobolevConstant3*M2^(1/2:ℝ))^6:=
     pow_le_pow_left₀ (Real.rpow_nonneg M6n _) H' _
-  rw [mul_pow,←Real.rpow_natCast_mul M6n,←Real.rpow_natCast_mul M2n] at hpow
+  rw [mul_pow,←Real.rpow_mul_natCast M6n,←Real.rpow_mul_natCast M2n] at hpow
   norm_num at hpow
   change M6≤(sobolevConstant3^2*M2)^3
   calc M6≤sobolevConstant3^6*M2^3:=by simpa [Real.rpow_natCast] using hpow
