@@ -88,6 +88,13 @@ leading Taylor polynomial of a smooth scalar conductivity critical germ and
 its uniform spherical remainder, the planar and axially invariant angular
 models, and actual cyclic alternating signed rays.
 
+## Interior analytic regularity
+
+The [analyticity chapter](Analyticity/README.md) proves classical interior
+analytic regularity for smooth semilinear Euclidean Laplace systems
+with analytic first-order nonlinearities, including explicit base-point dependence by a cutoff-weighted Schauder
+recursion and a convergent Taylor majorant.
+
 ## License
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).
