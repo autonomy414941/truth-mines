@@ -75,9 +75,9 @@ theorem nativeCorner_raw_compact_moments
     dsimp [tmin] at ht
     linarith
   have per (j : ℕ) : ∃ N≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool)(t:ℝ),
-      1≤t+D.center j 0-4*D.radius j→r0≤S.μ*Real.pi/2→
+      (1≤t+D.center j 0-4*D.radius j) → (r0≤S.μ*Real.pi/2) →
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
+      (nativePolarNormalization S T r0 δ B d≤Mmax) →
       let q:=cornerNormalizedPull 1 t (cornerRetainedOrbitW S T left north upper r0 B)
       let s:=cornerNormalizedPull 1 t (logCornerSigma S left north r0)
       let U:=ball (D.center j) (D.radius j)
@@ -201,7 +201,7 @@ theorem nativeCorner_raw_band_moments
     unfold f g cornerRetainedBandSource cornerRetainedBandGradient
     rw [indicator_of_mem hz,indicator_of_mem hz]
     exact ⟨by simpa only [cornerRetainedH,cornerRetainedW,abs_neg,one_mul] using E.1,
-      by simpa only [one_mul] using E.2⟩
+      by simpa only [cornerRetainedW,one_mul] using E.2⟩
   have ep (z:E₂) (hz:z∈K) : g z^(3/2:ℝ)=ps (e z) := by rw [(eqs z hz).2]
   obtain ⟨fI,fi⟩ := transfer fs iF
   obtain ⟨gI,gi⟩ := transfer gs iG
