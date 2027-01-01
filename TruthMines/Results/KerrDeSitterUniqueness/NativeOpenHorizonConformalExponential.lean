@@ -41,11 +41,10 @@ theorem nativeOpenHorizon_sigma (S : Space) (T : GlobalTwist S) (right : Bool)
 bounded physical width, and bounded horizon area families has a
 uniform Lp moment above the critical exponent on an open-horizon disk
 away from the polar axes. -/
-theorem nativeOpenHorizon_conformal_exponential_uniform {Λ J L A δ : ℝ}
-    (hΛ : 0<Λ) (hJ : J≠0) (hL : 0<L) (hδ : 0<δ) (hδ' : δ<Real.pi/2)
+theorem nativeOpenHorizon_conformal_exponential_uniform_local {Λ J A δ : ℝ}
+    (hΛ : 0<Λ) (hJ : J≠0) (hδ : 0<δ) (hδ' : δ<Real.pi/2)
     (S : ℕ→Space) (T : ∀n,GlobalTwist (S n)) (right : ℕ→Bool) (c : ℕ→ℝ)
     (hΛS : ∀n,(S n).Λ=Λ) (hJT : ∀n,(T n).J=J)
-    (hwidth : ∀n,(S n).μ*Real.pi≤L)
     (hLeft : ∀n,(S n).horizonAreaLeft≤A) (hRight : ∀n,(S n).horizonAreaRight≤A)
     (hc : ∀n,c n∈Icc δ (Real.pi-δ)) :
     ∃ r>0,∃ t>2,∃ C≥0,∀ᶠ n in atTop,
@@ -54,10 +53,10 @@ theorem nativeOpenHorizon_conformal_exponential_uniform {Λ J L A δ : ℝ}
       IntegrableOn (fun z=>Real.exp (t*nativeOpenHorizonPull (S n) (right n) (c n) (S n).a z))
         (ball 0 r) volume ∧
       (∫ z in ball (0:E₂) r,Real.exp (t*nativeOpenHorizonPull (S n) (right n) (c n) (S n).a z))≤C := by
-  obtain ⟨R,hR,M,hM,H⟩:=nativeOpenHorizon_disk_bounds hΛ hJ hL hδ hδ'
+  obtain ⟨R,hR,M,hM,H⟩:=nativeOpenHorizon_disk_bounds_local hΛ hJ hδ hδ'
   let p:=fun n=>nativeOpenHorizonP (S n) (T n) (right n) (c n)
   let q:=fun n=>nativeOpenHorizonQ (S n) (T n) (right n) (c n)
-  have W(n:ℕ):=H (S n) (T n) (right n) (c n) (hΛS n) (hJT n) (hwidth n) (hc n)
+  have W(n:ℕ):=H (S n) (T n) (right n) (c n) (hΛS n) (hJT n) (hc n)
   have hRδ:R<δ:=by
     obtain ⟨_,_,_,_,_,_,_,_,_,h⟩:=W 0
     linarith
@@ -83,6 +82,24 @@ theorem nativeOpenHorizon_conformal_exponential_uniform {Λ J L A δ : ℝ}
   refine ⟨r,hr.1,t,ht,C,hC,?_⟩
   filter_upwards [HB] with n hn
   simpa only [p,q,nativeOpenHorizon_sigma] using hn
+
+theorem nativeOpenHorizon_conformal_exponential_uniform {Λ J L A δ : ℝ}
+    (hΛ : 0<Λ) (hJ : J≠0) (hL : 0<L) (hδ : 0<δ) (hδ' : δ<Real.pi/2)
+    (S : ℕ→Space) (T : ∀n,GlobalTwist (S n)) (right : ℕ→Bool) (c : ℕ→ℝ)
+    (hΛS : ∀n,(S n).Λ=Λ) (hJT : ∀n,(T n).J=J)
+    (hwidth : ∀n,(S n).μ*Real.pi≤L)
+    (hLeft : ∀n,(S n).horizonAreaLeft≤A) (hRight : ∀n,(S n).horizonAreaRight≤A)
+    (hc : ∀n,c n∈Icc δ (Real.pi-δ)) :
+    ∃ r>0,∃ t>2,∃ C≥0,∀ᶠ n in atTop,
+      MemLp (fun z=>Real.exp (2*nativeOpenHorizonPull (S n) (right n) (c n) (S n).a z))
+        (ENNReal.ofReal (t/2)) (volume.restrict (ball 0 r)) ∧
+      IntegrableOn (fun z=>Real.exp (t*nativeOpenHorizonPull (S n) (right n) (c n) (S n).a z))
+        (ball 0 r) volume ∧
+      (∫ z in ball (0:E₂) r,Real.exp (t*nativeOpenHorizonPull (S n) (right n) (c n) (S n).a z))≤C := by
+  have _hL:=hL
+  have _hwidth:=hwidth
+  exact nativeOpenHorizon_conformal_exponential_uniform_local hΛ hJ hδ hδ'
+    S T right c hΛS hJT hLeft hRight hc
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

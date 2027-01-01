@@ -237,7 +237,7 @@ theorem exists_nativeSigmaBlowup_of_normalized {Λ J μ₀ L δ : ℝ}
 in a genuine normalized interval of physical length exactly four
 times its half-radius, independently of the total modulus. -/
 theorem nativeInterior_physical_window (S : Space) {δ b : ℝ}
-    (hδ : 0<δ) (hb : 0<b) (hsmall : 2*b≤δ/2) {x:E₂}
+    (_hδ : 0<δ) (hb : 0<b) (hsmall : 2*b≤δ/2) {x:E₂}
     (hx:x 0∈Icc δ (S.μ*Real.pi-δ)) (hy:x 1∈Icc δ (Real.pi-δ)) :
     ∃ a u:ℝ,0≤a ∧ a≤u ∧ u≤Real.pi ∧ S.μ*(u-a)≤4*b ∧
       ball x (2*b)⊆interiorDomain2 S ∧
@@ -250,7 +250,7 @@ theorem nativeInterior_physical_window (S : Space) {δ b : ℝ}
   have hw:S.μ*(u-a)=4*b:=by
     dsimp [u,a]
     field_simp [S.μ_pos.ne']
-    <;> ring
+    ring
   have coord(z:E₂)(hz:z∈ball x (2*b)):
       |z 0-x 0|<2*b ∧ |z 1-x 1|<2*b := by
     have hn:‖z-x‖<2*b:=mem_ball.mp hz

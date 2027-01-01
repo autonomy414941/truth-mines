@@ -52,21 +52,22 @@ private theorem openHorizonPoint_interior (S:Space)(right:Bool)(c:ℝ){z:E₂}
   rw [H.1,H.2]
   cases right <;> simp_all
 
-private theorem openHorizonPoint_closed (S:Space)(right:Bool)(c:ℝ){z:E₂}{δ:ℝ}
-    (hx:0≤z 0)(hx':z 0≤S.μ*Real.pi)
+private theorem openHorizonPoint_closed (S:Space)(right:Bool)(c:ℝ){z:E₂}{δ w:ℝ}
+    (hx:0≤z 0)(hx':z 0≤w)
     (hy:c+z 1∈Icc (δ/2) (Real.pi-δ/2)):
     physicalTargetPoint S (nativeOpenHorizonPoint S right c z)∈
-      Icc 0 Real.pi×ˢIcc (δ/2) (Real.pi-δ/2):=by
+      Icc (if right then Real.pi-w/S.μ else 0) (if right then Real.pi else w/S.μ) ×ˢ
+        Icc (δ/2) (Real.pi-δ/2):=by
   have H:=horizonAffine_coords (if right then S.μ*Real.pi else 0) c right z
   change ((nativeOpenHorizonPoint S right c z) 0/S.μ,
       (nativeOpenHorizonPoint S right c z) 1)∈_
   unfold nativeOpenHorizonPoint
   rw [H.1,H.2]
   have h1:0≤z 0/S.μ:=div_nonneg hx S.μ_pos.le
-  have h2:z 0/S.μ≤Real.pi:=(div_le_iff₀ S.μ_pos).2 (by linarith)
+  have h2:z 0/S.μ≤w/S.μ:=(div_le_div_iff_of_pos_right S.μ_pos).2 hx'
   cases right
-  · simpa using (show (0≤z 0/S.μ ∧ δ/2≤c+z 1) ∧ z 0/S.μ≤Real.pi ∧
-      c+z 1≤Real.pi-δ/2 from ⟨⟨h1,hy.1⟩,h2,hy.2⟩)
+  · simp only [ite_false,zero_add,mem_prod,mem_Icc]
+    exact ⟨⟨h1,h2⟩,hy⟩
   · have E:(S.μ*Real.pi+-z 0)/S.μ=Real.pi-z 0/S.μ:=by
       field_simp [S.μ_pos.ne']; ring
     simp only [ite_true,E,mem_prod,mem_Icc]
@@ -204,10 +205,10 @@ private theorem openHorizon_density_bound (S:Space)(T:GlobalTwist S)(right:Bool)
   linarith only [hN,hV]
 
 /-- Uniform literal disk inputs, valid for either selected horizon. -/
-theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hL:0<L)(hδ:0<δ)(hδ':δ<Real.pi/2):
+theorem nativeOpenHorizon_disk_bounds_local {Λ J δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδ':δ<Real.pi/2):
     ∃ R>0,∃ M≥0,∀ (S:Space)(T:GlobalTwist S)(right:Bool)(c:ℝ),
-      S.Λ=Λ→T.J=J→S.μ*Real.pi≤L→c∈Icc δ (Real.pi-δ)→
+      S.Λ=Λ→T.J=J→c∈Icc δ (Real.pi-δ)→
       let p:=nativeOpenHorizonP S T right c
       let q:=nativeOpenHorizonQ S T right c
       ContDiffOn ℝ ∞ p (ball 0 (4*R)) ∧ ContDiffOn ℝ ∞ q (ball 0 (4*R)) ∧
@@ -230,9 +231,9 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
     dsimp [R]; linarith
   obtain ⟨C,hC,hE⟩:=compactness_interior_unit_window hΛ hJ
     (by linarith:0<δ/2) (by linarith:δ/2≤Real.pi-δ/2) (by linarith:Real.pi-δ/2<Real.pi)
-  let M:=2*C*(1+L)
+  let M:=2*C*(1+4*R)
   refine ⟨R,hR,M,by dsimp [M]; positivity,?_⟩
-  intro S T right c hΛS hJT hwidth hc
+  intro S T right c hΛS hJT hc
   have hJ':actualSpin S=T.J:=T.komar _ ⟨half_pos Real.pi_pos,half_lt_self Real.pi_pos⟩
   have hwidth':4*R<S.μ*Real.pi:=hε'.trans_le (hfloor S hΛS (hJ'.trans hJT))
   let p:=nativeOpenHorizonP S T right c
@@ -243,7 +244,16 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
   let Bminus:=B\Bplus
   let N:=horizonAffine 0 0 true
   let H:=nativeOpenHorizonPoint S right c
-  let D:=Icc 0 Real.pi×ˢIcc (δ/2) (Real.pi-δ/2)
+  let lo:ℝ:=if right then Real.pi-4*R/S.μ else 0
+  let hi:ℝ:=if right then Real.pi else 4*R/S.μ
+  let D:=Icc lo hi×ˢIcc (δ/2) (Real.pi-δ/2)
+  have hdiv:4*R/S.μ≤Real.pi:=(div_le_iff₀ S.μ_pos).2 hwidth'.le
+  have hdiv0:0≤4*R/S.μ:=div_nonneg (by positivity) S.μ_pos.le
+  have hlo:0≤lo:=by cases right <;> simp [lo,hdiv]
+  have hmid:lo≤hi:=by cases right <;> simp [lo,hi,hdiv0]
+  have hhi:hi≤Real.pi:=by cases right <;> simp [hi,hdiv]
+  have hlength:S.μ*(hi-lo)=4*R:=by
+    cases right <;> simp [lo,hi] <;> field_simp [S.μ_pos.ne'] <;> ring
   let E:=fun z:E₂=>compactnessInteriorDensity S T (physicalTargetPoint S z)
   let F:=fun z:E₂=>|p z|+|q z|+gradSq p z
   have hpq:=nativeOpenHorizon_disk_smooth S T right c hR hδ hsmall hc
@@ -264,13 +274,14 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
     ((hg.mono hBclosed).integrableOn_compact kB).mono_set ball_subset_closedBall
   have hIF:IntegrableOn F B:=(hIp.add hIq).add hIg
   have hEint:IntegrableOn E (physicalTargetPoint S ⁻¹' D):=
-    physicalTargetPoint_integrableOn S (compactnessInterior_strip_integrable S T
-      (by linarith:0<δ/2) (by linarith:Real.pi-δ/2<Real.pi))
-  have hEbound:(∫ z in physicalTargetPoint S ⁻¹' D,E z)≤C*(1+L):=by
+    physicalTargetPoint_integrableOn S ((compactnessInterior_strip_integrable S T
+      (by linarith:0<δ/2) (by linarith:Real.pi-δ/2<Real.pi)).mono_set
+        (fun z hz=>⟨⟨hlo.trans hz.1.1,hz.1.2.trans hhi⟩,hz.2⟩))
+  have hEbound:(∫ z in physicalTargetPoint S ⁻¹' D,E z)≤C*(1+4*R):=by
     rw [physicalTargetPoint_integral S (compactnessInteriorDensity S T) D]
-    have h:=hE S T hΛS hJT 0 Real.pi le_rfl Real.pi_pos.le le_rfl
-    change S.μ*(∫ z in D,compactnessInteriorDensity S T z)≤_ at h
-    exact h.trans (by nlinarith [hC,hwidth])
+    have h:=hE S T hΛS hJT lo hi hlo hmid hhi
+    rw [hlength] at h
+    exact h
   have hHmp:MeasurePreserving H volume volume:=horizonAffine_preserving _ _ right
   have hHme:MeasurableEmbedding H:=(horizonAffineEquiv _ _ right).measurableEmbedding
   have hNmp:MeasurePreserving N volume volume:=horizonAffine_preserving 0 0 true
@@ -290,7 +301,7 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
     have hzU:z∈U:=ball_subset_ball (by linarith) hz
     have hy:=openHorizon_coords_bound hR hδ hsmall hc hzU
     have hzN:‖z‖<4*R:=by simpa [U,mem_ball,dist_zero_right] using hzU
-    have hx':z 0≤S.μ*Real.pi:=by
+    have hx':z 0≤4*R:=by
       have ht:|z 0|≤‖z‖:=microscopic_coordinate_abs_le z 0
       rw [abs_of_nonneg hx] at ht
       linarith
@@ -319,7 +330,7 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
   have hm1:MeasurableSet Bplus:=measurableSet_ball.inter
     (isClosed_le continuous_const (EuclideanSpace.proj (𝕜:=ℝ) 0).continuous).measurableSet
   have hm2:MeasurableSet Bminus:=measurableSet_ball.diff hm1
-  have hpos:(∫ z in Bplus,F z)≤C*(1+L):=by
+  have hpos:(∫ z in Bplus,F z)≤C*(1+4*R):=by
     calc
       _ ≤ ∫ z in Bplus,(E∘H) z:=setIntegral_mono_on
         (hIF.mono_set inter_subset_left) (hI1.mono_set hsub1) hm1
@@ -329,7 +340,7 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
           hsub1.eventuallySubset
       _ = ∫ z in physicalTargetPoint S ⁻¹' D,E z:=hHmp.setIntegral_preimage_emb hHme _ _
       _ ≤ _ := hEbound
-  have hneg:(∫ z in Bminus,F z)≤C*(1+L):=by
+  have hneg:(∫ z in Bminus,F z)≤C*(1+4*R):=by
     calc
       _ ≤ ∫ z in Bminus,(E∘(H∘N)) z:=by
         apply setIntegral_mono_on (hIF.mono_set sdiff_subset) (hI2.mono_set hsub2) hm2
@@ -358,6 +369,25 @@ theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
     (fun z _=>by dsimp [F]; linarith [abs_nonneg (p z),abs_nonneg (q z)])).trans hFB
   exact ⟨hp,hq,nativeOpenHorizon_Q_superharmonic S T right c hR hδ hsmall hwidth' hc,
     hIp,hIq,hIg,hpB,hqB,hgB,by linarith⟩
+
+theorem nativeOpenHorizon_disk_bounds {Λ J L δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hL:0<L)(hδ:0<δ)(hδ':δ<Real.pi/2):
+    ∃ R>0,∃ M≥0,∀ (S:Space)(T:GlobalTwist S)(right:Bool)(c:ℝ),
+      S.Λ=Λ→T.J=J→S.μ*Real.pi≤L→c∈Icc δ (Real.pi-δ)→
+      let p:=nativeOpenHorizonP S T right c
+      let q:=nativeOpenHorizonQ S T right c
+      ContDiffOn ℝ ∞ p (ball 0 (4*R)) ∧ ContDiffOn ℝ ∞ q (ball 0 (4*R)) ∧
+      (∀ z∈ball (0:E₂) (3*R),Δ q z≤0) ∧
+      IntegrableOn (fun z=>|p z|) (ball 0 (3*R)) ∧
+      IntegrableOn (fun z=>|q z|) (ball 0 (3*R)) ∧
+      IntegrableOn (gradSq p) (ball 0 (3*R)) ∧
+      (∫ z in ball (0:E₂) (3*R),|p z|)≤M ∧
+      (∫ z in ball (0:E₂) (3*R),|q z|)≤M ∧
+      (∫ z in ball (0:E₂) (3*R),gradSq p z)≤M ∧
+      R<δ/8:=by
+  have _hL:=hL
+  obtain ⟨R,hR,M,hM,H⟩:=nativeOpenHorizon_disk_bounds_local hΛ hJ hδ hδ'
+  exact ⟨R,hR,M,hM,fun S T right c hΛS hJT _ hc=>H S T right c hΛS hJT hc⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
