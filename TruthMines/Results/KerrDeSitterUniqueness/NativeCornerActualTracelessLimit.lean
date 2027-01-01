@@ -106,10 +106,10 @@ private theorem compact_uniform_real_bound {K:Set E₂}(hK:IsCompact K)
   filter_upwards [(Metric.tendstoUniformlyOn_iff.mp h) 1 (by norm_num)] with n hn z hz
   have H:=hn z hz
   rw [Real.dist_eq,abs_sub_comm] at H
-  have hb:|g z|≤max B 0:=(by simpa [Real.norm_eq_abs] using hB z hz).trans (le_max_left _ _)
+  have hb:|g z|≤max B 0:=(show |g z|≤B by simpa [Real.norm_eq_abs] using hB z hz).trans (le_max_left _ _)
   calc
     |f n z|=|(f n z-g z)+g z|:=by ring_nf
-    _≤|f n z-g z|+|g z|:=abs_add_le _ _
+    _≤|f n z-g z| + |g z|:=abs_add_le _ _
     _≤M:=by dsimp [M];linarith
 
 private theorem compact_uniform_real_mul {K:Set E₂}(hK:IsCompact K)
@@ -134,13 +134,13 @@ private theorem compact_uniform_real_mul {K:Set E₂}(hK:IsCompact K)
   have Hf:=hfn z hz
   have Hg:=hgn z hz
   rw [Real.dist_eq,abs_sub_comm] at Hf Hg
-  have huB:|u z|≤M:=(by simpa [Real.norm_eq_abs] using hB z hz).trans hBM
+  have huB:|u z|≤M:=(show |u z|≤B by simpa [Real.norm_eq_abs] using hB z hz).trans hBM
   have hgB:|g n z|≤M:=(hgbn z hz).trans hCM
   rw [Real.dist_eq,abs_sub_comm]
   calc
     |f n z*g n z-u z*v z|=|(f n z-u z)*g n z+u z*(g n z-v z)|:=by ring_nf
-    _≤|(f n z-u z)*g n z|+|u z*(g n z-v z)|:=abs_add_le _ _
-    _=|f n z-u z|*|g n z|+|u z|*|g n z-v z|:=by rw [abs_mul,abs_mul]
+    _≤|(f n z-u z)*g n z| + |u z*(g n z-v z)|:=abs_add_le _ _
+    _=|f n z-u z| * |g n z| + |u z| * |g n z-v z|:=by rw [abs_mul,abs_mul]
     _≤e*M+M*e:=add_le_add
       (mul_le_mul Hf.le hgB (abs_nonneg _) he.le)
       (mul_le_mul huB Hg.le (abs_nonneg _) hM.le)
@@ -196,7 +196,7 @@ private theorem staticSource_uniform {U K:Set E₂}(hU:IsOpen U)(hK:IsCompact K)
     TendstoUniformlyOn (fun n=>cornerStaticTracelessSource (q n) (p n) (σ n))
       (cornerStaticTracelessSource v w s) atTop K:=by
   have two:TendstoUniformlyOn (fun (_:ℕ) (_:E₂)=>(2:ℝ)) (fun _=>2) atTop K:=
-    tendsto_const_nhds.tendstoUniformlyOn_const
+    tendsto_const_nhds.tendstoUniformlyOn_const K
   have H1:=firstPair_uniform hU hK hKU hs hv hσ hq
   have H2:=firstPair_uniform hU hK hKU hv hw hq hp
   have H3:=firstPair_uniform hU hK hKU hw hw hp hp
@@ -223,7 +223,7 @@ private theorem interior_compact_rect {K:Set E₂}(hK:IsCompact K)
   have hηπ:η<Real.pi/4:=(min_le_left _ _).trans_lt (by linarith [Real.pi_pos])
   refine ⟨L,hL,η,hη,hηπ,?_⟩
   intro z hz
-  have hx:|z 0|≤L:=(by simpa [Real.norm_eq_abs] using hB z hz).trans (le_max_left _ _)
+  have hx:|z 0|≤L:=(show |z 0|≤B by simpa [Real.norm_eq_abs] using hB z hz).trans (le_max_left _ _)
   exact ⟨abs_le.mp hx,⟨(min_le_right _ _).trans ((min_le_left _ _).trans (haK z hz)),
     by linarith [(min_le_right (Real.pi/8) (min a b)).trans ((min_le_right a b).trans (hbK z hz))]⟩⟩
 
@@ -238,10 +238,10 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
       (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist (S n) (T n) north p|≤B)∧
       nativePolarNormalization (S n) (T n) r0 δ B d≤Mmax)
     (_hD0:Tendsto (fun n=>nativeCornerDensityMoment (S n) (T n) left north r0 (t n)) atTop (𝓝 0))
-    (v p∞ σ∞:E₂→ℝ)
+    (v pInf sigmaInf:E₂→ℝ)
     (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
-    (hp:ContDiffOn ℝ 1 p∞ (nativeCornerStrip 0 (Real.pi/2)))
-    (hσ:ContDiffOn ℝ 1 σ∞ (nativeCornerStrip 0 (Real.pi/2)))
+    (hp:ContDiffOn ℝ 1 pInf (nativeCornerStrip 0 (Real.pi/2)))
+    (hσ:ContDiffOn ℝ 1 sigmaInf (nativeCornerStrip 0 (Real.pi/2)))
     (hvpos:∀z∈nativeCornerStrip 0 (Real.pi/2),0<v z)
     (hlim:∀K:Set E₂,IsCompact K → K⊆nativeCornerStrip 0 (Real.pi/2) →
       let q:=fun n=>nativeCornerD0NormalizedDensity (S n) (T n) left north r0 (t n)
@@ -249,19 +249,19 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
       let σ:=fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)
       TendstoUniformlyOn q v atTop K∧
       TendstoUniformlyOn (fun n=>fderiv ℝ (q n)) (fderiv ℝ v) atTop K∧
-      TendstoUniformlyOn p p∞ atTop K∧
-      TendstoUniformlyOn (fun n=>fderiv ℝ (p n)) (fderiv ℝ p∞) atTop K∧
-      TendstoUniformlyOn σ σ∞ atTop K∧
-      TendstoUniformlyOn (fun n=>fderiv ℝ (σ n)) (fderiv ℝ σ∞) atTop K):
-    let a∞:=fun z=>Real.log (v z)-p∞ z
+      TendstoUniformlyOn p pInf atTop K∧
+      TendstoUniformlyOn (fun n=>fderiv ℝ (p n)) (fderiv ℝ pInf) atTop K∧
+      TendstoUniformlyOn σ sigmaInf atTop K∧
+      TendstoUniformlyOn (fun n=>fderiv ℝ (σ n)) (fderiv ℝ sigmaInf) atTop K):
+    let aInf:=fun z=>Real.log (v z)-pInf z
     ∀z∈nativeCornerStrip 0 (Real.pi/2),
-      tracelessSecond v z-2*cornerTracelessFirstPair σ∞ v z-
-        2*v z*cornerTracelessFirstPair a∞ p∞ z=0:=by
+      tracelessSecond v z-2*cornerTracelessFirstPair sigmaInf v z-
+        2*v z*cornerTracelessFirstPair aInf pInf z=0:=by
   let U:=nativeCornerStrip 0 (Real.pi/2)
   let q:=fun n=>nativeCornerD0NormalizedDensity (S n) (T n) left north r0 (t n)
   let p:=fun n=>nativeCornerD0NormalizedP (S n) (T n) left north r0 (t n)
   let σ:=fun n=>nativeCornerD0NormalizedSigma (S n) (T n) left north r0 (t n)
-  let F:=cornerStaticTracelessSource v p∞ σ∞
+  let F:=cornerStaticTracelessSource v pInf sigmaInf
   let Fn:=fun n=>cornerStaticTracelessSource (q n) (p n) (σ n)
   let Vn:=fun n z=>logCornerTwistSource (S n) (T n) left north r0 (cornerShiftEquiv (t n) z)
   have hU:IsOpen U:=nativeCornerStrip_open _ _
@@ -331,8 +331,8 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
       rw [H,show Fn n z-2*q n z*((Z 0 z)^2-(Z 1 z)^2)-F z=
         (Fn n z-F z)-2*q n z*((Z 0 z)^2-(Z 1 z)^2) by ring]
       calc
-        _≤|Fn n z-F z|+|2*q n z*((Z 0 z)^2-(Z 1 z)^2)|:=abs_sub _ _
-        _=|Fn n z-F z|+2*|q n z|*|(Z 0 z)^2-(Z 1 z)^2|:=by
+        _≤|Fn n z-F z| + |2*q n z*((Z 0 z)^2-(Z 1 z)^2)|:=abs_sub _ _
+        _=|Fn n z-F z|+2*|q n z| * |(Z 0 z)^2-(Z 1 z)^2|:=by
           rw [abs_mul,abs_mul,abs_of_nonneg (by norm_num:0≤(2:ℝ))]
         _≤e+2*M*Vn n z:=add_le_add HF.le
           (mul_le_mul (mul_le_mul_of_nonneg_left (hbn z hz) (by norm_num)) HZ (abs_nonneg _) (by positivity))
@@ -354,22 +354,23 @@ theorem nativeCornerD0Normalized_static_traceless_limit {Λ r0 δ B d Mmax:ℝ}
     tracelessSecond_eq_of_compact_uniform_L1_source hU q v F
       (fun _ _ _=>Eventually.of_forall fun n z _=>(hq n).contDiffAt)
       hv hFc (fun K hK hKU=>(hlim K hK hKU).1) hsrc
-  intro a∞ z hz
+  intro aInf z hz
   have hvz:0<v z:=hvpos z hz
-  have HA(i:Fin 2):partialDeriv i a∞ z=partialDeriv i v z/v z-partialDeriv i p∞ z:=by
-    change partialDeriv i (fun z=>Real.log (v z)-p∞ z) z=_
+  have HA(i:Fin 2):partialDeriv i aInf z=partialDeriv i v z/v z-partialDeriv i pInf z:=by
+    change partialDeriv i (fun z=>Real.log (v z)-pInf z) z=_
     have hvs:DifferentiableAt ℝ v z:=(hv.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)
     rw [partialDeriv_sub (hvs.log hvz.ne')
       ((hp.contDiffAt (hU.mem_nhds hz)).differentiableAt (by norm_num)),partial_log_at hvs hvz.ne']
-  have Hpair:v z*cornerTracelessFirstPair a∞ p∞ z=
-      cornerTracelessFirstPair v p∞ z-v z*cornerTracelessFirstPair p∞ p∞ z:=by
+  have Hpair:v z*cornerTracelessFirstPair aInf pInf z=
+      cornerTracelessFirstPair v pInf z-v z*cornerTracelessFirstPair pInf pInf z:=by
     unfold cornerTracelessFirstPair
     rw [HA 0,HA 1]
     field_simp [hvz.ne']
     ring
-  change tracelessSecond v z=F z at E
-  unfold F cornerStaticTracelessSource at E
-  linear_combination E hz-2*Hpair
+  have Ez:=E hz
+  change tracelessSecond v z=F z at Ez
+  unfold F cornerStaticTracelessSource at Ez
+  linear_combination Ez-2*Hpair
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
