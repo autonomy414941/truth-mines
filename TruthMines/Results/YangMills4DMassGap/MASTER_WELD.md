@@ -452,6 +452,56 @@ interpolated-response proof.
   required interacting spectral-measure bound (12.1) is proved.
   The earlier three-file diffusive checkpoint is reused unchanged.
 
+## Sharp finite transfer gap, logarithmic-frequency criterion, and stage-2 sectors
+
+- [SharpArcoshGap.lean](SharpArcoshGap.lean) proves the sharp
+  arcosh spectral lower bound for the actual positive excited Wilson
+  vacuum-restriction eigenvalues. The certified lower decimals at
+  0.060, 0.040, and 0.0232 are respectively 3.4754505885,
+  3.8915396995, and 4.4449900013 (the latter corrects an upward
+  rounding in the source). [NeutralRenyiAngle.lean](NeutralRenyiAngle.lean)
+  uses an actual sector spectral injection and score realization,
+  and [NeutralCrossing.lean](NeutralCrossing.lean) proves the exact
+  weighted neutral-angle separation and response integral criterion.
+- The LogFrequency modules and
+  [ThermalHalfMinimum.lean](ThermalHalfMinimum.lean) from the exact
+  fourteen-file handoff 3ad83bed8ce1b11f28d48a9838a93a79417d23ba
+  use the true finite Wilson half-period score covariance minimum,
+  the actual repeated boxcar distribution and its finite Fourier
+  coefficients, Fejer and Chebyshev polynomials, genuine finite
+  spectral measures, the real polynomial propagation comparison,
+  and exact filtered Fourier orthogonality. Their integer and
+  real-exponent criteria bound the covariance by the local
+  projection mass for folded frequencies at most 704 log L and
+  t at most A log^2 L. The actual interacting sweep's
+  spectral-measure/projection identities, full propagation and
+  commutation, physical covariance realization and uniform low-mode
+  mass estimate remain explicit premises. No N2 exclusion is
+  asserted from charged-sector suppression alone.
+- The ten verified DressedFlux modules from
+  929a872a79e5e00ad463d1a1771a7963bb14a041 establish the finite
+  three-page moment error, four-cycle bound, native summable
+  spectral bounds, actual finite Fourier inversion and conditional
+  defect iterations, finite-law variance and the volume-dependent
+  Hilbert compressed-trace limit. The actual glued graph and
+  filling, three-page bad law, physical sector comparison and
+  reflection positivity, certified uniform seeds, and physical
+  covariance realization remain needed. This is not the full
+  dressed-flux theorems A or B.
+- The ten verified Stage2 modules from
+  8ffc341580719444588fa2e12d1d91b6c3e6d7fe prove the genuine
+  finite-dimensional continuous unitary SO(3) representation
+  cost ratio by actual SU(2) pullback, character decomposition
+  and axial trace derivative, with the strict spin-one and
+  trivial-copy equality case. The actual cube graph and joint
+  cochain Peierls events give the conditional 238 in-probability
+  cluster bound when m >= 1.933 and the supplied joint Peierls,
+  loop and volume premises hold. The matched-endpoint stability
+  and strict 0.0019 seed limit retain the actual marginal and
+  irrelevant recursions and the true U comparison hypothesis.
+  No unconditional physical Peierls law, U stability input or
+  Stage-2 mass gap is asserted.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
