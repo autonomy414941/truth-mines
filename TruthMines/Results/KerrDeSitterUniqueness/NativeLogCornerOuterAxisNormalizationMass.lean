@@ -153,7 +153,7 @@ theorem nativeLogCorner_outerAxis_normalization_mass (S:Space)(T:GlobalTwist S)
     (setIntegral_mono_set iH hNH (Eventually.of_forall hQ)).trans hHle'
   have H:(∫z in D,Hc z)/M≤C:=(div_le_iff₀ hM).mpr (hHeq ▸ hHQ)
   have G:(r0/2)*(∫z in D,Gc z)≤C*M+(5*r0/4)*(volume:Measure E₂).real D:=
-    hGeq.trans (add_le_add_right hGQ _)
+    hGeq.trans (add_le_add hGQ le_rfl)
   let J:ℝ:=(volume:Measure E₂).real D
   have hJ:0≤(5*r0/4)*J:=by positivity
   have G':(r0/2)*((∫z in D,Gc z)/M)≤C+(5*r0/4)*J:=by
