@@ -42,7 +42,7 @@ private theorem haar_plaquette_trace_zero (L:Fin 4→ℕ)[∀i,NeZero (L i)]
   let f:GaugeConfig 2 L→ℝ:=fun U=>(plaquetteHolonomy U p).1.trace.re/2
   have hflip (U:GaugeConfig 2 L):f (flipConfig s U)=-f U:=by
     dsimp [f]
-    rw [plaquetteHolonomy_flipConfig,hs,flip_true_val,Matrix.trace_neg,map_neg]
+    rw [plaquetteHolonomy_flipConfig,hs,flip_true_val,Matrix.trace_neg,Complex.neg_re]
     ring
   have h:=integral_mul_left_eq_self (μ:=configHaar 2 L) f c
   change (∫U,f (flipConfig s U) ∂configHaar 2 L)=(∫U,f U ∂configHaar 2 L) at h
@@ -51,8 +51,8 @@ private theorem haar_plaquette_trace_zero (L:Fin 4→ℕ)[∀i,NeZero (L i)]
   linarith
 
 variable (L:ℕ)[NeZero L]
-local notation "S" => (twoBoxStage L 0)
-local notation "Box" => (Fin.cons L S : Fin 4→ℕ)
+local notation "cubeSpatial" => (twoBoxStage L 0)
+local notation "Box" => (Fin.cons L cubeSpatial : Fin 4→ℕ)
 
 theorem growingCube_plaquette_count : Fintype.card (Plaquette4D Box)=48*L^4:=by
   rw [Wegner.card_plaquette4D]
@@ -60,7 +60,7 @@ theorem growingCube_plaquette_count : Fintype.card (Plaquette4D Box)=48*L^4:=by
   ring
 
 /-- Physical energy on the actual growing cube, with no additive shift. -/
-def cubeMean : ℝ→ℝ:=fullMean (S:=S) (N:=2) (p:=L)
+def cubeMean : ℝ→ℝ:=fullMean (S:=cubeSpatial) (N:=2) (p:=L)
 
 theorem cubeMean_zero (hL:2≤L) : cubeMean L 0=0:=by
   unfold cubeMean fullMean
@@ -99,9 +99,9 @@ theorem cube_energy_window {a b:ℝ} (ha:0<a) (hab:a<b)
     {m:ℕ}(hp:L=2*m+2)(hm:0<m) :
     (angle (3/50)-angle (23/1000))^2/(48*(L:ℝ)^4)≤
       (b-a)*(cubeEnergyDensity L b-cubeEnergyDensity L a) := by
-  have h0':actualWilsonLogPurity (S:=S) (N:=2) (p:=L) a=23/1000:=by simpa [growingLogPurity] using h0
-  have h1':actualWilsonLogPurity (S:=S) (N:=2) (p:=L) b=3/50:=by simpa [growingLogPurity] using h1
-  have h:=actual_energy_window_uncertainty (S:=S) (N:=2) (p:=L) ha hab h0' h1' hp hm
+  have h0':actualWilsonLogPurity (S:=cubeSpatial) (N:=2) (p:=L) a=23/1000:=by simpa [growingLogPurity] using h0
+  have h1':actualWilsonLogPurity (S:=cubeSpatial) (N:=2) (p:=L) b=3/50:=by simpa [growingLogPurity] using h1
+  have h:=actual_energy_window_uncertainty (S:=cubeSpatial) (N:=2) (p:=L) ha hab h0' h1' hp hm
   have hD:0<48*(L:ℝ)^4 := by have hL:0<(L:ℝ):=by exact_mod_cast NeZero.pos L;positivity
   unfold cubeEnergyDensity
   rw [←sub_div,←mul_div_assoc]
@@ -116,16 +116,18 @@ theorem cube_energy_window_numeric {a b:ℝ} (ha:0<a) (hab:a<b)
   have h:=pow_le_pow_left₀ (by norm_num : (0:ℝ)≤13125/100000) window_angle_separation 2
   have hL:0<(L:ℝ):=by exact_mod_cast NeZero.pos L
   apply (le_div_iff₀ (by positivity : 0<48*(L:ℝ)^4)).mpr
-  rw [div_mul_eq_mul_div,mul_comm (48:ℝ),mul_div_cancel_right₀ _ (pow_ne_zero _ hL.ne')]
+  have he:((358/1000000:ℝ)/(L:ℝ)^4)*(48*(L:ℝ)^4) = 48*(358/1000000:ℝ):=by
+    field_simp
+  rw [he]
   linarith
 
 /-- The integrated physical Gibbs variance over the entire positive
 coupling axis is at most the exact number of plaquettes. -/
 theorem cube_fullVariance_integral_bound (hL:2≤L) :
-    IntegrableOn (fullVariance (S:=S) (N:=2) (p:=L)) (Ioi 0) ∧
-      (∫ b in Ioi (0:ℝ),fullVariance (S:=S) (N:=2) (p:=L) b)≤48*(L:ℝ)^4 := by
+    IntegrableOn (fullVariance (S:=cubeSpatial) (N:=2) (p:=L)) (Ioi 0) ∧
+      (∫ b in Ioi (0:ℝ),fullVariance (S:=cubeSpatial) (N:=2) (p:=L) b)≤48*(L:ℝ)^4 := by
   let U:=cubeMean L
-  let V:=fullVariance (S:=S) (N:=2) (p:=L)
+  let V:=fullVariance (S:=cubeSpatial) (N:=2) (p:=L)
   let l:=⨆ b:ℝ,U b
   have hmono:Monotone U:=fullMean_mono
   have hbdd:BddAbove (range U):=⟨48*(L:ℝ)^4,by rintro _ ⟨b,rfl⟩;exact cubeMean_le L b⟩
