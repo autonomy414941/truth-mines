@@ -85,7 +85,7 @@ theorem nativeCornerHarmonicCutoff_smooth {v:E₂→ℝ}
       · have H:Real.pi/2+1<p.2:=by linarith [Real.pi_gt_three]
         filter_upwards [(continuous_snd.continuousAt.tendsto.eventually (Ioi_mem_nhds H))] with q hq
         unfold nativeCornerHarmonicCutoff
-        rw [nativeCornerAngularCutoff_zero_high hq.le,mul_zero]
+        rw [nativeCornerAngularCutoff_zero_high hq.le,zero_mul]
     exact contDiffAt_const.congr_of_eventuallyEq he
 
 theorem nativeCornerHarmonicCutoff_laplacian_zero {v:E₂→ℝ}
@@ -101,7 +101,7 @@ theorem nativeCornerHarmonicCutoff_laplacian_zero {v:E₂→ℝ}
   have hU:IsOpen (nativeCornerStrip 0 (Real.pi/2)):=nativeCornerStrip_open _ _
   have he:F∘euclideanPlane=ᶠ[𝓝 x] v:=by
     filter_upwards [hU.mem_nhds hx] with y hy
-    change F (euclideanPlane y)=v y
+    change nativeCornerHarmonicCutoff v (euclideanPlane y)=v y
     have HY:(euclideanPlane y).2∈Ioo 0 (Real.pi/2):=hy
     rw [nativeCornerHarmonicCutoff_eq v _ (Ioo_subset_Icc_self HY),microscopicEuclidean_leftInv]
   have H:=cornerPacked_laplacian (nativeCornerHarmonicCutoff_smooth hv).contDiffAt
