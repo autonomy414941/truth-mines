@@ -250,7 +250,7 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
       blowupAffine c s (microscopicEuclidean (x/s,(t-y)/s))=microscopicEuclidean (x,t) := by
     rw [show c=microscopicEuclidean (0,y) from rfl,retainedEdgeAffine_coords]
     congr 1
-    ext <;> field_simp [hs.ne'] <;> ring
+    ext <;> (field_simp [hs.ne']; ring)
   have hpre (x t:ℝ) (hb:microscopicEuclidean (x,t)∈closedBall c (h*r/2)) :
       microscopicEuclidean (x/s,(t-y)/s)∈closedBall (0:E₂) r := by
     have heq : s*‖microscopicEuclidean (x/s,(t-y)/s)‖=‖microscopicEuclidean (x,t)-c‖ := by
@@ -264,9 +264,9 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
   · intro x t hx hb
     have Kp:=K.1 (x/s,(t-y)/s) (div_pos hx hs) (hpre x t hb)
     rw [hcenter,hG,hpoint] at Kp
-    have E : (x/s)*(s*partialDeriv 0 f c)=x*partialDeriv 0 f c := by field_simp [hs.ne'] <;> ring
+    have E : (x/s)*(s*partialDeriv 0 f c)=x*partialDeriv 0 f c := by field_simp [hs.ne']
     change (x/s)*(s*partialDeriv 0 f c)/512≤_ ∧ _≤512*(x/s)*(s*partialDeriv 0 f c) at Kp
-    rw [E,show 512*(x/s)*(s*partialDeriv 0 f c)=512*x*partialDeriv 0 f c by field_simp [hs.ne'] <;> ring] at Kp
+    rw [E,show 512*(x/s)*(s*partialDeriv 0 f c)=512*x*partialDeriv 0 f c by field_simp [hs.ne']] at Kp
     exact Kp
   · intro t hb
     have hb' : microscopicEuclidean (0,(t-y)/s)∈closedBall (0:E₂) r := by
@@ -280,9 +280,9 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
     change _≤_ ∧ _≤_
     constructor
     · apply (mul_le_mul_iff_of_pos_left hs).mp
-      convert Kt.1 using 1 <;> ring
+      convert Kt.1 using 1; ring
     · apply (mul_le_mul_iff_of_pos_left hs).mp
-      convert Kt.2 using 1 <;> ring
+      convert Kt.2 using 1; ring
 
 /-- A uniform reference disk and genuine logarithmic comparison from the
 actual normalized cubic moment of the physical potential. -/
