@@ -162,7 +162,6 @@ theorem nativeCornerD0Normalized_positive_limit_even_conformal_C2_data
     (hSc upper) (hBconf upper) (heSc upper) (hNSc upper) (hHSc upper)
     (hg upper) (he upper) (hNg upper) (hHg upper) hEvenC hEvenH (hTrace upper)
 
-/-- Original even C² theorem, with its unchanged public interface. -/
 set_option maxHeartbeats 1000000 in
 theorem nativeCornerD0Normalized_positive_limit_even_conformal_C2
     {Λ r0 δ B d Mmax dstar Dstar:ℝ}(hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)
