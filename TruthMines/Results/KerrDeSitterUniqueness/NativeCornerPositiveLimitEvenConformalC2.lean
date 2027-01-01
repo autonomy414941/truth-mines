@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerStaticEvenConformalC2
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerPositiveLimitConformalNeumann
 import Mathlib.Tactic
 
 /-! # Actual positive-limit even C² conformal field
