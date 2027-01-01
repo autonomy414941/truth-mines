@@ -173,7 +173,7 @@ theorem nativeCornerD0Normalized_positive_limit_conformal_odd_weak
     fin_cases i
     · simpa [microscopicEuclidean] using (polarAffine_coords 0 (cornerNormalOffset upper) upper z).1.symm
     · have H:=(polarAffine_coords 0 (cornerNormalOffset upper) upper z).2
-      cases upper <;> simpa [cornerNormalOffset,microscopicEuclidean] using H.symm
+      cases upper <;> simpa [cornerNormalOffset,microscopicEuclidean,sub_eq_add_neg] using H.symm
   have hMomG(s:ℝ):let K:=cornerPackedRect s (s+1) 0 r
       IntegrableOn (fun z=>|Δ G z|^4) K∧(∫z in K,|Δ G z|^4)≤NG:=by
     intro K
