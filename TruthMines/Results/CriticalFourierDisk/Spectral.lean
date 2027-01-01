@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.CriticalFourierDisk.Statement
 public import TruthMines.Results.CriticalFourierDisk.View
+public import TruthMines.Results.MomentSlicing.Passage
 
 /-!
 # A bound for each smoothed test in terms of its second moment
@@ -21,8 +22,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
 open Finset
 
 variable {d : ℕ} {h p K D B : ℝ} {μ ν : Measure (Disk d)}

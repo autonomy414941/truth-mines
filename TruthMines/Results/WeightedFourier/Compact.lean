@@ -9,6 +9,8 @@ public import TruthMines.Results.WeightedFourier.Funding
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos size)
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -20,8 +22,7 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
-open TruthMines.FourierCritical TruthMines.SlicingSharpness
-
+open TruthMines.FourierCritical
 open Finset
 
 variable {d k : ℕ} [NeZero d] {p D F B K : ℝ} {μ ν : Measure (Space d)}

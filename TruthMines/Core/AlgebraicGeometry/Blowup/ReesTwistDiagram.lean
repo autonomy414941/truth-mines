@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRestriction
-public import TruthMines.Core.Geometry.EtaleMotives.GradedTwistDiagram
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.GradedTwistDiagram
 
 /-! # The intrinsic twists of the relative Rees spectrum
 
@@ -12,7 +12,7 @@ polynomials in the Rees rings, not by a desired exceptional line isomorphism.
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData)

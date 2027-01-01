@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.GroupTheory.SL2
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFinitePlaceFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
@@ -28,9 +29,9 @@ Completes the arithmetic-Galois and motivic period-independence core over arbitr
 
 1. **Section 1 (`NonSolvableSl2TransferAndPadicLift`)**:
    Embeds any number field `K` into a Galois closure `L : IntermediateField ℚ ℂ` containing `I`,
-   transfers full `SL(2, ZMod ℓ)` from `derivedSeries GQ 1` to `GK L` for all primes
-   `ℓ > max [L : ℚ] 5` via `[L : ℚ]`-th transvection powers and the 4-transvection generation of
-   `SL(2, 𝔽_ℓ)`, and lifts all of `SL(2, ℤ_[ℓ])` into `GK L` via the three square-zero generators
+   transfers full `SL(2, ZMod ℓ)` from the full `GQ` image to `GK L` for primes
+   `ℓ > [L : ℚ]` via `[L : ℚ]`-th transvection powers and Mathlib's transvection generation of
+   `SL(2, 𝔽_ℓ)`, and for `ℓ ≥ 5` lifts all of `SL(2, ℤ_[ℓ])` into `GK L` via the three square-zero generators
    `N₁, N₂, N₃` of `sl₂(𝔽_ℓ)`.
 2. **Section 2 (`GaloisOrbitFreeBasisAndBashmakovSahNF`)**:
    Establishes Northcott finiteness of `E(L)_tors`, extracts a finite `ℤ`-basis `B_pts` of the
@@ -60,6 +61,7 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+open TruthMines.Core.GroupTheory.SL2
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 
@@ -86,111 +88,6 @@ theorem exists_galois_closure_with_I (K : Type*) [Field K] [NumberField K] :
     (IntermediateField.inclusion (le_sup_left.trans hK₀_le)).comp e_K.toAlgHom
   exact ⟨L, hL_nf, hL_gal, hI_L, ⟨ι_KL⟩⟩
 
-private def sl2Upper {R : Type*} [CommRing R] (x : R) : SL(2, R) :=
-  ⟨!![1, x; 0, 1], by rw [Matrix.det_fin_two]; simp⟩
-
-private def sl2Lower {R : Type*} [CommRing R] (y : R) : SL(2, R) :=
-  ⟨!![1, 0; y, 1], by rw [Matrix.det_fin_two]; simp⟩
-
-private theorem sl2Upper_add {R : Type*} [CommRing R] (x₁ x₂ : R) :
-    sl2Upper x₁ * sl2Upper x₂ = sl2Upper (x₁ + x₂) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  refine Matrix.ext fun i j ↦ ?_
-  fin_cases i <;> fin_cases j <;>
-    simp [sl2Upper, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
-private theorem sl2Lower_add {R : Type*} [CommRing R] (y₁ y₂ : R) :
-    sl2Lower y₁ * sl2Lower y₂ = sl2Lower (y₁ + y₂) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  refine Matrix.ext fun i j ↦ ?_
-  fin_cases i <;> fin_cases j <;>
-    simp [sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem sl2Upper_pow {R : Type*} [CommRing R] (x : R) :
-    ∀ d : ℕ, (sl2Upper x) ^ d = sl2Upper ((d : R) * x)
-  | 0 => by
-    apply Subtype.ext
-    rw [pow_zero, Matrix.SpecialLinearGroup.coe_one]
-    refine Matrix.ext fun i j ↦ ?_
-    fin_cases i <;> fin_cases j <;> simp [sl2Upper]
-  | d + 1 => by
-    rw [pow_succ, sl2Upper_pow x d, sl2Upper_add]
-    congr 1; push_cast; ring
-
-private theorem sl2Lower_pow {R : Type*} [CommRing R] (y : R) :
-    ∀ d : ℕ, (sl2Lower y) ^ d = sl2Lower ((d : R) * y)
-  | 0 => by
-    apply Subtype.ext
-    rw [pow_zero, Matrix.SpecialLinearGroup.coe_one]
-    refine Matrix.ext fun i j ↦ ?_
-    fin_cases i <;> fin_cases j <;> simp [sl2Lower]
-  | d + 1 => by
-    rw [pow_succ, sl2Lower_pow y d, sl2Lower_add]
-    congr 1; push_cast; ring
-
-/-- Every `s ∈ SL(2, F)` over a field `F` factors into at most 4 upper/lower transvections. -/
-private theorem sl2_eq_prod_transvections {F : Type*} [Field F]
-    {H : Subgroup SL(2, F)}
-    (hU : ∀ x : F, sl2Upper x ∈ H)
-    (hL : ∀ y : F, sl2Lower y ∈ H)
-    (s : SL(2, F)) :
-    s ∈ H := by
-  have hcase_c : ∀ t : SL(2, F), t.1 1 0 ≠ 0 → t ∈ H := by
-    intro t hc_ne
-    set a := t.1 0 0
-    set b := t.1 0 1
-    set c := t.1 1 0
-    set e := t.1 1 1
-    have hdet : a * e - b * c = 1 := by
-      have hd := t.2
-      rw [Matrix.det_fin_two] at hd
-      exact hd
-    have hfac : t = sl2Upper ((a - 1) * c⁻¹) * sl2Lower c * sl2Upper ((e - 1) * c⁻¹) := by
-      apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-      refine Matrix.ext fun i j ↦ ?_
-      fin_cases i <;> fin_cases j
-      · change a = _
-        simp [sl2Upper, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-        field_simp [hc_ne]; ring
-      · change b = _
-        simp [sl2Upper, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-        have hae : a * e - 1 = b * c := by linear_combination hdet
-        field_simp [hc_ne]
-        linear_combination -hae
-      · change c = _
-        simp [sl2Upper, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-      · change e = _
-        simp [sl2Upper, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-        field_simp [hc_ne]; ring
-    rw [hfac]
-    exact H.mul_mem (H.mul_mem (hU _) (hL _)) (hU _)
-  by_cases hc : s.1 1 0 ≠ 0
-  · exact hcase_c s hc
-  · push Not at hc
-    have hdet : s.1 0 0 * s.1 1 1 - s.1 0 1 * s.1 1 0 = 1 := by
-      have hd := s.2; rw [Matrix.det_fin_two] at hd; exact hd
-    rw [hc, mul_zero, sub_zero] at hdet
-    have he_ne : s.1 1 1 ≠ 0 := right_ne_zero_of_mul_eq_one hdet
-    let s' : SL(2, F) := s * sl2Lower 1
-    have hs'_c : s'.1 1 0 ≠ 0 := by
-      change (s.1 * (sl2Lower (1 : F)).1) 1 0 ≠ 0
-      simp [sl2Lower, Matrix.mul_apply, Fin.sum_univ_two, hc, he_ne]
-    have hs_eq : s = s' * sl2Lower (-1) := by
-      dsimp [s']
-      rw [mul_assoc, sl2Lower_add]
-      have h0 : sl2Lower ((1 : F) + -1) = 1 := by
-        rw [add_neg_cancel]
-        apply Subtype.ext
-        rw [Matrix.SpecialLinearGroup.coe_one]
-        refine Matrix.ext fun i j ↦ ?_
-        fin_cases i <;> fin_cases j <;> simp [sl2Lower]
-      rw [h0, mul_one]
-    rw [hs_eq]
-    exact H.mul_mem (hcase_c s' hs'_c) (hL (-1))
-
 /-- **Non-Solvable `SL(2, ZMod ℓ)` Transfer Into `GK L` for All Primes `ℓ > [L : ℚ]`**:
 For *any* Galois number field `L : IntermediateField ℚ ℂ` (even non-solvable, e.g. `A₅` or `S_n`),
 if `ℓ > Module.finrank ℚ L` is prime and `SL(2, ZMod ℓ)` is realized on `GQ`, then full
@@ -201,8 +98,8 @@ theorem sl2_transfer_to_GK_of_finrank_lt
     {ℓ : ℕ} [hℓ : Fact ℓ.Prime] [NeZero ℓ] (hℓ_gt : Module.finrank ℚ L < ℓ)
     (Ψ_p : (Fin 2 → ZMod ℓ) ≃+
       torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
-    (hΨ_gq : ∀ s : SL(2, ZMod ℓ), ∃ σ : GQ, galoisTorsionRep Ψ_p σ = sl2ToGL s) :
-    ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = sl2ToGL s := by
+    (hΨ_gq : ∀ s : SL(2, ZMod ℓ), ∃ σ : GQ, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s) :
+    ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s := by
   let d : ℕ := Fintype.card Gal(L/ℚ)
   have hd_eq : d = Module.finrank ℚ L := by
     dsimp [d]
@@ -217,109 +114,36 @@ theorem sl2_transfer_to_GK_of_finrank_lt
     rw [← ker_restrictK L, MonoidHom.mem_ker, map_pow]
     exact pow_card_eq_one
   let H_img : Subgroup SL(2, ZMod ℓ) :=
-    { carrier := {s | ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = sl2ToGL s}
-      one_mem' := ⟨1, (GK L).one_mem, by rw [map_one, map_one]⟩
-      mul_mem' := by
-        rintro s₁ s₂ ⟨σ₁, hσ₁, h1⟩ ⟨σ₂, hσ₂, h2⟩
-        exact ⟨σ₁ * σ₂, (GK L).mul_mem hσ₁ hσ₂, by rw [map_mul, map_mul, h1, h2]⟩
-      inv_mem' := by
-        rintro s ⟨σ, hσ, h1⟩
-        exact ⟨σ⁻¹, (GK L).inv_mem hσ, by rw [map_inv, map_inv, h1]⟩ }
-  refine sl2_eq_prod_transvections (H := H_img) (fun x ↦ ?_) (fun y ↦ ?_)
-  · obtain ⟨σ, hσ⟩ := hΨ_gq (sl2Upper ((d : ZMod ℓ)⁻¹ * x))
+    ((GK L).map (galoisTorsionRep Ψ_p)).comap Matrix.SpecialLinearGroup.toGL
+  refine sl2_mem_of_transvections (H := H_img) (fun x ↦ ?_) (fun y ↦ ?_)
+  · obtain ⟨σ, hσ⟩ := hΨ_gq (upperTransvection ((d : ZMod ℓ)⁻¹ * x))
     refine ⟨σ ^ d, hpow_GK σ, ?_⟩
-    rw [map_pow, hσ, ← map_pow, sl2Upper_pow, ← mul_assoc, mul_inv_cancel₀ hd_ne0, one_mul]
-  · obtain ⟨σ, hσ⟩ := hΨ_gq (sl2Lower ((d : ZMod ℓ)⁻¹ * y))
+    rw [map_pow, hσ, ← map_pow, upperTransvection_pow_nat, ← mul_assoc, mul_inv_cancel₀ hd_ne0, one_mul]
+  · obtain ⟨σ, hσ⟩ := hΨ_gq (lowerTransvection ((d : ZMod ℓ)⁻¹ * y))
     refine ⟨σ ^ d, hpow_GK σ, ?_⟩
-    rw [map_pow, hσ, ← map_pow, sl2Lower_pow, ← mul_assoc, mul_inv_cancel₀ hd_ne0, one_mul]
+    rw [map_pow, hσ, ← map_pow, lowerTransvection_pow_nat, ← mul_assoc, mul_inv_cancel₀ hd_ne0, one_mul]
 
 /-- In `SL(2, ZMod ℓ)` (`5 ≤ ℓ`), every element lies in the subgroup generated by single commutators
 of `SL(2, ZMod ℓ)`. -/
 private theorem sl2_mem_commutator_subgroup {ℓ : ℕ} [Fact ℓ.Prime] (hℓ_ge5 : 5 ≤ ℓ)
     {G : Type*} [Group G] (f : G →* Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ))
-    (hsurj : ∀ s : SL(2, ZMod ℓ), ∃ g : G, f g = sl2ToGL s)
+    (hsurj : ∀ s : SL(2, ZMod ℓ), ∃ g : G, f g = Matrix.SpecialLinearGroup.toGL s)
     {K_sub : Subgroup G}
     (hcomm : ∀ g₁ g₂ : G, g₁ * g₂ * g₁⁻¹ * g₂⁻¹ ∈ K_sub) :
-    ∀ s : SL(2, ZMod ℓ), ∃ g ∈ K_sub, f g = sl2ToGL s := by
-  have h2_ne0 : (2 : ZMod ℓ) ≠ 0 := by
-    change ((2 : ℕ) : ZMod ℓ) ≠ 0
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
-  have h3_ne0 : (3 : ZMod ℓ) ≠ 0 := by
-    change ((3 : ℕ) : ZMod ℓ) ≠ 0
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
-  let t2 : SL(2, ZMod ℓ) := ⟨!![(2 : ZMod ℓ), 0; 0, (2 : ZMod ℓ)⁻¹], by
-    rw [Matrix.det_fin_two]; simp [mul_inv_cancel₀ h2_ne0]⟩
-  let t2_inv : SL(2, ZMod ℓ) := ⟨!![(2 : ZMod ℓ)⁻¹, 0; 0, (2 : ZMod ℓ)], by
-    rw [Matrix.det_fin_two]; simp [inv_mul_cancel₀ h2_ne0]⟩
-  have ht2_mul : t2 * t2_inv = 1 := by
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-    refine Matrix.ext fun i j ↦ ?_
-    fin_cases i <;> fin_cases j <;>
-      simp [t2, t2_inv, Matrix.mul_apply, Fin.sum_univ_two, mul_inv_cancel₀ h2_ne0,
-        inv_mul_cancel₀ h2_ne0]
-  have ht2_inv_eq : t2⁻¹ = t2_inv := inv_eq_of_mul_eq_one_right ht2_mul
-  let H_img : Subgroup SL(2, ZMod ℓ) :=
-    { carrier := {s | ∃ g ∈ K_sub, f g = sl2ToGL s}
-      one_mem' := ⟨1, K_sub.one_mem, by rw [map_one, map_one]⟩
-      mul_mem' := by
-        rintro s₁ s₂ ⟨g₁, hg₁, h1⟩ ⟨g₂, hg₂, h2⟩
-        exact ⟨g₁ * g₂, K_sub.mul_mem hg₁ hg₂, by rw [map_mul, map_mul, h1, h2]⟩
-      inv_mem' := by
-        rintro s ⟨g, hg, h1⟩
-        exact ⟨g⁻¹, K_sub.inv_mem hg, by rw [map_inv, map_inv, h1]⟩ }
-  refine sl2_eq_prod_transvections (H := H_img) (fun x ↦ ?_) (fun y ↦ ?_)
-  · set u := (3 : ZMod ℓ)⁻¹ * x
-    obtain ⟨g₁, hg₁⟩ := hsurj t2
-    obtain ⟨g₂, hg₂⟩ := hsurj (sl2Upper u)
-    refine ⟨g₁ * g₂ * g₁⁻¹ * g₂⁻¹, hcomm g₁ g₂, ?_⟩
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv, hg₁, hg₂,
-      ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
-    refine congrArg sl2ToGL ?_
-    have hu_inv : (sl2Upper u)⁻¹ = sl2Upper (-u) := by
-      apply inv_eq_of_mul_eq_one_right
-      rw [sl2Upper_add, add_neg_cancel]
-      apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.coe_one]
-      refine Matrix.ext fun i j ↦ ?_
-      fin_cases i <;> fin_cases j <;> simp [sl2Upper]
-    rw [ht2_inv_eq, hu_inv]
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_mul]
-    refine Matrix.ext fun i j ↦ ?_
-    fin_cases i <;> fin_cases j <;>
-      simp [t2, t2_inv, sl2Upper, Matrix.mul_apply, Fin.sum_univ_two,
-        mul_inv_cancel₀ h2_ne0, inv_mul_cancel₀ h2_ne0]
-    have h4 : -(u : ZMod ℓ) + 2 * u * 2 = (3 : ZMod ℓ) * u := by ring
-    rw [h4]; dsimp [u]; rw [← mul_assoc, mul_inv_cancel₀ h3_ne0, one_mul]
-  · set v := (3 : ZMod ℓ)⁻¹ * y
-    obtain ⟨g₁, hg₁⟩ := hsurj t2_inv
-    obtain ⟨g₂, hg₂⟩ := hsurj (sl2Lower v)
-    refine ⟨g₁ * g₂ * g₁⁻¹ * g₂⁻¹, hcomm g₁ g₂, ?_⟩
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv, hg₁, hg₂,
-      ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
-    refine congrArg sl2ToGL ?_
-    have ht2inv_inv : t2_inv⁻¹ = t2 := inv_eq_of_mul_eq_one_left ht2_mul
-    have hv_inv : (sl2Lower v)⁻¹ = sl2Lower (-v) := by
-      apply inv_eq_of_mul_eq_one_right
-      rw [sl2Lower_add, add_neg_cancel]
-      apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.coe_one]
-      refine Matrix.ext fun i j ↦ ?_
-      fin_cases i <;> fin_cases j <;> simp [sl2Lower]
-    rw [ht2inv_inv, hv_inv]
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_mul]
-    refine Matrix.ext fun i j ↦ ?_
-    fin_cases i <;> fin_cases j <;>
-      simp [t2, t2_inv, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two,
-        mul_inv_cancel₀ h2_ne0, inv_mul_cancel₀ h2_ne0]
-    have h4 : 2 * (v : ZMod ℓ) * 2 + -v = (3 : ZMod ℓ) * v := by ring
-    rw [h4]; dsimp [v]; rw [← mul_assoc, mul_inv_cancel₀ h3_ne0, one_mul]
+    ∀ s : SL(2, ZMod ℓ), ∃ g ∈ K_sub, f g = Matrix.SpecialLinearGroup.toGL s := by
+  have hRange : Matrix.SpecialLinearGroup.toGL.range ≤ f.range := by
+    rintro _ ⟨s, rfl⟩
+    exact hsurj s
+  have hImage := sl2_range_le_commutator hℓ_ge5 hRange
+  intro s
+  have hm : Matrix.SpecialLinearGroup.toGL s ∈ ⁅f.range, f.range⁆ :=
+    hImage ⟨s, rfl⟩
+  rw [← map_commutator_eq] at hm
+  have hK : commutator G ≤ K_sub := by
+    apply Subgroup.commutator_le.mpr
+    intro g₁ _ g₂ _
+    exact hcomm g₁ g₂
+  exact Subgroup.map_mono hK hm
 
 private def matCongr (ℓ : ℕ) [Fact ℓ.Prime] (k : ℕ)
     (A B : Matrix (Fin 2) (Fin 2) ℤ_[ℓ]) : Prop :=
@@ -477,7 +301,7 @@ theorem exists_sl2_padic_lifts_in_GK
           (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
           (ellLvl ℓ n))
     (hΨ_hom : ∀ n : ℕ, (Ψ_an n).toAddMonoidHom = D₀.torsionHom (ellLvl ℓ n))
-    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s)
+    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s)
     (S_target : Matrix (Fin 2) (Fin 2) ℤ_[ℓ])
     (hS_det : S_target.det = 1) :
     ∃ σ : GK L,
@@ -572,7 +396,7 @@ theorem exists_sl2_padic_lifts_in_GK
       ∃ σ ∈ G_det1, (ρPadic σ).map (toZModEllLvl ℓ 0) = s.1 := by
     intro s
     have hsurj_GK : ∀ t : SL(2, ZMod ℓ),
-        ∃ g : GK L, ((galoisTorsionRep (Ψ_an 0)).comp (GK L).subtype) g = sl2ToGL t := by
+        ∃ g : GK L, ((galoisTorsionRep (Ψ_an 0)).comp (GK L).subtype) g = Matrix.SpecialLinearGroup.toGL t := by
       intro t
       obtain ⟨σ, hσ_mem, hσ⟩ := hΨ_an0_sl2 t
       exact ⟨⟨σ, hσ_mem⟩, hσ⟩
@@ -1239,14 +1063,14 @@ theorem analyticTorsionEquiv_of_sl2_nf
     (Ψ_p : (Fin 2 → ZMod ℓ) ≃+
       torsionAddSubgroup
         (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar) ℓ)
-    (hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = sl2ToGL s) :
+    (hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s) :
     ∃ (Ψ_an : ∀ n : ℕ,
         (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
           torsionAddSubgroup
             (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
             (ellLvl ℓ n)),
       (∀ n : ℕ, (Ψ_an n).toAddMonoidHom = D₀.torsionHom (ellLvl ℓ n)) ∧
-      (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s) ∧
+      (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s) ∧
       (∀ (σ : GQ) (n : ℕ),
         (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
           (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
@@ -1269,7 +1093,7 @@ theorem analyticTorsionEquiv_of_sl2_nf
   have hΨ_an_hom : ∀ n : ℕ, (Ψ_an n).toAddMonoidHom = D₀.torsionHom (ellLvl ℓ n) :=
     fun _ ↦ rfl
   have hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ),
-      ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s := by
+      ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s := by
     intro s
     let e_chg : (Fin 2 → ZMod ℓ) ≃+ (Fin 2 → ZMod ℓ) := Ψ_p.trans (Ψ_an 0).symm
     let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) := addEquivToGL e_chg
@@ -1339,7 +1163,7 @@ theorem bashmakov_sah_target_exists_nf
           (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
           (ellLvl ℓ n))
     (hΨ_an_hom : ∀ n : ℕ, (Ψ_an n).toAddMonoidHom = (D ⟨0, hR⟩).torsionHom (ellLvl ℓ n))
-    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s)
+    (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s)
     (hrep_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
@@ -1683,7 +1507,7 @@ theorem exists_bashmakov_sah_heisenberg_elements_nf
               (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
               (ellLvl ℓ n)),
         (∀ n : ℕ, (Ψ_an n).toAddMonoidHom = (D ⟨0, hR⟩).torsionHom (ellLvl ℓ n)) ∧
-        (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s) ∧
+        (∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s) ∧
         ∃ (g₁ g₀ σ₁ τ₁ τ₀ γ_heis : GK L),
           τ₁ = g₁ * σ₁ * g₁⁻¹ * σ₁⁻¹ ∧
           τ₀ = g₀ * σ₁ * g₀⁻¹ * σ₁⁻¹ ∧
@@ -1724,11 +1548,11 @@ theorem exists_bashmakov_sah_heisenberg_elements_nf
   have hℓ_fact : Fact ℓ.Prime := ⟨hℓ⟩
   have hℓ_ne : NeZero ℓ := ⟨hℓ.ne_zero⟩
   obtain ⟨Ψ_p, hΨ_p_solv⟩ := hL₀_open ℓ hℓ_L₀
-  have hΨ_p_gq : ∀ s : SL(2, ZMod ℓ), ∃ σ : GQ, galoisTorsionRep Ψ_p σ = sl2ToGL s := by
+  have hΨ_p_gq : ∀ s : SL(2, ZMod ℓ), ∃ σ : GQ, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s := by
     intro s
     obtain ⟨σ, _, hσ⟩ := hΨ_p_solv 0 ⊤ (le_top) s
     exact ⟨σ, hσ⟩
-  have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = sl2ToGL s :=
+  have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK L, galoisTorsionRep Ψ_p σ = Matrix.SpecialLinearGroup.toGL s :=
     sl2_transfer_to_GK_of_finrank_lt L hℓ_deg Ψ_p hΨ_p_gq
   obtain ⟨Ψ_an, hΨ_an_hom, hΨ_an0_sl2, hrep_compat, σ₁, hσ₁_0, hσ₁_pow_negI⟩ :=
     analyticTorsionEquiv_of_sl2_nf hω₁ τ hA_τ hB_τ D₀ hℓ hℓ_odd Ψ_p hΨ_p_sl2
@@ -2406,7 +2230,7 @@ private theorem algebraicIndependent_shortIntegral_three_periods
         (ellLvl ℓ n))
     (hΨ_hom0 : ∀ n : ℕ, (Ψ_an n).toAddMonoidHom = D₀.torsionHom (ellLvl ℓ n))
     (hΨ_an0_sl2 : ∀ s : SL(2, ZMod ℓ),
-      ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = sl2ToGL s) :
+      ∃ σ ∈ GK L, galoisTorsionRep (Ψ_an 0) σ = Matrix.SpecialLinearGroup.toGL s) :
     AlgebraicIndependent ℚ
       ![complexPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)),
         realPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)),

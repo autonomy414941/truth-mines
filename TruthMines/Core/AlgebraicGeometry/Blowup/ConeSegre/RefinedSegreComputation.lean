@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RefinedConeMoments
-public import TruthMines.Core.Geometry.EtaleMotives.TopChernQuotientInduction
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.TopChernQuotientInduction
 
 /-! # Refined intersection with an arbitrary test scheme via geometric Segre classes
 
@@ -11,7 +11,7 @@ The normal bundle is V(g*I/I²); the signs below come from the conormal
 generators in the quotient convention, not from the geometric Segre class. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option quotPrecheck false

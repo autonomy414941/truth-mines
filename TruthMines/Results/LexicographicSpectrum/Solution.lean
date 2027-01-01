@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Statement
-import TruthMines.Results.LexicographicSpectrum.Catalyst
+import TruthMines.Core.Combinatorics.GraphSpectrum.Catalyst
 import TruthMines.Results.LexicographicSpectrum.Packing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

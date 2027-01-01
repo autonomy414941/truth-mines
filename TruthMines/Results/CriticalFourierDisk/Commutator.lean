@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.CriticalFourierDisk.Average
 public import TruthMines.Results.CriticalFourierDisk.Steps
+public import TruthMines.Results.FourierTransport.Convolution
 
 /-!
 # Square bounds for centered terms in the dual interpolation
@@ -21,8 +22,6 @@ open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
-open TruthMines.SlicingSharpness hiding band level noise
-open TruthMines.WeightedFourier
 open Finset
 
 variable {d m N i : ℕ} {p s : ℝ} {P : Gauge} (E : Envelope d m P)

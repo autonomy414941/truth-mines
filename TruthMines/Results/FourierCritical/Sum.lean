@@ -11,6 +11,7 @@ public import TruthMines.Results.FourierCritical.Balance
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (scale scale_pos)
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

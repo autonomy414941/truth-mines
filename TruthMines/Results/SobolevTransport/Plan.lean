@@ -10,6 +10,8 @@ public import TruthMines.Results.SobolevTransport.Control
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.GeometricBand (total total_pos)
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -22,7 +24,6 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
 variable {d k : ℕ} [NeZero d] {h p a b D F B K : ℝ} {μ ν : Measure (Space d)}

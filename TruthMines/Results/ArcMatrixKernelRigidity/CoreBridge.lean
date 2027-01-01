@@ -10,35 +10,13 @@ set_option autoImplicit false
 /-!
 # Exact Bridge Between `TruthMines.ArcMatrixKernelRigidity` and `TruthMines.Core.LinearAlgebra.ArcMatrix`
 
-Connects the curried point-configuration predicates `IsArc`, `detRow`, and
-`InChowdhuryLeftKernel` used throughout `ArcMatrixKernelRigidity` and
-`FanSubfieldObstruction` to the shared matrix definitions `TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc`,
-`TruthMines.Core.LinearAlgebra.ArcMatrix.minor`, and `TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury` in
-`TruthMines/Core/LinearAlgebra/ArcMatrix.lean`.
+Connects the curried left-kernel condition to the native transpose-kernel condition
+using the exact determinant-row comparison in `ChowdhuryMatrix`.
 -/
 
 namespace TruthMines.ArcMatrixKernelRigidity
 
 open Finset Matrix
-
-/-- Curried `IsArc` agrees with `TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc` whenever `k ≤ m`. -/
-theorem isArc_iff_core_isArc {K : Type*} [Field K] {m k : ℕ}
-    (hkm : k ≤ m) (v : Fin m → Fin k → K) :
-    IsArc v ↔ TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) := by
-  constructor
-  · intro hv
-    exact ⟨hkm, fun i => hv i i.injective⟩
-  · rintro ⟨_, hv⟩ idx hidx
-    exact hv ⟨idx, hidx⟩
-
-/-- `detRow` on any `(r + 1)`-element row agrees identically with `TruthMines.Core.LinearAlgebra.ArcMatrix.minor`. -/
-theorem detRow_eq_core_minor {K : Type*} [Field K] {m r : ℕ}
-    (v : Fin m → Fin (r + 2) → K) (C : TruthMines.Core.LinearAlgebra.ArcMatrix.Row m (r + 1)) (u : Fin m) :
-    detRow v u C.val = TruthMines.Core.LinearAlgebra.ArcMatrix.minor (Matrix.of v) C u := by
-  simp only [detRow, C.property, ↓reduceDIte, TruthMines.Core.LinearAlgebra.ArcMatrix.minor]
-  congr 1
-  ext i j
-  cases i using Fin.cases <;> rfl
 
 /-- `InChowdhuryLeftKernel v e y` holds if and only if `C ↦ y C.val` lies in the
 transpose kernel (`mulVec = 0`) of `TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury (Matrix.of v) e`. -/

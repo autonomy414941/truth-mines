@@ -6,7 +6,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.Functorial
 /-! # The exceptional divisor on every affine open of its closed centre -/
 @[expose] public noncomputable section
 
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 set_option backward.isDefEq.respectTransparency false

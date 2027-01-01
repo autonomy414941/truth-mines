@@ -14,6 +14,8 @@ At `(p,r,e) = (3,4,2)` this gives the 11-point witness over GF(81).
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Polynomial TruthMines.ArcMatrixKernelRigidity
@@ -24,41 +26,21 @@ private theorem detRow_affine {m r : ℕ} (t : Fin m → K) (u : Fin m)
     {C : Finset (Fin m)} (hC : C.card = r + 1) :
     detRow (fun i (j : Fin (r + 2)) => t i ^ (j : ℕ)) u C =
       ordVandermonde t C * ∏ c ∈ C, (t c - t u) := by
-  let idx : Fin (r + 2) → Fin m := Fin.cons u (fun j : Fin (r + 1) => C.orderEmbOfFin hC j)
-  have hmat : Matrix.of (Fin.cons (fun j : Fin (r + 2) => t u ^ (j : ℕ))
-      (fun j : Fin (r + 1) => fun c : Fin (r + 2) => t (C.orderEmbOfFin hC j) ^ (c : ℕ))) =
-      Matrix.vandermonde (fun i => t (idx i)) := by
-    ext a c
-    cases a using Fin.cases <;> rfl
-  simp only [detRow, hC, ↓reduceDIte]
-  rw [hmat, Matrix.det_vandermonde, Fin.prod_univ_succ]
-  have h0 : ∏ b ∈ Finset.Ioi (0 : Fin (r + 2)), (t (idx b) - t (idx 0)) =
-      ∏ c ∈ C, (t c - t u) := by
-    have hIoi : Finset.Ioi (0 : Fin (r + 2)) = Finset.univ.map (Fin.succEmb (r + 1)) := by
-      ext x
-      simp only [Finset.mem_Ioi, Finset.mem_map, Finset.mem_univ, true_and, Fin.succEmb,
-        Function.Embedding.coeFn_mk]
-      constructor
-      · intro hx; obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (ne_of_gt hx); exact ⟨j, rfl⟩
-      · rintro ⟨j, rfl⟩; exact Fin.succ_pos j
-    rw [hIoi, Finset.prod_map]
-    have hprod := prod_orderEmbOfFin hC (fun c => t c - t u)
-    simpa [idx, Fin.succEmb] using hprod
-  have hsucc : ∏ a' : Fin (r + 1), ∏ b ∈ Finset.Ioi a'.succ, (t (idx b) - t (idx a'.succ)) =
-      ordVandermonde t C := by
-    rw [ordVandermonde_eq_of_card t hC]
-    refine Finset.prod_congr rfl fun a' _ => ?_
-    have hIoi : Finset.Ioi a'.succ = (Finset.Ioi a').map (Fin.succEmb (r + 1)) := by
-      ext x
-      simp only [Finset.mem_Ioi, Finset.mem_map, Fin.succEmb, Function.Embedding.coeFn_mk]
-      constructor
-      · intro hx
-        obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (ne_of_gt (lt_of_le_of_lt (Fin.zero_le _) hx))
-        exact ⟨j, Fin.succ_lt_succ_iff.mp hx, rfl⟩
-      · rintro ⟨j, hj, rfl⟩; exact Fin.succ_lt_succ_iff.mpr hj
-    rw [hIoi, Finset.prod_map]
-    rfl
-  rw [h0, hsucc, mul_comm]
+  let row : TruthMines.Core.LinearAlgebra.ArcMatrix.Row m (r + 1) := ⟨C, hC⟩
+  have hrows : (Matrix.of fun i (j : Fin (r + 2)) => t i ^ (j : ℕ)) =
+      Matrix.rectVandermonde t (fun _ => (1 : K)) (r + 2) := by
+    ext i j
+    simp only [Matrix.of_apply, Matrix.rectVandermonde_apply, one_pow, mul_one]
+  have hdisc : TruthMines.Core.LinearAlgebra.ArcMatrix.discriminant t (fun _ => (1 : K)) row = ordVandermonde t C := by
+    rw [TruthMines.Core.LinearAlgebra.ArcMatrix.discriminant, Matrix.det_projVandermonde, ordVandermonde_eq_of_card t hC]
+    simp [row, Function.comp_apply]
+  calc
+    detRow (fun i (j : Fin (r + 2)) => t i ^ (j : ℕ)) u C =
+        TruthMines.Core.LinearAlgebra.ArcMatrix.minor (Matrix.of fun i (j : Fin (r + 2)) => t i ^ (j : ℕ)) row u :=
+      detRow_eq_core_minor _ row u
+    _ = ordVandermonde t C * ∏ c ∈ C, (t c - t u) := by
+      rw [hrows, TruthMines.Core.LinearAlgebra.ArcMatrix.minor_normalRationalCurve, hdisc]
+      simp [row]
 
 /-- Every affine NRC at the assignment-sum boundary has a nonzero left kernel. -/
 theorem affineNrc_chowdhury_kernel_nonzero_boundary {p r e : ℕ} [Fact p.Prime] [CharP K p]

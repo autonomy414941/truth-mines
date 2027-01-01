@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AffineUniversal
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.HomogeneousNormalPieces
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.HomogeneousNormalPieces
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveGradedQuotient
 
 /-! # The projectivized normal cone as the exceptional divisor -/
 @[expose] public noncomputable section
 open scoped DirectSum
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 variable {R : Type*} [CommRing R] (I : Ideal R)
 
@@ -75,7 +75,7 @@ theorem initialFormMap_surjective : Function.Surjective (initialFormMap I) :=
 end TruthMines.Core.AlgebraicGeometry.Blowup
 
 open AlgebraicGeometry CategoryTheory HomogeneousLocalization
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open Polynomial
 set_option backward.isDefEq.respectTransparency false
@@ -156,7 +156,7 @@ theorem exceptionalChart_kernel :
 end TruthMines.Core.AlgebraicGeometry.Blowup
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousLocalization
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import TruthMines.Results.DecomposableFormSubexponential.TowerNormFormsAndMonogenicOrders
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Named Questions and Frontier for Sub-Exponential Decomposable-Form Bounds
@@ -55,10 +56,13 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
+
 namespace TruthMines.DecomposableFormSubexponential
 
 open scoped Classical
 open NumberField
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

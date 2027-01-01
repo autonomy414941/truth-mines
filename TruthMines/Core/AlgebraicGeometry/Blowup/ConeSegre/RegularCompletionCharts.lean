@@ -9,8 +9,8 @@ scheme structure, including all nilpotents. -/
 open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.Algebra.SymmetricGrading
 open Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre

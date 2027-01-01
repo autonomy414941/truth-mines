@@ -27,7 +27,6 @@ open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {n : ℕ} {f : E → ℝ}

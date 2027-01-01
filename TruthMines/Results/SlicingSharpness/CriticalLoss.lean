@@ -10,6 +10,7 @@ public import TruthMines.Results.SlicingSharpness.Logarithm
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
@@ -36,7 +37,7 @@ theorem critical_loss (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m) 
   let B := bandCost V m * share q
   let a := mix m q
   let K := upper B q ^ a * logSlope m q B ^ (1-a)
-  have hB : 0 < B := mul_pos (bandCost_pos ..) (share_pos hq)
+  have hB : 0 < B := mul_pos (bandCost_pos ..) (share_pos_of_pos (zero_lt_one.trans hq))
   have ha := mix_pos m hq
   have hu := mix_lt hm hq
   have hK : 0 < K := mul_pos (Real.rpow_pos_of_pos (upper_pos q hB) _)

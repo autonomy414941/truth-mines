@@ -114,7 +114,7 @@ With $r_i=256^{-i}$ we have
 $$ \sum_{i=0}^N \frac{c_t(r_i)}{r_i^p}
    =\sum_{i=0}^N \min(t/r_i,r_i/t)\le 4. $$
 
-[Threshold](Threshold.lean) proves this uniformly in $N,t$.
+[Threshold](Threshold.lean) and the [shared geometric sum](../../Core/Analysis/GeometricBand.lean) proves this uniformly in $N,t$.
 The class in [Profiles](Profiles.lean) includes all nonnegative finite
 linear combinations of these charges. An admissible cost $c$ of budget
 $B$ has $c(r)/r$ increasing and $c(r)/r^{m+2}$ decreasing, in the

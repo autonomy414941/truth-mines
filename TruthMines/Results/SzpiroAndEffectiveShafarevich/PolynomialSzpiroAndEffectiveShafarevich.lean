@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
 
 /-!
 # Unconditional Class-Number-Free Polynomial Szpiro & Effective Shafarevich Bounds for Elliptic Curves
@@ -50,6 +51,8 @@ open scoped Classical Finset BigOperators NumberField
 open NumberField
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+
+open TruthMines.Core.NumberTheory (logarithmicRadical)
 
 namespace TruthMines.SzpiroAndEffectiveShafarevich
 

@@ -14,6 +14,8 @@ cell comes from an allowed assignment with an empty schedule.
 
 namespace TruthMines.Results.SetAgreement.Space
 
+open TruthMines.Core.Distributed.ExecutionCells TruthMines.Core.Distributed.ExecutionCells.Space
+
 open Finset Function
 
 variable {P A V S D : Type} [Fintype P] [Fintype A] [DecidableEq P]
@@ -70,20 +72,5 @@ theorem start_bd (g : Regular M) (B : Box P D) :
   rfl
 
 end Regular
-
-omit [Fintype P] [Fintype A] [DecidableEq A] [DecidableEq S] in
-theorem box_sub (B : Box P D) (a : Box.Place P D) (i : P) : Box.cut B a i ⊆ B i := by
-  by_cases e : i = a.1
-  · subst i; simp [Box.cut]; exact erase_subset ..
-  simp [Box.cut,e]
-
-omit [Fintype A] [DecidableEq D] in
-theorem Disk.has_cut_dim {a : Disk.Place P S} (ha : a ∈ x.cuts univ) :
-    0 < x.dim univ := by have := Disk.dim_cut ha; omega
-
-omit [Fintype A] [DecidableEq D] in
-theorem Disk.no_cuts (h : ¬ 0 < x.dim univ) : Disk.bd univ x = 0 := by
-  unfold Disk.bd
-  exact sum_eq_zero fun _ ha => (h (Disk.has_cut_dim ha)).elim
 
 end TruthMines.Results.SetAgreement.Space

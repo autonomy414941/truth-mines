@@ -50,7 +50,7 @@ Work in the ball of radius $L=R_k$ and send the outside to a distinguished point
    D (R_j/x)^m + x^p(\mu+\nu)\{|z|\ge R_j\}.
    $$
 2. The first charge decreases geometrically with $x$ for fixed $j$. Its sum for this $j$ is at most a constant times $D F^{-u} w_{j-1}^{-u}$ by the strict inequality at $j-1$. [Frequencies](Frequencies.lean) sums this over the prefix using the stopping bound. The use of $j-1$ avoids any dependence on ratios of consecutive weights.
-3. For each fixed $z$ in the second charge one has $x^p\le F G(z)$. [Spatial](Spatial.lean) sums over these scales before integration, giving a total of order $F$. Both sums use [Band](Band.lean) to majorize the scale contributions by geometric series.
+3. For each fixed $z$ in the second charge one has $x^p\le F G(z)$. [Spatial](Spatial.lean) sums over these scales before integration, giving a total of order $F$. Both sums use [GeometricBand](../../Core/Analysis/GeometricBand.lean) to majorize the scale contributions by geometric series.
 4. [Compact](Compact.lean) constructs the plan. [Tail](Tail.lean) and [Marked](Marked.lean) control resampling at the distinguished point. Its probability in either marginal is at most $F/L^p$, and beyond $L$ one has $|z|^p\le F G(z)$. [Restore](Restore.lean) recovers the full marginals at additional cost $O(F)$.
 
 ## Lower bound

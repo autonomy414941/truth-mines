@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalRegularCone
-public import TruthMines.Core.Geometry.EtaleMotives.RestrictedVectorFrame
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.GlobalRegularCone
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.RestrictedVectorFrame
 /-! # The completed normal cone is covered by framed ambient affines
 The indexing order is inclusion of *ambient* affine opens. Containment of
 their traces on the centre need not imply containment of the ambient opens.
@@ -11,8 +11,8 @@ of the point of the scheme-theoretic overlap. -/
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry TopologicalSpace.Opens
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (c : ℕ)

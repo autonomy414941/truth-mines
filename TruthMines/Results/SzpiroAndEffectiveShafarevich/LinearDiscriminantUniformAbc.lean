@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.DedekindIdealAndDiscriminantBounds
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Load-Bearing `|discr F|^{1 + ε}` Refinement of Field-Uniform Sub-Exponential `abc`
@@ -39,6 +41,9 @@ Three refinements of the Blichfeldt–Minkowski pigeonhole argument in
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_nonneg)
+open TruthMines.Core.Analysis.SubexponentialGrowth (exp_half_le_two self_le_exp log_le_sqrt_of_one_le two_le_W_mul_log_log_div_log)
 
 namespace TruthMines.SzpiroAndEffectiveShafarevich
 

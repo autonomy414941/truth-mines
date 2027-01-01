@@ -8,7 +8,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedPolari
 /-! # Both geometric lines with their prescribed section on a common chart -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation Projectivization
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u

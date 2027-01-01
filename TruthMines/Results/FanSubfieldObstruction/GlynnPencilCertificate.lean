@@ -12,6 +12,8 @@ and its denominator is the fixed nonzero minor at the center.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 namespace TruthMines.FanSubfieldObstruction

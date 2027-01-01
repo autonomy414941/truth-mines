@@ -10,7 +10,7 @@ Thus the chart atlas refines arbitrary intersections even on a
 nonseparated base. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation ChowPush.ProjectiveLine
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation ChowPush.ProjectiveLine
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

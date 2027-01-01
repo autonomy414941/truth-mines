@@ -12,6 +12,7 @@ public import Mathlib.RingTheory.Norm.Transitivity
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import TruthMines.Results.DecomposableFormSubexponential.TriangleBridgeHyperplaneGraphs
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Sub-Exponential Bounds for Multi-Component Tower Norm Forms and Monogenic `S`-Order Equations
@@ -61,10 +62,13 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi)
+
 namespace TruthMines.DecomposableFormSubexponential
 
 open scoped Classical Finset BigOperators Matrix NumberField Polynomial
 open NumberField
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

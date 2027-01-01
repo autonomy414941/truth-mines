@@ -28,6 +28,8 @@ degree-`e` relations of the point set.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.ArcMatrixKernelRigidity
 
 open Finset Matrix

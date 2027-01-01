@@ -14,6 +14,8 @@ over the field of order 81 realizes this obstruction.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset TruthMines.ArcMatrixKernelRigidity

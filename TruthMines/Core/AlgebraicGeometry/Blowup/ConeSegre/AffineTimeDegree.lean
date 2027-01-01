@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AxisCenter
-public import TruthMines.Core.Geometry.EtaleMotives.FundamentalPartFunctoriality
-public import TruthMines.Core.Geometry.EtaleMotives.ProperFlatCycleSquare
-public import TruthMines.Core.Geometry.EtaleMotives.PointCycleExpansion
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FundamentalPartFunctoriality
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProperFlatCycleSquare
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.PointCycleExpansion
 /-! # Fundamental cycles of the affine-time family under proper change -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 open ChowPush
 universe u

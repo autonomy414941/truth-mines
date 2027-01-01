@@ -16,15 +16,15 @@ or with enough workers poised at a new address.
 namespace TruthMines.Results.ReadableSwap
 
 open Finset Function
-open SetAgreement (Box)
-open SetAgreement.Space (Disk On pt bind pt_bind add_bind bind_bind zero_bind cancel cancel_left)
+open TruthMines.Core.Distributed.ExecutionCells (Box)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Disk On pt bind pt_bind add_bind bind_bind zero_bind cancel cancel_left)
 
 variable {P A V S D : Type} [Fintype P] [LinearOrder P]
   [DecidableEq A] [DecidableEq S] [DecidableEq D]
   {M : Model P A V S D} {B : Box P D} {x y : Cell P A V S D}
   {i p : P} {a : A} {s t : Local D S} {c : Cut P D S} {k n : ℕ}
 
-open SetAgreement.Space (Move)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Move)
 
 variable [Fintype A]
 

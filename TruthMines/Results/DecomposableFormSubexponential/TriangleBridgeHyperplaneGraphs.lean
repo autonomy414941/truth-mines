@@ -7,7 +7,9 @@ module
 public import TruthMines.Results.DecomposableFormSubexponential.Statement
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
+public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits.AbcRadical
+public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Sub-Exponential Bounds for `(𝒢, ℋ)`-Connected Decomposable Form Equations in `m` Variables
@@ -64,10 +66,14 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.Analysis.SubexponentialGrowth (subexpPsi subexpPsi_ge_2 subexpPsi_affine_le)
+
 namespace TruthMines.DecomposableFormSubexponential
 
 open scoped Classical Finset BigOperators Matrix NumberField
 open NumberField
+open TruthMines.Core.NumberTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 

@@ -5,7 +5,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.CompletedConeCh
 /-! # Proper projections and change of ambient in affine time -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 open ChowPush NormalDeformation
 universe u

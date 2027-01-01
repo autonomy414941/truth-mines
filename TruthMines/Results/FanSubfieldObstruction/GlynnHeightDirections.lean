@@ -15,6 +15,8 @@ whenever its scalar product with the heights vanishes.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 namespace TruthMines.FanSubfieldObstruction

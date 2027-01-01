@@ -2,13 +2,13 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularMarkedLineDescent
 public import TruthMines.Core.AlgebraicGeometry.SchemeModuleKernelSections
-public import TruthMines.Core.Geometry.EtaleMotives.OpenSectionAdjunction
-public import TruthMines.Core.Geometry.EtaleMotives.ComposedModuleSectionPullback
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.OpenSectionAdjunction
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ComposedModuleSectionPullback
 /-! # Recovering ambient linear maps from an isomorphism on an open chart -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u
 variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
