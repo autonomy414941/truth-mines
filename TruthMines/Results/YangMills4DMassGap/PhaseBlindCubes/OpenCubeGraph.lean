@@ -22,7 +22,7 @@ open Finset TruthMines.Core.Probability.StatMech
 
 /-- Elementary coordinate three-cubes inside a closed rectangular lattice box. -/
 abbrev OpenCube (box : Fin 4 → ℕ) :=
-  Σ omit : Fin 4, (d : Fin 4) → Fin (box d + if d = omit then 1 else 0)
+  Σ missing : Fin 4, (d : Fin 4) → Fin (box d + if d = missing then 1 else 0)
 
 /-- Position and positive directions of a cubical cell (of any dimension). -/
 abbrev OpenCell := (Fin 4 → ℕ) × Finset (Fin 4)
@@ -37,10 +37,8 @@ def boundaryCell {box : Fin 4 → ℕ} (k : ℕ) (c : OpenCube box)
 /-- Incompatibility requires distinct cubes sharing an actual k-cell. -/
 def cubeGraph (box : Fin 4 → ℕ) (k : ℕ) : SimpleGraph (OpenCube box) where
   Adj a b := a ≠ b ∧ ∃ f, boundaryCell k a f ∧ boundaryCell k b f
-  symm := by
-    rintro a b ⟨hne,f,ha,hb⟩
-    exact ⟨hne.symm,f,hb,ha⟩
-  loopless := by intro a h; exact h.1 rfl
+  symm := ⟨fun _ _ ⟨hne,f,ha,hb⟩ => ⟨hne.symm,f,hb,ha⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- The actual face-sharing box in the phase-blind obstruction. -/
 def plaquetteBox : Fin 4 → ℕ := fun _ => 2
@@ -50,13 +48,13 @@ def linkBox : Fin 4 → ℕ := ![12,2,2,2]
 
 theorem plaquetteBox_card : Fintype.card (OpenCube plaquetteBox) = 96 := by
   classical
-  simp [OpenCube, Fintype.card_sigma, Fintype.card_pi, plaquetteBox,
-    Fin.sum_univ_succ, Fin.prod_univ_succ] <;> decide
+  norm_num [OpenCube, Fintype.card_sigma, Fintype.card_pi, plaquetteBox,
+    Fin.sum_univ_succ, Fin.prod_univ_succ]
 
 theorem linkBox_card : Fintype.card (OpenCube linkBox) = 536 := by
   classical
-  simp [OpenCube, Fintype.card_sigma, Fintype.card_pi, linkBox,
-    Fin.sum_univ_succ, Fin.prod_univ_succ] <;> decide
+  norm_num [OpenCube, Fintype.card_sigma, Fintype.card_pi, linkBox,
+    Fin.sum_univ_succ, Fin.prod_univ_succ]
 
 variable {P : Type*}
 
@@ -66,7 +64,7 @@ This is the expression independently evaluated by the exact certificate. -/
 noncomputable def integerPartition (G : SimpleGraph P) (Λ : Finset P)
     (p q : ℤ) : ℤ := by
   classical
-  exact ∑ I ∈ Λ.powerset with G.IsIndepSet (I : Set P),
+  exact ∑ I ∈ Λ.powerset with G.IsIndepSet ((I : Finset P) : Set P),
     (-p)^I.card * q^(Λ.card-I.card)
 
 theorem integerPartition_cast_eq (G : SimpleGraph P) (Λ : Finset P)

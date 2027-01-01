@@ -82,8 +82,10 @@ theorem cubeCharacterActivity_monoOn : MonotoneOn cubeCharacterActivity (Set.Ici
 theorem linkThreshold_lt_cubeActivity_at_endpoint :
     (73/5000 : ℝ) < cubeCharacterActivity (1761/1000) := by
   let lo := (normalizedRationalBounds (1761/1000 : ℚ) 8 1).1
-  have hlo : (0 : ℚ) ≤ lo := by decide
-  have hnum : (73/5000 : ℚ) < 4*lo^6 := by decide
+  have hlo : (0 : ℚ) ≤ lo := by
+    norm_num [lo,normalizedRationalBounds,adjacentRationalBounds,adjacentRationalStep,min_def]
+  have hnum : (73/5000 : ℚ) < 4*lo^6 := by
+    norm_num [lo,normalizedRationalBounds,adjacentRationalBounds,adjacentRationalStep,min_def]
   have hloR : (0 : ℝ) ≤ (lo : ℝ) := by exact_mod_cast hlo
   have hr := (normalizedRatio_mem_rationalBounds
     (x := (1761/1000 : ℚ)) (by norm_num) 8 1).1
@@ -92,19 +94,25 @@ theorem linkThreshold_lt_cubeActivity_at_endpoint :
   have hh := (cubeCharacterTerm_summable (β := (1761/1000 : ℝ)) (by norm_num)).sum_le_tsum
     ({0} : Finset ℕ) (fun m _ => cubeCharacterTerm_nonneg (by norm_num) m)
   calc
-    _ < 4*(lo : ℝ)^6 := by exact_mod_cast hnum
+    _ < 4*(lo : ℝ)^6 := by
+      have hR : ((73/5000 : ℚ) : ℝ) < ((4*lo^6 : ℚ) : ℝ) := Rat.cast_lt.mpr hnum
+      push_cast at hR
+      exact hR
     _ ≤ 4 * normalizedRatio 1 (1761/1000)^6 := by gcongr
     _ = ∑ m ∈ ({0} : Finset ℕ), cubeCharacterTerm (1761/1000) m := by
-      simp [cubeCharacterTerm]
+      norm_num [cubeCharacterTerm]
     _ ≤ _ := hh
 
 theorem plaquetteThreshold_lt_cubeActivity_at_endpoint :
     (117/2500 : ℝ) < cubeCharacterActivity (2279/1000) := by
   let l₁ := (normalizedRationalBounds (2279/1000 : ℚ) 8 1).1
   let l₂ := (normalizedRationalBounds (2279/1000 : ℚ) 8 2).1
-  have hl₁ : (0 : ℚ) ≤ l₁ := by decide
-  have hl₂ : (0 : ℚ) ≤ l₂ := by decide
-  have hnum : (117/2500 : ℚ) < 4*l₁^6 + 9*l₂^6 := by decide
+  have hl₁ : (0 : ℚ) ≤ l₁ := by
+    norm_num [l₁,normalizedRationalBounds,adjacentRationalBounds,adjacentRationalStep,min_def]
+  have hl₂ : (0 : ℚ) ≤ l₂ := by
+    norm_num [l₂,normalizedRationalBounds,adjacentRationalBounds,adjacentRationalStep,min_def]
+  have hnum : (117/2500 : ℚ) < 4*l₁^6 + 9*l₂^6 := by
+    norm_num [l₁,l₂,normalizedRationalBounds,adjacentRationalBounds,adjacentRationalStep,min_def]
   have hl₁R : (0 : ℝ) ≤ (l₁ : ℝ) := by exact_mod_cast hl₁
   have hl₂R : (0 : ℝ) ≤ (l₂ : ℝ) := by exact_mod_cast hl₂
   have hr₁ := (normalizedRatio_mem_rationalBounds
@@ -118,7 +126,10 @@ theorem plaquetteThreshold_lt_cubeActivity_at_endpoint :
   have hh := (cubeCharacterTerm_summable (β := (2279/1000 : ℝ)) (by norm_num)).sum_le_tsum
     ({0,1} : Finset ℕ) (fun m _ => cubeCharacterTerm_nonneg (by norm_num) m)
   calc
-    _ < 4*(l₁ : ℝ)^6 + 9*(l₂ : ℝ)^6 := by exact_mod_cast hnum
+    _ < 4*(l₁ : ℝ)^6 + 9*(l₂ : ℝ)^6 := by
+      have hR : ((117/2500 : ℚ) : ℝ) < ((4*l₁^6+9*l₂^6 : ℚ) : ℝ) := Rat.cast_lt.mpr hnum
+      push_cast at hR
+      exact hR
     _ ≤ 4 * normalizedRatio 1 (2279/1000)^6 +
         9 * normalizedRatio 2 (2279/1000)^6 := by gcongr
     _ = ∑ m ∈ ({0,1} : Finset ℕ), cubeCharacterTerm (2279/1000) m := by
@@ -128,11 +139,11 @@ theorem plaquetteThreshold_lt_cubeActivity_at_endpoint :
 theorem linkThreshold_lt_cubeActivity {β : ℝ} (hβ : (1761/1000 : ℝ) ≤ β) :
     (73/5000 : ℝ) < cubeCharacterActivity β :=
   linkThreshold_lt_cubeActivity_at_endpoint.trans_le
-    (cubeCharacterActivity_monoOn (by norm_num) (by linarith) hβ)
+    (cubeCharacterActivity_monoOn (by norm_num) (Set.mem_Ici.mpr (by linarith)) hβ)
 
 theorem plaquetteThreshold_lt_cubeActivity {β : ℝ} (hβ : (2279/1000 : ℝ) ≤ β) :
     (117/2500 : ℝ) < cubeCharacterActivity β :=
   plaquetteThreshold_lt_cubeActivity_at_endpoint.trans_le
-    (cubeCharacterActivity_monoOn (by norm_num) (by linarith) hβ)
+    (cubeCharacterActivity_monoOn (by norm_num) (Set.mem_Ici.mpr (by linarith)) hβ)
 
 end TruthMines.Results.YangMills4DMassGap.PhaseBlindCubes
