@@ -186,8 +186,9 @@ The existence of the additional-blocking representations is not proved.
   proves a uniform positive spectral gap on the actual vacuum
   complement. The stronger log 72 + 0.845·2^j estimate uses the
   separately stated smaller first-step alpha/excited-tail hypotheses;
-  the stronger Theorem A (0.023 to 0.00511 and five-step 0.060 to
-  0.0154) is not derived. Actual finite energy variance hierarchy and
+  the stronger Theorem A was not derived in GrowingCube itself;
+  the later SubboxThreshold section gives the verified stronger
+  first step and the corrected conservative five-step bound. Actual finite energy variance hierarchy and
   numerical window bounds are established; the score-window mean
   retains its explicit interval-integrability premise. The growing
   spatial geometry is not the frozen fixed-spatial realization.
@@ -254,6 +255,80 @@ Wilson crossover input at the relevant bare sequence, and
 volume-uniform difference of intensive Gibbs expectations are not
 proved here. The fixed-spatial realization and continuum/Wightman
 inputs still remain separate as before.
+
+## Native spectral excess, conditional UV convexity and new dyadic rules
+
+- [BareSpectralExcess.lean](BareSpectralExcess.lean) proves the actual
+  infinite-sum Cauchy comparison with the leading unit mode included,
+  the exact scalar purity/trace inequalities and inverse threshold,
+  and the sharp one-sided spectral excess bound under its stated
+  small-defect condition. The condition follows from the strict
+  sufficient spectral budget at the relevant Wilson threshold.
+  The exact analytic thresholds are retained. For finite decimal
+  comparisons the sufficient excited mass 0.0304545339 and necessary
+  bound 0.0309478860 use safe directions of rounding. The source's
+  0.0102531939 sufficient excess budget at defect at most 0.040
+  is verified by rational exponential estimates.
+- [BareSpectralWilson.lean](BareSpectralWilson.lean) obtains the
+  normalized excited weights by padding actual thermal eigenbasis
+  labels with zeros along injective embeddings. Both trace powers
+  are equal to the genuine Wilson transfer sums. The identity
+  with the actual retained defect follows from the exact bare
+  partition identities; no eigenvector comparison is needed.
+  The one-sided comparison of the two true spectra is an
+  independent input. [BareSpectralWeld.lean](BareSpectralWeld.lean)
+  uses the same actual response maximum under the L¹ compactness
+  and representative premises and transports the last-box bound
+  through the exact finite RG identity when both actual endpoint
+  partitions and step errors are specified.
+- [UVHessianRemainder.lean](UVHessianRemainder.lean) proves the
+  actual local C³ row-summability-to-Hessian bound by segment FTC
+  on the open chart, and the dimension-free squared Euclidean
+  operator and quadratic-form Schur bounds for the real symmetric
+  Hessian matrix. [UVHighFrequencyConvexity.lean](UVHighFrequencyConvexity.lean)
+  obtains the genuine second Fréchet derivative of the coordinate
+  action with constant, linear, quadratic and remainder terms.
+  The true high-frequency subspace is defined by transverse
+  membership and vanishing Fourier coefficients below the prescribed
+  momentum threshold; the source's Fourier/curvature identities
+  are explicit assumptions. Actual curvature domination gives
+  the floor c*rho²-eta. [UVRemainderScale.lean](UVRemainderScale.lean)
+  proves the actual M=exp((log log b)^2) scaled remainder tends
+  to zero at the source rate and gives the dimension-independent
+  onset and exact half-curvature floor. No zero momentum, holonomy,
+  physical bare UV estimates or general hard-domain correlation
+  bound is inferred; the other sections of the source are not
+  claimed formalized.
+- [SubboxThreshold](SubboxThreshold/) verifies the new stronger
+  actual Wilson subbox steps. In particular the native weak
+  seed 0.023 gives alpha at the next doubled box at most 0.00511,
+  and hence the actual strong physical growing-box gap rate
+  log 72 + 0.845·2^j. The independently checked five-step
+  implication uses the mathematically valid conservative 0.01541
+  bound, not the original rounded-down 0.0154 (the latter is
+  not certified by the displayed recurrence). This gives the
+  actual threshold characterization under the specified divisible
+  spatial sizes. It does not supply an unconditional crossover
+  index for each changing bare coupling.
+- [TwoShiftHeatOperator.lean](TwoShiftHeatOperator.lean) proves
+  the actual averaged positive contraction, unit-translation and
+  reflection commutation under the genuine two-shift and dihedral
+  assumptions. [DyadicCascadeChebyshev.lean](DyadicCascadeChebyshev.lean)
+  proves the normalized polynomial cascade, degree and norm
+  bounds and the true shell estimate. [DyadicCascadeWeight.lean](DyadicCascadeWeight.lean)
+  integrates against the actual finite spectral measure with
+  explicit cumulative bound C L³ s² sqrt(s), giving the
+  uniform weighted upper estimate. Actual simultaneous
+  heat-bath cover invariance, propagation radius, physical
+  spectral measure mass and covariance realization remain required;
+  no full physical K_L estimate is asserted.
+
+The old standalone SU(2) to SO(3) Foundation PR was closed at
+the owner direction on the independent significance review.
+The exact proof branch is preserved. Existing actual cover
+homomorphism/surjectivity/kernel and compact-simple group results
+in AllSimpleBridge and Witness continue to be used directly;
+no unused duplicate cover module was added.
 
 ## The remaining actual master inputs
 
