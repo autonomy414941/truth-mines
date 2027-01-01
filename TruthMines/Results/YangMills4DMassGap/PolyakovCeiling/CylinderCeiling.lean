@@ -58,9 +58,13 @@ private theorem windingIncrement_eq (m n : ℕ) [NeZero m] [NeZero n] (β : ℝ)
       wilsonExpectation 2 K β (fun U => f U*g U))
   rw [show (fun U => (g U-f U)^2) =
     (fun U => (g U)^2+(f U)^2-2*(f U*g U)) by funext U; ring]
-  rw [← integral_wilsonMeasure, integral_sub
-    (hi _ ((hg.pow 2).add (hf.pow 2))) (hi _ (continuous_const.mul (hf.mul hg))),
-    integral_add (hi _ (hg.pow 2)) (hi _ (hf.pow 2)), integral_const_mul]
+  have ha : Integrable (fun U => (g U)^2+(f U)^2) (wilsonMeasure 2 K β) :=
+    hi _ ((hg.pow 2).add (hf.pow 2))
+  have hb : Integrable (fun U => 2*(f U*g U)) (wilsonMeasure 2 K β) :=
+    hi _ (continuous_const.mul (hf.mul hg))
+  have hf2 : Integrable (fun U => (f U)^2) (wilsonMeasure 2 K β) := hi _ (hf.pow 2)
+  have hg2 : Integrable (fun U => (g U)^2) (wilsonMeasure 2 K β) := hi _ (hg.pow 2)
+  rw [← integral_wilsonMeasure, integral_sub ha hb, integral_add hg2 hf2, integral_const_mul]
   simp_rw [integral_wilsonMeasure,htrans]
   ring
 
@@ -96,12 +100,15 @@ theorem windingVector_sum_deficit_le (m : ℕ) [NeZero m] (hm : 2 ≤ m)
   have hc : Tendsto (fun k : ℕ => C/(((k+2)*m^3:ℕ):ℝ)) atTop (𝓝 0) := by
     simpa only [Nat.cast_mul, Nat.cast_pow] using
       (tendsto_const_nhds.div_atTop ht : Tendsto _ atTop (𝓝 (0:ℝ)))
-  have hright := (tendsto_const_nhds.add hc).const_mul (2*(m:ℝ)^2)
+  have hright : Tendsto (fun k : ℕ => 2*(m:ℝ)^2*(6*Real.log 24/β+C/(((k+2)*m^3:ℕ):ℝ)))
+      atTop (𝓝 (2*(m:ℝ)^2*(6*Real.log 24/β))) := by
+    simpa only [add_zero] using ((tendsto_const_nhds (x := 6*Real.log 24/β)).add hc).const_mul (2*(m:ℝ)^2)
   apply le_of_tendsto_of_tendsto
     (tendsto_finsetSum Finset.univ (fun d _ => windingIncrement_limit m hβ.le hi hstrict d))
-    (show Tendsto _ atTop (𝓝 (2*(m:ℝ)^2*(6*Real.log 24/β))) from by simpa using hright)
+    hright
   exact Eventually.of_forall fun k => windingIncrement_sum_le m (k+2) hm (by omega) hβ
 
+set_option maxHeartbeats 1000000 in
 /-- There is a genuine excited mode of the Wilson transfer above the
 Polyakov lower Rayleigh threshold. The underlying physical transfer
 is the adopted gauge-invariant Haar-(L^2) operator. -/
@@ -112,7 +119,6 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
     let T := transfer 2 (fun _ : Fin 3 => 2*L) hbp.le
     ∃ i j, j ≠ i ∧ 0 < T.value i ∧ (∀ a, T.value a ≤ T.value i) ∧
       (1-(1017/10:ℝ)*(L:ℝ)^2/β)*T.value i < T.value j := by
-  dsimp
   letI : NeZero (2*L) := ⟨by omega⟩
   let hbp : 0 < β := lt_of_lt_of_le (by positivity) hβ
   let T := transfer 2 (fun _ : Fin 3 => 2*L) hbp.le
@@ -126,7 +132,8 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
     have h₁ : (4:ℝ) ≤ L := by exact_mod_cast hL
     nlinarith [mul_nonneg (show 0 ≤ (51:ℝ)*(L:ℝ)-(1017/10:ℝ) by linarith)
       (sq_nonneg (L:ℝ))]
-  have hc1 : 0 ≤ 1-c := by dsimp [c]; positivity
+  have hc1 : 0 ≤ 1-c := by dsimp [c]; rw [sub_sub_cancel]; positivity
+  change ∃ i j : T.Index, j ≠ i ∧ 0 < T.value i ∧ (∀ a, T.value a ≤ T.value i) ∧ c*T.value i < T.value j
   by_contra hn
   have hrest (j : T.Index) (hj : j ≠ i) : T.value j ≤ c*T.value i := by
     by_contra! hk
@@ -146,17 +153,26 @@ theorem exists_polyakov_excited (L : ℕ) (hL : 4 ≤ L) {β : ℝ}
       2*(‖z d‖^2 - (⟪z d, T.op (z d)⟫_ℂ).re / T.value i) := by
     have he (d : Fin 3) : (1-c)/2 ≤
          2*(‖z d‖^2 - (⟪z d, T.op (z d)⟫_ℂ).re / T.value i) := by
-      nlinarith [mul_le_mul_of_nonneg_left (hvar d) hc1, hray d]
-    simpa [Fin.sum_univ_three] using add_le_add (add_le_add (he 0) (he 1)) (he 2)
+      calc
+        _ = 2*((1-c)*(1/4)) := by ring
+        _ ≤ 2*((1-c)*‖z d‖^2) := mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (hvar d) hc1) (by norm_num)
+        _ = 2*(‖z d‖^2-c*‖z d‖^2) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left (sub_le_sub_left (hray d) _) (by norm_num)
+    calc
+      _ = ∑ _ : Fin 3, ((1-c)/2) := by simp; ring
+      _ ≤ _ := Finset.sum_le_sum fun d _ => he d
   have h := hsum.trans (windingVector_sum_deficit_le (2*L) (by omega) hbp hi hstrict)
-  dsimp [c] at h
-  push_cast at h
-  have h' := (le_div_iff₀ hbp).mpr (show (3/2:ℝ)*((1017/10:ℝ)*(L:ℝ)^2/β) ≤
-      (48*(L:ℝ)^2*Real.log 24)/β by convert h using 1 <;> ring)
+  have h' : (3/2:ℝ)*((1017/10:ℝ)*(L:ℝ)^2/β) ≤
+      (48*(L:ℝ)^2*Real.log 24)/β := by
+    convert h using 1 <;> dsimp only [c] <;> push_cast <;> ring
+  have h'' := mul_le_mul_of_nonneg_right h' hbp.le
+  have hleft : (3/2:ℝ)*((1017/10:ℝ)*(L:ℝ)^2/β)*β =
+      (3/2:ℝ)*(1017/10:ℝ)*(L:ℝ)^2 := by field_simp
+  rw [hleft, div_mul_cancel₀ _ hbp.ne'] at h''
   have hLp : 0 < (L:ℝ)^2 := by positivity
   have hc' := mul_lt_mul_of_pos_right log24_bound hLp
-  field_simp [hbp.ne'] at h'
-  nlinarith
+  nlinarith only [h'',hc']
 
 /-- The bare SU(2) logarithmic purity ceiling at exact spatial side `2L`
 and temporal periods `L,2L`. -/
@@ -166,7 +182,6 @@ theorem su2_polyakov_ceiling (L : ℕ) (hL : 4 ≤ L) (hdiv : 4 ∣ L)
     letI : NeZero (2*L) := ⟨by omega⟩
     (3/50:ℝ) < 2*Real.log (partitionFunction 2 (cylinderLengths (2*L) L) β) -
       Real.log (partitionFunction 2 (cylinderLengths (2*L) (2*L)) β) := by
-  dsimp
   letI : NeZero L := ⟨by omega⟩
   letI : NeZero (2*L) := ⟨by omega⟩
   let hbp : 0 < β := lt_of_lt_of_le (by positivity) hβ
