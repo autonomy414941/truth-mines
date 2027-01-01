@@ -105,7 +105,7 @@ theorem secondBlowup_original_positive_mass {N:ℝ}(hN:0≤N):
       _≤N:=by simpa using mul_le_mul_of_nonneg_right hpow hN
   have haff:Continuous (blowupAffine c r):=by
     unfold blowupAffine
-    exact (continuous_const.smul continuous_id).add continuous_const
+    exact ((continuous_const : Continuous (fun _:Plane=>r)).smul continuous_id).add continuous_const
   have hVcont:ContinuousOn V' (ball 0 3):=by
     change ContinuousOn (fun z:Plane=>r^2*V (blowupAffine c r z)) (ball 0 3)
     exact (continuousOn_const : ContinuousOn (fun _:Plane=>r^2) (ball 0 3)).mul
