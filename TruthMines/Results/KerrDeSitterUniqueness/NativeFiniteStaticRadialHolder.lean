@@ -49,7 +49,7 @@ private theorem staticHalfPack_translate (t:ℝ)(p:ℝ×ℝ):
     staticHalfPack p+microscopicEuclidean (t,0)=microscopicEuclidean (t+p.2/2,p.1/2):=by
   rw [staticHalfPack_apply]
   ext i
-  fin_cases i <;> simp [microscopicEuclidean]
+  fin_cases i <;> simp [microscopicEuclidean,add_comm]
 
 private theorem exists_finiteLocal_native_radial
     {E X:Type*}[NormedAddCommGroup E][NormedSpace ℝ E][FiniteDimensional ℝ E]
