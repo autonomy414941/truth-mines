@@ -34,17 +34,13 @@ open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-/-- The actual continuous density coefficient at either static
-edge, in its true normal-first chart. The quotient is the existing
-integral normal derivative, including at zero normal distance. -/
-theorem cornerStatic_edge_density_radial_weak
+/-- The genuine four-dimensional weak density equation at the same
+prescribed radius as the original signed edge quotient. -/
+theorem cornerStatic_edge_density_radial_weak_at_radius
     {Λ Dstar:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(v σ:E₂→ℝ)
     (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
     (hvSmooth:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
     (hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
-    (hHolder:∀c∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
-      ∃r>0,closedBall c r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
-        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall c r))
     (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
     (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
       microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
@@ -59,8 +55,12 @@ theorem cornerStatic_edge_density_radial_weak
     (hEq:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ v z= -(2*Λ*Dstar*Real.exp (2*σ z))*v z)
     (hQmom:∀k:ℝ,0<k→∀a b:ℝ,
       IntegrableOn (fun z=>|2*Λ*Dstar*Real.exp (2*σ z)|^k) (cornerPackedRect a b 0 (Real.pi/2)))
-    (t0:ℝ)(upper:Bool):
-    ∃r>0,r≤Real.pi/4∧
+    (t0:ℝ)(upper:Bool){ρ:ℝ}(hρ:0<ρ)
+    (hρV:closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ⊆
+      nativeCornerStrip (-(Real.pi/2)) Real.pi)
+    {H:ℝ≥0}(hH:HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v)
+      (closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ)):
+      let r:=min (ρ/4) (Real.pi/8)
       let fTan:=fun z:E₂=>v (microscopicEuclidean (t0+z 0,if upper then Real.pi/2-z 1 else z 1))
       let g:=fun p:OrbitPlane=>edgeDensityQuotient fTan (microscopicEuclidean (p.2,p.1))
       let Qe:=fun p:OrbitPlane=>2*Λ*Dstar*Real.exp (2*σ (staticEdgeOrbitChart t0 upper p))
@@ -106,16 +106,13 @@ theorem cornerStatic_edge_density_radial_weak
   have hφd(z:E₂):HasFDerivAt φ P z:=by
     rw [show φ=fun z=>o+P z from funext φeq]
     exact P.hasFDerivAt.const_add o
-  have ho:o∈V:=by
-    change -(Real.pi/2)<cornerNormalOffset upper∧cornerNormalOffset upper<Real.pi
-    cases upper <;> simp [cornerNormalOffset] <;> linarith [Real.pi_pos]
-  obtain ⟨ρ,hρ,hρV,H,hH⟩:=hHolder o ho
-  obtain ⟨r₀,hr₀,hr₀π,_,hTan,hfac,hzeroD,hgH,hgc,hgeven,hgb⟩:=
-    cornerStatic_edge_density_quotient v hv hHolder hzero hodd₀ hodd₁ hc hC hsine t0 upper
-  let r:=min (ρ/4) r₀
-  have hr:0<r:=lt_min (by positivity) hr₀
-  have hrπ:r≤Real.pi/4:=(min_le_right _ _).trans hr₀π
-  have hr₀':r≤r₀:=min_le_right _ _
+  let r₀:=min (ρ/4) (Real.pi/8)
+  obtain ⟨hTan,hfac,hzeroD,hgH,hgc,hgeven,hgb⟩:=
+    cornerStatic_edge_density_quotient_at_radius v hv hzero hodd₀ hodd₁ hc hC hsine t0 upper hρ hρV hH
+  let r:=r₀
+  have hr:0<r:=lt_min (by positivity) (by positivity)
+  have hrπ:r≤Real.pi/4:=(min_le_right _ _).trans (by linarith [Real.pi_pos])
+  have hr₀':r≤r₀:=le_rfl
   let K:=cornerPackedRect (-r) r (-r) r
   let K₀:=cornerPackedRect (-r₀) r₀ (-r₀) r₀
   let Ω:=φ⁻¹'V
@@ -294,7 +291,56 @@ theorem cornerStatic_edge_density_radial_weak
   have hE1:IntegrableOn (gradSq (lift4 g)) Z:=hen.2.congr hGradEq
   have HW:=radialOpenCylinder4_axis_weak_solution hr (by linarith: -r<r)
     (lift4 g) (lift4 (fun p=>Qe p*g p)) hgs hE0 hE1 hF4 hPDE
-  exact ⟨r,hr,hrπ,hgC,hgB,hfactor,hQlift,hF4,HW.1,HW.2⟩
+  exact ⟨hgC,hgB,hfactor,hQlift,hF4,HW.1,HW.2⟩
+
+/-- The actual continuous density coefficient at either static
+edge, in its true normal-first chart. The quotient is the existing
+integral normal derivative, including at zero normal distance. -/
+theorem cornerStatic_edge_density_radial_weak
+    {Λ Dstar:ℝ}(hΛ:0<Λ)(hD:0<Dstar)(v σ:E₂→ℝ)
+    (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
+    (hvSmooth:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
+    (hσ:ContDiffOn ℝ ∞ σ (nativeCornerStrip 0 (Real.pi/2)))
+    (hHolder:∀c∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
+      ∃r>0,closedBall c r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
+        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall c r))
+    (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
+    (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,-θ))= -v (microscopicEuclidean (s,θ)))
+    (hodd₁:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,Real.pi-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,Real.pi-θ))= -v (microscopicEuclidean (s,θ)))
+    {c C:ℝ}(hc:0<c)(hC:0≤C)
+    (hsine:∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
+      c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
+      v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ))
+    (hEq:∀z∈nativeCornerStrip 0 (Real.pi/2),Δ v z= -(2*Λ*Dstar*Real.exp (2*σ z))*v z)
+    (hQmom:∀k:ℝ,0<k→∀a b:ℝ,
+      IntegrableOn (fun z=>|2*Λ*Dstar*Real.exp (2*σ z)|^k) (cornerPackedRect a b 0 (Real.pi/2)))
+    (t0:ℝ)(upper:Bool):
+    ∃r>0,r≤Real.pi/4∧
+      let fTan:=fun z:E₂=>v (microscopicEuclidean (t0+z 0,if upper then Real.pi/2-z 1 else z 1))
+      let g:=fun p:OrbitPlane=>edgeDensityQuotient fTan (microscopicEuclidean (p.2,p.1))
+      let Qe:=fun p:OrbitPlane=>2*Λ*Dstar*Real.exp (2*σ (staticEdgeOrbitChart t0 upper p))
+      let Z:=radialOpenCylinder4 r (-r) r
+      ContinuousOn g (Icc (-r) r×ˢIcc (-r) r)∧
+      (∀p∈Icc (-r) r×ˢIcc (-r) r,4*c/Real.pi≤g p∧g p≤2*C)∧
+      (∀p∈Icc (-r) r×ˢIcc (-r) r,v (staticEdgeOrbitChart t0 upper p)=p.1*g p)∧
+      (∀k:ℝ,0<k→IntegrableOn (fun z=>|lift4 Qe z|^k) Z)∧
+      IntegrableOn (lift4 (fun p=>Qe p*g p)) Z∧
+      HasH1GradOn Z (lift4 g) (fun i=>partialDeriv i (lift4 g))∧
+      (scalarConductivityOperator (fun _:E₄=>1)).IsWeakSolutionWithGradOn Z
+        (lift4 (fun p=>Qe p*g p)) (lift4 g) (fun i=>partialDeriv i (lift4 g)):=by
+  let o:=microscopicEuclidean (t0,cornerNormalOffset upper)
+  have ho:o∈nativeCornerStrip (-(Real.pi/2)) Real.pi:=by
+    change -(Real.pi/2)<cornerNormalOffset upper∧cornerNormalOffset upper<Real.pi
+    cases upper <;> simp [cornerNormalOffset] <;> linarith [Real.pi_pos]
+  obtain ⟨ρ,hρ,hρV,H,hH⟩:=hHolder o ho
+  refine ⟨min (ρ/4) (Real.pi/8),lt_min (by positivity) (by positivity),
+    (min_le_right _ _).trans (by linarith [Real.pi_pos]),?_⟩
+  exact cornerStatic_edge_density_radial_weak_at_radius hΛ hD v σ hv hvSmooth hσ hzero hodd₀ hodd₁ hc hC
+    hsine hEq hQmom t0 upper hρ hρV hH
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end

@@ -23,10 +23,14 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 
-theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
+/-- The existing polar proof also gives its explicit ordinary
+absolute moment bound with the genuine radial area factor. -/
+theorem radialLift4_halfRect_abs_bound {R a b:ℝ}(_hR:0<R)
     {f:OrbitPlane→ℝ}(hf:ContinuousOn f (Ioo 0 R×ˢIoo a b))
     (hi:IntegrableOn f (Icc 0 R×ˢIcc a b) volume):
-    IntegrableOn (lift4 f) (radialOpenCylinder4 R a b) volume:=by
+    IntegrableOn (lift4 f) (radialOpenCylinder4 R a b) volume∧
+      (∫z in radialOpenCylinder4 R a b,|lift4 f z|)≤
+        (R^2*(surfaceMeasure 3).real univ)*(∫p in Icc 0 R×ˢIcc a b,|f p|):=by
   let V:=Ioo (0:ℝ) R×ˢIoo a b
   let Z:=radialOpenCylinder4 R a b
   let g:=V.indicator f
@@ -98,7 +102,35 @@ theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
       ae_restrict_of_ae radialProj4_ae_ne_zero] with z hz hrad
     have hp:radialPoint4 z∈V:=⟨⟨norm_pos_iff.mpr hrad,hz.1⟩,hz.2⟩
     exact indicator_of_mem hp f
-  exact hgI.integrableOn.congr he
+  refine ⟨hgI.integrableOn.congr he,?_⟩
+  have hCeq:C=ENNReal.ofReal (R^2*(surfaceMeasure 3).real univ):=by
+    unfold C
+    rw [ENNReal.ofReal_mul (sq_nonneg R),measureReal_def,ENNReal.ofReal_toReal (measure_ne_top _ _)]
+  have hC0:0≤R^2*(surfaceMeasure 3).real univ:=by positivity
+  have hG0:0≤∫p:OrbitPlane,|g p|:=integral_nonneg fun _=>abs_nonneg _
+  have hLreal:(∫z:E₄,|lift4 g z|)≤(R^2*(surfaceMeasure 3).real univ)*(∫p:OrbitPlane,|g p|):=by
+    change (∫⁻ z:E₄,ENNReal.ofReal |lift4 g z|)≤C*(∫⁻ p:OrbitPlane,ENNReal.ofReal |g p|) at hL
+    rw [hCeq,←ofReal_integral_eq_lintegral_ofReal hgI.abs (Eventually.of_forall fun _=>abs_nonneg _),
+      ←ofReal_integral_eq_lintegral_ofReal gi.abs (Eventually.of_forall fun _=>abs_nonneg _),
+      ←ENNReal.ofReal_mul hC0] at hL
+    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC0 hG0)).mp hL
+  have hgc:(∫p:OrbitPlane,|g p|)≤∫p in Icc 0 R×ˢIcc a b,|f p|:=by
+    have E:(fun p=>|g p|)=V.indicator (fun p=>|f p|):=by
+      funext p
+      by_cases hp:p∈V <;> simp [g,hp]
+    rw [E,integral_indicator hV]
+    exact setIntegral_mono_set hi.abs (Eventually.of_forall fun _=>abs_nonneg _)
+      (show V⊆Icc 0 R×ˢIcc a b from fun p hp=>⟨Ioo_subset_Icc_self hp.1,Ioo_subset_Icc_self hp.2⟩).eventuallySubset
+  calc
+    _=∫z in Z,|lift4 g z|:=(integral_congr_ae (he.mono fun z hz=>congrArg abs hz)).symm
+    _≤∫z:E₄,|lift4 g z|:=setIntegral_le_integral hgI.abs (Eventually.of_forall fun _=>abs_nonneg _)
+    _≤_:=hLreal.trans (mul_le_mul_of_nonneg_left hgc hC0)
+
+theorem radialLift4_halfRect_integrable {R a b:ℝ}(_hR:0<R)
+    {f:OrbitPlane→ℝ}(hf:ContinuousOn f (Ioo 0 R×ˢIoo a b))
+    (hi:IntegrableOn f (Icc 0 R×ˢIcc a b) volume):
+    IntegrableOn (lift4 f) (radialOpenCylinder4 R a b) volume:=by
+  exact (radialLift4_halfRect_abs_bound _hR hf hi).1
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

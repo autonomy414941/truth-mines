@@ -31,15 +31,11 @@ open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-/-- The actual signed density at either edge has an even, positive
-Hölder normal coefficient on a small signed rectangle. All C¹,
-Holder, edge-zero, oddness and global sine-comparison data are the
-literal hypotheses of the preceding positive-window limit. -/
-theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
+/-- The same actual signed quotient at the radius selected explicitly
+by the input derivative modulus. This exposes the radius used by the
+proof, so a common input modulus gives a common quotient modulus. -/
+theorem cornerStatic_edge_density_quotient_at_radius (v:E₂→ℝ)
     (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
-    (hHolder:∀c∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
-      ∃r>0,closedBall c r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
-        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall c r))
     (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
     (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
       microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
@@ -51,8 +47,12 @@ theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
     (hsine:∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
       c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
       v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ))
-    (t0:ℝ)(upper:Bool):
-    ∃r>0,r≤Real.pi/4∧∃H:ℝ≥0,
+    (t0:ℝ)(upper:Bool){ρ:ℝ}(hρ:0<ρ)
+    (hρV:closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ⊆
+      nativeCornerStrip (-(Real.pi/2)) Real.pi)
+    {H:ℝ≥0}(hH:HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v)
+      (closedBall (microscopicEuclidean (t0,cornerNormalOffset upper)) ρ)):
+      let r:=min (ρ/4) (Real.pi/8)
       let K:=cornerPackedRect (-r) r (-r) r
       let f:=fun z:E₂=>v (microscopicEuclidean (t0+z 0,if upper then Real.pi/2-z 1 else z 1))
       let g:=edgeDensityQuotient f
@@ -67,10 +67,6 @@ theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
   let o:=microscopicEuclidean (t0,b)
   let φ:=polarAffine t0 b upper
   let P:=polarAffineLinear upper
-  have ho:o∈V:=by
-    change -(Real.pi/2)<b∧b<Real.pi
-    cases upper <;> simp [b,cornerNormalOffset] <;> linarith [Real.pi_pos]
-  obtain ⟨ρ,hρ,hρV,H,hH⟩:=hHolder o ho
   let r:=min (ρ/4) (Real.pi/8)
   have hr:0<r:=lt_min (by positivity) (by positivity)
   have hrπ:r≤Real.pi/4:=(min_le_right _ _).trans (by linarith [Real.pi_pos])
@@ -181,7 +177,7 @@ theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
       rw [show 2*(Real.pi/2-z 1)=Real.pi-2*z 1 by ring,Real.sin_pi_sub] at J
       exact J
   have gpos:=edgeDensityQuotient_sine_bounds hΩ hf hr hrπ hsub fzero hfH hc hC fsine
-  refine ⟨r,hr,hrπ,H,hf.mono hsub,hfac,haxis,hg,hgc,geven,?_⟩
+  refine ⟨hf.mono hsub,hfac,haxis,hg,hgc,geven,?_⟩
   intro z hz
   by_cases hd:0≤z 1
   · exact gpos z hz hd
@@ -194,6 +190,83 @@ theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
     have ez:microscopicEuclidean (z 0,z 1)=z:=microscopicEuclidean_leftInv z
     rw [E,ez] at J
     exact J
+
+/-- The actual signed density at either edge has an even, positive
+Hölder normal coefficient on a small signed rectangle. All C¹,
+Holder, edge-zero, oddness and global sine-comparison data are the
+literal hypotheses of the preceding positive-window limit. -/
+theorem cornerStatic_edge_density_quotient (v:E₂→ℝ)
+    (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
+    (hHolder:∀c∈nativeCornerStrip (-(Real.pi/2)) Real.pi,
+      ∃r>0,closedBall c r⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧∃H:ℝ≥0,
+        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall c r))
+    (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
+    (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,-θ))= -v (microscopicEuclidean (s,θ)))
+    (hodd₁:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,Real.pi-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,Real.pi-θ))= -v (microscopicEuclidean (s,θ)))
+    {c C:ℝ}(hc:0<c)(hC:0≤C)
+    (hsine:∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
+      c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
+      v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ))
+    (t0:ℝ)(upper:Bool):
+    ∃r>0,r≤Real.pi/4∧∃H:ℝ≥0,
+      let K:=cornerPackedRect (-r) r (-r) r
+      let f:=fun z:E₂=>v (microscopicEuclidean (t0+z 0,if upper then Real.pi/2-z 1 else z 1))
+      let g:=edgeDensityQuotient f
+      ContDiffOn ℝ 1 f K∧
+      (∀z∈K,f z=z 1*g z)∧(∀z∈K,z 1=0→g z=partialDeriv 1 f z)∧
+      HolderOnWith H (1/3:ℝ≥0) g K∧ContinuousOn g K∧
+      (∀s∈Icc (-r) r,∀d∈Icc (-r) r,
+        g (microscopicEuclidean (s,-d))=g (microscopicEuclidean (s,d)))∧
+      (∀z∈K,4*c/Real.pi≤g z∧g z≤2*C):=by
+  let o:=microscopicEuclidean (t0,cornerNormalOffset upper)
+  have ho:o∈nativeCornerStrip (-(Real.pi/2)) Real.pi:=by
+    change -(Real.pi/2)<cornerNormalOffset upper∧cornerNormalOffset upper<Real.pi
+    cases upper <;> simp [cornerNormalOffset] <;> linarith [Real.pi_pos]
+  obtain ⟨ρ,hρ,hρV,H,hH⟩:=hHolder o ho
+  refine ⟨min (ρ/4) (Real.pi/8),lt_min (by positivity) (by positivity),
+    (min_le_right _ _).trans (by linarith [Real.pi_pos]),H,?_⟩
+  exact cornerStatic_edge_density_quotient_at_radius v hv hzero hodd₀ hodd₁ hc hC hsine
+    t0 upper hρ hρV hH
+
+/-- A common signed derivative modulus gives one quotient radius and
+one Hölder constant for every time and both true edges. -/
+theorem cornerStatic_edge_density_quotient_uniform (v:E₂→ℝ)
+    (hv:ContDiffOn ℝ 1 v (nativeCornerStrip (-(Real.pi/2)) Real.pi))
+    (hHolder:∃ρ>0,ρ≤Real.pi/8∧∃H:ℝ≥0,∀t0:ℝ,∀upper:Bool,
+      let o:=microscopicEuclidean (t0,cornerNormalOffset upper)
+      closedBall o ρ⊆nativeCornerStrip (-(Real.pi/2)) Real.pi∧
+        HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ v) (closedBall o ρ))
+    (hzero:∀s:ℝ,v (microscopicEuclidean (s,0))=0∧v (microscopicEuclidean (s,Real.pi/2))=0)
+    (hodd₀:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,-θ))= -v (microscopicEuclidean (s,θ)))
+    (hodd₁:∀s θ:ℝ,microscopicEuclidean (s,θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      microscopicEuclidean (s,Real.pi-θ)∈nativeCornerStrip (-(Real.pi/2)) Real.pi→
+      v (microscopicEuclidean (s,Real.pi-θ))= -v (microscopicEuclidean (s,θ)))
+    {c C:ℝ}(hc:0<c)(hC:0≤C)
+    (hsine:∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
+      c*Real.sin (2*θ)≤v (microscopicEuclidean (s,θ))∧
+      v (microscopicEuclidean (s,θ))≤C*Real.sin (2*θ))
+    :
+    ∃r>0,r≤Real.pi/8∧∃H:ℝ≥0,∀t0:ℝ,∀upper:Bool,
+      let K:=cornerPackedRect (-r) r (-r) r
+      let f:=fun z:E₂=>v (microscopicEuclidean (t0+z 0,if upper then Real.pi/2-z 1 else z 1))
+      let g:=edgeDensityQuotient f
+      ContDiffOn ℝ 1 f K∧
+      (∀z∈K,f z=z 1*g z)∧(∀z∈K,z 1=0→g z=partialDeriv 1 f z)∧
+      HolderOnWith H (1/3:ℝ≥0) g K∧ContinuousOn g K∧
+      (∀s∈Icc (-r) r,∀d∈Icc (-r) r,
+        g (microscopicEuclidean (s,-d))=g (microscopicEuclidean (s,d)))∧
+      (∀z∈K,4*c/Real.pi≤g z∧g z≤2*C):=by
+  obtain ⟨ρ,hρ,_,H,HH⟩:=hHolder
+  refine ⟨min (ρ/4) (Real.pi/8),lt_min (by positivity) (by positivity),min_le_right _ _,H,?_⟩
+  intro t0 upper
+  exact cornerStatic_edge_density_quotient_at_radius v hv hzero hodd₀ hodd₁ hc hC hsine
+    t0 upper hρ (HH t0 upper).1 (HH t0 upper).2
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
