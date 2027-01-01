@@ -76,7 +76,7 @@ theorem bounded_poisson_fderiv_inner {R M N : ℝ} (hR : 0<R) (hM : 0≤M) (hN :
 radius. The same estimate gives both the qualitative modulus and the
 quantitative interior Hölder estimate. -/
 theorem bounded_poisson_translation_derivative_bound {R N D r : ℝ}
-    (hR:0<R) (hN:0≤N) (hD:0≤D) (hr:0<r) (hrR:r≤R/2)
+    (_hR:0<R) (_hN:0≤N) (hD:0≤D) (hr:0<r) (hrR:r≤R/2)
     {c : Plane} {u:Plane→ℝ} (hu:ContDiff ℝ ∞ u)
     (hgrad:∀ y∈closedBall c (2*R), ‖fderiv ℝ u y‖≤D)
     (hn:diskFourthNorm (Laplacian.laplacian u) c (3*R)≤N)

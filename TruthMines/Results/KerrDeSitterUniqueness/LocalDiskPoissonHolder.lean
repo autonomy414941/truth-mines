@@ -71,8 +71,9 @@ private theorem bounded_poisson_global_derivative_holder {R M N:ℝ}
       norm_num
     have hdiv : d/r=d^(1/3:ℝ) := by
       dsimp [r]
-      rw [←Real.rpow_one d,←Real.rpow_sub hd]
-      norm_num
+      calc
+        d/d^(2/3:ℝ) = d^(1:ℝ)/d^(2/3:ℝ) := by rw [Real.rpow_one]
+        _ = _ := by rw [←Real.rpow_sub hd]; norm_num
     have H := bounded_poisson_translation_derivative_bound hR hN hD hr hrR hu hgrad hn hx hz
     change dist (fderiv ℝ u x) (fderiv ℝ u z)≤(2*(surfaceMass/r)/(surfaceMass/2))*(D*d)+B*Real.sqrt r*(2*N) at H
     calc
@@ -110,14 +111,13 @@ theorem bounded_poisson_local_derivative_holder {R M N:ℝ}
   obtain ⟨v,hv,he,hlap⟩ := exists_smooth_disk_extension (by positivity : 0<3*R)
     (by linarith : 3*R<4*R) hu
   have hvs (x:Plane) (hx:x∈closedBall c (3*R)) : |v x|≤M := by rw [he hx]; exact hsup x hx
-  have hn : diskFourthNorm (Laplacian.laplacian v) c (3*R)≤N := by
-    refine (_ : diskFourthNorm (Laplacian.laplacian v) c (3*R)=
-      lpNorm (Laplacian.laplacian u) 4 (volume.restrict (ball c (3*R)))).trans_le hN'
+  have hEq : diskFourthNorm (Laplacian.laplacian v) c (3*R)=
+      lpNorm (Laplacian.laplacian u) 4 (volume.restrict (ball c (3*R))) := by
     rw [←diskFourthNorm_eq_lpNorm hm.aestronglyMeasurable]
     unfold diskFourthNorm
     congr 1
     exact setIntegral_congr_fun measurableSet_ball (fun x hx=>by rw [hlap hx])
-  have h := hC c v hv hvs hn
+  have h := hC c v hv hvs (hEq.trans_le hN')
   have eq (x:Plane) (hx:x∈closedBall c R) : fderiv ℝ v x=fderiv ℝ u x := by
     have hxin : x∈ball c (3*R) := closedBall_subset_ball (by linarith) hx
     have e : v=ᶠ[𝓝 x] u := by

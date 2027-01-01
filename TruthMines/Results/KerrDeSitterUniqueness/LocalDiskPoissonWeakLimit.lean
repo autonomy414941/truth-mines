@@ -15,6 +15,7 @@ extension; the test and its Laplacian vanish outside that disk.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 600000
 open Set Filter Metric MeasureTheory
 open scoped Topology ContDiff
 open TruthMines.Core.Analysis.EllipticRegularity
@@ -81,7 +82,9 @@ theorem weak_poisson_of_uniform_source_limit {R:ℝ} (hR:0<R) (c:Plane)
     filter_upwards [hq] with n hn
     obtain ⟨v,hv,_,he⟩ := exists_smooth_disk_extension
       (by positivity : 0<3*R/2) (by linarith : 3*R/2<2*R) hn
-    exact (laplacian_continuous hv).continuousOn.congr (fun x hx=>he (closedBall_subset_ball (by linarith) hx))
+    have hKsub : K⊆ball c (3*R/2) := closedBall_subset_ball (by linarith : R<3*R/2)
+    have hc : ContinuousOn (Laplacian.laplacian v) K := (laplacian_continuous hv).continuousOn
+    exact hc.congr (fun x hx=>(he (hKsub hx)).symm)
   have L := integral_weighted_uniform_limit hK q u (Laplacian.laplacian φ)
     (weakSchauder_laplacian_continuous φ2) hsupΔ hcq hval
   have H := integral_weighted_uniform_limit hK (fun n=>Laplacian.laplacian (q n)) f φ
