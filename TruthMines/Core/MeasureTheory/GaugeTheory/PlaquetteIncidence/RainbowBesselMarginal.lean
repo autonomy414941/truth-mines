@@ -209,9 +209,19 @@ theorem rainbow_bessel_marginal (hL : ∀ ν,2 ∣ L ν) (c : F4) (z : ℂ) :
       rainbow_action_eq_staple_sum hL c u v]
   change (∫ u : ForestLinkSub C → SUN 2,F (assembleForestChordCfg C u v) ∂forestHaar 2 C)=_
   rw [funext he]
+  let K (e : ForestLinkSub C) (g : SUN 2) :=
+    Complex.exp (z*(((g.1*linkStapleMatrix (forestChordEmbed C v) e.1).trace.re/2:ℝ):ℂ))
+  change (∫ u : ForestLinkSub C → SUN 2, ∏ e,K e (u e) ∂forestHaar 2 C)=_
   unfold forestHaar
-  rw [integral_fintype_prod_eq_prod]
-  exact Finset.prod_congr rfl fun e _=>integral_staple_bessel z (forestChordEmbed C v) e.1
+  calc
+    _ = ∏ e : ForestLinkSub C, ∫ g : SUN 2,K e g ∂sunHaar 2 :=
+      integral_fintype_prod_eq_prod K
+    _ = _ := by
+      change (∏ e : ForestLinkSub C,∫ g : SUN 2,K e g ∂sunHaar 2) =
+        ∏ e : ForestLinkSub C,(∑' k : ℕ,
+          ((z*(su2StapleScale (forestChordEmbed C v) e.1:ℂ))^2/4)^k/
+            ((k.factorial:ℂ)*((k+1).factorial:ℂ)))
+      exact Finset.prod_congr rfl fun e _=>integral_staple_bessel z (forestChordEmbed C v) e.1
 
 /-- On the entire closed interval |y|≤3/5, the unshifted partition is
 positive real, with an explicit lower bound in the actual torus volume. -/
@@ -252,14 +262,22 @@ theorem unshiftedWilsonPartition_imaginary_positive (hL : ∀ ν,2 ∣ L ν) (c 
         ((continuous_linkStapleMatrix e.1).comp (continuous_forestChordEmbed C))))
   have hg (v : ChordLinkSub C → SUN 2) : (529/10000 : ℝ)^(Fintype.card (Site4D L))≤G v := by
     have hc : Fintype.card (ForestLinkSub C)=Fintype.card (Site4D L) := by
-      rw [show Fintype.card (ForestLinkSub C)=C.card from Fintype.card_coe C]
+      have hEc : ForestLinkSub C ≃ (↥C) :=
+        { toFun:=fun e=>⟨e.1,e.2⟩
+          invFun:=fun e=>⟨e.1,e.2⟩
+          left_inv:=fun _=>rfl
+          right_inv:=fun _=>rfl }
+      have hcard : Fintype.card (ForestLinkSub C)=C.card :=
+        (Fintype.card_congr hEc).trans (Fintype.card_coe C)
+      rw [hcard]
       exact card_rainbowClass hL c
     rw [← hc,← Finset.card_univ,← Finset.prod_const]
     unfold G
-    refine Finset.prod_le_prod (fun _ _ => by norm_num) fun e _ => ?_
+    refine Finset.prod_le_prod₀ (fun _ _ => by norm_num) fun e _ => ?_
     have hr0 := su2StapleScale_nonneg (forestChordEmbed C v) e.1
     have hr6 := su2StapleScale_le_six (forestChordEmbed C v) e.1
     apply (omega4_gt_rainbow_constant _).le
+    change |y*su2StapleScale (forestChordEmbed C v) e.1| ≤ 18/5
     rw [abs_mul,abs_of_nonneg hr0]
     calc _ ≤ (3/5)*6 := mul_le_mul hy hr6 hr0 (by norm_num)
          _ = _ := by norm_num
