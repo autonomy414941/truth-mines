@@ -85,7 +85,9 @@ theorem signedRadialDensity_C1_holder_of_lift4 {r:ℝ}(hr:0<r)
   have hWU:W⊆U:=closedBall_subset_ball (by linarith)
   have hcoords(z:E₂)(hz:z∈U)(i:Fin 2):z i∈Icc (-r) r:=by
     have H:=microscopic_coordinate_abs_le z i
-    have hn:‖z‖<r/8:=by simpa only [mem_ball,dist_zero_right] using hz
+    have hn:‖z‖<r/8:=by
+      change z∈ball (0:E₂) (r/8) at hz
+      simpa only [mem_ball,dist_zero_right] using hz
     exact abs_le.mp (H.trans (by linarith))
   have he:EqOn f (u∘J) U:=by
     intro z hz
@@ -131,7 +133,8 @@ theorem signedRadialDensity_C1_holder_of_lift4 {r:ℝ}(hr:0<r)
       change g (-d,s)=g (d,s)
       exact heven s hs' d ⟨hd.1.le,hd.2.le⟩
     have hNeg:HasDerivAt (fun x:ℝ=>q (-x)) (-(partialDeriv 0 f z)) 0:=by
-      have H:=hq.comp (0:ℝ) ((hasDerivAt_id (0:ℝ)).neg)
+      have hq' :HasDerivAt q (partialDeriv 0 f z) ((-id) (0:ℝ)):=by simpa using hq
+      have H:=hq'.comp (0:ℝ) ((hasDerivAt_id (0:ℝ)).neg)
       simpa only [neg_zero,id_eq,mul_neg, mul_one] using H
     have H:=hpar.deriv_eq
     rw [hNeg.deriv,hq.deriv] at H
