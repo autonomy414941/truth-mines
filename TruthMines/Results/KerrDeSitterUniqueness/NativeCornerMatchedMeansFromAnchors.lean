@@ -35,7 +35,7 @@ private theorem abs_le_one_add_threeHalves (x:ℝ):|x|≤1+|x|^(3/2:ℝ):=by
         (le_of_not_ge h) (show (1:ℝ)≤3/2 by norm_num)
     linarith
 
-theorem nativeCornerReferenceL1_of_anchor (t m N:ℝ)(f:OrbitPlane→ℝ){K:Set E₂}
+theorem nativeCornerReferenceL1_of_anchor (t m N:ℝ)(f:OrbitPlane → ℝ){K:Set E₂}
     (hsub:nativeCornerRelativeReferenceDisk⊆K)
     (hs:ContinuousOn (cornerNormalizedPull 1 t f) nativeCornerRelativeReferenceDisk)
     (hi:IntegrableOn (fun z=>|cornerNormalizedPull 1 t f z-m|^(3/2:ℝ)) K)
@@ -64,16 +64,16 @@ theorem nativeCornerReferenceL1_of_anchor (t m N:ℝ)(f:OrbitPlane→ℝ){K:Set 
 theorem nativeCorner_matched_reference_means {Λ B N Mmax:ℝ}
     (hΛ:0<Λ)(hB:0≤B)(hN:0≤N)(hMmax:0≤Mmax):
     ∃C≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool){r0 δ d t:ℝ},
-      S.Λ=Λ→0<r0→r0≤S.μ*Real.pi/2→r0≤Real.pi/2→r0≤δ→0<δ→δ<Real.pi→0<d→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→1≤t→
+      S.Λ=Λ → 0<r0 → r0≤S.μ*Real.pi/2 → r0≤Real.pi/2 → r0≤δ → 0<δ → δ<Real.pi → 0<d → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
+      nativePolarNormalization S T r0 δ B d≤Mmax → 1≤t → 
       let m:=nativeCornerRetainedReference S T left north r0 t
       let W:=cornerNormalizedPull 1 t (logCornerW S T left north r0 (axisSquareEta B))
       let w:=cornerNormalizedPull 1 t (logCornerw S T left north r0)
       let K0:=cornerPackedRect (-1) 1 0 (Real.pi/3)
       let K1:=cornerPackedRect (-1) 1 (Real.pi/10) (Real.pi/2)
-      IntegrableOn (fun z=>|W z-m|^(3/2:ℝ)) K0→ (∫z in K0,|W z-m|^(3/2:ℝ))≤N→
-      IntegrableOn (fun z=>|w z-m|^(3/2:ℝ)) K1→ (∫z in K1,|w z-m|^(3/2:ℝ))≤N→
+      IntegrableOn (fun z=>|W z-m|^(3/2:ℝ)) K0 →  (∫z in K0,|W z-m|^(3/2:ℝ))≤N → 
+      IntegrableOn (fun z=>|w z-m|^(3/2:ℝ)) K1 →  (∫z in K1,|w z-m|^(3/2:ℝ))≤N → 
       let D:=nativeCornerRelativeReferenceDisk
       let s:=cornerNormalizedPull 1 t (logCornerSigma S left north r0)
       let a:=cornerNormalizedPull 1 t (logCornerA S left north r0)

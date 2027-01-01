@@ -27,7 +27,7 @@ theorem cornerShift_preimage_packedRect (t a b l u:ℝ):
   rw [cornerShiftEquiv_apply]
   constructor <;> rintro ⟨h1,h2⟩ <;> exact ⟨⟨by linarith [h1.1],by linarith [h1.2]⟩,h2⟩
 
-theorem cornerShift_gradient_sq_mass (t a b l u:ℝ)(f:OrbitPlane→ℝ)
+theorem cornerShift_gradient_sq_mass (t a b l u:ℝ)(f:OrbitPlane → ℝ)
     (hs:∀p∈Icc (t+a) (t+b)×ˢ Icc l u,DifferentiableAt ℝ f p)
     (hi:IntegrableOn (fun p=>conformalDot 1 f f p) (Icc (t+a) (t+b)×ˢ Icc l u)):
     IntegrableOn (fun z=>‖planarGradient (cornerNormalizedPull 1 t f) z‖^2)
@@ -53,9 +53,9 @@ theorem cornerShift_gradient_sq_mass (t a b l u:ℝ)(f:OrbitPlane→ℝ)
 
 theorem nativeCorner_raw_regular_gradient_sq_bound {B Mmax:ℝ}(hB:0≤B)(hMmax:0≤Mmax):
     ∃N≥0,∀(S:Space)(T:GlobalTwist S)(left north upper:Bool){r0 δ d t:ℝ},
-      0<r0→ r0≤S.μ*Real.pi/2→ r0≤Real.pi/2→ r0≤δ→0<δ→δ<Real.pi→0<d→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→2≤t→
+      0<r0 →  r0≤S.μ*Real.pi/2 →  r0≤Real.pi/2 →  r0≤δ → 0<δ → δ<Real.pi → 0<d → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
+      nativePolarNormalization S T r0 δ B d≤Mmax → 2≤t → 
       let K:=cornerPackedRect (-1) 1 (cornerAnchorLower upper)
         (cornerAnchorLower upper+cornerAnchorWidth upper)
       let q:=cornerNormalizedPull 1 t (if upper then logCornerP S T left north r0 else logCornerA S left north r0)
@@ -70,12 +70,12 @@ theorem nativeCorner_raw_regular_gradient_sq_bound {B Mmax:ℝ}(hB:0≤B)(hMmax:
   have hY:r0<Real.pi:=by linarith [Real.pi_pos]
   have ha:0≤t-1:=by linarith
   have hLen:t+1-(t-1)=2:=by ring
+  have hceil:((⌈(2:ℝ)⌉₊:ℝ)+1)=3:=by norm_num
   cases upper
   · simp only [cornerAnchorLower,cornerAnchorWidth,Bool.false_eq_true,ite_false,zero_add]
     obtain ⟨⟨iQ,iA,hA⟩,_⟩:=logCorner_regular_patch_energy_bound S T left north hr hrx hry hrδ hδ hδπ hB hd
       hb hm (a:=t-1) (b:=t+1) ha (by linarith)
-    rw [hLen] at hA
-    norm_num at hA
+    rw [hLen,hceil] at hA
     let I:=Icc (t-1) (t+1)×ˢ Icc 0 (Real.pi/3)
     have hQ:0≤∫z in I,logCornerQ S left north r0 z:=by
       apply integral_nonneg
@@ -84,19 +84,16 @@ theorem nativeCorner_raw_regular_gradient_sq_bound {B Mmax:ℝ}(hB:0≤B)(hMmax:
     have hBound:(∫z in I,conformalDot 1 (logCornerA S left north r0) (logCornerA S left north r0) z)≤
         (10/axisSquareEta B)*3*Mmax:=by
       change (∫z in I,logCornerQ S left north r0 z)+(∫z in I,conformalDot 1 (logCornerA S left north r0) (logCornerA S left north r0) z)≤_ at hA
-      linarith
+      nlinarith
     obtain ⟨hi,he⟩:=cornerShift_gradient_sq_mass t (-1) 1 0 (Real.pi/3) (logCornerA S left north r0)
       (fun p hp=>(logCornerA_reflected_smoothAt S T left north hr hX hY (by linarith [hp.1.1])
         ⟨by linarith [hp.2.1,Real.pi_pos],by linarith [hp.2.2,Real.pi_pos]⟩).differentiableAt (by simp))
       (by simpa only [sub_eq_add_neg] using iA)
-    exact ⟨hi,he.le.trans (by simpa only [sub_eq_add_neg] using hBound.trans (le_max_left _ _))⟩
+    exact ⟨hi,he.le.trans (by simpa only [sub_eq_add_neg,I,N] using hBound.trans (le_max_left _ _))⟩
   · simp only [cornerAnchorLower,cornerAnchorWidth,ite_true,add_sub_cancel]
-    have e:Real.pi/10+(Real.pi/2-Real.pi/10)=Real.pi/2:=by ring
-    simp only [e]
-    obtain ⟨iQ,iP,hP⟩:=HC S T left north hr hrx hry hrδ hδ hδπ hd hb hm (a:=t-1) (b:=t+1)
+        obtain ⟨iQ,iP,hP⟩:=HC S T left north hr hrx hry hrδ hδ hδπ hd hb hm (a:=t-1) (b:=t+1)
       (by linarith) (by linarith)
-    rw [hLen] at hP
-    norm_num at hP
+    rw [hLen,hceil] at hP
     let J:=Icc (t-1) (t+1)×ˢ Icc (Real.pi/10) (Real.pi/2)
     have hQ:0≤∫z in J,logCornerQ S left north r0 z:=by
       apply integral_nonneg
@@ -104,12 +101,12 @@ theorem nativeCorner_raw_regular_gradient_sq_bound {B Mmax:ℝ}(hB:0≤B)(hMmax:
       exact mul_nonneg (mul_nonneg (by norm_num) S.Λ_pos.le) (Real.exp_pos _).le
     have hBound:(∫z in J,conformalDot 1 (logCornerP S T left north r0) (logCornerP S T left north r0) z)≤C*3*Mmax:=by
       change (∫z in J,logCornerQ S left north r0 z)+(∫z in J,conformalDot 1 (logCornerP S T left north r0) (logCornerP S T left north r0) z)≤_ at hP
-      linarith
+      nlinarith
     obtain ⟨hi,he⟩:=cornerShift_gradient_sq_mass t (-1) 1 (Real.pi/10) (Real.pi/2) (logCornerP S T left north r0)
       (fun p hp=>(logCornerP_reflected_smoothAt S T left north hr hX hY (by linarith [hp.1.1])
         ⟨by linarith [hp.2.1,Real.pi_pos],by linarith [hp.2.2,Real.pi_pos]⟩).differentiableAt (by simp))
       (by simpa only [sub_eq_add_neg] using iP)
-    exact ⟨hi,he.le.trans (by simpa only [sub_eq_add_neg] using hBound.trans (le_max_right _ _))⟩
+    exact ⟨hi,he.le.trans (by simpa only [sub_eq_add_neg,J,N] using hBound.trans (le_max_right _ _))⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
