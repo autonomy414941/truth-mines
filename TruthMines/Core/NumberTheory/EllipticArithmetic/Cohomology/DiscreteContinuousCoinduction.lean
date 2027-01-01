@@ -15,7 +15,7 @@ exact, and gives enough injectives in the full continuous category. -/
 
 open CategoryTheory Limits TopRep ContRepresentation _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 

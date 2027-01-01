@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRestriction
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterCharts
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.CenterCharts
 
 /-! # The exceptional divisor is the relative projective spectrum of the conormal algebra
 
@@ -9,7 +9,7 @@ The diagram uses the graded coefficient-restriction maps on **all** affine opens
 The colimit here is in schemes; no separation or finiteness of the centre is required. -/
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 set_option backward.isDefEq.respectTransparency false

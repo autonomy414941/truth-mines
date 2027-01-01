@@ -10,7 +10,7 @@ On the projective boundary, use functoriality of the strict transform of
 the zero-time section to identify the complement. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option backward.isDefEq.respectTransparency false

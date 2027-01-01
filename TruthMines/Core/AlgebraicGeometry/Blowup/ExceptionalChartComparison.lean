@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalTwistNaturality
-public import TruthMines.Core.Geometry.EtaleMotives.OpenSectionAdjunction
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.OpenSectionAdjunction
 
 /-! # The exceptional ideal inclusion on each affine base chart -/
 public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 set_option backward.isDefEq.respectTransparency false

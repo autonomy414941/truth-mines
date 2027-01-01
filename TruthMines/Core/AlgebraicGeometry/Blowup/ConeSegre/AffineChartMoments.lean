@@ -9,7 +9,7 @@ over the base. Pullback by this isomorphism acts trivially on base pullbacks. -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option quotPrecheck false

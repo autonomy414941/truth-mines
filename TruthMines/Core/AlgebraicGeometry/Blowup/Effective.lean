@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Global
-public import TruthMines.Core.Geometry.EtaleMotives.SectionZeroStalkBaseChange
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.SectionZeroStalkBaseChange
 
 /-! # Effective Cartier centres in the native scheme-theoretic pullback ideal -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives (globalIdeal_comap ideal_restrict_affine)
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives (globalIdeal_comap ideal_restrict_affine)
 open scoped nonZeroDivisors
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 set_option backward.isDefEq.respectTransparency false

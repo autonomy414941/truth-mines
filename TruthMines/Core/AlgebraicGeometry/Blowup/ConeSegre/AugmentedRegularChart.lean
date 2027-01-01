@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.SymmetricAdjoin
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularCompletionGrading
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AffineConeInFamily
-public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleOpenChart
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorBundleOpenChart
 
 /-! # The regular completion chart uses the augmented conormal sheaf itself
 The regular sequence is only local; all comparisons use the actual induced
@@ -11,8 +11,8 @@ coordinate homomorphism and fix the extra scalar coordinate. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory SymmetricAlgebra Polynomial
 open scoped Polynomial
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.Algebra.SymmetricGrading
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 open Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre

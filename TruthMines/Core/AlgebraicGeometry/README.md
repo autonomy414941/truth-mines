@@ -14,6 +14,18 @@ uses [scheme-module kernel sections](SchemeModuleKernelSections.lean)).
 The relocation changes the canonical home, not the import graph. See
 the Hodge catalog for the detailed module and declaration index.
 
+## Étale cohomology, algebraic cycles, and motivic geometry
+
+[EtaleMotives/](EtaleMotives/README.md) is the canonical home for the
+existing étale and pro-étale sites, discrete and adic coefficient
+cohomology, Kummer exactness and geometric Tate sheaves, integral Chow
+groups and exterior products, flat pullback and proper pushforward,
+Chern classes and projective bundles, deformation to the normal cone,
+Segre classes, and refined Gysin and intersection theory. The modules
+retain their existing definitions and proofs in the
+`TruthMines.Core.AlgebraicGeometry.EtaleMotives` namespace. See the
+linked catalog for the detailed module and theorem index.
+
 ## Blowups of closed subschemes
 
 [Blowup](Blowup/README.md) constructs the Rees blowup of an arbitrary closed subscheme, proves its effective Cartier universal property and flat base change, and identifies its restriction away from the centre.

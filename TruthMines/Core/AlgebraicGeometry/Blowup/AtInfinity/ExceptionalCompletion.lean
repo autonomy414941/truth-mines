@@ -15,7 +15,7 @@ No finiteness or separatedness of the input scheme is needed. -/
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true

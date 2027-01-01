@@ -4,14 +4,14 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalIdealLine
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalProjectivization
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRegular
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ReesTwistDiagram
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConormalOpen
-public import TruthMines.Core.Geometry.EtaleMotives.ZeroIdealGluing
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.ConormalOpen
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ZeroIdealGluing
 
 /-! # The actual exceptional ideal on every affine base chart and on the divisor -/
 public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u

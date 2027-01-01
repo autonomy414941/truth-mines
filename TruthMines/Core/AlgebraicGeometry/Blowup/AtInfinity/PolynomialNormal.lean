@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.TimeChart
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NormalRegularStep
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.NormalRegularStep
 public import Mathlib.Algebra.Polynomial.Bivariate
 public import Mathlib.Algebra.Polynomial.Lifts
 public import Mathlib.RingTheory.Polynomial.Quotient
@@ -21,7 +21,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 

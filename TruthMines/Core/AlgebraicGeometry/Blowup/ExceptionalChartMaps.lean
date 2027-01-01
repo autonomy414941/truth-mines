@@ -6,7 +6,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalChartCompariso
 public noncomputable section
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 universe u
 set_option backward.isDefEq.respectTransparency false

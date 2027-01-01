@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalRegularCone
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.Deformation.GlobalRegularCone
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRegular
 
 /-! # Grading of the geometric normal-bundle isomorphism on every framed affine
@@ -12,8 +12,8 @@ homogeneous lifts; bijectivity and uniqueness of graded components
 then identify its image in both directions. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits SymmetricAlgebra
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.Algebra.SymmetricGrading
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open Projectivization
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u

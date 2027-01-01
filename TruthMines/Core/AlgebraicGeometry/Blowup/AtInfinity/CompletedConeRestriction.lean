@@ -10,7 +10,7 @@ conormal algebra and leaves the compactifying variable fixed. -/
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction specMap_affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Polynomial
-open TruthMines.Core.Geometry.EtaleMotives NormalDeformation ChowPush.ProjectiveLine
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives NormalDeformation ChowPush.ProjectiveLine
 open scoped Polynomial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
