@@ -102,9 +102,9 @@ private theorem row_parseval {ι : Type*} (b : HilbertBasis ι ℂ G)
   rw [hv] at h'
   exact h'
 
+omit [CompleteSpace ↥G] in
 /-- Exact Hilbert--Schmidt trace identity for the actual integral operator.
 The diagonal is the squared norm of each basis image; all sums converge. -/
-omit [CompleteSpace ↥G] in
 theorem kernel_hasSum_hilbertSchmidt {ι : Type*} (b : HilbertBasis ι ℂ G)
     (A : G→L[ℂ]G) (K : C(X×X,ℂ))
     (hA : Represents μ G A K) (hrows : RowsIn μ G K) :
