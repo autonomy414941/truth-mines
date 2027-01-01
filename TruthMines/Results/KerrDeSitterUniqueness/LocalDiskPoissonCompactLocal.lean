@@ -71,7 +71,6 @@ private theorem global_smooth_bounded_poisson_C1_subseq {R M N : ℝ}
   let H (x : Plane) : Y := if hx:x∈K then L ⟨x,hx⟩ else 0
   have hH : ContinuousOn H K := by
     rw [continuousOn_iff_continuous_domRestrict]
-    change Continuous (K.domRestrict H)
     have he : K.domRestrict H = (L:K→Y) := by
       funext x; exact dite_eq_left x.property
     rw [he]; exact L.continuous
