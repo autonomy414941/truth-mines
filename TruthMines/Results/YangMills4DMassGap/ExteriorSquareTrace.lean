@@ -53,6 +53,7 @@ private theorem pairOf_unordered (s : powersetCard I 2 × Bool) :
   rcases s with ⟨s,b⟩
   cases b <;> simp [pairOf,enum_pair s,Finset.pair_comm]
 
+omit [Fintype I] in
 private theorem pairOf_bijective : Function.Bijective (pairOf (I:=I)) := by
   constructor
   · intro a b hab
@@ -91,7 +92,7 @@ private theorem pairMinor_compound (A : Matrix I I R) (p : powersetCard I 2×Boo
     pairMinor A (pairOf p).val = A.compound 2 p.1 p.1 := by
   rw [Matrix.compound_apply,Matrix.det_fin_two]
   rcases p with ⟨s,b⟩
-  cases b <;> simp [pairOf,pairMinor,Matrix.submatrix_apply]
+  cases b <;> simp [pairOf,pairMinor,Matrix.submatrix_apply,mul_comm]
 
 /-- Twice the trace on the genuine second compound equals the ordinary
 trace square minus the trace of the ordinary square. -/

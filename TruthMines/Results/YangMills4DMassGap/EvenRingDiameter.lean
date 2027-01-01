@@ -97,7 +97,7 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
     have hx : mark x=false := by
       cases hx:mark x <;> cases hy:mark y <;> simp [hx,hy] at h₁ h₂ ⊢ <;> omega
     have hy : mark y=true := by
-      cases hy:mark y <;> simp [hx,hy] at h₁ h₂ ⊢ <;> omega
+      cases hy:mark y <;> (simp [hx,hy] at h₁ h₂ ⊢; omega)
     simp [hx,hy] at hc h₁ h₂
     exact hnone ⟨j,x,a,y,b,he,ha,hb,by omega,by omega,Or.inl (by omega)⟩
   have hnolow (j : ℕ) : ¬2*F j<r := by
@@ -135,7 +135,7 @@ theorem exists_balanced_diameter (mark : α → Bool) (l : List α)
   rw [← List.rotate_rotate,he,halfCount_cross mark x y a b ha] at h₂
   rw [he,List.countP_append] at hcnt'
   have hy : mark y=true := by
-    cases hy:mark y <;> simp [hmark,hy] at h₁ h₂ ⊢ <;> omega
+    cases hy:mark y <;> (simp [hmark,hy] at h₁ h₂ ⊢; omega)
   simp [hmark,hy] at h₁ h₂ hcnt'
   exact hnone ⟨pre.length,x,a,y,b,he,ha,hb,by omega,by omega,Or.inl (by omega)⟩
 

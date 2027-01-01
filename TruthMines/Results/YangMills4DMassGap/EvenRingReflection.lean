@@ -23,7 +23,7 @@ namespace TruthMines.Results.YangMills4DMassGap.EvenRing
 
 open Matrix
 open TruthMines.Core.LinearAlgebra
-open scoped Matrix MatrixOrder BigOperators
+open scoped Matrix MatrixOrder ComplexOrder BigOperators
 
 variable {I X Y : Type*} [Fintype I] [DecidableEq I]
 abbrev Mat (I : Type*) := Matrix I I ℂ
@@ -79,6 +79,7 @@ theorem adjArc_count (sx:X→X) (sy:Y→Y) (x0:X)
     rcases p with ⟨x,z⟩
     by_cases h:x=x0 <;> simp [adjArc,ih,mark,h,hx,Nat.add_comm]
 
+omit [DecidableEq X] in
 theorem arcVal_adj (F : X→Mat I) (G : Y→Mat I) (sx:X→X) (sy:Y→Y)
     (hx:∀x,F (sx x)=(F x)ᴴ) (hy:∀y,G (sy y)=(G y)ᴴ) (y:Y) (l:List (X×Y)) :
     arcVal F G (adjArc sx sy y l).1 (adjArc sx sy y l).2=(arcVal F G y l)ᴴ := by
@@ -97,6 +98,7 @@ def reflectedWord (sx:X→X) (sy:Y→Y) (x0:X) (y:Y) (a:List (X×Y)) : List (X×
   let b:=adjArc sx sy y a
   ((x0,y)::a)++((x0,b.1)::b.2)
 
+omit [DecidableEq X] in
 theorem reflectedWord_length (sx:X→X) (sy:Y→Y) (x0:X) (y:Y) (a:List (X×Y)) :
     (reflectedWord sx sy x0 y a).length=2*(a.length+1) := by
   simp [reflectedWord]; omega
@@ -107,6 +109,7 @@ theorem reflectedWord_count (sx:X→X) (sy:Y→Y) (x0:X)
   simp [reflectedWord,mark,adjArc_count sx sy x0 hx]
   omega
 
+omit [DecidableEq X] in
 private theorem reflectedWord_trace (F:X→Mat I) (G:Y→Mat I) (sx:X→X) (sy:Y→Y)
     (hx:∀x,F (sx x)=(F x)ᴴ) (hy:∀y,G (sy y)=(G y)ᴴ) (x0:X) (y:Y) (a:List (X×Y)) :
     (wordVal F G (reflectedWord sx sy x0 y a)).trace=
@@ -124,7 +127,7 @@ open scoped Matrix.Norms.Frobenius
 
 private theorem frobenius_sq_hs (C:Mat I) : ‖C‖^2=hsNormSq C := by
   rw [Matrix.frobenius_norm_def,← Real.sqrt_eq_rpow,Real.sq_sqrt]
-  · rfl
+  · simp [hsNormSq,Real.rpow_two]
   · positivity
 
 private theorem trace_mul_abs_sq_le (P Q:Mat I) :
@@ -136,6 +139,7 @@ private theorem trace_mul_abs_sq_le (P Q:Mat I) :
 
 end HilbertSchmidt
 
+omit [DecidableEq I] in
 private theorem trace_hs (C:Mat I) : (C*Cᴴ).trace=(hsNormSq C:ℂ) := by
   rw [Matrix.trace_mul_comm,← hsInner,hsInner_self_eq_hsNormSq]
 
@@ -145,9 +149,8 @@ private theorem reflected_half_trace (B H:Mat I) (hB:Bᴴ=B) :
   simp only [Matrix.conjTranspose_mul,hB]
   calc
     _ = ((B*B*H*B*B*Hᴴ)).trace := by simp [mul_assoc]
-    _ = ((B*H*B*B*Hᴴ)*B).trace := by
-      rw [Matrix.trace_mul_comm B (B*H*B*B*Hᴴ)]
-      simp [mul_assoc]
+    _ = (B*(B*H*B*B*Hᴴ)).trace := by simp [mul_assoc]
+    _ = ((B*H*B*B*Hᴴ)*B).trace := Matrix.trace_mul_comm _ _
     _ = _ := by simp [mul_assoc]
 
 /-- One exact reflection cut. Unitaries commute with the local positive
@@ -171,12 +174,14 @@ theorem reflection_cut_sq (A:Mat I) (hA:A.PosSemidef)
   have hF:∀x,F (sx x)=(F x)ᴴ := by
     intro x
     simp only [F,hx,Matrix.conjTranspose_mul,hAh]
-    exact (congrArg Matrix.conjTranspose (hcomm x).eq.symm).trans (by simp [hAh])
+    simpa only [Matrix.conjTranspose_mul,hAh] using
+      congrArg Matrix.conjTranspose (hcomm x).eq.symm
   let B:=CFC.sqrt A
   have hBA:B*B=A:=CFC.sqrt_mul_sqrt_self A hA.nonneg
   have hBh:Bᴴ=B := (CFC.sqrt_nonneg A).posSemidef.isHermitian
   have hBc (x:X) : Commute B (U x:Mat I) := by
-    rw [B,CFC.sqrt_eq_cfc]
+    change Commute (CFC.sqrt A) (U x:Mat I)
+    rw [CFC.sqrt_eq_cfc]
     exact (hcomm x).cfc_nnreal _
   have hBU (x:X) : B*(U x:Mat I)*B=A*(U x:Mat I) := by
     calc
@@ -193,12 +198,17 @@ theorem reflection_cut_sq (A:Mat I) (hA:A.PosSemidef)
       _ = ((B*(U x:Mat I)*B)*H*(B*(U z:Mat I)*B)*K).trace := by simp [mul_assoc]
       _ = _ := by rw [hBU,hBU]; simp [F,H,K,arcVal,mul_assoc]
   have hP : hsNormSq P=hsNormSq (B*H*B) := by
-    rw [P,hsNormSq_mul_right_unitary _ (U z).prop,hsNormSq_mul_left_unitary (U x).prop]
+    dsimp only [P]
+    rw [hsNormSq_mul_right_unitary _ (U z).prop,hsNormSq_mul_left_unitary (U x).prop]
   have hR₁ : ‖(wordVal F G (reflectedWord sx sy x0 y a)).trace‖=hsNormSq (B*H*B) := by
-    rw [reflectedWord_trace F G sx sy hF hy,hF0,← hBA,reflected_half_trace B H hBh,
+    rw [reflectedWord_trace F G sx sy hF hy,hF0]
+    change ‖(A*H*A*Hᴴ).trace‖=_
+    rw [← hBA,reflected_half_trace B H hBh,
       Complex.norm_real,Real.norm_of_nonneg (hsNormSq_nonneg _)]
   have hR₂ : ‖(wordVal F G (reflectedWord sx sy x0 w b)).trace‖=hsNormSq (B*K*B) := by
-    rw [reflectedWord_trace F G sx sy hF hy,hF0,← hBA,reflected_half_trace B K hBh,
+    rw [reflectedWord_trace F G sx sy hF hy,hF0]
+    change ‖(A*K*A*Kᴴ).trace‖=_
+    rw [← hBA,reflected_half_trace B K hBh,
       Complex.norm_real,Real.norm_of_nonneg (hsNormSq_nonneg _)]
   change ‖(wordVal F G (((x,y)::a)++((z,w)::b))).trace‖^2≤_
   rw [← htrace,hR₁,hR₂]
