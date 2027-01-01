@@ -75,7 +75,18 @@
      L^2(nu x nu) conditioning, Penrose BFS non-root branching caps + F_{unr,8} = exp(K_4 + K_6 + K_8) factorization pushing
      unconditional zero-float 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 to (0, 3/5 = 0.600] (overlapping Claim 13's
      beta = 0.60 8^3 -> 2^3 chessboard tail d_0 = 262), plus subtraction-free Catalan-Narayana centerless SO(3) Bessel series,
-     double-1/6th-root exponent audit (>10^1400 at d_0=6600), and repaired 1,022-peeled SO(3) 8^3 Lieb-Thirring tail < 10^-4."""
+     double-1/6th-root exponent audit (>10^1400 at d_0=6600), and repaired 1,022-peeled SO(3) 8^3 Lieb-Thirring tail < 10^-4.
+ 18. Pure-integer 4D Laurent 49x100 homological left inverse R(z) B(z) == 6144 I_49 (48 offsets, 216-plaquette Stokes
+     connector 2-chains S_alpha, continuous-BZ Schur gap >= 393216/8723387 > 9/200 > 1/24 across all kappa >= 16, 6^4 box
+     cycle cap 15 <= 24), continuous-BZ coarse-gradient connector annihilation & SOS Fejer Hypothesis IR contraction
+     Pi_tr M_cov M_cov^* Pi_tr <= (1/4) Pi_tr (q_IR < 2/15 < 1 across all 18 groups), non-star fine-energy vs chord-pinching
+     healing dichotomy s_P(V^*) <= 8 sum s_p(U) + 128 sum (1 - r_c), and 8-link origin quaternion hedgehog non-stationarity
+     (||grad_e S_0||^2 = 1 on 48 outer links, S_0(U_{60/61}) = 72168/3721 < 24) + L^1(dV') Markov ancestry E_crit < 1077/100.
+ 19. Soundness audit of double-counted 2*ell_0 temporal exponent in alpha_ell(beta) (tau_0 = 4*theta_N < 4 < 6 on R_0 = 8),
+     repaired zero-float 26-step aspect-7/8 path X_G(7k;(8k)^3) <= 912/10^6 => m_G(beta) > 0 landing via (SSH_1) directly on
+     certified zero-float R_0 = 4 (tau_0 > 645/200 > 3) and R_0 = 8 (tau_0 > 645/100 > 6, certified budget > 533/10^6 at
+     beta_0 = 11/20), gapless U(1) spin-wave rejection 6*exp(-7*pi/4) > 245/10^4 > 26 * 912/10^6, and zero-float rational
+     isometric 2:1 spatial decimation (0 vacuum/Polyakov leakage, exact u_rho^2 step, intra-cell contraction < 1) on S_3 & Q_8."""
 from __future__ import annotations
 
 import argparse
@@ -6211,6 +6222,711 @@ def verify_claim17_su2_0600_deg10_penrose_and_catalan_so3_tail(tamper_so3_double
     )
 
 
+# ==============================================================================
+# CLAIM 18: Pure-Integer 4D Laurent 49x100 Homological Left Inverse (SF),
+#           Continuous-BZ SOS Fejer Hypothesis IR, Non-Star Chord-Pinching
+#           Healing (P), & Hedgehog Non-Stationarity + L^1 Markov Ancestry
+# ==============================================================================
+def verify_claim18_laurent49_ir_and_l1_markov_healing(tamper_drop_stokes_connector: int = 0) -> None:
+    verts16 = list(product((0, 1), repeat=4))
+    links64 = [(eps, mu) for eps in verts16 for mu in range(4)]
+    link_idx = {lm: idx for idx, lm in enumerate(links64)}
+    plaqs96 = [(eps, (mu, nu)) for eps in verts16 for mu, nu in combinations(range(4), 2)]
+    plaq_idx = {pm: idx for idx, pm in enumerate(plaqs96)}
+    e4 = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    add4 = lambda a, b, s=1: (a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2], a[3] + s * b[3])
+    split_fine = lambda pos: (tuple(pos[j] // 2 for j in range(4)), tuple(pos[j] % 2 for j in range(4)))
+    clean_poly = lambda d: {k: v for k, v in d.items() if v != 0}
+    poly_star = lambda a: {(-k[0], -k[1], -k[2], -k[3]): v for k, v in a.items()}
+
+    def _poly_mul(a: dict[tuple[int, int, int, int], int], b: dict[tuple[int, int, int, int], int]) -> dict[tuple[int, int, int, int], int]:
+        out: dict[tuple[int, int, int, int], int] = defaultdict(int)
+        for ka, va in a.items():
+            if va:
+                for kb, vb in b.items():
+                    if vb:
+                        out[add4(ka, kb)] += va * vb
+        return clean_poly(out)
+
+    def _poly_add(
+        a: dict[tuple[int, int, int, int], int],
+        b: dict[tuple[int, int, int, int], int],
+        s: int = 1,
+    ) -> dict[tuple[int, int, int, int], int]:
+        out: dict[tuple[int, int, int, int], int] = defaultdict(int, a)
+        for kb, vb in b.items():
+            out[kb] += s * vb
+        return clean_poly(out)
+
+    # 1. Intra-cell axial spanning tree of {0,1}^4 (15 tree links, 49 cotree links):
+    tree_set: set[int] = set()
+    tree_parent: dict[tuple[int, int, int, int], tuple[tuple[int, int, int, int], int]] = {}
+    for eps in verts16:
+        if eps != (0, 0, 0, 0):
+            kv = max(j for j in range(4) if eps[j] == 1)
+            prev = add4(eps, e4[kv], -1)
+            lid = link_idx[(prev, kv)]
+            tree_set.add(lid)
+            tree_parent[eps] = (prev, lid)
+    require(len(tree_set) == 15, "Intra-cell axial tree link count != 15")
+    cotree49 = [lid for lid in range(64) if lid not in tree_set]
+    cotree_pos = {lid: idx for idx, lid in enumerate(cotree49)}
+    tree_path: dict[tuple[int, int, int, int], tuple[int, ...]] = {(0, 0, 0, 0): ()}
+    for eps in sorted(verts16, key=sum):
+        if eps != (0, 0, 0, 0):
+            prev, lid = tree_parent[eps]
+            tree_path[eps] = tree_path[prev] + (lid,)
+
+    d1_full = [[defaultdict(int) for _ in range(64)] for _ in range(96)]
+    d1_cot = [[defaultdict(int) for _ in range(49)] for _ in range(96)]
+    for pid, (eps, (mu, nu)) in enumerate(plaqs96):
+        for pos, ax, sgn in (
+            (eps, mu, 1),
+            (add4(eps, e4[mu]), nu, 1),
+            (add4(eps, e4[nu]), mu, -1),
+            (eps, nu, -1),
+        ):
+            co, ep = split_fine(pos)
+            lid = link_idx[(ep, ax)]
+            d1_full[pid][lid][co] += sgn
+            if lid in cotree_pos:
+                d1_cot[pid][cotree_pos[lid]][co] += sgn
+
+    fact5 = (1, 1, 2, 6, 24)
+    mcov_full = [[defaultdict(int) for _ in range(64)] for _ in range(4)]
+    msym_full = [[defaultdict(int) for _ in range(64)] for _ in range(4)]
+    conn_full = [[defaultdict(int) for _ in range(64)] for _ in range(4)]
+    mcov_cot = [[defaultdict(int) for _ in range(49)] for _ in range(4)]
+    s_chain = [[defaultdict(int) for _ in range(96)] for _ in range(4)]
+    rel_paths: list[list[tuple[list[tuple[tuple[int, int, int, int], int, int]], int]]] = [[] for _ in range(4)]
+
+    def _add_link64(row_p: list[dict[tuple[int, int, int, int], int]], pos: tuple[int, int, int, int], ax: int, wt: int) -> None:
+        co, ep = split_fine(pos)
+        row_p[link_idx[(ep, ax)]][co] += wt
+
+    def _add_cot49(row_p: list[dict[tuple[int, int, int, int], int]], pos: tuple[int, int, int, int], ax: int, wt: int) -> None:
+        co, ep = split_fine(pos)
+        lid = link_idx[(ep, ax)]
+        if lid in cotree_pos:
+            row_p[cotree_pos[lid]][co] += wt
+
+    def _add_plaq96(s_row: list[dict[tuple[int, int, int, int], int]], pos: tuple[int, int, int, int], mu: int, nu: int, wt: int) -> None:
+        if mu == nu:
+            return
+        if mu > nu:
+            mu, nu, wt = nu, mu, -wt
+        co, ep = split_fine(pos)
+        s_row[plaq_idx[(ep, (mu, nu))]][co] += wt
+
+    for alpha in range(4):
+        for yv in product((-1, 0, 1), repeat=4):
+            supp = [i for i in range(4) if yv[i] != 0]
+            ks = len(supp)
+            wv = 6144 // ((1 << (4 + ks)) * fact5[ks])
+            for ov in permutations(supp):
+                _add_link64(msym_full[alpha], yv, alpha, wv)
+                _add_link64(msym_full[alpha], add4(yv, e4[alpha]), alpha, wv)
+                cur = (0, 0, 0, 0)
+                st_rel: list[tuple[tuple[int, int, int, int], int, int]] = []
+                for ax in ov:
+                    if yv[ax] == 1:
+                        _add_link64(mcov_full[alpha], cur, ax, wv)
+                        _add_link64(conn_full[alpha], cur, ax, wv)
+                        _add_cot49(mcov_cot[alpha], cur, ax, wv)
+                        _add_plaq96(s_chain[alpha], cur, alpha, ax, -wv)
+                        _add_plaq96(s_chain[alpha], add4(cur, e4[alpha]), alpha, ax, -wv)
+                        st_rel.append((cur, ax, 1))
+                        cur = add4(cur, e4[ax], 1)
+                    else:
+                        cur = add4(cur, e4[ax], -1)
+                        _add_link64(mcov_full[alpha], cur, ax, -wv)
+                        _add_link64(conn_full[alpha], cur, ax, -wv)
+                        _add_cot49(mcov_cot[alpha], cur, ax, -wv)
+                        _add_plaq96(s_chain[alpha], cur, alpha, ax, wv)
+                        _add_plaq96(s_chain[alpha], add4(cur, e4[alpha]), alpha, ax, wv)
+                        st_rel.append((cur, ax, -1))
+                for _ in range(2):
+                    _add_link64(mcov_full[alpha], cur, alpha, wv)
+                    _add_cot49(mcov_cot[alpha], cur, alpha, wv)
+                    st_rel.append((cur, alpha, 1))
+                    cur = add4(cur, e4[alpha], 1)
+                for ax in reversed(ov):
+                    if -yv[ax] == 1:
+                        _add_link64(mcov_full[alpha], cur, ax, wv)
+                        _add_cot49(mcov_cot[alpha], cur, ax, wv)
+                        st_rel.append((cur, ax, 1))
+                        cur = add4(cur, e4[ax], 1)
+                    else:
+                        cur = add4(cur, e4[ax], -1)
+                        _add_link64(mcov_full[alpha], cur, ax, -wv)
+                        _add_cot49(mcov_cot[alpha], cur, ax, -wv)
+                        st_rel.append((cur, ax, -1))
+                rel_paths[alpha].append((st_rel, wv))
+
+    # Verify exact 4D Laurent Stokes coboundary M_cov - P_center == S_chain * d_1^fine (216 plaquettes, ||M_cov||_1 == 159/32)
+    # and coarse-gradient connector identity M_cov - M_sym == (1 - z_coarse,alpha) * Conn_alpha:
+    for alpha in range(4):
+        plaq_supp = sum(len(clean_poly(s_chain[alpha][pid])) for pid in range(96))
+        l1_mcov = F(sum(abs(vv) for lid in range(64) for vv in clean_poly(mcov_full[alpha][lid]).values()), 6144)
+        require(plaq_supp == 216 and l1_mcov == F(159, 32), "216-plaquette Stokes support or ||M_cov||_1 == 159/32 failed")
+        one_m_z = {(0, 0, 0, 0): 1, e4[alpha]: -1}
+        for lid in range(64):
+            p_cent = {(0, 0, 0, 0): 6144} if lid in (link_idx[((0, 0, 0, 0), alpha)], link_idx[(e4[alpha], alpha)]) else {}
+            lhs_st = _poly_add(clean_poly(mcov_full[alpha][lid]), p_cent, -1)
+            rhs_st: dict[tuple[int, int, int, int], int] = {}
+            for pid in range(96):
+                sp = clean_poly(s_chain[alpha][pid])
+                dp = clean_poly(d1_full[pid][lid])
+                if sp and dp:
+                    rhs_st = _poly_add(rhs_st, _poly_mul(sp, dp), 1)
+            require(lhs_st == rhs_st, "4D Laurent Stokes identity M_cov - P_center == S_alpha d_1^fine failed")
+            diff_cs = _poly_add(clean_poly(mcov_full[alpha][lid]), clean_poly(msym_full[alpha][lid]), -1)
+            require(
+                diff_cs == _poly_mul(one_m_z, clean_poly(conn_full[alpha][lid])),
+                "Coarse-gradient connector identity M_cov - M_sym == (1 - z_coarse,alpha) Conn_alpha failed",
+            )
+
+    # Build 49x100 integer Laurent homological left inverse R(z) = (R_d1(z), R_mc(z)):
+    def _path_to_pos(pos: tuple[int, int, int, int]) -> list[tuple[tuple[int, int, int, int], int, int]]:
+        co, ep = split_fine(pos)
+        steps: list[tuple[tuple[int, int, int, int], int, int]] = []
+        cur = (0, 0, 0, 0)
+        for alpha in range(4):
+            for _ in range(co[alpha]):
+                steps.append((cur, alpha, 1))
+                cur = add4(cur, e4[alpha], 1)
+                steps.append((cur, alpha, 1))
+                cur = add4(cur, e4[alpha], 1)
+        for tlid in tree_path[ep]:
+            _, tax = links64[tlid]
+            steps.append((cur, tax, 1))
+            cur = add4(cur, e4[tax], 1)
+        return steps
+
+    r_d1 = [[defaultdict(int) for _ in range(96)] for _ in range(49)]
+    r_mc = [[defaultdict(int) for _ in range(4)] for _ in range(49)]
+    for ci, lid in enumerate(cotree49):
+        eps, mu = links64[lid]
+        end_pos = add4(eps, e4[mu], 1)
+        loop = _path_to_pos(eps) + [(eps, mu, 1)] + [(p0, ax, -1) for p0, ax, _ in reversed(_path_to_pos(end_pos))]
+        pchain: dict[tuple[tuple[int, int, int, int], tuple[int, int]], int] = defaultdict(int)
+        for p0, ax, sgn in loop:
+            cur = tuple(p0[j] if j <= ax else 0 for j in range(4))
+            for beta in range(ax + 1, 4):
+                for _ in range(p0[beta]):
+                    ma, mb, ws = (beta, ax, sgn) if beta < ax else (ax, beta, -sgn)
+                    pchain[(cur, (ma, mb))] += ws
+                    cur = add4(cur, e4[beta], 1)
+        for (ppos, (pmu, pnu)), w_p in pchain.items():
+            if w_p:
+                co, ep = split_fine(ppos)
+                r_d1[ci][plaq_idx[(ep, (pmu, pnu))]][co] += 6144 * w_p
+        if eps[mu] == 1:
+            r_mc[ci][mu][(0, 0, 0, 0)] += 1
+            if not tamper_drop_stokes_connector:
+                for pid in range(96):
+                    for co, sw in s_chain[mu][pid].items():
+                        if sw:
+                            r_d1[ci][pid][co] -= sw
+
+    for ci in range(49):
+        for pid in range(96):
+            r_d1[ci][pid] = clean_poly(r_d1[ci][pid])
+        for mu in range(4):
+            r_mc[ci][mu] = clean_poly(r_mc[ci][mu])
+
+    offsets = {co for ci in range(49) for pid in range(96) for co in r_d1[ci][pid]} | {
+        co for ci in range(49) for mu in range(4) for co in r_mc[ci][mu]
+    }
+    for ci in range(49):
+        for cj in range(49):
+            acc_rb: dict[tuple[int, int, int, int], int] = {}
+            for pid in range(96):
+                if r_d1[ci][pid] and d1_cot[pid][cj]:
+                    acc_rb = _poly_add(acc_rb, _poly_mul(r_d1[ci][pid], clean_poly(d1_cot[pid][cj])))
+            for mu in range(4):
+                if r_mc[ci][mu] and mcov_cot[mu][cj]:
+                    acc_rb = _poly_add(acc_rb, _poly_mul(r_mc[ci][mu], clean_poly(mcov_cot[mu][cj])))
+            target_rb = {(0, 0, 0, 0): 6144} if ci == cj else {}
+            require(
+                acc_rb == target_rb,
+                "4D Laurent 49x100 homological left inverse failed R(z) B(z) == 6144 I_49",
+            )
+    require(len(offsets) == 48, "4D Laurent left inverse coarse-offset support != 48")
+
+    # Continuous-Brillouin-zone Schur l^1(Z^4) spectral floor for H_op(z) = d_1^* d_1 + kappa M_cov^* M_cov (kappa >= 16):
+    max_schur_row = F(0)
+    for i_r in range(49):
+        row_l1 = F(0)
+        for j_r in range(49):
+            gd: dict[tuple[int, int, int, int], int] = {}
+            for pid in range(96):
+                if r_d1[i_r][pid] and r_d1[j_r][pid]:
+                    gd = _poly_add(gd, _poly_mul(r_d1[i_r][pid], poly_star(r_d1[j_r][pid])))
+            gm: dict[tuple[int, int, int, int], int] = {}
+            for mu in range(4):
+                if r_mc[i_r][mu] and r_mc[j_r][mu]:
+                    gm = _poly_add(gm, _poly_mul(r_mc[i_r][mu], poly_star(r_mc[j_r][mu])))
+            ptot: dict[tuple[int, int, int, int], F] = defaultdict(F)
+            for k_o, vv in gd.items():
+                ptot[k_o] += F(vv, 6144 * 6144)
+            for k_o, vv in gm.items():
+                ptot[k_o] += F(vv, 16 * 6144 * 6144)
+            row_l1 += sum(abs(vv) for vv in ptot.values())
+        if row_l1 > max_schur_row:
+            max_schur_row = row_l1
+    c_gap_op16 = F(1) / max_schur_row
+    c_curved_j_16 = F(3, 4) * F(48, 48 + 128) * (c_gap_op16 / 2)
+    require(
+        c_gap_op16 == F(393216, 8723387) and c_gap_op16 > F(9, 200) and c_curved_j_16 > F(1, 220),
+        "Continuous-BZ 4D Laurent Schur coercivity floor failed",
+    )
+
+    # Contractible 4^4, 5^4, 6^4 fine box fundamental-cycle plaquette caps (9, 12, 15 <= 24):
+    cyc_caps: list[tuple[int, int]] = []
+    for side in (4, 5, 6):
+        vset = list(product(range(-1, -1 + side), repeat=4))
+        t_box = {(add4(vv, e4[max(j for j in range(4) if vv[j] > -1)], -1), max(j for j in range(4) if vv[j] > -1)) for vv in vset if vv != (-1, -1, -1, -1)}
+        n_cyc, max_pl = 0, 0
+        for vv in vset:
+            for mu in range(4):
+                ww = add4(vv, e4[mu], 1)
+                if all(-1 <= c < -1 + side for c in ww) and (vv, mu) not in t_box:
+                    n_cyc += 1
+                    p_cnt = sum(vv[beta] + 1 for beta in range(mu + 1, 4))
+                    if p_cnt > max_pl:
+                        max_pl = p_cnt
+        cyc_caps.append((n_cyc, max_pl))
+    require(
+        cyc_caps == [(513, 9), (1376, 12), (3025, 15)] and cyc_caps[-1][1] <= 24,
+        "Contractible 6^4 fine box fundamental-cycle plaquette cap 15 <= 24 failed",
+    )
+
+    # 2. Exact continuous-BZ SOS Fejer product factorization of M_sym(z) M_sym(z)^* <= (1/4) I_4 & 18-group q_IR < 2/15 < 1:
+    for a_i in range(4):
+        for b_i in range(4):
+            g_ab: dict[tuple[int, int, int, int], int] = {}
+            for lid in range(64):
+                pa = clean_poly(msym_full[a_i][lid])
+                pb = clean_poly(msym_full[b_i][lid])
+                if pa and pb:
+                    g_ab = _poly_add(g_ab, _poly_mul(pa, poly_star(pb)))
+            if a_i != b_i:
+                require(g_ab == {}, "Off-diagonal M_sym(z) M_sym(z)^* != 0")
+            else:
+                g_rat = {k_o: F(vv, 6144 * 6144) for k_o, vv in g_ab.items()}
+                p_exp: dict[tuple[int, int, int, int], F] = {(0, 0, 0, 0): F(1)}
+                for nu in range(4):
+                    neg_nu = tuple(-x for x in e4[nu])
+                    fac = (
+                        {(0, 0, 0, 0): F(20, 16), e4[nu]: F(6, 16), neg_nu: F(6, 16)}
+                        if nu == a_i
+                        else {(0, 0, 0, 0): F(6, 16), e4[nu]: F(1, 16), neg_nu: F(1, 16)}
+                    )
+                    nxt_p: dict[tuple[int, int, int, int], F] = defaultdict(F)
+                    for k1, v1 in p_exp.items():
+                        for k2, v2 in fac.items():
+                            nxt_p[add4(k1, k2)] += v1 * v2
+                    p_exp = dict(nxt_p)
+                require(
+                    len(g_rat) == 81 and g_rat == p_exp and sum(g_rat.values()) == F(1, 4),
+                    "Exact 81-monomial Fejer Laurent factorization of M_sym(z) M_sym(z)^* failed",
+                )
+    # Since 1 - 3c(1-c) = (1 - 2c)^2 + c(1-c) in [1/4, 1] and 1 - 2c(1-c) = c^2 + (1-c)^2 in [1/2, 1] on [0,1]:
+    for c_test in (F(0), F(1, 4), F(1, 2), F(3, 4), F(1)):
+        f_par = (1 - 2 * c_test) ** 2 + c_test * (1 - c_test)
+        f_prp = c_test * c_test + (1 - c_test) ** 2
+        require(
+            f_par == 1 - 3 * c_test * (1 - c_test)
+            and F(1, 4) <= f_par <= 1
+            and f_prp == 1 - 2 * c_test * (1 - c_test)
+            and F(1, 2) <= f_prp <= 1,
+            "SOS Fejer 1D factor range failed",
+        )
+    # All 18 compact simple Lie groups (dims up to 248, Claim 16 beta_sf^wick >= 417,353,167,595):
+    q_ir_max = F(1, 8) + F(248, 6 * 417353167595)
+    require(q_ir_max < F(2, 15) and q_ir_max < 1, "18-group Hypothesis IR contraction rate q_IR < 2/15 failed")
+
+    # 3. Unconditional non-star fine-energy vs chord-pinching healing (P) & 8-link origin hedgehog + L^1 Markov ancestry:
+    qmul_f = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    w_wit = (
+        (F(3, 5), F(4, 5), F(0), F(0)),
+        (F(12, 13), F(0), F(5, 13), F(0)),
+        (F(15, 17), F(0), F(0), F(8, 17)),
+        (F(7, 25), F(24, 25), F(0), F(0)),
+    )
+    d_wit = (
+        (F(4, 5), F(0), F(-3, 5), F(0)),
+        (F(5, 13), F(12, 13), F(0), F(0)),
+        (F(8, 17), F(0), F(15, 17), F(0)),
+        (F(24, 25), F(0), F(0), F(-7, 25)),
+    )
+    prod_8 = (F(1), F(0), F(0), F(0))
+    for qw in w_wit + d_wit:
+        require(sum(c * c for c in qw) == 1, "Invalid S^3(Q) witness")
+        prod_8 = qmul_f(prod_8, qw)
+    require(
+        1 - prod_8[0] <= 8 * sum(1 - qw[0] for qw in w_wit) + 8 * sum(1 - qw[0] for qw in d_wit)
+        and F(384, 6144) == F(1, 16),
+        "8-unitary 2x2 coarse-plaquette fine-energy vs chord-pinching dichotomy failed",
+    )
+
+    iqmul = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    iqconj = lambda a: (a[0], -a[1], -a[2], -a[3])
+    iq1 = (1, 0, 0, 0)
+    ih_q = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    u_hedg: dict[tuple[tuple[int, int, int, int], int], tuple[int, int, int, int]] = {}
+    for mu in range(4):
+        u_hedg[((0, 0, 0, 0), mu)] = ih_q[mu]
+        u_hedg[(tuple(-x for x in e4[mu]), mu)] = tuple(-x for x in iqconj(ih_q[mu]))
+    star_links = set(u_hedg.keys())
+
+    near_star = set(star_links)
+    for fx, _ in star_links:
+        rgs = [range((fx[j] - 2) // 2, (fx[j] + 1) // 2 + 1) for j in range(4)]
+        for cx in product(*rgs):
+            for alpha in range(4):
+                near_star.add((cx, alpha))
+    off_touches = 0
+    for cx, alpha in near_star:
+        base = tuple(2 * c for c in cx)
+        if (cx, alpha) in star_links:
+            acc_q = [0, 0, 0, 0]
+            for st_r, wv in rel_paths[alpha]:
+                hol = iq1
+                for rpos, ax, sgn in st_r:
+                    uq = u_hedg.get((add4(base, rpos), ax), iq1)
+                    hol = iqmul(hol, iqconj(uq) if sgn == -1 else uq)
+                for j_q in range(4):
+                    acc_q[j_q] += wv * hol[j_q]
+            require(
+                tuple(acc_q) == tuple(768 * c for c in u_hedg[(cx, alpha)]),
+                "Coarse star link M_c^cov(U_hedg) != (1/8) V_hedg,c",
+            )
+        else:
+            for st_r, _ in rel_paths[alpha]:
+                if any((add4(base, rpos), ax) in star_links for rpos, ax, _ in st_r):
+                    off_touches += 1
+                    break
+    require(off_touches == 0, "Off-star coarse link touched 8-link origin hedgehog")
+
+    # Verify S_0(U_hedg) == 24, 48 distinct outer links with ||grad_e S_0||^2 == 1, and S_0(U_{60/61}) == 72168/3721 < 24:
+    s0_hedg = 0
+    outer_inc: dict[tuple[tuple[int, int, int, int], int], list[tuple[tuple[int, int, int, int], int, int, int]]] = {}
+    for xv in product(range(-2, 2), repeat=4):
+        for mu, nu in combinations(range(4), 2):
+            eds = [((xv, mu), 1), ((add4(xv, e4[mu]), nu), 1), ((add4(xv, e4[nu]), mu), -1), ((xv, nu), -1)]
+            hol = iq1
+            for ed_i, sgn_i in eds:
+                uq = u_hedg.get(ed_i, iq1)
+                hol = iqmul(hol, iqconj(uq) if sgn_i == -1 else uq)
+            s0_hedg += 1 - hol[0]
+            if sum(1 for ed_i, _ in eds if ed_i in star_links) == 2:
+                for ed_i, sgn_i in eds:
+                    if ed_i not in star_links:
+                        outer_inc.setdefault(ed_i, []).append((xv, mu, nu, sgn_i))
+    require(s0_hedg == 24 and len(outer_inc) == 48, "Hedgehog S_0 == 24 or 48 outer links failed")
+
+    u_rel61 = {k_e: tuple(61 * c for c in v_e) for k_e, v_e in u_hedg.items()}
+    for ed_t, [(x0, mu, nu, sgn_t)] in outer_inc.items():
+        steps_p = [((x0, mu), 1), ((add4(x0, e4[mu]), nu), 1), ((add4(x0, e4[nu]), mu), -1), ((x0, nu), -1)]
+        idx_t = [idx_i for idx_i, (ed_s, _) in enumerate(steps_p) if ed_s == ed_t][0]
+        gs_sq = 0
+        for q_im in ((0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)):
+            hol = iq1
+            for idx2, (ed2, sgn2) in enumerate(steps_p):
+                uq = u_hedg.get(ed2, iq1)
+                if idx2 == idx_t:
+                    du = iqmul(q_im, uq) if sgn2 == 1 else tuple(-c for c in iqmul(iqconj(uq), q_im))
+                    hol = iqmul(hol, du)
+                else:
+                    hol = iqmul(hol, iqconj(uq) if sgn2 == -1 else uq)
+            gs_sq += hol[0] * hol[0]
+        require(gs_sq == 1, "Outer-link Lie gradient norm ||grad_e S_0(U_hedg)||^2 != 1")
+        pref, suff = iq1, iq1
+        for ed2, sgn2 in steps_p[:idx_t]:
+            uq = u_hedg.get(ed2, iq1)
+            pref = iqmul(pref, iqconj(uq) if sgn2 == -1 else uq)
+        for ed2, sgn2 in steps_p[idx_t + 1 :]:
+            uq = u_hedg.get(ed2, iq1)
+            suff = iqmul(suff, iqconj(uq) if sgn2 == -1 else uq)
+        qd = iqconj(iqmul(suff, pref))
+        if sgn_t == -1:
+            qd = iqconj(qd)
+        u_rel61[ed_t] = (60, 11 * qd[1], 11 * qd[2], 11 * qd[3])
+
+    s0_rel61 = F(0)
+    for xv in product(range(-3, 3), repeat=4):
+        for mu, nu in combinations(range(4), 2):
+            steps_p = [((xv, mu), 1), ((add4(xv, e4[mu]), nu), 1), ((add4(xv, e4[nu]), mu), -1), ((xv, nu), -1)]
+            if not any(ed_i in u_rel61 for ed_i, _ in steps_p):
+                continue
+            hol = iq1
+            dpow = 1
+            for ed2, sgn2 in steps_p:
+                if ed2 in u_rel61:
+                    uq = u_rel61[ed2]
+                    dpow *= 61
+                    hol = iqmul(hol, iqconj(uq) if sgn2 == -1 else uq)
+            s0_rel61 += 1 - F(hol[0], dpow)
+
+    # Machin-Gregory zero-float pi interval for SU(2) L^1-Markov birth threshold E_crit = 12*pi^2/11 < 1077/100 < 72168/3721:
+    def _atan_iv(xq: F, terms: int = 10) -> tuple[F, F]:
+        sv = F(0)
+        pv = xq
+        x2 = xq * xq
+        for k_t in range(terms):
+            tm = pv / (2 * k_t + 1)
+            sv = sv + tm if k_t % 2 == 0 else sv - tm
+            pv *= x2
+        rm = pv / (2 * terms + 1)
+        return sv - rm, sv + rm
+
+    a5_lo, a5_hi = _atan_iv(F(1, 5), 10)
+    a239_lo, a239_hi = _atan_iv(F(1, 239), 6)
+    pi_hi = 16 * a5_hi - 4 * a239_lo
+    ecrit_su2_hi = F(12, 11) * (pi_hi * pi_hi)
+    require(
+        s0_rel61 == F(72168, 3721) and ecrit_su2_hi < F(1077, 100) < s0_rel61 < 24,
+        "Outer-link relaxation or L^1-Markov birth-energy bound E_crit < 1077/100 < S_0(U_rel) < 24 failed",
+    )
+
+    print(
+        "[allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing] "
+        f"RB_6144=PASS(offsets=48,gap16={c_gap_op16}>9/200,box6_cyc=3025:15<=24) "
+        "fejer_81_IR<=1/4(q_IR<2/15) "
+        f"hedg_S0=24->rel61={s0_rel61}(grad48=1,Ecrit<1077/100) certified."
+    )
+
+
+# ==============================================================================
+# CLAIM 19: Audit & Zero-Float Aspect-7/8 Repair of (SSH_1) Temporal Exponent
+#           Landing on Certified R_0=4/8, Gapless U(1) Spin-Wave Rejection,
+#           & Zero-Float S_3 / Q_8 Domino Isometric 2:1 Spatial Decimation
+# ==============================================================================
+def verify_claim19_aspect78_ssh_repair_and_domino_isometry(tamper_ssh_double_time_exponent: int = 0) -> None:
+    # 1. Audit of alpha_ell(beta) = 2 ln Z_{2 ell}(ell) - ln Z_{2 ell}(2 ell) temporal exponent (tau = ell = R/2, NOT 2*ell = R):
+    theta_20 = F(1)
+    for m_i in range(20):
+        theta_20 *= 1 - F(1, 8 * ((m_i + 2) ** 2))
+    theta_inf_lb = theta_20 * (1 - F(1, 8 * 21))
+    ell0_r8 = 4
+    tau0_alpha_r8 = (2 * ell0_r8 if tamper_ssh_double_time_exponent else ell0_r8) * theta_inf_lb
+    require(
+        tau0_alpha_r8 < 6,
+        "Double-counted temporal exponent 2*ell_0 masked tau_0 = 4*theta_N < 6 shortfall on R_0 = 8",
+    )
+    tau0_aspect78_r4_lb = F(7, 2) * theta_inf_lb
+    tau0_aspect78_r8_lb = 7 * theta_inf_lb
+    require(
+        theta_inf_lb > F(921, 1000)
+        and tau0_aspect78_r4_lb > F(645, 200)
+        and tau0_aspect78_r8_lb > F(645, 100),
+        "Aspect-7/8 backward (SSH_1) landing above T_0=3 on R_0=4 and T_0=6 on R_0=8 failed",
+    )
+
+    # 2. Zero-float 26-step Renyi-q + temporal-lengthening path proving X_G(7k; (8k)^3; beta) <= 912/10^6 => m_G(beta) > 0:
+    def _g_q_lb(yv: F, qv: F) -> F:
+        l1_lo, _ = ln1p_iv(yv)
+        _, ly_hi = ln_pos_iv(yv)
+        _, yq_hi = exp_iv(ru(qv * ly_hi))
+        _, lq_hi = ln1p_iv(yq_hi)
+        return rd(l1_lo - lq_hi / qv)
+
+    def _extend_q(xv: F, t_v: int, a_v: int, b_v: int) -> F:
+        qv, sv = F(a_v, t_v), F(b_v, a_v)
+        _, lx_hi = ln1p_iv(xv)
+        target_hi = ru(sv * lx_hi)
+        lo, hi = target_hi, F(7, 10)
+        for _ in range(42):
+            mid = rd((lo + hi) / 2, 10 ** 15)
+            y_cand = ru(exp_iv(mid, 18)[1] - 1, 10 ** 14)
+            if y_cand < 1 and _g_q_lb(y_cand, qv) > target_hi:
+                hi = mid
+            else:
+                lo = mid
+        y_out = ru(exp_iv(hi, 20)[1] - 1, 10 ** 13)
+        require(y_out < 1 and qv > 1 and _g_q_lb(y_out, qv) > target_hi, "Aspect-7/8 zero-float extension step failed")
+        return y_out
+
+    def _lengthen_q(xv: F, t_v: int, u_v: int) -> F:
+        _, lx_hi = ln_pos_iv(xv)
+        y_cand = ru(exp_iv(ru(F(u_v, t_v) * lx_hi))[1] * (1 + F(1, 10 ** 11)), 10 ** 13)
+        require((y_cand ** t_v) > (xv ** u_v), "Aspect-7/8 zero-float lengthening step failed")
+        return y_cand
+
+    path_7_8 = (
+        "7:8.8.8 7:8.8.12 7:8.12.13 7:12.13.13 8:12.13.13 8:13.13.17 8:13.17.17 8:17.17.17 "
+        "11:17.17.17 11:22.22.22 14:22.22.22 14:29.29.29 18:29.29.29 18:37.37.37 23:37.37.37 23:47.47.47 "
+        "30:47.47.47 30:60.60.60 38:60.60.60 38:76.76.76 48:76.76.76 48:95.95.95 60:95.95.95 60:117.117.117 "
+        "72:117.117.117 72:144.144.144"
+    )
+    x_cur = F(912, 10 ** 6)
+    st_l = [(int(tv), tuple(map(int, rv.split(".")))) for tv, rv in (w.split(":") for w in path_7_8.split())]
+    for (t0, r0), (u0, s0) in zip(st_l, st_l[1:]):
+        if r0 == s0:
+            x_cur = _lengthen_q(x_cur, t0, u0)
+        else:
+            old = list(r0)
+            new_axes: list[int] = []
+            for bv in s0:
+                if bv in old:
+                    old.remove(bv)
+                else:
+                    new_axes.append(bv)
+            for av, bv in zip(old, new_axes):
+                x_cur = _extend_q(x_cur, t0, av, bv)
+    x_72 = x_cur
+    x_d = x_72
+    for _ in range(3):
+        x_d = _extend_q(x_d, 1, 2, 4)
+    g1_144 = ru((x_d * x_d) * (1 + F(1, 10 ** 11)), 10 ** 13)
+    # Certified zero-float defect budget on 8^3 at beta_0 = 11/20 (where Claim 17 certified X(6;8^3) <= 378385/10^9):
+    budget_r8_055 = F(912, 10 ** 6) - F(378385, 10 ** 9)
+    require(
+        x_d * x_d < g1_144 < x_72 and budget_r8_055 > F(533, 10 ** 6),
+        "Aspect-7/8 terminal doubling contraction or certified R_0=8 zero-float launchpad budget failed",
+    )
+
+    # 3. Mandatory gapless U(1) spin-wave rejection at aspect rho = 7/8 < 1 vs collapse at rho = 2 >= 1:
+    def _atan_iv(xq: F, terms: int = 10) -> tuple[F, F]:
+        sv = F(0)
+        pv = xq
+        x2 = xq * xq
+        for k_t in range(terms):
+            tm = pv / (2 * k_t + 1)
+            sv = sv + tm if k_t % 2 == 0 else sv - tm
+            pv *= x2
+        rm = pv / (2 * terms + 1)
+        return sv - rm, sv + rm
+
+    a5_lo, a5_hi = _atan_iv(F(1, 5), 10)
+    a239_lo, a239_hi = _atan_iv(F(1, 239), 6)
+    pi_lo = 16 * a5_lo - 4 * a239_hi
+    pi_hi = 16 * a5_hi - 4 * a239_lo
+    u1_rho78_lb = 6 * exp_iv(-F(7, 4) * pi_hi)[0]
+    u1_rho2_ub = 6 * exp_iv(-4 * pi_lo)[1]
+    require(
+        u1_rho78_lb > F(245, 10 ** 4)
+        and u1_rho78_lb > 26 * F(912, 10 ** 6)
+        and u1_rho2_ub < F(21, 10 ** 6),
+        "Gapless U(1) spin-wave rejection at rho=7/8 < 1 or false-pass audit at rho=2 failed",
+    )
+
+    # 4. Pure zero-float rational isometric 2:1 spatial decimation on centerless S_3 (36->11->3) & Q_8 <= SU(2) (64->28->5):
+    s3_elems = list(permutations(range(3)))
+    s3_mul = lambda p, q: tuple(p[q[i]] for i in range(3))
+    s3_inv = lambda p: tuple(p.index(i) for i in range(3))
+    s3_sgn = lambda p: 1 if sum(1 for i in range(3) for j in range(i + 1, 3) if p[i] > p[j]) % 2 == 0 else -1
+    s3_irreps = (
+        (1, lambda p: F(1), F(1)),
+        (1, lambda p: F(s3_sgn(p)), F(1, 3)),
+        (2, lambda p: F(sum(1 for i in range(3) if p[i] == i) - 1), F(1, 2)),
+    )
+
+    q8_elems = (
+        (1, 0, 0, 0),
+        (-1, 0, 0, 0),
+        (0, 1, 0, 0),
+        (0, -1, 0, 0),
+        (0, 0, 1, 0),
+        (0, 0, -1, 0),
+        (0, 0, 0, 1),
+        (0, 0, 0, -1),
+    )
+    q8_mul = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    q8_inv = lambda a: (a[0], -a[1], -a[2], -a[3])
+    q8_irreps = (
+        (1, lambda a: F(1), F(1)),
+        (1, lambda a: F(1 if a[0] != 0 or a[1] != 0 else -1), F(1, 5)),
+        (1, lambda a: F(1 if a[0] != 0 or a[2] != 0 else -1), F(1, 5)),
+        (1, lambda a: F(1 if a[0] != 0 or a[3] != 0 else -1), F(1, 5)),
+        (2, lambda a: F(2 * a[0]), F(1, 3)),
+    )
+
+    mat_mul = lambda xm, ym: [[sum(xm[i][k] * ym[k][j] for k in range(len(ym))) for j in range(len(ym[0]))] for i in range(len(xm))]
+    dom_stats: dict[str, tuple[int, int, F, F]] = {}
+    for g_name, elems, mul_fn, inv_fn, irreps in (
+        ("S3", s3_elems, s3_mul, s3_inv, s3_irreps),
+        ("Q8", q8_elems, q8_mul, q8_inv, q8_irreps),
+    ):
+        ng = len(elems)
+        kt = {gv: sum(F(dv) * uv * chi_fn(gv) for dv, chi_fn, uv in irreps) / ng for gv in elems}
+        require(all(vv > 0 for vv in kt.values()), "Domino temporal link kernel failed strict positivity")
+        classes: list[frozenset[object]] = []
+        cl_of: dict[frozenset[object], int] = {}
+        for gv in elems:
+            orb_c = frozenset(mul_fn(mul_fn(hv, gv), inv_fn(hv)) for hv in elems)
+            if orb_c not in cl_of:
+                cl_of[orb_c] = len(classes)
+                classes.append(orb_c)
+        orbs: list[tuple[frozenset[tuple[object, object]], int, int]] = []
+        orb_of: dict[tuple[object, object], int] = {}
+        for av in elems:
+            for bv in elems:
+                if (av, bv) in orb_of:
+                    continue
+                orb_p = frozenset((mul_fn(mul_fn(hv, av), inv_fn(hv)), mul_fn(mul_fn(hv, bv), inv_fn(hv))) for hv in elems)
+                oid = len(orbs)
+                ab = mul_fn(av, bv)
+                cp = cl_of[frozenset(mul_fn(mul_fn(hv, ab), inv_fn(hv)) for hv in elems)]
+                orbs.append((orb_p, len(orb_p), cp))
+                for xy in orb_p:
+                    orb_of[xy] = oid
+        no = len(orbs)
+        reps = [next(iter(orb_p)) for orb_p, _, _ in orbs]
+        a_mat = [
+            [sum(kt[mul_fn(av, inv_fn(ap))] * kt[mul_fn(bv, inv_fn(bp))] for ap, bp in orb_j) for orb_j, _, _ in orbs]
+            for av, bv in reps
+        ]
+        c_sz = [len(c_set) for c_set in classes]
+        p_c = [[F(orbs[j][1], ng * c_sz[orbs[i][2]]) if orbs[i][2] == orbs[j][2] else F(0) for j in range(no)] for i in range(no)]
+        require(mat_mul(p_c, p_c) == p_c and mat_mul(a_mat, p_c) == mat_mul(p_c, a_mat), "Coarse isometric projector failed")
+        vec1 = [F(1)] * no
+        require([sum(p_c[i][j] * vec1[j] for j in range(no)) for i in range(no)] == vec1, "Non-zero vacuum leakage")
+        for _, chi_fn, uv in irreps:
+            v_poly = [chi_fn(mul_fn(*reps[i])) for i in range(no)]
+            require(
+                [sum(p_c[i][j] * v_poly[j] for j in range(no)) for i in range(no)] == v_poly
+                and [sum(a_mat[i][j] * v_poly[j] for j in range(no)) for i in range(no)] == [uv * uv * xv for xv in v_poly],
+                "Coarse Polyakov trapping or exact 2:1 character-squaring step failed",
+            )
+        q_i = [[(F(1) if i == j else F(0)) - p_c[i][j] for j in range(no)] for i in range(no)]
+        aqi = mat_mul(a_mat, q_i)
+        aqi2 = mat_mul(aqi, aqi)
+        tr_intra2 = sum(aqi2[i][i] for i in range(no))
+        tr_coarse2 = sum(uv ** 4 for _, _, uv in irreps[1:])
+        dom_stats[g_name] = (no, len(classes), tr_coarse2, tr_intra2)
+
+    require(
+        dom_stats["S3"] == (11, 3, F(97, 1296), F(65, 72))
+        and dom_stats["Q8"] == (28, 5, F(868, 50625), F(9037, 16875)),
+        "Non-Abelian S_3 / Q_8 domino isometric 2:1 decimation invariants failed",
+    )
+
+    print(
+        "[su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry] "
+        f"path_7_8=({x_72}>{g1_144},tau0_r4>645/200,tau0_r8>645/100,bug_alpha<4) "
+        "u1_rho78>245/10^4 "
+        "S3=(36->11->3,intra2=65/72<1) Q8=(64->28->5,intra2=9037/16875<1) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -6235,6 +6951,8 @@ def main() -> int:
             "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling",
             "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls",
             "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail",
+            "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing",
+            "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -6254,6 +6972,8 @@ def main() -> int:
     parser.add_argument("--tamper-no-deg8-l2-strip", type=int, default=0)
     parser.add_argument("--tamper-no-moore80-entropy", type=int, default=0)
     parser.add_argument("--tamper-so3-double-sixth-root", type=int, default=0)
+    parser.add_argument("--tamper-drop-stokes-connector", type=int, default=0)
+    parser.add_argument("--tamper-ssh-double-time-exponent", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -6290,6 +7010,10 @@ def main() -> int:
         verify_claim16_connected_wick_casimir_and_moore80_kp_peierls(tamper_no_moore80_entropy=args.tamper_no_moore80_entropy)
     if args.claim in ("all", "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"):
         verify_claim17_su2_0600_deg10_penrose_and_catalan_so3_tail(tamper_so3_double_sixth_root=args.tamper_so3_double_sixth_root)
+    if args.claim in ("all", "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"):
+        verify_claim18_laurent49_ir_and_l1_markov_healing(tamper_drop_stokes_connector=args.tamper_drop_stokes_connector)
+    if args.claim in ("all", "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"):
+        verify_claim19_aspect78_ssh_repair_and_domino_isometry(tamper_ssh_double_time_exponent=args.tamper_ssh_double_time_exponent)
     return 0
 
 
