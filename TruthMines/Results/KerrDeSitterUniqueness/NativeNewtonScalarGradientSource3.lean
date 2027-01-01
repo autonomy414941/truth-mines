@@ -107,7 +107,7 @@ theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→�
   · intro i
     exact continuous_ball_memLp2 (hDC.clm_apply continuous_const) c R
   · intro x hx y hy
-    rw [edist_nndist,edist_nndist,←ENNReal.coe_rpow_of_nonneg _ (show 0≤(1/3:ℝ≥0) by positivity),
+    rw [edist_nndist,edist_nndist,←ENNReal.coe_rpow_of_nonneg _ (1/3:ℝ≥0).coe_nonneg,
       ←ENNReal.coe_mul,ENNReal.coe_le_coe]
     have J:dist (WithLp.toLp 2 (fun i:Fin 3=>partialDeriv i N x))
         (WithLp.toLp 2 (fun i:Fin 3=>partialDeriv i N y))≤(H:ℝ)*(dist x y)^((1/3:ℝ≥0):ℝ):=by
