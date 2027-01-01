@@ -164,7 +164,7 @@ to follow from the geometric setup alone. -/
 theorem nativeCornerMatched_normal_density_gradient_bound {h D N:ℝ}
     (hh:0<h)(hD:0≤D)(hN:0≤N):
     ∃C≥0,∀ (S:Space)(T:GlobalTwist S)(left north upper:Bool)
-      (r0 m t₀:ℝ),0<r0→r0<S.μ*Real.pi→r0<Real.pi→h<t₀→h≤Real.pi/4→
+      (r0 m t₀:ℝ),0<r0 → r0<S.μ*Real.pi → r0<Real.pi → h<t₀ → h≤Real.pi/4 →
       let c:=microscopicEuclidean (0,t₀)
       let u:=cornerNormalMatchedDensity S T left north upper r0 m
       let Q:=cornerNormalPotential S left north upper r0
