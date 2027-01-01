@@ -86,7 +86,7 @@ theorem nativeOpenAxis_reference_density_anchor_bounds {Λ J r0 d_in:ℝ}
     funext z
     change Real.log (S.U (physicalTargetPoint S (A z))*S.V (physicalTargetPoint S (A z)))=
       Real.log ((actualTargetBackground S T).ρ (physicalTargetPoint S (A z)))
-    rw [nativeRegularFields_rho]
+    exact congrArg Real.log (congrFun (nativeRegularFields_rho S T) (physicalTargetPoint S (A z))).symm
   have hgD(z:E₂)(hz:z∈K):ContDiffAt ℝ ∞ g (A z):=
     ((physicalCoord_smoothOn S T 0).contDiffAt ((interiorDomain2_open S).mem_nhds (hAi z hz))).log
       (physicalCoord_rho_pos S T (hAi z hz)).ne'
@@ -124,7 +124,7 @@ theorem nativeOpenAxis_reference_density_anchor_bounds {Λ J r0 d_in:ℝ}
     have hk:=hKm z hz
     rw [PiLp.norm_eq_of_L2]
     simp only [Fin.sum_univ_two,Real.norm_eq_abs,sq_abs]
-    apply (Real.sqrt_le_iff (by positivity)).2
+    refine Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
     have hprod0 := mul_nonneg (sub_nonneg.mpr hk.1.2) (show 0≤R+z 0 by linarith [hk.1.1])
     have hprod1 := mul_nonneg (sub_nonneg.mpr hk.2.2) (show 0≤R+z 1 by linarith [hk.2.1])
     have hz0:(z 0)^2≤R^2:=by nlinarith
