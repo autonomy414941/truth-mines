@@ -259,8 +259,10 @@ theorem cornerStatic_log_density_extension {Λ Dstar r c C:ℝ}
     intro z hz
     refine ⟨hz.1,?_⟩
     cases upper
-    · exact ⟨hz.2.1,by linarith [hz.2.2,Real.pi_pos]⟩
-    · exact ⟨by linarith [hz.2.1,Real.pi_pos],hz.2.2⟩
+    · have hzmax : z 1 ≤ Real.pi/4 := hz.2.2
+      exact ⟨hz.2.1,by linarith [Real.pi_pos]⟩
+    · have hzmin : Real.pi/4 ≤ z 1 := hz.2.1
+      exact ⟨by linarith [Real.pi_pos],hz.2.2⟩
   let D0:=2*B^2
   have hD0:0≤D0:=by unfold D0;positivity
   have hDot(p:OrbitPlane)(hp:p∈W):|conformalDot 1 G G p|≤D0:=by
