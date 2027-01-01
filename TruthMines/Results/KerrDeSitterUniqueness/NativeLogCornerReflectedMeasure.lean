@@ -50,8 +50,9 @@ def cornerThetaReflectEquiv (e:ℝ):OrbitPlane≃ᵐOrbitPlane:=
 
 theorem cornerThetaReflect_preserving (e:ℝ):MeasurePreserving (cornerThetaReflectEquiv e) volume volume:=by
   have H:MeasurePreserving (fun y:ℝ=>2*e-y) volume volume:=by
-    simpa only [sub_eq_add_neg,Function.comp_apply] using
-      (measurePreserving_add_left volume (2*e)).comp (Measure.measurePreserving_neg volume)
+    convert (measurePreserving_add_left volume (2*e)).comp (Measure.measurePreserving_neg volume) using 1
+    funext y
+    simp [sub_eq_add_neg,Function.comp_apply]
   have hId:MeasurePreserving (id:ℝ→ℝ) volume volume:=MeasurePreserving.id _
   have HP:=hId.prod H
   rw [Measure.volume_eq_prod] 
@@ -85,7 +86,7 @@ theorem cornerThetaReflect_rect_integral (f:OrbitPlane→ℝ)(e a b l u:ℝ)
   rw [hpre] at HE
   refine ⟨HE.mp hf,?_⟩
   change (∫z in V,f z)=∫z in U,f z
-  rw [←hp.map_eq,setIntegral_map_equiv,hpre]
+  conv_lhs => rw [←hp.map_eq,setIntegral_map_equiv,hpre]
   exact setIntegral_congr_fun hU he
 
 private theorem theta_band_split (f:OrbitPlane→ℝ){a b l c u:ℝ}
@@ -141,7 +142,7 @@ def cornerShiftEquiv (t:ℝ):E₂≃ᵐOrbitPlane:=
 theorem cornerShiftEquiv_apply (t:ℝ)(z:E₂):cornerShiftEquiv t z=(t+z 0,z 1):=by
   change euclideanPlane (horizonAffine t 0 false z)=_
   have H:=horizonAffine_coords t 0 false z
-  simp only [Bool.false_eq_true,if_false,zero_add] at H
+  simp only [Bool.false_eq_true,ite_false,zero_add] at H
   exact Prod.ext H.1 H.2
 
 theorem cornerShiftEquiv_preserving (t:ℝ):MeasurePreserving (cornerShiftEquiv t) volume volume:=
@@ -173,22 +174,24 @@ theorem cornerNormalizedPull_laplacian (M t:ℝ){f:OrbitPlane→ℝ}{z:E₂}
     (hf:ContDiffAt ℝ ∞ f (cornerShiftEquiv t z)):
     Laplacian.laplacian (cornerNormalizedPull M t f) z=
       conformalLaplacian 1 f (cornerShiftEquiv t z)/M:=by
+  have hf':ContDiffAt ℝ ∞ f (euclideanPlane (horizonAffine t 0 false z)):=hf
   have hs:ContDiffAt ℝ ∞ (f∘euclideanPlane) (horizonAffine t 0 false z):=
-    hf.comp _ euclideanPlane.contDiff.contDiffAt
+    hf'.comp _ euclideanPlane.contDiff.contDiffAt
   have h2:ContDiffAt ℝ 2 ((f∘euclideanPlane)∘horizonAffine t 0 false) z:=
     (hs.comp z (horizonAffine_smooth t 0 false).contDiffAt).of_le (by simp)
   rw [cornerNormalizedPull_eq,h2.laplacian_CLM_comp_left,
-    Function.comp_apply,horizonAffine_laplacian t 0 false hs,cornerPacked_laplacian hf]
+    Function.comp_apply,horizonAffine_laplacian t 0 false hs,cornerPacked_laplacian hf']
   change M⁻¹*conformalLaplacian 1 f (cornerShiftEquiv t z)=_
   ring
 
 theorem cornerNormalizedPull_gradSq (M t:ℝ){f:OrbitPlane→ℝ}{z:E₂}
     (hf:DifferentiableAt ℝ f (cornerShiftEquiv t z)):
     gradSq (cornerNormalizedPull M t f) z=conformalDot 1 f f (cornerShiftEquiv t z)/M^2:=by
+  have hf':DifferentiableAt ℝ f (euclideanPlane (horizonAffine t 0 false z)):=hf
   have hs:DifferentiableAt ℝ (f∘euclideanPlane) (horizonAffine t 0 false z):=
-    hf.comp _ euclideanPlane.differentiableAt
+    hf'.comp _ euclideanPlane.differentiableAt
   let g: E₂→ℝ:=(f∘euclideanPlane)∘horizonAffine t 0 false
-  have hd:DifferentiableAt ℝ g z:=hs.comp z (horizonAffine_smooth t 0 false).differentiableAt (by simp)
+  have hd:DifferentiableAt ℝ g z:=hs.comp z (horizonAffine_smooth t 0 false).differentiable (by simp) z
   have hp(i:Fin 2):partialDeriv i (cornerNormalizedPull M t f) z=M⁻¹*partialDeriv i g z:=by
     unfold partialDeriv
     rw [cornerNormalizedPull_eq,
@@ -201,9 +204,9 @@ theorem cornerNormalizedPull_gradSq (M t:ℝ){f:OrbitPlane→ℝ}{z:E₂}
   rw [h1,horizonAffine_gradSq t 0 false hs]
   have h2:gradSq (f∘euclideanPlane) (horizonAffine t 0 false z)=conformalDot 1 f f (cornerShiftEquiv t z):=by
     unfold gradSq
-    rw [Fin.sum_univ_two,plane_partial hf 0,plane_partial hf 1]
-    change _=1⁻¹^2*(orbD 0 f (cornerShiftEquiv t z)*orbD 0 f (cornerShiftEquiv t z))+
-      orbD 1 f (cornerShiftEquiv t z)*orbD 1 f (cornerShiftEquiv t z)
+    rw [Fin.sum_univ_two,plane_partial hf' 0,plane_partial hf' 1]
+    change _=1⁻¹^2*(orbD 0 f (euclideanPlane (horizonAffine t 0 false z))*orbD 0 f (euclideanPlane (horizonAffine t 0 false z)))+
+      orbD 1 f (euclideanPlane (horizonAffine t 0 false z))*orbD 1 f (euclideanPlane (horizonAffine t 0 false z))
     ring
   rw [h2,div_eq_mul_inv,mul_comm (M⁻¹^2),inv_pow]
 
