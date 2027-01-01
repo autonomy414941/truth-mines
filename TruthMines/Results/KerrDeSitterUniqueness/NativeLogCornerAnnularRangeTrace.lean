@@ -45,7 +45,7 @@ the explicit inputs; the whole original annulus need not be good. -/
 theorem logCorner_conditional_annular_range_trace (S:Space)(T:GlobalTwist S)
     (left north upper:Bool){r0 R A B:ℝ}(hr:0<r0)(hrx:r0<S.μ*Real.pi)(hry:r0<Real.pi)
     (hR:0<R)(hRA:R≤A)(hAB:A<B)(hBR:B≤2*R)(hRθ:2*R<Real.pi/2)
-    (m t:ℝ)(ht:2*R≤t){Btw D N:ℝ}(hBtw:0≤Btw)(hD:0≤D)(hN:0≤N)
+    (m t:ℝ)(ht:2*R≤t){Btw D N:ℝ}(hBtw:0≤Btw)(hD:0≤D)(_hN:0≤N)
     (hSmooth:ContDiffOn ℝ ∞ (logCornerHalfDiskCurrent S T left north upper r0 m t) (ball 0 (3*R)))
     (hb:∀z∈upperHalfAnnulusRange A B,|logCornerB S T left north r0 (logCornerCurrentChart upper t z)|≤Btw)
     (hρ:∀z∈upperHalfAnnulusRange A B,logCornerMatchedR S T left north r0 m (logCornerCurrentChart upper t z)≤D)
