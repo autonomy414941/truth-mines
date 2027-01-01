@@ -89,7 +89,8 @@ theorem nativeCornerEscaping_sigmaUnitGradient
     conv_rhs => rw [←he.map_eq,setIntegral_map_equiv,hpre]
   have hpoint(p:OrbitPlane):|orbD 1 u p|≤F (e p)/M:=by
     change |orbD 1 (fun q=>f (cornerProductChart 0 q)-c n) p|≤_
-    rw [orbD_sub (hf.comp (cornerProductChart_smooth 0)) contDiff_const,
+    rw [orbD_sub (F:=fun q=>f (cornerProductChart 0 q)) (H:=fun _=>c n)
+      (hf.comp (cornerProductChart_smooth 0)) contDiff_const p 1,
       show orbD 1 (fun _:OrbitPlane=>c n) p=0 by simp [orbD],sub_zero]
     change |orbD 1 (f∘cornerProductChart 0) p|≤_
     rw [cornerProductChart_orbD 0 (hf.differentiable (by simp) _) 1]
