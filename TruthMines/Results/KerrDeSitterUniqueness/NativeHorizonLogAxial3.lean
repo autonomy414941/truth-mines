@@ -162,7 +162,9 @@ private theorem horizonLogAxial_weighted_equation (S:Space)(T:GlobalTwist S)(rig
     orbD 1 (fun z=>z.1*R z*orbD 1 u z) p=_
   rw [D0,D1,orbD_scale_local 0 _ (((gs 0).comp (horizonOrbit_smooth S right)).differentiable (by simp) p),
     horizonOrbitD S right 0 ((gs 0).differentiable (by simp) q),
-    horizonOrbitD S right 1 ((gs 1).differentiable (by simp) q),horizonDensityProfile_radius]
+    horizonOrbitD S right 1 ((gs 1).differentiable (by simp) q),
+    show -p.1*horizonDensityProfile S right p=-(p.1*horizonDensityProfile S right p) by ring,
+    horizonDensityProfile_radius]
   simp only [ite_true,Fin.isValue,one_ne_zero,ite_false,one_mul]
   have H:=logAxial_flux S T hq
   change S.μ⁻¹^2*orbD 0 (G 0) q+orbD 1 (G 1) q=_
