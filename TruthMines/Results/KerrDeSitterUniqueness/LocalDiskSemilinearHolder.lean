@@ -17,6 +17,8 @@ with the source's true bounded derivative providing its Lipschitz bound.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 600000
+set_option synthInstance.maxHeartbeats 120000
 open Set Filter Metric
 open scoped Topology ContDiff NNReal
 open TruthMines.Core.Analysis.HolderSpaces
@@ -31,8 +33,8 @@ def scalarFieldInclusion {n:ℕ} (i:Fin n) : ℝ→L[ℝ]SemilinearField n :=
     scalarFieldInclusion i a j=if i=j then a else 0 := by
   by_cases h:i=j
   · subst j
-    simp [scalarFieldInclusion,ContinuousLinearMap.smulRight_apply,PiLp.single_apply]
-  · simp [scalarFieldInclusion,ContinuousLinearMap.smulRight_apply,PiLp.single_apply,h]
+    simp [scalarFieldInclusion,ContinuousLinearMap.smulRight_apply]
+  · simp [scalarFieldInclusion,ContinuousLinearMap.smulRight_apply,h]
 
 /-- Assembly of finite scalar functions as an actual Euclidean field. -/
 def assembleHolderField {n m:ℕ} {α:ℝ≥0}
@@ -69,7 +71,7 @@ def holderPair {m:ℕ} {α:ℝ≥0} {A B:Type*}
 @[simp] theorem holderPair_apply {m:ℕ} {α:ℝ≥0} {A B:Type*}
     [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
     (U:BoundedHolder Plane A m α) (V:BoundedHolder Plane B m α) (x:Plane) :
-    holderPair U V x=(U x,V x) := by simp [holderPair,Prod.ext_iff]
+    holderPair U V x=(U x,V x) := by simp [holderPair]
 
 /-- Compose a genuine bounded Hölder field of positive differentiability
 order with a genuinely smooth compactly supported coefficient map. -/
