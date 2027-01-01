@@ -297,7 +297,9 @@ theorem nativeCornerEdgeDensity3_uniform_bounds {Λ r0 δ B d Mmax:ℝ}
         constructor <;> linarith [Real.pi_pos]
     have hdist:x/2≤cornerAngularDistance θ∧cornerAngularDistance θ≤x:=by
       cases upper
-      · simp only [θ,cornerNormalOffset,cornerNormalSign,one_mul,zero_add,cornerAngularDistance]
+      · have hθe:θ=x:=by simp [θ,cornerNormalOffset,cornerNormalSign]
+        rw [hθe]
+        unfold cornerAngularDistance
         exact ⟨le_min (by linarith) (by linarith),min_le_left _ _⟩
       · change x/2≤min (Real.pi/2+(-1)*x) (Real.pi/2-(Real.pi/2+(-1)*x))∧
           min (Real.pi/2+(-1)*x) (Real.pi/2-(Real.pi/2+(-1)*x))≤x
