@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.YangMills4DMassGap.RenyiAngleSpectral
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-! # Even insertion moments without a commutation assumption
 
@@ -83,6 +85,11 @@ theorem even_inner_eq (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) (x : H)
   calc
     _ = ⟪x,(A^k).adjoint ((A^k) x)⟫_ℂ := by rw [ha,two_mul,pow_add,mul_apply_eq_comp]
     _ = _ := by rw [ContinuousLinearMap.adjoint_inner_right,inner_self_eq_norm_sq_to_K]; rfl
+
+/-- The actual operator absolute value has identical even powers. -/
+theorem abs_even_power (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) (k : ℕ) :
+    (CFC.abs A)^(2*k)=A^(2*k) := by
+  rw [pow_mul,pow_two,CFC.abs_mul_abs,hA.star_eq,← pow_two,← pow_mul]
 
 variable (T : ThermalTransfer H)
 

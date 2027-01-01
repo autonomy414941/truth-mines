@@ -13,6 +13,7 @@ measure integral (also when the basis index is not given as countable).
 
 @[expose] public section
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
 
 namespace TruthMines.Results.YangMills4DMassGap.HighMoment
 
@@ -26,20 +27,21 @@ noncomputable section
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
   [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsFiniteMeasure μ]
 
-local notation "E" => Lp ℂ (2:ℝ≥0∞) μ
 
 /-- Actual conjugate kernel row, the Riesz representer of point evaluation of
 the continuous integral operator. -/
-def kernelRow (K : C(X×X,ℂ)) (x : X) : E :=
+def kernelRow (K : C(X×X,ℂ)) (x : X) : (Lp ℂ (2:ℝ≥0∞) μ) :=
   ContinuousMap.toLp 2 μ ℂ ⟨fun y=>star (K (x,y)),by fun_prop⟩
 
+omit [SecondCountableTopology X] in
 theorem kernelRow_continuous (K : C(X×X,ℂ)) : Continuous (kernelRow μ K) := by
   apply (ContinuousMap.toLp 2 μ ℂ).continuous.comp
   apply ContinuousMap.continuous_of_continuous_uncurry
   change Continuous (fun z : X×X=>star (K z))
   fun_prop
 
-theorem kernelRow_inner (K : C(X×X,ℂ)) (x : X) (f : E) :
+omit [SecondCountableTopology X] in
+theorem kernelRow_inner (K : C(X×X,ℂ)) (x : X) (f : (Lp ℂ (2:ℝ≥0∞) μ)) :
     ⟪kernelRow μ K x,f⟫_ℂ=kernelToContinuous μ K f x := by
   rw [kernelToContinuous_apply,L2.inner_def]
   apply integral_congr_ae
@@ -49,6 +51,7 @@ theorem kernelRow_inner (K : C(X×X,ℂ)) (x : X) (f : E) :
   rw [hy,RCLike.inner_apply]
   simp [mul_comm]
 
+omit [SecondCountableTopology X] in
 private theorem norm_toLp_sq (f : C(X,ℂ)) :
     ‖ContinuousMap.toLp 2 μ ℂ f‖^2=∫ x,‖f x‖^2 ∂μ := by
   let v := ContinuousMap.toLp 2 μ ℂ f
@@ -65,12 +68,12 @@ theorem kernelRow_norm_sq (K : C(X×X,ℂ)) (x : X) :
   rw [norm_toLp_sq]
   simp
 
-variable (G : Submodule ℂ E) [CompleteSpace G]
+variable (G : Submodule ℂ (Lp ℂ (2:ℝ≥0∞) μ)) [CompleteSpace G]
 
 /-- The literal kernel action on the physical Hilbert space. This is a
 pointwise operator representation, not a trace or moment bound. -/
 def Represents (A : G→L[ℂ]G) (K : C(X×X,ℂ)) : Prop :=
-  ∀ f : G,(A f:E)=kernelToL2 μ K (f:E)
+  ∀ f : G,(A f:(Lp ℂ (2:ℝ≥0∞) μ))=kernelToL2 μ K (f:(Lp ℂ (2:ℝ≥0∞) μ))
 
 /-- The conjugate rows lie in the physical input space, as for gauge
 invariant kernels; on the full L² space this is automatic. -/
@@ -78,18 +81,19 @@ def RowsIn (K : C(X×X,ℂ)) : Prop := ∀ x,kernelRow μ K x∈G
 
 private theorem row_parseval {ι : Type*} (b : HilbertBasis ι ℂ G)
     (K : C(X×X,ℂ)) (hrow : RowsIn μ G K) (x : X) :
-    HasSum (fun i=>‖kernelToContinuous μ K (b i:E) x‖^2) ‖kernelRow μ K x‖^2 := by
+    HasSum (fun i=>‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2) (‖kernelRow μ K x‖^2) := by
   let v : G := ⟨kernelRow μ K x,hrow x⟩
   have h := Complex.reCLM.hasSum (b.hasSum_inner_mul_inner v v)
-  have h' : HasSum (fun i=>‖kernelToContinuous μ K (b i:E) x‖^2)
+  have h' : HasSum (fun i=>‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2)
       (Complex.reCLM ⟪v,v⟫_ℂ) := by
     refine h.congr_fun fun i=>?_
-    rw [Complex.reCLM_apply,← inner_conj_symm (b i) v,RCLike.conj_mul,
+    rw [Complex.reCLM_apply,← inner_conj_symm v (b i),RCLike.conj_mul,
       ← RCLike.ofReal_pow,RCLike.ofReal_re]
-    rw [norm_inner_symm, G.coe_inner,show (v:E)=kernelRow μ K x from rfl,kernelRow_inner]
+    rw [norm_inner_symm, G.coe_inner,show (v:(Lp ℂ (2:ℝ≥0∞) μ))=kernelRow μ K x from rfl,kernelRow_inner]
   simpa only [Complex.reCLM_apply,inner_self_eq_norm_sq_to_K,← RCLike.ofReal_pow,
       RCLike.ofReal_re] using h'
 
+omit [SecondCountableTopology X] in
 private theorem cintegral_continuous_real : Continuous (fun f : C(X,ℝ)=>∫ x,f x ∂μ) := by
   have he : (fun f : C(X,ℝ)=>∫ x,f x ∂μ) =
       (fun u : Lp ℝ 1 μ=>∫ x,u x ∂μ) ∘ ContinuousMap.toLp 1 μ ℝ := by
@@ -106,8 +110,8 @@ theorem kernel_hasSum_hilbertSchmidt {ι : Type*} (b : HilbertBasis ι ℂ G)
     HasSum (fun i=>‖A (b i)‖^2) (∫ x,∫ y,‖K (x,y)‖^2 ∂μ ∂μ) := by
   classical
   let q (i : ι) : C(X,ℝ) :=
-    ⟨fun x=>‖kernelToContinuous μ K (b i:E) x‖^2,
-      (kernelToContinuous μ K (b i:E)).continuous.norm.pow 2⟩
+    ⟨fun x=>‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2,
+      (kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ))).continuous.norm.pow 2⟩
   let F (s : Finset ι) : C(X,ℝ) := ∑ i∈s,q i
   let f : C(X,ℝ) := ⟨fun x=>‖kernelRow μ K x‖^2,(kernelRow_continuous μ K).norm.pow 2⟩
   have hm : Monotone F := by
@@ -120,9 +124,9 @@ theorem kernel_hasSum_hilbertSchmidt {ι : Type*} (b : HilbertBasis ι ℂ G)
       simpa only [F,ContinuousMap.sum_apply] using (row_parseval μ G b K hrows x)
   have h := (cintegral_continuous_real μ).continuousAt.tendsto.comp ht
   have hi (i : ι) : ‖A (b i)‖^2=∫ x,q i x ∂μ := by
-    change ‖(A (b i):E)‖^2=_
-    rw [hA,show kernelToL2 μ K (b i:E)=ContinuousMap.toLp 2 μ ℂ
-      (kernelToContinuous μ K (b i:E)) from rfl,norm_toLp_sq]
+    change ‖(A (b i):(Lp ℂ (2:ℝ≥0∞) μ))‖^2=_
+    rw [hA,show kernelToL2 μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ))=ContinuousMap.toLp 2 μ ℂ
+      (kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ))) from rfl,norm_toLp_sq]
   change Tendsto (fun s : Finset ι=>∫ x,F s x ∂μ) atTop (𝓝 (∫ x,f x ∂μ)) at h
   have he (s : Finset ι) : (∫ x,F s x ∂μ)=∑ i∈s,‖A (b i)‖^2 := by
     simp only [F,ContinuousMap.sum_apply,hi]
