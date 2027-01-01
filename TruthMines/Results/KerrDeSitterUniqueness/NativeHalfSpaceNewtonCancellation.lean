@@ -47,17 +47,17 @@ theorem halfSpace_tangential_partial_integral_zero {m:ℕ}
     funext y
     by_cases h:k=i
     · subst k
-      simp [F,stdBasis,PiLp.ofLp_smul,EuclideanSpace.single]
-    · simp [F,stdBasis,PiLp.ofLp_smul,EuclideanSpace.single,h,Ne.symm h]
+      simp [F,stdBasis,EuclideanSpace.single]
+    · simp [F,stdBasis,EuclideanSpace.single,h]
   have hdiv(y:E (m+1))(hy:y∈H):
       (∑k:Fin (m+1),fderivWithin ℝ (fun z=>F z k) H y (stdBasis k))=partialDeriv i f y:=by
     rw [Finset.sum_eq_single i]
-    · rw [hcoord i,if_pos rfl,((hf.differentiable (by simp) y).hasFDerivAt.hasFDerivWithinAt).fderivWithin
+    · rw [hcoord i,ite_eq_left rfl,((hf.differentiable (by simp) y).hasFDerivAt.hasFDerivWithinAt).fderivWithin
         (uniqueDiffOn_halfSpaceSet m y hy)]
       rfl
     · intro k _ hk
-      rw [hcoord k,if_neg hk,fderivWithin_const]
-      rfl
+      rw [hcoord k,ite_eq_right hk]
+      simp
     · simp
   have hbd(y':E m):F (halfSpaceEmbedding m y') 0=0:=by
     have J:=congrFun (hcoord 0) (halfSpaceEmbedding m y')
@@ -79,9 +79,9 @@ private theorem halfSpace_partial_comp_sub {n:ℕ}(g:E n→ℝ)(hg:ContDiff ℝ 
     partialDeriv i (fun w=>g (x-w)) y= -partialDeriv i g (x-y):=by
   have H:=((hg.differentiable (by simp) (x-y)).hasFDerivAt.comp y
     ((hasFDerivAt_const (c:=x) y).sub (hasFDerivAt_id y)))
-  unfold partialDeriv
+  change fderiv ℝ (g ∘ fun w:E n=>x-w) y (stdBasis i)=_
   rw [H.fderiv]
-  simp
+  simp [partialDeriv]
 
 /-- Actual tangential integration by parts for the smooth truncated
 Newton kernel. Both integrands are ordinarily integrable on the
@@ -136,7 +136,6 @@ theorem cutGamma_halfSpace_tangential_separated_bound {m:ℕ}(hm:2≤m)
   let H:=halfSpaceSet m
   let C:=δ^(1-(m+1:ℕ):ℝ)/euclideanSurfaceMass (m+1)
   have hS:0<euclideanSurfaceMass (m+1):=euclideanSurfaceMass_pos (by omega)
-  have hC:0≤C:=div_nonneg (Real.rpow_nonneg hδ.le _) hS.le
   obtain ⟨_,hA,hE⟩:=cutGamma_halfSpace_tangential_cancellation hε χ hχ hχc i j hi x
   have heq(y:E (m+1))(hy:y∈H):
       partialDeriv i χ y*partialDeriv j (cutGamma ε) (x-y)=
@@ -165,7 +164,10 @@ theorem cutGamma_halfSpace_tangential_separated_bound {m:ℕ}(hm:2≤m)
         exact ((fderiv ℝ (gamma (m+1)) (x-y)).le_opNorm (stdBasis j)).trans_eq (by rw [norm_stdBasis,mul_one])
       rw [gamma_fderiv_norm (by omega : 3≤m+1) hn] at hj
       have hpow:‖x-y‖^(1-(m+1:ℕ):ℝ)≤δ^(1-(m+1:ℕ):ℝ):=
-        Real.rpow_le_rpow_of_nonpos hδ hd (by push_cast;have Hm:(2:ℝ)≤m:=by exact_mod_cast hm;linarith)
+        Real.rpow_le_rpow_of_nonpos hδ hd (by
+          have Hm : (0:ℝ)≤m := Nat.cast_nonneg m
+          push_cast
+          linarith)
       have HJ:|partialDeriv j (gamma (m+1)) (x-y)|≤C:=
         hj.trans (div_le_div_of_nonneg_right hpow hS.le)
       rw [abs_mul,mul_comm]
@@ -193,10 +195,13 @@ theorem cutGamma_halfSpace_tangential_local_bound {m:ℕ}(hm:2≤m)
   have hsep(y:E (m+1))(_:y∈halfSpaceSet m)(hy:partialDeriv i χ y≠0):R≤‖x-y‖:=by
     have hnot:y∉ball c (2*R):=by
       intro h
-      have hG:χ=ᶠ[𝓝 y](fun _=>1):=((isOpen_ball.mem_nhds h).mono hχ1)
+      have hG:χ=ᶠ[𝓝 y](fun _=>1):=by
+        filter_upwards [isOpen_ball.mem_nhds h] with z hz
+        exact hχ1 hz
       apply hy
       unfold partialDeriv
       rw [hG.fderiv_eq,fderiv_const_apply]
+      rfl
     have hd:2*R≤dist y c:=not_lt.mp hnot
     have hx':dist x c≤R:=hx
     have J:=dist_triangle y x c
