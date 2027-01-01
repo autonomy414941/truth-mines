@@ -85,8 +85,7 @@ theorem exists_positive_tail_supremum_sequence {ι Θ:Type*}
     have hnm : (n:ℝ)≤(m:ℝ) := by exact_mod_cast hm
     linarith [htN m]
   have heta:Tendsto η atTop (𝓝 0):=by
-    simpa only [η,one_div,Function.comp_apply] using
-      (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x:=1))))
+    simpa [η] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   have hcenter:Tendsto (fun n=>u (i n) (t n) (θ n)) atTop (𝓝 L):=by
     have h0:Tendsto (fun n=>L-η n) atTop (𝓝 L):=by simpa using tendsto_const_nhds.sub heta
     have h1:Tendsto (fun n=>L+η n) atTop (𝓝 L):=by simpa using tendsto_const_nhds.add heta
