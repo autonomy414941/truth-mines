@@ -10,7 +10,7 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set Metric MeasureTheory
+open Set Metric MeasureTheory Filter
 open scoped ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
