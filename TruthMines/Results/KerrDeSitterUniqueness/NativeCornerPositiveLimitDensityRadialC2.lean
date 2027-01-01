@@ -108,7 +108,7 @@ theorem nativeCornerD0Normalized_positive_limit_density_radial_C2
     hv1 hv hp hσ hpos hzero hodd₀ hodd₁ hc hC hsine hQ hP hE
     (fun k hk=>(hQall k hk).2) (fun k hk=>(hQall k hk).1)
   have H0:=nativeCornerD0Normalized_positive_limit_uniform_edge_holder
-    hΛ hr hry hrδ hδ hδπ hB hd hMmax hdstar hDstar left north S T t ht hclass hwin v hlim
+    hΛ hr hry hrδ hδ hδπ hB hd hMmax hdstar left north S T t ht hclass hwin v hlim
   obtain ⟨rB,hrB,hBπ,HB,HEven⟩:=cornerStatic_edge_density_quotient_uniform v hv1 H0 hzero hodd₀ hodd₁ hc hC hsine
   obtain ⟨r,hr',hrπ,R,hR,hR8,hR16,M,hM,W,hW,L,hL,D,hD',KH,g,HS⟩:=
     nativeCornerD0Normalized_positive_limit_signed_conformal_extension
