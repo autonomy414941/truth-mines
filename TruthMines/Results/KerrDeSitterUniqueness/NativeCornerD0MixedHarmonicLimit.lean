@@ -34,7 +34,6 @@ theorem cornerSineMoment_const_mul (c:ℝ):
       fun θ=>c*Real.sin (2*θ)^2:=by funext θ;ring
   rw [E,intervalIntegral.integral_const_mul,corner_sine_square_integral]
   field_simp
-  ring
 
 /-- The true time derivative of a smooth local limit is determined
 by a two-mode expression on the entire principal strip. -/
@@ -50,9 +49,9 @@ theorem cornerMixedMode_center_time_derivative {v:E₂→ℝ}{g:E₂→DiskJet1}
   have hp:HasDerivAt (fun s:ℝ=>(s,θ)) ((1:ℝ),0) 0:=
     (hasDerivAt_id 0).prodMk (hasDerivAt_const 0 θ)
   have hZ:microscopicEuclideanCLM ((1:ℝ),0)=stdBasis 0:=by
-    ext i;fin_cases i <;> simp [microscopicEuclideanCLM,microscopicEuclidean,stdBasis]
+    ext i;fin_cases i <;> simp [microscopicEuclideanCLM,stdBasis]
   have hX:HasDerivAt (fun s:ℝ=>microscopicEuclidean (s,θ)) (stdBasis 0) 0:=by
-    simpa only [hZ,Function.comp_def] using
+    simpa only [hZ,Function.comp_def,microscopicEuclideanCLM_apply] using
       (microscopicEuclideanCLM.hasFDerivAt.comp_hasDerivAt 0 hp)
   have D:HasDerivAt (fun s:ℝ=>v (microscopicEuclidean (s,θ))) (g x (stdBasis 0)) 0:=
     (hder x hx).comp_hasDerivAt 0 hX
@@ -64,8 +63,7 @@ theorem cornerMixedMode_center_time_derivative {v:E₂→ℝ}{g:E₂→DiskJet1}
   have D₂:HasDerivAt (fun s:ℝ=>(A*Real.exp (2*s)+B*Real.exp (-2*s))*Real.sin (2*θ))
       (2*(A-B)*Real.sin (2*θ)) 0:=by
     convert D₁.mul_const (Real.sin (2*θ)) using 1
-    simp
-    ring
+    simp [id] <;> ring
   exact D.unique D₂
 
 /-- A vanishing-density compact-local C1 limit in the turning regime
@@ -131,6 +129,7 @@ theorem nativeCornerD0Normalized_limit_mixed_harmonic
     apply intervalIntegral.integral_congr
     intro θ hθ
     rw [uIcc_of_le (by positivity:0≤Real.pi/2)] at hθ
+    change v (microscopicEuclidean (0,θ))*Real.sin (2*θ)=((A+B₀)*Real.sin (2*θ))*Real.sin (2*θ)
     rw [he 0 θ hθ]
     simp
   rw [Hcenter,cornerSineMoment_const_mul] at Hval
@@ -139,6 +138,7 @@ theorem nativeCornerD0Normalized_limit_mixed_harmonic
     apply intervalIntegral.integral_congr
     intro θ hθ
     rw [uIcc_of_le (by positivity:0≤Real.pi/2)] at hθ
+    change g (microscopicEuclidean (0,θ)) (stdBasis 0)*Real.sin (2*θ)=((2*(A-B₀))*Real.sin (2*θ))*Real.sin (2*θ)
     rw [cornerMixedMode_center_time_derivative hder he hθ]
   rw [HDcenter,cornerSineMoment_const_mul] at Hder
   obtain ⟨tmin,_,_,_,_,_,Hpos⟩:=nativeCornerD0NormalizedDensity_uniform
