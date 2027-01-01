@@ -74,15 +74,15 @@ private theorem polar_gamma_test {n:ℕ}(hn:3≤n){f:E n→ℝ}(hf:Continuous f)
   filter_upwards with r
   by_cases hr:0<r
   · rw [indicator_of_mem (show r∈Ioi (0:ℝ) from hr),sphereGamma_mul hr]
-    have E:r^(n-1)*(r^((2:ℝ)-n)/(((2:ℝ)-n)*euclideanSurfaceMass n)*sphereIntegral f r)=
+    have hE:r^(n-1)*(r^((2:ℝ)-n)/(((2:ℝ)-n)*euclideanSurfaceMass n)*sphereIntegral f r)=
         r*sphereIntegral f r*(((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹:=by
       calc
         _=(r^((2:ℝ)-n)*r^(n-1))*sphereIntegral f r*(((2:ℝ)-n)*euclideanSurfaceMass n)⁻¹:=by ring
         _=_:=by rw [pow_radius_cancel (by omega) hr,
           show ((2:ℝ)-n)+(n:ℝ)-1=1 by ring,Real.rpow_one]
-    rw [E]
+    rw [hE]
     by_cases hlt:r<R
-    · exact (indicator_of_mem (show r∈Ioo 0 R from ⟨hr,hlt⟩) _).symm
+    · rw [indicator_of_mem (show r∈Ioo 0 R from ⟨hr,hlt⟩)]
     · rw [indicator_of_notMem (show r∉Ioo 0 R from fun h=>hlt h.2)]
       have H:sphereIntegral f r=0:=by
         unfold sphereIntegral
@@ -157,7 +157,7 @@ theorem gamma_distribution_identity {n:ℕ}(hn:3≤n)(φ:E n→ℝ)
       funext w
       have hw:‖(w:E n)‖=1:=by simpa only [mem_sphere,dist_zero_right] using w.property
       have he:R≤‖R•(w:E n)‖:=by rw [norm_smul,hw,mul_one,Real.norm_eq_abs,abs_of_pos hR]
-      rw [fderiv_of_notMem_tsupport ℝ (hv _ he),ContinuousLinearMap.zero_apply]
+      rw [fderiv_of_notMem_tsupport ℝ (hv _ he),zero_apply]
     simp [J]
   have hMR:M R=0:=by
     unfold M sphereIntegral
