@@ -45,7 +45,7 @@ theorem secondBlowup_selected_positive_mass {N:ℝ}(hN:0≤N):
   have hM:ContinuousOn M (ball x R):=
     Real.continuous_sqrt.comp_continuousOn ((hyperbolicEnergy_continuousOn hU hp hY).mono hsub)
   obtain ⟨y,hy,hMy,hyp,hball,hE⟩:=doubling_selection (k:=8) (by norm_num) hR hM
-    (fun _ _=>Real.sqrt_nonneg _) (by change 2*8<M x*R;dsimp [M];linarith)
+    (fun _ _=>Real.sqrt_nonneg _) (by dsimp [M];linarith)
   let r:ℝ:=(M y)⁻¹
   have hr:0<r:=inv_pos.mpr hyp
   have hrL:r≤R/L:=by
