@@ -178,7 +178,7 @@ theorem cornerLegendre_slice_constant_of_positive_modes_zero
     (fun _ hθ=>mul_nonneg (cornerLegendreWeight_nonneg hθ) (abs_nonneg _))
   have hI:I=0:=by
     by_contra hne
-    have hip:0<I:=lt_of_le_of_ne I0 hne.symm
+    have hip:0<I:=lt_of_le_of_ne I0 (Ne.symm hne)
     let ε:=I/(2*(J+1))
     have he:0<ε:=by dsimp [ε];positivity
     let G:=g∘cornerLegendreCoordinateInverse
@@ -205,16 +205,17 @@ theorem cornerLegendre_slice_constant_of_positive_modes_zero
       have he':|g θ-p.eval (cornerLegendreCoordinate θ)|≤ε:=by
         rw [abs_sub_comm]
         exact (ha θ hθ).le
-      have HH:g θ*(g θ-p.eval (cornerLegendreCoordinate θ))≤|g θ|*ε:=by
+      have HH:g θ*(g θ-p.eval (cornerLegendreCoordinate θ))≤|g θ| * ε:=by
         calc
           _≤|g θ*(g θ-p.eval (cornerLegendreCoordinate θ))|:=le_abs_self _
           _=|g θ| * |g θ-p.eval (cornerLegendreCoordinate θ)|:=abs_mul _ _
           _≤_:=mul_le_mul_of_nonneg_left he' (abs_nonneg _)
       have P:=mul_le_mul_of_nonneg_left HH (cornerLegendreWeight_nonneg hθ)
-      change w θ*(g θ*(g θ-p.eval (cornerLegendreCoordinate θ)))≤w θ*(|g θ|*ε) at P
+      change w θ*(g θ*(g θ-p.eval (cornerLegendreCoordinate θ)))≤w θ*(|g θ| * ε) at P
       nlinarith only [P]
+    have hP0:(∫θ in (0:ℝ)..Real.pi/2,w θ*g θ*p.eval (cornerLegendreCoordinate θ))=0:=hP p
     rw [intervalIntegral.integral_add (hc2.intervalIntegrable_of_Icc (by positivity))
-      (hc3.intervalIntegrable_of_Icc (by positivity)),intervalIntegral.integral_const_mul,hP p,zero_add] at H
+      (hc3.intervalIntegrable_of_Icc (by positivity)),intervalIntegral.integral_const_mul,hP0,zero_add] at H
     change I≤ε*J at H
     have E:ε*(J+1)=I/2:=by dsimp [ε];field_simp [show J+1≠0 by positivity]
     nlinarith only [E,H,he,hip]
@@ -232,7 +233,7 @@ theorem cornerLegendre_slice_constant_of_positive_modes_zero
   have hgAE:g=ᵐ[volume.restrict (Ioo (0:ℝ) (Real.pi/2))] (fun _=>0):=
     (ae_restrict_iff' measurableSet_Ioo).2 (Eventually.of_forall hprod)
   rw [Measure.restrict_congr_set Ioo_ae_eq_Icc] at hgAE
-  have hg:=Measure.eqOn_Icc_of_ae_eq volume (show (0:ℝ)≠Real.pi/2 by positivity)
+  have hg:=Measure.eqOn_Icc_of_ae_eq volume (show (0:ℝ)≠Real.pi/2 from ne_of_lt (by positivity))
     hgAE gc continuousOn_const
   intro θ hθ
   have H:g θ=0:=hg hθ
