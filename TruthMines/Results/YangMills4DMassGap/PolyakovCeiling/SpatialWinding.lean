@@ -98,9 +98,14 @@ private theorem sliceHolonomy_eq {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
       change (sliceLift (spatialSliceAt U t)) (x,d.succ) *
         straightHolonomy (sliceLift (spatialSliceAt U t)) d.succ k (shiftSite x d.succ) =
         U (insertTime t x,d.succ) * straightHolonomy U d.succ k (shiftSite (insertTime t x) d.succ)
-      rw [ih,insertTime_shift]
-      congr 1
-      simp only [sliceLift, dite_eq_left (Fin.succ_ne_zero d), spatialSliceAt, insertTime]
+      calc
+        _ = (sliceLift (spatialSliceAt U t)) (x,d.succ) *
+            straightHolonomy U d.succ k (insertTime t (shiftSite x d.succ)) :=
+          congrArg (fun a => (sliceLift (spatialSliceAt U t)) (x,d.succ)*a) (ih _)
+        _ = _ := by
+          rw [insertTime_shift]
+          congr 1
+          simp only [sliceLift, dite_eq_left (Fin.succ_ne_zero d), spatialSliceAt, insertTime]
 
 theorem spatialWinding_at_time {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
     (t : ZMod n) (d : Fin 3) :
@@ -152,14 +157,14 @@ private theorem adjacentWord_slice {n : ℕ} [NeZero n] (hn : 2 ≤ n)
   · simp [ht, adjacentWord, Word.pad, Word.width]
   · by_cases h1 : t=1
     · subst t
-      rw [ZMod.val_one'' (by omega : n ≠ 1), if_neg ht, if_pos rfl]
+      rw [ZMod.val_one'' (by omega : n ≠ 1), ite_eq_right ht, ite_eq_left rfl]
       rfl
     · have hval0 : t.val ≠ 0 := fun h => ht (by
         rw [← ZMod.natCast_zmod_val t, h, Nat.cast_zero])
       have hval1 : t.val ≠ 1 := fun h => h1 (by
         rw [← ZMod.natCast_zmod_val t, h, Nat.cast_one])
       obtain ⟨k,hk⟩ : ∃ k, t.val=k+2 := ⟨t.val-2, by omega⟩
-      rw [if_neg ht, if_neg h1, hk]
+      rw [ite_eq_right ht, ite_eq_right h1, hk]
       change (List.replicate (n-2) (1:SliceObs S 2))[k]?.getD 1 = 1
       simp
 
@@ -176,7 +181,7 @@ theorem initialWord_expectation {n : ℕ} [NeZero n] (β : ℝ) (F : SliceObs S 
   calc
     _ = (if (0:ZMod n)=0 then F else 1).1 (spatialSliceAt U 0) := by
       apply Finset.prod_eq_single (0 : ZMod n)
-      · intro b _ hb; simp [hb, SliceObs.instOne]
+      · intro b _ hb; rw [ite_eq_right hb]; rfl
       · simp
     _ = _ := by simp
 
@@ -201,14 +206,15 @@ theorem adjacentWord_expectation {n : ℕ} [NeZero n] (hn : 2 ≤ n) (β : ℝ)
   have he : Finset.univ.filter (fun t : ZMod n => t=0 ∨ t=1) = {0,1} := by
     ext t; simp
   rw [he, Finset.prod_insert (by simpa using h01)]
-  simp only [Finset.prod_singleton, if_pos rfl, if_neg (Ne.symm h01)]
+  simp only [Finset.prod_singleton, ite_eq_right (Ne.symm h01)]
   have hh : (∏ t ∈ Finset.univ.filter (fun t : ZMod n => ¬(t=0 ∨ t=1)),
       (if t=0 then F else if t=1 then G else 1).1 (spatialSliceAt U t))=1 := by
     apply Finset.prod_eq_one
     intro t ht
     have h := (Finset.mem_filter.mp ht).2
     simp only [not_or] at h
-    simp [h.1,h.2,SliceObs.instOne]
+    rw [ite_eq_right h.1, ite_eq_right h.2]; rfl
   rw [hh,mul_one]
+  simp only [ite_true]
 
 end TruthMines.Results.YangMills4DMassGap.PolyakovCeiling
