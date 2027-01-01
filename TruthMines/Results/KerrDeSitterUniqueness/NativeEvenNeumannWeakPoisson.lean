@@ -308,5 +308,211 @@ private theorem neumann_error_tendsto {R s:ℝ}(hR:0<R)
     simpa [Function.comp_def,Real.zero_rpow (show (α:ℝ)≠0 from hα.ne')] using H.const_mul (C*8*R)
   exact squeeze_zero_norm (fun n=>by simpa only [Real.norm_eq_abs] using hErr n) hlim
 
+private theorem neumann_compact_C1_extension {U K:Set E₂}(hU:IsOpen U)(hK:IsCompact K)
+    (hKU:K⊆U){u:E₂→ℝ}(hu:ContDiffOn ℝ 1 u U):
+    ∃w:E₂→ℝ,ContDiff ℝ 1 w∧∀z∈K,w=ᶠ[𝓝 z]u:=by
+  obtain ⟨χ,hχ,_,hχsub,hone⟩:=exists_compact_neighborhood_cutoff hK hU hKU
+  let w:=fun z=>χ z*u z
+  have hw:ContDiff ℝ 1 w:=by
+    apply contDiff_iff_contDiffAt.mpr
+    intro z
+    by_cases hz:z∈U
+    · exact (hχ.contDiffAt.of_le (by simp)).mul (hu.contDiffAt (hU.mem_nhds hz))
+    · have hnot:z∉tsupport χ:=fun h=>hz (hχsub h)
+      apply contDiffAt_const.congr_of_eventuallyEq (c:=(0:ℝ))
+      filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with y hy
+      change w y=0
+      simp [w,image_eq_zero_of_notMem_tsupport hy]
+  exact ⟨w,hw,fun z hz=>(hone z hz).mono fun y hy=>by simp [w,hy]⟩
+
+/-- Weak Poisson across a flat seam from a C¹ solution with true
+zero normal derivative and a Holder first jet. The classical
+equation is required only off the seam. -/
+theorem signed_normal_zero_weak_poisson {R s:ℝ}(hR:0<R)
+    (u F:E₂→ℝ)(hC:ContDiffOn ℝ 1 u (ball (microscopicEuclidean (s,0)) R))
+    {α K:ℝ≥0}(hα:0<α)
+    (hH:HolderOnWith K α (fderiv ℝ u) (closedBall (microscopicEuclidean (s,0)) R))
+    (hN:∀z:E₂,z 1=0→z∈closedBall (microscopicEuclidean (s,0)) R→partialDeriv 1 u z=0)
+    (hF:ContinuousOn F (ball (microscopicEuclidean (s,0)) R))
+    (hSmooth:ContDiffOn ℝ ∞ u (ball (microscopicEuclidean (s,0)) R∩{z:E₂|z 1≠0}))
+    (hEq:∀z∈ball (microscopicEuclidean (s,0)) R∩{z:E₂|z 1≠0},Δ u z=F z)
+    (φ:E₂→ℝ)(hφ:IsSmoothTestOn (ball (microscopicEuclidean (s,0)) R) φ):
+    Integrable (fun z=>u z*Δ φ z)∧Integrable (fun z=>F z*φ z)∧
+      (∫z,u z*Δ φ z)=∫z,F z*φ z:=by
+  let B:=ball (microscopicEuclidean (s,0)) R
+  let V:=B∩{z:E₂|z 1≠0}
+  let T:=tsupport φ
+  let A:=fun z=>partialDeriv 0 u z*partialDeriv 0 φ z+partialDeriv 1 u z*partialDeriv 1 φ z
+  let G:=fun z=>F z*φ z
+  let E:=fun n:ℕ=>fun z:E₂=>deriv (neumannCut n) (z 1)*φ z*partialDeriv 1 u z
+  have hT:IsCompact T:=hφ.2.1
+  have hTB:T⊆B:=hφ.2.2
+  have hV:IsOpen V:=isOpen_ball.inter
+    (isOpen_compl_singleton.preimage (EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).continuous)
+  have hpart(i:Fin 2):ContinuousOn (partialDeriv i u) B:=
+    (hC.continuousOn_fderiv_of_isOpen isOpen_ball le_rfl).clm_apply continuousOn_const
+  have hφ0(i:Fin 2)(z:E₂)(hz:z∉T):partialDeriv i φ z=0:=
+    image_eq_zero_of_notMem_tsupport (fun h=>hz (IsSmoothTestOn.tsupport_partialDeriv_subset_tsupport φ i h))
+  have hAI:Integrable A:=neumann_compact_integrable hT
+    ((((hpart 0).mul (hφ.continuous_partialDeriv 0).continuousOn).add
+      ((hpart 1).mul (hφ.continuous_partialDeriv 1).continuousOn)).mono hTB)
+    (fun z hz=>by simp [A,hφ0 0 z hz,hφ0 1 z hz])
+  have hGI:Integrable G:=neumann_compact_integrable hT
+    ((hF.mul hφ.continuous.continuousOn).mono hTB)
+    (fun z hz=>by simp [G,image_eq_zero_of_notMem_tsupport hz])
+  obtain ⟨hEI,hEL⟩:=neumann_error_tendsto hR u φ hφ hα hH hN hC
+  have hGreen(n:ℕ):(∫z,neumannCut n (z 1)*A z)+(∫z,E n z)= -(∫z,neumannCut n (z 1)*G z):=by
+    let ψ:=neumannCutTest n φ
+    have hψ:IsSmoothTestOn V ψ:=neumannCutTest_isSmooth hφ n
+    have hD(z:E₂)(hz:z∈V):conductivityDiv (fun _=>1) u z= -(-2*F z)*(1:ℝ)/2:=by
+      unfold conductivityDiv
+      simp only [one_mul]
+      rw [←euclidean_laplacian_eq_partial_sum (hSmooth.contDiffAt (hV.mem_nhds hz)),hEq z hz]
+      ring
+    have J:=compact_conductivity_green hV contDiffOn_const hSmooth hD hψ
+    have eA:(fun z=>cornerWeightedGradientPair (fun _=>1) u ψ z)=
+        fun z=>neumannCut n (z 1)*A z+E n z:=by
+      funext z
+      unfold cornerWeightedGradientPair ψ A E
+      rw [neumannCutTest_partial hφ.1,neumannCutTest_partial hφ.1]
+      simp
+      ring
+    have eG:(fun z=>(-2*F z)*(1:ℝ)*ψ z/2)=fun z=> -(neumannCut n (z 1)*G z):=by
+      funext z
+      unfold ψ neumannCutTest G
+      ring
+    rw [eA,eG,integral_add (neumannCut_mul_integrable hAI n) (hEI n),integral_neg] at J
+    exact J
+  have hAL:=neumannCut_mul_tendsto hAI
+  have hGL:=neumannCut_mul_tendsto hGI
+  have hLim:=hAL.add hEL
+  rw [add_zero] at hLim
+  have hWeak:(∫z,A z)= -(∫z,G z):=
+    tendsto_nhds_unique hLim (hGL.neg.congr' (Eventually.of_forall fun n=>(hGreen n).symm))
+  obtain ⟨w,hw,hwEq⟩:=neumann_compact_C1_extension isOpen_ball hT hTB hC
+  have hIP(i:Fin 2):
+      Integrable (fun z=>u z*partialDeriv i (partialDeriv i φ) z)∧
+      Integrable (fun z=>partialDeriv i u z*partialDeriv i φ z)∧
+      (∫z,u z*partialDeriv i (partialDeriv i φ) z)=
+        -(∫z,partialDeriv i u z*partialDeriv i φ z):=by
+    have H:=hφ.partialDeriv_test i
+    have EI(z:E₂):u z*partialDeriv i (partialDeriv i φ) z=
+        w z*partialDeriv i (partialDeriv i φ) z:=by
+      by_cases hz:z∈T
+      · rw [(hwEq z hz).eq_of_nhds]
+      · have Hnot:z∉tsupport (partialDeriv i (partialDeriv i φ)):=
+          fun k=>hz (IsSmoothTestOn.tsupport_partialDeriv_subset_tsupport φ i
+            (IsSmoothTestOn.tsupport_partialDeriv_subset_tsupport (partialDeriv i φ) i k))
+        rw [image_eq_zero_of_notMem_tsupport Hnot,mul_zero,mul_zero]
+    have ED(z:E₂):partialDeriv i u z*partialDeriv i φ z=partialDeriv i w z*partialDeriv i φ z:=by
+      by_cases hz:z∈T
+      · change fderiv ℝ u z (stdBasis i)*partialDeriv i φ z=_
+        rw [(hwEq z hz).fderiv_eq]
+        rfl
+      · rw [hφ0 i z hz,mul_zero,mul_zero]
+    have h1:Integrable (fun z=>w z*partialDeriv i (partialDeriv i φ) z):=
+      (hw.continuous.mul (H.continuous_partialDeriv i)).integrable_of_hasCompactSupport
+        (H.hasCompactSupport_partialDeriv i).mul_left
+    have h2:Integrable (fun z=>partialDeriv i w z*partialDeriv i φ z):=
+      (((hw.continuous_fderiv one_ne_zero).clm_apply continuous_const).mul
+        (hφ.continuous_partialDeriv i)).integrable_of_hasCompactSupport (hφ.hasCompactSupport_partialDeriv i).mul_left
+    refine ⟨h1.congr (Eventually.of_forall fun z=>(EI z).symm),h2.congr (Eventually.of_forall fun z=>(ED z).symm),?_⟩
+    rw [integral_congr_ae (Eventually.of_forall EI),integral_congr_ae (Eventually.of_forall ED)]
+    exact (show IsC1TestOn B (partialDeriv i φ) from ⟨H.contDiff_one,H.2.1,H.2.2⟩).integral_mul_fderiv
+      (μ:=volume) hw (stdBasis i)
+  have hLap(z:E₂):u z*Δ φ z=u z*partialDeriv 0 (partialDeriv 0 φ) z+
+      u z*partialDeriv 1 (partialDeriv 1 φ) z:=by
+    rw [euclidean_laplacian_eq_partial_sum hφ.1.contDiffAt,Fin.sum_univ_two]
+    ring
+  have hL1:Integrable (fun z=>u z*Δ φ z):=
+    ((hIP 0).1.add (hIP 1).1).congr (Eventually.of_forall fun z=>(hLap z).symm)
+  refine ⟨hL1,hGI,?_⟩
+  rw [integral_congr_ae (Eventually.of_forall hLap),integral_add (hIP 0).1 (hIP 1).1,
+    (hIP 0).2.2,(hIP 1).2.2,←neg_add,←integral_add (hIP 0).2.1 (hIP 1).2.1]
+  change -(∫z,A z)=∫z,G z
+  rw [hWeak,neg_neg]
+
+/-- True even Neumann reflection of the signed C¹ field. The
+positive-side equation has a genuine Holder right-hand side
+on the closed half-ball. Its literal even extension is Holder
+on the entire ball, and the reflected field satisfies the weak
+Poisson compact-test identity there. -/
+theorem evenLineExtension_weak_poisson {r R s:ℝ}(hR:0<R)(hRr:R<r)
+    (f F:E₂→ℝ)(hf:ContDiffOn ℝ 1 f (nativeCornerStrip (-r) r))
+    (hN:∀t:ℝ,partialDeriv 1 f (microscopicEuclidean (t,0))=0)
+    {α K β J:ℝ≥0}(hα:0<α)(hβ:0<β)
+    (hH:HolderOnWith K α (fderiv ℝ f) (closedBall (microscopicEuclidean (s,0)) R))
+    (hF:HolderOnWith J β F (closedBall (microscopicEuclidean (s,0)) R∩{z:E₂|0≤z 1}))
+    (hSmooth:ContDiffOn ℝ ∞ f (nativeCornerStrip 0 r))
+    (hEq:∀z∈nativeCornerStrip 0 r,Δ f z=F z):
+    let u:=evenLineExtension f
+    let G:=evenLineExtension F
+    let B:=ball (microscopicEuclidean (s,0)) R
+    ContDiffOn ℝ 1 u B∧
+      HolderOnWith (2*K) α (fderiv ℝ u) (closedBall (microscopicEuclidean (s,0)) R)∧
+      HolderOnWith J β G (closedBall (microscopicEuclidean (s,0)) R)∧
+      ∀φ:E₂→ℝ,IsSmoothTestOn B φ→
+        Integrable (fun z=>u z*Δ φ z)∧Integrable (fun z=>G z*φ z)∧
+        (∫z,u z*Δ φ z)=∫z,G z*φ z:=by
+  let u:=evenLineExtension f
+  let G:=evenLineExtension F
+  let B:=ball (microscopicEuclidean (s,0)) R
+  let U:=nativeCornerStrip (-r) r
+  let V:=B∩{z:E₂|z 1≠0}
+  have hr:0<r:=hR.trans hRr
+  have hSub:B⊆U:=by
+    intro z hz
+    have Hz:=microscopic_coordinate_abs_le (z-microscopicEuclidean (s,0)) 1
+    have E:(z-microscopicEuclidean (s,0)) 1=z 1:=by simp [microscopicEuclidean]
+    rw [E] at Hz
+    have J:‖z-microscopicEuclidean (s,0)‖<R:=by simpa only [mem_ball,dist_eq_norm] using hz
+    exact ⟨by linarith [(abs_le.mp (Hz.trans J.le)).1],by linarith [(abs_le.mp (Hz.trans J.le)).2]⟩
+  have huC:ContDiffOn ℝ 1 u B:=(evenLineExtension_C1 f hf hN).mono hSub
+  have huH:=evenLineExtension_fderiv_holder hRr f hf hN hH
+  have hGH:=evenLineExtension_holder F hF
+  have hGC:ContinuousOn G B:=(hGH.continuousOn hβ).mono ball_subset_closedBall
+  have huN(z:E₂)(hz:z 1=0)(_hz:z∈closedBall (microscopicEuclidean (s,0)) R):partialDeriv 1 u z=0:=by
+    have E:z=microscopicEuclidean (z 0,0):=by
+      ext i
+      fin_cases i
+      · rfl
+      · exact hz
+    rw [E]
+    exact evenLineExtension_normal_zero hr f hf hN _
+  have hOff(z:E₂)(hz:z∈V):ContDiffAt ℝ ∞ u z∧Δ u z=G z:=by
+    have hU:=hSub hz.1
+    by_cases h:z 1<0
+    · let P:=polarAffine 0 0 true
+      have hP(y:E₂):P y=evenNormalReflect y:=by
+        unfold P polarAffine
+        have E:microscopicEuclidean (0,0)=(0:E₂):=by ext i;fin_cases i <;> rfl
+        rw [E,zero_add]
+      have hpos:P z∈nativeCornerStrip 0 r:=by
+        rw [hP]
+        change 0<(evenNormalReflect z) 1∧(evenNormalReflect z) 1<r
+        rw [(evenNormalReflect_coords z).2]
+        exact ⟨by linarith,by linarith [hU.1]⟩
+      have he:u=ᶠ[𝓝 z](f∘P):=by
+        filter_upwards [((isOpen_lt (EuclideanSpace.proj (𝕜:=ℝ) 1).continuous continuous_const).mem_nhds h)] with y hy
+        change y 1<0 at hy
+        rw [show u y=evenLineExtension f y from rfl,evenLineExtension_piecewise,ite_eq_left hy,Function.comp_apply,hP]
+      have HD:=hSmooth.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds hpos)
+      refine ⟨(HD.comp z (polarAffine_smooth 0 0 true).contDiffAt).congr_of_eventuallyEq he,?_⟩
+      rw [(InnerProductSpace.laplacian_congr_nhds he).eq_of_nhds,polarAffine_laplacian 0 0 true HD,hEq _ hpos]
+      change F (P z)=evenLineExtension F z
+      rw [evenLineExtension_piecewise,ite_eq_left h,hP]
+    · have hd:0<z 1:=lt_of_le_of_ne (le_of_not_gt h) (Ne.symm hz.2)
+      have hp:z∈nativeCornerStrip 0 r:=⟨hd,hU.2⟩
+      have he:u=ᶠ[𝓝 z]f:=by
+        filter_upwards [((isOpen_lt continuous_const (EuclideanSpace.proj (𝕜:=ℝ) 1).continuous).mem_nhds hd)] with y hy
+        change 0<y 1 at hy
+        exact evenLineExtension_positive f hy.le
+      exact ⟨(hSmooth.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds hp)).congr_of_eventuallyEq he,
+        by rw [(InnerProductSpace.laplacian_congr_nhds he).eq_of_nhds,hEq z hp];exact (evenLineExtension_positive F hd.le).symm⟩
+  refine ⟨huC,huH,hGH,?_⟩
+  intro φ hφ
+  exact signed_normal_zero_weak_poisson hR u G huC hα huH huN hGC
+    (fun z hz=>(hOff z hz).1.contDiffWithinAt) (fun z hz=>(hOff z hz).2) φ hφ
+
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
