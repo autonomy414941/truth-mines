@@ -80,6 +80,7 @@ def Represents (A : G→L[ℂ]G) (K : C(X×X,ℂ)) : Prop :=
 invariant kernels; on the full L² space this is automatic. -/
 def RowsIn (K : C(X×X,ℂ)) : Prop := ∀ x,kernelRow μ K x∈G
 
+omit [SecondCountableTopology X] [CompleteSpace ↥G] in
 private theorem row_parseval {ι : Type*} (b : HilbertBasis ι ℂ G)
     (K : C(X×X,ℂ)) (hrow : RowsIn μ G K) (x : X) :
     HasSum (fun i=>‖kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ)) x‖^2) (‖kernelRow μ K x‖^2) := by

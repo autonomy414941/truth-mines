@@ -112,6 +112,7 @@ private theorem wilsonFreeSlab_secondGauge (b : ℝ) (w : ℕ) (g : Gg) (U V : C
 /-- The conditional-mean interval of a reflected slab gives the exact
 pointwise kernel domination with midpoint and half-width. Equation (13)
 then yields (14) and the two-period contrast (16) at any even moment. -/
+set_option maxHeartbeats 1000000 in
 theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
     (B : C(Cfg×Cfg,ℂ)) (y : Cfg×Cfg→ℝ) (l u : ℝ) (hlu : l≤u)
     (hB : ∀ z,B z=(y z:ℂ)*wilsonFreeSlab b w z)
@@ -141,7 +142,7 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
   let K := wilsonFreeSlab (S:=S) (N:=N) b w
   let L := B-(c:ℂ) • K
   have hR : 0≤R := by dsimp [R]; linarith
-  have hK := kernelPower_nonnegative ν (wilsonFreeKernel_nonnegative (S:=S) (N:=N) b) w
+  have hK : NonnegativeKernel K := kernelPower_nonnegative ν (wilsonFreeKernel_nonnegative (S:=S) (N:=N) b) w
   have hdom (z : Cfg×Cfg) : ‖L z‖≤R*(K z).re := by
     have hz : ‖K z‖=(K z).re := by
       nth_rw 1 [(hK z).1]
@@ -151,7 +152,8 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
       dsimp [c,R]
       exact ⟨by linarith [(hy z).1],by linarith [(hy z).2]⟩
     change ‖B z-(c:ℂ)*K z‖≤_
-    rw [hB,← sub_mul,norm_mul,← Complex.ofReal_sub,Complex.norm_real,hz]
+    have he : B z=(y z:ℂ)*K z := hB z
+    rw [he,← sub_mul,norm_mul,← Complex.ofReal_sub,Complex.norm_real,hz]
     exact mul_le_mul_of_nonneg_right hscore (hK z).2
   have hKrep : Represents ν G (T.op^(w+1)) K := wilsonFreeSlab_represents hb w
   have hBrep : Represents ν G A B := physical_kernel_represents B hfirst
@@ -160,19 +162,21 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
     simp only [J,midpointInsertion,sub_apply,smul_apply,Submodule.coe_sub,Submodule.coe_smul,L,map_sub,map_smul]
     rw [hBrep f,hKrep f]
   have hJ : IsSelfAdjoint J := by
-    change star (A-(c:ℂ) • T.op^(w+1))=A-(c:ℂ) • T.op^(w+1)
-    simp only [star_sub,star_smul,hself.star_eq,(T.positive.isSelfAdjoint.pow (w+1)).star_eq,
-      Complex.star_def,Complex.conj_ofReal]
-  have hKr := physical_kernel_power_rows K (wilsonFreeSlab_secondGauge b w) n
+    have hA : IsSelfAdjoint A := hself
+    have hc : IsSelfAdjoint (c:ℂ) := by simp [IsSelfAdjoint,Complex.star_def]
+    exact hA.sub (hc.smul (T.positive.isSelfAdjoint.pow (w+1)))
+  have hKsec : ∀ g U V,K (U,sliceGauge g V)=K (U,V) :=
+    wilsonFreeSlab_secondGauge b w
+  have hKr := physical_kernel_power_rows K hKsec n
   have hLr := physical_kernel_power_rows L (fun g U V=>by
     change B (U,sliceGauge g V)-(c:ℂ)*K (U,sliceGauge g V)=B (U,V)-(c:ℂ)*K (U,V)
-    rw [hsecond,wilsonFreeSlab_secondGauge]) n
+    rw [hsecond,hKsec]) n
   obtain ⟨hSumm,hTrace,hAbs⟩ := even_kernel_trace_bound ν G T (w+1) n (by omega)
     J hJ K L hKrep hLrep hKr hLr R hR hK hdom
   obtain ⟨hMS,hM⟩ := slabDiagonal_even_moment T (w+1) (n+1) (by omega) (by omega)
     A c R hR hJ hSumm hTrace
   exact ⟨hAbs,hTrace,hMS,hM,slabContrast_highMoment T (p:=p) (w:=w+1)
-    (m:=2*(n+1)) (by dsimp [p]; nlinarith) (by omega) A c R hR hMS hM⟩
+    (m:=2*(n+1)) (by dsimp [p]; nlinarith [Nat.zero_le (w*n)]) (by omega) A c R hR hMS hM⟩
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
