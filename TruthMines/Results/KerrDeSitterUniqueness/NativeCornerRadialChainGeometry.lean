@@ -64,7 +64,8 @@ theorem cornerRadialCenter_ball_subset {d:ℝ}(hd:0≤d)(hd':d≤Real.pi/4):
     ball (cornerRadialMeridian d 0) (4*(1/16:ℝ))⊆cornerEdgeRadialDomain3:=by
   intro z hz
   have hdist:‖z-cornerRadialMeridian d 0‖<1/4:=by
-    simpa [mem_ball,dist_eq_norm] using hz
+    rw [mem_ball,dist_eq_norm] at hz
+    linarith
   have hR:|‖radialProj z‖-d|<1/4:=(radialNorm_center_dist_le hd z).trans_lt
     ((radialProj_norm_le _).trans_lt hdist)
   have H:=radialSplit3_norm_sq (z-cornerRadialMeridian d 0)
@@ -143,7 +144,7 @@ theorem cornerRadialSwitch_twist_eq (S:Space)(T:GlobalTwist S)(left north:Bool)
   rw [show cornerRadialSwitch z 2=z 2 from rfl]
   rw [show ‖radialProj (cornerRadialSwitch z)‖=Real.pi/2-‖radialProj z‖ from
     (cornerRadialMeridian_radialNorm _ _).trans (abs_of_nonneg (sub_nonneg.mpr hz))]
-  simp [cornerNormalOffset,cornerNormalSign]
+  simp [cornerNormalOffset,cornerNormalSign,sub_eq_add_neg]
 
 /-- A shorter true radial cylinder is inside the center ball. -/
 theorem cornerRadialThinCylinder_subset {ε:ℝ}(hε:ε≤(1/16:ℝ)/2):
@@ -153,7 +154,7 @@ theorem cornerRadialThinCylinder_subset {ε:ℝ}(hε:ε≤(1/16:ℝ)/2):
   change radialProj z∈ball (0:E₂) ε ∧ z 2∈Icc (-(1/16:ℝ)/2) ((1/16:ℝ)/2) at hz
   rw [mem_ball,dist_zero_right] at hz
   have hR:‖radialProj z‖<1/32:=by linarith [hz.1]
-  have ht:|z 2|≤1/32:=abs_le.mpr (by simpa using hz.2)
+  have ht:|z 2|≤1/32:=abs_le.mpr ⟨by linarith [hz.2.1],by linarith [hz.2.2]⟩
   rw [mem_ball,dist_zero_right]
   have H:=radialSplit3_norm_sq z
   nlinarith [sq_abs (z 2),abs_nonneg (z 2),norm_nonneg z,norm_nonneg (radialProj z),
