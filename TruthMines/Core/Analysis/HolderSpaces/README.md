@@ -34,10 +34,13 @@ provides the actual angular partial derivatives and vanishing of their first
 normal derivative at the reflection axes. `UniformJetLimit`, `CompactJets` and
 `PeriodicCompact` give sequential compactness of bounded balls in the topology
 of every uniform derivative jet; the limit retains its given top Hölder bound.
-`LowerCompact` and `PeriodicEhrling` prove lower-order compact interpolation at
-0 < α < 1, with the ordinary function supremum norm. No top-order smooth
-density is used. These tools support the [actual weighted angular Schauder
-and Fredholm theorem](../EllipticRegularity/Schauder/README.md).
+`LowerCompact`, `PeriodicEhrling`, and `CompactSupportEhrling` prove lower-order
+compact interpolation at 0 < α < 1, with the ordinary function supremum norm.
+`CompactSupportJets` gives bounded-jet compactness on a common compact support;
+`PeriodicCompactInclusion` gives actual compact operators for every strict
+order-lowering inclusion of the even periodic spaces. No top-order smooth
+density is used. These tools support the [actual round-product Schauder estimate
+and zonal Fredholm theorem](../EllipticRegularity/Schauder/README.md).
 
 ## Scope and references
 

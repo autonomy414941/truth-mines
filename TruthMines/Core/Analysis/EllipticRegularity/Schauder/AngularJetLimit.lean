@@ -130,7 +130,7 @@ theorem angularOperator_tendsto_nonpolar (hα : 0<α) (hα₁ : α≤1) (i j : �
   exact ((((hXX.add (hX.const_mul ((i:ℝ)*(Real.cos x/Real.sin x)))).const_mul (k^2)).add hYY).add
     (hY.const_mul ((j:ℝ)*(Real.cos y/Real.sin y)))).sub (h0.const_mul ν)
 
-/-- Limits of native solutions whose right sides converge uniformly
+/-- Limits of native solutions whose right sides converge pointwise
 satisfy the actual operator equation everywhere, including the poles,
 by continuity and the real period and reflection symmetries. -/
 theorem angularOperator_eq_of_jetLimit (hα : 0<α) (hα₁ : α≤1) (i j : ℕ) (k ν : ℝ)

@@ -74,10 +74,14 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 The independent [Schauder chapter](Schauder/README.md) proves the whole-space shifted
 Euclidean Laplacian isomorphism on bounded Hölder Banach spaces, including the actual
 heat-resolvent inverse and full two-derivative norm bound at every finite order.
-It also proves the weighted angular Schauder and Fredholm theorem on
-the actual even-periodic Hölder spaces, for all nonnegative integer spherical weights,
-positive axis scale and nonnegative shift. The ambient sphere-lift comparison
-is formalized on cosine polynomials, not as an isomorphism of all manifold Hölder spaces.
+It also proves the global scalar Schauder a priori inequality on actual round
+sphere products of arbitrary positive factor dimensions, for arbitrary functions
+and real constant shifts. The complete Hölder spaces agree with genuine
+stereographic-atlas regularity, and the tangent-trace formula identifies the
+actual round-product Laplacian. The genuine zonal subspace is isomorphic to the
+even-periodic angular Hölder space; the finite-order operator conjugacy
+yields the weighted angular estimate and its positive/zero-shift Fredholm
+solvability theorem.
 
 ## Strong unique continuation
 

@@ -109,8 +109,8 @@ theorem exists_angularCircleHolder (m : ℕ) (α : ℝ≥0) (hα : α≤1) (r s 
   rw [congrFun hT z.1,congrFun hT z.2]
   exact (arc_decomp r s z).symm
 
-/-- Quantitative restriction to the pair of great circles. This lower
-bound for the intrinsic norm has no dependence on the chosen function. -/
+/-- Quantitative restriction to the pair of great circles. This upper
+bound for the angular norm has no dependence on the chosen function. -/
 theorem exists_circleRestriction_bound (m : ℕ) (α : ℝ≥0) (hα : α≤1) (r s : ℝ) :
     ∃ C : ℝ, 0≤C ∧ ∀ (v : BoundedHolder (AngularAmbient i j) ℝ m α)
       (u : BoundedHolder (ℝ × ℝ) ℝ m α),
