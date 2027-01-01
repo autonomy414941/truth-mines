@@ -102,8 +102,9 @@ private theorem newton_lintegral_polar3 {f:E₃→ℝ≥0∞}(hf:Measurable f):
           ∫⁻ w:UnitSphere 3,f ((r:ℝ)•(w:E₃)) ∂surfaceMeasure 3):=
         hG.lintegral_prod_right'
       rw [Measure.volumeIoiPow,lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hm]
-      rw [lintegral_subtype_comap measurableSet_Ioi]
-      rfl
+      change (∫⁻ r:Ioi (0:ℝ),(fun s:ℝ=>ENNReal.ofReal (s^2)*
+        (∫⁻ w:UnitSphere 3,f (s•(w:E₃)) ∂surfaceMeasure 3)) r.val ∂volume.comap Subtype.val)=_
+      exact lintegral_subtype_comap measurableSet_Ioi _
 
 private theorem newtonAngular_enn_eq {a:E₃}{r b:ℝ}(hr:0≤r)
     (hd:0<newtonPlanarSq ‖a‖ r b):
@@ -145,7 +146,9 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
   have Gm:Measurable G:=hf.indicator measurableSet_ball
   have Gn(x:E₂):0≤G x:=by
     by_cases hx:x∈ball c ε
-    · exact (indicator_of_mem hx f).symm ▸ hn x
+    · change 0≤(ball c ε).indicator f x
+      rw [indicator_of_mem hx]
+      exact hn x
     · simp [G,indicator_of_notMem hx]
   let F:=fun p:E₃×ℝ=>ENNReal.ofReal ((‖a-p.1‖^2+(y-p.2)^2)⁻¹*
     G (microscopicEuclidean (‖p.1‖,p.2)))
@@ -188,20 +191,23 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
     rw [←lintegral_indicator measurableSet_ball]
     apply lintegral_congr
     intro x
-    by_cases hx:x∈ball c ε <;> simp [K,G,indicator,hx]
+    by_cases hx:x∈ball c ε
+    · rw [indicator_of_mem hx];simp [K,G,indicator_of_mem hx]
+    · rw [indicator_of_notMem hx];simp [K,G,indicator_of_notMem hx]
   rw [←fin]
   apply lintegral_mono_ae
   filter_upwards [(volume:Measure ℝ).ae_ne y] with s hsy
   have hp3:=newton_lintegral_polar3 (f:=fun w=>F (w,s)) (Fm.comp measurable_prodMk_right)
   rw [hp3]
-  apply le_trans _ (lintegral_mono_set (subset_univ (Ioi (0:ℝ))))
+  have Hle:(∫⁻ r in Ioi (0:ℝ),P (r,s))≤∫⁻ r,P (r,s):=lintegral_mono_measure Measure.restrict_le_self
+  apply le_trans _ Hle
   apply lintegral_mono_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
   have hr0:0<r:=hr
   let x:=microscopicEuclidean (r,s)
   have hd:0<newtonPlanarSq ‖a‖ r (y-s):=by
     unfold newtonPlanarSq
-    positivity [sub_ne_zero.mpr hsy.symm]
+    exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (sub_ne_zero.mpr hsy.symm))
   have E(w:UnitSphere 3):‖r•(w:E₃)‖=r:=by
     have hw:‖(w:E₃)‖=1:=by simpa only [mem_sphere,dist_zero_right] using w.property
     rw [norm_smul,hw,mul_one,Real.norm_eq_abs,abs_of_pos hr0]

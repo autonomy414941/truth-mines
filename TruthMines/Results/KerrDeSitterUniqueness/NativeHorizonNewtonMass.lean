@@ -31,9 +31,9 @@ theorem newtonLogSq_le_power {q d:ℝ}(hq:0<q)(hd:0<d)(hd1:d≤1):
   have E:Real.log v= -(1/q)*Real.log d:=Real.log_rpow hd _
   rw [E] at H
   have J:-(2*Real.log d)≤2*q*(v-1):=by
-    have J':0≤2*q*(v-1- (-(1/q)*Real.log d)):=mul_nonneg (by positivity) (sub_nonneg.mpr H)
-    convert J' using 1
-    field_simp [hq.ne']
+    have J':2*q*(-(1/q)*Real.log d)≤2*q*(v-1):=mul_le_mul_of_nonneg_left H (by positivity)
+    have E':2*q*(-(1/q)*Real.log d)=-(2*Real.log d):=by field_simp [hq.ne']
+    rwa [E'] at J'
   unfold newtonLogSq
   rw [Real.log_pow]
   norm_num
@@ -77,8 +77,8 @@ theorem horizonNewton_lintegral_le_holder (z:E₄)(f:E₂→ℝ)
   let μ:Measure E₂:=volume.restrict (ball c ε)
   let K:=fun x:E₂=>‖c-x‖^(-(1/q:ℝ))
   let C:=newtonLogConstant R*(1+2*q)
-  have hC:0≤C:=mul_nonneg (newtonLogConstant_pos R).le (by positivity [hpq.symm.pos])
   have hq:0<q:=hpq.symm.pos
+  have hC:0≤C:=mul_nonneg (newtonLogConstant_pos R).le (by positivity)
   have hK:∀x,0≤K x:=fun x=>Real.rpow_nonneg (norm_nonneg _) _
   have hKlp:MemLp K (ENNReal.ofReal q) μ:=newtonPower_integrable hε hq
   haveI:=hpq.ennrealOfReal
