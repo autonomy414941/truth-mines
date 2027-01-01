@@ -96,7 +96,7 @@ theorem staticDensity_normal_quotient_derivative_bound
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       have D:HasDerivAt (fun y=>F (y,t)) (orbD 0 F (s,t)) s:=
         (hFd (hmem hsc htC)).hasFDerivAt.comp_hasDerivAt s ((hasDerivAt_id s).prodMk (hasDerivAt_const s t))
-      exact D.sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
+      simpa only [id_eq,one_mul] using D.sub ((hasDerivAt_id s).mul_const (orbD 0 F (x,t)))
     have hbound(s:ℝ)(hs:s∈Icc 0 x):‖deriv u s‖≤(H:ℝ)*x^(α:ℝ):=by
       have hsc:s∈Icc (-R) R:=⟨by linarith [hs.1],hs.2.trans hxR.le⟩
       rw [(hder s hs).deriv,Real.norm_eq_abs]
@@ -106,7 +106,7 @@ theorem staticDensity_normal_quotient_derivative_bound
         H.coe_nonneg
     have E:‖u x-u 0‖≤(H:ℝ)*x^(α:ℝ)*‖x-0‖:=
       (convex_Icc (0:ℝ) x).norm_image_sub_le_of_norm_deriv_le
-        (fun s hs=>(hder s hs).differentiableAt) hbound ⟨hx.le,le_rfl⟩ ⟨le_rfl,hx.le⟩
+        (fun s hs=>(hder s hs).differentiableAt) hbound ⟨le_rfl,hx.le⟩ ⟨hx.le,le_rfl⟩
     have H0:F (0,t)=0:=hzero t htC
     simpa [u,H0,Real.norm_eq_abs,abs_of_pos hx] using E
   have hT:|orbD 1 F (x,t)|≤(H:ℝ)*x^(α:ℝ):=by
@@ -123,14 +123,16 @@ theorem staticDensity_normal_quotient_derivative_bound
   change |orbD i g p|≤(H:ℝ)*x^((α:ℝ)-1)
   have hpE:p=(x,t):=Prod.ext rfl rfl
   fin_cases i
-  · rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D0,mul_one,hpE]
+  · change |orbD 0 g p|≤(H:ℝ)*x^((α:ℝ)-1)
+    rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D0,mul_one,hpE]
     change |(orbD 0 F (x,t)*x-F (x,t))/x^2|≤_
     rw [abs_div,abs_of_nonneg (sq_nonneg x),abs_sub_comm,mul_comm (orbD 0 F (x,t)) x]
     apply (div_le_div_of_nonneg_right hN (sq_nonneg x)).trans
     rw [Real.rpow_sub hx,Real.rpow_one]
     field_simp [hx.ne']
     ring
-  · rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D1,mul_zero,sub_zero,hpE]
+  · change |orbD 1 g p|≤(H:ℝ)*x^((α:ℝ)-1)
+    rw [show g=fun p=>F p/p.1 from rfl,orbD_div_at hF' differentiableAt_fst hx.ne',D1,mul_zero,sub_zero,hpE]
     change |(orbD 1 F (x,t)*x)/x^2|≤_
     rw [abs_div,abs_mul,abs_of_pos hx,abs_of_nonneg (sq_nonneg x)]
     apply (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hT hx.le) (sq_nonneg x)).trans
@@ -265,6 +267,7 @@ theorem staticDensity_radialLift4_finite_energy {R a b:ℝ}(hR:0<R)
     have hconst:IntegrableOn (fun _:E₄=>M^2) Zp volume:=integrableOn_const ((measure_mono hsub).trans_lt hZfin).ne
     apply hconst.mono' ((hgc.pow 2).aestronglyMeasurable hZp.measurableSet)
     filter_upwards [ae_restrict_mem (μ:=(volume:Measure E₄)) hZp.measurableSet] with z hz
+    change ‖(lift4 g z)^2‖≤M^2
     rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),←sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (hbound (radialPoint4 z) hz) _
   have HP:=staticDensity_normal_quotient_derivative_bound hR hΩ hK hf hh hzero
