@@ -40,10 +40,10 @@ local notation "O" => ((Fin 4→Y)×(Fin 4→ℝ))
 variable (hα:0<α)(ha:α≤1)(S:Space)(T:GlobalTwist S)
   (C:(j:Fin 3)→HolderCornerFixedData (nativeRegularFields S T) S.μ j.succ)
 
-private theorem nativeHolder_augmented_rates (v:D)
+private theorem nativeHolder_augmented_rates (v:D)(aRate:ℝ)
     (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
       (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
-      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=0):
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,![0,0,0,aRate])):
     let u₀:=nativeHolderFields (n:=m+2) ha S T
     let z₀:Z:=(u₀,S.μ⁻¹)
     let e₀:Y:=∑ j,v.2.2 j•holderCornerCorrectionE (m:=m) (C j) ha z₀
@@ -51,7 +51,7 @@ private theorem nativeHolder_augmented_rates (v:D)
     (∀i:Fin 4,HasDerivAt (fun t:ℝ=>holderRegularResidual hα ha S.Λ T.J
       (u₀+t•v.1,S.μ⁻¹+t*v.2.1) i) (![0,e₀,g₀-e₀,0] i) 0)∧
     (∀i:Fin 4,HasDerivAt (fun t:ℝ=>holderBoundaryRows ha (u₀ 0)
-      (u₀+t•v.1,S.horizonAreaLeft) i) 0 0):=by
+      (u₀+t•v.1,S.horizonAreaLeft) i) (![0,0,0,aRate] i) 0):=by
   let u₀:=nativeHolderFields (n:=m+2) ha S T
   let z₀:Z:=(u₀,S.μ⁻¹)
   let w₀:D×ℝ:=((u₀,(S.μ⁻¹,0)),S.horizonAreaLeft)
@@ -67,22 +67,22 @@ private theorem nativeHolder_augmented_rates (v:D)
   have hM:DifferentiableAt ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
       (u₀ 0) (z,S.horizonAreaLeft)) (u₀,(S.μ⁻¹,0)):=
     (hS.comp (u₀,(S.μ⁻¹,0)) hP.contDiffAt).differentiableAt (by simp)
-  exact HolderMapCalculus.augmentedRows_kernel_rates
+  exact HolderMapCalculus.augmentedRows_border_rates
     (holderRegularResidual (m:=m) hα ha S.Λ T.J)
     (holderBoundaryRows (m:=m+2) ha (u₀ 0))
     (fun j=>holderCornerCorrectionE (m:=m) (C j) ha)
     (fun j=>holderCornerCorrectionG (m:=m) (C j) ha)
-    u₀ S.μ⁻¹ S.horizonAreaLeft v hM hker
+    u₀ S.μ⁻¹ S.horizonAreaLeft v ![0,0,0,aRate] hM hker
     (fun j=>(holderCornerCorrection_smoothAt (m:=m) (C j) ha (hu j)).1.differentiableAt (by simp))
     (fun j=>(holderCornerCorrection_smoothAt (m:=m) (C j) ha (hu j)).2.differentiableAt (by simp))
 
 /-- The same kernel rates evaluated on the smooth raw family and its
 true geometric scalar boundary functions. -/
-private theorem nativeHolder_smoothPath_rates (v:D)
+private theorem nativeHolder_smoothPath_rates (v:D)(aRate:ℝ)
     (vs:∀i,ContDiff ℝ ∞ (v.1 i:OrbitPlane→ℝ))
     (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
       (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
-      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=0):
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,![0,0,0,aRate])):
     let F:=nativeAffineFamily S T v.1 vs v.2.1
     let hrefl:=nativeAffineFamily_reflected S T v.1 vs v.2.1
     let K:=fixedColumnsOfHolderCornerData S T C
@@ -91,7 +91,7 @@ private theorem nativeHolder_smoothPath_rates (v:D)
       (![0,cornerPotential K.E v.2.2 p,
         cornerPotential K.G v.2.2 p-cornerPotential K.E v.2.2 p,0] i) 0)∧
     (∀y,y=0∨y=Real.pi→HasDerivAt (F.rawAxisDefect (Real.pi/2) y) 0 0)∧
-    HasDerivAt (F.rawArea 0) 0 0∧
+    HasDerivAt (F.rawArea 0) aRate 0∧
     HasDerivAt (F.rawNormalization (nativeRegularFields S T).r) 0 0:=by
   let F:=nativeAffineFamily S T v.1 vs v.2.1
   let hrefl:=nativeAffineFamily_reflected S T v.1 vs v.2.1
@@ -100,7 +100,7 @@ private theorem nativeHolder_smoothPath_rates (v:D)
   let z₀:Z:=(u₀,S.μ⁻¹)
   let e₀:Y:=∑j,v.2.2 j•holderCornerCorrectionE (m:=m) (C j) ha z₀
   let g₀:Y:=∑j,v.2.2 j•holderCornerCorrectionG (m:=m) (C j) ha z₀
-  obtain ⟨hR,hB⟩:=nativeHolder_augmented_rates (m:=m) hα ha S T C v hker
+  obtain ⟨hR,hB⟩:=nativeHolder_augmented_rates (m:=m) hα ha S T C v aRate hker
   have eVal(p:OrbitPlane):e₀ p=cornerPotential K.E v.2.2 p:=by
     have H(j:Fin 3):holderCornerCorrectionE (m:=m) (C j) ha z₀ p=K.E j p:=
       (fixedColumnsOfHolderCornerData_eval (m:=m) ha S T C j p).1
@@ -142,6 +142,7 @@ private theorem nativeHolder_smoothPath_rates (v:D)
           funext fun t=>(nativeHolderPath_boundary_eval (m:=m) ha S T v.1 vs v.2.1 t).2.2.2
     have H:=hB 3
     rw [E] at H
+    change HasDerivAt (fun t=>F.rawArea 0 t-S.horizonAreaLeft) aRate 0 at H
     simpa only [sub_add_cancel] using H.add_const S.horizonAreaLeft
   · have E:(fun t:ℝ=>holderBoundaryRows ha (u₀ 0) (u₀+t•v.1,S.horizonAreaLeft) 2)=
         F.rawNormalization (nativeRegularFields S T).r:=
@@ -150,19 +151,30 @@ private theorem nativeHolder_smoothPath_rates (v:D)
     rw [E] at H
     exact H
 
-/-- The fixed-column kernel theorem applies to the actual derivative
-of the nonlinear augmented map on all its smooth tangent vectors. -/
-theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
-    (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(v:D)
+/-- The actual raw residual and scalar rates for a pure area border
+direction; all regular rows except their fixed corner terms are zero. -/
+theorem nativeHolder_smoothRawBorder_rates (v:D)(aRate:ℝ)
     (vs:∀i,ContDiff ℝ ∞ (v.1 i:OrbitPlane→ℝ))
     (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
       (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
-      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=0):v=0:=by
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,![0,0,0,aRate])):
+    let F:=nativeAffineFamily S T v.1 vs v.2.1
+    let K:=fixedColumnsOfHolderCornerData S T C
+    (∀p∈Exterior,
+      HasDerivAt (fun t=>F.rawResidual S.μ S.Λ T.J 0 (t,p)) 0 0∧
+      HasDerivAt (fun t=>F.rawResidual S.μ S.Λ T.J 2 (t,p)) 0 0∧
+      HasDerivAt (fun t=>F.rawResidual S.μ S.Λ T.J 1 (t,p))
+        (((F.rawTarget S.Λ T.J).slice 0).ρ p*cornerPotential K.E v.2.2 p) 0∧
+      HasDerivAt (fun t=>F.rawResidual S.μ S.Λ T.J 3 (t,p))
+        (cornerPotential K.G v.2.2 p) 0)∧
+    (∀y,y=0∨y=Real.pi→HasDerivAt (F.rawAxisDefect (Real.pi/2) y) 0 0)∧
+    HasDerivAt (F.rawArea 0) aRate 0∧
+    HasDerivAt (F.rawNormalization (nativeRegularFields S T).r) 0 0:=by
   let F:=nativeAffineFamily S T v.1 vs v.2.1
   let hrefl:=nativeAffineFamily_reflected S T v.1 vs v.2.1
   let K:=fixedColumnsOfHolderCornerData S T C
   have hn0:F.AtNative S T 0:=nativeAffineFamily_atNative S T v.1 vs v.2.1
-  obtain ⟨rr,hAxis,hArea,hNorm⟩:=nativeHolder_smoothPath_rates (m:=m) hα ha S T C v vs hker
+  obtain ⟨rr,hAxis,hArea,hNorm⟩:=nativeHolder_smoothPath_rates (m:=m) hα ha S T C v aRate vs hker
   -- The raw target residuals have their exact multiplicative row factors.
   have rawRates(p:OrbitPlane)(hp:p∈Exterior):
       HasDerivAt (fun t=>F.rawResidual S.μ S.Λ T.J 0 (t,p)) 0 0∧
@@ -220,6 +232,29 @@ theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
       have H:=h2.add h1
       change HasDerivAt (fun t=>row 2 t+row 1 t) _ 0 at H
       simpa only [sub_add_cancel] using H
+  exact ⟨rawRates,hAxis,hArea,hNorm⟩
+
+/-- The fixed-column kernel theorem applies to the actual derivative
+of the nonlinear augmented map on all its smooth tangent vectors. -/
+theorem nativeHolderAugmentedMap_smoothTangent_kernel (hn:¬IsModel S)
+    (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(v:D)
+    (vs:∀i,ContDiff ℝ ∞ (v.1 i:OrbitPlane→ℝ))
+    (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
+      (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=0):v=0:=by
+  let F:=nativeAffineFamily S T v.1 vs v.2.1
+  let hrefl:=nativeAffineFamily_reflected S T v.1 vs v.2.1
+  let K:=fixedColumnsOfHolderCornerData S T C
+  have hn0:F.AtNative S T 0:=nativeAffineFamily_atNative S T v.1 vs v.2.1
+  have hb0:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
+      (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,![0,0,0,0]):=by
+    have E:(![0,0,0,0]:Fin 4→ℝ)=0:=by
+      funext i
+      fin_cases i <;> rfl
+    rw [E]
+    exact hker
+  obtain ⟨rawRates,hAxis,hArea,hNorm⟩:=nativeHolder_smoothRawBorder_rates (m:=m) hα ha S T C v 0 vs hb0
   have hx:Real.pi/2∈Icc (0:ℝ) Real.pi:=⟨by positivity,by linarith [Real.pi_pos]⟩
   obtain ⟨hb,hscale,hfields⟩:=F.fixedCorner_kernel_rates S T K hn0 hrefl hn hidx hJ v.2.2
     (fun p hp=>(rawRates p hp).1) (fun p hp=>(rawRates p hp).2.1)
