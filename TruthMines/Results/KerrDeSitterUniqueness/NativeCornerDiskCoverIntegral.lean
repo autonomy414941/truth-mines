@@ -38,7 +38,7 @@ private theorem finite_disk_union_integral_le (U:ℕ→Set E₂) (hU:∀j,Measur
     have hVI:IntegrableOn f V volume:=integrableOn_finset_iUnion.mpr hsI
     have he:(⋃k∈insert j s,U k)=U j∪V:=by
       ext z
-      simp only [mem_iUnion,mem_insert,mem_union,V]
+      simp only [Set.mem_iUnion,Finset.mem_insert,Set.mem_union,V]
       constructor
       · rintro ⟨k,hk,hz⟩
         rcases hk with rfl | hk
@@ -49,7 +49,7 @@ private theorem finite_disk_union_integral_le (U:ℕ→Set E₂) (hU:∀j,Measur
         · exact ⟨k,Or.inr hk,hz⟩
     have he':U j∪V=U j∪(V\U j):=by
       ext z
-      simp only [mem_union,mem_sdiff]
+      simp only [Set.mem_union,Set.mem_sdiff]
       tauto
     have hd:Disjoint (U j) (V\U j):=by
       rw [Set.disjoint_left]
@@ -59,7 +59,7 @@ private theorem finite_disk_union_integral_le (U:ℕ→Set E₂) (hU:∀j,Measur
       setIntegral_union hd (hV.diff (hU j)) hjI (hVI.mono_set sdiff_subset)]
     have hmono := setIntegral_mono_set hVI (Eventually.of_forall hf)
       (sdiff_subset : V\U j⊆V).eventuallySubset
-    exact add_le_add_left (hmono.trans (ih hsI)) _
+    exact add_le_add_right (hmono.trans (ih hsI)) _
 
 variable {l u:ℝ} (D:NativeCornerStripDiskCover l u)
 
