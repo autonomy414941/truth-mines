@@ -16,6 +16,7 @@ used. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 500000
 open Set Filter Metric MeasureTheory Function
 open scoped Topology ContDiff Interval BigOperators
 open TruthMines.Core.Analysis.HolderSpaces
@@ -171,17 +172,20 @@ theorem halfDisk_normal_flux_le_annular_mass {R M:ℝ}(hR:0<R)(hM:0≤M)
     apply (hEq _ _).eq_of_nhds
     rw [mem_closedBall,dist_zero_right,norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hrp,mul_one]
     exact hr.2.le
+  have hv:Continuous (fun w:UnitSphere 2=>r • (w:Plane)) :=
+    (show Continuous (fun _ : UnitSphere 2=>r) from continuous_const).smul
+      (continuous_subtype_val : Continuous (fun w:UnitSphere 2=>(w:Plane)))
   have hfc:Continuous f:=by
     have E:f=(fun w:UnitSphere 2=>∑i:Fin 2,W (r • (w:Plane)) i*w.val i):=by funext w;simp [f,he w]
     rw [E]
     exact continuous_finsetSum _ fun i _=>
       ((EuclideanSpace.proj (𝕜:=ℝ) i).continuous.comp
-        (hW.continuous.comp (continuous_const.smul continuous_subtype_val))).mul
+        (hW.continuous.comp hv)).mul
           ((EuclideanSpace.proj (𝕜:=ℝ) i).continuous.comp continuous_subtype_val)
   have hgc:Continuous g:=by
     have E:g=(fun w:UnitSphere 2=>‖W (r • (w:Plane))‖):=by funext w;simp [g,he w]
     rw [E]
-    exact (hW.continuous.comp (continuous_const.smul continuous_subtype_val)).norm
+    exact (hW.continuous.comp hv).norm
   have if' : IntegrableOn f U (surfaceMeasure 2):=
     (hfc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).integrableOn
   have ig' : IntegrableOn g U (surfaceMeasure 2):=
