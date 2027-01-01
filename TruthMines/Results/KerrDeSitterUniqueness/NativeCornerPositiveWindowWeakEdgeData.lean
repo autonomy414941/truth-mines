@@ -105,7 +105,7 @@ theorem nativeCornerD0Normalized_positive_window_weak_edge_data
           IntegrableOn (fun z=>|σ z|^(3/2:ℝ)) K∧(∫z in K,|σ z|^(3/2:ℝ))≤N∧
           IntegrableOn (fun z=>‖planarGradient σ z‖^(3/2:ℝ)) K∧
             (∫z in K,‖planarGradient σ z‖^(3/2:ℝ))≤N)∧
-        (∀z∈U,∀upper:Bool,let h:=cornerStaticRegularField v p upper
+        (∀z∈U,∀upper:Bool,let h:=cornerStaticRegularField v p upper;
           -(Δ (fun w=>σ w+h w) z)=‖planarGradient h z‖^2+Q z/2)∧
         (∃c>0,∃C≥0,
           (∀s θ:ℝ,θ∈Icc 0 (Real.pi/2)→
@@ -168,7 +168,7 @@ theorem nativeCornerD0Normalized_positive_window_weak_edge_data
       let h:=cornerStaticRegularField v p upper
       IntegrableOn (fun z=>(h z)^2) K∧IntegrableOn (fun z=>‖planarGradient h z‖^2) K:=
     ⟨(hreg a b upper).1,(hreg a b upper).2.1⟩
-  have hDir(z:E₂)(hz:z∈U)(upper:Bool):let h:=cornerStaticRegularField v p upper
+  have hDir(z:E₂)(hz:z∈U)(upper:Bool):let h:=cornerStaticRegularField v p upper;
       -(Δ (fun w=>σ w+h w) z)=‖planarGradient h z‖^2+Q z/2:=by
     have J:=cornerStatic_regularFields_energy_traceless (nativeCornerStrip_open _ _) hvSmooth hp hσ hpos hQ hP hS
     cases upper
