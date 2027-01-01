@@ -96,7 +96,7 @@ theorem windingVector_orthogonal (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
   rw [h0] at h
   exact tendsto_nhds_unique h tendsto_const_nhds
 
-private theorem winding_square_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
+theorem winding_square_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     (hi : 0 < (transfer 2 S hβ).value i)
     (hstrict : ∀ j, j ≠ i → (transfer 2 S hβ).value j < (transfer 2 S hβ).value i)
     (d : Fin 3) :
@@ -126,7 +126,7 @@ theorem windingVector_norm_sq_ge (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
   apply le_of_tendsto_of_tendsto tendsto_const_nhds (winding_square_limit hβ hi hstrict d)
   exact Eventually.of_forall fun k => windingTrace_secondMoment_ge β d.succ he 0 rfl
 
-private theorem winding_pair_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
+theorem winding_pair_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
     (hi : 0 < (transfer 2 S hβ).value i)
     (hstrict : ∀ j, j ≠ i → (transfer 2 S hβ).value j < (transfer 2 S hβ).value i)
     (d : Fin 3) :
