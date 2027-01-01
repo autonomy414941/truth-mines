@@ -311,12 +311,13 @@ theorem native_right_horizon_distance_pair
     intervalIntegral.integral_nonneg hy.2 (fun z hz=>W0 z ⟨hy.1.trans hz.1,hz.2⟩)
   have A:|∫z in Real.pi..y,W z|=(∫z in (0:ℝ)..Real.pi,W z)-(∫z in (0:ℝ)..y,W z):=by
     rw [intervalIntegral.integral_symm,abs_neg,abs_of_nonneg P]
-    have H:=intervalIntegral.integral_add_adjacent_intervals (WC.intervalIntegrable 0 y)
-      (WC.intervalIntegrable y Real.pi)
+    have H:(∫z in (0:ℝ)..y,W z)+(∫z in y..Real.pi,W z)=(∫z in (0:ℝ)..Real.pi,W z):=
+      intervalIntegral.integral_add_adjacent_intervals (WC.intervalIntegrable 0 y) (WC.intervalIntegrable y Real.pi)
     linarith only [H]
   have lo:=native_horizon_axis_distance_dichotomy S T hJ (c:=0) (Or.inl rfl) hy
   have up:=native_horizon_axis_distance_dichotomy S T hJ (c:=Real.pi) (Or.inr rfl) hy
   dsimp only at lo up
+  dsimp only [W] at N A
   constructor
   · simpa only [sub_zero,abs_of_nonneg N] using lo
   · have E:=rod_distance_symmetric S.μ (nativeAreaFields S T) (0,Real.pi) (0,0)
