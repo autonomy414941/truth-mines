@@ -20,6 +20,7 @@ identify the lower-order representative also at the poles.
 
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 350000
+set_option maxHeartbeats 700000
 
 open Set
 open scoped NNReal Topology ContDiff Matrix
@@ -86,10 +87,11 @@ private theorem mixed_lower_rows (hα : 0<α) (ha : α≤1) (Λ J k : ℝ) (v : 
         lowerGradientProduct ha k (v 1) (v 1)-lowerGradientProduct ha k (v 0) (v 1)-
           lowerSpinDensity ha J k (v 1) (v 3),
         lowerGradientProduct ha k (v 0-(4:ℝ)•v 1) (v 3)] := by
+  have ez (a : Y m) : evenMul ha a 0 = 0 := (evenRepresentation ha a).map_zero
   funext i
   fin_cases i <;>
     simp [holderMixedRegularResidual,HolderMapCalculus.pairedRows,HolderMapCalculus.regularRows,
-      regularRow,evenMul]
+      regularRow,ez]
 
 /-- The entire nonlinear lower part can be evaluated at a higher order
 using the original high fields as its lower input. -/
@@ -109,16 +111,16 @@ theorem holderMixedLower_order_congr (hα : 0<α) (ha : α≤1) (Λ J k : ℝ)
   have D' := lowerGradientProduct_order_congr ha k
     (v 0-(4:ℝ)•v 1) (v 3) (v' 0-(4:ℝ)•v' 1) (v' 3) hdiff (hv 3) p
   fin_cases i
-  · change (lowerGradientProduct ha k (v 0) (v 0)-evenConst (k^2+1)+
-       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2)))) p =
-      (lowerGradientProduct ha k (v' 0) (v' 0)-evenConst (k^2+1)+
-       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2)))) p
+  · change ((lowerGradientProduct ha k (v 0) (v 0)-evenConst (k^2+1)+
+       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2))) : Y m)) p =
+      ((lowerGradientProduct ha k (v' 0) (v' 0)-evenConst (k^2+1)+
+       (2:ℝ)•(Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2))) : Y n)) p
     simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
       evenConst_apply,evenExp_apply,lowerToScalar_apply,hv,D]
-  · change (lowerGradientProduct ha k (v 0) (v 1)-evenConst 1+
-       (2:ℝ)•lowerSpinDensity ha J k (v 1) (v 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2))) p =
-      (lowerGradientProduct ha k (v' 0) (v' 1)-evenConst 1+
-       (2:ℝ)•lowerSpinDensity ha J k (v' 1) (v' 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2))) p
+  · change ((lowerGradientProduct ha k (v 0) (v 1)-evenConst 1+
+       (2:ℝ)•lowerSpinDensity ha J k (v 1) (v 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v 2)) : Y m)) p =
+      ((lowerGradientProduct ha k (v' 0) (v' 1)-evenConst 1+
+       (2:ℝ)•lowerSpinDensity ha J k (v' 1) (v' 3)+Λ•evenExp ha ((2:ℝ)•lowerToScalar ha (v' 2)) : Y n)) p
     simp only [EvenPeriodic2.add_apply,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
       evenConst_apply,evenExp_apply,lowerToScalar_apply,hv,D,N]
   · change (lowerGradientProduct ha k (v 1) (v 1)-lowerGradientProduct ha k (v 0) (v 1)-
