@@ -154,103 +154,6 @@ theorem overlapTerm_shift (p q : FaceZ4 × ℤ) (h : faceClass p.1=faceClass q.1
 def rawOverlap (s t : Terms FaceZ4) : Terms SiteZ4 :=
   s.flatMap fun p => t.flatMap (overlapTerm p)
 
-def siteDecEq (x y : SiteZ4) : Decidable (x=y) :=
-  decidable_of_iff (linkCode (x,0)=linkCode (y,0))
-    ⟨fun h => congrArg Prod.fst (linkCode_injective h),fun h => by rw [h]⟩
-
-def siteKey (x : SiteZ4) : Nat := linkKey (x,0)/4
-
-def normalizeSite (t : Terms SiteZ4) : Terms SiteZ4 :=
-  match t with
-  | [] => []
-  | [p] => if p.2=0 then [] else [p]
-  | _::_::_ => @normalizeTerms SiteZ4 siteDecEq siteKey 12 t
-
-theorem pair_normalizeSite (t : Terms SiteZ4) (f : SiteZ4 → ℚ) :
-    pair (normalizeSite t) f = pair t f := by
-  cases t with
-  | nil => rfl
-  | cons p t =>
-    cases t with
-    | nil => by_cases h : p.2=0 <;> simp [normalizeSite,h]
-    | cons q t => exact @pair_normalizeTerms SiteZ4 siteDecEq siteKey 12 (p::q::t) f
-
-private theorem pair_row_filter (b : FaceZ4 → Bool)
-    (hb : ∀ p q,faceClass p=faceClass q → b p=b q)
-    (p : FaceZ4 × ℤ) (t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
-    pair (t.flatMap (overlapTerm p)) f =
-      pair ((t.filter fun q => b q.1 == b p.1).flatMap (overlapTerm p)) f := by
-  induction t with
-  | nil => rfl
-  | cons q t ih =>
-    by_cases h : b q.1=b p.1
-    · simp [h,ih]
-    · have hn : faceClass p.1≠faceClass q.1 := fun e => h (hb p.1 q.1 e).symm
-      simp [h,overlapTerm,hn,ih]
-
-private theorem pair_overlap_partition (b : FaceZ4 → Bool)
-    (hb : ∀ p q,faceClass p=faceClass q → b p=b q)
-    (s t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
-    pair (rawOverlap s t) f =
-      pair (rawOverlap (s.filter fun p => !(b p.1)) (t.filter fun q => !(b q.1))) f+
-      pair (rawOverlap (s.filter fun p => b p.1) (t.filter fun q => b q.1)) f := by
-  induction s with
-  | nil => simp [rawOverlap]
-  | cons p s ih =>
-    have hr := pair_row_filter b hb p t f
-    simp only [rawOverlap] at ih
-    cases hp : b p.1
-    · simp [hp] at hr
-      simp only [rawOverlap,List.flatMap_cons,pair_append,List.filter_cons, hp,
-        Bool.not_false,ite_true,Bool.false_eq_true,ite_false]
-      rw [hr,ih]
-      ring
-    · simp [hp] at hr
-      simp only [rawOverlap,List.flatMap_cons,pair_append,List.filter_cons,hp,
-        Bool.not_true,ite_true,Bool.false_eq_true,ite_false]
-      rw [hr,ih]
-      ring
-
-/-- The kernel can partition matching pairs into parity/plane buckets
-and normalize intermediate compact shift rows. This avoids constructing
-the full Cartesian product of large sparse witnesses. -/
-def groupedOverlap : Nat → Terms FaceZ4 → Terms FaceZ4 → Terms SiteZ4
-  | 0,s,t => if s.isEmpty || t.isEmpty then [] else normalizeSite (rawOverlap s t)
-  | n+1,s,t =>
-    if s.isEmpty || t.isEmpty then [] else
-    let b := fun p : FaceZ4 × ℤ => Nat.testBit (faceClass p.1) n
-    normalizeSite
-      (groupedOverlap n (s.filter fun p => !(b p)) (t.filter fun q => !(b q)) ++
-       groupedOverlap n (s.filter b) (t.filter b))
-
-theorem pair_groupedOverlap (n : Nat) (s t : Terms FaceZ4) (f : SiteZ4 → ℚ) :
-    pair (groupedOverlap n s t) f = pair (rawOverlap s t) f := by
-  have hempty (s : Terms FaceZ4) : rawOverlap s [] = [] := by
-    induction s with
-    | nil => rfl
-    | cons p s ih => simp [rawOverlap]
-  induction n generalizing s t with
-  | zero =>
-    cases s with
-    | nil => rfl
-    | cons p s =>
-      cases t with
-      | nil => simp [groupedOverlap,hempty]
-      | cons q t =>
-        simp only [groupedOverlap,List.isEmpty_cons,Bool.false_or,ite_false,
-          Bool.false_eq_true,pair_normalizeSite]
-  | succ n ih =>
-    cases s with
-    | nil => rfl
-    | cons p s =>
-      cases t with
-      | nil => simp [groupedOverlap,hempty]
-      | cons q t =>
-        simp only [groupedOverlap,List.isEmpty_cons,Bool.false_or,Bool.false_eq_true,
-          ite_false,pair_normalizeSite,pair_append,ih]
-        exact (pair_overlap_partition (fun p => Nat.testBit (faceClass p) n)
-          (fun p q h => by rw [h]) _ _ f).symm
-
 /-! ### Packed computation of the same finite correlation
 
 Store only the four integer coordinates, the exact parity/plane
@@ -428,12 +331,6 @@ def packedSlices (depth : ℕ) : ℕ → List PackedFaceTerm → List PackedFace
     packedSlices depth n (s.filter fun p=> !(b p)) (t.filter fun q=> !(b q)) ++
       packedSlices depth n (s.filter b) (t.filter b)
 
-theorem packedSlices_length (depth n : ℕ) (s t : List PackedFaceTerm) :
-    (packedSlices depth n s t).length=2^n := by
-  induction n generalizing s t with
-  | zero => rfl
-  | succ n ih => simp only [packedSlices,List.length_append,ih,pow_succ];omega
-
 theorem pair_packedSlices (depth n : ℕ) (s t : List PackedFaceTerm) (f : PackedSite→ℚ) :
     pair (packedSlices depth n s t).flatten f=pair (packedRawOverlap s t) f := by
   induction n generalizing s t with
@@ -444,25 +341,6 @@ theorem pair_packedSlices (depth n : ℕ) (s t : List PackedFaceTerm) (f : Packe
 
 def packedOverlapSlices (t : Terms FaceZ4) (p q : Fin 6) : List (Terms PackedSite) :=
   packedSlices 5 3 ((orientTerms p t).map packFace) ((orientTerms q t).map packFace)
-
-theorem packedOverlapSlices_length (t : Terms FaceZ4) (p q : Fin 6) :
-    (packedOverlapSlices t p q).length=8 := by
-  rw [packedOverlapSlices,packedSlices_length]
-  decide
-
-theorem packedOverlapSlices_eq_of_get (t : Terms FaceZ4) (p q : Fin 6)
-    (cert : List (Terms PackedSite)) (hlen : cert.length=8)
-    (h : ∀ j : Fin 8, (packedOverlapSlices t p q)[j.val]?=cert[j.val]?) :
-    packedOverlapSlices t p q=cert := by
-  apply List.ext_getElem?
-  intro j
-  by_cases hj : j<8
-  · exact h ⟨j,hj⟩
-  · have H1 : (packedOverlapSlices t p q).length≤j := by
-      rw [packedOverlapSlices_length]
-      omega
-    have H2 : cert.length≤j := by rw [hlen]; omega
-    rw [List.getElem?_eq_none H1,List.getElem?_eq_none H2]
 
 def packedOverlapNumerators (t : Terms FaceZ4) (p q : Fin 6) : Terms PackedSite :=
   normalizePacked (packedOverlapSlices t p q).flatten
