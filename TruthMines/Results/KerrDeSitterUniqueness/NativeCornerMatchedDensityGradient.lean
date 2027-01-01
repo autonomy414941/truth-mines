@@ -208,8 +208,8 @@ theorem nativeCornerMatched_normal_density_gradient_bound {h D N:ℝ}
     Real.rpow_le_rpow (setIntegral_nonneg measurableSet_ball
       (fun z hz=>Real.rpow_nonneg (abs_nonneg _) _)) hP (by norm_num)
   have hgi:IntegrableOn (fun z=>‖fderiv ℝ u z‖) (closedBall c (h/8)):=
-    (isCompact_closedBall c (h/8)).integrableOn_continuous
-      ((us.continuous_fderiv (by simp)).norm)
+    ((us.continuous_fderiv (by simp)).norm).continuousOn.integrableOn_compact
+      (isCompact_closedBall c (h/8))
   refine ⟨hi,hP,hgi,?_⟩
   intro z hz
   have hzc:dist z c≤h/8:=mem_closedBall.mp hz
