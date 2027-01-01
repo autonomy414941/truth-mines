@@ -297,7 +297,7 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
       have ew:W=logCornerw S T left north r0:=by simp [W,cornerRetainedOrbitW,e]
       unfold logCornerHorizonSourcePlane
       rw [←ew,cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
-    · simp only [e,ite_false]
+    · simp [e]
       have ew:W=logCornerW S T left north r0 (axisSquareEta B):=by simp [W,cornerRetainedOrbitW,e]
       unfold logCornerAxisSourcePlane
       rw [←ew,cornerPacked_laplacian hf,←cornerInteriorCenterEquiv_plane]
@@ -316,7 +316,7 @@ theorem nativeCorner_interior_matched_disk_inputs {Λ r0 δ B d Mmax η R:ℝ}
     rw [←neg_nonneg,hSource z hz]
     by_cases e:upper=true
     · simp only [e,ite_true];exact hs.2.1
-    · simp only [e,ite_false];exact hs.1
+    · simpa [e] using hs.1
   · intro z hz
     have hf:=hfields z (ball_subset_closedBall hz)
     let x:=cornerInteriorCenterEquiv t c z
