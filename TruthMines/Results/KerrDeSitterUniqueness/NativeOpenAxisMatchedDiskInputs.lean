@@ -166,8 +166,8 @@ theorem nativeOpenAxis_matched_disk_inputs {Λ J A r0 δ B Mmax:ℝ}
   have hVdom:V⊆nativeOpenAxisChartDomain S c δ:=hVV.trans (small_axis_disk_domain S hr hrδ hc hc')
   have hLap(z:E₂)(hz:z∈V):Δ q z=Δ W z:=by
     have hW:ContDiffAt ℝ ∞ W z:=Ws.contDiffAt (isOpen_ball.mem_nhds (hSraw (hVV hz)))
-    change Δ (W-(fun _=>m)) z=Δ W z
-    rw [(hW.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),
+    have he:q=W-(fun _:E₂=>m):=rfl
+    rw [he,(hW.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),
       InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero]
   have hSign(z:E₂)(hz:z∈V):Δ q z≤0:=by
     rw [hLap z hz]
