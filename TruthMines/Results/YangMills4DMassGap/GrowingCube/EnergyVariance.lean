@@ -33,6 +33,7 @@ fundamental plaquette traces. -/
 def fullEnergy (U : GaugeConfig N Box) : ℝ :=
   Fintype.card (Plaquette4D Box)-wilsonAction 1 U
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullEnergy_eq_sum (U:GaugeConfig N Box) :
     fullEnergy (S:=S) (N:=N) (p:=p) U=∑ t:Plaquette4D Box,(plaquetteHolonomy U t).1.trace.re/(N:ℝ) := by
   simp only [fullEnergy,wilsonAction,one_mul,sum_sub_distrib,sum_const,nsmul_eq_mul,
@@ -44,9 +45,11 @@ def fullMean (b : ℝ) : ℝ :=
 def fullVariance (b : ℝ) : ℝ :=
   ∫ U,(fullEnergy (S:=S) (N:=N) U-fullMean (S:=S) (N:=N) (p:=p) b)^2 ∂wilsonMeasure N Box b
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullEnergy_continuous : Continuous (fullEnergy (S:=S) (N:=N) (p:=p)) :=
   continuous_const.sub (continuous_wilsonAction 1)
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullMean_eq_action (b:ℝ) :
     fullMean (S:=S) (N:=N) (p:=p) b=
       (Fintype.card (Plaquette4D Box):ℝ)-(∫ U,wilsonAction 1 U ∂wilsonMeasure N Box b) := by
@@ -54,8 +57,9 @@ theorem fullMean_eq_action (b:ℝ) :
   rw [integral_sub (integrable_const _) ((continuous_wilsonAction 1).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
   simp [integral_const,probReal_univ]
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 theorem fullVariance_nonneg (b:ℝ) : 0≤fullVariance (S:=S) (N:=N) (p:=p) b :=
-  integral_nonneg fun U=>sq_nonneg _
+  integral_nonneg fun _=>sq_nonneg _
 
 /-- Exact coupling fluctuation-response identity; no derivative of a
 thermodynamic-limit energy is used. -/
@@ -71,7 +75,7 @@ theorem fullMean_hasDerivAt (b:ℝ) :
     ((hf.sub continuous_const).pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hc:(∫ U,f U-m ∂μ)=0:=by
     rw [integral_sub hfi (integrable_const m),integral_const,probReal_univ,one_smul]
-    rfl
+    exact sub_self m
   have h := hasDerivAt_wilsonMeasure_integral N hf b
   change HasDerivAt (fullMean (S:=S) (N:=N) (p:=p)) (-(∫ U,
     (wilsonAction 1 U-(∫ V,wilsonAction 1 V ∂μ))*f U ∂μ)) b at h
@@ -94,10 +98,12 @@ theorem fullMean_mono : Monotone (fullMean (S:=S) (N:=N) (p:=p)) := by
     rw [(fullMean_hasDerivAt (S:=S) (N:=N) (p:=p) b).deriv]
     exact fullVariance_nonneg (S:=S) (N:=N) (p:=p) b
 
+omit [NeZero p] in
 private theorem centered_score_integrable (b:ℝ) (t:ZMod p) :
     Integrable (centeredOriginalScore (S:=S) (N:=N) b t) (wilsonMeasure N Box b) :=
   ((continuous_originalSlabScore t).sub continuous_const).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
+omit [NeZero p] in
 private theorem centered_score_product_integrable (b:ℝ) (s t:ZMod p) :
     Integrable (fun U=>centeredOriginalScore (S:=S) (N:=N) b s U*centeredOriginalScore (S:=S) (N:=N) (p:=p) b t U)
       (wilsonMeasure N Box b) :=
@@ -118,7 +124,7 @@ multiplicity, including coincident pairs. -/
 theorem fullVariance_eq_period_sum (b:ℝ) :
     fullVariance (S:=S) (N:=N) (p:=p) b=
       (p:ℝ)*∑t:ZMod p,originalScoreCovariance (S:=S) (N:=N) b t := by
-  let f:=centeredOriginalScore (S:=S) (N:=N) b
+  let f:=centeredOriginalScore (S:=S) (N:=N) (p:=p) b
   let μ:=wilsonMeasure N Box b
   have he (U:GaugeConfig N Box) : (fullEnergy (S:=S) (N:=N) (p:=p) U-fullMean (S:=S) (N:=N) (p:=p) b)^2=
       ∑s:ZMod p,∑t:ZMod p,f s U*f t U:=by
@@ -191,8 +197,11 @@ theorem actual_energy_variance_hierarchy {b:ℝ} (hb:0<b) {m:ℕ} (hp:p=2*m+2) (
       have hh:=angle_rate_bound hd hα h
       rw [hh.1.deriv]
       exact (pow_le_pow_left₀ (abs_nonneg _) hh.2 2).trans_eq (Real.sq_sqrt hsv)
-    · have h0:α b=0:=le_antisymm (le_of_not_gt hα)
-        ((actualWilsonLogPurity_eq (N:=N) (S:=S) (p:=p) hb.le).symm ▸ logPurity_nonneg T (by omega))
+    · have hαn:0≤α b:=by
+        change 0≤actualWilsonLogPurity (N:=N) (S:=S) (p:=p) b
+        rw [actualWilsonLogPurity_eq hb.le]
+        exact logPurity_nonneg T (by omega)
+      have h0:α b=0:=le_antisymm (le_of_not_gt hα) hαn
       have hmin:IsLocalMin (angle∘α) b:=by
         apply IsMinOn.isLocalMin (s:=univ) _ (by simp)
         intro x _

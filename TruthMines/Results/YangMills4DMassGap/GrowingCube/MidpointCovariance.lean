@@ -107,6 +107,7 @@ theorem original_covariance_neg (b:ℝ) (t:ZMod p) :
   funext U
   ring
 
+omit [NeZero p] in
 /-- The same actual covariance at zero separation dominates every lag,
 by translation invariance and the elementary squared-difference inequality. -/
 theorem original_covariance_le_zero (b:ℝ) (t:ZMod p) :
