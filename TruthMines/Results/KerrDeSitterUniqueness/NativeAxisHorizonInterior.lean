@@ -95,7 +95,7 @@ theorem native_interior_rod_horizon_arc_impossible
     rw [eq0.deriv_eq,deriv_comp_const_sub,sub_zero,Prod.fst_neg]
     exact neg_ne_zero.mpr trans.ne'
   have win(t:ℝ)(ht:t∈Ioo 0 L):q=ᶠ[𝓝 t] rev:=
-    (isOpen_Ioo.mem_nhds ht).mono fun s hs=>by simp [q,hs.1.not_ge,hs.2.not_ge]
+    (show ∀ᶠ s in 𝓝 t,s∈Ioo 0 L from isOpen_Ioo.mem_nhds ht).mono fun s hs=>by simp [q,hs.1.not_ge,hs.2.not_ge]
   have eql(t:ℝ)(ht:t∈Ioo 0 L):q t=rev t:=(win t ht).eq_of_nhds
   have vel(t:ℝ)(ht:t∈Ioo 0 L):deriv q t=deriv rev t:=(win t ht).deriv_eq
   have revjets:=reverse_nearest_geodesic (F:=F) (fun t ht=>(jets t ht).1)
@@ -106,14 +106,14 @@ theorem native_interior_rod_horizon_arc_impossible
     refine ⟨(revjets t ht).1.congr_of_eventuallyEq (win t ht),?_,?_⟩
     · rw [eql t ht,vel t ht];exact (revjets t ht).2.1
     · rw [eql t ht,vel t ht]
-      exact (revjets t ht).2.2.congr_of_eventuallyEq ((isOpen_Ioo.mem_nhds ht).mono fun s hs=>vel s hs)
+      exact (revjets t ht).2.2.congr_of_eventuallyEq ((show ∀ᶠ s in 𝓝 t,s∈Ioo 0 L from isOpen_Ioo.mem_nhds ht).mono fun s hs=>vel s hs)
   have qlim:Tendsto q (𝓝[<] L) (𝓝 (x,c)):=by
     have R:Tendsto (fun t:ℝ=>L-t) (𝓝[<] L) (𝓝[>] (0:ℝ)):=by
       apply tendsto_nhdsWithin_iff.mpr
       have E:∀ᶠ t in 𝓝[<] L,t<L:=self_mem_nhdsWithin
       refine ⟨?_,E.mono fun t ht=>sub_pos.mpr ht⟩
-      simpa only [sub_self] using ((continuous_const.sub continuous_id : Continuous (fun t:ℝ=>L-t)).continuousAt
-        (x:=L)).tendsto.mono_left nhdsWithin_le_nhds
+      have H:ContinuousAt (fun t:ℝ=>L-t) L:=continuousAt_const.sub continuousAt_id
+      simpa only [sub_self] using H.tendsto.mono_left (show 𝓝[<] L≤𝓝 L from nhdsWithin_le_nhds)
     have E:∀ᶠ t in 𝓝[<] L,t∈Ioo 0 L:=
       inter_mem ((eventually_gt_nhds hL).filter_mono nhdsWithin_le_nhds) self_mem_nhdsWithin
     exact (lim.comp R).congr' (E.mono fun t ht=>(eql t ht).symm)

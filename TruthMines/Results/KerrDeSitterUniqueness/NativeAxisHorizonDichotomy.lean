@@ -253,7 +253,7 @@ theorem native_horizon_axis_distance_dichotomy
         (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
           ((jets t ht).1.differentiableAt (by simp)).hasDerivAt
       have D:(deriv γ t).1=0:=DX.unique ((hasDerivAt_const t Real.pi).congr_of_eventuallyEq
-        ((isOpen_Ioo.mem_nhds ht).mono fun s hs=>H s hs))
+        ((show ∀ᶠ s in 𝓝 t,s∈Ioo 0 L from isOpen_Ioo.mem_nhds ht).mono fun s hs=>H s hs))
       have G:γ t=(Real.pi,Y t):=Prod.ext (H t ht) rfl
       have P:0<F.axial (γ t):=pos _ ⟨(img t).1,yreg t ⟨ht.1,ht.2.le⟩⟩
       have U:Real.exp (F.k (γ t))=completionDensity F (γ t):=by
