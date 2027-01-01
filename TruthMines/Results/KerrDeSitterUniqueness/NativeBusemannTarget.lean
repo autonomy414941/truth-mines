@@ -74,17 +74,32 @@ theorem targetMetric_det_ne {z:Plane}(hz:0<z 0):(targetMetric z).det≠0:=by
   rw [targetMetric,Matrix.det_diagonal,Fin.prod_univ_two]
   exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hz.ne')) (pow_ne_zero _ (inv_ne_zero hz.ne'))
 
-theorem targetMetric_inv (z:Plane):(targetMetric z)⁻¹=Matrix.diagonal (fun _=>(z 0)^2):=by
-  rw [targetMetric,Matrix.inv_diagonal]
-  congr 1
-  funext i
-  simp [inv_pow]
+theorem targetMetric_inv {z:Plane}(hz:0<z 0):(targetMetric z)⁻¹=Matrix.diagonal (fun _=>(z 0)^2):=by
+  apply Matrix.inv_eq_right_inv
+  rw [targetMetric,Matrix.diagonal_mul_diagonal]
+  have H:(fun i:Fin 2=>(z 0)⁻¹^2*(z 0)^2)=fun _=>1:=by
+    funext i
+    field_simp [hz.ne']
+  rw [H,Matrix.diagonal_one]
 
 theorem target_partial_eq_of_germ {f g:Plane→ℝ}{z:Plane}(h:f=ᶠ[𝓝 z]g)(i:Fin 2):
     D i f z=D i g z:=by unfold partialDeriv;rw [h.fderiv_eq]
 
 theorem target_coord_diff (i:Fin 2)(z:Plane):DifferentiableAt ℝ (fun x:Plane=>x i) z:=
   (EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt
+
+theorem target_inv_diff {f:Plane→ℝ}{z:Plane}(hf:DifferentiableAt ℝ f z)(hn:f z≠0):
+    DifferentiableAt ℝ (fun x=>(f x)⁻¹) z:=
+  ((hasDerivAt_inv hn).comp_hasFDerivAt z hf.hasFDerivAt).differentiableAt
+
+theorem target_div_diff {f g:Plane→ℝ}{z:Plane}(hf:DifferentiableAt ℝ f z)
+    (hg:DifferentiableAt ℝ g z)(hn:g z≠0):DifferentiableAt ℝ (fun x=>f x/g x) z:=by
+  rw [show (fun x=>f x/g x)=(fun x=>f x*(g x)⁻¹) from funext (fun _=>div_eq_mul_inv _ _)]
+  exact hf.mul (target_inv_diff hg hn)
+
+theorem target_log_diff {f:Plane→ℝ}{z:Plane}(hf:DifferentiableAt ℝ f z)(hn:f z≠0):
+    DifferentiableAt ℝ (fun x=>Real.log (f x)) z:=
+  ((Real.hasDerivAt_log hn).comp_hasFDerivAt z hf.hasFDerivAt).differentiableAt
 
 theorem target_partial_inv {f:Plane→ℝ}{z:Plane}(hf:DifferentiableAt ℝ f z)(hn:f z≠0)(i:Fin 2):
     D i (fun x=>(f x)⁻¹) z=-D i f z*(f z)⁻¹^2:=by
@@ -115,7 +130,7 @@ theorem target_partial_exp {f:Plane→ℝ}{z:Plane}(hf:DifferentiableAt ℝ f z)
     D i (fun x=>Real.exp (f x)) z=Real.exp (f z)*D i f z:=by
   change (fderiv ℝ (Real.exp ∘ f) z) (stdBasis i)=_
   rw [((Real.hasDerivAt_exp _).comp_hasFDerivAt z hf.hasFDerivAt).fderiv]
-  simp [partialDeriv,mul_comm]
+  simp [partialDeriv]
 
 private def δ (i j:Fin 2):ℝ := if i=j then 1 else 0
 
@@ -135,7 +150,9 @@ theorem targetR_diff (c:ℝ)(z:Plane):DifferentiableAt ℝ (targetR c) z:=
 private theorem R_partial (c:ℝ)(i:Fin 2)(z:Plane):
     D i (targetR c) z=2*shift c i z:=by
   unfold targetR
-  rw [partialDeriv_add ((target_coord_diff 0 z).pow 2) (((target_coord_diff 1 z).sub_const c).pow 2),
+  have h0:DifferentiableAt ℝ (fun x:Plane=>(x 0)^2) z:=(target_coord_diff 0 z).pow 2
+  have h1:DifferentiableAt ℝ (fun x:Plane=>(x 1-c)^2) z:=((target_coord_diff 1 z).sub_const c).pow 2
+  rw [partialDeriv_add h0 h1,
     partialDeriv_sq (target_coord_diff 0 z),partialDeriv_sq ((target_coord_diff 1 z).sub_const c),
     partialDeriv_sub (target_coord_diff 1 z) (differentiableAt_const c),partialDeriv_const,sub_zero,
     partialDeriv_coord,partialDeriv_coord]
@@ -143,8 +160,8 @@ private theorem R_partial (c:ℝ)(i:Fin 2)(z:Plane):
 
 theorem targetBusemann_diff (c:ℝ){z:Plane}(hz:0<z 0):
     DifferentiableAt ℝ (targetBusemann c) z:=
-  (((Real.hasDerivAt_log (targetR_pos c hz).ne').comp_hasFDerivAt z (targetR_diff c z).hasFDerivAt).differentiableAt).sub
-    (((Real.hasDerivAt_log hz.ne').comp_hasFDerivAt z (target_coord_diff 0 z).hasFDerivAt).differentiableAt)
+  (target_log_diff (targetR_diff c z) (targetR_pos c hz).ne').sub
+    (target_log_diff (target_coord_diff 0 z) hz.ne')
 
 theorem targetBusemann_eq_neg_logP (c:ℝ){z:Plane}(hz:0<z 0):
     targetBusemann c z= -Real.log (targetP c z):=by
@@ -155,8 +172,8 @@ theorem targetBusemann_eq_neg_logP (c:ℝ){z:Plane}(hz:0<z 0):
 private theorem b_partial (c:ℝ){z:Plane}(hz:0<z 0)(i:Fin 2):
     D i (targetBusemann c) z=2*shift c i z/targetR c z-δ i 0/z 0:=by
   unfold targetBusemann
-  rw [partialDeriv_sub (((Real.hasDerivAt_log (targetR_pos c hz).ne').comp_hasFDerivAt z (targetR_diff c z).hasFDerivAt).differentiableAt)
-    (((Real.hasDerivAt_log hz.ne').comp_hasFDerivAt z (target_coord_diff 0 z).hasFDerivAt).differentiableAt),
+  rw [partialDeriv_sub (target_log_diff (targetR_diff c z) (targetR_pos c hz).ne')
+    (target_log_diff (target_coord_diff 0 z) hz.ne'),
     target_partial_log (targetR_diff c z) (targetR_pos c hz).ne',
     target_partial_log (target_coord_diff 0 z) hz.ne',R_partial,partialDeriv_coord]
   rfl
@@ -170,6 +187,16 @@ theorem targetBusemann_partial_one (c:ℝ){z:Plane}(hz:0<z 0):
     D 1 (targetBusemann c) z=2*(z 1-c)/targetR c z:=by
   rw [b_partial c hz]
   simp [δ,shift]
+
+theorem targetBusemann_partial_diff (c:ℝ){z:Plane}(hz:0<z 0)(j:Fin 2):
+    DifferentiableAt ℝ (D j (targetBusemann c)) z:=by
+  let g:=fun x:Plane=>2*shift c j x/targetR c x-δ j 0/x 0
+  have E:D j (targetBusemann c)=ᶠ[𝓝 z]g:=
+    (show ∀ᶠ x in 𝓝 z,x∈targetPositive from targetPositive_open.mem_nhds hz).mono
+      (fun x hx=>b_partial c hx j)
+  have hshift:DifferentiableAt ℝ (fun x=>2*shift c j x) z:=(shift_diff c j z).const_mul _
+  exact ((target_div_diff hshift (targetR_diff c z) (targetR_pos c hz).ne').sub
+    (target_div_diff (differentiableAt_const _) (target_coord_diff 0 z) hz.ne')).congr_of_eventuallyEq E
 
 private theorem b_second (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
     D i (D j (targetBusemann c)) z=
@@ -187,10 +214,9 @@ private theorem b_second (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
     (shift_diff c j z).const_mul _
   have hcoord:=target_coord_diff 0 z
   have hconst:DifferentiableAt ℝ (fun _:Plane=>δ j 0) z:=differentiableAt_const _
-  rw [partialDeriv_sub (hshift.div hd hn) (hconst.div hcoord hz.ne'),
+  rw [partialDeriv_sub (target_div_diff hshift hd hn) (target_div_diff hconst hcoord hz.ne'),
     target_partial_div hshift hd hn,target_partial_div hconst hcoord hz.ne',
     partialDeriv_smul (shift_diff c j z),shift_partial,R_partial,partialDeriv_const,partialDeriv_coord]
-  change _=_
   unfold δ
   field_simp [hn,hz.ne']
   ring
@@ -201,21 +227,21 @@ private theorem metric_partial {z:Plane}(hz:0<z 0)(i j k:Fin 2):
   · subst k
     have H:(fun p=>targetMetric p j j)=(fun p:Plane=>(p 0)⁻¹^2):=by
       funext p;simp [targetMetric]
-    rw [H,partialDeriv_sq (((hasDerivAt_inv hz.ne').comp_hasFDerivAt z (target_coord_diff 0 z).hasFDerivAt).differentiableAt),
+    rw [H,partialDeriv_sq (target_inv_diff (target_coord_diff 0 z) hz.ne'),
       target_partial_inv (target_coord_diff 0 z) hz.ne',partialDeriv_coord]
     simp [δ]
     ring
   · have H:(fun p=>targetMetric p j k)=(fun _ :Plane=>0):=by
-      funext p;simp [targetMetric,Matrix.diagonal_apply,e]
+      funext p;simp [targetMetric,e]
     rw [H,partialDeriv_const]
     simp [δ,e]
 
 private theorem christoffel_formula {z:Plane}(hz:0<z 0)(k i j:Fin 2):
     targetChristoffel z k i j=(-δ i 0*δ k j-δ j 0*δ k i+δ k 0*δ i j)/(z 0):=by
   unfold targetChristoffel christoffel
-  simp_rw [metric_partial hz,targetMetric_inv]
-  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two,δ,Matrix.diagonal_apply] <;>
-    field_simp [hz.ne'] <;> ring
+  simp_rw [metric_partial hz,targetMetric_inv hz]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [δ,Matrix.diagonal_apply] <;>
+    field_simp [hz.ne']
 
 theorem targetBusemann_hessian (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
     targetHessian (targetBusemann c) z i j=
@@ -223,14 +249,14 @@ theorem targetBusemann_hessian (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
   unfold targetHessian
   rw [b_second c hz]
   simp_rw [christoffel_formula hz,b_partial c hz]
-  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two,δ,shift,targetMetric,Matrix.diagonal_apply] <;>
+  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two,δ,shift,targetMetric] <;>
     unfold targetR <;> field_simp [hz.ne',(targetR_pos c hz).ne',show (z 0)^2+(z 1-c)^2≠0 from (targetR_pos c hz).ne'] <;> ring
 
 theorem targetBusemann_gradient_pair_gap (c d:ℝ){z:Plane}(hz:0<z 0):
     1-targetGradientPair (targetBusemann c) (targetBusemann d) z=
       2*(z 0)^2*(c-d)^2/(targetR c z*targetR d z):=by
   unfold targetGradientPair
-  simp_rw [targetMetric_inv,b_partial c hz,b_partial d hz]
+  simp_rw [targetMetric_inv hz,b_partial c hz,b_partial d hz]
   simp [Fin.sum_univ_two,δ,shift,Matrix.diagonal_apply]
   unfold targetR
   field_simp [hz.ne',show (z 0)^2+(z 1-c)^2≠0 from (targetR_pos c hz).ne',
