@@ -297,7 +297,7 @@ theorem nativeCornerEdgeDensity3_uniform_bounds {Λ r0 δ B d Mmax:ℝ}
         constructor <;> linarith [Real.pi_pos]
     have hdist:x/2≤cornerAngularDistance θ∧cornerAngularDistance θ≤x:=by
       cases upper
-      · change x/2≤min x (Real.pi/2-x)∧min x (Real.pi/2-x)≤x
+      · simp only [θ,cornerNormalOffset,cornerNormalSign,one_mul,zero_add,cornerAngularDistance]
         exact ⟨le_min (by linarith) (by linarith),min_le_left _ _⟩
       · change x/2≤min (Real.pi/2+(-1)*x) (Real.pi/2-(Real.pi/2+(-1)*x))∧
           min (Real.pi/2+(-1)*x) (Real.pi/2-(Real.pi/2+(-1)*x))≤x
@@ -308,8 +308,9 @@ theorem nativeCornerEdgeDensity3_uniform_bounds {Λ r0 δ B d Mmax:ℝ}
     change logCornerMatchedR S T left north r0 m (t+s,θ)≤C*cornerAngularDistance θ at hu
     have hval:f (x,s)=logCornerMatchedR S T left north r0 m (t+s,θ):=by
       change logCornerMatchedR S T left north r0 m (cornerEdgeOrbit upper t (x,s))=_
-      rw [cornerEdgeOrbit_apply];rfl
-    rw [←hval,fac] at hl hu
+      rw [cornerEdgeOrbit_apply]
+    have hfac:f (x,s)=x*g (x,s):=fac (x,s)
+    rw [←hval,hfac] at hl hu
     have hl':m0*(x/2)≤x*g (x,s):=(mul_le_mul_of_nonneg_left hdist.1 hm0.le).trans hl
     have hu':x*g (x,s)≤C*x:=hu.trans (mul_le_mul_of_nonneg_left hdist.2 hC)
     constructor
@@ -326,7 +327,7 @@ theorem nativeCornerEdgeDensity3_uniform_bounds {Λ r0 δ B d Mmax:ℝ}
       have T:Tendsto (fun x:ℝ=>(x,p.2)) (𝓝[>] 0) (𝓝 (0,p.2)):=
         ((continuous_id.prodMk continuous_const).continuousAt.tendsto).mono_left nhdsWithin_le_nhds
       have hnear:∀ᶠ x:ℝ in 𝓝[>] 0,x<Real.pi/3:=
-        nhdsWithin_le_nhds (isOpen_Iio.mem_nhds (by positivity))
+        nhdsWithin_le_nhds (isOpen_Iio.mem_nhds (show (0:ℝ)<Real.pi/3 by positivity))
       have hB:∀ᶠ x:ℝ in 𝓝[>] 0,m0/2≤g (x,p.2)∧g (x,p.2)≤C:=by
         filter_upwards [hnear,self_mem_nhdsWithin] with x h1 h2
         exact bounds x p.2 h2 h1 hp.2
