@@ -21,6 +21,7 @@ open scoped Topology ContDiff ENNReal NNReal Laplacian
 open TruthMines.Core.Analysis
 open TruthMines.Core.Analysis.HolderSpaces
 open TruthMines.Core.Analysis.EllipticRegularity
+open TruthMines.Core.Analysis.EllipticRegularity.DivergenceEllipticOp
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
@@ -69,7 +70,7 @@ theorem staticCorner_density_radial_C2_at_radius
   let Cf:=Real.toNNReal (Mq*(K:ℝ)+(K:ℝ)*Lq)
   have hMq:0≤Mq:=by dsimp [Mq];positivity
   have hLq:0≤Lq:=by dsimp [Lq];positivity
-  have hCf:(Cf:ℝ)=Mq*(K:ℝ)+(K:ℝ)*Lq:=Real.toNNReal_of_nonneg (by positivity)
+  have hCf:(Cf:ℝ)=Mq*(K:ℝ)+(K:ℝ)*Lq:=Real.coe_toNNReal _ (by positivity)
   have HQ:=staticCornerEvenPotential_radial_bounds hΛ hD hR (by positivity:0<2*a)
     (by linarith:4*(2*a)≤R/4) hM hW Sconf hS hB t
   have hsub:B⊆closedBall (0:E₄) (2*a):=closedBall_subset_closedBall (by linarith)
@@ -106,8 +107,10 @@ theorem staticCorner_density_radial_C2_at_radius
         _≤Mq*((K:ℝ)*dist x y)+(Lq*dist x y)*(K:ℝ):=add_le_add J1 J2
         _=_:=by ring
     have hd:dist x y≤(dist x y)^((1/4:ℝ≥0):ℝ):=by
-      rw [←Real.rpow_one (dist x y)] at *
-      exact Real.rpow_le_rpow_of_exponent_ge (dist_pos.mpr hxy) (hdist x hx y hy) (by norm_num)
+      calc
+        dist x y=(dist x y)^(1:ℝ):=(Real.rpow_one _).symm
+        _≤_:=
+          Real.rpow_le_rpow_of_exponent_ge (dist_pos.mpr hxy) (hdist x hx y hy) (by norm_num)
     exact J3.trans (mul_le_mul_of_nonneg_left hd Cf.coe_nonneg)
   have hdU:HolderOnWith K (1/4:ℝ≥0) (fderiv ℝ u) B:=by
     apply radial4_holder_from_dist
