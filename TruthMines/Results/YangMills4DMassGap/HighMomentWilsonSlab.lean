@@ -109,10 +109,10 @@ private theorem wilsonFreeSlab_secondGauge (b : ℝ) (w : ℕ) (g : Gg) (U V : C
   kernelPower_rightInvariant ν (wilsonFreeKernel b) (sliceGauge g)
     (fun U V=>wilsonFreeKernel_secondGauge b U V g) w U V
 
+set_option maxHeartbeats 1000000 in
 /-- The conditional-mean interval of a reflected slab gives the exact
 pointwise kernel domination with midpoint and half-width. Equation (13)
 then yields (14) and the two-period contrast (16) at any even moment. -/
-set_option maxHeartbeats 1000000 in
 theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
     (B : C(Cfg×Cfg,ℂ)) (y : Cfg×Cfg→ℝ) (l u : ℝ) (hlu : l≤u)
     (hB : ∀ z,B z=(y z:ℂ)*wilsonFreeSlab b w z)
@@ -163,7 +163,7 @@ theorem wilson_slab_even_moment {b : ℝ} (hb : 0≤b) (w n : ℕ)
     rw [hBrep f,hKrep f]
   have hJ : IsSelfAdjoint J := by
     have hA : IsSelfAdjoint A := hself
-    have hc : IsSelfAdjoint (c:ℂ) := by simp [IsSelfAdjoint,Complex.star_def]
+    have hc : IsSelfAdjoint (c:ℂ) := by simp [IsSelfAdjoint]
     exact hA.sub (hc.smul (T.positive.isSelfAdjoint.pow (w+1)))
   have hKsec : ∀ g U V,K (U,sliceGauge g V)=K (U,V) :=
     wilsonFreeSlab_secondGauge b w

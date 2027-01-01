@@ -26,8 +26,9 @@ variable [∀ i : Fin 4,NeZero ((Fin.cons p S : Fin 4→ℕ) i)]
 local notation "Cfg" => SliceSpace S N
 
 /-- Doubled periodic four-dimensional volume (number of lattice sites). -/
-def highMomentVolume (S : Fin 3→ℕ) (p : ℕ) : ℝ :=
-  Fintype.card (Site4D (Fin.cons (2*p) S))
+def highMomentVolume (S : Fin 3→ℕ) [∀ j,NeZero (S j)] (p : ℕ) [NeZero p] : ℝ := by
+  letI : ∀ i,NeZero ((Fin.cons (2*p) S : Fin 4→ℕ) i) := instNeZeroConsExtent (2*p) S
+  exact Fintype.card (Site4D (Fin.cons (2*p) S))
 
 /-- Equation (16) for the actual finite-volume derivative, conditional on
 the real inserted slab's pointwise interval and its common normalized means
@@ -64,7 +65,7 @@ theorem wilson_slab_logPurity_derivative {b : ℝ} (hb : 0<b) (w n : ℕ)
     unfold RenyiAngle.insertionContrast
     change 3*V*(T.mean p (w+1) A).re=(p:ℝ)*(T.mean p 1 E).re+shift at hmean
     change 3*V*(T.mean (2*p) (w+1) A).re=(p:ℝ)*(T.mean (2*p) 1 E).re+shift at hmean₂
-    linarith only [hmean,hmean₂]
+    linear_combination -2*hmean+2*hmean₂
   rw [hD,hEq,RenyiAngle.actualWilsonLogPurity_eq hb.le,abs_mul,
     abs_of_nonneg (by dsimp [V,highMomentVolume]; positivity)]
   calc
