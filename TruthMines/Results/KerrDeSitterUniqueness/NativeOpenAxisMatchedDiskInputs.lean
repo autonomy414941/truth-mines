@@ -88,7 +88,7 @@ private theorem signed_axis_chart_twist_bound (S:Space)(T:GlobalTwist S)(north:B
 private theorem axis_matched_abs_le_threeHalves (x:ℝ):|x|≤1+|x|^(3/2:ℝ):=by
   by_cases hx:|x|≤1
   · linarith [Real.rpow_nonneg (abs_nonneg x) (3/2:ℝ)]
-  · have h:|x|^1≤|x|^(3/2:ℝ):=Real.rpow_le_rpow_of_exponent_le (le_of_not_ge hx) (by norm_num)
+  · have h:|x|^(1:ℝ)≤|x|^(3/2:ℝ):=Real.rpow_le_rpow_of_exponent_le (le_of_not_ge hx) (by norm_num)
     rw [Real.rpow_one] at h
     linarith
 
@@ -165,11 +165,10 @@ theorem nativeOpenAxis_matched_disk_inputs {Λ J A r0 δ B Mmax:ℝ}
   have ps:ContDiffOn ℝ ∞ p (ball 0 (4*R)):=(as.mono hSraw).sub contDiffOn_const
   have hVdom:V⊆nativeOpenAxisChartDomain S c δ:=hVV.trans (small_axis_disk_domain S hr hrδ hc hc')
   have hLap(z:E₂)(hz:z∈V):Δ q z=Δ W z:=by
-    have hW:=Ws.contDiffAt (isOpen_ball.mem_nhds (hSraw (hVV hz)))
-    exact (by
-      change Δ (fun y=>W y-m) z=Δ W z
-      rw [(hW.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),
-        InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero])
+    have hW:ContDiffAt ℝ ∞ W z:=Ws.contDiffAt (isOpen_ball.mem_nhds (hSraw (hVV hz)))
+    change Δ (W-(fun _=>m)) z=Δ W z
+    rw [(hW.of_le (by simp)).laplacian_sub (contDiffAt_const (c:=m)),
+      InnerProductSpace.laplacian_const,Pi.zero_apply,sub_zero]
   have hSign(z:E₂)(hz:z∈V):Δ q z≤0:=by
     rw [hLap z hz]
     exact nativeOpenAxisReflectedW_superharmonic S T north c hδπ hB (hb north) (hVdom hz)
@@ -204,7 +203,7 @@ theorem nativeOpenAxis_matched_disk_inputs {Λ J A r0 δ B Mmax:ℝ}
     simp_rw [hgrad]
     have H: (∫z in V,‖planarGradient a z‖^2)≤N₂:=
       (setIntegral_mono_set ia (Eventually.of_forall fun _=>sq_nonneg _) hVraw.eventuallySubset).trans ba
-    dsimp [N];linarith
+    exact H.trans (by dsimp only [N];linarith [show 0≤volume.real V by positivity])
   have hsource(z:E₂)(hz:z∈V):|Δ W z|= -Δ q z:=by rw [←hLap z hz,abs_of_nonpos (hSign z hz)]
   have iSource:IntegrableOn (fun z=>-Δ q z) V:=
     (iH.mono_set hVraw).congr_fun hsource measurableSet_ball
@@ -212,7 +211,7 @@ theorem nativeOpenAxis_matched_disk_inputs {Λ J A r0 δ B Mmax:ℝ}
     rw [←setIntegral_congr_fun measurableSet_ball hsource]
     have H:(∫z in V,|Δ W z|)≤N₁:=
       (setIntegral_mono_set iH (Eventually.of_forall fun _=>abs_nonneg _) hVraw.eventuallySubset).trans bH
-    dsimp [N];linarith
+    exact H.trans (by dsimp only [N];linarith [show 0≤volume.real V by positivity])
   refine ⟨qs,ps,hSign,⟨iq,qbound⟩,⟨ip,pbound⟩,⟨ig,bg⟩,⟨iSource,bSource⟩,?_,?_⟩
   · intro z hz
     have hb':|b z|≤B:=signed_axis_chart_twist_bound S T north (hb north) (hVdom hz)
