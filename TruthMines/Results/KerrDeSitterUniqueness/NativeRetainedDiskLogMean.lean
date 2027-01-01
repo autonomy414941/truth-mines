@@ -250,7 +250,11 @@ theorem retainedOddDensity_normal_comparison_lp {M pExp:ℝ} (hM:0≤M) (hpExp:1
       blowupAffine c s (microscopicEuclidean (x/s,(t-y)/s))=microscopicEuclidean (x,t) := by
     rw [show c=microscopicEuclidean (0,y) from rfl,retainedEdgeAffine_coords]
     congr 1
-    ext <;> (field_simp [hs.ne']; ring)
+    ext
+    · field_simp [hs.ne']
+    · calc
+        s*((t-y)/s)+y=(t-y)+y := by rw [mul_comm s ((t-y)/s),div_mul_cancel₀ _ hs.ne']
+        _=t:=sub_add_cancel _ _
   have hpre (x t:ℝ) (hb:microscopicEuclidean (x,t)∈closedBall c (h*r/2)) :
       microscopicEuclidean (x/s,(t-y)/s)∈closedBall (0:E₂) r := by
     have heq : s*‖microscopicEuclidean (x/s,(t-y)/s)‖=‖microscopicEuclidean (x,t)-c‖ := by
