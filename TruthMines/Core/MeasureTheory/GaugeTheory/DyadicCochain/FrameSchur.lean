@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain.FrameOverlap
+public import TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain.FrameOverlapRelative
 public import Mathlib.Tactic.Linarith
 
 /-!
@@ -165,7 +165,7 @@ theorem pair_overlap_placed (r s : CoarseFace) (a b : Terms FaceZ4) :
 /-- The actual Gram matrix entry, with the prescribed common denominator
 of the Bianchi witnesses. -/
 def frameGram (t : Terms FaceZ4) (r s : CoarseFace) : ℚ :=
-  cochain (overlapNumerators t r.2 s.2) (98304^2) (s.1-r.1)
+  cochain (relativeOverlapNumerators t r.2 s.2) (98304^2) (s.1-r.1)
 
 theorem frameGram_eq_dot (t : Terms FaceZ4) (r s : CoarseFace) (U : Finset FaceZ4)
     (h : ∀ e∈(frameRowTerms t r).map Prod.fst, e∈U) :
@@ -173,7 +173,7 @@ theorem frameGram_eq_dot (t : Terms FaceZ4) (r s : CoarseFace) (U : Finset FaceZ
       ∑ e ∈ U, cochain (frameRowTerms t r) 98304 e *
         cochain (frameRowTerms t s) 98304 e := by
   unfold frameGram cochain coefficient
-  rw [pair_overlapNumerators,pair_overlap_placed]
+  rw [pair_relativeOverlapNumerators,pair_overlap_placed]
   change pair (frameRowTerms t r) (coefficient (frameRowTerms t s)) / 98304^2 = _
   rw [pair_eq_sum_coefficient _ U _ h,Finset.sum_div]
   apply Finset.sum_congr rfl
@@ -183,10 +183,10 @@ theorem frameGram_eq_dot (t : Terms FaceZ4) (r s : CoarseFace) (U : Finset FaceZ
   ring
 
 def frameRowBound (t : Terms FaceZ4) (p : Fin 6) : ℚ :=
-  ∑ q, (sumAbsNumerator (overlapNumerators t p q):ℚ)/98304^2
+  ∑ q, (sumAbsNumerator (relativeOverlapNumerators t p q):ℚ)/98304^2
 
 def frameColumnBound (t : Terms FaceZ4) (q : Fin 6) : ℚ :=
-  ∑ p, (sumAbsNumerator (overlapNumerators t p q):ℚ)/98304^2
+  ∑ p, (sumAbsNumerator (relativeOverlapNumerators t p q):ℚ)/98304^2
 
 theorem frameGram_row_le (t : Terms FaceZ4) (S : Finset CoarseFace) (r : CoarseFace) :
     (∑ s ∈ S, |frameGram t r s|) ≤ frameRowBound t r.2 := by
@@ -204,7 +204,7 @@ theorem frameGram_row_le (t : Terms FaceZ4) (S : Finset CoarseFace) (r : CoarseF
   have hg : Function.Injective g := by
     intro x y h
     exact sub_left_injective h
-  have h := cochain_abs_sum_le (overlapNumerators t r.2 q) (U.image g) (98304^2) (by norm_num)
+  have h := cochain_abs_sum_le (relativeOverlapNumerators t r.2 q) (U.image g) (98304^2) (by norm_num)
   rw [Finset.sum_image (hg.injOn)] at h
   exact h
 
@@ -224,7 +224,7 @@ theorem frameGram_col_le (t : Terms FaceZ4) (S : Finset CoarseFace) (s : CoarseF
   have hg : Function.Injective g := by
     intro x y h
     exact sub_right_injective h
-  have h := cochain_abs_sum_le (overlapNumerators t p s.2) (U.image g) (98304^2) (by norm_num)
+  have h := cochain_abs_sum_le (relativeOverlapNumerators t p s.2) (U.image g) (98304^2) (by norm_num)
   rw [Finset.sum_image (hg.injOn)] at h
   exact h
 
