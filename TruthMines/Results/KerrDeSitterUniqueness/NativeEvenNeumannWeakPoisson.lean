@@ -106,7 +106,8 @@ private theorem neumannCut_deriv_bound:
     _≤|deriv (cornerEdgeCutoff n) d|+|deriv (cornerEdgeCutoff n) (-d)|:=abs_sub _ _
     _≤cornerAngularScale n*M+cornerAngularScale n*M:=by
       rw [cornerEdgeCutoff_deriv,cornerEdgeCutoff_deriv,abs_mul,abs_mul,abs_of_pos (cornerAngularScale_pos n)]
-      gcongr <;> exact hB _
+      exact add_le_add (mul_le_mul_of_nonneg_left (hB _) (cornerAngularScale_pos n).le)
+        (mul_le_mul_of_nonneg_left (hB _) (cornerAngularScale_pos n).le)
     _=_:=by ring
 
 private def neumannCutTest (n:ℕ)(φ:E₂→ℝ)(z:E₂):ℝ:=neumannCut n (z 1)*φ z
@@ -308,10 +309,11 @@ private theorem neumann_error_tendsto {R s:ℝ}(hR:0<R)
       _≤(4*R*a)*L:=H
       _=_:=by unfold L a;field_simp [hk.ne'];ring
   have hkInv:Tendsto (fun n=>(2:ℝ)/cornerAngularScale n) atTop (𝓝 0):=by
-    simpa only [div_eq_mul_inv,mul_zero] using (tendsto_inv_atTop_zero.comp cornerAngularScale_tendsto).const_mul (2:ℝ)
+    simpa only [div_eq_mul_inv,mul_zero,Function.comp_def] using (tendsto_inv_atTop_zero.comp cornerAngularScale_tendsto).const_mul (2:ℝ)
   have H:= (Real.continuousAt_rpow_const 0 (α:ℝ) (Or.inr α.coe_nonneg)).tendsto.comp hkInv
   have hlim:Tendsto (fun n=>C*8*R*(2/cornerAngularScale n)^(α:ℝ)) atTop (𝓝 0):=by
-    simpa [Function.comp_def,Real.zero_rpow (show (α:ℝ)≠0 from hα.ne')] using H.const_mul (C*8*R)
+    have hαr:0<(α:ℝ):=by exact_mod_cast hα
+    simpa [Function.comp_def,Real.zero_rpow hαr.ne'] using H.const_mul (C*8*R)
   exact squeeze_zero_norm (fun n=>by simpa only [Real.norm_eq_abs] using hErr n) hlim
 
 private theorem neumann_compact_C1_extension {U K:Set E₂}(hU:IsOpen U)(hK:IsCompact K)
@@ -327,7 +329,6 @@ private theorem neumann_compact_C1_extension {U K:Set E₂}(hU:IsOpen U)(hK:IsCo
     · have hnot:z∉tsupport χ:=fun h=>hz (hχsub h)
       apply (contDiffAt_const (c:=(0:ℝ))).congr_of_eventuallyEq
       filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with y hy
-      change w y=0
       simp [w,image_eq_zero_of_notMem_tsupport hy]
   exact ⟨w,hw,fun z hz=>(hone z hz).mono fun y hy=>by simp [w,hy]⟩
 
@@ -414,6 +415,7 @@ theorem signed_normal_zero_weak_poisson {R s:ℝ}(hR:0<R)
       by_cases hz:z∈T
       · change fderiv ℝ u z (stdBasis i)*partialDeriv i φ z=_
         rw [←(hwEq z hz).fderiv_eq]
+        rfl
       · rw [hφ0 i z hz,mul_zero,mul_zero]
     have h1:Integrable (fun z=>w z*partialDeriv i (partialDeriv i φ) z):=
       (hw.continuous.mul (H.continuous_partialDeriv i)).integrable_of_hasCompactSupport
