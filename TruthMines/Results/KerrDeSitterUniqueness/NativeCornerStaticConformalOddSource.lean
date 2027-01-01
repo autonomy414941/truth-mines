@@ -35,7 +35,7 @@ def staticCornerConformalDifference (v σ h:E₂→ℝ)(upper:Bool)(z:E₂):ℝ:
 
 /-- The exact interior derivative transfer, using equality on an open
 strip rather than an assumed derivative of an extended field. -/
-theorem staticCornerConformalDifference_equation {a Λ Dstar:ℝ}(ha:0<a)(haπ:a≤Real.pi/2)
+theorem staticCornerConformalDifference_equation {a Λ Dstar:ℝ}(_ha:0<a)(haπ:a≤Real.pi/2)
     (v p σ h:E₂→ℝ)(upper:Bool)
     (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
     (hp:ContDiffOn ℝ ∞ p (nativeCornerStrip 0 (Real.pi/2)))
@@ -213,8 +213,8 @@ theorem staticCornerConformalDifference_unit_moments
   have hA(z:E₂)(hz:z∈K):|u z|≤A z:=by
     have hd:|z 1|≤r:=by rw [abs_of_nonneg hz.2.1];exact hz.2.2
     calc
-      _≤|σ (E z)|+|h z|+|G z|:=
-        (abs_sub _ _).trans (add_le_add_right (abs_add_le _ _) _)
+      _≤|σ (E z)+h z|+|G z|:=abs_sub _ _
+      _≤|σ (E z)|+|h z|+|G z|:=by linarith [abs_add_le (σ (E z)) (h z)]
       _≤A z:=by dsimp [A];linarith [abs_le_one_add_threeHalves (σ (E z)),(hBs z hd).1,hBG z hd]
   have hIa:IntegrableOn u K:=hAI.mono'
     (local_scalar_measurable_on_rect hr hra hu.continuousOn)
