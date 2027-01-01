@@ -22,7 +22,7 @@ open TruthMines.Core.Analysis.EllipticRegularity
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 
-theorem vector_L1_zero_of_ae_pointwise_zero {K:Set Plane}(hK:IsCompact K)
+theorem vector_L1_zero_of_ae_pointwise_zero_finite {K:Set Plane}(hK:volume K≠⊤)
     (f:ℕ→Plane→Plane)(g:Plane→Plane)(hf:∀n,IntegrableOn (f n) K)
     (hg:IntegrableOn g K)
     (hL:Tendsto (fun n=>∫z in K,‖f n z-g z‖) atTop (𝓝 0))
@@ -30,7 +30,7 @@ theorem vector_L1_zero_of_ae_pointwise_zero {K:Set Plane}(hK:IsCompact K)
     g=ᵐ[volume.restrict K] (fun _=>0) ∧
       Tendsto (fun n=>∫z in K,‖f n z‖) atTop (𝓝 0):=by
   let μ:Measure Plane:=volume.restrict K
-  let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK.measure_ne_top
+  let :IsFiniteMeasure μ:=isFiniteMeasure_restrict.mpr hK
   have h0:TendstoInMeasure μ f atTop (fun _=>0):=
     tendstoInMeasure_of_tendsto_ae (fun n=>(hf n).aestronglyMeasurable) hpt
   have h1:TendstoInMeasure μ f atTop g:=by
@@ -44,6 +44,15 @@ theorem vector_L1_zero_of_ae_pointwise_zero {K:Set Plane}(hK:IsCompact K)
     simpa [Function.comp_def] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp hL
   have hz:g=ᵐ[μ] fun _=>0:=tendstoInMeasure_ae_unique h1 h0
   exact ⟨hz,hL.congr fun n=>integral_congr_ae (by filter_upwards [hz] with z hz;rw [hz,sub_zero])⟩
+
+theorem vector_L1_zero_of_ae_pointwise_zero {K:Set Plane}(hK:IsCompact K)
+    (f:ℕ→Plane→Plane)(g:Plane→Plane)(hf:∀n,IntegrableOn (f n) K)
+    (hg:IntegrableOn g K)
+    (hL:Tendsto (fun n=>∫z in K,‖f n z-g z‖) atTop (𝓝 0))
+    (hpt:∀ᵐ z ∂volume.restrict K,Tendsto (fun n=>f n z) atTop (𝓝 (0:Plane))):
+    g=ᵐ[volume.restrict K] (fun _=>0) ∧
+      Tendsto (fun n=>∫z in K,‖f n z‖) atTop (𝓝 0):=
+  vector_L1_zero_of_ae_pointwise_zero_finite hK.measure_ne_top f g hf hg hL hpt
 
 theorem compact_source_mass_vanish_of_gradient_L1 {U:Set Plane}(hU:IsOpen U)
     (q:ℕ→Plane→ℝ)
