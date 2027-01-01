@@ -1,170 +1,248 @@
-# Proposed Chebyshev approximation of high operator powers
+# Proposed Chebyshev power approximation and the Varopoulos–Carne bound
 
-Early-feedback design only. This is an established approximation
-theory chapter, not a new research result and not a completed Lean
-formalization.
-
-## Exact standard source
-
-S. Sachdeva and N. K. Vishnoi, *Faster Algorithms via Approximation
-Theory*, Foundations and Trends in Theoretical Computer Science
-9(2) (2013; copyright 2014), pp. 125–210, DOI 10.1561/0400000065
-(author's PDF: https://sachdevasushant.github.io/pubs/fast-algos-via-approx-theory.pdf).
-
-* Section 3, *Approximating Monomials*, Theorem 3.1 (printed
-  pp.145–146) gives the random-walk Chebyshev expansion of x^s.
-  Theorem 3.3 and equation (3.1) (pp.146–147) construct the
-  degree-d truncation with error at most 2 exp(−d²/(2s)) on [−1,1].
-* Section 8, *Simulating Random Walks*, Theorem 8.2 (pp.175–176)
-  applies the same polynomial to self-adjoint contraction matrices
-  and proves the operator-norm approximation. In a C*-algebra the
-  actual continuous functional calculus gives the identical norm
-  theorem, with no dimension or finite-matrix restriction.
-
-The proposal formalizes this entire explicit monomial approximation
-chapter and its operator-norm consequence, rather than one fixed
-numerical instance. No variable coefficient operator kernels or
-physical correlation bounds are assumed.
-
-## Exact planned native definitions and theorem statements
-
-For s,d : ℕ, index sign sequences by Fin s → Bool, let D(ε) be
-the integer sum of their ±1 signs, and let T_n denote Mathlib's
-first-kind polynomial `Polynomial.Chebyshev.T ℝ n` (integer n).
-Define the real polynomial
-
-    P_{s,d} = 2^(−s) · ∑_{ε : Fin s → Bool, |D(ε)| ≤ d} T_{D(ε)}.
-
-Equivalently the coefficient of each signed index j is the actual
-binomial probability at j, and the sum is finite. This definition
-makes polynomial coefficients, including truncation, explicit
-rather than choosing an unknown approximant by an existence
-hypothesis. The proof may use the equivalent binomial sum without
-enumerating 2^s terms in a computation.
-
-Prove:
-1. The complete untruncated sum (d ≥ s) equals the native
-   monomial X^s as a polynomial; P_{0,d}=1.
-2. P_{s,d}.natDegree ≤ d.
-3. For s>0 and all x∈[-1,1],
-   |P_{s,d}.eval x − x^s| ≤ 2 exp(−d²/(2s)).
-   Because D takes integer values, also retain the natural
-   stronger tail exponent (d+1)²/(2s) for the strict truncation.
-   The defining finite sum and the original inequality are both
-   included. The resulting degree bound for a given positive
-   error tolerance follows without assuming an approximation.
-4. For any self-adjoint contraction A in the native unital
-   C*-algebra continuous functional calculus over ℝ, the same
-   polynomial evaluation (actual aeval A P, or equivalently
-   cfc P.eval A) satisfies
-   ‖aeval A P_{s,d} − A^s‖ ≤ 2 exp(−d²/(2s)).
-   In particular this is Theorem 8.2 for symmetric/Hermitian
-   matrices and applies to bounded self-adjoint operators on a
-   complex Hilbert space. State the spectrum hypotheses through
-   the native order and norm, not a new spectral predicate.
-   Preserve the degree implementation; this is a polynomial
-   operator, not merely an arbitrary bounded function.
-
-The proof is the standard source: using the signed recurrence
-2 X T_n = T_{n+1}+T_{n−1}, the degree-s random walk average equals
-X^s by induction splitting off its last sign. The native
-Chebyshev degree and absolute-value estimates bound the remaining
-tail by the probability of |D|>d. Apply Mathlib's actual
-Hoeffding inequality for independent bounded centered variables
-or the existing finite counting Hoeffding theorem to the two
-tails. The operator estimate follows by the native CFC norm
-inequality and the actual polynomial evaluation theorem.
-No new abstract concentration or functional calculus is needed.
-
-## Direct shifted positive-contraction version and locality
-
-For a positive contraction Q (spectrum in [0,1]), the heat-bath
-application requires powers Q^t, not (2Q−1)^t. Let t,d : ℕ
-and use 2t symmetric signs, so D is even. Define the shifted
-polynomial
-
-    R_{t,d}(X) =
-      2^(−2t) · ∑_{ε : Fin (2t) → Bool, |D(ε)/2| ≤ d}
-                 T_{D(ε)/2}(2X−1).
-
-Here D/2 is the exact integer half of an even integer; there is
-no ambiguous rounding. The native composition identity
-T_{2k}(z)=T_k(2z²−1), combined with the preceding untruncated
-identity evaluated at z=√x, proves for t>0:
-
-    natDegree R_{t,d} ≤ d,
-    |R_{t,d}(x) − x^t| ≤ 2 exp(−(d+1)²/t),  0 ≤ x ≤ 1,
-    ‖aeval Q R_{t,d} − Q^t‖ ≤ 2 exp(−(d+1)²/t).
-
-For t=0 the polynomial equals one exactly. The strict tail
-|D/2|>d implies |D|≥2(d+1), which accounts for the exponent.
-This is a shifted and slightly sharpened direct consequence of
-the standard monomial theorem, not an additional unrelated
+Early-feedback design only, revised after
+`20270101T075444Z-d878f0aa56bd`. Neither a Lean theorem nor a new result
+is claimed. The full named random-walk theorem is the natural
+standalone headline; the polynomial approximation and finite
+propagation are its mathematical ingredients. No unrelated chapter,
+physical hypothesis or fixed lattice constant is included as a
 headline.
 
-For locality, polynomial evaluation genuinely uses only the
-powers Q^j for j≤d. If a bounded linear operator maps successive
-members V_k of an increasing family of actual linear subspaces
-into V_{k+1}, any polynomial of degree at most d maps V_k into
-V_{k+d}. This elementary supporting lemma states the algebraic
-finite-propagation consequence (and can directly be specialized
-to concrete graph-supported observables); it does not invent
-a new physical locality model. In the intended finite lattice
-application, actual heat-bath geometry must still verify the
-one-step support assertion separately.
+## Precise standard sources
 
-For the requested dyadic scale L with 8 | L and L≥8, take
+* R. Lyons and Y. Peres, *Probability on Trees and Networks*,
+  Cambridge University Press (2016), §13.2, **Theorem 13.4
+  (Varopoulos–Carne Bound)**, printed pp.432–434. The authors'
+  book page is https://rdlyons.pages.iu.edu/prbtree/ and PDF is
+  https://rdlyons.pages.iu.edu/prbtree/book_pb.pdf.
+  The actual theorem for any reversible network walk includes
+  the factor ||P||_{L²(π)}^n, not only the weaker contraction
+  bound obtained by replacing that norm by one. Its proof
+  identifies normalized delta functions in L²(π), the spectral
+  Chebyshev expansion, and the vanishing of all powers below
+  the graph distance.
+* S. Sachdeva and N. K. Vishnoi, *Faster Algorithms via Approximation
+  Theory*, Foundations and Trends in Theoretical Computer Science
+  9(2) (2013, copyright 2014), pp.125–210,
+  DOI 10.1561/0400000065, author's PDF
+  https://sachdevasushant.github.io/pubs/fast-algos-via-approx-theory.pdf.
+  Section 3, Theorem 3.1 and equation (3.1)/Theorem 3.3
+  (pp.145–147) give exactly the monomial Chebyshev expansion
+  and quantitative low-degree truncation. Section 8,
+  Theorem 8.2 (pp.175–176), gives its operator-norm corollary.
+* A. K. Saibaba, *Approximating monomials using Chebyshev
+  polynomials*, arXiv:2101.06818, Theorem 1, makes explicit the
+  exact truncation error attained at x=1. This is the same
+  polynomial and the same discarded probability, not another
+  unrelated approximation theorem.
 
-    t = floor(L² / (1024 log L)),  d = L/8 − 1.
+The proposed construction uses the established proof in these
+sources with existing Mathlib and Core definitions.
 
-If t=0 the approximation is exact. Otherwise
-(d+1)²/t ≥ 16 log L, so the actual uniform operator error
-is at most 2 L^(−16) ≤ 4 L^(−12). No filter with negative
-degree is postulated, and no all-even-small-L assertion is
-inferred from the dyadic scale formula. This is the precise
-constant and polynomial degree required in the proposed
-parallel heat-bath local-filter step.
+## Actual native polynomial
 
-The later spectral slow-mode estimate for an actual reversible
-Markov operator also requires a justified description of its
-fixed space and the actual locality comparison of the two
-lattices; the full Wilson H^(-1) dominance theorem, the
-cross-volume D(L,b) inequality and the continuum gap do not
-follow from this approximation theorem alone and are not
-claimed here.
+For n,d : ℕ, put
 
-## Existing code and nonduplication
+    P_{n,d} = 2^(−n) · ∑_{0≤k≤n, |2k−n|≤d}
+                             choose(n,k) T_{2k−n}.
 
-* Mathlib `RingTheory/Polynomial/Chebyshev.lean` has the native
-  polynomials, recurrence, multiplication/composition identity
-  and degree theorems. `Analysis/SpecialFunctions/Trigonometric/
-  Chebyshev/RootsExtrema.lean` has the scalar bound on [-1,1].
-  Do not define Chebyshev polynomials again.
-* Mathlib `Probability/Moments/SubGaussian.lean` proves the
-  Hoeffding inequality; Core `Probability/ProbabilisticPolynomials.lean`
-  also has `hoeffding_count` for finite uniform product spaces.
-  Reuse a suitable exact one, not a parallel tail proof.
-* Mathlib `cfc_polynomial`, `norm_cfc_le` and spectral
-  order/norm theorems supply the faithful algebraic operator
-  functional calculus.
-* `Core/OperatorTheory/ManyBody/Detectability/PolynomialFilter.lean`
-  defines a **different** normalized gap-window Chebyshev
-  filter for ground/excited subspaces, not a truncation approximating
-  arbitrary high powers on the full spectrum. Its existing CFC
-  and polynomial machinery and the native subspace APIs can
-  be reused without duplicating that gap filter.
-* No equivalent complete monomial Chebyshev truncation or
-  exponential-in-d²/s operator-power approximation was found
-  in the current Mathlib/Core source search or open pull requests.
+Here each integer index is computed in ℤ, the coefficients are
+in ℝ, and T_j is Mathlib's `Polynomial.Chebyshev.T ℝ j`.
+The public polynomial is the binomial sum of n+1 available terms,
+not a chosen approximant and not a computational enumeration of
+2^n inputs. Independently prove the equivalent normalized finite
+sum over signs in Fin n → Bool, whose integer sum D_n is 2k−n.
+The count is the actual cardinality of the k-element subset of
+plus signs (Mathlib Finset.powersetCard). The equivalent
+sign-sequence formula is convenient for the proof.
 
-The natural home is the existing Analysis subject for the
-approximation-theory theorem and its native operator consequence.
-No Statement file or existing public model is changed.
+Prove the full:
+1. Untruncated polynomial equality P_{n,d}=X^n when d≥n,
+   and P_{0,d}=1, using the native recurrence
+   2 X T_j=T_{j+1}+T_{j−1} and finite splitting into the
+   last ±1 sign.
+2. Degree bound natDegree P_{n,d}≤d with no proxy.
+3. Exact uniform error on [-1,1] equals the actual discarded
+   binomial probability (upper bound by triangle inequality,
+   equality at x=1). For n>0, by the existing counting Hoeffding
+   bound, this is at most 2 exp(−(d+1)²/(2n)), hence also
+   2 exp(−d²/(2n)) as in the monograph. The requested
+   approximation tolerance degree corollary follows.
+4. On a bounded self-adjoint contraction of a complex Hilbert
+   space (or the general native isometric real-functional-calculus
+   star-algebra setting), the actual polynomial evaluation
+   `Polynomial.aeval A P_{n,d}` approximates A^n in operator
+   norm with the same bound. Use `cfc_polynomial`,
+   `norm_cfc_le`, and the native spectrum norm bound.
+   This covers Hermitian matrices acting on complex vectors,
+   and in particular real symmetric matrices viewed through
+   their ordinary complexified Hilbert-space action. Do not claim
+   an unsupported isometric instance over arbitrary real algebras.
+   Handle a trivial algebra separately if the API requires it.
 
-Early-feedback question: does the full explicit Sachdeva–Vishnoi
-Theorem 3.1/3.3 and Theorem 8.2 approximation chapter, including
-the shifted positive-contraction version with its exact constants
-and actual polynomial locality, meet the Foundation criterion?
-Please identify any existing native equivalent or other substantive
-scope issue. There is no new physical theorem or optional
-unrelated approximation chapter bundled with this proposal.
+For a positive contraction Q, the needed shifted polynomial
+is the same construction with 2t signs and half the (even)
+index:
+
+    R_{t,d}(X) = 4^(−t) · ∑_{0≤k≤2t, |k−t|≤d}
+                         choose(2t,k) T_{k−t}(2X−1).
+
+There is no integer division in the polynomial definition.
+Using the native composition identity T_{2j}(z)=T_j(2z²−1),
+prove R_{t,d}(z²)=P_{2t,2d+1}(z). For t>0 this gives degree
+at most d and actual positive-contraction operator error at most
+2 exp(−(d+1)²/t). For t=0 the polynomial is one exactly. These
+are basic approximation API, not an independent physical theorem.
+The truncation does not generally preserve the constant
+eigenvector exactly: R_{1,0}(1)=1/2. The exact value at one
+is the retained probability.
+
+## General operator off-diagonal bound
+
+For arbitrary bounded self-adjoint operator A on a complex
+Hilbert space and vectors f,g, suppose that their actual
+matrix element vanishes for the first d powers:
+
+    ∀ j : ℕ, j<d → ⟪f, A^j g⟫ = 0.
+
+Then for every n>0,
+
+    |⟪f,A^n g⟫|
+       ≤ 2 · ||f|| · ||g|| · ||A||^n · exp(−d²/(2n)).
+
+Absolute value denotes the complex modulus where appropriate.
+The d=0 and A=0 cases are direct norm bounds. Otherwise apply
+the degree-(d−1) polynomial to A/||A||, whose monomials all
+vanish in the displayed matrix element, and use its exact
+operator error bound and Cauchy–Schwarz. This is the actual
+finite-propagation Chebyshev step in the proof of the named
+theorem, not a graph-distance assumption baked into a new model.
+It also allows actual separated subspaces for other local
+bounded operators without requiring a fictitious Markov chain.
+
+## Full reversible random-walk theorem
+
+Use native Mathlib types, not a new transition matrix record.
+Let X be an arbitrary nonempty countable discrete measurable
+state space, let `κ : Kernel X X` be a native Markov kernel,
+and let π be a reversing measure having finite, strictly
+positive mass on each singleton. π need not be a probability
+or finite total mass; its sigma finiteness follows from the
+countable cover by singletons. Use Mathlib's
+`Kernel.IsReversible κ π` and the actual iterated kernel κ^n.
+
+The transition operator is constructed, not assumed:
+
+    P : Lp ℂ 2 π →L[ℂ] Lp ℂ 2 π,
+    (P f)(x) = ∑_y (κ x {y}).toReal · f(y).
+
+Specifically, use the existing genuine weighted Schur operator
+on Lp with scalar kernel
+k(x,y) = ((κ x {y}) / π {y}).toReal (and complex scalar action).
+Weights are identically one. The row integral equals one,
+by countability and the Markov law; the column equals one by
+singleton detailed balance. Hence the norm is at most one by
+the existing `SchurIntegral` theorem, which also proves its
+actual Bochner integral representation and uniqueness. Positive
+atomic masses upgrade the almost-everywhere representation
+to equality at every state. This works on the true weighted
+L² even when π(X)=∞.
+
+Prove actual self-adjointness of P rather than assuming it:
+for the primitive Lp singleton indicators e_x, native
+`L2.inner_indicatorConstLp_one` and the integral over a
+singleton identify ⟪e_x,P e_y⟫ with π{x}·κ(x,{y})
+in real scalar coordinates. Singleton detailed balance gives
+the equal adjoint matrix element. Testing the adjoint on
+each e_y by all the e_x identifies the vectors pointwise;
+testing arbitrary vectors with these same indicators then
+identifies P=P*. There is no completeness assumption on
+a custom eigenbasis and no finite-state restriction.
+
+Prove by induction, using native kernel composition applied
+to singletons and the actual operator representation, that
+P^n e_y(x) equals (κ^n x {y}).toReal. The probability is
+the genuine n-step transition probability. Normalize e_x
+by sqrt(π{x}.toReal) to obtain unit L² vectors and the
+standard relation
+
+    (κ^n x {y}).toReal =
+      sqrt(π{y}.toReal / π{x}.toReal) · ⟪normalized e_x,
+                                              P^n normalized e_y⟫.
+
+The inner product on the right is real and nonnegative,
+as established by the preceding actual identity.
+
+Use the native `SimpleGraph` on X whose edges join distinct
+states with positive one-step transition probability. Symmetry
+is proved by detailed balance. For every j, positivity of
+κ^j(x,{y}) implies a native walk of length ≤j (induct on j
+through countable nonnegative kernel composition). Self-loops
+are allowed and add no graph distance. Equivalently if
+G.edist x y > j then κ^j(x,{y})=0. Disconnected pairs have
+zero transition probability in every time; for reachable
+pairs use the actual finite graph distance d.
+
+The operator estimate now gives precisely Lyons–Peres
+Theorem 13.4, including its operator norm factor:
+
+    (κ^n x {y}).toReal
+       ≤ 2 · sqrt(π{y}.toReal / π{x}.toReal)
+           · ||P||^n · exp(−(G.dist x y)^2/(2n)), n>0.
+
+This is a real general countable-state theorem, not a list of
+finite examples, a theorem conditional on the desired transition
+bound, or a result about an unidentified matrix model.
+The contraction-only consequence follows from ||P||≤1.
+The finite reversible Markov chain case is an immediate instance.
+
+## Native dependencies and scope
+
+* Mathlib `Probability/Kernel/Invariance.lean`:
+  `Kernel.IsReversible`, `Kernel.IsReversible.invariant`;
+  native kernel composition/powers and measures. Do not
+  duplicate reversibility or Markov kernel definitions.
+* Core `OperatorTheory/SchurIntegral.lean`:
+  `schurOperator`, `schurOperator_spec` and true integral
+  representation. Its existing theorem is applicable to
+  arbitrary sigma-finite measure and the weights one here;
+  this avoids a duplicate bounded-kernel construction.
+* Mathlib `MeasureTheory/Integral/Lebesgue/Countable.lean`,
+  singleton integrals, `MeasureTheory/Function/L2Space.lean`,
+  the native L² indicator and inner-product identities;
+  Mathlib `SimpleGraph.Metric` and its extended graph distance.
+* Core `Probability/DoeblinL2.lean` already defines
+  real-valued `kernelAverage` and its actual stationary
+  iterate identities in the probability case. Reuse the
+  interpretation and avoid a parallel raw averaging definition;
+  this new chapter constructs its complex L² analogue for
+  general countable reversing measures. The Doeblin theorem
+  is not the off-diagonal random-walk result.
+* Native Chebyshev recurrence, composition and degree theorems,
+  finite subset cardinality, Hoeffding
+  (`Core/Probability/ProbabilisticPolynomials.hoeffding_count`
+  or direct Mathlib sub-Gaussian), and CFC suffice for the
+  approximation ingredients. Existing normalized gap-window
+  `Detectability/PolynomialFilter` is a different filter.
+
+No equivalent complete Varopoulos–Carne theorem or monomial
+truncation was found in current Mathlib or Core searches.
+The natural home is scalar approximation in Core/Analysis
+and the actual kernel theorem in existing Core/Probability,
+with imports in that direction. There will be no new Statement
+file, frozen-model modification or duplicate measure vocabulary.
+
+The special dyadic cutoff arithmetic and physical conditional
+heat-bath geometry are recorded separately in research notes.
+No Wilson H^(-1) domination, physical slow-mode inequality or
+Yang–Mills mass gap is asserted by this Foundation chapter.
+
+**Early-feedback question.** Does the exact named Theorem 13.4
+with its full countable-chain hypotheses, actual L² operator
+construction, norm factor and true graph-distance conclusion,
+using the explicit standard Chebyshev approximation as a
+supporting mechanism, satisfy the Foundation rule? Please flag
+any existing duplicate or fidelity issue before substantial Lean
+implementation. This is the one directly related recognized
+theorem proposed in the prior feedback, not a broad unrelated
+enlargement.
