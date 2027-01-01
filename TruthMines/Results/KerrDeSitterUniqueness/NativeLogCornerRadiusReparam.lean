@@ -26,15 +26,13 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 theorem logCornerRadius_mul_timeShift {k:ℝ}(hk:0<k)(r0:ℝ)(z:OrbitPlane):
     logCornerRadius (k*r0) (z.1+Real.log k,z.2)=logCornerRadius r0 z:=by
   unfold logCornerRadius
-  rw [neg_add,Real.exp_add,Real.exp_neg,Real.exp_log hk]
-  field_simp [hk.ne']
-  ring
+  rw [neg_add,Real.exp_add,Real.exp_neg (Real.log k),Real.exp_log hk]
+  field_simp [hk.ne'] <;> ring
 
 theorem logCornerMap_mul_timeShift {k:ℝ}(hk:0<k)(μ r0:ℝ)(left north:Bool)(z:OrbitPlane):
     logCornerMap μ left north (k*r0) (z.1+Real.log k,z.2)=logCornerMap μ left north r0 z:=by
   unfold logCornerMap logCornerX logCornerY
   rw [logCornerRadius_mul_timeShift hk]
-  rfl
 
 theorem logCornerFields_mul_timeShift {k:ℝ}(hk:0<k)
     (S:Space)(T:GlobalTwist S)(left north:Bool)(r0 η:ℝ)(z:OrbitPlane):
