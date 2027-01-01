@@ -30,13 +30,13 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.NativeStrip
 /-- Direct line FTC and Cauchy–Schwarz, with the actual product
 Lebesgue measure. The trace is the lower edge, not an averaged trace. -/
 theorem zero_lower_trace_thin_sq {u:OrbitPlane→ℝ}(hu:ContDiff ℝ ∞ u)
-    {a b s:ℝ}(hab:a≤b)(hs:0≤s)(hzero:∀x∈Icc a b,u (x,0)=0):
+    {a b s:ℝ}(_hab:a≤b)(hs:0≤s)(hzero:∀x∈Icc a b,u (x,0)=0):
     (∫p in rect a b s,(u p)^2)≤s^2/2*(∫p in rect a b s,(orbD 1 u p)^2):=by
   let D:=orbD 1 u
   let J:=fun x:ℝ=>∫y in Icc 0 s,(D (x,y))^2
   have hDc:Continuous D:=(orbD_smooth hu 1).continuous
   have hJ:Continuous J:=continuous_parametric_integral_of_continuous
-    (f:=fun x y=>(D (x,y))^2) (hDc.pow 2) isCompact_Icc
+    (f:=fun x y=>(D (x,y))^2) (show Continuous (fun p:OrbitPlane=>D p^2) from hDc.pow 2) isCompact_Icc
   have hpt(x:ℝ)(hx:x∈Icc a b)(y:ℝ)(hy:y∈Icc 0 s):
       (u (x,y))^2≤y*J x:=by
     have hDy:Continuous (fun v:ℝ=>D (x,v)):=hDc.comp (continuous_const.prodMk continuous_id)
@@ -60,12 +60,13 @@ theorem zero_lower_trace_thin_sq {u:OrbitPlane→ℝ}(hu:ContDiff ℝ ∞ u)
     have E:(∫y in Icc (0:ℝ) s,y*J x)=s^2/2*J x:=by
       rw [integral_mul_const,integral_Icc_eq_integral_Ioc,←intervalIntegral.integral_of_le hs,integral_id]
       ring
+    change (∫y in Icc 0 s,(u (x,y))^2)≤∫y in Icc 0 s,y*J x at H
     rw [E] at H
     exact H
   have hU:Continuous (fun x:ℝ=>∫y in Icc 0 s,(u (x,y))^2):=
     continuous_parametric_integral_of_continuous (f:=fun x y=>(u (x,y))^2)
-      (hu.continuous.pow 2) isCompact_Icc
-  rw [fubiniR (hu.continuous.pow 2),fubiniR (hDc.pow 2)]
+      (show Continuous (fun p:OrbitPlane=>u p^2) from hu.continuous.pow 2) isCompact_Icc
+  rw [fubiniR (f:=fun p=>u p^2) (hu.continuous.pow 2),fubiniR (f:=fun p=>D p^2) (hDc.pow 2)]
   change (∫x in Icc a b,∫y in Icc 0 s,(u (x,y))^2)≤s^2/2*(∫x in Icc a b,J x)
   rw [←integral_const_mul]
   exact setIntegral_mono_on (intI hU a b) (intI (continuous_const.mul hJ) a b) measurableSet_Icc hline
@@ -118,7 +119,12 @@ theorem nativeCorner_thin_twist_strip_uniform {r0 δ B d Mmax:ℝ}
       exact hz.1
     have h:=cornerNormalizedPull_smoothAt 1 t
       (logCornerB_reflected_smoothAt S T left north hr hrx' hry' h0 hθ)
-    simpa only [q,cornerNormalizedPull,div_one] using h
+    have Eq:cornerNormalizedPull 1 t (logCornerB S T left north r0)=q:=by
+      funext z
+      change logCornerB S T left north r0 (cornerShiftEquiv t z)/1=q z
+      rw [div_one]
+    rw [←Eq]
+    exact h
   obtain ⟨v,hv,_,hvg⟩:=exists_compact_smooth_extension hK0 hU hKU hqs
   let P:=cornerProductChart 0
   let u:=v∘P
@@ -171,7 +177,7 @@ theorem nativeCorner_thin_twist_strip_uniform {r0 δ B d Mmax:ℝ}
     calc
       _=∫z in K,v z^2:=setIntegral_congr_fun hK.measurableSet
         (fun z hz=>by rw [hEq z (hKsub hz)])
-      _=_:=by simpa only [zero_add] using
+      _=_:=by simpa only [zero_add,K,u,P,Function.comp_apply] using
         cornerPackedRect_integral (fun z=>v z^2) (-1) 1 0 ε
   refine ⟨hI,?_⟩
   rw [hQeq]
