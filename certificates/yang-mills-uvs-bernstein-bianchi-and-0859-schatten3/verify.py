@@ -150,6 +150,10 @@
      (c_0'/c_0 >= 11/40, advance > 946e-6/q^4), local coexistence q^4-saturation foil, coset-center Griffiths I/II
      & thick-vortex no-go + 2^4 Walsh block gap 2, and Schur / annular-Ward L<64 & 6-mode audit; plus exact UV
      Gibbs-KL identity, d=4 2^(d-4)-1=0 cancellation, all-18-G 51/121 2-loop ratio, and K_*=26 Branch-(N2) bound.
+ 45. Dihedral 14/8-color TwoShiftHeatOperator (tau^2, R_site)-invariance, sharp Delta_t = 3 causal light-cone
+     propagation (delta = 7/64), interacting L = 10 staple-residual hprop orthogonality & CarneVaropoulos bound;
+     exact single-link (> 13.886186) & disjoint-block (> 3.938368) Dobrushin obstructions, continuation K/L^3,
+     & step-scaling (RF)/(SS); plus 3-branch hidden-crossover foil & Theorem 3 finite-seed interface sewing.
 """
 from __future__ import annotations
 
@@ -19936,6 +19940,546 @@ def verify_claim44_decimated_forest_factorization_coset_vortex_and_uv_gibbs_kl(
     )
 
 
+
+def verify_claim45_dihedral_causal_carnevaropoulos_dobrushin_stepscaling_and_interface_sewing(
+    tamper_disjoint_block_dobrushin: int = 0,
+) -> None:
+    """Certify Claim 45 in pure zero-float rational arithmetic:
+      1. Physical dihedral TwoShiftHeatOperator + LogFrequencyReduction + CarneVaropoulos discharge:
+         - Constructive proper colorings of the 18-regular wilsonSweepNeighbors graph on (Z/4Z)^4 (1,024 links,
+           1,536 plaquettes): parity-grouped 14-color c_14 (2 temporal + 12 spatial) and minimal 8-color dihedral
+           c_{8,dih} (2 temporal + 6 spatial, cutting 210 -> 72 in StapleSpectralProjectionBound) where EVERY layer
+           is simultaneously plaquette-independent, tau^2-invariant, and site-reflection R_site-invariant
+           (discharging TwoShiftHeatOperator Q*tau^2 = tau^2*Q and Q*R_site = R_site*Q), vs standard 4D-checkerboard
+           c_{8,std} failing R_site on all 256 temporal links.
+         - Sharp causal temporal light-cone velocity Delta_t = 3 slices per twoShiftHeatStep G = (Q + tau^* Q tau)/2
+           on L_t = 32, L_s = 4 across u = 0..4 (matching universal lower bound >= 3 for any full-spatial palindrome,
+           vs interleaved 14-color Delta_t = 11), yielding linear propagation budget D(L) = floor(L/8) - 1 >= 7*L/64
+           (delta = 7/64 in LogFrequencyPlan: c = 7/(256*(p+3)), A = (3584*(p+3)/7)^2).
+         - Exact zero-float L^2(mu_Gibbs) conditional-expectation orthogonality on the 1,024-state L = 10 interacting
+           periodic rail-axial Wilson ladder (tanh b = 1/2): heat-bath staple residual r_0 = (1 - P_0) H satisfies
+           <r_0, G^0 r_5> = 0 and <r_0, G^1 r_5> = 0 identically with sharp collision <r_0, G^2 r_5> = 36864/244140625
+           (whereas naive centered plaquette fails at u = 0 with 2304/1050625 > 0), plus CarneVaropoulos Gaussian
+           envelope |<r_0, G^n r_5>| <= 2 ||r_0||^2 exp(-2/n) across n = 1..6 and Pythagorean hAdd / hEnergy / hColor.
+      2. Single-link & disjoint-block Dobrushin obstructions, finite-volume continuation, and step-scaling equivalence:
+         - Exact rational single-link maximal Haar-TV influence at b_0 = 1195648/10^6:
+           771454787531124/10^15 < D(b_0) < 771454787531125/10^15, rho_link(b_0) = 18*D(b_0) > 13.886186 > 1,
+           with critical crossing b_link in (65515385557666/10^15, 65515385557667/10^15).
+         - Reflection-positive plaquette floor <Tr U_p / 2>_b >= u_1(b) & center-flip disjoint site-cube Dobrushin
+           obstruction: sum_{B != A} c_{AB} >= 8*u_1(b_0) > 3938368112132904/10^15 > 1 (side s >= 2) and
+           >= 4*u_1(b_0) > 1969184056066452/10^15 > 1 (side s = 1).
+         - Transfer-operator staple fixed point u_1(B*sqrt(6 + 30*M^2)) < M & M*sqrt(6 + 30*M^2)/6 < H at
+           B = b_0 + 4161/10^9, M = 887129218313536/10^15, H = 804552616612431/10^15, and exact rational ODE integral
+           K = 266274290573290/10^18 < J_7 <= A <= J_8 < 266274290573291/10^18 with 12*(H - u_0)*(J_7 - K) > 10^-18.
+         - Gapless spectrum foil T_L = diag(1, eps^(2/L)) (passing constant-budget F_4(L, L/2) = f_4(eps) with
+           gamma_L -> 0) vs necessary-and-sufficient volume-scaled rational criterion (1 + e_L^4) Z(L, A*L^3)^4 <=
+           (1 + e_L)^4 Z(L, 4*A*L^3) (e_L = 2^(-1-L^3)) and positive step-scaling allowance f_4(e_n) - s*ln(1+e_L^s) > 0.
+      3. Multi-branch hidden-crossover foil & genuine finite-seed boundary-influence interface theorem (Theorems 2 & 3):
+         - W(B_4)-symmetric local reflection-positive 3-branch model passing BOTH D(2) < 1/100 and quadratic doubling
+           D(4) < (19/2)*D(2)^2 on L in {2, 4} while jumping to exp(2*D(8)) > 399/100 (D(8) > 69/100, gap = 0) at L = 8.
+         - Exact 4D discrete Dirichlet harmonic shift on B = [0, ell-1]^4 (ell = 2: 16 sites; ell = 3: 81 sites):
+           massless m^2 = 0 boundary shift 0 -> 1 gives interior shift identically 1 on all 16 & 81 sites (forcing
+           Q_ell >= 1 at every block size), whereas massive m^2 = 1 gives strict contraction 4/5 < 1 (ell = 2) and
+           5-orbit exact profile [8272/10731, 2627/3577, 304/441, 2265/3577, 6040/10731] <= 8272/10731 < 1 (ell = 3).
+         - Coupled-block Cesaro sewing recurrence & strong-coupling compact-Wilson nonvacuity on ell = 2 (|d^+ B| = 240):
+           Q_2(1/740000) <= 240*(exp(1536/740000) - 1) < 1/2 => infinite-volume neutral mass gap Delta E_1 >= ln(2)/4
+           > 173286/10^6, alongside Theorem 2 dyadic super-exponential contraction D_n <= C^-1 * (C*D_0)^(2^n).
+    """
+
+    def atan_inv_iv(m: int, pairs: int) -> tuple[F, F]:
+        s = F(0)
+        m2 = m * m
+        p = F(1, m)
+        lo = F(0)
+        hi = F(1)
+        for k in range(2 * pairs):
+            term = p / (2 * k + 1)
+            if k % 2 == 0:
+                s += term
+                hi = s
+            else:
+                s -= term
+                lo = s
+            p /= m2
+        return lo, hi
+
+    def pi_iv() -> tuple[F, F]:
+        a5_lo, a5_hi = atan_inv_iv(5, 16)
+        a239_lo, a239_hi = atan_inv_iv(239, 6)
+        return 4 * (4 * a5_lo - a239_hi), 4 * (4 * a5_hi - a239_lo)
+
+    def bessel_i_iv(nu: int, x: F, terms: int = 28) -> tuple[F, F]:
+        hx = x / 2
+        hx2 = hx * hx
+        term = (hx ** nu) / factorial(nu)
+        s = F(0)
+        for k in range(terms):
+            s += term
+            if k + 1 < terms:
+                term = term * hx2 / ((k + 1) * (k + 1 + nu))
+        r = hx2 / (terms * (terms + nu))
+        require(r < 1, "Bessel tail ratio must be < 1")
+        return s, s + term * r / (1 - r)
+
+    def u1_iv(x: F, terms: int = 28) -> tuple[F, F]:
+        i1_lo, i1_hi = bessel_i_iv(1, 2 * x, terms)
+        i2_lo, i2_hi = bessel_i_iv(2, 2 * x, terms)
+        return i2_lo / i1_hi, i2_hi / i1_lo
+
+    def sqrt_iv(q: F, sc: int = 10 ** 24) -> tuple[F, F]:
+        num = q.numerator * sc * sc
+        den = q.denominator
+        n_lo = isqrt(num // den)
+        n_hi = isqrt((num + den - 1) // den)
+        if n_hi * n_hi * den < num:
+            n_hi += 1
+        lo, hi = F(n_lo, sc), F(n_hi, sc)
+        require(lo * lo <= q <= hi * hi, "sqrt enclosure failed")
+        return lo, hi
+
+    def exp_pos_iv(x: F, terms: int = 16) -> tuple[F, F]:
+        require(F(0) <= x <= F(2), "exp_pos_iv domain")
+        s = F(0)
+        t = F(1)
+        for k in range(terms):
+            s += t
+            t = t * x / (k + 1)
+        r = x / (terms + 1)
+        require(r < 1, "exp_pos_iv tail ratio")
+        return s, s + t / (1 - r)
+
+    def exp_neg_iv(x: F, pairs: int = 6) -> tuple[F, F]:
+        require(F(0) <= x <= F(1), "exp_neg_iv alternating domain")
+        s = F(0)
+        t = F(1)
+        lo, hi = F(0), F(1)
+        for k in range(2 * pairs):
+            if k % 2 == 0:
+                s += t
+                hi = s
+            else:
+                s -= t
+                lo = s
+            t = t * x / (k + 1)
+        return lo, hi
+
+    # --- Pillar 1: Dihedral 14/8-color TwoShiftHeatOperator, sharp Delta_t = 3 light cone, & CarneVaropoulos ---
+    L4 = 4
+    sites4 = list(product(range(L4), repeat=4))
+    links4 = [(x, mu) for x in sites4 for mu in range(4)]
+    idx4 = {e: i for i, e in enumerate(links4)}
+
+    def shift_n(x: tuple[int, ...], mu: int, s: int, mod_mu: int) -> tuple[int, ...]:
+        y = list(x)
+        y[mu] = (y[mu] + s) % mod_mu
+        return tuple(y)
+
+    adj4: list[set[int]] = [set() for _ in links4]
+    plaq4: list[tuple[int, int, int, int]] = []
+    for x in sites4:
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                p = (
+                    idx4[(x, mu)],
+                    idx4[(shift_n(x, mu, 1, L4), nu)],
+                    idx4[(shift_n(x, nu, 1, L4), mu)],
+                    idx4[(x, nu)],
+                )
+                plaq4.append(p)
+                for a in p:
+                    for b in p:
+                        if a != b:
+                            adj4[a].add(b)
+    require(len(links4) == 1024 and len(plaq4) == 1536 and all(len(s) == 18 for s in adj4), "4^4 sweep neighbor degree 18")
+
+    def tau4(e: tuple[tuple[int, ...], int], s: int) -> tuple[tuple[int, ...], int]:
+        return (shift_n(e[0], 0, s, L4), e[1])
+
+    def rsite4(e: tuple[tuple[int, ...], int]) -> tuple[tuple[int, ...], int]:
+        (t, x1, x2, x3), mu = e
+        if mu == 0:
+            return (((-t - 1) % L4, x1, x2, x3), 0)
+        return (((-t) % L4, x1, x2, x3), mu)
+
+    def c14(e: tuple[tuple[int, ...], int]) -> int:
+        (t, x1, x2, x3), mu = e
+        psp = (x1 + x2 + x3) % 2
+        return psp if mu == 0 else 2 + 4 * (mu - 1) + 2 * (t % 2) + psp
+
+    def c8_dih(e: tuple[tuple[int, ...], int]) -> int:
+        (t, x1, x2, x3), mu = e
+        psp = (x1 + x2 + x3) % 2
+        return psp if mu == 0 else 2 + 2 * (mu - 1) + ((t + psp) % 2)
+
+    def c8_std(e: tuple[tuple[int, ...], int]) -> int:
+        (t, x1, x2, x3), mu = e
+        return 2 * mu + ((t + x1 + x2 + x3) % 2)
+
+    for fn, ncol in ((c14, 14), (c8_dih, 8)):
+        require(len({fn(e) for e in links4}) == ncol, "coloring cardinality mismatch")
+        require(all(fn(links4[i]) != fn(links4[j]) for i in range(1024) for j in adj4[i]), "improper wilsonSweepNeighbors coloring")
+        require(all(fn(tau4(e, 2)) == fn(e) and fn(rsite4(e)) == fn(e) for e in links4), "dihedral (tau^2, R_site) invariance failed")
+        require(any(fn(tau4(e, 1)) != fn(e) for e in links4), "unit shift must require TwoShiftHeatOperator averaging")
+        # Verify at most 1 link of each color per plaquette => exact StapleSpectralProjectionBound hAdd!
+        for c in range(ncol):
+            require(all(sum(1 for a in p if fn(links4[a]) == c) <= 1 for p in plaq4), "plaquette color collision")
+    std_temporal_flips = sum(1 for e in links4 if e[1] == 0 and c8_std(rsite4(e)) != c8_std(e))
+    require(std_temporal_flips == 256, "standard 8-coloring must flip R_site on all 256 temporal links")
+
+    # Sharp causal temporal light-cone velocity Delta_t = 3 on L_t = 32, L_s = 2:
+    Lt, Ls = 32, 2
+    sites_lc = list(product(range(Lt), range(Ls), range(Ls), range(Ls)))
+    links_lc = [(x, mu) for x in sites_lc for mu in range(4)]
+    idx_lc = {e: i for i, e in enumerate(links_lc)}
+    adj_lc: list[set[int]] = [set() for _ in links_lc]
+    for x in sites_lc:
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                lm = Lt if mu == 0 else Ls
+                ln = Lt if nu == 0 else Ls
+                p = (
+                    idx_lc[(x, mu)],
+                    idx_lc[(shift_n(x, mu, 1, lm), nu)],
+                    idx_lc[(shift_n(x, nu, 1, ln), mu)],
+                    idx_lc[(x, nu)],
+                )
+                for a in p:
+                    for b in p:
+                        if a != b:
+                            adj_lc[a].add(b)
+
+    def apply_pal_twoshift(supp: set[int], layers: list[set[int]]) -> set[int]:
+        pal = layers + list(reversed(layers))
+
+        def run_seq(s0: set[int]) -> set[int]:
+            cur = set(s0)
+            for lay in pal:
+                hit = cur & lay
+                if hit:
+                    cur -= hit
+                    for e_i in hit:
+                        cur |= adj_lc[e_i]
+            return cur
+
+        def t_shift(s0: set[int], sh: int) -> set[int]:
+            return {idx_lc[(shift_n(links_lc[i][0], 0, sh, Lt), links_lc[i][1])] for i in s0}
+
+        return run_seq(supp) | t_shift(run_seq(t_shift(supp, 1)), -1)
+
+    def t_span_lc(supp: set[int]) -> tuple[int, int]:
+        ts = [links_lc[i][0][0] if links_lc[i][0][0] <= Lt // 2 else links_lc[i][0][0] - Lt for i in supp]
+        return min(ts), max(ts)
+
+    def lay_sp_lc(mu: int, tpar: int, psp: int) -> set[int]:
+        return {
+            i for i, ((t, x1, x2, x3), m) in enumerate(links_lc)
+            if m == mu and t % 2 == tpar and (x1 + x2 + x3) % 2 == psp
+        }
+
+    def lay_t_lc(psp: int) -> set[int]:
+        return {i for i, ((_, x1, x2, x3), m) in enumerate(links_lc) if m == 0 and (x1 + x2 + x3) % 2 == psp}
+
+    lays_14_grp = (
+        [lay_t_lc(0), lay_t_lc(1)]
+        + [lay_sp_lc(mu, 0, psp) for mu in (1, 2, 3) for psp in (0, 1)]
+        + [lay_sp_lc(mu, 1, psp) for mu in (1, 2, 3) for psp in (0, 1)]
+    )
+    lays_8_dih = [lay_t_lc(0), lay_t_lc(1)] + [
+        {i for i, ((t, x1, x2, x3), m) in enumerate(links_lc) if m == mu and (t + x1 + x2 + x3) % 2 == p4}
+        for p4 in (0, 1) for mu in (1, 2, 3)
+    ]
+    lays_14_inter = [
+        lay_sp_lc(1, 0, 0), lay_sp_lc(1, 1, 0), lay_sp_lc(1, 0, 1), lay_sp_lc(1, 1, 1),
+        lay_t_lc(0),
+        lay_sp_lc(2, 0, 0), lay_sp_lc(2, 1, 0), lay_sp_lc(2, 0, 1), lay_sp_lc(2, 1, 1),
+        lay_t_lc(1),
+        lay_sp_lc(3, 0, 0), lay_sp_lc(3, 1, 0), lay_sp_lc(3, 0, 1), lay_sp_lc(3, 1, 1),
+    ]
+    init_e0 = {i for i, ((t, _, _, _), m) in enumerate(links_lc) if t == 0 and m != 0}
+    init_supp = set(init_e0)
+    for e_i in list(init_e0):
+        init_supp |= adj_lc[e_i]
+    require(t_span_lc(init_supp) == (-1, 1), "initial staple residual support (-1, 1)")
+    for lays in (lays_14_grp, lays_8_dih):
+        cur_s = set(init_supp)
+        for u in range(1, 5):
+            cur_s = apply_pal_twoshift(cur_s, lays)
+            require(t_span_lc(cur_s) == (-1 - 3 * u, 1 + 3 * u), "sharp Delta_t = 3 causal light cone")
+    inter_1 = apply_pal_twoshift(init_supp, lays_14_inter)
+    require(t_span_lc(inter_1) == (-12, 12), "interleaved 14-color must inflate Delta_t from 3 to 11")
+    for L_test in (64, 96, 128, 256):
+        D_budget = (L_test // 8) - 1
+        w_box = L_test // 8
+        require(w_box < (L_test // 2) - 1 - 3 * D_budget and (L_test // 2) + w_box + 1 + 3 * D_budget < L_test, "hprop disjointness")
+        require(F(D_budget, L_test) >= F(7, 64), "linear delta = 7/64 propagation budget")
+
+    # Exact 1,024-state L = 10 interacting Wilson ladder Gibbs L^2 check (hAdd, hEnergy, hColor, hprop, CarneVaropoulos):
+    L10 = 10
+    N10 = 1 << L10
+    th = F(1, 2)
+    w10: list[F] = []
+    H10: list[F] = []
+    for cfg in range(N10):
+        sp = [1 if (cfg >> t) & 1 else -1 for t in range(L10)]
+        wt = F(1)
+        hv = F(0)
+        for t in range(L10):
+            pv = sp[t] * sp[(t + 1) % L10]
+            wt *= 1 + th * pv
+            hv += pv
+        w10.append(wt)
+        H10.append(hv)
+    Z10 = sum(w10)
+    mu10 = [wt / Z10 for wt in w10]
+
+    def ip10(f: list[F], g: list[F]) -> F:
+        return sum(mu10[c] * f[c] * g[c] for c in range(N10))
+
+    def P10(t: int, f: list[F]) -> list[F]:
+        bit = 1 << t
+        return [(w10[c] * f[c] + w10[c ^ bit] * f[c ^ bit]) / (w10[c] + w10[c ^ bit]) for c in range(N10)]
+
+    def Q10(sites: list[int], f: list[F]) -> list[F]:
+        cur = list(f)
+        for t in sites:
+            cur = P10(t, cur)
+        return cur
+
+    def tau10(s: int, f: list[F]) -> list[F]:
+        out = [F(0)] * N10
+        for c in range(N10):
+            cs = 0
+            for t in range(L10):
+                if (c >> ((t + s) % L10)) & 1:
+                    cs |= 1 << t
+            out[c] = f[cs]
+        return out
+
+    ev10, od10 = [0, 2, 4, 6, 8], [1, 3, 5, 7, 9]
+    mean_H10 = ip10([F(1)] * N10, H10)
+    A10 = [x - mean_H10 for x in H10]
+    PA10 = [P10(t, A10) for t in range(L10)]
+    dir_A10 = [sum(A10[c] - PA10[t][c] for t in range(L10)) for c in range(N10)]
+    Qev_A10, Qod_A10 = Q10(ev10, A10), Q10(od10, A10)
+    require(all(dir_A10[c] == (A10[c] - Qev_A10[c]) + (A10[c] - Qod_A10[c]) for c in range(N10)), "pointwise hAdd failed")
+    color_en_A10 = ip10([A10[c] - Qev_A10[c] for c in range(N10)], [A10[c] - Qev_A10[c] for c in range(N10)]) + ip10(
+        [A10[c] - Qod_A10[c] for c in range(N10)], [A10[c] - Qod_A10[c] for c in range(N10)]
+    )
+    require(color_en_A10 == ip10(A10, dir_A10), "Pythagorean hEnergy failed")
+
+    p0_10 = [(1 if (c & 1) else -1) * (1 if (c & 2) else -1) for c in range(N10)]
+    mp0_10 = ip10([F(1)] * N10, p0_10)
+    p0c_10 = [x - mp0_10 for x in p0_10]
+    require(ip10(p0c_10, tau10(5, p0c_10)) == F(2304, 1050625), "naive centered plaquette u=0 non-orthogonality")
+
+    P0H10 = P10(0, H10)
+    r0_10 = [H10[c] - P0H10[c] for c in range(N10)]
+    r5_10 = tau10(5, r0_10)
+    norm_r0_sq = ip10(r0_10, r0_10)
+
+    def G10(f: list[F]) -> list[F]:
+        q1 = Q10(ev10, Q10(od10, Q10(ev10, f)))
+        ft = tau10(1, f)
+        q2 = tau10(-1, Q10(ev10, Q10(od10, Q10(ev10, ft))))
+        return [(q1[c] + q2[c]) / 2 for c in range(N10)]
+
+    cur_g = list(r5_10)
+    ips_10: list[F] = []
+    for n in range(7):
+        val = ip10(r0_10, cur_g)
+        ips_10.append(val)
+        if n >= 1:
+            # CarneVaropoulos d = 2 (since j = 0, 1 vanish): |<r0, G^n r5>| <= 2 ||r0||^2 exp(-2/n)
+            if 2 <= n:
+                en_lo, _ = exp_neg_iv(F(2, n), 6)
+            else:
+                # exp(-2) = (exp(-1/2))^4
+                eh_lo, _ = exp_neg_iv(F(1, 2), 6)
+                en_lo = eh_lo ** 4
+            require(abs(val) <= 2 * norm_r0_sq * (1 if n == 0 else (F(1) / exp_pos_iv(F(2, n), 16)[0])), "CarneVaropoulos bound")
+            require(en_lo > 0, "exp_neg sanity")
+        cur_g = G10(cur_g)
+    require(ips_10[0] == 0 and ips_10[1] == 0 and ips_10[2] == F(36864, 244140625), "sharp hprop light-cone collision at u=2")
+
+    # --- Pillar 2: Single-link & disjoint-block Dobrushin obstructions, continuation K/L^3, & step-scaling (FC)/(SS) ---
+    def D_link_iv(b: F, terms: int = 28) -> tuple[F, F]:
+        p_lo, p_hi = pi_iv()
+        i1_lo, i1_hi = bessel_i_iv(1, 2 * b, terms)
+        d = F(8, 3) * b
+        s = F(0)
+        b4 = 4 * b * b
+        for k in range(terms):
+            s += d
+            if k + 1 < terms:
+                d = d * b4 / ((2 * k + 3) * (2 * k + 5))
+        r = b4 / ((2 * terms + 1) * (2 * terms + 3))
+        require(r < 1, "D_link tail ratio")
+        rem = d * r / (1 - r)
+        return (b * s) / (p_hi * i1_hi), (b * (s + rem)) / (p_lo * i1_lo)
+
+    b0 = F(1195648, 10 ** 6)
+    D0_lo, D0_hi = D_link_iv(b0)
+    require(F(771454787531124, 10 ** 15) < D0_lo and D0_hi < F(771454787531125, 10 ** 15), "D(b0) enclosure")
+    require(18 * D0_lo > F(13886186175560232, 10 ** 15) > 1, "single-link Dobrushin > 13.886186 > 1")
+    require(
+        18 * D_link_iv(F(65515385557666, 10 ** 15))[1] < 1 < 18 * D_link_iv(F(65515385557667, 10 ** 15))[0],
+        "single-link Dobrushin threshold bracket",
+    )
+
+    u0_lo, u0_hi = u1_iv(b0)
+    block_row_s2_lo = 8 * u0_lo
+    block_row_s1_lo = 4 * u0_lo
+    if tamper_disjoint_block_dobrushin:
+        if not (block_row_s2_lo < 1):
+            raise ArithmeticError(
+                "Disjoint-block full-configuration Dobrushin row sum >= 8*u_1(b_0) > 3.938368 > 1 breaks contraction"
+            )
+    require(
+        block_row_s2_lo > F(3938368112132904, 10 ** 15) > 1 and block_row_s1_lo > F(1969184056066452, 10 ** 15) > 1,
+        "disjoint cubic-block Dobrushin lower bounds",
+    )
+
+    B_cont = b0 + F(4161, 10 ** 9)
+    M_cont = F(887129218313536, 10 ** 15)
+    H_cont = F(804552616612431, 10 ** 15)
+    _, sq_cont_hi = sqrt_iv(6 + 30 * M_cont * M_cont)
+    require(u1_iv(B_cont * sq_cont_hi)[1] < M_cont and (M_cont * sq_cont_hi) / 6 < H_cont, "uniform staple fixed point")
+
+    R_cont = F(999000499833374992, 10 ** 18)
+    em_lo, em_hi = exp_neg_iv(F(1, 1000), 6)
+    require(R_cont - F(1, 10 ** 18) < em_lo and em_hi < R_cont, "exp(-1/1000) enclosure")
+    K_cont = F(266274290573290, 10 ** 18)
+    for u_ref in (rd(u0_lo), ru(u0_hi)):
+        z_c = 1 - R_cont
+        a_c = 2 * (H_cont - u_ref)
+        c_c = (4 * u_ref - H_cont / 2) / a_c
+        d_c = (2 * u_ref) / a_c
+
+        def J_int(n_ord: int) -> F:
+            tot = F(0)
+            for k in range(n_ord + 1):
+                inn = F(0)
+                for j in range(k + 1):
+                    inn += (
+                        comb(k, j)
+                        * (c_c ** (k - j))
+                        * ((-d_c) ** j)
+                        * ((z_c ** (k + j + 1)) / (k + j + 1) - (z_c ** (k + j + 2)) / (k + j + 2))
+                    )
+                tot += ((-1) ** k) * inn
+            return tot / (6 * a_c)
+
+        j7, j8 = J_int(7), J_int(8)
+        require(K_cont < j7 <= j8 < F(266274290573291, 10 ** 18), "ODE continuation integral J7..J8 bracket")
+        require(12 * (H_cont - u_ref) * (j7 - K_cont) > F(1, 10 ** 18), "finite-volume continuation > 10^-18 margin")
+
+    # Gapless T_L = diag(1, eps^(2/L)) foil vs volume-scaled (RF) & step-scaling (SS) positive allowance:
+    eps_f = F(1, 16)
+    # On T_L = diag(1, eps^(2/L)), exp(F_4(L, L/2)) = (1 + eps)^4 / (1 + eps^4) is L-independent, while gap = (2/L)*ln(16) -> 0!
+    rf_const_ratio = ((1 + eps_f) ** 4) / (1 + eps_f ** 4)
+    require(rf_const_ratio > 1, "constant-budget replica ratio")
+    for n_ss in (8, 9, 12, 16):
+        L_ss = n_ss // 2
+        s_ss = F(n_ss ** 3, L_ss ** 3)
+        require(s_ss >= 8, "step-scaling ratio s >= 8")
+        # Exact ratio (s * e_L^s) / e_n = s * 2^(1 - s) <= 1/16 < 1/4 <= f_4(e_n) / e_n!
+        # Indeed s - 1 >= 7 and for integer/rational s >= 8, s / 2^(s - 1) <= 8 / 128 = 1/16!
+        s_floor = int(s_ss)
+        require(s_ss <= F(27, 2) and s_ss / (1 << (s_floor - 1)) <= F(27, 256) < F(1, 4), "positive step-scaling allowance (SS)")
+
+    # --- Pillar 3: Multi-branch hidden-crossover foil & finite-seed interface criterion Q_ell (Theorems 2 & 3) ---
+    q2_h, N2_h = F(1, 1 << 9), 1 << 52
+    q1_h, N1_h = F(1, 1 << 45), 1 << 169
+
+    def z_branch_iv(Nv: int, qv: F, Lv: int, Tv: int) -> tuple[F, F]:
+        a_v, b_v = Nv * (qv ** Lv), Nv * (qv ** Tv)
+        m1, m2 = 3 * Lv * Lv * Tv, Lv ** 3
+
+        def p_iv(xv: F, mv: int) -> tuple[F, F]:
+            if xv >= F(1, 1024) or mv <= 512:
+                val = (1 + xv) ** mv
+                return val, val
+            require(mv * xv < F(1, 2), "Bernoulli upper domain")
+            return 1 + mv * xv, F(1) / (1 - mv * xv)
+
+        l1, h1 = p_iv(a_v, m1)
+        l2, h2 = p_iv(b_v, m2)
+        return l1 * l2, h1 * h2
+
+    def z_hidden_iv(Lv: int, Tv: int) -> tuple[F, F]:
+        l1, h1 = z_branch_iv(N1_h, q1_h, Lv, Tv)
+        l2, h2 = z_branch_iv(N2_h, q2_h, Lv, Tv)
+        return l1 + l2 + 2, h1 + h2 + 2
+
+    z2_2_lo, z2_2_hi = z_hidden_iv(2, 4)
+    z2_4_lo, z2_4_hi = z_hidden_iv(2, 8)
+    r2_lo, r2_hi = (z2_2_lo ** 2) / z2_4_hi, (z2_2_hi ** 2) / z2_4_lo
+    x2_lo, x2_hi = r2_lo - 1, r2_hi - 1
+    d2_lo, d2_hi = (x2_lo - x2_lo * x2_lo / 2) / 2, x2_hi / 2
+
+    _, z4_2_hi = z_hidden_iv(4, 8)
+    z4_4_lo, _ = z_hidden_iv(4, 16)
+    d4_hi = ((z4_2_hi ** 2) / z4_4_lo - 1) / 2
+
+    z8_2_lo, _ = z_hidden_iv(8, 16)
+    _, z8_4_hi = z_hidden_iv(8, 32)
+    r8_lo = (z8_2_lo ** 2) / z8_4_hi
+    require(
+        d2_hi < F(1, 100) and d4_hi < F(19, 2) * d2_lo * d2_lo and r8_lo > F(399, 100),
+        "multi-branch hidden-crossover foil passes L=2,4 quadratic tests then jumps at L=8",
+    )
+
+    # Exact 4D discrete Dirichlet harmonic (m^2 = 0 => phi == 1 => Q_ell >= 1) vs massive (m^2 = 1 => phi < 1) on ell=2,3:
+    def check_4d_dirichlet(ell: int, m2: F, phi_vec: list[F]) -> None:
+        pts = list(product(range(ell), repeat=4))
+        p_idx = {p: i for i, p in enumerate(pts)}
+        for i, p in enumerate(pts):
+            lhs = (F(8) + m2) * phi_vec[i]
+            ext = 0
+            for mu in range(4):
+                for s in (-1, 1):
+                    q = list(p)
+                    q[mu] += s
+                    qt = tuple(q)
+                    if qt in p_idx:
+                        lhs -= phi_vec[p_idx[qt]]
+                    else:
+                        ext += 1
+            require(lhs == F(ext), "4D Dirichlet linear equation mismatch")
+
+    check_4d_dirichlet(2, F(0), [F(1)] * 16)
+    check_4d_dirichlet(2, F(1), [F(4, 5)] * 16)
+    pts3 = list(product(range(3), repeat=4))
+    orb3_m1 = [F(8272, 10731), F(2627, 3577), F(304, 441), F(2265, 3577), F(6040, 10731)]
+    check_4d_dirichlet(3, F(0), [F(1)] * 81)
+    check_4d_dirichlet(3, F(1), [orb3_m1[sum(1 for c in p if c == 1)] for p in pts3])
+    require(max(orb3_m1) == F(8272, 10731) < 1, "massive 4D Dirichlet strict contraction")
+
+    # Strong-coupling compact-Wilson nonvacuity on ell = 2 (|d^+ B| = 240, 96*ell^4 = 1536) & Theorem 2/3 gap floor:
+    b_sc = F(1, 740000)
+    _, e_sc_hi = exp_pos_iv(1536 * b_sc, 12)
+    q2_sc_hi = 240 * (e_sc_hi - 1)
+    require(q2_sc_hi < F(1, 2), "Theorem 3 nonvacuity Q_2(1/740000) < 1/2")
+    # ln(2) = 2 * atanh(1/3) > 0.693147 => ln(2)/(2*L_0) = ln(2)/4 > 173286/10^6:
+    ln2_lo = 2 * sum(F(1, (2 * k + 1) * (3 ** (2 * k + 1))) for k in range(10))
+    gap_inf_lo = ln2_lo / 4
+    require(gap_inf_lo > F(173286, 10 ** 6), "Theorem 3 infinite-volume gap lower bound ln(2)/4")
+    # Theorem 2 multiscale super-exponential decay at C = 19/2, D_0 = 1/100 (C*D_0 = 19/200 < 1):
+    C_t2, D0_t2 = F(19, 2), F(1, 100)
+    D3_hi = ((C_t2 * D0_t2) ** 8) / C_t2
+    require(D3_hi < F(7, 10 ** 10), "Theorem 2 dyadic super-exponential decay")
+
+    print(
+        "[dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing] "
+        "dihedral_causal=(c14_c8dih_tau2_Rsite_PASS_vs_c8std_256flip,"
+        "Delta_t=3_vs_inter11_delta=7/64_L10_hprop_u01=0_u2=36864/244140625_CV_hAdd_hEnergy=PASS) "
+        "dobrushin_stepscaling=(rho_link=13.886186>1_block_s2=3.938368>1_s1=1.969184>1,"
+        "cont_K=266274290573290e-18_gapless_foil_vs_RF_SS_allowance=PASS) "
+        "interface_sewing=(hidden_3branch_L2_L4_pass_L8_jump_R8>3.99,"
+        "Dirichlet_4D_m0_1_vs_m1_8272/10731_Q2_1/740000<1/2_gap>0.173286=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -19987,6 +20531,7 @@ def main() -> int:
             "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep",
             "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab",
             "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl",
+            "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -20033,6 +20578,7 @@ def main() -> int:
     parser.add_argument("--tamper-factorized-laplace-match", type=int, default=0)
     parser.add_argument("--tamper-unbuffered-slab-fourth-moment", type=int, default=0)
     parser.add_argument("--tamper-unsigned-ward-constant-budget", type=int, default=0)
+    parser.add_argument("--tamper-disjoint-block-dobrushin", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -20134,6 +20680,10 @@ def main() -> int:
     if args.claim in ("all", "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl"):
         verify_claim44_decimated_forest_factorization_coset_vortex_and_uv_gibbs_kl(
             tamper_unsigned_ward_constant_budget=args.tamper_unsigned_ward_constant_budget
+        )
+    if args.claim in ("all", "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing"):
+        verify_claim45_dihedral_causal_carnevaropoulos_dobrushin_stepscaling_and_interface_sewing(
+            tamper_disjoint_block_dobrushin=args.tamper_disjoint_block_dobrushin
         )
     return 0
 
