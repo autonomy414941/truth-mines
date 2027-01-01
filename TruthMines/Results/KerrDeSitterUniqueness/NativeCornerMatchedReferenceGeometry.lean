@@ -33,7 +33,7 @@ def nativeCornerReferenceDisk (t:ℝ):Set OrbitPlane:=
 theorem nativeCornerReferenceDisk_compact (t:ℝ):IsCompact (nativeCornerReferenceDisk t):=by
   have H:nativeCornerReferenceDisk t=euclideanPlane '' closedBall (microscopicEuclidean (t,Real.pi/8)) (Real.pi/512):=by
     ext p
-    change microscopicMeasureEquiv p∈_↔_
+    change microscopicMeasureEquiv p∈closedBall (microscopicEuclidean (t,Real.pi/8)) (Real.pi/512)↔p∈euclideanPlane '' closedBall (microscopicEuclidean (t,Real.pi/8)) (Real.pi/512)
     constructor
     · intro hp
       exact ⟨microscopicMeasureEquiv p,hp,by rw [←microscopicMeasureEquiv_symm_apply];simp⟩

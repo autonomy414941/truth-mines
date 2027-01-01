@@ -28,7 +28,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
 theorem logCorner_wideHorizon_regular_energy_bound {B:ℝ}(hB:0≤B):
     ∃C≥0,∀(S:Space)(T:GlobalTwist S)(left north:Bool){r0 δ d Mmax a b:ℝ},
-      0<r0→r0≤S.μ*Real.pi/2→r0≤Real.pi/2→r0≤δ→0<δ→δ<Real.pi→0<d→
+      0<r0→ r0≤S.μ*Real.pi/2→ r0≤Real.pi/2→ r0≤δ→0<δ→δ<Real.pi→0<d→
       (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
       nativePolarNormalization S T r0 δ B d≤Mmax→1≤a→a≤b→
       let J:=Icc a b×ˢ Icc (Real.pi/10) (Real.pi/2)
@@ -53,11 +53,12 @@ theorem logCorner_wideHorizon_regular_energy_bound {B:ℝ}(hB:0≤B):
     intro z hz
     exact ⟨hz.1,by linarith [hz.2.1,Real.pi_pos],by linarith [hz.2.2,Real.pi_pos]⟩
   have iG:IntegrableOn G J:=hP.sourceIntegrable.mono_set hsub
+  have nG:0≤ᵐ[volume.restrict (nativeCornerHorizonWideRect a b)] G:=
+    (ae_restrict_mem hP.meas).mono fun z hz=>hP.sourceNonneg z hz
   have bG:(∫z in J,G z)≤2*(C*N)*Mmax:=by
     calc
       (∫z in J,G z)≤∫z in nativeCornerHorizonWideRect a b,G z:=
-        setIntegral_mono_set hP.sourceIntegrable (ae_restrict_iff'.mpr
-          (Eventually.of_forall hP.sourceNonneg)) hsub.eventuallySubset
+        setIntegral_mono_set hP.sourceIntegrable nG hsub.eventuallySubset
       _≤2*(C*N)*M:=(div_le_iff₀ hM).mp hP.sourceMass
       _≤2*(C*N)*Mmax:=mul_le_mul_of_nonneg_left hMmax (by positivity)
   have hX:r0<S.μ*Real.pi:=by nlinarith [mul_pos S.μ_pos Real.pi_pos]
