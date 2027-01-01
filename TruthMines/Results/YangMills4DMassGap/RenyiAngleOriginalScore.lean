@@ -33,11 +33,19 @@ def originalSlabScore (t : ZMod p) (U : GaugeConfig N Box) : ℝ :=
   let W : SliceGaugeGroup (S:=S) (N:=N) := temporalVertexFieldAt (L:=Box) U t
   slabScoreReal (S:=S) (N:=N) V (sliceGauge (S:=S) (N:=N) W V')
 
+set_option maxHeartbeats 500000 in
 theorem continuous_originalSlabScore (t : ZMod p) :
-    Continuous (originalSlabScore (N:=N) (S:=S) t) :=
-  continuous_slabScoreReal.comp ((continuous_spatialSliceAt (L:=Box) (N:=N) t).prodMk
-    ((continuous_sliceGauge_pair (S:=S) (N:=N)).comp ((continuous_temporalVertexFieldAt (L:=Box) (N:=N) t).prodMk
-      (continuous_spatialSliceAt (L:=Box) (N:=N) (t+(1:ZMod p))))))
+    Continuous (originalSlabScore (N:=N) (S:=S) t) := by
+  let f : GaugeConfig N Box → Cfg := fun U => spatialSliceAt (L:=Box) U t
+  let g : GaugeConfig N Box → Cfg := fun U => spatialSliceAt (L:=Box) U (t+(1:ZMod p))
+  let w : GaugeConfig N Box → SliceGaugeGroup (S:=S) (N:=N) :=
+    fun U => temporalVertexFieldAt (L:=Box) U t
+  have hf : Continuous f := continuous_spatialSliceAt (L:=Box) (N:=N) t
+  have hg : Continuous g := continuous_spatialSliceAt (L:=Box) (N:=N) (t+(1:ZMod p))
+  have hw : Continuous w := continuous_temporalVertexFieldAt (L:=Box) (N:=N) t
+  have hpair : Continuous (fun U => (f U,sliceGauge (S:=S) (N:=N) (w U) (g U))) :=
+    hf.prodMk ((continuous_sliceGauge_pair (S:=S) (N:=N)).comp (hw.prodMk hg))
+  exact continuous_slabScoreReal.comp hpair
 
 private theorem shift_cons {L' : Fin 4→ℕ} (τ t : ZMod (L' 0))
     (x : (i : Fin 3)→ZMod (L' i.succ)) :
