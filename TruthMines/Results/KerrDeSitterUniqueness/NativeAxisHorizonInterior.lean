@@ -60,9 +60,9 @@ theorem native_interior_rod_horizon_arc_impossible
     · exact (inside (show t+d∈Ioo 0 L from ⟨by linarith only [ht.1,dp],by linarith only [h,dL]⟩)).2
     · simpa [seg,h,dL] using hy
   obtain ⟨Q,J,Jo,Jinc,Qreg,Qeq,_,Qacc⟩:=
-    rectangular_closed_segment_extension S.μ_pos Real.pi_pos Real.pi_pos dp CF
+    rectangular_closed_segment_extension (γ:=seg) S.μ_pos Real.pi_pos Real.pi_pos dp CF
       kreg pos left right (fun t ht=>img (shift t ht))
-      (fun s hs t ht=>by dsimp [seg];rw [iso _ (shift s hs) _ (shift t ht),show s+d-(t+d)=s-t by ring]) shiftY
+      (fun s hs t ht=>by change finiteAreaDistance S.μ F Dπ (γ (s+d)) (γ (t+d))=|s-t|;rw [iso _ (shift s hs) _ (shift t ht),show s+d-(t+d)=s-t by ring]) shiftY
   have Qend:Q d=γ L:=by rw [Qeq ⟨dp.le,le_rfl⟩];exact congrArg γ dL
   have trans:0<(deriv Q d).1:=by
     have H:=reflected_horizon_terminal_nonzero kreg right Jo dp Jinc Qreg Qacc
@@ -83,12 +83,14 @@ theorem native_interior_rod_horizon_arc_impossible
     · have tp:0<t:=lt_of_not_ge h
       have dt:d-t∈Icc 0 d:=⟨sub_nonneg.mpr ht.le,sub_le_self _ tp.le⟩
       have nt:¬ L≤t:=by linarith only [ht,dL,dp]
-      simp [q,h,nt,rev,Qeq dt,seg]
+      simp [q,h,nt,rev,Qeq dt]
       congr 1
       linarith only [dL]
-  have qs:ContDiffAt ℝ ∞ q 0:=
-    ((Qreg.contDiffAt (Jo.mem_nhds (Jinc ⟨dp.le,le_rfl⟩))).comp 0
-      (contDiffAt_const.sub contDiffAt_id)).congr_of_eventuallyEq eq0
+  have qs:ContDiffAt ℝ ∞ q 0:=by
+    have H:ContDiffAt ℝ ∞ Q ((fun t:ℝ=>d-t) 0):=by
+      change ContDiffAt ℝ ∞ Q (d-0)
+      rw [sub_zero];exact Qreg.contDiffAt (Jo.mem_nhds (Jinc ⟨dp.le,le_rfl⟩))
+    exact (H.comp 0 (contDiffAt_const.sub contDiffAt_id)).congr_of_eventuallyEq eq0
   have qtrans:(deriv q 0).1≠0:=by
     rw [eq0.deriv_eq,deriv_comp_const_sub,sub_zero,Prod.fst_neg]
     exact neg_ne_zero.mpr trans.ne'
