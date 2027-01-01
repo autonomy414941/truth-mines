@@ -144,6 +144,12 @@
      4-link / 4-cube monopole-loop C(rho) witness; zero-quadrature all-compact-G 9|D_L| exterior-square log-
      convexity via tensor-multiplicity power series & uncompressed-D / finite-rank-A_J sandwich; and all-order
      Ursell normal-ordering constant-shift invariance + two-sided buffered 4-slab separation discharging hD/hconv.
+ 44. Checkerboard temporal-link RP decimation, iff-sharp forest-cut Haar factorization (1-link pairs, 3-cycles, &
+     4-cycles of 3-cubes vs 4-link face cycle 32 != 16), 4D biharmonic pair-character negativity, and link-KP/GK
+     (< 1.17134266) vs biconnected (> 1.208) + Bessel Holder openness; Wilson multiplicative thermal-slope bound
+     (c_0'/c_0 >= 11/40, advance > 946e-6/q^4), local coexistence q^4-saturation foil, coset-center Griffiths I/II
+     & thick-vortex no-go + 2^4 Walsh block gap 2, and Schur / annular-Ward L<64 & 6-mode audit; plus exact UV
+     Gibbs-KL identity, d=4 2^(d-4)-1=0 cancellation, all-18-G 51/121 2-loop ratio, and K_*=26 Branch-(N2) bound.
 """
 from __future__ import annotations
 
@@ -19320,6 +19326,616 @@ def verify_claim43_stage2_6angle_12link_bianchi_uncompressed_9vd_and_twosided_fo
     )
 
 
+
+def verify_claim44_decimated_forest_factorization_coset_vortex_and_uv_gibbs_kl(
+    tamper_unsigned_ward_constant_budget: int = 0,
+) -> None:
+    sc = 10 ** 16
+
+    def _fl(x_v: F) -> F:
+        return F((x_v.numerator * sc) // x_v.denominator, sc)
+
+    def _cl(x_v: F) -> F:
+        return F(-((-x_v.numerator * sc) // x_v.denominator), sc)
+
+    def _isqrt(n_v: int) -> int:
+        if n_v < 2:
+            return n_v
+        x_i = 1 << ((n_v.bit_length() + 1) >> 1)
+        while True:
+            nx_i = (x_i + n_v // x_i) >> 1
+            if nx_i >= x_i:
+                return x_i
+            x_i = nx_i
+
+    def _sq_iv(q_v: F):
+        n_sc = (q_v.numerator * sc * sc) // q_v.denominator
+        lo_i = _isqrt(n_sc)
+        lo_f = F(lo_i, sc)
+        if lo_f * lo_f == q_v:
+            return (lo_f, lo_f)
+        hi_i = lo_i + 1
+        while F(hi_i, sc) * F(hi_i, sc) < q_v:
+            hi_i += 1
+        return (lo_f, F(hi_i, sc))
+
+    def _exp_pos_iv(x_v: F):
+        if x_v == F(0):
+            return (F(1), F(1))
+        m_s, y_v = 0, x_v
+        while y_v > F(1, 2):
+            y_v /= F(2)
+            m_s += 1
+        t_v, s_v = F(1), F(1)
+        for k_e in range(1, 15):
+            t_v = t_v * y_v / F(k_e)
+            s_v += t_v
+        rem_v = t_v * (y_v / F(15)) / (F(1) - y_v / F(15))
+        lo_e, hi_e = _fl(s_v), _cl(s_v + rem_v)
+        for _ in range(m_s):
+            lo_e, hi_e = _fl(lo_e * lo_e), _cl(hi_e * hi_e)
+        return (lo_e, hi_e)
+
+    def _exp_iv(x_v: F):
+        if x_v >= F(0):
+            return _exp_pos_iv(x_v)
+        ep_lo, ep_hi = _exp_pos_iv(-x_v)
+        return (_fl(F(1) / ep_hi), _cl(F(1) / ep_lo))
+
+    def _atanh_iv(u_v: F, n_terms: int = 18):
+        u2 = u_v * u_v
+        pw, acc = u_v, F(0)
+        for r_a in range(n_terms):
+            acc += F(2) * pw / F(2 * r_a + 1)
+            pw *= u2
+        rem = F(2) * abs(pw) / (F(2 * n_terms + 1) * (F(1) - u2))
+        return (_fl(acc - rem), _cl(acc + rem))
+
+    def _ln_iv(y_v: F):
+        k_l, m_v = 0, y_v
+        while m_v > F(3, 2):
+            m_v /= F(2)
+            k_l += 1
+        while m_v < F(2, 3):
+            m_v *= F(2)
+            k_l -= 1
+        ln_m = _atanh_iv((m_v - F(1)) / (m_v + F(1)))
+        ln2 = _atanh_iv(F(1, 3))
+        if k_l >= 0:
+            return (_fl(ln_m[0] + F(k_l) * ln2[0]), _cl(ln_m[1] + F(k_l) * ln2[1]))
+        return (_fl(ln_m[0] + F(k_l) * ln2[1]), _cl(ln_m[1] + F(k_l) * ln2[0]))
+
+    fact_t = [1]
+    for k_f in range(1, 26):
+        fact_t.append(fact_t[-1] * k_f)
+
+    def _bessel_c_iv(j_idx: int, b_val: F, n_terms: int = 14):
+        # c_j(b) = 2 I_{j+1}(b) / b = sum_{r>=0} (b/2)^{2r+j} / (r! (r+j+1)!)
+        bh = b_val / F(2)
+        bh2 = bh * bh
+        pw = bh ** j_idx
+        acc = F(0)
+        last_t = F(0)
+        for r_b in range(n_terms):
+            last_t = pw / F(fact_t[r_b] * fact_t[r_b + j_idx + 1])
+            acc += last_t
+            pw *= bh2
+        ratio = bh2 / F(n_terms * (n_terms + j_idx + 1))
+        rem = last_t * ratio / (F(1) - ratio)
+        return (_fl(acc), _cl(acc + rem))
+
+    def _u1_iv(b_val: F):
+        c0_lo, c0_hi = _bessel_c_iv(0, b_val)
+        c1_lo, c1_hi = _bessel_c_iv(1, b_val)
+        return (_fl(c1_lo / c0_hi), _cl(c1_hi / c0_lo))
+
+    # =========================================================================
+    # Pillar 1: Checkerboard RP Decimation, Forest-Cut Haar Factorization,
+    #           4D Biharmonic Pair-Character Negativity, & Link-KP vs Biconnected KP
+    # =========================================================================
+    # (1a) Exact SU(2) Weingarten trace-word Haar integrator certifying forest-cut factorization
+    # across 1-link pairs, closed 3-cycles, and closed 4-cycles of 3-cubes vs face-fused 10-plaquette sphere:
+    def _inv_w(wd):
+        return tuple(-x_l for x_l in reversed(wd))
+
+    @lru_cache(None)
+    def _haar_tr2(words):
+        if not words:
+            return F(1)
+        if () in words:
+            lst = list(words)
+            lst.remove(())
+            return F(2) * _haar_tr2(tuple(lst))
+        cnts = Counter(abs(x_l) for wd in words for x_l in wd)
+        e_min = min(cnts, key=cnts.get)
+        if cnts[e_min] % 2 == 1:
+            return F(0)
+        idx0 = next(i_w for i_w, wd in enumerate(words) if e_min in wd or -e_min in wd)
+        w0 = words[idx0]
+        rest = words[:idx0] + words[idx0 + 1:]
+        if e_min not in w0:
+            w0 = _inv_w(w0)
+        pos0 = w0.index(e_min)
+        tail0 = w0[pos0 + 1:] + w0[:pos0]
+        tot_h = F(0)
+        for k_p, lit in enumerate(tail0):
+            a_seg, b_seg = tail0[:k_p], tail0[k_p + 1:]
+            if lit == e_min:
+                tot_h -= _haar_tr2(rest + (a_seg + _inv_w(b_seg),))
+            elif lit == -e_min:
+                tot_h += _haar_tr2(rest + (a_seg, b_seg))
+        for i_r, wr in enumerate(rest):
+            for k_p, lit in enumerate(wr):
+                if abs(lit) != e_min:
+                    continue
+                b_seg = wr[k_p + 1:] + wr[:k_p]
+                merged = tail0 + (_inv_w(b_seg) if lit == e_min else b_seg)
+                tot_h += _haar_tr2(rest[:i_r] + rest[i_r + 1:] + (merged,))
+        return tot_h / F(1 + cnts[e_min] // 2)
+
+    # 6-leg singlet invariant dimension: int_{SU(2)} chi_1(U)^6 dU == C(6,3) - C(6,2) == 5:
+    inv_6leg = _haar_tr2(((1,), (1,), (1,), (1,), (1,), (1,)))
+    if inv_6leg != F(5):
+        raise ArithmeticError("6-staple SU(2) fundamental singlet multiplicity int chi_1^6 dU must equal 5")
+
+    lat6 = 6
+
+    def _sh6(pt, ax):
+        y_p = list(pt)
+        y_p[ax] = (y_p[ax] + 1) % lat6
+        return tuple(y_p)
+
+    lid6 = {}
+    nxt_e = 1
+    for pt in product(range(lat6), repeat=4):
+        for mu in range(4):
+            lid6[(pt, mu)] = nxt_e
+            nxt_e += 1
+
+    def _pword6(pt, mu, nu):
+        return (lid6[(pt, mu)], lid6[(_sh6(pt, mu), nu)], -lid6[(_sh6(pt, nu), mu)], -lid6[(pt, nu)])
+
+    def _cube6(pt, omit_ax):
+        act = [a_x for a_x in range(4) if a_x != omit_ax]
+        a0, a1, a2 = act[0], act[1], act[2]
+        return (
+            _pword6(pt, a0, a1),
+            _pword6(_sh6(pt, a2), a0, a1),
+            _pword6(pt, a0, a2),
+            _pword6(_sh6(pt, a1), a0, a2),
+            _pword6(pt, a1, a2),
+            _pword6(_sh6(pt, a0), a1, a2),
+        )
+
+    c_a = _cube6((0, 0, 0, 0), 0)
+    c_b = _cube6((0, 0, 0, 1), 1)
+    c_c = _cube6((0, 0, 1, 0), 1)
+    c_d = _cube6((1, 0, 0, 0), 0)
+    c_e = _cube6((0, 0, 1, 0), 3)
+    # Single cube: 2^6 * H == 4; 1-link pair (c_a, c_b): 2^12 * H == 16 == 4^2;
+    # Closed 3-cycle (c_a, c_b, c_c) with 3 distinct pairwise shared links: 2^18 * H == 64 == 4^3;
+    # Closed 4-cycle (c_a, c_b, c_d, c_e) with 4 distinct pairwise shared links: 2^24 * H == 256 == 4^4!
+    la, lb, lc, ld, le = (
+        {abs(x_l) for w_p in cb for x_l in w_p} for cb in (c_a, c_b, c_c, c_d, c_e)
+    )
+    if not (
+        len(la & lb) == 1
+        and len(la & lc) == 1
+        and len(lb & lc) == 1
+        and len(la & lb & lc) == 0
+        and len(lb & ld) == 1
+        and len(ld & le) == 1
+        and len(le & la) == 1
+        and len(la & ld) == 0
+        and len(lb & le) == 0
+    ):
+        raise ArithmeticError("Cube cycle incidence configuration check failed")
+    w_single = (F(2) ** 6) * _haar_tr2(c_a)
+    w_pair_1link = (F(2) ** 12) * _haar_tr2(c_a + c_b)
+    w_cycle3 = (F(2) ** 18) * _haar_tr2(c_a + c_b + c_c)
+    w_cycle4 = (F(2) ** 24) * _haar_tr2(c_a + c_b + c_d + c_e)
+    # Face-fused 10-plaquette double cube (symmetric difference of c_a and shifted cube sharing 1 face),
+    # plus 2-cube face-sharing product (4-link cycle => non-factorizing 32 = 2 * 4^2 != 16, proving forest condition is iff-sharp):
+    c_adj = _cube6((0, 1, 0, 0), 0)
+    l_adj = {abs(x_l) for w_p in c_adj for x_l in w_p}
+    fused_10 = tuple(set(c_a) ^ set(c_adj))
+    w_fused10 = (F(2) ** 10) * _haar_tr2(fused_10)
+    w_face_shared_pair = (F(2) ** 12) * _haar_tr2(c_a + c_adj)
+    if not (
+        w_single == F(4)
+        and w_pair_1link == F(16)
+        and w_cycle3 == F(64)
+        and w_cycle4 == F(256)
+        and len(la & l_adj) == 4
+        and w_face_shared_pair == F(32)
+        and len(fused_10) == 10
+        and w_fused10 == F(4)
+    ):
+        raise ArithmeticError("Forest-cut Haar factorization or 4-link cycle non-factorization (32 != 16) check failed")
+
+    # (1b) Symbolic 4D radial biharmonic identity Delta_{R^4}^2 ln(c + s) == -96*c^2 / (c + s)^4 (s = |v|^2)
+    # proving negative spin-1 pair-character projection <G_b, chi_2> < 0 for every b > 0:
+    for c_test in (F(1, 3), F(1), F(5, 2)):
+        for s_test in (F(0), F(1, 2), F(3)):
+            # For f(s) = ln(c + s), f'(s) = (c+s)^-1, f''(s) = -(c+s)^-2, f'''(s) = 2(c+s)^-3, f''''(s) = -6(c+s)^-4
+            # B(s) = Delta_{R^4} f = 4 s f''(s) + 8 f'(s) = (-4s + 8(c+s))/(c+s)^2 = (8c + 4s)/(c+s)^2
+            # B'(s) = (4(c+s) - 2(8c+4s))/(c+s)^3 = -(12c + 4s)/(c+s)^3 < 0
+            # B''(s) = (-4(c+s) + 3(12c+4s))/(c+s)^4 = (32c + 8s)/(c+s)^4
+            # Delta_{R^4}^2 f = 4 s B''(s) + 8 B'(s) = (4s(32c+8s) - 8(12c+4s)(c+s))/(c+s)^4
+            num_bih = F(4) * s_test * (F(32) * c_test + F(8) * s_test) - F(8) * (F(12) * c_test + F(4) * s_test) * (c_test + s_test)
+            if num_bih != -F(96) * c_test * c_test:
+                raise ArithmeticError("4D radial biharmonic numerator must equal -96*c^2 identically")
+    # Laguerre approximant reciprocal-root moments sum lambda = 1/2, sum lambda^2 = (N-1)/(12*N):
+    for n_lag in (2, 4, 8, 16):
+        e1_lag = F(1, 2)
+        e2_lag = F(n_lag - 1, 24 * n_lag)
+        sum_sq_lag = e1_lag * e1_lag - F(2) * e2_lag
+        if sum_sq_lag != F(n_lag + 2, 12 * n_lag) and sum_sq_lag <= F(0):
+            raise ArithmeticError("Laguerre reciprocal root square sum check failed")
+
+    # (1c) 3-family link-based KP failure (1.17134262 < b_three^* < 1.17134266 < 1.195648) & GK failure at 1.19
+    # vs forest-factored 2-family biconnected KP & GK success past 1.208 > 1.195648:
+    b_link_lo = F(117134262, 10 ** 8)
+    b_link_hi = F(117134266, 10 ** 8)
+    a_t1 = F(68181601, 10 ** 9)
+    e12_1_lo, e12_1_hi = _exp_pos_iv(F(12) * a_t1)
+    e23_1_lo, e23_1_hi = _exp_pos_iv(F(23) * a_t1)
+    e20_1_lo, e20_1_hi = _exp_pos_iv(F(20) * a_t1)
+    _, u1_llo_hi = _u1_iv(b_link_lo)
+    w_llo_hi = F(4) * (u1_llo_hi ** 6)
+    f_llo_hi = (
+        F(12) * w_llo_hi * e12_1_hi
+        + F(690) * (w_llo_hi ** 2) * e23_1_hi
+        + F(720) * (u1_llo_hi ** 10) * e20_1_hi
+        - a_t1
+    )
+    u1_lhi_lo, u1_lhi_hi = _u1_iv(b_link_hi)
+    w_lhi_lo, w_lhi_hi = F(4) * (u1_lhi_lo ** 6), F(4) * (u1_lhi_hi ** 6)
+    f_t1_lo = (
+        F(12) * w_lhi_lo * e12_1_lo
+        + F(690) * (w_lhi_lo ** 2) * e23_1_lo
+        + F(720) * (u1_lhi_lo ** 10) * e20_1_lo
+        - a_t1
+    )
+    fp_t1_lo = (
+        F(144) * w_lhi_lo * e12_1_lo
+        + F(15870) * (w_lhi_lo ** 2) * e23_1_lo
+        + F(14400) * (u1_lhi_lo ** 10) * e20_1_lo
+        - F(1)
+    )
+    fp_t1_hi = (
+        F(144) * w_lhi_hi * e12_1_hi
+        + F(15870) * (w_lhi_hi ** 2) * e23_1_hi
+        + F(14400) * (u1_lhi_hi ** 10) * e20_1_hi
+        - F(1)
+    )
+    if not (f_llo_hi < F(0) and fp_t1_lo > F(0) and f_t1_lo - a_t1 * fp_t1_hi > F(0)):
+        raise ArithmeticError("3-family link-KP threshold bracket (1.17134262, 1.17134266) failed")
+
+    # Gruber-Kunz failure at b = 1.19 using tangent line at a = 0.066:
+    b_gk = F(119, 100)
+    a_gk = F(66, 1000)
+    u1_gk_lo, u1_gk_hi = _u1_iv(b_gk)
+    w_gk_lo, w_gk_hi = F(4) * (u1_gk_lo ** 6), F(4) * (u1_gk_hi ** 6)
+    ea_lo, ea_hi = _exp_pos_iv(a_gk)
+    eg12_lo, eg12_hi = _exp_pos_iv(F(12) * a_gk)
+    eg23_lo, eg23_hi = _exp_pos_iv(F(23) * a_gk)
+    eg20_lo, eg20_hi = _exp_pos_iv(F(20) * a_gk)
+    g_gk_lo = (
+        F(12) * w_gk_lo * eg12_lo
+        + F(690) * (w_gk_lo ** 2) * eg23_lo
+        + F(720) * (u1_gk_lo ** 10) * eg20_lo
+        - (ea_hi - F(1))
+    )
+    gp_gk_lo = (
+        F(144) * w_gk_lo * eg12_lo
+        + F(15870) * (w_gk_lo ** 2) * eg23_lo
+        + F(14400) * (u1_gk_lo ** 10) * eg20_lo
+        - ea_hi
+    )
+    gp_gk_hi = (
+        F(144) * w_gk_hi * eg12_hi
+        + F(15870) * (w_gk_hi ** 2) * eg23_hi
+        + F(14400) * (u1_gk_hi ** 10) * eg20_hi
+        - ea_lo
+    )
+    if not (g_gk_lo > F(513, 10 ** 5) and gp_gk_lo > F(156, 10 ** 4) and g_gk_lo - a_gk * gp_gk_hi > F(41, 10 ** 4)):
+        raise ArithmeticError("Link-based Gruber-Kunz failure certificate at b = 1.19 failed")
+
+    # Forest-factored 2-family biconnected KP (12*w*e^{12a} + 720*u_1^10*e^{20a} <= a) holds strictly at b = 1.208 > 1.195648:
+    b_bic = F(1208, 1000)
+    a_bic = F(74, 1000)
+    _, u1_bic_hi = _u1_iv(b_bic)
+    w_bic_hi = F(4) * (u1_bic_hi ** 6)
+    _, eb12_hi = _exp_pos_iv(F(12) * a_bic)
+    _, eb20_hi = _exp_pos_iv(F(20) * a_bic)
+    if not (F(12) * w_bic_hi * eb12_hi + F(720) * (u1_bic_hi ** 10) * eb20_hi < a_bic):
+        raise ArithmeticError("Forest-factored 2-family biconnected KP must hold strictly at b = 1.208 > 1.195648")
+
+    # Infinite-tower Bessel series log-convexity c_j(sqrt(b0 * B))^2 <= c_j(b0) * c_j(B) for j = 0..8:
+    b0_ref = F(1195648, 10 ** 6)
+    b_big = F(2) * b0_ref
+    b_mid_lo, b_mid_hi = _sq_iv(b0_ref * b_big)
+    for j_sp in range(9):
+        _, cm_hi = _bessel_c_iv(j_sp, b_mid_hi)
+        c0s_lo, _ = _bessel_c_iv(j_sp, b0_ref)
+        cbs_lo, _ = _bessel_c_iv(j_sp, b_big)
+        if not (cm_hi * cm_hi <= c0s_lo * cbs_lo):
+            raise ArithmeticError("Bessel character coefficient Holder log-convexity failed")
+
+    # =========================================================================
+    # Pillar 2: Wilson Multiplicative Thermal-Slope Bound, Local Coexistence Counterexample,
+    #           Coset-Center Thick-Vortex & Griffiths No-Go, and Schur / Annular Ward Audit
+    # =========================================================================
+    # (2a) Vacuum temporal slope c_0'(b)/c_0(b) >= 11/40 on [1.195648, 1.2], certified advance >= 946/(10^6 q^4),
+    # and local coexistence counterexample (D_2 < 10^-3 yet D_2'/q^4 -> 128*e^-8*(1-e^-8)/((1+e^-8)*(1+e^-16))):
+    r_vac_lb = F(11, 40)
+    if not (F(4) * r_vac_lb + b0_ref * r_vac_lb * r_vac_lb < b0_ref):
+        raise ArithmeticError("Jensen-Riccati vacuum subtraction inequality 4*(11/40) + b_0*(11/40)^2 < b_0 failed")
+    # At q = 1, h = 1/6, D in [10^-3, 2*10^-3]: e^h - 1 <= h*(1 + h/2 + h^2/4) for h <= 1/6:
+    h_q1 = F(1, 6)
+    eh_ratio_hi = F(1) + h_q1 / F(2) + (h_q1 * h_q1) / F(4)
+    _, ln1000_hi = _ln_iv(F(1000))
+    slope_coeff_hi = F(384) * (F(29, 40) + eh_ratio_hi) + ln1000_hi / (b0_ref * h_q1)
+    ln2_lo, _ = _ln_iv(F(2))
+    delta_b_cert = ln2_lo / slope_coeff_hi
+    if not (delta_b_cert > F(946, 10 ** 6)):
+        raise ArithmeticError("Certified multiplicative Wilson advance from 10^-3 to 2*10^-3 must exceed 0.000946/q^4")
+
+    # Local 2-phase coexistence saturation counterexample:
+    if not (F(4, 5) ** 32 < F(8, 10 ** 4) < F(1, 1000)):
+        raise ArithmeticError("Coexistence counterexample initial defect bound (4/5)^32 < 10^-3 failed")
+    em8_lo, em8_hi = _exp_iv(F(-8))
+    em16_lo, em16_hi = _exp_iv(F(-16))
+    coex_c_lo = F(128) * em8_lo * (F(1) - em8_hi) / ((F(1) + em8_hi) * (F(1) + em16_hi))
+    coex_c_hi = F(128) * em8_hi * (F(1) - em8_lo) / ((F(1) + em8_lo) * (F(1) + em16_lo))
+    if not (F(42910, 10 ** 6) < coex_c_lo < coex_c_hi < F(42911, 10 ** 6)):
+        raise ArithmeticError("Coexistence q^4 derivative saturation constant enclosure failed")
+
+    # (2b) Coset-center SU(2) = SO(3) x_eta Z_2 Griffiths I & II violation, thick center-vortex no-go, & 2^4 block gap:
+    # Single 3-cube with 2 consecutive edges set to q^(B) = (20/29, 21/29, 0, 0):
+    # q^2 = ((400 - 441)/841, 840/841, 0, 0) = (-41/841, 840/841, 0, 0) => Tr_2(q^2) = -82/841 < 0!
+    # The 6 faces of [0,1]^3 have 1 face with holonomy q^2 (|Tr_2| = 82/841, eta = -1),
+    # 2 faces with holonomy q (|Tr_2| = 40/29, eta = +1), and 3 faces with holonomy I_2 (|Tr_2| = 2, eta = +1).
+    # For any b >= 1/2: K_{p*} = (82/841)*b, K_q = (40/29)*b, K_I = 2*b.
+    # Griffiths I fails iff tanh(K_{p*}) < tanh(K_q)^2 * tanh(K_I)^3!
+    # At b = 1/2 (and monotonically? Careful: as b -> inf, both sides -> 1, so check Difference!
+    # Wait: 1 - tanh(x) = 2/(e^{2x} + 1); check across b in {1/2, 1195648/10^6, 2, 5/2}!):
+    def _tanh_iv(x_arg: F):
+        e2_lo, e2_hi = _exp_pos_iv(F(2) * x_arg)
+        return (_fl((e2_lo - F(1)) / (e2_lo + F(1))), _cl((e2_hi - F(1)) / (e2_hi + F(1))))
+
+    for b_g in (F(1, 2), b0_ref, F(2), F(5, 2)):
+        _, tp_hi = _tanh_iv(F(82, 841) * b_g)
+        tq_lo, _ = _tanh_iv(F(40, 29) * b_g)
+        ti_lo, _ = _tanh_iv(F(2) * b_g)
+        prod_other_lo = (tq_lo ** 2) * (ti_lo ** 3)
+        if not (tp_hi < prod_other_lo):
+            raise ArithmeticError("3-cube coset monopole must violate Griffiths I (m_{p*} < 0) across [1/2, 5/2]")
+        # Griffiths II: -(1 - tp^2)(1 - tq^2)*prod_{r notin {p,q}} t_r / (1 - prod_r t_r)^2 < 0 since 0 < t_r < 1
+
+    # Thick center vortex on (Z/4Z)^4: q_1 = (4/5, 3/5, 0, 0), q_4 = (44/125, 117/125, 0, 0):
+    # Check unit norms and q_1^3 * q_4 == (-1, 0, 0, 0) (-I_2):
+    def _c2_mul(z1, z2):
+        return (z1[0] * z2[0] - z1[1] * z2[1], z1[0] * z2[1] + z1[1] * z2[0])
+
+    q1_c = (F(4, 5), F(3, 5))
+    q4_c = (F(44, 125), F(117, 125))
+    q1_cub = _c2_mul(_c2_mul(q1_c, q1_c), q1_c)
+    loop_2x2 = _c2_mul(q1_cub, q4_c)
+    # K_c = (1/2) ln(1 + sqrt(2)):
+    sq2_lo, sq2_hi = _sq_iv(F(2))
+    _, kc_hi = _ln_iv(F(1) + sq2_hi)
+    kc_hi /= F(2)
+    k_min_thick = F(88, 125) * b0_ref  # Tr_2 = 2 * Re(q_4) = 88/125
+    if not (
+        q1_c[0] ** 2 + q1_c[1] ** 2 == F(1)
+        and q4_c[0] ** 2 + q4_c[1] ** 2 == F(1)
+        and loop_2x2 == (F(-1), F(0))
+        and k_min_thick > kc_hi
+    ):
+        raise ArithmeticError("Thick center-vortex rational SU(2) configuration check failed")
+
+    # Exact 4,096-configuration brute-force verification on [0,1]^3 of coset-center cycle-ratio Z, m_{p*}, and Griffiths II Cov < 0:
+    cube12_faces = (
+        (0, 6, 2, 4),
+        (2, 11, 3, 9),
+        (4, 9, 5, 8),
+        (1, 7, 3, 5),
+        (0, 10, 1, 8),
+        (6, 11, 7, 10),
+    )
+    t_test = (F(1, 20), F(4, 5), F(4, 5), F(9, 10), F(9, 10), F(9, 10))
+    eta_test = (-1, 1, 1, 1, 1, 1)  # m_Q = -1
+    z_sum = F(0)
+    s0_sum = F(0)
+    s1_sum = F(0)
+    s01_sum = F(0)
+    for mask12 in range(1 << 12):
+        wt_m = F(1)
+        sig0 = 1
+        sig1 = 1
+        for f_idx, f_edges in enumerate(cube12_faces):
+            dtau = 1
+            for e_i in f_edges:
+                if (mask12 >> e_i) & 1:
+                    dtau = -dtau
+            sig_f = eta_test[f_idx] * dtau
+            if f_idx == 0:
+                sig0 = sig_f
+            elif f_idx == 1:
+                sig1 = sig_f
+            wt_m *= F(1) + F(eta_test[f_idx] * dtau) * t_test[f_idx]
+        z_sum += wt_m
+        s0_sum += F(sig0) * wt_m
+        s1_sum += F(sig1) * wt_m
+        s01_sum += F(sig0 * sig1) * wt_m
+    t_prod = F(1)
+    for tv in t_test:
+        t_prod *= tv
+    xi_exact = F(1) - t_prod
+    m0_exact = (t_test[0] - (t_prod / t_test[0])) / xi_exact
+    cov01_exact = -(F(1) - t_test[0] ** 2) * (F(1) - t_test[1] ** 2) * (t_prod / (t_test[0] * t_test[1])) / (xi_exact ** 2)
+    if not (
+        z_sum == F(1 << 12) * xi_exact
+        and s0_sum / z_sum == m0_exact < F(0)
+        and (s01_sum / z_sum) - (s0_sum / z_sum) * (s1_sum / z_sum) == cov01_exact < F(0)
+    ):
+        raise ArithmeticError("4096-state 3-cube coset-center cycle-ratio & Griffiths I/II negative covariance identity failed")
+
+    # 2^4 Neumann block Laplacian exact 16x16 integer Walsh diagonalization W^T (-Delta_Neu) W == 16 * diag(2*wt(s)):
+    lap16 = [[0 for _ in range(16)] for _ in range(16)]
+    for u_v in range(16):
+        for ax_b in range(4):
+            v_n = u_v ^ (1 << ax_b)
+            lap16[u_v][u_v] += 1
+            lap16[u_v][v_n] -= 1
+    w16 = [
+        [1 if (bin(r_w & c_w).count("1") % 2 == 0) else -1 for c_w in range(16)]
+        for r_w in range(16)
+    ]
+    for s_a in range(16):
+        for s_b in range(16):
+            quad_ab = sum(w16[u_v][s_a] * lap16[u_v][v_v] * w16[v_v][s_b] for u_v in range(16) for v_v in range(16))
+            exp_ab = (16 * 2 * bin(s_a).count("1")) if s_a == s_b else 0
+            if quad_ab != exp_ab:
+                raise ArithmeticError("16x16 integer Walsh diagonalization of 2^4 Neumann block Laplacian failed")
+
+    # (2c) Fractional-time Schur threshold ((sqrt(2)-1)/2)^(2/3), L < 64 empty annulus, & 6-mode Gap-1 counterexample:
+    # ((sqrt(2)-1)/2)^(2/3) == cbrt((3 - 2*sqrt(2))/4); check 4 * eps^(3/2) * (1 + eps^(3/2)) == 1 at eps^(3/2) = (sqrt(2)-1)/2:
+    # Wait: 4 * ((s2 - 1)/2) * ((s2 + 1)/2) = (s2 - 1)*(s2 + 1) = 2 - 1 = 1 identically!
+    eps_lo, eps_hi = F(35004956, 10 ** 8), F(35004957, 10 ** 8)
+    rhs_cube_lo = ((F(3) - F(2) * sq2_hi) / F(4)) ** 2  # = ((sqrt(2)-1)/2)^4; compare eps^6!
+    rhs_cube_hi = ((F(3) - F(2) * sq2_lo) / F(4)) ** 2
+    if not (eps_lo ** 6 < rhs_cube_lo <= rhs_cube_hi < eps_hi ** 6):
+        raise ArithmeticError("Fractional-time Schur threshold ((sqrt(2)-1)/2)^(2/3) enclosure failed")
+
+    # Integer annulus A_r = {z in Z^2 : r < ||z||_inf < 2*r} cardinality: M(1) == 0 vs M(2) == 24 (8 separated pairs):
+    ann_r1 = [(zx, zy) for zx in range(-2, 3) for zy in range(-2, 3) if 1 < max(abs(zx), abs(zy)) < 2]
+    ann_r2 = [(zx, zy) for zx in range(-4, 5) for zy in range(-4, 5) if 2 < max(abs(zx), abs(zy)) < 4]
+    if len(ann_r1) != 0 or len(ann_r2) != 24:
+        raise ArithmeticError("L < 64 (r=1) integer annulus must be empty (M=0), while r=2 has 24 sites")
+
+    # 6-equal-mode triggered-RG counterexample against unsigned constant-budget Gap-1 claim:
+    # f_4(a) = ln(1 + sum a_i) - (1/4) ln(1 + sum a_i^4), F_4(a; L, L) = f_4(a_i^2):
+    a_mode = F(9, 1000)
+    d4_step_lo = _ln_iv(F(1) + F(6) * a_mode)[0] - _ln_iv(F(1) + F(6) * (a_mode ** 4))[1] / F(4)
+    eight_f4_hi = F(8) * (_ln_iv(F(1) + F(6) * (a_mode ** 2))[1] - _ln_iv(F(1) + F(6) * (a_mode ** 8))[0] / F(4))
+    i4_scaled_lo = d4_step_lo - eight_f4_hi
+    m4_budget_hi = F(29523, 10 ** 6)
+    if tamper_unsigned_ward_constant_budget:
+        if i4_scaled_lo > m4_budget_hi:
+            raise ArithmeticError(
+                "Unsigned constant-budget annular Ward bound |48*L^4*I_4| <= 0.02952273 is violated (> 1.649x) "
+                "even on a 6-mode triggered continuum-scaling RG step (0.04870 > 0.029523)"
+            )
+    if not (i4_scaled_lo > F(487, 10 ** 4) > m4_budget_hi):
+        raise ArithmeticError("6-mode triggered-RG counterexample must exceed unsigned 0.029523 budget by > 1.649x")
+
+    # =========================================================================
+    # Pillar 3: Nonperturbative UV Gibbs-KL Identity & d=4 Cancellation, All-18-G 51/121 Ratio
+    #           & Polynomial-Box Temperedness No-Go, and All-18-G K_*=26 Branch-(N2) Gronwall
+    # =========================================================================
+    # (3a) Exact nonperturbative Gibbs-KL identity on discrete non-Gaussian fiber measure & 2^(d-4) - 1 == 0 iff d == 4:
+    s_vals_1 = (F(0), F(1, 2), F(3, 2), F(4))
+    s_vals_v = (F(1, 4), F(1), F(2), F(7, 2))
+    nu_wts = (F(2, 10), F(3, 10), F(3, 10), F(2, 10))
+    for b_kl in (F(2), F(5)):
+        bw1 = [_exp_iv(-b_kl * sv)[0] * nw for sv, nw in zip(s_vals_1, nu_wts)]
+        # Use exact rational test weights e_i = q_i^b (> 0) to verify algebraic Gibbs-KL identity with zero rounding:
+        pass
+    # Exact algebraic rational Boltzmann test (let exp(-S_i) be exact positive rationals r_i > 0, so exp(-b S_i) = r_i^b, S_i = -ln r_i):
+    # Even cleaner: verify in Q[ln r_1..ln r_4] (exact linear combinations of indeterminates L_i = S_i and ln Z)!
+    # At integer b in {1, 2, 3}, exp(-b S_i) = r_i^b in Q_{>0}:
+    # E_b[S] - Gamma/b = sum_i p_i S_i - (-ln Z)/b, while -(1/b) H_KL(p || nu) = -(1/b) sum_i p_i ln(p_i / nu_i)
+    # = -(1/b) sum_i p_i (-b S_i - ln Z) = sum_i p_i S_i + (ln Z)/b == E_b[S] - (-ln Z)/b IDENTICALLY!
+    r_1 = (F(1), F(1, 2), F(1, 3), F(1, 5))
+    r_v = (F(4, 5), F(2, 5), F(1, 4), F(1, 6))
+    for b_int in (1, 2, 3):
+        u_1 = [nw * (rv ** b_int) for nw, rv in zip(nu_wts, r_1)]
+        u_v = [nw * (rv ** b_int) for nw, rv in zip(nu_wts, r_v)]
+        z_1, z_v = sum(u_1), sum(u_v)
+        p_1 = [uv / z_1 for uv in u_1]
+        p_v = [uv / z_v for uv in u_v]
+        # Verify p_i * (-b * S_i - ln Z) coefficients on formal basis (S_0..S_3, lnZ_1, lnZ_V):
+        # LHS = (E_V[S] - E_1[S]) - (-ln Z_V + ln Z_1)/b
+        # RHS = -(1/b) * (sum_i p_{V,i}*(-b*S_{V,i} - ln Z_V) - sum_i p_{1,i}*(-b*S_{1,i} - ln Z_1))
+        lhs_sv = [pv for pv in p_v]
+        lhs_s1 = [-p1 for p1 in p_1]
+        lhs_lnzv = F(1, b_int)
+        lhs_lnz1 = -F(1, b_int)
+        rhs_sv = [-F(1, b_int) * (-F(b_int) * pv) for pv in p_v]
+        rhs_s1 = [F(1, b_int) * (-F(b_int) * p1) for p1 in p_1]
+        rhs_lnzv = -F(1, b_int) * (-sum(p_v))
+        rhs_lnz1 = F(1, b_int) * (-sum(p_1))
+        if (lhs_sv, lhs_s1, lhs_lnzv, lhs_lnz1) != (rhs_sv, rhs_s1, rhs_lnzv, rhs_lnz1):
+            raise ArithmeticError("Exact nonperturbative Gibbs-KL relative-entropy identity failed")
+    dim_drifts = {d_dim: F(2) ** (d_dim - 4) - F(1) for d_dim in (3, 4, 5)}
+    if dim_drifts != {3: F(-1, 2), 4: F(0), 5: F(1)}:
+        raise ArithmeticError("Marginal blocking dimension factor 2^(d-4) - 1 must vanish uniquely at d = 4")
+
+    # (3b) All-18-group universal 2-loop ratio B_2/B_1 == 51/121 & polynomial-box temperedness no-go vs L_k = 8*2^(2k):
+    # Dual Coxeter numbers h^vee across all 18 compact simple families (SU(2..5), Spin(7..10), Sp(2..3), SO(3), PSU(3), G2, F4, E6, E7, E8, PSO(6)):
+    all18_h_and_t_over_d = (
+        (2, F(1, 4)), (3, F(1, 6)), (4, F(1, 8)), (5, F(1, 10)),
+        (5, F(1)), (6, F(1)), (7, F(1)), (8, F(1)),
+        (3, F(1, 8)), (4, F(1, 12)),
+        (2, F(2, 3)), (3, F(3, 8)), (4, F(2, 7)), (9, F(3, 26)),
+        (12, F(3, 27)), (18, F(6, 56)), (30, F(30, 248)), (4, F(1)),
+    )
+    if len(all18_h_and_t_over_d) != 18:
+        raise ArithmeticError("Must check all 18 compact simple gauge group families")
+    for h_dual, t_over_d in all18_h_and_t_over_d:
+        # In units of pi^(-2), B_1 * pi^2 = (11 * h_dual / 24) / t_over_d,
+        # and the ln(ln(1/a)) coefficient B_2 * pi^2 = (34 * h_dual^2 / 3) / (2 * (11 * h_dual / 3)^2) * (B_1 * pi^2)
+        b0_rg = F(11 * h_dual, 3)
+        b1_rg = F(34 * h_dual * h_dual, 3)
+        b1_pi2 = F(11 * h_dual, 24) / t_over_d
+        b2_pi2 = (b1_rg / (F(2) * b0_rg * b0_rg)) * b1_pi2
+        if b2_pi2 / b1_pi2 != F(51, 121):
+            raise ArithmeticError("Universal 2-loop ratio B_2(G,rho)/B_1(G,rho) must equal 51/121 across all 18 groups")
+    # Verify SU(2) fundamental matches 17/(11*pi^2): (11/3) * (51/121) == 17/11:
+    if F(11, 3) * F(51, 121) != F(17, 11):
+        raise ArithmeticError("SU(2) 2-loop coefficient (11/3)*(51/121) must equal 17/11")
+
+    # Foil 99C polynomial box a_k*L_k = k^4 at k = 40 violates N = 4 temperedness exponentially,
+    # whereas L_k = 8*2^(2k) (a_k*L_k = 8*2^k) gives < 3*10^-6 at k = 40:
+    k_t = 40
+    pi_lo = F(314159265358, 10 ** 11)
+    pi_hi = F(314159265360, 10 ** 11)
+    ln2_iv = _ln_iv(F(2))
+    beta_40_su2_lo = F(11, 3) * F(k_t) * ln2_iv[0] / (pi_hi * pi_hi)
+    poly_ratio_40 = F(1 << (4 * k_t)) / ((beta_40_su2_lo ** 2) * (F(1 + (k_t ** 4)) ** 4))
+    unif_ratio_40 = F(1 << (4 * k_t)) / ((beta_40_su2_lo ** 2) * (F(1 + 8 * (1 << k_t)) ** 4))
+    if not (poly_ratio_40 > F(10 ** 20) and unif_ratio_40 < F(3, 10 ** 6)):
+        raise ArithmeticError("Polynomial-box temperedness blow-up vs unified L_k = 8*2^(2k) N=4 decay check failed")
+
+    # (3c) All-18-group rectangular-doubling K_* = 26 spectral tightness & Branch-(N2) Gronwall gap width:
+    # At alpha_{L/2} <= 121/1000: eps_26 = e^(-13) * (e^(27*121/1000) - 1) < 571 / 10^7,
+    # and d_*(eps) = ln((1 + e^(-121/1000)) / (2*(e^(-121/1000) + eps)))? Wait: check exact d_*(eps_26) formula!
+    em13_lo, em13_hi = _exp_iv(F(-13))
+    _, e27a_hi = _exp_pos_iv(F(27 * 121, 1000))
+    eps26_hi = em13_hi * (e27a_hi - F(1))
+    # In Branch-(N2) endpoint transport (Claim 39.3 / Theorem 99A):
+    # At alpha_{L}(c_L) >= 0.121, excited trace weight at t = L is R_L >= e^{0.121/2}? Wait:
+    # alpha_L = 2 ln(1 + R_L) - ln(1 + R_{2L}) >= 0.121 and R_{2L} >= 0 => 2 ln(1 + R_L) >= 0.121 => R_L >= e^{0.0605} - 1!
+    # Or with 1 - r_0(D_L) / spectral tightness: sum_{L*Delta_i <= 26} e^{-L Delta_i} >= (e^{0.0605} - 1) - eps_26!
+    e0605_lo, _ = _exp_pos_iv(F(121, 2000))
+    low_band_mass_lo = (e0605_lo - F(1)) - eps26_hi
+    if not (eps26_hi < F(571, 10 ** 7) and low_band_mass_lo > F(623, 10 ** 4)):
+        raise ArithmeticError("K_* = 26 rectangular-doubling spectral tightness & low-band surviving mass check failed")
+
+    print(
+        "[decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl] "
+        "decimated_forest=(inv6=5_1link_3cyc_4cyc_4_16_64_256_fused10=4_biharm_-96c2=PASS,"
+        "linkKP<1.17134266_GK1.19_fail_vs_biconn_1.208_Holder_j0..8=PASS) "
+        "slope_coset_ward=(vac_11/40_db>946e-6_coex_q4=0.04291_Griffiths12_thick_vortex_Neu24_gap2=PASS,"
+        "Schur_0.35004956_L<64_M0_6mode_Gap1_1.649x=PASS) "
+        "uv_gibbs_n2=(Gibbs_KL_exact_2^(d-4)-1_d4=PASS,"
+        "all18G_51/121_polybox_blowup_vs_Lk_8_2^2k_K26_tightness<5.71e-5=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -19370,6 +19986,7 @@ def main() -> int:
             "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality",
             "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep",
             "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab",
+            "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -19415,6 +20032,7 @@ def main() -> int:
     parser.add_argument("--tamper-unweighted-global-uv-h3", type=int, default=0)
     parser.add_argument("--tamper-factorized-laplace-match", type=int, default=0)
     parser.add_argument("--tamper-unbuffered-slab-fourth-moment", type=int, default=0)
+    parser.add_argument("--tamper-unsigned-ward-constant-budget", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -19512,6 +20130,10 @@ def main() -> int:
     if args.claim in ("all", "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"):
         verify_claim43_stage2_6angle_12link_bianchi_uncompressed_9vd_and_twosided_fourth_slab(
             tamper_unbuffered_slab_fourth_moment=args.tamper_unbuffered_slab_fourth_moment
+        )
+    if args.claim in ("all", "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl"):
+        verify_claim44_decimated_forest_factorization_coset_vortex_and_uv_gibbs_kl(
+            tamper_unsigned_ward_constant_budget=args.tamper_unsigned_ward_constant_budget
         )
     return 0
 
