@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderTangentPath
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderTangentDerivative
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeHolderBorderDerivative
 import Mathlib.Tactic
 
 /-! # Kernel of the native bordered derivative on smooth tangents
@@ -40,10 +41,10 @@ local notation "O" => ((Fin 4→Y)×(Fin 4→ℝ))
 variable (hα:0<α)(ha:α≤1)(S:Space)(T:GlobalTwist S)
   (C:(j:Fin 3)→HolderCornerFixedData (nativeRegularFields S T) S.μ j.succ)
 
-private theorem nativeHolder_augmented_rates (v:D)(aRate:ℝ)
+private theorem nativeHolder_augmented_rates (v:D)(bRate:Fin 4→ℝ)
     (hker:(fderiv ℝ (fun z:D=>holderAugmentedMap C hα ha S.Λ T.J
       (nativeHolderFields (n:=m+2) ha S T 0) (z,S.horizonAreaLeft))
-      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,![0,0,0,aRate])):
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v=(0,bRate)):
     let u₀:=nativeHolderFields (n:=m+2) ha S T
     let z₀:Z:=(u₀,S.μ⁻¹)
     let e₀:Y:=∑ j,v.2.2 j•holderCornerCorrectionE (m:=m) (C j) ha z₀
@@ -51,7 +52,7 @@ private theorem nativeHolder_augmented_rates (v:D)(aRate:ℝ)
     (∀i:Fin 4,HasDerivAt (fun t:ℝ=>holderRegularResidual hα ha S.Λ T.J
       (u₀+t•v.1,S.μ⁻¹+t*v.2.1) i) (![0,e₀,g₀-e₀,0] i) 0)∧
     (∀i:Fin 4,HasDerivAt (fun t:ℝ=>holderBoundaryRows ha (u₀ 0)
-      (u₀+t•v.1,S.horizonAreaLeft) i) (![0,0,0,aRate] i) 0):=by
+      (u₀+t•v.1,S.horizonAreaLeft) i) (bRate i) 0):=by
   let u₀:=nativeHolderFields (n:=m+2) ha S T
   let z₀:Z:=(u₀,S.μ⁻¹)
   let w₀:D×ℝ:=((u₀,(S.μ⁻¹,0)),S.horizonAreaLeft)
@@ -72,9 +73,28 @@ private theorem nativeHolder_augmented_rates (v:D)(aRate:ℝ)
     (holderBoundaryRows (m:=m+2) ha (u₀ 0))
     (fun j=>holderCornerCorrectionE (m:=m) (C j) ha)
     (fun j=>holderCornerCorrectionG (m:=m) (C j) ha)
-    u₀ S.μ⁻¹ S.horizonAreaLeft v ![0,0,0,aRate] hM hker
+    u₀ S.μ⁻¹ S.horizonAreaLeft v bRate hM hker
     (fun j=>(holderCornerCorrection_smoothAt (m:=m) (C j) ha (hu j)).1.differentiableAt (by simp))
     (fun j=>(holderCornerCorrection_smoothAt (m:=m) (C j) ha (hu j)).2.differentiableAt (by simp))
+
+/-- The actual field-half derivative suffices to obtain all four
+regular residual rates, independently of the scalar border rates.
+The same nonlinear corner columns are evaluated at the native base. -/
+theorem nativeHolder_fieldBorder_rates (v:D)
+    (hfield:((fderiv ℝ (holderUnknownMap (m:=m) C hα ha S.Λ T.J
+      (nativeHolderFields (n:=m+2) ha S T 0) S.horizonAreaLeft)
+      (nativeHolderFields (n:=m+2) ha S T,(S.μ⁻¹,0))) v).1=0):
+    let u₀:=nativeHolderFields (n:=m+2) ha S T
+    let z₀:Z:=(u₀,S.μ⁻¹)
+    let e₀:Y:=∑j,v.2.2 j•holderCornerCorrectionE (m:=m) (C j) ha z₀
+    let g₀:Y:=∑j,v.2.2 j•holderCornerCorrectionG (m:=m) (C j) ha z₀
+    ∀i:Fin 4,HasDerivAt (fun t:ℝ=>holderRegularResidual hα ha S.Λ T.J
+      (u₀+t•v.1,S.μ⁻¹+t*v.2.1) i) (![0,e₀,g₀-e₀,0] i) 0:=by
+  let u₀:=nativeHolderFields (n:=m+2) ha S T
+  let L:D→L[ℝ]O:=fderiv ℝ (holderUnknownMap (m:=m) C hα ha S.Λ T.J
+      (u₀ 0) S.horizonAreaLeft) (u₀,(S.μ⁻¹,0))
+  have hL:L v=(0,(L v).2):=Prod.ext hfield rfl
+  exact (nativeHolder_augmented_rates (m:=m) hα ha S T C v (L v).2 hL).1
 
 /-- The same kernel rates evaluated on the smooth raw family and its
 true geometric scalar boundary functions. -/
@@ -100,7 +120,7 @@ private theorem nativeHolder_smoothPath_rates (v:D)(aRate:ℝ)
   let z₀:Z:=(u₀,S.μ⁻¹)
   let e₀:Y:=∑j,v.2.2 j•holderCornerCorrectionE (m:=m) (C j) ha z₀
   let g₀:Y:=∑j,v.2.2 j•holderCornerCorrectionG (m:=m) (C j) ha z₀
-  obtain ⟨hR,hB⟩:=nativeHolder_augmented_rates (m:=m) hα ha S T C v aRate hker
+  obtain ⟨hR,hB⟩:=nativeHolder_augmented_rates (m:=m) hα ha S T C v ![0,0,0,aRate] hker
   have eVal(p:OrbitPlane):e₀ p=cornerPotential K.E v.2.2 p:=by
     have H(j:Fin 3):holderCornerCorrectionE (m:=m) (C j) ha z₀ p=K.E j p:=
       (fixedColumnsOfHolderCornerData_eval (m:=m) ha S T C j p).1
