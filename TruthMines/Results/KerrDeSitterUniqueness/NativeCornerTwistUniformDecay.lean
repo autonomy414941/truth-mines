@@ -127,7 +127,7 @@ theorem nativeCorner_twist_square_uniform_decay {Λ r0 δ B d Mmax:ℝ}
     intro z hz
     change z∈K∧u z≤L/2 at hz
     change L/(2*D)≤(L+2*η-u z)/D
-    rw [show L/(2*D)=(L/2)/D from by field_simp [hD.ne'] <;> ring]
+    rw [show L/(2*D)=(L/2)/D from by field_simp [hD.ne']]
     apply (div_le_div_iff_of_pos_right hD).mpr
     linarith [hz.2]
   have HH:=Hharnack A h hlocal hswitch G hG.1 hGB hG.2.2 hgood
