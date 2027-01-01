@@ -109,6 +109,7 @@ theorem halfNewton_subtracted_radial_bound {m:ℕ}{R:ℝ}(hR:0<R)
     IntegrableOn (fun y=>χ y*(f y-f x)*k (x-y)) (halfNewtonRegion m c (3*R))∧
       |∫y in halfNewtonRegion m c (3*R),χ y*(f y-f x)*k (x-y)|≤
         M*(K:ℝ)*C*(euclideanSurfaceMass (m+1)*(r^(α:ℝ)/(α:ℝ))):=by
+  classical
   let A:=halfNewtonRegion m c (3*R)
   let g:=A.indicator (fun y=>χ y*(f y-f x)*k (x-y))
   have hA:MeasurableSet A:=(halfNewtonRegion_compact ..).measurableSet
