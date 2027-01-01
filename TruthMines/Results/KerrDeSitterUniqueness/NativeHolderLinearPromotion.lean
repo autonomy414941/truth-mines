@@ -66,8 +66,10 @@ theorem holderRegularResidual_affine_rate (hα : 0<α) (ha : α≤1) (Λ J k : �
   let V := (Fin 4→X)×ℝ
   have hP : HasDerivAt (fun t : ℝ => (u,k)+t•(d,dk)) (d,dk) 0 :=
     by simpa using ((hasDerivAt_id (0:ℝ)).smul_const (d,dk)).const_add (u,k)
+  have hs : ContDiff ℝ ∞ (holderRegularResidual (m:=m) hα ha Λ J) :=
+    holderRegularResidual_smooth hα ha Λ J
   have hR : DifferentiableAt ℝ (holderRegularResidual hα ha Λ J) ((u,k):V) :=
-    (holderRegularResidual_smooth hα ha Λ J).differentiableAt (by simp)
+    hs.differentiable (by simp) (u,k)
   have h := hR.hasFDerivAt.comp_hasDerivAt_of_eq 0 hP (by simp)
   exact h
 
@@ -160,19 +162,19 @@ private theorem nativeBackground_congr {n : ℕ} (i : Fin 4) (p : Plane) :
 private theorem nativeFieldRate_congr {n : ℕ} (β : Fin 3→ℝ) (i : Fin 4) (p : Plane) :
     nativeFieldRate (m:=m) ha S T C β i p=nativeFieldRate (m:=n) ha S T C β i p := by
   let z := (nativeHolderFields (n:=m+2) ha.le S T,S.μ⁻¹)
-  let Z := (nativeHolderFields (n:=n+2) ha.le S T,S.μ⁻¹)
+  let z' := (nativeHolderFields (n:=n+2) ha.le S T,S.μ⁻¹)
   have e (j : Fin 3) : holderCornerCorrectionE (m:=m) (C j) ha.le z p=
-      holderCornerCorrectionE (m:=n) (C j) ha.le Z p :=
+      holderCornerCorrectionE (m:=n) (C j) ha.le z' p :=
     (fixedColumnsOfHolderCornerData_eval (m:=m) ha.le S T C j p).1.trans
       (fixedColumnsOfHolderCornerData_eval (m:=n) ha.le S T C j p).1.symm
   have g (j : Fin 3) : holderCornerCorrectionG (m:=m) (C j) ha.le z p=
-      holderCornerCorrectionG (m:=n) (C j) ha.le Z p :=
+      holderCornerCorrectionG (m:=n) (C j) ha.le z' p :=
     (fixedColumnsOfHolderCornerData_eval (m:=m) ha.le S T C j p).2.trans
       (fixedColumnsOfHolderCornerData_eval (m:=n) ha.le S T C j p).2.symm
   have z0 {l : ℕ} : (0:EvenPeriodic2 l α) p=0 := rfl
   fin_cases i <;>
     simp [nativeFieldRate,z0,EvenPeriodic2.sub_apply,EvenPeriodic2.smul_apply,
-      Fin.sum_univ_three,EvenPeriodic2.add_apply,z,Z,e,g]
+      Fin.sum_univ_three,EvenPeriodic2.add_apply,z,z',e,g]
 
 private theorem nativeFieldRate_finite (d : Fin 4→X) (dk : ℝ) (β : Fin 3→ℝ)
     (h : HasDerivAt (fun t:ℝ=>holderRegularResidual hα ha.le S.Λ T.J
