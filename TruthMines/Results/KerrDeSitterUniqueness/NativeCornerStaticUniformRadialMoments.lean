@@ -76,7 +76,7 @@ private theorem staticEdge_open_half_maps {r:ℝ}(hrπ:r≤Real.pi/8)(t0:ℝ)(up
 /-- A uniform true regular half-window H¹ moment gives an explicit
 ordinary energy ceiling on the actual three-dimensional cylinders. -/
 theorem cornerStatic_radial_regular_uniform_energy
-    (v p:E₂→ℝ){r N:ℝ}(hr:0<r)(hrπ:r≤Real.pi/8)(hN:0≤N)
+    (v p:E₂→ℝ){r N:ℝ}(hr:0<r)(hrπ:r≤Real.pi/8)(_hN:0≤N)
     (hv:ContDiffOn ℝ ∞ v (nativeCornerStrip 0 (Real.pi/2)))
     (hp:ContDiffOn ℝ ∞ p (nativeCornerStrip 0 (Real.pi/2)))
     (hpos:∀z∈nativeCornerStrip 0 (Real.pi/2),0<v z)
@@ -186,8 +186,10 @@ theorem cornerStatic_radial_uniform_force_bounds
       exact hQI.1.aestronglyMeasurable.mul
         (((continuousOn_const.mul hgc.abs).rpow_const fun _ _=>Or.inr hk.le).aestronglyMeasurable hA)
     have hb(w:OrbitPlane)(hw:w∈A):f w≤(α*(2*C))^k*|Qe w|^k:=by
-      rw [hEq,mul_comm]
-      apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg (abs_nonneg _) _)
+      rw [hEq]
+      change |Qe w|^k*(α*|g w|)^k≤(α*(2*C))^k*|Qe w|^k
+      rw [mul_comm ((α*(2*C))^k)]
+      apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg (abs_nonneg _) _)
       rw [abs_of_nonneg (hgb w hw).1]
       exact Real.rpow_le_rpow (mul_nonneg hα (hgb w hw).1)
         (mul_le_mul_of_nonneg_left (hgb w hw).2 hα) hk.le
@@ -218,13 +220,20 @@ theorem cornerStatic_radial_uniform_force_bounds
   refine ⟨E3.1,?_,E4.1,?_⟩
   · apply E3.2.trans
     have h:=mul_le_mul_of_nonneg_left J.2.1 (by positivity : 0≤2*Real.pi*r)
-    convert h using 1 <;> ring_nf
+    rw [show (1/2:ℝ)*(2*C)=C by ring] at h
+    simpa [mul_assoc] using h
   · have E4' : (∫z in Z4,lift4 (fun w=>|1*(Qe w*g w)|^k) z)≤
         (r^2*(surfaceMeasure 3).real univ)*(∫w in A,|1*(Qe w*g w)|^k):=by
-      simpa only [abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)] using E4.2
+      have h : (fun z:E₄=>|lift4 (fun w=>|1*(Qe w*g w)|^k) z|)=lift4 (fun w=>|1*(Qe w*g w)|^k):=by
+        funext z
+        change ||1*(Qe (radialPoint4 z)*g (radialPoint4 z))|^k|=|1*(Qe (radialPoint4 z)*g (radialPoint4 z))|^k
+        exact abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)
+      rw [h] at E4
+      exact E4.2
     exact E4'.trans (by
       have h:=mul_le_mul_of_nonneg_left K.2.1 (by positivity : 0≤r^2*(surfaceMeasure 3).real univ)
-      convert h using 1 <;> ring)
+      rw [one_mul] at h
+      simpa [mul_assoc] using h)
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
