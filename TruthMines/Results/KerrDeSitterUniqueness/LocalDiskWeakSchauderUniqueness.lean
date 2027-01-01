@@ -78,7 +78,7 @@ private theorem abs_integral_radial_kernel_le {r:ℝ} (hr:0<r) {f:Plane→ℝ}
     |∫ y,f y*radialMeanKernel r y|≤C := by
   have hi := radialMeanKernel_product_integrable hr hf.abs
   calc
-    _ ≤ ∫ y,|f y|*radialMeanKernel r y := by
+    _ ≤ ∫ y,|f y| * radialMeanKernel r y := by
       have h := norm_integral_le_integral_norm (fun y=>f y*radialMeanKernel r y)
       simpa [Real.norm_eq_abs,abs_mul,abs_of_nonneg (radialMeanKernel_nonneg hr _)] using h
     _ ≤ ∫ y,C*radialMeanKernel r y := by
@@ -106,7 +106,7 @@ private theorem bounded_shifted_smooth_zero {v:Plane→ℝ} (hv:ContDiff ℝ ∞
     have e (i:Fin 2) : partialDeriv i a=(fun z=> -(2*v z*partialDeriv i v z)) := by
       funext z
       unfold a
-      rw [partialDeriv_sub differentiableAt_const ((hv.pow 2).differentiable (by simp) z),
+      rw [partialDeriv_sub (differentiableAt_const (C^2)) ((hv.pow 2).differentiable (by simp) z),
         partialDeriv_const,partialDeriv_sq (hv.differentiable (by simp) z),zero_sub]
     have p (i:Fin 2) : partialDeriv i (partialDeriv i a) y=
         -2*(v y*partialDeriv i (partialDeriv i v) y+(partialDeriv i v y)^2) := by
@@ -115,8 +115,11 @@ private theorem bounded_shifted_smooth_zero {v:Plane→ℝ} (hv:ContDiff ℝ ∞
         ((partialDeriv_smooth hv i).differentiable (by simp) y),
         partialDeriv_smul (hv.differentiable (by simp) y)]
       ring
-    simp_rw [p,←Finset.mul_sum,Finset.sum_add_distrib,←Finset.mul_sum,
-      ←weakSchauder_laplacian_eq_sum hs,he]
+    simp_rw [p]
+    have H : (∑ i:Fin 2,-2*(v y*partialDeriv i (partialDeriv i v) y+(partialDeriv i v y)^2))=
+      -2*(v y*(∑ i:Fin 2,partialDeriv i (partialDeriv i v) y)+∑ i:Fin 2,(partialDeriv i v y)^2) := by
+        simp only [Finset.mul_sum,Finset.sum_add_distrib]
+    rw [H,←weakSchauder_laplacian_eq_sum hs,he]
     ring
   have hl (y:Plane) : Laplacian.laplacian a y≤0 := by
     rw [lap]
@@ -148,7 +151,8 @@ theorem bounded_weak_shifted_poisson_zero {W:Plane→ℝ} (hW:Continuous W)
     (C:=ε) (fun y hy=>by
       have hd : dist (x-y) x<r := by simpa [mem_ball,dist_eq_norm] using hy
       simpa [Real.dist_eq] using (hclose hd).le)
-  have hi := radialMeanKernel_product_integrable hr (hW.comp (continuous_const.sub continuous_id))
+  have hshift : Continuous (fun y:Plane=>W (x-y)) := hW.comp (continuous_const.sub continuous_id)
+  have hi := radialMeanKernel_product_integrable hr hshift
   have hj := (radialMeanKernel_integrable hr).const_mul (W x)
   simp_rw [sub_mul] at h
   rw [integral_sub hi hj,integral_const_mul,radialMeanKernel_integral hr,mul_one,

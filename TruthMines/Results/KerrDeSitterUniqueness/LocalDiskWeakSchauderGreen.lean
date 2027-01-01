@@ -139,7 +139,6 @@ theorem weakSchauder_cutoff_identity {a χ f:Plane→ℝ}
     apply Finset.sum_congr rfl
     intro i _
     simp_rw [partialDeriv_mul (χ1.differentiable one_ne_zero _) (ha.differentiable one_ne_zero _)]
-    change (∫ x,(partialDeriv i χ x*a x+χ x*partialDeriv i a x)*partialDeriv i φ x)=J i+I i
     have eq : (fun x=>(partialDeriv i χ x*a x+χ x*partialDeriv i a x)*partialDeriv i φ x)=
       fun x=>(a x*partialDeriv i χ x)*partialDeriv i φ x+(χ x*partialDeriv i a x)*partialDeriv i φ x := by
       funext x; ring
