@@ -62,17 +62,26 @@ theorem nativeCorner_normalized_window_uniform {Λ r0 δ B d Mmax:ℝ}
   choose Na hNa HA using fun upper:Bool=>nativeCorner_regular_rectangle_sq_anchor upper hab hNg hCm ha hb0
   let NaMax:=max (Na false) (Na true)
   have hNaMax:0≤NaMax:=(hNa false).trans (le_max_left _ _)
-  have hNA (u:Bool):Na u≤NaMax:=by cases u <;> exact le_max_left _ _ <|> exact le_max_right _ _
+  have hNA (u:Bool):Na u≤NaMax:=by
+    cases u
+    · exact le_max_left _ _
+    · exact le_max_right _ _
   let K (u:Bool):Set E₂:=cornerPackedRect (-1) 1 (cornerAnchorLower u)
     (cornerAnchorLower u+cornerAnchorWidth u)
   let V:=max (volume.real (K false)) (volume.real (K true))
   have hV:0≤V:=measureReal_nonneg.trans (le_max_left _ _)
-  have hVK(u:Bool):volume.real (K u)≤V:=by cases u <;> exact le_max_left _ _ <|> exact le_max_right _ _
+  have hVK(u:Bool):volume.real (K u)≤V:=by
+    cases u
+    · exact le_max_left _ _
+    · exact le_max_right _ _
   choose Cs hCs HS using fun upper:Bool=>nativeCorner_raw_rectangle_conformal_value_bound
     upper hNw hNaMax hV hB
   let CsMax:=max (Cs false) (Cs true)
   have hCsMax:0≤CsMax:=(hCs false).trans (le_max_left _ _)
-  have hCS(u:Bool):Cs u≤CsMax:=by cases u <;> exact le_max_left _ _ <|> exact le_max_right _ _
+  have hCS(u:Bool):Cs u≤CsMax:=by
+    cases u
+    · exact le_max_left _ _
+    · exact le_max_right _ _
   let N:=Nw+Cm+Ng+NaMax+CsMax
   refine ⟨max 2 t0,le_max_left _ _,N,by dsimp [N]; positivity,?_⟩
   intro S T left north upper t ht hS hrx hb hM
