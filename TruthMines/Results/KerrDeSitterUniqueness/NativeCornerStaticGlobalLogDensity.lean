@@ -81,7 +81,7 @@ theorem staticEdgeGlobalLog_bounds_of_positive_density {r m M:ℝ}(hr:0<r)(hm:0<
     let z:=microscopicEuclidean (t,0)
     have hz:z∈U:=by change -r<0∧0<r;constructor <;> linarith
     change fderiv ℝ G z (stdBasis 1)=0
-    rw [hD z hz,ContinuousLinearMap.smul_apply]
+    rw [hD z hz,smul_apply]
     change (g z)⁻¹*partialDeriv 1 g z=0
     rw [hN t,mul_zero]
   · intro t
@@ -89,7 +89,9 @@ theorem staticEdgeGlobalLog_bounds_of_positive_density {r m M:ℝ}(hr:0<r)(hm:0<
     let D:=closedBall o (r/2)
     have hDU:D⊆U:=by
       intro z hz
-      have hd:‖z-o‖≤r/2:=by simpa only [mem_closedBall,dist_eq_norm] using hz
+      have hd:‖z-o‖≤r/2:=by
+        change z∈closedBall o (r/2) at hz
+        simpa only [mem_closedBall,dist_eq_norm] using hz
       have hc:|z 1|≤r/2:=by
         have J:=microscopic_coordinate_abs_le (z-o) 1
         change |z 1-0|≤‖z-o‖ at J
@@ -108,8 +110,11 @@ theorem staticEdgeGlobalLog_bounds_of_positive_density {r m M:ℝ}(hr:0<r)(hm:0<
     have hyB:=hDb y hy
     have hxp:0<g x:=hm.trans_le hxB.1
     have hyp:0<g y:=hm.trans_le hyB.1
-    have Hdg:‖fderiv ℝ g x-fderiv ℝ g y‖≤(K:ℝ)*dist x y^(4/5:ℝ):=
-      (hH t).dist_le (hDR hx) (hDR hy) |>.trans_eq (by rw [dist_eq_norm];rfl)
+    have Hdg:‖fderiv ℝ g x-fderiv ℝ g y‖≤(K:ℝ)*dist x y^(4/5:ℝ):=by
+      have J:=(hH t).dist_le (hDR hx) (hDR hy)
+      rw [dist_eq_norm (fderiv ℝ g x) (fderiv ℝ g y)] at J
+      norm_num at J ⊢
+      exact J
     have hLip:|g x-g y|≤(K:ℝ)*dist x y:=by
       have J:‖g x-g y‖≤(K:ℝ)*‖x-y‖:=
         (convex_closedBall o (r/2)).norm_image_sub_le_of_norm_fderiv_le
