@@ -93,6 +93,7 @@ private theorem newton_latitude_integral {t r D:ℝ}(ht:0<t)(hr:0<r)(hD:0<D):
   have dB(θ:ℝ):HasDerivAt B (2*t*r*Real.sin θ) θ:=by
     unfold B
     convert ((hasDerivAt_const θ D).add (((Real.hasDerivAt_cos θ).const_sub 1).const_mul (2*t*r))) using 1
+    ring
   have dF(θ:ℝ):HasDerivAt (fun s=>Real.log (B s)/(2*t*r))
       (Real.sin θ*(B θ)⁻¹) θ:=by
     convert (((Real.hasDerivAt_log (Bpos θ).ne').comp θ (dB θ)).div_const (2*t*r)) using 1
