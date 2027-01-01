@@ -82,13 +82,17 @@ theorem staticCornerConformalDifference_equation {a Λ Dstar:ℝ}(ha:0<a)(haπ:a
   have hfAt:=hf.contDiffAt (hU.mem_nhds hx)
   have hW:ContDiffAt ℝ ∞ (w∘E) z:=hwAt.comp z hE.contDiffAt
   have hGA:=hG.contDiffAt (hV.mem_nhds hz)
-  have hnh:h=ᶠ[𝓝 z] (f∘E):=(hV.mem_nhds hz).mono fun y hy=>he y hy
-  have hnu:u=ᶠ[𝓝 z] (fun y=>(w∘E) y-G y):=(hV.mem_nhds hz).mono fun y hy=>by
+  have hnh:h=ᶠ[𝓝 z] (f∘E):=by
+    filter_upwards [hV.mem_nhds hz] with y hy
+    exact he y hy
+  have hnu:u=ᶠ[𝓝 z] (fun y=>(w∘E) y-G y):=by
+    filter_upwards [hV.mem_nhds hz] with y hy
     change σ (E y)+h y-G y=σ (E y)+f (E y)-G y
     rw [he y hy]
   have hL:Δ u z=Δ w (E z)-Δ G z:=by
-    rw [(InnerProductSpace.laplacian_congr_nhds hnu).eq_of_nhds,
-      (hW.of_le (by simp)).laplacian_sub (hGA.of_le (by simp)),
+    rw [(InnerProductSpace.laplacian_congr_nhds hnu).eq_of_nhds]
+    change Δ ((w∘E)-G) z=Δ w (E z)-Δ G z
+    rw [(hW.of_le (by simp)).laplacian_sub (hGA.of_le (by simp)),
       polarAffine_laplacian _ _ _ hwAt]
   have hD:‖fderiv ℝ h z‖=‖planarGradient f (E z)‖:=by
     rw [hnh.fderiv_eq,polarAffine_fderiv_norm _ _ _ (hfAt.differentiableAt (by simp)),
@@ -139,7 +143,7 @@ private theorem abs_le_one_add_fourth (x:ℝ):|x|≤1+|x|^4:=by
     rw [Real.rpow_one,show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast] at H
     linarith
 
-private theorem local_scalar_measurable_on_rect {r a s:ℝ}(hr:0<r)(hra:r<a)
+private theorem local_scalar_measurable_on_rect {r a s:ℝ}(_hr:0<r)(hra:r<a)
     {f:E₂→ℝ}(hf:ContinuousOn f (nativeCornerStrip 0 a)):
     AEStronglyMeasurable f (volume.restrict (cornerPackedRect s (s+1) 0 r)):=by
   let V:=nativeCornerStrip 0 a
@@ -210,7 +214,7 @@ theorem staticCornerConformalDifference_unit_moments
     have hd:|z 1|≤r:=by rw [abs_of_nonneg hz.2.1];exact hz.2.2
     calc
       _≤|σ (E z)|+|h z|+|G z|:=
-        (abs_sub _ _).trans (add_le_add_right (abs_add _ _) _)
+        (abs_sub _ _).trans (add_le_add_right (abs_add_le _ _) _)
       _≤A z:=by dsimp [A];linarith [abs_le_one_add_threeHalves (σ (E z)),(hBs z hd).1,hBG z hd]
   have hIa:IntegrableOn u K:=hAI.mono'
     (local_scalar_measurable_on_rect hr hra hu.continuousOn)
@@ -219,7 +223,8 @@ theorem staticCornerConformalDifference_unit_moments
     have H:=integral_add hwσ.1 (Hconst (1+M+L)).1
     change (∫z in K,A z)=(∫z in K,|σ (E z)|^(3/2:ℝ))+(∫z in K,1+M+L) at H
     rw [H,(Hconst _).2]
-    exact add_le_add_right hwσ.2 _
+    dsimp [N₁]
+    linarith [hwσ.2]
   have hLapC:ContinuousOn (Δ u) V:=by
     have H(i:Fin 2):ContDiffOn ℝ ∞ (partialDeriv i u) V:=
       (hu.fderiv_of_isOpen hV (m:=∞) (by simp)).clm_apply contDiffOn_const
@@ -264,11 +269,12 @@ theorem staticCornerConformalDifference_unit_moments
     (Eventually.of_forall fun z=>by rw [Real.norm_eq_abs];exact abs_le_one_add_fourth _)
   refine ⟨hIa,(integral_mono_ae hIa.abs hAI (hae.mono fun z hz=>hA z hz.1)).trans hAB,
     hFI,?_,hI4,h4⟩
+  have hIplus:IntegrableOn (fun z=>1+|Δ u z|^4) K:=(Hconst (1:ℝ)).1.add hI4
   calc
-    _≤∫z in K,1+|Δ u z|^4:=integral_mono_ae hFI.abs ((Hconst (1:ℝ)).1.add hI4)
+    _≤∫z in K,1+|Δ u z|^4:=integral_mono_ae hFI.abs hIplus
       (Eventually.of_forall fun z=>abs_le_one_add_fourth _)
     _=(∫z in K,(1:ℝ))+(∫z in K,|Δ u z|^4):=integral_add (Hconst (1:ℝ)).1 hI4
-    _≤r+N₄:=by rw [(Hconst _).2,mul_one];exact add_le_add_left h4 _
+    _≤r+N₄:=by rw [(Hconst _).2,mul_one];linarith
 
 /-- Reflection and quantitative ball moments of the genuine scalar
 difference once its actual ordinary trace and moments have been proved. -/
@@ -298,9 +304,9 @@ theorem staticCornerConformalDifference_odd_weak {r N₁ N₄:ℝ}(hr:0<r)
   let s:=t-8*R
   have H:=hMom s
   obtain ⟨hw,_,hwB,_⟩:=zeroTraceOddExtension_ball_moment hR hRr hR1 (by norm_num:0<(1:ℝ)) u t
-    H.1 (by simpa only [Real.rpow_one] using H.1.abs) (by simpa only [Real.rpow_one] using H.2.1)
+    H.1 (by simpa only [IntegrableOn,Real.rpow_one,s] using H.1.abs) (by simpa only [Real.rpow_one] using H.2.1)
   obtain ⟨hf,_,hfB,_⟩:=zeroTraceOddExtension_ball_moment hR hRr hR1 (by norm_num:0<(1:ℝ)) (Δ u) t
-    H.2.2.1 (by simpa only [Real.rpow_one] using H.2.2.1.abs) (by simpa only [Real.rpow_one] using H.2.2.2.1)
+    H.2.2.1 (by simpa only [IntegrableOn,Real.rpow_one,s] using H.2.2.1.abs) (by simpa only [Real.rpow_one] using H.2.2.2.1)
   obtain ⟨_,_,hF4,hFmem⟩:=zeroTraceOddExtension_ball_moment hR hRr hR1 (by norm_num:0<(4:ℝ)) (Δ u) t H.2.2.1
     (by simpa only [show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast] using H.2.2.2.2.1)
     (by simpa only [show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast] using H.2.2.2.2.2)
