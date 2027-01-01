@@ -243,6 +243,29 @@ private theorem christoffel_formula {z:Plane}(hz:0<z 0)(k i j:Fin 2):
   fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [δ,Matrix.diagonal_apply] <;>
     field_simp [hz.ne']
 
+/-- The actual coordinate connection coefficients of the half-plane metric. -/
+theorem targetChristoffel_components {z:Plane}(hz:0<z 0)(k i j:Fin 2):
+    targetChristoffel z k i j=
+      (-(if i=0 then (1:ℝ) else 0)*(if k=j then 1 else 0)-
+        (if j=0 then 1 else 0)*(if k=i then 1 else 0)+
+        (if k=0 then 1 else 0)*(if i=j then 1 else 0))/(z 0):=by
+  simpa only [δ] using christoffel_formula hz k i j
+
+/-- Covector contraction using the genuine inverse metric. -/
+theorem targetGradientPair_eq (f g:Plane→ℝ){z:Plane}(hz:0<z 0):
+    targetGradientPair f g z=(z 0)^2*(D 0 f z*D 0 g z+D 1 f z*D 1 g z):=by
+  unfold targetGradientPair
+  rw [targetMetric_inv hz]
+  simp [Fin.sum_univ_two,Matrix.diagonal_apply]
+  ring
+
+/-- Metric contraction on a genuine coordinate tangent vector. -/
+theorem targetQuadratic_metric (z v:Plane):
+    targetQuadratic (targetMetric z) v=(z 0)⁻¹^2*((v 0)^2+(v 1)^2):=by
+  unfold targetQuadratic targetMetric
+  simp [Fin.sum_univ_two,Matrix.diagonal_apply]
+  ring
+
 theorem targetBusemann_hessian (c:ℝ){z:Plane}(hz:0<z 0)(i j:Fin 2):
     targetHessian (targetBusemann c) z i j=
       targetMetric z i j-D i (targetBusemann c) z*D j (targetBusemann c) z:=by

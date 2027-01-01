@@ -121,7 +121,6 @@ theorem targetPotential_hessian_ge (c d:ℝ){z:Plane}(hz:0<z 0)(v:Plane):
     unfold targetQuadratic targetDerivative
     simp_rw [targetPotential_hessian c d hz]
     simp only [Fin.sum_univ_two]
-    change _=_
     dsimp [W]
     field_simp [(targetWeightSum_pos c d hz).ne']
     ring
