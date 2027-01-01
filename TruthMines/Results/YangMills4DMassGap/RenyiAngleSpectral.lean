@@ -86,7 +86,7 @@ theorem escortChi_bound {p : ℕ} (hp : 0<p) :
       _ = T.mass p i - 2*((T.mass p i)^2/s) + (T.mass p i)^2 * (T.mass p i / s^2) := by
         field_simp [hs.ne']
         ring
-      _ ≤ _ := add_le_add_left (mul_le_mul_of_nonneg_left
+      _ ≤ _ := add_le_add_right (mul_le_mul_of_nonneg_left
         (div_le_div_of_nonneg_right (hm i) (sq_nonneg s)) (sq_nonneg _)) _
   have hright := ((T.hasSum_mass hp).sub ((T.hasSum_mass (p:=2*p) (by omega)).mul_left 2)).add
     ((hasSum_mass_sq T hp).mul_right (Real.sqrt s/s^2))
@@ -116,7 +116,6 @@ private theorem energyScore_hasSum (p : ℕ) {k : ℕ} (hk : 1<k) (A : H →L[�
   · simp [h0,zero_pow (by omega : k ≠ 0),zero_pow (by omega : k-1 ≠ 0)]
   · rw [he]
     field_simp
-    ring
 
 /-- Actual variance of the energy score in the spectral thermal probability. -/
 def scoreVariance (p : ℕ) (A : H →L[ℂ] H) : ℝ :=
@@ -126,38 +125,38 @@ private theorem variance_term_le {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) (i
     T.mass p i * (energyScore T p A i - (p:ℝ)*(T.mean p 1 A).re)^2 ≤
       (p:ℝ)^2 * T.weight p 1 n (T.center p 1 A) (i,i) := by
   let B := T.center p 1 A
-  let λ := T.value i
+  let ell := T.value i
   have hinner : (⟪T.basis i,B (T.basis i)⟫_ℂ).re =
-      (⟪T.basis i,A (T.basis i)⟫_ℂ).re - (T.mean p 1 A).re*λ := by
+      (⟪T.basis i,A (T.basis i)⟫_ℂ).re - (T.mean p 1 A).re*ell := by
     simp only [B,ThermalTransfer.center,sub_apply,smul_apply, pow_one, T.eigen,
       inner_sub_right,inner_smul_right, inner_self_eq_norm_sq_to_K,
       T.basis.orthonormal.1 i, RCLike.ofReal_one, one_pow, mul_one,
       Complex.sub_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
-      mul_zero,sub_zero,λ]
-  have hpow : λ^p = λ^(p-2)*λ^2 := by rw [← pow_add,show p-2+2=p by omega]
+      mul_zero,sub_zero,ell]
+  have hpow : ell^p = ell^(p-2)*ell^2 := by rw [← pow_add,show p-2+2=p by omega]
   have hw : T.weight p 1 n B (i,i) =
-      λ^(p-2)/T.Z p * ‖⟪T.basis i,B (T.basis i)⟫_ℂ‖^2 := by
+      ell^(p-2)/T.Z p * ‖⟪T.basis i,B (T.basis i)⟫_ℂ‖^2 := by
     unfold ThermalTransfer.weight
-    change λ^(p-(2*1+n))/T.Z p * λ^n * _ = _
+    change ell^(p-(2*1+n))/T.Z p * ell^n * _ = _
     rw [div_mul_eq_mul_div,← pow_add,show p-(2*1+n)+n=p-2 by omega]
   change _ ≤ (p:ℝ)^2 * T.weight p 1 n B (i,i)
   rw [hw]
-  by_cases hz : λ=0
-  · have hh : T.mass p i=0 := by simp [ThermalTransfer.mass,← show λ=T.value i from rfl,hz,
+  by_cases hz : ell=0
+  · have hh : T.mass p i=0 := by simp [ThermalTransfer.mass,← show ell=T.value i from rfl,hz,
         zero_pow (by omega : p≠0)]
     rw [hh,zero_mul]
     positivity
   · have hscore : energyScore T p A i - (p:ℝ)*(T.mean p 1 A).re =
-        (p:ℝ)*(⟪T.basis i,B (T.basis i)⟫_ℂ).re/λ := by
-      rw [hinner,energyScore,← show λ=T.value i from rfl]
+        (p:ℝ)*(⟪T.basis i,B (T.basis i)⟫_ℂ).re/ell := by
+      rw [hinner,energyScore,← show ell=T.value i from rfl]
       field_simp
-    rw [hscore,ThermalTransfer.mass,← show λ=T.value i from rfl,hpow]
+    rw [hscore,ThermalTransfer.mass,← show ell=T.value i from rfl,hpow]
     have hnorm := Complex.abs_re_le_norm ⟪T.basis i,B (T.basis i)⟫_ℂ
     have hh : (⟪T.basis i,B (T.basis i)⟫_ℂ).re^2 ≤ ‖⟪T.basis i,B (T.basis i)⟫_ℂ‖^2 := by
       rw [← sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) hnorm _
-    have hEq : λ^(p-2)*λ^2/T.Z p*((p:ℝ)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re/λ)^2 =
-        (p:ℝ)^2*(λ^(p-2)/T.Z p)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re^2 := by
+    have hEq : ell^(p-2)*ell^2/T.Z p*((p:ℝ)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re/ell)^2 =
+        (p:ℝ)^2*(ell^(p-2)/T.Z p)*(⟪T.basis i,B(T.basis i)⟫_ℂ).re^2 := by
       field_simp
     rw [hEq,mul_assoc]
     exact mul_le_mul_of_nonneg_left hh (by positivity [T.nonneg i, (T.pos p (by omega)).le])
@@ -165,7 +164,9 @@ private theorem variance_term_le {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) (i
 private theorem scoreVariance_summable {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) :
     Summable (fun i => T.mass p i * (energyScore T p A i-(p:ℝ)*(T.mean p 1 A).re)^2) := by
   have hs := (T.lehmann (w:=1) (n:=n) (p:=p) (by omega) (T.center p 1 A)).1.summable
-  have hd := hs.comp_injective (f:=fun i : T.Index => (i,i)) (fun i j h => (Prod.mk.inj h).1)
+  let d : T.Index → T.Index × T.Index := fun i => (i,i)
+  have hinj : Function.Injective d := fun i j h => congrArg Prod.fst h
+  have hd := hs.comp_injective hinj
   exact Summable.of_nonneg_of_le (fun i => mul_nonneg (T.mass_nonneg (by omega) i) (sq_nonneg _))
     (variance_term_le T hp A) (hd.mul_left ((p:ℝ)^2))
 
@@ -193,13 +194,14 @@ private theorem contrast_hasSum {p : ℕ} (hp : 1<p) (A : H →L[ℂ] H) :
   have hP := (energyScore_hasSum T p hp A).sub ((T.hasSum_mass (by omega : 0<p)).mul_right m)
   have hQ := (energyScore_hasSum T p (k:=2*p) (by omega) A).sub
     ((T.hasSum_mass (by omega : 0<2*p)).mul_right m)
-  have hh := (hP.sub hQ).congr_fun (fun i => show
-    (T.mass p i * energyScore T p A i - T.mass p i*m) -
-      (T.mass (2*p) i*energyScore T p A i-T.mass (2*p) i*m) =
-      (T.mass p i-T.mass (2*p) i)*(energyScore T p A i-(p:ℝ)*(T.mean p 1 A).re) by
-        dsimp [m]; ring)
+  have hh : HasSum (fun i => (T.mass p i-T.mass (2*p) i) *
+      (energyScore T p A i-(p:ℝ)*(T.mean p 1 A).re))
+      (((p:ℝ)*(T.mean p 1 A).re-1*m)-((p:ℝ)*(T.mean (2*p) 1 A).re-1*m)) := by
+    refine (hP.sub hQ).congr_fun fun i => ?_
+    dsimp [m]; ring
   convert hh using 1
-  dsimp [insertionContrast,m]; ring
+  unfold insertionContrast
+  ring
 
 /-- Rényi-angle covariance bound, with the intermediate actual variance.
 The logarithmic purity derivative is obtained from this contrast when
@@ -217,12 +219,12 @@ theorem insertionContrast_bounds {p n : ℕ} (hp : 2+n<p) (A : H →L[ℂ] H) :
     mul_nonneg (T.mass_nonneg (by omega) i) (sq_nonneg _)
   have hχ' := escortChi_bound T (by omega : 0<p)
   have hv' := scoreVariance_bound T hp A
-  have hcs := ThermalTransfer.squared_trace_le (contrast_hasSum T (by omega) A)
+  have hcs := ThermalTransfer.squared_trace_le (contrast_hasSum T (p:=p) (by omega) A)
     (escortChi_summable T (by omega : 0<p)).hasSum (scoreVariance_summable T hp A).hasSum
     (fun i => mul_nonneg (T.mass_nonneg (by omega) i) (sq_nonneg _))
     (fun i => mul_nonneg (T.mass_nonneg (by omega) i) (sq_nonneg _))
     (fun i => by
-      rw [Real.norm_eq_abs,sq_abs,escort_eq T (by omega)]
+      rw [Real.norm_eq_abs,sq_abs,escort_eq T (p:=p) (by omega)]
       field_simp [hs.ne']
       ring)
   rw [Real.norm_eq_abs] at hcs

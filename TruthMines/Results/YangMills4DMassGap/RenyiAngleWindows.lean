@@ -1,6 +1,9 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -38,14 +41,14 @@ theorem angle_eq_arccos {a : ℝ} (ha : 0≤a) :
   have hc : Real.cos (Real.arctan y) = Real.exp (-a/4) := by
     rw [Real.cos_arctan,hs,show -a/4=-(a/4) by ring, Real.exp_neg, one_div]
   have h0 : 0≤Real.arctan y := by
-    rw [← Real.arctan_zero]; exact Real.arctan_monotone (Real.sqrt_nonneg _)
+    rw [← Real.arctan_zero]; exact Real.arctan_mono (Real.sqrt_nonneg _)
   have hπ : Real.arctan y ≤ Real.pi := (Real.arctan_lt_pi_div_two y).le.trans (by linarith [Real.pi_pos])
   rw [← hc,Real.arccos_cos h0 hπ]
   rfl
 
 theorem hasDerivAt_angle {a : ℝ} (ha : 0<a) :
     HasDerivAt angle (1/(2*Real.sqrt (Real.exp (a/2)-1))) a := by
-  have he : 0<Real.exp(a/2)-1 := by
+  have he : 0<Real.exp (a/2)-1 := by
     rw [sub_pos,← Real.exp_zero]
     exact Real.exp_lt_exp.mpr (by linarith)
   have h := ((((hasDerivAt_id a).div_const 2).exp).sub_const 1).sqrt he.ne'
@@ -60,7 +63,7 @@ theorem hasDerivAt_angle {a : ℝ} (ha : 0<a) :
 /-- Chain rule at strictly positive log purity. -/
 theorem angle_rate_bound {α : ℝ→ℝ} {b D K : ℝ}
     (hα : HasDerivAt α D b) (ha : 0<α b)
-    (hD : |D| ≤ 2*Real.sqrt(Real.exp (α b/2)-1)*K) :
+    (hD : |D| ≤ 2*Real.sqrt (Real.exp (α b/2)-1)*K) :
     HasDerivAt (angle ∘ α) (D/(2*Real.sqrt (Real.exp (α b/2)-1))) b ∧
     |D/(2*Real.sqrt (Real.exp (α b/2)-1))|≤K := by
   have he : 0<Real.exp (α b/2)-1 := by
@@ -86,11 +89,11 @@ private theorem rational_y_upper :
 
 /-- Kernel-checked upper factor throughout the 0.060 log-purity window. -/
 theorem window_covariance_factor {a : ℝ} (ha : a≤3/50) :
-    2*Real.sqrt (Real.exp(a/2)-1) ≤ (3491/10000:ℝ) := by
+    2*Real.sqrt (Real.exp (a/2)-1) ≤ (3491/10000:ℝ) := by
   have h := Real.exp_bound' (x:=3/100) (by norm_num) (by norm_num) (n:=7) (by decide)
   norm_num [Finset.sum_range_succ,Nat.factorial] at h
   have h1 := Real.exp_le_exp.mpr (show a/2≤3/100 by linarith)
-  have h2 : Real.sqrt (Real.exp(a/2)-1) ≤ (3491/20000:ℝ) :=
+  have h2 : Real.sqrt (Real.exp (a/2)-1) ≤ (3491/20000:ℝ) :=
     Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
   linarith
 
@@ -121,8 +124,8 @@ theorem window_angle_separation :
   let x : ℝ := 107548/1000000
   let y : ℝ := 174512/1000000
   have hm := atan_remainder_monotone (show x≤y by norm_num [x,y])
-  have hl := Real.arctan_monotone rational_y_lower
-  have hu := Real.arctan_monotone rational_y_upper
+  have hl := Real.arctan_mono rational_y_lower
+  have hu := Real.arctan_mono rational_y_upper
   have hr : (13125/100000:ℝ) ≤ 2*(atanLowerPrimitive y-atanLowerPrimitive x) := by
     norm_num [atanLowerPrimitive,x,y]
   unfold angle
@@ -137,7 +140,7 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
     (hα : ContinuousOn α (Icc b c))
     (ha : ∀ x∈Ioo b c, 0<α x)
     (hD : ∀ x∈Ioo b c, HasDerivAt α (D x) x)
-    (hcov : ∀ x∈Ioo b c, |D x|≤2*Real.sqrt(Real.exp(α x/2)-1)*K)
+    (hcov : ∀ x∈Ioo b c, |D x|≤2*Real.sqrt (Real.exp (α x/2)-1)*K)
     (hb : α b=23/1000) (hc : α c=3/50) :
     (13125/100000:ℝ)/K ≤ c-b := by
   have hcont : Continuous angle := by unfold angle; fun_prop
@@ -164,7 +167,7 @@ theorem window_width_lower {α D : ℝ→ℝ} {b c K : ℝ} (hbc : b<c) (hK : 0<
 theorem five_window_sum {b K : ℕ→ℝ} {B : ℝ}
     (hK : ∀ n,0<K n)
     (hlo : ∀ n, (102/100:ℝ)≤b n) (hhi : ∀ n,b n≤B)
-    (hwidth : ∀ n,(13125/100000:ℝ)/K n≤b(n+5)-b n)
+    (hwidth : ∀ n,(13125/100000:ℝ)/K n≤b (n+5)-b n)
     (N : ℕ) :
     (102/100:ℝ)+(2625/100000:ℝ)*(∑ n ∈ range N,(K n)⁻¹)≤B := by
   have h1 := Finset.sum_le_sum (s:=range N) (fun n _ => hwidth n)
@@ -174,7 +177,7 @@ theorem five_window_sum {b K : ℕ→ℝ} {B : ℝ}
   rw [Nat.add_comm 5 N] at hsplit2
   simp_rw [Nat.add_comm 5] at hsplit2
   rw [Finset.sum_sub_distrib] at h1
-  have h2 : (∑ n ∈ range 5,b(N+n)) ≤ 5*B := by
+  have h2 : (∑ n ∈ range 5,b (N+n)) ≤ 5*B := by
     simpa using (Finset.sum_le_sum (s:=range 5) (fun n _ => hhi (N+n)))
   have h3 : 5*(102/100:ℝ)≤(∑ n ∈ range 5,b n) := by
     simpa using (Finset.sum_le_sum (s:=range 5) (fun n _ => hlo n))

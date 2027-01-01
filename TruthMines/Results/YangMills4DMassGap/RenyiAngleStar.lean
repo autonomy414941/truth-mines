@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.YangMills4DMassGap.RenyiAngle
 
 open TruthMines.Core.MeasureTheory.GaugeTheory RainbowBessel SU2WilsonBessel
-open _root_.MeasureTheory ProbabilityTheory Set Finset Matrix
+open _root_.MeasureTheory ProbabilityTheory Set Finset Matrix Filter
 open scoped BigOperators ProbabilityTheory Matrix
 
 noncomputable section
@@ -168,11 +168,13 @@ theorem block_star_identities {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
   constructor
   · rw [← blockHeatBath_nested 2 b (Finset.singleton_subset_iff.mpr he)
       (continuous_sphere_residual b e) U]
-    simp_rw [singleton_star_sphere_identity hL]
+    rw [show blockHeatBath 2 b {e} (fun X => 3*stapleTrace e X-b*stapleTransverse e X) =
+      (fun _ => 0) from funext (fun X => singleton_star_sphere_identity hL b X e)]
     exact blockHeatBath_const 2 b B 0 U
   · rw [← blockHeatBath_nested 2 b (Finset.singleton_subset_iff.mpr he)
       (continuous_energy_residual b e) U]
-    simp_rw [singleton_star_energy_identity hL]
+    rw [show blockHeatBath 2 b {e} (fun X => stapleTrace e X-starEnergy b (su2StapleScale X e)) =
+      (fun _ => 0) from funext (fun X => singleton_star_energy_identity hL b X e)]
     exact blockHeatBath_const 2 b B 0 U
 
 /-- The unconditioned actual link identity. -/
@@ -180,9 +182,7 @@ theorem integral_star_sphere_wilson {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hL : ∀ μ, 2 ≤ L μ) (b : ℝ) (e : Link4D L) :
     3 * (∫ X, stapleTrace e X ∂wilsonMeasure 2 L b) =
       b * (∫ X, stapleTransverse e X ∂wilsonMeasure 2 L b) := by
-  have h := integral_wilsonMeasure_blockHeatBath 2 b {e}
-    ((continuous_const.mul (continuous_stapleTrace e)).sub
-      (continuous_const.mul (continuous_stapleTransverse e)))
+  have h := integral_wilsonMeasure_blockHeatBath 2 b {e} (continuous_sphere_residual b e)
   change (∫ U, blockHeatBath 2 b {e}
     (fun X => 3*stapleTrace e X-b*stapleTransverse e X) U ∂wilsonMeasure 2 L b) = _ at h
   simp_rw [singleton_star_sphere_identity hL] at h
@@ -275,6 +275,7 @@ theorem wilson_mean_plaquette_eq_b_div_eighteen {L : Fin 4 → ℕ} [∀ μ, NeZ
     exact_mod_cast Fintype.card_pos_iff.mpr ⟨fun _ => 0⟩
   field_simp [ne_of_gt hv]
   rw [hSA] at hs
+  norm_num
   linarith
 
 end

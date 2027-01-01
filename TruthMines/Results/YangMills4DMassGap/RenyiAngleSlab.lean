@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.YangMills4DMassGap.RenyiAngle
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
-open _root_.MeasureTheory Finset Set
+open _root_.MeasureTheory Finset Set Filter
 open scoped BigOperators
 
 noncomputable section
@@ -27,6 +27,7 @@ variable {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 def translatedBlock (τ : ZMod (L 0)) (B : Finset (Link4D L)) : Finset (Link4D L) :=
   B.map (timeShiftLinkEquiv L τ).toEmbedding
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem mem_translatedBlock (τ : ZMod (L 0)) (B : Finset (Link4D L)) (e : Link4D L) :
     timeShiftLinkEquiv L τ e ∈ translatedBlock τ B ↔ e ∈ B := by
   simp [translatedBlock]
@@ -139,13 +140,13 @@ theorem shifted_block_covariance_le (b : ℝ) (τ : ZMod (L 0))
     have hn : timeShiftLinkEquiv L τ (x,i) ∉ B :=
       fun hh => Finset.disjoint_left.mp hsep.1 hh hm
     change (timeShiftSite τ x,i) ∉ B at hn
-    simp [g,timeShiftConfig_apply,spliceConfig,Finset.piecewise,hn]
+    simp [timeShiftConfig_apply,spliceConfig,Finset.piecewise,hn]
   let P := blockHeatBath N b B f
   let Q := blockHeatBath N b C g
   have hP : Continuous P := continuous_blockHeatBath N b B hf
   have hQ : Continuous Q := continuous_blockHeatBath N b C hg
   have hpair : (∫ U, f U * g U ∂μ) = ∫ U, P U * Q U ∂μ := by
-    rw [← integral_wilsonMeasure_blockHeatBath N b (B ∪ C) (hf.mul hg)]
+    rw [← integral_wilsonMeasure_blockHeatBath N b (B ∪ C) (F := fun U => f U*g U) (hf.mul hg)]
     apply integral_congr_ae
     exact Eventually.of_forall fun U => by
       rw [blockHeatBath_union_mul_of_plaquetteSeparated N b hsep hf hg h1 h2,
@@ -171,6 +172,7 @@ theorem shifted_block_covariance_le (b : ℝ) (τ : ZMod (L 0))
           ((hP.mul hQ).abs.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
           ((hiP.add hiQ).div_const 2)
         intro U
+        change |P U * Q U| ≤ ((P U)^2+(Q U)^2)/2
         rw [abs_mul]
         nlinarith [sq_abs (P U), sq_abs (Q U), sq_nonneg (|P U|-|Q U|)]
       _ = _ := by rw [integral_div, integral_add hiP hiQ, hs]; ring
