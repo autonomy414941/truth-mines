@@ -89,7 +89,7 @@ contained in a signed unit rectangle. The reflected function has
 actual ordinary moments and MemLp there, from the given positive
 unit rectangle integrability. -/
 theorem zeroTraceOddExtension_ball_moment {r R k N:ℝ}
-    (hR:0<R)(hRr:8*R≤r)(hR1:16*R≤1)(hk:0<k)
+    (_hR:0<R)(hRr:8*R≤r)(hR1:16*R≤1)(hk:0<k)
     (u:E₂→ℝ)(t:ℝ)
     (hiu:IntegrableOn u (cornerPackedRect (t-8*R) (t-8*R+1) 0 r))
     (hi:IntegrableOn (fun z=>|u z|^k) (cornerPackedRect (t-8*R) (t-8*R+1) 0 r))
