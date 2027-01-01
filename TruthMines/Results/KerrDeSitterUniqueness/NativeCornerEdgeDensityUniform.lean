@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEdgeAllOrdersUniform
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerEdgeNormalComparison
-public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerMatchedDensityGradient
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerMatchedDensityHolder
 
 /-! # Uniform positive density comparison and first jet at the actual edge -/
 
@@ -26,17 +26,18 @@ first derivative bounds, on a common edge-centered disk. -/
 theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
     (hΛ:0<Λ)(hr:0<r0)(hry:r0≤Real.pi/2)(hrδ:r0≤δ)(hδ:0<δ)
     (hδπ:δ<Real.pi)(hB:0≤B)(hd:0<d)(hMmax:0≤Mmax)(left north upper:Bool):
-    ∃tmin≥2,∃a>0,a≤(Real.pi/64)/64∧∃m₀>0,∃C≥0,
+    ∃tmin≥2,∃a>0,a≤(Real.pi/64)/64∧∃m₀>0,∃C≥0,∃H:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
+      nativePolarNormalization S T r0 δ B d≤Mmax → 
       let m:=nativeCornerRetainedReference S T left north r0 t
       let u:=cornerNormalMatchedDensity S T left north upper r0 m
       let c:=microscopicEuclidean (0,t)
       (∀z∈closedBall c (a/2), |u z|≤C∧‖fderiv ℝ u z‖≤C)∧
-      (∀x v:ℝ,0<x→microscopicEuclidean (x,v)∈closedBall c (a/2)→
-        m₀*x≤u (microscopicEuclidean (x,v))∧u (microscopicEuclidean (x,v))≤C*x):=by
+      (∀x v:ℝ,0<x → microscopicEuclidean (x,v)∈closedBall c (a/2) → 
+        m₀*x≤u (microscopicEuclidean (x,v))∧u (microscopicEuclidean (x,v))≤C*x)∧
+      HolderOnWith H (1/3:ℝ≥0) (fderiv ℝ u) (closedBall c (a/3)):=by
   let R:=Real.pi/64
   have hR:0<R:=by dsimp [R];positivity
   obtain ⟨t0,ht0,r,hrr,N,hN,H0⟩:=nativeCornerMatchedEdge_all_orders_uniform hΛ hr hry hrδ hδ hδπ hB hd hMmax
@@ -49,8 +50,9 @@ theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
     hΛ hr hry hrδ hδ hδπ hB hd hMmax hρ hρR hN (pExp:=4) (by norm_num)
   have haR:a≤R/64:=by linarith
   obtain ⟨G,hG,HG⟩:=nativeCornerMatched_normal_density_gradient_bound (h:=4*a) (by positivity) hD hN
+  obtain ⟨H,HH⟩:=nativeCornerMatched_normal_density_holder_bound (h:=4*a) (by positivity) hD hN
   let tmin:=max t0 t1
-  refine ⟨tmin,ht0.trans (le_max_left _ _),a,ha,haR,m₀,hm₀,max D G,hD.trans (le_max_left _ _),?_⟩
+  refine ⟨tmin,ht0.trans (le_max_left _ _),a,ha,haR,m₀,hm₀,max D G,hD.trans (le_max_left _ _),H,?_⟩
   intro S T t ht hS hrx hb hM m u c
   let Q:=cornerMatchedEdgePull upper t (logCornerQ S left north r0)
   let V:=cornerNormalPotential S left north upper r0
@@ -85,16 +87,21 @@ theorem nativeCornerMatchedEdge_density_uniform {Λ r0 δ B d Mmax:ℝ}
     (by simpa only [show 4*a/4=a by ring] using hVm)
   have Gfinal:∀z∈closedBall c (a/2),‖fderiv ℝ u z‖≤G:=by
     simpa only [show 4*a/8=a/2 by ring] using Gbound.2.2.2
-  have hComp' : ∀x v:ℝ,0<x→microscopicEuclidean (x,v)∈closedBall c a→
+  have hComp' : ∀x v:ℝ,0<x → microscopicEuclidean (x,v)∈closedBall c a → 
       m₀*x≤u (microscopicEuclidean (x,v))∧u (microscopicEuclidean (x,v))≤D*x:=by
     simpa only [add_zero] using Hcomp.2.1
-  refine ⟨?_,?_⟩
+  refine ⟨?_,?_,?_⟩
   · intro z hz
     exact ⟨(hval z (closedBall_subset_closedBall (by linarith) hz)).trans (le_max_left _ _),
       (Gfinal z hz).trans (le_max_right _ _)⟩
   · intro x v hx hz
     obtain ⟨hlo,hup⟩:=hComp' x v hx (closedBall_subset_closedBall (by linarith) hz)
     exact ⟨hlo,hup.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hx.le)⟩
+  · have J:=HH S T left north upper r0 m t hr hx hy hgt hgπ
+      (by simpa only [show 4*a/4=a by ring] using hval)
+      (by simpa only [show 4*a/4=a by ring] using hVi)
+      (by simpa only [show 4*a/4=a by ring] using hVm)
+    simpa only [show 4*a/12=a/3 by ring] using J
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end

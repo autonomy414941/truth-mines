@@ -26,7 +26,7 @@ private structure EdgeMomentInput (Λ r0 δ B d Mmax:ℝ) where
   t : ℝ
   lambdaEq : S.Λ=Λ
   radiusLe : r0≤S.μ*Real.pi/2
-  collar : ∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B
+  collar : ∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B
   normalization : nativePolarNormalization S T r0 δ B d≤Mmax
 
 /-- The actual all-order edge estimates are uniform on the fixed class
@@ -37,9 +37,9 @@ theorem nativeCornerMatchedEdge_all_orders_uniform {Λ r0 δ B d Mmax k:ℝ}
     (left north upper:Bool):
     ∃tmin≥2,∃r∈Ioo (0:ℝ) (Real.pi/64),∃C≥0,
       ∀(S:Space)(T:GlobalTwist S)(t:ℝ),
-      tmin≤t→S.Λ=Λ→r0≤S.μ*Real.pi/2→
-      (∀north p,p∈relativeAxisCollar north δ→|nativeAxisNormalizedTwist S T north p|≤B)→
-      nativePolarNormalization S T r0 δ B d≤Mmax→
+      tmin≤t → S.Λ=Λ → r0≤S.μ*Real.pi/2 → 
+      (∀north p,p∈relativeAxisCollar north δ → |nativeAxisNormalizedTwist S T north p|≤B) → 
+      nativePolarNormalization S T r0 δ B d≤Mmax → 
       let σ:=nativeCornerMatchedEdgeSigma S T left north upper r0 t
       let Q:=cornerMatchedEdgePull upper t (logCornerQ S left north r0)
       IntegrableOn (fun z=>Real.exp (k*σ z)) (ball 0 r)∧
@@ -52,7 +52,7 @@ theorem nativeCornerMatchedEdge_all_orders_uniform {Λ r0 δ B d Mmax k:ℝ}
   let G (i:I)(z:E₂):ℝ:=|(cornerMatchedEdgePull upper i.t (logCornerQ i.S left north r0)) z|^(k/2)
   have hF:∀i z,0≤F i z:=fun _ _=>Real.exp_nonneg _
   have hG:∀i z,0≤G i z:=fun _ _=>Real.rpow_nonneg (abs_nonneg _) _
-  have hseq:∀v:ℕ→I,Tendsto (time∘v) atTop atTop→
+  have hseq:∀v:ℕ → I,Tendsto (time∘v) atTop atTop → 
       ∃r∈Ioo (0:ℝ) (Real.pi/64),∃C≥0,∀ᶠ n in atTop,
         IntegrableOn (F (v n)) (ball 0 r)∧(∫z in ball 0 r,F (v n) z)≤C∧
         IntegrableOn (G (v n)) (ball 0 r)∧(∫z in ball 0 r,G (v n) z)≤C:=by
