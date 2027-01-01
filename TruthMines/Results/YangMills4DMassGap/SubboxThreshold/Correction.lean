@@ -43,11 +43,13 @@ private theorem correction_mono {k θ E Y C:ℝ}
   apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
   · intro y hy
     have hy0:0≤y:=hy.1
+    have h1a:ContinuousAt (fun y:ℝ=>1+y) y:=continuousAt_const.add continuousAt_id
     have h1:ContinuousAt (fun y:ℝ=>Real.log (1+y)) y:=
-      (continuousAt_const.add continuousAt_id).log (by positivity)
+      h1a.log (add_pos_of_pos_of_nonneg zero_lt_one hy0).ne'
+    have h2a:ContinuousAt (fun y:ℝ=>1+y^(1+θ)/E^θ) y:=
+      continuousAt_const.add ((Real.continuous_rpow_const (by linarith : 0≤1+θ)).continuousAt.div_const _)
     have h2:ContinuousAt (fun y:ℝ=>Real.log (1+y^(1+θ)/E^θ)) y:=
-      (continuousAt_const.add ((Real.continuous_rpow_const (by linarith : 0≤1+θ)).continuousAt.div_const _)).log
-        (by positivity)
+      h2a.log (add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg (Real.rpow_nonneg hy0 _) hEP.le)).ne' 
     exact ((h1.const_mul k).sub h2).continuousWithinAt
   · intro y hy
     rw [interior_Icc] at hy
