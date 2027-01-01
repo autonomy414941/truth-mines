@@ -100,7 +100,7 @@ theorem exists_holder_C1_strip_exhaustion {l u:ℝ}(hlu:l<u)
   classical
   let cap:E₂→ℝ:=fun z=>if hz:z∈nativeCornerStrip l u then Classical.choose (hlocal z hz) else 1
   have capPos(z:E₂)(hz:z∈nativeCornerStrip l u):0<cap z:=by
-    simpa only [cap,dif_pos hz] using (Classical.choose_spec (hlocal z hz)).1
+    simpa only [cap,dite_eq_left hz] using (Classical.choose_spec (hlocal z hz)).1
   obtain ⟨D,hcap⟩:=exists_nativeCornerStripDiskCover_bounded hlu cap capPos
   have hloc(j:ℕ):∃(M:ℝ)(C:ℝ≥0),0≤M∧
       ∀ᶠ n in atTop,ContDiffOn ℝ ∞ (q n) (ball (D.center j) (2*D.radius j))∧
@@ -111,7 +111,7 @@ theorem exists_holder_C1_strip_exhaustion {l u:ℝ}(hlu:l<u)
       ∀ᶠ n in atTop,ContDiffOn ℝ ∞ (q n) (ball (D.center j) (2*cap (D.center j)))∧
         (∀x∈closedBall (D.center j) (cap (D.center j)),|q n x|≤M∧‖fderiv ℝ (q n) x‖≤M)∧
         HolderOnWith C (1/3:ℝ≥0) (fderiv ℝ (q n)) (closedBall (D.center j) (cap (D.center j))):=by
-      simpa only [cap,dif_pos hj] using (Classical.choose_spec (hlocal (D.center j) hj)).2
+      simpa only [cap,dite_eq_left hj] using (Classical.choose_spec (hlocal (D.center j) hj)).2
     obtain ⟨M,C,hM,h⟩:=H
     refine ⟨M,C,hM,?_⟩
     filter_upwards [h] with n hn
