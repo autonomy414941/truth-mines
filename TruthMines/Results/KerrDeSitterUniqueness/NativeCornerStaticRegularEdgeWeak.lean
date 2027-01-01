@@ -197,7 +197,9 @@ private theorem edgeTest_partial {φ:E₂→ℝ}(hs:ContDiff ℝ ∞ φ)(n:ℕ)(
     have E:P (stdBasis i)=if i=1 then 1 else 0:=by
       simp [P,stdBasis,PiLp.single_apply,eq_comm]
     rw [ContinuousLinearMap.comp_apply,E]
-    split <;> simp [deriv,P]
+    split
+    · rfl
+    · exact map_zero _
   unfold edgeTest
   rw [partialDeriv_mul hcoord (hs.differentiable (by simp) z),hD]
   split <;> ring
@@ -251,7 +253,7 @@ private theorem compact_conductivity_green {U:Set E₂}(hU:IsOpen U)
     · have J:=hEq z (hφ.2.2 hz)
       change (∑i:Fin 2,partialDeriv i (F i) z)=_ at J
       rw [Fin.sum_univ_two] at J
-      linear_combination -φ z*J
+      linear_combination φ z*J
     · rw [image_eq_zero_of_notMem_tsupport hz]
       ring
   rw [E,D,integral_add (H 0).1 (H 1).1,integral_neg,integral_add (H 0).2.1 (H 1).2.1,(H 0).2.2,(H 1).2.2]
@@ -262,7 +264,7 @@ private theorem edge_restrict_support {r:ℝ}{φ:E₂→ℝ}{f:E₂→ℝ}
     (∫z in nativeCornerStrip 0 r∩tsupport φ,f z)=∫z in nativeCornerStrip 0 r,f z:=by
   have he:(volume:Measure E₂).restrict (nativeCornerStrip 0 r∩tsupport φ)=
       (volume.restrict (nativeCornerStrip 0 r)).restrict (tsupport φ):=by
-    rw [Measure.restrict_restrict (isClosed_closure (s:=support φ)).measurableSet,inter_comm]
+    rw [Measure.restrict_restrict (show MeasurableSet (tsupport φ) from isClosed_closure.measurableSet),inter_comm]
   change (∫z,f z ∂(volume:Measure E₂).restrict (nativeCornerStrip 0 r∩tsupport φ))=_
   rw [he]
   exact setIntegral_eq_integral_of_forall_compl_eq_zero hz
@@ -379,7 +381,8 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
     · exact hg.norm
     · intro n
       filter_upwards with z
-      rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (Real.smoothTransition.nonneg _)]
+      rw [norm_mul,Real.norm_eq_abs,show cornerEdgeCutoff n (z 1)=Real.smoothTransition (cornerAngularScale n*z 1-1) from rfl,
+        abs_of_nonneg (Real.smoothTransition.nonneg _)]
       exact mul_le_of_le_one_left (norm_nonneg _) (Real.smoothTransition.le_one _)
     · filter_upwards [ae_restrict_mem (μ:=(volume:Measure E₂)) hKm] with z hz
       apply tendsto_const_nhds.congr'
@@ -389,7 +392,9 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
     apply hAi.norm.mono' (((cornerEdgeCutoff_smooth n).continuous.comp
       (EuclideanSpace.proj (1:Fin 2)).continuous).measurable.aestronglyMeasurable.mul hAi.aestronglyMeasurable)
     filter_upwards with z
-    rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (Real.smoothTransition.nonneg _)]
+    change ‖cornerEdgeCutoff n (z 1)*A z‖≤‖A z‖
+    rw [norm_mul,Real.norm_eq_abs,show cornerEdgeCutoff n (z 1)=Real.smoothTransition (cornerAngularScale n*z 1-1) from rfl,
+      abs_of_nonneg (Real.smoothTransition.nonneg _)]
     exact mul_le_of_le_one_left (norm_nonneg _) (Real.smoothTransition.le_one _)
   have H(n:ℕ):
       (∫z,cornerEdgeCutoff n (z 1)*A z ∂μ)+(∫z,E n z ∂μ)=
@@ -413,7 +418,7 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
     have J1:(fun z=>cornerWeightedGradientPair q h (edgeTest n φ) z)=
         fun z=>cornerEdgeCutoff n (z 1)*A z+E n z:=by
       funext z
-      unfold cornerWeightedGradientPair A E
+      unfold A E cornerWeightedGradientPair
       rw [edgeTest_partial hφ.1 n 0 z,edgeTest_partial hφ.1 n 1 z]
       simp only [show (0:Fin 2)≠1 by decide,ite_false,ite_true,add_zero]
       ring
@@ -436,9 +441,9 @@ theorem cornerStatic_weighted_edge_weak {r C:ℝ}(hr:0<r)(hC:0≤C)
       by_cases hz:z∈tsupport φ
       · exact indicator_of_mem hz _
       · rw [indicator_of_notMem hz,Az z hz]
-    have H:Integrable (tsupport φ).indicator A (volume.restrict U):=by
-      apply (integrable_indicator_iff isClosed_closure.measurableSet).mpr
-      rw [Measure.restrict_restrict isClosed_closure.measurableSet,inter_comm]
+    have H:Integrable ((tsupport φ).indicator A) (volume.restrict U):=by
+      apply (integrable_indicator_iff (show MeasurableSet (tsupport φ) from isClosed_closure.measurableSet)).mpr
+      rw [Measure.restrict_restrict (show MeasurableSet (tsupport φ) from isClosed_closure.measurableSet),inter_comm]
       exact hAi
     rwa [J] at H
   refine ⟨hAiU,?_⟩
