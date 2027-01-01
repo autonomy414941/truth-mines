@@ -111,7 +111,7 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
   have hsI(y:E n):Integrable (fun x=>k (x-y)):=by
     have hmp:MeasurePreserving (fun x:E n=>x+(-y)) volume volume:=
       measurePreserving_add_right (volume:Measure (E n)) (-y)
-    have H:Integrable (fun x=>k (x+(-y))):=hk.comp_measurePreserving hmp
+    have H:Integrable (fun x=>k (x+(-y))):=(hmp.integrable_comp_emb (Homeomorph.addRight (-y)).measurableEmbedding).mpr hk
     simpa only [sub_eq_add_neg] using H
   have hsE(y:E n):(∫x,k (x-y))=∫x,k x:=by
     have H:=(measurePreserving_add_right (volume:Measure (E n)) (-y)).integral_comp
@@ -126,7 +126,7 @@ theorem gamma_convolution_weak (hn:3≤n){f:E n→ℝ}(hf:Integrable f)(φ:E n�
       _≤_:=by
         rw [mul_comm (k (x-y))]
         gcongr
-        exact hb x
+        exact hk0 _
   have hSlice(y:E n):Integrable (fun x=>gamma n (x-y)*Δ φ x):=by
     have hi:=((hsI y).const_mul (max M 0)).add (hLi.abs.const_mul A)
     exact hi.mono' (((hgm.comp (measurable_id.sub measurable_const)).mul hLc.measurable).aestronglyMeasurable)
