@@ -1,13 +1,13 @@
 schema_version = 1
 family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description = "Constructive pure-stdlib zero-float certificates (33 claims, 66 checks; 0 floats, 0 complex, 0 assert) for 4D pure Yang-Mills across all compact simple Lie groups: UV tree-gauge/Bernstein/Bianchi/KP control, strong-coupling closures, continuous-S^3 Klein-4 rainbow Bessel/Poincare/Bloch-heatbath crossover, sub-box Theorem A DAG, Makeenko-Migdal latent-heat bounds, and terminal bar_beta welds."
+description = "Constructive pure-stdlib zero-float certificates (34 claims, 68 checks; 0 floats, 0 complex, 0 assert) for 4D pure Yang-Mills across all compact simple Lie groups: UV tree-gauge/Bernstein/Bianchi/KP control, strong-coupling closures, continuous-S^3 Klein-4 rainbow Bessel/Poincare/Bloch-heatbath crossover, sub-box Theorem A DAG, Makeenko-Migdal latent-heat bounds, and terminal bar_beta welds."
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
 summary = "Prove over Q[z_0^+-1,..,z_3^+-1] ..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c1-pos"
 kind = "positive"
@@ -27,7 +27,7 @@ summary = "Construct two compactly supported..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c2-pos"
 kind = "positive"
@@ -47,7 +47,7 @@ summary = "Certify in zero-float rational in..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c3-pos"
 kind = "positive"
@@ -67,7 +67,7 @@ summary = "Prove unconditional zero-float, z..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c4-pos"
 kind = "positive"
@@ -87,7 +87,7 @@ summary = "Construct 3*L^4 - 3 sequentially ..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c5-pos"
 kind = "positive"
@@ -107,7 +107,7 @@ summary = "Certify via a 750-term degree- ra..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c6-pos"
 kind = "positive"
@@ -127,7 +127,7 @@ summary = "Prove homogeneous all-k scaling X..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c7-pos"
 kind = "positive"
@@ -147,7 +147,7 @@ summary = "Prove 1/hat_Delta - tilde_D_mu >=..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c8-pos"
 kind = "positive"
@@ -167,7 +167,7 @@ summary = "Partition all 1,536 spatial plaqu..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c9-pos"
 kind = "positive"
@@ -187,7 +187,7 @@ summary = "Construct a balanced 4-branch 15-..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c10-pos"
 kind = "positive"
@@ -207,7 +207,7 @@ summary = "Partition 8^3 plaquettes via BCC ..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c11-pos"
 kind = "positive"
@@ -227,7 +227,7 @@ summary = "Construct over Q the exact 4D dya..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c12-pos"
 kind = "positive"
@@ -247,7 +247,7 @@ summary = "Prove Chu-Vandermonde Turan Besse..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c13-pos"
 kind = "positive"
@@ -267,7 +267,7 @@ summary = "Prove oblique tree-propagator fac..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c14-pos"
 kind = "positive"
@@ -287,7 +287,7 @@ summary = "Decompose all 4,590 rooted non-ba..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c15-pos"
 kind = "positive"
@@ -307,7 +307,7 @@ summary = "Prove over Q[i]^{3x3} boundary-co..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c16-pos"
 kind = "positive"
@@ -327,7 +327,7 @@ summary = "Enumerate via 5-step half-paths a..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c17-pos"
 kind = "positive"
@@ -347,7 +347,7 @@ summary = "Construct over Z[z_0^+-1,..,z_3^+..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c18-pos"
 kind = "positive"
@@ -367,7 +367,7 @@ summary = "Audit the factor-of-2 temporal ex..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c19-pos"
 kind = "positive"
@@ -387,7 +387,7 @@ summary = "Certify in zero-float rational Ch..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c20-pos"
 kind = "positive"
@@ -407,7 +407,7 @@ summary = "Prove the 4D normalized-blocking ..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c21-pos"
 kind = "positive"
@@ -427,7 +427,7 @@ summary = "Prove exact 4D multi-scale dyadic..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c22-pos"
 kind = "positive"
@@ -447,7 +447,7 @@ summary = "Prove the direct Two-Box chi^2 <=..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c23-pos"
 kind = "positive"
@@ -467,7 +467,7 @@ summary = "Prove exact p = 1 Dyson-Schwinger..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c24-pos"
 kind = "positive"
@@ -487,7 +487,7 @@ summary = "Prove closed-form 4D Klein-4 rain..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c25-pos"
 kind = "positive"
@@ -507,7 +507,7 @@ summary = "Prove across all 18 compact simpl..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c26-pos"
 kind = "positive"
@@ -527,7 +527,7 @@ summary = "Prove all-18-G star-contraction C..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c27-pos"
 kind = "positive"
@@ -547,7 +547,7 @@ summary = "Prove all-w S^3 Barta Poincare ga..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c28-pos"
 kind = "positive"
@@ -567,7 +567,7 @@ summary = "Prove 8-rainbow Bloch HS superop ..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c29-pos"
 kind = "positive"
@@ -587,7 +587,7 @@ summary = "Isotropic 4-cube gap bypass, all-..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c30-pos"
 kind = "positive"
@@ -607,7 +607,7 @@ summary = "9|D_L| exterior-square log-convex..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c31-pos"
 kind = "positive"
@@ -627,7 +627,7 @@ summary = "175-box L/4 Theorem A DAG, all-n>..."
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c32-pos"
 kind = "positive"
@@ -647,7 +647,7 @@ summary = "Defect-free 9|D_L| Hopf-cubature & Discrete-IVT ring log-convexity, B
 tier = "standard"
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "759abfaf26520052a625eae06c86a3c894bf763f045a49a29c5cf9f93fd81605"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
 [[claims.checks]]
 name = "c33-pos"
 kind = "positive"
@@ -661,3 +661,23 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "repa
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: False positive-momentum-gap assumption ||n + theta||_2 >= 1/2 fails at theta=(1/10,0,0), n=(0,0,0)"]
+[[claims]]
+id = "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"
+summary = "Stage-2 universal-cover +3*ln|Gamma| offset & Q_8->V_4 identity, repaired two-trajectory Maxwell Q_6 ceiling 1196032/(17*beta*L^2), and zero-Weierstrass Riccati Amos sandwich."
+tier = "standard"
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5a037ef5b134ffc8426d6b087d82075fd58172aae33013af82c4f58513932443"
+[[claims.checks]]
+name = "c34-pos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"]
+timeout_seconds = 90
+expect_stdout_contains = ["[stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos] stage2_cover=(cohom_Z2_Z3_offset=+3,mono_z0=8_z0.01>8.04_z0.9<1.0002,Q8_V4_cover_ham_rem=0,Thm5_Pomega>968/1000,Thm5p_23ax_alpha>383/1000,Thm6_vac_lift=PASS) repaired_twotraj=(Q4=3/2,Q6_L2=8016/35_L4_rem=0,allL_Q6<=1196032/(17*beta*L^2),Ising4chain_m8_int>79/100) weierstrass_amos=(Amos_Riccati_Wcap_deg12_pos=PASS,Ups0_0.72<996/1000<1<Ups0_0.80,Ups0int_2.45<979/1000<1<Ups0int_2.55) certified."]
+[[claims.checks]]
+name = "c34-neg"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos", "--tamper-unprojected-so3-hypothesis-w", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unprojected non-simply-connected Hypothesis W (alpha_L^{G,rho} <= 0.0230) is incompatible with cover confinement"]

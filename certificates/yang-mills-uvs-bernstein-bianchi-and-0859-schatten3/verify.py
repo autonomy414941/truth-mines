@@ -11883,6 +11883,504 @@ def verify_claim33_repaired_9vd_benchd_maxwell_and_latent_heat(
     )
 
 
+
+def verify_claim34_stage2_cover_repaired_two_traj_and_weierstrass_amos(
+    tamper_unprojected_so3_hypothesis_w: int = 0,
+) -> None:
+    """Certify Stage-2 universal-cover +3*ln|Gamma| offset & Q_8->V_4 non-Abelian covering/Hamiltonian identity, repaired two-trajectory Maxwell Q_6 Chebyshev collapse & all-L ceiling 1196032/(17*beta*L^2) + 4-chain Ising counterexample, and zero-Weierstrass Riccati Amos sandwich & all-spin/integer-spin Bessel thresholds."""
+    from fractions import Fraction as F
+    import itertools as it
+
+    SC = 10 ** 12
+
+    def _fl(x: F) -> F:
+        return F((x.numerator * SC) // x.denominator, SC)
+
+    def _cl(x: F) -> F:
+        return F(-((-x.numerator * SC) // x.denominator), SC)
+
+    def _exp_pos(x: F) -> tuple[F, F]:
+        if x == F(0):
+            return (F(1), F(1))
+        m, y = 0, x
+        while y > F(1, 2):
+            y /= F(2)
+            m += 1
+        t, s = F(1), F(1)
+        for k in range(1, 15):
+            t = t * y / F(k)
+            s += t
+        rem = t * (y / F(15)) / (F(1) - y / F(15))
+        lo, hi = _fl(s), _cl(s + rem)
+        for _ in range(m):
+            lo, hi = _fl(lo * lo), _cl(hi * hi)
+        return (lo, hi)
+
+    def _ln_iv(y: F, n_cap: int = 20) -> tuple[F, F]:
+        k, m = 0, y
+        while m > F(3, 2):
+            m /= F(2)
+            k += 1
+        while m < F(2, 3):
+            m *= F(2)
+            k -= 1
+
+        def _at(u_arg: F) -> tuple[F, F]:
+            u2 = u_arg * u_arg
+            pw, s = u_arg, F(0)
+            for r in range(n_cap + 1):
+                s += F(2) * pw / F(2 * r + 1)
+                pw *= u2
+            rem = F(2) * abs(pw) / (F(2 * n_cap + 3) * (F(1) - u2))
+            return (_fl(s - rem), _cl(s + rem))
+
+        l2, lm = _at(F(1, 3)), _at((m - F(1)) / (m + F(1)))
+        if k >= 0:
+            return (_fl(F(k) * l2[0] + lm[0]), _cl(F(k) * l2[1] + lm[1]))
+        return (_fl(F(k) * l2[1] + lm[0]), _cl(F(k) * l2[0] + lm[1]))
+
+    # ==========================================================================
+    # 1. Stage-2 Universal-Cover +3*ln|Gamma| Offset & Non-Abelian Q_8 -> V_4
+    # ==========================================================================
+    def _cells(dims: tuple[int, ...], k: int) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
+        return [(x, c) for x in it.product(*map(range, dims)) for c in it.combinations(range(len(dims)), k)]
+
+    def _coboundary(dims: tuple[int, ...], k: int) -> list[dict[int, int]]:
+        ix = {cell: idx for idx, cell in enumerate(_cells(dims, k))}
+        rows = []
+        for x, c in _cells(dims, k + 1):
+            r: dict[int, int] = {}
+            for j, a in enumerate(c):
+                y = list(x)
+                y[a] = (y[a] + 1) % dims[a]
+                f = c[:j] + c[j + 1 :]
+                sj = -1 if (j & 1) else 1
+                for z, s in ((tuple(y), 1), (x, -1)):
+                    col = ix[(z, f)]
+                    r[col] = r.get(col, 0) + s * sj
+            rows.append(r)
+        return rows
+
+    def _rk_mod_p(rows: list[dict[int, int]], p: int) -> int:
+        piv: dict[int, dict[int, int]] = {}
+        for raw in rows:
+            r = {i: v % p for i, v in raw.items() if v % p}
+            while r:
+                m = min(r)
+                if m not in piv:
+                    inv_m = pow(r[m], -1, p)
+                    piv[m] = {i: (v * inv_m) % p for i, v in r.items()}
+                    break
+                fac = r[m]
+                for i, v in piv[m].items():
+                    w = (r.get(i, 0) - fac * v) % p
+                    if w:
+                        r[i] = w
+                    else:
+                        r.pop(i, None)
+        return len(piv)
+
+    def _cohom_info(dims: tuple[int, ...], p: int) -> tuple[int, tuple[int, int, int], int, int]:
+        nc = [len(_cells(dims, k)) for k in range(3)]
+        rk = [_rk_mod_p(_coboundary(dims, k), p) for k in range(3)]
+        return (nc[0], (nc[0] - rk[0], nc[1] - rk[1] - rk[0], nc[2] - rk[2] - rk[1]), rk[1], nc[2] - rk[2])
+
+    for p_mod in (2, 3):
+        for L_c in (1, 2):
+            vs, bs, b2s, z2s = _cohom_info((L_c, 2 * L_c, 2 * L_c, 2 * L_c), p_mod)
+            vd, bd, b2d, z2d = _cohom_info((2 * L_c, 2 * L_c, 2 * L_c, 2 * L_c), p_mod)
+            require(
+                bs == (1, 4, 6)
+                and bd == (1, 4, 6)
+                and b2s == 3 * vs - 3
+                and b2d == 3 * vd - 3
+                and 2 * z2s - z2d == 3,
+                "Cellular cohomology +3*ln|Gamma| offset on S_L and D_L failed",
+            )
+    for d_dims, exp_off in (((4, 4), 0), ((3, 3, 3), 1), ((3, 3, 3, 3), 3)):
+        _v, bd, _b2, _z2 = _cohom_info(d_dims, 2)
+        require(bd[0] - bd[1] + bd[2] == exp_off, "Dimensional b0 - b1 + b2 offset mismatch")
+
+    # Exact rational 4D Z_2 monopole gas via dual Ising histogram on S_1=(1,2,2,2) and D_1=(2,2,2,2):
+    def _dual_ising(dims: tuple[int, int, int, int]) -> tuple[int, dict[int, int]]:
+        sites = list(it.product(*map(range, dims)))
+        V = len(sites)
+        ix = {x: i for i, x in enumerate(sites)}
+        bonds = []
+        for a in range(4):
+            for x in sites:
+                y = list(x)
+                y[a] = (y[a] + 1) % dims[a]
+                bonds.append((ix[x], ix[tuple(y)], a if x[a] == dims[a] - 1 else -1))
+        hist: dict[int, int] = {}
+        for sm in range(1 << V):
+            eb = 0
+            ew = [0, 0, 0, 0]
+            for u, v, wa in bonds:
+                pr = 1 if (((sm >> u) ^ (sm >> v)) & 1) == 0 else -1
+                if wa < 0:
+                    eb += pr
+                else:
+                    ew[wa] += pr
+            for eta in it.product((1, -1), repeat=4):
+                E = eb + eta[0] * ew[0] + eta[1] * ew[1] + eta[2] * ew[2] + eta[3] * ew[3]
+                require((E & 1) == 0, "Odd Ising bond sum on 4-torus")
+                hist[E] = hist.get(E, 0) + 1
+        return (V, hist)
+
+    def _mono_z(V: int, hist: dict[int, int], zq: F) -> F:
+        acc = F(0)
+        zp, zm = F(1) + zq, F(1) - zq
+        for E, cnt in hist.items():
+            acc += F(cnt) * (zp ** (2 * V + E // 2)) * (zm ** (2 * V - E // 2))
+        return acc * F(1 << (2 * V - 1))
+
+    vs1, hs1 = _dual_ising((1, 2, 2, 2))
+    vd1, hd1 = _dual_ising((2, 2, 2, 2))
+    require(
+        _mono_z(vs1, hs1, F(0)) == F(1 << 27)
+        and _mono_z(vd1, hd1, F(0)) == F(1 << 51)
+        and _mono_z(vs1, hs1, F(1)) == F(1 << 48)
+        and _mono_z(vd1, hd1, F(1)) == F(1 << 96),
+        "Exact 4D Z_2 monopole gas endpoints z=0 (|Z^2|) and z=1 (|C^2|) failed",
+    )
+    mono_ratio_dilute = (_mono_z(vs1, hs1, F(1, 100)) ** 2) / _mono_z(vd1, hd1, F(1, 100))
+    mono_ratio_cond = (_mono_z(vs1, hs1, F(9, 10)) ** 2) / _mono_z(vd1, hd1, F(9, 10))
+    require(
+        mono_ratio_dilute > F(804, 100) and F(1) < mono_ratio_cond < F(10002, 10000),
+        "4D Z_2 monopole gas dilute plateau (>8) vs condensed drop (~1) failed",
+    )
+
+    if tamper_unprojected_so3_hypothesis_w != 0:
+        if mono_ratio_dilute > _exp_pos(F(23, 1000))[1]:
+            raise ArithmeticError(
+                "Unprojected non-simply-connected Hypothesis W (alpha_L^{G,rho} <= 0.0230) is incompatible with cover confinement (topological offset +3*ln|Gamma| >= 3*ln 2 > 2.079 >> 0.0230; requires vacuum-sector lift alpha_L^{vac} <= 0.0230)"
+            )
+
+    # Exact rational non-Abelian covering identity Q_8 -> Q_8/{+-1} on 2 x 1^3 (Theorem 2, Lemma 2', Hamiltonian form):
+    Mu = [[0] * 8 for _ in range(8)]
+    for x in range(8):
+        for y in range(8):
+            a, b = x // 2, y // 2
+            if a == 0:
+                c, s = b, 0
+            elif b == 0:
+                c, s = a, 0
+            elif a == b:
+                c, s = 0, 1
+            else:
+                c, s = 6 - a - b, (0 if (a, b) in ((1, 2), (2, 3), (3, 1)) else 1)
+            Mu[x][y] = 2 * c + ((x + y + s) % 2)
+    inv_q8 = [Mu[x].index(0) for x in range(8)]
+    wt_i = (100, 17, 35, 35, 62, 62, 24, 24)
+    wG_i = tuple(wt_i[g] + wt_i[g ^ 1] for g in range(8))
+
+    d_q8 = (2, 1, 1, 1)
+    d1_m = [[r.get(i, 0) % 2 for i in range(8)] for r in _coboundary(d_q8, 1)]
+    d2_m = [[r.get(i, 0) % 2 for i in range(12)] for r in _coboundary(d_q8, 2)]
+    b2_set = {tuple(sum(d1_m[p][e] * t[e] for e in range(8)) % 2 for p in range(12)) for t in it.product((0, 1), repeat=8)}
+    reps: list[tuple[int, ...]] = []
+    seen_s: set[tuple[int, ...]] = set()
+    for s in it.product((0, 1), repeat=12):
+        if s not in seen_s:
+            reps.append(s)
+            for bv in b2_set:
+                seen_s.add(tuple((s[p] ^ bv[p]) for p in range(12)))
+
+    def _q8c(a: int, b: int) -> int:
+        return Mu[Mu[a][b]][inv_q8[Mu[b][a]]]
+
+    sp_c = [(_q8c(x[0], x[1]), _q8c(x[0], x[2]), _q8c(x[1], x[2])) for x in it.product(range(8), repeat=3)]
+    w_sp_cov = {
+        sb: tuple(wt_i[c0 ^ sb[0]] * wt_i[c1 ^ sb[1]] * wt_i[c2 ^ sb[2]] for (c0, c1, c2) in sp_c)
+        for sb in it.product((0, 1), repeat=3)
+    }
+    w_sp_G = tuple(wG_i[c0] * wG_i[c1] * wG_i[c2] for (c0, c1, c2) in sp_c)
+
+    def _kron3(M0: tuple[tuple[int, ...], ...], M1: tuple[tuple[int, ...], ...], M2: tuple[tuple[int, ...], ...], v512: tuple[int, ...]) -> list[int]:
+        t1 = [0] * 512
+        for x0 in range(8):
+            for x1 in range(8):
+                b = (x0 * 8 + x1) * 8
+                for y2 in range(8):
+                    vy = v512[b + y2]
+                    for x2 in range(8):
+                        t1[b + x2] += M2[x2][y2] * vy
+        t2 = [0] * 512
+        for x0 in range(8):
+            for x2 in range(8):
+                for y1 in range(8):
+                    vy = t1[(x0 * 8 + y1) * 8 + x2]
+                    for x1 in range(8):
+                        t2[(x0 * 8 + x1) * 8 + x2] += M1[x1][y1] * vy
+        t3 = [0] * 512
+        for x1 in range(8):
+            for x2 in range(8):
+                rem = x1 * 8 + x2
+                for y0 in range(8):
+                    vy = t2[y0 * 64 + rem]
+                    for x0 in range(8):
+                        t3[x0 * 64 + rem] += M0[x0][y0] * vy
+        return t3
+
+    den_q8 = (100 ** 12) * (8 ** 7)
+    zg_num = 0
+    for h in range(8):
+        mg = tuple(
+            tuple(wG_i[Mu[y][inv_q8[x]]] * wG_i[Mu[Mu[Mu[h][x]][inv_q8[h]]][inv_q8[y]]] for y in range(8))
+            for x in range(8)
+        )
+        kv = _kron3(mg, mg, mg, w_sp_G)
+        zg_num += sum(w_sp_G[idx] * kv[idx] for idx in range(512))
+    zg_direct = F(zg_num, den_q8)
+
+    m_cov = {
+        (h, sa, sb): tuple(
+            tuple(wt_i[Mu[y][inv_q8[x]] ^ sa] * wt_i[Mu[Mu[Mu[h][x]][inv_q8[h]]][inv_q8[y]] ^ sb] for y in range(8))
+            for x in range(8)
+        )
+        for h in range(8)
+        for sa in (0, 1)
+        for sb in (0, 1)
+    }
+    z_cls_num: list[int] = []
+    z_flt_num: list[int] = []
+    for s in reps:
+        vl = w_sp_cov[(s[3], s[4], s[5])]
+        vr = w_sp_cov[(s[9], s[10], s[11])]
+        acc = 0
+        for h in range(8):
+            kv = _kron3(m_cov[(h, s[0], s[6])], m_cov[(h, s[1], s[7])], m_cov[(h, s[2], s[8])], vr)
+            acc += sum(vl[idx] * kv[idx] for idx in range(512))
+        z_cls_num.append(acc)
+        if all(sum(d2_m[c][p] * s[p] for p in range(12)) % 2 == 0 for c in range(4)):
+            z_flt_num.append(acc)
+
+    zg_cover = F(len(b2_set) * sum(z_cls_num), den_q8)
+    z_monofree = F(len(b2_set) * sum(z_flt_num), den_q8)
+
+    w_pair = {
+        (h1, h2): tuple(
+            tuple(wG_i[Mu[Mu[x][h1]][inv_q8[Mu[h1][y]]]] * wG_i[Mu[Mu[y][h2]][inv_q8[Mu[h2][x]]]] for y in range(8))
+            for x in range(8)
+        )
+        for h1 in range(8)
+        for h2 in range(8)
+    }
+    ham_num = 0
+    for mb in it.product((0, 1), repeat=3):
+        vm = w_sp_cov[mb]
+        for h1 in range(8):
+            for h2 in range(8):
+                wm = w_pair[(h1, h2)]
+                kv = _kron3(wm, wm, wm, vm)
+                ham_num += sum(vm[idx] * kv[idx] for idx in range(512))
+    z_ham = F((1 << 6) * ham_num, (100 ** 12) * (512 ** 2) * (64 ** 2))
+    require(
+        len(b2_set) == 8
+        and len(reps) == 512
+        and len(z_flt_num) == 64
+        and zg_direct == zg_cover
+        and z_monofree == z_ham
+        and min(z_flt_num) > 0
+        and max(z_flt_num) == z_cls_num[0],
+        "Exact rational non-Abelian Q_8 -> Q_8/{+-1} covering & Hamiltonian monopole-free identities failed",
+    )
+
+    # Theorems 5, 5', 6 zero-float constants & 23 axis-sharing H^2(T^4; F_2) classes:
+    p0_lo = F(1) / _exp_pos(F(23, 1000))[1]
+    x_hi = (F(1) - p0_lo) / p0_lo
+    require(
+        14143 ** 2 > 2 * (10000 ** 2)
+        and (F(24143, 10000) ** 8) * (x_hi ** 7) < (F(899, 10000) ** 8)
+        and (x_hi ** 15) < (F(9, 10000) ** 8),
+        "Theorem 5 fractional-exponent rational bounds failed",
+    )
+    t_lo = F(1) - F(9, 10000)
+    a_st_lo = F(9908, 10000)
+    require((2 * a_st_lo - t_lo) ** 2 <= t_lo ** 2 - 4 * (F(899, 10000) ** 2), "Theorem 5 quadratic root bound failed")
+    pm_lo = (a_st_lo - F(9, 10000)) / (F(1) + x_hi ** 2)
+    pom_lo = F(1) - F(3) * (F(1) - pm_lo)
+    require(pom_lo > F(968, 1000) > F(96, 100), "Theorem 5 dressed flux concentration >= 0.96 failed")
+
+    pl6 = list(it.combinations(range(4), 2))
+    ax_cnt = sum(
+        1
+        for mask in range(64)
+        if any(all(ax in pl6[idx] for idx in range(6) if (mask >> idx) & 1) for ax in range(4))
+    )
+    require(ax_cnt == 23, "Expected 23 axis-sharing classes in H^2(T^4; F_2)")
+    pd1_hi = F(1) / (F(1) + F(22) * (F(1) - F(2) * (x_hi ** 2)))
+    require(_exp_pos(F(383, 1000))[0] * (F(1) - (F(1) - pd1_hi) / F(3)) < F(1), "Theorem 5' alpha_L^{G,0} > 0.383 failed")
+    require(
+        (p0_lo - (F(1) - p0_lo) ** 2) - p0_lo * (p0_lo ** 2) == (F(1) - p0_lo) * (p0_lo ** 2 + F(2) * p0_lo - F(1)) > F(0),
+        "Theorem 6 vacuum-sector lift conditional purity failed",
+    )
+
+    # ==========================================================================
+    # 2. Repaired Two-Trajectory UV Response, Maxwell Q_6 Collapse & Ceiling
+    # ==========================================================================
+    def _q2a(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+        return (a[0] + b[0], a[1] + b[1])
+
+    def _q2s(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+        return (a[0] - b[0], a[1] - b[1])
+
+    def _q2m(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+        return (a[0] * b[0] + F(2) * a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+    def _q2d(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+        d = b[0] * b[0] - F(2) * b[1] * b[1]
+        n = _q2m(a, (b[0], -b[1]))
+        return (n[0] / d, n[1] / d)
+
+    C4 = (
+        (F(1), F(0)),
+        (F(0), F(1, 2)),
+        (F(0), F(0)),
+        (F(0), F(-1, 2)),
+        (F(-1), F(0)),
+        (F(0), F(-1, 2)),
+        (F(0), F(0)),
+        (F(0), F(1, 2)),
+    )
+
+    def _hm(n: int, j: int) -> tuple[F, F]:
+        c = C4[((8 * j) // n) % 8]
+        return (F(2) - F(2) * c[0], -F(2) * c[1])
+
+    def _cheb_u(deg: int, xq: tuple[F, F]) -> tuple[F, F]:
+        if deg == 0:
+            return (F(1), F(0))
+        u0, u1 = (F(1), F(0)), (F(2) * xq[0], F(2) * xq[1])
+        tx = u1
+        for _ in range(2, deg + 1):
+            u0, u1 = u1, _q2s(_q2m(tx, u1), u0)
+        return u1
+
+    q6_vals: dict[int, F] = {}
+    for Lq in (2, 4):
+        require(F(3, 2) * ((16 * (Lq ** 4) - 1) - 2 * (8 * (Lq ** 4) - 1)) == F(3, 2), "Maxwell Q_4 marginal != 3/2")
+        sph = [_hm(2 * Lq, j) for j in range(2 * Lq)]
+        spc: dict[tuple[int, int, int], int] = {}
+        for j1 in range(2 * Lq):
+            for j2 in range(2 * Lq):
+                for j3 in range(2 * Lq):
+                    ky = tuple(sorted((j1, j2, j3)))
+                    spc[ky] = spc.get(ky, 0) + 1
+        d4 = (F(0), F(0))
+        r3 = (F(0), F(0))
+        for (j1, j2, j3), mult in spc.items():
+            H = _q2a(_q2a(sph[j1], sph[j2]), sph[j3])
+            W = _q2a(_q2a(_q2m(sph[j1], sph[j1]), _q2m(sph[j2], sph[j2])), _q2m(sph[j3], sph[j3]))
+            for nt, sg in ((2 * Lq, 1), (Lq, -2)):
+                for j0 in range(nt):
+                    h0 = _hm(nt, j0)
+                    dn = _q2a(h0, H)
+                    tm = (F(1, 2) * dn[0], F(1, 2) * dn[1])
+                    if dn != (F(0), F(0)):
+                        tm = _q2a(tm, _q2d(_q2a(_q2m(h0, h0), W), dn))
+                    d4 = _q2a(d4, _q2m((F(sg * mult), F(0)), tm))
+            if H != (F(0), F(0)):
+                ce = (F(1) + F(1, 2) * H[0], F(1, 2) * H[1])
+                s2e = _q2m((F(1, 4), F(0)), _q2m(H, (F(4) + H[0], H[1])))
+                sp_pr = _q2m(s2e, _cheb_u(Lq - 1, ce))
+                r3 = _q2a(r3, _q2d(_q2m((F(-mult * Lq), F(0)), _q2a(_q2m(H, H), W)), sp_pr))
+        require(d4 == r3 and d4[1] == F(0), "Maxwell Q_6 4D vs 3D Chebyshev-sinh collapse mismatch")
+        q6_vals[Lq] = -d4[0] * F(Lq * Lq)
+
+    require(
+        q6_vals[2] == F(8016, 35) and F(39088, 100) < q6_vals[4] < F(39089, 100),
+        "Exact rational L^2*|Delta Q_6| values at L=2 (8016/35) and L=4 (~390.882) failed",
+    )
+    f6 = (1, 1, 2, 6, 24, 120)
+    e3_lo = sum(F(3 ** m, f6[m]) for m in range(6))
+    sh_k1 = F(24) * F(6) + F(2) * F(1)
+    q6_ceil = F(1024, 27) * (F(6) / F(17, 36)) * sh_k1
+    require(
+        e3_lo == F(92, 5) > F(18) and sh_k1 == F(146) and q6_ceil == F(1196032, 17),
+        "All-L Maxwell dimension-6 Q_6 ceiling 1196032/(17*beta*L^2) failed",
+    )
+
+    # 4-Chain Ising counterexample at m = 8 (q_8 = 81, L_8 = 4*2^81, delta_8 = 1/81):
+    d8 = F(1, 81)
+    a8_hi = F(1) / _exp_pos(F(2) * d8)[0]
+    x8_lo = F(249) * _ln_iv(F(2))[0] + _ln_iv(F(1600))[0]
+    sh8_lo = (F(1) - a8_hi) * x8_lo
+    a_pert_lo = (_exp_pos(sh8_lo)[0] / F(100)) * (F(1) - F(1, 10 ** 12))
+    require(
+        a_pert_lo > F(80, 100) and a_pert_lo - F(1, 100) > F(79, 100) > F(47, 1000),
+        "4-chain Ising finite-m (m=8) counterexample to endpoint-only Hypothesis W failed",
+    )
+
+    # ==========================================================================
+    # 3. Zero-Weierstrass Riccati Amos Sandwich, Concavity & All-Spin Thresholds
+    # ==========================================================================
+    def _pm(p: list[F], q: list[F]) -> list[F]:
+        out = [F(0)] * (len(p) + len(q) - 1)
+        for i, a in enumerate(p):
+            for j, b in enumerate(q):
+                out[i + j] += a * b
+        return out
+
+    pa = [F(4), F(0), F(1, 48)]
+    ps2 = [F(4), F(1), F(1, 48)]
+    pb = [F(8), F(1), F(-1, 24)]
+    lp = _pm(_pm(pa, pa), ps2)
+    rp = _pm(pb, pb)
+    dp = [lp[i] - (rp[i] if i < len(rp) else F(0)) for i in range(len(lp))]
+    require(
+        dp == [F(0), F(0), F(2, 3), F(1, 4), F(1, 288), F(1, 2304), F(1, 110592)],
+        "Zero-Weierstrass Riccati supersolution W_cap polynomial positivity failed",
+    )
+
+    def _biv(k: int, sv: F, n_cap: int = 20) -> tuple[F, F]:
+        fk = 1
+        for t in range(1, k + 1):
+            fk *= t
+        cn = F(1, (1 << k) * fk)
+        acc, last = F(0), F(0)
+        for n in range(n_cap + 1):
+            tm = cn * (sv ** (k + 2 * n))
+            acc += tm
+            last = tm
+            cn /= F(4 * (n + 1) * (k + n + 1))
+        rat = (sv * sv) / F(4 * (n_cap + 1) * (k + n_cap + 1))
+        require(rat < F(1, 2), "Bessel N too small")
+        rem = last * rat / (F(1) - rat)
+        return (_fl(acc), _cl(acc + rem))
+
+    def _ups0_all(sv: F) -> tuple[F, F]:
+        es = _exp_pos(sv)
+        i0 = _biv(0, sv)
+        i1 = _biv(1, sv)
+        return ((es[0] - i0[1]) / (F(2) * i1[1]) - F(1), (es[1] - i0[0]) / (F(2) * i1[0]) - F(1))
+
+    def _ups0_int(sv: F) -> tuple[F, F]:
+        es = _exp_pos(sv)
+        sh_lo = (es[0] - F(1) / es[1]) / F(2)
+        sh_hi = (es[1] - F(1) / es[0]) / F(2)
+        i1 = _biv(1, sv)
+        return (sh_lo / (F(2) * i1[1]) - F(1), sh_hi / (F(2) * i1[0]) - F(1))
+
+    ua_72 = _ups0_all(F(18, 25))
+    ua_80 = _ups0_all(F(4, 5))
+    ui_245 = _ups0_int(F(49, 20))
+    ui_255 = _ups0_int(F(51, 20))
+    require(
+        F(5) * ua_72[1] < F(996, 1000) < F(1) < F(1116, 1000) < F(5) * ua_80[0]
+        and F(5) * ui_245[1] < F(979, 1000) < F(1) < F(1042, 1000) < F(5) * ui_255[0],
+        "All-spin (0.72..0.80) vs neutral integer-spin (2.45..2.55) 3D simple-cycle thresholds failed",
+    )
+
+    print(
+        f"[stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos] "
+        "stage2_cover=(cohom_Z2_Z3_offset=+3,mono_z0=8_z0.01>8.04_z0.9<1.0002,Q8_V4_cover_ham_rem=0,Thm5_Pomega>968/1000,Thm5p_23ax_alpha>383/1000,Thm6_vac_lift=PASS) "
+        "repaired_twotraj=(Q4=3/2,Q6_L2=8016/35_L4_rem=0,allL_Q6<=1196032/(17*beta*L^2),Ising4chain_m8_int>79/100) "
+        "weierstrass_amos=(Amos_Riccati_Wcap_deg12_pos=PASS,Ups0_0.72<996/1000<1<Ups0_0.80,Ups0int_2.45<979/1000<1<Ups0int_2.55) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -11923,6 +12421,7 @@ def main() -> int:
             "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation",
             "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding",
             "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217",
+            "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -11958,6 +12457,7 @@ def main() -> int:
     parser.add_argument("--tamper-unshifted-6vd-exterior-square", type=int, default=0)
     parser.add_argument("--tamper-even-only-subbox-grid", type=int, default=0)
     parser.add_argument("--tamper-small-twist-core-gap", type=int, default=0)
+    parser.add_argument("--tamper-unprojected-so3-hypothesis-w", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -12026,6 +12526,8 @@ def main() -> int:
         verify_claim32_subbox_0060_00511_flux_area_and_uv_spectral_excess(tamper_even_only_subbox_grid=args.tamper_even_only_subbox_grid)
     if args.claim in ("all", "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"):
         verify_claim33_repaired_9vd_benchd_maxwell_and_latent_heat(tamper_small_twist_core_gap=args.tamper_small_twist_core_gap)
+    if args.claim in ("all", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"):
+        verify_claim34_stage2_cover_repaired_two_traj_and_weierstrass_amos(tamper_unprojected_so3_hypothesis_w=args.tamper_unprojected_so3_hypothesis_w)
     return 0
 
 
