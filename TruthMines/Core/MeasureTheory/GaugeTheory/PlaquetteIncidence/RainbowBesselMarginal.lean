@@ -281,8 +281,11 @@ theorem unshiftedWilsonPartition_imaginary_positive (hL : ∀ ν,2 ∣ L ν) (c 
     rw [abs_mul,abs_of_nonneg hr0]
     calc _ ≤ (3/5)*6 := mul_le_mul hy hr6 hr0 (by norm_num)
          _ = _ := by norm_num
-  have hi := integral_mono (integrable_const _) (hG.integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)) hg
+  have hGint : Integrable G (chordHaar 2 C) :=
+    hG.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hcint : Integrable (fun _ : ChordLinkSub C → SUN 2 =>
+    (529/10000 : ℝ)^(Fintype.card (Site4D L))) (chordHaar 2 C) := integrable_const _
+  have hi := integral_mono hcint hGint hg
   simp only [integral_const,probReal_univ,one_smul] at hi
   exact ⟨rfl,hi,(pow_pos (by norm_num : (0:ℝ)<529/10000) _).trans_le hi⟩
 
