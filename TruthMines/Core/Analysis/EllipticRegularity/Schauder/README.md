@@ -152,9 +152,11 @@ Theorem 21.4(2), equation (21.9), printed p. 44](https://webusers.imj-prg.fr/~ol
 with order d=2 and the operator Δ_M − ν, with sign convention adjusted
 as above. The source also gives a distributional regularity
 statement and an orthogonal range decomposition (21.10) for general
-elliptic operators; the present compact nonzonal theorem is only the
-a priori estimate on actual C^{m+2,α} functions, not those stronger
-statements. For the classical local freeze/absorb/interpolate method,
+elliptic operators. The round-product specialization below establishes
+positive-shift solvability, the Fredholm index for every real shift,
+and the exact constant kernel and mean-zero range at shift zero.
+It does not assert the distributional regularity theorem or identify
+the nonzero negative-shift eigenvalues. For the classical local freeze/absorb/interpolate method,
 see Robert Haslhofer, *PDE II – Schauder estimates*, Theorem 0.1 and
 equations (0.17)–(0.21), [pp. 1, 3](https://www.math.toronto.edu/roberth/pde2/schauder_estimates.pdf#page=3).
 The implementation uses the already formalized whole-space resolvent
@@ -168,9 +170,77 @@ estimate.
 | `SphereProductLaplace`, `SphereProductTangentTrace` | `laplaceCLM`, `laplaceCLM_homogeneous`, `exists_sphereAdaptedBasis`, `laplaceCLM_tangentTrace` |
 | `SphereProductSchauder`, `SphereProductIntrinsicNorm` | `exists_sphereProductSchauder_lower`, `exists_sphereProductSchauder`, `exists_intrinsicSphereProductSchauder` |
 
+## Full round-product solvability and Fredholm index
+
+For arbitrary (not necessarily invariant or zonal) functions on M:
+
+* `positiveShiftEquiv` constructs the actual continuous linear
+  isomorphism C^{m+2,α}(M) ≃ C^{m,α}(M) induced by Δ_M − ν for ν > 0.
+* `sphereProduct_fredholm_index_zero` proves the native Fredholm
+  predicate and index zero for **every real ν**, including potential
+  negative spectral shifts.
+* At ν = 0, `zeroShift_range_eq_mean_ker` and
+  `zeroShift_kernel_constants` identify the exact range as the
+  kernel of the ordinary surface probability mean and the exact
+  kernel as the line of constant functions. The normalized isomorphism
+  `zeroShiftMeanZeroEquiv` acts by the actual Laplacian on the two
+  closed mean-zero spaces. The mean is taken against
+  the product of actual normalized surface measures on the two spheres,
+  transported by genuine linear isometries and the specified radius.
+
+The maximum principle gives ‖u‖∞ ≤ ν⁻¹‖(Δ_M − ν)u‖∞ at positive
+shift. Independent transverse and axial directions are arbitrary:
+powers of any unit coordinate are obtained by a true reflection
+isometry, and their Laplacians lower the relevant degree by two.
+Mathlib's bounded-total-degree multivariate polynomial space proves
+finite dimensionality of the corresponding power-mode spaces. Their
+actual shifted operators are surjective at positive shift by injectivity
+and finite-dimensionality.
+
+For general Hölder data, extend radially with the compact cutoff
+and average translations with the normalized kernel
+(max(1 − ‖x‖²/R², 0))^(n+1), choosing the fixed radius R larger than the
+distances between the support and the sphere product. Mathlib's
+`tendsto_setIntegral_pow_smul_of_unique_maximum_of_isCompact_of_continuousOn`
+provides the peak-function limit. The existing affine Hölder averaging
+theorem gives uniform actual big Hölder bounds; convolution restricted
+to the sphere is a polynomial power-mode function because the cutoff
+in this kernel is inactive on the relevant compact pair of points.
+Bounded finite-dimensional solutions have a subsequence of convergent
+ambient jets and solve the literal shifted equation on the whole
+product. No highest-norm density of smooth functions is assumed.
+
+Strict lower-order inclusion is compact in the true Hölder norm.
+The general compact-parametrix and index theorem already proved in
+[Core Fredholm](../../../OperatorTheory/Fredholm/README.md) therefore
+extends the positive-shift Fredholm index to every real shift.
+
+For zero shift, the existing genuine sphere latitude disintegration
+in [Core Von Mises–Fisher](../../../Probability/VonMisesFisher/README.md)
+and integration of the derivative of a boundary-vanishing trigonometric
+polynomial give the exact mean recurrence of the sphere power modes.
+Their unshifted operator has mean zero. Induction on the polynomial
+degree expresses every finite power-mode forcing as an operator image
+plus one constant. After correcting the bounded polynomial approximants
+by their true means, the native Fredholm package provides uniformly
+bounded exact solutions in its complementary source. Passing to a
+compact jet limit gives every mean-zero datum. Index zero and the
+nonzero constant kernel yield equality of the entire range and the
+mean-zero hyperplane, with kernel precisely the constants.
+
+| Main modules | Interfaces |
+| --- | --- |
+| `SphereProductMaximum` | intrinsic uniform maximum principle, positive-shift coercivity |
+| `SphereProductPowerModes`, `SphereProductModeSpace`, `SphereProductModeLifts`, `SphereProductFiniteSolve` | genuine arbitrary-direction finite invariant spaces and their positive-shift solutions |
+| `CompactPolynomialKernel`, `SphereProductPolynomialApprox` | bounded polynomial approximation via native peak functions |
+| `SphereProductSolvability` | `positiveShiftEquiv`, compact strict order loss, `sphereProduct_fredholm_index_zero` |
+| `SphereProductMean`, `SphereProductZeroShiftFinite`, `SphereProductZeroShift` | true surface mean, `zeroShift_range_eq_mean_ker`, `zeroShift_kernel_constants`, `zeroShiftMeanZeroEquiv` |
+
 ## Zonal application: weighted angular Schauder and Fredholm
 
-The zonal subspace consists of functions constant on the two latitudes.
+The zonal subspace consists of functions constant on the two latitudes,
+equivalently invariant under the actual independent transverse
+orthogonal actions O(i+1) × O(j+1), including at the poles.
 The actual angular-coordinate space `EvenPeriodic2 m α` (separately
 even and 2π-periodic) is continuously linearly isomorphic to this
 closed subspace via the genuine homogeneous lift and circle restriction.
@@ -194,7 +264,7 @@ For positive ν, the operator is a continuous linear isomorphism.
 At ν = 0 its kernel is precisely the constants, and its range is
 precisely the functions with zero weighted mean for sinⁱ θ sinʲ y on
 [0,π]². The restriction to weighted-mean-zero spaces is a continuous
-linear isomorphism. In both cases it is Fredholm of index zero in
+linear isomorphism. It is Fredholm of index zero for every real shift in
 Mathlib's genuine Fredholm sense. These are actual proved solvability
 statements for the zonal application, not assumed consequences of a
 general compact PDE theorem. The positive-shift inverse uses the
@@ -213,23 +283,23 @@ periods give the equation everywhere.
 
 | Main modules | Interfaces |
 | --- | --- |
-| `ZonalHolderLift`, `SphereProductZonal`, `SphereProductZonalRestrict`, `SphereProductZonalOperator` | actual zonal lift at finite regularity, `zonalHolderEquiv`, `zonalLaplace_conjugacy` |
+| `ZonalHolderLift`, `SphereProductZonal`, `SphereProductZonalAction`, `SphereProductZonalRestrict`, `SphereProductZonalOperator` | actual zonal lift at finite regularity, `zonalHolderEquiv`, `zonalLaplace_conjugacy` |
 | `AngularFromSphere`, `AngularOperator` | `exists_weightedAngular_schauder_allShifts`, `weightedAngularOperator`, `weightedAngularOperator_apply_of_nonpolar` |
 | `AngularMean`, `AngularGreen`, `AngularKernel` | `angularMeanCLM`, `AngularMeanZero`, native weighted energy and kernel identities |
 | `CosineOperator`, `PolynomialSolves` | triangular action, exact polynomial solution |
 | `FejerProbability`, `FejerModes`, `FejerJets`, `FejerPolynomials` | `fejerPolynomial_mem`, `fejerPolynomial_norm`, `fejerPolynomial_uniform_jets` |
 | `AngularCoercivity`, `AngularSolves` | normalized coercive bound and `exists_weightedAngular_solution` |
-| `AngularFredholm`, `AngularEstimateAll` | `weightedAngularEquiv_pos`, `weightedAngularEquiv_zero`, `weightedAngular_range_zero`, `weightedAngular_ker_zero_eq`, `weightedAngular_isFredholm_index_zero`, `exists_weightedAngular_schauder_estimate` |
+| `AngularFredholm`, `AngularAllRealFredholm`, `AngularEstimateAll` | `weightedAngularEquiv_pos`, `weightedAngularEquiv_zero`, `weightedAngular_range_zero`, `weightedAngular_ker_zero_eq`, `weightedAngular_isFredholm_index_zero`, `weightedAngular_isFredholm_index_zero_allShifts`, `exists_weightedAngular_schauder_estimate` |
 
 The angular expression and eigenvalues are the classical Gegenbauer
 case (parameter i/2) and Chebyshev case i=0:
 [NIST DLMF Table 18.8.1, rows 4–5](https://dlmf.nist.gov/18.8.T1).
 The proof computes the actual monomial action directly. For the
 general compact theorem, see Biquard's equation (21.9) above and
-his separate range theorem (21.10). Here the round-product a priori
-inequality is proved on arbitrary functions, and the stronger
-solvability statement is proved for the genuine zonal subspace.
-No general nonzonal Fredholm/range theorem is claimed.
+his separate range theorem (21.10). Here the full round-product a priori estimate, positive-shift
+solvability, all-real Fredholm index, and zero-shift range and kernel
+are proved for arbitrary functions; the angular operator is identified
+with the actual invariant subspace by the finite-regularity conjugacy.
 
 The implementation reuses Mathlib's actual stereographic projections,
 Fréchet derivatives, orthonormal bases, Laplacian, compactness and
