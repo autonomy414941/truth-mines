@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeRadialThinCylinder
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerTwistRadial3
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerThinTwistStrip
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerReferenceGeometry
 import Mathlib.Tactic
 
 /-! # Actual thin-cylinder bound for the native twist square
@@ -70,7 +71,7 @@ theorem nativeCorner_thin_radial_twist_uniform {r0 δ B d Mmax:ℝ}
   have h0:∀z,0≤f z:=fun _=>sq_nonneg _
   have hsub:D⊆e⁻¹'E:=by
     intro z hz
-    have hC:=cornerNormalPlaneEquiv_coords false z
+    have hC:=cornerNormalPlane_coords false z
     change e z 0∈Icc (-1:ℝ) 1 ∧ e z 1∈Icc 0 ε
     change z 0∈Ico 0 ε ∧ z 1∈Icc a b at hz
     rw [hC.1,hC.2]
@@ -88,7 +89,7 @@ theorem nativeCorner_thin_radial_twist_uniform {r0 δ B d Mmax:ℝ}
   have HL:=radialThinCylinder_integral_le hε hf h0 hfi
   have hu:∀z:E₃,f (radialFlatPoint3 z)=u z:=by
     intro z
-    have hC:=cornerNormalPlaneEquiv_coords false (radialFlatPoint3 z)
+    have hC:=cornerNormalPlane_coords false (radialFlatPoint3 z)
     change (logCornerB S T left north r0 (cornerShiftEquiv t (e (radialFlatPoint3 z))))^2=_
     rw [cornerShiftEquiv_apply,hC.1,hC.2,cornerEdgeTwistSquare3_apply]
     rfl
