@@ -39,7 +39,7 @@ private theorem sum_partial (c d:ℝ){z:Plane}(hz:0<z 0)(i:Fin 2):
 private theorem sum_partial_germ (c d:ℝ){z:Plane}(hz:0<z 0)(j:Fin 2):
     D j (targetWeightSum c d)=ᶠ[𝓝 z] fun x=>D j (targetWeight c) x+D j (targetWeight d) x:=
   (show ∀ᶠ x in 𝓝 z,x∈targetPositive from targetPositive_open.mem_nhds hz).mono
-    (fun x hx=>sum_partial c d hx j)
+    (fun _ hx=>sum_partial c d hx j)
 
 private theorem sum_partial_diff (c d:ℝ){z:Plane}(hz:0<z 0)(j:Fin 2):
     DifferentiableAt ℝ (D j (targetWeightSum c d)) z:=
@@ -136,7 +136,7 @@ theorem targetPotential_hessian_ge (c d:ℝ){z:Plane}(hz:0<z 0)(v:Plane):
     mul_le_mul_of_nonpos_left (targetWeightSum_hessian_le c d hz v) (div_nonpos_of_nonpos_of_nonneg (by norm_num) W0.le)
   calc _=(-2/W)*((1/4:ℝ)*W*targetQuadratic (targetMetric z) v)+
         2/W^2*(targetDerivative (targetWeightSum c d) z v)^2:=by rw [Q];field_simp [W0.ne'];ring
-       _≤_ := (add_le_add_right H _).trans_eq E.symm
+       _≤_ := by rw [E];exact add_le_add H le_rfl
 
 /-- Exact squared-gradient gap of the two-pole potential. The product
 of the two weights cubed is ((P_0P_1)^{3/2}). -/
@@ -175,7 +175,6 @@ theorem targetPotential_gradient_gap (c d:ℝ){z:Plane}(hz:0<z 0):
         rw [targetWeight_sq c hz,targetWeight_sq d hz]
         unfold targetP
         field_simp [R0,R1,W0.ne']
-        ring
        _=_:=by dsimp [u,v,W];ring
 
 theorem targetPotential_gradient_gap_strict (c d:ℝ)(hc:c≠d){z:Plane}(hz:0<z 0):
