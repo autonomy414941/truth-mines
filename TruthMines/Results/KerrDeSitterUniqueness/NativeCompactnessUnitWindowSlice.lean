@@ -195,7 +195,7 @@ theorem compactnessWindow_slice_flux (x : ℝ) (hx : x∈Icc (0:ℝ) Real.pi) :
   have B := compactnessWeightedSlice_sub (f:=fun _:OrbitPlane=>1) (g:=compactnessEnergy S T)
     continuous_const ef x
   rw [Hf,A,B,compactnessWeightedSlice_const] at I
-  exact I
+  simpa only [mul_one] using I
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end
