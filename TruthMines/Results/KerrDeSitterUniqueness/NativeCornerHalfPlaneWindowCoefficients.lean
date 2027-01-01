@@ -33,7 +33,7 @@ theorem nativeCorner_logDensity_gradSq_eq (S:Space)(T:GlobalTwist S)(left north:
   have hF:DifferentiableAt ℝ F (euclideanPlane z):=
     ((logCornerR_smooth S T left north r0).differentiable (by simp) _).log
       (logCornerR_pos S T left north r0 hz).ne'
-  dsimp only
+  change gradSq (F∘euclideanPlane) z=currentNorm (fun i=>orbD i F) (euclideanPlane z)^2
   rw [currentNorm_eq,Real.sq_sqrt (Finset.sum_nonneg fun _ _=>sq_nonneg _)]
   simp only [gradSq,plane_partial hF]
 
@@ -82,7 +82,8 @@ theorem nativeCorner_halfPlane_window_coefficients {Λ r0 δ B d Mmax:ℝ}
     dsimp only at HL
     rw [he] at HL
     change cornerAngularDistance (z 1)*Real.sqrt (gradSq f z)≤C
-    rw [nativeCorner_logDensity_gradSq_eq S T left north r0 hdom,Real.sqrt_sq_eq_abs,abs_of_nonneg (norm_nonneg _)]
+    rw [nativeCorner_logDensity_gradSq_eq S T left north r0 hdom,Real.sqrt_sq_eq_abs]
+    rw [abs_of_nonneg (show 0≤currentNorm (fun i=>orbD i F) (euclideanPlane z) from norm_nonneg _)]
     exact HL
   · let K0:=cornerPackedRect (-1/2) (1/2) 0 (Real.pi/2)
     let A:=horizonAffineEquiv t 0 false
@@ -104,12 +105,12 @@ theorem nativeCorner_halfPlane_window_coefficients {Λ r0 δ B d Mmax:ℝ}
     have hEq:∀z:E₂,|V (A z)|^(4:ℕ)=(1/16:ℝ)*|Q z|^(4:ℕ):=by
       intro z
       change |logCornerQ S left north r0 (cornerShiftEquiv t z)/2|^(4:ℕ)=_
-      simp only [Q,cornerNormalizedPull,div_one,abs_div,abs_ofNat,div_pow]
+      simp only [Q,cornerNormalizedPull,div_one,abs_div,abs_of_nonneg (by norm_num : (0:ℝ)≤2),div_pow]
       ring
     have hK0:MeasurableSet K0:=(cornerPackedRect_compact _ _ _ _).measurableSet
     have hi:IntegrableOn ((fun z=>|V z|^(4:ℕ))∘A) (A⁻¹' K):=by
       rw [hpre]
-      exact (hQI.const_mul (1/16)).congr_fun (fun z _=>(hEq z).symm) hK0
+      exact IntegrableOn.congr_fun (hQI.const_mul (1/16)) (fun z _=>(hEq z).symm) hK0
     have hcv:=hpres.setIntegral_preimage_emb A.measurableEmbedding (fun z=>|V z|^(4:ℕ)) K
     rw [hpre] at hcv
     refine ⟨(hpres.integrableOn_comp_preimage A.measurableEmbedding).mp hi,?_⟩
