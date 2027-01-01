@@ -111,6 +111,35 @@ theorem horizonNewton_lintegral_le_holder (z:E₄)(f:E₂→ℝ)
       change C*(∫ x,f x*K x ∂μ)≤_
       exact (mul_le_mul_of_nonneg_left H hC).trans_eq (by unfold μ C c;ring)
 
+/-- In particular the actual real Newton integrand is integrable on the
+lifted ball. Its ordinary integral obeys the same quantitative bound. -/
+theorem horizonNewton_integral_le_holder (z:E₄)(f:E₂→ℝ)
+    (hf:Measurable f)(hn:∀x,0≤f x){ε R p q:ℝ}
+    (hε:0<ε)(hε1:ε≤1)(hR:‖radialProj4 z‖+ε≤R)
+    (hpq:p.HolderConjugate q)
+    (hLp:MemLp f (ENNReal.ofReal p) (volume.restrict (ball (newtonFlatPoint z) ε))):
+    IntegrableOn (fun w=> (‖z-w‖^2)⁻¹*f (newtonFlatPoint w)) (ball z ε) ∧
+    (∫ w in ball z ε,(‖z-w‖^2)⁻¹*f (newtonFlatPoint w))≤
+      newtonLogConstant R*(1+2*q)*
+        (∫ x in ball (newtonFlatPoint z) ε,f x^p)^(1/p:ℝ)*(surfaceMass*ε)^(1/q:ℝ):=by
+  let g:=fun w:E₄=>(‖z-w‖^2)⁻¹*f (newtonFlatPoint w)
+  have gm:Measurable g:=(show Measurable (fun w:E₄=>(‖z-w‖^2)⁻¹) by fun_prop).mul
+    (hf.comp newtonFlatPoint_measurable)
+  have gn:∀ᵐ w ∂volume.restrict (ball z ε),0≤g w:=
+    Eventually.of_forall fun w=>mul_nonneg (inv_nonneg.mpr (sq_nonneg _)) (hn _)
+  have B:=horizonNewton_lintegral_le_holder z f hf hn hε hε1 hR hpq hLp
+  have gi:Integrable g (volume.restrict (ball z ε)):=
+    ⟨gm.aestronglyMeasurable,(hasFiniteIntegral_iff_ofReal gn).2 (lt_of_le_of_lt B ENNReal.ofReal_lt_top)⟩
+  refine ⟨gi,?_⟩
+  rw [←ofReal_integral_eq_lintegral_ofReal gi gn] at B
+  have hq:0<q:=hpq.symm.pos
+  have hp:0<p:=hpq.pos
+  have hI:0≤∫ x in ball (newtonFlatPoint z) ε,f x^p:=
+    integral_nonneg (fun x=>Real.rpow_nonneg (hn x) _)
+  have hC:=newtonLogConstant_pos R
+  have hS:=surfaceMass_pos
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 B
+
 theorem horizonNewton_holder_rate_zero {q:ℝ}(hq:0<q)(R M:ℝ):
     Tendsto (fun ε:ℝ=>newtonLogConstant R*(1+2*q)*M*(surfaceMass*ε)^(1/q:ℝ))
       (𝓝[>] 0) (𝓝 0):=by
