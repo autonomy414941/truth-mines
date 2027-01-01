@@ -27,6 +27,8 @@ open scoped Topology ContDiff NNReal BigOperators Laplacian
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Analysis.EllipticRegularity
 open TruthMines.Core.Analysis.EllipticRegularity.Frequency
+open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
+open TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 open TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 
@@ -86,7 +88,7 @@ theorem cornerStatic_edge_density_radial_weak
     change staticEdgeOrbitChart t0 upper (euclideanPlane z)=_
     rw [staticEdgeOrbitChart_coords,euclideanPlane_apply]
     ext i
-    fin_cases i <;> cases upper <;> simp [o,P,cornerNormalCLM,cornerNormalOffset,cornerNormalSign,microscopicEuclideanCLM] <;> ring
+    fin_cases i <;> cases upper <;> simp [o,P,cornerNormalCLM,cornerNormalOffset,cornerNormalSign,microscopicEuclideanCLM,microscopicEuclidean,euclideanPlane_apply] <;> ring
   have hPN(z:E₂):‖P z‖=‖z‖:=by
     have h:‖P z‖^2=‖z‖^2:=by
       rw [EuclideanSpace.norm_sq_eq,EuclideanSpace.norm_sq_eq]
@@ -151,11 +153,14 @@ theorem cornerStatic_edge_density_radial_weak
       ((mul_le_of_le_one_right (norm_nonneg _) hPnorm).trans J)
   have hzF(t:ℝ)(_ht:t∈Icc (-r) r):f (microscopicEuclidean (0,t))=0:=by
     change v (E (euclideanPlane (microscopicEuclidean (0,t))))=0
-    rw [microscopicEuclidean_plane,staticEdgeOrbitChart_coords]
+    rw [microscopicEuclidean_plane]
+    change v (staticEdgeOrbitChart t0 upper (0,t))=0
+    rw [staticEdgeOrbitChart_coords]
     cases upper
     · exact (hzero (t0+t)).1
     · simpa using (hzero (t0+t)).2
   have hmapW(p:OrbitPlane)(hp:p∈W):E p∈U:=by
+    change staticEdgeOrbitChart t0 upper p∈U
     rw [staticEdgeOrbitChart_coords]
     change 0<(if upper then Real.pi/2-p.1 else p.1)∧(if upper then Real.pi/2-p.1 else p.1)<Real.pi/2
     have hpos:=hp.1.1
@@ -166,12 +171,13 @@ theorem cornerStatic_edge_density_radial_weak
   have hB₀(p:OrbitPlane)(hp:p∈B):microscopicEuclidean (p.2,p.1)∈K₀:=by
     have h₀:=hp.1
     have h₁:=hp.2
-    exact ⟨⟨by linarith [h₁.1],h₁.2.trans hr₀'⟩,⟨by linarith [h₀.1],h₀.2.trans hr₀'⟩⟩
+    exact ⟨⟨(neg_le_neg hr₀').trans h₁.1,h₁.2.trans hr₀'⟩,⟨(neg_le_neg hr₀').trans h₀.1,h₀.2.trans hr₀'⟩⟩
   have hgC:ContinuousOn g B:=
     hgc.comp (microscopicEuclidean_smooth.continuous.comp (continuous_snd.prodMk continuous_fst)).continuousOn hB₀
   have hgB(p:OrbitPlane)(hp:p∈B):4*c/Real.pi≤g p∧g p≤2*C:=hgb _ (hB₀ p hp)
   have hfactor(p:OrbitPlane)(hp:p∈B):v (E p)=p.1*g p:=by
     have J:=hfac (microscopicEuclidean (p.2,p.1)) (hB₀ p hp)
+    change v (staticEdgeOrbitChart t0 upper p)=p.1*g p
     rw [staticEdgeOrbitChart_coords]
     exact J
   have hWB:W⊆B:=fun p hp=>⟨⟨by linarith [hp.1.1],hp.1.2.le⟩,Ioo_subset_Icc_self hp.2⟩
@@ -188,14 +194,15 @@ theorem cornerStatic_edge_density_radial_weak
     exact (hgB p (hWB hp)).2
   have hen:=staticDensity_radialLift4_finite_energy hr hΩ hK hf hfpos hfH hzF
     (show 0≤2*C by positivity) hbound
-  have hQe0(p:OrbitPlane):0≤Qe p:=by unfold Qe Q;positivity
+  have hQe0(p:OrbitPlane):0≤Qe p:=by
+    change 0≤2*Λ*Dstar*Real.exp (2*σ (E p))
+    positivity
   have hQec:ContinuousOn Qe W:=
     (continuousOn_const.mul (Real.continuous_exp.comp_continuousOn
       (continuousOn_const.mul hσ.continuousOn))).comp (staticEdgeOrbitChart_smooth t0 upper).continuous.continuousOn hmapW
   have hAmap:A⊆(staticEdgeOrbitEquiv t0 upper)⁻¹'cornerPackedRect (t0-r) (t0+r) 0 (Real.pi/2):=by
     intro p hp
-    change staticEdgeOrbitEquiv t0 upper p∈_
-    rw [staticEdgeOrbitEquiv_apply,staticEdgeOrbitChart_coords]
+    rw [Set.mem_preimage,staticEdgeOrbitEquiv_apply,staticEdgeOrbitChart_coords]
     change t0+p.2∈Icc (t0-r) (t0+r)∧
       (if upper then Real.pi/2-p.1 else p.1)∈Icc 0 (Real.pi/2)
     have h1:=hp.1.1
@@ -213,7 +220,7 @@ theorem cornerStatic_edge_density_radial_weak
     rfl
   have hQlift(k:ℝ)(hk:0<k):IntegrableOn (fun z=>|lift4 Qe z|^k) Z:=
     radialLift4_halfRect_integrable hr
-      (hQec.abs.rpow_const (fun _=>Or.inr hk.le)) (hQeI k hk)
+      (hQec.abs.rpow_const (fun _ _=>Or.inr hk.le)) (hQeI k hk)
   have hQeI1:IntegrableOn Qe A:=by
     have J:=hQeI 1 one_pos
     simpa only [Real.rpow_one,abs_of_nonneg (hQe0 _)] using J
@@ -222,6 +229,7 @@ theorem cornerStatic_edge_density_radial_weak
     apply (hQeI1.norm.const_mul (2*C)).mono'
       (hQeI1.aestronglyMeasurable.mul ((hgC.mono hAB).aestronglyMeasurable hm))
     filter_upwards [ae_restrict_mem (μ:=(volume:Measure OrbitPlane)) hm] with p hp
+    change ‖Qe p*g p‖≤2*C*‖Qe p‖
     rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (show 0≤g p from
       le_trans (by positivity : 0≤4*c/Real.pi) (hgB p (hAB hp)).1),mul_comm (2*C)]
     exact mul_le_mul_of_nonneg_left (hgB p (hAB hp)).2 (norm_nonneg _)
@@ -233,12 +241,22 @@ theorem cornerStatic_edge_density_radial_weak
     have H:=staticEdgeOrbit_conductivity t0 upper (nativeCornerStrip_open _ _)
       (q:=fun _=>1) contDiffOn_const hvSmooth (hmapW p hp)
     have hs:=hforbit.contDiffAt (hW.mem_nhds hp)
+    change conformalDiv 1 (fun _=>1) (v∘E) p=conductivityDiv (fun _=>1) v (E p) at H
     rw [orbDiv1_eq contDiffAt_const hs] at H
-    simp only [Function.comp_apply,one_mul,conductivityDiv,Fin.sum_univ_two] at H
-    rw [show conformalLaplacian 1 (v∘E) p=orbD 0 (orbD 0 (v∘E)) p+orbD 1 (orbD 1 (v∘E)) p by simp [conformalLaplacian],
-      H,←Fin.sum_univ_two,←euclidean_laplacian_eq_partial_sum (hvSmooth.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hmapW p hp)))]
+    simp only [one_mul] at H
+    have HL:conformalLaplacian 1 (v∘E) p=orbD 0 (orbD 0 (v∘E)) p+orbD 1 (orbD 1 (v∘E)) p:=by
+      change (1:ℝ)⁻¹^2*orbD 0 (orbD 0 (v∘E)) p+orbD 1 (orbD 1 (v∘E)) p=_
+      norm_num
+    rw [HL,H]
+    unfold conductivityDiv
+    simp only [one_mul]
+    rw [←euclidean_laplacian_eq_partial_sum (hvSmooth.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds (hmapW p hp)))]
     exact hEq _ (hmapW p hp)
   obtain ⟨hg₀,_,hPDE₀⟩:=staticDensity_off_axis_radial_equation hW (fun _ hp=>hp.1.1) hforbit hEorbit
+  have hgdef:(fun p:OrbitPlane=>(v∘E) p/p.1)=g₀:=by
+    funext p
+    simp only [g₀,f,φ,Function.comp_apply,microscopicEuclidean_plane]
+  rw [hgdef] at hg₀ hPDE₀
   have hZp:IsOpen Zp:=radialOpenCylinder4OffAxis_open _ _ _
   have hmapZ(p:E₄)(hp:p∈Zp):radialPoint4 p∈W:=
     ⟨⟨norm_pos_iff.mpr hp.2,hp.1.1⟩,hp.1.2⟩
