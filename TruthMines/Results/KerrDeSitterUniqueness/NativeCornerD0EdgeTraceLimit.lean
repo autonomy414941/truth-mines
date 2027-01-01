@@ -131,7 +131,9 @@ theorem cornerStatic_inwardDerivative_bounds (v:E₂→ℝ)
       cases upper <;> simp [b,cornerNormalOffset] <;> linarith [Real.pi_pos]
     exact (hv.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds hU)).differentiableAt (by simp)
   have hD:partialDeriv 1 f 0=cornerInwardDerivative v upper s:=by
-    rw [hF,polarAffine_partial s b upper hd 1,he]
+    rw [hF,polarAffine_partial s b upper hd 1]
+    change polarSign upper 1*partialDeriv 1 v (φ 0)=_
+    rw [he]
     cases upper <;> simp [polarSign,cornerInwardDerivative,cornerNormalSign,b]
   simpa only [HE,hD] using HG
 
@@ -145,14 +147,14 @@ private theorem log_sub_abs_le_lower {m x y:ℝ}(hm:0<m)(hx:m≤x)(hy:m≤y):
     rw [abs_of_nonpos (sub_nonpos.mpr (Real.log_le_log hx0 H)),abs_of_nonpos (sub_nonpos.mpr H),neg_sub,neg_sub]
     calc
       _≤y/x-1:=L
-      _=(y-x)/x:=by field_simp [hx0.ne'];ring
+      _=(y-x)/x:=by field_simp [hx0.ne']
       _≤(y-x)/m:=div_le_div_of_nonneg_left (sub_nonneg.mpr H) hm hx
   · have L:=Real.log_le_sub_one_of_pos (div_pos hx0 hy0)
     rw [Real.log_div hx0.ne' hy0.ne'] at L
     rw [abs_of_nonneg (sub_nonneg.mpr (Real.log_le_log hy0 H)),abs_of_nonneg (sub_nonneg.mpr H)]
     calc
       _≤x/y-1:=L
-      _=(x-y)/y:=by field_simp [hy0.ne'];ring
+      _=(x-y)/y:=by field_simp [hy0.ne']
       _≤(x-y)/m:=div_le_div_of_nonneg_left (sub_nonneg.mpr H) hm hy
 
 /-- The actual normalized regular edge potentials converge uniformly
@@ -198,7 +200,7 @@ theorem nativeCornerD0Normalized_edge_trace_uniform_limit
         ‖fderiv ℝ v z-fderiv ℝ (q n) z‖:=by
       unfold cornerInwardDerivative
       rw [←mul_sub,abs_mul,hsign,one_mul]
-      simpa only [partialDeriv,ContinuousLinearMap.sub_apply,Real.norm_eq_abs,norm_stdBasis,mul_one] using
+      simpa only [partialDeriv,sub_apply,Real.norm_eq_abs,norm_stdBasis,mul_one] using
         (fderiv ℝ v z-fderiv ℝ (q n) z).le_opNorm (stdBasis 1)
     rw [Real.dist_eq]
     exact H.trans_lt J
