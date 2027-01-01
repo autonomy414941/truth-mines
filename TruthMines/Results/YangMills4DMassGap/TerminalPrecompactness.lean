@@ -50,7 +50,8 @@ structure TorusData (X : I → Type*) [∀ i, TopologicalSpace (X i)]
   threshold : ℝ
   threshold_pos : 0 < threshold
   good_empty : ∀ V ∈ allPlaquettesSmall L threshold, bad V = ∅
-  z a : P → ℝ
+  z : P → ℝ
+  a : P → ℝ
   kp : KoteckyPreissCondition (supportGraph support) z a
 
 variable {L : Fin 4 → ℕ} [∀ d, NeZero (L d)]
@@ -181,6 +182,6 @@ theorem terminal_precompactness (D : ∀ p b, TorusData X (Ls p b))
     have hl : Tendsto (fun n => terminalLogDefect D (K' n) p)
         atTop (𝓝 (terminalLogDefect D Klim p)) := by
       exact (tendsto_const_nhds.mul (hlog false)).sub (hlog true)
-    exact ⟨le_of_tendsto' hl (fun n => hdefect (φ n) p),hl⟩
+    exact ⟨ge_of_tendsto' hl (fun n => hdefect (φ n) p),hl⟩
 
 end TruthMines.Results.YangMills4DMassGap.TerminalPrecompactness
