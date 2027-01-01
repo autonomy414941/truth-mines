@@ -24,7 +24,7 @@ namespace TruthMines.Results.YangMills4DMassGap.SubboxThreshold
 including its removable zero endpoint, under the paper's strict
 derivative bound. -/
 private theorem correction_mono {k θ E Y C:ℝ}
-    (hk:0<k)(hθ:0<θ)(hE:0<E)(hY:0<Y)
+    (hk:0<k)(hθ:0<θ)(hE:0<E)(_hY:0<Y)
     (hC:(Y/E)^θ≤C)
     (hcond:(1+θ)*C<k/(1+Y)):
     MonotoneOn (fun y:ℝ=>k*Real.log (1+y)-Real.log (1+y^(1+θ)/E^θ)) (Icc 0 Y) := by
@@ -49,7 +49,7 @@ private theorem correction_mono {k θ E Y C:ℝ}
     have h2a:ContinuousAt (fun y:ℝ=>1+y^(1+θ)/E^θ) y:=
       continuousAt_const.add ((Real.continuous_rpow_const (by linarith : 0≤1+θ)).continuousAt.div_const _)
     have h2:ContinuousAt (fun y:ℝ=>Real.log (1+y^(1+θ)/E^θ)) y:=
-      h2a.log (add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg (Real.rpow_nonneg hy0 _) hEP.le)).ne' 
+      h2a.log (add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg (Real.rpow_nonneg hy0 _) hEP.le)).ne'
     exact ((h1.const_mul k).sub h2).continuousWithinAt
   · intro y hy
     rw [interior_Icc] at hy

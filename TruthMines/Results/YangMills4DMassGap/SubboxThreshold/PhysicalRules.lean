@@ -19,7 +19,7 @@ set_option maxHeartbeats 1000000
 
 open Set
 open scoped BigOperators TruthMines.Core.MeasureTheory.GaugeTheory
-open TruthMines.Core.MeasureTheory.GaugeTheory WilsonThermal
+open TruthMines.Core.MeasureTheory.GaugeTheory WilsonThermal WilsonTransfer
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open TruthMines.Results.YangMills4DMassGap.ContinuumBridge
 open TruthMines.Results.YangMills4DMassGap.GrowingCube
@@ -87,7 +87,7 @@ theorem subboxZ_perm {t t':ℕ}[NeZero t][NeZero t']{c c':SectionSizes}
 
 /-- Integer-power certificate version of R1. -/
 theorem tail_R1 {s t:ℕ}[NeZero s][NeZero t](c:SectionSizes)
-    (hst:s≤t){Y B:ℝ}(hY:0≤Y)(hB:0≤B)
+    (hst:s≤t){Y B:ℝ}(_hY:0≤Y)(hB:0≤B)
     (h:subboxTail N d hb s c≤Y)(hcert:Y^t≤B^s):
     subboxTail N d hb t c≤B:=by
   apply (pow_le_pow_iff_left₀ (subboxTail_nonneg N d hb t c) hB (NeZero.ne s)).mp
@@ -107,7 +107,7 @@ theorem ratio_from_tail {t:ℕ}[NeZero t](c:SectionSizes)
     ring
   rw [he]
   exact h0.trans ((pow_le_pow_left₀ (by linarith [subboxTail_nonneg N d hb t c])
-    (add_le_add_left h 1) 2).trans hcert)
+    (add_le_add_right h 1) 2).trans hcert)
 
 private theorem ratio_eq_defect (t:ℕ)[NeZero t](c:SectionSizes):
     subboxRatio N d hb t c=1+(transfer N (scaledSpatial d c) hb).defect (d*t):=by
@@ -126,7 +126,8 @@ private theorem ratio_tail_identity (t:ℕ)[NeZero t](c:SectionSizes):
   rw [show 1+(T.Z (d*t)/T.value i^(d*t)-1)=T.Z (d*t)/T.value i^(d*t) by ring,
     show 1+(T.Z (2*(d*t))/T.value i^(2*(d*t))-1)=T.Z (2*(d*t))/T.value i^(2*(d*t)) by ring,
     show T.value i^(2*(d*t))=(T.value i^(d*t))^2 by rw [Nat.mul_comm,pow_mul]]
-  field_simp [(pow_pos hi _).ne',(T.pos _ (by positivity)).ne']
+  have hT:0<T.value i:=hi
+  field_simp [hT.ne']
 
 /-- Integer-power version of R3, using the relative-trace square bound
 and the native increasing rational function on [0,1]. -/
@@ -161,7 +162,7 @@ theorem tail_R3_cap {t:ℕ}[NeZero t](c:SectionSizes)
   have hp:=subboxTail_nonneg N d hb (2*t) c
   have H: (1+subboxTail N d hb t c)^2≤(1+E)^2:=
     (((div_le_iff₀ (by linarith : 0<1+subboxTail N d hb (2*t) c)).mp h).trans
-      (mul_le_mul_of_nonneg_left (add_le_add_left hC 1) hP)).trans hcert
+      (mul_le_mul_of_nonneg_left (add_le_add_right hC 1) hP)).trans hcert
   have :=(pow_le_pow_iff_left₀ (by linarith : 0≤1+subboxTail N d hb t c)
     (by linarith : 0≤1+E) (by decide : (2:ℕ)≠0)).mp H
   linarith
@@ -179,7 +180,8 @@ private theorem spectral_correction_identity {n v:ℕ}[NeZero n][NeZero v](c:Sec
   rw [show 1+(T.Z (d*n)/T.value i^(d*n)-1)=T.Z (d*n)/T.value i^(d*n) by ring,
     show 1+(T.Z (d*v)/T.value i^(d*v)-1)=T.Z (d*v)/T.value i^(d*v) by ring,
     div_pow,div_pow,←pow_mul,←pow_mul,show d*n*v=d*v*n by ring]
-  field_simp [(pow_pos hi _).ne',(T.pos _ (by positivity)).ne']
+  have hT:0<T.value i:=hi
+  field_simp [hT.ne']
 
 /-- The actual sharper R2' correction using the proved Hölder inequality. -/
 private theorem subbox_correction_le {m n v:ℕ}[NeZero m][NeZero n][NeZero v](c:SectionSizes)
@@ -234,7 +236,7 @@ theorem ratio_R2_sharp {t m n v:ℕ}[NeZero t][NeZero m][NeZero n][NeZero v]
     calc
       _≤(subboxZ N d hb n c₁^2)^v/subboxZ N d hb v c₂^n:=
         div_le_div_of_nonneg_right hZ2' (pow_nonneg hz₂.le _)
-      _=_:=by field_simp [pow_ne_zero _ hz₂.ne',pow_ne_zero _ hz₃.ne'];ring
+      _=_:=by field_simp [pow_ne_zero _ hz₂.ne',pow_ne_zero _ hz₃.ne']
   apply (pow_le_pow_iff_left₀ (subboxRatio_pos N d hb t b).le hP (NeZero.ne n)).mp
   refine H.trans (?_:subboxRatio N d hb t a^v*(subboxZ N d hb n c₂^v/subboxZ N d hb v c₂^n)≤P^n)
   calc
