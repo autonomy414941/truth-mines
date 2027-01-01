@@ -32,7 +32,7 @@ theorem logCornerAxisDefect_reflect (S:Space)(T:GlobalTwist S)(left north:Bool)(
     logCornerAxisDefect S T left north r0 B∘cornerThetaReflect 0=
       logCornerAxisDefect S T left north r0 B:=by
   funext z
-  exact sub_congr
+  exact congrArg₂ (fun x y:ℝ=>x-y)
     (congrFun (logCornerW_reflect_axis S T left north r0 (axisSquareEta B)) z)
     (congrFun (logCornerSigma_reflect_axis S left north r0) z)
 
@@ -40,7 +40,7 @@ theorem logCornerHorizonDefect_reflect (S:Space)(T:GlobalTwist S)(left north:Boo
     logCornerHorizonDefect S T left north r0∘cornerThetaReflect (Real.pi/2)=
       logCornerHorizonDefect S T left north r0:=by
   funext z
-  exact sub_congr
+  exact congrArg₂ (fun x y:ℝ=>x-y)
     (congrFun (logCornerw_reflect_horizon S T left north r0) z)
     (congrFun (logCornerSigma_reflect_horizon S left north r0) z)
 
@@ -153,8 +153,8 @@ theorem logCorner_horizon_reflected_defect_bound (S:Space)(T:GlobalTwist S)(left
     have H:(cornerThetaReflect (Real.pi/2) (t,θ)).2∈Ioo 0 Real.pi:=
       ⟨hs,by change 2*(Real.pi/2)-θ<Real.pi;linarith [hθ.1]⟩
     simpa only [one_mul] using corner_defect_bound_reflect
-      (logCornerHorizonDefect_reflected_smoothAt S T left north hr hrx hry ht H)
-      (logCornerw_reflected_smoothAt S T left north hr hrx hry ht H)
+      (logCornerHorizonDefect_reflected_smoothAt S T left north hr hrx hry (z:=cornerThetaReflect (Real.pi/2) (t,θ)) ht H)
+      (logCornerw_reflected_smoothAt S T left north hr hrx hry (z:=cornerThetaReflect (Real.pi/2) (t,θ)) ht H)
       (logCornerHorizonDefect_reflect S T left north r0)
       (logCornerw_reflect_horizon S T left north r0) (hp _ hs hs')
 
@@ -186,9 +186,11 @@ theorem cornerNormalizedPull_gradient_difference (M t:ℝ){f g:OrbitPlane→ℝ}
     unfold cornerNormalizedPull
     ring
   ext i
-  simp only [LocalDisk.planarGradient,PiLp.sub_apply,WithLp.ofLp_toLp,Pi.sub_apply]
+  simp only [LocalDisk.planarGradient,PiLp.sub_apply,WithLp.ofLp_toLp]
   unfold partialDeriv
-  rw [H,fderiv_sub ((cornerNormalizedPull_smoothAt M t hf).differentiableAt (by simp))
+  rw [H]
+  change _=fderiv ℝ (cornerNormalizedPull M t f-cornerNormalizedPull M t g) z (stdBasis i)
+  rw [fderiv_sub ((cornerNormalizedPull_smoothAt M t hf).differentiableAt (by simp))
     ((cornerNormalizedPull_smoothAt M t hg).differentiableAt (by simp)),ContinuousLinearMap.sub_apply]
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
