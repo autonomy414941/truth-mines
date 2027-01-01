@@ -87,6 +87,6 @@ theorem moser_ball_step (a w:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff ℝ ∞
   calc sobolevConstant3^2*(∫ x,gradSq v x)≤
         sobolevConstant3^2*((8*κ^2+2)*D^2*∫ x in ball c r,w x^2):=
       mul_le_mul_of_nonneg_left Ebound (sq_nonneg _)
-    _=_:=by unfold D moserStepConstant;field_simp [(sub_pos.mpr hsr).ne'];ring
+    _=_:=by unfold D moserStepConstant;field_simp [(sub_pos.mpr hsr).ne']
 
 end TruthMines.Results.KerrDeSitterUniqueness.MoserLocal
