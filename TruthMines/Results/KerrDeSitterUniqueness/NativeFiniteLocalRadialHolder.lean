@@ -4,6 +4,7 @@ public import TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteEvenPeriodic
 public import TruthMines.Core.Analysis.HolderSpaces.CompactExtension
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
 /-! # Local finite-order even radial lifting
@@ -46,7 +47,9 @@ private theorem odd_arcsin_sin_local {ψ:ℝ→ℝ}
     (hψ:∀t∈Icc (-(1:ℝ)/2) (1/2),ψ t=Real.arcsin t){t:ℝ}(ht:|t|≤1/4):
     ψ (Real.sin t)=t:=by
   have hs:|Real.sin t|≤1/2:=Real.abs_sin_le_abs.trans (ht.trans (by norm_num))
-  have hmem:Real.sin t∈Icc (-(1:ℝ)/2) (1/2):=by exact abs_le.mp hs
+  have hmem:Real.sin t∈Icc (-(1:ℝ)/2) (1/2):=by
+    have H:=abs_le.mp hs
+    exact ⟨by linarith [H.1],H.2⟩
   rw [hψ _ hmem,Real.arcsin_sin]
   · linarith [(abs_le.mp ht).1,Real.pi_gt_three]
   · linarith [(abs_le.mp ht).2,Real.pi_gt_three]
@@ -57,7 +60,7 @@ private theorem smooth_biperiodic_jet_bound (φ:ℝ×ℝ→ℝ×ℝ)(hφ:ContDif
     ∃B≥0,∀j≤m,∀z,‖iteratedFDeriv ℝ j φ z‖≤B:=by
   let P:=2*Real.pi
   have hP:0<P:=by dsimp [P];positivity
-  let K:Set(ℝ×ℝ):=Icc 0 P×ˢ Icc 0 P
+  let K:Set (ℝ×ℝ):=Icc 0 P×ˢ Icc 0 P
   have hK:IsCompact K:=isCompact_Icc.prod isCompact_Icc
   have H(j:Fin (m+1)):∃C≥0,∀z:ℝ×ℝ,‖iteratedFDeriv ℝ j.val φ z‖≤C:=by
     have hxj(y:ℝ):Function.Periodic (fun x=>iteratedFDeriv ℝ j.val φ (x,y)) P:=by
@@ -162,10 +165,10 @@ The resulting bounded Hölder representative agrees on the indicated
 closed cylinder; its norm is uniform in the tangential center and
 in radii at most 1/4. -/
 theorem exists_finiteLocal_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα₁:α≤1):
-    ∃C≥0,∀(U:BoundedHolder (ℝ×ℝ) ℝ m α)(t₀ r:ℝ),0<r→r≤1/4→
-      (∀x y,|x|≤r→|y-t₀|≤r→U (-x,y)=U (x,y))→
+    ∃ C≥0,∀ (U:BoundedHolder (ℝ×ℝ) ℝ m α) (t₀ r:ℝ),0<r → r≤1/4 →
+      (∀ x y, |x|≤r → |y-t₀|≤r → U (-x,y)=U (x,y)) →
       ∃V:BoundedHolder (X×ℝ) ℝ m α,
-        EqOn V (radialExtend (U:ℝ×ℝ→ℝ)) {z:X×ℝ|‖z.1‖≤r∧|z.2-t₀|≤r}∧‖V‖≤C*‖U‖:=by
+        EqOn V (radialExtend (U:ℝ×ℝ→ℝ)) {z:X×ℝ|‖z.1‖≤r∧ |z.2-t₀|≤r}∧‖V‖≤C*‖U‖:=by
   obtain ⟨ψ,hψ,hodd,hψeq⟩:=exists_odd_arcsin_cutoff
   let φ:ℝ×ℝ→ℝ×ℝ:=fun z=>(ψ (Real.sin z.1),ψ (Real.cos z.2))
   have hφ:ContDiff ℝ ∞ φ:=
@@ -220,7 +223,7 @@ theorem exists_finiteLocal_radial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα₁:α�
   refine ⟨V,?_,?_⟩
   · intro z hz
     change ‖z.1‖≤r∧|z.2-t₀|≤r at hz
-    have hx:|‖z.1‖|≤1/4:=(abs_of_nonneg (norm_nonneg z.1)) ▸ hz.1.trans hr'
+    have hx:|‖z.1‖|≤1/4:=by rw [abs_of_nonneg (norm_nonneg z.1)];exact hz.1.trans hr'
     have hy:|z.2-t₀|≤1/4:=hz.2.trans hr'
     change V z=U (‖z.1‖,z.2)
     have H:V z=v (z.1,Real.pi/2-(z.2-t₀)):=by
