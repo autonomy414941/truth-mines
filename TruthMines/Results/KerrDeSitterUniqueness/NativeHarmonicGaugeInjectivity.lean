@@ -105,8 +105,8 @@ theorem JointRegularFamily.rawRates_of_gaugeZero (S:Space)(Q:GlobalTwist S)(F:Jo
       (JointRegularFamily.parameterRate_globalSmooth F.W_smooth t).continuous.continuousOn
       continuous_const.continuousOn (fun q hq=>(O q hq).2.2.2) p hp
 
-theorem nativeHarmonicGauge_raw_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
-    (hbase:F.AtNative S Q t)(hrefl:F.ReflectedFamily)(hn:¬IsModel S)(hidx:HorizonIndexAtMostOne S)
+theorem nativeHarmonicGauge_raw_kernel_all (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
+    (hbase:F.AtNative S Q t)(hrefl:F.ReflectedFamily)(hidx:HorizonIndexAtMostOne S)
     (hy0:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (0,y)≠0)
     (hyπ:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (Real.pi,y)≠0)
     (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
@@ -115,7 +115,7 @@ theorem nativeHarmonicGauge_raw_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegular
     (hArea:horizonAreaDifferential S (F.regularVariation t) 0=0):
     deriv F.scale t=0∧∃c:ℝ,∀p∈closedOrbitRect2,parameterRate F.r t p=c∧
       parameterRate F.a t p=0∧parameterRate F.b t p=0∧parameterRate F.W t p=0:=by
-  obtain ⟨G,P,hCR,hη,hu,H,V⟩:=nativeHarmonicGauge_kernel S Q F hbase hrefl hn hidx hy0 hyπ hEq hAxis hArea
+  obtain ⟨G,P,hCR,hη,hu,H,V⟩:=nativeHarmonicGauge_kernel_all S Q F hbase hrefl hidx hy0 hyπ hEq hAxis hArea
   obtain ⟨c0,hzero⟩:=harmonicGauge_trivial S.μ S.μ_pos G hCR hη hu
   have S0:deriv F.scale t=0:=by
     unfold JointRegularFamily.movingShift at c0
@@ -138,8 +138,22 @@ theorem nativeHarmonicGauge_raw_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegular
       (F.regularVariation t).s p+(regularGaugeVariation S.μ (nativeRegularFields S Q) G P Q.J).s p=0 at E
     rwa [Z.1,Z.2.1,Z.2.2,add_zero,add_zero,add_zero] at E
 
-theorem nativeHarmonicGauge_normalized_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
+theorem nativeHarmonicGauge_raw_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
     (hbase:F.AtNative S Q t)(hrefl:F.ReflectedFamily)(hn:¬IsModel S)(hidx:HorizonIndexAtMostOne S)
+    (hy0:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (0,y)≠0)
+    (hyπ:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (Real.pi,y)≠0)
+    (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
+    (hAxis:∀x∈Icc (0:ℝ) Real.pi,∀y,y=0∨y=Real.pi→
+      (F.regularVariation t).s (x,y)=2*(F.regularVariation t).P (x,y))
+    (hArea:horizonAreaDifferential S (F.regularVariation t) 0=0):
+    deriv F.scale t=0∧∃c:ℝ,∀p∈closedOrbitRect2,parameterRate F.r t p=c∧
+      parameterRate F.a t p=0∧parameterRate F.b t p=0∧parameterRate F.W t p=0:=by
+  by_cases hm:IsModel S
+  · exact (hn hm).elim
+  · exact nativeHarmonicGauge_raw_kernel_all S Q F hbase hrefl hidx hy0 hyπ hEq hAxis hArea
+
+theorem nativeHarmonicGauge_normalized_kernel_all (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
+    (hbase:F.AtNative S Q t)(hrefl:F.ReflectedFamily)(hidx:HorizonIndexAtMostOne S)
     (hy0:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (0,y)≠0)
     (hyπ:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (Real.pi,y)≠0)
     (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
@@ -149,7 +163,7 @@ theorem nativeHarmonicGauge_normalized_kernel (S:Space)(Q:GlobalTwist S)(F:Joint
     (hNorm:(∫p in closedOrbitRect2,parameterRate F.r t p)=0):
     deriv F.scale t=0∧∀p∈closedOrbitRect2,parameterRate F.r t p=0∧
       parameterRate F.a t p=0∧parameterRate F.b t p=0∧parameterRate F.W t p=0:=by
-  obtain ⟨hs,c,h⟩:=nativeHarmonicGauge_raw_kernel S Q F hbase hrefl hn hidx hy0 hyπ hEq hAxis hArea
+  obtain ⟨hs,c,h⟩:=nativeHarmonicGauge_raw_kernel_all S Q F hbase hrefl hidx hy0 hyπ hEq hAxis hArea
   have C:Continuous (parameterRate F.r t):=(JointRegularFamily.parameterRate_globalSmooth F.r_smooth t).continuous
   have z:(0,0)∈closedOrbitRect2:=⟨⟨le_rfl,Real.pi_pos.le⟩,⟨le_rfl,Real.pi_pos.le⟩⟩
   have c0:c=0:=by
@@ -166,5 +180,20 @@ theorem nativeHarmonicGauge_normalized_kernel (S:Space)(Q:GlobalTwist S)(F:Joint
       rw [(h _ z).1] at Z
       exact neg_eq_zero.mp Z
   exact ⟨hs,fun p hp=>by simpa only [c0] using h p hp⟩
+
+theorem nativeHarmonicGauge_normalized_kernel (S:Space)(Q:GlobalTwist S)(F:JointRegularFamily){t:ℝ}
+    (hbase:F.AtNative S Q t)(hrefl:F.ReflectedFamily)(hn:¬IsModel S)(hidx:HorizonIndexAtMostOne S)
+    (hy0:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (0,y)≠0)
+    (hyπ:∀y∈Ioo (0:ℝ) Real.pi,d S.μ 1 Q.Y (Real.pi,y)≠0)
+    (hEq:∀p∈Exterior,EquationsAt S.μ ((F.regularVariation t).fields (actualTargetBackground S Q)) p)
+    (hAxis:∀x∈Icc (0:ℝ) Real.pi,∀y,y=0∨y=Real.pi→
+      (F.regularVariation t).s (x,y)=2*(F.regularVariation t).P (x,y))
+    (hArea:horizonAreaDifferential S (F.regularVariation t) 0=0)
+    (hNorm:(∫p in closedOrbitRect2,parameterRate F.r t p)=0):
+    deriv F.scale t=0∧∀p∈closedOrbitRect2,parameterRate F.r t p=0∧
+      parameterRate F.a t p=0∧parameterRate F.b t p=0∧parameterRate F.W t p=0:=by
+  by_cases hm:IsModel S
+  · exact (hn hm).elim
+  · exact nativeHarmonicGauge_normalized_kernel_all S Q F hbase hrefl hidx hy0 hyπ hEq hAxis hArea hNorm
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation

@@ -90,7 +90,6 @@ structure NativeSigmaBlowup (Λ J L c d : ℝ) where
   scale : ℕ→ℝ
   fixedLambda : ∀n,(space n).Λ=Λ
   fixedSpin : ∀n,(twist n).J=J
-  modulusUpper : ∀n,(space n).μ*Real.pi≤L
   centerInterior : ∀n,center n∈interiorDomain2 (space n)
   scalePos : ∀n,0<scale n
   scaleEq : ∀n,scale n=Real.exp (-physicalTargetScalar (space n) (space n).a (center n))
@@ -98,6 +97,9 @@ structure NativeSigmaBlowup (Λ J L c d : ℝ) where
     ball (center n) (scale n*R)⊆interiorDomain2 (space n) ∧
     ball (center n) (scale n*R)⊆
       physicalTargetPoint (space n) ⁻¹' (Icc 0 Real.pi ×ˢ Icc c d)
+  windowWidth : ∀R>0,∀ᶠ n in atTop,∃ a b:ℝ,
+    0≤a ∧ a≤b ∧ b≤Real.pi ∧ (space n).μ*(b-a)≤L ∧
+    ball (center n) (scale n*R)⊆physicalTargetPoint (space n) ⁻¹' (Icc a b ×ˢ Icc c d)
   sigmaBound : ∀R>0,∀ᶠ n in atTop,∀z∈ball (0:E₂) R,
     blowupSigma (space n) (twist n) (center n) (scale n) z≤Real.log 2
 
@@ -131,14 +133,14 @@ end NativeSigmaBlowup
 
 /-- Arbitrarily large actual conformal factors in a fixed physical
 interior band supply a genuine first rescaling sequence. -/
-theorem exists_nativeSigmaBlowup {Λ J L c d b : ℝ} (hb : 0<b)
-    (hbad : ∀C : ℝ,∃ (S : Space) (T : GlobalTwist S) (x : E₂),
-      S.Λ=Λ ∧ T.J=J ∧ S.μ*Real.pi≤L ∧
+theorem exists_nativeSigmaBlowup_of_window {Λ J L c d b : ℝ} (hb : 0<b)
+    (hbad : ∀C : ℝ,∃ (S : Space) (T : GlobalTwist S) (x : E₂) (a b' : ℝ),
+      S.Λ=Λ ∧ T.J=J ∧ 0≤a ∧ a≤b' ∧ b'≤Real.pi ∧ S.μ*(b'-a)≤L ∧
       ball x (2*b)⊆interiorDomain2 S ∧
-      ball x (2*b)⊆physicalTargetPoint S ⁻¹' (Icc 0 Real.pi ×ˢ Icc c d) ∧
+      ball x (2*b)⊆physicalTargetPoint S ⁻¹' (Icc a b' ×ˢ Icc c d) ∧
       C<physicalTargetScalar S S.a x) :
     Nonempty (NativeSigmaBlowup Λ J L c d) := by
-  choose S T x hΛ hJ hL hInt hBand hx using fun n : ℕ =>
+  choose S T x a b' hΛ hJ ha hab hb' hL hInt hBand hx using fun n : ℕ =>
     hbad (Real.log (4*((n:ℝ)+1)/b))
   have hlarge (n : ℕ) : 2*((n:ℝ)+1)<Real.exp (physicalTargetScalar (S n) (S n).a (x n))*b := by
     have ha : 0<4*((n:ℝ)+1)/b := by positivity
@@ -160,12 +162,10 @@ theorem exists_nativeSigmaBlowup {Λ J L c d b : ℝ} (hb : 0<b)
       rw [inv_mul_eq_div]
       exact (div_lt_iff₀ hE).2 (by linarith [hlarge n])
     exact H'.trans_lt hh
-  refine ⟨{
-    space := S, twist := T, center := y, scale := r,
-    fixedLambda := hΛ, fixedSpin := hJ, modulusUpper := hL,
-    centerInterior := fun n => hsub n (hy n), scalePos := hr, scaleEq := hre,
-    windows := ?_, sigmaBound := ?_ }⟩
-  · intro R hR
+  have hgeometry : ∀R>0,∀ᶠ n in atTop,
+      ball (y n) (r n*R)⊆interiorDomain2 (S n) ∧
+      ball (y n) (r n*R)⊆physicalTargetPoint (S n) ⁻¹' (Icc (a n) (b' n) ×ˢ Icc c d) := by
+    intro R hR
     obtain ⟨N,hN⟩ := exists_nat_ge R
     filter_upwards [eventually_ge_atTop N] with n hn
     have hh : R≤(n:ℝ)+1 := by
@@ -178,6 +178,20 @@ theorem exists_nativeSigmaBlowup {Λ J L c d b : ℝ} (hb : 0<b)
       have hyx := mem_ball.mp (hy n)
       exact mem_ball.mpr ((dist_triangle z (y n) (x n)).trans_lt (by linarith))
     exact ⟨hcontain.trans (hInt n),hcontain.trans (hBand n)⟩
+  refine ⟨{
+    space := S, twist := T, center := y, scale := r,
+    fixedLambda := hΛ, fixedSpin := hJ,
+    centerInterior := fun n => hsub n (hy n), scalePos := hr, scaleEq := hre,
+    windows := ?_, windowWidth := ?_, sigmaBound := ?_ }⟩
+  · intro R hR
+    filter_upwards [hgeometry R hR] with n hn
+    refine ⟨hn.1,?_⟩
+    intro z hz
+    have H:=hn.2 hz
+    exact ⟨⟨(ha n).trans H.1.1,H.1.2.trans (hb' n)⟩,H.2⟩
+  · intro R hR
+    filter_upwards [hgeometry R hR] with n hn
+    exact ⟨a n,b' n,ha n,hab n,hb' n,hL n,hn.2⟩
   · intro R hR
     obtain ⟨N,hN⟩ := exists_nat_ge R
     filter_upwards [eventually_ge_atTop N] with n hn
@@ -186,6 +200,19 @@ theorem exists_nativeSigmaBlowup {Λ J L c d b : ℝ} (hb : 0<b)
       linarith
     intro z hz
     exact (hB n z (ball_subset_ball hh hz)).2
+
+theorem exists_nativeSigmaBlowup {Λ J L c d b : ℝ} (hb : 0<b)
+    (hbad : ∀C : ℝ,∃ (S : Space) (T : GlobalTwist S) (x : E₂),
+      S.Λ=Λ ∧ T.J=J ∧ S.μ*Real.pi≤L ∧
+      ball x (2*b)⊆interiorDomain2 S ∧
+      ball x (2*b)⊆physicalTargetPoint S ⁻¹' (Icc 0 Real.pi ×ˢ Icc c d) ∧
+      C<physicalTargetScalar S S.a x) :
+    Nonempty (NativeSigmaBlowup Λ J L c d) := by
+  apply exists_nativeSigmaBlowup_of_window hb
+  intro C
+  obtain ⟨S,T,x,hΛ,hJ,hL,hInt,hBand,hC⟩:=hbad C
+  exact ⟨S,T,x,0,Real.pi,hΛ,hJ,le_rfl,Real.pi_pos.le,le_rfl,
+    by simpa only [sub_zero] using hL,hInt,hBand,hC⟩
 
 /-- The actual closed normalized interior strip has the same consequence. -/
 theorem exists_nativeSigmaBlowup_of_normalized {Λ J μ₀ L δ : ℝ}
@@ -205,6 +232,45 @@ theorem exists_nativeSigmaBlowup_of_normalized {Λ J μ₀ L δ : ℝ}
   refine ⟨S,T,physicalPointOfOrbit S p,hΛ,hJ,hL,h.1,h.2,?_⟩
   unfold physicalTargetScalar
   rwa [physicalTargetPoint_ofOrbit]
+
+/-- A fixed physical disk away from the horizon and axis sides lies
+in a genuine normalized interval of physical length exactly four
+times its half-radius, independently of the total modulus. -/
+theorem nativeInterior_physical_window (S : Space) {δ b : ℝ}
+    (_hδ : 0<δ) (hb : 0<b) (hsmall : 2*b≤δ/2) {x:E₂}
+    (hx:x 0∈Icc δ (S.μ*Real.pi-δ)) (hy:x 1∈Icc δ (Real.pi-δ)) :
+    ∃ a u:ℝ,0≤a ∧ a≤u ∧ u≤Real.pi ∧ S.μ*(u-a)≤4*b ∧
+      ball x (2*b)⊆interiorDomain2 S ∧
+      ball x (2*b)⊆physicalTargetPoint S ⁻¹' (Icc a u ×ˢ Icc (δ/2) (Real.pi-δ/2)) := by
+  let a:ℝ:=(x 0-2*b)/S.μ
+  let u:ℝ:=(x 0+2*b)/S.μ
+  have ha:0≤a:=div_nonneg (by linarith [hx.1]) S.μ_pos.le
+  have hau:a≤u:=(div_le_div_iff_of_pos_right S.μ_pos).2 (by linarith)
+  have hu:u≤Real.pi:=(div_le_iff₀ S.μ_pos).2 (by linarith [hx.2])
+  have hw:S.μ*(u-a)=4*b:=by
+    dsimp [u,a]
+    field_simp [S.μ_pos.ne']
+    ring
+  have coord(z:E₂)(hz:z∈ball x (2*b)):
+      |z 0-x 0|<2*b ∧ |z 1-x 1|<2*b := by
+    have hn:‖z-x‖<2*b:=mem_ball.mp hz
+    exact ⟨(microscopic_coordinate_abs_le (z-x) 0).trans_lt hn,
+      (microscopic_coordinate_abs_le (z-x) 1).trans_lt hn⟩
+  refine ⟨a,u,ha,hau,hu,hw.le,?_,?_⟩
+  · intro z hz
+    obtain ⟨h0,h1⟩:=coord z hz
+    rw [abs_lt] at h0 h1
+    change euclideanPlane z∈Ioo 0 (S.μ*Real.pi) ×ˢ Ioo 0 Real.pi
+    rw [euclideanPlane_apply]
+    exact ⟨⟨by linarith [hx.1],by linarith [hx.2]⟩,
+      ⟨by linarith [hy.1],by linarith [hy.2]⟩⟩
+  · intro z hz
+    obtain ⟨h0,h1⟩:=coord z hz
+    rw [abs_lt] at h0 h1
+    change (z 0/S.μ,z 1)∈Icc a u ×ˢ Icc (δ/2) (Real.pi-δ/2)
+    exact ⟨⟨(div_le_div_iff_of_pos_right S.μ_pos).2 (by linarith),
+      (div_le_div_iff_of_pos_right S.μ_pos).2 (by linarith)⟩,
+      ⟨by linarith [hy.1],by linarith [hy.2]⟩⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

@@ -178,18 +178,18 @@ theorem local_energy_bound (hΛ : 0<Λ) (hJ : J≠0)
       IntegrableOn (hyperbolicEnergy (B.p n) (B.Y n)) (ball 0 R) volume ∧
       (∫ z in ball (0:E₂) R, hyperbolicEnergy (B.p n) (B.Y n) z)≤M := by
   obtain ⟨C,hC,hbound⟩ := nativeBlowupEnergy_unit_window hΛ hJ hc hcd hd
-  have hL : 0<L := (mul_pos (B.space 0).μ_pos Real.pi_pos).trans_le (B.modulusUpper 0)
+  have hL : 0≤L := by
+    obtain ⟨n,a,b,_,hab,_,hw,_⟩:=(B.windowWidth 1 one_pos).exists
+    exact (mul_nonneg (B.space n).μ_pos.le (sub_nonneg.mpr hab)).trans hw
   refine ⟨C*(1+L),by positivity,?_⟩
   intro R hR
-  filter_upwards [B.windows R hR] with n hn
+  filter_upwards [B.windows R hR,B.windowWidth R hR] with n hn hw
+  obtain ⟨a,b,ha,hab,hb,hL',hband⟩:=hw
   refine ⟨nativeBlowupEnergy_integrableOn_window (B.space n) (B.twist n)
-    (by norm_num : (0:ℝ)≤0) (le_refl Real.pi) hc hd (B.center n)
-    (r:=B.scale n) (R:=R) (B.scalePos n) hn.1 hn.2,?_⟩
+    ha hb hc hd (B.center n) (r:=B.scale n) (R:=R) (B.scalePos n) hn.1 hband,?_⟩
   have H := hbound (B.space n) (B.twist n) (B.fixedLambda n) (B.fixedSpin n)
-    0 Real.pi (by norm_num) Real.pi_pos.le (le_refl _) (B.center n) (B.scale n) R
-    (B.scalePos n) hn.1 hn.2
-  rw [sub_zero] at H
-  exact H.trans (mul_le_mul_of_nonneg_left (show 1+(B.space n).μ*Real.pi≤1+L by linarith [B.modulusUpper n]) hC.le)
+    a b ha hab hb (B.center n) (B.scale n) R (B.scalePos n) hn.1 hband
+  exact H.trans (mul_le_mul_of_nonneg_left (show 1+(B.space n).μ*(b-a)≤1+L by linarith) hC.le)
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift.NativeSigmaBlowup
 end

@@ -82,7 +82,7 @@ theorem local_gradient_bound (hΛ : 0<Λ) (hJ : J≠0)
   exact hn z (ball_subset_closedBall hz)
 
 /-- No first sigma blow-up exists for a fixed nonzero spin and a
-bounded original conformal modulus. -/
+uniform bound on the physical length of the local integration windows. -/
 theorem impossible (B₀ : NativeSigmaBlowup Λ J L c d) (hΛ : 0<Λ) (hJ : J≠0)
     (hc : 0<c) (hcd : c≤d) (hd : d<Real.pi) : False :=
   B₀.impossible_of_gradient_bound hΛ (B₀.local_gradient_bound hΛ hJ hc hcd hd)
@@ -114,6 +114,32 @@ theorem fixedSpin_interior_sigma_upper {Λ J L δ : ℝ}
     have hμ : μ₀≤S.μ := (div_le_iff₀ Real.pi_pos).2 (hfloor S hS hSpin)
     exact ⟨S,T,p,hS,hJ'.symm.trans hSpin,hμ,hL,hp,hC⟩
   obtain ⟨B⟩ := exists_nativeSigmaBlowup_of_normalized hμ₀ hδ hbad
+  exact B.impossible hΛ hJ (by positivity) (by linarith) (by linarith)
+
+/-- The same true first and second blowup argument gives an interior
+upper bound in physical coordinates without an upper bound on the
+original modulus. All four sides remain a positive physical distance
+away, and only a uniformly bounded local interval is integrated. -/
+theorem fixedSpin_interior_sigma_upper_physical {Λ J δ : ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃ C:ℝ,∀S:Space,S.Λ=Λ→actualSpin S=J→∀z:E₂,
+      z 0∈Icc δ (S.μ*Real.pi-δ)→z 1∈Icc δ (Real.pi-δ)→
+      physicalTargetScalar S S.a z≤C := by
+  by_contra! hn
+  let b:=δ/4
+  have hb:0<b:=by dsimp [b];positivity
+  have hbad(C:ℝ):∃(S:Space)(T:GlobalTwist S)(x:E₂)(a u:ℝ),
+      S.Λ=Λ ∧ T.J=J ∧ 0≤a ∧ a≤u ∧ u≤Real.pi ∧ S.μ*(u-a)≤4*b ∧
+      ball x (2*b)⊆interiorDomain2 S ∧ ball x (2*b)⊆
+        physicalTargetPoint S ⁻¹' (Icc a u ×ˢ Icc (δ/2) (Real.pi-δ/2)) ∧
+      C<physicalTargetScalar S S.a x := by
+    obtain ⟨S,hS,hSpin,z,hx,hy,hC⟩:=hn C
+    obtain ⟨T⟩:=globalTwist_exists S
+    have hT:actualSpin S=T.J:=T.komar _ ⟨half_pos Real.pi_pos,half_lt_self Real.pi_pos⟩
+    obtain ⟨a,u,ha,hau,hu,hw,hInt,hBand⟩:=
+      nativeInterior_physical_window S hδ hb (by dsimp [b];linarith) hx hy
+    exact ⟨S,T,z,a,u,hS,hT.symm.trans hSpin,ha,hau,hu,hw,hInt,hBand,hC⟩
+  obtain ⟨B⟩:=exists_nativeSigmaBlowup_of_window hb hbad
   exact B.impossible hΛ hJ (by positivity) (by linarith) (by linarith)
 
 end TruthMines.Results.KerrDeSitterUniqueness

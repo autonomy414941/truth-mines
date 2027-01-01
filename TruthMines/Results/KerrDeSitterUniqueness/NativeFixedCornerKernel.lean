@@ -60,8 +60,8 @@ theorem rawTrial_eq_native (S:Space)(T:GlobalTwist S){t:ℝ}
     F.rawTrial hrefl t=nativeRegularFields S T:=
   trial_eq_of_fields (funext h.r_eq) (funext h.a_eq) (funext h.b_eq) (funext h.W_eq)
 
-theorem fixedCorner_kernel_rates (S:Space)(T:GlobalTwist S)(D:FixedCornerColumns S T)
-    {t:ℝ}(h:F.AtNative S T t)(hrefl:F.ReflectedFamily)(hn:¬IsModel S)
+theorem fixedCorner_kernel_rates_all (S:Space)(T:GlobalTwist S)(D:FixedCornerColumns S T)
+    {t:ℝ}(h:F.AtNative S T t)(hrefl:F.ReflectedFamily)
     (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(β:Fin 3→ℝ)
     (hR:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 0 (s,p)) 0 t)
     (hY:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 2 (s,p)) 0 t)
@@ -93,7 +93,25 @@ theorem fixedCorner_kernel_rates (S:Space)(T:GlobalTwist S)(D:FixedCornerColumns
     rw [map_zero] at d
     exact d
   have H:=RadialLift.nativeHorizonTwist_both_noncritical S T hJ
-  exact ⟨hb,F.bordered_kernel_rates S T h hrefl hn hidx H.1 H.2 hraw hc hx₀ hAxis hArea hNorm⟩
+  exact ⟨hb,F.bordered_kernel_rates_all S T h hrefl hidx H.1 H.2 hraw hc hx₀ hAxis hArea hNorm⟩
+
+theorem fixedCorner_kernel_rates (S:Space)(T:GlobalTwist S)(D:FixedCornerColumns S T)
+    {t:ℝ}(h:F.AtNative S T t)(hrefl:F.ReflectedFamily)(hn:¬IsModel S)
+    (hidx:HorizonIndexAtMostOne S)(hJ:T.J≠0)(β:Fin 3→ℝ)
+    (hR:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 0 (s,p)) 0 t)
+    (hY:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 2 (s,p)) 0 t)
+    (hE:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 1 (s,p))
+      (((F.rawTarget S.Λ T.J).slice t).ρ p*cornerPotential D.E β p) t)
+    (hG:∀p∈Exterior,HasDerivAt (fun s=>F.rawResidual S.μ S.Λ T.J 3 (s,p)) (cornerPotential D.G β p) t)
+    {x₀:ℝ}(hx₀:x₀∈Icc (0:ℝ) Real.pi)
+    (hAxis:∀y,y=0∨y=Real.pi→HasDerivAt (F.rawAxisDefect x₀ y) 0 t)
+    (hArea:HasDerivAt (F.rawArea 0) 0 t)
+    (hNorm:HasDerivAt (F.rawNormalization (nativeRegularFields S T).r) 0 t):
+    (∀i,β i=0)∧deriv F.scale t=0∧∀p∈closedOrbitRect2,parameterRate F.r t p=0∧
+      parameterRate F.a t p=0∧parameterRate F.b t p=0∧parameterRate F.W t p=0:=by
+  by_cases hm:IsModel S
+  · exact (hn hm).elim
+  · exact F.fixedCorner_kernel_rates_all S T D h hrefl hidx hJ β hR hY hE hG hx₀ hAxis hArea hNorm
 
 end JointRegularFamily
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
