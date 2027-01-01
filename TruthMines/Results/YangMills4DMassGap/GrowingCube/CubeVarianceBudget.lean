@@ -93,7 +93,7 @@ theorem cube_score_window_mean {a b:ℝ}(ha:0<a)(hab:a<b)
   have hI':(∫ t in a..b,cubeDiagonalVariance L t)≤D:=
     scoreVariance_window_integral_le (S:=S) (N:=2) (p:=L) ha hab hp hm _ (by
       intro t ht
-      simp only [cubeDiagonalVariance,dite_eq_left ht]) hI
+      simp [cubeDiagonalVariance,ht]) hI
   have h0':actualWilsonLogPurity (S:=S) (N:=2) (p:=L) a=23/1000:=by simpa [growingLogPurity] using h0
   have h1':actualWilsonLogPurity (S:=S) (N:=2) (p:=L) b=3/50:=by simpa [growingLogPurity] using h1
   have hW:=actual_energy_window_uncertainty (S:=S) (N:=2) (p:=L) ha hab h0' h1' hp hm
@@ -117,7 +117,7 @@ theorem cube_score_window_mean {a b:ℝ}(ha:0<a)(hab:a<b)
     rw [heq,mul_zero] at hwD
     norm_num at hwD
   have hbnd:D≤w*B^2:=by
-    apply le_of_mul_le_mul_right _ hDpos
+    apply (mul_le_mul_right₀ hDpos).mp
     nlinarith only [hD2.trans hW2]
   exact (div_le_div_of_nonneg_right hI' hw.le).trans ((div_le_iff₀ hw).mpr (by linarith [hbnd]))
 

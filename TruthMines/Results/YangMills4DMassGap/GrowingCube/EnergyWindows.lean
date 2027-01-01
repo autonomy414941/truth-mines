@@ -40,7 +40,7 @@ private theorem energy_angle_uncertainty {U θ:ℝ→ℝ} {a b:ℝ}
   have hD (x:ℝ)(hx:x∈Ioo a b) :
       HasDerivAt f (deriv U x-2*rate*deriv θ x+rate^2) x:=by
     convert (((hUd x hx).hasDerivAt.sub ((hθd x hx).hasDerivAt.const_mul (2*rate))).add
-      ((hasDerivAt_id x).const_mul (rate^2))) using 1 <;> ring
+      ((hasDerivAt_id x).const_mul (rate^2))) using 1 <;> first | (funext y; dsimp [f]; ring) | ring
   have hmono:MonotoneOn f (Icc a b):=by
     apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
     · exact (hU.sub (continuousOn_const.mul hθ)).add (continuousOn_const.mul continuous_id.continuousOn)
@@ -129,6 +129,7 @@ theorem actual_energy_window_uncertainty {a b:ℝ} (ha:0<a) (hab:a<b)
   exact h.trans (mul_le_mul (by linarith [hdab.1]) (by linarith [hmono hdab.1])
     (sub_nonneg.mpr (hmono hdb.le)) (by linarith))
 
+omit [∀ (j : Fin 3), NeZero (S j)] [NeZero p] in
 /-- The finite-volume variance is continuous, being the difference
 between the second moment of the fixed bounded energy and the square
 of its first moment. -/
