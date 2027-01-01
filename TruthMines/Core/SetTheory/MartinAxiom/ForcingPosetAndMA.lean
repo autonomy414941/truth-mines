@@ -17,9 +17,10 @@ import Mathlib.SetTheory.Cardinal.Pigeonhole
 # Forcing Posets, the Countable Chain Condition, and Martin's Axiom
 
 This module develops the order-theoretic foundation of forcing posets and Martin's Axiom `MA(κ)`
-following Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, §§1–3) and Jech
-(*Set Theory*, Ch. 16), reusing Mathlib's `Order.PFilter`, `Order.Ideal`, `Order.Cofinal`,
-`Order.idealOfCofinals`, `IsCoinitial`, `IsCofinal`, and `IsAntichain`, together with
+following Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II, §§2–3 & Ch. VII,
+§5) and Jech (*Set Theory*, 3rd Millennium Ed., Ch. 14, Ch. 15, pp. 230–231, & Ch. 16), reusing
+Mathlib's `Order.PFilter`, `Order.Ideal`, `Order.Cofinal`, `Order.idealOfCofinals`, `IsCoinitial`,
+`IsCofinal`, `IsAntichain`, and `Set.countable_of_injective_of_countable_image`, together with
 `delta_system_lemma_uncountable` from `TruthMines.Core.SetTheory.PartitionCalculus.DeltaSystem`.
 
 We follow the standard forcing convention: in a preorder `(P, ≤)`, `q ≤ p` means that `q` is
@@ -59,18 +60,6 @@ open Cardinal Order Set
 open TruthMines.Core.SetTheory.PartitionCalculus
 
 namespace TruthMines.Core.SetTheory.MartinAxiom
-
-private lemma countable_of_countable_image_injOn {α β : Type*} {f : α → β} {s : Set α}
-    (hf : Set.InjOn f s) (hc : (f '' s).Countable) : s.Countable := by
-  have : Countable (f '' s) := hc.to_subtype
-  have hsub : Countable s := Function.Injective.countable
-    (f := fun x : s => (⟨f x.1, ⟨x.1, x.2, rfl⟩⟩ : f '' s))
-    (fun x y h => Subtype.ext (hf x.2 y.2 (congrArg Subtype.val h)))
-  exact Set.countable_coe_iff.mp hsub
-
-private lemma countable_of_countable_image {α β : Type*} {f : α → β} {s : Set α}
-    (hf : Function.Injective f) (hc : (f '' s).Countable) : s.Countable :=
-  countable_of_countable_image_injOn hf.injOn hc
 
 /-! ### Compatibility, Forcing Antichains, CCC, and Dense Sets -/
 
@@ -219,7 +208,7 @@ theorem isCCC_downset {P : Type*} [Preorder P] (hP : IsCCC P) (p : P) :
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne ⟨r, hrx, hry⟩
     have hxy : x ≠ y := fun h => hne (congrArg Subtype.val h)
     exact hA hx hy hxy ⟨⟨r, hrx.trans x.2⟩, hrx, hry⟩
-  exact countable_of_countable_image Subtype.val_injective (hP _ hval)
+  exact Set.countable_of_injective_of_countable_image Subtype.val_injective.injOn (hP _ hval)
 
 theorem isCCC_uLift_iff {P : Type u} [Preorder P] :
     IsCCC (ULift.{v} P) ↔ IsCCC P := by
@@ -228,12 +217,12 @@ theorem isCCC_uLift_iff {P : Type u} [Preorder P] :
     have hA' : IsForcingAntichain (ULift.up '' A) := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne ⟨r, hrx, hry⟩
       exact hA hx hy (fun heq => hne (congrArg ULift.up heq)) ⟨r.down, hrx, hry⟩
-    exact countable_of_countable_image ULift.up_injective (h _ hA')
+    exact Set.countable_of_injective_of_countable_image ULift.up_injective.injOn (h _ hA')
   · intro h A hA
     have hA' : IsForcingAntichain (ULift.down '' A) := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne ⟨r, hrx, hry⟩
       exact hA hx hy (fun heq => hne (congrArg ULift.down heq)) ⟨ULift.up r, hrx, hry⟩
-    exact countable_of_countable_image ULift.down_injective (h _ hA')
+    exact Set.countable_of_injective_of_countable_image ULift.down_injective.injOn (h _ hA')
 
 theorem isCCC_antisymmetrization_iff {P : Type*} [Preorder P] :
     IsCCC (Antisymmetrization P LE.le) ↔ IsCCC P := by
@@ -250,7 +239,7 @@ theorem isCCC_antisymmetrization_iff {P : Type*} [Preorder P] :
       | h r₀ =>
         have hxy : x ≠ y := fun h => hne (congrArg _ h)
         exact hA hx hy hxy ⟨r₀, hrx, hry⟩
-    exact countable_of_countable_image_injOn hinj (hQ _ himg)
+    exact Set.countable_of_injective_of_countable_image hinj (hQ _ himg)
   · intro hP A hA
     choose f hf using fun x : A => Quotient.exists_rep x.1
     have hrange : IsForcingAntichain (Set.range f) := by
@@ -276,18 +265,21 @@ end CCCTransfer
 /-! ### Martin's Axiom -/
 
 set_option linter.dupNamespace false in
-/-- **Martin's Axiom at cardinal `κ`** (`MA(κ)`): for every nonempty ccc partial order `P` and
-every family `𝒟` of at most `κ` dense subsets of `P`, there exists a `𝒟`-generic filter in `P`. -/
+/-- **Martin's Axiom at cardinal `κ`** (`MA(κ)`; Kunen Ch. II, Def. 2.5; Jech Ch. 16, Def. 16.11):
+for every nonempty ccc partial order `P` and every family `𝒟` of at most `κ` dense subsets of `P`,
+there exists a `𝒟`-generic filter in `P`. -/
 def MartinAxiom (κ : Cardinal.{u}) : Prop :=
   ∀ {P : Type u} [PartialOrder P] [Nonempty P], IsCCC P →
     ∀ 𝒟 : Set (Set P), #𝒟 ≤ κ → (∀ D ∈ 𝒟, IsDense D) →
       ∃ G : Order.PFilter P, IsGeneric G 𝒟
 
+/-- Monotonicity of `MA(κ)` (Kunen Ch. II, Lemma 2.6(a)). -/
 theorem martinAxiom_mono {κ lam : Cardinal.{u}} (h : κ ≤ lam) (hMA : MartinAxiom lam) :
     MartinAxiom κ :=
   fun hCCC 𝒟 h𝒟 hdense => hMA hCCC 𝒟 (h𝒟.trans h) hdense
 
-/-- `MA(ℵ₀)` holds unconditionally in ZFC by the Rasiowa–Sikorski lemma. -/
+/-- `MA(ℵ₀)` holds unconditionally in ZFC by the Rasiowa–Sikorski lemma
+(Kunen Ch. II, Lemma 2.6(c); Jech Ch. 14, Lemma 14.4). -/
 theorem martinAxiom_aleph0 : MartinAxiom.{u} ℵ₀ := by
   intro P _ _ _ 𝒟 h𝒟 hdense
   exact rasiowa_sikorski (Cardinal.le_aleph0_iff_set_countable.mp h𝒟) hdense
@@ -526,7 +518,7 @@ theorem exists_ccc_subposet_card_le {P : Type u} [PartialOrder P] [Nonempty P]
     have hval : IsForcingAntichain (Subtype.val '' A) := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne hc
       exact hA hx hy (fun h => hne (congrArg Subtype.val h)) ((hQ_compat x y).mpr hc)
-    exact countable_of_countable_image Subtype.val_injective (hCCC _ hval)
+    exact Set.countable_of_injective_of_countable_image Subtype.val_injective.injOn (hCCC _ hval)
   have hQ_dense : ∀ D ∈ 𝒟, IsDense ((Subtype.val : Q → P) ⁻¹' D) := by
     intro D hD x
     obtain ⟨n, hn⟩ := Set.mem_iUnion.mp x.2
@@ -575,7 +567,8 @@ theorem martinAxiom_iff_card_le {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
 /-! ### Finite Partial Function Forcing `Fn(I, J)` and `MA(κ) → κ < 2^{ℵ₀}` -/
 
 /-- The forcing poset `Fn(I, J)` of finite partial functions from `I` to `J`, represented by
-their finite functional graphs and ordered by reverse inclusion (`q ≤ p` iff `p.graph ⊆ q.graph`). -/
+their finite functional graphs and ordered by reverse inclusion (`q ≤ p` iff `p.graph ⊆ q.graph`;
+Kunen Ch. VII, Def. 5.1). -/
 @[ext]
 structure FinPartialFun (I J : Type*) where
   graph : Finset (I × J)
@@ -653,7 +646,8 @@ instance [Countable I] [Countable J] : Countable (FinPartialFun I J) :=
 
 end FinPartialFun
 
-/-- **Failure of Martin's Axiom at the continuum** (Kunen Ch. II, Thm. 2.2):
+/-- **Failure of Martin's Axiom at the continuum** (Kunen Ch. II, §2, Example 5 & Lemma 2.6(b);
+Jech Ch. 16, Ex. 16.10):
 `¬ MartinAxiom (2 ^ ℵ₀)`, proved using Cohen forcing `FinPartialFun ℕ Bool`. -/
 theorem not_martinAxiom_continuum : ¬ MartinAxiom.{u} (2 ^ ℵ₀) := by
   intro hMA
@@ -707,7 +701,7 @@ theorem not_martinAxiom_continuum : ¬ MartinAxiom.{u} (2 ^ ℵ₀) := by
   cases h : g n <;> simp [h] at hcontra
 
 set_option linter.dupNamespace false in
-/-- `MA(κ)` implies `κ < 2 ^ ℵ₀` (Kunen Ch. II, Thm. 2.2). -/
+/-- `MA(κ)` implies `κ < 2 ^ ℵ₀` (Kunen Ch. II, Lemma 2.6(a)–(b); Jech Ch. 16, Ex. 16.10). -/
 theorem MartinAxiom.lt_continuum {κ : Cardinal.{u}} (hMA : MartinAxiom κ) : κ < 2 ^ ℵ₀ := by
   by_contra hle
   push Not at hle
@@ -735,8 +729,8 @@ def IsSigmaLinked (P : Type*) [Preorder P] : Prop :=
 def IsSigmaCentered (P : Type*) [Preorder P] : Prop :=
   ∃ f : ℕ → Set P, (⋃ n, f n) = Set.univ ∧ ∀ n, IsCentered (f n)
 
-/-- A preorder satisfies **Knaster's property (Property K)** if every uncountable subset contains
-an uncountable linked subset. -/
+/-- A preorder satisfies **Knaster's property (Property (K))** if every uncountable subset contains
+an uncountable linked subset (Jech Ch. 15, Def. 15.13). -/
 def IsKnaster (P : Type*) [Preorder P] : Prop :=
   ∀ A : Set P, ¬ A.Countable → ∃ B ⊆ A, ¬ B.Countable ∧ IsLinked B
 
@@ -789,7 +783,7 @@ theorem IsSigmaCentered.isCCC (h : IsSigmaCentered P) : IsCCC P :=
 theorem isKnaster_of_countable [Countable P] : IsKnaster P :=
   fun A hA => False.elim (hA (Set.to_countable A))
 
-/-- Knaster's property is preserved under binary products. -/
+/-- Knaster's property is preserved under binary products (Jech Ch. 15, Lemma 15.14). -/
 theorem IsKnaster.prod {Q : Type*} [Preorder Q] (hP : IsKnaster P) (hQ : IsKnaster Q) :
     IsKnaster (P × Q) := by
   intro A hA
@@ -808,7 +802,7 @@ theorem IsKnaster.prod {Q : Type*} [Preorder Q] (hP : IsKnaster P) (hQ : IsKnast
       rintro ⟨p₁, q₁⟩ ⟨_, rfl⟩ ⟨p₂, q₂⟩ ⟨_, rfl⟩ heq
       exact congrArg (Prod.mk _) heq
     have hS_snd : ¬ (Prod.snd '' S).Countable := fun hc =>
-      hslice (countable_of_countable_image_injOn hinj hc)
+      hslice (Set.countable_of_injective_of_countable_image hinj hc)
     obtain ⟨B₂, hB₂sub, hB₂unc, hB₂link⟩ := hQ (Prod.snd '' S) hS_snd
     let B := (fun q => (p, q)) '' B₂
     refine ⟨B, ?_, ?_, ?_⟩
@@ -818,7 +812,8 @@ theorem IsKnaster.prod {Q : Type*} [Preorder Q] (hP : IsKnaster P) (hQ : IsKnast
       subst this
       exact hpqA
     · intro hc
-      exact hB₂unc (countable_of_countable_image (fun _ _ h => (Prod.mk.inj h).2) hc)
+      exact hB₂unc (Set.countable_of_injective_of_countable_image
+        (Function.Injective.injOn fun _ _ h => (Prod.mk.inj h).2) hc)
     · rintro _ ⟨q₁, hq₁, rfl⟩ _ ⟨q₂, hq₂, rfl⟩
       obtain ⟨r, hr₁, hr₂⟩ := hB₂link q₁ hq₁ q₂ hq₂
       exact ⟨(p, r), ⟨le_rfl, hr₁⟩, ⟨le_rfl, hr₂⟩⟩
@@ -888,14 +883,14 @@ theorem IsKnaster.of_orderIso {Q : Type*} [Preorder Q] (e : P ≃o Q) (hP : IsKn
     IsKnaster Q := by
   intro A hA
   have hpre : ¬ (e.symm '' A).Countable := fun hc =>
-    hA (countable_of_countable_image e.symm.injective hc)
+    hA (Set.countable_of_injective_of_countable_image e.symm.injective.injOn hc)
   obtain ⟨B, hBsub, hBunc, hBlink⟩ := hP (e.symm '' A) hpre
   refine ⟨e '' B, ?_, ?_, ?_⟩
   · rintro _ ⟨p, hp, rfl⟩
     obtain ⟨q, hqA, rfl⟩ := hBsub hp
     simpa using hqA
   · intro hc
-    exact hBunc (countable_of_countable_image e.injective hc)
+    exact hBunc (Set.countable_of_injective_of_countable_image e.injective.injOn hc)
   · rintro _ ⟨p₁, hp₁, rfl⟩ _ ⟨p₂, hp₂, rfl⟩
     obtain ⟨r, hr₁, hr₂⟩ := hBlink p₁ hp₁ p₂ hp₂
     exact ⟨e r, e.monotone hr₁, e.monotone hr₂⟩
@@ -950,7 +945,7 @@ end ChainConditions
 /-! ### Finite-Support Products and `Fn(I, J)` via the Δ-System Lemma -/
 
 /-- The **finite-support product** of a family of preorders with top elements (`1`), ordered
-pointwise. -/
+pointwise (Jech Ch. 15, Def. 15.10). -/
 @[ext]
 structure FinSuppProd {ι : Type*} (P : ι → Type*) [∀ i, Preorder (P i)] [∀ i, OrderTop (P i)] where
   toFun : (i : ι) → P i
@@ -980,8 +975,9 @@ theorem eq_top_of_notMem_support (p : FinSuppProd P) {i : ι} (hi : i ∉ p.supp
 
 end FinSuppProd
 
-/-- **Finite-support products of Knaster posets satisfy Knaster's property** (hence are ccc),
-proved via the uncountable finite-set Δ-system lemma (`delta_system_lemma_uncountable`). -/
+/-- **Finite-support products of Knaster posets satisfy Knaster's property** (Jech Ch. 15,
+Thm. 15.15), proved via the uncountable finite-set Δ-system lemma
+(`delta_system_lemma_uncountable`). -/
 theorem isKnaster_finSuppProd {ι : Type u} {P : ι → Type u}
     [∀ i, Preorder (P i)] [∀ i, OrderTop (P i)]
     (hP : ∀ i, IsKnaster (P i)) :
@@ -1136,7 +1132,8 @@ theorem isKnaster_finSuppProd {ι : Type u} {P : ι → Type u}
     obtain ⟨s, rfl⟩ := hBsub hp
     exact hfA s
 
-/-- Every finite-support product of Knaster posets satisfies the countable chain condition. -/
+/-- Every finite-support product of Knaster posets satisfies the countable chain condition
+(Jech Ch. 15, Thm. 15.15 & Cor. 15.16). -/
 theorem isCCC_finSuppProd {ι : Type u} {P : ι → Type u}
     [∀ i, Preorder (P i)] [∀ i, OrderTop (P i)]
     (hP : ∀ i, IsKnaster (P i)) :
@@ -1144,7 +1141,8 @@ theorem isCCC_finSuppProd {ι : Type u} {P : ι → Type u}
   (isKnaster_finSuppProd hP).isCCC
 
 /-- For any index type `I` and countable target `J`, the finite partial function forcing
-`FinPartialFun I J` satisfies Knaster's property (Kunen Ch. II, Lemma 1.7), proved via
+`FinPartialFun I J` satisfies Knaster's property (the Δ-system argument of Kunen Ch. VII,
+Lemma 5.4; cf. Kunen Ch. II, Ex. 20 and Jech Ch. 15, Cor. 15.16), proved via
 `delta_system_lemma_uncountable`. -/
 theorem isKnaster_finPartialFun {I : Type u} {J : Type*} [Countable J] :
     IsKnaster (FinPartialFun I J) := by
@@ -1247,7 +1245,7 @@ theorem isKnaster_finPartialFun {I : Type u} {J : Type*} [Countable J] :
     exact hfA d
 
 /-- For any index type `I` and countable target `J`, `FinPartialFun I J` satisfies the countable
-chain condition (Kunen Ch. II, Lemma 1.7). -/
+chain condition (Kunen Ch. VII, Lemma 5.4; Ch. II, Ex. 20). -/
 theorem isCCC_finPartialFun {I : Type u} {J : Type*} [Countable J] :
     IsCCC (FinPartialFun I J) :=
   isKnaster_finPartialFun.isCCC

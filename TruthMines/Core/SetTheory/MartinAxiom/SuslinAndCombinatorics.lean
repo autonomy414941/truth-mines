@@ -18,19 +18,23 @@ import Mathlib.SetTheory.Cardinal.Ordinal
 
 This module develops the combinatorial and set-theoretic consequences of Martin's Axiom following
 Martin–Solovay (1970), Kunen (*Set Theory: An Introduction to Independence Proofs*, Ch. II,
-Lemma 2.17, Thm. 2.18, and §5), and Jech (*Set Theory*, Ch. 9 & Ch. 16, Thms. 16.16, 16.20):
+Def. 1.1, Thm. 1.3, Lemma 2.17, Thm. 2.18, and §5: Defs. 5.1, 5.2, 5.4, 5.5, 5.8, Lemmas 5.6,
+5.14), and Jech (*Set Theory*, Ch. 9, Defs. 9.15, 9.20, Lemma 9.21 & Ch. 16, Thms. 16.16, 16.20):
 
 - `IsAlmostDisjoint`, `exists_almostDisjoint_continuum`: almost-disjoint families of infinite
-  subsets of `ℕ` and a ZFC construction of a continuum-sized almost-disjoint family via branches
-  of the binary tree `2^{<ω}`.
+  subsets of `ℕ` (Kunen Ch. II, Def. 1.1; Jech Ch. 9, Def. 9.20) and a ZFC construction of a
+  continuum-sized almost-disjoint family via branches of the binary tree `2^{<ω}`
+  (Kunen Ch. II, Thm. 1.3; Jech Ch. 9, Lemma 9.21).
 - `almostDisjoint_coding`: **Almost-disjoint coding** (Martin–Solovay 1970; Kunen Ch. II,
   Lemma 2.17): under `MA(κ)` (`ℵ₀ ≤ κ`), every subfamily `ℬ ⊆ 𝒜` of an almost-disjoint family
   `𝒜` of cardinality `≤ κ` is coded by a single set `X : Set ℕ` via `A ∈ ℬ ↔ (X ∩ A).Finite`.
 - `cardinal_pow_eq_continuum`: **Martin–Solovay cardinal arithmetic** (Kunen Ch. II, Thm. 2.18;
   Jech Thm. 16.20): under `MA(κ)` for any infinite cardinal `κ`, `2 ^ κ = 2 ^ ℵ₀`.
 - `IsTree`, `treeHeight`, `treeLevel`, `IsOmegaOneTree`, `IsAronszajnTree`, `IsSuslinTree`:
-  set-theoretic trees, ordinal heights, levels, `ω₁`-trees, Aronszajn trees, and Suslin trees,
-  together with the characterization `isSuslinTree_iff_uncountable`.
+  set-theoretic trees, ordinal heights, levels, `ω₁`-trees (Kunen Ch. II, Def. 5.5), Aronszajn
+  trees (Kunen Ch. II, Def. 5.8; Jech Def. 9.15), and Suslin trees (`ω₁`-tree formulation, proved
+  equivalent in `isSuslinTree_iff_uncountable` to Kunen's cardinality formulation in Ch. II,
+  Def. 5.4 via Lemma 5.6).
 - `isCCC_orderDual_of_isTree`, `no_suslinTree_of_martinAxiom_aleph_one`: **Suslin's Hypothesis
   from `MA(ℵ₁)`** (Kunen Ch. II, Lemma 5.14; Jech Thm. 16.16): pruning a Suslin tree to its
   uncountable-cone subtree and reversing the order yields a ccc forcing poset whose generic filter
@@ -305,7 +309,7 @@ theorem cardinal_pow_eq_continuum {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) (hMA
 section Trees
 
 /-- A partial order `(T, ≤)` is a **set-theoretic tree** if for every `t : T`, the set of strict
-predecessors `Set.Iio t` is well-ordered by `<`. -/
+predecessors `Set.Iio t` is well-ordered by `<` (Kunen Ch. II, Def. 5.1). -/
 def IsTree (T : Type*) [PartialOrder T] : Prop :=
   ∀ t : T, IsWellOrder (Set.Iio t) (fun x y => x.1 < y.1)
 
@@ -389,20 +393,23 @@ theorem treeHeight_lt_omega1_iff {T : Type u} [PartialOrder T] (hT : IsTree T) (
   rw [Cardinal.lt_ord, treeHeight, Ordinal.card_type, Cardinal.lt_aleph_one_iff,
     Cardinal.le_aleph0_iff_set_countable]
 
-/-- An **`ω₁`-tree** is a tree in which every node has countable height (`< ω₁`), every countable
-level is nonempty, and every level is countable (Kunen Ch. II, Def. 5.5). -/
+/-- An **`ω₁`-tree** is a tree in which every node has countable height (`< ω₁`), every level
+indexed by a countable ordinal `α < ω₁` is nonempty, and every level is countable
+(Kunen Ch. II, Def. 5.5, specialized to `κ = ω₁`). -/
 def IsOmegaOneTree (T : Type u) [PartialOrder T] : Prop :=
   ∃ hT : IsTree T,
     (∀ t : T, treeHeight hT t < (ℵ₁ : Cardinal.{u}).ord) ∧
     (∀ α < (ℵ₁ : Cardinal.{u}).ord, (treeLevel hT α).Nonempty) ∧
     (∀ α : Ordinal.{u}, (treeLevel hT α).Countable)
 
-/-- An **Aronszajn tree** is an `ω₁`-tree with no uncountable chain (Kunen Ch. II, Def. 5.5). -/
+/-- An **Aronszajn tree** is an `ω₁`-tree with no uncountable chain
+(Kunen Ch. II, Def. 5.8, specialized to `κ = ω₁`; Jech Ch. 9, Def. 9.15). -/
 def IsAronszajnTree (T : Type u) [PartialOrder T] : Prop :=
   IsOmegaOneTree T ∧ ∀ C : Set T, IsChain (· ≤ ·) C → C.Countable
 
 /-- A **Suslin tree** is an `ω₁`-tree with no uncountable chains and no uncountable antichains
-(Kunen Ch. II, Def. 5.10). -/
+(the `ω₁`-tree formulation of an `ω₁`-Suslin tree; by `isSuslinTree_iff_uncountable`, equivalent
+to Kunen Ch. II, Def. 5.4 via Lemma 5.6). -/
 def IsSuslinTree (T : Type u) [PartialOrder T] : Prop :=
   IsOmegaOneTree T ∧
     (∀ C : Set T, IsChain (· ≤ ·) C → C.Countable) ∧
@@ -441,8 +448,10 @@ theorem IsSuslinTree.uncountable {T : Type u} [PartialOrder T] (h : IsSuslinTree
     ¬ Countable T :=
   h.1.uncountable
 
-/-- Characterization of Suslin trees (Kunen Ch. II, §5): a partial order `T` is a Suslin tree iff
-it is an uncountable tree with no uncountable chains and no uncountable order-antichains. -/
+/-- Equivalence between the `ω₁`-tree formulation `IsSuslinTree` and Kunen's cardinality
+definition of an `ω₁`-Suslin tree (Kunen Ch. II, Def. 5.4 & Lemma 5.6): a partial order `T` is a
+Suslin tree iff it is an uncountable tree with no uncountable chains and no uncountable
+order-antichains. -/
 theorem isSuslinTree_iff_uncountable {T : Type u} [PartialOrder T] :
     IsSuslinTree T ↔
       IsTree T ∧ ¬ Countable T ∧

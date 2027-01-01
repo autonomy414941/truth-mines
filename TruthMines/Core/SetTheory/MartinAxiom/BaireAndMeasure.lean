@@ -15,6 +15,7 @@ public import TruthMines.Core.SetTheory.MartinAxiom.ForcingPosetAndMA
 
 import Mathlib.MeasureTheory.Measure.Continuity
 import Mathlib.Topology.Separation.Regular
+import TruthMines.Core.Order.BooleanCompleteness.RegularOpenCompletion
 
 /-!
 # Topological Characterization and Baire-Category / Measure Consequences of Martin's Axiom
@@ -68,7 +69,7 @@ private lemma exists_open_closure_subset {X : Type*} [TopologicalSpace X] [Regul
 /-! ### CCC Topological Spaces and Nonempty Open Sets -/
 
 /-- A topological space `X` satisfies the **countable chain condition (ccc)** if every family of
-pairwise disjoint nonempty open subsets of `X` is countable. -/
+pairwise disjoint nonempty open subsets of `X` is countable (Kunen Ch. II, Def. 1.7). -/
 def IsCCCTopSpace (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ 𝒰 : Set (Set X), (∀ U ∈ 𝒰, IsOpen U ∧ U.Nonempty) → 𝒰.Pairwise Disjoint → 𝒰.Countable
 
@@ -121,8 +122,8 @@ theorem isCCC_nonemptyOpen_iff {X : Type*} [TopologicalSpace X] :
       (fun U V h => Subtype.ext (Subtype.ext (congrArg (Subtype.val : 𝒰 → Set X) h)))
     exact Set.countable_coe_iff.mp ‹Countable A›
 
-/-- Every separable topological space satisfies the countable chain condition, proved directly
-via Mathlib's `Set.PairwiseDisjoint.countable_of_isOpen`. -/
+/-- Every separable topological space satisfies the countable chain condition (Kunen Ch. II,
+Lemma 1.8), proved directly via Mathlib's `Set.PairwiseDisjoint.countable_of_isOpen`. -/
 theorem isCCCTopSpace_of_separable (X : Type*) [TopologicalSpace X]
     [TopologicalSpace.SeparableSpace X] : IsCCCTopSpace X :=
   fun _ hopen hdisj =>
@@ -347,7 +348,6 @@ lemma inf_embed_eq_bot_iff {p q : P} : embed p ⊓ embed q = ⊥ ↔ Incompatibl
 end RegCut
 
 open TruthMines.Core.Order.PriestleyStoneDuality in
-open TruthMines.Core.Order.PriestleyStoneDuality in
 /-- Every nonzero regular cut determines a nonempty clopen set in `StoneSpec (RegCut P)`,
 following directly from injectivity of `stoneRepIso`. -/
 lemma nonempty_stoneRepIso_of_ne_bot {a : RegCut P} (ha : a ≠ ⊥) :
@@ -358,36 +358,19 @@ lemma nonempty_stoneRepIso_of_ne_bot {a : RegCut P} (ha : a ≠ ⊥) :
   rw [← map_bot (stoneRepIso (RegCut P))] at hbot
   exact ha ((stoneRepIso (RegCut P)).injective hbot)
 
-open TruthMines.Core.Order.PriestleyStoneDuality in
+open TruthMines.Core.Order.BooleanCompleteness TruthMines.Core.Order.PriestleyStoneDuality in
 /-- Every nonempty open set in `StoneSpec (RegCut P)` contains the clopen image of `RegCut.embed p`
-for some `p : P`, proved via `PriestleySpec.isInducing_toFun`. -/
+for some `p : P`, derived from `exists_mem_stoneRepIso_subset_of_isOpen`
+(`TruthMines.Core.Order.BooleanCompleteness.RegularOpenCompletion`). -/
 lemma exists_stoneRepIso_embed_subset {U : Set (StoneSpec (RegCut P))}
     (hUopen : IsOpen U) (hUne : U.Nonempty) :
     ∃ p : P, (stoneRepIso (RegCut P) (RegCut.embed p) : Set (StoneSpec (RegCut P))) ⊆ U := by
-  classical
   obtain ⟨u, huU⟩ := hUne
-  rw [(PriestleySpec.isInducing_toFun (L := RegCut P)).isOpen_iff] at hUopen
-  obtain ⟨V, hVopen, rfl⟩ := hUopen
-  rw [isOpen_pi_iff] at hVopen
-  obtain ⟨I, t, ht_mem, ht_sub⟩ := hVopen u.toFun huU
-  let pick : RegCut P → RegCut P := fun a =>
-    if u.toHom a = true then a else aᶜ
-  let b : RegCut P := I.inf pick
-  have hu_b : u.toHom b = true := by
-    have htop : (⊤ : Bool) ≤ u.toHom (I.inf pick) := by
-      rw [map_finset_inf]
-      refine Finset.le_inf fun a _ => ?_
-      change (⊤ : Bool) ≤ u.toHom (pick a)
-      rw [top_le_iff]
-      simp only [pick]
-      cases h : u.toHom a
-      · simp [h]
-      · simp [h]
-    exact top_le_iff.mp htop
+  obtain ⟨b, hub, hbU⟩ := exists_mem_stoneRepIso_subset_of_isOpen hUopen huU
   have hb_ne : b ≠ ⊥ := by
     intro hbot
-    rw [hbot, map_bot] at hu_b
-    cases hu_b
+    rw [hbot, map_bot] at hub
+    exact hub
   have hb_ne_set : ((b : LowerSet P) : Set P).Nonempty := by
     by_contra hempty
     rw [Set.not_nonempty_iff_eq_empty] at hempty
@@ -395,26 +378,7 @@ lemma exists_stoneRepIso_embed_subset {U : Set (StoneSpec (RegCut P))}
     apply Subtype.ext
     exact SetLike.coe_injective hempty
   obtain ⟨p, hp⟩ := hb_ne_set
-  refine ⟨p, ?_⟩
-  intro v hv
-  have hvb : v.toHom b = true :=
-    (stoneRepIso (RegCut P)).monotone (RegCut.embed_le_of_mem hp) hv
-  apply ht_sub
-  intro a ha
-  have hvp : v.toHom (pick a) = true := by
-    have hle : v.toHom b ≤ v.toHom (pick a) := OrderHomClass.mono v.toHom (Finset.inf_le ha)
-    rw [hvb] at hle
-    exact top_le_iff.mp hle
-  have hvu : v.toHom a = u.toHom a := by
-    simp only [pick] at hvp
-    cases hu : u.toHom a
-    · simp only [hu, Bool.false_eq_true, ↓reduceIte, map_compl'] at hvp
-      simpa using hvp
-    · simp only [hu, ↓reduceIte] at hvp
-      exact hvp
-  change v.toHom a ∈ t a
-  rw [hvu]
-  exact (ht_mem a ha).2
+  exact ⟨p, fun _ hv => hbU ((stoneRepIso (RegCut P)).monotone (RegCut.embed_le_of_mem hp) hv)⟩
 
 open TruthMines.Core.Order.PriestleyStoneDuality in
 /-- If `P` is ccc, then `StoneSpec (RegCut P)` is a ccc topological space. -/
