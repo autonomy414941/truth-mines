@@ -32,21 +32,31 @@ def originalSlabScoreGeneric {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ
   slabScoreReal (spatialSliceAt U t)
     (sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1)))
 
+set_option backward.isDefEq.respectTransparency true in
 theorem continuous_originalSlabScoreGeneric {L' : Fin 4→ℕ} [∀ j : Fin 3,NeZero (L' j.succ)]
     (t : ZMod (L' 0)) :
     Continuous (originalSlabScoreGeneric (N:=N) t) := by
-  unfold originalSlabScoreGeneric
-  exact continuous_slabScoreReal.comp ((continuous_spatialSliceAt t).prodMk
-    (continuous_sliceGauge_pair.comp ((continuous_temporalVertexFieldAt t).prodMk
-      (continuous_spatialSliceAt (t+1)))))
+  let S' : Fin 3 → ℕ := fun j => L' j.succ
+  haveI : ∀ j, NeZero (S' j) := inferInstance
+  let f : GaugeConfig N L' → SliceSpace S' N := fun U => spatialSliceAt U t
+  let g : GaugeConfig N L' → SliceGaugeGroup (S:=S') (N:=N) := fun U => temporalVertexFieldAt U t
+  let h : GaugeConfig N L' → SliceSpace S' N := fun U => spatialSliceAt U (t+1)
+  have hf : Continuous f := continuous_spatialSliceAt (N:=N) (L:=L') t
+  have hg : Continuous g := continuous_temporalVertexFieldAt (N:=N) (L:=L') t
+  have hh : Continuous h := continuous_spatialSliceAt (N:=N) (L:=L') (t+1)
+  have hpair : Continuous (fun U => (f U,sliceGauge (S:=S') (g U) (h U))) :=
+    hf.prodMk ((continuous_sliceGauge_pair (S:=S') (N:=N)).comp (hg.prodMk hh))
+  exact (continuous_slabScoreReal (S:=S') (N:=N)).comp hpair
 
 /-- Actual signed action of one step, as a function of all original links. -/
 def originalSlabScore (t : ZMod p) (U : GaugeConfig N Box) : ℝ :=
+  letI : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
   originalSlabScoreGeneric (L':=Box) t U
 
 theorem continuous_originalSlabScore (t : ZMod p) :
-    Continuous (originalSlabScore (N:=N) (S:=S) t) :=
-  continuous_originalSlabScoreGeneric (L':=Box) (N:=N) t
+    Continuous (originalSlabScore (N:=N) (S:=S) t) := by
+  letI : ∀ j : Fin 3, NeZero (Box j.succ) := fun j => by simpa only [Fin.cons_succ] using (inferInstance : NeZero (S j))
+  exact continuous_originalSlabScoreGeneric (L':=Box) (N:=N) t
 
 private theorem shift_cons {L' : Fin 4→ℕ} (τ t : ZMod (L' 0))
     (x : (i : Fin 3)→ZMod (L' i.succ)) :
