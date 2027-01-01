@@ -33,7 +33,7 @@ private theorem midpoint_power {x y : ℝ} (hx : 0≤x) (hy : 0≤y) {m n : ℕ}
     calc
       _=(x^(2*m-n)*x^n)*(y^(2*m-n)*y^n):=by ring
       _=(x^m*y^m)^2:=by
-        rw [←pow_add,←pow_add,Nat.sub_add_cancel hn,Nat.sub_add_cancel hn,pow_mul,pow_mul]
+        rw [←pow_add,←pow_add,Nat.sub_add_cancel hn,pow_mul,pow_mul]
         ring
   have ha:0≤a:=by dsimp [a];positivity
   have hb:0≤b:=by dsimp [b];positivity
@@ -50,8 +50,8 @@ theorem thermal_midpoint_covariance_le (T : ThermalTransfer H)
     (A : H→L[ℂ]H) (hA : IsSelfAdjoint A) :
     (T.covariance p 1 m A).re≤(T.covariance p 1 n A).re := by
   have hm' : 2+m<p:=by omega
-  have hmid := (T.lehmann hm' A).1
-  have hn' := (T.lehmann hn A).1
+  have hmid := (T.lehmann (w:=1) (p:=p) (n:=m) (by omega) A).1
+  have hn' := (T.lehmann (w:=1) (p:=p) (n:=n) (by omega) A).1
   have hswap : HasSum (fun ij : T.Index×T.Index => T.weight p 1 n A (ij.2,ij.1))
       (T.pair p 1 n A).re := by
     exact (Equiv.prodComm T.Index T.Index).hasSum_iff.mpr hn'
@@ -68,34 +68,36 @@ theorem thermal_midpoint_covariance_le (T : ThermalTransfer H)
       (div_le_div_of_nonneg_right hh hz.le) (sq_nonneg ‖⟪T.basis j,A (T.basis i)⟫_ℂ‖)
     convert ht using 1 <;> ring
   have h := hasSum_le hpow (hmid.mul_left 2) (hn'.add hswap)
-  rw [T.covariance_eq hm' A,T.covariance_eq hn A,Complex.sub_re,Complex.sub_re]
+  rw [T.covariance_eq (w:=1) (p:=p) (n:=m) (by omega) A,T.covariance_eq (w:=1) (p:=p) (n:=n) (by omega) A,Complex.sub_re,Complex.sub_re]
   linarith
 
 variable {S : Fin 3→ℕ} [∀ j,NeZero (S j)] {N p : ℕ} [NeZero p]
 local notation "Box" => (Fin.cons p S : Fin 4→ℕ)
 variable [∀ i : Fin 4,NeZero ((Fin.cons p S : Fin 4→ℕ) i)]
 
+omit [NeZero p] in
 private theorem centered_score_cont (b:ℝ) (t:ZMod p) :
     Continuous (centeredOriginalScore (S:=S) (N:=N) b t) := by
   unfold centeredOriginalScore
   exact (continuous_originalSlabScore t).sub continuous_const
 
+omit [NeZero p] in
 private theorem centered_score_shift (b:ℝ) (t τ:ZMod p) (U:GaugeConfig N Box) :
-    centeredOriginalScore b t (timeShiftConfig τ U)=centeredOriginalScore b (t+τ) U := by
+    centeredOriginalScore (S:=S) (N:=N) (p:=p) b t (timeShiftConfig τ U)=centeredOriginalScore (S:=S) (N:=N) (p:=p) b (t+τ) U := by
   simp only [centeredOriginalScore,originalSlabScore_shift]
 
 /-- Actual covariance depends on the difference of its periodic time indices. -/
 theorem original_centered_pair (b:ℝ) (s t:ZMod p) :
     (∫ U,centeredOriginalScore (S:=S) (N:=N) b s U*
-      centeredOriginalScore b t U ∂wilsonMeasure N Box b)=
+      centeredOriginalScore (S:=S) (N:=N) (p:=p) b t U ∂wilsonMeasure N Box b)=
       originalScoreCovariance (S:=S) (N:=N) b (t-s) := by
   have h := wilsonExpectation_timeShiftConfig (N:=N) (L:=Box) b s
-    (fun U=>centeredOriginalScore b 0 U*centeredOriginalScore b (t-s) U)
+    (fun U=>centeredOriginalScore (S:=S) (N:=N) (p:=p) b 0 U*centeredOriginalScore (S:=S) (N:=N) (p:=p) b (t-s) U)
   simp_rw [centered_score_shift,zero_add,sub_add_cancel] at h
   simpa only [integral_wilsonMeasure,originalScoreCovariance] using h
 
 theorem original_covariance_neg (b:ℝ) (t:ZMod p) :
-    originalScoreCovariance (S:=S) (N:=N) b (-t)=originalScoreCovariance b t := by
+    originalScoreCovariance (S:=S) (N:=N) b (-t)=originalScoreCovariance (S:=S) (N:=N) (p:=p) b t := by
   have h:=original_centered_pair (S:=S) (N:=N) b t 0
   rw [zero_sub] at h
   rw [←h,originalScoreCovariance]
@@ -106,7 +108,7 @@ theorem original_covariance_neg (b:ℝ) (t:ZMod p) :
 /-- The same actual covariance at zero separation dominates every lag,
 by translation invariance and the elementary squared-difference inequality. -/
 theorem original_covariance_le_zero (b:ℝ) (t:ZMod p) :
-    originalScoreCovariance (S:=S) (N:=N) b t≤originalScoreCovariance b 0 := by
+    originalScoreCovariance (S:=S) (N:=N) b t≤originalScoreCovariance (S:=S) (N:=N) (p:=p) b 0 := by
   let f:=centeredOriginalScore (S:=S) (N:=N) b 0
   let g:=centeredOriginalScore (S:=S) (N:=N) b t
   let μ:=wilsonMeasure N Box b
@@ -122,7 +124,7 @@ theorem original_covariance_le_zero (b:ℝ) (t:ZMod p) :
     simpa only [g,μ,sub_self] using original_centered_pair (S:=S) (N:=N) b t t
   rw [he] at h
   change 2*originalScoreCovariance (S:=S) (N:=N) b t≤
-    originalScoreCovariance b 0+originalScoreCovariance b 0 at h
+    originalScoreCovariance (S:=S) (N:=N) (p:=p) b 0+originalScoreCovariance (S:=S) (N:=N) (p:=p) b 0 at h
   linarith
 
 private theorem finEquiv_val (j:Fin p) : (ZMod.finEquiv p j).val=j.val := by
@@ -134,14 +136,14 @@ private theorem finEquiv_val (j:Fin p) : (ZMod.finEquiv p j).val=j.val := by
 zero lag and the last periodic lag not covered directly by the Lehmann API. -/
 theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
     (hp:p=2*m+2) (hm:0<m) (t:ZMod p) :
-    originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤originalScoreCovariance b t := by
+    originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤originalScoreCovariance (S:=S) (N:=N) (p:=p) b t := by
   let j0:Fin p:=⟨m+1,by omega⟩
   have hj0:ZMod.finEquiv p j0=((m+1:ℕ):ZMod p):=by
     apply ZMod.val_injective p
     rw [finEquiv_val,ZMod.val_natCast_of_lt (by omega : m+1<p)]
   have hmid (j:Fin p) (hj:0<j.val) (hj':j.val+1<p) :
       originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤
-      originalScoreCovariance b (ZMod.finEquiv p j) := by
+      originalScoreCovariance (S:=S) (N:=N) (p:=p) b (ZMod.finEquiv p j) := by
     let T:=transfer N S hb.le
     let A:=insertedWilsonSlabTransfer (S:=S) (N:=N) b slabScore
     have h:=thermal_midpoint_covariance_le T hp hm (n:=j.val-1) (by omega) A
@@ -155,13 +157,8 @@ theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
     exact h
   by_cases ht:t=0
   · rw [ht]
-    exact original_covariance_le_zero b _
-  have htval:0<t.val:=by
-    have := ZMod.val_lt t
-    by_contra! h
-    apply ht
-    apply ZMod.val_injective p
-    simpa using h
+    exact original_covariance_le_zero (S:=S) (N:=N) b _
+  have htval:0<t.val:=ZMod.val_pos.mpr ht
   by_cases htlast:t.val+1<p
   · let j:Fin p:=⟨t.val,ZMod.val_lt t⟩
     have hj:ZMod.finEquiv p j=t:=by
@@ -173,14 +170,14 @@ theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
       have htval':t.val=p-1:=by have:=ZMod.val_lt t;omega
       apply ZMod.val_injective p
       rw [htval']
-      have h1:(1:ZMod p)≠0:=by exact one_ne_zero
-      rw [ZMod.val_neg_of_ne_zero h1]
-      simp [ZMod.val_one]
-    rw [ht',original_covariance_neg]
+      haveI : Fact (1<p):=⟨by omega⟩
+      rw [ZMod.neg_val,if_neg (one_ne_zero : (1:ZMod p)≠0),ZMod.val_one]
+    rw [ht',original_covariance_neg (S:=S) (N:=N)]
     let j:Fin p:=⟨1,by omega⟩
     have hj:ZMod.finEquiv p j=(1:ZMod p):=by
       apply ZMod.val_injective p
       rw [finEquiv_val]
+      haveI : Fact (1<p):=⟨by omega⟩
       simp [j,ZMod.val_one]
     rw [←hj]
     exact hmid j (by dsimp [j];omega) (by dsimp [j];omega)

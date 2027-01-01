@@ -74,18 +74,36 @@ theorem thermal_gap_of_exp_tail (T : ThermalTransfer H) {i:T.Index}
   rw [neg_div] at hh
   simpa only [neg_neg] using neg_le_neg hh
 
+/-- The physical gap assertion uses the actual vacuum-orthogonal transfer
+spectrum and its positive excited eigenvalues (zero eigenvalues need no log). -/
+def actualCubeGap (N p:ℕ)[NeZero p]{β:ℝ}(hβ:0≤β) (m:ℝ) : Prop :=
+  let T:=transfer N (twoBoxStage p 0) hβ
+  let i:=wilsonTop N (twoBoxStage p 0) hβ
+  spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆ Icc 0 (Real.exp (-m)*T.value i) ∧
+    ∀ j,j≠i→0<T.value j→m≤ -Real.log (T.value j/T.value i)
+
+theorem actualCubeGap_of_tail (N p:ℕ)[NeZero p]{β:ℝ}(hβ:0≤β)
+    {m:ℝ} (h:wilsonTwoBoxTail N p hβ≤Real.exp (-(m*(p:ℝ)))) :
+    actualCubeGap N p hβ m := by
+  let T:=transfer N (twoBoxStage p 0) hβ
+  let i:=wilsonTop N (twoBoxStage p 0) hβ
+  have hp:=NeZero.pos p
+  have hpR:0<(p:ℝ):=by exact_mod_cast hp
+  have ht:T.excess p i≤Real.exp (-(m*(p:ℝ))):=h
+  obtain ⟨_,hsp,hlog⟩:=thermal_gap_of_exp_tail T (wilsonTop_pos N (twoBoxStage p 0) hβ) hp ht
+  have he:m*(p:ℝ)/(p:ℝ)=m:=mul_div_cancel_right₀ _ hpR.ne'
+  have hneg:-(m*(p:ℝ))/(p:ℝ)=-m:=by rw [neg_div,he]
+  rw [hneg] at hsp
+  rw [he] at hlog
+  exact ⟨hsp,hlog⟩
+
 /-- Uniform positive physical transfer gap below the established weak
 entry threshold. The constant is the genuine positive native barrier
 rate; no stronger first-doubling seed is inferred from this threshold. -/
 theorem wilson_growingCube_uniform_gap :
     ∃ c:ℝ,0<c ∧ ∀ (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β),
       wilsonTwoBoxAlpha N L hβ≤(23/1000:ℝ) → ∀ k:ℕ,
-      let p:=2^k*L
-      let T:=transfer N (twoBoxStage p 0) hβ
-      let i:=wilsonTop N (twoBoxStage p 0) hβ
-      spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆
-        Icc 0 (Real.exp (-c/(L:ℝ))*T.value i) ∧
-      ∀ j, j≠i → 0<T.value j → c/(L:ℝ)≤ -Real.log (T.value j/T.value i) := by
+      actualCubeGap N (2^k*L) hβ (c/(L:ℝ)) := by
   obtain ⟨s,hs,hfix⟩:=exists_twoBoxBarrier
   let b:ℝ:=11635/1000000
   have hb:0<b:=by norm_num [b]
@@ -95,33 +113,22 @@ theorem wilson_growingCube_uniform_gap :
   have hc:0<c:=Real.log_pos ((one_lt_div hb).mpr hbs)
   refine ⟨c,hc,?_⟩
   intro N L _ β hβ h k
-  let p:=2^k*L
-  let T:=transfer N (twoBoxStage p 0) hβ
-  let i:=wilsonTop N (twoBoxStage p 0) hβ
-  let B:=c*(2:ℝ)^k
   have ht:=wilsonTwoBoxTail_iterate N L hβ hs hfix h k
-  have he:(b/s)^((2:ℕ)^k)=Real.exp (-B):=by
-    change _=Real.exp (-(c*(2:ℝ)^k))
-    rw [←neg_mul,show -c=Real.log (b/s) by dsimp [c];rw [←Real.log_inv,inv_div]]
-    change _=Real.exp (Real.log (b/s)*(2:ℝ)^k)
+  have he:(b/s)^((2:ℕ)^k)=Real.exp (-c*(2:ℝ)^k):=by
+    rw [show -c=Real.log (b/s) by dsimp [c];rw [←Real.log_inv,inv_div]]
     calc
       _=Real.exp ((((2:ℕ)^k:ℕ):ℝ)*Real.log (b/s)):=by
         rw [Real.exp_nat_mul,Real.exp_log (div_pos hb hs0)]
       _=_:=by congr 1;push_cast;ring
-  have htail:T.excess p i≤Real.exp (-B):=by
-    change wilsonTwoBoxTail N p hβ≤Real.exp (-B)
-    change wilsonTwoBoxTail N p hβ≤s*(b/s)^((2:ℕ)^k) at ht
-    rw [he] at ht
-    exact ht.trans (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith [hs.2]))
-  have hp:0<p:=by dsimp [p];exact Nat.mul_pos (pow_pos (by decide : 0<(2:ℕ)) _) (NeZero.pos L)
-  have hB:B/(p:ℝ)=c/(L:ℝ):=by
-    dsimp [B,p];push_cast;field_simp
-  obtain ⟨_,hsp,hlog⟩:=thermal_gap_of_exp_tail T (wilsonTop_pos N _ hβ) hp htail
-  have hminus : -B/(p:ℝ) = -c/(L:ℝ) := by rw [neg_div,hB,neg_div]
-  rw [hminus] at hsp
-  rw [hB] at hlog
-  change spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆ Icc 0 (Real.exp (-c/(L:ℝ))*T.value i) ∧ _
-  exact ⟨hsp,hlog⟩
+  change wilsonTwoBoxTail N (2^k*L) hβ≤s*(b/s)^((2:ℕ)^k) at ht
+  rw [he] at ht
+  apply actualCubeGap_of_tail
+  have hscale:c/(L:ℝ)*((2^k*L:ℕ):ℝ)=c*(2:ℝ)^k:=by
+    push_cast
+    have hL:((L:ℕ):ℝ)≠0:=by exact_mod_cast (NeZero.ne L)
+    field_simp
+  rw [hscale,←neg_mul]
+  exact ht.trans (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith [hs.2]))
 
 /-- Strong-rate version at every enlarged spatial cube, with the precise
 first-enlarged-box small-tail seed. The bound is strictly greater than
@@ -129,17 +136,11 @@ first-enlarged-box small-tail seed. The bound is strictly greater than
 theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
     (hseed:wilsonTwoBoxTail N (2*L) hβ≤(2562/1000000:ℝ)) (k:ℕ) :
     let p:=2^(k+1)*L
-    let T:=transfer N (twoBoxStage p 0) hβ
-    let i:=wilsonTop N (twoBoxStage p 0) hβ
     let m:ℝ:=(Real.log 72+(169/200)*(2:ℝ)^(k+1))/(p:ℝ)
     (169/200:ℝ)/(L:ℝ)<m ∧
     wilsonTwoBoxAlpha N p hβ≤(1/36:ℝ)*Real.exp (-(169/200)*(2:ℝ)^(k+1)) ∧
-    spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆
-      Icc 0 (Real.exp (-m)*T.value i) ∧
-    ∀ j,j≠i→0<T.value j→m≤ -Real.log (T.value j/T.value i) := by
+    actualCubeGap N p hβ m := by
   let p:=2^(k+1)*L
-  let T:=transfer N (twoBoxStage p 0) hβ
-  let i:=wilsonTop N (twoBoxStage p 0) hβ
   let rate:ℝ:=(169/200)*(2:ℝ)^(k+1)
   let B:=Real.log 72+rate
   let m:=B/(p:ℝ)
@@ -149,11 +150,6 @@ theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
   have hExp:Real.exp (-B)=(1/72:ℝ)*Real.exp (-rate):=by
     dsimp only [B]
     rw [neg_add,Real.exp_add,Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<72),one_div]
-  have htail':T.excess p i≤Real.exp (-B):=by
-    rw [hExp]
-    change wilsonTwoBoxTail N p hβ≤(1/72:ℝ)*Real.exp (-rate)
-    simpa only [p,rate] using htail
-  obtain ⟨_,hsp,hlog⟩:=thermal_gap_of_exp_tail T (wilsonTop_pos N _ hβ) hp htail'
   have hl:0<Real.log 72:=Real.log_pos (by norm_num)
   have hrate:rate/(p:ℝ)=(169/200:ℝ)/(L:ℝ):=by
     dsimp [rate,p];push_cast;field_simp
@@ -164,27 +160,22 @@ theorem wilson_growingCube_strong_gap (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
   have ha := wilsonTwoBoxAlpha_le N p hβ
   have ha' : wilsonTwoBoxAlpha N p hβ≤(1/36:ℝ)*Real.exp (-rate):=by
     have ht:wilsonTwoBoxTail N p hβ≤(1/72:ℝ)*Real.exp (-rate):=by
-      simpa only [p,rate] using htail
+      simpa only [p,rate,←neg_mul] using htail
     linarith only [ha,ht]
-  have hneg:-B/(p:ℝ)=-m:=by dsimp [m];rw [neg_div]
-  rw [hneg] at hsp
-  change (169/200:ℝ)/(L:ℝ)<m ∧ wilsonTwoBoxAlpha N p hβ≤_ ∧ spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆ _ ∧ _
-  exact ⟨hm,ha',hsp,hlog⟩
+  have hg:actualCubeGap N p hβ m:=by
+    apply actualCubeGap_of_tail
+    rw [show m*(p:ℝ)=B by dsimp [m];exact div_mul_cancel₀ _ hpR.ne',hExp]
+    simpa only [p,rate,←neg_mul] using htail
+  exact ⟨hm,by simpa only [rate,←neg_mul] using ha',hg⟩
 
-/-- The original small-region initial tail suffices for the strong gap;
-this is a true strengthening of the finite-volume proof, not a hidden
-claim about the weaker 0.023 log-defect seed. -/
+/-- The original small-region initial tail suffices for the strong gap. -/
 theorem wilson_growingCube_strong_gap_of_small (N L:ℕ)[NeZero L]{β:ℝ}(hβ:0≤β)
     (hsmall:wilsonTwoBoxTail N L hβ≤(26/10000:ℝ)) (k:ℕ) :
     let p:=2^(k+1)*L
-    let T:=transfer N (twoBoxStage p 0) hβ
-    let i:=wilsonTop N (twoBoxStage p 0) hβ
     let m:ℝ:=(Real.log 72+(169/200)*(2:ℝ)^(k+1))/(p:ℝ)
     (169/200:ℝ)/(L:ℝ)<m ∧
     wilsonTwoBoxAlpha N p hβ≤(1/36:ℝ)*Real.exp (-(169/200)*(2:ℝ)^(k+1)) ∧
-    spectrum ℝ (vacuumRestriction T.op (T.basis i)) ⊆
-      Icc 0 (Real.exp (-m)*T.value i) ∧
-    ∀ j,j≠i→0<T.value j→m≤ -Real.log (T.value j/T.value i) :=
+    actualCubeGap N p hβ m :=
   wilson_growingCube_strong_gap N L hβ (first_enlarged_seed_of_small N L hβ hsmall) k
 
 end TruthMines.Results.YangMills4DMassGap.GrowingCube
