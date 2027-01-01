@@ -98,8 +98,9 @@ private theorem logAxial_flux (S:Space)(T:GlobalTwist S){q:OrbitPlane}(hq:q∈Ex
       rw [log_rate ((V_smooth S).differentiable (by simp) z) (V_pos S hz).ne']
       dsimp [G]
       field_simp [(V_pos S hz).ne']
-    · change S.U z*S.V z*d S.μ 1 (fun w=>Real.log (S.V w)) z=G 1 z
-      rw [d1]
+    · change S.U z*S.V z*d S.μ 1 (fun w=>Real.log (S.V w)) z=
+          (if (1:Fin 2)=0 then S.μ⁻¹ else 1)*G 1 z
+      rw [d1,ite_eq_right (by decide : (1:Fin 2)≠0),one_mul]
       change S.U z*S.V z*orbD 1 (fun w=>Real.log (S.V w)) z=_
       rw [log_rate ((V_smooth S).differentiable (by simp) z) (V_pos S hz).ne']
       dsimp [G]
@@ -148,17 +149,15 @@ private theorem horizonLogAxial_weighted_equation (S:Space)(T:GlobalTwist S)(rig
     change _=(if i=0 then orbitNormalScale S right else 1)*
       (S.U (horizonOrbit S right z)*orbD i S.V (horizonOrbit S right z))
     field_simp [show S.V (horizonOrbit S right z)≠0 from (horizonAxialProfile_pos S right hz).ne']
-  have h0:= (E 0).fderiv_eq
-  have h1:= (E 1).fderiv_eq
   have D0:orbD 0 (fun z=>z.1*R z*orbD 0 u z) p=
       orbD 0 (fun z=>orbitNormalScale S right*(G 0∘horizonOrbit S right) z) p:=by
     unfold orbD
-    simpa only [ite_true] using congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 0)) h0
+    simpa only [ite_true] using congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 0)) (E 0).fderiv_eq
   have D1:orbD 1 (fun z=>z.1*R z*orbD 1 u z) p=
       orbD 1 (G 1∘horizonOrbit S right) p:=by
     unfold orbD
     simpa only [Fin.isValue,one_ne_zero,ite_false,one_mul] using
-      congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 1)) h1
+      congrArg (fun L:OrbitPlane→L[ℝ]ℝ=>L (planarBasis 1)) (E 1).fderiv_eq
   change orbD 0 (fun z=>z.1*R z*orbD 0 u z) p+
     orbD 1 (fun z=>z.1*R z*orbD 1 u z) p=_
   rw [D0,D1,orbD_scale_local 0 _ (((gs 0).comp (horizonOrbit_smooth S right)).differentiable (by simp) p),
@@ -213,7 +212,7 @@ private theorem horizonLogAxial_source_continuousOn (S:Space)(T:GlobalTwist S)(r
     intro i _
     rw [nativeCurrentTwist_eq_target S T i hp]
   apply ContinuousOn.congr _ E
-  exact ((continuous_const.mul (Real.continuous_exp.comp ((continuous_const (c:=(2:ℝ))).mul (S.a_smooth.continuous.comp Qc)))).add
+  exact ((continuous_const.mul (Real.continuous_exp.comp ((continuous_const (y:=(2:ℝ))).mul (S.a_smooth.continuous.comp Qc)))).add
     (continuous_const.mul (continuous_finsetSum _ fun i _=>((nativeCurrentTwist_smooth S T i).continuous.comp Qc).pow 2))).continuousOn
 
 private theorem horizonLogAxial3_equation_away (S:Space)(T:GlobalTwist S)(right:Bool)
