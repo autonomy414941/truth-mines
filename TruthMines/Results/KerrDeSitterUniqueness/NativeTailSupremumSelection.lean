@@ -27,10 +27,10 @@ theorem exists_positive_tail_supremum_sequence {ι Θ:Type*}
     (hfail:∀T:ℝ,∃i:ι,∃t≥T,∃θ:Θ,ε<u i t θ):
     ∃L:ℝ,0<L∧L≤B∧
       ∃i:ℕ→ι,∃t:ℕ→ℝ,∃θ:ℕ→Θ,
-      (∀n,(n:ℝ)+2≤t n)∧Tendsto t atTop atTop∧
+      (∀n:ℕ,(n:ℝ)+2≤t n)∧Tendsto t atTop atTop∧
       Tendsto (fun n=>u (i n) (t n) (θ n)) atTop (𝓝 L)∧
-      (∀n,L-1/((n:ℝ)+1)<u (i n) (t n) (θ n))∧
-      (∀n (s:ℝ),|s|≤(n:ℝ)+2→∀x:Θ,
+      (∀n:ℕ,L-1/((n:ℝ)+1)<u (i n) (t n) (θ n))∧
+      (∀n:ℕ,∀ (s:ℝ),|s|≤(n:ℝ)+2→∀x:Θ,
         u (i n) (t n+s) x≤L+1/((n:ℝ)+1)):=by
   classical
   let A(n:ℕ):Set ℝ:={v|∃i:ι,∃t≥(n:ℝ),∃θ:Θ,v=u i t θ}
@@ -82,16 +82,17 @@ theorem exists_positive_tail_supremum_sequence {ι Θ:Type*}
     intro b
     obtain ⟨n,hn⟩:=exists_nat_ge b
     filter_upwards [eventually_ge_atTop n] with m hm
-    exact hn.trans ((by exact_mod_cast hm : (n:ℝ)≤m)).trans (by linarith [htN m])
+    have hnm : (n:ℝ)≤(m:ℝ) := by exact_mod_cast hm
+    linarith [htN m]
   have heta:Tendsto η atTop (𝓝 0):=by
-    simpa only [η,one_div] using
+    simpa only [η,one_div,Function.comp_apply] using
       (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x:=1))))
   have hcenter:Tendsto (fun n=>u (i n) (t n) (θ n)) atTop (𝓝 L):=by
     have h0:Tendsto (fun n=>L-η n) atTop (𝓝 L):=by simpa using tendsto_const_nhds.sub heta
     have h1:Tendsto (fun n=>L+η n) atTop (𝓝 L):=by simpa using tendsto_const_nhds.add heta
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' h0 h1
       (Eventually.of_forall fun n=>(hlow n).le)
-      (Eventually.of_forall fun n=>by simpa using hlocal n 0 (by positivity) (θ n))
+      (Eventually.of_forall fun n=>by simpa using hlocal n 0 (by simpa [abs_zero] using (show 0≤(n:ℝ)+2 by positivity)) (θ n))
   exact ⟨L,hL,hLB,i,t,θ,htN,htime,hcenter,hlow,hlocal⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness
