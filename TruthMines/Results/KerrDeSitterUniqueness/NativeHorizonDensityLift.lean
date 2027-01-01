@@ -137,6 +137,13 @@ private theorem density_lap_radius_mul {f:OrbitPlane→ℝ}(hs:ContDiff ℝ ∞ 
   simp [orbD]
   ring
 
+/-- The exact radial product identity, also used for a locally
+normalized odd density at a regular reflected edge. -/
+theorem radial_density_mul_laplacian {f:OrbitPlane→ℝ}(hs:ContDiff ℝ ∞ f)(p:OrbitPlane):
+    conformalLaplacian 1 (fun z=>z.1*f z) p=
+      p.1*(orbD 0 (orbD 0 f) p+orbD 1 (orbD 1 f) p)+2*orbD 0 f p:=
+  density_lap_radius_mul hs p
+
 /-- The physical radial equation on the positive side of either horizon. -/
 theorem horizonDensityProfile_equation (S:Space)(T:GlobalTwist S)(right:Bool){p:OrbitPlane}
     (hx:p.1∈Ioo 0 (S.μ*Real.pi))(hy:p.2∈Ioo (0:ℝ) Real.pi):
