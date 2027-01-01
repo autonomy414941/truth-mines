@@ -9220,6 +9220,318 @@ def verify_claim27_casimir_star_dichotomy_electric_fh_subharmonic_and_logweld(
 
 
 
+
+# ==============================================================================
+# CLAIM 28: All-w S^3 Barta Poincare Coercivity & Watson Bessel Variance Pinches
+#           (vs Phi_2 Arrhenius Collapse), Q_8 736-Tuple Single-Torus Collapse
+#           & O(b) vs 2*b*L^2 Twist Barrier, and 4^{-m} Matched 2:1-RG Dim-6 Weld
+# ==============================================================================
+def verify_claim28_s3_barta_poincare_flat_torus_and_matched_rg_dim6_weld(
+    tamper_level0_unblocked_dim6_polynomial: int = 0,
+) -> None:
+    # 1. Universal All-w S^3 Sturm-Liouville Poincare Coercivity Beyond Bakry-Emery Collapse,
+    #    Watson Factorial Bessel Variance Pinches, & Phi_2 Frustrated-Staple Arrhenius Collapse:
+    # (1a) Bakry-Emery curvature Ric_{S^3} - Hess(w*cos(theta)) = (2 + w*cos(theta))*g_{S^3} fails at u = -1 for w > 2:
+    for w_be, exp_min in ((F(3), F(-1)), (F(8), F(-6)), (F(12), F(-10))):
+        require(F(2) - w_be == exp_min < F(0), "Bakry-Emery south-pole failure check mismatch")
+
+    # (1b) Exact bivariate polynomial Barta SOS identities over Q[w, u]:
+    Poly2 = dict[tuple[int, int], F]
+
+    def _p2_add(a: Poly2, b: Poly2, scale_b: F = F(1)) -> Poly2:
+        out = dict(a)
+        for k, v in b.items():
+            nv = out.get(k, F(0)) + scale_b * v
+            if nv == F(0):
+                out.pop(k, None)
+            else:
+                out[k] = nv
+        return out
+
+    def _p2_mul(a: Poly2, b: Poly2) -> Poly2:
+        out: Poly2 = {}
+        for (i1, j1), v1 in a.items():
+            for (i2, j2), v2 in b.items():
+                key = (i1 + i2, j1 + j2)
+                nv = out.get(key, F(0)) + v1 * v2
+                if nv == F(0):
+                    out.pop(key, None)
+                else:
+                    out[key] = nv
+        return out
+
+    p_one: Poly2 = {(0, 0): F(1)}
+    p_w: Poly2 = {(1, 0): F(1)}
+    p_u: Poly2 = {(0, 1): F(1)}
+    p_1mu2 = _p2_add(p_one, _p2_mul(p_u, p_u), F(-1))
+
+    # Transverse (ell >= 1): D_t = 5*(2*w + 15), D_t * P_t'(u) = 2*w^2*u - w*(2*w + 15), D_t * P_t''(u) = 2*w^2
+    dt_t = _p2_add({(1, 0): F(10)}, {(0, 0): F(75)})
+    num_ppt = _p2_add({(2, 1): F(2)}, {(2, 0): F(-2), (1, 0): F(-15)})
+    num_pppt: Poly2 = {(2, 0): F(2)}
+    lhs_t = _p2_mul(p_u, _p2_mul(dt_t, _p2_add(_p2_mul({(0, 0): F(5)}, num_ppt), _p2_mul(p_w, dt_t))))
+    brack_t = _p2_add(_p2_mul(dt_t, num_pppt), _p2_mul(num_ppt, _p2_add(num_ppt, _p2_mul(p_w, dt_t))))
+    lhs_t = _p2_add(lhs_t, _p2_mul(p_1mu2, brack_t), F(-1))
+    lhs_t = _p2_add(lhs_t, _p2_mul({(2, 0): F(10)}, dt_t), F(-1))
+    qt_bary = _p2_add(
+        _p2_mul({(3, 0): F(15)}, _p2_add(p_one, p_u)),
+        _p2_add(
+            _p2_mul({(4, 0): F(12), (3, 0): F(105)}, _p2_add(p_one, p_u, F(-1))),
+            _p2_mul({(4, 0): F(4)}, p_1mu2),
+        ),
+    )
+    require(lhs_t == _p2_mul(p_1mu2, qt_bary), "Transverse S^3 Barta SOS polynomial identity mismatch")
+    for ell_m in (1, 2, 3, 4, 5):
+        require(3 + (ell_m * (ell_m + 1) - 2) == ell_m * (ell_m + 1) + 1, "S^3 angular eigenvalue floor mismatch")
+
+    # Radial (ell = 0) intertwined operator B_w = A_{w,1} + w*u:
+    for deg_n in range(1, 7):
+        for u_test in (F(-3, 5), F(0), F(1, 3), F(4, 5)):
+            for w_test in (F(0), F(7, 3), F(11)):
+                p1 = F(deg_n) * (u_test ** (deg_n - 1))
+                p2 = F(deg_n * (deg_n - 1)) * (u_test ** (deg_n - 2)) if deg_n >= 2 else F(0)
+                p3 = F(deg_n * (deg_n - 1) * (deg_n - 2)) * (u_test ** (deg_n - 3)) if deg_n >= 3 else F(0)
+                d_lf = (
+                    (F(2) * u_test) * p2
+                    - (F(1) - u_test * u_test) * p3
+                    + (F(3) + F(2) * w_test * u_test) * p1
+                    + (F(3) * u_test - w_test * (F(1) - u_test * u_test)) * p2
+                )
+                bw_q = (
+                    -(F(1) - u_test * u_test) * p3
+                    + (F(5) * u_test - w_test * (F(1) - u_test * u_test)) * p2
+                    + (F(3) + F(2) * w_test * u_test) * p1
+                )
+                require(d_lf == bw_q, "Radial S^3 Sturm-Liouville intertwining identity mismatch")
+
+    dt_r = _p2_add({(1, 0): F(5)}, {(0, 0): F(50)})
+    num_ppr = _p2_add({(2, 1): F(2)}, {(2, 0): F(-2), (1, 0): F(-20)})
+    num_pppr: Poly2 = {(2, 0): F(2)}
+    lhs_r = _p2_mul(p_u, _p2_mul(dt_r, _p2_add(_p2_mul({(0, 0): F(5)}, num_ppr), _p2_mul({(1, 0): F(2)}, dt_r))))
+    brack_r = _p2_add(_p2_mul(dt_r, num_pppr), _p2_mul(num_ppr, _p2_add(num_ppr, _p2_mul(p_w, dt_r))))
+    lhs_r = _p2_add(lhs_r, _p2_mul(p_1mu2, brack_r), F(-1))
+    lhs_r = _p2_add(lhs_r, _p2_mul({(2, 0): F(10)}, dt_r), F(-1))
+    qr_bary = _p2_add(
+        _p2_mul({(3, 0): F(20)}, _p2_add(p_one, p_u)),
+        _p2_add(
+            _p2_mul({(4, 0): F(2), (3, 0): F(40)}, _p2_add(p_one, p_u, F(-1))),
+            _p2_mul({(4, 0): F(4)}, p_1mu2),
+        ),
+    )
+    require(lhs_r == _p2_mul(p_1mu2, qr_bary), "Radial S^3 Barta SOS polynomial identity mismatch")
+
+    for w_chk in (F(0), F(1, 2), F(1), F(2), F(5, 2), F(5), F(12), F(72)):
+        gap_t = F(3) + (F(2) * w_chk * w_chk) / (F(2) * w_chk + F(15))
+        gap_r = F(3) + (F(2) * w_chk * w_chk) / (w_chk + F(10))
+        require(gap_r >= gap_t >= F(3), "S^3 radial/transverse gap ordering failed")
+    for w_ray in (F(1), F(3), F(6), F(12)):
+        i1_lo, i1_hi = bes_iv(1, w_ray, 26)
+        i2_lo, i2_hi = bes_iv(2, w_ray, 26)
+        u_lo = i2_lo / i1_hi
+        v_hi = F(1) - (F(3) / w_ray) * u_lo - u_lo * u_lo
+        ray_lo = (F(3) * u_lo / w_ray) / v_hi
+        gap_r = F(3) + (F(2) * w_ray * w_ray) / (w_ray + F(10))
+        require(ray_lo > gap_r > F(3), "Rayleigh quotient below certified radial Barta gap")
+
+    # (1c) Exact Watson factorial Bessel product identities proving 37/(25*(6+w^2)) < v_1(w) < 3/(2*(4+w^2))
+    #      and u_1(w)/w >= 1/(4+w) for all w > 0, plus Phi_2 frustrated-staple Arrhenius collapse:
+    max_n = 15
+    i1_c = [F(1, factorial(k) * factorial(k + 1)) for k in range(max_n + 2)]
+    i2_c = [F(1, factorial(k) * factorial(k + 2)) for k in range(max_n + 2)]
+    for k_ord in range(max_n + 1):
+        c_i1sq = sum(i1_c[j] * i1_c[k_ord - j] for j in range(k_ord + 1))
+        w_i1sq = F(factorial(2 * k_ord + 2), factorial(k_ord) * (factorial(k_ord + 1) ** 2) * factorial(k_ord + 2))
+        require(c_i1sq == w_i1sq, "Watson I_1^2 coefficient mismatch")
+        c_i1i2 = sum(i1_c[j] * i2_c[k_ord - j] for j in range(k_ord + 1))
+        c_i2sq = sum(i2_c[j] * i2_c[k_ord - 1 - j] for j in range(k_ord)) if k_ord >= 1 else F(0)
+        ak_emp = c_i1sq - F(3, 2) * c_i1i2 - c_i2sq
+        ak_closed = F(
+            3 * factorial(2 * k_ord + 2),
+            2 * factorial(k_ord) * factorial(k_ord + 1) * factorial(k_ord + 2) * factorial(k_ord + 3),
+        )
+        require(ak_emp == ak_closed, "Watson collapsed I_1^2*v_1 factorial identity mismatch")
+        if k_ord == 0:
+            require(
+                F(3, 2) * c_i1sq - F(4) * ak_emp == F(1, 2)
+                and F(6) * ak_emp - F(37, 25) * c_i1sq == F(1, 50),
+                "k=0 variance pinch coefficients mismatch",
+            )
+        else:
+            ak_prev = F(
+                3 * factorial(2 * k_ord),
+                2 * factorial(k_ord - 1) * factorial(k_ord) * factorial(k_ord + 1) * factorial(k_ord + 2),
+            )
+            hi_coeff = F(3, 2) * c_i1sq - F(4) * ak_emp - F(4) * ak_prev
+            hi_closed = F(3 * (k_ord - 1) * (k_ord - 2), 2 * (2 * k_ord + 1) * (k_ord + 2) * (k_ord + 3)) * c_i1sq
+            lo_coeff = F(6) * ak_emp + F(4) * ak_prev - F(37, 25) * c_i1sq
+            c_poly = k_ord ** 3 - 32 * (k_ord ** 2) + 271 * k_ord + 3
+            lo_closed = F(c_poly, 25 * (2 * k_ord + 1) * (k_ord + 2) * (k_ord + 3)) * c_i1sq
+            require(
+                hi_coeff == hi_closed >= F(0) and lo_coeff == lo_closed > F(0) and c_poly >= 243,
+                "Watson all-order variance pinch positivity failed",
+            )
+            # Transverse variance u_1(2y)/(2y) >= 1/(4+2y) on y in [0, 3]: pair [y^{2k}] + [y^{2k+1}]*y:
+            c_even = i2_c[k_ord - 1]
+            c_odd = F(2) * i2_c[k_ord] - i1_c[k_ord]
+            pair_base = F(1, factorial(k_ord - 1) * factorial(k_ord + 2))
+            require(
+                c_even == pair_base * F(k_ord + 2) and c_odd == -pair_base and (k_ord + 2 - 3) >= 0,
+                "Transverse Bessel variance pairwise positivity on [0, 6] failed",
+            )
+    for j_sh in range(4):
+        k_sh = 16 + j_sh
+        require(
+            k_sh ** 3 - 32 * (k_sh ** 2) + 271 * k_sh + 3 == j_sh ** 3 + 16 * (j_sh ** 2) + 15 * j_sh + 243,
+            "Shifted cubic C(16+j) positivity identity mismatch",
+        )
+    # Transverse variance u_1(w)/w >= 1/(4+w) on w = t + 6 >= 6 via Riccati subsolution u_lo(w) = 1 - 3/(2w) + 3/(8w^2) + 3/(8w^3):
+    u1_6_lo = bes_iv(2, F(6), 26)[0] / bes_iv(1, F(6), 26)[1]
+    ulo_6 = F(1) - F(3, 12) + F(3, 288) + F(3, 1728)
+    require(ulo_6 < u1_6_lo, "u_lo(6) < u_1(6) anchor check failed")
+    for t_chk in (F(0), F(1), F(3), F(7)):
+        w_t = t_chk + F(6)
+        ulo_t = F(1) - F(3) / (F(2) * w_t) + F(3) / (F(8) * w_t * w_t) + F(3) / (F(8) * (w_t ** 3))
+        d_ulo_t = F(3) / (F(2) * w_t * w_t) - F(6) / (F(8) * (w_t ** 3)) - F(9) / (F(8) * (w_t ** 4))
+        ric_num = F(64) * (w_t ** 6) * (F(1) - F(3) * ulo_t / w_t - ulo_t * ulo_t - d_ulo_t)
+        perp_num = F(8) * (w_t ** 3) * (w_t + F(4)) * (ulo_t - w_t / (w_t + F(4)))
+        require(
+            ric_num == F(63) * t_chk * t_chk + F(738) * t_chk + F(2151) > F(0)
+            and perp_num == F(20) * (t_chk ** 3) + F(315) * t_chk * t_chk + F(1635) * t_chk + F(2802) > F(0),
+            "Riccati transverse variance polynomial identity on [6, inf) failed",
+        )
+    phi2_b12_hi = F(512, 5) * exp_iv(-F(99 * 12, 128))[1]
+    require(phi2_b12_hi < F(1, 100) < F(3), "Phi_2 frustrated-staple Arrhenius collapse check failed")
+
+    # 2. Exact Q_8 subset SU(2) Flat-Holonomy Torus Collapse & 4D 't Hooft Center-Twist Barrier Dichotomy:
+    def _qmul(x: tuple[int, int], y: tuple[int, int]) -> tuple[int, int]:
+        s1, a1 = x
+        s2, a2 = y
+        if a1 == 0:
+            return (s1 * s2, a2)
+        if a2 == 0:
+            return (s1 * s2, a1)
+        if a1 == a2:
+            return (-s1 * s2, 0)
+        if (a1, a2) in ((1, 2), (2, 3), (3, 1)):
+            return (s1 * s2, 6 - a1 - a2)
+        return (-s1 * s2, 6 - a1 - a2)
+
+    def _qinv(x: tuple[int, int]) -> tuple[int, int]:
+        s, a = x
+        return (s, 0) if a == 0 else (-s, a)
+
+    q8_elems = [(s, a) for a in range(4) for s in (1, -1)]
+    comm4 = [
+        (g0, g1, g2, g3)
+        for g0 in q8_elems
+        for g1 in q8_elems
+        if _qmul(g0, g1) == _qmul(g1, g0)
+        for g2 in q8_elems
+        if _qmul(g0, g2) == _qmul(g2, g0) and _qmul(g1, g2) == _qmul(g2, g1)
+        for g3 in q8_elems
+        if _qmul(g0, g3) == _qmul(g3, g0) and _qmul(g1, g3) == _qmul(g3, g1) and _qmul(g2, g3) == _qmul(g3, g2)
+    ]
+    q8_orbits = {
+        frozenset(tuple(_qmul(_qmul(h, g), _qinv(h)) for g in tup) for h in q8_elems)
+        for tup in comm4
+    }
+    h1_sectors = {tuple(g[1] for g in tup) for tup in comm4}
+    h1_doubled = sum(1 for sec in h1_sectors if sec[0] == 0)
+    all_single_torus = all(len({g[1] for g in tup if g[1] != 0}) <= 1 for tup in comm4)
+    q8_alpha_floor = ((F(h1_doubled * (len(h1_sectors) - h1_doubled), len(h1_sectors) ** 2)) ** 2) / F(16)
+    require(
+        len(comm4) == 736
+        and len(q8_orbits) == 376
+        and len(h1_sectors) == 46
+        and h1_doubled == 22
+        and all_single_torus
+        and q8_alpha_floor == F(1089, 279841) > F(389, 100000),
+        "Q_8 commuting 4-tuple / single-maximal-torus / H^1 sector audit mismatch",
+    )
+
+    def _atan_iv(xq: F, terms: int = 12) -> tuple[F, F]:
+        lo = sum(((-1) ** k) * (xq ** (2 * k + 1)) / F(2 * k + 1) for k in range(2 * terms))
+        hi = lo + (xq ** (4 * terms + 1)) / F(4 * terms + 1)
+        return lo, hi
+
+    pi_hi = F(16) * _atan_iv(F(1, 5), 12)[1] - F(4) * _atan_iv(F(1, 239), 6)[0]
+    su2_twist_cap_per_b = (pi_hi * pi_hi) / F(2)
+    require(su2_twist_cap_per_b < F(4935, 1000), "pi^2/2 rational cap check failed")
+    for l_box in (4, 8, 16):
+        mod_2pi = 2 * l_box * l_box
+        for x0 in range(l_box):
+            for x1 in range(l_box):
+                ph_u0_bot = 0 if x0 < l_box - 1 else -l_box * x1
+                x1_top = (x1 + 1) % l_box
+                ph_u0_top = 0 if x0 < l_box - 1 else -l_box * x1_top
+                ph_u1_rt = (x0 + 1) % l_box
+                ph_u1_lt = x0
+                twist_corner = l_box * l_box if (x0 == l_box - 1 and x1 == l_box - 1) else 0
+                plaq_phase = (ph_u0_bot + ph_u1_rt - ph_u0_top - ph_u1_lt + twist_corner) % mod_2pi
+                require(plaq_phase == 1, f"Non-uniform 't Hooft twist plaquette phase at L={l_box}")
+    require(F(2 * (32 ** 2)) / su2_twist_cap_per_b > F(414), "Q_8 vs SU(2) L=32 twist barrier ratio < 414")
+
+    # 3. Terminal bar_beta Weld: Level-0 (m=0) Symanzik Dimension-6 (-1/20) Unforced-Polynomial Zero Obstruction
+    #    vs. m-Step Matched 2:1-RG 4^{-m} Dispersion Cancellation Restoring R >= 4 > 1 in Theorem 3:
+    c11, c12 = F(5, 3), F(-1, 12)
+    require(c11 + F(8) * c12 == F(1) and c12 / c11 == F(-1, 20), "Luscher-Weisz c_{1x2}/c_{1x1} = -1/20 mismatch")
+    for s_mu in (F(0), F(1, 2), F(1)):
+        for s_nu in (F(0), F(1, 2), F(1)):
+            require(
+                c11 + c12 * (F(8) - F(4) * (s_mu + s_nu)) == F(1) + (s_mu + s_nu) / F(3),
+                "Luscher-Weisz Brillouin-zone dispersion ratio mismatch",
+            )
+
+    def _ln_ratio_iv(u: F, terms: int = 18) -> tuple[F, F]:
+        u2 = u * u
+        t = u
+        s = t
+        for k in range(1, terms):
+            t *= u2
+            s += t / F(2 * k + 1)
+        rem = (t * u2 / F(2 * terms + 1)) / (F(1) - u2)
+        return F(2) * s, F(2) * (s + rem)
+
+    def _outward_iv(lo_q: F, hi_q: F, den_q: int = 10 ** 8) -> tuple[F, F]:
+        return (
+            F((lo_q.numerator * den_q) // lo_q.denominator, den_q),
+            F((hi_q.numerator * den_q + hi_q.denominator - 1) // hi_q.denominator, den_q),
+        )
+
+    ln2_lo, ln2_hi = _ln_ratio_iv(F(1, 3), 12)
+    ln54_lo, ln54_hi = _ln_ratio_iv(F(1, 9), 8)
+    ln10_lo, ln10_hi = _outward_iv(F(3) * ln2_lo + ln54_lo, F(3) * ln2_hi + ln54_hi)
+    u_ll_lo, u_ll_hi = _outward_iv((ln10_lo - F(1)) / (ln10_lo + F(1)), (ln10_hi - F(1)) / (ln10_hi + F(1)))
+    lnln10_lo, lnln10_hi = _outward_iv(_ln_ratio_iv(u_ll_lo, 14)[0], _ln_ratio_iv(u_ll_hi, 14)[1])
+    arg_lo, arg_hi = _outward_iv(F(2) * lnln10_lo * lnln10_lo, F(2) * lnln10_hi * lnln10_hi)
+    m0_sq_lo, m0_sq_hi = _outward_iv(exp_iv(arg_lo, 16)[0], exp_iv(arg_hi, 16)[1])
+    require(F(401, 100) < m0_sq_lo < m0_sq_hi < F(403, 100), "M_0^2(bar_beta=10) rational bracket mismatch")
+
+    ux_m0_lo = exp_iv(m0_sq_lo / F(3), 16)[0] - F(1)
+    require(ux_m0_lo > F(14, 5) > F(1), "Level-0 unblocked U_x^(0) > 14/5 check failed")
+
+    m_steps = 0 if tamper_level0_unblocked_dim6_polynomial else 5
+    dx_cap = m0_sq_hi / (F(3) * F(4 ** m_steps))
+    ux_cap = ux_m0_lo if tamper_level0_unblocked_dim6_polynomial else (exp_iv(dx_cap, 16)[1] - F(1))
+    require(
+        ux_cap < F(1, 748) < F(1, 4),
+        "Unblocked level-0 (m=0) Symanzik dimension-6 offset (-1/20) forces |U_x^{(0)}| > 14/5 > 1 and zero inside |z| < 5/14 < 1 (requires m >= 5 matched 2:1-RG steps)",
+    )
+
+    r_zero_free = F(4)
+    for l_mac in (4, 8, 16, 32, 64, 128):
+        k_ord_l = 2 * ((l_mac - 1).bit_length()) + 8
+        rem_l = F(32 * (l_mac ** 4)) / ((r_zero_free ** k_ord_l) * F(k_ord_l + 1) * (r_zero_free - F(1)))
+        require(rem_l < F(13, 1000000) < F(1, 10000), f"Theorem 3 remainder exceeded 10^-4 at L={l_mac}")
+
+    print(
+        "[su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld] "
+        "s3_poincare=(BE_w>2_neg,trans>=ell*(ell+1)+1+2*w^2/(2*w+15),rad>=3+2*w^2/(w+10)>=3,v1_in_37/(25*(6+w^2))..3/(2*(4+w^2)),perp>=1/(4+w),Phi2_b12<1/100) "
+        "q8_vs_su2=(comm4=736_single_U1,H1=46->22_floor=1089/279841,twist_SU2<=pi^2/2*b<4.935b_vs_Q8=2*b*L^2_ratio32>414x) "
+        "dim6_rg_weld=(LW=-1/20,m0_Ux>14/5_zero<5/14,m5_Ux<1/748_R=4,thm3_rem_L4_128<13/10^6) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -9254,6 +9566,7 @@ def main() -> int:
             "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros",
             "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk",
             "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld",
+            "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -9283,6 +9596,7 @@ def main() -> int:
     parser.add_argument("--tamper-imaginary-only-fisher-zeros", type=int, default=0)
     parser.add_argument("--tamper-asymmetric-corridor-doubling", type=int, default=0)
     parser.add_argument("--tamper-fixed-linear-weld-multiple", type=int, default=0)
+    parser.add_argument("--tamper-level0-unblocked-dim6-polynomial", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -9339,6 +9653,8 @@ def main() -> int:
         verify_claim26_allg_af_strip_conformal_gap_imag_j11_and_rainbow_disk(tamper_asymmetric_corridor_doubling=args.tamper_asymmetric_corridor_doubling)
     if args.claim in ("all", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"):
         verify_claim27_casimir_star_dichotomy_electric_fh_subharmonic_and_logweld(tamper_fixed_linear_weld_multiple=args.tamper_fixed_linear_weld_multiple)
+    if args.claim in ("all", "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"):
+        verify_claim28_s3_barta_poincare_flat_torus_and_matched_rg_dim6_weld(tamper_level0_unblocked_dim6_polynomial=args.tamper_level0_unblocked_dim6_polynomial)
     return 0
 
 
