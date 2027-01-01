@@ -88,6 +88,7 @@ private theorem insertTime_shift {n : ℕ} (t : ZMod n) (x : Site4D (sliceLength
       rw [Function.update_of_ne hh, Function.update_of_ne hh]
       rfl
 
+omit [∀ j, NeZero (S j)] in
 private theorem sliceHolonomy_eq {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
     (t : ZMod n) (d : Fin 3) (k : ℕ) (x : Site4D (sliceLengths S)) :
     straightHolonomy (sliceLift (spatialSliceAt U t)) d.succ k x =
@@ -105,7 +106,6 @@ private theorem sliceHolonomy_eq {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
         _ = _ := by
           rw [insertTime_shift]
           congr 1
-          simp only [sliceLift, dite_eq_left (Fin.succ_ne_zero d), spatialSliceAt, insertTime]
 
 theorem spatialWinding_at_time {n : ℕ} (U : GaugeConfig 2 (Fin.cons n S))
     (t : ZMod n) (d : Fin 3) :
@@ -216,5 +216,6 @@ theorem adjacentWord_expectation {n : ℕ} [NeZero n] (hn : 2 ≤ n) (β : ℝ)
     rw [ite_eq_right h.1, ite_eq_right h.2]; rfl
   rw [hh,mul_one]
   simp only [ite_true]
+  rfl
 
 end TruthMines.Results.YangMills4DMassGap.PolyakovCeiling
