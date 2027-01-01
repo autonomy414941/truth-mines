@@ -56,7 +56,8 @@ theorem nativeCornerEscaping_failure_impossible
     have hP:0<nativeCornerSequenceNormalization S T r0 δ B d (ψ n):=
       (show (0:ℝ)<1 by norm_num).trans_le (nativePolarNormalization_pos (S (ψ n)) (T (ψ n)) r0 δ B d)
     apply (lt_div_iff₀ hP).2
-    convert hE (ψ n) using 1 <;> ring
+    convert hE (ψ n) using 1
+    ring
   have hfalse:(1/4:ℝ)≤0:=le_of_tendsto_of_tendsto tendsto_const_nhds h0
     (Eventually.of_forall fun n=>(hL n).le)
   norm_num at hfalse
