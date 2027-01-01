@@ -164,7 +164,7 @@ theorem nativeLogCorner_outerAxis_normalization_mass (S:Space)(T:GlobalTwist S)
       _≤_:=add_le_add le_rfl (div_le_self hJ hM1)
   have G'' : (∫z in D,Gc z)/M≤(2/r0)*C+(5/2)*J:=by
     have hh:=mul_le_mul_of_nonneg_left G' (show 0≤2/r0 by positivity)
-    convert hh using 1 <;> (field_simp [hr.ne']; ring)
+    convert hh using 1 <;> field_simp [hr.ne']
   exact ⟨iGc,iHc,hGc0,hHc0,H,G''⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
