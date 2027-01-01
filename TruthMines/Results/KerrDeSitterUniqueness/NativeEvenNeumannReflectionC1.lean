@@ -78,7 +78,7 @@ private theorem evenNormalReflect_ball (s R:ℝ):
   intro z hz
   have H:evenNormalReflect (microscopicEuclidean (s,0))=microscopicEuclidean (s,0):=
     evenNormalReflect_fixed rfl
-  rw [mem_closedBall,←H,evenNormalReflect_dist,H]
+  rw [mem_closedBall,←H,evenNormalReflect_dist]
   exact hz
 
 private theorem evenNormalReflect_annihilator (L:E₂→L[ℝ]ℝ)(hL:L (stdBasis 1)=0):
@@ -98,13 +98,13 @@ def evenLineExtension (f:E₂→ℝ)(z:E₂):ℝ:=f (evenNormalFold z)
 theorem evenNormalFold_piecewise (z:E₂):
     evenNormalFold z=if z 1<0 then evenNormalReflect z else z:=by
   by_cases h:z 1<0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     ext i
     fin_cases i
     · exact (evenNormalReflect_coords z).1.symm
     · change |z 1|=(evenNormalReflect z) 1
       rw [abs_of_neg h,(evenNormalReflect_coords z).2]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     ext i
     fin_cases i
     · rfl
@@ -118,7 +118,7 @@ theorem evenLineExtension_piecewise (f:E₂→ℝ)(z:E₂):
   split <;> rfl
 
 theorem evenLineExtension_positive (f:E₂→ℝ){z:E₂}(hz:0≤z 1):evenLineExtension f z=f z:=by
-  rw [evenLineExtension_piecewise,if_neg (not_lt_of_ge hz)]
+  rw [evenLineExtension_piecewise,ite_eq_right (not_lt_of_ge hz)]
 
 theorem evenLineExtension_reflect (f:E₂→ℝ)(z:E₂):
     evenLineExtension f (angularReflect 0 z)=evenLineExtension f z:=by
@@ -135,7 +135,8 @@ theorem evenNormalFold_dist_le (x y:E₂):dist (evenNormalFold x) (evenNormalFol
   have E1:(evenNormalFold x-evenNormalFold y) 1=|x 1|-|y 1|:=rfl
   rw [E0,E1]
   apply Real.sqrt_le_sqrt
-  exact add_le_add_left (pow_le_pow_left₀ (abs_nonneg _) (abs_abs_sub_abs_le_abs_sub _ _) 2) _
+  exact add_le_add_left (pow_le_pow_left₀ (abs_nonneg (|x 1|-|y 1|))
+    (abs_abs_sub_abs_le_abs_sub (x 1) (y 1)) 2) _
 
 /-- Holder data on the actual positive side of a closed axis-centered
 ball reflect evenly with the same Holder constant. -/
@@ -144,11 +145,13 @@ theorem evenLineExtension_holder {R:ℝ}{s:ℝ}{α K:ℝ≥0}(f:E₂→ℝ)
     HolderOnWith K α (evenLineExtension f) (closedBall (microscopicEuclidean (s,0)) R):=by
   let o:=microscopicEuclidean (s,0)
   have hF(z:E₂)(hz:z∈closedBall o R):evenNormalFold z∈closedBall o R∩{z:E₂|0≤z 1}:=by
-    refine ⟨?_,abs_nonneg _⟩
-    rw [evenNormalFold_piecewise]
-    split
-    · exact evenNormalReflect_ball s R hz
-    · exact hz
+    refine ⟨?_,?_⟩
+    · rw [evenNormalFold_piecewise]
+      split
+      · exact evenNormalReflect_ball s R hz
+      · exact hz
+    · change 0≤|z 1|
+      exact abs_nonneg _
   apply holderOnWith_of_real_bound
   intro x hx y hy
   have J:=hf.dist_le (hF x hx) (hF y hy)
@@ -181,11 +184,11 @@ private theorem evenLine_axis_derivative {r:ℝ}(f:E₂→ℝ)
   rw [isLittleO_iff]
   intro ε hε
   filter_upwards [(isLittleO_iff.mp hfD.isLittleO) hε,(isLittleO_iff.mp hRD.isLittleO) hε] with y hy hred
-  rw [evenLineExtension_piecewise f y,evenLineExtension_positive f h0.le]
+  rw [evenLineExtension_piecewise f y,evenLineExtension_positive f h0.ge]
   by_cases H:y 1<0
-  · rw [if_pos H]
+  · rw [ite_eq_left H]
     simpa only [Function.comp_apply,hRz] using hred
-  · rw [if_neg H]
+  · rw [ite_eq_right H]
     exact hy
 
 /-- The actual even extension has the indicated derivative on the
@@ -199,20 +202,22 @@ theorem evenLineExtension_hasFDerivAt {r:ℝ}(f:E₂→ℝ)
   by_cases h:z 1<0
   · have he:evenLineExtension f=ᶠ[𝓝 z](f∘evenNormalReflect):=by
       filter_upwards [((isOpen_lt (EuclideanSpace.proj (𝕜:=ℝ) 1).continuous continuous_const).mem_nhds h)] with y hy
-      rw [evenLineExtension_piecewise,if_pos hy]
+      change y 1<0 at hy
+      rw [evenLineExtension_piecewise,ite_eq_left hy]
       rfl
     have hR:=evenNormalReflect_strip r hz
     have D:=((hf.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds hR)).differentiableAt one_ne_zero).hasFDerivAt.comp z
       evenNormalReflect.hasFDerivAt
-    rw [evenLineDerivative,if_pos h]
+    rw [evenLineDerivative,ite_eq_left h]
     exact D.congr_of_eventuallyEq he
   · have h0:0≤z 1:=le_of_not_gt h
-    rw [evenLineDerivative,if_neg h]
+    rw [evenLineDerivative,ite_eq_right h]
     by_cases hz0:z 1=0
     · exact evenLine_axis_derivative f hf hN hz hz0
-    · have hp:0<z 1:=lt_of_le_of_ne h0 hz0.symm
+    · have hp:0<z 1:=lt_of_le_of_ne h0 (Ne.symm hz0)
       have he:evenLineExtension f=ᶠ[𝓝 z]f:=by
         filter_upwards [((isOpen_lt continuous_const (EuclideanSpace.proj (𝕜:=ℝ) 1).continuous).mem_nhds hp)] with y hy
+        change 0<y 1 at hy
         exact evenLineExtension_positive f hy.le
       exact (((hf.contDiffAt ((nativeCornerStrip_open _ _).mem_nhds hz)).differentiableAt one_ne_zero).hasFDerivAt).congr_of_eventuallyEq he
 
@@ -257,7 +262,9 @@ theorem evenLineExtension_normal_zero {r:ℝ}(hr:0<r)(f:E₂→ℝ)
   have hz:z∈nativeCornerStrip (-r) r:=by change -r<0∧0<r;constructor <;> linarith
   change fderiv ℝ (evenLineExtension f) z (stdBasis 1)=0
   rw [(evenLineExtension_hasFDerivAt f hf hN hz).fderiv,evenLineDerivative]
-  simp [z,microscopicEuclidean,hN,partialDeriv] -- explicit axis
+  have h0:z 1=0:=rfl
+  rw [h0,ite_eq_right (by norm_num:¬(0:ℝ)<0)]
+  exact hN s
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
