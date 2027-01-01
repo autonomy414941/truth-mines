@@ -153,7 +153,7 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
         linarith
       simp [f,logCutoffOrigin_fderiv_outer hR hk hs]
   have hball:(∫x in ball (0:Plane) (R+1),f x)=∫r in 0..R+1,g r:=by
-    rw [integral_ball_eq_interval (n:=2) (by decide) hf (by linarith:hR.le.trans (by linarith:R≤R+1))]
+    rw [integral_ball_eq_interval (n:=2) (by decide) hf (show 0≤R+1 by linarith)]
     simp only [sphereSurfaceIntegral,Nat.reduceSubDiff,pow_one,g]
   have hsmall:∀r∈Ioo 0 a,g r=0:=by
     intro r hr
@@ -162,7 +162,9 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
       have hzero:(fun w:UnitSphere 2=>f (r • (w:Plane)))=fun _=>0:=by
         funext w
         have Hnorm:‖r • (w:Plane)‖=r:=by rw [norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hr.1,mul_one]
-        simp [f,logCutoffOrigin_fderiv_inner hR hk (by rwa [Hnorm])]
+        have hz:fderiv ℝ (logCutoffOrigin R k) (r • (w:Plane))=0:=
+          logCutoffOrigin_fderiv_inner hR hk (by rwa [Hnorm])
+        simp [f,hz]
       rw [hzero]
       simp
     simp [g,H]
@@ -174,7 +176,9 @@ private theorem logCutoffOrigin_energy {R k M:ℝ}(hR:0<R)(hk:0<k)(hM:0≤M)
       have hzero:(fun w:UnitSphere 2=>f (r • (w:Plane)))=fun _=>0:=by
         funext w
         have Hnorm:‖r • (w:Plane)‖=r:=by rw [norm_smul,unitSphere_norm,Real.norm_eq_abs,abs_of_pos hr0,mul_one]
-        simp [f,logCutoffOrigin_fderiv_outer hR hk (by rwa [Hnorm])]
+        have hz:fderiv ℝ (logCutoffOrigin R k) (r • (w:Plane))=0:=
+          logCutoffOrigin_fderiv_outer hR hk (by rwa [Hnorm])
+        simp [f,hz]
       rw [hzero]
       simp
     simp [g,H]
