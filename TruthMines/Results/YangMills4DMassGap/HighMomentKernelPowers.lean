@@ -133,7 +133,9 @@ theorem kernelPower_rightInvariant (K : C(X×X,ℂ)) (g : X→X)
   | succ n ih =>
     simp only [kernelPower_succ,kernelConvolve_apply]
     apply integral_congr_ae
-    exact Eventually.of_forall fun z=> by rw [ih z y]
+    exact Eventually.of_forall fun z=> by
+      change K (x,z)*kernelPower μ K n (z,g y)=K (x,z)*kernelPower μ K n (z,y)
+      rw [ih z y]
 
 /-- The unmarked kernel is real and nonnegative pointwise. -/
 def NonnegativeKernel (K : C(X×X,ℂ)) : Prop :=
@@ -146,7 +148,10 @@ theorem nonnegative_convolve {K L : C(X×X,ℂ)} (hK : NonnegativeKernel K)
       ((∫ z,(K (x,z)).re*(L (z,y)).re ∂μ):ℝ) := by
     rw [kernelConvolve_apply,← integral_complex_ofReal]
     apply integral_congr_ae
-    exact Eventually.of_forall fun z=>by rw [Complex.ofReal_mul]; exact congrArg₂ (·*·) (hK _).1 (hL _).1
+    exact Eventually.of_forall fun z=>by
+      change K (x,z)*L (z,y)=((K (x,z)).re*(L (z,y)).re:ℝ)
+      rw [Complex.ofReal_mul]
+      exact congrArg₂ (·*·) (hK _).1 (hL _).1
   rw [h,Complex.ofReal_re]
   exact ⟨rfl,integral_nonneg fun z=>mul_nonneg (hK _).2 (hL _).2⟩
 
@@ -174,17 +179,24 @@ theorem kernelPower_dominated (J K : C(X×X,ℂ)) (R : ℝ) (hR : 0≤R)
       _ ≤ ∫ t,R^(n+2)*((K (x,t)).re*(kernelPower μ K n (t,y)).re) ∂μ := by
         apply integral_mono hInt hInt'
         intro t
+        change ‖J (x,t)*kernelPower μ J n (t,y)‖ ≤
+          R^(n+2)*((K (x,t)).re*(kernelPower μ K n (t,y)).re)
         rw [norm_mul]
         calc
           _ ≤ (R*(K (x,t)).re)*(R^(n+1)*(kernelPower μ K n (t,y)).re) :=
             mul_le_mul (h _) (ih _) (norm_nonneg _) (mul_nonneg hR (hK _).2)
-          _ = _ := by rw [pow_succ']; ring
+          _ = _ := by rw [pow_succ' R (n+1)]; ring
       _ = _ := by
-        rw [integral_const_mul,kernelPower_succ,kernelConvolve_apply,
-          ← integral_re (compact_integrable μ _ (by fun_prop))]
+        have hc : Continuous (fun t=> K (x,t)*kernelPower μ K n (t,y)) := by fun_prop
+        have he : (∫ t,K (x,t)*kernelPower μ K n (t,y) ∂μ).re =
+            ∫ t,(K (x,t)*kernelPower μ K n (t,y)).re ∂μ :=
+          (integral_re (compact_integrable μ _ hc)).symm
+        rw [integral_const_mul,kernelPower_succ,kernelConvolve_apply,he]
         congr 1
         apply integral_congr_ae
         exact Eventually.of_forall fun t=>by
+          change (K (x,t)).re*(kernelPower μ K n (t,y)).re =
+            (K (x,t)*kernelPower μ K n (t,y)).re
           have hz : (K (x,t)).im=0 := by nth_rw 1 [(hK (x,t)).1]; simp
           simp [Complex.mul_re,hz]
 
