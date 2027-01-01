@@ -68,7 +68,8 @@ theorem growingCube_strong_gap_of_first_alpha (N L:ℕ)[NeZero L]{b:ℝ}(hb:0≤
     (169/200:ℝ)/(L:ℝ)<m ∧
     wilsonTwoBoxAlpha N p hb≤(1/36:ℝ)*Real.exp (-(169/200)*(2:ℝ)^(k+1)) ∧
     actualCubeGap N p hb m := by
-  rw [growingLogPurity_eq_twoBoxAlpha N L 1 hb,pow_one] at hα
+  rw [growingLogPurity_eq_twoBoxAlpha N L 1 hb] at hα
+  change wilsonTwoBoxAlpha N (2*L) hb≤(511/100000:ℝ) at hα
   exact wilson_growingCube_strong_gap N L hb (wilsonTwoBoxTail_of_strong_alpha N (2*L) hb hα) k
 
 end TruthMines.Results.YangMills4DMassGap.GrowingCube
