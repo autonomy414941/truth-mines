@@ -152,7 +152,7 @@ theorem holderMixedRegularResidual_order_congr (hα : 0<α) (ha : α≤1) (Λ J 
   have TY (a : Fin 4) := cotDerivativeY_order_congr hα ha (u a) (u' a) (hu a) x y
   have DY (a : Fin 4) := sinDivisionY_order_congr hα ha (u a) (u' a) (hu a) x y
   have B := holderPrincipalCoefficient_order_congr ha J v v' hv (x,y)
-  let f := holderMixedRegularResidual hα ha Λ J k
+  let f := holderMixedRegularResidual (m:=m) hα ha Λ J k
   let f' := holderMixedRegularResidual (m:=n) hα ha Λ J k
   let p : Plane := (x,y)
   fin_cases i
