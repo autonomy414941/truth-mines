@@ -172,7 +172,7 @@ theorem nativeCornerD0Normalized_positive_limit_uniform_edge_holder
     apply holderOnWith_of_real_bound
     intro x hx y hy
     exact ((G₀ s).2.dist_le (hs hx) (hs hy)).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_right (show 0≤H₁ from zero_le _))) (Real.rpow_nonneg (dist_nonneg) _))
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_right (show 0≤H₁ from zero_le))) (Real.rpow_nonneg (dist_nonneg) _))
   · have hs:closedBall (microscopicEuclidean (s,cornerNormalOffset true)) r⊆
         closedBall (microscopicEuclidean (s,cornerNormalOffset true)) r₁:=
       closedBall_subset_closedBall (min_le_right r₀ r₁)
@@ -180,7 +180,7 @@ theorem nativeCornerD0Normalized_positive_limit_uniform_edge_holder
     apply holderOnWith_of_real_bound
     intro x hx y hy
     exact ((G₁ s).2.dist_le (hs hx) (hs hy)).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_left (show 0≤H₀ from zero_le _))) (Real.rpow_nonneg (dist_nonneg) _))
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_add_of_nonneg_left (show 0≤H₀ from zero_le))) (Real.rpow_nonneg (dist_nonneg) _))
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
