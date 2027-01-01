@@ -41,25 +41,20 @@ theorem starEnergy_eq_bessel {b r : ℝ} (h : 0 < b*r) :
 private theorem vmf_moment_eq (x : ℝ) (V : SUN 2) (k : ℕ) :
     (∫ g : SUN 2,(halfTrace (g*V⁻¹))^k ∂su2VmfMeasure x V) =
       angularMoment 1 k x / angularMoment 1 0 x := by
-  unfold su2VmfMeasure
-  rw [integral_tilted,← integral_div]
-  have h : (∫ g : SUN 2,
-      Real.exp (x*halfTrace (g*V⁻¹))*(halfTrace (g*V⁻¹))^k ∂sunHaar 2) =
-      (∫ g : SUN 2,Real.exp (x*halfTrace g)*(halfTrace g)^k ∂sunHaar 2) :=
-    integral_mul_right_eq_self (fun g : SUN 2 => Real.exp (x*halfTrace g)*(halfTrace g)^k) V⁻¹
-  have hden := integral_mul_right_eq_self (μ:=sunHaar 2)
-    (fun g : SUN 2 => Real.exp (x*halfTrace g)) V⁻¹
-  have he : (∫ g : SUN 2,
-      Real.exp (x*halfTrace (g*V⁻¹)) / (∫ h : SUN 2,
-        Real.exp (x*halfTrace (h*V⁻¹)) ∂sunHaar 2) * (halfTrace (g*V⁻¹))^k ∂sunHaar 2) =
-      (∫ g : SUN 2,Real.exp (x*halfTrace g)*(halfTrace g)^k ∂sunHaar 2) /
-        (∫ g : SUN 2,Real.exp (x*halfTrace g) ∂sunHaar 2) := by
-    rw [← h,← hden,← integral_div]
-    apply integral_congr_ae
-    filter_upwards [] with g
+  have ht : (∫ g : SUN 2,(halfTrace (g*V⁻¹))^k ∂su2VmfMeasure x V) =
+      (∫ g : SUN 2,Real.exp (x*halfTrace (g*V⁻¹))*(halfTrace (g*V⁻¹))^k ∂sunHaar 2) /
+        (∫ g : SUN 2,Real.exp (x*halfTrace (g*V⁻¹)) ∂sunHaar 2) := by
+    unfold su2VmfMeasure
+    rw [integral_tilted, ← integral_div]
+    refine integral_congr_ae (.of_forall fun g => ?_)
+    simp only [smul_eq_mul]
     ring
-  -- Put the normalized tilt in its native ratio-of-integrals form.
-  have hnum : (∫ g : SUN 2,Real.exp (x*halfTrace g)*(halfTrace g)^k ∂sunHaar 2) =
+  rw [ht]
+  rw [integral_mul_right_eq_self (μ:=sunHaar 2)
+    (fun g : SUN 2 => Real.exp (x*halfTrace g)*(halfTrace g)^k) V⁻¹,
+    integral_mul_right_eq_self (μ:=sunHaar 2)
+      (fun g : SUN 2 => Real.exp (x*halfTrace g)) V⁻¹]
+  have hnum (k : ℕ) : (∫ g : SUN 2,Real.exp (x*halfTrace g)*(halfTrace g)^k ∂sunHaar 2) =
       (2/Real.pi)*angularMoment 1 k x := by
     rw [integral_halfTrace_sunHaar (fun t=>Real.exp (x*t)*t^k) (by fun_prop)]
     congr 1
@@ -69,11 +64,8 @@ private theorem vmf_moment_eq (x : ℝ) (V : SUN 2) (k : ℕ) :
     norm_num
     ring
   have hnorm : (∫ g : SUN 2,Real.exp (x*halfTrace g) ∂sunHaar 2) =
-      (2/Real.pi)*angularMoment 1 0 x := by simpa using hnum.trans rfl
-  -- The tilt lemma already exposes a density; the expected ratio is exact.
-  change (∫ g : SUN 2,Real.exp (x*halfTrace (g*V⁻¹))*(halfTrace (g*V⁻¹))^k
-      ∂sunHaar 2)/(∫ g : SUN 2,Real.exp (x*halfTrace (g*V⁻¹)) ∂sunHaar 2)=_
-  rw [h,hden,hnum,hnorm]
+      (2/Real.pi)*angularMoment 1 0 x := by simpa using hnum 0
+  rw [hnum,hnorm]
   exact mul_div_mul_left _ _ (by positivity : (2:ℝ)/Real.pi≠0)
 
 /-- In the genuine one-link probability, the fundamental star observable

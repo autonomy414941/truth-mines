@@ -31,7 +31,7 @@ private theorem sphericalOmega_four_eq_omega4_native (x : ℝ) :
     push_cast
     ring
   simp only [sphericalOmega, omega4, show (4:ℕ)-2=2 by decide, hW]
-  rw [show (1:ℝ)/(Real.pi/2) = 2/Real.pi by ring]
+  rw [show (1:ℝ)/(Real.pi/2) = 2/Real.pi by field_simp [Real.pi_ne_zero]; ring]
 
 private theorem omega6_pos_of_nonneg_of_le_four {x : ℝ} (hx : 0 ≤ x) (hx4 : x ≤ 4) :
     0 < sphericalOmega 6 x := by
@@ -41,7 +41,8 @@ private theorem omega6_pos_of_nonneg_of_le_four {x : ℝ} (hx : 0 ≤ x) (hx4 : 
   have h := abs_sphericalOmega_sub_even_series_le 2 3 x
   change |sphericalOmega 6 x - _| ≤ _ at h
   have h' : (1-q/3+q^2/24-q^3/360) ≤ sphericalOmega 6 x := by
-    norm_num [Finset.sum_range_succ, ← q] at h ⊢
+    norm_num [Finset.sum_range_succ] at h
+    dsimp [q]
     linarith [(abs_le.mp h).1]
   have he : 1-q/3+q^2/24-q^3/360 - 7/45 =
       (4-q)*((4-q)/24+(q^2+4*q+16)/360) := by ring
