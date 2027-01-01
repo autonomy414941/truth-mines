@@ -98,7 +98,7 @@ theorem exists_cutEta_deriv_inverse_bound:
   · have H:cutEta ε=ᶠ[𝓝 x](fun _=>1):=by
       filter_upwards [(isOpen_Ioi.preimage continuous_norm).mem_nhds he] with y hy
       exact cutEta_one hε hy.le
-    rw [H.fderiv_eq,fderiv_const,norm_zero]
+    rw [H.fderiv_eq,fderiv_const_apply,norm_zero]
     positivity
   rw [cutEta_deriv,norm_smul,Real.norm_eq_abs,abs_mul,abs_of_nonneg (show 0≤2/(3*ε^2) by positivity),innerSL_apply_norm]
   calc
@@ -145,7 +145,7 @@ theorem cutGamma_defect_bounds (hn:3≤n):
     (1-cutEta ε x) • fderiv ℝ (gamma n) x-gamma n x • fderiv ℝ (cutEta ε) x by module]
   calc
     _≤‖(1-cutEta ε x) • fderiv ℝ (gamma n) x‖+‖gamma n x • fderiv ℝ (cutEta ε) x‖:=norm_sub_le _ _
-    _≤‖fderiv ℝ (gamma n) x‖+|gamma n x|*(C/‖x‖):=by
+    _≤‖fderiv ℝ (gamma n) x‖+abs (gamma n x)*(C/‖x‖):=by
       simp only [norm_smul,Real.norm_eq_abs]
       gcongr
       · exact hval
@@ -175,17 +175,19 @@ theorem cutGamma_bounded (hn:3≤n){ε:ℝ}(hε:0<ε):
   intro x
   by_cases hx:‖x‖<ε
   · have H:=cutGamma_zero_germ hε hx
-    rw [H.eq_of_nhds,H.fderiv_eq,fderiv_const,norm_zero,abs_zero]
+    rw [H.eq_of_nhds,H.fderiv_eq,fderiv_const_apply,norm_zero,abs_zero]
     exact ⟨by positivity,by positivity⟩
   have hr:ε≤‖x‖:=le_of_not_gt hx
   have hx₀:x≠0:=norm_pos_iff.mp (hε.trans_le hr)
-  have hv:‖x‖^((2:ℝ)-n)≤ε^((2:ℝ)-n):=Real.rpow_le_rpow_of_nonpos hε hr (by have h:(3:ℝ)≤n:=by exact_mod_cast hn;linarith)
-  have hd:‖x‖^(1-(n:ℝ))≤ε^(1-(n:ℝ)):=Real.rpow_le_rpow_of_nonpos hε hr (by have h:(3:ℝ)≤n:=by exact_mod_cast hn;linarith)
+  have hN:(3:ℝ)≤n:=by exact_mod_cast hn
+  have hv:‖x‖^((2:ℝ)-n)≤ε^((2:ℝ)-n):=Real.rpow_le_rpow_of_nonpos hε hr (by linarith)
+  have hd:‖x‖^(1-(n:ℝ))≤ε^(1-(n:ℝ)):=Real.rpow_le_rpow_of_nonpos hε hr (by linarith)
   refine ⟨?_,?_⟩
   · have V:|cutGamma ε x|≤P:=by
       rw [cutGamma,abs_mul,abs_of_nonneg (cutEta_bounds ε x).1,gamma_abs]
-      exact ((mul_le_mul_of_nonneg_right (cutEta_bounds ε x).2 (by positivity)).trans_eq (one_mul _)).trans
-        (mul_le_mul_of_nonneg_left hv (abs_nonneg _))
+      have hV:0≤valueConstant n:=abs_nonneg _
+      exact ((mul_le_mul_of_nonneg_right (cutEta_bounds ε x).2 (by positivity : 0≤valueConstant n*‖x‖^((2:ℝ)-n))).trans_eq (one_mul _)).trans
+        (mul_le_mul_of_nonneg_left hv hV)
     linarith
   · have D:‖fderiv ℝ (cutGamma ε) x‖≤Q:=by
       calc
