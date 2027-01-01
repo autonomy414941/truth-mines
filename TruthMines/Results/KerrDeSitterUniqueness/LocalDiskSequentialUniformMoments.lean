@@ -53,7 +53,7 @@ theorem exists_uniform_local_moments_of_sequence {ι:Type*}
   have hbad(n:ℕ):∃i:ι,(n:ℝ)+2≤time i∧¬good (rad n) (n:ℝ) i:=by
     by_contra hn
     apply H
-    refine ⟨(n:ℝ)+2,by positivity,rad n,hrad n,n,by positivity,?_⟩
+    refine ⟨(n:ℝ)+2,by linarith [Nat.cast_nonneg (α:=ℝ) n],rad n,hrad n,n,by positivity,?_⟩
     intro i hi
     by_contra hg
     exact hn ⟨i,hi,hg⟩
@@ -84,6 +84,6 @@ theorem exists_uniform_local_moments_of_sequence {ι:Type*}
       ((setIntegral_mono_set hFI (Eventually.of_forall (hF (u n))) hsub.eventuallySubset).trans hFM).trans hnC,
       hGI.mono_set hsub,
       ((setIntegral_mono_set hGI (Eventually.of_forall (hG (u n))) hsub.eventuallySubset).trans hGM).trans hnC⟩
-  simpa using hfalse
+  exact hfalse.exists.choose_spec
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
