@@ -139,7 +139,8 @@ theorem nativeCornerD0Normalized_positive_limit_density_radial_C2
     fun s hs d hd=>heven s (hBsub hs) d (hBsub hd)
   have hf2:ContDiffOn ℝ 2 f (ball (0:E₂) a):=signedRadialDensity_C2_of_lift4 gp hEV hC2
   refine ⟨hC2,hRep,hf2,?_⟩
-  have hcoord:ContDiff ℝ 2 (fun z:E₂=>z 0):=(EuclideanSpace.proj (𝕜:=ℝ) 0).contDiff
+  let P:E₂→L[ℝ]ℝ:=EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 2)
+  have hcoord:ContDiff ℝ 2 (fun z:E₂=>z 0):=P.contDiff
   apply (hcoord.contDiffOn.mul hf2).congr
   intro z hz
   have hn:‖z‖<a:=mem_ball_zero_iff.mp hz
