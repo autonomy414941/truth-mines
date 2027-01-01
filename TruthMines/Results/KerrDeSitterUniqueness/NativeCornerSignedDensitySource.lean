@@ -141,7 +141,7 @@ theorem cornerExpandedRect_even_integral_le {L:ℝ}
   let g:=fun z=>ENNReal.ofReal (F z)
   have hle:(∫⁻ z in E,g z)≤(∫⁻ z in K,g z)+(∫⁻ z in A,g z)+(∫⁻ z in B,g z):=
     (lintegral_mono_set hcover).trans ((lintegral_union_le g _ _).trans
-      (add_le_add_right (lintegral_union_le g _ _) _))
+      (add_le_add_left (lintegral_union_le g _ _) _))
   have h0:∀ᵐ z ∂volume.restrict E,0≤F z:=Eventually.of_forall hF0
   dsimp [g] at hle
   rw [←ofReal_integral_eq_lintegral_ofReal hiE h0,
@@ -195,7 +195,9 @@ theorem nativeCornerD0NormalizedDensity_signed_source_tendsto_zero
     have H(n:ℕ):(∫z in E,|Q n z|^p)≤3*(∫z in K,|Q n z|^p):=
       cornerExpandedRect_even_integral_le (fun z=>|Q n z|^p) (hQcont n)
         (fun _=>Real.rpow_nonneg (abs_nonneg _) _)
-        (fun upper z=>by rw [cornerPotential_even (S n) left north r0 (t n) upper z])
+        (fun upper z=>by change |cornerNormalizedPull 1 (t n) (logCornerQ (S n) left north r0)
+          (angularReflect (cornerNormalOffset upper) z)|^p=|Q n z|^p
+        rw [cornerPotential_even (S n) left north r0 (t n) upper z];rfl)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (by simpa using hQlim.const_mul (3:ℝ))
       (Eventually.of_forall fun _=>integral_nonneg fun _=>Real.rpow_nonneg (abs_nonneg _) _)
