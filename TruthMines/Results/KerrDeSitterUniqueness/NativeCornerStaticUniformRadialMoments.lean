@@ -221,7 +221,8 @@ theorem cornerStatic_radial_uniform_force_bounds
   · apply E3.2.trans
     have h:=mul_le_mul_of_nonneg_left J.2.1 (by positivity : 0≤2*Real.pi*r)
     rw [show (1/2:ℝ)*(2*C)=C by ring] at h
-    simpa [mul_assoc] using h
+    change 2*Real.pi*r*(∫w in A,|(1/2:ℝ)*(Qe w*g w)|^k)≤2*Real.pi*r*C^k*N
+    simpa only [mul_assoc] using h
   · have E4' : (∫z in Z4,lift4 (fun w=>|1*(Qe w*g w)|^k) z)≤
         (r^2*(surfaceMeasure 3).real univ)*(∫w in A,|1*(Qe w*g w)|^k):=by
       have h : (fun z:E₄=>|lift4 (fun w=>|1*(Qe w*g w)|^k) z|)=lift4 (fun w=>|1*(Qe w*g w)|^k):=by
@@ -229,11 +230,11 @@ theorem cornerStatic_radial_uniform_force_bounds
         change abs (|1*(Qe (radialPoint4 z)*g (radialPoint4 z))|^k)=|1*(Qe (radialPoint4 z)*g (radialPoint4 z))|^k
         exact abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)
       rw [←h]
-      exact E4.2
+      simpa only [abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)] using E4.2
     exact E4'.trans (by
       have h:=mul_le_mul_of_nonneg_left K.2.1 (by positivity : 0≤r^2*(surfaceMeasure 3).real univ)
       rw [one_mul] at h
-      simpa [mul_assoc] using h)
+      simpa only [mul_assoc] using h)
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
