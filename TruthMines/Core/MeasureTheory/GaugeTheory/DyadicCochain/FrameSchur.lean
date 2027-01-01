@@ -100,7 +100,9 @@ theorem placeFace_eq_iff (r s : CoarseFace) (p q : FaceZ4) :
   · intro h
     have he (i : Fin 4) : 2*r.1 i+p.1 i=2*s.1 i+q.1 i :=
       congrFun (congrArg Prod.fst h) i
-    have hpq : p.2=q.2 := congrArg (fun x : FaceZ4 => x.2) h
+    have hpq : p.2=q.2 := by
+      have hh : (placeFace r p).2=(placeFace s q).2 := congrArg Prod.snd h
+      exact hh
     refine ⟨(faceClass_eq_iff p q).mpr ⟨?_,hpq⟩,?_⟩
     · funext i
       apply Fin.ext
@@ -115,6 +117,7 @@ theorem placeFace_eq_iff (r s : CoarseFace) (p q : FaceZ4) :
     apply Prod.ext
     · funext i
       have hh := overlapTerm_shift (p,1) (q,1) hc i
+      change 2*((p.1 i-q.1 i)/2)=p.1 i-q.1 i at hh
       have he := congrFun hd i
       change 2*r.1 i+p.1 i=2*s.1 i+q.1 i
       change (p.1 i-q.1 i)/2=s.1 i-r.1 i at he
@@ -200,7 +203,7 @@ theorem frameGram_row_le (t : Terms FaceZ4) (S : Finset CoarseFace) (r : CoarseF
   let g : SiteZ4 → SiteZ4 := fun x=>x-r.1
   have hg : Function.Injective g := by
     intro x y h
-    exact sub_right_injective h
+    exact sub_left_injective h
   have h := cochain_abs_sum_le (overlapNumerators t r.2 q) (U.image g) (98304^2) (by norm_num)
   rw [Finset.sum_image (hg.injOn)] at h
   exact h
@@ -220,7 +223,7 @@ theorem frameGram_col_le (t : Terms FaceZ4) (S : Finset CoarseFace) (s : CoarseF
   let g : SiteZ4 → SiteZ4 := fun x=>s.1-x
   have hg : Function.Injective g := by
     intro x y h
-    exact sub_left_injective h
+    exact sub_right_injective h
   have h := cochain_abs_sum_le (overlapNumerators t p s.2) (U.image g) (98304^2) (by norm_num)
   rw [Finset.sum_image (hg.injOn)] at h
   exact h
@@ -232,7 +235,7 @@ theorem frameGram_schur (t : Terms FaceZ4) (B : ℚ)
     (hc : ∀ q, frameColumnBound t q ≤ B)
     (S : Finset CoarseFace) (v : CoarseFace → ℝ) :
     (∑ r ∈ S, ∑ s ∈ S, v r*v s*(frameGram t r s : ℝ)) ≤
-      (B:ℝ)*∑ r ∈ S, v r^2 := by
+      (B:ℝ)*(∑ r ∈ S, v r^2) := by
   let G : CoarseFace → CoarseFace → ℝ := fun r s => frameGram t r s
   have hr' (r : CoarseFace) : (∑ s ∈ S, |G r s|) ≤ (B:ℝ) := by
     have h : ((∑ s ∈ S, |frameGram t r s| : ℚ):ℝ) ≤ (B:ℝ) := by
@@ -249,14 +252,17 @@ theorem frameGram_schur (t : Terms FaceZ4) (B : ℚ)
     calc
       _ ≤ |v r*v s*G r s| := le_abs_self _
       _ = |v r| * |v s| * |G r s| := by simp [abs_mul]
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (|v r| - |v s|),
-        sq_abs (v r),sq_abs (v s)]) (abs_nonneg _)
+      _ ≤ _ := by
+        apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+        have hc1 : |v r|^2=v r^2 := sq_abs _
+        have hc2 : |v s|^2=v s^2 := sq_abs _
+        nlinarith [sq_nonneg (|v r| - |v s|)]
   change (∑ r ∈ S, ∑ s ∈ S, v r*v s*G r s) ≤ _
   calc
     _ ≤ ∑ r ∈ S, ∑ s ∈ S, (v r^2+v s^2)/2*|G r s| :=
       Finset.sum_le_sum fun r _ => Finset.sum_le_sum fun s _ => hbb r s
-    _ = ((∑ r ∈ S, v r^2 * ∑ s ∈ S, |G r s|) +
-        (∑ s ∈ S, v s^2 * ∑ r ∈ S, |G r s|))/2 := by
+    _ = ((∑ r ∈ S, v r^2 * (∑ s ∈ S, |G r s|)) +
+        (∑ s ∈ S, v s^2 * (∑ r ∈ S, |G r s|)))/2 := by
       have he (r s : CoarseFace) : (v r^2+v s^2)/2*|G r s| =
           v r^2*|G r s|/2+v s^2*|G r s|/2 := by ring
       simp only [he,Finset.sum_add_distrib,← Finset.sum_div]
@@ -267,7 +273,7 @@ theorem frameGram_schur (t : Terms FaceZ4) (B : ℚ)
       exact add_le_add
         (Finset.sum_le_sum fun r _ => mul_le_mul_of_nonneg_left (hr' r) (sq_nonneg _))
         (Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (hc' s) (sq_nonneg _))
-    _ = _ := by rw [← Finset.sum_mul,← Finset.sum_mul]; ring
+    _ = _ := by rw [← Finset.sum_mul]; ring
 
 /-- Actual squared norm of a finite combination of the translated
 compact rational Bianchi lifts. The finite summation domain contains
@@ -318,8 +324,26 @@ theorem frameSynthesisEnergy_eq_gram (t : Terms FaceZ4) (S : Finset CoarseFace)
 theorem frameSynthesisEnergy_le (t : Terms FaceZ4) (B : ℚ)
     (hr : ∀ p,frameRowBound t p≤B) (hc : ∀ q,frameColumnBound t q≤B)
     (S : Finset CoarseFace) (v : CoarseFace → ℝ) :
-    frameSynthesisEnergy t S v ≤ (B:ℝ)*∑ r ∈ S,v r^2 := by
+    frameSynthesisEnergy t S v ≤ (B:ℝ)*(∑ r ∈ S,v r^2) := by
   rw [frameSynthesisEnergy_eq_gram]
   exact frameGram_schur t B hr hc S v
+
+/-- The finite synthesis norm is exactly the infinite-lattice sum:
+outside the actual union of the translated supports, every summand
+vanishes. -/
+theorem frameSynthesisEnergy_eq_tsum (t : Terms FaceZ4) (S : Finset CoarseFace)
+    (v : CoarseFace→ℝ) :
+    frameSynthesisEnergy t S v =
+      ∑' e : FaceZ4, (∑ r ∈ S, v r*(cochain (frameRowTerms t r) 98304 e : ℝ))^2 := by
+  classical
+  unfold frameSynthesisEnergy
+  symm
+  apply tsum_eq_sum
+  intro e he
+  have hz (r : CoarseFace) (hr : r∈S) : cochain (frameRowTerms t r) 98304 e=0 := by
+    by_contra hn
+    apply he
+    exact Finset.mem_biUnion.mpr ⟨r,hr,cochain_supported _ _ hn⟩
+  rw [Finset.sum_eq_zero (fun r hr=>by rw [hz r hr];simp),zero_pow (by decide : (2:ℕ)≠0)]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.DyadicCochain
