@@ -202,6 +202,59 @@ The existence of the additional-blocking representations is not proved.
   established, and no fixed-m linear small-angle asymptotic is
   inferred.
 
+## Summable two-trajectory ultraviolet bridge
+
+The source's fixed-coupling Hypothesis W, marginal/irrelevant
+two-trajectory estimates, and volume-uniform intensive response are
+distinct hypotheses. Their logical consequences are now verified
+without assuming terminal crossover.
+
+- [TwoTrajectoryContraction.lean](TwoTrajectoryContraction.lean)
+  proves the exact Theorem 9.1 constants
+  A = c + bK/(1-rho),
+  C_u = exp(A)(D0 + bD1(1+rho)/(1-rho)^3), and
+  C_* = (1+K/(1-rho)) C_u.
+  The running maximum along decreasing remaining depth and the
+  actual geometric square moment give
+  eta_n ≤ C_* /(n+1)^2 + D1 rho^n; the reciprocal telescope gives
+  the true summable tail C_*/m + D1 rho^m/(1-rho).
+- [TwoTrajectoryWilson.lean](TwoTrajectoryWilson.lean) uses the
+  original finite SU(2) partitions at bare dyadic side
+  2^N L_p = L_(N+p), with the actual common extensive normalization.
+  The fixed-coupling witness k_N gives q_N = k_N-N truncated at zero,
+  and the exact exponential Wilson envelope. A separate deterministic
+  volume-weighted comparison cancels the common counterterm to yield
+  8192·16^p eps_m. Its rate-compatible budget at p=q_m is
+  explicitly required; it is not inferred from asymptotic freedom.
+- [TwoTrajectoryResponse.lean](TwoTrajectoryResponse.lean) defines
+  the actual short/double Gibbs action interpolations on product
+  Haar, with ordinary integral and normalized score
+  expectations. The volumes are the genuine site-cardinalities.
+  Differentiation under the integral is an explicit source condition,
+  not a claim of arbitrary nonsmooth differentiability. The
+  logarithmic derivative is then 16 L_p^4 (D_d-D_s).
+  The independent response estimate H eta_n/L_p^4 gives the uniform
+  increment 16 H eta_n, its full summable telescope, and the strict
+  nested tail supremum below 0.059 with budget 0.047.
+  Theorem twoTrajectory_Wilson_terminal_bridge combines the exact two-loop
+  defect-to-coordinate matching, coupled recursion, actual response,
+  and simultaneous L¹ density precompactness to obtain (9.10)
+  and the vanishing attained terminal maxima (9.11).
+- [TwoTrajectoryCrossover.lean](TwoTrajectoryCrossover.lean) proves
+  the exact rational c_W < 0.012, the finite-prefix argument
+  for every prescribed N0, and Theorem 10.1's uniform Cauchy
+  bridge. Its actual compactified absolute supremum over all
+  N≥m and p avoids treating an unbounded real supremum as zero.
+  A summable uniform increment gives this uniform Cauchy condition,
+  and the individually vanishing rows then imply a true uniform
+  infrared tail limit.
+
+The physical two-trajectory norm estimates, fixed-coupling strong
+Wilson crossover input at the relevant bare sequence, and
+volume-uniform difference of intensive Gibbs expectations are not
+proved here. The fixed-spatial realization and continuum/Wightman
+inputs still remain separate as before.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
