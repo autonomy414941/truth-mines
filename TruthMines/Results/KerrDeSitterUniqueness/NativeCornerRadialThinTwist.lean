@@ -91,7 +91,7 @@ theorem nativeCorner_thin_radial_twist_uniform {r0 δ B d Mmax:ℝ}
     intro z
     have hC:=cornerNormalPlane_coords false (radialFlatPoint3 z)
     change (logCornerB S T left north r0 (cornerShiftEquiv t (e (radialFlatPoint3 z))))^2=_
-    rw [cornerShiftEquiv_apply,hC.1,hC.2,cornerEdgeTwistSquare3_apply]
+    rw [cornerShiftEquiv_apply,hC.1,hC.2]
     rfl
   have heq:(fun z=>f (radialFlatPoint3 z))=u:=funext hu
   rw [heq] at HL
