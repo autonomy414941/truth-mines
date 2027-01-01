@@ -44,8 +44,8 @@ private theorem signed_density_section_grad_bound {r:ℝ}(hr:0<r)
     intro z;rw [one_mul,staticDensitySection4_norm]
   have hJU:MapsTo J U (ball (0:E₄) (r/8)):=by
     intro z hz
-    change ‖J z‖<r/8
-    rw [staticDensitySection4_norm]
+    change dist (J z) 0<r/8
+    rw [dist_zero_right,staticDensitySection4_norm]
     change z∈ball (0:E₂) (r/8) at hz
     simpa only [mem_ball,dist_zero_right] using hz
   have he:EqOn f (u∘J) U:=by
@@ -112,7 +112,7 @@ theorem nativeCornerD0Normalized_positive_limit_uniform_density_C1_holder
       IntegrableOn (fun z=>(h z)^2) K∧IntegrableOn (fun z=>‖planarGradient h z‖^2) K)
     (hQmom:∀k:ℝ,0<k→∀a b:ℝ,IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^k)
       (cornerPackedRect a b 0 (Real.pi/2)))
-    (hQUniform:∀k:ℝ,0<k→∃N≥0,∀s:ℝ,let K:=cornerPackedRect s(s+1)0(Real.pi/2)
+    (hQUniform:∀k:ℝ,0<k→∃N≥0,∀s:ℝ,let K:=cornerPackedRect s (s+1) 0 (Real.pi/2)
       IntegrableOn (fun z=>|cornerStaticPotential Λ Dstar σ z|^k) K∧
       (∫z in K,|cornerStaticPotential Λ Dstar σ z|^k)≤N):
     ∃r>0,r≤Real.pi/8∧∃K:ℝ≥0,∀t0:ℝ,∀upper:Bool,
