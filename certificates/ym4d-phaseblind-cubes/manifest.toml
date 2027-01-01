@@ -1,0 +1,61 @@
+schema_version = 1
+family = "ym4d-phaseblind-cubes"
+description = "Exact negative independent-set partition numerators on the specified open four-dimensional elementary three-cube graphs."
+
+[[claims]]
+id = "plaquette-cube-negative-partition"
+summary = "Xi(-117/2500) < 0 on the 96 elementary 3-cubes with shared 2-cell incompatibility in the open box [2, 2, 2, 2]."
+tier = "standard"
+lean_reduction = ["TruthMines.Results.YangMills4DMassGap.PhaseBlindCubes.PhaseBlindObstruction"]
+
+[[claims.inputs]]
+path = "plaquette.json"
+sha256 = "262f2361a6013152ffce6f3d0bc349bd05c03ffeb1e392c4d9c686c438b86742"
+
+[[claims.inputs]]
+path = "plaquette-zero.json"
+sha256 = "18f70b323ff8d31530d78b8ef53dcbff79bcbbd620ae16f63c88f6539c58b426"
+
+[[claims.checks]]
+name = "exact-integer-elimination"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "plaquette.json"]
+timeout_seconds = 180
+expect_stdout_contains = ["CERTIFIED: 96 open cubes, cell dimension 2, Xi(-117/2500) < 0; numerator SHA256 a7324004e3043c00633f53dcc18060696b8ac1e67a57beabd987348a628586ed"]
+
+[[claims.checks]]
+name = "reject-zero-activity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "plaquette-zero.json"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["integer partition is not negative"]
+
+[[claims]]
+id = "link-cube-negative-partition"
+summary = "Xi(-73/5000) < 0 on the 536 elementary 3-cubes with shared 1-cell incompatibility in the open box [12, 2, 2, 2]."
+tier = "standard"
+lean_reduction = ["TruthMines.Results.YangMills4DMassGap.PhaseBlindCubes.PhaseBlindObstruction"]
+
+[[claims.inputs]]
+path = "link.json"
+sha256 = "3dab147744ed6f083bb1ecfe2b828128351bae0e87a691d1e6610033c4343380"
+
+[[claims.inputs]]
+path = "link-zero.json"
+sha256 = "d2953bbd3691a36d86376146cb487fc5cc5bd5c0c6353fe5807ae27841193533"
+
+[[claims.checks]]
+name = "exact-integer-elimination"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "link.json"]
+timeout_seconds = 180
+expect_stdout_contains = ["CERTIFIED: 536 open cubes, cell dimension 1, Xi(-73/5000) < 0; numerator SHA256 8d5a945b3f61d7f17da5568759d396c7cc6d1e603b5b6f8bb58db8d277ecdfcb"]
+
+[[claims.checks]]
+name = "reject-zero-activity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "link-zero.json"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["integer partition is not negative"]
