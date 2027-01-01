@@ -135,7 +135,7 @@ theorem nativeCornerD0Normalized_center_moments_limit
     filter_upwards [ht.eventually_ge_atTop tmin,hclass] with n hn hc
     exact nativeCornerD0NormalizedDensity_center_moment _ _ _ _ _ _
       (H (S n) (T n) (t n) hn hc.1 hc.2.1 hc.2.2.1 hc.2.2.2).1
-  refine ⟨tendsto_nhds_unique hvm (tendsto_const_nhds.congr' h1.mono fun _ h=>h.symm),?_⟩
+  refine ⟨tendsto_nhds_unique hvm (tendsto_const_nhds.congr' (h1.mono fun _ h=>h.symm)),?_⟩
   have hgm:=cornerSineMoment_tendsto_of_uniform (fun n θ=>fderiv ℝ (q n) (x θ) (stdBasis 0))
     (fun θ=>g (x θ) (stdBasis 0))
     (fun n=>((ContinuousLinearMap.apply ℝ ℝ (stdBasis 0)).continuous.comp
