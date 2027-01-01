@@ -83,6 +83,9 @@ def allPlaquettesSmall (L : Fin 4 → ℕ) (τ : ℝ) : Set (GaugeConfig 2 L) :=
 
 theorem allPlaquettesSmall_open (L : Fin 4 → ℕ) (τ : ℝ) :
     IsOpen (allPlaquettesSmall L τ) := by
+  classical
+  letI : Fintype (Plaquette4D L) := inferInstance
+  letI : Finite (Plaquette4D L) := inferInstance
   rw [show allPlaquettesSmall L τ = ⋂ p : Plaquette4D L, {V : GaugeConfig 2 L |
     1-halfTrace (plaquetteHolonomy V p) < τ} by
       ext V; simp [allPlaquettesSmall]]

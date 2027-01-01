@@ -65,4 +65,25 @@ theorem common_kernel_subseq_closed {K : ℕ → KernelBank X} {Klim : KernelBan
   intro i
   exact closure_minimal (range_subset_iff.mpr fun n => hK n i) (hc i) (h i)
 
+omit [Countable I] [∀ i, CompactSpace (X i)] in
+/-- Norm bounds on every individual kernel pass to the extracted limit. -/
+theorem kernel_limit_norm_bound {K : ℕ → KernelBank X} {Klim : KernelBank X}
+    (hlim : ∀ i, Tendsto (fun n => K n i) atTop (𝓝 (Klim i)))
+    (M : I → ℝ) (hb : ∀ n i, ‖K n i‖ ≤ M i) :
+    ∀ i, ‖Klim i‖ ≤ M i :=
+  fun i => le_of_tendsto' (hlim i).norm (fun n => hb n i)
+
+omit [Countable I] [∀ i, CompactSpace (X i)] in
+/-- Every pointwise symmetry identity, even one relating two different
+kernel domains, passes to the same limit. The argument uses actual
+uniform limits of the functions, not a symmetry on the index set alone. -/
+theorem kernel_limit_symmetry {K : ℕ → KernelBank X} {Klim : KernelBank X}
+    (hlim : ∀ i, Tendsto (fun n => K n i) atTop (𝓝 (Klim i)))
+    (i j : I) (g : X i → X j) (hs : ∀ n x, K n i x = K n j (g x)) :
+    ∀ x, Klim i x = Klim j (g x) := by
+  intro x
+  have hi := (BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp (hlim i)).tendsto_at x
+  have hj := (BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp (hlim j)).tendsto_at (g x)
+  exact tendsto_nhds_unique hi (by simpa only [hs] using hj)
+
 end TruthMines.Results.YangMills4DMassGap.TerminalPrecompactness
