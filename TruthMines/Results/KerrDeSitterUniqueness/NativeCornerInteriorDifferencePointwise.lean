@@ -139,7 +139,7 @@ theorem nativeCorner_interior_difference_pointwise_uniform {Λ r0 δ B d Mmax η
       exact logCornerMap_interior S.μ_pos hr hx hy left north ht' hθ
     · change |nativeAxisNormalizedTwist S T north (logCornerMap S.μ left north r0 (euclideanPlane (A z)))|≤B
       rw [hcoord]
-      have hp:=logCornerMap_mem_collar S left north hr hx hy ht' hθ
+      have hp:=logCornerMap_mem_collar S left north hr hx hy (z:=(t+z 0,z 1)) ht' hθ
       apply hb north _
       cases north <;> simp [relativeAxisCollar,relativeAxisCollarLower,relativeAxisCollarUpper] at hp ⊢
       · exact ⟨hp.1,by linarith [hp.2.1],hp.2.2⟩
@@ -156,7 +156,7 @@ theorem nativeCorner_interior_difference_pointwise_uniform {Λ r0 δ B d Mmax η
   have hpre:A⁻¹' K'=K:=by
     ext z
     change (A z∈ball zc (2*R)\closedBall zc R)↔z∈ball c (2*R)\closedBall c R
-    simp only [mem_diff,mem_ball,mem_closedBall,hdist]
+    simp only [mem_sdiff,mem_ball,mem_closedBall,hdist]
   have heq:h=g∘horizonAffine t 0 false:=by
     funext z
     simp [h,g,logCornerDifferencePlane,cornerNormalizedPull]
@@ -167,12 +167,14 @@ theorem nativeCorner_interior_difference_pointwise_uniform {Λ r0 δ B d Mmax η
       (corner_difference_smooth S T left north r0 (hGeom z (hKB hz)).1).comp _ euclideanPlane.contDiff.contDiffAt
     have hG:=horizonAffine_gradSq t 0 false (hs.differentiableAt (by simp))
     rw [←heq] at hG
+    change gradSq h z=gradSq g (A z) at hG
     have hv:h z=g (A z):=congrFun heq z
     rw [planarGradient_sq_eq_gradSq,planarGradient_sq_eq_gradSq,←hG,hv]
   have hI:(∫z in K',g z^2+‖planarGradient g z‖^2)≤N:=by
     have hcv:(∫z in K',g z^2+‖planarGradient g z‖^2)=
         ∫z in A⁻¹' K',g (A z)^2+‖planarGradient g (A z)‖^2:=by
-      conv_lhs=>rw [←(horizonAffine_preserving t 0 false).map_eq,setIntegral_map_equiv]
+      have hp:MeasurePreserving A volume volume:=horizonAffine_preserving t 0 false
+      conv_lhs=>rw [←hp.map_eq,setIntegral_map_equiv]
     rw [hcv,hpre,setIntegral_congr_fun hK hEnergy,integral_add hiV hiG]
     exact hMass
   have hsub:closedBall zc R⊆closedBall zc (4*R):=closedBall_subset_closedBall (by linarith)
