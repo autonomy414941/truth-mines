@@ -93,12 +93,12 @@ private theorem raw_band_moments_from_local
   have ⟨fI,fi⟩:=transfer fs hfI
   have ⟨gI,gi⟩:=transfer gs hgI
   have ⟨pI,pback⟩:=transfer ps hpI
-  have ffI:IntegrableOn f K volume:=(fI.const_mul (M n)).congr_fun
+  have ffI:IntegrableOn f K volume:=IntegrableOn.congr_fun (fI.const_mul (M n))
     (fun z hz=>(eqs z hz).1.symm) hK
-  have ggI:IntegrableOn g K volume:=(gI.const_mul (M n)).congr_fun
+  have ggI:IntegrableOn g K volume:=IntegrableOn.congr_fun (gI.const_mul (M n))
     (fun z hz=>(eqs z hz).2.symm) hK
   have ppI:IntegrableOn (fun z=>g z^(3/2:ℝ)) K volume:=
-    (pI.const_mul ((M n)^(3/2:ℝ))).congr_fun (fun z hz=>(ep z hz).symm) hK
+    IntegrableOn.congr_fun (pI.const_mul ((M n)^(3/2:ℝ))) (fun z hz=>(ep z hz).symm) hK
   refine ⟨ffI,ggI,ppI,?_,?_⟩
   · calc
       (∫z in K,f z)=∫z in K,M n*fs (e z):=setIntegral_congr_fun hK fun z hz=>(eqs z hz).1
