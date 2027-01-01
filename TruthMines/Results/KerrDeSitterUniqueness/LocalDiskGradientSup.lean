@@ -22,13 +22,13 @@ private theorem inverseDiskKernel_real_moment {D q:ℝ}(hD:0<D)(hq:0<q)(hq':q<2)
     Integrable (fun y=>inverseDiskKernel D y^q) (volume:Measure Plane) ∧
       (∫ y,inverseDiskKernel D y^q)=surfaceMass*(D^(2-q)/(2-q)):=by
   let K:=fun y:Plane=>inverseDiskKernel D y^q
-  have hK:Measurable K:=(inverseDiskKernel_measurable D).rpow_const _
+  have hK:Measurable K:=(inverseDiskKernel_measurable D).pow_const q
   have hK0(y:Plane):0≤K y:=Real.rpow_nonneg (inverseDiskKernel_nonneg D y) _
   have H:=inverseDiskKernel_power_integral hD hq hq'
   have E:(fun y=>ENNReal.ofReal (K y))=
       fun y=>(ENNReal.ofReal (inverseDiskKernel D y))^q:=by
     funext y
-    exact ENNReal.ofReal_rpow_of_nonneg (inverseDiskKernel_nonneg D y) hq.le
+    exact (ENNReal.ofReal_rpow_of_nonneg (inverseDiskKernel_nonneg D y) hq.le).symm
   have hI:Integrable K (volume:Measure Plane):=
     ⟨hK.aestronglyMeasurable,(hasFiniteIntegral_iff_ofReal (Eventually.of_forall hK0)).2
       (by rw [E,H];exact ENNReal.ofReal_lt_top)⟩
