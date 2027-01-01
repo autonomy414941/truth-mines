@@ -65,7 +65,17 @@
      spin-1/2 L^2(nu x nu) link conditioning + single-corner (P_4, C_6) SO(3) cancellation extending unconditional zero-float
      8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 to (0, 289/500 = 0.578], closed-form homologically optimal 2*R^3 - 2 = 1,022
      3D leaf-link peeling cutting Lieb-Thirring d_0 cutoffs to [894,1182,2476,4669], and zero-float audit of unpinned thin-tube
-     weak-coupling proxies (Klarner roughening > 39 > 1/2 at beta=2.40; Luscher femto-toron > 7/5 > 313 * 4569/10^6 at beta=20)."""
+     weak-coupling proxies (Klarner roughening > 39 > 1/2 at beta=2.40; Luscher femto-toron > 7/5 > 313 * 4569/10^6 at beta=20).
+ 16. Universal skew-Hermitian boundary-commutator cubic trace factorization Re Tr(T_3) == (1/2) Re Tr((sum Y) sum [Y_s, Y_t]),
+     Jacobi K_4 tetrahedron Casimir identity sum f_{abc} f_{ade} f_{bdf} f_{cef} == 2*(h^vee)^2*dim(G) & 3,348 = 108+1944+1296
+     tadpole-free Wick pairings slashing first-principles beta_sf(G) to 4.17e11 (SU2) and 2.01e14 (E8, >26,300x below Claim 14),
+     exact Parseval Tr(H_{49,16}^tree) = 3919633/12288 => Omega(dim G) small-field necessity, and 4D Moore-80 Kotecky-Preiss
+     large-field animal-entropy Peierls audit (80*e^2 * 2*exp(-7*4.93/8) > 79/5 >> 3/16 at beta_K = 7).
+ 17. Meet-in-the-middle simple 10-cycle census (1,234,944 cycles in 2,412 shapes) & complete degree-10 spin-network 2-subset
+     L^2(nu x nu) conditioning, Penrose BFS non-root branching caps + F_{unr,8} = exp(K_4 + K_6 + K_8) factorization pushing
+     unconditional zero-float 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 to (0, 3/5 = 0.600] (overlapping Claim 13's
+     beta = 0.60 8^3 -> 2^3 chessboard tail d_0 = 262), plus subtraction-free Catalan-Narayana centerless SO(3) Bessel series,
+     double-1/6th-root exponent audit (>10^1400 at d_0=6600), and repaired 1,022-peeled SO(3) 8^3 Lieb-Thirring tail < 10^-4."""
 from __future__ import annotations
 
 import argparse
@@ -5054,6 +5064,1153 @@ def verify_claim15_ell8_deg8_conditioning_and_1022_peeling(tamper_no_deg8_l2_str
     )
 
 
+
+# ==============================================================================
+# CLAIM 16: Connected Wick-Casimir Cumulants, Parseval Omega(dim G) Necessity,
+#           & 4D Moore-80 Kotecky-Preiss Large-Field Peierls Theorem
+# ==============================================================================
+def verify_claim16_connected_wick_casimir_and_moore80_kp_peierls(tamper_no_moore80_entropy: int = 0) -> None:
+    # 1. Universal Skew-Hermitian Boundary-Commutator Cubic Factorization over Q[i]^{3x3} (zero complex literals):
+    #    Re Tr_rho(T_3(Y_1, ..., Y_L)) == (1/2) Re Tr_rho((sum_{r=1}^L Y_r) * sum_{1 <= s < t <= L} [Y_s, Y_t]) for L in {4, 6}:
+    def _cmul(ma: tuple[list[list[F]], list[list[F]]], mb: tuple[list[list[F]], list[list[F]]]) -> tuple[list[list[F]], list[list[F]]]:
+        ar, ai = ma
+        br, bi = mb
+        cr = [[sum(ar[r_i][k_i] * br[k_i][c_i] - ai[r_i][k_i] * bi[k_i][c_i] for k_i in range(3)) for c_i in range(3)] for r_i in range(3)]
+        ci = [[sum(ar[r_i][k_i] * bi[k_i][c_i] + ai[r_i][k_i] * br[k_i][c_i] for k_i in range(3)) for c_i in range(3)] for r_i in range(3)]
+        return cr, ci
+
+    def _cadd(ma: tuple[list[list[F]], list[list[F]]], mb: tuple[list[list[F]], list[list[F]]], wt: F = F(1)) -> tuple[list[list[F]], list[list[F]]]:
+        return (
+            [[ma[0][r_i][c_i] + wt * mb[0][r_i][c_i] for c_i in range(3)] for r_i in range(3)],
+            [[ma[1][r_i][c_i] + wt * mb[1][r_i][c_i] for c_i in range(3)] for r_i in range(3)],
+        )
+
+    def _re_tr(ma: tuple[list[list[F]], list[list[F]]]) -> F:
+        return ma[0][0][0] + ma[0][1][1] + ma[0][2][2]
+
+    ys6 = (
+        ([[F(0), F(2), F(0)], [F(-2), F(0), F(-3)], [F(0), F(3), F(0)]], [[F(1), F(1), F(-2)], [F(1), F(2), F(0)], [F(-2), F(0), F(-3)]]),
+        ([[F(0), F(-1), F(4)], [F(1), F(0), F(2)], [F(-4), F(-2), F(0)]], [[F(-2), F(3), F(1)], [F(3), F(1), F(-1)], [F(1), F(-1), F(1)]]),
+        ([[F(0), F(3), F(-1)], [F(-3), F(0), F(5)], [F(1), F(-5), F(0)]], [[F(3), F(0), F(2)], [F(0), F(-1), F(4)], [F(2), F(4), F(-2)]]),
+        ([[F(0), F(-2), F(-3)], [F(2), F(0), F(1)], [F(3), F(-1), F(0)]], [[F(0), F(-2), F(3)], [F(-2), F(4), F(1)], [F(3), F(1), F(-4)]]),
+        ([[F(0), F(1), F(2)], [F(-1), F(0), F(-4)], [F(-2), F(4), F(0)]], [[F(-1), F(0), F(1)], [F(0), F(3), F(-2)], [F(1), F(-2), F(-2)]]),
+        ([[F(0), F(-3), F(1)], [F(3), F(0), F(2)], [F(-1), F(-2), F(0)]], [[F(2), F(-1), F(0)], [F(-1), F(-1), F(3)], [F(0), F(3), F(-1)]]),
+    )
+    zero3 = ([[F(0)] * 3 for _ in range(3)], [[F(0)] * 3 for _ in range(3)])
+    for l_len in (4, 6):
+        t3_m = zero3
+        s1_m = zero3
+        s2_m = zero3
+        for r_i in range(l_len):
+            yr = ys6[r_i]
+            s1_m = _cadd(s1_m, yr, F(1))
+            t3_m = _cadd(t3_m, _cmul(_cmul(yr, yr), yr), F(1, 6))
+        for r_i in range(l_len):
+            for s_i in range(r_i + 1, l_len):
+                t3_m = _cadd(_cadd(t3_m, _cmul(_cmul(ys6[r_i], ys6[r_i]), ys6[s_i]), F(1, 2)), _cmul(ys6[r_i], _cmul(ys6[s_i], ys6[s_i])), F(1, 2))
+                s2_m = _cadd(s2_m, _cadd(_cmul(ys6[r_i], ys6[s_i]), _cmul(ys6[s_i], ys6[r_i]), F(-1)), F(1))
+        for r_i, s_i, t_i in combinations(range(l_len), 3):
+            t3_m = _cadd(t3_m, _cmul(_cmul(ys6[r_i], ys6[s_i]), ys6[t_i]), F(1))
+        require(
+            _re_tr(t3_m) == F(1, 2) * _re_tr(_cmul(s1_m, s2_m)),
+            "Boundary-commutator cubic trace factorization Re Tr(T_3) == (1/2) Re Tr((sum Y) sum [Y_s, Y_t]) failed",
+        )
+
+    # 2. Universal Jacobi K_4 Tetrahedron Contraction sum f_{abc} f_{ade} f_{bdf} f_{cef} == 2 * (h^vee)^2 * dim(G)
+    #    on explicit integer structure constants of so(5) ~= sp(2), so(6) ~= su(4), and so(7), plus 3,348 = 108 + 1,944 + 1,296 Wick pairings:
+    # Explicit iterative double factorial:
+    def _dfact_i(nv: int) -> int:
+        acc = 1
+        cur = nv
+        while cur > 1:
+            acc *= cur
+            cur -= 2
+        return acc
+
+    wick_no_tadpole = sum(((-1) ** kv) * comb(4, kv) * (3 ** kv) * _dfact_i(11 - 2 * kv) for kv in range(5))
+    require(
+        _dfact_i(11) == 10395 and wick_no_tadpole == 3348 == 108 + 1944 + 1296,
+        "Tadpole-free 4-triple Wick pairing decomposition 3348 == 108 + 1944 + 1296 failed",
+    )
+    for n_so, hv_ex in ((5, 3), (6, 4), (7, 5)):
+        pairs_so = list(combinations(range(n_so), 2))
+        d_so = len(pairs_so)
+        p_map = {pr: idx for idx, pr in enumerate(pairs_so)}
+        by_a: list[list[tuple[int, int, int]]] = [[] for _ in range(d_so)]
+        by_f: list[list[tuple[int, int, int]]] = [[] for _ in range(d_so)]
+        melon_so = 0
+        for a_i, (i1, j1) in enumerate(pairs_so):
+            for b_i, (k1, l1) in enumerate(pairs_so):
+                res_c: dict[int, int] = {}
+                for cond, u_p, v_p, sgn in (
+                    (j1 == k1 and i1 != l1, i1, l1, 1),
+                    (i1 == k1 and j1 != l1, j1, l1, -1),
+                    (j1 == l1 and i1 != k1, i1, k1, -1),
+                    (i1 == l1 and j1 != k1, j1, k1, 1),
+                ):
+                    if cond:
+                        pk = (u_p, v_p) if u_p < v_p else (v_p, u_p)
+                        st = sgn if u_p < v_p else -sgn
+                        ci = p_map[pk]
+                        res_c[ci] = res_c.get(ci, 0) + st
+                for c_i, fv in res_c.items():
+                    if fv:
+                        melon_so += fv * fv
+                        by_a[a_i].append((b_i, c_i, fv))
+                        by_f[c_i].append((a_i, b_i, fv))
+        m_bdce: dict[tuple[int, int, int, int], int] = {}
+        for a_i in range(d_so):
+            la = by_a[a_i]
+            for b_i, c_i, v1 in la:
+                for d_i, e_i, v2 in la:
+                    key4 = (b_i, d_i, c_i, e_i)
+                    m_bdce[key4] = m_bdce.get(key4, 0) + v1 * v2
+        tet_so = sum(
+            m_bdce.get((b_i, d_i, c_i, e_i), 0) * v1 * v2
+            for f_i in range(d_so)
+            for b_i, d_i, v1 in by_f[f_i]
+            for c_i, e_i, v2 in by_f[f_i]
+        )
+        require(
+            melon_so == 2 * hv_ex * d_so and tet_so == 2 * (hv_ex ** 2) * d_so,
+            f"Jacobi K_4 tetrahedron Casimir identity failed on so({n_so})",
+        )
+
+    # 3. Exact Parseval Tr(H_{49,16}^tree) = 3919633/12288 => sum_{e in E49} G_{ee}^tree >= 29503488/3919633 (Omega(dim G) necessity),
+    #    balanced tree-gauge non-tree vertex constants (c3_nt < 931 vs 2112), & Wick-Casimir beta_sf^wick(G) across all 18 simple G:
+    verts16 = list(product((0, 1), repeat=4))
+    nonroot15 = [vv for vv in verts16 if vv != (0, 0, 0, 0)]
+    links64 = [(eps, mu) for eps in verts16 for mu in range(4)]
+    link_idx = {lm: idx for idx, lm in enumerate(links64)}
+    parent_of: dict[tuple[int, int, int, int], tuple[int, int, int, int]] = {}
+    deg_sub = {ax: 0 for ax in range(4)}
+    root_branch: dict[tuple[int, int, int, int], int] = {}
+    for ax in range(4):
+        vv = tuple(1 if j_i == ax else 0 for j_i in range(4))
+        parent_of[vv] = (0, 0, 0, 0)
+        root_branch[vv] = ax
+        deg_sub[ax] += 1
+    for wt in (2, 3, 4):
+        for vv in nonroot15:
+            if sum(vv) == wt:
+                cands = [tuple(vv[j_i] - (1 if j_i == ax else 0) for j_i in range(4)) for ax in range(4) if vv[ax] == 1]
+                best_p = min(cands, key=lambda pv: (deg_sub[root_branch[pv]], cands.index(pv)))
+                parent_of[vv] = best_p
+                root_branch[vv] = root_branch[best_p]
+                deg_sub[root_branch[vv]] += 1
+    te_set = {(parent_of[vv], next(j_i for j_i in range(4) if vv[j_i] != parent_of[vv][j_i])) for vv in nonroot15}
+    e49_list = [idx for idx, lm in enumerate(links64) if lm not in te_set]
+    _fine_split = lambda pos: (tuple(pos[j_i] // 2 for j_i in range(4)), tuple(pos[j_i] % 2 for j_i in range(4)))
+    is_nt = lambda pos, ax: (tuple(pos[j_i] % 2 for j_i in range(4)), ax) not in te_set
+
+    fact5 = (1, 1, 2, 6, 24)
+    q_sq_link = [F(0)] * 64
+    b_nt_l4, b_nt_l6 = F(0), F(0)
+    k_abs: dict[tuple[object, ...], F] = {}
+
+    def _acc_triples(seq_l: list[object], wt_q: F) -> None:
+        m_l = len(seq_l)
+        for a_i in range(m_l):
+            la = seq_l[a_i]
+            for b_i in range(a_i + 1, m_l):
+                lb = seq_l[b_i]
+                if la == lb:
+                    continue
+                for c_i in range(b_i + 1, m_l):
+                    lc = seq_l[c_i]
+                    if lc != la and lc != lb:
+                        tk = tuple(sorted((la, lb, lc)))
+                        k_abs[tk] = k_abs.get(tk, F(0)) + wt_q
+
+    for mu_r in range(4):
+        acc_qp: dict[tuple[int, tuple[int, int, int, int]], int] = {}
+        for yv in product((-1, 0, 1), repeat=4):
+            supp = [idx for idx in range(4) if yv[idx] != 0]
+            ks = len(supp)
+            w_i = 6144 // ((1 << (4 + ks)) * fact5[ks])
+            wv = F(w_i, 6144)
+            for ov in permutations(supp):
+                st = [0, 0, 0, 0]
+                seq_p: list[object] = []
+                for ax_s in ov:
+                    if yv[ax_s] == 1:
+                        co, ep = _fine_split((st[0], st[1], st[2], st[3]))
+                        kv = (link_idx[(ep, ax_s)], co)
+                        acc_qp[kv] = acc_qp.get(kv, 0) + w_i
+                        if (ep, ax_s) not in te_set:
+                            seq_p.append((co, kv[0]))
+                        st[ax_s] += 1
+                    else:
+                        st[ax_s] -= 1
+                        co, ep = _fine_split((st[0], st[1], st[2], st[3]))
+                        kv = (link_idx[(ep, ax_s)], co)
+                        acc_qp[kv] = acc_qp.get(kv, 0) - w_i
+                        if (ep, ax_s) not in te_set:
+                            seq_p.append((co, kv[0]))
+                for _ in range(2):
+                    co, ep = _fine_split((st[0], st[1], st[2], st[3]))
+                    kv = (link_idx[(ep, mu_r)], co)
+                    acc_qp[kv] = acc_qp.get(kv, 0) + w_i
+                    if (ep, mu_r) not in te_set:
+                        seq_p.append((co, kv[0]))
+                    st[mu_r] += 1
+                for ax_s in reversed(ov):
+                    if -yv[ax_s] == 1:
+                        co, ep = _fine_split((st[0], st[1], st[2], st[3]))
+                        kv = (link_idx[(ep, ax_s)], co)
+                        acc_qp[kv] = acc_qp.get(kv, 0) + w_i
+                        if (ep, ax_s) not in te_set:
+                            seq_p.append((co, kv[0]))
+                        st[ax_s] += 1
+                    else:
+                        st[ax_s] -= 1
+                        co, ep = _fine_split((st[0], st[1], st[2], st[3]))
+                        kv = (link_idx[(ep, ax_s)], co)
+                        acc_qp[kv] = acc_qp.get(kv, 0) - w_i
+                        if (ep, ax_s) not in te_set:
+                            seq_p.append((co, kv[0]))
+                nt_c = len(seq_p)
+                b_nt_l4 += wv * (nt_c ** 4)
+                b_nt_l6 += wv * (nt_c ** 6)
+                _acc_triples(seq_p, 8 * wv)
+        for (li, _co), wt_i in acc_qp.items():
+            if wt_i:
+                q_sq_link[li] += F(wt_i * wt_i, 6144 * 6144)
+
+    d1_sq_link = [F(0)] * 64
+    p_l4, p_l6 = 0, 0
+    p_nt_hist: Counter[int] = Counter()
+    for eps in verts16:
+        for mu, nu in combinations(range(4), 2):
+            p1 = tuple(eps[j_i] + (1 if j_i == mu else 0) for j_i in range(4))
+            p2 = tuple(eps[j_i] + (1 if j_i == nu else 0) for j_i in range(4))
+            c1, e1 = _fine_split(p1)
+            c2, e2 = _fine_split(p2)
+            acc_p: dict[tuple[int, tuple[int, int, int, int]], int] = {}
+            for li, co, sg in ((link_idx[(eps, mu)], (0, 0, 0, 0), 1), (link_idx[(e1, nu)], c1, 1), (link_idx[(e2, mu)], c2, -1), (link_idx[(eps, nu)], (0, 0, 0, 0), -1)):
+                acc_p[(li, co)] = acc_p.get((li, co), 0) + sg
+            for (li, _co), sg_v in acc_p.items():
+                d1_sq_link[li] += F(sg_v * sg_v)
+            seq_pl = []
+            for pv_i, ax_i in ((eps, mu), (p1, nu), (p2, mu), (eps, nu)):
+                co_i, ep_i = _fine_split(pv_i)
+                if (ep_i, ax_i) not in te_set:
+                    seq_pl.append((co_i, link_idx[(ep_i, ax_i)]))
+            nt_c = len(seq_pl)
+            p_nt_hist[nt_c] += 1
+            p_l4 += nt_c ** 4
+            p_l6 += nt_c ** 6
+            _acc_triples(seq_pl, F(1, 2))
+
+    r_l4, r_l6 = F(0), F(0)
+    for eps in verts16:
+        for mu in range(4):
+            for nu in range(4):
+                if mu == nu:
+                    continue
+                p0 = eps
+                p1 = tuple(p0[j_i] + (1 if j_i == mu else 0) for j_i in range(4))
+                p2 = tuple(p1[j_i] + (1 if j_i == mu else 0) for j_i in range(4))
+                q0 = tuple(p0[j_i] + (1 if j_i == nu else 0) for j_i in range(4))
+                q1 = tuple(p1[j_i] + (1 if j_i == nu else 0) for j_i in range(4))
+                seq_rc = []
+                for pv_i, ax_i in ((p0, mu), (p1, mu), (p2, nu), (q1, mu), (q0, mu), (p0, nu)):
+                    co_i, ep_i = _fine_split(pv_i)
+                    if (ep_i, ax_i) not in te_set:
+                        seq_rc.append((co_i, link_idx[(ep_i, ax_i)]))
+                nt_c = len(seq_rc)
+                r_l4 += F(1, 2) * (nt_c ** 4)
+                r_l6 += F(1, 2) * (nt_c ** 6)
+                _acc_triples(seq_rc, F(1, 4))
+
+    tr_h49 = sum(d1_sq_link[li] + 32 * q_sq_link[li] for li in e49_list)
+    sum_g_lb = F(49 * 49) / tr_h49
+    require(
+        dict(sorted(p_nt_hist.items())) == {1: 8, 2: 21, 3: 24, 4: 43}
+        and tr_h49 == F(3919633, 12288)
+        and sum_g_lb == F(29503488, 3919633),
+        "Tree-gauge Parseval Tr(H_{49,16}^tree) = 3919633/12288 or plaquette non-tree histogram mismatch",
+    )
+    # Universal Omega(dim G) small-field necessity audit refuting beta_*(G) = (11/10)*h^vee(G) on E_8 and SU(32):
+    r_inj_sq_ub = F(355 * 355, 2 * 113 * 113)
+    require(
+        (sum_g_lb * 248) / F(33) > 56
+        and (sum_g_lb / 49) * F(32 * 32 - 1) / (F(11, 10) * 32) > F(43, 10),
+        "Omega(dim G) tree-gauge small-field necessity audit failed",
+    )
+
+    c3_wick = sum(k_abs.values())
+    c4_nt = F(1, 24) * (p_l4 + r_l4 + 16 * b_nt_l4)
+    c6_nt = F(1, 720) * (p_l6 + r_l6 + 16 * b_nt_l6)
+    require(c3_wick < 931, "Tree-gauge antisymmetric cubic L^1 constant >= 931")
+
+    # 4. 4D Moore-80 Kotecky-Preiss animal-entropy large-field Peierls audit & first-principles Wick-Casimir beta_sf^wick(G):
+    e_sq_lo = exp_iv(F(2))[0]
+    moore80_ent_lo = F(1) if tamper_no_moore80_entropy else 80 * e_sq_lo
+    peierls_bk7_lo = moore80_ent_lo * 2 * exp_iv(-F(7 * 493, 800))[0]
+    n_links_4to1 = 4 * (4 ** 4)
+    n_nontree_4to1 = n_links_4to1 - ((4 ** 4) - 1)
+    require(
+        n_links_4to1 == 1024
+        and n_nontree_4to1 == 769
+        and peierls_bk7_lo > F(79, 5) > 84 * F(3, 16),
+        "4D Moore-80 Kotecky-Preiss animal-entropy factor omitted on large-field Peierls birth weight",
+    )
+
+    g_max = F(15, 2)
+    sum_g_sq = F(40275, 32)
+    groups18_w = (
+        ("SU2", 3, 1, 1, 2, 1), ("SO3", 3, 1, 1, 2, 4), ("SU3", 8, 2, 3, 3, 1),
+        ("Sp2", 10, 2, 4, 3, 1), ("G2", 14, 2, 6, 4, 2), ("SU4", 15, 3, 6, 4, 1),
+        ("Spin7", 21, 3, 9, 5, 2), ("Sp3", 21, 3, 9, 4, 1), ("SU5", 24, 4, 10, 5, 1),
+        ("Spin8", 28, 4, 12, 6, 2), ("SU6", 35, 5, 15, 6, 1), ("Spin9", 36, 4, 16, 7, 2),
+        ("Sp4", 36, 4, 16, 5, 1), ("Spin10", 45, 5, 20, 8, 2), ("F4", 52, 4, 24, 9, 6),
+        ("E6", 78, 6, 36, 12, 6), ("E7", 133, 7, 63, 18, 12), ("E8", 248, 8, 120, 30, 60),
+    )
+    bsf_su2_w = 0
+    bsf_e8_w = 0
+    moore80_ent_hi = 80 * exp_iv(F(2))[1]
+    r2_qball = F(493, 100)
+    for g_name, dg, rk, n_pos, hv, i2_rep in groups18_w:
+        require(dg == rk + 2 * n_pos and r_inj_sq_ub > r2_qball, f"Group invariants invalid for {g_name}")
+        # Gaussian dominance factor 16/15 (valid once P_N(B_m^c) <= 1/16, certified below at bsf_w with Moore-80 KP < 1/4000):
+        ev3_4 = F(16, 15) * (c3_wick ** 4) * (hv * hv * dg * (432 * dg + 10368)) * (g_max ** 6)
+        w6_w = F(16, 15) * F(dg * (dg + 2) * (dg + 4)) * (g_max ** 3)
+        w8_w = w6_w * F(dg + 6) * g_max
+        ev4_2 = (c4_nt ** 2) * (i2_rep ** 2) * w8_w
+        ev32_v4 = F(isqrt(up_int(ev3_4 * ev4_2)) + 1)
+        haar_w = F(16, 15) * F(hv, 360) * F(dg * (dg + 2)) * sum_g_sq
+        c_ng_w = (
+            c6_nt * (i2_rep ** 2) * w6_w
+            + haar_w
+            + F(1, 2) * ev4_2
+            + F(1, 2) * ev32_v4
+            + F(1, 24) * ev3_4
+        )
+        bsf_w = isqrt(up_int(210 * c_ng_w)) + 1
+        if g_name == "SU2":
+            bsf_su2_w = bsf_w
+        if g_name == "E8":
+            bsf_e8_w = bsf_w
+        # Certify Moore-80 KP Cramer-Chernoff + Peierls large-field birth < 1/4000 at bsf_w:
+        # On 49 non-tree links with G_{ee}^tree <= 15/2, t_v = (bsf_w * r2_qball) / (15/2):
+        # Using E_N[exp((1/4)*||Z||^2)] = 2^{dg/2} (for Z ~ N(0, I_{dg})), P(||xi_e||^2 >= r2_qball * bsf_w^-1?)
+        # Wait: Cov(xi_e) <= (15 / (2 * bsf_w)) I_{dg}, so ||xi_e||^2 / (15 / (2 * bsf_w)) <= Z^2, Markov with theta = 1/4 gives:
+        # P(||xi_e||^2 >= r2_qball) <= (2 ** ((dg + 1) // 2)) * exp(-(bsf_w * r2_qball) / 30)!!
+        # Since e > 2 (exp_iv(1)[0] > 2), exp(-z) < 2^{-floor(z)} for all z > 0 (avoids 10^-24 fixed-grid floor):
+        require(exp_iv(F(1))[0] > 2, "Euler e <= 2 check failed")
+        z_cc_fl = min(2048, (bsf_w * 493) // 3000)
+        z_pl_fl = min(2048, (bsf_w * 493) // 1600)
+        cc_49_hi = F(49 * (2 ** ((dg + 1) // 2)), 2 ** z_cc_fl)
+        peierls_96_hi = F(96, 2 ** z_pl_fl)
+        kp_large_hi = moore80_ent_hi * (cc_49_hi + peierls_96_hi)
+        require(
+            cc_49_hi < F(1, 16)
+            and kp_large_hi < F(1, 4000)
+            and F(1, 4) * F(1, 40) + 16 * (F(1, 40) ** 2) + c_ng_w / (bsf_w * bsf_w) + kp_large_hi < F(1, 40),
+            f"Wick-Casimir + Moore-80 KP ball [0, 1/40] failed for {g_name}",
+        )
+
+    require(
+        bsf_su2_w < 420000000000 and bsf_e8_w < 205000000000000,
+        "Wick-Casimir beta_sf^wick(G) improvement threshold missed",
+    )
+    print(
+        "[allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls] "
+        f"wick_3348=108+1944+1296 jacobi_tet=2*hv^2*dim tr_h49=3919633/12288 "
+        f"moore80_bk7>79/5>>3/16 b_sf_SU2={bsf_su2_w} b_sf_E8={bsf_e8_w} certified."
+    )
+
+
+# ==============================================================================
+# CLAIM 17: Degree-10 L^2(nu x nu) Conditioning & Penrose BFS F_{unr,8} Closure
+#           on 8^3 to (0, 3/5 = 0.600] + Catalan-Narayana SO(3) 8^3 Tail
+# ==============================================================================
+def verify_claim17_su2_0600_deg10_penrose_and_catalan_so3_tail(tamper_so3_double_sixth_root: int = 0) -> None:
+    def _fast_nth_root_ceil_q(val: F, n_deg: int, den: int = 10 ** 6) -> F:
+        if val <= 0:
+            return F(0)
+        target = up_int(val * (den ** n_deg))
+        if n_deg == 2:
+            rt = isqrt(target)
+            ans = F(rt + (1 if rt * rt < target else 0), den)
+            require(ans * ans >= val, "Outward-rounded sqrt failed in Claim 17")
+            return ans
+        bl = target.bit_length()
+        xv = 1 << ((bl + n_deg - 1) // n_deg)
+        while True:
+            xn1 = ((n_deg - 1) * xv + target // (xv ** (n_deg - 1))) // n_deg
+            if xn1 >= xv:
+                break
+            xv = xn1
+        while (xv ** n_deg) < target:
+            xv += 1
+        while xv > 0 and ((xv - 1) ** n_deg) >= target:
+            xv -= 1
+        ans = F(xv, den)
+        require((ans ** n_deg) >= val, "Outward-rounded n-th root failed in Claim 17")
+        return ans
+
+    # 4. Subtraction-free Catalan-Narayana centerless SO(3) Bessel series, double-1/6th-root exponent audit,
+    #    & repaired true 1/6-th root 1,022-peeled SO(3) 8^3 Lieb-Thirring high-degree tail < 10^-4:
+    def _f_cat_coeff(lv: int, nv: int) -> F:
+        return F(factorial(2 * lv + 2 * nv), factorial(nv) * factorial(lv + nv) * factorial(2 * lv + 1 + nv))
+
+    for lv in range(6):
+        for nv in range(10):
+            acc_s = sum(F(2 ** (nv - 2 * kv), factorial(nv - 2 * kv) * factorial(kv) * factorial(lv + kv)) for kv in range(nv // 2 + 1)) - sum(
+                F(2 ** (nv - 1 - 2 * kv), factorial(nv - 1 - 2 * kv) * factorial(kv) * factorial(lv + 1 + kv))
+                for kv in range((nv - 1) // 2 + 1)
+                if nv - 1 - 2 * kv >= 0
+            )
+            fc = _f_cat_coeff(lv, nv)
+            require(acc_s == (2 * lv + 1) * fc and fc > 0, "Catalan-Narayana SO(3) Bessel coefficient identity failed")
+
+    def _f_so3_iv(lv: int, xv: F, terms: int = 75) -> tuple[F, F]:
+        t_c = _f_cat_coeff(lv, 0) * (xv ** lv)
+        s_lo = t_c
+        for nv in range(terms - 1):
+            t_c *= F((2 * lv + 2 * nv + 1) * (2 * lv + 2 * nv + 2), (nv + 1) * (lv + nv + 1) * (2 * lv + 2 + nv)) * xv
+            s_lo += t_c
+        rat = F((2 * lv + 2 * terms - 1) * (2 * lv + 2 * terms), terms * (lv + terms) * (2 * lv + 1 + terms)) * xv
+        require(rat < F(1, 2), "Catalan-Narayana tail ratio >= 1/2")
+        return s_lo, s_lo + (t_c * rat) / (1 - rat)
+
+    def _so3_c0_u(bv_s: F, l_max: int) -> tuple[tuple[F, F], list[tuple[F, F]]]:
+        xv = bv_s / 3
+        tms = max(45, int(10 * xv) + 28)
+        f0_lo, f0_hi = _f_so3_iv(0, xv, tms)
+        em_lo, em_hi = exp_iv(-xv)
+        c0_iv = (em_lo * f0_lo, em_hi * f0_hi)
+        u_ivs = [(F(1), F(1))]
+        for lv in range(1, l_max + 1):
+            fl_lo, fl_hi = _f_so3_iv(lv, xv, tms)
+            u_ivs.append((fl_lo / f0_hi, fl_hi / f0_lo))
+        return c0_iv, u_ivs
+
+    def _pow_ceil7(base_q: F, exp_i: int) -> F:
+        b_r = strict_ceil_q(base_q, 10 ** 9)
+        q16, r16 = divmod(exp_i, 16)
+        if q16 == 0:
+            return b_r ** r16
+        b16 = strict_ceil_q(b_r ** 16, 10 ** 14)
+        if b16 < F(1, 10):
+            return (b16 ** q16) * (b_r ** r16)
+        q256, r256 = divmod(q16, 16)
+        b256 = strict_ceil_q(b16 ** 16, 10 ** 18)
+        return (b256 ** q256) * (b16 ** r256) * (b_r ** r16)
+
+    # Audit double 1/6-th root (1/36-th root) bug at (beta=21/4, beta'=8, d_0=6600): true 1/6-th root exceeds 10^1000 >> 10^-4!
+    c0_525, u_525 = _so3_c0_u(F(21, 4), 3)
+    _, u_8 = _so3_c0_u(F(8), 32)
+    c0_315, _ = _so3_c0_u(F(63, 2), 2)
+    rat_525_lo = F((u_525[1][0] / u_8[1][1]).numerator * (10 ** 6) // (u_525[1][0] / u_8[1][1]).denominator, 10 ** 6)
+    c0_315_lo = F(c0_315[0].numerator * (10 ** 4) // c0_315[0].denominator, 10 ** 4)
+    c0_525_hi = strict_ceil_q(c0_525[1], 10 ** 6)
+    lam0_525_hi = F(1) + 13824 * (strict_ceil_q(u_525[1][1], 10 ** 6) ** 6)
+    e_525_lo = F(exp_iv(F(21, 4))[0].numerator * (10 ** 4) // exp_iv(F(21, 4))[0].denominator, 10 ** 4)
+    s_link_8_base = F((F(1) + sum(((2 * lv + 1) ** 2) * (u_8[lv][0] ** 6) for lv in range(1, 22))).numerator * (10 ** 6) // (F(1) + sum(((2 * lv + 1) ** 2) * (u_8[lv][0] ** 6) for lv in range(1, 22))).denominator, 10 ** 6)
+    s_link_8_16_lo = F((s_link_8_base ** 16).numerator * (10 ** 6) // (s_link_8_base ** 16).denominator, 10 ** 6)
+    rat_525_20_lo = F((rat_525_lo ** 20).numerator * (10 ** 8) // (rat_525_lo ** 20).denominator, 10 ** 8)
+    c0_525_64_hi = strict_ceil_q(c0_525_hi ** 64, 10 ** 6)
+    audit_true_6600 = (
+        (rat_525_20_lo ** 330) * ((s_link_8_base ** 42) if tamper_so3_double_sixth_root else (s_link_8_16_lo ** 16))
+        * (c0_315_lo ** (170 // 6 if tamper_so3_double_sixth_root else 170))
+        * (e_525_lo ** (514 // 6 if tamper_so3_double_sixth_root else 514))
+        / ((c0_525_64_hi ** (4 if tamper_so3_double_sixth_root else 24)) * lam0_525_hi)
+    )
+    require(
+        audit_true_6600 > 10 ** 1400,
+        "Double 1/6-th root (1/36-th power) exponent error masked SO(3) d_0=6600 Lieb-Thirring overflow",
+    )
+
+    so3_d0_cuts = ((F(3, 2), F(7, 2), 1570), (F(3), F(6), 5910), (F(21, 4), F(21, 2), 19750), (F(15, 2), F(15), 41000))
+    for bv_s, bp_s, d0_s in so3_d0_cuts:
+        c0_b, u_b = _so3_c0_u(bv_s, 4)
+        _, u_bp = _so3_c0_u(bp_s, 40)
+        c0_6b, _ = _so3_c0_u(6 * bv_s, 2)
+        rat1_hi = strict_ceil_q(u_b[1][1] / u_bp[1][0], 10 ** 8)
+        lam0_lo = F(1) + 13824 * (u_b[1][0] ** 6)
+        s_link_hi = F(1) + sum(((2 * lv + 1) ** 2) * (u_bp[lv][1] ** 6) for lv in range(1, 41))
+        q_tail = (2 * bp_s / (3 * 41)) ** 6
+        require(q_tail < F(1, 4), "SO(3) Mercer tail ratio >= 1/4")
+        s_link_hi += (83 * 83 * (u_bp[40][1] ** 6)) / (1 - 2 * q_tail)
+        s_link_6th = _fast_nth_root_ceil_q(s_link_hi, 6, 10 ** 7)
+        c0_6b_6th = _fast_nth_root_ceil_q(c0_6b[1], 6, 10 ** 7)
+        eb_hi = exp_iv(bv_s)[1]
+        tail_so3 = (
+            _pow_ceil7(rat1_hi, d0_s)
+            * _pow_ceil7(s_link_6th * c0_6b_6th / c0_b[0], 1022)
+            * _pow_ceil7(s_link_6th * eb_hi / c0_b[0], 514)
+            / lam0_lo
+        )
+        require(tail_so3 < F(1, 10 ** 4), f"Repaired true 1/6-th root SO(3) 1,022-peeled tail >= 10^-4 at beta={bv_s}")
+
+
+    e3_dirs = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    add3 = lambda xv, dv: ((xv[0] + dv[0]) % 8, (xv[1] + dv[1]) % 8, (xv[2] + dv[2]) % 8)
+    sub3 = lambda xv, dv: ((xv[0] - dv[0]) % 8, (xv[1] - dv[1]) % 8, (xv[2] - dv[2]) % 8)
+    pts512 = list(product(range(8), repeat=3))
+    pt_to_id = {xv: idx for idx, xv in enumerate(pts512)}
+    ed_id = {(xv, mu): idx for idx, (xv, mu) in enumerate(product(pts512, range(3)))}
+    id_to_ed = {idx: k_ed for k_ed, idx in ed_id.items()}
+    trans_tbl = [[0] * 512 for _ in range(1536)]
+    for eid in range(1536):
+        xv, mu = id_to_ed[eid]
+        row_t = trans_tbl[eid]
+        for did, dx in enumerate(pts512):
+            row_t[did] = ed_id[(((xv[0] + dx[0]) % 8, (xv[1] + dx[1]) % 8, (xv[2] + dx[2]) % 8), mu)]
+
+    plaqs: list[tuple[int, int, int, int]] = []
+    plaq_verts: list[frozenset[tuple[int, int, int]]] = []
+    for xv in pts512:
+        for mu, nu in combinations(range(3), 2):
+            xm, xn = add3(xv, e3_dirs[mu]), add3(xv, e3_dirs[nu])
+            xmn = add3(xm, e3_dirs[nu])
+            plaqs.append((ed_id[(xv, mu)], ed_id[(xm, nu)], ed_id[(xn, mu)], ed_id[(xv, nu)]))
+            plaq_verts.append(frozenset((xv, xm, xmn, xn)))
+    n_ed = [set() for _ in range(1536)]
+    for pe in plaqs:
+        for ea in pe:
+            for eb in pe:
+                n_ed[ea].add(eb)
+
+    # 1. Exact 6-cycle sublayers, Penrose BFS non-root branching caps, & (C_6, C_6) / (P_4, C_8) overlap census:
+    g_v = {xv: [add3(xv, dv) for dv in e3_dirs] + [sub3(xv, dv) for dv in e3_dirs] for xv in pts512}
+
+    def _u_eid(ua: tuple[int, int, int], ub: tuple[int, int, int]) -> int:
+        for mu in range(3):
+            if add3(ua, e3_dirs[mu]) == ub:
+                return ed_id[(ua, mu)]
+            if add3(ub, e3_dirs[mu]) == ua:
+                return ed_id[(ub, mu)]
+        raise ArithmeticError("Non-adjacent 6-cycle vertices in Claim 17")
+
+    c6_edges: list[tuple[int, ...]] = []
+    c6_verts: list[frozenset[tuple[int, int, int]]] = []
+    for sv in pts512:
+        sid = pt_to_id[sv]
+        for v1 in g_v[sv]:
+            if pt_to_id[v1] <= sid:
+                continue
+            for v2 in g_v[v1]:
+                if pt_to_id[v2] <= sid or v2 == sv:
+                    continue
+                for v3 in g_v[v2]:
+                    if pt_to_id[v3] <= sid or v3 in (sv, v1):
+                        continue
+                    for v4 in g_v[v3]:
+                        if pt_to_id[v4] <= sid or v4 in (sv, v1, v2):
+                            continue
+                        for v5 in g_v[v4]:
+                            if pt_to_id[v5] <= pt_to_id[v1] or v5 in (sv, v1, v2, v3):
+                                continue
+                            if sv in g_v[v5]:
+                                c6_edges.append(tuple(sorted((_u_eid(sv, v1), _u_eid(v1, v2), _u_eid(v2, v3), _u_eid(v3, v4), _u_eid(v4, v5), _u_eid(v5, sv)))))
+                                c6_verts.append(frozenset((sv, v1, v2, v3, v4, v5)))
+
+    seen_shapes6: dict[frozenset[tuple[int, int, int]], int] = {}
+    buckets6: dict[tuple[int, int, int, int], list[int]] = defaultdict(list)
+    for cid, vs in enumerate(c6_verts):
+        v_m = min(vs)
+        unw = [((wv[0] - v_m[0] + 3) % 8 - 3, (wv[1] - v_m[1] + 3) % 8 - 3, (wv[2] - v_m[2] + 3) % 8 - 3) for wv in vs]
+        mdx, mdy, mdz = min(cv[0] for cv in unw), min(cv[1] for cv in unw), min(cv[2] for cv in unw)
+        sh = frozenset((cv[0] - mdx, cv[1] - mdy, cv[2] - mdz) for cv in unw)
+        anc = ((v_m[0] + mdx) % 8, (v_m[1] + mdy) % 8, (v_m[2] + mdz) % 8)
+        if sh not in seen_shapes6:
+            seen_shapes6[sh] = len(seen_shapes6)
+        buckets6[(seen_shapes6[sh], anc[0] % 4, anc[1] % 4, anc[2] % 4)].append(cid)
+    sub_c6: list[list[int]] = []
+    sub_c6_forb: list[set[int]] = []
+    for bkey in sorted(buckets6.keys()):
+        cids = buckets6[bkey]
+        b_edges = {ea for cid in cids for ea in c6_edges[cid]}
+        b_forb = {eb for ea in b_edges for eb in n_ed[ea]}
+        placed = False
+        for s_idx in range(len(sub_c6)):
+            if len(sub_c6[s_idx]) + 8 <= 64 and b_edges.isdisjoint(sub_c6_forb[s_idx]):
+                sub_c6[s_idx].extend(cids)
+                sub_c6_forb[s_idx].update(b_forb)
+                placed = True
+                break
+        if not placed:
+            sub_c6.append(list(cids))
+            sub_c6_forb.append(set(b_forb))
+    c6_size_hist = Counter(len(sv) for sv in sub_c6)
+
+    v_to_p: dict[tuple[int, int, int], list[int]] = defaultdict(list)
+    for pid, pv in enumerate(plaq_verts):
+        for vx in pv:
+            v_to_p[vx].append(pid)
+    v_to_c6: dict[tuple[int, int, int], list[int]] = defaultdict(list)
+    for cid, cv in enumerate(c6_verts):
+        for vx in cv:
+            v_to_c6[vx].append(cid)
+
+    rep_c6: dict[tuple[int, ...], int] = {}
+    for cid, vs in enumerate(c6_verts):
+        if (0, 0, 0) in vs:
+            es = c6_edges[cid]
+            can = min(tuple(sorted(trans_tbl[ei][pt_to_id[(-vx[0] % 8, -vx[1] % 8, -vx[2] % 8)]] for ei in es)) for vx in vs)
+            rep_c6[can] = cid
+    c6c6_c1_tot, c6c6_e1_tot, c6c6_e2p_tot = 0, 0, 0
+    b64, b66 = 0, 0
+    p0_v_s = set(v_to_p[(0, 0, 0)])
+    c60_v_s = set(v_to_c6[(0, 0, 0)])
+    for cid0 in rep_c6.values():
+        cv0 = c6_verts[cid0]
+        ce0 = set(c6_edges[cid0])
+        n4_set = {p_j for vx in cv0 for p_j in v_to_p[vx]}
+        n6_set = {c_j for vx in cv0 for c_j in v_to_c6[vx]}
+        b64 = max(b64, len(n4_set - p0_v_s))
+        b66 = max(b66, len(n6_set - c60_v_s))
+        for c_j in n6_set:
+            if c_j == cid0:
+                continue
+            nv = len(cv0 & c6_verts[c_j])
+            ne = len(ce0 & set(c6_edges[c_j]))
+            if (nv, ne) == (1, 0):
+                c6c6_c1_tot += 512
+            elif (nv, ne) == (2, 1):
+                c6c6_e1_tot += 512
+            elif ne >= 2:
+                c6c6_e2p_tot += 512
+    c6c6_c1_pairs = c6c6_c1_tot // 2
+    c6c6_e1_pairs = c6c6_e1_tot // 2
+    c6c6_e2p_pairs = c6c6_e2p_tot // 2
+    p0_n4 = {p_j for vx in plaq_verts[0] for p_j in v_to_p[vx]}
+    p0_n6 = {c_j for vx in plaq_verts[0] for c_j in v_to_c6[vx]}
+    b44 = max(len(p0_n4 - set(v_to_p[vx])) for vx in plaq_verts[0])
+    b46 = max(len(p0_n6 - set(v_to_c6[vx])) for vx in plaq_verts[0])
+    step6 = len( set(v_to_c6[(1, 0, 0)]) - c60_v_s )
+    require(
+        (b44, b46, b64, b66, step6, c6c6_c1_pairs, c6c6_e1_pairs) == (21, 208, 36, 346, 82, 1348608, 734208),
+        "Penrose BFS non-root branching caps or (C_6, C_6) overlap census mismatch",
+    )
+
+    # 2. Meet-in-the-middle simple 8-cycle & 10-cycle enumeration + 2-subset edge-incidence L^2(nu x nu) conditioning:
+    adj8 = {
+        xv: [(add3(xv, e3_dirs[mu]), ed_id[(xv, mu)], e3_dirs[mu]) for mu in range(3)]
+        + [(sub3(xv, e3_dirs[mu]), ed_id[(sub3(xv, e3_dirs[mu]), mu)], (-e3_dirs[mu][0], -e3_dirs[mu][1], -e3_dirs[mu][2])) for mu in range(3)]
+        for xv in pts512
+    }
+    v0 = (0, 0, 0)
+    half4: dict[tuple[tuple[int, int, int], tuple[int, int, int]], list[tuple[int, int]]] = defaultdict(list)
+    half5: dict[tuple[tuple[int, int, int], tuple[int, int, int]], list[tuple[int, int]]] = defaultdict(list)
+
+    def _dfs_half(uv_p: tuple[int, int, int], prev_e: int, step: int, e_mask: int, v_mask: int, disp: tuple[int, int, int]) -> None:
+        if step == 4:
+            half4[(uv_p, disp)].append((e_mask, v_mask))
+        if step == 5:
+            half5[(uv_p, disp)].append((e_mask, v_mask))
+            return
+        for nxt_v, eid, dv in adj8[uv_p]:
+            if eid != prev_e and nxt_v != v0:
+                v_bit = 1 << pt_to_id[nxt_v]
+                if not (v_mask & v_bit):
+                    _dfs_half(nxt_v, eid, step + 1, e_mask | (1 << eid), v_mask | v_bit, (disp[0] + dv[0], disp[1] + dv[1], disp[2] + dv[2]))
+
+    _dfs_half(v0, -1, 0, 0, 0, (0, 0, 0))
+
+    def _join_halves(h_map: dict[tuple[tuple[int, int, int], tuple[int, int, int]], list[tuple[int, int]]]) -> list[tuple[int, ...]]:
+        masks_set: set[int] = set()
+        for (end_v, _disp), plist in h_map.items():
+            np_l = len(plist)
+            v_end_bit = 1 << pt_to_id[end_v]
+            for i_i in range(np_l):
+                em1, vm1 = plist[i_i]
+                vm1_int = vm1 ^ v_end_bit
+                for j_i in range(i_i + 1, np_l):
+                    em2, vm2 = plist[j_i]
+                    if not (vm1_int & vm2) and not (em1 & em2):
+                        masks_set.add(em1 | em2)
+        sh_set: set[tuple[int, ...]] = set()
+        for em in masks_set:
+            es, tmp = [], em
+            while tmp:
+                lb = tmp & -tmp
+                es.append(lb.bit_length() - 1)
+                tmp ^= lb
+            vs = {id_to_ed[ei][0] for ei in es} | {add3(id_to_ed[ei][0], e3_dirs[id_to_ed[ei][1]]) for ei in es}
+            can = min(tuple(sorted(trans_tbl[ei][pt_to_id[(-vx[0] % 8, -vx[1] % 8, -vx[2] % 8)]] for ei in es)) for vx in vs)
+            sh_set.add(can)
+        return sorted(sh_set)
+
+    shapes8 = _join_halves(half4)
+    shapes10 = _join_halves(half5)
+    require(len(shapes8) == 207 and len(shapes10) == 2412, "Meet-in-the-middle C_8 (207) or C_10 (2,412) shape count mismatch")
+
+    v_to_c8_ids: dict[tuple[int, int, int], set[int]] = defaultdict(set)
+    for sid, supp in enumerate(shapes8):
+        vs0 = {id_to_ed[ei][0] for ei in supp} | {add3(id_to_ed[ei][0], e3_dirs[id_to_ed[ei][1]]) for ei in supp}
+        for did, dx in enumerate(pts512):
+            cid8 = sid * 512 + did
+            for vx in vs0:
+                v_to_c8_ids[((vx[0] + dx[0]) % 8, (vx[1] + dx[1]) % 8, (vx[2] + dx[2]) % 8)].add(cid8)
+    p0_v = plaq_verts[0]
+    p0_e = set(plaqs[0])
+    p0_n8 = set().union(*(v_to_c8_ids[vx] for vx in p0_v))
+    r48 = len(p0_n8)
+    b48 = max(len(p0_n8 - v_to_c8_ids[vx]) for vx in p0_v)
+    step8 = len(v_to_c8_ids[(1, 0, 0)] - v_to_c8_ids[(0, 0, 0)])
+    p4c8_c1, p4c8_e1, p4c8_e2p = 0, 0, 0
+    for cid8 in p0_n8:
+        sid, did = divmod(cid8, 512)
+        es8 = {trans_tbl[ei][did] for ei in shapes8[sid]}
+        vs8 = {id_to_ed[ei][0] for ei in es8} | {add3(id_to_ed[ei][0], e3_dirs[id_to_ed[ei][1]]) for ei in es8}
+        nv, ne = len(p0_v & vs8), len(p0_e & es8)
+        if (nv, ne) == (1, 0):
+            p4c8_c1 += 1
+        elif (nv, ne) == (2, 1):
+            p4c8_e1 += 1
+        elif ne >= 2:
+            p4c8_e2p += 1
+    r68, b68 = 0, 0
+    for cid0 in rep_c6.values():
+        n8_c = set().union(*(v_to_c8_ids[vx] for vx in c6_verts[cid0]))
+        r68 = max(r68, len(n8_c))
+        b68 = max(b68, max(len(n8_c - v_to_c8_ids[vx]) for vx in c6_verts[cid0]))
+    r84, b84, r86, b86, r88, b88 = 0, 0, 0, 0, 0, 0
+    for supp in shapes8:
+        vs0 = {id_to_ed[ei][0] for ei in supp} | {add3(id_to_ed[ei][0], e3_dirs[id_to_ed[ei][1]]) for ei in supp}
+        n4_s = {p_j for vx in vs0 for p_j in v_to_p[vx]}
+        n6_s = {c_j for vx in vs0 for c_j in v_to_c6[vx]}
+        n8_s = set().union(*(v_to_c8_ids[vx] for vx in vs0))
+        r84, r86, r88 = max(r84, len(n4_s)), max(r86, len(n6_s)), max(r88, len(n8_s))
+        for vx in vs0:
+            b84 = max(b84, len(n4_s - set(v_to_p[vx])))
+            b86 = max(b86, len(n6_s - set(v_to_c6[vx])))
+            b88 = max(b88, len(n8_s - v_to_c8_ids[vx]))
+    require(
+        (r48, b48, step8, p4c8_c1, p4c8_e1, r68, b68, r84, b84, r86, b86, r88, b88)
+        == (4130, 2474, 996, 2224, 1296, 5706, 4050, 64, 52, 636, 504, 7551, 5895),
+        "C_8 Penrose BFS branching table or (P_4, C_8) overlap census mismatch",
+    )
+
+    f10_l, c2_10_l, e1_10_l, e2_10_l, e3_10_l = [], [], [], [], []
+    for pid0 in range(3):
+        sp = set(plaqs[pid0])
+        pv = plaq_verts[pid0]
+        for cid in {c_i for vx in pv for c_i in v_to_c6[vx]}:
+            sc = set(c6_edges[cid])
+            cv = c6_verts[cid]
+            nv, ne = len(pv & cv), len(sp & sc)
+            supp, lin = tuple(sorted(sp | sc)), tuple(sorted(sp ^ sc))
+            if (nv, ne) == (1, 0):
+                f10_l.append((supp, supp))
+            elif (nv, ne) == (2, 0):
+                c2_10_l.append((supp, supp))
+            elif (nv, ne) == (2, 1):
+                e1_10_l.append((supp, lin))
+            elif (nv, ne) == (3, 2):
+                e2_10_l.append((supp, lin))
+            elif (nv, ne) == (4, 3):
+                e3_10_l.append((supp, lin))
+    db_sh_set = set()
+    for mu in range(3):
+        eb = ed_id[((0, 0, 0), mu)]
+        v_end = e3_dirs[mu]
+        for pa in v_to_p[(0, 0, 0)]:
+            if eb in plaqs[pa] or v_end in plaq_verts[pa]:
+                continue
+            for pb in v_to_p[v_end]:
+                if eb in plaqs[pb] or not plaq_verts[pa].isdisjoint(plaq_verts[pb]):
+                    continue
+                supp_d = set(plaqs[pa]) | set(plaqs[pb]) | {eb}
+                lin_d = set(plaqs[pa]) | set(plaqs[pb])
+                vs_d = plaq_verts[pa] | plaq_verts[pb]
+                can_d = min(
+                    (
+                        tuple(sorted(trans_tbl[ei][pt_to_id[(-vx[0] % 8, -vx[1] % 8, -vx[2] % 8)]] for ei in supp_d)),
+                        tuple(sorted(trans_tbl[ei][pt_to_id[(-vx[0] % 8, -vx[1] % 8, -vx[2] % 8)]] for ei in lin_d)),
+                    )
+                    for vx in vs_d
+                )
+                db_sh_set.add(can_d)
+    require(
+        (len(f10_l) * 512, len(c2_10_l) * 512, len(e1_10_l) * 512, len(e2_10_l) * 512, len(e3_10_l) * 512, len(db_sh_set) * 512)
+        == (294912, 18432, 165888, 24576, 18432, 98304),
+        "Degree-10 non-simple spin-network & Mayer census mismatch",
+    )
+
+    def _adaptive_2set_bound(sh_list: list[tuple[tuple[int, ...], tuple[int, ...]]], cap1: int, cap2: int) -> dict[int, int]:
+        n_sh = len(sh_list)
+        d_supp_mu, d_s1_mu = [0, 0, 0], [0, 0, 0]
+        s1_l: list[tuple[int, ...]] = []
+        k1_l, k2_l = [], []
+        ord_p: Counter[tuple[int, int, tuple[int, int, int]]] = Counter()
+        for supp, lin in sh_list:
+            s1: tuple[int, ...] = ()
+            for kv in range(min(cap1, len(lin)), 0, -1):
+                found = next((cb for cb in combinations(lin, kv) if all(cb[a_i] not in n_ed[cb[b_i]] for a_i in range(kv) for b_i in range(a_i + 1, kv))), None)
+                if found is not None:
+                    s1 = found
+                    break
+            rem1 = [ei for ei in lin if ei not in s1]
+            s2: tuple[int, ...] = ()
+            for kv in range(min(cap2, len(rem1)), 0, -1):
+                found = next((cb for cb in combinations(rem1, kv) if all(cb[a_i] not in n_ed[cb[b_i]] for a_i in range(kv) for b_i in range(a_i + 1, kv))), None)
+                if found is not None:
+                    s2 = found
+                    break
+            s1_l.append(s1)
+            k1_l.append(len(s1))
+            k2_l.append(len(s2))
+            for ei in supp:
+                d_supp_mu[id_to_ed[ei][1]] += 1
+            for ei in s1:
+                d_s1_mu[id_to_ed[ei][1]] += 1
+            for e1 in supp:
+                x1, m1 = id_to_ed[e1]
+                for e2 in supp:
+                    if e1 != e2:
+                        x2, m2 = id_to_ed[e2]
+                        ord_p[(m1, m2, ((x2[0] - x1[0]) % 8, (x2[1] - x1[1]) % 8, (x2[2] - x1[2]) % 8))] += 1
+        k1_min, k2_min = min(k1_l), min(k2_l)
+        n_ge2 = 512 * sum(cv * cv for cv in ord_p.values()) // 2
+        n_coll = 0
+        for sid, (supp, _lin) in enumerate(sh_list):
+            s1 = s1_l[sid]
+            forb0 = set(supp)
+            for ei in s1:
+                forb0.update(n_ed[ei])
+            n_coll += 512 * (sum(d_supp_mu[id_to_ed[ei][1]] for ei in s1) + sum(d_s1_mu[id_to_ed[ei][1]] for ei in forb0))
+        n_tot = (n_sh * 512) ** 2
+        n_hi = max(0, n_tot - n_coll)
+        n_0 = min(n_tot - n_hi, n_ge2)
+        n_mid = n_tot - n_hi - n_0
+        return {0: n_0, k2_min: n_mid, 2 * k1_min: n_hi}
+
+    b_c10 = _adaptive_2set_bound([(s_i, s_i) for s_i in shapes10], 4, 3)
+    b_f10 = _adaptive_2set_bound(f10_l, 4, 3)
+    b_c2_10 = _adaptive_2set_bound(c2_10_l, 4, 3)
+    b_e1_10 = _adaptive_2set_bound(e1_10_l, 3, 2)
+    b_e23_10 = _adaptive_2set_bound(e2_10_l + e3_10_l, 2, 1)
+    b_db = _adaptive_2set_bound(sorted(db_sh_set), 3, 2)
+
+    stirl2 = [[0] * 35 for _ in range(65)]
+    stirl2[0][0] = 1
+    for nv in range(2, 65):
+        for pv in range(1, nv // 2 + 1):
+            stirl2[nv][pv] = pv * stirl2[nv - 1][pv] + (nv - 1) * stirl2[nv - 2][pv - 1]
+
+    def _fast_sublayer_l_even(m_sz: int, two_m: int, v2_q: F, bz_q: F, dz_q: F) -> F:
+        sc_i = 10 ** 6
+        bz_i = up_int(bz_q * sc_i)
+        v2_i = up_int(v2_q * sc_i * sc_i)
+        m_half = two_m // 2
+        acc_i, fall_m, v2_p = 0, 1, 1
+        for pv in range(1, min(m_sz, m_half) + 1):
+            fall_m *= m_sz - pv + 1
+            bz_rem = bz_i ** (two_m - 2 * pv)
+            v2_p *= v2_i
+            s_np = stirl2[two_m][pv]
+            if s_np:
+                acc_i += fall_m * s_np * bz_rem * v2_p
+        bl = acc_i.bit_length()
+        xv = 1 << ((bl + two_m - 1) // two_m)
+        while True:
+            xn1 = ((two_m - 1) * xv + acc_i // (xv ** (two_m - 1))) // two_m
+            if xn1 >= xv:
+                break
+            xv = xn1
+        while (xv ** two_m) < acc_i:
+            xv += 1
+        while xv > 0 and ((xv - 1) ** two_m) >= acc_i:
+            xv -= 1
+        require((xv ** two_m) >= acc_i, "Integer-scaled sublayer root failed in Claim 17")
+        return F(xv, sc_i) + m_sz * dz_q
+
+    h_c8 = {0: 105984, 1: 331776, 2: 2989056, 3: 6807552, 4: 34593792, 5: 55136256, 6: 11132643840}
+    h_f8 = {0: 15360, 2: 583680, 4: 235330560}
+    h_dm = {0: 9216, 2: 233472, 4: 84691968}
+    pair_k_hist6 = {0: 11264, 1: 24576, 2: 239616, 3: 221184, 4: 126381056}
+
+    def _mul_za(xa: tuple[F, F, F, F], ya: tuple[F, F, F, F]) -> tuple[F, F, F, F]:
+        rv = [F(0)] * 7
+        for i_i in range(4):
+            if xa[i_i]:
+                for j_i in range(4):
+                    if ya[j_i]:
+                        rv[i_i + j_i] += xa[i_i] * ya[j_i]
+        for dg in (6, 5, 4):
+            cv = rv[dg]
+            if cv:
+                rv[dg - 2] += 4 * cv
+                rv[dg - 4] -= 2 * cv
+        return (rv[0], rv[1], rv[2], rv[3])
+
+    _add_za = lambda xa, ya: (xa[0] + ya[0], xa[1] + ya[1], xa[2] + ya[2], xa[3] + ya[3])
+    eig_c8 = {
+        0: (
+            ((F(2), F(0), F(0), F(0)), 1),
+            ((F(-2), F(0), F(1), F(0)), 2),
+            ((F(0), F(0), F(0), F(0)), 2),
+            ((F(2), F(0), F(-1), F(0)), 2),
+            ((F(-2), F(0), F(0), F(0)), 1),
+        ),
+        1: (
+            ((F(0), F(1), F(0), F(0)), 2),
+            ((F(0), F(-3), F(0), F(1)), 2),
+            ((F(0), F(3), F(0), F(-1)), 2),
+            ((F(0), F(-1), F(0), F(0)), 2),
+        ),
+    }
+    cut = 160
+    max_nl = cut // 8
+    c_no8_nl = [[F(0)] * (cut + 1) for _ in range(max_nl + 1)]
+    d_chi: dict[int, list[int]] = {}
+    for cv, wt_cv in ((0, 1), (1, 3), (3, 3), (7, 1)):
+        b0, b1, b2 = (cv & 1), ((cv >> 1) & 1), ((cv >> 2) & 1)
+        spec: dict[tuple[F, F, F, F], int] = {}
+        for e1, m1 in eig_c8[b0]:
+            for e2, m2 in eig_c8[b1]:
+                s12 = _add_za(e1, e2)
+                for e3, m3 in eig_c8[b2]:
+                    lam = _add_za(s12, e3)
+                    spec[lam] = spec.get(lam, 0) + m1 * m2 * m3
+        acc_m = [(F(0), F(0), F(0), F(0)) for _ in range(cut + 1)]
+        for lam, mult in spec.items():
+            pv, qv = (F(2), F(0), F(0), F(0)), lam
+            acc_m[1] = _add_za(acc_m[1], (mult * qv[0], mult * qv[1], mult * qv[2], mult * qv[3]))
+            for mv in range(2, cut + 1):
+                lq = _mul_za(lam, qv)
+                pv, qv = qv, (lq[0] - 5 * pv[0], lq[1] - 5 * pv[1], lq[2] - 5 * pv[2], lq[3] - 5 * pv[3])
+                acc_m[mv] = _add_za(acc_m[mv], (mult * qv[0], mult * qv[1], mult * qv[2], mult * qv[3]))
+        a_c = [2 * (int(acc_m[mv][0]) + 1024 * (1 + ((-1) ** mv))) if mv else 0 for mv in range(cut + 1)]
+        arr = [0] * (cut + 1)
+        arr[0] = 1
+        for idx in range(2, cut + 1, 2):
+            arr[idx] = sum(a_c[kv] * arr[idx - kv] for kv in range(2, idx + 1, 2)) // idx
+        d_chi[cv] = arr
+        ac_r = list(a_c)
+        ac_r[4] = 0
+        ac_r[6] = 0
+        ac_r[8] -= 8 * 423936
+        dp = [[0] * (cut + 1) for _ in range(max_nl + 1)]
+        dp[0][0] = 1
+        for nl in range(1, max_nl + 1):
+            for idx in range(8 * nl, cut + 1, 2):
+                dp[nl][idx] = sum(ac_r[kv] * dp[nl - 1][idx - kv] for kv in range(8, idx - 8 * (nl - 1) + 1, 2)) // idx
+                c_no8_nl[nl][idx] += F(wt_cv * dp[nl][idx], 8)
+
+    d_sec = [
+        [F(d_chi[0][i_i] + 3 * d_chi[1][i_i] + 3 * d_chi[3][i_i] + d_chi[7][i_i], 8) for i_i in range(cut + 1)],
+        [F(d_chi[0][i_i] + d_chi[1][i_i] - d_chi[3][i_i] - d_chi[7][i_i], 8) for i_i in range(cut + 1)],
+        [F(d_chi[0][i_i] - d_chi[1][i_i] - d_chi[3][i_i] + d_chi[7][i_i], 8) for i_i in range(cut + 1)],
+        [F(d_chi[0][i_i] - 3 * d_chi[1][i_i] + 3 * d_chi[3][i_i] - d_chi[7][i_i], 8) for i_i in range(cut + 1)],
+    ]
+    t_par = F(49, 250)
+    acc_ih = (F(1), F(0), F(0), F(0))
+    c_base = F(1) + 5 * t_par * t_par
+    for e1, m1 in eig_c8[0]:
+        for e2, m2 in eig_c8[0]:
+            s12 = _add_za(e1, e2)
+            for e3, m3 in eig_c8[0]:
+                lam = _add_za(s12, e3)
+                fac = (c_base - t_par * lam[0], -t_par * lam[1], -t_par * lam[2], -t_par * lam[3])
+                cur = (F(1), F(0), F(0), F(0))
+                for _ in range(m1 * m2 * m3):
+                    cur = _mul_za(cur, fac)
+                acc_ih = _mul_za(acc_ih, cur)
+    inv_det = ((1 - t_par * t_par) ** 1024) * acc_ih[0]
+
+    # 3. Push unconditional zero-float 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 to (0, 3/5 = 0.600]
+    #    (overlapping Claim 13's beta = 0.60 8^3 -> 2^3 spatial chessboard tail point d_0 = 262!):
+    p0_t = plaqs[0]
+    p0_s = set(p0_t)
+    x6_0600_1e9: list[int] = []
+    sub_ivs = (
+        (F(289, 500), F(146, 250)),
+        (F(146, 250), F(59, 100)),
+        (F(59, 100), F(119, 200)),
+        (F(119, 200), F(299, 500)),
+        (F(299, 500), F(1199, 2000)),
+        (F(1199, 2000), F(3, 5)),
+    )
+    for blo, bq in sub_ivs:
+        a0_e3 = 1 + 6144 * (U_lb(1, blo) ** 6)
+        uv = strict_ceil_q(U_ub(1, bq), 1000000)
+        vv = strict_ceil_q(U_ub(2, bq), 1000000)
+        wv = strict_ceil_q(U_ub(3, bq), 1000000)
+        qv = strict_ceil_q(U_ub(1, 4 * bq), 1000000)
+        hv = strict_ceil_q(U_ub(2, 4 * bq), 1000000)
+        av = strict_ceil_q(U_ub(1, 3 * bq), 1000000)
+        bv = strict_ceil_q(U_ub(2, 3 * bq), 1000000)
+        zv = strict_ceil_q(U_ub(3, 3 * bq), 1000000)
+        c_pl = []
+        sig_sq = F(1)
+        for kv in (2, 3, 4):
+            ak = av ** kv
+            dk_v = 9 * (bv ** kv) * vv + 32 * (zv ** kv) * wv
+            jk = 3 * (bv ** kv) * (uv + 2 * wv) + 32 * (zv ** kv) * vv
+            dk = 1 - 4 * uv * ak - dk_v
+            require(dk > 0, "Cluster denominator <= 0 in Claim 17")
+            c_pl.append(ak / (1 - (4 * uv * ak) ** 2) + (jk + dk_v * (uv + ak / (1 - 4 * uv * ak))) / dk)
+            if kv == 4:
+                sig_sq = max(1 + 3 * hv * hv, 1 + (3 * vv + 4 * ak * (uv + 2 * wv) + 27 * (bv ** 4) + 96 * (zv ** 4)) / dk)
+        sig = _fast_nth_root_ceil_q(sig_sq, 2, 10 ** 6)
+        cost_k = {0: sig, 1: 2 * qv, 2: 2 * c_pl[0], 3: 2 * c_pl[1], 4: 2 * c_pl[2]}
+        hs_k4_sq = F(0)
+        for pe in plaqs:
+            pw = set(pe)
+            subs0 = [(cost_k[0], frozenset())] + [
+                (cost_k[kv], frozenset((p0_t + p0_t)[idx : idx + kv]))
+                for kv in (1, 2, 3, 4)
+                for idx in range(4 if kv < 4 else 1)
+                if frozenset((p0_t + p0_t)[idx : idx + kv]).isdisjoint(pw)
+            ]
+            subs1 = [(cost_k[0], frozenset())] + [
+                (cost_k[kv], frozenset((pe + pe)[idx : idx + kv]))
+                for kv in (1, 2, 3, 4)
+                for idx in range(4 if kv < 4 else 1)
+                if frozenset((pe + pe)[idx : idx + kv]).isdisjoint(p0_s)
+            ]
+            best_c = min(c0 * c1 for c0, s0 in subs0 for c1, s1 in subs1 if all(xd not in n_ed[yd] for xd in s0 for yd in s1))
+            hs_k4_sq += 1536 * (uv ** 8) * (best_c ** 2)
+        hs_k4 = _fast_nth_root_ceil_q(hs_k4_sq, 2, 10 ** 9)
+        hs_k6 = _fast_nth_root_ceil_q(sum(cnt * (16 * (qv ** (2 * kt))) for kt, cnt in pair_k_hist6.items()) * (uv ** 12), 2, 10 ** 9)
+        hs_c8 = _fast_nth_root_ceil_q(sum(cnt * (16 * (qv ** (2 * kt))) for kt, cnt in h_c8.items()) * (uv ** 16), 2, 10 ** 9)
+
+        dz4 = (2 * c_pl[2]) ** 2
+        bz4 = 4 + dz4
+        v2_4 = sig_sq * sig_sq
+        dz6 = 4 * (qv ** 4)
+        bz6 = 4 + dz6
+        v2_6 = (1 + 3 * hv * hv) ** 2
+        g4_2r: dict[int, F] = {1: hs_k4}
+        g4_4r: dict[int, F] = {}
+        for rv in range(1, 13):
+            g4_4r[rv] = F(1, factorial(rv)) * (uv ** (4 * rv)) * ((48 * _fast_sublayer_l_even(32, 4 * rv, v2_4, bz4, dz4)) ** rv)
+            if rv >= 2:
+                g4_2r[rv] = F(1, factorial(rv)) * (uv ** (4 * rv)) * ((48 * _fast_sublayer_l_even(32, 2 * rv, v2_4, bz4, dz4)) ** rv)
+        a4_inf = 6144 * (uv ** 4)
+        tail_g4 = (a4_inf ** 13) / factorial(13) * exp_iv(a4_inf)[1]
+        g6_2s: dict[int, F] = {1: hs_k6}
+        g6_4s: dict[int, F] = {}
+        for sv in range(1, 8):
+            n4s = sum(cnt_m * _fast_sublayer_l_even(m_sz, 4 * sv, v2_6, bz6, dz6) for m_sz, cnt_m in c6_size_hist.items())
+            g6_4s[sv] = F(1, factorial(sv)) * (uv ** (6 * sv)) * (n4s ** sv)
+            if sv >= 2:
+                n2s = sum(cnt_m * _fast_sublayer_l_even(m_sz, 2 * sv, v2_6, bz6, dz6) for m_sz, cnt_m in c6_size_hist.items())
+                g6_2s[sv] = F(1, factorial(sv)) * (uv ** (6 * sv)) * (n2s ** sv)
+        a6_inf = 45056 * (uv ** 6)
+        tail_g6 = (a6_inf ** 8) / factorial(8) * exp_iv(a6_inf)[1]
+        s_g4_4 = sum(g4_4r.values()) + tail_g4
+        s_g6_4 = sum(g6_4s.values()) + tail_g6
+        f46_l2 = (sum(g4_2r.values()) + tail_g4) + (sum(g6_2s.values()) + tail_g6) + s_g4_4 * s_g6_4
+        ea6_m1 = exp_iv(a6_inf)[1] - 1
+        f46_l4 = s_g4_4 + s_g6_4 + s_g4_4 * ea6_m1
+        a8_inf = 423936 * (uv ** 8)
+        ea8_m1 = exp_iv(a8_inf)[1] - 1
+        f8_l2 = hs_c8 * (ea8_m1 / a8_inf)
+        # By Holder ||K_8^r||_4 <= ||K_8||_2^(1/2) ||K_8||_inf^(r - 1/2), ||e^{K_8} - 1||_4 <= sqrt(||K_8||_2 ||K_8||_inf) * (e^{a8_inf} - 1)/a8_inf:
+        f8_l4 = _fast_nth_root_ceil_q(hs_c8 * a8_inf, 2, 10 ** 8) * (ea8_m1 / a8_inf)
+        funr8_m1 = f46_l2 + f8_l2 + f46_l4 * f8_l4
+
+        w4_0, w6_0, w8_0 = 4 * (uv ** 4), 4 * (uv ** 6), 4 * (uv ** 8)
+        t4, t6, t8 = w4_0, w6_0, w8_0
+        for _ in range(14):
+            t4 = ru(w4_0 * exp_iv(21 * t4 + 208 * t6 + 2474 * t8)[1], 10 ** 16) + F(1, 10 ** 14)
+            t6 = ru(w6_0 * exp_iv(36 * t4 + 346 * t6 + 4050 * t8)[1], 10 ** 16) + F(1, 10 ** 14)
+            t8 = ru(w8_0 * exp_iv(52 * t4 + 504 * t6 + 5895 * t8)[1], 10 ** 16) + F(1, 10 ** 14)
+        require(
+            t4 >= w4_0 * exp_iv(21 * t4 + 208 * t6 + 2474 * t8)[1]
+            and t6 >= w6_0 * exp_iv(36 * t4 + 346 * t6 + 4050 * t8)[1]
+            and t8 >= w8_0 * exp_iv(52 * t4 + 504 * t6 + 5895 * t8)[1],
+            "Penrose BFS Mayer non-root fixed-point domination failed in Claim 17",
+        )
+        t4r = ru(w4_0 * exp_iv(33 * t4 + 340 * t6 + 4130 * t8)[1], 10 ** 16)
+        t6r = ru(w6_0 * exp_iv(48 * t4 + 478 * t6 + 5706 * t8)[1], 10 ** 16)
+        t8r = ru(w8_0 * exp_iv(64 * t4 + 636 * t6 + 7551 * t8)[1], 10 ** 16)
+        m_may = F(1, 2) * (1536 * (t4r - w4_0) + 11264 * (t6r - w6_0) + 105984 * (t8r - w8_0))
+
+        e4, e6, e8 = t4r, t6r, t8r
+        for _ in range(14):
+            e4 = ru(t4r * exp_iv(21 * e4 + 208 * e6 + 2474 * e8)[1], 10 ** 16) + F(1, 10 ** 14)
+            e6 = ru(t6r * exp_iv(36 * e4 + 346 * e6 + 4050 * e8)[1], 10 ** 16) + F(1, 10 ** 14)
+            e8 = ru(t8r * exp_iv(52 * e4 + 504 * e6 + 5895 * e8)[1], 10 ** 16) + F(1, 10 ** 14)
+        require(
+            e4 >= t4r * exp_iv(21 * e4 + 208 * e6 + 2474 * e8)[1]
+            and e6 >= t6r * exp_iv(36 * e4 + 346 * e6 + 4050 * e8)[1]
+            and e8 >= t8r * exp_iv(52 * e4 + 504 * e6 + 5895 * e8)[1],
+            "Penrose BFS True non-root fixed-point domination failed in Claim 17",
+        )
+        e4r = ru(t4r * exp_iv(33 * e4 + 340 * e6 + 4130 * e8)[1], 10 ** 16)
+        e6r = ru(t6r * exp_iv(48 * e4 + 478 * e6 + 5706 * e8)[1], 10 ** 16)
+        e8r = ru(t8r * exp_iv(64 * e4 + 636 * e6 + 7551 * e8)[1], 10 ** 16)
+        m_tru = F(1, 2) * (1536 * (e4r - t4r) + 11264 * (e6r - t6r) + 105984 * (e8r - t8r))
+
+        tc4, tc6, tc8 = t4 + e4, t6 + e6, t8 + e8
+        comp_f = strict_ceil_q(exp_iv(4 * tc4 + 50 * tc6 + 660 * tc8)[1], 10 ** 8)
+        ev_st = exp_iv(8 * tc4 + 82 * tc6 + 996 * tc8)[1]
+        uv_st = strict_ceil_q(uv * ev_st, 10 ** 8)
+        uv_tail = uv_st * _fast_nth_root_ceil_q(comp_f, 8, 10 ** 7)
+        require(uv_tail < t_par, "Dressed core activity exceeded Ihara radius 49/250 in Claim 17")
+        core_no8 = ((uv_tail / t_par) ** cut) / (inv_det * inv_det)
+        uv_sq = strict_ceil_q(uv_st * uv_st, 10 ** 12)
+        cf_p = F(1)
+        for nl in range(1, max_nl + 1):
+            cf_p = ru(cf_p * comp_f, 10 ** 14)
+            # Fast outward-rounded Horner polynomial evaluation in uv_sq:
+            hor = F(0)
+            for dv in range(cut - 2, 8 * nl - 2, -2):
+                hor = ru(hor * uv_sq + c_no8_nl[nl][dv], 10 ** 14)
+            core_no8 += cf_p * hor * (uv_st ** (8 * nl))
+
+        hs_f8 = _fast_nth_root_ceil_q(sum(cnt * (F(256, 9) * (qv ** (2 * kt))) for kt, cnt in h_f8.items()) * (uv ** 16), 2, 10 ** 9)
+        hs_th = _fast_nth_root_ceil_q(sum(cnt * (144 * (qv ** (2 * kt))) for kt, cnt in h_dm.items()) * (uv ** 12) * (vv ** 2), 2, 10 ** 9)
+        hs_dm_may = _fast_nth_root_ceil_q(sum(cnt * (256 * (qv ** (2 * kt))) for kt, cnt in h_dm.items()) * (uv ** 16), 2, 10 ** 9)
+        diag8 = 1536 * (8 * (uv ** 8) + 3 * (vv ** 4))
+        r8_rem_l2 = hs_f8 + hs_th + hs_dm_may + diag8
+        m8_inf = (81920 + 147456) * (uv ** 8) + 110592 * (uv ** 6) * vv + diag8
+
+        hs_c10 = _fast_nth_root_ceil_q(sum(cnt * (16 * (qv ** (2 * kt))) for kt, cnt in b_c10.items()) * (uv ** 20), 2, 10 ** 9)
+        hs_f10 = _fast_nth_root_ceil_q(sum(cnt * (F(256, 9) * (qv ** (2 * kt))) for kt, cnt in b_f10.items()) * (uv ** 20), 2, 10 ** 9)
+        hs_c2_10 = _fast_nth_root_ceil_q(sum(cnt * (1024 * (qv ** (2 * kt))) for kt, cnt in b_c2_10.items()) * (uv ** 20), 2, 10 ** 9)
+        hs_e10_th = _fast_nth_root_ceil_q(sum(cnt * (144 * (qv ** (2 * kt))) for kt, cnt in b_e1_10.items()) * (uv ** 16) * (vv ** 2), 2, 10 ** 9)
+        hs_e10_may = _fast_nth_root_ceil_q(sum(cnt * (256 * (qv ** (2 * kt))) for kt, cnt in b_e1_10.items()) * (uv ** 20), 2, 10 ** 9)
+        hs_e23_may = _fast_nth_root_ceil_q(sum(cnt * (256 * (qv ** (2 * kt))) for kt, cnt in b_e23_10.items()) * (uv ** 20), 2, 10 ** 9)
+        hs_db = _fast_nth_root_ceil_q(sum(cnt * (F(256, 9) * (qv ** (2 * kt))) for kt, cnt in b_db.items()) * (uv ** 16) * (vv ** 2), 2, 10 ** 9)
+        true_e23_inf = 24576 * 12 * (uv ** 6) * (vv ** 2) + 18432 * 12 * (uv ** 4) * (vv ** 3)
+        r10_l2 = hs_c10 + hs_f10 + hs_c2_10 + hs_e10_th + hs_e10_may + hs_e23_may + hs_db + true_e23_inf
+        m10_inf = (
+            294912 * F(16, 3) * (uv ** 10)
+            + 18432 * 32 * (uv ** 10)
+            + 165888 * (16 * (uv ** 10) + 12 * (uv ** 8) * vv)
+            + (24576 + 18432) * 16 * (uv ** 10)
+            + true_e23_inf
+            + 98304 * F(16, 3) * (uv ** 8) * vv
+        )
+        r10_inf = m10_inf + 4939776 * (uv ** 10)
+
+        c6c6_save = F(5, 3) * c6c6_c1_pairs * (w6_0 ** 2) + c6c6_e1_pairs * (16 * (uv ** 12) - 12 * (uv ** 10) * vv) + c6c6_e2p_pairs * 16 * ((uv ** 12) - (uv ** 8) * (vv ** 2))
+        p4c8_save = F(5, 3) * (1536 * p4c8_c1) * w4_0 * w8_0 + (1536 * p4c8_e1) * (16 * (uv ** 12) - 12 * (uv ** 10) * vv) + (1536 * p4c8_e2p) * 16 * ((uv ** 12) - (uv ** 8) * (vv ** 2))
+        m_ge12 = (m_may + m_tru) - 1536 * 33 * (w4_0 ** 2) - 2 * 1536 * 340 * w4_0 * w6_0 - c6c6_save - p4c8_save
+        core_ge12 = core_no8 - 162816 * (uv ** 8) - 9068544 * (uv ** 10)
+        m_tight = m8_inf + m10_inf + m_ge12
+        nonlin = exp_iv(m_tight)[1] * (1 + core_no8) - 1 - m_tight - core_no8
+        r_ge12_inf = m_ge12 + core_ge12 + nonlin
+        s6_0 = funr8_m1 + r8_rem_l2 + r10_l2 + funr8_m1 * (m8_inf + r10_inf) + (1 + funr8_m1) * r_ge12_inf
+
+        tail_odd = ((uv / t_par) ** cut) / (inv_det * inv_det)
+        tr1 = sum(d_sec[1][dv] * (uv ** dv) for dv in range(8, cut, 2)) + tail_odd
+        tr2 = sum(d_sec[2][dv] * (uv ** dv) for dv in range(16, cut, 2)) + tail_odd
+        tr3 = sum(d_sec[3][dv] * (uv ** dv) for dv in range(24, cut, 2)) + tail_odd
+        x6_ub = ((s6_0 ** 6) + 3 * (tr1 ** 6) + 3 * (tr2 ** 6) + (tr3 ** 6)) / (a0_e3 ** 6)
+        require(
+            x6_ub < F(4569, 10 ** 6),
+            f"8^3 Schatten-6 bound exceeded 4569/10^6 on [{blo}, {bq}]: {up_int(x6_ub * 10**9)}",
+        )
+        x6_0600_1e9.append(up_int(x6_ub * (10 ** 9)))
+
+    print(
+        "[su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail] "
+        f"c10=1234944(shapes=2412) X6_0600_1e9={x6_0600_1e9}<4569000 "
+        "so3_d0=[1570,5910,19750,41000]<1e-4 audit_6600>10^1400 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5076,6 +6233,8 @@ def main() -> int:
             "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail",
             "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng",
             "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling",
+            "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls",
+            "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -5093,6 +6252,8 @@ def main() -> int:
     parser.add_argument("--tamper-no-allorder-gas", type=int, default=0)
     parser.add_argument("--tamper-cubic-diag-trace", type=int, default=0)
     parser.add_argument("--tamper-no-deg8-l2-strip", type=int, default=0)
+    parser.add_argument("--tamper-no-moore80-entropy", type=int, default=0)
+    parser.add_argument("--tamper-so3-double-sixth-root", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -5125,6 +6286,10 @@ def main() -> int:
         verify_claim14_parseval_tree_commutator_and_sharp_cng(tamper_cubic_diag_trace=args.tamper_cubic_diag_trace)
     if args.claim in ("all", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"):
         verify_claim15_ell8_deg8_conditioning_and_1022_peeling(tamper_no_deg8_l2_strip=args.tamper_no_deg8_l2_strip)
+    if args.claim in ("all", "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"):
+        verify_claim16_connected_wick_casimir_and_moore80_kp_peierls(tamper_no_moore80_entropy=args.tamper_no_moore80_entropy)
+    if args.claim in ("all", "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"):
+        verify_claim17_su2_0600_deg10_penrose_and_catalan_so3_tail(tamper_so3_double_sixth_root=args.tamper_so3_double_sixth_root)
     return 0
 
 
