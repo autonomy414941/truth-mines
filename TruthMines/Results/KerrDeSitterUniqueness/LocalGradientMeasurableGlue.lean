@@ -80,9 +80,13 @@ theorem measurable_local_vector_glue (s : ℕ → Set Plane)
   have hw (j : ℕ) : Measurable (w j) := (hv j).aestronglyMeasurable.measurable_mk
   have hvm (j : ℕ) : v j =ᵐ[volume.restrict (s j)] w j :=
     (hv j).aestronglyMeasurable.ae_eq_mk
-  have hag (j k : ℕ) : w j =ᵐ[volume.restrict (s j ∩ s k)] w k :=
-    ((ae_restrict_of_ae_restrict_of_subset inter_subset_left (hvm j)).symm.trans
-      (ha j k)).trans (ae_restrict_of_ae_restrict_of_subset inter_subset_right (hvm k))
+  have hag (j k : ℕ) : w j =ᵐ[volume.restrict (s j ∩ s k)] w k := by
+    have h₁ : v j =ᵐ[volume.restrict (s j∩s k)] w j :=
+      ae_restrict_of_ae_restrict_of_subset inter_subset_left (hvm j)
+    have h₂ : v k =ᵐ[volume.restrict (s j∩s k)] w k :=
+      ae_restrict_of_ae_restrict_of_subset inter_subset_right (hvm k)
+    filter_upwards [h₁,h₂,ha j k] with x hxj hxk hx
+    exact hxj.symm.trans (hx.trans hxk)
   let t (j : ℕ) : Set Plane := s j ∩ ⋂ k, {x | x∈s k → w j x=w k x}
   have tm (j : ℕ) : MeasurableSet (t j) := by
     refine (hs j).inter (MeasurableSet.iInter fun k => ?_)
