@@ -224,7 +224,6 @@ theorem nativeCorner_halfPlane_distance_potential_bound {Λ r0 δ B d Mmax:ℝ}
     rw [hQeq]
     unfold V' halfPlaneForce V
     rw [blowupAffine_zero]
-    change 2*(r^2*(logCornerQ S left north r0 (euclideanPlane x)/2))=_
     rw [microscopicEuclidean_plane]
     ring
   change D^2*logCornerQ S left north r0 (t,θ)≤K
