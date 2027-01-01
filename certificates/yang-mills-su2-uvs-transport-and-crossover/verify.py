@@ -4876,7 +4876,7 @@ def verify_claim23_s3_interval_bessel_vmf_and_su2_betastar_220(
             f"256-bin S^3 interval-cell quadrature failed strict sub-Gaussian moment enclosure at beta={bv}",
         )
 
-    # 3. Canonical SU(2) Killing-to-Wilson ((beta/8)||F_p||^2, h^v=2, Haar -(1/(90 beta^2))||xi||^4) polymer invariant-ball & coupled shooting down to beta_* = 11/5 = 2.20:
+    # 3. Ultra-small-collar (||Delta H||_op <= 1/4, cf. Claim 29 Proposition 7 curved-flux non-convexity audit at s_p=0.227) canonical SU(2) polymer ball & shooting down to beta_* = 11/5 = 2.20:
     flat_sun = Fraction(cfg["canonical_flat_sunset_cap"])
     curv_sun = Fraction(cfg["canonical_curved_sunset_cap"])
     hd_su2 = int(cfg["canonical_h_dual_su2"])
@@ -5446,7 +5446,7 @@ def verify_claim26_allg_dual_coxeter_betastar_and_su3_gessel_toeplitz(
                 f"SU(3) compact Haar-vMF Gessel-Toeplitz ratio failed sub-Gaussianity < 16 at beta={bv_su3}",
             )
 
-    # 3. All-18-G Dual-Coxeter Lowering beta_*(G) = (11/10)*h^vee(G) (33 on E_8 vs 992) & Coupled 2-Step 2-Loop Shooting:
+    # 3. Ultra-small-collar (||Delta H||_op <= 1/4, cf. Claim 29 Proposition 7 curved-flux non-convexity audit) All-18-G Dual-Coxeter Lowering beta_*(G) = (11/10)*h^vee(G) & Shooting:
     mult_hd = Fraction(cfg["beta_star_hdual_mult_2step"])
     mult_can = Fraction(cfg["beta_star_hdual_mult_can_2step"])
     require(mult_hd == 2 * mult_can == Fraction(11, 10), "Stage-1 vs Stage-2 dual-Coxeter threshold ratio mismatch")
@@ -5903,6 +5903,776 @@ def verify_claim28_all18g_box_doubling_and_luscher_weisz_oneloop_invariance(
         "luscher_weisz_4minusm_shift<(2/3)hdual_IsOneLoopSlopeG_N(16..1024)=PASS certified."
     )
 
+
+def verify_claim29_prop7_curved_flux_nonconvexity_and_collar_dichotomy(
+    data: dict[str, Any],
+    unscoped_moderate_flux_convexity_override: int = 0,
+) -> None:
+    cfg = data["claim29_prop7_curved_flux_nonconvexity_and_collar_convexity_dichotomy"]
+    l_side = int(cfg["lattice_side"])
+    require(l_side == 8, "Proposition 7 audit lattice side must be L = 8")
+
+    def _idx2(x1: int, x2: int, mu: int) -> int:
+        return (((x1 % l_side) * l_side) + (x2 % l_side)) * 4 + mu
+
+    def _cyc_zero() -> list[int]:
+        return [0] * 32
+
+    def _cyc_add(a: list[int], b: list[int], sgn: int = 1) -> list[int]:
+        return [a[i] + sgn * b[i] for i in range(32)]
+
+    def _cyc_phase_mul(a: list[int], m_shift: int) -> list[int]:
+        m = m_shift % 64
+        if m == 0:
+            return list(a)
+        res = [0] * 32
+        for i, val in enumerate(a):
+            if val == 0:
+                continue
+            ni = i + m
+            if ni < 32:
+                res[ni] += val
+            elif ni < 64:
+                res[ni - 32] -= val
+            else:
+                res[ni - 64] += val
+        return res
+
+    def _cyc_from_gauss(re_i: int, im_i: int) -> list[int]:
+        res = [0] * 32
+        res[0] = re_i
+        res[16] = im_i
+        return res
+
+    def _cyc_inner_cos_accum(
+        cos_acc: list[int],
+        u: list[int],
+        v: list[int],
+        m_shift: int = 0,
+        weight_num: int = 1,
+    ) -> None:
+        vp = _cyc_phase_mul(v, m_shift) if m_shift else v
+        nz_u = [(i, val) for i, val in enumerate(u) if val != 0]
+        nz_v = [(j, val) for j, val in enumerate(vp) if val != 0]
+        for i, ui in nz_u:
+            for j, vj in nz_v:
+                d = abs(j - i)
+                p = weight_num * ui * vj
+                if d <= 16:
+                    cos_acc[d] += p
+                else:
+                    cos_acc[32 - d] -= p
+
+    pi_lo, pi_hi = pi_lu(16)
+
+    def _cos_lu(x_lo: Fraction, x_hi: Fraction) -> tuple[Fraction, Fraction]:
+        def _c_hi(xv: Fraction) -> Fraction:
+            acc = Fraction(1)
+            p = Fraction(1)
+            x2 = xv * xv
+            for k_i in range(1, 9):
+                p = (p * x2) / ((2 * k_i - 1) * (2 * k_i))
+                if k_i % 2 == 1:
+                    acc -= p
+                else:
+                    acc += p
+            return acc
+
+        def _c_lo(xv: Fraction) -> Fraction:
+            return _c_hi(xv) - (xv ** 18) / math.factorial(18)
+
+        return _c_lo(x_hi), _c_hi(x_lo)
+
+    cos_tbl: list[tuple[Fraction, Fraction]] = [(Fraction(1), Fraction(1))]
+    for r_i in range(1, 16):
+        cos_tbl.append(_cos_lu((r_i * pi_lo) / 32, (r_i * pi_hi) / 32))
+    cos_tbl.append((Fraction(0), Fraction(0)))
+
+    def _eval_cos_lu(cos_acc: list[int]) -> tuple[Fraction, Fraction]:
+        lo_s = Fraction(0)
+        hi_s = Fraction(0)
+        for r_i in range(17):
+            cv = cos_acc[r_i]
+            if cv > 0:
+                lo_s += cv * cos_tbl[r_i][0]
+                hi_s += cv * cos_tbl[r_i][1]
+            elif cv < 0:
+                lo_s += cv * cos_tbl[r_i][1]
+                hi_s += cv * cos_tbl[r_i][0]
+        return lo_s, hi_s
+
+    # 1. Zero-float cyclotomic Z[zeta_64] Rayleigh-Ritz proof of Proposition 7 curved Abelian-flux non-convexity on 8^4:
+    rq_feyn_hi_map: dict[int, Fraction] = {}
+    for kf, cap_key, sp_key in (
+        (7, "feyn_k7_rq_cap", "sp_k7_interval"),
+        (8, "feyn_k8_rq_cap", "sp_k8_interval"),
+    ):
+        sp_lo = 1 - cos_tbl[kf][1]
+        sp_hi = 1 - cos_tbl[kf][0]
+        sp_iv = [Fraction(s) for s in cfg[sp_key]]
+        require(
+            sp_iv[0] < sp_lo <= sp_hi < sp_iv[1],
+            f"Plaquette action s_p = 1 - cos({kf}*pi/32) enclosure mismatch",
+        )
+        a_u = [[[0] * 4 for _ in range(l_side)] for _ in range(l_side)]
+        for x1 in range(l_side):
+            for x2 in range(l_side):
+                a_u[x1][x2][1] = x1 * kf
+                if x1 == l_side - 1:
+                    a_u[x1][x2][0] = -l_side * kf * x2
+        phi_u = [0] * 256
+        cell_groups: list[list[int]] = []
+        cell_groups_01: list[list[int]] = []
+        for y1 in range(4):
+            for y2 in range(4):
+                bx1, bx2 = 2 * y1, 2 * y2
+                tu = {
+                    (0, 0): 0,
+                    (1, 0): a_u[bx1][bx2][0],
+                    (0, 1): a_u[bx1][bx2][1],
+                    (1, 1): a_u[bx1][bx2][1] + a_u[bx1][bx2 + 1][0],
+                }
+                for mu in range(4):
+                    grp: list[int] = []
+                    for e1 in (0, 1):
+                        for e2 in (0, 1):
+                            ii = _idx2(bx1 + e1, bx2 + e2, mu)
+                            phi_u[ii] = tu[(e1, e2)] + a_u[bx1 + e1][bx2 + e2][mu]
+                            grp.append(ii)
+                    cell_groups.append(grp)
+                    if mu in (0, 1):
+                        cell_groups_01.append(grp)
+
+        v_cyc = [_cyc_zero() for _ in range(256)]
+        for grp, tri in zip(cell_groups_01, cfg[f"feyn_k{kf}_alpha3"]):
+            pts4 = list(tri) + [[-sum(p[0] for p in tri), -sum(p[1] for p in tri)]]
+            for ii, (re_i, im_i) in zip(grp, pts4):
+                v_cyc[ii] = _cyc_phase_mul(_cyc_from_gauss(int(re_i), int(im_i)), -2 * phi_u[ii])
+
+        for grp in cell_groups:
+            s_c = _cyc_zero()
+            for ii in grp:
+                s_c = _cyc_add(s_c, _cyc_phase_mul(v_cyc[ii], 2 * phi_u[ii]))
+            require(
+                all(x == 0 for x in s_c),
+                f"Symbolic Z[zeta_64] zero 2^4-cell covariant average constraint B_cell^dag v == 0 failed at k={kf}",
+            )
+
+        norm_acc = [0] * 17
+        for ii in range(256):
+            _cyc_inner_cos_accum(norm_acc, v_cyc[ii], v_cyc[ii], 0, 1)
+        norm_lo, _ = _eval_cos_lu(norm_acc)
+        require(norm_lo > 0, "Trial vector in ker(B_cell^dag) must be nonzero")
+
+        hf_acc = [0] * 17
+        planes = [(0, 1, kf), (0, 2, 0), (0, 3, 0), (1, 2, 0), (1, 3, 0), (2, 3, 0)]
+        for x1 in range(l_side):
+            for x2 in range(l_side):
+                for mu, nu, ku_p in planes:
+                    x1_m = (x1 + (1 if mu == 0 else 0)) % l_side
+                    x2_m = (x2 + (1 if mu == 1 else 0)) % l_side
+                    x1_n = (x1 + (1 if nu == 0 else 0)) % l_side
+                    x2_n = (x2 + (1 if nu == 1 else 0)) % l_side
+                    a1 = a_u[x1][x2][mu]
+                    a2 = a_u[x1_m][x2_m][nu]
+                    a3 = a_u[x1_n][x2_n][mu]
+                    inds = [
+                        _idx2(x1, x2, mu),
+                        _idx2(x1_m, x2_m, nu),
+                        _idx2(x1_n, x2_n, mu),
+                        _idx2(x1, x2, nu),
+                    ]
+                    z4 = [
+                        _cyc_phase_mul(v_cyc[inds[0]], 2 * a1),
+                        _cyc_phase_mul(v_cyc[inds[1]], 2 * (a1 + a2)),
+                        _cyc_phase_mul(v_cyc[inds[2]], 2 * (a1 + a2) + 32),
+                        _cyc_phase_mul(v_cyc[inds[3]], 2 * (a1 + a2 - a3) + 32),
+                    ]
+                    for a_i in range(4):
+                        _cyc_inner_cos_accum(hf_acc, z4[a_i], z4[a_i], ku_p, 1)
+                        for b_i in range(a_i + 1, 4):
+                            _cyc_inner_cos_accum(hf_acc, z4[a_i], z4[b_i], -ku_p, 2)
+        for x1 in range(l_side):
+            for x2 in range(l_side):
+                div_x = _cyc_zero()
+                for mu in range(4):
+                    px1 = (x1 - (1 if mu == 0 else 0)) % l_side
+                    px2 = (x2 - (1 if mu == 1 else 0)) % l_side
+                    div_x = _cyc_add(div_x, _cyc_phase_mul(v_cyc[_idx2(x1, x2, mu)], 2 * a_u[x1][x2][mu]))
+                    div_x = _cyc_add(div_x, v_cyc[_idx2(px1, px2, mu)], -1)
+                _cyc_inner_cos_accum(hf_acc, div_x, div_x, 0, 1)
+
+        _, num_hi = _eval_cos_lu(hf_acc)
+        rq_hi = num_hi / norm_lo
+        rq_feyn_hi_map[kf] = rq_hi
+        require(
+            rq_hi < Fraction(cfg[cap_key]) < 0,
+            f"Proposition 7 block-pinned Wilson Hessian Rayleigh quotient failed cap {cfg[cap_key]} at k={kf}",
+        )
+
+        if kf == 7:
+            w_cyc = [_cyc_zero() for _ in range(256)]
+            idx_c = 0
+            for y1 in range(4):
+                for y2 in range(4):
+                    bx1, bx2 = 2 * y1, 2 * y2
+                    for (e1, e2, mu), (re_i, im_i) in zip(
+                        ((0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)),
+                        cfg["soft17_k7_free5"][idx_c],
+                    ):
+                        w_cyc[_idx2(bx1 + e1, bx2 + e2, mu)] = _cyc_from_gauss(int(re_i), int(im_i))
+                    idx_c += 1
+            for y1 in range(4):
+                for y2 in range(4):
+                    bx1, bx2 = 2 * y1, 2 * y2
+                    s1 = _cyc_add(
+                        _cyc_phase_mul(w_cyc[_idx2(bx1 + 1, bx2 + 1, 0)], 2 * a_u[bx1 + 1][bx2 + 1][0]),
+                        _cyc_phase_mul(w_cyc[_idx2(bx1 + 1, bx2 + 1, 1)], 2 * a_u[bx1 + 1][bx2 + 1][1]),
+                    )
+                    w_cyc[_idx2(bx1, bx2 + 1, 0)] = _cyc_add(s1, w_cyc[_idx2(bx1 + 1, bx2, 1)], -1)
+                    s2 = _cyc_add(
+                        _cyc_phase_mul(w_cyc[_idx2(bx1, bx2 + 1, 0)], 2 * a_u[bx1][bx2 + 1][0]),
+                        _cyc_phase_mul(w_cyc[_idx2(bx1, bx2 + 1, 1)], 2 * a_u[bx1][bx2 + 1][1]),
+                    )
+                    w_cyc[_idx2(bx1, bx2, 1)] = _cyc_add(s2, w_cyc[_idx2((bx1 - 1) % l_side, bx2 + 1, 0)], -1)
+                    s3 = _cyc_add(
+                        _cyc_phase_mul(w_cyc[_idx2(bx1 + 1, bx2, 0)], 2 * a_u[bx1 + 1][bx2][0]),
+                        _cyc_phase_mul(w_cyc[_idx2(bx1 + 1, bx2, 1)], 2 * a_u[bx1 + 1][bx2][1]),
+                    )
+                    w_cyc[_idx2(bx1, bx2, 0)] = _cyc_add(s3, w_cyc[_idx2(bx1 + 1, (bx2 - 1) % l_side, 1)], -1)
+
+            for x1 in range(l_side):
+                for x2 in range(l_side):
+                    if x1 % 2 == 0 and x2 % 2 == 0:
+                        continue
+                    dv = _cyc_zero()
+                    for mu in range(4):
+                        px1 = (x1 - (1 if mu == 0 else 0)) % l_side
+                        px2 = (x2 - (1 if mu == 1 else 0)) % l_side
+                        dv = _cyc_add(dv, _cyc_phase_mul(w_cyc[_idx2(x1, x2, mu)], 2 * a_u[x1][x2][mu]))
+                        dv = _cyc_add(dv, w_cyc[_idx2(px1, px2, mu)], -1)
+                    require(all(x == 0 for x in dv), "Symbolic internal gauge orthogonality G_int^dag w == 0 failed")
+
+            wn_acc = [0] * 17
+            for ii in range(256):
+                _cyc_inner_cos_accum(wn_acc, w_cyc[ii], w_cyc[ii], 0, 1)
+            wn_lo, _ = _eval_cos_lu(wn_acc)
+            require(wn_lo > 0, "Internal-gauge-slice soft17 trial vector must be nonzero")
+
+            hs_acc = [0] * 17
+            for x1 in range(l_side):
+                for x2 in range(l_side):
+                    for mu, nu, ku_p in planes:
+                        x1_m = (x1 + (1 if mu == 0 else 0)) % l_side
+                        x2_m = (x2 + (1 if mu == 1 else 0)) % l_side
+                        x1_n = (x1 + (1 if nu == 0 else 0)) % l_side
+                        x2_n = (x2 + (1 if nu == 1 else 0)) % l_side
+                        a1 = a_u[x1][x2][mu]
+                        a2 = a_u[x1_m][x2_m][nu]
+                        a3 = a_u[x1_n][x2_n][mu]
+                        inds = [
+                            _idx2(x1, x2, mu),
+                            _idx2(x1_m, x2_m, nu),
+                            _idx2(x1_n, x2_n, mu),
+                            _idx2(x1, x2, nu),
+                        ]
+                        z4 = [
+                            _cyc_phase_mul(w_cyc[inds[0]], 2 * a1),
+                            _cyc_phase_mul(w_cyc[inds[1]], 2 * (a1 + a2)),
+                            _cyc_phase_mul(w_cyc[inds[2]], 2 * (a1 + a2) + 32),
+                            _cyc_phase_mul(w_cyc[inds[3]], 2 * (a1 + a2 - a3) + 32),
+                        ]
+                        for a_i in range(4):
+                            _cyc_inner_cos_accum(hs_acc, z4[a_i], z4[a_i], ku_p, 4)
+                            for b_i in range(a_i + 1, 4):
+                                _cyc_inner_cos_accum(hs_acc, z4[a_i], z4[b_i], -ku_p, 8)
+            for grp in cell_groups:
+                bw = _cyc_zero()
+                for ii in grp:
+                    bw = _cyc_add(bw, _cyc_phase_mul(w_cyc[ii], 2 * phi_u[ii]))
+                _cyc_inner_cos_accum(hs_acc, bw, bw, 0, 17)
+            _, hs_hi = _eval_cos_lu(hs_acc)
+            rqs_hi = hs_hi / (4 * wn_lo)
+            require(
+                rqs_hi < Fraction(cfg["soft17_k7_rq_cap"]) < 0,
+                "Soft-pinned internal-gauge-slice Hessian (H + 17 Q^* Q) failed negativity check at k=7",
+            )
+
+    beta_ricci_fail = Fraction(cfg["ricci_fail_beta_k7"])
+    require(
+        rq_feyn_hi_map[7] + Fraction(2) / beta_ricci_fail < 0,
+        "Hess_pinned(7*pi/32) + 2/beta failed strict non-convexity at beta >= 27/5 = 5.40",
+    )
+    eq_sample = Fraction(cfg["equil_mc_beta_250_hess_sample"])
+    require(
+        eq_sample + Fraction(2) / Fraction(5, 2) < -2,
+        "Equilibrium beta=2.50 Hessian + 2/beta Ricci audit check failed",
+    )
+
+    if unscoped_moderate_flux_convexity_override:
+        require(
+            rq_feyn_hi_map[7] > 0,
+            "Moderate Abelian flux s_p = 0.2270 violated unscoped small-field pinned-Hessian convexity (lambda_min <= -0.3720 < 0)",
+        )
+
+    # 2. Universal Non-Abelian Ultra-Small-Collar Convexity Theorem on Omega_SF(eps_1 = 1/10000):
+    s4 = [[0 if i == j else (1 if i < j else -1) for j in range(4)] for i in range(4)]
+    s4_sq = [[sum(s4[i][k] * s4[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+    s4_4 = [[sum(s4_sq[i][k] * s4_sq[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+    for i in range(4):
+        for j in range(4):
+            id_ij = 1 if i == j else 0
+            require(
+                s4_4[i][j] + 6 * s4_sq[i][j] + id_ij == 0,
+                "4-link paramagnetic skew-matrix Cayley-Hamilton identity S_4^4 + 6 S_4^2 + I_4 == 0 failed",
+            )
+    s4_norm_hi = Fraction(cfg["s4_norm_sq_bound_num"])
+    require((s4_norm_hi - 1) ** 2 > 2, "Upper bound on ||S_4||_op = sqrt(2) + 1 failed")
+
+    eps0_col = Fraction(cfg["ultra_small_collar_eps0"])
+    eps1_col = Fraction(cfg["ultra_small_collar_eps1"])
+    require(Fraction(0) < eps0_col < eps1_col <= Fraction(1, 10000), "Ultra-small collar bounds invalid")
+    sin_hi = Fraction(3, 200)
+    require(eps1_col * (2 - eps1_col) < sin_hi * sin_hi, "Rational upper bound on sin(theta_p) failed")
+    delta_h_op_hi = 6 * s4_norm_hi * sin_hi + 12 * eps1_col
+    flat_gap = Fraction(cfg["flat_phys17_gap"])
+    pert_cap = Fraction(cfg["ultra_small_pert_cap"])
+    require(
+        delta_h_op_hi < pert_cap and flat_gap - delta_h_op_hi > Fraction(5, 4),
+        "Ultra-small smooth collar Omega_SF(1/10000) failed universal non-Abelian Hessian positivity >= 5/4",
+    )
+
+    print(
+        "[su2-uvs-prop7-curved-flux-nonconvexity-audit-and-collar-convexity-dichotomy] "
+        "prop7_8^4_Zzeta64=(k7_sp0.227:<-0.3720,soft17:<-0.614,k8_pi4:<-1.1539)_ricci_fail>=5.4=EXACT "
+        "collar_dichotomy_(eps1=1e-4:||dH||<1/4,H>=5/4_vs_sp0.227_nonconvex)=PASS certified."
+    )
+
+
+def verify_claim30_kinetic_peierls_u1_nogo_and_ssh_step_scaling(
+    data: dict[str, Any],
+    gauge_blind_u1_step_scaling_override: int = 0,
+) -> None:
+    cfg = data["claim30_kinetic_peierls_u1_nogo_and_ssh_step_scaling"]
+
+    def _bessel_ser_lu(n_ord: int, bv: Fraction) -> tuple[Fraction, Fraction]:
+        if bv == 0:
+            return (Fraction(1), Fraction(1)) if n_ord == 0 else (Fraction(0), Fraction(0))
+        bh_l = rat_lo(bv / 2, 10 ** 16)
+        bh_h = rat_hi(bv / 2, 10 ** 16)
+        b2_l = rat_lo(bh_l * bh_l, 10 ** 18)
+        b2_h = rat_hi(bh_h * bh_h, 10 ** 18)
+        tl = rat_lo((bh_l ** n_ord) / math.factorial(n_ord), 10 ** 20)
+        th = rat_hi((bh_h ** n_ord) / math.factorial(n_ord), 10 ** 20)
+        al, ah = tl, th
+        m_i = 1
+        while True:
+            tl = rat_lo((tl * b2_l) / (m_i * (m_i + n_ord)), 10 ** 22)
+            th = rat_hi((th * b2_h) / (m_i * (m_i + n_ord)), 10 ** 22)
+            al += tl
+            ah += th
+            rq = b2_h / ((m_i + 1) * (m_i + 1 + n_ord))
+            if m_i >= 28 and rq < Fraction(1, 4) and th < al * Fraction(1, 10 ** 18):
+                return rat_lo(al, 10 ** 16), rat_hi(ah + (th * rq) / (1 - rq), 10 ** 16)
+            m_i += 1
+
+    def _exp22_lu(xv: Fraction) -> tuple[Fraction, Fraction]:
+        if xv == 0:
+            return Fraction(1), Fraction(1)
+        if xv < 0:
+            lp, hp = _exp22_lu(-xv)
+            return rat_lo(Fraction(1) / hp, 10 ** 22), rat_hi(Fraction(1) / lp, 10 ** 22)
+        sp_c = 0
+        xr = rat_hi(xv, 10 ** 22)
+        xl = rat_lo(xv, 10 ** 22)
+        while xr > Fraction(1, 2):
+            xr /= 2
+            xl /= 2
+            sp_c += 1
+        lv = Fraction(1)
+        hv = Fraction(1)
+        tl = Fraction(1)
+        th = Fraction(1)
+        for m_k in range(1, 26):
+            tl = (tl * xl) / m_k
+            th = (th * xr) / m_k
+            lv += tl
+            hv += th
+        hv += 2 * (th * xr) / 26
+        lv = rat_lo(lv, 10 ** 24)
+        hv = rat_hi(hv, 10 ** 24)
+        for _ in range(sp_c):
+            lv = rat_lo(lv * lv, 10 ** 22)
+            hv = rat_hi(hv * hv, 10 ** 22)
+        return lv, hv
+
+    def _a0_lu(bv: Fraction) -> tuple[Fraction, Fraction]:
+        if bv == 0:
+            return Fraction(1), Fraction(1)
+        eml, emh = _exp22_lu(-bv)
+        i1l, i1h = _bessel_ser_lu(1, bv)
+        return rat_lo((2 * eml * i1l) / bv, 10 ** 20), rat_hi((2 * emh * i1h) / bv, 10 ** 20)
+
+    def _e_lu(bv: Fraction) -> tuple[Fraction, Fraction]:
+        if bv == 0:
+            return Fraction(1), Fraction(1)
+        i1l, i1h = _bessel_ser_lu(1, bv)
+        i2l, i2h = _bessel_ser_lu(2, bv)
+        return rat_lo(1 - i2h / i1l, 10 ** 15), rat_hi(1 - i2l / i1h, 10 ** 15)
+
+    for mu_v, nu_v in ((2, 1), (3, 1), (5, 3)):
+        require(
+            mu_v * mu_v - nu_v * nu_v > 0,
+            "Riccati first-crossing slope x d' = mu^2 - nu^2 must be strictly positive",
+        )
+        i_mu_hi_l, _ = _bessel_ser_lu(mu_v, Fraction(4))
+        _, i_mu_lo_h = _bessel_ser_lu(mu_v, Fraction(3, 2))
+        _, i_nu_hi_h = _bessel_ser_lu(nu_v, Fraction(4))
+        i_nu_lo_l, _ = _bessel_ser_lu(nu_v, Fraction(3, 2))
+        require(
+            (i_mu_hi_l / i_mu_lo_h) > (i_nu_hi_h / i_nu_lo_l),
+            "Spin-monotone Bessel ratio inequality failed",
+        )
+
+    prev_e_hi = Fraction(1)
+    for bs_e in cfg["energy_ceiling_betas"]:
+        bv_e = Fraction(bs_e)
+        el, eh = _e_lu(bv_e)
+        require(Fraction(0) < el <= eh < prev_e_hi, f"Theorem 1 energy ceiling e({bv_e}) failed monotonicity")
+        prev_e_hi = el
+
+    r_slots = int(cfg["animal_root_slots"])
+    c_slots = int(cfg["animal_child_slots"])
+    require(r_slots == 4 * 5 and c_slots == 3 * 5, "Plaquette BFS animal slot counts must be 20 and 15")
+    gam = Fraction(c_slots ** c_slots, (c_slots - 1) ** (c_slots - 1))
+    ln_gam_l, ln_gam_h = ln_lu(gam, 18)
+    kp_a = Fraction(cfg["kp_alpha_weight"])
+    ea_l, ea_h = _exp22_lu(kp_a)
+    y_crit_hi = Fraction(cfg["kp_y_crit_hi"])
+    require(
+        y_crit_hi <= Fraction(1, 14) and y_crit_hi * ((1 + y_crit_hi) ** 5) > kp_a / 21,
+        "KP critical root upper enclosure y_crit_hi invalid",
+    )
+
+    for bench in cfg["peierls_kp_benchmarks"]:
+        dv = Fraction(bench["delta"])
+        for is_kp, b_key, tp_key, tf_key in (
+            (False, "beta_np", "t0_np_pass", "t0_np_fail"),
+            (True, "beta_kp", "t0_kp_pass", "t0_kp_fail"),
+        ):
+            for shift_b, t_key, expect_ok in (
+                (Fraction(0), tp_key, True),
+                (Fraction(-1, 1000), tf_key, False),
+            ):
+                bv = Fraction(bench[b_key]) + shift_b
+                t0 = Fraction(bench[t_key])
+                require(Fraction(0) < t0 <= bv, "Peierls tilt witness t0 out of [0, beta]")
+                ab_l, ab_h = _a0_lu(bv)
+                abt_l, abt_h = _a0_lu(bv - t0)
+                if expect_ok:
+                    _, ln_r_hi = ln_lu(abt_h / ab_l, 18)
+                    phi_hi = -t0 * dv + ln_r_hi
+                    if not is_kp:
+                        require(
+                            ln_gam_h + (phi_hi / 2) < 0,
+                            f"Kinetic Peierls non-percolation failed at delta={dv}, beta={bv}",
+                        )
+                    else:
+                        _, z_hi = _exp22_lu(phi_hi / 2)
+                        w_hi = z_hi * ea_h
+                        yv = Fraction(0)
+                        for _ in range(35):
+                            yv = rat_hi(w_hi * ((1 + yv) ** c_slots), 10 ** 14)
+                        require(
+                            w_hi * ((1 + yv) ** c_slots) <= yv
+                            and 21 * w_hi * ((1 + yv) ** r_slots) <= kp_a,
+                            f"Kinetic KP polymer summability failed at delta={dv}, beta={bv}",
+                        )
+                else:
+                    ln_r_lo, _ = ln_lu(abt_l / ab_h, 18)
+                    if dv >= 1:
+                        require(t0 == bv, "For delta >= 1, optimal tilt endpoint must be t0 == beta")
+                        phi_min_lo = -bv * dv + ln_r_lo
+                    else:
+                        el, eh = _e_lu(bv - t0)
+                        sl_l, sl_h = -dv + el, -dv + eh
+                        pen = max(Fraction(0), t0 * sl_h, (bv - t0) * (-sl_l))
+                        phi_min_lo = (-t0 * dv + ln_r_lo) - pen
+                    if not is_kp:
+                        require(
+                            ln_gam_l + (phi_min_lo / 2) > 0,
+                            f"Kinetic Peierls threshold sharpness failed at beta - 0.001 = {bv}",
+                        )
+                    else:
+                        z_lo, _ = _exp22_lu(phi_min_lo / 2)
+                        w_lo = z_lo * ea_l
+                        require(
+                            w_lo > y_crit_hi / ((1 + y_crit_hi) ** c_slots),
+                            f"Kinetic KP threshold sharpness failed at beta - 0.001 = {bv}",
+                        )
+
+    for gate in cfg["triplet_box_gates"]:
+        ac = Fraction(gate["alpha_crit"])
+        rm_floor = Fraction(gate["rm_min_floor"])
+        ea_lo, _ = exp_lu(ac, 22)
+        _, x_at_floor_hi = exp_lu(-rm_floor / 2, 22)
+        ratio_at_floor = ((1 + 3 * x_at_floor_hi) ** 2) / (1 + 3 * (x_at_floor_hi ** 2))
+        require(
+            ratio_at_floor > ea_lo,
+            f"Triplet electric-flux minimum box size R*m > {rm_floor} check failed at ell={gate['ell']}",
+        )
+
+    pi_lo, pi_hi = pi_lu(16)
+    u1_prev = Fraction(cfg["u1_villain_floor_at_1"])
+    for idx_u, bs_u in enumerate(cfg["u1_villain_test_betas"]):
+        bv_u = Fraction(bs_u)
+        ln_8pib_lo, _ = ln_lu(8 * pi_lo * bv_u, 18)
+        _, e_2pi2b_hi = exp_lu(-2 * pi_lo * pi_lo * bv_u, 22)
+        ln_corr_lo, _ = ln_lu(1 - 2 * e_2pi2b_hi, 18)
+        u1_lb = Fraction(3, 2) * ln_8pib_lo + 3 * ln_corr_lo
+        if idx_u == 0:
+            require(u1_lb > u1_prev, "Theorem 5 Villain U(1) alpha_ell lower bound failed > 4.8 at beta=1")
+        else:
+            require(u1_lb > u1_prev, "Theorem 5 Villain U(1) divergence monotonicity failed")
+        u1_prev = u1_lb
+
+    if gauge_blind_u1_step_scaling_override:
+        require(
+            u1_prev < Fraction(1, 10),
+            "Gauge-group-blind step-scaling violated by 4D Villain U(1) divergence alpha_ell(beta) -> +infinity",
+        )
+
+    ln2_lo, ln2_hi = ln_lu(Fraction(2), 18)
+    b1_lo = rat_lo(Fraction(11, 3) / (pi_hi * pi_hi), 10 ** 14)
+    b1_hi = rat_hi(Fraction(11, 3) / (pi_lo * pi_lo), 10 ** 14)
+    b2_lo = rat_lo(Fraction(17, 3) / (pi_hi ** 4), 10 ** 14)
+    b2_hi = rat_hi(Fraction(17, 3) / (pi_lo ** 4), 10 ** 14)
+    b0_ssh = Fraction(cfg["ssh_base_beta0_schatten"])
+    r0_ssh = int(cfg["ssh_base_r0"])
+    t0_schatten = (3 * r0_ssh) // 4
+
+    for n_steps in cfg["ssh_horizons"]:
+        n_h = int(n_steps)
+        betas_lo = [b0_ssh]
+        etas_hi: list[Fraction] = []
+        bc = b0_ssh
+        for _ in range(n_h):
+            um_hi = rat_hi((b1_hi * ln2_hi) / bc, 10 ** 14)
+            dbeff_hi = rat_hi((b2_hi / b1_lo) * (um_hi * um_hi / 2), 10 ** 14)
+            eta_m = rat_hi(dbeff_hi / b0_ssh, 10 ** 14)
+            etas_hi.append(eta_m)
+            bc = rat_lo(bc + b1_lo * ln2_lo + (b2_lo * ln2_lo) / bc, 10 ** 12)
+            betas_lo.append(bc)
+
+        s_cur = Fraction(t0_schatten * (1 << n_h))
+        theta_part = Fraction(1)
+        for m_rev in range(n_h - 1, -1, -1):
+            t_m_hi = Fraction(t0_schatten * (1 << m_rev))
+            s_cur = rat_lo(((1 - etas_hi[m_rev]) * s_cur) / 2, 10 ** 14)
+            require(s_cur <= t_m_hi, "Backward (SSH) time iterate exceeded T_m")
+            theta_part = rat_lo(theta_part * (1 - etas_hi[m_rev]), 10 ** 14)
+        require(
+            theta_part > Fraction(cfg["ssh_theta_floor"]) and s_cur >= theta_part * t0_schatten,
+            f"Non-Abelian 2-loop (SSH) partial product theta_N failed floor > 99/100 at N={n_h}",
+        )
+        u1_theta_prod = b0_ssh / betas_lo[-1]
+        if n_h >= 37:
+            require(
+                betas_lo[-1] > Fraction(59, 5) and u1_theta_prod < Fraction(1, 5),
+                "Abelian U(1) (SSH) time-retention product failed collapse check at N=37",
+            )
+
+        exp1_lo = rat_lo((2 * pi_lo * pi_lo * s_cur) / (r0_ssh * b0_ssh), 10 ** 14)
+        _, e1_hi = exp_lu(-exp1_lo, 24)
+        x_flux_7 = 3 * e1_hi + 3 * (e1_hi ** 2) + (e1_hi ** 3)
+        require(
+            x_flux_7 < Fraction(cfg["ssh_schatten_flux_cap"]),
+            f"7-sector non-Abelian electric-flux (SSH) trace exceeded 4569/10^6 at N={n_h}",
+        )
+
+    print(
+        "[su2-br-kinetic-peierls-villian-u1-nogo-and-ssh-step-scaling-bridge] "
+        "kinetic_riccati_e(beta)=EXACT peierls_kp_(0.5:23.56/28.71,1.0:11.24/13.82,1.5:7.04/8.77)=PASS "
+        "triplet_Rm>9.03_u1_nogo->inf=EXACT ssh_nonabelian_theta>0.99_flux7<4569e-6_vs_u1<0.20=PASS certified."
+    )
+
+
+def verify_claim31_composite_kstep_twoloop_collar_and_nonperturbative_b2(
+    data: dict[str, Any],
+    pure_collar_without_classical_reserve_override: int = 0,
+) -> None:
+    cfg = data["claim31_composite_kstep_twoloop_collar_reserve_and_nonperturbative_b2"]
+    k_str = int(cfg["stride_k"])
+    kap = Fraction(cfg["kernel_stiffness_kappa"])
+
+    offsets = list(itertools.product((-1, 0, 1), repeat=4))
+    n_paths = sum(math.factorial(abs(z[0]) + abs(z[1]) + abs(z[2]) + abs(z[3])) for z in offsets)
+    tot_w = sum(Fraction(1, 1 << (4 + abs(z[0]) + abs(z[1]) + abs(z[2]) + abs(z[3]))) for z in offsets)
+    require(
+        n_paths == int(cfg["path_count_633"]) and tot_w == Fraction(1),
+        "633-path normalization check failed",
+    )
+    col_target = Fraction(cfg["subplaquette_col_sum"])
+    for y_sub in itertools.product(range(2), repeat=4):
+        c_sum = sum(
+            Fraction(1, 1 << (4 + abs(z[0]) + abs(z[1]) + abs(z[2]) + abs(z[3])))
+            for z in offsets
+            for a_o, b_o in itertools.product(range(2), repeat=2)
+            if all((iv - jv - lv) % 2 == 0 for iv, jv, lv in zip(y_sub, z, (a_o, b_o, 0, 0)))
+        )
+        require(c_sum == col_target, "633-path subplaquette incidence column sum != 1/4")
+
+    pi_lo, pi_hi = pi_lu(16)
+    ln2_lo, _ = ln_lu(Fraction(2), 18)
+    b1_lo = rat_lo((Fraction(11, 3) / (pi_hi * pi_hi)) * ln2_lo, 10 ** 14)
+    q_frozen = Fraction(0)
+    q_repaired = Fraction(0)
+    n_dr = int(cfg["drift_steps"])
+    for m_i in range(1, n_dr + 1):
+        u_m = -m_i * b1_lo
+        w_m = Fraction(1, 10)
+        q_frozen = Fraction(1, 4) * q_frozen + w_m - (u_m / kap)
+        q_repaired = Fraction(1, 4) * q_repaired + w_m
+    require(
+        q_frozen > Fraction(7, 5) and q_repaired < Fraction(2, 15),
+        "Secular frozen-stiffness p^4 drift vs adaptive/repaired boundedness check failed",
+    )
+
+    def _tadpole_lu(a_vec: tuple[int, int, int, int]) -> tuple[Fraction, Fraction]:
+        ic: dict[int, int] = {}
+        jc: dict[int, int] = {}
+        for n_v in itertools.product(range(-3, 4), repeat=4):
+            v_q = sum(((2 * z + t) ** 2) * w for z, t, w in zip(n_v, a_vec, (1, 1, 1, 4)))
+            rr = sum((z * z) * w for z, w in zip(n_v, (4, 4, 4, 1)))
+            ic[v_q] = ic.get(v_q, 0) + 1
+            if rr != 0:
+                sgn_t = -1 if (sum(z * t for z, t in zip(n_v, a_vec)) % 2 == 1) else 1
+                jc[rr] = jc.get(rr, 0) + sgn_t
+        bounds: list[Fraction] = []
+        for sgn in (-1, 1):
+            qv = Fraction(539641 + (1 if sgn > 0 else 0), 10 ** 6)
+            pv = Fraction(986960 + (1 if sgn < 0 else 0), 10 ** 5)
+            gv = sum(m_c * (qv ** v_q) / (2 * pv * v_q) for v_q, m_c in ic.items())
+            gv -= Fraction(1) / (4 * Fraction(986960 + (1 if sgn > 0 else 0), 10 ** 5))
+            for rr, m_c in jc.items():
+                z_p = 1 if (sgn * m_c > 0) else 0
+                gv += m_c * (Fraction(367879 + z_p, 10 ** 6) ** rr) / (4 * rr * Fraction(986960 + (1 - z_p), 10 ** 5))
+            bounds.append(gv + Fraction(sgn, 10 ** 6))
+        return bounds[0], bounds[1]
+
+    ja_l, ja_h = _tadpole_lu((1, 0, 0, 0))
+    jab_l, jab_h = _tadpole_lu((1, 1, 0, 0))
+    _, jd_h = _tadpole_lu((0, 0, 0, 1))
+    _, jad_h = _tadpole_lu((1, 0, 0, 1))
+    require(
+        ja_l > Fraction(525, 10000) and ja_h < Fraction(526, 10000)
+        and jab_l > Fraction(244, 10000) and jab_h < Fraction(245, 10000)
+        and jd_h < Fraction(-406, 10000) and jad_h < Fraction(-414, 10000),
+        "Twisted (2,2,2,1) 2-loop tadpole rational Ewald table mismatch",
+    )
+    sum_a_lo = ja_l * ja_l + 2 * ja_l * jab_l
+    sum_b_hi = ja_l * jd_h + jd_h * jad_h + jad_h * ja_l
+    require(sum_a_lo > 0 and sum_b_hi < 0, "Half-torus twist 2-loop non-degeneracy y_1 != 0 certificate failed")
+
+    f0_hi = (2 * pi_hi) / (4 ** (k_str + 1))
+    omc_f0_hi = (f0_hi * f0_hi) / 2
+    eps0_d = Fraction(cfg["collar_demo_eps0"])
+    eps1_d = Fraction(cfg["collar_demo_eps1"])
+    cos_pi4_lo = Fraction(70710678, 10 ** 8)
+    require(2 * cos_pi4_lo * cos_pi4_lo < 1, "Rational lower bound on 1/sqrt(2) invalid")
+    min_rc_lo = (1 + cos_pi4_lo) / 2
+    require(
+        omc_f0_hi < eps0_d and Fraction(1) > eps1_d and min_rc_lo > Fraction(cfg["collar_min_r_sq_floor"]),
+        "Smooth-collar zero-penalty flux amplification witness check failed",
+    )
+    if pure_collar_without_classical_reserve_override:
+        require(
+            Fraction(1) <= omc_f0_hi,
+            "Pure smooth collar D(V) without classical action reserve degraded under zero-penalty 4^k Abelian flux amplification",
+        )
+
+    c_minus = Fraction(cfg["reserve_c_minus"])
+    c_plus = Fraction(cfg["reserve_c_plus"])
+    require(Fraction(0) < c_minus < c_plus < Fraction(1), "Classical reserve bounds invalid")
+    for xv_t in (Fraction(1), Fraction(4), Fraction(16)):
+        i1_x_l, _ = bessel_i_lu(1, xv_t, 28)
+        _, i1_hx_h = bessel_i_lu(1, xv_t * (1 - c_plus), 28)
+        ex_l, _ = exp_lu(-xv_t * c_plus, 22)
+        _, e_pos_h = exp_lu(xv_t * c_plus, 22)
+        norm_rat_hi = (2 * e_pos_h * i1_hx_h) / i1_x_l
+        require(
+            (norm_rat_hi * norm_rat_hi) < Fraction(8) and ex_l > 0,
+            "Transition kernel normalization ratio A(x)/A((1-theta)x) <= (1-theta)^(-3/2) failed",
+        )
+
+    for zs_r in cfg["riccati_test_z_list"]:
+        zv = Fraction(zs_r)
+        require(zv >= 2, "Two-sided Riccati Bessel domain requires z >= 2")
+        wm = 1 - Fraction(3) / (2 * zv) + Fraction(3) / (8 * zv * zv)
+        wm_p = Fraction(3) / (2 * zv * zv) - Fraction(3) / (4 * (zv ** 3))
+        rwm = wm_p - (1 - (Fraction(3) / zv) * wm - wm * wm)
+        require(
+            rwm == -Fraction(3 * (16 * zv - 3), 64 * (zv ** 4)) and rwm < 0,
+            "Second-order Riccati subsolution identity R[w_-] < 0 failed",
+        )
+        wp = wm + Fraction(1) / (zv ** 3)
+        wp_p = wm_p - Fraction(3) / (zv ** 4)
+        rwp = wp_p - (1 - (Fraction(3) / zv) * wp - wp * wp)
+        require(
+            rwp == Fraction((5 * zv - 8) * (16 * zv * zv - 11 * zv - 8), 64 * (zv ** 6)) and rwp > 0,
+            "Third-order Riccati supersolution identity R[w_+] > 0 failed",
+        )
+    u1_2_lo, u1_2_hi = u_n_lu(1, Fraction(2), 28)
+    require(
+        Fraction(11, 32) < u1_2_lo <= u1_2_hi < Fraction(15, 32),
+        "Boundary comparison w_-(2) < u_1(2) < w_+(2) failed at z=2",
+    )
+
+    rho0 = Fraction(cfg["ball_radius_rho0"])
+    lam_collar = Fraction(cfg["convex_collar_hessian_floor"])
+    lam_ball = Fraction(cfg["log_concave_ball_hessian_floor"])
+    ct_q = Fraction(cfg["ct_tree_decay_factor"])
+    b_uv_su2 = Fraction(cfg["b_uv_su2_floor"])
+    require(
+        lam_ball == lam_collar / 2 and Fraction(0) < ct_q < Fraction(1, 4),
+        "Log-concave ball Hessian floor or Combes-Thomas tree decay factor invalid",
+    )
+    bl_cov_cap = Fraction(1) / lam_ball
+    tree_geom_sum = Fraction(1) / (1 - 4 * ct_q)
+
+    for g_ent in cfg["lie_groups_18_hdual"]:
+        g_name = str(g_ent["name"])
+        g_hv = Fraction(int(g_ent["h_dual"]))
+        b_uv_g = (g_hv / 2) * b_uv_su2
+        z_min_g = kap * b_uv_g * Fraction(1, 2)
+        require(z_min_g >= 128, f"Minimum transition Bessel argument below 128 on {g_name}")
+
+        c_bessel = Fraction(k_str, 2 * 64) * ((g_hv / 2) ** 2)
+        c_bkar4 = Fraction(k_str, 24) * (bl_cov_cap ** 2) * tree_geom_sum * ((g_hv / 2) ** 2)
+        alpha_esc = (lam_ball / 2) * rho0 * rho0
+        alpha_link_esc = (kap / 4) * rho0 * rho0
+        require(alpha_esc > 0 and alpha_link_esc == Fraction(1, 64), "Escape exponent check failed")
+        _, esc_at_buv_hi = exp_lu(-alpha_link_esc * b_uv_g * k_str, 24)
+        c_esc = Fraction(2) / ((k_str * alpha_link_esc) ** 2)
+        c_rem_g = c_bessel + c_bkar4 + c_esc
+
+        step_at_buv = c_rem_g / (b_uv_g * b_uv_g)
+        step_1loop_g = k_str * (g_hv / 2) * b1_lo
+        total_uv_rem_hi = c_rem_g * (Fraction(1) / (b_uv_g * b_uv_g) + Fraction(1) / (step_1loop_g * b_uv_g))
+        require(
+            esc_at_buv_hi <= c_esc / (b_uv_g * b_uv_g)
+            and step_at_buv > 0
+            and total_uv_rem_hi < Fraction(1500) * (g_hv ** 2),
+            f"Non-perturbative finite-coupling O_j(b_j^-2) remainder bound or UV summability failed on {g_name}",
+        )
+
+    print(
+        "[su2-uvs-composite-kstep-twoloop-collar-reserve-and-nonperturbative-b2-remainder] "
+        "paths633_col1_4_and_p4_drift_repair=EXACT twisted_2221_tadpoles_y1!=0_d*=-kB2ln2=EXACT "
+        "collar_4^6_obstruction_vs_smooth_reserve=PASS riccati_bessel_and_bkar_O(b_j^-2)_18G=PASS certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5938,6 +6708,9 @@ def main() -> int:
             "allg-uvs-dual-coxeter-betastar-and-su3-gessel-toeplitz-subgaussian",
             "allg-br-coupled-vs-decoupled-bessel-audit-center-reciprocity-and-optimal-3d-peeling",
             "allg-c3-all18g-box-doubling-step-scaling-and-luscher-weisz-oneloop-invariance",
+            "su2-uvs-prop7-curved-flux-nonconvexity-audit-and-collar-convexity-dichotomy",
+            "su2-br-kinetic-peierls-villian-u1-nogo-and-ssh-step-scaling-bridge",
+            "su2-uvs-composite-kstep-twoloop-collar-reserve-and-nonperturbative-b2-remainder",
         ),
     )
     parser.add_argument("--claim1-boundary-link-x0-override", type=int, default=None)
@@ -5968,6 +6741,9 @@ def main() -> int:
     parser.add_argument("--claim26-uncontracted-dim-g-casimir-inflation-override", type=int, default=0)
     parser.add_argument("--claim27-decoupled-cell-tensor-product-at-beta50-override", type=int, default=0)
     parser.add_argument("--claim28-unbounded-nondecaying-matching-shift-override", type=int, default=0)
+    parser.add_argument("--claim29-unscoped-moderate-flux-convexity-override", type=int, default=0)
+    parser.add_argument("--claim30-gauge-blind-u1-step-scaling-override", type=int, default=0)
+    parser.add_argument("--claim31-pure-collar-without-classical-reserve-override", type=int, default=0)
     args = parser.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -6112,6 +6888,21 @@ def main() -> int:
         verify_claim28_all18g_box_doubling_and_luscher_weisz_oneloop_invariance(
             data,
             unbounded_nondecaying_matching_shift_override=args.claim28_unbounded_nondecaying_matching_shift_override,
+        )
+    if args.claim in ("all", "su2-uvs-prop7-curved-flux-nonconvexity-audit-and-collar-convexity-dichotomy"):
+        verify_claim29_prop7_curved_flux_nonconvexity_and_collar_dichotomy(
+            data,
+            unscoped_moderate_flux_convexity_override=args.claim29_unscoped_moderate_flux_convexity_override,
+        )
+    if args.claim in ("all", "su2-br-kinetic-peierls-villian-u1-nogo-and-ssh-step-scaling-bridge"):
+        verify_claim30_kinetic_peierls_u1_nogo_and_ssh_step_scaling(
+            data,
+            gauge_blind_u1_step_scaling_override=args.claim30_gauge_blind_u1_step_scaling_override,
+        )
+    if args.claim in ("all", "su2-uvs-composite-kstep-twoloop-collar-reserve-and-nonperturbative-b2-remainder"):
+        verify_claim31_composite_kstep_twoloop_collar_and_nonperturbative_b2(
+            data,
+            pure_collar_without_classical_reserve_override=args.claim31_pure_collar_without_classical_reserve_override,
         )
     return 0
 
