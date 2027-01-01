@@ -197,10 +197,10 @@ theorem mandatoryGas_split [CommRing R] (polymers : Finset P) (support : P → F
     have hdisx := core_residual_disjoint hn (mem_residualFamilies.mp hxG).2.2
     have hdisy := core_residual_disjoint hn (mem_residualFamilies.mp hyG).2.2
     have hrestx : (x.1 ∪ x.2) \ x.1 = x.2 := by
-      rw [union_sdiff_distrib,sdiff_self,empty_union,sdiff_eq_self_iff_disjoint]
+      rw [union_sdiff_distrib,Finset.sdiff_self,empty_union,sdiff_eq_self_iff_disjoint]
       exact hdisx.symm
     have hresty : (y.1 ∪ y.2) \ y.1 = y.2 := by
-      rw [union_sdiff_distrib,sdiff_self,empty_union,sdiff_eq_self_iff_disjoint]
+      rw [union_sdiff_distrib,Finset.sdiff_self,empty_union,sdiff_eq_self_iff_disjoint]
       exact hdisy.symm
     have heq2 : x.2 = y.2 := by rw [← hrestx,he,← h₁,hresty]
     cases x; cases y
