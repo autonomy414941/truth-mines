@@ -87,7 +87,6 @@ theorem target_energy_identity_of_components {F:Fields}{Ω:Set OrbitPlane}{μ Λ
   calc _ = 2*(lap μ F.k l (gradSq μ F.k w) y/2)+(lap μ F.k l (spinSq μ F) y/2)/2 := by rw [L]; ring
        _ = _ := by
          rw [W,J,firstTarget_expand,secondTarget_expand,spinDerivativeSq_expand,E,D']
-         dsimp only [w,l] at JJ ⊢
          rw [JJ]
          field_simp [nv.ne']
          ring
