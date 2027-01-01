@@ -81,11 +81,9 @@ plaquette energies are strictly below the fixed positive threshold. -/
 def allPlaquettesSmall (L : Fin 4 → ℕ) (τ : ℝ) : Set (GaugeConfig 2 L) :=
   {V | ∀ p : Plaquette4D L, 1 - halfTrace (plaquetteHolonomy V p) < τ}
 
-theorem allPlaquettesSmall_open (L : Fin 4 → ℕ) (τ : ℝ) :
+theorem allPlaquettesSmall_open (L : Fin 4 → ℕ) [∀ d, NeZero (L d)] (τ : ℝ) :
     IsOpen (allPlaquettesSmall L τ) := by
   classical
-  letI : Fintype (Plaquette4D L) := inferInstance
-  letI : Finite (Plaquette4D L) := inferInstance
   rw [show allPlaquettesSmall L τ = ⋂ p : Plaquette4D L, {V : GaugeConfig 2 L |
     1-halfTrace (plaquetteHolonomy V p) < τ} by
       ext V; simp [allPlaquettesSmall]]
