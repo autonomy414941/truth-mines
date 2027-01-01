@@ -72,7 +72,6 @@ theorem highMomentK_formula {m : ℕ} (hm : 1<m) {α : ℝ} (hα : 0≤α) :
   rw [hp]
   congr 1
   field_simp [(Real.rpow_pos_of_pos hC1 r).ne']
-  ring
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (T : ThermalTransfer H)
@@ -159,7 +158,7 @@ theorem slabContrast_hasSum {p w : ℕ} (hp : w<p) (B : H→L[ℂ]H) (c : ℝ) :
   have h : HasSum (fun i=>(T.mass p i-T.mass (2*p) i)*(slabDiagonal T w B i-c))
       (((T.mean p w B).re-1*c)-((T.mean (2*p) w B).re-1*c)) :=
     (h₁.sub h₂).congr_fun fun i=>by ring
-  convert h using 1 <;> ring
+  convert h using 1; ring
 
 /-- The precise Hölder contrast (16), assuming the genuine insertion moment
 and the source's common normalization of the slab mean at both periods.
@@ -227,7 +226,7 @@ theorem slabContrast_highMoment {p w m : ℕ} (hp : w<p) (hm : 1<m)
     _ = |∑' i,(T.mass p i-T.mass (2*p) i)*X i| :=
       congrArg abs (slabContrast_hasSum T hp B c).tsum_eq.symm
     _ ≤ ∑' i,|(T.mass p i-T.mass (2*p) i)*X i| := by
-      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm (by simpa only [Real.norm_eq_abs] using hnorm)
+      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm (f:=fun i=>(T.mass p i-T.mass (2*p) i)*X i) (by simpa only [Real.norm_eq_abs] using hnorm)
     _ = ∑' i,f i*g i := tsum_congr fun i=>(hprod i).symm
     _ ≤ _ := hholder.trans (mul_le_mul h₁ h₂ (Real.rpow_nonneg
       (tsum_nonneg fun i=>Real.rpow_nonneg (hg i) _) _) hR)

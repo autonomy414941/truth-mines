@@ -33,7 +33,7 @@ private theorem continuous_cintegral {F : Type*} [NormedAddCommGroup F] [NormedS
   exact continuous_integral.comp (ContinuousMap.toLp 1 μ ℝ).continuous
 
 /-- One actual integrated intermediate spatial slice. -/
-def kernelConvolve (K L : C(X×X,ℂ)) : C(X×X,ℂ) := by
+@[no_expose] def kernelConvolve (K L : C(X×X,ℂ)) : C(X×X,ℂ) := by
   let F (z : X×X) : C(X,ℂ) := ⟨fun y=>K (z.1,y)*L (y,z.2),by fun_prop⟩
   have hF : Continuous F := by
     apply ContinuousMap.continuous_of_continuous_uncurry
@@ -41,9 +41,11 @@ def kernelConvolve (K L : C(X×X,ℂ)) : C(X×X,ℂ) := by
     fun_prop
   exact ⟨fun z=>∫ y,K (z.1,y)*L (y,z.2) ∂μ,(continuous_cintegral μ).comp hF⟩
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelConvolve_apply (K L : C(X×X,ℂ)) (x z : X) :
     kernelConvolve μ K L (x,z)=∫ y,K (x,y)*L (y,z) ∂μ := rfl
 
+omit [SecondCountableTopology X] in
 private theorem kernelToContinuous_toLp (K : C(X×X,ℂ)) (f : C(X,ℂ)) (x : X) :
     kernelToContinuous μ K (ContinuousMap.toLp 2 μ ℂ f) x =
       ∫ y,K (x,y)*f y ∂μ := by
@@ -57,6 +59,7 @@ private theorem compact_integrable {F : Type*} [NormedAddCommGroup F] (f : X→F
     (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
+section Multiplication
 variable [T2Space X] [μ.WeaklyRegular]
 
 /-- Actual operator multiplication agrees with integration of the intermediate
@@ -81,9 +84,9 @@ theorem kernelToL2_convolve (K L : C(X×X,ℂ)) :
     ext x
     rw [kernelToContinuous_toLp,kernelToContinuous_toLp]
     simp_rw [kernelConvolve_apply,kernelToContinuous_toLp]
+    have hc : Continuous (fun q : X×X=>K (x,q.1)*L (q.1,q.2)*g q.2) := by fun_prop
     have hInt : Integrable (fun q : X×X=>K (x,q.1)*L (q.1,q.2)*g q.2) (μ.prod μ) :=
-      (show Continuous (fun q : X×X=>K (x,q.1)*L (q.1,q.2)*g q.2) by fun_prop)
-        .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     calc
       _ = ∫ z,∫ y,K (x,y)*L (y,z)*g z ∂μ ∂μ := by
         apply integral_congr_ae
@@ -93,10 +96,13 @@ theorem kernelToL2_convolve (K L : C(X×X,ℂ)) :
       _ = _ := by
         apply integral_congr_ae
         refine Eventually.of_forall fun y=>?_
+        change (∫ z,K (x,y)*L (y,z)*g z ∂μ)=K (x,y)*(∫ z,L (y,z)*g z ∂μ)
         rw [← integral_const_mul]
         apply integral_congr_ae
         exact Eventually.of_forall fun z=>mul_assoc _ _ _
   exact congrFun he f
+
+end Multiplication
 
 /-- Positive powers of a kernel; index n represents the n+1 power. There is
 no artificial continuous identity (Dirac) kernel. -/
@@ -104,18 +110,24 @@ def kernelPower (K : C(X×X,ℂ)) : ℕ→C(X×X,ℂ)
   | 0=>K
   | n+1=>kernelConvolve μ K (kernelPower K n)
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelPower_zero (K : C(X×X,ℂ)) : kernelPower μ K 0=K := rfl
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure μ] in
 @[simp] theorem kernelPower_succ (K : C(X×X,ℂ)) (n : ℕ) :
     kernelPower μ K (n+1)=kernelConvolve μ K (kernelPower μ K n) := rfl
+
+section MultiplicationPower
+variable [T2Space X] [μ.WeaklyRegular]
 
 theorem kernelToL2_power (K : C(X×X,ℂ)) (n : ℕ) :
     kernelToL2 μ (kernelPower μ K n) = (kernelToL2 μ K)^(n+1) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [kernelPower_succ,kernelToL2_convolve,ih,pow_succ']
+  | succ n ih => rw [kernelPower_succ,kernelToL2_convolve,ih,pow_succ' _ (n+1)]
 
-omit [T2Space X] [μ.WeaklyRegular] in
+end MultiplicationPower
+
 theorem kernelPower_rightInvariant (K : C(X×X,ℂ)) (g : X→X)
     (hg : ∀ x y,K (x,g y)=K (x,y)) (n : ℕ) (x y : X) :
     kernelPower μ K n (x,g y)=kernelPower μ K n (x,y) := by
@@ -130,26 +142,23 @@ theorem kernelPower_rightInvariant (K : C(X×X,ℂ)) (g : X→X)
 def NonnegativeKernel (K : C(X×X,ℂ)) : Prop :=
   ∀ z,K z=((K z).re:ℂ) ∧ 0≤(K z).re
 
-omit [T2Space X] [μ.WeaklyRegular] in
 theorem nonnegative_convolve {K L : C(X×X,ℂ)} (hK : NonnegativeKernel K)
     (hL : NonnegativeKernel L) : NonnegativeKernel (kernelConvolve μ K L) := by
   rintro ⟨x,y⟩
   have h : kernelConvolve μ K L (x,y) =
       ((∫ z,(K (x,z)).re*(L (z,y)).re ∂μ):ℝ) := by
-    rw [kernelConvolve_apply,integral_complex_ofReal]
+    rw [kernelConvolve_apply,← integral_complex_ofReal]
     apply integral_congr_ae
-    exact Eventually.of_forall fun z=>by nth_rw 1 [(hK (x,z)).1,(hL (z,y)).1];rfl
+    exact Eventually.of_forall fun z=>by rw [Complex.ofReal_mul]; exact congrArg₂ (·*·) (hK _).1 (hL _).1
   rw [h,Complex.ofReal_re]
   exact ⟨rfl,integral_nonneg fun z=>mul_nonneg (hK _).2 (hL _).2⟩
 
-omit [T2Space X] [μ.WeaklyRegular] in
 theorem kernelPower_nonnegative {K : C(X×X,ℂ)} (hK : NonnegativeKernel K) (n : ℕ) :
     NonnegativeKernel (kernelPower μ K n) := by
   induction n with
   | zero => exact hK
   | succ n ih => exact nonnegative_convolve μ hK ih
 
-omit [T2Space X] [μ.WeaklyRegular] in
 theorem kernelPower_dominated (J K : C(X×X,ℂ)) (R : ℝ) (hR : 0≤R)
     (hK : NonnegativeKernel K) (h : ∀ z,‖J z‖≤R*(K z).re) (n : ℕ) (z : X×X) :
     ‖kernelPower μ J n z‖≤R^(n+1)*(kernelPower μ K n z).re := by
@@ -178,7 +187,9 @@ theorem kernelPower_dominated (J K : C(X×X,ℂ)) (R : ℝ) (hR : 0≤R)
           ← integral_re (compact_integrable μ _ (by fun_prop))]
         congr 1
         apply integral_congr_ae
-        exact Eventually.of_forall fun t=>by nth_rw 2 [(hK (x,t)).1,(hN (t,y)).1];simp
+        exact Eventually.of_forall fun t=>by
+          have hz : (K (x,t)).im=0 := by nth_rw 1 [(hK (x,t)).1]; simp
+          simp [Complex.mul_re,hz]
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
