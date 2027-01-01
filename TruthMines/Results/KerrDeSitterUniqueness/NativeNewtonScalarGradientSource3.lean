@@ -119,7 +119,8 @@ theorem scalarSource_gradient3 {R:ℝ}(_hR:0<R)(c:Euclidean 3)(F:Euclidean 3→�
         _≤Real.sqrt 3*(C*P*‖x-y‖^(1/3:ℝ)):=by
           apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
           have Q:=hHolder f0 h0 h0I x y
-          norm_num at Q
+          change ‖fderiv ℝ N x-fderiv ℝ N y‖≤C*P*‖x-y‖^(1-(3:ℝ)/(9/2)) at Q
+          rw [show (1:ℝ)-3/(9/2)=1/3 by norm_num] at Q
           exact Q
         _=_:=by change _=Real.sqrt 3*C*P*‖x-y‖^(1/3:ℝ);ring
     exact_mod_cast J
