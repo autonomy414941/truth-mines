@@ -26,7 +26,7 @@ theorem radialSplit4_volume :
   let h2:=volume_preserving_piFinSuccAbove (fun _ : Fin 4=>ℝ) 3
   let h3:=(MeasurePreserving.id (volume:Measure ℝ)).prod (PiLp.volume_preserving_toLp (Fin 3))
   let h4:MeasurePreserving Prod.swap ((volume:Measure ℝ).prod (volume:Measure E₃))
-      ((volume:Measure E₃).prod (volume:Measure ℝ)):=measurePreserving_swap
+      ((volume:Measure E₃).prod (volume:Measure ℝ)):=Measure.measurePreserving_swap
   have H:=h4.comp (h3.comp (h2.comp h1))
   have E:(Prod.swap ∘ Prod.map id (WithLp.toLp 2) ∘
       MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4=>ℝ) 3 ∘ WithLp.ofLp)=radialSplit4:=by
@@ -85,15 +85,22 @@ private theorem newton_lintegral_polar3 {f:E₃→ℝ≥0∞}(hf:Measurable f):
     _=∫⁻ x:({(0:E₃)}ᶜ:Set E₃),f x.val ∂volume.comap Subtype.val:=by
         rw [lintegral_subtype_comap (measurableSet_singleton _).compl,restrict_compl_singleton]
     _=∫⁻ p,F p ∂(surfaceMeasure 3).prod (Measure.volumeIoiPow 2):=by
-        rw [←he.lintegral_comp hF];simp [F,e]
+        rw [←he.lintegral_comp hF]
+        apply lintegral_congr
+        intro x
+        change f x.val=f (e.symm (e x)).val
+        rw [e.symm_apply_apply]
     _=∫⁻ r:Ioi (0:ℝ),(∫⁻ w:UnitSphere 3,f ((r:ℝ)•(w:E₃)) ∂surfaceMeasure 3)
         ∂Measure.volumeIoiPow 2:=by
         rw [lintegral_prod_symm _ hF.aemeasurable]
         rfl
     _=_:=by
+      have hG:Measurable (fun p:Ioi (0:ℝ)×UnitSphere 3=>f ((p.1:ℝ)•(p.2:E₃))):=
+        hf.comp (((continuous_subtype_val.comp continuous_fst).smul
+          (continuous_subtype_val.comp continuous_snd)).measurable)
       have hm:Measurable (fun r:Ioi (0:ℝ)=>
           ∫⁻ w:UnitSphere 3,f ((r:ℝ)•(w:E₃)) ∂surfaceMeasure 3):=
-        Measurable.lintegral_prod_right' (by fun_prop)
+        hG.lintegral_prod_right'
       rw [Measure.volumeIoiPow,lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hm]
       rw [lintegral_subtype_comap measurableSet_Ioi]
       rfl
@@ -136,7 +143,10 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
   let c:=newtonFlatPoint z
   let G: E₂→ℝ:=(ball c ε).indicator f
   have Gm:Measurable G:=hf.indicator measurableSet_ball
-  have Gn(x:E₂):0≤G x:=by simp [G,indicator,hn];split <;> simp [hn]
+  have Gn(x:E₂):0≤G x:=by
+    by_cases hx:x∈ball c ε
+    · exact (indicator_of_mem hx f).symm ▸ hn x
+    · simp [G,indicator_of_notMem hx]
   let F:=fun p:E₃×ℝ=>ENNReal.ofReal ((‖a-p.1‖^2+(y-p.2)^2)⁻¹*
     G (microscopicEuclidean (‖p.1‖,p.2)))
   have Fm:Measurable F:=by
@@ -161,29 +171,29 @@ theorem horizonNewton_lintegral_le_log (z:E₄)(f:E₂→ℝ)
       change ENNReal.ofReal ((‖z-w‖^2)⁻¹*f (newtonFlatPoint w))≤
         ENNReal.ofReal ((‖a-radialProj4 w‖^2+(y-w 3)^2)⁻¹*G (newtonFlatPoint w))
       rw [E,show G (newtonFlatPoint w)=f (newtonFlatPoint w) from indicator_of_mem hx _]
-    · rw [indicator_of_notMem hw];exact zero_le _
+    · rw [indicator_of_notMem hw];exact bot_le
   apply upper.trans
   rw [radialSplit4_volume.lintegral_comp Fm,lintegral_prod_symm _ Fm.aemeasurable]
-  let P:=fun p:ℝ×ℝ=>ENNReal.ofReal (newtonLogConstant R*
-    newtonLogSq (‖c-microscopicEuclidean p‖^2)*G (microscopicEuclidean p))
-  have Pm:Measurable P:=ENNReal.measurable_ofReal.comp (Measurable.mul
-    (by unfold newtonLogSq;fun_prop) (Gm.comp microscopicMeasureEquiv.measurable))
+  let K:=fun x:E₂=>ENNReal.ofReal (newtonLogConstant R*newtonLogSq (‖c-x‖^2)*G x)
+  have Km:Measurable K:=by
+    unfold K
+    exact ENNReal.measurable_ofReal.comp (Measurable.mul (by unfold newtonLogSq;fun_prop) Gm)
+  let P:=fun p:ℝ×ℝ=>K (microscopicMeasureEquiv p)
+  have Pm:Measurable P:=Km.comp microscopicMeasureEquiv.measurable
   have fin:(∫⁻ s,∫⁻ r,P (r,s))=
       ∫⁻ x in ball c ε,ENNReal.ofReal (newtonLogConstant R*newtonLogSq (‖c-x‖^2)*f x):=by
     rw [←lintegral_prod_symm _ Pm.aemeasurable,←Measure.volume_eq_prod]
-    have E:(fun x:E₂=>ENNReal.ofReal (newtonLogConstant R*newtonLogSq (‖c-x‖^2)*G x)).comp
-        microscopicMeasureEquiv=P:=rfl
-    rw [←E,microscopicMeasureEquiv_preserving.lintegral_comp (by
-      apply ENNReal.measurable_ofReal.comp (Measurable.mul _ Gm)
-      unfold newtonLogSq;fun_prop)]
+    change (∫⁻ p,K (microscopicMeasureEquiv p))=_
+    rw [microscopicMeasureEquiv_preserving.lintegral_comp Km]
     rw [←lintegral_indicator measurableSet_ball]
     apply lintegral_congr
     intro x
-    by_cases hx:x∈ball c ε <;> simp [G,indicator,hx]
+    by_cases hx:x∈ball c ε <;> simp [K,G,indicator,hx]
   rw [←fin]
   apply lintegral_mono_ae
   filter_upwards [(volume:Measure ℝ).ae_ne y] with s hsy
-  rw [newton_lintegral_polar3 (Fm.comp measurable_prodMk_right)]
+  have hp3:=newton_lintegral_polar3 (f:=fun w=>F (w,s)) (Fm.comp measurable_prodMk_right)
+  rw [hp3]
   apply le_trans _ (lintegral_mono_set (subset_univ (Ioi (0:ℝ))))
   apply lintegral_mono_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
