@@ -124,10 +124,12 @@ theorem staticEdgeGlobalLog_bounds_of_positive_density {r m M:ℝ}(hr:0<r)(hm:0<
     have hInvx:(g x)⁻¹≤m⁻¹:=by simpa only [one_div] using one_div_le_one_div_of_le hm hxB.1
     have hProd:m*m≤g x*g y:=mul_le_mul hxB.1 hyB.1 hm.le hxp.le
     have hInvDiff:|(g x)⁻¹-(g y)⁻¹|≤((K:ℝ)/m^2)*dist x y:=by
-      have E:(g x)⁻¹-(g y)⁻¹=(g y-g x)/(g x*g y):=by field_simp [hxp.ne',hyp.ne'];ring
+      have E:(g x)⁻¹-(g y)⁻¹=(g y-g x)/(g x*g y):=by field_simp [hxp.ne',hyp.ne']
       rw [E,abs_div,abs_of_pos (mul_pos hxp hyp),abs_sub_comm]
-      have J:|g x-g y|/(g x*g y)≤((K:ℝ)*dist x y)/(m*m):=
-        div_le_div_of_nonneg_of_le (abs_nonneg _) hLip (mul_pos hm hm) hProd
+      have J:|g x-g y|/(g x*g y)≤((K:ℝ)*dist x y)/(m*m):=by
+        calc
+          _≤((K:ℝ)*dist x y)/(g x*g y):=div_le_div_of_nonneg_right hLip (mul_nonneg hxp.le hyp.le)
+          _≤_:=div_le_div_of_nonneg_left (by positivity) (mul_pos hm hm) hProd
       exact J.trans_eq (by ring)
     have hdist:dist x y≤r:=by
       have J:=dist_triangle x o y
@@ -155,7 +157,9 @@ theorem staticEdgeGlobalLog_bounds_of_positive_density {r m M:ℝ}(hr:0<r)(hm:0<
         ‖((g x)⁻¹-(g y)⁻¹) • fderiv ℝ g y‖:=norm_add_le _ _
       _≤m⁻¹*((K:ℝ)*dist x y^(4/5:ℝ))+((K:ℝ)/m^2*dist x y)*(K:ℝ):=add_le_add hA hB'
       _≤m⁻¹*((K:ℝ)*dist x y^(4/5:ℝ))+((K:ℝ)/m^2*(r^(1/5:ℝ)*dist x y^(4/5:ℝ)))*(K:ℝ):=
-        add_le_add_left (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp (by positivity)) K.coe_nonneg) _
+        by
+          have hK:0≤(K:ℝ)/m^2:=by positivity
+          exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp hK) K.coe_nonneg)
       _=_:=by change _=H0*dist x y^((4/5:ℝ≥0):ℝ);norm_num [H0];ring
 
 /-- Uniform local bounds on the genuine global logarithmic density
