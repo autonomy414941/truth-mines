@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.YangMills4DMassGap.RenyiAngleSpectral
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-! # Even insertion moments without a commutation assumption
