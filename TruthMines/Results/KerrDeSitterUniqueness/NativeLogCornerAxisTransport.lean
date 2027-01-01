@@ -147,6 +147,7 @@ theorem logCornerAxisGradient_compare (S : Space) (left north : Bool) {r0 : ℝ}
     rw [he,norm_neg]
     apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
     intro v
+    change ‖v 0‖≤1*‖v‖
     simpa only [one_mul] using PiLp.norm_apply_le v (0:Fin 2)
   have he : logCornerSigma S left north r0∘euclideanPlane=f+g := by
     funext x
