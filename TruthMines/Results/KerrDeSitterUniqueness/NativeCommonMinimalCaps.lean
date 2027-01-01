@@ -69,9 +69,10 @@ theorem native_right_horizon_common_minimal_caps
     have K:=finiteAreaDistance_triangle (μ:=S.μ) cv cp hF sd (pd 0 ⟨le_rfl,Real.pi_pos.le⟩) nd
     change d (0,Real.pi) (Real.pi,0)≤d (0,Real.pi) (0,0)+d (0,0) (Real.pi,0) at H
     change d (0,Real.pi) (0,0)≤d (0,Real.pi) (Real.pi,0)+d (Real.pi,0) (0,0) at K
-    rw [rod_distance_symmetric S.μ F (0,Real.pi) (0,0),zn,add_zero] at H
-    rw [rod_distance_symmetric S.μ F (0,Real.pi) (0,0),
-      rod_distance_symmetric S.μ F (Real.pi,0) (0,0),zn,add_zero] at K
+    have M:d (0,Real.pi) (0,0)=m:=rod_distance_symmetric S.μ F (0,Real.pi) (0,0)
+    have Z:d (Real.pi,0) (0,0)=d (0,0) (Real.pi,0):=rod_distance_symmetric S.μ F (Real.pi,0) (0,0)
+    rw [M,zn,add_zero] at H
+    rw [M,Z,zn,add_zero] at K
     exact le_antisymm H K
   have gc:ContinuousOn g (Icc (0:ℝ) Real.pi):=
     (continuous_finiteAreaDistance (μ:=S.μ) cv cp hF sd).comp
