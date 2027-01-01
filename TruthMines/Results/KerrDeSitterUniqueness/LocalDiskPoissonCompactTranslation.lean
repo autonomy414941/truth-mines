@@ -151,8 +151,8 @@ theorem bounded_poisson_firstjet_uniform_modulus {R M N : ℝ}
   have hlap : Laplacian.laplacian w=(fun y=>Laplacian.laplacian u (y+h))-Laplacian.laplacian u := by
     funext y
     change Laplacian.laplacian ((fun p=>u (p+h))-u) y=_
-    rw [( (hu.comp (contDiff_id.add contDiff_const)).contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤∞)).laplacian_sub
-      (hu.contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤∞)),laplacian_translate]
+    rw [( (hu.comp (contDiff_id.add contDiff_const)).contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤(∞:ℕ∞ω))).laplacian_sub
+      (hu.contDiffAt.of_le (by norm_num : (2:ℕ∞ω)≤(∞:ℕ∞ω))),laplacian_translate]
     rfl
   have hsub (a : Plane) (ha : a∈closedBall c R) : ball a r⊆ball c (3*R) := by
     intro y hy
