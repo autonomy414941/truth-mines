@@ -74,7 +74,11 @@ theorem mem_residualFamilies {polymers : Finset P} {support : P → Finset X}
         ∀ p ∈ G, Disjoint (support p) (covered support F) := by
   classical
   simp only [residualFamilies, mem_filter, mem_powerset, available, subset_iff, mem_filter]
-  tauto
+  constructor
+  · rintro ⟨hs,hi⟩
+    exact ⟨fun p hp => (hs hp).1,hi,fun p hp => (hs hp).2⟩
+  · rintro ⟨hs,hi,hd⟩
+    exact ⟨fun p hp => ⟨hs hp,hd p hp⟩,hi⟩
 
 theorem meetingPart_mem_forcedCores {polymers : Finset P} {support : P → Finset X}
     {bad : Finset X} {F : Finset P} (hF : F ∈ coverFamilies polymers support bad) :
@@ -99,6 +103,7 @@ theorem support_disjoint_of_indep {support : P → Finset X} {F : Finset P}
   by_contra hd
   exact hF hp hq hne ⟨hne,hd⟩
 
+open Classical in
 theorem residual_part_mem {polymers : Finset P} {support : P → Finset X}
     {bad : Finset X} {F : Finset P} (hF : F ∈ coverFamilies polymers support bad) :
     F \ meetingPart support bad F ∈ residualFamilies polymers support (meetingPart support bad F) := by
@@ -121,6 +126,7 @@ theorem core_residual_disjoint {support : P → Finset X} {F G : Finset P}
   obtain ⟨x,hx⟩ := hn p
   exact disjoint_left.mp (hG p hpG) hx (mem_biUnion.mpr ⟨p,hpF,hx⟩)
 
+open Classical in
 theorem core_residual_union_mem {polymers : Finset P} {support : P → Finset X}
     {bad : Finset X} {F G : Finset P} (hF : F ∈ forcedCores polymers support bad)
     (hG : G ∈ residualFamilies polymers support F) :
@@ -142,6 +148,7 @@ theorem core_residual_union_mem {polymers : Finset P} {support : P → Finset X}
     obtain ⟨p,hp,hxp⟩ := mem_biUnion.mp (hcov hx)
     exact mem_biUnion.mpr ⟨p,mem_union_left _ hp,hxp⟩
 
+open Classical in
 theorem meetingPart_union_eq {polymers : Finset P} {support : P → Finset X}
     {bad : Finset X} {F G : Finset P} (hF : F ∈ forcedCores polymers support bad)
     (hG : G ∈ residualFamilies polymers support F) :
@@ -201,7 +208,8 @@ theorem mandatoryGas_split [CommRing R] (polymers : Finset P) (support : P → F
   · intro F hF
     refine ⟨⟨meetingPart support bad F,F \ meetingPart support bad F⟩,
       mem_sigma.mpr ⟨meetingPart_mem_forcedCores hF,residual_part_mem hF⟩,?_⟩
-    rw [union_sdiff_of_subset (filter_subset _ _)]
+    change meetingPart support bad F ∪ (F \ meetingPart support bad F) = F
+    exact union_sdiff_of_subset (filter_subset _ _)
   · intro x hx
     have hd := core_residual_disjoint hn (mem_residualFamilies.mp (mem_sigma.mp hx).2).2.2
     exact (prod_union hd).symm
