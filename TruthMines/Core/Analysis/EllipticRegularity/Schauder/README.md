@@ -120,13 +120,17 @@ charts and their inverse use Mathlib's native sphere stereographic
 maps. `changeCutoffEquiv` fixes the underlying sphere functions and
 gives equivalent complete norms for all admissible choices of cutoff.
 The class is therefore the ordinary manifold big Hölder class, not
-only a class of smooth or polynomial functions.
+only a class of smooth or polynomial functions. A fixed family of four
+compact chart cutoffs gives a norm equivalent to the embedded norm,
+with uniform upper and lower bounds for the sum of the genuine chart
+Hölder norms (`exists_sphereProductHolder_atlasNormEquivalence`).
 
 The actual Laplacian on M is implemented by the Euclidean Hessian of
 the degree-zero radial extension. The normal directions have zero
 second radial derivative; an adapted orthonormal basis exists and
-its remaining vectors are tangent to the product. The tangent-trace
-formula identifies the genuine scalar round-product Laplacian. The
+its remaining vectors are tangent to the product. The adapted tangent-trace formula sums only over vectors orthogonal
+to both normals and identifies the genuine scalar round-product
+Laplacian (`laplaceCLM_adaptedTangentTrace`). The
 shifted operator is a continuous linear map from order m+2 to m.
 
 The full a priori theorem `exists_intrinsicSphereProductSchauder` holds
@@ -166,8 +170,8 @@ estimate.
 | Main modules | Interfaces |
 | --- | --- |
 | `SphereProductHolder`, `SphereProductExtension` | `sphereProduct`, `SphereProductHolder`, `exists_restrict_iff`, `changeCutoffEquiv` |
-| `SphereProductCharts`, `SphereProductAtlasHolder` | genuine Mathlib stereographic charts, `exists_sphereProductHolder_iff_atlas` |
-| `SphereProductLaplace`, `SphereProductTangentTrace` | `laplaceCLM`, `laplaceCLM_homogeneous`, `exists_sphereAdaptedBasis`, `laplaceCLM_tangentTrace` |
+| `SphereProductCharts`, `SphereProductAtlasHolder` | genuine Mathlib stereographic charts, `exists_sphereProductHolder_iff_atlas`, `exists_sphereProductHolder_atlasNormEquivalence` |
+| `SphereProductLaplace`, `SphereProductTangentTrace` | `laplaceCLM`, `laplaceCLM_homogeneous`, `exists_sphereAdaptedBasis`, `laplaceCLM_tangentTrace`, `laplaceCLM_adaptedTangentTrace` |
 | `SphereProductSchauder`, `SphereProductIntrinsicNorm` | `exists_sphereProductSchauder_lower`, `exists_sphereProductSchauder`, `exists_intrinsicSphereProductSchauder` |
 
 ## Full round-product solvability and Fredholm index
@@ -267,11 +271,12 @@ precisely the functions with zero weighted mean for sinⁱ θ sinʲ y on
 linear isomorphism. It is Fredholm of index zero for every real shift in
 Mathlib's genuine Fredholm sense. These are actual proved solvability
 statements for the zonal application, not assumed consequences of a
-general compact PDE theorem. The positive-shift inverse uses the
-convention Δ_M − ν rather than ν − Δ_M.
+general compact PDE theorem. The two zero-shift ranges use the same normalized mean on invariant
+functions, by the exact comparison `zonalLift_surfaceMean`. The
+positive-shift inverse uses the convention Δ_M − ν rather than ν − Δ_M.
 
-For existence, weighted integration by parts proves the exact kernel
-theorem. The operator acts triangularly on cosine monomials, so every
+For angular existence we retain a separate constructive argument:
+weighted integration by parts proves the exact kernel theorem. The operator acts triangularly on cosine monomials, so every
 polynomial forcing can be solved (with the weighted mean removed when
 needed). Genuine Fejér approximations of the forcing have bounded
 Hölder norms and uniformly convergent jets, not highest-norm density.
@@ -288,8 +293,8 @@ periods give the equation everywhere.
 | `AngularMean`, `AngularGreen`, `AngularKernel` | `angularMeanCLM`, `AngularMeanZero`, native weighted energy and kernel identities |
 | `CosineOperator`, `PolynomialSolves` | triangular action, exact polynomial solution |
 | `FejerProbability`, `FejerModes`, `FejerJets`, `FejerPolynomials` | `fejerPolynomial_mem`, `fejerPolynomial_norm`, `fejerPolynomial_uniform_jets` |
-| `AngularCoercivity`, `AngularSolves` | normalized coercive bound and `exists_weightedAngular_solution` |
-| `AngularFredholm`, `AngularAllRealFredholm`, `AngularEstimateAll` | `weightedAngularEquiv_pos`, `weightedAngularEquiv_zero`, `weightedAngular_range_zero`, `weightedAngular_ker_zero_eq`, `weightedAngular_isFredholm_index_zero`, `weightedAngular_isFredholm_index_zero_allShifts`, `exists_weightedAngular_schauder_estimate` |
+| `AngularCoercivity`, `AngularSolves` | `exists_angular_coercive`, `exists_weightedAngular_solution` |
+| `AngularFredholm`, `AngularAllRealFredholm`, `SphereProductAngularMean` | `weightedAngularEquiv_pos`, `weightedAngularEquiv_zero`, `weightedAngular_range_zero`, `weightedAngular_ker_zero_eq`, `weightedAngular_isFredholm_index_zero`, `weightedAngular_isFredholm_index_zero_allShifts`, `zonalLift_surfaceMean` |
 
 The angular expression and eigenvalues are the classical Gegenbauer
 case (parameter i/2) and Chebyshev case i=0:

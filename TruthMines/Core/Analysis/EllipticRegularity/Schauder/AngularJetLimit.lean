@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.PolynomialSolves
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.EuclideanResolvent
-public import TruthMines.Core.Analysis.HolderSpaces.PeriodicEhrling
+public import TruthMines.Core.Analysis.HolderSpaces.PeriodicUniformNorm
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
 
 /-! # Continuity of the angular equation and weighted mean under uniform jets -/

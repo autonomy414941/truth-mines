@@ -139,9 +139,9 @@ theorem homogeneous_normalY_second_zero (hk : 0<k)
   rw [(hEq.iteratedDeriv 2).eq_of_nhds,iteratedDeriv_const]
   simp
 
-/-- The sphere shifted Laplacian is precisely the trace of the actual
-ambient Hessian of the degree-zero extension on the tangent space,
-minus the constant shift. Adapted orthonormal bases exist as above. -/
+/-- The ambient trace of the degree-zero extension is independent of
+the basis. Any basis vectors that are radial normals contribute zero.
+For an adapted tangent-only sum, see `laplaceCLM_adaptedTangentTrace`. -/
 theorem laplaceCLM_tangentTrace (hk : 0<k) (hα : α≤1) (ν : ℝ)
     (u : SphereProductHolder χ (m+2) α) {z : P} (hz : z∈sphereProduct k)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ P) :
@@ -171,6 +171,38 @@ theorem laplaceCLM_tangentTrace (hk : 0<k) (hα : α≤1) (ν : ℝ)
     · rw [hx,homogeneous_normalX_second_zero hk u hz]
     · rw [hy,homogeneous_normalY_second_zero hk u hz]
   · rfl
+
+/-- In an adapted basis the sum runs exactly over tangent directions:
+each summand is orthogonal to both radial normals. Such bases exist by
+`exists_sphereAdaptedBasis`. -/
+theorem laplaceCLM_adaptedTangentTrace (hk : 0<k) (hα : α≤1) (ν : ℝ)
+    (u : SphereProductHolder χ (m+2) α) {z : P} (hz : z∈sphereProduct k)
+    {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ P) (sx sy : ι)
+    (hx : b sx=sphereNormalX k z) (hy : b sy=sphereNormalY z) :
+    (∀ s∈Finset.univ.filter (fun s=>s≠sx ∧ s≠sy),
+      ⟪b s,sphereNormalX k z⟫_ℝ=0 ∧ ⟪b s,sphereNormalY z⟫_ℝ=0) ∧
+      (laplaceCLM hk hα χ ν u).val z =
+      (∑ s ∈ Finset.univ.filter (fun s=>s≠sx ∧ s≠sy),
+        iteratedFDeriv ℝ 2 (homogeneous u) z (fun _=>b s)) - ν*u.val z := by
+  classical
+  refine ⟨?_,?_⟩
+  · intro s hs
+    have he := (Finset.mem_filter.mp hs).2
+    exact sphereAdaptedBasis_tangent b sx sy s hx hy he.1 he.2
+  · rw [laplaceCLM_tangentTrace hk hα ν u hz b, Finset.sum_filter]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro s _
+    have hbi : Function.Injective b := b.orthonormal.linearIndependent.injective
+    by_cases hsx : s=sx
+    · subst s
+      simp [hx]
+    · by_cases hsy : s=sy
+      · subst s
+        simp [hy]
+      · have hX : b s≠sphereNormalX k z := fun h=>hsx (hbi (h.trans hx.symm))
+        have hY : b s≠sphereNormalY z := fun h=>hsy (hbi (h.trans hy.symm))
+        simp [hsx,hsy,hX,hY]
 
 end SphereProductHolder
 end TruthMines.Core.Analysis.EllipticRegularity.Schauder

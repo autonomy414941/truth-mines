@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularSchauder
+public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularFromSphere
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularJetLimit
 
 /-! # The coercive angular estimate after removing the constant kernel -/
@@ -33,26 +33,24 @@ theorem normalized_kernel_zero (hα : 0<α) (hα₁ : α≤1) (i j : ℕ)
     rw [he,hh,zero_smul]
   · exact weightedAngularOperator_ker_pos hα hα₁ i j hk (lt_of_le_of_ne hν (Ne.symm hz)) u h
 
-/-- Uniform coercive bound on the genuine cosine-polynomial subspace,
-with the actual weighted mean-zero constraint at zero shift. Compact
+/-- Uniform coercive bound on the full angular Hölder domain, with the
+actual weighted mean-zero constraint at zero shift. Compact
 uniform jet convergence and the true kernel theorem remove the
 zeroth-order error from the Schauder estimate. -/
-theorem exists_angularPolynomial_coercive (m : ℕ) (α : ℝ≥0) (hα : 0<α) (hα₁ : α<1)
+theorem exists_angular_coercive (m : ℕ) (α : ℝ≥0) (hα : 0<α) (hα₁ : α<1)
     (i j : ℕ) {k ν : ℝ} (hk : 0<k) (hν : 0≤ν) :
-    ∃ C : ℝ,0<C ∧ ∀ u : EvenPeriodic2 (m+2) α,IsCosinePolynomial (u : ℝ × ℝ→ℝ) →
+    ∃ C : ℝ,0<C ∧ ∀ u : EvenPeriodic2 (m+2) α,
       (ν=0→angularMeanCLM i j u=0)→‖u‖≤C*‖weightedAngularOperator hα hα₁.le i j k ν u‖ := by
-  obtain ⟨A,hA,hS⟩ := exists_angularSchauder_polynomial (i:=i) (j:=j) m α hα hα₁ hk ν
+  obtain ⟨A,hA,hS⟩ := exists_weightedAngular_schauder_allShifts (i:=i) (j:=j) m α hα hα₁ hk ν
   let L := weightedAngularOperator (m:=m) hα hα₁.le i j k ν
   by_contra! h
   have he (n : ℕ) := h ((n:ℝ)+1) (by positivity)
-  choose f hf hfmean hbad using he
+  choose f hfmean hbad using he
   have hpos (n : ℕ) : 0<‖f n‖ := (mul_nonneg (by positivity) (norm_nonneg (L (f n)))).trans_lt (hbad n)
   let u : ℕ→EvenPeriodic2 (m+2) α := fun n=>‖f n‖⁻¹ • f n
   have hu (n : ℕ) : ‖u n‖=1 := by
     dsimp only [u]
     rw [norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),inv_mul_cancel₀ (hpos n).ne']
-  have hpoly (n : ℕ) : IsCosinePolynomial (u n : ℝ × ℝ→ℝ) :=
-    (nativeCosineSubmodule (m+2) α).smul_mem _ (hf n)
   have hmean (n : ℕ) (h0 : ν=0) : angularMeanCLM i j (u n)=0 := by
     dsimp only [u]
     rw [map_smul,hfmean n h0,smul_zero]
@@ -84,7 +82,7 @@ theorem exists_angularPolynomial_coercive (m : ℕ) (α : ℝ≥0) (hα : 0<α) 
   have hU := angularUniformNorm_tendsto_zero (hjets 0)
   have hsum : Tendsto (fun n=>A*(‖L (u (φ n))‖+(u (φ n)).uniformNorm)) atTop (𝓝 0) := by
     simpa using (ht.add hU).const_mul A
-  have hall (n : ℕ) : 1≤A*(‖L (u (φ n))‖+(u (φ n)).uniformNorm) := hu (φ n) ▸ hS (u (φ n)) (hpoly (φ n))
+  have hall (n : ℕ) : 1≤A*(‖L (u (φ n))‖+(u (φ n)).uniformNorm) := hu (φ n) ▸ hS (u (φ n))
   have hfalse := hsum.eventually (gt_mem_nhds (show 0<(1:ℝ) by norm_num))
   obtain ⟨N,hN⟩ := eventually_atTop.1 hfalse
   exact (not_lt_of_ge (hall N)) (hN N le_rfl)

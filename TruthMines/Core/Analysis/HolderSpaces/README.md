@@ -34,8 +34,9 @@ provides the actual angular partial derivatives and vanishing of their first
 normal derivative at the reflection axes. `UniformJetLimit`, `CompactJets` and
 `PeriodicCompact` give sequential compactness of bounded balls in the topology
 of every uniform derivative jet; the limit retains its given top Hölder bound.
-`LowerCompact`, `PeriodicEhrling`, and `CompactSupportEhrling` prove lower-order
-compact interpolation at 0 < α < 1, with the ordinary function supremum norm.
+`LowerCompact` and `CompactSupportEhrling` give lower-order compactness
+and interpolation at 0 < α < 1. `PeriodicUniformNorm` provides the
+ordinary function supremum norm of the even periodic spaces.
 `CompactSupportJets` gives bounded-jet compactness on a common compact support;
 `PeriodicCompactInclusion` gives actual compact operators for every strict
 order-lowering inclusion of the even periodic spaces. No top-order smooth

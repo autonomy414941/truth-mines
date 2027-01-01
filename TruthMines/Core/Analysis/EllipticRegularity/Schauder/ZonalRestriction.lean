@@ -109,40 +109,5 @@ theorem exists_angularCircleHolder (m : ℕ) (α : ℝ≥0) (hα : α≤1) (r s 
   rw [congrFun hT z.1,congrFun hT z.2]
   exact (arc_decomp r s z).symm
 
-/-- Quantitative restriction to the pair of great circles. This upper
-bound for the angular norm has no dependence on the chosen function. -/
-theorem exists_circleRestriction_bound (m : ℕ) (α : ℝ≥0) (hα : α≤1) (r s : ℝ) :
-    ∃ C : ℝ, 0≤C ∧ ∀ (v : BoundedHolder (AngularAmbient i j) ℝ m α)
-      (u : BoundedHolder (ℝ × ℝ) ℝ m α),
-      (u : ℝ × ℝ→ℝ)=(v : AngularAmbient i j→ℝ) ∘ angularCircle i j r s →
-      ‖u‖≤C*‖v‖ := by
-  obtain ⟨F,hF⟩ := exists_angularCircleHolder (i:=i) (j:=j) (m+1) α hα r s
-  let f := F.lowerHolder (Nat.le_succ m) hα
-  have hf : (f : ℝ × ℝ→AngularAmbient i j)=angularCircle i j r s :=
-    (BoundedHolder.coe_lowerHolder _ _ _).trans hF
-  let D := max 1 (2*‖f‖)
-  have hd : 1≤D := le_max_left _ _
-  have hD0 : 0≤D := by linarith
-  have hjets : HolderJetBoundsOn m α D (angularCircle i j r s) univ := by
-    rw [← hf]
-    have h := HolderJetBoundsOn.ofBoundedHolder f hα
-    exact ⟨h.smooth,fun n hn x hx => (h.norm_le n hn x hx).trans (le_max_right _ _),
-      fun n hn x hx y hy => (h.norm_sub_le n hn x hx y hy).trans
-       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg dist_nonneg _))⟩
-  have hLip : LipschitzWith ‖F‖₊ (angularCircle i j r s) := by
-    rw [← hF]
-    apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) (F.contDiff.differentiable (by simp))
-    intro x
-    rw [← NNReal.coe_le_coe,coe_nnnorm,← norm_iteratedFDeriv_one]
-    exact ((F.norm_le_iff ‖F‖₊).1 le_rfl).1 1 (by omega) x
-  obtain ⟨K,hK,h⟩ := HolderJetBoundsOn.exists_comp_bound (E:=ℝ × ℝ) (F:=AngularAmbient i j)
-    (G:=ℝ) m α D ‖F‖₊ hd
-  refine ⟨2*K,by positivity,?_⟩
-  intro v u hu
-  have hh := h hjets hLip.lipschitzOnWith (mapsTo_univ _ _) (show 0≤2*‖v‖ by positivity)
-    (HolderJetBoundsOn.ofBoundedHolder v hα)
-  rw [← hu] at hh
-  exact (HolderJetBoundsOn.norm_le_of_coe hh (by positivity)).trans_eq (by ring)
-
 end TruthMines.Core.Analysis.EllipticRegularity.Schauder
 end

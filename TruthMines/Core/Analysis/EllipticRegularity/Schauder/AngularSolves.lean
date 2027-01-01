@@ -29,18 +29,6 @@ theorem angularCenter_mean (hα : α≤1) (i j : ℕ) (ν : ℝ) (u : EvenPeriod
     (hν : ν=0) : angularMeanCLM i j (angularCenter hα i j ν u)=0 := by
   rw [angularCenter_apply,ite_eq_left hν,map_sub,map_smul,angularMeanCLM_one,smul_eq_mul,mul_one,sub_self]
 
-theorem angularOne_poly (m : ℕ) (α : ℝ≥0) (hα : α≤1) :
-    IsCosinePolynomial (angularOne m α hα : ℝ × ℝ→ℝ) :=
-  cosineMonomialHolder_mem hα 0 0
-
-theorem angularCenter_poly (hα : α≤1) (i j : ℕ) (ν : ℝ) (u : EvenPeriodic2 m α)
-    (hu : IsCosinePolynomial (u : ℝ × ℝ→ℝ)) :
-    IsCosinePolynomial (angularCenter hα i j ν u : ℝ × ℝ→ℝ) := by
-  rw [angularCenter_apply]
-  split
-  · exact (nativeCosineSubmodule m α).sub_mem hu ((nativeCosineSubmodule m α).smul_mem _ (angularOne_poly m α hα))
-  · exact hu
-
 theorem angularOperator_one_zero (hα : 0<α) (hα₁ : α≤1) (i j : ℕ) (k : ℝ) :
     weightedAngularOperator (m:=m) hα hα₁ i j k 0 (angularOne (m+2) α hα₁)=0 := by
   rw [angularOne,weightedAngularOperator_monomial]
@@ -91,13 +79,11 @@ theorem exists_weightedAngular_solution (hα : 0<α) (hα₁ : α<1) (i j : ℕ)
       weightedAngularOperator hα hα₁.le i j k ν u=f ∧ (ν=0→angularMeanCLM i j u=0) := by
   let L := weightedAngularOperator (m:=m) hα hα₁.le i j k ν
   let P := angularCenter (m:=m) hα₁.le i j ν
-  obtain ⟨C,hC,hB⟩ := exists_angularPolynomial_coercive m α hα hα₁ i j hk hν
+  obtain ⟨C,hC,hB⟩ := exists_angular_coercive m α hα hα₁ i j hk hν
   have hsol (N : ℕ) := exists_cosinePolynomial_solution hα hα₁.le i j hk hν
     (fejerPolynomial hα hα₁.le N f) (fejerPolynomial_mem hα hα₁.le N f)
-  choose w hw hwEq using hsol
+  choose w _hw hwEq using hsol
   let u : ℕ→EvenPeriodic2 (m+2) α := fun n=>angularCenter hα₁.le i j ν (w n)
-  have huPoly (n : ℕ) : IsCosinePolynomial (u n : ℝ × ℝ→ℝ) :=
-    angularCenter_poly hα₁.le i j ν _ (hw n)
   have huMean (n : ℕ) (h0 : ν=0) : angularMeanCLM i j (u n)=0 :=
     angularCenter_mean hα₁.le i j ν _ h0
   have huEq (n : ℕ) : L (u n)=P (fejerPolynomial hα hα₁.le n f) := by
@@ -108,7 +94,7 @@ theorem exists_weightedAngular_solution (hα : 0<α) (hα₁ : α<1) (i j : ℕ)
   let B : ℝ := C*‖P‖*(4*‖f‖)
   have hB0 : 0≤B := by dsimp [B]; positivity
   have huB (n : ℕ) : ‖u n‖≤B := by
-    have h := hB (u n) (huPoly n) (huMean n)
+    have h := hB (u n) (huMean n)
     rw [huEq] at h
     refine h.trans ?_
     unfold B

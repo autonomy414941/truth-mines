@@ -78,10 +78,13 @@ It also proves the global scalar Schauder a priori inequality on actual round
 sphere products of arbitrary positive factor dimensions, for arbitrary functions
 and real constant shifts. The complete Hölder spaces agree with genuine
 stereographic-atlas regularity, and the tangent-trace formula identifies the
-actual round-product Laplacian. The genuine zonal subspace is isomorphic to the
-even-periodic angular Hölder space; the finite-order operator conjugacy
-yields the weighted angular estimate and its positive/zero-shift Fredholm
-solvability theorem.
+actual round-product Laplacian. Positive shifts give isomorphisms, every real
+shift has Fredholm index zero, and at zero the kernel is constant and the
+range is the true surface-mean-zero space. The genuine zonal subspace is
+isomorphic to the even-periodic angular Hölder space. The operator conjugacy
+gives the weighted angular estimate; its positive/zero-shift solvability
+is also proved by direct weighted polynomial approximation, and the actual
+surface and angular means agree.
 
 ## Strong unique continuation
 

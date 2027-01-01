@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.AngularDivision
+public import TruthMines.Core.Analysis.HolderSpaces.PeriodicCompactInclusion
 import Mathlib.Analysis.Normed.Operator.Prod
 
 /-! # The actual weighted angular operator between Hölder Banach spaces -/
@@ -278,17 +279,11 @@ theorem cotDerivativeYCLM_apply (hα : 0 < α) (hα₁ : α ≤ 1)
 
 /-- Inclusion across the two derivative orders. -/
 @[no_expose] def angularInclusionCLM (hα₁ : α ≤ 1) : EvenPeriodic2 (m+2) α →L[ℝ] EvenPeriodic2 m α :=
-  ((BoundedHolder.lowerCLM (show m ≤ m+2 by omega) hα₁).comp
-    (evenPeriodicSubmodule2 (m+2) α (2*Real.pi)).subtypeL).codRestrict
-    (evenPeriodicSubmodule2 m α (2*Real.pi)) fun u => by
-      apply (mem_evenPeriodicSubmodule2_iff _ _).2
-      simp only [ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, BoundedHolder.lowerCLM_apply]
-      let U : EvenPeriodic2 (m+2) α := u
-      exact ⟨U.period_x,U.period_y,U.even_x,U.even_y⟩
+  evenPeriodicLowerCLM (by omega) hα₁
 
 @[simp] theorem angularInclusionCLM_apply (hα₁ : α ≤ 1)
     (u : EvenPeriodic2 (m+2) α) (z : Plane) :
-    angularInclusionCLM hα₁ u z = u z := BoundedHolder.lowerCLM_apply _ _ _ _
+    angularInclusionCLM hα₁ u z = u z := evenPeriodicLowerCLM_apply _ _ _ _
 
 set_option synthInstance.maxHeartbeats 350000 in
 /-- The genuine product-sphere zonal Laplacian, including regular values
