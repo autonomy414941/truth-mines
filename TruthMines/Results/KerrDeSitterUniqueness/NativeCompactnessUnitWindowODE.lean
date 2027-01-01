@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -19,7 +20,7 @@ fixed constant times one plus the interval length.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-open Set Filter Function
+open Set Filter Function MeasureTheory
 open scoped Topology Interval
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.UnitWindowODE
@@ -44,7 +45,8 @@ private theorem second_nonneg_at_min {f d dd : ℝ→ℝ}
     have hn := he htd
     rw [hda,sub_zero] at H
     have H' : d x/(x-a)<0 := H ▸ hn
-    exact (div_neg_iff_of_pos_right (sub_pos.mpr hx.1)).mp H'
+    have hh := (div_lt_iff₀ (sub_pos.mpr hx.1)).mp H'
+    simpa using hh
   obtain ⟨t,ht,ht'⟩ := exists_hasDerivAt_eq_slope f d hab
     (fun _ _=>(hf _).continuousAt.continuousWithinAt) (fun _ _=>hf _)
   have hneg' : (f b-f a)/(b-a)<0 := ht' ▸ H t ht
@@ -57,12 +59,16 @@ private theorem quadratic_upper_support {f d dd : ℝ→ℝ} {C : ℝ}
   let g (t : ℝ) := f t-d x*(t-x)-C/2*(t-x)^2
   let D (t : ℝ) := d t-d x-C*(t-x)
   have hg (t : ℝ) : HasDerivAt g (D t) t := by
-    unfold g D
-    convert (((hf t).sub (((hasDerivAt_id t).sub_const x).const_mul (d x))).sub
-      ((((hasDerivAt_id t).sub_const x).pow 2).const_mul (C/2)))) using 1 <;> ring
+    have ht : HasDerivAt (fun z:ℝ=>z-x) 1 t := (hasDerivAt_id t).sub_const x
+    have h1 : HasDerivAt (fun z:ℝ=>d x*(z-x)) (d x) t := by simpa using ht.const_mul (d x)
+    have h2 : HasDerivAt (fun z:ℝ=>C/2*(z-x)^2) (C*(t-x)) t := by
+      convert (ht.pow 2).const_mul (C/2) using 1
+      ring
+    exact ((hf t).sub h1).sub h2
   have hD (t : ℝ) : HasDerivAt D (dd t-C) t := by
-    unfold D
-    convert (((hd t).sub_const (d x)).sub (((hasDerivAt_id t).sub_const x).const_mul C)) using 1 <;> ring
+    have h1 : HasDerivAt (fun z:ℝ=>C*(z-x)) C t := by simpa using
+      ((hasDerivAt_id t).sub_const x).const_mul C
+    exact ((hd t).sub_const (d x)).sub h1
   have ha := antitone_of_hasDerivAt_nonpos hD (fun t=>sub_nonpos.mpr (hC t))
   have hx : D x=0 := by simp [D]
   have hle : g y≤g x := by
@@ -70,13 +76,13 @@ private theorem quadratic_upper_support {f d dd : ℝ→ℝ} {C : ℝ}
     · obtain ⟨t,ht,ht'⟩ := exists_hasDerivAt_eq_slope g D h
         (fun _ _=>(hg _).continuousAt.continuousWithinAt) (fun _ _=>hg _)
       have hdt : D t≤0 := (ha ht.1.le).trans_eq hx
-      have H := (div_nonpos_iff_of_pos_right (sub_pos.mpr h)).mp (ht' ▸ hdt)
+      have H := (div_le_iff₀ (sub_pos.mpr h)).mp (ht' ▸ hdt)
       linarith
     · rw [h]
     · obtain ⟨t,ht,ht'⟩ := exists_hasDerivAt_eq_slope g D h
         (fun _ _=>(hg _).continuousAt.continuousWithinAt) (fun _ _=>hg _)
       have hdt : 0≤D t := hx.symm.le.trans (ha ht.2.le)
-      have H := (div_nonneg_iff_of_pos_right (sub_pos.mpr h)).mp (ht' ▸ hdt)
+      have H := (le_div_iff₀ (sub_pos.mpr h)).mp (ht' ▸ hdt)
       linarith
   dsimp [g] at hle
   linarith
@@ -128,16 +134,17 @@ theorem periodic_coercive_bounds {C c : ℝ} (hC : 0<C) (hc : 0<c) :
     rw [hb]
     exact hmax (mem_range_self t)
   have hxx (t : ℝ) : d t ^ 2≤2*C*(f t+K) := by
-    have E := quadratic_upper_support hf hd
-      (fun t=>(hineq t).trans (by nlinarith [mul_nonneg hc.le (abs_nonneg (f t))]))
+    have hC' (t:ℝ) : dd t≤C := (hineq t).trans (by nlinarith [mul_nonneg hc.le (abs_nonneg (f t))])
+    have E := quadratic_upper_support hf hd hC'
       t (t-d t/C)
     have L := hlow (t-d t/C)
     have e : f t+d t*(t-d t/C-t)+C/2*(t-d t/C-t)^2=f t-(d t)^2/(2*C) := by
       field_simp [hC.ne']
       ring
     rw [e] at E
-    apply (div_le_iff₀ (by positivity : 0<2*C)).1
-    linarith
+    have H' : (d t)^2/(2*C)≤f t+K := by linarith
+    have T := (div_le_iff₀ (by positivity : 0<2*C)).1 H'
+    nlinarith only [T]
   let D₀ := Real.sqrt (2*C*(f b+K))
   have hDb : 0≤D₀ := Real.sqrt_nonneg _
   have hDsq : D₀^2=2*C*(f b+K) := Real.sq_sqrt (by
@@ -188,7 +195,8 @@ theorem periodic_coercive_bounds {C c : ℝ} (hC : 0<C) (hc : 0<c) :
       H'.trans (add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hDD (by positivity)))
     dsimp [B]
     constructor
-    · linarith [hlow x,hK]
+    · have hrest : 0≤C/c+((1+c)/c)*D := by positivity
+      linarith only [hlow x,hrest]
     · linarith [hmax' x,hb0,hK]
   · exact (hder x).trans hDD
 
@@ -204,7 +212,7 @@ theorem periodic_coercive_interval_energy {C c : ℝ} (hC : 0<C) (hc : 0<c) :
   refine ⟨(C+2*D)/c,by positivity,?_⟩
   intro f d dd E P hp hper hf hder hdd hco hE a b hab hbound
   have Hd := H f d dd hp hper hf hder hdd hco
-  have hi := intervalIntegral.integral_mono_on hab
+  have hi := intervalIntegral.integral_mono_on (μ:=volume) hab
     (hdd.intervalIntegrable a b)
     ((continuous_const.sub (continuous_const.mul hE)).intervalIntegrable a b) hbound
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _=>hder x) (hdd.intervalIntegrable a b)
