@@ -116,7 +116,7 @@ private theorem actual_shifted_static_source (mixed:Bool)(S:Space)(T:GlobalTwist
   obtain ⟨H0,H1,hZ⟩:=nativeCornerD0Normalized_traceless_constraints S T left north hr t hD hz
   have hpair:q z*selectedPair mixed a p z=
       selectedPair mixed q p z-q z*selectedPair mixed p p z:=by
-    cases mixed <;> simp only [selectedPair,Bool.false_eq_true,if_false,if_true,
+    cases mixed <;> simp only [selectedPair,Bool.false_eq_true,ite_false,ite_true,
       cornerMixedFirstPair,cornerTracelessFirstPair] <;> rw [hA 0,hA 1] <;>
       field_simp [hqpos.ne'] <;> ring
   change selectedSecond mixed q z=selectedSource mixed q p σ z-2*q z*selectedTwist mixed Z z∧_
