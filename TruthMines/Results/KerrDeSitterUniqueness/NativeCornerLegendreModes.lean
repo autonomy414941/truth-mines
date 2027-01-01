@@ -243,9 +243,9 @@ theorem cornerLegendreMode_equation (j:ℕ)(hj:0<j){h:OrbitPlane→ℝ}(hs:ContD
       ∫θ in (0:ℝ)..Real.pi/2,2*R θ:=by
     apply intervalIntegral.integral_congr
     intro θ hθ
-    have hθ':θ∈Icc (0:ℝ) (Real.pi/2):=uIcc_of_le (by positivity) ▸ hθ
+    have hθ':θ∈Icc (0:ℝ) (Real.pi/2):=uIcc_of_le (by positivity:0≤Real.pi/2) ▸ hθ
     have H:=hEq t θ hθ'
-    dsimp [F,G,B,R,w,A]
+    dsimp [F,G,B,R,w,A,cornerLegendreWeight]
     change Real.sin (2*θ)*q θ*orbD 0 (orbD 0 h) (t,θ)+
       a t*(Real.sin (2*θ)*q θ*orbD 0 h (t,θ))+
         q θ*orbD 1 (fun p=>Real.sin (2*p.2)*orbD 1 h p) (t,θ)=_
