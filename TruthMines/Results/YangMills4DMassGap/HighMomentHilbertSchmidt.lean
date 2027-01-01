@@ -62,6 +62,7 @@ private theorem norm_toLp_sq (f : C(X,ℂ)) :
   change v x=f x at hx
   rw [hx,inner_self_eq_norm_sq_to_K,← RCLike.ofReal_pow,RCLike.ofReal_re]
 
+omit [SecondCountableTopology X] in
 theorem kernelRow_norm_sq (K : C(X×X,ℂ)) (x : X) :
     ‖kernelRow μ K x‖^2=∫ y,‖K (x,y)‖^2 ∂μ := by
   unfold kernelRow
@@ -88,19 +89,10 @@ private theorem row_parseval {ι : Type*} (b : HilbertBasis ι ℂ G)
       (Complex.reCLM ⟪v,v⟫_ℂ) := by
     refine h.congr_fun fun i=>?_
     rw [Complex.reCLM_apply,← inner_conj_symm v (b i),RCLike.conj_mul,
-      ← RCLike.ofReal_pow,RCLike.ofReal_re]
+      ← Complex.ofReal_pow,Complex.ofReal_re]
     rw [norm_inner_symm, G.coe_inner,show (v:(Lp ℂ (2:ℝ≥0∞) μ))=kernelRow μ K x from rfl,kernelRow_inner]
-  simpa only [Complex.reCLM_apply,inner_self_eq_norm_sq_to_K,← RCLike.ofReal_pow,
-      RCLike.ofReal_re] using h'
-
-omit [SecondCountableTopology X] in
-private theorem cintegral_continuous_real : Continuous (fun f : C(X,ℝ)=>∫ x,f x ∂μ) := by
-  have he : (fun f : C(X,ℝ)=>∫ x,f x ∂μ) =
-      (fun u : Lp ℝ 1 μ=>∫ x,u x ∂μ) ∘ ContinuousMap.toLp 1 μ ℝ := by
-    funext f
-    exact (integral_congr_ae (ContinuousMap.coeFn_toLp (p:=1) μ (𝕜:=ℝ) f)).symm
-  rw [he]
-  exact continuous_integral.comp (ContinuousMap.toLp 1 μ ℝ).continuous
+  simpa only [Complex.reCLM_apply,inner_self_eq_norm_sq_to_K,← Complex.ofReal_pow,
+      Complex.ofReal_re] using h'
 
 /-- Exact Hilbert--Schmidt trace identity for the actual integral operator.
 The diagonal is the squared norm of each basis image; all sums converge. -/
@@ -121,12 +113,15 @@ theorem kernel_hasSum_hilbertSchmidt {ι : Type*} (b : HilbertBasis ι ℂ G)
     exact Finset.sum_le_sum_of_subset_of_nonneg hst (fun i _ _=>sq_nonneg _)
   have ht : Tendsto F atTop (𝓝 f) :=
     ContinuousMap.tendsto_of_monotone_of_pointwise hm fun x=>by
-      simpa only [F,ContinuousMap.sum_apply] using (row_parseval μ G b K hrows x)
-  have h := (cintegral_continuous_real μ).continuousAt.tendsto.comp ht
+      have hx := row_parseval μ G b K hrows x
+      change Tendsto (fun s : Finset ι=>∑ i∈s,q i x) atTop (𝓝 (f x)) at hx
+      simpa only [F,ContinuousMap.sum_apply] using hx
+  have h := (continuous_cintegral (F:=ℝ) μ).continuousAt.tendsto.comp ht
   have hi (i : ι) : ‖A (b i)‖^2=∫ x,q i x ∂μ := by
     change ‖(A (b i):(Lp ℂ (2:ℝ≥0∞) μ))‖^2=_
     rw [hA,show kernelToL2 μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ))=ContinuousMap.toLp 2 μ ℂ
       (kernelToContinuous μ K (b i:(Lp ℂ (2:ℝ≥0∞) μ))) from rfl,norm_toLp_sq]
+    rfl
   change Tendsto (fun s : Finset ι=>∫ x,F s x ∂μ) atTop (𝓝 (∫ x,f x ∂μ)) at h
   have he (s : Finset ι) : (∫ x,F s x ∂μ)=∑ i∈s,‖A (b i)‖^2 := by
     simp only [F,ContinuousMap.sum_apply,hi]
@@ -142,6 +137,7 @@ theorem kernel_hasSum_hilbertSchmidt {ι : Type*} (b : HilbertBasis ι ℂ G)
 
 variable [T2Space X] [μ.WeaklyRegular]
 
+omit [CompleteSpace ↥G] in
 theorem represents_power (A : G→L[ℂ]G) (K : C(X×X,ℂ))
     (hA : Represents μ G A K) (n : ℕ) :
     Represents μ G (A^(n+1)) (kernelPower μ K n) := by
@@ -165,7 +161,7 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
     (hdom : ∀ z,‖L z‖≤R*(K z).re) :
     Summable (fun i=>‖(J^(n+1)) (T.basis i)‖^2) ∧
       (∑' i,‖(J^(n+1)) (T.basis i)‖^2)≤R^(2*(n+1))*T.Z (w*(2*(n+1))) ∧
-      HasSum (fun i=>(⟪T.basis i,(J^(2*(n+1))) (T.basis i)⟫_ℂ).re)
+      HasSum (fun i=>(⟪T.basis i,((CFC.abs J)^(2*(n+1))) (T.basis i)⟫_ℂ).re)
         (∑' i,‖(J^(n+1)) (T.basis i)‖^2) := by
   have hLsum := kernel_hasSum_hilbertSchmidt μ G T.basis (J^(n+1)) (kernelPower μ L n)
     (represents_power μ G J L hL n) hrowsL
@@ -177,7 +173,7 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
       Complex.norm_real,Real.norm_of_nonneg (pow_nonneg (T.nonneg i) _),
       ← pow_mul,show w*(n+1)*2=w*(2*(n+1)) by ring]
   have hZ : T.Z (w*(2*(n+1)))=∫ x,∫ y,‖kernelPower μ K n (x,y)‖^2 ∂μ ∂μ :=
-    ((T.powers _ (by positivity)).unique (hKsum.congr_fun fun i=>(he i)))
+    ((T.powers _ (by positivity)).unique (hKsum.congr_fun fun i=>(he i).symm))
   refine ⟨hLsum.summable, ?_, ?_⟩
   · rw [hLsum.tsum_eq,hZ,← integral_const_mul]
     have hN := kernelPower_nonnegative μ hn n
@@ -193,6 +189,7 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
       exact (continuous_const.mul ((kernelRow_continuous μ _).norm.pow 2)).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
     · intro x
+      change (∫ y,‖kernelPower μ L n (x,y)‖^2 ∂μ) ≤ R^(2*(n+1))*(∫ y,‖kernelPower μ K n (x,y)‖^2 ∂μ)
       rw [← integral_const_mul]
       apply integral_mono
         ((show Continuous (fun y=>‖kernelPower μ L n (x,y)‖^2) by fun_prop).integrable_of_hasCompactSupport
@@ -206,7 +203,7 @@ theorem even_kernel_trace_bound (T : ThermalTransfer G) (w n : ℕ) (hw : 0<w)
         rw [Complex.norm_real,Real.norm_of_nonneg (hN (x,y)).2]
       simpa only [hreal,mul_pow,← pow_mul,show (n+1)*2=2*(n+1) by ring] using hh
   · refine hLsum.summable.hasSum.congr_fun fun i=>?_
-    rw [even_inner_eq J hJ (n+1),← Complex.ofReal_pow,Complex.ofReal_re]
+    rw [abs_even_power J hJ,even_inner_eq J hJ (n+1),← Complex.ofReal_pow,Complex.ofReal_re]
 
 end
 end TruthMines.Results.YangMills4DMassGap.HighMoment
