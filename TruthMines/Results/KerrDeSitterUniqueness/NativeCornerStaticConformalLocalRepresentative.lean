@@ -126,7 +126,10 @@ theorem staticCornerConformalDifference_sigma_bounds_of_local_rep
   have hzO:z∈ball c (3*R/4)∩U:=⟨by change dist z c<3*R/4;linarith [hz.2],hzU⟩
   have hd':|z 1|≤2*r:=by rw [abs_of_pos hz.1];linarith [hz.2]
   obtain ⟨w,hBw,hEq,hDer⟩:=hLocal (z 0)
-  have hval:|u z|≤(C:ℝ):=by rw [hEq hzO];exact (hBw z hzB).1
+  have hval:|u z|≤(C:ℝ):=by
+    change |staticCornerConformalDifference v σ h upper z|≤(C:ℝ)
+    rw [hEq hzO]
+    exact (hBw z hzB).1
   have hgrad:‖fderiv ℝ u z‖≤(C:ℝ):=by rw [hDer z hzO];exact (hBw z hzB).2
   have hE:z∈U→E z∈nativeCornerStrip 0 (Real.pi/2):=by
     intro hz'
