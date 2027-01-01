@@ -28,14 +28,16 @@ local notation "Cfg" => SliceSpace S N
 
 /-- Actual signed action of one step, as a function of all original links. -/
 def originalSlabScore (t : ZMod p) (U : GaugeConfig N L) : ℝ :=
-  slabScoreReal (spatialSliceAt U t)
-    (sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1)))
+  let V : Cfg := spatialSliceAt (L:=L) U t
+  let V' : Cfg := spatialSliceAt (L:=L) U (t+(1:ZMod p))
+  let W : SliceGaugeGroup (S:=S) (N:=N) := temporalVertexFieldAt (L:=L) U t
+  slabScoreReal (S:=S) (N:=N) V (sliceGauge (S:=S) (N:=N) W V')
 
 theorem continuous_originalSlabScore (t : ZMod p) :
     Continuous (originalSlabScore (N:=N) (S:=S) t) :=
-  continuous_slabScoreReal.comp ((continuous_spatialSliceAt t).prodMk
-    (continuous_sliceGauge_pair.comp ((continuous_temporalVertexFieldAt t).prodMk
-      (continuous_spatialSliceAt (t+1)))))
+  continuous_slabScoreReal.comp ((continuous_spatialSliceAt (L:=L) (N:=N) t).prodMk
+    ((continuous_sliceGauge_pair (S:=S) (N:=N)).comp ((continuous_temporalVertexFieldAt (L:=L) (N:=N) t).prodMk
+      (continuous_spatialSliceAt (L:=L) (N:=N) (t+(1:ZMod p))))))
 
 private theorem shift_cons {L' : Fin 4→ℕ} (τ t : ZMod (L' 0))
     (x : (i : Fin 3)→ZMod (L' i.succ)) :
@@ -67,7 +69,7 @@ private theorem temporalVertexFieldAt_shift (τ t : ZMod p) (U : GaugeConfig N L
 theorem originalSlabScore_shift (τ t : ZMod p) (U : GaugeConfig N L) :
     originalSlabScore t (timeShiftConfig τ U) = originalSlabScore (t+τ) U := by
   simp only [originalSlabScore,spatialSliceAt_shift,temporalVertexFieldAt_shift]
-  rw [show t+1+τ=t+τ+1 by abel]
+  try rw [show t+1+τ=t+τ+1 by abel]
 
 /-- The derivative observable summed over all steps is exactly minus
 the canonical full Wilson action. The factorization into native slabs,
@@ -75,7 +77,7 @@ including the periodic seam, is already kernel checked. -/
 theorem sum_originalSlabScore [NeZero p] [∀ i,NeZero (L i)] (U : GaugeConfig N L) :
     (∑ t : ZMod p, originalSlabScore t U) = -wilsonAction 1 U := by
   have hs (t : ZMod p) :
-      slabWilsonWeight 1 (spatialSliceAt U t) (spatialSliceAt U (t+1))
+      slabWilsonWeight (S:=S) (N:=N) 1 (spatialSliceAt U t) (spatialSliceAt U (t+(1:ZMod p)))
         (temporalVertexFieldAt U t) = Real.exp (originalSlabScore t U) := by
     apply Complex.ofReal_inj.mp
     rw [← rawWilsonSlabKernel_withLinks]
@@ -84,6 +86,7 @@ theorem sum_originalSlabScore [NeZero p] [∀ i,NeZero (L i)] (U : GaugeConfig N
       sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t+1)))
     have he := NormedSpace.map_exp (ContinuousMap.evalAlgHom ℂ ℂ z)
       (continuous_eval_const z) ((1:ℂ) • slabScore (S:=S) (N:=N))
+    simp only [ContinuousMap.evalAlgHom_apply,ContinuousMap.smul_apply,smul_eq_mul,slabScore_apply] at he
     change (NormedSpace.exp ((1:ℂ) • slabScore) z) =
       NormedSpace.exp ((1:ℂ)*(originalSlabScore t U:ℂ)) at he
     change (NormedSpace.exp ((1:ℂ) • slabScore) z) = _
@@ -99,7 +102,7 @@ theorem integral_originalSlabScore_eq_zero [NeZero p] [∀ i,NeZero (L i)]
     (b : ℝ) (t : ZMod p) :
     (∫ U, originalSlabScore (S:=S) (N:=N) t U ∂wilsonMeasure N L b) =
       ∫ U, originalSlabScore 0 U ∂wilsonMeasure N L b := by
-  have h := wilsonExpectation_timeShiftConfig (N:=N) b t (originalSlabScore 0)
+  have h := wilsonExpectation_timeShiftConfig (N:=N) (L:=L) b t (originalSlabScore 0)
   simp_rw [originalSlabScore_shift,zero_add] at h
   simpa only [integral_wilsonMeasure] using h
 
