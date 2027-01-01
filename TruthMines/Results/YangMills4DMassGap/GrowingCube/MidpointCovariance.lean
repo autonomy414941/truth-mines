@@ -12,6 +12,7 @@ eigenvalues are included without taking logarithms. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1000000
 
 namespace TruthMines.Results.YangMills4DMassGap.GrowingCube
 
@@ -131,7 +132,6 @@ private theorem finEquiv_val (j:Fin p) : (ZMod.finEquiv p j).val=j.val := by
 
 /-- True opposite-slice covariance bound at *every* lag, including the
 zero lag and the last periodic lag not covered directly by the Lehmann API. -/
-set_option maxHeartbeats 1000000 in
 theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
     (hp:p=2*m+2) (hm:0<m) (t:ZMod p) :
     originalScoreCovariance (S:=S) (N:=N) b ((m+1:ℕ):ZMod p)≤originalScoreCovariance b t := by
@@ -183,6 +183,6 @@ theorem original_midpoint_covariance_le {b:ℝ} (hb:0<b) {m:ℕ}
       rw [finEquiv_val]
       simp [j,ZMod.val_one]
     rw [←hj]
-    exact hmid j (by decide) (by dsimp [j];omega)
+    exact hmid j (by dsimp [j];omega) (by dsimp [j];omega)
 
 end TruthMines.Results.YangMills4DMassGap.GrowingCube
