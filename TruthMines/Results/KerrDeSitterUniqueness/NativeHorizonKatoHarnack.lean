@@ -19,7 +19,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 private theorem positive_newton_upper4 {R:ℝ}(hR:0<R)(c:E₄)(u V:E₄→ℝ)
     (hu:ContDiffOn ℝ ∞ u (ball c (3*R)))
     (hp:∀x∈ball c (3*R),0<u x ∧ 0≤V x ∧ Δ u x=-(V x*u x))
-    (hK:∀x∈ball c (2*R),∀r:ℝ,0<r→r≤R→
+    (hK:∀x∈ball c (2*R),∀ r : ℝ, 0 < r → r ≤ R →
       IntegrableOn (fun y=>(‖x-y‖^2)⁻¹*V y) (ball x r) ∧
       (∫ y in ball x r,(‖x-y‖^2)⁻¹*V y)≤surfaceMass4/16):
     ∀x∈closedBall c R,u x≤512*u c:=by
@@ -117,7 +117,7 @@ balls about all relevant centers. -/
 theorem positive_horizon_newton_harnack {R:ℝ}(hR:0<R)(c:E₄)(u V:E₄→ℝ)
     (hu:ContDiffOn ℝ ∞ u (ball c (4*R)))
     (hp:∀x∈ball c (4*R),0<u x ∧ 0≤V x ∧ Δ u x=-(V x*u x))
-    (hK:∀x∈ball c (3*R),∀r:ℝ,0<r→r≤R→
+    (hK:∀x∈ball c (3*R),∀ r : ℝ, 0 < r → r ≤ R →
       IntegrableOn (fun y=>(‖x-y‖^2)⁻¹*V y) (ball x r) ∧
       (∫ y in ball x r,(‖x-y‖^2)⁻¹*V y)≤surfaceMass4/16):
     ∀x∈closedBall c R,u c/512≤u x ∧ u x≤512*u c:=by
