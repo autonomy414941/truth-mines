@@ -123,8 +123,8 @@ theorem gamma_hessian_apply {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0)(u v:E n):
   have hd' := (hw.smul (innerSL ℝ (E:=E n)).hasFDerivAt).fderiv
   change fderiv ℝ (fun y=>radialWeight n y • innerSL ℝ y) x=_ at hd'
   rw [H.fderiv_eq,hd']
-  simp only [ContinuousLinearMap.add_apply,smul_apply,
-    ContinuousLinearMap.smulRight_apply,smul_eq_mul,innerSL_apply_apply]
+  simp only [add_apply,smul_apply,ContinuousLinearMap.smulRight_apply,smul_eq_mul]
+  change radialWeight n x*inner ℝ u v+(-(n:ℝ)*radialWeight n x/‖x‖^2*inner ℝ x u)*inner ℝ x v=_
   ring
 
 theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
@@ -140,8 +140,9 @@ theorem gamma_hessian_norm_le {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
     calc
       _≤radialWeight n x*(abs (inner ℝ u v)+(n:ℝ)/‖x‖^2*abs (inner ℝ x u)*abs (inner ℝ x v)):=by
         apply mul_le_mul_of_nonneg_left _ hw
-        simpa only [abs_mul,abs_of_nonneg hs] using
-          (abs_sub (inner ℝ u v) ((n:ℝ)/‖x‖^2*(inner ℝ x u)*(inner ℝ x v)))
+        have H:=abs_sub (inner ℝ u v) ((n:ℝ)/‖x‖^2*(inner ℝ x u)*(inner ℝ x v))
+        rw [abs_mul,abs_mul,abs_of_nonneg hs] at H
+        exact H
       _≤radialWeight n x*(‖u‖*‖v‖+(n:ℝ)/‖x‖^2*(‖x‖*‖u‖)*(‖x‖*‖v‖)):=by
         gcongr
         · exact abs_real_inner_le_norm _ _
@@ -165,8 +166,7 @@ theorem gamma_laplacian_zero {n:ℕ}(hn:3≤n){x:E n}(hx:x≠0):
       ![EuclideanSpace.basisFun (Fin n) ℝ i,EuclideanSpace.basisFun (Fin n) ℝ i]=
       radialWeight n x*(1-(n:ℝ)/‖x‖^2*(x i)^2):=by
     rw [iteratedFDeriv_two_apply,gamma_hessian_apply hn hx]
-    simp only [EuclideanSpace.inner_basisFun_real]
-    simp [pow_two]
+    simp [pow_two,EuclideanSpace.inner_single_right]
   simp_rw [E,←Finset.mul_sum,Finset.sum_sub_distrib,←Finset.mul_sum]
   rw [←EuclideanSpace.real_norm_sq_eq]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
