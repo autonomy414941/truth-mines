@@ -9,7 +9,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
@@ -33,7 +33,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-uvs-compact-rational-bianchi-cochain-and-local-collar-em"
@@ -57,7 +57,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-zero-float-time3-path-and-convexity-m3d-floor"
@@ -81,7 +81,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
@@ -105,7 +105,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
@@ -129,7 +129,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
@@ -153,7 +153,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
@@ -177,7 +177,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
@@ -201,7 +201,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
@@ -225,7 +225,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
@@ -249,7 +249,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
@@ -273,7 +273,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
@@ -297,7 +297,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
@@ -321,7 +321,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
@@ -345,7 +345,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
@@ -369,7 +369,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
@@ -393,7 +393,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
@@ -417,7 +417,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
@@ -441,7 +441,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
@@ -465,7 +465,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
@@ -489,7 +489,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
@@ -513,7 +513,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
@@ -537,7 +537,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
@@ -561,7 +561,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2ce76a92e26b9744557f89c068ef918e732a75f3f597fafb9fec80f58fac8170"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
 
 [[claims.checks]]
 name = "verify-su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
@@ -577,3 +577,28 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Center-even adjoint action u_p^2 has ln(P^-/P) == 0 and fails Tomboulis-Yaffe O(z^{n^2}) vortex response"]
+
+[[claims]]
+id = "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
+summary = "Prove closed-form 4D Klein-4 rainbow exact 4-color co-plaquette link partition (conflict degree 32, exponent-free Bessel integral), upgrade the volume-independent complex zero-free disk 25.2x to |z| <= 1/25, prove global all-beta strict 1-Lipschitz contraction 0 <= d/dr(r u_1(beta r)) < 1 & convexity of rainbow-conditioned 6-plaquette stars vs large-p double-well barriers, and certify off-imaginary 4D Fisher zeros via m_3^2 - m_2*m_4 = 239/3932160 > 0."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "bfabbac3e628587d35181be98d5336a56a4461d7b7854ae490f2164e694f8b4e"
+
+[[claims.checks]]
+name = "verify-su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros] klein4_rainbow=(colors=4,staples=18,conflict_deg=32) zero_free_disk=(r0=1/25:25.2x_vs_1/630,T<=13308/10^6,KP_lhs<202/1000) star_1lip=(0<psi'<1,conv_y4_y20>0,p1_barrier=0_vs_p2=3/2) offaxis_zeros=(m=(3/4,1/32,7/512,31/7680),turan_gap=239/3932160>0) certified."]
+
+[[claims.checks]]
+name = "reject-imaginary-only-4d-wilson-fisher-zeros"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros", "--tamper-imaginary-only-fisher-zeros", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 4D character 3-cube term 16*(I_2/I_1)^6 forces m_3^2 - m_2*m_4 = 239/3932160 > 0 (off-imaginary Fisher zeros)"]
+

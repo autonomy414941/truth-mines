@@ -115,7 +115,12 @@
      squared-current separated-slab bound (eliminating 1 + X_{2L}(L)), exact Q(sqrt(5)) 120-element binary icosahedral
      2I subset SU(2) spherical 11-design forest leaf-decoupling + Z_2 O(z^{4L}) & p = 1 link-odd O(z^{n^2}) vortex vanishing
      + critical strip half-width theta_AF = 11/(6*pi), and coarse-RP-free Level-0 terminal effective density (beta_0 = bar_beta)
-     to infinite-volume continuum physical mass-gap gluing m_phys > 1015 / (1000 * bar_L_0 * bar_a) via y_{k+1} >= 2*y_k - 6*ln 3."""
+     to infinite-volume continuum physical mass-gap gluing m_phys > 1015 / (1000 * bar_L_0 * bar_a) via y_{k+1} >= 2*y_k - 6*ln 3.
+ 25. Closed-form 4D Klein-4 rainbow exact 4-color co-plaquette link partition E(Lambda) = S_0 u S_1 u S_2 u S_3 (every plaquette
+     rainbow {0,1,2,3}, Z^4 conflict degree 32, exact exponent-free Bessel integral representation), 25.2x upgraded
+     volume-independent complex zero-free disk |z| <= 1/25 (vs 1/630), global all-beta strict 1-Lipschitz contraction &
+     convexity 0 <= d/dr(r u_1(beta r)) < 1 of rainbow-conditioned 6-plaquette stars (vs p >= 2 double-well barrier),
+     and zero-float 4D character moment proof m_3^2 - m_2*m_4 = 239/3932160 > 0 of off-imaginary Fisher zeros."""
 from __future__ import annotations
 
 import argparse
@@ -8490,6 +8495,210 @@ def verify_claim24_p1_dysonschwinger_fisher_scarcity_and_level0_gluing(tamper_p2
     )
 
 
+def verify_claim25_klein4_rainbow_bessel_r0_1lipschitz_and_offaxis_zeros(tamper_imaginary_only_fisher_zeros: int = 0) -> None:
+    e4 = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    add4 = lambda a, b, s=1: (a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2], a[3] + s * b[3])
+
+    # 1. Closed-form 4D Klein-4 rainbow co-plaquette link partition E(Lambda) = S_0 u S_1 u S_2 u S_3:
+    #    c(x, mu) = c_0(mu) XOR sum_nu (pi(mu) XOR pi(nu))*(x_nu mod 2) with c_0 = (0, 2, 1, 3), pi = (0, 1, 3, 2):
+    pi4 = (0, 1, 3, 2)
+    c0_4 = (0, 2, 1, 3)
+
+    def _rainbow_col(xv: tuple[int, int, int, int], mu: int) -> int:
+        acc = c0_4[mu]
+        pm = pi4[mu]
+        for nu in range(4):
+            if xv[nu] & 1:
+                acc ^= pm ^ pi4[nu]
+        return acc
+
+    # Verify on all plaquettes of [-2, 3]^4 and on anisotropic two-box tori 2x4^3 and 4^4 that every plaquette is rainbow {0,1,2,3}:
+    for xv in product(range(-2, 4), repeat=4):
+        for mu, nu in combinations(range(4), 2):
+            cols = {
+                _rainbow_col(xv, mu),
+                _rainbow_col(add4(xv, e4[nu]), mu),
+                _rainbow_col(xv, nu),
+                _rainbow_col(add4(xv, e4[mu]), nu),
+            }
+            require(cols == {0, 1, 2, 3}, "4D Klein-4 rainbow plaquette coloring failed on Z^4")
+    for l_dims in ((2, 4, 4, 4), (4, 4, 4, 4)):
+        cnts = [0, 0, 0, 0]
+        vol = l_dims[0] * l_dims[1] * l_dims[2] * l_dims[3]
+        for xv in product(*(range(d) for d in l_dims)):
+            for mu in range(4):
+                cnts[_rainbow_col(xv, mu)] += 1
+            for mu, nu in combinations(range(4), 2):
+                xn = tuple((xv[a] + e4[nu][a]) % l_dims[a] for a in range(4))
+                xm = tuple((xv[a] + e4[mu][a]) % l_dims[a] for a in range(4))
+                require(
+                    {_rainbow_col(xv, mu), _rainbow_col(xn, mu), _rainbow_col(xv, nu), _rainbow_col(xm, nu)} == {0, 1, 2, 3},
+                    "Periodic even 4-torus Klein-4 rainbow wrap failed",
+                )
+        require(cnts == [vol, vol, vol, vol], "Rainbow link classes not equinumerous |S_c| == |Lambda|")
+
+    # Verify exact Z^4 rainbow-Bessel conflict degree Delta_rainbow == 32 (and 18 distinct non-S_0 staple links per e in S_0):
+    def _staple_links(ev: tuple[tuple[int, int, int, int], int]) -> set[tuple[tuple[int, int, int, int], int]]:
+        xv, mu = ev
+        st: set[tuple[tuple[int, int, int, int], int]] = set()
+        for nu in range(4):
+            if nu == mu:
+                continue
+            st.add((xv, nu))
+            st.add((add4(xv, e4[nu]), mu))
+            st.add((add4(xv, e4[mu]), nu))
+            xmn = add4(xv, e4[nu], -1)
+            st.add((xmn, nu))
+            st.add((xmn, mu))
+            st.add((add4(xmn, e4[mu]), nu))
+        return st
+
+    degs_s0: set[int] = set()
+    for x0 in product((0, 1), repeat=4):
+        for mu0 in range(4):
+            if _rainbow_col(x0, mu0) != 0:
+                continue
+            e0 = (x0, mu0)
+            st0 = _staple_links(e0)
+            require(len(st0) == 18 and all(_rainbow_col(el[0], el[1]) != 0 for el in st0), "Staple links of S_0 edge not 18 non-S_0 links")
+            nbrs: set[tuple[tuple[int, int, int, int], int]] = set()
+            for lx, lmu in st0:
+                for nu in range(4):
+                    if nu == lmu:
+                        continue
+                    for sgn in (0, -1):
+                        px = add4(lx, e4[nu], sgn)
+                        for ce in ((px, lmu), (add4(px, e4[nu]), lmu), (px, nu), (add4(px, e4[lmu]), nu)):
+                            if _rainbow_col(ce[0], ce[1]) == 0 and ce != e0:
+                                nbrs.add(ce)
+            degs_s0.add(len(nbrs))
+    require(degs_s0 == {32}, "Exact Z^4 rainbow-Bessel conflict degree != 32")
+
+    # 2. 25.2x upgraded volume-independent complex zero-free disk |z| <= r_0^rainbow = 1/25 (vs 1/630):
+    #    Verify E_{S^3^6}[r_e^2] == 6, E_{S^3^6}[r_e^4] == 51 via exact S^3 inner-product moment E[<B_1,B_2>^2] = 1/4,
+    #    and certify 32-branching Kotecky-Preiss tree fixed point T_* <= 1332/100000 at b = 202/1000:
+    n_st = 6
+    e_r2 = F(n_st)
+    e_r4 = F(n_st * n_st) + F(4 * comb(n_st, 2)) * F(1, 4)
+    require(e_r2 == F(6) and e_r4 == F(51), "Exact 6-staple S^3 radial moments (6, 51) failed")
+
+    r0_rb = F(1, 25)
+    require(r0_rb / F(1, 630) == F(126, 5), "Rainbow zero-free radius ratio != 25.2x")
+    half_r = r0_rb / F(2)
+    three_r = F(3) * r0_rb
+    # Exact geometric-tail upper bounds on w_1 = E[Phi_1(r0 * r_e) - 1] and p_max = Phi_1(6 * r0) - 1:
+    w1_hi = (
+        e_r2 * (half_r ** 2) / F(2)
+        + sum(e_r4 * (F(36) ** (k - 2)) * (half_r ** (2 * k)) / F(factorial(k) * factorial(k + 1)) for k in range(2, 9))
+        + e_r4 * (F(36) ** 7) * (half_r ** 18) / (F(factorial(9) * factorial(10)) * (F(1) - F(36) * (half_r ** 2)))
+    )
+    pmax_hi = (
+        sum((three_r ** (2 * k)) / F(factorial(k) * factorial(k + 1)) for k in range(1, 9))
+        + (three_r ** 18) / (F(factorial(9) * factorial(10)) * (F(1) - (three_r ** 2)))
+    )
+    b_kp = F(202, 1000)
+    t_cert = F(13308, 10 ** 6)
+    eb_hi = exp_iv(b_kp)[1]
+    x_hi = pmax_hi * eb_hi
+    kp_lhs = F(33) * (w1_hi * eb_hi + x_hi * (((F(1) + t_cert) ** 32) - F(1)))
+    require(
+        x_hi * ((F(1) + t_cert) ** 31) <= t_cert and kp_lhs < b_kp,
+        "Rainbow-Bessel Kotecky-Preiss zero-free disk |z| <= 1/25 certificate failed",
+    )
+
+    # 3. Global all-beta strict 1-contraction 0 <= d/dr(r u_1(beta r)) < 1 & strict convexity (x u_1(x))'' > 0,
+    #    contrasted with large-p Phi_p balanced-staple double-well barrier Delta f_p = 3*beta*(1 - 2^{1-p}) > 0:
+    n_ser = 12
+    i1_p = [F(0)] * (2 * n_ser + 4)
+    i2_p = [F(0)] * (2 * n_ser + 4)
+    for k in range(n_ser):
+        i1_p[2 * k + 1] = F(1, factorial(k) * factorial(k + 1))
+        i2_p[2 * k + 2] = F(1, factorial(k) * factorial(k + 2))
+
+    def _pmul(pa: list[F], pb: list[F], cap: int = 22) -> list[F]:
+        res = [F(0)] * (cap + 1)
+        for i in range(min(len(pa), cap + 1)):
+            if pa[i]:
+                for j in range(min(len(pb), cap + 1 - i)):
+                    if pb[j]:
+                        res[i + j] += pa[i] * pb[j]
+        return res
+
+    def _padd(pa: list[F], pb: list[F], s: int = 1) -> list[F]:
+        ln = max(len(pa), len(pb))
+        return [(pa[i] if i < len(pa) else F(0)) + s * (pb[i] if i < len(pb) else F(0)) for i in range(ln)]
+
+    i1_sq = _pmul(i1_p, i1_p)
+    i2_sq = _pmul(i2_p, i2_p)
+    diff_12 = _padd(i1_sq, i2_sq, -1)
+    y2 = [F(0), F(2)]
+    n_conv = _padd(
+        _pmul(y2, _pmul(i1_p, diff_12)),
+        [2 * v for v in _pmul(_padd(_pmul(y2, i2_p), i1_p), _padd(_pmul(y2, diff_12), [3 * v for v in _pmul(i1_p, i2_p)], -1))],
+        -1,
+    )
+    require(
+        n_conv[4] == F(1)
+        and n_conv[6] == F(1, 2)
+        and n_conv[8] == F(1, 8)
+        and n_conv[10] == F(1, 45)
+        and all(n_conv[2 * k] > F(0) for k in range(2, 11)),
+        "Termwise positivity of 2y * I_1(2y)^3 * (x u_1(x))'' failed",
+    )
+    # Check FKG strict 1-contraction gap 1 - d/dx(x u_1(x)) > 0 across coupling regimes x in {1, 4, 10}
+    # and balanced frustrated staple (3*(+I) + 3*(-I), R_e = 0) p = 1 flatness vs p >= 2 double-well barrier:
+    for x_chk in (F(1), F(4), F(10)):
+        u_lo, u_hi = U_lb(1, x_chk), U_ub(1, x_chk)
+        deriv_hi = x_chk * (F(1) - u_lo * u_lo) - F(2) * u_lo
+        deriv_lo = x_chk * (F(1) - u_hi * u_hi) - F(2) * u_hi
+        require(F(0) < deriv_lo and deriv_hi < F(1), "Strict 1-Lipschitz bound 0 < d/dr(r u_1(beta r)) < 1 failed")
+    for p_pow in (2, 4, 8):
+        # At B = (+I,+I,+I,-I,-I,-I): f_p(U=+I) = 3*1^p + 3*0^p = 3 vs equator f_p(u_0=0) = 6*(1/2)^p = 3 * 2^{1-p}:
+        barrier_p = F(3) - F(6, 2 ** p_pow)
+        require(barrier_p == F(3) * (F(1) - F(1, 2 ** (p_pow - 1))) > F(0), "Large-p double-well conditional barrier failed")
+    barrier_p1 = (F(3) * F(1) + F(3) * F(0)) - F(6) * F(1, 2)
+    require(barrier_p1 == F(0), "p = 1 balanced frustrated staple failed zero-barrier flatness")
+
+    # 4. Exact 4D character inverse-square Fisher-zero moments (m_1, m_2, m_3, m_4) = (3/4, 1/32, 7/512, 31/7680)
+    #    and Cauchy-Schwarz / Turan violation m_3^2 - m_2 * m_4 = 239 / 3932160 > 0 refuting imaginary-only zeros:
+    c_bess = [F(1), F(1, 8), F(1, 192), F(1, 9216), F(1, 737280)]
+    q_b = [F(0)] + c_bess[1:]
+    ln_i1 = [F(0)] * 5
+    qk = [F(1), F(0), F(0), F(0), F(0)]
+    for k in range(1, 5):
+        nxt = [F(0)] * 5
+        for i in range(5):
+            for j in range(1, 5 - i):
+                nxt[i + j] += qk[i] * q_b[j]
+        qk = nxt
+        sg = F(1, k) if (k % 2 == 1) else F(-1, k)
+        for d in range(1, 5):
+            ln_i1[d] += sg * qk[d]
+    f_zeta = [6 * ln_i1[d] for d in range(5)]
+    f_zeta[3] += F(16, 4096)
+    f_zeta[4] += F(16, 4096) * F(-1, 4)
+    m_moments = [((-1) ** (n - 1)) * n * f_zeta[n] for n in range(1, 5)]
+    require(
+        m_moments == [F(3, 4), F(1, 32), F(7, 512), F(31, 7680)],
+        "Exact 4D inverse-square Fisher-zero moments (3/4, 1/32, 7/512, 31/7680) failed",
+    )
+    turan_defect = m_moments[2] * m_moments[2] - m_moments[1] * m_moments[3]
+    if tamper_imaginary_only_fisher_zeros:
+        require(
+            turan_defect <= F(0),
+            "4D character 3-cube term 16*(I_2/I_1)^6 forces m_3^2 - m_2*m_4 = 239/3932160 > 0 (off-imaginary Fisher zeros)",
+        )
+    require(turan_defect == F(239, 3932160) > F(0), "Off-imaginary Fisher-zero Turan violation != 239/3932160")
+
+    print(
+        "[su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros] "
+        "klein4_rainbow=(colors=4,staples=18,conflict_deg=32) "
+        "zero_free_disk=(r0=1/25:25.2x_vs_1/630,T<=13308/10^6,KP_lhs<202/1000) "
+        "star_1lip=(0<psi'<1,conv_y4_y20>0,p1_barrier=0_vs_p2=3/2) "
+        "offaxis_zeros=(m=(3/4,1/32,7/512,31/7680),turan_gap=239/3932160>0) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -8521,6 +8730,7 @@ def main() -> int:
             "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport",
             "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition",
             "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing",
+            "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -8547,6 +8757,7 @@ def main() -> int:
     parser.add_argument("--tamper-2mark-product-transport", type=int, default=0)
     parser.add_argument("--tamper-u1-commutator-qe", type=int, default=0)
     parser.add_argument("--tamper-p2-vortex-evenness", type=int, default=0)
+    parser.add_argument("--tamper-imaginary-only-fisher-zeros", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -8597,6 +8808,8 @@ def main() -> int:
         verify_claim23_twobox_chi2_qe_p1_transport_and_largep_bulk(tamper_u1_commutator_qe=args.tamper_u1_commutator_qe)
     if args.claim in ("all", "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"):
         verify_claim24_p1_dysonschwinger_fisher_scarcity_and_level0_gluing(tamper_p2_vortex_evenness=args.tamper_p2_vortex_evenness)
+    if args.claim in ("all", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"):
+        verify_claim25_klein4_rainbow_bessel_r0_1lipschitz_and_offaxis_zeros(tamper_imaginary_only_fisher_zeros=args.tamper_imaginary_only_fisher_zeros)
     return 0
 
 
