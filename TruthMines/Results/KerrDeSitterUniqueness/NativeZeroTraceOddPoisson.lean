@@ -448,6 +448,40 @@ private theorem reflect_involutive (z:E₂):angularReflect 0 (angularReflect 0 z
   rw [←angularReflect_symm]
   exact (angularReflect 0).symm_apply_apply z
 
+/-- The literal odd extension is genuinely locally integrable across
+the edge, with unchanged values on the original positive strip. -/
+theorem zeroTraceOddExtension_integrableOn_rect {r:ℝ}(u:E₂→ℝ)
+    {a b:ℝ}(hi:IntegrableOn u (cornerPackedRect a b 0 r)):
+    IntegrableOn (zeroTraceOddExtension r u) (cornerPackedRect a b (-r) r):=by
+  let U:=nativeCornerStrip 0 r
+  let K:=cornerPackedRect a b (-r) r
+  let H:=angularReflect 0
+  have hUm:MeasurableSet U:=(nativeCornerStrip_open ..).measurableSet
+  have hP:IntegrableOn (U.indicator u) K:=by
+    apply (integrable_indicator_iff hUm).2
+    change Integrable u ((volume.restrict K).restrict U)
+    rw [Measure.restrict_restrict hUm]
+    exact hi.mono_set (fun z hz=>⟨hz.2.1,hz.1.1.le,hz.1.2.le⟩)
+  have he:H⁻¹'K=K:=by
+    ext z
+    change H z 0∈Icc a b∧H z 1∈Icc (-r) r ↔ z 0∈Icc a b∧z 1∈Icc (-r) r
+    change (angularReflect 0 z) 0∈Icc a b∧(angularReflect 0 z) 1∈Icc (-r) r ↔ _
+    rw [(angularReflect_coords 0 z).1,(angularReflect_coords 0 z).2,mul_zero,zero_sub]
+    constructor <;> rintro ⟨hx,hy⟩ <;> exact ⟨hx,⟨by linarith [hy.2],by linarith [hy.1]⟩⟩
+  have hQ:=((angularReflect_preserving 0).integrableOn_comp_preimage H.measurableEmbedding).2 hP
+  change IntegrableOn ((U.indicator u)∘H) (H⁻¹'K) at hQ
+  rw [he] at hQ
+  exact hP.sub hQ
+
+theorem zeroTraceOddExtension_positive {r:ℝ}(u:E₂→ℝ){z:E₂}
+    (hz:z∈nativeCornerStrip 0 r):zeroTraceOddExtension r u z=u z:=by
+  have h:angularReflect 0 z∉nativeCornerStrip 0 r:=by
+    intro h
+    have J:=h.1
+    rw [(angularReflect_coords 0 z).2,mul_zero,zero_sub] at J
+    linarith [hz.1]
+  rw [zeroTraceOddExtension,indicator_of_mem hz,indicator_of_notMem h,sub_zero]
+
 private theorem reflect_support {w:E₂→ℝ}(h:HasCompactSupport w):
     HasCompactSupport (w∘angularReflect 0):=by
   have hs:tsupport (w∘angularReflect 0)⊆(angularReflect 0)⁻¹' tsupport w:=
