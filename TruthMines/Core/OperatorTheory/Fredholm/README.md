@@ -20,13 +20,15 @@ Hilbert-space restriction.
   A left and a right bounded parametrix modulo compact operators may differ.
   The index is the actual signed difference between the dimensions of the
   kernel and quotient by the range.
-* `Diagonal.lean`: `diagonalCLM_fredholm_index` proves the finite
-  direct-sum theorem for arbitrary families of Banach spaces. The native
+* `Diagonal.lean`: `piMap_fredholm_index` proves the finite
+  direct-sum theorem for Mathlib's actual `ContinuousLinearMap.piMap` on
+  arbitrary families of Banach spaces. The native
   kernel and quotient by the range are identified by genuine linear
   equivalences with the products of the respective kernels and quotients.
 * `BlockIndex.lean`: `isFredholm_lowerTriangular`,
   `index_lowerTriangular` prove the finite lower triangular theorem for
-  arbitrary bounded off-diagonal blocks. After taking a diagonal
+  homogeneous blocks (one Banach domain X and one codomain Y for all
+  indices), with arbitrary bounded off-diagonal blocks. After taking a diagonal
   parametrix, the strictly lower triangular endomorphism is nilpotent.
   The index is constant along the path scaling the strict lower part.
 * `FiniteBorder.lean`: `prodMap_fredholm_index` and
@@ -43,6 +45,24 @@ Hilbert-space restriction.
 * S. Haller, [*The Atiyah–Singer index theorem*](https://www.mat.univie.ac.at/~stefan/files/ASIT/ASIT.pdf#page=11),
   lecture notes, Theorem I.3.1 (Atkinson), Lemma I.3.2 (identity minus
   compact), Corollary I.3.3 (compact perturbation and index).
+
+For the classical triangular operator-matrix case, see G. S. Litvinchuk
+and I. M. Spitkovskii, *Factorization of Measurable Matrix Functions*
+(1987), [§1.1, Theorem 1.12, p. 23](https://api.pageplace.de/preview/DT0400.9783112471722_A46396798/preview-9783112471722_A46396798.pdf#page=23).
+It gives the two-by-two endomorphism index formula with compact upper
+block; when both diagonal entries are Fredholm, rank-nullity for the
+off-diagonal map from the first kernel to the second cokernel reduces
+that formula to the sum of the diagonal indices. The finite triangular
+statement here uses a diagonal parametrix and index constancy, for
+operators between possibly different homogeneous domain and codomain
+spaces. See also P. Galindo, T. W. Gamelin and M. Lindström,
+[*Spectra of composition operators on algebras of analytic functions on
+Banach spaces*, §2, Lemma 2.2, equations (2.1)–(2.3), p. 3](https://www.math.ucla.edu/~twg/kor3.pdf#page=3),
+for the finite triangular Fredholm criterion in the endomorphism case.
+The finite-border formula is the direct index consequence of the
+product rule applied to the original operator and the zero map between
+the finite-dimensional border spaces, followed by Haller's Corollary
+I.3.3 for the finite-rank coupling blocks.
 
 Mathlib's `Analysis.Normed.Operator.Compact.FredholmAlternative` already
 proves the spectral alternative for compact endomorphisms, and its

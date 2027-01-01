@@ -27,15 +27,8 @@ variable {𝕜 ι : Type*} [RCLike 𝕜]
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
   [∀ i, NormedAddCommGroup (F i)] [∀ i, NormedSpace 𝕜 (F i)]
 
-/-- The coordinatewise continuous linear operator on a finite product. -/
-def diagonalCLM (A : ∀ i, E i →L[𝕜] F i) : (∀ i, E i) →L[𝕜] (∀ i, F i) :=
-  ContinuousLinearMap.pi fun i => (A i).comp (ContinuousLinearMap.proj i)
-
-@[simp] theorem diagonalCLM_apply (A : ∀ i, E i →L[𝕜] F i) (x : ∀ i, E i) (i : ι) :
-    diagonalCLM A x i = A i (x i) := rfl
-
 private theorem mem_diagonal_range (A : ∀ i, E i →L[𝕜] F i) (y : ∀ i, F i) :
-    y ∈ (diagonalCLM A).range ↔ ∀ i, y i ∈ (A i).range := by
+    y ∈ (ContinuousLinearMap.piMap A).range ↔ ∀ i, y i ∈ (A i).range := by
   constructor
   · rintro ⟨x,rfl⟩ i
     exact ⟨x i,rfl⟩
@@ -45,8 +38,8 @@ private theorem mem_diagonal_range (A : ∀ i, E i →L[𝕜] F i) (y : ∀ i, F
 
 private theorem range_diagonal_closed (A : ∀ i, E i →L[𝕜] F i)
     (hA : ∀ i, IsClosed ((A i).range : Set (F i))) :
-    IsClosed ((diagonalCLM A).range : Set (∀ i, F i)) := by
-  have he : ((diagonalCLM A).range : Set (∀ i,F i)) =
+    IsClosed ((ContinuousLinearMap.piMap A).range : Set (∀ i, F i)) := by
+  have he : ((ContinuousLinearMap.piMap A).range : Set (∀ i,F i)) =
       ⋂ i, (fun x : ∀ i,F i => x i) ⁻¹' ((A i).range : Set (F i)) := by
     ext x
     simp only [SetLike.mem_coe, mem_iInter, mem_preimage, mem_diagonal_range]
@@ -54,8 +47,8 @@ private theorem range_diagonal_closed (A : ∀ i, E i →L[𝕜] F i)
   exact isClosed_iInter fun i => (hA i).preimage (continuous_apply i)
 
 /-- The native kernel is linearly equivalent to the product of the kernels. -/
-def diagonalKerEquiv (A : ∀ i, E i →L[𝕜] F i) :
-    (diagonalCLM A).ker ≃ₗ[𝕜] (∀ i, (A i).ker) where
+def piMapKerEquiv (A : ∀ i, E i →L[𝕜] F i) :
+    (ContinuousLinearMap.piMap A).ker ≃ₗ[𝕜] (∀ i, (A i).ker) where
   toFun x i := ⟨x.val i, congrFun x.property i⟩
   invFun x := ⟨fun i => (x i).val, funext fun i => (x i).property⟩
   left_inv _ := rfl
@@ -65,7 +58,7 @@ def diagonalKerEquiv (A : ∀ i, E i →L[𝕜] F i) :
 
 private def diagonalQuotientMap (A : ∀ i, E i →L[𝕜] F i) :
     (∀ i, F i) →ₗ[𝕜] (∀ i, F i ⧸ (A i).range) :=
-  LinearMap.pi fun i => (A i).range.mkQ.comp (LinearMap.proj i)
+  LinearMap.piMap fun i => (A i).range.mkQ
 
 private theorem diagonalQuotientMap_surjective (A : ∀ i, E i →L[𝕜] F i) :
     Function.Surjective (diagonalQuotientMap A) := by
@@ -74,7 +67,7 @@ private theorem diagonalQuotientMap_surjective (A : ∀ i, E i →L[𝕜] F i) :
   exact ⟨x,funext hx⟩
 
 private theorem diagonalQuotientMap_ker (A : ∀ i, E i →L[𝕜] F i) :
-    (diagonalQuotientMap A).ker = (diagonalCLM A).range := by
+    (diagonalQuotientMap A).ker = (ContinuousLinearMap.piMap A).range := by
   ext y
   rw [mem_diagonal_range]
   constructor
@@ -89,20 +82,20 @@ private theorem diagonalQuotientMap_ker (A : ∀ i, E i →L[𝕜] F i) :
     exact hh
 
 /-- The native quotient by the range is the product of the native cokernels. -/
-@[no_expose] def diagonalCokerEquiv (A : ∀ i, E i →L[𝕜] F i) :
-    ((∀ i,F i) ⧸ (diagonalCLM A).range) ≃ₗ[𝕜] (∀ i, F i ⧸ (A i).range) :=
+@[no_expose] def piMapCokerEquiv (A : ∀ i, E i →L[𝕜] F i) :
+    ((∀ i,F i) ⧸ (ContinuousLinearMap.piMap A).range) ≃ₗ[𝕜] (∀ i, F i ⧸ (A i).range) :=
   (Submodule.quotEquivOfEq _ _ (diagonalQuotientMap_ker A).symm).trans
     ((diagonalQuotientMap A).quotKerEquivOfSurjective (diagonalQuotientMap_surjective A))
 
 variable [Fintype ι]
 
 /-- The finite product of compact maps is compact. -/
-theorem isCompactOperator_diagonalCLM (A : ∀ i, E i →L[𝕜] F i)
-    (hA : ∀ i, IsCompactOperator (A i)) : IsCompactOperator (diagonalCLM A) := by
+theorem isCompactOperator_piMap (A : ∀ i, E i →L[𝕜] F i)
+    (hA : ∀ i, IsCompactOperator (A i)) : IsCompactOperator (ContinuousLinearMap.piMap A) := by
   classical
   choose K hK hAK using fun i => (hA i).image_closedBall_subset_compact 1
   apply (isCompactOperator_iff_image_closedBall_subset_compact
-    (diagonalCLM A).toLinearMap (r := 1) one_pos).2
+    (ContinuousLinearMap.piMap A).toLinearMap (r := 1) one_pos).2
   refine ⟨Set.pi univ K,isCompact_univ_pi hK,?_⟩
   rintro y ⟨x,hx,rfl⟩ i _
   apply hAK i
@@ -111,19 +104,19 @@ theorem isCompactOperator_diagonalCLM (A : ∀ i, E i →L[𝕜] F i)
   simpa only [Metric.mem_closedBall,dist_zero_right] using (norm_le_pi_norm x i).trans hn
 
 /-- A finite diagonal of Fredholm operators is Fredholm and has the sum index. -/
-theorem diagonalCLM_fredholm_index
+theorem piMap_fredholm_index
     [∀ i, CompleteSpace (E i)] [∀ i, CompleteSpace (F i)]
     (A : ∀ i, E i →L[𝕜] F i) (hA : ∀ i, (A i).IsFredholm) :
-    (diagonalCLM A).IsFredholm ∧ (diagonalCLM A).index = ∑ i, (A i).index := by
+    (ContinuousLinearMap.piMap A).IsFredholm ∧ (ContinuousLinearMap.piMap A).index = ∑ i, (A i).index := by
   let : ∀ i, FiniteDimensional 𝕜 (A i).ker := fun i => (hA i).finite_ker
   let : ∀ i, FiniteDimensional 𝕜 (F i ⧸ (A i).range) := fun i => (hA i).finite_coker
-  have hk : FiniteDimensional 𝕜 (diagonalCLM A).ker := (diagonalKerEquiv A).symm.finiteDimensional
-  have hc : FiniteDimensional 𝕜 ((∀ i,F i) ⧸ (diagonalCLM A).range) :=
-    (diagonalCokerEquiv A).symm.finiteDimensional
+  have hk : FiniteDimensional 𝕜 (ContinuousLinearMap.piMap A).ker := (piMapKerEquiv A).symm.finiteDimensional
+  have hc : FiniteDimensional 𝕜 ((∀ i,F i) ⧸ (ContinuousLinearMap.piMap A).range) :=
+    (piMapCokerEquiv A).symm.finiteDimensional
   refine ⟨isFredholm_of_finite_ker_coker _ hk (range_diagonal_closed A
     fun i => (hA i).isClosed_range) hc,?_⟩
-  rw [LinearMap.index_eq_finrank_sub,(diagonalKerEquiv A).finrank_eq,
-    (diagonalCokerEquiv A).finrank_eq,Module.finrank_pi_fintype,Module.finrank_pi_fintype]
+  rw [LinearMap.index_eq_finrank_sub,(piMapKerEquiv A).finrank_eq,
+    (piMapCokerEquiv A).finrank_eq,Module.finrank_pi_fintype,Module.finrank_pi_fintype]
   simp only [LinearMap.index_eq_finrank_sub,Nat.cast_sum,Finset.sum_sub_distrib]
 
 end TruthMines.Core.OperatorTheory.Fredholm
