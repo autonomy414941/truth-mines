@@ -43,7 +43,9 @@ private theorem normalized_overlap_mass {U:Set OrbitPlane}{H G D:OrbitPlane → 
     (hGM:(∫z in U,G z)/M≤K)(hDM:(∫z in U,D z)/M≤C*K):
     (∫z in U,H z)/M≤L*(1+C)*K:=by
   have H1:=setIntegral_mono_on hH ((hG.add hD).const_mul L) hU hPoint
-  rw [integral_const_mul,integral_add hG hD] at H1
+  rw [integral_const_mul] at H1
+  change (∫z in U,H z)≤L*(∫z in U,G z+D z) at H1
+  rw [integral_add hG hD] at H1
   calc (∫z in U,H z)/M≤(L*((∫z in U,G z)+(∫z in U,D z)))/M:=
         div_le_div_of_nonneg_right H1 hM.le
        _=L*((∫z in U,G z)/M+(∫z in U,D z)/M):=by ring
