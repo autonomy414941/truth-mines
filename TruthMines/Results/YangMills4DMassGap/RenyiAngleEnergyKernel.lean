@@ -3,6 +3,9 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSlabKernel
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 /-! # The actual finite Wilson energy insertion
 
@@ -15,6 +18,7 @@ trace-class family.
 
 @[expose] public section
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
 
 namespace TruthMines.Results.YangMills4DMassGap.RenyiAngle
 
@@ -61,7 +65,7 @@ theorem rawWilsonSlabKernel_eq_score_exp (b : ℝ) :
   rintro ⟨U,V⟩
   have he := NormedSpace.map_exp (ContinuousMap.evalAlgHom ℂ ℂ (U,V))
     (continuous_eval_const (U,V)) ((b:ℂ) • slabScore (S:=S) (N:=N))
-  change (NormedSpace.exp (b • slabScore) (U,V)) =
+  change (NormedSpace.exp ((b:ℂ) • slabScore) (U,V)) =
     NormedSpace.exp ((b : ℂ)*(slabScoreReal U V : ℂ)) at he
   rw [he, ← Complex.ofReal_mul, ← NormedSpace.ofReal_exp_ℝ_ℝ, ← Real.exp_eq_exp_ℝ]
   rw [rawWilsonSlabKernel_apply,sliceWeight_apply,sliceWeight_apply,Complex.star_def,
