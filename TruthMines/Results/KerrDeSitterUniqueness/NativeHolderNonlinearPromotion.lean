@@ -143,8 +143,11 @@ theorem holderRegularResidual_promote_one (hα : 0<α) (ha : α<1)
   have hu' (i : Fin 4) : (u i : Plane→ℝ)=U i := funext fun p => (hU i p).symm
   have hlow (i : Fin 4) : (v i : Plane→ℝ)=lowerFields (m:=m+1) ha.le U i := by
     funext p
-    rw [lowerFields_apply]
-    exact (congrFun (hv i) p).trans ((hU i p).symm)
+    calc
+      v i p = u i p := lowerFields_apply ha.le u i p
+      _ = U i p := (hU i p).symm
+      _ = lowerFields (m:=m+1) ha.le U i p :=
+        (lowerFields_apply ha.le U i p).symm
   refine ⟨U,?_,hU⟩
   rw [holderRegularResidual_eq_mixed]
   funext i
