@@ -27,7 +27,7 @@ theorem logCornerRadius_mul_timeShift {k:ℝ}(hk:0<k)(r0:ℝ)(z:OrbitPlane):
     logCornerRadius (k*r0) (z.1+Real.log k,z.2)=logCornerRadius r0 z:=by
   unfold logCornerRadius
   rw [neg_add,Real.exp_add,Real.exp_neg (Real.log k),Real.exp_log hk]
-  field_simp [hk.ne'] <;> ring
+  field_simp [hk.ne']
 
 theorem logCornerMap_mul_timeShift {k:ℝ}(hk:0<k)(μ r0:ℝ)(left north:Bool)(z:OrbitPlane):
     logCornerMap μ left north (k*r0) (z.1+Real.log k,z.2)=logCornerMap μ left north r0 z:=by
