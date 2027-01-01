@@ -2,7 +2,9 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerIndividualWindows
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerEdges
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeOpenHorizonGeometry
+public import TruthMines.Results.KerrDeSitterUniqueness.LocalDiskGradientMoments
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerIndividualWindows
 import Mathlib.Tactic
 
@@ -43,7 +45,7 @@ private theorem cornerThetaReflect_deriv (e:ℝ)(z:OrbitPlane):
     HasFDerivAt (cornerThetaReflect e) cornerThetaReflectD z:=by
   have h := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.prodMk
     ((hasFDerivAt_const (2*e) z).sub (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt)
-  simpa [cornerThetaReflect,cornerThetaReflectD] using h
+  convert h using 1 <;> rfl
 
 private def cornerReflectSign (i:Fin 2):ℝ:=if i=0 then 1 else -1
 
@@ -54,7 +56,7 @@ private theorem cornerReflect_basis (i:Fin 2):
 private theorem cornerReflect_partial (e:ℝ){f:OrbitPlane→ℝ}{z:OrbitPlane}
     (hf:DifferentiableAt ℝ f (cornerThetaReflect e z))(i:Fin 2):
     orbD i (f∘cornerThetaReflect e) z=cornerReflectSign i*orbD i f (cornerThetaReflect e z):=by
-  unfold orbD directional
+  unfold orbD
   rw [(hf.hasFDerivAt.comp z (cornerThetaReflect_deriv e z)).fderiv,
     ContinuousLinearMap.comp_apply,cornerReflect_basis,map_smul,smul_eq_mul]
 
@@ -73,7 +75,9 @@ theorem cornerThetaReflect_laplacian (e:ℝ){f:OrbitPlane→ℝ}{z:OrbitPlane}
       exact cornerReflect_partial e hv i
     have hdi:ContDiffAt ℝ ∞ (orbD i f) (R z):=
       (hf.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
-    rw [directional_congr _ E,orbD_scale_local i (cornerReflectSign i)
+    have EE:orbD i (orbD i (f∘R)) z=orbD i (fun v=>cornerReflectSign i*(orbD i f∘R) v) z:=
+      directional_congr _ E
+    rw [EE,orbD_scale_local i (cornerReflectSign i)
       ((hdi.comp z (cornerThetaReflect_smooth e).contDiffAt).differentiableAt (by simp)),
       cornerReflect_partial e (hdi.differentiableAt (by simp))]
     fin_cases i <;> simp [cornerReflectSign]
@@ -86,8 +90,10 @@ private theorem corner_map_reflect_axis (μ r0:ℝ)(left north:Bool)(z:OrbitPlan
       ((logCornerMap μ left north r0 z).1,
        2*logCornerSide north-(logCornerMap μ left north r0 z).2):=by
   rcases z with ⟨t,θ⟩
-  simp only [cornerThetaReflect,zero_mul,zero_sub,logCornerMap,logCornerX,logCornerY,logCornerRadius,
-    Real.cos_neg,Real.sin_neg]
+  have h:cornerThetaReflect 0 (t,θ)=(t,-θ):=by
+    ext <;> simp [cornerThetaReflect]
+  rw [h]
+  simp only [logCornerMap,logCornerX,logCornerY,logCornerRadius,Real.cos_neg,Real.sin_neg]
   congr 1 <;> ring
 
 private theorem corner_map_reflect_horizon (μ r0:ℝ)(left north:Bool)(z:OrbitPlane):
@@ -98,12 +104,12 @@ private theorem corner_map_reflect_horizon (μ r0:ℝ)(left north:Bool)(z:OrbitP
   have h:2*(Real.pi/2)=Real.pi:=by ring
   simp only [cornerThetaReflect,h,logCornerMap,logCornerX,logCornerY,logCornerRadius,
     Real.cos_pi_sub,Real.sin_pi_sub]
-  congr 1 <;> ring
+  congr 1; ring
 
 theorem logCornerW_reflect_axis (S:Space)(T:GlobalTwist S)(left north:Bool)(r0 η:ℝ):
     logCornerW S T left north r0 η∘cornerThetaReflect 0=logCornerW S T left north r0 η:=by
   funext z
-  unfold Function.comp_def logCornerW
+  unfold Function.comp logCornerW
   rw [corner_map_reflect_axis]
   have H:=nativeAxisSquarePotential_even S T north η
     (logCornerMap S.μ left north r0 z).1 (logCornerMap S.μ left north r0 z).2
@@ -116,7 +122,7 @@ theorem logCornerW_reflect_axis (S:Space)(T:GlobalTwist S)(left north:Bool)(r0 �
 theorem logCornerw_reflect_horizon (S:Space)(T:GlobalTwist S)(left north:Bool)(r0:ℝ):
     logCornerw S T left north r0∘cornerThetaReflect (Real.pi/2)=logCornerw S T left north r0:=by
   funext z
-  unfold Function.comp_def logCornerw
+  unfold Function.comp logCornerw
   rw [corner_map_reflect_horizon]
   have H:=nativeHorizonSquarePotential_even S T
     (logCornerMap S.μ left north r0 z).1 (logCornerMap S.μ left north r0 z).2
@@ -129,7 +135,7 @@ theorem logCornerw_reflect_horizon (S:Space)(T:GlobalTwist S)(left north:Bool)(r
 theorem logCornerSigma_reflect_axis (S:Space)(left north:Bool)(r0:ℝ):
     logCornerSigma S left north r0∘cornerThetaReflect 0=logCornerSigma S left north r0:=by
   funext z
-  unfold Function.comp_def logCornerSigma
+  unfold Function.comp logCornerSigma
   rw [corner_map_reflect_axis]
   have H:=S.a_reflected (logCornerMap S.μ left north r0 z).1 (logCornerMap S.μ left north r0 z).2
   cases north
@@ -141,7 +147,7 @@ theorem logCornerSigma_reflect_axis (S:Space)(left north:Bool)(r0:ℝ):
 theorem logCornerSigma_reflect_horizon (S:Space)(left north:Bool)(r0:ℝ):
     logCornerSigma S left north r0∘cornerThetaReflect (Real.pi/2)=logCornerSigma S left north r0:=by
   funext z
-  unfold Function.comp_def logCornerSigma
+  unfold Function.comp logCornerSigma
   rw [corner_map_reflect_horizon]
   have H:=S.a_reflected (logCornerMap S.μ left north r0 z).1 (logCornerMap S.μ left north r0 z).2
   cases left
@@ -212,7 +218,7 @@ private theorem corner_lap_edge_nonpos {f:OrbitPlane→ℝ}{t θ:ℝ}
   have H:θ∈closure (Ioo 0 (Real.pi/2)):=by
     rw [closure_Ioo (ne_of_lt (half_pos Real.pi_pos))]
     exact hθ
-  letI:NeBot (𝓝[Ioo 0 (Real.pi/2)] θ):=mem_closure_iff_nhdsWithin_neBot.mp H
+  let :NeBot (𝓝[Ioo 0 (Real.pi/2)] θ):=mem_closure_iff_nhdsWithin_neBot.mp H
   have hc:ContinuousAt (fun s:ℝ=>conformalLaplacian 1 f (t,s)) θ:=
     (conformalLaplacian_continuousAt' 1 hf).comp (continuous_const.prodMk continuous_id).continuousAt
   exact le_of_tendsto hc.continuousWithinAt (eventually_mem_nhdsWithin.mono h)
@@ -225,12 +231,12 @@ theorem logCornerW_reflected_superharmonic (S:Space)(T:GlobalTwist S)(left north
   rcases z with ⟨t,θ⟩
   let W:=logCornerW S T left north r0 (axisSquareEta B)
   have hi(s:ℝ)(hs:s∈Ioo 0 (Real.pi/2)):conformalLaplacian 1 W (t,s)≤0:=by
-    have he:=logCornerMap_interior S.μ_pos hr hrx hry left north ht hs
-    have hbc:=hb _ (logCornerMap_mem_collar S left north hr hrx hry ht hs)
+    have he:=logCornerMap_interior S.μ_pos hr hrx hry left north (z:=(t,s)) ht hs
+    have hbc:=hb _ (logCornerMap_mem_collar S left north hr hrx hry (z:=(t,s)) ht hs)
     have H:=(logCorner_coercivity S T left north r0 hB hr he hbc).1
     have hp:0≤targetPotential (actualTargetBackground S T) (logCornerMap S.μ left north r0 (t,s)):=by
       unfold targetPotential
-      positivity
+      exact mul_nonneg S.Λ_pos.le (Real.exp_pos _).le
     have hnon:0≤(logCornerRadius r0 (t,s))^2*(2*targetPotential (actualTargetBackground S T)
         (logCornerMap S.μ left north r0 (t,s))+
         (∑i:Fin 2,(d S.μ i (nativeAxisLogLapse S) (logCornerMap S.μ left north r0 (t,s)))^2)+
@@ -261,10 +267,10 @@ theorem logCornerw_reflected_superharmonic (S:Space)(T:GlobalTwist S)(left north
   let w:=logCornerw S T left north r0
   have hi(s:ℝ)(hs:s∈Ioo 0 (Real.pi/2)):conformalLaplacian 1 w (t,s)≤0:=by
     have H:=logCorner_horizonPotential_equation S T left north r0 hr
-      (logCornerMap_interior S.μ_pos hr hrx hry left north ht hs)
+      (logCornerMap_interior S.μ_pos hr hrx hry left north (z:=(t,s)) ht hs)
     have hp:0≤targetPotential (actualTargetBackground S T) (logCornerMap S.μ left north r0 (t,s)):=by
       unfold targetPotential
-      positivity
+      exact mul_nonneg S.Λ_pos.le (Real.exp_pos _).le
     have hn:0≤ -conformalLaplacian 1 w (t,s):=by rw [H];positivity
     linarith
   have hp(s:ℝ)(hs:0<s)(hs':s≤Real.pi/2):conformalLaplacian 1 w (t,s)≤0:=
@@ -295,11 +301,12 @@ theorem cornerPacked_laplacian {f:OrbitPlane→ℝ}{z:E₂}
       exact plane_partial hw i
     have hdi:ContDiffAt ℝ ∞ (orbD i f) (euclideanPlane z):=
       (hf.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const
-    unfold partialDeriv
+    change fderiv ℝ (partialDeriv i (f∘euclideanPlane)) z (stdBasis i)=_
     rw [E.fderiv_eq]
     exact plane_partial (hdi.differentiableAt (by simp)) i
   rw [euclidean_laplacian_eq_partial_sum hs,Fin.sum_univ_two,H 0,H 1]
-  simp [conformalLaplacian,orbD]
+  change _=1⁻¹^2*orbD 0 (orbD 0 f) (euclideanPlane z)+orbD 1 (orbD 1 f) (euclideanPlane z)
+  norm_num
 
 theorem cornerPacked_gradient_norm {f:OrbitPlane→ℝ}{z:E₂}
     (hf:DifferentiableAt ℝ f (euclideanPlane z)):
@@ -310,7 +317,9 @@ theorem cornerPacked_gradient_norm {f:OrbitPlane→ℝ}{z:E₂}
   rw [Fin.sum_univ_two,plane_partial hf 0,plane_partial hf 1] at h
   rw [←Real.sqrt_sq (norm_nonneg (fderiv ℝ (f∘euclideanPlane) z)),h]
   congr 1
-  simp [conformalDot,orbD,pow_two]
+  change _=1⁻¹^2*(orbD 0 f (euclideanPlane z)*orbD 0 f (euclideanPlane z))+
+    orbD 1 f (euclideanPlane z)*orbD 1 f (euclideanPlane z)
+  ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
