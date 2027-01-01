@@ -61,8 +61,10 @@ theorem laplacian_coord_mul {u : Plane→ℝ} (hu : ContDiff ℝ ∞ u) (j : Fin
     ring
   change Laplacian.laplacian (fun y=>c y*u y) x=c x*Laplacian.laplacian u x+2*partialDeriv j u x
   rw [laplacian_eq_coordinate_sum (hc.mul hu) x,laplacian_eq_coordinate_sum hu x]
-  simp_rw [H2,Finset.sum_add_distrib,← Finset.mul_sum]
-  simp [c]
+  change (∑ i : Fin 2, partialDeriv i (partialDeriv i (fun y : Plane=>y j*u y)) x)=_
+  simp_rw [H2]
+  rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum]
+  simp
 
 /-- The integral of the first partial derivative over a disk equals
 the genuine first moment on the boundary sphere. -/
@@ -134,6 +136,7 @@ theorem normalized_firstMoment_hasDerivAt {u : Plane→ℝ} (hu : ContDiff ℝ �
     rw [E]
     field_simp [hr.ne']
     ring
+  simp only [Pi.pow_apply,id_eq,Nat.cast_ofNat,Nat.reduceSub,pow_one,mul_one] at h
   change HasDerivAt (fun t=>sphereIntegral v t/t^2)
     (((∫ y in ball (0:Plane) r,Laplacian.laplacian v y)/r*r^2-
       sphereIntegral v r*(2*r))/(r^2)^2) r at h
