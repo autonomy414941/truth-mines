@@ -62,8 +62,8 @@ private theorem shifted_operator_apply (hα : 0 < α) (hα₁ : α ≤ 1)
     (i j : ℕ) (k ν : ℝ) (u : EvenPeriodic2 (m+2) α) (z : Plane) :
     weightedAngularOperator hα hα₁ i j k (ν+1) u z =
       weightedAngularOperator hα hα₁ i j k ν u z - u z := by
-  simp only [weightedAngularOperator, ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply, EvenPeriodic2.sub_apply, EvenPeriodic2.smul_apply,
+  simp only [weightedAngularOperator, sub_apply,
+    smul_apply, EvenPeriodic2.sub_apply, EvenPeriodic2.smul_apply,
     angularInclusionCLM_apply]
   ring
 
