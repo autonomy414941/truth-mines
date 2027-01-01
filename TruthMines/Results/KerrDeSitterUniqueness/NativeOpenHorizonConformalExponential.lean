@@ -37,10 +37,11 @@ theorem nativeOpenHorizon_sigma (S : Space) (T : GlobalTwist S) (right : Bool)
   dsimp only
   ring
 
-/-- The actual conformal factor in fixed nonzero angular momentum,
-bounded physical width, and bounded horizon area families has a
-uniform Lp moment above the critical exponent on an open-horizon disk
-away from the polar axes. -/
+/-- The actual conformal factor in fixed nonzero angular momentum
+and bounded horizon area families has a uniform Lp moment above the
+critical exponent on an open-horizon disk away from the polar axes.
+The actual bounded local physical width suffices; there is no upper
+bound on the original modulus. -/
 theorem nativeOpenHorizon_conformal_exponential_uniform_local {Λ J A δ : ℝ}
     (hΛ : 0<Λ) (hJ : J≠0) (hδ : 0<δ) (hδ' : δ<Real.pi/2)
     (S : ℕ→Space) (T : ∀n,GlobalTwist (S n)) (right : ℕ→Bool) (c : ℕ→ℝ)

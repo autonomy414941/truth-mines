@@ -82,7 +82,7 @@ theorem local_gradient_bound (hΛ : 0<Λ) (hJ : J≠0)
   exact hn z (ball_subset_closedBall hz)
 
 /-- No first sigma blow-up exists for a fixed nonzero spin and a
-bounded original conformal modulus. -/
+uniform bound on the physical length of the local integration windows. -/
 theorem impossible (B₀ : NativeSigmaBlowup Λ J L c d) (hΛ : 0<Λ) (hJ : J≠0)
     (hc : 0<c) (hcd : c≤d) (hd : d<Real.pi) : False :=
   B₀.impossible_of_gradient_bound hΛ (B₀.local_gradient_bound hΛ hJ hc hcd hd)

@@ -253,7 +253,7 @@ theorem nativeOpenHorizon_disk_bounds_local {Λ J δ:ℝ}
   have hmid:lo≤hi:=by cases right <;> simp [lo,hi,hdiv0]
   have hhi:hi≤Real.pi:=by cases right <;> simp [hi,hdiv]
   have hlength:S.μ*(hi-lo)=4*R:=by
-    cases right <;> simp [lo,hi] <;> field_simp [S.μ_pos.ne'] <;> ring
+    cases right <;> simp [lo,hi] <;> field_simp [S.μ_pos.ne']
   let E:=fun z:E₂=>compactnessInteriorDensity S T (physicalTargetPoint S z)
   let F:=fun z:E₂=>|p z|+|q z|+gradSq p z
   have hpq:=nativeOpenHorizon_disk_smooth S T right c hR hδ hsmall hc
