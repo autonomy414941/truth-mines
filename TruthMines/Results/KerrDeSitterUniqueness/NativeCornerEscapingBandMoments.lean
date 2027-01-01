@@ -84,7 +84,7 @@ private theorem raw_band_moments_from_local
   have eqs(z:E₂)(hz:z∈K):f z=M n*fs (e z)∧g z=M n*gs (e z):=by
     have E:=cornerBand_normalized_raw_moments upper (hM n)
       (cornerRetainedOrbitW (S n) (T n) left north upper r0 B) z
-      (band_actual_smooth (S n) (T n) left north upper hr (hrx n) hry hh (by linarith) hz)
+      (band_actual_smooth (S n) (T n) left north upper (t:=t n) (a:=a) (b:=b) (h:=h) hr (hrx n) hry hh (by linarith [hn]) hz)
     unfold f g cornerRetainedBandSource cornerRetainedBandGradient
     rw [indicator_of_mem hz,indicator_of_mem hz]
     exact ⟨by simpa only [cornerRetainedH,cornerRetainedW,abs_neg] using E.1,E.2⟩
@@ -92,7 +92,7 @@ private theorem raw_band_moments_from_local
     rw [(eqs z hz).2,Real.mul_rpow (hM n).le (norm_nonneg _)]
   have ⟨fI,fi⟩:=transfer fs hfI
   have ⟨gI,gi⟩:=transfer gs hgI
-  have ⟨pI,pi⟩:=transfer ps hpI
+  have ⟨pI,pback⟩:=transfer ps hpI
   have ffI:IntegrableOn f K volume:=(fI.const_mul (M n)).congr_fun
     (fun z hz=>(eqs z hz).1.symm) hK
   have ggI:IntegrableOn g K volume:=(gI.const_mul (M n)).congr_fun
@@ -107,7 +107,7 @@ private theorem raw_band_moments_from_local
   · calc
       (∫z in K,g z^(3/2:ℝ))=∫z in K,(M n)^(3/2:ℝ)*ps (e z):=
         setIntegral_congr_fun hK ep
-      _=(M n)^(3/2:ℝ)*(∫z in L,ps z):=by rw [integral_const_mul,pi]
+      _=(M n)^(3/2:ℝ)*(∫z in L,ps z):=by rw [integral_const_mul,pback]
       _≤P*(M n)^(3/2:ℝ):=by rw [mul_comm P];exact mul_le_mul_of_nonneg_left hpB (Real.rpow_nonneg (hM n).le _)
 
 theorem nativeCornerEscaping_actual_trace_inMeasure
@@ -138,8 +138,10 @@ theorem nativeCornerEscaping_actual_trace_inMeasure
     apply (hparam n).2 north p
     cases north
     · change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-r0) Real.pi at hp
+      change p∈Icc 0 Real.pi×ˢ Icc (Real.pi-δ) Real.pi
       exact ⟨hp.1,by linarith [hp.2.1],hp.2.2⟩
     · change p∈Icc 0 Real.pi×ˢ Icc 0 r0 at hp
+      change p∈Icc 0 Real.pi×ˢ Icc 0 δ
       exact ⟨hp.1,hp.2.1,hp.2.2.trans hrδ⟩
   obtain ⟨hA,hH⟩:=nativeCornerEscaping_local_disk_inputs S T left north hr hry hrδ hδ hδπ hB hd hparam t ht hM A H
   have hMoms:∃C≥0,∃P≥0,∀ᶠ n in atTop,
