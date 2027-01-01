@@ -79,8 +79,11 @@ private theorem abs_integral_radial_kernel_le {r:ℝ} (hr:0<r) {f:Plane→ℝ}
   have hi := radialMeanKernel_product_integrable hr hf.abs
   calc
     _ ≤ ∫ y,|f y| * radialMeanKernel r y := by
-      have h := norm_integral_le_integral_norm (fun y=>f y*radialMeanKernel r y)
-      simpa [Real.norm_eq_abs,abs_mul,abs_of_nonneg (radialMeanKernel_nonneg hr _)] using h
+      have h := norm_integral_le_integral_norm (μ:=(volume:Measure Plane)) (fun y=>f y*radialMeanKernel r y)
+      refine (by simpa only [Real.norm_eq_abs] using h : |∫ y,f y*radialMeanKernel r y|≤∫y,|f y*radialMeanKernel r y|).trans_eq ?_
+      apply integral_congr_ae
+      filter_upwards with y
+      rw [abs_mul,abs_of_nonneg (radialMeanKernel_nonneg hr y)]
     _ ≤ ∫ y,C*radialMeanKernel r y := by
       apply integral_mono hi ((radialMeanKernel_integrable hr).const_mul C)
       intro y
@@ -118,7 +121,7 @@ private theorem bounded_shifted_smooth_zero {v:Plane→ℝ} (hv:ContDiff ℝ ∞
     simp_rw [p]
     have H : (∑ i:Fin 2,-2*(v y*partialDeriv i (partialDeriv i v) y+(partialDeriv i v y)^2))=
       -2*(v y*(∑ i:Fin 2,partialDeriv i (partialDeriv i v) y)+∑ i:Fin 2,(partialDeriv i v y)^2) := by
-        simp only [Finset.mul_sum,Finset.sum_add_distrib]
+        rw [Finset.mul_sum,←Finset.sum_add_distrib,Finset.mul_sum]
     rw [H,←weakSchauder_laplacian_eq_sum hs,he]
     ring
   have hl (y:Plane) : Laplacian.laplacian a y≤0 := by
