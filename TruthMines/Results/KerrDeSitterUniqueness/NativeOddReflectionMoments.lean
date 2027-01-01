@@ -47,7 +47,6 @@ theorem zeroTraceOddExtension_rect_moment {r a b k:ℝ}(hk:0<k)
     change 0<(angularReflect 0 z) 1 at J
     rw [(angularReflect_coords 0 z).2,mul_zero,zero_sub] at J
     linarith [hz.1]
-  have hP(z:E₂):0≤P z:=indicator_nonneg (fun _ _=>Real.rpow_nonneg (abs_nonneg _) _) _
   have hp:IntegrableOn P K:=by
     apply (integrable_indicator_iff hUm).2
     change Integrable V ((volume.restrict K).restrict U)
@@ -74,12 +73,15 @@ theorem zeroTraceOddExtension_rect_moment {r a b k:ℝ}(hk:0<k)
   have hCV:(∫z in K,P (R z))=∫z in K,P z:=by
     conv_lhs => rw [←he]
     exact (angularReflect_preserving 0).setIntegral_preimage_emb R.measurableEmbedding P K
-  have hSub:K∩U⊆A:=fun z hz=>⟨hz.1.1,hz.2.1.le,hz.2.2.le⟩
+  have hSub:U∩K⊆A:=fun z hz=>⟨hz.2.1,hz.1.1.le,hz.1.2.le⟩
   have hMass:(∫z in K,P z)≤∫z in A,V z:=by
     change (∫z,U.indicator V z ∂(volume.restrict K))≤_
     rw [integral_indicator hUm,Measure.restrict_restrict hUm]
     exact setIntegral_mono_set hi (Eventually.of_forall fun z=>Real.rpow_nonneg (abs_nonneg _) _) hSub.eventuallySubset
-  rw [integral_add hp hR,hCV]
+  change (∫z in K,P z+(P∘R) z)≤2*(∫z in A,V z)
+  rw [integral_add hp hR]
+  change (∫z in K,P z)+(∫z in K,P (R z))≤2*(∫z in A,V z)
+  rw [hCV]
   linarith
 
 /-- In a true fixed-width signed strip, the interior ball is
@@ -118,7 +120,7 @@ theorem zeroTraceOddExtension_ball_moment {r R k N:ℝ}
       (H.2.trans (mul_le_mul_of_nonneg_left hN (by norm_num)))
   · have hm:(AEStronglyMeasurable w (volume.restrict B)):=(hw.mono_set hsub).aestronglyMeasurable
     apply (integrable_norm_rpow_iff hm (by simp [hk]) ENNReal.ofReal_ne_top).mp
-    simpa [Real.norm_eq_abs,ENNReal.toReal_ofReal hk.le] using hIB
+    simpa [IntegrableOn,Real.norm_eq_abs,ENNReal.toReal_ofReal hk.le] using hIB
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
