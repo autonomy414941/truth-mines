@@ -135,6 +135,7 @@ theorem halfPlaneForce_fourth_moment (V:Plane→ℝ)(c:Plane){r R:ℝ}
     _=∫z in ball (0:Plane) R,r^6*(r^2*f (blowupAffine c r z)):=by
       apply setIntegral_congr_fun measurableSet_ball
       intro z _
+      change |halfPlaneForce V c r z|^(4:ℕ)=r^6*(r^2*f (blowupAffine c r z))
       rw [E]
       ring
     _= _:=by rw [integral_const_mul,blowupAffine_integral_ball f c hr R]
