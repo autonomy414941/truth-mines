@@ -31,17 +31,17 @@ private theorem affineDerivative {V:Type*}[NormedAddCommGroup V][NormedSpace ℝ
 /-- A derivative in the kernel gives the four true regular-row rates
 and four scalar rates, for arbitrary simultaneous field, modulus and
 corner directions. -/
-theorem augmentedRows_kernel_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 3→Z→Y)
-    (u₀:Fin 4→X)(k₀ area:ℝ)(v:D)
+theorem augmentedRows_border_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 3→Z→Y)
+    (u₀:Fin 4→X)(k₀ area:ℝ)(v:D)(bRate:Fin 4→ℝ)
     (hM:DifferentiableAt ℝ (fun z:D=>augmentedRows R B E G (z,area)) (u₀,(k₀,0)))
-    (hker:(fderiv ℝ (fun z:D=>augmentedRows R B E G (z,area)) (u₀,(k₀,0))) v=0)
+    (hker:(fderiv ℝ (fun z:D=>augmentedRows R B E G (z,area)) (u₀,(k₀,0))) v=(0,bRate))
     (hE:∀j,DifferentiableAt ℝ (E j) (u₀,k₀))
     (hG:∀j,DifferentiableAt ℝ (G j) (u₀,k₀)):
     let e₀:=∑j,v.2.2 j•E j (u₀,k₀)
     let g₀:=∑j,v.2.2 j•G j (u₀,k₀)
     (∀i:Fin 4,HasDerivAt (fun t:ℝ=>R (u₀+t•v.1,k₀+t*v.2.1) i)
       (![0,e₀,g₀-e₀,0] i) 0)∧
-    (∀i:Fin 4,HasDerivAt (fun t:ℝ=>B (u₀+t•v.1,area) i) 0 0):=by
+    (∀i:Fin 4,HasDerivAt (fun t:ℝ=>B (u₀+t•v.1,area) i) (bRate i) 0):=by
   let q₀:D:=(u₀,(k₀,0))
   let q:ℝ→D:=fun t=>q₀+t•v
   let z:ℝ→Z:=fun t=>(u₀+t•v.1,k₀+t*v.2.1)
@@ -58,10 +58,10 @@ theorem augmentedRows_kernel_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 
   have hD:HasFDerivAt M (fderiv ℝ M q₀) (q 0):=by
     rw [qzero]
     exact hM.hasFDerivAt
-  have rate:HasDerivAt (fun t=>M (q t)) 0 0:=by
+  have rate:HasDerivAt (fun t=>M (q t)) (0,bRate) 0:=by
     have H:=hD.comp_hasDerivAt 0 qder
     change HasDerivAt (fun t=>M (q t)) ((fderiv ℝ M q₀) v) 0 at H
-    rw [show (fderiv ℝ M q₀) v=0 from hker] at H
+    rw [show (fderiv ℝ M q₀) v=(0,bRate) from hker] at H
     exact H
   have col (A:Fin 3→Z→Y)(hA:∀j,DifferentiableAt ℝ (A j) (u₀,k₀)):
       HasDerivAt (fun t:ℝ=>∑j,(t*v.2.2 j)•A j (z t))
@@ -87,8 +87,9 @@ theorem augmentedRows_kernel_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 
     let L:O→L[ℝ]Y:=(ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (Fin 4→Y) (Fin 4→ℝ))
     have hL:=L.hasFDerivAt.comp_hasDerivAt 0 rate
     have hrow:HasDerivAt (fun t=>R (z t) i-![0,e t,g t-e t,0] i) 0 0:=by
-      change HasDerivAt (fun t=>(M (q t)).1 i) (L 0) 0 at hL
-      rw [map_zero] at hL
+      change HasDerivAt (fun t=>(M (q t)).1 i) (L (0,bRate)) 0 at hL
+      have hzero:L (0,bRate)=0:=rfl
+      rw [hzero] at hL
       simpa only [rowEq,Pi.sub_apply] using hL
     have hvec:HasDerivAt (fun t:ℝ=>![0,e t,g t-e t,0] i) (![0,e₀,g₀-e₀,0] i) 0:=by
       fin_cases i
@@ -103,8 +104,23 @@ theorem augmentedRows_kernel_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 
   · intro i
     let L:O→L[ℝ]ℝ:=(ContinuousLinearMap.proj i).comp (ContinuousLinearMap.snd ℝ (Fin 4→Y) (Fin 4→ℝ))
     have hL:=L.hasFDerivAt.comp_hasDerivAt 0 rate
-    change HasDerivAt (fun t=>(M (q t)).2 i) (L 0) 0 at hL
-    rw [map_zero] at hL
+    change HasDerivAt (fun t=>(M (q t)).2 i) (L (0,bRate)) 0 at hL
+    have hval:L (0,bRate)=bRate i:=rfl
+    rw [hval] at hL
     simpa only [rowEq] using hL
+
+/-- The homogeneous kernel is the zero scalar-border specialization. -/
+theorem augmentedRows_kernel_rates (R:Z→Fin 4→Y)(B:Z→Fin 4→ℝ)(E G:Fin 3→Z→Y)
+    (u₀:Fin 4→X)(k₀ area:ℝ)(v:D)
+    (hM:DifferentiableAt ℝ (fun z:D=>augmentedRows R B E G (z,area)) (u₀,(k₀,0)))
+    (hker:(fderiv ℝ (fun z:D=>augmentedRows R B E G (z,area)) (u₀,(k₀,0))) v=0)
+    (hE:∀j,DifferentiableAt ℝ (E j) (u₀,k₀))
+    (hG:∀j,DifferentiableAt ℝ (G j) (u₀,k₀)):
+    let e₀:=∑j,v.2.2 j•E j (u₀,k₀)
+    let g₀:=∑j,v.2.2 j•G j (u₀,k₀)
+    (∀i:Fin 4,HasDerivAt (fun t:ℝ=>R (u₀+t•v.1,k₀+t*v.2.1) i)
+      (![0,e₀,g₀-e₀,0] i) 0)∧
+    (∀i:Fin 4,HasDerivAt (fun t:ℝ=>B (u₀+t•v.1,area) i) 0 0):=by
+  exact augmentedRows_border_rates R B E G u₀ k₀ area v 0 hM hker hE hG
 
 end TruthMines.Results.KerrDeSitterUniqueness.HolderMapCalculus
