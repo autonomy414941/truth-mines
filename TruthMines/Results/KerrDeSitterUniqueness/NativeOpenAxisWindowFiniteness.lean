@@ -44,7 +44,7 @@ def nativeOpenAxisSquareDensity (S : Space) (T : GlobalTwist S) (north : Bool) (
     (z : OrbitPlane) : ℝ :=
   -conformalLaplacian S.μ (nativeAxisSquarePotential S T north (axisSquareEta B)) z
 
-private theorem collar_y_bounds (north : Bool) {δ : ℝ} (hδ : 0<δ) (hδπ : δ<Real.pi) :
+private theorem collar_y_bounds (north : Bool) {δ : ℝ} (_hδ : 0<δ) (hδπ : δ<Real.pi) :
     0≤relativeAxisCollarLower north δ ∧
       relativeAxisCollarUpper north δ≤Real.pi ∧
       relativeAxisCollarUpper north δ-relativeAxisCollarLower north δ=δ := by
@@ -119,12 +119,13 @@ also on the chosen regular axis. -/
 theorem nativeOpenAxisGradient_eq_physical_fderiv (S : Space) (z : LocalDisk.Plane) :
     nativeOpenAxisGradient S (physicalTargetPoint S z)=
       ‖fderiv ℝ (physicalTargetScalar S S.a) z‖ := by
-  have hf := S.a_smooth.differentiableAt (x:=physicalTargetPoint S z) (by simp)
+  have hf : DifferentiableAt ℝ S.a (physicalTargetPoint S z) :=
+    (S.a_smooth.contDiffAt : ContDiffAt ℝ ∞ S.a (physicalTargetPoint S z)).differentiableAt (by simp)
   have h := LocalDisk.gradientMagnitude_sq_eq_gradSq (physicalTargetScalar S S.a) z
   change ‖fderiv ℝ (physicalTargetScalar S S.a) z‖^2 =
     TruthMines.Core.Analysis.EllipticRegularity.Frequency.gradSq (physicalTargetScalar S S.a) z at h
   unfold TruthMines.Core.Analysis.EllipticRegularity.Frequency.gradSq at h
-  simp_rw [physicalTargetScalar_partial S hf,← pow_two] at h
+  simp_rw [physicalTargetScalar_partial S hf] at h
   rw [nativeOpenAxisGradient,dot_eq_dsum]
   simp_rw [← pow_two]
   rw [← h,Real.sqrt_sq (norm_nonneg _)]
