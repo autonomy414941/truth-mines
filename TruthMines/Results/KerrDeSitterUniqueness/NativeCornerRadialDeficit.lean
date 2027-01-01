@@ -35,7 +35,7 @@ theorem conductivityDiv_const_mul_local {a u:E₃→ℝ}{z:E₃}
     filter_upwards [(hu.of_le (by simp:(1:ℕ∞ω)≤∞)).eventually (by norm_num)] with y hy
     have hd:=hy.differentiableAt (by norm_num)
     unfold partialDeriv
-    rw [fderiv_const_mul hd,ContinuousLinearMap.smul_apply,smul_eq_mul]
+    rw [fderiv_const_mul hd,smul_apply,smul_eq_mul]
     ring
   have hd:DifferentiableAt ℝ (fun y=>a y*partialDeriv i u y) z:=
     (ha.mul ((hu.fderiv_right (m:=∞) (by simp)).clm_apply contDiffAt_const)).differentiableAt (by simp)
