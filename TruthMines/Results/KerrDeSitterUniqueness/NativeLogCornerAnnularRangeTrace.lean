@@ -136,8 +136,9 @@ theorem logCorner_conditional_annular_range_trace (S:Space)(T:GlobalTwist S)
   have hWb:(∫x in Icc (-R) R,W x)≤C/(B-A)+1:=by
     rw [←setIntegral_congr_fun measurableSet_Icc hEq]
     exact Hflux.2
-  exact ⟨hWi.mono_set Ioo_subset_Icc,(setIntegral_mono_set hWi (Eventually.of_forall fun _=>Real.exp_nonneg _)
-    (Eventually.of_forall Ioo_subset_Icc)).trans hWb⟩
+  have hsub:Ioo (-R) R⊆Icc (-R) R:=fun _ hx=>⟨hx.1.le,hx.2.le⟩
+  exact ⟨hWi.mono_set hsub,(setIntegral_mono_set hWi (Eventually.of_forall fun _=>Real.exp_nonneg _)
+    (Eventually.of_forall hsub)).trans hWb⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
