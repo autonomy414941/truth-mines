@@ -91,7 +91,6 @@ theorem nativeCorner_interior_twist_energy_uniform_decay {Λ r0 δ B d Mmax:ℝ}
       dsimp only [β]
       rw [Real.sq_sqrt (by positivity)]
       field_simp
-      <;> ring
     nlinarith [sq_nonneg β]
   obtain ⟨t₁,ht₁,Hb⟩:=nativeCorner_twist_uniform_decay
     hΛ hr hry hrδ hδ hδπ hB hd hMmax left north hβ
