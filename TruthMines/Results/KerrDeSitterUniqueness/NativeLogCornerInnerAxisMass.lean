@@ -138,7 +138,7 @@ private theorem packed_mass {A : Set OrbitPlane} (f : OrbitPlane→ℝ)
   refine ⟨?_,?_,?_⟩
   · exact he.integrable_map_iff.mp (by rw [hm];exact hi)
   · change ∀ᵐ z ∂(volume.restrict (euclideanPlane ⁻¹' A)),0≤f (euclideanPlane z)
-    apply he.ae_map_iff.mp
+    apply (he.ae_map_iff (p:=fun z=>0≤f z)).mp
     rw [hm]
     exact hn
   · rw [←he.setIntegral_map f A,euclideanPlane_measurePreserving.map_eq]
