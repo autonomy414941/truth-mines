@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.AxisCenter
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.TimeChart
-public import TruthMines.Core.Geometry.EtaleMotives.AffinePolynomialCoordinate
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.AffinePolynomialCoordinate
 
 /-! # Polynomial coordinates for the closed centre on the time-axis
 
@@ -12,7 +12,7 @@ the canonical relative axis to the native polynomial ideal calculations. -/
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
 open scoped Polynomial
-open TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.ChowPush.ProjectiveLine
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Algebra.SymmetricGrading.FrameMap
 public import TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction
-public import TruthMines.Core.Geometry.EtaleMotives.VectorFrameCover
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorFrameCover
 
 /-! # Symmetric algebras on affine frame charts
 The degree-preserving restriction on sections is shared by the affine and
@@ -13,7 +13,7 @@ and linear generators before either geometric family is glued. -/
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra
 namespace TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart
 universe u

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.BasisModuleHom
-public import TruthMines.Core.Geometry.EtaleMotives.VectorSectionZeroIdeal
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.BasisModuleHom
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorSectionZeroIdeal
 /-! # Descent of marked regular lines
 A line map matching a fixed marked section is unique on a frame where the
 coordinate of the mark is a nonzero divisor. The mark is not assumed to
@@ -10,7 +10,7 @@ No reduced or integral hypothesis is used. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 universe u v
 open scoped nonZeroDivisors
 private theorem equiv_ext_regular_mark {R M N : Type*} [CommRing R]

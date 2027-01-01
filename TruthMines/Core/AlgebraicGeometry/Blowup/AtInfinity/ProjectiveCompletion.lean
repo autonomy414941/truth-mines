@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.CompletionGrading
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveGradedQuotient
 
 /-! # Projectivization of the polynomial completion of the normal cone
 
@@ -17,7 +17,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 open NormalDeformation
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)

@@ -102,7 +102,7 @@ by $x\mapsto ex+xe$ since $D(e)=e$. All complementary rational cycles
 occur among the tests. Consequently invisibility is exactly numerical
 vanishing on cycle classes, irrespective of any kernel of the cycle map.
 The distinction agrees with the quotient by the degree pairing in
-[Core](../../Core/Geometry/EtaleMotives/Deformation/NumericalPairing.lean).
+[Core](../../Core/AlgebraicGeometry/EtaleMotives/Deformation/NumericalPairing.lean).
 The realization connecting those Chow groups to cohomology is external.
 
 ## How this differs from other tests

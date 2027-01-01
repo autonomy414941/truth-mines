@@ -9,8 +9,8 @@ open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (chartGraded)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Polynomial Opposite
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 open Projectivization Projectivization.Relative
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

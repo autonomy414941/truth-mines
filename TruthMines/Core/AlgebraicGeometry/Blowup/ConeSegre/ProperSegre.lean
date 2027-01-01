@@ -2,19 +2,19 @@
 module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.FlatSegre
-public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FiniteFlatChowTrace
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureExceptionalTransfer
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedConjugacy
-public import TruthMines.Core.Geometry.EtaleMotives.FundamentalChowCap
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveGradedConjugacy
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FundamentalChowCap
 
 /-! # Proper transfer of the polarized cone moments -/
 
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveSpace
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option backward.isDefEq.respectTransparency false

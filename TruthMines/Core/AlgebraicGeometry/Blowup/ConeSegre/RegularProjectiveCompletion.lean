@@ -8,8 +8,8 @@ The comparison is over the original centre; no global choice of equations,
 splitting, irreducibility, or reducedness is used. -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation Projectivization
 open TruthMines.Core.Algebra.SymmetricGrading
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre
 universe u

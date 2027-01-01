@@ -21,7 +21,7 @@ via the verified Wave B2/B3/B4 analytic and topological engines:
    circular charts and an asymptotically circularized end diffeomorphism), smooth `U(1)²`
    orbit-space interior `B_reg` (excluding finite exceptional stabilizers via
    `S.exterior_simplyConnected` and `OrbitSpace/TorusQuotient`), circularized Bochner slice
-   charts at open axis rods and axis-axis corners (`S.axis_corners_finite`), smooth proper
+   charts at open axis rods and axis-axis corners, smooth proper
    meridian & pole-reflection structure on `S.H` (consistent with `S¹ × S²`, `S³`, and `L(p, q)`),
    shared circular 5D Gaussian-null collar data `DegenerateCollarData` when `S.κ = 0`, and a
    `U(1)²`-equivariant homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor` via

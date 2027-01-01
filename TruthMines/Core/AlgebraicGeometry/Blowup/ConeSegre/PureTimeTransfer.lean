@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ProperBlowupDegree
-public import TruthMines.Core.Geometry.EtaleMotives.ProperCycleParts
-public import TruthMines.Core.Geometry.EtaleMotives.CartierZeroFundamental
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProperCycleParts
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.CartierZeroFundamental
 /-! # Every component meets the complement of the effective exceptional divisor -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Order
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
 open ChowPush
 universe u

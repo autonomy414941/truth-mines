@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSegreMoments
-public import TruthMines.Core.Geometry.EtaleMotives.VectorZeroSelfIntersection
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveSegreMoments
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.VectorZeroSelfIntersection
 
 /-! # Signed moments of a class on a projective completion
 
@@ -14,10 +14,10 @@ computation of the refined intersection class in Fulton, Proposition 6.1. -/
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
-open TruthMines.Core.Geometry.EtaleMotives
-open TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization
-open TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.ProjectiveSpace
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.Projectivization.Relative
 
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u v

@@ -31,7 +31,7 @@ fields, in the existing native continuous cohomology model.
   `primaryGaloisCohomology_succ_succ_subsingleton` proves H^{n+2}=0
   for every discrete p-primary torsion representation and every n.
   The coefficient need not be finite or killed by a single power of p.
-- [ArtinSchreierEtale.lean](../../../Geometry/EtaleMotives/ArtinSchreierEtale.lean):
+- [ArtinSchreierEtale.lean](../../../AlgebraicGeometry/EtaleMotives/ArtinSchreierEtale.lean):
   `fieldEtalePPrimaryH_succ_succ_subsingleton` gives the corresponding
   vanishing for actual abelian sheaves on the small étale site of any
   characteristic-p field, using the existing field étale/Galois comparison.

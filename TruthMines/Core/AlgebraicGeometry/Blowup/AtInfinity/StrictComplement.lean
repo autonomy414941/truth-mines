@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity.StrictSpatial
-public import TruthMines.Core.Geometry.EtaleMotives.FlatPullBaseChange
+public import TruthMines.Core.AlgebraicGeometry.EtaleMotives.FlatPullBaseChange
 
 /-! # The deformation open is the complement of the strict transform
 
@@ -11,7 +11,7 @@ fibre. -/
 @[expose] public noncomputable section
 open CategoryTheory _root_.AlgebraicGeometry Polynomial
 open scoped Polynomial
-open TruthMines.Core.Geometry.EtaleMotives
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R) (a : I)

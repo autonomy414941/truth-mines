@@ -11,7 +11,7 @@ later gives the hyperplane of the completed cone. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Opposite
 open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
+open TruthMines.Core.AlgebraicGeometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
 set_option backward.isDefEq.respectTransparency false
