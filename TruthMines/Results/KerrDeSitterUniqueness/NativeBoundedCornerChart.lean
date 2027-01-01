@@ -129,12 +129,12 @@ theorem nativeBoundedCorner_chart_decay
     funext n
     have e:=(cornerNormalizedPull_mul_radius_timeShift (show (0:ℝ)<5/4 by norm_num)
       (S n) (T n) left north r0 (axisSquareEta B) (M n) 0).2.1
-    simpa only [zero_add] using e
+    simpa only [zero_add,tau,f,q,nativeCornerNormalizedAxisFamily,M] using e
   have es: (fun n=>cornerNormalizedPull (M n) tau (s n))=sigma:=by
     funext n
     have e:=(cornerNormalizedPull_mul_radius_timeShift (show (0:ℝ)<5/4 by norm_num)
       (S n) (T n) left north r0 (axisSquareEta B) (M n) 0).1
-    simpa only [zero_add] using e
+    simpa only [zero_add,tau,s,sigma,nativeCornerNormalizedSigmaFamily,M] using e
   have hK:0≤K:=le_trans (by positivity : (0:ℝ)≤((⌈r0⌉₊:ℝ)+1)+((⌈L⌉₊:ℝ)+1)) (le_max_right _ _)
   have hM1(n:ℕ):1≤M n:=nativePolarNormalization_pos (S n) (T n) r0 δ B d
   have hlocal(j:ℕ):NativeCornerLocalDiskInputs q sigma (D.center j) (D.radius j):=by
