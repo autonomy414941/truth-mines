@@ -3,7 +3,8 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerD0HFiniteEnergy
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeCornerLegendreFiniteEnergy
-public import Mathlib.Tactic
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeLogCornerCutoff
+import Mathlib.Tactic
 
 /-! # Transport of finite axial energy to the actual product strip
 
@@ -130,7 +131,11 @@ theorem cornerPacked_unit_energy_to_orbit (h:E₂→ℝ){N:ℝ}
       filter_upwards with p
       change |(orbD i f p)^2|≤(orbD 0 f p)^2+(orbD 1 f p)^2
       rw [abs_of_nonneg (sq_nonneg _)]
-      fin_cases i <;> nlinarith only [sq_nonneg (orbD 0 f p),sq_nonneg (orbD 1 f p)]
+      fin_cases i
+      · change (orbD 0 f p)^2≤(orbD 0 f p)^2+(orbD 1 f p)^2
+        linarith only [sq_nonneg (orbD 1 f p)]
+      · change (orbD 1 f p)^2≤(orbD 0 f p)^2+(orbD 1 f p)^2
+        linarith only [sq_nonneg (orbD 0 f p)]
     have hfi:IntegrableOn (fun p=>f p^2) R:=by
       let ν:Measure OrbitPlane:=(slab s (s+1)).prod (volume.restrict (Icc 0 (Real.pi/2)))
       let :IsFiniteMeasure (slab s (s+1)):=isFiniteMeasure_restrict.mpr measure_Ioc_lt_top.ne
@@ -140,7 +145,7 @@ theorem cornerPacked_unit_energy_to_orbit (h:E₂→ℝ){N:ℝ}
         have H:=hL.add (memLp_const (μ:=ν) m)
         convert H using 1
         funext p
-        simp only [Pi.add_apply]
+        simp only [Pi.add_apply,Pi.sub_apply]
         ring
       have H:Integrable (fun p=>f p^2) ν:=(memLp_two_iff_integrable_sq hLp.aestronglyMeasurable).1 hLp
       dsimp [ν] at H
