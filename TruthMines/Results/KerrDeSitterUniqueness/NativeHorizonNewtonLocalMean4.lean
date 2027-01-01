@@ -86,8 +86,10 @@ private theorem ballIntegral4_between {u:E₄→ℝ}(hu:Continuous u){r:ℝ}(hr:
     (fun t ht=>mul_le_mul_of_nonneg_left (h t ht).2 (pow_nonneg ht.1.le _))
   have hb:=integral_ball_eq_interval (n:=4) (by decide) hu hr.le
   change (∫ x in ball (0:E₄) r,u x)=∫ t in 0..r,t^3*sphereIntegral u t at hb
+  change (∫ t in 0..r,t^3*A)≤(∫ t in 0..r,t^3*sphereIntegral u t) at low
+  change (∫ t in 0..r,t^3*sphereIntegral u t)≤(∫ t in 0..r,t^3*B) at high
   rw [←hb,intervalIntegral.integral_mul_const] at low high
-  have hp:(∫ t in (0:ℝ)..r,t^3)=r^4/4:=by simp [integral_pow]
+  have hp:(∫ t in (0:ℝ)..r,t^3)=r^4/4:=by norm_num [integral_pow]
   rw [hp] at low high
   constructor <;> linarith only [low,high]
 
@@ -124,7 +126,7 @@ theorem superharmonic_ball_mean4 {u:E₄→ℝ}{z:E₄}{r R:ℝ}
     apply setIntegral_congr_fun measurableSet_ball
     exact fun x hx=>he (ball_subset_closedBall hx)
   rw [←hb,Htrans,intervalIntegral.integral_mul_const] at H
-  have hp:(∫ t in (0:ℝ)..r,t^3)=r^4/4:=by simp [integral_pow]
+  have hp:(∫ t in (0:ℝ)..r,t^3)=r^4/4:=by norm_num [integral_pow]
   rw [hp] at H
   convert H using 1
   ring
@@ -151,11 +153,13 @@ theorem positive_newton_mean_bound4 {u V:E₄→ℝ}{z:E₄}{r R A:ℝ}
   have Qeq(x:E₄):Q x=(‖z-(x+z)‖^2)⁻¹*V (x+z):=by
     unfold Q
     rw [show z-(x+z)= -x by abel,norm_neg]
+  have QE:Q=(fun x:E₄=>(‖z-(x+z)‖^2)⁻¹*V (x+z)):=funext Qeq
   have Qi:IntegrableOn Q (ball 0 r):=by
-    simpa only [Qeq] using (integrableOn4_ball_translate hK)
+    rw [QE]
+    exact integrableOn4_ball_translate hK
   have Qval:∫ x in ball (0:E₄) r,Q x=K:=by
-    simp_rw [Qeq]
-    exact integral4_ball_translate _ _ _
+    rw [QE]
+    exact integral4_ball_translate (fun x=>(‖z-x‖^2)⁻¹*V x) z r
   have Qn(x:E₄)(hx:x∈ball 0 r):0≤Q x:=mul_nonneg (inv_nonneg.mpr (sq_nonneg _))
     (hpos _ (transBall x hx)).2.1
   have P(t:ℝ)(ht:t∈Ioo 0 r):surfaceMass4*u z-A*K/2≤sphereIntegral w t ∧
@@ -179,6 +183,7 @@ theorem positive_newton_mean_bound4 {u V:E₄→ℝ}{z:E₄}{r R A:ℝ}
         intro x hx
         have hy:=ball_subset_ball ht.2.le hx
         have hp:=hpos _ (transBall x hy)
+        change -(Δ w x*greenKernel4 t x)≤(A/2)*Q x
         rw [wlap x hy,wEq x hy]
         calc _=V (x+z)*u (x+z)*greenKernel4 t x:=by ring
           _≤V (x+z)*A*((‖x‖^2)⁻¹/2):=
