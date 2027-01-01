@@ -11,7 +11,9 @@ removable extension having derivative zero at the origin. This is the
 integer-order case of the inequality in Yang and Tian, *Convexity of
 ratios of the modified Bessel functions of the first kind with applications*
 (2022), Eq. (4.3) and Section 4.2, equivalently the Turán inequality there
-attributed to Baricz, Eq. (2.5). We use the existing integer-order
+attributed to Baricz, arXiv:1202.4853, Eqs. (3.5)–(3.6).
+The derivative agrees with Yang–Tian's shifted ratio because the three-term recurrence gives
+`x I_(m−1)/I_m = x I_(m+1)/I_m + 2m`. We use the existing integer-order
 Bessel integral and its actual moment recurrences; no special-function
 inequality is assumed.
 -/
@@ -206,6 +208,23 @@ theorem deriv_mul_adjacentRatio_bounds (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     rw [hp.deriv]
     linarith [mul_neg_of_pos_of_neg hc hneg]
 
+/-- The derivative has a strict lower bound on the positive axis. -/
+theorem deriv_mul_adjacentRatio_pos (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    0 < deriv (fun t => t * adjacentRatio (n+1) t) x := by
+  have ha := hasDerivAt_adjacentRatio (n+1) x
+  have hp : HasDerivAt (fun t => t * adjacentRatio (n+1) t)
+      (1 * adjacentRatio (n+1) x + x * _) x :=
+    (hasDerivAt_id' x).mul ha
+  rw [hp.deriv, ← ha.deriv,one_mul]
+  exact add_pos_of_pos_of_nonneg (adjacentRatio_pos _ hx)
+    (mul_nonneg hx.le (deriv_adjacentRatio_nonneg _ _))
+
+/-- The regular extension has derivative zero at the origin. -/
+theorem deriv_mul_adjacentRatio_zero (n : ℕ) :
+    deriv (fun t => t * adjacentRatio (n+1) t) 0 = 0 := by
+  have h := (hasDerivAt_id' (0:ℝ)).mul (hasDerivAt_adjacentRatio (n+1) 0)
+  simpa using h.deriv
+
 /-- The actual integer-order adjacent ratio in the Bessel integral
 convention, on the positive axis. -/
 theorem adjacentRatio_eq_bessel_div (n : ℕ) {x : ℝ} (hx : 0 < x) :
@@ -214,7 +233,7 @@ theorem adjacentRatio_eq_bessel_div (n : ℕ) {x : ℝ} (hx : 0 < x) :
     (modifiedBesselI_succ_eq_adjacent n hx).symm
 
 /-- The standard Turán upper and lower bounds at every positive argument
-for every positive integer order (Baricz, Eq. (2.5), as cited in
+for every positive integer order (Baricz, arXiv:1202.4853, Eq. (3.5), as cited in
 Yang–Tian, Section 4.2). -/
 theorem modifiedBesselI_turan_bounds (n : ℕ) {x : ℝ} (hx : 0 < x) :
     0 < (modifiedBesselI (n+1) x)^2 -
