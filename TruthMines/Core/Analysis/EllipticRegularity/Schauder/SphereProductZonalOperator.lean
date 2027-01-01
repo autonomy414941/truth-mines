@@ -25,7 +25,7 @@ theorem ambientAngular_germ (k ν : ℝ) {U V : P→ℝ} {z : P} (h : U=ᶠ[𝓝
     ambientAngular k ν U z=ambientAngular k ν V z := by
   simp only [ambientAngular,angularLapX,angularLapY,(h.iteratedFDeriv ℝ 2).eq_of_nhds,h.eq_of_nhds]
 
-private theorem ambientAngular_tendsto_jets (k ν : ℝ)
+theorem ambientAngular_tendsto_jets (k ν : ℝ)
     {u : ℕ→BoundedHolder P ℝ (m+2) α} {v : BoundedHolder P ℝ (m+2) α}
     (h : ∀ n,Tendsto (fun r=>(u r).val.1 n) atTop (𝓝 (v.val.1 n))) (z : P) :
     Tendsto (fun r=>ambientAngular k ν (u r) z) atTop (𝓝 (ambientAngular k ν v z)) := by
