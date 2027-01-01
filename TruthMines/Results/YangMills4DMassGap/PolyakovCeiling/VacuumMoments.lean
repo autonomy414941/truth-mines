@@ -128,7 +128,8 @@ theorem winding_square_limit (hβ : 0 ≤ β) {i : (transfer 2 S hβ).Index}
   have hh := (Complex.continuous_re.tendsto _).comp h
   change Tendsto (fun k : ℕ => ((initialWord (F*F)).expectation β (k+2)).re) atTop
     (𝓝 (⟪F.M (T.basis i), F.M (T.basis i)⟫_ℂ).re) at hh
-  rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow, Complex.ofReal_re] at hh
+  have hr : (⟪F.M (T.basis i), F.M (T.basis i)⟫_ℂ).re = ‖F.M (T.basis i)‖^2 := inner_self_eq_norm_sq (𝕜 := ℂ) _
+  rw [hr] at hh
   refine hh.congr fun k => ?_
   exact congrArg Complex.re (winding_sq_mean (S := S) (β := β) (n := k+2) d)
 
