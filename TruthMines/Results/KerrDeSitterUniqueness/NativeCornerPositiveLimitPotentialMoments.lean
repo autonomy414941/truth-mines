@@ -71,7 +71,7 @@ theorem nativeCorner_positive_limit_potential_moments
       filter_upwards [hclass,hDpos] with n hc hDn
       change logCornerQ (S n) left north r0 (cornerShiftEquiv (t n) z)/1=_
       rw [div_one,nativeCornerD0Normalized_potential_eq (S n) (T n) left north r0 (t n) hDn z,hc.1]
-    exact hW.continuousAt.tendsto.comp (hQ₀.congr' hEq.symm)
+    exact hW.continuousAt.tendsto.comp (hQ₀.congr' (hEq.mono fun _ hn=>hn.symm))
   obtain ⟨t₀,_,N,hN,HN⟩:=nativeCorner_fullwindow_potential_moment_le_densityMoment
     hΛ hr hry hrδ hδ hδπ hB hd hMmax hk left north
   obtain ⟨t₁,_,c,hc,_,_,M,hM,HM⟩:=nativeCornerDensityMoment_uniform_compare
