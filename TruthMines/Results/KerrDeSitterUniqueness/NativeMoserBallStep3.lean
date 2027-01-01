@@ -58,7 +58,7 @@ theorem moser_ball_step (a w:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff ℝ ∞
           apply setIntegral_mono_on hi hi' measurableSet_closedBall
           intro x _
           have G:=sum_partialDeriv_sq_le_norm_fderiv_sq (f:=η) (x:=x)
-          have hd:‖fderiv ℝ η x‖≤D:=norm_fderiv_ballCutoff_le hs hsr x
+          have hd:‖fderiv ℝ η x‖≤D:=norm_fderiv_ballCutoff_le hs.le hsr x
           have H:gradSq η x≤D^2:=G.trans (pow_le_pow_left₀ (norm_nonneg _) hd 2)
           nlinarith only [mul_le_mul_of_nonneg_left H (sq_nonneg (w x))]
       _=_:=setIntegral_congr_set (ball_ae_eq_closedBall_of_pos c (hs.trans hsr)).symm
@@ -67,12 +67,13 @@ theorem moser_ball_step (a w:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff ℝ ∞
   have hvc6:HasCompactSupport (fun x=>v x^6):=by
     convert hvc.mul_right (f':=fun x=>v x^5) using 1
     funext x
+    change v x^6=v x*v x^5
     ring
   have Hleft:(∫ x in ball c s,w x^6)≤∫ x,v x^6:=by
     calc _=∫ x in ball c s,v x^6:=by
           apply setIntegral_congr_fun measurableSet_ball
           intro x hx
-          change w x^6=(η x*w x)^6
+          change w x^6=(ballCutoff c s r x*w x)^6
           rw [ballCutoff_eq_one_of_mem_closedBall hs.le hsr (ball_subset_closedBall hx),one_mul]
       _≤_:=setIntegral_le_integral ((hv.continuous.pow 6).integrable_of_hasCompactSupport
         hvc6) (Eventually.of_forall fun x=>by positivity)
@@ -86,6 +87,6 @@ theorem moser_ball_step (a w:E→ℝ)(ha:ContDiff ℝ ∞ a)(hw:ContDiff ℝ ∞
   calc sobolevConstant3^2*(∫ x,gradSq v x)≤
         sobolevConstant3^2*((8*κ^2+2)*D^2*∫ x in ball c r,w x^2):=
       mul_le_mul_of_nonneg_left Ebound (sq_nonneg _)
-    _=_:=by unfold D moserStepConstant;ring
+    _=_:=by unfold D moserStepConstant;field_simp [(sub_pos.mpr hsr).ne'];ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.MoserLocal
