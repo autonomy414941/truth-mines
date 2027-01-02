@@ -54,7 +54,7 @@ theorem curve_const_of_velocity_zero {γ : ℝ → N}
       have hh := chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc (hB hs))
         (hγ.contMDiffAt (x:=s))
       change HasDerivAt (fun s => c (γ s))
-        (mvfderiv I₀ I₀ c (γ s) (curveVelocity (I:=I₀) γ s)) s at hh
+        (mvfderiv I₀ c (γ s) (curveVelocity (I:=I₀) γ s)) s at hh
       rw [hz s,map_zero] at hh
       exact hh
     have hconst (s : ℝ) (hs : s∈Metric.ball t r) : c (γ s) = c (γ t) :=
@@ -81,6 +81,7 @@ def PolarFamily.south : N := A.map (roundAntipodalTime K,0)
 def PolarFamily.backDirection (θ : ℝ) : E :=
   -(curveVelocity (I:=I₀) (A.central θ) (roundAntipodalTime K) : E)
 
+include A in
 theorem PolarFamily.antipodal_angle :
     Real.sqrt K * roundAntipodalTime K = Real.pi := by
   unfold roundAntipodalTime
@@ -159,7 +160,7 @@ theorem PolarFamily.backDirection_smooth :
   let L : E →L[ℝ] E := mvfderiv I₀ c A.south
   let F := fun s : ℝ => (chartAt (E × E) u
     (timeLift (E:=E) A.map (roundAntipodalTime K,s))).2
-  have hinv := AtlasChart.deriv_invertible c (IsManifold.chart_mem_maximalAtlas _) (mem_chart_source _ _)
+  have hinv : L.IsInvertible := AtlasChart.deriv_invertible c (IsManifold.chart_mem_maximalAtlas _) (mem_chart_source _ _)
   have hF : ContDiff ℝ ∞ F := by
     rw [contDiff_iff_contDiffAt]
     intro s
@@ -169,7 +170,9 @@ theorem PolarFamily.backDirection_smooth :
       change A.map (roundAntipodalTime K,s)∈c.source
       rw [A.south_eq]
       exact mem_chart_source _ _
-    have hchart := contMDiffAt_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas u) hs
+    have hchart : ContMDiffAt I₁ I₁ ∞ (chartAt (E × E) u : TM → E × E)
+        (timeLift (E:=E) A.map (roundAntipodalTime K,s)) :=
+      contMDiffAt_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas u) hs
     have h := hchart.comp (roundAntipodalTime K,s) htime
     have hline : ContMDiffAt 𝓘(ℝ,ℝ) I₂ ∞ (fun r : ℝ=>(roundAntipodalTime K,r)) s :=
       (contDiff_const.prodMk contDiff_id).contDiffAt.contMDiffAt
@@ -223,6 +226,7 @@ theorem PolarFamily.backDirection_unit_normal (θ : ℝ) :
     rw [hr,map_neg]
     change -(mvfderiv I₀ c (γ t) (P t) : E) = _
     rw [heq]
+    rfl
   have hZ : ContDiffAt ℝ ∞ Z (t,0) := by
     have htime := timeLift_smoothAt α (t,0)
       (hvar.2.1.contMDiffAt (isOpen_univ.mem_nhds (mem_univ (t,(0:ℝ)))))
