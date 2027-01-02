@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.FeedbackArcSetDegreeGirth.Statement
-import TruthMines.Results.FeedbackArcSetDegreeGirth.Witness
+public import TruthMines.Combinatorics.FeedbackArcSets.Statement
+import TruthMines.Combinatorics.FeedbackArcSets.Proof.Witness
 
 /-!
 # Proof of the Degree-4 Girth-4 Feedback Arc Set Witness
 -/
 
-namespace TruthMines.Results.FeedbackArcSetDegreeGirth
+namespace TruthMines.Combinatorics.FeedbackArcSets
 
 public theorem exists_orgraph_degree_four_girth_four_fas_gt_quarter :
     Claim.exists_orgraph_degree_four_girth_four_fas_gt_quarter := by
@@ -18,4 +18,4 @@ public theorem exists_orgraph_degree_four_girth_four_fas_gt_quarter :
   rw [d9_card]
   omega
 
-end TruthMines.Results.FeedbackArcSetDegreeGirth
+end TruthMines.Combinatorics.FeedbackArcSets
