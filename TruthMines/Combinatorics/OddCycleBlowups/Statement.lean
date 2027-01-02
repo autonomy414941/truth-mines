@@ -15,7 +15,7 @@ range for Tardif's odd-cycle question (`Claim.tardif`).
 
 open scoped Classical
 
-namespace TruthMines.Results.CycleBlowup
+namespace TruthMines.Combinatorics.OddCycleBlowups
 
 /-- Replace each vertex by a clique of order m, joining cliques across edges. -/
 def blowup {V : Type} (G : SimpleGraph V) (m : ℕ) : SimpleGraph (V × Fin m) where
@@ -59,4 +59,4 @@ def Claim.tardif : Prop :=
     ∃ hn : ¬(blowup (oddCycle d) m).Colorable (2 * m + k),
       (exponential (blowup (oddCycle d) m) (2 * m + k) hn).Colorable (2 * m + k)
 
-end TruthMines.Results.CycleBlowup
+end TruthMines.Combinatorics.OddCycleBlowups

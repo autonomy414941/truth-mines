@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.CycleBlowup.Statement
-import TruthMines.Results.CycleBlowup.Sweep
+public import TruthMines.Combinatorics.OddCycleBlowups.Statement
+import TruthMines.Combinatorics.OddCycleBlowups.Proof.ColoringSweep
 
 /-!
 # Proofs for Odd Cycles of Cliques in Hedetniemi's Problem
@@ -10,7 +10,7 @@ import TruthMines.Results.CycleBlowup.Sweep
 open Finset
 open scoped Classical
 
-namespace TruthMines.Results.CycleBlowup
+namespace TruthMines.Combinatorics.OddCycleBlowups
 
 public theorem blowup_bound : Claim.blowup_bound := by
   intro L m k G ho hL hk h
@@ -110,4 +110,4 @@ public theorem tardif : Claim.tardif := by
   have ho : Ordered (oddCycle d) := fun i _ => ⟨i, le_rfl, .inl rfl⟩
   exact ⟨obstruction hd e, blowup_bound _ ho (by omega) h (obstruction hd e)⟩
 
-end TruthMines.Results.CycleBlowup
+end TruthMines.Combinatorics.OddCycleBlowups
