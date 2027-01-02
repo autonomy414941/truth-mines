@@ -75,7 +75,7 @@ private theorem horizon_affine_norm_bound {a:ℝ}(ha:0≤a)(flip:Bool)(z:E₂):
   rw [horizon_affine_origin_norm]
   have H:‖microscopicEuclidean (a,0)‖≤a:=by
     simpa only [abs_of_nonneg ha,abs_zero,add_zero] using microscopicEuclidean_norm_le (a,0)
-  exact add_le_add_right H _
+  exact add_le_add H le_rfl
 
 private theorem packed_axis_v_germ (S:Space)(north:Bool)(c:ℝ){z:E₂}(hz:|z 1|<1/4):
     nativeUnitWindowAxialLog S north c=ᶠ[𝓝 z]
@@ -180,7 +180,7 @@ theorem cornerPhysicalVLog_signed_half_fourth (S:Space)(right north:Bool){Rc Kc:
     · change 0≤(horizonAffine 0 0 true z) 0∧0≤(horizonAffine 0 0 true z) 1
       rw [H.1,H.2]
       simp only [ite_true,zero_add]
-      exact ⟨by linarith [hz.2],hz.1.2⟩
+      exact ⟨neg_nonneg.mpr (show z 0≤0 from hz.2),hz.1.2⟩
   have hEven:f∘horizonAffine 0 0 true=f:=by
     funext z
     have H:=horizonAffine_coords 0 0 true z
