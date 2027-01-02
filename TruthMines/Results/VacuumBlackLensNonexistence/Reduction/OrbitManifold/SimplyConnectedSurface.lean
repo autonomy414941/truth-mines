@@ -4959,11 +4959,7 @@ private theorem exists_Icc_angle_lift {A B : ℝ} (hAB : A ≤ B)
     have hle_1 : (t - A) / (B - A) ≤ 1 := (div_le_one hBA).mpr (by linarith [ht.2])
     have hcl : clamp01 ((t - A) / (B - A)) = (t - A) / (B - A) := by
       unfold clamp01
-      rw [min_eq_right (le_trans hle_1 (le_max_of_le_right hle_1))]
-      exact le_antisymm (max_le h0_le (min_le_right _ _)) (by
-        calc (t - A) / (B - A) ≤ max 0 ((t - A) / (B - A)) := le_max_right _ _
-          _ = clamp01 ((t - A) / (B - A)) := by
-              unfold clamp01; simp [min_eq_right hle_1, max_eq_right h0_le])
+      rw [min_eq_right hle_1, max_eq_right h0_le]
     have hφψ : φ (ψ t) = t := by
       dsimp [φ, ψ]; rw [hcl, div_mul_cancel₀ _ hBA.ne']; ring
     have h0 := hθ₀_l (ψ t)
@@ -4998,7 +4994,9 @@ private theorem arg_pos_and_lt_pi_of_unit_im_pos {u : ℂ}
   have hsin : Real.sin (Complex.arg u) = u.im := by
     rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin] at hexp
     have := congrArg Complex.im hexp
-    simpa using this
+    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_add] at this
+    exact this
   have hlo := Complex.neg_pi_lt_arg u
   have hhi := Complex.arg_le_pi u
   refine ⟨?_, ?_⟩
@@ -5021,7 +5019,9 @@ private theorem arg_neg_and_gt_neg_pi_of_unit_im_neg {u : ℂ}
   have hsin : Real.sin (Complex.arg u) = u.im := by
     rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin] at hexp
     have := congrArg Complex.im hexp
-    simpa using this
+    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_add] at this
+    exact this
   by_contra hge
   push Not at hge
   have hnn : 0 ≤ Real.sin (Complex.arg u) :=
@@ -5221,6 +5221,7 @@ private theorem flowbox_dipole_branch_jump_eq_two_pi
         Complex.conj_ofReal, Complex.conj_I, ← Complex.exp_add]
       congr 1; push_cast; ring
     have heq := angle_lift_sub_eq_on_Icc hLR hθQ_c (hθp_c.sub hθm_c) hθQ_l hdiff_l
+    dsimp only [Pi.sub_apply] at heq
     linarith
   -- Endpoints: `gp s_L = gm s_L = u_L` with `u_L.im > 0`, `gp s_R = gm s_R = u_R` with `u_R.im < 0`,
   -- and at `s_star`: `gp s_star = -1`, `gm s_star = 1`!
@@ -5253,7 +5254,8 @@ private theorem flowbox_dipole_branch_jump_eq_two_pi
       rw [← sq_eq_sq₀ (norm_nonneg _) hτ_pos.le, planeToC_norm_sq]; ring
     dsimp [gp]; rw [hF0, hnorm_τ]
     apply Complex.ext
-    · simp [planeToC_re, div_self hτ_pos.ne']
+    · simp only [Complex.div_ofReal_re, planeToC_re, Complex.neg_re, Complex.one_re]
+      field_simp [hτ_pos.ne']
     · simp [planeToC_im]
   have hgm_center : gm s_star = 1 := by
     have hF0 : Fm s_star = (τ, 0) := by
@@ -5264,7 +5266,7 @@ private theorem flowbox_dipole_branch_jump_eq_two_pi
       rw [← sq_eq_sq₀ (norm_nonneg _) hτ_pos.le, planeToC_norm_sq]; ring
     dsimp [gm]; rw [hF0, hnorm_τ]
     apply Complex.ext
-    · simp [planeToC_re, div_self hτ_pos.ne']
+    · simp only [Complex.div_ofReal_re, planeToC_re, div_self hτ_pos.ne', Complex.one_re]
     · simp [planeToC_im]
   -- 1. `gm ∈ slitPlane` on all of `[s_L, s_R]` (`α₀ = 0`)
   have hgm_var : θm s_R - θm s_L = Complex.arg u_R - Complex.arg u_L := by
@@ -5285,15 +5287,12 @@ private theorem flowbox_dipole_branch_jump_eq_two_pi
     simpa [hgm_sR, hgm_sL] using h
   -- 2. `gp` on `[s_L, s_star]` with `α₀ = π / 2` (`star (exp (π/2 * I)) = -I`)
   have hexp_pi2 : Complex.exp (((Real.pi / 2 : ℝ) : ℂ) * Complex.I) = Complex.I := by
-    rw [Complex.exp_mul_I]
-    push_cast
-    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_pi_div_two, Real.sin_pi_div_two]
     simp
   have hexp_neg_pi2 : Complex.exp (((-(Real.pi / 2) : ℝ) : ℂ) * Complex.I) = -Complex.I := by
-    rw [Complex.exp_mul_I]
-    push_cast
-    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg,
-      Real.cos_pi_div_two, Real.sin_pi_div_two]
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]
     simp
   have hgp_var_L : θp s_star - θp s_L = Real.pi - Complex.arg u_L := by
     have hsubL : Set.Icc s_L s_star ⊆ Set.Icc s_L s_R := fun s hs => ⟨hs.1, le_trans hs.2 hR.le⟩
@@ -5311,7 +5310,7 @@ private theorem flowbox_dipole_branch_jump_eq_two_pi
     have h := slitPlane_rotated_variation hL.le (hgp_c.mono hsubL)
       (fun s hs => hgp_n s (hsubL hs)) (Real.pi / 2) hslit_pL
       (hθp_c.mono hsubL) (fun s hs => hθp_l s (hsubL hs))
-    rw [hexp_pi2, Complex.star_def, Complex.conj_I, hgp_center, hgp_sL, neg_mul_neg, one_mul,
+    rw [hexp_pi2, Complex.star_def, Complex.conj_I, hgp_center, hgp_sL, neg_mul_neg, mul_one,
       Complex.arg_I] at h
     obtain ⟨hargL_pos, hargL_lt⟩ := arg_pos_and_lt_pi_of_unit_im_pos huL_n huL_im
     have harg_rotL : Complex.arg (-Complex.I * u_L) = Complex.arg u_L - Real.pi / 2 := by
@@ -5398,6 +5397,7 @@ private theorem flowbox_shifted_branch_variation_bound
     ⟨by linarith, by linarith⟩
   obtain ⟨s_b, hsb_mem, hvsb⟩ :=
     intermediate_value_Icc' hLR.le (continuous_snd.comp_continuousOn hw_c) hmem_ivt
+  dsimp only [Function.comp_apply] at hvsb
   have hwsb_near : ‖planeToC (w s_b)‖ ≤ 2 * r_star := by
     by_contra hgt
     push Not at hgt
@@ -5405,16 +5405,16 @@ private theorem flowbox_shifted_branch_variation_bound
     rw [hvsb] at this
     linarith [hwb_v]
   have hFb_sb_snd : (Fb s_b).2 = 0 := by
-    dsimp [Fb]; rw [cutoffShift_near hr_star _ hwsb_near]; simp [hvsb]
+    dsimp [Fb]; rw [cutoffShift_near hr_star _ hwsb_near]
+    change (w s_b).2 - w_b.2 = 0; linarith [hvsb]
   have hFb_sb_fst_ne : (Fb s_b).1 ≠ 0 := fun h1 =>
     hFb_ne s_b hsb_mem (Prod.ext h1 hFb_sb_snd)
   have hexp_pi2 : Complex.exp (((Real.pi / 2 : ℝ) : ℂ) * Complex.I) = Complex.I := by
-    rw [Complex.exp_mul_I]; push_cast
-    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]; simp
-  have hexp_neg_pi2 : Complex.exp (((-(Real.pi / 2) : ℝ) : ℂ) * Complex.I) = -Complex.I := by
-    rw [Complex.exp_mul_I]; push_cast
-    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg,
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
       Real.cos_pi_div_two, Real.sin_pi_div_two]; simp
+  have hexp_neg_pi2 : Complex.exp (((-(Real.pi / 2) : ℝ) : ℂ) * Complex.I) = -Complex.I := by
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]; simp
   -- Left half `[s_L, s_b]`: `(-I) * gb s ∈ slitPlane`
   have hvar_L : |θ_b s_b - θ_b s_L| ≤ 2 * Real.pi := by
     have hsubL : Set.Icc s_L s_b ⊆ Set.Icc s_L s_R := fun s hs => ⟨hs.1, le_trans hs.2 hsb_mem.2⟩
@@ -5422,11 +5422,12 @@ private theorem flowbox_shifted_branch_variation_bound
       (fun s hs => hgb_n s (hsubL hs)) (Real.pi / 2) (fun s hs => ?_)
       (hθb_c.mono hsubL) (fun s hs => hθb_l s (hsubL hs))
     rw [hexp_pi2, Complex.star_def, Complex.conj_I, Complex.mem_slitPlane_iff]
-    rcases eq_or_lt_of_le hs.2 with rfl | hlt
+    rcases eq_or_lt_of_le hs.2 with h_eq | hlt
     · right
+      rw [h_eq]
       dsimp [gb]
-      simp only [Complex.mul_im, Complex.neg_re, Complex.I_re, neg_zero, zero_mul,
-        Complex.neg_im, Complex.I_im, Complex.div_ofReal_re, planeToC_re, hFb_sb_snd,
+      simp only [Complex.mul_im, Complex.I_re, Complex.neg_im, Complex.I_im,
+        Complex.div_ofReal_re, planeToC_re, hFb_sb_snd,
         Complex.div_ofReal_im, planeToC_im, zero_div, mul_zero, zero_add, neg_mul, one_mul,
         neg_ne_zero]
       exact div_ne_zero hFb_sb_fst_ne (planeToC_norm_pos (hFb_ne s_b hsb_mem)).ne'
@@ -5441,7 +5442,7 @@ private theorem flowbox_shifted_branch_variation_bound
           have hv_pos_s : v_cut ≤ (w s).2 := by
             rcases le_or_gt 0 ((w s).2) with h0 | h0
             · rwa [abs_of_nonneg h0] at hfar
-            · linarith
+            · rw [abs_of_neg h0] at hfar; linarith
           dsimp [Fb, cutoffShift]
           set χ := clamp01 ((3 * r_star - ‖planeToC (w s)‖) / r_star)
           have hχ := clamp01_mem ((3 * r_star - ‖planeToC (w s)‖) / r_star)
@@ -5480,7 +5481,7 @@ private theorem flowbox_shifted_branch_variation_bound
           have hfar := hcut_far s (hsubR hs) hnear.le
           have hv_neg_s : (w s).2 ≤ -v_cut := by
             rcases le_or_gt 0 ((w s).2) with h0 | h0
-            · linarith
+            · rw [abs_of_nonneg h0] at hfar; linarith
             · rw [abs_of_neg h0] at hfar; linarith
           dsimp [Fb, cutoffShift]
           set χ := clamp01 ((3 * r_star - ‖planeToC (w s)‖) / r_star)
@@ -5929,6 +5930,2044 @@ private theorem exists_posFlowbox (S : SmoothVacuumBlackHoleExterior)
     orient_equiv := horient
     flow_rect := hflow_rect
     neg_v_deriv := hneg_v }⟩
+
+
+
+/-! ### Subsection 5C: Flowbox Dipole Winding Formula, Crossing Jump, & Uniform Compact Bound -/
+
+/-- Local dipole on `BReg S` supported inside `ψ.source ∩ {‖planeToC (ψ b)‖ < 3 * r_star}` with
+`+1` pole at `ψ.symm w₁` and `-1` pole at `ψ.symm w₂`. -/
+private def dipoleBReg {S : SmoothVacuumBlackHoleExterior}
+    (ψ : OpenPartialHomeomorph (BReg S) Plane) (r_star : ℝ) (w₁ w₂ : Plane) (b : BReg S) : ℂ :=
+  if b ∈ ψ.source ∧ ‖planeToC (ψ b)‖ < 4 * r_star then
+    let w := ψ b
+    let F₁ := cutoffShift r_star w₁ w
+    let F₂ := cutoffShift r_star w₂ w
+    (planeToC F₁ / (‖planeToC F₁‖ : ℂ)) * star (planeToC F₂ / (‖planeToC F₂‖ : ℂ))
+  else 1
+
+private theorem dipoleBReg_on_source {S : SmoothVacuumBlackHoleExterior}
+    (ψ : OpenPartialHomeomorph (BReg S) Plane) {r_star : ℝ} (hr_star : 0 < r_star)
+    (w₁ w₂ : Plane) {b : BReg S} (hb : b ∈ ψ.source) :
+    dipoleBReg ψ r_star w₁ w₂ b =
+      let w := ψ b
+      let F₁ := cutoffShift r_star w₁ w
+      let F₂ := cutoffShift r_star w₂ w
+      (planeToC F₁ / (‖planeToC F₁‖ : ℂ)) * star (planeToC F₂ / (‖planeToC F₂‖ : ℂ)) := by
+  dsimp only [dipoleBReg]
+  split_ifs with hcond
+  · rfl
+  · have hge : 4 * r_star ≤ ‖planeToC (ψ b)‖ := by
+      by_contra hlt; push Not at hlt; exact hcond ⟨hb, hlt⟩
+    have h3 : 3 * r_star ≤ ‖planeToC (ψ b)‖ := by linarith
+    have hw_ne : ψ b ≠ (0, 0) := fun h0 => by
+      rw [h0, planeToC_zero_pair, norm_zero] at hge; linarith
+    rw [cutoffShift_far hr_star w₁ h3, cutoffShift_far hr_star w₂ h3]
+    have hunit : ‖planeToC (ψ b) / (‖planeToC (ψ b)‖ : ℂ)‖ = 1 := by
+      rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
+        div_self (planeToC_norm_pos hw_ne).ne']
+    rw [Complex.star_def, mul_comm, Complex.conj_mul', hunit]
+    simp
+
+/-- Difference of `windBReg` between any two points `ψ.symm w₁` and `ψ.symm w₂` inside a small
+positively oriented flowbox ball equals `s1LoopWind (dipoleBReg ψ r_star w₁ w₂ ∘ Γ)`. -/
+private theorem exists_flowbox_dipole_radius {S : SmoothVacuumBlackHoleExterior}
+    {Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b}
+    {hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b))}
+    {b₀ : BReg S} (FB : PosFlowbox S Y' hY'_sm b₀) :
+    ∃ r_std : ℝ, 0 < r_std ∧
+      (∀ z : Plane, ‖planeToC z‖ ≤ r_std → z ∈ FB.ψ.target) ∧
+      ∀ {r_star : ℝ}, 0 < r_star → 4 * r_star ≤ r_std →
+        ∀ {Γ : unitInterval → BReg S}, Continuous Γ → Γ 1 = Γ 0 →
+          ∀ {w₁ w₂ : Plane}, ‖planeToC w₁‖ < r_star → ‖planeToC w₂‖ < r_star →
+            FB.ψ.symm w₁ ∉ Set.range Γ → FB.ψ.symm w₂ ∉ Set.range Γ →
+            windBReg S Γ (FB.ψ.symm w₁) - windBReg S Γ (FB.ψ.symm w₂) =
+              s1LoopWind (dipoleBReg FB.ψ r_star w₁ w₂ ∘ Γ) := by
+  let C₀ := (bregChart b₀).2
+  have hb₀ : b₀ ∈ C₀.posChart.source := bregChart_mem_posChart_source b₀
+  have hC₀_0 : C₀.posChart b₀ = (0, 0) := bregChart_posChart_center b₀
+  have h0_tgt : ((0 : ℝ), (0 : ℝ)) ∈ FB.ψ.target := FB.center ▸ FB.ψ.map_source FB.b₀_mem
+  have hsymm0 : FB.ψ.symm (0, 0) = b₀ := by rw [← FB.center, FB.ψ.left_inv FB.b₀_mem]
+  obtain ⟨L₀, hL₀_fd, hL₀_pos⟩ := FB.orient_equiv (0, 0) h0_tgt
+  let T : Plane → Plane := C₀.posChart ∘ FB.ψ.symm
+  have hT0 : T (0, 0) = (0, 0) := by simp [T, hsymm0, hC₀_0]
+  obtain ⟨r_k, hrk_pos, _, hΦ0_near⟩ := posMonopoleBReg_near S b₀
+  have hnhds :
+      (FB.ψ.target ∩ {z : Plane | ‖planeToC (T z)‖ < r_k}) ∈ 𝓝 ((0 : ℝ), (0 : ℝ)) := by
+    refine Filter.inter_mem (FB.ψ.open_target.mem_nhds h0_tgt) ?_
+    exact (planeToC.continuous.norm.continuousAt.comp hL₀_fd.continuousAt).preimage_mem_nhds
+      (Iio_mem_nhds (by
+        change ‖planeToC (T (0, 0))‖ < r_k
+        rw [hT0, planeToC_zero_pair, norm_zero]; exact hrk_pos))
+  obtain ⟨ρ, hρ_pos, hρ_sub⟩ := Metric.mem_nhds_iff.mp hnhds
+  let r₀ : ℝ := ρ / 2
+  have hr₀_pos : 0 < r₀ := half_pos hρ_pos
+  have hr₀_sub : ∀ z : Plane, ‖planeToC z‖ ≤ r₀ →
+      z ∈ FB.ψ.target ∧ FB.ψ.symm z ∈ C₀.posChart.source ∧ ‖planeToC (T z)‖ ≤ r_k := by
+    intro z hz
+    have hd : dist z (0, 0) < ρ := by
+      rw [dist_eq_norm, show ((0 : ℝ), (0 : ℝ)) = (0 : Plane) from rfl, sub_zero]
+      have h1 := (norm_le_planeToC_and_le_two_norm z).1
+      dsimp [r₀] at hz; linarith
+    have hm := hρ_sub (Metric.mem_ball.mpr hd)
+    exact ⟨hm.1, FB.source_sub (FB.ψ.map_target hm.1), hm.2.le⟩
+  have hT_eq_zero_iff : ∀ z : Plane, ‖planeToC z‖ ≤ r₀ → (T z = (0, 0) ↔ z = (0, 0)) := by
+    intro z hz
+    obtain ⟨hz_t, hz_c0, _⟩ := hr₀_sub z hz
+    constructor
+    · intro hTz
+      have h1 : C₀.posChart.symm (T z) = FB.ψ.symm z := C₀.posChart.left_inv hz_c0
+      rw [hTz, ← hC₀_0, C₀.posChart.left_inv hb₀] at h1
+      have h2 := congrArg FB.ψ h1.symm
+      rwa [FB.ψ.right_inv hz_t, FB.center] at h2
+    · rintro rfl; exact hT0
+  let Φ₀ := posMonopoleBReg S b₀
+  let U₁ : Plane → ℂ := fun z =>
+    if z = (0, 0) then 1
+    else (planeToC (T z) / (‖planeToC (T z)‖ : ℂ)) *
+      star (planeToC (L₀ z) / (‖planeToC (L₀ z)‖ : ℂ))
+  have hU₁_norm : ∀ z : Plane, ‖planeToC z‖ ≤ r₀ → ‖U₁ z‖ = 1 := by
+    intro z hz
+    dsimp only [U₁]
+    split_ifs with hz0
+    · exact norm_one
+    · have hTz_ne : T z ≠ (0, 0) := fun h => hz0 ((hT_eq_zero_iff z hz).mp h)
+      have hLz_ne : L₀ z ≠ (0, 0) := fun h => hz0 (L₀.injective (h.trans (map_zero L₀).symm))
+      rw [norm_mul, norm_star, norm_div, norm_div, Complex.norm_real, Complex.norm_real,
+        Real.norm_of_nonneg (norm_nonneg _), Real.norm_of_nonneg (norm_nonneg _),
+        div_self (planeToC_norm_pos hTz_ne).ne', div_self (planeToC_norm_pos hLz_ne).ne', mul_one]
+  have hU₁_cont0 : ContinuousAt U₁ (0, 0) := by
+    rw [ContinuousAt]
+    have hd := dipole_cancel hT0 hL₀_fd
+    have hU0 : U₁ (0, 0) = 1 := by simp [U₁]
+    rw [hU0, Metric.tendsto_nhds]
+    intro ε hε
+    rw [Metric.tendsto_nhds] at hd
+    have hev := hd ε hε
+    rw [eventually_nhdsWithin_iff] at hev
+    filter_upwards [hev] with z hz
+    by_cases hz0 : z = (0, 0)
+    · subst hz0; simpa [U₁] using hε
+    · simpa only [U₁, hz0, ↓reduceIte] using hz hz0
+  have hU₁_contOn : ContinuousOn U₁ {z : Plane | ‖planeToC z‖ ≤ r₀} := by
+    intro z hz
+    by_cases hz0 : z = (0, 0)
+    · subst hz0; exact hU₁_cont0.continuousWithinAt
+    · obtain ⟨hz_t, hz_c0, _⟩ := hr₀_sub z hz
+      let V : Set Plane := FB.ψ.target ∩ {(0, 0)}ᶜ
+      have hVo : IsOpen V := FB.ψ.open_target.inter isClosed_singleton.isOpen_compl
+      have hzV : z ∈ V := ⟨hz_t, hz0⟩
+      have hTc_at : ContinuousAt T z :=
+        (C₀.posChart.continuousOn.continuousAt (C₀.posChart.open_source.mem_nhds hz_c0)).comp
+          (FB.ψ.continuousOn_invFun.continuousAt (FB.ψ.open_target.mem_nhds hz_t))
+      have hTz_ne : T z ≠ (0, 0) := fun h => hz0 ((hT_eq_zero_iff z hz).mp h)
+      have hLz_ne : L₀ z ≠ (0, 0) := fun h => hz0 (L₀.injective (h.trans (map_zero L₀).symm))
+      have hraw_ca : ContinuousAt
+          (fun w : Plane => (planeToC (T w) / (‖planeToC (T w)‖ : ℂ)) *
+            star (planeToC (L₀ w) / (‖planeToC (L₀ w)‖ : ℂ))) z := by
+        have hc1 : ContinuousAt (fun w => planeToC (T w)) z :=
+          planeToC.continuous.continuousAt.comp hTc_at
+        have hc2 : ContinuousAt (fun w => planeToC (L₀ w)) z :=
+          (planeToC.continuous.comp L₀.continuous).continuousAt
+        have hd1 : ContinuousAt (fun w => planeToC (T w) / (‖planeToC (T w)‖ : ℂ)) z :=
+          hc1.div (Complex.continuous_ofReal.continuousAt.comp hc1.norm)
+            (Complex.ofReal_ne_zero.mpr (planeToC_norm_pos hTz_ne).ne')
+        have hd2 : ContinuousAt (fun w => planeToC (L₀ w) / (‖planeToC (L₀ w)‖ : ℂ)) z :=
+          hc2.div (Complex.continuous_ofReal.continuousAt.comp hc2.norm)
+            (Complex.ofReal_ne_zero.mpr (planeToC_norm_pos hLz_ne).ne')
+        exact hd1.mul (continuous_star.continuousAt.comp hd2)
+      refine (hraw_ca.congr ?_).continuousWithinAt
+      filter_upwards [hVo.mem_nhds hzV] with w hw
+      have hw0 : w ≠ (0, 0) := hw.2
+      simp only [U₁, hw0, ↓reduceIte]
+  obtain ⟨P, hP_cont, hP0, hP1, hP_ne⟩ := gl2_pos_path_to_id (L₀ : Plane →L[ℝ] Plane) hL₀_pos
+  let radS : Plane → ℝ := fun z => clamp01 (2 - 4 * ‖planeToC z‖ / r₀)
+  have hradS_cont : Continuous radS :=
+    continuous_clamp01.comp (continuous_const.sub ((continuous_const.mul planeToC.continuous.norm).div_const r₀))
+  let locBase : Plane → ℂ := fun z => U₁ z * (P (radS z) z / (‖P (radS z) z‖ : ℂ))
+  have hlocBase_agree : ∀ z : Plane, r₀ / 2 ≤ ‖planeToC z‖ → ‖planeToC z‖ ≤ r₀ →
+      locBase z = Φ₀ (FB.ψ.symm z) := by
+    intro z hlo hhi
+    have hz_ne : z ≠ (0, 0) := fun h0 => by rw [h0] at hlo; simp at hlo; linarith
+    have hs0 : radS z = 0 := by
+      apply clamp01_of_le_zero
+      have : 2 ≤ 4 * ‖planeToC z‖ / r₀ := by rw [le_div_iff₀ hr₀_pos]; linarith
+      linarith
+    dsimp only [locBase]
+    rw [hs0, hP0]
+    dsimp only [U₁]
+    simp only [hz_ne, ↓reduceIte, ContinuousLinearEquiv.coe_coe]
+    have hLz_ne : L₀ z ≠ (0, 0) := fun h => hz_ne (L₀.injective (h.trans (map_zero L₀).symm))
+    have hunitL : ‖planeToC (L₀ z) / (‖planeToC (L₀ z)‖ : ℂ)‖ = 1 := by
+      rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
+        div_self (planeToC_norm_pos hLz_ne).ne']
+    have hcancel : star (planeToC (L₀ z) / (‖planeToC (L₀ z)‖ : ℂ)) *
+        (planeToC (L₀ z) / (‖planeToC (L₀ z)‖ : ℂ)) = 1 := by
+      rw [Complex.star_def, Complex.conj_mul', hunitL]; simp
+    rw [mul_assoc, hcancel, mul_one]
+    obtain ⟨_, hz_c0, hTz_le⟩ := hr₀_sub z hhi
+    have hTz_ne : T z ≠ (0, 0) := fun h => hz_ne ((hT_eq_zero_iff z hhi).mp h)
+    have hsymm_T : C₀.posChart.symm (T z) = FB.ψ.symm z := C₀.posChart.left_inv hz_c0
+    rw [← hsymm_T]
+    exact (hΦ0_near (T z) hTz_ne hTz_le).symm
+  let B_open : Set (BReg S) := FB.ψ.source ∩ FB.ψ ⁻¹' {z : Plane | ‖planeToC z‖ < r₀}
+  have hB_open : IsOpen B_open :=
+    FB.ψ.continuousOn_toFun.isOpen_inter_preimage FB.ψ.open_source
+      (isOpen_lt planeToC.continuous.norm continuous_const)
+  let B_closed : Set (BReg S) := FB.ψ.symm '' {z : Plane | ‖planeToC z‖ ≤ 3 * r₀ / 4}
+  have hB_closed : IsClosed B_closed := by
+    have hcomp : IsCompact {z : Plane | ‖planeToC z‖ ≤ 3 * r₀ / 4} := by
+      refine (isCompact_closedBall ((0 : ℝ), (0 : ℝ)) (3 * r₀ / 4)).of_isClosed_subset
+        (isClosed_le planeToC.continuous.norm continuous_const) fun z hz => ?_
+      rw [Metric.mem_closedBall, dist_eq_norm, show ((0 : ℝ), (0 : ℝ)) = (0 : Plane) from rfl, sub_zero]
+      exact (norm_le_planeToC_and_le_two_norm z).1.trans hz
+    exact (hcomp.image_of_continuousOn
+      (FB.ψ.continuousOn_invFun.mono fun z hz =>
+        (hr₀_sub z (by linarith [show ‖planeToC z‖ ≤ 3 * r₀ / 4 from hz])).1)).isClosed
+  let Φ_base : BReg S → ℂ := fun b => if b ∈ B_open then locBase (FB.ψ b) else Φ₀ b
+  have hΦ_base_cont : ContinuousOn Φ_base ({b₀}ᶜ) := by
+    intro b hb_ne
+    have hb_ne' : b ≠ b₀ := hb_ne
+    by_cases hbB : b ∈ B_open
+    · have hUo : IsOpen (B_open \ {b₀}) := hB_open.sdiff isClosed_singleton
+      have hψ_c : ContinuousOn FB.ψ (B_open \ {b₀}) :=
+        FB.ψ.continuousOn.mono fun x hx => hx.1.1
+      have hU1_c : ContinuousOn (fun x : BReg S => U₁ (FB.ψ x)) (B_open \ {b₀}) :=
+        hU₁_contOn.comp hψ_c fun x hx => le_of_lt (show ‖planeToC (FB.ψ x)‖ < r₀ from hx.1.2)
+      have hP_c : ContinuousOn (fun x : BReg S => P (radS (FB.ψ x)) (FB.ψ x)) (B_open \ {b₀}) :=
+        (show Continuous fun q : ℝ × Plane => P q.1 q.2 from hP_cont).comp_continuousOn
+          ((hradS_cont.comp_continuousOn hψ_c).prodMk hψ_c)
+      have hP_nz : ∀ x ∈ B_open \ {b₀}, P (radS (FB.ψ x)) (FB.ψ x) ≠ 0 := by
+        intro x hx
+        have hzw : FB.ψ x ≠ (0, 0) := fun h0 => hx.2 (by
+          have := congrArg FB.ψ.symm h0; rwa [FB.ψ.left_inv hx.1.1, hsymm0] at this)
+        exact hP_ne _ (clamp01_mem _) (FB.ψ x) hzw
+      have hloc_c : ContinuousOn (fun x => locBase (FB.ψ x)) (B_open \ {b₀}) :=
+        hU1_c.mul (hP_c.div (Complex.continuous_ofReal.comp_continuousOn hP_c.norm)
+          fun x hx => Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hP_nz x hx)))
+      refine ((hloc_c.continuousAt (hUo.mem_nhds ⟨hbB, hb_ne'⟩)).congr ?_).continuousWithinAt
+      filter_upwards [hUo.mem_nhds ⟨hbB, hb_ne'⟩] with x hx
+      simp only [Φ_base, hx.1, ↓reduceIte]
+    · have hb_not_cl : b ∉ B_closed := by
+        rintro ⟨z, hz, rfl⟩
+        have hz_t := (hr₀_sub z (by linarith [show ‖planeToC z‖ ≤ 3 * r₀ / 4 from hz])).1
+        exact hbB ⟨FB.ψ.map_target hz_t, by
+          change ‖planeToC (FB.ψ (FB.ψ.symm z))‖ < r₀
+          rw [FB.ψ.right_inv hz_t]; linarith [show ‖planeToC z‖ ≤ 3 * r₀ / 4 from hz]⟩
+      let W_out : Set (BReg S) := B_closedᶜ \ {b₀}
+      have hWo : IsOpen W_out := hB_closed.isOpen_compl.sdiff isClosed_singleton
+      have hΦ0_ca : ContinuousAt Φ₀ b :=
+        (posMonopoleBReg_continuousOn S b₀).continuousAt
+          (isClosed_singleton.isOpen_compl.mem_nhds hb_ne')
+      refine (hΦ0_ca.congr ?_).continuousWithinAt
+      filter_upwards [hWo.mem_nhds ⟨hb_not_cl, hb_ne'⟩] with x hx
+      dsimp only [Φ_base]
+      split_ifs with hxB
+      · have hz_gt : 3 * r₀ / 4 < ‖planeToC (FB.ψ x)‖ := by
+          by_contra hle; push Not at hle
+          exact hx.1 ⟨FB.ψ x, hle, FB.ψ.left_inv hxB.1⟩
+        have heq := hlocBase_agree (FB.ψ x) (by linarith) hxB.2.le
+        rw [FB.ψ.left_inv hxB.1] at heq
+        exact heq.symm
+      · rfl
+  have hΦ_base_norm : ∀ b ≠ b₀, ‖Φ_base b‖ = 1 := by
+    intro b hb_ne
+    dsimp only [Φ_base]
+    split_ifs with hbB
+    · dsimp only [locBase]
+      have hz_ne : FB.ψ b ≠ (0, 0) := fun h0 => hb_ne (by
+        have := congrArg FB.ψ.symm h0; rwa [FB.ψ.left_inv hbB.1, hsymm0] at this)
+      have hP_nz := hP_ne (radS (FB.ψ b)) (clamp01_mem _) (FB.ψ b) hz_ne
+      rw [norm_mul, hU₁_norm (FB.ψ b) hbB.2.le, one_mul, norm_div, Complex.norm_real,
+        Real.norm_of_nonneg (norm_nonneg _), div_self (norm_ne_zero_iff.mpr hP_nz)]
+    · exact posMonopoleBReg_norm S b₀ hb_ne
+  have hΦ_base_near : ∀ z : Plane, z ≠ (0, 0) → ‖planeToC z‖ ≤ r₀ / 4 →
+      Φ_base (FB.ψ.symm z) = U₁ z * (planeToC z / (‖planeToC z‖ : ℂ)) := by
+    intro z _ hz_le
+    have hz_t := (hr₀_sub z (by linarith)).1
+    have hbB : FB.ψ.symm z ∈ B_open := ⟨FB.ψ.map_target hz_t, by
+      change ‖planeToC (FB.ψ (FB.ψ.symm z))‖ < r₀
+      rw [FB.ψ.right_inv hz_t]; linarith⟩
+    dsimp only [Φ_base]; simp only [hbB, ↓reduceIte, FB.ψ.right_inv hz_t]
+    dsimp only [locBase]
+    have hs1 : radS z = 1 := by
+      apply clamp01_of_one_le
+      have : 4 * ‖planeToC z‖ / r₀ ≤ 1 := by rw [div_le_iff₀ hr₀_pos]; linarith
+      linarith
+    rw [hs1, hP1]
+  refine ⟨r₀ / 4, by positivity, fun z hz => (hr₀_sub z (by linarith)).1, ?_⟩
+  intro r_star hr_star h4r Γ hΓ_cont hΓ_loop w₁ w₂ hw₁_lt hw₂_lt hb₁_avoid hb₂_avoid
+  have hshift_wind : ∀ (w_p : Plane), ‖planeToC w_p‖ < r_star →
+      FB.ψ.symm w_p ∉ Set.range Γ →
+      let Ψ_p : BReg S → ℂ := fun b =>
+        if b ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ b)‖ < 4 * r_star then
+          let Fw := cutoffShift r_star w_p (FB.ψ b)
+          U₁ (FB.ψ b) * (planeToC Fw / (‖planeToC Fw‖ : ℂ))
+        else Φ_base b
+      windBReg S Γ (FB.ψ.symm w_p) = s1LoopWind (Ψ_p ∘ Γ) ∧
+      Continuous (Ψ_p ∘ Γ) ∧ (∀ s : unitInterval, ‖(Ψ_p ∘ Γ) s‖ = 1) := by
+    intro w_p hwp_lt hbp_avoid Ψ_p
+    let b_p := FB.ψ.symm w_p
+    have hwp_t : w_p ∈ FB.ψ.target := (hr₀_sub w_p (by linarith)).1
+    have hbp_ψ : b_p ∈ FB.ψ.source := FB.ψ.map_target hwp_t
+    have hbp_c0 : b_p ∈ C₀.posChart.source := FB.source_sub hbp_ψ
+    have hψ_bp : FB.ψ b_p = w_p := FB.ψ.right_inv hwp_t
+    have hΨp_agree : ∀ b ∈ FB.ψ.source,
+        3 * r_star ≤ ‖planeToC (FB.ψ b)‖ → ‖planeToC (FB.ψ b)‖ ≤ 4 * r_star →
+        (let Fw := cutoffShift r_star w_p (FB.ψ b)
+         U₁ (FB.ψ b) * (planeToC Fw / (‖planeToC Fw‖ : ℂ))) = Φ_base b := by
+      intro b hbs hlo hhi
+      dsimp only
+      rw [cutoffShift_far hr_star w_p hlo]
+      have hw_ne : FB.ψ b ≠ (0, 0) := fun h0 => by
+        rw [h0, planeToC_zero_pair, norm_zero] at hlo; linarith
+      have h1 := hΦ_base_near (FB.ψ b) hw_ne (le_trans hhi h4r)
+      rw [FB.ψ.left_inv hbs] at h1
+      exact h1.symm
+    have hΨp_cont : ContinuousOn Ψ_p ({b_p}ᶜ) := by
+      let D_open : Set (BReg S) := FB.ψ.source ∩ FB.ψ ⁻¹' {z : Plane | ‖planeToC z‖ < 4 * r_star}
+      have hDo : IsOpen D_open :=
+        FB.ψ.continuousOn_toFun.isOpen_inter_preimage FB.ψ.open_source
+          (isOpen_lt planeToC.continuous.norm continuous_const)
+      let D_cl : Set (BReg S) := FB.ψ.symm '' {z : Plane | ‖planeToC z‖ ≤ 7 * r_star / 2}
+      have hD_cl : IsClosed D_cl := by
+        have hcomp : IsCompact {z : Plane | ‖planeToC z‖ ≤ 7 * r_star / 2} :=
+          (isCompact_closedBall ((0 : ℝ), (0 : ℝ)) (7 * r_star / 2)).of_isClosed_subset
+            (isClosed_le planeToC.continuous.norm continuous_const) fun z hz => by
+              rw [Metric.mem_closedBall, dist_eq_norm, show ((0 : ℝ), (0 : ℝ)) = (0 : Plane) from rfl, sub_zero]
+              exact (norm_le_planeToC_and_le_two_norm z).1.trans hz
+        exact (hcomp.image_of_continuousOn
+          (FB.ψ.continuousOn_invFun.mono fun z hz =>
+            (hr₀_sub z (by linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz])).1)).isClosed
+      intro b hb_ne
+      have hb_ne' : b ≠ b_p := hb_ne
+      by_cases hbD : b ∈ D_open
+      · have hFw_ne : cutoffShift r_star w_p (FB.ψ b) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star hwp_lt (FB.ψ b)).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hbD.1] at this
+          exact hb_ne' this
+        have hUo : IsOpen (D_open \ {b_p}) := hDo.sdiff isClosed_singleton
+        have hψ_c : ContinuousOn FB.ψ (D_open \ {b_p}) := FB.ψ.continuousOn.mono fun x hx => hx.1.1
+        have hU1_c : ContinuousOn (fun x => U₁ (FB.ψ x)) (D_open \ {b_p}) :=
+          hU₁_contOn.comp hψ_c fun x hx => by
+            change ‖planeToC (FB.ψ x)‖ ≤ r₀
+            have : ‖planeToC (FB.ψ x)‖ < 4 * r_star := hx.1.2
+            linarith [hr₀_pos]
+        have hFc : ContinuousAt (fun x => planeToC (cutoffShift r_star w_p (FB.ψ x))) b :=
+          (planeToC.continuous.comp (cutoffShift_continuous r_star w_p)).continuousAt.comp
+            (FB.ψ.continuousOn.continuousAt (FB.ψ.open_source.mem_nhds hbD.1))
+        have hdiv_c : ContinuousAt
+            (fun x => planeToC (cutoffShift r_star w_p (FB.ψ x)) /
+              (‖planeToC (cutoffShift r_star w_p (FB.ψ x))‖ : ℂ)) b :=
+          hFc.div (Complex.continuous_ofReal.continuousAt.comp hFc.norm)
+            (Complex.ofReal_ne_zero.mpr (planeToC_norm_pos hFw_ne).ne')
+        have hprod_ca : ContinuousAt
+            (fun x => U₁ (FB.ψ x) * (planeToC (cutoffShift r_star w_p (FB.ψ x)) /
+              (‖planeToC (cutoffShift r_star w_p (FB.ψ x))‖ : ℂ))) b :=
+          (hU1_c.continuousAt (hUo.mem_nhds ⟨hbD, hb_ne'⟩)).mul hdiv_c
+        refine (hprod_ca.congr ?_).continuousWithinAt
+        filter_upwards [hUo.mem_nhds ⟨hbD, hb_ne'⟩] with x hx
+        have hxD : x ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ x)‖ < 4 * r_star := hx.1
+        simp only [Ψ_p, hxD, and_self, ↓reduceIte]
+      · have hb_not_cl : b ∉ D_cl := by
+          rintro ⟨z, hz, rfl⟩
+          have hz_t := (hr₀_sub z (by linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz])).1
+          exact hbD ⟨FB.ψ.map_target hz_t, by
+            change ‖planeToC (FB.ψ (FB.ψ.symm z))‖ < 4 * r_star
+            rw [FB.ψ.right_inv hz_t]; linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz]⟩
+        have hb_ne0 : b ≠ b₀ := fun h0 => hbD ⟨h0 ▸ FB.b₀_mem, by
+          change ‖planeToC (FB.ψ b)‖ < 4 * r_star
+          rw [h0, FB.center, planeToC_zero_pair, norm_zero]; positivity⟩
+        let W_out : Set (BReg S) := D_clᶜ \ {b₀}
+        have hWo : IsOpen W_out := hD_cl.isOpen_compl.sdiff isClosed_singleton
+        have hΦb_ca : ContinuousAt Φ_base b :=
+          hΦ_base_cont.continuousAt (isClosed_singleton.isOpen_compl.mem_nhds hb_ne0)
+        refine (hΦb_ca.congr ?_).continuousWithinAt
+        filter_upwards [hWo.mem_nhds ⟨hb_not_cl, hb_ne0⟩] with x hx
+        dsimp only [Ψ_p]
+        split_ifs with hxD
+        · have hlo : 7 * r_star / 2 < ‖planeToC (FB.ψ x)‖ := by
+            by_contra hle; push Not at hle
+            exact hx.1 ⟨FB.ψ x, hle, FB.ψ.left_inv hxD.1⟩
+          exact (hΨp_agree x hxD.1 (by linarith) hxD.2.le).symm
+        · rfl
+    have hΨp_norm : ∀ b ≠ b_p, ‖Ψ_p b‖ = 1 := by
+      intro b hb_ne
+      dsimp only [Ψ_p]
+      split_ifs with hbD
+      · have hFw_ne : cutoffShift r_star w_p (FB.ψ b) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star hwp_lt (FB.ψ b)).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hbD.1] at this
+          exact hb_ne this
+        rw [norm_mul, hU₁_norm (FB.ψ b) (by linarith [hbD.2]), one_mul, norm_div, Complex.norm_real,
+          Real.norm_of_nonneg (norm_nonneg _), div_self (planeToC_norm_pos hFw_ne).ne']
+      · have hb_ne0 : b ≠ b₀ := fun h0 => hbD ⟨h0 ▸ FB.b₀_mem, by
+          rw [h0, FB.center, planeToC_zero_pair, norm_zero]; positivity⟩
+        exact hΦ_base_norm b hb_ne0
+    let ψ_p := shiftPlaneHomeo FB.ψ w_p
+    have hbp_ψp : b_p ∈ ψ_p.source := hbp_ψ
+    have hψp_0 : ψ_p b_p = (0, 0) := by
+      change FB.ψ b_p - w_p = (0, 0); rw [hψ_bp, sub_self]; rfl
+    obtain ⟨L_p, hLp_fd, hLp_pos⟩ := FB.orient_equiv w_p hwp_t
+    have hLp_shift : HasFDerivAt (C₀.posChart ∘ ψ_p.symm) (L_p : Plane →L[ℝ] Plane) (0, 0) := by
+      have hadd : HasFDerivAt (fun z : Plane => z + w_p) (ContinuousLinearMap.id ℝ Plane) (0, 0) :=
+        (hasFDerivAt_id ((0 : ℝ), (0 : ℝ))).add_const w_p
+      have hLp_fd' : HasFDerivAt (C₀.posChart ∘ FB.ψ.symm) (L_p : Plane →L[ℝ] Plane)
+          ((0 : Plane) + w_p) := by rwa [zero_add]
+      have hc := hLp_fd'.comp (0, 0) hadd
+      rw [ContinuousLinearMap.comp_id] at hc
+      exact hc
+    have hU_shift_ca : ContinuousAt (fun z : Plane => U₁ (z + w_p)) (0, 0) := by
+      have hball_o : IsOpen {u : Plane | ‖planeToC u‖ < r₀} :=
+        isOpen_lt planeToC.continuous.norm continuous_const
+      have hwp_in : w_p ∈ {u : Plane | ‖planeToC u‖ < r₀} := by
+        change ‖planeToC w_p‖ < r₀; linarith
+      have hU_wp : ContinuousAt U₁ w_p :=
+        hU₁_contOn.continuousAt
+          (Filter.mem_of_superset (hball_o.mem_nhds hwp_in)
+            fun u (h : ‖planeToC u‖ < r₀) => show ‖planeToC u‖ ≤ r₀ from le_of_lt h)
+      let sh : Plane → Plane := fun z => z + w_p
+      have hsh_ca : ContinuousAt sh (0, 0) :=
+        (continuous_id.add (continuous_const (y := w_p))).continuousAt
+      have hU_wp' : ContinuousAt U₁ (sh (0, 0)) := by
+        change ContinuousAt U₁ (((0 : ℝ), (0 : ℝ)) + w_p)
+        rwa [show ((0 : ℝ), (0 : ℝ)) + w_p = w_p from zero_add w_p]
+      exact hU_wp'.comp hsh_ca
+    have hU_shift_norm : ‖U₁ ((0, 0) + w_p)‖ = 1 := by
+      have h00 : ((0 : ℝ), (0 : ℝ)) + w_p = w_p := zero_add w_p
+      rw [h00]; exact hU₁_norm w_p (by linarith)
+    have hΨp_near : ∀ z : Plane, z ≠ (0, 0) → ‖planeToC z‖ ≤ r_star →
+        Ψ_p (ψ_p.symm z) = U₁ (z + w_p) * (planeToC z / (‖planeToC z‖ : ℂ)) := by
+      intro z _ hz_le
+      have hzw_le2 : ‖planeToC (z + w_p)‖ ≤ 2 * r_star := by
+        have := norm_add_le (planeToC z) (planeToC w_p)
+        rw [← map_add] at this; linarith
+      have hzw_lt4 : ‖planeToC (z + w_p)‖ < 4 * r_star := by linarith
+      have hzw_t : z + w_p ∈ FB.ψ.target := (hr₀_sub (z + w_p) (by linarith)).1
+      have hbs : ψ_p.symm z ∈ FB.ψ.source := FB.ψ.map_target hzw_t
+      have hc_eq : FB.ψ (ψ_p.symm z) = z + w_p := FB.ψ.right_inv hzw_t
+      have hcond : ψ_p.symm z ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ (ψ_p.symm z))‖ < 4 * r_star :=
+        ⟨hbs, hc_eq.symm ▸ hzw_lt4⟩
+      dsimp only [Ψ_p]
+      rw [ite_eq_left_iff.mpr (fun h => (h hcond).elim), hc_eq, cutoffShift_near hr_star w_p hzw_le2,
+        add_sub_cancel_right]
+    have hw_eq := windBReg_eq_of_local_posMonopole C₀ hbp_c0 ψ_p hbp_ψp hψp_0
+      L_p hLp_shift hLp_pos hΨp_cont hΨp_norm hr_star hU_shift_ca hU_shift_norm hΨp_near
+      hΓ_cont hΓ_loop hbp_avoid
+    have hΓ_ne : ∀ s : unitInterval, Γ s ≠ b_p := fun s h => hbp_avoid ⟨s, h⟩
+    exact ⟨hw_eq, hΨp_cont.comp_continuous hΓ_cont hΓ_ne, fun s => hΨp_norm (Γ s) (hΓ_ne s)⟩
+  obtain ⟨hw1, hc1, hn1⟩ := hshift_wind w₁ hw₁_lt hb₁_avoid
+  obtain ⟨hw2, hc2, hn2⟩ := hshift_wind w₂ hw₂_lt hb₂_avoid
+  set Ψ₁ : BReg S → ℂ := fun b =>
+    if b ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ b)‖ < 4 * r_star then
+      let Fw := cutoffShift r_star w₁ (FB.ψ b)
+      U₁ (FB.ψ b) * (planeToC Fw / (‖planeToC Fw‖ : ℂ))
+    else Φ_base b
+  set Ψ₂ : BReg S → ℂ := fun b =>
+    if b ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ b)‖ < 4 * r_star then
+      let Fw := cutoffShift r_star w₂ (FB.ψ b)
+      U₁ (FB.ψ b) * (planeToC Fw / (‖planeToC Fw‖ : ℂ))
+    else Φ_base b
+  have hprod_eq : (dipoleBReg FB.ψ r_star w₁ w₂ ∘ Γ) =
+      fun s => (Ψ₁ ∘ Γ) s * (star ∘ (Ψ₂ ∘ Γ)) s := by
+    funext s
+    dsimp only [Function.comp_apply, Ψ₁, Ψ₂, dipoleBReg]
+    split_ifs with hsD
+    · rw [star_mul']
+      have hU_unit : U₁ (FB.ψ (Γ s)) * star (U₁ (FB.ψ (Γ s))) = 1 := by
+        rw [Complex.star_def, Complex.mul_conj', hU₁_norm (FB.ψ (Γ s)) (by linarith [hsD.2, hr₀_pos])]
+        simp
+      linear_combination -(planeToC (cutoffShift r_star w₁ (FB.ψ (Γ s))) /
+          (‖planeToC (cutoffShift r_star w₁ (FB.ψ (Γ s)))‖ : ℂ)) *
+        star (planeToC (cutoffShift r_star w₂ (FB.ψ (Γ s))) /
+          (‖planeToC (cutoffShift r_star w₂ (FB.ψ (Γ s)))‖ : ℂ)) * hU_unit
+    · have hs_ne0 : Γ s ≠ b₀ := fun h0 => hsD ⟨h0 ▸ FB.b₀_mem, by
+        rw [h0, FB.center, planeToC_zero_pair, norm_zero]; positivity⟩
+      rw [Complex.star_def, Complex.mul_conj', hΦ_base_norm (Γ s) hs_ne0]; simp
+  rw [hw1, hw2, hprod_eq,
+      s1LoopWind_mul hc1 (continuous_star.comp hc2) hn1
+        (fun s => by dsimp only [Function.comp_apply]; rw [norm_star]; exact hn2 s)
+        (by dsimp only [Function.comp_apply]; rw [hΓ_loop])
+        (by dsimp only [Function.comp_apply]; rw [hΓ_loop])]
+  change s1LoopWind (Ψ₁ ∘ Γ) - s1LoopWind (Ψ₂ ∘ Γ) =
+    s1LoopWind (Ψ₁ ∘ Γ) + s1LoopWind (fun t => star ((Ψ₂ ∘ Γ) t))
+  rw [s1LoopWind_star hc2 hn2 (by dsimp only [Function.comp_apply]; rw [hΓ_loop])]
+  ring
+
+/-- Packaged closed crossing loop built from a crossing curve `c` entering and returning to
+`endQuadBRegR S R_end₀` with negative `areaBReg (Y', c') < 0` on `Z_B`. -/
+private structure ClosedCrossingLoop (S : SmoothVacuumBlackHoleExterior)
+    (R_end₀ : ℝ) (Z_B : Set (BReg S))
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b) where
+  δ : ℝ
+  c : ℝ → BReg S
+  δ_pos : 0 < δ
+  c_smooth : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ c (Set.Ioo (-δ) (1 + δ))
+  c0_end : c 0 ∈ endQuadBRegR S R_end₀
+  c1_end : c 1 ∈ endQuadBRegR S R_end₀
+  c_neg : ∀ s ∈ Set.Icc (0 : ℝ) 1, c s ∈ Z_B →
+    areaBReg S (c s) (Y' (c s)) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) c s (1 : ℝ)) < 0
+  Γ : unitInterval → BReg S
+  Γ_cont : Continuous Γ
+  Γ_loop : Γ 1 = Γ 0
+  Γ_first_half : ∀ {t : unitInterval}, (t : ℝ) ≤ 1 / 2 → Γ t = c (2 * (t : ℝ))
+  Γ_hit_Z : ∀ {t : unitInterval} {b : BReg S}, b ∈ Z_B →
+    (Γ t = b ↔ (t : ℝ) ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧ c (2 * (t : ℝ)) = b)
+
+private theorem build_closedCrossingLoop (S : SmoothVacuumBlackHoleExterior)
+    {R_end₀ : ℝ} (hR₀ : S.R_end < R_end₀)
+    {Z_B : Set (BReg S)} (hZ_disj_end : ∀ b ∈ endQuadBRegR S R_end₀, b ∉ Z_B)
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    {δ : ℝ} {c : ℝ → BReg S} (hδ : 0 < δ)
+    (hc_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ c (Set.Ioo (-δ) (1 + δ)))
+    (hc0 : c 0 ∈ endQuadBRegR S R_end₀) (hc1 : c 1 ∈ endQuadBRegR S R_end₀)
+    (hc_neg : ∀ s ∈ Set.Icc (0 : ℝ) 1, c s ∈ Z_B →
+      areaBReg S (c s) (Y' (c s)) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) c s (1 : ℝ)) < 0) :
+    ∃ CL : ClosedCrossingLoop S R_end₀ Z_B Y', CL.c = c := by
+  obtain ⟨p_ret, hp_ret_end⟩ :=
+    (isPathConnected_endQuadBRegR S hR₀).joinedIn (c 1) hc1 (c 0) hc0
+  have hIcc_sub : Set.Icc (0 : ℝ) 1 ⊆ Set.Ioo (-δ) (1 + δ) :=
+    fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  let g_L : unitInterval → BReg S := fun t => c (clamp01 (2 * (t : ℝ)))
+  let g_R : unitInterval → BReg S := fun t => p_ret ⟨clamp01 (2 * (t : ℝ) - 1), clamp01_mem _⟩
+  have hgL_cont : Continuous g_L :=
+    (hc_sm.continuousOn.mono hIcc_sub).comp_continuous
+      (continuous_clamp01.comp (continuous_const.mul continuous_subtype_val))
+      (fun _ => clamp01_mem _)
+  have hgR_cont : Continuous g_R :=
+    p_ret.continuous.comp (Continuous.subtype_mk
+      (continuous_clamp01.comp ((continuous_const.mul continuous_subtype_val).sub continuous_const)) _)
+  let Γ : unitInterval → BReg S := fun t => if (t : ℝ) ≤ 1 / 2 then g_L t else g_R t
+  have hΓ_cont : Continuous Γ := by
+    refine Continuous.if_le hgL_cont hgR_cont continuous_subtype_val continuous_const fun t ht => ?_
+    dsimp only [g_L, g_R]
+    rw [ht]
+    have h1 : clamp01 (2 * (1 / 2 : ℝ)) = 1 := clamp01_of_one_le (by norm_num)
+    have h0 : (⟨clamp01 (2 * (1 / 2 : ℝ) - 1), clamp01_mem _⟩ : unitInterval) = 0 := by
+      ext; change clamp01 (2 * (1 / 2 : ℝ) - 1) = 0
+      exact clamp01_of_le_zero (by norm_num)
+    rw [h1, h0, p_ret.source]
+  have hΓ_first : ∀ {t : unitInterval}, (t : ℝ) ≤ 1 / 2 → Γ t = c (2 * (t : ℝ)) := by
+    intro t ht
+    dsimp only [Γ, g_L]
+    simp only [ht, ↓reduceIte]
+    have hcl : clamp01 (2 * (t : ℝ)) = 2 * (t : ℝ) := by
+      unfold clamp01
+      rw [min_eq_right (by linarith), max_eq_right (by linarith [t.2.1])]
+    rw [hcl]
+  have hΓ_loop : Γ 1 = Γ 0 := by
+    have h0 : Γ 0 = c 0 := by rw [hΓ_first (by norm_num)]; simp
+    have h1 : Γ 1 = c 0 := by
+      dsimp only [Γ, g_R]
+      split_ifs with h12
+      · exfalso
+        have : ((1 : unitInterval) : ℝ) = 1 := rfl
+        rw [this] at h12; norm_num at h12
+      · have hu1 : (⟨clamp01 (2 * ((1 : unitInterval) : ℝ) - 1), clamp01_mem _⟩ : unitInterval) = 1 := by
+          ext; change clamp01 (2 * (1 : ℝ) - 1) = 1
+          exact clamp01_of_one_le (by norm_num)
+        rw [hu1, p_ret.target]
+    rw [h1, h0]
+  have hΓ_hit : ∀ {t : unitInterval} {b : BReg S}, b ∈ Z_B →
+      (Γ t = b ↔ (t : ℝ) ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧ c (2 * (t : ℝ)) = b) := by
+    intro t b hbZ
+    constructor
+    · intro hEq
+      by_cases ht : (t : ℝ) ≤ 1 / 2
+      · have hc_eq : c (2 * (t : ℝ)) = b := (hΓ_first ht).symm.trans hEq
+        have ht_pos : 0 < (t : ℝ) := by
+          refine lt_of_le_of_ne t.2.1 fun h0 => ?_
+          rw [← h0, mul_zero] at hc_eq
+          exact hZ_disj_end (c 0) hc0 (hc_eq.symm ▸ hbZ)
+        have ht_lt : (t : ℝ) < 1 / 2 := by
+          refine lt_of_le_of_ne ht fun h12 => ?_
+          rw [h12, show (2 : ℝ) * (1 / 2) = 1 by norm_num] at hc_eq
+          exact hZ_disj_end (c 1) hc1 (hc_eq.symm ▸ hbZ)
+        exact ⟨⟨ht_pos, ht_lt⟩, hc_eq⟩
+      · exfalso
+        have hEq' : g_R t = b := by
+          dsimp only [Γ] at hEq
+          simp only [ht, ↓reduceIte] at hEq
+          exact hEq
+        exact hZ_disj_end _ (hp_ret_end _) (hEq'.symm ▸ hbZ)
+    · rintro ⟨ht_ioo, hc_eq⟩
+      rw [hΓ_first ht_ioo.2.le, hc_eq]
+  exact ⟨{
+    δ := δ
+    c := c
+    δ_pos := hδ
+    c_smooth := hc_sm
+    c0_end := hc0
+    c1_end := hc1
+    c_neg := hc_neg
+    Γ := Γ
+    Γ_cont := hΓ_cont
+    Γ_loop := hΓ_loop
+    Γ_first_half := hΓ_first
+    Γ_hit_Z := hΓ_hit }, rfl⟩
+
+/-- Unified flowbox root-interval & winding analysis at any intersection `b_star ∈ Z_B ∩ range CL.Γ`:
+yields (1) exact trajectory jump `≥ +1` with horizontal segment avoidance, and
+(2) a local uniform bound `|windBReg S CL.Γ b| ≤ N_star` on `U_star \ range CL.Γ`. -/
+private theorem flowbox_crossing_jump_and_bound
+    (S : SmoothVacuumBlackHoleExterior) {R_end₀ : ℝ} {Z_B : Set (BReg S)}
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    (hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b)))
+    (CL : ClosedCrossingLoop S R_end₀ Z_B Y')
+    {b_star : BReg S} (hbZ : b_star ∈ Z_B) (hbΓ : b_star ∈ Set.range CL.Γ) :
+    ∃ (FB : PosFlowbox S Y' hY'_sm b_star) (τ_star : ℝ) (U_star : Set (BReg S)) (N_star : ℕ),
+      0 < τ_star ∧ τ_star < FB.η ∧
+      (∀ h ∈ Set.Icc (-τ_star) τ_star, (h, (0 : ℝ)) ∈ FB.ψ.target) ∧
+      (∀ h ∈ Set.Icc (-τ_star) τ_star, h ≠ 0 → FB.ψ.symm (h, 0) ∉ Set.range CL.Γ) ∧
+      windBReg S CL.Γ (FB.ψ.symm (-τ_star, 0)) + 1 ≤
+        windBReg S CL.Γ (FB.ψ.symm (τ_star, 0)) ∧
+      IsOpen U_star ∧ b_star ∈ U_star ∧
+      (∀ b ∈ U_star \ Set.range CL.Γ, |windBReg S CL.Γ b| ≤ (N_star : ℤ)) := by
+  classical
+  rcases hbΓ with ⟨t_hit0, ht_hit0⟩
+  obtain ⟨ht0_ioo, hc_hit0⟩ := (CL.Γ_hit_Z hbZ).mp ht_hit0
+  have hs0_icc : 2 * (t_hit0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by linarith [ht0_ioo.1], by linarith [ht0_ioo.2]⟩
+  have hY'_ne : Y' b_star ≠ 0 := by
+    intro h0
+    have hneg := CL.c_neg (2 * (t_hit0 : ℝ)) hs0_icc (hc_hit0.symm ▸ hbZ)
+    rw [hc_hit0, h0, map_zero, zero_apply] at hneg
+    exact lt_irrefl 0 hneg
+  obtain ⟨FB⟩ := exists_posFlowbox S Y' hY'_sm b_star hY'_ne
+  obtain ⟨r_std, hr_std_pos, hr_std_tgt, hdipole_wind⟩ := exists_flowbox_dipole_radius FB
+  -- Compactness & finiteness of `R_set := {t ∈ [0, 1/2] | CL.c (2 * t) = b_star}`
+  let c_dbl : ℝ → BReg S := fun t => CL.c (2 * t)
+  have hc_dbl_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ c_dbl (Set.Ioo (-CL.δ / 2) ((1 + CL.δ) / 2)) :=
+    CL.c_smooth.comp (contDiff_const.mul contDiff_id).contMDiff.contMDiffOn
+      (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+  let R_set : Set ℝ := {t ∈ Set.Icc (0 : ℝ) (1 / 2) | c_dbl t = b_star}
+  have hR_sub_ioo : R_set ⊆ Set.Ioo (0 : ℝ) (1 / 2) := by
+    intro t ⟨ht_icc, hct⟩
+    let u : unitInterval := ⟨t, ⟨ht_icc.1, by linarith [ht_icc.2]⟩⟩
+    have hΓu : CL.Γ u = b_star := (CL.Γ_first_half ht_icc.2).trans hct
+    exact ((CL.Γ_hit_Z hbZ).mp hΓu).1
+  have hR_ne : R_set.Nonempty := ⟨(t_hit0 : ℝ), ⟨ht0_ioo.1.le, ht0_ioo.2.le⟩, hc_hit0⟩
+  have hR_comp : IsCompact R_set := by
+    let f_cl : ℝ → BReg S := fun t => CL.c (clamp01 (2 * t))
+    have hf_cl_c : Continuous f_cl :=
+      (CL.c_smooth.continuousOn.mono fun s (hs : s ∈ Set.Icc (0 : ℝ) 1) =>
+        ⟨by linarith [hs.1, CL.δ_pos], by linarith [hs.2, CL.δ_pos]⟩).comp_continuous
+        (continuous_clamp01.comp (continuous_const.mul continuous_id)) (fun t => clamp01_mem (2 * t))
+    have heq_R : R_set = Set.Icc (0 : ℝ) (1 / 2) ∩ f_cl ⁻¹' {b_star} := by
+      ext t; constructor
+      · rintro ⟨ht, hct⟩
+        have hcl : clamp01 (2 * t) = 2 * t := by
+          unfold clamp01; rw [min_eq_right (by linarith [ht.2]), max_eq_right (by linarith [ht.1])]
+        exact ⟨ht, by change CL.c (clamp01 (2 * t)) = b_star; rwa [hcl]⟩
+      · rintro ⟨ht, hct⟩
+        have hcl : clamp01 (2 * t) = 2 * t := by
+          unfold clamp01; rw [min_eq_right (by linarith [ht.2]), max_eq_right (by linarith [ht.1])]
+        change CL.c (clamp01 (2 * t)) = b_star at hct
+        rw [hcl] at hct
+        exact ⟨ht, hct⟩
+    rw [heq_R]
+    exact isCompact_Icc.of_isClosed_subset
+      (isClosed_Icc.inter (isClosed_singleton.preimage hf_cl_c)) Set.inter_subset_left
+  -- Open domain `U_dbl := {t ∈ (0, 1/2) | c_dbl t ∈ FB.ψ.source}` and `V₂(t) := (FB.ψ (c_dbl t)).2`
+  let U_dbl : Set ℝ := Set.Ioo (0 : ℝ) (1 / 2) ∩ c_dbl ⁻¹' FB.ψ.source
+  have hU_dbl_open : IsOpen U_dbl := by
+    have hc_ioo : ContinuousOn c_dbl (Set.Ioo (0 : ℝ) (1 / 2)) :=
+      hc_dbl_sm.continuousOn.mono fun t ht =>
+        ⟨by linarith [ht.1, CL.δ_pos], by linarith [ht.2, CL.δ_pos]⟩
+    exact hc_ioo.isOpen_inter_preimage isOpen_Ioo FB.ψ.open_source
+  let w_dbl : ℝ → Plane := fun t => FB.ψ (c_dbl t)
+  let V₂ : ℝ → ℝ := fun t => (w_dbl t).2
+  have hw_dbl_cd : ContDiffOn ℝ ∞ w_dbl U_dbl := by
+    have h1 : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ w_dbl U_dbl :=
+      FB.ψ_smooth.comp (hc_dbl_sm.mono fun t ht =>
+        ⟨by linarith [ht.1.1, CL.δ_pos], by linarith [ht.1.2, CL.δ_pos]⟩) fun _ h => h.2
+    exact contMDiffOn_iff_contDiffOn.mp h1
+  have hV₂_cd : ContDiffOn ℝ ∞ V₂ U_dbl := contDiff_snd.comp_contDiffOn hw_dbl_cd
+  have hderiv_V₂_cont : ContinuousOn (deriv V₂) U_dbl :=
+    hV₂_cd.continuousOn_deriv_of_isOpen hU_dbl_open (by simp)
+  have hlocal_root : ∀ t₀ ∈ R_set, ∃ ε_t : ℝ, 0 < ε_t ∧
+      Set.Icc (t₀ - 2 * ε_t) (t₀ + 2 * ε_t) ⊆ U_dbl ∧
+      StrictAntiOn V₂ (Set.Icc (t₀ - 2 * ε_t) (t₀ + 2 * ε_t)) ∧
+      ∀ t ∈ Set.Ioo (t₀ - 2 * ε_t) (t₀ + 2 * ε_t), t ∈ R_set → t = t₀ := by
+    intro t₀ ht₀
+    have ht₀_ioo := hR_sub_ioo ht₀
+    have ht₀_U : t₀ ∈ U_dbl := ⟨ht₀_ioo, ht₀.2.symm ▸ FB.b₀_mem⟩
+    have hs₀_dom : 2 * t₀ ∈ Set.Ioo (-CL.δ) (1 + CL.δ) :=
+      ⟨by linarith [ht₀_ioo.1, CL.δ_pos], by linarith [ht₀_ioo.2, CL.δ_pos]⟩
+    have hc_at : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ CL.c (2 * t₀) :=
+      CL.c_smooth.contMDiffAt (isOpen_Ioo.mem_nhds hs₀_dom)
+    have hct₀ : CL.c (2 * t₀) = b_star := ht₀.2
+    have harea_neg : areaBReg S b_star (Y' b_star)
+        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) CL.c (2 * t₀) (1 : ℝ)) < 0 := by
+      have := CL.c_neg (2 * t₀) ⟨by linarith [ht₀_ioo.1], by linarith [ht₀_ioo.2]⟩
+        (hct₀.symm ▸ hbZ)
+      rwa [hct₀] at this
+    obtain ⟨d₂, hd₂_neg, hd₂_deriv⟩ := FB.neg_v_deriv hc_at ht₀.2 harea_neg
+    have hd_V₂ : HasDerivAt V₂ (d₂ * (2 * 1)) t₀ :=
+      hd₂_deriv.comp t₀ ((hasDerivAt_id t₀).const_mul 2)
+    have hderiv_neg0 : deriv V₂ t₀ < 0 := by rw [hd_V₂.deriv]; linarith
+    have hneg_nhds : (U_dbl ∩ {t : ℝ | deriv V₂ t < 0}) ∈ 𝓝 t₀ :=
+      Filter.inter_mem (hU_dbl_open.mem_nhds ht₀_U)
+        ((hderiv_V₂_cont.continuousAt (hU_dbl_open.mem_nhds ht₀_U)).preimage_mem_nhds
+          (Iio_mem_nhds hderiv_neg0))
+    obtain ⟨ρ_t, hρ_t_pos, hρ_t_sub⟩ := Metric.mem_nhds_iff.mp hneg_nhds
+    let ε_t : ℝ := ρ_t / 3
+    have hε_t_pos : 0 < ε_t := by positivity
+    have hIcc_sub : Set.Icc (t₀ - 2 * ε_t) (t₀ + 2 * ε_t) ⊆ U_dbl ∩ {t : ℝ | deriv V₂ t < 0} := by
+      intro t ht
+      apply hρ_t_sub
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      exact ⟨by dsimp [ε_t] at ht; linarith [ht.1], by dsimp [ε_t] at ht; linarith [ht.2]⟩
+    have hstrict : StrictAntiOn V₂ (Set.Icc (t₀ - 2 * ε_t) (t₀ + 2 * ε_t)) :=
+      strictAntiOn_of_deriv_neg (convex_Icc _ _)
+        (hV₂_cd.continuousOn.mono fun t ht => (hIcc_sub ht).1)
+        (fun t ht => (hIcc_sub (interior_subset ht)).2)
+    refine ⟨ε_t, hε_t_pos, fun t ht => (hIcc_sub ht).1, hstrict, fun t ht htR => ?_⟩
+    have hVt : V₂ t = 0 := by
+      dsimp [V₂, w_dbl]; rw [htR.2, FB.center]
+    have hVt₀ : V₂ t₀ = 0 := by
+      dsimp [V₂, w_dbl]; rw [ht₀.2, FB.center]
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have := hstrict ⟨ht.1.le, ht.2.le⟩ ⟨by linarith, by linarith⟩ hlt
+      linarith
+    · have := hstrict ⟨by linarith, by linarith⟩ ⟨ht.1.le, ht.2.le⟩ hgt
+      linarith
+  choose ε_fn hε_pos hε_U hε_strict hε_unique using fun x : R_set => hlocal_root x.1 x.2
+  obtain ⟨S_sub, hS_cov⟩ := hR_comp.elim_finite_subcover
+    (fun x : R_set => Set.Ioo (x.1 - 2 * ε_fn x) (x.1 + 2 * ε_fn x))
+    (fun _ => isOpen_Ioo)
+    (fun t ht => Set.mem_iUnion.mpr ⟨⟨t, ht⟩, by linarith [hε_pos ⟨t, ht⟩], by linarith [hε_pos ⟨t, ht⟩]⟩)
+  let F_roots : Finset ℝ := S_sub.image Subtype.val
+  have hF_iff : ∀ t : ℝ, t ∈ F_roots ↔ t ∈ R_set := by
+    intro t; constructor
+    · intro ht
+      rcases Finset.mem_image.mp ht with ⟨x, _, rfl⟩
+      exact x.2
+    · intro ht
+      have hcov := hS_cov ht
+      simp only [Set.mem_iUnion] at hcov
+      rcases hcov with ⟨x, hxS, htx⟩
+      have heq := hε_unique x t htx ht
+      rw [heq]
+      exact Finset.mem_image_of_mem Subtype.val hxS
+  have hF_ne : F_roots.Nonempty := by
+    rcases hR_ne with ⟨t₀, ht₀⟩
+    exact ⟨t₀, (hF_iff t₀).mpr ht₀⟩
+  -- Choose uniform `ε_star > 0` for all `x ∈ F_roots` with pairwise separated intervals `[x - ε_star, x + ε_star]`
+  let ε_of_real : ℝ → ℝ := fun t => if h : t ∈ R_set then ε_fn ⟨t, h⟩ else 1
+  obtain ⟨x_m1, hx_m1, hmin_ε⟩ := F_roots.exists_min_image ε_of_real hF_ne
+  have hε1_pos : 0 < ε_of_real x_m1 := by
+    have hxR1 : x_m1 ∈ R_set := (hF_iff x_m1).mp hx_m1
+    dsimp only [ε_of_real]
+    simp only [hxR1, ↓reduceDIte]
+    exact hε_pos ⟨x_m1, hxR1⟩
+  have hex_sep : ∃ d_sep : ℝ, 0 < d_sep ∧
+      ∀ x ∈ F_roots, ∀ y ∈ F_roots, x ≠ y → 3 * d_sep ≤ |x - y| := by
+    by_cases hoff : F_roots.offDiag.Nonempty
+    · obtain ⟨p₀, hp₀, hmin_d⟩ := F_roots.offDiag.exists_min_image (fun p : ℝ × ℝ => |p.1 - p.2| / 3) hoff
+      have hp₀_ne : p₀.1 ≠ p₀.2 := (Finset.mem_offDiag.mp hp₀).2.2
+      have hd_pos : 0 < |p₀.1 - p₀.2| / 3 :=
+        div_pos (abs_pos.mpr (sub_ne_zero.mpr hp₀_ne)) (by norm_num)
+      refine ⟨|p₀.1 - p₀.2| / 3, hd_pos, fun x hx y hy hxy => ?_⟩
+      have := hmin_d (x, y) (Finset.mem_offDiag.mpr ⟨hx, hy, hxy⟩)
+      dsimp at this; linarith
+    · refine ⟨1, zero_lt_one, fun x hx y hy hxy => ?_⟩
+      exfalso; exact hoff ⟨(x, y), Finset.mem_offDiag.mpr ⟨hx, hy, hxy⟩⟩
+  obtain ⟨d_sep, hd_sep_pos, hd_sep_le⟩ := hex_sep
+  let ε_star : ℝ := min (ε_of_real x_m1) d_sep
+  have hε_star_pos : 0 < ε_star := lt_min hε1_pos hd_sep_pos
+  have hroot_props : ∀ x ∈ F_roots,
+      Set.Icc (x - ε_star) (x + ε_star) ⊆ U_dbl ∧
+      0 < x - ε_star ∧ x + ε_star < 1 / 2 ∧
+      StrictAntiOn V₂ (Set.Icc (x - ε_star) (x + ε_star)) ∧
+      w_dbl x = (0, 0) ∧ 0 < V₂ (x - ε_star) ∧ V₂ (x + ε_star) < 0 := by
+    intro x hx
+    have hxR : x ∈ R_set := (hF_iff x).mp hx
+    have hle_ε : ε_star ≤ ε_fn ⟨x, hxR⟩ := by
+      have h1 : ε_star ≤ ε_of_real x_m1 := min_le_left _ _
+      have h2 : ε_of_real x_m1 ≤ ε_of_real x := hmin_ε x hx
+      have h2' : ε_of_real x = ε_fn ⟨x, hxR⟩ := by
+        dsimp only [ε_of_real]
+        simp only [hxR, ↓reduceDIte]
+      rw [h2'] at h2
+      exact le_trans h1 h2
+    have hsub2 : Set.Icc (x - ε_star) (x + ε_star) ⊆
+        Set.Icc (x - 2 * ε_fn ⟨x, hxR⟩) (x + 2 * ε_fn ⟨x, hxR⟩) :=
+      fun t ht => ⟨by linarith [ht.1, hε_pos ⟨x, hxR⟩], by linarith [ht.2, hε_pos ⟨x, hxR⟩]⟩
+    have hU := Set.Subset.trans hsub2 (hε_U ⟨x, hxR⟩)
+    have hstr := (hε_strict ⟨x, hxR⟩).mono hsub2
+    have hw0 : w_dbl x = (0, 0) := by dsimp [w_dbl]; rw [hxR.2, FB.center]
+    have hV0 : V₂ x = 0 := by dsimp [V₂]; rw [hw0]
+    have hx_mem : x ∈ Set.Icc (x - ε_star) (x + ε_star) := ⟨by linarith, by linarith⟩
+    have hL_mem : x - ε_star ∈ Set.Icc (x - ε_star) (x + ε_star) := ⟨le_rfl, by linarith⟩
+    have hR_mem : x + ε_star ∈ Set.Icc (x - ε_star) (x + ε_star) := ⟨by linarith, le_rfl⟩
+    have hVL : 0 < V₂ (x - ε_star) := by
+      rw [← hV0]; exact hstr hL_mem hx_mem (by linarith)
+    have hVR : V₂ (x + ε_star) < 0 := by
+      rw [← hV0]; exact hstr hx_mem hR_mem (by linarith)
+    exact ⟨hU, (hU hL_mem).1.1, (hU hR_mem).1.2, hstr, hw0, hVL, hVR⟩
+  have hdisj_int : ∀ x ∈ F_roots, ∀ y ∈ F_roots, x ≠ y →
+      x + ε_star < y - ε_star ∨ y + ε_star < x - ε_star := by
+    intro x hx y hy hxy
+    have hsep := hd_sep_le x hx y hy hxy
+    have hle_d : ε_star ≤ d_sep := min_le_right _ _
+    rcases lt_or_gt_of_ne hxy with hlt | hgt
+    · rw [abs_of_neg (sub_neg.mpr hlt)] at hsep; left; linarith
+    · rw [abs_of_pos (sub_pos.mpr hgt)] at hsep; right; linarith
+  -- Compact complement `K_out` on `unitInterval` and radius `r_star > 0`
+  let K_out : Set unitInterval :=
+    {u : unitInterval | ∀ x ∈ F_roots, (u : ℝ) ∉ Set.Ioo (x - ε_star) (x + ε_star)}
+  have hK_out_closed : IsClosed K_out := by
+    have heq : K_out = ⋂ x ∈ (F_roots : Set ℝ),
+        ((Subtype.val : unitInterval → ℝ) ⁻¹' (Set.Ioo (x - ε_star) (x + ε_star))ᶜ) := by
+      ext u; simp [K_out]
+    rw [heq]
+    exact isClosed_biInter fun x _ => isOpen_Ioo.isClosed_compl.preimage continuous_subtype_val
+  have hΓ_Kout_closed : IsClosed (CL.Γ '' K_out) :=
+    (hK_out_closed.isCompact.image CL.Γ_cont).isClosed
+  have hb_not_Kout : b_star ∉ CL.Γ '' K_out := by
+    rintro ⟨u, huK, hΓu⟩
+    obtain ⟨hu_ioo, hcu⟩ := (CL.Γ_hit_Z hbZ).mp hΓu
+    have huF : (u : ℝ) ∈ F_roots := (hF_iff (u : ℝ)).mpr ⟨⟨hu_ioo.1.le, hu_ioo.2.le⟩, hcu⟩
+    exact huK (u : ℝ) huF ⟨by linarith, by linarith⟩
+  have h0_tgt : ((0 : ℝ), (0 : ℝ)) ∈ FB.ψ.target := FB.center ▸ FB.ψ.map_source FB.b₀_mem
+  have hsymm0 : FB.ψ.symm (0, 0) = b_star := by rw [← FB.center, FB.ψ.left_inv FB.b₀_mem]
+  have ho_avoid_out : IsOpen (FB.ψ.target ∩ FB.ψ.symm ⁻¹' (CL.Γ '' K_out)ᶜ) :=
+    FB.ψ.continuousOn_invFun.isOpen_inter_preimage FB.ψ.open_target hΓ_Kout_closed.isOpen_compl
+  obtain ⟨ρ_out, hρ_out_pos, hρ_out_sub⟩ :=
+    Metric.isOpen_iff.mp ho_avoid_out (0, 0) ⟨h0_tgt, by change FB.ψ.symm (0, 0) ∉ _; rwa [hsymm0]⟩
+  -- Minimum endpoint norm across all `x ± ε_star` (`x ∈ F_roots`)
+  let endNorm : ℝ → ℝ := fun x =>
+    min ‖planeToC (w_dbl (x - ε_star))‖ ‖planeToC (w_dbl (x + ε_star))‖
+  obtain ⟨x_m2, hx_m2, hmin_end⟩ := F_roots.exists_min_image endNorm hF_ne
+  have hend_pos : 0 < endNorm x_m2 := by
+    obtain ⟨_, _, _, _, _, hVL, hVR⟩ := hroot_props x_m2 hx_m2
+    have h1 : w_dbl (x_m2 - ε_star) ≠ (0, 0) := fun h0 => by
+      change (w_dbl (x_m2 - ε_star)).2 > 0 at hVL; rw [h0] at hVL; norm_num at hVL
+    have h2 : w_dbl (x_m2 + ε_star) ≠ (0, 0) := fun h0 => by
+      change (w_dbl (x_m2 + ε_star)).2 < 0 at hVR; rw [h0] at hVR; norm_num at hVR
+    exact lt_min (planeToC_norm_pos h1) (planeToC_norm_pos h2)
+  let r_star : ℝ := min (min (r_std / 4) (ρ_out / 5)) ( min (endNorm x_m2 / 4) (FB.η / 2) )
+  have hr_star_pos : 0 < r_star :=
+    lt_min (lt_min (by positivity) (by positivity)) (lt_min (by positivity) (half_pos FB.η_pos))
+  have h4r_std : 4 * r_star ≤ r_std := by
+    have : r_star ≤ r_std / 4 := le_trans (min_le_left _ _) (min_le_left _ _)
+    linarith
+  have hr_star_out : ∀ z : Plane, ‖planeToC z‖ ≤ 4 * r_star →
+      z ∈ FB.ψ.target ∧ FB.ψ.symm z ∉ CL.Γ '' K_out := by
+    intro z hz
+    have hd : dist z (0, 0) < ρ_out := by
+      rw [dist_eq_norm, show ((0 : ℝ), (0 : ℝ)) = (0 : Plane) from rfl, sub_zero]
+      have h1 := (norm_le_planeToC_and_le_two_norm z).1
+      have h2 : r_star ≤ ρ_out / 5 := le_trans (min_le_left _ _) (min_le_right _ _)
+      linarith
+    exact hρ_out_sub (Metric.mem_ball.mpr hd)
+  have hr_star_end : ∀ x ∈ F_roots,
+      4 * r_star ≤ ‖planeToC (w_dbl (x - ε_star))‖ ∧
+      4 * r_star ≤ ‖planeToC (w_dbl (x + ε_star))‖ := by
+    intro x hx
+    have h1 : r_star ≤ endNorm x_m2 / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
+    have h2 : endNorm x_m2 ≤ endNorm x := hmin_end x hx
+    exact ⟨le_trans (by linarith) (min_le_left _ _), le_trans (by linarith) (min_le_right _ _)⟩
+  -- Horizontal segment avoidance: for `|h| < r_star` and `h ≠ 0`, `FB.ψ.symm (h, 0) ∉ range CL.Γ`!
+  have hhoriz_avoid : ∀ h : ℝ, |h| < r_star → h ≠ 0 → FB.ψ.symm (h, 0) ∉ Set.range CL.Γ := by
+    intro h hh_lt hh_ne ⟨u, hΓu⟩
+    have hnorm_h : ‖planeToC (h, (0 : ℝ))‖ = |h| := by
+      rw [← sq_eq_sq₀ (norm_nonneg _) (abs_nonneg h), planeToC_norm_sq, sq_abs]; ring
+    obtain ⟨hh_tgt, hh_not_K⟩ := hr_star_out (h, 0) (by rw [hnorm_h]; linarith)
+    have hu_not_K : u ∉ K_out := fun huK => hh_not_K ⟨u, huK, hΓu⟩
+    have hu_not_K' : ¬ (∀ x ∈ F_roots, (u : ℝ) ∉ Set.Ioo (x - ε_star) (x + ε_star)) := hu_not_K
+    push Not at hu_not_K'
+    rcases hu_not_K' with ⟨x, hxF, hu_in⟩
+    obtain ⟨hU, _, hx_hi, hstr, hw0, _, _⟩ := hroot_props x hxF
+    have hu_le : (u : ℝ) ≤ 1 / 2 := by linarith [hu_in.2]
+    have hΓu_eq : CL.Γ u = c_dbl (u : ℝ) := CL.Γ_first_half hu_le
+    rw [hΓu_eq] at hΓu
+    have hu_src : c_dbl (u : ℝ) ∈ FB.ψ.source := (hU ⟨hu_in.1.le, hu_in.2.le⟩).2
+    have hwu : w_dbl (u : ℝ) = (h, 0) := by
+      dsimp [w_dbl]; rw [hΓu, FB.ψ.right_inv hh_tgt]
+    have hVu : V₂ (u : ℝ) = 0 := by dsimp [V₂]; rw [hwu]
+    have hVx : V₂ x = 0 := by dsimp [V₂]; rw [hw0]
+    have hueq : (u : ℝ) = x := by
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · have := hstr ⟨hu_in.1.le, hu_in.2.le⟩ ⟨by linarith, by linarith⟩ hlt; linarith
+      · have := hstr ⟨by linarith, by linarith⟩ ⟨hu_in.1.le, hu_in.2.le⟩ hgt; linarith
+    rw [hueq, hw0] at hwu
+    exact hh_ne (congrArg Prod.fst hwu).symm
+  -- Helper evaluating `s1LoopWind (dipoleBReg FB.ψ r_star w₁ w₂ ∘ CL.Γ)` via `sum_interval_variation_of_const_one_outside`!
+  have hdipole_eval : ∀ (w₁ w₂ : Plane),
+      ‖planeToC w₁‖ < r_star → ‖planeToC w₂‖ < r_star →
+      FB.ψ.symm w₁ ∉ Set.range CL.Γ → FB.ψ.symm w₂ ∉ Set.range CL.Γ →
+      ∃ θ_real : ℝ → ℝ,
+        ContinuousOn θ_real (Set.Icc (0 : ℝ) 1) ∧
+        (windBReg S CL.Γ (FB.ψ.symm w₁) - windBReg S CL.Γ (FB.ψ.symm w₂) : ℝ) * (2 * Real.pi) =
+          ∑ x ∈ F_roots, (θ_real (x + ε_star) - θ_real (x - ε_star)) ∧
+        ∀ x ∈ F_roots, ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star),
+          let F₁ := cutoffShift r_star w₁ (w_dbl s)
+          let F₂ := cutoffShift r_star w₂ (w_dbl s)
+          (planeToC F₁ / (‖planeToC F₁‖ : ℂ)) * star (planeToC F₂ / (‖planeToC F₂‖ : ℂ)) =
+            Complex.exp ((θ_real s : ℂ) * Complex.I) := by
+    intro w₁ w₂ hw₁ hw₂ hb₁_av hb₂_av
+    let D_loop : unitInterval → ℂ := dipoleBReg FB.ψ r_star w₁ w₂ ∘ CL.Γ
+    have hD_norm : ∀ u : unitInterval, ‖D_loop u‖ = 1 := by
+      intro u
+      dsimp only [D_loop, Function.comp_apply, dipoleBReg]
+      split_ifs with hcond
+      · have hF1_ne : cutoffShift r_star w₁ (FB.ψ (CL.Γ u)) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star_pos hw₁ _).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hcond.1] at this
+          exact hb₁_av ⟨u, this⟩
+        have hF2_ne : cutoffShift r_star w₂ (FB.ψ (CL.Γ u)) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star_pos hw₂ _).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hcond.1] at this
+          exact hb₂_av ⟨u, this⟩
+        rw [norm_mul, norm_star, norm_div, norm_div, Complex.norm_real, Complex.norm_real,
+          Real.norm_of_nonneg (norm_nonneg _), Real.norm_of_nonneg (norm_nonneg _),
+          div_self (planeToC_norm_pos hF1_ne).ne', div_self (planeToC_norm_pos hF2_ne).ne', mul_one]
+      · exact norm_one
+    have hD_cont : Continuous D_loop := by
+      rw [continuous_iff_continuousAt]
+      intro u₀
+      by_cases hcond : CL.Γ u₀ ∈ FB.ψ.source ∧ ‖planeToC (FB.ψ (CL.Γ u₀))‖ < 4 * r_star
+      · let U_in : Set (BReg S) := FB.ψ.source ∩ FB.ψ ⁻¹' {z : Plane | ‖planeToC z‖ < 4 * r_star}
+        have hUo : IsOpen U_in :=
+          FB.ψ.continuousOn_toFun.isOpen_inter_preimage FB.ψ.open_source
+            (isOpen_lt planeToC.continuous.norm continuous_const)
+        have hF1_ne : cutoffShift r_star w₁ (FB.ψ (CL.Γ u₀)) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star_pos hw₁ _).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hcond.1] at this
+          exact hb₁_av ⟨u₀, this⟩
+        have hF2_ne : cutoffShift r_star w₂ (FB.ψ (CL.Γ u₀)) ≠ (0, 0) := fun h0 => by
+          have hweq := (cutoffShift_eq_zero_iff hr_star_pos hw₂ _).mp h0
+          have := congrArg FB.ψ.symm hweq
+          rw [FB.ψ.left_inv hcond.1] at this
+          exact hb₂_av ⟨u₀, this⟩
+        have hψΓ : ContinuousAt (fun u : unitInterval => FB.ψ (CL.Γ u)) u₀ :=
+          (FB.ψ.continuousOn.continuousAt (FB.ψ.open_source.mem_nhds hcond.1)).comp CL.Γ_cont.continuousAt
+        have hc1 : ContinuousAt (fun u => planeToC (cutoffShift r_star w₁ (FB.ψ (CL.Γ u)))) u₀ :=
+          (planeToC.continuous.comp (cutoffShift_continuous r_star w₁)).continuousAt.comp hψΓ
+        have hc2 : ContinuousAt (fun u => planeToC (cutoffShift r_star w₂ (FB.ψ (CL.Γ u)))) u₀ :=
+          (planeToC.continuous.comp (cutoffShift_continuous r_star w₂)).continuousAt.comp hψΓ
+        have hd1 : ContinuousAt
+            (fun u => planeToC (cutoffShift r_star w₁ (FB.ψ (CL.Γ u))) /
+              (‖planeToC (cutoffShift r_star w₁ (FB.ψ (CL.Γ u)))‖ : ℂ)) u₀ :=
+          hc1.div (Complex.continuous_ofReal.continuousAt.comp hc1.norm)
+            (Complex.ofReal_ne_zero.mpr (planeToC_norm_pos hF1_ne).ne')
+        have hd2 : ContinuousAt
+            (fun u => planeToC (cutoffShift r_star w₂ (FB.ψ (CL.Γ u))) /
+              (‖planeToC (cutoffShift r_star w₂ (FB.ψ (CL.Γ u)))‖ : ℂ)) u₀ :=
+          hc2.div (Complex.continuous_ofReal.continuousAt.comp hc2.norm)
+            (Complex.ofReal_ne_zero.mpr (planeToC_norm_pos hF2_ne).ne')
+        refine (hd1.mul (continuous_star.continuousAt.comp hd2)).congr ?_
+        filter_upwards [CL.Γ_cont.continuousAt.preimage_mem_nhds (hUo.mem_nhds hcond)] with u hu
+        dsimp only [Pi.mul_apply, Function.comp_apply, D_loop]
+        rw [dipoleBReg_on_source FB.ψ hr_star_pos w₁ w₂ hu.1]
+      · let D_cl : Set (BReg S) := FB.ψ.symm '' {z : Plane | ‖planeToC z‖ ≤ 7 * r_star / 2}
+        have hD_cl : IsClosed D_cl := by
+          have hcomp : IsCompact {z : Plane | ‖planeToC z‖ ≤ 7 * r_star / 2} :=
+            (isCompact_closedBall ((0 : ℝ), (0 : ℝ)) (7 * r_star / 2)).of_isClosed_subset
+              (isClosed_le planeToC.continuous.norm continuous_const) fun z hz => by
+                rw [Metric.mem_closedBall, dist_eq_norm, show ((0 : ℝ), (0 : ℝ)) = (0 : Plane) from rfl, sub_zero]
+                exact (norm_le_planeToC_and_le_two_norm z).1.trans hz
+          exact (hcomp.image_of_continuousOn
+            (FB.ψ.continuousOn_invFun.mono fun z hz =>
+              (hr_star_out z (by linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz])).1)).isClosed
+        have hnot_cl : CL.Γ u₀ ∉ D_cl := by
+          rintro ⟨z, hz, hsym⟩
+          have hz_t := (hr_star_out z (by linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz])).1
+          apply hcond
+          rw [← hsym]
+          exact ⟨FB.ψ.map_target hz_t, by
+            rw [FB.ψ.right_inv hz_t]; linarith [show ‖planeToC z‖ ≤ 7 * r_star / 2 from hz]⟩
+        refine (continuousAt_const (y := (1 : ℂ))).congr ?_
+        filter_upwards [CL.Γ_cont.continuousAt.preimage_mem_nhds (hD_cl.isOpen_compl.mem_nhds hnot_cl)] with u hu
+        dsimp only [D_loop, Function.comp_apply]
+        by_cases hus : CL.Γ u ∈ FB.ψ.source
+        · rw [dipoleBReg_on_source FB.ψ hr_star_pos w₁ w₂ hus]
+          have hgt : 7 * r_star / 2 < ‖planeToC (FB.ψ (CL.Γ u))‖ := by
+            by_contra hle; push Not at hle
+            exact hu ⟨FB.ψ (CL.Γ u), hle, FB.ψ.left_inv hus⟩
+          have h3 : 3 * r_star ≤ ‖planeToC (FB.ψ (CL.Γ u))‖ := by linarith
+          have hw_ne : FB.ψ (CL.Γ u) ≠ (0, 0) := fun h0 => by
+            rw [h0, planeToC_zero_pair, norm_zero] at hgt; linarith
+          dsimp only
+          rw [cutoffShift_far hr_star_pos w₁ h3, cutoffShift_far hr_star_pos w₂ h3]
+          have hunit : ‖planeToC (FB.ψ (CL.Γ u)) / (‖planeToC (FB.ψ (CL.Γ u))‖ : ℂ)‖ = 1 := by
+            rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
+              div_self (planeToC_norm_pos hw_ne).ne']
+          rw [Complex.star_def, mul_comm, Complex.conj_mul', hunit]; simp
+        · dsimp only [dipoleBReg]
+          split_ifs with hif
+          · exact (hus hif.1).elim
+          · rfl
+    obtain ⟨θ_u, hθu_c, hθu_l⟩ := exists_unitInterval_angle_lift hD_cont hD_norm
+    have hwind_2pi := s1LoopWind_mul_two_pi hD_cont hD_norm
+      (by dsimp [D_loop]; rw [CL.Γ_loop]) hθu_c hθu_l
+    let toU : ℝ → unitInterval := fun t => ⟨clamp01 t, clamp01_mem _⟩
+    have htoU_c : Continuous toU := Continuous.subtype_mk continuous_clamp01 _
+    let θ_real : ℝ → ℝ := fun t => θ_u (toU t)
+    let D_real : ℝ → ℂ := fun t => D_loop (toU t)
+    have hθr_c : ContinuousOn θ_real (Set.Icc (0 : ℝ) 1) := (hθu_c.comp htoU_c).continuousOn
+    have hθr_l : ∀ t ∈ Set.Icc (0 : ℝ) 1, D_real t = Complex.exp ((θ_real t : ℂ) * Complex.I) :=
+      fun t _ => hθu_l (toU t)
+    have hsum := sum_interval_variation_of_const_one_outside F_roots
+      (fun x => x - ε_star) (fun x => x + ε_star) zero_le_one hθr_c hθr_l
+      (fun x hx => by
+        obtain ⟨_, hlo, hhi, _, _, _, _⟩ := hroot_props x hx
+        exact ⟨by linarith, by linarith, by linarith⟩)
+      (fun x hx y hy hxy => by
+        rcases hdisj_int x hx y hy hxy with h1 | h2
+        · exact Or.inl h1.le
+        · exact Or.inr h2.le)
+      (fun t ht hnot => by
+        have hcl : clamp01 t = t := by unfold clamp01; rw [min_eq_right ht.2, max_eq_right ht.1]
+        have huK : toU t ∈ K_out := fun x hx => by
+          change clamp01 t ∉ _; rw [hcl]; exact hnot x hx
+        dsimp only [D_real, D_loop, Function.comp_apply, dipoleBReg]
+        split_ifs with hsD
+        · exfalso
+          exact (hr_star_out (FB.ψ (CL.Γ (toU t))) hsD.2.le).2
+            ⟨toU t, huK, (FB.ψ.left_inv hsD.1).symm⟩
+        · rfl)
+    have htoU1 : toU 1 = 1 := by ext; change clamp01 1 = 1; exact clamp01_of_one_le le_rfl
+    have htoU0 : toU 0 = 0 := by ext; change clamp01 0 = 0; exact clamp01_of_le_zero le_rfl
+    have hθ10 : θ_real 1 - θ_real 0 = θ_u 1 - θ_u 0 := by dsimp [θ_real]; rw [htoU1, htoU0]
+    have hwind_diff := hdipole_wind hr_star_pos h4r_std CL.Γ_cont CL.Γ_loop hw₁ hw₂ hb₁_av hb₂_av
+    refine ⟨θ_real, hθr_c, ?_, fun x hx s hs => ?_⟩
+    · have hcast : (windBReg S CL.Γ (FB.ψ.symm w₁) : ℝ) -
+          (windBReg S CL.Γ (FB.ψ.symm w₂) : ℝ) = (s1LoopWind D_loop : ℝ) := by
+        exact_mod_cast hwind_diff
+      rw [hcast, hwind_2pi, ← hθ10, hsum]
+    · obtain ⟨hU, hlo, hhi, _, _, _, _⟩ := hroot_props x hx
+      have hs_sub : s ∈ U_dbl := hU hs
+      have hs_icc : s ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      have hcl : clamp01 s = s := by unfold clamp01; rw [min_eq_right hs_icc.2, max_eq_right hs_icc.1]
+      have hΓ_eq : CL.Γ (toU s) = c_dbl s := by
+        rw [CL.Γ_first_half (by change clamp01 s ≤ 1 / 2; rw [hcl]; linarith [hs.2])]
+        dsimp [toU, c_dbl]; rw [hcl]
+      have hD_eq : D_real s =
+          (let F₁ := cutoffShift r_star w₁ (w_dbl s)
+           let F₂ := cutoffShift r_star w₂ (w_dbl s)
+           (planeToC F₁ / (‖planeToC F₁‖ : ℂ)) * star (planeToC F₂ / (‖planeToC F₂‖ : ℂ))) := by
+        dsimp only [D_real, D_loop, Function.comp_apply]
+        rw [hΓ_eq, dipoleBReg_on_source FB.ψ hr_star_pos w₁ w₂ hs_sub.2]
+      exact hD_eq.symm.trans (hθr_l s hs_icc)
+  -- (A) Exact trajectory jump for `τ_star := r_star / 2`!
+  let τ_star : ℝ := r_star / 2
+  have hτ_pos : 0 < τ_star := half_pos hr_star_pos
+  have hτ_lt_r : τ_star < r_star := half_lt_self hr_star_pos
+  have hτ_lt_η : τ_star < FB.η := by
+    have : r_star ≤ FB.η / 2 := le_trans (min_le_right _ _) (min_le_right _ _)
+    dsimp [τ_star]; linarith
+  have hseg_tgt : ∀ h ∈ Set.Icc (-τ_star) τ_star, (h, (0 : ℝ)) ∈ FB.ψ.target := by
+    intro h hh
+    apply hr_std_tgt
+    have hnorm_h : ‖planeToC (h, (0 : ℝ))‖ = |h| := by
+      rw [← sq_eq_sq₀ (norm_nonneg _) (abs_nonneg h), planeToC_norm_sq, sq_abs]; ring
+    rw [hnorm_h]
+    have : |h| ≤ τ_star := abs_le.mpr hh
+    linarith
+  have hseg_avoid : ∀ h ∈ Set.Icc (-τ_star) τ_star, h ≠ 0 → FB.ψ.symm (h, 0) ∉ Set.range CL.Γ :=
+    fun h hh hne => hhoriz_avoid h (lt_of_le_of_lt (abs_le.mpr hh) hτ_lt_r) hne
+  have hjump_ge1 : windBReg S CL.Γ (FB.ψ.symm (-τ_star, 0)) + 1 ≤
+      windBReg S CL.Γ (FB.ψ.symm (τ_star, 0)) := by
+    have hn_p : ‖planeToC (τ_star, (0 : ℝ))‖ < r_star := by
+      have : ‖planeToC (τ_star, (0 : ℝ))‖ = τ_star := by
+        rw [← sq_eq_sq₀ (norm_nonneg _) hτ_pos.le, planeToC_norm_sq]; ring
+      linarith
+    have hn_m : ‖planeToC (-τ_star, (0 : ℝ))‖ < r_star := by
+      have : ‖planeToC (-τ_star, (0 : ℝ))‖ = τ_star := by
+        rw [← sq_eq_sq₀ (norm_nonneg _) hτ_pos.le, planeToC_norm_sq]; ring
+      linarith
+    obtain ⟨θ_real, hθr_c, hsum_eq, hθr_branch⟩ := hdipole_eval (τ_star, 0) (-τ_star, 0)
+      hn_p hn_m (hseg_avoid τ_star ⟨by linarith, le_rfl⟩ hτ_pos.ne')
+      (hseg_avoid (-τ_star) ⟨le_rfl, by linarith⟩ (neg_ne_zero.mpr hτ_pos.ne'))
+    have hterm_2pi : ∀ x ∈ F_roots, θ_real (x + ε_star) - θ_real (x - ε_star) = 2 * Real.pi := by
+      intro x hx
+      obtain ⟨hU, hlo, hhi, hstr, hw0, _, _⟩ := hroot_props x hx
+      obtain ⟨hendL, hendR⟩ := hr_star_end x hx
+      have hw_c : ContinuousOn w_dbl (Set.Icc (x - ε_star) (x + ε_star)) :=
+        hw_dbl_cd.continuousOn.mono hU
+      have hθ_c_sub : ContinuousOn θ_real (Set.Icc (x - ε_star) (x + ε_star)) :=
+        hθr_c.mono fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      have hV0 : V₂ x = 0 := by dsimp [V₂]; rw [hw0]
+      have hx_mem : x ∈ Set.Icc (x - ε_star) (x + ε_star) := ⟨by linarith, by linarith⟩
+      exact flowbox_dipole_branch_jump_eq_two_pi (s_star := x)
+        (by linarith) (by linarith) hr_star_pos hτ_pos hτ_lt_r hw_c hw0
+        (by linarith) (by linarith)
+        (fun s hs hlt => by change 0 < V₂ s; rw [← hV0]; exact hstr hs hx_mem hlt)
+        (fun s hs hgt => by change V₂ s < 0; rw [← hV0]; exact hstr hx_mem hs hgt)
+        hθ_c_sub (hθr_branch x hx)
+    rw [Finset.sum_congr rfl hterm_2pi, Finset.sum_const, nsmul_eq_mul] at hsum_eq
+    have hcard_eq : windBReg S CL.Γ (FB.ψ.symm (τ_star, 0)) -
+        windBReg S CL.Γ (FB.ψ.symm (-τ_star, 0)) = (F_roots.card : ℤ) := by
+      apply int_eq_of_mul_two_pi_eq
+      push_cast
+      exact hsum_eq
+    have hcard_pos : 1 ≤ F_roots.card := Finset.card_pos.mpr hF_ne
+    omega
+  -- (B) Local uniform bound around `b_star`!
+  let K_cut : Set ℝ :=
+    ⋃ x ∈ (F_roots : Set ℝ), {t ∈ Set.Icc (x - ε_star) (x + ε_star) | 2 * r_star ≤ ‖planeToC (w_dbl t)‖}
+  have hK_cut_comp : IsCompact K_cut := by
+    refine F_roots.finite_toSet.isCompact_biUnion fun x hx => ?_
+    obtain ⟨hU, _, _, _, _, _, _⟩ := hroot_props x hx
+    have hw_c : ContinuousOn (fun t => ‖planeToC (w_dbl t)‖) (Set.Icc (x - ε_star) (x + ε_star)) :=
+      planeToC.continuous.norm.comp_continuousOn (hw_dbl_cd.continuousOn.mono hU)
+    refine isCompact_Icc.of_isClosed_subset ?_ fun _ h => h.1
+    exact hw_c.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
+  rcases hF_ne with ⟨x₀_F, hx₀_F⟩
+  have hK_cut_ne : K_cut.Nonempty := by
+    refine ⟨x₀_F - ε_star, Set.mem_iUnion₂.mpr ⟨x₀_F, hx₀_F, ⟨le_rfl, by linarith⟩, ?_⟩⟩
+    have := (hr_star_end x₀_F hx₀_F).1
+    linarith
+  have hV₂_abs_cont : ContinuousOn (fun t => |V₂ t|) K_cut := by
+    refine continuous_abs.comp_continuousOn (hV₂_cd.continuousOn.mono fun t ht => ?_)
+    rcases Set.mem_iUnion₂.mp ht with ⟨x, hxF, htx, _⟩
+    exact (hroot_props x hxF).1 htx
+  obtain ⟨t_vmin, ht_vmin, hmin_vcut⟩ := hK_cut_comp.exists_isMinOn hK_cut_ne hV₂_abs_cont
+  let v_cut : ℝ := |V₂ t_vmin|
+  have hv_cut_pos : 0 < v_cut := by
+    rcases Set.mem_iUnion₂.mp ht_vmin with ⟨x, hxF, htx, hfar⟩
+    obtain ⟨_, _, _, hstr, hw0, _, _⟩ := hroot_props x hxF
+    refine abs_pos.mpr fun h0 => ?_
+    have hVx : V₂ x = 0 := by dsimp [V₂]; rw [hw0]
+    have hteq : t_vmin = x := by
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · have := hstr htx ⟨by linarith, by linarith⟩ hlt; linarith
+      · have := hstr ⟨by linarith, by linarith⟩ htx hgt; linarith
+    rw [hteq, hw0, planeToC_zero_pair, norm_zero] at hfar
+    linarith
+  let δ_b : ℝ := min r_star (v_cut / 2)
+  have hδ_b_pos : 0 < δ_b := lt_min hr_star_pos (half_pos hv_cut_pos)
+  let U_star : Set (BReg S) := FB.ψ.source ∩ FB.ψ ⁻¹' {z : Plane | ‖planeToC z‖ < δ_b}
+  have hU_star_open : IsOpen U_star :=
+    FB.ψ.continuousOn_toFun.isOpen_inter_preimage FB.ψ.open_source
+      (isOpen_lt planeToC.continuous.norm continuous_const)
+  have hb_U_star : b_star ∈ U_star := ⟨FB.b₀_mem, by
+    change ‖planeToC (FB.ψ b_star)‖ < δ_b
+    rw [FB.center, planeToC_zero_pair, norm_zero]; exact hδ_b_pos⟩
+  let τ_ref : ℝ := δ_b / 2
+  have hτ_ref_pos : 0 < τ_ref := half_pos hδ_b_pos
+  have hτ_ref_lt_δ : τ_ref < δ_b := half_lt_self hδ_b_pos
+  have hτ_ref_lt_r : τ_ref < r_star := lt_of_lt_of_le hτ_ref_lt_δ (min_le_left _ _)
+  let w_ref : Plane := (τ_ref, 0)
+  have hw_ref_norm : ‖planeToC w_ref‖ < δ_b := by
+    have : ‖planeToC w_ref‖ = τ_ref := by
+      rw [← sq_eq_sq₀ (norm_nonneg _) hτ_ref_pos.le, planeToC_norm_sq]; ring
+    linarith
+  have hb_ref_avoid : FB.ψ.symm w_ref ∉ Set.range CL.Γ :=
+    hhoriz_avoid τ_ref (by rw [abs_of_pos hτ_ref_pos]; exact hτ_ref_lt_r) hτ_ref_pos.ne'
+  let N_star : ℕ := (windBReg S CL.Γ (FB.ψ.symm w_ref)).natAbs + 4 * F_roots.card
+  refine ⟨FB, τ_star, U_star, N_star, hτ_pos, hτ_lt_η, hseg_tgt, hseg_avoid, hjump_ge1,
+    hU_star_open, hb_U_star, fun b ⟨hbU, hb_av⟩ => ?_⟩
+  let w_b : Plane := FB.ψ b
+  have hwb_symm : FB.ψ.symm w_b = b := FB.ψ.left_inv hbU.1
+  have hwb_norm : ‖planeToC w_b‖ < δ_b := hbU.2
+  have hwb_lt_r : ‖planeToC w_b‖ < r_star := lt_of_lt_of_le hwb_norm (min_le_left _ _)
+  have hwr_lt_r : ‖planeToC w_ref‖ < r_star := lt_of_lt_of_le hw_ref_norm (min_le_left _ _)
+  obtain ⟨θ_real, hθr_c, hsum_eq, hθr_branch⟩ :=
+    hdipole_eval w_b w_ref hwb_lt_r hwr_lt_r (hwb_symm.symm ▸ hb_av) hb_ref_avoid
+  have hterm_8pi : ∀ x ∈ F_roots, |θ_real (x + ε_star) - θ_real (x - ε_star)| ≤ 8 * Real.pi := by
+    intro x hx
+    obtain ⟨hU, _, _, hstr, _, _, _⟩ := hroot_props x hx
+    obtain ⟨hendL, hendR⟩ := hr_star_end x hx
+    have hw_c : ContinuousOn w_dbl (Set.Icc (x - ε_star) (x + ε_star)) :=
+      hw_dbl_cd.continuousOn.mono hU
+    have hLR : x - ε_star < x + ε_star := by linarith
+    have hcut_x : ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star),
+        2 * r_star ≤ ‖planeToC (w_dbl s)‖ → v_cut ≤ |(w_dbl s).2| := fun s hs hfar =>
+      hmin_vcut (Set.mem_iUnion₂.mpr ⟨x, hx, hs, hfar⟩)
+    have hvL_ge : v_cut ≤ (w_dbl (x - ε_star)).2 := by
+      have h1 : v_cut ≤ |(w_dbl (x - ε_star)).2| :=
+        hcut_x (x - ε_star) ⟨le_rfl, hLR.le⟩ (by linarith)
+      have hpos : 0 < (w_dbl (x - ε_star)).2 := (hroot_props x hx).2.2.2.2.2.1
+      rwa [abs_of_pos hpos] at h1
+    have hvR_le : (w_dbl (x + ε_star)).2 ≤ -v_cut := by
+      have h1 : v_cut ≤ |(w_dbl (x + ε_star)).2| :=
+        hcut_x (x + ε_star) ⟨hLR.le, le_rfl⟩ (by linarith)
+      have hneg : (w_dbl (x + ε_star)).2 < 0 := (hroot_props x hx).2.2.2.2.2.2
+      rw [abs_of_neg hneg] at h1; linarith
+    have havoid_w : ∀ w_p : Plane, FB.ψ.symm w_p ∉ Set.range CL.Γ →
+        ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star), w_dbl s ≠ w_p := by
+      intro w_p hwp_av s hs heq
+      have hs_u : s ≤ 1 / 2 := by linarith [hs.2, (hroot_props x hx).2.2.1]
+      have hs0 : 0 ≤ s := by linarith [hs.1, (hroot_props x hx).2.1]
+      let u_s : unitInterval := ⟨s, ⟨hs0, by linarith⟩⟩
+      apply hwp_av ⟨u_s, ?_⟩
+      rw [CL.Γ_first_half hs_u, ← heq]
+      exact (FB.ψ.left_inv (hU hs).2).symm
+    -- Lift both branches `gb` and `gref` on `[x - ε_star, x + ε_star]` and apply `flowbox_shifted_branch_variation_bound`!
+    have hex_branch_lift : ∀ (w_p : Plane), ‖planeToC w_p‖ < δ_b →
+        FB.ψ.symm w_p ∉ Set.range CL.Γ →
+        ∃ θ_p : ℝ → ℝ, ContinuousOn θ_p (Set.Icc (x - ε_star) (x + ε_star)) ∧
+          (∀ s ∈ Set.Icc (x - ε_star) (x + ε_star),
+            let Fp := cutoffShift r_star w_p (w_dbl s)
+            planeToC Fp / (‖planeToC Fp‖ : ℂ) = Complex.exp ((θ_p s : ℂ) * Complex.I)) ∧
+          |θ_p (x + ε_star) - θ_p (x - ε_star)| ≤ 4 * Real.pi := by
+      intro w_p hwp_n hwp_av
+      have hwp_r : ‖planeToC w_p‖ < r_star := lt_of_lt_of_le hwp_n (min_le_left _ _)
+      have hFp_ne : ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star),
+          cutoffShift r_star w_p (w_dbl s) ≠ (0, 0) := fun s hs h0 =>
+        havoid_w w_p hwp_av s hs ((cutoffShift_eq_zero_iff hr_star_pos hwp_r _).mp h0)
+      let gp : ℝ → ℂ := fun s =>
+        planeToC (cutoffShift r_star w_p (w_dbl s)) /
+          (‖planeToC (cutoffShift r_star w_p (w_dbl s))‖ : ℂ)
+      have hgp_c : ContinuousOn gp (Set.Icc (x - ε_star) (x + ε_star)) := by
+        have hc : ContinuousOn (fun s => planeToC (cutoffShift r_star w_p (w_dbl s)))
+            (Set.Icc (x - ε_star) (x + ε_star)) :=
+          (planeToC.continuous.comp (cutoffShift_continuous r_star w_p)).comp_continuousOn hw_c
+        exact hc.div (Complex.continuous_ofReal.comp_continuousOn hc.norm) fun s hs =>
+          Complex.ofReal_ne_zero.mpr (planeToC_norm_pos (hFp_ne s hs)).ne'
+      have hgp_n : ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star), ‖gp s‖ = 1 := fun s hs => by
+        dsimp [gp]
+        rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
+          div_self (planeToC_norm_pos (hFp_ne s hs)).ne']
+      obtain ⟨θ_p, hθp_c, hθp_l⟩ := exists_Icc_angle_lift hLR.le hgp_c hgp_n
+      have hbd := flowbox_shifted_branch_variation_bound hLR hr_star_pos hv_cut_pos hw_c hstr
+        hvL_ge hvR_le hcut_x hwp_n (havoid_w w_p hwp_av) hθp_c hθp_l
+      exact ⟨θ_p, hθp_c, hθp_l, hbd⟩
+    obtain ⟨θ_1, hθ1_c, hθ1_l, hθ1_bd⟩ := hex_branch_lift w_b hwb_norm (hwb_symm.symm ▸ hb_av)
+    obtain ⟨θ_2, hθ2_c, hθ2_l, hθ2_bd⟩ := hex_branch_lift w_ref hw_ref_norm hb_ref_avoid
+    have hθr_c_sub : ContinuousOn θ_real (Set.Icc (x - ε_star) (x + ε_star)) :=
+      hθr_c.mono fun s hs => ⟨by linarith [hs.1, (hroot_props x hx).2.1],
+        by linarith [hs.2, (hroot_props x hx).2.2.1]⟩
+    have hdiff_l : ∀ s ∈ Set.Icc (x - ε_star) (x + ε_star),
+        (let F₁ := cutoffShift r_star w_b (w_dbl s)
+         let F₂ := cutoffShift r_star w_ref (w_dbl s)
+         (planeToC F₁ / (‖planeToC F₁‖ : ℂ)) * star (planeToC F₂ / (‖planeToC F₂‖ : ℂ))) =
+          Complex.exp (((θ_1 s - θ_2 s : ℝ) : ℂ) * Complex.I) := by
+      intro s hs
+      dsimp only
+      rw [hθ1_l s hs, hθ2_l s hs, Complex.star_def, ← Complex.exp_conj, map_mul,
+        Complex.conj_ofReal, Complex.conj_I, ← Complex.exp_add]
+      congr 1; push_cast; ring
+    have heq := angle_lift_sub_eq_on_Icc hLR.le hθr_c_sub (hθ1_c.sub hθ2_c) (hθr_branch x hx) hdiff_l
+    dsimp only [Pi.sub_apply] at heq
+    calc |θ_real (x + ε_star) - θ_real (x - ε_star)|
+        = |(θ_1 (x + ε_star) - θ_1 (x - ε_star)) - (θ_2 (x + ε_star) - θ_2 (x - ε_star))| := by
+            congr 1; linarith
+      _ ≤ |θ_1 (x + ε_star) - θ_1 (x - ε_star)| + |θ_2 (x + ε_star) - θ_2 (x - ε_star)| :=
+            abs_sub _ _
+      _ ≤ 8 * Real.pi := by linarith
+  have hsum_abs :
+      |(windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref) : ℝ)| * (2 * Real.pi) ≤
+        (F_roots.card : ℝ) * (8 * Real.pi) := by
+    rw [← hwb_symm]
+    have h2pi_pos : 0 < 2 * Real.pi := by positivity
+    calc |(windBReg S CL.Γ (FB.ψ.symm w_b) - windBReg S CL.Γ (FB.ψ.symm w_ref) : ℝ)| * (2 * Real.pi)
+        = |(windBReg S CL.Γ (FB.ψ.symm w_b) - windBReg S CL.Γ (FB.ψ.symm w_ref) : ℝ) * (2 * Real.pi)| := by
+            rw [abs_mul, abs_of_pos h2pi_pos]
+      _ = |∑ x ∈ F_roots, (θ_real (x + ε_star) - θ_real (x - ε_star))| := by rw [hsum_eq]
+      _ ≤ ∑ x ∈ F_roots, |θ_real (x + ε_star) - θ_real (x - ε_star)| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _x ∈ F_roots, (8 * Real.pi) := Finset.sum_le_sum hterm_8pi
+      _ = (F_roots.card : ℝ) * (8 * Real.pi) := by rw [Finset.sum_const, nsmul_eq_mul]
+  have hdiff_le_real :
+      |(windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref) : ℝ)| ≤ 4 * (F_roots.card : ℝ) := by
+    have hpi : 0 < Real.pi := Real.pi_pos
+    nlinarith
+  have hdiff_le_int :
+      |windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref)| ≤ 4 * (F_roots.card : ℤ) := by
+    have : ((|windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref)| : ℤ) : ℝ) ≤
+        ((4 * (F_roots.card : ℤ) : ℤ) : ℝ) := by
+      push_cast; simpa only [Int.cast_abs, Int.cast_sub] using hdiff_le_real
+    exact Int.cast_le.mp this
+  have htri : |windBReg S CL.Γ b| ≤
+      |windBReg S CL.Γ (FB.ψ.symm w_ref)| +
+        |windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref)| := by
+    have : windBReg S CL.Γ b =
+        windBReg S CL.Γ (FB.ψ.symm w_ref) +
+          (windBReg S CL.Γ b - windBReg S CL.Γ (FB.ψ.symm w_ref)) := by ring
+    conv_lhs => rw [this]
+    exact abs_add_le _ _
+  have href_abs : |windBReg S CL.Γ (FB.ψ.symm w_ref)| =
+      ((windBReg S CL.Γ (FB.ψ.symm w_ref)).natAbs : ℤ) := Int.abs_eq_natAbs _
+  dsimp only [N_star]
+  push_cast
+  linarith
+
+/-- Uniform integer bound on `|windBReg S CL.Γ|` over `K \ Set.range CL.Γ` for any compact `K ⊆ Z_B`. -/
+private theorem compact_uniform_winding_bound
+    (S : SmoothVacuumBlackHoleExterior) {R_end₀ : ℝ} {Z_B : Set (BReg S)}
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    (hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b)))
+    (CL : ClosedCrossingLoop S R_end₀ Z_B Y')
+    {K : Set (BReg S)} (hK_comp : IsCompact K) (hK_sub : K ⊆ Z_B) :
+    ∃ M_K : ℕ, ∀ b ∈ K \ Set.range CL.Γ, |windBReg S CL.Γ b| ≤ (M_K : ℤ) := by
+  classical
+  have hloc : ∀ x : K, ∃ (U : Set (BReg S)) (N : ℕ),
+      IsOpen U ∧ x.1 ∈ U ∧ ∀ b ∈ U \ Set.range CL.Γ, |windBReg S CL.Γ b| ≤ (N : ℤ) := by
+    intro x
+    by_cases hxΓ : x.1 ∈ Set.range CL.Γ
+    · obtain ⟨_, _, U, N, _, _, _, _, _, hUo, hxU, hbd⟩ :=
+        flowbox_crossing_jump_and_bound S Y' hY'_sm CL (hK_sub x.2) hxΓ
+      exact ⟨U, N, hUo, hxU, hbd⟩
+    · obtain ⟨U, hUo, hxU, _, hU_eq⟩ := windBReg_locallyConstant S CL.Γ_cont CL.Γ_loop hxΓ
+      refine ⟨U, (windBReg S CL.Γ x.1).natAbs, hUo, hxU, fun b hb => ?_⟩
+      rw [hU_eq b hb.1, Int.abs_eq_natAbs]
+  choose U_fn N_fn hU_open hx_U hU_bd using hloc
+  obtain ⟨S_cov, hcov⟩ := hK_comp.elim_finite_subcover
+    (fun x : K => U_fn x) (fun x => hU_open x)
+    (fun b hb => Set.mem_iUnion.mpr ⟨⟨b, hb⟩, hx_U ⟨b, hb⟩⟩)
+  refine ⟨∑ y ∈ S_cov, N_fn y, fun b ⟨hbK, hb_av⟩ => ?_⟩
+  have hmem := hcov hbK
+  simp only [Set.mem_iUnion] at hmem
+  rcases hmem with ⟨x, hxS, hbU⟩
+  have hle : (N_fn x : ℤ) ≤ ((∑ y ∈ S_cov, N_fn y : ℕ) : ℤ) :=
+    Nat.cast_le.mpr (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hxS)
+  exact le_trans (hU_bd x b ⟨hbU, hb_av⟩) hle
+
+/-- Open flowbox hit neighborhood: if `CL.c s₀ = b_star` at `s₀ ∈ (0, 1)`, there is an open
+neighborhood `U_hit` of `b_star` and `η_hit > 0` such that every flow visit `F.flow T p ∈ U_hit`
+produces an exact intersection `F.flow t' p ∈ Set.range CL.Γ` within `|t' - T| < η_hit`. -/
+private theorem flowbox_open_hit
+    (S : SmoothVacuumBlackHoleExterior) {R_end₀ : ℝ} {Z_B : Set (BReg S)}
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    (hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b)))
+    (CL : ClosedCrossingLoop S R_end₀ Z_B Y')
+    {b_star : BReg S} (hbZ : b_star ∈ Z_B)
+    {s₀ : ℝ} (hs₀_ioo : s₀ ∈ Set.Ioo (0 : ℝ) 1) (hcs₀ : CL.c s₀ = b_star) :
+    ∃ (U_hit : Set (BReg S)) (η_hit : ℝ),
+      IsOpen U_hit ∧ b_star ∈ U_hit ∧ 0 < η_hit ∧
+      ∀ {p : BReg S} {T : ℝ},
+        (T, p) ∈ (fundamental_theorem_on_flows hY'_sm).domain →
+        (fundamental_theorem_on_flows hY'_sm).flow T p ∈ U_hit →
+        ∃ t' : ℝ, |t' - T| < η_hit ∧
+          (t', p) ∈ (fundamental_theorem_on_flows hY'_sm).domain ∧
+          (fundamental_theorem_on_flows hY'_sm).flow t' p ∈ Set.range CL.Γ := by
+  have hs₀_icc : s₀ ∈ Set.Icc (0 : ℝ) 1 := ⟨hs₀_ioo.1.le, hs₀_ioo.2.le⟩
+  have hY'_ne : Y' b_star ≠ 0 := by
+    intro h0
+    have hneg := CL.c_neg s₀ hs₀_icc (hcs₀.symm ▸ hbZ)
+    rw [hcs₀, h0, map_zero, zero_apply] at hneg
+    exact lt_irrefl 0 hneg
+  obtain ⟨FB⟩ := exists_posFlowbox S Y' hY'_sm b_star hY'_ne
+  let U_s : Set ℝ := Set.Ioo (0 : ℝ) 1 ∩ CL.c ⁻¹' FB.ψ.source
+  have hUs_open : IsOpen U_s :=
+    (CL.c_smooth.continuousOn.mono fun s hs =>
+      ⟨by linarith [hs.1, CL.δ_pos], by linarith [hs.2, CL.δ_pos]⟩).isOpen_inter_preimage
+      isOpen_Ioo FB.ψ.open_source
+  have hs₀_U : s₀ ∈ U_s := ⟨hs₀_ioo, hcs₀.symm ▸ FB.b₀_mem⟩
+  let wc : ℝ → Plane := fun s => FB.ψ (CL.c s)
+  have hwc_cd : ContDiffOn ℝ ∞ wc U_s := by
+    have h1 : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ wc U_s :=
+      FB.ψ_smooth.comp (CL.c_smooth.mono fun s hs =>
+        ⟨by linarith [hs.1.1, CL.δ_pos], by linarith [hs.1.2, CL.δ_pos]⟩) fun _ h => h.2
+    exact contMDiffOn_iff_contDiffOn.mp h1
+  let vc : ℝ → ℝ := fun s => (wc s).2
+  have hvc_cd : ContDiffOn ℝ ∞ vc U_s := contDiff_snd.comp_contDiffOn hwc_cd
+  have hderiv_vc_cont : ContinuousOn (deriv vc) U_s :=
+    hvc_cd.continuousOn_deriv_of_isOpen hUs_open (by simp)
+  have hc_at : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ CL.c s₀ :=
+    CL.c_smooth.contMDiffAt (isOpen_Ioo.mem_nhds
+      ⟨by linarith [hs₀_ioo.1, CL.δ_pos], by linarith [hs₀_ioo.2, CL.δ_pos]⟩)
+  have harea_neg : areaBReg S b_star (Y' b_star)
+      (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) CL.c s₀ (1 : ℝ)) < 0 := by
+    have := CL.c_neg s₀ hs₀_icc (hcs₀.symm ▸ hbZ)
+    rwa [hcs₀] at this
+  obtain ⟨d₂, hd₂_neg, hd₂_deriv⟩ := FB.neg_v_deriv hc_at hcs₀ harea_neg
+  have hderiv_neg0 : deriv vc s₀ < 0 := by rw [hd₂_deriv.deriv]; exact hd₂_neg
+  have hwc0 : wc s₀ = (0, 0) := by dsimp [wc]; rw [hcs₀, FB.center]
+  have hnhds :
+      (U_s ∩ {s : ℝ | deriv vc s < 0} ∩ {s : ℝ | |(wc s).1| < FB.η / 2}) ∈ 𝓝 s₀ := by
+    have h1 : U_s ∩ {s : ℝ | deriv vc s < 0} ∈ 𝓝 s₀ :=
+      Filter.inter_mem (hUs_open.mem_nhds hs₀_U)
+        ((hderiv_vc_cont.continuousAt (hUs_open.mem_nhds hs₀_U)).preimage_mem_nhds
+          (Iio_mem_nhds hderiv_neg0))
+    have h2 : {s : ℝ | |(wc s).1| < FB.η / 2} ∈ 𝓝 s₀ :=
+      ((continuous_abs.comp continuous_fst).continuousAt.comp
+        (hwc_cd.continuousOn.continuousAt (hUs_open.mem_nhds hs₀_U))).preimage_mem_nhds
+        (Iio_mem_nhds (by
+          change |(wc s₀).1| < FB.η / 2
+          rw [hwc0]; simpa using half_pos FB.η_pos))
+    exact Filter.inter_mem h1 h2
+  obtain ⟨ρ_s, hρ_s_pos, hρ_s_sub⟩ := Metric.mem_nhds_iff.mp hnhds
+  let ε_s : ℝ := ρ_s / 2
+  have hε_s_pos : 0 < ε_s := half_pos hρ_s_pos
+  have hIcc_sub : Set.Icc (s₀ - ε_s) (s₀ + ε_s) ⊆
+      U_s ∩ {s : ℝ | deriv vc s < 0} ∩ {s : ℝ | |(wc s).1| < FB.η / 2} := by
+    intro s hs
+    apply hρ_s_sub
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    exact ⟨by dsimp [ε_s] at hs; linarith [hs.1], by dsimp [ε_s] at hs; linarith [hs.2]⟩
+  have hstrict : StrictAntiOn vc (Set.Icc (s₀ - ε_s) (s₀ + ε_s)) :=
+    strictAntiOn_of_deriv_neg (convex_Icc _ _)
+      (hvc_cd.continuousOn.mono fun s hs => (hIcc_sub hs).1.1)
+      (fun s hs => (hIcc_sub (interior_subset hs)).1.2)
+  have hvc0 : vc s₀ = 0 := by dsimp [vc]; rw [hwc0]
+  have hs₀_mem : s₀ ∈ Set.Icc (s₀ - ε_s) (s₀ + ε_s) := ⟨by linarith, by linarith⟩
+  have hv_hi_pos : 0 < vc (s₀ - ε_s) := by
+    rw [← hvc0]; exact hstrict ⟨le_rfl, by linarith⟩ hs₀_mem (by linarith)
+  have hv_lo_neg : vc (s₀ + ε_s) < 0 := by
+    rw [← hvc0]; exact hstrict hs₀_mem ⟨by linarith, le_rfl⟩ (by linarith)
+  let v_hit : ℝ := min (min (vc (s₀ - ε_s)) (-vc (s₀ + ε_s))) FB.δ_v / 2
+  have hv_hit_pos : 0 < v_hit :=
+    half_pos (lt_min (lt_min hv_hi_pos (neg_pos.mpr hv_lo_neg)) FB.δ_v_pos)
+  let B_hit : Set Plane := Set.Ioo (-FB.η / 2) (FB.η / 2) ×ˢ Set.Ioo (-v_hit) v_hit
+  let U_hit : Set (BReg S) := FB.ψ.source ∩ FB.ψ ⁻¹' B_hit
+  have hU_hit_open : IsOpen U_hit :=
+    FB.ψ.continuousOn_toFun.isOpen_inter_preimage FB.ψ.open_source (isOpen_Ioo.prod isOpen_Ioo)
+  have hb_U_hit : b_star ∈ U_hit := ⟨FB.b₀_mem, by
+    change FB.ψ b_star ∈ B_hit
+    rw [FB.center]
+    exact ⟨⟨by linarith [FB.η_pos], by linarith [FB.η_pos]⟩, ⟨by linarith, by linarith⟩⟩⟩
+  refine ⟨U_hit, FB.η, hU_hit_open, hb_U_hit, FB.η_pos, fun {p T} hTp hflow_U => ?_⟩
+  set F := fundamental_theorem_on_flows hY'_sm
+  let q_T : Plane := FB.ψ (F.flow T p)
+  have hqT_B : q_T ∈ B_hit := hflow_U.2
+  have hv_hit_lt_δ : v_hit < FB.δ_v := by
+    have : min (min (vc (s₀ - ε_s)) (-vc (s₀ + ε_s))) FB.δ_v ≤ FB.δ_v := min_le_right _ _
+    dsimp [v_hit]; linarith [FB.δ_v_pos]
+  have hqT_tgt : (q_T.1, q_T.2) ∈ FB.ψ.target := by
+    rw [FB.target_eq]
+    exact ⟨⟨by linarith [hqT_B.1.1, FB.η_pos], by linarith [hqT_B.1.2, FB.η_pos]⟩,
+      ⟨by linarith [hqT_B.2.1], by linarith [hqT_B.2.2]⟩⟩
+  have hflow_symm : F.flow T p = FB.ψ.symm (q_T.1, q_T.2) := (FB.ψ.left_inv hflow_U.1).symm
+  have hmem_ivt : q_T.2 ∈ Set.Icc (vc (s₀ + ε_s)) (vc (s₀ - ε_s)) := by
+    have h1 : min (min (vc (s₀ - ε_s)) (-vc (s₀ + ε_s))) FB.δ_v ≤ vc (s₀ - ε_s) :=
+      le_trans (min_le_left _ _) (min_le_left _ _)
+    have h2 : min (min (vc (s₀ - ε_s)) (-vc (s₀ + ε_s))) FB.δ_v ≤ -vc (s₀ + ε_s) :=
+      le_trans (min_le_left _ _) (min_le_right _ _)
+    have hq2_lo : -v_hit < q_T.2 := hqT_B.2.1
+    have hq2_hi : q_T.2 < v_hit := hqT_B.2.2
+    dsimp [v_hit] at hq2_lo hq2_hi
+    exact ⟨by linarith, by linarith⟩
+  obtain ⟨s_k, hsk_mem, hv_sk⟩ := intermediate_value_Icc' (by linarith : s₀ - ε_s ≤ s₀ + ε_s)
+    (hvc_cd.continuousOn.mono fun s hs => (hIcc_sub hs).1.1) hmem_ivt
+  have hsk_U : s_k ∈ U_s := (hIcc_sub hsk_mem).1.1
+  have husk_lt : |(wc s_k).1| < FB.η / 2 := (hIcc_sub hsk_mem).2
+  let h : ℝ := (wc s_k).1 - q_T.1
+  have hh_abs : |h| < FB.η := by
+    obtain ⟨h1, h2⟩ := abs_lt.mp husk_lt
+    have hq1_lo : -FB.η / 2 < q_T.1 := hqT_B.1.1
+    have hq1_hi : q_T.1 < FB.η / 2 := hqT_B.1.2
+    exact abs_lt.mpr ⟨by dsimp [h]; linarith, by dsimp [h]; linarith⟩
+  have huh_in : q_T.1 + h ∈ Set.Ioo (-FB.η) FB.η := by
+    have : q_T.1 + h = (wc s_k).1 := by dsimp [h]; ring
+    rw [this]
+    obtain ⟨h1, h2⟩ := abs_lt.mp husk_lt
+    exact ⟨by linarith [FB.η_pos], by linarith [FB.η_pos]⟩
+  obtain ⟨hTh_dom, hTh_eq⟩ := FB.flow_rect hqT_tgt hTp hflow_symm huh_in
+  refine ⟨T + h, by simpa using hh_abs, hTh_dom, ?_⟩
+  have hpt_eq : (q_T.1 + h, q_T.2) = wc s_k := by
+    ext
+    · dsimp [h]; ring
+    · exact hv_sk.symm
+  rw [hTh_eq, hpt_eq]
+  have hsym_sk : FB.ψ.symm (wc s_k) = CL.c s_k := FB.ψ.left_inv hsk_U.2
+  rw [hsym_sk]
+  let u_sk : unitInterval := ⟨s_k / 2, ⟨by linarith [hsk_U.1.1], by linarith [hsk_U.1.2]⟩⟩
+  refine ⟨u_sk, ?_⟩
+  rw [CL.Γ_first_half (by change s_k / 2 ≤ 1 / 2; linarith [hsk_U.1.2])]
+  dsimp [u_sk]; ring_nf
+
+
+/-! ### Subsection 5D: Right-Limit Trajectory Winding `W_plus` & Dynamical Obstruction -/
+
+/-- Local monotonicity and `+1` jump structure of `t ↦ windBReg S CL.Γ (F.flow t p₀)` along an
+invariant trajectory `F.flow t p₀ ∈ Z_B`. -/
+private theorem local_traj_winding_step
+    (S : SmoothVacuumBlackHoleExterior) {R_end₀ : ℝ} {Z_B : Set (BReg S)}
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    (hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b)))
+    (hZ_inv : ∀ b ∈ Z_B, ∀ t : ℝ,
+      (t, b) ∈ (fundamental_theorem_on_flows hY'_sm).domain →
+      (fundamental_theorem_on_flows hY'_sm).flow t b ∈ Z_B)
+    (CL : ClosedCrossingLoop S R_end₀ Z_B Y')
+    {p₀ : BReg S} (hp₀ : p₀ ∈ Z_B)
+    {t₀ : ℝ} (ht₀ : (t₀, p₀) ∈ (fundamental_theorem_on_flows hY'_sm).domain) :
+    let F := fundamental_theorem_on_flows hY'_sm
+    ∃ (δ_t : ℝ) (w_minus w_plus : ℤ),
+      0 < δ_t ∧
+      (∀ t ∈ Set.Icc (t₀ - δ_t) (t₀ + δ_t), (t, p₀) ∈ F.domain) ∧
+      (∀ t ∈ Set.Icc (t₀ - δ_t) (t₀ + δ_t), t ≠ t₀ → F.flow t p₀ ∉ Set.range CL.Γ) ∧
+      (∀ t ∈ Set.Ico (t₀ - δ_t) t₀, windBReg S CL.Γ (F.flow t p₀) = w_minus) ∧
+      (∀ t ∈ Set.Ioc t₀ (t₀ + δ_t), windBReg S CL.Γ (F.flow t p₀) = w_plus) ∧
+      w_minus ≤ w_plus ∧
+      (F.flow t₀ p₀ ∉ Set.range CL.Γ →
+        w_minus = windBReg S CL.Γ (F.flow t₀ p₀) ∧ w_plus = windBReg S CL.Γ (F.flow t₀ p₀)) ∧
+      (F.flow t₀ p₀ ∈ Set.range CL.Γ → w_minus + 1 ≤ w_plus) := by
+  intro F
+  let J : Set ℝ := {t : ℝ | (t, p₀) ∈ F.domain}
+  have hJ_open : IsOpen J := F.open_domain.preimage (continuous_id.prodMk continuous_const)
+  have hγ_cont : ContinuousOn (fun t => F.flow t p₀) J := (F.trajectory_smooth p₀).continuousOn
+  by_cases hhit : F.flow t₀ p₀ ∈ Set.range CL.Γ
+  · have hbZ : F.flow t₀ p₀ ∈ Z_B := hZ_inv p₀ hp₀ t₀ ht₀
+    obtain ⟨FB, τ_star, _, _, hτ_pos, hτ_lt_η, hseg_tgt, hseg_avoid, hjump, _, _, _⟩ :=
+      flowbox_crossing_jump_and_bound S Y' hY'_sm CL hbZ hhit
+    have h0_tgt : ((0 : ℝ), (0 : ℝ)) ∈ FB.ψ.target := hseg_tgt 0 ⟨by linarith, by linarith⟩
+    have hsym0 : F.flow t₀ p₀ = FB.ψ.symm (0, 0) := by
+      rw [← FB.center, FB.ψ.left_inv FB.b₀_mem]
+    have hrect : ∀ h ∈ Set.Icc (-τ_star) τ_star,
+        (t₀ + h, p₀) ∈ F.domain ∧ F.flow (t₀ + h) p₀ = FB.ψ.symm (h, 0) := by
+      intro h hh
+      have huh : 0 + h ∈ Set.Ioo (-FB.η) FB.η :=
+        ⟨by linarith [hh.1], by linarith [hh.2]⟩
+      simpa only [zero_add] using FB.flow_rect h0_tgt ht₀ hsym0 huh
+    -- Constancy of `windBReg S CL.Γ` on connected images of `[-τ_star, 0)` and `(0, τ_star]`!
+    have hconst_conn : ∀ {X : Set ℝ}, IsConnected X → X ⊆ Set.Icc (-τ_star) τ_star → (0 : ℝ) ∉ X →
+        ∀ {h₁ h₂ : ℝ}, h₁ ∈ X → h₂ ∈ X →
+          windBReg S CL.Γ (FB.ψ.symm (h₁, 0)) = windBReg S CL.Γ (FB.ψ.symm (h₂, 0)) := by
+      intro X hXc hX_sub h0_not h₁ h₂ hh₁ hh₂
+      let f_seg : ℝ → BReg S := fun h => FB.ψ.symm (h, 0)
+      have hf_c : ContinuousOn f_seg X :=
+        FB.ψ.continuousOn_invFun.comp (continuous_id.prodMk continuous_const).continuousOn
+          (fun h hh => hseg_tgt h (hX_sub hh))
+      let Y_set : Set (BReg S) := f_seg '' X
+      have hYc : IsConnected Y_set := hXc.image f_seg hf_c
+      have hY_av : Y_set ⊆ (Set.range CL.Γ)ᶜ := by
+        rintro _ ⟨h, hh, rfl⟩
+        exact hseg_avoid h (hX_sub hh) (fun h0 => h0_not (h0 ▸ hh))
+      let a := f_seg h₁
+      let Z_a : Set (BReg S) := {y ∈ Y_set | windBReg S CL.Γ y = windBReg S CL.Γ a}
+      choose U_pt hU_o hxU_pt _ hU_eq using
+        fun y : {z : BReg S // z ∈ (Set.range CL.Γ)ᶜ} =>
+          windBReg_locallyConstant S CL.Γ_cont CL.Γ_loop y.2
+      let U_open : Set (BReg S) := ⋃ (x : {z // z ∈ (Set.range CL.Γ)ᶜ})
+        (_ : windBReg S CL.Γ x.1 = windBReg S CL.Γ a), U_pt x
+      let V_open : Set (BReg S) := ⋃ (x : {z // z ∈ (Set.range CL.Γ)ᶜ})
+        (_ : windBReg S CL.Γ x.1 ≠ windBReg S CL.Γ a), U_pt x
+      have hUo : IsOpen U_open := isOpen_biUnion fun x _ => hU_o x
+      have hVo : IsOpen V_open := isOpen_biUnion fun x _ => hU_o x
+      by_contra hne
+      have ha_in : f_seg h₁ ∈ Y_set ∩ U_open :=
+        ⟨⟨h₁, hh₁, rfl⟩, Set.mem_iUnion₂.mpr ⟨⟨a, hY_av ⟨h₁, hh₁, rfl⟩⟩, rfl, hxU_pt _⟩⟩
+      have hb_in : f_seg h₂ ∈ Y_set ∩ V_open :=
+        ⟨⟨h₂, hh₂, rfl⟩, Set.mem_iUnion₂.mpr
+          ⟨⟨f_seg h₂, hY_av ⟨h₂, hh₂, rfl⟩⟩, fun h => hne h.symm, hxU_pt _⟩⟩
+      have hcov : Y_set ⊆ U_open ∪ V_open := fun y hy => by
+        by_cases hya : windBReg S CL.Γ y = windBReg S CL.Γ a
+        · exact Or.inl (Set.mem_iUnion₂.mpr ⟨⟨y, hY_av hy⟩, hya, hxU_pt _⟩)
+        · exact Or.inr (Set.mem_iUnion₂.mpr ⟨⟨y, hY_av hy⟩, hya, hxU_pt _⟩)
+      obtain ⟨z, _, hzU, hzV⟩ := hYc.2 U_open V_open hUo hVo hcov ⟨_, ha_in⟩ ⟨_, hb_in⟩
+      rcases Set.mem_iUnion₂.mp hzU with ⟨x₁, hx₁, hzx₁⟩
+      rcases Set.mem_iUnion₂.mp hzV with ⟨x₂, hx₂, hzx₂⟩
+      exact hx₂ ((hU_eq x₂ z hzx₂).symm.trans ((hU_eq x₁ z hzx₁).trans hx₁))
+    let w_minus := windBReg S CL.Γ (FB.ψ.symm (-τ_star, 0))
+    let w_plus := windBReg S CL.Γ (FB.ψ.symm (τ_star, 0))
+    refine ⟨τ_star, w_minus, w_plus, hτ_pos, ?_, ?_, ?_, ?_, by omega,
+      fun hnot => (hnot hhit).elim, fun _ => hjump⟩
+    · intro t ht
+      have hh : t - t₀ ∈ Set.Icc (-τ_star) τ_star := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      simpa only [add_sub_cancel] using (hrect (t - t₀) hh).1
+    · intro t ht hne
+      have hh : t - t₀ ∈ Set.Icc (-τ_star) τ_star := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      have heq := (hrect (t - t₀) hh).2
+      rw [add_sub_cancel] at heq
+      rw [heq]
+      exact hseg_avoid (t - t₀) hh (sub_ne_zero.mpr hne)
+    · intro t ht
+      have hh : t - t₀ ∈ Set.Ico (-τ_star) 0 := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      have heq := (hrect (t - t₀) ⟨hh.1, by linarith [hh.2]⟩).2
+      rw [add_sub_cancel] at heq
+      rw [heq]
+      exact hconst_conn (isConnected_Ico (by linarith))
+        (fun x hx => ⟨hx.1, by linarith [hx.2]⟩) (fun h0 => lt_irrefl (0 : ℝ) h0.2)
+        hh ⟨le_rfl, by linarith⟩
+    · intro t ht
+      have hh : t - t₀ ∈ Set.Ioc 0 τ_star := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      have heq := (hrect (t - t₀) ⟨by linarith [hh.1], hh.2⟩).2
+      rw [add_sub_cancel] at heq
+      rw [heq]
+      exact hconst_conn (isConnected_Ioc (by linarith))
+        (fun x hx => ⟨by linarith [hx.1], hx.2⟩) (fun h0 => lt_irrefl (0 : ℝ) h0.1)
+        hh ⟨hτ_pos, le_rfl⟩
+  · obtain ⟨U, hUo, h0U, hU_av, hU_eq⟩ := windBReg_locallyConstant S CL.Γ_cont CL.Γ_loop hhit
+    have hnhds : (J ∩ (fun t => F.flow t p₀) ⁻¹' U) ∈ 𝓝 t₀ := by
+      refine Filter.inter_mem (hJ_open.mem_nhds ht₀) ?_
+      exact (hγ_cont.continuousAt (hJ_open.mem_nhds ht₀)).preimage_mem_nhds (hUo.mem_nhds h0U)
+    obtain ⟨ρ_t, hρ_t_pos, hρ_t_sub⟩ := Metric.mem_nhds_iff.mp hnhds
+    let δ_t : ℝ := ρ_t / 2
+    have hδ_pos : 0 < δ_t := half_pos hρ_t_pos
+    have hIcc_sub : ∀ t ∈ Set.Icc (t₀ - δ_t) (t₀ + δ_t), t ∈ J ∧ F.flow t p₀ ∈ U := by
+      intro t ht
+      apply hρ_t_sub
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      exact ⟨by dsimp [δ_t] at ht; linarith [ht.1], by dsimp [δ_t] at ht; linarith [ht.2]⟩
+    let w₀ := windBReg S CL.Γ (F.flow t₀ p₀)
+    refine ⟨δ_t, w₀, w₀, hδ_pos,
+      fun t ht => (hIcc_sub t ht).1,
+      fun t ht _ => hU_av (hIcc_sub t ht).2,
+      fun t ht => hU_eq _ (hIcc_sub t ⟨ht.1, by linarith [ht.2]⟩).2,
+      fun t ht => hU_eq _ (hIcc_sub t ⟨by linarith [ht.1], ht.2⟩).2,
+      le_rfl, fun _ => ⟨rfl, rfl⟩, fun h => (hhit h).elim⟩
+
+/-- **Dynamical Flowbox-Winding Obstruction Theorem (`no_invariant_zero_set_crossed_from_end`):**
+on the simply connected 2D regular orbit surface `BReg S`, no nonempty closed subset `Z_B` disjoint
+from `endQuadBRegR S R_end₀` (`R_end₀ > S.R_end`) can be invariant under the maximal flow of a
+smooth vector field `Y'` if every point of `Z_B` is traversed by a smooth curve entering from and
+returning to `endQuadBRegR S R_end₀` with `areaBReg S (c s) (Y' (c s)) (c' s) < 0` at every
+intersection with `Z_B`. -/
+theorem no_invariant_zero_set_crossed_from_end
+    (S : SmoothVacuumBlackHoleExterior) {R_end₀ : ℝ} (hR₀ : S.R_end < R_end₀)
+    {Z_B : Set (BReg S)} (hZ_closed : IsClosed Z_B)
+    (hZ_disj_end : ∀ b ∈ endQuadBRegR S R_end₀, b ∉ Z_B)
+    (Y' : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b)
+    (hY'_sm : ContMDiff 𝓘(ℝ, Plane) (𝓘(ℝ, Plane)).tangent ∞
+      (fun b => TotalSpace.mk' Plane b (Y' b)))
+    (hZ_inv : ∀ b ∈ Z_B, ∀ t : ℝ,
+      (t, b) ∈ (fundamental_theorem_on_flows hY'_sm).domain →
+      (fundamental_theorem_on_flows hY'_sm).flow t b ∈ Z_B)
+    (hcross : ∀ b₀ ∈ Z_B, ∃ (δ : ℝ) (c : ℝ → BReg S),
+      0 < δ ∧ ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ c (Set.Ioo (-δ) (1 + δ)) ∧
+      c 0 ∈ endQuadBRegR S R_end₀ ∧ c 1 ∈ endQuadBRegR S R_end₀ ∧
+      (∃ s₀ ∈ Set.Ioo (0 : ℝ) 1, c s₀ = b₀) ∧
+      (∀ s ∈ Set.Icc (0 : ℝ) 1, c s ∈ Z_B →
+        areaBReg S (c s) (Y' (c s))
+          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) c s (1 : ℝ)) < 0)) :
+    Z_B = ∅ := by
+  classical
+  by_contra hZ_ne
+  obtain ⟨b₁, hb₁⟩ := Set.nonempty_iff_ne_empty.mpr hZ_ne
+  set F := fundamental_theorem_on_flows hY'_sm
+  let J : Set ℝ := {t : ℝ | (t, b₁) ∈ F.domain}
+  have hJ_open : IsOpen J := F.open_domain.preimage (continuous_id.prodMk continuous_const)
+  have hJ_ord : J.OrdConnected := F.interval b₁
+  have h0_J : (0 : ℝ) ∈ J := F.zero_mem b₁
+  let γ : ℝ → BReg S := fun t => F.flow t b₁
+  have hγ0 : γ 0 = b₁ := F.initial b₁
+  have hγ_Z : ∀ t ∈ J, γ t ∈ Z_B := fun t ht => hZ_inv b₁ hb₁ t ht
+  -- Reusable right-limit winding functional `W_plus CL : ℝ → ℤ` for ANY `CL : ClosedCrossingLoop`!
+  have hW_props : ∀ (CL : ClosedCrossingLoop S R_end₀ Z_B Y'),
+      ∃ W_plus : ℝ → ℤ,
+        (∀ {t : ℝ}, t ∈ J → γ t ∉ Set.range CL.Γ → W_plus t = windBReg S CL.Γ (γ t)) ∧
+        (∀ {a b : ℝ}, a ≤ b → Set.Icc a b ⊆ J → W_plus a ≤ W_plus b) ∧
+        (∀ {a t₀ b : ℝ}, a < t₀ → t₀ ≤ b → Set.Icc a b ⊆ J → γ t₀ ∈ Set.range CL.Γ →
+          W_plus a + 1 ≤ W_plus b) ∧
+        (∀ {t₀ : ℝ}, t₀ ∈ J → ∃ δ > 0,
+          Set.Icc (t₀ - δ) (t₀ + δ) ⊆ J ∧
+          ∀ t ∈ Set.Icc (t₀ - δ) (t₀ + δ), t ≠ t₀ → γ t ∉ Set.range CL.Γ) := by
+    intro CL
+    let stepOf : ∀ t : J, _ := fun t =>
+      local_traj_winding_step S Y' hY'_sm hZ_inv CL hb₁ t.2
+    let δ_fn : J → ℝ := fun t => (stepOf t).choose
+    let wm_fn : J → ℤ := fun t => (stepOf t).choose_spec.choose
+    let wp_fn : J → ℤ := fun t => (stepOf t).choose_spec.choose_spec.choose
+    have hstep_spec : ∀ t : J,
+        0 < δ_fn t ∧
+        (∀ s ∈ Set.Icc (t.1 - δ_fn t) (t.1 + δ_fn t), s ∈ J) ∧
+        (∀ s ∈ Set.Icc (t.1 - δ_fn t) (t.1 + δ_fn t), s ≠ t.1 → γ s ∉ Set.range CL.Γ) ∧
+        (∀ s ∈ Set.Ico (t.1 - δ_fn t) t.1, windBReg S CL.Γ (γ s) = wm_fn t) ∧
+        (∀ s ∈ Set.Ioc t.1 (t.1 + δ_fn t), windBReg S CL.Γ (γ s) = wp_fn t) ∧
+        wm_fn t ≤ wp_fn t ∧
+        (γ t.1 ∉ Set.range CL.Γ → wm_fn t = windBReg S CL.Γ (γ t.1) ∧
+          wp_fn t = windBReg S CL.Γ (γ t.1)) ∧
+        (γ t.1 ∈ Set.range CL.Γ → wm_fn t + 1 ≤ wp_fn t) :=
+      fun t => (stepOf t).choose_spec.choose_spec.choose_spec
+    let W_plus : ℝ → ℤ := fun t => if ht : t ∈ J then wp_fn ⟨t, ht⟩ else 0
+    have hW_eq_avoid : ∀ {t : ℝ}, t ∈ J → γ t ∉ Set.range CL.Γ →
+        W_plus t = windBReg S CL.Γ (γ t) := by
+      intro t ht hav
+      dsimp only [W_plus]; simp only [ht, ↓reduceDIte]
+      exact ((hstep_spec ⟨t, ht⟩).2.2.2.2.2.2.1 hav).2
+    have hW_right : ∀ (t : J), ∀ s ∈ Set.Ioc t.1 (t.1 + δ_fn t), W_plus s = W_plus t.1 := by
+      intro t s hs
+      obtain ⟨hδp, hJ_s, hav_s, _, hright, _, _, _⟩ := hstep_spec t
+      have hsJ : s ∈ J := hJ_s s ⟨by linarith [hs.1], hs.2⟩
+      rw [hW_eq_avoid hsJ (hav_s s ⟨by linarith [hs.1], hs.2⟩ hs.1.ne'), hright s hs]
+      have htJ : t.1 ∈ J := t.2
+      dsimp only [W_plus]; simp only [htJ, ↓reduceDIte]
+    have hW_left : ∀ (t : J), ∀ s ∈ Set.Ico (t.1 - δ_fn t) t.1,
+        W_plus s ≤ W_plus t.1 ∧ (γ t.1 ∈ Set.range CL.Γ → W_plus s + 1 ≤ W_plus t.1) := by
+      intro t s hs
+      obtain ⟨hδp, hJ_s, hav_s, hleft, _, hle_mp, _, hhit_mp⟩ := hstep_spec t
+      have hs_icc : s ∈ Set.Icc (t.1 - δ_fn t) (t.1 + δ_fn t) := ⟨hs.1, by linarith [hs.2]⟩
+      have hsJ : s ∈ J := hJ_s s hs_icc
+      have hWs : W_plus s = wm_fn t := by
+        rw [hW_eq_avoid hsJ (hav_s s hs_icc hs.2.ne), hleft s hs]
+      have htJ : t.1 ∈ J := t.2
+      have hWt : W_plus t.1 = wp_fn t := by
+        dsimp only [W_plus]; simp only [htJ, ↓reduceDIte]
+      rw [hWs, hWt]
+      exact ⟨hle_mp, hhit_mp⟩
+    have hW_mono : ∀ {a b : ℝ}, a ≤ b → Set.Icc a b ⊆ J → W_plus a ≤ W_plus b := by
+      intro a b hab hsub
+      let S_ok : Set ℝ := {t ∈ Set.Icc a b | W_plus a ≤ W_plus t}
+      have ha_ok : a ∈ S_ok := ⟨⟨le_rfl, hab⟩, le_rfl⟩
+      have hS_ne : S_ok.Nonempty := ⟨a, ha_ok⟩
+      have hS_bdd : BddAbove S_ok := ⟨b, fun _ h => h.1.2⟩
+      let t_sup := sSup S_ok
+      have ha_le_sup : a ≤ t_sup := le_csSup hS_bdd ha_ok
+      have hsup_le_b : t_sup ≤ b := csSup_le hS_ne (fun _ h => h.1.2)
+      have hsup_J : t_sup ∈ J := hsub ⟨ha_le_sup, hsup_le_b⟩
+      have hδ_sup : 0 < δ_fn ⟨t_sup, hsup_J⟩ := (hstep_spec ⟨t_sup, hsup_J⟩).1
+      have hW_sup : W_plus a ≤ W_plus t_sup := by
+        rcases eq_or_lt_of_le ha_le_sup with h_eq | hlt
+        · rw [← h_eq]
+        · let ε := min ((t_sup - a) / 2) (δ_fn ⟨t_sup, hsup_J⟩ / 2)
+          have hε_pos : 0 < ε := lt_min (by linarith) (half_pos hδ_sup)
+          obtain ⟨s, hs_ok, hs_gt⟩ := exists_lt_of_lt_csSup hS_ne (by linarith : t_sup - ε < t_sup)
+          have hs_le : s ≤ t_sup := le_csSup hS_bdd hs_ok
+          rcases eq_or_lt_of_le hs_le with rfl | hs_lt
+          · exact hs_ok.2
+          · have hs_ico : s ∈ Set.Ico (t_sup - δ_fn ⟨t_sup, hsup_J⟩) t_sup :=
+              ⟨by have : ε ≤ δ_fn ⟨t_sup, hsup_J⟩ / 2 := min_le_right _ _; linarith, hs_lt⟩
+            exact le_trans hs_ok.2 (hW_left ⟨t_sup, hsup_J⟩ s hs_ico).1
+      have hsup_eq_b : t_sup = b := by
+        by_contra hne
+        have hlt : t_sup < b := lt_of_le_of_ne hsup_le_b hne
+        let s' := t_sup + min ((b - t_sup) / 2) (δ_fn ⟨t_sup, hsup_J⟩ / 2)
+        have hs'_gt : t_sup < s' := by
+          dsimp [s']; linarith [lt_min (show 0 < (b - t_sup) / 2 by linarith) (half_pos hδ_sup)]
+        have hs'_le_b : s' ≤ b := by
+          have : min ((b - t_sup) / 2) (δ_fn ⟨t_sup, hsup_J⟩ / 2) ≤ (b - t_sup) / 2 := min_le_left _ _
+          dsimp [s']; linarith
+        have hs'_ioc : s' ∈ Set.Ioc t_sup (t_sup + δ_fn ⟨t_sup, hsup_J⟩) :=
+          ⟨hs'_gt, by
+            have : min ((b - t_sup) / 2) (δ_fn ⟨t_sup, hsup_J⟩ / 2) ≤ δ_fn ⟨t_sup, hsup_J⟩ / 2 :=
+              min_le_right _ _
+            dsimp [s']; linarith⟩
+        have hs'_ok : s' ∈ S_ok := ⟨⟨le_trans ha_le_sup hs'_gt.le, hs'_le_b⟩,
+          by rw [hW_right ⟨t_sup, hsup_J⟩ s' hs'_ioc]; exact hW_sup⟩
+        linarith [le_csSup hS_bdd hs'_ok]
+      rwa [hsup_eq_b] at hW_sup
+    have hW_strict : ∀ {a t₀ b : ℝ}, a < t₀ → t₀ ≤ b → Set.Icc a b ⊆ J →
+        γ t₀ ∈ Set.range CL.Γ → W_plus a + 1 ≤ W_plus b := by
+      intro a t₀ b hat₀ ht₀b hsub hhit
+      have ht₀J : t₀ ∈ J := hsub ⟨hat₀.le, ht₀b⟩
+      have hδ₀ : 0 < δ_fn ⟨t₀, ht₀J⟩ := (hstep_spec ⟨t₀, ht₀J⟩).1
+      let s := t₀ - min ((t₀ - a) / 2) (δ_fn ⟨t₀, ht₀J⟩ / 2)
+      have has_le : a ≤ s := by
+        have : min ((t₀ - a) / 2) (δ_fn ⟨t₀, ht₀J⟩ / 2) ≤ (t₀ - a) / 2 := min_le_left _ _
+        dsimp [s]; linarith
+      have hs_lt : s < t₀ := by
+        dsimp [s]; linarith [lt_min (show 0 < (t₀ - a) / 2 by linarith) (half_pos hδ₀)]
+      have hs_ico : s ∈ Set.Ico (t₀ - δ_fn ⟨t₀, ht₀J⟩) t₀ :=
+        ⟨by
+          have : min ((t₀ - a) / 2) (δ_fn ⟨t₀, ht₀J⟩ / 2) ≤ δ_fn ⟨t₀, ht₀J⟩ / 2 := min_le_right _ _
+          dsimp [s]; linarith, hs_lt⟩
+      have h1 : W_plus a ≤ W_plus s :=
+        hW_mono has_le (fun x hx => hsub ⟨hx.1, le_trans hx.2 (le_trans hs_lt.le ht₀b)⟩)
+      have h2 : W_plus s + 1 ≤ W_plus t₀ := (hW_left ⟨t₀, ht₀J⟩ s hs_ico).2 hhit
+      have h3 : W_plus t₀ ≤ W_plus b :=
+        hW_mono ht₀b (fun x hx => hsub ⟨le_trans hat₀.le hx.1, hx.2⟩)
+      omega
+    exact ⟨W_plus, hW_eq_avoid, hW_mono, hW_strict, fun {t₀} ht₀ =>
+      ⟨δ_fn ⟨t₀, ht₀⟩, (hstep_spec ⟨t₀, ht₀⟩).1,
+        (hstep_spec ⟨t₀, ht₀⟩).2.1, (hstep_spec ⟨t₀, ht₀⟩).2.2.1⟩⟩
+  -- Step 1: First crossing loop `CL₁` through `b₁ = γ 0` and compact trapping dichotomy!
+  obtain ⟨δ₁, c₁, hδ₁, hc₁_sm, hc₁_0, hc₁_1, ⟨s₀_1, hs₀_1, hcs₀_1⟩, hc₁_neg⟩ := hcross b₁ hb₁
+  obtain ⟨CL₁, hCL₁_c⟩ := build_closedCrossingLoop S hR₀ hZ_disj_end Y' hδ₁ hc₁_sm hc₁_0 hc₁_1 hc₁_neg
+  have hb₁_Γ₁ : b₁ ∈ Set.range CL₁.Γ := by
+    let u₁ : unitInterval := ⟨s₀_1 / 2, ⟨by linarith [hs₀_1.1], by linarith [hs₀_1.2]⟩⟩
+    refine ⟨u₁, ?_⟩
+    rw [CL₁.Γ_first_half (by change s₀_1 / 2 ≤ 1 / 2; linarith [hs₀_1.2]), hCL₁_c]
+    dsimp [u₁]; rw [show 2 * (s₀_1 / 2) = s₀_1 by ring, hcs₀_1]
+  let K₁ : Set (BReg S) := Set.range CL₁.Γ ∪ {b : BReg S | windBReg S CL₁.Γ b ≠ 0}
+  have hK₁_comp : IsCompact K₁ := isCompact_windingSupport S CL₁.Γ_cont CL₁.Γ_loop
+  obtain ⟨W₁, hW₁_av, _, hW₁_strict, _⟩ := hW_props CL₁
+  have htrap_dichotomy :
+      (∀ t : ℝ, 0 ≤ t → t ∈ J ∧ γ t ∈ K₁) ∨ (∀ t : ℝ, t ≤ 0 → t ∈ J ∧ γ t ∈ K₁) := by
+    by_contra hneither
+    push Not at hneither
+    obtain ⟨hn_fwd, hn_bwd⟩ := hneither
+    -- Extract `t_pos > 0` with `t_pos ∈ J` and `γ t_pos ∉ K₁`
+    have hex_pos : ∃ t_pos : ℝ, 0 < t_pos ∧ t_pos ∈ J ∧ γ t_pos ∉ K₁ := by
+      rcases hn_fwd with ⟨t, ht0, himp⟩
+      by_cases htJ : t ∈ J
+      · have hnotK : γ t ∉ K₁ := himp htJ
+        have ht_ne0 : t ≠ 0 := fun h0 => hnotK (Or.inl (h0 ▸ hγ0.symm ▸ hb₁_Γ₁))
+        exact ⟨t, lt_of_le_of_ne ht0 ht_ne0.symm, htJ, hnotK⟩
+      · let S_out : Set ℝ := {b : ℝ | 0 ≤ b ∧ b ∉ J}
+        have hS_ne : S_out.Nonempty := ⟨t, ht0, htJ⟩
+        have hS_bdd : BddBelow S_out := ⟨0, fun _ h => h.1⟩
+        let T_p := sInf S_out
+        have hTp_nn : 0 ≤ T_p := le_csInf hS_ne (fun _ h => h.1)
+        have hTp_notJ : T_p ∉ J := by
+          intro hTpJ
+          obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hJ_open T_p hTpJ
+          obtain ⟨b, hb_out, hb_lt⟩ := exists_lt_of_csInf_lt hS_ne (by linarith : T_p < T_p + ε)
+          have hb_ge : T_p ≤ b := csInf_le hS_bdd hb_out
+          have hbJ : b ∈ J := hball (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith)
+          exact hb_out.2 hbJ
+        have hTp_pos : 0 < T_p := lt_of_le_of_ne hTp_nn fun h0 => hTp_notJ (h0 ▸ h0_J)
+        have hIio_J : ∀ s : ℝ, 0 ≤ s → s < T_p → s ∈ J := by
+          intro s hs0 hslt
+          by_contra hs_notJ
+          linarith [csInf_le hS_bdd ⟨hs0, hs_notJ⟩]
+        have hesc := F.eventually_escape_compact (show (T_p, b₁) ∉ F.domain from hTp_notJ) hK₁_comp
+        rw [eventually_nhdsWithin_iff] at hesc
+        obtain ⟨ρ_e, hρ_e_pos, hρ_e_sub⟩ := Metric.eventually_nhds_iff.mp hesc
+        let t_pos : ℝ := T_p - min (T_p / 2) (ρ_e / 2)
+        have ht_pos_gt : 0 < t_pos := by
+          have : min (T_p / 2) (ρ_e / 2) ≤ T_p / 2 := min_le_left _ _
+          dsimp [t_pos]; linarith
+        have ht_pos_lt : t_pos < T_p := by
+          dsimp [t_pos]; linarith [lt_min (half_pos hTp_pos) (half_pos hρ_e_pos)]
+        have ht_pos_J : t_pos ∈ J := hIio_J t_pos ht_pos_gt.le ht_pos_lt
+        have hd : dist t_pos T_p < ρ_e := by
+          rw [Real.dist_eq, abs_lt]
+          have : min (T_p / 2) (ρ_e / 2) ≤ ρ_e / 2 := min_le_right _ _
+          exact ⟨by dsimp [t_pos]; linarith, by dsimp [t_pos]; linarith⟩
+        exact ⟨t_pos, ht_pos_gt, ht_pos_J, hρ_e_sub hd ht_pos_J⟩
+    -- Extract `t_neg < 0` with `t_neg ∈ J` and `γ t_neg ∉ K₁`
+    have hex_neg : ∃ t_neg : ℝ, t_neg < 0 ∧ t_neg ∈ J ∧ γ t_neg ∉ K₁ := by
+      rcases hn_bwd with ⟨t, ht0, himp⟩
+      by_cases htJ : t ∈ J
+      · have hnotK : γ t ∉ K₁ := himp htJ
+        have ht_ne0 : t ≠ 0 := fun h0 => hnotK (Or.inl (h0 ▸ hγ0.symm ▸ hb₁_Γ₁))
+        exact ⟨t, lt_of_le_of_ne ht0 ht_ne0, htJ, hnotK⟩
+      · let S_out : Set ℝ := {b : ℝ | 0 ≤ b ∧ (-b) ∉ J}
+        have hS_ne : S_out.Nonempty := ⟨-t, by linarith, by simpa using htJ⟩
+        have hS_bdd : BddBelow S_out := ⟨0, fun _ h => h.1⟩
+        let R_m := sInf S_out
+        have hRm_nn : 0 ≤ R_m := le_csInf hS_ne (fun _ h => h.1)
+        have hRm_notJ : (-R_m) ∉ J := by
+          intro hRmJ
+          obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hJ_open (-R_m) hRmJ
+          obtain ⟨b, hb_out, hb_lt⟩ := exists_lt_of_csInf_lt hS_ne (by linarith : R_m < R_m + ε)
+          have hb_ge : R_m ≤ b := csInf_le hS_bdd hb_out
+          have hbJ : (-b) ∈ J := hball (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith)
+          exact hb_out.2 hbJ
+        have hRm_pos : 0 < R_m := lt_of_le_of_ne hRm_nn fun h0 => hRm_notJ (by simp [← h0, h0_J])
+        have hIio_J : ∀ s : ℝ, 0 ≤ s → s < R_m → (-s) ∈ J := by
+          intro s hs0 hslt
+          by_contra hs_notJ
+          linarith [csInf_le hS_bdd ⟨hs0, hs_notJ⟩]
+        have hesc := F.eventually_escape_compact (show (-R_m, b₁) ∉ F.domain from hRm_notJ) hK₁_comp
+        rw [eventually_nhdsWithin_iff] at hesc
+        obtain ⟨ρ_e, hρ_e_pos, hρ_e_sub⟩ := Metric.eventually_nhds_iff.mp hesc
+        let s_pos : ℝ := R_m - min (R_m / 2) (ρ_e / 2)
+        have hs_pos_gt : 0 < s_pos := by
+          have : min (R_m / 2) (ρ_e / 2) ≤ R_m / 2 := min_le_left _ _
+          dsimp [s_pos]; linarith
+        have hs_pos_lt : s_pos < R_m := by
+          dsimp [s_pos]; linarith [lt_min (half_pos hRm_pos) (half_pos hρ_e_pos)]
+        have ht_neg_J : (-s_pos) ∈ J := hIio_J s_pos hs_pos_gt.le hs_pos_lt
+        have hd : dist (-s_pos) (-R_m) < ρ_e := by
+          rw [Real.dist_eq, abs_lt]
+          have : min (R_m / 2) (ρ_e / 2) ≤ ρ_e / 2 := min_le_right _ _
+          exact ⟨by dsimp [s_pos]; linarith, by dsimp [s_pos]; linarith⟩
+        exact ⟨-s_pos, by linarith, ht_neg_J, hρ_e_sub hd ht_neg_J⟩
+    obtain ⟨t_pos, ht_pos, ht_pos_J, hnot_pos⟩ := hex_pos
+    obtain ⟨t_neg, ht_neg, ht_neg_J, hnot_neg⟩ := hex_neg
+    have hIcc_J : Set.Icc t_neg t_pos ⊆ J := hJ_ord.out ht_neg_J ht_pos_J
+    have hW_neg0 : W₁ t_neg = 0 := by
+      rw [hW₁_av ht_neg_J (fun h => hnot_neg (Or.inl h))]
+      by_contra hne; exact hnot_neg (Or.inr hne)
+    have hW_pos0 : W₁ t_pos = 0 := by
+      rw [hW₁_av ht_pos_J (fun h => hnot_pos (Or.inl h))]
+      by_contra hne; exact hnot_pos (Or.inr hne)
+    have hstr := hW₁_strict ht_neg ht_pos.le hIcc_J (hγ0.symm ▸ hb₁_Γ₁)
+    omega
+  -- Step 2: Unified infinite-crossing contradiction on `K_Z := K₁ ∩ Z_B` for either trapped ray!
+  let K_Z : Set (BReg S) := K₁ ∩ Z_B
+  have hKZ_comp : IsCompact K_Z := hK₁_comp.inter_right hZ_closed
+  have hray_contradiction : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) →
+      (∀ r : ℝ, 0 ≤ r → sgn * r ∈ J ∧ γ (sgn * r) ∈ K₁) → False := by
+    intro sgn hsgn htrap
+    have htrap_KZ : ∀ r : ℝ, 0 ≤ r → sgn * r ∈ J ∧ γ (sgn * r) ∈ K_Z := fun r hr =>
+      ⟨(htrap r hr).1, (htrap r hr).2, hγ_Z _ (htrap r hr).1⟩
+    have hmap_le : Filter.map (fun n : ℕ => γ (sgn * (n : ℝ))) atTop ≤ Filter.principal K_Z :=
+      Filter.le_principal_iff.mpr (Filter.mem_map.mpr
+        (Filter.univ_mem' fun n => (htrap_KZ (n : ℝ) (Nat.cast_nonneg n)).2))
+    obtain ⟨q_inf, hq_KZ, hcluster⟩ := hKZ_comp.exists_mapClusterPt hmap_le
+    obtain ⟨δ₂, c₂, hδ₂, hc₂_sm, hc₂_0, hc₂_1, ⟨s₀_2, hs₀_2, hcs₀_2⟩, hc₂_neg⟩ :=
+      hcross q_inf hq_KZ.2
+    obtain ⟨CL₂, hCL₂_c⟩ := build_closedCrossingLoop S hR₀ hZ_disj_end Y' hδ₂ hc₂_sm hc₂_0 hc₂_1 hc₂_neg
+    obtain ⟨M₂, hM₂_bd⟩ := compact_uniform_winding_bound S Y' hY'_sm CL₂ hKZ_comp Set.inter_subset_right
+    obtain ⟨U_hit, η₂, hU_hit_o, hq_U_hit, hη₂_pos, hhit_near⟩ :=
+      flowbox_open_hit S Y' hY'_sm CL₂ hq_KZ.2 hs₀_2 (hCL₂_c.symm ▸ hcs₀_2)
+    obtain ⟨W₂, hW₂_av, _, hW₂_strict, hW₂_nbhd⟩ := hW_props CL₂
+    -- Chain inequality along strictly ordered hits!
+    have hchain_hits : ∀ (k : ℕ) (τ : ℕ → ℝ) (a b : ℝ),
+        a < τ 0 → (∀ i < k, τ i < τ (i + 1)) → τ k ≤ b → Set.Icc a b ⊆ J →
+        (∀ i ≤ k, γ (τ i) ∈ Set.range CL₂.Γ) →
+        W₂ a + ((k : ℤ) + 1) ≤ W₂ b := by
+      intro k
+      induction k with
+      | zero =>
+        intro τ a b ha0 _ h0b hsub hhits
+        simpa using hW₂_strict ha0 h0b hsub (hhits 0 le_rfl)
+      | succ k ih =>
+        intro τ a b ha0 hinc hkb hsub hhits
+        have hk_lt : τ k < τ (k + 1) := hinc k (Nat.lt_succ_self k)
+        have h1 : W₂ a + ((k : ℤ) + 1) ≤ W₂ (τ k) :=
+          ih τ a (τ k) ha0 (fun i hi => hinc i (Nat.lt_succ_of_lt hi)) le_rfl
+            (fun x hx => hsub ⟨hx.1, le_trans hx.2 (le_trans hk_lt.le hkb)⟩)
+            (fun i hi => hhits i (Nat.le_succ_of_le hi))
+        have hτ0_le_k : τ 0 ≤ τ k := by
+          have haux : ∀ m ≤ k, τ 0 ≤ τ m := by
+            intro m hm; induction m with
+            | zero => exact le_rfl
+            | succ r ihr =>
+              exact le_trans (ihr (Nat.le_of_succ_le hm))
+                (hinc r (Nat.lt_succ_of_lt (Nat.lt_of_succ_le hm))).le
+          exact haux k le_rfl
+        have h2 : W₂ (τ k) + 1 ≤ W₂ b :=
+          hW₂_strict hk_lt hkb
+            (fun x hx => hsub ⟨le_trans (lt_of_lt_of_le ha0 hτ0_le_k).le hx.1, hx.2⟩)
+            (hhits (k + 1) le_rfl)
+        push_cast; omega
+    -- Infinitely many visits to `U_hit` along `n : ℕ`
+    have hfreq : ∀ N : ℕ, ∃ n ≥ N, γ (sgn * (n : ℝ)) ∈ U_hit :=
+      Filter.frequently_atTop.mp (mapClusterPt_iff_frequently.mp hcluster U_hit (hU_hit_o.mem_nhds hq_U_hit))
+    let step : ℕ := Nat.ceil (2 * η₂) + 3
+    have hstep_gt : 2 * η₂ + 2 < (step : ℝ) := by
+      dsimp [step]; push_cast
+      linarith [Nat.le_ceil (2 * η₂)]
+    let nextVisit : ℕ → {n : ℕ // γ (sgn * (n : ℝ)) ∈ U_hit} := fun N =>
+      ⟨(hfreq N).choose, (hfreq N).choose_spec.2⟩
+    have hnext_ge : ∀ N : ℕ, N ≤ (nextVisit N).1 := fun N => (hfreq N).choose_spec.1
+    let n_seq : ℕ → ℕ := fun i =>
+      Nat.rec (motive := fun _ => ℕ) (nextVisit step).1 (fun _ prev => (nextVisit (prev + step)).1) i
+    have hn_visit : ∀ i : ℕ, γ (sgn * (Nat.cast (n_seq i) : ℝ)) ∈ U_hit := by
+      intro i; cases i with
+      | zero => exact (nextVisit step).2
+      | succ j => exact (nextVisit (n_seq j + step)).2
+    have hn_0_ge : step ≤ n_seq 0 := hnext_ge step
+    have hn_step : ∀ i : ℕ, n_seq i + step ≤ n_seq (i + 1) := fun i => hnext_ge (n_seq i + step)
+    have hex_hit_i : ∀ i : ℕ, ∃ t' : ℝ,
+        |t' - sgn * (Nat.cast (n_seq i) : ℝ)| < η₂ ∧ t' ∈ J ∧ γ t' ∈ Set.range CL₂.Γ := fun i =>
+      hhit_near (htrap_KZ (Nat.cast (n_seq i)) (by positivity)).1 (hn_visit i)
+    choose t_hit ht_dist ht_J ht_Γ using hex_hit_i
+    let K_num : ℕ := 2 * M₂ + 2
+    rcases hsgn with rfl | rfl
+    · -- Forward trapped (`sgn = 1`): `1 < t_hit 0 < t_hit 1 < ... < t_hit K_num`
+      have ht0_gt1 : 1 < t_hit 0 := by
+        have h1 : (step : ℝ) ≤ (Nat.cast (n_seq 0) : ℝ) := Nat.cast_le.mpr hn_0_ge
+        have h2 := (abs_lt.mp (ht_dist 0)).1
+        linarith
+      have ht_inc : ∀ i : ℕ, t_hit i < t_hit (i + 1) := by
+        intro i
+        have h1 : (Nat.cast (n_seq i) : ℝ) + (step : ℝ) ≤ (Nat.cast (n_seq (i + 1)) : ℝ) := by
+          exact_mod_cast hn_step i
+        have h2 := (abs_lt.mp (ht_dist i)).2
+        have h3 := (abs_lt.mp (ht_dist (i + 1))).1
+        linarith
+      have ht_pos_all : ∀ i : ℕ, 1 < t_hit i := by
+        intro i; induction i with
+        | zero => exact ht0_gt1
+        | succ j ih => exact lt_trans ih (ht_inc j)
+      obtain ⟨δ_a, hδa_pos, _, hδa_av⟩ := hW₂_nbhd (ht_J 0)
+      obtain ⟨δ_b, hδb_pos, _, hδb_av⟩ := hW₂_nbhd (ht_J K_num)
+      let a_st : ℝ := t_hit 0 - min (δ_a / 2) (1 / 2)
+      let b_en : ℝ := t_hit K_num + δ_b / 2
+      have ha_pos : 0 ≤ a_st := by
+        have : min (δ_a / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
+        dsimp [a_st]; linarith
+      have ha_lt0 : a_st < t_hit 0 := by
+        dsimp [a_st]; linarith [lt_min (half_pos hδa_pos) (by norm_num : (0 : ℝ) < 1 / 2)]
+      have hK_lt_b : t_hit K_num < b_en := by dsimp [b_en]; linarith
+      have ha_av : γ a_st ∉ Set.range CL₂.Γ :=
+        hδa_av a_st ⟨by have : min (δ_a / 2) (1 / 2) ≤ δ_a / 2 := min_le_left _ _; dsimp [a_st]; linarith,
+          by linarith [ha_lt0]⟩ ha_lt0.ne
+      have hb_av : γ b_en ∉ Set.range CL₂.Γ :=
+        hδb_av b_en ⟨by linarith [hK_lt_b], by dsimp [b_en]; linarith⟩ hK_lt_b.ne'
+      have hsub_J : Set.Icc a_st b_en ⊆ J := fun t ht => by
+        simpa using (htrap_KZ t (le_trans ha_pos ht.1)).1
+      have ha_KZ : γ a_st ∈ K_Z := by simpa using (htrap_KZ a_st ha_pos).2
+      have hb_KZ : γ b_en ∈ K_Z := by
+        have hb_pos : 0 ≤ b_en := le_trans (by linarith [ht_pos_all K_num]) hK_lt_b.le
+        simpa using (htrap_KZ b_en hb_pos).2
+      have hWa_bd : |W₂ a_st| ≤ (M₂ : ℤ) := by
+        rw [hW₂_av (hsub_J ⟨le_rfl, le_trans ha_lt0.le (le_trans (by
+          clear hsub_J
+          induction K_num with
+          | zero => exact le_rfl
+          | succ m ihm => exact le_trans ihm (ht_inc m).le) hK_lt_b.le)⟩) ha_av]
+        exact hM₂_bd _ ⟨ha_KZ, ha_av⟩
+      have hWb_bd : |W₂ b_en| ≤ (M₂ : ℤ) := by
+        have hab : a_st ≤ b_en := le_trans ha_lt0.le (le_trans (by
+          induction K_num with
+          | zero => exact le_rfl
+          | succ m ihm => exact le_trans ihm (ht_inc m).le) hK_lt_b.le)
+        rw [hW₂_av (hsub_J ⟨hab, le_rfl⟩) hb_av]
+        exact hM₂_bd _ ⟨hb_KZ, hb_av⟩
+      have hchain := hchain_hits K_num t_hit a_st b_en ha_lt0
+        (fun i _ => ht_inc i) hK_lt_b.le hsub_J (fun i _ => ht_Γ i)
+      have h1 := (abs_le.mp hWa_bd).1
+      have h2 := (abs_le.mp hWb_bd).2
+      dsimp [K_num] at hchain
+      omega
+    · -- Backward trapped (`sgn = -1`): reverse order `τ i := t_hit (K_num - i)`!
+      have ht0_lt_neg1 : t_hit 0 < -1 := by
+        have h1 : (step : ℝ) ≤ (Nat.cast (n_seq 0) : ℝ) := Nat.cast_le.mpr hn_0_ge
+        have h2 := (abs_lt.mp (ht_dist 0)).2
+        linarith
+      have ht_dec : ∀ i : ℕ, t_hit (i + 1) < t_hit i := by
+        intro i
+        have h1 : (Nat.cast (n_seq i) : ℝ) + (step : ℝ) ≤ (Nat.cast (n_seq (i + 1)) : ℝ) := by
+          exact_mod_cast hn_step i
+        have h2 := (abs_lt.mp (ht_dist i)).1
+        have h3 := (abs_lt.mp (ht_dist (i + 1))).2
+        linarith
+      have ht_neg_all : ∀ i : ℕ, t_hit i < -1 := by
+        intro i; induction i with
+        | zero => exact ht0_lt_neg1
+        | succ j ih => exact lt_trans (ht_dec j) ih
+      let τ_rev : ℕ → ℝ := fun i => t_hit (K_num - i)
+      have hτ_inc : ∀ i < K_num, τ_rev i < τ_rev (i + 1) := by
+        intro i hi
+        dsimp [τ_rev]
+        have hsub_eq : K_num - i = (K_num - (i + 1)) + 1 := by omega
+        rw [hsub_eq]
+        exact ht_dec (K_num - (i + 1))
+      obtain ⟨δ_a, hδa_pos, _, hδa_av⟩ := hW₂_nbhd (ht_J K_num)
+      obtain ⟨δ_b, hδb_pos, _, hδb_av⟩ := hW₂_nbhd (ht_J 0)
+      let a_st : ℝ := τ_rev 0 - δ_a / 2
+      let b_en : ℝ := τ_rev K_num + min (δ_b / 2) (1 / 2)
+      have hτ0_eq : τ_rev 0 = t_hit K_num := by simp [τ_rev]
+      have hτK_eq : τ_rev K_num = t_hit 0 := by simp [τ_rev]
+      have ha_lt0 : a_st < τ_rev 0 := by dsimp [a_st]; linarith
+      have hK_lt_b : τ_rev K_num < b_en := by
+        dsimp [b_en]; linarith [lt_min (half_pos hδb_pos) (by norm_num : (0 : ℝ) < 1 / 2)]
+      have hb_neg : b_en ≤ 0 := by
+        have : min (δ_b / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
+        dsimp [b_en]; rw [hτK_eq]; linarith [ht0_lt_neg1]
+      have hτ0_le_K : τ_rev 0 ≤ τ_rev K_num := by
+        have haux : ∀ m ≤ K_num, τ_rev 0 ≤ τ_rev m := by
+          intro m hm; induction m with
+          | zero => exact le_rfl
+          | succ r ihr =>
+            exact le_trans (ihr (Nat.le_of_succ_le hm)) (hτ_inc r (Nat.lt_of_succ_le hm)).le
+        exact haux K_num le_rfl
+      have hab : a_st ≤ b_en := le_trans ha_lt0.le (le_trans hτ0_le_K hK_lt_b.le)
+      have hsub_J : Set.Icc a_st b_en ⊆ J := fun t ht => by
+        have ht_le0 : t ≤ 0 := le_trans ht.2 hb_neg
+        simpa using (htrap_KZ (-t) (by linarith)).1
+      have ha_av : γ a_st ∉ Set.range CL₂.Γ := by
+        rw [hτ0_eq] at ha_lt0
+        exact hδa_av a_st ⟨by dsimp [a_st]; rw [hτ0_eq]; linarith, by linarith [ha_lt0]⟩ ha_lt0.ne
+      have hb_av : γ b_en ∉ Set.range CL₂.Γ :=
+        hδb_av b_en ⟨by rw [← hτK_eq]; linarith [hK_lt_b],
+          by have hle : min (δ_b / 2) (1 / 2) ≤ δ_b / 2 := min_le_left _ _
+             dsimp [b_en]; rw [hτK_eq]; linarith⟩
+          (by rw [← hτK_eq]; exact hK_lt_b.ne')
+      have ha_KZ : γ a_st ∈ K_Z := by
+        have : a_st ≤ 0 := le_trans hab hb_neg
+        simpa using (htrap_KZ (-a_st) (by linarith)).2
+      have hb_KZ : γ b_en ∈ K_Z := by
+        simpa using (htrap_KZ (-b_en) (by linarith)).2
+      have hWa_bd : |W₂ a_st| ≤ (M₂ : ℤ) := by
+        rw [hW₂_av (hsub_J ⟨le_rfl, hab⟩) ha_av]
+        exact hM₂_bd _ ⟨ha_KZ, ha_av⟩
+      have hWb_bd : |W₂ b_en| ≤ (M₂ : ℤ) := by
+        rw [hW₂_av (hsub_J ⟨hab, le_rfl⟩) hb_av]
+        exact hM₂_bd _ ⟨hb_KZ, hb_av⟩
+      have hchain := hchain_hits K_num τ_rev a_st b_en ha_lt0
+        hτ_inc hK_lt_b.le hsub_J (fun i _ => ht_Γ (K_num - i))
+      have h1 := (abs_le.mp hWa_bd).1
+      have h2 := (abs_le.mp hWb_bd).2
+      dsimp [K_num] at hchain
+      omega
+  rcases htrap_dichotomy with hfwd | hbwd
+  · exact hray_contradiction 1 (Or.inl rfl) (fun r hr => by simpa using hfwd r hr)
+  · exact hray_contradiction (-1) (Or.inr rfl) (fun r hr => by
+      simpa using hbwd (-r) (by linarith))
 
 end FlowboxWindingObstruction
 
