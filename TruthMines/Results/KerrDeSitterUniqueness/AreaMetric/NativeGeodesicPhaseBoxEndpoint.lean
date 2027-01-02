@@ -56,8 +56,9 @@ theorem smooth_geodesic_family_near_subset_endpoint_of_compact_phase
       (maximalGeodesicFlow D hreg).eventually_escape_compact missing hK
     have escapeI:∀ᶠ t in 𝓝[I] τb,(maximalGeodesicFlow D hreg).flow t u∉K:=
       escape.filter_mono (nhdsWithin_mono τb (hI s hs))
+    have inI:∀ᶠ t in 𝓝[I] τb,t∈I:=self_mem_nhdsWithin
     have phaseI:∀ᶠ t in 𝓝[I] τb,(maximalGeodesicFlow D hreg).flow t u∈K:=
-      self_mem_nhdsWithin.mono (fun t ht=>hφ t ht)
+      inI.mono (fun t ht=>hφ t ht)
     obtain ⟨t,ht,hnt⟩:=(phaseI.and escapeI).exists
     exact hnt ht
   exact smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb hEnd
@@ -123,14 +124,16 @@ theorem native_geodesic_family_phase_compact_of_box
   let ψ:=fun w:Plane×Plane=>planeTangent w.1 w.2
   let P:=ψ '' (K×ˢclosedBall (0:Plane) R)
   have ψc:Continuous ψ:= planeTangent_smooth.continuous
-  have Pc:IsCompact P:=(hK.prod isCompact_closedBall).image ψc
+  have Pc:IsCompact P:=(hK.prod (isCompact_closedBall (0:Plane) R)).image ψc
   refine ⟨P,Pc,?_⟩
   intro s hs t ht
   let φ:=geodesicNormalFamily D hreg q n
   have H:=hbox (s,t) ⟨hs,ht⟩
   have eq:=native_geodesic_family_phase_eq D hreg Jo Io Jsub hq hn hI (z:=(s,t)) ⟨hs,ht⟩
   refine ⟨(φ (s,t),planeD 1 φ (s,t)),⟨H.1,?_⟩,eq.symm⟩
-  rw [mem_closedBall,dist_zero]
+  rw [mem_closedBall]
+  change dist (planeD 1 φ (s,t)) (0:Plane)≤R
+  rw [dist_zero]
   exact H.2
 
 /-- The actual box of positions and velocities along the admitted
