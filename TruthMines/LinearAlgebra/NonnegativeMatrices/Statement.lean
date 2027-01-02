@@ -29,8 +29,9 @@ nonnegative real matrices, building directly on Mathlib's `Matrix.IsIrreducible`
 4. Complex spectral radius bound `‖μ‖ ≤ perronRoot A`, boundary modulus characterization, and
    geometric and algebraic simplicity (`rootMultiplicity = 1` over `ℝ` and `ℂ`)
    (`Claim.irreducible_spectral_radius_and_simplicity`).
-5. Weak and strict monotonicity of eigenvalues and `perronRoot` under entrywise inequalities
-   `0 ≤ B ≤ A`, `B ≠ A` (`Claim.irreducible_spectral_monotonicity`).
+5. Weak and strict monotonicity of `perronRoot` and strict dominance of `perronRoot A` over
+   eigenvalue moduli of `B` under entrywise inequalities `0 ≤ B ≤ A`, `B ≠ A`
+   (`Claim.irreducible_spectral_monotonicity`).
 6. Strict spectral dominance `‖μ‖ < perronRoot A` for `μ ≠ perronRoot A`, Gelfand spectral-radius
    contraction, and rank-`1` ergodic convergence `(perronRoot A)⁻¹ ^ k • A ^ k → vecMulVec v w`
    for primitive matrices (`Claim.primitive_spectral_dominance_and_ergodic_convergence`).
@@ -153,8 +154,8 @@ def Claim.irreducible_spectral_radius_and_simplicity.{u, v} : Prop :=
       (Polynomial.derivative A.charpoly).eval (perronRoot A) ≠ 0 ∧
       (A.map Complex.ofReal).charpoly.rootMultiplicity (perronRoot A : ℂ) = 1)
 
-/-- Weak and strict monotonicity of eigenvalues and `perronRoot` under entrywise matrix
-inequalities `0 ≤ B ≤ A`, `B ≠ A` (Wielandt 1950; Horn & Johnson 2013, Corollary 8.1.20 and
+/-- Weak and strict monotonicity of `perronRoot` and strict dominance of `perronRoot A` over
+eigenvalue moduli of `B` under entrywise matrix inequalities `0 ≤ B ≤ A`, `B ≠ A` (Wielandt 1950; Horn & Johnson 2013, Corollary 8.1.20 and
 Theorem 8.4.5). -/
 def Claim.irreducible_spectral_monotonicity.{u} : Prop :=
   ∀ {n : Type u} [Fintype n] [DecidableEq n] [Nonempty n] {A B : Matrix n n ℝ},

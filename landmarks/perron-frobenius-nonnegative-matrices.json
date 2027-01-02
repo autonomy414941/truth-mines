@@ -57,6 +57,11 @@
       "locator": "O. Perron, Math. Ann. 64 (1907), 248-263"
     },
     {
+      "kind": "paper",
+      "url": "https://zbmath.org/2624926",
+      "locator": "G. Frobenius, Sitzungsber. Koenigl. Preuss. Akad. Wiss. (1912), 456-477 (JFM 43.0204.01)"
+    },
+    {
       "kind": "doi",
       "url": "https://doi.org/10.1007/BF02230720",
       "locator": "H. Wielandt, Math. Z. 52 (1950), 642-648"
@@ -69,7 +74,7 @@
     {
       "kind": "doi",
       "url": "https://doi.org/10.1007/0-387-32792-4",
-      "locator": "E. Seneta, Non-negative Matrices and Markov Chains, Springer, Chapter 1, Theorems 1.1, 1.2, and 1.5"
+      "locator": "E. Seneta, Non-negative Matrices and Markov Chains, 2nd ed., Springer (1981; 2006 rev. printing), Chapter 1, Theorems 1.1, 1.2, and 1.5"
     },
     {
       "kind": "repository",
