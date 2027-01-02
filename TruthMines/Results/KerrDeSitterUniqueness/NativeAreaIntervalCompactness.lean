@@ -34,7 +34,7 @@ private theorem areaInteriorInterval_anti {τ σ:ℝ}(h:τ≤σ):
   fun _ hs=>⟨h.trans hs.1,hs.2.trans (sub_le_sub_left h 1)⟩
 
 private theorem area_local_lipschitz_subseq (q:ℕ→AreaUnitInterval→OrbitPlane)
-    {τ L M:ℝ}(hL:0≤L)(hM:0≤M)
+    {τ L M:ℝ}(hL:0≤L)(_hM:0≤M)
     (hlip:∀n s t,s∈areaInteriorInterval τ→t∈areaInteriorInterval τ→
       dist (q n s) (q n t)≤L*|s.val-t.val|)
     (hmass:∀n s,s∈areaInteriorInterval τ→‖q n s‖≤M):
