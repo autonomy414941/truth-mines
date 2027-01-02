@@ -67,9 +67,9 @@ theorem planarDensity_proj_ball {c:E₂}{r:ℝ} {z:E₃}
 when the evaluation ball is reduced. The dimension-three lift
 uses p=96 and gives the common exponent 15/16, also for the exact
 planar section. -/
-theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃margin>0,∃R>0,R≤margin∧R≤δ/2∧R≤1∧∃K≥1,∃C L:ℝ≥0,
+theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96_with_margin_cap {Λ J A δ M Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃margin>0,margin≤Rcap∧∃R>0,R≤margin∧R≤δ/2∧R≤1∧∃K≥1,∃C L:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
       S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
       ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*margin≤c 1→c 1+2*margin≤S.μ*Real.pi→
@@ -80,7 +80,7 @@ theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ
       0<q c∧0<q3 c3∧
       NormalizedDensityC1DataAt (densityNormalizedAt q3 c3) c3 (R/32) K C L (15/16)∧
       NormalizedDensityC1DataAt (densityNormalizedAt q c) c (R/32) K C L (15/16):=by
-  obtain ⟨R0,hR0,K,hK,H⟩:=fixedSpin_interior_physical_density_harnack (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨R0,hR0,hR0cap,K,hK,H⟩:=fixedSpin_interior_physical_density_harnack_with_radius_cap (A:=A) hΛ hJ hδ hδπ hcap
   let R:=min R0 (min (δ/2) 1)
   have hR:0<R:=by dsimp[R];positivity
   have hRR:R≤R0:=min_le_left _ _
@@ -91,7 +91,7 @@ theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ
     (α:=15/16) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
     (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num)
     hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
-  refine ⟨R0,hR0,R,hR,hRR,hRδ,hR1,K,hK,C,L,?_⟩
+  refine ⟨R0,hR0,hR0cap,R,hR,hRR,hRδ,hR1,K,hK,C,L,?_⟩
   intro S T hS hT hAl hAr hσ c hc hc1 hc2 q q3 c3
   let Q:=nativeOpenAxisNormalPotential S true 0
   let Q3:=Q∘radialProj
@@ -150,5 +150,24 @@ theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ
     rw [show q3 (planarDensitySection3 z)=q z from congrFun E z,hc3]
   rw [Eq] at HF
   exact ⟨hDom,hqc,hqc3,HCq,HF⟩
+
+theorem fixedSpin_interior_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃margin>0,∃R>0,R≤margin∧R≤δ/2∧R≤1∧∃K≥1,∃C L:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*margin≤c 1→c 1+2*margin≤S.μ*Real.pi→
+      let q:=nativeOpenAxisNormalDensity S true 0
+      let q3:=q∘radialProj
+      let c3:=planarDensitySection3 c
+      (∀z∈closedBall c R,nativeOpenAxisNormalChart S true 0 z∈Exterior)∧
+      0<q c∧0<q3 c3∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q3 c3) c3 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q c) c (R/32) K C L (15/16):=by
+  obtain ⟨margin,hm,_,R,hR,hRm,hRδ,hR1,K,hK,C,L,H⟩:=
+    fixedSpin_interior_physical_density_C1_of_sigma_cap_p96_with_margin_cap (A:=A) (M:=M)
+      (Rcap:=1) hΛ hJ hδ hδπ (by norm_num)
+  exact ⟨margin,hm,R,hR,hRm,hRδ,hR1,K,hK,C,L,H⟩
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
