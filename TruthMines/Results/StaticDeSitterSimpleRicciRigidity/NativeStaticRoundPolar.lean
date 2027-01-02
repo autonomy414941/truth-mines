@@ -153,7 +153,7 @@ theorem PolarFamily.angular_initial (θ : ℝ) :
       simpa only [add_zero] using (A.direction_smooth.differentiable (by simp) θ).hasDerivAt
     have hd := hbase.hasFDerivAt.comp_hasDerivAt 0 hlin
     have hv : HasDerivAt (fun s=>A.direction (θ+s)) (deriv A.direction θ) 0 := by
-      simpa only [one_smul] using hd
+      simpa only [ContinuousLinearMap.toSpanSingleton_apply,one_smul,Function.comp_def] using hd
     rw [eq]
     exact (hasDerivAt_const (0:ℝ) (c p)).prodMk (L.hasFDerivAt.comp_hasDerivAt 0 hv)
   apply e
@@ -171,8 +171,12 @@ theorem PolarFamily.angular_diff (θ t : ℝ) :
     rfl
   have hline : HasFDerivAt (fun z : ℝ × ℝ => (z.1,θ+z.2))
       (ContinuousLinearMap.id ℝ (ℝ × ℝ)) (t,0) := by
-    have h := (hasFDerivAt_id (𝕜:=ℝ) (t,(0:ℝ))).const_add ((0:ℝ),θ)
-    simpa [Prod.mk_add_mk,Function.id_def,add_comm] using h
+    have h : HasFDerivAt (fun z : ℝ × ℝ => ((0:ℝ),θ)+z)
+        (ContinuousLinearMap.id ℝ (ℝ × ℝ)) (t,0) :=
+      (hasFDerivAt_id (𝕜:=ℝ) (t,(0:ℝ))).const_add ((0:ℝ),θ)
+    convert h using 1
+    funext z
+    exact Prod.ext (zero_add z.1).symm rfl
   have eq := mfderiv_comp (t,(0:ℝ))
     (A.map_smooth.contMDiffAt.mdifferentiableAt (by simp))
     hline.differentiableAt.mdifferentiableAt
@@ -191,8 +195,13 @@ theorem PolarFamily.radial_diff (θ t : ℝ) :
   have hm := mfderiv_comp t (A.map_smooth.contMDiffAt.mdifferentiableAt (by simp))
     hl.differentiableAt.mdifferentiableAt
   change (mfderiv 𝓘(ℝ,ℝ) I₀ (A.central θ) t (1:ℝ) : E) = _
-  rw [hc,hm,mfderiv_eq_fderiv,hl.hasFDerivAt.fderiv]
-  rfl
+  have dline : (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t 1 : ℝ × ℝ) = (1,0) := by
+    rw [mfderiv_eq_fderiv,hl.hasFDerivAt.fderiv]
+    change (1:ℝ) • ((1:ℝ),(0:ℝ)) = _
+    exact one_smul ℝ _
+  rw [hc,hm]
+  change (mfderiv I₂ I₀ A.map (t,θ) (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t 1) : E) = _
+  rw [dline]
 
 /-- The genuine angular variation is the sine solution, with unit
 parallel normal and the actual covariant cosine derivative. -/
@@ -224,11 +233,9 @@ theorem PolarFamily.angular_jacobi (θ : ℝ) :
     (mem_univ (0:ℝ)) (show TangentSpace I₀ (γ 0) from deriv A.direction θ)
   have hp0 : (P 0:E)=deriv A.direction θ := hP0
   have hp : g.form (γ 0) (P 0) (P 0)=1 := by
-    change g.form (γ 0) (P 0:E) (P 0:E)=1
     rw [show γ 0=p from hγ0,hp0]
     exact A.angular_unit θ
   have ho : g.form (γ 0) (P 0) (V 0)=0 := by
-    change g.form (γ 0) (P 0:E) (V 0:E)=0
     rw [hp0,hv0,show γ 0=p from hγ0]
     exact A.normal θ
   have hvel := velocity_parallel_univ D geo
