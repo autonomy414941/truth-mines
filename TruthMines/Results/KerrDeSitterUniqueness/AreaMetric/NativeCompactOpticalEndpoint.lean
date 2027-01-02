@@ -34,19 +34,24 @@ attribute [local instance] tangentProductCharts tangentProductManifold tangentPr
 variable (D : CovariantDerivative I₂ Plane (TangentSpace I₂ : Plane→Type))
 variable (hreg:∀U:Set Plane,IsOpen U→ContMDiffCovariantDerivativeOn Plane ∞ D.toFun U)
 
-/-- A genuine joint family on a neighborhood of any common admitted
-affine time, with the same native maximal geodesics as before. -/
-theorem smooth_geodesic_family_near_time {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsOpen J)
-    (Jsub:Icc (0:ℝ) 1⊆J)(hq:ContDiffOn ℝ ∞ q J)(hn:ContDiffOn ℝ ∞ n J)
-    (τb:ℝ)
-    (hEnd:∀s∈Icc (0:ℝ) 1,τb∈geodesicTimeDomain D hreg (planeTangent (q s) (n s))):
+/-- The actual common smooth neighborhood of one affine time. -/
+def NativeGeodesicFamilyAtTime (q n:ℝ→Plane)(J:Set ℝ)(τb:ℝ):Prop:=
     ∃(U:Set ℝ)(ε:ℝ),IsOpen U∧Icc (0:ℝ) 1⊆U∧U⊆J∧0<ε∧
       U×ˢIoo (τb-ε) (τb+ε)⊆geodesicFamilyDomain D hreg q n∧
       ContDiffOn ℝ ∞ (geodesicNormalFamily D hreg q n) (U×ˢIoo (τb-ε) (τb+ε))∧
       ∀z∈U×ˢIoo (τb-ε) (τb+ε),
         z.2∈geodesicTimeDomain D hreg (planeTangent (q z.1) (n z.1))∧
         geodesicNormalFamily D hreg q n z=
-          maximalGeodesic D hreg (planeTangent (q z.1) (n z.1)) z.2 := by
+          maximalGeodesic D hreg (planeTangent (q z.1) (n z.1)) z.2
+
+/-- A genuine joint family on a neighborhood of any common admitted
+affine time, with the same native maximal geodesics as before. -/
+theorem smooth_geodesic_family_near_time {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsOpen J)
+    (Jsub:Icc (0:ℝ) 1⊆J)(hq:ContDiffOn ℝ ∞ q J)(hn:ContDiffOn ℝ ∞ n J)
+    (τb:ℝ)
+    (hEnd:∀s∈Icc (0:ℝ) 1,τb∈geodesicTimeDomain D hreg (planeTangent (q s) (n s))):
+    NativeGeodesicFamilyAtTime D hreg q n J τb := by
+  unfold NativeGeodesicFamilyAtTime
   let ψ:=fun z:ℝ×ℝ=>(q z.1,z.2•n z.1)
   have ψs:ContDiffOn ℝ ∞ ψ (J×ˢ(univ:Set ℝ)):=
     (hq.comp contDiffOn_fst (fun z hz=>hz.1)).prodMk
@@ -89,17 +94,12 @@ theorem smooth_geodesic_family_near_endpoint {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsO
     (hlim:∀s∈Icc (0:ℝ) 1,∃p:Plane,
       Tendsto (maximalGeodesic D hreg (planeTangent (q s) (n s)))
         (𝓝[geodesicTimeDomain D hreg (planeTangent (q s) (n s))] τb) (𝓝 p)):
-    ∃(U:Set ℝ)(ε:ℝ),IsOpen U∧Icc (0:ℝ) 1⊆U∧U⊆J∧0<ε∧
-      U×ˢIoo (τb-ε) (τb+ε)⊆geodesicFamilyDomain D hreg q n∧
-      ContDiffOn ℝ ∞ (geodesicNormalFamily D hreg q n) (U×ˢIoo (τb-ε) (τb+ε))∧
-      ∀z∈U×ˢIoo (τb-ε) (τb+ε),
-        z.2∈geodesicTimeDomain D hreg (planeTangent (q z.1) (n z.1))∧
-        geodesicNormalFamily D hreg q n z=
-          maximalGeodesic D hreg (planeTangent (q z.1) (n z.1)) z.2 := by
-  apply smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb
-  intro s hs
-  obtain ⟨p,hp⟩:=hlim s hs
-  exact geodesic_endpoint_mem D hreg (planeTangent (q s) (n s)) (hcl s hs) hp
+    NativeGeodesicFamilyAtTime D hreg q n J τb := by
+  have hEnd:∀s∈Icc (0:ℝ) 1,τb∈geodesicTimeDomain D hreg (planeTangent (q s) (n s)):=by
+    intro s hs
+    obtain ⟨p,hp⟩:=hlim s hs
+    exact geodesic_endpoint_mem D hreg (planeTangent (q s) (n s)) (hcl s hs) hp
+  exact smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb hEnd
 
 /-- The alternative genuine compact-phase criterion for the same
 native family. Compactness is in the actual tangent bundle, not in a
@@ -111,23 +111,18 @@ theorem smooth_geodesic_family_near_endpoint_of_compact_phase {q n:ℝ→Plane}{
     (hphase:∀s∈Icc (0:ℝ) 1,∃K:Set TB,IsCompact K∧
       ∀ᶠ t in 𝓝[geodesicTimeDomain D hreg (planeTangent (q s) (n s))] τb,
         (maximalGeodesicFlow D hreg).flow t (planeTangent (q s) (n s))∈K):
-    ∃(U:Set ℝ)(ε:ℝ),IsOpen U∧Icc (0:ℝ) 1⊆U∧U⊆J∧0<ε∧
-      U×ˢIoo (τb-ε) (τb+ε)⊆geodesicFamilyDomain D hreg q n∧
-      ContDiffOn ℝ ∞ (geodesicNormalFamily D hreg q n) (U×ˢIoo (τb-ε) (τb+ε))∧
-      ∀z∈U×ˢIoo (τb-ε) (τb+ε),
-        z.2∈geodesicTimeDomain D hreg (planeTangent (q z.1) (n z.1))∧
-        geodesicNormalFamily D hreg q n z=
-          maximalGeodesic D hreg (planeTangent (q z.1) (n z.1)) z.2 := by
-  apply smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb
-  intro s hs
-  let u:=planeTangent (q s) (n s)
-  have cl:τb∈closure (geodesicTimeDomain D hreg u):=hcl s hs
-  letI:(𝓝[geodesicTimeDomain D hreg u] τb).NeBot:=mem_closure_iff_nhdsWithin_neBot.1 cl
-  by_contra he
-  obtain ⟨K,hK,hφ⟩:=hphase s hs
-  have escape:=geodesic_phase_escape D hreg u he hK
-  obtain ⟨t,ht,hnt⟩:=(hφ.and escape).exists
-  exact hnt ht
+    NativeGeodesicFamilyAtTime D hreg q n J τb := by
+  have hEnd:∀s∈Icc (0:ℝ) 1,τb∈geodesicTimeDomain D hreg (planeTangent (q s) (n s)):=by
+    intro s hs
+    let u:=planeTangent (q s) (n s)
+    have cl:τb∈closure (geodesicTimeDomain D hreg u):=hcl s hs
+    let :(𝓝[geodesicTimeDomain D hreg u] τb).NeBot:=mem_closure_iff_nhdsWithin_neBot.1 cl
+    by_contra he
+    obtain ⟨K,hK,hφ⟩:=hphase s hs
+    have escape:=geodesic_phase_escape D hreg u he hK
+    obtain ⟨t,ht,hnt⟩:=(hφ.and escape).exists
+    exact hnt ht
+  exact smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb hEnd
 
 omit D hreg in
 /-- The actual smooth normal data on a common open neighborhood.
