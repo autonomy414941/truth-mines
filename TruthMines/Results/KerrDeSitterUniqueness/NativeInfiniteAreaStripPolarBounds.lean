@@ -99,7 +99,7 @@ private theorem window_vertical_upper {F:Fields}{R C:ℝ}(hC:0≤C)
   have spc:=speed_continuous 1 F hF (fun t _=>reg t) img
   have hc:Continuous (fun t:ℝ=>C*(z-y)*Real.sin (y+t*(z-y))):=by fun_prop
   have H:=intervalIntegral.integral_mono_on zero_le_one
-    (spc.intervalIntegrable_of_Icc zero_le_one) (hc.intervalIntegrable _ _) speed
+    (spc.intervalIntegrable_of_Icc (μ:=volume) zero_le_one) (hc.intervalIntegrable (μ:=volume) _ _) speed
   have EI:(∫t in (0:ℝ)..1,C*(z-y)*Real.sin (y+t*(z-y)))=C*(Real.cos y-Real.cos z):=by
     let P:ℝ→ℝ:=fun t=> -C*Real.cos (y+t*(z-y))
     have dP(t:ℝ):HasDerivAt P (C*(z-y)*Real.sin (y+t*(z-y))) t:=by
