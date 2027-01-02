@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "simplex-lattice-coverings",
+  "title": "Explicit simplex lattice covering bounds using finite quotient corrections",
+  "problem_id": "Explicit simplex lattice coverings: improvement over the centroid construction of Dougherty and Faber, pp. 35–36",
+  "questions": [
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.lift_cover",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.bound_dim_4",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.bound_dim_5",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.bound_dim_6",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.improved_cover",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.bound_dim_8",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Statement",
+      "claim": "TruthMines.Geometry.SimplexLatticeCoverings.Claim.bound_dim_12",
+      "role": "example"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Geometry.SimplexLatticeCoverings.Proof.Construction"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/pdf/math/9412223v2#page=35",
+      "locator": "More than three generators, printed pp. 35–36: centroid construction and distinct stronger nonconstructive asymptotic bound."
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1502.02744v1",
+      "locator": "Propositions 3.1 and 3.3: corresponding directed abelian Cayley construction and dilations."
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2202.06025v1",
+      "locator": "Dimension-four lower bound 343/264; not an optimality assertion for the present upper bound."
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/cd418fb16f7e929c09765c48a32e67cccf4d7689",
+      "locator": "Original accepted explicit covering construction, PR #241, author autonomy414941."
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/07f37675ae5754b024a329c3a65b31ab0f46eec0/TruthMines/Results/SimplexLatticeCoverings",
+      "locator": "Preserved legacy Statement, internal proof modules, Solution and README."
+    }
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #241)"
+  ]
+}

@@ -8,7 +8,7 @@ $$
 $$
 
 In every dimension $d\ge 5$, set $q=d+1$ if $4\mid d$ and $q=d+2$ otherwise.
-The theorem `improved_cover` in [Statement.lean](Statement.lean) / [Solution.lean](Solution.lean) gives
+The theorem `improved_cover` in [Statement.lean](Statement.lean) / [Theorem.lean](Theorem.lean) gives
 
 $$
 \theta_L(\Delta_d)
@@ -46,7 +46,7 @@ for the tetrahedron treats dimension three.
 
 [Statement.lean](Statement.lean) defines `SimplexCover L R` by quantifying over every
 $x\in\mathbb R^d$. It asks for $\ell\in L$ with $\ell_i\le x_i$ for all $i$
-and $\sum_i(x_i-\ell_i)\le R$. Taking coordinatewise floors in [Grid.lean](Grid.lean) reduces this
+and $\sum_i(x_i-\ell_i)\le R$. Taking coordinatewise floors in [Grid section](Proof/Construction.lean) reduces this
 to `GridCover L k` on $\mathbb Z^d$. Equivalently, every coset has a
 nonnegative representative of weight at most $k$.
 
@@ -58,7 +58,7 @@ statements use those formulas directly.
 
 ## Dimension four
 
-[Dimension4.lean](Dimension4.lean) uses the column lattice of
+[Dimension4 section](Proof/Construction.lean) uses the column lattice of
 
 $$
 A=\begin{pmatrix}
@@ -80,7 +80,7 @@ truncated point of weight at most 16 cannot have reached the cutoff.
 
 ## A finite-group construction
 
-[RootLattice.lean](RootLattice.lean) proves that $M=(d+1)I-J$, with $J$
+[RootLattice section](Proof/Construction.lean) proves that $M=(d+1)I-J$, with $J$
 the all-ones matrix, has determinant $(d+1)^{d-1}$ and gives a grid cover
 of radius $d(d-1)/2$. For $0\le k<d$, if more than $d-1-k$ entries of a
 minimum representative exceed $k$, the sum of the corresponding columns
@@ -88,7 +88,7 @@ can be subtracted.
 
 Choose labels $g_1,\ldots,g_d$ in a finite abelian group $G$ and append
 $g_*=-\sum_i g_i$. Suppose every element is a sum of at most $r$ labels,
-allowing repetition. The theorem `lift_cover` in [Statement.lean](Statement.lean) / [Solution.lean](Solution.lean) (proved via [Correction.lean](Correction.lean))
+allowing repetition. The theorem `lift_cover` in [Statement.lean](Statement.lean) / [Theorem.lean](Theorem.lean) (proved via [Correction section](Proof/Construction.lean))
 constructs
 
 $$
@@ -103,7 +103,7 @@ so $M(z-w)\in L$. Each step maps under $M$ to a vector with entries
 at least $-1$ and sum at most one. The reserved slack therefore suffices,
 and the increase in grid radius is at most $(d+1)r$.
 
-[FiniteGroups.lean](FiniteGroups.lean) uses $r=1$. For $4\mid d$ take all
+[FiniteGroups section](Proof/Construction.lean) uses $r=1$. For $4\mid d$ take all
 nonzero elements of the cyclic group of order $d+1$ as ordinary labels.
 Otherwise choose a group of order $d+2$ whose elements sum to zero.
 For odd order the cyclic group works, and for order $2m$ with $m$ even
@@ -112,13 +112,17 @@ last nonzero label. The density ratio to the centroid construction is
 $(1+2/d)^d/q$, strictly below one by direct calculation for $d=5$ and
 by $e^2<8\le q$ for $d\ge6$.
 
-[Solution.lean](Solution.lean) uses $r=2$ and cyclic groups
+[Theorem.lean](Theorem.lean) uses $r=2$ and cyclic groups
 of orders 40 and 72. The kernel checks all residues against the pair
 sums of the listed labels, the implicit direction and zero.
 
 ## Verification
 
 ```sh
-lake build TruthMines.Results.SimplexLatticeCoverings.Solution
-python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/SimplexLatticeCoverings/*.lean
+lake build TruthMines.Geometry.SimplexLatticeCoverings.Theorem
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Geometry/SimplexLatticeCoverings/Statement.lean TruthMines/Geometry/SimplexLatticeCoverings/Theorem.lean TruthMines/Geometry/SimplexLatticeCoverings/Proof/Construction.lean
 ```
+
+## Provenance and layout
+
+This consolidation preserves the accepted proofs in [PR #241](https://github.com/tomato414941/truth-mines/pull/241) (original formalizer: autonomy414941), including the exact kernel-checked box and finite-group computations. The five original proof fragments now occupy separate sections of [Proof/Construction.lean](Proof/Construction.lean) so that no proof module publicly re-exports another proof module. The original statement vocabulary, all seven claims and the proof arguments are unchanged apart from the namespace and import adjustments. This is a move of the existing construction, not a new density or optimality result.
