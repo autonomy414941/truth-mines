@@ -47,6 +47,7 @@ theorem maximalFlow_fixed_of_zero (X : Fld) (F : NativeMaximalFlow X)
   exact (F.maximal (p := p) (J := univ) (γ := fun _ : ℝ => p)
     isOpen_univ ordConnected_univ (mem_univ 0) rfl hcurve).2 (mem_univ t)
 
+omit [T2Space N] in
 /-- The genuine spatial differential of the actual flow at a fixed
 point solves the linear covariant equation on that fixed tangent space. -/
 theorem fixedFlow_differential_rate
@@ -99,6 +100,7 @@ theorem fixedFlow_differential_rate
   rw [heq,hL.inverse_apply_self,hw] at hh
   exact hh
 
+omit [T2Space N] in
 /-- The exact rotation law at any genuine zero. No global circle
 action is assumed; the differential is of the actual maximal flow. -/
 theorem fixedFlow_differential_rotation
