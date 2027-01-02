@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.StaticDeSitterSimpleRicciRigidity.NativeStaticRoundSouthPole
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -34,9 +35,9 @@ theorem unitPair_basis (B : E →L[ℝ] E →L[ℝ] ℝ) (_sym : ∀ u v,B u v=B
     (hv : B v v=1) (hw : B w w=1) (ho : B w v=0) :
     ∃ b : Module.Basis (Fin 2) ℝ E, b 0=v ∧ b 1=w := by
   have hv0 : v≠0 := by
-    intro he; rw [he,map_zero,zero_apply] at hv; norm_num at hv
+    intro he; rw [he,map_zero] at hv; norm_num at hv
   have hw0 : w≠0 := by
-    intro he; rw [he,map_zero,zero_apply] at hw; norm_num at hw
+    intro he; rw [he,map_zero] at hw; norm_num at hw
   have hi : LinearIndependent ℝ ![v,w] := (LinearIndependent.pair_iff' hv0).2 (by
     intro a he
     have h := congrArg (fun u:E=>B u v) he
@@ -54,22 +55,22 @@ theorem unitCircle_second_derivative (B : E →L[ℝ] E →L[ℝ] ℝ)
     (h₀ : ∀ t,B (b t) (b t)=1) (h₁ : ∀ t,B (deriv b t) (deriv b t)=1)
     (ho : ∀ t,B (deriv b t) (b t)=0) (t : ℝ) :
     deriv (deriv b) t = -b t := by
-  have hb' : ContDiff ℝ ∞ (deriv b) := hb.deriv (by simp)
+  have hb' : ContDiff ℝ ∞ (deriv b) := (contDiff_infty_iff_deriv.1 hb).2
   have hpos := (hb.differentiable (by simp) t).hasDerivAt
   have hvel := (hb'.differentiable (by simp) t).hasDerivAt
   let v := b t
   let w := deriv b t
   let z := deriv (deriv b) t
   have hrate₀ := (B.hasFDerivAt.comp_hasDerivAt t hvel).clm_apply hpos
-  change HasDerivAt (fun s=>B (deriv b s) (b s)) (B w w+B z v) t at hrate₀
+  change HasDerivAt (fun s=>B (deriv b s) (b s)) (B z v+B w w) t at hrate₀
   rw [show (fun s=>B (deriv b s) (b s))=(fun _ : ℝ=>0) from funext ho] at hrate₀
   have hzv : B z v = -1 := by
     have h := hrate₀.unique (hasDerivAt_const t (0:ℝ))
-    change B w w+B z v=0 at h
+    change B z v+B w w=0 at h
     rw [h₁ t] at h
     linarith
   have hrate₁ := (B.hasFDerivAt.comp_hasDerivAt t hvel).clm_apply hvel
-  change HasDerivAt (fun s=>B (deriv b s) (deriv b s)) (B w z+B z w) t at hrate₁
+  change HasDerivAt (fun s=>B (deriv b s) (deriv b s)) (B z w+B w z) t at hrate₁
   rw [show (fun s=>B (deriv b s) (deriv b s))=(fun _ : ℝ=>1) from funext h₁] at hrate₁
   have hzw : B z w=0 := by
     have h := hrate₁.unique (hasDerivAt_const t (1:ℝ))
@@ -98,7 +99,7 @@ theorem unitCircle_formula (B : E →L[ℝ] E →L[ℝ] ℝ)
     (h₀ : ∀ t,B (b t) (b t)=1) (h₁ : ∀ t,B (deriv b t) (deriv b t)=1)
     (ho : ∀ t,B (deriv b t) (b t)=0) (t : ℝ) :
     b t=Real.cos t • b 0 + Real.sin t • deriv b 0 := by
-  have hb' : ContDiff ℝ ∞ (deriv b) := hb.deriv (by simp)
+  have hb' : ContDiff ℝ ∞ (deriv b) := (contDiff_infty_iff_deriv.1 hb).2
   let A := fun s : ℝ => Real.cos s • b s - Real.sin s • deriv b s
   let C := fun s : ℝ => Real.sin s • b s + Real.cos s • deriv b s
   have hODE := unitCircle_second_derivative B sym hd b hb h₀ h₁ ho

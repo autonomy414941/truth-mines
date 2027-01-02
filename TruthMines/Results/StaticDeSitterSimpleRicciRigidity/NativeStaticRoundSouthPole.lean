@@ -35,6 +35,7 @@ local notation "I₂" => 𝓘(ℝ,ℝ × ℝ)
 local notation "TM" => TangentBundle I₀ N
 attribute [local instance] tangentProductCharts tangentProductManifold tangentProductT2
 
+omit [CompleteSpace E] [FiniteDimensional ℝ E] in
 /-- A smooth native real curve with zero actual velocity is constant. -/
 theorem curve_const_of_velocity_zero {γ : ℝ → N}
     (hγ : ContMDiff 𝓘(ℝ,ℝ) I₀ ∞ γ)
@@ -179,7 +180,6 @@ theorem PolarFamily.backDirection_smooth :
     exact (h.comp s hline).contDiffAt.snd
   have eq : A.backDirection = fun s => -L.inverse (F s) := by
     funext s
-    change A.backDirection s= -L.inverse (F s)
     have he : F s = -L (A.backDirection s) := A.backDirection_chart s
     rw [he,map_neg,hinv.inverse_apply_self,neg_neg]
   rw [eq]
