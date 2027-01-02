@@ -33,7 +33,7 @@ private theorem circleRadius_lintegral {g:ℝ→ℝ≥0∞}(hg:Measurable g):
   rw [lintegral_radialOrbit (k:=0) (f:=fun z:E₂=>g ‖z‖) (hg.comp continuous_norm.measurable)]
   apply lintegral_congr_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
-  rw [radialOrbit_lintegral_eq _ (hg.comp continuous_norm.measurable)]
+  rw [radialOrbit_lintegral_eq (k:=0) r (f:=fun z:E₂=>g ‖z‖) (hg.comp continuous_norm.measurable)]
   have hMass:(surfaceMeasure 2) univ=ENNReal.ofReal (2*Real.pi):=by
     rw [←surfaceMass_eq_two_pi]
     unfold surfaceMass Measure.real
@@ -133,8 +133,8 @@ theorem axisHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurable
   intro x
   have hm:Measurable (fun y:ℝ=>P (x,y)):=Pm.comp (measurable_const.prodMk measurable_id)
   change (∫⁻ z:E₂,P (x,‖z‖))≤ENNReal.ofReal (2*Real.pi)*(∫⁻ y:ℝ,ENNReal.ofReal y*P (x,y))
-  rw [circleRadius_lintegral hm,
-    ←lintegral_const_mul _ (measurable_id.ennreal_ofReal.mul hm)]
+  have hm':Measurable (fun y:ℝ=>ENNReal.ofReal y*P (x,y)):=measurable_id.ennreal_ofReal.mul hm
+  rw [circleRadius_lintegral hm,←lintegral_const_mul _ hm']
   simp_rw [ENNReal.ofReal_mul (by positivity:0≤2*Real.pi),mul_assoc]
   exact setLIntegral_le_lintegral _ _
 
@@ -159,9 +159,9 @@ private theorem split22_eq (z:E₄):euclideanTwoBlockSplit 2 2 z=(radialProj22Le
   · ext i
     rw [euclideanTwoBlockSplit_snd_apply,radialProj22Right_apply]
 
+set_option maxHeartbeats 800000 in
 /-- True two-circle Haar bound; the first radial Jacobian is
 bounded by the radius of the actual centered Euclidean ball. -/
-set_option maxHeartbeats 800000 in
 theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurable g){R:ℝ}(_hR:0<R):
     (∫⁻ z in ball (0:E₄) R,g (cornerHaarFlatPoint z))≤
       ENNReal.ofReal ((2*Real.pi)^2*R)*(∫⁻ z in flatUpperHalfDisk R,ENNReal.ofReal (z 1)*g z):=by
@@ -192,7 +192,7 @@ theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurab
   have hPm:Measurable (fun p:OrbitPlane=>ENNReal.ofReal p.2*P p):=
     measurable_snd.ennreal_ofReal.mul Pm
   rw [←weightedFlat_iterated R hg,←lintegral_const_mul _ hPm.lintegral_prod_right']
-  apply (le_trans ?_ (setLIntegral_le_lintegral _ _))
+  refine le_trans ?_ (setLIntegral_le_lintegral (Ioi (0:ℝ)) _)
   apply lintegral_mono_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   have hm:Measurable (fun y:ℝ=>P (x,y)):=Pm.comp (measurable_const.prodMk measurable_id)
