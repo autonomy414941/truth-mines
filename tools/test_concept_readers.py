@@ -166,6 +166,16 @@ class Readers(unittest.TestCase):
         self.write("lakefile.toml", 'name = "probe"\n[[lean_lib]]\nname = "TruthMines"\nglobs = ["TruthMines.+"]\n')
         self.write("lean-toolchain", (Path(__file__).resolve().parents[1] / "lean-toolchain").read_text())
         bad = "TruthMines.Analysis.Wrong"
+        good_ind = "TruthMines.Analysis.InductivePred"
+        self.write("TruthMines/Analysis/InductivePred/Statement.lean",
+                   f"module\n@[expose] public section\n"
+                   f"inductive {good_ind}.Reach : Nat → Prop\n"
+                   f"  | base : {good_ind}.Reach 0\n"
+                   f"  | step {{n : Nat}} : {good_ind}.Reach n → {good_ind}.Reach (n + 1)\n"
+                   f"def {good_ind}.Claim.reachable : Prop := {good_ind}.Reach 1\n")
+        self.write("TruthMines/Analysis/InductivePred/Theorem.lean",
+                   f"module\npublic import {good_ind}.Statement\n"
+                   f"public theorem {good_ind}.reachable : {good_ind}.Claim.reachable := .step .base\n")
         self.write("TruthMines/Analysis/Wrong/Statement.lean",
                    f"module\n@[expose] public section\ndef {bad}.Claim.bound : Prop := True\n"
                    f"def {bad}.hidden : {bad}.Claim.bound := trivial\n"
@@ -174,15 +184,17 @@ class Readers(unittest.TestCase):
                    f"module\npublic import {bad}.Statement\npublic theorem {bad}.bound : True := trivial\n")
         leaked = "TruthMines/Analysis/Wrong/Proof/Leak.lean"
         self.write(leaked, f"module\npublic import {OWNER}.Proof.Step\n")
-        build = subprocess.run(["lake", "build", OWNER+".Theorem", bad+".Theorem", bad+".Proof.Leak"], cwd=self.root,
+        build = subprocess.run(["lake", "build", OWNER+".Theorem", good_ind+".Theorem", bad+".Theorem", bad+".Proof.Leak"], cwd=self.root,
                                capture_output=True, text=True, timeout=120)
         self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
         paths = [self.root / rel for rel in [S, T, "TruthMines/Analysis/Wrong/Statement.lean",
-                                             "TruthMines/Analysis/Wrong/Theorem.lean", leaked]]
+                                             "TruthMines/Analysis/Wrong/Theorem.lean", leaked,
+                                             "TruthMines/Analysis/InductivePred/Statement.lean",
+                                             "TruthMines/Analysis/InductivePred/Theorem.lean"]]
         for compiled in (True, False):
             with self.subTest(compiled=compiled):
                 rows = verify_files(paths, compiled=compiled, require_compiled=compiled)
-                self.assertEqual([r.passed for r in rows], [True, True, False, False, False],
+                self.assertEqual([r.passed for r in rows], [True, True, False, False, False, True, True],
                                  [r.errors for r in rows])
                 self.assertIn(CLAIM, rows[0].claim_bodies)
                 self.assertIn(THM, rows[1].claim_bodies)
