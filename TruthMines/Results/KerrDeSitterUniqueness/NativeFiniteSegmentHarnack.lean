@@ -47,7 +47,7 @@ theorem uniform_segment_ratio {E:Type*}[NormedAddCommGroup E][NormedSpace ℝ E]
     rw [dist_comm,dist_eq_norm,E,norm_smul,Real.norm_eq_abs,abs_of_nonneg (by positivity),
       ←dist_eq_norm,dist_comm]
     have Hb:dist a b/(n:ℝ)≤r:=(div_le_iff₀ hn').mpr (by nlinarith)
-    simpa only [one_div,mul_comm,div_eq_mul_inv] using Hb
+    simpa only [one_div,mul_comm,mul_one,div_eq_mul_inv] using Hb
   have hchain:∀j≤n,u a≤K^j*u (z j)∧u (z j)≤K^j*u a:=by
     intro j
     induction j with
