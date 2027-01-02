@@ -302,7 +302,7 @@ theorem unitWindow_fourth_twist_source_uniform (hα:α≤1){a N:ℝ}(ha:0<a)(hN:
   let P:=productCost m
   have hP:0≤P:=by dsimp [P,productCost];positivity
   let D:=2*(P*N*N)
-  let C:=|- (1:ℝ)| *(P*D*A)+|4:ℝ| *D+|4:ℝ| *(P*(2*N)*(P*N*A+|4:ℝ| *N))
+  let C:=|- (1:ℝ)| *(P*D*A)+|(4:ℝ)| *D+|(4:ℝ)| *(P*(2*N)*(P*N*A+|(4:ℝ)| *N))
   refine ⟨C,by dsimp [C,D];positivity,?_⟩
   intro q v z hq hv hz hqc hvc hnQ hnV K hpos
   have hrec:=HA q hq K hpos
