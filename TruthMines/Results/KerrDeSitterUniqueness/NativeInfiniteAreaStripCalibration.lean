@@ -106,7 +106,7 @@ private theorem horizontalSaturated_bound {F:Fields}{R c:ℝ}(hc:0<c)
       (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.sub_const p.1
     have da:HasFDerivAt (fun z:OrbitPlane=>Real.arctan (z.1-p.1))
         ((1/(1+(z.1-p.1)^2))•ContinuousLinearMap.fst ℝ ℝ ℝ) z:=
-      (Real.hasDerivAt_arctan (z.1-p.1)).comp_hasFDerivAt z dX
+      dX.arctan
     have ds:HasFDerivAt (fun z:OrbitPlane=>Real.sin z.2)
         (Real.cos z.2•ContinuousLinearMap.snd ℝ ℝ ℝ) z:=
       (Real.hasDerivAt_sin z.2).comp_hasFDerivAt z (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
