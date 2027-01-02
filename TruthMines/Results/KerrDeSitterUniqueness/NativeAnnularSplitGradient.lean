@@ -35,6 +35,7 @@ private theorem annular_flat_max_moment {h G:Euclidean 2→ℝ}
     _≤∫⁻ x,(ENNReal.ofReal (h x))^(5:ℝ)+(ENNReal.ofReal (G x))^(5:ℝ):=by
       apply lintegral_mono
       intro x
+      change (ENNReal.ofReal (max (h x) (G x)))^(5:ℝ)≤(ENNReal.ofReal (h x))^(5:ℝ)+(ENNReal.ofReal (G x))^(5:ℝ)
       rcases le_total (h x) (G x) with H|H
       · rw [max_eq_right H]
         exact le_add_of_nonneg_left bot_le
@@ -166,8 +167,8 @@ theorem euclidean_annular_split_gradient_bound {p:ℕ}{projection:Euclidean (p+2
       refine H.trans ?_
       calc
         _≤(B/r+V x)*(2*A/d+V x):=
-          mul_le_mul (add_le_add_left (hvh x) _) (add_le_add (hgrad x hx) ((hf₀ x hxBig).trans (hvG x)))
-            (by positivity) (by positivity)
+          mul_le_mul (add_le_add (le_refl (B/r)) (hvh x)) (add_le_add (hgrad x hx) ((hf₀ x hxBig).trans (hvG x)))
+            (add_nonneg (norm_nonneg _) (norm_nonneg _)) (add_nonneg (div_nonneg hB hr.le) (hV0 x))
         _=_:=by field_simp [hd.ne',hr.ne'];ring
     have hLs:=center_source_bound hs (euclideanWeakSchauder_laplacian_continuous (hu.of_le (by simp))) hV0
       (show 0≤2*A/d+B/r by positivity) zero_le_one (show 0≤2*A*B/(d*r) by positivity)
