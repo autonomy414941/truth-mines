@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.PrefixExclusions.Statement
+public import TruthMines.Logic.PrefixExclusions.Statement
 
 /-!
 # Diagonal language and five-state reader for `PrefixExclusions`
@@ -8,7 +8,7 @@ public import TruthMines.Results.PrefixExclusions.Statement
 
 @[expose] public section
 
-namespace TruthMines.Results.PrefixExclusions
+namespace TruthMines.Logic.PrefixExclusions
 
 /-- Reported exclusions trigger their formula's whole cylinder, starting at
 the time of the report. The opposite initial bit makes the language infinite. -/
@@ -180,4 +180,22 @@ theorem recognizes_diagonal (E : Printer) : Recognizes E reader (diagonal E) := 
     · exact .inl hx
     · exact .inr ⟨t, ht, _, _, ⟨hr, rfl, rfl⟩, hx, hw⟩
 
-end TruthMines.Results.PrefixExclusions
+
+theorem negative_answer_proof : Claim.negative_answer :=
+  fun T => ⟨diagonal T.enum, diagonal_counterexample T ⟨reader, recognizes_diagonal T.enum⟩⟩
+
+theorem problem_2_4_proof : Claim.problem_2_4 := by
+  rintro ⟨T, hT⟩
+  obtain ⟨L, ⟨R, hr⟩, h1, _, hmiss⟩ := negative_answer_proof T
+  have hinf : ∀ n : ℕ, ∃ x : Word, n ≤ x.length ∧ x ∈ L := by
+    intro n
+    exact ⟨true :: List.replicate n false, by simp, h1 _⟩
+  obtain ⟨p, hp, he, k, hk, hc⟩ := hT L ⟨T.enum, R, hr⟩ hinf
+  let v := List.replicate (k - (p.length + 1)) false
+  have hv : (cone p ++ v).length = k := by
+    simp only [cone, v, List.length_append, List.length_cons, List.length_replicate]
+    omega
+  obtain ⟨hexc, hn⟩ := hmiss p hp (by rw [he]; exact fun _ => Iff.rfl) v
+  exact hn (hc _ hv hexc)
+
+end TruthMines.Logic.PrefixExclusions

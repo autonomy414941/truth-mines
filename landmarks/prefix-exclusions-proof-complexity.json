@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "prefix-exclusions-proof-complexity",
+  "title": "Negative answer to Krajíček's prefix-exclusion question in proof complexity",
+  "problem_id": "Krajíček (2025), Section 2, Problem 2.4",
+  "questions": [
+    {
+      "module": "TruthMines.Logic.PrefixExclusions.Statement",
+      "claim": "TruthMines.Logic.PrefixExclusions.Claim.negative_answer",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Logic.PrefixExclusions.Statement",
+      "claim": "TruthMines.Logic.PrefixExclusions.Claim.problem_2_4",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Logic.PrefixExclusions.Proof.Diagonal"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/jsl.2023.69",
+      "locator": "Journal of Symbolic Logic 90 (2025), 1206–1210, Section 2, Problem 2.4"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2303.10637",
+      "locator": "Section 2, Problem 2.4"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/934",
+      "locator": "Original Lean formalization, merged in c7905741a3f73fe95e0d3a230e513e756e9df78f"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/f6f2a45771fb8c815a2242ad02f5be38222f9bbd/TruthMines/Results/PrefixExclusions",
+      "locator": "Statement.lean, Diagonal.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Jan Krajíček"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #934, consolidated into Results in PR #1460)"
+  ]
+}
