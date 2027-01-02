@@ -95,3 +95,30 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces
 ## Public repository hygiene
 
 Truth Mines is a public repository. Never commit secrets, credentials, tokens, private hostnames or non-documentation IP addresses, local absolute paths, compiled binaries, or `__pycache__` directories.
+
+## Proposed concept workflow (inactive)
+
+The current layout remains mandatory until the [rollout](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md)
+enables dual admission. A PR cannot opt itself in through labels, metadata
+or workflow edits. Once enabled, apply [the concept contract](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/ARCHITECTURE.md)
+to new concept paths. Keep existing packages on their current checks until
+their own reviewed move.
+
+| Contribution | Evidence per advertised claim |
+| --- | --- |
+| Advance or sharp boundary | Exact question, closest source, new conclusion and remaining assumptions |
+| External formalization or established theorem | Source locator, correspondence to declarations, significance, absent coverage in Mathlib and this tree, attribution and licensing |
+| Unification | Two distinct current uses, common principle and the arguments or assumptions eliminated |
+| Reduction or consolidation | Named endpoints, direction, hypotheses, use sites and preserved guarantees |
+
+Add a [landmark](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md#landmark-format-v1) for each new
+claim. Distinguish question authors, solvers and formalizers. Cite prior
+answers and credit external proofs. Repeat the primary-source checks below
+for new headlines. For pure refactors check the original citations and the
+preservation of meaning and proof strength.
+
+Apply the same Ready workflow, including targeted builds, compiled audits,
+tool tests and the applicable certificate tiers. Include the expanded claim
+reports for both layouts in a mixed PR and verify all pins for the exact
+head. A successful rehearsal alone cannot qualify a change for submission.
+Separate the maintainer-reviewed admission machinery from the pilot.
