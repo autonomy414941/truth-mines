@@ -27,6 +27,7 @@ open scoped ContDiff Manifold Topology
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.Jacobi
 open TruthMines.Core.Geometry.Lorentzian.GeodesicExponential
+open TruthMines.Core.Geometry.Lorentzian.GeodesicFlow
 open TruthMines.Core.Geometry.Lorentzian.MGHD
 
 namespace TruthMines.Results.StaticDeSitterSimpleRicciRigidity.RoundJacobi
@@ -43,22 +44,21 @@ variable {γ : ℝ → N} {V : (t : ℝ) → TangentSpace I₀ (γ t)} {t : ℝ}
 native field along the actual curve. -/
 theorem smoothAt_smul_fun {f : ℝ → ℝ}
     (hf : ContDiffAt ℝ ∞ f t) (hg : ContMDiffAt 𝓘(ℝ,ℝ) I₀ ∞ γ t)
-    (hV : SmoothAt γ V t) : SmoothAt γ (fun r => f r • V r) t := by
+    (hV : SmoothAt (E := E) γ V t) : SmoothAt (E := E) γ (fun r => f r • V r) t := by
   let c := chartAt E (γ t)
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ N := IsManifold.chart_mem_maximalAtlas _
   have hp : γ t ∈ c.source := mem_chart_source _ _
   have he : chartField c γ (fun r => f r • V r) = fun r => f r • chartField c γ V r := by
     funext r
-    simp [chartField,map_smul]
+    exact map_smul _ _ _
   apply smoothAt_of_chartField hg
   rw [he]
   exact hf.smul (chartField_smoothAt c hc hp hV)
 
-omit [CompleteSpace E] in
 /-- Product rule for the actual covariant time derivative and a
 nonconstant smooth scalar. -/
 theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ}
-    (hf : DifferentiableAt ℝ f t) (hV : SmoothAt γ V t) :
+    (hf : DifferentiableAt ℝ f t) (hV : SmoothAt (E := E) γ V t) :
     alongRate D γ (fun r => f r • V r) t =
       deriv f t • V t + f t • alongRate D γ V t := by
   let c := chartAt E (γ t)
@@ -67,7 +67,7 @@ theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ}
   have dV := (chartField_smoothAt c hc hp hV).differentiableAt (by simp)
   have he : chartField c γ (fun r => f r • V r) = fun r => f r • chartField c γ V r := by
     funext r
-    simp [chartField,map_smul]
+    exact map_smul _ _ _
   have hr := hf.hasDerivAt.smul dV.hasDerivAt
   unfold alongRate
   dsimp only
@@ -181,7 +181,8 @@ theorem normal_sine_jacobi (g : PseudoRiemannianMetric I₀ N)
       field_simp [hk.ne']
       <;> ring
     rw [hz,zero_smul]
-  · simp [W,f]
+  · change (f 0) • P 0 = 0
+    simp [f]
   · rw [hrate]
     simp [c]
 
