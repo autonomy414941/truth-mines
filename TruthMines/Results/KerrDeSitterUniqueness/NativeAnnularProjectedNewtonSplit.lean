@@ -233,7 +233,7 @@ private theorem local_five_indicator {c:Euclidean 2}{r N:ℝ}
 /-- Actual annular compact Newton source and its local projected L5
 gradient majorant. The pointwise bound on the two data is allowed
 to depend on the individual fields. No global divided drift is used. -/
-theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
+theorem projected_annular_cutoff_newton_split_with_center_majorant {p:ℕ}(hp:0<p)
     {projection:Euclidean (p+2)→Euclidean 2}(hproj:Measurable projection)
     (hDist:∀x y,dist (projection x) (projection y)≤dist x y)
     {C M N B:ℝ}(hC:0≤C)(hM:0≤M)(hN:0≤N)(hB:0≤B)
@@ -253,6 +253,11 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
         let w₀:=euclideanConvolution f (gamma (p+2))
         ContDiff ℝ ∞ w₀ ∧ (∀x∈ball c (r/8),Δ w₀ x=g x) ∧
           (∀x∈ball c (r/8),|w₀ x|≤W*r^(3/5:ℝ)) ∧
+          (let P:=D.indicator (fun z=>Vp z+B+B*h z/‖z‖)
+           let I:=flatNewtonInverseConvolution r P (projection c)
+           let b:=(euclideanSurfaceMass (p+2))⁻¹*C
+           I≠⊤ ∧ ENNReal.ofReal ‖fderiv ℝ w₀ c‖≤ENNReal.ofReal b*I ∧
+             ‖fderiv ℝ w₀ c‖≤b*I.toReal) ∧
           ∃G:Euclidean 2→ℝ,Measurable G ∧ (∀z,0≤G z) ∧ (∀z∉D,G z=0) ∧
             flatPotentialMomentFive G≤ENNReal.ofReal K ∧
             ∀x∈ball c (r/8),‖fderiv ℝ w₀ x‖≤G (projection x):=by
@@ -295,39 +300,72 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
   have hF0:∀x,0≤F x:=fun x=>add_nonneg (hV0 x) (mul_nonneg (div_nonneg hB' hr.le) (hH0 x))
   have hMap:∀x∈ball c (r/4),projection x∈D:=fun x hx=>
     mem_ball.mpr ((hDist x c).trans_lt (mem_ball.mp hx))
-  have hCap:∀x∈ball c (r/4),|g x|≤F (projection x):=by
+  have hNorm:∀z∈D,3*r/4≤‖z‖:=by
+    intro z hz
+    have hd:dist z (projection c)<r/4:=mem_ball.mp hz
+    have Ht:=norm_sub_norm_le (projection c) z
+    rw [←dist_eq_norm,dist_comm] at Ht
+    change r-‖z‖≤_ at Ht
+    linarith
+  let P:=D.indicator (fun z=>Vp z+B+B*h z/‖z‖)
+  have hP:Measurable P:=((hVp.add measurable_const).add
+    ((hh.const_mul B).div continuous_norm.measurable)).indicator measurableSet_ball
+  have hP0:∀z,0≤P z:=fun z=>Set.indicator_nonneg (fun y _=>add_nonneg
+    (add_nonneg (hVp0 y) hB) (div_nonneg (mul_nonneg hB (hh0 y)) (norm_nonneg y))) z
+  have hPBound:∃J≥0,∀z,P z≤J:=by
+    obtain ⟨J,hJ,hJb⟩:=hBd
+    refine ⟨J+B+B*J/(3*r/4),by positivity,fun z=>?_⟩
+    by_cases hz:z∈D
+    · rw [show P z=Vp z+B+B*h z/‖z‖ from indicator_of_mem hz _]
+      have E₁:B*h z/‖z‖≤B*h z/(3*r/4):=
+        div_le_div_of_nonneg_left (mul_nonneg hB (hh0 z)) (by positivity) (hNorm z hz)
+      have E₂:B*h z/(3*r/4)≤B*J/(3*r/4):=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hJb z hz).2 hB) (by positivity)
+      linarith only [(hJb z hz).1,E₁,E₂]
+    · rw [show P z=0 from indicator_of_notMem hz _];positivity
+  have hPCap:∀x∈ball c (r/4),|g x|≤P (projection x):=by
     intro x hx
-    have hDx:=hMap x hx
-    have hd:dist (projection x) (projection c)<r/4:=mem_ball.mp hDx
-    have hnorm:3*r/4≤‖projection x‖:=by
-      have Ht:=norm_sub_norm_le (projection c) (projection x)
-      rw [←dist_eq_norm,dist_comm] at Ht
-      change r-‖projection x‖≤_ at Ht
-      linarith
-    have hnorm0:0<‖projection x‖:=lt_of_lt_of_le (by positivity) hnorm
-    have hd0:0<3*r/4:=by positivity
-    have E:B*h (projection x)/‖projection x‖≤(B'/r)*h (projection x):=by
-      calc
-        _≤B*h (projection x)/(3*r/4):=
-          div_le_div_of_nonneg_left (mul_nonneg hB (hh0 _)) hd0 hnorm
-        _=_:=by dsimp[B'];field_simp [hr.ne']
-    have E':Vp (projection x)+B≤2*max (Vp (projection x)) B:=by
-      linarith [le_max_left (Vp (projection x)) B,le_max_right (Vp (projection x)) B]
-    exact (hComp x hx).trans (by
-      change _≤V (projection x)+(B'/r)*H (projection x)
-      rw [show V (projection x)=2*max (Vp (projection x)) B from indicator_of_mem hDx _,
-        show H (projection x)=h (projection x) from indicator_of_mem hDx _]
-      linarith)
-  obtain ⟨gExt,hgExt,he,hfs,hfc,hfEq,hSupp,hfv⟩:=
-    annularNewtonSource_properties hr c g hg F hF0 hCap
+    rw [show P (projection x)=Vp (projection x)+B+B*h (projection x)/‖projection x‖
+      from indicator_of_mem (hMap x hx) _]
+    exact hComp x hx
+  have hPF:∀z,P z≤F z:=by
+    intro z
+    by_cases hz:z∈D
+    · rw [show P z=Vp z+B+B*h z/‖z‖ from indicator_of_mem hz _]
+      change _≤V z+(B'/r)*H z
+      rw [show V z=2*max (Vp z) B from indicator_of_mem hz _,
+        show H z=h z from indicator_of_mem hz _]
+      have E:B*h z/‖z‖≤(B'/r)*h z:=by
+        calc
+          _≤B*h z/(3*r/4):=
+            div_le_div_of_nonneg_left (mul_nonneg hB (hh0 _)) (by positivity) (hNorm z hz)
+          _=_:=by dsimp[B'];field_simp [hr.ne']
+      have E':Vp z+B≤2*max (Vp z) B:=by
+        linarith [le_max_left (Vp z) B,le_max_right (Vp z) B]
+      linarith only [E,E']
+    · rw [show P z=0 from indicator_of_notMem hz _]
+      exact hF0 z
+  obtain ⟨gExt,hgExt,he,hfs,hfc,hfEq,hSupp,hfvP⟩:=
+    annularNewtonSource_properties hr c g hg P hP0 hPCap
   let χ:ContDiffBump c:=⟨r/8,3*r/16,by positivity,by linarith⟩
   let f:=fun x=>χ x*gExt x
+  have hfv:∀x,|f x|≤F (projection x):=fun x=>(hfvP x).trans (hPF _)
   obtain ⟨hValue,hGm,hG0,hGConv,hG5⟩:=hMaj r hr hr1 V H hV hH hV0 hH0 hBound hV3 hH5
   have Hnew:=projected_annular_smooth_newton_bounds hp hr hproj hC hker F hF hF0 c f hfs hfc hSupp hfv
+  have Hp:=projected_annular_smooth_newton_bounds hp hr hproj hC hker P hP hP0 c f hfs hfc hSupp hfvP
+  have hc: c∈ball c (r/8):=mem_ball_self (by positivity)
+  let I:=flatNewtonInverseConvolution r P (projection c)
+  have hIf:I≠⊤:=flatNewtonInverseConvolution_ne_top hr P hP hPBound _
+  have hI:ENNReal.ofReal ‖fderiv ℝ (euclideanConvolution f (gamma (p+2))) c‖≤
+    ENNReal.ofReal b*I:=Hp.2.2.2 c hc
+  have hIreal:‖fderiv ℝ (euclideanConvolution f (gamma (p+2))) c‖≤b*I.toReal:=by
+    have E:=hI
+    rw [←ENNReal.ofReal_toReal hIf,←ENNReal.ofReal_mul hb] at E
+    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hb ENNReal.toReal_nonneg)).1 E
   let G:=D.indicator (fun z=>b*flatNewtonInverseMajorant r F z)
   have hG:Measurable G:=(hGm.const_mul b).indicator measurableSet_ball
   have hGpos:∀z,0≤G z:=fun z=>Set.indicator_nonneg (fun y hy=>mul_nonneg hb (hG0 y)) z
-  refine ⟨f,hfs,hfc,hSupp,hfEq,Hnew.1,?_,?_,G,hG,hGpos,?_,?_,?_⟩
+  refine ⟨f,hfs,hfc,hSupp,hfEq,Hnew.1,?_,?_,⟨hIf,hI,hIreal⟩,G,hG,hGpos,?_,?_,?_⟩
   · intro x hx
     exact (Hnew.2.1 x).trans (hfEq x hx)
   · intro x hx
@@ -355,5 +393,56 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
     have E:=Hnew.2.2.2 x hx
     rw [hGConv,←ENNReal.ofReal_mul hb] at E
     exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hb (hG0 _))).1 E
+
+/-- The earlier local Newton split, retaining its original public type. -/
+theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
+    {projection:Euclidean (p+2)→Euclidean 2}(hproj:Measurable projection)
+    (hDist:∀x y,dist (projection x) (projection y)≤dist x y)
+    {C M N B:ℝ}(hC:0≤C)(hM:0≤M)(hN:0≤N)(hB:0≤B)
+    (hker:HasFlatLiftKernelBounds projection p C):
+    ∃W≥0,∃K≥0,∀(c:Euclidean (p+2)),
+      let r:=‖projection c‖
+      let D:=ball (projection c) (r/4)
+      (0 < r) → (r ≤ 1) → ∀(Vp h:Euclidean 2→ℝ),Measurable Vp→Measurable h→
+      (∀x,0≤Vp x)→(∀x,0≤h x)→
+      (∃A≥0,∀x∈D,Vp x≤A∧h x≤A)→
+      ((∫⁻ x in D,ENNReal.ofReal (Vp x)^(3/2:ℝ))≤ENNReal.ofReal M) →
+      ((∫⁻ x in D,ENNReal.ofReal (h x)^(5:ℝ))≤ENNReal.ofReal N) →
+      ∀g:Euclidean (p+2)→ℝ,ContDiffOn ℝ ∞ g (ball c (r/4))→
+      (∀x∈ball c (r/4),|g x|≤Vp (projection x)+B+B*h (projection x)/‖projection x‖)→
+      ∃f:Euclidean (p+2)→ℝ,ContDiff ℝ ∞ f ∧ HasCompactSupport f ∧
+        (∀x∉ball c (r/4),f x=0) ∧ (∀x∈ball c (r/8),f x=g x) ∧
+        let w₀:=euclideanConvolution f (gamma (p+2))
+        ContDiff ℝ ∞ w₀ ∧ (∀x∈ball c (r/8),Δ w₀ x=g x) ∧
+          (∀x∈ball c (r/8),|w₀ x|≤W*r^(3/5:ℝ)) ∧
+          ∃G:Euclidean 2→ℝ,Measurable G ∧ (∀z,0≤G z) ∧ (∀z∉D,G z=0) ∧
+            flatPotentialMomentFive G≤ENNReal.ofReal K ∧
+            ∀x∈ball c (r/8),‖fderiv ℝ w₀ x‖≤G (projection x):=by
+  obtain ⟨W,hW,K,hK,H⟩:=projected_annular_cutoff_newton_split_with_center_majorant
+    hp hproj hDist hC hM hN hB hker
+  refine ⟨W,hW,K,hK,?_⟩
+  intro c r D hr hr1 Vp h hVp hh hVp0 hh0 hBd hVM hHM g hg hComp
+  obtain ⟨f,hfs,hfc,hSupp,hfEq,hw,hΔ,hValue,_,hGrad⟩:=
+    H c hr hr1 Vp h hVp hh hVp0 hh0 hBd hVM hHM g hg hComp
+  exact ⟨f,hfs,hfc,hSupp,hfEq,hw,hΔ,hValue,hGrad⟩
+
+/-- Actual truncated flat inverse convolution is monotone in its
+radius and in the nonnegative source majorant. -/
+theorem flatNewtonInverseConvolution_le_of_radius_source {r R:ℝ}(hrR:r≤R)
+    (V W:Euclidean 2→ℝ)(hVW:∀z,V z≤W z)(x:Euclidean 2):
+    flatNewtonInverseConvolution r V x≤flatNewtonInverseConvolution R W x:=by
+  unfold flatNewtonInverseConvolution positiveEuclideanConvolution
+  apply lintegral_mono
+  intro y
+  change ENNReal.ofReal (V y)*ENNReal.ofReal (radialPower (Ioo 0 r) (-1) (x-y))≤
+    ENNReal.ofReal (W y)*ENNReal.ofReal (radialPower (Ioo 0 R) (-1) (x-y))
+  apply mul_le_mul' (ENNReal.ofReal_le_ofReal (hVW y))
+  apply ENNReal.ofReal_le_ofReal
+  unfold radialPower
+  by_cases hy:‖x-y‖∈Ioo (0:ℝ) r
+  · rw [indicator_of_mem hy,indicator_of_mem (show ‖x-y‖∈Ioo (0:ℝ) R from
+      ⟨hy.1,hy.2.trans_le hrR⟩)]
+  · rw [indicator_of_notMem hy]
+    exact indicator_nonneg (fun t ht=>Real.rpow_nonneg ht.1.le _) _
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
