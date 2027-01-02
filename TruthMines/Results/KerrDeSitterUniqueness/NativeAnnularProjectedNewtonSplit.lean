@@ -343,6 +343,7 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
     unfold flatPotentialMomentFive
     apply lintegral_mono
     intro z
+    change ENNReal.ofReal (G z)^(5:ℝ)≤ENNReal.ofReal (b*flatNewtonInverseMajorant r F z)^(5:ℝ)
     by_cases hz:z∈D
     · rw [show G z=b*flatNewtonInverseMajorant r F z from indicator_of_mem hz _]
     · rw [show G z=0 from indicator_of_notMem hz _,ENNReal.ofReal_zero,
