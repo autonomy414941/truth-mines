@@ -195,12 +195,12 @@ theorem PolarFamily.radial_diff (θ t : ℝ) :
   have hm := mfderiv_comp t (A.map_smooth.contMDiffAt.mdifferentiableAt (by simp))
     hl.differentiableAt.mdifferentiableAt
   change (mfderiv 𝓘(ℝ,ℝ) I₀ (A.central θ) t (1:ℝ) : E) = _
-  have dline : (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t 1 : ℝ × ℝ) = (1,0) := by
+  have dline : (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t (1:ℝ) : ℝ × ℝ) = (1,0) := by
     rw [mfderiv_eq_fderiv,hl.hasFDerivAt.fderiv]
     change (1:ℝ) • ((1:ℝ),(0:ℝ)) = _
     exact one_smul ℝ _
   rw [hc,hm]
-  change (mfderiv I₂ I₀ A.map (t,θ) (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t 1) : E) = _
+  change (mfderiv I₂ I₀ A.map (t,θ) (mfderiv 𝓘(ℝ,ℝ) I₂ (fun s : ℝ=>(s,θ)) t (1:ℝ)) : E) = _
   rw [dline]
 
 /-- The genuine angular variation is the sine solution, with unit
