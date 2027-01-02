@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SixVertexInducibility.Defs
+public import TruthMines.Combinatorics.SixVertexInducibility.Statement
+import TruthMines.Combinatorics.SixVertexInducibility.Proof.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
@@ -24,7 +25,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.Results.SixVertexInducibility
+namespace TruthMines.Combinatorics.SixVertexInducibility
 
 /-- Ordered pairs `(u, v)` in `Fin n × Fin n` with `u < v`. -/
 abbrev UpperPair (n : ℕ) := { uv : Fin n × Fin n // uv.1 < uv.2 }
@@ -1261,4 +1262,4 @@ theorem graphon_witness_le_inducibility
     linarith
   exact hfinal.trans hdens
 
-end TruthMines.Results.SixVertexInducibility
+end TruthMines.Combinatorics.SixVertexInducibility

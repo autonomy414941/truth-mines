@@ -9,7 +9,7 @@ The catalogue counts below refer to the 78 open Hadamard orders up to 10000 as o
 
 ## Modules and Main Theorems
 
-- [`SignedAutomorphisms.lean`](SignedAutomorphisms.lean)
+- [`Proof/SignedAutomorphisms.lean`](Proof/SignedAutomorphisms.lean)
   - `hadamard_order_one_or_two_or_four_dvd`: any positive Hadamard order is $1$, $2$, or a
     multiple of $4$.
   - `SignedPerm.exists_diag_conj_ofPerm_of_prime_pow_eq_one` and `exists_unsignedPrimeAutData`:
@@ -35,7 +35,7 @@ The catalogue counts below refer to the 78 open Hadamard orders up to 10000 as o
     bound on possible odd-prime automorphism orders, as existence at order $2676$ and realizability
     of individual primes remain open), with primes $q > 47$ restricted to
     $(q, f) \in \{(83, 20), (107, 1), (167, 4), (191, 2), (223, 0)\}$.
-- [`NormalizerObstructions.lean`](NormalizerObstructions.lean)
+- [`Proof/NormalizerObstructions.lean`](Proof/NormalizerObstructions.lean)
   - `normalizer_multiplier_orbit_matrix_congruence`: if an order-$t p$ Hadamard matrix ($1 \le t < p$)
     with $p$ an odd prime admits a nontrivial order-$p$ signed automorphism normalized by an odd-prime order-$\ell$ signed
     automorphism with $t < \ell$ and nontrivial conjugation multiplier ($p \nmid m$ and
@@ -70,7 +70,7 @@ The catalogue counts below refer to the 78 open Hadamard orders up to 10000 as o
     whenever $p \equiv 11 \pmod{12}$ (covering $38$ catalogue entries $4p$ with prime $p$, from
     $2876 = 4 \times 719$ to $9836 = 4 \times 2459$), with sharpness witnessed at $p = 11$
     ($n = 44$) by the Hurwitz quaternion frame.
-- [`OrbitFrameLift.lean`](OrbitFrameLift.lean)
+- [`Proof/OrbitFrameLift.lean`](Proof/OrbitFrameLift.lean)
   - `blockDiagThree_mul_hadamard_isOddOrbitFrame`, `paleyHadamardOrder12_isHadamard`,
     `paleyQuaternionOrbitFrame2676_isOddOrbitFrame`, and `exists_oddOrbitFrameOrder2676`:
     proves that for any $4 \times 4$ integer matrix $Q$ with $Q Q^{\mathsf{T}} = m I_4$ and odd row
@@ -90,7 +90,7 @@ The catalogue counts below refer to the 78 open Hadamard orders up to 10000 as o
     $A$ ($A A^{\mathsf{T}} = (t p) I_t$) that lifts to a $t \times t$ family of length-$p$
     $\{\pm 1\}$ cyclic blocks $B$ ($\sum_x B_{i,j}(x) = A_{i,j}$) with vanishing periodic row
     cross-correlations off $(i = j, d = 0)$.
-- [`Statement.lean`](Statement.lean) and [`Solution.lean`](Solution.lean)
+- [`Statement.lean`](Statement.lean) and [`Theorem.lean`](Theorem.lean)
   - Declare and prove the four settled claims `Claim.oddOrbitFrameOrder2676Exists_proved`, `Claim.order2676PrimeAutomorphismSpectrumTheorem_proved`, `Claim.openHadamardOrdersForbiddenSylowNormalizersTheorem_proved`, and `Claim.fourOddFrameStabilizerSharpBoundEightTheorem_proved`.
 
 ## References
@@ -101,3 +101,18 @@ The catalogue counts below refer to the 78 open Hadamard orders up to 10000 as o
 - V. D. Tonchev, *Hadamard matrices of order 28 with automorphisms of order 13*, J. Combin. Theory Ser. A **35** (1983), 43–57; *Hadamard matrices of order 28 with automorphisms of order 7*, J. Combin. Theory Ser. A **40** (1985), 62–81.
 - R. Egan, I. Kotsireas, S. London, and P. Ó Catháin, [*Recent progress in the construction of Hadamard matrices*](https://arxiv.org/abs/2610.27175v2), November 2026.
 - R. Hanson, [*A Hadamard Matrix of Order 2396*](https://doi.org/10.5281/zenodo.24761030), Zenodo, 2 December 2026.
+
+## Landmark and Verification
+
+Landmark record: [`landmarks/hadamard-open-orders.json`](../../../landmarks/hadamard-open-orders.json).
+
+```sh
+lake build TruthMines.Combinatorics.HadamardOpenOrders.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Combinatorics/HadamardOpenOrders/Statement.lean \
+  TruthMines/Combinatorics/HadamardOpenOrders/Theorem.lean \
+  TruthMines/Combinatorics/HadamardOpenOrders/Proof/SignedAutomorphisms.lean \
+  TruthMines/Combinatorics/HadamardOpenOrders/Proof/NormalizerObstructions.lean \
+  TruthMines/Combinatorics/HadamardOpenOrders/Proof/OrbitFrameLift.lean
+python3 tools/check_concepts.py
+```

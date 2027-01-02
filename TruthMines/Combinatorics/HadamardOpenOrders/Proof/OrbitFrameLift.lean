@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.Tactic.NormNum.Prime
-public import TruthMines.Results.HadamardOpenOrders.SignedAutomorphisms
+public import TruthMines.Combinatorics.HadamardOpenOrders.Statement
+import TruthMines.Combinatorics.HadamardOpenOrders.Proof.SignedAutomorphisms
 
 /-!
 # Paley-Quaternion Odd Orbit Frames and Block-Circulant Automorphism Lifts
@@ -25,11 +26,10 @@ nontrivial order-`p` signed automorphism:
    periodic row cross-correlations vanish off `(i = j, d = 0)`.
 -/
 
-@[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.HadamardOpenOrders
+namespace TruthMines.Combinatorics.HadamardOpenOrders
 
 open scoped Matrix BigOperators
 
@@ -743,4 +743,15 @@ theorem exists_oddOrbitFrameOrder2676 :
   have h2676 : (((12 * 223 : ℕ) : ℤ)) = (2676 : ℤ) := by norm_num
   simpa [h2676] using paleyQuaternionOrbitFrame2676_isOddOrbitFrame.2
 
-end TruthMines.Results.HadamardOpenOrders
+
+public theorem oddOrbitFrameOrder2676Exists_proof :
+    Claim.oddOrbitFrameOrder2676Exists_proved :=
+  exists_oddOrbitFrameOrder2676
+
+public theorem order2676PrimeAutomorphismSpectrumTheorem_proof :
+    Claim.order2676PrimeAutomorphismSpectrumTheorem_proved :=
+  ⟨fun _ hH _ _ _ hq hqOdd haut hRq hCq hne =>
+    order2676_prime_automorphism_spectrum hq hqOdd hH haut hRq hCq hne,
+   order2676_prime223_automorphism_iff_orbitLift⟩
+
+end TruthMines.Combinatorics.HadamardOpenOrders

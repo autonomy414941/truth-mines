@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SixVertexInducibility.GraphonSampling
+public import TruthMines.Combinatorics.SixVertexInducibility.Statement
+import TruthMines.Combinatorics.SixVertexInducibility.Proof.GraphonSampling
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -20,13 +21,12 @@ the lower bound `0.0757017270` of Bo Zhang (`hexagon:2612.00672v2`, Table 1, Dec
 within `1.89 × 10⁻⁶` of the numerical `N = 8` flag-algebra SDP upper bound `0.0759651323`.
 -/
 
-@[expose] public section
 
 set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.Results.SixVertexInducibility
+namespace TruthMines.Combinatorics.SixVertexInducibility
 
 /-- Fast O(1) lookup function on `Fin 6`. -/
 def fun6 {α : Type*} (x0 x1 x2 x3 x4 x5 : α) (i : Fin 6) : α :=
@@ -461,7 +461,7 @@ private lemma fastWitnessWeightSum_blocks33 :
 `5155751507298798888562965585388193007 / 67871664982572168406250000000000000000 ≤ λ_{F_{33}}`
 (`≈ 0.075963238983789`), strictly exceeding `0.0688329004` (Bodnár et al., `arXiv:2606.00290v4`)
 and `0.0757017270` (Bo Zhang, `hexagon:2612.00672v2`). -/
-theorem graph33_inducibility_lower_bound_proof :
+public theorem graph33_inducibility_lower_bound_proof :
     (5155751507298798888562965585388193007 : ℝ) /
       67871664982572168406250000000000000000 ≤ inducibility graph33 := by
   have hmain := graphon_witness_le_inducibility graph33 (by decide : 0 < 9) a33 p33
@@ -473,7 +473,7 @@ theorem graph33_inducibility_lower_bound_proof :
 /-- Explicit strict improvement over Bo Zhang's lower bound `757017271 / 10000000000`
 (`> 0.0757017270`, `hexagon:2612.00672v2`, Table 1) and Bodnár et al.'s lower bound
 `688329004 / 10000000000` (`arXiv:2606.00290v4`, Table 3). -/
-theorem graph33_strictly_improves_prior_bounds_proof :
+public theorem graph33_strictly_improves_prior_bounds_proof :
     (688329004 : ℝ) / 10000000000 < (757017271 : ℝ) / 10000000000 ∧
     (757017271 : ℝ) / 10000000000 <
       (5155751507298798888562965585388193007 : ℝ) /
@@ -482,4 +482,4 @@ theorem graph33_strictly_improves_prior_bounds_proof :
   refine ⟨by norm_num, by norm_num, ?_⟩
   exact lt_of_lt_of_le (by norm_num) graph33_inducibility_lower_bound_proof
 
-end TruthMines.Results.SixVertexInducibility
+end TruthMines.Combinatorics.SixVertexInducibility

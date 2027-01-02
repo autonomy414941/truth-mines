@@ -24,7 +24,7 @@ This closes **$99.28\%$** of the remaining gap between Bo Zhang's lower bound an
 
 ## Construction and Proof Architecture
 
-### 1. Finite-Ensemble Rational Step-Graphon Engine (`GraphonSampling.lean`)
+### 1. Finite-Ensemble Rational Step-Graphon Engine (`Proof/GraphonSampling.lean`)
 
 To prove $\lambda_H \ge C$ unconditionally from first principles without measure-theoretic graphon machinery or `native_decide`:
 
@@ -33,7 +33,7 @@ To prove $\lambda_H \ge C$ unconditionally from first principles without measure
 
 $$\frac{\mathrm{witnessWeightSum}(a, p, Q, H, \mathrm{blocks})}{D^6 \, Q^{15}} \le \lambda_H.$$
 
-### 2. Nine-Part Witness for $F_{33}$ (`Witnesses.lean`)
+### 2. Nine-Part Witness for $F_{33}$ (`Proof/Witnesses.lean`)
 
 Previous searches missed splitting the non-clique hub neighborhood of $H_5$ into a balanced complete bipartite pair $K_{u, u}$ fully joined to a clique hub part of weight $y$, which in turn connects with fractional density $\alpha \approx 0.5506$ (`60 / 109`) to an independent pendant part of weight $z$ (allowing non-adjacent degree-2 twins $\{2, 5\}$ of $F_{33}$ to occupy the same empty side of $K_{u, u}$ while $\{0, 1\}$ span the clique hub and opposite bipartite side, and $\{4\}$ occupies the fractional pendant part). Unrolling one recursive copy of this 4-part core inside the disjoint isolated part yields the 9-part rational step graphon with:
 
@@ -45,12 +45,27 @@ Previous searches missed splitting the non-clique hub neighborhood of $H_5$ into
 
 | File | Role |
 | --- | --- |
-| `TruthMines/Results/SixVertexInducibility/Defs.lean` | `inducedCount`, `inducedDensity`, `maxInducedDensity`, `inducibility`, `inducibilityUpper`, and `graph33` ($F_{33}$) |
-| `TruthMines/Results/SixVertexInducibility/GraphonSampling.lean` | Finite-ensemble discrete graphon sampling, `S_6`-orbit disjointness, and `graphon_witness_le_inducibility` |
-| `TruthMines/Results/SixVertexInducibility/Witnesses.lean` | 9-part rational witness `(a33, p33, blocks33)` proving `graph33_inducibility_lower_bound` and `graph33_strictly_improves_prior_bounds` |
-| `TruthMines/Results/SixVertexInducibility/Statement.lean` | Transparent definitions (`inducedCount`, `inducedDensity`, `maxInducedDensity`, `inducibility`, `mkGraph`, `graph33Adj`, `graph33`) and the 2 closed `Claim.*` propositions |
-| `TruthMines/Results/SixVertexInducibility/Solution.lean` | Public theorems proving both `Claim.*` propositions in 1-to-1 bijection |
+| `TruthMines/Combinatorics/SixVertexInducibility/Proof/Defs.lean` | `inducedCount`, `inducedDensity`, `maxInducedDensity`, `inducibility`, `inducibilityUpper`, and `graph33` ($F_{33}$) |
+| `TruthMines/Combinatorics/SixVertexInducibility/Proof/GraphonSampling.lean` | Finite-ensemble discrete graphon sampling, `S_6`-orbit disjointness, and `graphon_witness_le_inducibility` |
+| `TruthMines/Combinatorics/SixVertexInducibility/Proof/Witnesses.lean` | 9-part rational witness `(a33, p33, blocks33)` proving `graph33_inducibility_lower_bound` and `graph33_strictly_improves_prior_bounds` |
+| `TruthMines/Combinatorics/SixVertexInducibility/Statement.lean` | Transparent definitions (`inducedCount`, `inducedDensity`, `maxInducedDensity`, `inducibility`, `mkGraph`, `graph33Adj`, `graph33`) and the 2 closed `Claim.*` propositions |
+| `TruthMines/Combinatorics/SixVertexInducibility/Theorem.lean` | Public theorems proving both `Claim.*` propositions in 1-to-1 bijection |
 
 ## Open Question (Prose Record)
 
 The unproved definition `Graph33InducibilityFlagUpperBoundQuestion` (`inducibilityUpper graph33 ≤ 759651323 / 10000000000`) from the retired `@[open_question]` / `TruthMines.Frontier` workflow was omitted from `Statement.lean` during consolidation into `TruthMines/Results/`.
+
+## Landmark and Verification
+
+Landmark record: [`landmarks/six-vertex-inducibility.json`](../../../landmarks/six-vertex-inducibility.json).
+
+```sh
+lake build TruthMines.Combinatorics.SixVertexInducibility.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Combinatorics/SixVertexInducibility/Statement.lean \
+  TruthMines/Combinatorics/SixVertexInducibility/Theorem.lean \
+  TruthMines/Combinatorics/SixVertexInducibility/Proof/Defs.lean \
+  TruthMines/Combinatorics/SixVertexInducibility/Proof/GraphonSampling.lean \
+  TruthMines/Combinatorics/SixVertexInducibility/Proof/Witnesses.lean
+python3 tools/check_concepts.py
+```

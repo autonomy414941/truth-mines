@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.HadamardOpenOrders.Statement
+public import TruthMines.Combinatorics.HadamardOpenOrders.Statement
 
 /-!
 # Signed Automorphisms and Prime-Order Obstructions for Real Hadamard Matrices
@@ -68,7 +68,7 @@ P. Ó Catháin (`arXiv:2610.27175v2`) and R. Hanson (`doi:10.5281/zenodo.2476103
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.HadamardOpenOrders
+namespace TruthMines.Combinatorics.HadamardOpenOrders
 
 open scoped Matrix
 
@@ -1664,4 +1664,4 @@ theorem order2676_prime_automorphism_spectrum {q : ℕ} (hq : Nat.Prime q) (hqOd
     ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ <;>
     rw [(h f hf_mem).mp hf] <;> decide
 
-end TruthMines.Results.HadamardOpenOrders
+end TruthMines.Combinatorics.HadamardOpenOrders

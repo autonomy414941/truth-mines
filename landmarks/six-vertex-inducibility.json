@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "six-vertex-inducibility",
+  "title": "Improved pure-kernel rational lower bound for the six-vertex graph inducibility of F_33",
+  "problem_id": "Bodnár–Gao–León–Liu–Pikhurko–Sun (arXiv:2606.00290v4), Table 3 open 6-vertex graph F_33; Bo Zhang (hexagon:2612.00672v2), Table 1 and Section 5.3",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.SixVertexInducibility.Statement",
+      "claim": "TruthMines.Combinatorics.SixVertexInducibility.Claim.graph33_inducibility_lower_bound",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SixVertexInducibility.Statement",
+      "claim": "TruthMines.Combinatorics.SixVertexInducibility.Claim.graph33_strictly_improves_prior_bounds",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.SixVertexInducibility.Proof.Defs"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SixVertexInducibility.Proof.GraphonSampling"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SixVertexInducibility.Proof.Witnesses"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2606.00290v4",
+      "locator": "The inducibility of 6-vertex graphs, Table 3 / guess_rows.tex (open 6-vertex graph F_33, November 2026)"
+    },
+    {
+      "kind": "hexagon",
+      "url": "https://hexagonmath.org/abs/2612.00672v2",
+      "locator": "Bo Zhang, Corrections and improved lower bounds for the inducibility of 6-vertex graphs, Table 1 and Section 5.3 (December 2026)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/333",
+      "locator": "Original Lean formalization, merged in b47683c51964b2202a5e4674e7890effeedc3cbc (consolidated into TruthMines/Results/ in PR #1454, commit 6370b86fe3802d3dbade3232e31d19a703dc92a5)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/SixVertexInducibility",
+      "locator": "Pre-migration snapshot (Statement.lean, Defs.lean, GraphonSampling.lean, Witnesses.lean, Solution.lean and README.md)"
+    }
+  ],
+  "posed_by": [
+    "Pippenger",
+    "Golumbic",
+    "Bodnár",
+    "Gao",
+    "León",
+    "Liu",
+    "Pikhurko",
+    "Sun"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #333, consolidated into Results in PR #1454)"
+  ]
+}
