@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AxisymmetricHorizonBound.Statement
+public import TruthMines.Geometry.AxisymmetricHorizonBound.Statement
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -13,7 +13,7 @@ import Mathlib.Tactic.Positivity
 noncomputable section
 open Set
 
-namespace TruthMines.Results.AxisymmetricHorizonBound
+namespace TruthMines.Geometry.AxisymmetricHorizonBound
 
 /-- Derivative of the meridional primitive, written in terms of jets.
 Here p = X, l = X'/2 + X (u'/u − P), e,b are the potentials, c,d
@@ -101,5 +101,5 @@ theorem trace_derivative (hx : ContDiffAt ℝ 2 X s) (hp : ContDiffAt ℝ 1 P s)
   have dr := ((twice hu).hasDerivAt.fun_div du hpos.ne').sub hp.differentiableAt_one.hasDerivAt
   exact ((twice hx).hasDerivAt.div_const 2).add (dx.fun_mul dr)
 
-end TruthMines.Results.AxisymmetricHorizonBound
+end TruthMines.Geometry.AxisymmetricHorizonBound
 end

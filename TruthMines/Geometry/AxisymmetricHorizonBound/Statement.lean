@@ -32,7 +32,7 @@ The formal conclusion is the inequality alone.
 noncomputable section
 open Set
 
-namespace TruthMines.Results.AxisymmetricHorizonBound
+namespace TruthMines.Geometry.AxisymmetricHorizonBound
 
 /-- Regular area coordinates, including both smooth-axis conditions. -/
 def Sphere (a : ℝ) (X : ℝ → ℝ) : Prop :=
@@ -73,5 +73,5 @@ def Claim.area_angular_momentum_charge : Prop :=
     4 * momentum a X H E B ^ 2 + q ^ 2 ≤
       a ^ 2 * ((1 - Λ * a) * (1 - Λ * a / 3) - 2 * Λ * q / 3)
 
-end TruthMines.Results.AxisymmetricHorizonBound
+end TruthMines.Geometry.AxisymmetricHorizonBound
 end

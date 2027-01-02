@@ -8,7 +8,7 @@ where a = Area/(4π), q = Q_E² + Q_B² and J includes the electromagnetic contr
 
 ## Scope and comparison with prior work
 
-The Lean theorem [area_angular_momentum_charge](Solution.lean) proves (1) from the **MOTS stability operator in area coordinates**. Its [statement](Statement.lean) quantifies over all regular coefficients satisfying the pole and centering conditions below and admitting a positive supersolution of (3). The geometric reduction to these data and the sharpness examples are provided here on paper. The theorem does not classify equality cases or require a spacetime realization of the coefficients.
+The Lean theorem `TruthMines.Geometry.AxisymmetricHorizonBound.area_angular_momentum_charge` in [Theorem.lean](Theorem.lean) proves (1) from the **MOTS stability operator in area coordinates**. Its [statement](Statement.lean) quantifies over all regular coefficients satisfying the pole and centering conditions below and admitting a positive supersolution of (3). The geometric reduction to these data and the sharpness examples are provided here on paper. The theorem does not classify equality cases or require a spacetime realization of the coefficients.
 
 * For Λ ≥ 0, M. E. Gabach Clément, J. L. Jaramillo and M. Reiris, [arXiv:1207.6761](https://arxiv.org/abs/1207.6761), Theorem 1.1, prove the Λ-independent bound 4J² + q² ≤ a². For Λ > 0, E. T. Bryden and M. A. Khuri, [arXiv:1611.10287](https://arxiv.org/abs/1611.10287), Theorem 1.1, (1.11), prove the full bound (1) for stable axisymmetric apparent horizons. Both papers also treat rigidity. We claim no new bound for Λ ≥ 0.
 * For Λ < 0, J. Hennig, [arXiv:1402.5198](https://arxiv.org/abs/1402.5198), proves (24) for Kerr–Newman–AdS and proposes a general inequality on pp. 7–8. His Theorem 1, (29), gives equality for four-dimensional stationary axisymmetric degenerate black holes with a spherical horizon and an electrovacuum neighborhood. His λ equals −Λ/3.
@@ -85,3 +85,23 @@ These are regular sphere data. With Y=F X, Lu=0 is equivalent to
     F Y'' − 2k²s Y' + 2k² Y = −2Λ a² F² − 2q(1+k²)²,
 
 as |z'|²=q(1+k²)²/F². Substitution of the polynomial Y works by k² B₀=A₀. Thus all the squares and R vanish. By nonnegativity of the quadratic in (5) for every parameter, this k is its minimizer and (1) is an equality. These checks explain sharpness in the reduced model. Only the universal inequality (1) is a formal claim.
+
+## Files and verification
+
+- [Statement.lean](Statement.lean): `module` specification defining `Sphere`, `jacobi`, `Stable`, `momentum`, and `Claim.area_angular_momentum_charge`.
+- [Proof/Squares.lean](Proof/Squares.lean): `module` proof establishing the local square identity (`rate_bound`), Jacobi reduction (`reduce_jacobi`), and derivative identities (`flux_derivative`, `trace_derivative`).
+- [Proof/Meridian.lean](Proof/Meridian.lean): `module` proof integrating along the meridian (`integrate_meridian`), evaluating the pole jump (`jump`), optimizing the parameter (`minimize`), and proving `area_angular_momentum_charge_proof`.
+- [Theorem.lean](Theorem.lean): `module` gateway proving `area_angular_momentum_charge : Claim.area_angular_momentum_charge`.
+- Landmark record: [landmarks/axisymmetric-horizon-bound.json](../../../landmarks/axisymmetric-horizon-bound.json).
+
+To build and verify this concept from the repository root:
+
+```bash
+lake build TruthMines.Geometry.AxisymmetricHorizonBound.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Geometry/AxisymmetricHorizonBound/Statement.lean \
+  TruthMines/Geometry/AxisymmetricHorizonBound/Theorem.lean \
+  TruthMines/Geometry/AxisymmetricHorizonBound/Proof/Squares.lean \
+  TruthMines/Geometry/AxisymmetricHorizonBound/Proof/Meridian.lean
+python3 tools/check_concepts.py
+```
