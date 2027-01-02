@@ -326,7 +326,8 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
   have dw:DifferentiableAt ℝ (frameD N v) q:=((dN 0).mul (dV 0)).add ((dN 1).mul (dV 1))
   have dwcurv:DifferentiableAt ℝ wcurv q:=by
     change DifferentiableAt ℝ (fun p=>frameD N v p/v p) q
-    exact dw.div (hv.differentiableAt (by norm_num)) v0.ne'
+    simp only [div_eq_mul_inv]
+    exact dw.mul ((hasDerivAt_inv v0.ne').differentiableAt.comp q (hv.differentiableAt (by norm_num)))
   have hsplit:frameD N (infiniteLapseMeanCurvature a v θ) q=
       frameD N κ q+frameD N wcurv q:=by
     have D(i:OrbitSlot):orbitD i (infiniteLapseMeanCurvature a v θ) q=
