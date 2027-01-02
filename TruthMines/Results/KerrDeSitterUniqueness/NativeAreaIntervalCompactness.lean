@@ -19,6 +19,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Set Metric Filter Function
 open scoped Topology NNReal BoundedContinuousFunction
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterUniqueness.AreaMetric
 
 def areaInteriorInterval (τ:ℝ):Set AreaUnitInterval:=
@@ -133,7 +134,7 @@ theorem area_unitInterval_local_uniform_subsequence
     have hp:∀ᶠ n in atTop,f m k≤ψ n:=hψ.tendsto_atTop.eventually (eventually_ge_atTop _)
     filter_upwards [hsub m,hp] with n hn hg x hx
     obtain ⟨i,hi⟩:=hn
-    have hki:k≤i:=by
+    have hki : k ≤ i := by
       by_contra! H
       have ht:=hf m H
       rw [hi] at ht
