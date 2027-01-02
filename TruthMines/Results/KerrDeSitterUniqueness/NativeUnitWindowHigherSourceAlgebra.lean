@@ -70,7 +70,7 @@ private theorem rep_sub {N M:ℝ}{f g:Plane→ℝ}
 
 private theorem rep_smul {N:ℝ}{f:Plane→ℝ}(a:ℝ)
     (h:Rep (m:=m) (α:=α) K N f):
-    Rep (m:=m) (α:=α) K (|a|*N) (fun x=>a*f x):=by
+    Rep (m:=m) (α:=α) K (|a| *N) (fun x=>a*f x):=by
   obtain ⟨u,hu,hb⟩:=h
   refine ⟨a•u,?_,?_⟩
   · intro x hx
@@ -170,7 +170,8 @@ private theorem coordinate_rep (hα:α≤1)(i:Fin 2):
       Rep (m:=m) (α:=α) K A (fun x=>x i):=by
   let b:ContDiffBump (0:Plane):=⟨1,2,by norm_num,by norm_num⟩
   let f:Plane→ℝ:=fun x=>b x*x i
-  have hf:ContDiff ℝ ∞ f:=b.contDiff.mul (EuclideanSpace.proj i).contDiff
+  have hp:ContDiff ℝ ∞ (fun x:Plane=>x i):=(EuclideanSpace.proj i:Plane→L[ℝ]ℝ).contDiff
+  have hf:ContDiff ℝ ∞ f:=b.contDiff.mul hp
   have hc:HasCompactSupport f:=b.hasCompactSupport.mul_right
   let U:B m α:=BoundedHolder.ofFun f (hasBoundedHolder_of_compactSupport hα hf hc)
   refine ⟨‖U‖,norm_nonneg _,fun K hK=>⟨U,?_,le_rfl⟩⟩
@@ -269,7 +270,7 @@ theorem unitWindow_regular_log_source_uniform (hα:α≤1)(lapse:Bool){a N:ℝ}(
   let P:=productCost m
   have hP:0≤P:=by dsimp [P,productCost];positivity
   let L:ℝ:=if lapse then 2 else -2
-  let C:=|-(1/2:ℝ)|*N+|L|*N+P*(2*(P*N*N))*A+P*N*A
+  let C:=|-(1/2:ℝ)| *N+|L| *N+P*(2*(P*N*N))*A+P*N*A
   refine ⟨C,by dsimp [C];positivity,?_⟩
   intro q f hq hf Q T h hnQ hnT hnH K hpos
   have hrec:=HA q hq K hpos
@@ -301,7 +302,7 @@ theorem unitWindow_fourth_twist_source_uniform (hα:α≤1){a N:ℝ}(ha:0<a)(hN:
   let P:=productCost m
   have hP:0≤P:=by dsimp [P,productCost];positivity
   let D:=2*(P*N*N)
-  let C:=|- (1:ℝ)|*(P*D*A)+|4:ℝ|*D+|4:ℝ|*(P*(2*N)*(P*N*A+|4:ℝ|*N))
+  let C:=|- (1:ℝ)| *(P*D*A)+|4:ℝ| *D+|4:ℝ| *(P*(2*N)*(P*N*A+|4:ℝ| *N))
   refine ⟨C,by dsimp [C,D];positivity,?_⟩
   intro q v z hq hv hz hqc hvc hnQ hnV K hpos
   have hrec:=HA q hq K hpos
