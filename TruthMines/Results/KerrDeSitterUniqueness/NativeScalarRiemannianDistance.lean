@@ -39,9 +39,12 @@ theorem riemannianEDist_lower_of_scalar_differential (f:M→ℝ)(hf:ContMDiff I 
   have hg:ContDiff ℝ 1 g:=contMDiff_iff_contDiff.mp (hf.comp hγ)
   have hF:ContDiff ℝ 1 F:=contDiff_const.mul hg
   have hder(t:ℝ):deriv g t=mvfderiv I f (γ t) (mfderiv IR I γ t 1):=by
-    change deriv (f∘γ) t=mfderiv I IR f (γ t) (mfderiv IR I γ t 1)
-    rw [←fderiv_apply_one_eq_deriv,←mfderiv_eq_fderiv,
-      mfderiv_comp_apply t (hf.mdifferentiableAt (by simp)) (hγ.mdifferentiableAt (by simp))]
+    have D:=mvfderiv_comp_apply t (hf.mdifferentiableAt (by simp))
+      (hγ.mdifferentiableAt (by simp)) (1:TangentSpace IR t)
+    rw [mvfderiv_eq_fderiv,ContinuousLinearMap.comp_apply] at D
+    change fderiv ℝ (f∘γ) t 1=mvfderiv I f (γ t) (mfderiv IR I γ t 1) at D
+    rw [fderiv_apply_one_eq_deriv] at D
+    exact D
   have hFder(t:ℝ):deriv F t=c*deriv g t:=
     ((hg.differentiable (by simp) t).hasDerivAt.const_mul c).deriv
   have hNorm(t:ℝ):‖deriv F t‖ₑ≤‖mfderiv IR I γ t 1‖ₑ:=by
