@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.GaussLucas
 public import Mathlib.Algebra.Polynomial.Div
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.Statement
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
 
 /-!
 # Higher-Derivative Sendov Extremal Radii, Iterated Gauss–Lucas, and Peripheral-Zero Disks
@@ -35,7 +35,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovAsymptotics
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial
 open Polynomial
@@ -1103,4 +1103,4 @@ theorem sendovNormalizedRadius_eq_higherDerivSendovRadius {n s : ℕ}
       nlinarith
     linarith
 
-end TruthMines.Results.HigherDerivativeSendovAsymptotics
+end TruthMines.Analysis.PolynomialDerivativeZeros

@@ -1,19 +1,32 @@
 module
 
-public import TruthMines.Results.HigherDerivativeSendovCodimensionTwo.Statement
-import TruthMines.Results.HigherDerivativeSendovCodimensionTwo.ChiralEvenDisproof
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.ShiftedTrinomialLowerBound
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.WeightedOriginKernel
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.AsymptoticSendovConjecture
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.CodimensionTwoUpperBound
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.ChiralEvenDisproof
 
 /-!
-# Solutions for Higher-Derivative Sendov Codimension-Two Conjectures
+# Theorems on Higher-Derivative Extremal Radii of Complex Polynomials
 -/
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial
 open Polynomial
-open TruthMines.Results.HigherDerivativeSendovAsymptotics
+
+public theorem sendovConjectureFiveAsymptoticLimit :
+    Claim.sendovConjectureFiveAsymptoticLimit :=
+  fun _ hs1 => tendsto_sendovNormalizedRadius_one hs1
+
+public theorem higherDerivativeSendovTwoSidedBounds :
+    Claim.higherDerivativeSendovTwoSidedBounds :=
+  ⟨fun _ _ hs2 hsn => one_add_inv_linear_lt_sendovNormalizedRadius hs2 hsn,
+   fun _ _ hs2 hr6 hrfac => (sendovNormalizedRadius_two_sided_sandwich hs2 hr6 hrfac).2⟩
 
 public theorem sendovOddCodimensionTwoConjecture :
     Claim.sendovOddCodimensionTwoConjecture :=
@@ -42,4 +55,4 @@ public theorem sendovEvenCodimensionTwoConjecture_disproved :
   dsimp only at h2 hlt hle
   linarith
 
-end TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+end TruthMines.Analysis.PolynomialDerivativeZeros

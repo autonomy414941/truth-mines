@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.HigherDerivativeSendovCodimensionTwo.CodimensionTwoUpperBound
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.CodimensionTwoUpperBound
 
 /-!
 # Disproof of Sendov's 2002 Even-Degree Codimension-2 Conjecture via Chiral Unit-Circle Polynomials
@@ -43,11 +45,10 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial
 open Polynomial
-open TruthMines.Results.HigherDerivativeSendovAsymptotics
 
 /-! ## Closed-form chiral three-point unit-circle family for `n = 2 m + 2` -/
 
@@ -431,4 +432,4 @@ theorem sendov_even_codimTwo_conjecture_false_for_all_ge_six {m : ℕ} (hm2 : 2 
   rw [hsub]
   exact lt_of_lt_of_le hstrict (chiral_le_sendovNormalizedRadius_even (by omega))
 
-end TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+end TruthMines.Analysis.PolynomialDerivativeZeros
