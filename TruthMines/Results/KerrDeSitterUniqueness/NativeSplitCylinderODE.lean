@@ -118,9 +118,9 @@ theorem splitCylinder_alpha_quadratic {α:ℝ→ℝ}{C:ℝ}(hC:C≠0)
     have H:=((hda z hz).pow 2).add ((hasDerivAt_const z (C^2)).div ((ha z hz).pow 2)
       (pow_ne_zero _ (hp z hz).ne'))
     convert H using 1
-    change 0=2*deriv α z*deriv (deriv α) z+
-      (0*(α z)^2-C^2*(2*α z*deriv α z))/((α z)^2)^2
     rw [hEq z hz]
+    simp only [Pi.pow_apply]
+    norm_num
     field_simp [(hp z hz).ne']
     ring
   have hE:∀z∈splitPolarInterval,E z=k:=splitPolar_const
