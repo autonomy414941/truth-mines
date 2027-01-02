@@ -30,7 +30,7 @@ theorem fixedSpin_limitFamily_nonempty_of_unbounded_modulus {Λ J a0 A δ η:ℝ
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hη:0<η)(hηπ:η≤Real.pi)(ha0:0≤a0)
     (hbad:¬∃M>0,∀S:Space,fixedSpinWindow Λ J a0 A S→S.μ≤M):
     (ActualTranslatedCylinderLimitFamily η Λ J a0 A).Nonempty:=by
-  push_neg at hbad
+  push Not at hbad
   choose S hS hμ using fun n:ℕ=>hbad ((n:ℝ)+1) (by positivity)
   let T:∀n,GlobalTwist (S n):=fun n=>Classical.choice (globalTwist_exists (S n))
   let c:ℕ→ℝ:=fun n=>(S n).μ*Real.pi/2
