@@ -44,6 +44,7 @@ private theorem actual_axis_v_match (S:Space)(north:Bool)(c:ℝ)(p:OrbitPlane)(h
   rw [cornerPositiveSineRatio_eq hp,Real.log_mul hs.ne' (vProfile_pos S _).ne',H]
   change Real.log (sineRatio p.1)+Real.log (S.v₀ (nativeOpenAxisChart S north c (microscopicEuclidean (p.2,p.1))))=_
   rw [add_comm]
+  rfl
 
 private theorem actual_corner_v_match (S:Space)(right north:Bool)(p:OrbitPlane)(hp:|p.2|≤1/4):
     cornerPhysicalVLog S right north p=
@@ -67,6 +68,7 @@ private theorem actual_corner_v_match (S:Space)(right north:Bool)(p:OrbitPlane)(
   change Real.log (sineRatio p.2)+Real.log (S.v₀ (nativeOpenAxisChart S north
     (if right then S.μ*Real.pi else 0) (microscopicEuclidean p)))=_
   rw [add_comm]
+  rfl
 
 private theorem actualAxialWeighted_restrict (S:Space)(north:Bool)(c:ℝ)
     {r R M:ℝ}(hrR:r≤R)
@@ -92,14 +94,14 @@ private theorem ofReal_weighted_axial_integral (S:Space)(north:Bool)(c r:ℝ)
   rw [ENNReal.ofReal_mul hz.2.le]
 
 private theorem actual_axis_lift_abs_bound (S:Space)(north:Bool)(c:ℝ){r M:ℝ}
-    (hr:0<r)(hrcap:r≤1/4)(hM0:0≤M)
+    (_hr:0<r)(hrcap:r≤1/4)(hM0:0≤M)
     (hi:IntegrableOn (fun z=>z 1*|nativeUnitWindowAxialLog S north c z|) (flatUpperHalfDisk r))
     (hm:(∫z in flatUpperHalfDisk r,z 1*|nativeUnitWindowAxialLog S north c z|)≤M):
     IntegrableOn (fun z=>|lift3 (axisPhysicalVLog S north c) z|) (ball (0:E₃) r)∧
       (∫z in ball (0:E₃) r,|lift3 (axisPhysicalVLog S north c) z|)≤2*Real.pi*M:=by
   let V:=lift3 (axisPhysicalVLog S north c)
   let g:E₂→ℝ≥0∞:=fun z=>ENNReal.ofReal |nativeUnitWindowAxialLog S north c z|
-  have hg:Measurable g:=(actualAxialLog_measurable S north c).abs.ennreal_ofReal
+  have hg:Measurable g:=(continuous_abs.measurable.comp (actualAxialLog_measurable S north c)).ennreal_ofReal
   have hVI:IntegrableOn (fun z=>|V z|) (ball (0:E₃) r):=
     ((lift3_smooth (axisPhysicalVLog_smooth S north c) (axisPhysicalVLog_even S north c)).continuous.abs.continuousOn.integrableOn_compact
       (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
@@ -119,7 +121,7 @@ private theorem actual_axis_lift_abs_bound (S:Space)(north:Bool)(c:ℝ){r M:ℝ}
         from ofReal_weighted_axial_integral S north c r hi] at H
   refine ⟨hVI,(ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by positivity) hM0)).mp ?_⟩
   rw [ENNReal.ofReal_mul (by positivity)]
-  exact H.trans (mul_le_mul_left' (ENNReal.ofReal_le_ofReal hm) _)
+  exact H.trans (mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal hm))
 
 private theorem actual_corner_lift_abs_bound (S:Space)(right north:Bool){r M:ℝ}
     (hr:0<r)(hrcap:r≤1/4)(hM0:0≤M)
@@ -131,7 +133,7 @@ private theorem actual_corner_lift_abs_bound (S:Space)(right north:Bool){r M:ℝ
   let c:=if right then S.μ*Real.pi else 0
   let V:=lift22 (cornerPhysicalVLog S right north)
   let g:E₂→ℝ≥0∞:=fun z=>ENNReal.ofReal |nativeUnitWindowAxialLog S north c z|
-  have hg:Measurable g:=(actualAxialLog_measurable S north c).abs.ennreal_ofReal
+  have hg:Measurable g:=(continuous_abs.measurable.comp (actualAxialLog_measurable S north c)).ennreal_ofReal
   have hVI:IntegrableOn (fun z=>|V z|) (ball (0:E₄) r):=
     ((lift22_smooth (cornerPhysicalVLog_smooth S right north) (cornerPhysicalVLog_even S right north)).continuous.abs.continuousOn.integrableOn_compact
       (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
@@ -142,7 +144,8 @@ private theorem actual_corner_lift_abs_bound (S:Space)(right north:Bool){r M:ℝ
         simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le (cornerHaarFlatPoint z) (1:Fin 2)
       rw [cornerHaarFlatPoint_norm] at H
       exact H.trans ((mem_ball_zero_iff.mp hz).le.trans hrcap)
-    unfold V lift22 pairedRadialLift g cornerHaarFlatPoint c
+    change ENNReal.ofReal |cornerPhysicalVLog S right north (radialPoint22 z)| =
+      ENNReal.ofReal |nativeUnitWindowAxialLog S north c (microscopicEuclidean (radialPoint22 z))|
     rw [actual_corner_v_match S right north (radialPoint22 z) hp]
   have H:=cornerHaarFlatPoint_weighted_lintegral hg hr
   rw [←lintegral_congr_ae hE,←ofReal_integral_eq_lintegral_ofReal hVI (Eventually.of_forall fun _=>abs_nonneg _),
@@ -151,7 +154,7 @@ private theorem actual_corner_lift_abs_bound (S:Space)(right north:Bool){r M:ℝ
         from ofReal_weighted_axial_integral S north c r hi] at H
   refine ⟨hVI,(ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by positivity) hM0)).mp ?_⟩
   rw [ENNReal.ofReal_mul (by positivity)]
-  exact H.trans (mul_le_mul_left' (ENNReal.ofReal_le_ofReal hm) _)
+  exact H.trans (mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal hm))
 
 /-- The genuine actual centered Haar L1 moments at one uniform
 radius, also valid for every smaller positive radius. Both
