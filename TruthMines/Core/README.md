@@ -109,7 +109,6 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Dynamics
 
 * [CircleRotation/](Dynamics/CircleRotation/README.md) — Poincaré theory of orientation-preserving circle homeomorphisms on `AddCircle 1`: degree-`1` lifting, rotation number and $C^0$ continuity, rational periodic-orbit structure, and irrational semiconjugacy, unique minimal set, Cantor/circle dichotomy, and conjugacy (Katok–Hasselblatt Ch. 11)
-* [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
 * [Sharkovsky/](Dynamics/Sharkovsky/README.md) — canonical Sharkovsky linear order on $\mathbb{N}_+$, interval Markov-graph periodic-orbit realization, Štefan's odd-period theorem, periodic-point half of Li–Yorke Period-3, and Sharkovsky's forcing theorem on $\mathbb{R}$ and $[a, b]$
 * [TopologicalDynamics/](Dynamics/TopologicalDynamics/README.md) — Birkhoff recurrence and minimal compact subsystems, the compact right-topological Ellis enveloping semigroup (idempotents, minimal left ideals, proximal pairs, Auslander–Ellis theorem), and the Furstenberg–Weiss topological multiple recurrence theorem (homeomorphism, minimal open-set, metric, and multiply-recurrent-point forms)
 

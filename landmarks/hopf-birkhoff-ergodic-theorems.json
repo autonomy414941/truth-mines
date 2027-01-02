@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "hopf-birkhoff-ergodic-theorems",
+  "title": "Maximal, pointwise, and L1 mean ergodic theorems for measure-preserving transformations",
+  "questions": [
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_partial_sum_algebraic_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.measure_preserving_average_and_invariants_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_ergodic_finite_sandwich",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_ergodic",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_ergodic_invariant_thresholds",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.pointwise_ergodic_condExp",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.mean_ergodic_L1_condExp",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.ergodic_space_average_convergence",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.ergodic_visit_frequency",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Proof.MaximalErgodic"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Proof.BirkhoffErgodic"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1073/pnas.17.12.656",
+      "locator": "G. D. Birkhoff, Proc. Natl. Acad. Sci. USA 17 (1931), 656-660"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1512/iumj.1954.3.53002",
+      "locator": "E. Hopf, J. Ration. Mech. Anal. 3 (1954), 13-45"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1512/iumj.1965.14.14027",
+      "locator": "A. M. Garsia, J. Math. Mech. 14 (1965), 381-382"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/2018",
+      "locator": "Original Lean formalization, merged in 1a2e8343212c87345571855263661f8cb1556b3a"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/1a2e8343212c87345571855263661f8cb1556b3a/TruthMines/Core/Dynamics/Ergodic",
+      "locator": "Pre-migration legacy Core subtree TruthMines/Core/Dynamics/Ergodic"
+    }
+  ],
+  "solved_by": [
+    "George David Birkhoff",
+    "Eberhard Hopf",
+    "Adriano M. Garsia"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #2018)"
+  ]
+}
