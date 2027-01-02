@@ -2,13 +2,13 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.NativeOpticalFamily
-public import TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.Endpoint
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldFlow.CompactEscape
 import Mathlib.Tactic
 
 /-! # Smooth native exponential families at finite affine endpoints
 
-A genuine maximal geodesic which has an endpoint in the original
-manifold extends there. The open exponential domain and the compact
+The genuine compact-phase escape criterion forces a missing
+finite affine endpoint to be in the original native domain. The open exponential domain and the compact
 initial arc then give one joint smooth extension. These statements
 retain the actual connection, initial data and maximal-geodesic
 witness, rather than treating a local coordinate family as already
@@ -84,24 +84,7 @@ theorem smooth_geodesic_family_near_time {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsOpen 
   · intro z hz
     exact family_radial D hreg q n (z:=(z.1,z.2)) (inc hz).2
 
-/-- The genuine position limit of each maximal trajectory at the
-finite affine endpoint suffices; there is no artificial extension
-of an undefined coordinate trajectory. -/
-theorem smooth_geodesic_family_near_endpoint {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsOpen J)
-    (Jsub:Icc (0:ℝ) 1⊆J)(hq:ContDiffOn ℝ ∞ q J)(hn:ContDiffOn ℝ ∞ n J)
-    (τb:ℝ)
-    (hcl:∀s∈Icc (0:ℝ) 1,τb∈closure (geodesicTimeDomain D hreg (planeTangent (q s) (n s))))
-    (hlim:∀s∈Icc (0:ℝ) 1,∃p:Plane,
-      Tendsto (maximalGeodesic D hreg (planeTangent (q s) (n s)))
-        (𝓝[geodesicTimeDomain D hreg (planeTangent (q s) (n s))] τb) (𝓝 p)):
-    NativeGeodesicFamilyAtTime D hreg q n J τb := by
-  have hEnd:∀s∈Icc (0:ℝ) 1,τb∈geodesicTimeDomain D hreg (planeTangent (q s) (n s)):=by
-    intro s hs
-    obtain ⟨p,hp⟩:=hlim s hs
-    exact geodesic_endpoint_mem D hreg (planeTangent (q s) (n s)) (hcl s hs) hp
-  exact smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb hEnd
-
-/-- The alternative genuine compact-phase criterion for the same
+/-- The genuine compact-phase criterion for the same
 native family. Compactness is in the actual tangent bundle, not in a
 set of independently assigned velocity numbers. -/
 theorem smooth_geodesic_family_near_endpoint_of_compact_phase {q n:ℝ→Plane}{J:Set ℝ}(Jo:IsOpen J)
@@ -119,7 +102,10 @@ theorem smooth_geodesic_family_near_endpoint_of_compact_phase {q n:ℝ→Plane}{
     let :(𝓝[geodesicTimeDomain D hreg u] τb).NeBot:=mem_closure_iff_nhdsWithin_neBot.1 cl
     by_contra he
     obtain ⟨K,hK,hφ⟩:=hphase s hs
-    have escape:=geodesic_phase_escape D hreg u he hK
+    have missing:(τb,u)∉(maximalGeodesicFlow D hreg).domain:=he
+    have escape:∀ᶠ t in 𝓝[geodesicTimeDomain D hreg u] τb,
+        (maximalGeodesicFlow D hreg).flow t u∉K:=
+      (maximalGeodesicFlow D hreg).eventually_escape_compact missing hK
     obtain ⟨t,ht,hnt⟩:=(hφ.and escape).exists
     exact hnt ht
   exact smooth_geodesic_family_near_time D hreg Jo Jsub hq hn τb hEnd
