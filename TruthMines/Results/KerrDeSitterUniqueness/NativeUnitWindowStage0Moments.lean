@@ -98,12 +98,11 @@ private theorem physical_weighted_logs_le_window (S:Space)(T:GlobalTwist S)
         apply mul_le_mul_of_nonneg_left _ hs
         linarith [compactnessEnergy_nonneg S T p])) S.μ_pos.le
 
-/-- Uniform actual weighted L1 and potential 3/2 moments on a fixed
-physical half-disk at any longitudinal center of the closed principal
-interval, with either inward axis. This is exactly two of the inputs
-to the conditional Green estimate. The remaining regular axial and
-twist inputs are not claimed here. -/
-theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
+/-- The same Stage-0 estimate also retains the weighted L1 moment
+of the regular axial logarithm on the identical reflected half-disk.
+This is a joint actual moment estimate; no derivative energy of the
+regular axial logarithm or twist estimate is inferred. -/
+theorem fixedSpin_unitWindow_axis_stage0_moments_with_axialLog {Λ J A δ:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
     ∃R>0,2*R<Real.pi∧∃M≥0,∃Np≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
@@ -114,7 +113,9 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
       IntegrableOn (fun z=>z 1*|w z|) D∧
       (∫z in D,z 1*|w z|)≤M∧
       IntegrableOn (fun z=>Q z^(3/2:ℝ)) D∧
-      (∫z in D,Q z^(3/2:ℝ))≤Np:=by
+      (∫z in D,Q z^(3/2:ℝ))≤Np∧
+      IntegrableOn (fun z=>z 1*|nativeUnitWindowAxialLog S north c z|) D∧
+      (∫z in D,z 1*|nativeUnitWindowAxialLog S north c z|)≤M:=by
   obtain ⟨η,hη,hηδ,C,hC,HP⟩:=fixedSpin_full_physical_clipped_unit_expThree_uniform
     (A:=A) hΛ hJ hδ hδπ
   obtain ⟨ε,hε,Hfloor⟩:=fixedSpin_modulus_floor hΛ hJ
@@ -210,6 +211,15 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
       have he:|z 1|≤‖z‖:=by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le z (1:Fin 2)
       exact he.trans_lt ((by simpa only [mem_closedBall,dist_zero_right] using hz:‖z‖≤R).trans_lt
         (by linarith [Real.pi_pos])))
+  let v:=nativeUnitWindowAxialLog S north c
+  have hvC:ContinuousOn v (closedBall (0:E₂) R):=
+    (nativeUnitWindowAxialLog_smoothOn S north c).continuousOn.mono (fun z hz=>by
+      have he:|z 1|≤‖z‖:=by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le z (1:Fin 2)
+      exact he.trans_lt ((by simpa only [mem_closedBall,dist_zero_right] using hz:‖z‖≤R).trans_lt
+        (by linarith [Real.pi_pos])))
+  have hVI:IntegrableOn (fun z=>z 1*|v z|) D:=
+    (((EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).continuous.continuousOn.mul hvC.abs).integrableOn_compact
+      (isCompact_closedBall _ _)).mono_set hDs
   have hWI:IntegrableOn (fun z=>z 1*|w z|) D:=
     (((EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).continuous.continuousOn.mul hwC.abs).integrableOn_compact
       (isCompact_closedBall _ _)).mono_set hDs
@@ -238,12 +248,34 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
         have h1:=mul_le_mul_of_nonneg_right hsin (show 0≤|S.a p|+|regularLogV S p| by positivity)
         have h2:=mul_le_mul_of_nonneg_right hy1 hB0
         nlinarith
+  have pointV(z:E₂)(hz:z∈D):z 1*|v z|≤Real.pi*F (Amap z)+R*B:=by
+    obtain ⟨hy0,hy1⟩:=coords z hz
+    have hs:Real.sin (physicalTargetPoint S (Amap z)).2=Real.sin (z 1):=by
+      change Real.sin (nativeOpenAxisChart S north c z).2=_
+      rw [nativeOpenAxisChart_coords]
+      cases north <;> simp [Real.sin_pi_sub]
+    have hyS:0≤Real.sin (z 1):=Real.sin_nonneg_of_nonneg_of_le_pi hy0.le (by linarith [Real.pi_pos])
+    have hh:=mul_le_mul_of_nonneg_left (Real.mul_le_sin hy0.le (by linarith [Real.pi_pos])) Real.pi_pos.le
+    have e:Real.pi*(2/Real.pi*z 1)=2*z 1:=by field_simp [Real.pi_ne_zero]
+    rw [e] at hh
+    have hsin:z 1≤Real.pi*Real.sin (z 1):=by linarith
+    have hlog:|Real.log (sineRatio (z 1))|≤B:=hB ⟨hy0.le,hy1⟩
+    let p:=nativeOpenAxisChart S north c z
+    have htri:|v z|≤(|S.a p|+|regularLogV S p|)+B:=by
+      change |regularLogV S p+Real.log (sineRatio (z 1))|≤_
+      linarith [abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1))),abs_nonneg (S.a p)]
+    change _≤Real.pi*(|Real.sin p.2| * (|S.a p|+|regularLogV S p|))+R*B
+    rw [show Real.sin p.2=Real.sin (z 1) from hs,abs_of_nonneg hyS]
+    calc
+      _≤z 1*((|S.a p|+|regularLogV S p|)+B):=mul_le_mul_of_nonneg_left htri hy0.le
+      _≤_:=by
+        have h1:=mul_le_mul_of_nonneg_right hsin (show 0≤|S.a p|+|regularLogV S p| by positivity)
+        have h2:=mul_le_mul_of_nonneg_right hy1 hB0
+        nlinarith
   have hconst:IntegrableOn (fun _ :E₂=>R*B) D:=
     continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall 0 R) |>.mono_set hDs
-  have hWmass:(∫z in D,z 1*|w z|)≤M:=by
+  have boundIntegral:(∫z in D,Real.pi*F (Amap z)+R*B)≤M:=by
     calc
-      _≤∫z in D,Real.pi*F (Amap z)+R*B:=
-        setIntegral_mono_on hWI ((hFI.const_mul _).add hconst) hD point
       _=Real.pi*(∫z in D,F (Amap z))+(R*B)*(volume:Measure E₂).real D:=by
         have hI₁:IntegrableOn (fun z:E₂=>Real.pi*F (Amap z)) D:=hFI.const_mul _
         rw [integral_add hI₁ hconst,integral_const_mul,integral_const,smul_eq_mul]
@@ -251,6 +283,10 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
         rw [mul_comm]
         simp [measureReal_def]
       _≤M:=by unfold M;linarith [mul_le_mul_of_nonneg_left hFmass Real.pi_pos.le]
+  have hWmass:(∫z in D,z 1*|w z|)≤M:=
+    (setIntegral_mono_on hWI ((hFI.const_mul _).add hconst) hD point).trans boundIntegral
+  have hVmass:(∫z in D,z 1*|v z|)≤M:=
+    (setIntegral_mono_on hVI ((hFI.const_mul _).add hconst) hD pointV).trans boundIntegral
   have peq(z:E₂):Q z^(3/2:ℝ)=(2*Λ)^(3/2:ℝ)*G (Amap z):=by
     change (2*S.Λ*Real.exp (2*(S.a (nativeOpenAxisChart S north c z))))^(3/2:ℝ)=_
     rw [hS,Real.mul_rpow (by positivity) (Real.exp_nonneg _),←Real.exp_mul]
@@ -259,11 +295,31 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
     congr 1
     change 2*S.a (nativeOpenAxisChart S north c z)*(3/2)=3*S.a (nativeOpenAxisChart S north c z)
     ring
-  refine ⟨hWI,hWmass,?_,?_⟩
+  refine ⟨hWI,hWmass,?_,?_,hVI,hVmass⟩
   · simp_rw [peq]
     exact hGI.const_mul _
   · simp_rw [peq,integral_const_mul]
     exact mul_le_mul_of_nonneg_left hGmass (Real.rpow_nonneg (by positivity) _)
+
+/-- The original two Stage-0 moments, with the same public contract. -/
+theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,2*R<Real.pi∧∃M≥0,∃Np≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀(north:Bool)(c:ℝ),c∈Icc 0 (S.μ*Real.pi)→
+      let D:=flatUpperHalfDisk R
+      let w:=nativeUnitWindowSigmaSum S north c
+      let Q:=nativeUnitWindowPotential S north c
+      IntegrableOn (fun z=>z 1*|w z|) D∧
+      (∫z in D,z 1*|w z|)≤M∧
+      IntegrableOn (fun z=>Q z^(3/2:ℝ)) D∧
+      (∫z in D,Q z^(3/2:ℝ))≤Np:=by
+  obtain ⟨R,hR,hRpi,M,hM,Np,hNp,H⟩:=
+    fixedSpin_unitWindow_axis_stage0_moments_with_axialLog (A:=A) hΛ hJ hδ hδπ
+  refine ⟨R,hR,hRpi,M,hM,Np,hNp,?_⟩
+  intro S T hS hT hAl hAr north c hc
+  obtain ⟨hWI,hWmass,hQI,hQmass,_,_⟩:=H S T hS hT hAl hAr north c hc
+  exact ⟨hWI,hWmass,hQI,hQmass⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
