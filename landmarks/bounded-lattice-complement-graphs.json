@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "bounded-lattice-complement-graphs",
+  "title": "Connected components and triangle-free obstructions of bounded-lattice complement graphs",
+  "problem_id": "Kuperman-Sánchez Terraf (arXiv:2511.05721, Conclusion)",
+  "questions": [
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Statement",
+      "claim": "TruthMines.Order.BoundedLatticeComplementGraphs.Claim.boundedLattice_complementComponent_classification",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Statement",
+      "claim": "TruthMines.Order.BoundedLatticeComplementGraphs.Claim.pentagonGraph_component_realization",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Statement",
+      "claim": "TruthMines.Order.BoundedLatticeComplementGraphs.Claim.boundedLattice_triangleFree_complement_obstruction",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Proof.ComplementGraph"
+    },
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Proof.UniversalRealization"
+    },
+    {
+      "module": "TruthMines.Order.BoundedLatticeComplementGraphs.Proof.TriangleFreeObstruction"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2511.05721",
+      "locator": "Conclusion (C_5-component question for complement graphs of bounded lattices)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/b854af3893bfa029ee7f94d66286dd67456331d8",
+      "locator": "Original Lean formalization (TruthMines/BoundedLatticeComplementGraphs/)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/321c4ca6e5c413d7571ffaa08e4c2ddda8d80e83/TruthMines/Results/BoundedLatticeComplementGraphs",
+      "locator": "Statement.lean, ComplementGraph.lean, UniversalRealization.lean, TriangleFreeObstruction.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Joel Kuperman",
+    "Pedro Sánchez Terraf"
+  ],
+  "formalized_by": [
+    "tomato414941 (commit b854af3893, consolidated into Results in PR #1454)"
+  ]
+}
