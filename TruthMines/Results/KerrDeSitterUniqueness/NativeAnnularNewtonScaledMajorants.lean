@@ -143,7 +143,7 @@ private theorem flat_inverse_mixed_moment {r M N B:ℝ}(hr:0<r)(hr1:r≤1)
         · exact hVM
         · have E:r^(2-15/8:ℝ)≤1:=Real.rpow_le_one hr.le hr1 (by norm_num)
           change S*(r^(2-15/8:ℝ)/(2-15/8))≤S/(2-15/8)
-          rw [mul_div_assoc]
+          rw [←mul_div_assoc]
           exact div_le_div_of_nonneg_right (by simpa only [mul_one] using mul_le_mul_of_nonneg_left E hS.le)
             (by norm_num : (0:ℝ)≤2-15/8)
       _=_:=by
