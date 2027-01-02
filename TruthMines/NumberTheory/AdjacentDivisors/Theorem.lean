@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.AdjacentDivisors.Statement
-import TruthMines.Results.AdjacentDivisors.LeastPreimages
+public import TruthMines.NumberTheory.AdjacentDivisors.Statement
+import TruthMines.NumberTheory.AdjacentDivisors.Proof.LeastPreimages
 
 /-!
 # Proofs for Least Preimages of OEIS A251758 (`adjacentDivisorRatio`)
@@ -9,7 +9,7 @@ import TruthMines.Results.AdjacentDivisors.LeastPreimages
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.AdjacentDivisors
+namespace TruthMines.NumberTheory.AdjacentDivisors
 
 private theorem nth_prime_eq {k p : ℕ} (hp : p.Prime) (hc : Nat.count Nat.Prime p = k) :
     Nat.nth Nat.Prime k = p := by
@@ -98,4 +98,4 @@ public theorem leastPreimage24_proved : Claim.leastPreimage24_proved :=
 public theorem value24Attained_proved : Claim.value24Attained_proved :=
   ⟨14422893781144475428099, least_preimage_24.1⟩
 
-end TruthMines.Results.AdjacentDivisors
+end TruthMines.NumberTheory.AdjacentDivisors
