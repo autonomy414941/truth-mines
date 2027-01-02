@@ -173,15 +173,15 @@ private theorem constantLift_conductivity {q v:E₂→ℝ}
     constantLift_partial (vs.mul (partialDeriv_smooth qs 1)) 1]
   simp [partialDeriv]
 
-theorem fixedSpin_interior_physical_axial_C1 {Λ J A δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃margin>0,∃r>0,r≤margin∧r≤δ/8∧r≤1∧∃K:ℝ≥0,
+theorem fixedSpin_interior_physical_axial_C1_with_margin_cap {Λ J A δ Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃margin>0,margin≤Rcap∧∃r>0,r≤margin∧r≤δ/8∧r≤1∧∃K:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
       S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*margin≤c 1→c 1+2*margin≤S.μ*Real.pi→
       PhysicalAxialC1Data (interiorAxialDensity S c) (interiorAxialVLog S c r) (r/32) K:=by
-  obtain ⟨margin,hm,R0,hR0,hRm,hRδ,hR1,Kq,hKq,Cq,L,Hq⟩:=
-    fixedSpin_interior_physical_density_C1_p96 (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨margin,hm,hmc,R0,hR0,hRm,hRδ,hR1,Kq,hKq,Cq,L,Hq⟩:=
+    fixedSpin_interior_physical_density_C1_p96_with_margin_cap (A:=A) hΛ hJ hδ hδπ hcap
   obtain ⟨Mv,hMv,Hv⟩:=fixedSpin_awayAxis_axial_bounds (A:=A) hΛ hJ
     (show 0<δ/2 by positivity) (by linarith:δ/2<Real.pi/2)
   obtain ⟨Ms,hMs,Hs⟩:=fixedSpin_physical_sigma_uniform (A:=A) hΛ hJ hδ hδπ
@@ -195,7 +195,7 @@ theorem fixedSpin_interior_physical_axial_C1 {Λ J A δ:ℝ}
   have hr1:r≤1:=by linarith
   obtain ⟨C,HC⟩:=axialProduct_noNormal_holder_twenty (n:=3) (by norm_num) (by norm_num)
     hr hMv L.coe_nonneg hPcap hMt
-  refine ⟨margin,hm,r,hr,by linarith,hrδ,hr1,C+L,?_⟩
+  refine ⟨margin,hm,hmc,r,hr,by linarith,hrδ,hr1,C+L,?_⟩
   intro S T hS hT hAl hAr c hc hc1 hc2
   let q:=interiorAxialDensity S c
   let v:=interiorAxialVLog S c r
@@ -288,6 +288,18 @@ theorem fixedSpin_interior_physical_axial_C1 {Λ J A δ:ℝ}
   exact physicalAxialC1Data_of_bounds (by linarith:r/32≤1/2) qs vs
     (fun z hz=>hq2 z (closedBall_subset_closedBall (by linarith) hz))
     (hQ2.mono (closedBall_subset_closedBall (by linarith))) hvb hvh
+
+theorem fixedSpin_interior_physical_axial_C1 {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃margin>0,∃r>0,r≤margin∧r≤δ/8∧r≤1∧∃K:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*margin≤c 1→c 1+2*margin≤S.μ*Real.pi→
+      PhysicalAxialC1Data (interiorAxialDensity S c) (interiorAxialVLog S c r) (r/32) K:=by
+  obtain ⟨margin,hm,_,r,hr,hrm,hrδ,hr1,K,H⟩:=
+    fixedSpin_interior_physical_axial_C1_with_margin_cap (A:=A) (Rcap:=1) hΛ hJ hδ hδπ (by norm_num)
+  exact ⟨margin,hm,r,hr,hrm,hrδ,hr1,K,H⟩
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

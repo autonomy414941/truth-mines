@@ -48,9 +48,9 @@ theorem horizon_flat_potential_physical_eq (S:Space)(right:Bool)(z:E₂):
   unfold nativeOpenHorizonFlatPotential horizonDensityPotential physicalUnitPotential
   rw [E]
 
-theorem fixedSpin_horizon_physical_density_harnack {Λ J A:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0):
-    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+theorem fixedSpin_horizon_physical_density_harnack_with_radius_cap {Λ J A Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧∃N≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀ (right:Bool)(c:ℝ),4*R≤c→c+4*R≤Real.pi→
       let z0:=nativeOpenHorizonCenter4 c
@@ -69,16 +69,16 @@ theorem fixedSpin_horizon_physical_density_harnack {Λ J A:ℝ}
   obtain ⟨K,hK,HK⟩:=radialSignedFlatProjection_kernel_bounds 1
   obtain ⟨Rsmall,hRsmall,Hsmall⟩:=flatLift_newton_smallness (p:=2) (by norm_num)
     hK.le hN (radialSignedFlatProjection_measurable 1) HK
-  let R:=min Rsmall (min (1/8) (ε/8))
+  let R:=min Rcap (min Rsmall (min (1/8) (ε/8)))
   have hR:0<R:=by dsimp[R];positivity
-  have hRs:R≤Rsmall:=min_le_left _ _
+  have hRs:R≤Rsmall:=(min_le_right _ _).trans (min_le_left _ _)
   have hR1:4*R<1:=by
-    have H:R≤1/8:=(min_le_right _ _).trans (min_le_left _ _)
+    have H:R≤1/8:=(min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
     linarith
   have hRε:4*R<ε:=by
-    have H:R≤ε/8:=(min_le_right _ _).trans (min_le_right _ _)
+    have H:R≤ε/8:=(min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     linarith
-  refine ⟨R,hR,N,hN,?_⟩
+  refine ⟨R,hR,min_le_left _ _,N,hN,?_⟩
   intro S T hS hT hAl hAr right c hc hc' z0
   have hspin:actualSpin S=J:=(T.komar _ ⟨half_pos Real.pi_pos,half_lt_self Real.pi_pos⟩).trans hT
   have hL:ε≤S.μ*Real.pi:=Hfloor S hS hspin
@@ -161,24 +161,46 @@ theorem fixedSpin_horizon_physical_density_harnack {Λ J A:ℝ}
       by rw [heq hz];simpa only [neg_mul] using horizonDensityLift4_equation S T right (hsub hz)⟩)
     (fun z _ s hs hsR=>Hsmall V hVm hV0 hVmo z s hs (hsR.trans hRs))
 
+theorem fixedSpin_horizon_physical_density_harnack {Λ J A:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0):
+    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀ (right:Bool)(c:ℝ),4*R≤c→c+4*R≤Real.pi→
+      let z0:=nativeOpenHorizonCenter4 c
+      ball z0 (4*R)⊆horizonDensityDomain4 S ∧
+      ∃V:Euclidean 2→ℝ,Measurable V∧(∀x,0≤V x)∧
+        flatPotentialMomentThreeHalves V≤ENNReal.ofReal N∧
+        EqOn (V∘radialSignedFlatProjection 1) (horizonDensityPotential4 S right)
+          (ball z0 (4*R)) ∧
+        ∀z∈closedBall z0 R,
+          horizonDensityLift4 S right z0/euclideanNewtonHarnackConstant 2≤
+            horizonDensityLift4 S right z∧
+          horizonDensityLift4 S right z≤euclideanNewtonHarnackConstant 2*
+            horizonDensityLift4 S right z0:=by
+  obtain ⟨R,hR,_,N,hN,H⟩:=fixedSpin_horizon_physical_density_harnack_with_radius_cap
+    (A:=A) (Rcap:=1) hΛ hJ (by norm_num)
+  exact ⟨R,hR,N,hN,H⟩
+
+
 /-- Interior chart with the true signed physical normal-first
 coordinates, which are an isometric permutation of the physical plane.
 The original scalar density is not replaced by a divided boundary field. -/
-theorem fixedSpin_interior_physical_density_harnack {Λ J A δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃R>0,∃K≥1,∀(S:Space)(T:GlobalTwist S),
+theorem fixedSpin_interior_physical_density_harnack_with_radius_cap {Λ J A δ Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧∃K≥1,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*R≤c 1→c 1+2*R≤S.μ*Real.pi→
       let u:=nativeOpenAxisNormalDensity S true 0
       ∀z∈closedBall c R,u c/K≤u z∧u z≤K*u c:=by
   obtain ⟨M,hM,HM⟩:=fixedSpin_awayAxis_sigma_bounds (A:=A) hΛ hJ
     (δ:=δ/2) (by positivity) (by linarith)
-  let R:=δ/4
+  let R:=min Rcap (δ/4)
+  have hRδ:R≤δ/4:=min_le_right _ _
   have hR:0<R:=by dsimp[R];positivity
   let N:=2*Λ*Real.exp (2*M)
   have hN:0≤N:=by dsimp[N];positivity
   obtain ⟨K,hK,HK⟩:=positive_potential_harnack_gradient hR hN
-  refine ⟨R,hR,K,hK,?_⟩
+  refine ⟨R,hR,min_le_left _ _,K,hK,?_⟩
   intro S T hS hT hAl hAr c hc hc1 hc2 u
   let V:=nativeOpenAxisNormalPotential S true 0
   have H:=HK c u V (nativeOpenAxisNormalDensity_smooth S true 0).contDiffOn
@@ -192,7 +214,7 @@ theorem fixedSpin_interior_physical_density_harnack {Λ J A δ:ℝ}
       exact H.trans_lt (by simpa only [dist_eq_norm] using mem_ball.mp hx)
     have hp0:x 0∈Icc (δ/2) (Real.pi-δ/2):=by
       obtain ⟨l,h⟩:=abs_lt.mp hx0
-      constructor <;> dsimp [R] at * <;> linarith [hc.1,hc.2]
+      constructor <;> linarith [hc.1,hc.2,hRδ]
     have hp1:0<x 1∧x 1<S.μ*Real.pi:=by
       obtain ⟨l,h⟩:=abs_lt.mp hx1
       exact ⟨by linarith,by linarith⟩
@@ -215,5 +237,17 @@ theorem fixedSpin_interior_physical_density_harnack {Λ J A δ:ℝ}
     exact ⟨hU,hV,hVN,by simpa [u,V] using nativeOpenAxisNormalDensity_equation S T true 0 x⟩
   intro z hz
   exact ⟨(H HP z hz).1,(H HP z hz).2.1⟩
+
+theorem fixedSpin_interior_physical_density_harnack {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,∃K≥1,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*R≤c 1→c 1+2*R≤S.μ*Real.pi→
+      let u:=nativeOpenAxisNormalDensity S true 0
+      ∀z∈closedBall c R,u c/K≤u z∧u z≤K*u c:=by
+  obtain ⟨R,hR,_,K,hK,H⟩:=fixedSpin_interior_physical_density_harnack_with_radius_cap
+    (A:=A) (Rcap:=1) hΛ hJ hδ hδπ (by norm_num)
+  exact ⟨R,hR,K,hK,H⟩
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation

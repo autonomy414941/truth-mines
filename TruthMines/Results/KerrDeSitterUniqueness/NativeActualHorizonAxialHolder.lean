@@ -77,16 +77,16 @@ theorem axial_holder_weaken {n:ℕ}{r:ℝ}{C:ℝ≥0}{u:Euclidean n→ℝ}
     exact h.trans (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_ge (dist_pos.mpr he) hd (by norm_num)) C.coe_nonneg)
 
-theorem fixedSpin_horizon_physical_axial_C1 {Λ J A δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃margin>0,∃r>0,r≤margin∧r≤1∧∃K:ℝ≥0,
+theorem fixedSpin_horizon_physical_axial_C1_with_margin_cap {Λ J A δ Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃margin>0,margin≤Rcap∧∃r>0,r≤margin∧r≤1∧∃K:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
       S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀(right:Bool)(d:ℝ),4*margin≤d→d+4*margin≤Real.pi→
       PhysicalAxialC1Data (horizonTranslatedDensity S right d∘euclideanPlane)
         (horizonTranslatedVLog S right d r∘euclideanPlane) (r/32) K:=by
-  obtain ⟨margin,hm,R0,hR0,hRm,hR1,Cq,L,Hq⟩:=
-    fixedSpin_horizon_physical_density_C1_p96 (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨margin,hm,hmc,R0,hR0,hRm,hR1,Cq,L,Hq⟩:=
+    fixedSpin_horizon_physical_density_C1_p96_with_margin_cap (A:=A) hΛ hJ hδ hδπ hcap
   obtain ⟨ε,hε,Hε⟩:=fixedSpin_modulus_floor hΛ hJ
   let δa:=min margin (Real.pi/8)
   have hδa:0<δa:=lt_min hm (by positivity)
@@ -104,7 +104,7 @@ theorem fixedSpin_horizon_physical_axial_C1 {Λ J A δ:ℝ}
   have hr1:r≤1:=by linarith
   obtain ⟨C,HC⟩:=axialProduct_noNormal_holder_twenty (n:=3) (by norm_num) (by norm_num)
     hr hMv L.coe_nonneg hPcap hMt
-  refine ⟨margin,hm,r,hr,by linarith,hr1,C+L,?_⟩
+  refine ⟨margin,hm,hmc,r,hr,by linarith,hr1,C+L,?_⟩
   intro S T hS hT hAl hAr right d hd hd'
   let q:=horizonTranslatedDensity S right d
   let v:=horizonTranslatedVLog S right d r
@@ -215,6 +215,19 @@ theorem fixedSpin_horizon_physical_axial_C1 {Λ J A δ:ℝ}
     (qs.comp euclideanPlane.contDiff) (vs.comp euclideanPlane.contDiff)
     (fun z hz=>hq2 z (closedBall_subset_closedBall (by linarith) hz))
     (hQ2.mono (closedBall_subset_closedBall (by linarith))) hvb hvh
+
+theorem fixedSpin_horizon_physical_axial_C1 {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃margin>0,∃r>0,r≤margin∧r≤1∧∃K:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀(right:Bool)(d:ℝ),4*margin≤d→d+4*margin≤Real.pi→
+      PhysicalAxialC1Data (horizonTranslatedDensity S right d∘euclideanPlane)
+        (horizonTranslatedVLog S right d r∘euclideanPlane) (r/32) K:=by
+  obtain ⟨margin,hm,_,r,hr,hrm,hr1,K,H⟩:=
+    fixedSpin_horizon_physical_axial_C1_with_margin_cap (A:=A) (Rcap:=1) hΛ hJ hδ hδπ (by norm_num)
+  exact ⟨margin,hm,r,hr,hrm,hr1,K,H⟩
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end

@@ -59,6 +59,27 @@ theorem fixedSpin_axis_physical_density_C1_p96 {Λ J A δ Rcap:ℝ}
   intro S T hS hT hAl hAr
   exact H S T hS hT hAl hAr (Hσ S T hS hT hAl hAr)
 
+theorem fixedSpin_horizon_physical_density_C1_p96_with_margin_cap {Λ J A δ Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃margin>0,margin≤Rcap∧∃R>0,R≤margin∧R≤1∧∃C L:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀(right:Bool)(c:ℝ),4*margin≤c→c+4*margin≤Real.pi→
+      let q:=horizonDensityLift4 S right
+      let p:=fun z:E₂=>horizonDensityProfile S right (z 0,z 1)
+      let c4:=nativeOpenHorizonCenter4 c
+      let c2:=microscopicEuclidean (0,c)
+      let K:=euclideanNewtonHarnackConstant 2
+      ball c4 (4*R)⊆horizonDensityDomain4 S∧
+      0<q c4∧0<p c2∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q c4) c4 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p c2) c2 (R/32) K C L (15/16):=by
+  obtain ⟨M,_hM,Hσ⟩:=fixedSpin_physical_sigma_uniform (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨margin,hm,hmc,R,hR,hRm,hR1,C,L,H⟩:=fixedSpin_horizon_physical_density_C1_of_sigma_cap_p96_with_margin_cap (A:=A) (M:=M) hΛ hJ hcap
+  refine ⟨margin,hm,hmc,R,hR,hRm,hR1,C,L,?_⟩
+  intro S T hS hT hAl hAr
+  exact H S T hS hT hAl hAr (Hσ S T hS hT hAl hAr)
+
 theorem fixedSpin_horizon_physical_density_C1_p96 {Λ J A δ:ℝ}
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
     ∃margin>0,∃R>0,R≤margin∧R≤1∧∃C L:ℝ≥0,
@@ -77,6 +98,25 @@ theorem fixedSpin_horizon_physical_density_C1_p96 {Λ J A δ:ℝ}
   obtain ⟨M,_hM,Hσ⟩:=fixedSpin_physical_sigma_uniform (A:=A) hΛ hJ hδ hδπ
   obtain ⟨margin,hm,R,hR,hRm,hR1,C,L,H⟩:=fixedSpin_horizon_physical_density_C1_of_sigma_cap_p96 (A:=A) (M:=M) hΛ hJ
   refine ⟨margin,hm,R,hR,hRm,hR1,C,L,?_⟩
+  intro S T hS hT hAl hAr
+  exact H S T hS hT hAl hAr (Hσ S T hS hT hAl hAr)
+
+theorem fixedSpin_interior_physical_density_C1_p96_with_margin_cap {Λ J A δ Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃margin>0,margin≤Rcap∧∃R>0,R≤margin∧R≤δ/2∧R≤1∧∃K≥1,∃C L:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀c:E₂,c 0∈Icc δ (Real.pi-δ)→2*margin≤c 1→c 1+2*margin≤S.μ*Real.pi→
+      let q:=nativeOpenAxisNormalDensity S true 0
+      let q3:=q∘radialProj
+      let c3:=planarDensitySection3 c
+      (∀z∈closedBall c R,nativeOpenAxisNormalChart S true 0 z∈Exterior)∧
+      0<q c∧0<q3 c3∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q3 c3) c3 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q c) c (R/32) K C L (15/16):=by
+  obtain ⟨M,_hM,Hσ⟩:=fixedSpin_physical_sigma_uniform (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨margin,hm,hmc,R,hR,hRm,hRδ,hR1,K,hK,C,L,H⟩:=fixedSpin_interior_physical_density_C1_of_sigma_cap_p96_with_margin_cap (A:=A) (M:=M) hΛ hJ hδ hδπ hcap
+  refine ⟨margin,hm,hmc,R,hR,hRm,hRδ,hR1,K,hK,C,L,?_⟩
   intro S T hS hT hAl hAr
   exact H S T hS hT hAl hAr (Hσ S T hS hT hAl hAr)
 
