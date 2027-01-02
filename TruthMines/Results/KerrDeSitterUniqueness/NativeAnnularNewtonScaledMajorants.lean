@@ -34,7 +34,11 @@ private theorem convolution_add_scaled (V H:Euclidean 2→ℝ)
   unfold positiveEuclideanConvolution
   have hk':Measurable (fun y=>k (x-y)):=hk.comp (measurable_const.sub measurable_id)
   simp_rw [ENNReal.ofReal_add (hV0 _) (mul_nonneg ha (hH0 _)),ENNReal.ofReal_mul ha,add_mul,mul_assoc]
-  rw [lintegral_add_left (hV.ennreal_ofReal.mul hk'),lintegral_const_mul _ (hH.ennreal_ofReal.mul hk')]
+  have hm:Measurable (fun y:Euclidean 2=>ENNReal.ofReal (V y)*k (x-y)):=
+    hV.ennreal_ofReal.mul hk'
+  have hm':Measurable (fun y:Euclidean 2=>ENNReal.ofReal (H y)*k (x-y)):=
+    hH.ennreal_ofReal.mul hk'
+  rw [lintegral_add_left hm,lintegral_const_mul _ hm']
 
 private theorem scaled_log_majorant {r p q N:ℝ}(hr:0<r)(hpq:p.HolderConjugate q)(hN:0≤N)
     (V:Euclidean 2→ℝ)(hV:Measurable V)
@@ -68,12 +72,12 @@ private theorem scaled_annular_log_bound {r M N B:ℝ}(hr:0<r)(hr1:r≤1)
     (hV0:∀z,0≤V z)(hH0:∀z,0≤H z)
     (hVM:flatPotentialMomentThreeHalves V≤ENNReal.ofReal M)
     (hHM:flatPotentialMomentFive H≤ENNReal.ofReal N):
-    let A:=M^(1/(3/2):ℝ)*((1+3)^3*euclideanSurfaceMass 2)^(1/3:ℝ)
+    let A:=M^(1/(3/2):ℝ)*((1+3)^(3:ℝ)*euclideanSurfaceMass 2)^(1/3:ℝ)
     let D:=N^(1/5:ℝ)*((1+5/4)^(5/4:ℝ)*euclideanSurfaceMass 2)^(1/(5/4):ℝ)
     ∀x,flatNewtonLogConvolution r (fun y=>V y+(B/r)*H y) x≤
       ENNReal.ofReal ((A+B*D)*r^(3/5:ℝ)):=by
   dsimp only
-  let A:=M^(1/(3/2):ℝ)*((1+3)^3*euclideanSurfaceMass 2)^(1/3:ℝ)
+  let A:=M^(1/(3/2):ℝ)*((1+3)^(3:ℝ)*euclideanSurfaceMass 2)^(1/3:ℝ)
   let D:=N^(1/5:ℝ)*((1+5/4)^(5/4:ℝ)*euclideanSurfaceMass 2)^(1/(5/4):ℝ)
   have hS:0≤euclideanSurfaceMass 2:=(euclideanSurfaceMass_pos (by norm_num)).le
   have hA:0≤A:=by dsimp[A];positivity
@@ -86,14 +90,16 @@ private theorem scaled_annular_log_bound {r M N B:ℝ}(hr:0<r)(hr1:r≤1)
     scaled_log_majorant hr hpq hM V hV hVM x
   have HH:flatNewtonLogConvolution r H x≤ENNReal.ofReal (D*r^(8/5:ℝ)):=by
     have Hh:=scaled_log_majorant hr hpq' hN H hH hHM x
-    norm_num at Hh
+    rw [show (2/(5/4):ℝ)=8/5 by norm_num] at Hh
     exact Hh
   have hW:flatNewtonLogConvolution r (fun y=>V y+(B/r)*H y) x=
       flatNewtonLogConvolution r V x+ENNReal.ofReal (B/r)*flatNewtonLogConvolution r H x:=
     convolution_add_scaled V H hV hH hV0 hH0 hBr (flatLogKernel_measurable r).ennreal_ofReal x
   rw [hW]
   refine (add_le_add HV (mul_le_mul_of_nonneg_left HH bot_le)).trans ?_
-  rw [←ENNReal.ofReal_mul hBr,←ENNReal.ofReal_add (by positivity)]
+  rw [←ENNReal.ofReal_mul hBr,←ENNReal.ofReal_add
+    (mul_nonneg hA (Real.rpow_nonneg hr.le _))
+    (mul_nonneg hBr (mul_nonneg hD (Real.rpow_nonneg hr.le _)))]
   apply ENNReal.ofReal_le_ofReal
   have E:(B/r)*(D*r^(8/5:ℝ))=(B*D)*r^(3/5:ℝ):=by
     calc
@@ -136,8 +142,10 @@ private theorem flat_inverse_mixed_moment {r M N B:ℝ}(hr:0<r)(hr1:r≤1)
         gcongr
         · exact hVM
         · have E:r^(2-15/8:ℝ)≤1:=Real.rpow_le_one hr.le hr1 (by norm_num)
-          exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left E hS.le) (by norm_num)).trans_eq
-            (by rw [mul_one])
+          change S*(r^(2-15/8:ℝ)/(2-15/8))≤S/(2-15/8)
+          rw [mul_div_assoc]
+          exact div_le_div_of_nonneg_right (by simpa only [mul_one] using mul_le_mul_of_nonneg_left E hS.le)
+            (by norm_num : (0:ℝ)≤2-15/8)
       _=_:=by
         rw [ENNReal.ofReal_rpow_of_nonneg hM (by norm_num),
           ENNReal.ofReal_rpow_of_nonneg (by positivity : 0≤S/(2-15/8)) (by norm_num),
@@ -163,7 +171,6 @@ private theorem flat_inverse_mixed_moment {r M N B:ℝ}(hr:0<r)(hr1:r≤1)
     congr 1
     dsimp[N₁]
     field_simp [hr.ne']
-    ring
   have E(x:Euclidean 2):flatNewtonInverseConvolution r (fun z=>V z+(B/r)*H z) x=
       I₀ x+ENNReal.ofReal (B/r)*I₁ x:=
     convolution_add_scaled V H hV hH hV0 hH0 hBr hk x
@@ -197,7 +204,7 @@ theorem annular_scaled_flat_newton_majorants {M N B:ℝ}(hM:0≤M)(hN:0≤N)(hB:
       flatPotentialMomentFive (flatNewtonInverseMajorant r W)≤ENNReal.ofReal K:=by
   let S:=euclideanSurfaceMass 2
   have hS:0<S:=euclideanSurfaceMass_pos (by norm_num)
-  let A:=M^(1/(3/2):ℝ)*((1+3)^3*S)^(1/3:ℝ)
+  let A:=M^(1/(3/2):ℝ)*((1+3)^(3:ℝ)*S)^(1/3:ℝ)
   let D:=N^(1/5:ℝ)*((1+5/4)^(5/4:ℝ)*S)^(1/(5/4):ℝ)
   let N₀:=M^(5/(3/2):ℝ)*(S/(2-15/8))^(5/(15/8):ℝ)
   let N₁:=B^5*N*S^5
@@ -222,3 +229,4 @@ theorem annular_scaled_flat_newton_majorants {M N B:ℝ}(hM:0≤M)(hN:0≤N)(hB:
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 end
+
