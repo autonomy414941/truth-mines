@@ -54,7 +54,7 @@ theorem fixedFlow_differential_rate
     (htor : D.torsion = 0) (X : Fld)
     (hX : ContMDiff I₀ (I₀).tangent ∞ (T% X))
     (F : NativeMaximalFlow X) (hdom : F.domain = univ)
-    (p : N) (hp : X p = 0) (v : TangentSpace I₀ p) (t : ℝ) :
+    (p : N) (hp : X p = 0) (v : E) (t : ℝ) :
     HasDerivAt (fun r => (mfderiv I₀ I₀ (F.flow r) p v : E))
       ((D X p) (mfderiv I₀ I₀ (F.flow t) p v)) t := by
   obtain ⟨U,α,hU,hα,hODE,hcenter,hvar⟩ := flow_variation X F p v
@@ -74,7 +74,7 @@ theorem fixedFlow_differential_rate
   let c := chartAt E p
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ N := IsManifold.chart_mem_maximalAtlas _
   have hpc : p ∈ c.source := mem_chart_source _ _
-  let L := mvfderiv I₀ c p
+  let L : E →L[ℝ] E := mvfderiv I₀ c p
   have hL : L.IsInvertible := AtlasConnection.mvfderiv_chart_isInvertible c hc hpc
   have hγ : ContMDiffAt 𝓘(ℝ,ℝ) I₀ ∞ (fun _ : ℝ => p) t := contMDiffAt_const
   have hsm := chartField_smoothAt c hc hpc hW
@@ -109,7 +109,7 @@ theorem fixedFlow_differential_rotation
     (p : N) (hp : X p = 0) (J : E →L[ℝ] E)
     (hJ : ∀ v : E, J (J v) = -v) (a : ℝ)
     (ha : ∀ v : E, D X p v = a • J v)
-    (v : TangentSpace I₀ p) (t : ℝ) :
+    (v : E) (t : ℝ) :
     (mfderiv I₀ I₀ (F.flow t) p v : E) =
       Real.cos (a*t) • (v : E) + Real.sin (a*t) • J (v : E) := by
   let W : ℝ → E := fun r => mfderiv I₀ I₀ (F.flow r) p v
