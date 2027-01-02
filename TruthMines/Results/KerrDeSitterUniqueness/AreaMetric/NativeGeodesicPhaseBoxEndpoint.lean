@@ -122,7 +122,7 @@ theorem native_geodesic_family_phase_compact_of_box
       (maximalGeodesicFlow D hreg).flow t (planeTangent (q s) (n s))∈P := by
   let ψ:=fun w:Plane×Plane=>planeTangent w.1 w.2
   let P:=ψ '' (K×ˢclosedBall (0:Plane) R)
-  have ψc:Continuous ψ:= (planeTangent_smooth (D:=D)).continuous
+  have ψc:Continuous ψ:= planeTangent_smooth.continuous
   have Pc:IsCompact P:=(hK.prod isCompact_closedBall).image ψc
   refine ⟨P,Pc,?_⟩
   intro s hs t ht
