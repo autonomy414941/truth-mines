@@ -82,8 +82,8 @@ private theorem sineRatio_half_bounds {d:ℝ}(hd:0≤d)(hd':d≤Real.pi/2):
   · have L:=Real.mul_le_sin hd hd'
     have H:=Real.sin_le hd
     rw [sineRatio_factor d] at L H
-    have l:2/Real.pi≤sineRatio d:=(mul_le_mul_right₀ h).mp (by simpa [mul_comm] using L)
-    have h':sineRatio d≤1:=(mul_le_mul_left₀ h).mp (by simpa using H)
+    have l:2/Real.pi≤sineRatio d:=le_of_mul_le_mul_right (by simpa [mul_comm] using L) h
+    have h':sineRatio d≤1:=le_of_mul_le_mul_left (by simpa using H) h
     exact ⟨((le_div_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_lt_four])).trans l,h'⟩
 
 private theorem axis_same_meridian_compare (S:Space)(north:Bool){x R a K:ℝ}
@@ -98,8 +98,8 @@ private theorem axis_same_meridian_compare (S:Space)(north:Bool){x R a K:ℝ}
   have hK0:0<K:=zero_lt_one.trans_le hK
   have hf(d:ℝ):0<f d:=physicalRegularDensity_pos S _ hx hx'
   have h0:axisPhysicalDensityLift4 S north x 0=f 0:=by
-    rw [←axisRay4_zero,axisRay4_density S north x (by norm_num),sineRatio_zero,one_mul]
-  have C(d:ℝ)(hd:d∈Icc 0 a):f 0/K≤f d∧f d≤2*K*f 0:=by
+    rw [←axisRay4_zero,axisRay4_density S north x (d:=0) (by norm_num),sineRatio_zero,one_mul]
+  have hcompare(d:ℝ)(hd:d∈Icc 0 a):f 0/K≤f d∧f d≤2*K*f 0:=by
     have hz:axisRay4 d∈closedBall (0:E₄) R:=by
       rw [mem_closedBall,dist_zero_right,axisRay4_norm hd.1]
       exact hd.2.trans haR
@@ -113,11 +113,11 @@ private theorem axis_same_meridian_compare (S:Space)(north:Bool){x R a K:ℝ}
     constructor <;> linarith
   intro d e hd he
   have hE:f 0≤K*f e:=by
-    have E: f 0≤f e*K:=(div_le_iff₀ hK0).mp (C e he).1
+    have E: f 0≤f e*K:=(div_le_iff₀ hK0).mp (hcompare e he).1
     simpa [mul_comm] using E
   change f d≤(2*K^2)*f e
   calc
-    f d≤2*K*f 0:=(C d hd).2
+    f d≤2*K*f 0:=(hcompare d hd).2
     _≤(2*K)*(K*f e):=mul_le_mul_of_nonneg_left hE (by positivity)
     _=(2*K^2)*f e:=by ring
 
@@ -265,7 +265,7 @@ theorem fixedSpin_translated_regular_density_ratio {Λ J A δ K:ℝ}
     · apply finish (Real.pi-a) ⟨by linarith,le_rfl⟩
       have hya:Real.pi-y∈Icc 0 a:=⟨by linarith [hy.2],by linarith⟩
       have haa:a∈Icc 0 a:=⟨ha.le,le_rfl⟩
-      simpa only [ite_false,sub_sub_cancel] using And.intro
+      simpa only [Bool.false_eq_true,ite_false,sub_sub_cancel] using And.intro
         (Axis false (Real.pi-y) a hya haa) (Axis false a (Real.pi-y) haa hya)
     · apply finish y ⟨le_of_not_gt hlow,le_of_not_gt hhigh⟩
       have H:F x y≤Ca*F x y:=by nlinarith [mul_nonneg (sub_nonneg.mpr hCa) (Fpos x hx y).le]
@@ -293,8 +293,8 @@ theorem fixedSpin_translated_lapse_ratio_of_axial_caps {Λ J A δ K m M:ℝ}
   obtain ⟨l,h⟩:=H S T hS hT hAl hAr t ht ht' x hx y hy
   obtain ⟨vl,vh⟩:=hv x hx y hy
   obtain ⟨vl₀,vh₀⟩:=hv t htI (Real.pi/2) ⟨by positivity,by linarith [Real.pi_pos]⟩
-  have hU:=physicalU_pos S y (by linarith [hx.1]) (by linarith [hx.2])
-  have hU₀:=physicalU_pos S (Real.pi/2) (by linarith) (by linarith)
+  have hU:=physicalU_pos S (x:=x) y (by linarith [hx.1]) (by linarith [hx.2])
+  have hU₀:=physicalU_pos S (x:=t) (Real.pi/2) (by linarith) (by linarith)
   let U:=S.U (x/S.μ,y)
   let U₀:=S.U (t/S.μ,Real.pi/2)
   have l' : U₀*m≤C*(U*M):=
@@ -305,11 +305,11 @@ theorem fixedSpin_translated_lapse_ratio_of_axial_caps {Λ J A δ K m M:ℝ}
       (h.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left vh₀ hU₀.le) (by linarith)))
   have Cmul:C'*m=C*M:=by unfold C';field_simp [hm.ne']
   have A:U₀≤C'*U:=by
-    apply (mul_le_mul_right₀ hm).mp
+    apply le_of_mul_le_mul_right ?_ hm
     rw [mul_right_comm,Cmul]
     simpa [mul_assoc,mul_comm,mul_left_comm] using l'
   have B:U≤C'*U₀:=by
-    apply (mul_le_mul_right₀ hm).mp
+    apply le_of_mul_le_mul_right ?_ hm
     rw [mul_right_comm,Cmul]
     simpa [mul_assoc,mul_comm,mul_left_comm] using h'
   exact ⟨(div_le_iff₀ (zero_lt_one.trans_le hC')).mpr (by simpa [mul_comm] using A),B⟩
