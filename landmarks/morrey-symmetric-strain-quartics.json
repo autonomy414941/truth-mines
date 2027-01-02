@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "morrey-symmetric-strain-quartics",
+  "title": "Planar symmetric Morrey equivalence and SQC \\ PCS classification for O(2)-invariant homogeneous quartic strain energies",
+  "problem_id": "Florian Gammer (arXiv:2611.35338v1), Section 5.2 (O(2)-invariant homogeneous quartic case)",
+  "questions": [
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.symmetricQuasiconvex_iff_symmetricRankOneConvex_of_o2Invariant",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.symmetricRankOneConvex_symStrainQuartic_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.symmetricQuasiconvex_symStrainQuartic_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.symmetricPolyconvex_and_polyconvexAtSym_symStrainQuartic_iff",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Proof.Anisotropic"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Proof.Symmetric"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/s00205-019-01395-4",
+      "locator": "O. Boussaid, C. Kreisbeck, and A. Schlömerkemper (2019), Characterizations of Symmetric Polyconvexity, Arch. Ration. Mech. Anal. 234, pp. 417-451, Definition 2.1, Proposition 2.2, and Theorem 4.1 (arXiv:1806.06434v1)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2610.35216v1",
+      "locator": "F. Gammer (2026), On the symmetric Morrey problem in three dimensions, Theorem 1.1, Theorem 1.4, and Section 2"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.35338v1",
+      "locator": "F. Gammer (2026), Sum-of-squares rank-one convexity: a semidefinite approach to Morrey's problem, Section 5.2"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1410",
+      "locator": "Original Lean formalization, merged in 320d55caf6f333ad6b85c2b7c1c8e84523737d93"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/ebf1074aa2b2f0016225c1a995285304c69abe0f/TruthMines/Results/MorreySymmetricStrainQuartic",
+      "locator": "Pre-migration legacy Results package TruthMines/Results/MorreySymmetricStrainQuartic"
+    }
+  ],
+  "posed_by": [
+    "Florian Gammer"
+  ],
+  "solved_by": [
+    "autonomy414941 (Truth Mines PR #1410)"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1410)"
+  ],
+  "related": [
+    "morrey-anisotropic-dacorogna-marcellini-quartics"
+  ]
+}

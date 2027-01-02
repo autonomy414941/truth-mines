@@ -11,7 +11,7 @@ Zero-import pure-kernel integer certificate data and `decide +kernel` checkers f
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.MorreyAnisotropicDM.CertData
+namespace TruthMines.Analysis.PlanarQuasiconvexQuartics.CertData
 
 def nLcm : Int := 546221516764293051743920719625872998400
 def sMult : Int := 2346003550874154397800175257609909883577460326400
@@ -709,4 +709,4 @@ theorem all14PSD_ok : checkAll14PSD = true := by
 theorem identity660_ok : checkIdentity660 = true := by
   decide +kernel
 
-end TruthMines.Results.MorreyAnisotropicDM.CertData
+end TruthMines.Analysis.PlanarQuasiconvexQuartics.CertData
