@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "riesz-thorin-marcinkiewicz-interpolation",
+  "title": "Riesz–Thorin and Marcinkiewicz operator interpolation on L^p spaces",
+  "questions": [
+    {
+      "module": "TruthMines.Analysis.OperatorInterpolation.Statement",
+      "claim": "TruthMines.Analysis.OperatorInterpolation.Claim.riesz_thorin_interpolation",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.OperatorInterpolation.Statement",
+      "claim": "TruthMines.Analysis.OperatorInterpolation.Claim.marcinkiewicz_interpolation",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Analysis.OperatorInterpolation.Proof.RieszThorin"
+    },
+    {
+      "module": "TruthMines.Analysis.OperatorInterpolation.Proof.Marcinkiewicz"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF02564121",
+      "locator": "Marcel Riesz, Sur les maxima des formes bilinéaires et sur les fonctionnelles linéaires, Acta Mathematica 49 (3–4), 465–497 (1926); G. O. Thorin, Kungl. Fysiogr. Sällsk. i Lund Förh. 8 (14) (1939); Józef Marcinkiewicz, C. R. Acad. Sci. Paris 208, 1272–1273 (1939); Antoni Zygmund, J. Math. Pures Appl. (9) 35, 223–248 (1956); Gerald B. Folland, Real Analysis (2nd ed., Wiley, 1999), Section 6.5, Theorems 6.27 and 6.28"
+    }
+  ],
+  "solved_by": [
+    "Marcel Riesz (1926)",
+    "G. O. Thorin (1939)",
+    "Józef Marcinkiewicz (1939)",
+    "Antoni Zygmund (1956)"
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
