@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeUnitWindowSigmaConditional
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeOpenAxisPhysicalExpThree
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeOpenAxisPhysicalExpThree
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeCornerScalarLimit
 import Mathlib.Tactic
@@ -37,7 +38,9 @@ private theorem reflected_piece_integral {U P:Set E₂}
   calc
     _≤∫z in H ⁻¹' P,(F∘H) z:=
       setIntegral_mono_set hi (Eventually.of_forall fun z=>hF (H z)) hsub.eventuallySubset
-    _=∫z in P,F z:=by rw [←hemb.setIntegral_map F P,hpres.map_eq]
+    _=∫z in P,F z:=by
+      change (∫z in H ⁻¹' P,F (H z))=_
+      rw [←hemb.setIntegral_map F P,hpres.map_eq]
 
 /-- The literal reflected half-disk integral is bounded by three
 copies of its clipped physical rectangle integral. No period count,
@@ -80,7 +83,8 @@ theorem physicalHalfDisk_reflected_integral_le {L R δ c:ℝ}
   have h₀e:MeasurableEmbedding H₀:=(horizonAffineEquiv _ _ _).measurableEmbedding
   have h₁e:MeasurableEmbedding H₁:=(horizonAffineEquiv _ _ _).measurableEmbedding
   have coord(z:E₂):(A z) 0=c+z 0∧(A z) 1=(if north then z 1 else Real.pi-z 1):=by
-    change (nativeOpenAxisAffine north c z) 0=c+z 0∧_
+    change (nativeOpenAxisAffine north c z) 0=c+z 0∧
+      (nativeOpenAxisAffine north c z) 1=(if north then z 1 else Real.pi-z 1)
     unfold nativeOpenAxisAffine
     have E:=polarAffine_coords c (if north then 0 else Real.pi) (!north) z
     cases north <;> simp_all [sub_eq_add_neg]
