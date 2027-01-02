@@ -108,8 +108,9 @@ theorem projected_fixed_radius_linear_gradient_bound {p:ℕ}(hp:0<p)
     rw [hr4] at hx
     have hd:=hDmap x hx
     rw [show Vc (projection x)=2*max (V (projection x)) B from indicator_of_mem hd _]
-    exact (hsource x hx).trans (by linarith [le_max_left (V (projection x)) B,
-      le_max_right (V (projection x)) B])
+    have H₁:=le_max_left (V (projection x)) B
+    have H₂:=le_max_right (V (projection x)) B
+    exact (hsource x hx).trans (by linarith only [H₁,H₂])
   obtain ⟨gExt,hExt,he,hfs,hfc,hfEq,hSupp,hfv⟩:=
     annularNewtonSource_properties hr c g (by rwa [hr4]) Vc hVc0 hgComp
   let χ:ContDiffBump c:=⟨r/8,3*r/16,by positivity,by linarith⟩
@@ -210,9 +211,11 @@ theorem projected_section_gradient_fourth_moment {n:ℕ}
       change fderiv ℝ (u∘s) z=_
       rw [fderiv_comp z ((hu.contDiffAt (isOpen_ball.mem_nhds (hMap hz))).differentiableAt (by simp))
         s.differentiableAt,s.fderiv]
-    rw [E,←hSec z hz]
+    rw [E]
+    have H:=hGrad (s z) (hMap hz)
+    rw [hSec z hz] at H
     exact ((ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_of_le_one_right (norm_nonneg _) hs)).trans (hGrad (s z) (hMap hz))
+      (mul_le_of_le_one_right (norm_nonneg _) hs)).trans H
   have hpoint:∀z∈K,‖fderiv ℝ v z‖^4≤16*(A^4+1+G z^5):=by
     intro z hz
     have E:‖fderiv ℝ v z‖^4≤(A+G z)^4:=pow_le_pow_left₀ (norm_nonneg _) (hnorm z hz) _
@@ -232,6 +235,7 @@ theorem projected_section_gradient_fourth_moment {n:ℕ}
       · have P: G z^4*1≤G z^4*G z:=
           mul_le_mul_of_nonneg_left (le_of_not_ge H) (pow_nonneg (hG0 z) _)
         rw [mul_one,←pow_succ] at P
+        norm_num at P
         linarith
     linarith only [E,E1,E2]
   have hVol:(volume:Measure (Euclidean 2)) K≤ENNReal.ofReal Real.pi:=by
@@ -248,8 +252,8 @@ theorem projected_section_gradient_fourth_moment {n:ℕ}
   have hG5M:(∫⁻ z in K,ENNReal.ofReal (G z^5))≤ENNReal.ofReal N:=by
     refine (setLIntegral_le_lintegral _ _).trans ?_
     unfold flatPotentialMomentFive at hGM
-    simp_rw [ENNReal.ofReal_pow (hG0 _),←ENNReal.rpow_ofNat]
-    exact hGM
+    simp_rw [ENNReal.ofReal_pow (hG0 _)]
+    simpa only [ENNReal.rpow_ofNat] using hGM
   let T:=16*((A^4+1)*Real.pi+N)
   have hT:0≤T:=by dsimp[T];positivity
   have hLi:(∫⁻ z in K,ENNReal.ofReal (‖fderiv ℝ v z‖^4))≤ENNReal.ofReal T:=by
@@ -307,11 +311,10 @@ theorem ordinaryAxis_fixed_radius_linear_meridian_fourth_bound
     (p:=1) (by norm_num) (radialSignedFlatProjection_measurable 0)
     (radialSignedFlatProjection_dist_le 0) hC.le hM hN hB hO hRcap hker
   refine ⟨R,hR,hR16,16*((A^4+1)*Real.pi+L),by positivity,?_⟩
-  intro V h hV hh hV0 hh0 hVb hVM hHM u g hu hg hOsc hsource hPDE
+  intro P' D D₀ V h hV hh hV0 hh0 hVb hVM hHM u g hu hg hOsc hsource hPDE
   obtain ⟨G,hG,hG0,hGM,hGrad⟩:=H 0 V h hV hh hV0 hh0
     (by simpa only [hP0] using hVb) (by simpa only [hP0] using hVM)
     (by simpa only [hP0] using hHM) u g hu hg hOsc hsource hPDE
-  let D₀:=ball (0:Euclidean 2) R∩{z|0≤z 0}
   have hD:MeasurableSet D₀:=measurableSet_ball.inter
     (isClosed_le continuous_const (EuclideanSpace.proj (0:Fin 2)).continuous).measurableSet
   have hs:‖staticRegularSection3‖≤1:=by
@@ -323,6 +326,7 @@ theorem ordinaryAxis_fixed_radius_linear_meridian_fourth_bound
     exact mem_ball_zero_iff.mp hz.1
   have hSec:∀z∈D₀,P (staticRegularSection3 z)=z:=by
     intro z hz
+    change radialSignedFlatProjection 0 (staticRegularSection3 z)=z
     rw [radialSignedFlatProjection3_eq,staticRegularSection3_radialPoint,abs_of_nonneg hz.2]
     exact microscopicEuclidean_plane z
   exact projected_section_gradient_fourth_moment hR.1 (hR16.trans (by norm_num)) hA hL (projection:=P)
