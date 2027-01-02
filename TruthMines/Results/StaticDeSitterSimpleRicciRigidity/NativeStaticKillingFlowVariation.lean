@@ -181,8 +181,9 @@ theorem metric_isometry_of_killing
           (chartField c γ V s) (chartVelocity c γ s)) (γ s)=D X (γ s) (V s)
       change chartField c γ V =ᶠ[𝓝 s] chartField c γ (variationField (E:=E) α) at heq
       rw [heq.deriv_eq,heq.self_of_nhds]
-      rw [← hvEq.self_of_nhds]
-      exact hVpar
+      have hv := hvEq.self_of_nhds
+      change (variationField α s : E) = (V s : E) at hv
+      exact hVpar.trans (congrArg (fun w : E => D X (γ s) w) hv)
     have hZ0 : alongRate D γ Z s = D X (γ s) (Z s) := by
       let c := chartAt E (γ s)
       have heq : chartField (chartAt E (γ s)) γ Z =ᶠ[𝓝 s]
@@ -195,8 +196,9 @@ theorem metric_isometry_of_killing
           (chartField c γ Z s) (chartVelocity c γ s)) (γ s)=D X (γ s) (Z s)
       change chartField c γ Z =ᶠ[𝓝 s] chartField c γ (variationField (E:=E) β) at heq
       rw [heq.deriv_eq,heq.self_of_nhds]
-      rw [← hzEq.self_of_nhds]
-      exact hZpar
+      have hz := hzEq.self_of_nhds
+      change (variationField β s : E) = (Z s : E) at hz
+      exact hZpar.trans (congrArg (fun w : E => D X (γ s) w) hz)
     have h := metric_along_deriv g D hmet hγ hV' hZ'
     change HasDerivAt (fun r=>g.form (γ r) (V r) (Z r))
       (g.form (γ s) (alongRate D γ V s) (Z s)+g.form (γ s) (V s) (alongRate D γ Z s)) s at h
@@ -221,7 +223,7 @@ theorem maximalFlow_domain_univ [CompactSpace N] (X : Fld)
     let J := {t : ℝ | (t,p) ∈ F.domain}
     have ho : IsOpen J := F.open_domain.preimage (continuous_id.prodMk continuous_const)
     have hc : IsClosed J := by
-      rw [isClosed_iff_closure_subset]
+      apply isClosed_of_closure_subset
       intro b hb
       by_contra! hn
       let : (𝓝[J] b).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hb
