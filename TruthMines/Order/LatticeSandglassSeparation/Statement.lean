@@ -16,7 +16,7 @@ sandglass size (`sand`), and the unbounded separation theorem (`Claim.unbounded_
 
 noncomputable section
 
-namespace TruthMines.Results.LatticeSandglass
+namespace TruthMines.Order.LatticeSandglassSeparation
 
 open scoped Classical
 
@@ -36,6 +36,6 @@ def Claim.unbounded_gap : Prop :=
     ∃ (L : Type) (_ : Lattice L) (_ : Fintype L) (_ : Nonempty L) (A B : Finset L),
       A.Nonempty ∧ B.Nonempty ∧ Recovers A B ∧ ∀ c : L, k * sand c < A.card * B.card
 
-end TruthMines.Results.LatticeSandglass
+end TruthMines.Order.LatticeSandglassSeparation
 
 end

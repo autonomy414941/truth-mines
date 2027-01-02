@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.LatticeSandglass.Statement
-import TruthMines.Results.LatticeSandglass.Recovery
-import TruthMines.Results.LatticeSandglass.Intervals
+public import TruthMines.Order.LatticeSandglassSeparation.Statement
+import TruthMines.Order.LatticeSandglassSeparation.Proof.TernaryLattice
 
 /-!
 # Proofs for Unbounded Separation from Full Sandglasses in Finite Lattices
@@ -10,7 +9,7 @@ import TruthMines.Results.LatticeSandglass.Intervals
 
 noncomputable section
 
-namespace TruthMines.Results.LatticeSandglass
+namespace TruthMines.Order.LatticeSandglassSeparation
 
 open Finset Concept
 open scoped Classical
@@ -37,6 +36,6 @@ public theorem unbounded_gap : Claim.unbounded_gap := by
   rw [← card_pos, second_card]
   positivity
 
-end TruthMines.Results.LatticeSandglass
+end TruthMines.Order.LatticeSandglassSeparation
 
 end
