@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.RadoModular.Statement
+public import TruthMines.Combinatorics.LinearEquationColorings.Statement
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Sequence Colourings and Dual-Functional Machinery for `RadoModular`
+# Sequence Colourings and Dual-Functional Machinery for `LinearEquationColorings`
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.RadoModular
+namespace TruthMines.Combinatorics.LinearEquationColorings
 
 /-! ## Colouring of sequences -/
 
@@ -265,4 +265,4 @@ lemma exists_dual_pos_apply_ne_zero (β : ZMod p) {c : F}
 
 end Field
 
-end TruthMines.Results.RadoModular
+end TruthMines.Combinatorics.LinearEquationColorings

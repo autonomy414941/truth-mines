@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "linear-equation-colorings-fixed-characteristic",
+  "title": "Fixed-characteristic colorings avoiding monochromatic solutions of linear equations over finite fields",
+  "problem_id": "Fox-Kleitman (2006), Conjecture 5 (fixed-characteristic analogue)",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.LinearEquationColorings.Statement",
+      "claim": "TruthMines.Combinatorics.LinearEquationColorings.Claim.exists_coloring_three_mul_sub_two",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.LinearEquationColorings.Statement",
+      "claim": "TruthMines.Combinatorics.LinearEquationColorings.Claim.exists_coloring_three_mul_sub_two_sum",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.LinearEquationColorings.Proof.FixedCharacteristic"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1016/j.jcta.2005.07.004",
+      "locator": "Conjecture 5 (Rado boundedness conjecture over prime fields)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/92ca2399d3af9ca04d2f7640a5df6af79002f524",
+      "locator": "Original Lean formalization (TruthMines/RadoModular/FixedCharacteristic.lean)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/ab76e5561569dd5b26c83700edca3de3d27e2a36/TruthMines/Results/RadoModular",
+      "locator": "Statement.lean, FixedCharacteristic.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Jacob Fox",
+    "Daniel J. Kleitman"
+  ],
+  "formalized_by": [
+    "tomato414941 (commit 92ca2399d3, consolidated into Results in PR #1460)"
+  ]
+}

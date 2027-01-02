@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.RadoModular.Statement
-import TruthMines.Results.RadoModular.FixedCharacteristic
+public import TruthMines.Combinatorics.LinearEquationColorings.Statement
+import TruthMines.Combinatorics.LinearEquationColorings.Proof.FixedCharacteristic
 
 /-!
 # Proofs of Fixed-Characteristic Colourings for `b₁ x + b₂ y = c z`
 -/
 
-namespace TruthMines.Results.RadoModular
+namespace TruthMines.Combinatorics.LinearEquationColorings
 
 public theorem exists_coloring_three_mul_sub_two.{u} :
     Claim.exists_coloring_three_mul_sub_two.{u} := by
@@ -57,4 +57,4 @@ public theorem exists_coloring_three_mul_sub_two_sum.{u} :
   simp only [map_add, map_sum, map_smul, smul_eq_mul] at h2
   exact h2
 
-end TruthMines.Results.RadoModular
+end TruthMines.Combinatorics.LinearEquationColorings
