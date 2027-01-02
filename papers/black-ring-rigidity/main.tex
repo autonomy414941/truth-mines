@@ -1,0 +1,823 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Smooth Hawking Rigidity Near Five-Dimensional Balanced Emparan-Reall Black Rings},
+  pdfauthor={},
+  pdfsubject={Differential Geometry; General Relativity; Analysis of PDEs; Formal Verification},
+  pdfkeywords={black ring, Emparan-Reall metric, Hawking rigidity, five-dimensional vacuum Einstein equations, Carleman estimates, unique continuation, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\sha}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Smooth Hawking Rigidity Near Five-Dimensional Balanced Emparan--Reall Black Rings}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove perturbative smooth ($C^\infty$, non-analytic) stationary Hawking rigidity in a fixed-chart neighborhood of every centrifugally balanced rotating five-dimensional Emparan--Reall $S^1 \times S^2$ black-ring exterior ($0 < \nu < 1$), formulated in a single pole-free global ingoing Eddington--Finkelstein Cartesian chart on~$\R^5$. For each shape parameter $\nu \in (0, 1)$, we exhibit an explicit global smooth reference metric $g_\nu^{(0)}$ on $\{\sigma_0 > 0\} \supset \{\rho_\nu \ge 1\}$ and verify that it satisfies the stationary vacuum Einstein equations $\Ric(g_\nu^{(0)}) = 0$, has negative determinant, positive-definite spatial slices, null $S^1 \times S^2$ horizon cylinder $\{\rho_\nu = 1\}$, and converges uniformly in~$x_0$ to $\operatorname{diag}(-1, 1, 1, 1, 1)$ at spatial infinity (with classical $O(\lvert x_{\mathrm{sp}}\rvert^{-2})$ decay). Our main theorem shows that for every $\nu \in (0,1)$ there exists $\varepsilon = \varepsilon(\nu) > 0$ such that every smooth stationary vacuum Lorentzian metric $g$ on an open stationary domain $U \supset \{\rho_\nu \ge 1\}$ with null boundary $\{\rho_\nu = 1\}$ that is $\varepsilon$-close to $g_\nu^{(0)}$---in $C^0$ on $\{\rho_\nu \ge 1\}$, in $C^1$ on $\{1 \le \rho_\nu \le 4/(1+\nu)^2\}$, and in $C^2$ on $\{1 \le \rho_\nu \le 2/(1+\nu)\}$---admits a smooth effective isometric action $F \colon (\R/\Z) \times \cE_\nu \to \cE_\nu$ across the entire open exterior $\cE_\nu = \{\rho_\nu > 1\}$ commuting with time translations. No spatial symmetry, real analyticity, pre-supplied Killing collar, pseudoconvexity assumption, or asymptotic derivative decay is assumed. The main rigidity theorem and the exact stationary-vacuum and convergence witness for $g_\nu^{(0)}$ are machine-checked in Lean~4 using only standard axioms.
+\end{abstract}
+
+\begin{tcolorbox}[colback=white,colframe=black!45,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt]
+\small\raggedright
+\textbf{Authorship, Attribution, and Formalization Disclosure.}
+No human author is claimed for this work (\code{authorshipMode: no-human-author-claimed}, \code{humanUnderstanding: none}). Submitting contributor: Toru Tanaka. License: CC~BY~4.0.
+AI systems: Gemini (mathematical exposition, manuscript drafting, and verification); OpenAI Codex and Muse (pre-submission peer review and formalization audit); the underlying Lean~4 formalization was developed within the Truth Mines automated-research project.
+Machine-checked Lean~4 package \code{TruthMines.Results.BlackRingRigidity}~\cite{TruthMinesBlackRing2027} ($65$ modules, $24{,}863$ lines of Lean source, directly importing $7$ \code{TruthMines.Core} modules and $19$ modules from sibling Truth Mines rigidity packages) pinned at commit \sha{6ed849ae0c3f54e682907b92b55760a0a548639e} (package directory tree SHA \sha{6f93e4cdbfa4cfb06d97d4e28c60150491054bb4}, Lean~\code{v4.35.0}, Mathlib~\sha{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+\end{tcolorbox}
+
+% ==============================================================================
+\section{Introduction and Main Theorems}
+\label{sec:intro}
+% ==============================================================================
+
+The discovery of the five-dimensional rotating black ring by Emparan and Reall~\cite{EmparanReall2002} transformed the classification problem for higher-dimensional stationary vacuum black holes. Unlike in four spacetime dimensions, where asymptotically flat stationary vacuum black holes have spherical horizon topology $S^2$, five-dimensional pure-vacuum gravity admits regular stationary black holes with horizon cross-section $S^1 \times S^2$~\cite{EmparanReall2002,EmparanReall2006,EmparanReall2008}, including doubly-spinning solutions~\cite{PomeranskySenkov2006,Durkee2009}. A central divide in the mathematical theory of five-dimensional black holes separates results that \emph{assume} spatial axial symmetries from those that \emph{derive} them directly from the vacuum Einstein equations:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Classification assuming $\R_t \times U(1)^2$ biaxisymmetry.} When two commuting spatial axial Killing fields are postulated a priori, the five-dimensional stationary vacuum equations reduce to an integrable Weyl--Papapetrou rod-structure and harmonic-map system. This framework underlies the Hollands--Yazadjiev uniqueness theorem~\cite{HollandsYazadjiev2008} as well as recent smooth vacuum horizon-topology and black-lens exclusion theorems under additional global and orbit-space hypotheses~\cite{HexagonBlackLens2026}.
+  \item \emph{Hawking rigidity without spatial symmetry hypotheses.} In the real-analytic ($C^\omega$) category, Hollands, Ishibashi, and Wald~\cite[Theorem~2]{HollandsIshibashiWald2007} proved that any non-extremal rotating asymptotically flat higher-dimensional stationary vacuum black hole must admit at least \emph{one} spatial $U(1)$ Killing symmetry commuting with stationarity; an extension to perturbative effective field theory was established in~\cite[Theorem~3]{HollandsIshibashiReall2023}. The possibility of higher-dimensional stationary black holes possessing fewer commuting symmetries than $U(1)^2$ was raised by Reall~\cite{Reall2003} and by Emparan and Reall~\cite[\S 8]{EmparanReall2006} (see also~\cite{OpenRSIPC1680}). The theorem proved below establishes one effective commuting circle action; whether a second commuting axial symmetry follows under the same perturbative hypotheses lies outside the scope of this work.
+\end{itemize}
+
+In the smooth ($C^\infty$, non-analytic) category, removing the analyticity hypothesis of Hawking's rigidity theorem has been developed primarily through Carleman unique continuation across characteristic and non-characteristic hypersurfaces. In four dimensions, this program was initiated near Kerr by Ionescu and Klainerman~\cite{IonescuKlainerman2009,IonescuKlainerman2011,IonescuKlainerman2015} and Alexakis, Ionescu, and Klainerman~\cite{AlexakisIonescuKlainerman2009,AlexakisIonescuKlainerman2010}, with local smooth Killing extensions beyond compact Cauchy and event horizons with normalized non-vanishing surface gravity established by Petersen~\cite[Theorems~1.4 and~1.23]{Petersen2021} and recent global four-dimensional rigidity preprints~\cite{Radu2026a,Radu2026b,HuangLiLiZhu2026,Alexakis2026}. Extending smooth Hawking rigidity from spherical horizons to five-dimensional $S^1 \times S^2$ black rings introduces three geometric obstacles specific to the ring geometry:
+\begin{enumerate}[leftmargin=2.2em]
+  \item \emph{Non-spherical toroidal foliation and all-spin ergotorus geometry.} The Emparan--Reall exterior is naturally foliated not by round spheres, but by $S^1 \times S^2$ C-metric toroidal level sets whose ergoregion encloses the horizon for every balanced ring parameter $\nu \in (0, 1)$. Proving Ionescu--Klainerman pseudoconvexity across the ergotorus relies on strict negativity of a cubic ergoregion polynomial $P_3(\nu, \eta)$ for every $0 < \nu < 1$, paired with a three-tier separation between the inner horizon collar, the ergoregion shell, and the outer timelike zone.
+  \item \emph{Pole-free global horizon chart and compact $S^1 \times S^2$ horizon dynamics.} In standard C-metric coordinates $(\xi, \eta)$, coordinate singularities appear at the $S^2$ poles $\xi = \pm 1$, at the inner ring axis $\eta = -1$, and at the horizon $\eta = -1/\nu$. Working in a single global pole-free ingoing Eddington--Finkelstein Cartesian chart on $\R^5$ removes all coordinate singularities simultaneously while keeping the horizon cross-section compact ($S^1 \times S^2$) for the Raychaudhuri total-geodesy argument, infinite-order normal jet elimination, and centralizer frame recurrence.
+  \item \emph{Codimension-2 inner ring-axis degeneration.} On the global Cartesian chart, the horizon-normalized toroidal level function $\rho_\nu$ takes values in $[0, \nu^{-1}]$. Whereas the $S^2$ axis $\{x_1 = x_2 = 0\}$ intersects the regular toroidal foliation $\{1 < \rho_\nu < \nu^{-1}\}$ transversely, the codimension-2 inner ring rotation axis $\cA_{\mathrm{ring}} = \{x_3 = x_4 = 0\}$ satisfies $\rho_\nu = \nu^{-1}$ identically and lies \emph{inside} the open exterior $\cE_\nu = \{\rho_\nu > 1\}$. The toroidal Carleman sweep therefore stops at $\cE_\nu \setminus \cA_{\mathrm{ring}} = \{1 < \rho_\nu < \nu^{-1}\}$, and extending the Killing field across $\cA_{\mathrm{ring}}$ without growth assumptions uses an overdetermined linear Killing first-jet transport argument along off-axis straight segments.
+\end{enumerate}
+
+The purpose of this paper is to prove perturbative smooth ($C^\infty$) Hawking rigidity in this fixed Cartesian chart near the normalized centrifugally balanced five-dimensional Emparan--Reall black-ring family ($0 < \nu < 1$), without assuming spatial symmetry, analyticity, a pre-supplied Killing horizon collar, pseudoconvexity, or asymptotic derivative decay, together with a machine-checked proof that the explicit reference metric $g_\nu^{(0)}$ satisfies the full stationary-vacuum input and converges uniformly to Minkowski space at spatial infinity.
+
+\subsection{Global Cartesian Setup and Precise Statements}
+
+Let $E = \R^5$ with coordinates $x = (x_0, x_1, x_2, x_3, x_4)$, standard basis vectors $e_0, \dots, e_4$, and stationary time translation
+\[
+  \tau_s(x) := x + s e_0 \qquad (s \in \R).
+\]
+Write $u_1(x) := x_1^2 + x_2^2$ and $u_2(x) := x_3^2 + x_4^2$ for the two spatial planar squared radii, and define the ring discriminant
+\begin{equation}
+  \label{eq:sigma0}
+  \sigma_0(x) := \sqrt{(u_1(x) + u_2(x) - 1)^2 + 4 u_1(x)},
+\end{equation}
+which satisfies the complementary identity
+\begin{equation}
+  \label{eq:sigma0-comp}
+  (u_1(x) + u_2(x) + 1)^2 - \sigma_0(x)^2 = 4 u_2(x).
+\end{equation}
+Clearly $\sigma_0(x) = 0$ if and only if $u_1(x) = 0$ and $u_2(x) = 1$, i.e., along the excluded unit circle in the $(x_3, x_4)$-plane. Denote the regular coordinate domain by
+\[
+  \cR := \{x \in \R^5 \mid \sigma_0(x) > 0\}.
+\]
+For any ring shape parameter $\nu \in (0, 1)$, define the dimensionless horizon-normalized toroidal level function
+\begin{equation}
+  \label{eq:rho-def}
+  \rho_\nu(x) := \frac{\sigma_0(x)}{\nu\,(u_1(x) + u_2(x) + 1)}.
+\end{equation}
+By~\eqref{eq:sigma0-comp}, $\rho_\nu$ satisfies
+\begin{equation}
+  \label{eq:rho-sq}
+  \bigl(\nu \rho_\nu(x)\bigr)^2 = 1 - \frac{4 u_2(x)}{(u_1(x) + u_2(x) + 1)^2},
+\end{equation}
+and therefore ranges globally over $0 \le \rho_\nu(x) \le \nu^{-1}$ on all of $\R^5$. The open black-ring exterior and the inner ring axis are
+\[
+  \cE_\nu := \{x \in \R^5 \mid \rho_\nu(x) > 1\}, \qquad
+  \cA_{\mathrm{ring}} := \{x \in \R^5 \mid x_3 = x_4 = 0\} = \{x \in \R^5 \mid \rho_\nu(x) = \nu^{-1}\}.
+\]
+Because $0 < \nu < 1$ implies $\nu^{-1} > 1$, we have $\cA_{\mathrm{ring}} \subset \cE_\nu$, and the axis-free exterior is precisely the open toroidal band
+\[
+  \cE_\nu \setminus \cA_{\mathrm{ring}} = \{x \in \R^5 \mid 1 < \rho_\nu(x) < \nu^{-1}\}.
+\]
+In contrast, along the $S^2$-axis $\{u_1 = 0\}$ we have $\rho_\nu(x) = \lvert u_2 - 1 \rvert / (\nu(u_2 + 1))$, which crosses $\{\rho_\nu = 1\}$ at $u_2 = \frac{1-\nu}{1+\nu}$ and $u_2 = \frac{1+\nu}{1-\nu}$ and lies inside $\{1 < \rho_\nu < \nu^{-1}\}$ whenever $u_2 > 0$ and $\rho_\nu > 1$. Thus the $S^2$-axis meets every toroidal level set smoothly and transversely, leaving $\cA_{\mathrm{ring}}$ as the sole axis locus omitted by the regular foliation $\{1 < \rho_\nu < \nu^{-1}\}$.
+
+For any smooth symmetric $5 \times 5$ matrix field $g \colon U \to \mathrm{Sym}_5(\R)$ on an open set $U \subset \R^5$, write $g_x(u, v) := \sum_{i,j=0}^4 g_{ij}(x)\,u_i v_j$, $\partial_i$ for the coordinate partial derivative along $e_i$, and $\Ric(g)$ for its coordinate Ricci tensor computed from the Levi-Civita Christoffel symbols of~$g$.
+
+\begin{definition}[Stationary vacuum black-ring exterior]
+\label{def:stat-vac}
+Fix $\nu \in (0, 1)$. A matrix field $g \colon \R^5 \to \R^{5\times 5}$ and a set $U \subset \R^5$ satisfy the \emph{stationary vacuum black-ring exterior} condition $\mathrm{StationaryVacuum}_\nu(g, U)$ if:
+\begin{enumerate}[leftmargin=2.2em]
+  \item $U$ is open, $\{\rho_\nu \ge 1\} \subset U$, and $\tau_s(U) \subset U$ for all $s \in \R$;
+  \item $g(\tau_s(x)) = g(x)$ for all $s \in \R$ and $x \in U$, and each component $g_{ij}$ is $C^\infty$ on~$U$;
+  \item for every $x \in U$, $g(x)$ is symmetric, $\det g(x) < 0$, and $g_x(u, u) > 0$ for every nonzero $u \in \R^5$ with $u_0 = 0$;
+  \item $\Ric(g)_{ij}(x) = 0$ for all $x \in U$ and $i, j \in \{0, \dots, 4\}$;
+  \item the prescribed level hypersurface $\{\rho_\nu = 1\}$ is null for~$g$:
+  \[
+    g(x)^{-1}(d\rho_\nu(x), d\rho_\nu(x)) = 0 \qquad \text{whenever } \rho_\nu(x) = 1.
+  \]
+\end{enumerate}
+\end{definition}
+
+Condition~(1) supplies a two-sided open neighborhood of the prescribed null cylinder $\{\rho_\nu = 1\}$ without fixing any collar width a priori, while condition~(3) fixes Lorentzian signature $(-, +, +, +, +)$ with spacelike constant-$x_0$ slices. No causal event-horizon or domain-of-outer-communications identification is assumed or claimed.
+
+\begin{definition}[Three-tier metric proximity]
+\label{def:close}
+Fix $\nu \in (0, 1)$ and $\varepsilon > 0$. Two matrix fields $g, h \colon \R^5 \to \R^{5\times 5}$ satisfy $\mathrm{Close}_\nu(g, h; \varepsilon)$ if for every $x \in \R^5$ with $\rho_\nu(x) \ge 1$ and all $i, j \in \{0, \dots, 4\}$, setting $f_{ij} := g_{ij} - h_{ij}$:
+\begin{align*}
+  \lvert f_{ij}(x) \rvert &< \varepsilon, \\
+  \rho_\nu(x) \le \frac{4}{(1+\nu)^2} &\implies \lvert \partial_k f_{ij}(x) \rvert < \varepsilon \quad \forall k, \\
+  \rho_\nu(x) \le \frac{2}{1+\nu} &\implies \lvert \partial_k \partial_l f_{ij}(x) \rvert < \varepsilon \quad \forall k, l.
+\end{align*}
+\end{definition}
+
+Because $1 < \frac{2}{1+\nu} < \frac{4}{(1+\nu)^2} < \frac{1}{\nu}$ for every $\nu \in (0, 1)$, both derivative tiers live on toroidal shells that are compact modulo $\tau_s$-translation, whereas on the unbounded open outer region $\rho_\nu > 4/(1+\nu)^2$ only uniform $C^0$ closeness is required, with no weighted asymptotic derivative decay assumed at infinity.
+
+\begin{definition}[Effective commuting isometric circle action]
+\label{def:rotation}
+Fix $\nu \in (0, 1)$ and a metric field $g$. A map $F \colon \R \times \R^5 \to \R^5$ (written $F_s(x) := F(s, x)$) satisfies $\mathrm{Rotation}_\nu(g, F)$ if:
+\begin{enumerate}[leftmargin=2.2em]
+  \item $F$ is $C^\infty$ on $\R \times \cE_\nu$, and $F_s(\cE_\nu) \subset \cE_\nu$ for every $s \in \R$;
+  \item $F_0(x) = x$ and $F_{s+t}(x) = F_s(F_t(x))$ for all $s, t \in \R$ and $x \in \cE_\nu$;
+  \item $(F_s|_{\cE_\nu} = \id_{\cE_\nu}) \iff s \in \Z$ (period kernel exactly~$\Z$, hence an effective $\R/\Z$ action);
+  \item $F_s(\tau_t(x)) = \tau_t(F_s(x))$ for all $s, t \in \R$ and $x \in \cE_\nu$;
+  \item $g_{F_s(x)}\bigl(DF_s(x)\,u,\, DF_s(x)\,v\bigr) = g_x(u, v)$ for all $s \in \R$, $x \in \cE_\nu$, and $u, v \in \R^5$.
+\end{enumerate}
+\end{definition}
+
+Let $g_\nu^{(0)}$ denote the explicit global pole-free ingoing Eddington--Finkelstein Cartesian metric of the normalized centrifugally balanced Emparan--Reall $S^1 \times S^2$ black ring defined in Section~\ref{sec:reference} (equation~\eqref{eq:ref-metric}). Our two machine-checked main theorems are as follows.
+
+\begin{theorem}[Smooth Hawking rigidity near balanced 5D black rings]
+\label{thm:main}
+For every $\nu \in (0, 1)$, there exists $\varepsilon = \varepsilon(\nu) > 0$ such that for every metric field $g$ and open set $U \subset \R^5$ satisfying $\mathrm{StationaryVacuum}_\nu(g, U)$ and $\mathrm{Close}_\nu(g, g_\nu^{(0)}; \varepsilon)$, there exists a map $F \colon \R \times \R^5 \to \R^5$ satisfying $\mathrm{Rotation}_\nu(g, F)$.
+\end{theorem}
+
+\begin{theorem}[Non-vacuity, global regularity, and Minkowski convergence of $g_\nu^{(0)}$]
+\label{thm:witness}
+For every $\nu \in (0, 1)$, the global Cartesian reference metric $g_\nu^{(0)}$ satisfies $\mathrm{StationaryVacuum}_\nu(g_\nu^{(0)}, \cR)$ and $\mathrm{Close}_\nu(g_\nu^{(0)}, g_\nu^{(0)}; \varepsilon)$ for every $\varepsilon > 0$. Moreover, $g_\nu^{(0)}$ converges componentwise to the five-dimensional Minkowski metric $\eta = \operatorname{diag}(-1, 1, 1, 1, 1)$ uniformly in $x_0 \in \R$ as $u_1(x) + u_2(x) \to \infty$: for every $\delta > 0$ there exists $R > 0$ such that $u_1(x) + u_2(x) \ge R$ implies $\lvert (g_\nu^{(0)})_{ij}(x) - \eta_{ij} \rvert < \delta$ for all $i, j$.
+\end{theorem}
+
+Theorem~\ref{thm:witness} certifies unconditionally that the hypothesis class of Theorem~\ref{thm:main} is nonempty for every $\nu \in (0, 1)$ and contains $g_\nu^{(0)}$ itself; Corollary~\ref{cor:rate} in Section~\ref{sec:reference} additionally verifies the classical $O((u_1+u_2)^{-1})$ decay rate of $g_\nu^{(0)} - \eta$.
+
+\subsection{Outline of the Six-Stage Proof}
+
+The proof proceeds in six stages, presented in Sections~\ref{sec:reference}--\ref{sec:axis}:
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{Pole-free reference witness (Section~\ref{sec:reference}).} Construct $g_\nu^{(0)}$ by pulling back the balanced Emparan--Reall C-metric via an ingoing Eddington--Finkelstein shift whose derivatives vanish at the ring axis and spatial infinity while canceling the horizon poles; certify $\det g_\nu^{(0)} < 0$, positive-definite spatial slices, null horizon, $\Ric(g_\nu^{(0)}) = 0$, and uniform Minkowski convergence on all of~$\cR$.
+  \item \textbf{Toroidal optical geometry and total geodesy (Section~\ref{sec:optics}).} Establish compactness and path-connectedness of the $S^1 \times S^2$ level sections, prove total geodesy of $\{\rho_\nu = 1\}$ via the Raychaudhuri minimum and horizontal flux divergence argument, and combine strict negativity of the ergoregion cubic $P_3(\nu, \eta)$ with the three-tier proximity bounds to establish strict toroidal pseudoconvexity throughout $\{1 < \rho_\nu < \nu^{-1}\}$.
+  \item \textbf{Near-horizon null collar and degenerate Carleman propagation (Section~\ref{sec:collar}).} Normalize the horizon null generator to constant surface gravity $\nabla_V V = V$, prove twist-curl vanishing $\cL_V \omega = 0$, build a two-sided affine null-geodesic collar, eliminate infinite-order normal jets of $\cL_Z g$ via a damped linear ODE recursion, and apply degenerate horizon Carleman estimates to extend $Z$ smoothly onto a two-sided tube covering a neighborhood of $\{\rho_\nu = 1\}$ so that $Z$ is Killing for $g$ on the exterior half $\{1 \le \rho_\nu < 1 + \delta\}$.
+  \item \textbf{Centralizer recurrence and periodic collar seed (Section~\ref{sec:periodic}).} Equip the collar with a stationary positive-definite product metric, use the ergoregion point $g_{00}(p) > 0$ and compact frame recurrence in the centralizer Lie algebra together with a local velocity correction to obtain a $1$-periodic centralizer flow, and normalize by the discrete period kernel to extract a periodic exterior Killing seed $Y$ on $B_\eta = \{1 < \rho_\nu < 1 + \eta\}$ whose complete $\Z$-periodic flow preserves an open invariant region $O$ satisfying $B_r \subseteq O \subseteq B_\eta$.
+  \item \textbf{Toroidal level-sweep continuation (Section~\ref{sec:sweep}).} Apply vacuum-general five-dimensional Ionescu--Klainerman Carleman unique continuation across compact strictly pseudoconvex toroidal shells and glue a Zorn-maximal coherent family of extensions to sweep $Y$ across the entire axis-free exterior $\{1 < \rho_\nu < \nu^{-1}\} = \cE_\nu \setminus \cA_{\mathrm{ring}}$.
+  \item \textbf{Removable ring-axis extension and global $S^1$ action (Section~\ref{sec:axis}).} Integrate the overdetermined linear Killing first-jet transport ODE along off-axis straight segments to extend the Killing field smoothly across $\cA_{\mathrm{ring}} = \{x_3 = x_4 = 0\}$ without growth bounds, prove completeness via $B_r \subseteq O$ and a conserved coercive energy bound combining $C^0$ closeness to $g_\nu^{(0)}$ with uniform asymptotic flatness of $g_\nu^{(0)}$, and propagate integer periodicity from $O$ to all of $\cE_\nu$ by connectedness and $1$-jet isometry rigidity.
+\end{enumerate}
+
+% ==============================================================================
+\section{The Pole-Free Balanced Black-Ring Reference Metric}
+\label{sec:reference}
+% ==============================================================================
+
+\subsection{Balanced C-Metric Parameters and Ring-Cartesian Coordinates}
+
+For $\nu \in (0, 1)$, the centrifugal balance condition of the singly-spinning Emparan--Reall black ring~\cite{EmparanReall2002,EmparanReall2006} fixes the mass-shape ratio $\lambda(\nu) = 2\nu/(1+\nu^2)$; choosing the overall length scale $R^2 = (1+\nu^2)/(1-\nu)$ to normalize the horizon at $\rho_\nu = 1$ and the asymptotic Minkowski metric fixes the structure functions and rotation parameters to
+\begin{align*}
+  \lambda(\nu) &:= \frac{2\nu}{1+\nu^2}, &
+  F(\nu, z) &:= 1 + \lambda(\nu) z = \frac{1 + 2\nu z + \nu^2}{1+\nu^2}, &
+  G(\nu, z) &:= (1 - z^2)(1 + \nu z), \\
+  R^2 &:= \frac{1+\nu^2}{1-\nu}, &
+  K_\Omega^2 &:= \frac{1}{1+\nu^2}, &
+  C_\times(\nu) &:= \frac{\nu(1+\nu)\sqrt{2(1+\nu)}}{(1-\nu)(1+\nu^2)}.
+\end{align*}
+On the regular domain $\cR = \{x \in \R^5 \mid \sigma_0(x) > 0\}$, define the C-metric coordinates
+\begin{equation}
+  \label{eq:xi-eta}
+  \xi(x) := -\frac{u_1(x) + u_2(x) - 1}{\sigma_0(x)} \in [-1, 1], \qquad
+  \eta(x) := -\frac{u_1(x) + u_2(x) + 1}{\sigma_0(x)} \le -1.
+\end{equation}
+They satisfy the algebraic identities
+\begin{equation}
+  \label{eq:xi-eta-id}
+  \xi - \eta = \frac{2}{\sigma_0}, \qquad
+  1 - \xi^2 = \frac{4 u_1}{\sigma_0^2}, \qquad
+  \eta^2 - 1 = \frac{4 u_2}{\sigma_0^2}, \qquad
+  \nu \eta \rho_\nu = -1.
+\end{equation}
+In particular, the horizon $\{\rho_\nu = 1\}$ corresponds to $\eta = -1/\nu$, the ergosurface $\{F(\nu, \eta) = 0\}$ corresponds to $\eta = -\frac{1+\nu^2}{2\nu}$ (equivalently $\rho_\nu = \frac{2}{1+\nu^2}$), the inner ring axis $\cA_{\mathrm{ring}} = \{u_2 = 0\}$ corresponds to $\eta = -1$ (equivalently $\rho_\nu = \nu^{-1}$), and spatial infinity $u_1 + u_2 \to \infty$ corresponds to $(\xi, \eta) \to (-1, -1)$ (also $\rho_\nu \to \nu^{-1}$).
+
+\subsection{Ingoing Eddington--Finkelstein Shift and Explicit Global Form}
+
+To pass smoothly across the horizon $1 + \nu\eta = 0$ while preserving regularity at the ring axis and spatial infinity ($\eta = -1$), introduce the primitive
+\[
+  \Psi_\nu(\eta) := \frac{\eta}{\nu} + \frac{\nu - 1}{\nu^2}\ln\lvert 1 + \nu\eta \rvert, \qquad
+  \Psi_\nu'(\eta) = \frac{\eta + 1}{1 + \nu\eta},
+\]
+and the associated ingoing time and ring-angle shifts
+\[
+  T_\nu(\eta) := \sqrt{\frac{2}{1-\nu}}\,\frac{\nu^3}{(\nu-1)^2}\,\Psi_\nu(\eta), \qquad
+  \Phi_\nu(\eta) := -\frac{1}{\sqrt{1-\nu^2}}\,\frac{\nu^3}{\nu - 1}\,\Psi_\nu(\eta).
+\]
+Equivalently, the shift ratio $w(\eta) := \frac{\nu(\eta + 1)}{\nu - 1}$ satisfies $w(-1) = 0$ (so the shift derivatives $T_\nu'(\eta)$ and $\Phi_\nu'(\eta)$ vanish at the ring axis and spatial infinity) and $w(-1/\nu) = 1$ (canceling the simple and double horizon poles in $(1+\nu\eta)^{-1}$ and $(1+\nu\eta)^{-2}$ by exact polynomial divisibility).
+
+Define the symmetric tensor product of $1$-forms by $\alpha \odot \beta := \frac{1}{2}(\alpha \otimes \beta + \beta \otimes \alpha)$. Set $u_- := u_1 - u_2 + 1$, $f_x := 1 + 2\nu\xi + \nu^2$, $f_y := 1 + 2\nu\eta + \nu^2$, and introduce the globally smooth $1$-forms on $\cR$:
+\begin{align*}
+  dv &:= dx_0, &
+  du_1 &:= 2(x_1\,dx_1 + x_2\,dx_2), &
+  du_2 &:= 2(x_3\,dx_3 + x_4\,dx_4), \\
+  \omega_{12} &:= -x_2\,dx_1 + x_1\,dx_2, &
+  \omega_{34} &:= -x_4\,dx_3 + x_3\,dx_4,
+\end{align*}
+together with the \emph{scaled coordinate one-forms}
+\begin{equation}
+  \label{eq:scaled-forms}
+  \theta_\xi := -\frac{u_-\,du_1 + 2u_1\,du_2}{\sigma_0^2} = \frac{\sigma_0}{2}\,d\xi, \qquad
+  \theta_\eta := -\frac{-2u_2\,du_1 + u_-\,du_2}{\sigma_0^2} = \frac{\sigma_0}{2}\,d\eta,
+\end{equation}
+and the smooth quadratic forms
+\begin{align*}
+  e_{12} &:= \frac{u_-^2}{\sigma_0^2}(dx_1^2 + dx_2^2) + \frac{4u_2}{\sigma_0^2}\,\omega_{12}^2 + \frac{u_-}{\sigma_0^2}\,du_1 \odot du_2 + \frac{u_1}{\sigma_0^2}\,du_2^2, \\
+  e_{34} &:= \frac{u_-^2}{\sigma_0^2}(dx_3^2 + dx_4^2) + \frac{4u_1}{\sigma_0^2}\,\omega_{34}^2 - \frac{u_-}{\sigma_0^2}\,du_1 \odot du_2 + \frac{u_2}{\sigma_0^2}\,du_1^2.
+\end{align*}
+Note that $du_1^2 + 4\omega_{12}^2 = 4u_1(dx_1^2 + dx_2^2)$, $du_2^2 + 4\omega_{34}^2 = 4u_2(dx_3^2 + dx_4^2)$, and $u_-^2 + 4u_1 u_2 = \sigma_0^2$, so $e_{12} + e_{34} = \sum_{a=1}^4 dx_a^2$ is the flat Euclidean spatial metric.
+
+Define the two explicit polynomials
+\begin{align*}
+  P_{by}(\nu, \xi, \eta) &:=
+    \nu^4 \eta^2 - \nu^4 \eta + 2\nu^3 \xi^2 \eta + 2\nu^3 \xi^2
+    - 8\nu^3 \xi \eta + 3\nu^3 \eta^2 + 2\nu^3 \eta - \nu^3 \\
+    &\quad - 2\nu^2 \xi^2 \eta + 6\nu^2 \xi^2 - 4\nu^2 \xi \eta - 4\nu^2 \xi
+    + 3\nu^2 \eta^2 + \nu^2 \\
+    &\quad - 4\nu \xi \eta + 4\nu \xi + \nu \eta^2 - \nu - \eta + 1, \\
+  Q_{\mathrm{quo}}(\nu, \xi, \eta) &:= \nu^2\Bigl(
+    \nu^5 \eta^5 - 3\nu^5 \eta^3 + 4\nu^5 \eta - 2\nu^5
+    + 2\nu^4 \xi^2 \eta^4 - 4\nu^4 \xi^2 \eta^2 + 4\nu^4 \xi^2 \\
+    &\quad - 4\nu^4 \xi \eta^3 + 8\nu^4 \xi \eta - 8\nu^4 \xi
+    + \nu^4 \eta^4 - \nu^4 \eta^2 + 2\nu^4 \eta \\
+    &\quad - 4\nu^3 \xi^2 \eta^3 + 8\nu^3 \xi^2 \eta - 4\nu^3 \xi^2
+    + 4\nu^3 \xi \eta^4 - 4\nu^3 \xi \eta^2 - \nu^3 \eta^5 + \nu^3 \eta \\
+    &\quad + 4\nu^2 \xi^2 \eta^2 - 8\nu^2 \xi^2 - 4\nu^2 \xi \eta^3
+    + 4\nu^2 \xi \eta + 8\nu^2 \xi + \nu^2 \eta^4 - 4\nu^2 \eta - \nu^2 \\
+    &\quad - 4\nu \xi^2 \eta + 4\nu \xi^2 + 4\nu \xi \eta^2 - 4\nu \xi
+    - \nu \eta^3 - \nu \eta + 2\nu + 2\xi^2 - 4\xi \eta + \eta^2 + 2\eta - 1\Bigr),
+\end{align*}
+and the coefficient functions on $\cR$ (noting $\eta \le -1 \implies \eta - 1 \le -2 < 0$, $1 + \nu\xi \ge 1 - \nu > 0$, and $f_x \ge (1-\nu)^2 > 0$):
+\begin{align*}
+  g_{vv} &:= -\frac{f_y}{f_x}, &
+  b_x &:= \frac{1 + \nu\xi}{1 - \nu}, &
+  q_x &:= \frac{\nu^2}{(1 - \nu)(1 + \nu\xi)}, \\
+  b_y &:= -\frac{P_{by}(\nu,\xi,\eta)}{(1 - \nu)^2(\eta - 1)f_x}, &
+  q_y &:= \frac{Q_{\mathrm{quo}}(\nu,\xi,\eta)}{(1 - \nu)^4(1 + \nu)(\eta - 1)^2 f_x},
+\end{align*}
+\begin{align*}
+  c_{v\omega} &:= \frac{8\nu(1+\nu)\sqrt{2(1+\nu)}}{(1-\nu)(\eta - 1)f_x \sigma_0^2}, \qquad
+  c_{v\eta} := \frac{4\nu^3(\eta+1)\sqrt{2/(1-\nu)}}{(\nu - 1) f_x \sigma_0}, \\
+  c_{\omega\eta} &:= \frac{4\nu^3(\eta+1)\bigl((\nu^2+1)(\eta-1) + 2\nu(\xi^2 - 2\xi + \eta)\bigr)}{\sqrt{1-\nu^2}\,(1-\nu)^2(\eta-1)f_x \sigma_0}.
+\end{align*}
+The pole-free global Cartesian balanced black-ring reference metric is
+\begin{equation}
+  \label{eq:ref-metric}
+  g_\nu^{(0)} :=
+    g_{vv}\,dv^2 + b_x\,e_{12} + b_y\,e_{34} + q_x\,\theta_\xi^2 + q_y\,\theta_\eta^2
+    + c_{v\omega}\,dv \odot \omega_{34}
+    + c_{v\eta}\,dv \odot \theta_\eta
+    + c_{\omega\eta}\,\omega_{34} \odot \theta_\eta.
+\end{equation}
+
+\subsection{Proof of Theorem~\ref{thm:witness} and Classical Asymptotic Rate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:witness}]
+Since every denominator in~\eqref{eq:ref-metric} is strictly nonzero throughout $\cR = \{\sigma_0 > 0\}$ (specifically $\sigma_0 > 0$, $\eta - 1 \le -2$, $1 + \nu\xi \ge 1 - \nu > 0$, and $f_x \ge (1-\nu)^2 > 0$), $g_\nu^{(0)}$ is $C^\infty$, symmetric, and independent of $x_0$ on the open $\tau_s$-invariant set $\cR \supset \{\rho_\nu \ge 1\}$.
+
+\emph{Dense slit pullback.} Let $\cB_\nu := \{y \in \R^5 \mid F(\nu, y_1) \ne 0,\, F(\nu, y_2) \ne 0,\, G(\nu, y_1) \ne 0,\, G(\nu, y_2) \ne 0,\, y_1 \ne y_2\}$ be the open nonsingular belt of the canonical two-variable Emparan--Reall metric $g_\nu^{\mathrm{can}}$, and define the dense open slit domain
+\[
+  \cS_\nu := \{x \in \cR \mid x_1 \ne 0,\; x_3 \ne 0,\; 1 + \nu\eta(x) \ne 0,\; F(\nu, \eta(x)) \ne 0\}.
+\]
+Using $\partial_1 \eta \ne 0$ whenever $x_1 \ne 0$ and $x_3 \ne 0$, the two excluded $\eta$-hypersurfaces $\eta = -1/\nu$ and $\eta = -(1+\nu^2)/(2\nu)$ have empty interior, so $\cR \subset \overline{\cS_\nu}$. On $\cS_\nu$, the smooth local coordinate map
+\[
+  \chi_\nu(x) := \bigl(x_0 + T_\nu(\eta(x)),\; \xi(x),\; \eta(x),\; \arctan(x_2/x_1),\; \arctan(x_4/x_3) + \Phi_\nu(\eta(x))\bigr)
+\]
+maps into $\cB_\nu$ and pulls back $g_\nu^{\mathrm{can}}$ identically to $g_\nu^{(0)}$:
+\begin{equation}
+  \label{eq:chart-pullback}
+  g_\nu^{(0)}(x) = \bigl(D\chi_\nu(x)\bigr)^\top g_\nu^{\mathrm{can}}(\chi_\nu(x))\, D\chi_\nu(x) \qquad (x \in \cS_\nu).
+\end{equation}
+
+\emph{Determinant and spatial positive-definiteness.} On $\cB_\nu$, the canonical metric has exact determinant
+\[
+  \det g_\nu^{\mathrm{can}}(\xi, \eta) = -\frac{(1 + 2\nu\xi + \nu^2)^2}{(1 - \nu)^4 (\xi - \eta)^8}.
+\]
+Because $\det D\chi_\nu(x) = -(2/\sigma_0)^4 = -(\xi - \eta)^4$, multiplying by $(\det D\chi_\nu)^2$ cancels $(\xi - \eta)^8$ on $\cS_\nu$, and continuity from the dense subset $\cS_\nu$ to $\cR$ gives
+\begin{equation}
+  \label{eq:ref-det}
+  \det g_\nu^{(0)}(x) = -\frac{(1 + 2\nu\xi(x) + \nu^2)^2}{(1 - \nu)^4} < 0 \qquad (x \in \cR).
+\end{equation}
+For the $4 \times 4$ spatial block $g_{\nu,\mathrm{sp}}^{(0)}(x)$ on $\{u_0 = 0\}$, the spatial Jacobian on $\cS_\nu$ transforms $g_{\nu,\mathrm{sp}}^{(0)}$ into a block-diagonal sum of two positive scalar entries and a $2 \times 2$ $(\eta, \psi)$ block. Completing the square reduces positive-definiteness of this $2 \times 2$ block to the strict positivity of $P_\psi(\nu, \xi, \eta) := P_{by}(\nu, \xi, \eta)$ and of the polynomial $P_{\det}(\nu, \xi, \eta)$ uniquely determined by the exact polynomial factorization
+\begin{equation}
+  \label{eq:det-poly-factor}
+  (1 + \nu\eta)\,P_{\det}(\nu, \xi, \eta) = (1 - \nu)^3 P_{by}(\nu, \xi, \eta) + 2\nu^6(1 + \eta)^3(1 - \eta)^2(\xi - \eta)^2
+\end{equation}
+on $\{0 < \nu < 1,\, -1 \le \xi \le 1,\, \eta \le -1\}$. Substituting $s = (1-\nu)/\nu > 0$, $t = (1-\xi)/(1+\xi) \ge 0$ (treating the axis $\xi = -1$ separately), and $u = -1 - \eta \ge 0$ clears denominators into polynomials with strictly positive coefficients, proving $g_{\nu,\mathrm{sp}}^{(0)}(x) > 0$ on $\cS_\nu$. Density gives positive semidefiniteness on all of $\cR$, while the exact spatial determinant identity
+\begin{equation}
+  \label{eq:ref-sp-det}
+  \det g_{\nu,\mathrm{sp}}^{(0)}(x) = -\frac{(1 + 2\nu\xi + \nu^2)\,P_{\det}(\nu, \xi, \eta)}{(1 - \nu)^8 (\eta - 1)} > 0 \qquad (x \in \cR)
+\end{equation}
+upgrades positive semidefiniteness to strict positive-definiteness everywhere on~$\cR$.
+
+\emph{Null horizon and Ricci-flatness.} Direct computation from~\eqref{eq:ref-metric} yields
+\[
+  \bigl(g_\nu^{(0)}(x)\bigr)^{-1}(d\rho_\nu(x), d\rho_\nu(x)) = (\rho_\nu(x) - 1)\,\kappa_{\mathrm{slope}}(\nu, x), \qquad
+  \kappa_{\mathrm{slope}}(\nu, x) = \frac{(\xi - \eta)^2(\eta^2 - 1)}{\nu^2 \eta^4 \rho_\nu R^2 F(\nu, \xi)},
+\]
+so $\kappa_{\mathrm{slope}}(\nu, x) > 0$ and $(g_\nu^{(0)}(x))^{-1}(e_0, d\rho_\nu(x)) > 0$ on $\{\rho_\nu = 1\}$ (where $\eta = -1/\nu < -1$). In particular, $\{\rho_\nu = 1\}$ is null. For the vacuum Einstein equations, symbolic rational differentiation in $(\xi, \eta)$ (splitting coefficients into even and odd parts in $C_\times(\nu)$) verifies that all $25$ coordinate components of $\Ric(g_\nu^{\mathrm{can}})$ vanish identically on $\cB_\nu$. By the coordinate curvature pullback law applied to~\eqref{eq:chart-pullback}, $\Ric(g_\nu^{(0)}) = 0$ on $\cS_\nu$; since $\Ric(g_\nu^{(0)})$ is continuous on $\cR$ and $\cR \subset \overline{\cS_\nu}$, it vanishes identically on all of~$\cR$.
+
+\emph{Uniform Minkowski convergence.} Let $r^2 := u_1(x) + u_2(x)$. As $r \to \infty$ uniformly in $x_0 \in \R$, we have $r^2 - 1 \le \sigma_0 \le r^2 + 1$, hence $\xi \to -1$, $\eta \to -1$, $g_{vv} \to -1$, $b_x \to 1$, and $b_y \to 1$ (using $P_{by}(\nu, -1, -1) = 2(1-\nu)^4$), while $q_x, q_y$ remain bounded, $e_{12} + e_{34} = \sum_{a=1}^4 dx_a^2$ has bounded components, $\theta_\xi, \theta_\eta = O(r^{-1})$, $\omega_{34} = O(r)$, and $c_{v\omega}, c_{v\eta}, c_{\omega\eta} = O(r^{-4})$. Substituting into~\eqref{eq:ref-metric} gives $(g_\nu^{(0)})_{ij}(x) \to \eta_{ij}$ uniformly in $x_0 \in \R$ as $u_1(x) + u_2(x) \to \infty$. Finally, $\mathrm{Close}_\nu(g_\nu^{(0)}, g_\nu^{(0)}; \varepsilon)$ holds trivially for every $\varepsilon > 0$.
+\end{proof}
+
+\begin{corollary}[Classical $O(\lvert x_{\mathrm{sp}}\rvert^{-2})$ asymptotic decay]
+\label{cor:rate}
+For every fixed $\nu \in (0, 1)$, there exist constants $C_\nu, R_\nu > 0$ such that $\lvert (g_\nu^{(0)})_{ij}(x) - \eta_{ij} \rvert \le C_\nu (u_1(x) + u_2(x))^{-1}$ for all $i, j$ whenever $u_1(x) + u_2(x) \ge R_\nu$.
+\end{corollary}
+
+\begin{proof}
+With $r^2 = u_1 + u_2$, we have $\lvert \xi + 1 \rvert, \lvert \eta + 1 \rvert \le 2/\sigma_0 = O(r^{-2})$. Since $g_{vv}, b_x, b_y, q_x, q_y$ are smooth near $(\xi, \eta) = (-1, -1)$ with limiting values $(-1, 1, 1, q_x(-1), q_y(-1,-1))$, we obtain $g_{vv} + 1, b_x - 1, b_y - 1 = O(r^{-2})$ and $q_x, q_y = O(1)$. Combining this with $e_{12} + e_{34} = \sum_{a=1}^4 dx_a^2$, boundedness of $e_{12}, e_{34}$, $\theta_\xi, \theta_\eta = O(r^{-1})$, $\omega_{34} = O(r)$, and $c_{v\omega}, c_{v\eta}, c_{\omega\eta} = O(r^{-4})$ in~\eqref{eq:ref-metric} yields $g_\nu^{(0)} - \eta = O(r^{-2})$ uniformly in $x_0$.
+\end{proof}
+
+\begin{remark}
+While Theorem~\ref{thm:witness} (uniform convergence to $\eta$) is exported directly by the pinned Lean~4 formalization and suffices for global completeness in Section~\ref{sec:axis}, Corollary~\ref{cor:rate} is recorded as an elementary classical consequence not exported as an explicit decay-rate theorem in the frozen Lean package.
+\end{remark}
+
+% ==============================================================================
+\section{Toroidal Foliation, Ergoregion Cubic, and Null-Cylinder Total Geodesy}
+\label{sec:optics}
+% ==============================================================================
+
+\subsection{Geometry of the Toroidal Level Sections}
+
+For every level $c \in (0, \nu^{-1})$, set $\alpha := \nu c \in (0, 1)$, $C(\alpha) := (1 - \alpha^2)^{-1/2}$, and $r(\alpha) := \alpha C(\alpha) < C(\alpha)$. Rearranging~\eqref{eq:rho-sq} gives the exact toroidal description
+\begin{equation}
+  \label{eq:toroidal-section}
+  \rho_\nu(x) = c \iff u_1(x) + \bigl(\sqrt{u_2(x)} - C(\nu c)\bigr)^2 = r(\nu c)^2.
+\end{equation}
+Consequently, the map $(p, q) \mapsto \bigl(0, p_0, p_1, (C(\nu c) + p_2) q_0, (C(\nu c) + p_2) q_1\bigr)$ embeds $S^2_{r(\nu c)} \times S^1_1$ homeomorphically onto the time-zero level slice $S_c := \{x \in \R^5 \mid x_0 = 0,\, \rho_\nu(x) = c\}$. In particular, each $S_c$ ($0 < c < \nu^{-1}$) is compact and path-connected, and every closed shell $\{x_0 = 0,\, a \le \rho_\nu(x) \le b\}$ with $0 < a \le b < \nu^{-1}$ satisfies $u_1 + u_2 + 1 \le 4/(1 - (\nu b)^2)$ and is therefore compact. Moreover, $\nabla_{\mathrm{sp}} \rho_\nu(x) \ne 0$ at every point of $\cR \setminus \cA_{\mathrm{ring}}$, including along the $S^2$-axis $\{u_1 = 0\} \cap \{u_2 > 0\}$. Holding $x_0$ and the normalized $S^2 \times S^1$ coordinates fixed defines a smooth radial band-transport diffeomorphism $\Phi_b^{\mathrm{band}}$ between any two levels in $(0, \nu^{-1})$, with associated radial vector field $R$ satisfying $d\rho_\nu(R) = 1$ on $\cR \setminus \cA_{\mathrm{ring}}$.
+
+As $c \uparrow \nu^{-1}$ ($\alpha \uparrow 1$), for each fixed $u_1 \ge 0$ the inner branch $\sqrt{u_2} = C(\alpha) - \sqrt{r(\alpha)^2 - u_1} \to 0$ approaches the $2$-plane $\cA_{\mathrm{ring}} \cap \{x_0 = 0\}$ (a codimension-2, $3$-dimensional locus in spacetime $\R^5$), while the outer radius $C(\alpha) + r(\alpha) = \sqrt{(1+\alpha)/(1-\alpha)} \to \infty$ sweeps out to spatial infinity.
+
+\subsection{Null-Cylinder Total Geodesy}
+
+Let $g$ satisfy $\mathrm{StationaryVacuum}_\nu(g, U)$. Set $N_\rho := g^{-1}(d\rho_\nu, d\rho_\nu)$, let $\dot{N}_\rho := R(N_\rho)$ be its normalized radial derivative along the band-transport vector field $R$ (with $d\rho_\nu(R) = 1$), and define the horizon expansion $\theta := \Box_g \rho_\nu - \dot{N}_\rho$. Letting $S := g^{-1}\Hess_g(\rho_\nu)$ denote the $5$-dimensional shape operator, define the non-negative $3$-dimensional screen second-fundamental-form norm squared
+\[
+  \lvert \chi \rvert^2 := \Tr(S^2) - \frac{1}{2}\dot{N}_\rho^2 = \lvert \hat{\chi} \rvert^2 + \frac{1}{3}\theta^2 \ge 0,
+\]
+where $\hat{\chi}$ is the trace-free shear on the $3$-dimensional spatial screen of $\{\rho_\nu = 1\}$.
+
+\begin{proposition}[Total geodesy of the perturbed null cylinder]
+\label{prop:total-geodesy}
+For every pair $(g, U)$ satisfying $\mathrm{StationaryVacuum}_\nu(g, U)$ together with the horizon sign margins $g^{-1}(e_0, d\rho_\nu) > 0$, $\dot{N}_\rho > 0$, and $g_{00} > 0$ on $\{\rho_\nu = 1\}$, the null cylinder $\{\rho_\nu = 1\}$ is totally geodesic:
+\[
+  \Hess_g(\rho_\nu)(X, X) = 0 \qquad \text{for every } x \in \{\rho_\nu = 1\} \text{ and every } X \in T_x\{\rho_\nu = 1\}.
+\]
+(Only $\dot{N}_\rho > 0$ enters the optical proof below; $g^{-1}(e_0, d\rho_\nu) > 0$ and $g_{00} > 0$ are bundled for the subsequent horizon collar and ergoregion constructions in Theorem~\ref{thm:uniform-geom}.)
+\end{proposition}
+
+\begin{proof}
+Because $\Ric(g) = 0$ and $N_\rho = 0$ along $\{\rho_\nu = 1\}$, the vacuum Bochner--Raychaudhuri identity along the null gradient field $L_\rho := \nabla_g \rho_\nu$ reads
+\begin{equation}
+  \label{eq:raychaudhuri}
+  L_\rho(\theta) = g^{-1}(d\rho_\nu, d\theta) = \frac{\dot{N}_\rho}{2}\,\theta - \lvert \chi \rvert^2 = \frac{\dot{N}_\rho}{2}\,\theta - \frac{1}{3}\theta^2 - \lvert \hat{\chi} \rvert^2 \qquad \text{on } \{\rho_\nu = 1\}.
+\end{equation}
+By stationarity, $\theta$ depends only on its restriction to the compact cross-section $S_1 \cong S^1 \times S^2$, so $\theta$ attains a global minimum on $\{\rho_\nu = 1\}$ at some point $p_* \in S_1$. At $p_*$, $d\theta$ vanishes along the horizon tangent $L_\rho(p_*)$, so~\eqref{eq:raychaudhuri} gives $\frac{1}{2}\dot{N}_\rho(p_*)\theta(p_*) = \lvert \chi(p_*) \rvert^2 \ge 0$. Since $\dot{N}_\rho(p_*) > 0$, we conclude $\theta \ge 0$ everywhere on $\{\rho_\nu = 1\}$.
+
+To obtain $\theta \equiv 0$, consider the horizontal flux vector density
+\[
+  J := \sqrt{\lvert \det g \rvert}\,\bigl(L_\rho - N_\rho R\bigr).
+\]
+Because $d\rho_\nu(L_\rho - N_\rho R) = N_\rho - N_\rho \cdot 1 = 0$, $J$ is tangent to every regular toroidal level set near $\{\rho_\nu = 1\}$, and along $\{\rho_\nu = 1\}$ its coordinate divergence satisfies the exact identity
+\[
+  \operatorname{div} J = \sqrt{\lvert \det g \rvert}\,\bigl(\Box_g \rho_\nu - \dot{N}_\rho\bigr) = \sqrt{\lvert \det g \rvert}\,\theta.
+\]
+By stationarity, the time derivative $\partial_0 J^0$ vanishes identically. Applying the spatial divergence theorem on a thin shell $\{1 \le \rho_\nu \le 1 + \epsilon\}$ in the constant-$x_0$ slice---whose boundary flux vanishes on both level sets because $J$ is tangent to every level set of $\rho_\nu$---and passing to the limit $\epsilon \to 0^+$ via the coarea formula and continuity gives
+\[
+  \int_{S_1} \frac{\sqrt{\lvert \det g \rvert}\,\theta}{\lvert \nabla_{\mathrm{sp}}\rho_\nu \rvert}\,dS = 0.
+\]
+Since $\theta \ge 0$ and the weight $\sqrt{\lvert \det g \rvert}/\lvert \nabla_{\mathrm{sp}}\rho_\nu \rvert$ is strictly positive on $S_1$, this forces $\theta \equiv 0$ on $\{\rho_\nu = 1\}$. Substituting $\theta \equiv 0$ back into~\eqref{eq:raychaudhuri} yields $\lvert \chi \rvert^2 \equiv 0$ on $\{\rho_\nu = 1\}$, and the equality case of the screen quadratic bound forces $\Hess_g(\rho_\nu)(X, X) = 0$ for all $X \in T\{\rho_\nu = 1\}$.
+\end{proof}
+
+\subsection{The All-Spin Ergoregion Cubic and Uniform Toroidal Pseudoconvexity}
+
+To propagate a Killing field outward across the level sets $S_c$ ($1 < c < \nu^{-1}$) via Ionescu--Klainerman Carleman estimates, the level function $\rho_\nu$ must satisfy the \emph{strict toroidal pseudoconvexity} condition at every $x \in \cE_\nu \setminus \cA_{\mathrm{ring}}$:
+\begin{equation}
+  \label{eq:strict-level}
+  \begin{aligned}
+    &g^{-1}(d\rho_\nu, d\rho_\nu)(x) > 0, \qquad \text{and} \\
+    &\forall v \ne 0:\; g(v,v) = 0,\; g(v, \partial_t) = 0,\; d\rho_\nu(v) = 0 \implies \Hess_g(\rho_\nu)(v, v) < 0.
+  \end{aligned}
+\end{equation}
+Whenever $g_{00}(x) < 0$ (i.e., $\partial_t$ is timelike), two conclusions follow immediately from Lorentzian signature: first, since $d\rho_\nu(\partial_t) = 0$ and $d\rho_\nu(x) \ne 0$ on $\cR \setminus \cA_{\mathrm{ring}}$, the gradient $\nabla_g \rho_\nu(x)$ is nonzero and $g$-orthogonal to the timelike vector $\partial_t$, hence spacelike, giving $g^{-1}(d\rho_\nu, d\rho_\nu)(x) > 0$; second, no nonzero null vector can be $g$-orthogonal to $\partial_t$, so the Hessian condition holds vacuously. Inside the ergoregion $\{g_{00} \ge 0\}$ (once $N_\rho > 0$ is established), however, non-trivial null vectors orthogonal to both $\partial_t$ and $d\rho_\nu$ exist, and~\eqref{eq:strict-level} becomes a genuine sign condition on the turning Hessian.
+
+On the reference metric $g_\nu^{(0)}$, the ergoregion corresponds to $-\nu^{-1} \le \eta \le -\frac{1+\nu^2}{2\nu}$ (equivalently $1 \le \rho_\nu \le \frac{2}{1+\nu^2}$). Define the ergoregion cubic polynomial
+\begin{equation}
+  \label{eq:ergo-cubic}
+  P_3(\nu, \eta) := 4\nu^2 \eta^3 + (3\nu^3 + 5\nu)\eta^2 + (2\nu^2 + 2)\eta + \nu - \nu^3.
+\end{equation}
+
+\begin{proposition}[All-spin ergoregion cubic negativity and turning Hessian]
+\label{prop:ergo-cubic}
+For every $\nu \in (0, 1)$ and every $\eta \in \bigl[-\nu^{-1},\, -\frac{1+\nu^2}{2\nu}\bigr]$, we have $P_3(\nu, \eta) < 0$. Moreover, for every $x \in \cR \setminus \cA_{\mathrm{ring}}$ and every vector $u \in \R^5$ satisfying $d\rho_\nu(x)(u) = 0$ and $g_\nu^{(0)}(x)(\partial_t, u) = 0$,
+\begin{equation}
+  \label{eq:turning-hessian}
+  \Hess_{g_\nu^{(0)}}(\rho_\nu)(u, u) = (\rho_\nu - 1)\bigl(\alpha_{\mathrm{turn}}(\nu, x)\,u_0^2 + \alpha_{\mathrm{shape}}(\nu, x)\,g_\nu^{(0)}(u, u)\bigr),
+\end{equation}
+where
+\[
+  \alpha_{\mathrm{turn}}(\nu, x) = \frac{(\eta^2 - 1)\,P_3(\nu, \eta)}{2\nu \eta^2 \rho_\nu (1+\nu^2)^2 C_\times(\nu)^2 (1+\eta)^2}, \qquad
+  \alpha_{\mathrm{shape}}(\nu, x) = \frac{(\xi - \eta)(\eta^2 - 1)}{\nu \eta^2 \rho_\nu R^2 F(\nu, \xi)}.
+\]
+In particular, $\alpha_{\mathrm{turn}}(\nu, x)$ is a strictly positive multiple of $P_3(\nu, \eta)$ on $\cR \setminus \cA_{\mathrm{ring}}$, hence strictly negative throughout the ergoregion, with horizon value $\alpha_{\mathrm{turn}}(\nu, x) = -(1-\nu)^3/(4\nu^2) < 0$.
+\end{proposition}
+
+\begin{proof}
+Directly expanding $G(\nu, \eta) = (1 - \eta^2)(1 + \nu\eta)$ gives the derivative identity
+\[
+  P_3(\nu, \eta) = 2\nu\,G(\nu, \eta) - (1 + 2\nu\eta + \nu^2)(\nu - 2\eta - 3\nu\eta^2).
+\]
+At the stationary limit $\eta = B := -\frac{1+\nu^2}{2\nu}$, the second term vanishes and $G(\nu, B) < 0$, so $P_3(\nu, B) < 0$. On the rest of the interval $A := -\nu^{-1} \le \eta < B$, setting $s := (1-\nu)/\nu > 0$ and $u := (\eta - A)/(B - \eta) \ge 0$ transforms $-4(1+s)^5(1+u)^3 P_3(\nu, \eta)$ into a polynomial in $(s, u)$ with strictly positive coefficients, yielding $P_3(\nu, \eta) < 0$ for every $\nu \in (0, 1)$. On the dense slit $\cS_\nu \setminus \cA_{\mathrm{ring}}$, evaluating $\Hess_{g_\nu^{(0)}}(\rho_\nu)(u, u)$ on $d\rho_\nu(u) = 0$ and $g_\nu^{(0)}(\partial_t, u) = 0$ yields~\eqref{eq:turning-hessian}. Applying a smooth linear projection onto the constrained subspace $\{d\rho_\nu = 0,\, g_\nu^{(0)}(\partial_t, \cdot) = 0\}$ extends~\eqref{eq:turning-hessian} by continuity to all of $\cR \setminus \cA_{\mathrm{ring}}$.
+\end{proof}
+
+We now connect the three tiers of Definition~\ref{def:close} to uniform toroidal pseudoconvexity. Set the two shell cuts
+\[
+  c_{\mathrm{in}}(\nu) := \frac{2}{1+\nu}, \qquad
+  c_{\mathrm{out}}(\nu) := \frac{4}{(1+\nu)^2},
+\]
+which satisfy $1 < c_{\mathrm{in}}(\nu) < \rho_{\mathrm{ergo}}(\nu) = \frac{2}{1+\nu^2} < c_{\mathrm{out}}(\nu) < \nu^{-1}$.
+
+\begin{theorem}[Uniform toroidal geometry and pseudoconvexity]
+\label{thm:uniform-geom}
+For every $\nu \in (0, 1)$, there exists $\varepsilon_0 \in (0, 1/80]$ such that every $\mathrm{StationaryVacuum}_\nu(g, U)$ satisfying $\mathrm{Close}_\nu(g, g_\nu^{(0)}; \varepsilon_0)$ enjoys the following properties:
+\begin{enumerate}[leftmargin=2.2em]
+  \item $g^{-1}(e_0, d\rho_\nu) > 0$, $\dot{N}_\rho > 0$, and $g_{00} > 0$ hold on $\{\rho_\nu = 1\}$; in particular, there exists an ergoregion point $p \in \{\rho_\nu = 1\}$ with $g_{00}(p) > 0$;
+  \item $\{\rho_\nu = 1\}$ is totally geodesic for $g$;
+  \item strict toroidal pseudoconvexity~\eqref{eq:strict-level} holds at every $x \in \cE_\nu \setminus \cA_{\mathrm{ring}} = \{1 < \rho_\nu < \nu^{-1}\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1) and~(2) follow from $C^2$ closeness on $\{\rho_\nu = 1\}$ and Proposition~\ref{prop:total-geodesy}. For item~(3), we treat the outer region and the compact ergoregion shell separately:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Outer timelike region $\rho_\nu \ge c_{\mathrm{out}}(\nu)$ ($C^0$ tier).} On $\rho_\nu \ge c_{\mathrm{out}}(\nu)$, $1 + 2\nu\eta + \nu^2 = 1 + \nu^2 - 2/\rho_\nu \ge \frac{1}{2}(1-\nu)^2$, so $(g_\nu^{(0)})_{00} = -f_y/f_x \le -\frac{(1-\nu)^2}{2(1+\nu)^2} < 0$. Taking $\varepsilon_0 \le \frac{(1-\nu)^2}{4(1+\nu)^2}$ guarantees $g_{00} < 0$ everywhere on $\rho_\nu \ge c_{\mathrm{out}}(\nu)$. As noted after~\eqref{eq:strict-level}, Lorentzian signature together with $g_{00} < 0$, $d\rho_\nu(\partial_t) = 0$, and $d\rho_\nu \ne 0$ immediately implies both $g^{-1}(d\rho_\nu, d\rho_\nu) > 0$ and the turning Hessian condition on $\{c_{\mathrm{out}}(\nu) \le \rho_\nu < \nu^{-1}\}$.
+  \item \emph{Ergoregion shell $1 < \rho_\nu \le c_{\mathrm{out}}(\nu)$ ($C^1$ and $C^2$ tiers).} By the same signature argument, points with $g_{00}(x) < 0$ are automatic, so it suffices to control points with $g_{00}(x) \ge 0$ using compactness of the closed time-zero shell $\{x_0 = 0,\; 1 \le \rho_\nu \le c_{\mathrm{out}}(\nu)\}$. First, $C^2$ closeness on $\{1 \le \rho_\nu \le c_{\mathrm{in}}(\nu)\}$ (via mean-value division by $\rho_\nu - 1$ along $\Phi_b^{\mathrm{band}}$ from $N_\rho|_{\cH} = 0$ and $\dot{N}_\rho > 0$) and $C^0$ closeness on $\{c_{\mathrm{in}}(\nu) \le \rho_\nu \le c_{\mathrm{out}}(\nu)\}$ yield $g^{-1}(d\rho_\nu, d\rho_\nu) > 0$ on $\{1 < \rho_\nu \le c_{\mathrm{out}}(\nu)\}$. Second, to handle the mismatch between the perturbed and reference constrained null cones, set $n := \nabla_{\mathrm{Eucl}}\rho_\nu$, $\psi := (0, 0, 0, -x_4, x_3)$, $T(X) := \lvert n \rvert^2 X - d\rho_\nu(X)\,n$, and define the polynomial map
+  \[
+    P_g(X) := g(e_0, \psi)\,T(X) - g(e_0, T(X))\,\psi,
+  \]
+  which maps into $\{d\rho_\nu = 0,\, g(\partial_t, \cdot) = 0\}$ and acts on every constrained vector $X$ by scalar multiplication $P_g(X) = a_g X$ with $a_g := g(e_0, \psi)\lvert n \rvert^2$, so that $\Hess_g(\rho_\nu)(P_g(X), P_g(X)) = a_g^2 \Hess_g(\rho_\nu)(X, X)$. By compactness of the closed shell $\{x_0 = 0,\; 1 \le \rho_\nu \le c_{\mathrm{out}}(\nu)\}$ and Proposition~\ref{prop:ergo-cubic}, the divided projected reference form satisfies a uniform negative margin $-\delta < 0$ on all unit vectors $X$ satisfying $d\rho_\nu(X) = 0$, $g(X, X) = g(\partial_t, X) = 0$, and $g_{00} \ge 0$ across the perturbed shell. On the outer sub-shell $c_{\mathrm{in}}(\nu) \le \rho_\nu \le c_{\mathrm{out}}(\nu)$ where $\rho_\nu - 1 \ge (1-\nu)/(1+\nu)$, $C^1$ closeness controls the projected Hessian difference within $(\rho_\nu - 1)\delta/2$; on the inner collar $1 < \rho_\nu \le c_{\mathrm{in}}(\nu)$, both projected Hessians vanish identically on $\{\rho_\nu = 1\}$ by Proposition~\ref{prop:total-geodesy}, so mean-value division by $\rho_\nu - 1$ using $C^2$ closeness bounds their difference by $(\rho_\nu - 1)\delta/2$ as well. Combining both sub-shells gives $a_g^2 \Hess_g(\rho_\nu)(X, X) < 0$, and hence $\Hess_g(\rho_\nu)(X, X) < 0$, throughout $\{1 < \rho_\nu \le c_{\mathrm{out}}(\nu)\}$. \qedhere
+\end{itemize}
+\end{proof}
+
+% ==============================================================================
+\section{Near-Horizon Null Collar and Degenerate Carleman Propagation}
+\label{sec:collar}
+% ==============================================================================
+
+Throughout Sections~\ref{sec:collar}--\ref{sec:axis}, fix $\nu \in (0, 1)$, $\varepsilon_0 \in (0, 1/80]$ from Theorem~\ref{thm:uniform-geom}, and a metric $g$ and open set $U$ satisfying $\mathrm{StationaryVacuum}_\nu(g, U)$ and $\mathrm{Close}_\nu(g, g_\nu^{(0)}; \varepsilon_0)$, so all conclusions of Theorem~\ref{thm:uniform-geom} hold. Write $\cH := \{\rho_\nu = 1\}$ and $B_a := \{x \in \R^5 \mid 1 < \rho_\nu(x) < 1 + a\}$ for $0 < a < \nu^{-1} - 1$.
+
+\subsection{Constant-Surface-Gravity Generator and Transverse Null Collar}
+
+On $U \cap \cR$, let $L_\rho := \nabla_g \rho_\nu$. Since $a := g^{-1}(e_0, d\rho_\nu) > 0$ on $\cH$, the horizon spatial drift field
+\[
+  W_{\mathrm{drift}} := \partial_t - a^{-1} L_\rho
+\]
+is tangent to $\cH$, has vanishing $x_0$-component, and preserves the degenerate metric $g|_{T\cH}$ by stationarity and total geodesy (Proposition~\ref{prop:total-geodesy}). Lifting $W_{\mathrm{drift}}$ by band transport generates a complete flow $\Psi_t$ preserving an auxiliary positive-definite metric on $\cH$. Solving the discounted linear transport equation along $\Psi_t$ with strictly negative damping rate $-\dot{N}_\rho / (2a) < 0$ produces a smooth positive stationary factor $\lambda_{\mathrm{hor}} > 0$ on $\cH$ satisfying
+\[
+  L_\rho(\lambda_{\mathrm{hor}}) + \frac{\dot{N}_\rho}{2}\,\lambda_{\mathrm{hor}} = 1.
+\]
+Setting $V := \lambda_{\mathrm{hor}} L_\rho$ normalizes the horizon null generator to constant unit surface gravity:
+\[
+  \nabla_V V = V \quad \text{and} \quad g(\nabla_u V, v) = 0 \qquad (u, v \in T\cH).
+\]
+By total geodesy, $\nabla_u V = \omega(u)\,V$ for a unique smooth stationary twist $1$-form $\omega$ on $T\cH$ satisfying $\omega(V) = 1$. Evaluating the curvature identity $R(u, v)V = d\omega(u, v)\,V$ along $T\cH$ and taking the trace using $\Ric(g) = 0$ yields $d\omega(V, u) = 0$ for all $u \in T\cH$; by Cartan's formula and $\omega(V) = 1$,
+\[
+  \cL_V \omega = 0 \qquad \text{on } T\cH.
+\]
+
+Next, along $\cH$ there exists a unique smooth stationary transverse null vector field $N$ satisfying
+\[
+  g(N, N) = 0, \qquad g(N, u) = \omega(u) \;\; (u \in T\cH), \qquad g(V, N) = 1, \qquad d\rho_\nu(N) = \lambda_{\mathrm{hor}}^{-1} > 0.
+\]
+Integrating the geodesic spray of $g$ from $(p, N(p))$ for $p \in \cH$ and inverting the exponential map near the compact cross-section $S_1 \cong S^1 \times S^2$ constructs a two-sided signed affine null-geodesic collar diffeomorphism
+\[
+  \Upsilon \colon (-\delta_0, \delta_0) \times \cH \xrightarrow{\;\sim\;} \Omega_{\mathrm{col}} \subset U \cap \cR,
+\]
+with signed affine coordinate $s \in (-\delta_0, \delta_0)$ satisfying $\rho_\nu(\Upsilon(s, p)) > 1 \iff s > 0$, outward affine null geodesic field $L = \Upsilon_*(\partial_s)$ ($\nabla_L L = 0$, $L|_{\cH} = N$, $L(s) = 1$), and extended stationary vector field $Z$ on $\Omega_{\mathrm{col}}$ satisfying $Z|_{\cH} = V$ and $[L, Z] = 0$.
+
+\subsection{Infinite-Order Normal Jet Elimination and Carleman Propagation}
+
+\begin{proposition}[Infinite-order vanishing of $\cL_Z g$ along $\cH$]
+\label{prop:normal-jets}
+Every normal derivative of $\cL_Z g$ along $L$ vanishes on $\cH$; that is, for every integer $k \ge 1$ there exists a smooth stationary symmetric $(0, 2)$-tensor field $H_k$ on $\Omega_{\mathrm{col}}$ such that $\cL_Z g = s^k H_k$.
+\end{proposition}
+
+\begin{proof}
+For $k = 1$, total geodesy of $\cH$, Gauss's lemma along the affine null geodesics of $L$, and $\cL_V \omega = 0$ imply $(\cL_Z g)|_{\cH} = 0$, so $\cL_Z g = s H_1$ for a smooth stationary tensor $H_1$. Inductively, assume $\cL_Z g = s^k H_k$ ($k \ge 1$). First, $\cL_Z g(L, \cdot) = 0$ implies $H_k(L, \cdot) = 0$, and the horizon constraint equations yield the mixed null-direction vanishing $H_k(Z, \cdot) = 0$ on $\cH$. Second, since $[L, Z] = 0$ and $\Ric(g) = 0$, expanding the linearized Ricci (Palatini) identity $\cL_Z \Ric(g) = 0$ in powers of $s$ yields the damped horizon transport equation
+\[
+  \cL_Z H_k(u, v) = -k\, H_k(u, v) \qquad (u, v \in T\cH).
+\]
+For any $u \in T_p \cH$, since $Z^0(p) = \lambda_{\mathrm{hor}}(p) g^{-1}(e_0, d\rho_\nu)(p) > 0$, set $u' := u - (u^0/Z^0(p))Z(p) \in T_p\cH$. Then $(u')^0 = 0$, while $H_k(Z, \cdot) = 0$ and $g(Z, T\cH) = 0$ give $H_k(u', u') = H_k(u, u)$ and $g(u', u') = g(u, u)$. Because $g$ is positive definite on $\{u^0 = 0\}$ and $H_k$ is stationary, compactness of $S_1 \cong S^1 \times S^2$ yields a uniform constant $C$ such that $\lvert H_k(u, u) \rvert \le C\, g(u, u)$ for all $u \in T\cH$. Along the complete horizon flow $\Phi_t$ of $Z|_{\cH} = V$, which preserves $g|_{T\cH}$, the function $f(t) := H_k(d\Phi_t(u), d\Phi_t(u))$ is therefore globally bounded on $\R$ and solves $f'(t) = -k f(t)$ with $k \ge 1 > 0$, forcing $f \equiv 0$. Polarization gives $H_k|_{T\cH} = 0$; combined with $H_k(L, \cdot) = 0$, this yields $H_k|_{\cH} = 0$ and hence $\cL_Z g = s^{k+1} H_{k+1}$.
+\end{proof}
+
+\begin{theorem}[Isometric horizon collar tube]
+\label{thm:collar-tube}
+There exist $\delta > 0$ (with $1 - \delta > 0$ and $1 + \delta < \nu^{-1}$), a smooth stationary vector field $Z$ on $\{1 - \delta < \rho_\nu < 1 + \delta\}$, and a two-sided signed affine tube $\Omega_{\mathrm{tube}} \subset \{1 - \delta < \rho_\nu < 1 + \delta\}$ covering $\{1 - \delta_1 < \rho_\nu < 1 + \delta_1\}$ for some $\delta_1 \in (0, \delta)$, such that $Z|_{\cH} = V$, $[L, Z] = 0$, and $\cL_Z g = 0$ on the exterior collar $\{1 \le \rho_\nu < 1 + \delta\}$.
+\end{theorem}
+
+\begin{proof}
+To close the Carleman unique continuation system on the exterior half-collar $s \ge 0$, we follow the Ionescu--Klainerman wave--transport framework~\cite{AlexakisIonescuKlainerman2009,IonescuKlainerman2011}. Writing $\pi := \cL_Z g$, we have $\pi(L, \cdot) = 0$ on $\Omega_{\mathrm{col}}$. Solving the stationary linear transport ODE
+\[
+  (\nabla_L A)_{ij} = \pi_{ik}\nabla_j L^k - \pi_{jk}\nabla_i L^k, \qquad A|_{\cH} = 0
+\]
+along $L$ defines a smooth auxiliary skew-symmetric $2$-form $A$ (skew-symmetry is preserved by ODE uniqueness), and hence the $(1, 1)$-tensor $B^\sigma{}_b := \frac{1}{2}g^{\sigma\tau}(\pi_{b\tau} + A_{b\tau})$. Because $\Ric(g) = 0$, the modified curvature tensor constructed from $(Z, A)$ satisfies a linear wave equation whose lower-order terms are linear in $(B, \nabla_L B, P)$ and their first covariant derivatives (where $P$ is the curl tensor of $(Z, A)$), while $(B, \nabla_L B, P)$ and their first covariant derivatives satisfy linear transport equations along $L$ forced by the modified curvature and its first covariant derivatives.
+
+By Proposition~\ref{prop:normal-jets} and the zero initial condition $A|_{\cH} = 0$, both $\pi$ and all auxiliary wave and transport tensor fields vanish to infinite order on $\cH$. Moreover, the unit surface-gravity condition $\nabla_V V = V$ implies $L(g^{-1}(ds, ds))|_{\cH} = 2 g(\nabla_V V, L) = 2$, so $g^{-1}(ds, ds) = s\,f$ with $f|_{\cH} = 2 > 0$. Applying the degenerate five-dimensional horizon Carleman wave and transport estimates on a cutoff positive half-collar $s \ge 0$ forces $B \equiv 0$, and hence $\pi = \cL_Z g \equiv 0$ (as the symmetric part of $2 g B$), on an exterior strip covering $\{1 \le \rho_\nu < 1 + \delta\}$ for sufficiently small $\delta > 0$. Shrinking the affine tube yields $\Omega_{\mathrm{tube}} \subset \{1 - \delta < \rho_\nu < 1 + \delta\}$ containing $\{1 - \delta_1 < \rho_\nu < 1 + \delta_1\}$ for some $\delta_1 \in (0, \delta)$.
+\end{proof}
+
+% ==============================================================================
+\section{Centralizer Frame Recurrence and Periodic Collar Seed}
+\label{sec:periodic}
+% ==============================================================================
+
+The collar Killing field $Z$ of Theorem~\ref{thm:collar-tube} extends the horizon null generator $V$, whose orbits need not be periodic. We now extract an effective integer-periodic Killing field on an exterior collar band via centralizer recurrence on $\Omega_{\mathrm{tube}}$.
+
+\subsection{Auxiliary Product Metric and Centralizer Jet Space}
+
+On the horizon $\cH$, define the symmetric bilinear form
+\[
+  g_{\mathrm{sec}}(u, v) := g(u, v) + g(u, N)\,g(v, N) \qquad (u, v \in T\cH).
+\]
+Because $g|_{T\cH}$ is positive definite on the $3$-dimensional screen transverse to $V$ and $g(V, N) = 1$, $g_{\mathrm{sec}}$ is strictly positive definite on $T\cH$. Pulling back by the collar projection $\pi_{\cH} \colon \Omega_{\mathrm{tube}} \to \cH$ defines a smooth stationary positive-definite Riemannian product metric on the two-sided tube $\Omega_{\mathrm{tube}}$:
+\[
+  g_{\mathrm{prod}} := ds^2 + \pi_{\cH}^* g_{\mathrm{sec}},
+\]
+which is invariant under both time translations $\tau_t$ and the complete horizon-adapted flow $\Phi_t$ of $Z$.
+
+Call a smooth self-map $\varphi \colon \Omega_{\mathrm{tube}} \to \Omega_{\mathrm{tube}}$ a \emph{tube motion} if it preserves $g_{\mathrm{prod}}$, preserves the signed coordinate $s$, preserves the physical metric $g$ on the exterior half $\{s > 0\}$, and commutes with $\tau_t$ and $\Phi_t$ for all $t \in \R$. Call $\varphi$ \emph{central} if it commutes with every tube motion. Let $\mathfrak{z}$ denote the real vector space of smooth vector fields generating $1$-parameter flows of central tube motions. Fixing a basepoint $p \in \cH$ in the ergoregion ($g_{00}(p) > 0$, provided by Theorem~\ref{thm:uniform-geom}), the $1$-jet evaluation map
+\[
+  J_p \colon \mathfrak{z} \to \mathrm{Frame}_p := \R^5 \times \mathrm{End}(\R^5), \qquad X \mapsto (X(p), DX(p))
+\]
+has finite-dimensional image $W_p \subset \mathrm{Frame}_p$. Choose a linear right inverse $\sigma \colon W_p \to \mathfrak{z}$ ($J_p \circ \sigma = \id_{W_p}$) and a continuous linear projection $P \colon \mathrm{Frame}_p \to W_p$.
+
+\subsection{Recurrence, Velocity Correction, and Period Normalization}
+
+\begin{proposition}[Recurrent returns and local velocity correction]
+\label{prop:periodic-flow}
+There exists a smooth vector field $X \in \mathfrak{z}$ with nonzero spatial component $X_i(p) \ne 0$ for some $i \in \{1, 2, 3, 4\}$ whose generated central flow $\Theta_s$ on $\Omega_{\mathrm{tube}}$ is $1$-periodic ($\Theta_1 = \id_{\Omega_{\mathrm{tube}}}$).
+\end{proposition}
+
+\begin{proof}
+Because $g_{00}(p) > 0$ while $V(p)$ is null, $V(p)$ cannot be parallel to $\partial_t = e_0$, so there exists a spatial index $i \in \{1, 2, 3, 4\}$ with $V_i(p) \ne 0$. For each $n \in \mathbb{N}$, set $a_n := -(\Phi_n(p))_0$ and consider the central flow $\Psi^{(n)}_s := \tau_{s a_n} \circ \Phi_{s n}$ generated by $Z_n := a_n \partial_t + n Z \in \mathfrak{z}$. At time $s = 1$, $\Psi^{(n)}_1(p)$ lies on the compact time-zero slice $S_1 \cong S^1 \times S^2$. Since every $\Psi^{(n)}_1$ preserves the positive-definite metric $g_{\mathrm{prod}}$, uniform forward and reverse $g_{\mathrm{prod}}$-frame bounds over $S_1$ allow extracting a subsequence $\varphi(n)$ such that the composed central flows $\Gamma^{(n)}_s := \Psi^{(\varphi(n))}_{-s} \circ \Psi^{(\varphi(n+1))}_s$ generated by $Y_n := Z_{\varphi(n+1)} - Z_{\varphi(n)} \in \mathfrak{z}$ satisfy
+\[
+  \lvert (Y_n)_i(p) \rvert = (\varphi(n+1) - \varphi(n))\,\lvert V_i(p) \rvert \ge \lvert V_i(p) \rvert > 0,
+\]
+while the return $1$-jets $j_n := (\Gamma^{(n)}_1(p), D\Gamma^{(n)}_1(p))$ converge to the identity frame $j_{\mathrm{id}} := (p, I_5)$.
+
+A normalized blow-up argument along any sequence of non-identity central motions converging to $\id$ shows that the limiting tangent jet belongs to $W_p$; hence, for realizable central-motion $1$-jets $j = J_p G$ ($G$ central) sufficiently close to $j_{\mathrm{id}}$, $P(j - j_{\mathrm{id}}) = 0$ forces $j = j_{\mathrm{id}}$. Applying the inverse function theorem to $(w, j) \mapsto P\bigl(\mathrm{move}(\exp_{\sigma(w)}(1))(j) - j_{\mathrm{id}}\bigr)$ near $(0, j_{\mathrm{id}})$ yields a correction map $\gamma$ defined near $j_{\mathrm{id}}$ with $\gamma(j) \to 0$ as $j \to j_{\mathrm{id}}$ such that, for any central motion $F$ with $j = J_p F$ near $j_{\mathrm{id}}$, the central motion $\exp_{\sigma(\gamma(j))}(1) \circ F$ fixes the $1$-jet at $p$, and therefore equals $\id_{\Omega_{\mathrm{tube}}}$ by connected $1$-jet isometry rigidity for $g_{\mathrm{prod}}$. For $n$ sufficiently large, $\lvert \sigma(\gamma(j_n))_i(p) \rvert < \lvert V_i(p) \rvert \le \lvert (Y_n)_i(p) \rvert$, so $X := \sigma(\gamma(j_n)) + Y_n \in \mathfrak{z}$ satisfies $X_i(p) \ne 0$ and generates a $1$-periodic central flow $\Theta_s$ on $\Omega_{\mathrm{tube}}$.
+\end{proof}
+
+Because tube motions preserve the signed affine coordinate $s$ rather than the level function $\rho_\nu$, the invariant exterior domain of $\Theta_s$ is an open $s$-strip sandwiched between two fixed $\rho_\nu$-bands.
+
+\begin{theorem}[Normalized periodic exterior collar seed]
+\label{thm:periodic-seed}
+There exist $\eta, r > 0$ with $r \le \eta$ and $1 + \eta < \nu^{-1}$, a smooth stationary Killing field $Y$ for $g$ on $B_\eta = \{1 < \rho_\nu < 1 + \eta\}$, and an open set $O$ satisfying $B_r \subseteq O \subseteq B_\eta$, such that the flow $\Theta^Y_s$ of $Y$ on $O$ is complete, preserves $O$, commutes with $\tau_t$, acts by $g$-isometries on $O$, and has period kernel exactly $\Z$.
+\end{theorem}
+
+\begin{proof}
+Choose an affine half-width $a > 0$ small enough that the invariant exterior strip $O := \{x \in \Omega_{\mathrm{tube}} \mid 0 < s(x) < a\} = \Omega_{\mathrm{tube}}^{(a)} \cap \cE_\nu$ satisfies $B_r \subseteq O \subseteq B_\eta$ for suitable $0 < r \le \eta < \delta_1$ (with $\delta_1$ from Theorem~\ref{thm:collar-tube}, using compactness of $S_1$ and $d\rho_\nu(N) > 0$, so in particular $B_\eta \subseteq \Omega_{\mathrm{tube}}$). Restricting the $1$-periodic flow $\Theta_s$ of Proposition~\ref{prop:periodic-flow} to $O$ gives a non-trivial $1$-periodic isometric flow (since $X_i(p) \ne 0$ forces non-triviality on $O$ by continuity). The period subgroup $\{s \in \R \mid \Theta_s|_O = \id_O\}$ is a closed proper subgroup of $\R$ containing $\Z$, hence equals $T_0 \Z$ for a unique minimal period $T_0 > 0$. Rescaling $Y := T_0 X$ on $B_\eta$ yields a smooth stationary Killing field whose complete flow $\Theta^Y_s$ on $O$ preserves $O$ and has period kernel exactly~$\Z$.
+\end{proof}
+
+% ==============================================================================
+\section{Toroidal Level-Sweep Continuation Across \texorpdfstring{$\{1 < \rho_\nu < \nu^{-1}\}$}{\{1 < rho\_nu < nu\string^(-1)\}}}
+\label{sec:sweep}
+% ==============================================================================
+
+We now propagate the collar Killing field $Y$ of Theorem~\ref{thm:periodic-seed} outward from $B_\eta$ across the entire axis-free exterior $\cE_\nu \setminus \cA_{\mathrm{ring}} = \{1 < \rho_\nu < \nu^{-1}\}$.
+
+\subsection{Pseudoconvex Weight Selection and Local Level Crossing}
+
+Fix any regular level $R \in (1, \nu^{-1})$. By Theorem~\ref{thm:uniform-geom}, $\rho_\nu$ satisfies strict toroidal pseudoconvexity~\eqref{eq:strict-level} everywhere on the compact section $S_R \cong S^1 \times S^2$. For smooth scalar parameters $\gamma$ and $\beta > 0$, consider the Ionescu--Klainerman pseudoconvexity quadratic form
+\begin{equation}
+  \label{eq:ik-form}
+  Q(x, \gamma, \beta; X) := -4\,\Hess_g(\rho_\nu)(X, X) + 2\gamma\, g_x(X, X) + 4\beta\Bigl(\bigl(d\rho_\nu(X)\bigr)^2 + \bigl(g_x(X, \partial_t)\bigr)^2\Bigr),
+\end{equation}
+together with the associated cubic pseudoconvexity scalar
+\begin{equation}
+  \label{eq:ik-cubic}
+  \mathcal{C}(x, \gamma, \beta) := 4\beta N_\rho(x)^2 - 2\gamma N_\rho(x) - 2 g_x^{-1}(d\rho_\nu, dN_\rho).
+\end{equation}
+At each point $x \in S_R$, condition~\eqref{eq:strict-level} implies $-4\,\Hess_g(\rho_\nu)(X, X) > 0$ on the compact cone $\{X \in S^4 \mid g_x(X,X) = 0,\, d\rho_\nu(X) = 0,\, g_x(X,\partial_t) = 0\}$. By pointwise separation, a smooth partition of unity on $S_R$ glues local values of $\gamma$ into a smooth stationary function $\gamma(x)$. Since $N_\rho > 0$ on the compact slice $S_R$, choosing $\beta > 0$ sufficiently large makes both the Carleman principal symbol coercive on stationary test functions ($\partial_0 v = 0$) and $\mathcal{C}(x, \gamma(x), \beta) > 0$ on a uniform neighborhood of~$S_R$.
+
+\begin{proposition}[Local toroidal level crossing]
+\label{prop:level-crossing}
+Let $R \in (1, \nu^{-1})$ and suppose $Z$ is a smooth stationary Killing field for $g$ on $\{1 < \rho_\nu < R\}$. Then there exist $S \in (R, \nu^{-1})$ and a smooth stationary Killing field $\widetilde{Z}$ for $g$ on $\{1 < \rho_\nu < S\}$ agreeing with $Z$ on $\{1 < \rho_\nu < R\}$.
+\end{proposition}
+
+\begin{proof}
+Because $N_\rho = g^{-1}(d\rho_\nu, d\rho_\nu) > 0$ on $S_R$, launching stationary outward-pointing affine geodesics $L$ across a two-sided toroidal shell $\{R - a < \rho_\nu < R + a\}$ ($0 < a < \min(R-1, \nu^{-1}-R)$) defines an adapted geodesic collar crossing $\{\rho_\nu = R\}$. Extending $Z$ and the auxiliary skew-symmetric $2$-form $A$ (vanishing on $\{R - r_0 < \rho_\nu \le R\}$) across $\{\rho_\nu = R\}$ in the Ionescu--Klainerman gauge $\cL_{\widetilde{Z}} g(L, \cdot) = 0$ yields the same closed vacuum wave--transport system for the modified curvature and $(B, \nabla_L B, P)$ described in Theorem~\ref{thm:collar-tube}, supported in $\{\rho_\nu \ge R\}$. Applying the five-dimensional regular Carleman estimate for stationary fields with the selected weights $(\gamma, \beta)$ proves $B \equiv 0$, hence $\cL_{\widetilde{Z}} g = 0$, on $\{R - r_0 < \rho_\nu < S\}$ for some $S \in (R, \nu^{-1})$. Gluing $\widetilde{Z}$ with $Z$ on $\{1 < \rho_\nu < R\}$ yields the desired Killing extension on $\{1 < \rho_\nu < S\}$.
+\end{proof}
+
+\subsection{Global Zorn Sweep up to \texorpdfstring{$\rho_\nu = \nu^{-1}$}{rho\_nu = nu\string^(-1)}}
+
+\begin{theorem}[Killing field on the axis-free exterior]
+\label{thm:axis-free-field}
+There exists a smooth stationary Killing field $Z$ for $g$ on $\cE_\nu \setminus \cA_{\mathrm{ring}} = \{1 < \rho_\nu < \nu^{-1}\}$ agreeing with the periodic collar seed $Y$ of Theorem~\ref{thm:periodic-seed} on $B_\eta = \{1 < \rho_\nu < 1 + \eta\}$.
+\end{theorem}
+
+\begin{proof}
+Consider the collection of coherent families of pairs $(R, Z_R)$ with $1 + \eta \le R < \nu^{-1}$ such that $Z_R$ is a smooth stationary Killing field on $\{1 < \rho_\nu < R\}$ agreeing with $Y$ on $B_\eta$, and any two members agree on the smaller band. By Zorn's lemma, there exists a maximal coherent family; let $R_* \le \nu^{-1}$ be the supremum of its levels $R$, and glue the family into a smooth stationary Killing field $Z$ on $\{1 < \rho_\nu < R_*\}$. If $R_* < \nu^{-1}$, then Proposition~\ref{prop:level-crossing} extends $Z$ strictly past $R_*$, contradicting maximality. Hence $R_* = \nu^{-1}$, covering all of $\{1 < \rho_\nu < \nu^{-1}\} = \cE_\nu \setminus \cA_{\mathrm{ring}}$.
+\end{proof}
+
+% ==============================================================================
+\section{Removable Ring-Axis Extension and Global \texorpdfstring{$S^1$}{S\string^1} Action}
+\label{sec:axis}
+% ==============================================================================
+
+It remains to remove the codimension-2 inner ring axis $\cA_{\mathrm{ring}} = \{x_3 = x_4 = 0\} \subset \cE_\nu$, prove completeness of the extended Killing flow on $\cE_\nu$, and propagate integer periodicity globally.
+
+\subsection{Codimension-2 Killing Transport Across \texorpdfstring{$\cA_{\mathrm{ring}}$}{A\_ring}}
+
+\begin{proposition}[Smooth extension across the inner ring axis]
+\label{prop:axis-ext}
+The stationary Killing field $Z$ of Theorem~\ref{thm:axis-free-field} extends uniquely to a smooth stationary Killing field $W$ for $g$ on the entire open exterior $\cE_\nu = \{\rho_\nu > 1\}$.
+\end{proposition}
+
+\begin{proof}
+For any Killing field $Z$ of $g$, differentiating $\pi_{ij} := \cL_Z g_{ij} = 0$ and taking the cyclic combination
+\[
+  \frac{1}{2}\bigl(\partial_k \pi_{ij} + \partial_i \pi_{kj} - \partial_j \pi_{ki}\bigr) = 0
+\]
+isolates $g_{ja}\partial_k \partial_i Z^a$, and raising the index with $g^{-1}$ expresses all second partial derivatives $\partial_k \partial_i Z^a$ as an explicit smooth linear function of the Cartesian $1$-jet $J_Z(x) := \bigl(Z(x), DZ(x)\bigr) \in \R^5 \times \R^{5\times 5}$:
+\begin{equation}
+  \label{eq:killing-jet-ode}
+  \partial_v J_Z(x) = \mathcal{M}_g(x, v)\cdot J_Z(x),
+\end{equation}
+where the linear operator $\mathcal{M}_g(x, v)$ depends smoothly on $(g, \partial g, \partial^2 g)$ and is defined on the \emph{entire} open exterior $\cE_\nu$, including along $\cA_{\mathrm{ring}}$, with no reference to~$Z$.
+
+Fix any point $p \in \cE_\nu$. Solving the autonomous smooth fundamental-matrix ODE associated with~\eqref{eq:killing-jet-ode} around $p$ produces a radius $\varepsilon_p > 0$ and a time $\tau > 0$ (depending solely on $g$, independent of~$Z$) such that the fundamental transport matrix $\Phi_g(q, y) \in \mathrm{End}(\R^5 \times \R^{5\times 5})$ along the straight segment $\ell(t) := q + t\tau^{-1}(y - q)$ ($t \in [0, \tau]$) is smooth for all $q, y \in B(p, \varepsilon_p) \subset \cE_\nu$. Since $\cE_\nu \setminus \cA_{\mathrm{ring}}$ is dense in $\cE_\nu$, choose an off-axis anchor point $q \in B(p, \varepsilon_p) \setminus \cA_{\mathrm{ring}}$ (so $(q_3, q_4) \ne (0, 0)$) and define a smooth candidate vector field on $B(p, \varepsilon_p)$ by projecting the transported $1$-jet onto its vector component:
+\[
+  W_p(y) := \pi_{\mathrm{vec}}\bigl(\Phi_g(q, y)\cdot J_Z(q)\bigr) \qquad \bigl(y \in B(p, \varepsilon_p)\bigr).
+\]
+Whenever $y \in B(p, \varepsilon_p)$ satisfies the non-collinearity condition
+\[
+  q_3 y_4 - q_4 y_3 \ne 0,
+\]
+the entire closed segment $t \mapsto q + t\tau^{-1}(y - q)$ ($t \in [0, \tau]$) avoids $\cA_{\mathrm{ring}} = \{x_3 = x_4 = 0\}$, because $(q_3, q_4)$ and $(y_3, y_4)$ are linearly independent in $\R^2$. On every such segment, $t \mapsto J_Z(\ell(t))$ solves the same linear ODE~\eqref{eq:killing-jet-ode} with initial condition $J_Z(q)$, so ODE uniqueness forces $W_p(y) = Z(y)$. Because $\{y \in B(p, \varepsilon_p) \mid q_3 y_4 - q_4 y_3 \ne 0\}$ is dense in $B(p, \varepsilon_p)$, continuity yields $W_p = Z$ on $B(p, \varepsilon_p) \setminus \cA_{\mathrm{ring}}$. By density, overlapping local extensions $W_p$ agree identically and glue into a unique smooth vector field $W$ on $\cE_\nu$ satisfying $\tau_s^* W = W$ and $\cL_W g = 0$ on all of~$\cE_\nu$.
+\end{proof}
+
+\subsection{Completeness via Asymptotic Flatness and Proof of Theorem~\ref{thm:main}}
+
+\begin{proposition}[Global completeness of the Killing flow]
+\label{prop:completeness}
+The extended stationary Killing field $W$ of Proposition~\ref{prop:axis-ext} is complete on $\cE_\nu = \{\rho_\nu > 1\}$.
+\end{proposition}
+
+\begin{proof}
+Let $O$ with $B_r \subseteq O \subseteq B_\eta$ be the open invariant seed region of Theorem~\ref{thm:periodic-seed}, and let $\gamma \colon (a, b) \to \cE_\nu$ be a maximal integral curve of $W$ starting at $x = \gamma(0)$. If $x \in O$, then since $W = Y$ on $B_\eta \supset O$ and $\Theta^Y_t$ preserves $O$, $\gamma$ coincides with the globally defined periodic flow $\Theta^Y_t(x)$ and has $(a, b) = \R$. Assume therefore that $x \notin O$. By ODE uniqueness and invariance of $O$ under $\Theta^Y$, $\gamma(t)$ can never enter $O$; since $B_r \subseteq O$, $\gamma(t)$ remains in the closed outer region $\{\rho_\nu \ge 1 + r\}$, bounded away from the boundary $\{\rho_\nu = 1\}$ of $\cE_\nu$.
+
+To rule out finite-time escape to spatial infinity, choose $R > (1+\nu)/(1-\nu)$ via Theorem~\ref{thm:witness} so that $\{u_1 + u_2 \ge R\} \subset \cE_\nu$ and $\lvert (g_\nu^{(0)})_{ij}(y) - \eta_{ij} \rvert < 1/80$ whenever $u_1(y) + u_2(y) \ge R$. Since $\mathrm{Close}_\nu(g, g_\nu^{(0)}; \varepsilon_0)$ with $\varepsilon_0 \le 1/80$, we have $\lvert g_{ij}(y) - \eta_{ij} \rvert \le 1/40$ on $\cE_\nu \cap \{u_1 + u_2 \ge R\}$. Writing $p_0 := g_y(v, e_0)$, comparing $g_y$ with $\eta$ gives $g_y(v, v) - 2 v_0 p_0 \ge \frac{3}{8}\lVert v \rVert^2$, and hence the pointwise coercive bound
+\begin{equation}
+  \label{eq:far-coercive}
+  \lVert v \rVert^2 \le 3\lVert v \rVert^2 - 2 v_0^2 + 2(v_0 + 4 p_0)^2 \le 8\,g_y(v, v) + 32\,\bigl(g_y(v, e_0)\bigr)^2
+\end{equation}
+for all $y \in \cE_\nu \cap \{u_1 + u_2 \ge R\}$ and $v \in \R^5$. Because $W$ is a stationary Killing field for $g$ ($\cL_W g = 0$ and $[W, e_0] = 0$), the control quantity
+\[
+  E_W(\gamma(t)) := 8\,g_{\gamma(t)}(W, W) + 32\,\bigl(g_{\gamma(t)}(W, e_0)\bigr)^2 = E_W(x)
+\]
+is strictly conserved along $\gamma(t)$ for all $t \in (a, b)$. On the complementary near region $\{\rho_\nu \ge 1 + r,\; u_1 + u_2 \le R\}$, the time-zero slice is compact, so stationarity gives a uniform bound $\lVert W(y) \rVert \le C_{\mathrm{near}}$. Together with~\eqref{eq:far-coercive}, we obtain a uniform velocity bound $\lVert \dot{\gamma}(t) \rVert = \lVert W(\gamma(t)) \rVert \le \max\bigl(C_{\mathrm{near}}, \sqrt{\max(E_W(x), 0)}\bigr)$ along $(a, b)$. Thus $\gamma(t)$ stays bounded on finite time intervals and remains in $\{\rho_\nu \ge 1 + r\}$, forcing $(a, b) = \R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $\nu \in (0, 1)$ and take $\varepsilon := \varepsilon_0(\nu) \in (0, 1/80]$ from Theorem~\ref{thm:uniform-geom}. Given any $\mathrm{StationaryVacuum}_\nu(g, U)$ satisfying $\mathrm{Close}_\nu(g, g_\nu^{(0)}; \varepsilon)$, Theorems~\ref{thm:collar-tube}, \ref{thm:periodic-seed}, and~\ref{thm:axis-free-field} together with Propositions~\ref{prop:axis-ext} and~\ref{prop:completeness} produce a complete smooth stationary Killing field $W$ on $\cE_\nu$ whose global flow $F_s \colon \cE_\nu \to \cE_\nu$ is $C^\infty$ on $\R \times \cE_\nu$, commutes with $\tau_t$, acts by $g$-isometries on $\cE_\nu$, and agrees with the $\Z$-periodic seed flow $\Theta^Y_s$ on the open nonempty invariant set $O \subset \cE_\nu$.
+
+It remains to verify that the period kernel of $F$ on all of $\cE_\nu$ is exactly $\Z$. If $F_s|_{\cE_\nu} = \id_{\cE_\nu}$, then restricting to $O$ gives $\Theta^Y_s|_O = \id_O$, hence $s \in \Z$ by Theorem~\ref{thm:periodic-seed}. Conversely, if $s \in \Z$, then $F_s|_O = \id_O$, so $F_s$ is a $g$-isometry of $\cE_\nu$ fixing the $1$-jet at any point $q \in O$. Because $\cE_\nu = \{\rho_\nu > 1\}$ is connected, $1$-jet isometry rigidity forces $F_s(x) = x$ for all $x \in \cE_\nu$. Therefore $F$ satisfies $\mathrm{Rotation}_\nu(g, F)$.
+\end{proof}
+
+% ==============================================================================
+\section{Formalization and Machine-Checked Verification}
+\label{sec:formal}
+% ==============================================================================
+
+The complete proof of Theorems~\ref{thm:main} and~\ref{thm:witness} is formally verified in Lean~4 (\code{leanprover/lean4:v4.35.0}, Mathlib revision \sha{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the Truth Mines package \code{TruthMines.Results.BlackRingRigidity}~\cite{TruthMinesBlackRing2027}, pinned at commit \sha{6ed849ae0c3f54e682907b92b55760a0a548639e} (pull request~\#2133, package directory tree SHA \sha{6f93e4cdbfa4cfb06d97d4e28c60150491054bb4}).
+
+\subsection{Package Architecture, Dependencies, and Axiom Audit}
+
+Across all $65$ modules ($24{,}863$ lines of Lean source), the package directly imports $7$ modules from \code{TruthMines.Core} (including \code{CoordinateCalculus} imported by the $150$-line public specification \code{Statement.lean}, plus coordinate curvature pullback, ODE flow invariance/smoothness, Killing jet transport, manifold divergence, and compact tests) and $19$ modules from sibling rigidity packages ($17$ from \code{TruthMines.Results.MyersPerryRigidity} and $2$ from \code{TruthMines.Results.FiveDimDegenerateHawkingRigidity}).
+
+The public entry point \code{Solution.lean} exports
+\begin{center}
+  \code{public theorem smoothRigidity : Claim.smoothRigidity}
+\end{center}
+and imports \code{ReferenceWitness.lean}, which proves \code{RingModel.reference_stationaryVacuum} and \code{RingModel.reference_close}. The package was compiled with Lean~4.35.0 ($3{,}610$ Lake build jobs) and audited with the project's compiled-environment axiom audit (\code{tools/verify_lean.py --compiled}), which reported zero \code{sorry}, zero custom axioms, and zero disallowed axioms or missing reports. The package relies solely on the Lean~4 kernel and uses no external proof certificates. Both the main theorem \code{smoothRigidity} and the reference-witness declarations (\code{RingModel.reference_stationaryVacuum}, \code{RingModel.reference_close}, \code{RingModel.reference_ricci}, and \code{reference_asymptotic}) depend strictly on the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\subsection{Scope and Trust Boundary}
+
+Three boundaries of the formal statement are noted explicitly:
+\begin{enumerate}[leftmargin=2.2em]
+  \item \emph{Single $S^1$ symmetry rather than $U(1)^2$.} Theorem~\ref{thm:main} derives one effective commuting circle action on $\cE_\nu$. Whether a second commuting axial symmetry follows under the same perturbative hypotheses lies outside the scope of this work~\cite{HollandsIshibashiWald2007,Reall2003,EmparanReall2006,OpenRSIPC1680}.
+  \item \emph{Perturbative rigidity near balanced rings.} The proximity threshold $\varepsilon = \varepsilon(\nu) > 0$ depends on $\nu \in (0, 1)$; large-data rigidity, general coordinate construction, and global black-ring uniqueness are outside the scope of the theorem.
+  \item \emph{Fixed-chart null-cylinder formulation.} The hypothesis $\mathrm{StationaryVacuum}_\nu(g, U)$ is formulated directly in the global pole-free Cartesian chart on $\R^5$ with prescribed null cylinder $\{\rho_\nu = 1\}$, without causal event-horizon identification, an external manifold atlas, or a pre-supplied Killing horizon collar.
+\end{enumerate}
+
+\subsection{Theorem-to-Declaration Correspondence}
+
+Table~\ref{tab:formal-map} maps the main definitions, propositions, and theorems of this paper to their exact Lean~4 declarations inside namespace \code{TruthMines.Results.BlackRingRigidity} at commit \sha{6ed849ae0c3f54e682907b92b55760a0a548639e}.
+
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}p{0.62\linewidth} @{}}
+\caption{Correspondence between mathematical results in this paper and Lean~4 declarations in \code{TruthMines.Results.BlackRingRigidity} (commit \sha{6ed849ae0c3f54e682907b92b55760a0a548639e}).}
+\label{tab:formal-map}\\
+\toprule
+Paper result & Lean~4 declaration and module \\
+\midrule
+\endfirsthead
+\toprule
+Paper result & Lean~4 declaration and module \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\emph{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Definitions~\ref{def:stat-vac}--\ref{def:rotation} \& \eqref{eq:ref-metric} &
+  \code{reference}, \code{StationaryVacuum}, \code{Close}, \code{Rotation}, \code{Claim.smoothRigidity} (\code{Statement.lean}) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:main} (Main theorem) &
+  \code{smoothRigidity} (\code{Solution.lean}), \code{RingPeriodicSeed.black_ring_smooth_rigidity} (\code{RingPeriodicSeed.lean}) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:witness} (Reference witness) &
+  \code{RingModel.reference_stationaryVacuum}, \code{RingModel.reference_close} (\code{ReferenceWitness.lean}), \code{reference_asymptotic} (\code{ReferenceAsymptotic.lean}) \\
+\addlinespace[3pt]
+Determinant \& spatial positivity \eqref{eq:ref-det}--\eqref{eq:ref-sp-det} &
+  \code{RingModel.reference_det}, \code{RingModel.reference_det_neg}, \code{RingModel.reference_spatial_det}, \code{RingModel.reference_spatial_det_pos}, \code{RingModel.reference_spatial} (\code{ReferenceSpatial.lean}) \\
+\addlinespace[3pt]
+Ricci-flatness of $g_\nu^{(0)}$ &
+  \code{RingModel.canonical_ricci_zero} (\code{CanonicalRingVacuum.lean}), \code{RingModel.reference_ricci} (\code{ReferenceWitness.lean}) \\
+\addlinespace[3pt]
+Toroidal sections \eqref{eq:toroidal-section} &
+  \code{Toroidal.rho_eq_iff}, \code{Toroidal.section_pathConnected} (\code{ToroidalSections.lean}), \code{spatial_sum_le_of_rho_le}, \code{timeZero_shell_compact} (\code{LevelGeometry.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:total-geodesy} (Total geodesy) &
+  \code{RingOptics.raychaudhuri} (\code{RingOpticalRaychaudhuri.lean}), \code{horizon_flat} (\code{RingTotalGeodesy.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:ergo-cubic} (Ergoregion cubic) &
+  \code{ergoregionCubic_neg} (\code{ErgoregionPolynomial.lean}), \code{RingModel.turningCoefficient_horizon}, \code{RingModel.turningCoefficient_negative}, \code{RingModel.turning_all} (\code{RingReferenceTurning.lean}) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:uniform-geom} (Pseudoconvexity) &
+  \code{toroidal_uniform_geometry} (\code{RingTotalGeodesy.lean}) \\
+\addlinespace[3pt]
+Constant surface gravity \& twist curl &
+  \code{RingHorizonSurface.tNormalized}, \code{RingHorizonSurface.tSeed.curl_zero}, \code{RingHorizonSurface.tSeed.invariant} (\code{RingHorizonSurface.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:normal-jets} (Normal jets) &
+  \code{RingHorizonCollar.tAffine.tNormalJets} (\code{RingHorizonCollar.lean}) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:collar-tube} (Horizon collar tube) &
+  \code{RingHorizonCollar.exists_tHorizonTube} (\code{RingHorizonCollar.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:periodic-flow} \& Theorem~\ref{thm:periodic-seed} &
+  \code{RingPeriodicSeed.tReturns.periodic_flow}, \code{RingPeriodicSeed.tPeriodic_seed} (\code{RingPeriodicSeed.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:level-crossing} (Level crossing) &
+  \code{RingRegularShell.toroidal_canExtend} (\code{RingRegularShell.lean}), \code{RingGauge.scalar_regular_selection} (\code{RingGaugeContinuation.lean}) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:axis-free-field} (Zorn sweep) &
+  \code{ToroidalSweep.global_field} (\code{RingBandGluing.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:axis-ext} (Axis extension) &
+  \code{stationaryKilling_extend_axis} (\code{AxisExtension.lean}) \\
+\addlinespace[3pt]
+Proposition~\ref{prop:completeness} \& global action &
+  \code{ring_complete}, \code{rotation_of_periodic_seed}, and private helper \code{ringIntegerPeriods} (\code{RingGlobalAction.lean}) \\
+\end{longtable}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}
