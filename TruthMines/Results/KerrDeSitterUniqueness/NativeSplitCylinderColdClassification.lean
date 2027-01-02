@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeSplitCylinderODE
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Tactic
 
 /-! # Cold branch selected by the literal split-cylinder ODE
@@ -32,7 +33,8 @@ private theorem splitIntegral_congr {f g:ℝ→ℝ}
     (h:∀z∈splitPolarInterval,f z=g z):
     (∫z in (-1:ℝ)..1,f z)=∫z in (-1:ℝ)..1,g z:=by
   apply intervalIntegral.integral_congr
-  simpa only [splitPolarInterval,uIcc_of_le (by norm_num:(-1:ℝ)≤1)] using h
+  intro z hz
+  exact h z (by simpa only [splitPolarInterval,uIcc_of_le (by norm_num:(-1:ℝ)≤1)] using hz)
 
 /-- The exact dimensionless area of any positive complete separated
 cylinder satisfying the stated ODE and polar conditions lies on the
@@ -64,6 +66,8 @@ theorem splitCylinder_spinPolynomial_and_branch
   obtain ⟨A,B,k,hA,hk,hdet,hpoly,hder⟩:=splitCylinder_alpha_quadratic hC hα hpos haEq
   let a:ℝ→ℝ:=fun z=>α z^2
   have ha(z:ℝ)(hz:z∈splitPolarInterval):0<a z:=sq_pos_of_pos (hpos z hz)
+  have hpolyA(z:ℝ)(hz:z∈splitPolarInterval):a z=A+B*z+k*z^2:=hpoly z hz
+  have hderA(z:ℝ)(hz:z∈splitPolarInterval):deriv a z=B+2*k*z:=hder z hz
   have asmooth(z:ℝ)(hz:z∈splitPolarInterval):ContDiffAt ℝ ∞ a z:=(hα z hz).pow 2
   have da(z:ℝ)(hz:z∈splitPolarInterval):HasDerivAt a (deriv a z) z:=
     ((asmooth z hz).differentiableAt (by simp)).hasDerivAt
@@ -86,13 +90,13 @@ theorem splitCylinder_spinPolynomial_and_branch
   have end1:μ*R2= -L*(A+B+k)+(B+2*k):=by
     have H:=hsep 1 h1
     change μ*R2=2*C^2*f 1/a 1-L*a 1-deriv sa 1/2 at H
-    rw [(hsa 1 h1).deriv,hf1,hdf1,hpoly 1 h1,hder 1 h1] at H
-    simp [a] at H ⊢
-    linarith
+    rw [(hsa 1 h1).deriv,hf1,hdf1,hpolyA 1 h1,hderA 1 h1] at H
+    norm_num at H ⊢
+    nlinarith only [H]
   have end0:μ*R2= -L*(A-B+k)-(B-2*k):=by
     have H:=hsep (-1) hm
     change μ*R2=2*C^2*f (-1)/a (-1)-L*a (-1)-deriv sa (-1)/2 at H
-    rw [(hsa (-1) hm).deriv,hf0,hdf0,hpoly (-1) hm,hder (-1) hm] at H
+    rw [(hsa (-1) hm).deriv,hf0,hdf0,hpolyA (-1) hm,hderA (-1) hm] at H
     simp [a] at H ⊢
     linarith
   have hB:B=0:=by
@@ -126,8 +130,11 @@ theorem splitCylinder_spinPolynomial_and_branch
     have hP(z:ℝ)(hz:z∈splitPolarInterval):HasDerivAt P (a z) z:=by
       have H:=((hasDerivAt_id z).const_mul A).add (((hasDerivAt_id z).pow 3).const_mul k |>.div_const 3)
       convert H using 1
-      rw [hpa z hz]
-      ring
+      · funext x
+        rfl
+      · rw [hpa z hz]
+        norm_num
+        ring
     rw [splitFTC hP aC]
     unfold P
     ring
