@@ -104,3 +104,50 @@ After disk reclamation and external dependencies, restoration requires 6 GiB fre
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
+
+## Optional concept migration rehearsal
+
+The [proposal](https://github.com/tomato414941/truth-mines/pull/2129) keeps new paths closed to
+submissions while the planner, verifier and report reader gain support
+for them. Run these probes from the repository root.
+
+```sh
+python3 -E -B tools/concept_rehearsal.py -v
+python3 -E -B tools/concept_import_probe.py
+```
+
+The first command exercises a normalized graph with two concepts and two
+legacy modules. It checks ownership, public import flags, file and concept
+cycles, gateway pairing, helper reachability and index pointers.
+The separate manual workflow runs only these fixtures. It has no PR trigger,
+write permissions, shared concurrency group or role in admission.
+
+The second command needs the repository's Lean toolchain installed via
+Elan. It creates a temporary library without Mathlib and checks the public
+theorem, the absence of the proof from the specification, and the absence
+of the helper from the gateway. A direct import of the helper also compiles.
+That positive control explains why ownership needs an independent check.
+
+For a complete, disposable checkout with the proposed concept files and
+landmarks present, build the concept gateways first. Then run the rehearsal.
+
+```sh
+lake build TruthMines.Combinatorics.FeedbackArcSets.Theorem
+python3 -E -B -O tools/check_concepts.py
+```
+
+This example applies to the isolated feedback arc set pilot. The checker
+scans the local import graph, checks visibility against a conservative
+subset of header syntax and audits every concept file with
+`--compiled --require-compiled`. It resolves question and method pointers
+against exact declaration names and rejects uncovered claims. It reads
+source records offline. A certificate reference is checked for membership
+in its manifest. Run the independent certificate controls at the applicable
+tiers for any changes to those families.
+
+The reviewer still needs to establish citation accuracy and significance.
+An empty plan cannot establish that the expected CI fragments arrived.
+Before activation, reconcile all runs against a trusted head-specific plan,
+check the compiler's import flags and exported instances, test cold and warm
+cache behavior, and verify the external reviewer on both layouts. Preserve
+the existing submission gate until these checks have been reviewed.

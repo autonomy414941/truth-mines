@@ -44,3 +44,28 @@ For pre-PR early-feedback requests, give lightweight feedback without requiring 
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
 4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because work is still in progress. Do not tell a new-result contributor that needed classical definitions or helper lemmas must wait for shared `Core` foundations or be split into separate foundation PRs; distinguish that non-prohibition from practical feasibility, and state plainly when a faithful self-contained formalization (not a proxy) still looks out of reach. For consolidation work, focus feedback on the consolidation checks instead of the result bar. For foundation work, focus feedback on whether the target clears the graduate/research-level canonical bar, trust-critical definition fidelity, reuse of existing Mathlib/`Core` types, and canonical directory placement.
+
+## Proposed dual-mode review (inactive)
+
+After [dual admission](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md), use these contribution
+tests in place of Ready review items 1–2 for concept paths. Apply items 3–5 to every
+change. Review legacy paths under their existing rules even in mixed PRs.
+
+- **Advance or boundary.** Check the exact question and parent independently.
+  For a boundary claim, verify the weakened hypothesis and counterexample.
+  Reject minor variations and unrelated bundled claims.
+- **External formalization.** Check exact source version, rights, attribution,
+  completeness and significance. An earlier paper can supply the result
+  being formalized. Reject false priority claims or conditional results
+  advertised as unconditional. Substantial established material needs no
+  current consumer. Check Mathlib and the whole tree for existing coverage.
+- **Unification.** Inspect two distinct concrete uses. Compare the hypotheses
+  and proof obligations before and after. Two renamings of one example fail.
+- **Bridge or consolidation.** Check reduction direction, model correspondence,
+  non-vacuity, actual use and preservation of public meaning and proof strength.
+
+Trace every local definition in a claim, including upstream Statements and
+material once in Core. Inspect proof-valued fields, universes, certificate
+boundaries and each pin. Reconstruct the public question without reading a
+proof file. Treat historical records as data. Hold a pilot with missing or
+unreadable evidence for maintainer review.

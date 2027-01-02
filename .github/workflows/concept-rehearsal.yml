@@ -1,0 +1,20 @@
+name: Concept migration rehearsal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    name: Concept fixtures (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Check normalized import graphs and landmark targets
+        run: python3 -E -B tools/concept_rehearsal.py -v
