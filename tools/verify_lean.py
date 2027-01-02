@@ -1483,12 +1483,36 @@ def render_claim_audit_markdown(
         lines.append(f"- Lean: {ver_str} · Modes: {mode_str}")
     lines.append("")
 
-    if results_packages:
+    def _pkg_is_changed(pkg_obj: dict[str, object]) -> bool:
+        if pkg_obj.get("other_changed_files"):
+            return True
+        return any(
+            isinstance(fobj, dict) and not fobj.get("from_downstream")
+            for fobj in (pkg_obj.get("files") or [])
+        )
+
+    def _pkg_has_failure(pkg_obj: dict[str, object]) -> bool:
+        return any(
+            isinstance(fobj, dict) and (not fobj.get("passed") or bool(fobj.get("errors")))
+            for fobj in (pkg_obj.get("files") or [])
+        )
+
+    dict_packages = [p for p in results_packages if isinstance(p, dict)]
+    changed_pkgs = [p for p in dict_packages if _pkg_is_changed(p)]
+    failed_ds_pkgs = [p for p in dict_packages if not _pkg_is_changed(p) and _pkg_has_failure(p)]
+    unchanged_passing_pkgs = [
+        p for p in dict_packages if not _pkg_is_changed(p) and not _pkg_has_failure(p)
+    ]
+    if changed_pkgs or failed_ds_pkgs:
+        detailed_packages = changed_pkgs + failed_ds_pkgs
+    else:
+        detailed_packages = dict_packages
+        unchanged_passing_pkgs = []
+
+    if detailed_packages:
         lines.append("## Package Claims" if has_concepts else "## Results Package Claims")
         lines.append("")
-        for pkg_obj in results_packages:
-            if not isinstance(pkg_obj, dict):
-                continue
+        for pkg_obj in detailed_packages:
             pkg = str(pkg_obj.get("package", ""))
             files_list = list(pkg_obj.get("files") or [])
             other_pkg_files = list(pkg_obj.get("other_changed_files") or [])
@@ -1582,6 +1606,18 @@ def render_claim_audit_markdown(
             else:
                 lines.append("- External non-Core claim dependencies: *(none)*")
             lines.append("")
+
+    if unchanged_passing_pkgs:
+        lines.append("## Unchanged Downstream Packages (All Passed)")
+        lines.append("")
+        pkg_roots = ", ".join(
+            f"`{_package_root(str(p.get('package', '')))}/`" for p in unchanged_passing_pkgs
+        )
+        lines.append(
+            f"- `{len(unchanged_passing_pkgs)}` unchanged downstream package(s) passed re-verification "
+            f"(see `claim-audit.json` for full inventory): {pkg_roots}"
+        )
+        lines.append("")
 
     if other_files:
         thm_files = [f for f in other_files if f.get("theorems") or f.get("errors")]

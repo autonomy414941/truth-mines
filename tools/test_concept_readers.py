@@ -133,6 +133,52 @@ class Readers(unittest.TestCase):
         self.assertEqual(claim["theorem_name"], THM)
         self.assertTrue(claim["proved"])
 
+    def test_markdown_summarizes_unchanged_passing_downstream_concepts(self):
+        alpha_owner = "TruthMines.Algebra.Alpha"
+        alpha_prefix = alpha_owner.replace(".", "/")
+        alpha_s, alpha_t = f"{alpha_prefix}/Statement.lean", f"{alpha_prefix}/Theorem.lean"
+        zeta_owner = "TruthMines.Topology.Zeta"
+        zeta_prefix = zeta_owner.replace(".", "/")
+        zeta_s, zeta_t = f"{zeta_prefix}/Statement.lean", f"{zeta_prefix}/Theorem.lean"
+        huge_body = " ∧ ".join(f"(Nat.succ {i} = {i + 1})" for i in range(400))
+        rows = [
+            dict(file=alpha_s, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{alpha_owner}.Claim.big": huge_body}, theorems=[]),
+            dict(file=alpha_t, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{alpha_owner}.big": huge_body}, theorems=[f"{alpha_owner}.big"]),
+            dict(file=zeta_s, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{zeta_owner}.Claim.main": "True"}, theorems=[]),
+            dict(file=zeta_t, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{zeta_owner}.main": "True"}, theorems=[f"{zeta_owner}.main"]),
+        ]
+        # Changed late-alphabet concept must render in full without being truncated behind unchanged concepts.
+        data = build_claim_audit_data(rows, changed_files=[zeta_s, zeta_t], downstream_files=[alpha_s, alpha_t])
+        view = render_claim_audit_markdown(data, max_bytes=2000)
+        self.assertIn(f"### `{zeta_prefix}/`", view)
+        self.assertIn(f"{zeta_owner}.main", view)
+        self.assertIn("## Unchanged Downstream Packages (All Passed)", view)
+        self.assertIn(f"`{alpha_prefix}/`", view)
+        self.assertNotIn("Truncated to 2000 bytes", view)
+
+        # A failing unchanged downstream concept must still render in full detail.
+        failing_rows = [
+            dict(rows[0], passed=False, errors=["audit failed"]),
+            rows[1], rows[2], rows[3],
+        ]
+        fail_data = build_claim_audit_data(
+            failing_rows, changed_files=[zeta_s, zeta_t], downstream_files=[alpha_s, alpha_t]
+        )
+        fail_view = render_claim_audit_markdown(fail_data)
+        self.assertIn(f"### `{alpha_prefix}/`", fail_view)
+        self.assertIn("audit failed", fail_view)
+        self.assertLess(fail_view.index(f"### `{zeta_prefix}/`"), fail_view.index(f"### `{alpha_prefix}/`"))
+
+        # Metadata-only PR (changed_files=[]) still renders downstream concepts in full.
+        meta_data = build_claim_audit_data(rows[:2], changed_files=[], downstream_files=[alpha_s, alpha_t])
+        meta_view = render_claim_audit_markdown(meta_data)
+        self.assertIn(f"### `{alpha_prefix}/`", meta_view)
+        self.assertNotIn("## Unchanged Downstream Packages (All Passed)", meta_view)
+
     def test_audit_reconciles_across_shards(self):
         part1, part2 = self.root / "a.json", self.root / "b.json"
         part1.write_text(json.dumps(dict(changed=[P], downstream=[T], results=self.rows[1:])))
