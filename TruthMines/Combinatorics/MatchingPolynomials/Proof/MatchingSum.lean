@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Matching
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Basic.Complex.Basic
+public import TruthMines.Combinatorics.MatchingPolynomials.Statement
 import Mathlib.Data.Set.Finite.Basic
 
 /-!
@@ -21,16 +19,10 @@ open scoped BigOperators
 open SimpleGraph Classical
 noncomputable section
 
-namespace TruthMines.Core.Combinatorics.MatchingPolynomial
+namespace TruthMines.Combinatorics.MatchingPolynomials
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable {R : Type*} [CommSemiring R]
-
-/-- The finite family of actual matching subgraphs on the vertex subset
-`S`; the ambient graph and its undirected edges are unchanged. -/
-def matchingsOn (G : SimpleGraph V) (S : Finset V) : Finset G.Subgraph := by
-  classical
-  exact Finset.univ.filter fun M ↦ M.IsMatching ∧ M.verts ⊆ (S : Set V)
 
 theorem mem_matchingsOn {G : SimpleGraph V} {S : Finset V} {M : G.Subgraph} :
     M ∈ matchingsOn G S ↔ M.IsMatching ∧ M.verts ⊆ (S : Set V) := by
@@ -52,29 +44,6 @@ omit [DecidableEq V] in
 @[simp] private theorem mem_matchedEdges {G : SimpleGraph V} {M : G.Subgraph} {e : Sym2 V} :
     e ∈ matchedEdges M ↔ e ∈ M.edgeSet := by
   classical simp [matchedEdges]
-
-/-- The contribution of one matching, with edge weights and unmatched
-vertex activities. -/
-def complementaryWeight {G : SimpleGraph V} (S : Finset V)
-    (edgeWeight : Sym2 V → R) (x : V → R) (M : G.Subgraph) : R := by
-  classical
-  exact (∏ e ∈ M.edgeSet.toFinset, edgeWeight e) * ∏ v ∈ S \ M.verts.toFinset, x v
-
-/-- The complementary matching sum (monomer–dimer partition function)
-on the subgraph induced by `S`: each matching contributes the product
-of its edge weights and the activities of all unmatched vertices of S.
-The edge weights are indexed by unordered pairs; only edges of G occur. -/
-def complementaryMatchingSum (G : SimpleGraph V) (S : Finset V)
-    (edgeWeight : Sym2 V → R) (x : V → R) : R :=
-  ∑ M ∈ matchingsOn G S, complementaryWeight S edgeWeight x M
-
-/-- The matching sum with vertex activities on the matched vertices,
-equivalently an edge `uv` in the matching contributes `edgeWeight(uv) x(u) x(v)`.
-This is the other standard normalization of the matching polynomial. -/
-def matchingSum (G : SimpleGraph V) (S : Finset V)
-    (edgeWeight : Sym2 V → R) (x : V → R) : R := by
-  classical
-  exact ∑ M ∈ matchingsOn G S, (∏ e ∈ M.edgeSet.toFinset, edgeWeight e) * ∏ v ∈ M.verts.toFinset, x v
 
 /-- The matched-vertex normalization is exactly the edge-product form
 of the matching polynomial: each edge contributes its weight times the
@@ -414,4 +383,4 @@ theorem matchingSum_eq_product_complementary {G : SimpleGraph V} {S : Finset V}
       rw [mul_inv_cancel₀ hnon, mul_one]
     _ = _ := by ac_rfl
 
-end TruthMines.Core.Combinatorics.MatchingPolynomial
+end TruthMines.Combinatorics.MatchingPolynomials

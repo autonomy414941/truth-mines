@@ -1,10 +1,11 @@
 module
 
-public import TruthMines.Core.Combinatorics.MatchingPolynomial.MatchingSum
-public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import TruthMines.Combinatorics.MatchingPolynomials.Statement
+import TruthMines.Combinatorics.MatchingPolynomials.Proof.MatchingSum
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
 
 /-!
 # The multivariate Heilmann–Lieb theorem
@@ -28,7 +29,7 @@ open scoped BigOperators
 open SimpleGraph Classical
 noncomputable section
 
-namespace TruthMines.Core.Combinatorics.MatchingPolynomial
+namespace TruthMines.Combinatorics.MatchingPolynomials
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -117,14 +118,6 @@ theorem heilmannLieb_halfPlane {G : SimpleGraph V} (edgeWeight : Sym2 V → ℝ)
     exact (signedHalfPlane edgeWeight hw (fun v ↦ (x v)⁻¹) 1 S
       (fun v hv ↦ signed_inv_re (by simpa using hx v hv))).1
 
-/-- The genuine univariate monomer–dimer polynomial with common
-complex monomer variable. Its coefficients arise from the weighted
-matching sum, not from a recurrence or a root-location hypothesis. -/
-def monomerMatchingPolynomial (G : SimpleGraph V) (S : Finset V)
-    (edgeWeight : Sym2 V → ℝ) : Polynomial ℂ :=
-  complementaryMatchingSum G S (fun e ↦ Polynomial.C (edgeWeight e : ℂ))
-    (fun _ ↦ Polynomial.X)
-
 /-- Evaluation at a common monomer activity recovers the complementary
 matching sum literally. -/
 theorem monomerMatchingPolynomial_eval (G : SimpleGraph V) (S : Finset V)
@@ -150,4 +143,4 @@ theorem heilmannLieb_monomer_root_re_eq_zero {G : SimpleGraph V} (S : Finset V)
   · exact ((signedHalfPlane edgeWeight hw (fun _ ↦ z) 1 S
        (fun _ _ ↦ by simpa using hp)).1 hz).elim
 
-end TruthMines.Core.Combinatorics.MatchingPolynomial
+end TruthMines.Combinatorics.MatchingPolynomials
