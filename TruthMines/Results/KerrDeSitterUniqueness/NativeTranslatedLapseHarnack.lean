@@ -87,7 +87,7 @@ private theorem sineRatio_half_bounds {d:ℝ}(hd:0≤d)(hd':d≤Real.pi/2):
     exact ⟨((le_div_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_lt_four])).trans l,h'⟩
 
 private theorem axis_same_meridian_compare (S:Space)(north:Bool){x R a K:ℝ}
-    (hx:0<x)(hx':x<S.μ*Real.pi)(ha:0≤a)(haR:a≤R)(haπ:a≤Real.pi/2)(hK:1≤K)
+    (hx:0<x)(hx':x<S.μ*Real.pi)(_ha:0≤a)(haR:a≤R)(haπ:a≤Real.pi/2)(hK:1≤K)
     (H:∀z∈closedBall (0:E₄) R,axisPhysicalDensityLift4 S north x 0/K≤
       axisPhysicalDensityLift4 S north x z∧axisPhysicalDensityLift4 S north x z≤
       K*axisPhysicalDensityLift4 S north x 0):
