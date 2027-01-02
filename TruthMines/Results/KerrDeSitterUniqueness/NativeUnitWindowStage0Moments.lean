@@ -45,12 +45,17 @@ private theorem physical_horizon_reflect_target (S:Space)(right:Bool)(z:E₂):
   apply Prod.ext
   · change (horizonAffine _ _ _ z) 0/S.μ=(if right then 2*Real.pi-z 0/S.μ else -(z 0/S.μ))
     rw [h.1]
-    cases right <;> simp <;> field_simp [S.μ_pos.ne']
+    cases right
+    · simp
+      field_simp [S.μ_pos.ne']
+    · simp
+      field_simp [S.μ_pos.ne']
+      ring
   · change (horizonAffine _ _ _ z) 1=z 1
     simpa using h.2
 
 private theorem physical_weighted_logs_le_window (S:Space)(T:GlobalTwist S)
-    {a b δ:ℝ}(ha:0≤a)(hab:a≤b)(hb:b≤S.μ*Real.pi)(hδ:0≤δ)(hδπ:δ≤Real.pi)
+    {a b δ:ℝ}(hδπ:δ≤Real.pi)
     (north:Bool):
     let F:=fun z:E₂=>|Real.sin (physicalTargetPoint S z).2| *
       (|S.a (physicalTargetPoint S z)|+|regularLogV S (physicalTargetPoint S z)|)
@@ -178,7 +183,7 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
     rw [show physicalTargetPoint S (horizonAffine (2*L) 0 true z)=(2*Real.pi-(physicalTargetPoint S z).1,
       (physicalTargetPoint S z).2) from physical_horizon_reflect_target S true z,(S.a_reflected _ _).2.1]
   have hFp:(∫z in P,F z)≤2*E:=by
-    refine (physical_weighted_logs_le_window S T ha hab hb hη.le (by linarith) north).trans ?_
+    refine (physical_weighted_logs_le_window S T (a:=a) (b:=b) (δ:=η) (by linarith) north).trans ?_
     have H:=HE S T hS hT (a/S.μ) (b/S.μ) (div_nonneg ha S.μ_pos.le)
       ((div_le_div_iff_of_pos_right S.μ_pos).2 hab)
       ((div_le_iff₀ S.μ_pos).2 (by simpa [L,mul_comm] using hb))
