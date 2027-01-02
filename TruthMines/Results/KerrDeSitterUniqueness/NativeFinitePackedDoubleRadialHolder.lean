@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteLocalDoubleRadialHolder
-public import TruthMines.Results.KerrDeSitterUniqueness.NativeRadialEuclidean
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeMicroscopicQPeriodizationGeometry
 public import TruthMines.Core.Analysis.HolderSpaces.CompactExtension
 import Mathlib.Tactic
 
