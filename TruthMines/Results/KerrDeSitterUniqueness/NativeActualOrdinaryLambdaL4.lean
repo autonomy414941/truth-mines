@@ -190,7 +190,7 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     rw [hVx]
     change Tk (radialPoint x)≤Tcap at hT
     have hTw:0≤2*Tk (radialPoint x):=by positivity
-    refine (abs_add _ _).trans ?_
+    refine (abs_add_le _ _).trans ?_
     rw [abs_div,abs_neg,abs_of_nonneg hQ,abs_of_nonneg (by norm_num : (0:ℝ)≤2),
       abs_of_nonneg hTw]
     linarith only [hQ,hT]
@@ -226,7 +226,10 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     have hEq':u=ᶠ[𝓝 x]lift3 ell:=hEq
     have hD:∀i:Fin 3,partialDeriv i (lift3 ell) x=partialDeriv i u x:=by
       intro i;unfold partialDeriv;rw [hEq'.fderiv_eq]
-    simp_rw [hD,←(InnerProductSpace.laplacian_congr_nhds hEq').eq_of_nhds] at HP
+    change Δ (lift3 ell) x+
+      (∑i:Fin 3,partialDeriv i qL x*partialDeriv i (lift3 ell) x)/qL x=g x at HP
+    simp_rw [hD] at HP
+    rw [←(InnerProductSpace.laplacian_congr_nhds hEq').eq_of_nhds] at HP
     have hP:Δ u x+angularEuclideanDot qL u x/qL x=g x:=HP
     have E:Δ u x-g x= -(angularEuclideanDot qL u x/qL x):=by linarith only [hP]
     rw [E,abs_neg]
@@ -249,7 +252,8 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     rw [staticRegularSection3_radialPoint,euclideanPlane_apply]
     rcases le_total 0 (z 0) with H|H
     · rw [abs_of_nonneg H]
-    · rw [abs_of_nonpos H,ee]
+    · rw [abs_of_nonpos H]
+      exact ee _ _
   have hEqDer:∀z∈D,fderiv ℝ (u∘staticRegularSection3) z=fderiv ℝ ellflat z:=by
     intro z hz
     have hz4:staticRegularSection3 z∈ball (0:E₃) (4*R):=by
@@ -263,7 +267,10 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     rw [hEqFlat]
     exact H.fderiv_eq
   have hEL:EqOn (fun z=>‖fderiv ℝ (u∘staticRegularSection3) z‖^4)
-      (fun z=>‖fderiv ℝ ellflat z‖^4) D:=fun z hz=>by rw [hEqDer z hz]
+      (fun z=>‖fderiv ℝ ellflat z‖^4) D:=by
+    intro z hz
+    change ‖fderiv ℝ (u∘staticRegularSection3) z‖^4=‖fderiv ℝ ellflat z‖^4
+    rw [hEqDer z hz]
   have hIell:IntegrableOn (fun z=>‖fderiv ℝ ellflat z‖^4) D:=hIu.congr_fun hEL hD
   have hMell:(∫ z in D,‖fderiv ℝ ellflat z‖^4)≤K:=by
     rw [←setIntegral_congr_fun hD hEL]
@@ -324,7 +331,9 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
       filter_upwards [ae_restrict_mem hD] with z hz
       exact hpoint z hz))
     refine H.trans ?_
-    rw [integral_const_mul,integral_add (hIconst.add hIlog) hIell,
+    have hIA:IntegrableOn (fun z=>1+‖fderiv ℝ (fun y=>Real.log (qflat y)) z‖^5) D:=
+      hIconst.add hIlog
+    rw [integral_const_mul,integral_add hIA hIell,
       integral_add hIconst hIlog,setIntegral_const,smul_eq_mul,mul_one]
     linarith only [hVol,hMlog,hMell]
   exact ⟨hIell,hMell.trans (le_max_left _ _),hIv,hMv.trans (le_max_right _ _)⟩
