@@ -14,13 +14,15 @@ public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.StoppingCouplin
 public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.TwoFramePalindromicEntryAndTwoStageCumulantRG
 public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.TwoLoopScheduleCentralConeAndPosteriorTransfer
 public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.UVPuncturedTubeAndSkeletonPersistence
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ExteriorSquareSpeedLimitAndOrthogonalSeamLanding
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.SchattenSpeedLimitSliceMutualInfoAndOrthogonalSeamLanding
 public import TruthMines.Results.YangMills4DMassGap.PhysicalVacuumDecimation
 public import TruthMines.Results.YangMills4DMassGap.SpatialElectricWalsh
 public import TruthMines.Results.YangMills4DMassGap.SpatialMagneticSectors
 
 /-! # Internal research weld import boundary
 
-This module jointly imports the thirteen user-selected verified research chapters
+This module jointly imports the fifteen verified research chapters
 and the native vacuum-weighted decimation and flux sector chapter. The finite
 models, scalar bounds, hypotheses and counterexamples retain their source scope.
 No estimate is promoted to a statement about the physical Wilson continuum

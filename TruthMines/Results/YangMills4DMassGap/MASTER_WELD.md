@@ -605,6 +605,54 @@ consumer remains in force. The existing adopted StationaryGap package
 is already in upstream; its small-curvature stationary theorem is not
 a continuum all-sector mass gap, and is not duplicated here.
 
+## Complementary exterior-square speed limit and orthogonal-seam landing
+
+The two newly anchored, originally verified source commits are included once
+in the internal ResearchWeld namespace, in the same joint import boundary:
+
+- 863fe0d0f2d94dec49cae5f8fb6e3c4569a10341,
+  [SchattenSpeedLimitSliceMutualInfoAndOrthogonalSeamLanding](ResearchWeld/SchattenSpeedLimitSliceMutualInfoAndOrthogonalSeamLanding.lean):
+  actual finite symmetric nonnegative matrix slice mutual-information
+  identity and bound under its stated quadratic/spectral hypotheses,
+  genuine six-staple finite quaternion-coordinate identities, finite
+  ground-isolated excited-weight speed limit with its required derivative
+  data, actual ZMod seam sums, and explicit conditional total-variation,
+  Wasserstein influence and Dobrushin estimates.
+- 75eedef8c2f938a632cb60e53f0068db3f006a1c,
+  [ExteriorSquareSpeedLimitAndOrthogonalSeamLanding](ResearchWeld/ExteriorSquareSpeedLimitAndOrthogonalSeamLanding.lean):
+  finite off-diagonal spectrum square identity, the
+  13/(1000 V) exterior-square step under its precise supplied convex
+  secant and path-comparison premises, fixed numerical impurity
+  certificate, actual Fin periodic seam sums, total-variation tilt
+  and conditional landing estimates, the cubic slab gap criterion, and
+  exact ordered-spectrum initial-segment excess counting/half-time tail.
+
+Both source files retain their original definitions, hypotheses and proof
+bodies via reversible namespace relocation. Their shared speed-limit
+constant and related scalar consequences are not counted twice as distinct
+physical advances. The same short names for torus norm, distance and
+seam factorization denote explicitly different source encodings: the
+ZMod version gives equality for all real m, a raw coth fourth-power bound
+and thickened upper estimate; the Fin version supplies exact thickened
+eightfold factorization, a sharper finite geometric sum and the
+small-m 81 q(a)^2/m^4 bound. The canonical finite equivalence is not
+substituted as an unproved model-identification step. The cusp foils in
+the two files use distinct quantified global signed-moment versus
+existential finite absolute-quotient estimates. The Finset TV theorem
+also proves the stronger tanh(a/2) bound; the other chapter retains the
+actual mixed-tilt influence coefficient and slice information inequality.
+The finite ordered-energy count and half-time tail are distinct from the
+previous summable-weight BareSpectralExcess comparison; the new finite
+off-diagonal formula does not replace the actual compound-matrix
+ExteriorSquareTrace proof.
+
+These are useful conditional quantitative refinements and exact finite
+identities/foils, not a derivation of the true Wilson path convexity or
+its listed comparison assumptions, of an actual interpolating-field
+covariance bound on the physical seam, of the KP/Wasserstein/TV influence
+hypotheses, or of universal transfer or mass-gap discharge. The original
+master geometry and physical limits remain required.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)
