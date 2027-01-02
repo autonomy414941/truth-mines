@@ -47,7 +47,7 @@ theorem annular_sector_coordinate_bound {z₀:E₂}(h₀:∀i:Fin 2,0≤z₀ i)
   have hlarge':‖z₀‖/2≤z₀ i:=by
     by_contra! h
     have h':=mul_pos (show 0<‖z₀‖-2*z₀ i by linarith)
-      (add_pos_of_pos_of_nonneg hz (by positivity : 0≤2*z₀ i))
+      (add_pos_of_pos_of_nonneg hz (mul_nonneg (by norm_num : 0≤(2:ℝ)) (h₀ i)))
     nlinarith [sq_nonneg (z₀ i)]
   intro z h
   have hd:‖z-z₀‖<‖z₀‖/4:=by simpa only [dist_eq_norm] using mem_ball.mp h

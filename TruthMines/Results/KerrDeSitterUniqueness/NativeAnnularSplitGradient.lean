@@ -46,7 +46,7 @@ private theorem annular_flat_max_moment {h G:Euclidean 2→ℝ}
     _=_:=by rw [←ENNReal.ofReal_add hN hN];congr 1;ring
 
 private theorem annular_small_angle {C K B S:ℝ}
-    (hC:0≤C)(hK:0≤K)(hB:0≤B)(hS:0≤S):
+    (_hC:0≤C)(_hK:0≤K)(_hB:0≤B)(_hS:0≤S):
     ∃θ∈Ioc (0:ℝ) (1/2),C*(2*K*θ^(3/5:ℝ)+2*B*S*θ)≤1/2:=by
   let F(t:ℝ):ℝ:=C*(2*K*t^(3/5:ℝ)+2*B*S*t)
   have hF:Continuous F:=
@@ -90,6 +90,7 @@ theorem euclidean_annular_split_gradient_bound {p:ℕ}{projection:Euclidean (p+2
   let S:=euclideanSurfaceMass (p+2)
   have hS:0≤S:=(euclideanSurfaceMass_pos (by omega)).le
   obtain ⟨θ,hθ,hsmall⟩:=annular_small_angle hC₀ hK hB hS
+  have hθ0:0<θ:=hθ.1
   let J:=2*C₀*(M/θ+B*K+K)
   have hJ:0≤J:=by dsimp[J];positivity
   refine ⟨8*J,by positivity,?_⟩
@@ -135,7 +136,6 @@ theorem euclidean_annular_split_gradient_bound {p:ℕ}{projection:Euclidean (p+2
     have hdR:d≤R:=by dsimp[d];linarith [dist_nonneg (x:=z) (y:=c)]
     have hdr:d≤r:=hdR.trans hRr
     have hd1:d≤1:=hdr.trans hr1
-    have hθ0:0<θ:=hθ.1
     have hs:0<s:=mul_pos hθ0 hd
     have hs':s<d:=by dsimp[s];nlinarith only [mul_le_mul_of_nonneg_right hθ.2 hd.le,hd]
     have hsθ:s≤θ:=mul_le_of_le_one_right hθ0.le hd1
