@@ -26,11 +26,11 @@ are intervals of parameters exhibiting oscillation.
 
 [Statement.lean](Statement.lean) defines the Poisson model and declares
 `Claim.exceptional_finite` and `Claim.exceptional_countable` with log parameter $s=\log\theta$,
-proved in [Solution.lean](Solution.lean):
+proved in [Theorem.lean](Theorem.lean):
 
-* `TruthMines.Results.EwensOscillation.exceptional_countable` proves countability unconditionally
+* `TruthMines.Probability.EwensOscillation.exceptional_countable` proves countability unconditionally
   for the explicit model.
-* `TruthMines.Results.EwensOscillation.exceptional_finite` bounds the exceptional set in a closed
+* `TruthMines.Probability.EwensOscillation.exceptional_finite` bounds the exceptional set in a closed
   interval $[c,d]$ by a finite set whenever there exist $a<c$ and $b'>d$ at which $A_k(e^a)$ and
   $A_k(e^{b'})$ are bounded above in $k$.
 
@@ -76,10 +76,10 @@ F_k(s)=\exp(e^s(H_k-\log k))A_k(e^s)
        =\sum_{m\ge0} c_{k,m}\exp((m-\log_2 k)s),\qquad c_{k,m}\ge0.
 $$
 
-1. [Model.lean](Model.lean) proves the identity and absolute convergence.
+1. [Proof/Model.lean](Proof/Model.lean) proves the identity and absolute convergence.
    Since $H_k-\log k\to\gamma$, any positive limit for $A_k$ gives a
    positive limit for $F_k$.
-2. [Transform.lean](Transform.lean) extends $F_k$ to complex $s$.
+2. [Proof/Transform.lean](Proof/Transform.lean) extends $F_k$ to complex $s$.
    In a vertical strip, every term is bounded in modulus by the sum
    of its values at the two real endpoints. This gives a common bound
    for all $k$ as soon as the endpoint sequences are bounded. Further,
@@ -88,7 +88,7 @@ $$
 F_k(s+2\pi i)=\exp(-2\pi i\log_2 k)F_k(s).
 $$
 
-3. [Compactness.lean](Compactness.lean) extracts holomorphic limits
+3. [Proof/Compactness.lean](Proof/Compactness.lean) extracts holomorphic limits
    using a nonprincipal ultrafilter. On balls inside the strip Schwarz's
    lemma gives a common continuity estimate, so pointwise ultralimits
    are locally uniform.
@@ -103,3 +103,25 @@ $$
    points. Convergence at those outer points supplies both bounds.
    The countable union of these finite sets proves the unconditional
    countability result.
+
+## Files and verification
+
+- [Statement.lean](Statement.lean): `module` specification defining `weight`, `conditionalHit`, `hit`, `delta`, `scaled`, `exceptional`, and the claims `Claim.exceptional_finite` and `Claim.exceptional_countable`.
+- [Proof/Model.lean](Proof/Model.lean): `module` proof establishing the transform identity, harmonic correction limit, and summability.
+- [Proof/Compactness.lean](Proof/Compactness.lean): `module` proof extracting holomorphic ultralimits via Schwarz's lemma.
+- [Proof/Transform.lean](Proof/Transform.lean): `module` proof constructing the complex strip extension, shift phase, and proving `exceptional_finite_proof` and `exceptional_countable_proof`.
+- [Theorem.lean](Theorem.lean): `module` gateway proving `exceptional_finite : Claim.exceptional_finite` and `exceptional_countable : Claim.exceptional_countable`.
+- Landmark record: [landmarks/ewens-invariant-set-oscillation.json](../../../landmarks/ewens-invariant-set-oscillation.json).
+
+To build and verify this concept from the repository root:
+
+```bash
+lake build TruthMines.Probability.EwensOscillation.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Probability/EwensOscillation/Statement.lean \
+  TruthMines/Probability/EwensOscillation/Theorem.lean \
+  TruthMines/Probability/EwensOscillation/Proof/Model.lean \
+  TruthMines/Probability/EwensOscillation/Proof/Compactness.lean \
+  TruthMines/Probability/EwensOscillation/Proof/Transform.lean
+python3 tools/check_concepts.py
+```

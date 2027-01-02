@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EwensOscillation.Statement
+public import TruthMines.Probability.EwensOscillation.Statement
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-!
@@ -10,7 +10,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 @[expose] public section
 
 noncomputable section
-namespace TruthMines.Results.EwensOscillation
+namespace TruthMines.Probability.EwensOscillation
 
 open Filter Set
 open scoped Topology
@@ -122,4 +122,4 @@ theorem transform_bounded {s : ℝ} (h : BddAbove (range (scaled s))) :
     (Real.exp_pos _).le).trans (mul_le_mul_of_nonneg_right (hB (mem_range_self k))
       (le_max_left 0 A))
 
-end TruthMines.Results.EwensOscillation
+end TruthMines.Probability.EwensOscillation

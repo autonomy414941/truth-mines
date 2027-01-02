@@ -17,7 +17,7 @@ and `Claim.exceptional_countable`.
 open Filter Set
 open scoped Topology Classical
 
-namespace TruthMines.Results.EwensOscillation
+namespace TruthMines.Probability.EwensOscillation
 
 /-- Weight of an ordered sample of cycle lengths from `1` through `k`. -/
 def weight {k m : ℕ} (x : Fin m → Fin k) : ℝ :=
@@ -57,4 +57,4 @@ log parameters with a positive constant equivalent. -/
 def Claim.exceptional_countable : Prop :=
   exceptional.Countable
 
-end TruthMines.Results.EwensOscillation
+end TruthMines.Probability.EwensOscillation
