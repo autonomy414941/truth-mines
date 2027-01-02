@@ -211,7 +211,7 @@ private theorem infiniteLapse_substatic_contraction {O:Set E₂}(Oo:IsOpen O)
           simp [Fin.sum_univ_two,physicalSubstaticRicci,hLap]
           ring
       _ = _ := by rw [show (N q 0)^2+(N q 1)^2=Real.exp (-2*a q)
-          from infiniteLapse_frame_norm a θ q];ring
+          from infiniteLapse_frame_norm a θ q]
   have M:∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticMetric σ p i j*N q j=1:=by
     simp [Fin.sum_univ_two,physicalSubstaticMetric,show σ p=a q from rfl]
     have h:=infiniteLapse_frame_norm a θ q
@@ -312,12 +312,21 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
       (frameD N θ q+frameD T a q)*frameD T u q at hN
     dsimp [κ,infiniteLapseMeridianCurvature]
     linear_combination -h-hN
-  have dκ:DifferentiableAt ℝ κ q:=kappa_differentiable ha hθ
   have dN(i:OrbitSlot):=(frame_component_differentiable 1 ad td i).2
+  have dT(i:OrbitSlot):=(frame_component_differentiable 1 ad td i).1
+  have da(i:OrbitSlot):DifferentiableAt ℝ (orbitD i a) q:=
+    (directional_contDiffAt (n:=1) (planarBasis i) ha).differentiableAt (by simp)
+  have dθ(i:OrbitSlot):DifferentiableAt ℝ (orbitD i θ) q:=
+    (directional_contDiffAt (n:=1) (planarBasis i) hθ).differentiableAt (by simp)
+  have dκ:DifferentiableAt ℝ κ q:=
+    (((dN 0).mul (da 0)).add ((dN 1).mul (da 1))).sub
+      (((dT 0).mul (dθ 0)).add ((dT 1).mul (dθ 1)))
   have dV(i:OrbitSlot):DifferentiableAt ℝ (orbitD i v) q:=
     (directional_contDiffAt (n:=1) (planarBasis i) hv).differentiableAt (by simp)
   have dw:DifferentiableAt ℝ (frameD N v) q:=((dN 0).mul (dV 0)).add ((dN 1).mul (dV 1))
-  have dwcurv:DifferentiableAt ℝ wcurv q:=dw.div (hv.differentiableAt (by norm_num)) v0.ne'
+  have dwcurv:DifferentiableAt ℝ wcurv q:=by
+    change DifferentiableAt ℝ (fun p=>frameD N v p/v p) q
+    exact dw.div (hv.differentiableAt (by norm_num)) v0.ne'
   have hsplit:frameD N (infiniteLapseMeanCurvature a v θ) q=
       frameD N κ q+frameD N wcurv q:=by
     have D(i:OrbitSlot):orbitD i (infiniteLapseMeanCurvature a v θ) q=
