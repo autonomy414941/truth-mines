@@ -2,6 +2,9 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.NativeSplitDiagonalFieldCoefficients
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
 
 /-! # Literal interior split-cylinder equations
@@ -120,25 +123,26 @@ theorem splitDiagonal_raw_equations {R₂ Λ:ℝ}{α f u Y:ℝ→ℝ}
   obtain ⟨Y0,_,TY,RY,PY,B2⟩:=
     splitDiagonal_twist_coefficients Oo hO hR hα hf hu Apos Fpos hg hV hp hY eY eρ eP up
   have v2:(V p)^2=R₂*f p.1:=by rw [hV hp,Real.sq_sqrt (mul_pos hR F).le]
-  have R00:=splitDiagonal_ricci Oo hO hR hα hf Apos Fpos hg hp 0 0
+  have R00:Ric g p 0 0=splitDiagonalBaseCurvature R₂ α f p.1*g p 0 0:=
+    splitDiagonal_ricci Oo hO hR hα hf Apos Fpos hg hp 0 0
   have l0:Lratio g U V p=2*((deriv Y p.1)^2/(4*R₂^3*f p.1))-Λ:=by
     rw [←B2]
     exact hlapse
   have ebase:2*f p.1*deriv (deriv α) p.1/α p.1+deriv f p.1*deriv α p.1/α p.1+
       deriv (deriv f) p.1/2+Λ*R₂=0:=by
     rw [R00,V00,U00,l0,hg hp] at hbase00
-    simp only [splitDiagonalBaseCurvature,splitDiagonalMetric,Matrix.diagonal_apply_eq,Matrix.cons_val_zero] at hbase00
+    simp [splitDiagonalBaseCurvature,splitDiagonalMetric] at hbase00
     change _=2*(D 0 Yphys p/(2*(V p)^2))*(D 0 Yphys p/(2*(V p)^2)) at hbase00
     rw [Y0,v2] at hbase00
     linear_combination (norm := (field_simp [hR.ne',A.ne',F.ne'];ring)) (-f p.1)*hbase00
   have eangular:deriv (deriv f) p.1/2+deriv f p.1*deriv α p.1/α p.1+Λ*R₂+
       (deriv Y p.1)^2/(2*R₂^2*f p.1)=0:=by
-    change -(Tr g V p/V p)-Dot g U V p/(U p*V p)+Lratio g U V p=4*Bsq g V Yphys p at hang
+    rw [neg_div] at hang
     rw [TV,UV,l0,B2] at hang
     linear_combination (norm := (field_simp [hR.ne',A.ne',F.ne'];ring)) (-R₂)*hang
   have eflux:f p.1*deriv (deriv Y) p.1+
       2*f p.1*deriv α p.1/α p.1*deriv Y p.1-deriv f p.1*deriv Y p.1=0:=by
-    change Tr g Yphys p= -(Dot g ρ Yphys p/ρ p)+4*Dot g P Yphys p at htwi
+    rw [neg_div] at htwi
     rw [TY,RY,PY] at htwi
     linear_combination (norm := (field_simp [hR.ne',A.ne',F.ne'];ring)) (-R₂)*htwi
   refine ⟨?_,?_,?_,?_⟩
