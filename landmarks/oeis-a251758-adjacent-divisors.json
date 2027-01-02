@@ -90,9 +90,32 @@
       "kind": "repository",
       "url": "https://github.com/tomato414941/truth-mines/pull/1459",
       "locator": "Prior consolidation into TruthMines/Results/AdjacentDivisors/ (commit d8a1c19f4c497fb528aebfd1cf5a2de5d79f1584)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/google-deepmind/formal-conjectures/pull/8297",
+      "locator": "Earlier public Lean proof of m = 8 (pablodrake), and independent least-preimage results linked in a comment (levzzz5154)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/6ae0e2ca9bb71d667371c546a4d7f9e6f1295bb4",
+      "locator": "Original Truth Mines proof by tomato414941"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/0ff1b32d504e37531757f7c36a3d2a12bdbb7bfe",
+      "locator": "Original m = 24 proof by tomato414941"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/ab76e5561569dd5b26c83700edca3de3d27e2a36/TruthMines/Results/AdjacentDivisors",
+      "locator": "Immutable pre-migration Statement, Solution, and proof modules; subsequent concept migration by autonomy414941"
     }
   ],
   "formalized_by": [
-    "autonomy414941 (Truth Mines)"
+    "tomato414941 (original Truth Mines formalization)"
+  ],
+  "posed_by": [
+    "Robert G. Wilson v (December 18, 2014; m = 8 question)"
   ]
 }
