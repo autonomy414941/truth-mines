@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FeedbackArcSetDegreeGirth.Statement
+public import TruthMines.Combinatorics.FeedbackArcSets.Statement
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -16,7 +16,7 @@ arc set certified by a strict vertex ranking.
 
 @[expose] public section
 
-namespace TruthMines.Results.FeedbackArcSetDegreeGirth
+namespace TruthMines.Combinatorics.FeedbackArcSets
 
 section General
 
@@ -190,4 +190,4 @@ theorem fiveArc_card : fiveArc.card = 5 := by decide
 
 theorem fiveArc_subset : fiveArc ⊆ d9 := by decide
 
-end TruthMines.Results.FeedbackArcSetDegreeGirth
+end TruthMines.Combinatorics.FeedbackArcSets

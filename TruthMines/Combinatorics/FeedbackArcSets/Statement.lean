@@ -12,7 +12,7 @@ Gutin–Nielsen–Yeo–Zhou, `arXiv:2501.06935`).
 
 @[expose] public section
 
-namespace TruthMines.Results.FeedbackArcSetDegreeGirth
+namespace TruthMines.Combinatorics.FeedbackArcSets
 
 section General
 
@@ -70,4 +70,4 @@ def Claim.exists_orgraph_degree_four_girth_four_fas_gt_quarter : Prop :=
     A.card = 18 ∧ (∀ F, IsFeedbackArcSet A F → A.card < 4 * F.card) ∧
     (∃ F ⊆ A, IsFeedbackArcSet A F ∧ F.card = 5)
 
-end TruthMines.Results.FeedbackArcSetDegreeGirth
+end TruthMines.Combinatorics.FeedbackArcSets
