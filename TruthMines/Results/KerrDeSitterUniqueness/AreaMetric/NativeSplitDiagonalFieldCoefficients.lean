@@ -30,10 +30,10 @@ local notation "Hess" =>
       ∑ k:OrbitSlot,Coordinate.christoffel D g p k i j*D k h p)
 local notation "Tr" =>
   (fun (g:OrbitPlane→Matrix OrbitSlot OrbitSlot ℝ)(h:OrbitPlane→ℝ)(p:OrbitPlane) =>
-    ((g p)⁻¹*Matrix.of (fun i j=>Hess g h p i j)).trace)
+    Matrix.trace ((g p)⁻¹*Matrix.of (fun i j=>Hess g h p i j)))
 local notation "Dot" =>
   (fun (g:OrbitPlane→Matrix OrbitSlot OrbitSlot ℝ)(h k:OrbitPlane→ℝ)(p:OrbitPlane) =>
-    ((g p)⁻¹*Matrix.of (fun i j=>D i h p*D j k p)).trace)
+    Matrix.trace ((g p)⁻¹*Matrix.of (fun i j=>D i h p*D j k p)))
 
 section Diagonal
 
@@ -52,7 +52,7 @@ theorem splitDiagonal_hess_coefficients (h:OrbitPlane→ℝ):
     Hess g h p 1 1=D 1 (D 1 h) p+f p.1*α p.1*deriv α p.1/R₂*D 0 h p := by
   simp only [splitDiagonal_christoffel Oo hO hR hα hf Apos Fpos hg hp,
     Fin.sum_univ_two]
-  simp [splitDiagonalSymbols]
+  constructor <;> simp [splitDiagonalSymbols] <;> ring
 
 include Oo hO hR hα hf Apos Fpos hg hp in
 theorem splitDiagonal_trace_coefficient (h:OrbitPlane→ℝ):
@@ -99,7 +99,14 @@ theorem splitSeparated_first_jet {I J:Set ℝ}{O:Set OrbitPlane}
     exact he hw
   unfold Coordinate.partialAlong
   rw [E.fderiv_eq,fderiv_fun_mul A1.differentiableAt B1.differentiableAt,A1.fderiv,B1.fderiv]
-  constructor <;> simp [planarBasis,deriv,mul_comm]
+  constructor
+  · change _ = (fderiv ℝ A p.1) 1 * B p.2
+    rw [show planarBasis (0:OrbitSlot)=(1,0) by rfl]
+    simp
+    ring
+  · change _ = A p.1 * (fderiv ℝ B p.2) 1
+    rw [show planarBasis (1:OrbitSlot)=(0,1) by rfl]
+    simp
 
 /-- The genuine second derivatives come from the first derivative
 identities on the same open neighborhood. -/
@@ -148,7 +155,8 @@ private theorem splitSqrt_profile_jets {R₂:ℝ}{f:ℝ→ℝ}
     change deriv v t=R₂*deriv f t/(2*v t) at d
     rw [d]
     field_simp [(vpos t ht).ne',(Fpos t ht).ne']
-    nlinarith [vsq t ht]
+    rw [vsq t ht]
+    ring
   have H2:deriv (deriv v) z= v z*(deriv (deriv f) z/(2*f z)-(deriv f z)^2/(4*(f z)^2)):=by
     have e:deriv v=ᶠ[𝓝 z] fun t=>v t*deriv f t/(2*f t):=by
       filter_upwards [isOpen_Ioo.mem_nhds hz] with t ht
@@ -158,8 +166,10 @@ private theorem splitSqrt_profile_jets {R₂:ℝ}{f:ℝ→ℝ}
     have df':DifferentiableAt ℝ (deriv f) z:=
       ((hf.deriv_of_isOpen isOpen_Ioo (m:=1) (by simp)).contDiffAt (isOpen_Ioo.mem_nhds hz)).differentiableAt (by simp)
     rw [e.deriv_eq]
-    rw [((dv.hasDerivAt.mul df'.hasDerivAt).div (df.hasDerivAt.const_mul 2) (by
-      exact mul_ne_zero (by norm_num) (Fpos z hz).ne')).deriv,H1 z hz]
+    have d:=((dv.hasDerivAt.mul df'.hasDerivAt).div (df.hasDerivAt.const_mul 2) (by
+      exact mul_ne_zero (by norm_num) (Fpos z hz).ne')).deriv
+    change deriv (fun t=>v t*deriv f t/(2*f t)) z = _ at d
+    rw [d,H1 z hz]
     field_simp [(Fpos z hz).ne']
     ring
   exact ⟨vpos z hz,vsq z hz,H1 z hz,H2⟩
@@ -212,6 +222,9 @@ theorem splitDiagonal_lapse_radius_coefficients:
   have JV:=splitSeparated_jets isOpen_Ioo isOpen_univ Oo hO vsm
     (contDiffOn_const (c:=(1:ℝ))) eV hp
   simp only [deriv_const,deriv_const',mul_one,mul_zero] at JV
+  change D 0 V p=deriv v p.1 ∧ D 1 V p=0 ∧
+    D 0 (D 0 V) p=deriv (deriv v) p.1 ∧ D 0 (D 1 V) p=0 ∧
+    D 1 (D 0 V) p=0 ∧ D 1 (D 1 V) p=0 at JV
   have HU:=splitDiagonal_hess_coefficients Oo hO hR hα hf Apos Fpos hg hp U
   have HV:=splitDiagonal_hess_coefficients Oo hO hR hα hf Apos Fpos hg hp V
   have TU:=splitDiagonal_trace_coefficient Oo hO hR hα hf Apos Fpos hg hp U
@@ -221,13 +234,15 @@ theorem splitDiagonal_lapse_radius_coefficients:
   have vval:V p=v p.1:=hV hp
   refine ⟨by rw [uval]; positivity,by rw [vval]; exact vp,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · rw [HU.1,uval,JU.1,JU.2.2.1]
-    field_simp [A.ne',F.ne',uu.ne'];ring
+    field_simp [A.ne',F.ne',uu.ne']
   · rw [HU.2.1,JU.2.2.2.1,JU.2.1]
     field_simp [A.ne']
+    ring
   · rw [HU.2.2.1,JU.2.2.2.2.1,JU.2.1]
     field_simp [A.ne']
+    ring
   · rw [HU.2.2.2,uval,JU.2.2.2.2.2,JU.1]
-    field_simp [A.ne',uu.ne',hR.ne'];ring
+    field_simp [A.ne',uu.ne',hR.ne']
   · rw [HV.1,vval,JV.1,JV.2.2.1,v1,v2]
     field_simp [vp.ne',F.ne'];ring
   · rw [HV.2.1,JV.2.2.2.1,JV.2.1]
@@ -237,7 +252,7 @@ theorem splitDiagonal_lapse_radius_coefficients:
   · rw [HV.2.2.2,vval,JV.2.2.2.2.2,JV.1,v1]
     field_simp [vp.ne',F.ne',hR.ne'];ring
   · rw [TU,uval,JU.2.2.1,JU.2.2.2.2.2,JU.1]
-    field_simp [A.ne',uu.ne',hR.ne'];ring
+    field_simp [A.ne',uu.ne',hR.ne']
   · rw [TV,vval,JV.2.2.1,JV.2.2.2.2.2,JV.1,v1,v2]
     field_simp [vp.ne',F.ne',A.ne',hR.ne'];ring
   · rw [DU,uval,vval,JU.1,JU.2.1,JV.1,JV.2.1,v1]
@@ -274,11 +289,16 @@ theorem splitDiagonal_twist_coefficients {Y:ℝ→ℝ}{Yphys ρ P:OrbitPlane→�
     simpa using eY hw
   have yj:=splitSeparated_jets isOpen_Ioo isOpen_univ Oo hO hY.neg
     (contDiffOn_const (c:=(1:ℝ))) yE hp
-  simp only [deriv.neg',Pi.neg_apply,deriv_const,deriv_const',mul_one,mul_zero] at yj
+  simp only [deriv_const,deriv_const',mul_one,mul_zero] at yj
+  change D 0 Yphys p=deriv (-Y) p.1 ∧ D 1 Yphys p=0 ∧
+    D 0 (D 0 Yphys) p=deriv (deriv (-Y)) p.1 ∧ D 0 (D 1 Yphys) p=0 ∧
+    D 1 (D 0 Yphys) p=0 ∧ D 1 (D 1 Yphys) p=0 at yj
+  simp only [deriv.neg',Pi.neg_apply] at yj
   have rE:EqOn ρ (fun w=>(α*v) w.1*u w.2) O:=eρ
   have rj:=splitSeparated_first_jet isOpen_Ioo isOpen_univ Oo hO (hα.mul vsm) hu.contDiffOn rE hp
   have dv:DifferentiableAt ℝ v p.1:=(vsm.contDiffAt (isOpen_Ioo.mem_nhds z)).differentiableAt (by simp)
   have da:DifferentiableAt ℝ α p.1:=(hα.contDiffAt (isOpen_Ioo.mem_nhds z)).differentiableAt (by simp)
+  change D 0 ρ p=deriv (α*v) p.1*u p.2 ∧ D 1 ρ p=(α*v) p.1*deriv u p.2 at rj
   rw [deriv_mul da dv] at rj
   simp only [Pi.mul_apply] at rj
   have Plsm:ContDiffOn ℝ ∞ (fun z=>Real.log (v z)) (Ioo (-1:ℝ) 1):=
