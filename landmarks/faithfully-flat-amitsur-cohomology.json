@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "faithfully-flat-amitsur-cohomology",
+  "title": "Exactness and cohomology of the Amitsur complex under faithfully flat ring maps",
+  "questions": [
+    {
+      "module": "TruthMines.Algebra.FlatDescentCohomology.Statement",
+      "claim": "TruthMines.Algebra.FlatDescentCohomology.Claim.additive_adjunction_unit_complex",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Algebra.FlatDescentCohomology.Statement",
+      "claim": "TruthMines.Algebra.FlatDescentCohomology.Claim.moduleDifferential_coface_structure",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Algebra.FlatDescentCohomology.Statement",
+      "claim": "TruthMines.Algebra.FlatDescentCohomology.Claim.faithfullyFlat_augmented_exact",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Algebra.FlatDescentCohomology.Statement",
+      "claim": "TruthMines.Algebra.FlatDescentCohomology.Claim.faithfullyFlat_cohomology",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Algebra.FlatDescentCohomology.Proof.CounitContraction"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "paper",
+      "url": "https://stacks.math.columbia.edu/tag/03OA",
+      "locator": "Stacks Project, Lemma 59.16.4 (Tag 03OA), Section 59.16 (Tag 03O6)"
+    },
+    {
+      "kind": "paper",
+      "url": "https://stacks.math.columbia.edu/tag/023M",
+      "locator": "Stacks Project, Lemma 35.3.6 (Tag 023M)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1090/S0002-9947-1959-0107664-9",
+      "locator": "S. A. Amitsur, Trans. Amer. Math. Soc. 90 (1959), 73-112 (Amitsur complex construction)"
+    },
+    {
+      "kind": "paper",
+      "url": "https://www.numdam.org/article/SB_1958-1960__5__299_0.pdf",
+      "locator": "A. Grothendieck, Seminaire Bourbaki, Vol. 5 (1958-1960), Exp. 190, Section A.4 and Section B, Lemma 1.1"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1515",
+      "locator": "Original Lean formalization, merged in b0941c2b7c20be171e646aa24aaeac3916471cf9"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/blob/0a291fdfb1b193b7680f67b0a3ac837c22046009/TruthMines/Core/Algebra/Amitsur.lean",
+      "locator": "Pre-migration legacy Core module TruthMines.Core.Algebra.Amitsur"
+    }
+  ],
+  "solved_by": [
+    "Shimshon Avraham Amitsur",
+    "Alexander Grothendieck"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1515)"
+  ]
+}
