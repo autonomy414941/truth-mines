@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "scattered-linear-orders-hausdorff",
+  "title": "Hausdorff's structure and condensation theory of scattered linear orders",
+  "questions": [
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Statement",
+      "claim": "TruthMines.Order.ScatteredLinearOrders.Claim.scattered_sigmaLex",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Statement",
+      "claim": "TruthMines.Order.ScatteredLinearOrders.Claim.hausdorff_structure_and_rank",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Statement",
+      "claim": "TruthMines.Order.ScatteredLinearOrders.Claim.scattered_iff_finite_condensation_collapses",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Statement",
+      "claim": "TruthMines.Order.ScatteredLinearOrders.Claim.hausdorff_condensation_decomposition",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Statement",
+      "claim": "TruthMines.Order.ScatteredLinearOrders.Claim.hausdorff_condensation_unique",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Proof.Basic"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Proof.Condensation"
+    },
+    {
+      "module": "TruthMines.Order.ScatteredLinearOrders.Proof.FiniteCondensation"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01451165",
+      "locator": "Felix Hausdorff, Grundzüge einer Theorie der geordneten Mengen, Mathematische Annalen 65 (4), 435–505 (1908); see also Joseph G. Rosenstein, Linear Orderings, Academic Press (1982), Ch. 4–5, Proposition 2.17, Theorem 4.9, and Theorems 5.24 & 5.26"
+    }
+  ],
+  "solved_by": [
+    "Felix Hausdorff (1908)"
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
