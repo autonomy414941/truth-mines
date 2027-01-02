@@ -149,7 +149,10 @@ jobs:
                   f"({', '.join(changed_lean_configs)}); split them out for maintainer review on a same-repository branch."
               )
 
-          lean_tools = {"tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py"}
+          lean_tools = {
+              "tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py",
+              "tools/concept_contract.py", "tools/test_concept_readers.py",
+          }
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           run_certificates = any(p.startswith("certificates/") for p in all_paths)
           flags = {
@@ -833,6 +836,7 @@ jobs:
 
           part_name = os.environ.get("CLAIM_AUDIT_PART_NAME", "").strip()
           if part_name:
+              from tools.concept_contract import concept_role
               changed_set = set(plan["changed"])
               changed_results_pkgs = {
                   pathlib.PurePosixPath(f).parts[2]
@@ -854,7 +858,9 @@ jobs:
                       and parts[2] in changed_results_pkgs
                       and parts[3] in ("Statement.lean", "Solution.lean")
                   )
-                  if rel in changed_set or is_changed_pkg_spec:
+                  concept = concept_role(rel)
+                  keep_pair = concept is not None and concept.kind in {"Statement", "Theorem"}
+                  if rel in changed_set or is_changed_pkg_spec or keep_pair:
                       compact = dict(item)
                       compact["file"] = rel
                       compact.pop("stdout", None)
@@ -1152,7 +1158,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          sparse-checkout: tools/verify_lean.py
+          sparse-checkout: |
+            tools/verify_lean.py
+            tools/concept_contract.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
