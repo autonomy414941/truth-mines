@@ -321,7 +321,7 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
   let G:=D.indicator (fun z=>b*flatNewtonInverseMajorant r F z)
   have hG:Measurable G:=(hGm.const_mul b).indicator measurableSet_ball
   have hGpos:∀z,0≤G z:=fun z=>Set.indicator_nonneg (fun y hy=>mul_nonneg hb (hG0 y)) z
-  refine ⟨f,hfs,hfc,hSupp,hfEq,Hnew.1,?_,?_,G,hG,hGpos,?_,?,?_⟩
+  refine ⟨f,hfs,hfc,hSupp,hfEq,Hnew.1,?_,?_,G,hG,hGpos,?_,?_,?_⟩
   · intro x hx
     exact (Hnew.2.1 x).trans (hfEq x hx)
   · intro x hx
