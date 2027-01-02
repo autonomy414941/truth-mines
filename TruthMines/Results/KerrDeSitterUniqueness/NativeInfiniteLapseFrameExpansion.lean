@@ -200,14 +200,20 @@ private theorem infiniteLapse_substatic_contraction {O:Set E₂}(Oo:IsOpen O)
     ring
   have Q:∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticBase σ U V p i j*N q j=
       2*(infiniteLapseTwistNormal a v y θ q)^2:=by
-    simp only [hs.1,B,Fin.sum_univ_two,infiniteLapseTwistNormal,N]
+    have E(i j:OrbitSlot):physicalSubstaticBase σ U V p i j=
+        2*physicalSubstaticTwistB V Y p i*physicalSubstaticTwistB V Y p j:=hs.1 i j
+    simp only [E,B,Fin.sum_univ_two,infiniteLapseTwistNormal,N]
     ring
   have R:∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticRicci σ p i j*N q j=
       -Real.exp (-2*a q)*conformalLaplacian 1 a q:=by
-    simp [Fin.sum_univ_two,physicalSubstaticRicci,←retainedPacked_laplacianOn Oo hσ hq]
-    linear_combination -(conformalLaplacian 1 a q)*(infiniteLapse_frame_norm a θ q)
+    have hLap:Δ σ p=conformalLaplacian 1 a q:=(retainedPacked_laplacianOn Oo hσ hq).symm
+    calc _= -((N q 0)^2+(N q 1)^2)*conformalLaplacian 1 a q:=by
+          simp [Fin.sum_univ_two,physicalSubstaticRicci,hLap]
+          ring
+      _ = _ := by rw [show (N q 0)^2+(N q 1)^2=Real.exp (-2*a q)
+          from infiniteLapse_frame_norm a θ q];ring
   have M:∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticMetric σ p i j*N q j=1:=by
-    simp [Fin.sum_univ_two,physicalSubstaticMetric]
+    simp [Fin.sum_univ_two,physicalSubstaticMetric,show σ p=a q from rfl]
     have h:=infiniteLapse_frame_norm a θ q
     have E:Real.exp (2*a q)*Real.exp (-2*a q)=1:=by
       rw [←Real.exp_add,show 2*a q+-2*a q=0 by ring,Real.exp_zero]
@@ -215,7 +221,10 @@ private theorem infiniteLapse_substatic_contraction {O:Set E₂}(Oo:IsOpen O)
   have H(f:E₂→ℝ)(hf:ContDiffOn ℝ ∞ f O):
       (∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticHess σ f p i j*N q j)=
       infiniteLapseHessNN a (f∘microscopicEuclidean) θ q:=by
-    simp only [physicalSubstaticHess_packed Oo hσ hf hq,infiniteLapseHessNN,a,N]
+    have E(i j:OrbitSlot):physicalSubstaticHess σ f p i j=
+      orbitHess (conformalBase 1 a) (f∘microscopicEuclidean) i j q:=
+      physicalSubstaticHess_packed Oo hσ hf hq i j
+    simp only [E,infiniteLapseHessNN,N]
   calc 2*(infiniteLapseTwistNormal a v y θ q)^2 = _ := Q.symm
     _ = (∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticRicci σ p i j*N q j)-
       (∑i:OrbitSlot,∑j:OrbitSlot,N q i*physicalSubstaticHess σ V p i j*N q j)/v q-
@@ -259,7 +268,7 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
   let N:=normalFrame 1 a θ
   let T:=tangentFrame 1 a θ
   let κ:=infiniteLapseMeridianCurvature a θ
-  let ω:=infiniteLapseAngularCurvature a v θ
+  let wcurv:=infiniteLapseAngularCurvature a v θ
   let l:=fun p=>Real.log (u p)
   have ha:ContDiffAt ℝ 2 a q:=
     ((hσ.contDiffAt (Oo.mem_nhds hq)).comp q microscopicEuclidean_smooth.contDiffAt).of_le (by simp)
@@ -281,8 +290,8 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
   change frameD T (frameD T u) q/u q=frameD T (frameD T l) q+(frameD T l q)^2 at el
   have eκ:frameD N κ q=Real.exp (-2*a q)*conformalLaplacian 1 a q-
       frameD T (frameD T u) q/u q-(κ q)^2:=by linarith only [e,el]
-  have eω:frameD N ω q=infiniteLapseHessNN a v θ q/v q-
-      (frameD T u q*frameD T v q)/(u q*v q)-(ω q)^2:=by
+  have ewcurv:frameD N wcurv q=infiniteLapseHessNN a v θ q/v q-
+      (frameD T u q*frameD T v q)/(u q*v q)-(wcurv q)^2:=by
     have h:=infiniteLapseHessNN_eq ad td hv
     change infiniteLapseHessNN a v θ q=frameD N (frameD N v) q+
       (frameD N θ q+frameD T a q)*frameD T v q at h
@@ -297,18 +306,22 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
     dsimp only at h
     change frameD N (frameD N u) q+frameD T (frameD T u) q=
       Real.exp (-2*a q)*conformalLaplacian 1 u q-
-        (frameD N θ q+frameD T a q)*frameD T u q-κ q*frameD N u q at h
+        (frameD N θ q+frameD T a q)*frameD T u q+
+        (frameD T θ q-frameD N a q)*frameD N u q at h
+    change infiniteLapseHessNN a u θ q=frameD N (frameD N u) q+
+      (frameD N θ q+frameD T a q)*frameD T u q at hN
+    dsimp [κ,infiniteLapseMeridianCurvature]
     linear_combination -h-hN
   have dκ:DifferentiableAt ℝ κ q:=kappa_differentiable ha hθ
   have dN(i:OrbitSlot):=(frame_component_differentiable 1 ad td i).2
   have dV(i:OrbitSlot):DifferentiableAt ℝ (orbitD i v) q:=
     (directional_contDiffAt (n:=1) (planarBasis i) hv).differentiableAt (by simp)
   have dw:DifferentiableAt ℝ (frameD N v) q:=((dN 0).mul (dV 0)).add ((dN 1).mul (dV 1))
-  have dω:DifferentiableAt ℝ ω q:=dw.div (hv.differentiableAt (by norm_num)) v0.ne'
+  have dwcurv:DifferentiableAt ℝ wcurv q:=dw.div (hv.differentiableAt (by norm_num)) v0.ne'
   have hsplit:frameD N (infiniteLapseMeanCurvature a v θ) q=
-      frameD N κ q+frameD N ω q:=by
+      frameD N κ q+frameD N wcurv q:=by
     have D(i:OrbitSlot):orbitD i (infiniteLapseMeanCurvature a v θ) q=
-      orbitD i κ q+orbitD i ω q:=directional_add_real _ dκ dω
+      orbitD i κ q+orbitD i wcurv q:=directional_add_real _ dκ dwcurv
     simp only [frameD,D]
     ring
   have substatic:=infiniteLapse_substatic_contraction Oo hσ hU hV hY hq hs θ
@@ -319,11 +332,11 @@ theorem infiniteLapse_frame_expansion_rate {O:Set E₂}(Oo:IsOpen O)
         (frameD T u q*frameD T v q+frameD N u q*frameD N v q)/(u q*v q) at substatic
   rw [trace] at substatic
   change frameD N (infiniteLapseMeanCurvature a v θ) q-
-    (κ q+ω q)*frameD N u q/u q=-(κ q)^2-(ω q)^2-
+    (κ q+wcurv q)*frameD N u q/u q=-(κ q)^2-(wcurv q)^2-
     2*(infiniteLapseTwistNormal a v y θ q)^2
-  rw [hsplit,eκ,eω]
-  have wEq:ω q=frameD N v q/v q:=rfl
+  rw [hsplit,eκ,ewcurv]
+  have wEq:wcurv q=frameD N v q/v q:=rfl
   rw [wEq] at *
-  linear_combination substatic
+  linear_combination (norm:= (field_simp [u0.ne',v0.ne'];ring)) substatic
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
