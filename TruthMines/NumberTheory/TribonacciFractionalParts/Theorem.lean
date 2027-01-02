@@ -1,11 +1,11 @@
 module
 
-public import TruthMines.Results.TribonacciFractionalParts.Statement
-import TruthMines.Results.TribonacciFractionalParts.FractionalPartAsymptotics
+public import TruthMines.NumberTheory.TribonacciFractionalParts.Statement
+import TruthMines.NumberTheory.TribonacciFractionalParts.Proof.FractionalPartAsymptotics
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.TribonacciFractionalParts
+namespace TruthMines.NumberTheory.TribonacciFractionalParts
 
 public theorem cloitreTribonacci_lower_2_div_5_iff : Claim.cloitreTribonacci_lower_2_div_5_iff :=
   tribonacciFractSum_lower_2_div_5_reduction
@@ -21,4 +21,4 @@ public theorem tribonacciFractSumPointwiseL1LowerBound :
     Claim.tribonacciFractSumPointwiseL1LowerBound :=
   fun ω _ hε => tribonacciFractSum_pointwise_L1_lower_bound ω hε
 
-end TruthMines.Results.TribonacciFractionalParts
+end TruthMines.NumberTheory.TribonacciFractionalParts

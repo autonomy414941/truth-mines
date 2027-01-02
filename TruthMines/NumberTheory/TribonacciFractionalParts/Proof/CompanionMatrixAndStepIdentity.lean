@@ -4,7 +4,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.TribonacciFractionalParts.Statement
+public import TruthMines.NumberTheory.TribonacciFractionalParts.Statement
 
 /-!
 # Two-Sided Tribonacci Companion Matrix and Modulo-`T_k` Remainder Reduction
@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.TribonacciFractionalParts
+namespace TruthMines.NumberTheory.TribonacciFractionalParts
 
 
 /-- Backward Tribonacci branch `T(-m)` (`m : ℕ`):
@@ -451,4 +451,4 @@ theorem tribonacci_phase_transition_2_div_5 {n k : ℝ} (hk_lt : k < n) :
     refine ⟨?_, ?_⟩ <;> linarith
 
 
-end TruthMines.Results.TribonacciFractionalParts
+end TruthMines.NumberTheory.TribonacciFractionalParts

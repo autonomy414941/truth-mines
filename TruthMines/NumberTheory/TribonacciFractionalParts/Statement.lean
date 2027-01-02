@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.TribonacciFractionalParts
+namespace TruthMines.NumberTheory.TribonacciFractionalParts
 
 open Filter Topology
 
@@ -87,4 +87,4 @@ def Claim.tribonacciFractSumPointwiseL1LowerBound : Prop :=
         (Finset.Icc 1 n).sum
           (fun k => |Int.fract ((tribonacciFwd n : ℝ) / (tribonacciFwd k : ℝ)) - ω n (n / k)|)
 
-end TruthMines.Results.TribonacciFractionalParts
+end TruthMines.NumberTheory.TribonacciFractionalParts

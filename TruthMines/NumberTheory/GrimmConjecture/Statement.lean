@@ -20,7 +20,7 @@ Weak Grimm's Conjecture, block products, large prime supports, and the three pro
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.GrimmConjecture
+namespace TruthMines.NumberTheory.GrimmConjecture
 
 /-- An integer `m : ℕ` is composite if `2 ≤ m` and `m` is not prime. -/
 def IsComposite (m : ℕ) : Prop :=
@@ -113,4 +113,4 @@ def Claim.sharpTripleSmoothGrimmThresholdQuestion_holds : Prop :=
 def Claim.erdosSelfridgeSubRecordPrimeGapQuestion_holds : Prop :=
   ErdosSelfridgeSubRecordPrimeGapQuestion
 
-end TruthMines.Results.GrimmConjecture
+end TruthMines.NumberTheory.GrimmConjecture

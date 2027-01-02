@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "carmichael-totient-mirror-family",
+  "title": "Exact cardinality, dichotomy collapse, and Euler-horizon non-monotonicity for Carmichael's mirror totient family",
+  "problem_id": "He (2026), Open Problem 16 and Open Problem 16(a) on Carmichael's mirror totient family X_{2^s q}",
+  "questions": [
+    {
+      "module": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement",
+      "claim": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Claim.carmichaelMirrorFamilyMasterFormula",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement",
+      "claim": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Claim.carmichaelMirrorDichotomyCollapseResolution",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement",
+      "claim": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Claim.carmichaelMirrorEulerHorizonNonMonotonicity",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Proof.MirrorFamilyMasterFormula"
+    },
+    {
+      "module": "TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Proof.DichotomyCollapseAndSierpinskiResolution"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2610.34808",
+      "locator": "Section 5.4 and Table 3, Open Problem 16 and Open Problem 16(a)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/c08fea73f8e4d656879a83435515f3b206e63de5",
+      "locator": "Original Lean formalization (PR #129)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/CarmichaelTotientMirrorFamily",
+      "locator": "Statement.lean, MirrorFamilyMasterFormula.lean, DichotomyCollapseAndSierpinskiResolution.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Tian-Xiao He"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #129, consolidated into Results in PR #1454)"
+  ]
+}

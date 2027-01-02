@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.CarmichaelTotientMirrorFamily.Statement
+public import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Nat.Order.Lemmas
@@ -39,7 +39,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.CarmichaelTotientMirrorFamily
+namespace TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
 
 /-! ## Section 1: Universal Quadratic Totient Preimage Bound and Computable Totient Fibers -/
 
@@ -1252,4 +1252,4 @@ theorem mirror_family_master_card_eq {s q : ℕ}
   rw [hsum]
   rfl
 
-end TruthMines.Results.CarmichaelTotientMirrorFamily
+end TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
