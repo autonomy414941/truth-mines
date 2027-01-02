@@ -316,7 +316,7 @@ theorem cornerPhysicalWindow_logU0Ratio_uniform (hm:0<m)(hα:α≤1)
   have h:=normalized_weighted_log_formula p v (S.u₀∘A) S.μ⁻¹ (sineRatio (x 0/S.μ)) 1 x
     (hp x hx) hp0 (inv_ne_zero S.μ_pos.ne') (sineRatio_small_pos (normal_scaled_small hμmin hμ hrμ hx))
     one_pos (uProfile_pos S _).ne' (ha.trans_le (hpos x hx))
-  simpa only [Real.log_one,zero_sub,sub_eq_add_neg,Function.comp_apply,q] using h.symm
+  simpa only [Real.log_one,sub_eq_add_neg,zero_add,Function.comp_apply,q] using h.symm
 
 /-- The actual open-horizon log normalized u₀, with the same angular
 cutoff as the physical H data and true center at the horizon. -/
@@ -365,7 +365,7 @@ theorem horizonPhysicalWindow_logU0Ratio_uniform (hm:0<m)(hα:α≤1)
   have h:=normalized_weighted_log_formula p v (S.u₀∘A) S.μ⁻¹ (sineRatio (x 0/S.μ)) 1 x
     (hp x hx) hp0 (inv_ne_zero S.μ_pos.ne') (sineRatio_small_pos (normal_scaled_small hμmin hμ hrμ hx))
     one_pos (uProfile_pos S _).ne' (ha.trans_le (hpos x hx))
-  simpa only [Real.log_one,zero_sub,sub_eq_add_neg,Function.comp_apply,q] using h.symm
+  simpa only [Real.log_one,sub_eq_add_neg,zero_add,Function.comp_apply,q] using h.symm
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
 end
