@@ -217,6 +217,7 @@ theorem metric_isometry_of_killing
 /-- An actual maximal flow on a compact boundaryless manifold has
 every time in its domain. This is the native compact-escape theorem,
 not an assumed complete flow. -/
+omit [CompleteSpace E] [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ N] [T2Space N] in
 theorem maximalFlow_domain_univ [CompactSpace N] (X : Fld)
     (F : NativeMaximalFlow X) : F.domain = univ := by
   have ht (p : N) : {t : ℝ | (t,p) ∈ F.domain} = univ := by
