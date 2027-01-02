@@ -152,7 +152,7 @@ private theorem packed_corner_v_gradient_norm (S:Space)(right north:Bool)(c:ℝ)
 /-- The actual horizontal even continuation of the corner moment.
 The two closed quarters may overlap on the null vertical diameter;
 the nonnegative union estimate requires no disjointness premise. -/
-theorem cornerPhysicalVLog_signed_half_fourth (S:Space)(right north:Bool){Rc Kc:ℝ}(hRc:0<Rc)(hKc:0≤Kc)
+theorem cornerPhysicalVLog_signed_half_fourth (S:Space)(right north:Bool){Rc Kc:ℝ}(_hRc:0<Rc)(hKc:0≤Kc)
     (hC:let f:=fun z:E₂=>cornerPhysicalVLog S right north (z 0,z 1)
       IntegrableOn (fun z=>‖fderiv ℝ f z‖^4) (physicalDensityQuarterWindow Rc) ∧
       (∫ z in physicalDensityQuarterWindow Rc,‖fderiv ℝ f z‖^4)≤Kc):
