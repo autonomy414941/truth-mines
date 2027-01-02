@@ -159,7 +159,7 @@ theorem annularNewtonSource_properties {n:ℕ}{projection:Euclidean n→Euclidea
 
 private theorem local_threeHalves_majorant {r M B:ℝ}(hr:0<r)(hr1:r≤1)
     (hM:0≤M)(hB:0≤B)(c:Euclidean 2)(V:Euclidean 2→ℝ)
-    (hV:Measurable V)(hV0:∀z,0≤V z)
+    (hV:Measurable V)(_hV0:∀z,0≤V z)
     (hVM:(∫⁻ x in ball c (r/4),(ENNReal.ofReal (V x))^(3/2:ℝ))≤ENNReal.ofReal M):
     let D:=ball c (r/4)
     let W:=D.indicator (fun x=>2*max (V x) B)
@@ -282,9 +282,10 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
     by_cases hx:x∈D
     · rw [show V x=2*max (Vp x) B from indicator_of_mem hx _,
         show H x=h x from indicator_of_mem hx _]
-      exact ⟨by linarith [mul_le_mul_of_nonneg_left
-        (max_le_max_right B (hBd x hx).1) (by norm_num : (0:ℝ)≤2)],
-        (hBd x hx).2.trans (by linarith only [show 0≤2*max J B by positivity])⟩
+      have hL:2*max (Vp x) B≤2*max J B:=
+        mul_le_mul_of_nonneg_left (max_le_max_right B (hBd x hx).1) (by norm_num)
+      have hN:0≤2*max J B:=by positivity
+      exact ⟨by linarith only [hL,hJ],(hBd x hx).2.trans (by linarith only [hN])⟩
     · simp only [V,H,indicator_of_notMem hx];constructor <;> positivity
   have hV3:flatPotentialMomentThreeHalves V≤ENNReal.ofReal M':=
     local_threeHalves_majorant hr hr1 hM hB (projection c) Vp hVp hVp0 hVM
