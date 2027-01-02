@@ -156,7 +156,7 @@ quotient agreeing off its radial axis with the signed partial
 derivative divided by the signed normal coordinate. No axis value
 is identified; the omitted radial axis is genuinely null. -/
 theorem radialBlock_normalQuotient_memLp {β H:ℝ≥0}{p R:ℝ}
-    (hβ:0<β)(hβ₁:β<1)(hp:0<p)(hR:0<R)(ha:0<a)
+    (_hβ:0<β)(hβ₁:β<1)(hp:0<p)(hR:0<R)(ha:0<a)
     (hExp:(1-(β:ℝ))*p<a)
     (split:Euclidean k→Euclidean a×Euclidean b)
     (hm:MeasurePreserving split volume ((volume:Measure (Euclidean a)).prod volume))
@@ -174,7 +174,7 @@ theorem radialBlock_normalQuotient_memLp {β H:ℝ≥0}{p R:ℝ}
   let γ:ℝ:=((β:ℝ)-1)*p
   have hβ':(β:ℝ)<1:=hβ₁
   have hγ:γ<0:=mul_neg_of_neg_of_pos (sub_neg.mpr hβ') hp
-  have hE:0<(a:ℝ)+γ:=by dsimp[γ];nlinarith [show (0:ℝ)<β from hβ]
+  have hE:0<(a:ℝ)+γ:=by dsimp[γ];nlinarith
   obtain ⟨hI,hM⟩:=radialBlock_negative_power_moment ha split hm hNorm hR hγ hE
   let N:ℝ:=(H:ℝ)^p*(euclideanSurfaceMass a*(R^((a:ℝ)+γ)/((a:ℝ)+γ))*
       (volume:Measure (Euclidean b)).real (ball 0 R))
