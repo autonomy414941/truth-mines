@@ -58,14 +58,12 @@ include Oo hO hR hα hf Apos Fpos hg hp in
 theorem splitDiagonal_trace_coefficient (h:OrbitPlane→ℝ):
     Tr g h p=f p.1/R₂*D 0 (D 0 h) p+((α p.1)^2)⁻¹*D 1 (D 1 h) p+
       (deriv f p.1/(2*R₂)+f p.1*deriv α p.1/(R₂*α p.1))*D 0 h p := by
-  have H:=splitDiagonal_hess_coefficients Oo hO hR hα hf Apos Fpos hg hp h
   have z:p.1∈Ioo (-1:ℝ) 1:=(hO hp).1
   have a:=Apos _ z
   have F:=Fpos _ z
-  simp only [splitDiagonal_inverse hR Apos Fpos hO hg hp,Matrix.trace,Fin.sum_univ_two,
-    Matrix.mul_apply,Matrix.of_apply]
+  simp only [splitDiagonal_inverse hR Apos Fpos hO hg hp,Matrix.trace,Fin.sum_univ_two]
   simp
-  rw [H.1,H.2.2.2]
+  simp [splitDiagonal_christoffel Oo hO hR hα hf Apos Fpos hg hp,splitDiagonalSymbols]
   field_simp [hR.ne',a.ne',F.ne']
   ring
 
@@ -73,8 +71,7 @@ omit Oo hα hf in
 include hO hR Apos Fpos hg hp in
 theorem splitDiagonal_dot_coefficient (h k:OrbitPlane→ℝ):
     Dot g h k p=f p.1/R₂*(D 0 h p*D 0 k p)+((α p.1)^2)⁻¹*(D 1 h p*D 1 k p) := by
-  simp only [splitDiagonal_inverse hR Apos Fpos hO hg hp,Matrix.trace,Fin.sum_univ_two,
-    Matrix.mul_apply,Matrix.of_apply]
+  simp only [splitDiagonal_inverse hR Apos Fpos hO hg hp,Matrix.trace,Fin.sum_univ_two]
   simp
 
 end Diagonal
@@ -170,6 +167,7 @@ private theorem splitSqrt_profile_jets {R₂:ℝ}{f:ℝ→ℝ}
       exact mul_ne_zero (by norm_num) (Fpos z hz).ne')).deriv
     change deriv (fun t=>v t*deriv f t/(2*f t)) z = _ at d
     rw [d,H1 z hz]
+    simp only [Pi.mul_apply]
     field_simp [(Fpos z hz).ne']
     ring
   exact ⟨vpos z hz,vsq z hz,H1 z hz,H2⟩
@@ -253,6 +251,7 @@ theorem splitDiagonal_lapse_radius_coefficients:
     field_simp [vp.ne',F.ne',hR.ne'];ring
   · rw [TU,uval,JU.2.2.1,JU.2.2.2.2.2,JU.1]
     field_simp [A.ne',uu.ne',hR.ne']
+    ring
   · rw [TV,vval,JV.2.2.1,JV.2.2.2.2.2,JV.1,v1,v2]
     field_simp [vp.ne',F.ne',A.ne',hR.ne'];ring
   · rw [DU,uval,vval,JU.1,JU.2.1,JV.1,JV.2.1,v1]
@@ -293,7 +292,9 @@ theorem splitDiagonal_twist_coefficients {Y:ℝ→ℝ}{Yphys ρ P:OrbitPlane→�
   change D 0 Yphys p=deriv (-Y) p.1 ∧ D 1 Yphys p=0 ∧
     D 0 (D 0 Yphys) p=deriv (deriv (-Y)) p.1 ∧ D 0 (D 1 Yphys) p=0 ∧
     D 1 (D 0 Yphys) p=0 ∧ D 1 (D 1 Yphys) p=0 at yj
-  simp only [deriv.neg',Pi.neg_apply] at yj
+  simp only [deriv.neg'] at yj
+  have Y2:deriv (fun t=>-deriv Y t) p.1= -deriv (deriv Y) p.1:=deriv.neg
+  rw [Y2] at yj
   have rE:EqOn ρ (fun w=>(α*v) w.1*u w.2) O:=eρ
   have rj:=splitSeparated_first_jet isOpen_Ioo isOpen_univ Oo hO (hα.mul vsm) hu.contDiffOn rE hp
   have dv:DifferentiableAt ℝ v p.1:=(vsm.contDiffAt (isOpen_Ioo.mem_nhds z)).differentiableAt (by simp)
