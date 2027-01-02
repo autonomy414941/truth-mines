@@ -54,10 +54,11 @@ markets on arbitrary finite agent sets:
     Deferred Acceptance, blocking lemma, Rural Hospitals theorem, Conway–Knuth stable
     matching lattice, Dubins–Freedman/Roth strategy-proofness, Roth impossibility, or
     Shapley–Scarf housing markets and Top Trading Cycles).
-  - Existing modules under `TruthMines/Core/GameTheory/` cover unrelated areas with zero
-    overlap (`AdditiveEFX/` for indivisible-goods fair division, `CooperativeGames/` for
-    TU cooperative games, `NashEquilibrium/` for strategic-form games, and
-    `ShapleyNetworkDesign.lean` for network-design potential games). Elsewhere in
+  - Existing modules under `TruthMines/Core/GameTheory/` and `TruthMines/GameTheory/` cover
+    unrelated areas with zero overlap (`AdditiveEFX/` for indivisible-goods fair division,
+    `TruthMines/GameTheory/CooperativeGames/` for TU cooperative games, `NashEquilibrium/` for
+    strategic-form games, and `ShapleyNetworkDesign.lean` for network-design potential games).
+    Elsewhere in
     `TruthMines/Core/`, `TruthMines/Core/Combinatorics/BipartiteListColoring.lean`
     (`exists_stable_matching`) proves stable-matching existence only in the special case of
     shared-rank opposing preferences on bipartite multigraphs used for Galvin's theorem and

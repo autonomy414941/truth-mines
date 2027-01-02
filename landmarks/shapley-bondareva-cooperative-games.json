@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "shapley-bondareva-cooperative-games",
+  "title": "Cooperative transferable-utility games: unanimity basis, Shapley and Young value axiomatizations, Bondareva-Shapley theorem, and convex games",
+  "questions": [
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.tuGame_vector_space_evaluation_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.core_bounds_convexity_and_compactness",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.unanimity_basis_and_mobius_inversion",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.marginal_vector_telescoping_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.shapley_value_canonical_formulas",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.shapley_axiomatization",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.young_monotonicity_axiomatizations",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.bondareva_shapley_core_nonemptiness",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.convex_game_marginal_core_characterization",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Statement",
+      "claim": "TruthMines.GameTheory.CooperativeGames.Claim.convex_game_core_convex_hull_marginal_vectors",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Proof.Basic"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Proof.ShapleyValue"
+    },
+    {
+      "module": "TruthMines.GameTheory.CooperativeGames.Proof.CoreAndConvexGames"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1515/9781400881970-018",
+      "locator": "L. S. Shapley (1953), A Value for n-Person Games, Contributions to the Theory of Games II, Ann. of Math. Stud. 28, pp. 307-317"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1515/9781400882168-019",
+      "locator": "J. C. Harsanyi (1959), A Bargaining Model for the Cooperative n-Person Game, Contributions to the Theory of Games IV, Ann. of Math. Stud. 40, pp. 325-355"
+    },
+    {
+      "kind": "paper",
+      "url": "https://zbmath.org/1929535",
+      "locator": "O. N. Bondareva (1963), Some applications of the methods of linear programming to the theory of cooperative games, Problemy Kibernetiki 10, pp. 119-139 (Zbl 1013.91501)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1002/nav.3800140404",
+      "locator": "L. S. Shapley (1967), On balanced sets and cores, Naval Res. Logist. Quart. 14, pp. 453-460"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/3-540-36478-1_2",
+      "locator": "J. Edmonds (1970), Submodular functions, matroids, and certain polyhedra, Combinatorial Structures and Their Applications, pp. 69-87 (reprinted in Combinatorial Optimization — Eureka, You Shrink!, LNCS 2570, 2003, pp. 11-26)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01753431",
+      "locator": "L. S. Shapley (1971), Cores of convex games, Internat. J. Game Theory 1, pp. 11-26"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1016/0022-0531(81)90007-7",
+      "locator": "T. Ichiishi (1981), Super-modularity: applications to convex games and to the greedy algorithm for LP, J. Econom. Theory 25, pp. 283-286"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01769885",
+      "locator": "H. P. Young (1985), Monotonic solutions of cooperative games, Internat. J. Game Theory 14, pp. 65-72, Theorem 2"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/978-3-540-72945-7",
+      "locator": "B. Peleg and P. Sudhölter (2007), Introduction to the Theory of Cooperative Games, 2nd ed., Springer, Chapters 2, 3 (Theorem 3.1.4 and Section 3.5), and 8 (Theorem 8.1.3)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/2067",
+      "locator": "Original Lean formalization, merged in 6a1433168441662b3b7944c099f0a439ba60aa7a"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/bb2f44cee1ace47aa10195364ba7090376074640/TruthMines/Core/GameTheory/CooperativeGames",
+      "locator": "Pre-migration legacy Core subtree TruthMines/Core/GameTheory/CooperativeGames"
+    }
+  ],
+  "solved_by": [
+    "Lloyd S. Shapley",
+    "John C. Harsanyi",
+    "Olga N. Bondareva",
+    "Jack Edmonds",
+    "Tatsuro Ichiishi",
+    "H. Peyton Young"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #2067)"
+  ]
+}
