@@ -237,7 +237,10 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     have hGrad:‖angularLogDrift qL x‖=G (P x):=by
       rw [angularLogDrift_norm (qLs.differentiable (by simp) x) hqpos,
         euclidean_logGradient_norm qLs x hqpos,lift3_fderiv_norm qs qe,
-        hqL,hGe (hPDg x hx),euclidean_logGradient_norm qfs _ (hpos _ (hPDg x hx))]
+        hqL,hGe (hPDg x hx)]
+      change ‖fderiv ℝ qflat (P x)‖/qflat (P x)=
+        ‖fderiv ℝ (fun y=>Real.log (qflat y)) (P x)‖
+      exact (euclidean_logGradient_norm qfs _ (hpos _ (hPDg x hx))).symm
     exact (angular_log_drift_abs_le hqpos u).trans_eq (by rw [hGrad])
   obtain ⟨hIu,hMu⟩:=HAbs Vp G hVp hGm hVp0 hG0
     (by obtain ⟨J,hJ,hb⟩:=hVbound;exact ⟨J,hJ,fun z _=>hb z⟩)
