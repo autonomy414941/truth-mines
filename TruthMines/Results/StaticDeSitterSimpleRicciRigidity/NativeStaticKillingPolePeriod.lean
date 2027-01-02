@@ -102,6 +102,7 @@ theorem fixedFlow_period_on_component (g : PseudoRiemannianMetric I₀ N)
     (by rw [hs]; exact subset_univ _) (by rw [hs₀]; exact subset_univ _) hpU hv hd
   exact he
 
+omit [T2Space N] in
 /-- Evaluating a genuine global period at another actual fixed pole gives
 an integer rotation number in its tangent fibre. -/
 theorem fixedFlow_period_ratio [Nontrivial E] (g : PseudoRiemannianMetric I₀ N)
@@ -126,7 +127,7 @@ theorem fixedFlow_period_ratio [Nontrivial E] (g : PseudoRiemannianMetric I₀ N
   have hval : (mfderiv I₀ I₀ (F.flow t) q v : E) = v := by
     have hh := congrArg (fun L : E →L[ℝ] E => L v) hd
     change Eq (α := E) ((mfderiv I₀ I₀ (F.flow t) q) v) v
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, tangentSpaceCast] at hh
+    simp only [tangentSpaceCast] at hh
     exact hh.trans (by rfl)
   have hrot := fixedFlow_differential_rotation D htor X hX F hdom q hq J hJ b hD v t
   rw [hval] at hrot
