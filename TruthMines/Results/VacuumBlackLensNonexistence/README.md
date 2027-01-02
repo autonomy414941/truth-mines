@@ -4,13 +4,18 @@ This package proves non-existence of smooth (`C^∞`) five-dimensional asymptoti
 stationary bi-axisymmetric pure-vacuum (`Ric(g) = 0`) single-horizon black lenses
 (`L(p, q)` with `p ≥ 2`, `gcd(p, q) = 1`) across both surface-gravity regimes
 (`κ > 0` nondegenerate and `κ = 0` degenerate), within the explicitly defined
-`SmoothVacuumBlackHoleExterior` class. In particular the exterior is assumed globally
-hyperbolic and simply connected, with the regular-orbit Gram signature, a transverse
-spacelike section with a smooth equivariant horizon
-collar, and a connected future Killing horizon. There is no assumed Weyl-chart reduction,
+`SmoothVacuumBlackHoleExterior` class. The exterior is assumed globally hyperbolic
+(strongly causal with compact causal diamonds), with an asymptotically flat end, a
+connected future Killing horizon, and a transverse spacelike section carrying a compact
+core and a smooth equivariant horizon collar. Exterior simple connectedness
+(`SmoothVacuumBlackHoleExterior.exterior_simplyConnected`), the regular-orbit Killing
+Gram signature (`SmoothVacuumBlackHoleExterior.regular_orbit_gram`), absence of discrete
+cyclic isotropy on regular orbits, and finiteness of slice torus fixed points
+(`Reduction.OrbitManifold.axisCorners_finite`) are all derived internally in Lean from
+these geometric hypotheses and `Ric(g) = 0`. There is no assumed Weyl-chart reduction,
 rod classification, or spectral or puncture data. Every spherical horizon has zero
 slice torus fixed points, and every ring horizon has exactly one, in either
-surface-gravity regime. Thus both classes exclude configurations with additional
+surface-gravity regime. Thus both classes exclude configurations with two or more
 ordinary exterior axis corners.
 
 ## Headline Claim
@@ -32,14 +37,22 @@ def Claim.vacuumBlackLensNonexistence : Prop :=
 ```
 
 The set counted by `Nat.card` is finite by
-`Reduction.OrbitManifold.axisCorners_finite`. To use the finiteness proof directly,
-import `TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.BoundaryAndRods`.
+`Reduction.OrbitManifold.axisCorners_finite` (import
+`TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.BoundaryAndRods`).
 The set is closed in the compact slice core and each point is isolated by an
 equivariant Bochner chart (compare Chruściel, arXiv:0812.3424, Lemma 6.5, and
-Hollands–Yazadjiev, arXiv:0707.2775, Proposition 1). No torus fixed point lies on
-the horizon cross-section or in the asymptotic end. This standard consequence
-recovers the former finiteness field from the retained fields, so deleting it
-does not change the class of exteriors or the logical content of the Claim.
+Hollands–Yazadjiev, arXiv:0707.2775, Proposition 1), with no torus fixed point on the
+horizon cross-section or in the asymptotic end. Likewise, exterior simple connectedness
+(`SmoothVacuumBlackHoleExterior.exterior_simplyConnected`, import
+`TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.ExteriorSimpleConnected`)
+and the regular-orbit Killing Gram signature
+(`SmoothVacuumBlackHoleExterior.regular_orbit_gram`, import
+`TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.RegularOrbitGram`)
+are proved internally from the remaining fields of `SmoothVacuumBlackHoleExterior` and
+`Ric(g) = 0`. Together with `axisCorners_finite`, these theorems recover the former
+simple-connectedness, regular-orbit Gram signature, and finiteness fields from the retained
+fields, so deleting them does not change the mathematical class of exteriors or the logical
+content of the Claim.
 
 `Statement.lean` depends only on `Statement/Spacetime.lean`, `Statement/Lens.lean`, Mathlib,
 and `TruthMines.Core.Geometry.Lorentzian.*`; it does not import `WeylBlackLens` or expose any
@@ -61,27 +74,56 @@ Figueras–Lucietti (`arXiv:0906.5565`), and Lucietti–Tomlinson (`arXiv:2012.0
   `axialRot5` with `stationFlow` and `axialFlow`, with differentiated 5D Newtonian metric
   falloff `O_∞(r^{-α})` (`α ≥ 2`) to Minkowski `η` at all derivative orders and `T`
   future-directed timelike on `ℳ_ext`.
-* **Globally hyperbolic, simply connected exterior (`ℰ`):** `ℰ = I⁻(ℳ_ext) ∩ I⁺(ℳ_ext)` is
-  strongly causal with compact causal diamonds (`exterior_stronglyCausal`,
-  `exterior_compactDiamonds`) and simply connected (`SimplyConnectedSpace ℰ`).
+* **Globally hyperbolic exterior (`ℰ`):** `ℰ = I⁻(ℳ_ext) ∩ I⁺(ℳ_ext)` is strongly causal
+  with compact causal diamonds (`exterior_stronglyCausal`, `exterior_compactDiamonds`).
 * **Partial Cauchy slice `Σ` and Chruściel Def. 4.1 collar:** `Σ ⊆ ℰ ∪ ℋ⁺` is closed,
   connected, `U(1)²`-invariant, acausal, has compact core `Σ \ ℳ_ext`, meets every stationary
   orbit in `ℰ` uniquely, carries a smooth embedded spacelike 4-manifold structure
   (`SpacelikeMarking`) on `Σ ∩ ℰ` everywhere transverse to `T`, coincides with `{x⁰ = 0}` in
-  `ℳ_ext`, and extends smoothly
-  across `H = Σ ∩ ∂ℰ` via a `U(1)²`-equivariant two-sided spacelike collar `sliceCollar`
-  transverse to `ℋ⁺`.
+  `ℳ_ext`, and extends smoothly across `H = Σ ∩ ∂ℰ` via a `U(1)²`-equivariant two-sided
+  spacelike collar `sliceCollar` transverse to `ℋ⁺`.
 * **Single connected future Killing horizon (`ℋ⁺`):** `ℋ⁺ = ∂ℰ ∩ I⁺(ℳ_ext)` is globally
   realized as an intrinsic smooth embedded null `KillingHorizon` on `ℝ × H`, swept out
   bijectively by `stationFlow` from the compact connected smooth 3-manifold cross-section `H`,
   generated by the future-directed null field `K_H = T + Ω₁ Φ₁ + Ω₂ Φ₂` with constant
   surface gravity `κ ≥ 0` (`d(g(K_H, K_H)) = -2 κ g(K_H, ·)` on `ℋ⁺`).
-* **Regular interior orbit Gram signature (`regular_orbit_gram`):** on regular interior orbits
-  away from rotation axes (`Φ₁, Φ₂` linearly independent), the `2 × 2` axial Gram block is
-  positive definite and the `3 × 3` Killing Gram matrix has strictly negative determinant.
 
-No Weyl chart, rod diagram, spectral monodromy data, `PolarBounds` estimate, or uncoupled
-torus-gluing label is assumed in `SmoothVacuumBlackHoleExterior`.
+No Weyl chart, rod diagram, spectral monodromy data, `PolarBounds` estimate, uncoupled
+torus-gluing label, exterior simple-connectivity hypothesis, regular-orbit Killing Gram
+signature hypothesis, or corner-finiteness hypothesis is assumed in
+`SmoothVacuumBlackHoleExterior`.
+
+### Role of the partial Cauchy slice / cocompactness condition (informal remarks, not formalized in Lean)
+
+The following informal, non-machine-checked remarks clarify the geometric role of the
+transverse partial Cauchy slice hypothesis (`Σ` with compact core `Σ \ ℳ_ext` and horizon
+collar) alongside `(M, g)` Ricci-flat, the asymptotically flat end, global hyperbolicity of
+`ℰ`, and a single connected future Killing horizon `ℋ⁺`:
+
+* **Nondegenerate multi-horizon omission (`κ > 0`, Black Saturn conditional on global
+  hyperbolicity of `ℰ₀`):** In the balanced Elvang–Figueras Black Saturn spacetime
+  (`arXiv:hep-th/0701035`), Chruściel–Eckstein–Szybka (`arXiv:1007.3668`) prove exterior
+  smoothness on `ℰ₀` and smooth extension across two disjoint nondegenerate Killing horizons
+  `ℋ₁ ≅ ℝ × S³` and `ℋ₂ ≅ ℝ × S¹ × S²` — for example `c₂ = q = 0`, `k = 1`,
+  `(a₁, a₅, a₄, a₃, a₂) = (0, 3/7, 9/16, 7/8, 1)`, `c₁² = 147/64` — while explicitly leaving
+  global hyperbolicity of `ℰ₀` unproved (`arXiv:1007.3668`, p. 3), and Szybka
+  (`arXiv:1102.3942`) proves stable causality of `ℰ₀` (`t` temporal for `c₂ = 0`) without
+  establishing compact causal diamonds. Conditional on `ℰ₀` also having compact causal diamonds
+  (a property neither proved in `arXiv:1007.3668` or `arXiv:1102.3942` nor formalized in Lean),
+  taking `M` to be `ℰ₀` plus a small two-sided collar of only one horizon component (`ℋ₁` or
+  `ℋ₂`) would yield a smooth Ricci-flat 5D spacetime with `ℰ = ℰ₀` and a single connected
+  nondegenerate Killing horizon (`κ > 0`) retaining the extra exterior axis rod structure of
+  the omitted component, where no slice `Σ` with compact core exists for any `R_end` and
+  `endChart` because `(ℰ ∪ ℋ⁺) / ℝ` is non-cocompact outside the asymptotic end.
+* **Fixed-`R_end` end section compatibility (`κ ≥ 0`):** On equal-spin Myers–Perry exteriors
+  (`κ > 0` or `κ = 0`), composing `endChart` with a compactly supported radial time shift
+  `Ψ(x⁰, x) = Ψ₀(x⁰ + f(r), x)` (`f ∈ C_c^∞((R_end, ∞))`) unconditionally preserves all end,
+  global hyperbolicity, and horizon fields, yet for large `|f'|` makes `{x⁰ = 0}` timelike
+  inside `{r > R_end}`, violating literal `{x⁰ = 0}` slice compatibility at the original
+  `R_end`. Allowing `R_end` to increase makes the slice condition equivalent to properness of
+  `stationFlow` on `ℰ ∪ ℋ⁺` together with cocompactness of `(ℰ ∪ ℋ⁺) / ℝ` outside the end.
+  Whether cocompactness can fail in pure vacuum when the single retained horizon has `κ = 0`
+  remains open.
 
 ## Built-In Non-Vacuity Witnesses
 
@@ -95,10 +137,10 @@ in Kerr–Schild coordinates (`TruthMines.Results.MyersPerryRigidity.ReferenceWi
   `Ω₁ = Ω₂ = 1 / 2`, `H = S³`).
 
 Both witnesses verify intrinsic vacuum `Ric(g) = 0`, `O_∞(r⁻²)` asymptotic flatness, global
-hyperbolicity and simple connectedness of `ℰ = {r > 1}`, the embedded spacelike slice
-`Σ = {x₀ = 0, r ≥ 1}` with smooth two-sided collar, and the intrinsic `KillingHorizon` on
-`ℝ × S³`. The `S¹ × S²` branch is a restriction on any such horizon, and the package does
-not formalize a ring existence witness in either surface-gravity regime.
+hyperbolicity of `ℰ = {r > 1}`, the embedded spacelike slice `Σ = {x₀ = 0, r ≥ 1}` with smooth
+two-sided collar, and the intrinsic `KillingHorizon` on `ℝ × S³`. The `S¹ × S²` branch is a
+restriction on any such horizon, and the package does not formalize a ring existence witness
+in either surface-gravity regime.
 
 ## Proof Architecture
 
@@ -108,12 +150,22 @@ Weyl exclusion (`TruthMines.Results.WeylBlackLens.vacuumLens`) and the solid-tor
 classification (`LensTopology.lean`):
 
 1. **Seam C1 (`Reduction/OrbitManifold.lean` — `orbitManifoldData_exists`):**
-   Derives intrinsic 5D vacuum circularity from `g.IsVacuum`, constructs the smooth simply
-   connected 2D orbit-space interior `B_reg`, builds an asymptotically circularized end
-   diffeomorphism, extracts the finite ordered unimodular rod chains with circularized
-   axis-corner and open-axis Bochner charts, proves the `U(1)²`-equivariant horizon
-   homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor`, and (when `S.κ = 0`) constructs a
-   smooth circular 5D Gaussian-null collar around the degenerate horizon.
+   First derives `SimplyConnectedSpace S.exterior` for all `κ ≥ 0` via second variation of a
+   time-minimizing null geodesic between large coordinate spheres on the universal cover of `ℰ`
+   (`UniversalCoverGH.lean`, `NullSecondVariation.lean`, `ExteriorSimpleConnected.lean`);
+   eliminates discrete cyclic isotropy on regular orbits so the regular 2D quotient `B_reg` is
+   smooth and simply connected (`SimplyConnectedSpace (BReg S)`, `OrbitQuotientBase.lean`;
+   global contractibility via `B_reg ≃ₘ^∞ ℍ₊` follows in Seam C2); derives intrinsic 5D vacuum
+   circularity
+   from `g.IsVacuum` (`VacuumCircularityBase.lean`, `VacuumCircularity.lean`); and proves the
+   global regular-orbit Killing Gram signature (`G_Φ > 0` and `det G₃ < 0` across ergoregions
+   and `κ = 0` collars) via a topological flowbox / Poincaré–Bendixson crossing obstruction on
+   `B_reg` (`SimplyConnectedSurface.lean`, `RegularOrbitGram.lean`). It then builds an
+   asymptotically circularized end diffeomorphism, extracts the finite ordered unimodular rod
+   chains with circularized axis-corner and open-axis Bochner charts, proves the
+   `U(1)²`-equivariant horizon homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor`, and (when
+   `S.κ = 0`) constructs a smooth circular 5D Gaussian-null collar around the degenerate
+   horizon.
 2. **Seam C2 (`Reduction/GlobalWeylMap.lean` — `globalWeylMapData_exists`):**
    Constructs the harmonic doubled-area coordinate and its global harmonic conjugate, proving
    a global `C^∞` Weyl diffeomorphism `B_reg ≃ₘ^∞ ℍ₊`, establishing all 25 coordinate vacuum
@@ -172,17 +224,20 @@ classification (`LensTopology.lean`):
 * `Reduction/WeylReduction.lean`, `Reduction/Interfaces.lean`, `Reduction/Assembly.lean` —
   Internal `WeylReductionData` interface, four seam contracts, and unconditional assembly
   `vacuumBlackLensNonexistence_unconditional`.
-* `Reduction/OrbitManifold.lean` & `Reduction/OrbitManifold/` (18 modules) — Seam C1.
+* `Reduction/OrbitManifold.lean` & `Reduction/OrbitManifold/` (26 modules, including
+  `UniversalCoverGH.lean`, `NullSecondVariation.lean`, `ExteriorSimpleConnected.lean`,
+  `OrbitQuotientBase.lean`, `VacuumCircularityBase.lean`, `SimplyConnectedSurface.lean`, and
+  `RegularOrbitGram.lean`) — Seam C1.
 * `Reduction/GlobalWeylMap.lean` & `Reduction/GlobalWeylMap/` (16 modules) — Seam C2.
-* `Reduction/InfinityAndCorners.lean` & `Reduction/InfinityAndCorners/` (8 modules) — Seam C3.
-* `Reduction/DegenerateHorizonBridge.lean` & `Reduction/DegenerateHorizonBridge/` (4 modules) —
+* `Reduction/InfinityAndCorners.lean` & `Reduction/InfinityAndCorners/` (7 modules) — Seam C3.
+* `Reduction/DegenerateHorizonBridge.lean` & `Reduction/DegenerateHorizonBridge/` (3 modules) —
   Seam C4.
 
 ## Prior results and the precise contribution
 
 The external question is the arbitrary-rod pure-vacuum conjecture in the discussion of
 [Armas, arXiv:2612.22142v1](https://arxiv.org/html/2612.22142v1). The scope was checked
-against the following public sources on 31 December 2026.
+against the following public sources through 1 January 2027.
 
 | Source | Scope and starting data |
 | --- | --- |
@@ -190,77 +245,67 @@ against the following public sources on 31 December 2026.
 | [IRSI, uniform algebraic obstruction (2026)](https://irsi.ai/notes/physics-black-lens/) | Exact necessary-system obstruction for the four-rod nondegenerate class and both spins; not a machine-checked geometric reduction. |
 | [Medrov, PC-3473](https://github.com/Medrov/PC-3473) | Lean algebraic obstruction for the capped four-rod `n = 1` system, with the spacetime reduction external to the kernel proof. |
 | [Brofos, 5d-vacuum-black-holes](https://github.com/JamesBrofos/5d-vacuum-black-holes/blob/4c665cd4dcad3f48fccb4186841bcd5d05996775/lean/VacuumBlackHoles/Main.lean) | The balanced diagrams for a nondegenerate horizon are the three-rod sphere and four-rod ring, so the ring already has exactly one ordinary corner. The analytic spacetime interpretation and stronger exterior isometry conclusion use a geometric reduction outside its Lean proof. |
-| [Wen, A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses, v1](https://www.alphaxiv.org/abs/2612.determinant-obstruction-vacuum-black-lenses.pdf) | Theorem 1 gives `p = 1` for `d₀ = 0` and `p = 0` for `d₀ ≥ 1` in both surface-gravity regimes. The full manuscript and supplement provide a paper proof under H1–H5. The ring branch admits every positive corner count at the level of this conclusion. |
-| [Merged WeylBlackLens, #1848](https://github.com/tomato414941/truth-mines/pull/1848) | Both surface gravities, actual coordinate vacuum Ricci equations and Weyl boundary conditions. The chart-to-spacetime and horizon-topology identification are explicitly outside that theorem. |
-| This package | Both surface gravities, smooth intrinsic single-horizon exterior class as specified above; no rod or Weyl data assumed. The C1–C4 reduction, boundary estimates, equivariant horizon homeomorphism, and exact ordinary exterior corner count are proved in Lean. |
+| [Wen, v1.0.0 (`doi:10.5281/zenodo.25826567`, 31 Dec 2026)](https://doi.org/10.5281/zenodo.25826567) | Unformalized 28-page manuscript and supplement proving the horizon determinant obstruction (`p = 1` for `d₀ = 0`, `p = 0` for `d₀ ≥ 1`) across both surface-gravity regimes under H1–H5, leaving positive ordinary corner counts unbounded in the `det = 0` ring branch. |
+| [Wen, v2.0.0 (`doi:10.5281/zenodo.25855945`, 1 Jan 2027)](https://doi.org/10.5281/zenodo.25855945) | Unformalized 31-page manuscript and supplement (zero Lean files) revising `v1.0.0` via a cofactor bound excluding `n ≥ 2` ordinary corners (`n ≤ 1`, restricting diagrams to `(e₂, H, e₁)` and `(e₂, H, e₂, e₁)`) and further proving isometric classification of `𝒟 ∪ ℋ⁺` onto Myers–Perry or balanced Pomeransky–Sen'kov black rings under Theorem 1 Condition 3 and external literature theorems. |
+| [Merged WeylBlackLens, #1848](https://github.com/tomato414941/truth-mines/pull/1848) | Machine-checked Lean 4 proof for both surface gravities from the coordinate vacuum Ricci equations and Weyl boundary conditions; the spacetime-to-chart reduction and horizon-topology identification are outside that package. |
+| This package | Machine-checked Lean 4 proof for both surface gravities from the smooth intrinsic single-horizon exterior class above with no Weyl, rod, simple-connectivity, or Killing-Gram signature assumptions. Proves `π₁(ℰ) = 1`, regular-orbit Gram signature, the C1–C4 reduction, equivariant horizon homeomorphism (`S³` or `S¹ × S²`), and exact ordinary slice corner counts (`0` and `1`); does not formalize isometric uniqueness onto Myers–Perry or Pomeransky–Sen'kov. |
 
 Armas constructs regular lenses in minimal supergravity and obtains conditional vacuum
 obstructions in the supplementary discussion; the additional-rod vacuum case remains a
-conjecture there. The regular lenses of Khuri–Rainone (arXiv:2212.06762) carry Kaluza–Klein
+conjecture there. The regular lenses of Khuri–Rainone (`arXiv:2212.06762`) carry Kaluza–Klein
 matter. Neither family is a five-dimensional pure-vacuum counterexample.
 
-### Hypotheses and scope of Wen's manuscript
+### Hypotheses and scope of Wen's manuscripts (`v1.0.0` and `v2.0.0`)
 
-The full 28-page manuscript, including Supplement §§S1–S7, was checked against the
-formal statement. Wen's Proposition 2 and §S1 use a standard asymptotically flat end
-with the differentiated stationary expansion of Lucietti–Tomlinson, arXiv:2008.12761,
-equations (194)–(199). The paper derives simple connectedness by topological censorship,
-global timelikeness of the projected stationary field `X_⊥`, Killing horizon structure,
-and the global Weyl chart in that setting. H3 assumes the horizon section has a torus
-orbit interval with primitive circle collapses at its two poles. H4 assumes a compact
-orbit-surface core after attaching the horizon collar and truncating the flat end,
-using a topological interval attachment before the conformal collapse at extremality.
-H5 assumes a finite axis diagram, elementary flatness with period `2π`, smooth
-unimodular ordinary corners, and absence of exceptional orbits. For `κ = 0`,
-§III.C and §S2.4 use the near-horizon coordinates of Figueras–Lucietti,
-arXiv:0906.5565, equations (14)–(22), to obtain uniform transport through both poles.
-§S5.2 supplies the topological conclusion. The manuscript is a paper proof and no
-Lean verification of that proof was identified.
+Both versions of Wen's manuscript — `v1.0.0` (`doi:10.5281/zenodo.25826567`, 31 December 2026,
+28 pages) and its contemporaneous revision `v2.0.0` (`doi:10.5281/zenodo.25855945`,
+1 January 2027, 14-page `Preprint.tex` plus 17-page `Supplement.tex`, containing no Lean
+files) — were audited directly against `SmoothVacuumBlackHoleExterior` and
+`Claim.vacuumBlackLensNonexistence`.
 
-The comparison below distinguishes the input geometric data from the derived reduction.
+* **Diagram and corner-count scope:** In `v1.0.0`, Theorem 1 proved `det M_* = 0` whenever at
+  least one ordinary corner is present, excluding nontrivial lens spaces while leaving the
+  number of ordinary corners in the `det = 0` ring branch unbounded. In `v2.0.0`
+  (Preprint §4, Lemma 3), an innermost-corner deletion and cofactor norm bound on `M_* = L Eᵀ`
+  (`|(adj M_*)_{i_s i_s}| = 1` with `rank(adj L) ≤ 1`) excludes `n ≥ 2` uniformly for both
+  `h > 0` and `h = 0`, restricting ordered axis diagrams to `(e₂, H, e₁)` (`S³`) and
+  `(e₂, H, e₂, e₁)` (`S¹ × S²`).
+* **Further classification reach in `v2.0.0`:** Preprint §5 and Supplement §§III–IV of
+  `v2.0.0` go beyond horizon-topology and corner-count rigidity by solving the closed-form
+  spectral/lapse moduli for `n = 1` in terms of Chen–Hong–Teo (`arXiv:1108.1849`) parameters
+  of balanced Pomeransky–Sen'kov black rings (`arXiv:hep-th/0612005`) and applying the Mazur
+  identity to classify `𝒟 ∪ ℋ⁺` up to isometry onto Myers–Perry or balanced
+  Pomeransky–Sen'kov exteriors (with interior non-uniqueness behind `ℋ⁺` in Appendix A).
+  `VacuumBlackLensNonexistence` stops at horizon topology (`S³` or `S¹ × S²`, excluding
+  `L(p, q)` for `p ≥ 2`) and exact slice fixed-point counts (`0` and `1`), and does not
+  formalize Pomeransky–Sen'kov realization or Mazur isometric uniqueness.
+* **Assumed slice/collar data vs. derived local regularity and external theorems:**
+  Like `SmoothVacuumBlackHoleExterior` (which assumes the compact slice core `Σ \ ℳ_ext`, the
+  compact horizon cross-section `H`, and the smooth equivariant collar `sliceCollar`), Wen
+  `v2.0.0` Theorem 1 Conditions 2–3 assume global hyperbolicity, a compact truncated
+  orbit-surface core (with collar attachment before extremal conformal collapse), and a compact
+  spacelike cut meeting each generator of `ℋ⁺` transversely once. Beyond those shared slice and
+  horizon-cut assumptions, Wen `v2.0.0` Theorem 1 Condition 3 additionally assumes absence of
+  orbifold points, primitive `2π` period with elementary flatness on each axis, and unimodular
+  determinant `|det| = 1` at ordinary corners, while Supplement §§I.2 and I.4 invoke external
+  theorems of Chruściel (`arXiv:0812.3424`, Thm. 3.1) for topological censorship,
+  Bernal–Sánchez (`arXiv:gr-qc/0401112`, Thm. 1.1) and Chruściel–Galloway (`arXiv:1004.0513`,
+  Thm. 2.5) for positivity of the projected lapse `N² > 0`, and Kunduri–Lucietti
+  (`arXiv:0806.2051`) / Figueras–Lucietti (`arXiv:0906.5565`) for the extremal near-horizon
+  profile. In contrast, this package derives those additional isotropy, axis/corner regularity,
+  simple-connectivity, Gram-signature, and extremal near-horizon properties inside the Lean 4
+  kernel directly from `SmoothVacuumBlackHoleExterior` and `Ric(g) = 0`:
 
-| Wen's Theorem 1 | Formal inputs | Derived in Lean and limits of the comparison |
+| Geometric property | Wen `v2.0.0` status | Status in `VacuumBlackLensNonexistence` (Lean 4) |
 | --- | --- | --- |
-| H1. Complete effective stationary and biaxial isometries, a standard flat end and differentiated stationary falloff | The `stationFlow` and `axialFlow` fields give complete smooth commuting isometric flows. `endChart_station` and `endChart_axial` identify the end action with standard translations and rotations, and `endChart_decay` supplies differentiated Cartesian falloff. | The standard end action detects the effective axial periods by `period_of_axialFlow_eq_id_endRegion`. `infinityAndCornersData_exists` establishes the Weyl limits used by the proof. The full component expansion of Lucietti–Tomlinson, eqs. (194)–(199), is not established from `endChart_decay` here. |
-| H2. Smooth, globally hyperbolic domain of outer communications | `exterior_stronglyCausal` and `exterior_compactDiamonds` specify global hyperbolicity in terms of the intrinsic causal relations. | The field `exterior_simplyConnected` is an additional input. |
-| H3. One regular connected horizon, compact cross-section and torus quotient interval with primitive collapses at its ends | The `horizon`, `horizon_range`, `horizon_map_eq` and `sliceCollar` fields supply the connected Killing horizon, its compact section and the smooth collar. | `exists_horizonMeridianRaw` builds the interval data and the two primitive collapse directions. `horizonHomeo_of_meridian` yields the corresponding equivariant torus gluing. |
-| H4. Compact orbit-surface core, with a topological collar attachment before the extremal puncture limit | `slice_compact_core`, `slice_end_compat` and `sliceCollar` give compactness and the end and collar on the actual slice. | `isCompact_slice_le_radius` supplies compact radial truncations; `rodChainData_exists` uses the compact core of the slice quotient. `globalWeylMapData_exists` identifies the segment or puncture in the Weyl boundary. |
-| H5. Finite diagram, elementary-flat primitive axes, smooth unimodular ordinary corners and no exceptional orbits | The action and metric are smooth, with periods normalized at infinity. | `axisCorners_finite` proves finiteness, and `rodChainData_exists` derives the primitive rod chains and their Bochner charts, with unimodular corners. `isFreeSlice_of_mem_sliceIntReg` excludes nontrivial finite stabilizers at regular orbits. `smooth_corners_first` and `smooth_corners_next` prove the quantitative slope conditions used by the diagram theorem. The package uses those conditions and the local rotation charts without a separate statement translating every circumference-to-radius limit into Wen's notation. |
-
-The formal proof keeps `exterior_simplyConnected` as an input. Chruściel
-([arXiv:0812.3424](https://arxiv.org/abs/0812.3424), §3 opening paragraph) explains the
-asymptotically flat topological censorship argument, and Theorem 3.1 states a quotient
-version for Kaluza–Klein ends. The same paper's Theorems 5.1 and 6.1 establish the
-area-function sign and timelike-span conclusions under their stated hypotheses.
-`regular_orbit_gram` takes the regular-orbit version of that sign and the positive axial
-block as inputs. The fields for the Killing horizon and constant surface gravity
-are also inputs. Hollands–Ishibashi–Wald
-([arXiv:gr-qc/0605106](https://arxiv.org/abs/gr-qc/0605106), Theorem 1)
-give Killing horizon rigidity in the analytic nondegenerate setting. For a given Killing horizon, the zeroth-law identity is discussed by Rácz–Wald
-([arXiv:gr-qc/9507055](https://arxiv.org/abs/gr-qc/9507055), §2, equation (3) and Theorem 2.1);
-its arbitrary-dimensional vacuum implication also follows from the Core theorem
-`KillingHorizon.surfaceGravity_const_of_einstein`. Containment in Wen's full H1–H5 class with precisely his asymptotic expansion
-is not formalized here.
-
-Wen's Theorem 1 treats the determinant-zero case for both surface-gravity regimes,
-leaving any positive ordinary corner count possible in the theorem's conclusion. For example,
-the lattice list `e₂, (1,1), H, (1,1), e₁` has determinant zero at the horizon and two
-ordinary unimodular junctions. This is an example of rod labels, without asserting that
-a smooth metric realizes them. In Wen §S6.2, for positive Weyl horizon length, the one-sided estimates
-(S25)–(S26) restrict the horizon-length parameter when a prefix or suffix minor
-satisfies `|P_J| ≥ 1`; they do not bound the number of ordinary corners in the
-determinant-zero branch. These estimates are not stated for the extremal
-puncture. At extremality the comparison is instead with Theorem 1, whose
-determinant-zero conclusion does not bound the positive ordinary corner count.
-
-For `κ > 0`, the ordinary corner count at the rod level is already in Brofos's
-classification. The contribution here is a machine-checked reduction from the smooth
-Lorentzian manifold and a count on its actual slice. For `κ = 0`, the Lean reduction also
-supplies the uniform weighted bounds, puncture limits and lapse bound in
-`degenerateHorizonData_exists`. The full two-diagram theorem of #1848 applied to that
-exterior excludes the extra rods, including the example above. `axisCorners_card`
-matches the ordinary sites with the fixed points of the original slice, so the
-extremal ring branch has exactly one ordinary corner.
+| Asymptotically flat end & Killing flows | Assumed (Condition 1, stationary expansion) | Assumed (`stationFlow`, `axialFlow`, `endChart_decay`); effective `2π` periods detected at infinity |
+| Global hyperbolicity & connected Killing horizon with transverse slice/collar | Assumed (Conditions 2–3) | Assumed (`exterior_stronglyCausal`, `exterior_compactDiamonds`, `slice`, `horizon`, `sliceCollar`) |
+| Exterior simple connectedness `π₁(ℰ) = 1` | Cited from Chruściel `arXiv:0812.3424` Thm. 3.1 (Supplement §I.2) | Proved internally in Lean (`SmoothVacuumBlackHoleExterior.exterior_simplyConnected`) via null second variation on the universal cover |
+| Regular-orbit Gram signature (`G_Φ > 0`, `det G₃ < 0` / `N² > 0`) | Cited from Bernal–Sánchez `arXiv:gr-qc/0401112` & Chruściel–Galloway `arXiv:1004.0513` (Supplement §I.2) | Proved internally in Lean (`SmoothVacuumBlackHoleExterior.regular_orbit_gram`) via 5D vacuum circularity and Poincaré–Bendixson crossing obstruction on `B_reg` |
+| No orbifold points, finite corners, `2π` primitive axes, unimodular corners | Assumed in Theorem 1 Condition 3 | Proved internally in Lean (`regularSliceChart_m_eq_one`, `axisCorners_finite`, `rodChainData_exists`, `smooth_corners_first`, `smooth_corners_next`) |
+| Extremal (`κ = 0`) near-horizon pole bounds | Cited from Kunduri–Lucietti `arXiv:0806.2051` & Figueras–Lucietti `arXiv:0906.5565` (Supplement §I.4) | Proved internally in Lean (`degenerateCollarData_exists`, `degenerateHorizonData_exists`) |
+| Horizon topology `S³` / `S¹ × S²`, lens exclusion (`p ≥ 2`), corner count `n ≤ 1` | Paper proof (Preprint §§3–4, Lemma 3) | Machine-checked Lean 4 kernel proof (`vacuumBlackLensNonexistence`) |
+| Exterior-plus-horizon isometric uniqueness onto Myers–Perry / Pomeransky–Sen'kov | Paper proof (Preprint §5, Supplement §§III–IV) | Not in scope of this package |
 
 ## References
 
@@ -270,6 +315,14 @@ extremal ring branch has exactly one ordinary corner.
   J. Math. Phys. 50 (2009), 052501 (`arXiv:0812.3424`).
 * P. Figueras and J. Lucietti, *On the uniqueness of extremal vacuum black holes*,
   Class. Quantum Grav. 27 (2010), 095001 (`arXiv:0906.5565`).
+* H. Elvang and P. Figueras, *Black Saturn*, JHEP 05 (2007) 050 (`arXiv:hep-th/0701035`).
+* P. T. Chruściel, M. Eckstein, and S. J. Szybka, *On smoothness of black Saturns*,
+  JHEP 11 (2010) 048 (`arXiv:1007.3668`).
+* S. J. Szybka, *Stable causality of Black Saturns*, JHEP 05 (2011) 052 (`arXiv:1102.3942`).
+* A. A. Pomeransky and R. A. Sen'kov, *Black ring with two angular momenta*,
+  `arXiv:hep-th/0612005` (2006).
+* Y. Chen, K. Hong, and E. Teo, *Unbalanced Pomeransky–Sen'kov black ring*,
+  Phys. Rev. D 84 (2011), 084030 (`arXiv:1108.1849`).
 * M. Khuri, G. Weinstein, and S. Yamada, *Stationary vacuum black holes in 5 dimensions*,
   Differential Geom. Appl. 57 (2018), 23–64 (`arXiv:1711.05229`).
 * J. Lucietti and F. Tomlinson, *Moduli space of stationary vacuum black holes from
@@ -279,6 +332,11 @@ extremal ring branch has exactly one ordinary corner.
 * M. A. Khuri and J. F. Rainone, *Black Lenses in Kaluza-Klein Matter*,
   Phys. Rev. Lett. 131 (2023), 041402 (`arXiv:2212.06762`).
 * J. Armas, *A non-extremal Black Lens in Minimal Supergravity*, `arXiv:2612.22142v1` (2026).
+* J. Wen, *A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses*, Zenodo `v1.0.0`,
+  31 December 2026 (`doi:10.5281/zenodo.25826567`).
+* J. Wen, *Classification of Five-Dimensional Stationary Vacuum Black Hole Exteriors with Two
+  Axial Symmetries and a Connected Horizon*, Zenodo `v2.0.0`, 1 January 2027
+  (`doi:10.5281/zenodo.25855945`).
 * Merged chart-level Weyl exclusion: `TruthMines.Results.WeylBlackLens.Claim.vacuumLens`
   (PR `#1848`).
 * Merged 5D Myers–Perry Kerr–Schild reference exterior:

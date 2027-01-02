@@ -7,9 +7,9 @@ public import TruthMines.Results.VacuumBlackLensNonexistence.Statement.Spacetime
 
 Formal specification of smooth (`C^∞`) five-dimensional asymptotically flat stationary
 bi-axisymmetric pure-vacuum (`Ric(g) = 0`) black-lens non-existence (`p ≥ 2`) under the
-explicit geometric hypotheses of `SmoothVacuumBlackHoleExterior` (in particular simply
-connected globally hyperbolic exterior, regular-orbit Gram signature, and a transverse
-spacelike section with a smooth equivariant horizon collar).
+geometric boundary and causality hypotheses of `SmoothVacuumBlackHoleExterior` (globally
+hyperbolic exterior, asymptotically flat end, connected Killing horizon, and a transverse
+spacelike section with compact core and smooth equivariant horizon collar).
 
 `Claim.vacuumBlackLensNonexistence` is stated purely at the smooth Lorentzian manifold level
 (`SmoothVacuumBlackHoleExterior`, without Weyl coordinates, rod diagrams, spectral data, or
@@ -22,6 +22,12 @@ uncoupled horizon gluing labels) and combines:
 * horizon topology and slice torus fixed-point classification: a spherical horizon has no
   ordinary exterior corners and a ring horizon has exactly one;
 * exclusion of every lens space `L(p, q)` with `p ≥ 2` and `gcd(p, q) = 1`.
+
+Exterior simple connectedness (`SmoothVacuumBlackHoleExterior.exterior_simplyConnected`),
+regular-orbit Killing Gram signature (`SmoothVacuumBlackHoleExterior.regular_orbit_gram`),
+absence of discrete cyclic isotropy on regular orbits, and finiteness of slice torus fixed
+points (`Reduction.OrbitManifold.axisCorners_finite`) are derived internally from the
+remaining fields of `SmoothVacuumBlackHoleExterior` and `Ric(g) = 0`.
 -/
 
 @[expose] public section

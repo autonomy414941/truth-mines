@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.WeylReduction
 public import TruthMines.Results.VacuumBlackLensNonexistence.WeylMap.ExteriorBridge
 public import TruthMines.Results.VacuumBlackLensNonexistence.Bridges.HorizonEquivariant

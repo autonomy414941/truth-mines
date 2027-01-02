@@ -32,10 +32,9 @@ Myers–Perry, `κ = 0`), establishing all strengthened V2 spacetime hypotheses:
 1. Global hyperbolicity of `ℰ = {r > 1}` (`mpExterior_stronglyCausal` and
    `mpExterior_compactDiamonds`, via exact unified radial/speed causal-cone bounds
    and `GeodesicExponential.exists_compact_weight_graph`).
-2. Simple connectedness `SimplyConnectedSpace ℰ` (`mpExterior_simplyConnected`).
-3. Closed connected partial Cauchy slice `Σ = {x₀ = 0, r ≥ 1}` with smooth embedded
+2. Closed connected partial Cauchy slice `Σ = {x₀ = 0, r ≥ 1}` with smooth embedded
    `SpacelikeMarking` on `Σ ∩ ℰ`.
-4. Full 4D future event horizon `ℋ⁺ ≃ ℝ × S³` as an intrinsic `KillingHorizon`
+3. Full 4D future event horizon `ℋ⁺ ≃ ℝ × S³` as an intrinsic `KillingHorizon`
    (`HorizonGeometry.lean`) with constant surface gravity `κ` everywhere on `ℋ⁺`.
 -/
 
@@ -1163,168 +1162,6 @@ theorem mpExterior_compactDiamonds (a : ℝ) (ha : a = 0 ∨ a = 1) :
   exact hdiam_cpt.image (Continuous.subtype_mk (eucToCoord.continuous.comp continuous_subtype_val) _)
 
 end GlobalHyperbolicity
-
-/-! ## Section 2: Simple connectedness of `ℰ = {r > 1}` -/
-
-section SimplyConnectedExterior
-
-/-- Explicit homeomorphism `{p : mpOpen | 1 < r p.1} ≃ₜ (ℝ × Set.Ioi (1 : ℝ)) × S3`. -/
-def mpExteriorHomeo : {p : mpOpen | 1 < r p.1} ≃ₜ (ℝ × Set.Ioi (1 : ℝ)) × S3 where
-  toFun p :=
-    ((p.1.1 0, ⟨r p.1.1, p.2⟩),
-      ⟨(WithLp.equiv 2 (Fin 4 → ℝ)).symm
-        ![p.1.1 1 / r p.1.1, p.1.1 2 / r p.1.1, p.1.1 3 / r p.1.1, p.1.1 4 / r p.1.1], by
-        have hr_pos : 0 < r p.1.1 := by have hp : 1 < r p.1.1 := p.2; linarith
-        have hsq : ‖(WithLp.equiv 2 (Fin 4 → ℝ)).symm
-            ![p.1.1 1 / r p.1.1, p.1.1 2 / r p.1.1, p.1.1 3 / r p.1.1, p.1.1 4 / r p.1.1]‖ ^ 2 = 1 := by
-          rw [EuclideanSpace.norm_sq_eq]
-          simp only [WithLp.equiv_symm_apply, Real.norm_eq_abs, sq_abs, Fin.sum_univ_four,
-            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-          have h := Ref.r_sq p.1.1
-          field_simp [hr_pos.ne']; linarith
-        have hnorm : ‖(WithLp.equiv 2 (Fin 4 → ℝ)).symm
-            ![p.1.1 1 / r p.1.1, p.1.1 2 / r p.1.1, p.1.1 3 / r p.1.1, p.1.1 4 / r p.1.1]‖ = 1 := by
-          nlinarith [norm_nonneg ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
-            ![p.1.1 1 / r p.1.1, p.1.1 2 / r p.1.1, p.1.1 3 / r p.1.1, p.1.1 4 / r p.1.1])]
-        rw [Metric.mem_sphere, dist_zero_right]; exact hnorm⟩)
-  invFun z :=
-    let t := z.1.1
-    let ρ := z.1.2.1
-    let y := z.2
-    have hy : ‖y.1‖ = 1 := by simp
-    have hysq : y.1 0 ^ 2 + y.1 1 ^ 2 + y.1 2 ^ 2 + y.1 3 ^ 2 = 1 := by
-      have h1 := EuclideanSpace.norm_sq_eq y.1
-      rw [hy, one_pow] at h1
-      simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
-    have hρ_pos : 0 < ρ := by linarith [show 1 < ρ from z.1.2.2]
-    have hr_eq : r ![t, ρ * y.1 0, ρ * y.1 1, ρ * y.1 2, ρ * y.1 3] = ρ := by
-      unfold r
-      have hsum : ∑ j : Fin 4, ((![t, ρ * y.1 0, ρ * y.1 1, ρ * y.1 2, ρ * y.1 3] : Coord5) j.succ) ^ 2 =
-          ρ ^ 2 := by
-        simp only [Fin.sum_univ_four]
-        change (ρ * y.1 0) ^ 2 + (ρ * y.1 1) ^ 2 + (ρ * y.1 2) ^ 2 + (ρ * y.1 3) ^ 2 = ρ ^ 2
-        linear_combination ρ ^ 2 * hysq
-      rw [hsum, Real.sqrt_sq hρ_pos.le]
-    ⟨⟨![t, ρ * y.1 0, ρ * y.1 1, ρ * y.1 2, ρ * y.1 3], by
-      change 0 < spatialRadius _; rw [spatialRadius_eq_r, hr_eq]; exact hρ_pos⟩,
-      by change 1 < r _; rw [hr_eq]; exact z.1.2.2⟩
-  left_inv p := by
-    have hr_pos : 0 < r p.1.1 := by have hp : 1 < r p.1.1 := p.2; linarith
-    apply Subtype.ext; apply Subtype.ext; ext i
-    fin_cases i
-    · rfl
-    · change r p.1.1 * (p.1.1 1 / r p.1.1) = p.1.1 1; exact mul_div_cancel₀ _ hr_pos.ne'
-    · change r p.1.1 * (p.1.1 2 / r p.1.1) = p.1.1 2; exact mul_div_cancel₀ _ hr_pos.ne'
-    · change r p.1.1 * (p.1.1 3 / r p.1.1) = p.1.1 3; exact mul_div_cancel₀ _ hr_pos.ne'
-    · change r p.1.1 * (p.1.1 4 / r p.1.1) = p.1.1 4; exact mul_div_cancel₀ _ hr_pos.ne'
-  right_inv z := by
-    rcases z with ⟨⟨t, ⟨ρ, hρ⟩⟩, y⟩
-    have hy : ‖y.1‖ = 1 := by simp
-    have hysq : y.1 0 ^ 2 + y.1 1 ^ 2 + y.1 2 ^ 2 + y.1 3 ^ 2 = 1 := by
-      have h1 := EuclideanSpace.norm_sq_eq y.1
-      rw [hy, one_pow] at h1
-      simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
-    have hρ_pos : 0 < ρ := by linarith [show 1 < ρ from hρ]
-    have hr_eq : r ![t, ρ * y.1 0, ρ * y.1 1, ρ * y.1 2, ρ * y.1 3] = ρ := by
-      unfold r
-      have hsum : ∑ j : Fin 4, ((![t, ρ * y.1 0, ρ * y.1 1, ρ * y.1 2, ρ * y.1 3] : Coord5) j.succ) ^ 2 =
-          ρ ^ 2 := by
-        simp only [Fin.sum_univ_four]
-        change (ρ * y.1 0) ^ 2 + (ρ * y.1 1) ^ 2 + (ρ * y.1 2) ^ 2 + (ρ * y.1 3) ^ 2 = ρ ^ 2
-        linear_combination ρ ^ 2 * hysq
-      rw [hsum, Real.sqrt_sq hρ_pos.le]
-    apply Prod.ext
-    · apply Prod.ext
-      · rfl
-      · apply Subtype.ext; exact hr_eq
-    · apply Subtype.ext; ext i
-      fin_cases i
-      · change ρ * y.1 0 / r _ = y.1 0; rw [hr_eq, mul_div_cancel_left₀ _ hρ_pos.ne']
-      · change ρ * y.1 1 / r _ = y.1 1; rw [hr_eq, mul_div_cancel_left₀ _ hρ_pos.ne']
-      · change ρ * y.1 2 / r _ = y.1 2; rw [hr_eq, mul_div_cancel_left₀ _ hρ_pos.ne']
-      · change ρ * y.1 3 / r _ = y.1 3; rw [hr_eq, mul_div_cancel_left₀ _ hρ_pos.ne']
-  continuous_toFun := by
-    have hr_cont : Continuous (fun p : {p : mpOpen | 1 < r p.1} => r p.1.1) :=
-      Ref.continuous_r.comp (continuous_subtype_val.comp continuous_subtype_val)
-    have hr_ne : ∀ p : {p : mpOpen | 1 < r p.1}, r p.1.1 ≠ 0 := fun p => by
-      have hp : 1 < r p.1.1 := p.2; linarith
-    refine (((continuous_apply 0).comp (continuous_subtype_val.comp continuous_subtype_val)).prodMk
-      (hr_cont.subtype_mk _)).prodMk (Continuous.subtype_mk ?_ _)
-    refine (EuclideanSpace.equiv (Fin 4) ℝ).symm.continuous.comp (continuous_pi fun i => ?_)
-    fin_cases i
-    · exact (((continuous_apply 1).comp (continuous_subtype_val.comp continuous_subtype_val)).div hr_cont hr_ne)
-    · exact (((continuous_apply 2).comp (continuous_subtype_val.comp continuous_subtype_val)).div hr_cont hr_ne)
-    · exact (((continuous_apply 3).comp (continuous_subtype_val.comp continuous_subtype_val)).div hr_cont hr_ne)
-    · exact (((continuous_apply 4).comp (continuous_subtype_val.comp continuous_subtype_val)).div hr_cont hr_ne)
-  continuous_invFun := by
-    refine Continuous.subtype_mk (Continuous.subtype_mk ?_ _) _
-    refine continuous_pi fun i => ?_
-    have ht : Continuous (fun z : (ℝ × Set.Ioi (1 : ℝ)) × S3 => z.1.1) := continuous_fst.comp continuous_fst
-    have hρ : Continuous (fun z : (ℝ × Set.Ioi (1 : ℝ)) × S3 => z.1.2.1) :=
-      continuous_subtype_val.comp (continuous_snd.comp continuous_fst)
-    have hy (k : Fin 4) : Continuous (fun z : (ℝ × Set.Ioi (1 : ℝ)) × S3 => z.2.1 k) :=
-      (EuclideanSpace.proj k).continuous.comp (continuous_subtype_val.comp continuous_snd)
-    fin_cases i
-    · exact ht
-    · exact hρ.mul (hy 0)
-    · exact hρ.mul (hy 1)
-    · exact hρ.mul (hy 2)
-    · exact hρ.mul (hy 3)
-
-/-- The domain of outer communications `ℰ = {r > 1}` is simply connected. -/
-theorem mpExterior_simplyConnected :
-    SimplyConnectedSpace {p : mpOpen | 1 < r p.1} := by
-  have hS3 : SimplyConnectedSpace S3 := simplyConnectedSpace_S3
-  have hIoi_sc : SimplyConnectedSpace (Set.Ioi (1 : ℝ)) := by
-    have hconv : Convex ℝ (Set.Ioi (1 : ℝ)) := convex_Ioi 1
-    have hne : (Set.Ioi (1 : ℝ)).Nonempty := ⟨2, by norm_num⟩
-    have : ContractibleSpace (Set.Ioi (1 : ℝ)) := hconv.contractibleSpace hne
-    exact SimplyConnectedSpace.ofContractible _
-  have hR_sc : SimplyConnectedSpace ℝ := SimplyConnectedSpace.ofContractible ℝ
-  have hprod_sc : SimplyConnectedSpace ((ℝ × Set.Ioi (1 : ℝ)) × S3) := by
-    rw [simply_connected_iff_loops_nullhomotopic]
-    have hpc : PathConnectedSpace ((ℝ × Set.Ioi (1 : ℝ)) × S3) := inferInstance
-    refine ⟨hpc, fun x γ => ?_⟩
-    obtain ⟨F1⟩ := SimplyConnectedSpace.paths_homotopic
-      (γ.map (continuous_fst.comp continuous_fst)) (Path.refl x.1.1)
-    obtain ⟨F2⟩ := SimplyConnectedSpace.paths_homotopic
-      (γ.map (continuous_snd.comp continuous_fst)) (Path.refl x.1.2)
-    obtain ⟨F3⟩ := SimplyConnectedSpace.paths_homotopic
-      (γ.map continuous_snd) (Path.refl x.2)
-    exact ⟨{
-      toFun := fun q => ((F1 q, F2 q), F3 q)
-      continuous_toFun := (F1.continuous.prodMk F2.continuous).prodMk F3.continuous
-      map_zero_left := fun t => Prod.ext (Prod.ext (F1.map_zero_left t) (F2.map_zero_left t)) (F3.map_zero_left t)
-      map_one_left := fun t => Prod.ext (Prod.ext (F1.map_one_left t) (F2.map_one_left t)) (F3.map_one_left t)
-      prop' := fun s t ht => Prod.ext (Prod.ext (F1.prop' s t ht) (F2.prop' s t ht)) (F3.prop' s t ht)
-    }⟩
-  rw [simply_connected_iff_loops_nullhomotopic]
-  refine ⟨⟨⟨mpExteriorHomeo.symm ((0, ⟨2, by norm_num⟩), ⟨WithLp.toLp 2 ![1, 0, 0, 0], by
-      rw [Metric.mem_sphere, dist_zero_right, EuclideanSpace.norm_eq]
-      simp [Fin.sum_univ_four]⟩)⟩, fun a b => ?_⟩, fun x γ => ?_⟩
-  · obtain ⟨p⟩ := PathConnectedSpace.joined (mpExteriorHomeo a) (mpExteriorHomeo b)
-    exact ⟨(p.map mpExteriorHomeo.symm.continuous).cast
-      (mpExteriorHomeo.symm_apply_apply a).symm (mpExteriorHomeo.symm_apply_apply b).symm⟩
-  · have hhom := SimplyConnectedSpace.paths_homotopic
-      (γ.map mpExteriorHomeo.continuous) (Path.refl (mpExteriorHomeo x))
-    have hback := hhom.map ⟨mpExteriorHomeo.symm, mpExteriorHomeo.symm.continuous⟩
-    have h1 : (γ.map mpExteriorHomeo.continuous).map mpExteriorHomeo.symm.continuous =
-        γ.cast (mpExteriorHomeo.symm_apply_apply x) (mpExteriorHomeo.symm_apply_apply x) :=
-      Path.ext (funext fun t => mpExteriorHomeo.symm_apply_apply (γ t))
-    have h2 : (Path.refl (mpExteriorHomeo x)).map mpExteriorHomeo.symm.continuous =
-        (Path.refl x).cast (mpExteriorHomeo.symm_apply_apply x) (mpExteriorHomeo.symm_apply_apply x) :=
-      Path.ext (funext fun _ => mpExteriorHomeo.symm_apply_apply x)
-    rw [h1, h2] at hback
-    obtain ⟨F⟩ := hback
-    exact ⟨{
-      toFun := F
-      continuous_toFun := F.continuous
-      map_zero_left := F.map_zero_left
-      map_one_left := F.map_one_left
-      prop' := F.prop'
-    }⟩
-
-end SimplyConnectedExterior
 
 /-! ## Section 3: Slice `Σ`, smooth `SpacelikeMarking`, and `KillingHorizon` -/
 
@@ -2642,119 +2479,6 @@ end SliceAndHorizon
 
 section AssembleWitness
 
-private lemma mp_gram_det_neg {a R z₁ z₂ w : ℝ} (ha : a = 0 ∨ a = 1)
-    (hR : 1 < R) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hz_sum : z₁ + z₂ = 1)
-    (hw : w = (1 + a ^ 2) ^ 2 / (R ^ 2 + a ^ 2)) :
-    (w - 1) * ((R ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) * ((R ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) -
-      (w - 1) * (w * a ^ 2 * z₁ * z₂) * (w * a ^ 2 * z₁ * z₂) -
-      -w * a * z₁ * (-w * a * z₁) * ((R ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) +
-      -w * a * z₁ * (w * a ^ 2 * z₁ * z₂) * (-w * a * z₂) +
-      -w * a * z₂ * (-w * a * z₁) * (w * a ^ 2 * z₁ * z₂) -
-      -w * a * z₂ * ((R ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) * (-w * a * z₂) < 0 := by
-  have hRa_pos : 0 < R ^ 2 + a ^ 2 := by positivity
-  have hfactor :
-      (w - 1) * ((R ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) * ((R ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) -
-        (w - 1) * (w * a ^ 2 * z₁ * z₂) * (w * a ^ 2 * z₁ * z₂) -
-        -w * a * z₁ * (-w * a * z₁) * ((R ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) +
-        -w * a * z₁ * (w * a ^ 2 * z₁ * z₂) * (-w * a * z₂) +
-        -w * a * z₂ * (-w * a * z₁) * (w * a ^ 2 * z₁ * z₂) -
-        -w * a * z₂ * ((R ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) * (-w * a * z₂) =
-      z₁ * z₂ * (R ^ 2 + a ^ 2) * ((w - 1) * (R ^ 2 + a ^ 2) - w * a ^ 2 * (z₁ + z₂)) := by ring
-  have hdet_eq :
-      z₁ * z₂ * (R ^ 2 + a ^ 2) * ((w - 1) * (R ^ 2 + a ^ 2) - w * a ^ 2 * (z₁ + z₂)) =
-      -(z₁ * z₂ * (R ^ 2 - 1) * (R ^ 2 - a ^ 4)) := by
-    rw [hz_sum, hw]
-    field_simp [hRa_pos.ne']
-    ring
-  rw [hfactor, hdet_eq]
-  have h1 : 0 < R ^ 2 - 1 := by nlinarith
-  have h2 : 0 < R ^ 2 - a ^ 4 := by rcases ha with rfl | rfl <;> nlinarith
-  exact neg_lt_zero.mpr (by positivity)
-
-/-- Regular-orbit Gram signature for `a ∈ {0, 1}` and `1 < r(p)`. -/
-lemma mpRegularOrbitGram (a : ℝ) (ha : a = 0 ∨ a = 1) (p : mpOpen) (hp : 1 < r p.1)
-    (hind : ∀ c : Fin 2 → ℝ, c 0 • mpΦ₁ p + c 1 • mpΦ₂ p = 0 → c = 0) :
-    (∀ c : Fin 2 → ℝ, c ≠ 0 →
-      0 < (mpMetric a).form p (c 0 • mpΦ₁ p + c 1 • mpΦ₂ p) (c 0 • mpΦ₁ p + c 1 • mpΦ₂ p)) ∧
-    (Matrix.of fun i j : Fin 3 =>
-      let K : Fin 3 → Coord5 := ![mpT p, mpΦ₁ p, mpΦ₂ p]
-      (mpMetric a).form p (K i) (K j)).det < 0 := by
-  have hx : 0 < r p.1 := by linarith
-  let z₁ : ℝ := Ref.n p.1 1 ^ 2 + Ref.n p.1 2 ^ 2
-  let z₂ : ℝ := Ref.n p.1 3 ^ 2 + Ref.n p.1 4 ^ 2
-  have hz_sum : z₁ + z₂ = 1 := by dsimp [z₁, z₂]; have := Ref.unit hx; linarith
-  have hz₁_pos : 0 < z₁ := by
-    have hnn : 0 ≤ z₁ := by dsimp [z₁]; positivity
-    rcases hnn.lt_or_eq with hlt | heq
-    · exact hlt
-    · exfalso
-      have hn1 : Ref.n p.1 1 = 0 := by nlinarith [sq_nonneg (Ref.n p.1 1), sq_nonneg (Ref.n p.1 2)]
-      have hn2 : Ref.n p.1 2 = 0 := by nlinarith [sq_nonneg (Ref.n p.1 1), sq_nonneg (Ref.n p.1 2)]
-      have hx1 : p.1 1 = 0 := by rw [n_component hx 1 (by decide), hn1, mul_zero]
-      have hx2 : p.1 2 = 0 := by rw [n_component hx 2 (by decide), hn2, mul_zero]
-      have hc : (![1, 0] : Fin 2 → ℝ) = 0 := hind ![1, 0] (by
-        change (1 : ℝ) • ![0, -p.1 2, p.1 1, 0, 0] + (0 : ℝ) • ![0, 0, 0, -p.1 4, p.1 3] = 0
-        rw [one_smul, zero_smul, add_zero]
-        ext i; fin_cases i <;> simp [hx1, hx2])
-      have := congrFun hc 0; norm_num at this
-  have hz₂_pos : 0 < z₂ := by
-    have hnn : 0 ≤ z₂ := by dsimp [z₂]; positivity
-    rcases hnn.lt_or_eq with hlt | heq
-    · exact hlt
-    · exfalso
-      have hn3 : Ref.n p.1 3 = 0 := by nlinarith [sq_nonneg (Ref.n p.1 3), sq_nonneg (Ref.n p.1 4)]
-      have hn4 : Ref.n p.1 4 = 0 := by nlinarith [sq_nonneg (Ref.n p.1 3), sq_nonneg (Ref.n p.1 4)]
-      have hx3 : p.1 3 = 0 := by rw [n_component hx 3 (by decide), hn3, mul_zero]
-      have hx4 : p.1 4 = 0 := by rw [n_component hx 4 (by decide), hn4, mul_zero]
-      have hc : (![0, 1] : Fin 2 → ℝ) = 0 := hind ![0, 1] (by
-        change (0 : ℝ) • ![0, -p.1 2, p.1 1, 0, 0] + (1 : ℝ) • ![0, 0, 0, -p.1 4, p.1 3] = 0
-        rw [zero_smul, one_smul, zero_add]
-        ext i; fin_cases i <;> simp [hx3, hx4])
-      have := congrFun hc 1; norm_num at this
-  obtain ⟨hTT, hT1, hT2, h11, h12, h22⟩ := mpKillingGram_entries a p
-  let w : ℝ := Ref.mass a a / (r p.1 ^ 2 + a ^ 2)
-  have hsym (u v : Coord5) : (mpMetric a).form p v u = (mpMetric a).form p u v :=
-    (mpMetric a).symmetric p v u
-  constructor
-  · intro c hc
-    have hbil : (mpMetric a).form p (c 0 • mpΦ₁ p + c 1 • mpΦ₂ p) (c 0 • mpΦ₁ p + c 1 • mpΦ₂ p) =
-        c 0 ^ 2 * ((r p.1 ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) +
-        2 * c 0 * c 1 * (w * a ^ 2 * z₁ * z₂) +
-        c 1 ^ 2 * ((r p.1 ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) := by
-      simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply,
-        smul_eq_mul, hsym (mpΦ₁ p) (mpΦ₂ p), h11, h12, h22]
-      ring
-    rw [hbil]
-    have hrewrite : c 0 ^ 2 * ((r p.1 ^ 2 + a ^ 2) * z₁ + w * a ^ 2 * z₁ ^ 2) +
-        2 * c 0 * c 1 * (w * a ^ 2 * z₁ * z₂) +
-        c 1 ^ 2 * ((r p.1 ^ 2 + a ^ 2) * z₂ + w * a ^ 2 * z₂ ^ 2) =
-        (r p.1 ^ 2 + a ^ 2) * (c 0 ^ 2 * z₁ + c 1 ^ 2 * z₂) + w * a ^ 2 * (c 0 * z₁ + c 1 * z₂) ^ 2 := by
-      ring
-    rw [hrewrite]
-    have hw_nn : 0 ≤ w := by dsimp [w, Ref.mass]; positivity
-    have hne : c 0 ≠ 0 ∨ c 1 ≠ 0 := by
-      by_contra hboth
-      have h0 : c 0 = 0 := not_ne_iff.mp fun h => hboth (Or.inl h)
-      have h1 : c 1 = 0 := not_ne_iff.mp fun h => hboth (Or.inr h)
-      exact hc (by ext i; fin_cases i <;> simp [h0, h1])
-    have hpos1 : 0 < c 0 ^ 2 * z₁ + c 1 ^ 2 * z₂ := by
-      rcases hne with h0 | h1
-      · exact add_pos_of_pos_of_nonneg (mul_pos (sq_pos_of_ne_zero h0) hz₁_pos) (by positivity)
-      · exact add_pos_of_nonneg_of_pos (by positivity) (mul_pos (sq_pos_of_ne_zero h1) hz₂_pos)
-    have hRa : 0 < r p.1 ^ 2 + a ^ 2 := by positivity
-    exact add_pos_of_pos_of_nonneg (mul_pos hRa hpos1) (by positivity)
-  · rw [Matrix.det_fin_three]
-    simp only [Matrix.of_apply]
-    change (mpMetric a).form p (mpT p) (mpT p) * (mpMetric a).form p (mpΦ₁ p) (mpΦ₁ p) * (mpMetric a).form p (mpΦ₂ p) (mpΦ₂ p) -
-        (mpMetric a).form p (mpT p) (mpT p) * (mpMetric a).form p (mpΦ₁ p) (mpΦ₂ p) * (mpMetric a).form p (mpΦ₂ p) (mpΦ₁ p) -
-        (mpMetric a).form p (mpT p) (mpΦ₁ p) * (mpMetric a).form p (mpΦ₁ p) (mpT p) * (mpMetric a).form p (mpΦ₂ p) (mpΦ₂ p) +
-        (mpMetric a).form p (mpT p) (mpΦ₁ p) * (mpMetric a).form p (mpΦ₁ p) (mpΦ₂ p) * (mpMetric a).form p (mpΦ₂ p) (mpT p) +
-        (mpMetric a).form p (mpT p) (mpΦ₂ p) * (mpMetric a).form p (mpΦ₁ p) (mpT p) * (mpMetric a).form p (mpΦ₂ p) (mpΦ₁ p) -
-        (mpMetric a).form p (mpT p) (mpΦ₂ p) * (mpMetric a).form p (mpΦ₁ p) (mpΦ₁ p) * (mpMetric a).form p (mpΦ₂ p) (mpT p) < 0
-    rw [hsym (mpT p) (mpΦ₁ p), hsym (mpT p) (mpΦ₂ p), hsym (mpΦ₁ p) (mpΦ₂ p),
-      hTT, hT1, hT2, h11, h12, h22]
-    exact mp_gram_det_neg ha hp hz₁_pos hz₂_pos hz_sum (by dsimp only [w, Ref.mass]; ring)
-
 /-- Explicit smooth 5D pure-vacuum black hole exterior witness satisfying every V2 hypothesis
 for `a = 0` (5D Schwarzschild–Tangherlini, `κ = 1 > 0`) and `a = 1` (5D extremal equal-spin
 Myers–Perry, `κ = 0`). -/
@@ -2930,9 +2654,6 @@ def mpWitness (a : ℝ) (ha : a = 0 ∨ a = 1) : SmoothVacuumBlackHoleExterior w
     change let E := exteriorOf (mpTimeOrient a) (mpEndChart a) 2; _
     rw [mpExterior_eq a ha]
     exact mpExterior_compactDiamonds a ha
-  exterior_simplyConnected := by
-    rw [mpExterior_eq a ha]
-    exact mpExterior_simplyConnected
   slice := mpSlice
   slice_closed :=
     (isClosed_eq ((continuous_apply 0).comp continuous_subtype_val) continuous_const).inter
@@ -3298,9 +3019,6 @@ def mpWitness (a : ℝ) (ha : a = 0 ∨ a = 1) : SmoothVacuumBlackHoleExterior w
       linear_combination hysq
     rw [hdot, mul_one]
     positivity
-  regular_orbit_gram p hp hind := by
-    rw [mpExterior_eq a ha] at hp
-    exact mpRegularOrbitGram a ha p hp hind
 
 end AssembleWitness
 
