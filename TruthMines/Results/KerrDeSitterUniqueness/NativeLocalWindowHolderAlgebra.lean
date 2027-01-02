@@ -114,12 +114,15 @@ theorem LocalWindowHolderRep.normalDerivativeQuotient {m:ℕ}{α:ℝ≥0}{u h:E�
     · let γ:ℝ→E₂:=fun t=>x+t•stdBasis i
       have hγ:Continuous γ:=continuous_const.add (continuous_id.smul continuous_const)
       have hγ0:γ 0=x:=by simp [γ]
-      have hT:Tendsto γ (𝓝 (0:ℝ)) (𝓝 x):=hγ0 ▸ hγ.continuousAt.tendsto
+      have hT:Tendsto γ (𝓝 (0:ℝ)) (𝓝 x):=by
+        rw [←hγ0]
+        exact hγ.continuousAt.tendsto
       have he:(fun t=>G (γ t))=ᶠ[𝓝[≠] (0:ℝ)] (fun t=>h (γ t)):=by
         filter_upwards [nhdsWithin_le_nhds (hT.eventually (isOpen_ball.mem_nhds hx)),
           self_mem_nhdsWithin] with t ht ht0
         have hi:γ t i=t:=by simp [γ,stdBasis,hxi]
-        exact hoff _ ht (hi ▸ ht0)
+        apply hoff _ ht
+        rw [hi];exact ht0
       exact tendsto_nhds_unique_of_eventuallyEq
         ((G.contDiff.continuous.continuousAt.tendsto.comp hT).mono_left nhdsWithin_le_nhds)
         (((hh.continuousAt (isOpen_ball.mem_nhds hx)).tendsto.comp hT).mono_left nhdsWithin_le_nhds) he
