@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "model-theory-preservation-and-qe",
+  "title": "Preservation theorems, model-completeness tests, and quantifier elimination in first-order model theory",
+  "problem_id": "Hodges (1993), Theorems 6.5.4, 6.5.9, 8.3.1, 8.3.4, 8.4.1; Marker (2002), Theorem 3.1.4; Langford (1926)",
+  "questions": [
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.los_tarski_theory",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.los_tarski_sentence",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.chang_los_suszko",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.robinson_model_completeness_test",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.lindstrom_model_completeness_test",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.quantifier_elimination_iff_substructure_complete",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Statement",
+      "claim": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Claim.dlo_quantifier_elimination_and_model_complete",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.FormulaComplexity"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.LosTarski"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.ChangLosSuszko"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.ModelCompleteness"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.QuantifierElimination"
+    },
+    {
+      "module": "TruthMines.ModelTheory.PreservationAndQuantifierElimination.Proof.DLO"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/CBO9780511551574",
+      "locator": "Hodges (1993), Theorems 6.5.4, 6.5.9, 8.3.1, 8.3.4, and 8.4.1"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/b98860",
+      "locator": "Marker (2002), Theorem 3.1.4"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.2307/1968352",
+      "locator": "Langford (1926), pp. 16-40"
+    }
+  ],
+  "posed_by": [
+    "Jerzy Łoś",
+    "Alfred Tarski",
+    "Chen Chung Chang",
+    "Roman Suszko",
+    "Abraham Robinson",
+    "Per Lindström",
+    "Cooper Harold Langford"
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
