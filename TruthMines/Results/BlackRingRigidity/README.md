@@ -1,66 +1,48 @@
-# Smooth Stationary Rigidity Near Rotating 5D Emparan–Reall `S¹ × S²` Black Rings
+# Unconditional Smooth Hawking Rigidity of Five-Dimensional Balanced Black Rings
 
-Formal specification (`Statement.lean`) of smooth (`C^∞`, non-analytic) global exterior Hawking
-rigidity near every centrifugally balanced singly-spinning five-dimensional Emparan–Reall
-`S¹ × S²` black-ring exterior (`0 < ν < 1`; R. Emparan and H. S. Reall, *Phys. Rev. Lett.* **88**
-(2002), 101101, `https://arxiv.org/abs/hep-th/0110260`; R. Emparan, *JHEP* **0403** (2004), 064,
-`https://arxiv.org/abs/hep-th/0402149`).
+This package (`TruthMines.Results.BlackRingRigidity`) proves unconditional smooth ($C^\infty$, non-analytic) stationary Hawking rigidity near every centrifugally balanced rotating five-dimensional Emparan–Reall $S^1 \times S^2$ black-ring exterior ($0 < \nu < 1$), formulated in a single pole-free global ingoing Cartesian chart on $\mathbb{R}^5$.
 
-## Scope and Claim
+## Main Result
 
-`Claim.smoothRigidity` asserts that for every dimensionless shape parameter `0 < ν < 1`, there
-exists `ε > 0` (chosen before the unknown metric `g` and before any collar width) such that every
-smooth stationary pure-vacuum (`Ric(g) = 0`) Lorentzian metric `g` on an open stationary domain
-`U ⊆ ℝ⁵` covering `{x | 1 ≤ rho ν x}` with `{rho ν x = 1}` null and `Close ν g (reference ν) ε`
-(`C⁰` on `1 ≤ rho ν x`, `C¹` on `rho ν x ≤ 4 / (1 + ν)²`, and `C²` on `rho ν x ≤ 2 / (1 + ν)`)
-admits an effective smooth isometric `ℝ/ℤ` circle action `F` on the entire open exterior
-`{x | 1 < rho ν x}` commuting with time translation `shift`.
+- **`Statement.lean`**: Defines the flat ring C-metric invariants `u1`, `u2`, `sigma0`, the horizon-normalized toroidal level function `rho ν : E → ℝ`, the open exterior `exterior ν = {x | 1 < rho ν x}`, the pole-free global ingoing Eddington–Finkelstein Cartesian metric `reference ν : MetricField` of the balanced Emparan–Reall $S^1 \times S^2$ black ring ($0 < \nu < 1$), the smooth stationary vacuum hypothesis `StationaryVacuum ν g U` (assuming only stationarity `g (shift s x) = g x`, Lorentzian determinant `< 0` with positive-definite 4D spatial restriction on `u 0 = 0`, vacuum Einstein equations $\operatorname{Ric}(g) = 0$ on $U \supseteq \{\rho_\nu \ge 1\}$, and the null horizon boundary condition $g^{-1}(d\rho_\nu, d\rho_\nu) = 0$ on $\{\rho_\nu = 1\}$), the proximity predicate `Close ν g (reference ν) ε` ($C^0$ on $\{\rho_\nu \ge 1\}$, $C^1$ on the compact ergoregion shell $\{\rho_\nu \le 4/(1+\nu)^2\}$, and $C^2$ on the inner horizon shell $\{\rho_\nu \le 2/(1+\nu)\}$), the global periodic isometric action `Rotation ν g F` of $\mathbb{R}/\mathbb{Z}$ on `exterior ν`, and `Claim.smoothRigidity`.
+- **`Solution.lean`**: Proves
+  ```lean
+  public theorem smoothRigidity : Claim.smoothRigidity
+  ```
+  using only the standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero incomplete proofs.
 
-No Killing collar, pseudoconvex exhaustion hypothesis, real analyticity, outer symmetric collar, or
-asymptotic derivative falloff is assumed.
+Specifically, for every dimensionless ring shape parameter $0 < \nu < 1$, there exists $\varepsilon > 0$ (chosen before the unknown metric $g$ and before any collar width) such that every smooth stationary vacuum metric $g$ on an open stationary domain $U \supseteq \{\rho_\nu \ge 1\}$ with `Close ν g (reference ν) ε` admits a smooth ($C^\infty$) effective $\mathbb{R}/\mathbb{Z}$ ($S^1$) action `F : ℝ → E → E` across the entire open exterior $\{\rho_\nu > 1\}$ commuting with stationary time translations `shift t` and acting by spacetime isometries of $g$.
 
-## Global Pole-Free Chart and Key Mathematical Ingredients
+## Non-Vacuity Witness
 
-1. **Global pole-free Cartesian ingoing Eddington–Finkelstein reference metric (`reference ν`):**
-   Using flat ring C-metric level variables `u₁ = x₁² + x₂²`, `u₂ = x₃² + x₄²`,
-   `σ₀ = √((u₁ + u₂ - 1)² + 4 u₁)`, `ξ = -(u₁ + u₂ - 1) / σ₀`, `η = -(u₁ + u₂ + 1) / σ₀`, and
-   `rho ν = -1 / (ν η)` (with local scaled differentials `dξ`, `dη` equal to `(σ₀ / 2)` times the
-   coordinate differentials of `ξ`, `η`), the balanced equilibrium parameters `λ = 2 ν / (1 + ν²)`,
-   `R² = (1 + ν²) / (1 - ν)` and ingoing twist shift `w(η) = ν (η + 1) / (ν - 1)` cancel all
-   apparent poles at `1 + 2 ν η + ν² = 0`, `1 + ν η = 0`, `ξ = ±1`, and `η = -1`, yielding
-   `det(reference ν) = -(1 + 2 ν ξ + ν²)² / (1 - ν)⁴ < 0`, positive-definite 4D spatial restriction
-   on `u 0 = 0`, `Ric(reference ν) = 0` (via `Coordinate.ricci_eq_zero_of_dense_chart_pullback` on
-   the open dense slit belt `0 < rho ν ∧ rho ν ≠ 1 ∧ ¬(x₁ ≤ 0 ∧ x₂ = 0) ∧ ¬(x₃ ≤ 0 ∧ x₄ = 0)`),
-   and `O(|x_sp|⁻²)` asymptotic convergence to `diag(-1, 1, 1, 1, 1)` as spatial radius `|x_sp| → ∞`.
-2. **Collapsing-cone horizon limit and transported-tangent comparison:** At `rho ν x = 1`
-   (`Σ ≅ S¹ × S²`), the stationary null tangent cone collapses to `ℝ K(x)`, along which
-   `(Hess(rho ν))(X, X) / (rho ν - 1)` tends to `-(1 - ν)³ / (4 ν²) * (X 0)² < 0`; projected
-   tangent-vector transport along `∇_sp(rho ν)` with total geodesy at `rho ν = 1` controls the
-   moving `g`-null cones uniformly on `1 < rho ν ≤ 2 / (1 + ν)` via `C²` closeness.
-3. **All-spin ergoregion strict conditional null-convexity:** Across `1 < rho ν ≤ 2 / (1 + ν²)`,
-   `Hess(η)(X, X)` on `T`-orthogonal null tangent vectors factors through
-   `P₃(ν, η) = G H' - H G' < 0` (`H = 1 + 2 ν η + ν² ≤ 0`, `G = (1 - η²)(1 + ν η) > 0`, so
-   `P₃' = -H G'' = -H (-2 - 6 ν η) ≥ 0` and `P₃|_{H=0} = 2 ν G < 0`; cf. M. Durkee,
-   `https://arxiv.org/abs/0812.0235`, §3.3.1 eq. (18)), while `reference ν x 0 0 ≤ -(1 - ν)² / (2 (1 + ν)²) < 0`
-   on `rho ν x ≥ 4 / (1 + ν)²`.
-4. **Toroidal sweep, codimension-2 ring-axis extension, and Euclidean-radius completeness:**
-   `s_ν = (1 - ν) / (1 - ν rho ν) ∈ (1, ∞)` sweeps compact regular `S¹ × S²` toroidal levels across
-   `{1 < rho ν < 1 / ν} = exterior ν \ {x₃ = x₄ = 0}` (both the ring axis `{x₃ = x₄ = 0}` and
-   `|x_sp| → ∞` lie at the limiting value `rho ν = 1 / ν`). Linear Killing-prolongation ODE
-   transport (`TruthMines.Core.Geometry.Lorentzian.KillingTransport`) on convex balls extends `Z`
-   smoothly across `{x₃ = x₄ = 0} ⊂ exterior ν`, splitting `{|x_sp| ≤ R(ν)}` vs `{|x_sp| ≥ R(ν)}`
-   yields global flow completeness via `O(|x_sp|⁻²)` Minkowski coercivity, and connectedness of
-   `exterior ν` propagates the `ℝ/ℤ` period kernel globally.
+- **`ReferenceWitness.lean`** (`RingModel.reference_stationaryVacuum`, `RingModel.reference_close`, imported by `Solution.lean`): Certifies unconditionally for every $0 < \nu < 1$ that `reference ν` satisfies `StationaryVacuum ν (reference ν) ringRegular` on the global two-sided open domain `ringRegular = {x | 0 < sigma0 x} ⊇ {x | 1 ≤ rho ν x}`—with exact determinant $\det(\text{reference }\nu) = -(1 + 2\nu\xi + \nu^2)^2 / (1 - \nu)^4 < 0$, positive-definite 4D spatial restriction, full 5D vacuum Ricci flatness $\operatorname{Ric}(\text{reference }\nu) = 0$ extended across the $S^1 \times S^2$ horizon $\{\rho_\nu = 1\}$ and both axes $\{u_1 = 0\}$ and $\{u_2 = 0\}$, $O(|x_{\mathrm{sp}}|^{-2})$ Minkowski asymptotics, and `Close ν (reference ν) (reference ν) ε` for every $\varepsilon > 0$—so applying `smoothRigidity` to `reference ν` itself yields a non-vacuous global $\mathbb{R}/\mathbb{Z}$ isometry action.
 
-## Closest Prior Art and Delta
+## Comparison with Prior Literature and Symmetry Assumptions
 
-- `TruthMines.Results.MyersPerryRigidity` (`#1928`): treats spherical (`S³`) subextremal
-  Myers–Perry exteriors where `r` is homogeneous of degree `1` and spherical levels `r > 1` exhaust
-  the entire exterior without a non-spherical `S¹ × S²` ergoregion or interior codimension-2 axis
-  `{x₃ = x₄ = 0}` at `rho ν = 1 / ν`.
-- S. Hollands, A. Ishibashi, and R. M. Wald (`https://arxiv.org/abs/gr-qc/0605106`, Theorem 2):
-  assumes real analyticity (`C^ω`) throughout the exterior.
-- O. L. Petersen (`https://arxiv.org/abs/1903.09135`, Theorem 1.23): constructs only a local smooth
-  horizon Killing collar near a non-degenerate compact horizon section.
-- A. D. Ionescu and S. Klainerman (`https://arxiv.org/abs/1501.01587`, Theorem 2.4): requires a
-  pre-existing Killing collar and strict conditional null convexity on a given hypersurface.
+A central distinction in five-dimensional black-hole uniqueness and rigidity is whether spatial axial symmetries are **assumed a priori** or **derived from the vacuum Einstein equations**:
+
+- **Works assuming $\mathbb{R}_t \times U(1)^2$ biaxisymmetry as an input hypothesis**:
+  Classical rod-structure and harmonic-map analyses of five-dimensional stationary vacuum black holes (Pomeransky–Sen'kov 2006; Hollands–Yazadjiev 2008) as well as recent formal and analytic nonexistence theorems for five-dimensional vacuum black lenses—including Jiaxu Wen, *A Determinant Obstruction to Five-Dimensional Vacuum Black Lenses*, v1 (31 Dec 2026, <https://www.alphaxiv.org/abs/2612.determinant-obstruction-vacuum-black-lenses.pdf>) and v2.0.0 (`doi:10.5281/zenodo.25855945`, <https://doi.org/10.5281/zenodo.25855945>), James Brofos (<https://github.com/JamesBrofos/5d-vacuum-black-holes/tree/4c665cd4dcad3f48fccb4186841bcd5d05996775>), and `TruthMines.Results.VacuumBlackLensNonexistence` (<https://hexagonmath.org/abs/2612.13584v1>)—assume global $\mathbb{R}_t \times U(1)^2$ biaxisymmetry (two commuting spatial axial Killing vector fields in addition to the stationary Killing vector field) from the outset in order to reduce the vacuum Einstein equations to an integrable axisymmetric Weyl–Papapetrou rod system.
+- **Unconditional derivation of $S^1$ symmetry without spatial symmetry hypotheses (this package)**:
+  By contrast, `TruthMines.Results.BlackRingRigidity` assumes **no spatial symmetry whatsoever**—neither $U(1)^2$ biaxisymmetry, nor a single $U(1)$ axial symmetry, nor real analyticity ($C^\omega$), nor any pre-supplied Killing horizon collar, pseudoconvex exhaustion hypothesis, outer symmetric collar, or asymptotic derivative decay. Starting solely from a smooth ($C^\infty$) stationary vacuum perturbation of a balanced Emparan–Reall $S^1 \times S^2$ black ring with a null horizon boundary at $\{\rho_\nu = 1\}$, it derives a global commuting isometric $S^1$ ($\mathbb{R}/\mathbb{Z}$) action across the entire exterior.
+- **Why Hawking rigidity yields one commuting $S^1$ symmetry rather than $U(1)^2$**:
+  Hollands, Ishibashi, and Wald (*Commun. Math. Phys.* **271** (2007), 699–722, Theorem 2, <https://arxiv.org/abs/gr-qc/0605106>; see also Hollands–Ishibashi–Reall, <https://arxiv.org/abs/2212.06554>, pp. 25–26) proved in the real-analytic ($C^\omega$) category that non-extremal rotating higher-dimensional black holes must admit at least **one** spatial $U(1)$ Killing symmetry commuting with stationarity, and conjectured the existence of stationary vacuum black rings possessing only a single spatial $U(1)$ symmetry (see also recent analysis of singly-axial $\mathbb{R} \times U(1)$ helical black rings in OpenRSI Physics Commons `PC-001680`, <https://openrsi.foundation/openrsi-physics/commons/p/PC-001680/>). Deriving a single global commuting $S^1$ isometry is therefore the sharp geometric conclusion of five-dimensional Hawking rigidity.
+- **Relation to smooth ($C^\infty$) Hawking rigidity**:
+  In four dimensions, smooth non-analytic Hawking rigidity near Kerr was initiated by Ionescu–Klainerman (<https://arxiv.org/abs/0711.0040>, <https://arxiv.org/abs/1501.01587>) and Alexakis–Ionescu–Klainerman (<https://arxiv.org/abs/0904.0982>), with local smooth horizon-collar Killing extensions established by Petersen (<https://arxiv.org/abs/1903.09135>, Theorem 1.23) and recent global 4D Kerr advances (<https://arxiv.org/abs/2609.23872>, <https://arxiv.org/abs/2610.09729>, <https://arxiv.org/abs/2611.16853>, <https://arxiv.org/abs/2612.32747>). Within Truth Mines, `TruthMines.Results.MyersPerryRigidity` (`#1928`) established unconditional smooth Hawking rigidity for five-dimensional spherical ($S^3$) subextremal Myers–Perry exteriors, building on `TruthMines.Results.FiveDimDegenerateHawkingRigidity` (`#1868`) and `TruthMines.Results.SubsonicExtremalHorizonCollarRigidity` (`#2075`). The present package extends unconditional 5D smooth Hawking rigidity to non-spherical **horizon topology $S^1 \times S^2$** (Emparan–Reall, *Phys. Rev. Lett.* **88** (2002), 101101, <https://arxiv.org/abs/hep-th/0110260>; *Living Rev. Relativ.* **11** (2008), 6, <https://arxiv.org/abs/hep-th/0608012>; Emparan, *JHEP* **0403** (2004), 064, <https://arxiv.org/abs/hep-th/0402149>; Durkee, *Class. Quantum Grav.* **26** (2009), 085016, <https://arxiv.org/abs/0812.0235>), overcoming the breakdown of homogeneous spherical level foliations, the all-spin ergotorus polynomial sign structure, and the degeneration of toroidal C-metric levels at the inner ring axis $\{u_2 = 0\}$ ($\rho_\nu \to \nu^{-1}$).
+
+## Proof Architecture
+
+The formalization comprises 65 Lean modules organized into six stages:
+
+1. **Pole-Free Balanced Black-Ring Reference Witness (`ReferenceData.lean`, `Reference*`, `RingEFScalars.lean`, `RingEFPolynomials.lean`, `RingEFBlock.lean`, `RingCoframe.lean`, `RingChart*`, `RingPullback.lean`, `RingFactored*`, `RingConnection*`, `RingRicci*`, `CanonicalRing*`, `ReferenceWitness.lean`)**:
+   Constructs `reference ν` using balanced equilibrium parameters $\lambda = 2\nu/(1+\nu^2)$, $R^2 = (1+\nu^2)/(1-\nu)$, and ingoing twist shift $w(\eta) = \nu(\eta+1)/(\nu-1)$ to cancel all apparent poles across $\{\rho_\nu = 1\}$, $\{u_1 = 0\}$, and $\{u_2 = 0\}$, verifies $\operatorname{Ric}(\text{reference }\nu) = 0$ via dense slit-belt chart pullback and continuity extension to `ringRegular`, and proves $O(|x_{\mathrm{sp}}|^{-2})$ Minkowski asymptotics.
+2. **Toroidal Optical Geometry and Null-Cylinder Total Geodesy (`LevelDerivatives.lean`, `LevelGeometry.lean`, `ErgoregionPolynomial.lean`, `ToroidalSections.lean`, `ToroidalBandTransport.lean`, `RingLevelVector.lean`, `RingOptical*`, `RingHessian*`, `RingFixed*`, `RingReferenceTurning.lean`, `RingTurningProjection.lean`, `RingRegularMargins.lean`, `RingHorizonInput.lean`, `RingTotalGeodesy.lean`)**:
+   Proves compactness and connectedness of the $S^1 \times S^2$ spatial cross-sections $S_b = \{x_0 = 0, \rho_\nu(x) = b\}$ for $0 < b < \nu^{-1}$, applies the Raychaudhuri optical-minimum argument on compact null generators of $\{\rho_\nu = 1\}$ to deduce total geodesy (`HorizonFlat ν g`) of the perturbed null cylinder, and combines transported-tangent collapsing-cone comparison near $\{\rho_\nu = 1\}$ with all-spin ergoregion polynomial convexity (`P₃(ν, η) < 0`) to establish `strictScalarLevel` across $1 < \rho_\nu < \nu^{-1}$ (`toroidal_uniform_geometry`).
+3. **Near-Horizon Null Collar and Degenerate Carleman Propagation (`RingHorizonSurface.lean`, `RingHorizonCollar.lean`)**:
+   Normalizes the horizon null generator to constant surface gravity (`tNormalized`), proves vanishing of the horizon twist curl, constructs a two-sided transverse null-geodesic signed product tube (`tSignedTube`, `tAffine`), eliminates infinite-order deformation tensor jets along $\{\rho_\nu = 1\}$ (`tAffine.tNormalJets`), solves the stationary auxiliary 2-form transport equation, and applies degenerate horizon Carleman estimates to obtain an isometric collar Killing tube on $1 \le \rho_\nu < 1 + \delta$ (`exists_tHorizonTube`).
+4. **Centralizer Recurrence and Periodic Collar Seed (`RingPeriodicSeed.lean`)**:
+   Equips the two-sided toroidal tube with a positive-definite stationary product metric, analyzes the finite-dimensional centralizer Lie algebra of tube motions commuting with time translations and the horizon generator flow, cancels small return discrepancies via compact frame recurrence and inverse-function velocity correction (`periodic_flow`), and normalizes by the discrete period kernel to extract an effective periodic exterior Killing seed (`tPeriodic_seed`).
+5. **Toroidal Level-Sweep Continuation Across the Axis-Free Exterior (`RingGaugeContinuation.lean`, `RingRegularShell.lean`, `RingBandGluing.lean`)**:
+   Establishes vacuum-general 5D Ionescu–Klainerman unique continuation of deformation and curvature systems across strictly pseudoconvex toroidal hypersurfaces (`toroidal_canExtend`) and glues coherent local extensions over compact toroidal windows to sweep the collar Killing field across the entire punctured exterior $1 < \rho_\nu < \nu^{-1}$, i.e., $\{\rho_\nu > 1, u_2 > 0\}$ (`ToroidalSweep.global_field`).
+6. **Removable Ring-Axis Extension and Global $S^1$ Action (`AxisExtension.lean`, `RingGlobalAction.lean`, `RingPeriodicSeed.lean`, `Solution.lean`)**:
+   Integrates the overdetermined homogeneous linear Killing first-jet transport ODE across the codimension-2 inner rotation axis $\{u_2 = 0\} \subset \text{exterior }\nu$ without assuming any growth bound (`stationaryKilling_extend_axis`), proves completeness of the extended Killing flow on `exterior ν` via Cartesian asymptotic flatness, propagates integer periodicity globally by first-jet isometry uniqueness (`rotation_of_periodic_seed`), and concludes `smoothRigidity`.
