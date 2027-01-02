@@ -112,7 +112,8 @@ private theorem exists_local_affine_coordinate_uniform (hα:α≤1)(i:Fin 2)
   have hd':LocalWindowHolderRep m α (fun _=>d) r B:=by
     refine ⟨U,?_,?_⟩
     · intro x _;simp [U]
-    · simpa [U,Real.norm_eq_abs] using hd
+    · change ‖(BoundedHolder.const (E:=E₂) (m:=m) (α:=α) d)‖≤B
+      rw [BoundedHolder.norm_const,Real.norm_eq_abs];exact hd
   have hT:LocalWindowHolderRep m α (fun x=>t*x i) r (D*A):=
     (hX.smul t).mono le_rfl (mul_le_mul_of_nonneg_right ht hA)
   exact rep_add (m:=m) (α:=α) (K:=closedBall 0 r) hd' hT
@@ -154,7 +155,9 @@ theorem exists_localWindow_sineRatioReciprocal_uniform (hm:0<m)(hα:α≤1)(i:Fi
     isOpen_univ (subset_univ _) _ hF.contDiffOn
   refine ⟨C,hC,?_⟩
   intro t r ht hr hRange
-  have H:=HC _ r (HA 0 t r (by simp) ht hr) (fun x hx=>by simpa only [zero_add] using abs_le.mp (hRange x hx))
+  have H:=HC _ r (HA 0 t r (by simp) ht hr) (fun x hx=>by
+    rw [zero_add]
+    exact abs_le.mp (hRange x hx))
   exact H.congr (fun x hx=>by simp only [Function.comp_apply,zero_add,cornerPositiveSineRatio_eq (hRange x hx)])
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
