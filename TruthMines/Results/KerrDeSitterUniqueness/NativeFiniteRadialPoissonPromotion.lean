@@ -55,7 +55,8 @@ private theorem micro_mem_translated {d s t b:ℝ}
 
 private theorem micro_mem_centered {d s b:ℝ}(hd:|d|≤b/2)(hs:|s|≤b/2):
     microscopicEuclidean (d,s)∈closedBall (0:E₂) b:=by
-  simpa [microscopicEuclidean] using micro_mem_translated (t:=0) hd (by simpa using hs)
+  rw [mem_closedBall,dist_zero_right]
+  exact (microscopicEuclidean_norm_le _).trans (by dsimp;linarith)
 
 private theorem rep_at_micro {m:ℕ}{α:ℝ≥0}{p:OrbitPlane→ℝ}
     {U:BoundedHolder E₂ ℝ m α}{K:Set E₂}(hU:EqOn U (p∘euclideanPlane) K)
@@ -107,7 +108,7 @@ private theorem projection_norm_le {E X Y:Type*}
   exact ⟨(le_max_left _ _).trans H,(le_max_right _ _).trans H⟩
 
 private theorem promote_norm {a f u v w z CA CF CS:ℝ}
-    (ha:0≤a)(hf:0≤f)(hCA:0≤CA)(hCF:0≤CF)(hCS:0≤CS)
+    (ha:0≤a)(hf:0≤f)(_hCA:0≤CA)(_hCF:0≤CF)(hCS:0≤CS)
     (hu:u≤CA*a)(hv:v≤CF*f)(hw:w≤CS*(u+v))(hz:z≤2*w):
     z≤2*CS*max CA CF*(a+f):=by
   calc
@@ -144,7 +145,7 @@ theorem exists_finiteLocal_doubleRadial_poisson_promotion
   obtain ⟨CA,hCA,HA⟩:=exists_finiteLocal_packed_doubleRadial_bound A hA (m+1) α hα hα₁.le
   obtain ⟨CF,hCF,HF⟩:=exists_finiteLocal_packed_doubleRadial_bound A hA m α hα hα₁.le
   obtain ⟨CS,hCS,HS⟩:=euclidean_local_strong_poisson_schauder_of_representatives_quantitative
-    (n:=n)(m:=m) hn hα hα₁ (show 0<b/4 by positivity) 0
+    (n:=n) (m:=m) hn hα hα₁ (show 0<b/4 by positivity) 0
   refine ⟨2*CS*max CA CF,by positivity,?_⟩
   intro p f U F hp hf hU hF hps hEq
   let P:Euclidean n→OrbitPlane:=fun z=>(‖(A z).1‖,‖(A z).2‖)
@@ -196,7 +197,7 @@ theorem exists_finiteLocal_singleRadial_poisson_promotion
   obtain ⟨CA,hCA,HA⟩:=exists_finiteLocal_normal_first_radial_bound A hA (m+1) α hα hα₁.le
   obtain ⟨CF,hCF,HF⟩:=exists_finiteLocal_normal_first_radial_bound A hA m α hα hα₁.le
   obtain ⟨CS,hCS,HS⟩:=euclidean_local_strong_poisson_schauder_of_representatives_quantitative
-    (n:=n)(m:=m) hn hα hα₁ (show 0<b/4 by positivity) 0
+    (n:=n) (m:=m) hn hα hα₁ (show 0<b/4 by positivity) 0
   refine ⟨2*CS*max CA CF,by positivity,?_⟩
   intro t p f U F hp hf hU hF hps hEq
   let P:Euclidean n→OrbitPlane:=fun z=>(‖(A z).1‖,(A z).2)
@@ -326,7 +327,7 @@ theorem exists_finiteLocal_planar_poisson_promotion (m:ℕ)(α:ℝ≥0)(hα:0<α
       ContDiff ℝ 2 p→(∀z∈ball (0:E₂) (b/2),Δ p z=f z)→
       ∃W:BoundedHolder E₂ ℝ (m+2) α,EqOn W p (closedBall 0 (b/8))∧‖W‖≤C*(‖U‖+‖F‖):=by
   obtain ⟨C,hC,H⟩:=euclidean_local_strong_poisson_schauder_of_representatives_quantitative
-    (n:=2)(m:=m) (by decide) hα hα₁ (show 0<b/4 by positivity) 0
+    (n:=2) (m:=m) (by decide) hα hα₁ (show 0<b/4 by positivity) 0
   refine ⟨C,hC,?_⟩
   intro p f U F hU hF hp he
   have hS:closedBall (0:E₂) (5*(b/4)/4)⊆closedBall 0 b:=closedBall_subset_closedBall (by linarith)
