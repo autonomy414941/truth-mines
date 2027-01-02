@@ -90,15 +90,14 @@ theorem fixedFlow_period_on_component (g : PseudoRiemannianMetric I₀ N)
       change (mfderiv I₀ I₀ id p : E →L[ℝ] E) = _
       rw [mfderiv_id]
       rfl
-    have hcast : ∀ {q : N} (h : q = p)
-        (L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p),
+    have hcast : ∀ {q q' : N} (h : q = q')
+        (L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ q'),
         (h ▸ L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ q) = (L : E →L[ℝ] E) := by
-      rintro _ rfl _
+      rintro _ _ rfl _
       rfl
-    change (mfderiv I₀ I₀ (e : N → N) p : E →L[ℝ] E) =
-      (hv ▸ mfderiv I₀ I₀ (e₀ : N → N) p : E →L[ℝ] E)
-    rw [hcast hv,hder₀]
-    exact ContinuousLinearMap.ext hdiff
+    have hde : (mfderiv I₀ I₀ (e : N → N) p : E →L[ℝ] E) =
+        ContinuousLinearMap.id ℝ E := ContinuousLinearMap.ext hdiff
+    exact hde.trans (hder₀.symm.trans (hcast hv (mfderiv I₀ I₀ e₀ p)).symm)
   have he := metricIsometry_agrees_on_preconnected hi hi₀ hs hs₀ oU pU
     (by rw [hs]; exact subset_univ _) (by rw [hs₀]; exact subset_univ _) hpU hv hd
   exact he
@@ -127,7 +126,8 @@ theorem fixedFlow_period_ratio [Nontrivial E] (g : PseudoRiemannianMetric I₀ N
   have hval : (mfderiv I₀ I₀ (F.flow t) q v : E) = v := by
     have hh := congrArg (fun L : E →L[ℝ] E => L v) hd
     change Eq (α := E) ((mfderiv I₀ I₀ (F.flow t) q) v) v
-    simpa [tangentSpaceCast] using hh
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, tangentSpaceCast] at hh
+    exact hh.trans (by rfl)
   have hrot := fixedFlow_differential_rotation D htor X hX F hdom q hq J hJ b hD v t
   rw [hval] at hrot
   have heq := congrArg (fun w : E => g.form q w v) hrot.symm
