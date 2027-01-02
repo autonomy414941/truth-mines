@@ -226,28 +226,46 @@ set_option maxHeartbeats 900000 in
 /-- Higher regularity from already available bounded Holder
 representatives. The existing weak identity is tested on the compact
 cutoff only; the heat resolvent is used at the actual order m. -/
-theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
-    {α:ℝ≥0}(hα:0<α)(hα₁:α<1) {R:ℝ}(hR:0<R)(c:Euclidean n)
-    (u f:Euclidean n→ℝ)
-    (A:BoundedHolder (Euclidean n) ℝ (m+1) α)(F:BoundedHolder (Euclidean n) ℝ m α)
-    (HA:EqOn (A:Euclidean n→ℝ) u (closedBall c (5*R/4)))
-    (HF:EqOn (F:Euclidean n→ℝ) f (closedBall c (5*R/4)))
-    (hweak:∀φ,IsSmoothTestOn (ball c (2*R)) φ→
-      (∫x,u x*Laplacian.laplacian φ x)=∫x,f x*φ x):
-    ∃U:BoundedHolder (Euclidean n) ℝ (m+2) α,EqOn (U:Euclidean n→ℝ) u (ball c R)∧
-      ∀x∈ball c R,Laplacian.laplacian (U:Euclidean n→ℝ) x=f x:=by
-  let a:Euclidean n→ℝ:=A
-  let fext:Euclidean n→ℝ:=F
-  have ha:ContDiff ℝ 1 a:=A.contDiff.of_le (by exact_mod_cast (show 1≤m+1 by omega))
-  have hea:EqOn a u (closedBall c (5*R/4)):=HA
+theorem euclidean_local_weak_poisson_schauder_of_representatives_quantitative (hn:0<n)
+    {α:ℝ≥0}(hα:0<α)(hα₁:α<1) {R:ℝ}(hR:0<R)(c:Euclidean n) :
+    ∃C≥0,∀(u f:Euclidean n→ℝ)
+      (A:BoundedHolder (Euclidean n) ℝ (m+1) α)(F:BoundedHolder (Euclidean n) ℝ m α),
+      EqOn (A:Euclidean n→ℝ) u (closedBall c (5*R/4))→
+      EqOn (F:Euclidean n→ℝ) f (closedBall c (5*R/4))→
+      (∀φ,IsSmoothTestOn (ball c (2*R)) φ→
+        (∫x,u x*Laplacian.laplacian φ x)=∫x,f x*φ x)→
+      ∃U:BoundedHolder (Euclidean n) ℝ (m+2) α,
+        EqOn (U:Euclidean n→ℝ) u (ball c R)∧
+        (∀x∈ball c R,Laplacian.laplacian (U:Euclidean n→ℝ) x=f x)∧
+        ‖U‖≤C*(‖A‖+‖F‖):=by
   let b : ContDiffBump c := ⟨R,5*R/4,hR,by linarith⟩
   let χ : (Euclidean n)→ℝ := b
   have hχ : ContDiff ℝ ∞ χ := b.contDiff
   have hs : tsupport χ⊆closedBall c (5*R/4) := by
     change tsupport b⊆_
     rw [b.tsupport_eq]
-
   have hcχ:HasCompactSupport χ:=b.hasCompactSupport
+  let χ2:BoundedHolder (Euclidean n) ℝ (m+2) α:=BoundedHolder.ofFun χ
+    (hasBoundedHolder_of_compactSupport hα₁.le hχ hcχ)
+  let χ1:=BoundedHolder.lowerCLM (show m+1≤m+2 by omega) hα₁.le χ2
+  let χ0:=BoundedHolder.lowerCLM (show m≤m+2 by omega) hα₁.le χ2
+  let K:ℝ:=4*2^m
+  let D:=fun i:Fin n=>BoundedHolder.directionalCLM (stdBasis i) χ1
+  let P:=∑i:Fin n,‖D i‖*‖stdBasis i‖
+  let ca:=K*(2*‖χ0‖+2*P+2*‖laplaceCLM χ2‖)
+  let cf:=K*‖χ0‖
+  let e := euclideanSchauderEquiv (E:=(Euclidean n)) (F:=ℝ) (m:=m) (lam:=1) one_pos hα hα₁
+  let C:=‖e.symm.toContinuousLinearMap‖*(ca+cf)
+  have hK:0≤K:=by unfold K;positivity
+  have hP:0≤P:=Finset.sum_nonneg (fun _ _=>by positivity)
+  have hca:0≤ca:=by unfold ca;positivity
+  have hcf:0≤cf:=by unfold cf;positivity
+  refine ⟨C,mul_nonneg (norm_nonneg _) (add_nonneg hca hcf),?_⟩
+  intro u f A F HA HF hweak
+  let a:Euclidean n→ℝ:=A
+  let fext:Euclidean n→ℝ:=F
+  have ha:ContDiff ℝ 1 a:=A.contDiff.of_le (by exact_mod_cast (show 1≤m+1 by omega))
+  have hea:EqOn a u (closedBall c (5*R/4)):=HA
   have hfχ:Continuous (fun x=>χ x*fext x):=hχ.continuous.mul F.contDiff.continuous
   have hwext (φ:Euclidean n→ℝ) (hφ:IsSmoothTestOn (univ:Set (Euclidean n)) φ):
       (∫x,a x*Laplacian.laplacian (fun y=>χ y*φ y) x)=∫x,(χ x*fext x)*φ x:=by
@@ -275,10 +293,6 @@ theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
         simp [ψ,hz]
     rw [←e,e'] at h
     exact h
-  let χ2:BoundedHolder (Euclidean n) ℝ (m+2) α:=BoundedHolder.ofFun χ
-    (hasBoundedHolder_of_compactSupport hα₁.le hχ hcχ)
-  let χ1:=BoundedHolder.lowerCLM (show m+1≤m+2 by omega) hα₁.le χ2
-  let χ0:=BoundedHolder.lowerCLM (show m≤m+2 by omega) hα₁.le χ2
   let A0:=BoundedHolder.lowerCLM (Nat.le_succ m) hα₁.le A
   let G:BoundedHolder (Euclidean n) ℝ m α:=
     BoundedHolder.mulHolder hα₁.le χ0 A0 - BoundedHolder.mulHolder hα₁.le χ0 F -
@@ -296,8 +310,51 @@ theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
     simp only [map_sub,map_smul,map_sum,BoundedHolder.evalCLM_apply,BoundedHolder.mulHolder_apply,
       BoundedHolder.directionalCLM_apply,χ0,A0,BoundedHolder.lowerCLM_apply,laplaceCLM_apply,hχ1,hχ2,smul_eq_mul]
     rfl
-  let e := euclideanSchauderEquiv (E:=(Euclidean n)) (F:=ℝ) (m:=m) (lam:=1) one_pos hα hα₁
   let U : BoundedHolder (Euclidean n) ℝ (m+2) α := e.symm G
+  have hA0:‖A0‖≤2*‖A‖:=BoundedHolder.lowerHolder_norm_le A (Nat.le_succ m) hα₁.le
+  have hdir(i:Fin n):‖BoundedHolder.directionalCLM (m:=m) (stdBasis i) A‖≤‖stdBasis i‖*‖A‖:=
+    ((BoundedHolder.directionalCLM (m:=m) (stdBasis i)).le_opNorm A).trans
+      (mul_le_mul_of_nonneg_right (BoundedHolder.norm_directionalCLM_le _) (norm_nonneg A))
+  let B:=fun i:Fin n=>BoundedHolder.mulHolder hα₁.le (D i)
+    (BoundedHolder.directionalCLM (m:=m) (stdBasis i) A)
+  have hB(i:Fin n):‖B i‖≤K*(‖D i‖*‖stdBasis i‖)*‖A‖:=by
+    calc
+      _≤K*‖D i‖*‖BoundedHolder.directionalCLM (m:=m) (stdBasis i) A‖:=
+        BoundedHolder.norm_mulHolder_le hα₁.le _ _
+      _≤K*‖D i‖*(‖stdBasis i‖*‖A‖):=mul_le_mul_of_nonneg_left (hdir i) (by positivity)
+      _=_:=by ring
+  have hSum:‖∑i:Fin n,B i‖≤K*P*‖A‖:=by
+    calc
+      _≤∑i:Fin n,‖B i‖:=norm_sum_le _ _
+      _≤∑i:Fin n,K*(‖D i‖*‖stdBasis i‖)*‖A‖:=Finset.sum_le_sum (fun i _=>hB i)
+      _=_:=by unfold P; simp only [Finset.sum_mul,Finset.mul_sum]
+  have h1:‖BoundedHolder.mulHolder hα₁.le χ0 A0‖≤K*‖χ0‖*(2*‖A‖):=
+    (BoundedHolder.norm_mulHolder_le hα₁.le _ _).trans (mul_le_mul_of_nonneg_left hA0 (by positivity))
+  have h2:‖BoundedHolder.mulHolder hα₁.le χ0 F‖≤K*‖χ0‖*‖F‖:=
+    BoundedHolder.norm_mulHolder_le hα₁.le _ _
+  have h3:‖(2:ℝ) • (∑i:Fin n,B i)‖≤2*(K*P*‖A‖):=by
+    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (show (0:ℝ)≤2 by norm_num)]
+    exact mul_le_mul_of_nonneg_left hSum (show (0:ℝ)≤2 by norm_num)
+  have h4:‖BoundedHolder.mulHolder hα₁.le A0 (laplaceCLM χ2)‖≤K*(2*‖A‖)*‖laplaceCLM χ2‖:=by
+    exact (BoundedHolder.norm_mulHolder_le hα₁.le _ _).trans
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA0 hK) (norm_nonneg _))
+  have hGnorm:‖G‖≤ca*‖A‖+cf*‖F‖:=by
+    change ‖BoundedHolder.mulHolder hα₁.le χ0 A0-BoundedHolder.mulHolder hα₁.le χ0 F-
+      (2:ℝ) • (∑i:Fin n,B i)-BoundedHolder.mulHolder hα₁.le A0 (laplaceCLM χ2)‖≤_
+    refine (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
+      (add_le_add ((norm_sub_le _ _).trans (add_le_add h1 h2)) h3)) h4) |>.trans ?_
+    unfold ca cf
+    ring_nf
+    rfl
+  have hUbound:‖U‖≤C*(‖A‖+‖F‖):=by
+    calc
+      _≤‖e.symm.toContinuousLinearMap‖*‖G‖:=e.symm.toContinuousLinearMap.le_opNorm G
+      _≤‖e.symm.toContinuousLinearMap‖*(ca*‖A‖+cf*‖F‖):=
+        mul_le_mul_of_nonneg_left hGnorm (norm_nonneg _)
+      _≤‖e.symm.toContinuousLinearMap‖*((ca+cf)*(‖A‖+‖F‖)):=by
+        apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+        nlinarith only [mul_nonneg hca (norm_nonneg F),mul_nonneg hcf (norm_nonneg A)]
+      _=C*(‖A‖+‖F‖):=by unfold C;ring
   have hU : ContDiff ℝ 2 (U:(Euclidean n)→ℝ) := U.contDiff.of_le (by exact_mod_cast (show 2≤m+2 by omega))
   have hEq (x:(Euclidean n)) : U x-Laplacian.laplacian (U:(Euclidean n)→ℝ) x=g x := by
     have H := congrArg (fun A:BoundedHolder (Euclidean n) ℝ m α=>A x) (e.apply_symm_apply G)
@@ -342,7 +399,7 @@ theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
     dsimp [W] at H
     rw [hχ1,one_mul,ha'] at H
     linarith
-  refine ⟨U,heU,?_⟩
+  refine ⟨U,heU,?_,hUbound⟩
   intro x hx
   have hχn : χ=ᶠ[𝓝 x](fun _=>1) := by
     filter_upwards [isOpen_ball.mem_nhds hx] with y hy
@@ -359,6 +416,22 @@ theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
   simp [g,euclideanWeakSchauderCutoffRhs,hχ1,hdχ,hΔχ,ha',heU x hx,hf'] at H
   linarith
 
+
+/-- The original nonquantitative interface, retaining its exact hypotheses. -/
+theorem euclidean_local_weak_poisson_schauder_of_representatives (hn:0<n)
+    {α:ℝ≥0}(hα:0<α)(hα₁:α<1) {R:ℝ}(hR:0<R)(c:Euclidean n)
+    (u f:Euclidean n→ℝ)
+    (A:BoundedHolder (Euclidean n) ℝ (m+1) α)(F:BoundedHolder (Euclidean n) ℝ m α)
+    (HA:EqOn (A:Euclidean n→ℝ) u (closedBall c (5*R/4)))
+    (HF:EqOn (F:Euclidean n→ℝ) f (closedBall c (5*R/4)))
+    (hweak:∀φ,IsSmoothTestOn (ball c (2*R)) φ→
+      (∫x,u x*Laplacian.laplacian φ x)=∫x,f x*φ x):
+    ∃U:BoundedHolder (Euclidean n) ℝ (m+2) α,EqOn (U:Euclidean n→ℝ) u (ball c R)∧
+      ∀x∈ball c R,Laplacian.laplacian (U:Euclidean n→ℝ) x=f x:=by
+  obtain ⟨_,_,H⟩:=euclidean_local_weak_poisson_schauder_of_representatives_quantitative
+    (m:=m) hn hα hα₁ hR c
+  obtain ⟨U,hU,hEq,_⟩:=H u f A F HA HF hweak
+  exact ⟨U,hU,hEq⟩
 
 /-- Actual higher interior weak Poisson regularity in every finite
 positive Euclidean dimension and every nonnegative order. A local
