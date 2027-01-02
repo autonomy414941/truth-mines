@@ -105,12 +105,14 @@ private theorem infiniteLapse_weighted_curvature {σ U V Y:E₂→ℝ} (θ:Plane
   let T:=tangentFrame 1 a θ
   have sn(f:Plane→ℝ):v q*frameD (normalFrame 1 F.k θ) f q=frameD N f q:=by
     unfold frameD
-    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 0).2,
-      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 1).2]
+    have E(i:OrbitSlot):v q*normalFrame 1 F.k θ q i=N q i:=
+      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 i).2
+    rw [mul_add,←mul_assoc,←mul_assoc,E 0,E 1]
   have st(f:Plane→ℝ):v q*frameD (tangentFrame 1 F.k θ) f q=frameD T f q:=by
     unfold frameD
-    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 0).1,
-      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 1).1]
+    have E(i:OrbitSlot):v q*tangentFrame 1 F.k θ q i=T q i:=
+      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 i).1
+    rw [mul_add,←mul_assoc,←mul_assoc,E 0,E 1]
   have hs(i:OrbitSlot):orbitD i F.k q=orbitD i a q+orbitD i (fun p=>Real.log (v p)) q:=
     directional_add_real _ ha (hv.log v0.ne')
   have hn:frameD N F.k q=frameD N a q+frameD N v q/v q:=by
@@ -237,10 +239,11 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     calc orbitD 1 E w=_:=d
       _ = _ :=by
         change 2*(u (φ w)*v (φ w))*(frameD NA F.k (φ w)-frameD TA θ (φ w))*E w=_
-        rw [show 2*(u (φ w)*v (φ w))*(frameD NA F.k (φ w)-frameD TA θ (φ w))=
-          2*u (φ w)*(v (φ w)*(frameD NA F.k (φ w)-frameD TA θ (φ w))) by ring,
+        have cur:v (φ w)*(frameD NA F.k (φ w)-frameD TA θ (φ w))=H (φ w):=
           infiniteLapse_weighted_curvature (U:=U) (Y:=Y) θ
-            ((ar _ hw).differentiableAt (by simp)) ((vr _ hw).differentiableAt (by simp)) pw]
+            ((ar _ hw).differentiableAt (by simp)) ((vr _ hw).differentiableAt (by simp)) pw
+        rw [show 2*(u (φ w)*v (φ w))*(frameD NA F.k (φ w)-frameD TA θ (φ w))=
+          2*u (φ w)*(v (φ w)*(frameD NA F.k (φ w)-frameD TA θ (φ w))) by ring,cur]
   have Ep:0<E z:=squared_speed_positive (μ:=1) (by norm_num) nz
   have Epos:∀ᶠ w in 𝓝 z,0<E w:=
     (planeD_regular (reg.of_le (by norm_num)) 0).continuousAt.eventually (eventually_ne_nhds nz) |>.mono
@@ -289,7 +292,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     field_simp [u0.ne']
   have N_eq:infiniteLapseFlowNormal U φ z=N q:=by
     funext i
-    fin_cases i <;> simp [infiniteLapseFlowNormal,velH.self_of_nhds,framePlane,smul_eq_mul,u0.ne',q,u]
+    fin_cases i <;> simp [infiniteLapseFlowNormal,velH.self_of_nhds,framePlane,smul_eq_mul,U0.ne',q,u]
   have Ang:infiniteLapseFlowAngular U V φ z=infiniteLapseAngularCurvature a v θ q:=by
     unfold infiniteLapseFlowAngular infiniteLapseAngularCurvature
     rw [N_eq]
@@ -309,9 +312,13 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     have A:HasDerivAt (fun t=>H (φ (z.1,t))/u (φ (z.1,t))) _ z.2:=HdP.div UdP u0.ne'
     convert A.congr_of_eventuallyEq R_slice using 1
     rw [II_eq,B_eq]
-    change frameD N H q-H q*frameD N u q/u q=_
-      at rate
-    rw [←rate]
+    change frameD N H q-H q*frameD N u q/u q=
+      -(infiniteLapseMeridianCurvature a θ q)^2-(infiniteLapseAngularCurvature a v θ q)^2-
+        2*(infiniteLapseTwistNormal a v y θ q)^2 at rate
+    have hrate:-(infiniteLapseMeridianCurvature a θ q^2+infiniteLapseAngularCurvature a v θ q^2)-
+        2*(infiniteLapseTwistNormal a v y θ q)^2=frameD N H q-H q*frameD N u q/u q:=by
+      linarith only [rate]
+    rw [hrate,show φ (z.1,z.2)=q from rfl]
     field_simp [u0.ne']
     ring
   refine ⟨Rder,?_,θ,hθ,N_eq,H_eq,II_eq,B_eq,velH.self_of_nhds⟩
@@ -327,7 +334,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     convert D using 1
     funext w
     simp only [E,infiniteLapseFlowSquaredSpeed,squaredMeridianSpeed,metric_pair_comparison,
-      conformalAreaPair,smul_apply,smul_eq_mul,flatAreaPair_apply]
+      conformalAreaPair,smul_apply,smul_eq_mul,flatAreaPair_apply,F]
   have Eder:=orbitD_time_section Ed
   have dd:=(Real.hasDerivAt_sqrt Ep.ne').comp z.2 Eder
   have den_eq:infiniteLapseFlowDensity σ U V Y φ=ᶠ[𝓝 z] fun w=>Real.sqrt (E w):=by
@@ -335,7 +342,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     have sq:=areaSpeed_sq 1 F hw (planeD 0 φ w)
     change (infiniteLapseFlowDensity σ U V Y φ w)^2=E w at sq
     rw [←sq]
-    exact (Real.sqrt_sq (show 0≤infiniteLapseFlowDensity σ U V Y φ w from areaSpeed_nonneg 1 F _ _)).symm
+    exact (Real.sqrt_sq (show 0 ≤ infiniteLapseFlowDensity σ U V Y φ w from areaSpeed_nonneg 1 F _ _)).symm
   have den_slice:(fun t=>infiniteLapseFlowDensity σ U V Y φ (z.1,t))=ᶠ[𝓝 z.2]
       fun t=>Real.sqrt (E (z.1,t)):=by
     have t:Tendsto (fun t:ℝ=>(z.1,t)) (𝓝 z.2) (𝓝 z):=
@@ -344,7 +351,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
   convert dd.congr_of_eventuallyEq den_slice using 1
   rw [Eq.self_of_nhds,H_eq,den_eq.self_of_nhds]
   have E0:=Real.sqrt_pos.2 Ep
-  change _=(u q*H q)*Real.sqrt (E z)
+  change (u q*H q)*Real.sqrt (E z)=1/(2*Real.sqrt (E z))*(2*u q*H q*E z)
   field_simp [E0.ne']
   rw [Real.sq_sqrt Ep.le]
 
