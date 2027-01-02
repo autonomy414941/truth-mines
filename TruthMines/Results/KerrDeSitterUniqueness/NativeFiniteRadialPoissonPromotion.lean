@@ -167,7 +167,7 @@ theorem exists_finiteLocal_doubleRadial_poisson_promotion
   have hs:closedBall (0:Euclidean n) (5*(b/4)/4)⊆closedBall 0 (b/2):=
     closedBall_subset_closedBall (by linarith)
   obtain ⟨W,hW,_,hWn⟩:=HS (p∘P) (f∘P) UL FL hps (hUL'.mono hs) (hFL'.mono hs)
-    (by simpa only [show 2*(b/4)=b/2 by ring] using hEq)
+    (by simpa only [Function.comp_def,P,show 2*(b/4)=b/2 by ring] using hEq)
   have hW':EqOn W (p∘P) (closedBall 0 (b/8)):=hW.mono (closedBall_subset_ball (by linarith))
   obtain ⟨Z,hZ,hZn⟩:=finiteLocal_doubleRadial_restrict J hJ P hP hα₁.le p (b/8)
     (fun d s hd hs=>hp.1 d s (by linarith) (by linarith))
@@ -222,7 +222,7 @@ theorem exists_finiteLocal_singleRadial_poisson_promotion
   have hs:closedBall (0:Euclidean n) (5*(b/4)/4)⊆closedBall 0 (b/2):=
     closedBall_subset_closedBall (by linarith)
   obtain ⟨W,hW,_,hWn⟩:=HS (p∘Q) (f∘Q) UL FL hps (hUL'.mono hs) (hFL'.mono hs)
-    (by simpa only [show 2*(b/4)=b/2 by ring] using hEq)
+    (by simpa only [Function.comp_def,Q,P,show 2*(b/4)=b/2 by ring] using hEq)
   have hW':EqOn W (p∘Q) (closedBall 0 (b/8)):=hW.mono (closedBall_subset_ball (by linarith))
   obtain ⟨Z,hZ,hZn⟩:=finiteLocal_singleRadial_restrict J hJ P hP hα₁.le p t (b/8)
     (fun d s hd hs=>hp d s (by linarith) (by linarith)) W hW'
