@@ -118,7 +118,7 @@ private theorem horizontalSaturated_bound {F:Fields}{R c:ℝ}(hc:0<c)
       · apply ContinuousLinearMap.ext
         intro w
         simp only [add_apply,smul_apply,smul_eq_mul]
-        norm_num [nsmul_eq_mul] <;> ring
+        norm_num [nsmul_eq_mul]; ring
     rw [D.fderiv]
     change |Real.sin z.2^2/(1+(z.1-p.1)^2)*v.1+
       2*Real.arctan (z.1-p.1)*Real.sin z.2*Real.cos z.2*v.2|≤_

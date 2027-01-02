@@ -59,7 +59,9 @@ private theorem duration_of_polar_bounds {c C d:ℝ}(hc:0<c)(hd:0≤d)
       linarith
     linarith [Real.neg_one_le_cos (γ t).val.2]
   rw [h] at lo hi
-  exact ⟨by simpa [t] using lo,by simpa [t] using hi⟩
+  change c*(1-(-1:ℝ))≤d at lo
+  change d≤C*(1-(-1:ℝ)) at hi
+  constructor <;> linarith
 
 /-- On every fixed interior fractional time interval, the recentered
 finite-strip geodesics have a uniform Lipschitz constant and bounded
@@ -129,11 +131,14 @@ theorem finiteAreaStrip_recentered_lipschitz {c C τ:ℝ}
     let u:ℕ→AreaUnitInterval:=fun i=>⟨s.val+(t.val-s.val)*((min i n:ℕ):ℝ)/(n:ℝ),by
       have h0:0≤((min i n:ℕ):ℝ)/(n:ℝ):=by positivity
       have h1:((min i n:ℕ):ℝ)/(n:ℝ)≤1:=(div_le_iff₀ hn0).2
-        (by simpa using (show ((min i n:ℕ):ℝ)≤(n:ℝ) from Nat.cast_le.mpr (min_le_right _ _)))
+        (by simpa only [one_mul,Nat.cast_le] using (min_le_right i n))
       have A:0≤(t.val-s.val)*(((min i n:ℕ):ℝ)/(n:ℝ)):=mul_nonneg (sub_nonneg.mpr hst) h0
       have B: (t.val-s.val)*(((min i n:ℕ):ℝ)/(n:ℝ))≤t.val-s.val:=
         (mul_le_mul_of_nonneg_left h1 (sub_nonneg.mpr hst)).trans_eq (mul_one _)
-      constructor <;> nlinarith [s.property.1,t.property.2,A,B]⟩
+      change 0≤s.val+(t.val-s.val)*((min i n:ℕ):ℝ)/(n:ℝ)∧
+        s.val+(t.val-s.val)*((min i n:ℕ):ℝ)/(n:ℝ)≤1
+      rw [mul_div_assoc]
+      constructor <;> linarith [s.property.1,t.property.2,A,B]⟩
     have u0:u 0=s:=by apply Subtype.ext;simp [u]
     have un:u n=t:=by
       apply Subtype.ext
@@ -143,7 +148,7 @@ theorem finiteAreaStrip_recentered_lipschitz {c C τ:ℝ}
     have uu(i:ℕ):(u i).val∈Icc τ (1-τ):=by
       have h0:0≤((min i n:ℕ):ℝ)/(n:ℝ):=by positivity
       have h1:((min i n:ℕ):ℝ)/(n:ℝ)≤1:=(div_le_iff₀ hn0).2
-        (by simpa using (show ((min i n:ℕ):ℝ)≤(n:ℝ) from Nat.cast_le.mpr (min_le_right _ _)))
+        (by simpa only [one_mul,Nat.cast_le] using (min_le_right i n))
       have A:0≤(t.val-s.val)*(((min i n:ℕ):ℝ)/(n:ℝ)):=mul_nonneg (sub_nonneg.mpr hst) h0
       have B: (t.val-s.val)*(((min i n:ℕ):ℝ)/(n:ℝ))≤t.val-s.val:=
         (mul_le_mul_of_nonneg_left h1 (sub_nonneg.mpr hst)).trans_eq (mul_one _)
@@ -157,7 +162,7 @@ theorem finiteAreaStrip_recentered_lipschitz {c C τ:ℝ}
       have e:(u (i+1)).val-(u i).val=(t.val-s.val)/(n:ℝ):=by
         change (s.val+(t.val-s.val)*((min (i+1) n:ℕ):ℝ)/(n:ℝ))-
           (s.val+(t.val-s.val)*((min i n:ℕ):ℝ)/(n:ℝ))=_
-        rw [min_eq_left iN.le,min_eq_left (Nat.succ_le_of_lt iN),Nat.cast_add,Nat.cast_one]
+        rw [min_eq_left iN.le,min_eq_left (Nat.succ_le_of_lt iN),Nat.cast_succ]
         ring
       have ae:|(u i).val-(u (i+1)).val|=(t.val-s.val)/(n:ℝ):=by
         rw [abs_sub_comm, e,abs_of_nonneg (div_nonneg (sub_nonneg.mpr hst) hn0.le)]
@@ -180,7 +185,6 @@ theorem finiteAreaStrip_recentered_lipschitz {c C τ:ℝ}
       _=K*d*(t.val-s.val):=by
         simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]
         field_simp [hn0.ne']
-        ring
       _≤L*(t.val-s.val):=mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left dhi hK.le) (sub_nonneg.mpr hst)
   have all(s t:AreaUnitInterval)(hs:s.val∈Icc τ (1-τ))(ht:t.val∈Icc τ (1-τ)):
       dist (Q s) (Q t)≤L*|s.val-t.val|:=by
@@ -190,15 +194,18 @@ theorem finiteAreaStrip_recentered_lipschitz {c C τ:ℝ}
       exact ordered t s ht hs (le_of_not_ge h)
   refine ⟨all,?_⟩
   intro s hs
-  have hm:areaParameterMidpoint.val∈Icc τ (1-τ):=⟨hτ'.le,by linarith⟩
+  have hm:areaParameterMidpoint.val∈Icc τ (1-τ):=by
+    change τ≤(1:ℝ)/2∧(1:ℝ)/2≤1-τ
+    constructor <;> linarith
   have E:=all s areaParameterMidpoint hs hm
   have Qmid:‖Q areaParameterMidpoint‖≤Real.pi:=by
     unfold Q areaRecenteredPoint
     rw [Prod.norm_def]
     change max |(P areaParameterMidpoint).1-(P areaParameterMidpoint).1|
       |(P areaParameterMidpoint).2-0|≤Real.pi
-    rw [sub_self,abs_zero,sub_zero,abs_of_nonneg (γ (areaScaledParameter hd areaParameterMidpoint)).property.2.1]
-    exact max_le Real.pi_pos.le (γ (areaScaledParameter hd areaParameterMidpoint)).property.2.2
+    have hy:(P areaParameterMidpoint).2∈Icc 0 Real.pi:=(γ (areaScaledParameter hd areaParameterMidpoint)).property.2
+    rw [sub_self,abs_zero,sub_zero,abs_of_nonneg hy.1]
+    exact max_le Real.pi_pos.le hy.2
   have hab:|s.val-areaParameterMidpoint.val|≤1:=by
     change |s.val-1/2|≤1
     exact abs_le.mpr ⟨by linarith [s.property.1],by linarith [s.property.2]⟩
