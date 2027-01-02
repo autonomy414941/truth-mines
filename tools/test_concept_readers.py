@@ -1,4 +1,4 @@
-"""Regression tests for the inactive dual-layout readers."""
+"""Regression tests for the dual-layout admission."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,9 @@ import tempfile
 import unittest
 
 from check_concepts import inventory_from_audit, read_graph, validate_index
-from check_submission import check_lean_static_text
+from check_submission import check_lean_static_text, resolve_targets, run_submission_checks
+from concept_contract import audit_digest, pinned_claims
+import concept_import_probe
 from lean_targets import build_groups, package_name, select_targets
 from verify_lean import build_claim_audit_data, merge_claim_audit_fragments, render_claim_audit_markdown, verify_files
 
@@ -45,8 +47,56 @@ class Readers(unittest.TestCase):
                         methods=[dict(module=OWNER+".Proof.Step")],
                         sources=[dict(kind="repository", url="https://example.org/a", locator="1")])
 
-    def test_production_still_closed(self):
-        self.assertTrue(any(f.severity == "error" for f in check_lean_static_text("module\n", S)))
+    def test_admission_and_mixed_change(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        self.write("landmarks/moments.json", json.dumps(self.pin))
+        self.write("TruthMines/Results/Old/Statement.lean", "module\n")
+        self.write("TruthMines/Results/Old/Solution.lean", "module\nimport TruthMines.Results.Old.Statement\n")
+        legacy = "TruthMines/Results/Old/Helper.lean"
+        self.write(legacy, "module\n")
+        targets = resolve_targets(self.root, [P, legacy])
+        report = run_submission_checks(self.root, targets)
+        self.assertTrue(report.passed, report.errors)
+        self.write(legacy, f"module\nimport {OWNER}.Proof.Step\n")
+        self.assertFalse(run_submission_checks(self.root, targets).passed)
+        self.assertTrue(check_lean_static_text(f"module\nimport {OWNER}.Theorem\n", legacy))
+        self.assertTrue(check_lean_static_text("module\n", PREFIX + "/Junk.lean"))
+
+    def test_index_only_and_delete_only_select_both_roots(self):
+        pin = "landmarks/moments.json"
+        self.write(pin, json.dumps(self.pin))
+        for changed, deleted in [([pin], []), ([], [pin])]:
+            self.assertEqual(set(select_targets(self.root, changed, deleted).files), {S, T})
+
+    def test_revision_and_plan_reconciliation(self):
+        self.write("landmarks/moments.json", json.dumps(self.pin))
+        refs = dict(head="head", tree="tree", base="base")
+        digest = audit_digest([P, S, T], pinned_claims(self.root), refs)
+        path = self.root / "part.json"
+        part = dict(changed=[P], downstream=[S, T], results=self.rows, smoke_only=False,
+                    version=1, revision=refs)
+
+        def merge(**updates):
+            path.write_text(json.dumps({**part, **updates}))
+            return merge_claim_audit_fragments([path], expected_concepts=digest)
+
+        self.assertEqual(merge()["concept_audit"]["revision"], refs)
+        with self.assertRaises(ValueError):
+            merge_claim_audit_fragments([], expected_concepts=digest)
+        for update in [dict(version=2), dict(smoke_only=True), dict(results=self.rows[::2]),
+                       dict(changed=[], results=self.rows[::2]),
+                       *[dict(revision={**refs, key: "stale"}) for key in refs]]:
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                merge(**update)
+        self.pin["questions"][0]["claim"] = OWNER + ".Claim.other"
+        self.write("landmarks/moments.json", json.dumps(self.pin))
+        digest = audit_digest([P, S, T], pinned_claims(self.root), refs)
+        with self.assertRaises(ValueError):
+            merge()
+
+    @unittest.skipUnless(shutil.which("lean"), "Lean required")
+    def test_instance_and_simp_visibility(self):
+        concept_import_probe.main()
 
     def test_header_fails_closed(self):
         for bad in ["import all Mathlib.Init", "meta import Mathlib.Init", "import\nMathlib.Init",
@@ -118,20 +168,25 @@ class Readers(unittest.TestCase):
         bad = "TruthMines.Analysis.Wrong"
         self.write("TruthMines/Analysis/Wrong/Statement.lean",
                    f"module\n@[expose] public section\ndef {bad}.Claim.bound : Prop := True\n"
+                   f"def {bad}.hidden : {bad}.Claim.bound := trivial\n"
                    f"theorem {bad}.helper : True := trivial\n")
         self.write("TruthMines/Analysis/Wrong/Theorem.lean",
                    f"module\npublic import {bad}.Statement\npublic theorem {bad}.bound : True := trivial\n")
-        build = subprocess.run(["lake", "build", OWNER+".Theorem", bad+".Theorem"], cwd=self.root,
+        leaked = "TruthMines/Analysis/Wrong/Proof/Leak.lean"
+        self.write(leaked, f"module\npublic import {OWNER}.Proof.Step\n")
+        build = subprocess.run(["lake", "build", OWNER+".Theorem", bad+".Theorem", bad+".Proof.Leak"], cwd=self.root,
                                capture_output=True, text=True, timeout=120)
         self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
         paths = [self.root / rel for rel in [S, T, "TruthMines/Analysis/Wrong/Statement.lean",
-                                             "TruthMines/Analysis/Wrong/Theorem.lean"]]
+                                             "TruthMines/Analysis/Wrong/Theorem.lean", leaked]]
         for compiled in (True, False):
             with self.subTest(compiled=compiled):
                 rows = verify_files(paths, compiled=compiled, require_compiled=compiled)
-                self.assertEqual([r.passed for r in rows], [True, True, False, False],
+                self.assertEqual([r.passed for r in rows], [True, True, False, False, False],
                                  [r.errors for r in rows])
                 self.assertIn(CLAIM, rows[0].claim_bodies)
                 self.assertIn(THM, rows[1].claim_bodies)
                 self.assertIn("Proof declaration", str(rows[2].errors))
+                self.assertIn("Proof-valued definition", str(rows[2].errors))
                 self.assertIn("exact type", str(rows[3].errors))
+                self.assertIn("Disallowed concept import", str(rows[4].errors))

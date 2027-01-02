@@ -369,7 +369,7 @@ class CommandLineTests(_RepoTestCase):
         )
         self.assertEqual(
             output_path.read_text(encoding="utf-8"),
-            "has_targets=true\nchanged_count=2\ndownstream_count=2\ndag_mode=false\nhas_foundation=false\nshard_count=1\nshards=[0]\n",
+            "has_targets=true\nchanged_count=2\ndownstream_count=2\nconcept_audit=none\ndag_mode=false\nhas_foundation=false\nshard_count=1\nshards=[0]\n",
         )
         self.assertIn("Lean targets: 2 changed, 2 downstream", stdout.getvalue())
         self.assertIn("downstream TruthMines/Beta (1 module(s))", stdout.getvalue())

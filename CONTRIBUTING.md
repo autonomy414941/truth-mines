@@ -9,9 +9,11 @@ Read [AGENTS.md](AGENTS.md) for the mission, significance bar, consolidation, an
 - **Layout and globs.** `lakefile.toml` discovers `TruthMines/` modules automatically via globs. Keep temporary scratch files outside `TruthMines/` and never commit `.lake/` build artifacts.
 - **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `REVIEW.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
 
-## Result package layout (`TruthMines/Results/<Pkg>/`)
+## Legacy result package layout (`TruthMines/Results/<Pkg>/`)
 
-Shared classical infrastructure lives under `TruthMines/Core/<Subject>/`. Every result package lives under `TruthMines/Results/<Pkg>/`; top-level Lean files or packages outside `Core/` and `Results/` are blocked by `tools/check_submission.py`.
+Legacy foundations live under `TruthMines/Core/<Subject>/` and legacy results
+under `TruthMines/Results/<Pkg>/`. For other domains follow the
+[concept workflow](#concept-workflow).
 
 Every package under `TruthMines/Results/<Pkg>/` separates its formal specification from its proof:
 
@@ -96,13 +98,14 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces
 
 Truth Mines is a public repository. Never commit secrets, credentials, tokens, private hostnames or non-documentation IP addresses, local absolute paths, compiled binaries, or `__pycache__` directories.
 
-## Proposed concept workflow (inactive)
+## Concept workflow
 
-The current layout remains mandatory until the [rollout](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md)
-enables dual admission. A PR cannot opt itself in through labels, metadata
-or workflow edits. Once enabled, apply [the concept contract](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/ARCHITECTURE.md)
-to new concept paths. Keep existing packages on their current checks until
-their own reviewed move.
+Use [the concept contract](ARCHITECTURE.md) for
+`TruthMines/<Domain>/<Concept>/` outside `Core/` and `Results/`. The path
+determines the checks. No imports cross between layouts. A migration PR
+must account for each old name, all its users and references, and preserve
+the proposition and proof strength. Move a closed component in one change.
+Keep packages with active consumers on their existing paths.
 
 | Contribution | Evidence per advertised claim |
 | --- | --- |
@@ -111,14 +114,16 @@ their own reviewed move.
 | Unification | Two distinct current uses, common principle and the arguments or assumptions eliminated |
 | Reduction or consolidation | Named endpoints, direction, hypotheses, use sites and preserved guarantees |
 
-Add a [landmark](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md#landmark-format-v1) for each new
+Add a [landmark](docs/concept-migration.md#landmark-format-v1) for each new
 claim. Distinguish question authors, solvers and formalizers. Cite prior
-answers and credit external proofs. Repeat the primary-source checks below
+answers and credit external proofs. Repeat the primary-source checks above
 for new headlines. For pure refactors check the original citations and the
 preservation of meaning and proof strength.
 
 Apply the same Ready workflow, including targeted builds, compiled audits,
 tool tests and the applicable certificate tiers. Include the expanded claim
 reports for both layouts in a mixed PR and verify all pins for the exact
-head. A successful rehearsal alone cannot qualify a change for submission.
-Separate the maintainer-reviewed admission machinery from the pilot.
+head. Use a complete checkout. Build and verify both public roots in the
+plan, even for changes limited to private proofs or the historical index.
+For an independent full check, build all concept gateways and run
+`python3 -E -B -O tools/check_concepts.py`. The full check is optional.

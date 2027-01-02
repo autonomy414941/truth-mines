@@ -1,4 +1,4 @@
-"""Shared readers for the concept rehearsal and paired audit reports.
+"""Shared readers for concept admission and paired audit reports.
 
 The caller supplies complete module headers and audited claim names. This model
 does not parse Lean or JSON, attest a declaration, or validate source metadata.
@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
+import hashlib
+import json
+from pathlib import Path
 import re
 
 
@@ -179,3 +182,36 @@ def require_pairs(planned, results) -> dict[str, set[str]]:
             raise ValueError(f"Unpaired claims for {owner}")
         inventory[owner + ".Statement"] = names
     return inventory
+
+
+def pinned_claims(root: Path) -> dict[str, set[str]]:
+    """Read the expected names. The static gate separately checks the complete schema."""
+    inventory: dict[str, set[str]] = {}
+    index = root / "landmarks"
+    if index.is_symlink():
+        raise ValueError("Symlink in landmark root")
+    for path in index.glob("*.json"):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Invalid landmark path {path.name}")
+        for q in json.loads(path.read_text(encoding="utf-8"))["questions"]:
+            inventory.setdefault(q["module"], set()).add(q["claim"])
+    return inventory
+
+
+def audit_digest(files, inventory: dict[str, set[str]], revision: dict[str, str]) -> str:
+    """Bind the unsharded target list and indexed names to one resolved checkout."""
+    planned = sorted(files)
+    paths = [p for p in planned if concept_role(p)]
+    if not paths:
+        return "none"
+    if len(paths) != len(set(paths)):
+        raise ValueError("Duplicate concept target")
+    claims = {}
+    for path in paths:
+        role = concept_role(path)
+        module = role.owner + ".Statement"
+        if not inventory.get(module):
+            raise ValueError(f"Missing claims for {module}")
+        claims[module] = sorted(inventory[module])
+    data = json.dumps([1, revision, planned, claims], sort_keys=True).encode()
+    return hashlib.sha256(data).hexdigest()

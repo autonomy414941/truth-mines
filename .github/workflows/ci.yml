@@ -33,7 +33,8 @@ jobs:
       base_sha: ${{ steps.resolve.outputs.base_sha }}
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
-      run_lean: ${{ steps.classify.outputs.run_lean }}
+      run_lean: ${{ (steps.classify.outputs.run_lean == 'true' || steps.lean-targets.outputs.has_targets == 'true') && 'true' || 'false' }}
+      concept_audit: ${{ steps.lean-targets.outputs.concept_audit }}
       run_heavy_certificates: ${{ steps.certs-standard.outputs.run_heavy_certificates == 'true' && 'true' || 'false' }}
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
@@ -151,7 +152,7 @@ jobs:
 
           lean_tools = {
               "tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py",
-              "tools/concept_contract.py", "tools/test_concept_readers.py",
+              "tools/concept_contract.py", "tools/test_concept_readers.py", "tools/concept_import_probe.py",
           }
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           run_certificates = any(p.startswith("certificates/") for p in all_paths)
@@ -757,6 +758,8 @@ jobs:
       # while Lean elaborates its importers and can add sorryAx or other axioms to them.
       - &verify
         name: Verify changed and downstream Lean files
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         if: steps.select.outputs.has_targets == 'true' && steps.select.outputs.run_verify == 'true'
         run: |
           set -euo pipefail
@@ -859,8 +862,7 @@ jobs:
                       and parts[3] in ("Statement.lean", "Solution.lean")
                   )
                   concept = concept_role(rel)
-                  keep_pair = concept is not None and concept.kind in {"Statement", "Theorem"}
-                  if rel in changed_set or is_changed_pkg_spec or keep_pair:
+                  if rel in changed_set or is_changed_pkg_spec or concept is not None:
                       compact = dict(item)
                       compact["file"] = rel
                       compact.pop("stdout", None)
@@ -876,6 +878,12 @@ jobs:
               part_path.write_text(
                   json.dumps(
                       {
+                          "version": 1,
+                          "revision": {
+                              "base": os.environ["BASE_SHA"],
+                              "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                              "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
+                          },
                           "smoke_only": bool(plan.get("smoke_only", False)),
                           "changed": plan["changed"],
                           "downstream": plan["downstream"],
@@ -1175,9 +1183,16 @@ jobs:
       - name: Render claim audit view
         id: claim-audit
         if: success() && needs.static-checks.outputs.run_lean == 'true'
+        env:
+          EXPECTED_CONCEPTS: ${{ needs.static-checks.outputs.concept_audit }}
         run: |
           set -euo pipefail
-          python3 -E -B tools/verify_lean.py             --format-claim-audit "${RUNNER_TEMP}/claim-audit-parts"             --claim-audit-md "${RUNNER_TEMP}/claim-audit-view/CLAIM_AUDIT.md"             --claim-audit-json "${RUNNER_TEMP}/claim-audit-view/claim-audit.json"             --github-step-summary             --github-output "$GITHUB_OUTPUT"
+          python3 -E -B tools/verify_lean.py \
+            --format-claim-audit "$RUNNER_TEMP/claim-audit-parts" \
+            --expected-concepts "$EXPECTED_CONCEPTS" \
+            --claim-audit-md "$RUNNER_TEMP/claim-audit-view/CLAIM_AUDIT.md" \
+            --claim-audit-json "$RUNNER_TEMP/claim-audit-view/claim-audit.json" \
+            --github-step-summary --github-output "$GITHUB_OUTPUT"
 
       - name: Upload claim audit view
         if: success() && needs.static-checks.outputs.run_lean == 'true' && steps.claim-audit.outputs.has_claim_audit == 'true'

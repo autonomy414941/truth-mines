@@ -9,11 +9,12 @@
 - Write project documentation in English.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for pull request, prior-art, and verification workflows, and [REVIEW.md](REVIEW.md) for review criteria.
 
-## Concept submissions (proposed, inactive until dual admission)
+## Concept submissions
 
-Apply this section only to concept paths after the maintainer cutover
-in [the migration plan](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md). Current rules still
-govern all legacy files, even in a mixed change.
+Apply the following contribution tests to `TruthMines/<Domain>/<Concept>/`
+outside the reserved `Core/` and `Results/` roots. The rules above still
+govern all legacy files, even in a mixed change. Follow the
+[concept contract](ARCHITECTURE.md) and [review criteria](REVIEW.md).
 
 - Require each advertised claim to deliver a substantive external advance,
   a sharp counterexample to a meaningful weakening, faithful verification

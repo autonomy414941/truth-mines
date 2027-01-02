@@ -50,7 +50,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 # The submission gate owns the Lean header parser; reuse it so both gates agree.
 from check_submission import _extract_lean_header_imports_from_lines  # noqa: E402
-from concept_contract import audit_pair, concept_role  # noqa: E402
+from concept_contract import audit_digest, audit_pair, concept_role, pinned_claims  # noqa: E402
 
 LOCAL_ROOT = "TruthMines"
 SMOKE_FILE = "TruthMines/Core/NumberTheory/ModPow.lean"
@@ -864,21 +864,26 @@ def select_targets(
     `changed_paths` are the paths that the diff adds, copies, modifies, or renames
     to; `deleted_paths` are the paths that it deletes or renames away.
     """
+    changed_paths, deleted_paths = set(changed_paths), set(deleted_paths)
+    pins_changed = any(p.startswith("landmarks/") for p in changed_paths | deleted_paths)
     changed = sorted({p for p in changed_paths if is_verifiable_lean(p) and (root / p).is_file()})
     deleted_modules = sorted({m for p in deleted_paths if (m := module_name(p)) is not None})
-    smoke_only = not changed and lean_config_changed and (root / SMOKE_FILE).is_file()
+    smoke_only = not changed and not pins_changed and lean_config_changed and (root / SMOKE_FILE).is_file()
     downstream: list[str] = []
     if smoke_only:
         changed = [SMOKE_FILE]
     else:
         changed_modules = {m for p in changed if (m := module_name(p)) is not None}
         seeds = changed_modules | set(deleted_modules)
-        if seeds:
+        if seeds or pins_changed:
             graph = local_import_graph(root)
             affected = downstream_files(graph, seeds) | set(changed)
             # A private proof edit must still audit the declaration and gateway.
             # Do not propagate synthetic changes through the public interface.
             partners = {p for f in affected for p in audit_pair(f)}
+            if pins_changed:
+                # The old pin may have supplied the last reference to a claim.
+                partners.update(p for f in graph if f.endswith("/Statement.lean") for p in audit_pair(f))
             missing = partners - graph.keys()
             if missing:
                 raise ValueError(f"Incomplete concept, missing {sorted(missing)}")
@@ -1067,6 +1072,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.shard_index is not None:
                 fh.write("run_verify=true\n")
             if planned_shards is not None:
+                digest = "none"
+                if any(concept_role(p) for p in targets.files):
+                    def revision(ref: str) -> str:
+                        return subprocess.check_output(["git", "rev-parse", "--verify", ref],
+                                                       cwd=args.root, text=True).strip()
+                    refs = {"base": revision(args.base), "head": revision("HEAD"), "tree": revision("HEAD^{tree}")}
+                    digest = audit_digest(targets.files, pinned_claims(args.root), refs)
+                fh.write(f"concept_audit={digest}\n")
                 fh.write(f"dag_mode={str(dag_mode).lower()}\n")
                 fh.write(f"has_foundation={str(has_foundation).lower()}\n")
                 fh.write(f"shard_count={planned_shards}\n")

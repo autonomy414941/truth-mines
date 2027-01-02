@@ -1,4 +1,4 @@
-"""Rehearse the concept layout on a built checkout. No production opt-in."""
+"""Validate concept admission and reconcile landmark claims against compiled declarations."""
 
 from __future__ import annotations
 
@@ -9,9 +9,13 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
-import check_submission as static
-from concept_contract import Edge, check_pointers, classify, require_pairs, validate_graph
-from lean_targets import local_import_graph, module_name, module_path
+if __package__:
+    from . import check_submission as static
+    from .lean_targets import local_import_graph, module_name, module_path
+else:
+    import check_submission as static
+    from lean_targets import local_import_graph, module_name, module_path
+from concept_contract import Edge, check_pointers, classify, pinned_claims, require_pairs, validate_graph
 from verify_certificates import load_manifest
 
 
@@ -21,14 +25,17 @@ def strict_header(root: Path, rel: str) -> list[Edge]:
         raise ValueError(f"Symlink in concept path {rel}")
     text = path.read_text(encoding="utf-8")
     stripped = static.strip_lean_comments_and_strings(text)
-    findings = static.check_lean_static_text(text, rel, root=root, stripped_text=stripped,
-                                             concept_rehearsal=True)
+    findings = static.check_lean_static_text(text, rel, root=root, stripped_text=stripped)
     for finding in findings:
         if finding.severity == "error":
             raise ValueError(f"{rel}:{finding.line} {finding.message}")
     lines = [line.strip() for line in stripped.splitlines() if line.strip()]
     if not lines or lines[0] != "module":
         raise ValueError(f"Expected module in {rel}")
+    if rel.endswith("/Theorem.lean") and re.search(
+            r"@\s*\[|\b(?:attribute|instance|syntax|macro|notation|infix[lr]?|prefix|postfix|export|elab)\b",
+            stripped):
+        raise ValueError(f"Unexpected public machinery in gateway {rel}")
     edges = []
     body = False
     for line in lines[1:]:
@@ -160,14 +167,33 @@ def validate_index(root: Path, graph: dict, inventory: dict, tracked: set[str]) 
     return len(ids)
 
 
-def main() -> None:
-    root = Path.cwd().resolve()
+def complete_graph(root: Path) -> dict[str, list[Edge]]:
     if not (root / "TruthMines").is_dir():
         raise ValueError("Run in a complete checkout at the repository root")
-    listing = subprocess.check_output(["git", "ls-files", "-t", "-z", "--", "TruthMines"], text=True)
+    listing = subprocess.check_output(["git", "ls-files", "-t", "-z", "--", "TruthMines", "landmarks"], cwd=root, text=True)
     if any(name.startswith("S ") for name in listing.split("\0")):
         raise ValueError("A sparse checkout cannot establish graph coverage")
-    graph = read_graph(root)
+    return read_graph(root)
+
+
+def check_index(root: Path, graph: dict, inventory: dict) -> int:
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "papers"],
+                                          cwd=root, text=True).split("\0"))
+    return validate_index(root, graph, inventory, tracked)
+
+
+def check_static(root: Path) -> None:
+    graph = complete_graph(root)
+    inventory = pinned_claims(root)
+    check_index(root, graph, inventory)
+    for module in graph:
+        if classify(module).kind == "Statement" and not inventory.get(module):
+            raise ValueError(f"Missing landmark for {module}")
+
+
+def main() -> None:
+    root = Path.cwd().resolve()
+    graph = complete_graph(root)
     files = sorted(module_path(m) for m in graph if not classify(m).legacy)
     results = []
     for i in range(0, len(files), 32):
@@ -177,9 +203,8 @@ def main() -> None:
             raise ValueError(f"Compiled audit failed. {proc.stdout[-1800:]}")
         results.extend(json.loads(proc.stdout)["results"])
     inventory = inventory_from_audit(graph, results)
-    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "papers"], text=True).split("\0"))
-    count = validate_index(root, graph, inventory, tracked)
-    print(f"Rehearsal passed. Modules={len(graph)}, concept files={len(files)}, "
+    count = check_index(root, graph, inventory)
+    print(f"Concept audit passed. Modules={len(graph)}, concept files={len(files)}, "
           f"claims={sum(map(len, inventory.values()))}, landmarks={count}.")
 
 
@@ -187,4 +212,4 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyError, ValueError, OSError, TypeError) as exc:
-        sys.exit(f"Concept rehearsal failed: {exc}")
+        sys.exit(f"Concept audit failed: {exc}")

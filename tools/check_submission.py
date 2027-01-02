@@ -5,7 +5,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Certificate Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts)
-- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`, `#print axioms`, `Core/` layout/subject/namespace/isolation checks, top-level package blocking outside `Core/` and `Results/`, and `Results/<Pkg>/` statement/solution layout and `module` header checks)
+- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`, `#print axioms`, `Core/` layout/subject/namespace/isolation checks, concept and landmark validation, and `Results/<Pkg>/` statement/solution layout and `module` header checks)
 
 Usage:
     python3 tools/check_submission.py certificates/krzyz-eighth-exact
@@ -638,7 +638,6 @@ def check_lean_static_text(
     stripped_text: str | None = None,
     root: Path | None = None,
     require_subject_namespace: bool = False,
-    concept_rehearsal: bool = False,
 ) -> list[Finding]:
     """Run static Lean hygiene checks on a single file's text."""
     findings = _scan_raw_lean_directives(text, rel_path)
@@ -650,8 +649,12 @@ def check_lean_static_text(
         findings.extend(local_findings)
     stripped = strip_lean_comments_and_strings(text) if stripped_text is None else stripped_text
 
-    # Only the independent rehearsal calls this route. No submission flag enables it.
-    is_concept = concept_rehearsal and verify_lean.concept_role(rel_path) is not None
+    is_concept = verify_lean.concept_role(rel_path) is not None
+    if is_results:
+        for lineno, mod in header_imports:
+            if verify_lean.concept_role(mod.replace(".", "/") + ".lean") is not None:
+                findings.append(Finding("lean_static", "error", rel_path,
+                                        f"Cross-layout import of `{mod}`", lineno))
     if rel_path.startswith("TruthMines/") and rel_path.endswith(".lean") and not (is_core or is_results or is_concept):
         parts = rel_path.split("/")
         top_pkg = parts[1][: -len(".lean")] if len(parts) == 2 else parts[1]
@@ -663,7 +666,7 @@ def check_lean_static_text(
                 line=1,
                 message=(
                     f"Top-level package `TruthMines/{top_pkg}` outside `TruthMines/Core/` and "
-                    "`TruthMines/Results/` is disallowed. Place result packages under "
+                    "`TruthMines/Results/` is disallowed unless it follows the concept layout. Place result packages under "
                     "`TruthMines/Results/<Pkg>/` (with `Statement.lean` and `Solution.lean`) or "
                     "shared foundations under `TruthMines/Core/<Subject>/`."
                 ),
@@ -1611,7 +1614,7 @@ def _walk_directory_files(directory: Path) -> list[Path]:
 
 def _git_changed_files(root: Path, diff_base: str) -> list[Path]:
     diff_proc = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", "--diff-filter=ACMR", diff_base],
+        ["git", "-C", str(root), "diff", "-z", "--no-renames", "--name-only", "--diff-filter=ACMRT", diff_base],
         capture_output=True,
         text=True,
         check=False,
@@ -1621,7 +1624,7 @@ def _git_changed_files(root: Path, diff_base: str) -> list[Path]:
         raise ValueError(f"git diff against `{diff_base}` failed: {detail}")
 
     untracked_proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"],
+        ["git", "-C", str(root), "ls-files", "-z", "--others", "--exclude-standard"],
         capture_output=True,
         text=True,
         check=False,
@@ -1632,11 +1635,12 @@ def _git_changed_files(root: Path, diff_base: str) -> list[Path]:
 
     paths: list[Path] = []
     seen: set[Path] = set()
-    for line in (*diff_proc.stdout.splitlines(), *untracked_proc.stdout.splitlines()):
-        rel = line.strip()
+    for rel in (*diff_proc.stdout.split("\0"), *untracked_proc.stdout.split("\0")):
         if not rel:
             continue
         candidate = (root / rel).resolve()
+        if (rel == "landmarks" or rel.startswith("landmarks/") or verify_lean.concept_role(rel)) and candidate != root / rel:
+            raise ValueError(f"Symlink in concept or landmark path {rel}")
         if candidate.is_file() and candidate not in seen:
             seen.add(candidate)
             paths.append(candidate)
@@ -1645,7 +1649,7 @@ def _git_changed_files(root: Path, diff_base: str) -> list[Path]:
 
 def _git_added_files(root: Path, diff_base: str) -> set[Path]:
     diff_proc = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", "--diff-filter=A", diff_base],
+        ["git", "-C", str(root), "diff", "-z", "--name-only", "--diff-filter=A", diff_base],
         capture_output=True,
         text=True,
         check=False,
@@ -1655,7 +1659,7 @@ def _git_added_files(root: Path, diff_base: str) -> set[Path]:
         raise ValueError(f"git diff against `{diff_base}` failed: {detail}")
 
     untracked_proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"],
+        ["git", "-C", str(root), "ls-files", "-z", "--others", "--exclude-standard"],
         capture_output=True,
         text=True,
         check=False,
@@ -1665,8 +1669,7 @@ def _git_added_files(root: Path, diff_base: str) -> set[Path]:
         raise ValueError(f"git ls-files failed: {detail}")
 
     paths: set[Path] = set()
-    for line in (*diff_proc.stdout.splitlines(), *untracked_proc.stdout.splitlines()):
-        rel = line.strip()
+    for rel in (*diff_proc.stdout.split("\0"), *untracked_proc.stdout.split("\0")):
         if not rel:
             continue
         candidate = (root / rel).resolve()
@@ -1677,7 +1680,7 @@ def _git_added_files(root: Path, diff_base: str) -> set[Path]:
 
 def _git_deleted_paths(root: Path, diff_base: str) -> frozenset[str]:
     diff_proc = subprocess.run(
-        ["git", "-C", str(root), "diff", "--no-renames", "--name-only", "--diff-filter=D", diff_base],
+        ["git", "-C", str(root), "diff", "-z", "--no-renames", "--name-only", "--diff-filter=D", diff_base],
         capture_output=True,
         text=True,
         check=False,
@@ -1685,11 +1688,7 @@ def _git_deleted_paths(root: Path, diff_base: str) -> frozenset[str]:
     if diff_proc.returncode != 0:
         detail = _summarize_output(diff_proc.stdout, diff_proc.stderr)
         raise ValueError(f"git diff against `{diff_base}` failed: {detail}")
-    return frozenset(
-        line.strip()
-        for line in diff_proc.stdout.splitlines()
-        if line.strip()
-    )
+    return frozenset(filter(None, diff_proc.stdout.split("\0")))
 
 
 def resolve_targets(
@@ -1779,6 +1778,20 @@ def run_submission_checks(
     for check_name, runner in check_plan:
         checks_run.append(check_name)
         findings.extend(runner())
+
+    touched = {_rel_posix(resolved_root, f) for f in resolved.files} | resolved.deleted_paths
+    if (any(verify_lean.concept_role(p) or p == "landmarks" or p.startswith("landmarks/") for p in touched)
+            or ((resolved_root / "landmarks").exists()
+                and any(p.startswith(("papers/", "certificates/")) for p in touched))):
+        checks_run.append("concepts")
+        if __package__:
+            from .check_concepts import check_static
+        else:
+            from check_concepts import check_static
+        try:
+            check_static(resolved_root)
+        except (KeyError, ValueError, OSError, TypeError, subprocess.CalledProcessError) as exc:
+            findings.append(Finding("concepts", "error", "TruthMines", str(exc)))
 
     return SubmissionReport(
         root=str(resolved_root),

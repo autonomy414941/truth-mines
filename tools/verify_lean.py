@@ -30,9 +30,9 @@ import time
 from typing import Iterable, Sequence
 
 if __package__:
-    from .concept_contract import concept_role, require_pairs
+    from .concept_contract import audit_digest, concept_role, require_pairs
 else:
-    from concept_contract import concept_role, require_pairs
+    from concept_contract import audit_digest, concept_role, require_pairs
 
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
@@ -1455,6 +1455,10 @@ def render_claim_audit_markdown(
     has_concepts = any(isinstance(item, dict) and "/" in str(item.get("package", ""))
                        for item in results_packages)
     lines: list[str] = ["# Kernel-Expanded Claim Audit View", ""]
+    if audit := audit_data.get("concept_audit"):
+        rev = audit["revision"]
+        lines.extend([f"Verified head `{rev['head']}` against `{rev['base']}`, tree `{rev['tree']}`.",
+                      "See `claim-audit.json` in the same artifact for the full declaration inventory.", ""])
     changed_n = int(summary.get("changed_files", 0) or 0)
     pkg_n = int(summary.get("results_packages", len(results_packages)) or 0)
     ds_files = int(downstream.get("files", 0) or 0)
@@ -1642,6 +1646,7 @@ def render_claim_audit_markdown(
 def merge_claim_audit_fragments(
     paths: Sequence[pathlib.Path],
     *,
+    expected_concepts: str | None = None,
     base_dir: pathlib.Path | None = None,
 ) -> dict[str, object]:
     """Merge one or more CI claim-audit fragment files (or directories) into a single audit payload."""
@@ -1652,7 +1657,11 @@ def merge_claim_audit_fragments(
         elif p.is_file():
             json_files.append(p)
 
+    strict = expected_concepts not in (None, "none")
+    revision = None
     if not json_files:
+        if strict:
+            raise ValueError("Missing concept audit fragments")
         return build_claim_audit_data([], changed_files=[], downstream_files=[], smoke_only=True, base_dir=base_dir)
 
     all_results: list[dict[str, object]] = []
@@ -1667,6 +1676,18 @@ def merge_claim_audit_fragments(
 
     for jf in json_files:
         payload = json.loads(jf.read_text(encoding="utf-8"))
+        if strict:
+            if (not isinstance(payload, dict) or payload.get("version") != 1
+                    or not isinstance(payload.get("revision"), dict)
+                    or (revision is not None and revision != payload["revision"])
+                    or payload.get("smoke_only") is not False
+                    or any(not isinstance(payload.get(k), list) for k in ("changed", "downstream", "results"))):
+                raise ValueError(f"Invalid or stale audit fragment {jf}")
+            revision = payload["revision"]
+            planned = [p for p in payload["changed"] + payload["downstream"] if concept_role(p)]
+            reported = [r["file"] for r in payload["results"] if concept_role(r["file"])]
+            if sorted(planned) != sorted(reported):
+                raise ValueError(f"Concept results differ from shard plan in {jf}")
         if not isinstance(payload, dict):
             continue
         raw_results = payload.get("results", [])
@@ -1692,9 +1713,15 @@ def merge_claim_audit_fragments(
             for ff in ds_sum.get("failed_files") or []:
                 ds_failed_files.append(str(ff))
 
-    require_pairs(all_changed + all_downstream, all_results)
+    inventory = require_pairs(all_changed + all_downstream, all_results)
+    if expected_concepts is not None:
+        if inventory and not strict:
+            raise ValueError("Unexpected concept audit fragments")
+        observed = audit_digest(all_changed + all_downstream, inventory, revision or {})
+        if observed != expected_concepts:
+            raise ValueError("Concept audit differs from the planned files, claims or revision")
     smoke_only = bool(smoke_flags) and all(smoke_flags)
-    return build_claim_audit_data(
+    data = build_claim_audit_data(
         all_results,
         changed_files=all_changed if has_explicit_changed else None,
         downstream_files=all_downstream if has_explicit_changed else None,
@@ -1707,6 +1734,12 @@ def merge_claim_audit_fragments(
         },
         base_dir=base_dir,
     )
+
+    if strict:
+        if not data.get("has_content"):
+            raise ValueError("Empty concept audit view")
+        data["concept_audit"] = {"version": 1, "revision": revision, "digest": expected_concepts}
+    return data
 
 
 def _positive_int(value: str) -> int:
@@ -1723,6 +1756,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Verify Lean 4 files for clean compilation, allowed axioms, and targeted imports."
     )
+    parser.add_argument("--expected-concepts", help="Expected concept audit digest from the unsharded planner")
     parser.add_argument("files", nargs="*", type=pathlib.Path, help="Lean files to verify.")
     parser.add_argument(
         "--theorem",
@@ -1861,7 +1895,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.format_claim_audit and not args.files:
         parser.error("the following arguments are required: files (or use --format-claim-audit)")
     if args.format_claim_audit:
-        audit_data = merge_claim_audit_fragments(args.format_claim_audit, base_dir=pathlib.Path.cwd())
+        audit_data = merge_claim_audit_fragments(args.format_claim_audit, base_dir=pathlib.Path.cwd(),
+                                                 expected_concepts=args.expected_concepts)
         _emit_claim_audit_outputs(
             audit_data,
             md_out=args.claim_audit_md,

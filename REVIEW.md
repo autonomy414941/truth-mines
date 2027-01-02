@@ -6,6 +6,11 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 
 ## Ready pull requests
 
+First identify each changed path. For concepts and their landmarks, replace
+items 1–2 with [concept review](#concept-review). Use the legacy rules for
+`Core` and `Results`, including their side of a migration.
+
+
 1. **External novelty.** Check first—before deep line-by-line auditing—that each claimed result is not already settled in the literature or a public preprint/formalization repository, duplicated elsewhere in this repository, or a reformulation or weakened consequence of a known theorem. Check the parent open problem (including natural generalizations) as well as the PR's specific delta independently—using your own search terms rather than relying solely on sources cited in the PR. Compare directly against the closest known result, distinguishing verified formalizations from unverified manuscripts: close as settled only when a verified or clearly valid prior work implies the claim, and request changes to audit and document the gap when an unverified public manuscript has plausible overlap.
 2. **Significance and per-result bar (no bundling).** Apply the [AGENTS.md](AGENTS.md) significance bar to each claimed result individually. Technical novelty alone is not enough: compare the claimed advance against the closest known result and the central obstruction of the problem, and reject routine corollaries, minor parameter tweaks, or follow-up exercises picked from a recent preprint's closing remarks for quick completion. Each result must name, with its source, the external problem, conjecture, record, or published theorem it advances, and is judged against that statement. Building on this repository's machinery is welcome, but extending its own earlier results is not by itself significance. A qualifying headline does not carry bundled barriers, reductions, or side-lemmas that fail the bar on their own; drop them unless the headline proof uses them.
 3. **Claim and model fidelity.** Verify that the exact types, quantifiers, hypotheses, and definitions in the Lean theorems match both the prose claims and the cited source's external problem or standard model. For packages under `TruthMines/Results/<Pkg>/`, audit `Statement.lean` (and any `Statement/*.lean`)—together with the kernel-expanded claim audit view when attached—to check every non-Mathlib, non-Core definition entering the claims directly against the cited source without chasing proof files. Reject toy proxies, silently weakened hypotheses, unproved literature hypotheses baked into structures or definitions, vacuous custom predicates lacking satisfiability witnesses, or materially overstated headlines.
@@ -45,11 +50,12 @@ For pre-PR early-feedback requests, give lightweight feedback without requiring 
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
 4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because work is still in progress. Do not tell a new-result contributor that needed classical definitions or helper lemmas must wait for shared `Core` foundations or be split into separate foundation PRs; distinguish that non-prohibition from practical feasibility, and state plainly when a faithful self-contained formalization (not a proxy) still looks out of reach. For consolidation work, focus feedback on the consolidation checks instead of the result bar. For foundation work, focus feedback on whether the target clears the graduate/research-level canonical bar, trust-critical definition fidelity, reuse of existing Mathlib/`Core` types, and canonical directory placement.
 
-## Proposed dual-mode review (inactive)
+## Concept review
 
-After [dual admission](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md), use these contribution
-tests in place of Ready review items 1–2 for concept paths. Apply items 3–5 to every
-change. Review legacy paths under their existing rules even in mixed PRs.
+Apply items 3–5 above to every change. For each concept claim, use its
+contribution type below. A pure move is a consolidation. Verify the old
+and new public declarations, definitions, affected uses, axiom sets and
+source links. Do not ask for a new discovery to justify a migration.
 
 - **Advance or boundary.** Check the exact question and parent independently.
   For a boundary claim, verify the weakened hypothesis and counterexample.
@@ -68,4 +74,8 @@ Trace every local definition in a claim, including upstream Statements and
 material once in Core. Inspect proof-valued fields, universes, certificate
 boundaries and each pin. Reconstruct the public question without reading a
 proof file. Treat historical records as data. Hold a pilot with missing or
-unreadable evidence for maintainer review.
+unreadable evidence for maintainer review. Check the audited revision and
+the paired Statement and Theorem in the claim report. If the view is
+truncated, inspect the full JSON from the same CI run before approval.
+Reject imports across layouts and direct use of another concept's Proof
+files. The gateway re-exports only its own Statement and advertised theorems.

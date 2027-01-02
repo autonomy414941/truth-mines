@@ -1,8 +1,10 @@
 # Concept migration review plan
 
-This proposal uses base commit `6a257152b6a65193e8ec1ccada28a7eadce61df8`.
-The [target contract](../ARCHITECTURE.md) is dormant. This plan does not
-authorize a production import, a package move or a change to required checks.
+**Dual admission.** Read [the contract](../ARCHITECTURE.md) for current
+rules. The audit below describes the original base
+`6a257152b6a65193e8ec1ccada28a7eadce61df8`. Steps 0–2 describe the rollout
+of the readers and checks. Step 3 is a separate package change. Neither
+this plan nor the existence of a new domain forces a legacy package to move.
 
 ## What would break if we just changed the paths?
 
@@ -161,7 +163,7 @@ split above is **deferred**. It has only Mathlib imports but is imported by
 The Turán paper also refers to the old module. Incoming edges matter as much
 as outgoing ones.
 
-Use [FeedbackArcSetDegreeGirth](../TruthMines/Results/FeedbackArcSetDegreeGirth/README.md)
+Use [FeedbackArcSetDegreeGirth](https://github.com/tomato414941/truth-mines/blob/22e1e23103c659df95665e743dc00e786edcd54f/TruthMines/Results/FeedbackArcSetDegreeGirth/README.md)
 for an isolated rehearsal. The base import graph shows no edges to or from
 other packages. No tracked paper, certificate or other file outside the
 package names its module or headline. Recheck consumers, outstanding branches

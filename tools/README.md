@@ -105,11 +105,18 @@ After disk reclamation and external dependencies, restoration requires 6 GiB fre
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-## Optional concept migration rehearsal
+## Concept admission
 
-The [proposal](https://github.com/tomato414941/truth-mines/pull/2129) keeps new paths closed to
-submissions while the planner, verifier and report reader gain support
-for them. Run these probes from the repository root.
+The normal submission gate checks the graph and landmark schema. The
+planner adds both public files for each affected concept. A landmark
+edit selects every surviving pair so that deleting a last reference or
+moving a question cannot hide a claim. Legacy-only Lean changes retain
+their existing selection. The unsharded plan binds the expected concept
+paths and indexed names to the base, head and tree. CI reconciles the
+versioned fragments with this digest before publishing the audit view.
+An empty report can never satisfy a nonempty concept plan.
+
+Run the optional diagnostic probes from the repository root.
 
 ```sh
 python3 -E -B tools/concept_rehearsal.py -v
@@ -126,10 +133,11 @@ The second command needs the repository's Lean toolchain installed via
 Elan. It creates a temporary library without Mathlib and checks the public
 theorem, the absence of the proof from the specification, and the absence
 of the helper from the gateway. A direct import of the helper also compiles.
-That positive control explains why ownership needs an independent check.
+The probe checks both instance search and simplification with the direct
+import as a positive control.
 
-For a complete, disposable checkout with the proposed concept files and
-landmarks present, build the concept gateways first. Then run the rehearsal.
+For an independent full audit, build every concept gateway first. The
+example below assumes the feedback arc set pilot is the only concept.
 
 ```sh
 lake build TruthMines.Combinatorics.FeedbackArcSets.Theorem
@@ -146,8 +154,3 @@ in its manifest. Run the independent certificate controls at the applicable
 tiers for any changes to those families.
 
 The reviewer still needs to establish citation accuracy and significance.
-An empty plan cannot establish that the expected CI fragments arrived.
-Before activation, reconcile all runs against a trusted head-specific plan,
-check the compiler's import flags and exported instances, test cold and warm
-cache behavior, and verify the external reviewer on both layouts. Preserve
-the existing submission gate until these checks have been reviewed.

@@ -1,10 +1,10 @@
 # One concept tree for verified mathematics
 
-**Proposed destination. This document changes no submission rules.** Existing
-`Core` and `Results` submissions continue under [AGENTS.md](AGENTS.md),
-[CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEW.md](REVIEW.md). The first step
-is design review only. No package move, Lake change, new mandatory check or
-review automation change accompanies it. See the [audit and rollout](docs/concept-migration.md).
+The submission gate accepts concepts alongside legacy `Core` and `Results`
+packages. Keep the layouts independent. Move a closed component in a
+separate consolidation after checking its importers, references and active
+work. Existing packages can continue to submit on their current paths.
+See the [rollout](docs/concept-migration.md) and [contribution rules](CONTRIBUTING.md).
 
 ## Find the theorem by what it says
 
