@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "horizon-latitude-rigidity",
+  "title": "Uniform latitude rigidity of stable rotating charged horizon data",
+  "problem_id": "Gabach Clément–Reiris (2013), arXiv:1306.1019, Theorems 4–5 (uniform latitude extension)",
+  "questions": [
+    {
+      "module": "TruthMines.Geometry.HorizonLatitudeRigidity.Statement",
+      "claim": "TruthMines.Geometry.HorizonLatitudeRigidity.Claim.latitude_rigidity",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Geometry.HorizonLatitudeRigidity.Proof.Cap"
+    },
+    {
+      "module": "TruthMines.Geometry.HorizonLatitudeRigidity.Proof.Split"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1306.1019",
+      "locator": "Theorems 4 and 5, estimates (25) and (27)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1207.6761",
+      "locator": "Equations (12) and (14)–(20) (horizon stability conventions)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.5281/zenodo.25050650",
+      "locator": "Section 3 (global deficit identity and square completions)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1698",
+      "locator": "Original Lean formalization, merged in 33cc98309977fb09341538622bce23b3d961efa9"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/622288e2931ce1c1dc97bd74776b96202eea837c/TruthMines/Results/HorizonLatitudeRigidity",
+      "locator": "Statement.lean, Cap.lean, Split.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "María Eugenia Gabach Clément",
+    "Martín Reiris",
+    "José Luis Jaramillo"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1698)"
+  ]
+}
