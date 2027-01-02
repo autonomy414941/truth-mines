@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Interfaces
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.RegularOrbitGram
 public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.NormalMetricChart
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection

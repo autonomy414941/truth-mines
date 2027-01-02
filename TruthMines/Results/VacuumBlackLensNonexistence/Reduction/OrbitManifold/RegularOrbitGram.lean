@@ -2855,6 +2855,2424 @@ theorem zeroSetB_invariant_vecY' (S : SmoothVacuumBlackHoleExterior) :
 
 end QuotientNullFlow
 
+/-! ## Section 4: Smooth Axis-Avoiding Future-Timelike Crossing Curves & Theorem B -/
+
+section CrossingCurveAndTheoremB
+
+/-- Nonnegativity of `deriv Real.smoothTransition` everywhere on `ℝ`. -/
+private theorem deriv_smoothTransition_nonneg (x : ℝ) :
+    0 ≤ deriv Real.smoothTransition x := by
+  by_contra hlt; push Not at hlt
+  set d := deriv Real.smoothTransition x
+  have hd_lt : d < 0 := hlt
+  have hd_cont : Continuous (deriv Real.smoothTransition) :=
+    (Real.smoothTransition.contDiff (n := 1)).continuous_deriv le_rfl
+  have hnhds : {y : ℝ | deriv Real.smoothTransition y < d / 2} ∈ 𝓝 x :=
+    hd_cont.continuousAt.preimage_mem_nhds (isOpen_Iio.mem_nhds (show d < d / 2 by linarith))
+  obtain ⟨ρ, hρ_pos, hball⟩ := Metric.mem_nhds_iff.mp hnhds
+  let δ := ρ / 2
+  have hδ_pos : 0 < δ := half_pos hρ_pos
+  let g : ℝ → ℝ := fun y => Real.smoothTransition y - (d / 2) * (y - x)
+  have hg_hd : ∀ y : ℝ, HasDerivAt g (deriv Real.smoothTransition y - d / 2) y := fun y => by
+    have h1 := ((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp) y).hasDerivAt
+    have h2 : HasDerivAt (fun z => (d / 2) * (z - x)) (d / 2) y := by
+      simpa only [mul_one] using ((hasDerivAt_id' y).sub_const x).const_mul (d / 2)
+    exact h1.sub h2
+  have hanti : AntitoneOn g (Set.Icc x (x + δ)) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Icc x (x + δ))
+      (fun y _ => (hg_hd y).continuousAt.continuousWithinAt)
+      (fun y _ => (hg_hd y).differentiableAt.differentiableWithinAt) ?_
+    intro y hy
+    have hy_icc : y ∈ Set.Icc x (x + δ) := interior_subset hy
+    have hy_b : y ∈ Metric.ball x ρ := by
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      exact ⟨by dsimp [δ] at hy_icc; linarith [hy_icc.1], by dsimp [δ] at hy_icc; linarith [hy_icc.2]⟩
+    have hlt_y : deriv Real.smoothTransition y < d / 2 := hball hy_b
+    rw [(hg_hd y).deriv]; linarith
+  have hle := hanti ⟨le_rfl, by linarith⟩ ⟨by linarith, le_rfl⟩ (by linarith)
+  have hmono := Real.smoothTransition.monotone (by linarith : x ≤ x + δ)
+  dsimp [g] at hle
+  nlinarith
+
+private def cornerRampA (u : ℝ) : ℝ := u * Real.smoothTransition u
+
+/-- `C^∞` corner-rounding ramp: vanishes on `(-∞, -1/2]`, equals `u` on `[3/2, ∞)`, maps `[-2, 2]`
+into `[0, 2]`, and satisfies `0 ≤ deriv cornerRamp u` and
+`(1/2) * Real.smoothTransition (1/2) ≤ deriv cornerRamp (-u) + deriv cornerRamp u` everywhere. -/
+private def cornerRamp (u : ℝ) : ℝ :=
+  (1 / 2 : ℝ) * (cornerRampA (u + 1 / 2) + cornerRampA (u - 1 / 2))
+
+private theorem cornerRamp_contDiff : ContDiff ℝ ∞ cornerRamp := by
+  have hA : ContDiff ℝ ∞ cornerRampA :=
+    contDiff_id.mul Real.smoothTransition.contDiff
+  exact contDiff_const.mul
+    ((hA.comp (contDiff_id.add contDiff_const)).add
+      (hA.comp (contDiff_id.sub contDiff_const)))
+
+private theorem cornerRamp_of_le {u : ℝ} (hu : u ≤ -1 / 2) : cornerRamp u = 0 := by
+  unfold cornerRamp cornerRampA
+  rw [Real.smoothTransition.zero_of_nonpos (by linarith),
+      Real.smoothTransition.zero_of_nonpos (by linarith)]
+  ring
+
+private theorem cornerRamp_of_ge {u : ℝ} (hu : 3 / 2 ≤ u) : cornerRamp u = u := by
+  unfold cornerRamp cornerRampA
+  rw [Real.smoothTransition.one_of_one_le (by linarith),
+      Real.smoothTransition.one_of_one_le (by linarith)]
+  ring
+
+private theorem cornerRamp_bounds_two {u : ℝ} (hu : u ≤ 2) :
+    0 ≤ cornerRamp u ∧ cornerRamp u ≤ 2 := by
+  have hA_nn : ∀ w : ℝ, 0 ≤ cornerRampA w := fun w => by
+    unfold cornerRampA
+    by_cases hw : w ≤ 0
+    · rw [Real.smoothTransition.zero_of_nonpos hw, mul_zero]
+    · exact mul_nonneg (not_le.mp hw).le (Real.smoothTransition.nonneg w)
+  have hA_le : ∀ w : ℝ, cornerRampA w ≤ max 0 w := fun w => by
+    unfold cornerRampA
+    by_cases hw : w ≤ 0
+    · rw [Real.smoothTransition.zero_of_nonpos hw, mul_zero]; exact le_max_left 0 w
+    · have hw_pos : 0 < w := not_le.mp hw
+      have h1 : w * Real.smoothTransition w ≤ w * 1 :=
+        mul_le_mul_of_nonneg_left (Real.smoothTransition.le_one w) hw_pos.le
+      exact le_trans (by linarith) (le_max_right 0 w)
+  refine ⟨by unfold cornerRamp; exact mul_nonneg (by norm_num) (add_nonneg (hA_nn _) (hA_nn _)), ?_⟩
+  unfold cornerRamp
+  have h1 := hA_le (u + 1 / 2)
+  have h2 := hA_le (u - 1 / 2)
+  by_cases hc1 : u + 1 / 2 ≤ 0
+  · rw [max_eq_left hc1] at h1
+    rw [max_eq_left (by linarith)] at h2
+    linarith
+  · rw [max_eq_right (not_le.mp hc1).le] at h1
+    by_cases hc2 : u - 1 / 2 ≤ 0
+    · rw [max_eq_left hc2] at h2; linarith
+    · rw [max_eq_right (not_le.mp hc2).le] at h2; linarith
+
+private theorem deriv_cornerRamp_bounds (u : ℝ) :
+    0 ≤ deriv cornerRamp u ∧
+      (1 / 2 : ℝ) * Real.smoothTransition (1 / 2) ≤
+        deriv cornerRamp (-u) + deriv cornerRamp u := by
+  have hA_hd : ∀ w : ℝ, HasDerivAt cornerRampA
+      (Real.smoothTransition w + w * deriv Real.smoothTransition w) w := fun w => by
+    unfold cornerRampA
+    convert (hasDerivAt_id' w).mul
+      (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp) w).hasDerivAt) using 1
+    ring
+  have hA_ge : ∀ w : ℝ, Real.smoothTransition w ≤
+      Real.smoothTransition w + w * deriv Real.smoothTransition w := fun w => by
+    by_cases hw : 0 ≤ w
+    · have : 0 ≤ w * deriv Real.smoothTransition w :=
+        mul_nonneg hw (deriv_smoothTransition_nonneg w)
+      linarith
+    · have hw_lt : w < 0 := not_le.mp hw
+      have hev : Real.smoothTransition =ᶠ[𝓝 w] fun _ => (0 : ℝ) := by
+        filter_upwards [isOpen_Iio.mem_nhds hw_lt] with z hz
+        exact Real.smoothTransition.zero_of_nonpos (le_of_lt hz)
+      have hd0 : deriv Real.smoothTransition w = 0 :=
+        ((hasDerivAt_const w (0 : ℝ)).congr_of_eventuallyEq hev).deriv
+      rw [hd0, mul_zero, add_zero]
+  have hR_ge : ∀ v : ℝ, (1 / 2 : ℝ) * Real.smoothTransition (v + 1 / 2) ≤ deriv cornerRamp v := by
+    intro v
+    have hd1 : HasDerivAt (fun x => cornerRampA (x + 1 / 2))
+        (Real.smoothTransition (v + 1 / 2) + (v + 1 / 2) * deriv Real.smoothTransition (v + 1 / 2)) v := by
+      have hc := (hA_hd (v + 1 / 2)).comp v ((hasDerivAt_id' v).add_const (1 / 2))
+      simpa only [Function.comp_def, mul_one] using hc
+    have hd2 : HasDerivAt (fun x => cornerRampA (x - 1 / 2))
+        (Real.smoothTransition (v - 1 / 2) + (v - 1 / 2) * deriv Real.smoothTransition (v - 1 / 2)) v := by
+      have hc := (hA_hd (v - 1 / 2)).comp v ((hasDerivAt_id' v).sub_const (1 / 2))
+      simpa only [Function.comp_def, mul_one] using hc
+    have hd : HasDerivAt cornerRamp
+        ((1 / 2 : ℝ) * ((Real.smoothTransition (v + 1 / 2) +
+          (v + 1 / 2) * deriv Real.smoothTransition (v + 1 / 2)) +
+          (Real.smoothTransition (v - 1 / 2) +
+          (v - 1 / 2) * deriv Real.smoothTransition (v - 1 / 2)))) v :=
+      (hd1.fun_add hd2).const_mul (1 / 2 : ℝ)
+    rw [hd.deriv]
+    have hge1 := hA_ge (v + 1 / 2)
+    have hge2 := le_trans (Real.smoothTransition.nonneg (v - 1 / 2)) (hA_ge (v - 1 / 2))
+    linarith
+  have hnn : ∀ v : ℝ, 0 ≤ deriv cornerRamp v := fun v =>
+    le_trans (mul_nonneg (by norm_num) (Real.smoothTransition.nonneg _)) (hR_ge v)
+  refine ⟨hnn u, ?_⟩
+  by_cases hu : 0 ≤ u
+  · have hm : Real.smoothTransition (1 / 2) ≤ Real.smoothTransition (u + 1 / 2) :=
+      Real.smoothTransition.monotone (by linarith)
+    linarith [hR_ge u, hnn (-u)]
+  · have hm : Real.smoothTransition (1 / 2) ≤ Real.smoothTransition (-u + 1 / 2) :=
+      Real.smoothTransition.monotone (by linarith)
+    linarith [hR_ge (-u), hnn u]
+
+/-- Globally `C^∞`-extended future-timelike curve inside `regularExterior S` on `[a, b]`. -/
+structure RegTimelikeCurveOn (S : SmoothVacuumBlackHoleExterior) (p q : S.M) (a b : ℝ) where
+  hab : a < b
+  δ : ℝ
+  hδ : 0 < δ
+  γ : ℝ → S.M
+  smooth : ContMDiffOn 𝓘(ℝ, ℝ) IC₅ ∞ γ (Set.Ioo (a - δ) (b + δ))
+  start_eq : γ a = p
+  finish_eq : γ b = q
+  reg : ∀ t ∈ Set.Icc a b, γ t ∈ regularExterior S
+  timelike : ∀ t ∈ Set.Icc a b,
+    S.g.form (γ t) (curveVelocity (I := IC₅) γ t) (curveVelocity (I := IC₅) γ t) < 0 ∧
+      S.g.form (γ t) (S.timeOrient.field (γ t)) (curveVelocity (I := IC₅) γ t) < 0
+
+/-- Positive affine reparametrization of `RegTimelikeCurveOn S p q a b` onto `[a', b']`. -/
+def RegTimelikeCurveOn.reparam {S : SmoothVacuumBlackHoleExterior} {p q : S.M}
+    {a b : ℝ} (C : RegTimelikeCurveOn S p q a b) {a' b' : ℝ} (hab' : a' < b') :
+    RegTimelikeCurveOn S p q a' b' := by
+  let k : ℝ := (b - a) / (b' - a')
+  have hk_pos : 0 < k := div_pos (sub_pos.mpr C.hab) (sub_pos.mpr hab')
+  let φ : ℝ → ℝ := fun t => a + k * (t - a')
+  have hφ_cd : ContDiff ℝ ∞ φ :=
+    contDiff_const.add (contDiff_const.mul (contDiff_id.sub contDiff_const))
+  have hφ_a : φ a' = a := by simp [φ]
+  have hφ_b : φ b' = b := by
+    dsimp [φ, k]; rw [div_mul_cancel₀ _ (sub_pos.mpr hab').ne']; ring
+  let δ' : ℝ := C.δ / k
+  have hδ'_pos : 0 < δ' := div_pos C.hδ hk_pos
+  have hφ_ioo : ∀ t ∈ Set.Ioo (a' - δ') (b' + δ'), φ t ∈ Set.Ioo (a - C.δ) (b + C.δ) := by
+    intro t ⟨ht1, ht2⟩
+    have h1 : k * (t - a') > - C.δ := by
+      have : - δ' < t - a' := by linarith
+      have hm := mul_lt_mul_of_pos_left this hk_pos
+      dsimp [δ'] at hm
+      rwa [mul_neg, mul_div_cancel₀ _ hk_pos.ne'] at hm
+    have h2 : k * (t - b') < C.δ := by
+      have : t - b' < δ' := by linarith
+      have hm := mul_lt_mul_of_pos_left this hk_pos
+      dsimp [δ'] at hm
+      rwa [mul_div_cancel₀ _ hk_pos.ne'] at hm
+    have hb_eq : φ t = b + k * (t - b') := by
+      calc φ t = φ b' + k * (t - b') := by dsimp [φ]; ring
+        _ = b + k * (t - b') := by rw [hφ_b]
+    exact ⟨by dsimp [φ]; linarith, by linarith⟩
+  have hφ_icc : ∀ t ∈ Set.Icc a' b', φ t ∈ Set.Icc a b := by
+    intro t ⟨ht1, ht2⟩
+    have h1 : 0 ≤ k * (t - a') := mul_nonneg hk_pos.le (sub_nonneg.mpr ht1)
+    have h2 : k * (t - b') ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk_pos.le (sub_nonpos.mpr ht2)
+    have hb_eq : φ t = b + k * (t - b') := by
+      calc φ t = φ b' + k * (t - b') := by dsimp [φ]; ring
+        _ = b + k * (t - b') := by rw [hφ_b]
+    exact ⟨by dsimp [φ]; linarith, by linarith⟩
+  refine
+    { hab := hab'
+      δ := δ'
+      hδ := hδ'_pos
+      γ := C.γ ∘ φ
+      smooth := C.smooth.comp hφ_cd.contMDiff.contMDiffOn hφ_ioo
+      start_eq := by dsimp; rw [hφ_a, C.start_eq]
+      finish_eq := by dsimp; rw [hφ_b, C.finish_eq]
+      reg := fun t ht => C.reg (φ t) (hφ_icc t ht)
+      timelike := fun t ht => ?_ }
+  have hφt_ioo : φ t ∈ Set.Ioo (a - C.δ) (b + C.δ) :=
+    hφ_ioo t ⟨by linarith [ht.1, hδ'_pos], by linarith [ht.2, hδ'_pos]⟩
+  have hγ_md : MDifferentiableAt 𝓘(ℝ, ℝ) IC₅ C.γ (φ t) :=
+    (C.smooth.contMDiffAt (isOpen_Ioo.mem_nhds hφt_ioo)).mdifferentiableAt (by simp)
+  have hφ_hd : HasDerivAt φ k t := by
+    simpa only [zero_add, mul_one] using
+      (((hasDerivAt_id' t).sub_const a').const_mul k).const_add a
+  have hvel : curveVelocity (I := IC₅) (C.γ ∘ φ) t =
+      k • curveVelocity (I := IC₅) C.γ (φ t) := by
+    unfold curveVelocity
+    rw [mfderiv_comp_apply t hγ_md hφ_hd.differentiableAt.mdifferentiableAt (1 : ℝ)]
+    have hdφ : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) φ t (1 : ℝ) =
+        k • (show TangentSpace 𝓘(ℝ, ℝ) (φ t) from (1 : ℝ)) := by
+      apply (NormedSpace.fromTangentSpace (𝕜 := ℝ) (φ t)).injective
+      change fromTS (φ t) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) φ t (1 : ℝ)) = fromTS (φ t) (k • (1 : ℝ))
+      rw [mfderiv_eq_fderiv, hφ_hd.hasFDerivAt.fderiv, map_smul]
+      simp [ContinuousLinearMap.toSpanSingleton_apply]
+      change (1 : ℝ) * k = k * 1
+      ring
+    rw [hdφ, (mfderiv 𝓘(ℝ, ℝ) IC₅ C.γ (φ t)).map_smul]
+  obtain ⟨htl1, htl2⟩ := C.timelike (φ t) (hφ_icc t ht)
+  dsimp only [Function.comp_apply]
+  rw [hvel]
+  let F := S.g.form (C.γ (φ t))
+  refine ⟨?_, ?_⟩
+  · have h1 : F (k • curveVelocity (I := IC₅) C.γ (φ t)) (k • curveVelocity (I := IC₅) C.γ (φ t)) =
+        k * (k * F (curveVelocity (I := IC₅) C.γ (φ t)) (curveVelocity (I := IC₅) C.γ (φ t))) := by
+      rw [F.map_smul, _root_.smul_apply, ContinuousLinearMap.map_smul,
+        smul_eq_mul, smul_eq_mul]
+    change F (k • curveVelocity (I := IC₅) C.γ (φ t)) (k • curveVelocity (I := IC₅) C.γ (φ t)) < 0
+    rw [h1]
+    nlinarith [mul_pos hk_pos hk_pos]
+  · have h2 : F (S.timeOrient.field (C.γ (φ t))) (k • curveVelocity (I := IC₅) C.γ (φ t)) =
+        k * F (S.timeOrient.field (C.γ (φ t))) (curveVelocity (I := IC₅) C.γ (φ t)) := by
+      rw [(F (S.timeOrient.field (C.γ (φ t)))).map_smul, smul_eq_mul]
+    change F (S.timeOrient.field (C.γ (φ t))) (k • curveVelocity (I := IC₅) C.γ (φ t)) < 0
+    rw [h2]
+    exact mul_neg_of_pos_of_neg hk_pos htl2
+
+/-- Chart coordinate formula for `curveVelocity` of `γ : ℝ → S.M` in `e : OpenPartialHomeomorph S.M Coord5`. -/
+private theorem mvfderiv_chart_curveVelocity {S : SmoothVacuumBlackHoleExterior}
+    (e : OpenPartialHomeomorph S.M Coord5) (he : e ∈ IsManifold.maximalAtlas IC₅ ∞ S.M)
+    {γ : ℝ → S.M} {t : ℝ} (hγ_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ γ t) (hsrc : γ t ∈ e.source) :
+    mvfderiv IC₅ e (γ t) (curveVelocity (I := IC₅) γ t) = deriv (e ∘ γ) t := by
+  have he_at : ContMDiffAt IC₅ IC₅ ∞ (e : S.M → Coord5) (γ t) :=
+    contMDiffAt_of_mem_maximalAtlas he hsrc
+  have hcd : ContDiffAt ℝ ∞ (e ∘ γ) t := contMDiffAt_iff_contDiffAt.mp (he_at.comp t hγ_at)
+  have hhd : HasDerivAt (e ∘ γ) (deriv (e ∘ γ) t) t := (hcd.differentiableAt (by simp)).hasDerivAt
+  unfold curveVelocity mvfderiv
+  have hmc := mfderiv_comp_apply (g := (e : S.M → Coord5)) (f := γ) t
+    (he_at.mdifferentiableAt (by simp)) (hγ_at.mdifferentiableAt (by simp)) (1 : ℝ)
+  change fromTS _ (mfderiv IC₅ IC₅ (e : S.M → Coord5) (γ t) (mfderiv 𝓘(ℝ, ℝ) IC₅ γ t (1 : ℝ))) = _
+  rw [← hmc, mfderiv_eq_fderiv]
+  change fderiv ℝ (e ∘ γ) t (1 : ℝ) = deriv (e ∘ γ) t
+  rw [hhd.hasFDerivAt.fderiv]
+  simp [ContinuousLinearMap.toSpanSingleton_apply]
+
+/-- Compactness tube lemma on `(Coord5 × Coord5 × Coord5) × K_ab`. -/
+private theorem exists_uniform_ball_of_compact_neg
+    {K : Set (ℝ × ℝ)} (hK_comp : IsCompact K) (hK_ne : K.Nonempty)
+    {Φ : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) → ℝ} {u₀ : Coord5 × Coord5 × Coord5}
+    (hcont : ∀ z ∈ K, ContinuousAt Φ (u₀, z))
+    (hneg : ∀ z ∈ K, Φ (u₀, z) < 0) :
+    ∃ δ_u : ℝ, 0 < δ_u ∧ ∀ u ∈ Metric.ball u₀ δ_u, ∀ z ∈ K, Φ (u, z) < 0 := by
+  have hloc : ∀ z : K, ∃ ρ_z : ℝ, 0 < ρ_z ∧
+      ∀ u ∈ Metric.ball u₀ ρ_z, ∀ z' ∈ Metric.ball z.1 ρ_z, Φ (u, z') < 0 := by
+    intro z
+    have hnhds := (hcont z.1 z.2).preimage_mem_nhds (isOpen_Iio.mem_nhds (hneg z.1 z.2))
+    rw [nhds_prod_eq] at hnhds
+    rcases Filter.mem_prod_iff.mp hnhds with ⟨U₁, hU₁, U₂, hU₂, hsub⟩
+    obtain ⟨r₁, hr₁, hb₁⟩ := Metric.mem_nhds_iff.mp hU₁
+    obtain ⟨r₂, hr₂, hb₂⟩ := Metric.mem_nhds_iff.mp hU₂
+    refine ⟨min r₁ r₂, lt_min hr₁ hr₂, fun u hu z' hz' => ?_⟩
+    exact hsub ⟨hb₁ (Metric.ball_subset_ball (min_le_left _ _) hu),
+      hb₂ (Metric.ball_subset_ball (min_le_right _ _) hz')⟩
+  choose ρ_fn hρ_pos hρ_neg using hloc
+  obtain ⟨S_z, hcov⟩ := hK_comp.elim_finite_subcover
+    (fun z : K => Metric.ball z.1 (ρ_fn z))
+    (fun _ => Metric.isOpen_ball)
+    (fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, Metric.mem_ball_self (hρ_pos ⟨z, hz⟩)⟩)
+  have hSz_ne : S_z.Nonempty := by
+    obtain ⟨z₀, hz₀⟩ := hK_ne
+    have hm := hcov hz₀
+    simp only [Set.mem_iUnion] at hm
+    rcases hm with ⟨z, hzS, _⟩
+    exact ⟨z, hzS⟩
+  refine ⟨S_z.inf' hSz_ne ρ_fn, (Finset.lt_inf'_iff hSz_ne).mpr (fun z _ => hρ_pos z), ?_⟩
+  intro u hu z hz
+  have hm := hcov hz
+  simp only [Set.mem_iUnion] at hm
+  rcases hm with ⟨z_i, hzS, hzb⟩
+  exact hρ_neg z_i u (Metric.ball_subset_ball (Finset.inf'_le ρ_fn hzS) hu) z hzb
+
+/-- Smooth corner rounding of two adjacent `RegTimelikeCurveOn` pieces `C₁` on `[t₀, t₁]` and
+`C₂` on `[t₁, t₂]`, keeping everything outside `(t₁ - ε_keep, t₁ + ε_keep)` untouched. -/
+theorem merge_regTimelikeCurveOn (S : SmoothVacuumBlackHoleExterior)
+    {p q r : S.M} {t₀ t₁ t₂ : ℝ} (h01 : t₀ < t₁) (h12 : t₁ < t₂)
+    (C₁ : RegTimelikeCurveOn S p q t₀ t₁)
+    (C₂ : RegTimelikeCurveOn S q r t₁ t₂)
+    {ε_keep : ℝ} (hε : 0 < ε_keep) :
+    ∃ C : RegTimelikeCurveOn S p r t₀ t₂,
+      (∀ t ≤ t₁ - ε_keep, C.γ t = C₁.γ t) ∧
+      (∀ t ≥ t₁ + ε_keep, C.γ t = C₂.γ t) := by
+  let e := chartAt Coord5 q
+  have he : e ∈ IsManifold.maximalAtlas IC₅ ∞ S.M := IsManifold.chart_mem_maximalAtlas q
+  have hq_src : q ∈ e.source := mem_chart_source Coord5 q
+  let x₀ : Coord5 := e q
+  have hx₀_tgt : x₀ ∈ e.target := e.map_source hq_src
+  have hq_reg : q ∈ regularExterior S := by
+    rw [← C₁.finish_eq]; exact C₁.reg t₁ ⟨h01.le, le_rfl⟩
+  let W_tgt : Set Coord5 := e.target ∩ e.symm ⁻¹' regularExterior S
+  have hW_open : IsOpen W_tgt :=
+    e.continuousOn_invFun.isOpen_inter_preimage e.open_target (isOpen_regularExterior S)
+  have hx₀_W : x₀ ∈ W_tgt := ⟨hx₀_tgt, by change e.symm (e q) ∈ regularExterior S; rw [e.left_inv hq_src]; exact hq_reg⟩
+  obtain ⟨ρ_ball, hρ_ball_pos, hball_W⟩ := Metric.isOpen_iff.mp hW_open x₀ hx₀_W
+  -- Choose `η₀ > 0` so `C₁.γ, C₂.γ` are smooth and land in `e.source` on `(t₁ - 2*η₀, t₁ + 2*η₀)`
+  have hC₁_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ C₁.γ t₁ :=
+    C₁.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ⟨by linarith [C₁.hδ], by linarith [C₁.hδ]⟩)
+  have hC₂_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ C₂.γ t₁ :=
+    C₂.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ⟨by linarith [C₂.hδ], by linarith [C₂.hδ]⟩)
+  have hsrc_nhds : (C₁.γ ⁻¹' e.source ∩ C₂.γ ⁻¹' e.source) ∈ 𝓝 t₁ :=
+    Filter.inter_mem
+      (hC₁_at.continuousAt.preimage_mem_nhds (e.open_source.mem_nhds (C₁.finish_eq.symm ▸ hq_src)))
+      (hC₂_at.continuousAt.preimage_mem_nhds (e.open_source.mem_nhds (C₂.start_eq.symm ▸ hq_src)))
+  obtain ⟨ρ_src, hρ_src_pos, hball_src⟩ := Metric.mem_nhds_iff.mp hsrc_nhds
+  let η₀ : ℝ :=
+    min (min (C₁.δ / 4) (C₂.δ / 4)) (min (min ((t₁ - t₀) / 4) ((t₂ - t₁) / 4)) (ρ_src / 4))
+  have hη₀_pos : 0 < η₀ := by
+    refine lt_min (lt_min (by linarith [C₁.hδ]) (by linarith [C₂.hδ]))
+      (lt_min (lt_min (by linarith) (by linarith)) (by linarith))
+  have hη₀_C1 : η₀ ≤ C₁.δ / 4 := le_trans (min_le_left _ _) (min_le_left _ _)
+  have hη₀_C2 : η₀ ≤ C₂.δ / 4 := le_trans (min_le_left _ _) (min_le_right _ _)
+  have hη₀_t0 : η₀ ≤ (t₁ - t₀) / 4 :=
+    le_trans (min_le_right _ _) (le_trans (min_le_left _ _) (min_le_left _ _))
+  have hη₀_t2 : η₀ ≤ (t₂ - t₁) / 4 :=
+    le_trans (min_le_right _ _) (le_trans (min_le_left _ _) (min_le_right _ _))
+  have hη₀_src : η₀ ≤ ρ_src / 4 := le_trans (min_le_right _ _) (min_le_right _ _)
+  let y₁ : ℝ → Coord5 := e ∘ C₁.γ
+  let y₂ : ℝ → Coord5 := e ∘ C₂.γ
+  have hy_in_src : ∀ s : ℝ, |s - t₁| < 3 * η₀ → C₁.γ s ∈ e.source ∧ C₂.γ s ∈ e.source := by
+    intro s hs
+    apply hball_src
+    rw [Metric.mem_ball, Real.dist_eq]
+    linarith
+  have hy₁_cd : ∀ s : ℝ, |s - t₁| < 3 * η₀ → ContDiffAt ℝ ∞ y₁ s := by
+    intro s hs
+    have hs_ioo : s ∈ Set.Ioo (t₀ - C₁.δ) (t₁ + C₁.δ) := by
+      rw [abs_lt] at hs; exact ⟨by linarith [C₁.hδ], by linarith⟩
+    have hc1 := C₁.smooth.contMDiffAt (isOpen_Ioo.mem_nhds hs_ioo)
+    have he1 := contMDiffAt_of_mem_maximalAtlas he (hy_in_src s hs).1
+    exact contMDiffAt_iff_contDiffAt.mp (he1.comp s hc1)
+  have hy₂_cd : ∀ s : ℝ, |s - t₁| < 3 * η₀ → ContDiffAt ℝ ∞ y₂ s := by
+    intro s hs
+    have hs_ioo : s ∈ Set.Ioo (t₁ - C₂.δ) (t₂ + C₂.δ) := by
+      rw [abs_lt] at hs; exact ⟨by linarith, by linarith [C₂.hδ]⟩
+    have hc2 := C₂.smooth.contMDiffAt (isOpen_Ioo.mem_nhds hs_ioo)
+    have he2 := contMDiffAt_of_mem_maximalAtlas he (hy_in_src s hs).2
+    exact contMDiffAt_iff_contDiffAt.mp (he2.comp s hc2)
+  let v₁ : Coord5 := deriv y₁ t₁
+  let v₂ : Coord5 := deriv y₂ t₁
+  -- Metric & time-orientation in chart `e`
+  let B : Coord5 → Coord5 →L[ℝ] Coord5 →L[ℝ] ℝ :=
+    AtlasChart.metricInChart S.g.toPseudoRiemannianMetric e
+  have hB_cont : ContinuousOn B e.target :=
+    (AtlasChart.metricInChart_smooth S.g.toPseudoRiemannianMetric e he).continuousOn
+  let τ_ch : Coord5 → Coord5 := fun y =>
+    mvfderiv IC₅ e (e.symm y) (S.timeOrient.field (e.symm y))
+  have hτ_ch_cont : ContinuousOn τ_ch e.target := by
+    intro y hy
+    have hsymm_c : ContinuousAt e.symm y :=
+      (contMDiffAt_symm_of_mem_maximalAtlas he hy).continuousAt
+    have hsec_c : ContinuousAt (fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) (e.symm y) :=
+      S.timeOrient.continuous.continuousAt
+    have htm_sm : ContMDiffAt IC₅.tangent IC₅.tangent ∞ (tangentMap IC₅ IC₅ e)
+        (TotalSpace.mk' Coord5 (e.symm y) (S.timeOrient.field (e.symm y))) :=
+      (contMDiffAt_of_mem_maximalAtlas he (e.map_target hy)).contMDiffAt_tangentMap (by simp)
+    have hsnd_c : Continuous (fun z : TangentBundle IC₅ Coord5 => z.2) :=
+      (contMDiff_snd_tangentBundle_modelSpace (n := ∞) Coord5 IC₅).continuous
+    have hc1 := ContinuousAt.comp
+      (f := fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) htm_sm.continuousAt hsec_c
+    have hc2 := ContinuousAt.comp (f := e.symm) hc1 hsymm_c
+    exact (ContinuousAt.comp (g := fun z : TangentBundle IC₅ Coord5 => z.2) hsnd_c.continuousAt hc2).continuousWithinAt
+  have hB_eval : ∀ {p' : S.M} (hp' : p' ∈ e.source) (u w : TangentSpace IC₅ p'),
+      B (e p') (mvfderiv IC₅ e p' u) (mvfderiv IC₅ e p' w) = S.g.form p' u w := by
+    intro p' hp' u w
+    dsimp only [B, AtlasChart.metricInChart, ContinuousLinearMap.bilinearComp_apply]
+    have hleft : e.symm (e p') = p' := e.left_inv hp'
+    have hinv := AtlasConnection.mvfderiv_chart_isInvertible e he hp'
+    have haux : ∀ {q' : S.M} (hq' : q' = p'),
+        S.g.form q' ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' u))
+          ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' w)) = S.g.form p' u w := by
+      rintro _ rfl; rw [hinv.inverse_apply_self, hinv.inverse_apply_self]
+    exact haux hleft
+  have hτ_eval : ∀ {y : Coord5} (hy : y ∈ e.target) (w : TangentSpace IC₅ (e.symm y)),
+      B y (τ_ch y) (mvfderiv IC₅ e (e.symm y) w) =
+        S.g.form (e.symm y) (S.timeOrient.field (e.symm y)) w := by
+    intro y hy w
+    have hsrc : e.symm y ∈ e.source := e.map_target hy
+    have hright : e (e.symm y) = y := e.right_inv hy
+    have := hB_eval hsrc (S.timeOrient.field (e.symm y)) w
+    rwa [hright] at this
+  -- Strict future-timelikeness of `a • v₁ + b • v₂` on compact `K_ab`
+  have hdρ_cont : Continuous (deriv cornerRamp) :=
+    (cornerRamp_contDiff.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).continuous_deriv le_rfl
+  obtain ⟨u_max, _, hmax_dρ⟩ :=
+    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr (by norm_num : (-2 : ℝ) ≤ 2))
+      hdρ_cont.continuousOn
+  let M_ρ : ℝ := max 1 (deriv cornerRamp u_max)
+  let c_ρ : ℝ := (1 / 2 : ℝ) * Real.smoothTransition (1 / 2)
+  have hc_ρ_pos : 0 < c_ρ :=
+    mul_pos (by norm_num) (Real.smoothTransition.pos_of_pos (by norm_num))
+  let K_ab : Set (ℝ × ℝ) :=
+    {z : ℝ × ℝ | 0 ≤ z.1 ∧ 0 ≤ z.2 ∧ z.1 ≤ M_ρ ∧ z.2 ≤ M_ρ ∧ c_ρ ≤ z.1 + z.2}
+  have hK_ab_comp : IsCompact K_ab := by
+    have hsub : K_ab ⊆ Set.Icc 0 M_ρ ×ˢ Set.Icc 0 M_ρ := fun z hz =>
+      ⟨⟨hz.1, hz.2.2.1⟩, ⟨hz.2.1, hz.2.2.2.1⟩⟩
+    have hcl : IsClosed K_ab :=
+      (isClosed_le continuous_const continuous_fst).inter
+        ((isClosed_le continuous_const continuous_snd).inter
+          ((isClosed_le continuous_fst continuous_const).inter
+            ((isClosed_le continuous_snd continuous_const).inter
+              (isClosed_le continuous_const (continuous_fst.add continuous_snd)))))
+    exact (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset hcl hsub
+  have hv_at_x0 : ∀ z ∈ K_ab,
+      B x₀ (z.1 • v₁ + z.2 • v₂) (z.1 • v₁ + z.2 • v₂) < 0 ∧
+        B x₀ (τ_ch x₀) (z.1 • v₁ + z.2 • v₂) < 0 := by
+    intro z ⟨hz1, hz2, _, _, hsum⟩
+    let V1 := curveVelocity (I := IC₅) C₁.γ t₁
+    let V2 := curveVelocity (I := IC₅) C₂.γ t₁
+    have hV1_tl := C₁.timelike t₁ ⟨h01.le, le_rfl⟩
+    have hV2_tl := C₂.timelike t₁ ⟨le_rfl, h12.le⟩
+    have hp1 : C₁.γ t₁ = q := C₁.finish_eq
+    have hp2 : C₂.γ t₁ = q := C₂.start_eq
+    let U1 : TangentSpace IC₅ q := (tangentSpaceCast IC₅ (C₁.γ t₁) q) V1
+    let U2 : TangentSpace IC₅ q := (tangentSpaceCast IC₅ (C₂.γ t₁) q) V2
+    have hU1_mv : mvfderiv IC₅ e q U1 = v₁ := by
+      have hm := mvfderiv_chart_curveVelocity e he hC₁_at (hp1.symm ▸ hq_src)
+      have htr : ∀ {p' : S.M} (hp' : p' = q) (w : TangentSpace IC₅ p'),
+          mvfderiv IC₅ e q ((tangentSpaceCast IC₅ p' q) w) = mvfderiv IC₅ e p' w := by
+        rintro _ rfl _; rfl
+      exact (htr hp1 V1).trans hm
+    have hU2_mv : mvfderiv IC₅ e q U2 = v₂ := by
+      have hm := mvfderiv_chart_curveVelocity e he hC₂_at (hp2.symm ▸ hq_src)
+      have htr : ∀ {p' : S.M} (hp' : p' = q) (w : TangentSpace IC₅ p'),
+          mvfderiv IC₅ e q ((tangentSpaceCast IC₅ p' q) w) = mvfderiv IC₅ e p' w := by
+        rintro _ rfl _; rfl
+      exact (htr hp2 V2).trans hm
+    have hU1_g : S.g.form q U1 U1 < 0 ∧ S.g.form q (S.timeOrient.field q) U1 < 0 := by
+      have htr : ∀ {p' : S.M} (hp' : p' = q) (w : TangentSpace IC₅ p'),
+          S.g.form p' w w < 0 ∧ S.g.form p' (S.timeOrient.field p') w < 0 →
+          S.g.form q ((tangentSpaceCast IC₅ p' q) w) ((tangentSpaceCast IC₅ p' q) w) < 0 ∧
+            S.g.form q (S.timeOrient.field q) ((tangentSpaceCast IC₅ p' q) w) < 0 := by
+        rintro _ rfl _ h; exact h
+      exact htr hp1 V1 hV1_tl
+    have hU2_g : S.g.form q U2 U2 < 0 ∧ S.g.form q (S.timeOrient.field q) U2 < 0 := by
+      have htr : ∀ {p' : S.M} (hp' : p' = q) (w : TangentSpace IC₅ p'),
+          S.g.form p' w w < 0 ∧ S.g.form p' (S.timeOrient.field p') w < 0 →
+          S.g.form q ((tangentSpaceCast IC₅ p' q) w) ((tangentSpaceCast IC₅ p' q) w) < 0 ∧
+            S.g.form q (S.timeOrient.field q) ((tangentSpaceCast IC₅ p' q) w) < 0 := by
+        rintro _ rfl _ h; exact h
+      exact htr hp2 V2 hV2_tl
+    have hpair12 : S.g.form q U1 U2 ≤ 0 :=
+      S.g.future_pair_nonpos (S.timeOrient.timelike q)
+        ⟨hU1_g.1.le, hU1_g.2.le⟩ ⟨hU2_g.1.le, hU2_g.2.le⟩
+    have hcomb_mv : z.1 • v₁ + z.2 • v₂ = mvfderiv IC₅ e q (z.1 • U1 + z.2 • U2) := by
+      rw [map_add, map_smul, map_smul, hU1_mv, hU2_mv]
+    rw [hcomb_mv]
+    constructor
+    · dsimp only [x₀]
+      rw [hB_eval hq_src]
+      simp only [map_add, _root_.add_apply, map_smul, _root_.smul_apply, smul_eq_mul,
+        S.g.symmetric q U2 U1]
+      have hcross : 2 * z.1 * z.2 * S.g.form q U1 U2 ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by positivity) hpair12
+      rcases eq_or_lt_of_le hz1 with h10 | h1p
+      · have h2p : 0 < z.2 := by linarith
+        have : z.2 * (z.2 * S.g.form q U2 U2) < 0 :=
+          mul_neg_of_pos_of_neg h2p (mul_neg_of_pos_of_neg h2p hU2_g.1)
+        rw [← h10] at *; linarith
+      · have : z.1 * (z.1 * S.g.form q U1 U1) < 0 :=
+          mul_neg_of_pos_of_neg h1p (mul_neg_of_pos_of_neg h1p hU1_g.1)
+        have h2le : z.2 * (z.2 * S.g.form q U2 U2) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos hz2 (mul_nonpos_of_nonneg_of_nonpos hz2 hU2_g.1.le)
+        linarith
+    · have hsymm_x0 : e.symm x₀ = q := e.left_inv hq_src
+      have hτ_eq : τ_ch x₀ = mvfderiv IC₅ e q (S.timeOrient.field q) := by
+        dsimp [τ_ch]; rw [hsymm_x0]
+      dsimp only [x₀] at hτ_eq ⊢
+      rw [hτ_eq, hB_eval hq_src, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+      rcases eq_or_lt_of_le hz1 with h10 | h1p
+      · have h2p : 0 < z.2 := by linarith
+        rw [← h10]; linarith [mul_neg_of_pos_of_neg h2p hU2_g.2]
+      · linarith [mul_neg_of_pos_of_neg h1p hU1_g.2,
+          mul_nonpos_of_nonneg_of_nonpos hz2 hU2_g.2.le]
+  -- Tube lemma around `(x₀, v₁, v₂)` uniformly over `z ∈ K_ab`
+  let Φ_tl : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) → ℝ := fun ⟨⟨y, w₁, w₂⟩, z⟩ =>
+    max (B y (z.1 • w₁ + z.2 • w₂) (z.1 • w₁ + z.2 • w₂))
+        (B y (τ_ch y) (z.1 • w₁ + z.2 • w₂))
+  have hΦ_cont : ∀ z ∈ K_ab, ContinuousAt Φ_tl ((x₀, v₁, v₂), z) := by
+    intro z _
+    have hp11 : Continuous (fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) => p.1.1) :=
+      continuous_fst.comp continuous_fst
+    have hBy : ContinuousAt (fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) => B p.1.1)
+        ((x₀, v₁, v₂), z) :=
+      ContinuousAt.comp (f := fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) => p.1.1)
+        (hB_cont.continuousAt (e.open_target.mem_nhds hx₀_tgt)) hp11.continuousAt
+    have hτy : ContinuousAt (fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) => τ_ch p.1.1)
+        ((x₀, v₁, v₂), z) :=
+      ContinuousAt.comp (f := fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) => p.1.1)
+        (hτ_ch_cont.continuousAt (e.open_target.mem_nhds hx₀_tgt)) hp11.continuousAt
+    have hvec : Continuous (fun p : (Coord5 × Coord5 × Coord5) × (ℝ × ℝ) =>
+        p.2.1 • p.1.2.1 + p.2.2 • p.1.2.2) :=
+      ((continuous_fst.comp continuous_snd).smul (continuous_fst.comp (continuous_snd.comp continuous_fst))).add
+        ((continuous_snd.comp continuous_snd).smul (continuous_snd.comp (continuous_snd.comp continuous_fst)))
+    exact ((hBy.clm_apply hvec.continuousAt).clm_apply hvec.continuousAt).max
+      ((hBy.clm_apply hτy).clm_apply hvec.continuousAt)
+  have hK_ne : K_ab.Nonempty := by
+    refine ⟨(deriv cornerRamp 0, deriv cornerRamp 0), ?_⟩
+    have hb0 := deriv_cornerRamp_bounds 0
+    have hleM : deriv cornerRamp 0 ≤ M_ρ :=
+      le_trans (hmax_dρ (by norm_num : (0 : ℝ) ∈ Set.Icc (-2) 2)) (le_max_right _ _)
+    exact ⟨hb0.1, hb0.1, hleM, hleM, by dsimp only [c_ρ]; have h := hb0.2; rwa [neg_zero] at h⟩
+  obtain ⟨δ_u, hδ_u_pos, hΦ_unif⟩ := exists_uniform_ball_of_compact_neg hK_ab_comp hK_ne hΦ_cont
+    (fun z hz => max_lt (hv_at_x0 z hz).1 (hv_at_x0 z hz).2)
+  -- Choose rounding scale `r > 0`
+  let ε_pos : ℝ := min (ρ_ball / 3) (δ_u / 3)
+  have hε_pos : 0 < ε_pos := lt_min (by positivity) (by positivity)
+  have hy₁_t1 : y₁ t₁ = x₀ := by dsimp [y₁, x₀]; rw [C₁.finish_eq]
+  have hy₂_t1 : y₂ t₁ = x₀ := by dsimp [y₂, x₀]; rw [C₂.start_eq]
+  have hy₁_c : ContinuousAt y₁ t₁ := (hy₁_cd t₁ (by simp [hη₀_pos])).continuousAt
+  have hy₂_c : ContinuousAt y₂ t₁ := (hy₂_cd t₁ (by simp [hη₀_pos])).continuousAt
+  have hy₁_cdOn : ContDiffOn ℝ ∞ y₁ (Set.Ioo (t₁ - 3 * η₀) (t₁ + 3 * η₀)) :=
+    fun s ⟨hs1, hs2⟩ => (hy₁_cd s (abs_lt.mpr ⟨by linarith, by linarith⟩)).contDiffWithinAt
+  have hy₂_cdOn : ContDiffOn ℝ ∞ y₂ (Set.Ioo (t₁ - 3 * η₀) (t₁ + 3 * η₀)) :=
+    fun s ⟨hs1, hs2⟩ => (hy₂_cd s (abs_lt.mpr ⟨by linarith, by linarith⟩)).contDiffWithinAt
+  have ht1_mem_ioo : Set.Ioo (t₁ - 3 * η₀) (t₁ + 3 * η₀) ∈ 𝓝 t₁ :=
+    isOpen_Ioo.mem_nhds ⟨by linarith, by linarith⟩
+  have hdy₁_c : ContinuousAt (deriv y₁) t₁ :=
+    (hy₁_cdOn.continuousOn_deriv_of_isOpen isOpen_Ioo (by simp)).continuousAt ht1_mem_ioo
+  have hdy₂_c : ContinuousAt (deriv y₂) t₁ :=
+    (hy₂_cdOn.continuousOn_deriv_of_isOpen isOpen_Ioo (by simp)).continuousAt ht1_mem_ioo
+  have hr_nhds :
+      (y₁ ⁻¹' Metric.ball x₀ ε_pos ∩ y₂ ⁻¹' Metric.ball x₀ ε_pos ∩
+       (deriv y₁) ⁻¹' Metric.ball v₁ δ_u ∩ (deriv y₂) ⁻¹' Metric.ball v₂ δ_u) ∈ 𝓝 t₁ :=
+    Filter.inter_mem
+      (Filter.inter_mem
+        (Filter.inter_mem
+          (hy₁_c.preimage_mem_nhds (hy₁_t1.symm ▸ Metric.ball_mem_nhds x₀ hε_pos))
+          (hy₂_c.preimage_mem_nhds (hy₂_t1.symm ▸ Metric.ball_mem_nhds x₀ hε_pos)))
+        (hdy₁_c.preimage_mem_nhds (Metric.ball_mem_nhds v₁ hδ_u_pos)))
+      (hdy₂_c.preimage_mem_nhds (Metric.ball_mem_nhds v₂ hδ_u_pos))
+  obtain ⟨ρ_r, hρ_r_pos, hball_r⟩ := Metric.mem_nhds_iff.mp hr_nhds
+  let r_sc : ℝ := min (min (ε_keep / 3) (η₀ / 2)) (ρ_r / 3)
+  have hr_pos : 0 < r_sc :=
+    lt_min (lt_min (by positivity) (by positivity)) (by positivity)
+  have hr_le_keep : 2 * r_sc < ε_keep := by
+    have : r_sc ≤ ε_keep / 3 := le_trans (min_le_left _ _) (min_le_left _ _)
+    linarith
+  have hr_le_η₀ : 2 * r_sc ≤ η₀ := by
+    have : r_sc ≤ η₀ / 2 := le_trans (min_le_left _ _) (min_le_right _ _)
+    linarith
+  have hr_lt_ρ : 2 * r_sc < ρ_r := by
+    have : r_sc ≤ ρ_r / 3 := min_le_right _ _
+    linarith
+  -- Rounded coordinate path `x_r` and global curve `γ_m`
+  let s₁_fn : ℝ → ℝ := fun t => t₁ - r_sc * cornerRamp (-(t - t₁) / r_sc)
+  let s₂_fn : ℝ → ℝ := fun t => t₁ + r_sc * cornerRamp ((t - t₁) / r_sc)
+  let x_r : ℝ → Coord5 := fun t => y₁ (s₁_fn t) + y₂ (s₂_fn t) - x₀
+  let γ_m : ℝ → S.M := fun t =>
+    if t ≤ t₁ - (7 / 4 : ℝ) * r_sc then C₁.γ t
+    else if t₁ + (7 / 4 : ℝ) * r_sc ≤ t then C₂.γ t
+    else e.symm (x_r t)
+  have hs_bounds : ∀ t : ℝ, |t - t₁| < 2 * r_sc →
+      |s₁_fn t - t₁| < 2 * r_sc ∧ |s₂_fn t - t₁| < 2 * r_sc ∧
+      |(t - t₁) / r_sc| ≤ 2 ∧ |-(t - t₁) / r_sc| ≤ 2 := by
+    intro t ht
+    have hu_lt : |(t - t₁) / r_sc| < 2 := by
+      rw [abs_div, abs_of_pos hr_pos, div_lt_iff₀ hr_pos]; linarith
+    have hnu_lt : |-(t - t₁) / r_sc| < 2 := by
+      rwa [neg_div, abs_neg]
+    have hb1 := cornerRamp_bounds_two (abs_lt.mp hnu_lt).2.le
+    have hb2 := cornerRamp_bounds_two (abs_lt.mp hu_lt).2.le
+    have hstrict : ∀ u : ℝ, u < 2 → cornerRamp u < 2 := by
+      intro u hu
+      by_cases hge : 3 / 2 ≤ u
+      · rw [cornerRamp_of_ge hge]; exact hu
+      · unfold cornerRamp cornerRampA
+        have hle1 : (u + 1 / 2) * Real.smoothTransition (u + 1 / 2) < 2 := by
+          by_cases h1 : u + 1 / 2 ≤ 0
+          · rw [Real.smoothTransition.zero_of_nonpos h1]; norm_num
+          · have hp : 0 < u + 1 / 2 := not_le.mp h1
+            calc (u + 1 / 2) * Real.smoothTransition (u + 1 / 2)
+                ≤ (u + 1 / 2) * 1 := mul_le_mul_of_nonneg_left (Real.smoothTransition.le_one _) hp.le
+              _ < 2 := by linarith
+        have hle2 : (u - 1 / 2) * Real.smoothTransition (u - 1 / 2) < 1 := by
+          by_cases h2 : u - 1 / 2 ≤ 0
+          · rw [Real.smoothTransition.zero_of_nonpos h2]; norm_num
+          · have hp : 0 < u - 1 / 2 := not_le.mp h2
+            calc (u - 1 / 2) * Real.smoothTransition (u - 1 / 2)
+                ≤ (u - 1 / 2) * 1 := mul_le_mul_of_nonneg_left (Real.smoothTransition.le_one _) hp.le
+              _ < 1 := by linarith
+        linarith
+    have hc1_lt : cornerRamp (-(t - t₁) / r_sc) < 2 := hstrict _ (abs_lt.mp hnu_lt).2
+    have hc2_lt : cornerRamp ((t - t₁) / r_sc) < 2 := hstrict _ (abs_lt.mp hu_lt).2
+    refine ⟨?_, ?_, hu_lt.le, hnu_lt.le⟩
+    · dsimp [s₁_fn]
+      rw [sub_sub_cancel_left, abs_neg, abs_mul, abs_of_pos hr_pos, abs_of_nonneg hb1.1]
+      nlinarith
+    · dsimp [s₂_fn]
+      rw [add_sub_cancel_left, abs_mul, abs_of_pos hr_pos, abs_of_nonneg hb2.1]
+      nlinarith
+  have hx_r_in_W : ∀ t : ℝ, |t - t₁| < 2 * r_sc →
+      x_r t ∈ Metric.ball x₀ (2 * ε_pos) ∧ x_r t ∈ W_tgt := by
+    intro t ht
+    obtain ⟨hs1, hs2, _, _⟩ := hs_bounds t ht
+    have hm1 := hball_r (show s₁_fn t ∈ Metric.ball t₁ ρ_r by
+      rw [Metric.mem_ball, Real.dist_eq]; linarith)
+    have hm2 := hball_r (show s₂_fn t ∈ Metric.ball t₁ ρ_r by
+      rw [Metric.mem_ball, Real.dist_eq]; linarith)
+    have hy1_b : ‖y₁ (s₁_fn t) - x₀‖ < ε_pos := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hm1.1.1.1
+    have hy2_b : ‖y₂ (s₂_fn t) - x₀‖ < ε_pos := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hm2.1.1.2
+    have hnorm : ‖x_r t - x₀‖ < 2 * ε_pos := by
+      have heq : x_r t - x₀ = (y₁ (s₁_fn t) - x₀) + (y₂ (s₂_fn t) - x₀) := by
+        dsimp [x_r]; abel
+      rw [heq]
+      exact lt_of_le_of_lt (norm_add_le _ _) (by linarith)
+    have hball : x_r t ∈ Metric.ball x₀ (2 * ε_pos) := by
+      rwa [Metric.mem_ball, dist_eq_norm]
+    have h2ε_le : 2 * ε_pos ≤ ρ_ball := by
+      have : ε_pos ≤ ρ_ball / 3 := min_le_left _ _
+      linarith
+    exact ⟨hball, hball_W (Metric.ball_subset_ball h2ε_le hball)⟩
+  -- Agreement of `e.symm (x_r t)` with `C₁.γ t` on `(t₁ - 2*r_sc, t₁ - (3/2)*r_sc)` and with `C₂.γ t` on `(t₁ + (3/2)*r_sc, t₁ + 2*r_sc)`
+  have hx_r_left : ∀ t : ℝ, t₁ - 2 * r_sc < t → t ≤ t₁ - (3 / 2 : ℝ) * r_sc →
+      e.symm (x_r t) = C₁.γ t := by
+    intro t ht_gt ht_le
+    have hu_le : (t - t₁) / r_sc ≤ -3 / 2 := by
+      rw [div_le_iff₀ hr_pos]; linarith
+    have hnu_ge : 3 / 2 ≤ -(t - t₁) / r_sc := by
+      rw [neg_div]; linarith
+    have hs1_eq : s₁_fn t = t := by
+      dsimp [s₁_fn]; rw [cornerRamp_of_ge hnu_ge, neg_div, mul_neg, mul_div_cancel₀ _ hr_pos.ne']
+      ring
+    have hs2_eq : s₂_fn t = t₁ := by
+      dsimp [s₂_fn]; rw [cornerRamp_of_le (by linarith), mul_zero, add_zero]
+    have hxr_eq : x_r t = y₁ t := by
+      dsimp [x_r]; rw [hs1_eq, hs2_eq, hy₂_t1]; abel
+    rw [hxr_eq]
+    have ht_src : C₁.γ t ∈ e.source :=
+      (hy_in_src t (by rw [abs_lt]; constructor <;> linarith)).1
+    exact e.left_inv ht_src
+  have hx_r_right : ∀ t : ℝ, t₁ + (3 / 2 : ℝ) * r_sc ≤ t → t < t₁ + 2 * r_sc →
+      e.symm (x_r t) = C₂.γ t := by
+    intro t ht_ge ht_lt
+    have hu_ge : 3 / 2 ≤ (t - t₁) / r_sc := by
+      rw [le_div_iff₀ hr_pos]; linarith
+    have hnu_le : -(t - t₁) / r_sc ≤ -3 / 2 := by
+      rw [neg_div]; linarith
+    have hs1_eq : s₁_fn t = t₁ := by
+      dsimp [s₁_fn]; rw [cornerRamp_of_le (by linarith), mul_zero, sub_zero]
+    have hs2_eq : s₂_fn t = t := by
+      dsimp [s₂_fn]; rw [cornerRamp_of_ge hu_ge, mul_div_cancel₀ _ hr_pos.ne']; ring
+    have hxr_eq : x_r t = y₂ t := by
+      dsimp [x_r]; rw [hs1_eq, hs2_eq, hy₁_t1]; abel
+    rw [hxr_eq]
+    have ht_src : C₂.γ t ∈ e.source :=
+      (hy_in_src t (by rw [abs_lt]; constructor <;> linarith)).2
+    exact e.left_inv ht_src
+  have hev_L : ∀ t : ℝ, t < t₁ - (3 / 2 : ℝ) * r_sc → γ_m =ᶠ[𝓝 t] C₁.γ := by
+    intro t ht
+    by_cases hlt : t < t₁ - (7 / 4 : ℝ) * r_sc
+    · filter_upwards [isOpen_Iio.mem_nhds hlt] with s hs
+      have hle : s ≤ t₁ - (7 / 4 : ℝ) * r_sc := le_of_lt hs
+      simp [γ_m, hle]
+    · have hgt : t₁ - 2 * r_sc < t := by linarith
+      filter_upwards [isOpen_Ioo.mem_nhds ⟨hgt, ht⟩] with s ⟨hs1, hs2⟩
+      dsimp [γ_m]
+      split_ifs with hc1 hc2
+      · rfl
+      · exfalso; linarith
+      · exact hx_r_left s hs1 hs2.le
+  have hev_R : ∀ t : ℝ, t₁ + (3 / 2 : ℝ) * r_sc < t → γ_m =ᶠ[𝓝 t] C₂.γ := by
+    intro t ht
+    by_cases hgt : t₁ + (7 / 4 : ℝ) * r_sc < t
+    · filter_upwards [isOpen_Ioi.mem_nhds hgt] with s hs
+      rw [Set.mem_Ioi] at hs
+      have hnot1 : ¬ s ≤ t₁ - (7 / 4 : ℝ) * r_sc := by linarith
+      have hge2 : t₁ + (7 / 4 : ℝ) * r_sc ≤ s := le_of_lt hs
+      simp [γ_m, hnot1, hge2]
+    · have hlt : t < t₁ + 2 * r_sc := by linarith
+      filter_upwards [isOpen_Ioo.mem_nhds ⟨ht, hlt⟩] with s ⟨hs1, hs2⟩
+      dsimp [γ_m]
+      split_ifs with hc1 hc2
+      · exfalso; linarith
+      · rfl
+      · exact hx_r_right s hs1.le hs2
+  have hev_M : ∀ t : ℝ, |t - t₁| < 2 * r_sc → γ_m =ᶠ[𝓝 t] (e.symm ∘ x_r) := by
+    intro t ht
+    have ho : IsOpen {s : ℝ | |s - t₁| < 2 * r_sc} :=
+      isOpen_lt (continuous_id.sub continuous_const).abs continuous_const
+    filter_upwards [ho.mem_nhds ht] with s hs
+    have ⟨hs_gt, hs_lt⟩ := abs_lt.mp hs
+    dsimp [γ_m]
+    split_ifs with hc1 hc2
+    · exact (hx_r_left s (by linarith) (by linarith)).symm
+    · exact (hx_r_right s (by linarith) (by linarith)).symm
+    · rfl
+  let δ_new : ℝ := min C₁.δ C₂.δ
+  have hδ_new_pos : 0 < δ_new := lt_min C₁.hδ C₂.hδ
+  have hxr_cd : ∀ t : ℝ, |t - t₁| < 2 * r_sc → ContDiffAt ℝ ∞ x_r t := by
+    intro t ht
+    obtain ⟨hs1, hs2, _, _⟩ := hs_bounds t ht
+    have hs1_cd : ContDiff ℝ ∞ s₁_fn :=
+      contDiff_const.sub (contDiff_const.mul
+        (cornerRamp_contDiff.comp ((contDiff_id.sub contDiff_const).neg.div_const r_sc)))
+    have hs2_cd : ContDiff ℝ ∞ s₂_fn :=
+      contDiff_const.add (contDiff_const.mul
+        (cornerRamp_contDiff.comp ((contDiff_id.sub contDiff_const).div_const r_sc)))
+    have h1 := (hy₁_cd (s₁_fn t) (by linarith)).comp t hs1_cd.contDiffAt
+    have h2 := (hy₂_cd (s₂_fn t) (by linarith)).comp t hs2_cd.contDiffAt
+    exact (h1.add h2).sub contDiffAt_const
+  have hγm_sm : ContMDiffOn 𝓘(ℝ, ℝ) IC₅ ∞ γ_m (Set.Ioo (t₀ - δ_new) (t₂ + δ_new)) := by
+    intro t ⟨ht_lo, ht_hi⟩
+    refine ContMDiffAt.contMDiffWithinAt ?_
+    by_cases hM : |t - t₁| < 2 * r_sc
+    · have hxt_tgt : x_r t ∈ e.target := (hx_r_in_W t hM).2.1
+      have hsymm_at := contMDiffAt_symm_of_mem_maximalAtlas he hxt_tgt
+      exact (hsymm_at.comp t (hxr_cd t hM).contMDiffAt).congr_of_eventuallyEq (hev_M t hM)
+    · have hge2 : 2 * r_sc ≤ |t - t₁| := not_lt.mp hM
+      rcases le_or_gt t t₁ with hle | hgt
+      · have ht_lt : t < t₁ - (3 / 2 : ℝ) * r_sc := by
+          rw [abs_of_nonpos (by linarith)] at hge2; linarith
+        have ht_C1 : t ∈ Set.Ioo (t₀ - C₁.δ) (t₁ + C₁.δ) :=
+          ⟨by linarith [min_le_left C₁.δ C₂.δ], by linarith [C₁.hδ]⟩
+        exact (C₁.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ht_C1)).congr_of_eventuallyEq (hev_L t ht_lt)
+      · have ht_gt : t₁ + (3 / 2 : ℝ) * r_sc < t := by
+          rw [abs_of_pos (by linarith)] at hge2; linarith
+        have ht_C2 : t ∈ Set.Ioo (t₁ - C₂.δ) (t₂ + C₂.δ) :=
+          ⟨by linarith [C₂.hδ], by linarith [min_le_right C₁.δ C₂.δ]⟩
+        exact (C₂.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ht_C2)).congr_of_eventuallyEq (hev_R t ht_gt)
+  have hkeep_L : ∀ t ≤ t₁ - ε_keep, γ_m t = C₁.γ t := by
+    intro t ht
+    have hle : t ≤ t₁ - (7 / 4 : ℝ) * r_sc := by linarith
+    simp [γ_m, hle]
+  have hkeep_R : ∀ t ≥ t₁ + ε_keep, γ_m t = C₂.γ t := by
+    intro t ht
+    have hnot1 : ¬ t ≤ t₁ - (7 / 4 : ℝ) * r_sc := by linarith
+    have hge2 : t₁ + (7 / 4 : ℝ) * r_sc ≤ t := by linarith
+    simp [γ_m, hnot1, hge2]
+  have hstart : γ_m t₀ = p := by
+    have hle : t₀ ≤ t₁ - (7 / 4 : ℝ) * r_sc := by linarith
+    simp [γ_m, hle, C₁.start_eq]
+  have hfinish : γ_m t₂ = r := by
+    have hnot1 : ¬ t₂ ≤ t₁ - (7 / 4 : ℝ) * r_sc := by linarith
+    have hge2 : t₁ + (7 / 4 : ℝ) * r_sc ≤ t₂ := by linarith
+    simp [γ_m, hnot1, hge2, C₂.finish_eq]
+  refine ⟨{
+    hab := lt_trans h01 h12
+    δ := δ_new
+    hδ := hδ_new_pos
+    γ := γ_m
+    smooth := hγm_sm
+    start_eq := hstart
+    finish_eq := hfinish
+    reg := ?_
+    timelike := ?_
+  }, hkeep_L, hkeep_R⟩
+  · intro t ⟨ht0, ht2⟩
+    by_cases hM : |t - t₁| < 2 * r_sc
+    · rw [(hev_M t hM).self_of_nhds]
+      exact (hx_r_in_W t hM).2.2
+    · have hge2 : 2 * r_sc ≤ |t - t₁| := not_lt.mp hM
+      rcases le_or_gt t t₁ with hle | hgt
+      · have ht_lt : t < t₁ - (3 / 2 : ℝ) * r_sc := by
+          rw [abs_of_nonpos (by linarith)] at hge2; linarith
+        rw [(hev_L t ht_lt).self_of_nhds]
+        exact C₁.reg t ⟨ht0, hle⟩
+      · have ht_gt : t₁ + (3 / 2 : ℝ) * r_sc < t := by
+          rw [abs_of_pos (by linarith)] at hge2; linarith
+        rw [(hev_R t ht_gt).self_of_nhds]
+        exact C₂.reg t ⟨hgt.le, ht2⟩
+  · intro t ⟨ht0, ht2⟩
+    have ht_ioo : t ∈ Set.Ioo (t₀ - δ_new) (t₂ + δ_new) :=
+      ⟨by linarith, by linarith⟩
+    have hγm_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ γ_m t :=
+      hγm_sm.contMDiffAt (isOpen_Ioo.mem_nhds ht_ioo)
+    by_cases hM : |t - t₁| < 2 * r_sc
+    · obtain ⟨hs1, hs2, hu_le2, hnu_le2⟩ := hs_bounds t hM
+      have hxt_W := (hx_r_in_W t hM).2
+      have hγm_eq : γ_m t = e.symm (x_r t) := (hev_M t hM).self_of_nhds
+      have hγm_src : γ_m t ∈ e.source := by rw [hγm_eq]; exact e.map_target hxt_W.1
+      have hev_ch : (e ∘ γ_m) =ᶠ[𝓝 t] x_r := by
+        have ho : IsOpen {s : ℝ | |s - t₁| < 2 * r_sc} :=
+          isOpen_lt (continuous_id.sub continuous_const).abs continuous_const
+        filter_upwards [hev_M t hM, ho.mem_nhds hM] with s heq hs
+        dsimp; rw [heq]; exact e.right_inv (hx_r_in_W s hs).2.1
+      -- Compute `deriv x_r t = a • deriv y₁ (s₁_fn t) + b • deriv y₂ (s₂_fn t)`
+      let u_t : ℝ := (t - t₁) / r_sc
+      let a_t : ℝ := deriv cornerRamp (-u_t)
+      let b_t : ℝ := deriv cornerRamp u_t
+      have hs1_hd : HasDerivAt s₁_fn a_t t := by
+        let g1 : ℝ → ℝ := fun s => -(s - t₁) / r_sc
+        have hg1 : HasDerivAt g1 (-(1 / r_sc)) t := by
+          simpa only [g1, neg_div] using
+            (((hasDerivAt_id' t).sub_const t₁).fun_neg).div_const r_sc
+        have hc1 : HasDerivAt (fun s => cornerRamp (g1 s))
+            (deriv cornerRamp (g1 t) * (-(1 / r_sc))) t :=
+          HasDerivAt.comp (h₂ := cornerRamp) (h := g1) t
+            ((cornerRamp_contDiff.differentiable (by simp) (g1 t)).hasDerivAt) hg1
+        have h4 : HasDerivAt s₁_fn (-(r_sc * (deriv cornerRamp (g1 t) * (-(1 / r_sc))))) t :=
+          (hc1.const_mul r_sc).const_sub t₁
+        have hval : -(r_sc * (deriv cornerRamp (g1 t) * (-(1 / r_sc)))) = a_t := by
+          have hgt : g1 t = -u_t := by dsimp [g1, u_t]; ring
+          rw [hgt]; dsimp [a_t]; field_simp [hr_pos.ne']
+        rwa [hval] at h4
+      have hs2_hd : HasDerivAt s₂_fn b_t t := by
+        let g2 : ℝ → ℝ := fun s => (s - t₁) / r_sc
+        have hg2 : HasDerivAt g2 (1 / r_sc) t := by
+          simpa only [g2] using ((hasDerivAt_id' t).sub_const t₁).div_const r_sc
+        have hc2 : HasDerivAt (fun s => cornerRamp (g2 s))
+            (deriv cornerRamp (g2 t) * (1 / r_sc)) t :=
+          HasDerivAt.comp (h₂ := cornerRamp) (h := g2) t
+            ((cornerRamp_contDiff.differentiable (by simp) (g2 t)).hasDerivAt) hg2
+        have h4 : HasDerivAt s₂_fn (r_sc * (deriv cornerRamp (g2 t) * (1 / r_sc))) t :=
+          (hc2.const_mul r_sc).const_add t₁
+        have hval : r_sc * (deriv cornerRamp (g2 t) * (1 / r_sc)) = b_t := by
+          dsimp [g2, u_t, b_t]; field_simp [hr_pos.ne']
+        rwa [hval] at h4
+      have hy1_hd : HasDerivAt y₁ (deriv y₁ (s₁_fn t)) (s₁_fn t) :=
+        ((hy₁_cd (s₁_fn t) (by linarith)).differentiableAt (by simp)).hasDerivAt
+      have hy2_hd : HasDerivAt y₂ (deriv y₂ (s₂_fn t)) (s₂_fn t) :=
+        ((hy₂_cd (s₂_fn t) (by linarith)).differentiableAt (by simp)).hasDerivAt
+      have hxr_hd : HasDerivAt x_r
+          (a_t • deriv y₁ (s₁_fn t) + b_t • deriv y₂ (s₂_fn t)) t := by
+        have hc1 : HasDerivAt (fun s => y₁ (s₁_fn s)) (a_t • deriv y₁ (s₁_fn t)) t :=
+          HasDerivAt.scomp t hy1_hd hs1_hd
+        have hc2 : HasDerivAt (fun s => y₂ (s₂_fn s)) (b_t • deriv y₂ (s₂_fn t)) t :=
+          HasDerivAt.scomp t hy2_hd hs2_hd
+        exact (hc1.fun_add hc2).sub_const x₀
+      have hmv_vel : mvfderiv IC₅ e (γ_m t) (curveVelocity (I := IC₅) γ_m t) =
+          a_t • deriv y₁ (s₁_fn t) + b_t • deriv y₂ (s₂_fn t) := by
+        rw [mvfderiv_chart_curveVelocity e he hγm_at hγm_src,
+            (hxr_hd.congr_of_eventuallyEq hev_ch).deriv]
+      have hab_mem : (a_t, b_t) ∈ K_ab := by
+        have hb_u := deriv_cornerRamp_bounds u_t
+        have hb_nu := deriv_cornerRamp_bounds (-u_t)
+        have hnu_eq : -u_t = -(t - t₁) / r_sc := by dsimp [u_t]; ring
+        have hnu_abs : |-u_t| ≤ 2 := by rw [hnu_eq]; exact hnu_le2
+        have ha_le : a_t ≤ M_ρ :=
+          le_trans (hmax_dρ (abs_le.mp hnu_abs)) (le_max_right _ _)
+        have hb_le : b_t ≤ M_ρ :=
+          le_trans (hmax_dρ (abs_le.mp hu_le2)) (le_max_right _ _)
+        exact ⟨hb_nu.1, hb_u.1, ha_le, hb_le, hb_u.2⟩
+      have hu_ball : (x_r t, deriv y₁ (s₁_fn t), deriv y₂ (s₂_fn t)) ∈
+          Metric.ball (x₀, v₁, v₂) δ_u := by
+        have hm1 := hball_r (show s₁_fn t ∈ Metric.ball t₁ ρ_r by
+          rw [Metric.mem_ball, Real.dist_eq]; linarith)
+        have hm2 := hball_r (show s₂_fn t ∈ Metric.ball t₁ ρ_r by
+          rw [Metric.mem_ball, Real.dist_eq]; linarith)
+        have hx_d : dist (x_r t) x₀ < δ_u := by
+          have h1 : dist (x_r t) x₀ < 2 * ε_pos := (hx_r_in_W t hM).1
+          have h2 : ε_pos ≤ δ_u / 3 := min_le_right _ _
+          linarith
+        rw [Metric.mem_ball, Prod.dist_eq, Prod.dist_eq]
+        exact max_lt hx_d (max_lt hm1.1.2 hm2.2)
+      have hneg := hΦ_unif _ hu_ball (a_t, b_t) hab_mem
+      have he_γm : e (γ_m t) = x_r t := by rw [hγm_eq, e.right_inv hxt_W.1]
+      have hg1 : S.g.form (γ_m t) (curveVelocity (I := IC₅) γ_m t)
+          (curveVelocity (I := IC₅) γ_m t) =
+          B (x_r t) (a_t • deriv y₁ (s₁_fn t) + b_t • deriv y₂ (s₂_fn t))
+            (a_t • deriv y₁ (s₁_fn t) + b_t • deriv y₂ (s₂_fn t)) := by
+        rw [← hB_eval hγm_src, he_γm, hmv_vel]
+      have hg2 : S.g.form (γ_m t) (S.timeOrient.field (γ_m t))
+          (curveVelocity (I := IC₅) γ_m t) =
+          B (x_r t) (τ_ch (x_r t))
+            (a_t • deriv y₁ (s₁_fn t) + b_t • deriv y₂ (s₂_fn t)) := by
+        have htr : ∀ {p' : S.M} (hp' : p' = e.symm (x_r t)) (v : TangentSpace IC₅ p'),
+            S.g.form p' (S.timeOrient.field p') v =
+              B (x_r t) (τ_ch (x_r t)) (mvfderiv IC₅ e p' v) := by
+          rintro _ rfl v; exact (hτ_eval hxt_W.1 v).symm
+        rw [htr hγm_eq, hmv_vel]
+      rw [hg1, hg2]
+      exact ⟨lt_of_le_of_lt (le_max_left _ _) hneg, lt_of_le_of_lt (le_max_right _ _) hneg⟩
+    · have hge2 : 2 * r_sc ≤ |t - t₁| := not_lt.mp hM
+      rcases le_or_gt t t₁ with hle | hgt
+      · have ht_lt : t < t₁ - (3 / 2 : ℝ) * r_sc := by
+          rw [abs_of_nonpos (by linarith)] at hge2; linarith
+        have hev := hev_L t ht_lt
+        have hpt : γ_m t = C₁.γ t := hev.self_of_nhds
+        have hvel : curveVelocity (I := IC₅) γ_m t =
+            (tangentSpaceCast IC₅ (C₁.γ t) (γ_m t)) (curveVelocity (I := IC₅) C₁.γ t) := by
+          unfold curveVelocity
+          rw [hev.mfderiv_eq]
+          rfl
+        rw [hvel]
+        have htr : ∀ {p' : S.M} (hp' : p' = C₁.γ t) (v : TangentSpace IC₅ (C₁.γ t)),
+            S.g.form (C₁.γ t) v v < 0 ∧ S.g.form (C₁.γ t) (S.timeOrient.field (C₁.γ t)) v < 0 →
+            S.g.form p' ((tangentSpaceCast IC₅ (C₁.γ t) p') v)
+              ((tangentSpaceCast IC₅ (C₁.γ t) p') v) < 0 ∧
+            S.g.form p' (S.timeOrient.field p')
+              ((tangentSpaceCast IC₅ (C₁.γ t) p') v) < 0 := by
+          rintro _ rfl _ h; exact h
+        exact htr hpt _ (C₁.timelike t ⟨ht0, hle⟩)
+      · have ht_gt : t₁ + (3 / 2 : ℝ) * r_sc < t := by
+          rw [abs_of_pos (by linarith)] at hge2; linarith
+        have hev := hev_R t ht_gt
+        have hpt : γ_m t = C₂.γ t := hev.self_of_nhds
+        have hvel : curveVelocity (I := IC₅) γ_m t =
+            (tangentSpaceCast IC₅ (C₂.γ t) (γ_m t)) (curveVelocity (I := IC₅) C₂.γ t) := by
+          unfold curveVelocity
+          rw [hev.mfderiv_eq]
+          rfl
+        rw [hvel]
+        have htr : ∀ {p' : S.M} (hp' : p' = C₂.γ t) (v : TangentSpace IC₅ (C₂.γ t)),
+            S.g.form (C₂.γ t) v v < 0 ∧ S.g.form (C₂.γ t) (S.timeOrient.field (C₂.γ t)) v < 0 →
+            S.g.form p' ((tangentSpaceCast IC₅ (C₂.γ t) p') v)
+              ((tangentSpaceCast IC₅ (C₂.γ t) p') v) < 0 ∧
+            S.g.form p' (S.timeOrient.field p')
+              ((tangentSpaceCast IC₅ (C₂.γ t) p') v) < 0 := by
+          rintro _ rfl _ h; exact h
+        exact htr hpt _ (C₂.timelike t ⟨hgt.le, ht2⟩)
+
+/-- Every open neighborhood `U` of `p₀ ∈ S.exterior` meets `regularExterior S`. -/
+theorem exists_regularExterior_mem_open (S : SmoothVacuumBlackHoleExterior) {p₀ : S.M}
+    (hp₀ : p₀ ∈ S.exterior) {U : Set S.M} (hU : IsOpen U) (hpU : p₀ ∈ U) :
+    ∃ p ∈ U, p ∈ regularExterior S := by
+  let s₀ := sliceTime S p₀
+  let q₀ := sliceProj S p₀
+  have hflow0 : sliceFlow S (s₀, q₀) = p₀ := sliceFlow_sliceFlowInv S hp₀
+  let V : Set S.SliceInt := (fun q => sliceFlow S (s₀, q)) ⁻¹' U
+  have hV_open : IsOpen V :=
+    hU.preimage ((sliceFlow_smooth S).continuous.comp (continuous_const.prodMk continuous_id))
+  have hq₀_V : q₀ ∈ V := by change sliceFlow S (s₀, q₀) ∈ U; rwa [hflow0]
+  obtain ⟨q, hqV, hq_reg⟩ := (dense_sliceIntReg S).inter_open_nonempty V hV_open ⟨q₀, hq₀_V⟩
+  exact ⟨sliceFlow S (s₀, q), hqV, stationFlow_mem_regularExterior S s₀ hq_reg⟩
+
+/-- 2D perpendicular quadratic bump: for any `A ≠ 0, B ≠ 0` in `Plane` and `ε > 0`, there exists
+`n : Plane` with `‖n‖ < ε` such that `(1 - s) • A + s • B + (s * (1 - s)) • n ≠ (0, 0)` on `[0, 1]`. -/
+private theorem exists_quad_bump_plane {A B : Plane} (hA : A ≠ (0, 0)) (hB : B ≠ (0, 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ n : Plane, ‖n‖ < ε ∧
+      ∀ s ∈ Set.Icc (0 : ℝ) 1, (1 - s) • A + s • B + (s * (1 - s)) • n ≠ (0, 0) := by
+  let uA : Plane := (-A.2, A.1)
+  have huA_sq : 0 < uA.1 ^ 2 + uA.2 ^ 2 := by
+    dsimp [uA]
+    by_contra hle; push Not at hle
+    have h1 : A.1 = 0 := by nlinarith [sq_nonneg A.1, sq_nonneg A.2]
+    have h2 : A.2 = 0 := by nlinarith [sq_nonneg A.1, sq_nonneg A.2]
+    exact hA (Prod.ext h1 h2)
+  let v : Plane := if 0 ≤ B.1 * uA.1 + B.2 * uA.2 then uA else -uA
+  have hv_props : A.1 * v.1 + A.2 * v.2 = 0 ∧
+      0 ≤ B.1 * v.1 + B.2 * v.2 ∧ 0 < v.1 ^ 2 + v.2 ^ 2 := by
+    dsimp [v]
+    split_ifs with hdot
+    · exact ⟨by dsimp [uA]; ring, hdot, huA_sq⟩
+    · refine ⟨by dsimp [uA]; ring, ?_, by dsimp [uA]; nlinarith⟩
+      simp only [Prod.fst_neg, Prod.snd_neg]; linarith
+  let c : ℝ := ε / (2 * (|v.1| + |v.2| + 1))
+  have hc_pos : 0 < c := div_pos hε (by positivity)
+  let n : Plane := c • v
+  have hn_norm : ‖n‖ < ε := by
+    rw [Prod.norm_def]
+    have h1 : |n.1| ≤ c * (|v.1| + |v.2|) := by
+      dsimp [n]; rw [abs_mul, abs_of_pos hc_pos]
+      exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (abs_nonneg _)) hc_pos.le
+    have h2 : |n.2| ≤ c * (|v.1| + |v.2|) := by
+      dsimp [n]; rw [abs_mul, abs_of_pos hc_pos]
+      exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (abs_nonneg _)) hc_pos.le
+    have hlt : c * (|v.1| + |v.2|) < ε := by
+      dsimp [c]
+      rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+      nlinarith [abs_nonneg v.1, abs_nonneg v.2]
+    exact lt_of_le_of_lt (max_le h1 h2) hlt
+  refine ⟨n, hn_norm, fun s ⟨hs0, hs1⟩ => ?_⟩
+  rcases eq_or_lt_of_le hs0 with rfl | hs_pos
+  · simpa using hA
+  · rcases eq_or_lt_of_le hs1 with rfl | hs_lt1
+    · simpa using hB
+    · intro h0
+      let P : Plane := (1 - s) • A + s • B + (s * (1 - s)) • n
+      have hP0 : P.1 * v.1 + P.2 * v.2 = 0 := by
+        change P = (0, 0) at h0; rw [h0]; simp
+      have hP_pos : 0 < P.1 * v.1 + P.2 * v.2 := by
+        have hexp : P.1 * v.1 + P.2 * v.2 =
+            (1 - s) * (A.1 * v.1 + A.2 * v.2) + s * (B.1 * v.1 + B.2 * v.2) +
+              (s * (1 - s) * c) * (v.1 ^ 2 + v.2 ^ 2) := by
+          dsimp [P, n]; ring
+        rw [hexp, hv_props.1, mul_zero, zero_add]
+        have h1 : 0 ≤ s * (B.1 * v.1 + B.2 * v.2) := mul_nonneg hs_pos.le hv_props.2.1
+        have h2 : 0 < (s * (1 - s) * c) * (v.1 ^ 2 + v.2 ^ 2) :=
+          mul_pos (mul_pos (mul_pos hs_pos (sub_pos.mpr hs_lt1)) hc_pos) hv_props.2.2
+        linarith
+      linarith
+
+/-- Unified local slice chart around any `q₀ : S.SliceInt` (regular, open-axis, or axis-corner)
+supporting arbitrarily small quadratic perturbations that keep regular-endpoint segments inside
+`sliceIntReg S`. -/
+theorem exists_slice_avoiding_chart (S : SmoothVacuumBlackHoleExterior) (q₀ : S.SliceInt) :
+    ∃ (η : ℝ) (V₄ : Set S.SliceInt) (Φ4 : Coord4 → S.SliceInt) (Ψ4 : S.SliceInt → Coord4),
+      0 < η ∧ IsOpen V₄ ∧ q₀ ∈ V₄ ∧ Φ4 0 = q₀ ∧ Ψ4 q₀ = 0 ∧
+      ContMDiffOn 𝓘(ℝ, Coord4) 𝓘(ℝ, Coord4) ∞ Φ4 (Metric.ball 0 η) ∧
+      ContMDiffOn 𝓘(ℝ, Coord4) 𝓘(ℝ, Coord4) ∞ Ψ4 V₄ ∧
+      (∀ z ∈ Metric.ball 0 η, Φ4 z ∈ V₄ ∧ Ψ4 (Φ4 z) = z) ∧
+      (∀ q ∈ V₄, Ψ4 q ∈ Metric.ball 0 η ∧ Φ4 (Ψ4 q) = q) ∧
+      (∀ {x y : Coord4} {r_b : ℝ}, r_b ≤ η →
+        x ∈ Metric.ball 0 r_b → y ∈ Metric.ball 0 r_b →
+        Φ4 x ∈ sliceIntReg S → Φ4 y ∈ sliceIntReg S →
+        ∀ ε > 0, ∃ w : Coord4, ‖w‖ < ε ∧
+          ∀ s ∈ Set.Icc (0 : ℝ) 1,
+            (1 - s) • x + s • y + (s * (1 - s)) • w ∈ Metric.ball 0 r_b ∧
+              Φ4 ((1 - s) • x + s • y + (s * (1 - s)) • w) ∈ sliceIntReg S) := by
+  have hball_quad : ∀ {x y w : Coord4} {r_b : ℝ},
+      x ∈ Metric.ball 0 r_b → y ∈ Metric.ball 0 r_b →
+      ‖w‖ < r_b - max ‖x‖ ‖y‖ →
+      ∀ s ∈ Set.Icc (0 : ℝ) 1,
+        (1 - s) • x + s • y + (s * (1 - s)) • w ∈ Metric.ball 0 r_b := by
+    intro x y w r_b hx hy hw s ⟨hs0, hs1⟩
+    rw [Metric.mem_ball, dist_zero_right] at hx hy ⊢
+    let m := max ‖x‖ ‖y‖
+    have hs_prod : |s * (1 - s)| ≤ 1 := by
+      rw [abs_of_nonneg (mul_nonneg hs0 (by linarith))]
+      nlinarith
+    calc ‖(1 - s) • x + s • y + (s * (1 - s)) • w‖
+        ≤ ‖(1 - s) • x + s • y‖ + ‖(s * (1 - s)) • w‖ := norm_add_le _ _
+      _ ≤ ‖(1 - s) • x‖ + ‖s • y‖ + |s * (1 - s)| * ‖w‖ := by
+          gcongr
+          · exact norm_add_le _ _
+          · rw [norm_smul, Real.norm_eq_abs]
+      _ = (1 - s) * ‖x‖ + s * ‖y‖ + |s * (1 - s)| * ‖w‖ := by
+          rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg hs0]
+      _ ≤ (1 - s) * m + s * m + 1 * ‖w‖ := by
+          gcongr
+          · exact le_max_left _ _
+          · exact le_max_right _ _
+      _ = m + ‖w‖ := by ring
+      _ < r_b := by dsimp [m]; linarith
+  by_cases hreg : q₀ ∈ sliceIntReg S
+  · let e := chartAt Coord4 q₀
+    have he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, Coord4) ∞ S.SliceInt :=
+      IsManifold.chart_mem_maximalAtlas q₀
+    have hq₀_src : q₀ ∈ e.source := mem_chart_source Coord4 q₀
+    let x₀ : Coord4 := e q₀
+    let W : Set Coord4 := e.target ∩ e.symm ⁻¹' sliceIntReg S
+    have hW_open : IsOpen W :=
+      e.continuousOn_invFun.isOpen_inter_preimage e.open_target (isOpen_sliceIntReg S)
+    have hx₀_W : x₀ ∈ W := ⟨e.map_source hq₀_src, by change e.symm (e q₀) ∈ sliceIntReg S; rw [e.left_inv hq₀_src]; exact hreg⟩
+    obtain ⟨η, hη_pos, hball_W⟩ := Metric.isOpen_iff.mp hW_open x₀ hx₀_W
+    let Φ4 : Coord4 → S.SliceInt := fun z => e.symm (x₀ + z)
+    let Ψ4 : S.SliceInt → Coord4 := fun q => e q - x₀
+    let V₄ : Set S.SliceInt := e.source ∩ e ⁻¹' Metric.ball x₀ η
+    have hV₄_open : IsOpen V₄ :=
+      e.continuousOn.isOpen_inter_preimage e.open_source Metric.isOpen_ball
+    have hq₀_V₄ : q₀ ∈ V₄ := ⟨hq₀_src, Metric.mem_ball_self hη_pos⟩
+    have hshift_ball : ∀ z ∈ Metric.ball (0 : Coord4) η, x₀ + z ∈ Metric.ball x₀ η := by
+      intro z hz; simpa [Metric.mem_ball, dist_eq_norm] using hz
+    refine ⟨η, V₄, Φ4, Ψ4, hη_pos, hV₄_open, hq₀_V₄,
+      by dsimp [Φ4, x₀]; rw [add_zero, e.left_inv hq₀_src],
+      by dsimp [Ψ4, x₀]; exact sub_self _,
+      ?_, ?_, ?_, ?_, ?_⟩
+    · intro z hz
+      have hxz : x₀ + z ∈ e.target := (hball_W (hshift_ball z hz)).1
+      exact ((contMDiffAt_symm_of_mem_maximalAtlas he hxz).comp z
+        (contDiff_const.add contDiff_id).contMDiff.contMDiffAt).contMDiffWithinAt
+    · intro q hq
+      exact (((contDiff_id.sub contDiff_const).contMDiff.contMDiffAt).comp q
+        (contMDiffAt_of_mem_maximalAtlas he hq.1)).contMDiffWithinAt
+    · intro z hz
+      have hxb := hshift_ball z hz
+      have hxt := (hball_W hxb).1
+      refine ⟨⟨e.map_target hxt, by change e (e.symm (x₀ + z)) ∈ Metric.ball x₀ η; rwa [e.right_inv hxt]⟩, ?_⟩
+      dsimp [Φ4, Ψ4]; rw [e.right_inv hxt]; abel
+    · intro q hq
+      have hzb : e q - x₀ ∈ Metric.ball (0 : Coord4) η := by
+        simpa [Metric.mem_ball, dist_eq_norm] using hq.2
+      refine ⟨hzb, ?_⟩
+      dsimp [Φ4, Ψ4]; rw [add_sub_cancel, e.left_inv hq.1]
+    · intro x y r_b hrb hx hy _ _ ε hε
+      have hm_lt : max ‖x‖ ‖y‖ < r_b :=
+        max_lt (by simpa [Metric.mem_ball, dist_zero_right] using hx)
+          (by simpa [Metric.mem_ball, dist_zero_right] using hy)
+      refine ⟨0, by simpa using hε, fun s hs => ?_⟩
+      have hmem := hball_quad (w := 0) hx hy (by rw [norm_zero]; linarith) s hs
+      refine ⟨hmem, ?_⟩
+      exact (hball_W (hshift_ball _ (Metric.ball_subset_ball hrb hmem))).2
+  · by_cases hcor : S.sliceMarking.map q₀ ∈ axisCorners S
+    · obtain ⟨vL, vR, ⟨C⟩⟩ := rawAxisCornerChart_exists S hcor
+      let Ω4 : Set Coord4 := {w : Coord4 | ∑ i : Fin 4, w i ^ 2 < C.r_euc ^ 2}
+      have hΩ4_open : IsOpen Ω4 :=
+        isOpen_lt (continuous_finsetSum Finset.univ fun i _ => (continuous_apply i).pow 2)
+          continuous_const
+      have h0_Ω4 : (0 : Coord4) ∈ Ω4 := by simp [Ω4, sq_pos_of_pos C.r_euc_pos]
+      obtain ⟨η, V₄, Ψ4, hη_pos, hball_Ω4, hV₄_open, hF0_V₄, himg, _, hleft, hright,
+        hΦ_sm, hΨ_sm, _⟩ :=
+        local_diffeo_of_bijective_mfderiv rfl hΩ4_open h0_Ω4 C.sliceMap_smooth
+          (C.sliceMap_diffeo 0 h0_Ω4)
+      have hq₀_V₄ : q₀ ∈ V₄ := C.sliceMap_zero ▸ hF0_V₄
+      have hΨ0 : Ψ4 q₀ = 0 := by
+        rw [← C.sliceMap_zero]; exact hleft 0 (Metric.mem_ball_self hη_pos)
+      refine ⟨η, V₄, C.sliceMap, Ψ4, hη_pos, hV₄_open, hq₀_V₄, C.sliceMap_zero, hΨ0,
+        hΦ_sm, hΨ_sm,
+        fun z hz => ⟨himg ▸ ⟨z, hz, rfl⟩, hleft z hz⟩,
+        fun q hq => ⟨by obtain ⟨z, hz, rfl⟩ := himg ▸ hq; rwa [hleft z hz], hright q hq⟩, ?_⟩
+      intro x y r_b hrb hx hy hx_reg hy_reg ε hε
+      have hm_lt : max ‖x‖ ‖y‖ < r_b :=
+        max_lt (by simpa [Metric.mem_ball, dist_zero_right] using hx)
+          (by simpa [Metric.mem_ball, dist_zero_right] using hy)
+      let ε' : ℝ := min ε ((r_b - max ‖x‖ ‖y‖) / 2)
+      have hε'_pos : 0 < ε' := lt_min hε (by linarith)
+      have hx_pair := (C.sliceMap_regular_iff x (hball_Ω4 (Metric.ball_subset_ball hrb hx))).mp hx_reg
+      have hy_pair := (C.sliceMap_regular_iff y (hball_Ω4 (Metric.ball_subset_ball hrb hy))).mp hy_reg
+      have hne_of_or : ∀ {a b : ℝ}, (a ≠ 0 ∨ b ≠ 0) ↔ (a, b) ≠ (0, 0) := by
+        intro a b; constructor
+        · rintro (ha | hb) h
+          · exact ha (congrArg Prod.fst h)
+          · exact hb (congrArg Prod.snd h)
+        · intro h; by_contra hnot; push Not at hnot; exact h (Prod.ext hnot.1 hnot.2)
+      obtain ⟨n₁, hn₁_lt, hn₁_av⟩ := exists_quad_bump_plane
+        (hne_of_or.mp hx_pair.1) (hne_of_or.mp hy_pair.1) hε'_pos
+      obtain ⟨n₂, hn₂_lt, hn₂_av⟩ := exists_quad_bump_plane
+        (hne_of_or.mp hx_pair.2) (hne_of_or.mp hy_pair.2) hε'_pos
+      let w : Coord4 := ![n₁.1, n₁.2, n₂.1, n₂.2]
+      have hw_lt_ε' : ‖w‖ < ε' := by
+        rw [pi_norm_lt_iff hε'_pos]
+        rw [Prod.norm_def] at hn₁_lt hn₂_lt
+        intro i; fin_cases i
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_left _ _) hn₁_lt
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_right _ _) hn₁_lt
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_left _ _) hn₂_lt
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_right _ _) hn₂_lt
+      refine ⟨w, lt_of_lt_of_le hw_lt_ε' (min_le_left _ _), fun s hs => ?_⟩
+      have hmem := hball_quad hx hy
+        (lt_of_lt_of_le hw_lt_ε' (le_trans (min_le_right _ _) (by linarith))) s hs
+      refine ⟨hmem, ?_⟩
+      rw [show C.sliceMap ((1 - s) • x + s • y + (s * (1 - s)) • w) ∈ sliceIntReg S ↔
+          S.sliceMarking.map (C.sliceMap ((1 - s) • x + s • y + (s * (1 - s)) • w)) ∈ regularExterior S from Iff.rfl,
+          C.sliceMap_regular_iff _ (hball_Ω4 (Metric.ball_subset_ball hrb hmem))]
+      have hp1 : (((1 - s) • x + s • y + (s * (1 - s)) • w) 0,
+          ((1 - s) • x + s • y + (s * (1 - s)) • w) 1) =
+          (1 - s) • (x 0, x 1) + s • (y 0, y 1) + (s * (1 - s)) • n₁ := by ext <;> simp [w]
+      have hp2 : (((1 - s) • x + s • y + (s * (1 - s)) • w) 2,
+          ((1 - s) • x + s • y + (s * (1 - s)) • w) 3) =
+          (1 - s) • (x 2, x 3) + s • (y 2, y 3) + (s * (1 - s)) • n₂ := by ext <;> simp [w]
+      exact ⟨hne_of_or.mpr (hp1 ▸ hn₁_av s hs), hne_of_or.mpr (hp2 ▸ hn₂_av s hs)⟩
+    · obtain ⟨v, ⟨C⟩⟩ := openAxisSliceChart_exists S hreg hcor
+      let Ω4 : Set Coord4 := {z : Coord4 | z 1 ^ 2 + z 2 ^ 2 < C.δ ^ 2 ∧ |z 3| < C.δ}
+      have hΩ4_open : IsOpen Ω4 :=
+        (isOpen_lt (((continuous_apply (1 : Fin 4)).pow 2).add ((continuous_apply (2 : Fin 4)).pow 2))
+          continuous_const).inter (isOpen_lt (continuous_apply (3 : Fin 4)).abs continuous_const)
+      have h0_Ω4 : (0 : Coord4) ∈ Ω4 := by simp [Ω4, C.δ_pos, sq_pos_of_pos C.δ_pos]
+      let F4 : Coord4 → S.SliceInt := fun z =>
+        axialSlice S ((C.u.1 : ℝ) * z 0) ((C.u.2 : ℝ) * z 0) (C.sliceMap (z 1, z 2, z 3))
+      have hF4_0 : F4 0 = q₀ := by
+        dsimp [F4]; rw [mul_zero, mul_zero, C.sliceMap_zero, axialSlice_zero]
+      have hF4_sm : ContMDiffOn 𝓘(ℝ, Coord4) 𝓘(ℝ, Coord4) ∞ F4 Ω4 := by
+        have hp123 : ContDiff ℝ ∞ (fun z : Coord4 => (z 1, z 2, z 3)) :=
+          (contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 1).prodMk
+            ((contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 2).prodMk
+              (contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 3))
+        have hp0 : ContMDiffOn 𝓘(ℝ, Coord4) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) ∞
+            (fun z : Coord4 => ((C.u.1 : ℝ) * z 0, (C.u.2 : ℝ) * z 0)) Ω4 :=
+          ((contDiff_const.mul (contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 0)).contMDiff.contMDiffOn).prodMk
+            ((contDiff_const.mul (contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 0)).contMDiff.contMDiffOn)
+        exact (axialSlice_smooth S).comp_contMDiffOn
+          (hp0.prodMk (C.sliceMap_smooth.comp hp123.contMDiff.contMDiffOn fun _ hz => hz))
+      have h04_eq : (![0, 0, 0, 0] : Coord4) = 0 := by ext i; fin_cases i <;> rfl
+      have hF4_bij : Function.Bijective (mfderiv 𝓘(ℝ, Coord4) 𝓘(ℝ, Coord4) F4 0) := by
+        rw [← h04_eq]; exact C.F4_diffeo (0, 0, 0) (by simp [sq_pos_of_pos C.δ_pos]) (by simp [C.δ_pos])
+      obtain ⟨η, V₄, Ψ4, hη_pos, hball_Ω4, hV₄_open, hF0_V₄, himg, _, hleft, hright,
+        hΦ_sm, hΨ_sm, _⟩ :=
+        local_diffeo_of_bijective_mfderiv rfl hΩ4_open h0_Ω4 hF4_sm hF4_bij
+      have hq₀_V₄ : q₀ ∈ V₄ := hF4_0 ▸ hF0_V₄
+      have hΨ0 : Ψ4 q₀ = 0 := by
+        rw [← hF4_0]; exact hleft 0 (Metric.mem_ball_self hη_pos)
+      have hF4_reg_iff : ∀ z ∈ Ω4, F4 z ∈ sliceIntReg S ↔ (z 1, z 2) ≠ (0, 0) := by
+        intro z hz
+        have hax_iff : F4 z ∈ sliceIntReg S ↔ C.sliceMap (z 1, z 2, z 3) ∈ sliceIntReg S := by
+          constructor
+          · intro h1
+            have h1' : S.sliceMarking.map (F4 z) ∈ regularExterior S := h1
+            dsimp [F4] at h1'
+            rw [sliceMarking_axialSlice] at h1'
+            have := axialFlow_mem_regularExterior S (-((C.u.1 : ℝ) * z 0)) (-((C.u.2 : ℝ) * z 0)) h1'
+            rw [← S.axial_add, neg_add_cancel, neg_add_cancel, S.axial_zero] at this
+            exact this
+          · intro h1
+            dsimp [F4, sliceIntReg]
+            rw [sliceMarking_axialSlice]
+            exact axialFlow_mem_regularExterior S _ _ h1
+        rw [hax_iff]
+        change S.sliceMarking.map (C.sliceMap (z 1, z 2, z 3)) ∈ regularExterior S ↔ _
+        rw [C.sliceMap_regular_iff (z 1, z 2, z 3) hz.1 hz.2]
+        constructor
+        · rintro (h1 | h2) h
+          · exact h1 (congrArg Prod.fst h)
+          · exact h2 (congrArg Prod.snd h)
+        · intro h; by_contra hnot; push Not at hnot; exact h (Prod.ext hnot.1 hnot.2)
+      refine ⟨η, V₄, F4, Ψ4, hη_pos, hV₄_open, hq₀_V₄, hF4_0, hΨ0,
+        hΦ_sm, hΨ_sm,
+        fun z hz => ⟨himg ▸ ⟨z, hz, rfl⟩, hleft z hz⟩,
+        fun q hq => ⟨by obtain ⟨z, hz, rfl⟩ := himg ▸ hq; rwa [hleft z hz], hright q hq⟩, ?_⟩
+      intro x y r_b hrb hx hy hx_reg hy_reg ε hε
+      have hm_lt : max ‖x‖ ‖y‖ < r_b :=
+        max_lt (by simpa [Metric.mem_ball, dist_zero_right] using hx)
+          (by simpa [Metric.mem_ball, dist_zero_right] using hy)
+      let ε' : ℝ := min ε ((r_b - max ‖x‖ ‖y‖) / 2)
+      have hε'_pos : 0 < ε' := lt_min hε (by linarith)
+      have hx12 := (hF4_reg_iff x (hball_Ω4 (Metric.ball_subset_ball hrb hx))).mp hx_reg
+      have hy12 := (hF4_reg_iff y (hball_Ω4 (Metric.ball_subset_ball hrb hy))).mp hy_reg
+      obtain ⟨n, hn_lt, hn_av⟩ := exists_quad_bump_plane hx12 hy12 hε'_pos
+      let w : Coord4 := ![0, n.1, n.2, 0]
+      have hw_lt_ε' : ‖w‖ < ε' := by
+        rw [pi_norm_lt_iff hε'_pos]
+        rw [Prod.norm_def] at hn_lt
+        intro i; fin_cases i
+        · simp [w, hε'_pos]
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_left _ _) hn_lt
+        · simpa [w, Real.norm_eq_abs] using lt_of_le_of_lt (le_max_right _ _) hn_lt
+        · simp [w, hε'_pos]
+      refine ⟨w, lt_of_lt_of_le hw_lt_ε' (min_le_left _ _), fun s hs => ?_⟩
+      have hmem := hball_quad hx hy
+        (lt_of_lt_of_le hw_lt_ε' (le_trans (min_le_right _ _) (by linarith))) s hs
+      refine ⟨hmem, ?_⟩
+      rw [hF4_reg_iff _ (hball_Ω4 (Metric.ball_subset_ball hrb hmem))]
+      have hp12 : (((1 - s) • x + s • y + (s * (1 - s)) • w) 1,
+          ((1 - s) • x + s • y + (s * (1 - s)) • w) 2) =
+          (1 - s) • (x 1, x 2) + s • (y 1, y 2) + (s * (1 - s)) • n := by ext <;> simp [w]
+      exact hp12 ▸ hn_av s hs
+
+end CrossingCurveAndTheoremB
+
+section PerturbationAndCompletion
+
+private theorem contDiffAt_deriv_prod4 {f : ℝ → ℝ × Coord4} {t : ℝ}
+    (hf : ContDiffAt ℝ ∞ f t) :
+    ContDiffAt ℝ ∞ (deriv f) t := by
+  have heq : deriv f = fun u => (fderiv ℝ f u) (1 : ℝ) := funext fun _ => rfl
+  rw [heq]
+  exact (ContinuousLinearMap.apply ℝ (ℝ × Coord4) (1 : ℝ)).contDiff.contDiffAt.comp t
+    (hf.fderiv_right (m := (⊤ : ℕ∞)) (by simp))
+
+private theorem continuousAt_pull_max
+    (B : Coord5 → Coord5 →L[ℝ] Coord5 →L[ℝ] ℝ)
+    (τ_ch : Coord5 → Coord5)
+    (F : ℝ × Coord4 → Coord5)
+    {u₀ v₀ : ℝ × Coord4}
+    (hB : ContinuousAt B (F u₀))
+    (hτ : ContinuousAt τ_ch (F u₀))
+    (hF : ContDiffAt ℝ ∞ F u₀) :
+    ContinuousAt (fun p : (ℝ × Coord4) × (ℝ × Coord4) =>
+      max (B (F p.1) (fderiv ℝ F p.1 p.2) (fderiv ℝ F p.1 p.2))
+          (B (F p.1) (τ_ch (F p.1)) (fderiv ℝ F p.1 p.2))) (u₀, v₀) := by
+  have hFc : ContinuousAt (fun p : (ℝ × Coord4) × (ℝ × Coord4) => F p.1) (u₀, v₀) :=
+    ContinuousAt.comp (f := Prod.fst) hF.continuousAt continuous_fst.continuousAt
+  have hBc : ContinuousAt (fun p : (ℝ × Coord4) × (ℝ × Coord4) => B (F p.1)) (u₀, v₀) :=
+    ContinuousAt.comp (f := fun p : (ℝ × Coord4) × (ℝ × Coord4) => F p.1) hB hFc
+  have hτc : ContinuousAt (fun p : (ℝ × Coord4) × (ℝ × Coord4) => τ_ch (F p.1)) (u₀, v₀) :=
+    ContinuousAt.comp (f := fun p : (ℝ × Coord4) × (ℝ × Coord4) => F p.1) hτ hFc
+  have hdf : ContinuousAt (fderiv ℝ F) u₀ :=
+    (hF.fderiv_right (m := (⊤ : ℕ∞)) (by simp)).continuousAt
+  have hvec : ContinuousAt (fun p : (ℝ × Coord4) × (ℝ × Coord4) => fderiv ℝ F p.1 p.2) (u₀, v₀) :=
+    (ContinuousAt.comp (f := Prod.fst) hdf continuous_fst.continuousAt).clm_apply
+      continuous_snd.continuousAt
+  exact ((hBc.clm_apply hvec).clm_apply hvec).max ((hBc.clm_apply hτc).clm_apply hvec)
+
+set_option maxHeartbeats 400000 in
+/-- Local axis-avoiding tube around any point `tStar ∈ [c.start, c.finish]` of a future-timelike
+curve piece `c` in `S.exterior`: there exists `δ_t > 0` such that every short sub-segment
+`[t_L, t_R] ⊆ [c.start, c.finish] ∩ (tStar - δ_t, tStar + δ_t)` (`t_L < t_R`) admits open endpoint
+neighborhoods `(V_L, V_R)` around `(c.curve t_L, c.curve t_R)` whose regular points can be joined
+by a smooth axis-avoiding future-timelike curve `RegTimelikeCurveOn S q_L q_R 0 1`. -/
+private theorem exists_local_regTimelike_tube (S : SmoothVacuumBlackHoleExterior)
+    {p₁ p₂ : S.M} (c : SmoothCurvePiece IC₅ p₁ p₂)
+    (htl : c.IsFutureTimelike S.timeOrient)
+    (hsub : MapsTo c.curve (Set.Icc c.start c.finish) S.exterior)
+    {tStar : ℝ} (htStar : tStar ∈ Set.Icc c.start c.finish) :
+    ∃ δ_t : ℝ, 0 < δ_t ∧
+      ∀ {t_L t_R : ℝ}, t_L ∈ Set.Icc c.start c.finish → t_R ∈ Set.Icc c.start c.finish →
+        t_L < t_R → |t_L - tStar| < δ_t → |t_R - tStar| < δ_t →
+        ∃ (V_L V_R : Set S.M), IsOpen V_L ∧ c.curve t_L ∈ V_L ∧
+          IsOpen V_R ∧ c.curve t_R ∈ V_R ∧
+          ∀ q_L ∈ V_L ∩ regularExterior S, ∀ q_R ∈ V_R ∩ regularExterior S,
+            Nonempty (RegTimelikeCurveOn S q_L q_R 0 1) := by
+  let rStar : S.M := c.curve tStar
+  have hrStar_ext : rStar ∈ S.exterior := hsub htStar
+  let sStar : ℝ := sliceTime S rStar
+  let qStar : S.SliceInt := sliceProj S rStar
+  obtain ⟨η, V₄, Φ4, Ψ4, hη_pos, hV₄_open, hqStar_V₄, hΦ4_0, hΨ4_0,
+    hΦ4_sm, hΨ4_sm, hΦΨ4, hΨΦ4, hquad4⟩ := exists_slice_avoiding_chart S qStar
+  let Ω₅ : Set (ℝ × Coord4) := Set.Ioo (-1 : ℝ) 1 ×ˢ Metric.ball (0 : Coord4) η
+  have hΩ₅_open : IsOpen Ω₅ := isOpen_Ioo.prod Metric.isOpen_ball
+  have h0_Ω₅ : ((0 : ℝ), (0 : Coord4)) ∈ Ω₅ :=
+    ⟨⟨by norm_num, by norm_num⟩, Metric.mem_ball_self hη_pos⟩
+  let Φ5 : ℝ × Coord4 → S.M := fun u => sliceFlow S (sStar + u.1, Φ4 u.2)
+  have hΦ5_0 : Φ5 (0, 0) = rStar := by
+    dsimp [Φ5]; rw [add_zero, hΦ4_0]; exact sliceFlow_sliceFlowInv S hrStar_ext
+  have hΦ5_sm : ContMDiffOn 𝓘(ℝ, ℝ × Coord4) IC₅ ∞ Φ5 Ω₅ := by
+    have h1 : ContMDiffOn 𝓘(ℝ, ℝ × Coord4) 𝓘(ℝ, ℝ) ∞
+        (fun u : ℝ × Coord4 => sStar + u.1) Ω₅ :=
+      (contDiff_const.add contDiff_fst).contMDiff.contMDiffOn
+    have h2 : ContMDiffOn 𝓘(ℝ, ℝ × Coord4) 𝓘(ℝ, Coord4) ∞
+        (fun u : ℝ × Coord4 => Φ4 u.2) Ω₅ :=
+      hΦ4_sm.comp contDiff_snd.contMDiff.contMDiffOn fun _ hu => hu.2
+    exact (sliceFlow_smooth S).comp_contMDiffOn (h1.prodMk h2)
+  let W₅ : Set S.M :=
+    S.exterior ∩ (fun p => (sliceTime S p - sStar, sliceProj S p)) ⁻¹' (Set.Ioo (-1 : ℝ) 1 ×ˢ V₄)
+  have hst_sm : ContMDiffOn IC₅ 𝓘(ℝ, ℝ) ∞ (sliceTime S) S.exterior :=
+    contMDiff_fst.comp_contMDiffOn (sliceFlowInv_smoothOn S)
+  have hsp_sm : ContMDiffOn IC₅ 𝓘(ℝ, Coord4) ∞ (sliceProj S) S.exterior :=
+    contMDiff_snd.comp_contMDiffOn (sliceFlowInv_smoothOn S)
+  have hW₅_open : IsOpen W₅ := by
+    have hc : ContinuousOn (fun p => (sliceTime S p - sStar, sliceProj S p)) S.exterior :=
+      (hst_sm.continuousOn.sub continuousOn_const).prodMk hsp_sm.continuousOn
+    exact hc.isOpen_inter_preimage (isOpen_exterior S) (isOpen_Ioo.prod hV₄_open)
+  have hrStar_W₅ : rStar ∈ W₅ := by
+    refine ⟨hrStar_ext, ⟨?_, hqStar_V₄⟩⟩
+    change -1 < sStar - sStar ∧ sStar - sStar < 1
+    rw [sub_self]; norm_num
+  let Ψ5 : S.M → ℝ × Coord4 := fun p => (sliceTime S p - sStar, Ψ4 (sliceProj S p))
+  have hΨ5_r : Ψ5 rStar = (0, 0) := by
+    dsimp [Ψ5, sStar, qStar]; rw [sub_self, hΨ4_0]
+  have hΨ5_sm : ContMDiffOn IC₅ 𝓘(ℝ, ℝ × Coord4) ∞ Ψ5 W₅ := by
+    have h1 : ContMDiffOn IC₅ 𝓘(ℝ, ℝ) ∞ (fun p => sliceTime S p - sStar) W₅ :=
+      ((contDiff_id.sub contDiff_const).contMDiff).comp_contMDiffOn
+        (hst_sm.mono fun _ hp => hp.1)
+    have h2 : ContMDiffOn IC₅ 𝓘(ℝ, Coord4) ∞ (fun p => Ψ4 (sliceProj S p)) W₅ :=
+      hΨ4_sm.comp (hsp_sm.mono fun _ hp => hp.1) fun _ hp => hp.2.2
+    have h1' := (ContinuousLinearMap.inl ℝ ℝ Coord4).contDiff.contMDiff.comp_contMDiffOn h1
+    have h2' := (ContinuousLinearMap.inr ℝ ℝ Coord4).contDiff.contMDiff.comp_contMDiffOn h2
+    exact (h1'.add h2').congr fun p _ => by ext <;> simp [Ψ5]
+  have hΨΦ5 : ∀ p ∈ W₅, Ψ5 p ∈ Ω₅ ∧ Φ5 (Ψ5 p) = p := by
+    intro p hp
+    refine ⟨⟨hp.2.1, (hΨΦ4 _ hp.2.2).1⟩, ?_⟩
+    dsimp [Φ5, Ψ5]
+    rw [add_sub_cancel, (hΨΦ4 _ hp.2.2).2]
+    exact sliceFlow_sliceFlowInv S hp.1
+  have hΦΨ5 : ∀ u ∈ Ω₅, Φ5 u ∈ W₅ ∧ Ψ5 (Φ5 u) = u := by
+    intro ⟨τ, z⟩ ⟨hτ, hz⟩
+    have hinv : sliceFlowInv S (Φ5 (τ, z)) = (sStar + τ, Φ4 z) :=
+      sliceFlowInv_sliceFlow S (sStar + τ, Φ4 z)
+    have hst : sliceTime S (Φ5 (τ, z)) = sStar + τ := congrArg Prod.fst hinv
+    have hsp : sliceProj S (Φ5 (τ, z)) = Φ4 z := congrArg Prod.snd hinv
+    refine ⟨⟨sliceFlow_mem_exterior S _, ⟨by dsimp only; rw [hst, add_sub_cancel_left]; exact hτ,
+      by dsimp only; rw [hsp]; exact (hΦΨ4 z hz).1⟩⟩, ?_⟩
+    dsimp [Ψ5]; rw [hst, hsp, add_sub_cancel_left, (hΦΨ4 z hz).2]
+  have hΦ5_reg : ∀ u ∈ Ω₅, Φ4 u.2 ∈ sliceIntReg S → Φ5 u ∈ regularExterior S :=
+    fun u _ hreg => stationFlow_mem_regularExterior S (sStar + u.1) hreg
+  have hΨ5_reg : ∀ p ∈ W₅ ∩ regularExterior S, Φ4 (Ψ5 p).2 ∈ sliceIntReg S := by
+    intro p ⟨hpW, hpR⟩
+    dsimp [Ψ5]; rw [(hΨΦ4 _ hpW.2.2).2]
+    exact sliceProj_mem_sliceIntReg S hpR
+  -- Pull back metric and time-orientation via `e = chartAt Coord5 rStar` around `(0, 0) ∈ Ω₅`
+  let e := chartAt Coord5 rStar
+  have he : e ∈ IsManifold.maximalAtlas IC₅ ∞ S.M := IsManifold.chart_mem_maximalAtlas rStar
+  have hrStar_src : rStar ∈ e.source := mem_chart_source Coord5 rStar
+  let Ω₅' : Set (ℝ × Coord4) := Ω₅ ∩ Φ5 ⁻¹' e.source
+  have hΩ₅'_open : IsOpen Ω₅' :=
+    (hΦ5_sm.continuousOn).isOpen_inter_preimage hΩ₅_open e.open_source
+  have h0_Ω₅' : ((0 : ℝ), (0 : Coord4)) ∈ Ω₅' := ⟨h0_Ω₅, by change Φ5 (0, 0) ∈ e.source; rwa [hΦ5_0]⟩
+  let F_ch : ℝ × Coord4 → Coord5 := e ∘ Φ5
+  have hF_ch_cd : ContDiffOn ℝ ∞ F_ch Ω₅' := by
+    intro u hu
+    have h1 : ContMDiffAt 𝓘(ℝ, ℝ × Coord4) IC₅ ∞ Φ5 u :=
+      hΦ5_sm.contMDiffAt (hΩ₅_open.mem_nhds hu.1)
+    have h2 : ContMDiffAt IC₅ IC₅ ∞ (e : S.M → Coord5) (Φ5 u) :=
+      contMDiffAt_of_mem_maximalAtlas he hu.2
+    exact (contMDiffAt_iff_contDiffAt.mp (h2.comp u h1)).contDiffWithinAt
+  let B : Coord5 → Coord5 →L[ℝ] Coord5 →L[ℝ] ℝ :=
+    AtlasChart.metricInChart S.g.toPseudoRiemannianMetric e
+  have hB_cont : ContinuousOn B e.target :=
+    (AtlasChart.metricInChart_smooth S.g.toPseudoRiemannianMetric e he).continuousOn
+  let τ_ch : Coord5 → Coord5 := fun y =>
+    mvfderiv IC₅ e (e.symm y) (S.timeOrient.field (e.symm y))
+  have hτ_ch_cont : ContinuousOn τ_ch e.target := by
+    intro y hy
+    have hsymm_c : ContinuousAt e.symm y :=
+      (contMDiffAt_symm_of_mem_maximalAtlas he hy).continuousAt
+    have hsec_c : ContinuousAt (fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) (e.symm y) :=
+      S.timeOrient.continuous.continuousAt
+    have htm_sm : ContMDiffAt IC₅.tangent IC₅.tangent ∞ (tangentMap IC₅ IC₅ e)
+        (TotalSpace.mk' Coord5 (e.symm y) (S.timeOrient.field (e.symm y))) :=
+      (contMDiffAt_of_mem_maximalAtlas he (e.map_target hy)).contMDiffAt_tangentMap (by simp)
+    have hsnd_c : Continuous (fun z : TangentBundle IC₅ Coord5 => z.2) :=
+      (contMDiff_snd_tangentBundle_modelSpace (n := ∞) Coord5 IC₅).continuous
+    have hc1 := ContinuousAt.comp
+      (f := fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) htm_sm.continuousAt hsec_c
+    have hc2 := ContinuousAt.comp (f := e.symm) hc1 hsymm_c
+    exact (ContinuousAt.comp (g := fun z : TangentBundle IC₅ Coord5 => z.2) hsnd_c.continuousAt hc2).continuousWithinAt
+  have hB_eval : ∀ {p' : S.M} (hp' : p' ∈ e.source) (u w : TangentSpace IC₅ p'),
+      B (e p') (mvfderiv IC₅ e p' u) (mvfderiv IC₅ e p' w) = S.g.form p' u w := by
+    intro p' hp' u w
+    dsimp only [B, AtlasChart.metricInChart, ContinuousLinearMap.bilinearComp_apply]
+    have hleft : e.symm (e p') = p' := e.left_inv hp'
+    have hinv := AtlasConnection.mvfderiv_chart_isInvertible e he hp'
+    have haux : ∀ {q' : S.M} (hq' : q' = p'),
+        S.g.form q' ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' u))
+          ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' w)) = S.g.form p' u w := by
+      rintro _ rfl; rw [hinv.inverse_apply_self, hinv.inverse_apply_self]
+    exact haux hleft
+  have hF_push : ∀ {u : ℝ × Coord4} (hu : u ∈ Ω₅') (w : ℝ × Coord4),
+      mvfderiv IC₅ e (Φ5 u)
+        (mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 u w) = fderiv ℝ F_ch u w := by
+    intro u hu w
+    have h1 : ContMDiffAt 𝓘(ℝ, ℝ × Coord4) IC₅ ∞ Φ5 u :=
+      hΦ5_sm.contMDiffAt (hΩ₅_open.mem_nhds hu.1)
+    have h2 : ContMDiffAt IC₅ IC₅ ∞ (e : S.M → Coord5) (Φ5 u) :=
+      contMDiffAt_of_mem_maximalAtlas he hu.2
+    unfold mvfderiv
+    have hmc := mfderiv_comp_apply (g := (e : S.M → Coord5)) (f := Φ5) u
+      (h2.mdifferentiableAt (by simp)) (h1.mdifferentiableAt (by simp)) w
+    change fromTS _ (mfderiv IC₅ IC₅ (e : S.M → Coord5) (Φ5 u)
+      (mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 u w)) = fderiv ℝ F_ch u w
+    rw [← hmc, mfderiv_eq_fderiv]; rfl
+  let Φ_pull : (ℝ × Coord4) × (ℝ × Coord4) → ℝ := fun p =>
+    max (B (F_ch p.1) (fderiv ℝ F_ch p.1 p.2) (fderiv ℝ F_ch p.1 p.2))
+        (B (F_ch p.1) (τ_ch (F_ch p.1)) (fderiv ℝ F_ch p.1 p.2))
+  have hΦ_pull_eval : ∀ {u : ℝ × Coord4} (hu : u ∈ Ω₅') (w : ℝ × Coord4),
+      let V : TangentSpace IC₅ (Φ5 u) := mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 u w
+      Φ_pull (u, w) = max (S.g.form (Φ5 u) V V) (S.g.form (Φ5 u) (S.timeOrient.field (Φ5 u)) V) := by
+    intro u hu w V
+    dsimp only [Φ_pull, F_ch, Function.comp_apply]
+    rw [← hF_push hu w, hB_eval hu.2]
+    congr 1
+    have hright : e (e.symm (e (Φ5 u))) = e (Φ5 u) := e.right_inv (e.map_source hu.2)
+    have hleft : e.symm (e (Φ5 u)) = Φ5 u := e.left_inv hu.2
+    have hτ_eq : τ_ch (e (Φ5 u)) = mvfderiv IC₅ e (Φ5 u) (S.timeOrient.field (Φ5 u)) := by
+      dsimp [τ_ch]; rw [hleft]
+    rw [hτ_eq, hB_eval hu.2]
+  -- Evaluate `Φ_pull ((0, 0), vStar) < 0` at `vStar = deriv (Ψ5 ∘ c.curve) tStar`
+  let α_c : ℝ → ℝ × Coord4 := Ψ5 ∘ c.curve
+  have hα_at : ∀ {t : ℝ}, t ∈ Set.Icc c.start c.finish → c.curve t ∈ W₅ →
+      ContDiffAt ℝ ∞ α_c t := by
+    intro t ht hW
+    have hc_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ c.curve t := c.smooth t ht
+    have hΨ_at : ContMDiffAt IC₅ 𝓘(ℝ, ℝ × Coord4) ∞ Ψ5 (c.curve t) :=
+      hΨ5_sm.contMDiffAt (hW₅_open.mem_nhds hW)
+    exact contMDiffAt_iff_contDiffAt.mp (hΨ_at.comp t hc_at)
+  let vStar : ℝ × Coord4 := deriv α_c tStar
+  have hpush_vStar : mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (0, 0) vStar =
+      (tangentSpaceCast IC₅ rStar (Φ5 (0, 0))) (curveVelocity (I := IC₅) c.curve tStar) := by
+    have hc_at := c.smooth tStar htStar
+    have hW_nhds : c.curve ⁻¹' W₅ ∈ 𝓝 tStar :=
+      hc_at.continuousAt.preimage_mem_nhds (hW₅_open.mem_nhds hrStar_W₅)
+    have hev_id : (Φ5 ∘ α_c) =ᶠ[𝓝 tStar] c.curve := by
+      filter_upwards [hW_nhds] with t ht
+      exact (hΨΦ5 (c.curve t) ht).2
+    have hα_hd : HasDerivAt α_c vStar tStar :=
+      ((hα_at htStar hrStar_W₅).differentiableAt (by simp)).hasDerivAt
+    have hΦ0_md : MDifferentiableAt 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (α_c tStar) := by
+      have hα0 : α_c tStar = (0, 0) := hΨ5_r
+      rw [hα0]
+      exact (hΦ5_sm.contMDiffAt (hΩ₅_open.mem_nhds h0_Ω₅)).mdifferentiableAt (by simp)
+    have hmc := mfderiv_comp_apply (g := Φ5) (f := α_c) tStar hΦ0_md
+      hα_hd.differentiableAt.mdifferentiableAt (1 : ℝ)
+    have hdα : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Coord4) α_c tStar (1 : ℝ) = vStar := by
+      rw [mfderiv_eq_fderiv, hα_hd.hasFDerivAt.fderiv]
+      simp [ContinuousLinearMap.toSpanSingleton_apply]
+      change (1 : ℝ) • vStar = vStar
+      exact one_smul ℝ vStar
+    rw [hdα] at hmc
+    have hev_mf : mfderiv 𝓘(ℝ, ℝ) IC₅ (Φ5 ∘ α_c) tStar (1 : ℝ) =
+        (tangentSpaceCast IC₅ rStar (Φ5 (α_c tStar))) (curveVelocity (I := IC₅) c.curve tStar) := by
+      unfold curveVelocity
+      rw [hev_id.mfderiv_eq]; rfl
+    have hα0 : α_c tStar = (0, 0) := hΨ5_r
+    have htr : ∀ {u₀ : ℝ × Coord4} (hu : u₀ = (0, 0))
+        (w : TangentSpace 𝓘(ℝ, ℝ × Coord4) u₀),
+        mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 u₀ w =
+          (tangentSpaceCast IC₅ rStar (Φ5 u₀)) (curveVelocity (I := IC₅) c.curve tStar) →
+        mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (0, 0) w =
+          (tangentSpaceCast IC₅ rStar (Φ5 (0, 0))) (curveVelocity (I := IC₅) c.curve tStar) := by
+      rintro _ rfl _ h; exact h
+    exact htr hα0 vStar (hmc.symm.trans hev_mf)
+  have hΦ_neg_center : Φ_pull ((0, 0), vStar) < 0 := by
+    rw [hΦ_pull_eval h0_Ω₅' vStar, hpush_vStar]
+    obtain ⟨htl1, htl2⟩ := htl.2 tStar htStar
+    have htr : ∀ {q' : S.M} (hq' : q' = rStar),
+        max (S.g.form q' ((tangentSpaceCast IC₅ rStar q') (curveVelocity (I := IC₅) c.curve tStar))
+              ((tangentSpaceCast IC₅ rStar q') (curveVelocity (I := IC₅) c.curve tStar)))
+            (S.g.form q' (S.timeOrient.field q')
+              ((tangentSpaceCast IC₅ rStar q') (curveVelocity (I := IC₅) c.curve tStar))) < 0 := by
+      rintro _ rfl; exact max_lt htl1 htl2
+    exact htr hΦ5_0
+  have hΦ_cont_center : ContinuousAt Φ_pull ((0, 0), vStar) := by
+    have hF0_tgt : F_ch (0, 0) ∈ e.target := by
+      dsimp [F_ch]; rw [hΦ5_0]; exact e.map_source hrStar_src
+    exact continuousAt_pull_max B τ_ch F_ch
+      (hB_cont.continuousAt (e.open_target.mem_nhds hF0_tgt))
+      (hτ_ch_cont.continuousAt (e.open_target.mem_nhds hF0_tgt))
+      (hF_ch_cd.contDiffAt (hΩ₅'_open.mem_nhds h0_Ω₅'))
+  -- Extract ball `Metric.ball (0, 0) r_u ×ˢ Metric.ball vStar ε_v` where `u ∈ Ω₅'` and `Φ_pull < 0`
+  have hpull_nhds : Ω₅' ×ˢ Set.univ ∩ Φ_pull ⁻¹' Set.Iio 0 ∈ 𝓝 ((0, 0), vStar) :=
+    Filter.inter_mem ((hΩ₅'_open.prod isOpen_univ).mem_nhds ⟨h0_Ω₅', trivial⟩)
+      (hΦ_cont_center.preimage_mem_nhds (isOpen_Iio.mem_nhds hΦ_neg_center))
+  rw [nhds_prod_eq] at hpull_nhds
+  rcases Filter.mem_prod_iff.mp hpull_nhds with ⟨U_u, hUu, U_v, hUv, hsub_uv⟩
+  obtain ⟨r_u0, hr_u0_pos, hb_u0⟩ := Metric.mem_nhds_iff.mp hUu
+  obtain ⟨ε_v, hε_v_pos, hb_v⟩ := Metric.mem_nhds_iff.mp hUv
+  let r_b : ℝ := min (r_u0 / 2) (min (1 / 2) (η / 2))
+  have hr_b_pos : 0 < r_b :=
+    lt_min (half_pos hr_u0_pos) (lt_min (by norm_num) (half_pos hη_pos))
+  have hr_b_le_η : r_b ≤ η :=
+    le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (by linarith))
+  have hball_in_Ω₅' : ∀ u ∈ Metric.ball ((0 : ℝ), (0 : Coord4)) r_b,
+      u ∈ Ω₅' ∧ ∀ w ∈ Metric.ball vStar ε_v, Φ_pull (u, w) < 0 := by
+    intro u hu
+    have hu' : u ∈ U_u :=
+      hb_u0 (Metric.ball_subset_ball (le_trans (min_le_left _ _) (by linarith)) hu)
+    have hmem0 : (u, vStar) ∈ U_u ×ˢ U_v := ⟨hu', hb_v (Metric.mem_ball_self hε_v_pos)⟩
+    refine ⟨(hsub_uv hmem0).1.1, fun w hw => ?_⟩
+    have hmemw : (u, w) ∈ U_u ×ˢ U_v := ⟨hu', hb_v hw⟩
+    exact (hsub_uv hmemw).2
+  -- Continuity at `tStar` of `c.curve`, `α_c`, and `deriv α_c`
+  have hc_cont : ContinuousAt c.curve tStar := (c.smooth tStar htStar).continuousAt
+  have hα_cont : ContinuousAt α_c tStar := (hα_at htStar hrStar_W₅).continuousAt
+  have hdα_cont : ContinuousAt (deriv α_c) tStar :=
+    (contDiffAt_deriv_prod4 (hα_at htStar hrStar_W₅)).continuousAt
+  have ht_nhds :
+      c.curve ⁻¹' W₅ ∩ α_c ⁻¹' Metric.ball (0, 0) (r_b / 2) ∩
+        (deriv α_c) ⁻¹' Metric.ball vStar (ε_v / 4) ∈ 𝓝 tStar :=
+    Filter.inter_mem
+      (Filter.inter_mem
+        (hc_cont.preimage_mem_nhds (hW₅_open.mem_nhds hrStar_W₅))
+        (hα_cont.preimage_mem_nhds (by rw [show α_c tStar = (0, 0) from hΨ5_r]; exact Metric.ball_mem_nhds (0, 0) (half_pos hr_b_pos))))
+      (hdα_cont.preimage_mem_nhds (Metric.ball_mem_nhds vStar (by positivity)))
+  obtain ⟨δ_t, hδ_t_pos, hball_t⟩ := Metric.mem_nhds_iff.mp ht_nhds
+  refine ⟨δ_t, hδ_t_pos, ?_⟩
+  intro t_L t_R htL_icc htR_icc hLR htL_d htR_d
+  let h_step : ℝ := t_R - t_L
+  have hh_pos : 0 < h_step := sub_pos.mpr hLR
+  -- Mean Value Inequality on `[t_L, t_R]` gives `‖(1 / h_step) • (α_c t_R - α_c t_L) - vStar‖ ≤ ε_v / 4`
+  have hsub_t : ∀ t ∈ Set.Icc t_L t_R,
+      t ∈ Set.Icc c.start c.finish ∧ t ∈ Metric.ball tStar δ_t := by
+    intro t ⟨ht1, ht2⟩
+    refine ⟨⟨le_trans htL_icc.1 ht1, le_trans ht2 htR_icc.2⟩, ?_⟩
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    have hL := abs_lt.mp htL_d
+    have hR := abs_lt.mp htR_d
+    exact ⟨by linarith, by linarith⟩
+  have hsecant : ‖(1 / h_step) • (α_c t_R - α_c t_L) - vStar‖ ≤ ε_v / 4 := by
+    let g_lin : ℝ → ℝ × Coord4 := fun t => α_c t - t • vStar
+    have hg_diff : ∀ t ∈ Set.Icc t_L t_R,
+        HasDerivWithinAt g_lin (deriv α_c t - vStar) (Set.Icc t_L t_R) t := by
+      intro t ht
+      obtain ⟨ht_icc, ht_b⟩ := hsub_t t ht
+      have hW := (hball_t ht_b).1.1
+      have h1 : HasDerivAt α_c (deriv α_c t) t :=
+        ((hα_at ht_icc hW).differentiableAt (by simp)).hasDerivAt
+      have h2 : HasDerivAt (fun s : ℝ => s • vStar) vStar t := by
+        simpa only [one_smul] using (hasDerivAt_id' t).smul_const vStar
+      exact (h1.sub h2).hasDerivWithinAt
+    have hg_bd : ∀ t ∈ Set.Icc t_L t_R, ‖deriv α_c t - vStar‖ ≤ ε_v / 4 := by
+      intro t ht
+      have hdv : deriv α_c t ∈ Metric.ball vStar (ε_v / 4) := (hball_t (hsub_t t ht).2).2
+      rw [Metric.mem_ball, dist_eq_norm] at hdv
+      exact hdv.le
+    have hmvi := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      hg_diff hg_bd (convex_Icc t_L t_R) ⟨le_rfl, hLR.le⟩ ⟨hLR.le, le_rfl⟩
+    have hrew : (1 / h_step) • (α_c t_R - α_c t_L) - vStar =
+        (1 / h_step) • (g_lin t_R - g_lin t_L) := by
+      have hv1 : vStar = (1 / h_step) • ((t_R - t_L) • vStar) := by
+        rw [show t_R - t_L = h_step from rfl, smul_smul, one_div_mul_cancel hh_pos.ne', one_smul]
+      dsimp [g_lin]
+      conv_lhs => rw [hv1]
+      module
+    rw [show t_R - t_L = h_step from rfl, Real.norm_of_nonneg hh_pos.le] at hmvi
+    rw [hrew, norm_smul, Real.norm_of_nonneg (one_div_nonneg.mpr hh_pos.le)]
+    calc (1 / h_step) * ‖g_lin t_R - g_lin t_L‖
+        ≤ (1 / h_step) * (ε_v / 4 * h_step) :=
+          mul_le_mul_of_nonneg_left hmvi (one_div_nonneg.mpr hh_pos.le)
+      _ = ε_v / 4 := by field_simp [hh_pos.ne']
+  -- Endpoint neighborhoods `V_L, V_R ⊆ W₅` around `c.curve t_L, c.curve t_R`
+  let r_end : ℝ := min (r_b / 4) (h_step * ε_v / 8)
+  have hr_end_pos : 0 < r_end := lt_min (by positivity) (by positivity)
+  have hΨ5_cont : ContinuousOn Ψ5 W₅ := hΨ5_sm.continuousOn
+  let V_L : Set S.M := W₅ ∩ Ψ5 ⁻¹' Metric.ball (α_c t_L) r_end
+  let V_R : Set S.M := W₅ ∩ Ψ5 ⁻¹' Metric.ball (α_c t_R) r_end
+  have hVL_open : IsOpen V_L := hΨ5_cont.isOpen_inter_preimage hW₅_open Metric.isOpen_ball
+  have hVR_open : IsOpen V_R := hΨ5_cont.isOpen_inter_preimage hW₅_open Metric.isOpen_ball
+  have htL_b : t_L ∈ Metric.ball tStar δ_t := (hsub_t t_L ⟨le_rfl, hLR.le⟩).2
+  have htR_b : t_R ∈ Metric.ball tStar δ_t := (hsub_t t_R ⟨hLR.le, le_rfl⟩).2
+  have hcL_VL : c.curve t_L ∈ V_L :=
+    ⟨(hball_t htL_b).1.1, Metric.mem_ball_self hr_end_pos⟩
+  have hcR_VR : c.curve t_R ∈ V_R :=
+    ⟨(hball_t htR_b).1.1, Metric.mem_ball_self hr_end_pos⟩
+  refine ⟨V_L, V_R, hVL_open, hcL_VL, hVR_open, hcR_VR, ?_⟩
+  intro q_L ⟨hqL_V, hqL_reg⟩ q_R ⟨hqR_V, hqR_reg⟩
+  let u_L : ℝ × Coord4 := Ψ5 q_L
+  let u_R : ℝ × Coord4 := Ψ5 q_R
+  have huL_norm : ‖u_L‖ < (3 / 4 : ℝ) * r_b := by
+    have h1 : ‖u_L - α_c t_L‖ < r_end := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hqL_V.2
+    have h2 : ‖α_c t_L‖ < r_b / 2 := by
+      have hm : α_c t_L ∈ Metric.ball (0 : ℝ × Coord4) (r_b / 2) := (hball_t htL_b).1.2
+      rwa [Metric.mem_ball, dist_zero_right] at hm
+    have h3 : r_end ≤ r_b / 4 := min_le_left _ _
+    calc ‖u_L‖ = ‖(u_L - α_c t_L) + α_c t_L‖ := by rw [sub_add_cancel]
+      _ ≤ ‖u_L - α_c t_L‖ + ‖α_c t_L‖ := norm_add_le _ _
+      _ < (3 / 4 : ℝ) * r_b := by linarith
+  have huR_norm : ‖u_R‖ < (3 / 4 : ℝ) * r_b := by
+    have h1 : ‖u_R - α_c t_R‖ < r_end := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hqR_V.2
+    have h2 : ‖α_c t_R‖ < r_b / 2 := by
+      have hm : α_c t_R ∈ Metric.ball (0 : ℝ × Coord4) (r_b / 2) := (hball_t htR_b).1.2
+      rwa [Metric.mem_ball, dist_zero_right] at hm
+    have h3 : r_end ≤ r_b / 4 := min_le_left _ _
+    calc ‖u_R‖ = ‖(u_R - α_c t_R) + α_c t_R‖ := by rw [sub_add_cancel]
+      _ ≤ ‖u_R - α_c t_R‖ + ‖α_c t_R‖ := norm_add_le _ _
+      _ < (3 / 4 : ℝ) * r_b := by linarith
+  have huL2_b : u_L.2 ∈ Metric.ball (0 : Coord4) r_b := by
+    rw [Metric.mem_ball, dist_zero_right]
+    have h1 : ‖u_L.2‖ ≤ ‖u_L‖ := by rw [Prod.norm_def]; exact le_max_right _ _
+    linarith
+  have huR2_b : u_R.2 ∈ Metric.ball (0 : Coord4) r_b := by
+    rw [Metric.mem_ball, dist_zero_right]
+    have h1 : ‖u_R.2‖ ≤ ‖u_R‖ := by rw [Prod.norm_def]; exact le_max_right _ _
+    linarith
+  let ε_w : ℝ := min (r_b / 8) (h_step * ε_v / 8)
+  have hε_w_pos : 0 < ε_w := lt_min (by positivity) (by positivity)
+  obtain ⟨w, hw_lt, hw_reg⟩ := hquad4 hr_b_le_η huL2_b huR2_b
+    (hΨ5_reg q_L ⟨hqL_V.1, hqL_reg⟩) (hΨ5_reg q_R ⟨hqR_V.1, hqR_reg⟩) ε_w hε_w_pos
+  let w5 : ℝ × Coord4 := ((0 : ℝ), w)
+  have hw5_norm : ‖w5‖ = ‖w‖ := by
+    simp [w5, Prod.norm_def]
+  let β : ℝ → ℝ × Coord4 := fun s => (1 - s) • u_L + s • u_R + (s * (1 - s)) • w5
+  have hβ_cd : ContDiff ℝ ∞ β :=
+    (((contDiff_const.sub contDiff_id).smul contDiff_const).add
+      (contDiff_id.smul contDiff_const)).add
+      ((contDiff_id.mul (contDiff_const.sub contDiff_id)).smul contDiff_const)
+  -- Choose `δ_seg > 0` small enough that `β s ∈ Metric.ball (0, 0) r_b` for `s ∈ (-δ_seg, 1 + δ_seg)`
+  let δ_seg : ℝ := min (1 / 4) ((r_b / 16) / (‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1))
+  have hδ_seg_pos : 0 < δ_seg := lt_min (by norm_num) (div_pos (by positivity) (by positivity))
+  have hβ_in_rb : ∀ s ∈ Set.Ioo (-δ_seg) (1 + δ_seg),
+      β s ∈ Metric.ball ((0 : ℝ), (0 : Coord4)) r_b := by
+    intro s ⟨hs_lo, hs_hi⟩
+    change β s ∈ Metric.ball (0 : ℝ × Coord4) r_b
+    rw [Metric.mem_ball, dist_zero_right]
+    by_cases hs_icc : s ∈ Set.Icc (0 : ℝ) 1
+    · rcases hs_icc with ⟨hs0, hs1⟩
+      have hprod : |s * (1 - s)| ≤ 1 := by
+        rw [abs_of_nonneg (mul_nonneg hs0 (by linarith))]; nlinarith
+      calc ‖β s‖ ≤ ‖(1 - s) • u_L + s • u_R‖ + ‖(s * (1 - s)) • w5‖ := norm_add_le _ _
+        _ ≤ (1 - s) * ‖u_L‖ + s * ‖u_R‖ + |s * (1 - s)| * ‖w5‖ := by
+            gcongr
+            · refine le_trans (norm_add_le _ _) ?_
+              rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg hs0]
+            · rw [norm_smul, Real.norm_eq_abs]
+        _ ≤ (1 - s) * ((3 / 4 : ℝ) * r_b) + s * ((3 / 4 : ℝ) * r_b) + 1 * (r_b / 8) := by
+            have hw_rb : ‖w5‖ ≤ r_b / 8 := by
+              rw [hw5_norm]; exact le_trans hw_lt.le (min_le_left _ _)
+            nlinarith [huL_norm.le, huR_norm.le, hw_rb, hprod, norm_nonneg w5]
+        _ < r_b := by linarith
+    · --Either `-δ_seg < s < 0` or `1 < s < 1 + δ_seg`
+      have hδ_le14 : δ_seg ≤ 1 / 4 := min_le_left _ _
+      have hδ_prod : δ_seg * (‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1) ≤ r_b / 16 := by
+        have hle : δ_seg ≤ (r_b / 16) / (‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1) := min_le_right _ _
+        have hden : 0 < ‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1 := by positivity
+        exact (le_div_iff₀ hden).mp hle
+      by_cases hs_lt0 : s < 0
+      · have habs_s : |s| < δ_seg := by rw [abs_of_neg hs_lt0]; linarith
+        have hprod_s : |s * (1 - s)| ≤ 2 * δ_seg := by
+          rw [abs_mul, abs_of_pos (show 0 < 1 - s by linarith)]
+          nlinarith [habs_s.le, hδ_le14]
+        have hrew : β s = u_L + s • (u_R - u_L) + (s * (1 - s)) • w5 := by
+          dsimp [β]; module
+        rw [hrew]
+        calc ‖u_L + s • (u_R - u_L) + (s * (1 - s)) • w5‖
+            ≤ ‖u_L‖ + |s| * (‖u_R‖ + ‖u_L‖) + |s * (1 - s)| * ‖w5‖ := by
+              refine le_trans (norm_add_le _ _) ?_
+              rw [norm_smul, Real.norm_eq_abs]
+              gcongr
+              refine le_trans (norm_add_le _ _) ?_
+              rw [norm_smul, Real.norm_eq_abs]
+              gcongr
+              exact norm_sub_le _ _
+          _ ≤ (3 / 4 : ℝ) * r_b + 2 * (δ_seg * (‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1)) := by
+              nlinarith [huL_norm.le, habs_s.le, hprod_s, norm_nonneg u_L, norm_nonneg u_R, norm_nonneg w5]
+          _ < r_b := by linarith
+      · have hs_gt1 : 1 < s := by
+          have : ¬ (0 ≤ s ∧ s ≤ 1) := hs_icc
+          by_contra hle1; exact this ⟨not_lt.mp hs_lt0, not_lt.mp hle1⟩
+        let τ := s - 1
+        have hτ_pos : 0 < τ := sub_pos.mpr hs_gt1
+        have hτ_lt : τ < δ_seg := by dsimp [τ]; linarith
+        have hprod_s : |s * (1 - s)| ≤ 2 * δ_seg := by
+          have heq : s * (1 - s) = -(τ * (1 + τ)) := by dsimp [τ]; ring
+          rw [heq, abs_neg, abs_of_pos (mul_pos hτ_pos (by linarith))]
+          nlinarith [hτ_lt.le, hδ_le14]
+        have hrew : β s = u_R + τ • (u_R - u_L) + (s * (1 - s)) • w5 := by
+          dsimp [β, τ]; module
+        rw [hrew]
+        calc ‖u_R + τ • (u_R - u_L) + (s * (1 - s)) • w5‖
+            ≤ ‖u_R‖ + τ * (‖u_R‖ + ‖u_L‖) + |s * (1 - s)| * ‖w5‖ := by
+              refine le_trans (norm_add_le _ _) ?_
+              rw [norm_smul, Real.norm_eq_abs]
+              gcongr
+              refine le_trans (norm_add_le _ _) ?_
+              rw [norm_smul, Real.norm_of_nonneg hτ_pos.le]
+              gcongr
+              exact norm_sub_le _ _
+          _ ≤ (3 / 4 : ℝ) * r_b + 2 * (δ_seg * (‖u_L‖ + ‖u_R‖ + ‖w5‖ + 1)) := by
+              nlinarith [huR_norm.le, hτ_lt.le, hprod_s, norm_nonneg u_L, norm_nonneg u_R, norm_nonneg w5]
+          _ < r_b := by linarith
+  refine ⟨{
+    hab := zero_lt_one
+    δ := δ_seg
+    hδ := hδ_seg_pos
+    γ := Φ5 ∘ β
+    smooth := hΦ5_sm.comp hβ_cd.contMDiff.contMDiffOn fun s hs =>
+      (hball_in_Ω₅' (β s) (hβ_in_rb s (by simpa using hs))).1.1
+    start_eq := by
+      dsimp [β]
+      have h0 : (1 - (0 : ℝ)) • u_L + (0 : ℝ) • u_R + ((0 : ℝ) * (1 - 0)) • w5 = u_L := by simp
+      rw [h0]; exact (hΨΦ5 q_L hqL_V.1).2
+    finish_eq := by
+      dsimp [β]
+      have h1 : (1 - (1 : ℝ)) • u_L + (1 : ℝ) • u_R + ((1 : ℝ) * (1 - 1)) • w5 = u_R := by simp
+      rw [h1]; exact (hΨΦ5 q_R hqR_V.1).2
+    reg := fun s hs => by
+      have hβ_Ω : β s ∈ Ω₅ :=
+        (hball_in_Ω₅' (β s) (hβ_in_rb s ⟨by linarith [hs.1], by linarith [hs.2]⟩)).1.1
+      apply hΦ5_reg (β s) hβ_Ω
+      have h2_eq : (β s).2 = (1 - s) • u_L.2 + s • u_R.2 + (s * (1 - s)) • w := by
+        dsimp [β, w5]
+      rw [h2_eq]
+      exact (hw_reg s hs).2
+    timelike := fun s ⟨hs0, hs1⟩ => ?_
+  }⟩
+  have hβ_rb : β s ∈ Metric.ball ((0 : ℝ), (0 : Coord4)) r_b :=
+    hβ_in_rb s ⟨by linarith, by linarith⟩
+  have hβ_Ω' : β s ∈ Ω₅' := (hball_in_Ω₅' (β s) hβ_rb).1
+  have hβ_hd : HasDerivAt β ((u_R - u_L) + (1 - 2 * s) • w5) s := by
+    have h1 : HasDerivAt (fun r : ℝ => (1 - r) • u_L) ((-1 : ℝ) • u_L) s := by
+      simpa using ((hasDerivAt_id' s).const_sub (1 : ℝ)).smul_const u_L
+    have h2 : HasDerivAt (fun r : ℝ => r • u_R) ((1 : ℝ) • u_R) s :=
+      (hasDerivAt_id' s).smul_const u_R
+    have h3_sc : HasDerivAt (fun r : ℝ => r * (1 - r)) (1 - 2 * s) s := by
+      have hm := (hasDerivAt_id' s).mul ((hasDerivAt_id' s).const_sub (1 : ℝ))
+      have hv : 1 * (1 - s) + s * (-1) = 1 - 2 * s := by ring
+      rwa [hv] at hm
+    have h3 := h3_sc.smul_const w5
+    have h123 := (h1.fun_add h2).fun_add h3
+    have hv123 : (-1 : ℝ) • u_L + (1 : ℝ) • u_R + (1 - 2 * s) • w5 =
+        (u_R - u_L) + (1 - 2 * s) • w5 := by module
+    rwa [hv123] at h123
+  have hvel_eq : curveVelocity (I := IC₅) (Φ5 ∘ β) s =
+      mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (β s) ((u_R - u_L) + (1 - 2 * s) • w5) := by
+    unfold curveVelocity
+    have hΦ_md : MDifferentiableAt 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (β s) :=
+      (hΦ5_sm.contMDiffAt (hΩ₅_open.mem_nhds hβ_Ω'.1)).mdifferentiableAt (by simp)
+    rw [mfderiv_comp_apply s hΦ_md hβ_hd.differentiableAt.mdifferentiableAt (1 : ℝ)]
+    have hdβ : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × Coord4) β s (1 : ℝ) =
+        (u_R - u_L) + (1 - 2 * s) • w5 := by
+      rw [mfderiv_eq_fderiv, hβ_hd.hasFDerivAt.fderiv]
+      simp [ContinuousLinearMap.toSpanSingleton_apply]
+      change (1 : ℝ) • (u_R - u_L) + (1 : ℝ) • ((1 - 2 * s) • w5) =
+        (u_R - u_L) + (1 - 2 * s) • w5
+      simp
+    rw [hdβ]
+  -- Scale velocity by `1 / h_step > 0` and check it lies in `Metric.ball vStar ε_v`
+  let w_scaled : ℝ × Coord4 := (1 / h_step) • ((u_R - u_L) + (1 - 2 * s) • w5)
+  have hw_ball : w_scaled ∈ Metric.ball vStar ε_v := by
+    rw [Metric.mem_ball, dist_eq_norm]
+    have hsplit : w_scaled - vStar =
+        ((1 / h_step) • (α_c t_R - α_c t_L) - vStar) +
+        (1 / h_step) • (u_R - α_c t_R) -
+        (1 / h_step) • (u_L - α_c t_L) +
+        ((1 - 2 * s) / h_step) • w5 := by
+      have hdiv_w : ((1 - 2 * s) / h_step) • w5 = (1 / h_step) • ((1 - 2 * s) • w5) := by
+        rw [smul_smul]; congr 1; ring
+      dsimp [w_scaled]
+      rw [hdiv_w]
+      module
+    have hn1 : ‖(1 / h_step) • (u_R - α_c t_R)‖ < ε_v / 8 := by
+      rw [norm_smul, Real.norm_of_nonneg (one_div_nonneg.mpr hh_pos.le)]
+      have h1 : ‖u_R - α_c t_R‖ < r_end := by
+        simpa [Metric.mem_ball, dist_eq_norm] using hqR_V.2
+      have h2 : r_end ≤ h_step * ε_v / 8 := min_le_right _ _
+      calc (1 / h_step) * ‖u_R - α_c t_R‖
+          < (1 / h_step) * (h_step * ε_v / 8) :=
+            mul_lt_mul_of_pos_left (lt_of_lt_of_le h1 h2) (one_div_pos.mpr hh_pos)
+        _ = ε_v / 8 := by field_simp [hh_pos.ne']
+    have hn2 : ‖(1 / h_step) • (u_L - α_c t_L)‖ < ε_v / 8 := by
+      rw [norm_smul, Real.norm_of_nonneg (one_div_nonneg.mpr hh_pos.le)]
+      have h1 : ‖u_L - α_c t_L‖ < r_end := by
+        simpa [Metric.mem_ball, dist_eq_norm] using hqL_V.2
+      have h2 : r_end ≤ h_step * ε_v / 8 := min_le_right _ _
+      calc (1 / h_step) * ‖u_L - α_c t_L‖
+          < (1 / h_step) * (h_step * ε_v / 8) :=
+            mul_lt_mul_of_pos_left (lt_of_lt_of_le h1 h2) (one_div_pos.mpr hh_pos)
+        _ = ε_v / 8 := by field_simp [hh_pos.ne']
+    have hn3 : ‖((1 - 2 * s) / h_step) • w5‖ < ε_v / 8 := by
+      rw [norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos hh_pos, hw5_norm]
+      have habs12 : |1 - 2 * s| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+      have hw_le : ‖w‖ < h_step * ε_v / 8 := lt_of_lt_of_le hw_lt (min_le_right _ _)
+      calc (|1 - 2 * s| / h_step) * ‖w‖
+          ≤ (1 / h_step) * ‖w‖ := by gcongr
+        _ < (1 / h_step) * (h_step * ε_v / 8) :=
+            mul_lt_mul_of_pos_left hw_le (one_div_pos.mpr hh_pos)
+        _ = ε_v / 8 := by field_simp [hh_pos.ne']
+    rw [hsplit]
+    have htri : ‖((1 / h_step) • (α_c t_R - α_c t_L) - vStar) +
+        (1 / h_step) • (u_R - α_c t_R) -
+        (1 / h_step) • (u_L - α_c t_L) +
+        ((1 - 2 * s) / h_step) • w5‖ ≤
+        ‖(1 / h_step) • (α_c t_R - α_c t_L) - vStar‖ +
+        ‖(1 / h_step) • (u_R - α_c t_R)‖ +
+        ‖(1 / h_step) • (u_L - α_c t_L)‖ +
+        ‖((1 - 2 * s) / h_step) • w5‖ := by
+      refine le_trans (norm_add_le _ _) ?_
+      gcongr
+      refine le_trans (norm_sub_le _ _) ?_
+      gcongr
+      exact norm_add_le _ _
+    linarith
+  have hneg := (hball_in_Ω₅' (β s) hβ_rb).2 w_scaled hw_ball
+  rw [hΦ_pull_eval hβ_Ω' w_scaled] at hneg
+  let V_sc : TangentSpace IC₅ (Φ5 (β s)) := mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (β s) w_scaled
+  have hvel_sc : curveVelocity (I := IC₅) (Φ5 ∘ β) s = h_step • V_sc := by
+    rw [hvel_eq]
+    dsimp [V_sc, w_scaled]
+    rw [← (mfderiv 𝓘(ℝ, ℝ × Coord4) IC₅ Φ5 (β s)).map_smul,
+        smul_smul, mul_one_div_cancel hh_pos.ne', one_smul]
+  dsimp only [Function.comp_apply]
+  rw [hvel_sc]
+  let Fg := S.g.form (Φ5 (β s))
+  have h1_sc : Fg V_sc V_sc < 0 := lt_of_le_of_lt (le_max_left _ _) hneg
+  have h2_sc : Fg (S.timeOrient.field (Φ5 (β s))) V_sc < 0 :=
+    lt_of_le_of_lt (le_max_right _ _) hneg
+  refine ⟨?_, ?_⟩
+  · have h1 : Fg (h_step • V_sc) (h_step • V_sc) = h_step * (h_step * Fg V_sc V_sc) := by
+      rw [Fg.map_smul, _root_.smul_apply, ContinuousLinearMap.map_smul, smul_eq_mul, smul_eq_mul]
+    change Fg (h_step • V_sc) (h_step • V_sc) < 0
+    rw [h1]; nlinarith [mul_pos hh_pos hh_pos]
+  · have h2 : Fg (S.timeOrient.field (Φ5 (β s))) (h_step • V_sc) =
+        h_step * Fg (S.timeOrient.field (Φ5 (β s))) V_sc := by
+      rw [(Fg (S.timeOrient.field (Φ5 (β s)))).map_smul, smul_eq_mul]
+    change Fg (S.timeOrient.field (Φ5 (β s))) (h_step • V_sc) < 0
+    rw [h2]; exact mul_neg_of_pos_of_neg hh_pos h2_sc
+
+/-- Global perturbation of any single future-timelike `SmoothCurvePiece` in `S.exterior` into
+`RegTimelikeCurveOn` between open endpoint neighborhoods. -/
+theorem perturb_single_piece_to_regTimelike (S : SmoothVacuumBlackHoleExterior)
+    {p₁ p₂ : S.M} (c : SmoothCurvePiece IC₅ p₁ p₂)
+    (htl : c.IsFutureTimelike S.timeOrient)
+    (hsub : MapsTo c.curve (Set.Icc c.start c.finish) S.exterior) :
+    ∃ (U_L U_R : Set S.M), IsOpen U_L ∧ p₁ ∈ U_L ∧ IsOpen U_R ∧ p₂ ∈ U_R ∧
+      ∀ p_L ∈ U_L ∩ regularExterior S, ∀ p_R ∈ U_R ∩ regularExterior S,
+        Nonempty (RegTimelikeCurveOn S p_L p_R 0 1) := by
+  have hloc : ∀ t : Set.Icc c.start c.finish, ∃ δ_t : ℝ, 0 < δ_t ∧
+      ∀ {t_L t_R : ℝ}, t_L ∈ Set.Icc c.start c.finish → t_R ∈ Set.Icc c.start c.finish →
+        t_L < t_R → |t_L - t.1| < δ_t → |t_R - t.1| < δ_t →
+        ∃ (V_L V_R : Set S.M), IsOpen V_L ∧ c.curve t_L ∈ V_L ∧
+          IsOpen V_R ∧ c.curve t_R ∈ V_R ∧
+          ∀ q_L ∈ V_L ∩ regularExterior S, ∀ q_R ∈ V_R ∩ regularExterior S,
+            Nonempty (RegTimelikeCurveOn S q_L q_R 0 1) :=
+    fun t => exists_local_regTimelike_tube S c htl hsub t.2
+  choose δ_fn hδ_pos htube using hloc
+  -- Cover compact `Icc c.start c.finish` by half-radius balls `Metric.ball t.1 (δ_fn t / 2)`
+  obtain ⟨S_t, hcov⟩ := isCompact_Icc.elim_finite_subcover
+    (fun t : Set.Icc c.start c.finish => Metric.ball t.1 (δ_fn t / 2))
+    (fun _ => Metric.isOpen_ball)
+    (fun s hs => Set.mem_iUnion.mpr ⟨⟨s, hs⟩, Metric.mem_ball_self (half_pos (hδ_pos ⟨s, hs⟩))⟩)
+  have hSt_ne : S_t.Nonempty := by
+    have hm := hcov ⟨le_rfl, c.ordered.le⟩
+    simp only [Set.mem_iUnion] at hm
+    rcases hm with ⟨t_i, htS, _⟩
+    exact ⟨t_i, htS⟩
+  let δ_min : ℝ := S_t.inf' hSt_ne (fun t => δ_fn t / 2)
+  have hδ_min_pos : 0 < δ_min :=
+    (Finset.lt_inf'_iff hSt_ne).mpr fun t _ => half_pos (hδ_pos t)
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt ((c.finish - c.start) / δ_min)
+  let N : ℕ := N₀ + 1
+  have hN_pos : 0 < (N : ℝ) := by positivity
+  let step : ℝ := (c.finish - c.start) / (N : ℝ)
+  have hstep_pos : 0 < step := div_pos (sub_pos.mpr c.ordered) hN_pos
+  have hstep_lt : step < δ_min := by
+    dsimp [step]
+    rw [div_lt_iff₀ hN_pos]
+    have h1 : (c.finish - c.start) / δ_min < (N : ℝ) := by
+      have : (N₀ : ℝ) < (N : ℝ) := by dsimp [N]; norm_cast; omega
+      exact lt_trans hN₀ this
+    have := mul_lt_mul_of_pos_right h1 hδ_min_pos
+    rw [div_mul_cancel₀ _ hδ_min_pos.ne'] at this; linarith
+  let t_node : ℕ → ℝ := fun k => c.start + (k : ℝ) * step
+  have ht_node_icc : ∀ k ≤ N, t_node k ∈ Set.Icc c.start c.finish := by
+    intro k hk
+    have hk0 : (0 : ℝ) ≤ (k : ℝ) * step := mul_nonneg (Nat.cast_nonneg k) hstep_pos.le
+    have hkN : (k : ℝ) * step ≤ c.finish - c.start := by
+      have hkle : (k : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hk
+      calc (k : ℝ) * step ≤ (N : ℝ) * step := mul_le_mul_of_nonneg_right hkle hstep_pos.le
+        _ = c.finish - c.start := mul_div_cancel₀ _ hN_pos.ne'
+    exact ⟨by dsimp [t_node]; linarith, by dsimp [t_node]; linarith⟩
+  have hsub_seg : ∀ k < N,
+      ∃ (V_L V_R : Set S.M), IsOpen V_L ∧ c.curve (t_node k) ∈ V_L ∧
+        IsOpen V_R ∧ c.curve (t_node (k + 1)) ∈ V_R ∧
+        ∀ q_L ∈ V_L ∩ regularExterior S, ∀ q_R ∈ V_R ∩ regularExterior S,
+          Nonempty (RegTimelikeCurveOn S q_L q_R 0 1) := by
+    intro k hk
+    have hk_le : k ≤ N := Nat.le_of_lt hk
+    have hk1_le : k + 1 ≤ N := hk
+    have hm := hcov (ht_node_icc k hk_le)
+    simp only [Set.mem_iUnion] at hm
+    rcases hm with ⟨t_i, htS, htb⟩
+    have hle_i : δ_min ≤ δ_fn t_i / 2 := Finset.inf'_le (fun t => δ_fn t / 2) htS
+    rw [Metric.mem_ball, Real.dist_eq] at htb
+    have hd1 : |t_node k - t_i.1| < δ_fn t_i := by linarith [hδ_pos t_i]
+    have hdiff : t_node (k + 1) - t_node k = step := by
+      dsimp [t_node]; push_cast; ring
+    have hd2 : |t_node (k + 1) - t_i.1| < δ_fn t_i := by
+      have heq : t_node (k + 1) - t_i.1 = (t_node k - t_i.1) + step := by linarith
+      rw [heq]
+      exact lt_of_le_of_lt (abs_add_le _ _) (by rw [abs_of_pos hstep_pos]; linarith)
+    exact htube t_i (ht_node_icc k hk_le) (ht_node_icc (k + 1) hk1_le)
+      (by linarith) hd1 hd2
+  -- Induct over `m` (`1 ≤ m ≤ N`) to glue the `m` segments from `t_node 0` to `t_node m`
+  have hind : ∀ m : ℕ, 1 ≤ m → m ≤ N →
+      ∃ (U_L U_R : Set S.M), IsOpen U_L ∧ c.curve (t_node 0) ∈ U_L ∧
+        IsOpen U_R ∧ c.curve (t_node m) ∈ U_R ∧
+        ∀ p_L ∈ U_L ∩ regularExterior S, ∀ p_R ∈ U_R ∩ regularExterior S,
+          Nonempty (RegTimelikeCurveOn S p_L p_R 0 1) := by
+    intro m hm1 hmN
+    induction m with
+    | zero => omega
+    | succ k ih =>
+      by_cases hk0 : k = 0
+      · subst hk0; exact hsub_seg 0 (by omega)
+      · obtain ⟨U_L, U_mid, hUL_o, hc0_UL, hUm_o, hck_Um, hjoin1⟩ :=
+          ih (by omega) (Nat.le_of_succ_le hmN)
+        obtain ⟨V_L, V_R, hVL_o, hck_VL, hVR_o, hck1_VR, hjoin2⟩ :=
+          hsub_seg k (Nat.lt_of_succ_le hmN)
+        obtain ⟨q_mid, ⟨hq_Um, hq_VL⟩, hq_reg⟩ :=
+          exists_regularExterior_mem_open S (hsub (ht_node_icc k (Nat.le_of_succ_le hmN)))
+            (hUm_o.inter hVL_o) ⟨hck_Um, hck_VL⟩
+        refine ⟨U_L, V_R, hUL_o, hc0_UL, hVR_o, hck1_VR, ?_⟩
+        intro p_L hpL p_R hpR
+        obtain ⟨C₁⟩ := hjoin1 p_L hpL q_mid ⟨hq_Um, hq_reg⟩
+        obtain ⟨C₂⟩ := hjoin2 q_mid ⟨hq_VL, hq_reg⟩ p_R hpR
+        let C₁' := C₁.reparam (by norm_num : (0 : ℝ) < 1 / 2)
+        let C₂' := C₂.reparam (by norm_num : (1 / 2 : ℝ) < 1)
+        obtain ⟨C, _, _⟩ := merge_regTimelikeCurveOn S
+          (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
+          C₁' C₂' (ε_keep := 1 / 4) (by norm_num)
+        exact ⟨C⟩
+  obtain ⟨U_L, U_R, hUL_o, hc0, hUR_o, hcN, hjoin⟩ := hind N (by dsimp [N]; omega) le_rfl
+  have ht0 : c.curve (t_node 0) = p₁ := by
+    have : t_node 0 = c.start := by simp [t_node]
+    rw [this, c.start_eq]
+  have htN : c.curve (t_node N) = p₂ := by
+    have : t_node N = c.finish := by
+      dsimp [t_node, step]; rw [mul_div_cancel₀ _ hN_pos.ne']; ring
+    rw [this, c.finish_eq]
+  rw [ht0] at hc0; rw [htN] at hcN
+  exact ⟨U_L, U_R, hUL_o, hc0, hUR_o, hcN, hjoin⟩
+
+/-- Every `TimelikeChainWithin S.timeOrient S.exterior p₁ p₂` perturbs to a single smooth
+axis-avoiding `RegTimelikeCurveOn S p_L p_R 0 1` between regular points near `(p₁, p₂)`. -/
+theorem timelikeChainWithin_to_regTimelikeCurveOn (S : SmoothVacuumBlackHoleExterior)
+    {p₁ p₂ : S.M} (P : TimelikeChainWithin S.timeOrient S.exterior p₁ p₂) :
+    ∃ (U_L U_R : Set S.M), IsOpen U_L ∧ p₁ ∈ U_L ∧ IsOpen U_R ∧ p₂ ∈ U_R ∧
+      ∀ p_L ∈ U_L ∩ regularExterior S, ∀ p_R ∈ U_R ∩ regularExterior S,
+        Nonempty (RegTimelikeCurveOn S p_L p_R 0 1) := by
+  induction P with
+  | single c htl hsub =>
+    exact perturb_single_piece_to_regTimelike S c htl hsub
+  | snoc prev c htl hsub ih =>
+    obtain ⟨U_L1, U_R1, hUL1, ha_UL1, hUR1, hb_UR1, hjoin1⟩ := ih
+    obtain ⟨U_L2, U_R2, hUL2, hb_UL2, hUR2, hd_UR2, hjoin2⟩ :=
+      perturb_single_piece_to_regTimelike S c htl hsub
+    have hb_ext := c.start_eq ▸ hsub ⟨le_rfl, c.ordered.le⟩
+    obtain ⟨q_mid, ⟨hq_R1, hq_L2⟩, hq_reg⟩ :=
+      exists_regularExterior_mem_open S hb_ext (hUR1.inter hUL2) ⟨hb_UR1, hb_UL2⟩
+    refine ⟨U_L1, U_R2, hUL1, ha_UL1, hUR2, hd_UR2, ?_⟩
+    intro p_L hpL p_R hpR
+    obtain ⟨C₁⟩ := hjoin1 p_L hpL q_mid ⟨hq_R1, hq_reg⟩
+    obtain ⟨C₂⟩ := hjoin2 q_mid ⟨hq_L2, hq_reg⟩ p_R hpR
+    obtain ⟨C, _, _⟩ := merge_regTimelikeCurveOn S
+      (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
+      (C₁.reparam (by norm_num)) (C₂.reparam (by norm_num)) (ε_keep := 1 / 4) (by norm_num)
+    exact ⟨C⟩
+
+private theorem projectPiece_isFutureTimelike (S : SmoothVacuumBlackHoleExterior)
+    {p q : UnivCov S} {c : SmoothCurvePiece 𝓘(ℝ, OrbitSpace.Model5) p q}
+    (hc : c.IsFutureTimelike (timeOrientCov S)) :
+    (projectPiece S c).IsFutureTimelike S.timeOrient := by
+  refine ⟨fun t ht => ((projectPiece S c).smooth t ht).contMDiffWithinAt, fun t ht => ?_⟩
+  obtain ⟨h1, h2⟩ := hc.2 t ht
+  rw [curveVelocity_projectPiece S c ht]
+  refine ⟨?_, ?_⟩
+  · rw [covProjM_metric_isometry] at h1
+    exact h1
+  · rw [covProjM_metric_isometry] at h2
+    have hT : (timeOrientCov S).field (c.curve t) =
+        pullFieldCov S S.timeOrient.field (c.curve t) := rfl
+    rw [hT, mfderiv_covProjM_pullFieldCov] at h2
+    exact h2
+
+private theorem covProjM_chronological (S : SmoothVacuumBlackHoleExterior)
+    {p q : UnivCov S} (h : (timeOrientCov S).Chronological p q) :
+    S.timeOrient.Chronological (covProjM S p) (covProjM S q) := by
+  induction h with
+  | single hpiece =>
+    rcases hpiece with ⟨c, htl⟩
+    exact TimeOrientation.TimelikePiece.chronological
+      ⟨projectPiece S c, projectPiece_isFutureTimelike S htl⟩
+  | tail _ hyz ih =>
+    rcases hyz with ⟨c, htl⟩
+    exact ih.trans (TimeOrientation.TimelikePiece.chronological
+      ⟨projectPiece S c, projectPiece_isFutureTimelike S htl⟩)
+
+/-- For any `R_end₀ > S.R_end` and any `pM, pP ∈ S.exterior`, there exist regular points
+`p_in, p_out ∈ regularExterior S` whose projections `projReg S p_in, projReg S p_out` lie in
+`endQuadBRegR S R_end₀` and satisfy `p_in ≪ pM` and `pP ≪ p_out`. -/
+theorem exists_endQuad_chronological_in_out (S : SmoothVacuumBlackHoleExterior)
+    {R_end₀ : ℝ} (hR₀ : S.R_end < R_end₀) {pM pP : S.M}
+    (hpM : pM ∈ S.exterior) (hpP : pP ∈ S.exterior) :
+    ∃ (p_in p_out : S.M),
+      p_in ∈ regularExterior S ∧ p_out ∈ regularExterior S ∧
+      projReg S p_in ∈ endQuadBRegR S R_end₀ ∧ projReg S p_out ∈ endQuadBRegR S R_end₀ ∧
+      S.timeOrient.Chronological p_in pM ∧ S.timeOrient.Chronological pP p_out := by
+  rcases hpM.2 with ⟨a_in, ⟨x_in, hx_in, rfl⟩, hchr_ain⟩
+  rcases hpP.1 with ⟨a_out, ⟨x_out, hx_out, rfl⟩, hchr_aout⟩
+  obtain ⟨R_good, hRg_gt, happrox, _⟩ := exists_asymptotic_good_radius S
+  let R : ℝ := max R_good (R_end₀ + 1)
+  have hR_gt_2end : 2 * S.R_end + 2 < R := lt_of_lt_of_le hRg_gt (le_max_left _ _)
+  have hR_gt_R0 : R_end₀ < R := by
+    have : R_end₀ + 1 ≤ R := le_max_right _ _
+    linarith
+  have hR_pos : 0 < R := lt_trans (lt_trans S.R_end_pos hR₀) hR_gt_R0
+  have happrox_R : ∀ x : Coord5, R / 2 ≤ spatialRadius x →
+      ∀ i j : Fin 5, |endMetricComp S x i j - minkowski5 i j| ≤ 1 / 500 := by
+    intro x hx
+    have hle : R_good / 2 ≤ R / 2 := by linarith [le_max_left R_good (R_end₀ + 1)]
+    exact happrox x (le_trans hle hx)
+  obtain ⟨q₀, _, hq₀, _, _, _⟩ := exists_endSheets_chronological_around S (covBase S)
+  let w_in : UnivCov S := endSheetChart S q₀ hq₀ x_in
+  let w_out : UnivCov S := endSheetChart S q₀ hq₀ x_out
+  have hw_in : w_in ∈ endSheet S q₀ := endSheetChart_mem S q₀ hq₀ hx_in
+  have hw_out : w_out ∈ endSheet S q₀ := endSheetChart_mem S q₀ hq₀ hx_out
+  let z₀ : Coord5 := ![0, R, 0, 0, 0]
+  let z_quad : Coord5 := ![0, R, 0, R, 0]
+  have hz₀_dom : z₀ ∈ endDomain S.R_end := by
+    change S.R_end < Real.sqrt (R ^ 2 + 0 ^ 2 + 0 ^ 2 + 0 ^ 2)
+    rw [show R ^ 2 + 0 ^ 2 + 0 ^ 2 + 0 ^ 2 = R ^ 2 by ring, Real.sqrt_sq hR_pos.le]
+    exact lt_trans hR₀ hR_gt_R0
+  have hsq_quad : S.R_end < Real.sqrt (R ^ 2 + R ^ 2) := by
+    rw [Real.lt_sqrt S.R_end_pos.le]
+    have h1 : S.R_end < R := lt_trans hR₀ hR_gt_R0
+    nlinarith [S.R_end_pos]
+  have hz_quad_dom : z_quad ∈ endDomain S.R_end := by
+    change S.R_end < Real.sqrt (R ^ 2 + 0 ^ 2 + R ^ 2 + 0 ^ 2)
+    rw [show R ^ 2 + 0 ^ 2 + R ^ 2 + 0 ^ 2 = R ^ 2 + R ^ 2 by ring]
+    exact hsq_quad
+  have hseg_zq : ∀ τ ∈ Set.Icc (0 : ℝ) 1,
+      (1 - τ) • z_quad + τ • z₀ ∈ endDomain S.R_end := by
+    intro τ _
+    change S.R_end < spatialRadius ((1 - τ) • z_quad + τ • z₀)
+    unfold spatialRadius
+    rw [Real.lt_sqrt S.R_end_pos.le]
+    simp only [z_quad, z₀, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    have h1 : S.R_end < R := lt_trans hR₀ hR_gt_R0
+    have hsq1 : ((1 - τ) * R + τ * R) ^ 2 = R ^ 2 := by ring
+    nlinarith [S.R_end_pos, sq_nonneg ((1 - τ) * R + τ * 0)]
+  have hseg_qz : ∀ τ ∈ Set.Icc (0 : ℝ) 1,
+      (1 - τ) • z₀ + τ • z_quad ∈ endDomain S.R_end := by
+    intro τ ⟨h0, h1⟩
+    have heq : (1 - τ) • z₀ + τ • z_quad = (1 - (1 - τ)) • z_quad + (1 - τ) • z₀ := by
+      ext i; simp; ring
+    rw [heq]; exact hseg_zq (1 - τ) ⟨by linarith, by linarith⟩
+  obtain ⟨t_zq, _, hchr_zq⟩ := endSheetChart_segment_exists_chronological S q₀ hq₀
+    (show z_quad 0 = 0 from rfl) (show z₀ 0 = 0 from rfl) hseg_zq
+  obtain ⟨t_qz, _, hchr_qz⟩ := endSheetChart_segment_exists_chronological S q₀ hq₀
+    (show z₀ 0 = 0 from rfl) (show z_quad 0 = 0 from rfl) hseg_qz
+  obtain ⟨s₁, hchr_z_win⟩ :=
+    (endSheet_pole_connects_all S q₀ hq₀ hR_gt_2end happrox_R hw_in).1
+  obtain ⟨s₂, hchr_wout_z⟩ :=
+    (endSheet_pole_connects_all S q₀ hq₀ hR_gt_2end happrox_R hw_out).2
+  -- Build `p_in` and `p_out` as stationary shifts of `S.endChart z_quad`
+  have hz_quad_reg : S.endChart z_quad ∈ regularExterior S :=
+    (endChart_quadrant_regular_and_free S hR_pos hR_pos hsq_quad).2.1
+  have hz_quad_B : projReg S (S.endChart z_quad) ∈ endQuadBRegR S R_end₀ :=
+    ⟨R, R, hR_gt_R0, hR_gt_R0, rfl⟩
+  let s_in : ℝ := -s₁ - t_zq
+  let s_out : ℝ := s₂ + t_qz
+  let p_in : S.M := S.stationFlow s_in (S.endChart z_quad)
+  let p_out : S.M := S.stationFlow s_out (S.endChart z_quad)
+  have hpin_reg : p_in ∈ regularExterior S :=
+    stationFlow_mem_regularExterior S s_in hz_quad_reg
+  have hpout_reg : p_out ∈ regularExterior S :=
+    stationFlow_mem_regularExterior S s_out hz_quad_reg
+  have hpin_B : projReg S p_in ∈ endQuadBRegR S R_end₀ := by
+    dsimp [p_in]; rw [projReg_station S s_in hz_quad_reg]; exact hz_quad_B
+  have hpout_B : projReg S p_out ∈ endQuadBRegR S R_end₀ := by
+    dsimp [p_out]; rw [projReg_station S s_out hz_quad_reg]; exact hz_quad_B
+  -- Chronology `p_in ≪ S.endChart x_in ≪ pM`
+  have hcov_in : (timeOrientCov S).Chronological
+      (stationFlowCov S s_in (endSheetChart S q₀ hq₀ z_quad)) w_in := by
+    have h1 := stationFlowCov_preserves_chronological S s_in hchr_zq
+    rw [endSheetChart_station S q₀ hq₀ t_zq hz₀_dom, ← stationFlowCov_add,
+        show s_in + t_zq = -s₁ by dsimp [s_in]; ring] at h1
+    have h2 := stationFlowCov_preserves_chronological S (-s₁) hchr_z_win
+    rw [← stationFlowCov_add, neg_add_cancel, stationFlowCov_zero] at h2
+    exact h1.trans h2
+  have hM_in : S.timeOrient.Chronological p_in (S.endChart x_in) := by
+    have hp := covProjM_chronological S hcov_in
+    rw [covProjM_stationFlowCov, covProjM_endSheetChart S q₀ hq₀ hz_quad_dom,
+        show covProjM S w_in = S.endChart x_in from covProjM_endSheetChart S q₀ hq₀ hx_in] at hp
+    exact hp
+  -- Chronology `pP ≪ S.endChart x_out ≪ p_out`
+  have hcov_out : (timeOrientCov S).Chronological
+      w_out (stationFlowCov S s_out (endSheetChart S q₀ hq₀ z_quad)) := by
+    rw [endSheetChart_station S q₀ hq₀ s₂ hz₀_dom] at hchr_wout_z
+    have h2 := stationFlowCov_preserves_chronological S s₂ hchr_qz
+    rw [endSheetChart_station S q₀ hq₀ t_qz hz_quad_dom, ← stationFlowCov_add] at h2
+    exact hchr_wout_z.trans h2
+  have hM_out : S.timeOrient.Chronological (S.endChart x_out) p_out := by
+    have hp := covProjM_chronological S hcov_out
+    rw [show covProjM S w_out = S.endChart x_out from covProjM_endSheetChart S q₀ hq₀ hx_out,
+        covProjM_stationFlowCov, covProjM_endSheetChart S q₀ hq₀ hz_quad_dom] at hp
+    exact hp
+  exact ⟨p_in, p_out, hpin_reg, hpout_reg, hpin_B, hpout_B,
+    hM_in.trans hchr_ain, hchr_aout.trans hM_out⟩
+
+/-- Through any point `p₀ ∈ regularExterior S`, construct a short smooth future-timelike segment
+`C_mid : RegTimelikeCurveOn S pM pP (1 / 3) (2 / 3)` inside `regularExterior S` passing through
+`p₀` at `t = 1 / 2`. -/
+theorem exists_short_regular_timelike_through (S : SmoothVacuumBlackHoleExterior)
+    {p₀ : S.M} (hp₀ : p₀ ∈ regularExterior S) :
+    ∃ (pM pP : S.M) (C_mid : RegTimelikeCurveOn S pM pP (1 / 3) (2 / 3)),
+      pM ∈ regularExterior S ∧ pP ∈ regularExterior S ∧ C_mid.γ (1 / 2) = p₀ := by
+  let e := chartAt Coord5 p₀
+  have he : e ∈ IsManifold.maximalAtlas IC₅ ∞ S.M := IsManifold.chart_mem_maximalAtlas p₀
+  have hp₀_src : p₀ ∈ e.source := mem_chart_source Coord5 p₀
+  let x₀ : Coord5 := e p₀
+  have hx₀_tgt : x₀ ∈ e.target := e.map_source hp₀_src
+  let W_tgt : Set Coord5 := e.target ∩ e.symm ⁻¹' regularExterior S
+  have hW_open : IsOpen W_tgt :=
+    e.continuousOn_invFun.isOpen_inter_preimage e.open_target (isOpen_regularExterior S)
+  have hx₀_W : x₀ ∈ W_tgt :=
+    ⟨hx₀_tgt, by change e.symm (e p₀) ∈ regularExterior S; rw [e.left_inv hp₀_src]; exact hp₀⟩
+  let v₀ : Coord5 := mvfderiv IC₅ e p₀ (S.timeOrient.field p₀)
+  let B : Coord5 → Coord5 →L[ℝ] Coord5 →L[ℝ] ℝ :=
+    AtlasChart.metricInChart S.g.toPseudoRiemannianMetric e
+  have hB_cont : ContinuousOn B e.target :=
+    (AtlasChart.metricInChart_smooth S.g.toPseudoRiemannianMetric e he).continuousOn
+  let τ_ch : Coord5 → Coord5 := fun y =>
+    mvfderiv IC₅ e (e.symm y) (S.timeOrient.field (e.symm y))
+  have hτ_ch_cont : ContinuousOn τ_ch e.target := by
+    intro y hy
+    have hsymm_c : ContinuousAt e.symm y :=
+      (contMDiffAt_symm_of_mem_maximalAtlas he hy).continuousAt
+    have hsec_c : ContinuousAt (fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) (e.symm y) :=
+      S.timeOrient.continuous.continuousAt
+    have htm_sm : ContMDiffAt IC₅.tangent IC₅.tangent ∞ (tangentMap IC₅ IC₅ e)
+        (TotalSpace.mk' Coord5 (e.symm y) (S.timeOrient.field (e.symm y))) :=
+      (contMDiffAt_of_mem_maximalAtlas he (e.map_target hy)).contMDiffAt_tangentMap (by simp)
+    have hsnd_c : Continuous (fun z : TangentBundle IC₅ Coord5 => z.2) :=
+      (contMDiff_snd_tangentBundle_modelSpace (n := ∞) Coord5 IC₅).continuous
+    have hc1 := ContinuousAt.comp
+      (f := fun x => TotalSpace.mk' Coord5 x (S.timeOrient.field x)) htm_sm.continuousAt hsec_c
+    have hc2 := ContinuousAt.comp (f := e.symm) hc1 hsymm_c
+    exact (ContinuousAt.comp (g := fun z : TangentBundle IC₅ Coord5 => z.2) hsnd_c.continuousAt hc2).continuousWithinAt
+  have hB_eval : ∀ {p' : S.M} (hp' : p' ∈ e.source) (u w : TangentSpace IC₅ p'),
+      B (e p') (mvfderiv IC₅ e p' u) (mvfderiv IC₅ e p' w) = S.g.form p' u w := by
+    intro p' hp' u w
+    dsimp only [B, AtlasChart.metricInChart, ContinuousLinearMap.bilinearComp_apply]
+    have hleft : e.symm (e p') = p' := e.left_inv hp'
+    have hinv := AtlasConnection.mvfderiv_chart_isInvertible e he hp'
+    have haux : ∀ {q' : S.M} (hq' : q' = p'),
+        S.g.form q' ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' u))
+          ((mvfderiv IC₅ e q').inverse (mvfderiv IC₅ e p' w)) = S.g.form p' u w := by
+      rintro _ rfl; rw [hinv.inverse_apply_self, hinv.inverse_apply_self]
+    exact haux hleft
+  let φ_neg : Coord5 → ℝ := fun y => max (B y v₀ v₀) (B y (τ_ch y) v₀)
+  have hφ_neg_x0 : φ_neg x₀ < 0 := by
+    have hsymm : e.symm x₀ = p₀ := e.left_inv hp₀_src
+    have hτ0 : τ_ch x₀ = v₀ := by dsimp [τ_ch, v₀]; rw [hsymm]
+    dsimp [φ_neg]; rw [hτ0, max_self]
+    dsimp [x₀, v₀]; rw [hB_eval hp₀_src]
+    exact S.timeOrient.timelike p₀
+  have hφ_cont_x0 : ContinuousAt φ_neg x₀ := by
+    have hB_at : ContinuousAt B x₀ := hB_cont.continuousAt (e.open_target.mem_nhds hx₀_tgt)
+    have hτ_at : ContinuousAt τ_ch x₀ := hτ_ch_cont.continuousAt (e.open_target.mem_nhds hx₀_tgt)
+    exact ((hB_at.clm_apply continuousAt_const).clm_apply continuousAt_const).max
+      ((hB_at.clm_apply hτ_at).clm_apply continuousAt_const)
+  have hnhds : W_tgt ∩ φ_neg ⁻¹' Set.Iio 0 ∈ 𝓝 x₀ :=
+    Filter.inter_mem (hW_open.mem_nhds hx₀_W)
+      (hφ_cont_x0.preimage_mem_nhds (isOpen_Iio.mem_nhds hφ_neg_x0))
+  obtain ⟨ρ₁, hρ₁_pos, hball₁⟩ := Metric.mem_nhds_iff.mp hnhds
+  let κ : ℝ := ρ₁ / (2 * (‖v₀‖ + 1))
+  have hκ_pos : 0 < κ := div_pos hρ₁_pos (by positivity)
+  let x_lin : ℝ → Coord5 := fun t => x₀ + ((t - 1 / 2) * κ) • v₀
+  have hx_lin_cd : ContDiff ℝ ∞ x_lin :=
+    contDiff_const.add (((contDiff_id.sub contDiff_const).mul contDiff_const).smul contDiff_const)
+  have hx_lin_ball : ∀ t ∈ Set.Ioo ((1 / 3 : ℝ) - 1 / 6) ((2 / 3 : ℝ) + 1 / 6),
+      x_lin t ∈ Metric.ball x₀ ρ₁ := by
+    intro t ⟨ht1, ht2⟩
+    rw [Metric.mem_ball, dist_eq_norm]
+    dsimp [x_lin]; rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_pos hκ_pos]
+    have habs : |t - 1 / 2| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+    have hκv : κ * ‖v₀‖ < ρ₁ := by
+      dsimp [κ]
+      rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+      nlinarith [norm_nonneg v₀, hρ₁_pos]
+    calc |t - 1 / 2| * κ * ‖v₀‖
+        = |t - 1 / 2| * (κ * ‖v₀‖) := by ring
+      _ ≤ 1 * (κ * ‖v₀‖) := mul_le_mul_of_nonneg_right habs.le (mul_nonneg hκ_pos.le (norm_nonneg v₀))
+      _ < ρ₁ := by linarith
+  let γ_mid : ℝ → S.M := e.symm ∘ x_lin
+  have hγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) IC₅ ∞ γ_mid
+      (Set.Ioo ((1 / 3 : ℝ) - 1 / 6) ((2 / 3 : ℝ) + 1 / 6)) := by
+    intro t ht
+    have hxt : x_lin t ∈ e.target := (hball₁ (hx_lin_ball t ht)).1.1
+    exact ((contMDiffAt_symm_of_mem_maximalAtlas he hxt).comp t
+      hx_lin_cd.contMDiff.contMDiffAt).contMDiffWithinAt
+  have hγ_reg : ∀ t ∈ Set.Icc (1 / 3 : ℝ) (2 / 3), γ_mid t ∈ regularExterior S := by
+    intro t ⟨ht1, ht2⟩
+    exact (hball₁ (hx_lin_ball t ⟨by linarith, by linarith⟩)).1.2
+  have hγ_half : γ_mid (1 / 2) = p₀ := by
+    dsimp [γ_mid, x_lin]
+    rw [sub_self, zero_mul, zero_smul, add_zero]
+    exact e.left_inv hp₀_src
+  refine ⟨γ_mid (1 / 3), γ_mid (2 / 3), {
+    hab := by norm_num
+    δ := 1 / 6
+    hδ := by norm_num
+    γ := γ_mid
+    smooth := hγ_sm
+    start_eq := rfl
+    finish_eq := rfl
+    reg := hγ_reg
+    timelike := fun t ⟨ht1, ht2⟩ => ?_
+  }, hγ_reg (1 / 3) ⟨le_rfl, by norm_num⟩, hγ_reg (2 / 3) ⟨by norm_num, le_rfl⟩, hγ_half⟩
+  have ht_ioo : t ∈ Set.Ioo ((1 / 3 : ℝ) - 1 / 6) ((2 / 3 : ℝ) + 1 / 6) :=
+    ⟨by linarith, by linarith⟩
+  have hxt_b := hx_lin_ball t ht_ioo
+  obtain ⟨⟨hxt_tgt, _⟩, hφ_lt⟩ := hball₁ hxt_b
+  have hγ_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ γ_mid t :=
+    hγ_sm.contMDiffAt (isOpen_Ioo.mem_nhds ht_ioo)
+  have hγ_src : γ_mid t ∈ e.source := e.map_target hxt_tgt
+  have hev_ch : (e ∘ γ_mid) =ᶠ[𝓝 t] x_lin := by
+    filter_upwards [isOpen_Ioo.mem_nhds ht_ioo] with s hs
+    dsimp [γ_mid]; exact e.right_inv (hball₁ (hx_lin_ball s hs)).1.1
+  have hxl_hd : HasDerivAt x_lin (κ • v₀) t := by
+    have h1 : HasDerivAt (fun s : ℝ => (s - 1 / 2) * κ) κ t := by
+      simpa only [one_mul] using ((hasDerivAt_id' t).sub_const (1 / 2 : ℝ)).mul_const κ
+    simpa only [zero_add] using (h1.smul_const v₀).const_add x₀
+  have hmv_vel : mvfderiv IC₅ e (γ_mid t) (curveVelocity (I := IC₅) γ_mid t) = κ • v₀ := by
+    rw [mvfderiv_chart_curveVelocity e he hγ_at hγ_src,
+        (hxl_hd.congr_of_eventuallyEq hev_ch).deriv]
+  have he_γ : e (γ_mid t) = x_lin t := e.right_inv hxt_tgt
+  have hB1 : S.g.form (γ_mid t) (curveVelocity (I := IC₅) γ_mid t)
+      (curveVelocity (I := IC₅) γ_mid t) =
+      κ * (κ * B (x_lin t) v₀ v₀) := by
+    rw [← hB_eval hγ_src, he_γ, hmv_vel, (B (x_lin t)).map_smul, _root_.smul_apply,
+        ContinuousLinearMap.map_smul, smul_eq_mul, smul_eq_mul]
+  have hB2 : S.g.form (γ_mid t) (S.timeOrient.field (γ_mid t))
+      (curveVelocity (I := IC₅) γ_mid t) =
+      κ * B (x_lin t) (τ_ch (x_lin t)) v₀ := by
+    have hτ_eq : mvfderiv IC₅ e (γ_mid t) (S.timeOrient.field (γ_mid t)) = τ_ch (x_lin t) := rfl
+    rw [← hB_eval hγ_src, he_γ, hτ_eq, hmv_vel,
+        (B (x_lin t) (τ_ch (x_lin t))).map_smul, smul_eq_mul]
+  rw [hB1, hB2]
+  have hlt1 : B (x_lin t) v₀ v₀ < 0 := lt_of_le_of_lt (le_max_left _ _) hφ_lt
+  have hlt2 : B (x_lin t) (τ_ch (x_lin t)) v₀ < 0 := lt_of_le_of_lt (le_max_right _ _) hφ_lt
+  exact ⟨by nlinarith [mul_pos hκ_pos hκ_pos], mul_neg_of_pos_of_neg hκ_pos hlt2⟩
+
+/-- The zero locus `zeroSetB S = {b : BReg S | (gramOnB S b).det = 0}` is empty. -/
+theorem zeroSetB_eq_empty (S : SmoothVacuumBlackHoleExterior) : zeroSetB S = ∅ := by
+  obtain ⟨R_end₀, hR₀, hdet_neg_end⟩ := exists_endQuad_gramOnB_det_neg S
+  refine no_invariant_zero_set_crossed_from_end S hR₀ (isClosed_zeroSetB S)
+    (fun b hb hbZ => (hdet_neg_end b hb).ne hbZ)
+    (vecY' S) (vecY'_contMDiff S) (zeroSetB_invariant_vecY' S) ?_
+  intro b₀ hb₀
+  obtain ⟨p₀, hp₀_reg, rfl⟩ := projReg_surj S b₀
+  obtain ⟨pM, pP, C_mid, hpM_reg, hpP_reg, hC_mid_half⟩ :=
+    exists_short_regular_timelike_through S hp₀_reg
+  obtain ⟨p_in, p_out, hpin_reg, hpout_reg, hb_in, hb_out, hchr_in, hchr_out⟩ :=
+    exists_endQuad_chronological_in_out S hR₀ hpM_reg.1 hpP_reg.1
+  obtain ⟨P_in⟩ := exists_timelikeChainWithin_exterior S hpin_reg.1 hpM_reg.1 hchr_in
+  obtain ⟨P_out⟩ := exists_timelikeChainWithin_exterior S hpP_reg.1 hpout_reg.1 hchr_out
+  obtain ⟨U_Lin, U_Rin, _, hpin_UL, _, hpM_UR, hjoin_in⟩ :=
+    timelikeChainWithin_to_regTimelikeCurveOn S P_in
+  obtain ⟨U_Lout, U_Rout, _, hpP_UL, _, hpout_UR, hjoin_out⟩ :=
+    timelikeChainWithin_to_regTimelikeCurveOn S P_out
+  obtain ⟨C_in0⟩ := hjoin_in p_in ⟨hpin_UL, hpin_reg⟩ pM ⟨hpM_UR, hpM_reg⟩
+  obtain ⟨C_out0⟩ := hjoin_out pP ⟨hpP_UL, hpP_reg⟩ p_out ⟨hpout_UR, hpout_reg⟩
+  let C_in := C_in0.reparam (by norm_num : (0 : ℝ) < 1 / 3)
+  let C_out := C_out0.reparam (by norm_num : (2 / 3 : ℝ) < 1)
+  obtain ⟨C_12, _, hkeep_R1⟩ := merge_regTimelikeCurveOn S
+    (by norm_num : (0 : ℝ) < 1 / 3) (by norm_num : (1 / 3 : ℝ) < 2 / 3)
+    C_in C_mid (ε_keep := 1 / 12) (by norm_num)
+  obtain ⟨C_all, hkeep_L2, _⟩ := merge_regTimelikeCurveOn S
+    (by norm_num : (0 : ℝ) < 2 / 3) (by norm_num : (2 / 3 : ℝ) < 1)
+    C_12 C_out (ε_keep := 1 / 12) (by norm_num)
+  have hC_all_half : C_all.γ (1 / 2) = p₀ := by
+    rw [hkeep_L2 (1 / 2) (by norm_num), hkeep_R1 (1 / 2) (by norm_num), hC_mid_half]
+  -- Choose `0 < δ_c < C_all.δ` keeping `C_all.γ` inside `regularExterior S` on `(-δ_c, 1 + δ_c)`
+  have hγ0_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ C_all.γ 0 :=
+    C_all.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ⟨by linarith [C_all.hδ], by linarith [C_all.hδ]⟩)
+  have hγ1_at : ContMDiffAt 𝓘(ℝ, ℝ) IC₅ ∞ C_all.γ 1 :=
+    C_all.smooth.contMDiffAt (isOpen_Ioo.mem_nhds ⟨by linarith [C_all.hδ], by linarith [C_all.hδ]⟩)
+  obtain ⟨δ₀, hδ₀_pos, hb₀_reg⟩ := Metric.mem_nhds_iff.mp
+    (hγ0_at.continuousAt.preimage_mem_nhds
+      ((isOpen_regularExterior S).mem_nhds (C_all.reg 0 ⟨le_rfl, zero_le_one⟩)))
+  obtain ⟨δ₁, hδ₁_pos, hb₁_reg⟩ := Metric.mem_nhds_iff.mp
+    (hγ1_at.continuousAt.preimage_mem_nhds
+      ((isOpen_regularExterior S).mem_nhds (C_all.reg 1 ⟨zero_le_one, le_rfl⟩)))
+  let δ_c : ℝ := min (C_all.δ / 2) (min (δ₀ / 2) (δ₁ / 2))
+  have hδ_c_pos : 0 < δ_c :=
+    lt_min (half_pos C_all.hδ) (lt_min (half_pos hδ₀_pos) (half_pos hδ₁_pos))
+  have hγ_reg_ext : ∀ s ∈ Set.Ioo (-δ_c) (1 + δ_c), C_all.γ s ∈ regularExterior S := by
+    intro s ⟨hs_lo, hs_hi⟩
+    by_cases hs0 : s < 0
+    · apply hb₀_reg
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_neg hs0]
+      have : δ_c ≤ δ₀ / 2 := le_trans (min_le_right _ _) (min_le_left _ _)
+      linarith
+    · by_cases hs1 : s ≤ 1
+      · exact C_all.reg s ⟨not_lt.mp hs0, hs1⟩
+      · apply hb₁_reg
+        rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith)]
+        have : δ_c ≤ δ₁ / 2 := le_trans (min_le_right _ _) (min_le_right _ _)
+        linarith
+  let c : ℝ → BReg S := projReg S ∘ C_all.γ
+  have hc_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) ∞ c (Set.Ioo (-δ_c) (1 + δ_c)) := by
+    have hsub_ioo : Set.Ioo (-δ_c) (1 + δ_c) ⊆ Set.Ioo (0 - C_all.δ) (1 + C_all.δ) := by
+      intro s ⟨h1, h2⟩
+      have : δ_c ≤ C_all.δ / 2 := min_le_left _ _
+      exact ⟨by linarith [C_all.hδ], by linarith [C_all.hδ]⟩
+    exact (projReg_smooth S).comp (C_all.smooth.mono hsub_ioo) hγ_reg_ext
+  refine ⟨δ_c, c, hδ_c_pos, hc_sm,
+    by dsimp [c]; rw [C_all.start_eq]; exact hb_in,
+    by dsimp [c]; rw [C_all.finish_eq]; exact hb_out,
+    ⟨1 / 2, ⟨by norm_num, by norm_num⟩, by dsimp [c]; rw [hC_all_half]⟩, ?_⟩
+  intro s hs hsZ
+  have hs_ioo : s ∈ Set.Ioo (0 - C_all.δ) (1 + C_all.δ) :=
+    ⟨by linarith [hs.1, C_all.hδ], by linarith [hs.2, C_all.hδ]⟩
+  have hγ_md : MDifferentiableAt 𝓘(ℝ, ℝ) IC₅ C_all.γ s :=
+    (C_all.smooth.contMDiffAt (isOpen_Ioo.mem_nhds hs_ioo)).mdifferentiableAt (by simp)
+  have hpr_md : MDifferentiableAt IC₅ 𝓘(ℝ, Plane) (projReg S) (C_all.γ s) :=
+    ((projReg_smooth S).contMDiffAt ((isOpen_regularExterior S).mem_nhds (C_all.reg s hs))).mdifferentiableAt
+      (by simp)
+  have hmc : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Plane) c s (show TangentSpace 𝓘(ℝ, ℝ) s from (1 : ℝ)) =
+      mfderiv IC₅ 𝓘(ℝ, Plane) (projReg S) (C_all.γ s) (curveVelocity (I := IC₅) C_all.γ s) :=
+    mfderiv_comp_apply (g := projReg S) (f := C_all.γ) s hpr_md hγ_md
+      (show TangentSpace 𝓘(ℝ, ℝ) s from (1 : ℝ))
+  have hgoal := vecY'_crossing_neg_on_zeroSetB S (C_all.reg s hs)
+    (by simpa only [c, Function.comp_apply] using hsZ)
+    (C_all.timelike s hs).1 (C_all.timelike s hs).2
+  rw [← hmc] at hgoal
+  exact hgoal
+
+/-- **Theorem B (`SmoothVacuumBlackHoleExterior.regular_orbit_gram`)**:
+At every regular point `p ∈ S.exterior` where `(S.Φ₁ p, S.Φ₂ p)` are linearly independent,
+the `2 × 2` axial Killing Gram block is strictly positive definite and the `3 × 3`
+stationary-axial Killing Gram determinant `(S.killingGram p).det` is strictly negative. -/
+theorem _root_.TruthMines.Results.VacuumBlackLensNonexistence.SmoothVacuumBlackHoleExterior.regular_orbit_gram
+    (S : SmoothVacuumBlackHoleExterior) :
+    ∀ p ∈ S.exterior,
+      (∀ c : Fin 2 → ℝ, c 0 • S.Φ₁ p + c 1 • S.Φ₂ p = 0 → c = 0) →
+      (∀ c : Fin 2 → ℝ, c ≠ 0 →
+        0 < S.g.form p (c 0 • S.Φ₁ p + c 1 • S.Φ₂ p) (c 0 • S.Φ₁ p + c 1 • S.Φ₂ p)) ∧
+      (S.killingGram p).det < 0 := by
+  have hdet_cont : Continuous (fun b : BReg S => (gramOnB S b).det) := by
+    have heq : (fun b : BReg S => (gramOnB S b).det) =
+        fun b => ∑ τ : Equiv.Perm (Fin 3),
+          (Equiv.Perm.sign τ : ℝ) * ∏ k : Fin 3, gramOnB S b (τ k) k := by
+      funext b; rw [Matrix.det_apply]
+      refine Finset.sum_congr rfl fun τ _ => by rw [Units.smul_def, zsmul_eq_mul]
+    rw [heq]
+    exact continuous_finsetSum Finset.univ fun τ _ =>
+      continuous_const.mul (continuous_finsetProd Finset.univ fun k _ =>
+        continuous_gramOnB_entry S (τ k) k)
+  have hzero_empty : zeroSetB S = ∅ := zeroSetB_eq_empty S
+  have hdet_ne : ∀ b : BReg S, (gramOnB S b).det ≠ 0 := by
+    intro b h0
+    have : b ∈ zeroSetB S := h0
+    rw [hzero_empty] at this
+    exact this
+  let U_neg : Set (BReg S) := {b : BReg S | (gramOnB S b).det < 0}
+  have hU_open : IsOpen U_neg := isOpen_lt hdet_cont continuous_const
+  have hU_closed : IsClosed U_neg := by
+    have heq : U_neg = {b : BReg S | (gramOnB S b).det ≤ 0} := by
+      ext b; change (gramOnB S b).det < 0 ↔ (gramOnB S b).det ≤ 0
+      exact ⟨le_of_lt, fun hle => lt_of_le_of_ne hle (hdet_ne b)⟩
+    rw [heq]
+    exact isClosed_le hdet_cont continuous_const
+  obtain ⟨R_end₀, hR₀, hdet_neg_end⟩ := exists_endQuad_gramOnB_det_neg S
+  have hU_ne : U_neg.Nonempty := by
+    let r₁ : ℝ := R_end₀ + 1
+    have hr₁_gt : R_end₀ < r₁ := by dsimp [r₁]; linarith
+    let b_end : BReg S := projReg S (S.endChart ![0, r₁, 0, r₁, 0])
+    have hb_mem : b_end ∈ endQuadBRegR S R_end₀ := ⟨r₁, r₁, hr₁_gt, hr₁_gt, rfl⟩
+    exact ⟨b_end, hdet_neg_end b_end hb_mem⟩
+  have hU_univ : U_neg = Set.univ := IsClopen.eq_univ ⟨hU_closed, hU_open⟩ hU_ne
+  intro p hp hlin
+  have hp_reg : p ∈ regularExterior S := ⟨hp, hlin⟩
+  refine ⟨fun c hc => regular_axial_pos S hp_reg hc, ?_⟩
+  rw [← gramOnB_eq S hp_reg]
+  change projReg S p ∈ U_neg
+  rw [hU_univ]
+  trivial
+
+end PerturbationAndCompletion
+
 end
 
 end TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Interfaces
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.RegularOrbitGram
 public import TruthMines.Results.VacuumBlackLensNonexistence.Asymptotics.AsymptoticClosure
 public import TruthMines.Results.VacuumBlackLensNonexistence.WeylMap.GlobalBijection
 public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
