@@ -46,7 +46,7 @@ private theorem reflected_piece_integral {U P:Set E₂}
 copies of its clipped physical rectangle integral. No period count,
 modulus ceiling or regularity of the fields is assumed. -/
 theorem physicalHalfDisk_reflected_integral_le {L R δ c:ℝ}
-    (hR:0<R)(hRL:R≤L)(hδ:R≤δ)(hc:c∈Icc 0 L)
+    (_hR:0<R)(hRL:R≤L)(hδ:R≤δ)(hc:c∈Icc 0 L)
     (north:Bool)(F:E₂→ℝ)(hFc:Continuous F)(hF:∀z,0≤F z)
     (hl:∀z,F (horizonAffine 0 0 true z)=F z)
     (hr:∀z,F (horizonAffine (2*L) 0 true z)=F z):
