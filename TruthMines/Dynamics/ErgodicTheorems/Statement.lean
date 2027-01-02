@@ -18,7 +18,7 @@ building directly on Mathlib's `MeasurePreserving`, `Ergodic`, `birkhoffSum`, `b
 
 1. Nonnegative maximal partial Birkhoff sums (`nonnegMaxBirkhoffSum`), algebraic/measure-preserving
    average laws, and strict `T`-invariance of conditional expectations and extended-real
-   `limsup`/`liminf` of Birkhoff averages (`Claim.maximal_partial_sum_and_average_laws`).
+   `limsup`/`liminf` of Birkhoff averages (`Claim.maximal_partial_sum_algebraic_laws`, `Claim.measure_preserving_average_and_invariants_laws`).
 2. Finite-horizon sandwich maximal ergodic inequality (`Claim.maximal_ergodic_finite_sandwich`),
    finite- and infinite-horizon strict and non-strict maximal ergodic inequalities
    (`Claim.maximal_ergodic`), and almost-invariant set restrictions with upper/lower Birkhoff-average
@@ -45,10 +45,9 @@ def nonnegMaxBirkhoffSum.{u} {α : Type u} (T : α → α) (f : α → ℝ) : �
   | 0, _ => 0
   | n + 1, x => max (nonnegMaxBirkhoffSum T f n x) (birkhoffSum T f (n + 1) x)
 
-/-- Structural algebraic, measure-preserving, and invariance laws for `nonnegMaxBirkhoffSum`,
-`birkhoffSum`, `birkhoffAverage`, `MeasurableSpace.invariants`, and extended-real `limsup`/`liminf`
-(Garsia 1965; Walters 1982, §1.6). -/
-def Claim.maximal_partial_sum_and_average_laws.{u} : Prop :=
+/-- Pointwise algebraic and shift-invariance laws for `birkhoffSum`, `birkhoffAverage`,
+`nonnegMaxBirkhoffSum`, and extended-real `limsup`/`liminf` (Garsia 1965; Walters 1982, §1.6). -/
+def Claim.maximal_partial_sum_algebraic_laws.{u} : Prop :=
   (∀ {α : Type u} (T : α → α) (f : α → ℝ) (a : ℝ) (n : ℕ) (x : α),
     birkhoffSum T (fun y => f y - a) n x = birkhoffSum T f n x - (n : ℝ) * a) ∧
   (∀ {α : Type u} {T : α → α} {f : α → ℝ} {a : ℝ} {n : ℕ},
@@ -66,6 +65,16 @@ def Claim.maximal_partial_sum_and_average_laws.{u} : Prop :=
       nonnegMaxBirkhoffSum T f n x ≤ f x + nonnegMaxBirkhoffSum T f n (T x)) ∧
     ((∀ k ∈ Finset.Icc 1 n, birkhoffSum T f k x ≤ 0) →
       nonnegMaxBirkhoffSum T f n x = 0)) ∧
+  (∀ {α : Type u} (T : α → α) (f : α → ℝ) (x : α),
+    limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop =
+      limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop ∧
+    liminf (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop =
+      liminf (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop)
+
+/-- Measure-preserving composition, almost-invariant restriction, integrability, $L^1$ norm
+contractivity, and `MeasurableSpace.invariants` conditional-expectation invariance laws
+(Walters 1982, §1.6 and Theorem 1.14). -/
+def Claim.measure_preserving_average_and_invariants_laws.{u} : Prop :=
   (∀ {α : Type u} [MeasurableSpace α] {μ : Measure α} {T : α → α},
     MeasurePreserving T μ μ →
     (∀ {f : α → ℝ}, AEStronglyMeasurable f μ → ∫ x, f (T x) ∂μ = ∫ x, f x ∂μ) ∧
@@ -84,12 +93,7 @@ def Claim.maximal_partial_sum_and_average_laws.{u} : Prop :=
     IsFiniteMeasure (μ.trim (MeasurableSpace.invariants_le T)) ∧
     SigmaFinite (μ.trim (MeasurableSpace.invariants_le T))) ∧
   (∀ {α : Type u} [MeasurableSpace α] (μ : Measure α) (T : α → α) (f : α → ℝ),
-    μ[f | MeasurableSpace.invariants T] ∘ T = μ[f | MeasurableSpace.invariants T]) ∧
-  (∀ {α : Type u} (T : α → α) (f : α → ℝ) (x : α),
-    limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop =
-      limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop ∧
-    liminf (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop =
-      liminf (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop)
+    μ[f | MeasurableSpace.invariants T] ∘ T = μ[f | MeasurableSpace.invariants T])
 
 /-- Finite-horizon maximal ergodic sandwich inequality: for any measure-preserving map `T`,
 integrable `f : α → ℝ`, horizon `n : ℕ`, and null-measurable set `A` sandwiched between the strict
@@ -179,7 +183,7 @@ def Claim.ergodic_space_average_convergence.{u} : Prop :=
       ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (∫ y, f y ∂μ)))
 
 /-- Asymptotic orbit visit frequencies for measurable sets under an ergodic transformation on
-finite and probability measure spaces (Birkhoff 1931; Walters 1982, Corollary 1.14.1). -/
+finite and probability measure spaces (Birkhoff 1931; Walters 1982, Theorem 1.14). -/
 def Claim.ergodic_visit_frequency.{u} : Prop :=
   (∀ {α : Type u} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ] {T : α → α},
     Ergodic T μ →

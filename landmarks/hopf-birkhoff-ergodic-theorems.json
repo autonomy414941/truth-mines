@@ -5,7 +5,12 @@
   "questions": [
     {
       "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
-      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_partial_sum_and_average_laws",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.maximal_partial_sum_algebraic_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.ErgodicTheorems.Statement",
+      "claim": "TruthMines.Dynamics.ErgodicTheorems.Claim.measure_preserving_average_and_invariants_laws",
       "role": "law"
     },
     {

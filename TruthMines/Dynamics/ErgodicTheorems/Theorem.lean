@@ -18,8 +18,8 @@ namespace TruthMines.Dynamics.ErgodicTheorems
 
 universe u
 
-public theorem maximal_partial_sum_and_average_laws :
-    Claim.maximal_partial_sum_and_average_laws.{u} :=
+public theorem maximal_partial_sum_algebraic_laws :
+    Claim.maximal_partial_sum_algebraic_laws.{u} :=
   ⟨fun T f a n x => birkhoffSum_sub_const T f a n x,
    fun hn x => ⟨zero_lt_birkhoffSum_sub_const_iff hn x, zero_le_birkhoffSum_sub_const_iff hn x⟩,
    fun T f n x =>
@@ -30,7 +30,11 @@ public theorem maximal_partial_sum_and_average_laws :
       fun c => nonnegMaxBirkhoffSum_le_iff T f n x c,
       fun hx => nonnegMaxBirkhoffSum_le_add_comp T f hx,
       fun hx => nonnegMaxBirkhoffSum_eq_zero_of_forall_le T f hx⟩,
-   fun hT =>
+   fun T f x => ⟨limsup_birkhoffAverage_comp T f x, liminf_birkhoffAverage_comp T f x⟩⟩
+
+public theorem measure_preserving_average_and_invariants_laws :
+    Claim.measure_preserving_average_and_invariants_laws.{u} :=
+  ⟨fun hT =>
      ⟨fun hf => integral_comp_measurePreserving hT hf,
       fun hA hAT => measurePreserving_restrict_of_preimage_ae_eq hT hA hAT,
       fun hfg => ae_forall_birkhoffAverage_eq_of_ae_eq hT hfg,
@@ -42,8 +46,7 @@ public theorem maximal_partial_sum_and_average_laws :
          fun hn => integral_birkhoffAverage hT hf hn,
          integral_abs_birkhoffAverage_le hT hf n⟩⟩,
    fun μ _ T => ⟨isFiniteMeasure_trim_invariants μ T, sigmaFinite_trim_invariants μ T⟩,
-   fun μ T f => condExp_invariants_comp μ T f,
-   fun T f x => ⟨limsup_birkhoffAverage_comp T f x, liminf_birkhoffAverage_comp T f x⟩⟩
+   fun μ T f => condExp_invariants_comp μ T f⟩
 
 public theorem maximal_ergodic_finite_sandwich :
     Claim.maximal_ergodic_finite_sandwich.{u} :=
