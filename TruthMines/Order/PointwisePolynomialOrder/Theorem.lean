@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.PolynomialOrder.Statement
-import TruthMines.Results.PolynomialOrder.Oscillation
+public import TruthMines.Order.PointwisePolynomialOrder.Statement
+import TruthMines.Order.PointwisePolynomialOrder.Proof.DiskOscillation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -12,7 +12,7 @@ import Mathlib.Tactic.Positivity
 open Finset Polynomial
 open scoped Classical
 
-namespace TruthMines.Results.PolynomialOrder
+namespace TruthMines.Order.PointwisePolynomialOrder
 
 public theorem unbounded : Claim.unbounded := by
   intro s t hs F h M hM hb
@@ -53,4 +53,4 @@ public theorem not_universal : Claim.not_universal := by
   rw [hc]
   exact_mod_cast (show (0 : ℚ) ≤ q by linarith)
 
-end TruthMines.Results.PolynomialOrder
+end TruthMines.Order.PointwisePolynomialOrder

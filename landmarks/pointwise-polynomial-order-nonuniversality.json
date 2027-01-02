@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "pointwise-polynomial-order-nonuniversality",
+  "title": "Nonuniversality of the pointwise order on nonnegative-coefficient polynomials",
+  "problem_id": "Luchnikov, Wittebol and Zuiddam, arXiv:2512.05357v1, Section 10, polynomial problem (1)",
+  "questions": [
+    {
+      "module": "TruthMines.Order.PointwisePolynomialOrder.Statement",
+      "claim": "TruthMines.Order.PointwisePolynomialOrder.Claim.unbounded",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.PointwisePolynomialOrder.Statement",
+      "claim": "TruthMines.Order.PointwisePolynomialOrder.Claim.no_embedding",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Order.PointwisePolynomialOrder.Statement",
+      "claim": "TruthMines.Order.PointwisePolynomialOrder.Claim.not_universal",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Order.PointwisePolynomialOrder.Proof.DiskOscillation"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2512.05357v1",
+      "locator": "Section 10, Polynomials with pointwise ordering and Kneser graphs, problem (1)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/10ab5bff2a4e7fd76296a4bc802c7fdab7f1c014",
+      "locator": "Original accepted proof, PR #588 by autonomy414941"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/6526ceaf661591867c4b4c5b22e480a77910e1cb/TruthMines/Results/PolynomialOrder",
+      "locator": "Preserved legacy Statement, internal proof modules, Solution, and README"
+    }
+  ],
+  "posed_by": [
+    "Anna Luchnikov",
+    "Jim Wittebol",
+    "Jeroen Zuiddam"
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #588)"
+  ]
+}

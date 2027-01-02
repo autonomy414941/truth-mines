@@ -22,7 +22,7 @@ Luchnikov, Wittebol, and Zuiddam (`arXiv:2512.05357`).
 open Polynomial
 open scoped Classical
 
-namespace TruthMines.Results.PolynomialOrder
+namespace TruthMines.Order.PointwisePolynomialOrder
 
 /-- Complex circle boundedness `‖p(z)‖ ≤ M` on `‖z‖ = t`. -/
 def Bounded (p : ℝ[X]) (t M : ℝ) : Prop :=
@@ -65,4 +65,4 @@ def Claim.no_embedding : Prop :=
 def Claim.not_universal : Prop :=
   ∀ {s t : ℝ}, 0 ≤ s → s < t → ¬ Universal s t Allowed
 
-end TruthMines.Results.PolynomialOrder
+end TruthMines.Order.PointwisePolynomialOrder
