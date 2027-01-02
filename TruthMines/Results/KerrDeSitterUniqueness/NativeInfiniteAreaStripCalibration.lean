@@ -32,7 +32,7 @@ private theorem sine_ge_of_cosineBand {κ y:ℝ}(hκ:0<κ)
   have H:=mul_le_mul hm hp hκ.le (show 0≤1-Real.cos y by linarith)
   nlinarith only [H,Real.sin_sq_add_cos_sq y,sn,hκ]
 
-private theorem cosineBand_interval {κ x y:ℝ}(hxy:x≤y)
+private theorem cosineBand_interval {κ x y:ℝ}(_hxy:x≤y)
     (hx:areaCosineBand κ (0,x))(hy:areaCosineBand κ (0,y))
     {z:ℝ}(hz:z∈Icc x y):areaCosineBand κ (0,z):=by
   have hZ:z∈Icc 0 Real.pi:=⟨hx.1.1.trans hz.1,hz.2.trans hy.1.2⟩
@@ -102,10 +102,11 @@ private theorem horizontalSaturated_bound {F:Fields}{R c:ℝ}(hc:0<c)
       ((Real.contDiff_sin.comp contDiff_snd).pow 2)
   have bound(z:OrbitPlane)(hz:z∈finiteAreaStrip R)(v:OrbitPlane):
       |fderiv ℝ u z v|≤K*areaSpeed 1 F z v:=by
+    have dX:HasFDerivAt (fun z:OrbitPlane=>z.1-p.1) (ContinuousLinearMap.fst ℝ ℝ ℝ) z:=
+      (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.sub_const p.1
     have da:HasFDerivAt (fun z:OrbitPlane=>Real.arctan (z.1-p.1))
         ((1/(1+(z.1-p.1)^2))•ContinuousLinearMap.fst ℝ ℝ ℝ) z:=
-      (Real.hasDerivAt_arctan (z.1-p.1)).comp_hasFDerivAt z
-        ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.sub_const p.1)
+      (Real.hasDerivAt_arctan (z.1-p.1)).comp_hasFDerivAt z dX
     have ds:HasFDerivAt (fun z:OrbitPlane=>Real.sin z.2)
         (Real.cos z.2•ContinuousLinearMap.snd ℝ ℝ ℝ) z:=
       (Real.hasDerivAt_sin z.2).comp_hasFDerivAt z (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
@@ -197,7 +198,10 @@ theorem finiteAreaStrip_band_coordinate_bound {c κ:ℝ}(hc:0<c)(hκ:0<κ):
       _=_:=by unfold δ;field_simp [hH.ne',hκ.ne']
   have dx:|q.1-p.1|≤(2*H/κ^2)*d:=by
     have A:=arctan_small_inverse small
-    nlinarith only [A,Hx']
+    calc
+      _≤2*|Real.arctan (q.1-p.1)|:=A
+      _≤2*(H*d/κ^2):=mul_le_mul_of_nonneg_left Hx' (by norm_num)
+      _=_:=by ring
   have Hy:=window_height_lower hc hF hlo hp hq
   have Y:=cos_diff_lower_of_band hκ (x:=p.2) (y:=q.2) bp bq
   have dy:|q.2-p.2|≤(1/(c*κ))*d:=by
