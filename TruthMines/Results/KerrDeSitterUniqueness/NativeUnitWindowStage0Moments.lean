@@ -45,7 +45,7 @@ private theorem physical_horizon_reflect_target (S:Space)(right:Bool)(z:E₂):
   apply Prod.ext
   · change (horizonAffine _ _ _ z) 0/S.μ=(if right then 2*Real.pi-z 0/S.μ else -(z 0/S.μ))
     rw [h.1]
-    cases right <;> simp <;> field_simp [S.μ_pos.ne'] <;> ring
+    cases right <;> simp <;> field_simp [S.μ_pos.ne']
   · change (horizonAffine _ _ _ z) 1=z 1
     simpa using h.2
 
@@ -74,8 +74,11 @@ private theorem physical_weighted_logs_le_window (S:Space)(T:GlobalTwist S)
     change (a/S.μ≤z 0/S.μ∧z 0/S.μ≤b/S.μ)∧0≤z 1∧z 1≤Real.pi
     refine ⟨⟨(div_le_div_iff_of_pos_right S.μ_pos).2 hz.1.1,
       (div_le_div_iff_of_pos_right S.μ_pos).2 hz.1.2⟩,?_⟩
-    cases north <;> simp only [relativeAxisCollarLower,relativeAxisCollarUpper,mem_Icc] at hz <;>
+    cases north
+    · change (a≤z 0∧z 0≤b)∧Real.pi-δ≤z 1∧z 1≤Real.pi at hz
       constructor <;> linarith [hz.2.1,hz.2.2]
+    · change (a≤z 0∧z 0≤b)∧0≤z 1∧z 1≤δ at hz
+      exact ⟨hz.2.1,hz.2.2.trans hδπ⟩
   have hn(z:E₂):0≤F z:=by unfold F;positivity
   calc
     _≤∫z in physicalTargetPoint S ⁻¹' K,F z:=
@@ -150,8 +153,8 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
   have hf:Continuous f:=(Real.continuous_sin.comp continuous_snd).abs.mul
     (S.a_smooth.continuous.abs.add (regularLogV_smooth S).continuous.abs)
   have hFc:Continuous F:=hf.comp (physicalTargetPoint_smooth S).continuous
-  have hGc:Continuous G:=(continuous_const.mul
-    (S.a_smooth.continuous.comp (physicalTargetPoint_smooth S).continuous)).exp
+  have hGc:Continuous G:=Real.continuous_exp.comp (continuous_const.mul
+    (S.a_smooth.continuous.comp (physicalTargetPoint_smooth S).continuous))
   have hF0(z:E₂):0≤F z:=by unfold F f;dsimp;positivity
   have hG0(z:E₂):0≤G z:=(Real.exp_pos _).le
   have hFleft(z:E₂):F (horizonAffine 0 0 true z)=F z:=by
@@ -160,14 +163,12 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
     rw [show physicalTargetPoint S (horizonAffine 0 0 true z)=(-(physicalTargetPoint S z).1,
       (physicalTargetPoint S z).2) from physical_horizon_reflect_target S false z]
     rw [(S.a_reflected _ _).1,(regularLogV_reflected S _ _).1]
-    rfl
   have hFright(z:E₂):F (horizonAffine (2*L) 0 true z)=F z:=by
     unfold F f
     simp only [Function.comp_apply]
     rw [show physicalTargetPoint S (horizonAffine (2*L) 0 true z)=(2*Real.pi-(physicalTargetPoint S z).1,
       (physicalTargetPoint S z).2) from physical_horizon_reflect_target S true z]
     rw [(S.a_reflected _ _).2.1,(regularLogV_reflected S _ _).2.1]
-    rfl
   have hGleft(z:E₂):G (horizonAffine 0 0 true z)=G z:=by
     unfold G
     rw [show physicalTargetPoint S (horizonAffine 0 0 true z)=(-(physicalTargetPoint S z).1,
@@ -239,7 +240,8 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
       _≤∫z in D,Real.pi*F (Amap z)+R*B:=
         setIntegral_mono_on hWI ((hFI.const_mul _).add hconst) hD point
       _=Real.pi*(∫z in D,F (Amap z))+(R*B)*(volume:Measure E₂).real D:=by
-        rw [integral_add (hFI.const_mul _) hconst,integral_const_mul,integral_const,smul_eq_mul]
+        have hI₁:IntegrableOn (fun z:E₂=>Real.pi*F (Amap z)) D:=hFI.const_mul _
+        rw [integral_add hI₁ hconst,integral_const_mul,integral_const,smul_eq_mul]
         congr 1
         rw [mul_comm]
         simp [measureReal_def]
