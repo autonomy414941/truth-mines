@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "perron-frobenius-nonnegative-matrices",
+  "title": "Perron-Frobenius spectral theory, Collatz-Wielandt min-max characterization, and ergodic convergence of nonnegative matrices",
+  "questions": [
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.functional_and_irreducible_positivity_laws",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.irreducible_dominant_eigenvectors_and_uniqueness",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.minmax_and_sub_super_eigenvector_bounds",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.irreducible_spectral_radius_and_simplicity",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.irreducible_spectral_monotonicity",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.primitive_spectral_dominance_and_ergodic_convergence",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Statement",
+      "claim": "TruthMines.LinearAlgebra.NonnegativeMatrices.Claim.primitive_markov_stationary_convergence",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.CollatzWielandt"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.IrreducibleSpectral"
+    },
+    {
+      "module": "TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.PrimitiveConvergence"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01449896",
+      "locator": "O. Perron, Math. Ann. 64 (1907), 248-263"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF02230720",
+      "locator": "H. Wielandt, Math. Z. 52 (1950), 642-648"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/CBO9781139020411",
+      "locator": "R. A. Horn and C. R. Johnson, Matrix Analysis, 2nd ed., Cambridge University Press (2013), Chapter 8, Theorems 8.1.26, 8.4.4, 8.4.5, and 8.5.1"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/0-387-32792-4",
+      "locator": "E. Seneta, Non-negative Matrices and Markov Chains, Springer, Chapter 1, Theorems 1.1, 1.2, and 1.5"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/2028",
+      "locator": "Original Lean formalization, merged in 4c8e6bd9ad3d6276cae1beaa9fc0590899c59ad4"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/4c8e6bd9ad3d6276cae1beaa9fc0590899c59ad4/TruthMines/Core/LinearAlgebra/PerronFrobenius",
+      "locator": "Pre-migration legacy Core subtree TruthMines/Core/LinearAlgebra/PerronFrobenius"
+    }
+  ],
+  "solved_by": [
+    "Oskar Perron",
+    "Georg Frobenius",
+    "Helmut Wielandt"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #2028)"
+  ]
+}

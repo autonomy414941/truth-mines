@@ -1,9 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Data.Finset.Max
-public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-public import Mathlib.Topology.Instances.Real.Lemmas
+public import TruthMines.LinearAlgebra.NonnegativeMatrices.Statement
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Order.Lattice
@@ -48,7 +46,7 @@ set_option autoImplicit false
 
 open Matrix
 
-namespace TruthMines.Core.LinearAlgebra.PerronFrobenius
+namespace TruthMines.LinearAlgebra.NonnegativeMatrices
 
 section IrreduciblePositivity
 
@@ -78,7 +76,7 @@ lemma exists_pos_entry_in_row {A : Matrix n n ℝ} (hA : A.IsIrreducible) (i : n
 /-- Every entry of `1 + A` is nonnegative for a nonnegative matrix `A`. -/
 lemma one_add_nonneg [DecidableEq n] {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j) (i j : n) :
     0 ≤ (1 + A) i j := by
-  rw [add_apply]
+  rw [Matrix.add_apply]
   by_cases hij : i = j
   · subst hij; simp only [one_apply_eq]; linarith [hA i i]
   · simp only [one_apply_ne hij, zero_add]; exact hA i j
@@ -92,7 +90,7 @@ private lemma pow_one_add_mono_step [Fintype n] [DecidableEq n] {A : Matrix n n 
   have hle : ((1 + A) ^ k) i j * (1 + A) j j ≤ ∑ l, ((1 + A) ^ k) i l * (1 + A) l j :=
     Finset.single_le_sum hterm (Finset.mem_univ j)
   have hdiag : (1 : ℝ) ≤ (1 + A) j j := by
-    simp only [add_apply, one_apply_eq]; linarith [hA j j]
+    simp only [Matrix.add_apply, one_apply_eq]; linarith [hA j j]
   have hpow : 0 ≤ ((1 + A) ^ k) i j := pow_apply_nonneg (one_add_nonneg hA) k i j
   nlinarith
 
@@ -104,7 +102,7 @@ private lemma pow_one_add_pos_of_pos_mul [Fintype n] [DecidableEq n] {A : Matrix
   have hterm : ∀ l ∈ (Finset.univ : Finset n), 0 ≤ ((1 + A) ^ k) i l * (1 + A) l v :=
     fun l _ => mul_nonneg (pow_apply_nonneg (one_add_nonneg hA) k i l) (one_add_nonneg hA l v)
   have h1Av : 0 < (1 + A) u v := by
-    rw [add_apply]
+    rw [Matrix.add_apply]
     by_cases huv_eq : u = v
     · subst huv_eq; simp only [one_apply_eq]; linarith
     · simp only [one_apply_ne huv_eq, zero_add]; exact huv
@@ -250,19 +248,6 @@ end IrreduciblePositivity
 section CollatzWielandtFunctional
 
 variable {n : Type*} [Fintype n]
-
-/-- The lower Collatz–Wielandt functional `r(x) = sup {t : ℝ | ∀ i, t * x i ≤ (A *ᵥ x) i}` for a
-matrix `A : Matrix n n ℝ` and vector `x : n → ℝ`. For `x > 0` it equals
-`min_i (A *ᵥ x) i / x i`. -/
-noncomputable def collatzWielandt (A : Matrix n n ℝ) (x : n → ℝ) : ℝ :=
-  sSup {t : ℝ | ∀ i, t * x i ≤ (A *ᵥ x) i}
-
-/-- The Perron root of a matrix `A : Matrix n n ℝ`, defined as the supremum of the Collatz–Wielandt
-functional over all nonzero nonnegative vectors `{x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0}`.
-This matches the spectral radius for all nonnegative matrices (including reducible ones) and agrees
-with the supremum over strictly positive vectors when `A` is irreducible. -/
-noncomputable def perronRoot (A : Matrix n n ℝ) : ℝ :=
-  sSup (collatzWielandt A '' {x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0})
 
 private lemma collatzWielandt_set_nonempty {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : n → ℝ} (hx : ∀ i, 0 ≤ x i) :
@@ -806,4 +791,4 @@ theorem eq_perronRoot_and_pos_smul_of_nonneg_eigenvector {A : Matrix n n ℝ} (h
 
 end SubSuperBoundsAndMinMax
 
-end TruthMines.Core.LinearAlgebra.PerronFrobenius
+end TruthMines.LinearAlgebra.NonnegativeMatrices

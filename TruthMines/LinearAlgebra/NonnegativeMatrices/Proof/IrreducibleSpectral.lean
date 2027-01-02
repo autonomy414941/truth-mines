@@ -1,10 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Eigenspace.Matrix
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import TruthMines.Core.LinearAlgebra.PerronFrobenius.CollatzWielandt
+public import TruthMines.LinearAlgebra.NonnegativeMatrices.Statement
+import TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.CollatzWielandt
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
@@ -45,7 +43,7 @@ set_option autoImplicit false
 
 open Matrix Module
 
-namespace TruthMines.Core.LinearAlgebra.PerronFrobenius
+namespace TruthMines.LinearAlgebra.NonnegativeMatrices
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -483,4 +481,4 @@ theorem perronRoot_lt_of_le_ne {A B : Matrix n n ℝ} (hA : A.IsIrreducible) (hB
 
 end Monotonicity
 
-end TruthMines.Core.LinearAlgebra.PerronFrobenius
+end TruthMines.LinearAlgebra.NonnegativeMatrices
