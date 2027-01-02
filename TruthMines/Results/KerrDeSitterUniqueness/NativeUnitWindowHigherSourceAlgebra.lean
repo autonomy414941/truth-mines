@@ -24,8 +24,8 @@ open TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 
-private abbrev Plane := Euclidean 2
-private abbrev B (m:ℕ) (α:ℝ≥0) := BoundedHolder Plane ℝ m α
+local notation "Plane" => Euclidean 2
+local notation "B" => fun m α => BoundedHolder Plane ℝ m α
 private abbrev Rep {m:ℕ} {α:ℝ≥0} (K:Set Plane) (N:ℝ) (f:Plane→ℝ) : Prop :=
   ∃u:B m α, EqOn (u:Plane→ℝ) f K ∧ ‖u‖≤N
 
@@ -221,8 +221,11 @@ theorem unitWindow_kinetic_source_uniform (hα:α≤1)(axial:Bool)(i:Fin 2){N:�
       (fun x=>if axial then (x i)^4*unitWindowJetDot z z x+
         8*(x i)^3*z x*partialDeriv i z x+16*(x i)^2*(z x)^2
         else unitWindowJetDot z z x):=by
-    by_cases hax:axial
-    · simp only [hax,if_true]
+    cases axial
+    · exact rep_mono hS (le_max_left S (K0+K1+K2))
+    · change Rep (m:=m) (α:=α) K (max S (K0+K1+K2))
+        (fun x=>(x i)^4*unitWindowJetDot z z x+
+          8*(x i)^3*z x*partialDeriv i z x+16*(x i)^2*(z x)^2)
       have hY:Rep (m:=m) (α:=α) K d (fun x=>x i):=Hd K hK
       have hY2:Rep (m:=m) (α:=α) K y2 (fun x=>(x i)^2):=
         rep_congr (rep_mul hα hY hY) (fun x _=>by ring)
@@ -246,7 +249,6 @@ theorem unitWindow_kinetic_source_uniform (hα:α≤1)(axial:Bool)(i:Fin 2){N:�
       refine rep_mono (rep_congr (rep_add (rep_add h0 h1') h2') ?_) (le_max_right _ _)
       intro x _
       ring
-    · simpa only [Bool.eq_false_iff.mpr hax,if_false] using rep_mono hS (le_max_left S (K0+K1+K2))
   exact rep_congr (rep_mul hα hW' hpoly) (fun x _=>rfl)
 
 /-- Actual lower-order drift/source in either the regular axial logarithm
