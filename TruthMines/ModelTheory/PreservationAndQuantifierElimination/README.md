@@ -13,7 +13,7 @@ theory `Language.order.dlo` of dense linear orders without endpoints:
 | `chang_los_suszko` | Chang–Łoś–Suszko Preservation Theorem: preserved under unions of chains iff semantically equivalent to a `∀∃` (universal-existential) theory | Hodges (1993), Theorem 6.5.9 |
 | `robinson_model_completeness_test` | Robinson's Model-Completeness Test: model-completeness iff every model is existentially closed iff every formula is `T`-equivalent to an existential formula iff every formula is `T`-equivalent to a universal formula | Hodges (1993), Theorem 8.3.1 |
 | `lindstrom_model_completeness_test` | Lindström's Model-Completeness Test: a satisfiable, chain-closed theory with no finite models that is `κ`-categorical for some infinite `κ ≥ |L|` is model-complete and complete | Hodges (1993), Theorem 8.3.4 |
-| `quantifier_elimination_iff_substructure_complete` | Substructure-Completeness Characterization of Quantifier Elimination: a theory has quantifier elimination iff it is substructure-complete | Hodges (1993), Theorem 8.4.1; Marker (2002), Theorem 3.1.4 |
+| `quantifier_elimination_iff_substructure_complete` | Substructure-Completeness Characterization of Quantifier Elimination: a theory has quantifier elimination iff it is substructure-complete | Hodges (1993), Theorem 8.4.1; Marker (2002), §3.1 (Theorem 3.1.4) |
 | `dlo_quantifier_elimination_and_model_complete` | Quantifier Elimination and Model-Completeness for `DLO`: `Language.order.dlo` is model-complete and admits quantifier elimination | Langford (1926); Hodges (1993), Theorems 8.3.4 and 8.4.1 |
 
 ## Mathlib Comparison and Edge-Case Conventions

@@ -18,7 +18,7 @@ quantifier-elimination theorems (Hodges 1993; Marker 2002; Langford 1926):
 4. Robinson's Model-Completeness Test (Hodges 1993, Theorem 8.3.1).
 5. Lindström's Model-Completeness Test (Hodges 1993, Theorem 8.3.4).
 6. Substructure-Completeness Characterizes Quantifier Elimination (Hodges 1993, Theorem 8.4.1;
-   Marker 2002, Theorem 3.1.4).
+   Marker 2002, §3.1, Theorem 3.1.4).
 7. Quantifier Elimination and Model-Completeness for Dense Linear Orders without Endpoints
    (Langford 1926; Hodges 1993, Theorems 8.3.4 and 8.4.1).
 
@@ -177,7 +177,7 @@ def Claim.lindstrom_model_completeness_test.{u₁, v₁, w₁} : Prop :=
     IsModelComplete T ∧ T.IsComplete
 
 /-- **Substructure-Completeness Characterizes Quantifier Elimination**
-(Hodges 1993, Theorem 8.4.1; Marker 2002, Theorem 3.1.4):
+(Hodges 1993, Theorem 8.4.1; Marker 2002, §3.1, Theorem 3.1.4):
 a first-order theory admits quantifier elimination if and only if it is substructure-complete. -/
 def Claim.quantifier_elimination_iff_substructure_complete.{u₁, v₁} : Prop :=
   ∀ (L : Language.{u₁, v₁}) (T : L.Theory),

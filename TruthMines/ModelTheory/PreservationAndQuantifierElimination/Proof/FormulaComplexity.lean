@@ -27,11 +27,6 @@ universe u v w w'
 
 /-! ## `IsUniversalExistential` basic API -/
 
-lemma isUniversalExistential_all_iff {L : Language.{u, v}} {α : Type w} {n : ℕ}
-    {φ : L.BoundedFormula α (n + 1)} :
-    IsUniversalExistential φ.all ↔ IsUniversalExistential φ :=
-  Iff.rfl
-
 lemma isUniversalExistential_of_isExistential {L : Language.{u, v}} {α : Type w} {n : ℕ}
     {φ : L.BoundedFormula α n} (h : φ.IsExistential) : IsUniversalExistential φ := by
   cases φ with
@@ -40,16 +35,6 @@ lemma isUniversalExistential_of_isExistential {L : Language.{u, v}} {α : Type w
     cases h with
     | of_isQF hqf => exact BoundedFormula.not_all_isQF _ hqf
   | falsum | equal _ _ | rel _ _ | imp _ _ => exact h
-
-lemma isUniversalExistential_of_isQF {L : Language.{u, v}} {α : Type w} {n : ℕ}
-    {φ : L.BoundedFormula α n} (h : φ.IsQF) : IsUniversalExistential φ :=
-  isUniversalExistential_of_isExistential h.isExistential
-
-lemma isUniversalExistential_of_isUniversal {L : Language.{u, v}} {α : Type w} {n : ℕ}
-    {φ : L.BoundedFormula α n} (h : φ.IsUniversal) : IsUniversalExistential φ := by
-  induction h with
-  | of_isQF hqf => exact isUniversalExistential_of_isQF hqf
-  | all _ ih => exact ih
 
 lemma isUniversalExistential_alls {L : Language.{u, v}} {α : Type w} :
     ∀ {n : ℕ} {φ : L.BoundedFormula α n},
@@ -109,13 +94,6 @@ lemma isUniversal_castLE {L : Language.{u, v}} {α : Type*} {l : ℕ}
   | of_isQF hqf => intro _ _; exact (isQF_castLE hqf).isUniversal
   | all _ ih => intro n h; exact (ih (n := n + 1) (h := Nat.add_le_add_right h 1)).all
 
-lemma isExistential_castLE {L : Language.{u, v}} {α : Type*} {l : ℕ}
-    {φ : L.BoundedFormula α l} (hφ : φ.IsExistential) :
-    ∀ {n : ℕ} {h : l ≤ n}, (φ.castLE h).IsExistential := by
-  induction hφ with
-  | of_isQF hqf => intro _ _; exact (isQF_castLE hqf).isExistential
-  | ex _ ih => intro n h; exact (ih (n := n + 1) (h := Nat.add_le_add_right h 1)).ex
-
 lemma isQF_liftAt {L : Language.{u, v}} {α : Type*} {n k m : ℕ}
     {φ : L.BoundedFormula α n} (h : φ.IsQF) : (φ.liftAt k m).IsQF := by
   induction h with
@@ -128,12 +106,6 @@ lemma isUniversal_liftAt {L : Language.{u, v}} {α : Type*} {n k m : ℕ}
   induction h with
   | of_isQF hqf => exact (isQF_liftAt hqf).isUniversal
   | all _ ih => exact (isUniversal_castLE ih).all
-
-lemma isExistential_liftAt {L : Language.{u, v}} {α : Type*} {n k m : ℕ}
-    {φ : L.BoundedFormula α n} (h : φ.IsExistential) : (φ.liftAt k m).IsExistential := by
-  induction h with
-  | of_isQF hqf => exact (isQF_liftAt hqf).isExistential
-  | ex _ ih => exact (isExistential_castLE ih).ex
 
 lemma isQF_constantsVarsEquiv {L : Language.{u, v}} {γ α : Type*} {n : ℕ}
     {φ : L[[γ]].BoundedFormula α n} (h : φ.IsQF) :
@@ -444,12 +416,6 @@ noncomputable def embeddingOfModelsQfDiagram (L : Language.{u, v}) (M : Type w) 
         Language.withConstants_relMap_sumInl] at hN
       exact hN
 
-@[simp]
-lemma embeddingOfModelsQfDiagram_apply (L : Language.{u, v}) (M : Type w) (N : Type w')
-    [L.Structure M] [L.Structure N] [L[[M]].Structure N]
-    [(L.lhomWithConstants M).IsExpansionOn N] [N ⊨ qfDiagram L M] (m : M) :
-    embeddingOfModelsQfDiagram L M N m = (L.con m : N) := rfl
-
 /-- Extract a finite injective tuple of constants `c : Fin r → M` and an `L`-formula
 `ψ : L.Formula (Fin r)` realizing the same truth value as `σ : L[[M]].Sentence` in every
 `L[[M]]`-expansion. -/
@@ -513,10 +479,6 @@ lemma realize_formulaToBounded {L : Language.{u, v}} {r : ℕ} (φ : L.Formula (
   have h2 : (x ∘ Fin.natAdd r : Fin 0 → M) = default := Subsingleton.elim _ _
   rw [h1, h2]
 
-lemma isQF_formulaToBounded {L : Language.{u, v}} {r : ℕ} {φ : L.Formula (Fin r)} (h : φ.IsQF) :
-    (formulaToBounded φ).IsQF :=
-  isQF_relabel h _
-
 lemma isUniversal_formulaToBounded {L : Language.{u, v}} {r : ℕ} {φ : L.Formula (Fin r)}
     (h : φ.IsUniversal) : (formulaToBounded φ).IsUniversal :=
   isUniversal_relabel h _
@@ -531,13 +493,6 @@ lemma realize_formulaToBounded_alls {L : Language.{u, v}} {r : ℕ} (φ : L.Form
   change (formulaToBounded φ).alls.Realize default ↔ _
   rw [BoundedFormula.realize_alls]
   exact forall_congr' fun x => realize_formulaToBounded φ x
-
-lemma realize_formulaToBounded_exs {L : Language.{u, v}} {r : ℕ} (φ : L.Formula (Fin r))
-    {M : Type*} [L.Structure M] :
-    (M ⊨ (formulaToBounded φ).exs) ↔ ∃ x : Fin r → M, φ.Realize x := by
-  change (formulaToBounded φ).exs.Realize default ↔ _
-  rw [BoundedFormula.realize_exs]
-  exact exists_congr fun x => realize_formulaToBounded φ x
 
 /-! ## Substructure Closure Embedding from Quantifier-Free Agreement -/
 
