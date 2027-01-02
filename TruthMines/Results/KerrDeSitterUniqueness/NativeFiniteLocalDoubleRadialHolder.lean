@@ -32,9 +32,9 @@ variable {X Y:Type*}[NormedAddCommGroup X][InnerProductSpace ℝ X]
 plane lifts through both axes, quantitatively at the same
 finite order and exponent. -/
 theorem exists_finiteLocal_doubleRadial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα₁:α≤1):
-    ∃C≥0,∀(U:BoundedHolder (ℝ×ℝ) ℝ m α)(r:ℝ),0<r→r≤1/4→
-      (∀x y,|x|≤r→|y|≤r→U (-x,y)=U (x,y))→
-      (∀x y,|x|≤r→|y|≤r→U (x,-y)=U (x,y))→
+    ∃C≥0,∀(U:BoundedHolder (ℝ×ℝ) ℝ m α)(r:ℝ), 0 < r → r ≤ 1/4 →
+      (∀x y, |x| ≤ r → |y| ≤ r → U (-x,y)=U (x,y))→
+      (∀x y, |x| ≤ r → |y| ≤ r → U (x,-y)=U (x,y))→
       ∃V:BoundedHolder (X×Y) ℝ m α,
         EqOn V (doubleRadial (U:ℝ×ℝ→ℝ)) {z:X×Y|‖z.1‖≤r∧‖z.2‖≤r}∧‖V‖≤C*‖U‖:=by
   obtain ⟨ψ,hψ,hodd,hψeq⟩:=exists_odd_arcsin_cutoff
