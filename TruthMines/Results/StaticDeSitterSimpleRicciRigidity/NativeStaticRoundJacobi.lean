@@ -38,17 +38,17 @@ variable {E N : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : N → Type _)
 
-variable {γ : ℝ → N} {V : (t : ℝ) → TangentSpace I₀ (γ t)} {t : ℝ}
+variable {γ : ℝ → N} {t : ℝ}
 
 /-- Actual smoothness of a varying scalar multiple of a smooth
 native field along the actual curve. -/
-theorem smoothAt_smul_fun {f : ℝ → ℝ}
+theorem smoothAt_smul_fun {f : ℝ → ℝ} {V : (r : ℝ) → TangentSpace I₀ (γ r)}
     (hf : ContDiffAt ℝ ∞ f t) (hg : ContMDiffAt 𝓘(ℝ,ℝ) I₀ ∞ γ t)
     (hV : SmoothAt (E := E) γ V t) : SmoothAt (E := E) γ (fun r => f r • V r) t := by
   let c := chartAt E (γ t)
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ N := IsManifold.chart_mem_maximalAtlas _
   have hp : γ t ∈ c.source := mem_chart_source _ _
-  have he : chartField c γ (fun r => f r • V r) = fun r => f r • chartField c γ V r := by
+  have he : chartField (E := E) c γ (fun r => f r • V r) = (fun r => f r • chartField (E := E) c γ V r) := by
     funext r
     exact map_smul _ _ _
   apply smoothAt_of_chartField hg
@@ -57,7 +57,7 @@ theorem smoothAt_smul_fun {f : ℝ → ℝ}
 
 /-- Product rule for the actual covariant time derivative and a
 nonconstant smooth scalar. -/
-theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ}
+theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ} {V : (r : ℝ) → TangentSpace I₀ (γ r)}
     (hf : DifferentiableAt ℝ f t) (hV : SmoothAt (E := E) γ V t) :
     alongRate D γ (fun r => f r • V r) t =
       deriv f t • V t + f t • alongRate D γ V t := by
@@ -65,7 +65,7 @@ theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ}
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ N := IsManifold.chart_mem_maximalAtlas _
   have hp : γ t ∈ c.source := mem_chart_source _ _
   have dV := (chartField_smoothAt c hc hp hV).differentiableAt (by simp)
-  have he : chartField c γ (fun r => f r • V r) = fun r => f r • chartField c γ V r := by
+  have he : chartField (E := E) c γ (fun r => f r • V r) = (fun r => f r • chartField (E := E) c γ V r) := by
     funext r
     exact map_smul _ _ _
   have hr := hf.hasDerivAt.smul dV.hasDerivAt
