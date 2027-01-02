@@ -320,7 +320,6 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
       linarith only [rate]
     rw [hrate,show φ (z.1,z.2)=q from rfl]
     field_simp [u0.ne']
-    ring
   refine ⟨Rder,?_,θ,hθ,N_eq,H_eq,II_eq,B_eq,velH.self_of_nhds⟩
   have kd:DifferentiableAt ℝ F.k q:=
     (dA.differentiableAt (by norm_num)).add (((vr q hq).differentiableAt (by simp)).log v0.ne')
