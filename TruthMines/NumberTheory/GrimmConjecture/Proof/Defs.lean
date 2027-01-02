@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GrimmConjecture.Statement
+public import TruthMines.NumberTheory.GrimmConjecture.Statement
 public import Mathlib.Combinatorics.Hall.Finite
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.PrimeFin
@@ -10,7 +10,7 @@ public import Mathlib.NumberTheory.Bertrand
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.GrimmConjecture
+namespace TruthMines.NumberTheory.GrimmConjecture
 
 /-!
 # Grimm's Conjecture: Formulations, Smooth-Kernel Hall Equivalence, and Low-Rank Theorems
@@ -676,4 +676,4 @@ theorem grimm_of_length_le_3 {n k : ℕ} (hk : k ≤ 3) (hcomp : IsCompositeBloc
   · have h2 := add_2_le_start_of_isCompositeBlock (by decide) hcomp
     exact hasDistinctPrimeDivisors_length_3_of_3_le (by omega)
 
-end TruthMines.Results.GrimmConjecture
+end TruthMines.NumberTheory.GrimmConjecture

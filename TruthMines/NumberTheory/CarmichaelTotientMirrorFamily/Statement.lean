@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.CarmichaelTotientMirrorFamily
+namespace TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
 
 /-- Explicit computable finite preimage set `X_k = {n ∈ ℕ : φ(n) = k}` for `k ≥ 1`. -/
 def totientFiberFinset (k : ℕ) : Finset ℕ :=
@@ -150,4 +150,4 @@ def Claim.carmichaelMirrorDichotomyCollapseResolution : Prop :=
 def Claim.carmichaelMirrorEulerHorizonNonMonotonicity : Prop :=
   CarmichaelMirrorEulerHorizonNonMonotonicity
 
-end TruthMines.Results.CarmichaelTotientMirrorFamily
+end TruthMines.NumberTheory.CarmichaelTotientMirrorFamily

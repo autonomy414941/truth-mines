@@ -1,15 +1,15 @@
 module
 
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Int.Interval
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.Topology.Algebra.Order.Floor
-public import Mathlib.Topology.Order.IntermediateValue
-public import TruthMines.Results.TribonacciFractionalParts.CompanionMatrixAndStepIdentity
-public import TruthMines.Results.TribonacciFractionalParts.Statement
+public import TruthMines.NumberTheory.TribonacciFractionalParts.Statement
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Basic.Complex.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Int.Interval
+import Mathlib.Order.Filter.AtTopBot.Basic
+import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Topology.Order.IntermediateValue
+import TruthMines.NumberTheory.TribonacciFractionalParts.Proof.CompanionMatrixAndStepIdentity
 
 /-!
 # Tribonacci Fractional-Part Ratio Sums: Upper `3 / 5`-Range Limit and `(0, 2 n / 5]` Reduction
@@ -60,9 +60,7 @@ $$\mathcal{T}(n) = \sum_{k = 1}^n \left\{\frac{T_n}{T_k}\right\} = \frac{1}{2} n
 
 set_option autoImplicit false
 
-@[expose] public section
-
-namespace TruthMines.Results.TribonacciFractionalParts
+namespace TruthMines.NumberTheory.TribonacciFractionalParts
 
 open Filter Topology
 
@@ -2884,7 +2882,7 @@ theorem tribonacciFractSum_midSlice_tendsto :
 
 /-- **Unconditional Upper Three-Fifths `(2 n / 5, n]` Limit for Cloitre's §7 Sum**:
 `lim_{n → ∞} (1 / n) ∑_{k = ⌊2 n / 5⌋ + 1}^n {T_n / T_k} = 3 / 10`. -/
-theorem tribonacciFractSum_above_2_div_5_tendsto :
+public theorem tribonacciFractSum_above_2_div_5_tendsto :
     Tendsto
       (fun n : ℕ =>
         ((Finset.Icc (2 * n / 5 + 1) n).sum
@@ -2930,7 +2928,7 @@ private theorem icc_split_2_div_5 (n : ℕ) :
 /-- **Unconditional Asymptotic Window Bounds on Cloitre's Full Sum `𝒯(n)`**:
 For every `ε > 0`, for all sufficiently large `n`,
 `(3 / 10 - ε) n ≤ 𝒯(n) ≤ (7 / 10 + ε) n`. -/
-theorem tribonacciFractSum_asymptotic_window {ε : ℝ} (hε : 0 < ε) :
+public theorem tribonacciFractSum_asymptotic_window {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
       ((3 / 10 : ℝ) - ε) * (n : ℝ) ≤ tribonacciFractSum n ∧
       tribonacciFractSum n ≤ ((7 / 10 : ℝ) + ε) * (n : ℝ) := by
@@ -2967,7 +2965,7 @@ theorem tribonacciFractSum_asymptotic_window {ε : ℝ} (hε : 0 < ε) :
 /-- **Exact Non-Weakening Reduction of Cloitre's §7 Problem to the Lower `(0, 2 n / 5]` Range**:
 `𝒯(n) - (1 / 2) n = o(n)` holds **if and only if**
 `lim_{n → ∞} (1 / n) ∑_{k = 1}^{⌊2 n / 5⌋} {T_n / T_k} = 1 / 5`. -/
-theorem tribonacciFractSum_lower_2_div_5_reduction :
+public theorem tribonacciFractSum_lower_2_div_5_reduction :
     Asymptotics.IsLittleO atTop
       (fun n : ℕ => tribonacciFractSum n - (1 / 2 : ℝ) * (n : ℝ))
       (fun n : ℕ => (n : ℝ)) ↔
@@ -3083,7 +3081,7 @@ For every sequence `ω : ℕ → ℕ → ℝ` and every `ε > 0`, for all suffic
 (Scope note: this lower bound measures term-by-term `L¹` deviation inside the `⌊n / k⌋ ∈ {1, 2}`
 blocks; it does not exclude signed sum identities `∑_k {T_n / T_k} = ∑_k ω(⌊n / k⌋) + o(n)` where
 positive and negative deviations cancel across each block.) -/
-theorem tribonacciFractSum_pointwise_L1_lower_bound
+public theorem tribonacciFractSum_pointwise_L1_lower_bound
     (ω : ℕ → ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
       ((3 / 10 : ℝ) - ε) * (n : ℝ) ≤
@@ -3184,4 +3182,4 @@ theorem tribonacciFractSum_pointwise_L1_lower_bound
   have hmul_n := mul_le_mul_of_nonneg_right hcoef_ge hn_nonneg
   linarith
 
-end TruthMines.Results.TribonacciFractionalParts
+end TruthMines.NumberTheory.TribonacciFractionalParts

@@ -47,7 +47,7 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
   nonempty, nor whether a prime $q$ can satisfy $|X_{2^s q}| \in \{0, 2\}$ for all $s \ge 1$ while
   attaining $|X_{2^s q}| = 2$ at one or more exponents, nor the post-horizon non-monotonicity of
   $s \mapsto |X_{2^s q}|$.
-- **Novel contributions registered in `Questions.lean`**:
+- **Novel contributions registered in `Statement.lean`**:
   1. Complete closed-form cardinality master formula for $|X_{2^s q}|$ across **all** $s \ge 1$ and
      **all** odd primes $q$, including all Fermat primes $q = F_j$ (resolving He's Open Problem 16).
   2. Unconditional **One-Step Escape Theorem** ($X_{2^s q} \ne \varnothing \implies \forall s' > s,\ |X_{2^{s'} q}| \ge 3$)
@@ -63,7 +63,7 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
 
 ## Summary of Machine-Checked Modules
 
-1. **`MirrorFamilyMasterFormula.lean` (`1,316` lines)**:
+1. **`Proof/MirrorFamilyMasterFormula.lean` (`1,316` lines)**:
    - Universal quadratic preimage bound $n \le 2 \varphi(n)^2$ (`le_two_mul_totient_sq`) and
      computable `Finset` fibers `totientFiberFinset k` and `oddTotientFiberFinset k`.
    - Exact dyadic-tower decomposition (`mirror_family_dyadic_card_eq`):
@@ -73,7 +73,7 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
      closed-form master formulas (`odd_mirror_fiber_card_eq`, `mirror_family_master_card_eq`):
      $$|O_{2^t q}| = \bigl|\{a \in [1, t] : \text{Prime}(2^a q + 1) \land \text{fermatBitValid}(t - a)\}\bigr| + \mathbf{1}_{\text{fermatSquareActive}(t, q)}.$$
 
-2. **`DichotomyCollapseAndSierpinskiResolution.lean` (`897` lines)**:
+2. **`Proof/DichotomyCollapseAndSierpinskiResolution.lean` (`897` lines)**:
    - Certified Fermat horizon $d < 32$ (`fermatBitValid_of_lt_32`), One-Step Escape
      (`mirror_family_next_step_card_ge_3`), and Complete Dichotomy Collapse
      (`mirror_family_zero_or_two_iff_always_empty`).
@@ -88,12 +88,20 @@ family $X_{q p^s}$ across all distinct primes $q \ne p$ and exponents $s \ge 1$:
      He's Table-2 prime $q = 31$ across $1 \le s \le 40$ (`q31_mirror_exact_trajectory`), and
      Euler-horizon strict non-monotonicity (`mirror_family_euler_horizon_non_monotone`).
 
-3. **`Statement.lean` and `Solution.lean`**:
+3. **`Statement.lean` and `Theorem.lean`**:
    - `Statement.lean` declares the transparent problem definitions and the three closed `Claim.*`
      propositions (`Claim.carmichaelMirrorFamilyMasterFormula`,
      `Claim.carmichaelMirrorDichotomyCollapseResolution`,
      `Claim.carmichaelMirrorEulerHorizonNonMonotonicity`), proved in 1-to-1 bijection in
-     `Solution.lean`.
+     `Theorem.lean`.
    - The unproved definitions `CarmichaelTotientConjecture` and
      `ErdosMinimalTotientPreimageRatioUnbounded` from the retired `@[open_question]` /
      `TruthMines.Frontier` workflow were omitted from `Statement.lean` and remain recorded in prose.
+
+## Verification and Landmark Record
+
+- Landmark record: [`landmarks/carmichael-totient-mirror-family.json`](../../../landmarks/carmichael-totient-mirror-family.json)
+- Build gateway: `lake build TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Theorem`
+- Verify Lean modules:
+  `python3 tools/verify_lean.py --compiled --require-compiled TruthMines/NumberTheory/CarmichaelTotientMirrorFamily/Statement.lean TruthMines/NumberTheory/CarmichaelTotientMirrorFamily/Theorem.lean TruthMines/NumberTheory/CarmichaelTotientMirrorFamily/Proof/MirrorFamilyMasterFormula.lean TruthMines/NumberTheory/CarmichaelTotientMirrorFamily/Proof/DichotomyCollapseAndSierpinskiResolution.lean`
+- Concept audit: `python3 tools/check_concepts.py`

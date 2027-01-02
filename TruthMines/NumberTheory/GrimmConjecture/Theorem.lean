@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.Results.GrimmConjecture.Statement
-import TruthMines.Results.GrimmConjecture.Defs
-import TruthMines.Results.GrimmConjecture.SmoothKernelSharpThreshold
-import TruthMines.Results.GrimmConjecture.ErdosSelfridgePrimeGapBounds
+public import TruthMines.NumberTheory.GrimmConjecture.Statement
+import TruthMines.NumberTheory.GrimmConjecture.Proof.Defs
+import TruthMines.NumberTheory.GrimmConjecture.Proof.SmoothKernelSharpThreshold
+import TruthMines.NumberTheory.GrimmConjecture.Proof.ErdosSelfridgePrimeGapBounds
 
 /-!
 # Proofs for Grimm's Conjecture (1969)
@@ -11,7 +11,7 @@ import TruthMines.Results.GrimmConjecture.ErdosSelfridgePrimeGapBounds
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.GrimmConjecture
+namespace TruthMines.NumberTheory.GrimmConjecture
 
 public theorem grimmSmoothKernelHallEquivalenceQuestion_holds :
     Claim.grimmSmoothKernelHallEquivalenceQuestion_holds :=
@@ -30,4 +30,4 @@ public theorem erdosSelfridgeSubRecordPrimeGapQuestion_holds :
    fun _ _ hn hk hw => weakGrimm_factorial_mul_pow_le hn hk hw,
    weakGrimm_forces_sub_baker_harman_pintz_composite_runs⟩
 
-end TruthMines.Results.GrimmConjecture
+end TruthMines.NumberTheory.GrimmConjecture

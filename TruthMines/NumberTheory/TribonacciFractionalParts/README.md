@@ -1,6 +1,6 @@
 # Tribonacci Fractional-Part Ratio Sums: Upper `3 / 5`-Range Limit and `(0, 2 n / 5]` Reduction
 
-Pure-kernel Lean 4 formalization (`TruthMines.Results.TribonacciFractionalParts`, 4 modules) establishing
+Pure-kernel Lean 4 formalization (`TruthMines.NumberTheory.TribonacciFractionalParts`, 4 modules) establishing
 an unconditional partial result on the upper three-fifths range $(2n/5, n]$ and an equivalent
 reduction to the lower two-fifths range $(0, 2n/5]$ for the §7 open problem of Benoît Cloitre
 (*Fibonacci, Dirichlet, and Gauss in a single sum*, `arXiv:2607.20960v1`, §7, p. 11) on the
@@ -8,7 +8,7 @@ Tribonacci fractional-part sum $\mathcal{T}(n) = \sum_{k=1}^n \{T_n / T_k\}$.
 
 ## Main Results
 
-1. **Two-Sided Companion-Matrix Step Identity and Unified Spectral Remainder Law (`CompanionMatrixAndStepIdentity.lean`, `FractionalPartAsymptotics.lean`)**:
+1. **Two-Sided Companion-Matrix Step Identity and Unified Spectral Remainder Law (`Proof/CompanionMatrixAndStepIdentity.lean`, `Proof/FractionalPartAsymptotics.lean`)**:
    - Formalizes the two-sided Tribonacci sequence `tribonacciInt : ℤ → ℤ` ($T_1 = 1, T_2 = 1, T_3 = 2$,
      $T_{z+3} = T_{z+2} + T_{z+1} + T_z$), the `3 × 3` companion-matrix step-$d$ identity
      $T(k + d) = P_d T(k) - S_d T(k - d) + T(k - 2d)$ (`tribonacci_two_sided_step_identity`; prior
@@ -21,7 +21,7 @@ Tribonacci fractional-part sum $\mathcal{T}(n) = \sum_{k=1}^n \{T_n / T_k\}$.
      3-term modulo-$T_k$ remainder formula (`tribonacciModRem_spectral_eq`):
      $$R(n, k) = -2 c_1 s^{3k - n} \operatorname{Re}(\zeta^{n - k}) - 2 s^{2n - 3k} \operatorname{Re}(c_2 \zeta^k) - 2 s^{-n} \operatorname{Re}(c_2 \zeta^{2k - n}).$$
 
-2. **Eigenangle Irrationality and Antipodal Sign Density (`FractionalPartAsymptotics.lean`)**:
+2. **Eigenangle Irrationality and Antipodal Sign Density (`Proof/FractionalPartAsymptotics.lean`)**:
    - Proves $(\zeta^k).\mathrm{im} \ne 0$ for all $k \ge 1$ (`tribonacciUnit_pow_im_ne_zero`) via
      simultaneous integer eliminants on $(P_k, S_k)$.
    - Proves via an elementary antipodal-cancellation argument (`tribonacciUnit_re_pos_density`)
@@ -29,7 +29,7 @@ Tribonacci fractional-part sum $\mathcal{T}(n) = \sum_{k=1}^n \{T_n / T_k\}$.
      $w \in \mathbb{C} \setminus \{0\}$, and in particular $\#\{1 \le d \le M : S_d > 0\} / M \to 1 / 2$
      (`tribonacciSymTrace_pos_density`).
 
-3. **Unconditional Upper `(2 n / 5, n]` Limit and Equivalent `(0, 2 n / 5]` Reduction (`FractionalPartAsymptotics.lean`, `Statement.lean` / `Solution.lean`)**:
+3. **Unconditional Upper `(2 n / 5, n]` Limit and Equivalent `(0, 2 n / 5]` Reduction (`Proof/FractionalPartAsymptotics.lean`, `Statement.lean` / `Theorem.lean`)**:
    - Upper-half limit: $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor n / 2 \rfloor + 1}^n \{T_n / T_k\} = \frac{1}{4}$ (`tribonacciFractSum_upperHalf_tendsto`).
    - Intermediate slice limit: $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor 2n / 5 \rfloor + 1}^{\lfloor n / 2 \rfloor} \{T_n / T_k\} = \frac{1}{20}$ (`tribonacciFractSum_midSlice_tendsto`).
    - Combined upper three-fifths limit: $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor 2n / 5 \rfloor + 1}^n \{T_n / T_k\} = \frac{3}{10}$ (`tribonacciFractSum_above_2_div_5_tendsto`).
@@ -46,3 +46,11 @@ Tribonacci fractional-part sum $\mathcal{T}(n) = \sum_{k=1}^n \{T_n / T_k\}$.
 
 - Benoît Cloitre, *Fibonacci, Dirichlet, and Gauss in a single sum*, `arXiv:2607.20960v1` (July 2026), https://arxiv.org/abs/2607.20960.
 - Kunle Adegoke, *Weighted Tribonacci sums* (2018), Eq. (1.6) (attributed to N. Irmak and M. Alp).
+
+## Verification and Landmark Record
+
+- Landmark record: [`landmarks/tribonacci-fractional-parts.json`](../../../landmarks/tribonacci-fractional-parts.json)
+- Build gateway: `lake build TruthMines.NumberTheory.TribonacciFractionalParts.Theorem`
+- Verify Lean modules:
+  `python3 tools/verify_lean.py --compiled --require-compiled TruthMines/NumberTheory/TribonacciFractionalParts/Statement.lean TruthMines/NumberTheory/TribonacciFractionalParts/Theorem.lean TruthMines/NumberTheory/TribonacciFractionalParts/Proof/CompanionMatrixAndStepIdentity.lean TruthMines/NumberTheory/TribonacciFractionalParts/Proof/FractionalPartAsymptotics.lean`
+- Concept audit: `python3 tools/check_concepts.py`

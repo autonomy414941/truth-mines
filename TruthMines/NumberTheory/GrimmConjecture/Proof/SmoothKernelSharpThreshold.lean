@@ -1,12 +1,11 @@
 module
 
-public import TruthMines.Results.GrimmConjecture.Defs
-
-@[expose] public section
+public import TruthMines.NumberTheory.GrimmConjecture.Statement
+import TruthMines.NumberTheory.GrimmConjecture.Proof.Defs
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.GrimmConjecture
+namespace TruthMines.NumberTheory.GrimmConjecture
 
 /-!
 # Sharp `k ≥ 6` Triple-Smooth Theorem, Unconditional Lengths `k ≤ 5`, and All-Length Composite Corollary
@@ -892,7 +891,7 @@ theorem small_length_main_scan_verified :
 
 /-- **Sharp Triple-Smooth Theorem (`k ≥ 6`)**:
 For every `n ≥ 2` and `k ≥ 6`, if `(smoothKernel n k).card ≤ 3`, then `HasDistinctPrimeDivisors n k` holds. -/
-theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 {n k : ℕ}
+public theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 {n k : ℕ}
     (hn : 2 ≤ n) (hk : 6 ≤ k) (hcard : (smoothKernel n k).card ≤ 3) :
     HasDistinctPrimeDivisors n k := by
   have hkn : k ≤ n := by
@@ -995,7 +994,7 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 {n k : ℕ}
 
 /-- **Sharpness of `k ≥ 6` (`n = 8, k = 5`)**:
 `(smoothKernel 8 5).card = 3` (`{8, 9, 12}`), yet `¬ HasDistinctPrimeDivisors 8 5`. -/
-theorem smoothKernel_8_5_card_and_failure :
+public theorem smoothKernel_8_5_card_and_failure :
     (smoothKernel 8 5).card = 3 ∧ ¬ HasDistinctPrimeDivisors 8 5 := by
   have hker : smoothKernel 8 5 = {8, 9, 12} := by
     rw [← fastSmoothList_toFinset_eq_smoothKernel (by decide) (by decide) (by decide)]
@@ -1025,7 +1024,7 @@ theorem not_isCompositeBlock_length_4_or_5_le_16 :
   decide
 
 /-- **Unconditional Grimm's Conjecture for Lengths `k ≤ 5`**. -/
-theorem grimm_of_length_le_5 {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeBlock n k) :
+public theorem grimm_of_length_le_5 {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeBlock n k) :
     HasDistinctPrimeDivisors n k := by
   by_cases hk3 : k ≤ 3
   · exact grimm_of_length_le_3 hk3 hcomp
@@ -1072,11 +1071,11 @@ theorem grimm_of_length_le_5 {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeBloc
 /-- **Unconditional All-Length Composite Triple-Smooth Theorem**:
 Every block `[n, n + k - 1]` of consecutive composite integers (of *any* length `k`) having at most
 three `(k - 1)`-smooth members satisfies Grimm's Conjecture unconditionally. -/
-theorem grimm_of_smoothKernel_card_le_3 {n k : ℕ} (hcomp : IsCompositeBlock n k)
+public theorem grimm_of_smoothKernel_card_le_3 {n k : ℕ} (hcomp : IsCompositeBlock n k)
     (hcard : (smoothKernel n k).card ≤ 3) : HasDistinctPrimeDivisors n k := by
   by_cases hk5 : k ≤ 5
   · exact grimm_of_length_le_5 hk5 hcomp
   · have hn_ge := add_2_le_start_of_isCompositeBlock (by omega) hcomp
     exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 (by omega) (by omega) hcard
 
-end TruthMines.Results.GrimmConjecture
+end TruthMines.NumberTheory.GrimmConjecture

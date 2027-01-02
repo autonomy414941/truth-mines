@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "tribonacci-fractional-parts",
+  "title": "Upper three-fifths asymptotic limit and lower two-fifths reduction for Cloitre's Tribonacci fractional-part sum",
+  "problem_id": "Cloitre (2026), Section 7 Tribonacci fractional-part density problem",
+  "questions": [
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Statement",
+      "claim": "TruthMines.NumberTheory.TribonacciFractionalParts.Claim.cloitreTribonacci_lower_2_div_5_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Statement",
+      "claim": "TruthMines.NumberTheory.TribonacciFractionalParts.Claim.tribonacciFractSumAboveTwoDivFiveTendsto",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Statement",
+      "claim": "TruthMines.NumberTheory.TribonacciFractionalParts.Claim.tribonacciFractSumAsymptoticWindow",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Statement",
+      "claim": "TruthMines.NumberTheory.TribonacciFractionalParts.Claim.tribonacciFractSumPointwiseL1LowerBound",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Proof.CompanionMatrixAndStepIdentity"
+    },
+    {
+      "module": "TruthMines.NumberTheory.TribonacciFractionalParts.Proof.FractionalPartAsymptotics"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2607.20960v1",
+      "locator": "Section 7, p. 11 (Tribonacci fractional-part ratio sum)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/4113a077a4e7de0e9aa683f32956dba2134b211b",
+      "locator": "Original Lean formalization (PR #258)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/TribonacciFractionalParts",
+      "locator": "Statement.lean, CompanionMatrixAndStepIdentity.lean, FractionalPartAsymptotics.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Benoît Cloitre"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #258, consolidated into Results in PR #1468)"
+  ]
+}

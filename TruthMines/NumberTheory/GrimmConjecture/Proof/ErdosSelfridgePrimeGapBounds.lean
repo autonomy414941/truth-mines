@@ -1,14 +1,13 @@
 module
 
-public import Mathlib.Data.Nat.Choose.Sum
-public import Mathlib.NumberTheory.PrimeCounting
-public import TruthMines.Results.GrimmConjecture.Defs
-
-@[expose] public section
+public import TruthMines.NumberTheory.GrimmConjecture.Statement
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.NumberTheory.PrimeCounting
+import TruthMines.NumberTheory.GrimmConjecture.Proof.Defs
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.GrimmConjecture
+namespace TruthMines.NumberTheory.GrimmConjecture
 
 /-!
 # Erdős–Selfridge Factorial–Prime-Counting Bounds and Sub-Baker–Harman–Pintz Gap Consequences
@@ -109,7 +108,7 @@ theorem coprime_factorial_of_prime_gt {p : ℕ} (hp : p.Prime) :
 
 /-- **Erdős–Selfridge Rising-Factorial / Large-Prime Product Divisibility**:
 For every `n, k : ℕ`, `k! * ∏_{p ∈ largePrimeSupport n k} p` divides `∏_{x ∈ [n, n + k - 1]} x`. -/
-theorem factorial_mul_largePrimeSupport_prod_dvd_blockProduct (n k : ℕ) :
+public theorem factorial_mul_largePrimeSupport_prod_dvd_blockProduct (n k : ℕ) :
     k.factorial * (largePrimeSupport n k).prod id ∣ blockProduct n k := by
   have hcop : Nat.Coprime k.factorial ((largePrimeSupport n k).prod id) := by
     refine coprime_finset_prod_right fun p hp => ?_
@@ -203,7 +202,7 @@ theorem blockProduct_le_pow {n k : ℕ} (hk : 1 ≤ k) :
 /-- **Universal Weak-Grimm Factorial–Prime-Counting Inequality (Erdős–Selfridge 1971)**:
 Whenever `[n, n + k - 1]` (`1 ≤ n`, `1 ≤ k`) has at least `k` distinct prime divisors in total,
 `k! * (k + 1) ^ (k - π(k)) ≤ (n + k - 1) ^ k`. -/
-theorem weakGrimm_factorial_mul_pow_le {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
+public theorem weakGrimm_factorial_mul_pow_le {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
     (hw : HasWeakGrimmCount n k) :
     k.factorial * (k + 1) ^ (k - Nat.primeCounting k) ≤ (n + k - 1) ^ k := by
   have hdvd := factorial_mul_largePrimeSupport_prod_dvd_blockProduct n k
@@ -585,7 +584,7 @@ Under `WeakGrimmPrimeDivisorConjecture`, there exists an explicit positive integ
 satisfying `40 * A < 21 * (2 * A - φ(A))` (exponent `A / (2 * A - φ(A)) < 21 / 40 = 0.525`) such
 that every composite block `[n, n + k - 1]` of length `k ≥ A` obeys
 `(k + 1) ^ ((2 * A - φ(A)) * k) ≤ (k + 1) ^ (A * A) * (6 * n) ^ (A * k)`. -/
-theorem weakGrimm_forces_sub_baker_harman_pintz_composite_runs
+public theorem weakGrimm_forces_sub_baker_harman_pintz_composite_runs
     (hweak : WeakGrimmPrimeDivisorConjecture) :
     ∃ A : ℕ,
       1 ≤ A ∧
@@ -617,4 +616,4 @@ theorem grimm_forces_sub_baker_harman_pintz_composite_runs
   weakGrimm_forces_sub_baker_harman_pintz_composite_runs
     (grimmPrimeDivisorConjecture_implies_weak hgrimm)
 
-end TruthMines.Results.GrimmConjecture
+end TruthMines.NumberTheory.GrimmConjecture

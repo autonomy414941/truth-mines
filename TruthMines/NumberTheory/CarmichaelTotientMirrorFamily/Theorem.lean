@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.CarmichaelTotientMirrorFamily.Statement
-import TruthMines.Results.CarmichaelTotientMirrorFamily.DichotomyCollapseAndSierpinskiResolution
+public import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement
+import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Proof.MirrorFamilyMasterFormula
+import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Proof.DichotomyCollapseAndSierpinskiResolution
 
 /-!
 # Proofs for Carmichael's Totient Conjecture on the Mirror Family `X_{2^s q}`
@@ -9,7 +10,7 @@ import TruthMines.Results.CarmichaelTotientMirrorFamily.DichotomyCollapseAndSier
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.CarmichaelTotientMirrorFamily
+namespace TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
 
 public theorem carmichaelMirrorFamilyMasterFormula :
     Claim.carmichaelMirrorFamilyMasterFormula :=
@@ -37,4 +38,4 @@ public theorem carmichaelMirrorEulerHorizonNonMonotonicity :
    q31_mirror_exact_trajectory.2.2.2,
    mirror_family_euler_horizon_non_monotone⟩
 
-end TruthMines.Results.CarmichaelTotientMirrorFamily
+end TruthMines.NumberTheory.CarmichaelTotientMirrorFamily

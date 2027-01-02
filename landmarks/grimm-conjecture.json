@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "grimm-conjecture",
+  "title": "Smooth-kernel Hall equivalence, sharp triple-smooth threshold, and conditional prime-gap bounds for Grimm's conjecture",
+  "problem_id": "Grimm's Conjecture (1969) and Weak Grimm's Conjecture (Grimm 1969; Erdős-Selfridge 1971)",
+  "questions": [
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Statement",
+      "claim": "TruthMines.NumberTheory.GrimmConjecture.Claim.grimmSmoothKernelHallEquivalenceQuestion_holds",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Statement",
+      "claim": "TruthMines.NumberTheory.GrimmConjecture.Claim.sharpTripleSmoothGrimmThresholdQuestion_holds",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Statement",
+      "claim": "TruthMines.NumberTheory.GrimmConjecture.Claim.erdosSelfridgeSubRecordPrimeGapQuestion_holds",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Proof.Defs"
+    },
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Proof.SmoothKernelSharpThreshold"
+    },
+    {
+      "module": "TruthMines.NumberTheory.GrimmConjecture.Proof.ErdosSelfridgePrimeGapBounds"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1080/00029890.1969.12000430",
+      "locator": "Amer. Math. Monthly 76 (1969), 1126-1128 (Grimm's Conjecture)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/plms/83.3.532",
+      "locator": "Proc. London Math. Soc. (3) 83 (2001), 532-562 (Baker-Harman-Pintz exponent 21/40)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.5281/zenodo.24774846",
+      "locator": "Yu (Dec 2026), triple-smooth threshold k >= 64 improved to sharp k >= 6"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/efe697662885bf744e2ab7678c460597f8b494d2",
+      "locator": "Original Lean formalization (PR #118)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/GrimmConjecture",
+      "locator": "Statement.lean, Defs.lean, SmoothKernelSharpThreshold.lean, ErdosSelfridgePrimeGapBounds.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Carl Albert Grimm",
+    "Paul Erdős",
+    "John L. Selfridge"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #118, consolidated into Results in PR #1459)"
+  ]
+}

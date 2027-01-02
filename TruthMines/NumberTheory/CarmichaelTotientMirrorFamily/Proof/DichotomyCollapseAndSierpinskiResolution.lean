@@ -1,8 +1,9 @@
 module
 
-public import Mathlib.NumberTheory.LSeries.PrimesInAP
-public import Mathlib.Tactic.NormNum.Prime
-public import TruthMines.Results.CarmichaelTotientMirrorFamily.MirrorFamilyMasterFormula
+public import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Statement
+import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.Tactic.NormNum.Prime
+import TruthMines.NumberTheory.CarmichaelTotientMirrorFamily.Proof.MirrorFamilyMasterFormula
 
 /-!
 # Unconditional Resolution of Open Problems 16(a) and 16(b) on Carmichael's Mirror Family `X_{2^s q}`
@@ -37,9 +38,7 @@ the entire distinct-prime-power family `X_{q p^s}` for all distinct primes `q �
 
 set_option autoImplicit false
 
-@[expose] public section
-
-namespace TruthMines.Results.CarmichaelTotientMirrorFamily
+namespace TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
 
 /-! ## Section 1: Certified Fermat Horizon (`d < 32`) and Triple-Persistence Escape Engine -/
 
@@ -235,7 +234,7 @@ theorem mirror_family_card_ge_3_of_odd_fiber_lt {q t₀ s : ℕ}
 /-- **One-Step Escape Theorem**:
 Whenever `X_{2^s q}` is nonempty for an odd prime `q` and `s ≥ 1`, every strictly higher exponent
 `s' > s` (in particular `s + 1`) satisfies `|X_{2^{s'} q}| ≥ 3`. -/
-theorem mirror_family_next_step_card_ge_3 {q s s' : ℕ}
+public theorem mirror_family_next_step_card_ge_3 {q s s' : ℕ}
     (hq : q.Prime) (hq_odd : q % 2 = 1) (hs : 1 ≤ s) (hss' : s < s')
     (hnonempty : (totientFiberFinset (2 ^ s * q)).Nonempty) :
     3 ≤ (totientFiberFinset (2 ^ s' * q)).card := by
@@ -281,7 +280,7 @@ theorem mirror_family_card_ne_one {q s : ℕ}
 /-- **Linear Lower-Bound Growth Below Euler's Fermat Horizon (`d < 32`)**:
 Whenever `(2^a q + 1)` is prime for an odd prime `q` and `a ≥ 1`, every offset `d < 32` satisfies
 `d + 2 ≤ |X_{2^{a + d} q}|` (in particular reaching `|X_{2^{a + 31} q}| ≥ 33`). -/
-theorem mirror_family_linear_growth_below_fermat_horizon {q a d : ℕ}
+public theorem mirror_family_linear_growth_below_fermat_horizon {q a d : ℕ}
     (hq : q.Prime) (hq_odd : q % 2 = 1) (ha : 1 ≤ a)
     (hℓ : (2 ^ a * q + 1).Prime) (hd : d < 32) :
     d + 2 ≤ (totientFiberFinset (2 ^ (a + d) * q)).card := by
@@ -325,7 +324,7 @@ theorem mirror_family_linear_growth_below_fermat_horizon {q a d : ℕ}
 /-- **Complete Dichotomy Collapse for He's Open Problem 16(a) (`arXiv:2610.34808` §5.4)**:
 For every odd prime `q`, the uniform `{0, 2}` dichotomy `∀ s ≥ 1, |X_{2^s q}| ∈ {0, 2}` holds
 if and only if `X_{2^s q} = ∅` for every `s ≥ 1`. -/
-theorem mirror_family_zero_or_two_iff_always_empty {q : ℕ}
+public theorem mirror_family_zero_or_two_iff_always_empty {q : ℕ}
     (hq : q.Prime) (hq_odd : q % 2 = 1) :
     (∀ s : ℕ, 1 ≤ s →
       (totientFiberFinset (2 ^ s * q)).card = 0 ∨
@@ -492,7 +491,7 @@ theorem not_fermatSquareActive_of_mod_3_eq_one {t q : ℕ} (hq3 : q % 3 = 1) :
 /-- **Sierpiński Congruence Empty-Fiber Theorem for Open Problem 16(a)**:
 Every prime `q ≡ sierpinskiMirrorResidue [MOD sierpinskiMirrorModulus]` is odd and satisfies
 `X_{2^s q} = ∅` for every `s ≥ 1`. -/
-theorem mirror_family_empty_of_sierpinski_modEq {q : ℕ}
+public theorem mirror_family_empty_of_sierpinski_modEq {q : ℕ}
     (hq : q.Prime)
     (hmodEq : q ≡ sierpinskiMirrorResidue [MOD sierpinskiMirrorModulus]) :
     q % 2 = 1 ∧ ∀ s : ℕ, 1 ≤ s → totientFiberFinset (2 ^ s * q) = ∅ := by
@@ -539,7 +538,7 @@ theorem infinite_primes_mirror_family_always_empty :
 
 /-- **Infinitely Many Odd Primes Satisfy `|X_{2^s q}| ∈ {0, 2}` for All `s ≥ 1`
 (Direct Congruence Answer to He's Open Problem 16(a))**: -/
-theorem infinite_primes_mirror_family_zero_or_two :
+public theorem infinite_primes_mirror_family_zero_or_two :
     Set.Infinite {q : ℕ | q.Prime ∧ q % 2 = 1 ∧
       ∀ s : ℕ, 1 ≤ s →
         (totientFiberFinset (2 ^ s * q)).card = 0 ∨
@@ -650,7 +649,7 @@ theorem distinct_primes_totient_fiber_card_ne_one {q p s : ℕ}
 /-- **Permanent Post-Horizon Cardinality Floor (`s ≥ a + 32`)**:
 Whenever `(2^a q + 1)` is prime for an odd prime `q` and `a ≥ 1`, every exponent `s ≥ a + 32`
 (across and beyond Euler's composite `F_5 = 2^32 + 1` threshold) satisfies `32 ≤ |X_{2^s q}|`. -/
-theorem mirror_family_permanent_floor_above_fermat_horizon {q a s : ℕ}
+public theorem mirror_family_permanent_floor_above_fermat_horizon {q a s : ℕ}
     (hq : q.Prime) (hq_odd : q % 2 = 1) (ha : 1 ≤ a)
     (hℓ : (2 ^ a * q + 1).Prime) (hs : a + 32 ≤ s) :
     32 ≤ (totientFiberFinset (2 ^ s * q)).card := by
@@ -867,7 +866,7 @@ For `q = 31` (which satisfies `|X_{2^s ⋅ 31}| = 0` for `1 ≤ s ≤ 4` in Tabl
 1. `|X_{2^s ⋅ 31}| = 0` for all `1 ≤ s ≤ 7`.
 2. `|X_{2^s ⋅ 31}| = s - 6` for all `8 ≤ s ≤ 39` (climbing from `2` at `s = 8` to `33` at `s = 39`).
 3. At Euler's `F_5 = 2^32 + 1` horizon `s = 40`, `|X_{2^40 ⋅ 31}| = 32 < 33 = |X_{2^39 ⋅ 31}|`. -/
-theorem q31_mirror_exact_trajectory :
+public theorem q31_mirror_exact_trajectory :
     (∀ s : ℕ, 1 ≤ s → s ≤ 7 → (totientFiberFinset (2 ^ s * 31)).card = 0) ∧
     (∀ s : ℕ, 8 ≤ s → s ≤ 39 → (totientFiberFinset (2 ^ s * 31)).card = s - 6) ∧
     (totientFiberFinset (2 ^ 39 * 31)).card = 33 ∧
@@ -880,7 +879,7 @@ theorem q31_mirror_exact_trajectory :
 /-- **Euler-Horizon Strict Non-Monotonicity of `s ↦ |X_{2^s q}|`**:
 There exists an odd prime `q` (`q = 31`, from He's Table 2) and an exponent `s ≥ 1` (`s = 39`)
 such that `|X_{2^{s + 1} q}| < |X_{2^s q}|`. -/
-theorem mirror_family_euler_horizon_non_monotone :
+public theorem mirror_family_euler_horizon_non_monotone :
     ∃ q s : ℕ, q.Prime ∧ q % 2 = 1 ∧ 1 ≤ s ∧
       (totientFiberFinset (2 ^ (s + 1) * q)).card <
         (totientFiberFinset (2 ^ s * q)).card := by
@@ -889,4 +888,4 @@ theorem mirror_family_euler_horizon_non_monotone :
     q31_mirror_exact_trajectory.2.2.1, q31_mirror_exact_trajectory.2.2.2]
   decide
 
-end TruthMines.Results.CarmichaelTotientMirrorFamily
+end TruthMines.NumberTheory.CarmichaelTotientMirrorFamily
