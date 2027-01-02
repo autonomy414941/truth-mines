@@ -20,7 +20,7 @@ and explicit dimension bounds (`Claim.bound_dim_4`, `Claim.bound_dim_5`,
 
 open Finset
 
-namespace TruthMines.Results.SimplexLatticeCoverings
+namespace TruthMines.Geometry.SimplexLatticeCoverings
 
 abbrev Grid (d : ℕ) := Fin d → ℤ
 
@@ -100,4 +100,4 @@ def Claim.bound_dim_12 : Prop :=
     GridCover L 92 ∧ SimplexCover L 104 ∧
     density L 104 = 109051904 / 4209975 ∧ density L 104 < 1977326743 / 68428800
 
-end TruthMines.Results.SimplexLatticeCoverings
+end TruthMines.Geometry.SimplexLatticeCoverings

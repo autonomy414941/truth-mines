@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.SimplexLatticeCoverings.Statement
-import TruthMines.Results.SimplexLatticeCoverings.FiniteGroups
-import TruthMines.Results.SimplexLatticeCoverings.Dimension4
+public import TruthMines.Geometry.SimplexLatticeCoverings.Statement
+import TruthMines.Geometry.SimplexLatticeCoverings.Proof.Construction
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FieldSimp
 
@@ -10,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 # Proofs for Thinner Lattice Coverings by Simplices
 -/
 
-namespace TruthMines.Results.SimplexLatticeCoverings
+namespace TruthMines.Geometry.SimplexLatticeCoverings
 
 public theorem lift_cover.{u} : Claim.lift_cover.{u} := by
   intro d G _ _ hd r g reach
@@ -124,4 +123,4 @@ public theorem bound_dim_12 : Claim.bound_dim_12 := by
   change L.index = 129035548370664 at hi
   exact ⟨L, hi, hg, hr, by norm_num [density, hi, Nat.factorial]⟩
 
-end TruthMines.Results.SimplexLatticeCoverings
+end TruthMines.Geometry.SimplexLatticeCoverings
