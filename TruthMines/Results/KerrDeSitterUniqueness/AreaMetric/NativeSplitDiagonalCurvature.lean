@@ -104,8 +104,8 @@ private theorem splitDiagonal_metric_partial {R₂:ℝ}{α f:ℝ→ℝ}
   rw [D2] at P2
   fin_cases i <;> fin_cases j
   · simpa [splitDiagonalMetric,Matrix.diagonal_apply] using P1
-  · simp [splitDiagonalMetric,Matrix.diagonal_apply]
-  · simp [splitDiagonalMetric,Matrix.diagonal_apply]
+  · simp [splitDiagonalMetric]
+  · simp [splitDiagonalMetric]
   · simpa [splitDiagonalMetric,Matrix.diagonal_apply] using P2
 
 /-- Actual native Christoffel coefficients on the open chart. -/
@@ -137,7 +137,7 @@ private def splitDiagonalSymbolRate (R₂:ℝ)(α f:ℝ→ℝ)(z:ℝ)(k i j:Orbi
   else if i≠j then (deriv (deriv α) z*α z-(deriv α z)^2)/(α z)^2 else 0
 
 private theorem splitDiagonalSymbols_deriv {R₂:ℝ}{α f:ℝ→ℝ}
-    (hR:0<R₂)(hα:ContDiffOn ℝ ∞ α (Ioo (-1:ℝ) 1))
+    (hα:ContDiffOn ℝ ∞ α (Ioo (-1:ℝ) 1))
     (hf:ContDiffOn ℝ ∞ f (Ioo (-1:ℝ) 1)){z:ℝ}(hz:z∈Ioo (-1:ℝ) 1)
     (A:0<α z)(F:0<f z)(k i j:OrbitSlot):
     HasDerivAt (fun t=>splitDiagonalSymbols R₂ α f t k i j)
@@ -190,7 +190,7 @@ private theorem splitDiagonal_christoffel_partial {R₂:ℝ}{α f:ℝ→ℝ}
     filter_upwards [Oo.mem_nhds hp] with w hw
     exact splitDiagonal_christoffel Oo hO hR hα hf Apos Fpos hg hw k i j
   have hz:p.1∈Ioo (-1:ℝ) 1:=(hO hp).1
-  have H:=splitDiagonalSymbols_deriv hR hα hf hz (Apos _ hz) (Fpos _ hz) k i j
+  have H:=splitDiagonalSymbols_deriv (R₂:=R₂) hα hf hz (Apos _ hz) (Fpos _ hz) k i j
   have L:=split_partial_fst H.differentiableAt d
   rw [H.deriv] at L
   unfold Coordinate.partialAlong at *
