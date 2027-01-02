@@ -66,7 +66,7 @@ private theorem window_height_lower {F:Fields}{R c:ℝ}(hc:0<c)
         rw [←mul_assoc]
         exact mul_le_mul_of_nonneg_left V (by positivity)
 
-private theorem window_vertical_upper {F:Fields}{R C:ℝ}(hC:0≤C)
+private theorem window_vertical_upper {F:Fields}{R C:ℝ}(_hC:0≤C)
     (hF:ContinuousOn (completionDensity F) (finiteAreaStrip R))
     (hw:∀p∈finiteAreaStrip R,0≤completionDensity F p∧completionDensity F p≤C*Real.sin p.2)
     {x y z:ℝ}(hx:x∈Icc (-R) R)(hy:0≤y)(hyz:y≤z)(hz:z≤Real.pi):
