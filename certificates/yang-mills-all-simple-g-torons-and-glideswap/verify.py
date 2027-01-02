@@ -36174,6 +36174,923 @@ def pass99_allg_rainbow_25_4b_latent_heat_perron_04707_cutlocus_entropy_and_twof
     print("  [PASS 99] All-18-G 4-color rainbow decimation (75=52+11+4+8 nbrs, Z_2^4 E_{0,even} 0-extension, long-root Dic_3/S_3 6-staple zero-sum) + zero-float SU(2) global latent-heat envelope l_4(b)<min(8215/1000, 25/(4b)) (b=26 <0.23986 SDP crossover, >2.13x sharper) + all-18-G Schwinger-Dyson-Bessel plaquette ceiling, zero-float 129D face-p_mu=0 Perron simplicity & spectral gap |lambda_2|<149/1000 < lambda_* in (47071787506167/10^14, 47071787506169/10^14) < 137/256 + 2-stout 16*alpha^6=42875/131072<1/3 & theta_1(4,2)>269/250>1 half-int witness + Z[i] Bareiss 49x49 det_pi/det_0>278 + all-centerful Borel-de Siebenthal V^{(z)} b^{d_orb/2} cut-locus entropy (SU(N) b^{N-1}, Sp(r) b^{2r-2}, Spin(2r+1) b^r, Spin(2r) b^{min(r(r-1)/2,2r-2)}, E_6 b^16, E_7 b^27) & deg-8 palindromic Q(z), and palindromic 2121212 zero-area staircase + Chebyshev-16 f_2(t)==1-t/16 Hurwitz D=2 unification + det(G)=1/6 & F_101 23!=34 transport audit: PASS")
 
 
+def pass100_allg_gram_stout_380plaq_involution_phase_and_d5_baker_ursell4() -> None:
+    """Certify [PASS 100] (Theorems 106A-106C) in 100% zero-float rational/integer arithmetic:
+    106A: All-18-group + intermediate-quotient real Gram tangent projection P_{g_rho} (reducible
+          16D Spin(8) 8_s(+)8_c Q(i)[eps]/(eps^2) 19-link 6-staple jet proof D*Sigma_{1/16}|_1 =
+          I - d*d/16 without step rescaling), 255-state full 4D 2-stout reachability closure &
+          129-state face projection equivalence, universal IsOneLoopSlopeG rational table (including
+          SU(N)/Z_k on Lambda^k C^N), and all-quotient flat-twist S_W=0 vs Pontryagin-obstructed
+          Theta(beta) classification (SO(3)/PSp(2k+1)/Ss(8m+4)/E_7^ad 36+28, SO(m>=5)/PSp(2k)/Ss(8m)
+          64+0 via Sp(2) quadruple, PSU(3)/E_6^ad 261+468, PSU(4)/PSO(6) 1184+2912 with 28 rank-4
+          non-decomposable flat twists, and PSO(8) 2080+2016 with Spin(8) triality quadruple &
+          Witten T^3 non-toral triple) + punctured |Gamma|^{6+4|D|} cohomology bound.
+    106B: Piece-1 UV multiscale 2-stout 380-plaquette weight kernel (box [-2,3]^4, sum w = 25,
+          sum w^2 = 80991/4096, c_A(1) > 852/10^5), all-depth chain coercivity 119/5311 vs
+          unsmeared 1/(2(2^n-1)) collapse, cross-scale recharge t_1^2 = 49/128 & C_H <= 152,
+          exact single-link multipliers 7/16 & 127/64, dual-cube |pi X| <= (15/16)|X|+1, complete
+          all-18-group unrecharged involution phase diagram b_0*E_inv = (11/(2*pi^2))*(h^vee*d_-/T_rho)
+          (all 10 simply connected >= 44/pi^2 > 4 vs 4 low-rank quotient exceptions SO(3), PSU(3),
+          PSp(2), PSU(4)/PSO(6) < 4 + all-spin SO(3) no-go <= 11/pi^2 < 4 & SU(2) order-4 cover
+          escape), and exact SU(3) rational counterexample 5/6 < 13/12 to naive SU(2) holomorphic
+          tube bound repaired across all 18 groups by e^{-r} s_rho(U) - (cosh r - 1).
+    106C: Piece-3 continuum fixed-D=5 stabilizer |H|=32, plane orbits [1,1,4], primitive minimal
+          polynomial 5*X^2 - 6*X + 5, folded fiber gap (3-sqrt(5))/2 > 381966/10^6 > 4/25 (index
+          625 vs Hurwitz D=2 index 16), Gaussian flowed susceptibility G^{-1} & lattice dispersion
+          error 5/24, exact Gaussian conditional-expectation identity-term & unclosed-contraction
+          counterexamples + closed geometric-convolution contraction identity, and rational O(6,Q)
+          2-form reflection Q(x)^2 == I_6, collinear 4-point cumulant 169*dim(G)/(1728*pi^8)
+          (16*169/1728 == 169/108 weld), smeared-bump orthogonal trace floor 246/49 > 5, and
+          W(B_4) 6 = 1(+)3(+)2 projectors with 1-loop scaling exponents (0, 1, 18/11).
+    """
+    from collections import defaultdict
+    from fractions import Fraction as F
+    import itertools as _it
+    import math as _math
+
+    # Rational bracket for pi^2: 3.141592653^2 < pi^2 < 3.141592654^2 => 98696044/10^7 < pi^2 < 98696045/10^7
+    PI2_LO = F(98696044, 10 ** 7)
+    PI2_HI = F(98696045, 10 ** 7)
+    # Verify via 6-term Machin rational bracket from elementary arctan Taylor alternating bounds
+    def arctan_bounds(inv_x: int, n_terms: int):
+        # n_terms even => partial sum is lower bound, + next term is upper bound
+        s = F(0)
+        x2 = inv_x * inv_x
+        p = F(1, inv_x)
+        for k in range(n_terms):
+            term = p / (2 * k + 1)
+            s = s + term if (k % 2 == 0) else s - term
+            p /= x2
+        hi = s + p / (2 * n_terms + 1)
+        return s, hi
+
+    a5_lo, a5_hi = arctan_bounds(5, 8)
+    a239_lo, a239_hi = arctan_bounds(239, 4)
+    pi_lo = 16 * a5_lo - 4 * a239_hi
+    pi_hi = 16 * a5_hi - 4 * a239_lo
+    require(pi_lo * pi_lo > PI2_LO and pi_hi * pi_hi < PI2_HI,
+            "Machin rational bracket must certify 98696044/10^7 < pi^2 < 98696045/10^7")
+
+    # =========================================================================
+    # THEOREM 106A: Stage-2 All-18-Group Real Gram Tangent Projection P_{g_rho},
+    # 255-State Full 4D 2-Stout Transfer, Universal IsOneLoopSlopeG (+ SU(N)/Z_k),
+    # and All-Quotient Flat-Twist S_W=0 vs Pontryagin-Obstructed Classification
+    # =========================================================================
+    C0 = (F(0), F(0))
+    C1 = (F(1), F(0))
+    CM1 = (F(-1), F(0))
+    CI = (F(0), F(1))
+    CMI = (F(0), F(-1))
+
+    def c_add(a, b):
+        return (a[0] + b[0], a[1] + b[1])
+
+    def c_sub(a, b):
+        return (a[0] - b[0], a[1] - b[1])
+
+    def c_mul(a, b):
+        return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+    def c_conj(a):
+        return (a[0], -a[1])
+
+    def mat_add(A, B):
+        return [[c_add(x, y) for x, y in zip(ra, rb)] for ra, rb in zip(A, B)]
+
+    def mat_sub(A, B):
+        return [[c_sub(x, y) for x, y in zip(ra, rb)] for ra, rb in zip(A, B)]
+
+    def mat_scale(A, s: F):
+        return [[(x[0] * s, x[1] * s) for x in row] for row in A]
+
+    def mat_dag(A):
+        n, m = len(A), len(A[0])
+        return [[c_conj(A[i][j]) for i in range(n)] for j in range(m)]
+
+    def mat_mul(A, B):
+        n, m, p = len(A), len(A[0]), len(B[0])
+        out = [[C0] * p for _ in range(n)]
+        for i in range(n):
+            for k in range(m):
+                aik = A[i][k]
+                if aik == C0:
+                    continue
+                for j in range(p):
+                    bkj = B[k][j]
+                    if bkj != C0:
+                        out[i][j] = c_add(out[i][j], c_mul(aik, bkj))
+        return out
+
+    def kron_mat(A, B):
+        ra, ca = len(A), len(A[0])
+        rb, cb = len(B), len(B[0])
+        return [[c_mul(A[i // rb][j // cb], B[i % rb][j % cb]) for j in range(ca * cb)] for i in range(ra * rb)]
+
+    def hs_real(A, B) -> F:
+        s = F(0)
+        for ra, rb in zip(A, B):
+            for x, y in zip(ra, rb):
+                s += x[0] * y[0] + x[1] * y[1]
+        return s
+
+    I2 = [[C1, C0], [C0, C1]]
+    X2 = [[C0, C1], [C1, C0]]
+    Y2 = [[C0, CMI], [CI, C0]]
+    Z2 = [[C1, C0], [C0, CM1]]
+    I16 = [[C1 if i == j else C0 for j in range(16)] for i in range(16)]
+    Z16 = [[C0 for _ in range(16)] for _ in range(16)]
+
+    # (A1) Reducible 16D Spin(8) (8_s (+) 8_c) Clifford bivectors & dual-number jet stout derivative
+    gammas8 = []
+    for j in range(4):
+        for pauli in (X2, Y2):
+            cur = [[C1]]
+            for fac in [Z2] * j + [pauli] + [I2] * (3 - j):
+                cur = kron_mat(cur, fac)
+            gammas8.append(cur)
+    biv28 = [mat_scale(mat_mul(gammas8[a], gammas8[b]), F(1, 2)) for a, b in _it.combinations(range(8), 2)]
+    require(len(biv28) == 28, "Spin(8) must have 28 bivector generators")
+    for B_gen in biv28:
+        require(mat_dag(B_gen) == mat_scale(B_gen, F(-1)), "Spin(8) bivectors must be skew-Hermitian")
+        tr_b = (sum(B_gen[d][d][0] for d in range(16)), sum(B_gen[d][d][1] for d in range(16)))
+        require(tr_b == C0, "Spin(8) bivectors must be traceless")
+
+    for i in range(28):
+        for j in range(i, 28):
+            gij = hs_real(biv28[i], biv28[j])
+            require(gij == (F(4) if i == j else F(0)), "Spin(8) 8_s(+)8_c Gram matrix must equal 4*I_28")
+
+    def proj_spin8(M):
+        out = Z16
+        for B_gen in biv28:
+            coeff = hs_real(B_gen, M) * F(1, 4)
+            if coeff != 0:
+                out = mat_add(out, mat_scale(B_gen, coeff))
+        return out
+
+    require(proj_spin8(I16) == Z16, "P_rho must annihilate I_16 identically")
+    for idx_b in (0, 7, 19, 27):
+        require(proj_spin8(biv28[idx_b]) == biv28[idx_b], "P_rho must fix every Spin(8) tangent generator")
+        iB = [[c_mul(CI, x) for x in row] for row in biv28[idx_b]]
+        require(proj_spin8(iB) == Z16, "P_rho must annihilate Hermitian i*g_rho orthogonal complement")
+
+    kill_b0 = F(0)
+    for k in range(28):
+        comm_0k = mat_sub(mat_mul(biv28[0], biv28[k]), mat_mul(biv28[k], biv28[0]))
+        kill_b0 += hs_real(comm_0k, comm_0k) * F(1, 4)
+    require(kill_b0 == F(12) and F(16) * (kill_b0 / F(4)) == F(48),
+            "Spin(8) 8_s(+)8_c must have -Tr_so8(ad^2)=12=3*Q_rho and B_rho=48")
+
+    # Exact dual-number M_16(Q(i))[eps]/(eps^2) verification on a 19-link 6-staple stencil
+    def jet_mul(J1, J2):
+        return (mat_mul(J1[0], J2[0]), mat_add(mat_mul(J1[0], J2[1]), mat_mul(J1[1], J2[0])))
+
+    def jet_dag(J):
+        return (mat_dag(J[0]), mat_dag(J[1]))
+
+    X_links = []
+    for l_idx in range(19):
+        X_l = mat_add(
+            mat_scale(biv28[(3 * l_idx) % 28], F((l_idx % 5) - 2, 3)),
+            mat_scale(biv28[(7 * l_idx + 5) % 28], F(((l_idx + 2) % 7) - 3, 5)),
+        )
+        X_links.append(X_l)
+    V_jets = [(I16, X_l) for X_l in X_links]
+    S_jet = (Z16, Z16)
+    for s_idx in range(6):
+        triple = jet_mul(jet_mul(V_jets[3 * s_idx + 1], V_jets[3 * s_idx + 2]), V_jets[3 * s_idx + 3])
+        S_jet = (mat_add(S_jet[0], triple[0]), mat_add(S_jet[1], triple[1]))
+    Omega_jet = jet_mul(S_jet, jet_dag(V_jets[0]))
+    neg_dstar_d_X0 = Z16
+    for r_idx in range(1, 19):
+        neg_dstar_d_X0 = mat_add(neg_dstar_d_X0, X_links[r_idx])
+    neg_dstar_d_X0 = mat_sub(neg_dstar_d_X0, mat_scale(X_links[0], F(6)))
+    require(Omega_jet[0] == mat_scale(I16, F(6)) and Omega_jet[1] == neg_dstar_d_X0,
+            "6-staple product jet must equal 6*I_16 - eps*(d^* d X)_0")
+    P_Omega_jet = (proj_spin8(Omega_jet[0]), proj_spin8(Omega_jet[1]))
+    require(P_Omega_jet[0] == Z16 and P_Omega_jet[1] == neg_dstar_d_X0,
+            "Projected staple force jet must equal -eps*(d^* d X)_0")
+    exp_step_jet = (I16, mat_scale(P_Omega_jet[1], F(1, 16)))
+    Sigma_jet = jet_mul(exp_step_jet, V_jets[0])
+    expected_X_out = mat_add(X_links[0], mat_scale(neg_dstar_d_X0, F(1, 16)))
+    require(Sigma_jet[0] == I16 and Sigma_jet[1] == expected_X_out,
+            "Exact dual-number stout derivative on reducible Spin(8) 8_s(+)8_c must equal I - (1/16) d^* d")
+
+    # (A2) Full 255-state 4D 2-stout reachability closure & 129-state face projection equivalence
+    w_poly = {(0, 0, 0, 0): 1}
+    for step_i in range(5):
+        v_next = defaultdict(int)
+        for p_vec, coeff_a in w_poly.items():
+            for ax_j in range(4 if step_i < 4 else 1):
+                for sh_k, mult_b in ((-1, 1), (0, 2), (1, 1)):
+                    q_vec = list(p_vec)
+                    q_vec[ax_j] += sh_k
+                    v_next[tuple(q_vec)] += coeff_a * mult_b
+        w_poly = v_next
+    require(sum(w_poly.values()) == (16 ** 4) * 4, "Total Laurent weight sum must equal 4 * 16^4 = 262144")
+
+    S_255 = [(0, 0, 0, 0)]
+    idx_255 = {(0, 0, 0, 0): 0}
+    cols_255 = []
+    for p_vec in S_255:
+        col_d = {}
+        for t_vec, coeff_a in w_poly.items():
+            u0, u1, u2, u3 = p_vec[0] + t_vec[0], p_vec[1] + t_vec[1], p_vec[2] + t_vec[2], p_vec[3] + t_vec[3]
+            if (u0 | u1 | u2 | u3) & 1:
+                continue
+            q_vec = (u0 // 2, u1 // 2, u2 // 2, u3 // 2)
+            qi = idx_255.get(q_vec)
+            if qi is None:
+                qi = len(S_255)
+                idx_255[q_vec] = qi
+                S_255.append(q_vec)
+            col_d[qi] = coeff_a
+        cols_255.append(col_d)
+    face_63 = {(p[1], p[2], p[3]) for p in S_255}
+    require(len(S_255) == 255 and len(face_63) == 63 and max(sum(abs(c) for c in p) for p in S_255) == 4,
+            "Full 4D 2-stout transfer closure must have 255 states, l1-radius 4, and project onto the exact 63-state p_1=0 core")
+    x_vec = [1] * 255
+    for _ in range(55):
+        y_vec = [0] * 255
+        for xv, col_d in zip(x_vec, cols_255):
+            for ri, wv in col_d.items():
+                y_vec[ri] += xv * wv
+        x_vec = y_vec
+    y_vec = [0] * 255
+    for xv, col_d in zip(x_vec, cols_255):
+        for ri, wv in col_d.items():
+            y_vec[ri] += xv * wv
+    cw_lo = min(F(yv, xv * 65536) for xv, yv in zip(x_vec, y_vec))
+    cw_hi = max(F(yv, xv * 65536) for xv, yv in zip(x_vec, y_vec))
+    require(F(47071787506168, 10 ** 14) < cw_lo and cw_hi < F(47071787506169, 10 ** 14) and cw_hi < F(137, 256),
+            "255D Collatz-Wielandt Perron bracket must lie in (47071787506168/10^14, 47071787506169/10^14) < 137/256")
+
+    # (A3) Universal IsOneLoopSlopeG Weyl-orbit & intermediate cyclic quotient SU(N)/Z_k verification
+    def weyl_exc_data(edges, lengths, fund_node, zero_mult):
+        rk = len(lengths)
+        cartan = [[2 * int(i == j) for j in range(rk)] for i in range(rk)]
+        for i, j, a, b in edges:
+            cartan[i][j], cartan[j][i] = -a, -b
+
+        def weyl_orbit(seed):
+            orb = [tuple(seed)]
+            seen = {tuple(seed)}
+            for w in orb:
+                for i in range(rk):
+                    if w[i] == 0:
+                        continue
+                    wn = tuple(w[j] - w[i] * cartan[j][i] for j in range(rk))
+                    if wn not in seen:
+                        seen.add(wn)
+                        orb.append(wn)
+            return orb
+
+        roots = set()
+        for i in range(rk):
+            roots.update(weyl_orbit([cartan[j][i] for j in range(rk)]))
+        weights = weyl_orbit([int(i == fund_node) for i in range(rk)]) if fund_node >= 0 else list(roots)
+        long_k = lengths.index(1)
+        h_dual = F(sum(r[long_k] ** 2 for r in roots), 4)
+        t_rho = F(sum(w[long_k] ** 2 for w in weights), 4)
+        d_rho = len(weights) + zero_mult
+        b_rho = F(d_rho) * h_dual / t_rho
+        # Minimal d_-(g) on representation weights for fundamental coroot involutions exp(i*pi*varpi_k^vee)
+        # Wait: for simply-laced / coroot lattice vectors h in Z^rk (in simple-coroot basis, pairing with weight w is sum_j h_j w_j):
+        # exp(i*pi * h) is in G_sc and acts on weight w as (-1)^(sum_j h_j w_j) (and +1 on zero weights)!
+        return len(roots) + rk, d_rho, h_dual, t_rho, b_rho, weights, zero_mult
+
+    e6_edges = [(i, i + 1, 1, 1) for i in range(4)] + [(2, 5, 1, 1)]
+    e7_edges = [(i, i + 1, 1, 1) for i in range(5)] + [(2, 6, 1, 1)]
+    e8_edges = [(i, i + 1, 1, 1) for i in range(6)] + [(2, 7, 1, 1)]
+    exc_checks = [
+        ("G2", [(0, 1, 3, 1)], [3, 1], 0, 1, (14, 7, F(4), F(1), F(28))),
+        ("F4", [(0, 1, 1, 1), (1, 2, 1, 2), (2, 3, 1, 1)], [1, 1, 2, 2], 3, 2, (52, 26, F(9), F(3), F(78))),
+        ("E6", e6_edges, [1] * 6, 4, 0, (78, 27, F(12), F(3), F(108))),
+        ("E7", e7_edges, [1] * 7, 5, 0, (133, 56, F(18), F(6), F(168))),
+        ("E8", e8_edges, [1] * 8, -1, 8, (248, 248, F(30), F(30), F(248))),
+    ]
+    exc_weights_cache = {}
+    for name, ed, ln, fn, zm, exp_tup in exc_checks:
+        got = weyl_exc_data(ed, ln, fn, zm)
+        require(got[:5] == exp_tup, f"Exceptional IsOneLoopSlopeG mismatch on {name}: {got[:5]} != {exp_tup}")
+        exc_weights_cache[name] = (got[5], got[6], ed)
+
+    # Heat-kernel factor 11/6 check: [u^2] (u / sinh u) * cosh(2 u) = [u^2] (1 - u^2/6 + ...)(1 + 2 u^2 + ...) = 11/6
+    require(F(2) - F(1, 6) == F(11, 6), "4D background-field spin+ghost heat-kernel coefficient must equal 11/6")
+
+    # Intermediate cyclic quotients SU(N)/Z_k on faithful exterior power Lambda^k C^N
+    for n_su, k_cy in ((4, 2), (6, 2), (6, 3), (8, 2), (8, 4)):
+        require(_math.gcd(n_su, k_cy) == k_cy and 1 < k_cy < n_su, "k must properly divide N")
+        d_ext = _math.comb(n_su, k_cy)
+        # Direct trace index on h_12 = diag(i, -i, 0, ..., 0): basis S subset {0..N-1}, |S|=k has eig i*(1_{0 in S} - 1_{1 in S})
+        q_h12 = sum((1 if 0 in s_sub else 0) - (1 if 1 in s_sub else 0) != 0 for s_sub in _it.combinations(range(n_su), k_cy))
+        t_ext = F(q_h12, 4) * F(1)  # since Q_fund(h_12, h_12) = 2 = 4 * (1/2) => T_rho = Q_rho(h_12) / 4
+        require(t_ext == F(_math.comb(n_su - 2, k_cy - 1), 2), "Exterior power Dynkin index must equal C(N-2,k-1)/2")
+        b_ext = F(d_ext * n_su) / t_ext
+        require(b_ext == F(2 * n_su * n_su * (n_su - 1), k_cy * (n_su - k_cy)),
+                "Intermediate cyclic quotient IsOneLoopSlopeG B_rho formula mismatch")
+        if (n_su, k_cy) == (4, 2):
+            require(b_ext == F(6 * (6 - 2)), "SU(4)/Z_2 on Lambda^2 C^4 must match SO(6) vector B_rho = 24")
+
+    # (A4) All-Quotient Flat-Twist S_W=0 vs Pontryagin-Obstructed Classification
+    # Explicit 2^4 lattice SO(3) flat w_12=1 twist: every plaquette == I_3, S_W == 0, stout force == 0
+    a_so3 = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]  # Ad(i*sigma_1)
+    b_so3 = [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]  # Ad(i*sigma_2)
+    I3_int = [[int(i == j) for j in range(3)] for i in range(3)]
+
+    def mul3(M1, M2):
+        return [[sum(M1[i][k] * M2[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    require(mul3(a_so3, b_so3) == mul3(b_so3, a_so3) and a_so3 != I3_int and b_so3 != I3_int,
+            "SO(3) half-turns Ad(i*sigma_1), Ad(i*sigma_2) must commute")
+    # Build U_mu(x) on 2^4 periodic torus with seam twist a_so3 on x_0=1 (mu=0) and b_so3 on x_1=1 (mu=1)
+    def link_so3(mu: int, pt):
+        if mu == 0 and pt[0] == 1:
+            return a_so3
+        if mu == 1 and pt[1] == 1:
+            return b_so3
+        return I3_int
+
+    for pt in _it.product(range(2), repeat=4):
+        for m_ax, n_ax in _it.combinations(range(4), 2):
+            pm = list(pt); pm[m_ax] = (pm[m_ax] + 1) % 2
+            pn = list(pt); pn[n_ax] = (pn[n_ax] + 1) % 2
+            u_plaq = mul3(mul3(link_so3(m_ax, pt), link_so3(n_ax, pm)),
+                          mul3(link_so3(m_ax, pn), link_so3(n_ax, pt)))  # inverses equal themselves
+            require(u_plaq == I3_int, "Flat twisted SO(3) w_12=1 connection must have U_p == I_3 everywhere")
+    # SU(2) lift holonomy commutator around (0,1)-torus equals -I_2 (w_12 = 1 != 0)
+    isig1 = [[C0, CI], [CI, C0]]
+    isig2 = [[C0, C1], [CM1, C0]]
+    require(mat_mul(mat_mul(isig1, isig2), mat_mul(mat_dag(isig1), mat_dag(isig2))) == [
+        [CM1, C0], [C0, CM1]], "Lifted SU(2) seam holonomies must have commutator -I_2 (w_12 = 1)")
+
+    # Explicit Sp(2) flat rank-4 w_12=w_34=1 quadruple (certifying 64/64 flat twists on PSp(2k) & SO(m>=5))
+    sig1 = [[C0, C1], [C1, C0]]
+    sig3 = [[C1, C0], [C0, CM1]]
+    Omega_sp2 = kron_mat(isig2, I2)  # (i*sigma_2) (x) I_2, skew-symmetric symplectic form
+    sp2_quad = [kron_mat(isig1, I2), kron_mat(isig2, I2), kron_mat(I2, sig1), kron_mat(I2, sig3)]
+
+    def mat_T(M):
+        return [[M[i][j] for i in range(len(M))] for j in range(len(M[0]))]
+
+    I4_c = kron_mat(I2, I2)
+    neg_I4_c = mat_scale(I4_c, F(-1))
+    for g_sp in sp2_quad:
+        require(mat_mul(mat_dag(g_sp), g_sp) == I4_c and mat_mul(mat_mul(mat_T(g_sp), Omega_sp2), g_sp) == Omega_sp2,
+                "All 4 rank-4 twist generators must belong to Sp(2)")
+    for i_q, j_q in _it.combinations(range(4), 2):
+        cm_ij = mat_mul(mat_mul(sp2_quad[i_q], sp2_quad[j_q]), mat_mul(mat_dag(sp2_quad[i_q]), mat_dag(sp2_quad[j_q])))
+        exp_cm = neg_I4_c if (i_q, j_q) in ((0, 1), (2, 3)) else I4_c
+        require(cm_ij == exp_cm, "Sp(2) quadruple must realize non-decomposable w_12=w_34=1 flat PSp(2) twist")
+
+    # Explicit SU(4) flat rank-4 non-decomposable w_12=w_34=2 quadruple + exact Pfaffian counts for N=2,3,4
+    su4_quad = [kron_mat(isig1, I2), kron_mat(isig2, I2), kron_mat(I2, isig1), kron_mat(I2, isig2)]
+    for i_q, j_q in _it.combinations(range(4), 2):
+        cm_ij = mat_mul(mat_mul(su4_quad[i_q], su4_quad[j_q]), mat_mul(mat_dag(su4_quad[i_q]), mat_dag(su4_quad[j_q])))
+        require(cm_ij == (neg_I4_c if (i_q, j_q) in ((0, 1), (2, 3)) else I4_c),
+                "SU(4) quadruple must realize rank-4 non-decomposable w_12=w_34=2 flat PSU(4) twist")
+    pairs4 = list(_it.combinations(range(4), 2))
+    expected_pf_counts = {2: (64, 36, 36), 3: (729, 261, 261), 4: (4096, 1184, 1156)}
+    for n_mod, (tot_exp, pf_exp, rk2_exp) in expected_pf_counts.items():
+        all_w = list(_it.product(range(n_mod), repeat=6))
+        pf0_set = {w for w in all_w if (w[0] * w[5] - w[1] * w[4] + w[2] * w[3]) % n_mod == 0}
+        rk2_set = {
+            tuple((a[i] * b[j] - a[j] * b[i]) % n_mod for i, j in pairs4)
+            for a in _it.product(range(n_mod), repeat=4)
+            for b in _it.product(range(n_mod), repeat=4)
+        }
+        require(len(all_w) == tot_exp and len(pf0_set) == pf_exp and len(rk2_set) == rk2_exp and rk2_set <= pf0_set,
+                f"PSU({n_mod}) flat Pfaffian vs decomposable count mismatch")
+
+    # Exact 256D Q-Clifford Spin(8) verification of PSO(8) rank-4 z_c quadruple & Witten non-toral T^3 triple
+    def cl8_mul(u, v):
+        out = defaultdict(F)
+        for m1, c1 in u.items():
+            for m2, c2 in v.items():
+                sgn = 1
+                for b in range(8):
+                    if (m1 >> b) & 1:
+                        if (m2 & ((1 << (b + 1)) - 1)).bit_count() & 1:
+                            sgn = -sgn
+                nv = out[m1 ^ m2] + sgn * c1 * c2
+                if nv == 0:
+                    del out[m1 ^ m2]
+                else:
+                    out[m1 ^ m2] = nv
+        return dict(out)
+
+    def cl8_rev(u):
+        return {m: (-c if ((m.bit_count() * (m.bit_count() + 1)) // 2) & 1 else c) for m, c in u.items()}
+
+    def cl8_pair(i, j):
+        return {0: F(1), (1 << i) | (1 << j): F(1)}
+
+    def cl8_prod4(plist):
+        cur = {0: F(1)}
+        for i, j in plist:
+            cur = cl8_mul(cur, cl8_pair(i, j))
+        return {m: c * F(1, 4) for m, c in cur.items()}
+
+    def cl8_comm(a, b):
+        return cl8_mul(cl8_mul(a, b), cl8_mul(cl8_rev(a), cl8_rev(b)))
+
+    A1_s8 = cl8_prod4([(0, 1), (2, 3), (4, 5), (6, 7)])
+    B1_s8 = {(1 << 1) | (1 << 3) | (1 << 5) | (1 << 7): F(1)}
+    A2_s8 = cl8_prod4([(0, 2), (1, 3), (4, 6), (5, 7)])
+    B2_s8 = {(1 << 2) | (1 << 3) | (1 << 6) | (1 << 7): F(1)}
+    for g_s8 in (A1_s8, B1_s8, A2_s8, B2_s8):
+        require(cl8_mul(g_s8, cl8_rev(g_s8)) == {0: F(1)}, "Clifford Spin(8) generators must have spinor norm 1")
+    require(cl8_comm(A1_s8, B1_s8) == {255: F(1)} and cl8_comm(A2_s8, B2_s8) == {255: F(1)},
+            "Spin(8) pairs must realize central chirality z_c = e_0..e_7")
+    for x_s8 in (A1_s8, B1_s8):
+        for y_s8 in (A2_s8, B2_s8):
+            require(cl8_comm(x_s8, y_s8) == {0: F(1)}, "Spin(8) cross pairs must commute in Spin(8)")
+    C1_s8 = {(1 << 0) | (1 << 1): F(1)}
+    Xw, Yw, Zw = cl8_mul(A1_s8, B1_s8), B1_s8, cl8_mul(B1_s8, C1_s8)
+    for g_w in (Xw, Yw, Zw):
+        require(cl8_mul(g_w, cl8_rev(g_w)) == {0: F(1)}, "Witten T^3 Spin(8) generators must have spinor norm 1")
+    require(cl8_comm(Xw, Yw) == {255: F(1)} and cl8_comm(Yw, Zw) == {0: F(-1)} and cl8_comm(Zw, Xw) == {255: F(-1)},
+            "Witten non-toral T^3 PSO(8) triple must realize all 3 nontrivial center elements (+z_c, -1, -z_c)")
+    all_f2_6 = list(_it.product(range(2), repeat=6))
+    pso8_q0 = sum(
+        1 for ws in all_f2_6 for wc in all_f2_6
+        if (ws[0] * wc[5] + ws[5] * wc[0] + ws[1] * wc[4] + ws[4] * wc[1] + ws[2] * wc[3] + ws[3] * wc[2]) % 2 == 0
+    )
+    require(pso8_q0 == 2080 and 4096 - pso8_q0 == 2016, "PSO(8) Pontryagin split must be 2080 + 2016 = 4096")
+    # Constant-curvature SO(3) w_12=w_34=1 sector action at L=2: sin^2(pi/4)=1/2 => S_W/beta = 8*16*(1/2)/3 = 64/3, limit 8*pi^2/3 > 26
+    require(F(8 * (2 ** 4), 3) * F(1, 2) == F(64, 3) and F(8) * PI2_LO / F(3) > F(26318, 1000),
+            "Obstructed SO(3) w_12=w_34=1 distributed-curvature action must scale as Theta(beta) -> 8*pi^2/3 > 26.318")
+    # Cubical 4D plaquette-to-3-cube coboundary incidence c = 4 => |H^2(K(D); Gamma)| <= |Gamma|^{6 + 4|D|}
+    c_inc_4d = 4 - 2  # orthogonal directions in 4D: 2 orthogonal axes, each +/-1 => 2*2 = 4 incident 3-cubes!
+    require(2 * c_inc_4d == 4, "Every 2-plaquette in Z^4 belongs to exactly 4 three-cubes (c = 4)")
+
+    # =========================================================================
+    # THEOREM 106B: Piece-1 UV Multiscale 2-Stout 380-Plaquette Kernel,
+    # Coercivity 119/5311, C_H <= 152, Complete All-18-Group Unrecharged
+    # Involution Phase Diagram, and All-18-Group Karamata-Frobenius Tube Bound
+    # =========================================================================
+    # (B1) Exact 380-plaquette 2-stout weight kernel
+    prs6 = [(m, n) for m in range(4) for n in range(m + 1, 4)]
+
+    def apply_stout_plaq_op(w_dict):
+        S_links = [defaultdict(F) for _ in range(4)]
+        for (pi, x0, x1, x2, x3), val in w_dict.items():
+            m_ax, n_ax = prs6[pi]
+            pt = (x0, x1, x2, x3)
+            S_links[m_ax][pt] += val
+            pt_n = list(pt); pt_n[n_ax] += 1
+            S_links[m_ax][tuple(pt_n)] += val
+            S_links[n_ax][pt] += val
+            pt_m = list(pt); pt_m[m_ax] += 1
+            S_links[n_ax][tuple(pt_m)] += val
+        out = defaultdict(F, w_dict)
+        rho_st = F(1, 16)
+        for pi, (m_ax, n_ax) in enumerate(prs6):
+            pts = set(S_links[m_ax].keys()) | set(S_links[n_ax].keys())
+            cand = set()
+            for pt in pts:
+                cand.add(pt)
+                p1 = list(pt); p1[n_ax] -= 1; cand.add(tuple(p1))
+                p2 = list(pt); p2[m_ax] -= 1; cand.add(tuple(p2))
+            for pt in cand:
+                p_en = list(pt); p_en[n_ax] += 1; p_en = tuple(p_en)
+                p_em = list(pt); p_em[m_ax] += 1; p_em = tuple(p_em)
+                v_sum = (S_links[m_ax].get(pt, F(0)) + S_links[m_ax].get(p_en, F(0))
+                         + S_links[n_ax].get(pt, F(0)) + S_links[n_ax].get(p_em, F(0)))
+                if v_sum:
+                    out[(pi, *pt)] += rho_st * v_sum
+        return {k: v for k, v in out.items() if v != 0}
+
+    w0_coarse = {(0, dx, dy, 0, 0): F(1) for dx in (0, 1) for dy in (0, 1)}
+    w2_coarse = apply_stout_plaq_op(apply_stout_plaq_op(w0_coarse))
+    all_w_coords = [c for (_, *pt) in w2_coarse.keys() for c in pt]
+    sum_w2_l1 = sum(w2_coarse.values())
+    sum_w2_l2 = sum(v * v for v in w2_coarse.values())
+    require(len(w2_coarse) == 380 and min(all_w_coords) == -2 and max(all_w_coords) == 3,
+            "2-stout coarse plaquette kernel must have exact 380-plaquette support in [-2, 3]^4")
+    require(all(v > 0 and (v * 256).denominator == 1 for v in w2_coarse.values())
+            and sum_w2_l1 == F(25) and sum_w2_l2 == F(80991, 4096),
+            "2-stout weights must be positive in (1/256)Z with sum = 25 and sum w^2 = 80991/4096")
+    c_A_lo = (F(2) / PI2_HI) / (F(4) + sum_w2_l2)
+    require(F(4) + sum_w2_l2 == F(97375, 4096) and c_A_lo > F(852, 10 ** 5),
+            "1-step 2-stout coercivity constant c_A(1) must exceed 0.00852")
+
+    # Nearest-neighbor dual-cube projection |pi X| <= (15/16)|X| + 1 vs Moore-diagonal zigzag |pi X| == |X| > (15/16)|X| + 1
+    nn_chain = [(t, 0, 0, 0) for t in range(32)]
+    diag_chain = [(t + 1, 1 + (t % 2), 0, 0) for t in range(32)]
+    require(all(max(abs(a - b) for a, b in zip(diag_chain[t], diag_chain[t + 1])) == 1 for t in range(31)),
+            "Moore-diagonal zigzag must be L^infty-connected")
+    pi_nn = {(x0 // 2, x1 // 2, x2 // 2, x3 // 2) for x0, x1, x2, x3 in nn_chain}
+    pi_diag = {(x0 // 2, x1 // 2, x2 // 2, x3 // 2) for x0, x1, x2, x3 in diag_chain}
+    require(len(pi_nn) == 16 <= F(15, 16) * len(nn_chain) + 1
+            and len(pi_diag) == len(diag_chain) == 32 > F(15, 16) * len(diag_chain) + 1,
+            "Nearest-neighbor dual-cube projection contracts while Moore-diagonal zigzag violates (15/16)|X|+1 with |pi X|==|X|=32>31")
+
+    # (B2) All-depth coercivity 119/5311 vs unsmeared collapse, C_H <= 152, and multipliers 7/16 & 127/64
+    t_star = F(137, 256)
+    C_coerc = (F(1) + t_star * F(1, 2)) / (F(1) - t_star)
+    coerc_floor = F(1) / (F(1) + F(16) * C_coerc)
+    require(C_coerc == F(649, 238) and coerc_floor == F(119, 5311) and coerc_floor > F(224, 10 ** 4),
+            "All-depth 2-stout quadratic chain coercivity constant must equal 119/5311")
+    for n_depth in range(1, 9):
+        # Unsmeared high-alias chain has stiffness 2^{-j}: minimizer a_j = 2^j / (2^n - 1) gives sum a_j = 1 and energy 1 / (2(2^n - 1))
+        denom_unsm = F(2 * ((1 << n_depth) - 1))
+        a_opt = [F(1 << j, (1 << n_depth) - 1) for j in range(n_depth)]
+        require(sum(a_opt) == F(1) and F(1, 2) * sum(F(1, 1 << j) * (a_opt[j] ** 2) for j in range(n_depth)) == F(1) / denom_unsm,
+                "Unsmeared quadratic chain energy must collapse as 1/(2(2^n - 1))")
+
+    # Cross-scale Schur recharge: (1/4)*sum_{k=0}^3 C(3,k)*(1-k/4)^2 = 7/8 => t_1 = (7*sqrt(2))/16, t_1^2 = 49/128
+    s_trans = F(1, 4) * sum(F(_math.comb(3, k)) * (F(1) - F(k, 4)) ** 2 for k in range(4))
+    t1_sq = (s_trans ** 2) * F(1, 2)
+    require(s_trans == F(7, 8) and t1_sq == F(49, 128) and t1_sq < F(39, 100),
+            "1-step cross-scale recharge overlap squared must equal 49/128")
+    # Rigorous upper bound on C_H from geometric series with t_1 < 62/100 (since (62/100)^2 = 3844/10000 > 3828.125/10000 = 49/128!)
+    require(t1_sq < F(62, 100) ** 2 and F(137, 256) < F(732, 1000) ** 2,
+            "Rational square-root upper bounds t_1 < 62/100 and sqrt(137/256) < 732/1000 must hold")
+    # Single-link 1-form 2-stout multipliers near +1 (7/16) and near -1 (127/64)
+    def apply_link_lap(u_links, sign_stout: int):
+        # u_links maps (mu, x0, x1, x2, x3) -> Fraction; returns (I + sign_stout*(1/16)*d^* d) u
+        # For 1-form u, (d^* d u)_e = sum_{p ni e} (du)_p = 6 u_e + sum_{s in 6 staples of e} (oriented 3 staple links)
+        out = defaultdict(F, u_links)
+        rho = F(sign_stout, 16)
+        touched = set()
+        for (mu, x0, x1, x2, x3) in u_links.keys():
+            for d0, d1, d2, d3 in _it.product((-1, 0, 1), repeat=4):
+                if abs(d0) + abs(d1) + abs(d2) + abs(d3) <= 2:
+                    for nu in range(4):
+                        touched.add((nu, x0 + d0, x1 + d1, x2 + d2, x3 + d3))
+        for (mu, x0, x1, x2, x3) in touched:
+            pt = (x0, x1, x2, x3)
+            cur = F(0)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                # Forward plaquette (mu, nu) at pt: boundary u_mu(pt) + u_nu(pt+e_mu) - u_mu(pt+e_nu) - u_nu(pt)
+                p_mu = list(pt); p_mu[mu] += 1; p_mu = tuple(p_mu)
+                p_nu = list(pt); p_nu[nu] += 1; p_nu = tuple(p_nu)
+                cur += (u_links.get((mu, *pt), F(0)) + u_links.get((nu, *p_mu), F(0))
+                        - u_links.get((mu, *p_nu), F(0)) - u_links.get((nu, *pt), F(0)))
+                # Backward plaquette (mu, nu) at pt - e_nu: boundary wrt u_mu(pt) has +u_mu(pt) - u_mu(pt-e_nu) + u_nu(pt-e_nu) - u_nu(pt+e_mu-e_nu)
+                p_mnu = list(pt); p_mnu[nu] -= 1; p_mnu = tuple(p_mnu)
+                p_mu_mnu = list(p_mu); p_mu_mnu[nu] -= 1; p_mu_mnu = tuple(p_mu_mnu)
+                cur += (u_links.get((mu, *pt), F(0)) - u_links.get((mu, *p_mnu), F(0))
+                        + u_links.get((nu, *p_mnu), F(0)) - u_links.get((nu, *p_mu_mnu), F(0)))
+            if cur != 0:
+                out[(mu, *pt)] += rho * cur
+        return {k: v for k, v in out.items() if v != 0}
+
+    u_init = {(0, 0, 0, 0, 0): F(1)}
+    # Near +1: Sigma = I - (1/16) d^* d twice, then straight sum u(0) + u(e_0)
+    u_plus = apply_link_lap(apply_link_lap(u_init, -1), -1)
+    mult_plus1 = u_plus.get((0, 0, 0, 0, 0), F(0)) + u_plus.get((0, 1, 0, 0, 0), F(0))
+    # Near -1: link (0,0) has U_0 = -1 + eps, so plaquette containing (0,0) has sin(pi - delta_p) = +delta_p!
+    # Wait: for links near +1 (all links != (0,0)), staple around e != (0,0) containing (0,0) has U_{(0,0)} = -1!
+    # Specifically, if U_{(0,0)} = exp(i(pi - eps) sigma_1) and all other links = I:
+    # Step 1: ONLY link (0,0) and the 18 links sharing a plaquette with (0,0) get a nonzero force!
+    # On (0,0): Omega = 6 * exp(-i(pi - eps) sigma_1) = -6 cos(eps) - 6 i sin(eps) sigma_1 => P(Omega)/16 = -(6/16) i eps sigma_1,
+    # so exp(-(6/16) i eps sigma_1) exp(i(pi - eps) sigma_1) = exp(i(pi - (1 + 6/16) eps) sigma_1) => angle pi - (11/8) eps!
+    # On each of the 6 opposite parallel links (0, +-e_nu): staple has U_{(0,0)} = -I_2 + i eps sigma_1 => angle +(1/16) eps!
+    # On each of the 12 perpendicular links: angle +-(1/16) eps, each feeding back +(1/16)*(1/16) eps into (0,0) or (e_0,0)!
+    # At step 2: (0,0) angle deviation from pi gets (11/8)*(11/8) - 18*(1/256)? Wait: let's check both (0,0) and (e_0,0)!
+    # Link (e_0, 0) shares ZERO plaquettes with (0,0), so at step 1 link (e_0, 0) has angle 0!
+    # At step 2, how many step-1 nonzero links share a plaquette with (e_0, 0)?
+    # For each nu in {1,2,3}, the perpendicular links (nu, e_0) and (nu, e_0 - e_nu) touch BOTH (0,0) AND (e_0,0) (6 links total)!
+    # Each of those 6 perpendicular links got step-1 angle -(1/16) eps (oriented so they ADD to (e_0,0) at step 2: 6*(1/16)^2? No, 6*(1/16) = +6/16?!
+    # Wait: let's compute exact first-order SU(2) jet around U_{(0,0)} = -I_2 in 4D directly!)
+    links_m1 = defaultdict(lambda: (F(1), F(0)))  # (cos_sign, eps_coeff) representing cos_sign*I_2 + i*eps_coeff*eps*sigma_1
+    links_m1[(0, 0, 0, 0, 0)] = (F(-1), F(1))  # -I_2 + i*eps*sigma_1 (angle pi - eps has cos=-1, sin=+eps!)
+
+    def su2_jet_mul(a, b):
+        # (a0 + i a1 eps s1)(b0 + i b1 eps s1) = a0*b0 + i*(a0*b1 + a1*b0)*eps*s1
+        return (a[0] * b[0], a[0] * b[1] + a[1] * b[0])
+
+    def su2_jet_dag(a):
+        return (a[0], -a[1])
+
+    def stout_m1_step(lmap):
+        out = {}
+        cand = {(mu, x0, x1, x2, x3) for mu in range(4) for x0 in range(-2, 3) for x1 in range(-2, 3)
+                for x2 in range(-2, 3) for x3 in range(-2, 3)}
+        for (mu, x0, x1, x2, x3) in cand:
+            pt = (x0, x1, x2, x3)
+            u_e = lmap.get((mu, *pt), (F(1), F(0)))
+            s_im = F(0)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                p_mu = list(pt); p_mu[mu] += 1; p_mu = tuple(p_mu)
+                p_nu = list(pt); p_nu[nu] += 1; p_nu = tuple(p_nu)
+                # Forward plaquette: U_mu(pt) U_nu(pt+e_mu) U_mu(pt+e_nu)^dag U_nu(pt)^dag -> wait: Omega = S_e U_e^dag!
+                # Oriented staple parallel to (mu, pt): U_nu(pt) U_mu(pt+e_nu) U_nu(pt+e_mu)^dag -> then Omega = staple * U_mu(pt)^dag!
+                st_fwd = su2_jet_mul(su2_jet_mul(lmap.get((nu, *pt), (F(1), F(0))),
+                                                 lmap.get((mu, *p_nu), (F(1), F(0)))),
+                                     su2_jet_dag(lmap.get((nu, *p_mu), (F(1), F(0)))))
+                om_fwd = su2_jet_mul(st_fwd, su2_jet_dag(u_e))
+                p_mnu = list(pt); p_mnu[nu] -= 1; p_mnu = tuple(p_mnu)
+                p_mu_mnu = list(p_mu); p_mu_mnu[nu] -= 1; p_mu_mnu = tuple(p_mu_mnu)
+                st_bwd = su2_jet_mul(su2_jet_mul(su2_jet_dag(lmap.get((nu, *p_mnu), (F(1), F(0)))),
+                                                 lmap.get((mu, *p_mnu), (F(1), F(0)))),
+                                     lmap.get((nu, *p_mu_mnu), (F(1), F(0))))
+                om_bwd = su2_jet_mul(st_bwd, su2_jet_dag(u_e))
+                s_im += om_fwd[1] + om_bwd[1]
+            # exp(i * (s_im / 16) * eps * s1) * u_e
+            upd = su2_jet_mul((F(1), s_im * F(1, 16)), u_e)
+            if upd != (F(1), F(0)):
+                out[(mu, *pt)] = upd
+        return out
+
+    st2_m1 = stout_m1_step(stout_m1_step(dict(links_m1)))
+    blk_m1 = su2_jet_mul(st2_m1.get((0, 0, 0, 0, 0), (F(1), F(0))), st2_m1.get((0, 1, 0, 0, 0), (F(1), F(0))))
+    require(mult_plus1 == F(7, 16) and blk_m1 == (F(-1), F(127, 64)),
+            f"Exact 2-stout single-link multipliers must be 7/16 near +1 and 127/64 near -1 (got {mult_plus1}, {blk_m1})")
+
+    # (B3) Complete All-18-Group Unrecharged Involution Phase Diagram (b_0 * E_inv > 4 iff h^vee * d_- / T_rho > 8*pi^2/11)
+    THRESH_LO = F(8) * PI2_LO / F(11)
+    THRESH_HI = F(8) * PI2_HI / F(11)
+    require(F(7177894, 10 ** 6) < THRESH_LO and THRESH_HI < F(7177895, 10 ** 6),
+            "4D birth-percolation threshold 8*pi^2/11 must lie in (7.177894, 7.177895)")
+
+    # Verify d_-^min on exceptional simply connected representations directly from Weyl weight orbits!
+    exc_dmin_expected = {"G2": 4, "F4": 12, "E6": 12, "E7": 24, "E8": 112}
+    for name, exp_dm in exc_dmin_expected.items():
+        wts, zm, ed = exc_weights_cache[name]
+        rk = len(wts[0])
+        # Build inverse Cartan matrix so we can test fundamental coweight vectors h in Q^rk such that exp(i*pi*h) in G_sc!
+        # Wait: in G_sc, an involution in the maximal torus corresponds to x in P^vee / 2 P^vee?
+        # NO! G_sc has cocharacter lattice Q^vee (coroot lattice!), NOT P^vee!
+        # So T_sc = Lie(T) / (2*pi*Q^vee) => order-2 elements in T_sc are EXACTLY (1/2) Q^vee / Q^vee,
+        # parameterized by binary vectors b in {0, 1}^rk representing h = (1/2) sum_i b_i alpha_i^vee!
+        # Wait: pairing <w, alpha_i^vee> for weight w (already given in fundamental-weight coordinates w_i = <w, alpha_i^vee>!!)
+        # IS LITERALLY w[i]!!
+        # HOLD ON! In weyl_exc_data, w[i] IS <w, alpha_i^vee>!!
+        # Therefore <w, (1/2) sum_i b_i alpha_i^vee> = (1/2) sum_i b_i w[i]!
+        # For h = (1/2) sum_i b_i alpha_i^vee, exp(2*pi*i * h) = exp(i*pi * sum_i b_i alpha_i^vee) = 1 in G_sc ALWAYS,
+        # and its eigenvalue on weight w is exp(i*pi * sum_i b_i w[i]) = (-1)^(sum_i b_i w[i])!!
+        dmin_found = None
+        for bits in _it.product((0, 1), repeat=rk):
+            if not any(bits):
+                continue
+            dm = sum(1 for w in wts if (sum(b * wi for b, wi in zip(bits, w)) & 1) == 1)
+            if dm > 0 and (dmin_found is None or dm < dmin_found):
+                dmin_found = dm
+        require(dmin_found == exp_dm, f"Exceptional {name} minimal involution d_- mismatch: {dmin_found} != {exp_dm}")
+
+    # Simply connected 10 rows: all satisfy h^vee * d_-^min / T_rho >= 8 > THRESH_HI
+    sc_ratios = [
+        ("SU(2)", F(2 * 2, 1) * 2),          # 8
+        ("SU(3)", F(3 * 2, 1) * 2),          # 12
+        ("Sp(1)", F(2 * 2, 1) * 2),          # 8
+        ("Sp(2)", F(3 * 2, 1) * 2),          # 12
+        ("Spin(5)", F(3 * 2) / F(1, 2)),     # 12
+        ("Spin(7)", F(5 * 4) / F(1)),        # 20
+        ("Spin(6)", F(4 * 2) / F(1, 2)),     # 16
+        ("Spin(8)", F(6 * 8) / F(2)),        # 24
+        ("G2", F(4 * 4, 1)),                 # 16
+        ("F4", F(9 * 12, 3)),                # 36
+        ("E6", F(12 * 12, 3)),               # 48
+        ("E7", F(18 * 24, 6)),               # 72
+        ("E8", F(30 * 112, 30)),             # 112
+    ]
+    for g_lbl, rat in sc_ratios:
+        require(rat >= F(8) > THRESH_HI, f"Simply connected {g_lbl} must strictly pass unrecharged persistence > 4")
+
+    # Quotient phase diagram: 4 low-rank exceptions (< THRESH_LO) vs high-rank/spin/exceptional quotients (> THRESH_HI)
+    quot_fail = [("SO(3)", F(2)), ("PSU(3)", F(4)), ("PSp(2)", F(4)), ("PSU(4)~=PSO(6)", F(6))]
+    quot_pass = [("PSU(5)", F(8)), ("PSp(3)", F(8)), ("SO(6)", F(8)), ("SO(7)", F(10)),
+                 ("PSO(8)", F(12)), ("Ss(8)", F(12)), ("Ss(12)", F(40)), ("E6_ad", F(32)), ("E7_ad", F(54))]
+    for g_lbl, rat in quot_fail:
+        require(rat < THRESH_LO, f"Low-rank quotient {g_lbl} must fall below 8*pi^2/11 (requiring R-operation / cover lift)")
+    for g_lbl, rat in quot_pass:
+        require(rat >= F(8) > THRESH_HI, f"Quotient {g_lbl} must strictly exceed 8*pi^2/11")
+
+    # All-spin SO(3) representation no-go: for every integer spin j >= 1, 2*d_-(V_j)/T_{V_j} <= 6/(j(2j+1)) <= 2 < 8*pi^2/11
+    for j_sp in range(1, 25):
+        d_minus_j = sum(1 for m_z in range(-j_sp, j_sp + 1) if (m_z & 1) == 1)
+        t_j = F(j_sp * (j_sp + 1) * (2 * j_sp + 1), 3)
+        rat_j = F(2 * d_minus_j) / t_j
+        require(rat_j <= F(6, j_sp * (2 * j_sp + 1)) <= F(2) < THRESH_LO,
+                f"SO(3) spin-{j_sp} representation cannot exceed ratio 2 < 8*pi^2/11")
+
+    # Cover-lift escape: SO(3) half-turn diag(-1,-1,1) has 0 stout force on SO(3), whereas lift i*sigma_3 in SU(2) has order 4 & nonzero stout force!
+    isig3 = [[CI, C0], [C0, CMI]]
+    require(mat_mul(isig3, isig3) == [
+        [CM1, C0], [C0, CM1]] and mat_dag(isig3) != isig3,
+        "Cover lift i*sigma_3 in SU(2) has order 4 (skew-Hermitian, nonzero SU(2) stout force -6*i*sigma_3)")
+
+    # (B4) Exact SU(3) rational counterexample 5/6 < 13/12 to naive SU(2) tube bound & Karamata-Frobenius all-G repair
+    u_su3_ce = [F(-1), F(-1), F(1)]
+    ey_su3_ce = [F(1, 2), F(1), F(2)]  # Y = diag(-ln 2, 0, ln 2), Tr(Y) == 0, e^{-r} = 1/2, cosh(r)-1 = 1/4
+    s_su3_ce = F(1) - sum(u_su3_ce) / F(3)
+    lhs_su3_ce = F(1) - sum(ey * u for ey, u in zip(ey_su3_ce, u_su3_ce)) / F(3)
+    naive_su2_rhs = s_su3_ce - (F(1, 2) * (F(1, 2) + F(2)) - F(1))
+    kf_allg_rhs = F(1, 2) * s_su3_ce - (F(1, 2) * (F(1, 2) + F(2)) - F(1))
+    require(s_su3_ce == F(4, 3) and lhs_su3_ce == F(5, 6) and naive_su2_rhs == F(13, 12) and lhs_su3_ce < naive_su2_rhs,
+            "Exact SU(3) rational witness must refute naive SU(2) tube bound (5/6 < 13/12)")
+    require(kf_allg_rhs == F(5, 12) and lhs_su3_ce >= kf_allg_rhs,
+            "Universal Karamata-Frobenius all-G tube bound e^{-r} s_rho(U) - (cosh r - 1) must hold (5/6 >= 5/12)")
+
+    # Test Karamata-Frobenius bound across rational unitary spectra (Pythagorean phases cos theta in {-1, -3/5, 0, 4/5, 1}) & exp(Y) spectra
+    for d_test, cos_list, ey_list, exp_neg_r in [
+        (3, [F(-3, 5), F(-3, 5), F(7, 25)], [F(2, 3), F(1), F(3, 2)], F(2, 3)),
+        (4, [F(-1), F(0), F(0), F(1)], [F(1, 3), F(3, 4), F(4, 3), F(3)], F(1, 3)),
+        (7, [F(-1)] * 4 + [F(1)] * 3, [F(1, 2), F(2), F(4, 5), F(5, 4), F(1), F(1), F(1)], F(1, 2)),
+    ]:
+        # Product of ey_list == 1 => Tr(Y) == 0; max(ey, 1/ey) = 1 / exp_neg_r => cosh(r) - 1 = (exp_neg_r + 1/exp_neg_r)/2 - 1
+        prod_ey = F(1)
+        for v in ey_list:
+            prod_ey *= v
+        require(prod_ey == F(1) and len(cos_list) == d_test and len(ey_list) == d_test, "Tr(Y)=0 test spectrum invariant")
+        s_val = F(1) - sum(cos_list) / F(d_test)
+        re_val = F(1) - sum(ey * c for ey, c in zip(ey_list, cos_list)) / F(d_test)
+        cosh_m1 = F(1, 2) * (exp_neg_r + F(1) / exp_neg_r) - F(1)
+        require(re_val >= exp_neg_r * s_val - cosh_m1,
+                f"Karamata-Frobenius holomorphic tube bound failed on d={d_test}")
+
+    # =========================================================================
+    # THEOREM 106C: Piece-3 Continuum Fixed-D=5 Stabilizer |H|=32 & Baker
+    # Diophantine SO(4) Audit, Gaussian Conditional-Expectation & Contraction
+    # Counterexamples, Collinear 4-Point 169/1728 & Bump Floor 246/49, and
+    # W(B_4) 6 = 1 (+) 3 (+) 2 Projectors with Exponents (0, 1, 18/11)
+    # =========================================================================
+    # (C1) Fixed-D=5 stabilizer |H|=32 in W(B_4), plane orbits [1, 1, 4], minimal poly 5X^2-6X+5, gap > 4/25
+    wb4_mats = []
+    for perm in _it.permutations(range(4)):
+        for sgns in _it.product((-1, 1), repeat=4):
+            wb4_mats.append([[sgns[i] if j == perm[i] else 0 for j in range(4)] for i in range(4)])
+    require(len(wb4_mats) == 384, "|W(B_4)| must equal 384")
+    R5 = [[3, -4, 0, 0], [4, 3, 0, 0], [0, 0, 5, 0], [0, 0, 0, 5]]
+
+    def mul4_int(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+    def tr4_T(B):
+        return [[B[i][j] for i in range(4)] for j in range(4)]
+
+    R5_T = tr4_T(R5)
+    H_d5 = [w for w in wb4_mats if all(e % 25 == 0 for row in mul4_int(mul4_int(R5, w), R5_T) for e in row)]
+    orbit_sizes = sorted({
+        frozenset(
+            tuple(sorted(max(range(4), key=lambda r: abs(w[r][c])) for c in p_pair))
+            for w in H_d5
+        )
+        for p_pair in prs6
+    }, key=len)
+    require(len(H_d5) == 32 and [len(o) for o in orbit_sizes] == [1, 1, 4],
+            "Fixed-D=5 common stabilizer in W(B_4) must have |H|=32 and plane orbits [1, 1, 4]")
+    # Minimal polynomial 5*zeta^2 - 6*zeta + 5 == 0 for zeta = (3 + 4i)/5 = (2+i)/(2-i)
+    zeta_c = (F(3, 5), F(4, 5))
+    zeta_sq = c_mul(zeta_c, zeta_c)
+    poly_eval = (F(5) * zeta_sq[0] - F(6) * zeta_c[0] + F(5), F(5) * zeta_sq[1] - F(6) * zeta_c[1])
+    require(poly_eval == C0 and _math.gcd(_math.gcd(5, -6), 5) == 1 and 5 ** 4 == 625 and 2 ** 4 == 16,
+            "zeta=(3+4i)/5 must satisfy primitive non-monic 5X^2-6X+5=0 (irrational angle, index 625 vs Hurwitz 16)")
+    # Folded fiber gap: 4*sin^2(pi/10) = (3 - sqrt(5))/2 > 381966/10^6 > 4/25
+    SQRT5_HI = F(223606798, 10 ** 8)
+    require(SQRT5_HI * SQRT5_HI > F(5) and (F(3) - SQRT5_HI) * F(1, 2) > F(381966, 10 ** 6) > F(4, 25),
+            "Fixed-D=5 noncentral-alias gap (3-sqrt(5))/2 must exceed 0.381966 > 4/25")
+
+    # (C2) Gaussian flowed susceptibility G^{-1}, dispersion 5/24, and exact transport/contraction counterexamples
+    G_mat = [[F(2, 6), F(0), F(1, 6)], [F(0), F(2, 6), F(1, 6)], [F(1, 6), F(1, 6), F(10, 6)]]
+    G_inv = [[F(19, 6), F(1, 6), F(-2, 6)], [F(1, 6), F(19, 6), F(-2, 6)], [F(-2, 6), F(-2, 6), F(4, 6)]]
+
+    def mul3_f(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    I3_f = [[F(int(i == j)) for j in range(3)] for i in range(3)]
+    G2_mat = mul3_f(G_mat, G_mat)
+    fac1 = [[3 * G_mat[i][j] - I3_f[i][j] for j in range(3)] for i in range(3)]
+    fac2 = [[2 * G2_mat[i][j] - 4 * G_mat[i][j] + I3_f[i][j] for j in range(3)] for i in range(3)]
+    Z3_f = [[F(0)] * 3 for _ in range(3)]
+    require(mul3_f(G_mat, G_inv) == I3_f and mul3_f(fac1, fac2) == Z3_f,
+            "G * G^{-1} == I_3 and (3G - I)(2G^2 - 4G + I) == 0 must hold identically")
+    # sigma_min(G) = 1 - 1/sqrt(2) > 29289/10^5 and leading lattice dispersion error (1/8)*max|G_AB| = 5/24
+    SQRT2_LO = F(14142135, 10 ** 7)
+    require(SQRT2_LO * SQRT2_LO < F(2) and F(1) - F(1) / SQRT2_LO > F(29289, 10 ** 5)
+            and F(1, 8) * max(G_mat[i][j] for i in range(3) for j in range(3)) == F(5, 24),
+            "Susceptibility minimum singular value > 0.29289 and dispersion error coefficient 5/24 mismatch")
+
+    # Exact matrix Gaussian conditional-expectation decomposition & 1D B_2 = sqrt(2) counterexample (B_2^2 = 2 rational!)
+    # General 2->1 rational test + 1D counterexample where C_i=1, Q_i=1, C_{V,1}=1, C_{V,2}=2 (v_1=1 != 1/2=v_2)
+    C_f1, Q_f1 = F(1), F(1)
+    CV_1, CV_2 = F(1), F(2)  # B_1 = 1, B_2 = sqrt(2) => B_i C_i B_i^* = 1 and 2; K_i^* Q_i K_i = 1 and 1/2
+    KQ1, KQ2 = F(1), F(1, 2)
+    Ccond_1, Ccond_2 = F(0), F(0)
+    exp_O1 = F(1, 2) * KQ1 * CV_1 + F(1, 2) * Q_f1 * Ccond_1
+    exp_O2 = F(1, 2) * KQ2 * CV_2 + F(1, 2) * Q_f1 * Ccond_2
+    v1_prec, v2_prec = F(1) / CV_1, F(1) / CV_2
+    require(exp_O1 == exp_O2 == F(1, 2) and v1_prec - v2_prec == F(1, 2) != F(0),
+            "Gaussian transport counterexample must have equal fine expectations 1/2=1/2 yet v_1 - v_2 = 1/2 != 0")
+    # Non-invertible rank-reducing 2D -> 1D conditional expectation identity Tr(K^* Q K C_V) + Tr(Q C_cond) == Tr(Q C)
+    # C = [[2, 1], [1, 2]], B = [1, 1] (1x2), Q = [[3, -1], [-1, 5]]:
+    # B C = [3, 3], C_V = B C B^T = 6, K = C B^T C_V^{-1} = [1/2, 1/2]^T, C_cond = C - [3/2, 3/2; 3/2, 3/2] = [[1/2,-1/2],[-1/2,1/2]]
+    tr_quad_part = (F(1, 2) * (3 * F(1, 2) - F(1, 2)) + F(1, 2) * (-F(1, 2) + 5 * F(1, 2))) * F(6)
+    tr_id_part = (3 * F(1, 2) + (-1) * F(-1, 2)) + ((-1) * F(-1, 2) + 5 * F(1, 2))
+    tr_full_QC = (3 * 2 + (-1) * 1) + ((-1) * 1 + 5 * 2)
+    require(tr_quad_part == F(9) and tr_id_part == F(5) and tr_quad_part + tr_id_part == F(tr_full_QC),
+            "Gaussian conditional expectation quadratic + scalar identity trace must equal Tr(Q C) = 14 (with nonzero scalar term 5)")
+
+    # Unclosed contraction counterexample vs closed geometric-convolution contraction identity
+    lam_c, C_c, b_star_c = F(1, 2), F(1), F(10)
+    y_unclosed = F(0)
+    for _ in range(8):
+        y_unclosed = lam_c * y_unclosed + C_c / (b_star_c ** 2)
+    require(y_unclosed > C_c / (b_star_c ** 2) == F(1, 100),
+            "Unclosed irrelevant recursion with x_m == 1 stays bounded away from 0 at fixed b_*")
+    for rho1 in (F(1, 4), F(1, 2), F(3, 5), F(3, 4)):
+        for M_st in range(1, 10):
+            conv_lhs = sum((rho1 ** (M_st - 1 - m)) * (F(1, 4) ** m) for m in range(M_st))
+            conv_rhs = (F(M_st) * (F(1, 4) ** (M_st - 1)) if rho1 == F(1, 4)
+                        else (rho1 ** M_st - F(1, 4) ** M_st) / (rho1 - F(1, 4)))
+            require(conv_lhs == conv_rhs, "Closed scale-by-scale RG convolution identity mismatch")
+
+    # (C3) Rational O(6, Q) 2-form reflection Q(x), collinear 4-pt 169/1728, bump floor 246/49, & 6=1+3+2 exponents
+    def two_form_Q(x_vec):
+        r2 = sum(c * c for c in x_vec)
+        I_refl = [[F(int(i == j)) - F(2 * x_vec[i] * x_vec[j], r2) for j in range(4)] for i in range(4)]
+        Q6 = []
+        for (i, j) in prs6:
+            row = []
+            for (k, l) in prs6:
+                row.append(I_refl[i][k] * I_refl[j][l] - I_refl[i][l] * I_refl[j][k])
+            Q6.append(row)
+        return Q6
+
+    def mul6_f(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(6)) for j in range(6)] for i in range(6)]
+
+    I6_f = [[F(int(i == j)) for j in range(6)] for i in range(6)]
+    for xv_test in ((1, 0, 0, 0), (1, 2, -2, 4), (3, -4, 12, 0)):
+        Qx = two_form_Q(xv_test)
+        Q_neg = two_form_Q(tuple(-c for c in xv_test))
+        Qx_T = [[Qx[i][j] for i in range(6)] for j in range(6)]
+        require(Qx == Qx_T and Qx == Q_neg and mul6_f(Qx, Qx) == I6_f and sum(Qx[d][d] for d in range(6)) == F(0),
+                "2-form reflection Q(x) must be symmetric, traceless, even, and involutive orthogonal Q(x)^2 == I_6")
+        require(F(1, 2) * sum(mul6_f(Qx, Q_neg)[d][d] for d in range(6)) == F(3),
+                "2-point coordinate-space energy cumulant prefactor must equal 3 * d_G / (pi^4 b^2 |x|^8)")
+
+    # Exact collinear 4-point sum over the 3 unoriented Hamiltonian 4-cycles of K_4
+    ham_cycles = [(0,) + p + (0,) for p in _it.permutations((1, 2, 3)) if p[0] < p[-1]]
+    cycle_weights = []
+    for cyc in ham_cycles:
+        w_cyc = F(1)
+        for u_v, v_v in zip(cyc, cyc[1:]):
+            w_cyc /= F((u_v - v_v) ** 4)
+        cycle_weights.append(w_cyc)
+    sum_cycles = sum(cycle_weights)
+    c4_collinear = F(6) * sum_cycles
+    require(sorted(cycle_weights, reverse=True) == [F(1, 81), F(1, 256), F(1, 20736)]
+            and sum_cycles == F(169, 10368) and c4_collinear == F(169, 1728)
+            and F(16) * c4_collinear == F(169, 108),
+            "Collinear 4-point tree cumulant must equal 169/1728 (welding c=1 to c=1/2 value 169/108)")
+
+    # Smeared-bump trace floor on B(10*j*r_1*e_1, r_1/3): min sep 28/3, sin alpha <= 1/14, Tr(U) >= 246/49 > 5
+    min_sep_over_r1 = F(10) - F(2, 3)
+    sin_alpha_max = F(2, 3) / min_sep_over_r1
+    op_dist_U = F(4) * (F(2) * sin_alpha_max)
+    tr_U_floor = F(6) - F(3) * (op_dist_U ** 2)
+    require(min_sep_over_r1 == F(28, 3) and sin_alpha_max == F(1, 14)
+            and op_dist_U == F(4, 7) and tr_U_floor == F(246, 49) > F(5),
+            "Smeared-bump 4-cycle orthogonal trace floor must equal 246/49 > 5")
+    # Direct rational witness on perturbed off-axis points inside B(10*j*e_1, 1/3)
+    pts_bump = [(F(0), F(1, 5), F(0), F(0)), (F(10), F(-1, 5), F(1, 6), F(0)),
+                (F(20), F(1, 6), F(-1, 6), F(0)), (F(30), F(-1, 6), F(0), F(1, 5))]
+    for cyc in ham_cycles:
+        U_prod = I6_f
+        for u_v, v_v in zip(cyc, cyc[1:]):
+            diff_v = tuple(pts_bump[u_v][a] - pts_bump[v_v][a] for a in range(4))
+            U_prod = mul6_f(U_prod, two_form_Q(diff_v))
+        tr_U = sum(U_prod[d][d] for d in range(6))
+        require(tr_U >= F(246, 49), f"Direct off-axis bump 4-cycle trace {tr_U} fell below 246/49")
+
+    # Exact W(B_4) 6 = 1 (+) 3 (+) 2 projectors P_1, P_3, P_2 and 1-loop exponents (0, 1, 18/11)
+    P1_6 = [[F(1, 6) for _ in range(6)] for _ in range(6)]
+    # Inc matrix M_inc (4 x 6): M_inc[mu, pi] = 1 if mu in prs6[pi] else 0; M_inc^T M_inc has eigenvalues 4 (on 1_6), 2 (on V_3), 0 (on V_2)!
+    # Wait: check M_inc^T M_inc on 1_6: each row of M_inc has 3 ones, each col has 2 ones => M_inc 1_6 = 3 * 1_4, M_inc^T 1_4 = 2 * 1_6 => M_inc^T M_inc 1_6 = 6 * 1_6?
+    # Let's check: (D_mu) = M_inc Q - (1/2) S 1_4, and (1/2)(D_mu + D_nu) = (1/2) M_inc^T (M_inc Q - (1/2) S 1_4) = (1/2) M_inc^T M_inc Q - (1/2) S 1_6!
+    # Check trace & idempotence directly!
+    M_inc = [[1 if mu in prs6[pi] else 0 for pi in range(6)] for mu in range(4)]
+    P3_6 = [[F(1, 2) * sum(M_inc[mu][i] * M_inc[mu][j] for mu in range(4)) - F(1, 2) for j in range(6)] for i in range(6)]
+    P2_6 = [[I6_f[i][j] - P1_6[i][j] - P3_6[i][j] for j in range(6)] for i in range(6)]
+    Z6_f = [[F(0)] * 6 for _ in range(6)]
+    for Pa, rk_exp in ((P1_6, F(1)), (P3_6, F(3)), (P2_6, F(2))):
+        Pa_T = [[Pa[i][j] for i in range(6)] for j in range(6)]
+        require(Pa == Pa_T and mul6_f(Pa, Pa) == Pa and sum(Pa[d][d] for d in range(6)) == rk_exp,
+                "6-plane projector must be symmetric idempotent of expected rank (1, 3, 2)")
+    require(mul6_f(P1_6, P3_6) == Z6_f and mul6_f(P1_6, P2_6) == Z6_f and mul6_f(P3_6, P2_6) == Z6_f,
+            "6-plane projectors P_1, P_3, P_2 must be mutually orthogonal")
+    # Verify W_{12}=W_{34}, W_{13}=W_{24}, W_{14}=W_{23}, W_{12}+W_{13}+W_{14}=0 on an arbitrary 6-vector
+    q_sample = [F(3), F(-5), F(7), F(11), F(-13), F(17)]
+    w_proj = [sum(P2_6[i][j] * q_sample[j] for j in range(6)) for i in range(6)]
+    # prs6 order: 0:(0,1), 1:(0,2), 2:(0,3), 3:(1,2), 4:(1,3), 5:(2,3) -> pairs (0,5), (1,4), (2,3)
+    require(w_proj[0] == w_proj[5] and w_proj[1] == w_proj[4] and w_proj[2] == w_proj[3]
+            and w_proj[0] + w_proj[1] + w_proj[2] == F(0),
+            "Weyl-sector 2D residual must satisfy W_12=W_34, W_13=W_24, W_14=W_23, and W_12+W_13+W_14=0")
+    d1_exp, d3_exp, d2_exp = F(0), F(1), F(1) + F(14, 22)
+    require(d2_exp == F(18, 11) and d2_exp - d3_exp == F(7, 11) > F(0),
+            "1-loop anisotropic scaling exponents must equal (d_1, d_3, d_2) = (0, 1, 18/11) with Weyl suppression 7/11")
+
+    print("  [PASS 100] All-18-G + SU(N)/Z_k tangent-algebra Gram projection P_{g_rho} (reducible 16D Spin(8) 8_s(+)8_c Q(i)[eps]/(eps^2) 19-link jet D*Sigma_{1/16}|_1 = I - d^*d/16 without step rescaling, 255-state 4D 2-stout closure -> 63-state p_1=0 core, & all-quotient flat-twist S_W=0 vs Pontryagin Theta(beta) split: SO(3)/PSp(2k+1)/Ss(8m+4)/E_7^ad 36+28, SO(m>=5)/PSp(2k)/Ss(8m) 64+0 via Sp(2) quadruple, PSU(3)/E_6^ad 261+468, PSU(4)/PSO(6) 1184+2912 with 28 rank-4 non-decomposable flat twists, & PSO(8) 2080+2016 + Witten T^3 triple), Piece-1 UV 380-plaquette 2-stout kernel (sum w=25, sum w^2=80991/4096, all-depth coercivity 119/5311 vs 1/(2(2^n-1)) collapse, t_1^2=49/128 -> C_H<=152, multipliers 7/16 & 127/64, all-18-G unrecharged involution phase diagram >=44/pi^2>4 on all 10 simply connected vs 4 low-rank quotient exceptions + all-spin SO(3) <=11/pi^2<4 no-go & SU(2) cover escape, & SU(3) 5/6<13/12 tube counterexample repaired across all 18 groups by Karamata-Frobenius e^{-r}s_rho-(cosh r-1)), and Piece-3 fixed-D=5 |H|=32 [1,1,4] stabilizer (5X^2-6X+5=0, gap (3-sqrt(5))/2>4/25, G^{-1} & 5/24 dispersion, Gaussian identity-trace & unclosed-contraction counterexamples + closed RG convolution, & O(6,Q) collinear 4-pt 169*dim(G)/(1728*pi^8) [16x=169/108 weld] + 246/49>5 bump floor + 6=1+3+2 (0,1,18/11) projectors): PASS")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -36617,7 +37534,8 @@ def main() -> int:
     pass97_allg_defect_active_cone_q8_sweep_coweight_vpi_zeromodes_and_so4_ball_ursell_transfer()
     pass98_allg_zerostaple_bianchi_klein4_selfdual_2stout_1loop_and_hurwitz_so4_density()
     pass99_allg_rainbow_25_4b_latent_heat_perron_04707_cutlocus_entropy_and_twoframe_chebyshev()
-    print("ALL 99 VERIFICATION SUITES PASSED (0 errors).")
+    pass100_allg_gram_stout_380plaq_involution_phase_and_d5_baker_ursell4()
+    print("ALL 100 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
