@@ -80,12 +80,12 @@ theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ} {V : (r : ℝ) → Tange
       f t • AtlasChart.field c (deriv (chartField c γ V) t + Γ (chartField c γ V t) v) (γ t)
   rw [he,hr.deriv]
   apply (AtlasChart.deriv_invertible c hc hp).injective
-  rw [map_add,map_smul,map_smul,AtlasChart.push_field c hc _ hp,AtlasChart.push_field c hc _ hp]
-  change f t • deriv (chartField c γ V) t + deriv f t • chartField c γ V t +
-    Γ (f t • chartField c γ V t) v =
+  simp only [map_add,map_smul,ContinuousLinearMap.smul_apply,AtlasChart.push_field c hc _ hp]
+  change (f t • deriv (chartField c γ V) t + deriv f t • chartField c γ V t +
+    f t • Γ (chartField c γ V t) v : E) =
     deriv f t • chartField c γ V t +
       f t • (deriv (chartField c γ V) t + Γ (chartField c γ V t) v)
-  rw [map_smul,ContinuousLinearMap.smul_apply,smul_add]
+  rw [smul_add]
   abel
 
 /-- The actual squared velocity vector is a parallel field along any
