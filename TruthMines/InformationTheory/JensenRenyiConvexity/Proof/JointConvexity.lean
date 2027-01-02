@@ -1,6 +1,11 @@
 module
 
-public import TruthMines.Results.JensenRenyiConvexity.Basic
+public import TruthMines.InformationTheory.JensenRenyiConvexity.Statement
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.Basic
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Joint convexity of the classical Jensen–Rényi entropy difference
@@ -22,7 +27,7 @@ jointly convex on pairs of probability vectors exactly when `α = 1`.
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 open Real Finset
 
@@ -392,4 +397,4 @@ theorem jensenRenyi_convexOn_iff {α : ℝ} (hα : 0 < α) (hι : 3 ≤ Fintype.
   · rintro rfl
     exact jensenRenyi_one_convexOn
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity

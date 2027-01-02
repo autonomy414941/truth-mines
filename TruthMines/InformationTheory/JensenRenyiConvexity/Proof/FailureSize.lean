@@ -1,6 +1,14 @@
 module
 
-public import TruthMines.Results.JensenRenyiConvexity.DefectBounds
+public import TruthMines.InformationTheory.JensenRenyiConvexity.Statement
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.Basic
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.JointConvexity
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.DefectBounds
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # The size of the failure of joint convexity: Theorem 2
@@ -24,7 +32,7 @@ disjoint blocks of `⌊d / 2⌋` symbols.
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 open Real Finset
 
@@ -310,4 +318,4 @@ theorem exists_abs_maxConvexityDefect_sub_le {α : ℝ} (hα0 : 0 < α) (hα1 : 
     rw [abs_le]
     constructor <;> linarith
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity

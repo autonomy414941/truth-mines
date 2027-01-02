@@ -4,7 +4,7 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Algebra.BigOperators.Field
-public import TruthMines.Results.JensenRenyiConvexity.Statement
+public import TruthMines.InformationTheory.JensenRenyiConvexity.Statement
 
 /-!
 # Basic facts about Rényi power sums
@@ -18,7 +18,7 @@ mass and a disjoint uniform block (equation (1) of the source), and elementary b
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 open Real Finset
 
@@ -289,4 +289,4 @@ lemma logCoshGap_bounds {b m : ℝ} (hb : 0 < b) (hm : 1 ≤ m) :
   · rw [div_le_iff₀ hb]
     linarith
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity
