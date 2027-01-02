@@ -28,6 +28,7 @@ namespace TruthMines.Results.StaticDeSitterSimpleRicciRigidity.RoundJacobi
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 /-- Two actual unit orthogonal vectors are a basis of their
 two-dimensional positive plane. -/
 theorem unitPair_basis (B : E →L[ℝ] E →L[ℝ] ℝ) (_sym : ∀ u v,B u v=B v u)
