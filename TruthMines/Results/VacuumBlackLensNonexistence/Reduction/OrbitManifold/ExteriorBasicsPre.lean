@@ -86,13 +86,6 @@ theorem heq_of_eq_rec {α : Type*} {a b : α} {motive : (x : α) → a = x → T
     (x : motive a rfl) (h : a = b) : HEq (@Eq.rec α a motive x b h) x := by
   cases h; rfl
 
-private theorem transport_vec_coe_symm
-    {EB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-    [TopologicalSpace B] [ChartedSpace EB B]
-    {p q : B} (h : q = p) (v : TangentSpace 𝓘(ℝ, EB) p) :
-    @Eq EB (h ▸ v : TangentSpace 𝓘(ℝ, EB) q) v := by
-  subst h; rfl
-
 theorem transport_clm_apply
     {EB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
     [TopologicalSpace B] [ChartedSpace EB B]
@@ -100,14 +93,6 @@ theorem transport_clm_apply
     (L : TangentSpace 𝓘(ℝ, EB) p →L[ℝ] TangentSpace 𝓘(ℝ, EB) r)
     (v : TangentSpace 𝓘(ℝ, EB) p) :
     @Eq EB ((h.symm ▸ L : TangentSpace 𝓘(ℝ, EB) p →L[ℝ] TangentSpace 𝓘(ℝ, EB) q) v) (L v) := by
-  subst h; rfl
-
-private theorem transport_clm_id_apply
-    {EB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-    [TopologicalSpace B] [ChartedSpace EB B]
-    {p q : B} (h : q = p) (v : TangentSpace 𝓘(ℝ, EB) p) :
-    @Eq EB ((h ▸ ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, EB) p) :
-      TangentSpace 𝓘(ℝ, EB) p →L[ℝ] TangentSpace 𝓘(ℝ, EB) q) v) v := by
   subst h; rfl
 
 theorem mfderiv_apply_coe_eq_of_point_eq

@@ -541,10 +541,6 @@ theorem continuous_covProjM (S : SmoothVacuumBlackHoleExterior) :
     Continuous (covProjM S) :=
   continuous_subtype_val.comp (continuous_covProj S)
 
-theorem isCoveringMap_covProj (S : SmoothVacuumBlackHoleExterior) :
-    IsCoveringMap (covProj S) :=
-  SubgroupCover.isCoveringMap_proj (X := S.exterior) (x₀ := baseExtPt S) (H := ⊥)
-
 /-- Continuous local section `U → UnivCov S` onto `SubgroupCover.basicOpen U q` for any
 elementary open `U ⊆ S.exterior` with `covProj S q ∈ U`. -/
 def sectionBasicOpen (S : SmoothVacuumBlackHoleExterior)
@@ -1412,10 +1408,6 @@ theorem DCov_ricci_zero (S : SmoothVacuumBlackHoleExterior) (p : UnivCov S)
   change ricciTensor D_M hsM htM (covProjM S p) (e u) (e v) = 0
   rw [hVacM (covProjM S p)]; rfl
 
-theorem gCov_isVacuum (S : SmoothVacuumBlackHoleExterior) : (gCov S).IsVacuum :=
-  ⟨DCov S, DCov_compatible S, DCov_torsion S, DCov_smooth S, fun p => by
-    ext u v; exact DCov_ricci_zero S p u v⟩
-
 /-! ## Section 5: Lifted Stationary Flow, End Sheets, Curve Lifting, and Global Hyperbolicity -/
 
 /-- Stationary flow orbit path `τ ∈ [0, 1] ↦ stationFlow (τ * s) x` inside `S.exterior`. -/
@@ -1551,10 +1543,6 @@ theorem stationFlowCov_add (S : SmoothVacuumBlackHoleExterior) (s t : ℝ) (q : 
   rw [subgroupCover_mk_eq_of_path_homotopic S hx γ (stationOrbitPath S (s + t) x)
         ((stationOrbitPath S t x).trans (stationOrbitPath S s xt)) hhom_orb,
       Path.Homotopic.Quotient.mk_trans, ← Path.Homotopic.Quotient.trans_assoc]
-
-theorem stationFlowCov_neg_cancel (S : SmoothVacuumBlackHoleExterior) (s : ℝ) (q : UnivCov S) :
-    stationFlowCov S (-s) (stationFlowCov S s q) = q := by
-  rw [← stationFlowCov_add, neg_add_cancel, stationFlowCov_zero]
 
 /-- Rectangle homotopy in `S.exterior`: for any path `δ : Path x y` in `S.exterior` and `s : ℝ`,
 `δ.trans (stationOrbitPath S s y)` is homotopic to `(stationOrbitPath S s x).trans (ψ_s ∘ δ)`. -/

@@ -122,10 +122,6 @@ theorem HorB_eq_compl_range_inclIntToAll (S : SmoothVacuumBlackHoleExterior) :
   · rintro ⟨p, ⟨q, hq⟩, rfl⟩
     exact ⟨q, congrArg (qAll S) (Subtype.ext hq)⟩
 
-theorem isClosed_HorB (S : SmoothVacuumBlackHoleExterior) : IsClosed (HorB S) := by
-  rw [HorB_eq_compl_range_inclIntToAll]
-  exact (inclIntToAll_isOpenEmbedding S).isOpen_range.isClosed_compl
-
 private theorem axisCorners_closed (S : SmoothVacuumBlackHoleExterior) :
     IsClosed (axisCorners S) := by
   have heq : axisCorners S =
@@ -241,9 +237,6 @@ theorem isCompact_CornerB (S : SmoothVacuumBlackHoleExterior) : IsCompact (Corne
       exact ⟨⟨p, hp_cor.1⟩, hp_cor, by simp [f, hp_cor.1]⟩
   rw [heq]
   exact ((axisCorners_finite S).image f).isCompact
-
-theorem isClosed_CornerB (S : SmoothVacuumBlackHoleExterior) : IsClosed (CornerB S) :=
-  (isCompact_CornerB S).isClosed
 
 theorem disjoint_HorB_CornerB (S : SmoothVacuumBlackHoleExterior) :
     Disjoint (HorB S) (CornerB S) := by
@@ -1030,10 +1023,6 @@ theorem tip_not_mem_openInner (s₁ s₂ : StubIdx F_cor) : st.tip s₁ ∉ st.o
 theorem isConnected_openInner (s : StubIdx F_cor) : IsConnected (st.openInner s) :=
   (isConnected_Ioo (by norm_num : (0 : ℝ) < 1 / 2)).image (st.φ s)
     ((st.φ_cont s).mono fun _ ht => ⟨ht.1, lt_trans ht.2 (by norm_num)⟩)
-
-theorem isConnected_inner (s : StubIdx F_cor) : IsConnected (st.inner s) :=
-  (isConnected_Ioc (by norm_num : (0 : ℝ) < 1 / 2)).image (st.φ s)
-    ((st.φ_cont s).mono fun _ ht => ⟨ht.1, lt_of_le_of_lt ht.2 (by norm_num)⟩)
 
 theorem openInner_subset_axisComp_tip (s : StubIdx F_cor) :
     st.openInner s ⊆ AxisComp S (st.tip s) := by

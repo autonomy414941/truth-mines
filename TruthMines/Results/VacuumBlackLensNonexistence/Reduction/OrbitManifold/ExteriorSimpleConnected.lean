@@ -93,24 +93,9 @@ def endSheetOpenPartialHomeo (S : SmoothVacuumBlackHoleExterior) (q : UnivCov S)
       coord5ToEuc5.symm.continuous.continuousOn (fun _ hy => hy)
 
 @[simp]
-theorem endSheetOpenPartialHomeo_source (S : SmoothVacuumBlackHoleExterior)
-    (q : UnivCov S) (hq : covProj S q ∈ extEndSet S) :
-    (endSheetOpenPartialHomeo S q hq).source = endSheet S q := rfl
-
-@[simp]
-theorem endSheetOpenPartialHomeo_target (S : SmoothVacuumBlackHoleExterior)
-    (q : UnivCov S) (hq : covProj S q ∈ extEndSet S) :
-    (endSheetOpenPartialHomeo S q hq).target = coord5ToEuc5.symm ⁻¹' endDomain S.R_end := rfl
-
-@[simp]
 theorem endSheetOpenPartialHomeo_apply (S : SmoothVacuumBlackHoleExterior)
     (q : UnivCov S) (hq : covProj S q ∈ extEndSet S) (w : UnivCov S) :
     endSheetOpenPartialHomeo S q hq w = coord5ToEuc5 (S.endChartInv (covProjM S w)) := rfl
-
-@[simp]
-theorem endSheetOpenPartialHomeo_symm_apply (S : SmoothVacuumBlackHoleExterior)
-    (q : UnivCov S) (hq : covProj S q ∈ extEndSet S) (y : OrbitSpace.Model5) :
-    (endSheetOpenPartialHomeo S q hq).symm y = endSheetChart S q hq (coord5ToEuc5.symm y) := rfl
 
 theorem endSheetOpenPartialHomeo_mem_maximalAtlas (S : SmoothVacuumBlackHoleExterior)
     (q : UnivCov S) (hq : covProj S q ∈ extEndSet S) :

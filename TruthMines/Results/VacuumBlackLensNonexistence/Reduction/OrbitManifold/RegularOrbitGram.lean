@@ -936,10 +936,6 @@ def gMusicalEquiv (S : SmoothVacuumBlackHoleExterior) (p : S.M) :
     (LinearMap.toContinuousLinearMap : Module.Dual ℝ (TangentSpace IC₅ p) ≃ₗ[ℝ]
       (TangentSpace IC₅ p →L[ℝ] ℝ))).toContinuousLinearEquiv
 
-theorem gMusicalEquiv_apply (S : SmoothVacuumBlackHoleExterior) (p : S.M)
-    (u v : TangentSpace IC₅ p) :
-    gMusicalEquiv S p u v = S.g.form p u v := rfl
-
 theorem form_gMusicalEquiv_symm (S : SmoothVacuumBlackHoleExterior) (p : S.M)
     (α : TangentSpace IC₅ p →L[ℝ] ℝ) (v : TangentSpace IC₅ p) :
     S.g.form p ((gMusicalEquiv S p).symm α) v = α v := by

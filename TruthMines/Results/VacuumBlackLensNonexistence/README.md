@@ -93,29 +93,41 @@ torus-gluing label, exterior simple-connectivity hypothesis, regular-orbit Killi
 signature hypothesis, or corner-finiteness hypothesis is assumed in
 `SmoothVacuumBlackHoleExterior`.
 
-### Sharpness of the partial Cauchy slice / cocompactness condition
+### Sharpness of the partial Cauchy slice / cocompactness condition (informal remarks, not formalized in Lean)
 
-The transverse partial Cauchy slice hypothesis (`Σ` with compact core `Σ \ ℳ_ext` and horizon
-collar) cannot be omitted from the remaining hypotheses `(M, g)` Ricci-flat, asymptotically
-flat end, globally hyperbolic `ℰ`, and single connected future Killing horizon `ℋ⁺`:
+The following informal, non-machine-checked remarks clarify the geometric role of the
+transverse partial Cauchy slice hypothesis (`Σ` with compact core `Σ \ ℳ_ext` and horizon
+collar) alongside `(M, g)` Ricci-flat, the asymptotically flat end, global hyperbolicity of
+`ℰ`, and a single connected future Killing horizon `ℋ⁺`:
 
-* **Nondegenerate regime (`κ > 0`, Black Saturn with one horizon component omitted):**
-  In the balanced Elvang–Figueras Black Saturn spacetime (`arXiv:hep-th/0701035`), whose
-  smoothness on the exterior `ℰ₀` and smooth extension across two disjoint nondegenerate
-  Killing horizons `ℋ₁ ≅ ℝ × S³` and `ℋ₂ ≅ ℝ × S¹ × S²` are proved by
-  Chruściel–Eckstein–Szybka (`arXiv:1007.3668`) — for example `c₂ = q = 0`, `k = 1`,
-  `(a₁, a₅, a₄, a₃, a₂) = (0, 3/7, 9/16, 7/8, 1)`, `c₁² = 147/64` — taking `M` to be `ℰ₀`
-  together with a small two-sided collar of only one horizon component (`ℋ₁` or `ℋ₂`) yields a
-  smooth Ricci-flat 5D spacetime with globally hyperbolic `ℰ = ℰ₀` and a single connected
-  nondegenerate Killing horizon (`κ > 0`), but carrying the extra exterior axis rod structure
-  of the omitted component. No slice `Σ` with compact core exists for any choice of `R_end`
-  and `endChart` because `(ℰ ∪ ℋ⁺) / ℝ` fails to be cocompact outside the asymptotic end.
+* **Nondegenerate multi-horizon omission (`κ > 0`, Black Saturn modulo global hyperbolicity of
+  `ℰ₀`):** In the balanced Elvang–Figueras Black Saturn spacetime (`arXiv:hep-th/0701035`),
+  Chruściel–Eckstein–Szybka (`arXiv:1007.3668`) prove exterior smoothness on `ℰ₀` and smooth
+  extension across two disjoint nondegenerate Killing horizons `ℋ₁ ≅ ℝ × S³` and
+  `ℋ₂ ≅ ℝ × S¹ × S²` — for example `c₂ = q = 0`, `k = 1`,
+  `(a₁, a₅, a₄, a₃, a₂) = (0, 3/7, 9/16, 7/8, 1)`, `c₁² = 147/64` — while explicitly leaving
+  global hyperbolicity of `ℰ₀` unproved (`arXiv:1007.3668`, p. 3), and Szybka
+  (`arXiv:1102.3942`) establishes stable causality of `ℰ₀` (`t` temporal for `c₂ = 0`). In
+  adapted Eddington–Finkelstein horizon collars (`g(∂_{v̂}, ∂_{v̂}) = 0`,
+  `g(∂_{v̂}, ∂_{ρ_i}) = 1`, `v̂ = t + h_i(ρ_i)`), future-directed causal vectors satisfy
+  `|dρ_i(X)| ≤ C₀ ρ_i dv̂(X)`, preventing causal curves of bounded `t`-span `A` starting in
+  `{ρ_i ≥ ε}` from approaching `ℋ_i` (`ρ_i ≥ ε e^{-C₀(A + 2B)}`); combined with asymptotic
+  flatness at large `r`, relative compactness of `ℰ₀ / ℝ` away from `ℋ₁ ∪ ℋ₂` and infinity,
+  and temporality of `t` (`arXiv:1102.3942`), causal curves between `p` and `q` remain in a
+  single compact set with uniform `t`-parameterized Lipschitz bounds, yielding compact causal
+  diamonds by Arzelà–Ascoli. Conditional on global hyperbolicity of `ℰ₀` (supported by this
+  collar-confinement sketch, though neither proved in `arXiv:1007.3668` nor formalized in
+  Lean), taking `M` to be `ℰ₀` plus a small two-sided collar of only one horizon component
+  (`ℋ₁` or `ℋ₂`) produces a smooth Ricci-flat 5D spacetime with `ℰ = ℰ₀` and a single
+  connected nondegenerate Killing horizon (`κ > 0`) carrying the extra exterior axis rod
+  structure of the omitted component, where no slice `Σ` with compact core exists for any
+  `R_end` and `endChart` because `(ℰ ∪ ℋ⁺) / ℝ` is non-cocompact outside the asymptotic end.
 * **Fixed-`R_end` end section compatibility (`κ ≥ 0`):** On equal-spin Myers–Perry exteriors
   (`κ > 0` or `κ = 0`), composing `endChart` with a compactly supported radial time shift
-  `Ψ(x⁰, x) = Ψ₀(x⁰ + f(r), x)` (`f ∈ C_c^∞((R_end, ∞))`) preserves all end, global
-  hyperbolicity, and horizon fields, yet for large `|f'|` makes `{x⁰ = 0}` timelike inside
-  `{r > R_end}`, violating literal `{x⁰ = 0}` slice compatibility at the original `R_end`.
-  Allowing `R_end` to increase makes the slice condition equivalent to properness of
+  `Ψ(x⁰, x) = Ψ₀(x⁰ + f(r), x)` (`f ∈ C_c^∞((R_end, ∞))`) unconditionally preserves all end,
+  global hyperbolicity, and horizon fields, yet for large `|f'|` makes `{x⁰ = 0}` timelike
+  inside `{r > R_end}`, violating literal `{x⁰ = 0}` slice compatibility at the original
+  `R_end`. Allowing `R_end` to increase makes the slice condition equivalent to properness of
   `stationFlow` on `ℰ ∪ ℋ⁺` together with cocompactness of `(ℰ ∪ ℋ⁺) / ℝ` outside the end.
   Whether cocompactness can fail in pure vacuum when the single retained horizon has `κ = 0`
   remains open.
@@ -149,7 +161,9 @@ classification (`LensTopology.lean`):
    time-minimizing null geodesic between large coordinate spheres on the universal cover of `ℰ`
    (`UniversalCoverGH.lean`, `NullSecondVariation.lean`, `ExteriorSimpleConnected.lean`);
    eliminates discrete cyclic isotropy on regular orbits so the regular 2D quotient `B_reg` is
-   smooth and contractible (`OrbitQuotientBase.lean`); derives intrinsic 5D vacuum circularity
+   smooth and simply connected (`SimplyConnectedSpace (BReg S)`, `OrbitQuotientBase.lean`;
+   global contractibility via `B_reg ≃ₘ^∞ ℍ₊` follows in Seam C2); derives intrinsic 5D vacuum
+   circularity
    from `g.IsVacuum` (`VacuumCircularityBase.lean`, `VacuumCircularity.lean`); and proves the
    global regular-orbit Killing Gram signature (`G_Φ > 0` and `det G₃ < 0` across ergoregions
    and `κ = 0` collars) via a topological flowbox / Poincaré–Bendixson crossing obstruction on
@@ -307,6 +321,7 @@ files) — were audited directly against `SmoothVacuumBlackHoleExterior` and
 * H. Elvang and P. Figueras, *Black Saturn*, JHEP 05 (2007) 050 (`arXiv:hep-th/0701035`).
 * P. T. Chruściel, M. Eckstein, and S. J. Szybka, *On smoothness of black Saturns*,
   JHEP 11 (2010) 048 (`arXiv:1007.3668`).
+* S. J. Szybka, *Stable causality of Black Saturn*, JHEP 05 (2011) 052 (`arXiv:1102.3942`).
 * A. A. Pomeransky and R. A. Sen'kov, *Black ring with two angular momenta*,
   `arXiv:hep-th/0612005` (2006).
 * Y. Chen, K. Hong, and E. Teo, *Unbalanced Pomeransky–Sen'kov black ring*,

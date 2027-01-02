@@ -55,12 +55,8 @@ noncomputable section
 
 /-! ## Section 1: Model-Space Transport `M5 S` (`Coord5 ≃L[ℝ] Model5`) -/
 
-/-- The canonical continuous linear equivalence `Coord5 ≃L[ℝ] OrbitSpace.Model5`. -/
-def coord5ToModel5 : Coord5 ≃L[ℝ] OrbitSpace.Model5 :=
-  (EuclideanSpace.equiv (Fin 5) ℝ).symm
-
 /-- Copy of `S.M` carrying the `OrbitSpace.Model5`-modeled smooth manifold structure obtained
-by post-composing every chart with `coord5ToModel5`. -/
+by post-composing every chart with `coord5ToEuc5`. -/
 structure M5 (S : SmoothVacuumBlackHoleExterior) : Type where
   val : S.M
 
@@ -86,7 +82,7 @@ instance : T2Space (M5 S) :=
 def transportChart (c : OpenPartialHomeomorph S.M Coord5) :
     OpenPartialHomeomorph (M5 S) OrbitSpace.Model5 :=
   ((equivHomeo S).toOpenPartialHomeomorph.trans c).trans
-    coord5ToModel5.toHomeomorph.toOpenPartialHomeomorph
+    coord5ToEuc5.toHomeomorph.toOpenPartialHomeomorph
 
 instance : ChartedSpace OrbitSpace.Model5 (M5 S) where
   atlas := transportChart S '' atlas Coord5 S.M
@@ -106,17 +102,17 @@ instance : IsManifold 𝓘(ℝ, OrbitSpace.Model5) ∞ (M5 S) := by
     simpa [contDiffPregroupoid, modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm] using hcompat.1
   have hcomp_eq : ((transportChart S c₁).symm.trans (transportChart S c₂) :
       OrbitSpace.Model5 → OrbitSpace.Model5) =
-      coord5ToModel5 ∘ (c₁.symm.trans c₂) ∘ coord5ToModel5.symm := by
+      coord5ToEuc5 ∘ (c₁.symm.trans c₂) ∘ coord5ToEuc5.symm := by
     funext x; rfl
   have hsrc : ((transportChart S c₁).symm.trans (transportChart S c₂)).source =
-      coord5ToModel5.symm ⁻¹' (c₁.symm.trans c₂).source := by
+      coord5ToEuc5.symm ⁻¹' (c₁.symm.trans c₂).source := by
     ext x
     simp [transportChart, equivHomeo]
   simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id,
     Function.id_comp, preimage_id_eq, id_eq, range_id, inter_univ]
   rw [hcomp_eq, hsrc]
-  exact coord5ToModel5.contDiff.comp_contDiffOn
-    (hdiff.comp coord5ToModel5.symm.contDiff.contDiffOn (fun x hx => hx))
+  exact coord5ToEuc5.contDiff.comp_contDiffOn
+    (hdiff.comp coord5ToEuc5.symm.contDiff.contDiffOn (fun x hx => hx))
 
 theorem val_contMDiff :
     ContMDiff 𝓘(ℝ, OrbitSpace.Model5) 𝓘(ℝ, Coord5) ∞ (M5.val : M5 S → S.M) := by
@@ -124,21 +120,21 @@ theorem val_contMDiff :
   rw [contMDiffAt_iff]
   refine ⟨(equivHomeo S).continuous.continuousAt, ?_⟩
   have heq : (extChartAt 𝓘(ℝ, Coord5) p.val ∘ M5.val ∘ (extChartAt 𝓘(ℝ, OrbitSpace.Model5) p).symm) =ᶠ[𝓝 (extChartAt 𝓘(ℝ, OrbitSpace.Model5) p p)]
-      (coord5ToModel5.symm : OrbitSpace.Model5 → Coord5) := by
+      (coord5ToEuc5.symm : OrbitSpace.Model5 → Coord5) := by
     filter_upwards [(isOpen_extChartAt_target (I := 𝓘(ℝ, OrbitSpace.Model5)) p).mem_nhds
       (mem_extChartAt_target p)] with y hy
-    change chartAt Coord5 p.val ((chartAt Coord5 p.val).symm (coord5ToModel5.symm y)) = coord5ToModel5.symm y
-    have hy' : coord5ToModel5.symm y ∈ (chartAt Coord5 p.val).target := by
+    change chartAt Coord5 p.val ((chartAt Coord5 p.val).symm (coord5ToEuc5.symm y)) = coord5ToEuc5.symm y
+    have hy' : coord5ToEuc5.symm y ∈ (chartAt Coord5 p.val).target := by
       have hy1 : y ∈ (chartAt OrbitSpace.Model5 p).target := by
         simpa [extChartAt_target] using hy
       change y ∈ (transportChart S (chartAt Coord5 p.val)).target at hy1
       simpa [transportChart, equivHomeo] using hy1
     exact (chartAt Coord5 p.val).right_inv hy'
-  exact (coord5ToModel5.symm.contDiff.contDiffAt.contDiffWithinAt).congr_of_eventuallyEq
+  exact (coord5ToEuc5.symm.contDiff.contDiffAt.contDiffWithinAt).congr_of_eventuallyEq
     (heq.filter_mono nhdsWithin_le_nhds) (by
-      change chartAt Coord5 p.val ((chartAt Coord5 p.val).symm (coord5ToModel5.symm (coord5ToModel5 (chartAt Coord5 p.val p.val)))) =
-        coord5ToModel5.symm (coord5ToModel5 (chartAt Coord5 p.val p.val))
-      rw [coord5ToModel5.symm_apply_apply, (chartAt Coord5 p.val).right_inv
+      change chartAt Coord5 p.val ((chartAt Coord5 p.val).symm (coord5ToEuc5.symm (coord5ToEuc5 (chartAt Coord5 p.val p.val)))) =
+        coord5ToEuc5.symm (coord5ToEuc5 (chartAt Coord5 p.val p.val))
+      rw [coord5ToEuc5.symm_apply_apply, (chartAt Coord5 p.val).right_inv
         ((chartAt Coord5 p.val).map_source (mem_chart_source Coord5 p.val))])
 
 theorem mk_contMDiff :
@@ -147,17 +143,17 @@ theorem mk_contMDiff :
   rw [contMDiffAt_iff]
   refine ⟨(equivHomeo S).symm.continuous.continuousAt, ?_⟩
   have heq : (extChartAt 𝓘(ℝ, OrbitSpace.Model5) (M5.mk p) ∘ M5.mk ∘ (extChartAt 𝓘(ℝ, Coord5) p).symm) =ᶠ[𝓝 (extChartAt 𝓘(ℝ, Coord5) p p)]
-      (coord5ToModel5 : Coord5 → OrbitSpace.Model5) := by
+      (coord5ToEuc5 : Coord5 → OrbitSpace.Model5) := by
     filter_upwards [(isOpen_extChartAt_target (I := 𝓘(ℝ, Coord5)) p).mem_nhds
       (mem_extChartAt_target p)] with y hy
     have hy' : y ∈ (chartAt Coord5 p).target := by
       simpa [extChartAt_target] using hy
-    change coord5ToModel5 (chartAt Coord5 p ((chartAt Coord5 p).symm y)) = coord5ToModel5 y
+    change coord5ToEuc5 (chartAt Coord5 p ((chartAt Coord5 p).symm y)) = coord5ToEuc5 y
     rw [(chartAt Coord5 p).right_inv hy']
-  exact (coord5ToModel5.contDiff.contDiffAt.contDiffWithinAt).congr_of_eventuallyEq
+  exact (coord5ToEuc5.contDiff.contDiffAt.contDiffWithinAt).congr_of_eventuallyEq
     (heq.filter_mono nhdsWithin_le_nhds) (by
-      change coord5ToModel5 (chartAt Coord5 p ((chartAt Coord5 p).symm (chartAt Coord5 p p))) =
-        coord5ToModel5 (chartAt Coord5 p p)
+      change coord5ToEuc5 (chartAt Coord5 p ((chartAt Coord5 p).symm (chartAt Coord5 p p))) =
+        coord5ToEuc5 (chartAt Coord5 p p)
       rw [(chartAt Coord5 p).right_inv ((chartAt Coord5 p).map_source (mem_chart_source Coord5 p))])
 
 theorem mfderiv_val_comp_mk (p : S.M) :

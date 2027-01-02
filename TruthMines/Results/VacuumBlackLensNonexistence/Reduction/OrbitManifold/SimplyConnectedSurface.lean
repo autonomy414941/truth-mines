@@ -1083,11 +1083,6 @@ theorem RegularSliceChart.posChart_target {S : SmoothVacuumBlackHoleExterior} {q
     simp
   · exact C.regChart_target
 
-theorem RegularSliceChart.posChart_center_mem {S : SmoothVacuumBlackHoleExterior} {q₀ : S.SliceInt}
-    (C : RegularSliceChart S q₀) (hb : qInt S q₀ ∈ BRegSet S) :
-    (⟨qInt S q₀, hb⟩ : BReg S) ∈ C.posChart.source := by
-  rw [C.posChart_source]; exact C.regChart_center_mem hb
-
 theorem RegularSliceChart.posChart_center {S : SmoothVacuumBlackHoleExterior} {q₀ : S.SliceInt}
     (C : RegularSliceChart S q₀) (hb : qInt S q₀ ∈ BRegSet S) :
     C.posChart ⟨qInt S q₀, hb⟩ = (0, 0) := by
@@ -1388,13 +1383,6 @@ theorem toTS_fromTS {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : 
     (v : TangentSpace 𝓘(ℝ, E) x) :
     toTS x (fromTS x v) = v :=
   (NormedSpace.fromTangentSpace (𝕜 := ℝ) x).symm_apply_apply v
-
-theorem mvfderiv_eq_fromTS_mfderiv {E F M : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [TopologicalSpace M] [ChartedSpace E M]
-    (f : M → F) (p : M) (v : TangentSpace 𝓘(ℝ, E) p) :
-    mvfderiv 𝓘(ℝ, E) f p v = fromTS (f p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) f p v) := rfl
 
 theorem breg_witness {S : SmoothVacuumBlackHoleExterior} (b : BReg S) :
     ∃ q ∈ sliceIntReg S, qInt S q = b.1 := b.2
@@ -2359,13 +2347,6 @@ theorem areaBReg_self (S : SmoothVacuumBlackHoleExterior) (b : BReg S)
     stdAreaPlane_apply]
   ring
 
-theorem areaBReg_skew (S : SmoothVacuumBlackHoleExterior) (b : BReg S)
-    (X Y : TangentSpace 𝓘(ℝ, Plane) b) :
-    areaBReg S b X Y = - areaBReg S b Y X := by
-  simp only [areaBReg, smul_apply, ContinuousLinearMap.bilinearComp_apply, smul_eq_mul,
-    stdAreaPlane_apply]
-  ring
-
 /-- Dual vector field `Y = areaDualVec S νB` solving `areaBReg S b (Y b) X = νB b X`. -/
 def areaDualVec (S : SmoothVacuumBlackHoleExterior)
     (νB : (b : BReg S) → TangentSpace 𝓘(ℝ, Plane) b →L[ℝ] ℝ)
@@ -2735,21 +2716,6 @@ theorem s1LoopWind_star {f : unitInterval → ℂ}
       congr 1; ring)
   apply int_eq_of_mul_two_pi_eq
   push_cast
-  linarith
-
-theorem s1LoopWind_of_norm_sub_lt_one {f g : unitInterval → ℂ}
-    (hf_cont : Continuous f) (hg_cont : Continuous g)
-    (hf_norm : ∀ t, ‖f t‖ = 1) (hg_norm : ∀ t, ‖g t‖ = 1)
-    (hf_loop : f 1 = f 0) (hg_loop : g 1 = g 0)
-    (hclose : ∀ t, ‖f t - g t‖ < 1) :
-    s1LoopWind f = s1LoopWind g := by
-  obtain ⟨θf, hθf_c, hθf_l⟩ := exists_unitInterval_angle_lift hf_cont hf_norm
-  obtain ⟨θg, hθg_c, hθg_l⟩ := exists_unitInterval_angle_lift hg_cont hg_norm
-  have h1 := s1LoopWind_mul_two_pi hf_cont hf_norm hf_loop hθf_c hθf_l
-  have h2 := s1LoopWind_mul_two_pi hg_cont hg_norm hg_loop hθg_c hθg_l
-  have heq := winding_eq_of_norm_sub_lt_one hf_cont hg_cont hf_norm hg_norm
-    hf_loop hg_loop hclose hθf_c hθg_c hθf_l hθg_l
-  apply int_eq_of_mul_two_pi_eq
   linarith
 
 theorem s1LoopWind_homotopic {F : unitInterval × unitInterval → ℂ}
@@ -3634,11 +3600,6 @@ section BoundaryConnectedAndCompactWinding
 def endQuadBRegR (S : SmoothVacuumBlackHoleExterior) (R₀ : ℝ) : Set (BReg S) :=
   {b : BReg S | ∃ r₁ r₂ : ℝ, R₀ < r₁ ∧ R₀ < r₂ ∧
     projReg S (S.endChart ![0, r₁, 0, r₂, 0]) = b}
-
-theorem endQuadBRegR_anti (S : SmoothVacuumBlackHoleExterior) {R₁ R₂ : ℝ} (h : R₁ ≤ R₂) :
-    endQuadBRegR S R₂ ⊆ endQuadBRegR S R₁ := by
-  rintro b ⟨r₁, r₂, hr₁, hr₂, rfl⟩
-  exact ⟨r₁, r₂, lt_of_le_of_lt h hr₁, lt_of_le_of_lt h hr₂, rfl⟩
 
 theorem isPathConnected_endQuadBRegR (S : SmoothVacuumBlackHoleExterior) {R₀ : ℝ}
     (hR₀ : S.R_end < R₀) :

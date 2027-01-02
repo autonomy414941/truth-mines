@@ -2796,18 +2796,6 @@ theorem regularSliceChart_m_eq_one {S : SmoothVacuumBlackHoleExterior} {q₀ : S
     cech_cocycle_loop_zero_of_simplyConnected C_cech γ N hN_pos chartIdx hgrid_cov
   exact one_ne_zero (hsum_one.symm.trans hsum_zero)
 
-/-- Every regular interior slice point `q ∈ sliceIntReg S` has trivial `U(1)²`-stabilizer. -/
-theorem isFreeSlice_of_mem_sliceIntReg {S : SmoothVacuumBlackHoleExterior} {q : S.SliceInt}
-    (hq : q ∈ sliceIntReg S) : IsFreeSlice S q := by
-  obtain ⟨C⟩ := regularSliceChart_exists S hq
-  exact C.m_eq_one_iff.mp (regularSliceChart_m_eq_one C)
-
-/-- The free locus `BFreeSet S` equals the entire regular orbit-space interior `BRegSet S`. -/
-theorem BFreeSet_eq_BRegSet (S : SmoothVacuumBlackHoleExterior) : BFreeSet S = BRegSet S := by
-  refine Set.Subset.antisymm (BFreeSet_subset_BRegSet S) ?_
-  rintro _ ⟨q, hq, rfl⟩
-  exact ⟨q, ⟨hq, isFreeSlice_of_mem_sliceIntReg hq⟩, rfl⟩
-
 end FiniteStabilizerExclusion
 
 
