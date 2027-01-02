@@ -18,7 +18,7 @@ non-logarithmic Sperner capacity (`rate`, `spernerCapacity`), matching Csonka an
 open Filter Real
 open scoped Topology Classical
 
-namespace TruthMines.Results.AlternatingSperner
+namespace TruthMines.Combinatorics.SpernerCapacity
 
 /-- Existence of a linearly ordered transitive clique of size `n` in the `d`-th directed OR power
 of `D`. -/
@@ -68,4 +68,4 @@ def Claim.finite_bound : Prop :=
 def Claim.alternating : Prop :=
   ∀ r : ℕ, 2 ≤ r → 2 < spernerCapacity (mycielski r)
 
-end TruthMines.Results.AlternatingSperner
+end TruthMines.Combinatorics.SpernerCapacity

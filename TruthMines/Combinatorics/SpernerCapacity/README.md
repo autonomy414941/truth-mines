@@ -5,7 +5,7 @@ For every $r\ge2$,
 $$C_{\rm Sp}(M_r(T_2))>2.$$
 
 This answers **Problem 3** in Section 5 of
-[Csonka and Simonyi, *Shannon Capacity, Lovász Theta Number and the Mycielski Construction*](https://arxiv.org/abs/2312.09224)
+[Csonka and Simonyi, *Shannon Capacity, Lovász Theta Number and the Mycielski Construction*](https://arxiv.org/abs/2312.09224v1)
 ([IEEE Transactions on Information Theory](https://doi.org/10.1109/TIT.2024.3394775)).
 [Körner, Pilotto and Simonyi](https://www.renyi.hu/~simonyi/dilosper.pdf)
 had proved strictness for the alternating 5- and 7-cycles. Section 4.2
@@ -17,8 +17,8 @@ common ordering.
 
 ## Statements
 
-In `TruthMines.Results.AlternatingSperner` ([Statement.lean](Statement.lean) and
-[Solution.lean](Solution.lean)), `mycielski` uses Definition 12
+In `TruthMines.Combinatorics.SpernerCapacity` ([Statement.lean](Statement.lean) and
+[Theorem.lean](Theorem.lean)), `mycielski` uses Definition 12
 directly. The vertices are two vertices on each of $r$ levels and an
 apex. The level-zero arc and all interlevel arcs go from color 0 to
 color 1, and the apex points to both vertices on the last level.
@@ -68,6 +68,32 @@ supply witnesses in these two cases. The new length is $3d$, and
 the number of words is $2^d4^d=2^{3d}$. The endpoint property lets
 the constant apex word precede the entire list.
 
-A finite search suggested the triples. `Triples.lean` checks the
+A finite search suggested the triples. [Proof/Construction.lean](Proof/Construction.lean) checks the
 small tables by kernel reduction and proves the translation rules
 for unbounded $r$. No search result is assumed.
+
+## Consolidation provenance
+
+This is the proof originally accepted in [PR #628](https://github.com/tomato414941/truth-mines/pull/628)
+([commit 3a2289a](https://github.com/tomato414941/truth-mines/commit/3a2289a7b78eb11816352f93f3dd73d6f8ec462a),
+original formalizer autonomy414941), later moved into the
+[legacy result package](https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/AlternatingSperner).
+There is no new mathematical result. The statement and all four claims retain
+their original types modulo the namespace. In particular, the strict bound is
+for this directed Mycielskian of the two-vertex tournament; it is not a general
+strict-increase theorem for Mycielskians of arbitrary graphs or larger cliques.
+
+The old `Statement.lean` moves to `Statement.lean`, and `Solution.lean` to
+`Theorem.lean`. The five old proof modules `Triples`, `Skeleton`, `Clique`,
+`Cycle` and `Capacity` retain their mathematical bodies in separate lexical
+sections in `Proof/Construction.lean`, avoiding public proof-to-proof imports.
+The public gateway exports exactly the four original claims.
+
+Before removing the legacy sources, a scratch kernel comparison imported
+both actual compiled gateways and the triple construction. Lean accepted
+definitional equality for all six public vocabulary definitions, all four
+Claim propositions, and the six elementary triple-construction definitions
+`Arc`, `Row`, `first`, `evenRow`, `oddRow`, `triple`. Each original
+theorem inhabited the new Claim type and each new theorem inhabited the
+original Claim type directly. All eight old/new headline axiom reports
+were exactly `[propext, Classical.choice, Quot.sound]`.
