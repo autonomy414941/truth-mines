@@ -22,6 +22,12 @@ uncoupled horizon gluing labels) and combines:
 * horizon topology and slice torus fixed-point classification: a spherical horizon has no
   ordinary exterior corners and a ring horizon has exactly one;
 * exclusion of every lens space `L(p, q)` with `p ≥ 2` and `gcd(p, q) = 1`.
+
+Exterior simple connectedness (`SmoothVacuumBlackHoleExterior.exterior_simplyConnected`),
+regular-orbit Killing Gram signature (`SmoothVacuumBlackHoleExterior.regular_orbit_gram`),
+absence of discrete cyclic isotropy on regular orbits, and finiteness of slice torus fixed
+points (`Reduction.OrbitManifold.axisCorners_finite`) are derived internally from the
+remaining fields of `SmoothVacuumBlackHoleExterior` and `Ric(g) = 0`.
 -/
 
 @[expose] public section
