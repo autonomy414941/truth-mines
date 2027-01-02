@@ -26,11 +26,11 @@ are intervals of parameters exhibiting oscillation.
 
 [Statement.lean](Statement.lean) defines the Poisson model and declares
 `Claim.exceptional_finite` and `Claim.exceptional_countable` with log parameter $s=\log\theta$,
-proved in [Solution.lean](Solution.lean):
+proved in [Theorem.lean](Theorem.lean):
 
-* `TruthMines.Results.EwensOscillation.exceptional_countable` proves countability unconditionally
+* `TruthMines.Probability.EwensInvariantSets.exceptional_countable` proves countability unconditionally
   for the explicit model.
-* `TruthMines.Results.EwensOscillation.exceptional_finite` bounds the exceptional set in a closed
+* `TruthMines.Probability.EwensInvariantSets.exceptional_finite` bounds the exceptional set in a closed
   interval $[c,d]$ by a finite set whenever there exist $a<c$ and $b'>d$ at which $A_k(e^a)$ and
   $A_k(e^{b'})$ are bounded above in $k$.
 
@@ -76,10 +76,10 @@ F_k(s)=\exp(e^s(H_k-\log k))A_k(e^s)
        =\sum_{m\ge0} c_{k,m}\exp((m-\log_2 k)s),\qquad c_{k,m}\ge0.
 $$
 
-1. [Model.lean](Model.lean) proves the identity and absolute convergence.
+1. [Proof/Transform.lean](Proof/Transform.lean) proves the identity and absolute convergence.
    Since $H_k-\log k\to\gamma$, any positive limit for $A_k$ gives a
    positive limit for $F_k$.
-2. [Transform.lean](Transform.lean) extends $F_k$ to complex $s$.
+2. [The same transform module](Proof/Transform.lean) extends $F_k$ to complex $s$.
    In a vertical strip, every term is bounded in modulus by the sum
    of its values at the two real endpoints. This gives a common bound
    for all $k$ as soon as the endpoint sequences are bounded. Further,
@@ -88,7 +88,7 @@ $$
 F_k(s+2\pi i)=\exp(-2\pi i\log_2 k)F_k(s).
 $$
 
-3. [Compactness.lean](Compactness.lean) extracts holomorphic limits
+3. [Compactness.lean](Proof/Compactness.lean) extracts holomorphic limits
    using a nonprincipal ultrafilter. On balls inside the strip Schwarz's
    lemma gives a common continuity estimate, so pointwise ultralimits
    are locally uniform.
@@ -103,3 +103,35 @@ $$
    points. Convergence at those outer points supplies both bounds.
    The countable union of these finite sets proves the unconditional
    countability result.
+
+## Consolidation provenance
+
+This is the original proof accepted in [PR #884](https://github.com/tomato414941/truth-mines/pull/884)
+([commit f9ea94d](https://github.com/tomato414941/truth-mines/commit/f9ea94d71451faf3181f5f283ef40fc3a20736e5),
+formalizer autonomy414941), reorganized from the
+[legacy result package](https://github.com/tomato414941/truth-mines/tree/321c4ca6e5c413d7571ffaa08e4c2ddda8d80e83/TruthMines/Results/EwensOscillation).
+There are no mathematical changes. The statement of local finiteness
+retains both endpoint boundedness assumptions; countability remains
+unconditional for the stated model. The source-specific nonconvergence
+at the single parameter θ = 1 remains open. The identity-theorem argument
+and its helper modules are internal to `Proof/`; the public gateway
+exports only the two original claims.
+
+
+The old-to-new source map is:
+
+| Legacy module | New module |
+| --- | --- |
+| `Statement` | `Statement` (namespace-only change) |
+| `Compactness` | `Proof.Compactness` |
+| `Model`, `Transform` | `Proof.Transform` (their exact mathematical bodies together, to avoid public proof-to-proof imports) |
+| `Solution` | `Proof.Oscillation` and the two forwarding theorems in `Theorem` |
+
+Before removing the old sources, a scratch comparison imported both
+actual compiled gateways and their transform modules. Lean accepted
+definitional equality by `rfl` for the six public vocabulary
+definitions, both claim propositions, and eleven transform
+definitions. Each old theorem inhabited its new claim type and each
+new theorem inhabited its old claim type directly. All four
+old/new theorem axiom reports were exactly
+`[propext, Classical.choice, Quot.sound]`.

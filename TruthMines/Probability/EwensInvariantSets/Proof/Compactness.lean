@@ -12,7 +12,7 @@ pass to the limit. The ultrafilter lets us compare two subsequences.
 @[expose] public section
 
 noncomputable section
-namespace TruthMines.Results.EwensOscillation
+namespace TruthMines.Probability.EwensInvariantSets
 
 open Filter Set Metric
 open scoped Topology
@@ -58,4 +58,4 @@ theorem analytic_limit {U : Set ℂ} (hU : IsOpen U) (l : Ultrafilter ℕ)
     linarith [est n y hy]
   exact ⟨f, (hu.differentiableOn (Eventually.of_forall hF) hU).analyticOnNhd hU, hf⟩
 
-end TruthMines.Results.EwensOscillation
+end TruthMines.Probability.EwensInvariantSets

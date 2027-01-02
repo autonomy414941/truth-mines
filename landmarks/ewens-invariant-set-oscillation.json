@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "ewens-invariant-set-oscillation",
+  "title": "Generic oscillation of Ewens invariant-set probabilities",
+  "problem_id": "Burnette, arXiv:2611.41875v1, Section 6 (periodic factor question); Green 87 is the uniform-parameter context, not solved here",
+  "questions": [
+    {
+      "module": "TruthMines.Probability.EwensInvariantSets.Statement",
+      "claim": "TruthMines.Probability.EwensInvariantSets.Claim.exceptional_finite",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Probability.EwensInvariantSets.Statement",
+      "claim": "TruthMines.Probability.EwensInvariantSets.Claim.exceptional_countable",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Probability.EwensInvariantSets.Proof.Oscillation"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.41875v1",
+      "locator": "Charles Burnette, Section 6 p. 46 periodic factor question; Proposition 4.17 and (2.6) external two-sided order application"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2604.28116v1",
+      "locator": "Ben Green and Mehtaab Sawhney, Theorem 1.1 and Remark 1, uniform parameter periodic equivalent, nonconstancy conjectured"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/f9ea94d71451faf3181f5f283ef40fc3a20736e5",
+      "locator": "Original accepted proof PR #884; author autonomy414941"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/321c4ca6e5c413d7571ffaa08e4c2ddda8d80e83/TruthMines/Results/EwensOscillation",
+      "locator": "Canonical legacy Statement, Solution, proof modules and scope documentation immediately before migration"
+    }
+  ],
+  "posed_by": [
+    "Charles Burnette (Section 6 periodic factor question)"
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #884)"
+  ]
+}

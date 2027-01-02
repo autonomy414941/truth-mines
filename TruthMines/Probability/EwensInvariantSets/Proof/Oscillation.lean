@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Results.EwensOscillation.Statement
-import TruthMines.Results.EwensOscillation.Compactness
-import TruthMines.Results.EwensOscillation.Transform
+public import TruthMines.Probability.EwensInvariantSets.Statement
+import TruthMines.Probability.EwensInvariantSets.Proof.Compactness
+import TruthMines.Probability.EwensInvariantSets.Proof.Transform
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
@@ -12,7 +13,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 open Filter Set
 open scoped Topology
 
-namespace TruthMines.Results.EwensOscillation
+namespace TruthMines.Probability.EwensInvariantSets
 
 private theorem sequence_limit {a b : ℝ} (ha : BddAbove (range (scaled a)))
     (hb : BddAbove (range (scaled b))) (r : ℕ → ℕ) (hr : Tendsto r atTop atTop)
@@ -38,7 +39,7 @@ private theorem sequence_limit {a b : ℝ} (ha : BddAbove (range (scaled a)))
       (Eventually.of_forall fun j ↦ ?_)
     exact (extension_real _ _).trans (congrArg Complex.ofReal (transform_eq s (r j)))
 
-public theorem exceptional_finite : Claim.exceptional_finite := by
+public theorem exceptional_finite_proof : Claim.exceptional_finite := by
   intro a b c d hac hdb ha hb
   by_contra hinf
   have hi := Set.not_finite.mp hinf
@@ -69,7 +70,7 @@ public theorem exceptional_finite : Claim.exceptional_finite := by
   rw [fshift _ hz, gshift _ hz, eq hz] at he
   exact phase_three_ne (mul_right_cancel₀ hn he.symm)
 
-public theorem exceptional_countable : Claim.exceptional_countable := by
+public theorem exceptional_countable_proof : Claim.exceptional_countable := by
   classical
   let L := {s | IsLeast exceptional s}
   let R := {s | IsGreatest exceptional s}
@@ -82,7 +83,7 @@ public theorem exceptional_countable : Claim.exceptional_countable := by
     split
     · rename_i h
       obtain ⟨⟨a, ⟨_, _, ha⟩, hau⟩, ⟨b, ⟨_, _, hb⟩, hvb⟩⟩ := h
-      exact (exceptional_finite hau hvb ha.bddAbove_range hb.bddAbove_range).countable
+      exact (exceptional_finite_proof hau hvb ha.bddAbove_range hb.bddAbove_range).countable
     · exact countable_empty
   refine ((hL.countable.union hR.countable).union
     (countable_iUnion fun u ↦ countable_iUnion (count u))).mono ?_
@@ -101,4 +102,4 @@ public theorem exceptional_countable : Claim.exceptional_countable := by
     · exact Or.inl (Or.inr ⟨hs, fun b hb ↦ le_of_not_gt fun hsb ↦ h' ⟨b, hb, hsb⟩⟩)
   · exact Or.inl (Or.inl ⟨hs, fun a ha ↦ le_of_not_gt fun has ↦ h ⟨a, ha, has⟩⟩)
 
-end TruthMines.Results.EwensOscillation
+end TruthMines.Probability.EwensInvariantSets
