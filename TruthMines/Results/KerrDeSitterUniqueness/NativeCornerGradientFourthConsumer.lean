@@ -166,7 +166,7 @@ theorem corner_gradient_fourth_from_inverse_majorant {R M N B L b:ℝ}
       Integrable (fun y=>radialPower (n:=2) (Ioo 0 (2*R)) (-1) (z-y)*W y)∧I z≠⊤)∧
     IntegrableOn (fun z=>d z^4) K∧(∫z in K,d z^4)≤C
   intro hbound
-  haveI : IsFiniteMeasure (volume.restrict D):=⟨by rw [Measure.restrict_apply_univ];exact measure_ball_lt_top⟩
+  let : IsFiniteMeasure (volume.restrict D):=⟨by rw [Measure.restrict_apply_univ];exact measure_ball_lt_top⟩
   have hcLp:MemLp (fun _:Euclidean 2=>(1:ℝ)) (ENNReal.ofReal (3/2:ℝ)) (volume.restrict D):=memLp_const _
   have hcM:(∫ y in D,|(1:ℝ)|^(3/2:ℝ))≤volume.real D:=by simp
   obtain ⟨hvf,hvi,hvM4⟩:=flat_ball_inverse_threeHalves_fourth hR hM hv hvLp hvM
@@ -201,7 +201,6 @@ theorem corner_gradient_fourth_from_inverse_majorant {R M N B L b:ℝ}
       exact (hxv.add (hxc.const_mul B)).add (hxh.const_mul B)
     obtain ⟨hf,hn,he⟩:=flatNewtonInverseConvolution_disk_fiber hF0 hx hI
     refine ⟨hf,hn,?_⟩
-    change (I x).toReal=_
     rw [he,E]
     calc
       _=(∫ y in D,‖x-y‖⁻¹*Vp y+B*(‖x-y‖⁻¹*(1:ℝ)))+
