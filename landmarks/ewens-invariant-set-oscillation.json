@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "ewens-invariant-set-oscillation",
+  "title": "Generic oscillation of the Ewens invariant-set probability",
+  "problem_id": "Burnette (2026), arXiv:2611.41875v1, Section 6, p. 46; Green, Open Problem 87",
+  "questions": [
+    {
+      "module": "TruthMines.Probability.EwensOscillation.Statement",
+      "claim": "TruthMines.Probability.EwensOscillation.Claim.exceptional_finite",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Probability.EwensOscillation.Statement",
+      "claim": "TruthMines.Probability.EwensOscillation.Claim.exceptional_countable",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Probability.EwensOscillation.Proof.Model"
+    },
+    {
+      "module": "TruthMines.Probability.EwensOscillation.Proof.Compactness"
+    },
+    {
+      "module": "TruthMines.Probability.EwensOscillation.Proof.Transform"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.41875v1",
+      "locator": "Section 6, p. 46 (periodic factors in the Ewens invariant-set probability)"
+    },
+    {
+      "kind": "paper",
+      "url": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=41",
+      "locator": "Open Problem 87, p. 41 (uniform permutation specialization)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2604.28116v1",
+      "locator": "Theorem 1.1 and Remark 1, p. 3"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/884",
+      "locator": "Original Lean formalization, merged in f9ea94d71451faf3181f5f283ef40fc3a20736e5"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/0ad003494b6bdddc1d81779499d9c6d969716d22/TruthMines/Results/EwensOscillation",
+      "locator": "Statement.lean, Model.lean, Transform.lean, Compactness.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Ben Green",
+    "Burnette"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #884, consolidated into Results in PR #1460)"
+  ]
+}
