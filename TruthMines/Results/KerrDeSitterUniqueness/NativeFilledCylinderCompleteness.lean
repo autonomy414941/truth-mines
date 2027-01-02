@@ -51,9 +51,10 @@ theorem filledCylinder_time_riemannianEDist_lower {R m:ℝ}(F:FilledStaticProfil
   have hnon:0≤Real.exp m*|mvfderiv IX cylinderTimeProjection z u|:=by positivity
   nlinarith [sq_nonneg ‖u‖,norm_nonneg u]
 
+omit [RiemannianBundle (fun z:FilledCylinder=>TangentSpace IX z)] in
 private theorem compact_filled_time_slab (a b:ℝ):
     IsCompact (Icc a b×ˢ(univ:Set FilledS3)):=by
-  letI:CompactSpace FilledS3:=isCompact_iff_compactSpace.mp (isCompact_sphere (0:SphereAmbient) 1)
+  let _ : CompactSpace FilledS3:=isCompact_iff_compactSpace.mp (isCompact_sphere (0:SphereAmbient) 1)
   exact isCompact_Icc.prod isCompact_univ
 
 /-- A finite-radius ball of the genuine native Riemannian metric is
@@ -64,11 +65,14 @@ theorem filledCylinder_time_metric_ball_compact
     (p:FilledCylinder)(R:ℝ)(hR:0≤R):
     letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
     IsCompact {q:FilledCylinder|edist q p≤ENNReal.ofReal R}:=by
-  letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
+  let d:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
+  change IsCompact {q:FilledCylinder|riemannianEDist IX q p≤ENNReal.ofReal R}
   let K:Set FilledCylinder:=Icc (p.1-R/Real.exp m) (p.1+R/Real.exp m)×ˢ(univ:Set FilledS3)
   have hK:IsCompact K:=compact_filled_time_slab _ _
-  have hclosed:IsClosed {q:FilledCylinder|edist q p≤ENNReal.ofReal R}:=
-    isClosed_le (continuous_edist.comp (continuous_id.prodMk continuous_const)) continuous_const
+  have hcont:Continuous (fun w:FilledCylinder×FilledCylinder=>riemannianEDist IX w.1 w.2):=
+    @continuous_edist FilledCylinder d.toPseudoEMetricSpace
+  have hclosed:IsClosed {q:FilledCylinder|riemannianEDist IX q p≤ENNReal.ofReal R}:=
+    isClosed_le (hcont.comp (continuous_id.prodMk continuous_const)) continuous_const
   apply hK.of_isClosed_subset hclosed
   intro q hq
   have hq':riemannianEDist IX q p≤ENNReal.ofReal R:=hq
@@ -85,14 +89,20 @@ theorem filledCylinder_complete_of_time_distance
     {m:ℝ}(h:∀x y:FilledCylinder,ENNReal.ofReal (Real.exp m*|y.1-x.1|)≤riemannianEDist IX x y):
     letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
     CompleteSpace FilledCylinder:=by
-  letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
-  apply EMetric.complete_of_cauchySeq_tendsto
+  let d:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
+  change @CompleteSpace FilledCylinder d.toUniformSpace
+  apply @EMetric.complete_of_cauchySeq_tendsto FilledCylinder d.toPseudoEMetricSpace
   intro u hu
+  let _ : PseudoEMetricSpace FilledCylinder:=d.toPseudoEMetricSpace
+  let _ : UniformSpace FilledCylinder:=d.toUniformSpace
   obtain ⟨N,hN⟩:=EMetric.cauchySeq_iff'.mp hu 1 zero_lt_one
   have hK:=filledCylinder_time_metric_ball_compact h (u N) 1 zero_le_one
-  have hmem:∀ᶠ n in atTop,u n∈{q:FilledCylinder|edist q (u N)≤ENNReal.ofReal 1}:=by
+  change IsCompact {q:FilledCylinder|riemannianEDist IX q (u N)≤ENNReal.ofReal 1} at hK
+  have hmem:∀ᶠ n in atTop,u n∈{q:FilledCylinder|riemannianEDist IX q (u N)≤ENNReal.ofReal 1}:=by
     filter_upwards [eventually_ge_atTop N] with n hn
-    exact (hN n hn).le
+    have H:=hN n hn
+    change riemannianEDist IX (u n) (u N)<1 at H
+    simpa only [ENNReal.ofReal_one] using H.le
   obtain ⟨z,_,hz⟩:=hK.isSeqCompact.exists_tendsto_of_frequently_mem hmem.frequently hu
   exact ⟨z,hz⟩
 

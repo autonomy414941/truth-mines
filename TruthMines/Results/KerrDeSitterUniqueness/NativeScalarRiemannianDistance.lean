@@ -22,7 +22,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.ClassicalRiemannian
 
 variable {E H M:Type*}[NormedAddCommGroup E][NormedSpace ℝ E]
   [TopologicalSpace H][TopologicalSpace M][ChartedSpace H M]
-  (I:ModelWithCorners ℝ E H)[IsManifold I 1 M]
+  (I:ModelWithCorners ℝ E H)
   [RiemannianBundle (fun z:M=>TangentSpace I z)]
 local notation "IR" => 𝓘(ℝ,ℝ)
 
