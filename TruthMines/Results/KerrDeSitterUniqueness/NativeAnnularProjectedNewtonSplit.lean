@@ -174,9 +174,11 @@ private theorem local_threeHalves_majorant {r M B:ℝ}(hr:0<r)(hr1:r≤1)
     rw [InnerProductSpace.volume_ball_of_dim_even (k:=1)
       (show Module.finrank ℝ (Euclidean 2)=2*1 by simp)]
     simp only [Nat.factorial_one, Nat.cast_one, div_one, pow_one]
+    rw [show Module.finrank ℝ (Euclidean 2)=2 by simp,←ENNReal.ofReal_pow (by positivity : 0≤r/4),
+      ←ENNReal.ofReal_mul (sq_nonneg (r/4))]
     apply ENNReal.ofReal_le_ofReal
     have H:(r/4)^2≤1:=by nlinarith [sq_nonneg (r/4),mul_nonneg hr.le (sub_nonneg.mpr hr1)]
-    nlinarith [mul_le_mul_of_nonneg_left H Real.pi_pos.le]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right H Real.pi_pos.le
   have hW:∀x,ENNReal.ofReal (W x)^(3/2:ℝ)=
       D.indicator (fun y=>ENNReal.ofReal (2*max (V y) B)^(3/2:ℝ)) x:=by
     intro x
@@ -200,8 +202,11 @@ private theorem local_threeHalves_majorant {r M B:ℝ}(hr:0<r)(hr1:r≤1)
     · rw [max_eq_left H]
       exact le_self_add
   refine (lintegral_mono hScale).trans ?_
-  rw [lintegral_const_mul _ ((hV.ennreal_ofReal.pow_const _).add measurable_const),
-    lintegral_add_left (hV.ennreal_ofReal.pow_const _),lintegral_const,
+  have hVpow:Measurable (fun x:Euclidean 2=>ENNReal.ofReal (V x)^(3/2:ℝ)):=
+    hV.ennreal_ofReal.pow_const _
+  have hadd:Measurable (fun x:Euclidean 2=>ENNReal.ofReal (V x)^(3/2:ℝ)+ENNReal.ofReal B^(3/2:ℝ)):=
+    hVpow.add measurable_const
+  rw [lintegral_const_mul _ hadd,lintegral_add_left hVpow,lintegral_const,
     Measure.restrict_apply MeasurableSet.univ,univ_inter]
   have HB:ENNReal.ofReal B^(3/2:ℝ)*(volume:Measure (Euclidean 2)) D≤
       ENNReal.ofReal (B^(3/2:ℝ)*Real.pi):=by
@@ -236,11 +241,11 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
     ∃W≥0,∃K≥0,∀(c:Euclidean (p+2)),
       let r:=‖projection c‖
       let D:=ball (projection c) (r/4)
-      0<r→r≤1→∀(Vp h:Euclidean 2→ℝ),Measurable Vp→Measurable h→
+      (0 < r) → (r ≤ 1) → ∀(Vp h:Euclidean 2→ℝ),Measurable Vp→Measurable h→
       (∀x,0≤Vp x)→(∀x,0≤h x)→
       (∃A≥0,∀x∈D,Vp x≤A∧h x≤A)→
-      (∫⁻ x in D,ENNReal.ofReal (Vp x)^(3/2:ℝ))≤ENNReal.ofReal M→
-      (∫⁻ x in D,ENNReal.ofReal (h x)^(5:ℝ))≤ENNReal.ofReal N→
+      ((∫⁻ x in D,ENNReal.ofReal (Vp x)^(3/2:ℝ))≤ENNReal.ofReal M) →
+      ((∫⁻ x in D,ENNReal.ofReal (h x)^(5:ℝ))≤ENNReal.ofReal N) →
       ∀g:Euclidean (p+2)→ℝ,ContDiffOn ℝ ∞ g (ball c (r/4))→
       (∀x∈ball c (r/4),|g x|≤Vp (projection x)+B+B*h (projection x)/‖projection x‖)→
       ∃f:Euclidean (p+2)→ℝ,ContDiff ℝ ∞ f ∧ HasCompactSupport f ∧
