@@ -54,9 +54,10 @@ structure PolarFamily (g : PseudoRiemannianMetric I₀ N) (D : Conn)
   normal : ∀ θ, g.form p (deriv direction θ) (direction θ) = 0
   angular_unit : ∀ θ, g.form p (deriv direction θ) (deriv direction θ) = 1
 
-variable {g : PseudoRiemannianMetric I₀ N} {D : Conn}
-  {hreg : ∀ U : Set N, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U}
-  {p : N} {K : ℝ} (A : PolarFamily g D hreg p K)
+variable {g : PseudoRiemannianMetric 𝓘(ℝ,E) N}
+variable {D : CovariantDerivative 𝓘(ℝ,E) E (TangentSpace 𝓘(ℝ,E) : N → Type _)}
+variable {hreg : ∀ U : Set N, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U}
+variable {p : N} {K : ℝ} (A : PolarFamily g D hreg p K)
 
 def PolarFamily.initial (θ : ℝ) : TM :=
   TotalSpace.mk' E p (A.direction θ)
