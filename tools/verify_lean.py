@@ -29,6 +29,11 @@ import threading
 import time
 from typing import Iterable, Sequence
 
+if __package__:
+    from .concept_contract import concept_role, require_pairs
+else:
+    from concept_contract import concept_role, require_pairs
+
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
 AUDIT_SCRIPT = pathlib.Path(__file__).resolve().with_name("audit_env.lean")
@@ -148,24 +153,19 @@ def _resolve_lake_module(
 def _detect_spec_role(
     resolved: pathlib.Path, lake_root: pathlib.Path | None
 ) -> tuple[str | None, str | None]:
-    """Detect spec-structured result package role under `TruthMines/Results/<Pkg>/`."""
+    """Use the same owner and role for source, batch and the review renderer."""
     if lake_root is None:
         return None, None
     try:
-        rel = resolved.relative_to(lake_root)
+        rel = resolved.relative_to(lake_root).as_posix()
     except ValueError:
         return None, None
-    parts = rel.parts
-    if len(parts) < 4 or parts[0] != "TruthMines" or parts[1] != "Results":
+    pkg, role = _parse_results_pkg_role(rel)
+    if pkg is None or role == "helper":
         return None, None
-    pkg = parts[2]
-    if len(parts) == 4 and parts[3] == "Statement.lean":
-        return "statement", pkg
-    if len(parts) == 4 and parts[3] == "Solution.lean":
-        return "solution", pkg
-    if len(parts) >= 5 and parts[3] == "Statement" and parts[-1].endswith(".lean"):
-        return "statement_sub", pkg
-    return None, None
+    if "/" in pkg:
+        return f"concept_{role}", pkg
+    return role, pkg
 
 
 def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | None:
@@ -1101,6 +1101,10 @@ def _normalize_claim_audit_path(file_path: str, base_dir: pathlib.Path | None = 
 
 
 def _parse_results_pkg_role(rel_path: str) -> tuple[str | None, str | None]:
+    concept = concept_role(rel_path)
+    if concept is not None:
+        pkg = concept.owner.removeprefix("TruthMines.").replace(".", "/")
+        return pkg, {"Statement": "statement", "Theorem": "solution", "Proof": "helper"}[concept.kind]
     parts = pathlib.PurePosixPath(rel_path).parts
     if len(parts) < 4 or parts[0] != "TruthMines" or parts[1] != "Results":
         return None, None
@@ -1114,9 +1118,13 @@ def _parse_results_pkg_role(rel_path: str) -> tuple[str | None, str | None]:
     return pkg, "helper"
 
 
+def _package_root(pkg: str) -> str:
+    return f"TruthMines/{pkg}" if "/" in pkg else f"TruthMines/Results/{pkg}"
+
+
 def _claim_short_name(pkg: str, decl_name: str) -> tuple[str, str, str]:
-    claim_prefix = f"TruthMines.Results.{pkg}.Claim."
-    sol_prefix = f"TruthMines.Results.{pkg}."
+    sol_prefix = _package_root(pkg).replace("/", ".") + "."
+    claim_prefix = sol_prefix + "Claim."
     if decl_name.startswith(claim_prefix):
         short = decl_name[len(claim_prefix):]
     elif decl_name.startswith(sol_prefix):
@@ -1205,7 +1213,7 @@ def build_claim_audit_data(
         pkg, role = _parse_results_pkg_role(rel)
         include_pkg_detail = (
             pkg is not None
-            and (is_changed or (pkg in changed_results_pkgs and role in ("statement", "solution")))
+            and (is_changed or ((pkg in changed_results_pkgs or "/" in pkg) and role in ("statement", "solution")))
         )
         if include_pkg_detail and pkg is not None and role is not None:
             pkg_items.setdefault(pkg, []).append((rel, role, not is_changed, item))
@@ -1444,6 +1452,8 @@ def render_claim_audit_markdown(
     other_files = list(audit_data.get("other_files") or [])
     downstream = dict(audit_data.get("downstream") or {})
 
+    has_concepts = any(isinstance(item, dict) and "/" in str(item.get("package", ""))
+                       for item in results_packages)
     lines: list[str] = ["# Kernel-Expanded Claim Audit View", ""]
     changed_n = int(summary.get("changed_files", 0) or 0)
     pkg_n = int(summary.get("results_packages", len(results_packages)) or 0)
@@ -1459,7 +1469,8 @@ def render_claim_audit_markdown(
         mode_str = ", ".join(f"`{k}={v}`" for k, v in sorted(modes.items())) or "n/a"
         scope_parts = [f"`{changed_n}` changed file(s)"]
         if pkg_n:
-            scope_parts.append(f"`{pkg_n}` `Results/` package(s)")
+            label = "audited package(s)" if has_concepts else "`Results/` package(s)"
+            scope_parts.append(f"`{pkg_n}` {label}")
         if ds_files:
             ds_status = "all passed" if ds_failed == 0 else f"{ds_failed} FAILED"
             scope_parts.append(f"`{ds_files}` downstream file(s) / `{ds_thms}` theorem(s) ({ds_status})")
@@ -1469,7 +1480,7 @@ def render_claim_audit_markdown(
     lines.append("")
 
     if results_packages:
-        lines.append("## Results Package Claims")
+        lines.append("## Package Claims" if has_concepts else "## Results Package Claims")
         lines.append("")
         for pkg_obj in results_packages:
             if not isinstance(pkg_obj, dict):
@@ -1481,14 +1492,14 @@ def render_claim_audit_markdown(
             claim_defs = list(pkg_obj.get("claim_definitions") or [])
             ext_deps = dict(pkg_obj.get("external_claim_deps") or {})
 
-            lines.append(f"### `TruthMines/Results/{pkg}/`")
+            lines.append(f"### `{_package_root(pkg)}/`")
             lines.append("")
             file_tags: list[str] = []
             for fobj in files_list:
                 if not isinstance(fobj, dict):
                     continue
                 fname = str(fobj.get("file", ""))
-                short_f = fname.removeprefix(f"TruthMines/Results/{pkg}/")
+                short_f = fname.removeprefix(f"{_package_root(pkg)}/")
                 st = "PASS" if fobj.get("passed") else "FAIL"
                 tag = f"`{short_f}` ({st}, `{fobj.get('mode', 'unknown')}`"
                 if fobj.get("from_downstream"):
@@ -1499,7 +1510,7 @@ def render_claim_audit_markdown(
                 lines.append(f"- Audited spec/solution files: {', '.join(file_tags)}")
             if other_pkg_files:
                 preview = ", ".join(
-                    f"`{p.removeprefix(f'TruthMines/Results/{pkg}/')}`"
+                    f"`{p.removeprefix(f'{_package_root(pkg)}/')}`"
                     for p in other_pkg_files[:6]
                 )
                 extra = f" (+{len(other_pkg_files) - 6} more)" if len(other_pkg_files) > 6 else ""
@@ -1681,6 +1692,7 @@ def merge_claim_audit_fragments(
             for ff in ds_sum.get("failed_files") or []:
                 ds_failed_files.append(str(ff))
 
+    require_pairs(all_changed + all_downstream, all_results)
     smoke_only = bool(smoke_flags) and all(smoke_flags)
     return build_claim_audit_data(
         all_results,
