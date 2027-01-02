@@ -120,9 +120,9 @@ theorem fixedSpin_corner_physical_density_harnack {Λ J A δ:ℝ}
       by rw [heq hz];simpa only [neg_mul] using cornerPhysicalDensityLift6_equation S T right north (hsub hz)⟩)
     (fun z _ s hs hsR=>Hsmall V hVm hV0 hVmo z s hs (hsR.trans hRs))
 
-theorem fixedSpin_axis_physical_density_harnack {Λ J A δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+theorem fixedSpin_axis_physical_density_harnack_with_radius_cap {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2) {Rcap:ℝ}(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧∃N≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀ (north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
       ball (0:E₄) (4*R)⊆axisPhysicalDensityDomain4 S c ∧
@@ -139,16 +139,16 @@ theorem fixedSpin_axis_physical_density_harnack {Λ J A δ:ℝ}
   obtain ⟨K,hK,HK⟩:=radialSignedFlatProjection_kernel_bounds 1
   obtain ⟨Rsmall,hRsmall,Hsmall⟩:=flatLift_newton_smallness (p:=2) (by norm_num)
     hK.le hN (radialSignedFlatProjection_measurable 1) HK
-  let R:=min Rsmall (min (Rwin/4) (Real.pi/8))
+  let R:=min Rsmall (min Rcap (min (Rwin/4) (Real.pi/8)))
   have hR:0<R:=by dsimp[R];positivity
   have hRs:R≤Rsmall:=min_le_left _ _
   have hRw:4*R≤Rwin:=by
-    have H:R≤Rwin/4:=(min_le_right _ _).trans (min_le_left _ _)
+    have H:R≤Rwin/4:=(min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
     linarith
   have hRπ:4*R<Real.pi:=by
-    have H:R≤Real.pi/8:=(min_le_right _ _).trans (min_le_right _ _)
+    have H:R≤Real.pi/8:=(min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     linarith [Real.pi_pos]
-  refine ⟨R,hR,N,hN,?_⟩
+  refine ⟨R,hR,(min_le_right _ _).trans (min_le_left _ _),N,hN,?_⟩
   intro S T hS hT hAl hAr north c hc hc'
   have hc0:c∈Icc 0 (S.μ*Real.pi):=⟨by linarith,by linarith⟩
   let Q:=nativeUnitWindowPotential S north c
@@ -198,5 +198,24 @@ theorem fixedSpin_axis_physical_density_harnack {Λ J A δ:ℝ}
     (fun z hz=>⟨axisPhysicalDensityLift4_pos S north c (hsub hz),hV0 _,
       by rw [heq hz];simpa only [neg_mul] using axisPhysicalDensityLift4_equation S T north c z⟩)
     (fun z _ s hs hsR=>Hsmall V hVm hV0 hVmo z s hs (hsR.trans hRs))
+
+theorem fixedSpin_axis_physical_density_harnack {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀ (north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
+      ball (0:E₄) (4*R)⊆axisPhysicalDensityDomain4 S c ∧
+      ∃V:Euclidean 2→ℝ,Measurable V∧(∀x,0≤V x)∧
+        flatPotentialMomentThreeHalves V≤ENNReal.ofReal N∧
+        EqOn (V∘radialSignedFlatProjection 1) (axisPhysicalDensityPotential4 S north c)
+          (ball 0 (4*R)) ∧
+        ∀z∈closedBall (0:E₄) R,
+          axisPhysicalDensityLift4 S north c 0/euclideanNewtonHarnackConstant 2≤
+            axisPhysicalDensityLift4 S north c z∧
+          axisPhysicalDensityLift4 S north c z≤euclideanNewtonHarnackConstant 2*
+            axisPhysicalDensityLift4 S north c 0:=by
+  obtain ⟨R,hR,_,N,hN,H⟩:=fixedSpin_axis_physical_density_harnack_with_radius_cap
+    (A:=A) hΛ hJ hδ hδπ (Rcap:=1) (by norm_num)
+  exact ⟨R,hR,N,hN,H⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation

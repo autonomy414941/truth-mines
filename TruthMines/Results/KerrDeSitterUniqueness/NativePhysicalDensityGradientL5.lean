@@ -107,9 +107,9 @@ theorem fixedSpin_corner_physical_logDensity_L5 {Λ J A δ:ℝ}
   rw [E] at HH
   exact HH
 
-theorem fixedSpin_axis_physical_logDensity_L5 {Λ J A δ:ℝ}
-    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
-    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+theorem fixedSpin_axis_physical_logDensity_L5_with_radius_cap {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2) {Rcap:ℝ}(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧∃N≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
       ∀ (north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
       let q:=fun z:E₂=>axisPhysicalDensityProfile S north c (z 0,z 1)
@@ -119,12 +119,12 @@ theorem fixedSpin_axis_physical_logDensity_L5 {Λ J A δ:ℝ}
         q z≤euclideanNewtonHarnackConstant 2*q 0)∧
       IntegrableOn F (physicalDensityHalfWindow 0 (R/2))∧
         (∫ z in physicalDensityHalfWindow 0 (R/2),F z)≤N:=by
-  obtain ⟨R,hR,M,hM,H⟩:=fixedSpin_axis_physical_density_harnack (A:=A) hΛ hJ hδ hδπ
+  obtain ⟨R,hR,hRcap,M,hM,H⟩:=fixedSpin_axis_physical_density_harnack_with_radius_cap (A:=A) hΛ hJ hδ hδπ hcap
   obtain ⟨K,hK,hker⟩:=radialSignedFlatProjection_kernel_bounds 1
   obtain ⟨N,hN,HN⟩:=flatLift_logDensity_gradient_L5 (p:=2) (by norm_num)
     hK.le hR (show 1≤euclideanNewtonHarnackConstant 2 by norm_num [euclideanNewtonHarnackConstant])
     hM (show 0≤Real.pi*R^2 by positivity) hker
-  refine ⟨R,hR,N,hN,?_⟩
+  refine ⟨R,hR,hRcap,N,hN,?_⟩
   intro S T hS hT hAl hAr north c hc hc' q F
   obtain ⟨hsub,V,hVm,hV0,hVmo,heq,hcmp⟩:=H S T hS hT hAl hAr north c hc hc'
   let u:=axisPhysicalDensityLift4 S north c
@@ -153,6 +153,22 @@ theorem fixedSpin_axis_physical_logDensity_L5 {Λ J A δ:ℝ}
     rw [hq y]
   rw [E] at HH
   exact HH
+
+theorem fixedSpin_axis_physical_logDensity_L5 {Λ J A δ:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,∃N≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→
+      ∀ (north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
+      let q:=fun z:E₂=>axisPhysicalDensityProfile S north c (z 0,z 1)
+      let F:=fun z=>‖fderiv ℝ (fun y=>Real.log (q y)) z‖^5
+      0<q 0∧
+      (∀z∈physicalDensityHalfWindow 0 R,q 0/euclideanNewtonHarnackConstant 2≤q z∧
+        q z≤euclideanNewtonHarnackConstant 2*q 0)∧
+      IntegrableOn F (physicalDensityHalfWindow 0 (R/2))∧
+        (∫ z in physicalDensityHalfWindow 0 (R/2),F z)≤N:=by
+  obtain ⟨R,hR,_,N,hN,H⟩:=fixedSpin_axis_physical_logDensity_L5_with_radius_cap
+    (A:=A) hΛ hJ hδ hδπ (Rcap:=1) (by norm_num)
+  exact ⟨R,hR,N,hN,H⟩
 
 theorem fixedSpin_horizon_physical_logDensity_L5 {Λ J A:ℝ}
     (hΛ:0<Λ)(hJ:J≠0):
