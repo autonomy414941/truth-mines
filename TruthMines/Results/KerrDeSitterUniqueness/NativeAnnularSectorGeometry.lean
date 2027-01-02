@@ -23,13 +23,13 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 theorem signedRadialFlatProjection_dist_le (j:ℕ)(x y:Euclidean (1+(j+2))):
     dist (signedRadialFlatProjection j x) (signedRadialFlatProjection j y)≤dist x y:=by
   unfold signedRadialFlatProjection
-  rw [dist_eq_norm,dist_eq_norm,←meridionalDistance_eq_norm,←euclideanSignedRadialSplit_distance j x y]
+  rw [dist_eq_norm,dist_eq_norm,←meridionalDistance_eq_norm,←euclideanSignedRadialSplit_distance (j+2) x y]
   exact meridionalDistance_le id norm _ _ _ (by simp [Real.norm_eq_abs]) (abs_norm_sub_norm_le _ _)
 
 theorem radialSignedFlatProjection_dist_le (j:ℕ)(x y:Euclidean ((j+2)+1)):
     dist (radialSignedFlatProjection j x) (radialSignedFlatProjection j y)≤dist x y:=by
   unfold radialSignedFlatProjection
-  rw [dist_eq_norm,dist_eq_norm,←meridionalDistance_eq_norm,←euclideanRadialSignedSplit_distance j x y]
+  rw [dist_eq_norm,dist_eq_norm,←meridionalDistance_eq_norm,←euclideanRadialSignedSplit_distance (j+2) x y]
   exact meridionalDistance_le norm id _ _ _ (abs_norm_sub_norm_le _ _) (by simp [Real.norm_eq_abs])
 
 /-- On a small genuine annular disk the nonradial, larger
