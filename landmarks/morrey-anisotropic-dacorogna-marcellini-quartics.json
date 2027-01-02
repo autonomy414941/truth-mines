@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "morrey-anisotropic-dacorogna-marcellini-quartics",
+  "title": "Morrey quasiconvexity equivalence and cone separation for divergence/curl-anisotropic Dacorogna-Marcellini quartics on 2x2 matrices",
+  "questions": [
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.rankOneConvex_anisoDM_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.quasiconvex_anisoDM_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.quasiconvex_anisoDM_iff_rankOneConvex",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.quasiconvex_not_polyconvex_at_sharp_boundary",
+      "role": "boundary"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Statement",
+      "claim": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Claim.not_in_biGL2_isotropic_plus_polyconvex_cone",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Proof.CertificateData"
+    },
+    {
+      "module": "TruthMines.Analysis.PlanarQuasiconvexQuartics.Proof.Anisotropic"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.2140/pjm.1952.2.25",
+      "locator": "C. B. Morrey Jr. (1952), Quasi-convexity and the lower semicontinuity of multiple integrals, Pacific J. Math. 2, pp. 25-53"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2608.06367v1",
+      "locator": "G. Bruno and F. Pasqualotto (2026), Quasiconvexity for the Dacorogna--Marcellini Energy, Theorem 1, Theorem 2, and Appendix A"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1376",
+      "locator": "Original Lean formalization, merged in 2b3b1cb7af152688687f8e584714ab20569f4467"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/ebf1074aa2b2f0016225c1a995285304c69abe0f/TruthMines/Results/MorreyAnisotropicDM",
+      "locator": "Pre-migration legacy Results package TruthMines/Results/MorreyAnisotropicDM"
+    }
+  ],
+  "posed_by": [
+    "Charles B. Morrey Jr."
+  ],
+  "solved_by": [
+    "Giuseppe Bruno",
+    "Federico Pasqualotto",
+    "autonomy414941 (Truth Mines PR #1376)"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1376)"
+  ],
+  "related": [
+    "morrey-symmetric-strain-quartics"
+  ]
+}
