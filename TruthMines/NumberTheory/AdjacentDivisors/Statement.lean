@@ -17,7 +17,7 @@ least-preimage claims.
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.AdjacentDivisors
+namespace TruthMines.NumberTheory.AdjacentDivisors
 
 /-- OEIS A251758: `floor(n^2 / sum_i d_i * d_{i+1})` over sorted divisors `d_i` of `n`.
 Definitionally equal to `OeisA251758.a` in `FormalConjectures/OEIS/251758.lean`. -/
@@ -110,4 +110,4 @@ def Claim.leastPreimage27_proved : Prop := LeastPreimageTwentySeven
 def Claim.leastPreimage24_proved : Prop := LeastPreimageTwentyFour
 def Claim.value24Attained_proved : Prop := TwentyFourAttained
 
-end TruthMines.Results.AdjacentDivisors
+end TruthMines.NumberTheory.AdjacentDivisors

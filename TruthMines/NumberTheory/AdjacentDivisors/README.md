@@ -17,7 +17,7 @@ This module is therefore at least the third independent formalization of the `m 
 
 ## Modules
 
-- `TruthMines/Results/AdjacentDivisors/LeastPreimages.lean`: Pure Lean 4 (`v4.33.1`, zero imports, `autoImplicit = false`, standard axioms only). Defines `adjacentDivisorRatio` (definitionally identical to `OeisA251758.a`), proves the general smooth-reciprocal Euler-product bound (`smooth_reciprocal_bound` and `least_preimage_of_certs`), and proves:
+- `TruthMines/NumberTheory/AdjacentDivisors/Proof/LeastPreimages.lean`: Pure Lean 4 (`v4.33.1`, zero imports, `autoImplicit = false`, standard axioms only). Defines `adjacentDivisorRatio` (definitionally identical to `OeisA251758.a`), proves the general smooth-reciprocal Euler-product bound (`smooth_reciprocal_bound` and `least_preimage_of_certs`), and proves:
   - `adjacentDivisorRatio_le_of_dvd`: `adjacentDivisorRatio n ≤ d` for every divisor `d ≥ 2` of `n`.
   - `least_preimage_prime`: for every prime `p`, the least `x ≥ 2` with `a(x) = p` is `p`.
   - `least_preimage_prime_pred`: for every prime `p ≥ 5`, the least `x ≥ 2` with `a(x) = p - 1` is `p^2` (sharp: `p = 3` gives `a(2) = 2 < 9`).
@@ -37,7 +37,7 @@ This module is therefore at least the third independent formalization of the `m 
 | 26 | `1363783` | `29 · 31 · 37 · 41` | `least_preimage_26` |
 | 27 | `33263` | `29 · 31 · 37` | `least_preimage_27` |
 
-- `TruthMines/Results/AdjacentDivisors/Solution.lean`: Imports narrow Mathlib prime-counting lemmas (`Mathlib.Data.Nat.Prime.Nth`, `Mathlib.NumberTheory.PrimeCounting`, `Mathlib.Order.Bounds.Defs`), `TruthMines.Frontier`, and `TruthMines.Results.AdjacentDivisors.LeastPreimages`. Proves `kthPrimorial_12_div_primeCounting'_8` (`kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8) = 35336848261`) and `leastPreimageEightPrimorialQuotient_proved` (exact Mathlib `IsLeast` statement), and registers both settled and open `@[open_question]` declarations for `#frontier`.
+- `TruthMines/NumberTheory/AdjacentDivisors/Theorem.lean`: Imports narrow Mathlib prime-counting lemmas (`Mathlib.Data.Nat.Prime.Nth`, `Mathlib.NumberTheory.PrimeCounting`, `Mathlib.Order.Bounds.Defs`), `TruthMines.Frontier`, and `TruthMines.NumberTheory.AdjacentDivisors.Proof.LeastPreimages`. Proves `kthPrimorial_12_div_primeCounting'_8` (`kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8) = 35336848261`) and `leastPreimageEightPrimorialQuotient_proved` (exact Mathlib `IsLeast` statement), and registers both settled and open `@[open_question]` declarations for `#frontier`.
 
 ## Proof idea
 
@@ -52,15 +52,15 @@ Divisor reversal `d ↦ x / d` turns `s(x) / x^2` into the adjacent reciprocal s
 
 Together, the theorems above settle every `m ∈ {1..29}` (`TwentyFourAttained` is now settled by `least_preimage_24`, with `14` settled and `2` open questions in `#frontier`).
 
-- `TruthMines.Results.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `adjacentDivisorRatio` on `x ≥ 2`? (Because `p - inf_{p-rough}(x^2 / s(x)) ~ c · p / log p`, proving surjectivity across all prime gaps `p - p_prev` requires an explicit prime-gap bound tighter than `o(p / log p)`.)
-- `TruthMines.Results.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree? (Computational checks over all `x ≤ 300,000` and over 58,000+ consecutive prime blocks up to `p ≤ 250,000` for `k ≤ 8` and `p ≤ 2,000` for `k ≤ 15` found no counterexample.)
+- `TruthMines.NumberTheory.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `adjacentDivisorRatio` on `x ≥ 2`? (Because `p - inf_{p-rough}(x^2 / s(x)) ~ c · p / log p`, proving surjectivity across all prime gaps `p - p_prev` requires an explicit prime-gap bound tighter than `o(p / log p)`.)
+- `TruthMines.NumberTheory.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree? (Computational checks over all `x ≤ 300,000` and over 58,000+ consecutive prime blocks up to `p ≤ 250,000` for `k ≤ 8` and `p ≤ 2,000` for `k ≤ 15` found no counterexample.)
 
 ## Reproduce
 
 ```sh
-lake build TruthMines.Results.AdjacentDivisors.LeastPreimages TruthMines.Results.AdjacentDivisors.Solution
-python3 tools/verify_lean.py --json TruthMines/Results/AdjacentDivisors/LeastPreimages.lean
-python3 tools/verify_lean.py --json --theorem TruthMines.Results.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved TruthMines/Results/AdjacentDivisors/Solution.lean
+lake build TruthMines.NumberTheory.AdjacentDivisors.Proof.LeastPreimages TruthMines.NumberTheory.AdjacentDivisors.Solution
+python3 tools/verify_lean.py --json TruthMines/NumberTheory/AdjacentDivisors/Proof/LeastPreimages.lean
+python3 tools/verify_lean.py --json --theorem TruthMines.NumberTheory.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved TruthMines/NumberTheory/AdjacentDivisors/Theorem.lean
 printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env lean /tmp/frontier_check.lean
 ```
 
@@ -69,29 +69,29 @@ printf "import TruthMines\n#frontier\n" > /tmp/frontier_check.lean && lake env l
 To verify that `leastPreimageEightPrimorialQuotient_proved` settles the unmodified upstream declaration `OeisA251758.conjecture` in `google-deepmind/formal-conjectures` (rev `d0fda0934a9d758a213534fe0c14936c4386f777`) without relying on textual comparison:
 
 1. Check out `google-deepmind/formal-conjectures` at `d0fda0934a9d758a213534fe0c14936c4386f777`, run `lake exe cache get`, and build `FormalConjectures.OEIS.«251758»`.
-2. Add a local `[[require]]` for `TruthMines` in the temporary `formal-conjectures` checkout, run `lake update TruthMines`, and build `TruthMines.Results.AdjacentDivisors.Solution` (leaving `FormalConjectures/OEIS/251758.lean` and `FormalConjecturesForMathlib/Data/Nat/Prime/Nth.lean` unmodified).
+2. Add a local `[[require]]` for `TruthMines` in the temporary `formal-conjectures` checkout, run `lake update TruthMines`, and build `TruthMines.NumberTheory.AdjacentDivisors.Solution` (leaving `FormalConjectures/OEIS/251758.lean` and `FormalConjecturesForMathlib/Data/Nat/Prime/Nth.lean` unmodified).
 3. Check a bridge file importing both unmodified modules:
 
 ```lean
 import FormalConjectures.OEIS.«251758»
-import TruthMines.Results.AdjacentDivisors.Solution
+import TruthMines.NumberTheory.AdjacentDivisors.Solution
 
 set_option autoImplicit false
 
 private theorem a_eq_adjacentDivisorRatio (n : ℕ) :
-    OeisA251758.a n = TruthMines.Results.AdjacentDivisors.adjacentDivisorRatio n := by
-  unfold OeisA251758.a TruthMines.Results.AdjacentDivisors.adjacentDivisorRatio
+    OeisA251758.a n = TruthMines.NumberTheory.AdjacentDivisors.adjacentDivisorRatio n := by
+  unfold OeisA251758.a TruthMines.NumberTheory.AdjacentDivisors.adjacentDivisorRatio
   congr!
 
 private theorem kthPrimorial_eq (k : ℕ) :
-    Nat.kthPrimorial k = TruthMines.Results.AdjacentDivisors.kthPrimorial k :=
+    Nat.kthPrimorial k = TruthMines.NumberTheory.AdjacentDivisors.kthPrimorial k :=
   rfl
 
 theorem upstream_conjecture_proved :
     IsLeast {x : ℕ | 2 ≤ x ∧ OeisA251758.a x = 8}
       (Nat.kthPrimorial 12 / Nat.kthPrimorial (Nat.primeCounting' 8)) := by
-  have h := TruthMines.Results.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved
-  unfold TruthMines.Results.AdjacentDivisors.LeastPreimageEightPrimorialQuotient at h
+  have h := TruthMines.NumberTheory.AdjacentDivisors.leastPreimageEightPrimorialQuotient_proved
+  unfold TruthMines.NumberTheory.AdjacentDivisors.LeastPreimageEightPrimorialQuotient at h
   simpa only [a_eq_adjacentDivisorRatio, kthPrimorial_eq] using h
 ```
 
@@ -99,4 +99,4 @@ theorem upstream_conjecture_proved :
 
 ## Consolidation Note
 
-Migrated from `TruthMines/AdjacentDivisors/` to `TruthMines/Results/AdjacentDivisors/` (`Statement.lean` + `Solution.lean` + `LeastPreimages.lean`). The two unproved retired open-question definitions (`AdjacentDivisorRatioSurjective` and `SquarefreeLeastPreimageAwayFromPrimePred`) are omitted from `Statement.lean` and preserved in prose above.
+Migrated from `TruthMines/AdjacentDivisors/` via `TruthMines/Results/AdjacentDivisors/` to `TruthMines/NumberTheory/AdjacentDivisors/` (`Statement.lean` + `Theorem.lean` + `Proof/LeastPreimages.lean`). The two unproved retired open-question definitions (`AdjacentDivisorRatioSurjective` and `SquarefreeLeastPreimageAwayFromPrimePred`) are omitted from `Statement.lean` and preserved in prose above.

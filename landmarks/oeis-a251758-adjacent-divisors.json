@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "oeis-a251758-adjacent-divisors",
+  "title": "Least preimages of the adjacent divisor ratio (OEIS A251758)",
+  "problem_id": "OEIS A251758 / FormalConjectures.OEIS.251758.conjecture",
+  "questions": [
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimageEightPrimorialQuotient_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage8_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimagePrime_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimagePrimePred_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage9_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage14_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage15_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage20_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage21_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage25_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage26_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage27_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.leastPreimage24_proved",
+      "role": "example"
+    },
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Statement",
+      "claim": "TruthMines.NumberTheory.AdjacentDivisors.Claim.value24Attained_proved",
+      "role": "example"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.NumberTheory.AdjacentDivisors.Proof.LeastPreimages"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "repository",
+      "url": "https://github.com/google-deepmind/formal-conjectures/blob/d0fda0934a9d758a213534fe0c14936c4386f777/FormalConjectures/OEIS/251758.lean",
+      "locator": "OeisA251758.conjecture"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1459",
+      "locator": "Prior consolidation into TruthMines/Results/AdjacentDivisors/ (commit d8a1c19f4c497fb528aebfd1cf5a2de5d79f1584)"
+    }
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines)"
+  ]
+}

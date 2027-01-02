@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AdjacentDivisors.Statement
+public import TruthMines.NumberTheory.AdjacentDivisors.Statement
 
 /-!
 # Least preimages of OEIS A251758 (`adjacentDivisorRatio`)
@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.AdjacentDivisors
+namespace TruthMines.NumberTheory.AdjacentDivisors
 
 /-- Sorted list of positive divisors of `n`. -/
 def divisorsList (n : Nat) : List Nat :=
@@ -2818,4 +2818,4 @@ theorem least_preimage_24 :
     (uLast := 73) (nextSmooth := 841)
     target_cert_24 (by decide)
 
-end TruthMines.Results.AdjacentDivisors
+end TruthMines.NumberTheory.AdjacentDivisors
