@@ -35095,6 +35095,1085 @@ def pass98_allg_zerostaple_bianchi_klein4_selfdual_2stout_1loop_and_hurwitz_so4_
     print("  [PASS 98] All-18-G zero-staple & stationary Bianchi saddle dichotomy (3^4 self-dual F_3 't Hooft zero-staple R_e==0 with integer ker(d^*) eigenvalue -6 on chiral SU(3k)/E_6(27) & 6^4 SU(2)^a x SU(3)^b on all SU(N) vs zero-weight floor ||R_e||_HS^2>=36 dim V_0 & E_8(248) 240-root stationary saddle (4-h^vee)/h^vee=-13/15 -> -52/5<0) + Hadamard order-4L signed-divisor law + asymmetric 144(1+mu_min)/pi strip (E_8 4608/(31 pi)) + coupled Klein-4 Z_2xZ_2 Potts self-dual 64*Z[0](2) sum rule & Spin(8) [A_8,B_8]=+-omega_8 twist-eater, all-18-G root-SO(3)_alpha quotient W_{1,d_G} 1-step expansion >3/2 no-go + Machin-bracketed -(11 h^vee/(24 pi^2))ln 2 2-stout 1-loop shift & 517,824-rank E_8 blocking lift, and dyadic Hurwitz D=2 zero-anisotropy [1,0,0,0] two-frame law (|H|=192 + 24-cell S^3 4-design) + single-axis Eisenstein L_(1+4i+4j+4k)/7 [1,1,0,1] rank-6 SO(4) density + E_8 b_k^4*sqrt(p_k)<10^{-30} thermal-CS weld: PASS")
 
 
+
+def pass99_allg_rainbow_25_4b_latent_heat_perron_04707_cutlocus_entropy_and_twoframe_chebyshev() -> None:
+    from collections import Counter, defaultdict
+    from fractions import Fraction
+    import itertools as _it
+    import math
+    F = Fraction
+
+    # =========================================================================
+    # THEOREM 105A (Piece 2 Middle):
+    # (1) 4-color rainbow link partition I_0..I_3 on Z_4^4 (density 1/4, 75 = 52+11+4+8
+    #     retained neighbors, >=1 private link/staple, E_{0,even} density-1/8 non-extendability)
+    #     + All-18-group long-root Dic_3/S_3 6-staple zero-sum degeneracy over Q(sqrt(-3))
+    # (2) Zero-float global SU(2) latent-heat envelope l_4(b) <= 24[u*(4b)-r(4b)] < min(821/100, 25/(4b))
+    #     for ALL b > 0, b = 26 tilted-torus SDP (< 23986/100000) crossover, & 4-partite mean-field jump
+    # (3) All-18-group 6-parallel-link Cauchy-Schwarz & Schwinger-Dyson-Bessel plaquette ceiling
+    # =========================================================================
+    L4 = 4
+    sites4 = list(_it.product(range(L4), repeat=4))
+    def sh4(x, m):
+        y = list(x)
+        y[m] = (y[m] + 1) % L4
+        return tuple(y)
+    plaq4 = [
+        [(x, m), (sh4(x, m), n), (sh4(x, n), m), (x, n)]
+        for x in sites4 for m, n in _it.combinations(range(4), 2)
+    ]
+    def rainbow_col(edge):
+        (a, b, c, d), m = edge
+        if m == 0:
+            return ((c + d) % 2, (b + d) % 2)
+        if m == 1:
+            return ((c + d + 1) % 2, (a + c) % 2)
+        if m == 2:
+            return ((a + b + 1) % 2, (b + d + 1) % 2)
+        return ((a + b) % 2, (a + c + 1) % 2)
+
+    require(len(plaq4) == 1536, "4^4 torus must have 1536 plaquettes")
+    require(all(len({rainbow_col(e) for e in p}) == 4 for p in plaq4), "every 4D plaquette must be 4-colored bijectively")
+    I0 = {(x, m) for x in sites4 for m in range(4) if rainbow_col((x, m)) == (0, 0)}
+    E0_even = {(x, 0) for x in sites4 if (x[1] + x[2] + x[3]) % 2 == 0}
+    E2_even = {(x, 2) for x in sites4 if (x[0] + x[1] + x[3]) % 2 == 0}
+    require(len(I0) == len(sites4) and len(E0_even) * 2 == len(sites4), "I0 density 1/4 vs E0_even density 1/8")
+    hist_union = Counter(sum(e in (E0_even | E2_even) for e in p) for p in plaq4)
+    require(hist_union == {1: 1024, 2: 256, 0: 256}, "E0_even U E2_even must produce 256 doubly-occupied plaquettes")
+
+    sites2 = list(_it.product(range(2), repeat=4))
+    def sh2(x, m):
+        y = list(x); y[m] = (y[m] + 1) % 2; return tuple(y)
+    plaq2 = [[(x, m), (sh2(x, m), n), (sh2(x, n), m), (x, n)] for x in sites2 for m, n in _it.combinations(range(4), 2)]
+    e0_2 = {(x, 0) for x in sites2 if (x[1] + x[2] + x[3]) % 2 == 0}
+    covered_p2 = {idx for idx, p in enumerate(plaq2) if any(e in e0_2 for e in p)}
+    compat_edges2 = [
+        (x, m) for x in sites2 for m in range(4)
+        if (x, m) not in e0_2 and not any(idx in covered_p2 for idx, p in enumerate(plaq2) if (x, m) in p)
+    ]
+    require(len(e0_2) == 8 and len(covered_p2) == 48 and len(compat_edges2) == 0,
+            "E0_even on Z_2^4 covers all 48 temporal plaquettes, leaving 0 plaquette-disjoint extensions")
+
+    inc4 = defaultdict(list)
+    for p in plaq4:
+        for e in p:
+            inc4[e].append(p)
+    expected_nbr_sig = (((0, 1), 52), ((0, 2), 11), ((1, 0), 4), ((1, 2), 8))
+    for e_ret in inc4:
+        if e_ret in I0:
+            continue
+        stars = []
+        for p in inc4[e_ret]:
+            e_dec = next(q for q in p if q in I0)
+            stars.append([[q for q in r if q != e_dec] for r in inc4[e_dec]])
+        mult = Counter(q for s in stars for r in s for q in r)
+        shares = {}
+        for s in stars:
+            for r in s:
+                for q in r:
+                    if q != e_ret:
+                        shares.setdefault(q, [0, 0])[0 if e_ret in r else 1] += 1
+        priv_min = min(sum(mult[q] == 1 for q in r) for s in stars for r in s if e_ret not in r)
+        sig = tuple(sorted(Counter(map(tuple, shares.values())).items()))
+        require(sig == expected_nbr_sig and priv_min == 1, "retained link must have 75 = 52+11+4+8 neighbors and >=1 private link/staple")
+
+    # All-18-group long-root Dic_3 / S_3 6-staple zero-sum degeneracy over Q(sqrt(-3)) & Q(sqrt(3))
+    def q3_add(u, v):
+        return (u[0] + v[0], u[1] + v[1])
+    def q3_mul(u, v):
+        return (u[0] * v[0] - 3 * u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+    def mat_mul_q3_2d(A, B):
+        d = len(A)
+        return [[(sum((q3_mul(A[r][k], B[k][c])[0] for k in range(d)), F(0)),
+                  sum((q3_mul(A[r][k], B[k][c])[1] for k in range(d)), F(0)))
+                 for c in range(d)] for r in range(d)]
+
+    om = (F(-1, 2), F(1, 2))
+    om2 = (F(-1, 2), F(-1, 2))
+    z0 = (F(0), F(0))
+    one3 = (F(1), F(0))
+    I2_q3 = [[one3, z0], [z0, one3]]
+    zeta2 = [[om, z0], [z0, om2]]
+    zeta2_sq = mat_mul_q3_2d(zeta2, zeta2)
+    w2_q3 = [[z0, one3], [(F(-1), F(0)), z0]]
+    dic3_spin_half = [I2_q3, zeta2, zeta2_sq, w2_q3, mat_mul_q3_2d(zeta2, w2_q3), mat_mul_q3_2d(zeta2_sq, w2_q3)]
+    sum_half = [[z0, z0], [z0, z0]]
+    for g in dic3_spin_half:
+        det_g = q3_add(q3_mul(g[0][0], g[1][1]), q3_mul((F(-1), F(0)), q3_mul(g[0][1], g[1][0])))
+        require(det_g == one3, "Dic_3 element must lie in SU(2)")
+        sum_half = [[q3_add(sum_half[r][c], g[r][c]) for c in range(2)] for r in range(2)]
+    require(sum_half == [[z0, z0], [z0, z0]], "6-element Dic_3 staple sum on V_{1/2} must vanish identically")
+
+    def r3_mul(u, v):
+        return (u[0] * v[0] + 3 * u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+    def mat3_mul_r3(A, B):
+        return [[(sum((r3_mul(A[r][k], B[k][c])[0] for k in range(3)), F(0)),
+                  sum((r3_mul(A[r][k], B[k][c])[1] for k in range(3)), F(0)))
+                 for c in range(3)] for r in range(3)]
+    zr = (F(0), F(0)); onr = (F(1), F(0)); m1r = (F(-1), F(0))
+    c43 = (F(-1, 2), F(0)); s43 = (F(0), F(-1, 2)); ms43 = (F(0), F(1, 2))
+    I3_q = [[onr, zr, zr], [zr, onr, zr], [zr, zr, onr]]
+    Ad_zeta = [[c43, ms43, zr], [s43, c43, zr], [zr, zr, onr]]
+    Ad_zeta2 = mat3_mul_r3(Ad_zeta, Ad_zeta)
+    Ad_w = [[m1r, zr, zr], [zr, onr, zr], [zr, zr, m1r]]
+    dic3_spin_one = [I3_q, Ad_zeta, Ad_zeta2, Ad_w, mat3_mul_r3(Ad_zeta, Ad_w), mat3_mul_r3(Ad_zeta2, Ad_w)]
+    sum_one = [[[F(0), F(0)] for _ in range(3)] for _ in range(3)]
+    for g in dic3_spin_one:
+        for r in range(3):
+            for c in range(3):
+                sum_one[r][c][0] += g[r][c][0]
+                sum_one[r][c][1] += g[r][c][1]
+    require(all(sum_one[r][c] == [F(0), F(0)] for r in range(3) for c in range(3)),
+            "6-element Dic_3/S_3 staple sum on V_1 = SO(3)_alpha must vanish identically")
+
+    g2_roots = [v for v in _it.product(range(-2, 3), repeat=3) if sum(v) == 0 and sum(x*x for x in v) in (2, 6)]
+    a_long_g2 = (2, -1, -1)
+    require(len(g2_roots) == 12, "G_2 must have 12 roots")
+    for b_rt in g2_roots:
+        ip2 = F(2 * sum(b_rt[k] * a_long_g2[k] for k in range(3)), 6)
+        if b_rt != a_long_g2 and b_rt != (-2, 1, 1):
+            require(ip2 in (F(-1), F(0), F(1)), "G_2 non-collinear roots must have long-root pairing in {-1,0,1}")
+
+    f4_roots = []
+    for i, j in _it.combinations(range(4), 2):
+        for s1, s2 in _it.product((-1, 1), repeat=2):
+            v = [F(0)] * 4; v[i] = F(s1); v[j] = F(s2); f4_roots.append(tuple(v))
+    for i in range(4):
+        for s1 in (-1, 1):
+            v = [F(0)] * 4; v[i] = F(s1); f4_roots.append(tuple(v))
+    for sgs in _it.product((-1, 1), repeat=4):
+        f4_roots.append(tuple(F(s, 2) for s in sgs))
+    require(len(f4_roots) == 48, "F_4 must have 48 roots")
+    a_long_f4 = (F(1), F(1), F(0), F(0))
+    for b_rt in f4_roots:
+        ip2 = 2 * sum(b_rt[k] * a_long_f4[k] for k in range(4)) / 2
+        if b_rt != a_long_f4 and b_rt != (F(-1), F(-1), F(0), F(0)):
+            require(ip2 in (F(-1), F(0), F(1)), "F_4 non-collinear roots must have long-root pairing in {-1,0,1}")
+
+    # (2) Zero-float SU(2) global latent-heat envelope l_4(b) <= 24[u*(4b)-r(4b)] < min(821/100, 25/(4b)) for ALL b > 0
+    def bessel_r_iv(z: Fraction, extra: int = 12):
+        zn, zd = z.numerator, z.denominator
+        nu_end = 2 + (zn // (2 * zd)) + extra
+        n_lo, d_lo = 0, 1
+        n_hi, d_hi = 1, 1
+        for nu in range(nu_end - 1, 1, -1):
+            two_nu_zd = 2 * nu * zd
+            n_lo, d_lo, n_hi, d_hi = (
+                zn * d_hi, two_nu_zd * d_hi + zn * n_hi,
+                zn * d_lo, two_nu_zd * d_lo + zn * n_lo,
+            )
+            if d_lo.bit_length() > 120:
+                n_lo, d_lo = n_lo >> 40, (d_lo >> 40) + 1
+            if d_hi.bit_length() > 120:
+                n_hi, d_hi = (n_hi >> 40) + 1, d_hi >> 40
+        return F(n_lo, d_lo), F(n_hi, d_hi)
+
+    def rat_sqrt_iv(q: Fraction, scale: int = 10**7):
+        m = q.numerator * q.denominator * (scale * scale)
+        den = q.denominator * scale
+        lo = math.isqrt(m)
+        hi = lo if lo * lo == m else lo + 1
+        return F(lo, den), F(hi, den)
+
+    def ustar_hi_fast(beta: Fraction) -> Fraction:
+        t = F(20)
+        for _ in range(6):
+            _, s_hi = rat_sqrt_iv(t, 10**6)
+            _, r_hi = bessel_r_iv(beta * s_hi, 8)
+            t = (6 + 30 * r_hi * r_hi).limit_denominator(10**8) + F(1, 10**6)
+        if t > 36:
+            t = F(36)
+        _, s_hi = rat_sqrt_iv(t, 10**7)
+        _, r_hi = bessel_r_iv(beta * s_hi, 12)
+        if 6 + 30 * r_hi * r_hi > t:
+            lo, hi = t, F(36)
+            for _ in range(18):
+                mid = (lo + hi) / 2
+                _, sm = rat_sqrt_iv(mid, 10**7)
+                _, rm = bessel_r_iv(beta * sm, 12)
+                if 6 + 30 * rm * rm > mid:
+                    lo = mid
+                else:
+                    hi = mid
+            t = hi
+            _, s_hi = rat_sqrt_iv(t, 10**7)
+            _, r_hi = bessel_r_iv(beta * s_hi, 12)
+        require(6 + 30 * r_hi * r_hi <= t, "t_up must satisfy 6 + 30 r_+(beta sqrt(t_up))^2 <= t_up")
+        return (s_hi * r_hi) / 6
+
+    cells = []
+    bc = F(0)
+    for limit, step in ((F(30, 100), F(1, 100)), (F(52, 100), F(1, 1600)), (F(3, 2), F(1, 100)), (F(5), F(1, 25))):
+        while bc < limit:
+            bn = min(limit, bc + step)
+            cells.append((bc, bn))
+            bc = bn
+    max_l4_cell = F(0)
+    for b0, b1 in cells:
+        u_up = ustar_hi_fast(4 * b1)
+        r_lo = F(0) if b0 == 0 else bessel_r_iv(4 * b0, 12)[0]
+        c_hi = 24 * (u_up - r_lo)
+        if c_hi > max_l4_cell:
+            max_l4_cell = c_hi
+        require(c_hi < F(25) / (4 * b1), "24*(u*(4b)-r(4b)) must be strictly < 25/(4b) on every cell of (0, 5]")
+    require(max_l4_cell < F(8215, 1000) < F(411, 50), "Zero-float SU(2) global latent-heat bound must be < 8.215 < 8.22")
+
+    def poly_add(a, b):
+        n = max(len(a), len(b))
+        return [(a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0) for i in range(n)]
+    def poly_sub(a, b):
+        n = max(len(a), len(b))
+        return [(a[i] if i < len(a) else 0) - (b[i] if i < len(b) else 0) for i in range(n)]
+    def poly_mul(a, b):
+        res = [0] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                res[i + j] += x * y
+        return res
+    def poly_shift(a, x0):
+        res = [0]; ypow = [1]
+        for ci in a:
+            res = poly_add(res, [ci * v for v in ypow])
+            ypow = poly_mul(ypow, [x0, 1])
+        return res
+
+    P_sup = [4, 3, -12, 8]
+    ricc_sup = poly_add(
+        poly_add(poly_mul([0, 0, 8], [-12, -6, 12, 0]), poly_mul(P_sup, P_sup)),
+        poly_add(poly_mul([0, 0, 24], P_sup), [0, 0, 0, 0, 0, 0, -64]),
+    )
+    require(ricc_sup == [16, 24, -87, 16, 0, 0, 0], "64 z^6 R[f_sup](z) must equal 16 z^3 - 87 z^2 + 24 z + 16")
+    require(all(c > 0 for c in poly_shift([16, 24, -87, 16], 6)), "R[f_sup](z) > 0 for all z >= 6")
+    _, r20_hi = bessel_r_iv(F(20), 20)
+    f_sup_20 = F(4 + 3 * 20 - 12 * 400 + 8 * 8000, 8 * 8000)
+    require(r20_hi < f_sup_20, "r(20) < f_sup(20) endpoint lock for ODE comparison on [20, inf)")
+
+    Nf = [2, 9, -216, 864]; Df = [0, 0, 0, 864]
+    Df2 = poly_mul(Df, Df); Df3 = poly_mul(Df2, Df); Nf2 = poly_mul(Nf, Nf)
+    u_num = poly_mul(poly_add([7 * v for v in Df2], [5 * v for v in Nf2]), Nf)
+    diff_num = poly_sub(
+        poly_add(poly_mul([25, 100], Df3), poly_mul([0, 24], poly_mul([-5, 4], Df3))),
+        poly_mul([0, 2], poly_mul([1, 4], u_num)),
+    )
+    shifted_20 = poly_shift(diff_num, 20)
+    require(shifted_20[10] == 0 and shifted_20[11] == 0 and all(c > 0 for c in shifted_20[:10]),
+            "All 10 surviving Taylor coefficients at beta = 20 + y >= 20 must be strictly positive, proving l_4(b) < 25/(4b) for ALL b > 0")
+
+    l4_at_26 = 24 * (ustar_hi_fast(F(104)) - bessel_r_iv(F(104), 22)[0])
+    require(l4_at_26 < F(23955, 100000) < F(23986, 100000), "At b = 26, 24(u*(104)-r(104)) < 0.23986 tilted-torus SDP bound")
+
+    z0_mf = F(57, 5)
+    rz0_lo, rz0_hi = bessel_r_iv(z0_mf, 16)
+    g_lo_z0 = (sum((bessel_r_iv(F(k, 10), 12)[0] for k in range(1, 114)), F(0)) + F(1, 2) * rz0_lo) * F(1, 10)
+    lam_c_hi = 4 * (z0_mf * rz0_hi - g_lo_z0) / (rz0_lo ** 4)
+    jump_mf_lo = F(64) / (lam_c_hi ** 2)
+    require(F(8) <= lam_c_hi < F(17) and jump_mf_lo > F(221, 1000),
+            "4-partite p=1 mean-field model must have first-order transition jump p'(lambda_c^+) >= 64/lambda_c^2 > 0.221")
+
+    su3_gens = [
+        [[(0,0),(1,0),(0,0)], [(-1,0),(0,0),(0,0)], [(0,0),(0,0),(0,0)]],
+        [[(0,0),(0,1),(0,0)], [(0,1),(0,0),(0,0)], [(0,0),(0,0),(0,0)]],
+        [[(0,0),(0,0),(1,0)], [(0,0),(0,0),(0,0)], [(-1,0),(0,0),(0,0)]],
+        [[(0,0),(0,0),(0,1)], [(0,0),(0,0),(0,0)], [(0,1),(0,0),(0,0)]],
+        [[(0,0),(0,0),(0,0)], [(0,0),(0,0),(1,0)], [(0,0),(-1,0),(0,0)]],
+        [[(0,0),(0,0),(0,0)], [(0,0),(0,0),(0,1)], [(0,0),(0,1),(0,0)]],
+        [[(0,1),(0,0),(0,0)], [(0,0),(0,-1),(0,0)], [(0,0),(0,0),(0,0)]],
+        [[(0,1),(0,0),(0,0)], [(0,0),(0,1),(0,0)], [(0,0),(0,0),(0,-2)]],
+    ]
+    def c_mul(a, b):
+        return (a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0])
+    cas_su3 = [[(F(0), F(0)) for _ in range(3)] for _ in range(3)]
+    norms_su3 = []
+    for X in su3_gens:
+        X2 = [[(sum((c_mul(X[r][k], X[k][c])[0] for k in range(3)), F(0)),
+                sum((c_mul(X[r][k], X[k][c])[1] for k in range(3)), F(0)))
+               for c in range(3)] for r in range(3)]
+        n2 = -sum(X2[r][r][0] for r in range(3))
+        require(n2 > 0 and sum(X2[r][r][1] for r in range(3)) == 0, "skew-Hermitian norm^2 > 0")
+        norms_su3.append(n2)
+        for r in range(3):
+            for c in range(3):
+                cas_su3[r][c] = (cas_su3[r][c][0] - F(X2[r][c][0], n2), cas_su3[r][c][1] - F(X2[r][c][1], n2))
+    require(all(cas_su3[r][c] == ((F(8, 3), F(0)) if r == c else (F(0), F(0))) for r in range(3) for c in range(3)),
+            "Chiral SU(3)_3 Casimir -sum T_A^2 must equal (dim G / d_rho) I_3 = (8/3) I_3")
+    S_test = [[(F(2), F(1)), (F(-1), F(3)), (F(0), F(-2))],
+              [(F(1), F(-1)), (F(3), F(0)), (F(2), F(1))],
+              [(F(-2), F(2)), (F(1), F(1)), (F(1), F(-3))]]
+    F_U = sum(S_test[r][r][0] for r in range(3))
+    grad_sq = F(0)
+    for X, n2 in zip(su3_gens, norms_su3):
+        re_tr = -sum(c_mul(X[r][k], S_test[k][r])[0] for r in range(3) for k in range(3))
+        grad_sq += F(re_tr * re_tr, n2)
+    hs_sq = sum(S_test[r][c][0]**2 + S_test[r][c][1]**2 for r in range(3) for c in range(3))
+    require(F(F_U * F_U, 3) + grad_sq <= hs_sq, "Bessel inequality (1/d_rho) F^2 + |grad_G F|^2 <= ||S||_HS^2 on chiral SU(3)_3")
+    for dim_g in (3, 8, 10, 14, 15, 21, 28, 36, 45, 52, 78, 133, 248):
+        a_sdb = F(dim_g, 120)
+        _, hi_sq = rat_sqrt_iv(1 + a_sdb * a_sdb, 10**8)
+        u_sdb_hi = hi_sq - a_sdb
+        require(F(0) < u_sdb_hi < F(1) - a_sdb + F(1, 2) * a_sdb * a_sdb + F(1, 10**7),
+                "All-18-G Schwinger-Dyson-Bessel ceiling < 1")
+
+    # =========================================================================
+    # THEOREM 105B (Piece 1 UV):
+    # (1) Face p_mu=0 129x129 2-stout transfer operator M: 63-core + 66-shell block triangularity,
+    #     14-digit Collatz-Wielandt bracket lambda_* in (47071787506167/10^14, 47071787506169/10^14) < 137/256,
+    #     and zero-float Faddeev-LeVerrier + Cohn/Schur-Cohn proof of simplicity & |lambda_2(M)| < 149/1000 < 3/20
+    # (2) 2-stout alias alpha = sqrt(35/128) < 5/8, 6th-order 16*alpha^6 = 42875/131072 < 1/3,
+    #     zero-float half-integer G_16-witness proving 1-step amplification theta_1(4, 2) > 269/250 > 1,
+    #     and exact Z[i] Bareiss determinant det(2^24 H_tree^lit(pi)) > 278 * det(2^24 H_tree^lit(0))
+    # (3) All-centerful Borel-de Siebenthal V^{(z)} cut-locus anomalous b^{d_orb(G)/2} fiber entropy law
+    #     & exact degree-8 palindromic linear-response denominator Q(z) (Q(0) = 23)
+    # =========================================================================
+    def conv3(a, b):
+        c = defaultdict(F)
+        for x, u in a.items():
+            for y, v in b.items():
+                c[(x[0]+y[0], x[1]+y[1], x[2]+y[2])] += u * v
+        return c
+
+    s_kern = {(0, 0, 0): F(5, 8)}
+    for ax_i in range(3):
+        for sg_e in (1, -1):
+            vv = [0, 0, 0]; vv[ax_i] = sg_e; s_kern[tuple(vv)] = F(1, 16)
+    a4_kern = conv3(conv3(s_kern, s_kern), conv3(s_kern, s_kern))
+    core_pts = [x for x in _it.product(range(-3, 4), repeat=3) if sum(map(abs, x)) <= 3]
+    shell_pts = [x for x in _it.product(range(-4, 5), repeat=3) if sum(map(abs, x)) == 4]
+    require(len(core_pts) == 63 and len(shell_pts) == 66, "129 = 63 core + 66 shell points")
+    require(sum(2 * a4_kern.get((2*y[0], 2*y[1], 2*y[2]), F(0)) for y in core_pts + shell_pts) == F(137, 256),
+            "L1(0) = ||L||_inf must equal 137/256")
+    require(all(a4_kern.get((2*y[0]-x[0], 2*y[1]-x[1], 2*y[2]-x[2]), F(0)) == 0 for y in shell_pts for x in core_pts),
+            "Outer shell |y|_1=4 must have zero couplings from core |x|_1<=3")
+    shell_norm = max(sum(2 * a4_kern.get((2*y[0]-x[0], 2*y[1]-x[1], 2*y[2]-x[2]), F(0)) for x in shell_pts) for y in shell_pts)
+    require(shell_norm == F(63, 32768) < F(149, 1000), "Outer shell l_inf spectral bound 63/32768 < 0.149")
+
+    def faddeev_cp_scaled_int(M_mat, scale_int: int = 32768):
+        # Multiply M_mat by scale_int so all entries are pure integers, run integer Faddeev-LeVerrier, then rescale!
+        d = len(M_mat)
+        Mi = [[int(M_mat[r][c] * scale_int) for c in range(d)] for r in range(d)]
+        require(all(F(Mi[r][c], scale_int) == M_mat[r][c] for r in range(d) for c in range(d)), "exact integer matrix scaling")
+        cfs_i = [0] * (d + 1); cfs_i[d] = 1
+        Bc = [[1 if i == j else 0 for j in range(d)] for i in range(d)]
+        for k in range(1, d + 1):
+            MB = [[sum(Mi[i][s] * Bc[s][j] for s in range(d)) for j in range(d)] for i in range(d)]
+            tr_mb = sum(MB[i][i] for i in range(d))
+            require(tr_mb % k == 0, "exact integer trace division in Faddeev-LeVerrier")
+            ck = -tr_mb // k
+            cfs_i[d - k] = ck
+            if k < d:
+                Bc = [[MB[i][j] + (ck if i == j else 0) for j in range(d)] for i in range(d)]
+        return [F(cfs_i[d - k], scale_int ** k) for k in range(d, -1, -1)]
+
+    def faddeev_cp(M_mat):
+        return faddeev_cp_scaled_int(M_mat, 32768)
+
+    def poly_to_prim_int(p_fracs):
+        lcm_d = 1
+        for x in p_fracs:
+            lcm_d = (lcm_d * x.denominator) // math.gcd(lcm_d, x.denominator)
+        pi = [x.numerator * (lcm_d // x.denominator) for x in p_fracs]
+        g = 0
+        for v in pi:
+            g = math.gcd(g, abs(v))
+        return [v // g for v in pi] if g > 1 else pi
+
+    def schur_cohn_all_in(cfs, r0: Fraction) -> bool:
+        pi = poly_to_prim_int([cfs[k] * (r0 ** k) for k in range(len(cfs))])
+        for deg in range(len(pi) - 1, 0, -1):
+            a0, ad = pi[0], pi[deg]
+            if abs(a0) >= abs(ad):
+                return False
+            pi = [ad * pi[k + 1] - a0 * pi[deg - 1 - k] for k in range(deg)]
+            g = 0
+            for v in pi:
+                g = math.gcd(g, abs(v))
+            if g > 1:
+                pi = [v // g for v in pi]
+        return True
+
+    def cohn_count_unit_disk(p_in):
+        pi = poly_to_prim_int(p_in) if isinstance(p_in[0], Fraction) else p_in
+        d = len(pi) - 1
+        if d == 0:
+            require(pi[0] != 0, "constant nonzero")
+            return 0
+        a0, ad = pi[0], pi[d]
+        require(abs(a0) != abs(ad), "no circle tie")
+        if abs(ad) > abs(a0):
+            nxt = [ad * pi[k + 1] - a0 * pi[d - 1 - k] for k in range(d)]
+            g = 0
+            for v in nxt:
+                g = math.gcd(g, abs(v))
+            return 1 + cohn_count_unit_disk([v // g for v in nxt] if g > 1 else nxt)
+        nxt = [a0 * pi[d - 1 - k] - ad * pi[k + 1] for k in range(d)]
+        g = 0
+        for v in nxt:
+            g = math.gcd(g, abs(v))
+        return (d - 1) - cohn_count_unit_disk([v // g for v in nxt] if g > 1 else nxt)
+
+    r_gap = F(149, 1000)
+    for par in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)):
+        oct_pts = [y for y in _it.product(range(4), repeat=3) if sum(y) <= 3 and all(y[i] > 0 or par[i] == 0 for i in range(3))]
+        Mp = []
+        for y in oct_pts:
+            row = []
+            for x0 in oct_pts:
+                orb_x = {((sg[0]*x0[0], sg[1]*x0[1], sg[2]*x0[2]), (sg[0]**par[0])*(sg[1]**par[1])*(sg[2]**par[2]))
+                         for sg in _it.product((1, -1), repeat=3)}
+                row.append(sum(sgn * 2 * a4_kern.get((2*y[0]-xs[0], 2*y[1]-xs[1], 2*y[2]-xs[2]), F(0)) for xs, sgn in orb_x))
+            Mp.append(row)
+        if par != (0, 0, 0):
+            require(schur_cohn_all_in(faddeev_cp(Mp), r_gap), "Non-trivial parity eigenvalues must all lie inside |z| < 0.149")
+        else:
+            perms_sgn = [((2,1,0),1), ((1,2,0),-1), ((2,0,1),-1), ((0,2,1),1), ((1,0,2),1), ((0,1,2),-1)]
+            lam_sgn = sum(sg * Mp[oct_pts.index((2, 1, 0))][oct_pts.index(xp)] for xp, sg in perms_sgn)
+            require(lam_sgn == F(5, 2048) and abs(lam_sgn) < r_gap, "S_3-sign eigenvalue must equal 5/2048 < 0.149")
+            orb7 = sorted({tuple(sorted(y, reverse=True)) for y in oct_pts})
+            mem7 = [[idx for idx, y in enumerate(oct_pts) if tuple(sorted(y, reverse=True)) == o] for o in orb7]
+            M7 = [[sum(Mp[mem7[a][0]][j] for j in mem7[b]) for b in range(7)] for a in range(7)]
+            r_vec = [F(1)] * 7
+            for _ in range(32):
+                r_vec = [sum(M7[i][j] * r_vec[j] for j in range(7)) for i in range(7)]
+                r0_s = r_vec[0]
+                r_vec = [(v / r0_s).limit_denominator(10**16) for v in r_vec]
+            Mr7 = [sum(M7[i][j] * r_vec[j] for j in range(7)) for i in range(7)]
+            cw_lo = min(Mr7[i] / r_vec[i] for i in range(7))
+            cw_hi = max(Mr7[i] / r_vec[i] for i in range(7))
+            lam_lo_target = F(47071787506167, 10**14)
+            lam_hi_target = F(47071787506169, 10**14)
+            require(lam_lo_target < cw_lo <= cw_hi < lam_hi_target < F(137, 256),
+                    "Collatz-Wielandt must bracket lambda_* inside (47071787506167/10^14, 47071787506169/10^14) < 137/256")
+            cp7 = faddeev_cp(M7)
+            ev7 = lambda t: sum(cp7[k] * (t ** k) for k in range(8))
+            require(ev7(lam_lo_target) < 0 < ev7(lam_hi_target), "cp7 must change sign across 10^-14 Perron bracket")
+            require(cohn_count_unit_disk([cp7[k] * (r_gap ** k) for k in range(8)]) == 6,
+                    "Cohn root count must certify 6 of 7 S_3-trivial roots inside |z| < 0.149 (hence lambda_* simple)")
+            s2_pts = [y for y in oct_pts if y[0] >= y[1]]
+            M13 = [[sum(Mp[oct_pts.index(y)][oct_pts.index(xp)] for xp in {x0, (x0[1], x0[0], x0[2])}) for x0 in s2_pts] for y in s2_pts]
+            cp13 = faddeev_cp(M13)
+            rem13 = list(cp13)
+            cp6_std = [F(0)] * 7
+            for deg in range(6, -1, -1):
+                cl = rem13[deg + 7]; cp6_std[deg] = cl
+                for j in range(8):
+                    rem13[deg + j] -= cl * cp7[j]
+            require(all(x == 0 for x in rem13) and schur_cohn_all_in(cp6_std, r_gap),
+                    "S_3-standard 2D irrep 6x6 block eigenvalues must all lie inside |z| < 0.149")
+
+    require(F(20, 3) + F(2, 3) == F(22, 3) and F(22, 3) / 16 == F(11, 24), "Wigner-Kirkwood 20/3 + 2/3 = 22/3 -> 11/24")
+
+    sgs4 = list(_it.product((-1, 1), repeat=4))
+    et2_one = sum((F(1, 2) + F(1, 8) * sum(sg)) ** 2 for sg in sgs4) / 16
+    ext2_one = sum(F(1 + sg[0], 2) * ((F(1, 2) + F(1, 8) * sum(sg)) ** 2) for sg in sgs4) / 16
+    alpha_sq = 4 * et2_one * ext2_one
+    require(et2_one == F(5, 16) and ext2_one == F(7, 32) and alpha_sq == F(35, 128) < F(25, 64),
+            "2-stout alias Cauchy-Schwarz constant must equal sqrt(35/128) < 5/8")
+    require(16 * (alpha_sq ** 3) == F(42875, 131072) < F(1, 3) < F(15625, 16384),
+            "6th-order 2-stout principal derivative multiplier 16*alpha^6 = 42875/131072 < 1/3")
+
+    # Zero-float rational interval verification of genuine 1-step (N_c=4, l=2, m=1) periodic plaquette amplification > 269/250 > 1
+    def atan_iv(x: Fraction, terms: int = 10):
+        s = F(0); xp = x; x2 = x * x
+        a_v, b_v = F(0), F(1)
+        for k in range(terms):
+            term = xp / (2 * k + 1)
+            s = s + term if k % 2 == 0 else s - term
+            if k == terms - 2:
+                a_v = s
+            elif k == terms - 1:
+                b_v = s
+            xp *= x2
+        return (min(a_v, b_v), max(a_v, b_v))
+
+    a5_lo, a5_hi = atan_iv(F(1, 5), 12)
+    a239_lo, a239_hi = atan_iv(F(1, 239), 6)
+    pi_lo = 16 * a5_lo - 4 * a239_hi
+    pi_hi = 16 * a5_hi - 4 * a239_lo
+    require(F(31415926535897, 10**13) < pi_lo < pi_hi < F(31415926535899, 10**13), "Machin rational pi bracket")
+
+    def cos_pos_iv(th_lo: Fraction, th_hi: Fraction):
+        c_lo = F(0); f_fact = 1; tp = F(1); t2_hi = th_hi * th_hi
+        for k in range(8):
+            if k > 0:
+                f_fact *= (2 * k - 1) * (2 * k); tp *= t2_hi
+            c_lo = c_lo + tp / f_fact if k % 2 == 0 else c_lo - tp / f_fact
+        c_hi = F(0); f_fact = 1; tp = F(1); t2_lo = th_lo * th_lo
+        for k in range(7):
+            if k > 0:
+                f_fact *= (2 * k - 1) * (2 * k); tp *= t2_lo
+            c_hi = c_hi + tp / f_fact if k % 2 == 0 else c_hi - tp / f_fact
+        return c_lo.limit_denominator(10**11) - F(1, 10**10), c_hi.limit_denominator(10**11) + F(1, 10**10)
+
+    S_IV = 10**12
+    def f_to_siv(lo_f: Fraction, hi_f: Fraction):
+        lo_i = (lo_f.numerator * S_IV) // lo_f.denominator
+        hi_i = -((-hi_f.numerator * S_IV) // hi_f.denominator)
+        return (lo_i, hi_i)
+
+    cos32 = {}
+    for k in range(32):
+        km = k % 32
+        if km > 16:
+            km = 32 - km
+        if km == 0:
+            cos32[k] = (S_IV, S_IV)
+        elif km == 8:
+            cos32[k] = (0, 0)
+        elif km == 16:
+            cos32[k] = (-S_IV, -S_IV)
+        elif km < 8:
+            lo_c, hi_c = cos_pos_iv(km * pi_lo / 16, km * pi_hi / 16)
+            cos32[k] = f_to_siv(lo_c, hi_c)
+        else:
+            lo_c, hi_c = cos_pos_iv((16 - km) * pi_lo / 16, (16 - km) * pi_hi / 16)
+            cos32[k] = f_to_siv(-hi_c, -lo_c)
+    sin32 = {k: cos32[(k - 8) % 32] for k in range(32)}
+
+    def iv_add(a, b): return (a[0] + b[0], a[1] + b[1])
+    def iv_sub(a, b): return (a[0] - b[1], a[1] - b[0])
+    def iv_mul(a, b):
+        p1, p2, p3, p4 = a[0]*b[0], a[0]*b[1], a[1]*b[0], a[1]*b[1]
+        mn = min(p1, p2, p3, p4)
+        mx = max(p1, p2, p3, p4)
+        return (mn // S_IV, -((-mx) // S_IV))
+    def iv_inv_pos(b):
+        require(b[0] > 0, "positive interval divisor")
+        s2 = S_IV * S_IV
+        return (s2 // b[1], -((-s2) // b[0]))
+    def iv_div_pos(a, b):
+        return iv_mul(a, iv_inv_pos(b))
+
+    bits16 = list(_it.product((0, 1), repeat=4))
+    def canon32(kv):
+        return tuple(sorted(min(x % 32, (-x) % 32) for x in kv))
+    cov0_cache = {}
+    def get_cov0(kv):
+        ck = canon32(kv)
+        if ck not in cov0_cache:
+            s_lo = sum(2 * S_IV - 2 * cos32[x][1] for x in ck)
+            s_hi = sum(2 * S_IV - 2 * cos32[x][0] for x in ck)
+            cov0_cache[ck] = iv_inv_pos((s_lo, s_hi))
+        return cov0_cache[ck]
+
+    def qmask_abs2_pos_iv(ak):
+        t_lo = (8 * S_IV - sum(S_IV - cos32[x][0] for x in ak)) // 8
+        t_hi = -((-(8 * S_IV - sum(S_IV - cos32[x][1] for x in ak))) // 8)
+        t2_lo = (t_lo * t_lo) // S_IV
+        t2_hi = -((-t_hi * t_hi) // S_IV)
+        t4_lo = (t2_lo * t2_lo) // S_IV
+        t4_hi = -((-t2_hi * t2_hi) // S_IV)
+        return [(((2 * S_IV + 2 * cos32[ak[mu]][0]) * t4_lo) // S_IV,
+                 -((-(2 * S_IV + 2 * cos32[ak[mu]][1]) * t4_hi) // S_IV)) for mu in range(4)]
+
+    cov_cache = [dict(), dict(), dict()]
+    def get_cov(kv, lev):
+        ak = (kv[0] if kv[0] <= 16 else 32 - kv[0],
+              kv[1] if kv[1] <= 16 else 32 - kv[1],
+              kv[2] if kv[2] <= 16 else 32 - kv[2],
+              kv[3] if kv[3] <= 16 else 32 - kv[3])
+        if lev == 0:
+            c0 = get_cov0(ak)
+            return [c0, c0, c0, c0]
+        cache_d = cov_cache[lev - 1]
+        if ak not in cache_d:
+            acc0 = [S_IV, S_IV, S_IV, S_IV]
+            acc1 = [S_IV, S_IV, S_IV, S_IV]
+            h0, h1, h2, h3 = ak[0] >> 1, ak[1] >> 1, ak[2] >> 1, ak[3] >> 1
+            for a0, a1, a2, a3 in bits16:
+                r0 = h0 + 16 * a0; r0 = r0 if r0 <= 16 else 32 - r0
+                r1 = h1 + 16 * a1; r1 = r1 if r1 <= 16 else 32 - r1
+                r2 = h2 + 16 * a2; r2 = r2 if r2 <= 16 else 32 - r2
+                r3 = h3 + 16 * a3; r3 = r3 if r3 <= 16 else 32 - r3
+                rk = (r0, r1, r2, r3)
+                qm2 = qmask_abs2_pos_iv(rk)
+                sub = get_cov(rk, lev - 1)
+                for mu in range(4):
+                    acc0[mu] += (qm2[mu][0] * sub[mu][0]) // (16 * S_IV)
+                    acc1[mu] += (qm2[mu][1] * sub[mu][1] + 16 * S_IV - 1) // (16 * S_IV)
+            cache_d[ak] = [(acc0[mu], acc1[mu]) for mu in range(4)]
+        return cache_d[ak]
+
+    def civ_add(a, b): return (iv_add(a[0], b[0]), iv_add(a[1], b[1]))
+    def civ_sub(a, b): return (iv_sub(a[0], b[0]), iv_sub(a[1], b[1]))
+    def civ_conj(a): return (a[0], (-a[1][1], -a[1][0]))
+    def civ_mul(a, b):
+        return (iv_sub(iv_mul(a[0], b[0]), iv_mul(a[1], b[1])),
+                iv_add(iv_mul(a[0], b[1]), iv_mul(a[1], b[0])))
+
+    # Reconstruct the exact half-integer G_16-equivariant coarse link witness a_half in ((1/2)Z)^1024
+    c_orb_div8 = [
+        4, 4, 2, -4, 4, 0, -4, 0, 2, -2, 4, -4, 3, -4, 4, 1, -2, -4, 4, -1, 0, -4, -1, 0, 2, -3,
+        2, 4, -4, 4, 2, -4, 4, 0, -2, -4, 4, -2, 0, -4, -2, 0, 2, -4, 2, 4, -4, 4, 2, -4, 4, 0,
+        -2, -4, 4, -2, 0, -4, -2, 0, 2, -4, 2, 4, -4, 4, 3, 4, 1, -4, 4, -1, -4, -1, 2, -3, 4, -4,
+        2, -4, 4, 0, -2, -4, 4, -2, 0, -4, -2, 0, 2, -4, 2, 4, -4, 4, 2, -4, 4, 0, -2, -4, 4, -2,
+        0, -4, -2, 0, 2, -4, 2, 4, -4, 4, 2, 4, 0, -4, 4, -2, -4, -2, 2, -4, 2, -4, 3, -2, 4, 1,
+        0, -4, 4, -1, 2, -4, -1, 2, 2, -3, 4, 4, -4, 4, 3, 4, 1, -4, 4, -1, -4, -1, 2, -3, 3, -4,
+    ]
+    def act_idx_sign(idx_lin, s01, s23, r2, r3):
+        # Track image of single basis vector e_{idx_lin} under act(e, s01, s23, r2, r3):
+        # Note act applies r2, then r3, then s23, then s01 (where H[y] = op(G)[y] pulls back!).
+        # Easier & 100% identical: push forward (x0, x1, x2, x3, nu, sgn)!
+        mu0 = idx_lin % 4
+        t = idx_lin // 4
+        x3 = t % 4; t //= 4; x2 = t % 4; t //= 4; x1 = t % 4; x0 = t // 4
+        sg = 1
+        if r2:
+            if mu0 == 2:
+                x2 = (-x2 - 1) % 4; sg = -sg
+            else:
+                x2 = (-x2) % 4
+        if r3:
+            if mu0 == 3:
+                x3 = (-x3 - 1) % 4; sg = -sg
+            else:
+                x3 = (-x3) % 4
+        if s23:
+            x2, x3 = x3, x2
+            if mu0 == 2: mu0 = 3
+            elif mu0 == 3: mu0 = 2
+        if s01:
+            x0, x1 = x1, x0
+            if mu0 == 0: mu0 = 1; sg = -sg
+            elif mu0 == 1: mu0 = 0; sg = -sg
+        return (((x0 * 4 + x1) * 4 + x2) * 4 + x3) * 4 + mu0, sg
+
+    a_int2 = [0] * 1024  # 2 * a_half in Z^1024
+    seen_l = [False] * 1024
+    oid_cur = 0
+    for idx_l in range(1024):
+        if seen_l[idx_l]:
+            continue
+        acc_orb = defaultdict(int)
+        for s01, s23, r2, r3 in _it.product((0, 1), repeat=4):
+            j_img, sg_img = act_idx_sign(idx_l, s01, s23, r2, r3)
+            acc_orb[j_img] += sg_img
+        if all(v == 0 for v in acc_orb.values()):
+            seen_l[idx_l] = True
+            continue
+        s_ref = acc_orb[idx_l]
+        c_val = c_orb_div8[oid_cur]
+        oid_cur += 1
+        for j_img, v_sum in acc_orb.items():
+            if v_sum != 0:
+                seen_l[j_img] = True
+                a_int2[j_img] = c_val if v_sum * s_ref > 0 else -c_val
+    require(oid_cur == len(c_orb_div8), "exact G_16 orbit count match")
+
+    # Verify exact feasibility ||D_1 (a_int2 / 2)||_inf == 1 across all 1536 plaquettes of 4^4!
+    def lin4(x, mu):
+        return (((x[0] * 4 + x[1]) * 4 + x[2]) * 4 + x[3]) * 4 + mu
+    max_curl2 = 0
+    for p in plaq4:
+        c2 = abs(a_int2[lin4(*p[0])] + a_int2[lin4(*p[1])] - a_int2[lin4(*p[2])] - a_int2[lin4(*p[3])])
+        if c2 > max_curl2:
+            max_curl2 = c2
+    require(max_curl2 == 2, "Exact half-integer link witness a_half = a_int2/2 must satisfy ||D_1 a_half||_inf == 1")
+
+    # Compute <R_0, a_half> in Fourier space by Plancherel:
+    # Since R_0 = (1/4^4) FFT(row) where FFT(row)[x] = sum_p row(p) exp(-2*pi*i p.x / 4),
+    # <R_0, a_half> = (1/256) sum_{x_c != 0} Re( row(p_c) . conj(hat_a(p_c)) ) where hat_a(p_c) = sum_x a_half(x) exp(+2*pi*i x_c.x / 4) in ((1/2)Z[i])^4!!
+    # Note exp(+2*pi*i m / 4) = i^{m mod 4} in {1, i, -1, -i} -- ZERO FLOATS AND EXACT GAUSSIAN HALF-INTEGERS!!
+    i_pow4 = ((1, 0), (0, 1), (-1, 0), (0, -1))
+    # Fast 4D exact integer DFT along axes 0, 1, 2, 3 (4 * 4 * 1024 = 16,384 integer additions, < 5 ms!)
+    hat_re = a_int2[:]  # 2 * a_half
+    hat_im = [0] * 1024
+    for ax_dft in range(4):
+        stride = (4 ** (3 - ax_dft)) * 4
+        n_re = [0] * 1024; n_im = [0] * 1024
+        for base in range(1024):
+            if (base // stride) % 4 != 0:
+                continue
+            r0, r1, r2, r3 = hat_re[base], hat_re[base+stride], hat_re[base+2*stride], hat_re[base+3*stride]
+            i0, i1, i2, i3 = hat_im[base], hat_im[base+stride], hat_im[base+2*stride], hat_im[base+3*stride]
+            # k=0: 0+1+2+3; k=1 (+i): 0 + i*1 - 2 - i*3 = (r0-r2 - i1+i3) + i(i0-i2 + r1-r3); k=2: 0-1+2-3; k=3 (-i): (r0-r2 + i1-i3) + i(i0-i2 - r1+r3)
+            n_re[base] = r0 + r1 + r2 + r3;             n_im[base] = i0 + i1 + i2 + i3
+            n_re[base+stride] = r0 - r2 - i1 + i3;      n_im[base+stride] = i0 - i2 + r1 - r3
+            n_re[base+2*stride] = r0 - r1 + r2 - r3;    n_im[base+2*stride] = i0 - i1 + i2 - i3
+            n_re[base+3*stride] = r0 - r2 + i1 - i3;    n_im[base+3*stride] = i0 - i2 - r1 + r3
+        hat_re, hat_im = n_re, n_im
+
+    dot_iv = (0, 0)
+    z_iv = (0, 0)
+    zc_iv = (z_iv, z_iv)
+    for xc in sites4:
+        if xc == (0, 0, 0, 0):
+            continue
+        base_c = lin4(xc, 0)
+        if all(hat_re[base_c + mu] == 0 and hat_im[base_c + mu] == 0 for mu in range(4)):
+            continue
+        kv_p = tuple(8 * c for c in xc)
+        d_p = [((cos32[kv_p[mu]][0] - S_IV, cos32[kv_p[mu]][1] - S_IV), sin32[kv_p[mu]]) for mu in range(4)]
+        c_l3 = get_cov(kv_p, 3)
+        w_p = [iv_inv_pos(c_l3[mu]) for mu in range(4)]
+        u_p = [(iv_mul(w_p[mu], d_p[mu][0]), iv_mul(w_p[mu], d_p[mu][1])) for mu in range(4)]
+        den_p = (0, 0)
+        for mu in range(4):
+            den_p = iv_add(den_p, civ_mul(u_p[mu], civ_conj(d_p[mu]))[0])
+        inv_den = iv_inv_pos(den_p)
+        K_row0 = []
+        K_row1 = []
+        for nu in range(4):
+            uu0 = civ_mul(u_p[0], civ_conj(u_p[nu]))
+            t0 = (iv_mul(uu0[0], inv_den), iv_mul(uu0[1], inv_den))
+            uu1 = civ_mul(u_p[1], civ_conj(u_p[nu]))
+            t1 = (iv_mul(uu1[0], inv_den), iv_mul(uu1[1], inv_den))
+            diag0 = (w_p[0], z_iv) if nu == 0 else zc_iv
+            diag1 = (w_p[1], z_iv) if nu == 1 else zc_iv
+            K_row0.append(civ_sub(diag0, t0))
+            K_row1.append(civ_sub(diag1, t1))
+
+        row_p = [zc_iv for _ in range(4)]
+        for a in bits16:
+            rk = tuple((4 * xc[mu] + 16 * a[mu]) % 32 for mu in range(4))
+            t_lo = (8 * S_IV - sum(S_IV - cos32[x][0] for x in rk)) // 8
+            t_hi = -((-(8 * S_IV - sum(S_IV - cos32[x][1] for x in rk))) // 8)
+            t2_iv = iv_mul((t_lo, t_hi), (t_lo, t_hi))
+            c_l2 = get_cov(rk, 2)
+            z_r = []
+            f_r = []
+            for mu in range(2):
+                one_p_e = ((S_IV + cos32[rk[mu]][0], S_IV + cos32[rk[mu]][1]), (-sin32[rk[mu]][1], -sin32[rk[mu]][0]))
+                scale_z = iv_mul(t2_iv, (c_l2[mu][0] // 16, -((-c_l2[mu][1]) // 16)))
+                z_r.append((iv_mul(one_p_e[0], scale_z), iv_mul(one_p_e[1], scale_z)))
+                f_r.append(((cos32[rk[mu]][0] - S_IV, cos32[rk[mu]][1] - S_IV), sin32[rk[mu]]))
+            fz01 = civ_mul(f_r[0], z_r[1])
+            fz10 = civ_mul(f_r[1], z_r[0])
+            for nu in range(4):
+                term = civ_sub(civ_mul(fz01, K_row1[nu]), civ_mul(fz10, K_row0[nu]))
+                row_p[nu] = civ_add(row_p[nu], term)
+
+        for nu in range(4):
+            hr = hat_re[base_c + nu]; hi = hat_im[base_c + nu]
+            p_re = (row_p[nu][0][0] * hr, row_p[nu][0][1] * hr) if hr >= 0 else (row_p[nu][0][1] * hr, row_p[nu][0][0] * hr)
+            p_im = (row_p[nu][1][0] * hi, row_p[nu][1][1] * hi) if hi >= 0 else (row_p[nu][1][1] * hi, row_p[nu][1][0] * hi)
+            dot_iv = iv_add(dot_iv, iv_add(p_re, p_im))
+
+    theta1_lo = F(dot_iv[0], 512 * S_IV)
+    theta1_hi = F(dot_iv[1], 512 * S_IV)
+    require(F(269, 250) < theta1_lo <= theta1_hi < F(109, 100),
+            f"Zero-float 1-step 2-stout plaquette amplification theta_1(4, 2) must exceed 269/250 > 1 (got [{theta1_lo}, {theta1_hi}])")
+
+    # Exact Gaussian-integer Z[i] Bareiss determinant of 49x49 literal 2-stout tree-gauge Hessian at q=0 vs q=pi
+    edges49 = [(i_b, mu_b) for i_b, xb in enumerate(bits16) for mu_b in range(4) if xb[mu_b] or any(xb[mu_b+1:])]
+    require(len(edges49) == 49, "49 free edges in rooted 2^4 block tree")
+    def gmul(a, b): return (a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0])
+    def gadd(a, b): return (a[0]+b[0], a[1]+b[1])
+    def gsub(a, b): return (a[0]-b[0], a[1]-b[1])
+    def gconj(a): return (a[0], -a[1])
+
+    def exact_hessian49_det(q_is_pi: bool) -> int:
+        M_h = [[(0, 0) for _ in range(49)] for _ in range(49)]
+        B_tot = [[(0, 0) for _ in range(49)] for _ in range(4)]
+        SH = 1 << 20
+        for b in bits16:
+            ep = [((0, 1 if b[0] == 0 else -1) if (mu == 0 and q_is_pi) else (1 if b[mu] == 0 else -1, 0)) for mu in range(4)]
+            d = [gsub(ep[mu], (1, 0)) for mu in range(4)]
+            s = sum(d[mu][0]**2 + d[mu][1]**2 for mu in range(4))
+            H = [[gsub(((s if mu == nu else 0), 0), gmul(d[mu], gconj(d[nu]))) for nu in range(4)] for mu in range(4)]
+            S1 = [[gsub((16 if mu == nu else 0, 0), H[mu][nu]) for nu in range(4)] for mu in range(4)]
+            S2 = [[(sum(S1[mu][k][0]*S1[k][nu][0] - S1[mu][k][1]*S1[k][nu][1] for k in range(4)),
+                    sum(S1[mu][k][0]*S1[k][nu][1] + S1[mu][k][1]*S1[k][nu][0] for k in range(4)))
+                   for nu in range(4)] for mu in range(4)]
+            PS2 = [[gmul(gadd((1, 0), ep[mu]), S2[mu][nu]) for nu in range(4)] for mu in range(4)]
+            Z4 = []
+            for i_s, _ in edges49:
+                ph = (1, 0)
+                bs = bits16[i_s]
+                for nu in range(4):
+                    if bs[nu]:
+                        ph = gmul(ph, gconj(ep[nu]))
+                Z4.append(ph)
+            for j1, (_, mu1) in enumerate(edges49):
+                z1c = gconj(Z4[j1])
+                for j2, (_, mu2) in enumerate(edges49):
+                    hv = H[mu1][mu2]
+                    if hv != (0, 0):
+                        pr = gmul(z1c, gmul(hv, Z4[j2]))
+                        M_h[j1][j2] = (M_h[j1][j2][0] + SH * pr[0], M_h[j1][j2][1] + SH * pr[1])
+            for mu in range(4):
+                for j2, (_, mu2) in enumerate(edges49):
+                    ps = PS2[mu][mu2]
+                    if ps != (0, 0):
+                        B_tot[mu][j2] = gadd(B_tot[mu][j2], gmul(ps, Z4[j2]))
+        for mu in range(4):
+            for j1 in range(49):
+                b1c = gconj(B_tot[mu][j1])
+                if b1c != (0, 0):
+                    for j2 in range(49):
+                        b2 = B_tot[mu][j2]
+                        if b2 != (0, 0):
+                            M_h[j1][j2] = gadd(M_h[j1][j2], gmul(b1c, b2))
+        prev_p = 1
+        for k in range(49):
+            piv = M_h[k][k]
+            require(piv[1] == 0 and piv[0] > 0, "Hermitian Bareiss pivot must be positive integer")
+            p0 = piv[0]
+            for i in range(k + 1, 49):
+                mik = M_h[i][k]
+                for j in range(k + 1, 49):
+                    mkj = M_h[k][j]
+                    n_re = p0 * M_h[i][j][0] - (mik[0]*mkj[0] - mik[1]*mkj[1])
+                    n_im = p0 * M_h[i][j][1] - (mik[0]*mkj[1] + mik[1]*mkj[0])
+                    require(n_re % prev_p == 0 and n_im % prev_p == 0, "exact Bareiss divisibility")
+                    M_h[i][j] = (n_re // prev_p, n_im // prev_p)
+            prev_p = p0
+        return prev_p
+
+    det_q0 = exact_hessian49_det(False)
+    det_qpi = exact_hessian49_det(True)
+    require(det_qpi > 278 * det_q0 and det_qpi < 279 * det_q0,
+            "Exact Z[i] Bareiss determinant of 49x49 literal 2-stout Hessian must vary by 278.76x between q=0 and q=pi")
+
+    # (3) All-centerful Borel-de Siebenthal V^{(z)} cut-locus anomalous b^{d_orb(G)/2} fiber entropy law
+    # Verify arbitrary-order-q center V^{(z)} construction on (Z/4Z)^2 (q=2, 3, 4) over Z/qZ additive phase:
+    for q_ord in (2, 3, 4, 5):
+        # V_1 = 0, V_2(x1, x2) = (1 if x1%2==1 else 0) * (1 if x2%2==0 else -1) mod q_ord (in multiples of 2*pi/q_ord)
+        # Check every 12-plaquette of V^{(z)} equals (-1)^{x1+x2} mod q_ord != 0, while flat trial W has 0 flux mod q_ord!
+        for x1, x2 in _it.product(range(4), repeat=2):
+            v2_here = ((x1 % 2) * (1 if x2 % 2 == 0 else -1)) % q_ord
+            v2_sh1 = (((x1 + 1) % 2) * (1 if x2 % 2 == 0 else -1)) % q_ord
+            flux_v = (v2_sh1 - v2_here) % q_ord
+            eps_here = 1 if (x1 + x2) % 2 == 0 else -1
+            require(flux_v == (eps_here % q_ord) and flux_v != 0, "V^{(z)} 12-plaquette must equal z^{eps_x} != 1")
+            # In R / (q_ord Z), W_1(x) = -eps_x / 4, W_2(x) = V_2(x) + eps_x / 4:
+            eps_10 = 1 if (x1 + 1 + x2) % 2 == 0 else -1
+            eps_01 = 1 if (x1 + x2 + 1) % 2 == 0 else -1
+            w_plaq = (-F(eps_here, 4) + (F(v2_sh1) + F(eps_10, 4)) + F(eps_01, 4) - (F(v2_here) + F(eps_here, 4)))
+            require(w_plaq.denominator == 1 and (w_plaq.numerator % q_ord) == 0, "Flat trial W must have trivial 12-plaquette for all center orders q")
+
+    # Verify Borel-de Siebenthal minimal non-central orbit dimensions d_orb(G) across all centerful universal covers:
+    def bds_d_orb_su(N_c: int) -> int:
+        return (N_c * N_c - 1) - ((N_c - 1) ** 2)
+    def bds_d_orb_sp(r_c: int) -> int:
+        # Kac removals on C_r^{(1)}: label-1 -> C_{r-1}+u(1), label-2 -> C_k + C_{r-k} (1 <= k <= r-1)
+        dim_g = r_c * (2 * r_c + 1)
+        cands = [(r_c - 1) * (2 * r_c - 1) + 1] + [k * (2 * k + 1) + (r_c - k) * (2 * (r_c - k) + 1) for k in range(1, r_c)]
+        return dim_g - max(cands)
+    def bds_d_orb_spin_odd(r_c: int) -> int:
+        # B_r = Spin(2r+1): label-1 -> B_{r-1}+u(1), label-2 at k=r -> D_r = so(2r), interior k -> D_k + B_{r-k}
+        dim_g = r_c * (2 * r_c + 1)
+        cands = [(r_c - 1) * (2 * r_c - 1) + 1, r_c * (2 * r_c - 1)] + [
+            k * (2 * k - 1) + (r_c - k) * (2 * (r_c - k) + 1) for k in range(2, r_c)
+        ]
+        return dim_g - max(cands)
+    def bds_d_orb_spin_even(r_c: int) -> int:
+        # D_r = Spin(2r) (r >= 3): spinor label-1 -> u(r) (dim r^2), vector label-1 -> D_{r-1}+u(1), label-2 -> D_k + D_{r-k}
+        dim_g = r_c * (2 * r_c - 1)
+        cands = [r_c * r_c, (r_c - 1) * (2 * r_c - 3) + 1] + [
+            k * (2 * k - 1) + (r_c - k) * (2 * (r_c - k) - 1) for k in range(2, r_c - 1)
+        ]
+        return dim_g - max(cands)
+
+    require([bds_d_orb_su(N_c) for N_c in (2, 3, 4, 5)] == [2, 4, 6, 8], "SU(N) minimal non-central orbit dim = 2N-2 -> b^{N-1}")
+    require([bds_d_orb_sp(r_c) for r_c in (2, 3, 4)] == [4, 8, 12], "Sp(r) minimal non-central orbit dim = 4r-4 -> b^{2r-2}")
+    require([bds_d_orb_spin_odd(r_c) for r_c in (1, 2, 3, 4)] == [2, 4, 6, 8], "Spin(2r+1) minimal non-central orbit dim = 2r -> b^r")
+    require([bds_d_orb_spin_even(r_c) for r_c in (3, 4, 5, 6)] == [6, 12, 16, 20],
+            "Spin(2r) minimal non-central orbit dim = min(r(r-1), 4r-4) (Spin(6)==SU(4)->6, Spin(8) triality 12==12)")
+    # E_6 (dim 78): Kac removals D_5+u(1)=46, A_5+A_1=38, A_2^3=24 -> 78 - 46 = 32 (b^16)
+    # E_7 (dim 133): Kac removals E_6+u(1)=79, D_6+A_1=69, A_7=63, A_5+A_2=43, A_3^2+A_1=33 -> 133 - 79 = 54 (b^27)
+    require(78 - max(45 + 1, 35 + 3, 8 * 3) == 32 and 133 - max(78 + 1, 66 + 3, 63, 35 + 8, 15 * 2 + 3) == 54,
+            "E_6 -> d_orb = 32 (b^16) and E_7 -> d_orb = 54 (b^27)")
+
+    # Exact symbolic derivation over Q[z] of the degree-8 palindromic linear-response denominator Q(z)
+    # Recall G(t) = sum_{j=0}^2 w_j [ (1 - (2+4j+2t)/16)^4 / (8(2+4j+2t)) + (1 - (2+4j-2t)/16)^4 / (8(2+4j-2t)) ]
+    # Notice this is EVEN in t, so it depends ONLY on t^2 = (z + 2 + 1/z)/4 = (z^2 + 2z + 1)/(4z)!!
+    # Let u = t^2 = (z + 1)^2 / (4 z). For each j in (0,1,2) with a_j = 1 + 2j in (1, 3, 5), 2+4j +- 2t = 2(a_j +- t)!
+    # Compute (1 - (a+t)/8)^4 / (16(a+t)) + (1 - (a-t)/8)^4 / (16(a-t)) = [ (8-a-t)^4 (a-t) + (8-a+t)^4 (a+t) ] / [ 16 * 8^4 * (a^2 - u) ]!
+    g_num_z = [F(0)]
+    g_den_z = [F(1)]
+    for j_idx, w_j in enumerate((1, 2, 1)):
+        aj = 1 + 2 * j_idx
+        b_m = 8 - aj
+        # Expand (b_m - t)^4 (aj - t) + (b_m + t)^4 (aj + t) in even powers of t (u = t^2, deg in u is 2):
+        # Coeffs of t^0, t^2, t^4 in 2 * (...)
+        p_a = poly_mul(poly_mul([b_m, -1], [b_m, -1]), poly_mul([b_m, -1], [b_m, -1]))
+        p_tot = poly_mul(p_a, [aj, -1])
+        u_poly = [2 * p_tot[0], 2 * p_tot[2], 2 * p_tot[4]]  # in powers of u = (1 + 2z + z^2)/(4z)
+        # Multiply by (4z)^2 = 16 z^2 so num_j(z) = sum_{k=0}^2 u_poly[k] * (1+2z+z^2)^k * (4z)^{2-k},
+        # and den_j(z) = 16 * 4096 * (4z) * (4z * aj^2 - (1 + 2z + z^2))? Wait: u^2 has (4z)^2, (a^2 - u) has (4z)^1 => total (4z)^3!
+        # Specifically: G_j(z) = [ sum_{k=0}^2 u_poly[k] (1+z)^{2k} (4z)^{2-k} ] / [ 16 * 4096 * (4z) * (4 aj^2 z - (1+z)^2) ]!
+        pz1 = [1, 2, 1]
+        pz2 = poly_mul(pz1, pz1)
+        nj = poly_add(
+            poly_add([u_poly[0] * 16 * v for v in [0, 0, 1]], [u_poly[1] * 4 * v for v in [0, 1, 2, 1]]),
+            [u_poly[2] * v for v in pz2],
+        )
+        nj = [F(w_j * v) for v in nj]
+        dj = [F(65536 * v) for v in poly_mul([0, 4], [-1, 4 * aj * aj - 2, -1])]
+        # Note factor (0, 4) = 4z is shared across all j, keep common denominator cleanly:
+        g_num_z = poly_add(poly_mul(g_num_z, dj), poly_mul(nj, g_den_z))
+        g_den_z = poly_mul(g_den_z, dj)
+
+    # Response 2*(z-1)*G / (1 + 2*G) = 2*(z-1)*g_num_z / (g_den_z + 2*g_num_z)! Reduce by polynomial GCD over Q[z]!
+    def qpoly_trim(p):
+        while len(p) > 1 and p[-1] == 0:
+            p.pop()
+        return p
+    def qpoly_mod(a, b):
+        a = qpoly_trim(list(a)); b = qpoly_trim(list(b))
+        while len(a) >= len(b) and a != [F(0)]:
+            c = a[-1] / b[-1]
+            sh = len(a) - len(b)
+            for idx_k in range(len(b)):
+                a[sh + idx_k] -= c * b[idx_k]
+            a = qpoly_trim(a)
+        return a
+    def qpoly_div(a, b):
+        a = qpoly_trim(list(a)); b = qpoly_trim(list(b))
+        q = [F(0)] * (len(a) - len(b) + 1)
+        while len(a) >= len(b) and a != [F(0)]:
+            c = a[-1] / b[-1]
+            sh = len(a) - len(b)
+            q[sh] = c
+            for idx_k in range(len(b)):
+                a[sh + idx_k] -= c * b[idx_k]
+            a = qpoly_trim(a)
+        require(a == [F(0)], "exact qpoly division")
+        return q
+    def qpoly_gcd(a, b):
+        a = qpoly_trim(list(a)); b = qpoly_trim(list(b))
+        while b != [F(0)]:
+            a, b = b, qpoly_mod(a, b)
+        lead = a[-1]
+        return [v / lead for v in a]
+
+    resp_num = poly_mul([F(-2), F(2)], g_num_z)
+    resp_den = poly_add(g_den_z, [2 * v for v in g_num_z])
+    common_g = qpoly_gcd(resp_num, resp_den)
+    Q_red = qpoly_div(resp_den, common_g)
+    # Scale Q_red so Q_red[0] = 23!
+    scale_q = F(23) / Q_red[0]
+    Q_int = [v * scale_q for v in Q_red]
+    expected_Q = [F(c) for c in (23, -14608, 1823892, -56586800, 159886634, -56586800, 1823892, -14608, 23)]
+    require(Q_int == expected_Q, "Reduced Wilson-2-stout response denominator Q(z) must match exact degree-8 palindrome")
+    ev_Q = lambda z: sum(Q_int[k] * (z ** k) for k in range(9))
+    # Isolate all 4 root intervals in (0, 1) by strict alternating signs (+, -, +, -, +):
+    pts_Q = [F(0), F(1, 200), F(3, 200), F(1, 10), F(1)]
+    signs_Q = [1 if ev_Q(pt) > 0 else -1 for pt in pts_Q]
+    require(signs_Q == [1, -1, 1, -1, 1], "Q(z) must have 4 distinct real roots in (0, 1) and 4 reciprocal roots in (1, inf)")
+
+    # =========================================================================
+    # THEOREM 105C (Piece 3 Continuum):
+    # (1) Midpoint-ordered palindromic zero-area staircase gamma_v ((3,4)->2121212 & Hurwitz (1,1,1,1))
+    # (2) Fejer-Chebyshev-16 degree-16(D-1) strictly finite-range entry filter h_D(t) = f_D(t)^16,
+    #     exact identity f_2(t) == 1 - t/16 unifying Chebyshev entry at D=2 with literal 2-step rho=1/16 stout
+    #     and [PASS 98] Hurwitz D=2 [1,0,0,0] fixed-D frame (eliminating b_k D_k^{-M_0} blow-up, index 16 vs 625)
+    # (3) Sharp 137/256 Gaussian difference contraction, 3-channel Gram Jacobian det G = 1/6 (sigma_min = 1 - 1/sqrt(2)),
+    #     and exact F_101 cyclotomic common-grid observable counterexample (23 != 34 mod 101)
+    # =========================================================================
+    def midpoint_staircase(v_vec):
+        # Stable tie-breaking that preserves palindrome when components are distinct or ordered symmetrically:
+        # For distinct nonzero components (3, 4, 0, 0), all midpoints (2j+1)/(2 m_mu) are distinct except when gcd(m_a, m_b) is odd > 1!
+        events = sorted((F(2 * j + 1, 2 * abs(m_v)), mu_i, 1 if m_v > 0 else -1)
+                        for mu_i, m_v in enumerate(v_vec) if m_v != 0 for j in range(abs(m_v)))
+        return [(mu_i, sg_i) for _, mu_i, sg_i in events]
+
+    st_34 = midpoint_staircase((3, 4, 0, 0))
+    require([mu_i + 1 for mu_i, _ in st_34] == [2, 1, 2, 1, 2, 1, 2], "(3,4,0,0) midpoint staircase must equal palindrome 2121212")
+    require(st_34 == list(reversed(st_34)), "staircase must be a palindrome")
+    # Check zero enclosed oriented 2-form area sum_{step} (x_a dx_b - x_b dx_a) == 0 across all 6 planes!
+    pos_cur = [0, 0, 0, 0]
+    area6 = defaultdict(F)
+    max_chord_dist_sq = F(0)
+    for step_idx, (mu_i, sg_i) in enumerate(st_34, 1):
+        nxt = list(pos_cur); nxt[mu_i] += sg_i
+        for a_p, b_p in _it.combinations(range(4), 2):
+            area6[(a_p, b_p)] += F((pos_cur[a_p] + nxt[a_p]) * (nxt[b_p] - pos_cur[b_p]) - (pos_cur[b_p] + nxt[b_p]) * (nxt[a_p] - pos_cur[a_p]), 2)
+        pos_cur = nxt
+        # Distance to chord t * (3,4,0,0) at t = (3*x0 + 4*x1)/25:
+        t_proj = F(3 * pos_cur[0] + 4 * pos_cur[1], 25)
+        d_sq = (pos_cur[0] - 3 * t_proj) ** 2 + (pos_cur[1] - 4 * t_proj) ** 2
+        if d_sq > max_chord_dist_sq:
+            max_chord_dist_sq = d_sq
+    require(all(v == 0 for v in area6.values()) and max_chord_dist_sq < F(1),
+            "Palindromic (3,4,0,0) staircase must enclose zero oriented area in all 6 planes and stay within < 1 of straight chord")
+
+    # Fejer-Chebyshev kernel f_D(t) = (1/D^2) [ D + 2 sum_{j=1}^{D-1} (D-j) T_j(1 - t/8) ] over Q[t]
+    def chebyshev_T_poly(j_deg: int):
+        # T_j(1 - t/8) as polynomial in t
+        if j_deg == 0:
+            return [F(1)]
+        x_t = [F(1), F(-1, 8)]
+        if j_deg == 1:
+            return x_t
+        t_prev2, t_prev1 = [F(1)], x_t
+        for _ in range(2, j_deg + 1):
+            # 2 * (1 - t/8) * t_prev1 - t_prev2
+            two_x_t1 = poly_mul([F(2), F(-1, 4)], t_prev1)
+            t_cur = poly_sub(two_x_t1, t_prev2)
+            t_prev2, t_prev1 = t_prev1, t_cur
+        return t_prev1
+
+    def fejer_f_D(D_val: int):
+        acc = [F(D_val)]
+        for j in range(1, D_val):
+            tj = chebyshev_T_poly(j)
+            acc = poly_add(acc, [2 * (D_val - j) * c for c in tj])
+        return [c / (D_val * D_val) for c in acc]
+
+    f2_poly = qpoly_trim(fejer_f_D(2))
+    require(f2_poly == [F(1), F(-1, 16)],
+            "At Hurwitz dyadic scale D=2, Fejer-Chebyshev kernel f_2(t) must equal literal 1-step rho=1/16 stout symbol 1 - t/16!")
+    for D_test in (2, 3, 5):
+        fD = qpoly_trim(fejer_f_D(D_test))
+        # Scale fD by S_f = D_test^2 * (8 ** (D_test - 1)) so fD_int is a pure integer polynomial!
+        S_f = (D_test * D_test) * (8 ** (D_test - 1))
+        fD_int = [int(c * S_f) for c in fD]
+        require(all(F(fD_int[k], S_f) == fD[k] for k in range(len(fD))), "exact integer Fejer scaling")
+        hD_int = [1]
+        for _ in range(4):
+            hD_int = poly_mul(hD_int, fD_int)
+        # Square twice: h^4 -> h^8 -> h^16 (only 6 integer poly_muls total instead of 16 Fraction poly_muls!!)
+        hD_int = poly_mul(hD_int, hD_int)
+        hD_int = poly_mul(hD_int, hD_int)
+        S_h = S_f ** 16
+        while len(hD_int) > 1 and hD_int[-1] == 0:
+            hD_int.pop()
+        require(len(hD_int) - 1 == 16 * (D_test - 1) and hD_int[0] == S_h,
+                "h_D(t) = f_D(t)^16 must have exact degree 16(D-1) and preserve longitudinal modes h_D(0) == 1")
+        require(len(hD_int) - 2 == 16 * D_test - 17, "g_D(t) must be an exact polynomial of degree 16D - 17")
+        for t_sample in (0, 1, 4, 8, 16):
+            val_h = F(sum(hD_int[k] * (t_sample ** k) for k in range(len(hD_int))), S_h)
+            bound_h = F(1) if t_sample == 0 else min(F(1), (F(16, D_test * D_test * t_sample)) ** 16)
+            require(F(0) <= val_h <= bound_h, "0 <= h_D(t) <= min(1, (16/(D^2 t))^16) on [0, 16]")
+
+    # Verify Hurwitz D=2 sublattice L_{1+i+j+k}(Z^4) cap 2 Z^4 contains 4 Z^4 (common-grid index 16 vs 5^4 = 625 for (3,4,5))!
+    Lq = ((1, -1, -1, -1), (1, 1, -1, 1), (1, 1, 1, -1), (1, -1, 1, 1))
+    Lq_adj = tuple(tuple(Lq[c][r] for c in range(4)) for r in range(4))
+    prod_Lq = [[sum(Lq[r][k] * Lq_adj[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
+    require(all(prod_Lq[r][c] == (4 if r == c else 0) for r in range(4) for c in range(4)),
+            "L_q * L_{bar q} == 4 I_4 => 4 Z^4 subset L_q(Z^4) cap 2 Z^4 (fixed D=2 index 16 vs 5^4=625)")
+
+    # Sharp 137/256 constant, 3-channel Gram Jacobian det G = 1/6, and F_101 counterexample 23 != 34
+    c_137_256 = F(sum(math.comb(3, j) * ((1 + j) ** 4) for j in range(4)), 4 * (4 ** 4))
+    require(c_137_256 == F(137, 256), "Sharp Gaussian difference contraction constant must equal 137/256")
+    G6 = [[F(2), F(0), F(1)], [F(0), F(2), F(1)], [F(1), F(1), F(10)]]
+    cp_G6 = faddeev_cp(G6)
+    # Characteristic polynomial of 6*G is (t - 2)(t^2 - 12 t + 18) = t^3 - 14 t^2 + 42 t - 36 => det(6G) = 36 => det(G) = 36/216 = 1/6!
+    require(cp_G6 == [F(-36), F(42), F(-14), F(1)] and F(36, 6 ** 3) == F(1, 6),
+            "3-channel angular matching Gram matrix must have det(6G)=36 => det(G)=1/6 and spectrum {1-1/sqrt(2), 1/3, 1+1/sqrt(2)}")
+
+    p101 = 101
+    w50 = pow(2, 2, p101)
+    require(pow(w50, 50, p101) == 1 and pow(w50, 25, p101) != 1 and pow(w50, 10, p101) != 1,
+            "w = 4 must have exact multiplicative order 50 in F_101")
+    def t_mod101(j_val: int) -> int:
+        return (2 - pow(w50, j_val, p101) - pow(w50, -j_val, p101)) % p101
+    inv16_101 = pow(16, -1, p101)
+    def cov_mod101(rot_flag: bool) -> int:
+        s_acc = 0
+        for i_c, j_c, l_c in _it.product(range(5), repeat=3):
+            u_c = i_c + 5 * j_c
+            x_c, y_c = (6 * u_c, 8 * u_c) if rot_flag else (10 * i_c, 10 * j_c)
+            z_c = (t_mod101(x_c) + t_mod101(y_c) + t_mod101(5 + 10 * l_c)) % p101
+            require(z_c != 0, "all F_101 denominators at K_3=pi must be invertible")
+            s_acc = (s_acc + pow((1 - z_c * inv16_101) % p101, 50, p101) * pow((25 * z_c) % p101, -1, p101)) % p101
+        return s_acc
+    require(cov_mod101(False) == 23 and cov_mod101(True) == 34 and cov_mod101(False) != cov_mod101(True),
+            "Exact F_101 cyclotomic check at K_3=pi must yield 23 != 34, refuting untransported common-grid matching")
+
+    print("  [PASS 99] All-18-G 4-color rainbow decimation (75=52+11+4+8 nbrs, Z_2^4 E_{0,even} 0-extension, long-root Dic_3/S_3 6-staple zero-sum) + zero-float SU(2) global latent-heat envelope l_4(b)<min(8215/1000, 25/(4b)) (b=26 <0.23986 SDP crossover, >2.13x sharper) + all-18-G Schwinger-Dyson-Bessel plaquette ceiling, zero-float 129D face-p_mu=0 Perron simplicity & spectral gap |lambda_2|<149/1000 < lambda_* in (47071787506167/10^14, 47071787506169/10^14) < 137/256 + 2-stout 16*alpha^6=42875/131072<1/3 & theta_1(4,2)>269/250>1 half-int witness + Z[i] Bareiss 49x49 det_pi/det_0>278 + all-centerful Borel-de Siebenthal V^{(z)} b^{d_orb/2} cut-locus entropy (SU(N) b^{N-1}, Sp(r) b^{2r-2}, Spin(2r+1) b^r, Spin(2r) b^{min(r(r-1)/2,2r-2)}, E_6 b^16, E_7 b^27) & deg-8 palindromic Q(z), and palindromic 2121212 zero-area staircase + Chebyshev-16 f_2(t)==1-t/16 Hurwitz D=2 unification + det(G)=1/6 & F_101 23!=34 transport audit: PASS")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -35537,7 +36616,8 @@ def main() -> int:
     pass96_allg_dihedral_4_6_color_pareto_carnevaropoulos_center_dobrushin_and_hw_interface_sewing()
     pass97_allg_defect_active_cone_q8_sweep_coweight_vpi_zeromodes_and_so4_ball_ursell_transfer()
     pass98_allg_zerostaple_bianchi_klein4_selfdual_2stout_1loop_and_hurwitz_so4_density()
-    print("ALL 98 VERIFICATION SUITES PASSED (0 errors).")
+    pass99_allg_rainbow_25_4b_latent_heat_perron_04707_cutlocus_entropy_and_twoframe_chebyshev()
+    print("ALL 99 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
