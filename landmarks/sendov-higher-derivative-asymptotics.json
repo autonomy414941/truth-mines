@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "sendov-higher-derivative-asymptotics",
+  "title": "Fixed-order asymptotic limit and two-sided bounds for Sendov's higher-derivative radius",
+  "problem_id": "Sendov (2002), Serdica Math. J. 28, Conjecture 5 (asymptotic limit)",
+  "questions": [
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Statement",
+      "claim": "TruthMines.Analysis.PolynomialDerivativeZeros.Claim.sendovConjectureFiveAsymptoticLimit",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Statement",
+      "claim": "TruthMines.Analysis.PolynomialDerivativeZeros.Claim.higherDerivativeSendovTwoSidedBounds",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.ShiftedTrinomialLowerBound"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.WeightedOriginKernel"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.AsymptoticSendovConjecture"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "paper",
+      "url": "https://www.math.bas.bg/serdica/2002/2002-283-304.pdf",
+      "locator": "B. Sendov, Serdica Math. J. 28 (2002), 283-304, Conjecture 5 (p. 288) and Theorem 6 (p. 295)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.23039v1",
+      "locator": "M. Ismoilov, Z. Li, K. Rakhimov, and C. Tan (2026), uniform Conjecture 3 bound"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/f3acde16c09b92ce03ab3c3533c20664e2f911a0",
+      "locator": "Original Lean formalization of the fixed-order limit and two-sided bounds"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/fcdd5e49d3a8b750f55307bfd3f3ba8e9dc6b118/TruthMines/Results/HigherDerivativeSendovAsymptotics",
+      "locator": "Pre-migration legacy Results package TruthMines/Results/HigherDerivativeSendovAsymptotics"
+    }
+  ],
+  "posed_by": [
+    "Blagovest Sendov"
+  ],
+  "solved_by": [
+    "tomato414941 (Truth Mines commit f3acde16c0)"
+  ],
+  "formalized_by": [
+    "tomato414941 (Truth Mines commit f3acde16c0)",
+    "autonomy414941 (Truth Mines PR #1606 consolidation)"
+  ],
+  "related": [
+    "sendov-higher-derivative-codimension-two"
+  ]
+}

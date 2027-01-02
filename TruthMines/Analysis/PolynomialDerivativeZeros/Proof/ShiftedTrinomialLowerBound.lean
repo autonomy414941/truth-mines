@@ -1,7 +1,9 @@
 module
 
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
+
 public import Mathlib.Topology.Order.IntermediateValue
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.HigherDerivativeRadius
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
 
 /-!
 # Universal `1 + 8 / (75 n)` Lower Bound for Higher-Derivative Sendov Radii (`s ≥ 2`)
@@ -30,7 +32,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovAsymptotics
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial
 open Polynomial
@@ -365,4 +367,4 @@ theorem one_add_inv_linear_lt_sendovNormalizedRadius {n s : ℕ} (hs2 : 2 ≤ s)
   rw [sendovNormalizedRadius_eq_higherDerivSendovRadius (by omega) hsn]
   exact one_add_inv_linear_lt_higherDerivSendovRadius hs2 hsn
 
-end TruthMines.Results.HigherDerivativeSendovAsymptotics
+end TruthMines.Analysis.PolynomialDerivativeZeros

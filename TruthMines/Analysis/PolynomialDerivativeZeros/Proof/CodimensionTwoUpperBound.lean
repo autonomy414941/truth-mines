@@ -2,8 +2,8 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Normed.Module.Convex
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.HigherDerivativeRadius
-public import TruthMines.Results.HigherDerivativeSendovCodimensionTwo.Statement
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
 
 /-!
 # Universal Codimension-2 Higher-Derivative Sendov Bound and Odd-Degree Resolution
@@ -46,11 +46,10 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial ComplexConjugate
 open Polynomial
-open TruthMines.Results.HigherDerivativeSendovAsymptotics
 
 /-! ## Top three coefficients of monic linear-factor products and quadratic `(n - 2)`-nd derivative -/
 
@@ -1830,4 +1829,4 @@ theorem odd_codimTwo_conjecture_four {m : ℕ} (hm1 : 1 ≤ m) {p : ℂ[X]} {a :
     simp only [map_mul, map_neg, sub_neg_eq_add]
     ring
 
-end TruthMines.Results.HigherDerivativeSendovCodimensionTwo
+end TruthMines.Analysis.PolynomialDerivativeZeros

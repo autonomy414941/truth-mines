@@ -1,9 +1,11 @@
 module
 
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
+
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.HigherDerivativeRadius
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
 
 /-!
 # Weighted Origin Moment Identity and Quadratic-Decay Kernel for `p^{(s)}`
@@ -35,7 +37,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovAsymptotics
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open scoped Polynomial
 open Polynomial MeasureTheory
@@ -1210,4 +1212,4 @@ theorem higherDerivSendovRadius_le_of_master_lt_one {n s : ℕ} {k : ℝ}
       hpRot_root hk_pos hk_lt hdist_all
     linarith [hineq, hmaster]
 
-end TruthMines.Results.HigherDerivativeSendovAsymptotics
+end TruthMines.Analysis.PolynomialDerivativeZeros

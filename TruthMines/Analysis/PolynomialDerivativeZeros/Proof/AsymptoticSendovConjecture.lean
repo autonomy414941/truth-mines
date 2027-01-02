@@ -1,9 +1,12 @@
 module
 
+public import TruthMines.Analysis.PolynomialDerivativeZeros.Statement
+
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.ShiftedTrinomialLowerBound
-public import TruthMines.Results.HigherDerivativeSendovAsymptotics.WeightedOriginKernel
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.ShiftedTrinomialLowerBound
+import TruthMines.Analysis.PolynomialDerivativeZeros.Proof.WeightedOriginKernel
 
 /-!
 # Asymptotic Resolution of Sendov's Conjecture 5 and Two-Sided Quantitative Bounds
@@ -36,7 +39,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Results.HigherDerivativeSendovAsymptotics
+namespace TruthMines.Analysis.PolynomialDerivativeZeros
 
 open Filter Topology
 
@@ -385,4 +388,4 @@ theorem sendovNormalizedRadius_two_sided_sandwich {n s : ℕ} (hs2 : 2 ≤ s)
   rw [hd_eq] at hub
   simpa [Nat.cast_add, Nat.cast_one] using hub
 
-end TruthMines.Results.HigherDerivativeSendovAsymptotics
+end TruthMines.Analysis.PolynomialDerivativeZeros

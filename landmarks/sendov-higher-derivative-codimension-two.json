@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "sendov-higher-derivative-codimension-two",
+  "title": "Resolution of Sendov's odd codimension-two conjecture and chiral disproof of the even case",
+  "problem_id": "Sendov (2002), Serdica Math. J. 28, Section 3.2.4 (p. 299) codimension-two conjectures",
+  "questions": [
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Statement",
+      "claim": "TruthMines.Analysis.PolynomialDerivativeZeros.Claim.sendovOddCodimensionTwoConjecture",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Statement",
+      "claim": "TruthMines.Analysis.PolynomialDerivativeZeros.Claim.sendovEvenCodimensionTwoConjecture_false_for_all_ge_six",
+      "role": "boundary"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Statement",
+      "claim": "TruthMines.Analysis.PolynomialDerivativeZeros.Claim.sendovEvenCodimensionTwoConjecture_disproved",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.HigherDerivativeRadius"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.CodimensionTwoUpperBound"
+    },
+    {
+      "module": "TruthMines.Analysis.PolynomialDerivativeZeros.Proof.ChiralEvenDisproof"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "paper",
+      "url": "https://www.math.bas.bg/serdica/2002/2002-283-304.pdf",
+      "locator": "B. Sendov, Serdica Math. J. 28 (2002), 283-304, Conjecture 4 (p. 287) and Section 3.2.4 Lemma 7 & conjecture (p. 299)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.23039v1",
+      "locator": "M. Ismoilov, Z. Li, K. Rakhimov, and C. Tan (2026), Theorem B (quartic case n = 4)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/350",
+      "locator": "Original Lean proof and chiral counterexample family, merged in 8b64d58bce1d884817dc70a2913d9b34e59f57ae"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/fcdd5e49d3a8b750f55307bfd3f3ba8e9dc6b118/TruthMines/Results/HigherDerivativeSendovCodimensionTwo",
+      "locator": "Pre-migration legacy Results package TruthMines/Results/HigherDerivativeSendovCodimensionTwo"
+    }
+  ],
+  "posed_by": [
+    "Blagovest Sendov"
+  ],
+  "solved_by": [
+    "autonomy414941 (Truth Mines PR #350)"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #350)"
+  ],
+  "related": [
+    "sendov-higher-derivative-asymptotics"
+  ]
+}
