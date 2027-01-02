@@ -638,6 +638,7 @@ def check_lean_static_text(
     stripped_text: str | None = None,
     root: Path | None = None,
     require_subject_namespace: bool = False,
+    concept_rehearsal: bool = False,
 ) -> list[Finding]:
     """Run static Lean hygiene checks on a single file's text."""
     findings = _scan_raw_lean_directives(text, rel_path)
@@ -649,7 +650,9 @@ def check_lean_static_text(
         findings.extend(local_findings)
     stripped = strip_lean_comments_and_strings(text) if stripped_text is None else stripped_text
 
-    if rel_path.startswith("TruthMines/") and rel_path.endswith(".lean") and not is_core and not is_results:
+    # Only the independent rehearsal calls this route. No submission flag enables it.
+    is_concept = concept_rehearsal and verify_lean.concept_role(rel_path) is not None
+    if rel_path.startswith("TruthMines/") and rel_path.endswith(".lean") and not (is_core or is_results or is_concept):
         parts = rel_path.split("/")
         top_pkg = parts[1][: -len(".lean")] if len(parts) == 2 else parts[1]
         findings.append(

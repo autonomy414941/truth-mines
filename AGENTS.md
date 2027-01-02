@@ -8,3 +8,22 @@
 - Merge a claim to main only when its proof is machine-checked (in Lean 4 by default, or via an independently checked proof certificate when kernel verification is infeasible or impractical).
 - Write project documentation in English.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for pull request, prior-art, and verification workflows, and [REVIEW.md](REVIEW.md) for review criteria.
+
+## Concept submissions (proposed, inactive until dual admission)
+
+Apply this section only to concept paths after the maintainer cutover
+in [the migration plan](https://github.com/tomato414941/truth-mines/blob/ae427079c1ebcaeaa06b7b30dcb3a421a17d6985/docs/concept-migration.md). Current rules still
+govern all legacy files, even in a mixed change.
+
+- Require each advertised claim to deliver a substantive external advance,
+  a sharp counterexample to a meaningful weakening, faithful verification
+  of a significant external result, or a missing unconditional theorem or
+  major construction at graduate or research level.
+- Alternatively, demonstrate a unification that simplifies arguments in
+  two distinct concrete concepts or domains, an exact reduction with an
+  application or a substantive consolidation. Preserve all existing meanings
+  and verification strength. Reject idle abstractions and minor variations.
+- Keep ownership independent of discovery history. Preserve licenses,
+  attribution, primary-source searches, the standard Lean axiom policy,
+  certificate controls and maintainer review of trusted infrastructure.
+  Changing Lake dependencies still requires user approval.
