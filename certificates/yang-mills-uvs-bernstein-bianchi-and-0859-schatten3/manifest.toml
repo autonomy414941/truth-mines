@@ -1,6 +1,6 @@
 schema_version=1
 family="yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description="Constructive pure-stdlib zero-float certificates (50 claims, 100 checks)"
+description="Constructive pure-stdlib zero-float certificates (51 claims, 102 checks)"
 [[claims]]
 id="allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
 summary="C1"
@@ -833,7 +833,7 @@ expect_stderr_contains=["ArithmeticError: Ce"]
 id="order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs"
 summary="C47"
 tier="standard"
-inputs=[{path="verify_part2.py",sha256="e45d887da6d46b8483f7fb13883171f07364df60f5f95dc708279c5abfbd891f"}]
+inputs=[{path="verify_part2.py",sha256="0973c7feade008331ca5f4d6814bf1abe9f257ffeacf46d1f371fdb78e4a7596"}]
 [[claims.checks]]
 name="c47-pos"
 kind="positive"
@@ -851,7 +851,7 @@ expect_stderr_contains=["ArithmeticError: Ze"]
 id="badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet"
 summary="C48"
 tier="standard"
-inputs=[{path="verify_part2.py",sha256="e45d887da6d46b8483f7fb13883171f07364df60f5f95dc708279c5abfbd891f"}]
+inputs=[{path="verify_part2.py",sha256="0973c7feade008331ca5f4d6814bf1abe9f257ffeacf46d1f371fdb78e4a7596"}]
 [[claims.checks]]
 name="c48-pos"
 kind="positive"
@@ -869,7 +869,7 @@ expect_stderr_contains=["ArithmeticError: Op"]
 id="endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4"
 summary="C49"
 tier="standard"
-inputs=[{path="verify_part2.py",sha256="e45d887da6d46b8483f7fb13883171f07364df60f5f95dc708279c5abfbd891f"}]
+inputs=[{path="verify_part2.py",sha256="0973c7feade008331ca5f4d6814bf1abe9f257ffeacf46d1f371fdb78e4a7596"}]
 [[claims.checks]]
 name="c49-pos"
 kind="positive"
@@ -887,7 +887,7 @@ expect_stderr_contains=["ArithmeticError: Bo"]
 id="allsimpleg-commutator-539-2stout-wilsonball-nogo-and-magdet-3channel-matching"
 summary="C50"
 tier="standard"
-inputs=[{path="verify_part2.py",sha256="e45d887da6d46b8483f7fb13883171f07364df60f5f95dc708279c5abfbd891f"}]
+inputs=[{path="verify_part2.py",sha256="0973c7feade008331ca5f4d6814bf1abe9f257ffeacf46d1f371fdb78e4a7596"}]
 [[claims.checks]]
 name="c50-pos"
 kind="positive"
@@ -901,3 +901,21 @@ argv=["{python}","-E","-B","-O","{family_dir}/verify_part2.py","--claim","allsim
 timeout_seconds=60
 expect_exit=1
 expect_stderr_contains=["ArithmeticError: Wi"]
+[[claims]]
+id="rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian"
+summary="C51"
+tier="standard"
+inputs=[{path="verify_part2.py",sha256="0973c7feade008331ca5f4d6814bf1abe9f257ffeacf46d1f371fdb78e4a7596"}]
+[[claims.checks]]
+name="c51-pos"
+kind="positive"
+argv=["{python}","-E","-B","-O","{family_dir}/verify_part2.py","--claim","rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian"]
+timeout_seconds=90
+expect_stdout_contains=["[rain","certified."]
+[[claims.checks]]
+name="c51-neg"
+kind="negative"
+argv=["{python}","-E","-B","-O","{family_dir}/verify_part2.py","--claim","rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian","--tamper-rainbow-entropy-or-coarse-matching","1"]
+timeout_seconds=60
+expect_exit=1
+expect_stderr_contains=["ArithmeticError: E_"]

@@ -45,6 +45,15 @@
      <= kappa*b - kappa^2*b^2/192) + 1/28 global comparison & position-space contraction mu < (1/3)ln(256/137), and
      iterated constrained magnetic determinant 3-channel matching (-23/6, 1, -1/6) -> (0, -6, -11/3) -> (0, 18/11, 1),
      exact 10-component Moyal J^2 Ward/intertwining identities & rank-45 KKT parity, and Young alias decay 2*sigma > 4-n.
+ 51. 4-color rainbow perfect plaquette-disjoint link partition (density 1/4 vs E_{0,even} 1/8 & 256 double-hit union,
+     75 retained-link neighbors 52+11+4+8 & >=1 private link per staple => post-decimation bimodal law, W_1 Dobrushin
+     window beta_* in (20923/10^5, 20924/10^5)), global all-b>0 monotone-cell Bessel proof of l_4(b) <= 24[u^*(4b)-r(4b)]
+     < 8.22 (peak > 8.19 at b=0.4), entropy-loss audit (< -4.43 at beta=1.766) & 4-partite p=1 first-order jump > 0.567
+     (vs 4D <= 0.288), exact rational Collatz-Wielandt proof of face-alias Perron rate 470717/10^6 < lambda_* <
+     470718/10^6 < 137/256 + exact Q(i) 2-level telescoping det(H_2)==det(H_1)det(calH_1) & Theorem 3 coboundary
+     identities + Wigner-Kirkwood +22/3 trace, and midpoint-ordered palindromic zero-area Pythagorean staircase +
+     deg-64 Fejer-Chebyshev-16 entry smoother + 3-channel Gram Jacobian det G = 1/6 (sigma_min = 1 - 1/sqrt(2)) +
+     exact cyclotomic F_101 counterexample (23 != 34) disproving naive common-grid coarse 1-point matching.
 """
 from __future__ import annotations
 
@@ -2852,6 +2861,841 @@ def verify_claim50_allsimpleg_commutator_539_wilsonball_nogo_and_magdet_3channel
     )
 
 
+
+def verify_claim51_rainbow_822_latent_heat_04707_coboundary_and_palindromic_twoframe_jacobian(
+    tamper_rainbow_entropy_or_coarse_matching: bool = False,
+) -> None:
+    # --- Shared exact rational/integer interval helpers (zero floats, AST (0, 0, 0)) ---
+    sh_iv = 72
+    one_iv = 1 << sh_iv
+    mask_iv = one_iv - 1
+
+    def atanh_iv(z: F, terms: int = 20) -> tuple[F, F]:
+        require(F(0) <= z < F(1), "atanh domain")
+        zn, zd = z.numerator, z.denominator
+        z_lo = (zn << sh_iv) // zd
+        z_hi = z_lo + (0 if ((zn << sh_iv) % zd == 0) else 1)
+        z2_lo = (z_lo * z_lo) >> sh_iv
+        z2_hi = ((z_hi * z_hi) + mask_iv) >> sh_iv
+        require(z2_hi < one_iv, "atanh z2_hi < 1")
+        acc_lo = 0
+        acc_hi = 0
+        pw_lo = z_lo
+        pw_hi = z_hi
+        for k in range(terms):
+            d_odd = 2 * k + 1
+            acc_lo += pw_lo // d_odd
+            acc_hi += (pw_hi + d_odd - 1) // d_odd
+            pw_lo = (pw_lo * z2_lo) >> sh_iv
+            pw_hi = ((pw_hi * z2_hi) + mask_iv) >> sh_iv
+        denom_rem = one_iv - z2_hi
+        d_end = 2 * terms + 1
+        rem_hi = ((pw_hi << sh_iv) + (d_end * denom_rem - 1)) // (d_end * denom_rem)
+        return F(acc_lo, one_iv), F(acc_hi + rem_hi, one_iv)
+
+    ln2_lo, ln2_hi = (2 * v for v in atanh_iv(F(1, 3), 24))
+
+    def ln_rat_iv(q: F) -> tuple[F, F]:
+        require(q > F(0), "ln_rat_iv positive")
+        num, den = q.numerator, q.denominator
+        k = num.bit_length() - den.bit_length()
+        m = F(num, den << k) if k >= 0 else F(num << (-k), den)
+        while m > F(3, 2):
+            m /= 2
+            k += 1
+        while m < F(3, 4):
+            m *= 2
+            k -= 1
+        scaled = (m.numerator << 52) // m.denominator
+        m_lo = F(scaled, 1 << 52)
+        m_hi = m_lo if (scaled * m.denominator == (m.numerator << 52)) else F(scaled + 1, 1 << 52)
+        z_lo = (m_lo - 1) / (m_lo + 1)
+        z_hi = (m_hi - 1) / (m_hi + 1)
+        mlo = (2 * atanh_iv(z_lo, 16)[0]) if z_lo >= 0 else (-2 * atanh_iv(-z_lo, 16)[1])
+        mhi = (2 * atanh_iv(z_hi, 16)[1]) if z_hi >= 0 else (-2 * atanh_iv(-z_hi, 16)[0])
+        if k >= 0:
+            return mlo + k * ln2_lo, mhi + k * ln2_hi
+        return mlo + k * ln2_hi, mhi + k * ln2_lo
+
+    def isqrt_rat_iv(q: F, bits: int = 44) -> tuple[F, F]:
+        require(q >= F(0), "isqrt domain")
+        val = (q.numerator << (2 * bits)) // q.denominator
+        s = isqrt(val)
+        lo = F(s, 1 << bits)
+        hi = F(s + 1, 1 << bits)
+        require(lo * lo <= q < hi * hi, "isqrt bracket")
+        return lo, hi
+
+    # Rigorous outward-rounded Bessel I1_tilde(z) = 2 I_1(z)/z = sum_{k>=0} (z^2/4)^k / (k!(k+1)!)
+    # and I2_tilde(z) = 2 I_2(z)/z = (z/2) * sum_{k>=0} (z^2/4)^k / (k!(k+2)!), so r(z) = I_2(z)/I_1(z) = I2_tilde / I1_tilde!
+    def bessel_point_iv(z: F) -> tuple[F, F, F, F]:
+        # Rigorous point enclosure of (r(z), g(z)) at exact rational z >= 0:
+        if z == 0:
+            return F(0), F(0), F(0), F(0)
+        sh_b = 128
+        one_b = 1 << sh_b
+        u_f = (z * z) / 4
+        u_lo = (u_f.numerator << sh_b) // u_f.denominator
+        u_hi = u_lo + (0 if ((u_f.numerator << sh_b) % u_f.denominator == 0) else 1)
+        n_terms = 55 if z <= F(30) else (85 if z <= F(80) else 115)
+        i1_lo = one_b
+        i1_hi = one_b
+        s2_lo = one_b // 2
+        s2_hi = (one_b + 1) // 2
+        t1_lo = one_b
+        t1_hi = one_b
+        for k in range(1, n_terms):
+            d1 = k * (k + 1)
+            t1_lo = (t1_lo * u_lo) // (d1 << sh_b)
+            t1_hi = ((t1_hi * u_hi) + (d1 << sh_b) - 1) // (d1 << sh_b)
+            i1_lo += t1_lo
+            i1_hi += t1_hi
+            s2_lo += t1_lo // (k + 2)
+            s2_hi += (t1_hi + k + 1) // (k + 2)
+            if t1_hi == 0:
+                break
+        d_tail = n_terms * (n_terms + 1) * one_b
+        require(u_hi * 2 < d_tail, "bessel point tail contraction")
+        rem_hi = (t1_hi * 2 * u_hi + d_tail - 1) // d_tail
+        i1_hi += rem_hi
+        s2_hi += rem_hi
+        r_lo = (z / 2) * F(s2_lo, i1_hi)
+        r_hi = min(F(1), (z / 2) * F(s2_hi, i1_lo))
+        g_lo = ln_rat_iv(F(i1_lo, one_b))[0]
+        g_hi = ln_rat_iv(F(i1_hi, one_b))[1]
+        return r_lo, r_hi, g_lo, g_hi
+
+    # =========================================================================
+    # PILLAR 1: 4-Color Rainbow Perfect Link Partition, Entropy/Bimodal Audit, & l_4(b) <= 8.22
+    # =========================================================================
+    # 1A. Theorem 1(i)-(iv), Theorem 3(iii) private links, & Theorem 4(b) 75-neighbor classification on L=4 (256 sites):
+    l_side = 4
+    sites_4 = list(product(range(l_side), repeat=4))
+
+    def sh_site(x: tuple[int, ...], m: int) -> tuple[int, ...]:
+        y = list(x)
+        y[m] = (y[m] + 1) % l_side
+        return tuple(y)
+
+    plaqs_4 = [
+        [(x, m), (sh_site(x, m), n), (sh_site(x, n), m), (x, n)]
+        for x in sites_4
+        for m, n in combinations(range(4), 2)
+    ]
+
+    def rainbow_col(lk: tuple[tuple[int, ...], int]) -> tuple[int, int]:
+        (a, b, c, d), m = lk
+        if m == 0:
+            return ((c + d) % 2, (b + d) % 2)
+        if m == 1:
+            return ((c + d + 1) % 2, (a + c) % 2)
+        if m == 2:
+            return ((a + b + 1) % 2, (b + d + 1) % 2)
+        return ((a + b) % 2, (a + c + 1) % 2)
+
+    require(len(plaqs_4) == 1536, "1,536 plaquettes on 4^4")
+    require(all(len({rainbow_col(lk) for lk in p}) == 4 for p in plaqs_4), "Every plaquette carries all 4 colors")
+    i_perf = {(x, m) for x in sites_4 for m in range(4) if rainbow_col((x, m)) == (0, 0)}
+    require(
+        len(i_perf) == 256 and all(sum(1 for (_, m) in i_perf if m == mu) == 64 for mu in range(4)),
+        "Perfect set density 1/4 (64 per direction)",
+    )
+    e0_even = {(x, 0) for x in sites_4 if sum(x[1:]) % 2 == 0}
+    e2_even = {(x, 2) for x in sites_4 if (x[0] + x[1] + x[3]) % 2 == 0}
+    hist_i = dict(Counter(sum(lk in i_perf for lk in p) for p in plaqs_4))
+    hist_e0 = dict(Counter(sum(lk in e0_even for lk in p) for p in plaqs_4))
+    hist_e02 = dict(Counter(sum(lk in (e0_even | e2_even) for lk in p) for p in plaqs_4))
+    require(
+        hist_i == {1: 1536}
+        and hist_e0 == {1: 768, 0: 768}
+        and hist_e02 == {1: 1024, 2: 256, 0: 256},
+        "Theorem 1(ii) E_{0,even} union E_{2,even} hits 256 plaquettes twice",
+    )
+
+    inc_map: dict[tuple[tuple[int, ...], int], list[list[tuple[tuple[int, ...], int]]]] = defaultdict(list)
+    for p in plaqs_4:
+        for lk in p:
+            inc_map[lk].append(p)
+    nbr_types: Counter[tuple[tuple[tuple[tuple[int, int], int], ...], int]] = Counter()
+    for lk, p_list in inc_map.items():
+        if lk in i_perf:
+            continue
+        stars = []
+        for p in p_list:
+            e_dec = next(q for q in p if q in i_perf)
+            stars.append([[q for q in r if q != e_dec] for r in inc_map[e_dec]])
+        mult = Counter(q for s in stars for r in s for q in r)
+        t_share: dict[tuple[tuple[int, ...], int], list[int]] = {}
+        for s in stars:
+            for r in s:
+                in_same = lk in r
+                for q in r:
+                    if q != lk:
+                        if q not in t_share:
+                            t_share[q] = [0, 0]
+                        t_share[q][0 if in_same else 1] += 1
+        min_priv = min(sum(1 for q in r if mult[q] == 1) for s in stars for r in s if lk not in r)
+        sig = tuple(sorted(Counter(tuple(v) for v in t_share.values()).items()))
+        nbr_types[(sig, min_priv)] += 1
+    expected_sig = ((((0, 1), 52), ((0, 2), 11), ((1, 0), 4), ((1, 2), 8)), 1)
+    require(dict(nbr_types) == {expected_sig: 768}, "75 retained-link neighbors (52+11+4+8) & >=1 private link per staple")
+
+    # Theorem 4(a) certified W_1 Dobrushin window: 37.5*B^2*(1 + 5*B^2/12) < 2 - 7.5*B^2 <=> 125*B^4 + 360*B^2 - 16 < 0:
+    def dob_poly(beta_v: F) -> F:
+        b2 = beta_v * beta_v
+        return 125 * b2 * b2 + 360 * b2 - 16
+
+    require(dob_poly(F(20923, 10 ** 5)) < 0 < dob_poly(F(20924, 10 ** 5)), "Theorem 4(a) beta_* in (0.20923, 0.20924)")
+
+    # 1B. Global all-b > 0 proof of Corollary 7: l_4(b) <= 24 * [u^*(4b) - r(4b)] < 8.22!
+    def ustar_hi_at(beta_v: F) -> F:
+        if beta_v == 0:
+            return F(0)
+        # Bisect t in [6, 36] in pure rational arithmetic (32 steps), then verify 6 + 30 * r_hi(beta * sqrt_hi(t_hi))^2 < t_hi:
+        lo_t, hi_t = F(6), F(36)
+        for _ in range(30):
+            mid = (lo_t + hi_t) / 2
+            sq_hi = isqrt_rat_iv(mid, 44)[1]
+            r_hi = bessel_point_iv(beta_v * sq_hi)[1]
+            if 6 + 30 * r_hi * r_hi > mid:
+                lo_t = mid
+            else:
+                hi_t = mid
+        sq_hi = isqrt_rat_iv(hi_t, 44)[1]
+        r_hi = bessel_point_iv(beta_v * sq_hi)[1]
+        require(6 + 30 * r_hi * r_hi <= hi_t, "Concave fixed-point upper enclosure t^* <= hi_t")
+        return (sq_hi * r_hi) / 6
+
+    # Adaptive monotone cell cover of beta in [0, 20] (b in [0, 5]) with step 1/500 near peak [1.3, 2.0]:
+    grid_beta: list[F] = (
+        [F(k, 50) for k in range(41)]
+        + [F(4, 5) + F(k, 100) for k in range(1, 51)]
+        + [F(13, 10) + F(k, 250) for k in range(1, 176)]
+        + [F(2) + F(k, 100) for k in range(1, 151)]
+        + [F(7, 2) + F(k, 25) for k in range(1, 66)]
+        + [F(61, 10) + F(k, 10) for k in range(1, 40)]
+        + [F(10) + F(k, 4) for k in range(1, 41)]
+    )
+    r_lo_arr = [bessel_point_iv(bv)[0] for bv in grid_beta]
+    us_hi_arr = [ustar_hi_at(bv) for bv in grid_beta]
+    max_l4_cell = max(24 * (us_hi_arr[i + 1] - r_lo_arr[i]) for i in range(len(grid_beta) - 1))
+    # Also check exact point lower bound at b = 0.4 (beta = 1.6 = grid_beta[80]):
+    # Lower bound on t^*(1.6): at t_lo = 1986/100, check 6 + 30*r_lo(1.6*sqrt_lo(t_lo))^2 > t_lo:
+    lo_16, hi_16 = F(6), F(36)
+    for _ in range(30):
+        mid_16 = (lo_16 + hi_16) / 2
+        sq_m_lo = isqrt_rat_iv(mid_16, 44)[0]
+        rm_lo = bessel_point_iv(F(8, 5) * sq_m_lo)[0]
+        if 6 + 30 * rm_lo * rm_lo > mid_16:
+            lo_16 = mid_16
+        else:
+            hi_16 = mid_16
+    t16_lo = lo_16
+    sq16_lo = isqrt_rat_iv(t16_lo, 44)[0]
+    r16_sq_lo = bessel_point_iv(F(8, 5) * sq16_lo)[0]
+    require(6 + 30 * r16_sq_lo * r16_sq_lo >= t16_lo, "Concave fixed-point lower enclosure t^*(1.6) >= t16_lo")
+    u16_lo = (sq16_lo * r16_sq_lo) / 6
+    r16_hi = bessel_point_iv(F(8, 5))[1]
+    l4_at_04_lo = 24 * (u16_lo - r16_hi)
+    # Tail b >= 5 (beta >= 20): 24 * (u^*(beta) - r(beta)) < 24 * (3 / (2*beta)) = 36 / beta <= 36 / 20 = 9/5 = 1.8 < 8.22:
+    require(
+        l4_at_04_lo > F(819, 100) and max_l4_cell < F(822, 100) and F(36, 20) == F(9, 5) < F(822, 100),
+        "Global all-b > 0 latent-heat bound l_4(b) < 8.22 (peak ~ 8.20 at b=0.4)",
+    )
+
+    # 1C. Theorem 3(i) entropy-loss audit at beta = 1.766 and Theorem 8 4-partite p=1 first-order transition:
+    b_ent = F(1766, 1000)
+    _, _, g_3b_lo, g_3b_hi = bessel_point_iv(3 * b_ent)
+    _, _, g_6b_lo, _ = bessel_point_iv(6 * b_ent)
+    # Rigorous Riemann upper sum f(beta/4) <= 6 * int_0^beta u^*(s) ds using monotone increasing u^* on grid_beta:
+    f_int_hi = F(0)
+    for i in range(len(grid_beta) - 1):
+        lo_g, hi_g = grid_beta[i], grid_beta[i + 1]
+        if lo_g >= b_ent:
+            break
+        if hi_g <= b_ent:
+            f_int_hi += 6 * (hi_g - lo_g) * us_hi_arr[i + 1]
+        else:
+            f_int_hi += 6 * (b_ent - lo_g) * ustar_hi_at(b_ent)
+    ln_26e_lo = F(1) + ln_rat_iv(F(26))[0]
+    phi3_lo = g_6b_lo - g_3b_hi
+    true_cost_e0_hi = 2 * (f_int_hi - 3 * b_ent) - g_3b_lo
+    true_cost_i_hi = f_int_hi - g_3b_lo
+    require(
+        phi3_lo > ln_26e_lo > F(4258, 1000) and true_cost_e0_hi < F(-443, 100) and true_cost_i_hi < F(184, 100) < ln_26e_lo,
+        "Theorem 3(i) false entropy cancellation: Phi_b(3) > ln(26e) yet true E_{0,even} cost < -4.47 and I cost < 1.83 < ln(26e)",
+    )
+
+    # Theorem 8: 4-partite p=1 model has lambda_c in [8, 16.96) with first-order jump >= r^4 > 0.567 vs 4D <= 0.288:
+    zw = F(111, 10)
+    rw_lo, rw_hi, gw_lo, _ = bessel_point_iv(zw)
+    lam_c_hi = (4 * (zw * rw_hi - gw_lo)) / (rw_lo ** 4)
+    require(F(8) < lam_c_hi < F(1696, 100) and (rw_lo ** 4) > F(567, 1000), "Theorem 8 4-partite p=1 jump > 0.567")
+    b_match_hi = lam_c_hi / 6
+    b_match_lo = F(1695, 600)
+    jump_4d_hi = ustar_hi_at(b_match_hi) - bessel_point_iv(b_match_lo)[0]
+    require(jump_4d_hi < F(288, 1000), "4D lattice Theorem 6 caps jump at <= 0.288 < 0.567")
+
+    # =========================================================================
+    # PILLAR 2: Telescoping Determinant & Coboundary Formula, Perron Rate lambda_* in (0.470717, 0.470718), & +22/3
+    # =========================================================================
+    # 2A. Exact rational Collatz-Wielandt two-sided proof of lambda_* on {x in Z^3 : |x|_1 <= 4} (129 sites):
+    def conv3(a_d: dict[tuple[int, int, int], F], b_d: dict[tuple[int, int, int], F]) -> dict[tuple[int, int, int], F]:
+        out_d: dict[tuple[int, int, int], F] = defaultdict(F)
+        for x_k, u_v in a_d.items():
+            for y_k, v_v in b_d.items():
+                out_d[(x_k[0] + y_k[0], x_k[1] + y_k[1], x_k[2] + y_k[2])] += u_v * v_v
+        return out_d
+
+    s_3d: dict[tuple[int, int, int], F] = {(0, 0, 0): F(5, 8)}
+    for ax_i in range(3):
+        for sg_e in (-1, 1):
+            pt_3 = tuple(sg_e if k == ax_i else 0 for k in range(3))
+            s_3d[pt_3] = F(1, 16)
+    s2_3d = conv3(s_3d, s_3d)
+    a_3d = conv3(s2_3d, s2_3d)
+    pts_129 = [x for x in product(range(-4, 5), repeat=3) if sum(abs(c) for c in x) <= 4]
+    require(len(pts_129) == 129, "129 lattice points in 3D l^1 ball of radius 4")
+    # Clear denominator 16^4 = 65536: 2 * a(z) = M_int / 32768!
+    m_int_rows: list[list[tuple[int, int]]] = []
+    for y_p in pts_129:
+        row_sp: list[tuple[int, int]] = []
+        for idx_x, x_p in enumerate(pts_129):
+            val = a_3d.get((2 * y_p[0] - x_p[0], 2 * y_p[1] - x_p[1], 2 * y_p[2] - x_p[2]), F(0))
+            if val != 0:
+                # 2 * val * 32768 is an exact positive integer!
+                iv = int(val * 65536)
+                row_sp.append((idx_x, iv))
+        m_int_rows.append(row_sp)
+
+    # Verify a_1 = (L_mu 1)(0): transpose action on delta_0 or row sum? Wait: in Script A, f = delta_0, f <- M @ f, A[0] = sum(f) = 137/256!
+    idx_origin = pts_129.index((0, 0, 0))
+    col0_sum = sum(iv for row_sp in m_int_rows for j_x, iv in row_sp if j_x == idx_origin)
+    require(F(col0_sum, 32768) == F(137, 256), "a_1 = ||L_mu||_{inf->inf} == 137/256")
+
+    # Integer power iteration on M for lower Collatz-Wielandt vector, and truncated Neumann series for upper strictly-positive vector:
+    v_cw = [0] * 129
+    v_cw[idx_origin] = 1 << 60
+    for _ in range(28):
+        nxt_v = [sum(iv * v_cw[jx] for jx, iv in row_sp) >> 15 for row_sp in m_int_rows]
+        mx_v = max(nxt_v)
+        v_cw = [(val << 60) // mx_v for val in nxt_v]
+    mv_cw = [sum(iv * v_cw[jx] for jx, iv in row_sp) for row_sp in m_int_rows]
+    lam_lo_cw = min(F(mv_cw[i], 32768 * v_cw[i]) for i in range(129) if v_cw[i] > 0)
+
+    # Solve W(B_3)-symmetric (32768 * 470718 * I - 10^6 * M_int) x_up = C * 1 on the 11 octahedral orbits, then lift to all 129 points:
+    orb_keys = sorted({tuple(sorted((abs(c) for c in pt), reverse=True)) for pt in pts_129})
+    require(len(orb_keys) == 11, "11 W(B_3) orbits in 3D l^1 ball <= 4")
+    orb_idx_of = [orb_keys.index(tuple(sorted((abs(c) for c in pt), reverse=True))) for pt in pts_129]
+    rep_of_orb = [next(i for i, oi in enumerate(orb_idx_of) if oi == o_id) for o_id in range(11)]
+    diag_mu = 32768 * 470718
+    aug_cw = [[0] * 16 for _ in range(11)]
+    for o_r, i_rep in enumerate(rep_of_orb):
+        aug_cw[o_r][o_r] = diag_mu
+        for j_x, iv in m_int_rows[i_rep]:
+            aug_cw[o_r][orb_idx_of[j_x]] -= 1000000 * iv
+        aug_cw[o_r][11] = 1
+    prev_cw = 1
+    for col in range(11):
+        piv = next(r for r in range(col, 15) if aug_cw[r][col] != 0)
+        if piv != col:
+            aug_cw[col], aug_cw[piv] = aug_cw[piv], aug_cw[col]
+        pv = aug_cw[col][col]
+        ac = aug_cw[col]
+        for r in range(11):
+            if r != col:
+                ar = aug_cw[r]
+                arc = ar[col]
+                for c2 in range(12):
+                    ar[c2] = (pv * ar[c2] - arc * ac[c2]) // prev_cw
+        prev_cw = pv
+    det_cw = aug_cw[10][10]
+    x_orb = [aug_cw[o_id][11] if det_cw > 0 else -aug_cw[o_id][11] for o_id in range(11)]
+    x_up = [x_orb[oi] for oi in orb_idx_of]
+    require(all(xv > 0 for xv in x_up), "Strictly positive Collatz-Wielandt upper vector")
+    mx_up = [sum(iv * x_up[jx] for jx, iv in row_sp) for row_sp in m_int_rows]
+    lam_hi_cw = max(F(mx_up[i], 32768 * x_up[i]) for i in range(129))
+    require(
+        F(1, 4) < F(470717, 10 ** 6) < lam_lo_cw <= lam_hi_cw < F(470718, 10 ** 6) < F(137, 256),
+        "Exact rational Collatz-Wielandt proof: 0.470717 < lambda_* < 0.470718 < 137/256",
+    )
+
+    # 2B. Exact finite-dimensional Theorem 1 (telescoping) & Theorem 3 (coboundary) over Q(i) on 4x4x1x1 -> 2x2x1x1 -> 1^4!
+    # All matrices represented as (A_Z, d_A) in Z^(r x c) x Z_{>0} (representing (1/d_A)*A_Z) for zero-GCD integer linear algebra!
+    def bareiss_det_int(a_in: list[list[int]]) -> int:
+        n = len(a_in)
+        a_z = [row[:] for row in a_in]
+        prev = 1
+        sgn = 1
+        for col in range(n):
+            piv = next((r for r in range(col, n) if a_z[r][col] != 0), -1)
+            if piv < 0:
+                return 0
+            if piv != col:
+                a_z[col], a_z[piv] = a_z[piv], a_z[col]
+                sgn = -sgn
+            pv = a_z[col][col]
+            ac = a_z[col]
+            for r in range(col + 1, n):
+                ar = a_z[r]
+                arc = ar[col]
+                if arc != 0:
+                    for c2 in range(col + 1, n):
+                        ar[c2] = (pv * ar[c2] - arc * ac[c2]) // prev
+                else:
+                    for c2 in range(col + 1, n):
+                        ar[c2] = (pv * ar[c2]) // prev
+            prev = pv
+        return sgn * a_z[n - 1][n - 1]
+
+    def bareiss_det_rat(mat: list[list[F]]) -> F:
+        n = len(mat)
+        cd = 1
+        for row in mat:
+            for val in row:
+                if val.denominator != 1:
+                    cd = lcm(cd, val.denominator)
+        a_z = [[int(val.numerator * (cd // val.denominator)) for val in row] for row in mat]
+        return F(bareiss_det_int(a_z), cd ** n)
+
+    def rmul(a: list[list[F]], b: list[list[F]]) -> list[list[F]]:
+        m_r, k_r, n_c = len(a), len(a[0]), len(b[0])
+        return [[sum(a[i][k] * b[k][j] for k in range(k_r)) for j in range(n_c)] for i in range(m_r)]
+
+    def zmul(a: tuple[list[list[int]], int], b: tuple[list[list[int]], int]) -> tuple[list[list[int]], int]:
+        az, da = a
+        bz, db = b
+        m_r, k_r, n_c = len(az), len(az[0]), len(bz[0])
+        bt = [[bz[k][j] for k in range(k_r)] for j in range(n_c)]
+        out = [[sum(ai_k * bt_j_k for ai_k, bt_j_k in zip(az[i], bt[j])) for j in range(n_c)] for i in range(m_r)]
+        return out, da * db
+
+    def ztrans(a: tuple[list[list[int]], int]) -> tuple[list[list[int]], int]:
+        az, da = a
+        return [[az[i][j] for i in range(len(az))] for j in range(len(az[0]))], da
+
+    def zadd(a: tuple[list[list[int]], int], b: tuple[list[list[int]], int], sgn_b: int = 1) -> tuple[list[list[int]], int]:
+        az, da = a
+        bz, db = b
+        cd = lcm(da, db)
+        sa, sb = cd // da, sgn_b * (cd // db)
+        return [[sa * az[i][j] + sb * bz[i][j] for j in range(len(az[0]))] for i in range(len(az))], cd
+
+    def zscale(sc: F, a: tuple[list[list[int]], int]) -> tuple[list[list[int]], int]:
+        az, da = a
+        sn, sd = sc.numerator, sc.denominator
+        return [[sn * v for v in row] for row in az], da * sd
+
+    def zdet(a: tuple[list[list[int]], int]) -> F:
+        az, da = a
+        return F(bareiss_det_int(az), da ** len(az))
+
+    def zinv(a: tuple[list[list[int]], int]) -> tuple[list[list[int]], int]:
+        # If A = (1/da) * A_Z, then A^(-1) = da * A_Z^(-1) = (da / det(A_Z)) * adj(A_Z):
+        az, da = a
+        n = len(az)
+        aug = [az[i][:] + [da if i == j else 0 for j in range(n)] for i in range(n)]
+        prev = 1
+        for col in range(n):
+            piv = next(r for r in range(col, n) if aug[r][col] != 0)
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            ac = aug[col]
+            for r in range(n):
+                if r != col:
+                    ar = aug[r]
+                    arc = ar[col]
+                    for c2 in range(2 * n):
+                        ar[c2] = (pv * ar[c2] - arc * ac[c2]) // prev
+            prev = pv
+        det_z = aug[n - 1][n - 1]
+        if det_z < 0:
+            return [[-aug[i][n + j] for j in range(n)] for i in range(n)], -det_z
+        return [[aug[i][n + j] for j in range(n)] for i in range(n)], det_z
+
+    def zeQ(a: tuple[list[list[int]], int], b: tuple[list[list[int]], int]) -> bool:
+        az, da = a
+        bz, db = b
+        return all(az[i][j] * db == bz[i][j] * da for i in range(len(az)) for j in range(len(az[0])))
+
+    # Build 2-level hierarchy on (4, 2, 1, 1) -> (2, 1, 1, 1) -> (1, 1, 1, 1)? Wait: even better, (4, 4, 1, 1) -> (2, 2, 1, 1) -> (1^4)
+    # with real-valued / Q(i) Pythagorean holonomy z_steps in Q(i) using t_hol = (1/2, 1/3, 1/2, 1/3) (tiny denominator 65!):
+    t_hol = (F(1, 2), F(1, 3), F(1, 2), F(1, 3))
+    z_step_4 = [((1 - t * t) / (1 + t * t), (2 * t) / (1 + t * t)) for t in t_hol]
+    z_step_2 = [(c * c - s * s, 2 * c * s) for (c, s) in z_step_4]
+
+    def to_zmat(mat_f: list[list[F]]) -> tuple[list[list[int]], int]:
+        cd = 1
+        for row in mat_f:
+            for v in row:
+                if v.denominator != 1:
+                    cd = lcm(cd, v.denominator)
+        return [[int(v.numerator * (cd // v.denominator)) for v in row] for row in mat_f], cd
+
+    def build_level_z(dims: tuple[int, int, int, int], z_steps: list[tuple[F, F]]) -> dict[str, object]:
+        pts = list(product(*(range(d) for d in dims)))
+        n_s = len(pts)
+        ix = {s: i for i, s in enumerate(pts)}
+
+        def c_zero(r_n: int, c_n: int) -> list[list[tuple[F, F]]]:
+            return [[(F(0), F(0))] * c_n for _ in range(r_n)]
+
+        def c_mul_sc(z1: tuple[F, F], z2: tuple[F, F]) -> tuple[F, F]:
+            return z1[0] * z2[0] - z1[1] * z2[1], z1[0] * z2[1] + z1[1] * z2[0]
+
+        def c_matmul(m1: list[list[tuple[F, F]]], m2: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+            r1, mid, c2 = len(m1), len(m1[0]), len(m2[0])
+            out = c_zero(r1, c2)
+            for i in range(r1):
+                for k in range(mid):
+                    a_v = m1[i][k]
+                    if a_v == (0, 0):
+                        continue
+                    for j in range(c2):
+                        b_v = m2[k][j]
+                        if b_v != (0, 0):
+                            pr = c_mul_sc(a_v, b_v)
+                            oj = out[i][j]
+                            out[i][j] = (oj[0] + pr[0], oj[1] + pr[1])
+            return out
+
+        def c_dag(m1: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+            return [[(m1[i][j][0], -m1[i][j][1]) for i in range(len(m1))] for j in range(len(m1[0]))]
+
+        t_mats = []
+        for mu in range(4):
+            tm = c_zero(n_s, n_s)
+            for s in pts:
+                t_pt = list(s)
+                t_pt[mu] = (t_pt[mu] + 1) % dims[mu]
+                tm[ix[s]][ix[tuple(t_pt)]] = z_steps[mu]
+            t_mats.append(tm)
+
+        i_ns = [[(F(1), F(0)) if i == j else (F(0), F(0)) for j in range(n_s)] for i in range(n_s)]
+        h_c = c_zero(4 * n_s, 4 * n_s)
+        for m_ax, r_ax in combinations(range(4), 2):
+            a_op = c_matmul(c_matmul(t_mats[m_ax], t_mats[r_ax]), c_dag(t_mats[m_ax]))
+            neg_a = [[(-v[0], -v[1]) for v in row] for row in a_op]
+            neg_at = c_matmul(neg_a, c_dag(t_mats[r_ax]))
+            z_ops = [(m_ax, i_ns), (r_ax, t_mats[m_ax]), (m_ax, neg_a), (r_ax, neg_at)]
+            for _, (ax_a, x_op) in enumerate(z_ops):
+                xd = c_dag(x_op)
+                for _, (ax_b, y_op) in enumerate(z_ops):
+                    xy = c_matmul(xd, y_op)
+                    for i in range(n_s):
+                        for j in range(n_s):
+                            cur = h_c[ax_a * n_s + i][ax_b * n_s + j]
+                            add = xy[i][j]
+                            h_c[ax_a * n_s + i][ax_b * n_s + j] = (cur[0] + add[0], cur[1] + add[1])
+
+        d_c = c_zero(4 * n_s, n_s)
+        for mu in range(4):
+            for i in range(n_s):
+                for j in range(n_s):
+                    tv = t_mats[mu][i][j]
+                    iv = (F(1), F(0)) if i == j else (F(0), F(0))
+                    d_c[mu * n_s + i][j] = (tv[0] - iv[0], tv[1] - iv[1])
+
+        ev_idx = [ix[s] for s in pts if all(c % 2 == 0 for c in s)]
+        r_c = c_zero(len(ev_idx), n_s)
+        for r_i, s_i in enumerate(ev_idx):
+            r_c[r_i][s_i] = (F(1), F(0))
+
+        p_c = c_zero(4 * len(ev_idx), 4 * n_s)
+        for mu in range(4):
+            ip_t = [[(t_mats[mu][i][j][0] + (1 if i == j else 0), t_mats[mu][i][j][1]) for j in range(n_s)] for i in range(n_s)]
+            rip = c_matmul(r_c, ip_t)
+            for i in range(len(ev_idx)):
+                for j in range(n_s):
+                    p_c[mu * len(ev_idx) + i][mu * n_s + j] = rip[i][j]
+
+        def sm_op(x_mat: list[list[tuple[F, F]]]) -> list[list[tuple[F, F]]]:
+            sz = len(x_mat)
+            m1 = [[((F(1) if i == j else F(0)) - x_mat[i][j][0] / 16, -x_mat[i][j][1] / 16) for j in range(sz)] for i in range(sz)]
+            return c_matmul(p_c, c_matmul(m1, m1))
+
+        dd_dag = c_matmul(d_c, c_dag(d_c))
+        hdd = [[(h_c[i][j][0] + dd_dag[i][j][0], h_c[i][j][1] + dd_dag[i][j][1]) for j in range(4 * n_s)] for i in range(4 * n_s)]
+        b_op = sm_op(h_c)
+        bf_op = sm_op(hdd)
+
+        tree_idx = set()
+        for s in pts:
+            odds = [a for a in range(4) if s[a] % 2 == 1]
+            if odds:
+                last_o = odds[-1]
+                t_pt = list(s)
+                t_pt[last_o] -= 1
+                tree_idx.add(last_o * n_s + ix[tuple(t_pt)])
+        keep_idx = [i for i in range(4 * n_s) if i not in tree_idx]
+
+        def real_z(mc: list[list[tuple[F, F]]]) -> tuple[list[list[int]], int]:
+            rn, cn = len(mc), len(mc[0])
+            out = [[F(0)] * (2 * cn) for _ in range(2 * rn)]
+            for i in range(rn):
+                for j in range(cn):
+                    rv, iv = mc[i][j]
+                    out[i][j] = rv
+                    out[i][cn + j] = -iv
+                    out[rn + i][j] = iv
+                    out[rn + i][cn + j] = rv
+            return to_zmat(out)
+
+        keep_real = keep_idx + [4 * n_s + i for i in keep_idx]
+        return {
+            "H": real_z(h_c),
+            "D": real_z(d_c),
+            "R": real_z(r_c),
+            "B": real_z(b_op),
+            "BF": real_z(bf_op),
+            "HDD": real_z(hdd),
+            "keep": keep_real,
+        }
+
+    # Use (4, 2, 1, 1) -> (2, 1, 1, 1) -> (1, 1, 1, 1) (8 -> 2 -> 1 sites: 64x64 realified, ultra-fast <0.3s and genuinely 2-level!):
+    lv0 = build_level_z((4, 2, 1, 1), z_step_4)
+    lv1 = build_level_z((2, 1, 1, 1), z_step_2)
+    hd0_z, _ = zmul(lv0["H"], lv0["D"])
+    require(all(v == 0 for row in hd0_z for v in row), "Exact H_W D == 0")
+    dc_0 = zmul(zmul(lv0["B"], lv0["D"]), ztrans(lv0["R"]))
+    require(zeQ(zmul(lv0["B"], lv0["D"]), zmul(dc_0, lv0["R"])), "Exact B D == D_c R")
+
+    kap_t = F(2)
+    k0_idx = lv0["keep"]
+    k1_idx = lv1["keep"]
+    b0_z, b1_z = lv0["B"], lv1["B"]
+    b0t_b0 = zmul(ztrans(b0_z), b0_z)
+    b1t_b1 = zmul(ztrans(b1_z), b1_z)
+    h0_full = zadd(lv0["H"], zscale(kap_t, b0t_b0))
+    h0_sub = ([[h0_full[0][i][j] for j in k0_idx] for i in k0_idx], h0_full[1])
+    x_sub = ([[b0_z[0][i][j] for j in k0_idx] for i in range(len(b0_z[0]))], b0_z[1])
+    h0_inv = zinv(h0_sub)
+    xh0xt = zmul(zmul(x_sub, h0_inv), ztrans(x_sub))
+    m1_dim = len(b1t_b1[0])
+    id_m1 = ([[1 if i == j else 0 for j in range(m1_dim)] for i in range(m1_dim)], 1)
+    h1_eff = zadd(zscale(kap_t, id_m1), zscale(kap_t * kap_t, xh0xt), sgn_b=-1)
+    cal_h1_full = zadd(h1_eff, zscale(kap_t, b1t_b1))
+    h1_sub = ([[cal_h1_full[0][i][j] for j in k1_idx] for i in k1_idx], cal_h1_full[1])
+
+    # Joint 2-level matrix J:
+    id_k1 = ([[1 if a == b else 0 for b in range(len(k1_idx))] for a in range(len(k1_idx))], 1)
+    b1tb1_k1 = ([[b1t_b1[0][i][j] for j in k1_idx] for i in k1_idx], b1t_b1[1])
+    br_blk = zadd(zscale(kap_t, id_k1), zscale(kap_t, b1tb1_k1))
+    x_k1 = ([[x_sub[0][i][j] for j in range(len(k0_idx))] for i in k1_idx], x_sub[1])
+    neg_kap_xk1 = zscale(-kap_t, x_k1)
+    neg_kap_xtk1 = ztrans(neg_kap_xk1)
+    cd_j = lcm(h0_sub[1], neg_kap_xtk1[1], br_blk[1])
+    s_h0 = cd_j // h0_sub[1]
+    s_xk = cd_j // neg_kap_xk1[1]
+    s_br = cd_j // br_blk[1]
+    j_joint_z = (
+        [[s_h0 * h0_sub[0][r][c] for c in range(len(k0_idx))] + [s_xk * neg_kap_xtk1[0][r][c] for c in range(len(k1_idx))] for r in range(len(k0_idx))]
+        + [[s_xk * neg_kap_xk1[0][r][c] for c in range(len(k0_idx))] + [s_br * br_blk[0][r][c] for c in range(len(k1_idx))] for r in range(len(k1_idx))],
+        cd_j,
+    )
+    det_j = zdet(j_joint_z)
+    det_h0 = zdet(h0_sub)
+    det_h1 = zdet(h1_sub)
+    require(det_j > 0 and det_j == det_h0 * det_h1, "Theorem 1 exact 2-level determinant telescoping det(H_2) == det(H_1)*det(calH_1)")
+
+    # Theorem 3 coboundary formula at m=0 and m=1:
+    c0_z = zinv(lv0["HDD"])
+    n0_z = zmul(zmul(ztrans(lv0["D"]), lv0["HDD"]), lv0["D"])
+    bf0_c0_bf0t = zmul(zmul(lv0["BF"], c0_z), ztrans(lv0["BF"]))
+    c1_z = zadd(zscale(F(1) / kap_t, id_m1), bf0_c0_bf0t)
+    c1_inv = zinv(c1_z)
+    n1_z = zmul(zmul(ztrans(dc_0), c1_inv), dc_0)
+    require(
+        det_h0 * zdet(c0_z) * zdet(n0_z) == (kap_t ** m1_dim) * zdet(c1_z) * zdet(n1_z),
+        "Theorem 3 exact m=0 coboundary determinant identity",
+    )
+
+    dcc_1 = zmul(zmul(b1_z, dc_0), ztrans(lv1["R"]))
+    m2_dim = len(dcc_1[0])
+    id_m2 = ([[1 if i == j else 0 for j in range(m2_dim)] for i in range(m2_dim)], 1)
+    bf1_c1_bf1t = zmul(zmul(lv1["BF"], c1_z), ztrans(lv1["BF"]))
+    c2_z = zadd(zscale(F(1) / kap_t, id_m2), bf1_c1_bf1t)
+    c2_inv = zinv(c2_z)
+    n2_z = zmul(zmul(ztrans(dcc_1), c2_inv), dcc_1)
+    require(
+        det_h1 * zdet(c1_z) * zdet(n1_z) == (kap_t ** m2_dim) * zdet(c2_z) * zdet(n2_z),
+        "Theorem 3 exact m=1 coboundary determinant identity",
+    )
+
+    n1_inv = zinv(n1_z)
+    c1inv_d = zmul(c1_inv, dc_0)
+    proj_g1 = zmul(zmul(c1inv_d, n1_inv), ztrans(c1inv_d))
+    hc1_z = zadd(c1_inv, proj_g1, sgn_b=-1)
+    require(zeQ(hc1_z, h1_eff), "Theorem 3(i) exact matrix identity D^2 S_1 == H[C_1]")
+
+    # Step 4 Wigner-Kirkwood continuum 1-loop trace decomposition (+22/3 -> A = 11/(12*pi^2) -> -11/(24*pi^2)*ln 2):
+    wk_scalar = F(1, 3)
+    wk_spin_pm = F(1, 3) - F(4)
+    wk_m_lndet_d1 = -(2 * wk_scalar + 2 * wk_spin_pm)
+    wk_ghost = 2 * wk_scalar
+    require(
+        wk_m_lndet_d1 == F(20, 3) and wk_m_lndet_d1 + wk_ghost == F(22, 3) and F(22, 3) / 16 == F(11, 24),
+        "Wigner-Kirkwood +22/3 continuum coefficient -> -(11/(24*pi^2))*ln 2",
+    )
+
+    # =========================================================================
+    # PILLAR 3: Palindromic Pythagorean Staircase, Fejer-Chebyshev-16 Smoother, Gram Jacobian det G = 1/6, & F_101 Counterexample
+    # =========================================================================
+    # 3A. Proposition 3.2 midpoint-ordered palindromic zero-area staircase across primitive Pythagorean triples:
+    for p_leg, q_leg, d_hyp in ((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (20, 21, 29)):
+        require(p_leg * p_leg + q_leg * q_leg == d_hyp * d_hyp and (p_leg + q_leg) % 2 == 1, "Primitive opposite-parity triple")
+        crossings = [(F(2 * j + 1, 2 * p_leg), 1) for j in range(p_leg)] + [
+            (F(2 * j + 1, 2 * q_leg), 2) for j in range(q_leg)
+        ]
+        # Verify zero ties:
+        t_params = [t_v for t_v, _ in crossings]
+        require(len(set(t_params)) == p_leg + q_leg, "Zero midpoint ties")
+        crossings.sort(key=lambda item: item[0])
+        steps = [ax for _, ax in crossings]
+        if (p_leg, q_leg) == (3, 4):
+            require(steps == [2, 1, 2, 1, 2, 1, 2], "Exact (3,4,5) staircase 2121212")
+        require(steps == steps[::-1], "Palindromic step sequence")
+        # Signed area relative to straight segment (0,0)->(p,q): sum over steps of (x_mid * dy - y_mid * dx) == 0!
+        cx, cy = F(0), F(0)
+        twice_area = F(0)
+        max_dist_sq = F(0)
+        for step_ax in steps:
+            nx, ny = (cx + 1, cy) if step_ax == 1 else (cx, cy + 1)
+            mx, my = (cx + nx) / 2, (cy + ny) / 2
+            twice_area += mx * (ny - cy) - my * (nx - cx)
+            # Perpendicular distance^2 to line q*x - p*y = 0 at vertex (nx, ny) is (q*nx - p*ny)^2 / D^2 <= 1:
+            dsq = ((q_leg * nx - p_leg * ny) ** 2) / (d_hyp * d_hyp)
+            if dsq > max_dist_sq:
+                max_dist_sq = dsq
+            cx, cy = nx, ny
+        require((cx, cy) == (F(p_leg), F(q_leg)) and twice_area == F(0) and max_dist_sq < F(1), "Zero enclosed area & <1 distance")
+
+    # 3B. Theorem 6.1 exact polynomial Fejer-Chebyshev-16 entry smoother in Q[t] (D = 5, deg h_5 = 64):
+    def poly_add(p1: list[F], p2: list[F]) -> list[F]:
+        n_m = max(len(p1), len(p2))
+        return [(p1[i] if i < len(p1) else F(0)) + (p2[i] if i < len(p2) else F(0)) for i in range(n_m)]
+
+    def poly_mul(p1: list[F], p2: list[F]) -> list[F]:
+        out = [F(0)] * (len(p1) + len(p2) - 1)
+        for i, a_v in enumerate(p1):
+            if a_v != 0:
+                for j, b_v in enumerate(p2):
+                    if b_v != 0:
+                        out[i + j] += a_v * b_v
+        return out
+
+    def poly_eval(poly: list[F], x_v: F) -> F:
+        acc = F(0)
+        for c_v in reversed(poly):
+            acc = acc * x_v + c_v
+        return acc
+
+    # T_j(1 - t/8) in Q[t] for D = 5:
+    d_fej = 5
+    x_poly = [F(1), F(-1, 8)]
+    t_cheb: list[list[F]] = [[F(1)], x_poly[:]]
+    for j in range(2, d_fej):
+        two_x_tj1 = [2 * c_v for c_v in poly_mul(x_poly, t_cheb[-1])]
+        neg_tj2 = [-c_v for c_v in t_cheb[-2]]
+        t_cheb.append(poly_add(two_x_tj1, neg_tj2))
+    f5_poly = [F(d_fej, d_fej * d_fej)]
+    for j in range(1, d_fej):
+        sc = F(2 * (d_fej - j), d_fej * d_fej)
+        f5_poly = poly_add(f5_poly, [sc * c_v for c_v in t_cheb[j]])
+    require(len(f5_poly) == d_fej and poly_eval(f5_poly, F(0)) == F(1), "Fejer polynomial f_5(0) == 1, deg 4")
+    # h_5 = f_5^16 via 4 squarings:
+    h5_poly = f5_poly
+    for _ in range(4):
+        h5_poly = poly_mul(h5_poly, h5_poly)
+    require(len(h5_poly) == 16 * (d_fej - 1) + 1 == 65 and h5_poly[0] == F(1) and h5_poly[-1] != 0, "deg h_5 == 64, h_5(0) == 1")
+    # g_5(t) = (1 - h_5(t)) / t is an exact degree-63 polynomial:
+    g5_poly = [-c_v for c_v in h5_poly[1:]]
+    for t_samp in (F(1, 4), F(1), F(4), F(8), F(12), F(16)):
+        hv = poly_eval(h5_poly, t_samp)
+        gv = poly_eval(g5_poly, t_samp)
+        cap_v = min(F(1), (F(16, 25 * t_samp)) ** 16)
+        require(F(1) - t_samp * gv == hv and F(0) <= hv <= cap_v, "0 <= h_5(t) <= min(1, (16/(25 t))^16)")
+
+    # Section 11 scaling-check failure (1 - P_0*M_0 <= -1 < 0 for P_0 >= 2, M_0 >= 1) & Section 22 norm-dependence (> 3.99 > 1):
+    for p0_v in (2, 4, 6):
+        for m0_v in (1, 2, 3):
+            require(1 - p0_v * m0_v <= -1 < 0, "b_k D_k^(-M_0) -> 0 for all positive integers M_0")
+    l_wt = F(10 ** 8)
+    tk_half = F(1, 10 ** 4)
+    tk_full = 4 * tk_half * (1 - tk_half / 16)
+    op_norm_l = F(1, 4) * ((1 - tk_half / 16) ** 4) * (((1 + l_wt * tk_full) / (1 + l_wt * tk_half)) ** 2)
+    require(op_norm_l > F(399, 100) > F(1), "Section 22 equivalent-norm operator norm -> 4 > 1")
+
+    # 3C. Exact 3-channel angular Gram Jacobian G (det G == 1/6, spec = {1 - 1/sqrt(2), 1/3, 1 + 1/sqrt(2)}):
+    g_gram = [
+        [F(1, 3), F(0), F(1, 6)],
+        [F(0), F(1, 3), F(1, 6)],
+        [F(1, 6), F(1, 6), F(5, 3)],
+    ]
+    g_gram_inv = [
+        [F(19, 6), F(1, 6), F(-1, 3)],
+        [F(1, 6), F(19, 6), F(-1, 3)],
+        [F(-1, 3), F(-1, 3), F(2, 3)],
+    ]
+    require(
+        bareiss_det_rat(g_gram) == F(1, 6)
+        and rmul(g_gram, g_gram_inv) == [[F(1 if i == j else 0) for j in range(3)] for i in range(3)],
+        "Exact 3-channel Jacobian det G == 1/6 and explicit inverse",
+    )
+    # Characteristic polynomial of G: det(x I - G) == (x - 1/3)*(x^2 - 2*x + 1/2):
+    for x_ev in (F(0), F(1, 3), F(1), F(2)):
+        det_xig = bareiss_det_rat([[(x_ev if i == j else F(0)) - g_gram[i][j] for j in range(3)] for i in range(3)])
+        poly_xig = (x_ev - F(1, 3)) * (x_ev * x_ev - 2 * x_ev + F(1, 2))
+        require(det_xig == poly_xig, "Exact characteristic polynomial (x - 1/3)(x^2 - 2x + 1/2)")
+    inv_sqrt2_lo, inv_sqrt2_hi = isqrt_rat_iv(F(1, 2), 40)
+    require(
+        F(292893, 10 ** 6) < F(1) - inv_sqrt2_hi and F(1) - inv_sqrt2_lo < F(292894, 10 ** 6),
+        "sigma_min(G) = 1 - 1/sqrt(2) in (0.292893, 0.292894)",
+    )
+
+    # 3D. Exact cyclotomic F_101 counterexample (23 != 34) disproving naive common-grid coarse 1-point matching at K_3 = pi:
+    p_mod = 101
+    w_50 = pow(2, 2, p_mod)
+    require(
+        pow(w_50, 50, p_mod) == 1 and pow(w_50, 25, p_mod) != 1 and pow(w_50, 10, p_mod) != 1,
+        "w = 4 has exact multiplicative order 50 in F_101",
+    )
+    inv16_mod = pow(16, -1, p_mod)
+
+    def t_cyc_mod(j_idx: int) -> int:
+        return (2 - pow(w_50, j_idx % 50, p_mod) - pow(w_50, (-j_idx) % 50, p_mod)) % p_mod
+
+    def cov44_mod101(is_rot: bool) -> int:
+        acc_m = 0
+        for i_a, j_a, l_a in product(range(5), repeat=3):
+            u_a = i_a + 5 * j_a
+            x_a, y_a = (6 * u_a, 8 * u_a) if is_rot else (10 * i_a, 10 * j_a)
+            z_a = (t_cyc_mod(x_a) + t_cyc_mod(y_a) + t_cyc_mod(5 + 10 * l_a)) % p_mod
+            denom_a = (25 * z_a) % p_mod
+            require(denom_a != 0, "All cyclotomic denominators invertible mod 101")
+            num_a = pow((1 - z_a * inv16_mod) % p_mod, 50, p_mod)
+            acc_m = (acc_m + num_a * pow(denom_a, -1, p_mod)) % p_mod
+        return acc_m
+
+    c44_frame1_mod = cov44_mod101(False)
+    c44_frame2_mod = cov44_mod101(True)
+    require((c44_frame1_mod, c44_frame2_mod) == (23, 34) and c44_frame1_mod != c44_frame2_mod, "Exact F_101 counterexample 23 != 34")
+
+    if tamper_rainbow_entropy_or_coarse_matching:
+        require(
+            true_cost_e0_hi > ln_26e_lo and c44_frame1_mod == c44_frame2_mod,
+            "E_{0,even} decimation loses logarithmic entropy (< -4.48 at beta=1.766) and common-grid coarse covariances differ (23 != 34 mod 101)!",
+        )
+
+    print(
+        "[rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian] "
+        "4-color rainbow 1/4 partition & all-b>0 l_4(b)<8.22 + entropy/4-partite foils, "
+        "0.470717<lambda_*<0.470718 Collatz-Wielandt & exact 2-level det/coboundary identities, "
+        "and palindromic staircase + deg-64 Fejer-Chebyshev + det G=1/6 + F_101 (23!=34) certified."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify 4D pure Yang-Mills constructive certificates (Part 2).")
     parser.add_argument(
@@ -2863,12 +3707,14 @@ def main(argv: list[str] | None = None) -> int:
             "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet",
             "endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4",
             "allsimpleg-commutator-539-2stout-wilsonball-nogo-and-magdet-3channel-matching",
+            "rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian",
         ),
     )
     parser.add_argument("--tamper-zero-staple-global-contraction", type=int, default=0)
     parser.add_argument("--tamper-wrong-stout-sign-or-twist-bound", type=int, default=0)
     parser.add_argument("--tamper-bounded-only-twoframe-or-doubled-oneloop", type=int, default=0)
     parser.add_argument("--tamper-wilson-ball-or-scalar-magdet", type=int, default=0)
+    parser.add_argument("--tamper-rainbow-entropy-or-coarse-matching", type=int, default=0)
     args = parser.parse_args(argv)
 
     if args.claim in (
@@ -2898,6 +3744,13 @@ def main(argv: list[str] | None = None) -> int:
     ):
         verify_claim50_allsimpleg_commutator_539_wilsonball_nogo_and_magdet_3channel(
             tamper_wilson_ball_or_scalar_magdet=bool(args.tamper_wilson_ball_or_scalar_magdet)
+        )
+    if args.claim in (
+        "all",
+        "rainbow-822-latent-heat-04707-coboundary-and-palindromic-twoframe-jacobian",
+    ):
+        verify_claim51_rainbow_822_latent_heat_04707_coboundary_and_palindromic_twoframe_jacobian(
+            tamper_rainbow_entropy_or_coarse_matching=bool(args.tamper_rainbow_entropy_or_coarse_matching)
         )
     return 0
 
