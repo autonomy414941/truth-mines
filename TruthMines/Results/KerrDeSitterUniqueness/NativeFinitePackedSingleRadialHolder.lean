@@ -3,6 +3,7 @@ module
 
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeFiniteStaticRadialHolder
 public import TruthMines.Core.Analysis.HolderSpaces.CompactExtension
+public import TruthMines.Results.KerrDeSitterUniqueness.NativeMicroscopicQPeriodizationGeometry
 import Mathlib.Tactic
 
 /-! # Quantitative single radial lifting in actual packed charts
