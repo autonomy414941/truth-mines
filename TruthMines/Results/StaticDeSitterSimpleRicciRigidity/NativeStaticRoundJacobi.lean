@@ -69,12 +69,23 @@ theorem alongRate_smul_fun (D : Conn) {f : ℝ → ℝ} {V : (r : ℝ) → Tange
     funext r
     exact map_smul _ _ _
   have hr := hf.hasDerivAt.smul dV.hasDerivAt
-  unfold alongRate
-  dsimp only
+  change HasDerivAt (fun r => f r • chartField c γ V r)
+    (f t • deriv (chartField c γ V) t + deriv f t • chartField c γ V t) t at hr
+  let Γ := AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
+  let v := chartVelocity c γ t
+  change AtlasChart.field c
+    (deriv (chartField c γ (fun r=>f r • V r)) t +
+      Γ (chartField c γ (fun r=>f r • V r) t) v) (γ t) =
+    deriv f t • V t +
+      f t • AtlasChart.field c (deriv (chartField c γ V) t + Γ (chartField c γ V t) v) (γ t)
   rw [he,hr.deriv]
-  simp only [map_add,map_smul,add_apply,smul_apply,AtlasChart.field,
-    VectorField.mpullback,Function.const_apply]
-  dsimp [c]
+  apply (AtlasChart.deriv_invertible c hc hp).injective
+  rw [map_add,map_smul,map_smul,AtlasChart.push_field c hc _ hp,AtlasChart.push_field c hc _ hp]
+  change f t • deriv (chartField c γ V) t + deriv f t • chartField c γ V t +
+    Γ (f t • chartField c γ V t) v =
+    deriv f t • chartField c γ V t +
+      f t • (deriv (chartField c γ V) t + Γ (chartField c γ V t) v)
+  rw [map_smul,ContinuousLinearMap.smul_apply,smul_add]
   abel
 
 /-- The actual squared velocity vector is a parallel field along any
@@ -179,7 +190,7 @@ theorem normal_sine_jacobi (g : PseudoRiemannianMetric I₀ N)
       dsimp [f]
       rw [← hksq]
       field_simp [hk.ne']
-      <;> ring
+      ; ring
     rw [hz,zero_smul]
   · change (f 0) • P 0 = 0
     simp [f]
