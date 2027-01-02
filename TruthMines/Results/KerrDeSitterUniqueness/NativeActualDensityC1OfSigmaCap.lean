@@ -86,7 +86,9 @@ theorem horizonDensityPotential4_cap (S:Space)(right:Bool){Λ M:ℝ}
   exact exponential_physical_cap S hΛ hS hσ hp
 
 /-- Actual corner lift and signed quarter meridian. -/
-theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
+theorem fixedSpin_corner_physical_density_C1_of_sigma_cap_at {Λ J A δ M:ℝ}
+    {pExp qExp:ℝ}(hpExp:6<pExp)(hpq:pExp.HolderConjugate qExp)
+    {α:ℝ≥0}(hα0:0<α)(hα1:α≤1)(hαp:α≤Real.toNNReal (1-6/pExp))
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
     ∃R>0,R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
@@ -96,8 +98,8 @@ theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
       let K:=euclideanNewtonHarnackConstant 4
       ball (0:Euclidean 6) (4*R)⊆cornerPhysicalDensityDomain6 S∧
       0<q 0∧0<p 0∧
-      NormalizedDensityC1Data (densityNormalizedAt q 0) 0 (R/32) K C L∧
-      NormalizedDensityC1Data (densityNormalizedAt p 0) 0 (R/32) K C L:=by
+      NormalizedDensityC1DataAt (densityNormalizedAt q 0) 0 (R/32) K C L α∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p 0) 0 (R/32) K C L α:=by
   obtain ⟨R0,hR0,_,_,H⟩:=fixedSpin_corner_physical_density_harnack (A:=A) hΛ hJ hδ hδπ
   let R:=min R0 1
   let K:=euclideanNewtonHarnackConstant 4
@@ -105,8 +107,11 @@ theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
   have hR:0<R:=by dsimp[R];positivity
   have hR1:R≤1:=min_le_right _ _
   have hRR:R≤R0:=min_le_left _ _
-  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential (n:=6) (by norm_num) (by norm_num)
-    hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
+  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential_at (n:=6) (by norm_num)
+    (by linarith : (6:ℝ)<pExp) hpq hα0 hα1
+    (hαp.trans (Real.toNNReal_mono (by
+      have H:0<pExp:=hpq.pos
+      gcongr; norm_num))) hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
   refine ⟨R,hR,hR1,C,L,?_⟩
   intro S T hS hT hAl hAr hσ right north q p K'
   obtain ⟨hsub,_,_,_,_,_,hcmp⟩:=H S T hS hT hAl hAr right north
@@ -124,11 +129,11 @@ theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
         cornerPhysicalDensityLift6_equation S T right north H⟩)
   have E: q∘densityMeridianSection6=p:=funext (cornerPhysicalDensityMeridian_eq S right north)
   have hq0:q 0=p 0:=by have H:=congrFun E (0:E₂);simpa [Function.comp_def] using H
-  have HH:NormalizedDensityC1Data (densityNormalizedAt q 0) (densityMeridianSection6 (0:E₂)) (R/32) K C L:=by
+  have HH:NormalizedDensityC1DataAt (densityNormalizedAt q 0) (densityMeridianSection6 (0:E₂)) (R/32) K C L α:=by
     rw [map_zero];exact HCq
   have hu:ContDiff ℝ ∞ (densityNormalizedAt q 0):=hs.div_const _
-  have HF:=NormalizedDensityC1Data.comp_section densityMeridianSection6 densityMeridianSection6_opNorm
-    densityMeridianSection6_norm (u:=densityNormalizedAt q 0) (c:=0) (r:=R/32) (C:=C) (L:=L)
+  have HF:=NormalizedDensityC1DataAt.comp_section densityMeridianSection6 densityMeridianSection6_opNorm
+    densityMeridianSection6_norm (u:=densityNormalizedAt q 0) (c:=0) (r:=R/32) (C:=C) (L:=L) (α:=α)
     (by linarith : 0<K) hu HH
   have Eq:densityNormalizedAt q 0∘densityMeridianSection6=densityNormalizedAt p 0:=by
     funext z
@@ -137,9 +142,49 @@ theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
   rw [Eq] at HF
   exact ⟨hsubR,hq,hq0 ▸ hq,HCq,HF⟩
 
+theorem fixedSpin_corner_physical_density_C1_of_sigma_cap {Λ J A δ M:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀right north:Bool,
+      let q:=cornerPhysicalDensityLift6 S right north
+      let p:=fun z:E₂=>cornerPhysicalDensityProfile S right north (z 0,z 1)
+      let K:=euclideanNewtonHarnackConstant 4
+      ball (0:Euclidean 6) (4*R)⊆cornerPhysicalDensityDomain6 S∧
+      0<q 0∧0<p 0∧
+      NormalizedDensityC1Data (densityNormalizedAt q 0) 0 (R/32) K C L∧
+      NormalizedDensityC1Data (densityNormalizedAt p 0) 0 (R/32) K C L:=by
+  obtain ⟨R,hR,hR1,C,L,H⟩:=fixedSpin_corner_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (pExp:=48) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (48:ℝ).HolderConjugate (48/47))
+    (α:=7/8) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ hδ hδπ
+  refine ⟨R,hR,hR1,C,L,?_⟩
+  intro S T hS hT hAl hAr hσ right north
+  obtain ⟨hdom,hq,hp,HL,HM⟩:=H S T hS hT hAl hAr hσ right north
+  exact ⟨hdom,hq,hp,NormalizedDensityC1Data.ofAt HL,NormalizedDensityC1Data.ofAt HM⟩
+
+theorem fixedSpin_corner_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2):
+    ∃R>0,R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀right north:Bool,
+      let q:=cornerPhysicalDensityLift6 S right north
+      let p:=fun z:E₂=>cornerPhysicalDensityProfile S right north (z 0,z 1)
+      let K:=euclideanNewtonHarnackConstant 4
+      ball (0:Euclidean 6) (4*R)⊆cornerPhysicalDensityDomain6 S∧
+      0<q 0∧0<p 0∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q 0) 0 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p 0) 0 (R/32) K C L (15/16):=by
+  exact fixedSpin_corner_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (pExp:=96) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (96:ℝ).HolderConjugate (96/95))
+    (α:=15/16) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ hδ hδπ
+
 /-- Actual open-axis lift, with the radius cap supplied before the
 fields. The margin conditions are the original chart conditions. -/
-theorem fixedSpin_axis_physical_density_C1_of_sigma_cap {Λ J A δ M Rcap:ℝ}
+theorem fixedSpin_axis_physical_density_C1_of_sigma_cap_at {Λ J A δ M Rcap:ℝ}
+    {pExp qExp:ℝ}(hpExp:6<pExp)(hpq:pExp.HolderConjugate qExp)
+    {α:ℝ≥0}(hα0:0<α)(hα1:α≤1)(hαp:α≤Real.toNNReal (1-6/pExp))
     (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
     ∃R>0,R≤Rcap∧R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
       S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
@@ -149,15 +194,18 @@ theorem fixedSpin_axis_physical_density_C1_of_sigma_cap {Λ J A δ M Rcap:ℝ}
       let K:=euclideanNewtonHarnackConstant 2
       ball (0:E₄) (4*R)⊆axisPhysicalDensityDomain4 S c∧
       0<q 0∧0<p 0∧
-      NormalizedDensityC1Data (densityNormalizedAt q 0) 0 (R/32) K C L∧
-      NormalizedDensityC1Data (densityNormalizedAt p 0) 0 (R/32) K C L:=by
+      NormalizedDensityC1DataAt (densityNormalizedAt q 0) 0 (R/32) K C L α∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p 0) 0 (R/32) K C L α:=by
   obtain ⟨R,hR,hRcap,_,_,H⟩:=fixedSpin_axis_physical_density_harnack_with_radius_cap (A:=A)
     hΛ hJ hδ hδπ (Rcap:=min Rcap 1) (lt_min hcap one_pos)
   let K:=euclideanNewtonHarnackConstant 2
   have hK:1≤K:=by norm_num [K,euclideanNewtonHarnackConstant]
   have hR1:R≤1:=hRcap.trans (min_le_right _ _)
-  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential (n:=4) (by norm_num) (by norm_num)
-    hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
+  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential_at (n:=4) (by norm_num)
+    (by linarith : (4:ℝ)<pExp) hpq hα0 hα1
+    (hαp.trans (Real.toNNReal_mono (by
+      have H:0<pExp:=hpq.pos
+      gcongr; norm_num))) hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
   refine ⟨R,hR,hRcap.trans (min_le_left _ _),hR1,C,L,?_⟩
   intro S T hS hT hAl hAr hσ north c hc hc' q p K'
   obtain ⟨hsub,_,_,_,_,_,hcmp⟩:=H S T hS hT hAl hAr north c hc hc'
@@ -172,11 +220,11 @@ theorem fixedSpin_axis_physical_density_C1_of_sigma_cap {Λ J A δ M Rcap:ℝ}
         axisPhysicalDensityLift4_equation S T north c z⟩)
   have E:q∘densityMeridianSection4=p:=funext (axisPhysicalDensityMeridian_eq S north c)
   have hq0:q 0=p 0:=by have H:=congrFun E (0:E₂);simpa [Function.comp_def] using H
-  have HH:NormalizedDensityC1Data (densityNormalizedAt q 0) (densityMeridianSection4 (0:E₂)) (R/32) K C L:=by
+  have HH:NormalizedDensityC1DataAt (densityNormalizedAt q 0) (densityMeridianSection4 (0:E₂)) (R/32) K C L α:=by
     rw [map_zero];exact HCq
   have hu:ContDiff ℝ ∞ (densityNormalizedAt q 0):=hs.div_const _
-  have HF:=NormalizedDensityC1Data.comp_section densityMeridianSection4 densityMeridianSection4_opNorm
-    densityMeridianSection4_norm (u:=densityNormalizedAt q 0) (c:=0) (r:=R/32) (C:=C) (L:=L)
+  have HF:=NormalizedDensityC1DataAt.comp_section densityMeridianSection4 densityMeridianSection4_opNorm
+    densityMeridianSection4_norm (u:=densityNormalizedAt q 0) (c:=0) (r:=R/32) (C:=C) (L:=L) (α:=α)
     (by linarith : 0<K) hu HH
   have Eq:densityNormalizedAt q 0∘densityMeridianSection4=densityNormalizedAt p 0:=by
     funext z
@@ -185,9 +233,49 @@ theorem fixedSpin_axis_physical_density_C1_of_sigma_cap {Λ J A δ M Rcap:ℝ}
   rw [Eq] at HF
   exact ⟨hsub,hq,hq0 ▸ hq,HCq,HF⟩
 
+theorem fixedSpin_axis_physical_density_C1_of_sigma_cap {Λ J A δ M Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀(north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
+      let q:=axisPhysicalDensityLift4 S north c
+      let p:=fun z:E₂=>axisPhysicalDensityProfile S north c (z 0,z 1)
+      let K:=euclideanNewtonHarnackConstant 2
+      ball (0:E₄) (4*R)⊆axisPhysicalDensityDomain4 S c∧
+      0<q 0∧0<p 0∧
+      NormalizedDensityC1Data (densityNormalizedAt q 0) 0 (R/32) K C L∧
+      NormalizedDensityC1Data (densityNormalizedAt p 0) 0 (R/32) K C L:=by
+  obtain ⟨R,hR,hRcap,hR1,C,L,H⟩:=fixedSpin_axis_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (Rcap:=Rcap) (pExp:=48) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (48:ℝ).HolderConjugate (48/47))
+    (α:=7/8) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ hδ hδπ hcap
+  refine ⟨R,hR,hRcap,hR1,C,L,?_⟩
+  intro S T hS hT hAl hAr hσ north c hc hc'
+  obtain ⟨hdom,hq,hp,HL,HM⟩:=H S T hS hT hAl hAr hσ north c hc hc'
+  exact ⟨hdom,hq,hp,NormalizedDensityC1Data.ofAt HL,NormalizedDensityC1Data.ofAt HM⟩
+
+theorem fixedSpin_axis_physical_density_C1_of_sigma_cap_p96 {Λ J A δ M Rcap:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0)(hδ:0<δ)(hδπ:δ<Real.pi/2)(hcap:0<Rcap):
+    ∃R>0,R≤Rcap∧R≤1∧∃C L:ℝ≥0,∀(S:Space)(T:GlobalTwist S),
+      S.Λ=Λ→T.J=J→S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀(north:Bool)(c:ℝ),4*R≤c→c+4*R≤S.μ*Real.pi→
+      let q:=axisPhysicalDensityLift4 S north c
+      let p:=fun z:E₂=>axisPhysicalDensityProfile S north c (z 0,z 1)
+      let K:=euclideanNewtonHarnackConstant 2
+      ball (0:E₄) (4*R)⊆axisPhysicalDensityDomain4 S c∧
+      0<q 0∧0<p 0∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q 0) 0 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p 0) 0 (R/32) K C L (15/16):=by
+  exact fixedSpin_axis_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (Rcap:=Rcap) (pExp:=96) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (96:ℝ).HolderConjugate (96/95))
+    (α:=15/16) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ hδ hδπ hcap
+
 /-- Actual open horizons retain their original Harnack margin
 even if the radius is reduced for the common Hölder exponent. -/
-theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
+theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap_at {Λ J A M:ℝ}
+    {pExp qExp:ℝ}(hpExp:6<pExp)(hpq:pExp.HolderConjugate qExp)
+    {α:ℝ≥0}(hα0:0<α)(hα1:α≤1)(hαp:α≤Real.toNNReal (1-6/pExp))
     (hΛ:0<Λ)(hJ:J≠0):
     ∃margin>0,∃R>0,R≤margin∧R≤1∧∃C L:ℝ≥0,
       ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
@@ -200,8 +288,8 @@ theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
       let K:=euclideanNewtonHarnackConstant 2
       ball c4 (4*R)⊆horizonDensityDomain4 S∧
       0<q c4∧0<p c2∧
-      NormalizedDensityC1Data (densityNormalizedAt q c4) c4 (R/32) K C L∧
-      NormalizedDensityC1Data (densityNormalizedAt p c2) c2 (R/32) K C L:=by
+      NormalizedDensityC1DataAt (densityNormalizedAt q c4) c4 (R/32) K C L α∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p c2) c2 (R/32) K C L α:=by
   obtain ⟨R0,hR0,_,_,H⟩:=fixedSpin_horizon_physical_density_harnack (A:=A) hΛ hJ
   let R:=min R0 1
   let K:=euclideanNewtonHarnackConstant 2
@@ -209,8 +297,11 @@ theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
   have hR:0<R:=by dsimp[R];positivity
   have hR1:R≤1:=min_le_right _ _
   have hRR:R≤R0:=min_le_left _ _
-  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential (n:=4) (by norm_num) (by norm_num)
-    hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
+  obtain ⟨C,L,HC⟩:=normalizedDensity_C1_of_bounded_potential_at (n:=4) (by norm_num)
+    (by linarith : (4:ℝ)<pExp) hpq hα0 hα1
+    (hαp.trans (Real.toNNReal_mono (by
+      have H:0<pExp:=hpq.pos
+      gcongr; norm_num))) hR hR1 hK (U:=2*Λ*Real.exp (2*M)) (by positivity)
   refine ⟨R0,hR0,R,hR,hRR,hR1,C,L,?_⟩
   intro S T hS hT hAl hAr hσ right c hc hc' q p c4 c2 K'
   obtain ⟨hsub,_,_,_,_,_,hcmp⟩:=H S T hS hT hAl hAr right c hc hc'
@@ -229,10 +320,10 @@ theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
   have E:q∘densityMeridianSection4=p:=funext (horizonPhysicalDensityMeridian_eq S right)
   have hcEq:densityMeridianSection4 c2=c4:=densityMeridianSection4_horizonCenter c
   have hq0:q c4=p c2:=by rw [←hcEq];exact congrFun E _
-  have HH:NormalizedDensityC1Data (densityNormalizedAt q c4) (densityMeridianSection4 c2) (R/32) K C L:=hcEq.symm ▸ HCq
+  have HH:NormalizedDensityC1DataAt (densityNormalizedAt q c4) (densityMeridianSection4 c2) (R/32) K C L α:=hcEq.symm ▸ HCq
   have hu:ContDiff ℝ ∞ (densityNormalizedAt q c4):=hs.div_const _
-  have HF:=NormalizedDensityC1Data.comp_section densityMeridianSection4 densityMeridianSection4_opNorm
-    densityMeridianSection4_norm (u:=densityNormalizedAt q c4) (c:=c2) (r:=R/32) (C:=C) (L:=L)
+  have HF:=NormalizedDensityC1DataAt.comp_section densityMeridianSection4 densityMeridianSection4_opNorm
+    densityMeridianSection4_norm (u:=densityNormalizedAt q c4) (c:=c2) (r:=R/32) (C:=C) (L:=L) (α:=α)
     (by linarith : 0<K) hu HH
   have Eq:densityNormalizedAt q c4∘densityMeridianSection4=densityNormalizedAt p c2:=by
     funext z
@@ -240,5 +331,49 @@ theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
     rw [show q (densityMeridianSection4 z)=p z from congrFun E z,hq0]
   rw [Eq] at HF
   exact ⟨hsubR,hq,hq0 ▸ hq,HCq,HF⟩
+
+theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap {Λ J A M:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0):
+    ∃margin>0,∃R>0,R≤margin∧R≤1∧∃C L:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀(right:Bool)(c:ℝ),4*margin≤c→c+4*margin≤Real.pi→
+      let q:=horizonDensityLift4 S right
+      let p:=fun z:E₂=>horizonDensityProfile S right (z 0,z 1)
+      let c4:=nativeOpenHorizonCenter4 c
+      let c2:=microscopicEuclidean (0,c)
+      let K:=euclideanNewtonHarnackConstant 2
+      ball c4 (4*R)⊆horizonDensityDomain4 S∧
+      0<q c4∧0<p c2∧
+      NormalizedDensityC1Data (densityNormalizedAt q c4) c4 (R/32) K C L∧
+      NormalizedDensityC1Data (densityNormalizedAt p c2) c2 (R/32) K C L:=by
+  obtain ⟨margin,hm,R,hR,hRm,hR1,C,L,H⟩:=fixedSpin_horizon_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (pExp:=48) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (48:ℝ).HolderConjugate (48/47))
+    (α:=7/8) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ
+  refine ⟨margin,hm,R,hR,hRm,hR1,C,L,?_⟩
+  intro S T hS hT hAl hAr hσ right c hc hc'
+  obtain ⟨hdom,hq,hp,HL,HM⟩:=H S T hS hT hAl hAr hσ right c hc hc'
+  exact ⟨hdom,hq,hp,NormalizedDensityC1Data.ofAt HL,NormalizedDensityC1Data.ofAt HM⟩
+
+theorem fixedSpin_horizon_physical_density_C1_of_sigma_cap_p96 {Λ J A M:ℝ}
+    (hΛ:0<Λ)(hJ:J≠0):
+    ∃margin>0,∃R>0,R≤margin∧R≤1∧∃C L:ℝ≥0,
+      ∀(S:Space)(T:GlobalTwist S),S.Λ=Λ→T.J=J→
+      S.horizonAreaLeft≤A→S.horizonAreaRight≤A→PhysicalSigmaCap S M→
+      ∀(right:Bool)(c:ℝ),4*margin≤c→c+4*margin≤Real.pi→
+      let q:=horizonDensityLift4 S right
+      let p:=fun z:E₂=>horizonDensityProfile S right (z 0,z 1)
+      let c4:=nativeOpenHorizonCenter4 c
+      let c2:=microscopicEuclidean (0,c)
+      let K:=euclideanNewtonHarnackConstant 2
+      ball c4 (4*R)⊆horizonDensityDomain4 S∧
+      0<q c4∧0<p c2∧
+      NormalizedDensityC1DataAt (densityNormalizedAt q c4) c4 (R/32) K C L (15/16)∧
+      NormalizedDensityC1DataAt (densityNormalizedAt p c2) c2 (R/32) K C L (15/16):=by
+  exact fixedSpin_horizon_physical_density_C1_of_sigma_cap_at (A:=A) (M:=M) (pExp:=96) (by norm_num)
+    (Real.holderConjugate_iff.mpr (by norm_num) : (96:ℝ).HolderConjugate (96/95))
+    (α:=15/16) (by norm_num) (by rw [←NNReal.coe_le_coe];norm_num)
+    (by rw [←NNReal.coe_le_coe,Real.coe_toNNReal _ (by norm_num)];norm_num) hΛ hJ
 
 end TruthMines.Results.KerrDeSitterUniqueness.RadialLift
