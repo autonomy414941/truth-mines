@@ -52,7 +52,9 @@ private theorem exists_localWindow_density_log_reconstruction_uniform (hm:0<m)(h
   have hQ:=HB q r hq (fun x hx=>⟨hpos x hx,(abs_le.mp (local_rep_value hq hx)).2⟩)
   have hV:LocalWindowHolderRep m α (fun _=>v 0) r N:=
     local_rep_constant (local_rep_value hv (origin_mem hr))
-  exact (rep_add (m:=m) (α:=α) (K:=closedBall 0 r) hQ hV).sub hv
+  have Hqv:LocalWindowHolderRep m α (fun x=>Real.log (q x)+v 0) r (B+N):=
+    rep_add (m:=m) (α:=α) (K:=closedBall 0 r) hQ hV
+  exact Hqv.sub hv
 
 /-- Uniform same-order log of the true even horizon sine ratio. -/
 private theorem exists_localWindow_scaledLogRatio_uniform (hm:0<m)(hα:α≤1)
@@ -137,7 +139,7 @@ private theorem exists_localWindow_horizontalLogCorrection_uniform (hm:0<m)(hα:
   have h0:|Real.log (Real.sin (c/μ))|≤D:=by
     simpa using local_rep_value hG (origin_mem hr)
   have H0:LocalWindowHolderRep m α (fun _=>Real.log (Real.sin (c/μ))) r D:=local_rep_constant h0
-  exact (H0.sub hG).mono le_rfl (by ring_nf; exact le_rfl)
+  exact (H0.sub hG).mono le_rfl (by linarith)
 
 -- Exact logarithmic ratio identity, with all factors kept positive
 -- wherever a logarithm is split.
@@ -191,11 +193,16 @@ theorem axisPhysicalWindow_logU0Ratio_uniform (hm:0<m)(hα:α≤1)
     rw [he x hx]
     change sineRatio (x 0)*S.U (A x)*S.v₀ (A x)=_
     unfold TwoHorizonStationaryAxisymmetricDeSitterSpacetime4.U
-    have hA:(A x).1=(c+x 1)/S.μ:=by rw [Function.comp_apply,axisPhysicalOrbit_coords,euclideanPlane_apply]
+    have hA:(A x).1=(c+x 1)/S.μ:=by
+      change (axisPhysicalOrbit S north c (euclideanPlane x)).1=_
+      rw [axisPhysicalOrbit_coords,euclideanPlane_apply]
     rw [hA];ring
   have hp0:p 0=1*Real.sin (c/S.μ)*S.u₀ (A 0)*Real.exp (v 0):=by
     simpa using hp 0 (origin_mem hr)
-  refine (rep_add (m:=m) (α:=α) (K:=closedBall 0 r) H G).congr ?_
+  have Hsum:LocalWindowHolderRep m α (fun x=>Real.log (q x)+v 0-v x+
+      (Real.log (Real.sin (c/S.μ))-Real.log (Real.sin ((c+x 1)/S.μ)))) r (B+D):=
+    rep_add (m:=m) (α:=α) (K:=closedBall 0 r) H G
+  refine Hsum.congr ?_
   intro x hx
   have hs:=horizontal_angle_sin_pos hη hμmin hμmax hμ hμ' hc hc' hrη hx
   have hs0:0<Real.sin (c/S.μ):=by
@@ -254,7 +261,10 @@ theorem interiorPhysicalWindow_logU0Ratio_uniform (hm:0<m)(hα:α≤1)
     rw [hA,one_mul]
   have hp0:p 0=1*Real.sin (c 1/S.μ)*S.u₀ (A 0)*Real.exp (v 0):=by
     simpa using hp 0 (origin_mem hr)
-  refine (rep_add (m:=m) (α:=α) (K:=closedBall 0 r) H G).congr ?_
+  have Hsum:LocalWindowHolderRep m α (fun x=>Real.log (q x)+v 0-v x+
+      (Real.log (Real.sin (c 1/S.μ))-Real.log (Real.sin ((c 1+x 1)/S.μ)))) r (B+D):=
+    rep_add (m:=m) (α:=α) (K:=closedBall 0 r) H G
+  refine Hsum.congr ?_
   intro x hx
   have hs:=horizontal_angle_sin_pos hη hμmin hμmax hμ hμ' hc hc' hrη hx
   have hs0:0<Real.sin (c 1/S.μ):=by
