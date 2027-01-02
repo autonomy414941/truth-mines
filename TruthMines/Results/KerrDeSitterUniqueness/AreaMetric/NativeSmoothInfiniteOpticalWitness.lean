@@ -211,7 +211,7 @@ theorem exists_smooth_infiniteStrip_native_optical_family {b:Plane→ℝ}
       fun z hz=>unit z (compactShort hz),fun z hz=>orth z (compactShort hz),
       fun z hz=>acc z (compactShort hz)⟩
   exact ⟨D,hr,U,δ,hmD,htD,Uo,Usub,UJ.trans J₀J,Bs.mono UJ,Ns.mono UJ,d0,
-    sub.trans' short,φs∞.mono short,fun z hz=>allrad z (short hz),family,
+    short.trans sub,φs∞.mono short,fun z hz=>allrad z (short hz),family,
     fun s hs=>initV s (Usub hs)⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
