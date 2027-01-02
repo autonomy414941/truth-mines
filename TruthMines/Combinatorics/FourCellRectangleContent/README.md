@@ -55,11 +55,11 @@ $\min(d, a) = 1$), Proposition 4.8 gives the mixture curve $(2\theta, 2(1 - \the
 $\theta \in [0, 1]$, attaining $(1, 1) = (r_1 - \min(d, a), r_2 - \min(d, a))$ at $\theta = 1/2$
 ($\rho \ge 1/2$). The Lean formalization matches every component of the conjecture:
 
-* `CellMultigraph.CellLeg` ([OrientedMixedFlattening.lean](OrientedMixedFlattening.lean)) equips
+* `CellMultigraph.CellLeg` ([Proof/OrientedMixedFlattening.lean](Proof/OrientedMixedFlattening.lean)) equips
   each cell $z \in \{00, 01, 10, 11\}$ with a finite nonempty internal state space `Loc z` plus all
   incident edge endpoint copies (`leftVal`, `rightVal`), and `CellTensor` places no rank bound on
   pieces $\pi_i$, permitting arbitrary over-fullness across $S_1$ and $S_2$.
-* `fourCell_discrete_trade_spectrum` ([RectangleContent.lean](RectangleContent.lean)) proves for
+* `fourCell_discrete_trade_spectrum` ([Proof/RectangleContent.lean](Proof/RectangleContent.lean)) proves for
   every integer $0 \le k \le 2\min(d, a)$ that a **single piece** $i \in I$ simultaneously satisfies
   $$|A|^{r_1 - k} \le |I| \cdot \operatorname{rank}(M_1(\pi_i)), \qquad |A|^{r_2 - (2\min(d,a) - k)} \le |I| \cdot \operatorname{rank}(M_2(\pi_i)).$$
 * `fourCell_midpoint_simultaneous_bound` and `fourCell_midpoint_log_rank_bound` ($k = \min(d, a)$)
@@ -82,7 +82,7 @@ $\theta \in [0, 1]$, attaining $(1, 1) = (r_1 - \min(d, a), r_2 - \min(d, a))$ a
 
 Cell-grouped 4-party rank inequalities and quantum functionals $F^\theta$ treat each cell
 $z \in \{0, 1\}^2$ as an atomic party and therefore cannot exclude over-full pieces. Instead,
-`OrientedMixedFlattening.lean` splits the edge sub-legs *inside* each cell according to a chosen
+`Proof/OrientedMixedFlattening.lean` splits the edge sub-legs *inside* each cell according to a chosen
 active edge subset $S \subseteq E$ and orientation $\mathrm{dir} : E \to \mathrm{Bool}$, sending
 each active edge's head copy to the mixed-matrix row and its tail copy to the column. On $f_G$ this
 restricts to the $|A|^{|S|} \times |A|^{|S|}$ identity matrix (`mixedMatrix_smul_graphTensor`),
@@ -94,10 +94,13 @@ over-fullness (`exists_piece_uniform_polarized_rank_bound`).
 ## Verification
 
 ```sh
-LEAN_NUM_THREADS=2 lake build TruthMines.Results.FourCellRectangleContent.Solution
-LEAN_NUM_THREADS=2 python3 -E -B tools/verify_lean.py --jobs 1 --compiled --require-compiled \
-  TruthMines/Results/FourCellRectangleContent/Statement.lean \
-  TruthMines/Results/FourCellRectangleContent/OrientedMixedFlattening.lean \
-  TruthMines/Results/FourCellRectangleContent/RectangleContent.lean \
-  TruthMines/Results/FourCellRectangleContent/Solution.lean
+lake build TruthMines.Combinatorics.FourCellRectangleContent.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Combinatorics/FourCellRectangleContent/Statement.lean \
+  TruthMines/Combinatorics/FourCellRectangleContent/Theorem.lean \
+  TruthMines/Combinatorics/FourCellRectangleContent/Proof/OrientedMixedFlattening.lean \
+  TruthMines/Combinatorics/FourCellRectangleContent/Proof/RectangleContent.lean
+python3 tools/check_concepts.py
 ```
+
+Landmark record: [`landmarks/four-cell-rectangle-content.json`](../../../landmarks/four-cell-rectangle-content.json).

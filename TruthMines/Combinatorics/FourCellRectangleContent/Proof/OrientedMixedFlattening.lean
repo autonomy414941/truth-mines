@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FourCellRectangleContent.Statement
+public import TruthMines.Combinatorics.FourCellRectangleContent.Statement
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.BigOperators
@@ -35,7 +35,7 @@ Main results:
 
 @[expose] public section
 
-namespace TruthMines.Results.FourCellRectangleContent
+namespace TruthMines.Combinatorics.FourCellRectangleContent
 
 open Finset Matrix
 
@@ -665,4 +665,4 @@ theorem exists_piece_uniform_polarized_rank_bound
       exact Nat.not_lt.2 hm (Nat.pow_pos hNpos)
     exact Nat.mul_le_mul hIpos hRpos
 
-end TruthMines.Results.FourCellRectangleContent
+end TruthMines.Combinatorics.FourCellRectangleContent

@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.FourCellRectangleContent.OrientedMixedFlattening
+public import TruthMines.Combinatorics.FourCellRectangleContent.Statement
+import TruthMines.Combinatorics.FourCellRectangleContent.Proof.OrientedMixedFlattening
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
@@ -64,9 +65,8 @@ the `min(d, a)` rectangles contain `2 * min(d, a)` crossing diagonal edges:
   `((r_1 - min(d, a)) + (2θ - 1) min(d, a), (r_2 - min(d, a)) - (2θ - 1) min(d, a))`.
 -/
 
-@[expose] public section
 
-namespace TruthMines.Results.FourCellRectangleContent
+namespace TruthMines.Combinatorics.FourCellRectangleContent
 
 open Finset Matrix
 
@@ -136,7 +136,7 @@ finite nonempty internal cell spaces `Loc` and **arbitrary over-full pieces allo
 a **single piece** `i ∈ I` that simultaneously satisfies
 `N ^ (C.r1 - k) ≤ #I * (C.merge1Matrix Loc (π i)).rank` and
 `N ^ (C.r2 - (2 * C.rectContent - k)) ≤ #I * (C.merge2Matrix Loc (π i)).rank`. -/
-theorem fourCell_discrete_trade_spectrum_proof
+public theorem fourCell_discrete_trade_spectrum_proof
     (C : FourCellConfig) {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -350,7 +350,7 @@ theorem fourCell_discrete_trade_spectrum_proof
 Every exact decomposition of `C` over any field `F` contains a **single piece** `i ∈ I` that
 simultaneously saves at most `min(d, a)` units of `log_N`-rank (up to `#I`) under **both** Merge 1
 and Merge 2, even when arbitrary over-full pieces are allowed. -/
-theorem fourCell_midpoint_simultaneous_bound_proof
+public theorem fourCell_midpoint_simultaneous_bound_proof
     (C : FourCellConfig) {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -370,7 +370,7 @@ theorem fourCell_midpoint_simultaneous_bound_proof
 Whenever `C` lacks a pair of crossing diagonals (`min(d, a) = 0`), a **single piece** `i ∈ I`
 simultaneously pays the full Merge 1 rank `N ^ r_1 / #I` and the full Merge 2 rank `N ^ r_2 / #I`,
 even when arbitrary over-full pieces are allowed. -/
-theorem fourCell_no_trade_of_rectContent_zero_proof
+public theorem fourCell_no_trade_of_rectContent_zero_proof
     (C : FourCellConfig) (h0 : C.rectContent = 0)
     {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
@@ -390,7 +390,7 @@ theorem fourCell_no_trade_of_rectContent_zero_proof
 No piece family (over any field `F`, with finite nonempty internal cell spaces `Loc` and arbitrary
 over-full pieces) can save a bit under both merges on `K_4` minus a diagonal: every decomposition
 contains a single piece paying at least `|A| ^ 3 / #I` simultaneously across Merge 1 and Merge 2. -/
-theorem k4MinusDiagonal_no_trade_proof
+public theorem k4MinusDiagonal_no_trade_proof
     {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -409,7 +409,7 @@ theorem k4MinusDiagonal_no_trade_proof
 Even when pieces are allowed to be arbitrarily over-full across `S_1` or `S_2` (up to `N ^ 4`),
 every exact decomposition of the 4-cycle contains a single piece paying at least `N ^ 2 / #I`
 simultaneously across Merge 1 and Merge 2. -/
-theorem fourCycle_no_trade_overfull_proof
+public theorem fourCycle_no_trade_overfull_proof
     {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -449,7 +449,7 @@ nonempty internal cell spaces `Loc` and arbitrary over-full pieces) contains a *
 `i ∈ I` whose `(L4)` `log_2`-rank costs simultaneously satisfy
 `(r_1 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge1Matrix (π i)).rank` and
 `(r_2 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge2Matrix (π i)).rank`. -/
-theorem fourCell_midpoint_log_rank_bound_proof
+public theorem fourCell_midpoint_log_rank_bound_proof
     (C : FourCellConfig) {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -478,7 +478,7 @@ nonempty internal cell spaces `Loc` and arbitrary over-full pieces allowed), the
 
 In particular, `v`-, `h`-, and excess diagonal edges always pay in full under their crossing
 merges, and only `min(d, a)` rectangles trade cost one-for-one between Merge 1 and Merge 2. -/
-theorem fourCell_continuous_mixture_trade_bound_proof
+public theorem fourCell_continuous_mixture_trade_bound_proof
     (C : FourCellConfig) {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
     {F : Type*} [Field F] {ι : Type*}
@@ -542,4 +542,4 @@ theorem fourCell_continuous_mixture_trade_bound_proof
     have hcomb2 := mul_le_mul_of_nonneg_left hlogR2 h1m
     nlinarith
 
-end TruthMines.Results.FourCellRectangleContent
+end TruthMines.Combinatorics.FourCellRectangleContent

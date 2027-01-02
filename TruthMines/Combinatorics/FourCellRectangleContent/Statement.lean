@@ -16,7 +16,7 @@ of Majdoddin (`arXiv:2610.41622v1`).
 
 @[expose] public section
 
-namespace TruthMines.Results.FourCellRectangleContent
+namespace TruthMines.Combinatorics.FourCellRectangleContent
 
 open Finset Matrix
 
@@ -312,4 +312,4 @@ def Claim.fourCell_continuous_mixture_trade_bound.{uA, uLoc, uF, uI} : Prop :=
         θ * Real.logb 2 (C.merge2Matrix Loc (π iL)).rank +
           (1 - θ) * Real.logb 2 (C.merge2Matrix Loc (π iR)).rank
 
-end TruthMines.Results.FourCellRectangleContent
+end TruthMines.Combinatorics.FourCellRectangleContent

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SixVertexInducibility.Statement
+public import TruthMines.Combinatorics.SixVertexInducibility.Statement
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Powerset
@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.Results.SixVertexInducibility
+namespace TruthMines.Combinatorics.SixVertexInducibility
 
 theorem inducedDensity_nonneg {k n : ℕ} (H : SimpleGraph (Fin k))
     (G : SimpleGraph (Fin n)) : 0 ≤ inducedDensity H G := by
@@ -105,4 +105,4 @@ theorem le_inducibility_of_eventually {k : ℕ} (H : SimpleGraph (Fin k)) (c : �
   dsimp [ε] at hle
   linarith
 
-end TruthMines.Results.SixVertexInducibility
+end TruthMines.Combinatorics.SixVertexInducibility

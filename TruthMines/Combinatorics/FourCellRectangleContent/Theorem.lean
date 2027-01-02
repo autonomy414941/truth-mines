@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.FourCellRectangleContent.Statement
-import TruthMines.Results.FourCellRectangleContent.RectangleContent
+public import TruthMines.Combinatorics.FourCellRectangleContent.Statement
+import TruthMines.Combinatorics.FourCellRectangleContent.Proof.RectangleContent
 
 /-!
 # Proofs of the Four-Cell Rectangle-Content Claims
 -/
 
-namespace TruthMines.Results.FourCellRectangleContent
+namespace TruthMines.Combinatorics.FourCellRectangleContent
 
 public theorem fourCell_discrete_trade_spectrum.{uA, uLoc, uF, uI} :
     Claim.fourCell_discrete_trade_spectrum.{uA, uLoc, uF, uI} :=
@@ -37,4 +37,4 @@ public theorem fourCell_continuous_mixture_trade_bound.{uA, uLoc, uF, uI} :
     Claim.fourCell_continuous_mixture_trade_bound.{uA, uLoc, uF, uI} :=
   fourCell_continuous_mixture_trade_bound_proof
 
-end TruthMines.Results.FourCellRectangleContent
+end TruthMines.Combinatorics.FourCellRectangleContent

@@ -20,7 +20,7 @@ lower bound claims on `inducibility graph33`.
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.SixVertexInducibility
+namespace TruthMines.Combinatorics.SixVertexInducibility
 
 /-- Number of `k`-element vertex subsets `S ⊆ Fin n` inducing a subgraph isomorphic to `H`. -/
 noncomputable def inducedCount {k n : ℕ} (H : SimpleGraph (Fin k))
@@ -81,4 +81,4 @@ def Claim.graph33_strictly_improves_prior_bounds : Prop :=
       67871664982572168406250000000000000000 ∧
   (757017271 : ℝ) / 10000000000 < inducibility graph33
 
-end TruthMines.Results.SixVertexInducibility
+end TruthMines.Combinatorics.SixVertexInducibility

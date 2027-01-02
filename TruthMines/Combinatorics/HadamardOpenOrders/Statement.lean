@@ -21,7 +21,7 @@ settled claims.
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.HadamardOpenOrders
+namespace TruthMines.Combinatorics.HadamardOpenOrders
 
 /-- A matrix over `ℤ` has entries in `{1, -1}`. -/
 def IsPmOneMatrix {m n : Type*} (M : Matrix m n ℤ) : Prop :=
@@ -225,4 +225,4 @@ def FourOddFrameStabilizerSharpBoundEightTheorem : Prop :=
 def Claim.fourOddFrameStabilizerSharpBoundEightTheorem_proved : Prop :=
   FourOddFrameStabilizerSharpBoundEightTheorem
 
-end TruthMines.Results.HadamardOpenOrders
+end TruthMines.Combinatorics.HadamardOpenOrders
