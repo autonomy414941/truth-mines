@@ -151,13 +151,16 @@ theorem PolarFamily.angular_initial (θ : ℝ) :
       (hasDerivAt_id (0:ℝ)).const_add θ
     have hbase : HasDerivAt A.direction (deriv A.direction θ) (θ+0) := by
       simpa only [add_zero] using (A.direction_smooth.differentiable (by simp) θ).hasDerivAt
-    have hd := hbase.comp 0 hlin
+    have hd := hbase.hasFDerivAt.comp_hasDerivAt 0 hlin
     have hv : HasDerivAt (fun s=>A.direction (θ+s)) (deriv A.direction θ) 0 := by
       simpa only [one_smul] using hd
     rw [eq]
     exact (hasDerivAt_const (0:ℝ) (c p)).prodMk (L.hasFDerivAt.comp_hasDerivAt 0 hv)
   apply e
-  dsimp only [u,PolarFamily.initial]
+  change HasDerivAt (fun s => chartAt (E × E) u (β s))
+    (mvfderiv I₀ (chartAt E p) p 0,mvfderiv I₀ (chartAt E p) p (deriv A.direction θ) -
+      AtlasChart.connectionSymbol (Module.finBasis ℝ E) (chartAt E p) D p
+        (mvfderiv I₀ (chartAt E p) p 0) (mvfderiv I₀ (chartAt E p) p u.2)) 0
   simp only [map_zero,zero_apply,sub_zero]
   exact rate
 
@@ -168,14 +171,15 @@ theorem PolarFamily.angular_diff (θ t : ℝ) :
     rfl
   have hline : HasFDerivAt (fun z : ℝ × ℝ => (z.1,θ+z.2))
       (ContinuousLinearMap.id ℝ (ℝ × ℝ)) (t,0) := by
-    have h := (hasFDerivAt_id (t,(0:ℝ))).const_add ((0:ℝ),θ)
+    have h := (hasFDerivAt_id (𝕜:=ℝ) (t,(0:ℝ))).const_add ((0:ℝ),θ)
     simpa [Prod.mk_add_mk,Function.id_def,add_comm] using h
   have eq := mfderiv_comp (t,(0:ℝ))
     (A.map_smooth.contMDiffAt.mdifferentiableAt (by simp))
     hline.differentiableAt.mdifferentiableAt
   change (mfderiv I₂ I₀ (A.shifted θ) (t,0) ((0:ℝ),(1:ℝ)) : E) = _
   rw [hs,eq,mfderiv_eq_fderiv,hline.fderiv]
-  simp [ContinuousLinearMap.comp_apply]
+  change (mfderiv I₂ I₀ A.map (t,θ+0) ((0:ℝ),(1:ℝ)) : E) = _
+  rw [add_zero]
 
 theorem PolarFamily.radial_diff (θ t : ℝ) :
     (curveVelocity (I:=I₀) (A.central θ) t : E) =
@@ -188,7 +192,7 @@ theorem PolarFamily.radial_diff (θ t : ℝ) :
     hl.differentiableAt.mdifferentiableAt
   change (mfderiv 𝓘(ℝ,ℝ) I₀ (A.central θ) t (1:ℝ) : E) = _
   rw [hc,hm,mfderiv_eq_fderiv,hl.hasFDerivAt.fderiv]
-  simp [ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply]
+  rfl
 
 /-- The genuine angular variation is the sine solution, with unit
 parallel normal and the actual covariant cosine derivative. -/
@@ -209,11 +213,12 @@ theorem PolarFamily.angular_jacobi (θ : ℝ) :
   obtain ⟨hw0,hdw0⟩ := A.angular_initial θ
   have hcurv (t : ℝ) (u v w : TangentSpace I₀ (γ t)) :=
     A.curvature (γ t) (A.central_component θ t) u v w
+  change (V 0:E) = A.direction θ at hv0
   have hv : g.form (γ 0) (V 0) (V 0)=1 := by
     change g.form (A.central θ 0) (V 0) (V 0)=1
     have h := A.unit θ
     change g.form (γ 0) (V 0 : E) (V 0 : E)=1
-    rw [show γ 0=p from hγ0,hv0]
+    rw [hv0,show γ 0=p from hγ0]
     exact h
   obtain ⟨P,hP,hP0⟩ := parallelTransport_exists D hreg isOpen_univ ordConnected_univ geo.1
     (mem_univ (0:ℝ)) (show TangentSpace I₀ (γ 0) from deriv A.direction θ)
@@ -224,12 +229,14 @@ theorem PolarFamily.angular_jacobi (θ : ℝ) :
     exact A.angular_unit θ
   have ho : g.form (γ 0) (P 0) (V 0)=0 := by
     change g.form (γ 0) (P 0:E) (V 0:E)=0
-    rw [show γ 0=p from hγ0,hp0,hv0]
+    rw [hp0,hv0,show γ 0=p from hγ0]
     exact A.normal θ
   have hvel := velocity_parallel_univ D geo
   have hj := variation_isJacobi D hreg A.torsion (A.shifted_variation θ)
   have hj' : IsJacobiOn D hreg A.torsion γ W univ := by
-    simpa only [mem_univ,Set.setOf_true] using hj
+    change IsJacobiOn D hreg A.torsion γ W {t : ℝ | (t,(0:ℝ)) ∈ (univ:Set (ℝ × ℝ))} at hj
+    rw [show {t : ℝ | (t,(0:ℝ)) ∈ (univ:Set (ℝ × ℝ))} = univ by ext; simp] at hj
+    exact hj
   obtain ⟨hsine,hsineRate,hsineZero,hsineInitial⟩ :=
     normal_sine_jacobi g D hreg A.torsion A.compatible K A.positiveK geo hcurv P hP hv ho
   let B : (t : ℝ) → TangentSpace I₀ (γ t) := fun t =>
