@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HorizontalMinimumLocus.Residues
+public import TruthMines.NumberTheory.HorizontalMinimumLocus.Statement
+import TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Residues
 
 /-!
 # Construction of measures with prescribed leading residues
@@ -10,7 +11,7 @@ public import TruthMines.Results.HorizontalMinimumLocus.Residues
 
 noncomputable section
 
-namespace TruthMines.Results.HorizontalMinimumLocus
+namespace TruthMines.NumberTheory.HorizontalMinimumLocus
 
 open Finset
 open scoped Classical
@@ -193,4 +194,4 @@ theorem construct {a : ℕ} {c : Finset ℕ → ℤ_[p]}
   · change evaluate 1 (u ∅) = _
     simpa [u] using (hz ∅).2.2 rfl
 
-end TruthMines.Results.HorizontalMinimumLocus
+end TruthMines.NumberTheory.HorizontalMinimumLocus

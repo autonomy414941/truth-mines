@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.HorizontalMinimumLocus.Statement
+public import TruthMines.NumberTheory.HorizontalMinimumLocus.Statement
 import Mathlib.Data.Nat.Multiplicity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -14,7 +14,7 @@ import Mathlib.Tactic.FieldSimp
 
 noncomputable section
 
-namespace TruthMines.Results.HorizontalMinimumLocus
+namespace TruthMines.NumberTheory.HorizontalMinimumLocus
 
 open Finset
 open scoped Classical
@@ -256,4 +256,4 @@ theorem geom_bound {x : ℂ_[p]} {n : ℕ} (hx : x ^ (p^(n+1)) = 1) :
   by_cases hh : ‖(p : ℂ_[p])‖ ≤ ‖detector p x‖
   · exact (pow_le_pow_left₀ (norm_nonneg _) (bound_sub hh le_rfl) _).trans h
   · exact (pow_le_pow_left₀ (norm_nonneg _) (bound_sub le_rfl (not_le.mp hh).le) _).trans ht
-end TruthMines.Results.HorizontalMinimumLocus
+end TruthMines.NumberTheory.HorizontalMinimumLocus

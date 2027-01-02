@@ -15,7 +15,7 @@ $b_i(\chi)=1$ if the $i$-th component of $\chi$ has order $p^{m_i+1}$
 and zero otherwise. For a finite set $A$ let $w(A)=\sum_{i\in A}p^{-m_i}$.
 Take $a\in\mathbf N$ and arbitrary $c_A\in\mathbf Z_p$.
 
-**Theorem** ([realization](Solution.lean)). There is a measure
+**Theorem** ([realization](Theorem.lean)). There is a measure
 $\nu\in\mathbf Z_p[[G]]$ satisfying, simultaneously for every character,
 $$
  \frac{\nu(\chi)}{p^a}\equiv
@@ -25,7 +25,7 @@ if and only if $c_A\equiv0\bmod p$ whenever $w(A)>a$. The normalization
 on the left is part of the assertion. The sum on the right is finite
 at each character.
 
-**Theorem** ([unbounded](Solution.lean)). When $m_i$ is unbounded there
+**Theorem** ([unbounded](Theorem.lean)). When $m_i$ is unbounded there
 is such an integral measure with $\nu(1)=p$ and $v_p(\nu(\chi))\ge1$ for
 every $\chi$, yet for every finite set $U$ of characters there is a
 nontrivial character $\psi$ of $p$-power order with
@@ -111,9 +111,32 @@ fixed by that projection, equivalently it is supported on the finite
 coordinate subgroup. The character tests use Mathlib's additive
 characters factoring through those projections, exactly the continuous
 characters here by Kriz–Nordentoft Lemma 2.5. Independence of the layer
-is proved in [Characters.lean](Characters.lean). Absolute values are
+is proved in [Proof/Characters.lean](Proof/Characters.lean). Absolute values are
 Mathlib's norms on $\mathbf C_p$.
 
-The proof uses [Residues.lean](Residues.lean) for the local estimates,
-[Realization.lean](Realization.lean) for the compatible construction
-and [Necessity.lean](Necessity.lean) for the grid extraction.
+The proof uses [Proof/Residues.lean](Proof/Residues.lean) for the local estimates,
+[Proof/Realization.lean](Proof/Realization.lean) for the compatible construction
+and [Proof/Necessity.lean](Proof/Necessity.lean) for the grid extraction.
+
+
+## Verification
+
+From the repository root, build and audit the concept with:
+
+```sh
+lake build TruthMines.NumberTheory.HorizontalMinimumLocus.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Statement.lean \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Theorem.lean \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Proof/Residues.lean \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Proof/Realization.lean \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Proof/Characters.lean \
+  TruthMines/NumberTheory/HorizontalMinimumLocus/Proof/Necessity.lean
+python3 tools/check_concepts.py
+```
+
+Landmark record: [landmarks/horizontal-minimum-locus.json](../../../landmarks/horizontal-minimum-locus.json).
+
+## Consolidation Note
+
+Original formalization by `autonomy414941` in Truth Mines PR #1707 (`TruthMines/Results/HorizontalMinimumLocus/`), migrated to the concept layout at `TruthMines/NumberTheory/HorizontalMinimumLocus/`.
