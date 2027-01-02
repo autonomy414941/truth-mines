@@ -306,7 +306,7 @@ theorem ordinaryAxis_fixed_radius_linear_meridian_fourth_bound
         (∫ z in D₀,‖fderiv ℝ (u∘staticRegularSection3) z‖^4)≤K:=by
   obtain ⟨C,hC,hker⟩:=radialSignedFlatProjection_kernel_bounds 0
   let P:=radialSignedFlatProjection 0
-  have hP0:P (0:E₃)=0:=norm_eq_zero.mp (by rw [radialSignedFlatProjection3_norm,norm_zero])
+  have hP0:radialSignedFlatProjection 0 (0:E₃)=0:=norm_eq_zero.mp (by rw [radialSignedFlatProjection3_norm,norm_zero])
   obtain ⟨R,hR,hR16,A,hA,L,hL,H⟩:=projected_fixed_radius_linear_gradient_bound
     (p:=1) (by norm_num) (radialSignedFlatProjection_measurable 0)
     (radialSignedFlatProjection_dist_le 0) hC.le hM hN hB hO hRcap hker
@@ -328,9 +328,9 @@ theorem ordinaryAxis_fixed_radius_linear_meridian_fourth_bound
     intro z hz
     change radialSignedFlatProjection 0 (staticRegularSection3 z)=z
     rw [radialSignedFlatProjection3_eq,staticRegularSection3_radialPoint,abs_of_nonneg hz.2]
-    exact microscopicEuclidean_plane z
+    ext i;fin_cases i <;> rfl
   exact projected_section_gradient_fourth_moment hR.1 (hR16.trans (by norm_num)) hA hL (projection:=P)
     0 u (hu.mono (ball_subset_ball (by linarith [hR.1]))) G hG hG0 hGM hGrad
-    staticRegularSection3 hs D₀ hD (by rw [hP0];exact inter_subset_left) hMap hSec
+    staticRegularSection3 hs D₀ hD (by change D₀⊆ball (radialSignedFlatProjection 0 (0:E₃)) R;rw [hP0];exact inter_subset_left) hMap hSec
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
