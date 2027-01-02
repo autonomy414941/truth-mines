@@ -14,7 +14,7 @@ and the `n`-coefficient generalization (`Claim.exists_coloring_three_mul_sub_two
 
 @[expose] public section
 
-namespace TruthMines.Results.RadoModular
+namespace TruthMines.Combinatorics.LinearEquationColorings
 
 /-- **Main theorem.** For `b₁, b₂` in the prime field with `b₁, b₂, b₁ + b₂ ≠ 0` and a generator
 `c ≠ b₁ + b₂` of `F`, the non-zero elements of `F` have a `(3 p - 2)`-colouring with no
@@ -41,4 +41,4 @@ def Claim.exists_coloring_three_mul_sub_two_sum.{u} : Prop :=
       ∑ i, algebraMap (ZMod p) F (b i) * x i = c * z →
       ¬ ∀ i, col (x i) = col z
 
-end TruthMines.Results.RadoModular
+end TruthMines.Combinatorics.LinearEquationColorings
