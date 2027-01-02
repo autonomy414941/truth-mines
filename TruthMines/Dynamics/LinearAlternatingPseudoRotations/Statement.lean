@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.LinearAlternatingPseudoRotations
+namespace TruthMines.Dynamics.LinearAlternatingPseudoRotations
 
 open scoped BigOperators
 
@@ -90,4 +90,4 @@ def Claim.maxAlternatingCount_bounds : Prop :=
   ∀ {n : ℕ}, 4 ≤ n →
     (n - 4) / 11 ≤ maxAlternatingCount n ∧ maxAlternatingCount n ≤ n - 3
 
-end TruthMines.Results.LinearAlternatingPseudoRotations
+end TruthMines.Dynamics.LinearAlternatingPseudoRotations

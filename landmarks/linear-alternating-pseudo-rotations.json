@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "linear-alternating-pseudo-rotations",
+  "title": "Linear alternating label counts in ultra-formal Reeb pseudo-rotations",
+  "problem_id": "Çineli-Ginzburg-Gürel (arXiv:2611.17542v1, Definition 5.1, Theorem 5.2, Remark 6.4)",
+  "questions": [
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Statement",
+      "claim": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Claim.linearlyManyNonAlternatingLabelsSuffice",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Statement",
+      "claim": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Claim.ultraFormalPseudoRotation_add_three_le",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Statement",
+      "claim": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Claim.ultraFormalPseudoRotation_card_le",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Statement",
+      "claim": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Claim.exists_normalized_rankTwo_ultraFormalPseudoRotation",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Statement",
+      "claim": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Claim.maxAlternatingCount_bounds",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Dynamics.LinearAlternatingPseudoRotations.Proof.Main"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2611.17542v1",
+      "locator": "Definition 5.1, Theorems 5.2 and 5.4, and Remark 6.4"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/05eaa7f758ab8ab6adff0e66fdda723e3259a182",
+      "locator": "Original Lean formalization (TruthMines/LinearAlternatingPseudoRotations/Main.lean)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/18dd956f0a4a4aa8ee639c369bb0284919c2f000",
+      "locator": "Original analytic proof and verification scripts (experiments/linear-alternating-counts-in-formal-pseudo-rotations)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/622288e2931ce1c1dc97bd74776b96202eea837c/TruthMines/Results/LinearAlternatingPseudoRotations",
+      "locator": "Statement.lean, Main.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Erman Çineli",
+    "Viktor L. Ginzburg",
+    "Başak Z. Gürel"
+  ],
+  "formalized_by": [
+    "tomato414941 (commit 05eaa7f758; analytic proof in 18dd956f0a; consolidated into Results in PR #1454)"
+  ]
+}
