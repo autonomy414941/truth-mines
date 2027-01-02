@@ -229,4 +229,3 @@ theorem annular_scaled_flat_newton_majorants {M N B:ℝ}(hM:0≤M)(hN:0≤N)(hB:
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 end
-

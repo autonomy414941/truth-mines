@@ -357,4 +357,3 @@ theorem projected_annular_cutoff_newton_split {p:ℕ}(hp:0<p)
     exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hb (hG0 _))).1 E
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
-
