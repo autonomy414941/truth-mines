@@ -4,7 +4,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Logic.Relation
-public import TruthMines.Results.FirschingPolytopality.Data
+public import TruthMines.Geometry.NeighborlySpherePolytopality.Statement
+import TruthMines.Geometry.NeighborlySpherePolytopality.Proof.Data
 
 open scoped BigOperators
 
@@ -25,7 +26,7 @@ This module verifies in the Lean kernel (without `native_decide`) that `f374225F
 
 @[expose] public section
 
-namespace TruthMines.Results.FirschingPolytopality
+namespace TruthMines.Geometry.NeighborlySpherePolytopality
 
 /-! ### Cardinality and vertex-membership helpers -/
 
@@ -350,4 +351,4 @@ theorem f374225_facet_graph_connected :
   have hj := facetAt_connected_to_root (bfsDepth j) j le_rfl
   exact Relation.ReflTransGen.trans hi (reflTransGen_symm (fun _ _ ↦ ridgeAdjacent_symm) hj)
 
-end TruthMines.Results.FirschingPolytopality
+end TruthMines.Geometry.NeighborlySpherePolytopality

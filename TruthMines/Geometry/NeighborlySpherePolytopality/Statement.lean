@@ -20,9 +20,9 @@ hyperplane predicates (`hyperplane`, `IsSupportingHyperplane`, `IsStrictSupporti
 
 @[expose] public section
 
-namespace TruthMines.Results.FirschingPolytopality
+namespace TruthMines.Geometry.NeighborlySpherePolytopality
 
-/-- The 12 explicit integer 4-tuples from `certificates/f374225-realization.json`. -/
+/-- The 12 explicit integer 4-tuples giving the realization of `F374225`. -/
 def f374225IntTuple : Fin 12 → ℤ × ℤ × ℤ × ℤ
   | ⟨0, _⟩  => (3096, 29190, -4945, -13571)
   | ⟨1, _⟩  => (12253, 16601, -4991, -4482)
@@ -48,7 +48,7 @@ def f374225IntPoint (i : Fin 12) : Fin 4 → ℤ
 def f374225Point (i : Fin 12) : Fin 4 → ℝ :=
   fun k ↦ (f374225IntPoint i k : ℝ)
 
-/-- The 54 sorted 4-tuples of vertices from `sources/f374225-facets.txt`. -/
+/-- The 54 sorted 4-tuples of vertices forming the tetrahedral facets of `F374225`. -/
 def f374225FacetTuples : List (Fin 12 × Fin 12 × Fin 12 × Fin 12) :=
   [ (0, 1, 4, 8), (0, 1, 4, 10), (0, 1, 8, 9), (0, 1, 9, 10), (0, 2, 3, 6),
     (0, 2, 3, 11), (0, 2, 4, 9), (0, 2, 4, 11), (0, 2, 6, 7), (0, 2, 7, 9),
@@ -151,4 +151,4 @@ def FirschingF374225Polytopality : Prop :=
 def Claim.firschingF374225Polytopality : Prop :=
   FirschingF374225Polytopality
 
-end TruthMines.Results.FirschingPolytopality
+end TruthMines.Geometry.NeighborlySpherePolytopality
