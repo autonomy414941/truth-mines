@@ -30,7 +30,7 @@ namespace TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 
 private theorem circleRadius_lintegral {g:ℝ→ℝ≥0∞}(hg:Measurable g):
     (∫⁻ z:E₂,g ‖z‖)=∫⁻ r in Ioi (0:ℝ),ENNReal.ofReal (2*Real.pi*r)*g r:=by
-  rw [lintegral_radialOrbit (k:=0) (hg.comp continuous_norm.measurable)]
+  rw [lintegral_radialOrbit (k:=0) (f:=fun z:E₂=>g ‖z‖) (hg.comp continuous_norm.measurable)]
   apply lintegral_congr_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
   rw [radialOrbit_lintegral_eq _ (hg.comp continuous_norm.measurable)]
@@ -76,14 +76,18 @@ private theorem weightedFlat_iterated (R:ℝ){g:E₂→ℝ≥0∞}(hg:Measurable
       rw [H]
       by_cases hy:0<p.2
       · have K:microscopicEuclidean p∈flatUpperHalfDisk R:=⟨hb,hy⟩
-        exact (indicator_of_mem K _).symm
+        unfold Q
+        rw [indicator_of_mem K]
+        rfl
       · have K:microscopicEuclidean p∉flatUpperHalfDisk R:=fun h=>hy h.2
         rw [show Q (microscopicEuclidean p)=0 from indicator_of_notMem K _,
           ENNReal.ofReal_eq_zero.mpr (le_of_not_gt hy),zero_mul]
     · have K:microscopicEuclidean p∉flatUpperHalfDisk R:=fun h=>hb h.1
       rw [show P p=0 from indicator_of_notMem hb _,mul_zero,
         show Q (microscopicEuclidean p)=0 from indicator_of_notMem K _]
-  rw [E,microscopicMeasureEquiv_preserving.lintegral_comp hQ,show Q=(flatUpperHalfDisk R).indicator
+  rw [E]
+  change (∫⁻ p:OrbitPlane,Q (microscopicMeasureEquiv p))=_
+  rw [microscopicMeasureEquiv_preserving.lintegral_comp hQ,show Q=(flatUpperHalfDisk R).indicator
     (fun z=>ENNReal.ofReal (z 1)*g z) from rfl,lintegral_indicator (flatUpperHalfDisk_measurable R)]
 
 /-- The actual tangential-first meridional projection of the
@@ -128,7 +132,8 @@ theorem axisHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurable
   apply lintegral_mono
   intro x
   have hm:Measurable (fun y:ℝ=>P (x,y)):=Pm.comp (measurable_const.prodMk measurable_id)
-  rw [show (fun z:E₂=>F (z,x))=(fun z=>P (x,‖z‖)) from rfl,circleRadius_lintegral hm,
+  change (∫⁻ z:E₂,P (x,‖z‖))≤ENNReal.ofReal (2*Real.pi)*(∫⁻ y:ℝ,ENNReal.ofReal y*P (x,y))
+  rw [circleRadius_lintegral hm,
     ←lintegral_const_mul _ (measurable_id.ennreal_ofReal.mul hm)]
   simp_rw [ENNReal.ofReal_mul (by positivity:0≤2*Real.pi),mul_assoc]
   exact setLIntegral_le_lintegral _ _
@@ -156,7 +161,8 @@ private theorem split22_eq (z:E₄):euclideanTwoBlockSplit 2 2 z=(radialProj22Le
 
 /-- True two-circle Haar bound; the first radial Jacobian is
 bounded by the radius of the actual centered Euclidean ball. -/
-theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurable g){R:ℝ}(hR:0<R):
+set_option maxHeartbeats 800000 in
+theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurable g){R:ℝ}(_hR:0<R):
     (∫⁻ z in ball (0:E₄) R,g (cornerHaarFlatPoint z))≤
       ENNReal.ofReal ((2*Real.pi)^2*R)*(∫⁻ z in flatUpperHalfDisk R,ENNReal.ofReal (z 1)*g z):=by
   let P:=centeredFlatCut R g
@@ -180,7 +186,8 @@ theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurab
   have Hm:Measurable H:=((measurable_const.mul measurable_snd).ennreal_ofReal.mul Pm).lintegral_prod_right'
   have E:(fun z:E₂=>∫⁻ w:E₂,F (z,w))=fun z=>H ‖z‖:=by
     funext z
-    exact circleRadius_lintegral (Pm.comp (measurable_const.prodMk measurable_id))
+    change (∫⁻ w:E₂,P (‖z‖,‖w‖))=H ‖z‖
+    exact circleRadius_lintegral (g:=fun y=>P (‖z‖,y)) (Pm.comp (measurable_const.prodMk measurable_id))
   rw [E,circleRadius_lintegral Hm]
   have hPm:Measurable (fun p:OrbitPlane=>ENNReal.ofReal p.2*P p):=
     measurable_snd.ennreal_ofReal.mul Pm
