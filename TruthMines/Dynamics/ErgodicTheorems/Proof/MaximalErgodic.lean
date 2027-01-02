@@ -1,10 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Dynamics.BirkhoffSum.Average
-public import Mathlib.Dynamics.Ergodic.MeasurePreserving
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import TruthMines.Dynamics.ErgodicTheorems.Statement
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Hopf Maximal Ergodic Theorem
@@ -13,10 +11,9 @@ This module proves the Hopf Maximal Ergodic Theorem via Garsia's elementary
 1965 argument, together with its infinite-horizon monotone limit and
 invariant-set / threshold corollaries for upper and lower Birkhoff averages.
 
-## Main definitions
+## Vocabulary
 
-* `nonnegMaxBirkhoffSum`: for `n : ℕ`, the nonnegative maximal partial sum
-  `max_{0 ≤ k ≤ n} birkhoffSum T f k x`.
+Uses `nonnegMaxBirkhoffSum` defined in `TruthMines.Dynamics.ErgodicTheorems.Statement`.
 
 ## Main theorems
 
@@ -47,7 +44,7 @@ invariant-set / threshold corollaries for upper and lower Birkhoff averages.
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
-namespace TruthMines.Core.Dynamics.Ergodic
+namespace TruthMines.Dynamics.ErgodicTheorems
 
 section AlgebraicHelpers
 
@@ -75,11 +72,6 @@ theorem zero_le_birkhoffSum_sub_const_iff {T : α → α} {f : α → ℝ} {a : 
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by omega))
   rw [birkhoffSum_sub_const, sub_nonneg, birkhoffAverage, smul_eq_mul, inv_mul_eq_div,
     le_div_iff₀ hn_pos, mul_comm]
-
-/-- Garsia's nonnegative maximal partial sum `max_{0 ≤ k ≤ n} birkhoffSum T f k x`. -/
-def nonnegMaxBirkhoffSum (T : α → α) (f : α → ℝ) : ℕ → α → ℝ
-  | 0, _ => 0
-  | n + 1, x => max (nonnegMaxBirkhoffSum T f n x) (birkhoffSum T f (n + 1) x)
 
 @[simp]
 theorem nonnegMaxBirkhoffSum_zero (T : α → α) (f : α → ℝ) (x : α) :
@@ -596,4 +588,4 @@ theorem hopf_maximal_ergodic_threshold_lt (hT : MeasurePreserving T μ μ) {f : 
 
 end InvariantThreshold
 
-end TruthMines.Core.Dynamics.Ergodic
+end TruthMines.Dynamics.ErgodicTheorems

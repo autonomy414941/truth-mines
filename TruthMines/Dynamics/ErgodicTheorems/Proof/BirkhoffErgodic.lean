@@ -1,15 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Dynamics.Ergodic.Function
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
-public import Mathlib.Topology.Instances.EReal.Lemmas
-public import TruthMines.Core.Dynamics.Ergodic.MaximalErgodic
+public import TruthMines.Dynamics.ErgodicTheorems.Statement
+import TruthMines.Dynamics.ErgodicTheorems.Proof.MaximalErgodic
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
 # Birkhoff's Pointwise Ergodic Theorem
@@ -47,7 +44,7 @@ visit-frequency corollary.
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
-namespace TruthMines.Core.Dynamics.Ergodic
+namespace TruthMines.Dynamics.ErgodicTheorems
 
 section InvariantsHelpers
 
@@ -875,4 +872,4 @@ theorem ae_tendsto_visitFrequency_prob_of_ergodic [IsProbabilityMeasure μ]
 
 end ErgodicSpecializations
 
-end TruthMines.Core.Dynamics.Ergodic
+end TruthMines.Dynamics.ErgodicTheorems
