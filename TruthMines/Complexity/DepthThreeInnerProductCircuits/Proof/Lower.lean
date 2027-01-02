@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.InnerProductDepthThree.Statement
+public import TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement
 
 /-!
 # Adaptive Pair-Pruned Satisfiability Coding Lower Bounds for Inner Product
@@ -23,7 +23,7 @@ arrival permutations `π ∈ Perm (Fin (2n))`.
 
 open scoped BigOperators
 
-namespace TruthMines.Results.InnerProductDepthThree
+namespace TruthMines.Complexity.DepthThreeInnerProductCircuits
 
 section PermOrder
 
@@ -1774,4 +1774,4 @@ theorem innerProduct_sigma3_all_k_lower_proof {k n : ℕ} (hk2 : 2 ≤ k) (_hn :
 
 end MainLower
 
-end TruthMines.Results.InnerProductDepthThree
+end TruthMines.Complexity.DepthThreeInnerProductCircuits

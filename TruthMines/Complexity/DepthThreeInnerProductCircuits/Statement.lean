@@ -17,7 +17,7 @@ lower-bound (`k = 3` and all `k ≥ 2`) and upper-bound (`k = 3`) claims.
 
 @[expose] public section
 
-namespace TruthMines.Results.InnerProductDepthThree
+namespace TruthMines.Complexity.DepthThreeInnerProductCircuits
 
 /-- The `2n` input variables of `IP_n`: `(i, false)` represents `x_i` and
 `(i, true)` represents `y_i`. -/
@@ -92,4 +92,4 @@ def Claim.innerProduct_sigma3_three_upper : Prop :=
       C.IsSigma3K 3 ∧ C.ComputesIP n ∧ (∀ F ∈ C, F.card ≤ 2 * n) ∧
       C.length ≤ (n + 1) ^ 3 * 2 ^ (n / 2)
 
-end TruthMines.Results.InnerProductDepthThree
+end TruthMines.Complexity.DepthThreeInnerProductCircuits
