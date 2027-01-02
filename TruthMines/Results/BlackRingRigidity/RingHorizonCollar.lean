@@ -2469,6 +2469,7 @@ a two-sided horizon tube whose exterior flow is isometric. -/
 theorem exists_tHorizonTube (hν : 0 < ν) (hν1 : ν < 1)
     (h : StationaryVacuum ν g U) (hi : HorizonInput ν g) :
     ∃ δ : ℝ, 0 < δ ∧ 0 < 1 - δ ∧ 1 + δ < ν⁻¹ ∧
+      ToroidalSweep.band ν (1 - δ) (1 + δ) ⊆ coords ⁻¹' U ∧
       ∃ Z : VecField5,
         ContDiffOn ℝ ∞ Z (ToroidalSweep.band ν (1 - δ) (1 + δ)) ∧
         stationaryOn Z (ToroidalSweep.band ν (1 - δ) (1 + δ)) ∧
@@ -2526,7 +2527,8 @@ theorem exists_tHorizonTube (hν : 0 < ν) (hν1 : ν < 1)
     exact hk _ ⟨hy'.1, (D.side hy'.1).mp hy.1, (abs_lt.mp hy'.2).2⟩
   have hsub_ext : ToroidalSweep.band ν 1 (1 + δ) ⊆ ToroidalSweep.band ν (1 - δ) (1 + δ) :=
     fun _ hy => ⟨(sub_lt_self _ hδ).trans hy.1, hy.2⟩
-  refine ⟨δ, hδ, hδ1, hδu, T.extend V, hg.field.mono hsub,
+  refine ⟨δ, hδ, hδ1, hδu, (hsub.trans hu).trans inter_subset_left,
+    T.extend V, hg.field.mono hsub,
     fun _ hx => hz _ (hu_cut (hsub hx)),
     ⟨(hg.field.mono hsub).mono hsub_ext,
       fun _ hx => hz _ (hu_cut (hsub (hsub_ext hx))), he⟩,
