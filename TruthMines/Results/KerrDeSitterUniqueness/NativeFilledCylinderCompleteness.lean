@@ -87,8 +87,7 @@ Riemannian emetric construction. -/
 theorem filledCylinder_complete_of_time_distance
     [IsContinuousRiemannianBundle CylinderModel (fun z:FilledCylinder=>TangentSpace IX z)]
     {m:ℝ}(h:∀x y:FilledCylinder,ENNReal.ofReal (Real.exp m*|y.1-x.1|)≤riemannianEDist IX x y):
-    letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
-    CompleteSpace FilledCylinder:=by
+    @CompleteSpace FilledCylinder (EMetricSpace.ofRiemannianMetric IX FilledCylinder).toUniformSpace:=by
   let d:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
   change @CompleteSpace FilledCylinder d.toUniformSpace
   apply @EMetric.complete_of_cauchySeq_tendsto FilledCylinder d.toPseudoEMetricSpace
@@ -114,8 +113,7 @@ theorem filledCylinder_conditional_complete
     (hG:∀z∈principalCylinderSet,G.form z=cylinderPolarForm F false z)
     (hσ:∀q∈(univ:Set ℝ)×ˢ Ioo 0 (Real.pi/2),m≤F.sigmaField q)
     (hmatch:∀z:FilledCylinder,∀u:TangentSpace IX z,‖u‖^2=G.form z u u):
-    letI:EMetricSpace FilledCylinder:=EMetricSpace.ofRiemannianMetric IX FilledCylinder
-    CompleteSpace FilledCylinder:=
+    @CompleteSpace FilledCylinder (EMetricSpace.ofRiemannianMetric IX FilledCylinder).toUniformSpace:=
   filledCylinder_complete_of_time_distance (filledCylinder_time_riemannianEDist_lower F G hG hσ hmatch)
 
 /-- The genuine unbounded time coordinate forces arbitrarily large
