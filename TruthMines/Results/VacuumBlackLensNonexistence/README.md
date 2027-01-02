@@ -93,35 +93,28 @@ torus-gluing label, exterior simple-connectivity hypothesis, regular-orbit Killi
 signature hypothesis, or corner-finiteness hypothesis is assumed in
 `SmoothVacuumBlackHoleExterior`.
 
-### Sharpness of the partial Cauchy slice / cocompactness condition (informal remarks, not formalized in Lean)
+### Role of the partial Cauchy slice / cocompactness condition (informal remarks, not formalized in Lean)
 
 The following informal, non-machine-checked remarks clarify the geometric role of the
 transverse partial Cauchy slice hypothesis (`Σ` with compact core `Σ \ ℳ_ext` and horizon
 collar) alongside `(M, g)` Ricci-flat, the asymptotically flat end, global hyperbolicity of
 `ℰ`, and a single connected future Killing horizon `ℋ⁺`:
 
-* **Nondegenerate multi-horizon omission (`κ > 0`, Black Saturn modulo global hyperbolicity of
-  `ℰ₀`):** In the balanced Elvang–Figueras Black Saturn spacetime (`arXiv:hep-th/0701035`),
-  Chruściel–Eckstein–Szybka (`arXiv:1007.3668`) prove exterior smoothness on `ℰ₀` and smooth
-  extension across two disjoint nondegenerate Killing horizons `ℋ₁ ≅ ℝ × S³` and
-  `ℋ₂ ≅ ℝ × S¹ × S²` — for example `c₂ = q = 0`, `k = 1`,
+* **Nondegenerate multi-horizon omission (`κ > 0`, Black Saturn conditional on global
+  hyperbolicity of `ℰ₀`):** In the balanced Elvang–Figueras Black Saturn spacetime
+  (`arXiv:hep-th/0701035`), Chruściel–Eckstein–Szybka (`arXiv:1007.3668`) prove exterior
+  smoothness on `ℰ₀` and smooth extension across two disjoint nondegenerate Killing horizons
+  `ℋ₁ ≅ ℝ × S³` and `ℋ₂ ≅ ℝ × S¹ × S²` — for example `c₂ = q = 0`, `k = 1`,
   `(a₁, a₅, a₄, a₃, a₂) = (0, 3/7, 9/16, 7/8, 1)`, `c₁² = 147/64` — while explicitly leaving
   global hyperbolicity of `ℰ₀` unproved (`arXiv:1007.3668`, p. 3), and Szybka
-  (`arXiv:1102.3942`) establishes stable causality of `ℰ₀` (`t` temporal for `c₂ = 0`). In
-  adapted Eddington–Finkelstein horizon collars (`g(∂_{v̂}, ∂_{v̂}) = 0`,
-  `g(∂_{v̂}, ∂_{ρ_i}) = 1`, `v̂ = t + h_i(ρ_i)`), future-directed causal vectors satisfy
-  `|dρ_i(X)| ≤ C₀ ρ_i dv̂(X)`, preventing causal curves of bounded `t`-span `A` starting in
-  `{ρ_i ≥ ε}` from approaching `ℋ_i` (`ρ_i ≥ ε e^{-C₀(A + 2B)}`); combined with asymptotic
-  flatness at large `r`, relative compactness of `ℰ₀ / ℝ` away from `ℋ₁ ∪ ℋ₂` and infinity,
-  and temporality of `t` (`arXiv:1102.3942`), causal curves between `p` and `q` remain in a
-  single compact set with uniform `t`-parameterized Lipschitz bounds, yielding compact causal
-  diamonds by Arzelà–Ascoli. Conditional on global hyperbolicity of `ℰ₀` (supported by this
-  collar-confinement sketch, though neither proved in `arXiv:1007.3668` nor formalized in
-  Lean), taking `M` to be `ℰ₀` plus a small two-sided collar of only one horizon component
-  (`ℋ₁` or `ℋ₂`) produces a smooth Ricci-flat 5D spacetime with `ℰ = ℰ₀` and a single
-  connected nondegenerate Killing horizon (`κ > 0`) carrying the extra exterior axis rod
-  structure of the omitted component, where no slice `Σ` with compact core exists for any
-  `R_end` and `endChart` because `(ℰ ∪ ℋ⁺) / ℝ` is non-cocompact outside the asymptotic end.
+  (`arXiv:1102.3942`) proves stable causality of `ℰ₀` (`t` temporal for `c₂ = 0`) without
+  establishing compact causal diamonds. Conditional on `ℰ₀` also having compact causal diamonds
+  (a property neither proved in `arXiv:1007.3668` or `arXiv:1102.3942` nor formalized in Lean),
+  taking `M` to be `ℰ₀` plus a small two-sided collar of only one horizon component (`ℋ₁` or
+  `ℋ₂`) would yield a smooth Ricci-flat 5D spacetime with `ℰ = ℰ₀` and a single connected
+  nondegenerate Killing horizon (`κ > 0`) retaining the extra exterior axis rod structure of
+  the omitted component, where no slice `Σ` with compact core exists for any `R_end` and
+  `endChart` because `(ℰ ∪ ℋ⁺) / ℝ` is non-cocompact outside the asymptotic end.
 * **Fixed-`R_end` end section compatibility (`κ ≥ 0`):** On equal-spin Myers–Perry exteriors
   (`κ > 0` or `κ = 0`), composing `endChart` with a compactly supported radial time shift
   `Ψ(x⁰, x) = Ψ₀(x⁰ + f(r), x)` (`f ∈ C_c^∞((R_end, ∞))`) unconditionally preserves all end,
@@ -286,17 +279,21 @@ files) — were audited directly against `SmoothVacuumBlackHoleExterior` and
   `VacuumBlackLensNonexistence` stops at horizon topology (`S³` or `S¹ × S²`, excluding
   `L(p, q)` for `p ≥ 2`) and exact slice fixed-point counts (`0` and `1`), and does not
   formalize Pomeransky–Sen'kov realization or Mazur isometric uniqueness.
-* **Local regularity hypotheses and external theorems vs. self-contained Lean derivation:**
-  Wen `v2.0.0` Theorem 1 Condition 3 explicitly assumes absence of orbifold points, primitive
-  `2π` period with elementary flatness on each axis, unimodular determinant `|det| = 1` at
-  ordinary corners, and a compact truncated orbit-surface core (with collar attachment before
-  extremal conformal collapse), alongside a compact spacelike cut meeting each generator of
-  `ℋ⁺` transversely once; Supplement §§I.2 and I.4 invoke external theorems of Chruściel
-  (`arXiv:0812.3424`, Thm. 3.1) for topological censorship, Bernal–Sánchez
-  (`arXiv:gr-qc/0401112`, Thm. 1.1) and Chruściel–Galloway (`arXiv:1004.0513`, Thm. 2.5) for
-  positivity of the projected lapse `N² > 0`, and Kunduri–Lucietti (`arXiv:0806.2051`) /
-  Figueras–Lucietti (`arXiv:0906.5565`) for the extremal near-horizon profile. In contrast,
-  this package derives every one of those interior and boundary properties inside the Lean 4
+* **Assumed slice/collar data vs. derived local regularity and external theorems:**
+  Like `SmoothVacuumBlackHoleExterior` (which assumes the compact slice core `Σ \ ℳ_ext`, the
+  compact horizon cross-section `H`, and the smooth equivariant collar `sliceCollar`), Wen
+  `v2.0.0` Theorem 1 Conditions 2–3 assume global hyperbolicity, a compact truncated
+  orbit-surface core (with collar attachment before extremal conformal collapse), and a compact
+  spacelike cut meeting each generator of `ℋ⁺` transversely once. Beyond those shared slice and
+  horizon-cut assumptions, Wen `v2.0.0` Theorem 1 Condition 3 additionally assumes absence of
+  orbifold points, primitive `2π` period with elementary flatness on each axis, and unimodular
+  determinant `|det| = 1` at ordinary corners, while Supplement §§I.2 and I.4 invoke external
+  theorems of Chruściel (`arXiv:0812.3424`, Thm. 3.1) for topological censorship,
+  Bernal–Sánchez (`arXiv:gr-qc/0401112`, Thm. 1.1) and Chruściel–Galloway (`arXiv:1004.0513`,
+  Thm. 2.5) for positivity of the projected lapse `N² > 0`, and Kunduri–Lucietti
+  (`arXiv:0806.2051`) / Figueras–Lucietti (`arXiv:0906.5565`) for the extremal near-horizon
+  profile. In contrast, this package derives those additional isotropy, axis/corner regularity,
+  simple-connectivity, Gram-signature, and extremal near-horizon properties inside the Lean 4
   kernel directly from `SmoothVacuumBlackHoleExterior` and `Ric(g) = 0`:
 
 | Geometric property | Wen `v2.0.0` status | Status in `VacuumBlackLensNonexistence` (Lean 4) |
@@ -321,7 +318,7 @@ files) — were audited directly against `SmoothVacuumBlackHoleExterior` and
 * H. Elvang and P. Figueras, *Black Saturn*, JHEP 05 (2007) 050 (`arXiv:hep-th/0701035`).
 * P. T. Chruściel, M. Eckstein, and S. J. Szybka, *On smoothness of black Saturns*,
   JHEP 11 (2010) 048 (`arXiv:1007.3668`).
-* S. J. Szybka, *Stable causality of Black Saturn*, JHEP 05 (2011) 052 (`arXiv:1102.3942`).
+* S. J. Szybka, *Stable causality of Black Saturns*, JHEP 05 (2011) 052 (`arXiv:1102.3942`).
 * A. A. Pomeransky and R. A. Sen'kov, *Black ring with two angular momenta*,
   `arXiv:hep-th/0612005` (2006).
 * Y. Chen, K. Hong, and E. Teo, *Unbalanced Pomeransky–Sen'kov black ring*,
