@@ -110,6 +110,10 @@ theorem staticBoundaryReciprocal_const_on_component
     have h₂ := hmax hp₀
     have h₃ := hmin hq
     have h₄ := hmax hq
+    change u p ≤ u p₀ at h₁
+    change u p₀ ≤ u r at h₂
+    change u p ≤ u q at h₃
+    change u q ≤ u r at h₄
     exact hne (by linarith)
   have hcom : connectedComponent p = C := (connectedComponent_eq hp).symm
   have hr' : r∈connectedComponent p := by rw [hcom]; exact hr
