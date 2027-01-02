@@ -46,7 +46,8 @@ private theorem area_local_lipschitz_subseq (q:ℕ→AreaUnitInterval→OrbitPla
   have hc(n:ℕ):ContinuousOn (q n) K:=by
     have h : LipschitzOnWith ⟨L,hL⟩ (q n) K:=
       LipschitzOnWith.of_dist_le_mul (fun s hs t ht=>by
-        simpa only [NNReal.coe_mk,Subtype.dist_eq,Real.dist_eq] using hlip n s t hs ht)
+        change dist (q n s) (q n t) ≤ L * dist s t
+        simpa only [Subtype.dist_eq,Real.dist_eq] using hlip n s t hs ht)
     exact h.continuousOn
   let F₀(n:ℕ):C(K,OrbitPlane):=⟨fun s=>q n s,(hc n).domRestrict⟩
   let F(n:ℕ):K→ᵇOrbitPlane:=BoundedContinuousFunction.mkOfCompact (F₀ n)
@@ -85,7 +86,7 @@ private theorem area_local_lipschitz_subseq (q:ℕ→AreaUnitInterval→OrbitPla
   apply Metric.tendstoUniformlyOn_iff.mpr
   intro ε he
   filter_upwards [HU ε he] with n hn s hs
-  have U:u s=v ⟨s,hs⟩:=dif_pos hs
+  have U:u s=v ⟨s,hs⟩:=dite_eq_left hs
   rw [U]
   exact hn ⟨s,hs⟩
 
@@ -158,7 +159,7 @@ theorem area_unitInterval_local_uniform_subsequence
   let idx(s:AreaUnitInterval):ℕ:=if hs:s∈O then Classical.choose (cover s hs) else 0
   have idxMem(s:AreaUnitInterval)(hs:s∈O):s∈K (idx s):=by
     unfold idx
-    rw [dif_pos hs]
+    rw [dite_eq_left hs]
     exact Classical.choose_spec (cover s hs)
   let w(s:AreaUnitInterval):OrbitPlane:=v (idx s) s
   have glue(m:ℕ):EqOn w (v m) (K m):=by
