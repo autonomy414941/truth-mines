@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "alternating-cycle-sperner-capacity",
+  "title": "Sperner capacity of alternating odd cycles",
+  "problem_id": "Csonka and Simonyi, arXiv:2312.09224v1, Section 5, Problem 3",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.SpernerCapacity.Statement",
+      "claim": "TruthMines.Combinatorics.SpernerCapacity.Claim.tendsto_capacity",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SpernerCapacity.Statement",
+      "claim": "TruthMines.Combinatorics.SpernerCapacity.Claim.rate_le",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SpernerCapacity.Statement",
+      "claim": "TruthMines.Combinatorics.SpernerCapacity.Claim.finite_bound",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.SpernerCapacity.Statement",
+      "claim": "TruthMines.Combinatorics.SpernerCapacity.Claim.alternating",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.SpernerCapacity.Proof.Construction"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2312.09224v1",
+      "locator": "Bence Csonka and Gábor Simonyi, 2023-12-14, Definitions 8–10, 12, Section 5 Problem 3"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1109/TIT.2024.3394775",
+      "locator": "Csonka and Simonyi, Shannon Capacity, Lovász Theta Number and the Mycielski Construction"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/3a2289a7b78eb11816352f93f3dd73d6f8ec462a",
+      "locator": "Original accepted PR #628, proof and source correspondence"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/AlternatingSperner",
+      "locator": "Canonical legacy package immediately before migration"
+    }
+  ],
+  "posed_by": [
+    "Bence Csonka",
+    "Gábor Simonyi"
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #628)"
+  ]
+}
