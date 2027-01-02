@@ -76,17 +76,18 @@ private theorem infiniteLapse_frame_scale {σ U V Y:E₂→ℝ} (θ:Plane→ℝ)
   let F:=infiniteLapseComparisonFields σ U V Y
   let a:=σ∘microscopicEuclidean
   let v:=V∘microscopicEuclidean
+  have hv0:0<v q:=v0
   have E:Real.exp (-F.k q)=Real.exp (-a q)/v q:=by
     change Real.exp (-(a q+Real.log (v q)))=_
     rw [show -(a q+Real.log (v q))= -a q-Real.log (v q) by ring,
-      Real.exp_sub,Real.exp_log v0]
+      Real.exp_sub,Real.exp_log hv0]
   change v q*tangentFrame 1 F.k θ q i=tangentFrame 1 a θ q i∧
     v q*normalFrame 1 F.k θ q i=normalFrame 1 a θ q i
   constructor
   · simp only [tangentFrame,E]
-    fin_cases i <;> norm_num <;> field_simp [v0.ne']
+    fin_cases i <;> norm_num <;> field_simp [hv0.ne']
   · simp only [normalFrame,E]
-    fin_cases i <;> norm_num <;> field_simp [v0.ne']
+    fin_cases i <;> norm_num <;> field_simp [hv0.ne']
 
 private theorem infiniteLapse_weighted_curvature {σ U V Y:E₂→ℝ} (θ:Plane→ℝ){q:Plane}
     (ha:DifferentiableAt ℝ (σ∘microscopicEuclidean) q)
@@ -104,12 +105,12 @@ private theorem infiniteLapse_weighted_curvature {σ U V Y:E₂→ℝ} (θ:Plane
   let T:=tangentFrame 1 a θ
   have sn(f:Plane→ℝ):v q*frameD (normalFrame 1 F.k θ) f q=frameD N f q:=by
     unfold frameD
-    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ v0 0).2,
-      (infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ v0 1).2]
+    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 0).2,
+      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 1).2]
   have st(f:Plane→ℝ):v q*frameD (tangentFrame 1 F.k θ) f q=frameD T f q:=by
     unfold frameD
-    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ v0 0).1,
-      (infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ v0 1).1]
+    rw [mul_add,←mul_assoc,←mul_assoc,(infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 0).1,
+      (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ v0 1).1]
   have hs(i:OrbitSlot):orbitD i F.k q=orbitD i a q+orbitD i (fun p=>Real.log (v p)) q:=
     directional_add_real _ ha (hv.log v0.ne')
   have hn:frameD N F.k q=frameD N a q+frameD N v q/v q:=by
@@ -187,7 +188,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
   let TA:=tangentFrame 1 F.k θ
   let H:=infiniteLapseMeanCurvature a v θ
   have im:∀ᶠ w in 𝓝 z,microscopicEuclidean (φ w)∈O:=
-    (microscopicEuclidean_smooth.continuous.comp_continuousAt reg.continuousAt).tendsto.eventually (Oo.mem_nhds hq)
+    (microscopicEuclidean_smooth.continuous.continuousAt.comp reg.continuousAt).tendsto.eventually (Oo.mem_nhds hq)
   have up:∀ᶠ w in 𝓝 z,0<u (φ w):=
     (dU.continuousAt.comp reg.continuousAt).eventually (eventually_gt_nhds u0)
   have vp:∀ᶠ w in 𝓝 z,0<v (φ w):=
@@ -200,8 +201,8 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
     rw [h]
     have e:framePlane (N (φ w))=v (φ w)•framePlane (NA (φ w)):=by
       apply Prod.ext
-      · exact (infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ hw 0).2.symm
-      · exact (infiniteLapse_frame_scale (σ:=σ)(U:=U)(Y:=Y) θ hw 1).2.symm
+      · exact (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ hw 0).2.symm
+      · exact (infiniteLapse_frame_scale (σ:=σ) (U:=U) (Y:=Y) θ hw 1).2.symm
     rw [e,smul_smul]
     rfl
   have orthF(w:Plane)(hu:0<u (φ w))(hv:0<v (φ w))
@@ -238,7 +239,7 @@ theorem infiniteLapseFlow_pointwise {O:Set E₂}(Oo:IsOpen O)
         change 2*(u (φ w)*v (φ w))*(frameD NA F.k (φ w)-frameD TA θ (φ w))*E w=_
         rw [show 2*(u (φ w)*v (φ w))*(frameD NA F.k (φ w)-frameD TA θ (φ w))=
           2*u (φ w)*(v (φ w)*(frameD NA F.k (φ w)-frameD TA θ (φ w))) by ring,
-          infiniteLapse_weighted_curvature (U:=U)(Y:=Y) θ
+          infiniteLapse_weighted_curvature (U:=U) (Y:=Y) θ
             ((ar _ hw).differentiableAt (by simp)) ((vr _ hw).differentiableAt (by simp)) pw]
   have Ep:0<E z:=squared_speed_positive (μ:=1) (by norm_num) nz
   have Epos:∀ᶠ w in 𝓝 z,0<E w:=
@@ -361,9 +362,9 @@ theorem infiniteLapseFlow_rates_of_family {O:Set E₂}(Oo:IsOpen O)
     (U0:0<U (microscopicEuclidean (φ z)))(V0:0<V (microscopicEuclidean (φ z)))
     (hs:physicalSubstaticSystemAt σ U V Y (microscopicEuclidean (φ z))):
     InfiniteLapseFlowRates σ U V Y φ z := by
+  have E:∀ᶠ w in 𝓝 z,w∈Ioo (0:ℝ) 1×ˢIoo (-δ) δ:=(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hz
   have Z:∀ᶠ w in 𝓝 z,w∈Icc (0:ℝ) 1×ˢIoo (-δ) δ:=
-    ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds hz).mono
-      (fun w hw=>⟨Ioo_subset_Icc_self hw.1,hw.2⟩)
+    E.mono (fun w hw=>⟨Ioo_subset_Icc_self hw.1,hw.2⟩)
   exact infiniteLapseFlow_pointwise Oo hσ hU hV hY hq U0 V0 hs
     (family.regular _ Z.self_of_nhds) (family.tangent_nonzero _ Z.self_of_nhds)
     (Z.mono fun w hw=>family.unit w hw) (Z.mono fun w hw=>family.orth w hw)
