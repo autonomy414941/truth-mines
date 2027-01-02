@@ -55,7 +55,7 @@ private theorem window_height_lower {F:Fields}{R c:ℝ}(hc:0<c)
     rw [abs_mul,abs_neg,abs_of_nonneg sn]
     have w0:0≤completionDensity F z:=(mul_nonneg hc.le sn).trans (hlo z hz)
     have V:|v.2|≤Real.sqrt ((1*v.1)^2+v.2^2):=by
-      rw [←Real.sqrt_sq_eq_abs];exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (sq_nonneg _))
+      rw [←Real.sqrt_sq_eq_abs];exact Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg _))
     have S:Real.sin z.2≤c⁻¹*|completionDensity F z|:=by
       rw [abs_of_nonneg w0,←div_eq_inv_mul]
       exact (le_div_iff₀ hc).2 (by linarith [hlo z hz])
@@ -75,8 +75,9 @@ private theorem window_vertical_upper {F:Fields}{R C:ℝ}(hC:0≤C)
   have reg(t:ℝ):ContDiffAt ℝ 1 γ t:=
     contDiffAt_const.prodMk (contDiffAt_const.add (contDiffAt_id.mul contDiffAt_const))
   have derivγ(t:ℝ):HasDerivAt γ (0,z-y) t:=by
-    exact (hasDerivAt_const t x).prodMk
-      (by simpa only [id_eq,one_mul] using ((hasDerivAt_id t).mul_const (z-y)).const_add y)
+    have H:HasDerivAt (fun t:ℝ=>y+t*(z-y)) (z-y) t:=by
+      simpa only [id_eq,one_mul] using ((hasDerivAt_id t).mul_const (z-y)).const_add y
+    exact (hasDerivAt_const t x).prodMk H
   have img:MapsTo γ (Icc 0 1) (finiteAreaStrip R):=by
     intro t ht
     exact ⟨hx,⟨by nlinarith only [mul_nonneg ht.1 (sub_nonneg.mpr hyz),hy],
@@ -88,7 +89,7 @@ private theorem window_vertical_upper {F:Fields}{R C:ℝ}(hC:0≤C)
   have speed(t:ℝ)(ht:t∈Icc 0 1):areaSpeed 1 F (γ t) (deriv γ t)≤
       C*(z-y)*Real.sin (y+t*(z-y)):=by
     rw [(derivγ t).deriv,areaSpeed]
-    change |completionDensity F (γ t)|*Real.sqrt ((1*(0:ℝ))^2+(z-y)^2)≤_
+    change |completionDensity F (γ t)| * Real.sqrt ((1*(0:ℝ))^2+(z-y)^2)≤_
     rw [abs_of_nonneg (hw _ (img ht)).1]
     simp only [mul_zero,zero_pow (by norm_num:2≠0),zero_add,Real.sqrt_sq_eq_abs,
       abs_of_nonneg (sub_nonneg.mpr hyz)]
@@ -140,9 +141,22 @@ private theorem window_axis_zero {F:Fields}{R y C:ℝ}
     change F.axial (γ t)*Real.exp (F.conformal (γ t))=0 at H
     exact (mul_eq_zero.mp H).resolve_right (Real.exp_ne_zero _)
   have H:=areaDistance_le (HasAreaChain.arc (μ:=1) (F:=F) γ (fun t _=>reg t) img)
-  rw [areaArcLength_axis hAx,show γ 0=(x,y) by simp [γ],show γ 1=(x',y) by simp [γ]] at H
+  rw [areaArcLength_axis hAx,show γ 0=(x,y) by simp [γ],show γ 1=(x',y) by simp [γ] ] at H
   unfold finiteAreaDistance
   rw [le_antisymm H bot_le,ENNReal.toReal_zero]
+
+private theorem window_triangle {F:Fields}{R:ℝ}
+    (hF:ContinuousOn (completionDensity F) (finiteAreaStrip R))
+    {p q r:OrbitPlane}(hp:p∈finiteAreaStrip R)(hq:q∈finiteAreaStrip R)
+    (hr:r∈finiteAreaStrip R):
+    finiteAreaDistance 1 F (finiteAreaStrip R) p r≤
+      finiteAreaDistance 1 F (finiteAreaStrip R) p q+finiteAreaDistance 1 F (finiteAreaStrip R) q r:=by
+  have A:=window_distance_finite hF hp hq
+  have B:=window_distance_finite hF hq hr
+  have T:=ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨A,B⟩)
+    (areaDistance_triangle 1 F (finiteAreaStrip R) p q r)
+  rw [ENNReal.toReal_add A B] at T
+  exact T
 
 private theorem window_pole_upper {F:Fields}{R c C:ℝ}(hc:0<c)(hC:0≤C)(hR:0<R)
     (hF:ContinuousOn (completionDensity F) (finiteAreaStrip R))
@@ -163,10 +177,8 @@ private theorem window_pole_upper {F:Fields}{R c C:ℝ}(hc:0<c)(hC:0≤C)(hR:0<R
   have B:=window_axis_zero (F:=F) (R:=R) (Or.inr rfl) hW hp.1 hx
   have N:=window_vertical_upper hC hF hW hp.1 le_rfl hp.2.1 hp.2.2
   have S:=window_vertical_upper hC hF hW hp.1 hp.2.1 hp.2.2 le_rfl
-  have T:=finiteAreaDistance_triangle (μ:=1) ((convex_Icc (-R) R).prod (convex_Icc 0 Real.pi))
-    (isCompact_Icc.prod isCompact_Icc) hF hN0 hN hp
-  have U:=finiteAreaDistance_triangle (μ:=1) ((convex_Icc (-R) R).prod (convex_Icc 0 Real.pi))
-    (isCompact_Icc.prod isCompact_Icc) hF hp hS hS0
+  have T:=window_triangle hF hN0 hN hp
+  have U:=window_triangle hF hp hS hS0
   rw [Real.cos_zero] at N
   rw [Real.cos_pi] at S
   constructor <;> linarith
