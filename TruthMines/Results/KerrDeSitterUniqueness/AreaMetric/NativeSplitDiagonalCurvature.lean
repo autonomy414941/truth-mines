@@ -90,15 +90,16 @@ private theorem splitDiagonal_metric_partial {R₂:ℝ}{α f:ℝ→ℝ}
   rw [E.fderiv_eq]
   have dz:(f p.1)≠0:=(Fpos _ hz).ne'
   have D1:deriv (fun t=>R₂/f t) p.1 = -R₂*deriv f p.1/(f p.1)^2 := by
-    rw [deriv_const_div R₂ df dz]
-    ring
+    exact deriv_const_div R₂ df dz
   have D2:deriv (fun t=>α t^2) p.1 = 2*α p.1*deriv α p.1 := by
-    rw [deriv_pow da]
-    ring
+    rw [deriv_fun_pow da]
+    norm_num
   have P1:=split_partial_fst ((differentiableAt_const R₂).div df dz) k
   have P2:=split_partial_fst (da.pow 2) k
-  change fderiv ℝ (fun w:OrbitPlane=>R₂/f w.1) p (planarBasis k) = _ at P1
-  change fderiv ℝ (fun w:OrbitPlane=>α w.1^2) p (planarBasis k) = _ at P2
+  change fderiv ℝ (fun w:OrbitPlane=>R₂/f w.1) p (planarBasis k) =
+    (if k=0 then deriv (fun t=>R₂/f t) p.1 else 0) at P1
+  change fderiv ℝ (fun w:OrbitPlane=>α w.1^2) p (planarBasis k) =
+    (if k=0 then deriv (fun t=>α t^2) p.1 else 0) at P2
   rw [D1] at P1
   rw [D2] at P2
   fin_cases i <;> fin_cases j
@@ -154,12 +155,13 @@ private theorem splitDiagonalSymbols_deriv {R₂:ℝ}{α f:ℝ→ℝ}
   have H0:HasDerivAt (fun t=>-(deriv f t)/(2*f t))
       (-(deriv (deriv f) z*f z-(deriv f z)^2)/(2*(f z)^2)) z := by
     convert (ddf.hasDerivAt.neg.div (df.hasDerivAt.const_mul 2) (by positivity)) using 1
+    simp only [Pi.neg_apply]
     field_simp [F.ne']
     ring
   have H1:HasDerivAt (fun t=>-(f t*α t*deriv α t)/R₂)
       (-(deriv f z*α z*deriv α z+f z*(deriv α z)^2+f z*α z*deriv (deriv α) z)/R₂) z := by
     convert (((df.hasDerivAt.mul da.hasDerivAt).mul dda.hasDerivAt).neg.div_const R₂) using 1
-    simp only [Pi.mul_apply,Pi.neg_apply]
+    simp only [Pi.mul_apply]
     ring
   have H2:HasDerivAt (fun t=>deriv α t/α t)
       ((deriv (deriv α) z*α z-(deriv α z)^2)/(α z)^2) z := by
