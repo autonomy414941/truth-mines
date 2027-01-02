@@ -71,8 +71,8 @@ theorem diskMean_deviation_five {R M:ℝ}(hR:0<R)(_hM:0≤M)
 /-- Local quantitative Morrey estimate on an actual inner disk.
 The ordinary fifth power gradient moment is an integrable moment,
 not a total integral convention for divergent functions. -/
-theorem disk_morrey_five_local {R M:ℝ}(hR:0<R)(hM:0≤M)(c:Plane):
-    ∃C:ℝ≥0,∀u:Plane→ℝ,
+theorem disk_morrey_five_local_uniform_center {R M:ℝ}(hR:0<R)(hM:0≤M):
+    ∃C:ℝ≥0,∀(c:Plane)(u:Plane→ℝ),
       ContDiffOn ℝ ∞ u (ball c (2*R))→
       IntegrableOn (fun y=>‖fderiv ℝ u y‖^(5:ℝ)) (ball c (2*R))→
       (∫ y in ball c (2*R),‖fderiv ℝ u y‖^(5:ℝ))≤M→
@@ -81,7 +81,7 @@ theorem disk_morrey_five_local {R M:ℝ}(hR:0<R)(hM:0≤M)(c:Plane):
     mul_nonneg (mul_nonneg (by norm_num) morreyFiveDeviationConstant_nonneg)
       (Real.rpow_nonneg hM _)⟩
   refine ⟨C,?_⟩
-  intro u hu hInt hMoment
+  intro c u hu hInt hMoment
   let b:ContDiffBump c:=⟨7*R/4,15*R/8,by positivity,by linarith⟩
   let g:Plane→ℝ:=fun x=>b x*u x
   have hg:ContDiff ℝ ∞ g:=by
@@ -161,6 +161,16 @@ theorem disk_morrey_five_local {R M:ℝ}(hR:0<R)(hM:0≤M)(c:Plane):
   refine H.trans ((add_le_add Hx Hy).trans_eq ?_)
   change _=2*morreyFiveDeviationConstant*M^(1/5:ℝ)*d^(3/5:ℝ)
   ring
+
+/-- Fixed-center form of the uniform estimate. -/
+theorem disk_morrey_five_local {R M:ℝ}(hR:0<R)(hM:0≤M)(c:Plane):
+    ∃C:ℝ≥0,∀u:Plane→ℝ,
+      ContDiffOn ℝ ∞ u (ball c (2*R))→
+      IntegrableOn (fun y=>‖fderiv ℝ u y‖^(5:ℝ)) (ball c (2*R))→
+      (∫ y in ball c (2*R),‖fderiv ℝ u y‖^(5:ℝ))≤M→
+      HolderOnWith C (3/5:ℝ≥0) u (closedBall c (R/4)):=by
+  obtain ⟨C,H⟩:=disk_morrey_five_local_uniform_center hR hM
+  exact ⟨C,H c⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.LocalDisk
 end

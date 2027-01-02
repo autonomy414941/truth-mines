@@ -152,15 +152,15 @@ private theorem reflection_moment_bound (e:E₂≃ᵐ E₂)
   rw [hcover,Eq] at J
   linarith only [J]
 
-theorem signedMeridianHalf_logMorrey {R N:ℝ}(hR:0<R)(hN:0≤N)(c:ℝ):
-    ∃C:ℝ≥0,∀q:E₂→ℝ,ContDiff ℝ ∞ q→(∀z,q (normalReflect z)=q z)→
+theorem signedMeridianHalf_logMorrey_uniform_center {R N:ℝ}(hR:0<R)(hN:0≤N):
+    ∃C:ℝ≥0,∀(c:ℝ)(q:E₂→ℝ),ContDiff ℝ ∞ q→(∀z,q (normalReflect z)=q z)→
       (∀z∈signedMeridianHalf c R,0<q z)→
       (∫z in signedMeridianHalf c (R/2),‖fderiv ℝ (fun w=>Real.log (q w)) z‖^(5:ℝ))≤N→
       HolderOnWith C (3/5:ℝ≥0) (fun w=>Real.log (q w)) (closedBall (microscopicEuclidean (0,c)) (R/16)):=by
-  let p:=microscopicEuclidean (0,c)
-  obtain ⟨C,HC⟩:=LocalDisk.disk_morrey_five_local (R:=R/4) (M:=2*N) (by positivity) (by positivity) p
+  obtain ⟨C,HC⟩:=LocalDisk.disk_morrey_five_local_uniform_center (R:=R/4) (M:=2*N) (by positivity) (by positivity)
   refine ⟨C,?_⟩
-  intro q qs qe hpos hM
+  intro c q qs qe hpos hM
+  let p:=microscopicEuclidean (0,c)
   let f:=fun z=>Real.log (q z)
   let F:=fun z=>‖fderiv ℝ f z‖^(5:ℝ)
   have hp:∀z∈closedBall p R,0<q z:=by
@@ -187,11 +187,19 @@ theorem signedMeridianHalf_logMorrey {R N:ℝ}(hR:0<R)(hN:0≤N)(c:ℝ):
     unfold F
     rw [normalReflect_fderiv_norm (fs.differentiableOn (by simp) _ hd |>.differentiableAt (isOpen_ball.mem_nhds hd)) fe]
   have E:2*(R/4)=R/2:=by ring
-  have H:=HC f (fs.mono (ball_subset_ball (by linarith))) (FI.mono_set (by rw [E];exact ball_subset_closedBall)) (by
+  have H:=HC p f (fs.mono (ball_subset_ball (by linarith))) (FI.mono_set (by rw [E];exact ball_subset_closedBall)) (by
     rw [E]
     exact (setIntegral_mono_set FI (Eventually.of_forall F0) ball_subset_closedBall.eventuallySubset).trans FM)
   rw [show R/4/4=R/16 by ring] at H
   exact H
+
+theorem signedMeridianHalf_logMorrey {R N:ℝ}(hR:0<R)(hN:0≤N)(c:ℝ):
+    ∃C:ℝ≥0,∀q:E₂→ℝ,ContDiff ℝ ∞ q→(∀z,q (normalReflect z)=q z)→
+      (∀z∈signedMeridianHalf c R,0<q z)→
+      (∫z in signedMeridianHalf c (R/2),‖fderiv ℝ (fun w=>Real.log (q w)) z‖^(5:ℝ))≤N→
+      HolderOnWith C (3/5:ℝ≥0) (fun w=>Real.log (q w)) (closedBall (microscopicEuclidean (0,c)) (R/16)):=by
+  obtain ⟨C,H⟩:=signedMeridianHalf_logMorrey_uniform_center hR hN
+  exact ⟨C,H c⟩
 
 theorem signedMeridianQuarter_logMorrey {R N:ℝ}(hR:0<R)(hN:0≤N):
     ∃C:ℝ≥0,∀q:E₂→ℝ,ContDiff ℝ ∞ q→(∀z,q (normalReflect z)=q z)→
