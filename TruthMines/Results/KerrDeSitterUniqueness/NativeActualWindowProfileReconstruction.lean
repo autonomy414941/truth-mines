@@ -85,10 +85,14 @@ private theorem exists_scaledRatioReciprocal_uniform (hm:0<m)(hα:α≤1){μmin:
   refine ⟨C,hC,?_⟩
   intro μ r hμ hr hr1
   have hμ0:=hμmin.trans_le hμ
-  have H:=HC μ⁻¹ r (by rw [abs_of_nonneg (inv_nonneg.mpr hμ0.le)]
-    exact (inv_le_inv₀ hμ0 hμmin).2 hμ) hr1 (fun x hx=>by
-      rw [mul_comm,←div_eq_mul_inv];exact normal_scaled_small hμmin hμ hr hx)
-  exact H.congr (fun x _=>by rw [mul_comm,←div_eq_mul_inv])
+  have hInv:|μ⁻¹| ≤ μmin⁻¹:=by
+    rw [abs_of_nonneg (inv_nonneg.mpr hμ0.le)]
+    exact (inv_le_inv₀ hμ0 hμmin).2 hμ
+  have H:=HC μ⁻¹ r hInv hr1 (fun x hx=>by
+    rw [mul_comm,←div_eq_mul_inv];exact normal_scaled_small hμmin hμ hr hx)
+  exact H.congr (fun x _=>by
+    change (sineRatio (μ⁻¹*x 0))⁻¹=(sineRatio (x 0/μ))⁻¹
+    rw [mul_comm,←div_eq_mul_inv])
 
 -- The normalization constants cancel exactly, not by a comparison.
 private theorem normalized_exp_product_eq (p v u:E₂ → ℝ)(x:E₂)
@@ -194,7 +198,7 @@ theorem interiorPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤
       unfold A interiorAxialChart
       rw [nativeOpenAxisNormalChart_coords]
       simp [PiLp.add_apply,add_comm]
-    rw [ha];ring
+    rw [ha]
   have hu:0<S.U (A 0):=by
     have hA:(A 0).1=c 1/S.μ:=by
       unfold A interiorAxialChart
