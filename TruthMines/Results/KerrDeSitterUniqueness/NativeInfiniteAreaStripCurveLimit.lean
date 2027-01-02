@@ -79,7 +79,7 @@ theorem finiteAreaStrip_recentered_subseq
   have hY:Tendsto (fun n=>(q (ψ n) s).2) atTop (𝓝 (v s).2):=
     continuous_snd.continuousAt.tendsto.comp H
   have ymem(n:ℕ):(q n s).2∈Icc 0 Real.pi:=by
-    simpa only [q,areaRecenteredPoint,Prod.snd_sub,Prod.snd_mk,sub_zero,areaScaledPoint] using
+    simpa only [q,areaRecenteredPoint,Prod.snd_sub,sub_zero,areaScaledPoint] using
       (γ n (areaScaledParameter (hd n) s)).property.2
   have vmem:(v s).2∈Icc 0 Real.pi:=
     isClosed_Icc.mem_of_tendsto hY (Eventually.of_forall fun n=>ymem (ψ n))
@@ -91,7 +91,7 @@ theorem finiteAreaStrip_recentered_subseq
       d n*s.val≤C*(1-Real.cos (q n s).2)∧
       c*(1+Real.cos (q n s).2)≤d n-d n*s.val∧
       d n-d n*s.val≤C*(1+Real.cos (q n s).2):=by
-    simpa only [q,areaRecenteredPoint,Prod.snd_sub,Prod.snd_mk,sub_zero,areaScaledPoint,
+    simpa only [q,areaRecenteredPoint,Prod.snd_sub,sub_zero,areaScaledPoint,
       areaScaledParameter] using hb n (areaScaledParameter (hd n) s)
   have clo:c*(1-Real.cos (v s).2)≤D*s.val:=
     le_of_tendsto_of_tendsto ((tendsto_const_nhds.sub hcY).const_mul c) ht
