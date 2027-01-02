@@ -133,7 +133,7 @@ theorem native_geodesic_family_phase_compact_of_box
   refine ⟨(φ (s,t),planeD 1 φ (s,t)),⟨H.1,?_⟩,eq.symm⟩
   rw [mem_closedBall]
   change dist (planeD 1 φ (s,t)) (0:Plane)≤R
-  rw [dist_zero]
+  rw [dist_eq_norm,sub_zero]
   exact H.2
 
 /-- The actual box of positions and velocities along the admitted
