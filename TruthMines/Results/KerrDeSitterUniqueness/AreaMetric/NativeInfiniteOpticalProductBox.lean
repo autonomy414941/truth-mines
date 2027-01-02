@@ -155,7 +155,7 @@ theorem infinite_optical_product_bounded_window {I:Set ℝ}(_Io:IsOpen I)(Ic:Con
     intro s hs
     have G:ContinuousAt (fun t:ℝ=>(t,(0:ℝ))) s:=(continuous_id.prodMk continuous_const).continuousAt
     have H:ContinuousAt (fun t:ℝ=>φ (t,0)) s:=
-      (hreg (s,0) ⟨hs,h0⟩).continuousAt.comp G
+      ContinuousAt.comp (f:=fun t:ℝ=>(t,(0:ℝ))) (x:=s) (hreg (s,0) ⟨hs,h0⟩).continuousAt G
     exact H.fst.abs.continuousWithinAt
   obtain ⟨s₀,hs₀,hmax⟩:=isCompact_Icc.exists_isMaxOn
     (show (Icc (0:ℝ) 1).Nonempty from ⟨0,le_rfl,zero_le_one⟩) xc
