@@ -4,6 +4,8 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
 
 /-! # Native diagonal base curvature of a split cylinder
@@ -63,7 +65,7 @@ theorem splitDiagonal_inverse {R₂:ℝ}{α f:ℝ→ℝ}
   rw [splitDiagonalMetric,Matrix.diagonal_mul_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.diagonal_apply,Matrix.one_apply] <;>
+    simp <;>
     field_simp [hR.ne',A.ne',F.ne']
 
 private theorem splitDiagonal_metric_partial {R₂:ℝ}{α f:ℝ→ℝ}
@@ -122,8 +124,8 @@ theorem splitDiagonal_christoffel {R₂:ℝ}{α f:ℝ→ℝ}
   simp only [Coordinate.christoffel,splitDiagonal_inverse hR Apos Fpos hO hg hp,
     splitDiagonal_metric_partial Oo hO hα hf Fpos hg hp,Fin.sum_univ_two]
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [splitDiagonalSymbols,Matrix.diagonal_apply] <;>
-    field_simp [hR.ne',A.ne',F.ne'] <;> ring
+    simp [splitDiagonalSymbols] <;>
+    field_simp [hR.ne',A.ne',F.ne']
 
 private def splitDiagonalSymbolRate (R₂:ℝ)(α f:ℝ→ℝ)(z:ℝ)(k i j:OrbitSlot):ℝ :=
   if k=0 then
@@ -157,14 +159,18 @@ private theorem splitDiagonalSymbols_deriv {R₂:ℝ}{α f:ℝ→ℝ}
   have H1:HasDerivAt (fun t=>-(f t*α t*deriv α t)/R₂)
       (-(deriv f z*α z*deriv α z+f z*(deriv α z)^2+f z*α z*deriv (deriv α) z)/R₂) z := by
     convert (((df.hasDerivAt.mul da.hasDerivAt).mul dda.hasDerivAt).neg.div_const R₂) using 1
+    simp only [Pi.mul_apply,Pi.neg_apply]
     ring
   have H2:HasDerivAt (fun t=>deriv α t/α t)
       ((deriv (deriv α) z*α z-(deriv α z)^2)/(α z)^2) z := by
     convert dda.hasDerivAt.div da.hasDerivAt A.ne' using 1
     ring
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp only [splitDiagonalSymbols,splitDiagonalSymbolRate] <;> norm_num <;>
-    first | exact H0 | exact H1 | exact H2 | exact hasDerivAt_const _ _
+    first
+    | simpa [splitDiagonalSymbols,splitDiagonalSymbolRate] using H0
+    | simpa [splitDiagonalSymbols,splitDiagonalSymbolRate] using H1
+    | simpa [splitDiagonalSymbols,splitDiagonalSymbolRate] using H2
+    | simpa [splitDiagonalSymbols,splitDiagonalSymbolRate] using (hasDerivAt_const z (0:ℝ))
 
 private theorem splitDiagonal_christoffel_partial {R₂:ℝ}{α f:ℝ→ℝ}
     {g:OrbitPlane→Matrix OrbitSlot OrbitSlot ℝ}{O:Set OrbitPlane}
@@ -212,7 +218,7 @@ theorem splitDiagonal_ricci {R₂:ℝ}{α f:ℝ→ℝ}
     Fin.sum_univ_two,hg hp]
   fin_cases i <;> fin_cases j <;>
     simp [splitDiagonalMetric,splitDiagonalSymbols,splitDiagonalSymbolRate,
-      splitDiagonalBaseCurvature,Matrix.diagonal_apply] <;>
+      splitDiagonalBaseCurvature] <;>
     field_simp [hR.ne',A.ne',F.ne'] <;> ring
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
