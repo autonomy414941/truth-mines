@@ -54,7 +54,8 @@ private theorem lift22_block_contraction:‖radialProj22Left.prod radialProj22Ri
   apply product_contraction_of_norm_sq
   intro z
   rw [radialProj22Left_norm_sq,radialProj22Right_norm_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2+(z 3^2)))
   ring
 
 /-- Literal 22 finite-order local lift, with a constant before
@@ -72,7 +73,8 @@ private theorem lift6_block_contraction:‖radialProj6Left.prod radialProj6Right
   apply product_contraction_of_norm_sq
   intro z
   rw [radialProj6Left_norm_sq,radialProj6Right_norm_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2+(z 3^2+(z 4^2+(z 5^2)))))
   ring
 
 /-- Literal 6 finite-order local lift, with a constant before
@@ -90,7 +92,8 @@ private theorem lift26_block_contraction:‖radialProj26Left.prod radialProj26Ri
   apply product_contraction_of_norm_sq
   intro z
   rw [radialProj26Left_norm_sq,radialProj26Right_norm_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2+(z 3^2+(z 4^2+(z 5^2+(z 6^2+(z 7^2)))))))
   ring
 
 /-- Literal 26 finite-order local lift, with a constant before
@@ -151,7 +154,8 @@ private theorem lift3_block_contraction:‖radialSplit‖≤1:=by
   intro z
   change ‖radialProj z‖^2+|z 2|^2=‖z‖^2
   rw [radialNorm_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2))
   ring
 
 /-- Literal 3 normal-first finite local lift. -/
@@ -171,7 +175,8 @@ private theorem lift4_block_contraction:‖radialSplit4‖≤1:=by
   intro z
   change ‖radialProj4 z‖^2+|z 3|^2=‖z‖^2
   rw [radialNorm4_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2+(z 3^2)))
   ring
 
 /-- Literal 4 normal-first finite local lift. -/
@@ -191,7 +196,8 @@ private theorem lift61_block_contraction:‖radialSplit61‖≤1:=by
   intro z
   change ‖radialProj61 z‖^2+|z 6|^2=‖z‖^2
   rw [radialProj61_norm_sq,EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Real.norm_eq_abs,sq_abs,add_zero]
+  change _=z 0^2+(z 1^2+(z 2^2+(z 3^2+(z 4^2+(z 5^2+(z 6^2))))))
   ring
 
 /-- Literal 61 normal-first finite local lift. -/
