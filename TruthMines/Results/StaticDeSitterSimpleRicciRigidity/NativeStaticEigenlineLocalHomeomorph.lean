@@ -31,7 +31,9 @@ private theorem local_sheet (z : C) {U : Set M} (hU : IsOpen U)
     (hn : ∀ p∈U,S.g.form p (ν p) (ν p)=1)
     (he : ∀ p∈U,∀ u,staticWeyl3 S p (ν p) u=staticWeylLargest S hgap p*S.g.form p (ν p) u)
     (hz : proj S hgap z∈U) (hzν : vec S hgap z=ν (proj S hgap z)) :
-    ∃ e : OpenPartialHomeomorph C M, z∈e.source ∧ proj S hgap = e := by
+    ∃ e : OpenPartialHomeomorph C M, z∈e.source ∧ proj S hgap = e ∧
+      MapsTo (proj S hgap) e.source U ∧
+      ∀ y∈e.source, vec S hgap y=ν (proj S hgap y) := by
   let p := proj S hgap z
   let t := trivializationAt Euc3 (TangentSpace I3) p
   have hpt : p∈t.baseSet := mem_baseSet_trivializationAt Euc3 (TangentSpace I3) p
@@ -92,14 +94,12 @@ private theorem local_sheet (z : C) {U : Set M} (hU : IsOpen U)
     · change 0 < inner ℝ k (t (σ q).1).2
       rw [hσval q hq]
       exact hq.2
-  have hinv (y : C) (hy : y∈A) : σ (proj S hgap y)=y := by
+  have hvec (y : C) (hy : y∈A) : vec S hgap y=ν (proj S hgap y) := by
     have hyB : proj S hgap y∈B := hy.1
     have hyU : proj S hgap y∈U := hyB.1.1
     have hyt : proj S hgap y∈t.baseSet := hyB.1.2
     rcases vec_sign S hgap y (ν (proj S hgap y)) (hn _ hyU) (he _ hyU) with h | h
-    · apply Subtype.ext
-      rw [hσval _ hyB,← h]
-      rfl
+    · exact h
     · have hcoord : (t y.1).2 = -(t (TotalSpace.mk' Euc3 (proj S hgap y)
           (ν (proj S hgap y)))).2 := by
         change (t (TotalSpace.mk' Euc3 (proj S hgap y) (vec S hgap y))).2=_
@@ -111,6 +111,10 @@ private theorem local_sheet (z : C) {U : Set M} (hU : IsOpen U)
       have hypos : 0 < φ y := hy.2
       have hyψ : 0 < ψ (proj S hgap y) := hyB.2
       linarith
+  have hinv (y : C) (hy : y∈A) : σ (proj S hgap y)=y := by
+    apply Subtype.ext
+    rw [hσval _ hy.1,← hvec y hy]
+    rfl
   let e : OpenPartialHomeomorph C M :=
     { toFun := proj S hgap
       invFun := σ
@@ -124,15 +128,24 @@ private theorem local_sheet (z : C) {U : Set M} (hU : IsOpen U)
       open_target := hB
       continuousOn_toFun := (proj_continuous S hgap).continuousOn
       continuousOn_invFun := (localSection_continuousOn S hgap ν hν hn he).mono (fun q hq=>hq.1.1) }
-  exact ⟨e,hzA,rfl⟩
+  exact ⟨e,hzA,rfl,fun _ hy=>hy.1.1.1,hvec⟩
 
-theorem proj_isLocalHomeomorph : IsLocalHomeomorph (proj S hgap) := by
-  intro z
+/-- Every oriented unit lift agrees on an entire sheet with a smooth local
+unit eigenfield on the actual base. -/
+theorem exists_local_smooth_sheet (z : C) :
+    ∃ (U : Set M) (ν : Fld) (e : OpenPartialHomeomorph C M),
+      IsOpen U ∧ z∈e.source ∧ proj S hgap=e ∧
+      ContMDiffOn I3 I3.tangent ∞ (T% ν) U ∧
+      (∀ p∈U,S.g.form p (ν p) (ν p)=1) ∧
+      (∀ p∈U,∀ u,staticWeyl3 S p (ν p) u=staticWeylLargest S hgap p*S.g.form p (ν p) u) ∧
+      MapsTo (proj S hgap) e.source U ∧
+      ∀ y∈e.source, vec S hgap y=ν (proj S hgap y) := by
   obtain ⟨U,ν,hU,hz,hν,h⟩ := staticWeyl_exists_local_unit_eigenline S hgap (proj S hgap z)
   have hn (p : M) (hp : p∈U) := (h p hp).1
   have he (p : M) (hp : p∈U) := (h p hp).2
   rcases vec_sign S hgap z (ν (proj S hgap z)) (hn _ hz) (he _ hz) with h | h
-  · exact local_sheet S hgap z hU ν hν hn he hz h
+  · obtain ⟨e,he0,he1,he2,he3⟩ := local_sheet S hgap z hU ν hν hn he hz h
+    exact ⟨U,ν,e,hU,he0,he1,hν,hn,he,he2,he3⟩
   · have hν' : ContMDiffOn I3 I3.tangent ∞ (T% (-ν)) U := hν.neg_section
     have hn' (p : M) (hp : p∈U) : S.g.form p ((-ν) p) ((-ν) p)=1 := by
       change S.g.form p (-ν p) (-ν p)=1
@@ -141,6 +154,12 @@ theorem proj_isLocalHomeomorph : IsLocalHomeomorph (proj S hgap) := by
         staticWeyl3 S p ((-ν) p) u=staticWeylLargest S hgap p*S.g.form p ((-ν) p) u := by
       change staticWeyl3 S p (-ν p) u=staticWeylLargest S hgap p*S.g.form p (-ν p) u
       simp only [map_neg,neg_apply,he p hp u,mul_neg]
-    exact local_sheet S hgap z hU (-ν) hν' hn' he' hz h
+    obtain ⟨e,he0,he1,he2,he3⟩ := local_sheet S hgap z hU (-ν) hν' hn' he' hz h
+    exact ⟨U,-ν,e,hU,he0,he1,hν',hn',he',he2,he3⟩
+
+theorem proj_isLocalHomeomorph : IsLocalHomeomorph (proj S hgap) := by
+  intro z
+  obtain ⟨U,ν,e,_,hz,he,_⟩ := exists_local_smooth_sheet S hgap z
+  exact ⟨e,hz,he⟩
 
 end TruthMines.Results.StaticDeSitterSimpleRicciRigidity.StaticEigenlineCover
