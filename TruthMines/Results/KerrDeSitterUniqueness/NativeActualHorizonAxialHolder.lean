@@ -135,7 +135,7 @@ theorem fixedSpin_horizon_physical_axial_C1 {Λ J A δ:ℝ}
     rw [he]
     exact hq2'
   have hQ2:HolderOnWith L (15/16:ℝ≥0) (fderiv ℝ (fun x=>Real.log ((q∘euclideanPlane) x)))
-      (closedBall 0 r):=by rw [he];exact hQ2' 
+      (closedBall 0 r):=by rw [he];exact hQ2'
   have hLift(z:E₃)(hz:z∈closedBall 0 r):microscopicEuclidean (radialPoint z)∈closedBall (0:E₂) r:=by
     rw [mem_closedBall_zero_iff,←radialSignedFlatProjection3_eq,radialSignedFlatProjection3_norm]
     exact mem_closedBall_zero_iff.mp hz
