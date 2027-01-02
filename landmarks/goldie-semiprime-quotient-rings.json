@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "goldie-semiprime-quotient-rings",
+  "title": "Goldie and Lesieur–Croisot theorems for semiprime and prime left Goldie rings",
+  "questions": [
+    {
+      "module": "TruthMines.RingTheory.SemiprimeQuotientRings.Statement",
+      "claim": "TruthMines.RingTheory.SemiprimeQuotientRings.Claim.goldie_regular_iff_essential_ideal",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.RingTheory.SemiprimeQuotientRings.Statement",
+      "claim": "TruthMines.RingTheory.SemiprimeQuotientRings.Claim.goldie_semiprime_quotient_ring_theorem",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.RingTheory.SemiprimeQuotientRings.Statement",
+      "claim": "TruthMines.RingTheory.SemiprimeQuotientRings.Claim.goldie_prime_quotient_ring_theorem",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.RingTheory.SemiprimeQuotientRings.Proof.RegularElements"
+    },
+    {
+      "module": "TruthMines.RingTheory.SemiprimeQuotientRings.Proof.QuotientRing"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/plms/s3-8.4.589",
+      "locator": "A. W. Goldie, The structure of prime rings under ascending chain conditions, Proc. London Math. Soc. (3) 8 (1958), 589–608"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.24033/asens.1081",
+      "locator": "L. Lesieur and R. Croisot, Sur les anneaux premiers noethériens à gauche, Ann. Sci. ÉNS (3) 76 (1959), no. 3, 161–183 (pp. 162, 179, Theorem 11)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/plms/s3-10.1.201",
+      "locator": "A. W. Goldie, Semi-Prime Rings with Maximum Condition, Proc. London Math. Soc. (3) 10 (1960), 201–220"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/CBO9780511841699",
+      "locator": "K. R. Goodearl and R. B. Warfield Jr., An Introduction to Noncommutative Noetherian Rings (2nd ed., Cambridge University Press, 2004), Proposition 6.13, Theorem 6.15, and Theorem 6.18"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/978-1-4612-0525-8",
+      "locator": "T. Y. Lam, Lectures on Modules and Rings (GTM 189, Springer, 1999), Theorem 11.13"
+    }
+  ],
+  "solved_by": [
+    "Alfred W. Goldie (1958, 1960)",
+    "Léonce Lesieur and Robert Croisot (1959)"
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
