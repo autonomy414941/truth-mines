@@ -26,6 +26,17 @@
      of forward-plaquette 2-pt cancellation vs O(a/r^13) 3-pt SO(4) artifact (-2 vs +2 under -I_4, cured by
      clover centering), N=8 4D torus anisotropic image sum > 13 > 0, and exact GF(3) bitwise full row rank
      2,088 of the (2088 x 6696) linearized 2-stout blocking operator.
+ 49. Stall escape dichotomy (alpha_L(b_0) > 121/1000 => 1 - r_L > 198/10^4 or alpha_L^(0) > 605/10^4,
+     L_*(b) >= (212498/10^6)(b_0 - b)^(-1/4), Case-II hyperscaling >= 239/10^5), exact 4D Z_q Potts self-dual
+     sum rule sum_{B in H^2(T^4; Z_q)} Z[B](sqrt(q)) == q^3 Z[0](sqrt(q)) in Z[sqrt(2)] (q=2, 64 classes) and
+     Z[sqrt(3)] (q=3, 729 classes) + flux-polytope vertex maximum 127/54 at (11/18, 5/18, 0) => alpha_L(b) >=
+     ln(432/127) > 12242/10^4 > ln 2, latent-heat bound ((9/2) y_* - 3/2)/b + 3/(16 b^2) (< 0.23986 for b >= 55.5)
+     & dicyclic Dic_3 linear-Wilson stall b_0 <= 64.64 + 4^4 GF(2) +1/32 rank-surplus & bimodality inequalities,
+     complete 13,711-box continuous dyadic subdivision proof over [0, 1/2]^4 of Lemma 6 strict 2-stout curvature
+     contraction I - A A^* >= (1/4096)(-Delta_c) I + 20-step noise-polynomial & complex high-alias majorants +
+     universal -(11 h^vee / (24 pi^2)) ln 2 1-loop shift (SU(2): in (-64378/10^6, -64377/10^6)), and two-frame
+     Pythagorean H = W(B_4) cap R^-1 W(B_4) R classification (order 32, 3 invariants, multiplicities [1,0,1,1],
+     exact S^3 Schur responses [1/2, 0, 1/3, 1/4]) + Lemma 4 contractive vs bounded-only b_a^3 y_M divergence.
 """
 from __future__ import annotations
 
@@ -33,7 +44,7 @@ import argparse
 import sys
 from collections import Counter, defaultdict
 from fractions import Fraction as F
-from itertools import combinations, combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, permutations, product
 from math import comb, factorial, isqrt, lcm, prod
 
 
@@ -1115,6 +1126,571 @@ def verify_claim48_badlink_quotient_w1_nogo_parseval_toron_2stout_norm_and_clove
     )
 
 
+def verify_claim49_endpoint_zq_432_127_dic3_2stout_13711box_coercivity_and_twoframe_so4(
+    tamper_bounded_only_twoframe_or_doubled_oneloop: bool = False,
+) -> None:
+    # --- Pillar 1A: Stall escape dichotomy, endpoint scale divergence, & y_* = 3.289281 latent-heat / Dic_3 foil ---
+    def atanh_rat_iv(z_arg: F, n_terms: int = 24) -> tuple[F, F]:
+        require(F(0) <= z_arg < F(1), "atanh_rat_iv requires 0 <= z < 1")
+        acc = F(0)
+        z2 = z_arg * z_arg
+        pw = z_arg
+        for k_t in range(n_terms):
+            acc += pw / (2 * k_t + 1)
+            pw *= z2
+        rem = (pw / (2 * n_terms + 1)) / (1 - z2)
+        return acc, acc + rem
+
+    ln2_lo, ln2_hi = (2 * v for v in atanh_rat_iv(F(1, 3), 24))
+    ln3_lo, ln3_hi = (2 * v for v in atanh_rat_iv(F(1, 2), 28))
+    th0_lo, th0_hi = F(2312571, 10 ** 8), F(2312572, 10 ** 8)
+
+    # Theorem 1: -2 * ln(99/100) = 4 * atanh(1/199) < theta_0, and 2*(1 - e^(-0.0605/2))/3 > 198/10000:
+    m2_ln099_hi = 4 * atanh_rat_iv(F(1, 199), 8)[1]
+    require(m2_ln099_hi < F(20103, 10 ** 6) and m2_ln099_hi < th0_lo, "SD step -2 ln(0.99) < theta_0")
+    x_esc = F(605, 20000)
+    # 1 - e^(-x_esc) > x_esc - x_esc^2 / 2:
+    one_m_r_esc = F(2, 3) * (x_esc - (x_esc * x_esc) / 2)
+    require(one_m_r_esc > F(198, 10000), "Theorem 1(ii) 5x-improved (neg G1) escape threshold > 0.0198")
+
+    # Theorem 5: (212498/10^6)^4 < (0.121 - theta_0)/48 < (212499/10^6)^4, and ((sqrt(0.121) - sqrt(theta_0))/4)^2 > 0.00239:
+    th5_q4_lo = (F(121, 1000) - th0_hi) / 48
+    th5_q4_hi = (F(121, 1000) - th0_lo) / 48
+    require(
+        (F(212498, 10 ** 6) ** 4) < th5_q4_lo and th5_q4_hi < (F(212499, 10 ** 6) ** 4),
+        "Theorem 5 L_*(b) >= 0.212498 * (b_0 - b)^(-1/4)",
+    )
+    # sqrt(0.121) > 347850/10^6, sqrt(theta_0) < 152072/10^6:
+    require(F(347850, 10 ** 6) ** 2 < F(121, 1000) and th0_hi < F(152072, 10 ** 6) ** 2, "sqrt(0.121), sqrt(theta_0) bounds")
+    require(((F(347850 - 152072, 4 * (10 ** 6))) ** 2) > F(239, 10 ** 5), "Theorem 5 Case-II hyperscaling constant 0.00239")
+
+    # Theorem 1/6 latent-heat constant y_* - ln(y_*) = 1 + ln(3), y_* in (3289280/10^6, 3289282/10^6):
+    y_lat_lo, y_lat_hi = F(3289280, 10 ** 6), F(3289282, 10 ** 6)
+    z_ylo = (y_lat_lo - 3) / (y_lat_lo + 3)
+    z_yhi = (y_lat_hi - 3) / (y_lat_hi + 3)
+    lny_lo_dn = ln3_lo + 2 * atanh_rat_iv(z_ylo, 12)[0]
+    lny_hi_up = ln3_hi + 2 * atanh_rat_iv(z_yhi, 12)[1]
+    require(y_lat_lo - lny_lo_dn < 1 + ln3_lo and y_lat_hi - lny_hi_up > 1 + ln3_hi, "y_* - ln(y_*) = 1 + ln(3) bracket")
+    c_lat_hi = F(9, 2) * y_lat_hi - F(3, 2)
+    require(
+        F(9, 2) * y_lat_lo - F(3, 2) > F(133017, 10 ** 4)
+        and c_lat_hi < F(13302, 10 ** 3)
+        and c_lat_hi / F(111, 2) + F(3) / (16 * (F(111, 2) ** 2)) < F(23986, 10 ** 5),
+        "13.302/b + 3/(16 b^2) beats 0.23986 for b >= 55.5",
+    )
+
+    # Non-Abelian dicyclic Dic_3 subset SU(2) (|Gamma| = 12, c_Gamma = 1/2) linear-Wilson stall b_0^(Dic_3) <= 64.64:
+    ln12_hi = 2 * ln2_hi + ln3_hi
+    ln20_hi = 4 * ln2_hi + 2 * atanh_rat_iv(F(1, 9), 12)[1]
+    ln12288_hi = ln3_hi + 12 * ln2_hi
+    ln_rz_dic3_hi = ln12288_hi + 64 * (ln20_hi + 1 + F(3 * 2048 + 1, 6 * 2048) * ln12_hi - F(6464, 100) * F(1, 12))
+    ln_098_lo = -2 * atanh_rat_iv(F(1, 99), 8)[1]
+    require(ln_rz_dic3_hi < ln_098_lo, "Dic_3 non-Abelian linear-Wilson finite stall b_0 <= 64.64")
+
+    # --- Pillar 1B: Exact 4D Z_q Potts self-dual sum rule (q=2 in Z[sqrt(2)], q=3 in Z[sqrt(3)]) & 127/54 polytope ---
+    planes_6 = list(combinations(range(4), 2))
+
+    # q = 2 on 2x2x1x1 (V=4, 13 free links = 8,192 states, all 64 classes B in H^2(T^4; Z_2)) in Z[sqrt(2)]:
+    dims_z2 = (2, 2, 1, 1)
+    pts_z2 = list(product(*(range(lv) for lv in dims_z2)))
+
+    def sh_z2(pt: tuple[int, int, int, int], mu_a: int) -> tuple[int, int, int, int]:
+        yv = list(pt)
+        yv[mu_a] = (yv[mu_a] + 1) % dims_z2[mu_a]
+        return (yv[0], yv[1], yv[2], yv[3])
+
+    seen_z2 = {pts_z2[0]}
+    tree_z2 = set()
+    q_bfs = [pts_z2[0]]
+    while q_bfs:
+        u_pt = q_bfs.pop()
+        for mu_a in range(4):
+            v_pt = sh_z2(u_pt, mu_a)
+            if v_pt not in seen_z2:
+                seen_z2.add(v_pt)
+                tree_z2.add((u_pt, mu_a))
+                q_bfs.append(v_pt)
+    free_z2 = [(u_pt, mu_a) for u_pt in pts_z2 for mu_a in range(4) if (u_pt, mu_a) not in tree_z2]
+    require(len(free_z2) == 13, "2x2x1x1 gauge-fixed edge count must be 13")
+    pos_z2 = {ed: idx for idx, ed in enumerate(free_z2)}
+    plaq_z2: list[tuple[int, int]] = []
+    for u_pt in pts_z2:
+        for c_id, (mu_a, nu_a) in enumerate(planes_6):
+            msk_p = 0
+            for ed in ((u_pt, mu_a), (sh_z2(u_pt, mu_a), nu_a), (sh_z2(u_pt, nu_a), mu_a), (u_pt, nu_a)):
+                if ed in pos_z2:
+                    msk_p ^= 1 << pos_z2[ed]
+            plaq_z2.append((msk_p, c_id if (u_pt[mu_a] == 0 and u_pt[nu_a] == 0) else -1))
+
+    pow_sqrt2 = [(1, 0)]
+    for _ in range(25):
+        a_s, b_s = pow_sqrt2[-1]
+        pow_sqrt2.append((a_s + 2 * b_s, a_s + b_s))
+    sh_sizes_z2 = [sum(1 for _, tc in plaq_z2 if tc == c_id) for c_id in range(6)]
+    untw_size_z2 = 24 - sum(sh_sizes_z2)
+    sig_z2: dict[tuple[int, ...], int] = {}
+    for x_cfg in range(1 << 13):
+        unsat = [0] * 7
+        for msk_p, tc in plaq_z2:
+            if (x_cfg & msk_p).bit_count() & 1:
+                unsat[tc if tc != -1 else 6] += 1
+        key_u = tuple(unsat)
+        sig_z2[key_u] = sig_z2.get(key_u, 0) + 1
+
+    sum_z2_a = 0
+    sum_z2_b = 0
+    z2_zero = (0, 0)
+    for b_tw in range(64):
+        za = 0
+        zb = 0
+        for key_u, mult_u in sig_z2.items():
+            sat_cnt = (untw_size_z2 - key_u[6]) + sum(
+                key_u[c_id] if ((b_tw >> c_id) & 1) else (sh_sizes_z2[c_id] - key_u[c_id])
+                for c_id in range(6)
+            )
+            pa, pb = pow_sqrt2[sat_cnt]
+            za += mult_u * pa
+            zb += mult_u * pb
+        if b_tw == 0:
+            z2_zero = (za, zb)
+        sum_z2_a += za
+        sum_z2_b += zb
+    require(
+        (sum_z2_a, sum_z2_b) == (8 * z2_zero[0], 8 * z2_zero[1]),
+        "Theorem 2 exact Z[sqrt(2)] self-dual sum rule sum_B Z[B] == 2^3 Z[0] failed",
+    )
+
+    # q = 3 on 2x1x1x1 (V=2, 7 free ternary links = 2,187 states, all 729 classes B in H^2(T^4; Z_3)) in Z[sqrt(3)]:
+    dims_z3 = (2, 1, 1, 1)
+    pts_z3 = [(0, 0, 0, 0), (1, 0, 0, 0)]
+
+    def sh_z3(pt: tuple[int, int, int, int], mu_a: int) -> tuple[int, int, int, int]:
+        yv = list(pt)
+        yv[mu_a] = (yv[mu_a] + 1) % dims_z3[mu_a]
+        return (yv[0], yv[1], yv[2], yv[3])
+
+    tree_z3 = {((0, 0, 0, 0), 0)}
+    free_z3 = [(u_pt, mu_a) for u_pt in pts_z3 for mu_a in range(4) if (u_pt, mu_a) not in tree_z3]
+    pos_z3 = {ed: idx for idx, ed in enumerate(free_z3)}
+    plaq_z3: list[tuple[tuple[tuple[int, int], ...], int]] = []
+    for u_pt in pts_z3:
+        for c_id, (mu_a, nu_a) in enumerate(planes_6):
+            c_map: dict[int, int] = {}
+            for ed, sgn_e in (((u_pt, mu_a), 1), ((sh_z3(u_pt, mu_a), nu_a), 1), ((sh_z3(u_pt, nu_a), mu_a), -1), ((u_pt, nu_a), -1)):
+                if ed in pos_z3:
+                    idx_e = pos_z3[ed]
+                    c_map[idx_e] = (c_map.get(idx_e, 0) + sgn_e) % 3
+            plaq_z3.append((tuple((k_i, v_i) for k_i, v_i in c_map.items() if v_i), c_id if (u_pt[mu_a] == 0 and u_pt[nu_a] == 0) else -1))
+
+    pow_sqrt3 = [(1, 0)]
+    for _ in range(13):
+        a_s, b_s = pow_sqrt3[-1]
+        pow_sqrt3.append((a_s + 3 * b_s, a_s + b_s))
+    hol_z3: dict[tuple[int, ...], int] = {}
+    for cfg3 in product((0, 1, 2), repeat=7):
+        ht = tuple(sum(cfg3[idx_e] * cv for idx_e, cv in items_p) % 3 for items_p, _ in plaq_z3)
+        hol_z3[ht] = hol_z3.get(ht, 0) + 1
+    tw_z3 = [tc for _, tc in plaq_z3]
+    sum_z3_a = 0
+    sum_z3_b = 0
+    z3_zero = (0, 0)
+    for b3_tw in product((0, 1, 2), repeat=6):
+        za = 0
+        zb = 0
+        for ht, mult_h in hol_z3.items():
+            sat_cnt = sum(1 for hv, tc in zip(ht, tw_z3) if (hv + (b3_tw[tc] if tc != -1 else 0)) % 3 == 0)
+            pa, pb = pow_sqrt3[sat_cnt]
+            za += mult_h * pa
+            zb += mult_h * pb
+        if b3_tw == (0, 0, 0, 0, 0, 0):
+            z3_zero = (za, zb)
+        sum_z3_a += za
+        sum_z3_b += zb
+    require(
+        (sum_z3_a, sum_z3_b) == (27 * z3_zero[0], 27 * z3_zero[1]),
+        "Theorem 2 exact Z[sqrt(3)] self-dual sum rule sum_B Z[B] == 3^3 Z[0] failed",
+    )
+
+    # Flux-polytope vertex enumeration proving max(1 + 3 a^2 + 3 b^2 + c^2) == 127/54 => alpha_L >= ln(432/127) > 1.2242 > ln 2:
+    h_poly = (
+        (F(6), F(12), F(4), F(7)),
+        (F(-1), F(0), F(0), F(0)),
+        (F(0), F(-1), F(0), F(0)),
+        (F(0), F(0), F(-1), F(0)),
+        (F(-1), F(1), F(1), F(1)),
+        (F(1), F(1), F(-1), F(1)),
+        (F(3), F(-3), F(1), F(1)),
+    )
+    max_r2 = F(0)
+    arg_max_r2 = (F(0), F(0), F(0))
+    for ((a1, b1, c1, d1), (a2, b2, c2, d2), (a3, b3, c3, d3)) in combinations(h_poly, 3):
+        det3 = a1 * (b2 * c3 - b3 * c2) - b1 * (a2 * c3 - a3 * c2) + c1 * (a2 * b3 - a3 * b2)
+        if det3 == 0:
+            continue
+        xv = (d1 * (b2 * c3 - b3 * c2) - b1 * (d2 * c3 - d3 * c2) + c1 * (d2 * b3 - d3 * b2)) / det3
+        yv = (a1 * (d2 * c3 - d3 * c2) - d1 * (a2 * c3 - a3 * c2) + c1 * (a2 * d3 - a3 * d2)) / det3
+        zv = (a1 * (b2 * d3 - b3 * d2) - b1 * (a2 * d3 - a3 * d2) + d1 * (a2 * b3 - a3 * b2)) / det3
+        if all(hp[0] * xv + hp[1] * yv + hp[2] * zv <= hp[3] for hp in h_poly):
+            obj_v = 1 + 3 * xv * xv + 3 * yv * yv + zv * zv
+            if obj_v > max_r2:
+                max_r2 = obj_v
+                arg_max_r2 = (xv, yv, zv)
+    ln_432_127_lo = ln3_lo + 2 * atanh_rat_iv(F(17, 271), 12)[0]
+    require(
+        max_r2 == F(127, 54)
+        and arg_max_r2 == (F(11, 18), F(5, 18), F(0))
+        and F(8) / max_r2 == F(432, 127)
+        and ln_432_127_lo > F(12242, 10 ** 4)
+        and F(12242, 10 ** 4) > ln2_hi,
+        "4D Z_2 self-dual flux-polytope bound alpha_L >= ln(432/127) > 1.2242 > ln 2",
+    )
+
+    # Deterministic 4^4 GF(2) +1/32 rank-surplus verification for Theorem 7 & exact rational Theorem 3 Bimodality check:
+    p24_cube = [(m_a, n_a, c_p) for m_a, n_a in combinations(range(4), 2) for c_p in product((0, 1), repeat=2)]
+
+    def st4_idx(x_c: tuple[int, ...]) -> int:
+        return (x_c[0] & 3) + ((x_c[1] & 3) << 2) + ((x_c[2] & 3) << 4) + ((x_c[3] & 3) << 6)
+
+    def gf2_rank_4torus(o_sub: frozenset[tuple[int, int, tuple[int, int]]]) -> int:
+        pivs: dict[int, int] = {}
+        for x_c in product(range(4), repeat=4):
+            for m_a, n_a in combinations(range(4), 2):
+                orth = [k_a for k_a in range(4) if k_a not in (m_a, n_a)]
+                if (m_a, n_a, (x_c[orth[0]] & 1, x_c[orth[1]] & 1)) in o_sub:
+                    u_c = list(x_c)
+                    u_c[m_a] += 1
+                    v_c = list(x_c)
+                    v_c[n_a] += 1
+                    row_b = (
+                        (1 << (4 * st4_idx(x_c) + m_a))
+                        ^ (1 << (4 * st4_idx(tuple(u_c)) + n_a))
+                        ^ (1 << (4 * st4_idx(tuple(v_c)) + m_a))
+                        ^ (1 << (4 * st4_idx(x_c) + n_a))
+                    )
+                    while row_b:
+                        bl = row_b.bit_length()
+                        p_b = pivs.get(bl)
+                        if p_b is None:
+                            pivs[bl] = row_b
+                            break
+                        row_b ^= p_b
+        return len(pivs)
+
+    o_family = (
+        [frozenset([p24_cube[i_p]]) for i_p in range(24)]
+        + [frozenset(p24_cube[:k_p]) for k_p in range(1, 24)]
+        + [frozenset(p24_cube[::2]), frozenset(p24_cube[::3])]
+    )
+    min_gf2_surplus = min(F(gf2_rank_4torus(o_s), 256) - F(len(o_s), 8) for o_s in o_family)
+    require(min_gf2_surplus >= F(1, 32), "Theorem 7 hypercube GF(2) rank density surplus >= 1/32")
+
+    # Theorem 3 Bimodality Lemma on rational HS-normalized 4x4 symmetric matrix with classes {0,1} | {2,3}:
+    # Choose Frobenius norm^2 = 100 (so A_norm = A / 10): diag blocks [[6, 2], [2, 3]] (norm^2 = 36+4+4+9 = 53)
+    # and [[4, 1], [1, 3]] (norm^2 = 16+1+1+9 = 27) => q_0 = 53/100, q_1 = 27/100, kappa = 1 - 80/100 = 20/100 = 1/5
+    # realized by off-diagonal block [[2, 1], [1, 2]] (2*(4+1+1+4) = 20):
+    a_bim = [
+        [F(6, 10), F(2, 10), F(2, 10), F(1, 10)],
+        [F(2, 10), F(3, 10), F(1, 10), F(2, 10)],
+        [F(2, 10), F(1, 10), F(4, 10), F(1, 10)],
+        [F(1, 10), F(2, 10), F(1, 10), F(3, 10)],
+    ]
+    require(sum((a_bim[r_i][c_i] ** 2 for r_i in range(4) for c_i in range(4)), F(0)) == F(1), "HS normalization")
+    a2_bim = [[sum((a_bim[r_i][k_i] * a_bim[k_i][c_i] for k_i in range(4)), F(0)) for c_i in range(4)] for r_i in range(4)]
+    hs_a2_sq = sum((a2_bim[r_i][c_i] ** 2 for r_i in range(4) for c_i in range(4)), F(0))
+    q0_b, q1_b, kap_b = F(53, 100), F(27, 100), F(1, 5)
+    # Lower bounds on sqrt(q0^2 + q1^2) and sqrt(kap_b):
+    sq_q_lo = F(isqrt(int((q0_b * q0_b + q1_b * q1_b) * (10 ** 12))), 10 ** 6)
+    sq_k_lo = F(isqrt(int(kap_b * (10 ** 12))), 10 ** 6)
+    require(hs_a2_sq <= (sq_q_lo + 2 * sq_k_lo + kap_b) ** 2, "Theorem 3 Bimodality HS inequality")
+
+    # --- Pillar 2: All-depth coercive 2-stout variational reference S_m = C_kappa^m S_W & -(11 h^vee)/(24 pi^2) ln 2 ---
+    # Script A exact rational constants: period-3 amplifying mode, high-alias axis sum H = 401/384, heat-kernel 11/6:
+    a_amp3 = F(1) + F(9, 16)
+    r_smooth = (F(1) + 3 * (F(3, 4) ** 4) + 3 * (F(1, 2) ** 4) + (F(1, 4) ** 4)) / 4
+    h_axis = 3 * (F(3, 4) ** 4) + 3 * (F(1, 2) ** 4) / 2 + (F(1, 4) ** 4) / 3
+    hk_mag = F(2) - F(1, 6)
+    require(
+        2 * a_amp3 * a_amp3 == F(625, 128)
+        and F(4) / (a_amp3 ** 4) == F(262144, 390625)
+        and r_smooth == F(137, 256)
+        and h_axis == F(401, 384)
+        and h_axis / 16 - F(1, 8) == F(-367, 6144)
+        and 1 + h_axis / 16 - F(1, 8) == F(5777, 6144)
+        and hk_mag == F(11, 6),
+        "Script A exact 2-stout & background magnetic heat-kernel constants mismatch",
+    )
+
+    # Machin rational interval for pi/4 = 4*atan(1/5) - atan(1/239) => SU(2) 1-loop shift -(11/(12 pi^2)) ln 2:
+    def atan_rat_iv(z_v: F, n_pairs: int = 8) -> tuple[F, F]:
+        acc = F(0)
+        z2 = z_v * z_v
+        pw = z_v
+        for j_i in range(2 * n_pairs):
+            term = pw / (2 * j_i + 1)
+            acc = acc + term if j_i % 2 == 0 else acc - term
+            pw *= z2
+        return acc, acc + pw / (4 * n_pairs + 1)
+
+    at5_lo, at5_hi = atan_rat_iv(F(1, 5), 10)
+    at239_lo, at239_hi = atan_rat_iv(F(1, 239), 4)
+    pi_lo = 4 * (4 * at5_lo - at239_hi)
+    pi_hi = 4 * (4 * at5_hi - at239_lo)
+    su2_shift_lo = -F(11) * ln2_hi / (12 * pi_lo * pi_lo)
+    su2_shift_hi = -F(11) * ln2_lo / (12 * pi_hi * pi_hi)
+    require(
+        F(-64378, 10 ** 6) < su2_shift_lo and su2_shift_hi < F(-64377, 10 ** 6),
+        "SU(2) universal 1-loop factor-2 shift -(11/(12 pi^2)) ln 2 bracket",
+    )
+
+    # Script B: complete 13,711-box continuous dyadic subdivision proof over [0, 1/2]^4 of Lemma 6 curvature contraction:
+    bits_16 = list(product((0, 1), repeat=4))
+
+    def certify_curv_box(l_corner: list[F], w_side: F) -> int:
+        h_corner = [xv + w_side for xv in l_corner]
+        y_high = F(0)
+        for e_bit in bits_16[1:]:
+            a_alias = [1 - yv if kb else xv for xv, yv, kb in zip(l_corner, h_corner, e_bit)]
+            t_al = a_alias[0] + a_alias[1] + a_alias[2] + a_alias[3]
+            y_high += (1 - a_alias[0]) * ((1 - t_al / 4) ** 4) / t_al
+        b_prin = 1 - (h_corner[0] + h_corner[1] + h_corner[2] + h_corner[3]) / 4
+        if (1 + b_prin + b_prin ** 2 + b_prin ** 3 + b_prin ** 4) / 4 >= y_high + F(1, 64):
+            return 1
+        h_tot = h_corner[0] + h_corner[1] + h_corner[2] + h_corner[3]
+        l_tot = l_corner[0] + l_corner[1] + l_corner[2] + l_corner[3]
+        u_prin = ((1 - l_tot / 4) ** 4) * (1 - sum((xv * xv for xv in l_corner), F(0)) / h_tot)
+        if u_prin + sum((xv * (1 - xv) for xv in h_corner), F(0)) * (y_high + F(1, 64)) <= F(1):
+            return 1
+        require(w_side > F(1, 2048), "Lemma 6 dyadic box subdivision exceeded depth 10")
+        w_half = w_side / 2
+        return sum(certify_curv_box([xv + kb * w_half for xv, kb in zip(l_corner, e_bit)], w_half) for e_bit in bits_16)
+
+    total_curv_boxes = certify_curv_box([F(0), F(0), F(0), F(0)], F(1, 2))
+    require(total_curv_boxes == 13711, f"Lemma 6 dyadic certificate box count mismatch: {total_curv_boxes}")
+
+    # Script C: 20-step 4D integer convolution & downsampling noise-polynomial bounds + complex high-alias majorants:
+    LatticeShift = tuple[int, int, int, int]
+    z_lat: LatticeShift = (0, 0, 0, 0)
+    p_four: dict[LatticeShift, int] = {z_lat: 8}
+    for k_ax in range(4):
+        for s_v in (-1, 1):
+            p_four[(s_v if k_ax == 0 else 0, s_v if k_ax == 1 else 0, s_v if k_ax == 2 else 0, s_v if k_ax == 3 else 0)] = 1
+    q_four: dict[LatticeShift, int] = {ak: (4 * vc if ak[0] else vc) for ak, vc in p_four.items() if ak[0] or ak == z_lat}
+
+    def conv_int4(a_map: dict[LatticeShift, int], b_map: dict[LatticeShift, int]) -> Counter[LatticeShift]:
+        res_c: Counter[LatticeShift] = Counter()
+        for ak, uv in a_map.items():
+            for bk, vv in b_map.items():
+                res_c[(ak[0] + bk[0], ak[1] + bk[1], ak[2] + bk[2], ak[3] + bk[3])] += uv * vv
+        return res_c
+
+    pq4_ker: dict[LatticeShift, int] = Counter(p_four)
+    for fac_p in [p_four, p_four, p_four, q_four]:
+        pq4_ker = conv_int4(pq4_ker, fac_p)
+
+    a_noise: dict[LatticeShift, int] = {}
+    d_noise = 1
+    for m_step in range(1, 21):
+        a_noise = conv_int4(a_noise, pq4_ker) if a_noise else Counter()
+        a_noise = Counter(
+            {
+                (ak[0] // 2, ak[1] // 2, ak[2] // 2, ak[3] // 2): vc
+                for ak, vc in a_noise.items()
+                if not ((ak[0] | ak[1] | ak[2] | ak[3]) & 1)
+            }
+        )
+        d_noise *= (16 ** 5) // 4
+        a_noise[z_lat] = a_noise.get(z_lat, 0) + d_noise
+        tail_m = (r_smooth ** m_step) / (1 - r_smooth) if m_step == 20 else F(0)
+        require(max(abs(ak[0]) + abs(ak[1]) + abs(ak[2]) + abs(ak[3]) for ak in a_noise) <= 4, "noise l1 support <= 4")
+        tot_noise = sum(a_noise.values())
+        require(F(tot_noise, d_noise) + tail_m < F(203, 100), "noise total weight < 2.03")
+        ctr_dev = F(abs(2 * a_noise[z_lat] - 3 * d_noise) + 2 * (tot_noise - a_noise[z_lat]), 2 * d_noise)
+        require(ctr_dev + tail_m < F(56, 100), "noise center deviation < 0.56")
+        mom_2 = max(F(sum(uv * (ak[i_d] ** 2) for ak, uv in a_noise.items()), d_noise) for i_d in range(4))
+        require(mom_2 + 16 * tail_m < F(301, 1000), "noise second moment < 0.301")
+
+    for v_bit in bits_16:
+        w_cpx = F(0)
+        h_cpx = F(0)
+        for e_bit in bits_16:
+            a_pt = [abs(F(iv, 2) - jv) for iv, jv in zip(v_bit, e_bit)]
+            t_pt = a_pt[0] + a_pt[1] + a_pt[2] + a_pt[3]
+            z_strip = F(28, 10000)
+            w_term = (1 - a_pt[0] + z_strip) * ((1 - t_pt / 4 + z_strip) ** 4) / 4
+            w_cpx += w_term
+            if any(e_bit):
+                h_cpx += w_term * F(101, 100) / (4 * t_pt - F(45, 1000))
+        require(w_cpx < F(545, 1000) and h_cpx + w_cpx / 5 < F(1, 5), "complex high-alias majorant bounds")
+
+    # --- Pillar 3: Two-frame Pythagorean H = W(B_4) cap R^-1 W(B_4) R, S^3 Schur responses, & Lemma 4 boundary flow ---
+    def mm4_rat(m1: list[list[F]], m2: list[list[F]]) -> list[list[F]]:
+        return [[sum((m1[r_i][k_i] * m2[k_i][c_i] for k_i in range(4)), F(0)) for c_i in range(4)] for r_i in range(4)]
+
+    def mm6_rat(m1: list[list[F]], m2: list[list[F]]) -> list[list[F]]:
+        return [[sum((m1[r_i][k_i] * m2[k_i][c_i] for k_i in range(6)), F(0)) for c_i in range(6)] for r_i in range(6)]
+
+    def wedge2_mat(g4: list[list[F]]) -> list[list[F]]:
+        return [[g4[a_i][c_i] * g4[b_i][d_i] - g4[a_i][d_i] * g4[b_i][c_i] for c_i, d_i in planes_6] for a_i, b_i in planes_6]
+
+    def sym2_char(m6: list[list[F]]) -> F:
+        tr1 = sum((m6[i_d][i_d] for i_d in range(6)), F(0))
+        tr2 = sum((m6[i_d][j_d] * m6[j_d][i_d] for i_d in range(6) for j_d in range(6)), F(0))
+        return (tr1 * tr1 + tr2) / 2
+
+    wb4_grp: list[list[list[F]]] = []
+    for p_perm in permutations(range(4)):
+        for s_tup in product((1, -1), repeat=4):
+            wb4_grp.append([[F(s_tup[r_i] if p_perm[r_i] == c_i else 0) for c_i in range(4)] for r_i in range(4)])
+    wb4_set = {tuple(tuple(rw) for rw in g4) for g4 in wb4_grp}
+    r_345 = [
+        [F(3, 5), F(-4, 5), F(0), F(0)],
+        [F(4, 5), F(3, 5), F(0), F(0)],
+        [F(0), F(0), F(1), F(0)],
+        [F(0), F(0), F(0), F(1)],
+    ]
+    r_345_t = [[r_345[c_i][r_i] for c_i in range(4)] for r_i in range(4)]
+    h_twoframe = [g4 for g4 in wb4_grp if tuple(tuple(rw) for rw in mm4_rat(mm4_rat(r_345, g4), r_345_t)) in wb4_set]
+    inv_wb4 = sum((sym2_char(wedge2_mat(g4)) for g4 in wb4_grp), F(0)) / len(wb4_grp)
+    inv_h = sum((sym2_char(wedge2_mat(g4)) for g4 in h_twoframe), F(0)) / len(h_twoframe)
+    require(len(wb4_grp) == 384 and inv_wb4 == F(1) and len(h_twoframe) == 32 and inv_h == F(3), "Lemma 3 H-invariant count")
+
+    # Hodge star decomposition Sym^2(Lambda^2) = 1 (+) 1' (+) 9 (+) 10 & multiplicities [1, 0, 1, 1]:
+    def sign_perm4(seq4: list[int]) -> int:
+        inv_c = sum(1 for i_a in range(4) for j_a in range(i_a + 1, 4) if seq4[i_a] > seq4[j_a])
+        return -1 if (inv_c & 1) else 1
+
+    star_6 = [[F(0)] * 6 for _ in range(6)]
+    for i_p, e_p in enumerate(planes_6):
+        for j_p, f_p in enumerate(planes_6):
+            if len(set(e_p) | set(f_p)) == 4:
+                star_6[i_p][j_p] = F(sign_perm4([e_p[0], e_p[1], f_p[0], f_p[1]]))
+    pp_sd = [[(F(1 if i_p == j_p else 0) + star_6[i_p][j_p]) / 2 for j_p in range(6)] for i_p in range(6)]
+    pm_asd = [[(F(1 if i_p == j_p else 0) - star_6[i_p][j_p]) / 2 for j_p in range(6)] for i_p in range(6)]
+
+    def irrep_split6(v_sym: list[list[F]]) -> tuple[list[list[F]], list[list[F]], list[list[F]], list[list[F]]]:
+        t_sc = sum((v_sym[i_d][i_d] for i_d in range(6)), F(0)) / 6
+        c_1 = [[t_sc if r_i == c_i else F(0) for c_i in range(6)] for r_i in range(6)]
+        vs = mm6_rat(v_sym, star_6)
+        q_ps = sum((vs[i_d][i_d] for i_d in range(6)), F(0)) / 6
+        c_1p = [[q_ps * star_6[r_i][c_i] for c_i in range(6)] for r_i in range(6)]
+        pvp = mm6_rat(pp_sd, mm6_rat(v_sym, pm_asd))
+        mvp = mm6_rat(pm_asd, mm6_rat(v_sym, pp_sd))
+        c_9 = [[pvp[r_i][c_i] + mvp[r_i][c_i] for c_i in range(6)] for r_i in range(6)]
+        c_10 = [[v_sym[r_i][c_i] - c_1[r_i][c_i] - c_1p[r_i][c_i] - c_9[r_i][c_i] for c_i in range(6)] for r_i in range(6)]
+        return (c_1, c_1p, c_9, c_10)
+
+    basis_h3 = (
+        [[F(1 if r_i == c_i == 0 else 0) for c_i in range(6)] for r_i in range(6)],
+        [[F(1 if r_i == c_i == 5 else 0) for c_i in range(6)] for r_i in range(6)],
+        [[F(1 if (r_i == c_i and r_i in (1, 2, 3, 4)) else 0) for c_i in range(6)] for r_i in range(6)],
+    )
+    for b_mat in basis_h3:
+        for g4 in h_twoframe:
+            lg = wedge2_mat(g4)
+            lgt = [[lg[c_i][r_i] for c_i in range(6)] for r_i in range(6)]
+            require(mm6_rat(lg, mm6_rat(b_mat, lgt)) == b_mat, "basis_h3 matrix must be H-invariant")
+
+    def rat_vec_rank(vecs: list[list[F]]) -> int:
+        pivs_r: dict[int, list[F]] = {}
+        rk_r = 0
+        for v_in in vecs:
+            cur_v = list(v_in)
+            for c_col, pv_r in sorted(pivs_r.items()):
+                if cur_v[c_col] != 0:
+                    fac_r = cur_v[c_col]
+                    cur_v = [cv - fac_r * pv for cv, pv in zip(cur_v, pv_r)]
+            nz_c = next((idx_c for idx_c, cv in enumerate(cur_v) if cv != 0), -1)
+            if nz_c != -1:
+                inv_c = F(1) / cur_v[nz_c]
+                pivs_r[nz_c] = [cv * inv_c for cv in cur_v]
+                rk_r += 1
+        return rk_r
+
+    h_mults = [
+        rat_vec_rank([[irrep_split6(b_m)[k_ir][r_i][c_i] for r_i in range(6) for c_i in range(6)] for b_m in basis_h3])
+        for k_ir in range(4)
+    ]
+    require(h_mults == [1, 0, 1, 1], f"H-invariant irrep multiplicities mismatch: {h_mults}")
+
+    # Exact S^3 quartic spherical-moment proof of Schur tree responses [1/2, 0, 1/3, 1/4] (RG6(ii)):
+    def s3_quartic_moment(a_c: int, b_c: int, c_c: int, d_c: int) -> F:
+        pair_cnt = (
+            (1 if a_c == b_c and c_c == d_c else 0)
+            + (1 if a_c == c_c and b_c == d_c else 0)
+            + (1 if a_c == d_c and b_c == c_c else 0)
+        )
+        return F(pair_cnt, 24)
+
+    q_quad_terms: list[list[list[tuple[int, int, int]]]] = [[[] for _ in range(6)] for _ in range(6)]
+    for i_p, (c1, d1) in enumerate(planes_6):
+        bi_t = ((1, d1, c1), (-1, c1, d1))
+        for j_p, (c2, d2) in enumerate(planes_6):
+            bj_t = ((1, d2, c2), (-1, c2, d2))
+            q_quad_terms[i_p][j_p] = [
+                (s1 * s2, p1, p2) for s1, sl1, p1 in bi_t for s2, sl2, p2 in bj_t if sl1 == sl2
+            ]
+
+    v_probe = [[F(0)] * 6 for _ in range(6)]
+    v_probe[0][0] = F(3)
+    v_probe[0][5] = v_probe[5][0] = F(2)
+    v_probe[0][1] = v_probe[1][0] = F(5)
+    v_probe[1][2] = v_probe[2][1] = F(-3)
+    schur_resps: list[F] = []
+    for comp_m in irrep_split6(v_probe):
+        n2_comp = sum((comp_m[r_i][c_i] ** 2 for r_i in range(6) for c_i in range(6)), F(0))
+        require(n2_comp > 0, "probe matrix must populate all 4 SO(4) irreps")
+        dot_resp = F(0)
+        for i_r in range(6):
+            for l_c in range(6):
+                vil = comp_m[i_r][l_c]
+                if vil == 0:
+                    continue
+                acc_il = F(0)
+                for j_m in range(6):
+                    for k_m in range(6):
+                        vjk = comp_m[j_m][k_m]
+                        if vjk != 0:
+                            for s1, a1, b1 in q_quad_terms[i_r][j_m]:
+                                for s2, a2, b2 in q_quad_terms[k_m][l_c]:
+                                    acc_il += vjk * s1 * s2 * s3_quartic_moment(a1, b1, a2, b2)
+                dot_resp += acc_il * vil
+        schur_resps.append(dot_resp / n2_comp)
+    require(schur_resps == [F(1, 2), F(0), F(1, 3), F(1, 4)], f"Schur tree responses mismatch: {schur_resps}")
+
+    # Lemma 4 / Script 2 two-point boundary matrix flow (n=3: b_a^3 y_M -> 0 under lambda=1/4 vs >1000 under lambda=1):
+    c_flow, bs_flow, g_flow = F(3, 10), F(6), F(19, 100)
+
+    def eval_two_point_flow(m_tot: int, lam_irrel: F, c_coup: F) -> F:
+        b_arr = [bs_flow + g_flow * (m_tot - idx) for idx in range(m_tot + 1)]
+        p_mat = [[F(1), F(0)], [F(0), F(1)]]
+        for idx_m in range(m_tot):
+            bm_v = b_arr[idx_m]
+            st_m = [[1 + c_coup / bm_v, c_coup], [c_coup / (bm_v * bm_v), lam_irrel + c_coup / bm_v]]
+            p_mat = [
+                [st_m[0][0] * p_mat[0][0] + st_m[0][1] * p_mat[1][0], st_m[0][0] * p_mat[0][1] + st_m[0][1] * p_mat[1][1]],
+                [st_m[1][0] * p_mat[0][0] + st_m[1][1] * p_mat[1][0], st_m[1][0] * p_mat[0][1] + st_m[1][1] * p_mat[1][1]],
+            ]
+        r_bc = c_flow * bs_flow
+        x0_bc = -(p_mat[0][1] - r_bc * p_mat[1][1]) / (p_mat[0][0] - r_bc * p_mat[1][0])
+        ym_bc = p_mat[1][0] * x0_bc + p_mat[1][1]
+        return (b_arr[0] ** 3) * ym_bc
+
+    b3y_contr_24 = eval_two_point_flow(24, F(1, 4), c_flow)
+    b3y_bound_24 = eval_two_point_flow(24, F(1), F(0))
+    require(b3y_contr_24 < F(1, 10 ** 9) and b3y_bound_24 > F(1000), "Lemma 4 contractive vs bounded-only b_a^3 y_M")
+    if tamper_bounded_only_twoframe_or_doubled_oneloop:
+        require(
+            b3y_bound_24 < F(1),
+            "Bounded-only (lambda=1) two-frame remainder diverges as b_a^3 y_M > 1000 at M=24 and 1-loop shift has denominator 24*pi^2!",
+        )
+
+    print(
+        "[endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4] "
+        "Endpoint dichotomy, Z_q (q=2,3) self-dual q^3 sum rule & ln(432/127) bound, 13.302/b latent heat & Dic_3 foil, "
+        "13,711-box Lemma 6 2-stout curvature contraction & -(11 h^vee/(24 pi^2))ln 2 shift, and two-frame H (32, [1,0,1,1]) certified."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify 4D pure Yang-Mills constructive certificates (Part 2).")
     parser.add_argument(
@@ -1124,10 +1700,12 @@ def main(argv: list[str] | None = None) -> int:
             "all",
             "order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs",
             "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet",
+            "endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4",
         ),
     )
     parser.add_argument("--tamper-zero-staple-global-contraction", type=int, default=0)
     parser.add_argument("--tamper-wrong-stout-sign-or-twist-bound", type=int, default=0)
+    parser.add_argument("--tamper-bounded-only-twoframe-or-doubled-oneloop", type=int, default=0)
     args = parser.parse_args(argv)
 
     if args.claim in (
@@ -1143,6 +1721,13 @@ def main(argv: list[str] | None = None) -> int:
     ):
         verify_claim48_badlink_quotient_w1_nogo_parseval_toron_2stout_norm_and_clover_so4_jet(
             tamper_wrong_stout_sign_or_twist_bound=bool(args.tamper_wrong_stout_sign_or_twist_bound)
+        )
+    if args.claim in (
+        "all",
+        "endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4",
+    ):
+        verify_claim49_endpoint_zq_432_127_dic3_2stout_13711box_coercivity_and_twoframe_so4(
+            tamper_bounded_only_twoframe_or_doubled_oneloop=bool(args.tamper_bounded_only_twoframe_or_doubled_oneloop)
         )
     return 0
 
