@@ -34,6 +34,7 @@ variable {E N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ N
 
+omit [T2Space N] in
 /-- The time slice is an actual smooth metric isometry of its admitted
 domain, not an externally supplied circle action. -/
 theorem timeSlice_metric_isometry (g : PseudoRiemannianMetric I₀ N)
@@ -84,16 +85,19 @@ theorem fixedFlow_period_on_component (g : PseudoRiemannianMetric I₀ N)
     rw [fixedFlow_differential_rotation D htor X hX F hdom p hp J hJ a hD v t,
       hangle,Real.cos_two_pi,Real.sin_two_pi,one_smul,zero_smul,add_zero]
   have hd : mfderiv I₀ I₀ e p = hv ▸ mfderiv I₀ I₀ e₀ p := by
-    have hid : (e₀ : N → N) = id := rfl
-    rw [hid,mfderiv_id]
-    have hcast : ∀ {q : N} (h : q = p),
-        (h ▸ (ContinuousLinearMap.id ℝ (TangentSpace I₀ p)) :
-          TangentSpace I₀ p →L[ℝ] TangentSpace I₀ q) = ContinuousLinearMap.id ℝ E := by
-      rintro _ rfl
+    have hder₀ : (mfderiv I₀ I₀ (e₀ : N → N) p : E →L[ℝ] E) =
+        ContinuousLinearMap.id ℝ E := by
+      change (mfderiv I₀ I₀ id p : E →L[ℝ] E) = _
+      rw [mfderiv_id]
       rfl
-    change mfderiv I₀ I₀ (e : N → N) p =
-      hv ▸ (ContinuousLinearMap.id ℝ (TangentSpace I₀ p))
-    rw [hcast]
+    have hcast : ∀ {q : N} (h : q = p)
+        (L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p),
+        (h ▸ L : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ q) = (L : E →L[ℝ] E) := by
+      rintro _ rfl _
+      rfl
+    change (mfderiv I₀ I₀ (e : N → N) p : E →L[ℝ] E) =
+      (hv ▸ mfderiv I₀ I₀ (e₀ : N → N) p : E →L[ℝ] E)
+    rw [hcast hv,hder₀]
     exact ContinuousLinearMap.ext hdiff
   have he := metricIsometry_agrees_on_preconnected hi hi₀ hs hs₀ oU pU
     (by rw [hs]; exact subset_univ _) (by rw [hs₀]; exact subset_univ _) hpU hv hd
@@ -122,14 +126,15 @@ theorem fixedFlow_period_ratio [Nontrivial E] (g : PseudoRiemannianMetric I₀ N
   obtain ⟨v,hv⟩ := exists_ne (0 : E)
   have hval : (mfderiv I₀ I₀ (F.flow t) q v : E) = v := by
     have hh := congrArg (fun L : E →L[ℝ] E => L v) hd
+    change Eq (α := E) ((mfderiv I₀ I₀ (F.flow t) q) v) v
     simpa [tangentSpaceCast] using hh
   have hrot := fixedFlow_differential_rotation D htor X hX F hdom q hq J hJ b hD v t
   rw [hval] at hrot
   have heq := congrArg (fun w : E => g.form q w v) hrot.symm
   have hcos : Real.cos (b*t) = 1 := by
     have hh : Real.cos (b*t) * g.form q v v = 1 * g.form q v v := by
-      simpa [map_add,map_smul,ContinuousLinearMap.add_apply,
-        ContinuousLinearMap.smul_apply,hskew] using heq
+      simpa [map_add,map_smul,add_apply,
+        smul_apply,hskew] using heq
     exact mul_right_cancel₀ (ne_of_gt (hpos v hv)) hh
   obtain ⟨n,hn⟩ := (Real.cos_eq_one_iff (b*t)).1 hcos
   refine ⟨n,?_⟩
