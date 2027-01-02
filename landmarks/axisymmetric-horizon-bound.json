@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "axisymmetric-horizon-bound",
+  "title": "Hennig's area-angular momentum-charge bound from MOTS stability for negative cosmological constant",
+  "problem_id": "Hennig (2014), arXiv:1402.5198, pp. 7–8; Dain–Gabach-Clement (2018), arXiv:1710.04457, §4.4 (204)",
+  "questions": [
+    {
+      "module": "TruthMines.Geometry.AxisymmetricHorizonBound.Statement",
+      "claim": "TruthMines.Geometry.AxisymmetricHorizonBound.Claim.area_angular_momentum_charge",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Geometry.AxisymmetricHorizonBound.Proof.Squares"
+    },
+    {
+      "module": "TruthMines.Geometry.AxisymmetricHorizonBound.Proof.Meridian"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1402.5198",
+      "locator": "pp. 7–8, inequality (24) and Theorem 1 (29)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1710.04457",
+      "locator": "Section 4.4, (204), Open problem 'Quasilocal estimate with negative Λ'"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1731",
+      "locator": "Original Lean formalization, merged in 4c11471f704730440bf3519b7ba326b477564129"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/f6f2a45771fb8c815a2242ad02f5be38222f9bbd/TruthMines/Results/AxisymmetricHorizonBound",
+      "locator": "Statement.lean, Squares.lean, Meridian.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Jörg Hennig",
+    "Sergio Dain",
+    "María Eugenia Gabach-Clément"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1731)"
+  ]
+}

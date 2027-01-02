@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.AxisymmetricHorizonBound.Squares
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import TruthMines.Geometry.AxisymmetricHorizonBound.Statement
+import TruthMines.Geometry.AxisymmetricHorizonBound.Proof.Squares
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
-@[expose] public section
 noncomputable section
 open Set
 
-namespace TruthMines.Results.AxisymmetricHorizonBound
+namespace TruthMines.Geometry.AxisymmetricHorizonBound
 
 variable {a Λ : ℝ} {X P H u E B : ℝ → ℝ}
 
@@ -117,5 +117,13 @@ theorem minimize (a Λ q J : ℝ) (ha : 0 < a) (hq : 0 ≤ q)
   unfold A B at hi
   linarith only [hi]
 
-end TruthMines.Results.AxisymmetricHorizonBound
+public theorem area_angular_momentum_charge_proof : Claim.area_angular_momentum_charge := by
+  intro a Λ X P H E B hx hr hE hB hs
+  obtain ⟨u, hu⟩ := hs
+  refine minimize a Λ (E 1 ^ 2 + B 1 ^ 2) (momentum a X H E B) hx.1
+    (add_nonneg (sq_nonneg _) (sq_nonneg _)) ?_
+  intro k
+  exact (integrate_meridian hx hr hu k).trans_eq (jump hx hE hB P u k Λ)
+
+end TruthMines.Geometry.AxisymmetricHorizonBound
 end
