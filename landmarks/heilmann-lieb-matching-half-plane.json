@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "heilmann-lieb-matching-half-plane",
+  "title": "Multivariate half-plane property and imaginary roots of weighted matching polynomials",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.MatchingPolynomials.Statement",
+      "claim": "TruthMines.Combinatorics.MatchingPolynomials.Claim.matchingSum_identities_and_deletion",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.MatchingPolynomials.Statement",
+      "claim": "TruthMines.Combinatorics.MatchingPolynomials.Claim.multivariate_halfPlane",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.MatchingPolynomials.Statement",
+      "claim": "TruthMines.Combinatorics.MatchingPolynomials.Claim.monomer_polynomial_eval_and_imaginary_roots",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.MatchingPolynomials.Proof.MatchingSum"
+    },
+    {
+      "module": "TruthMines.Combinatorics.MatchingPolynomials.Proof.HalfPlane"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01877590",
+      "locator": "O. J. Heilmann and E. H. Lieb, Commun. Math. Phys. 25 (1972), 190-232, Theorem 4.6 and Lemma 4.7"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1016/S0196-8858(03)00078-2",
+      "locator": "Y.-B. Choe, J. G. Oxley, A. D. Sokal, and D. G. Wagner, Adv. Appl. Math. 32 (2004), Section 10.1, Theorem 10.1"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/2119",
+      "locator": "Original Lean formalization, merged in 0eec1d9324635e4cc88a34aebf2ad3973e95b844"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/f6f2a45771fb8c815a2242ad02f5be38222f9bbd/TruthMines/Core/Combinatorics/MatchingPolynomial",
+      "locator": "Pre-migration legacy Core subtree TruthMines/Core/Combinatorics/MatchingPolynomial"
+    }
+  ],
+  "solved_by": [
+    "Ole J. Heilmann",
+    "Elliott H. Lieb",
+    "Young-Bin Choe",
+    "James G. Oxley",
+    "Alan D. Sokal",
+    "David G. Wagner"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #2119)"
+  ]
+}

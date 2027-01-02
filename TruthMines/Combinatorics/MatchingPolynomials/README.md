@@ -29,12 +29,12 @@ formalized here.
 
 ## Main theorems
 
-- `heilmannLieb_halfPlane`: if Re xᵥ > 0 on S, then
+- `multivariate_halfPlane`: if Re xᵥ > 0 on S, then
   `complementaryMatchingSum` is nonzero, all one-vertex deletions are
   nonzero, the ratios to these deletions have positive real parts,
   and `matchingSum` is nonzero. This is the four-clause multivariate
   Heilmann–Lieb statement, not merely a real-rooted unweighted case.
-- `heilmannLieb_monomer_root_re_eq_zero`: every complex root of the
+- `monomer_polynomial_eval_and_imaginary_roots`: every complex root of the
   actual polynomial `monomerMatchingPolynomial` has zero real part.
   This specializes the complementary matching sum to a common
   monomer variable; its literal evaluation formula is proved.
@@ -104,6 +104,6 @@ independently rebuilt. Our classical
 weighted multivariate theorem makes no external priority or novelty
 claim and uses no external source code or dependencies.
 
-The modules are `MatchingSum.lean` (actual weighted sums and deletion
-recurrence) and `HeilmannLieb.lean` (half-plane nonvanishing and
+The modules are `Proof/MatchingSum.lean` (actual weighted sums and deletion
+recurrence) and `Proof/HalfPlane.lean` and `Statement.lean` / `Theorem.lean` (half-plane nonvanishing and
 the common monomer polynomial).
