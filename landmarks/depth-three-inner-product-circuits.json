@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "depth-three-inner-product-circuits",
+  "title": "Depth-three bounded-fan-in circuit upper and lower bounds for Inner Product",
+  "problem_id": "Golovnev-Kulikov-Williams (ITCS 2021, Open Problem 22); Gurumukhani et al. (CCC 2026, Section 5)",
+  "questions": [
+    {
+      "module": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement",
+      "claim": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Claim.innerProduct_sigma3_three_lower",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement",
+      "claim": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Claim.innerProduct_sigma3_all_k_lower",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement",
+      "claim": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Claim.innerProduct_sigma3_three_upper",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Proof.Lower"
+    },
+    {
+      "module": "TruthMines.Complexity.DepthThreeInnerProductCircuits.Proof.Upper"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.4230/LIPIcs.ITCS.2021.24",
+      "locator": "ITCS 2021, Open Problem 22"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.4230/LIPIcs.CCC.2026.27",
+      "locator": "CCC 2026, Section 5 (Conclusions)"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2601.04446v2",
+      "locator": "Section 5 (Conclusions)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/949",
+      "locator": "Original Lean formalization, merged in 11b03a7d3fa9ac61ef30a071d10c7f956a4d96b6"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/f6f2a45771fb8c815a2242ad02f5be38222f9bbd/TruthMines/Results/InnerProductDepthThree",
+      "locator": "Statement.lean, Lower.lean, Upper.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Alexander Golovnev",
+    "Alexander S. Kulikov",
+    "R. Ryan Williams",
+    "Mohit Gurumukhani",
+    "Daniel Kleber",
+    "Ramamohan Paturi",
+    "Christopher Rosin",
+    "Navid Talebanfard"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #949, consolidated into Results in PR #1459)"
+  ]
+}

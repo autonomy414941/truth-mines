@@ -8,7 +8,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.InnerProductDepthThree.Statement
+public import TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement
 
 /-!
 # Explicit `Σ_3^3` Upper Bound for Inner Product
@@ -22,7 +22,7 @@ explicit `Σ_3^3` circuit of top fan-in at most `(n + 1)^3 · 2^{⌊n / 2⌋}` i
 
 open scoped BigOperators
 
-namespace TruthMines.Results.InnerProductDepthThree
+namespace TruthMines.Complexity.DepthThreeInnerProductCircuits
 
 section BinomialBound
 
@@ -1408,4 +1408,4 @@ theorem innerProduct_sigma3_three_upper_proof (n : ℕ) (hn : 1 ≤ n) :
 
 end CircuitConstruction
 
-end TruthMines.Results.InnerProductDepthThree
+end TruthMines.Complexity.DepthThreeInnerProductCircuits

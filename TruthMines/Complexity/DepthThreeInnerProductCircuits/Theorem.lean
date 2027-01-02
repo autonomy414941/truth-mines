@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.InnerProductDepthThree.Statement
-import TruthMines.Results.InnerProductDepthThree.Lower
-import TruthMines.Results.InnerProductDepthThree.Upper
+public import TruthMines.Complexity.DepthThreeInnerProductCircuits.Statement
+import TruthMines.Complexity.DepthThreeInnerProductCircuits.Proof.Lower
+import TruthMines.Complexity.DepthThreeInnerProductCircuits.Proof.Upper
 
 /-!
 # Proofs for Depth-Three Bounded-Fan-In Circuit Bounds for Inner Product (`k ≥ 3`)
 -/
 
-namespace TruthMines.Results.InnerProductDepthThree
+namespace TruthMines.Complexity.DepthThreeInnerProductCircuits
 
 /-- Non-trivial `Σ_3^3` circuit lower bound for Inner Product (`k = 3`). -/
 public theorem innerProduct_sigma3_three_lower : Claim.innerProduct_sigma3_three_lower :=
@@ -22,4 +22,4 @@ public theorem innerProduct_sigma3_all_k_lower : Claim.innerProduct_sigma3_all_k
 public theorem innerProduct_sigma3_three_upper : Claim.innerProduct_sigma3_three_upper :=
   fun n hn => innerProduct_sigma3_three_upper_proof n hn
 
-end TruthMines.Results.InnerProductDepthThree
+end TruthMines.Complexity.DepthThreeInnerProductCircuits
