@@ -43,24 +43,23 @@ private theorem physical_horizon_reflect_target (S:Space)(right:Bool)(z:E₂):
         (physicalTargetPoint S z).2):=by
   have h:=horizonAffine_coords (if right then 2*(S.μ*Real.pi) else 0) 0 true z
   apply Prod.ext
-  · change (horizonAffine _ _ _ z) 0/S.μ=_
+  · change (horizonAffine _ _ _ z) 0/S.μ=(if right then 2*Real.pi-z 0/S.μ else -(z 0/S.μ))
     rw [h.1]
-    cases right <;> simp [physicalTargetPoint,euclideanPlane_apply] <;>
-      field_simp [S.μ_pos.ne'] <;> ring
+    cases right <;> simp <;> field_simp [S.μ_pos.ne'] <;> ring
   · change (horizonAffine _ _ _ z) 1=z 1
     simpa using h.2
 
 private theorem physical_weighted_logs_le_window (S:Space)(T:GlobalTwist S)
     {a b δ:ℝ}(ha:0≤a)(hab:a≤b)(hb:b≤S.μ*Real.pi)(hδ:0≤δ)(hδπ:δ≤Real.pi)
     (north:Bool):
-    let F:=fun z:E₂=>|Real.sin (physicalTargetPoint S z).2|*
+    let F:=fun z:E₂=>|Real.sin (physicalTargetPoint S z).2| *
       (|S.a (physicalTargetPoint S z)|+|regularLogV S (physicalTargetPoint S z)|)
     let P:=nativeOpenAxisPhysicalPackedRect north δ a b
     (∫z in P,F z)≤S.μ*(∫p in Icc (a/S.μ) (b/S.μ)×ˢIcc (0:ℝ) Real.pi,
       Real.sin p.2*(compactnessEnergy S T p+|S.a p|+|regularLogV S p|)):=by
   intro F P
   let K:=Icc (a/S.μ) (b/S.μ)×ˢIcc (0:ℝ) Real.pi
-  let f:OrbitPlane→ℝ:=fun p=>|Real.sin p.2|*(|S.a p|+|regularLogV S p|)
+  let f:OrbitPlane→ℝ:=fun p=>|Real.sin p.2| * (|S.a p|+|regularLogV S p|)
   let g:OrbitPlane→ℝ:=fun p=>Real.sin p.2*(compactnessEnergy S T p+|S.a p|+|regularLogV S p|)
   have hf:Continuous f:=(Real.continuous_sin.comp continuous_snd).abs.mul
     (S.a_smooth.continuous.abs.add (regularLogV_smooth S).continuous.abs)
@@ -145,7 +144,7 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
     linarith [min_le_left (c+R) L,le_max_left (c-R) (0:ℝ)]
   let P:=nativeOpenAxisPhysicalPackedRect north η a b
   let Amap:=nativeOpenAxisAffine north c
-  let f:OrbitPlane→ℝ:=fun p=>|Real.sin p.2|*(|S.a p|+|regularLogV S p|)
+  let f:OrbitPlane→ℝ:=fun p=>|Real.sin p.2| * (|S.a p|+|regularLogV S p|)
   let F:E₂→ℝ:=f∘physicalTargetPoint S
   let G:E₂→ℝ:=fun z=>Real.exp (3*S.a (physicalTargetPoint S z))
   have hf:Continuous f:=(Real.continuous_sin.comp continuous_snd).abs.mul
@@ -225,7 +224,7 @@ theorem fixedSpin_unitWindow_axis_stage0_moments {Λ J A δ:ℝ}
       change |S.a p+(regularLogV S p+Real.log (sineRatio (z 1)))|≤_
       linarith [abs_add_le (S.a p) (regularLogV S p+Real.log (sineRatio (z 1))),
         abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1)))]
-    change _≤Real.pi*(|Real.sin p.2|*(|S.a p|+|regularLogV S p|))+R*B
+    change _≤Real.pi*(|Real.sin p.2| * (|S.a p|+|regularLogV S p|))+R*B
     rw [show Real.sin p.2=Real.sin (z 1) from hs,abs_of_nonneg hyS]
     calc
       _≤z 1*((|S.a p|+|regularLogV S p|)+B):=mul_le_mul_of_nonneg_left htri hy0.le
