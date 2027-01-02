@@ -6,12 +6,26 @@ import TruthMines.Algebra.FlatDescentCohomology.Proof.CounitContraction
 /-!
 # Theorems on Faithfully Flat Descent Cohomology
 
-Public theorem gateway for [Stacks Project, Lemma 59.16.4 (tag 03OA)](https://stacks.math.columbia.edu/tag/03OA).
+Public theorem gateway for the generic additive-adjunction unit complex and
+[Stacks Project, Lemma 59.16.4 (tag 03OA)](https://stacks.math.columbia.edu/tag/03OA).
 -/
 
-universe u
+universe u v u' v'
 
 namespace TruthMines.Algebra.FlatDescentCohomology
+
+public theorem additive_adjunction_unit_complex :
+    Claim.additive_adjunction_unit_complex.{u, v, u', v'} := by
+  intro C _ _ D _ _ F G adj _ _ M
+  refine ⟨augmentedUnit_naturality adj M,
+    ⟨augmentedDifferential_comp adj M, fun _ => rfl, fun n => ?_⟩,
+    augmentedDifferential_eq_sum adj M,
+    contraction_unit adj M,
+    contraction_naturality adj M,
+    contraction_zero adj M,
+    contraction_succ adj M⟩
+  unfold augmentedComplex
+  exact CochainComplex.of_d _ _ n
 
 public theorem moduleDifferential_coface_structure :
     Claim.moduleDifferential_coface_structure.{u} := by

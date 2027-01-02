@@ -77,12 +77,6 @@ theorem augmentedDifferential_eq_sum (n : ℕ) :
     conv_rhs => rw [Fin.sum_univ_succ]
     simp [augmentedFace, augmentedShift, pow_succ, sub_eq_add_neg, ← Finset.sum_neg_distrib]
 
-/-- The adjunction counit provides the extra contracting homotopy after applying `F`. -/
-def contraction (n : ℕ) :
-    F.obj (augmentedObj (F := F) (G := G) M (n + 1)) ⟶
-      F.obj (augmentedObj (F := F) (G := G) M n) :=
-  adj.counit.app _
-
 omit [Preadditive C] [Preadditive D] [F.Additive] [G.Additive] in
 theorem contraction_unit (n : ℕ) :
     F.map (augmentedUnit adj M n) ≫ contraction adj M n =

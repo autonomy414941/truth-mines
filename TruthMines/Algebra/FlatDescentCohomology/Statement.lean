@@ -76,6 +76,12 @@ def augmentedComplex (M : C)
     CochainComplex C ℕ :=
   CochainComplex.of (augmentedObj (F := F) (G := G) M) (augmentedDifferential adj M) hcomp
 
+/-- The adjunction counit provides the extra contracting homotopy after applying `F`. -/
+def contraction (M : C) (n : ℕ) :
+    F.obj (augmentedObj (F := F) (G := G) M (n + 1)) ⟶
+      F.obj (augmentedObj (F := F) (G := G) M n) :=
+  adj.counit.app _
+
 end UnitComplex
 
 section ModuleCoefficients
@@ -113,6 +119,38 @@ def moduleAmitsurComplex
     (fun n => moduleDifferential f M (n + 1)) hcomp
 
 end ModuleCoefficients
+
+/-- **Generic additive-adjunction unit complex, alternating coface sum, and counit contraction.**
+For any adjunction `adj : F ⊣ G` between additive functors on preadditive categories `C` and `D`
+and any object `M : C`:
+1. `augmentedUnit` is natural with respect to `augmentedShift`;
+2. consecutive `augmentedDifferential` morphisms compose to zero (`d_n ≫ d_{n+1} = 0`), yielding
+   the native cochain complex `augmentedComplex adj M hcomp`;
+3. `augmentedDifferential adj M n` equals the full alternating coface sum
+   `∑ i : Fin (n + 1), (-1)^i • augmentedFace adj M n i`; and
+4. after applying the left adjoint `F`, the counit `contraction adj M` satisfies the triangle,
+   shift-naturality, degree-zero retraction, and all-degree contracting-homotopy identities. -/
+def Claim.additive_adjunction_unit_complex : Prop :=
+  ∀ {C : Type u} [Category.{v} C] [Preadditive C]
+    {D : Type u'} [Category.{v'} D] [Preadditive D]
+    {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.Additive] [G.Additive] (M : C),
+      (∀ (n : ℕ) (m : augmentedObj (F := F) (G := G) M n ⟶ augmentedObj (F := F) (G := G) M (n + 1)),
+        m ≫ augmentedUnit adj M (n + 1) = augmentedUnit adj M n ≫ augmentedShift M n m) ∧
+      (∃ hcomp : ∀ n : ℕ, augmentedDifferential adj M n ≫ augmentedDifferential adj M (n + 1) = 0,
+        (∀ n : ℕ, (augmentedComplex adj M hcomp).X n = augmentedObj (F := F) (G := G) M n) ∧
+        (∀ n : ℕ, (augmentedComplex adj M hcomp).d n (n + 1) = augmentedDifferential adj M n)) ∧
+      (∀ n : ℕ,
+        augmentedDifferential adj M n =
+          ∑ i : Fin (n + 1), ((-1 : ℤ) ^ i.val) • augmentedFace adj M n i) ∧
+      (∀ n : ℕ, F.map (augmentedUnit adj M n) ≫ contraction adj M n =
+        𝟙 (F.obj (augmentedObj (F := F) (G := G) M n))) ∧
+      (∀ (n : ℕ) (m : augmentedObj (F := F) (G := G) M n ⟶ augmentedObj (F := F) (G := G) M (n + 1)),
+        F.map (augmentedShift M n m) ≫ contraction adj M (n + 1) = contraction adj M n ≫ F.map m) ∧
+      (F.map (augmentedDifferential adj M 0) ≫ contraction adj M 0 = 𝟙 (F.obj M)) ∧
+      (∀ n : ℕ,
+        F.map (augmentedDifferential adj M (n + 1)) ≫ contraction adj M (n + 1) +
+          contraction adj M n ≫ F.map (augmentedDifferential adj M n) =
+            𝟙 (F.obj (augmentedObj (F := F) (G := G) M (n + 1))))
 
 /-- **Coface and alternating-differential structure of the Amitsur module complex.**
 For every commutative ring map `f : R →+* A` and `R`-module `M`:
