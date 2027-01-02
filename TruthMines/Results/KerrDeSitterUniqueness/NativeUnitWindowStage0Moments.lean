@@ -223,55 +223,44 @@ theorem fixedSpin_unitWindow_axis_stage0_moments_with_axialLog {Λ J A δ:ℝ}
   have hWI:IntegrableOn (fun z=>z 1*|w z|) D:=
     (((EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).continuous.continuousOn.mul hwC.abs).integrableOn_compact
       (isCompact_closedBall _ _)).mono_set hDs
+  have pointBound(z:E₂)(hz:z∈D)(u:ℝ)
+      (htri:|u|≤|S.a (nativeOpenAxisChart S north c z)|+
+        |regularLogV S (nativeOpenAxisChart S north c z)|+B):
+      z 1*|u|≤Real.pi*F (Amap z)+R*B:=by
+    obtain ⟨hy0,hy1⟩:=coords z hz
+    have hs:Real.sin (physicalTargetPoint S (Amap z)).2=Real.sin (z 1):=by
+      change Real.sin (nativeOpenAxisChart S north c z).2=_
+      rw [nativeOpenAxisChart_coords]
+      cases north <;> simp [Real.sin_pi_sub]
+    have hyS:0≤Real.sin (z 1):=Real.sin_nonneg_of_nonneg_of_le_pi hy0.le (by linarith [Real.pi_pos])
+    have hh:=mul_le_mul_of_nonneg_left (Real.mul_le_sin hy0.le (by linarith [Real.pi_pos])) Real.pi_pos.le
+    have e:Real.pi*(2/Real.pi*z 1)=2*z 1:=by field_simp [Real.pi_ne_zero]
+    rw [e] at hh
+    have hsin:z 1≤Real.pi*Real.sin (z 1):=by linarith
+    let p:=nativeOpenAxisChart S north c z
+    change _≤Real.pi*(|Real.sin p.2| * (|S.a p|+|regularLogV S p|))+R*B
+    rw [show Real.sin p.2=Real.sin (z 1) from hs,abs_of_nonneg hyS]
+    calc
+      _≤z 1*((|S.a p|+|regularLogV S p|)+B):=mul_le_mul_of_nonneg_left htri hy0.le
+      _≤_:=by
+        have h1:=mul_le_mul_of_nonneg_right hsin (show 0≤|S.a p|+|regularLogV S p| by positivity)
+        have h2:=mul_le_mul_of_nonneg_right hy1 hB0
+        nlinarith
   have point(z:E₂)(hz:z∈D):z 1*|w z|≤Real.pi*F (Amap z)+R*B:=by
     obtain ⟨hy0,hy1⟩:=coords z hz
-    have hs:Real.sin (physicalTargetPoint S (Amap z)).2=Real.sin (z 1):=by
-      change Real.sin (nativeOpenAxisChart S north c z).2=_
-      rw [nativeOpenAxisChart_coords]
-      cases north <;> simp [Real.sin_pi_sub]
-    have hyS:0≤Real.sin (z 1):=Real.sin_nonneg_of_nonneg_of_le_pi hy0.le (by linarith [Real.pi_pos])
-    have hh:=mul_le_mul_of_nonneg_left (Real.mul_le_sin hy0.le (by linarith [Real.pi_pos])) Real.pi_pos.le
-    have e:Real.pi*(2/Real.pi*z 1)=2*z 1:=by field_simp [Real.pi_ne_zero]
-    rw [e] at hh
-    have hsin:z 1≤Real.pi*Real.sin (z 1):=by linarith
     have hlog:|Real.log (sineRatio (z 1))|≤B:=hB ⟨hy0.le,hy1⟩
     let p:=nativeOpenAxisChart S north c z
-    have htri:|w z|≤(|S.a p|+|regularLogV S p|)+B:=by
-      change |S.a p+(regularLogV S p+Real.log (sineRatio (z 1)))|≤_
-      linarith [abs_add_le (S.a p) (regularLogV S p+Real.log (sineRatio (z 1))),
-        abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1)))]
-    change _≤Real.pi*(|Real.sin p.2| * (|S.a p|+|regularLogV S p|))+R*B
-    rw [show Real.sin p.2=Real.sin (z 1) from hs,abs_of_nonneg hyS]
-    calc
-      _≤z 1*((|S.a p|+|regularLogV S p|)+B):=mul_le_mul_of_nonneg_left htri hy0.le
-      _≤_:=by
-        have h1:=mul_le_mul_of_nonneg_right hsin (show 0≤|S.a p|+|regularLogV S p| by positivity)
-        have h2:=mul_le_mul_of_nonneg_right hy1 hB0
-        nlinarith
+    apply pointBound z hz (w z)
+    change |S.a p+(regularLogV S p+Real.log (sineRatio (z 1)))|≤_
+    linarith [abs_add_le (S.a p) (regularLogV S p+Real.log (sineRatio (z 1))),
+      abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1)))]
   have pointV(z:E₂)(hz:z∈D):z 1*|v z|≤Real.pi*F (Amap z)+R*B:=by
     obtain ⟨hy0,hy1⟩:=coords z hz
-    have hs:Real.sin (physicalTargetPoint S (Amap z)).2=Real.sin (z 1):=by
-      change Real.sin (nativeOpenAxisChart S north c z).2=_
-      rw [nativeOpenAxisChart_coords]
-      cases north <;> simp [Real.sin_pi_sub]
-    have hyS:0≤Real.sin (z 1):=Real.sin_nonneg_of_nonneg_of_le_pi hy0.le (by linarith [Real.pi_pos])
-    have hh:=mul_le_mul_of_nonneg_left (Real.mul_le_sin hy0.le (by linarith [Real.pi_pos])) Real.pi_pos.le
-    have e:Real.pi*(2/Real.pi*z 1)=2*z 1:=by field_simp [Real.pi_ne_zero]
-    rw [e] at hh
-    have hsin:z 1≤Real.pi*Real.sin (z 1):=by linarith
     have hlog:|Real.log (sineRatio (z 1))|≤B:=hB ⟨hy0.le,hy1⟩
     let p:=nativeOpenAxisChart S north c z
-    have htri:|v z|≤(|S.a p|+|regularLogV S p|)+B:=by
-      change |regularLogV S p+Real.log (sineRatio (z 1))|≤_
-      linarith [abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1))),abs_nonneg (S.a p)]
-    change _≤Real.pi*(|Real.sin p.2| * (|S.a p|+|regularLogV S p|))+R*B
-    rw [show Real.sin p.2=Real.sin (z 1) from hs,abs_of_nonneg hyS]
-    calc
-      _≤z 1*((|S.a p|+|regularLogV S p|)+B):=mul_le_mul_of_nonneg_left htri hy0.le
-      _≤_:=by
-        have h1:=mul_le_mul_of_nonneg_right hsin (show 0≤|S.a p|+|regularLogV S p| by positivity)
-        have h2:=mul_le_mul_of_nonneg_right hy1 hB0
-        nlinarith
+    apply pointBound z hz (v z)
+    change |regularLogV S p+Real.log (sineRatio (z 1))|≤_
+    linarith [abs_add_le (regularLogV S p) (Real.log (sineRatio (z 1))),abs_nonneg (S.a p)]
   have hconst:IntegrableOn (fun _ :E₂=>R*B) D:=
     continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall 0 R) |>.mono_set hDs
   have boundIntegral:(∫z in D,Real.pi*F (Amap z)+R*B)≤M:=by
