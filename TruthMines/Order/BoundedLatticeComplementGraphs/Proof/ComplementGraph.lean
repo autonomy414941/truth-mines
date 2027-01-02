@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BoundedLatticeComplementGraphs.Statement
+public import TruthMines.Order.BoundedLatticeComplementGraphs.Statement
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.BoundedLatticeComplementGraphs
+namespace TruthMines.Order.BoundedLatticeComplementGraphs
 
 universe u v
 
@@ -142,4 +142,4 @@ theorem nonExtremalComplementGraph_compl_adj_iff {L : Type u} [Lattice L] [Bound
   · rintro ⟨hNe, hNotCompl⟩
     exact ⟨hNe, fun ⟨_, hCompl⟩ => hNotCompl hCompl⟩
 
-end TruthMines.Results.BoundedLatticeComplementGraphs
+end TruthMines.Order.BoundedLatticeComplementGraphs

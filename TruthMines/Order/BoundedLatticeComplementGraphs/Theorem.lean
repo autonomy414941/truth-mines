@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.Results.BoundedLatticeComplementGraphs.Statement
-import TruthMines.Results.BoundedLatticeComplementGraphs.ComplementGraph
-import TruthMines.Results.BoundedLatticeComplementGraphs.UniversalRealization
-import TruthMines.Results.BoundedLatticeComplementGraphs.TriangleFreeObstruction
+public import TruthMines.Order.BoundedLatticeComplementGraphs.Statement
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.ComplementGraph
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.UniversalRealization
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.TriangleFreeObstruction
 
 /-!
 # Proofs for Bounded Lattice Complement Graphs
@@ -11,7 +11,7 @@ import TruthMines.Results.BoundedLatticeComplementGraphs.TriangleFreeObstruction
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.BoundedLatticeComplementGraphs
+namespace TruthMines.Order.BoundedLatticeComplementGraphs
 
 universe u
 
@@ -30,4 +30,4 @@ public theorem boundedLattice_triangleFree_complement_obstruction :
      fun _ hLen => not_nonExtremalComplementGraph_iso_oddCycle_compl hLen,
      not_nonExtremalComplementGraph_iso_pentagon⟩
 
-end TruthMines.Results.BoundedLatticeComplementGraphs
+end TruthMines.Order.BoundedLatticeComplementGraphs

@@ -5,8 +5,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.BoundedLatticeComplementGraphs.ComplementGraph
-public import TruthMines.Results.BoundedLatticeComplementGraphs.UniversalRealization
+public import TruthMines.Order.BoundedLatticeComplementGraphs.Statement
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.ComplementGraph
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.UniversalRealization
 
 /-!
 # Triangle-Free Complement Obstruction for Bounded Lattices
@@ -33,7 +34,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.BoundedLatticeComplementGraphs
+namespace TruthMines.Order.BoundedLatticeComplementGraphs
 
 universe u v
 
@@ -431,4 +432,4 @@ theorem exists_finite_boundedLattice_pentagon_component :
 
 end OddCycles
 
-end TruthMines.Results.BoundedLatticeComplementGraphs
+end TruthMines.Order.BoundedLatticeComplementGraphs

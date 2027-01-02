@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.BoundedLatticeComplementGraphs
+namespace TruthMines.Order.BoundedLatticeComplementGraphs
 
 universe u v
 
@@ -102,4 +102,4 @@ def Claim.boundedLattice_triangleFree_complement_obstruction : Prop :=
       ¬ Nonempty (nonExtremalComplementGraph L ≃g (oddCycleGraph halfLen)ᶜ)) ∧
     ¬ Nonempty (nonExtremalComplementGraph L ≃g pentagonGraph)
 
-end TruthMines.Results.BoundedLatticeComplementGraphs
+end TruthMines.Order.BoundedLatticeComplementGraphs

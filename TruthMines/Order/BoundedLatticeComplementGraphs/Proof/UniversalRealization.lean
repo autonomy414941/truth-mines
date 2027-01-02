@@ -8,7 +8,8 @@ public import Mathlib.Basic.Finite.Set
 public import Mathlib.Basic.Finite.Sum
 public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.CompleteLattice.Basic
-public import TruthMines.Results.BoundedLatticeComplementGraphs.ComplementGraph
+public import TruthMines.Order.BoundedLatticeComplementGraphs.Statement
+import TruthMines.Order.BoundedLatticeComplementGraphs.Proof.ComplementGraph
 
 /-!
 # Universal Layered-Poset Dedekind–MacNeille Realization
@@ -33,7 +34,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.BoundedLatticeComplementGraphs
+namespace TruthMines.Order.BoundedLatticeComplementGraphs
 
 universe u
 
@@ -781,4 +782,4 @@ theorem exists_completeLattice_component_iso {V : Type u} (graph : SimpleGraph V
 
 end UniversalRealization
 
-end TruthMines.Results.BoundedLatticeComplementGraphs
+end TruthMines.Order.BoundedLatticeComplementGraphs
