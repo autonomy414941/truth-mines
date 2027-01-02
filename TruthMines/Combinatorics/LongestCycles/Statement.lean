@@ -30,7 +30,7 @@ specifically refute the component-order (`D_{k-1}`-cycle) wording stated in Sect
 
 @[expose] public section
 
-namespace TruthMines.Results.VossCycles
+namespace TruthMines.Combinatorics.LongestCycles
 
 open SimpleGraph
 
@@ -97,4 +97,4 @@ def Claim.vossConjectureAtFive_disproved : Prop :=
 def Claim.vossConjectureFailsForAllKGeFive : Prop :=
   VossConjectureFailsForAllKGeFive
 
-end TruthMines.Results.VossCycles
+end TruthMines.Combinatorics.LongestCycles

@@ -62,7 +62,7 @@ Here we formalize the uniform family
 $$G(a, m) := K_a \vee (a + 1)\, K_{1, m}$$
 
 on `a + (a + 1)(m + 1)` vertices (`VossVert a m` and `vossGraph a m` in
-`TruthMines/Results/VossCycles/Counterexample.lean`), where `a ≥ 1` and `m ≥ 2`. Replacing the triangles with stars ensures that
+`TruthMines/Combinatorics/LongestCycles/Proof/Counterexample.lean`), where `a ≥ 1` and `m ≥ 2`. Replacing the triangles with stars ensures that
 **every** cycle (not only one chosen longest cycle) avoids an entire star of arbitrary order
 `m + 1`, while keeping the formalization to a single component type. We prove in Lean 4:
 
@@ -112,19 +112,19 @@ different structure.
   `VossConjecture (k : ℕ)`, `VossConjectureAtFive`, `VossConjectureFailsForAllKGeFive`, and the
   closed claims
   `Claim.vossConjectureAtFive_disproved` and `Claim.vossConjectureFailsForAllKGeFive`.
-- `Counterexample.lean`: `module` proof file containing the helper lemma
+- `Proof/Counterexample.lean`: `module` proof file containing the helper lemma
   `circumference_eq_of_bounds`, together with `vossGraph`, connectivity, minimum degree, exact
   circumference `4a`, universal missed-star theorem, and main parametric and concrete disproof
   theorems (`voss_conjecture_counterexample_all_ge_five`, `voss_conjecture_counterexample_k5_59`).
-- `Solution.lean`: `module` proof entry point proving the exact bijection of public theorems
+- `Theorem.lean`: `module` proof entry point proving the exact bijection of public theorems
   `vossConjectureAtFive_disproved : Claim.vossConjectureAtFive_disproved` and
   `vossConjectureFailsForAllKGeFive : Claim.vossConjectureFailsForAllKGeFive`.
 
 ## Verification
 
 ```sh
-lake build TruthMines.Results.VossCycles.Statement TruthMines.Results.VossCycles.Counterexample TruthMines.Results.VossCycles.Solution
-python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/VossCycles/Statement.lean TruthMines/Results/VossCycles/Counterexample.lean TruthMines/Results/VossCycles/Solution.lean
+lake build TruthMines.Combinatorics.LongestCycles.Statement TruthMines.Combinatorics.LongestCycles.Proof.Counterexample TruthMines.Combinatorics.LongestCycles.Theorem
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Combinatorics/LongestCycles/Statement.lean TruthMines/Combinatorics/LongestCycles/Proof/Counterexample.lean TruthMines/Combinatorics/LongestCycles/Theorem.lean
 ```
 
 ## Prior-art check

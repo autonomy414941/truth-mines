@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Results.VossCycles.Statement
-import TruthMines.Results.VossCycles.Counterexample
+public import TruthMines.Combinatorics.LongestCycles.Statement
+import TruthMines.Combinatorics.LongestCycles.Proof.Counterexample
 
 /-!
 # Proofs for Voss's 1991 Conjecture on Longest Cycles (`k = 5` and All `k ≥ 5`)
 
-This module proves the claims declared in `TruthMines.Results.VossCycles.Statement`:
+This module proves the claims declared in `TruthMines.Combinatorics.LongestCycles.Statement`:
 1. `vossConjectureAtFive_disproved`: refutes `VossConjectureAtFive` (`VossConjecture 5`) via
    `vossGraph 11 3 = K₁₁ ∨ 12 K₁,₃` (59 vertices, `r = 12`, `circumference = 44 < 45`, every
    cycle avoids a full `K₁,₃` of order `4 = 5 - 1`).
@@ -15,7 +15,7 @@ This module proves the claims declared in `TruthMines.Results.VossCycles.Stateme
    component-order thresholds `ℓ : ℕ`, and every cycle of `vossGraph (r - 1) (max 2 ℓ)`).
 -/
 
-namespace TruthMines.Results.VossCycles
+namespace TruthMines.Combinatorics.LongestCycles
 
 /-- Refutation of `VossConjectureAtFive` via `vossGraph 11 3` (`K₁₁ ∨ 12 K₁,₃`, 59 vertices,
 `r = 12`, `circumference = 44 < 45`). -/
@@ -42,4 +42,4 @@ public theorem vossConjectureFailsForAllKGeFive : Claim.vossConjectureFailsForAl
   · exact hnotDl u C hC hDl
   · omega
 
-end TruthMines.Results.VossCycles
+end TruthMines.Combinatorics.LongestCycles
