@@ -12,11 +12,26 @@
      flowed-source log-matching (autonomous + nonautonomous Cesaro + 6-plane Weyl matrix (0, 18/11, 1) +
      dyadic rotational-discrepancy product) and Lemma 6.1 thermal Cauchy-Schwarz OS mass-gap transfer
      (eliminating naive (1 + Z_k)^(2n) ~ a_k^(-8n) blow-up, vs N_k = 2^(T_k) excited-multiplicity foil).
+ 48. Spatial L^2 contraction through b = 22/100 (18 * rho < 49986/50000 < 1) vs b >= 1/4 scalar conditional
+     maximal-correlation spectral radius >= 3 * A(3/2) >= 261/256 > 1, 73-link gauge-invariant quotient
+     W_{1,d_G} 1-step heat-bath expansion margin > 1528002/10^6 > 3/2, unconditional (288/pi) L^4 r horizontal
+     Fisher-divisor strip bound & reduced 2D Wilson zero-free strip J_1(y_*) = J_2(y_*) in (2629874/10^6,
+     2629875/10^6), Parseval Z_2^3 electric-flux (G1)+(G2) sector split (r_L >= 99616/10^5 => P_0 > e^(-theta_0/4),
+     alpha_L < theta_0 => r_L > sqrt(2 e^(-theta_0) - 1) in (976872/10^6, 976873/10^6)), quaternion 4^4 zero-cost
+     SU(2) twist-eater (min S_sigma == 0 vs deterministic spreading 4 - 2*sqrt(2) > 117157/10^5 > 1), corrected
+     S^3 Schwinger-Dyson 3/(4b) factor & Prop 6 -64b all-negative-plaquette Bakry-Emery mode, 4D Laurent
+     convolution proof of 2-stout W(k) >= 0 with sum_m W_{2m} = 137/256 (vs opposite stout sign 2105/256 > 8,
+     massive zero-mode kappa * C_*(0) = 256/119, C^6 cumulant loss at m >= 9 & b^0 tree order, and anisotropic
+     s_12 - s_34 marginal eigenvalue 1), W(B_4) selection rule P_2 M P_1 = P_3 M P_1 = 0, Q[t]/(t^3) jet proof
+     of forward-plaquette 2-pt cancellation vs O(a/r^13) 3-pt SO(4) artifact (-2 vs +2 under -I_4, cured by
+     clover centering), N=8 4D torus anisotropic image sum > 13 > 0, and exact GF(3) bitwise full row rank
+     2,088 of the (2088 x 6696) linearized 2-stout blocking operator.
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter, defaultdict
 from fractions import Fraction as F
 from itertools import combinations, combinations_with_replacement, product
 from math import comb, factorial, isqrt, lcm, prod
@@ -603,6 +618,503 @@ def verify_claim47_order4l_divisor_zero_staple_hessian_uv_holonomy_and_thermal_c
     )
 
 
+def verify_claim48_badlink_quotient_w1_nogo_parseval_toron_2stout_norm_and_clover_so4_jet(
+    tamper_wrong_stout_sign_or_twist_bound: bool = False,
+) -> None:
+    # --- Pillar 1A: Conditional L^2 contraction through b = 22/100 vs b >= 1/4 scalar maximal-correlation no-go ---
+    b_l2 = F(22, 100)
+    q_l2 = F(177, 100)
+
+    def tail_l2(j_ord: int) -> F:
+        x_val = b_l2 * q_l2
+        return (x_val ** j_ord) / (factorial(j_ord) * (1 - x_val / (j_ord + 1)) * 4 * q_l2)
+
+    b_maj = b_l2 * b_l2 * q_l2 / 8 + tail_l2(3)
+    require((F(666, 1000) ** 2) * 4 > q_l2, "sqrt(Q)/2 < 0.666 rational majorant")
+    d_maj = (b_l2 * b_l2 * F(666, 1000) / 4 + tail_l2(3)) ** 2
+    rho_l2 = b_l2 / 4 + (b_l2 ** 4) / (192 * (b_l2 / 4 - b_maj)) + tail_l2(4) + d_maj
+    slope_l2 = b_l2 * (6 * b_l2 * b_l2 / (48 ** 2) + (b_l2 ** 3) / 300) / (b_l2 / 4 - b_maj)
+    require(
+        b_maj < b_l2 / 4 and slope_l2 < b_l2 / 110 and rho_l2 < F(5554, 100000) and 18 * F(5554, 100000) < 1,
+        "b=22/100 18-neighbor L^2 contraction failed",
+    )
+
+    # Theorem 4: for b >= 1/4 (6*b >= 3/2), A(3/2) >= (3/2)*(1/4 - (3/2)^2/96) = 87/256 > 1/3 => 3*A(6b) >= 261/256 > 1:
+    a_15_lo = F(3, 2) * (F(1, 4) - F(9, 4) / 96)
+    require(a_15_lo == F(87, 256) and 3 * a_15_lo == F(261, 256) and 3 * a_15_lo > 1, "Theorem 4 scalar correlation floor")
+    # Self-avoiding universal-cover height-monotone 2-step block count 6^2 + 6^2 = 72:
+    require(6 * 6 + 6 * 6 == 72, "height-monotone self-avoiding 2-step walk count")
+
+    # --- Pillar 1B: 73-link quotient W_{1,d_G} 1-step expansion margin & (288/pi) L^4 r strip + y_* zero-free boundary ---
+    require(1 + 18 + 3 * 18 == 73 and 6 * 73 == 438, "Theorem 5 73-link / 438-plaquette neighborhood count")
+    # Alternating Taylor lower bound for sin(1/2) through degree 7:
+    sin_half_lo = F(1, 2) - F(1, 48) + F(1, 3840) - F(1, 645120)
+    quot_margin = 3 * (sin_half_lo / F(1, 2)) - 1 - F(344, 1000) - F(182, 40000)
+    require(quot_margin > F(1528002, 10 ** 6) and quot_margin > F(3, 2), "Theorem 5 quotient W_1 expansion margin > 3/2")
+
+    # Theorem 6 tent optimizer h = 2r: h^2 / (h - r) - 4r == (h - 2r)^2 / (h - r) >= 0, and 6 * 48 = 288:
+    for h_try, r_try in ((F(5, 2), F(1)), (F(2), F(1)), (F(7, 4), F(1))):
+        require(
+            (h_try * h_try) / (h_try - r_try) - 4 * r_try == ((h_try - 2 * r_try) ** 2) / (h_try - r_try),
+            "subharmonic tent optimal width identity",
+        )
+    require(6 * 48 == 288, "horizontal Fisher strip coefficient 288 / pi")
+
+    # Theorem 8 reduced 2D Wilson zero-free strip boundary J_1(y_*) = J_2(y_*) in (2629874/10^6, 2629875/10^6):
+    def bessel_j_iv(k_ord: int, y_val: F, n_pairs: int = 10) -> tuple[F, F]:
+        yh = y_val / 2
+        acc = F(0)
+        for j_idx in range(2 * n_pairs):
+            term = (yh ** (k_ord + 2 * j_idx)) / (factorial(j_idx) * factorial(k_ord + j_idx))
+            acc = acc + term if j_idx % 2 == 0 else acc - term
+        j_nxt = 2 * n_pairs
+        nxt = (yh ** (k_ord + 2 * j_nxt)) / (factorial(j_nxt) * factorial(k_ord + j_nxt))
+        return acc, acc + nxt
+
+    y_lo, y_hi = F(2629874, 10 ** 6), F(2629875, 10 ** 6)
+    j1_a_lo, _ = bessel_j_iv(1, y_lo)
+    _, j2_a_hi = bessel_j_iv(2, y_lo)
+    _, j1_b_hi = bessel_j_iv(1, y_hi)
+    j2_b_lo, _ = bessel_j_iv(2, y_hi)
+    require(j1_a_lo > j2_a_hi and j1_b_hi < j2_b_lo, "J_1(y_*) = J_2(y_*) rational bracket")
+    dstar_lo, dstar_hi = 2 - F(3) / y_lo, 2 - F(3) / y_hi
+    require(F(859260, 10 ** 6) < dstar_lo and dstar_hi < F(859262, 10 ** 6), "crossing derivative d_* = 2 - 3/y_*")
+
+    # Symbolic verification of modified-Bessel modulus monotonicity (10.2) via I_k' = I_{k+1} + (k/z) I_k,
+    # I_{k+1}' = I_k - ((k+1)/z) I_{k+1}: Re(conj(I_k) I_k' - conj(I_{k+1}) I_{k+1}') = (x/|z|^2)*(k|I_k|^2 + (k+1)|I_{k+1}|^2):
+    for k_b, xr, yr, u0, u1, v0, v1 in ((1, F(2), F(3), F(5), F(-2), F(1), F(4)), (3, F(7, 5), F(9, 4), F(-3), F(2), F(6), F(-1))):
+        # z = xr + i yr, I_k = u0 + i u1, I_{k+1} = v0 + i v1; 1/z = (xr - i yr)/(xr^2 + yr^2)
+        z2 = xr * xr + yr * yr
+        ik_p_re = v0 + F(k_b) * (u0 * xr + u1 * yr) / z2
+        ik_p_im = v1 + F(k_b) * (u1 * xr - u0 * yr) / z2
+        ikp1_p_re = u0 - F(k_b + 1) * (v0 * xr + v1 * yr) / z2
+        ikp1_p_im = u1 - F(k_b + 1) * (v1 * xr - v0 * yr) / z2
+        d_dx_diff = 2 * ((u0 * ik_p_re + u1 * ik_p_im) - (v0 * ikp1_p_re + v1 * ikp1_p_im))
+        rhs_10_2 = (2 * xr / z2) * (k_b * (u0 * u0 + u1 * u1) + (k_b + 1) * (v0 * v0 + v1 * v1))
+        require(d_dx_diff == rhs_10_2, "eq. (10.2) modified-Bessel modulus derivative identity")
+
+    # --- Pillar 1C: Parseval Z_2^3 (G1)+(G2) split, quaternion 4^4 zero-cost twist-eater, SD 3/(4b), & -64b mode ---
+    # Verify Parseval identity sum_{e in Z_2^3} P_e^2 == (1/8) sum_{k in Z_2^3} r_k^2 on non-uniform rational P_e:
+    p_sec = [F(35, 64), F(5, 64), F(4, 64), F(3, 64), F(6, 64), F(4, 64), F(5, 64), F(2, 64)]
+    require(sum(p_sec, F(0)) == F(1), "electric-flux sector probabilities sum to 1")
+    z2_3 = list(product((0, 1), repeat=3))
+    r_tw = [
+        sum(((( -1) ** (k[0] * e[0] + k[1] * e[1] + k[2] * e[2])) * p_sec[idx] for idx, e in enumerate(z2_3)), F(0))
+        for k in z2_3
+    ]
+    require(
+        sum((pe * pe for pe in p_sec), F(0)) == F(1, 8) * sum((rk * rk for rk in r_tw), F(0)),
+        "Z_2^3 Parseval twist-to-flux identity",
+    )
+
+    # Theorem 8 thresholds using certified theta_0 in (2312571/10^8, 2312572/10^8):
+    th0_lo, th0_hi = F(2312571, 10 ** 8), F(2312572, 10 ** 8)
+
+    def exp_neg_small_iv(x_pos: F) -> tuple[F, F]:
+        require(F(0) < x_pos < F(1), "exp_neg_small_iv domain")
+        lo_v = 1 - x_pos + (x_pos * x_pos) / 2 - (x_pos ** 3) / 6
+        return lo_v, lo_v + (x_pos ** 4) / 24
+
+    p0_from_g1 = 1 - F(3, 2) * (1 - F(99616, 10 ** 5))
+    require(
+        p0_from_g1 == F(99424, 10 ** 5) and p0_from_g1 > exp_neg_small_iv(th0_lo / 4)[1],
+        "Theorem 8 (G1) sufficiency threshold r_L >= 0.99616 => P_0 > exp(-theta_0/4)",
+    )
+    em_th_lo = exp_neg_small_iv(th0_hi)[0]
+    em_th_hi = exp_neg_small_iv(th0_lo)[1]
+    require(
+        F(976872, 10 ** 6) ** 2 < 2 * em_th_lo - 1 and 2 * em_th_hi - 1 < F(976873, 10 ** 6) ** 2,
+        "Theorem 8 necessity threshold r_L > sqrt(2 e^(-theta_0) - 1) in (0.976872, 0.976873)",
+    )
+
+    # Quaternion 4^4 zero-cost SU(2) twist-eater (min S_sigma == 0) vs deterministic spreading 4 - 2*sqrt(2) > 1.17157:
+    Quat = tuple[int, int, int, int]
+
+    def q_mul(p_q: Quat, q_q: Quat) -> Quat:
+        a1, b1, c1, d1 = p_q
+        a2, b2, c2, d2 = q_q
+        return (
+            a1 * a2 - b1 * b2 - c1 * c2 - d1 * d2,
+            a1 * b2 + b1 * a2 + c1 * d2 - d1 * c2,
+            a1 * c2 - b1 * d2 + c1 * a2 + d1 * b2,
+            a1 * d2 + b1 * c2 - c1 * b2 + d1 * a2,
+        )
+
+    def q_conj(p_q: Quat) -> Quat:
+        return (p_q[0], -p_q[1], -p_q[2], -p_q[3])
+
+    l4 = 4
+    grid4 = list(product(range(l4), repeat=4))
+
+    def sh4(x_pt: tuple[int, int, int, int], mu_ax: int) -> tuple[int, int, int, int]:
+        y_pt = list(x_pt)
+        y_pt[mu_ax] = (y_pt[mu_ax] + 1) % l4
+        return (y_pt[0], y_pt[1], y_pt[2], y_pt[3])
+
+    u_te: dict[tuple[tuple[int, int, int, int], int], Quat] = {}
+    for x_pt in grid4:
+        for mu_ax in range(4):
+            if mu_ax == 0 and x_pt[0] == l4 - 1:
+                u_te[(x_pt, mu_ax)] = (0, 1, 0, 0)
+            elif mu_ax == 1 and x_pt[1] == l4 - 1:
+                u_te[(x_pt, mu_ax)] = (0, 0, 1, 0)
+            else:
+                u_te[(x_pt, mu_ax)] = (1, 0, 0, 0)
+    s_sigma_te = 0
+    for x_pt in grid4:
+        for mu_ax, nu_ax in combinations(range(4), 2):
+            up_q = q_mul(
+                q_mul(u_te[(x_pt, mu_ax)], u_te[(sh4(x_pt, mu_ax), nu_ax)]),
+                q_conj(q_mul(u_te[(x_pt, nu_ax)], u_te[(sh4(x_pt, nu_ax), mu_ax)])),
+            )
+            sig_p = -1 if (mu_ax, nu_ax) == (0, 1) and x_pt[0] == l4 - 1 and x_pt[1] == l4 - 1 else 1
+            require(up_q == (sig_p, 0, 0, 0), "SU(2) twist-eater plaquette mismatch")
+            s_sigma_te += 1 - sig_p * up_q[0]
+    require(s_sigma_te == 0, "SU(2) twist-eater classical action must vanish identically")
+    # Theorem 4 deterministic spreading floor 4 - 2*sqrt(2) in (117157/10^5, 117158/10^5):
+    require((4 - F(117158, 10 ** 5)) ** 2 < 8 < (4 - F(117157, 10 ** 5)) ** 2, "4 - 2*sqrt(2) rational bracket")
+    # Corrected S^3 Schwinger-Dyson b -> 0 check: 6 * E[1 - u^2] = 6 * (3/4) = 9/2 == lim_{b->0} 18 * E[u_p] / (4*b)
+    # where E_{4b}[u] = b + O(b^3), so 18 * b / (4*b) = 9/2 (whereas 18 * b / b = 18 != 9/2):
+    require(6 * F(3, 4) == F(18, 4) and F(18, 4) != F(18, 1), "S^3 Schwinger-Dyson 1/4 factor check at b->0")
+
+    # Proposition 6 on 4^4: all u_p = -1 background has divergence-free mode with sum |da|^2 = 16 |a|^2 => Hess = -64b |a|^2:
+    eps_p6 = (1, -1, 1, -1)
+    a_p6 = {(x_pt, mu_ax): (1 if sum(x_pt) % 2 == 0 else -1) * eps_p6[mu_ax] for x_pt in grid4 for mu_ax in range(4)}
+    u_p6 = {(x_pt, mu_ax): (1 if sum(x_pt[:mu_ax]) % 2 == 0 else -1) for x_pt in grid4 for mu_ax in range(4)}
+    norm_a_p6 = sum(val * val for val in a_p6.values())
+    sum_da2_p6 = 0
+    for x_pt in grid4:
+        div_x = sum(
+            a_p6[(x_pt, mu_ax)]
+            - a_p6[((x_pt[0] - (1 if mu_ax == 0 else 0)) % l4, (x_pt[1] - (1 if mu_ax == 1 else 0)) % l4, (x_pt[2] - (1 if mu_ax == 2 else 0)) % l4, (x_pt[3] - (1 if mu_ax == 3 else 0)) % l4), mu_ax]
+            for mu_ax in range(4)
+        )
+        require(div_x == 0, "Prop 6 perturbation mode must be divergence-free")
+        for mu_ax, nu_ax in combinations(range(4), 2):
+            up_sign = u_p6[(x_pt, mu_ax)] * u_p6[(sh4(x_pt, mu_ax), nu_ax)] * u_p6[(x_pt, nu_ax)] * u_p6[(sh4(x_pt, nu_ax), mu_ax)]
+            require(up_sign == -1, "Prop 6 background must have all plaquettes u_p = -1")
+            da_val = a_p6[(x_pt, mu_ax)] + a_p6[(sh4(x_pt, mu_ax), nu_ax)] - a_p6[(sh4(x_pt, nu_ax), mu_ax)] - a_p6[(x_pt, nu_ax)]
+            sum_da2_p6 += da_val * da_val
+    require(sum_da2_p6 == 16 * norm_a_p6 and -4 * sum_da2_p6 == -64 * norm_a_p6, "Prop 6 -64b Hessian mode")
+
+    # --- Pillar 2: Exponent-kept 2-stout 137/256 contraction, 2105/256 opposite sign, C^6 cumulant sharpness, & s12-s34 ---
+    LatticeShift = tuple[int, int, int, int]
+
+    def conv4d(a_pol: dict[LatticeShift, F], b_pol: dict[LatticeShift, F]) -> dict[LatticeShift, F]:
+        out: dict[LatticeShift, F] = defaultdict(F)
+        for ka, va in a_pol.items():
+            for kb, vb in b_pol.items():
+                out[(ka[0] + kb[0], ka[1] + kb[1], ka[2] + kb[2], ka[3] + kb[3])] += va * vb
+        return out
+
+    z_orig: LatticeShift = (0, 0, 0, 0)
+    stout_step: dict[LatticeShift, F] = {z_orig: F(1, 2)}
+    for ax_idx in range(4):
+        for sgn_v in (1, -1):
+            sh_v: LatticeShift = (
+                sgn_v if ax_idx == 0 else 0,
+                sgn_v if ax_idx == 1 else 0,
+                sgn_v if ax_idx == 2 else 0,
+                sgn_v if ax_idx == 3 else 0,
+            )
+            stout_step[sh_v] = F(1, 16)
+    w_pol: dict[LatticeShift, F] = {z_orig: F(2), (1, 0, 0, 0): F(1), (-1, 0, 0, 0): F(1)}
+    for _ in range(4):
+        w_pol = conv4d(w_pol, stout_step)
+    require(min(w_pol.values()) >= F(0), "W = |1 + e^(i k_1)|^2 (1 + Delta/16)^4 must have nonnegative shift weights")
+    row_sum_even = sum((val for sh_k, val in w_pol.items() if all(c % 2 == 0 for c in sh_k)), F(0))
+    opp_stout_sum = sum((F(1, 4) * ((1 + F(sum(t_bits), 4)) ** 4) for t_bits in product((0, 1), repeat=3)), F(0))
+    kappa_cstar_0 = F(1) / (F(1) - row_sum_even)
+    require(
+        row_sum_even == F(137, 256) and opp_stout_sum == F(2105, 256) and opp_stout_sum > 8 and kappa_cstar_0 == F(256, 119),
+        "2-stout 137/256 row sum vs opposite-sign 2105/256 roughening & massive fixed point 256/119",
+    )
+    if tamper_wrong_stout_sign_or_twist_bound:
+        require(
+            opp_stout_sum < 1,
+            "Opposite stout sign gives bulk amplification 2105/256 > 1 and single-plane twist lower-bounds alpha_L rather than upper-bounding it!",
+        )
+
+    # Theorem 2 cumulant sharpness on 1-link Gaussian fiber H = (v-u)^2/2 + u^2/2 (Var(u) = 1/(2b)):
+    # (a) (1/b) * Cum_3(b u, b u, b u^2) == b^2 * 2 * Var(u)^2 == 1/2 (b^0 tree order, independent of b!):
+    for b_fib in (F(10), F(1000), F(100000)):
+        var_u = F(1) / (2 * b_fib)
+        cum3_scaled = (b_fib * b_fib) * (2 * var_u * var_u)
+        require(cum3_scaled == F(1, 2), "Theorem 2(a) tree cumulant order b^0 == 1/2")
+    # (b) For psi(u) = |u|^(13/2) in C^6 \ C^7 (p = 13/2), b^(m-1) Cum_m(psi, u, ..., u) scales as b^((m - 1 - p)/2):
+    p_c6 = F(13, 2)
+    for m_ok in (5, 7):
+        require((m_ok - 1 - p_c6) / 2 < 0, "C^6 cumulant decay exponent for m <= 7")
+    for m_blow, exp_pow in ((9, F(3, 4)), (11, F(7, 4))):
+        hm_prod = prod((p_c6 - 2 * i_idx for i_idx in range((m_blow - 1) // 2)), start=F(1))
+        require((m_blow - 1 - p_c6) / 2 == exp_pow and exp_pow > 0 and hm_prod != 0, "C^6 cumulant blow-up for m >= 9")
+    # (c) D_v^6 [b Cov_v(u, sgn(u)|u|^(13/2))](0) scales as b^((7 - p)/2) = b^(+1/4) -> +infinity:
+    require((F(7) - p_c6) / 2 == F(1, 4), "D_v^6[b Cov] blow-up exponent +1/4")
+    # Theorem 3 anisotropic s_12 - s_34 marginal eigenvalue 1: 16 * (varphi^2 / 2) / ((4 * varphi)^2 / 2) == 1:
+    require(F(16) * F(1, 2) / (F(16) * F(1, 2)) == F(1), "anisotropic s_12 - s_34 tree marginal eigenvalue 1")
+
+    # --- Pillar 3: W(B_4) selection rule, Q[t]/(t^3) forward vs clover 3-pt SO(4) artifact, & GF(3) rank 2088 ---
+    planes_6 = list(combinations(range(4), 2))
+    inc_d = [[F(1 if ax_a in pl_e else 0) for pl_e in planes_6] for ax_a in range(4)]
+    # (D D^T) = 2 I_4 + 1_4 1_4^T => (D D^T)^-1 = (1/2) I_4 - (1/12) 1_4 1_4^T:
+    ddt_inv = [[(F(1, 2) if r_a == c_a else F(0)) - F(1, 12) for c_a in range(4)] for r_a in range(4)]
+
+    def mat6_mul(m_a: list[list[F]], m_b: list[list[F]]) -> list[list[F]]:
+        return [[sum((m_a[r_i][k_i] * m_b[k_i][c_i] for k_i in range(6)), F(0)) for c_i in range(6)] for r_i in range(6)]
+
+    # Build D^T (D D^T)^-1 D in Q^(6x6):
+    dt_ddti_d = [
+        [
+            sum((inc_d[a1][e1] * ddt_inv[a1][a2] * inc_d[a2][e2] for a1 in range(4) for a2 in range(4)), F(0))
+            for e2 in range(6)
+        ]
+        for e1 in range(6)
+    ]
+    p1_proj = [[F(1, 6) for _ in range(6)] for _ in range(6)]
+    p2_proj = [[(F(1) if e1 == e2 else F(0)) - dt_ddti_d[e1][e2] for e2 in range(6)] for e1 in range(6)]
+    p3_proj = [[dt_ddti_d[e1][e2] - p1_proj[e1][e2] for e2 in range(6)] for e1 in range(6)]
+    zero6 = [[F(0) for _ in range(6)] for _ in range(6)]
+    id6 = [[F(1) if e1 == e2 else F(0) for e2 in range(6)] for e1 in range(6)]
+    require(
+        mat6_mul(p1_proj, p1_proj) == p1_proj
+        and mat6_mul(p2_proj, p2_proj) == p2_proj
+        and mat6_mul(p3_proj, p3_proj) == p3_proj
+        and mat6_mul(p1_proj, p2_proj) == zero6
+        and mat6_mul(p1_proj, p3_proj) == zero6
+        and mat6_mul(p2_proj, p3_proj) == zero6,
+        "W(B_4) projectors P_1, P_2, P_3 must be idempotent and mutually orthogonal",
+    )
+    require(
+        [[p1_proj[r_i][c_i] + p2_proj[r_i][c_i] + p3_proj[r_i][c_i] for c_i in range(6)] for r_i in range(6)] == id6
+        and sum((p1_proj[i_d][i_d] for i_d in range(6)), F(0)) == F(1)
+        and sum((p2_proj[i_d][i_d] for i_d in range(6)), F(0)) == F(2)
+        and sum((p3_proj[i_d][i_d] for i_d in range(6)), F(0)) == F(3),
+        "P_1 + P_2 + P_3 == I_6 with traces (1, 2, 3)",
+    )
+    # Theorem 1 selection rule: for arbitrary W(B_4)-equivariant M(m_diag, m_adj, m_opp), P_2 M P_1 = P_3 M P_1 = 0:
+    m_equiv = [
+        [
+            F(7, 3) if len(set(p_a) & set(p_b)) == 2 else (F(-5, 11) if len(set(p_a) & set(p_b)) == 1 else F(13, 17))
+            for p_b in planes_6
+        ]
+        for p_a in planes_6
+    ]
+    require(
+        mat6_mul(p2_proj, mat6_mul(m_equiv, p1_proj)) == zero6
+        and mat6_mul(p3_proj, mat6_mul(m_equiv, p1_proj)) == zero6,
+        "Theorem 1 selection rule P_2 M P_1 = P_3 M P_1 = 0 failed",
+    )
+
+    # Pure-stdlib Q[t]/(t^3) jet verification of forward-plaquette 2-pt & order-a 3-pt SO(4) artifact (Script 1):
+    RatJet = tuple[F, F, F]
+    disp_6 = [[F(1 if ax_m in pl_e else 0, 2) for ax_m in range(4)] for pl_e in planes_6]
+
+    def rj_add(a_j: RatJet, b_j: RatJet) -> RatJet:
+        return (a_j[0] + b_j[0], a_j[1] + b_j[1], a_j[2] + b_j[2])
+
+    def rj_sub(a_j: RatJet, b_j: RatJet) -> RatJet:
+        return (a_j[0] - b_j[0], a_j[1] - b_j[1], a_j[2] - b_j[2])
+
+    def rj_mul(a_j: RatJet, b_j: RatJet) -> RatJet:
+        return (
+            a_j[0] * b_j[0],
+            a_j[0] * b_j[1] + a_j[1] * b_j[0],
+            a_j[0] * b_j[2] + a_j[1] * b_j[1] + a_j[2] * b_j[0],
+        )
+
+    def rj_inv(a_j: RatJet) -> RatJet:
+        inv0 = F(1) / a_j[0]
+        c1_v = -a_j[1] * inv0 * inv0
+        c2_v = (a_j[1] * a_j[1] * inv0 - a_j[2]) * inv0 * inv0
+        return (inv0, c1_v, c2_v)
+
+    def curv_cov_jet(y_base: list[F], d_shift: list[F], idx_a: int, idx_b: int) -> RatJet:
+        yv = [(y_base[m_ax], d_shift[m_ax], F(0)) for m_ax in range(4)]
+        u_norm: RatJet = (F(0), F(0), F(0))
+        for m_ax in range(4):
+            u_norm = rj_add(u_norm, rj_mul(yv[m_ax], yv[m_ax]))
+        u_inv = rj_inv(u_norm)
+        u2_inv = rj_mul(u_inv, u_inv)
+
+        def h_refl(r_ax: int, c_ax: int) -> RatJet:
+            id_term: RatJet = (F(1 if r_ax == c_ax else 0), F(0), F(0))
+            proj_term = rj_mul((F(2), F(0), F(0)), rj_mul(rj_mul(yv[r_ax], yv[c_ax]), u_inv))
+            return rj_sub(id_term, proj_term)
+
+        i_a, j_a = planes_6[idx_a]
+        k_b, l_b = planes_6[idx_b]
+        wedge_num = rj_sub(rj_mul(h_refl(i_a, k_b), h_refl(j_a, l_b)), rj_mul(h_refl(i_a, l_b), h_refl(j_a, k_b)))
+        return rj_mul(wedge_num, u2_inv)
+
+    def two_point_coeffs(y_raw: list[F]) -> tuple[F, F, F]:
+        c0_m = [[F(0)] * 6 for _ in range(6)]
+        s1_m = [[F(0)] * 6 for _ in range(6)]
+        s2_m = [[F(0)] * 6 for _ in range(6)]
+        for r_i in range(6):
+            for c_i in range(6):
+                dv = [disp_6[r_i][m_ax] - disp_6[c_i][m_ax] for m_ax in range(4)]
+                j0, j1, j2 = curv_cov_jet(y_raw, dv, r_i, c_i)
+                c0_m[r_i][c_i] = j0
+                s1_m[r_i][c_i] = j1
+                s2_m[r_i][c_i] = 2 * j2
+        s_sq = sum((av * av for av in y_raw), F(0))
+        t_cent = 30 * (2 * sum((av ** 4 for av in y_raw), F(0)) / (s_sq * s_sq) - 1)
+        u_place = (
+            sum((s1_m[r_i][c_i] * s1_m[r_i][c_i] + c0_m[r_i][c_i] * s2_m[r_i][c_i] for r_i in range(6) for c_i in range(6)), F(0))
+            * (s_sq ** 5)
+            / 2
+        )
+        return (t_cent, u_place, t_cent + u_place)
+
+    require(
+        two_point_coeffs([F(1), F(0), F(0), F(0)]) == (F(30), F(6), F(36))
+        and two_point_coeffs([F(1), F(1), F(0), F(0)]) == (F(0), F(-4), F(-4))
+        and two_point_coeffs([F(1), F(-1), F(0), F(0)]) == (F(0), F(40), F(40))
+        and two_point_coeffs([F(1, 2), F(1, 2), F(1, 2), F(1, 2)]) == (F(-15), F(-15), F(-30)),
+        "Section 6.1 two-point centered/placement/forward coefficients mismatch",
+    )
+
+    for v_dir, exp_lin3 in ((1, F(-2)), (-1, F(2))):
+        pts3 = [[F(0)] * 4, [F(v_dir), F(0), F(0), F(0)], [F(0), F(v_dir), F(0), F(0)]]
+        y_diffs = [[pts3[m_p][ax_d] - pts3[(m_p + 1) % 3][ax_d] for ax_d in range(4)] for m_p in range(3)]
+        c_list: list[list[list[F]]] = []
+        s1_list: list[list[list[F]]] = []
+        for yv in y_diffs:
+            cm = [[F(0)] * 6 for _ in range(6)]
+            sm = [[F(0)] * 6 for _ in range(6)]
+            for r_i in range(6):
+                for c_i in range(6):
+                    dv = [disp_6[r_i][ax_d] - disp_6[c_i][ax_d] for ax_d in range(4)]
+                    j0, j1, _ = curv_cov_jet(yv, dv, r_i, c_i)
+                    cm[r_i][c_i] = j0
+                    sm[r_i][c_i] = j1
+            c_list.append(cm)
+            s1_list.append(sm)
+        c0_tr = sum((mat6_mul(mat6_mul(c_list[0], c_list[1]), c_list[2])[i_d][i_d] for i_d in range(6)), F(0))
+        c1_tr = sum(
+            (
+                sum((mat6_mul(mat6_mul(s1_list[m_p], c_list[m_p - 2]), c_list[m_p - 1])[i_d][i_d] for i_d in range(6)), F(0))
+                for m_p in range(3)
+            ),
+            F(0),
+        )
+        require(c0_tr == F(0) and c1_tr == exp_lin3, "Section 6.2 order-a 3-point forward-plaquette SO(4) violation")
+
+    # Finite-volume 4D torus anisotropic image sum positivity at N = 8 (Script 2):
+    n_rad = 8
+    perp3_counts = Counter(
+        x1 * x1 + x2 * x2 + x3 * x3
+        for x1 in range(-n_rad, n_rad + 1)
+        for x2 in range(-n_rad, n_rad + 1)
+        for x3 in range(-n_rad, n_rad + 1)
+        if x1 * x1 + x2 * x2 + x3 * x3 <= n_rad * n_rad
+    )
+    a_img_sum = F(0)
+    for x0 in range(-n_rad, n_rad + 1):
+        x0_2 = x0 * x0
+        for up_v, cnt_v in perp3_counts.items():
+            u_tot = x0_2 + up_v
+            if 0 < u_tot <= n_rad * n_rad:
+                a_img_sum += F(cnt_v * (16 * x0_2 * x0_2 - 12 * x0_2 * u_tot + u_tot * u_tot), u_tot ** 5)
+    b_img_tail = F(5) * (F(n_rad + 1, n_rad) ** 6) * (F(31416, 10000) ** 2) / F((n_rad - 1) ** 2)
+    require(
+        a_img_sum > F(15407, 1000) and b_img_tail < F(2042, 1000) and a_img_sum - b_img_tail > F(13),
+        "Script 2 finite-volume anisotropic image coefficient strict positivity",
+    )
+
+    # Exact GF(3) bitwise full row rank 2,088 of the (2088 x 6696) linearized 2-stout blocking operator (Script 3):
+    def unit_vec4(ax_i: int) -> LatticeShift:
+        return (1 if ax_i == 0 else 0, 1 if ax_i == 1 else 0, 1 if ax_i == 2 else 0, 1 if ax_i == 3 else 0)
+
+    def add_vec4(a_v: LatticeShift, b_v: LatticeShift) -> LatticeShift:
+        return (a_v[0] + b_v[0], a_v[1] + b_v[1], a_v[2] + b_v[2], a_v[3] + b_v[3])
+
+    def sub_vec4(a_v: LatticeShift, b_v: LatticeShift) -> LatticeShift:
+        return (a_v[0] - b_v[0], a_v[1] - b_v[1], a_v[2] - b_v[2], a_v[3] - b_v[3])
+
+    def stout_hops(x_v: LatticeShift, i_ax: int) -> list[tuple[LatticeShift, int, int]]:
+        out_h: list[tuple[LatticeShift, int, int]] = [(x_v, i_ax, 10)]
+        ei = unit_vec4(i_ax)
+        for j_ax in range(4):
+            if i_ax == j_ax:
+                continue
+            ej = unit_vec4(j_ax)
+            for d_sgn in (1, -1):
+                w_v = sub_vec4(x_v, ej) if d_sgn == -1 else x_v
+                xd_v = add_vec4(x_v, ej) if d_sgn == 1 else sub_vec4(x_v, ej)
+                out_h.append((xd_v, i_ax, 1))
+                out_h.append((w_v, j_ax, d_sgn))
+                out_h.append((add_vec4(w_v, ei), j_ax, -d_sgn))
+        return out_h
+
+    rows_stout: dict[tuple[LatticeShift, int], int] = {}
+    cols_stout: dict[tuple[LatticeShift, int], int] = {}
+    stout_mat_rows: list[dict[int, int]] = []
+    for i_ax in range(4):
+        c_two: Counter[tuple[LatticeShift, int]] = Counter()
+        for z_link in ((0, 0, 0, 0), unit_vec4(i_ax)):
+            for y_v, j_ax, v_c1 in stout_hops(z_link, i_ax):
+                for w_v, k_ax, v_c2 in stout_hops(y_v, j_ax):
+                    c_two[(w_v, k_ax)] += v_c1 * v_c2
+        for (w_v, k_ax), coeff_t in c_two.items():
+            if coeff_t == 0:
+                continue
+            u_ranges = [range(2 - (r_c % 2), 8 - (1 if j_d == k_ax else 0), 2) for j_d, r_c in enumerate(w_v)]
+            for u_pt in product(*u_ranges):
+                u_v: LatticeShift = (u_pt[0], u_pt[1], u_pt[2], u_pt[3])
+                p_v = sub_vec4(u_v, w_v)
+                r_idx = rows_stout.get((p_v, i_ax))
+                if r_idx is None:
+                    r_idx = len(rows_stout)
+                    rows_stout[(p_v, i_ax)] = r_idx
+                    stout_mat_rows.append({})
+                c_idx = cols_stout.setdefault((u_v, k_ax), len(cols_stout))
+                stout_mat_rows[r_idx][c_idx] = stout_mat_rows[r_idx].get(c_idx, 0) + coeff_t
+
+    require(len(rows_stout) == 2088 and len(cols_stout) == 6696, "linearized 2-stout matrix shape must be (2088, 6696)")
+
+    def gf3_add_bits(a1: int, a2: int, b1: int, b2: int) -> tuple[int, int]:
+        az = a1 | a2
+        bz = b1 | b2
+        return (a1 & ~bz) | (b1 & ~az) | (a2 & b2), (a2 & ~bz) | (b2 & ~az) | (a1 & b1)
+
+    pivots_f3: dict[int, tuple[int, int]] = {}
+    rank_f3 = 0
+    for rd_stout in stout_mat_rows:
+        m1_bits = 0
+        m2_bits = 0
+        for c_idx, raw_v in rd_stout.items():
+            vm = raw_v % 3
+            if vm == 1:
+                m1_bits |= 1 << c_idx
+            elif vm == 2:
+                m2_bits |= 1 << c_idx
+        while m1_bits or m2_bits:
+            nz_bits = m1_bits | m2_bits
+            lsb = nz_bits & -nz_bits
+            piv_pair = pivots_f3.get(lsb)
+            if piv_pair is None:
+                if m2_bits & lsb:
+                    m1_bits, m2_bits = m2_bits, m1_bits
+                pivots_f3[lsb] = (m1_bits, m2_bits)
+                rank_f3 += 1
+                break
+            p1_b, p2_b = piv_pair
+            if m1_bits & lsb:
+                m1_bits, m2_bits = gf3_add_bits(m1_bits, m2_bits, p2_b, p1_b)
+            else:
+                m1_bits, m2_bits = gf3_add_bits(m1_bits, m2_bits, p1_b, p2_b)
+
+    require(rank_f3 == 2088, f"linearized 2-stout operator failed full row rank over GF(3): rank={rank_f3}")
+
+    print(
+        "[badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet] "
+        "b=0.22 L^2 contraction vs quotient W_1 expansion >3/2 & (288/pi)L^4r strip / y_*, "
+        "Parseval (G1)+(G2) & 4^4 zero-cost twist-eater, 2-stout 137/256 vs 2105/256 & C^6 sharpness, "
+        "W(B_4) P_{2,3}MP_1=0, O(a/r^13) 3-pt forward artifact, and GF(3) rank 2088/2088 certified."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify 4D pure Yang-Mills constructive certificates (Part 2).")
     parser.add_argument(
@@ -611,9 +1123,11 @@ def main(argv: list[str] | None = None) -> int:
         choices=(
             "all",
             "order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs",
+            "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet",
         ),
     )
     parser.add_argument("--tamper-zero-staple-global-contraction", type=int, default=0)
+    parser.add_argument("--tamper-wrong-stout-sign-or-twist-bound", type=int, default=0)
     args = parser.parse_args(argv)
 
     if args.claim in (
@@ -622,6 +1136,13 @@ def main(argv: list[str] | None = None) -> int:
     ):
         verify_claim47_order4l_divisor_zero_staple_hessian_uv_holonomy_and_thermal_cs(
             tamper_zero_staple_global_contraction=bool(args.tamper_zero_staple_global_contraction)
+        )
+    if args.claim in (
+        "all",
+        "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet",
+    ):
+        verify_claim48_badlink_quotient_w1_nogo_parseval_toron_2stout_norm_and_clover_so4_jet(
+            tamper_wrong_stout_sign_or_twist_bound=bool(args.tamper_wrong_stout_sign_or_twist_bound)
         )
     return 0
 

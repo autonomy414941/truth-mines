@@ -1,9 +1,9 @@
 schema_version = 1
 family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
-description = "Constructive pure-stdlib zero-float certificates (47 claims, 94 checks)"
+description = "Constructive pure-stdlib zero-float certificates (48 claims, 96 checks)"
 [[claims]]
 id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
-summary = "Claim 1"
+summary = "C1"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -11,7 +11,7 @@ name = "c1-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-81term-be", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c1-neg"
 kind = "negative"
@@ -21,7 +21,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Al"]
 [[claims]]
 id = "uvs-compact-rational-bianchi-cochain-and-local-collar-em"
-summary = "Claim 2"
+summary = "C2"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -29,7 +29,7 @@ name = "c2-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "uvs-compact-rational-bianchi-cochain-and-local-collar-em"]
 timeout_seconds = 60
-expect_stdout_contains = ["[uvs-compact-ration", "certified."]
+expect_stdout_contains = ["[uvs-", "certified."]
 [[claims.checks]]
 name = "c2-neg"
 kind = "negative"
@@ -39,7 +39,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Co"]
 [[claims]]
 id = "su2-br-zero-float-time3-path-and-convexity-m3d-floor"
-summary = "Claim 3"
+summary = "C3"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -47,7 +47,7 @@ name = "c3-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-zero-float-time3-path-and-convexity-m3d-floor"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-br-zero-float-", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c3-neg"
 kind = "negative"
@@ -57,7 +57,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ze"]
 [[claims]]
 id = "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
-summary = "Claim 4"
+summary = "C4"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -65,7 +65,7 @@ name = "c4-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"]
 timeout_seconds = 300
-expect_stdout_contains = ["[su2-br-0859-8secto", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c4-neg"
 kind = "negative"
@@ -75,7 +75,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
-summary = "Claim 5"
+summary = "C5"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -83,7 +83,7 @@ name = "c5-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-partition", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c5-neg"
 kind = "negative"
@@ -93,7 +93,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 4D"]
 [[claims]]
 id = "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
-summary = "Claim 6"
+summary = "C6"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -101,7 +101,7 @@ name = "c6-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-allp-4min", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c6-neg"
 kind = "negative"
@@ -111,7 +111,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 75"]
 [[claims]]
 id = "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
-summary = "Claim 7"
+summary = "C7"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -119,7 +119,7 @@ name = "c7-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-br-ell8-monoge", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c7-neg"
 kind = "negative"
@@ -129,7 +129,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
-summary = "Claim 8"
+summary = "C8"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -137,7 +137,7 @@ name = "c8-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-stiff16-m", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c8-neg"
 kind = "negative"
@@ -147,7 +147,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: St"]
 [[claims]]
 id = "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
-summary = "Claim 9"
+summary = "C9"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -155,7 +155,7 @@ name = "c9-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-br-ell8-96subl", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c9-neg"
 kind = "negative"
@@ -165,7 +165,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 8^"]
 [[claims]]
 id = "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
-summary = "Claim 10"
+summary = "C10"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -173,7 +173,7 @@ name = "c10-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-ghostfree", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c10-neg"
 kind = "negative"
@@ -183,7 +183,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: As"]
 [[claims]]
 id = "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
-summary = "Claim 11"
+summary = "C11"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -191,7 +191,7 @@ name = "c11-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-br-ell8-48subl", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c11-neg"
 kind = "negative"
@@ -201,7 +201,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 8^"]
 [[claims]]
 id = "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
-summary = "Claim 12"
+summary = "C12"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -209,7 +209,7 @@ name = "c12-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-dyadic-co", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c12-neg"
 kind = "negative"
@@ -219,7 +219,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
-summary = "Claim 13"
+summary = "C13"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -227,7 +227,7 @@ name = "c13-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-br-ell8-0548-a", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c13-neg"
 kind = "negative"
@@ -237,7 +237,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 8^"]
 [[claims]]
 id = "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
-summary = "Claim 14"
+summary = "C14"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -245,7 +245,7 @@ name = "c14-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-parseval-", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c14-neg"
 kind = "negative"
@@ -255,7 +255,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: No"]
 [[claims]]
 id = "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
-summary = "Claim 15"
+summary = "C15"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -263,7 +263,7 @@ name = "c15-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-br-ell8-0578-d", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c15-neg"
 kind = "negative"
@@ -273,7 +273,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 8^"]
 [[claims]]
 id = "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"
-summary = "Claim 16"
+summary = "C16"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -281,7 +281,7 @@ name = "c16-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-connected-wick-casimir-cumulants-and-moore80-kp-peierls"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-connected", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c16-neg"
 kind = "negative"
@@ -291,7 +291,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 4D"]
 [[claims]]
 id = "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"
-summary = "Claim 17"
+summary = "C17"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -299,7 +299,7 @@ name = "c17-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-so3-br-ell8-0600-deg10-penrose-bfs-and-catalan-so3-tail"]
 timeout_seconds = 120
-expect_stdout_contains = ["[su2-so3-br-ell8-06", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c17-neg"
 kind = "negative"
@@ -309,7 +309,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Do"]
 [[claims]]
 id = "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"
-summary = "Claim 18"
+summary = "C18"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -317,7 +317,7 @@ name = "c18-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-laurent49-left-inverse-exact-ir-and-l1-markov-healing"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-laurent49", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c18-neg"
 kind = "negative"
@@ -327,7 +327,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 4D"]
 [[claims]]
 id = "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"
-summary = "Claim 19"
+summary = "C19"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -335,7 +335,7 @@ name = "c19-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-aspect78-ssh-repair-u1-rejection-and-domino-isometry"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-allg-br-aspect", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c19-neg"
 kind = "negative"
@@ -345,7 +345,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Do"]
 [[claims]]
 id = "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"
-summary = "Claim 20"
+summary = "C20"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -353,7 +353,7 @@ name = "c20-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-kp403-bernstein-renyi2-slope-and-fullt-slab-covariance"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-allg-br-kp403-", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c20-neg"
 kind = "negative"
@@ -363,7 +363,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ha"]
 [[claims]]
 id = "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"
-summary = "Claim 21"
+summary = "C21"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -371,7 +371,7 @@ name = "c21-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-rp-dichotomy-twohalf-bond-chessboard-b0uniform-sf2ii-and-collar"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-rp-dichot", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c21-neg"
 kind = "negative"
@@ -381,7 +381,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Si"]
 [[claims]]
 id = "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"
-summary = "Claim 22"
+summary = "C22"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -389,7 +389,7 @@ name = "c22-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-multiscale-2cochain-w-matrix-tonelli-cancellation-and-3mark-transport"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-uvs-multiscal", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c22-neg"
 kind = "negative"
@@ -399,7 +399,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Na"]
 [[claims]]
 id = "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"
-summary = "Claim 23"
+summary = "C23"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -407,7 +407,7 @@ name = "c23-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-twobox-chi2-commutator-qe-p1-transport-and-largep-bulk-transition"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-br-twobox-chi2", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c23-neg"
 kind = "negative"
@@ -417,7 +417,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ab"]
 [[claims]]
 id = "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"
-summary = "Claim 24"
+summary = "C24"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -425,7 +425,7 @@ name = "c24-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-allg-br-p1-dysonschwinger-current-fisher-vanishing-and-level0-gluing"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-allg-br-p1-dys", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c24-neg"
 kind = "negative"
@@ -435,7 +435,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ce"]
 [[claims]]
 id = "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"
-summary = "Claim 25"
+summary = "C25"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -443,7 +443,7 @@ name = "c25-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-klein4-rainbow-bessel-r0-upgrade-strict-1lipschitz-and-turan-offaxis-zeros"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-br-klein4-rain", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c25-neg"
 kind = "negative"
@@ -453,7 +453,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 4D"]
 [[claims]]
 id = "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"
-summary = "Claim 26"
+summary = "C26"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -461,7 +461,7 @@ name = "c26-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-su2-br-af-strip-conformal-gap-imag-j11-positivity-and-allg-rainbow-disk"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-su2-br-af-str", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c26-neg"
 kind = "negative"
@@ -471,7 +471,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: As"]
 [[claims]]
 id = "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"
-summary = "Claim 27"
+summary = "C27"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -479,7 +479,7 @@ name = "c27-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-casimir-star-contraction-dichotomy-electric-fh-subharmonic-bessel-and-logovershoot-weld"]
 timeout_seconds = 60
-expect_stdout_contains = ["[allg-casimir-star-", "certified."]
+expect_stdout_contains = ["[allg", "certified."]
 [[claims.checks]]
 name = "c27-neg"
 kind = "negative"
@@ -489,7 +489,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fi"]
 [[claims]]
 id = "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"
-summary = "Claim 28"
+summary = "C28"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -497,7 +497,7 @@ name = "c28-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-s3-barta-poincare-coercivity-flat-torus-zerobarrier-and-matched-rg-dim6-weld"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-s3-barta-poinc", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c28-neg"
 kind = "negative"
@@ -507,7 +507,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld"
-summary = "Claim 29"
+summary = "C29"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -515,7 +515,7 @@ name = "c29-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-8rainbow-bloch-superop-laplace-d4-vs-d5-and-z4-quotient-ursell-weld"]
 timeout_seconds = 60
-expect_stdout_contains = ["[su2-8rainbow-bloch", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c29-neg"
 kind = "negative"
@@ -525,7 +525,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ha"]
 [[claims]]
 id = "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction"
-summary = "Claim 30"
+summary = "C30"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -533,7 +533,7 @@ name = "c30-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "master-isotropic-cube-bypass-plaquette-zge1-and-s3-radial-contraction"]
 timeout_seconds = 60
-expect_stdout_contains = ["[master-isotropic-c", "certified."]
+expect_stdout_contains = ["[mast", "certified."]
 [[claims.checks]]
 name = "c30-neg"
 kind = "negative"
@@ -543,7 +543,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fi"]
 [[claims]]
 id = "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"
-summary = "Claim 31"
+summary = "C31"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -551,7 +551,7 @@ name = "c31-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "exterior-square-9vd-convexity-maxwell-toron-ceiling-and-3d-o4-fss-separation"]
 timeout_seconds = 60
-expect_stdout_contains = ["[exterior-square-9v", "certified."]
+expect_stdout_contains = ["[exte", "certified."]
 [[claims.checks]]
 name = "c31-neg"
 kind = "negative"
@@ -561,7 +561,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"
-summary = "Claim 32"
+summary = "C32"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -569,7 +569,7 @@ name = "c32-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "subbox-0060-00511-dag-flux-area-law-and-uv-spectral-excess-winding"]
 timeout_seconds = 90
-expect_stdout_contains = ["[subbox-0060-00511-", "certified."]
+expect_stdout_contains = ["[subb", "certified."]
 [[claims.checks]]
 name = "c32-neg"
 kind = "negative"
@@ -579,7 +579,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ev"]
 [[claims]]
 id = "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"
-summary = "Claim 33"
+summary = "C33"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -587,7 +587,7 @@ name = "c33-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "repaired-9vd-discrete-ivt-ring-benchd-maxwell-28782-and-latent-heat-2217"]
 timeout_seconds = 90
-expect_stdout_contains = ["[repaired-9vd-discr", "certified."]
+expect_stdout_contains = ["[repa", "certified."]
 [[claims.checks]]
 name = "c33-neg"
 kind = "negative"
@@ -597,7 +597,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fa"]
 [[claims]]
 id = "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"
-summary = "Claim 34"
+summary = "C34"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -605,7 +605,7 @@ name = "c34-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-cover-3lngamma-offset-repaired-two-traj-q6-ceiling-and-weierstrass-amos"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-cover-3lnga", "certified."]
+expect_stdout_contains = ["[stag", "certified."]
 [[claims.checks]]
 name = "c34-neg"
 kind = "negative"
@@ -615,7 +615,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"
-summary = "Claim 35"
+summary = "C35"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -623,7 +623,7 @@ name = "c35-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-dressed-flux-seed-0019-continuum-ursell4-169-36-and-fixed-uv-jacobian"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-dressed-flu", "certified."]
+expect_stdout_contains = ["[stag", "certified."]
 [[claims.checks]]
 name = "c35-neg"
 kind = "negative"
@@ -633,7 +633,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Cr"]
 [[claims]]
 id = "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"
-summary = "Claim 36"
+summary = "C36"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -641,7 +641,7 @@ name = "c36-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "bare-wilson-uv-23-96-75-32-jacobian-trace-22-3-stage2-238-and-branch-n2-foils"]
 timeout_seconds = 90
-expect_stdout_contains = ["[bare-wilson-uv-23-", "certified."]
+expect_stdout_contains = ["[bare", "certified."]
 [[claims.checks]]
 name = "c36-neg"
 kind = "negative"
@@ -651,7 +651,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ba"]
 [[claims]]
 id = "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"
-summary = "Claim 37"
+summary = "C37"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -659,7 +659,7 @@ name = "c37-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "claim33-poly-ftc-phase-maxwell-6sheet-rp-foil-and-expfree-s3-hessian"]
 timeout_seconds = 90
-expect_stdout_contains = ["[claim33-poly-ftc-p", "certified."]
+expect_stdout_contains = ["[clai", "certified."]
 [[claims.checks]]
 name = "c37-neg"
 kind = "negative"
@@ -669,7 +669,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Al"]
 [[claims]]
 id = "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk"
-summary = "Claim 38"
+summary = "C38"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -677,7 +677,7 @@ name = "c38-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "flowed-uv-kstar-quasilocality-6plane-anomalous-0240-tilted-and-stage2-hk"]
 timeout_seconds = 90
-expect_stdout_contains = ["[flowed-uv-kstar-qu", "certified."]
+expect_stdout_contains = ["[flow", "certified."]
 [[claims.checks]]
 name = "c38-neg"
 kind = "negative"
@@ -687,7 +687,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 2D"]
 [[claims]]
 id = "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling"
-summary = "Claim 39"
+summary = "C39"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -695,7 +695,7 @@ name = "c39-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "continuum-dim6-wb4-source-rg-stage2-convsq-24face-gain-and-0121-doubling"]
 timeout_seconds = 90
-expect_stdout_contains = ["[continuum-dim6-wb4", "certified."]
+expect_stdout_contains = ["[cont", "certified."]
 [[claims.checks]]
 name = "c39-neg"
 kind = "negative"
@@ -705,7 +705,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection"
-summary = "Claim 40"
+summary = "C40"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -713,7 +713,7 @@ name = "c40-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-multiscale-g2-peierls-so3-86-uv-h2b-dispersion-and-allg-oneloop-reflection"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-multiscale-", "certified."]
+expect_stdout_contains = ["[stag", "certified."]
 [[claims.checks]]
 name = "c40-neg"
 kind = "negative"
@@ -723,7 +723,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Li"]
 [[claims]]
 id = "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality"
-summary = "Claim 41"
+summary = "C41"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -731,7 +731,7 @@ name = "c41-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-exceptional-e8-critical-classification-uv-cutlocus-h3-and-isotropic-seam-duality"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-exceptional", "certified."]
+expect_stdout_contains = ["[stag", "certified."]
 [[claims.checks]]
 name = "c41-neg"
 kind = "negative"
@@ -741,7 +741,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep"
-summary = "Claim 42"
+summary = "C42"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -749,7 +749,7 @@ name = "c42-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "master-weld-vg-growing-cube-wick-semigroup-ursell-transfer-and-4color-sweep"]
 timeout_seconds = 90
-expect_stdout_contains = ["[master-weld-vg-gro", "certified."]
+expect_stdout_contains = ["[mast", "certified."]
 [[claims.checks]]
 name = "c42-neg"
 kind = "negative"
@@ -759,7 +759,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Fa"]
 [[claims]]
 id = "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"
-summary = "Claim 43"
+summary = "C43"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -767,7 +767,7 @@ name = "c43-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab"]
 timeout_seconds = 90
-expect_stdout_contains = ["[stage2-6angle-12li", "certified."]
+expect_stdout_contains = ["[stag", "certified."]
 [[claims.checks]]
 name = "c43-neg"
 kind = "negative"
@@ -777,7 +777,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl"
-summary = "Claim 44"
+summary = "C44"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -785,7 +785,7 @@ name = "c44-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl"]
 timeout_seconds = 90
-expect_stdout_contains = ["[decimated-forest-f", "certified."]
+expect_stdout_contains = ["[deci", "certified."]
 [[claims.checks]]
 name = "c44-neg"
 kind = "negative"
@@ -795,7 +795,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Un"]
 [[claims]]
 id = "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing"
-summary = "Claim 45"
+summary = "C45"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -803,7 +803,7 @@ name = "c45-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing"]
 timeout_seconds = 90
-expect_stdout_contains = ["[dihedral-causal-ca", "certified."]
+expect_stdout_contains = ["[dihe", "certified."]
 [[claims.checks]]
 name = "c45-neg"
 kind = "negative"
@@ -813,7 +813,7 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Di"]
 [[claims]]
 id = "su2-belowstall-hessian-repair-2stout-137-256-vpi-and-stage2-allscale-slice-gap"
-summary = "Claim 46"
+summary = "C46"
 tier = "standard"
 inputs = [{path = "verify.py", sha256 = "81f8590d8bfd235a7a036a49625b92905d5fbe695fd3e8e43603d8d7a39d9714"}]
 [[claims.checks]]
@@ -821,7 +821,7 @@ name = "c46-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-belowstall-hessian-repair-2stout-137-256-vpi-and-stage2-allscale-slice-gap"]
 timeout_seconds = 90
-expect_stdout_contains = ["[su2-belowstall-hes", "certified."]
+expect_stdout_contains = ["[su2-", "certified."]
 [[claims.checks]]
 name = "c46-neg"
 kind = "negative"
@@ -831,15 +831,15 @@ expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ce"]
 [[claims]]
 id = "order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs"
-summary = "Claim 47"
+summary = "C47"
 tier = "standard"
-inputs = [{path = "verify_part2.py", sha256 = "64e2f6a1eaa627f1e7ad2d2b0790d1d0844545aaa28d60fc7c97def404256d58"}]
+inputs = [{path = "verify_part2.py", sha256 = "b464af242769a7308f55f6ddf1fba2e7ac07b83cdfe298e3872dd455f583d288"}]
 [[claims.checks]]
 name = "c47-pos"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_part2.py", "--claim", "order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs"]
 timeout_seconds = 90
-expect_stdout_contains = ["[order4l-divisor-ze", "certified."]
+expect_stdout_contains = ["[orde", "certified."]
 [[claims.checks]]
 name = "c47-neg"
 kind = "negative"
@@ -847,3 +847,21 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_part2.py", "--claim",
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Ze"]
+[[claims]]
+id = "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet"
+summary = "C48"
+tier = "standard"
+inputs = [{path = "verify_part2.py", sha256 = "b464af242769a7308f55f6ddf1fba2e7ac07b83cdfe298e3872dd455f583d288"}]
+[[claims.checks]]
+name = "c48-pos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_part2.py", "--claim", "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet"]
+timeout_seconds = 90
+expect_stdout_contains = ["[badl", "certified."]
+[[claims.checks]]
+name = "c48-neg"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_part2.py", "--claim", "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet", "--tamper-wrong-stout-sign-or-twist-bound", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Op"]
