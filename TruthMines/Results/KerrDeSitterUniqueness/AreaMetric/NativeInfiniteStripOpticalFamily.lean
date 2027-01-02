@@ -23,8 +23,8 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Optical
 namespace TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
 local notation "Plane" => (ℝ × ℝ)
-local notation "D∞" => ((univ:Set ℝ) ×ˢ Icc (0:ℝ) Real.pi)
-local notation "Ω∞" => ((univ:Set ℝ) ×ˢ Ioo (0:ℝ) Real.pi)
+local notation "D∞" => (Set.prod (univ:Set ℝ) (Icc (0:ℝ) Real.pi))
+local notation "Ω∞" => (Set.prod (univ:Set ℝ) (Ioo (0:ℝ) Real.pi))
 
 private theorem optical_axis_geodesic_stays_germ {μ edge:ℝ}{b:Plane→ℝ}
     (bs:ContDiff ℝ ∞ b) {γ v:ℝ→Plane}
@@ -301,13 +301,11 @@ theorem exists_infiniteStrip_optical_family {b:Plane→ℝ}{O:Set Plane}
   · intro z hz
     have U:=(native z (sub hz)).2.1
     unfold conformalAreaPair at U ⊢
-    dsimp only
     rw [←(hce _ (im hz)).self_of_nhds]
     exact U
   · intro z hz
     have U:=(native z (sub hz)).2.2
     unfold conformalAreaPair at U ⊢
-    dsimp only
     rw [←(hce _ (im hz)).self_of_nhds]
     exact U
   · intro z hz
