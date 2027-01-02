@@ -532,6 +532,79 @@ interpolated-response proof.
   interacting nonzero premise or unconditional physical thermal
   matching. The frozen Result Claim remains unproved.
 
+## January 2 research-weld source reconciliation
+
+The user-selected thirteen independent research branch commits are now
+available through the single private import boundary
+[ResearchWeld.lean](ResearchWeld.lean). Each is placed under
+`ResearchWeld/` inside this Result, rather than advertised as a new
+unconditional Core foundation. The proofs, definitions and hypotheses
+are preserved; only the old GaugeTheory namespace is translated
+mechanically to this Result's ResearchWeld namespace (two original
+trailing-whitespace-only blank lines in the parity module are normalized).
+Original fork branches remain unchanged. These are not independent public
+PRs. The theorem types, not broad claims in the source commentary, govern
+their mathematical scope.
+
+| Exact source commit | Internal chapter and scope |
+| --- | --- |
+| 3794245ebb23cf4203c8ed31609f154bc1ad4237 | [ConformalCrossRatioTwoFrameRGAndJosephsonExclusion](ResearchWeld/ConformalCrossRatioTwoFrameRGAndJosephsonExclusion.lean): actual finite exterior trace and Ptolemy relations, 4D cross-ratio/Wick witnesses, negative sharp witness, sharp variance persistence and conditional reference/tangent two-frame recursion. |
+| 3943e91b35aef9695591e2cdf7c9f2dc2bfbd293 | [ConformalCrossRatioTwoFrameRGAndEndpointSpeedLimit](ResearchWeld/ConformalCrossRatioTwoFrameRGAndEndpointSpeedLimit.lean): distinct bivector encoding, multicycle positivity and all-dimension/subthreshold conclusions, conditional two-frame mixing and convex secant endpoint estimates. |
+| 7ca8765abb7d834042a72c882ce64f33f6d4240d | [TwoLoopScheduleCentralConeAndPosteriorTransfer](ResearchWeld/TwoLoopScheduleCentralConeAndPosteriorTransfer.lean): scalar/coexact symbol bounds, finite chord cone, explicit two-loop schedule estimates, conditional covariance and posterior gap transfer; not an actual all-G RG construction. |
+| 129360ca32d575b91976b8c492030b8696375431 | [ParityHeightSlicePosteriorAndPeriodicOSBridge](ResearchWeld/ParityHeightSlicePosteriorAndPeriodicOSBridge.lean): finite parity-height lattice coercivity, conditional posterior SNR and actual formal finite-thermal/periodic bounds under their stated spectral and covariance inputs. |
+| bfbeabaafb3fe099ef90f9891a5d3278db513877 | [DispersionTightnessAndVacuumPressureSlope](ResearchWeld/DispersionTightnessAndVacuumPressureSlope.lean): finite spectral windows, pressure-eigenstate-slope identities under their original data, finite F2 cochain obstruction and separated-slab budgets. |
+| 26bd52b1bae143d1637a070e860096b5a1d3484c | [StoppingCouplingSusceptibilityAndZeroFreeStrip](ResearchWeld/StoppingCouplingSusceptibilityAndZeroFreeStrip.lean): scalar doubling and finite partition bounds, integrated susceptibility crossing and conditional ring/variance Fisher-zero estimates. |
+| 74907f8787ce3569f3471f575cadbbdc1bbba9f9 | [HolomorphicCoerciveExclusionAndCauchyPolymerBridge](ResearchWeld/HolomorphicCoerciveExclusionAndCauchyPolymerBridge.lean): finite incidence/Ising and partition-ratio bounds, complex ray and strip estimates, scalar wrap cancellation and tail budgets under explicit holomorphic/coercivity/wrapping premises. |
+| a7bd17c76ca3a668b39f7b99460a98c4b8605ebb | [ElectricMagneticDoublingAndTerminalTightness](ResearchWeld/ElectricMagneticDoublingAndTerminalTightness.lean): four-star finite form inclusion-exclusion, nonnegative twist bound and signed Pfaffian foil, conditional scalar doubling and spectral moment estimates. |
+| 81f3eb79ed79bde67db3cee29a839114fba26ac1 | [OddSiteSymmetricExtensionAndPyramidGlobalMinimizer](ResearchWeld/OddSiteSymmetricExtensionAndPyramidGlobalMinimizer.lean): distinct actual finite odd-cube Dirichlet form floor/witness and hypercubic parity, then conditional full-link coercivity and collar inequalities. |
+| 3a5e7a7dfdd49a4334d19fd7a5911fa4de507744 | [ReverseMartingaleIRAndTerminalClusterBridge](ResearchWeld/ReverseMartingaleIRAndTerminalClusterBridge.lean): real telescoping and norm bounds under supplied reverse-martingale estimates, quantitative cross-cumulant and coexistence formulas, finite exterior-square identities and conditional positivity. |
+| 933f08e9adbe0c00727a140bfc969b86ea876714 | [TwoFramePalindromicEntryAndTwoStageCumulantRG](ResearchWeld/TwoFramePalindromicEntryAndTwoStageCumulantRG.lean): genuine finite-list group-word palindrome classification, explicit staircase comparison, conditional small-ball/two-frame/source-RG and stopping-scale cumulant estimates. |
+| 4d2bc07c0be0237492cec5d061d667818eac343a | [Stage2QuotientFineLandingAndObstructions](ResearchWeld/Stage2QuotientFineLandingAndObstructions.lean): true periodic cochain and cellular blocking period identities, scalar quotient cancellation/defect/landing and non-RP/toron foils under explicit hypotheses. |
+| 20270753b983b5bcc77bc04a7b63edebee6da1d6 | [UVPuncturedTubeAndSkeletonPersistence](ResearchWeld/UVPuncturedTubeAndSkeletonPersistence.lean): quantitative adapted-tube, multi-history, coercivity and skeleton persistence estimates with the supplied local holomorphic and derivative data. |
+
+The overlapping 379/394 cross-ratio and two-frame themes are not counted as
+two resolutions of the physical issue. The 394 chapter is the reference for
+its multicycle/all-dimension and endpoint statements; 379 retains its
+complementary actual finite matrix exterior trace, negative witness, sharp
+variance persistence and reference/tangent formulations. No duplicate named
+declaration, duplicate original Core file, or repeated copy of the already
+integrated Batch3–8 sources is introduced. These complementary verified
+encodings are not assumed interchangeable without a model identification.
+The analogous newer scalar conditional cumulative error bounds and older
+actual finite Gaussian witness remain distinct. No uniform physical
+interpolated response, full nonperturbative UV transport, interacting
+covariance dominance, all-G crossover or continuum restoration is inferred
+from the conditional theorem names.
+
+The separate older native decimation/flux handoff
+2c333fb6a68a489faecdeb46276d86272a154d15 is also imported in its eight exact
+original Result files. [PhysicalVacuumDecimation.lean](PhysicalVacuumDecimation.lean)
+constructs the genuine positive physical fine Wilson vacuum and its
+pushed-law weighted isometry with W*W=I, exact coarse constant mapping and
+actual gauge/electric seam intertwining. [SpatialElectricWalsh.lean](SpatialElectricWalsh.lean)
+provides the actual full eight-electric-sector decomposition, and
+[SpatialMagneticSectors.lean](SpatialMagneticSectors.lean) gives the eight
+separate twisted blocks and their own normalized contractions. The latter
+are not electric sectors of one untwisted operator. These actual objects
+supply a reusable native representation for future physical scale
+comparison, but the identification of the pushed law with a particular
+coarse Wilson law, cross-sector strict common gap, relative-density bounds
+and the 0.864 anchor are not proved. The old audit explicitly rejects
+unfiltered Radon–Nikodym comparison.
+
+The other earlier verified branches remain exact separately preserved:
+dyadic cochain/Bianchi and actual Hessian/frame handoff
+4160c80579ea09cfea54dc56aa23603edc672ee3 (103 Core modules) and UVS
+invariant algebra/balanced Haar/blocked Hessian handoff
+ec5328fd6949003cfaf9adb6021ce1cb8f87a879 (30 Core modules). The present
+thirteen scalar/finite research chapters do not import them. No verified
+identification of their different actual lattice/fiber/Hessian types
+with the present continuum master assumptions was supplied, and the
+previous decision not to bulk import the 103-file chapter without a
+consumer remains in force. The existing adopted StationaryGap package
+is already in upstream; its small-curvature stationary theorem is not
+a continuum all-sector mass gap, and is not duplicated here.
+
 ## The remaining actual master inputs
 
 The conditional [ContinuumMasterBridge.lean](ContinuumMasterBridge.lean)

@@ -1,0 +1,29 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ConformalCrossRatioTwoFrameRGAndEndpointSpeedLimit
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ConformalCrossRatioTwoFrameRGAndJosephsonExclusion
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.DispersionTightnessAndVacuumPressureSlope
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ElectricMagneticDoublingAndTerminalTightness
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.HolomorphicCoerciveExclusionAndCauchyPolymerBridge
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.OddSiteSymmetricExtensionAndPyramidGlobalMinimizer
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ParityHeightSlicePosteriorAndPeriodicOSBridge
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.ReverseMartingaleIRAndTerminalClusterBridge
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.Stage2QuotientFineLandingAndObstructions
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.StoppingCouplingSusceptibilityAndZeroFreeStrip
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.TwoFramePalindromicEntryAndTwoStageCumulantRG
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.TwoLoopScheduleCentralConeAndPosteriorTransfer
+public import TruthMines.Results.YangMills4DMassGap.ResearchWeld.UVPuncturedTubeAndSkeletonPersistence
+public import TruthMines.Results.YangMills4DMassGap.PhysicalVacuumDecimation
+public import TruthMines.Results.YangMills4DMassGap.SpatialElectricWalsh
+public import TruthMines.Results.YangMills4DMassGap.SpatialMagneticSectors
+
+/-! # Internal research weld import boundary
+
+This module jointly imports the thirteen user-selected verified research chapters
+and the native vacuum-weighted decimation and flux sector chapter. The finite
+models, scalar bounds, hypotheses and counterexamples retain their source scope.
+No estimate is promoted to a statement about the physical Wilson continuum
+without its explicit realization premises. In particular this is not a
+Solution for the frozen mass-gap claims.
+-/
