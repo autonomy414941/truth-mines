@@ -1,10 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-public import Mathlib.Topology.Instances.Matrix
+public import TruthMines.LinearAlgebra.NonnegativeMatrices.Statement
+import TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.CollatzWielandt
+import TruthMines.LinearAlgebra.NonnegativeMatrices.Proof.IrreducibleSpectral
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
-public import TruthMines.Core.LinearAlgebra.PerronFrobenius.IrreducibleSpectral
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -46,7 +46,7 @@ set_option autoImplicit false
 
 open Matrix Filter Topology
 
-namespace TruthMines.Core.LinearAlgebra.PerronFrobenius
+namespace TruthMines.LinearAlgebra.NonnegativeMatrices
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -617,4 +617,4 @@ theorem tendsto_pow_of_isPrimitive_rowStochastic {A : Matrix n n ℝ} (hA : A.Is
 
 end PrimitiveMarkovChains
 
-end TruthMines.Core.LinearAlgebra.PerronFrobenius
+end TruthMines.LinearAlgebra.NonnegativeMatrices
