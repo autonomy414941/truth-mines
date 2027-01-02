@@ -47,8 +47,10 @@ private theorem positive_orthogonal_derivative_bijective {σ:Plane→ℝ}{Φ:Pla
     intro k hk
     have A:Q u (L k)=0:=by rw [hk,map_zero]
     have B:Q v (L k)=0:=by rw [hk,map_zero]
-    rw [de k,map_add,map_smul,map_smul,smul_eq_mul,p01,mul_zero,add_zero] at A
-    rw [de k,map_add,map_smul,map_smul,smul_eq_mul,p10,mul_zero,zero_add] at B
+    rw [de k,map_add,map_smul,map_smul,p01] at A
+    simp only [smul_eq_mul,mul_zero,add_zero] at A
+    rw [de k,map_add,map_smul,map_smul,p10] at B
+    simp only [smul_eq_mul,mul_zero,zero_add] at B
     exact Prod.ext ((mul_eq_zero.mp A).resolve_right p00.ne')
       ((mul_eq_zero.mp B).resolve_right p11.ne')
   have surj:Function.Surjective L:=LinearMap.injective_iff_surjective.mp inj
