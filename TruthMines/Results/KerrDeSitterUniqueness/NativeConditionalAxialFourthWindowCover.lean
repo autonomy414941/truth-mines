@@ -43,8 +43,9 @@ private theorem fourth_moment_pullback (e:E₂≃ᵐ E₂)
     rw [←e.measurableEmbedding.setIntegral_map F K,he.map_eq]
   refine ⟨hId.congr_fun hEq.symm hD,?_⟩
   rw [setIntegral_congr_fun hD hEq]
+  have hsub':D⊆e ⁻¹' K:=hsub
   exact (setIntegral_mono_set hIp (Eventually.of_forall (fun z=>hF0 _))
-    hsub.eventuallySubset).trans (hEqI.le.trans hM)
+    hsub'.eventuallySubset).trans (hEqI.le.trans hM)
 
 private theorem horizon_affine_gradient_norm {f:E₂→ℝ}(hf:ContDiff ℝ ∞ f)
     (a:ℝ)(flip:Bool)(z:E₂):
@@ -72,8 +73,9 @@ private theorem horizon_affine_norm_bound {a:ℝ}(ha:0≤a)(flip:Bool)(z:E₂):
   rw [E]
   refine (norm_add_le _ _).trans ?_
   rw [horizon_affine_origin_norm]
-  exact add_le_add_right ((microscopicEuclidean_norm_le (a,0)).trans_eq
-    (by simp [abs_of_nonneg ha])) _
+  have H:‖microscopicEuclidean (a,0)‖≤a:=by
+    simpa only [abs_of_nonneg ha,abs_zero,add_zero] using microscopicEuclidean_norm_le (a,0)
+  exact add_le_add_right H _
 
 private theorem packed_axis_v_germ (S:Space)(north:Bool)(c:ℝ){z:E₂}(hz:|z 1|<1/4):
     nativeUnitWindowAxialLog S north c=ᶠ[𝓝 z]
@@ -102,7 +104,9 @@ private theorem packed_axis_v_gradient_norm (S:Space)(north:Bool)(c:ℝ){z:E₂}
   rw [he.fderiv_eq]
   change ‖fderiv ℝ (f∘e.toContinuousLinearMap) z‖=‖fderiv ℝ f (e z)‖
   rw [fderiv_comp z (hf.differentiable (by simp) _) e.toContinuousLinearMap.differentiableAt,
-    e.toContinuousLinearMap.fderiv,ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
+    e.toContinuousLinearMap.fderiv]
+  change ‖(fderiv ℝ f (e z)).comp (e:E₂→L[ℝ]E₂)‖=_
+  rw [ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
 
 private theorem packed_corner_v_germ (S:Space)(right north:Bool)(c:ℝ){z:E₂}(hz:|z 1|<1/4):
     let a:=if right then S.μ*Real.pi-c else c
@@ -172,9 +176,10 @@ theorem cornerPhysicalVLog_signed_half_fourth (S:Space)(right north:Bool){Rc Kc:
     change horizonAffine 0 0 true z∈K
     refine ⟨?_,?_⟩
     · rw [mem_closedBall,dist_zero_right,horizon_affine_origin_norm]
-      exact (mem_closedBall.mp hz.1.1).trans_eq (dist_zero_right _)
-    · rw [H.1,H.2]
-      simp only [if_true,zero_add]
+      simpa only [dist_zero_right] using mem_closedBall.mp hz.1.1
+    · change 0≤(horizonAffine 0 0 true z) 0∧0≤(horizonAffine 0 0 true z) 1
+      rw [H.1,H.2]
+      simp only [ite_true,zero_add]
       exact ⟨by linarith [hz.2],hz.1.2⟩
   have hEven:f∘horizonAffine 0 0 true=f:=by
     funext z
@@ -182,11 +187,13 @@ theorem cornerPhysicalVLog_signed_half_fourth (S:Space)(right north:Bool){Rc Kc:
     change cornerPhysicalVLog S right north
       ((horizonAffine 0 0 true z) 0,(horizonAffine 0 0 true z) 1)=_
     rw [H.1,H.2]
-    simpa only [if_true,zero_add] using (cornerPhysicalVLog_even S right north).1 (z 0) (z 1)
+    simpa only [ite_true,zero_add] using (cornerPhysicalVLog_even S right north).1 (z 0) (z 1)
   have hEq:EqOn F (F∘e) A:=by
     intro z hz
     change ‖fderiv ℝ f z‖^4=‖fderiv ℝ f (horizonAffine 0 0 true z)‖^4
-    rw [←hEven,horizon_affine_gradient_norm fs]
+    have J:=horizon_affine_gradient_norm fs 0 true z
+    rw [hEven] at J
+    rw [J]
   obtain ⟨hI,hM⟩:=fourth_moment_pullback e (horizonAffine_preserving 0 0 true)
     hA hmap F F F0 hC.1 hEq hC.2
   have hID:IntegrableOn F D:=((fs.continuous_fderiv (by simp)).norm.pow 4).continuousOn.integrableOn_compact
@@ -260,8 +267,9 @@ theorem fixedSpin_unitWindow_axial_gradient_fourth_of_corner {Λ J A δ Rc Kc:�
       change horizonAffine a 0 right z∈K
       refine ⟨mem_closedBall.mpr (by rw [dist_zero_right];linarith [H,mem_ball_zero_iff.mp hz.1,hr,hmcap,hRFrc]),
         ?_⟩
+      change 0≤(horizonAffine a 0 right z) 1
       rw [(horizonAffine_coords a 0 right z).2,zero_add]
-      exact hz.2.le
+      exact (show 0<z 1 from hz.2).le
     have hEq:EqOn (fun z=>‖fderiv ℝ f z‖^4) (F∘e) D:=by
       intro z hz
       change ‖fderiv ℝ f z‖^4=‖fderiv ℝ
@@ -283,7 +291,8 @@ theorem fixedSpin_unitWindow_axial_gradient_fourth_of_corner {Λ J A δ Rc Kc:�
         · rw [mem_ball_zero_iff,axisNormalSwapIso.norm_map]
           exact (mem_ball_zero_iff.mp hz.1).trans_le hRFra
         · rw [axisNormalSwapIso_apply,axisNormalSwap_apply]
-          exact hz.2.le
+          change 0≤z 1
+          exact (show 0<z 1 from hz.2).le
       have hEq:EqOn (fun z=>‖fderiv ℝ f z‖^4) (F∘e) D:=by
         intro z hz
         change ‖fderiv ℝ f z‖^4=‖fderiv ℝ
@@ -291,7 +300,7 @@ theorem fixedSpin_unitWindow_axial_gradient_fourth_of_corner {Λ J A δ Rc Kc:�
         rw [packed_axis_v_gradient_norm S north c (hband z hz)]
       exact fourth_moment_pullback e axisNormalSwapIso.measurePreserving hD hMap F _ F0 hI hEq
         (hM.trans (le_max_left _ _))
-    · exact hNear true (by simp only [if_true];linarith)
+    · exact hNear true (by simp only [ite_true];linarith)
   · exact hNear false (by simp only [Bool.false_eq_true,ite_false];linarith)
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
