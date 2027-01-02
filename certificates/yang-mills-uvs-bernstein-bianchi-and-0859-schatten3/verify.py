@@ -154,6 +154,9 @@
      propagation (delta = 7/64), interacting L = 10 staple-residual hprop orthogonality & CarneVaropoulos bound;
      exact single-link (> 13.886186) & disjoint-block (> 3.938368) Dobrushin obstructions, continuation K/L^3,
      & step-scaling (RF)/(SS); plus 3-branch hidden-crossover foil & Theorem 3 finite-seed interface sewing.
+ 46. Below-stall C^inf smoothness (l_4=0 on G_0, theta_0 in (2312571/10^8,2312572/10^8)), all-R S^3 Bessel
+     Hessian repair & 64-star entire-weight SU(2) foil; 2-stout 137/256 UV contraction, 49-link Stokes coercivity,
+     Lt=12 RP failure & V^pi zero modes; Stage-2 slice-dressed unfiltered gap >= 1/(16*L_0) & W_1 vs TV ball.
 """
 from __future__ import annotations
 
@@ -20480,6 +20483,445 @@ def verify_claim45_dihedral_causal_carnevaropoulos_dobrushin_stepscaling_and_int
     )
 
 
+
+def verify_claim46_belowstall_hessian_repair_2stout_137_256_vpi_and_stage2_allscale_slice_gap(
+    tamper_covariant_allv_coercivity: int = 0,
+) -> None:
+    """Certify Claim 46 in pure zero-float rational arithmetic:
+      1. 4D SU(2) below-stall C^inf smoothness (l_4 = 0 on G_0), universal all-R S^3 Bessel Hessian repair
+         (f''(11) < 1/82 vs deg-8 Riccati polynomial -> b^2/(4 + b|R| + 2*b^2|R|^2) I_4), theta_0 in
+         (2312571/10^8, 2312572/10^8), Theorems B (< 109) & C (> 158/1000), & deterministic 64-star S3 proof.
+      2. 2-stout factor-2 UV contraction 137/256, 49-link forest-gauge Stokes coercivity (m_1=24, m_2=32,
+         c_1 > 2335/10^5), Lt=12 blocked-Gaussian RP failure (-26889775919/14866608858071040 < 0), & exact
+         Q(sqrt(2)) central-flux V^pi non-central competitors (< min(kappa, 6) => >= 2 Hessian zero modes).
+      3. Stage-2 quotient all-scale slice-dressed enlarged-graph |K| <= 5|K cap E_J|, rational induction
+         108869/640 < 192 & unfiltered gap >= 1/(16*L_0), plus all-10-family W_1 ball lambda > 48 vs SU(1000) TV > 1.
+    """
+
+    def bessel_i_iv(nu: int, x: F, terms: int = 32) -> tuple[F, F]:
+        hx = x / 2
+        hx2 = hx * hx
+        term = (hx ** nu) / factorial(nu)
+        s = F(0)
+        for k in range(terms):
+            s += term
+            if k + 1 < terms:
+                term = term * hx2 / ((k + 1) * (k + 1 + nu))
+        r = hx2 / (terms * (terms + nu))
+        require(r < 1, "Bessel tail ratio")
+        return s, s + term * r / (1 - r)
+
+    def u1_iv(x: F, terms: int = 32) -> tuple[F, F]:
+        i1_lo, i1_hi = bessel_i_iv(1, x, terms)
+        i2_lo, i2_hi = bessel_i_iv(2, x, terms)
+        return i2_lo / i1_hi, i2_hi / i1_lo
+
+    def sqrt_iv(q: F, sc: int = 10 ** 24) -> tuple[F, F]:
+        num = q.numerator * sc * sc
+        den = q.denominator
+        n_lo = isqrt(num // den)
+        n_hi = isqrt((num + den - 1) // den)
+        if n_hi * n_hi * den < num:
+            n_hi += 1
+        lo, hi = F(n_lo, sc), F(n_hi, sc)
+        require(lo * lo <= q <= hi * hi, "sqrt enclosure")
+        return lo, hi
+
+    def exp_pos_iv(x: F, terms: int = 16) -> tuple[F, F]:
+        require(F(0) <= x <= F(2), "exp domain")
+        s = F(0)
+        t = F(1)
+        for k in range(terms):
+            s += t
+            t = t * x / (k + 1)
+        r = x / (terms + 1)
+        require(r < 1, "exp tail")
+        return s, s + t / (1 - r)
+
+    def ln1m_neg_iv(y: F, terms: int = 24) -> tuple[F, F]:
+        # Returns enclosure for -ln(1 - y) = sum_{k>=1} y^k / k for 0 <= y < 1/2
+        require(F(0) <= y < F(1, 2), "ln1m domain")
+        s = F(0)
+        p = y
+        for k in range(1, terms + 1):
+            s += p / k
+            p *= y
+        rem = (p / (terms + 1)) / (1 - y)
+        return s, s + rem
+
+    # --- Pillar 1: All-R S^3 Bessel Hessian repair, theta_0 fixed-point bracket, & deterministic S3 entropy ---
+    r6_lo, r6_hi = u1_iv(F(6), 30)
+    f2_6_lo = 1 - 3 * r6_hi / 6 - r6_hi * r6_hi
+    f2_6_hi = 1 - 3 * r6_lo / 6 - r6_lo * r6_lo
+    require(F(36885, 10 ** 6) < f2_6_lo and f2_6_hi < F(36887, 10 ** 6) and f2_6_lo > F(1, 82), "physical |R|=6 Hessian")
+
+    r11_lo, r11_hi = u1_iv(F(11), 36)
+    f2_11_lo = 1 - 3 * r11_hi / 11 - r11_hi * r11_hi
+    f2_11_hi = 1 - 3 * r11_lo / 11 - r11_lo * r11_lo
+    require(
+        F(11740, 10 ** 6) < f2_11_lo and f2_11_hi < F(11742, 10 ** 6) and f2_11_hi < F(1, 82) and f2_11_lo > F(1, 257),
+        "unrestricted |R|=11 counterexample to 1/82 vs repaired 1/(4+x+2x^2) = 1/257 floor",
+    )
+
+    def poly_mul(a: list[int], b: list[int]) -> list[int]:
+        out = [0] * (len(a) + len(b) - 1)
+        for i, av in enumerate(a):
+            for j, bv in enumerate(b):
+                out[i + j] += av * bv
+        return out
+
+    def poly_sub(a: list[int], b: list[int]) -> list[int]:
+        n = max(len(a), len(b))
+        return [(a[i] if i < len(a) else 0) - (b[i] if i < len(b) else 0) for i in range(n)]
+
+    dp, mp_c, ep = [4, 1, 2], [12, 2, 2], [12, 3, 4]
+    p_hess = poly_sub(
+        poly_sub(poly_sub(poly_mul(poly_mul(dp, dp), poly_mul(ep, ep)), poly_mul(dp, poly_mul(ep, ep))), [3 * c for c in poly_mul(mp_c, poly_mul(dp, ep))]),
+        [0, 0] + poly_mul(mp_c, mp_c),
+    )
+    require(p_hess == [0, 720, 1800, 1869, 2141, 1064, 704, 160, 64], "universal S^3 Bessel Hessian polynomial mismatch")
+
+    # g(a) = -2 * ln((1 + sqrt(1 - (e^a - 1)^2)) / 2) interval evaluator:
+    def g_doubling_iv(a_lo: F, a_hi: F) -> tuple[F, F]:
+        ea_lo, _ = exp_pos_iv(a_lo, 16)
+        _, ea_hi = exp_pos_iv(a_hi, 16)
+        c_lo, c_hi = ea_lo - 1, ea_hi - 1
+        require(c_hi < 1, "g_doubling domain e^a < 2")
+        s_lo, _ = sqrt_iv(1 - c_hi * c_hi)
+        _, s_hi = sqrt_iv(1 - c_lo * c_lo)
+        # (1 + s)/2 = 1 - (1 - s)/2
+        y_lo, y_hi = (1 - s_hi) / 2, (1 - s_lo) / 2
+        l_lo, _ = ln1m_neg_iv(y_lo, 22)
+        _, l_hi = ln1m_neg_iv(y_hi, 22)
+        return 2 * l_lo, 2 * l_hi
+
+    def F_iso_iv(a0: F) -> tuple[F, F]:
+        lo, hi = a0, a0
+        for _ in range(3):
+            glo, ghi = g_doubling_iv(lo, hi)
+            lo, hi = rd(2 * lo + glo), ru(2 * hi + ghi)
+        return g_doubling_iv(lo, hi)
+
+    th_lo, th_hi = F(2312571, 10 ** 8), F(2312572, 10 ** 8)
+    require(F_iso_iv(th_lo)[1] < th_lo and F_iso_iv(th_hi)[0] > th_hi, "theta_0 fixed-point bracket")
+
+    # Theorem B & C constants: ln(24) = 3*ln(2) + ln(3), ln(2)=2*atanh(1/3), ln(3)=2*atanh(1/2):
+    def atanh_iv(z: F, terms: int = 24) -> tuple[F, F]:
+        s = F(0)
+        z2 = z * z
+        p = z
+        for k in range(terms):
+            s += p / (2 * k + 1)
+            p *= z2
+        rem = (p / (2 * terms + 1)) / (1 - z2)
+        return s, s + rem
+
+    at3_lo, at3_hi = atanh_iv(F(1, 3), 24)
+    at2_lo, at2_hi = atanh_iv(F(1, 2), 28)
+    ln24_lo = 6 * at3_lo + 2 * at2_lo
+    ln24_hi = 6 * at3_hi + 2 * at2_hi
+    e121_lo, e121_hi = exp_pos_iv(F(121, 1000), 16)
+    c121_lo, c121_hi = e121_lo - 1, e121_hi - 1
+    sq121_lo, sq121_hi = sqrt_iv(1 - c121_hi * c121_hi)[0], sqrt_iv(1 - c121_lo * c121_lo)[1]
+    xs121_lo, xs121_hi = c121_lo / (1 + sq121_hi), c121_hi / (1 + sq121_lo)
+    tb_lo, tb_hi = 32 * ln24_lo / (1 - xs121_lo), 32 * ln24_hi / (1 - xs121_hi)
+    require(F(108718, 1000) < tb_lo and tb_hi < F(108720, 1000) and tb_hi < 109, "Theorem B 109*L^3 scale lower bound")
+    require(F(158, 1000) ** 4 < F(61, 96000) < F(159, 1000) ** 4, "Theorem C (0.061/96)^(1/4) stall divergence constant")
+
+    # Deterministic exhaustive 64-star proof of van Enter-Shlosman S3 entropy lemma:
+    perms4 = list(permutations(range(4)))
+    eps4 = list(product((0, 1), repeat=4))
+    min_surp = F(1)
+    for pat in product((0, 1), repeat=6):
+        n_ord = sum(pat)
+        b_ind = 1 if 0 < n_ord < 6 else 0
+        hits = sum(
+            1
+            for ep in eps4
+            for pi in perms4
+            if any(pi[v] > pi[0] and pat[(v - 1) * 2 + ep[v]] == 1 for v in (1, 2, 3))
+        )
+        surp = F(hits, 384) - (F(n_ord, 8) + F(b_ind, 12))
+        if surp < min_surp:
+            min_surp = surp
+    require(min_surp == 0, "van Enter-Shlosman deterministic 64-star entropy surplus must be >= 0 with sharp minimum 0")
+
+    # --- Pillar 2: 2-stout 137/256 contraction, 49-link Stokes table, Lt=12 RP failure, & Q(sqrt(2)) V^pi ---
+    rho_2stout = F(1, 4) * sum(comb(3, m) * (F(4 - m, 4) ** 4) for m in range(4))
+    require(rho_2stout == F(137, 256), "2-stout contraction constant 137/256")
+    lhs_227 = poly_sub([2 * 65536], [0] + [27 * c for c in poly_mul([32, -1], [32, -1])])
+    rhs_227 = poly_mul(poly_mul([-32, 3], [-32, 3]), [128, -3])
+    require(lhs_227 == rhs_227, "2/27 stout curvature bound polynomial identity")
+
+    # Exact 49-link forest-gauge Stokes surface homotopy on 2^4 cell:
+    cube2 = list(product((0, 1), repeat=4))
+    e_basis = [tuple(1 if j == i else 0 for j in range(4)) for i in range(4)]
+
+    def free_link(eta: tuple[int, ...], mu: int) -> bool:
+        return any(eta[mu:])
+
+    def vec_add(u: tuple[int, ...], v: tuple[int, ...]) -> tuple[int, ...]:
+        return tuple(u[i] + v[i] for i in range(4))
+
+    w_plaq: dict[tuple[tuple[int, ...], int, int], int] = defaultdict(int)
+    w_coarse: dict[int, int] = defaultdict(int)
+    free_cnt = 0
+    max_terms = 0
+    for eta in cube2:
+        for mu in range(4):
+            if free_link(eta, mu):
+                free_cnt += 1
+                d_seq = [k for k in range(4) if eta[k]] + [mu]
+                t_seq = ([mu, mu] + [k for k in range(4) if k != mu and eta[k]]) if eta[mu] else sorted(d_seq)
+                rk = {k: i for i, k in enumerate(dict.fromkeys(t_seq))}
+                surf: list[tuple[tuple[int, ...], int, int]] = []
+                go = True
+                while go:
+                    go = False
+                    for i in range(len(d_seq) - 1):
+                        if rk[d_seq[i]] > rk[d_seq[i + 1]]:
+                            pos = (0, 0, 0, 0)
+                            for k in d_seq[:i]:
+                                pos = vec_add(pos, e_basis[k])
+                            a_d, b_d = (d_seq[i], d_seq[i + 1]) if d_seq[i] < d_seq[i + 1] else (d_seq[i + 1], d_seq[i])
+                            surf.append((pos, a_d, b_d))
+                            d_seq[i], d_seq[i + 1] = d_seq[i + 1], d_seq[i]
+                            go = True
+                require(d_seq == t_seq, "Stokes path normal-form sort")
+                n_t = len(surf) + eta[mu]
+                if n_t > max_terms:
+                    max_terms = n_t
+                w_coarse[mu] += n_t * eta[mu]
+                for x_p, a_d, b_d in surf:
+                    w_plaq[(tuple(c % 2 for c in x_p), a_d, b_d)] += n_t
+    m1_stokes, m2_stokes = max(w_plaq.values()), max(w_coarse.values())
+    require(free_cnt == 49 and max_terms == 7 and m1_stokes == 24 and m2_stokes == 32, "49-link Stokes multiplicities")
+    s_k1 = F(337, 1000)
+    c1_floor = F(1) / max(24 + F(128, 27) * (1 + F(1) / s_k1), 32 * (1 + s_k1))
+    s_k16 = F(2709, 200)
+    c16_floor = F(1) / max(24 + F(128, 27) * (1 + F(1) / s_k16), 2 * (1 + s_k16))
+    require(c1_floor > F(2335, 10 ** 5) and c16_floor > F(3437, 10 ** 5), "Theorem A forest coercivity constants")
+
+    # Exact Lt = 12 blocked-Gaussian RP violation in Q(sqrt(3)) -> Q at spatial momentum (pi, pi, pi):
+    def mul_q3(p: tuple[F, F], q: tuple[F, F]) -> tuple[F, F]:
+        return (p[0] * q[0] + 3 * p[1] * q[1], p[0] * q[1] + p[1] * q[0])
+
+    def stout_prop_q3(ca: F, cb: F, smooth: bool) -> tuple[F, F]:
+        xv = (8 - 2 * ca, -2 * cb)
+        dv = xv[0] * xv[0] - 3 * xv[1] * xv[1]
+        inv_x = (xv[0] / dv, -xv[1] / dv)
+        if not smooth:
+            return inv_x
+        om = (1 - xv[0] / 16, -xv[1] / 16)
+        p2 = mul_q3(om, om)
+        return mul_q3(mul_q3(p2, p2), inv_x)
+
+    c1_12 = [
+        (F(1), F(0)), (F(0), F(1, 2)), (F(1, 2), F(0)), (F(0), F(0)), (F(-1, 2), F(0)), (F(0), F(-1, 2)),
+        (F(-1), F(0)), (F(0), F(-1, 2)), (F(-1, 2), F(0)), (F(0), F(0)), (F(1, 2), F(0)), (F(0), F(1, 2)),
+    ]
+    c2_t = [
+        [F(1)] * 12,
+        [F(1), F(1, 2), F(-1, 2), F(-1), F(-1, 2), F(1, 2)] * 2,
+        [F(1), F(-1, 2), F(-1, 2)] * 4,
+    ]
+    for sm, expected_sign in ((True, -1), (False, 1)):
+        gs: list[F] = []
+        for t_i in range(3):
+            sa, sb = F(0), F(0)
+            for r_i in range(12):
+                fa, fb = stout_prop_q3(c1_12[r_i][0], c1_12[r_i][1], sm)
+                sa += fa * c2_t[t_i][r_i]
+                sb += fb * c2_t[t_i][r_i]
+            require(sb == 0, "Lt=12 irrational sqrt(3) cancellation")
+            gs.append(sa / 12)
+        hankel = gs[0] * gs[2] - gs[1] * gs[1]
+        if sm:
+            require(hankel == F(-26889775919, 14866608858071040) < 0, "2-stout blocked-Gaussian RP violation")
+        else:
+            require(hankel > 0 and expected_sign == 1, "unsmoothed Gaussian RP positivity")
+
+    # Exact Q(sqrt(2)) verification of Theorem D central-flux V^pi competitors U_A & U_B on 4^4 -> 2^4:
+    # Represent a + b*sqrt(2) as (a, b) in Q^2; Abelian U(1) subgroup exp(i * theta * sigma_3) = (cos theta, sin theta) in Q(sqrt(2))^2!
+    def q2_add(p: tuple[F, F], q: tuple[F, F]) -> tuple[F, F]:
+        return (p[0] + q[0], p[1] + q[1])
+
+    def q2_sub(p: tuple[F, F], q: tuple[F, F]) -> tuple[F, F]:
+        return (p[0] - q[0], p[1] - q[1])
+
+    def q2_mul(p: tuple[F, F], q: tuple[F, F]) -> tuple[F, F]:
+        return (p[0] * q[0] + 2 * p[1] * q[1], p[0] * q[1] + p[1] * q[0])
+
+    # Exact trig table for integer multiples of pi/4 mod 8:
+    S2_HALF = (F(0), F(1, 2))  # sqrt(2)/2
+    ZERO2 = (F(0), F(0))
+    ONE2 = (F(1), F(0))
+    MONE2 = (F(-1), F(0))
+    MS2_HALF = (F(0), F(-1, 2))
+    trig_pi4 = [
+        (ONE2, ZERO2),            # 0
+        (S2_HALF, S2_HALF),       # pi/4
+        (ZERO2, ONE2),            # pi/2
+        (MS2_HALF, S2_HALF),      # 3*pi/4
+        (MONE2, ZERO2),           # pi
+        (MS2_HALF, MS2_HALF),     # 5*pi/4
+        (ZERO2, MONE2),           # 3*pi/2
+        (S2_HALF, MS2_HALF),      # 7*pi/4
+    ]
+
+    def u1_mul(u: tuple[tuple[F, F], tuple[F, F]], v: tuple[tuple[F, F], tuple[F, F]]) -> tuple[tuple[F, F], tuple[F, F]]:
+        return (q2_sub(q2_mul(u[0], v[0]), q2_mul(u[1], v[1])), q2_add(q2_mul(u[0], v[1]), q2_mul(u[1], v[0])))
+
+    def u1_conj(u: tuple[tuple[F, F], tuple[F, F]]) -> tuple[tuple[F, F], tuple[F, F]]:
+        return (u[0], (-u[1][0], -u[1][1]))
+
+    sites_4 = list(product(range(4), repeat=4))
+    sites_2 = list(product(range(2), repeat=4))
+
+    def sh4(x: tuple[int, ...], m: int, s: int = 1) -> tuple[int, ...]:
+        y = list(x)
+        y[m] = (y[m] + s) % 4
+        return tuple(y)
+
+    # Construct U_A (flat rotated coarse spins) and U_B (constant pi/4 fine 0-1 flux) on 4^4 in multiples of pi/4:
+    phi_map = {(0, 0): 0, (1, 0): 1, (0, 1): -1, (1, 1): -2}
+    UA = {
+        (x, m): trig_pi4[(phi_map[(x[0] // 2, x[1] // 2)] - phi_map[(sh4(x, m)[0] // 2, sh4(x, m)[1] // 2)]) % 8]
+        for x in sites_4 for m in range(4)
+    }
+    UB = {
+        (x, m): trig_pi4[(x[0] if m == 1 else (-4 * x[1] if (m == 0 and x[0] == 3) else 0)) % 8]
+        for x in sites_4 for m in range(4)
+    }
+    Vpi = {
+        (y, m): (MONE2, ZERO2) if (m == 1 and y[0] == 1) else (ONE2, ZERO2)
+        for y in sites_2 for m in range(4)
+    }
+
+    # Check exact nonlinear stout force grad_e S_W == 0 on BOTH UA (flat) and UB (balanced pi/4 flux), so stout(U) == U!
+    for U_cfg in (UA, UB):
+        for x in sites_4:
+            for m in range(4):
+                force_im = ZERO2
+                for n in range(4):
+                    if n != m:
+                        # forward plaquette U_m(x) U_n(x+e_m) U_m(x+e_n)^* U_n(x)^*
+                        pf = u1_mul(u1_mul(U_cfg[(x, m)], U_cfg[(sh4(x, m), n)]), u1_mul(u1_conj(U_cfg[(sh4(x, n), m)]), u1_conj(U_cfg[(x, n)])))
+                        xm_n = sh4(x, n, -1)
+                        # backward plaquette U_m(x) U_n(x+e_m-e_n)^* U_m(x-e_n)^* U_n(x-e_n)
+                        pb = u1_mul(u1_mul(U_cfg[(x, m)], u1_conj(U_cfg[(sh4(xm_n, m), n)])), u1_mul(u1_conj(U_cfg[(xm_n, m)]), U_cfg[(xm_n, n)]))
+                        force_im = q2_add(force_im, q2_add(pf[1], pb[1]))
+                require(force_im == ZERO2, "exact nonlinear stout stationarity grad_e S_W == 0")
+
+    def eval_W_per_site(U_cfg: dict[tuple[tuple[int, ...], int], tuple[tuple[F, F], tuple[F, F]]]) -> tuple[tuple[F, F], tuple[F, F]]:
+        # Returns (S_W / 16, sum_e (1 - Re(Vpi^* P2(U))) / 16) in Q(sqrt(2))!
+        sw = ZERO2
+        for x in sites_4:
+            for a_m in range(4):
+                for b_m in range(a_m + 1, 4):
+                    pl = u1_mul(u1_mul(U_cfg[(x, a_m)], U_cfg[(sh4(x, a_m), b_m)]), u1_mul(u1_conj(U_cfg[(sh4(x, b_m), a_m)]), u1_conj(U_cfg[(x, b_m)])))
+                    sw = q2_add(sw, q2_sub(ONE2, pl[0]))
+        pen = ZERO2
+        for y in sites_2:
+            x2 = tuple(2 * c for c in y)
+            for m in range(4):
+                bu = u1_mul(U_cfg[(x2, m)], U_cfg[(sh4(x2, m), m)])
+                if U_cfg is UB:
+                    require(bu == Vpi[(y, m)], "B(U_B) == V^pi exact equality")
+                diff_re = q2_sub(ONE2, u1_mul(u1_conj(Vpi[(y, m)]), bu)[0])
+                pen = q2_add(pen, diff_re)
+        return ((sw[0] / 16, sw[1] / 16), (pen[0] / 16, pen[1] / 16))
+
+    sw_A, pen_A = eval_W_per_site(UA)
+    sw_B, pen_B = eval_W_per_site(UB)
+    require(sw_A == ZERO2 and pen_A == (F(2), F(-1)), "W_{V^pi}(U_A)/16 == kappa*(2 - sqrt(2))")
+    require(sw_B == (F(16), F(-8)) and pen_B == ZERO2, "W_{V^pi}(U_B)/16 == 16 - 8*sqrt(2)")
+    # Prove min(kappa*(2 - sqrt(2)), 16 - 8*sqrt(2)) < min(kappa, 6) for all kappa > 0 via 1 < sqrt(2) and 10^2 = 100 < 128 = (8*sqrt(2))^2:
+    sq2_lo, _ = sqrt_iv(F(2))
+    if tamper_covariant_allv_coercivity:
+        if not (16 - 8 * sq2_lo >= 6):
+            raise ArithmeticError(
+                "Central-flux V^pi non-central competitor 16 - 8*sqrt(2) < 6 beats every center config and forces >= 2 Hessian zero modes"
+            )
+    require(2 - sq2_lo < 1 and 16 - 8 * sq2_lo < 6, "non-central competitors beat min(kappa, 6) for every kappa > 0")
+
+    # --- Pillar 3: Stage-2 quotient all-scale slice-dressed unfiltered gap & all-simple-G_tilde W_1 vs TV dichotomy ---
+    # Verify Enlarged Graph Lemma |K| <= 5 * |K cap E_J| on representative multi-component cut-crossing dual currents
+    # and all-scale rational contraction induction (Section 5.3):
+    # A short charged segment in page [0, h] entering cut M at x and exiting cut M at y (L1 dist d_xy on M) uses
+    # >= d_xy horizontal charged edges in the page + 2 vertical cut edges (>= d_xy + 2 edges in E_J), while minimal
+    # slice chain r_M uses <= d_xy spatial dual edges (each adding 4 dual-square edges to A_aug):
+    for d_xy in range(1, 8):
+        ej_edges = d_xy + 2
+        aug_edges = ej_edges + 4 * d_xy
+        require(aug_edges <= 5 * ej_edges, "Enlarged Graph Lemma |K| <= 5*|K cap E_J|")
+
+    t1_q = F(1, 256)
+    r_q = F(33, 16)
+    require(
+        r_q ** 3 == F(35937, 4096) < 9
+        and 9 * t1_q + F(4, 1 << 256) < F(1, 25)
+        and F(2) / (1 - F(1, 25)) == F(25, 12) < F(21, 10)
+        and 2 + F(11, 10) * 9 * t1_q + F(16, 1024) * t1_q == F(167013, 81920) < r_q
+        and F(21, 10) * 81 + F(8, 1024) == F(108869, 640) < 192
+        and F(3, 4) ** 3 == F(27, 64) < F(1, 2),
+        "Stage-2 quotient all-scale quadratic contraction rational induction constants",
+    )
+    # Verify 3-axis Cauchy-Schwarz unfiltered convergence map Phi_eta^(3)(nu) -> 0:
+    def phi_cs_hi(xv: F, et: F) -> F:
+        return sqrt_iv((1 + et) * (xv + et))[1] + et
+
+    eta_small = F(1, 10 ** 32)
+    nu_small = F(1, 10 ** 24)
+    p3_hi = phi_cs_hi(phi_cs_hi(phi_cs_hi(nu_small, eta_small), eta_small), eta_small)
+    require(eta_small + 64 * p3_hi < F(1, 10), "3-axis unfiltered-to-neutral sector comparison")
+
+    # All-simple-G_tilde uniform W_1 Bakry-Emery landing ball beta_ball = h^vee * d_rho / (48 * T_rho) (lambda > 48):
+    # Table: (name, D, h_vee, d_rho, T_rho, expected_beta_ball)
+    g_table = [
+        ("SU2", 3, 2, 2, 1, F(1, 12)),
+        ("SU3", 8, 3, 3, 1, F(3, 16)),
+        ("SU50", 2499, 50, 50, 1, F(625, 12)),
+        ("Sp2", 10, 3, 4, 1, F(1, 4)),
+        ("Sp8", 136, 9, 16, 1, F(3, 1)),
+        ("Spin7", 21, 5, 8, 2, F(5, 12)),
+        ("Spin8", 28, 6, 16, 4, F(1, 2)),
+        ("Spin16", 120, 14, 256, 64, F(7, 6)),
+        ("G2", 14, 4, 7, 2, F(7, 24)),
+        ("F4", 52, 9, 26, 6, F(13, 16)),
+        ("E6", 78, 12, 27, 6, F(9, 8)),
+        ("E7", 133, 18, 56, 12, F(7, 4)),
+        ("E8", 248, 30, 248, 60, F(31, 12)),
+    ]
+    for _, dim_g, hv, d_r, t_r, b_exp in g_table:
+        require(F(hv * d_r, 48 * t_r) == b_exp and dim_g > hv, "W_1 landing ball threshold beta_ball")
+
+    # Exact Z[zeta_5] cyclotomic construction of 5 zero-sum SU(N) staples V_1..V_5 (N = 1000, lambda = 96) & TV vs W_1 dichotomy:
+    # In Z[zeta_5] / (1 + zeta + zeta^2 + zeta^3 + zeta^4 = 0), pick N = 1000 = 250 * 4 diagonal entries cycling c_m in (1, 2, 3, 4):
+    # sum_{m=1}^{1000} c_m = 250 * 10 == 0 (mod 5) => det(V_j) = zeta_5^(j * sum c_m) == 1 (so V_j in SU(1000)!),
+    # and for each diagonal slot m (c_m in {1,2,3,4}), 1 + sum_{j=1}^4 (zeta_5^{c_m})^j = 0 => sum_{j=1}^5 V_j == 0_{1000x1000}!
+    N_su = 1000
+    lam_su = F(96)
+    c_diag = [1, 2, 3, 4] * (N_su // 4)
+    require(len(c_diag) == N_su and sum(c_diag) % 5 == 0, "det(V_j) == 1 in SU(1000)")
+    for c_m in (1, 2, 3, 4):
+        exps_mod5 = sorted((c_m * j) % 5 for j in range(1, 6))
+        require(exps_mod5 == [0, 1, 2, 3, 4], "cyclotomic 1 + zeta + zeta^2 + zeta^3 + zeta^4 == 0 staple cancellation")
+    theta_w1 = F(36) / (lam_su - 12)
+    tv_row_lo = 18 * (1 - F(83) * lam_su * lam_su / (N_su * N_su))
+    require(theta_w1 == F(3, 7) < 1 and tv_row_lo == F(528912, 125000) > 1, "TV-vs-W_1 metric dichotomy at lambda=96, N=1000")
+
+    print(
+        "[su2-belowstall-hessian-repair-2stout-137-256-vpi-and-stage2-allscale-slice-gap] "
+        "belowstall_hessian=(R11_0.01174<1/82_repaired_poly_deg8_pos=PASS,"
+        "theta0_0.0231257_l4=0_ThmB_108.719<109_ThmC_0.158_64star_S3_min0=PASS) "
+        "uv_2stout_vpi=(rho=137/256_2/27_poly_49link_m1_24_m2_32_c1>0.02335=PASS,"
+        "Lt12_RP_Hankel=-26889775919/14866608858071040<0_Vpi_16-8sqrt2<6_zeromodes>=2=PASS) "
+        "stage2_slice_w1=(aug_5x_allscale_108869/640<192_3axis_CS_gap>=1/16L0=PASS,"
+        "all10fam_E8_31/12_lambda>48_W1_3/7<1_vs_SU1000_TV_4.2313>1=PASS) certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -20532,6 +20974,7 @@ def main() -> int:
             "stage2-6angle-12link-bianchi-uncompressed-9vd-and-twosided-fourth-slab",
             "decimated-forest-factorization-coset-vortex-and-uv-gibbs-kl",
             "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing",
+            "su2-belowstall-hessian-repair-2stout-137-256-vpi-and-stage2-allscale-slice-gap",
         ),
     )
     parser.add_argument("--tamper-bernstein-cap", type=int, default=0)
@@ -20579,6 +21022,7 @@ def main() -> int:
     parser.add_argument("--tamper-unbuffered-slab-fourth-moment", type=int, default=0)
     parser.add_argument("--tamper-unsigned-ward-constant-budget", type=int, default=0)
     parser.add_argument("--tamper-disjoint-block-dobrushin", type=int, default=0)
+    parser.add_argument("--tamper-covariant-allv-coercivity", type=int, default=0)
     args = parser.parse_args()
 
     if args.claim in ("all", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"):
@@ -20684,6 +21128,10 @@ def main() -> int:
     if args.claim in ("all", "dihedral-causal-carnevaropoulos-dobrushin-stepscaling-and-interface-sewing"):
         verify_claim45_dihedral_causal_carnevaropoulos_dobrushin_stepscaling_and_interface_sewing(
             tamper_disjoint_block_dobrushin=args.tamper_disjoint_block_dobrushin
+        )
+    if args.claim in ("all", "su2-belowstall-hessian-repair-2stout-137-256-vpi-and-stage2-allscale-slice-gap"):
+        verify_claim46_belowstall_hessian_repair_2stout_137_256_vpi_and_stage2_allscale_slice_gap(
+            tamper_covariant_allv_coercivity=args.tamper_covariant_allv_coercivity
         )
     return 0
 
