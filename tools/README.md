@@ -104,3 +104,53 @@ After disk reclamation and external dependencies, restoration requires 6 GiB fre
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
+
+## Concept admission
+
+The normal submission gate checks the graph and landmark schema. The
+planner adds both public files for each affected concept. A landmark
+edit selects every surviving pair so that deleting a last reference or
+moving a question cannot hide a claim. Legacy-only Lean changes retain
+their existing selection. The unsharded plan binds the expected concept
+paths and indexed names to the base, head and tree. CI reconciles the
+versioned fragments with this digest before publishing the audit view.
+An empty report can never satisfy a nonempty concept plan.
+
+Run the optional diagnostic probes from the repository root.
+
+```sh
+python3 -E -B tools/concept_rehearsal.py -v
+python3 -E -B tools/concept_import_probe.py
+```
+
+The first command exercises a normalized graph with two concepts and two
+legacy modules. It checks ownership, public import flags, file and concept
+cycles, gateway pairing, helper reachability and index pointers.
+The separate manual workflow runs only these fixtures. It has no PR trigger,
+write permissions, shared concurrency group or role in admission.
+
+The second command needs the repository's Lean toolchain installed via
+Elan. It creates a temporary library without Mathlib and checks the public
+theorem, the absence of the proof from the specification, and the absence
+of the helper from the gateway. A direct import of the helper also compiles.
+The probe checks both instance search and simplification with the direct
+import as a positive control.
+
+For an independent full audit, build every concept gateway first. The
+example below assumes the feedback arc set pilot is the only concept.
+
+```sh
+lake build TruthMines.Combinatorics.FeedbackArcSets.Theorem
+python3 -E -B -O tools/check_concepts.py
+```
+
+This example applies to the isolated feedback arc set pilot. The checker
+scans the local import graph, checks visibility against a conservative
+subset of header syntax and audits every concept file with
+`--compiled --require-compiled`. It resolves question and method pointers
+against exact declaration names and rejects uncovered claims. It reads
+source records offline. A certificate reference is checked for membership
+in its manifest. Run the independent certificate controls at the applicable
+tiers for any changes to those families.
+
+The reviewer still needs to establish citation accuracy and significance.

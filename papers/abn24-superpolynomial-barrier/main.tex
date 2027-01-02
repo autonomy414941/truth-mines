@@ -1,0 +1,950 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={A Super-Polynomial Energy-Density Barrier to Circuit-Independent ABN24 Output Soundness},
+  pdfauthor={},
+  pdfsubject={Quantum Physics; Computational Complexity; Mathematical Physics; Formal Verification},
+  pdfkeywords={circuit-to-Hamiltonian, injective tensor networks, shifted EPR, parent Hamiltonian, spectral soundness, adversarial noise, pebbling barrier, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\Dtr}{D_{\mathrm{tr}}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \mid #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\langle #2 \rvert}
+\newcommand{\expval}[2]{\langle #2 \vert #1 \vert #2 \rangle}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sha}[1]{\nolinkurl{#1}}
+
+\title{\textbf{A Super-Polynomial Energy-Density Barrier to Circuit-Independent ABN24 Output Soundness}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Anshu, Breuckmann, and Nguyen~(STOC~2024, full version \sha{arXiv:2309.16475v2}) introduced a clockless circuit-to-Hamiltonian mapping based on shifted-EPR injective tensor networks and their parent Hamiltonians~$H_{\mathrm{parent}}$. For circuits of depth $D = O(\log n)$ and injectivity parameter $\delta = O(D^{-0.51})$, their Theorem~4.3 proves output soundness for general quantum states at energy density at most $\delta^{200D}/(D+1)$ (decaying as $\exp(-\Theta(D\log D))$ when $\delta = \Theta(D^{-0.51})$), whereas their Theorem~4.4 achieves combinatorial soundness at inverse-polynomial defect density for states that strictly satisfy almost all local terms. In Section~8, Open Question~1, they asked whether general quantum states of $H_{\mathrm{parent}}$---or of its augmentation with an averaged low-Pauli-weight bulk penalty $H^{\mathrm{low}}$---enjoy output soundness at inverse-polynomial energy density~$1/\mathrm{poly}(D)$ without structural assumptions on the circuit.
+
+We resolve this circuit-independent question negatively with a super-polynomial barrier. For each fixed choice of constants $C_0 > 0$, $\kappa > 1/2$, injectivity schedule satisfying $0 < \delta(D) \le C_0 D^{-\kappa}$ for all $D \ge 1$ (including $\delta(D) = O(D^{-0.51})$), and vanishing adversarial noise schedule $\varepsilon(D) \to 0$ as $D \to \infty$, we construct a single family of depth-$D$ wire-partitioning two-qubit unitary circuits $\mathcal{L}_D$ on $n = 2^D$ wires (all $a = n$ wires initialized to $\ket{0}$, trivial final-layer logical action $W_{D-1} = I$), exact frustration-free unit ground states $\ket{\Psi_{\mathrm{gs}}(D)}$, and unit states $\ket{\Psi(D)}$---independent of any target inverse-power parameters $(c_1, c)$---such that: (i)~on every shifted-EPR bulk region~$A$, both $\ket{\Psi(D)}$ and $\ket{\Psi_{\mathrm{gs}}(D)}$ induce the exact i.i.d.\ labelled Bell-error distribution $\delta(D)^{2|P|}/(1+3\delta(D)^2)^{|A|}$ and hence identical $H^{\mathrm{low}}$ expectations; (ii)~the output marginal $\psi_{\mathrm{out}}(D) = \Tr_{\mathrm{bulk}}(\ketbra{\Psi(D)}{\Psi(D)})$ has trace distance strictly greater than $9/10$ from every $\varepsilon(D)$-noisy mixed state in $\cM_{\varepsilon(D)}(\mathcal{L}_D, 2^D)$ supported on the exact coherent-superposition adversarial subspace $\adv_{\varepsilon(D)}(\mathcal{L}_D, 2^D)$; and (iii)~for every $c_1, c > 0$, eventually both the term-normalized parent energy density $\expval{H_{\mathrm{parent}}}{\Psi(D)}/m_{\mathrm{terms}} < c_1 D^{-c}$ and the averaged bulk penalty $0 \le \expval{H^{\mathrm{low}}}{\Psi(D)} < c_1 D^{-c}$ hold---hence the normalized augmented expectation $\expval{H_{\mathrm{parent}}/m_{\mathrm{terms}} + H^{\mathrm{low}}}{\Psi(D)} < 2 c_1 D^{-c}$---uniformly across the regime $6\delta(D)^2 |A| \le \tau$ and $D \le \tau$ (subsuming the Section~8 proposal whenever its regions fit inside $[D]\times [2^D]$). The counterexample is an unencoded block-tiled $\GHZ$ fan-out circuit whose output sign flip is protected by a dyadic $\mathrm{CNOT}$-tree pebbling barrier; it does not contradict ABN24 Theorems~4.3 or~4.4 and leaves open soundness for fault-tolerantly compiled verifiers. The main theorem and its principal supporting bounds are machine-checked in Lean~4 without \code{sorry} or non-standard axioms.
+\end{abstract}
+
+\begin{tcolorbox}[colback=white,colframe=black!45,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt]
+\small\raggedright
+\textbf{Authorship, Attribution, and Formalization Disclosure.}
+No human author is claimed for this work (\code{authorshipMode: no-human-author-claimed}, \code{humanUnderstanding: none}). Submitting contributor: Toru Tanaka. License: CC~BY~4.0.
+AI systems: Gemini (mathematical exposition, manuscript drafting, and verification); OpenAI Codex and Muse (pre-submission peer review and formalization audit); the underlying Lean~4 formalization was developed within the Truth Mines automated-research project.
+Machine-checked Lean~4 package \code{TruthMines.Results.ABN24SuperpolynomialBarrier}~\cite{TruthMinesABN24} ($9$ modules, $10{,}675$ lines, plus $2$ directly imported core modules totaling $805$ lines) pinned at commit \sha{eaa7757dafb6e174e42697e805075bbd2acd4f3a} (tree SHA \sha{4f87697a159b523918f0731602b3f66d76953a98}, Lean~\code{v4.35.0}, Mathlib~\sha{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+\end{tcolorbox}
+
+% ==============================================================================
+\section{Introduction, Exact Model, and Main Theorem}
+\label{sec:intro}
+% ==============================================================================
+
+A central obstacle toward the Quantum PCP Conjecture~\cite{AAV2013} is the energy-density bottleneck of circuit-to-Hamiltonian reductions. In the classical Feynman--Kitaev history-state construction~\cite{KSV2002}, a global clock register limits soundness to inverse-polynomial spectral gaps in the total circuit size. Following the resolution of the NLTS conjecture via good quantum LDPC codes~\cite{ABN2023NLTS}, Anshu, Breuckmann, and Nguyen~\cite{ABN2024} (henceforth ABN24) introduced a fundamentally new, clockless circuit-to-Hamiltonian mapping for arbitrary depth-$D$ two-qubit circuits~$W$ on $n$ wires. Their construction encodes the circuit as a shifted-EPR injective tensor network with injectivity parameter $\delta \in (0, 1)$ and associates to it a frustration-free local parent Hamiltonian $H_{\mathrm{parent}} = H_{\mathrm{in}} + H_{\mathrm{prop}}$ on $(2D + 1)n$ qubits.
+
+ABN24 established two complementary soundness theorems for the reduced output marginal $\psi_{\mathrm{out}} = \Tr_{\mathrm{bulk}}(\ketbra{\Psi}{\Psi})$ of low-energy states~$\ket{\Psi}$ of~$H_{\mathrm{parent}}$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{General quantum states at super-exponentially small energy density} (\cite[Theorem~4.3, pp.~13--14]{ABN2024}): for depth $D = O(\log n)$ (with a sufficiently small implicit constant used in the proof on p.~18 of~\cite{ABN2024}) and $\delta = O(D^{-0.51})$, any state~$\ket{\Psi}$ with energy density $\expval{H_{\mathrm{parent}}}{\Psi}/m_{\mathrm{terms}} \le \delta^{200D}/(D+1)$ has output marginal within trace distance $1/10$ of a $400\delta^2 D$-noisy mixed state supported on the adversarial subspace $\adv_{400\delta^2 D}(W)$. Notice that when $\delta = \Theta(D^{-0.51})$, this sufficient threshold scales as $\exp(-\Theta(D\log D))$, which is $o(2^{-cD})$ for every fixed $c > 0$.
+  \item \emph{Combinatorial states at inverse-polynomial defect density} (\cite[Theorem~4.4, p.~14]{ABN2024}): for $\delta = O(D^{-0.51})$ and any parameter $10\delta\sqrt{D} < \eta < \varepsilon_0$, any ``combinatorial'' state that \emph{strictly satisfies} all but at most an $\eta/(D+1)$ fraction of the local terms of $H_{\mathrm{parent}}$ has infidelity at most $e^{-99n}$ to an $8\eta$-noisy mixed state supported on $\adv_{8\eta}(W)$.
+\end{itemize}
+Recent progress toward Quantum PCP has highlighted the gap between these two regimes: Breuckmann, Golowich, and Vazirani~\cite{BGV2026} (FOCS~2026) established adversarial fault tolerance against $N^{1-o(1)}$ corruptions per time step while explicitly identifying the $1/\mathrm{poly}(D)$ spectral soundness bottleneck of ABN24 as a key remaining obstacle; in parallel, Bafna, Nguyen, and Zhang~\cite{BNZ2026} (FOCS~2026) developed locality-preserving gap amplification in the combinatorial soundness regime. In a complementary direction, a companion work~\cite{HexagonCSSGap2026} establishes $\exp(-\Theta_\kappa(D\log D))$ upper bounds on the \emph{spectral gap} $\lambda_{\min > 0}(H_{\mathrm{parent}})$ for concatenated $[[27^L, 1]]$ Shor CSS circuits. By contrast, the present paper studies \emph{output-marginal soundness} against adversarial noise (including the Section~8 augmentation $H^{\mathrm{low}}$) via an unencoded $\GHZ$ circuit family.
+
+In Section~8, Open Question~1 of~\cite[pp.~38--39]{ABN2024}, ABN24 asked whether the energy-density threshold of Theorem~4.3 can be improved to $1/\mathrm{poly}(D)$ for general quantum states---either for $H_{\mathrm{parent}}$ alone, or after augmenting $H_{\mathrm{parent}}$ with an averaged bulk low-Pauli-weight penalty $H^{\mathrm{low}} = \frac{1}{m}\sum_{i=1}^m h^{\mathrm{low}}_{A_i}$ penalizing shifted-EPR regions $A_i$ carrying at least $\tau$ non-identity Bell labels. Specifically, ABN24 Section~8 proposed regions of size $|A_i| \approx D/\delta^4$ with threshold $\tau = 10\delta^2 |A_i| = 10 D/\delta^2$, $m = O(n\delta^4)$ regions, and constant per-location overlap. While ABN24 Section~2.5 already observed that cat-state superpositions create local indistinguishability heuristics, it did not construct an explicit, unconditional, circuit-independent super-polynomial barrier: for any fixed injectivity schedule $\delta(D) = O(D^{-\kappa})$ ($\kappa > 1/2$) and any fixed vanishing adversarial noise schedule $\varepsilon(D) \to 0$, a single circuit-and-state family simultaneously defeating every inverse power $c_1 D^{-c}$ together with the exact Section~8 augmentation~$H^{\mathrm{low}}$.
+
+To state the augmented energy-density bound unambiguously, define the \emph{normalized augmented observable}
+\begin{equation}
+\label{eq:norm-aug}
+  \overline{H}_{\mathrm{aug}}(\cA, \tau)
+  := \frac{H_{\mathrm{parent}}}{m_{\mathrm{terms}}} + H^{\mathrm{low}}(\cA, \tau).
+\end{equation}
+In this paper we prove that \emph{circuit-independent} output soundness at \emph{any} inverse-polynomial energy density $c_1 D^{-c}$ is impossible both for $H_{\mathrm{parent}}/m_{\mathrm{terms}}$ and for $\overline{H}_{\mathrm{aug}}(\cA, \tau)$ (and hence also for $(H_{\mathrm{parent}} + H^{\mathrm{low}}(\cA, \tau))/m_{\mathrm{terms}}$ since $m_{\mathrm{terms}} \ge 1$): for each fixed injectivity schedule $0 < \delta(D) \le C_0 D^{-\kappa}$ ($\kappa > 1/2$) and each fixed vanishing adversarial noise schedule $\varepsilon(D) \to 0$, one circuit-and-state family simultaneously violates soundness against every inverse power $c_1 D^{-c}$. Moreover, our sufficient region-threshold condition ($6\delta(D)^2|A| \le \tau$ and $D \le \tau$, with arbitrary region count $m$ and unrestricted overlap) strictly generalizes the ABN24 Section~8 proposal whenever regions of size $\approx D/\delta(D)^4$ exist inside $[D]\times [2^D]$.
+
+\subsection{Exact Mathematical Model}
+\label{subsec:model}
+
+For $m \in \N$, write $[m] := \{0, 1, \dots, m - 1\}$ and $\F_2 = \{0, 1\}$ for the two-element field (addition modulo~$2$). For a depth $D \ge 1$ and wire count $n \ge 1$, the ABN24 tensor network lives on $(2D + 1)n$ qubits partitioned into a $2Dn$-qubit \emph{bulk register} $\cH_{\mathrm{bulk}} = (\C^2)^{\otimes (D \times n \times 2)}$ with computational basis $b \in \{0, 1\}^{D \times n \times 2}$ and an $n$-qubit \emph{output column} $\cH_{\mathrm{out}} = (\C^2)^{\otimes n}$ with computational basis $y \in \{0, 1\}^n$. The total Hilbert space is $\cH = \cH_{\mathrm{bulk}} \otimes \cH_{\mathrm{out}}$ with basis pairs $x = (b, y)$. For a vector $\ket{\Psi} \in \cH$ and an operator $H$ on $\cH$, we write $\expval{H}{\Psi} := \operatorname{Re}(\bra{\Psi} H \ket{\Psi})$.
+
+\begin{definition}[Real Bell basis and local inverse deformation~{\cite[Sections~2.1--2.2]{ABN2024}}]
+\label{def:bell}
+Let $\cP := \{I, X, XZ, Z\}$ denote the four Bell labels. The orthonormal real Bell basis $\{\ket{\Phi_p} : p \in \cP\}$ of $\C^2 \otimes \C^2$ is defined by
+\[
+  \ket{\Phi_I} = \frac{\ket{00} + \ket{11}}{\sqrt{2}}, \quad
+  \ket{\Phi_X} = \frac{\ket{01} + \ket{10}}{\sqrt{2}}, \quad
+  \ket{\Phi_{XZ}} = \frac{-\ket{01} + \ket{10}}{\sqrt{2}}, \quad
+  \ket{\Phi_Z} = \frac{\ket{00} - \ket{11}}{\sqrt{2}}.
+\]
+Equivalently, $\braket{a, b}{\Phi_p} = 2^{-1/2} (p_B)_{b, a}$ for the four real unitary $2 \times 2$ matrices
+\begin{equation}
+\label{eq:bell-pauli}
+  I_B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad
+  X_B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad
+  (XZ)_B = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \quad
+  Z_B = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+\end{equation}
+For each shifted-EPR location $(\ell, j) \in [D] \times [n]$, let $\Pi_{\ell, j}^{(p)} := \ketbra{\Phi_p}{\Phi_p}_{(\ell, j, 0), (\ell, j, 1)} \otimes I_{\mathrm{rest}}$ denote the Bell projector on the qubit pair $\{(\ell, j, 0), (\ell, j, 1)\}$, and for $\delta \in \R$ define the Hermitian local inverse deformation
+\[
+  \Lambda_{\ell, j}(\delta) := \delta\,\Pi_{\ell, j}^{(I)} + \Pi_{\ell, j}^{(X)} + \Pi_{\ell, j}^{(XZ)} + \Pi_{\ell, j}^{(Z)}.
+\]
+\end{definition}
+
+\begin{definition}[Wire-partitioning circuits and the ABN24 parent Hamiltonian~{\cite[Definition~2.2, Figure~4]{ABN2024}}]
+\label{def:parent-ham}
+A \emph{two-qubit gate} on $n$ wires is a triple $g = (j_1, j_2, U_g)$ with distinct wires $j_1, j_2 \in [n]$ ($j_1 \neq j_2$) and a $4 \times 4$ matrix $U_g \in M_{4}(\C)$; it induces the $n$-qubit operator $U^{(g)}$ acting as $U_g$ on $(j_1, j_2)$ and as $I$ on $[n] \setminus \{j_1, j_2\}$. A list $L$ of two-qubit gates is a \emph{wire-partitioning layer} if every $g \in L$ has unitary $U_g \in U(4)$ and every wire $w \in [n]$ appears as $j_1$ or $j_2$ in \emph{exactly one} gate $g \in L$.
+
+Given $D \ge 1$, an ancilla-initialization count $a \in \N$, a circuit specification $\mathcal{L} = (L_0, \dots, L_{D-1})$ of $D$ layers on $n$ wires, and $\delta \in \R$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item The \emph{initialization penalty} is
+  \[
+    H_{\mathrm{in}} := \sum_{\substack{j \in [n] \\ j < a}} \Lambda_{0, j}(\delta)\, P^{(1)}_{0, j}\, \Lambda_{0, j}(\delta),
+    \qquad P^{(1)}_{0, j} := \ketbra{1}{1}_{(0, j, 0)} \otimes I_{\mathrm{rest}}.
+  \]
+  \item For a layer $\ell \in [D]$ and gate $g = (j_1, j_2, U_g) \in L_\ell$, define the $4$-qubit Choi vector $\ket{\Phi_{U_g}} := \frac{1}{2}\sum_{a,b,c,d \in \{0,1\}} (U_g)_{(c,d),(a,b)} \ket{a,b}\ket{c,d}$, which has squared norm $\|\ket{\Phi_{U_g}}\|^2 = \frac{1}{4}\Tr(U_g^\dagger U_g)$ and is therefore a unit vector whenever $U_g \in U(4)$.
+  \begin{itemize}[leftmargin=1.6em]
+    \item If $\ell + 1 < D$ (a \emph{bulk layer}), let $P^{\mathrm{Choi}}_{\ell, g} := \ketbra{\Phi_{U_g}}{\Phi_{U_g}} \otimes I_{\mathrm{rest}}$ act on the four qubits $\bigl((\ell, j_1, 1), (\ell, j_2, 1), (\ell+1, j_1, 0), (\ell+1, j_2, 0)\bigr)$ (an orthogonal rank-$1$ projector on that $4$-qubit subspace whenever $U_g \in U(4)$), and set
+    \[
+      \Lambda_{\ell, g} := \Lambda_{\ell, j_1}(\delta)\,\Lambda_{\ell, j_2}(\delta)\,\Lambda_{\ell+1, j_1}(\delta)\,\Lambda_{\ell+1, j_2}(\delta),
+      \qquad
+      h_{\ell, g} := \Lambda_{\ell, g}\,(I - P^{\mathrm{Choi}}_{\ell, g})\,\Lambda_{\ell, g}.
+    \]
+    \item If $\ell = D - 1$ (the \emph{final layer}), let $P^{\mathrm{Choi}}_{D-1, g} := \ketbra{\Phi_{U_g}}{\Phi_{U_g}} \otimes I_{\mathrm{rest}}$ act on $\bigl((D-1, j_1, 1), (D-1, j_2, 1), \mathrm{out}\!:\!j_1, \mathrm{out}\!:\!j_2\bigr)$, and set
+    \[
+      \Lambda_{D-1, g} := \Lambda_{D-1, j_1}(\delta)\,\Lambda_{D-1, j_2}(\delta),
+      \qquad
+      h_{D-1, g} := \Lambda_{D-1, g}\,(I - P^{\mathrm{Choi}}_{D-1, g})\,\Lambda_{D-1, g}.
+    \]
+  \end{itemize}
+  \item The \emph{total parent Hamiltonian} and its exact \emph{local term count} are
+  \[
+    H_{\mathrm{parent}} := H_{\mathrm{in}} + \sum_{\ell=0}^{D-1} \sum_{g \in L_\ell} h_{\ell, g},
+    \qquad
+    m_{\mathrm{terms}} := \min(a, n) + \sum_{\ell=0}^{D-1} |L_\ell|.
+  \]
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Section~8 low-Pauli-weight penalty $H^{\mathrm{low}}$~{\cite[Section~8, p.~39]{ABN2024}}]
+\label{def:hlow}
+For any subset $A \subseteq [D] \times [n]$ of shifted-EPR locations and any Bell assignment $P : A \to \cP$, define its non-identity weight $|P| := |\{u \in A : P(u) \neq I\}|$ and its joint bulk Bell projector
+\[
+  \Pi_{A, P} := \bigotimes_{(\ell, j) \in A} \ketbra{\Phi_{P(\ell, j)}}{\Phi_{P(\ell, j)}}_{(\ell, j, 0), (\ell, j, 1)} \otimes I_{\mathrm{rest}}.
+\]
+For a threshold $\tau \in \N$, the region high-weight projector is $h_A^{\mathrm{low}}(\tau) := \sum_{P \in \cP^A : |P| \ge \tau} \Pi_{A, P}$. For a finite list $\cA = (A_1, \dots, A_m)$ of regions $A_i \subseteq [D] \times [n]$, the \emph{low-Pauli-weight penalty} is
+\[
+  H^{\mathrm{low}}(\cA, \tau) := \begin{cases}
+    0 & \text{if } m = 0, \\
+    \displaystyle \frac{1}{m} \sum_{i=1}^m h_{A_i}^{\mathrm{low}}(\tau) & \text{if } m \ge 1.
+  \end{cases}
+\]
+\end{definition}
+
+\begin{definition}[Adversarial noisy computation hull $\adv_\varepsilon(\mathcal{L}, a)$~{\cite[Definitions~4.1--4.2, p.~13]{ABN2024}}]
+\label{def:adv}
+Let $\mathcal{L} = (L_0, \dots, L_{D-1})$ be a depth-$D$ circuit with layer operators $W_\ell := \prod_{g \in L_\ell} U^{(g)}$ on $\cH_{\mathrm{out}}$ (taken in list order; when $L_\ell$ is wire-partitioning, the factors have pairwise disjoint supports and therefore commute, so $W_\ell$ is independent of list order). Let $a \in \N$ and $\varepsilon \in \R$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item A vector $\ket{\xi} \in \cH_{\mathrm{out}}$ is \emph{$a$-initialized} if $\xi(x) = 0$ whenever $x_j \neq 0$ for some $j < a$.
+  \item A single-qubit Pauli string $E \in \{I, X, Y, Z\}^{\otimes n}$ has non-identity wire support $\supp(E) := \{w \in [n] : E_w \neq I\}$.
+  \item The \emph{coherent-superposition adversarial subspace} $\adv_\varepsilon(\mathcal{L}, a) \subseteq \cH_{\mathrm{out}}$ is the $\C$-linear span of all vectors
+  \[
+    E_D W_{D-1} E_{D-1} \cdots W_1 E_1 W_0 E_0 \ket{\xi},
+  \]
+  ranging over all $a$-initialized $\ket{\xi} \in \cH_{\mathrm{out}}$, all fault-location sets $S_0, \dots, S_D \subseteq [n]$ satisfying $\sum_{\ell=0}^D |S_\ell| \le \varepsilon n$, and all Pauli strings $E_0, \dots, E_D \in \{I, X, Y, Z\}^{\otimes n}$ with $\supp(E_\ell) \subseteq S_\ell$ for every $0 \le \ell \le D$.
+  \item A density matrix $\rho$ on $\cH_{\mathrm{out}}$ is an \emph{$\varepsilon$-noisy mixed state}, written $\rho \in \cM_\varepsilon(\mathcal{L}, a)$, if $\rho = \sum_{r=1}^K w_r \ketbra{\psi_r}{\psi_r}$ for some $K \in \N$, nonnegative weights $w_r \ge 0$ summing to~$1$, and unit vectors $\ket{\psi_r} \in \adv_\varepsilon(\mathcal{L}, a)$.
+\end{enumerate}
+\end{definition}
+
+For any two density matrices $\rho, \sigma$ on a finite-dimensional Hilbert space, their \emph{trace distance} is $\Dtr(\rho, \sigma) := \frac{1}{2}\|\rho - \sigma\|_1 = \frac{1}{2}\sum_i |\lambda_i(\rho - \sigma)| \in [0, 1]$, where $\lambda_i$ are the eigenvalues of the Hermitian matrix $\rho - \sigma$.
+
+\subsection{Main Theorem and Scope Discussion}
+\label{subsec:main-theorem}
+
+\begin{theorem}[Super-Polynomial Energy-Density Barrier for Circuit-Independent ABN24 Soundness]
+\label{thm:main}
+Let $C_0 > 0$ and $\kappa > 1/2$ be real numbers. Let $\delta : \N \to \R$ be any injectivity schedule satisfying $0 < \delta(D) \le C_0 D^{-\kappa}$ for all $D \ge 1$, and let $\varepsilon : \N \to \R$ be any adversarial noise schedule satisfying $\lim_{D \to \infty} \varepsilon(D) = 0$. Then there exist a depth cutoff $D_1 \in \N$ and a single family of depth-$D$ circuits $\mathcal{L}_D = (L_{D, 0}, \dots, L_{D, D-1})$ on $n = 2^D$ wires (so $D = \log_2 n$, with $a = 2^D$) together with state families $\ket{\Psi_{\mathrm{gs}}(D)}, \ket{\Psi(D)} \in \cH_{\mathrm{bulk}} \otimes \cH_{\mathrm{out}}$ such that:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item \emph{(Exact circuit validity, frustration-freeness, bulk Bell indistinguishability, and output separation.)} For every $D \ge D_1$:
+  \begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.0em]
+    \item $D > 0$, every layer $L_{D, \ell}$ ($\ell \in [D]$) is a wire-partitioning two-qubit unitary layer, and every gate $g \in L_{D, D-1}$ in the final layer satisfies $U_g = I_2 := I \otimes I$ (so the final-layer logical circuit unitary is $W_{D-1} = I$, matching~\cite[Remark~4.9]{ABN2024} at the level of logical circuit action, where ABN24 uses single-qubit identity gates);
+    \item both $\ket{\Psi_{\mathrm{gs}}(D)}$ and $\ket{\Psi(D)}$ are unit vectors, with
+    \[
+      \expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}(D)} = 0
+      \qquad \text{and} \qquad
+      \expval{H_{\mathrm{parent}}}{\Psi(D)} \ge 0;
+    \]
+    \item for every shifted-EPR region $A \subseteq [D] \times [2^D]$ and every Bell assignment $P : A \to \cP$,
+    \[
+      \expval{\Pi_{A, P}}{\Psi(D)} = \expval{\Pi_{A, P}}{\Psi_{\mathrm{gs}}(D)} = \frac{\delta(D)^{2|P|}}{\bigl(1 + 3\delta(D)^2\bigr)^{|A|}},
+    \]
+    and consequently $\expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi(D)} = \expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi_{\mathrm{gs}}(D)}$ for all region lists $\cA$ and thresholds $\tau \in \N$;
+    \item the reduced output state $\psi_{\mathrm{out}}(D) := \Tr_{\mathrm{bulk}}(\ketbra{\Psi(D)}{\Psi(D)})$ satisfies
+    \[
+      \Dtr\bigl(\psi_{\mathrm{out}}(D),\, \rho\bigr) > \frac{9}{10}
+      \qquad \text{for every } \rho \in \cM_{\varepsilon(D)}(\mathcal{L}_D, 2^D).
+    \]
+  \end{enumerate}
+  \item \emph{(Simultaneous super-polynomial energy-density decay.)} For every $c_1 > 0$ and every $c > 0$, there exists $D_0 \ge D_1$ such that for all $D \ge D_0$:
+  \begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.0em]
+    \item the term-normalized parent energy density satisfies
+    \[
+      \frac{\expval{H_{\mathrm{parent}}}{\Psi(D)}}{m_{\mathrm{terms}}} < c_1 D^{-c};
+    \]
+    \item for every list $\cA$ of regions $A \subseteq [D] \times [2^D]$ and every $\tau \in \N$ satisfying $6\delta(D)^2 |A| \le \tau$ for all $A \in \cA$ and $D \le \tau$, the low-Pauli-weight penalty satisfies
+    \[
+      0 \le \expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi(D)} < c_1 D^{-c}.
+    \]
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope, normalizations, and relationship to ABN24]
+\label{rem:scope}
+Several aspects of Theorem~\ref{thm:main} merit explicit clarification:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{Consistency with ABN24 Theorems~4.3 and~4.4.} Theorem~\ref{thm:main} does not contradict ABN24 Theorem~4.3: its sufficient energy-density threshold $\delta^{200D}/(D+1)$ is super-polynomially smaller than every inverse power $c_1 D^{-c}$ (indeed $\exp(-\Theta(D\log D))$ when $\delta = \Theta(D^{-0.51})$), and its proof~\cite[p.~18]{ABN2024} also uses a sufficiently small implicit constant in $D = O(\log n)$, which our $D = \log_2 n$ family need not satisfy. Nor does Theorem~\ref{thm:main} contradict ABN24 Theorem~4.4, which applies to combinatorial states that \emph{strictly satisfy} all but at most an $\eta/(D+1)$ fraction of local checks: super-polynomially small expectations of the final-layer checks do not imply that these checks are strictly satisfied, as required by the combinatorial soundness hypothesis. Theorem~\ref{thm:main} proves that no \emph{circuit-independent} strengthening of Theorem~4.3 to any inverse-polynomial energy density $1/\mathrm{poly}(D)$ is possible, even for the normalized augmented observable $\overline{H}_{\mathrm{aug}}(\cA, \tau)$ and even when $\varepsilon(D)$ decays arbitrarily slowly to~$0$ (subsuming both Theorem~4.3's $400\delta^2 D$ noise scale and any vanishing $8\eta(D) \to 0$ scale in Theorem~4.4).
+  \item \emph{ABN24 Section~8 region parameters vs.\ our sufficient regime.} ABN24 Section~8~\cite[pp.~38--39]{ABN2024} specifically proposes $m = O(n\delta^4)$ regions of size $|A| \approx D/\delta^4$ with constant per-location overlap and threshold $\tau = 10\delta^2 |A| = 10 D/\delta^2$. Up to integer rounding, whenever such regions fit inside the bulk lattice $[D]\times [2^D]$ (i.e., $D/\delta(D)^4 \le D 2^D$, which holds automatically for any polynomial schedule $\delta(D) = \Theta(D^{-\kappa})$ at large~$D$, though not for arbitrarily tiny schedules such as $\delta(D) = 2^{-D}$ allowed by Theorem~\ref{thm:main}), they satisfy $6\delta(D)^2|A| < 10\delta(D)^2|A| = \tau$ and $D < 10 D/\delta(D)^2 = \tau$ once $\delta(D) \le 1$. Part~(2)(b) proves super-polynomial decay across the strictly broader regime $6\delta(D)^2|A| \le \tau$ and $D \le \tau$, without restricting the region count~$m$ or overlap.
+  \item \emph{Unencoded counterexample, companion spectral-gap work, and open fault-tolerant regime.} Our circuit $\mathcal{L}_D$ is an unencoded, identity-padded parallel $\GHZ$ fan-out circuit, and our witness separates full \emph{quantum output marginals} on all $2^D$ qubits. Theorem~\ref{thm:main} does not rule out $1/\mathrm{poly}(D)$ soundness when circuits are restricted to fault-tolerantly compiled QMA verifiers, does not address soundness for a single classical acceptance bit, does not itself establish a spectral-gap upper bound (unlike the companion concatenated-CSS spectral-gap study~\cite{HexagonCSSGap2026}), and does not settle the Quantum PCP Conjecture.
+  \item \emph{Normalizations, schedule generality, and ground-state uniqueness.} Part~(2) bounds the term-normalized parent energy density and the averaged bulk penalty separately by $c_1 D^{-c}$, immediately yielding
+  \begin{align*}
+    \expval{\overline{H}_{\mathrm{aug}}(\cA, \tau)}{\Psi(D)} &< 2 c_1 D^{-c}, \\
+    \frac{\expval{H_{\mathrm{parent}} + H^{\mathrm{low}}(\cA, \tau)}{\Psi(D)}}{m_{\mathrm{terms}}} &< 2 c_1 D^{-c}
+  \end{align*}
+  for the normalized augmented observable~\eqref{eq:norm-aug} (the second bound follows from $m_{\mathrm{terms}} \ge 1$), whereas no corresponding decay bound is claimed for the unnormalized total energy $\expval{H_{\mathrm{parent}} + H^{\mathrm{low}}}{\Psi(D)}$. Matching the formal statement, $\varepsilon : \N \to \R$ may take arbitrary real values; the physically meaningful case is $\varepsilon(D) \ge 0$ (if $\varepsilon(D) < 0$, then $\cM_{\varepsilon(D)}$ is empty and Part~(1)(d) holds vacuously). The uniform family $\mathcal{L}_D$ depends on $(C_0, \kappa, \delta, \varepsilon)$, but \emph{not} on $(c_1, c)$; we do not claim polynomial-time classical computability of $k(D)$ for arbitrary non-computable real schedules, nor do we assume or claim ground-state uniqueness.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof Architecture}
+\label{subsec:roadmap}
+
+The proof combines five modular ingredients developed in Sections~\ref{sec:pebbling}--\ref{sec:uniform}:
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=2em]
+  \item \emph{Dyadic $\mathrm{CNOT}$-tree pebbling barrier and antisymmetric cut sign (Section~\ref{sec:pebbling}).} On a block of $m = 2^k$ wires, we define a recursive space-time $X$-fault weight $g_0(x)$ and its complement-symmetric fault seminorm $\mu_k(x) = \min(g_0(x), g_1(x))$. By an alternating induction on $k$, every $1$-bit walk from $0^m$ to $1^m$ passes through $\mu_k \ge \lfloor (k+1)/2 \rfloor$, and hence every $2$-bit-step walk hits $\mu_k + 1 \ge \lfloor (k+1)/2 \rfloor$. For any cut radius $B$ with $2B + 2 \le \lfloor (k+1)/2 \rfloor$, partner connected components $K$ and $1^m \oplus K$ inside $\{\mu_k \le B\}$ are disjoint, yielding a sign function $\tau_B : \F_2^{2^k} \to \{\pm 1\}$ that is globally antisymmetric ($\tau_B(y \oplus 1^m) = -\tau_B(y)$) yet locally constant across every $2$-bit step starting from $g_0(u) + 2 \le B$.
+  \item \emph{Parallel block-tiled $\GHZ$ circuits and exact bulk Bell distribution (Section~\ref{sec:block}).} We tile $n = 2^D$ wires into $R = 2^{D-k}$ independent blocks of $2^k$ wires. Each block prepares $\ket{\GHZ_+} = \frac{1}{\sqrt{2}}(\ket{0^{2^k}} + \ket{1^{2^k}})$ via a layer-$0$ Hadamard followed by a height-$k$ dyadic $\mathrm{CNOT}$ fan-out tree and $D - k - 1 \ge 1$ identity padding layers. Multiplying the canonical shifted-EPR ground state $\ket{\Psi_{\mathrm{gs}}}$ by the output-column phase $\prod_{r=0}^{R-1} \tau_B(y^{(r)})$ produces $\ket{\Psi}$. Because this phase is diagonal in the output computational basis, every output-diagonal operator---including $H_{\mathrm{in}}$, all $D - 1$ bulk propagation layers, every bulk Bell projector $\Pi_{A, P}$, and $H^{\mathrm{low}}$---has identical expectation on $\ket{\Psi}$ and $\ket{\Psi_{\mathrm{gs}}}$. Cram\'er--Chernoff tilting yields $\expval{H^{\mathrm{low}}}{\Psi} \le (8/9)^\tau$ and a block fault-weight tail bound $2(6 D 2^k \delta^2)^M$.
+  \item \emph{Exact frustration-freeness and rotated Bell energy density (Section~\ref{sec:energy}).} Factorizing every local term as $A^\dagger A$ proves non-negativity of $H_{\mathrm{parent}}$ and exact zero energy on $\ket{\Psi_{\mathrm{gs}}}$ via explicit teleportation contractions. On $\ket{\Psi}$, only the $2^{D-1}$ final-layer identity gates have non-zero energy. Because each final-layer Choi projector couples output strings differing on at most two bits, local constancy of $\tau_B$ cancels every contribution with $g_0(y) + 2 \le B$; meanwhile, every bulk Bell error configuration $P$ produces output support satisfying $g_0(y) \le |P| + 1$. Combining these with the block tail bound yields per-gate energy $\le 8(6 D 2^k \delta^2)^{B-2}$ and hence term-normalized energy density $\le 8(6 D 2^k \delta^2)^{B-2}$.
+  \item \emph{Majority-$\ket{\GHZ_-}$ Holevo--Helstrom witness against $\adv_\varepsilon$ (Section~\ref{sec:separation}).} Let $E_{\mathrm{maj}}$ project onto strict majority of blocks being in $\ket{\GHZ_-} = \frac{1}{\sqrt{2}}(\ket{0^{2^k}} - \ket{1^{2^k}})$. Whenever $\varepsilon 2^k < 1/2$, any generator of $\adv_\varepsilon(\mathcal{L}_{D, k}, 2^D)$ touches fewer than $R/2$ blocks, leaving at least one untouched $\ket{\GHZ_+}$ block in every majority outcome string and forcing $E_{\mathrm{maj}} \ket{v} = 0$ on the entire coherent-superposition span $\adv_\varepsilon$ and $\Tr(E_{\mathrm{maj}}\rho) = 0$ on all $\rho \in \cM_\varepsilon$. Conversely, global antisymmetry of $\tau_B$ flips the noiseless $\ket{\GHZ_+}$ component of each block to $\pm\ket{\GHZ_-}$, giving single-block overlap $p_{\mathrm{blk}} \ge (1 + 3\delta^2)^{-D 2^k} \ge 24/25$ and majority acceptance $\ge 23/25 > 9/10$. Holevo--Helstrom duality converts this directly into $\Dtr(\psi_{\mathrm{out}}, \rho) > 9/10$.
+  \item \emph{Uniform block-height schedule (Section~\ref{sec:uniform}).} Setting $\alpha := (\kappa - 1/2)/2 > 0$, choosing $k(D)$ to be the maximum integer $< D$ with $1 \le k$, $k + 2 \le D$, $2^k \le D^\alpha$, and $|\varepsilon(D)| 2^k \le 1/4$, and setting $B(D) := \max\bigl(0, \lfloor (k(D) - 3)/4 \rfloor\bigr)$ forces $k(D) \to \infty$ and $B(D) \to \infty$ while keeping $6 D 2^{k(D)} \delta(D)^2 \le D^{-\alpha}$ for large $D$, yielding super-polynomial decay $8 D^{-\alpha(B(D) - 2)} < c_1 D^{-c}$ for every $c_1, c > 0$.
+\end{enumerate}
+Section~\ref{sec:lean} documents the machine-checked Lean~4 formalization~\cite{TruthMinesABN24}.
+
+% ==============================================================================
+\section{Dyadic CNOT-Tree Pebbling Barrier and Antisymmetric Cut Sign}
+\label{sec:pebbling}
+% ==============================================================================
+
+Fix a block height $k \in \N$ and write $m := 2^k$. We identify $m$-bit strings with vectors $x \in \F_2^{2^k}$, writing $0 := 0^m$, $\mathbf{1}_k := 1^m$, and $e_w \in \F_2^{2^k}$ for the single-bit indicator at $w \in [2^k]$. For $x \in \F_2^{2^{k+1}}$, denote its left and right halves by $x_L, x_R \in \F_2^{2^k}$ with $x_L(i) = x(i)$ and $x_R(i) = x(2^k + i)$, and write $x = (x_L, x_R)$.
+
+\subsection{Space-Time Fault Weight Recurrence}
+
+When a binary $\mathrm{CNOT}$ fan-out tree $T_k$ copies a root bit $a \in \F_2$ to $2^k$ leaves, an $X$-fault at an internal node flips all leaves in its subtree. Motivated by counting space-time $X$-faults in $T_k$ starting from incoming root bit $0$ or $1$, we define the recursive pair $(g_0(x), g_1(x)) \in \N \times \N$ on $\F_2^{2^k}$:
+\begin{itemize}[leftmargin=2em]
+  \item For $k = 0$: $(g_0(x), g_1(x)) := (0, 1)$ if $x(0) = 0$, and $(1, 0)$ if $x(0) = 1$.
+  \item For $k + 1$ with $x = (x_L, x_R)$:
+  \begin{align}
+    g_0(x) &:= \min\bigl(g_0(x_L) + g_0(x_R),\; 1 + g_0(x_L) + g_1(x_R), \nonumber \\
+           &\qquad\qquad 1 + g_1(x_L) + g_1(x_R),\; 2 + g_1(x_L) + g_0(x_R)\bigr), \label{eq:g0-rec} \\
+    g_1(x) &:= \min\bigl(g_1(x_L) + g_1(x_R),\; 1 + g_1(x_L) + g_0(x_R), \nonumber \\
+           &\qquad\qquad 1 + g_0(x_L) + g_0(x_R),\; 2 + g_0(x_L) + g_1(x_R)\bigr). \label{eq:g1-rec}
+  \end{align}
+\end{itemize}
+In~\eqref{eq:g0-rec}, the four branches correspond to inserting $(0, 0)$, $(0, 1)$, $(1, 0)$ (before the root $\mathrm{CNOT}$, flipping both children), and $(1, 1)$ faults at the root of $T_{k+1}$. Write $g_a(x)$ ($a \in \F_2$) for $g_0(x)$ or $g_1(x)$ accordingly, and define the complement-symmetric fault seminorm
+\[
+  \mu_k(x) := \min\bigl(g_0(x),\, g_1(x)\bigr).
+\]
+(Note that $\mu_k(0) = \mu_k(\mathbf{1}_k) = 0$, so $\mu_k$ is a quotient fault weight modulo $\{0, \mathbf{1}_k\}$ rather than a norm on $\F_2^{2^k}$.)
+
+To connect $g_0$ to forward circuit propagation, define the top-level $\mathrm{CNOT}$ $X$-action $C_{\mathrm{top}}$ on $\F_2^{2^{k+1}}$ by $C_{\mathrm{top}}(x_L, x_R) := (x_L,\, x_R \oplus x_L(0)\,e_0)$. Define the level-$r$ tree layer action $L_{k, r}$ on $\F_2^{2^k}$ recursively by $L_{0, r}(x) := x$, $L_{k+1, 0}(x) := C_{\mathrm{top}}(x)$, and $L_{k+1, r+1}(x_L, x_R) := (L_{k, r}(x_L), L_{k, r}(x_R))$. Finally, define the forward suffix operator $S_{k, r}$ on $\F_2^{2^k}$ by $S_{k, r}(x) := S_{k, r+1}(L_{k, r}(x))$ if $r < k$ and $S_{k, r}(x) := x$ if $r \ge k$.
+
+\begin{lemma}[Algebraic properties of $g_0, g_1, \mu_k$]
+\label{lem:dp-basic}
+For every $k \in \N$ and all $x, y \in \F_2^{2^k}$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item \emph{(Boundary values and complement symmetry.)} $(g_0(0), g_1(0)) = (0, 1)$, $(g_0(\mathbf{1}_k), g_1(\mathbf{1}_k)) = (1, 0)$, $(g_0(x \oplus \mathbf{1}_k), g_1(x \oplus \mathbf{1}_k)) = (g_1(x), g_0(x))$, and $\mu_k(x \oplus \mathbf{1}_k) = \mu_k(x)$.
+  \item \emph{(Positivity and Lipschitz bound.)} $g_0(x) \ge 1$ whenever $x \neq 0$; $g_1(x) \ge 1$ whenever $x \neq \mathbf{1}_k$; and $|g_0(x) - g_1(x)| \le 1$.
+  \item \emph{(Symmetrized recurrence.)} For $x = (x_L, x_R) \in \F_2^{2^{k+1}}$,
+  \begin{equation}
+  \label{eq:mu-rec}
+  \begin{aligned}
+    \mu_{k+1}(x) = \min\bigl(&g_0(x_L) + g_0(x_R),\; g_1(x_L) + g_1(x_R), \\
+                             &1 + g_0(x_L) + g_1(x_R),\; 1 + g_1(x_L) + g_0(x_R)\bigr).
+  \end{aligned}
+  \end{equation}
+  \item \emph{(Subadditivity.)} $g_{a \oplus b}(x \oplus y) \le g_a(x) + g_b(y)$ for all $a, b \in \F_2$; in particular, $g_0(x \oplus y) \le g_0(x) + g_0(y)$ and $\mu_k(x \oplus y) \le \mu_k(x) + \mu_k(y)$.
+  \item \emph{(Single-bit and forward-propagated single-bit bounds.)} For every $w \in [2^k]$ and every $r \in \N$, $g_0(e_w) \le 1$, $\mu_k(e_w) \le 1$, $S_{k, 0}(e_0) = \mathbf{1}_k$, and $g_0(S_{k, r}(e_w)) \le 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe first that for $k + 1$ and $a \in \F_2$, the recurrence~\eqref{eq:g0-rec}--\eqref{eq:g1-rec} can be written uniformly as
+\begin{equation}
+\label{eq:ga-unif}
+  g_a(x_L, x_R) = \min_{c_1, c_2 \in \F_2} \bigl(\mathrm{wt}(c_1) + \mathrm{wt}(c_2) + g_{a \oplus c_1}(x_L) + g_{a \oplus c_1 \oplus c_2}(x_R)\bigr),
+\end{equation}
+where $\mathrm{wt}(0) = 0$ and $\mathrm{wt}(1) = 1$.
+
+(1)~We induct on $k$. For $k = 0$, all identities hold directly from the base definition. For $k + 1$, by the inductive hypothesis $(g_0(0), g_1(0)) = (0, 1)$ on each half, so~\eqref{eq:g0-rec}--\eqref{eq:g1-rec} evaluate to $g_0(0, 0) = \min(0, 2, 3, 3) = 0$ and $g_1(0, 0) = \min(2, 2, 1, 3) = 1$. Complementing $x = (x_L, x_R) \mapsto (x_L \oplus \mathbf{1}_k, x_R \oplus \mathbf{1}_k)$ swaps $(g_0, g_1)$ in both halves by the inductive hypothesis, which swaps~\eqref{eq:g0-rec} and~\eqref{eq:g1-rec}, giving $(g_0(x \oplus \mathbf{1}_{k+1}), g_1(x \oplus \mathbf{1}_{k+1})) = (g_1(x), g_0(x))$ and $\mu_{k+1}(x \oplus \mathbf{1}_{k+1}) = \mu_{k+1}(x)$. Evaluating at $x = 0$ yields $(g_0(\mathbf{1}_{k+1}), g_1(\mathbf{1}_{k+1})) = (g_1(0), g_0(0)) = (1, 0)$.
+
+(2)~Positivity of $g_0(x)$ for $x \neq 0$ holds at $k = 0$ and inducts directly via~\eqref{eq:g0-rec}: if $x = (x_L, x_R) \neq 0$, then at least one half is nonzero, so $g_0(x_L) + g_0(x_R) \ge 1$ and the remaining three branches carry an explicit additive constant $\ge 1$, giving $g_0(x) \ge 1$. Applying~(1) to $x \oplus \mathbf{1}_k \neq 0$ yields $g_1(x) = g_0(x \oplus \mathbf{1}_k) \ge 1$ whenever $x \neq \mathbf{1}_k$. For the Lipschitz bound $|g_0(x) - g_1(x)| \le 1$: at $k = 0$, $|g_0(x) - g_1(x)| = 1$. For $k + 1$ and any $a \in \F_2$, let $(c_1, c_2)$ attain the minimum in~\eqref{eq:ga-unif} for $g_a(x)$. Testing $(c_1 \oplus 1, c_2)$ in~\eqref{eq:ga-unif} for $g_{a \oplus 1}(x)$ leaves both child inputs $(a \oplus 1) \oplus (c_1 \oplus 1) = a \oplus c_1$ and $(a \oplus 1) \oplus (c_1 \oplus 1) \oplus c_2 = a \oplus c_1 \oplus c_2$ unchanged while changing $\mathrm{wt}(c_1)$ by at most~$1$; hence $g_{a \oplus 1}(x) \le g_a(x) + 1$ for both $a = 0, 1$, i.e., $|g_0(x) - g_1(x)| \le 1$.
+
+(3)~Taking the minimum of the four branches of~\eqref{eq:g0-rec} and the four branches of~\eqref{eq:g1-rec} drops the two branches with constant~$2$ (each is strictly dominated by the matching branch with constant~$1$), yielding~\eqref{eq:mu-rec}.
+
+(4)~We induct on $k$. The base $k = 0$ is immediate by case inspection on $a, b, x(0), y(0) \in \F_2$. For $k + 1$, given optimal choices $(c_1, c_2)$ for $g_a(x)$ and $(d_1, d_2)$ for $g_b(y)$ in~\eqref{eq:ga-unif}, testing $(c_1 \oplus d_1, c_2 \oplus d_2)$ for $g_{a \oplus b}(x \oplus y)$ and using $\mathrm{wt}(u \oplus v) \le \mathrm{wt}(u) + \mathrm{wt}(v)$ together with the inductive hypothesis yields $g_{a \oplus b}(x \oplus y) \le g_a(x) + g_b(y)$. Setting $a = b = 0$ gives $g_0(x \oplus y) \le g_0(x) + g_0(y)$; choosing $a, b \in \F_2$ attaining $\mu_k(x)$ and $\mu_k(y)$ gives $\mu_k(x \oplus y) \le g_{a \oplus b}(x \oplus y) \le \mu_k(x) + \mu_k(y)$.
+
+(5)~$g_0(e_w) \le 1$ follows by induction on $k$ since $e_w$ is $0$ on one half and a single bit on the other (and hence $\mu_k(e_w) \le g_0(e_w) \le 1$). Each $L_{k, r}$ and hence $S_{k, r}$ is $\F_2$-linear. By induction on $k$, $S_{k, 0}(e_0) = \mathbf{1}_k$: at height $k + 1$, $L_{k+1, 0}(e_0) = (e_0, e_0)$, and subsequent layers apply $S_{k, 0}$ independently to both halves, producing $(\mathbf{1}_k, \mathbf{1}_k) = \mathbf{1}_{k+1}$. Finally, $g_0(S_{k, r}(e_w)) \le 1$ follows by induction on $k$: for $k + 1$ and $r = 0$, if $w = 0$ then $g_0(S_{k+1, 0}(e_0)) = g_0(\mathbf{1}_{k+1}) = 1$, while if $w \neq 0$ then $L_{k+1, 0}(e_w) = e_w$, which lies strictly in one half and propagates via $S_{k, 0}$ inside that half (with the other half staying~$0$), reducing to the inductive hypothesis; for $r \ge 1$, $S_{k+1, r}(e_w)$ again acts inside the single half containing~$w$ and reduces directly to height~$k$.
+\end{proof}
+
+\subsection{The 1-Bit and 2-Bit Pebbling Barrier}
+
+Say that $(x, y)$ is a \emph{$1$-bit step} if $y = x$ or $y = x \oplus e_w$ for some $w \in [2^k]$, and a \emph{$2$-bit step} if $y = x$, $y = x \oplus e_{w_1}$, or $y = x \oplus e_{w_1} \oplus e_{w_2}$ for some $w_1, w_2 \in [2^k]$. A \emph{$1$-bit walk} from $a$ to $b$ is a nonempty finite sequence $(x_0, x_1, \dots, x_L)$ with $x_0 = a$, $x_L = b$, and each $(x_t, x_{t+1})$ a $1$-bit step.
+
+\begin{theorem}[Dyadic CNOT-tree pebbling barrier]
+\label{thm:pebbling}
+Let $k \in \N$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item Every $1$-bit walk from $0$ to $\mathbf{1}_k$ in $\F_2^{2^k}$ contains a vertex $x$ with $g_0(x) \ge \lfloor k/2 \rfloor + 1$, and whenever $k \ge 1$, contains a vertex $y$ with $\mu_k(y) \ge \lfloor (k + 1)/2 \rfloor$.
+  \item Whenever $k \ge 1$, every $2$-bit-step walk from $0$ to $\mathbf{1}_k$ in $\F_2^{2^k}$ contains a vertex $u$ satisfying $\mu_k(u) + 1 \ge \lfloor (k + 1)/2 \rfloor$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove~(1) by induction on $k$ using two alternating lifting steps.
+
+\emph{Base cases.} For $k = 0$, the final vertex $\mathbf{1}_0$ has $g_0(\mathbf{1}_0) = 1 = \lfloor 0/2 \rfloor + 1$. For $k = 1$, let $x_0 = 0, \dots, x_L = \mathbf{1}_1$ be a $1$-bit walk. Take the first index $t$ where $x_t \neq 0$; then $x_{t-1} = 0$, so $x_t$ has Hamming weight~$1$ (either $(1, 0)$ or $(0, 1)$), for which~\eqref{eq:g0-rec}--\eqref{eq:g1-rec} directly give $g_0(x_t) = g_1(x_t) = 1$, hence $\mu_1(x_t) = 1 = \lfloor 2/2 \rfloor$ and $g_0(x_t) = 1$.
+
+\emph{Odd-step lift ($g_0 \ge m + 1$ at $k \implies \mu_{k+1} \ge m + 1$ at $k + 1$).} Assume every $1$-bit walk from $0$ to $\mathbf{1}_k$ hits $g_0 \ge m + 1$, and let $(x_0, \dots, x_L)$ be a $1$-bit walk from $0$ to $\mathbf{1}_{k+1}$. Let $t_* \le L$ be the \emph{first} index at which $x_{t_*, L} = \mathbf{1}_k$ or $x_{t_*, R} = \mathbf{1}_k$. Since $x_0 = (0, 0)$ has neither half equal to $\mathbf{1}_k$, we have $t_* \ge 1$. Because $(x_{t_*-1}, x_{t_*})$ flips at most one bit, at least one half is unchanged across that step. Notice that~\eqref{eq:mu-rec} is manifestly symmetric in $(x_L, x_R)$. Without loss of generality, assume $x_{t_*, L} = \mathbf{1}_k$; then the left half changed at step $t_*$, so the right half did not change, giving $x_{t_*, R} = x_{t_*-1, R} \neq \mathbf{1}_k$. By minimality of $t_*$, we have $x_{t, R} \neq \mathbf{1}_k$ for every $0 \le t \le t_*$. Now $(x_{0, L}, \dots, x_{t_*, L})$ is a $1$-bit walk from $0$ to $\mathbf{1}_k$, so by hypothesis there exists $t \le t_*$ with $g_0(x_{t, L}) \ge m + 1$. By Lemma~\ref{lem:dp-basic}(2), $g_1(x_{t, L}) \ge g_0(x_{t, L}) - 1 \ge m$ and $g_1(x_{t, R}) \ge 1$. Checking all four branches of~\eqref{eq:mu-rec}:
+\begin{align*}
+  g_0(x_{t, L}) + g_0(x_{t, R}) &\ge m + 1, &
+  g_1(x_{t, L}) + g_1(x_{t, R}) &\ge m + 1, \\
+  1 + g_0(x_{t, L}) + g_1(x_{t, R}) &\ge m + 3, &
+  1 + g_1(x_{t, L}) + g_0(x_{t, R}) &\ge m + 1.
+\end{align*}
+Hence $\mu_{k+1}(x_t) \ge m + 1$.
+
+\emph{Even-step lift ($\mu_k \ge m + 1$ at $k \implies g_0 \ge m + 2$ at $k + 1$).} Assume every $1$-bit walk from $0$ to $\mathbf{1}_k$ hits $\mu_k \ge m + 1$, and let $(x_0, \dots, x_L)$ be a $1$-bit walk from $0$ to $\mathbf{1}_{k+1}$. Let $t_*$ be the \emph{last} index at which $x_{t_*, L} = 0$ or $x_{t_*, R} = 0$. Since $x_L = (\mathbf{1}_k, \mathbf{1}_k)$ has neither half equal to $0$, we have $t_* < L$. Because~\eqref{eq:g0-rec} is not visibly left--right symmetric, we check both cases explicitly:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $x_{t_*, L} = 0$.} Then $(x_{t_*, L}, \dots, x_{L, L})$ is a $1$-bit walk from $0$ to $\mathbf{1}_k$, so there exists $t \in \{t_*, \dots, L\}$ with $\mu_k(x_{t, L}) \ge m + 1$. Since $\mu_k(0) = 0 < m + 1$, we have $t > t_*$, so by maximality of $t_*$ we have $x_{t, R} \neq 0$, whence $g_0(x_{t, R}) \ge 1$ by Lemma~\ref{lem:dp-basic}(2), while $g_0(x_{t, L}), g_1(x_{t, L}) \ge m + 1$. Checking all four branches of~\eqref{eq:g0-rec}:
+  \begin{align*}
+    g_0(x_{t, L}) + g_0(x_{t, R}) &\ge m + 2, &
+    1 + g_0(x_{t, L}) + g_1(x_{t, R}) &\ge m + 2, \\
+    1 + g_1(x_{t, L}) + g_1(x_{t, R}) &\ge m + 2, &
+    2 + g_1(x_{t, L}) + g_0(x_{t, R}) &\ge m + 4.
+  \end{align*}
+  \item \emph{Case 2: $x_{t_*, R} = 0$.} Symmetrically, $(x_{t_*, R}, \dots, x_{L, R})$ hits $\mu_k(x_{t, R}) \ge m + 1$ at some $t > t_*$, where $x_{t, L} \neq 0$ gives $g_0(x_{t, L}) \ge 1$ while $g_0(x_{t, R}), g_1(x_{t, R}) \ge m + 1$. Checking all four branches of~\eqref{eq:g0-rec}:
+  \begin{align*}
+    g_0(x_{t, L}) + g_0(x_{t, R}) &\ge m + 2, &
+    1 + g_0(x_{t, L}) + g_1(x_{t, R}) &\ge m + 3, \\
+    1 + g_1(x_{t, L}) + g_1(x_{t, R}) &\ge m + 2, &
+    2 + g_1(x_{t, L}) + g_0(x_{t, R}) &\ge m + 3.
+  \end{align*}
+\end{itemize}
+In both cases, $g_0(x_t) \ge m + 2$.
+
+Alternating the odd-step lift ($k = 2m \to 2m + 1$: $g_0 \ge m + 1 \implies \mu_{2m+1} \ge m + 1$, which also implies $g_0 \ge m + 1$) and the even-step lift ($k = 2m + 1 \to 2m + 2$: $\mu_{2m+1} \ge m + 1 \implies g_0 \ge m + 2$, while the odd-step lift from $g_0 \ge m + 1$ at $2m+1$ gives $\mu_{2m+2} \ge m + 1$) completes the induction for~(1).
+
+For~(2), expand each $2$-bit step $(u, v)$ in a walk from $0$ to $\mathbf{1}_k$ into at most two $1$-bit steps by inserting an intermediate string $w = u \oplus e_{w_1}$ whenever $v = u \oplus e_{w_1} \oplus e_{w_2}$. By Lemma~\ref{lem:dp-basic}(4)--(5), $\mu_k(w) \le \mu_k(u) + \mu_k(e_{w_1}) \le \mu_k(u) + 1$. Applying~(1) to the expanded $1$-bit walk yields a vertex $z$ with $\mu_k(z) \ge \lfloor (k + 1)/2 \rfloor$, and either $z$ is an original vertex $u$ (giving $\mu_k(u) \ge \lfloor (k+1)/2 \rfloor$) or $z$ is an inserted midpoint $w$ for an original vertex $u$ (giving $\mu_k(u) + 1 \ge \mu_k(w) \ge \lfloor (k + 1)/2 \rfloor$).
+\end{proof}
+
+\subsection{Component Disjointness and the Antisymmetric Cut Sign}
+
+For $B \in \N$, define the reachability relation $u \sim_B v$ on $\{z \in \F_2^{2^k} : \mu_k(z) \le B\}$ if there exists a $2$-bit-step walk from $u$ to $v$ staying entirely inside $\{\mu_k \le B\}$. Evidently $\sim_B$ is an equivalence relation on $\{\mu_k \le B\}$, and by Lemma~\ref{lem:dp-basic}(1) it commutes with global complementation: $u \sim_B v \implies (u \oplus \mathbf{1}_k) \sim_B (v \oplus \mathbf{1}_k)$.
+
+Fix the canonical injective binary-integer ordering $\mathrm{code}(x) := \sum_{i=0}^{2^k - 1} x(i)\, 2^i \in \N$ on $\F_2^{2^k}$. For each $y \in \F_2^{2^k}$, let $M_B(y) := \min\{\mathrm{code}(u) : y \sim_B u\}$ when $\mu_k(y) \le B$ (and $0$ otherwise), and define the \emph{antisymmetric cut sign} $\tau_B : \F_2^{2^k} \to \{+1, -1\}$ by
+\begin{equation}
+\label{eq:tau-def}
+  \tau_B(y) := \begin{cases}
+    +1 & \text{if } \mu_k(y) \le B \text{ and } M_B(y) < M_B(y \oplus \mathbf{1}_k), \\
+    -1 & \text{if } \mu_k(y) \le B \text{ and } M_B(y) \ge M_B(y \oplus \mathbf{1}_k), \\
+    +1 & \text{if } \mu_k(y) > B \text{ and } \mathrm{code}(y) < \mathrm{code}(y \oplus \mathbf{1}_k), \\
+    -1 & \text{if } \mu_k(y) > B \text{ and } \mathrm{code}(y) \ge \mathrm{code}(y \oplus \mathbf{1}_k).
+  \end{cases}
+\end{equation}
+
+\begin{proposition}[Antisymmetry and local constancy of $\tau_B$]
+\label{prop:cut-sign}
+Let $k \ge 1$ and $B \in \N$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item \emph{(Component disjointness and global antisymmetry.)} Suppose $2B + 2 \le \lfloor (k + 1)/2 \rfloor$. Then for every $u \in \F_2^{2^k}$ with $\mu_k(u) \le B$, we have $u \not\sim_B (u \oplus \mathbf{1}_k)$, and consequently $\tau_B(y \oplus \mathbf{1}_k) = -\tau_B(y)$ for all $y \in \F_2^{2^k}$.
+  \item \emph{(Local constancy below the barrier.)} If $(u, v)$ is a $2$-bit step and $g_0(u) + 2 \le B$, then $\tau_B(u) = \tau_B(v)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)~Suppose for contradiction that $u \in \F_2^{2^k}$ with $\mu_k(u) \le B$ admits a $2$-bit-step walk $(x_0, \dots, x_L)$ from $u$ to $u \oplus \mathbf{1}_k$ with $\mu_k(x_t) \le B$ for all $t$. Shifting every vertex by $\oplus u$ yields a $2$-bit-step walk $(x_0 \oplus u, \dots, x_L \oplus u)$ from $0$ to $\mathbf{1}_k$. By Theorem~\ref{thm:pebbling}(2), some index $t$ satisfies $\mu_k(x_t \oplus u) + 1 \ge \lfloor (k + 1)/2 \rfloor$. On the other hand, Lemma~\ref{lem:dp-basic}(4) gives $\mu_k(x_t \oplus u) \le \mu_k(x_t) + \mu_k(u) \le 2B$, contradicting $2B + 2 \le \lfloor (k + 1)/2 \rfloor$.
+
+Thus for every $y$ with $\mu_k(y) \le B$, the $\sim_B$-components of $y$ and $y \oplus \mathbf{1}_k$ are disjoint, so their minimum binary codes satisfy $M_B(y) \neq M_B(y \oplus \mathbf{1}_k)$ by injectivity of $\mathrm{code}$. Outside $\{\mu_k \le B\}$, $y \neq y \oplus \mathbf{1}_k$ implies $\mathrm{code}(y) \neq \mathrm{code}(y \oplus \mathbf{1}_k)$. Since $\mu_k(y \oplus \mathbf{1}_k) = \mu_k(y)$ and $(y \oplus \mathbf{1}_k) \oplus \mathbf{1}_k = y$, definition~\eqref{eq:tau-def} immediately yields $\tau_B(y \oplus \mathbf{1}_k) = -\tau_B(y)$.
+
+(2)~Since $\mu_k(u) \le g_0(u) \le B - 2 \le B$ and $(u, v)$ is a $2$-bit step, Lemma~\ref{lem:dp-basic}(4)--(5) yields $\mu_k(v) \le \mu_k(u) + 2 \le B$. Therefore $(u, v)$ is a length-one $2$-bit-step walk inside $\{\mu_k \le B\}$, giving $u \sim_B v$ and hence $(u \oplus \mathbf{1}_k) \sim_B (v \oplus \mathbf{1}_k)$. Thus $M_B(u) = M_B(v)$ and $M_B(u \oplus \mathbf{1}_k) = M_B(v \oplus \mathbf{1}_k)$, so $\tau_B(u) = \tau_B(v)$ by~\eqref{eq:tau-def}.
+\end{proof}
+
+% ==============================================================================
+\section{Block-Tiled GHZ Circuits, Shifted-EPR States, and Bulk Bell Tails}
+\label{sec:block}
+% ==============================================================================
+
+\subsection{The Block-Tiled Circuit Family}
+
+Fix integers $1 \le k \le D$ and define $R := 2^{D - k}$ (the number of parallel blocks) and $m := 2^k$ (the number of wires per block), so $n := 2^D = R \cdot m$. Identify each wire $w \in [2^D]$ bijectively with $(r, u) \in [R] \times [2^k]$ via $w = r \cdot 2^k + u$.
+
+Let $I_2 = I \otimes I$, $H_L = H \otimes I$ (Hadamard on the first qubit), and $\mathrm{CNOT}$ (control on the first qubit, target on the second) be the standard $4 \times 4$ unitary matrices. For any $k \ge 1$ and $U_0 \in \{I_2, H_L, \mathrm{CNOT}\}$, define the \emph{top-stride layer} on $2^k$ wires to partition $[2^k]$ into the $2^{k-1}$ disjoint pairs $(j,\, 2^{k-1} + j)$ for $j \in [2^{k-1}]$, applying $U_0$ on pair $j = 0$ and $I_2$ on all pairs $j > 0$. For all $k \ge 1$ and $s \in \N$, define the \emph{level-$s$ $\mathrm{CNOT}$ tree layer} $C^{(k)}_s$ on $2^k$ wires recursively:
+\begin{itemize}[leftmargin=2em]
+  \item $C^{(k)}_0$ is the top-stride layer with $U_0 = \mathrm{CNOT}$;
+  \item for $k = 1$ and $s \ge 1$, $C^{(1)}_s$ is the top-stride layer with $U_0 = I_2$;
+  \item for $k \ge 2$ and $s \ge 1$, $C^{(k)}_s$ applies $C^{(k-1)}_{s-1}$ independently on the left half $\{0, \dots, 2^{k-1}-1\}$ and on the right half $\{2^{k-1}, \dots, 2^k - 1\}$.
+\end{itemize}
+The single-block circuit layer $L^{\mathrm{blk}}_{k, \ell}$ at depth $\ell \in [D]$ is:
+\begin{equation}
+\label{eq:block-layers}
+  L^{\mathrm{blk}}_{k, \ell} := \begin{cases}
+    \text{top-stride layer with } U_0 = H_L & \text{if } \ell = 0, \\
+    C^{(k)}_{\ell - 1} & \text{if } 1 \le \ell \le k, \\
+    \text{top-stride layer with } U_0 = I_2 & \text{if } \ell > k.
+  \end{cases}
+\end{equation}
+Finally, the full $2^D$-wire circuit layer $L_{D, k, \ell}$ consists of $R = 2^{D-k}$ disjoint copies of $L^{\mathrm{blk}}_{k, \ell}$, one lifted to each block $r \in [R]$.
+
+Directly by construction, every layer $L_{D, k, \ell}$ is a wire-partitioning two-qubit unitary layer containing exactly $R \cdot 2^{k-1} = 2^{D-1}$ gates, so with $a = 2^D$ the exact local term count of $H_{\mathrm{parent}}$ is
+\begin{equation}
+\label{eq:term-count}
+  m_{\mathrm{terms}} = 2^D + D \cdot 2^{D-1}.
+\end{equation}
+Moreover, whenever $k + 2 \le D$, the final layer index $\ell = D - 1$ satisfies $\ell > k$, so every gate $g \in L_{D, k, D-1}$ has $U_g = I_2$.
+
+\subsection{Shifted-EPR Ground State and Output-Sign-Flipped State}
+
+For any integer width $N_{\mathrm{w}} \ge 1$ and depth $D \ge 1$, define the general \emph{normalized Bell weight} of a configuration $P : [D] \times [N_{\mathrm{w}}] \to \cP$ by
+\[
+  w_{\delta, D, N_{\mathrm{w}}}(P) := (1 + 3\delta^2)^{-D N_{\mathrm{w}} / 2} \delta^{|P|},
+  \qquad |P| := \bigl|\{(\ell, u) \in [D] \times [N_{\mathrm{w}}] : P(\ell, u) \neq I\}\bigr|.
+\]
+For a single block of width $N_{\mathrm{w}} = 2^k$, abbreviate $w_\delta(P) := w_{\delta, D, 2^k}(P) = (1 + 3\delta^2)^{-D 2^{k-1}} \delta^{|P|}$. Let $W^{\mathrm{blk}}_\ell := \prod_{g \in L^{\mathrm{blk}}_{k, \ell}} U^{(g)}$ be the unitary of layer~$\ell$. For a bulk Bell configuration $P : [D] \times [2^k] \to \cP$, define:
+\begin{itemize}[leftmargin=2em]
+  \item the product bulk Bell vector $\ket{\Phi_P} := \bigotimes_{(\ell, u) \in [D] \times [2^k]} \ket{\Phi_{P(\ell, u)}}$, and
+  \item the propagated $2^k$-qubit output unit vector
+  \[
+    \ket{v_P} := W^{\mathrm{blk}}_{D-1} P_{D-1, B} \cdots W^{\mathrm{blk}}_1 P_{1, B} W^{\mathrm{blk}}_0 P_{0, B} \ket{0^{2^k}},
+  \]
+  where $P_{\ell, B} := \bigotimes_{u \in [2^k]} (P(\ell, u))_B$ is the unitary Pauli string formed from~\eqref{eq:bell-pauli}.
+\end{itemize}
+Since $\sum_{p \in \cP} (\delta^{\ind[p \neq I]})^2 = 1 + 3\delta^2$, factoring over $[D] \times [2^k]$ yields $\sum_P w_\delta(P)^2 = 1$. Since $\{\ket{\Phi_P}\}$ is orthonormal and each $\ket{v_P}$ is a unit vector, the single-block canonical ABN24 ground state
+\begin{equation}
+\label{eq:block-gs}
+  \ket{\psi_{\mathrm{gs}}} := \sum_{P \in \cP^{D \times 2^k}} w_\delta(P)\,\ket{\Phi_P}_{\mathrm{bulk}} \otimes \ket{v_P}_{\mathrm{out}}
+\end{equation}
+is a unit vector. Given a cut radius $B \in \N$, define the single-block \emph{output-sign-flipped state} $\ket{\psi_{\mathrm{flip}}}$ in the computational basis $(b, y)$ by
+\begin{equation}
+\label{eq:block-flip}
+  \psi_{\mathrm{flip}}(b, y) := \tau_B(y)\,\psi_{\mathrm{gs}}(b, y).
+\end{equation}
+Taking the $R$-fold tensor product across all $R = 2^{D-k}$ blocks defines the global unit vectors
+\[
+  \ket{\Psi_{\mathrm{gs}}} := \bigotimes_{r=0}^{R-1} \ket{\psi_{\mathrm{gs}}^{(r)}},
+  \qquad
+  \ket{\Psi} := \bigotimes_{r=0}^{R-1} \ket{\psi_{\mathrm{flip}}^{(r)}},
+\]
+so that $\Psi(b, y) = \bigl(\prod_{r=0}^{R-1} \tau_B(y^{(r)})\bigr)\Psi_{\mathrm{gs}}(b, y)$, where $y^{(r)} \in \F_2^{2^k}$ is the $r$-th block slice of $y \in \F_2^{2^D}$.
+
+\subsection{Exact Bulk Bell Distribution and Cram\'er--Chernoff Tail Bounds}
+
+Call an operator $M$ on $\cH_{\mathrm{bulk}} \otimes \cH_{\mathrm{out}}$ \emph{output-diagonal} if $\bra{b, y} M \ket{b', y'} = 0$ whenever $y \neq y'$.
+
+\begin{proposition}[Output-diagonal invariance and exact bulk Bell marginals]
+\label{prop:bulk-bell}
+Let $1 \le k \le D$, $B \in \N$, and $\delta \in \R$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item For every output-diagonal operator $M$, $\expval{M}{\Psi} = \expval{M}{\Psi_{\mathrm{gs}}}$.
+  \item For every region $A \subseteq [D] \times [2^D]$ and every $P_0 : A \to \cP$,
+  \[
+    \expval{\Pi_{A, P_0}}{\Psi} = \expval{\Pi_{A, P_0}}{\Psi_{\mathrm{gs}}} = \frac{\delta^{2|P_0|}}{(1 + 3\delta^2)^{|A|}},
+  \]
+  and hence $\expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi} = \expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi_{\mathrm{gs}}}$ for every region list $\cA$ and $\tau \in \N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)~Writing $\sigma(y) := \prod_{r=0}^{R-1} \tau_B(y^{(r)}) \in \{\pm 1\}$, we have $\sigma(y)^2 = 1$, and because $M$ vanishes for $y \neq y'$,
+\[
+  \bra{\Psi} M \ket{\Psi}
+  = \sum_{b, b', y} \sigma(y)^2\,\overline{\Psi_{\mathrm{gs}}(b, y)}\,M_{(b, y),(b', y)}\,\Psi_{\mathrm{gs}}(b', y)
+  = \bra{\Psi_{\mathrm{gs}}} M \ket{\Psi_{\mathrm{gs}}}.
+\]
+
+(2)~Each $\Pi_{A, P_0}$ is output-diagonal, so $\expval{\Pi_{A, P_0}}{\Psi} = \expval{\Pi_{A, P_0}}{\Psi_{\mathrm{gs}}}$ by~(1), and linearity yields equality for $H^{\mathrm{low}}(\cA, \tau)$. Expanding the $R$-fold tensor product $\ket{\Psi_{\mathrm{gs}}}$ into a single global Bell sum over $Q : [D] \times [2^D] \to \cP$ gives
+\[
+  \ket{\Psi_{\mathrm{gs}}} = \sum_{Q \in \cP^{D \times 2^D}} w_{\delta, D, 2^D}(Q)\,\ket{\Phi_Q}_{\mathrm{bulk}} \otimes \ket{V_Q}_{\mathrm{out}},
+\]
+where each $\ket{V_Q} = \bigotimes_{r=0}^{R-1} \ket{v_{Q^{(r)}}}$ is a unit vector. Because $\Pi_{A, P_0}\ket{\Phi_Q} = \ind[Q|_A = P_0]\ket{\Phi_Q}$ and $\{\ket{\Phi_Q}\}$ is orthonormal,
+\begin{align*}
+  \expval{\Pi_{A, P_0}}{\Psi_{\mathrm{gs}}}
+  &= \sum_{Q : Q|_A = P_0} w_{\delta, D, 2^D}(Q)^2 \|\ket{V_Q}\|^2 \\
+  &= \frac{\delta^{2|P_0|}}{(1 + 3\delta^2)^{D 2^D}} \sum_{Q' \in \cP^{([D]\times[2^D])\setminus A}} \delta^{2|Q'|}
+  = \frac{\delta^{2|P_0|}}{(1 + 3\delta^2)^{|A|}},
+\end{align*}
+since $\sum_{Q' \in \cP^S} c^{|Q'|} = (1 + 3c)^{|S|}$ for any finite set $S$ and $c \in \R$.
+\end{proof}
+
+\begin{proposition}[Cram\'er--Chernoff exponential tail bounds]
+\label{prop:chernoff}
+Let $1 \le k \le D$, $B \in \N$, and $\delta \in \R$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item \emph{(Section~8 $H^{\mathrm{low}}$ tail.)} If a region list $\cA$ and $\tau \in \N$ satisfy $6\delta^2 |A| \le \tau$ for every $A \in \cA$, then
+  \[
+    0 \le \expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi} \le \left(\frac{8}{9}\right)^{\tau}.
+  \]
+  \item \emph{(General high-fault weight tail.)} For any integers $N_{\mathrm{w}}, M \in \N$ with $D N_{\mathrm{w}} \ge 1$ and any $\delta > 0$ satisfying $\eta := 6 D N_{\mathrm{w}} \delta^2 \le 1$,
+  \[
+    \sum_{\substack{P \in \cP^{D \times N_{\mathrm{w}}} \\ |P| \ge M}} w_{\delta, D, N_{\mathrm{w}}}(P)^2 \le 2\,\eta^M = 2\,(6 D N_{\mathrm{w}} \delta^2)^M.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+First note the elementary bound $e^{1/2} \le 16/9$: since $1 - 1/4 \le e^{-1/4}$, we have $e^{1/4} \le 4/3$, and squaring gives $e^{1/2} \le 16/9$.
+
+(1)~If $\cA$ is empty, $H^{\mathrm{low}} = 0$ and the claim is trivial. Otherwise, by averaging, it suffices to prove $0 \le \expval{h_A^{\mathrm{low}}(\tau)}{\Psi} \le (8/9)^\tau$ for a single region $A$ with $6\delta^2|A| \le \tau$. By Proposition~\ref{prop:bulk-bell}(2), $\expval{h_A^{\mathrm{low}}(\tau)}{\Psi} = \sum_{|P| \ge \tau} \delta^{2|P|}/(1+3\delta^2)^{|A|} \ge 0$. For every $P \in \cP^A$ with $|P| \ge \tau$, we have $1 \le 2^{|P| - \tau}$, so
+\[
+  \expval{h_A^{\mathrm{low}}(\tau)}{\Psi}
+  \le \frac{2^{-\tau}}{(1 + 3\delta^2)^{|A|}} \sum_{P \in \cP^A} (2\delta^2)^{|P|}
+  = 2^{-\tau} \left(\frac{1 + 6\delta^2}{1 + 3\delta^2}\right)^{|A|}.
+\]
+Because $(1 + 3\delta^2)^2 = 1 + 6\delta^2 + 9\delta^4 \ge 1 + 6\delta^2$, we have $\frac{1 + 6\delta^2}{1 + 3\delta^2} \le 1 + 3\delta^2 \le e^{3\delta^2}$. Hence
+\[
+  \expval{h_A^{\mathrm{low}}(\tau)}{\Psi}
+  \le 2^{-\tau} e^{3\delta^2 |A|}
+  \le 2^{-\tau} e^{\tau / 2}
+  \le 2^{-\tau} \left(\frac{16}{9}\right)^{\tau}
+  = \left(\frac{8}{9}\right)^{\tau}.
+\]
+
+(2)~Set $z := \eta^{-1} \ge 1$. For every $P \in \cP^{D \times N_{\mathrm{w}}}$ with $|P| \ge M$, $1 \le \eta^M z^{|P|}$, so
+\[
+  \sum_{|P| \ge M} w_{\delta, D, N_{\mathrm{w}}}(P)^2
+  \le \frac{\eta^M}{(1 + 3\delta^2)^{D N_{\mathrm{w}}}} \sum_{P \in \cP^{D \times N_{\mathrm{w}}}} (z\delta^2)^{|P|}
+  = \eta^M \frac{(1 + 3 z \delta^2)^{D N_{\mathrm{w}}}}{(1 + 3\delta^2)^{D N_{\mathrm{w}}}}.
+\]
+Since $3 z \delta^2 = \frac{3\delta^2}{6 D N_{\mathrm{w}} \delta^2} = \frac{1}{2 D N_{\mathrm{w}}}$ and $(1 + 3\delta^2)^{D N_{\mathrm{w}}} \ge 1$,
+\[
+  \frac{(1 + 3 z \delta^2)^{D N_{\mathrm{w}}}}{(1 + 3\delta^2)^{D N_{\mathrm{w}}}}
+  \le \left(1 + \frac{1}{2 D N_{\mathrm{w}}}\right)^{D N_{\mathrm{w}}}
+  \le e^{1/2} \le \frac{16}{9} \le 2,
+\]
+yielding $\sum_{|P| \ge M} w_{\delta, D, N_{\mathrm{w}}}(P)^2 \le 2\,\eta^M$.
+\end{proof}
+
+% ==============================================================================
+\section{Frustration-Freeness and Rotated Bell Energy-Density Bound}
+\label{sec:energy}
+% ==============================================================================
+
+\subsection{Non-Negativity and Exact Frustration-Freeness}
+
+Observe first that for every Hermitian operator $\Lambda$ and orthogonal projector $P$ ($P^\dagger = P = P^2$), we have $\Lambda(I - P)\Lambda = ((I - P)\Lambda)^\dagger ((I - P)\Lambda)$, and similarly $\Lambda P^{(1)}_{0,j} \Lambda = (P^{(1)}_{0,j}\Lambda)^\dagger (P^{(1)}_{0,j}\Lambda)$. Since $\Lambda_{\ell, j}(\delta)$ is Hermitian and distinct shifted-EPR locations commute, every initialization term and every bulk or final gate propagation term of $H_{\mathrm{parent}}$ (for unitary gates $U_g \in U(4)$) has the positive-semidefinite form $A^\dagger A$. Thus $\expval{H_{\mathrm{parent}}}{\psi} \ge 0$ for every state $\ket{\psi}$, and to prove $\expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}} = 0$ it suffices to verify $A\ket{\Psi_{\mathrm{gs}}} = 0$ for each local factor $A$.
+
+\begin{proposition}[Universal non-negativity and exact frustration-freeness]
+\label{prop:ff}
+For every depth $D \ge 1$, every circuit $\mathcal{L}$ whose gates are all unitary ($U_g \in U(4)$), every $a \in \N$, every $\delta \in \R$, and every state $\ket{\psi}$, we have $\expval{H_{\mathrm{parent}}}{\psi} \ge 0$. Moreover, for the block-tiled circuit $\mathcal{L}_{D, k}$ with $1 \le k$, $k + 2 \le D$, and $a = 2^D$, the canonical ground state satisfies $\expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}} = 0$.
+\end{proposition}
+
+\begin{proof}
+Universal non-negativity follows immediately from the $A^\dagger A$ factorization above. For frustration-freeness of $\ket{\Psi_{\mathrm{gs}}} = \bigotimes_{r=0}^{R-1} \ket{\psi_{\mathrm{gs}}^{(r)}}$, every local term of $H_{\mathrm{parent}}$ acts inside a single block~$r$ (with all other blocks having unit norm), so it suffices to prove that every single-block factor $A$ annihilates $\ket{\psi_{\mathrm{gs}}}$.
+
+For any subset $S \subseteq [D] \times [2^k]$ of active shifted-EPR sites, applying $\prod_{u \in S} \Lambda_u(\delta)$ to $\ket{\psi_{\mathrm{gs}}}$ replaces $w_\delta(P)$ by the \emph{partial weight}
+\begin{equation}
+\label{eq:partial-weight}
+  w_{\delta, S}(P) := (1 + 3\delta^2)^{-D 2^{k-1}} \delta^{|S|} \delta^{|\{u \notin S : P(u) \neq I\}|},
+\end{equation}
+which is independent of the Bell labels $\{P(u) : u \in S\}$. Indeed, at each $u \in S$, $\Lambda_u(\delta)$ multiplies $\ket{\Phi_I}$ by $\delta$ and $\ket{\Phi_p}$ ($p \neq I$) by~$1$, equalizing all four labels at site~$u$ to a common factor~$\delta$. Define $\ket{\psi_{\mathrm{part}}(S)} := \sum_P w_{\delta, S}(P) \ket{\Phi_P} \otimes \ket{v_P}$. Directly from~\eqref{eq:bell-pauli}, all $a, b, c, d \in \F_2$ satisfy the $2$-qubit teleportation contraction identity
+\begin{equation}
+\label{eq:bell-contract}
+  \sum_{p \in \cP} \braket{a, b}{\Phi_p}\, (p_B)_{c, d} = \sqrt{2}\,\delta_{a, d}\,\delta_{b, c}.
+\end{equation}
+We verify annihilation on each of the three families of local terms:
+
+\emph{1. Initialization terms.} Fix $u \in [2^k]$ and $S = \{(0, u)\}$. Write $P = (p, P_{\mathrm{ext}})$ where $p = P(0, u)$ and $P_{\mathrm{ext}}$ specifies all sites outside~$S$, and factor $P_{0, B} = (p_B)_{\{u\}} \otimes P_{0, \mathrm{ext}}$. Since $\ket{0^{2^k}}$ initializes wire~$u$ to $\ket{0}$, the amplitude of $\ket{v_P}$ at output~$y$ expands linearly in the wire-$u$ matrix element $(p_B)_{c, 0}$ (summed over $c \in \F_2$) multiplied by a coefficient $G_u(P_{\mathrm{ext}}, c, y)$ independent of~$p$. Since $w_{\delta, S}(P)$ is also independent of~$p$, summing over $p \in \cP$ yields
+\[
+  \sum_{p \in \cP} \braket{b(0, u, 0), b(0, u, 1)}{\Phi_p}\,(p_B)_{c, 0}
+  = \sqrt{2}\,\delta_{b(0, u, 0), 0}\,\delta_{b(0, u, 1), c}
+\]
+by~\eqref{eq:bell-contract}. Consequently $\psi_{\mathrm{part}}(S)(b, y) = 0$ whenever $b(0, u, 0) = 1$, proving $P^{(1)}_{0, u}\Lambda_{0, u}(\delta)\ket{\psi_{\mathrm{gs}}} = 0$.
+
+\emph{2. Bulk propagation terms ($\ell + 1 < D$).} Fix a gate $g = (j_1, j_2, U_g) \in L^{\mathrm{blk}}_{k, \ell}$ and set $S = \{(\ell, j_1), (\ell, j_2), (\ell+1, j_1), (\ell+1, j_2)\}$. Because $L^{\mathrm{blk}}_{k, \ell}$ is wire-partitioning, the layer unitary factors as $W^{\mathrm{blk}}_\ell = M_{\mathrm{ext}} \otimes (U_g)_{\{j_1, j_2\}}$, where $M_{\mathrm{ext}}$ acts only on $J^c := [2^k] \setminus \{j_1, j_2\}$. Split $\ket{v_P}$ across layer~$\ell$ as
+\[
+  \ket{v_P} = V_{\mathrm{post}}(P_{\mathrm{ext}})\,P_{\ell+1, B}\,W^{\mathrm{blk}}_\ell\,P_{\ell, B}\,\ket{\phi_{\mathrm{pre}}(P_{\mathrm{ext}})},
+\]
+where $\ket{\phi_{\mathrm{pre}}}$ depends only on layers $< \ell$ and $V_{\mathrm{post}}$ depends only on layers $> \ell$ (including $W^{\mathrm{blk}}_{\ell+1}$). Writing $p_1 = P(\ell, j_1)$, $p_2 = P(\ell, j_2)$, $q_1 = P(\ell+1, j_1)$, $q_2 = P(\ell+1, j_2)$ and factoring $P_{\ell, B} = P_{\ell, \mathrm{ext}} \otimes (p_{1, B} \otimes p_{2, B})$ and $P_{\ell+1, B} = P_{\ell+1, \mathrm{ext}} \otimes (q_{1, B} \otimes q_{2, B})$, the matrix element of $P_{\ell+1, B} W^{\mathrm{blk}}_\ell P_{\ell, B}$ on wires $\{j_1, j_2\}$ from $(u_1, u_2)$ to $(w_1, w_2)$ is
+\[
+  \sum_{a_1, a_2, c_1, c_2 \in \F_2} (q_{1, B})_{w_1, c_1}(q_{2, B})_{w_2, c_2}\,(U_g)_{(c_1, c_2), (a_1, a_2)}\,(p_{1, B})_{a_1, u_1}(p_{2, B})_{a_2, u_2},
+\]
+while on $J^c$ it equals $P_{\ell+1, \mathrm{ext}} M_{\mathrm{ext}} P_{\ell, \mathrm{ext}}$, independent of $(p_1, p_2, q_1, q_2)$. Write
+\begin{align*}
+  b_0 &:= \bigl(b(\ell, j_1, 0),\, b(\ell, j_2, 0)\bigr), &
+  b_1 &:= \bigl(b(\ell, j_1, 1),\, b(\ell, j_2, 1)\bigr), \\
+  b'_0 &:= \bigl(b(\ell+1, j_1, 0),\, b(\ell+1, j_2, 0)\bigr), &
+  b'_1 &:= \bigl(b(\ell+1, j_1, 1),\, b(\ell+1, j_2, 1)\bigr).
+\end{align*}
+Multiplying by the four Bell amplitudes at~$S$ and summing over $p_1, p_2, q_1, q_2 \in \cP$ via four applications of~\eqref{eq:bell-contract} produces
+\[
+  4\,\delta_{b_{0,1}, u_1}\,\delta_{b_{1,1}, a_1}\,\delta_{b_{0,2}, u_2}\,\delta_{b_{1,2}, a_2}\,
+  \delta_{b'_{0,1}, c_1}\,\delta_{b'_{1,1}, w_1}\,\delta_{b'_{0,2}, c_2}\,\delta_{b'_{1,2}, w_2}.
+\]
+Summing over $(a_1, a_2, c_1, c_2)$ pins $(u_1, u_2) = b_0$ and $(w_1, w_2) = b'_1$ while collapsing the $(b_1, b'_0)$-dependence exclusively into $4\,(U_g)_{b'_0, b_1} = 8\,\braket{b_1, b'_0}{\Phi_{U_g}}$. Hence
+\[
+  \psi_{\mathrm{part}}(S)(b, y) = \braket{b_1, b'_0}{\Phi_{U_g}} \cdot F_{\mathrm{bulk}}(b_{\mathrm{rest}}, b_0, b'_1, y)
+\]
+for a function $F_{\mathrm{bulk}}$ completely independent of the four Choi qubits $(b_1, b'_0)$. Because $U_g \in U(4)$, $\ket{\Phi_{U_g}}$ is a unit vector, so applying $P^{\mathrm{Choi}}_{\ell, g} = \ketbra{\Phi_{U_g}}{\Phi_{U_g}} \otimes I_{\mathrm{rest}}$ reproduces $\ket{\psi_{\mathrm{part}}(S)}$ identically: $(I - P^{\mathrm{Choi}}_{\ell, g})\ket{\psi_{\mathrm{part}}(S)} = 0$.
+
+\emph{3. Final propagation terms ($\ell = D - 1$).} Since $k + 2 \le D$, every gate $g = (j_1, j_2, I_2) \in L^{\mathrm{blk}}_{k, D-1}$ satisfies $U_g = I_2$, so $W^{\mathrm{blk}}_{D-1} = I$ and $\ket{v_P} = P_{D-1, B}\ket{\phi_{\mathrm{pre}}(P_{\mathrm{ext}})}$. Set $S = \{(D-1, j_1), (D-1, j_2)\}$, write $p_1 = P(D-1, j_1)$, $p_2 = P(D-1, j_2)$, $b_0 := (b(D-1, j_1, 0), b(D-1, j_2, 0))$, $b_1 := (b(D-1, j_1, 1), b(D-1, j_2, 1))$, and split $y = (y_{\mathrm{ext}}, y_{j_1}, y_{j_2})$. Expanding $P_{D-1, B} = P_{D-1, \mathrm{ext}} \otimes (p_{1, B} \otimes p_{2, B})$ and summing over $p_1, p_2 \in \cP$ via two applications of~\eqref{eq:bell-contract} produces $2\,\delta_{b_{0,1}, u_1}\,\delta_{b_{1,1}, y_{j_1}}\,\delta_{b_{0,2}, u_2}\,\delta_{b_{1,2}, y_{j_2}}$. Because $\delta_{b_{1,1}, y_{j_1}}\delta_{b_{1,2}, y_{j_2}} = 2\,\braket{b_1, (y_{j_1}, y_{j_2})}{\Phi_{I_2}}$, we obtain
+\[
+  \psi_{\mathrm{part}}(S)(b, y) = \braket{b_1, (y_{j_1}, y_{j_2})}{\Phi_{I_2}} \cdot F_{\mathrm{fin}}(b_{\mathrm{rest}}, b_0, y_{\mathrm{ext}})
+\]
+with $F_{\mathrm{fin}}$ independent of $(b_1, y_{j_1}, y_{j_2})$. Since $\ket{\Phi_{I_2}}$ is a unit vector, $(I - P^{\mathrm{Choi}}_{D-1, g})\ket{\psi_{\mathrm{part}}(S)} = 0$.
+
+Every local factor annihilates $\ket{\Psi_{\mathrm{gs}}}$, proving $\expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}} = 0$.
+\end{proof}
+
+\subsection{Noiseless GHZ Output and Bell-Fault Support Bound}
+
+\begin{lemma}[Noiseless $\GHZ_+$ output and space-time fault support bound]
+\label{lem:support-bound}
+Let $1 \le k$ and $k + 1 \le D$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item For the all-identity bulk Bell configuration $P \equiv I$,
+  \[
+    \ket{v_I} = \ket{\GHZ_+} := \frac{1}{\sqrt{2}}\bigl(\ket{0^{2^k}} + \ket{1^{2^k}}\bigr).
+  \]
+  \item For every bulk Bell configuration $P : [D] \times [2^k] \to \cP$ and every output string $y \in \F_2^{2^k}$ with $v_P(y) \neq 0$,
+  \[
+    g_0(y) \le |P| + 1.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each $p \in \cP$, let $\mathrm{xbit}(p) \in \F_2$ be $1$ if $p \in \{X, XZ\}$ and $0$ if $p \in \{I, Z\}$; by~\eqref{eq:bell-pauli}, $p_B \ket{b} = \pm \ket{b \oplus \mathrm{xbit}(p)}$ for every $b \in \F_2$. Similarly, each layer $\ell \ge 1$ of~\eqref{eq:block-layers} is a permutation of computational basis states: $W^{\mathrm{blk}}_{s+1}\ket{x} = \ket{L_{k, s}(x)}$ for $0 \le s < k$, and $W^{\mathrm{blk}}_{s+1}\ket{x} = \ket{x}$ for $s \ge k$.
+
+For any $P$ and prefix length $1 \le t \le D$, let $\ket{\phi_t}$ be the state after the first $t$ layers $W^{\mathrm{blk}}_{t-1} P_{t-1, B} \cdots W^{\mathrm{blk}}_0 P_{0, B}\ket{0^{2^k}}$, and let $w_{< t} := |\{(\ell, u) : \ell < t \text{ and } P(\ell, u) \neq I\}|$. We prove by induction on $t \ge 1$ that there exist $\gamma_0, \gamma_1 \in \C$ and $u, v \in \F_2^{2^k}$ such that
+\begin{equation}
+\label{eq:prefix-inv}
+  \ket{\phi_t} = \gamma_0\ket{u} + \gamma_1\ket{v}, \qquad
+  S_{k, t-1}(v) = S_{k, t-1}(u) \oplus \mathbf{1}_k, \qquad
+  g_0\bigl(S_{k, t-1}(u)\bigr) \le w_{< t}.
+\end{equation}
+For $t = 1$: $P_{0, B}\ket{0^{2^k}} = \pm\ket{x_0}$ where $x_0(u) = \mathrm{xbit}(P(0, u))$ has Hamming weight $\le w_{< 1}$. Applying layer~$0$ (Hadamard on wire~$0$) yields $\gamma_0\ket{x_0} + \gamma_1\ket{x_0 \oplus e_0}$. By $\F_2$-linearity of $S_{k, 0}$ and Lemma~\ref{lem:dp-basic}(4)--(5),
+\[
+  S_{k, 0}(x_0 \oplus e_0) = S_{k, 0}(x_0) \oplus S_{k, 0}(e_0) = S_{k, 0}(x_0) \oplus \mathbf{1}_k,
+\]
+and since $x_0 = \bigoplus_{u : x_0(u)=1} e_u$, subadditivity gives $g_0(S_{k, 0}(x_0)) \le \sum_{u : x_0(u)=1} g_0(S_{k, 0}(e_u)) \le w_{< 1}$. When $P \equiv I$, $x_0 = 0$, $\gamma_0 = \gamma_1 = 2^{-1/2}$, and $u = 0, v = e_0$.
+
+For the inductive step $t \to t + 1$ ($t < D$): let $x_t(w) := \mathrm{xbit}(P(t, w))$, whose Hamming weight is at most the number of non-identity labels in layer~$t$. Applying $P_{t, B}$ multiplies each basis vector by $\pm 1$ and shifts $u, v$ by $\oplus x_t$; applying $W^{\mathrm{blk}}_t$ maps both strings by $L_{k, t-1}$ (if $t - 1 < k$) or the identity (if $t - 1 \ge k$). Setting $u' = W^{\mathrm{blk}}_t(u \oplus x_t)$ and $v' = W^{\mathrm{blk}}_t(v \oplus x_t)$, the definition of $S_{k, \cdot}$ gives $S_{k, t}(u') = S_{k, t-1}(u) \oplus S_{k, t-1}(x_t)$ and $S_{k, t}(v') = S_{k, t-1}(v) \oplus S_{k, t-1}(x_t) = S_{k, t}(u') \oplus \mathbf{1}_k$. By Lemma~\ref{lem:dp-basic}(4)--(5),
+\[
+  g_0\bigl(S_{k, t}(u')\bigr) \le g_0\bigl(S_{k, t-1}(u)\bigr) + g_0\bigl(S_{k, t-1}(x_t)\bigr) \le w_{< t} + \mathrm{wt}(x_t) \le w_{< t+1},
+\]
+preserving~\eqref{eq:prefix-inv}.
+
+At $t = D$, since $k + 1 \le D$ we have $D - 1 \ge k$, so $S_{k, D-1}$ is the identity map. Thus $\ket{v_P} = \gamma_0\ket{u} + \gamma_1\ket{v}$ with $v = u \oplus \mathbf{1}_k$ and $g_0(u) \le |P|$. In the noiseless case $P \equiv I$, $u$ remains $0$ throughout, so $v = \mathbf{1}_k$ and $\gamma_0 = \gamma_1 = 2^{-1/2}$, proving~(1). In general, any $y$ with $v_P(y) \neq 0$ equals either $u$ (giving $g_0(y) \le |P| \le |P| + 1$) or $u \oplus \mathbf{1}_k$ (giving $g_0(y) = g_1(u) \le g_0(u) + 1 \le |P| + 1$ by Lemma~\ref{lem:dp-basic}(1)--(2)), proving~(2).
+\end{proof}
+
+\subsection{Rotated Bell Energy-Density Upper Bound}
+
+\begin{theorem}[Exponential-in-$B$ energy-density bound]
+\label{thm:energy-density}
+Let $D, k, B \in \N$ satisfy $1 \le k$, $k + 2 \le D$, and $B \ge 2$, and let $\delta \in \R$ satisfy $0 < \delta \le 1$ and $6 D 2^k \delta^2 \le 1$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item For every final-layer gate $g_* \in L^{\mathrm{blk}}_{k, D-1}$ (which has $U_{g_*} = I_2$),
+  \[
+    \expval{h_{D-1, g_*}}{\psi_{\mathrm{flip}}} \le 8\,\bigl(6 D 2^k \delta^2\bigr)^{B - 2}.
+  \]
+  \item On the full $2^D$-wire system, $\expval{H_{\mathrm{parent}}}{\Psi} \le 2^{D-1} \cdot 8\,(6 D 2^k \delta^2)^{B-2}$, and dividing by $m_{\mathrm{terms}} = 2^D + D \cdot 2^{D-1} \ge 2^{D-1}$ yields
+  \[
+    \frac{\expval{H_{\mathrm{parent}}}{\Psi}}{m_{\mathrm{terms}}} \le 8\,\bigl(6 D 2^k \delta^2\bigr)^{B - 2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)~Fix a final-layer gate $g_* = (j_1, j_2, I_2)$ at $\ell = D - 1$, let $S_2 := \{(\ell, j_1), (\ell, j_2)\}$, $\Lambda_2 := \Lambda_{\ell, j_1}(\delta)\Lambda_{\ell, j_2}(\delta)$, and $\ket{\Psi_2} := \Lambda_2 \ket{\psi_{\mathrm{gs}}} = \ket{\psi_{\mathrm{part}}(S_2)}$. By Proposition~\ref{prop:ff}, $P^{\mathrm{Choi}}_{\ell, g_*}\ket{\Psi_2} = \ket{\Psi_2}$, and $\expval{h_{\ell, g_*}}{\psi_{\mathrm{flip}}} = \bigl\|(I - P^{\mathrm{Choi}}_{\ell, g_*})\Lambda_2\ket{\psi_{\mathrm{flip}}}\bigr\|_2^2$.
+
+Because $\Lambda_2$ is output-diagonal, $(\Lambda_2\ket{\psi_{\mathrm{flip}}})(b, y) = \tau_B(y)\Psi_2(b, y)$. Say a computational basis configuration $x = (b, y)$ is \emph{matched} if $b(\ell, j_1, 1) = y(j_1)$ and $b(\ell, j_2, 1) = y(j_2)$, and for $(a_1, a_2) \in \F_2^2$ let $z(x; a_1, a_2)$ denote the matched configuration obtained from $x$ by setting both $b(\ell, j_i, 1)$ and $y(j_i)$ to $a_i$ ($i = 1, 2$) while leaving all other qubits unchanged. Since $U_{g_*} = I_2$, the Choi projector $P^{\mathrm{Choi}}_{\ell, g_*}$ acts on any vector $\ket{\phi}$ by
+\[
+  (P^{\mathrm{Choi}}_{\ell, g_*}\ket{\phi})(x) = \begin{cases}
+    \displaystyle \frac{1}{4} \sum_{a_1, a_2 \in \F_2} \phi\bigl(z(x; a_1, a_2)\bigr) & \text{if } x \text{ is matched}, \\
+    0 & \text{otherwise}.
+  \end{cases}
+\]
+Substituting $\Psi_2(x) = (P^{\mathrm{Choi}}_{\ell, g_*}\ket{\Psi_2})(x)$ and abbreviating $z_{a_1, a_2} := z(x; a_1, a_2)$ gives, for every $x = (b, y)$,
+\[
+  \bigl((I - P^{\mathrm{Choi}}_{\ell, g_*})\Lambda_2\ket{\psi_{\mathrm{flip}}}\bigr)(x)
+  = \begin{cases}
+    \displaystyle \frac{1}{4} \sum_{a_1, a_2 \in \F_2} \bigl(\tau_B(y) - \tau_B(z_{a_1, a_2, \mathrm{out}})\bigr)\,\Psi_2(z_{a_1, a_2}) & \text{if } x \text{ is matched}, \\
+    0 & \text{otherwise}.
+  \end{cases}
+\]
+By Cauchy--Schwarz on the $4$-term sum, $\bigl|\frac{1}{4}\sum_{a_1, a_2} c_{a_1, a_2}\bigr|^2 \le \frac{1}{4}\sum_{a_1, a_2} |c_{a_1, a_2}|^2$. Now examine each term $(a_1, a_2)$ for a matched $x$:
+\begin{itemize}[leftmargin=2em]
+  \item The output strings $y$ and $z_{\mathrm{out}} := z(x; a_1, a_2)_{\mathrm{out}}$ differ at most on the two wires $\{j_1, j_2\}$, so $(z_{\mathrm{out}}, y)$ is a $2$-bit step.
+  \item If $g_0(z_{\mathrm{out}}) + 2 \le B$, then Proposition~\ref{prop:cut-sign}(2) implies $\tau_B(y) = \tau_B(z_{\mathrm{out}})$, so the term vanishes identically.
+  \item Otherwise, $B \le g_0(z_{\mathrm{out}}) + 1$, and $|\tau_B(y) - \tau_B(z_{\mathrm{out}})|^2 \le 4$, so $\frac{1}{4}|\tau_B(y) - \tau_B(z_{\mathrm{out}})|^2 \le 1$.
+\end{itemize}
+Summing over all matched $x$ gives
+\[
+  \expval{h_{\ell, g_*}}{\psi_{\mathrm{flip}}}
+  \le \sum_{x \text{ matched}} \sum_{a_1, a_2 \in \F_2} \ind\bigl[B \le g_0(z(x; a_1, a_2)_{\mathrm{out}}) + 1\bigr]\,\bigl|\Psi_2(z(x; a_1, a_2))\bigr|^2.
+\]
+The map $(x, (a_1, a_2)) \mapsto \bigl(z(x; a_1, a_2),\, (x_{\mathrm{out}}(j_1), x_{\mathrm{out}}(j_2))\bigr)$ is an involution on $\{\text{matched } x\} \times \F_2^2$. Reindexing by this bijection replaces the double sum by $4 \sum_{z \text{ matched}} \ind[B \le g_0(z_{\mathrm{out}}) + 1]\,|\Psi_2(z)|^2$, which is at most $4 \sum_{b, y} \ind[B \le g_0(y) + 1]\,|\Psi_2(b, y)|^2$.
+
+By Parseval over the orthonormal bulk Bell basis $\{\ket{\Phi_P}\}$ for each fixed $y$,
+\[
+  \sum_{b} |\Psi_2(b, y)|^2 = \sum_{P \in \cP^{D \times 2^k}} w_{\delta, S_2}(P)^2\, |v_P(y)|^2.
+\]
+Summing over $y$ with $B \le g_0(y) + 1$: by Lemma~\ref{lem:support-bound}(2), any $P$ with $|P| < B - 2$ has $g_0(y) \le |P| + 1 \le B - 2$ for every $y \in \supp(v_P)$, so its contribution vanishes identically. For $|P| \ge B - 2$, using $\sum_y |v_P(y)|^2 = 1$ and the inequality $w_{\delta, S_2}(P)^2 \le w_\delta(P)^2$ (which holds because $0 < \delta \le 1$ implies $\delta^{|S_2| + |\{u \notin S_2 : P(u) \neq I\}|} \le \delta^{|P|}$), we obtain via Proposition~\ref{prop:chernoff}(2) with $N_{\mathrm{w}} = 2^k$:
+\[
+  \expval{h_{\ell, g_*}}{\psi_{\mathrm{flip}}}
+  \le 4 \sum_{|P| \ge B - 2} w_\delta(P)^2
+  \le 4 \cdot 2\,(6 D 2^k \delta^2)^{B - 2}
+  = 8\,(6 D 2^k \delta^2)^{B - 2}.
+\]
+
+(2)~Split $H_{\mathrm{parent}} = H_{\mathrm{bulk}} + \sum_{g \in L_{D, k, D-1}} h_{D-1, g}$, where $H_{\mathrm{bulk}} := H_{\mathrm{in}} + \sum_{\ell=0}^{D-2} \sum_{g \in L_{D, k, \ell}} h_{\ell, g}$. Every term in $H_{\mathrm{bulk}}$ is output-diagonal and positive semidefinite; since $\expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}} = 0$ and the final layer is also positive semidefinite, $\expval{H_{\mathrm{bulk}}}{\Psi_{\mathrm{gs}}} = 0$, and Proposition~\ref{prop:bulk-bell}(1) forces $\expval{H_{\mathrm{bulk}}}{\Psi} = 0$. Each of the $2^{D-1}$ final-layer gates acts on a single block~$r_0$ of the product state $\ket{\Psi} = \bigotimes_r \ket{\psi_{\mathrm{flip}}^{(r)}}$ and therefore contributes at most $8(6 D 2^k \delta^2)^{B-2}$ by~(1). Summing over the $2^{D-1}$ gates and dividing by $m_{\mathrm{terms}} = 2^D + D \cdot 2^{D-1} \ge 2^{D-1}$ yields~(2).
+\end{proof}
+
+% ==============================================================================
+\section{Adversarial Output Separation via Holevo--Helstrom Duality}
+\label{sec:separation}
+% ==============================================================================
+
+Fix $1 \le k$, $k + 1 \le D$, $R := 2^{D-k}$, and $B \in \N$. On a single block of $2^k$ qubits, define $\ket{\GHZ_-} := \frac{1}{\sqrt{2}}(\ket{0^{2^k}} - \ket{1^{2^k}})$, which is orthogonal to $\ket{\GHZ_+}$, and define the two-outcome projective measurement $\Pi^{(1)} := \ketbra{\GHZ_-}{\GHZ_-}$ and $\Pi^{(0)} := I - \Pi^{(1)}$. On the $2^D$-qubit output register $\cH_{\mathrm{out}} \cong \bigotimes_{r=0}^{R-1} (\C^2)^{\otimes 2^k}$, define the \emph{strict-majority-$\ket{\GHZ_-}$ measurement projector}
+\begin{equation}
+\label{eq:maj-effect}
+  E_{\mathrm{maj}} := \sum_{\substack{s \in \{0, 1\}^R \\ 2|s| > R}} \bigotimes_{r=0}^{R-1} \Pi^{(s_r)},
+  \qquad |s| := \bigl|\{r \in [R] : s_r = 1\}\bigr|.
+\end{equation}
+Since the summands are mutually orthogonal Hermitian projectors, $E_{\mathrm{maj}}$ is an orthogonal projector and in particular a valid quantum measurement effect ($0 \le E_{\mathrm{maj}} \le I$).
+
+\begin{lemma}[Exact annihilation of the adversarial hull]
+\label{lem:adv-annihilate}
+Suppose $1 \le k$, $k + 1 \le D$, and $\varepsilon \cdot 2^k < 1/2$. Then $E_{\mathrm{maj}}\ket{v} = 0$ for every $\ket{v} \in \adv_\varepsilon(\mathcal{L}_{D, k}, 2^D)$, and consequently $\Tr(E_{\mathrm{maj}}\rho) = 0$ for every $\rho \in \cM_\varepsilon(\mathcal{L}_{D, k}, 2^D)$.
+\end{lemma}
+
+\begin{proof}
+Since $\ker(E_{\mathrm{maj}})$ is a $\C$-linear subspace, it suffices to show $E_{\mathrm{maj}}\ket{v} = 0$ for every generator $\ket{v} = E_D W_{D-1} E_{D-1} \cdots W_0 E_0 \ket{\xi}$ of $\adv_\varepsilon(\mathcal{L}_{D, k}, 2^D)$ with $a = 2^D$, fault sets $\sum_{\ell=0}^D |S_\ell| \le \varepsilon 2^D$, and $\supp(E_\ell) \subseteq S_\ell$. Because $a = 2^D$, the $2^D$-initialized vector $\ket{\xi}$ is a scalar multiple $\xi(0)\ket{0^{2^D}} = \xi(0)\bigotimes_{r=0}^{R-1} \ket{0^{2^k}}$. Both the circuit layers $W_\ell$ and the Pauli strings $E_\ell$ factor across the $R$ disjoint blocks, so $\ket{v} = \xi(0) \bigotimes_{r=0}^{R-1} \ket{\phi_r}$, where $\ket{\phi_r}$ is the noisy single-block execution on block~$r$.
+
+Let $T \subseteq [R]$ be the set of blocks containing at least one fault location in $\bigcup_{\ell=0}^D S_\ell$. Then
+\[
+  |T| \le \sum_{\ell=0}^D |S_\ell| \le \varepsilon \cdot 2^D = (\varepsilon \cdot 2^k)\, R < \frac{R}{2},
+\]
+so $2|T| < R$. Now consider any outcome string $s \in \{0, 1\}^R$ with $2|s| > R$: necessarily $|T| < |s|$, so there exists an \emph{untouched block} $r_0 \notin T$ with $s_{r_0} = 1$. On block $r_0$, every fault operator $E_\ell$ restricts to the identity $I^{\otimes 2^k}$, so by Lemma~\ref{lem:support-bound}(1) we have $\ket{\phi_{r_0}} = \ket{\GHZ_+}$. Because $s_{r_0} = 1$ and $\Pi^{(1)}\ket{\GHZ_+} = \ketbra{\GHZ_-}{\GHZ_-}\ket{\GHZ_+} = 0$, the $s$-th tensor projector annihilates $\ket{v}$. Summing over all $s$ with $2|s| > R$ gives $E_{\mathrm{maj}}\ket{v} = 0$. Finally, for any convex combination $\rho = \sum_j w_j \ketbra{\psi_j}{\psi_j} \in \cM_\varepsilon(\mathcal{L}_{D, k}, 2^D)$, we have $\Tr(E_{\mathrm{maj}}\rho) = \sum_j w_j \bra{\psi_j} E_{\mathrm{maj}} \ket{\psi_j} = 0$.
+\end{proof}
+
+\begin{lemma}[Majority-$\ket{\GHZ_-}$ acceptance on $\psi_{\mathrm{out}}$]
+\label{lem:flip-accept}
+Suppose $1 \le k$, $k + 1 \le D$, $2B + 2 \le \lfloor (k + 1)/2 \rfloor$, and $3 D 2^k \delta^2 \le 1/25$. Define the single-block $\ket{\GHZ_-}$ probability $p_{\mathrm{blk}} := \sum_{b} \bigl|\braket{\GHZ_-}{\psi_{\mathrm{flip}}(b, \cdot)}\bigr|^2 \in [0, 1]$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item $p_{\mathrm{blk}} \ge 24/25$;
+  \item $\Tr\bigl(E_{\mathrm{maj}}\,\psi_{\mathrm{out}}\bigr) = \sum_{s : 2|s| > R} \prod_{r=0}^{R-1} p_{\mathrm{blk}}^{s_r}(1 - p_{\mathrm{blk}})^{1 - s_r} \ge 1 - 2(1 - p_{\mathrm{blk}}) \ge 23/25$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Expanding $\ket{\psi_{\mathrm{flip}}}$ in the orthonormal bulk Bell basis $\{\ket{\Phi_P}\}$ gives $\braket{\GHZ_-}{\psi_{\mathrm{flip}}(b, \cdot)} = \sum_P \alpha_P \Phi_P(b)$, where $\alpha_P := w_\delta(P) \sum_y \overline{\GHZ_-(y)}\,\tau_B(y)\,v_P(y)$. By Parseval, $p_{\mathrm{blk}} = \sum_P |\alpha_P|^2 \ge |\alpha_I|^2$. For $P \equiv I$, Lemma~\ref{lem:support-bound}(1) gives $\ket{v_I} = \ket{\GHZ_+}$, and Proposition~\ref{prop:cut-sign}(1) gives $\tau_B(\mathbf{1}_k) = -\tau_B(0)$, so
+\[
+  \tau_B(y)\,v_I(y) = \tau_B(0)\,\GHZ_-(y) \qquad \forall\, y \in \F_2^{2^k}.
+\]
+Since $|\tau_B(0)| = 1$ and $\ket{\GHZ_-}$ is a unit vector, $|\alpha_I|^2 = w_\delta(I)^2 = (1 + 3\delta^2)^{-N}$ where $N := D 2^k \ge 1$. Writing $u := 3\delta^2 \ge 0$, we have $N u \le 1/25$, and hence $0 \le u \le 1/25 < 1$ because $N \ge 1$. Therefore $(1 + u)^{-1} \ge 1 - u > 0$ (as $(1 - u)(1 + u) = 1 - u^2 \le 1$), and Bernoulli's inequality yields $(1 - u)^N \ge 1 - N u$, whence
+\[
+  p_{\mathrm{blk}} \ge (1 + u)^{-N} \ge (1 - u)^N \ge 1 - N u \ge 1 - \frac{1}{25} = \frac{24}{25}.
+\]
+
+(2)~Because $\ket{\Psi} = \bigotimes_{r=0}^{R-1} \ket{\psi_{\mathrm{flip}}^{(r)}}$ is a product state across the $R$ blocks, each outcome projector $\bigotimes_{r=0}^{R-1} \Pi^{(s_r)}$ has expectation $\prod_{r=0}^{R-1} p_{\mathrm{blk}}^{s_r}(1 - p_{\mathrm{blk}})^{1 - s_r}$ on $\psi_{\mathrm{out}}$. Let $S = (S_0, \dots, S_{R-1})$ be i.i.d.\ $\mathrm{Bernoulli}(p_{\mathrm{blk}})$ random variables and $Z := \sum_{r=0}^{R-1} (1 - S_r)$ be the zero count, so $\mathbb{E}[Z] = R(1 - p_{\mathrm{blk}})$. Whenever $2|S| \le R$, we have $Z = R - |S| \ge R/2$. By Markov's inequality,
+\[
+  \Pr\bigl[2|S| \le R\bigr] \le \Pr\bigl[Z \ge R/2\bigr] \le \frac{\mathbb{E}[Z]}{R/2} = 2(1 - p_{\mathrm{blk}}).
+\]
+Therefore $\Tr(E_{\mathrm{maj}}\psi_{\mathrm{out}}) = 1 - \Pr[2|S| \le R] \ge 1 - 2(1 - p_{\mathrm{blk}}) \ge 1 - 2/25 = 23/25$.
+\end{proof}
+
+\begin{theorem}[Trace-distance separation $> 9/10$]
+\label{thm:trace-sep}
+Whenever $1 \le k$, $k + 1 \le D$, $2B + 2 \le \lfloor (k + 1)/2 \rfloor$, $3 D 2^k \delta^2 \le 1/25$, and $\varepsilon \cdot 2^k < 1/2$, we have
+\[
+  \Dtr\bigl(\psi_{\mathrm{out}},\, \rho\bigr) > \frac{9}{10}
+  \qquad \text{for every } \rho \in \cM_\varepsilon(\mathcal{L}_{D, k}, 2^D).
+\]
+\end{theorem}
+
+\begin{proof}
+By Holevo--Helstrom variational duality~\cite{Helstrom1969, Holevo1973}, every quantum measurement effect $0 \le P \le I$ satisfies $\operatorname{Re}\Tr\bigl(P(\psi_{\mathrm{out}} - \rho)\bigr) \le \Dtr(\psi_{\mathrm{out}}, \rho)$. Applying this to the orthogonal projector $P = E_{\mathrm{maj}}$ and substituting Lemmas~\ref{lem:adv-annihilate} and~\ref{lem:flip-accept}(2) gives
+\[
+  \Dtr(\psi_{\mathrm{out}}, \rho)
+  \ge \operatorname{Re}\Tr\bigl(E_{\mathrm{maj}}\psi_{\mathrm{out}}\bigr) - \operatorname{Re}\Tr\bigl(E_{\mathrm{maj}}\rho\bigr)
+  \ge \frac{23}{25} - 0 = \frac{23}{25} > \frac{9}{10}. \qedhere
+\]
+\end{proof}
+
+% ==============================================================================
+\section{Uniform Block-Height Schedule and Proof of Theorem~\ref{thm:main}}
+\label{sec:uniform}
+% ==============================================================================
+
+We now assemble Sections~\ref{sec:pebbling}--\ref{sec:separation} into a single circuit family $(\mathcal{L}_D)$ independent of the target inverse-power parameters $(c_1, c)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $C_0 > 0$, $\kappa > 1/2$, a schedule $\delta : \N \to \R$ with $0 < \delta(D) \le C_0 D^{-\kappa}$ for all $D \ge 1$, and a schedule $\varepsilon : \N \to \R$ with $\lim_{D \to \infty} \varepsilon(D) = 0$. Set
+\[
+  \alpha := \frac{\kappa - 1/2}{2} > 0.
+\]
+For each $D \in \N$, call a block height $k \in \N$ \emph{admissible at depth $D$} if
+\begin{equation}
+\label{eq:admissible}
+  1 \le k, \qquad
+  k + 2 \le D, \qquad
+  2^k \le D^{\alpha}, \qquad
+  |\varepsilon(D)| \cdot 2^k \le \frac{1}{4}.
+\end{equation}
+Define $k(D)$ to be the largest admissible integer $k < D$ if the set of admissible $k < D$ is nonempty (and $k(D) := 1$ as a fallback otherwise), and define the nonnegative cut radius
+\[
+  B(D) := \max\left(0,\, \left\lfloor \frac{k(D) - 3}{4} \right\rfloor\right) \in \N.
+\]
+For every $D$ where $1 \le k(D) \le D$, set $\mathcal{L}_D := \mathcal{L}_{D, k(D)}$, $\ket{\Psi_{\mathrm{gs}}(D)} := \ket{\Psi_{\mathrm{gs}}}$, and $\ket{\Psi(D)} := \ket{\Psi}$ at parameters $(D, k(D), B(D), \delta(D))$ (with arbitrary fallback for small $D < D_1$). Crucially, $k(D)$, $B(D)$, $\mathcal{L}_D$, $\ket{\Psi_{\mathrm{gs}}(D)}$, and $\ket{\Psi(D)}$ depend only on $(\kappa, \delta, \varepsilon)$ and \emph{not} on $(c_1, c)$.
+
+\medskip\noindent\textbf{Step 1: Unbounded growth of $k(D)$ and exponent splitting.}
+For any fixed integer $K \ge 1$, since $\alpha > 0$ and $\varepsilon(D) \to 0$, there exists $N(K) \ge K + 2$ such that $D^{-\alpha} \le 2^{-K}$ (i.e., $2^K \le D^\alpha$) and $|\varepsilon(D)| < (1/4) \cdot 2^{-K}$ for all $D \ge N(K)$. Thus $K$ is admissible at every depth $D \ge N(K)$, so the maximality of $k(D)$ guarantees that $k(D)$ is admissible at depth~$D$ and $k(D) \ge K$ for all $D \ge N(K)$.
+
+Moreover, whenever $D \ge 1$ and $k$ satisfies $2^k \le D^\alpha$, substituting $\delta(D) \le C_0 D^{-\kappa}$ and the algebraic identity $1 + \alpha - 2\kappa = -3\alpha$ yields
+\begin{equation}
+\label{eq:exp-split}
+  6 D 2^k \delta(D)^2
+  \le 6 C_0^2 D^{1 + \alpha - 2\kappa}
+  = \bigl(6 C_0^2 D^{-2\alpha}\bigr) \cdot D^{-\alpha}.
+\end{equation}
+
+\medskip\noindent\textbf{Step 2: Verification of Part~(1) above cutoff $D_1$.}
+Choose $N_{k11} := N(11)$ (so $k(D) \ge 11$ and $k(D)$ is admissible for all $D \ge N_{k11}$), choose $N_{\delta 1} \ge 1$ such that $D^{-\kappa} \le C_0^{-1}$ for all $D \ge N_{\delta 1}$ (ensuring $\delta(D) \le 1$), and choose $N_{\mathrm{small}} \ge 1$ such that $D^{-2\alpha} \le \frac{1}{25 \cdot 6 C_0^2}$ for all $D \ge N_{\mathrm{small}}$. Set $D_1 := \max(N_{k11}, N_{\delta 1}, N_{\mathrm{small}})$.
+
+For every $D \ge D_1$, $k(D) \ge 11$ is admissible, so $k(D) + 2 \le D$ (hence $D > 0$), every layer of $\mathcal{L}_D$ is wire-partitioning, and every gate $g$ in the final layer satisfies $U_g = I_2$. Both $\ket{\Psi_{\mathrm{gs}}(D)}$ and $\ket{\Psi(D)}$ are unit vectors; Proposition~\ref{prop:ff} gives $\expval{H_{\mathrm{parent}}}{\Psi_{\mathrm{gs}}(D)} = 0$ and $\expval{H_{\mathrm{parent}}}{\Psi(D)} \ge 0$; Proposition~\ref{prop:bulk-bell}(2) gives the exact i.i.d.\ Bell distribution on every region~$A$ and exact equality for $H^{\mathrm{low}}(\cA, \tau)$. Since $k(D) \ge 11$, we have $B(D) = \lfloor (k(D) - 3)/4 \rfloor \ge 2$ and
+\[
+  2 B(D) + 2 = 2\left\lfloor \frac{k(D) - 3}{4} \right\rfloor + 2 \le \frac{k(D) - 3}{2} + 2 = \frac{k(D) + 1}{2},
+\]
+so $2 B(D) + 2 \le \lfloor (k(D) + 1)/2 \rfloor$ (as the left-hand side is an integer). By~\eqref{eq:exp-split} and $D^{-\alpha} \le 1$, we have $6 D 2^{k(D)} \delta(D)^2 \le 1/25$, hence $3 D 2^{k(D)} \delta(D)^2 \le 1/25$, while admissibility gives $\varepsilon(D) 2^{k(D)} \le |\varepsilon(D)| 2^{k(D)} \le 1/4 < 1/2$. Theorem~\ref{thm:trace-sep} therefore gives $\Dtr(\psi_{\mathrm{out}}(D), \rho) > 9/10$ for every $\rho \in \cM_{\varepsilon(D)}(\mathcal{L}_D, 2^D)$.
+
+\medskip\noindent\textbf{Step 3: Verification of Part~(2) for arbitrary $c_1, c > 0$.}
+Given $c_1 > 0$ and $c > 0$, define
+\[
+  M := \left\lceil \frac{c + 1}{\alpha} \right\rceil + 1,
+  \qquad
+  K_{\mathrm{target}} := \max\bigl(11,\, 4(M + 2) + 3\bigr),
+\]
+so $M\alpha \ge c + 1$. Choose $N_{K_M} := N(K_{\mathrm{target}})$, choose $N_{c_1} \ge 1$ such that $D^{-1} \le c_1 / 16$ for all $D \ge N_{c_1}$ (so $8 D^{-1} \le c_1 / 2 < c_1$), and choose $N_{\mathrm{low}} \ge 1$ such that $(8/9)^D < c_1 D^{-c}$ for all $D \ge N_{\mathrm{low}}$. (Explicitly, setting $\gamma := \ln(9/8) > 0$, $m_0 := \lceil c \rceil + 2 \ge c + 1$, and $K_0 := (m_0 / \gamma)^{m_0}$, the inequality $x \le e^x$ at $x = \gamma D / m_0$ yields $(8/9)^D \le K_0 D^{-m_0} \le K_0 D^{-1} D^{-c} < c_1 D^{-c}$ once $D^{-1} \le c_1 / (2 K_0)$.) Set
+\[
+  D_0 := \max\bigl(D_1,\, N_{K_M},\, N_{c_1},\, N_{\mathrm{low}}\bigr).
+\]
+Now let $D \ge D_0$. Then $k(D) \ge K_{\mathrm{target}} \ge 11$ is admissible, whence $B(D) \ge 2$ and
+\[
+  B(D) - 2 = \left\lfloor \frac{k(D) - 3}{4} \right\rfloor - 2 \ge \left\lfloor \frac{4(M + 2)}{4} \right\rfloor - 2 = M.
+\]
+Since $D \ge D_1$, we have $\delta(D) \le 1$ and $6 C_0^2 D^{-2\alpha} \le 1/25 \le 1$, so~\eqref{eq:exp-split} yields $6 D 2^{k(D)} \delta(D)^2 \le D^{-\alpha} \le 1$. Applying Theorem~\ref{thm:energy-density}(2) and $M\alpha \ge c + 1$ gives
+\begin{align*}
+  \frac{\expval{H_{\mathrm{parent}}}{\Psi(D)}}{m_{\mathrm{terms}}}
+  &\le 8\,\bigl(6 D 2^{k(D)} \delta(D)^2\bigr)^{B(D) - 2}
+  \le 8\, D^{-\alpha(B(D) - 2)} \\
+  &\le 8\, D^{-M\alpha}
+  \le (8 D^{-1})\, D^{-c}
+  < c_1 D^{-c}.
+\end{align*}
+Finally, for any region list $\cA$ and $\tau \in \N$ with $6\delta(D)^2 |A| \le \tau$ ($A \in \cA$) and $D \le \tau$, Proposition~\ref{prop:chernoff}(1) and $D \ge N_{\mathrm{low}}$ give
+\[
+  0 \le \expval{H^{\mathrm{low}}(\cA, \tau)}{\Psi(D)}
+  \le \left(\frac{8}{9}\right)^{\tau}
+  \le \left(\frac{8}{9}\right)^{D}
+  < c_1 D^{-c}. \qedhere
+\]
+\end{proof}
+
+% ==============================================================================
+\section{Machine-Checked Lean~4 Formalization}
+\label{sec:lean}
+% ==============================================================================
+
+The main theorem (Theorem~\ref{thm:main}) and the principal quantitative estimates supporting its proof are machine-checked in Lean~4 using toolchain \code{leanprover/lean4:v4.35.0} and Mathlib commit \sha{56a005855ea17e0b0958f73ec801ae140b0a1679} in the Lean package \texttt{TruthMines.\allowbreak Results.\allowbreak ABN24SuperpolynomialBarrier}~\cite{TruthMinesABN24}. The formalization is pinned at commit \sha{eaa7757dafb6e174e42697e805075bbd2acd4f3a} (package tree SHA \sha{4f87697a159b523918f0731602b3f66d76953a98}) and comprises $9$ package modules totaling $10{,}675$ lines, together with $2$ directly imported shared core modules totaling $805$ lines from \code{TruthMines.Core}. Explanatory interpretations (such as interpreting $g_a$ as a minimum over arbitrary fault histories), literature comparisons, and minor expository reformulations are not separately asserted as formal theorems.
+
+\subsection{Verification Summary and Axiom Audit}
+
+A clean build of the entry-point module \texttt{TruthMines.\allowbreak Results.\allowbreak ABN24SuperpolynomialBarrier.\allowbreak Solution} at pinned commit \sha{eaa7757dafb6e174e42697e805075bbd2acd4f3a} completes with zero errors and zero warnings. Static inspection across all $9$ package files and $2$ directly imported core files confirms zero occurrences of \code{sorry}, \code{admit}, custom \code{axiom}, \code{native_decide}, \code{@[extern]}, \code{implemented_by}, or \code{unsafe}. Running \texttt{\#check} and \texttt{\#print axioms} on the exported theorem yields:
+\begin{quote}\footnotesize\ttfamily\raggedright
+TruthMines.Results.ABN24SuperpolynomialBarrier.\allowbreak abn24\_superpolynomial\_soundness\_barrier :\\
+\quad TruthMines.Results.ABN24SuperpolynomialBarrier.\allowbreak Claim.abn24\_superpolynomial\_soundness\_barrier\\[4pt]
+'TruthMines.Results.ABN24SuperpolynomialBarrier.\allowbreak abn24\_superpolynomial\_soundness\_barrier'\\
+\quad depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{quote}
+These are exclusively the three standard axioms of Lean~4's classical logic kernel.
+
+\subsection{Paper-to-Lean Declaration Map}
+
+Table~\ref{tab:lean-map} lists the verified public Lean~4 declarations establishing the model definitions, intermediate theorems, and main result of this paper. Package declarations live in the namespace \texttt{TruthMines.\allowbreak Results.\allowbreak ABN24SuperpolynomialBarrier}, and shared core declarations live in \texttt{TruthMines.\allowbreak Core.\allowbreak InformationTheory.\allowbreak Quantum} and \texttt{TruthMines.\allowbreak Core.\allowbreak OperatorTheory.\allowbreak ManyBody.\allowbreak Kitaev}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Verified public Lean~4 declarations establishing the model and results ($9$ package modules, $10{,}675$ lines, plus $2$ directly imported core modules totaling $805$ lines).}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} @{}}
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Module (Lines)} & \textbf{Verified Public Declarations} \\
+\midrule
+Defs.~\ref{def:bell}--\ref{def:adv} (Model) & \code{Statement.lean} ($361$) & \code{ABNBellLabel}, \code{ABNBellLabel.vec}, \code{abnBellProj}, \code{abnLambda}, \code{abnHIn}, \code{ABNTwoQubitGate}, \code{IsWirePartitionLayer}, \code{abnGatePropTerm}, \code{abnHParent}, \code{abnTermCount}, \code{abnRegionBellProj}, \code{abnHLow}, \code{abnOutputState}, \code{ABNInitValid}, \code{abnNoisyCircuitApply}, \code{ABN24AdvSubspace}, \code{IsABN24NoisyMixed} \\
+Theorem~\ref{thm:main} (Claim) & \code{Statement.lean} ($361$) & \texttt{Claim.abn24\_\allowbreak superpolynomial\_\allowbreak soundness\_barrier} \\
+Theorem~\ref{thm:main} (Export) & \code{Solution.lean} ($18$) & \texttt{abn24\_\allowbreak superpolynomial\_\allowbreak soundness\_barrier} \\
+Lemma~\ref{lem:dp-basic} & \code{TreePebblingBarrier.lean} ($1{,}446$) & \code{dpPair}, \code{treeMu}, \code{dp_diff_le_one}, \code{treeMu_succ_eq}, \code{dpBit_add_le}, \code{dp0_add_le}, \code{treeMu_add_le}, \texttt{dp0\_cnotTreeSuffixX\_\allowbreak singleBit\_le\_one} \\
+Theorem~\ref{thm:pebbling} & \code{TreePebblingBarrier.lean} ($1{,}446$) & \code{tree_pebbling_barrier}, \code{twoBitWalk_treeMu_barrier} \\
+Proposition~\ref{prop:cut-sign} & \code{TreePebblingBarrier.lean} ($1{,}446$) & \code{not_lowMuReach_compl}, \code{treeCutSign}, \code{treeCutSign_compl}, \texttt{treeCutSign\_eq\_of\_\allowbreak twoBitStep\_of\_dp0\_le} \\
+Section~\ref{sec:block} (Circuit/States) & \code{BlockCircuitAndState.lean} ($1{,}134$) & \code{abnTreeLayers}, \texttt{isWirePartitionLayer\_\allowbreak abnTreeLayers}, \texttt{abnTermCount\_\allowbreak abnTreeLayers}, \texttt{finalLayer\_\allowbreak abnTreeLayers\_eq\_one}, \code{abnGroundState}, \texttt{isUnitVec\_\allowbreak abnGroundState}, \code{abnFlipState}, \code{isUnitVec_abnFlipState} \\
+Proposition~\ref{prop:bulk-bell} & \code{BulkBellDistribution.lean} ($961$) & \texttt{expVal\_abnFlipState\_\allowbreak eq\_of\_isOutDiag}, \texttt{expVal\_abnRegionBellProj\_\allowbreak abnGroundState}, \texttt{expVal\_abnRegionBellProj\_\allowbreak abnFlipState}, \texttt{expVal\_abnHLow\_\allowbreak abnFlipState\_eq} \\
+Proposition~\ref{prop:chernoff} & \code{BulkBellDistribution.lean} ($961$) & \code{expVal_abnHLow_bounds}, \texttt{sum\_blockBellWeight\_\allowbreak sq\_filter\_le} \\
+Proposition~\ref{prop:ff} & \texttt{FrustrationFree\allowbreak GroundState.lean} ($3{,}377$) & \code{expVal_abnHParent_nonneg}, \texttt{expVal\_abnHParent\_\allowbreak abnGroundState} ($a = 2^D$) \\
+Lemma~\ref{lem:support-bound} & \code{RotatedBellEnergy.lean} ($1{,}645$) & \code{blockBellCircuitVec_bI}, \texttt{dp0\_le\_bellWeight\_\allowbreak add\_one\_of\_\allowbreak blockBellCircuitVec\_ne\_zero} \\
+Theorem~\ref{thm:energy-density} & \code{RotatedBellEnergy.lean} ($1{,}645$) & \texttt{expVal\_abnGatePropTerm\_\allowbreak final\_blockFlipState\_le}, \texttt{expVal\_abnHParent\_\allowbreak abnFlipState\_le}, \texttt{energy\_density\_abnHParent\_\allowbreak abnFlipState\_le} \\
+Lemma~\ref{lem:adv-annihilate} & \texttt{AdversarialTrace\allowbreak Separation.lean} ($1{,}288$) & \texttt{isQuantumEffect\_\allowbreak abnMajGHZMinusEffect}, \texttt{abnMajGHZMinusEffect\_\allowbreak mulVec\_advSubspace\_eq\_zero}, \texttt{hsInner\_abnMajGHZMinusEffect\_\allowbreak noisyMixed\_eq\_zero} \\
+Lemma~\ref{lem:flip-accept} & \texttt{AdversarialTrace\allowbreak Separation.lean} ($1{,}288$) & \texttt{hsInner\_abnBlockOutcomeProj\_\allowbreak abnOutputState}, \texttt{blockGHZMinusProb\_ge\_\allowbreak twentyfour\_twentyfifths}, \code{iid_majority_prob_ge} \\
+Theorem~\ref{thm:trace-sep} & \texttt{AdversarialTrace\allowbreak Separation.lean} ($1{,}288$) & \texttt{traceDistance\_abnOutputState\_\allowbreak gt\_nine\_tenths} \\
+Section~\ref{sec:uniform} (Assembly) & \code{UniformCircuitBarrier.lean} ($445$) & \code{uniformCircuitBarrier} \\
+Holevo--Helstrom duality & \texttt{TruthMines/Core/\allowbreak InformationTheory/\allowbreak Quantum/\allowbreak TraceDistance.lean} ($646$) & \code{traceDistance}, \texttt{re\_hsInner\_effect\_sub\_\allowbreak le\_traceDistance} \\
+Qubit basis type & \texttt{TruthMines/Core/\allowbreak OperatorTheory/\allowbreak ManyBody/Kitaev/\allowbreak SupportedOperators.lean} ($159$) & \code{Qubits} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

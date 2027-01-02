@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "feedback-arc-sets-degree-four-girth-four",
+  "title": "A nine-vertex witness for feedback arc sets at degree and girth four",
+  "problem_id": "arXiv:2501.06935v3, Problem 3 (degree-four witness)",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.FeedbackArcSets.Statement",
+      "claim": "TruthMines.Combinatorics.FeedbackArcSets.Claim.exists_orgraph_degree_four_girth_four_fas_gt_quarter",
+      "role": "example"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.FeedbackArcSets.Proof.Witness"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2501.06935v3",
+      "locator": "Problem 3, p. 28"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/812",
+      "locator": "Original Lean formalization, merged in 358037b06a8436849121665da0102871ee382de0"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/6a257152b6a65193e8ec1ccada28a7eadce61df8/TruthMines/Results/FeedbackArcSetDegreeGirth",
+      "locator": "Statement.lean, Witness.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Gregory Gutin",
+    "Mads Anker Nielsen",
+    "Anders Yeo",
+    "Yacong Zhou"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #812)"
+  ]
+}
