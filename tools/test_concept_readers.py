@@ -133,6 +133,52 @@ class Readers(unittest.TestCase):
         self.assertEqual(claim["theorem_name"], THM)
         self.assertTrue(claim["proved"])
 
+    def test_markdown_summarizes_unchanged_passing_downstream_concepts(self):
+        alpha_owner = "TruthMines.Algebra.Alpha"
+        alpha_prefix = alpha_owner.replace(".", "/")
+        alpha_s, alpha_t = f"{alpha_prefix}/Statement.lean", f"{alpha_prefix}/Theorem.lean"
+        zeta_owner = "TruthMines.Topology.Zeta"
+        zeta_prefix = zeta_owner.replace(".", "/")
+        zeta_s, zeta_t = f"{zeta_prefix}/Statement.lean", f"{zeta_prefix}/Theorem.lean"
+        huge_body = " ∧ ".join(f"(Nat.succ {i} = {i + 1})" for i in range(400))
+        rows = [
+            dict(file=alpha_s, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{alpha_owner}.Claim.big": huge_body}, theorems=[]),
+            dict(file=alpha_t, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{alpha_owner}.big": huge_body}, theorems=[f"{alpha_owner}.big"]),
+            dict(file=zeta_s, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{zeta_owner}.Claim.main": "True"}, theorems=[]),
+            dict(file=zeta_t, passed=True, mode="lake-compiled", errors=[],
+                 claim_bodies={f"{zeta_owner}.main": "True"}, theorems=[f"{zeta_owner}.main"]),
+        ]
+        # Changed late-alphabet concept must render in full without being truncated behind unchanged concepts.
+        data = build_claim_audit_data(rows, changed_files=[zeta_s, zeta_t], downstream_files=[alpha_s, alpha_t])
+        view = render_claim_audit_markdown(data, max_bytes=2000)
+        self.assertIn(f"### `{zeta_prefix}/`", view)
+        self.assertIn(f"{zeta_owner}.main", view)
+        self.assertIn("## Unchanged Downstream Packages (All Passed)", view)
+        self.assertIn(f"`{alpha_prefix}/`", view)
+        self.assertNotIn("Truncated to 2000 bytes", view)
+
+        # A failing unchanged downstream concept must still render in full detail.
+        failing_rows = [
+            dict(rows[0], passed=False, errors=["audit failed"]),
+            rows[1], rows[2], rows[3],
+        ]
+        fail_data = build_claim_audit_data(
+            failing_rows, changed_files=[zeta_s, zeta_t], downstream_files=[alpha_s, alpha_t]
+        )
+        fail_view = render_claim_audit_markdown(fail_data)
+        self.assertIn(f"### `{alpha_prefix}/`", fail_view)
+        self.assertIn("audit failed", fail_view)
+        self.assertLess(fail_view.index(f"### `{zeta_prefix}/`"), fail_view.index(f"### `{alpha_prefix}/`"))
+
+        # Metadata-only PR (changed_files=[]) still renders downstream concepts in full.
+        meta_data = build_claim_audit_data(rows[:2], changed_files=[], downstream_files=[alpha_s, alpha_t])
+        meta_view = render_claim_audit_markdown(meta_data)
+        self.assertIn(f"### `{alpha_prefix}/`", meta_view)
+        self.assertNotIn("## Unchanged Downstream Packages (All Passed)", meta_view)
+
     def test_audit_reconciles_across_shards(self):
         part1, part2 = self.root / "a.json", self.root / "b.json"
         part1.write_text(json.dumps(dict(changed=[P], downstream=[T], results=self.rows[1:])))
@@ -166,6 +212,16 @@ class Readers(unittest.TestCase):
         self.write("lakefile.toml", 'name = "probe"\n[[lean_lib]]\nname = "TruthMines"\nglobs = ["TruthMines.+"]\n')
         self.write("lean-toolchain", (Path(__file__).resolve().parents[1] / "lean-toolchain").read_text())
         bad = "TruthMines.Analysis.Wrong"
+        good_ind = "TruthMines.Analysis.InductivePred"
+        self.write("TruthMines/Analysis/InductivePred/Statement.lean",
+                   f"module\n@[expose] public section\n"
+                   f"inductive {good_ind}.Reach : Nat → Prop\n"
+                   f"  | base : {good_ind}.Reach 0\n"
+                   f"  | step {{n : Nat}} : {good_ind}.Reach n → {good_ind}.Reach (n + 1)\n"
+                   f"def {good_ind}.Claim.reachable : Prop := {good_ind}.Reach 1\n")
+        self.write("TruthMines/Analysis/InductivePred/Theorem.lean",
+                   f"module\npublic import {good_ind}.Statement\n"
+                   f"public theorem {good_ind}.reachable : {good_ind}.Claim.reachable := .step .base\n")
         self.write("TruthMines/Analysis/Wrong/Statement.lean",
                    f"module\n@[expose] public section\ndef {bad}.Claim.bound : Prop := True\n"
                    f"def {bad}.hidden : {bad}.Claim.bound := trivial\n"
@@ -174,15 +230,17 @@ class Readers(unittest.TestCase):
                    f"module\npublic import {bad}.Statement\npublic theorem {bad}.bound : True := trivial\n")
         leaked = "TruthMines/Analysis/Wrong/Proof/Leak.lean"
         self.write(leaked, f"module\npublic import {OWNER}.Proof.Step\n")
-        build = subprocess.run(["lake", "build", OWNER+".Theorem", bad+".Theorem", bad+".Proof.Leak"], cwd=self.root,
+        build = subprocess.run(["lake", "build", OWNER+".Theorem", good_ind+".Theorem", bad+".Theorem", bad+".Proof.Leak"], cwd=self.root,
                                capture_output=True, text=True, timeout=120)
         self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
         paths = [self.root / rel for rel in [S, T, "TruthMines/Analysis/Wrong/Statement.lean",
-                                             "TruthMines/Analysis/Wrong/Theorem.lean", leaked]]
+                                             "TruthMines/Analysis/Wrong/Theorem.lean", leaked,
+                                             "TruthMines/Analysis/InductivePred/Statement.lean",
+                                             "TruthMines/Analysis/InductivePred/Theorem.lean"]]
         for compiled in (True, False):
             with self.subTest(compiled=compiled):
                 rows = verify_files(paths, compiled=compiled, require_compiled=compiled)
-                self.assertEqual([r.passed for r in rows], [True, True, False, False, False],
+                self.assertEqual([r.passed for r in rows], [True, True, False, False, False, True, True],
                                  [r.errors for r in rows])
                 self.assertIn(CLAIM, rows[0].claim_bodies)
                 self.assertIn(THM, rows[1].claim_bodies)

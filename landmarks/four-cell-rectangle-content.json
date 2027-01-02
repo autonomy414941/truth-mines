@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "four-cell-rectangle-content",
+  "title": "Resolution of the four-cell rectangle-content conjecture with over-full pieces",
+  "problem_id": "Ruhollah Majdoddin (arXiv:2610.41622v1), Section 4.4, Section 4.8, and Section 5 Problem 3",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCell_discrete_trade_spectrum",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCell_midpoint_simultaneous_bound",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCell_no_trade_of_rectContent_zero",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.k4MinusDiagonal_no_trade",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCycle_no_trade_overfull",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCell_midpoint_log_rank_bound",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Statement",
+      "claim": "TruthMines.Combinatorics.FourCellRectangleContent.Claim.fourCell_continuous_mixture_trade_bound",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Proof.OrientedMixedFlattening"
+    },
+    {
+      "module": "TruthMines.Combinatorics.FourCellRectangleContent.Proof.RectangleContent"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2610.41622",
+      "locator": "Section 4.4, Section 4.8, and Section 5 Problem 3 (arXiv:2610.41622v1)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/343",
+      "locator": "Original Lean formalization, merged in f1c8f1ed9df412110a29f5ab5ed07f0103eb7fd9 (consolidated into TruthMines/Results/ in PR #1467, commit 9224c4686cba4d04bbdf4f442879cedaf4ceaf85)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/FourCellRectangleContent",
+      "locator": "Pre-migration snapshot (Statement.lean, OrientedMixedFlattening.lean, RectangleContent.lean, Solution.lean and README.md)"
+    }
+  ],
+  "posed_by": [
+    "Ruhollah Majdoddin"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #343, consolidated into Results in PR #1467)"
+  ]
+}

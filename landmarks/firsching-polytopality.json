@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "firsching-polytopality",
+  "title": "Polytopality of Firsching's 12-vertex neighborly 3-sphere F374225",
+  "problem_id": "Firsching (2017), Theorem 21(iv) and Question 4 (realizability of F374225)",
+  "questions": [
+    {
+      "module": "TruthMines.Geometry.NeighborlySpherePolytopality.Statement",
+      "claim": "TruthMines.Geometry.NeighborlySpherePolytopality.Claim.firschingF374225Polytopality",
+      "role": "example"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Geometry.NeighborlySpherePolytopality.Proof.Data"
+    },
+    {
+      "module": "TruthMines.Geometry.NeighborlySpherePolytopality.Proof.Combinatorics"
+    },
+    {
+      "module": "TruthMines.Geometry.NeighborlySpherePolytopality.Proof.Realization"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/s10107-017-1120-0",
+      "locator": "Mathematical Programming 166 (2017), 273–295, Theorem 21(iv) and Question 4"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/1508.02531v2",
+      "locator": "Theorem 21(iv) and Question 4 (F374225)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/7e1c33641d4d0cb00755cfedef7799fbb1709b14",
+      "locator": "Initial integer realization of F374225 (tomato414941)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/2c70b0adae0bbaa1c91e7c6b8ddaa8a7a335300c",
+      "locator": "Original Lean formalization (TruthMines/FirschingPolytopality, consolidated into Results in PR #1454)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/5123491e88b80be0274553ff3ff33287771ed1e5/TruthMines/Results/FirschingPolytopality",
+      "locator": "Statement.lean, Data.lean, Combinatorics.lean, ConvexGeometry.lean, Realization.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Moritz Firsching"
+  ],
+  "solved_by": [
+    "tomato414941"
+  ],
+  "formalized_by": [
+    "tomato414941 (commits f7914982d1, 2c70b0adae, 7b2a854d72; consolidated into Results in PR #1454)"
+  ]
+}

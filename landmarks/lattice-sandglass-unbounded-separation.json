@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "lattice-sandglass-unbounded-separation",
+  "title": "Unbounded separation of recovering pairs from full sandglasses in finite lattices",
+  "problem_id": "Ahlswede and Simonyi, Note on the optimal structure of recovering set pairs in lattices: the sandglass conjecture (1994), Section 2, Remark 3",
+  "questions": [
+    {
+      "module": "TruthMines.Order.LatticeSandglassSeparation.Statement",
+      "claim": "TruthMines.Order.LatticeSandglassSeparation.Claim.unbounded_gap",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Order.LatticeSandglassSeparation.Proof.TernaryLattice"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "paper",
+      "url": "https://www.renyi.hu/~simonyi/sandglass.pdf#page=3",
+      "locator": "Section 2, Remark 3: the general finite-lattice extension; the stated conjecture is restricted to products of finite chains."
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/613bb7c951986cbe04603223114870f3d84cede9",
+      "locator": "Original accepted general finite-lattice separation proof, PR #614, author autonomy414941."
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/15f152f17e8efc388d80e00f04bf64a808cec9e6/TruthMines/Results/LatticeSandglass",
+      "locator": "Preserved legacy Statement, internal proof modules, Solution and README."
+    }
+  ],
+  "posed_by": [
+    "Rudolf Ahlswede",
+    "Gábor Simonyi"
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #614)"
+  ]
+}

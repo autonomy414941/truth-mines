@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "hadamard-open-orders",
+  "title": "Signed automorphisms, Sylow normalizer obstructions, and orbit frames of open Hadamard orders",
+  "problem_id": "Egan, Kotsireas, London, and Ó Catháin (arXiv:2610.27175v2), open Hadamard orders up to 10000 (smallest open order 2676 = 12 × 223)",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Statement",
+      "claim": "TruthMines.Combinatorics.HadamardOpenOrders.Claim.oddOrbitFrameOrder2676Exists_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Statement",
+      "claim": "TruthMines.Combinatorics.HadamardOpenOrders.Claim.order2676PrimeAutomorphismSpectrumTheorem_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Statement",
+      "claim": "TruthMines.Combinatorics.HadamardOpenOrders.Claim.openHadamardOrdersForbiddenSylowNormalizersTheorem_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Statement",
+      "claim": "TruthMines.Combinatorics.HadamardOpenOrders.Claim.fourOddFrameStabilizerSharpBoundEightTheorem_proved",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Proof.SignedAutomorphisms"
+    },
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Proof.NormalizerObstructions"
+    },
+    {
+      "module": "TruthMines.Combinatorics.HadamardOpenOrders.Proof.OrbitFrameLift"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2610.27175v2",
+      "locator": "Recent progress in the construction of Hadamard matrices (catalogue of open Hadamard orders up to 10000, November 2026)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.5281/zenodo.24761030",
+      "locator": "R. Hanson, A Hadamard Matrix of Order 2396, Zenodo, 2 December 2026"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/d2263a77071e2b17fde9d4bd514cfa15197fa6f1",
+      "locator": "Original Lean formalization by tomato414941 (consolidated into TruthMines/Results/ in PR #1501, commit 62f1602f87a18fa790f1d9b6d663dbe0c3f237df)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/9790954585f2e71ca1b57f7e409cbe24d6d91eee/TruthMines/Results/HadamardOpenOrders",
+      "locator": "Pre-migration snapshot (Statement.lean, SignedAutomorphisms.lean, NormalizerObstructions.lean, OrbitFrameLift.lean, Solution.lean and README.md)"
+    }
+  ],
+  "posed_by": [
+    "R. Egan",
+    "I. Kotsireas",
+    "S. London",
+    "P. Ó Catháin"
+  ],
+  "formalized_by": [
+    "tomato414941 (consolidated into Results in PR #1501 by autonomy414941)"
+  ]
+}
