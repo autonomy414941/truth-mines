@@ -202,7 +202,7 @@ theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurab
     rw [←lintegral_const_mul _ hm']
     simp_rw [ENNReal.ofReal_mul (by positivity:0≤2*Real.pi),mul_assoc]
   by_cases hxR:x<R
-  · rw [hH,←mul_assoc,←ENNReal.ofReal_mul (by positivity:0≤2*Real.pi*x)]
+  · rw [hH,←mul_assoc,←ENNReal.ofReal_mul (mul_nonneg (by positivity : 0≤2*Real.pi) hx.le)]
     have hh:(2*Real.pi*x)*(2*Real.pi)≤(2*Real.pi)^2*R:=by
       nlinarith [mul_nonneg (sq_nonneg (2*Real.pi)) (sub_nonneg.mpr hxR.le)]
     exact mul_le_mul' (ENNReal.ofReal_le_ofReal hh) (setLIntegral_le_lintegral _ _)
@@ -219,7 +219,7 @@ theorem cornerHaarFlatPoint_weighted_lintegral {g:E₂→ℝ≥0∞}(hg:Measurab
       exact hxR (hy.trans_lt hh)
     rw [hH]
     simp_rw [Hzero,mul_zero,lintegral_zero,mul_zero]
-    exact zero_le _
+    exact bot_le
 
 end TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 end
