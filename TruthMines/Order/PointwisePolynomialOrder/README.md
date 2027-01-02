@@ -7,7 +7,7 @@ universal for polynomials with coefficients in
 $\{0,1\}\cup\mathbb Q_{\ge 2}$. The finite case works and suggests
 an alternative route to their graph universality theorem.
 
-**The answer is no.** [Solution.lean](Solution.lean) gives one
+**The answer is no.** [Theorem.lean](Theorem.lean) gives one
 countable partial order that fails to embed for **every** $0\le s<t$,
 even allowing **all nonnegative real coefficients**. The restriction
 on signs matters. [Hubička and Nešetřil, Theorem 2.4](https://arxiv.org/abs/1002.1633)
@@ -60,10 +60,10 @@ of the test order must be unbounded on the circle, regardless of signs.
 * [Statement.lean](Statement.lean) defines `Bounded`, `Atom`, `family`, `Test`, `Realizes`,
   `Allowed`, `Universal`, and declares `Claim.unbounded`, `Claim.no_embedding`, and
   `Claim.not_universal`.
-* [Pattern.lean](Pattern.lean) establishes countability of `Test` and extracts witnesses with a
-  gap. [Oscillation.lean](Oscillation.lean) constructs the roots while preserving the anchor.
-* [Disk.lean](Disk.lean) proves the degree-independent estimate.
-* [Solution.lean](Solution.lean) proves the disk obstruction `unbounded`, the
+* [the countable-pattern section](Proof/DiskOscillation.lean) establishes countability of `Test` and extracts witnesses with a
+  gap. [the alternating-sign section](Proof/DiskOscillation.lean) constructs the roots while preserving the anchor.
+* [the disk-estimate section](Proof/DiskOscillation.lean) proves the degree-independent estimate.
+* [Theorem.lean](Theorem.lean) proves the disk obstruction `unbounded`, the
   nonnegative-coefficient theorem `no_embedding`, and the exact negative answer `not_universal`.
   The latter even rules out maps that only preserve and reflect order without requiring
   injectivity.
@@ -71,3 +71,7 @@ of the test order must be unbounded on the circle, regardless of signs.
 This rules out the proposed polynomial route. The graph universality
 theorem itself and the separate Kneser normalization question are
 unaffected.
+
+## Migration and provenance
+
+This concept preserves the accepted proof of [PR #588](https://github.com/tomato414941/truth-mines/pull/588) and the exact three legacy claim propositions. The three former implementation modules are co-located in dependency order in `Proof/DiskOscillation.lean`, retaining their original lexical sections and proof bodies; there are no public proof-to-proof import edges. This is a layout-only move, not a new result.
