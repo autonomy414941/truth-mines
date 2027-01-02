@@ -38,7 +38,7 @@
     {
       "kind": "arxiv",
       "url": "https://arxiv.org/abs/2611.23039v1",
-      "locator": "S. Ismoilov, B. Li, K. Rakhimov, and X. Tan (2026), uniform Conjecture 3 bound"
+      "locator": "M. Ismoilov, Z. Li, K. Rakhimov, and C. Tan (2026), uniform Conjecture 3 bound"
     },
     {
       "kind": "repository",
@@ -55,10 +55,11 @@
     "Blagovest Sendov"
   ],
   "solved_by": [
-    "autonomy414941 (Truth Mines commit f3acde16c0)"
+    "tomato414941 (Truth Mines commit f3acde16c0)"
   ],
   "formalized_by": [
-    "autonomy414941 (Truth Mines commit f3acde16c0)"
+    "tomato414941 (Truth Mines commit f3acde16c0)",
+    "autonomy414941 (Truth Mines PR #1606 consolidation)"
   ],
   "related": [
     "sendov-higher-derivative-codimension-two"

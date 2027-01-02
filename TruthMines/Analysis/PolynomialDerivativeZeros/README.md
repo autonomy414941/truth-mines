@@ -56,3 +56,7 @@ $\overline{\mathbb{D}} = D(0, 1)$ (*"Generalization of a Conjecture in the Geome
 - `Proof/ChiralEvenDisproof.lean`: chiral three-point unit-circle family and all-degree even
   refutation.
 - `Theorem.lean`: public gateway exporting the five headline theorems.
+
+## Remaining Open Questions
+
+The degree-monotonicity half of Sendov's Conjecture 5 ($\rho_{n+1, s} \le \rho_{n, s}$), Sendov's Conjecture 4 (collapsed-derivative extremals) beyond the odd codimension-two case, and the exact extremal value of $\rho_{2m+2, 2m}$ for even $n = 2m + 2 \ge 6$ remain open.
