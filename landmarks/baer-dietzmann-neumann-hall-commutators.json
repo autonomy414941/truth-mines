@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "baer-dietzmann-neumann-hall-commutators",
+  "title": "Baer, Dietzmann, Neumann, and Hall finiteness theorems for commutators and FC-groups",
+  "questions": [
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Statement",
+      "claim": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Claim.baer_finite_lower_central_of_finite_upper_central_index",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Statement",
+      "claim": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Claim.dietzmann_finite_closure_of_finite_normal_periodic_subset",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Statement",
+      "claim": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Claim.fc_group_torsion_and_commutator_structure",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Statement",
+      "claim": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Claim.neumann_bfc_theorem",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Statement",
+      "claim": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Claim.hall_finite_upper_central_index_of_finite_lower_central",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Proof.SchurBaer"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Proof.DietzmannFC"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Proof.NeumannBFC"
+    },
+    {
+      "module": "TruthMines.GroupTheory.FiniteCommutatorAndFCGroups.Proof.HallConverse"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/978-1-4419-8594-1",
+      "locator": "Derek J. S. Robinson, A Course in the Theory of Groups (2nd ed., GTM 80, Springer, 1996), Theorem 14.5.1 (Baer), Theorem 14.5.3 (Hall), 14.5.6 (Baer: G/Z(G) periodic for FC-groups), Lemma 14.5.7 (Dietzmann 1937, Doklady AN SSSR 15, pp. 71–76), 14.5.8–14.5.9 (Neumann: FC-group torsion and commutator structure), and Theorem 14.5.11 (Neumann BFC)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01343558",
+      "locator": "Reinhold Baer, Endlichkeitskriterien für Kommutatorgruppen, Math. Ann. 124 (1952), 161–177"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/S0305004100031662",
+      "locator": "P. Hall, Finite-by-nilpotent groups, Math. Proc. Cambridge Philos. Soc. 52 (1956), no. 4, 611–616"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/plms/s3-1.1.178",
+      "locator": "B. H. Neumann, Groups with finite classes of conjugate elements, Proc. London Math. Soc. (3) 1 (1951), 178–187"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/jlms/s1-29.2.236",
+      "locator": "B. H. Neumann, Groups covered by permutable subsets, J. London Math. Soc. s1-29 (1954), no. 2, 236–248"
+    }
+  ],
+  "solved_by": [
+    "A. P. Dietzmann (1937)",
+    "B. H. Neumann (1951, 1954)",
+    "Reinhold Baer (1952)",
+    "Philip Hall (1956)"
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
