@@ -14,7 +14,7 @@ at $2m$.
 
 ## Result
 
-The theorem `TruthMines.Results.CycleBlowup.tardif` in `Statement.lean` / `Solution.lean`
+The theorem `TruthMines.Combinatorics.OddCycleBlowups.tardif` in `Statement.lean` / `Theorem.lean`
 proves for **every** $d\ge2$ and $k>0$ with $(2d-1)k\le m$ that
 
 $$\chi(J)>2m+k,\qquad \chi(K_{2m+k}^J)\le 2m+k.$$
@@ -26,7 +26,7 @@ $m$ grows. For example, for the five-cycle the remaining window
 is $m/3<k<m/2$. Existence in the remaining window is open.
 
 The exponential bound follows from `blowup_bound` in
-`Statement.lean` / `Solution.lean`. It applies to any base graph on $p\ge 2$
+`Statement.lean` / `Theorem.lean`. It applies to any base graph on $p\ge 2$
 vertices ordered so each vertex after the first has an earlier
 neighbor, under $(p-2)k\le m$ and $\chi(J)>2m+k$. Here $J$ is the
 corresponding clique blowup. In particular every connected base
@@ -71,3 +71,7 @@ coloring $J$ directly. Two rows two steps apart must avoid the
 same intermediate $m$-set, so each move loses at most $k$ labels.
 After $d$ such moves one reaches a neighbor of the starting row,
 which requires losing all $m$ labels.
+
+## Concept layout
+
+The original compression, extension, row and sweep proof fragments are co-located in `Proof/ColoringSweep.lean` as four separate lexical sections. Their declarations and proof bodies are unchanged. This keeps proof dependencies internal without public proof-to-proof re-exports. `Theorem.lean` privately imports this proof file and publicly imports only `Statement.lean`.

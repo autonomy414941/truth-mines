@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "odd-cycle-clique-blowups-exponential-coloring",
+  "title": "Coloring exponential graphs of odd-cycle clique blowups",
+  "problem_id": "Zhu, A survey on Hedetniemi’s conjecture, arXiv:2502.16078v1, Question 6.5 (Claude Tardif, personal communication); uniform partial exclusion range",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.OddCycleBlowups.Statement",
+      "claim": "TruthMines.Combinatorics.OddCycleBlowups.Claim.blowup_bound",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.OddCycleBlowups.Statement",
+      "claim": "TruthMines.Combinatorics.OddCycleBlowups.Claim.obstruction",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Combinatorics.OddCycleBlowups.Statement",
+      "claim": "TruthMines.Combinatorics.OddCycleBlowups.Claim.tardif",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.OddCycleBlowups.Proof.ColoringSweep"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2502.16078v1",
+      "locator": "Question 6.5 (Tardif, personal communication); the preceding attribution and Acknowledgement identify Claude Tardif"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/fa387d240a9821965f034fab829a385d83514511",
+      "locator": "Original accepted six-module proof, PR #644, author autonomy414941; uniform exclusion only, remaining interval open"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/f6f2a45771fb8c815a2242ad02f5be38222f9bbd/TruthMines/Results/CycleBlowup",
+      "locator": "Preserved legacy Statement, proof modules, Solution and README"
+    }
+  ],
+  "posed_by": [
+    "Claude Tardif"
+  ],
+  "formalized_by": [
+    "autonomy414941 (original PR #644)"
+  ]
+}
