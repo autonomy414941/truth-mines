@@ -83,7 +83,8 @@ private theorem metricIsometry_preserves_connection
     mfderiv I₀ I₀ e p (DM Y p v) =
       DN (pushField e Y) (e p) (mfderiv I₀ I₀ e p v) := by
   have hf : ContMDiff I₀ I₀ ∞ (e : M → N) := by
-    simpa [hsrc] using iso.1
+    intro x
+    exact iso.1.contMDiffAt (e.open_source.mem_nhds (by rw [hsrc]; exact mem_univ _))
   have hmetric : ∀ x (u w : TangentSpace I₀ x), G.form x u w =
       H.form (e x) (mfderiv I₀ I₀ e x u) (mfderiv I₀ I₀ e x w) :=
     fun x u w => (iso.2.2 x (by rw [hsrc]; exact mem_univ _) u w).symm

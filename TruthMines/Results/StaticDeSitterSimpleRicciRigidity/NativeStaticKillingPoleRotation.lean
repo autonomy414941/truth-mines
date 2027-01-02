@@ -33,7 +33,7 @@ variable {E N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ N
 
-omit [CompleteSpace E] [FiniteDimensional ℝ E] [T2Space N] in
+omit [CompleteSpace E] [FiniteDimensional ℝ E] [T2Space N] [IsManifold 𝓘(ℝ,E) ∞ N] in
 /-- A zero of the genuine vector field is fixed for every time, by
 native uniqueness of integral curves (the constant curve exists globally). -/
 theorem maximalFlow_fixed_of_zero (X : Fld) (F : NativeMaximalFlow X)
@@ -52,7 +52,7 @@ point solves the linear covariant equation on that fixed tangent space. -/
 theorem fixedFlow_differential_rate
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : N → Type _))
     (htor : D.torsion = 0) (X : Fld)
-    (hX : ContMDiff I₀ I₀.tangent ∞ (T% X))
+    (hX : ContMDiff I₀ (I₀).tangent ∞ (T% X))
     (F : NativeMaximalFlow X) (hdom : F.domain = univ)
     (p : N) (hp : X p = 0) (v : TangentSpace I₀ p) (t : ℝ) :
     HasDerivAt (fun r => (mfderiv I₀ I₀ (F.flow r) p v : E))
@@ -79,6 +79,10 @@ theorem fixedFlow_differential_rate
   have hγ : ContMDiffAt 𝓘(ℝ,ℝ) I₀ ∞ (fun _ : ℝ => p) t := contMDiffAt_const
   have hsm := chartField_smoothAt c hc hpc hW
   have he := alongRate_chart D c hc hpc hγ hW
+  change L (alongRate D (fun _ : ℝ => p) w t) =
+    deriv (chartField c (fun _ : ℝ => p) w) t +
+      AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D p
+        (chartField c (fun _ : ℝ => p) w t) (chartVelocity c (fun _ : ℝ => p) t) at he
   rw [hrate] at he
   have hz : chartVelocity c (fun _ : ℝ => p) t = 0 := by
     simp [chartVelocity,curveVelocity,mfderiv_const]
@@ -100,14 +104,14 @@ action is assumed; the differential is of the actual maximal flow. -/
 theorem fixedFlow_differential_rotation
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : N → Type _))
     (htor : D.torsion = 0) (X : Fld)
-    (hX : ContMDiff I₀ I₀.tangent ∞ (T% X))
+    (hX : ContMDiff I₀ (I₀).tangent ∞ (T% X))
     (F : NativeMaximalFlow X) (hdom : F.domain = univ)
     (p : N) (hp : X p = 0) (J : E →L[ℝ] E)
     (hJ : ∀ v : E, J (J v) = -v) (a : ℝ)
     (ha : ∀ v : E, D X p v = a • J v)
     (v : TangentSpace I₀ p) (t : ℝ) :
     (mfderiv I₀ I₀ (F.flow t) p v : E) =
-      Real.cos (a*t) • v + Real.sin (a*t) • J v := by
+      Real.cos (a*t) • (v : E) + Real.sin (a*t) • J (v : E) := by
   let W : ℝ → E := fun r => mfderiv I₀ I₀ (F.flow r) p v
   have hW (r : ℝ) : HasDerivAt W (a • J (W r)) r := by
     have h := fixedFlow_differential_rate D htor X hX F hdom p hp v r
@@ -120,9 +124,11 @@ theorem fixedFlow_differential_rotation
   let G : ℝ → E := fun r => Real.cos (a*r) • W r - Real.sin (a*r) • J (W r)
   have hG (r : ℝ) : HasDerivAt G 0 r := by
     have hlin : HasDerivAt (fun s : ℝ => a*s) a r := by
-      simpa only [mul_one] using (hasDerivAt_id r).const_mul a
+      simpa only [mul_one,id_eq] using (hasDerivAt_id r).const_mul a
     have hc := (Real.hasDerivAt_cos (a*r)).comp r hlin
     have hs := (Real.hasDerivAt_sin (a*r)).comp r hlin
+    change HasDerivAt (fun s : ℝ => Real.cos (a*s)) (-Real.sin (a*r)*a) r at hc
+    change HasDerivAt (fun s : ℝ => Real.sin (a*s)) (Real.cos (a*r)*a) r at hs
     have hJW := J.hasFDerivAt.comp_hasDerivAt r (hW r)
     change HasDerivAt (fun s => J (W s)) (J (a • J (W r))) r at hJW
     rw [map_smul,hJ] at hJW
