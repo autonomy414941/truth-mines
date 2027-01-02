@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "nagata-smirnov-bing-metrization",
+  "title": "Metrization of topological spaces via sigma-locally finite bases, sigma-discrete bases, and paracompact local metrizability",
+  "questions": [
+    {
+      "module": "TruthMines.Topology.Metrization.Statement",
+      "claim": "TruthMines.Topology.Metrization.Claim.regular_sigmaLocallyFinite_normality_and_pseudometrization",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Topology.Metrization.Statement",
+      "claim": "TruthMines.Topology.Metrization.Claim.pseudoMetric_sigmaDiscrete_refinement_and_basis",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Topology.Metrization.Statement",
+      "claim": "TruthMines.Topology.Metrization.Claim.sigmaLocallyFinite_metrization_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Topology.Metrization.Statement",
+      "claim": "TruthMines.Topology.Metrization.Claim.sigmaDiscrete_metrization_iff",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Topology.Metrization.Statement",
+      "claim": "TruthMines.Topology.Metrization.Claim.paracompact_locallyMetrizable_iff",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Topology.Metrization.Proof.SigmaLocallyFinite"
+    },
+    {
+      "module": "TruthMines.Topology.Metrization.Proof.WeightedSupremumMetric"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.4153/CJM-1951-022-3",
+      "locator": "R. H. Bing, Canad. J. Math. 3 (1951), 175-186"
+    },
+    {
+      "kind": "paper",
+      "url": "https://www.mathnet.ru/eng/dan14946",
+      "locator": "Yu. M. Smirnov, Dokl. Akad. Nauk SSSR 77 (1951), 197-200; Uspekhi Mat. Nauk 6:6(46) (1951), 100-111"
+    },
+    {
+      "kind": "paper",
+      "url": "https://zbmath.org/0041.51604",
+      "locator": "J. Nagata, J. Inst. Polytech. Osaka City Univ. Ser. A 1 (1950), 93-100; R. Engelking, General Topology (1989), Section 4.4, Theorems 4.4.1, 4.4.7, 4.4.8, 4.4.19"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/2079",
+      "locator": "Original Lean formalization, merged in 4d7cfc4bfb781441aea6b6c7cc4cc988d3adf2cc"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/4d7cfc4bfb781441aea6b6c7cc4cc988d3adf2cc/TruthMines/Core/Topology/NagataSmirnov",
+      "locator": "Pre-migration legacy Core subtree TruthMines/Core/Topology/NagataSmirnov"
+    }
+  ],
+  "solved_by": [
+    "Jun-iti Nagata",
+    "Yurii Mikhailovich Smirnov",
+    "R. H. Bing"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #2079)"
+  ]
+}

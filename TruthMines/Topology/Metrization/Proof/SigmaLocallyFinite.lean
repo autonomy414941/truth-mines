@@ -1,11 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Topology.Bases
-public import Mathlib.Topology.LocallyFinite
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Topology.Metrizable.Basic
-public import Mathlib.Topology.Separation.Regular
+public import TruthMines.Topology.Metrization.Statement
 import Mathlib.Data.Nat.Pairing
 import Mathlib.SetTheory.Cardinal.Order
 import Mathlib.Topology.Metrizable.Uniformity
@@ -17,7 +13,7 @@ set_option autoImplicit false
 open Set Filter TopologicalSpace
 open scoped Topology
 
-namespace TruthMines.Core.Topology.NagataSmirnov
+namespace TruthMines.Topology.Metrization
 
 /-!
 # $\sigma$-Locally Finite and $\sigma$-Discrete Bases
@@ -44,11 +40,6 @@ Nagata–Smirnov and Bing metrization theorems:
 - R. Engelking, *General Topology* (rev. ed., Heldermann, 1989), §4.4, Theorem 4.4.1.
 -/
 
-/-- A family of sets `f : ι → Set X` is *discrete* if every point of `X` has a neighborhood
-meeting at most one member of the family. -/
-def IsDiscreteFamily {ι X : Type*} [TopologicalSpace X] (f : ι → Set X) : Prop :=
-  ∀ x : X, ∃ U ∈ 𝓝 x, ({i : ι | (f i ∩ U).Nonempty}).Subsingleton
-
 /-- Every discrete family of sets is locally finite. -/
 theorem IsDiscreteFamily.locallyFinite {ι X : Type*} [TopologicalSpace X] {f : ι → Set X}
     (hf : IsDiscreteFamily f) : LocallyFinite f := by
@@ -66,20 +57,6 @@ theorem IsDiscreteFamily.on_range {ι X : Type*} [TopologicalSpace X] {f : ι �
   have hi : i₁ = i₂ := hsub hs₁ hs₂
   subst hi
   rfl
-
-/-- A topological space has a *$\sigma$-locally finite basis* if it has a topological basis
-expressible as a countable union of locally finite families. -/
-def HasSigmaLocallyFiniteBasis (X : Type*) [TopologicalSpace X] : Prop :=
-  ∃ B : ℕ → Set (Set X),
-    (∀ n, LocallyFinite (fun s : B n => (s : Set X))) ∧
-    TopologicalSpace.IsTopologicalBasis (⋃ n, B n)
-
-/-- A topological space has a *$\sigma$-discrete basis* if it has a topological basis
-expressible as a countable union of discrete families. -/
-def HasSigmaDiscreteBasis (X : Type*) [TopologicalSpace X] : Prop :=
-  ∃ B : ℕ → Set (Set X),
-    (∀ n, IsDiscreteFamily (fun s : B n => (s : Set X))) ∧
-    TopologicalSpace.IsTopologicalBasis (⋃ n, B n)
 
 /-- Every space with a $\sigma$-discrete basis has a $\sigma$-locally finite basis. -/
 theorem HasSigmaDiscreteBasis.hasSigmaLocallyFiniteBasis {X : Type*} [TopologicalSpace X]
@@ -287,4 +264,4 @@ theorem hasSigmaLocallyFiniteBasis_of_metrizableSpace
     HasSigmaLocallyFiniteBasis X :=
   (hasSigmaDiscreteBasis_of_metrizableSpace X).hasSigmaLocallyFiniteBasis
 
-end TruthMines.Core.Topology.NagataSmirnov
+end TruthMines.Topology.Metrization

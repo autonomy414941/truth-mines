@@ -1,10 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Topology.Compactness.Paracompact
-public import Mathlib.Topology.Metrizable.Basic
-public import Mathlib.Topology.Separation.Regular
-public import TruthMines.Core.Topology.NagataSmirnov.SigmaLocallyFinite
+public import TruthMines.Topology.Metrization.Statement
+import TruthMines.Topology.Metrization.Proof.SigmaLocallyFinite
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.EMetricSpace.Paracompact
@@ -18,7 +16,7 @@ set_option autoImplicit false
 open Set Filter TopologicalSpace
 open scoped Topology
 
-namespace TruthMines.Core.Topology.NagataSmirnov
+namespace TruthMines.Topology.Metrization
 
 /-!
 # The Nagata–Smirnov, Bing, and Smirnov Metrization Theorems
@@ -307,11 +305,6 @@ theorem bing_metrization (X : Type*) [TopologicalSpace X] :
   · rintro ⟨_, _, hB⟩
     exact metrizableSpace_of_sigmaLocallyFiniteBasis hB.hasSigmaLocallyFiniteBasis
 
-/-- A topological space is *locally metrizable* if every point has an open neighborhood that is
-metrizable in the subspace topology. -/
-def LocallyMetrizableSpace (X : Type*) [TopologicalSpace X] : Prop :=
-  ∀ x : X, ∃ U ∈ 𝓝 x, IsOpen U ∧ TopologicalSpace.MetrizableSpace U
-
 /-- **Smirnov's Metrization Theorem** (Smirnov 1951; Munkres Theorem 42.1; Engelking Theorem
 5.4.19 / 4.4.19): every paracompact Hausdorff locally metrizable space is metrizable. -/
 theorem smirnov_metrization (X : Type*) [TopologicalSpace X]
@@ -425,4 +418,4 @@ theorem smirnov_metrization_iff (X : Type*) [TopologicalSpace X] :
   · rintro ⟨_, _, hloc⟩
     exact smirnov_metrization X hloc
 
-end TruthMines.Core.Topology.NagataSmirnov
+end TruthMines.Topology.Metrization
