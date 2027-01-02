@@ -18,12 +18,13 @@
 \newcommand{\Hplus}{\mathcal H^+}
 \newcommand{\Rad}{\lvert x_{\mathrm{sp}}\rvert}
 \newcommand{\repo}{https://github.com/tomato414941/truth-mines}
-\newcommand{\proofcommit}{7a0dd7195fb65ad56cbcaa224da4611c56685ce4}
+\newcommand{\proofcommit}{fe97a5098c4b0ab7695711645d1982fa3a68ac91}
+\newcommand{\proofcommitshort}{fe97a5098c4b}
 \newcommand{\vblsrc}{\repo/blob/\proofcommit/TruthMines/Results/VacuumBlackLensNonexistence}
 
 \title{Exterior axis corners and horizon topology\texorpdfstring{\\}{ }of smooth five-dimensional vacuum black holes}
 \author{}
-\date{31 December 2026}
+\date{2 January 2027}
 \hypersetup{pdftitle={Exterior axis corners and horizon topology of smooth five-dimensional vacuum black holes}}
 
 \begin{document}
@@ -31,18 +32,21 @@
 
 \begin{abstract}
 Consider a smooth, asymptotically flat, stationary and biaxisymmetric
-five-dimensional Ricci-flat spacetime with a single connected future
-Killing horizon. We assume a globally hyperbolic and simply connected
-domain of outer communications, the regular-orbit Killing-Gram signature,
-and an invariant transverse spacelike section with compact core, smooth
-horizon collar and finitely many torus fixed points. For either positive
-or zero surface gravity, the horizon section is homeomorphic to $S^3$
-or $S^1\times S^2$, and the spacelike slice has zero ordinary exterior
+five-dimensional Ricci-flat spacetime with a globally hyperbolic domain
+of outer communications, a single connected future Killing horizon, and
+an invariant transverse spacelike section with compact core and smooth
+equivariant horizon collar. Without assuming simple connectivity of the
+exterior, the regular-orbit Killing-Gram signature, absence of exceptional
+orbits, or finiteness of slice torus fixed points, we derive each of these
+properties intrinsically and prove that, for either positive or zero
+surface gravity, the horizon section is homeomorphic to $S^3$ or
+$S^1\times S^2$, while the spacelike slice has zero ordinary exterior
 axis corners in the first case and exactly one in the second. In
-particular a nontrivial lens-space
-horizon is excluded. The proof passes from intrinsic Lorentzian data to
-a Weyl boundary problem and identifies its ordinary axis sites bijectively
-with the actual slice fixed points. Lean~4 checks the theorem, including
+particular every nontrivial lens-space horizon $L(p,q)$ ($p\ge2$,
+$\gcd(p,q)=1$) is excluded. Conditional on global hyperbolicity of the
+Black Saturn exterior, omitting one horizon component illustrates why the
+transverse compact-core slice condition is needed for $\kappa>0$. Lean~4
+checks the complete theorem from the smooth manifold hypotheses, including
 spherical examples in both surface-gravity regimes.
 \end{abstract}
 
@@ -79,22 +83,33 @@ conditional vacuum obstructions in a study of regular lenses in minimal
 supergravity.
 
 The result below concerns the actual fixed points on a spacelike section
-of the exterior. An antecedent Weyl theorem in the same Lean library
-classifies complete finite rod lists under chart and boundary assumptions. We derive
-the chart conditions from the spacetime hypotheses and keep the
-correspondence between the ordinary sites of those lists and the slice
-fixed points. This yields the corner count in the ring branch as well as
-the lens-space exclusion. Section~\ref{sec:wen} compares the result with
-Wen's determinant obstruction~\cite{Wen}.
+of the exterior, starting strictly from natural causality and boundary
+conditions on a smooth five-dimensional Ricci-flat manifold. Earlier
+revisions of the formalization (pull requests \#2104 and \#2125)
+retained exterior simple connectivity and the regular-orbit Killing-Gram
+signature as explicit interior fields. Here both are eliminated by
+proving simple connectivity for all $\kappa\ge0$ via null geodesic second
+variation on the universal cover and deriving global negativity of the
+$3\times3$ Killing-Gram determinant via 5D vacuum circularity and a
+Poincar\'{e}--Bendixson-type flowbox-winding obstruction on the simply
+connected regular orbit surface. Coupling the resulting spacetime-to-Weyl
+reduction to the antecedent complete-diagram Weyl theorem in the same Lean
+library yields both lens-space exclusion and the exact ordinary exterior
+corner count in each surface-gravity regime. Section~\ref{sec:wen} compares
+hypotheses, methods, and conclusion reach with both versions of Wen's
+contemporaneous manuscript~\cite{WenV1,WenV2}.
 
-\section{Geometric setting and theorem}
+\section{Geometric setting, theorem, and role of the slice condition}
 
 Write $T$ for the stationary generator and $\Phi_1,\Phi_2$ for the two
 axial generators, with standard periods $2\pi$. The axial lattice is
 $\Z^2$ in this basis. At a point of an ordinary open axis one primitive
 circle collapses. An ordinary axis corner is a point of the section at
-which both axial vector fields vanish. Horizon--axis endpoints have a
-separate role in the Weyl diagram.
+which both axial vector fields vanish:
+\[
+  C(\Sigma)=\{x\in\Sigma\mid\Phi_1(x)=0,\ \Phi_2(x)=0\}.
+\]
+Horizon--axis endpoints have a separate role in the Weyl diagram.
 
 \begin{definition}[Exterior class]\label{def:class}
 The following conditions specify the class used in the theorem.
@@ -114,10 +129,7 @@ The following conditions specify the class used in the theorem.
       is future timelike on this end.
 \item The domain of outer communications
       $\E=I^{-}(M_{\mathrm{end}})\cap I^{+}(M_{\mathrm{end}})$
-      is strongly causal, has compact internal causal diamonds and is
-      simply connected. At each point of $\E$ where $\Phi_1,\Phi_2$ are
-      linearly independent, their Gram block is positive definite and
-      the Gram determinant of $(T,\Phi_1,\Phi_2)$ is negative.
+      is strongly causal and has compact internal causal diamonds.
 \item A closed connected torus-invariant acausal section $\Sigma$
       lies in $\E\cup\Hplus$, where
       $\Hplus=\partial\E\cap I^{+}(M_{\mathrm{end}})$. Its core
@@ -125,11 +137,7 @@ The following conditions specify the class used in the theorem.
       it agrees with $x^0=0$. It meets every stationary orbit in $\E$
       at a unique flow parameter. Its interior $\Sigma\cap\E$ is marked
       by a smooth embedded spacelike four-manifold everywhere transverse
-      to $T$. The set
-      \[
-        C(\Sigma)=\{x\in\Sigma\mid\Phi_1(x)=0,\ \Phi_2(x)=0\}
-      \]
-      is finite.
+      to $T$.
 \item There is a compact connected smooth three-manifold $H$ embedded
       as $\Sigma\cap\partial\E$. Stationary flow from this embedding
       parametrizes $\Hplus$ as a smooth embedded Killing horizon on
@@ -146,18 +154,19 @@ The following conditions specify the class used in the theorem.
 \end{enumerate}
 \end{definition}
 
-The simple connectivity, Gram signature, slice and collar requirements
-are input. They make explicit the geometric scope of the statement in
-the setting of~\cite{HY,Chrusciel,FL}. In particular, the area-function
-and timelike-span results of Chru\'{s}ciel~\cite[Theorems~5.1 and 6.1]{Chrusciel}
-give context for the stated regular-orbit Gram hypothesis. The spacetime-to-Weyl reduction,
-the absence of exceptional regular orbits, and the rod and corner
-conditions needed below are derived within this class.
+Neither simple connectivity of $\E$, nor the regular-orbit Killing-Gram
+signature, nor absence of discrete cyclic isotropy, nor finiteness of
+$C(\Sigma)$ is assumed in Definition~\ref{def:class}; all four are derived
+internally in the formal proof (Section~\ref{sec:reduction}) within the
+geometric boundary framework of~\cite{HY,Chrusciel,FL}. Consequently,
+forgetting those former fields does not enlarge the mathematical class of
+exteriors, while strictly removing redundant interior assumptions from
+Definition~\ref{def:class}.
 
 \begin{theorem}[Horizon and corner rigidity]\label{thm:main}
-For any exterior in Definition~\ref{def:class}, the pair
-$(H,\lvert C(\Sigma)\rvert)$ belongs to the following list, with $H$
-understood up to homeomorphism:
+For any exterior in Definition~\ref{def:class}, $C(\Sigma)$ is finite and
+the pair $(H,\lvert C(\Sigma)\rvert)$ belongs to the following list, with
+$H$ understood up to homeomorphism:
 \[
   (S^3,0),\qquad (S^1\times S^2,1).
 \]
@@ -168,13 +177,53 @@ $\kappa=0$. The class contains a spherical example in each regime.
 
 The count is made on the actual marked slice, including any point of
 $C(\Sigma)$ that could a priori lie on its horizon cut. The proof puts
-every such point in $\E$. Consequently the count excludes configurations
-with two or more ordinary exterior axis corners. It classifies the
-corner count and horizon topology of the specified exteriors.
-Finiteness of $C(\Sigma)$ is an input in Definition~\ref{def:class}.
-The two formalized existence witnesses have spherical horizons. The
-ring conclusion is universal over any exterior in the class with a
-ring horizon.
+every such point in $\E$ and excludes configurations with two or more
+ordinary exterior axis corners. The two formalized existence witnesses
+have spherical horizons; the ring branch restricts any exterior in the
+class whose horizon is $S^1\times S^2$.
+
+\paragraph{Role of the transverse compact-core slice condition (informal remarks, not formalized in Lean).}
+The following non-machine-checked remarks clarify the geometric role of
+condition~4 of Definition~\ref{def:class} alongside conditions~1--3 and~5:
+\begin{itemize}
+\item \emph{Nondegenerate multi-horizon omission ($\kappa>0$, Black Saturn
+conditional on global hyperbolicity of $\E_0$).} In the balanced Black
+Saturn solution of Elvang and Figueras~\cite{EF}, Chru\'{s}ciel, Eckstein
+and Szybka~\cite{CES} prove exterior smoothness on $\E_0$ and smooth
+extension across two disjoint nondegenerate Killing horizons
+$\mathcal H_1\cong\R\times S^3$ and
+$\mathcal H_2\cong\R\times S^1\times S^2$ (for instance $c_2=q=0$, $k=1$,
+$(a_1,a_5,a_4,a_3,a_2)=(0,\tfrac37,\tfrac9{16},\tfrac78,1)$, and
+$c_1^2=\tfrac{147}{64}$), while explicitly leaving global hyperbolicity of
+$\E_0$ unproved~\cite[p.~3]{CES}, and Szybka~\cite{Szybka} proves stable
+causality of $\E_0$ ($t$ temporal for $c_2=0$) without establishing compact
+causal diamonds. Conditional on $\E_0$ also having compact causal diamonds
+(a property neither proved in~\cite{CES,Szybka} nor formalized in Lean),
+taking $M$ to be $\E_0$ together with a two-sided collar of $\mathcal H_1$
+alone (or of $\mathcal H_2$ alone) would produce a smooth Ricci-flat
+spacetime with $\E=\E_0$ and a single connected nondegenerate horizon
+($\kappa>0$) retaining the extra exterior axis structure of the omitted
+component, where no compact-core slice $\Sigma$ exists for any $R_0$ and
+end chart because $(\E\cup\Hplus)/\R$ is not cocompact outside the flat end.
+\item \emph{Fixed-$R_0$ end matching ($\kappa\ge0$).} On equal-spin
+Myers--Perry exteriors ($\kappa>0$ or $\kappa=0$), modifying the end
+chart by a compactly supported radial time shift
+$\Psi(x^0,x_{\mathrm{sp}})=\Psi_0(x^0+f(\Rad),x_{\mathrm{sp}})$ with
+$f\in C_c^\infty((R_0,\infty))$ unconditionally preserves conditions~1--3
+and~5 while making $\{x^0=0\}$ timelike where $\lvert f'\rvert$ is large,
+violating fixed-$R_0$ compatibility in condition~4. Even if $R_0$ is
+allowed to increase so as to absorb compactly supported end
+reparametrizations, any compact-core section $\Sigma$ meeting each
+stationary orbit in $\E$ uniquely still requires properness of the
+stationary flow and cocompactness of $(\E\cup\Hplus)/\R$ outside the end
+(compare~\cite[Section~4]{Chrusciel}). For $\kappa=0$, regular doubly
+spinning and doubly extremal Black Saturn configurations with a temporal
+function in specified parameter ranges have been constructed
+in~\cite[Sections~4.3--4.4]{ArmasSaturn}, while global hyperbolicity of
+their exteriors---and hence whether cocompactness can fail under
+conditions~1--3 and~5 when the single retained horizon has
+$\kappa=0$---remains open.
+\end{itemize}
 
 \section{From the intrinsic geometry to rod data}\label{sec:reduction}
 
@@ -182,33 +231,87 @@ We use the Weyl orbit coordinate convention $(\rho,z)$, with $\rho>0$
 in the regular orbit interior and with common horizon endpoints $0$ and
 $h\ge0$ on $\rho=0$. In the degenerate case both endpoints refer to the
 same height, while the two incident axis chains still have distinct
-labels. Here are the reduction ingredients used by the proof.
+labels. Here are the reduction ingredients proved in the formalization.
 
-\paragraph{Orbit space and lattice data.}
-Vacuum circularity yields orthogonal local orbit charts for the commuting
-Killing fields. The free regular quotient is a smooth simply connected
-surface. The boundary charts give the finite chains of primitive circle
-stabilizers, with determinant of absolute value one at a smooth ordinary
-axis corner. This construction covers all points of $C(\Sigma)$ by
-axis--axis corner charts inside $\E$. A separate horizon construction
-identifies $H$ equivariantly with the quotient of $[0,1]\times\T^2$
-that collapses the left and right horizon-adjacent circle subgroups at
-the respective endpoints.
-In the degenerate case it also constructs a smooth Gaussian-null collar.
+\paragraph{Exterior simple connectivity and free regular quotient.}
+In the formalization, conditions~1--4 imply $\pi_1(\E)=1$ for every
+$\kappa\ge0$ without any past-horizon or generator-completeness
+assumption: condition~4 supplies the continuous stationary-orbit
+projection onto $\Sigma\cap\E$ used to verify closedness of outer radial
+end regions $\{\Rad\ge R\}$ inside $\E$ (classically, topological
+censorship also follows from conditions~1--3 directly~\cite[Theorem~3.1]{Chrusciel}).
+Lifting the metric, time orientation, and stationary flow to the universal
+cover $P\colon\widetilde\E\to\E$ preserves global hyperbolicity, while
+$P^{-1}(M_{\mathrm{end}})$ splits into $\lvert\pi_1(\E)\rvert$
+flow-invariant copies of the simply connected end $M_{\mathrm{end}}$. If
+a causal curve joined distinct end sheets, minimizing the arrival
+coordinate time $x^0$ between two sufficiently large outward-mean-curved
+coordinate three-spheres $S_{R}(0)$ and $S_{R}(t_*)$ on those sheets
+would yield an inward-departing, outward-arriving normal null geodesic
+segment whose second variation along parallel-transported sphere frames is
+strictly negative by $\operatorname{Ric}(k,k)=0$, producing a timelike
+shortcut and contradicting minimality. Hence $\widetilde\E$ has a single
+end sheet and $\E$ is simply connected. By condition~4,
+$\E\cong\R\times(\Sigma\cap\E)$, so $\Sigma\cap\E$ is simply connected
+and orientable. Equivariant slice charts on $\Sigma\cap\E$ first reduce
+the stabilizer of any regular orbit to a finite cyclic subgroup
+$\Z_m\subset\T^2$ acting by rotations of the normal plane; simple
+connectivity of $\Sigma\cap\E$ then excludes $m\ge2$ through a $\Z/m\Z$
+\v{C}ech-cocycle winding obstruction around a monopole loop, making the
+regular quotient $B_{\mathrm{reg}}$ a smooth simply connected surface
+without orbifold points. Equivariant Bochner charts isolate fixed points
+of $\T^2$ on $\Sigma\cap\E$, while no point $q\in H$ can be fixed by
+$\T^2$ because a faithful linear $\T^2$ isotropy representation on
+$T_q H$ cannot embed into $\mathrm{SO}(3)$, proving finiteness of
+$C(\Sigma)$ inside the compact core.
+
+\paragraph{Circularity and regular-orbit Killing-Gram signature.}
+Tangency of $\Phi_1,\Phi_2$ to the spacelike slice levels gives positive
+definiteness of the $2\times2$ axial Gram block $G_\Phi$ on regular
+orbits. Contracting the closed vacuum twist forms
+$*\,dK_i^\flat$ ($K_1,K_2,K_3=T,\Phi_1,\Phi_2$) against $K_1,K_2,K_3$
+yields locally constant functions on the connected exterior $\E$ that
+vanish on the rotation axes in $M_{\mathrm{end}}$, giving
+$K_1^\flat\wedge K_2^\flat\wedge K_3^\flat\wedge dK_i^\flat=0$ and smooth
+local Frobenius $1$-forms $\alpha_{ji}$ on the regular set $U$. Along any
+vector $w\in\operatorname{span}\{T,\Phi_1,\Phi_2\}^\perp$, the Killing
+equation gives the linear differential identity
+$d(\det G_3)(w)=-\operatorname{tr}\alpha(w)\,\det G_3$. Writing
+$\ell=T+\omega^1\Phi_1+\omega^2\Phi_2\perp\operatorname{span}\{\Phi_1,\Phi_2\}$
+and $\lambda=-g(\ell,\ell)=-\det G_3/\det G_\Phi$, the invariant $1$-form
+$\nu=\ell^\flat+\lambda\,dt$ descends to $B_{\mathrm{reg}}$, where $t$ is
+the equivariant slice-time function. On any hypothetical zero locus
+$Z=\{\lambda=0\}\subset B_{\mathrm{reg}}$, $\ell$ is future null, the
+projected metric-dual flow tangent to $\ker\nu$ is nonvanishing and
+leaves $Z$ invariant, and every projected future timelike curve crosses
+$Z$ strictly toward one side ($\nu(\hat c')=g(\ell,c')<0$). Joining
+$M_{\mathrm{end}}$ through a point of $Z$ and back to $M_{\mathrm{end}}$
+by a smooth projected curve that crosses $Z$ strictly in one direction
+traps a forward or backward invariant ray of $Z$ inside a compact
+winding-number support on the simply connected surface $B_{\mathrm{reg}}$;
+repeated unidirectional flowbox crossings near a cluster point of that ray
+would force unbounded winding numbers against a uniform bound (a
+Poincar\'{e}--Bendixson-type winding obstruction formalized directly
+without constructing a periodic orbit). Thus $Z=\emptyset$ and
+$\det G_3<0$ everywhere on $U$, uniformly across ergoregions and
+$\kappa=0$ collars. Orthogonal local circular charts, finite chains of
+primitive circle stabilizers with unimodular ordinary corners, the
+equivariant horizon gluing of $[0,1]\times\T^2$, and (when $\kappa=0$)
+the smooth circular Gaussian-null collar follow.
 
 \paragraph{Global Weyl coordinates.}
 The area function in the regular quotient solves the harmonic equation
 obtained from the vacuum system. Its harmonic conjugate defines the
 second Weyl coordinate. The properness and noncriticality estimates
-give a global Weyl diffeomorphism; the boundary construction extends
-the orbit map to $\E$ with the full stationary--axial orbits as fibers.
-The normalized boundary pattern uses a chain on each side of $[0,h]$.
-Each chain has a site of parameter $h$ for its horizon-adjacent axis.
-Its other sites have parameters $i>h$ and have common heights $h-i$
-on the left and $i$ on the right. These other sites come from the
-actual ordinary corner images on the respective sides. Conversely,
-every ordinary corner image lies outside the closed horizon height
-interval and belongs to the appropriate site set. The reflected
+give a global Weyl diffeomorphism $B_{\mathrm{reg}}\cong\mathbb H_+$;
+the boundary construction extends the orbit map to $\E$ with the full
+stationary--axial orbits as fibers. The normalized boundary pattern uses
+a chain on each side of $[0,h]$. Each chain has a site of parameter $h$
+for its horizon-adjacent axis. Its other sites have parameters $i>h$ and
+have common heights $h-i$ on the left and $i$ on the right. These other
+sites come from the actual ordinary corner images on the respective sides.
+Conversely, every ordinary corner image lies outside the closed horizon
+height interval and belongs to the appropriate site set. The reflected
 normalization exchanges the two sides and preserves these correspondences.
 If ordinary corners are present, the canonical orientation places an
 occupied side on the left. It compares the outermost-corner lapse values
@@ -306,88 +409,117 @@ gravities $1$ and $0$, respectively. The examples meet the same
 intrinsic hypotheses as the classification.
 \end{proof}
 
-\section{Comparison with the determinant obstruction}\label{sec:wen}
+\section{Comparison with Wen's manuscripts}\label{sec:wen}
 
-Wen's full manuscript, including Supplement \S\S S1--S7, gives a
-determinant dichotomy for smooth vacuum single-horizon exteriors in
-both surface-gravity regimes~\cite[Theorem~1 and Supplement \S S5]{Wen}.
-Writing $d_0$ for the ordinary corner count and $p$ for the absolute
-determinant across the horizon, its conclusion is $p=1$ when $d_0=0$
-and $p=0$ when $d_0\ge1$. This overlaps the lens exclusion at the
-level of the determinant and the induced horizon topology. The
-determinant-zero branch of that result leaves positive corner counts
-undistinguished. Our use of the full lists gives $d_0=1$ in the
-ring branch, including $\kappa=0$. For example, put $e_2=(0,1)$ at the
-left end and $e_1=(1,0)$ at the right end. The schematic list
-\[
-  e_2,\ (1,1),\ H,\ (1,1),\ e_1
-\]
-has unimodular adjacent ordinary axis pairs and horizon determinant
-zero. It has two ordinary corners, so it cannot be the diagram of an
-exterior in our class. The list illustrates the difference between
-the two conclusions at the level of lattice data. For positive Weyl
-length, Wen's Supplement \S S6.2 bounds the normalized horizon size by
-$\eta<1/6$ whenever a prefix or suffix minor satisfies $\lvert P_J\rvert\ge1$.
-These one-sided bounds alone allow small $\eta$ and do not exclude a
-nonzero minor in the determinant-zero branch. That estimate uses the
-positive-length horizon data.
+Two versions of Wen's paper proof~\cite{WenV1,WenV2} appeared
+contemporaneously with our formalization (pull requests \#2104, \#2125,
+and \#2159); neither archive contains Lean code.
 
-The geometric assumptions differ in both directions. Wen uses the
-differentiated stationary asymptotic expansion of Lucietti--Tomlinson
-\cite[Eqs.~(194)--(199)]{LTintegrability}. Proposition~2 and Supplement
-\S S1 derive simple connectedness, timelikeness of the stationary field
-projected orthogonally to the circles, Killing horizon structure, and
-the global Weyl chart in the stated setting. Wen's (H3) assumes the
-horizon torus quotient is a closed interval with primitive collapsing
-circles at its poles. Condition (H4) assumes a compact orbit-surface
-core after capping by the horizon collar and truncating the flat end,
-using a topological attachment before collapse to a puncture at
-extremality. Condition (H5) assumes a finite diagram of elementary-flat
-axes with period $2\pi$, smooth unimodular ordinary corners and no
-exceptional orbits. Supplement \S S2.4 uses the near-horizon coordinates
-of Figueras--Lucietti~\cite[Eqs.~(14)--(21)]{FL} to prove uniform
-transport through both poles. Supplement \S S5.2 recovers the topological
-conclusion from the rod pair.
+In version~1.0.0~\cite{WenV1} (31 December 2026, 28 pages including
+Supplement \S\S S1--S7), Theorem~1 established a horizon determinant
+dichotomy across both surface-gravity regimes: writing $n$ for the
+ordinary corner count and $p$ for the absolute lattice determinant across
+the horizon, $p=1$ when $n=0$ and $p=0$ when $n\ge1$. That result
+excluded nontrivial lens spaces at the level of the horizon determinant
+while leaving arbitrary positive corner counts $n\ge1$ open in the
+$p=0$ branch (for instance, schematic unimodular rod labels such as
+$e_2,(1,1),H,(1,1),e_1$ have $p=0$ and $n=2$).
 
-In Definition~\ref{def:class} the simple connectivity and the regular-orbit
-Killing-Gram signature are given, along with the partial Cauchy slice and
-smooth equivariant collar. The Cartesian falloff yields the Weyl sector
-limits used by the formal proof. The formal reduction supplies the regular
-stabilizer result, the primitive rod chains, corner unimodularity,
-equivariant horizon gluing and the degenerate boundary estimates.
-The comparison is between the hypotheses and conclusions of the two
-results. Wen supplies a paper proof, and no Lean verification of that
-proof was identified. The analytic, nondegenerate study of Brofos
-\cite{Brofos} already gives a Lean classification allowing only a
-three-rod sphere or a four-rod ring from its analytic boundary data.
-It provides a written spacetime-to-boundary reduction and an exterior
-isometry conclusion under its comparison hypotheses. Our contribution
-uses the antecedent complete Weyl diagrams to prove smooth intrinsic
-rigidity in both regimes within the kernel, including the exact
-ordinary corner count for a degenerate ring horizon.
+In version~2.0.0~\cite{WenV2} (1 January 2027, 31 pages comprising a
+14-page preprint and 17-page supplement), Wen extends~\cite{WenV1} in two
+directions in paper form. First, Preprint \S4 (Lemma~3) applies an
+innermost-corner deletion and cofactor norm bound to the bordered-minor
+factorization $M_*=LE^{\mathsf T}$: because $\det M_*=\det L=0$ and
+adjacent ordinary axes are unimodular, each occupied side satisfies
+$\lvert(\operatorname{adj}M_*)_{i_s i_s}\rvert=1$ while
+$\operatorname{rank}(\operatorname{adj}L)\le1$, yielding a strict
+Cauchy--Schwarz contradiction whenever $n\ge2$ uniformly for both $h>0$
+and $h=0$. This restricts ordered axis diagrams to $(e_2,H,e_1)$ ($S^3$,
+$n=0$) and $(e_2,H,e_2,e_1)$ ($S^1\times S^2$, $n=1$). Second, Preprint
+\S5 and Supplement \S\S III--IV solve the closed-form spectral and
+corner-lapse moduli for $n=1$ in terms of the Chen--Hong--Teo root
+parametrization~\cite{CHT} of balanced Pomeransky--Sen'kov black
+rings~\cite{PS} and apply the Mazur identity up to blown-up extremal
+horizon poles to obtain an isometric classification of $\E\cup\Hplus$
+onto Myers--Perry or balanced Pomeransky--Sen'kov exteriors (with
+interior non-uniqueness behind $\Hplus$ noted in Appendix~A).
+
+The geometric hypotheses, verification method, and conclusion reach
+of~\cite{WenV2} and Theorem~\ref{thm:main} differ in both directions:
+\begin{itemize}
+\item \emph{Two-directional comparison of hypotheses and internal
+derivations.} In one direction, Definition~\ref{def:class} prescribes a
+global invariant transverse spacelike section $\Sigma$ with compact core
+$\Sigma\setminus M_{\mathrm{end}}$ and smooth equivariant horizon collar,
+assumes $\Hplus$ is a Killing horizon with constant angular velocities and
+surface gravity, and requires asymptotic decay exponent $\alpha\ge2$;
+whereas~\cite{WenV2} allows weaker positive-power asymptotic decay, assumes
+compactness of the truncated orbit-surface core (with collar attachment
+prior to extremal conformal collapse) together with a compact transverse
+horizon cut rather than prescribing the global section $\Sigma$, and
+argues in Supplement \S\S I.2--I.3 for the stationary product splitting,
+Killing horizon property, constant angular velocities, invariant cut, and
+local isotropy and fixed-point properties. In the opposite direction,
+Theorem~1 (Condition~3) of~\cite{WenV2} includes absence of orbifold
+points, primitive $2\pi$ elementary-flat axes, and unimodular ordinary
+corners ($\lvert\det\rvert=1$) among its stated theorem hypotheses, while
+Supplement \S\S I.2 and~I.4 invoke external theorems of
+Chru\'{s}ciel~\cite[Theorem~3.1]{Chrusciel} for topological censorship,
+Bernal--S\'{a}nchez~\cite[Theorem~1.1]{BS} and
+Chru\'{s}ciel--Galloway~\cite[Theorem~2.5]{CG} for positivity of the
+projected lapse $N^2>0$, and Kunduri--Lucietti~\cite{KL} together with
+Figueras--Lucietti~\cite{FL} for the extremal near-horizon profile; in
+contrast, our formalization derives $\pi_1(\E)=1$, regular-orbit Gram
+signature ($G_\Phi>0$ and $\det G_3<0$), absence of cyclic regular-orbit
+isotropy, corner finiteness, $2\pi$ primitive rod labels, corner
+unimodularity, and the uniform extremal near-horizon polar and puncture
+estimates inside the Lean~4 kernel from Definition~\ref{def:class} and
+$\operatorname{Ric}(g)=0$.
+\item \emph{Conclusion reach.} Wen's version~2.0.0~\cite{WenV2} goes
+further in classical geometric reach by proving full exterior-plus-horizon
+isometric classification onto Myers--Perry or balanced Pomeransky--Sen'kov
+black rings (paralleling, in the analytic nondegenerate regime, the
+written comparison step accompanying Brofos's nondegenerate Lean diagram
+theorem~\cite{Brofos}). Theorem~\ref{thm:main} stops at horizon-topology
+rigidity ($S^3$ or $S^1\times S^2$, excluding $L(p,q)$ for $p\ge2$) and
+the exact slice fixed-point count ($0$ or $1$) across $\kappa>0$ and
+$\kappa=0$, with the entire manifold-to-topology proof machine-checked in
+Lean~4.
+\end{itemize}
 
 \section{Formalization and verification}\label{sec:formal}
 
-The complete theorem is proved in Lean~4 at the public verification
-revision \href{https://github.com/autonomy414941/truth-mines/commit/\proofcommit}{\texttt{7a0dd7195fb6}}
-of Truth Mines, associated with \href{\repo/pull/2104}{pull request \#2104}.
-\href{\vblsrc/Statement/Spacetime.lean}{The geometric structure} gives
-the exact conditions of Definition~\ref{def:class}, and
-\href{\vblsrc/Statement.lean}{the closed claim} pairs the horizon
-classification with both examples. The\,
+The complete theorem is proved in Lean~4 at verification revision
+\href{\repo/commit/\proofcommit}{\texttt{\proofcommitshort}}
+of Truth Mines, associated with \href{\repo/pull/2104}{pull requests \#2104},
+\href{\repo/pull/2125}{\#2125}, and \href{\repo/pull/2159}{\#2159}.
+\href{\vblsrc/Statement/Spacetime.lean}{The geometric structure} encodes
+the exact conditions of Definition~\ref{def:class} (with
+\texttt{exterior\_simplyConnected}, \texttt{regular\_orbit\_gram}, and
+corner finiteness removed from the structure fields), and
+\href{\vblsrc/Statement.lean}{the closed claim} pairs the horizon and
+\texttt{Nat.card} corner classification with spherical witnesses in both
+regimes (finiteness of the slice fixed-point set is proved separately by
+\texttt{Reduction.OrbitManifold.axisCorners\_finite}). The
 \href{\vblsrc/Solution.lean}{public solution} has this claim as its
-exact type. An audit of all 79 package modules accepted the compiled
+exact type. An audit of all 88 package modules accepted the compiled
 artifacts and reports only \texttt{propext}, \texttt{Classical.choice},
 and \texttt{Quot.sound} for the exported theorem. The result relies on
 Lean's kernel and the imported mathematical library.
 
 \begin{table}[ht]
 \centering\small
-\begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}X@{}}
 \toprule
 Mathematical step & Declaration and source module\\
 \midrule
-Intrinsic orbit geometry &
+Exterior simple connectivity ($\pi_1(\E)=1$) &
+\href{\vblsrc/Reduction/OrbitManifold/ExteriorSimpleConnected.lean}{\texttt{SmoothVacuumBlackHoleExterior.\allowbreak exterior\_simplyConnected}}\\
+Regular-orbit Killing-Gram signature &
+\href{\vblsrc/Reduction/OrbitManifold/RegularOrbitGram.lean}{\texttt{SmoothVacuumBlackHoleExterior.\allowbreak regular\_orbit\_gram}}\\
+Finiteness of slice torus fixed points &
+\href{\vblsrc/Reduction/OrbitManifold/BoundaryGraph.lean}{\texttt{Reduction.OrbitManifold.\allowbreak axisCorners\_finite}}\\
+Intrinsic orbit geometry and rod chains &
 \href{\vblsrc/Reduction/OrbitManifold.lean}{\texttt{orbitManifoldData\_exists}}\\
 Global Weyl map and exhaustive corner coverage &
 \href{\vblsrc/Reduction/GlobalWeylMap.lean}{\texttt{globalWeylMapData\_exists}}\\
