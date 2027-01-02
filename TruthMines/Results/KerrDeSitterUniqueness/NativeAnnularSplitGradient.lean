@@ -26,7 +26,7 @@ open TruthMines.Core.Analysis.EllipticRegularity
 namespace TruthMines.Results.KerrDeSitterUniqueness.ClassicalPoisson
 
 private theorem annular_flat_max_moment {h G:Euclidean 2→ℝ}
-    (hh:Measurable h)(hG:Measurable G){N:ℝ}(hN:0≤N)
+    (hh:Measurable h)(_hG:Measurable G){N:ℝ}(hN:0≤N)
     (hMh:flatPotentialMomentFive h≤ENNReal.ofReal N)
     (hMG:flatPotentialMomentFive G≤ENNReal.ofReal N):
     flatPotentialMomentFive (fun x=>max (h x) (G x))≤ENNReal.ofReal (2*N):=by
