@@ -102,8 +102,8 @@ theorem exists_finiteLocal_doubleRadial_bound (m:ℕ)(α:ℝ≥0)(hα:0<α)(hα�
   refine ⟨V,?_,?_⟩
   · intro z hz
     change ‖z.1‖≤r∧‖z.2‖≤r at hz
-    have h1:|‖z.1‖|≤r:=by rwa [abs_of_nonneg (norm_nonneg _)]
-    have h2:|‖z.2‖|≤r:=by rwa [abs_of_nonneg (norm_nonneg _)]
+    have h1:|‖z.1‖|≤r:=by rw [abs_of_nonneg (norm_nonneg _)];exact hz.1
+    have h2:|‖z.2‖|≤r:=by rw [abs_of_nonneg (norm_nonneg _)];exact hz.2
     change V z=U (‖z.1‖,‖z.2‖)
     rw [congrFun hV]
     change P (‖z.1‖,‖z.2‖)=_
