@@ -26,7 +26,7 @@ theorem finiteAreaStrip_subset (R:ℝ):finiteAreaStrip R⊆infiniteAreaStrip:=
   fun _ hz=>⟨mem_univ _,hz.2⟩
 
 theorem finiteAreaStrip_mono {R S:ℝ}(h:R≤S):finiteAreaStrip R⊆finiteAreaStrip S:=
-  fun z hz=>⟨⟨(neg_le_neg h).trans hz.1.1,hz.1.2.trans h⟩,hz.2⟩
+  fun _ hz=>⟨⟨(neg_le_neg h).trans hz.1.1,hz.1.2.trans h⟩,hz.2⟩
 
 /-- The actual finite chain is unchanged when the permitted domain is
 enlarged. Its speed integrals do not depend on the containing set. -/
@@ -76,9 +76,9 @@ theorem HasAreaChain.finite_strip {μ:ℝ}{F:Fields}{p q:OrbitPlane}{l:ℝ≥0�
   | join _ _ ih ij=>
     obtain ⟨R,hR,h⟩:=ih
     obtain ⟨S,hS,g⟩:=ij
-    refine ⟨max R S,hR.trans_le (le_max_left _ _),.join ?_ ?_⟩
-    · exact h.domain_mono (finiteAreaStrip_mono (le_max_left _ _))
-    · exact g.domain_mono (finiteAreaStrip_mono (le_max_right _ _))
+    exact ⟨max R S,hR.trans_le (le_max_left _ _),
+      .join (h.domain_mono (finiteAreaStrip_mono (le_max_left _ _)))
+        (g.domain_mono (finiteAreaStrip_mono (le_max_right _ _)))⟩
 
 private theorem finite_strip_north {R:ℝ}(hR:0≤R):(0,0)∈finiteAreaStrip R:=by
   exact ⟨⟨by linarith,hR⟩,⟨le_rfl,Real.pi_pos.le⟩⟩

@@ -38,6 +38,7 @@ private theorem window_height_lower {F:Fields}{R c:ℝ}(hc:0<c)
     {p q:OrbitPlane}(hp:p∈finiteAreaStrip R)(hq:q∈finiteAreaStrip R):
     c*|Real.cos q.2-Real.cos p.2|≤finiteAreaDistance 1 F (finiteAreaStrip R) p q:=by
   have fin:=window_distance_finite hF hp hq
+  rw [mul_comm c]
   apply (le_div_iff₀ hc).mp
   rw [div_eq_inv_mul]
   have H:=areaDistance_test_bound (μ:=1) hF (u:=fun z:OrbitPlane=>Real.cos z.2)
@@ -136,6 +137,7 @@ private theorem window_axis_zero {F:Fields}{R y C:ℝ}
     have sy:Real.sin (γ t).2=0:=by change Real.sin y=0;rcases hy with e|e <;> rw [e] <;> simp
     rw [sy,mul_zero] at h1
     have H:completionDensity F (γ t)=0:=le_antisymm h1 h0
+    change F.axial (γ t)*Real.exp (F.conformal (γ t))=0 at H
     exact (mul_eq_zero.mp H).resolve_right (Real.exp_ne_zero _)
   have H:=areaDistance_le (HasAreaChain.arc (μ:=1) (F:=F) γ (fun t _=>reg t) img)
   rw [areaArcLength_axis hAx,show γ 0=(x,y) by simp [γ],show γ 1=(x',y) by simp [γ]] at H
