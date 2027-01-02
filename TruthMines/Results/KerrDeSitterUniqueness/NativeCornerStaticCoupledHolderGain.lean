@@ -56,7 +56,7 @@ equations are retained on their genuine common neighborhood,
 including the lifted axes. No uniform higher jet constants or
 new a priori regularity are required. -/
 theorem staticCorner_coupled_holder_gain
-    {m:ℕ}(hm:0<m){Λ Dstar a b:ℝ}(ha:0<a)(hb:0<b)(hba:b≤a)
+    {m:ℕ}(hm:0<m){Λ Dstar a b:ℝ}(_ha:0<a)(hb:0<b)(hba:b≤a)
     (v H W:E₂→ℝ)(upper:Bool)(t:ℝ)
     (hHEven:∀z∈ball (microscopicEuclidean (t,0)) a,
       H (microscopicEuclidean (z 0,-z 1))=H z)
