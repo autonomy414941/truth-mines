@@ -12,7 +12,7 @@ JSL 90 (2025), 1206–1210, Problem 2.4, DOI 10.1017/jsl.2023.69.
 
 @[expose] public section
 
-namespace TruthMines.Results.PrefixExclusions
+namespace TruthMines.Logic.PrefixExclusions
 
 abbrev Word := List Bool
 abbrev Language := Set Word
@@ -150,4 +150,4 @@ subclass of infinite deterministic polynomial-time languages. -/
 def Claim.problem_2_4 : Prop :=
   ¬ ∃ T : Presentation, CoversInfiniteLanguages T
 
-end TruthMines.Results.PrefixExclusions
+end TruthMines.Logic.PrefixExclusions

@@ -28,6 +28,24 @@ Membership uses one stopping time t from 0 to n for input length n. Run the blan
 
 ## Verification boundary
 
-The final theorem `TruthMines.Results.PrefixExclusions.problem_2_4` in [Solution.lean](Solution.lean) negates the existence of a presentation covering all infinite languages recognized by the two-phase machines, even when each defining formula is allowed its own choice of prefix length above its code length. The stronger witness in `negative_answer` includes a reader for the given printer, the entire initial-1 cylinder, right-extension closure, and the conclusion for all definitions and all suffixes. The standard-model meaning of the exclusion sentence is represented by a length cutoff in `Excluded`, equivalent to a finite exceptional set of words. The printed relation is provability of the indicated sentences. The only logical hypothesis used is soundness on these sentences. The arithmetic theory in the paper is a special case.
+The final theorem `TruthMines.Logic.PrefixExclusions.problem_2_4` in [Theorem.lean](Theorem.lean) negates the existence of a presentation covering all infinite languages recognized by the two-phase machines, even when each defining formula is allowed its own choice of prefix length above its code length. The stronger witness in `TruthMines.Logic.PrefixExclusions.negative_answer` includes a reader for the given printer, the entire initial-1 cylinder, right-extension closure, and the conclusion for all definitions and all suffixes. The standard-model meaning of the exclusion sentence is represented by a length cutoff in `Excluded`, equivalent to a finite exceptional set of words. The printed relation is provability of the indicated sentences. The only logical hypothesis used is soundness on these sentences. The arithmetic theory in the paper is a special case.
 
-The five-state `reader` in [Diagonal.lean](Diagonal.lean) checks the initial bit and compares the code in parallel with the two tails. `reader_correct` proves its specification, including empty inputs, empty reports and mismatches. `recognizes_diagonal` establishes the exact run bound. The Lean argument works at the machine and language interface. The specialization from the paper's arithmetic syntax to the pair enumeration and the conventional simulation of finitely many stacks by tapes are explained above. Neither the truth predicate nor a complexity class separation is assumed.
+The five-state `reader` in [Proof/Diagonal.lean](Proof/Diagonal.lean) checks the initial bit and compares the code in parallel with the two tails. `reader_correct` proves its specification, including empty inputs, empty reports and mismatches. `recognizes_diagonal` establishes the exact run bound. The Lean argument works at the machine and language interface. The specialization from the paper's arithmetic syntax to the pair enumeration and the conventional simulation of finitely many stacks by tapes are explained above. Neither the truth predicate nor a complexity class separation is assumed.
+
+## Files and verification
+
+- [Statement.lean](Statement.lean): `module` specification defining the stack enumerator `Printer`, finite-state `Reader`, `Recognizes`, `Excluded`, `Presentation`, `Counterexample`, `NegativeAnswer`, `CoversInfiniteLanguages`, and the claims `Claim.negative_answer` and `Claim.problem_2_4`.
+- [Proof/Diagonal.lean](Proof/Diagonal.lean): `module` proof constructing `diagonal`, the five-state `reader`, and the proofs `negative_answer_proof` and `problem_2_4_proof`.
+- [Theorem.lean](Theorem.lean): `module` gateway proving `negative_answer : Claim.negative_answer` and `problem_2_4 : Claim.problem_2_4`.
+- Landmark record: [landmarks/prefix-exclusions-proof-complexity.json](../../../landmarks/prefix-exclusions-proof-complexity.json).
+
+To build and verify this concept from the repository root:
+
+```bash
+lake build TruthMines.Logic.PrefixExclusions.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Logic/PrefixExclusions/Statement.lean \
+  TruthMines/Logic/PrefixExclusions/Theorem.lean \
+  TruthMines/Logic/PrefixExclusions/Proof/Diagonal.lean
+python3 tools/check_concepts.py
+```
