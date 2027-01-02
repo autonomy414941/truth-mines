@@ -63,7 +63,7 @@ theorem optical_unit_physical_norm_le {σ U:Plane→ℝ}{q v:Plane}{B:ℝ}
 Only derivatives and monotonicity on the common real interval are
 used, not an independently chosen path parametrization. -/
 theorem weighted_time_displacement {I:Set ℝ}(Ic:Convex ℝ I)
-    {χ f g d:ℝ→ℝ}{M:ℝ}(hM:0≤M)
+    {χ f g d:ℝ→ℝ}{M:ℝ}(_hM:0≤M)
     (hχ:∀t∈I,HasDerivAt χ (f t) t)(hf:∀t∈I,0≤f t)
     (hg:∀t∈I,HasDerivAt g (d t) t)(hd:∀t∈I,|d t|≤M*f t)
     {s t:ℝ}(hs:s∈I)(ht:t∈I):
@@ -112,7 +112,7 @@ theorem weighted_time_displacement {I:Set ℝ}(Ic:Convex ℝ I)
 interval. The closed principal strip and the literal positive
 separated lapse are retained as hypotheses; positions, lapse
 bounds, affine time and velocities are conclusions. -/
-theorem infinite_optical_product_bounded_window {I:Set ℝ}(Io:IsOpen I)(Ic:Convex ℝ I)
+theorem infinite_optical_product_bounded_window {I:Set ℝ}(_Io:IsOpen I)(Ic:Convex ℝ I)
     (h0:(0:ℝ)∈I){B A L:ℝ}(hA:0<A)(hL:0≤L)
     (σ U:Plane→ℝ)(hUc:ContinuousOn U D∞)
     (hU:∀q∈D∞,0<U q)(hσ:∀q∈D∞,-B≤σ q)
@@ -153,8 +153,9 @@ theorem infinite_optical_product_bounded_window {I:Set ℝ}(Io:IsOpen I)(Ic:Conv
   let x₀:=fun s:ℝ=>|(φ (s,0)).1|
   have xc:ContinuousOn x₀ (Icc (0:ℝ) 1):=by
     intro s hs
+    have G:ContinuousAt (fun t:ℝ=>(t,(0:ℝ))) s:=(continuous_id.prodMk continuous_const).continuousAt
     have H:ContinuousAt (fun t:ℝ=>φ (t,0)) s:=
-      (hreg (s,0) ⟨hs,h0⟩).continuousAt.comp ((continuous_id.prodMk continuous_const).continuousAt)
+      (hreg (s,0) ⟨hs,h0⟩).continuousAt.comp G
     exact H.fst.abs.continuousWithinAt
   obtain ⟨s₀,hs₀,hmax⟩:=isCompact_Icc.exists_isMaxOn
     (show (Icc (0:ℝ) 1).Nonempty from ⟨0,le_rfl,zero_le_one⟩) xc
@@ -181,13 +182,16 @@ theorem infinite_optical_product_bounded_window {I:Set ℝ}(Io:IsOpen I)(Ic:Conv
     have lower:m≤U (φ (0,t)):=lo (im _ z0)
     rw [hprod _ z0] at lower
     have E:α 0*f t≤A*f t:=mul_le_mul_of_nonneg_right (hα 0 z0.1).2 (hf t ht).le
-    exact (div_le_iff₀ hA).2 (lower.trans E)
+    apply (div_le_iff₀ hA).2
+    rw [mul_comm]
+    exact lower.trans E
   have time(t:ℝ)(ht:t∈I):|t|≤A*L/m:=by
     have M'0:0≤A/m:=div_nonneg hA.le m0.le
     have d(r:ℝ)(hr:r∈I):|1|≤A/m*f r:=by
       have H:=mul_le_mul_of_nonneg_left (flo r hr) M'0
       have E:A/m*(m/A)=1:=by field_simp [hA.ne',m0.ne']
-      rwa [E,abs_one] at H ⊢
+      rw [E] at H
+      simpa only [abs_one] using H
     have H:=weighted_time_displacement Ic M'0 hχ (fun r hr=>(hf r hr).le)
       (fun r _=>hasDerivAt_id r) d h0 ht
     change |t-0|≤A/m*|χ t-χ 0| at H
