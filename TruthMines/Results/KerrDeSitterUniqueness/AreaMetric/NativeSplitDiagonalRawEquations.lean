@@ -60,7 +60,6 @@ private theorem split_flux_derivative {α f Y:ℝ→ℝ}
   have h:=(((da.hasDerivAt.pow 2).mul dY.hasDerivAt).div df.hasDerivAt F.ne').deriv
   convert h using 1
   simp only [Nat.cast_ofNat,show (2-1:ℕ)=1 by norm_num,pow_one,Pi.mul_apply,Pi.pow_apply]
-  ring
 
 private theorem split_area_derivative {α f:ℝ→ℝ}
     (hα:ContDiffOn ℝ ∞ α (Ioo (-1:ℝ) 1))(hf:ContDiffOn ℝ ∞ f (Ioo (-1:ℝ) 1))
@@ -122,6 +121,7 @@ theorem splitDiagonal_raw_equations {R₂ Λ:ℝ}{α f u Y:ℝ→ℝ}
     splitDiagonal_lapse_radius_coefficients Oo hO hR hα hf hu Apos Fpos Upos hg hU hV hp
   obtain ⟨Y0,_,TY,RY,PY,B2⟩:=
     splitDiagonal_twist_coefficients Oo hO hR hα hf hu Apos Fpos hg hV hp hY eY eρ eP up
+  have B2':Bsq g V Yphys p=(deriv Y p.1)^2/(4*R₂^3*f p.1):=B2
   have v2:(V p)^2=R₂*f p.1:=by rw [hV hp,Real.sq_sqrt (mul_pos hR F).le]
   have R00:Ric g p 0 0=splitDiagonalBaseCurvature R₂ α f p.1*g p 0 0:=
     splitDiagonal_ricci Oo hO hR hα hf Apos Fpos hg hp 0 0
@@ -138,7 +138,7 @@ theorem splitDiagonal_raw_equations {R₂ Λ:ℝ}{α f u Y:ℝ→ℝ}
   have eangular:deriv (deriv f) p.1/2+deriv f p.1*deriv α p.1/α p.1+Λ*R₂+
       (deriv Y p.1)^2/(2*R₂^2*f p.1)=0:=by
     rw [neg_div] at hang
-    rw [TV,UV,l0,B2] at hang
+    rw [TV,UV,l0,B2'] at hang
     linear_combination (norm := (field_simp [hR.ne',A.ne',F.ne'];ring)) (-R₂)*hang
   have eflux:f p.1*deriv (deriv Y) p.1+
       2*f p.1*deriv α p.1/α p.1*deriv Y p.1-deriv f p.1*deriv Y p.1=0:=by
