@@ -72,10 +72,10 @@ theorem exists_smooth_infiniteStrip_native_optical_family {b:Plane→ℝ}
     fun s _=>geodesicTimeDomain_zero D hr (planeTangent (β s) (n s))
   have H:=smooth_geodesic_family_near_time D hr J₀o J₀sub Bs Ns 0 hzero
   unfold NativeGeodesicFamilyAtTime at H
-  obtain ⟨U,ε,Uo,Usub,UJ,ε0,sub,φs∞,allrad⟩:=H
-  simp only [zero_sub,zero_add] at sub φs∞ allrad
+  obtain ⟨U,ε,Uo,Usub,UJ,ε0,sub,φSmooth,allrad⟩:=H
+  simp only [zero_sub,zero_add] at sub φSmooth allrad
   let φ:=geodesicNormalFamily D hr β n
-  have φs:ContDiffOn ℝ 3 φ (U×ˢIoo (-ε) ε):=φs∞.of_le (by simp)
+  have φs:ContDiffOn ℝ 3 φ (U×ˢIoo (-ε) ε):=φSmooth.of_le (by simp)
   let I:=Ioo (-ε) ε
   let W:=U×ˢI
   have Wo:IsOpen W:=Uo.prod isOpen_Ioo
@@ -211,7 +211,7 @@ theorem exists_smooth_infiniteStrip_native_optical_family {b:Plane→ℝ}
       fun z hz=>unit z (compactShort hz),fun z hz=>orth z (compactShort hz),
       fun z hz=>acc z (compactShort hz)⟩
   exact ⟨D,hr,U,δ,hmD,htD,Uo,Usub,UJ.trans J₀J,Bs.mono UJ,Ns.mono UJ,d0,
-    short.trans sub,φs∞.mono short,fun z hz=>allrad z (short hz),family,
+    short.trans sub,φSmooth.mono short,fun z hz=>allrad z (short hz),family,
     fun s hs=>initV s (Usub hs)⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.AreaMetric.Comparison
