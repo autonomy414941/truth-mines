@@ -58,6 +58,9 @@ noncomputable section
 private theorem mem_of_eq_set {α : Type*} {s t : Set α} {x : α} (h : s = t) (hx : x ∈ s) :
     x ∈ t := h ▸ hx
 
+private theorem spatialRadius_nonneg (x : Coord5) : 0 ≤ spatialRadius x :=
+  Real.sqrt_nonneg _
+
 /-! ## Section 1: Boundary Stratification, Local 1D Charts & Primitive Axis Direction -/
 
 /-- Open axis points in `S.M`: points of `S.slice ∩ S.exterior` that are neither regular nor

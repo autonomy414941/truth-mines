@@ -561,7 +561,7 @@ theorem endChart_T_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
   exact hmf.trans ((congrArg (fun w : TangentSpace 𝓘(ℝ, Coord5) _ => (w : Coord5)) hch).trans
     (hpt hx0))
 
-theorem endChart_Φ₁_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
+private theorem endChart_Φ₁_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
     (hx : x ∈ endDomain S.R_end) :
     S.Φ₁ (S.endChart x) =
       mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) S.endChart x ![0, -x 2, x 1, 0, 0] := by
@@ -603,7 +603,7 @@ theorem endChart_Φ₁_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
   exact hmf.trans ((congrArg (fun w : TangentSpace 𝓘(ℝ, Coord5) _ => (w : Coord5)) hch).trans
     (hpt hx0))
 
-theorem endChart_Φ₂_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
+private theorem endChart_Φ₂_eq (S : SmoothVacuumBlackHoleExterior) {x : Coord5}
     (hx : x ∈ endDomain S.R_end) :
     S.Φ₂ (S.endChart x) =
       mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) S.endChart x ![0, 0, 0, -x 4, x 3] := by

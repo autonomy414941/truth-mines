@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.OrbitTopology
+public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.OrbitManifold.VacuumCircularityBase
 public import TruthMines.Results.VacuumBlackLensNonexistence.OrbitSpace.TorusQuotient
 public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Interfaces
 public import Mathlib.Data.ZMod.Basic
