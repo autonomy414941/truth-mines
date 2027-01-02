@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.ColdAreaBranches
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
@@ -35,7 +36,7 @@ private theorem splitPolar_const {g:ℝ→ℝ}
     obtain ⟨p,hp,E⟩:=exists_deriv_eq_slope g h (hc.mono hs)
       (hd.mono (Ioo_subset_Icc_self.trans hs))
     rw [h0 p (hs (Ioo_subset_Icc_self hp))] at E
-    exact sub_eq_zero.mp ((div_eq_zero_iff.mp E.symm).resolve_right (sub_ne_zero.mpr h.ne')).symm
+    exact (sub_eq_zero.mp ((div_eq_zero_iff.mp E.symm).resolve_right (sub_ne_zero.mpr h.ne'))).symm
   · rw [h]
   · have hs:Icc 0 z⊆splitPolarInterval:=Icc_subset_Icc zero.1 hz.2
     obtain ⟨p,hp,E⟩:=exists_deriv_eq_slope g h (hc.mono hs)
@@ -117,9 +118,11 @@ theorem splitCylinder_alpha_quadratic {α:ℝ→ℝ}{C:ℝ}(hC:C≠0)
     have H:=((hda z hz).pow 2).add ((hasDerivAt_const z (C^2)).div ((ha z hz).pow 2)
       (pow_ne_zero _ (hp z hz).ne'))
     convert H using 1
-    rw [hEq z hz]
-    field_simp [(hp z hz).ne']
-    ring
+    · funext x
+      rfl
+    · rw [hEq z hz]
+      field_simp [(hp z hz).ne']
+      ring
   have hE:∀z∈splitPolarInterval,E z=k:=splitPolar_const
     (fun z hz=>(hdE z hz).continuousAt.continuousWithinAt)
     (fun z hz=>(hdE z hz).differentiableAt.differentiableWithinAt)
@@ -128,10 +131,12 @@ theorem splitCylinder_alpha_quadratic {α:ℝ→ℝ}{C:ℝ}(hC:C≠0)
   have hdG(z:ℝ)(hz:z∈splitPolarInterval):HasDerivAt G 0 z:=by
     have H:=(((ha z hz).const_mul 2).mul (hda z hz)).sub ((hasDerivAt_id z).const_mul (2*k))
     convert H using 1
-    rw [hEq z hz,←hE z hz]
-    unfold E
-    field_simp [(hp z hz).ne']
-    ring
+    · funext x
+      rfl
+    · rw [hEq z hz,←hE z hz]
+      unfold E
+      field_simp [(hp z hz).ne']
+      ring
   have hG:∀z∈splitPolarInterval,G z=G 0:=splitPolar_const
     (fun z hz=>(hdG z hz).continuousAt.continuousWithinAt)
     (fun z hz=>(hdG z hz).differentiableAt.differentiableWithinAt)
@@ -148,8 +153,11 @@ theorem splitCylinder_alpha_quadratic {α:ℝ→ℝ}{C:ℝ}(hC:C≠0)
     have H:=(dA z hz).sub (((hasDerivAt_id z).const_mul B).add
       (((hasDerivAt_id z).pow 2).const_mul k))
     convert H using 1
-    simp
-    ring
+    · funext x
+      change α x^2-(B*x+k*x^2)=α x^2-B*x-k*x^2
+      ring
+    · simp
+      ring
   have hP:∀z∈splitPolarInterval,P z=P 0:=splitPolar_const
     (fun z hz=>(hdP z hz).continuousAt.continuousWithinAt)
     (fun z hz=>(hdP z hz).differentiableAt.differentiableWithinAt)
