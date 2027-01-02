@@ -16,7 +16,7 @@ spacetime reconstruction or axial symmetry away from the surface is asserted.
 @[expose] public section
 open Set
 open scoped ContDiff
-namespace TruthMines.Results.HorizonLatitudeRigidity
+namespace TruthMines.Geometry.HorizonLatitudeRigidity
 
 /-- In area latitude x the metric is dx²/F + F dφ². The rotation one-form
 has axial part F rot dφ. The electromagnetic potentials E and B are in the
@@ -71,4 +71,4 @@ def Claim.latitude_rigidity : Prop :=
         (H * m.B x - k * b - t * j * e) ^ 2) ≤
       4 * t ^ 2 * (1 - j ^ 2 - q ^ 2)
 
-end TruthMines.Results.HorizonLatitudeRigidity
+end TruthMines.Geometry.HorizonLatitudeRigidity

@@ -2,7 +2,7 @@
 module
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
-public import TruthMines.Results.HorizonLatitudeRigidity.Statement
+public import TruthMines.Geometry.HorizonLatitudeRigidity.Statement
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -15,7 +15,7 @@ import Mathlib.Tactic.Positivity
 
 open Set Filter Topology MeasureTheory
 open scoped ContDiff
-namespace TruthMines.Results.HorizonLatitudeRigidity
+namespace TruthMines.Geometry.HorizonLatitudeRigidity
 
 /- Choose w = 1 + (t + ik)(x-c). Use |w| as test, or w itself for k=0. -/
 private theorem probe (c t k : ℝ) :
@@ -139,4 +139,4 @@ public theorem cap (m : Data) (c t k M N l r : ℝ) (hl : -1 ≤ l) (hr : r ≤ 
     (by fun_prop) _ _) hi (fun x hx => deriv_bound m c t k M N x
       ⟨hl.trans hx.1, hx.2.trans hr⟩ u (h x))
 
-end TruthMines.Results.HorizonLatitudeRigidity
+end TruthMines.Geometry.HorizonLatitudeRigidity

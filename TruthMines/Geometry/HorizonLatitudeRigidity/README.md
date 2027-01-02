@@ -40,7 +40,7 @@ In particular the metric is uniformly pinched between multiples of the equal-are
 
 [Gabach Clément and Reiris](https://arxiv.org/pdf/1306.1019), Theorems 4–5, give interior near-extreme convergence, a region in the potential plane and a two-point hyperbolic distance estimate. Their (25) removes polar caps, and (27) does not prescribe the latitude of a point on the curve. The new estimate has no polar cutoff or unspecified modulus and also includes electromagnetic data. [Nasser](https://doi.org/10.5281/zenodo.25050650), §3, gives a global deficit identity and equality rigidity with a single probe. We use the same underlying square completions with independently optimized probes on the two caps. A global estimate obtained by setting the cosmological constant to zero is not claimed as new.
 
-On each side of $c$ use $w=1+(a+ib)(x-c)$ and test with $|w|$ (the signed affine function when $b=0$). The two tests agree at the join. The metric square uses $|w|^2(|w'|^2-(|w|')^2)=b^2$. Bound the energy of $(wZ)'$ below by its chord energy, equivalently by completing squares with the real and imaginary parts of its average. This gives the endpoint primitive in `Cap.lean`. Minimizing over the two complex slopes independently, with cancellation of the $p(c)$ terms, yields
+On each side of $c$ use $w=1+(a+ib)(x-c)$ and test with $|w|$ (the signed affine function when $b=0$). The two tests agree at the join. The metric square uses $|w|^2(|w'|^2-(|w|')^2)=b^2$. Bound the energy of $(wZ)'$ below by its chord energy, equivalently by completing squares with the real and imaginary parts of its average. This gives the endpoint primitive in [Proof/Cap.lean](Proof/Cap.lean). Minimizing over the two complex slopes independently, with cancellation of the $p(c)$ terms, yields
 
 $$
 (1-c)^2[(F+|Z+Q|^2)^2+4(j+J-I)^2]+
@@ -48,3 +48,23 @@ $$
 $$
 
 Completing squares using $k^2+t^2=1$ gives the result. The charged round extremal sphere is checked separately as an inhabitant of the hypotheses.
+
+## Files and verification
+
+- [Statement.lean](Statement.lean): `module` specification defining `Data`, `energy`, `Stable`, and `Claim.latitude_rigidity`.
+- [Proof/Cap.lean](Proof/Cap.lean): `module` proof constructing the cap probe and endpoint primitive (`flux`, `cap`).
+- [Proof/Split.lean](Proof/Split.lean): `module` proof optimizing the two-cap split (`split_bound`), completing the square (`latitude_rigidity_proof`), and checking non-vacuity (`round`, `nonvacuous`).
+- [Theorem.lean](Theorem.lean): `module` gateway proving `latitude_rigidity : Claim.latitude_rigidity`.
+- Landmark record: [landmarks/horizon-latitude-rigidity.json](../../../landmarks/horizon-latitude-rigidity.json).
+
+To build and verify this concept from the repository root:
+
+```bash
+lake build TruthMines.Geometry.HorizonLatitudeRigidity.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/Geometry/HorizonLatitudeRigidity/Statement.lean \
+  TruthMines/Geometry/HorizonLatitudeRigidity/Theorem.lean \
+  TruthMines/Geometry/HorizonLatitudeRigidity/Proof/Cap.lean \
+  TruthMines/Geometry/HorizonLatitudeRigidity/Proof/Split.lean
+python3 tools/check_concepts.py
+```
