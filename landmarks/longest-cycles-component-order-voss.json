@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "longest-cycles-component-order-voss",
+  "title": "Component-order counterexamples to the longest-cycle conjecture stated by Ma–Ning–Zhao",
+  "problem_id": "Ma–Ning–Zhao arXiv:2606.03696v1, Section 7.2 (component-order formulation attributed there to Voss 1991)",
+  "questions": [
+    {
+      "module": "TruthMines.Combinatorics.LongestCycles.Statement",
+      "claim": "TruthMines.Combinatorics.LongestCycles.Claim.vossConjectureAtFive_disproved",
+      "role": "boundary"
+    },
+    {
+      "module": "TruthMines.Combinatorics.LongestCycles.Statement",
+      "claim": "TruthMines.Combinatorics.LongestCycles.Claim.vossConjectureFailsForAllKGeFive",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Combinatorics.LongestCycles.Proof.Counterexample"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2606.03696v1",
+      "locator": "Section 7.2, component-order D_l-cycle formulation; refutation for k≥6 (not the path-order version in the Introduction)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/0a291fdfb1b193b7680f67b0a3ac837c22046009/TruthMines/Results/VossCycles",
+      "locator": "Preserved Statement.lean, Counterexample.lean, Solution.lean and README.md; caveats on original monograph and published version"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1391",
+      "locator": "Prior accepted legacy package relocation"
+    }
+  ]
+}

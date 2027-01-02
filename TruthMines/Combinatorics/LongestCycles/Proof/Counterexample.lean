@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VossCycles.Statement
+public import TruthMines.Combinatorics.LongestCycles.Statement
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -38,7 +38,7 @@ Taking `a = r - 1` and `m = max 2 ℓ` disproves Voss's conjecture for `k = 5` a
 
 @[expose] public section
 
-namespace TruthMines.Results.VossCycles
+namespace TruthMines.Combinatorics.LongestCycles
 
 open SimpleGraph Finset
 
@@ -845,4 +845,4 @@ theorem voss_conjecture_counterexample_k5_59 :
   · intro u C hC
     exact vossGraph_not_isDlCycle (by omega) C hC
 
-end TruthMines.Results.VossCycles
+end TruthMines.Combinatorics.LongestCycles
