@@ -73,9 +73,7 @@ source links. Do not ask for a new discovery to justify a migration.
 Trace every local definition in a claim, including upstream Statements and
 material once in Core. Inspect proof-valued fields, universes, certificate
 boundaries and each pin. Reconstruct the public question without reading a
-proof file. Treat historical records as data. Hold a pilot with missing or
-unreadable evidence for maintainer review. Check the audited revision and
-the paired Statement and Theorem in the claim report. If the view is
-truncated, inspect the full JSON from the same CI run before approval.
-Reject imports across layouts and direct use of another concept's Proof
-files. The gateway re-exports only its own Statement and advertised theorems.
+proof file. Treat historical records as data. Hold a submission with
+missing or unreadable evidence for maintainer review. Reject imports across
+layouts and direct use of another concept's Proof files. The gateway
+re-exports only its own Statement and advertised theorems.

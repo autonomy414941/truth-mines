@@ -190,6 +190,34 @@ class Readers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate concept result"):
             merge_claim_audit_fragments([part1, part2, part2])
 
+    def test_audit_renders_pr_head_and_rejects_mismatched_pr_head(self):
+        self.write("landmarks/moments.json", json.dumps(self.pin))
+        inv = pinned_claims(self.root)
+        part1, part2 = self.root / "a.json", self.root / "b.json"
+        rev = dict(base="base111", head="merge222", pr_head="pr333", tree="tree444")
+        digest = audit_digest([P, S, T], inv, rev)
+        part1.write_text(json.dumps(dict(version=1, revision=rev, smoke_only=False,
+                                         changed=[P], downstream=[T], results=self.rows[1:])))
+        part2.write_text(json.dumps(dict(version=1, revision=rev, smoke_only=False,
+                                         changed=[], downstream=[S], results=[self.rows[0]])))
+        data = merge_claim_audit_fragments([part1, part2], expected_concepts=digest)
+        view = render_claim_audit_markdown(data)
+        self.assertIn("Verified PR head `pr333` (merge commit `merge222`) against `base111`, tree `tree444`.", view)
+        same_rev = dict(base="base111", head="pr333", pr_head="pr333", tree="tree444")
+        same_digest = audit_digest([P, S, T], inv, same_rev)
+        part1.write_text(json.dumps(dict(version=1, revision=same_rev, smoke_only=False,
+                                         changed=[P], downstream=[T], results=self.rows[1:])))
+        part2.write_text(json.dumps(dict(version=1, revision=same_rev, smoke_only=False,
+                                         changed=[], downstream=[S], results=[self.rows[0]])))
+        same_view = render_claim_audit_markdown(
+            merge_claim_audit_fragments([part1, part2], expected_concepts=same_digest)
+        )
+        self.assertIn("Verified head `pr333` against `base111`, tree `tree444`.", same_view)
+        part2.write_text(json.dumps(dict(version=1, revision={**rev, "pr_head": "other999"}, smoke_only=False,
+                                         changed=[], downstream=[S], results=[self.rows[0]])))
+        with self.assertRaisesRegex(ValueError, "Invalid or stale audit fragment"):
+            merge_claim_audit_fragments([part1, part2], expected_concepts=digest)
+
     def test_index_and_invalidations(self):
         target = "landmarks/moments.json"
         self.write(target, json.dumps(self.pin))

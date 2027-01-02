@@ -948,6 +948,7 @@ def format_stage_summary(plan: dict[str, object]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Select the Lean files that CI builds and verifies for a git diff.")
     parser.add_argument("--base", required=True, help="Base commit; the diff runs from it to HEAD.")
+    parser.add_argument("--pr-head", help="Optional PR head commit (defaults to HEAD) recorded in the concept audit digest.")
     parser.add_argument("--root", type=Path, default=Path("."), help="Repository root (default: current directory).")
     parser.add_argument(
         "--lean-config-changed",
@@ -1077,7 +1078,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     def revision(ref: str) -> str:
                         return subprocess.check_output(["git", "rev-parse", "--verify", ref],
                                                        cwd=args.root, text=True).strip()
-                    refs = {"base": revision(args.base), "head": revision("HEAD"), "tree": revision("HEAD^{tree}")}
+                    refs = {
+                        "base": revision(args.base),
+                        "head": revision("HEAD"),
+                        "pr_head": revision(args.pr_head) if args.pr_head else revision("HEAD"),
+                        "tree": revision("HEAD^{tree}"),
+                    }
                     digest = audit_digest(targets.files, pinned_claims(args.root), refs)
                 fh.write(f"concept_audit={digest}\n")
                 fh.write(f"dag_mode={str(dag_mode).lower()}\n")

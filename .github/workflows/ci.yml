@@ -110,7 +110,7 @@ jobs:
             pr_head_sha="$head_sha"
           fi
           echo "Resolved checkout_ref=$checkout_ref base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
-          printf 'base_sha=%s\nhead_sha=%s\ncheckout_ref=%s\n' "$base_sha" "$head_sha" "$checkout_ref" >> "$GITHUB_OUTPUT"
+          printf 'base_sha=%s\nhead_sha=%s\npr_head_sha=%s\ncheckout_ref=%s\n' "$base_sha" "$head_sha" "$pr_head_sha" "$checkout_ref" >> "$GITHUB_OUTPUT"
 
       - name: Classify changed files and run static guards
         id: classify
@@ -177,10 +177,11 @@ jobs:
         id: lean-targets
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          PR_HEAD_SHA: ${{ steps.resolve.outputs.pr_head_sha }}
           LEAN_CONFIG_CHANGED: ${{ steps.classify.outputs.lean_config_changed }}
         run: |
           set -euo pipefail
-          args=(--base "$BASE_SHA" --github-output "$GITHUB_OUTPUT")
+          args=(--base "$BASE_SHA" --pr-head "$PR_HEAD_SHA" --github-output "$GITHUB_OUTPUT")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
@@ -330,7 +331,7 @@ jobs:
             pr_head_sha="$head_sha"
           fi
           echo "Using base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
-          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          printf 'base_sha=%s\npr_head_sha=%s\n' "$base_sha" "$pr_head_sha" >> "$GITHUB_OUTPUT"
 
       - &setup_python
         name: Set up Python
@@ -760,6 +761,7 @@ jobs:
         name: Verify changed and downstream Lean files
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          PR_HEAD_SHA: ${{ steps.resolve.outputs.pr_head_sha }}
         if: steps.select.outputs.has_targets == 'true' && steps.select.outputs.run_verify == 'true'
         run: |
           set -euo pipefail
@@ -882,6 +884,7 @@ jobs:
                           "revision": {
                               "base": os.environ["BASE_SHA"],
                               "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                              "pr_head": os.environ.get("PR_HEAD_SHA") or subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                               "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
                           },
                           "smoke_only": bool(plan.get("smoke_only", False)),

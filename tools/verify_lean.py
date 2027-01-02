@@ -1457,7 +1457,13 @@ def render_claim_audit_markdown(
     lines: list[str] = ["# Kernel-Expanded Claim Audit View", ""]
     if audit := audit_data.get("concept_audit"):
         rev = audit["revision"]
-        lines.extend([f"Verified head `{rev['head']}` against `{rev['base']}`, tree `{rev['tree']}`.",
+        pr_head = rev.get("pr_head")
+        head_label = (
+            f"PR head `{pr_head}` (merge commit `{rev['head']}`)"
+            if pr_head and pr_head != rev["head"]
+            else f"head `{rev['head']}`"
+        )
+        lines.extend([f"Verified {head_label} against `{rev['base']}`, tree `{rev['tree']}`.",
                       "See `claim-audit.json` in the same artifact for the full declaration inventory.", ""])
     changed_n = int(summary.get("changed_files", 0) or 0)
     pkg_n = int(summary.get("results_packages", len(results_packages)) or 0)
