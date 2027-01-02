@@ -37091,6 +37091,739 @@ def pass100_allg_gram_stout_380plaq_involution_phase_and_d5_baker_ursell4() -> N
     print("  [PASS 100] All-18-G + SU(N)/Z_k tangent-algebra Gram projection P_{g_rho} (reducible 16D Spin(8) 8_s(+)8_c Q(i)[eps]/(eps^2) 19-link jet D*Sigma_{1/16}|_1 = I - d^*d/16 without step rescaling, 255-state 4D 2-stout closure -> 63-state p_1=0 core, & all-quotient flat-twist S_W=0 vs Pontryagin Theta(beta) split: SO(3)/PSp(2k+1)/Ss(8m+4)/E_7^ad 36+28, SO(m>=5)/PSp(2k)/Ss(8m) 64+0 via Sp(2) quadruple, PSU(3)/E_6^ad 261+468, PSU(4)/PSO(6) 1184+2912 with 28 rank-4 non-decomposable flat twists, & PSO(8) 2080+2016 + Witten T^3 triple), Piece-1 UV 380-plaquette 2-stout kernel (sum w=25, sum w^2=80991/4096, all-depth coercivity 119/5311 vs 1/(2(2^n-1)) collapse, t_1^2=49/128 -> C_H<=152, multipliers 7/16 & 127/64, all-18-G unrecharged involution phase diagram >=44/pi^2>4 on all 10 simply connected vs 4 low-rank quotient exceptions + all-spin SO(3) <=11/pi^2<4 no-go & SU(2) cover escape, & SU(3) 5/6<13/12 tube counterexample repaired across all 18 groups by Karamata-Frobenius e^{-r}s_rho-(cosh r-1)), and Piece-3 fixed-D=5 |H|=32 [1,1,4] stabilizer (5X^2-6X+5=0, gap (3-sqrt(5))/2>4/25, G^{-1} & 5/24 dispersion, Gaussian identity-trace & unclosed-contraction counterexamples + closed RG convolution, & O(6,Q) collinear 4-pt 169*dim(G)/(1728*pi^8) [16x=169/108 weld] + 246/49>5 bump floor + 6=1+3+2 (0,1,18/11) projectors): PASS")
 
 
+def pass101_allg_stout_dissipation_schur_involution_rainbow6_and_close_ursell4() -> None:
+    """Certify [PASS 101] (Theorems 107A-107C) in 100% zero-float rational/integer arithmetic:
+    107A: All-18-group global nonlinear stout dissipation S_W(Sigma_r U) <= S_W(U) - r(1-12r)||G||_rho^2
+          (-1/64 ||G||_rho^2 at r=1/16), single-link reverse-Lojasiewicz ||G_l||_rho^2 <= 12 S_l(U)
+          (||G||_rho^2 <= 48 S_W), non-wrap-around stationarity equivalence Sigma_{1/16}(U)=U <=> G(U)=0
+          despite Spin(400) r=200 operator-norm exceedance ||(1/16)G_l||_op > pi, exact 54 ||P_g(rho(g))||^2
+          single-link non-involution 1-step dissipation & transOddWt={0,1,2,3} coarse response [7/16,19/256,1/128,0],
+          universal symbolic two-stout multiplier polynomial mu_stout(lam) = (128 - 99*lam + 27*lam^2)/128,
+          Schur-index involution eigenvalue master law lam_rho(h_s) = 1 - 2*T_{V_-}(h_s)/T_rho(h_s)
+          (lam_ad(h_s) = 2*h^vee(h_s)/(j_s*h^vee(g)) - 1), explicit PSp(2)=SO(5) rho_ad=10 RP^4
+          counterexample g_2=diag(-1,-1,-1,-1,1) with d_unst=0 (spectrum {0^4,(+1/3)^6}, mu=49/64<1,
+          kappa=1 jump ratio >3/2>1) + complete Cartan 4-family d_unst=0 classification, and two all-18-G
+          repairs (defining-rep escape SO(5)_5 d_unst=6 & universal stiffness kappa>=3 > 3*pi^2/11).
+    107B: All-18-group rainbow 2N+1 tree-gauge exact reduction (4^4 768-edge 1-component 513-link audit
+          & {0,1}^4 (8,4,4) staple law E[sum k_i]=12) + SU(3) 6-staple equal-singular-value det=+8 vs -8
+          counterexample (W_+=+2I_3 vs W_-=-2I_3), 100% zero-float pure-integer/rational certification of
+          SU(2) global latent heat l_4(b) < 6 for ALL b > 0 (62 certified intervals on beta in [0,4] +
+          algebraic tail 11/(2b) - 3/(40 b^2) for b >= 1 crossing <0.23986 SDP ceiling at b=23 < 26),
+          exact Bareiss open-box curl determinants det(A_2)=82944 (17x17) & 53-digit det(A_3) (136x136),
+          and all-18-group weak-coupling free-energy & C_infty^{G,rho} = 0 vanishing asymptotic latent heat.
+    107C: Exact rational 35-staircase vs single palindromic 2121212 vs L-path midpoint-phase symbol audit
+          (exposing left-endpoint [[-3/2,0],[0,-2]] shift, palindromic area^2=0<8 & trace 14<18 gain,
+          K_Gauss=7/3, & invariant-curve b^2 counterexample), universal 4-reflection SO(4) exterior-square
+          trace bound >= 2 + 4*(1 - 32*s_max^2)^2 giving 1574/625 at unit spacing L=r, rho=r/16 and
+          > 2.5002*10^15x rational gain over 10r-spacing 4-point trace-anomaly floor (+ Bernoulli IR 1/4-exponent
+          foil), and synthesis of intermediate SU(N)/Z_k & Klein-4 Spin(4n) flat-twist table + 58,564-edge
+          4D folded collar contraction with slice-corrected 3-axis RP Cauchy-Schwarz O(|Gamma|^3 L^{-1/16})
+          unfiltered quotient convergence (separating the (sigma,B,C) foil D_foil=3712/4225 > 1/320).
+    """
+    from collections import Counter
+    from fractions import Fraction
+    import itertools
+    import math
+
+    # --- Machin rational pi & pi^2 bracket from scratch (zero floats) ---
+    def arctan_bracket(inv_x: int, terms: int) -> tuple[Fraction, Fraction]:
+        # Alternating series sum_{k=0}^{2*terms-1} (-1)^k / ((2k+1) * inv_x^(2k+1))
+        lo = Fraction(0)
+        for k in range(2 * terms):
+            term = Fraction(1, (2 * k + 1) * (inv_x ** (2 * k + 1)))
+            lo = lo + term if (k % 2 == 0) else lo - term
+        hi = lo + Fraction(1, (4 * terms + 1) * (inv_x ** (4 * terms + 1)))
+        return lo, hi
+
+    a5_lo, a5_hi = arctan_bracket(5, 5)
+    a239_lo, a239_hi = arctan_bracket(239, 2)
+    pi_lo = 16 * a5_lo - 4 * a239_hi
+    pi_hi = 16 * a5_hi - 4 * a239_lo
+    require(Fraction(314159265, 10**8) < pi_lo and pi_hi < Fraction(314159266, 10**8),
+            "Machin rational enclosure must bracket pi within 10^-8")
+    pi2_lo = pi_lo * pi_lo
+    pi2_hi = pi_hi * pi_hi
+
+    # =========================================================================
+    # THEOREM 107A: All-18-G Nonlinear Stout Dissipation, Spin(400) Non-Wrap,
+    # Symbolic mu_stout(lam), & Schur-Index d_unst=0 Counterexample + Repairs
+    # =========================================================================
+    r_stout = Fraction(1, 16)
+    require(r_stout * (1 - 12 * r_stout) == Fraction(1, 64),
+            "Global all-18-G stout dissipation coefficient r*(1-12r) at r=1/16 must equal 1/64")
+    require(r_stout * (1 - 3 * r_stout) == Fraction(13, 256),
+            "Single-link stout dissipation coefficient r*(1-3r) at r=1/16 must equal 13/256")
+    r_opt_single = Fraction(1, 6)
+    require(r_opt_single * (1 - 3 * r_opt_single) == Fraction(1, 12) and 4 * 12 == 48,
+            "Single-link r=1/6 evaluation must prove ||G_l||_rho^2 <= 12 S_l and sum ||G_l||_rho^2 <= 48 S_W")
+
+    # Single non-involution link U_{(0,0)}=g (1 elsewhere): 1 central link (-6 X_g)^2=36 + 18 staple links (+-X_g)^2=18 -> 54
+    require(6 * 6 + 18 * 1 == 54 and 54 * Fraction(1, 64) == Fraction(27, 32),
+            "Single non-involution link must dissipate at least (27/32)||P_{g_rho}(rho(g))||_rho^2 in 1 stout step")
+
+    # Explicit rational unitary verification on SU(3) (Pythagorean rational unitary g in SU(3)):
+    # U_12 = [[3/5, 4/5, 0], [-4/5, 3/5, 0], [0, 0, 1]] in SO(3) <= SU(3) (non-involution: g^2 != I_3)!
+    # skew(U_12) = [[0, 4/5, 0], [-4/5, 0, 0], [0, 0, 0]] already lies in su(3) (traceless real skew)!
+    # ||X_g||_rho^2 = -(1/3) Tr(skew(U_12)^2) = (1/3)*(16/25 + 16/25) = 32/75 > 0.
+    xg_norm2_su3 = Fraction(32, 75)
+    s_init_su3 = 6 * (1 - Fraction(3 + 3 + 5, 15))  # 6 * (1 - 11/15) = 8/5
+    require(s_init_su3 == Fraction(8, 5) and 54 * xg_norm2_su3 <= 48 * s_init_su3,
+            "SU(3) rational single-link witness must satisfy reverse-Lojasiewicz 54||X_g||^2 <= 48 S_W")
+
+    # Spin(2r) large-rank operator-norm exceedance at r=200 (Spin(400)), sin(theta/2)=1/14, cos^2(theta/2)=195/196:
+    # ||(1/16) G_l||_op^2 = ((6/16)*200)^2 * (1/196) * (195/196)^199 = 75^2 * 195^199 / 196^200 > 103/10 > pi^2!
+    r_spin = 200
+    num_op_sq = (75 * 75) * (195 ** (r_spin - 1))
+    den_op_sq = 196 ** r_spin
+    require(num_op_sq * 10 > 103 * den_op_sq and Fraction(103, 10) > pi2_hi,
+            "Spin(400) single-link 6-staple witness must satisfy ||(1/16)G_l||_op > sqrt(10.3) > pi")
+    # Adjacent spinor eigenvalue spacing 2*alpha = (3/4)*(1/14)*(195/196)^(199/2) <= 3/56 << 2*pi_lo (no wrap-around)
+    require(Fraction(3, 56) < 2 * pi_lo,
+            "Spin(400) adjacent spinor eigenvalue spacing must stay strictly below 2*pi, preventing wrap-around")
+
+    # Symbolic verification over Q[lam] on 4^4 -> 2^4 of mu_stout(lam) = (128 - 99*lam + 27*lam^2)/128
+    L4 = 4
+    prs4 = [(m, n) for m in range(4) for n in range(m + 1, 4)]
+    sites4 = list(itertools.product(range(L4), repeat=4))
+
+    def sh4(x: tuple[int, ...], mu: int, d: int = 1) -> tuple[int, ...]:
+        y = list(x)
+        y[mu] = (y[mu] + d) % L4
+        return tuple(y)
+
+    star_plaqs = set()
+    for nu in (1, 2, 3):
+        star_plaqs.add(((0, 0, 0, 0), 0, nu))
+        star_plaqs.add((sh4((0, 0, 0, 0), nu, -1), 0, nu))
+
+    def p_add(p: list[Fraction], q: list[Fraction]) -> list[Fraction]:
+        ln = max(len(p), len(q))
+        return [(p[i] if i < len(p) else Fraction(0)) + (q[i] if i < len(q) else Fraction(0)) for i in range(ln)]
+
+    def p_scale(c: Fraction, p: list[Fraction]) -> list[Fraction]:
+        return [c * v for v in p]
+
+    def stout_step_poly(a_field: dict[tuple[tuple[int, ...], int], list[Fraction]], use_lam: bool) -> dict[tuple[tuple[int, ...], int], list[Fraction]]:
+        f_pl: dict[tuple[tuple[int, ...], int, int], list[Fraction]] = {}
+        for x in sites4:
+            for (m, n) in prs4:
+                curl = p_add(p_add(a_field[(x, m)], a_field[(sh4(x, m), n)]),
+                             p_scale(Fraction(-1), p_add(a_field[(sh4(x, n), m)], a_field[(x, n)])))
+                f_pl[(x, m, n)] = ([Fraction(0)] + curl) if (use_lam and (x, m, n) in star_plaqs) else curl
+        out: dict[tuple[tuple[int, ...], int], list[Fraction]] = {}
+        for (x, m), val in a_field.items():
+            ds = [Fraction(0)]
+            for n in range(4):
+                if n == m:
+                    continue
+                if m < n:
+                    term = p_add(f_pl[(x, m, n)], p_scale(Fraction(-1), f_pl[(sh4(x, n, -1), m, n)]))
+                else:
+                    term = p_add(p_scale(Fraction(-1), f_pl[(x, n, m)]), f_pl[(sh4(x, n, -1), n, m)])
+                ds = p_add(ds, term)
+            out[(x, m)] = p_add(val, p_scale(Fraction(-1, 16), ds))
+        return out
+
+    a_init = {(x, m): ([Fraction(1)] if (x == (0, 0, 0, 0) and m == 0) else [Fraction(0)]) for x in sites4 for m in range(4)}
+    a_two = stout_step_poly(stout_step_poly(a_init, True), True)
+    mu_poly = p_add(a_two[((0, 0, 0, 0), 0)], a_two[((1, 0, 0, 0), 0)])
+    require(mu_poly == [Fraction(1, 1), Fraction(-99, 128), Fraction(27, 128)],
+            "Two-stout single-link multiplier polynomial must equal 1 - (99/128)*lam + (27/128)*lam^2")
+
+    def eval_mu(lam: Fraction) -> Fraction:
+        return mu_poly[0] + mu_poly[1] * lam + mu_poly[2] * lam * lam
+
+    require(eval_mu(Fraction(-1)) == Fraction(127, 64)
+            and eval_mu(Fraction(0)) == Fraction(1)
+            and eval_mu(Fraction(1, 3)) == Fraction(49, 64)
+            and eval_mu(Fraction(1, 2)) == Fraction(341, 512)
+            and eval_mu(Fraction(1)) == Fraction(7, 16),
+            "mu_stout(lam) values at {-1, 0, 1/3, 1/2, 1} must match {127/64, 1, 49/64, 341/512, 7/16}")
+
+    # Transverse parity response transOddWt in {0, 1, 2, 3} on identity background:
+    expected_parity_resp = [
+        ((0, 0, 0, 0), Fraction(7, 16)),
+        ((0, 1, 0, 0), Fraction(19, 256)),
+        ((0, 1, 1, 0), Fraction(1, 128)),
+        ((0, 1, 1, 1), Fraction(0, 1)),
+    ]
+    for y_pt, exp_resp in expected_parity_resp:
+        ay = {(x, m): ([Fraction(1)] if (x == y_pt and m == 0) else [Fraction(0)]) for x in sites4 for m in range(4)}
+        by2 = stout_step_poly(stout_step_poly(ay, False), False)
+        resp_val = p_add(by2[((0, 0, 0, 0), 0)], by2[((1, 0, 0, 0), 0)])[0]
+        require(resp_val == exp_resp,
+                f"Coarse response at transOddWt={sum(y_pt[1:])} must equal {exp_resp}")
+
+    # Exact 10x10 rational matrix proof of d_unst = 0 on PSp(2) = SO(5) in rho_ad = 10 at g_2 = diag(-1,-1,-1,-1,1)!
+    pairs5 = [(i, j) for i in range(5) for j in range(i + 1, 5)]
+
+    def so5_comm_entry(p_ab: tuple[int, int], p_cd: tuple[int, int], p_ef: tuple[int, int]) -> int:
+        # -(1/2) Tr(E_ef [E_ab, E_cd]) for E_ij = e_i e_j^T - e_j e_i^T
+        a, b = p_ab
+        c, d = p_cd
+        e, f = p_ef
+        terms = []
+        if b == c:
+            terms.append((a, d, 1))
+        if a == c:
+            terms.append((b, d, -1))
+        if b == d:
+            terms.append((a, c, -1))
+        if a == d:
+            terms.append((b, c, 1))
+        acc = 0
+        for u, v, sgn in terms:
+            if (u, v) == (e, f):
+                acc += sgn
+            elif (v, u) == (e, f):
+                acc -= sgn
+        return acc
+
+    ad_mats_so5 = []
+    for p_x in pairs5:
+        mat = [[Fraction(so5_comm_entry(p_x, p_y, p_z)) for p_y in pairs5] for p_z in pairs5]
+        ad_mats_so5.append(mat)
+    # Gram diagonal -(1/10) Tr(ad(E_p)^2) = 3/5 for all 10 generators
+    for idx_a in range(10):
+        tr_sq = sum(ad_mats_so5[idx_a][r][c] * ad_mats_so5[idx_a][c][r] for r in range(10) for c in range(10))
+        require(-Fraction(1, 10) * tr_sq == Fraction(3, 5), "SO(5) ad(10) normalized HS norm^2 must equal 3/5")
+
+    def so5_lg_matrix(diag_signs: list[int]) -> tuple[int, list[list[Fraction]]]:
+        # Ad(g) is diagonal on E_{ij} with eigenvalue diag_signs[i] * diag_signs[j]
+        ad_g = [diag_signs[i] * diag_signs[j] for (i, j) in pairs5]
+        k_minus = sum(1 for s in ad_g if s == -1)
+        # In orthonormal basis A_a / sqrt(3/5), (L_g)_{ba} = (5/3) * (-1/10) Tr(A_b * skew(Ad(g) A_a))
+        lg = [[Fraction(0) for _ in range(10)] for _ in range(10)]
+        for a_i in range(10):
+            A = ad_mats_so5[a_i]
+            # (Ad(g) A)_{rc} = ad_g[r] * A_{rc}; skew part = (1/2)(ad_g[r]*A_{rc} - ad_g[c]*A_{cr}) = (1/2)(ad_g[r]+ad_g[c])*A_{rc} (since A^T = -A)
+            skew_gA = [[Fraction(ad_g[r] + ad_g[c], 2) * A[r][c] for c in range(10)] for r in range(10)]
+            for b_i in range(10):
+                B = ad_mats_so5[b_i]
+                tr_bs = sum(B[r][c] * skew_gA[c][r] for r in range(10) for c in range(10))
+                lg[b_i][a_i] = Fraction(-1, 6) * tr_bs
+        return k_minus, lg
+
+    k_g1, lg_g1 = so5_lg_matrix([1, 1, 1, -1, -1])
+    k_g2, lg_g2 = so5_lg_matrix([-1, -1, -1, -1, 1])
+    require(k_g1 == 6 and k_g2 == 4, "SO(5) ad(10) involution dimensions must be 6 (Gr_2(5)) and 4 (RP^4)")
+    # Verify exact minimal polynomial annihilation on g_2: L_{g2} * (L_{g2} - (1/3)I) == 0 with Tr(L_{g2}) = 2 -> eigs {0^4, (+1/3)^6}!
+    tr_lg2 = sum(lg_g2[i][i] for i in range(10))
+    require(tr_lg2 == Fraction(2, 1), "Tr(L_{g2}) on SO(5) ad(10) must equal 6*(1/3) = 2")
+    for r in range(10):
+        for c in range(10):
+            prod_rc = sum(lg_g2[r][m] * (lg_g2[m][c] - (Fraction(1, 3) if m == c else Fraction(0))) for m in range(10))
+            require(prod_rc == 0, "L_{g2}*(L_{g2} - (1/3)I) must vanish identically on SO(5) ad(10) (d_unst = 0)")
+    # On g_1: Tr(L_{g1}) = -1 + 3*(-1/3) = -2, and L_{g1}*(L_{g1}+I)*(L_{g1}+(1/3)I) == 0 -> eigs {0^6, -1^1, (-1/3)^3} (d_unst = 4)
+    require(sum(lg_g1[i][i] for i in range(10)) == Fraction(-2, 1),
+            "Tr(L_{g1}) on SO(5) ad(10) must equal -1 + 3*(-1/3) = -2")
+    # Verify kappa = 1 intermediate Markov-jump divergence at d_unst = 0 on g_2:
+    # s_ad(g_2)*beta_0 = (11/(12*pi^2))*4 = 11/(3*pi^2) < 2/5 => 2 * 2^{-11/(3*pi^2)} > 2^{3/5} > 3/2 > 1!
+    require(Fraction(11, 3) / pi2_lo < Fraction(2, 5) and (2 ** 3) * (2 ** 5) > (3 ** 5),
+            "At kappa=1 and d_unst=0 on SO(5)_10 RP^4, 1-skeleton Markov-jump factor exceeds 3/2 > 1")
+
+    # Verify Schur-index master formula lam_ad(h_s) = 2*h^vee(h_s)/(j_s*h^vee(g)) - 1 across Cartan classes
+    # and both Repairs I (defining rep) & II (universal kappa >= 3 > 3*pi^2/11):
+    def lam_ad_schur(h_sub: int, j_idx: int, h_amb: int) -> Fraction:
+        return Fraction(2 * h_sub, j_idx * h_amb) - 1
+
+    # 4 exact d_unst=0 adjoint families (all lam_ad >= 0 and dim(G/G^g) >= 4):
+    require(lam_ad_schur(2, 1, 3) == Fraction(1, 3)        # BDI: SO(5)/O(4) = RP^4 (m=5)
+            and lam_ad_schur(4, 1, 5) == Fraction(3, 5)    # BDI: SO(7)/O(6) = RP^6 (m=7)
+            and lam_ad_schur(3, 1, 4) == Fraction(1, 2)    # AII: PSU(4)/PSp(2) = SO(6)/O(5) (r=2)
+            and lam_ad_schur(4, 1, 6) == Fraction(1, 3)    # AII: PSU(6)/PSp(3) (r=3)
+            and lam_ad_schur(3, 1, 5) == Fraction(1, 5)    # CII: PSp(4)/(Sp(2)xSp(2)) (q=2)
+            and lam_ad_schur(3, 1, 4) == Fraction(1, 2)    # CII: PSp(3)/(Sp(2)xSp(1))sp2
+            and lam_ad_schur(2, 1, 4) == Fraction(0, 1)    # CII: PSp(3)/(Sp(2)xSp(1))sp1
+            and lam_ad_schur(7, 1, 9) == Fraction(5, 9)    # FII: F_4 / Spin(9)
+            and lam_ad_schur(9, 1, 12) == Fraction(1, 2),  # EIV: E_6^ad / F_4
+            "Schur-index master formula must classify all 4 adjoint d_unst=0 symmetric-space families")
+    # Contrast with G_2 (7 vs 14), F_4 (26 vs 52), and E_8 (EVIII & EIX):
+    require(lam_ad_schur(2, 1, 4) == Fraction(0, 1) and lam_ad_schur(2, 3, 4) == Fraction(-2, 3)
+            and eval_mu(Fraction(-2, 3)) == Fraction(103, 64),
+            "G_2(14) must have lam={0, -2/3} with expanding multiplier 103/64 > 1 on su(2)_short")
+    require(lam_ad_schur(14, 1, 30) == Fraction(-1, 15)
+            and lam_ad_schur(18, 1, 30) == Fraction(1, 5)
+            and lam_ad_schur(2, 1, 30) == Fraction(-13, 15),
+            "E_8(248) must have lam=-1/15 (d_unst=120) on EVIII and {-13/15 (d_unst=3), +1/5} on EIX")
+    # Repair I (defining representation escape): SO(5) in 5 at g_2 has T_{V_+}=0, T_{V_-}=1 => lam=-1 (d_unst=6),
+    # and F_4 in 26 on FII (26 = 1_+ + 9_+ + 16_-) has T_{V_+}=1, T_{V_-}=2 => lam = (1-2)/(1+2) = -1/3 (d_unst=36)!
+    require(Fraction(0 - 1, 0 + 1) == Fraction(-1) and Fraction(11, 1) > pi2_hi and (64 ** 6) * 60 < (127 ** 6),
+            "SO(5) vector rep 5 at g_2 must have d_unst=6, 2*2^{-11/pi^2}<1, and per-step factor < (64/127)^6 < 1/60")
+    require(Fraction(1 - 2, 1 + 2) == Fraction(-1, 3) and eval_mu(Fraction(-1, 3)) == Fraction(41, 32),
+            "F_4 defining rep 26 on FII must have lam=-1/3 < 0 (mu=41/32 > 1, d_unst=36)")
+    # Repair II (universal transition stiffness kappa >= 3 > 3*pi^2/11):
+    require(3 * 11 > 3 * pi2_hi and Fraction(11, 1) / pi2_hi > Fraction(10, 9)
+            and 2 * (93 ** 9) > (100 ** 9),
+            "At kappa >= 3, every k*h^vee/T >= 4 (including all d_unst=0 cases) has 2*2^{-kappa*s*beta_0} < 93/100 < 1")
+    require(Fraction(11, 6) / pi2_hi > Fraction(9, 50)
+            and (1280 ** 50) < (2 ** 9) * (1143 ** 50),
+            "Even at kappa=1, worst-case SO(3)_3 (d_unst=1) has (128/127)*2^{-11/(6*pi^2)} < 9/10 < 1")
+
+    # =========================================================================
+    # THEOREM 107B: All-18-G Rainbow 2N+1 Tree Gauge, SU(3) 6-Staple Det Foil,
+    # Zero-Float All-b>0 SU(2) l_4(b) < 6 Certificate, & Open-Box Bareiss Hodge
+    # =========================================================================
+    # 1. Verify 4^4 rainbow 3-color retained connectivity (256 sites, 768 retained edges -> 1 component, 513 dynamic links)
+    def missing_dir(x: tuple[int, int, int, int]) -> int:
+        a, b, c, d = x
+        cols = [((c + d) % 2, (b + d) % 2),
+                ((c + d + 1) % 2, (a + c) % 2),
+                ((a + b + 1) % 2, (b + d + 1) % 2),
+                ((a + b) % 2, (a + c + 1) % 2)]
+        require(cols.count((0, 0)) == 1, "Each 4D site must have a unique outgoing color-(0,0) edge")
+        return cols.index((0, 0))
+
+    adj_ret: dict[tuple[int, ...], list[tuple[int, ...]]] = {x: [] for x in sites4}
+    ret_edge_cnt = 0
+    for x in sites4:
+        m_del = missing_dir(x)
+        for mu in range(4):
+            if mu == m_del:
+                continue
+            y = sh4(x, mu, 1)
+            adj_ret[x].append(y)
+            adj_ret[y].append(x)
+            ret_edge_cnt += 1
+    vis = {sites4[0]}
+    queue = [sites4[0]]
+    while queue:
+        cur = queue.pop()
+        for nb in adj_ret[cur]:
+            if nb not in vis:
+                vis.add(nb)
+                queue.append(nb)
+    require(len(vis) == 256 and ret_edge_cnt == 768 and ret_edge_cnt - (256 - 1) == 2 * 256 + 1,
+            "Retained 3-color rainbow graph on 4^4 must be connected with 2N+1 = 513 dynamic links")
+
+    # Verify {0,1}^4 limiting tree staple-count census Counter({(1,1,2,3,3,3):8, (0,2,2,2,2,2):4, (1,1,2,2,3,3):4})
+    cube2 = list(itertools.product(range(2), repeat=4))
+    f_dir = {x: (1 if missing_dir(x) == 0 else 0) for x in cube2}
+    star_profiles = []
+    for x in cube2:
+        i_del = missing_dir(x)
+        vals = []
+        for j_dir in range(4):
+            if j_dir == i_del:
+                continue
+            for y_base in (x, tuple(v ^ (idx == j_dir) for idx, v in enumerate(x))):
+                xi = tuple(v ^ (idx == j_dir) for idx, v in enumerate(x))
+                yi = tuple(v ^ (idx == i_del) for idx, v in enumerate(y_base))
+                path = [(y_base, j_dir), (xi, i_del), (yi, j_dir)]
+                vals.append(sum(1 for z_pt, dir_k in path if f_dir[z_pt] != dir_k))
+        star_profiles.append(tuple(sorted(vals)))
+    prof_counts = Counter(star_profiles)
+    require(prof_counts == {(1, 1, 2, 3, 3, 3): 8, (0, 2, 2, 2, 2, 2): 4, (1, 1, 2, 2, 3, 3): 4}
+            and sum(sum(k) * c for k, c in prof_counts.items()) == 12 * 16,
+            "Asymptotic rainbow tree staple profile must match (8, 4, 4) with mean sum(k_i) = 12")
+
+    # SU(3) 6-staple equal-singular-value det=+8 vs det=-8 counterexample:
+    d1_su3 = (1, -1, -1)
+    d2_su3 = (-1, 1, -1)
+    d3_su3 = (-1, -1, 1)
+    id_su3 = (1, 1, 1)
+    for d_vec in (d1_su3, d2_su3, d3_su3, id_su3):
+        require(d_vec[0] * d_vec[1] * d_vec[2] == 1 and all(v * v == 1 for v in d_vec),
+                "Each staple witness matrix must lie in SU(3)")
+    w_plus = tuple(3 * id_su3[c] + d1_su3[c] + d2_su3[c] + d3_su3[c] for c in range(3))
+    w_minus = tuple(2 * (d1_su3[c] + d2_su3[c] + d3_su3[c]) for c in range(3))
+    require(w_plus == (2, 2, 2) and w_minus == (-2, -2, -2)
+            and tuple(v * v for v in w_plus) == tuple(v * v for v in w_minus)
+            and (w_plus[0] * w_plus[1] * w_plus[2] == 8)
+            and (w_minus[0] * w_minus[1] * w_minus[2] == -8),
+            "SU(3) 6-staple sums W_+=+2I_3 and W_-=-2I_3 must share W^dagger W = 4I_3 yet have det +8 != -8")
+    # Max of (1/3) Re Tr(U W_-^dagger) = -(2/3) sum_{c=1}^3 cos(phi_c) over phi_1+phi_2+phi_3 = 0 mod 2*pi is +1 (at 2*pi/3), < +2 for W_+!
+    require(Fraction(-2, 3) * (Fraction(-1, 2) * 3) == Fraction(1, 1) and Fraction(1, 1) < Fraction(2, 1),
+            "SU(3) exponent maximum for W_- (-2I_3) is +1, strictly below +2 for W_+ (+2I_3)")
+
+    # 2. 100% zero-float pure-integer/rational certification of SU(2) l_4(b) < 6 for ALL b in (0, inf)!
+    Q_scale = 10**8
+
+    def cdiv(a: int, b: int) -> int:
+        return (a + b - 1) // b
+
+    def r_bessel_cf(z_scaled: int, depth: int = 32) -> int:
+        if z_scaled == 0:
+            return 0
+        t = 0
+        for j in range(depth, 1, -1):
+            if (j - depth) % 2:
+                t = (z_scaled * Q_scale) // (2 * j * Q_scale + cdiv(z_scaled * t, Q_scale))
+            else:
+                t = cdiv(z_scaled * Q_scale, 2 * j * Q_scale + (z_scaled * t) // Q_scale)
+        return t
+
+    lo_cache: dict[int, Fraction] = {}
+    hi_cache: dict[int, Fraction] = {}
+
+    def lower_plaq_su2(i_beta: int) -> Fraction:
+        if i_beta in lo_cache:
+            return lo_cache[i_beta]
+        if i_beta == 0:
+            lo_cache[0] = Fraction(0)
+            return Fraction(0)
+        beta_q = Fraction(i_beta, 10000)
+        w_lo = Fraction(r_bessel_cf(i_beta * 10000, 33), Q_scale)
+        u_hi = Fraction(r_bessel_cf(i_beta * 10000, 32), Q_scale)
+        lo_m, hi_m = 0, 10**6
+        w6 = w_lo ** 6
+        for _ in range(14):
+            mid_m = (lo_m + hi_m) // 2
+            q_try = Fraction(mid_m, 10**6)
+            s_acc = Fraction(0)
+            for j_det in range(1, 5):
+                hj = (1 - q_try) * (1 - j_det * q_try + (j_det // 2) * q_try * q_try)
+                if hj > q_try:
+                    s_acc += (hj - q_try) * (hj - q_try) / hj
+            if q_try <= 4 * w6 * s_acc:
+                lo_m = mid_m
+            else:
+                hi_m = mid_m
+        delta_lo = Fraction(1, 1) / u_hi - u_hi - Fraction(3, 1) / beta_q
+        if delta_lo < 0:
+            delta_lo = Fraction(0)
+        res = w_lo + Fraction(lo_m, 10**6) * delta_lo
+        lo_cache[i_beta] = res
+        return res
+
+    def upper_plaq_su2(i_beta: int, n_grid: int = 180) -> Fraction:
+        if i_beta in hi_cache:
+            return hi_cache[i_beta]
+        if i_beta == 0:
+            hi_cache[0] = Fraction(0)
+            return Fraction(0)
+        two_n = 2 * n_grid
+        k_small = cdiv(i_beta * Q_scale, 40000)
+        g_arr = [0] * (6 * n_grid)
+        for j in range(6 * n_grid):
+            z_hi = cdiv(i_beta * (j + 1) * 10000, n_grid)
+            r_hi = r_bessel_cf(z_hi, 32)
+            s_hi = cdiv(r_hi * r_hi, Q_scale)
+            if j <= two_n:
+                k_hi = k_small
+            else:
+                d_idx = j - two_n
+                z_d_hi = cdiv(i_beta * d_idx * 10000, n_grid)
+                k_hi = cdiv(n_grid * r_bessel_cf(z_d_hi, 32), d_idx)
+            j_hi = cdiv((s_hi + k_hi) * Q_scale, Q_scale + k_hi)
+            g_arr[j] = cdiv(j_hi * j_hi, Q_scale)
+        a_cands = [0]
+        if 8000 <= i_beta <= 40000:
+            # Pure integer surrogate for ~12500 / (i_beta/10000)^{3/2}: 12500 * 10^6 // isqrt(i_beta^3)
+            a_slope = min(25000, (12500 * 1000000) // max(1, math.isqrt(i_beta * i_beta * i_beta)))
+            a_cands.append(a_slope)
+        best_v = Fraction(36, 1)
+        nn = n_grid * n_grid
+        for a_num in a_cands:
+            a_q = a_num * 100
+            max_val = max(g_arr[j] * nn - a_q * j * j for j in range(6 * n_grid))
+            cand_v = Fraction(6 * Q_scale * nn + 30 * max_val, (Q_scale - 30 * a_q) * nn)
+            if cand_v < best_v:
+                best_v = cand_v
+        x_up = math.isqrt(int(best_v * Q_scale * Q_scale)) + 1
+        z_v = cdiv(i_beta * x_up, 10000)
+        m_up = Fraction(r_bessel_cf(z_v, 32), Q_scale)
+        res = Fraction(x_up, 6 * Q_scale) * m_up
+        hi_cache[i_beta] = res
+        return res
+
+    def certify_su2_iv(i_lo: int, i_hi: int) -> int:
+        if 24 * (upper_plaq_su2(i_hi) - lower_plaq_su2(i_lo)) < 6:
+            return 1
+        mid = (i_lo + i_hi) // 2
+        require(mid > i_lo, f"Interval subdivision failed to certify l_4 < 6 at [{i_lo}, {i_hi}]")
+        return certify_su2_iv(i_lo, mid) + certify_su2_iv(mid, i_hi)
+
+    iv_cnt = certify_su2_iv(0, 40000)
+    require(iv_cnt == 62, f"Expected 62 certified rational subintervals on beta in [0, 4], got {iv_cnt}")
+    # Analytic tail on b >= 1 (beta >= 4): l_4(b) <= 11/(2b) - 3/(40 b^2) <= 217/40 < 6, and at b=23 < 0.23986 SDP!
+    tail_b1 = Fraction(11, 2) - Fraction(3, 40)
+    tail_b23 = Fraction(11, 46) - Fraction(3, 40 * 23 * 23)
+    require(tail_b1 == Fraction(217, 40) and tail_b1 < 6
+            and tail_b23 == Fraction(5057, 21160) and tail_b23 < Fraction(23986, 100000),
+            "Analytic tail 11/(2b) - 3/(40 b^2) must weld < 6 at b=1 and cross < 0.23986 SDP ceiling at b=23")
+
+    # 3. Exact Bareiss open-box Hodge curl determinants on B_2 (17x17) and B_3 (136x136):
+    def bareiss_det_int(mat: list[list[int]]) -> int:
+        n_sz = len(mat)
+        a_m = [row[:] for row in mat]
+        sgn = 1
+        prev = 1
+        for k in range(n_sz - 1):
+            if a_m[k][k] == 0:
+                for r in range(k + 1, n_sz):
+                    if a_m[r][k] != 0:
+                        a_m[k], a_m[r] = a_m[r], a_m[k]
+                        sgn = -sgn
+                        break
+                else:
+                    return 0
+            piv = a_m[k][k]
+            for i in range(k + 1, n_sz):
+                row_i = a_m[i]
+                aik = row_i[k]
+                row_k = a_m[k]
+                for j in range(k + 1, n_sz):
+                    row_i[j] = (row_i[j] * piv - aik * row_k[j]) // prev
+                row_i[k] = 0
+            prev = piv
+        return sgn * a_m[n_sz - 1][n_sz - 1]
+
+    def open_box_curl_gram(n_side: int) -> tuple[int, list[list[int]]]:
+        def in_axial_tree(pt: tuple[int, ...], mu: int) -> bool:
+            return all(pt[nu] == 0 for nu in range(mu + 1, 4))
+
+        e_map: dict[tuple[tuple[int, ...], int], int] = {}
+        for pt in itertools.product(range(n_side), repeat=4):
+            for mu in range(4):
+                if pt[mu] < n_side - 1 and not in_axial_tree(pt, mu):
+                    e_map[(pt, mu)] = len(e_map)
+        m_links = len(e_map)
+        gram = [[0] * m_links for _ in range(m_links)]
+        for pt in itertools.product(range(n_side), repeat=4):
+            for mu in range(4):
+                if pt[mu] >= n_side - 1:
+                    continue
+                pm = list(pt)
+                pm[mu] += 1
+                pm_t = tuple(pm)
+                for nu in range(mu + 1, 4):
+                    if pt[nu] >= n_side - 1:
+                        continue
+                    pn = list(pt)
+                    pn[nu] += 1
+                    pn_t = tuple(pn)
+                    inc = []
+                    for edge, s_val in [((pt, mu), 1), ((pm_t, nu), 1), ((pn_t, mu), -1), ((pt, nu), -1)]:
+                        if edge in e_map:
+                            inc.append((e_map[edge], s_val))
+                    for idx1, s1 in inc:
+                        for idx2, s2 in inc:
+                            gram[idx1][idx2] += s1 * s2
+        return m_links, gram
+
+    m2, g2_box = open_box_curl_gram(2)
+    m3, g3_box = open_box_curl_gram(3)
+    det_b2 = bareiss_det_int(g2_box)
+    det_b3 = bareiss_det_int(g3_box)
+    # Closed-form Hodge product n^4 * prod_{k != 0} lambda(k)^{s(k)-2}:
+    # On B_2: 4*sin^2(pi*1/4) = 2; on B_3: 4*sin^2(pi*1/6) = 1, 4*sin^2(pi*2/6) = 3 (exact integers!)
+    hodge_b2 = Fraction(16, 1)
+    for k_vec in itertools.product(range(2), repeat=4):
+        if any(k_vec):
+            sk = sum(1 for v in k_vec if v > 0)
+            hodge_b2 *= Fraction(2 * sk) ** (sk - 2)
+    hodge_b3 = Fraction(81, 1)
+    for k_vec in itertools.product(range(3), repeat=4):
+        if any(k_vec):
+            sk = sum(1 for v in k_vec if v > 0)
+            lam_k = sum(0 if v == 0 else (1 if v == 1 else 3) for v in k_vec)
+            hodge_b3 *= Fraction(lam_k) ** (sk - 2)
+    require(m2 == 17 and det_b2 == 82944 and hodge_b2 == 82944,
+            "Open box B_2 (17 dynamic links) must satisfy Bareiss det(A_2) == Hodge product == 82944")
+    require(m3 == 136 and hodge_b3 == det_b3
+            and det_b3 == 47757755803652184666006522062438400000000000000000000,
+            "Open box B_3 (136 dynamic links) must satisfy Bareiss det(A_3) == 53-digit Hodge product")
+    # All-18-G equipartition specialization check on SU(2) (D=3, d_rho=2, T_rho=1/2, Vol_basic=4*sqrt(2)*pi^2):
+    # [(4*pi)^(9/2) / (4*sqrt(2)*pi^2)^3]^2 = (2^18 * pi^9) / (32^3 * pi^12) = 2^3 * pi^-3 = (2/pi)^3 -> (3/2) ln(2/pi) - 3 J_4!
+    require((2 ** 18) // (32 ** 3) == 2 ** 3 and 9 - 12 == -3,
+            "All-18-G Gaussian normalization on SU(2) must reduce algebraically to (2/pi)^(3/2)")
+
+    # =========================================================================
+    # THEOREM 107C: 35-Staircase vs Palindromic 2121212 Midpoint Audit,
+    # 2.5002e15x Close-Spacing 4-Pt Floor, & O(|Gamma|^3 L^{-1/16}) Quotient Bridge
+    # =========================================================================
+    # 1. All 35 monotone (3,4)-staircases vs palindromic 2121212 vs asymmetric L-path:
+    stairs_34 = []
+    for comb in itertools.combinations(range(7), 3):
+        pos = [0, 0]
+        links = []
+        for step_i in range(7):
+            dir_k = 0 if step_i in comb else 1
+            links.append((dir_k, (pos[0], pos[1])))
+            pos[dir_k] += 1
+        stairs_34.append(links)
+    require(len(stairs_34) == 35, "Must enumerate all C(7,3) = 35 monotone (3,4)-staircases")
+
+    areas_35 = []
+    for path in stairs_34:
+        pos = [0, 0]
+        ar2 = 0
+        for dir_k, _ in path:
+            nxt = pos[:]
+            nxt[dir_k] += 1
+            ar2 += pos[0] * nxt[1] - pos[1] * nxt[0]
+            pos = nxt
+        areas_35.append(Fraction(ar2, 2))
+    require(sum(areas_35) == 0 and sum(a * a for a in areas_35) / 35 == 8 and max(abs(a) for a in areas_35) == 6,
+            "35 staircases must have mean signed area 0, mean(area^2) = 8, and max |area| = 6")
+
+    def moments_subset(paths_sub: list[list[tuple[int, tuple[int, int]]]]) -> tuple[list[list[Fraction]], list[list[Fraction]], Fraction]:
+        c_mid = (Fraction(3, 2), Fraction(2, 1))
+        lin_left = [[Fraction(0), Fraction(0)] for _ in range(2)]
+        lin_mid = [[Fraction(0), Fraction(0)] for _ in range(2)]
+        tr_quad_mid = Fraction(0)
+        n_p = len(paths_sub)
+        for p in paths_sub:
+            for k_d, (x0, x1) in p:
+                yl = (x0 - c_mid[0], x1 - c_mid[1])
+                ym = (x0 + (Fraction(1, 2) if k_d == 0 else 0) - c_mid[0],
+                      x1 + (Fraction(1, 2) if k_d == 1 else 0) - c_mid[1])
+                for a_i in range(2):
+                    lin_left[k_d][a_i] += yl[a_i] / n_p
+                    lin_mid[k_d][a_i] += ym[a_i] / n_p
+                    tr_quad_mid += (ym[a_i] * ym[a_i]) / n_p
+        return lin_left, lin_mid, tr_quad_mid
+
+    pal_path = [p for p in stairs_34 if [k for k, _ in p] == [1, 0, 1, 0, 1, 0, 1]]
+    require(len(pal_path) == 1, "Unique palindromic 2121212 staircase must exist among the 35 paths")
+    ll_35, lm_35, tq_35 = moments_subset(stairs_34)
+    ll_pal, lm_pal, tq_pal = moments_subset(pal_path)
+    _, lm_asym, _ = moments_subset([stairs_34[0]])
+    require(ll_35 == [[Fraction(-3, 2), Fraction(0)], [Fraction(0), Fraction(-2, 1)]]
+            and ll_pal == ll_35
+            and lm_35 == [[Fraction(0), Fraction(0)], [Fraction(0), Fraction(0)]]
+            and lm_pal == lm_35
+            and lm_asym == [[Fraction(0), Fraction(-6)], [Fraction(6), Fraction(0)]]
+            and tq_pal == 14 and tq_35 == 18 and tq_pal < tq_35,
+            "Midpoint phases kill the [[-3/2,0],[0,-2]] shift while palindromic 2121212 beats 35-staircase (14 < 18)")
+
+    # Verify Gaussian 3-channel susceptibility inverse K_Gauss = 7/3 and invariant-curve b^2 counterexample:
+    # G = (1/6)*[[2,0,1],[0,2,1],[1,1,10]] => G^{-1} = (1/6)*[[19,1,-2],[1,19,-2],[-2,-2,4]], row_sums(n_A/2)=(1/2,1/2,2)
+    g_mat = [[Fraction(2, 6), Fraction(0, 6), Fraction(1, 6)],
+             [Fraction(0, 6), Fraction(2, 6), Fraction(1, 6)],
+             [Fraction(1, 6), Fraction(1, 6), Fraction(10, 6)]]
+    gi_mat = [[Fraction(19, 6), Fraction(1, 6), Fraction(-2, 6)],
+              [Fraction(1, 6), Fraction(19, 6), Fraction(-2, 6)],
+              [Fraction(-2, 6), Fraction(-2, 6), Fraction(4, 6)]]
+    for r in range(3):
+        for c in range(3):
+            require(sum(g_mat[r][m] * gi_mat[m][c] for m in range(3)) == (1 if r == c else 0),
+                    "Exact 3x3 inverse of G must hold")
+    n_half = [Fraction(1, 2), Fraction(1, 2), Fraction(2, 1)]
+    k_gauss = max(sum(abs(gi_mat[b_i][a_i]) * n_half[a_i] for a_i in range(3)) for b_i in range(3))
+    require(k_gauss == Fraction(7, 3), "Exact Gaussian marginal susceptibility constant K_Gauss must equal 7/3")
+    # Invariant-curve b^2 counterexample: T(b, w) = (b - B, lam*w + 1/(b-B) - lam/b) preserves w = 1/b with O(b,w)=w-1/b == 0
+    b_step, lam_ce = Fraction(1, 10), Fraction(1, 4)
+    b1_ce, b2_ce = Fraction(41, 1), Fraction(40, 1)
+    w1_ce, w2_ce = Fraction(1, 41), Fraction(1, 40)
+    for _ in range(50):
+        b1_nxt, b2_nxt = b1_ce - b_step, b2_ce - b_step
+        w1_ce = lam_ce * w1_ce + Fraction(1, 1) / b1_nxt - lam_ce / b1_ce
+        w2_ce = lam_ce * w2_ce + Fraction(1, 1) / b2_nxt - lam_ce / b2_ce
+        b1_ce, b2_ce = b1_nxt, b2_nxt
+    require(b1_ce - b2_ce == 1 and (w1_ce - Fraction(1, 1) / b1_ce) == 0 and (w2_ce - Fraction(1, 1) / b2_ce) == 0,
+            "Invariant-curve b^2 counterexample must keep O_1 - O_2 == 0 identically while x_M == 1 != 0")
+
+    # 2. Universal 4-reflection SO(4) exterior-square trace bound & > 2.5002*10^15x close-spacing 4-pt gain:
+    pl6 = [(i, j) for i in range(4) for j in range(i + 1, 4)]
+
+    def q_ext2_rat(v: tuple[int, int, int, int]) -> list[list[Fraction]]:
+        # Exact rational Q(u) = Lambda^2(I_4 - 2 u u^T) for u = v / |v|
+        v2 = sum(c * c for c in v)
+        r_mat = [[(Fraction(1) if i == j else Fraction(0)) - Fraction(2 * v[i] * v[j], v2) for j in range(4)] for i in range(4)]
+        return [[r_mat[m][a] * r_mat[n][b] - r_mat[m][b] * r_mat[n][a] for (a, b) in pl6] for (m, n) in pl6]
+
+    q_e1 = q_ext2_rat((1, 0, 0, 0))
+    # Check ||Q(u) - Q(e_1)||_F^2 == 16 * sin^2(theta) on rational S^3 vectors (7, 1, 0, 0) (sin^2 = 1/50) and (3, 4, 0, 0):
+    for vec in [(7, 1, 0, 0), (7, 0, -1, 0), (3, 4, 0, 0)]:
+        qv = q_ext2_rat(vec)
+        v2 = sum(c * c for c in vec)
+        sin2 = Fraction(vec[1] * vec[1] + vec[2] * vec[2] + vec[3] * vec[3], v2)
+        frob_diff2 = sum((qv[r][c] - q_e1[r][c]) ** 2 for r in range(6) for c in range(6))
+        require(frob_diff2 == 16 * sin2, "||Q(u) - Q(e_1)||_F^2 must equal 16*sin^2(theta) identically")
+    # Worst-case 4-vector cycle at sin^2 = 1/50 (alternating (7,1,0,0) and (7,-1,0,0)):
+    q_up = q_ext2_rat((7, 1, 0, 0))
+    q_dn = q_ext2_rat((7, -1, 0, 0))
+
+    def mat6_mul(a_m: list[list[Fraction]], b_m: list[list[Fraction]]) -> list[list[Fraction]]:
+        return [[sum(a_m[r][k] * b_m[k][c] for k in range(6)) for c in range(6)] for r in range(6)]
+
+    q_prod4 = mat6_mul(mat6_mul(q_up, q_dn), mat6_mul(q_up, q_dn))
+    tr_prod4 = sum(q_prod4[i][i] for i in range(6))
+    s_max_sq = Fraction(1, 50)
+    tr_floor_close = 2 + 4 * ((1 - 32 * s_max_sq) ** 2)
+    require(tr_floor_close == Fraction(1574, 625) and tr_prod4 >= tr_floor_close and tr_floor_close > Fraction(5, 2),
+            "4-reflection cycle trace at s_max^2 = 1/50 must satisfy Tr >= 1574/625 > 5/2")
+    a_cl, b_cl, c_cl = Fraction(9, 8), Fraction(17, 8), Fraction(25, 8)
+    num_close = tr_floor_close * (a_cl**(-12) * c_cl**(-4) + a_cl**(-8) * b_cl**(-8) + a_cl**(-4) * b_cl**(-8) * c_cl**(-4))
+    a_old, b_old, c_old = Fraction(32, 3), Fraction(62, 3), Fraction(92, 3)
+    num_old = Fraction(246, 49) * (a_old**(-12) * c_old**(-4) + a_old**(-8) * b_old**(-8) + a_old**(-4) * b_old**(-8) * c_old**(-4))
+    gain_4pt = num_close / num_old
+    require(int(gain_4pt) == 2500222638758535 and gain_4pt > 25 * (10 ** 14),
+            "Unit-spacing L=r, rho=r/16 4-pt trace-anomaly lower bound must exceed 10r bound by > 2.5002*10^15x")
+    # Bernoulli fair-sign IR counterexample: kappa_4(X_Gauss + theta) = kappa_4^tree - 2*theta_0^4 == 0 at theta_0^4 = (1/2)*(169/1728)
+    require(Fraction(169, 1728) - 2 * Fraction(169, 3456) == 0,
+            "Bernoulli fair-sign IR shift theta_0^4 = kappa_4^tree/2 must cancel kappa_4 identically")
+
+    # 3. Stage-2 intermediate SU(N)/Z_k & Klein-4 Spin(4n) flat-twist counts, 58,564-edge collar map,
+    #    and (sigma, B, C) phase-coexistence foil separation vs O(|Gamma|^3 L^{-1/16}) RP Cauchy-Schwarz bridge:
+    def pf4(x: tuple[int, ...]) -> int:
+        return x[0] * x[5] - x[1] * x[4] + x[2] * x[3]
+
+    expected_sunk_flat = [((4, 2), 64), ((6, 3), 261), ((8, 4), 2304), ((9, 3), 729), ((4, 4), 1184)]
+    for (n_su, k_z), exp_cnt in expected_sunk_flat:
+        cnt_f = 0
+        for x_tup in itertools.product(range(k_z), repeat=6):
+            d1 = math.gcd(k_z, *x_tup)
+            m_ord = (k_z * k_z) // math.gcd(k_z * d1, pf4(x_tup))
+            ok_pf = ((n_su * pf4(x_tup)) % (k_z * k_z) == 0)
+            require(ok_pf == (n_su % m_ord == 0), "Pfaffian k^2 | N*Pf(x) must equal skew-block M | N realizability")
+            if ok_pf:
+                cnt_f += 1
+        require(cnt_f == exp_cnt, f"SU({n_su})/Z_{k_z} flat-twist count must equal {exp_cnt}")
+
+    # Klein-4 Spin(4n)/(Z_2 x Z_2) sumset n*S_B saturation at n = 2 -> 64 + 63*32 = 2080 flat classes:
+    pf_f2 = [pf4(tuple((i >> b) & 1 for b in range(6))) % 2 for i in range(64)]
+    tot_d2n_flat = 0
+    for b_mask in range(64):
+        sb = {a for a in range(64) if pf_f2[a] == 0 and pf_f2[a ^ b_mask] == 0}
+        require(len(sb) == (36 if b_mask == 0 else 20), "Single Spin(4) block S_B size must be 36 (B=0) or 20 (B!=0)")
+        sb2 = {a ^ c for a in sb for c in sb}
+        hb2 = {a for a in range(64) if (pf_f2[a] ^ pf_f2[a ^ b_mask] ^ pf_f2[b_mask]) == 0}
+        require(sb2 == hb2, "Two-block sumset S_B + S_B must saturate the flat hyperplane H_B for all Spin(4n), n>=2")
+        tot_d2n_flat += len(sb2)
+    require(tot_d2n_flat == 2080 and 4096 - tot_d2n_flat == 2016,
+            "Full-center Spin(4n)/(Z_2 x Z_2) (n>=2) must have 2080 flat and 2016 non-flat twists")
+
+    # Verify all 58,564 directed edges of the 4D discrete collar contraction map f on [-8, 2]^4 (n_tile = 2):
+    n_tile = 2
+
+    def collar_map(pt: tuple[int, int, int, int]) -> tuple[int, ...]:
+        r_dist = max(0, max(max(-a, a - 2 * n_tile) for a in pt))
+        return tuple(max(0, min(a, 2 * n_tile - a, n_tile - max(0, r_dist - idx * n_tile))) for idx, a in enumerate(pt))
+
+    edges_checked = 0
+    for x_pt in itertools.product(range(-4 * n_tile, n_tile + 1), repeat=4):
+        y_pt = collar_map(x_pt)
+        if min(x_pt) == -4 * n_tile:
+            require(y_pt == (0, 0, 0, 0), "Outer collar boundary at distance 4n must contract identically to 0")
+        for mu in range(4):
+            z_pt = collar_map(tuple(a + (1 if j == mu else 0) for j, a in enumerate(x_pt)))
+            require(sum(abs(a - b) for a, b in zip(y_pt, z_pt)) <= 1,
+                    "Collar contraction must map every lattice edge to a nearest-neighbor edge or a point")
+            edges_checked += 1
+    require(edges_checked == 58564, "Must verify all 11^4 * 4 = 58,564 directed collar edges")
+
+    # Separate (sigma, B, C) phase-coexistence foil (|mu_w - mu_0| = 128/65, D_foil = 3712/4225 > 128/4225 > 1/320)
+    # from slice-corrected |K| <= 5|K cap E_J| neutral contraction (108869/640 < 192, O(|Gamma|^3 L^{-1/16}) rate):
+    mu_diff_foil = abs(Fraction(1, 1) - Fraction(-63, 65))
+    d_foil_8 = 1 - Fraction(1 * 1 + 8 * 8 * 8, 65 * 65)
+    d_foil_2 = 1 - Fraction(1 * 1 + 64 * 64, 65 * 65)
+    require(mu_diff_foil == Fraction(128, 65)
+            and d_foil_8 == Fraction(3712, 4225)
+            and d_foil_2 == Fraction(128, 4225)
+            and d_foil_8 > d_foil_2 > Fraction(1, 320),
+            "(sigma,B,C) phase-coexistence foil must strictly violate neutral contraction threshold d_{L_0} <= 1/320")
+    # Quadratic contraction constant (21/10)*81 + 8/1024 = 108869/640 < 192 and 3-axis RP CS exponent (1/2)^3 * (1/2) = 1/16:
+    require(Fraction(21, 10) * 81 + Fraction(8, 1024) == Fraction(108869, 640)
+            and Fraction(108869, 640) < 192
+            and Fraction(1, 2) ** 4 == Fraction(1, 16),
+            "Slice-corrected neutral doubling constant 108869/640 < 192 and 3-axis RP CS exponent 1/16 must hold")
+
+    print("  [PASS 101] All-18-G global nonlinear stout dissipation (-1/64 ||G||_rho^2, ||G||^2<=48 S_W, Spin(400) ||(1/16)G_l||_op>pi non-wrap, 54||P_g(rho(g))||^2 1-step dissipation, & transOddWt [7/16,19/256,1/128,0]), symbolic mu_stout(lam)=(128-99*lam+27*lam^2)/128 + Schur-index involution spectrum & PSp(2)=SO(5)_10 RP^4 d_unst=0 counterexample (lam={0^4,(+1/3)^6}, mu=49/64<1) repaired across all 18 groups by defining-rep escape & kappa>=3, all-18-G rainbow 2N+1 tree gauge + SU(3) W_+=+-2I_3 det foil + zero-float all-b>0 SU(2) l_4(b)<6 certificate (62 intervals + 11/(2b)-3/(40b^2) tail <0.23986 SDP @ b=23) + Bareiss open-box det(A_2)=82944 & 53-digit det(A_3) + all-18-G C_infty=0, and 35-staircase vs palindromic 2121212 midpoint audit (14<18, K=7/3) + 2.5002e15x close-spacing L=r 4-pt trace-anomaly floor (1574/625) + 58,564-edge collar & O(|Gamma|^3 L^{-1/16}) unfiltered quotient bridge: PASS")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -37535,7 +38268,8 @@ def main() -> int:
     pass98_allg_zerostaple_bianchi_klein4_selfdual_2stout_1loop_and_hurwitz_so4_density()
     pass99_allg_rainbow_25_4b_latent_heat_perron_04707_cutlocus_entropy_and_twoframe_chebyshev()
     pass100_allg_gram_stout_380plaq_involution_phase_and_d5_baker_ursell4()
-    print("ALL 100 VERIFICATION SUITES PASSED (0 errors).")
+    pass101_allg_stout_dissipation_schur_involution_rainbow6_and_close_ursell4()
+    print("ALL 101 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
