@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "divisible-group-word-equations",
+  "title": "Universal word equations in uniquely divisible groups (Hillar–Levine–Rhea Conjecture 1.4)",
+  "problem_id": "Hillar-Levine-Rhea (2013), Conjecture 1.4",
+  "questions": [
+    {
+      "module": "TruthMines.GroupTheory.DivisibleGroupWordEquations.Statement",
+      "claim": "TruthMines.GroupTheory.DivisibleGroupWordEquations.Claim.hillarLevineRheaConjecture",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.GroupTheory.DivisibleGroupWordEquations.Statement",
+      "claim": "TruthMines.GroupTheory.DivisibleGroupWordEquations.Claim.nonDecomposableMetabelianObstruction",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.GroupTheory.DivisibleGroupWordEquations.Proof.WordEquations"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1112/blms/bds062",
+      "locator": "Bull. Lond. Math. Soc. 45 (2013), 61–79, Conjecture 1.4"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/8553a42c5c1361a9639ac7de42adb760176890a0",
+      "locator": "Original Lean formalization (TruthMines/DivisibleGroupWordEquations/Basic.lean)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/7685103e7275ceddda9aafb94fd6fa7f858a1466",
+      "locator": "Original analytic proof and verification scripts (experiments/divisible-group-word-equations)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/91955691ccc3bee7672b211b1d41c66ab533e869/TruthMines/Results/DivisibleGroupWordEquations",
+      "locator": "Statement.lean, Basic.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Christopher J. Hillar",
+    "Lionel Levine",
+    "Darren Rhea"
+  ],
+  "formalized_by": [
+    "tomato414941 (commit 8553a42c5c; analytic proof in 7685103e72; consolidated into Results in PR #1468)"
+  ]
+}

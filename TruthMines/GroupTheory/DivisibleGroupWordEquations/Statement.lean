@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.DivisibleGroupWordEquations
+namespace TruthMines.GroupTheory.DivisibleGroupWordEquations
 
 /-- Alphabet `{X, A}` for one-variable word equations `w(X, A) = B` with parameter `A`. -/
 inductive Letter : Type
@@ -166,4 +166,4 @@ def Claim.hillarLevineRheaConjecture : Prop :=
 def Claim.nonDecomposableMetabelianObstruction : Prop :=
   NonDecomposableMetabelianObstruction
 
-end TruthMines.Results.DivisibleGroupWordEquations
+end TruthMines.GroupTheory.DivisibleGroupWordEquations
