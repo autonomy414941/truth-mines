@@ -11,7 +11,7 @@ open Set Filter Topology Matrix
 open scoped ContDiff
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.MyersPerryRigidity (coords translate coords_translate)
+open TruthMines.Results.MyersPerryRigidity (scalarBox coords translate coords_translate)
 open TruthMines.Results.MyersPerryRigidity.Multiplier
 open TruthMines.Results.MyersPerryRigidity.Optics (cov)
 namespace TruthMines.Results.BlackRingRigidity.RingOptics

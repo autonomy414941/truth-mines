@@ -2,7 +2,9 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.RingOpticalProjection
+public import TruthMines.Results.MyersPerryRigidity.ComponentBounds
 import TruthMines.Results.MyersPerryRigidity.OpticalTrace
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -14,7 +16,7 @@ open Set Matrix
 open scoped ContDiff
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.MyersPerryRigidity (coords)
+open TruthMines.Results.MyersPerryRigidity (coords scalarBox)
 open TruthMines.Results.MyersPerryRigidity.Multiplier
 open TruthMines.Results.MyersPerryRigidity.Optics (cov shape symm_Hess trace_shape outer selfAdj)
 namespace TruthMines.Results.BlackRingRigidity.RingOptics

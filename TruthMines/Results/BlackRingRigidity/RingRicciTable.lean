@@ -357,6 +357,31 @@ theorem ricciOddRow_sum (ν : ℝ) (x : E) (i j : I) :
     gammaSimple_even_real,gammaSimple_odd_real,gammaRate_even,gammaRate_odd,
     ricciOddRow,ricciOddDiff,ricciOddProd,Fin.sum_univ_five,add_assoc]
 
+theorem ricci_div_add_zero {a b c d : ℝ} (hb : b ≠ 0) (hd : d ≠ 0)
+    (h : a * d + b * c = 0) : a / b + c / d = 0 := by
+  rw [div_add_div _ _ hb hd, h, zero_div]
+
+theorem ricci_div_add_div {a b c d e f : ℝ} (hb : b ≠ 0) (hd : d ≠ 0) (hf : f ≠ 0)
+    (h : (a * d + b * c) * f = e * (b * d)) : a / b + c / d = e / f := by
+  rw [div_add_div _ _ hb hd, div_eq_div_iff (mul_ne_zero hb hd) hf]
+  exact h
+
+macro "ricci_denom_ne_zero" hv:ident : tactic =>
+  `(tactic|
+    repeat first
+      | apply mul_ne_zero
+      | apply pow_ne_zero
+      | exact ($hv).ne'
+      | (try simp only [← sub_eq_add_neg]
+         first
+          | exact h.vMinusOne | exact h.oneMinusV | exact h.vPlusOne | exact h.onePlusV
+          | exact h.v2PlusOne | exact h.onePlusV2 | exact h.F1 | exact h.F2
+          | exact hF1b | exact hF2b | exact hF1n | exact hF2n | exact hF1r | exact hF2r
+          | exact h.x1m | exact h.x1p | exact h.x2m | exact h.x2p
+          | exact h.vx1 | exact h.vx2 | exact hvx1r | exact hvx2r
+          | exact h.diff | exact hx1 | exact hx2 | exact hd'
+          | norm_num))
+
 macro "ricci_arithmetic" v:ident X:ident hv:ident hv1:ident hb:ident : tactic =>
   `(tactic| (
     have h := denominators $hv $hv1 $hb
@@ -381,24 +406,27 @@ macro "ricci_arithmetic" v:ident X:ident hv:ident hv1:ident hb:ident : tactic =>
     have hx1 : 1-($X) 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x1m))
     have hx2 : 1-($X) 2≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.x2m))
     have hd' : ($X) 2-($X) 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.diff))
-    all_goals try simp only [← sub_eq_add_neg,← add_assoc,div_eq_mul_inv,mul_inv,inv_inv,inv_neg,← inv_pow]
-    all_goals field_simp [($hv).ne',h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
-      h.F1,h.F2,hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
-    all_goals try field_simp [hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.oneMinusV,h.onePlusV,h.onePlusV2,
-      h.x1m,h.x1p,h.x2m,h.x2p,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
-    all_goals ring
-    all_goals try (
-      have hP1 := pow_ne_zero 4 h.F1
-      have hP2 := pow_ne_zero 4 h.F2
-      have hP13 := pow_ne_zero 3 h.F1
-      have hP23 := pow_ne_zero 3 h.F2
-      have hP12 := pow_ne_zero 2 h.F1
-      have hP22 := pow_ne_zero 2 h.F2
-      ring_nf at hP1 hP2 hP13 hP23 hP12 hP22
-      field_simp [h.F1,h.F2,hF1n,hF2n,hF1b,hF2b,hF1r,hF2r,hP1,hP2,hP13,hP23,hP12,hP22,
-        hvx1r,hvx2r,h.vx1,h.vx2,h.oneMinusV,h.onePlusV,h.onePlusV2,
-        h.x1m,h.x1p,h.x2m,h.x2p,h.diff,hx1,hx2,hd']
-      ring)
+    all_goals first
+      | (refine ricci_div_add_zero (by ricci_denom_ne_zero $hv) (by ricci_denom_ne_zero $hv) (by ring))
+      | (refine ricci_div_add_div (by ricci_denom_ne_zero $hv) (by ricci_denom_ne_zero $hv) (by ricci_denom_ne_zero $hv) (by ring))
+      | (try simp only [← sub_eq_add_neg,← add_assoc,div_eq_mul_inv,mul_inv,inv_inv,inv_neg,← inv_pow]
+         field_simp [($hv).ne',h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
+           h.F1,h.F2,hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
+         try field_simp [hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.oneMinusV,h.onePlusV,h.onePlusV2,
+           h.x1m,h.x1p,h.x2m,h.x2p,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
+         try ring
+         try (
+           have hP1 := pow_ne_zero 4 h.F1
+           have hP2 := pow_ne_zero 4 h.F2
+           have hP13 := pow_ne_zero 3 h.F1
+           have hP23 := pow_ne_zero 3 h.F2
+           have hP12 := pow_ne_zero 2 h.F1
+           have hP22 := pow_ne_zero 2 h.F2
+           ring_nf at hP1 hP2 hP13 hP23 hP12 hP22
+           field_simp [h.F1,h.F2,hF1n,hF2n,hF1b,hF2b,hF1r,hF2r,hP1,hP2,hP13,hP23,hP12,hP22,
+             hvx1r,hvx2r,h.vx1,h.vx2,h.oneMinusV,h.onePlusV,h.onePlusV2,
+             h.x1m,h.x1p,h.x2m,h.x2p,h.diff,hx1,hx2,hd']
+           ring))
   ))
 
 

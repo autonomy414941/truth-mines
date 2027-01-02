@@ -15,7 +15,7 @@ open Set Matrix
 open scoped ContDiff
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.MyersPerryRigidity (coords ricci_coords)
+open TruthMines.Results.MyersPerryRigidity (scalarBox coords ricci_coords)
 open TruthMines.Results.MyersPerryRigidity.Multiplier
 open TruthMines.Results.MyersPerryRigidity.Optics (cov shape bochner symm_Hess screen_bound)
 namespace TruthMines.Results.BlackRingRigidity.RingOptics

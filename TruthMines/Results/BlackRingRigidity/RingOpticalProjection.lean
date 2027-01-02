@@ -84,12 +84,18 @@ theorem joint_cd {ν b : ℝ} (hν : 0<ν) (hb : validLevel ν b)
     (contDiff_fst.prodMk (coords.contDiff.comp contDiff_snd)).contDiffAt
   have hB : ContDiffAt ℝ ∞ (fun z : ℝ×E=>bandTransport ν z.1 z.2) (b,coords x) :=
     bandTransport_contDiffAt hν hb (coords x) ((levelDomain_iff hν _).mp hx)
-  exact coords.symm.contDiff.contDiffAt.comp (b,x) (hB.comp (b,x) hd)
+  have hBc : ContDiffAt ℝ ∞ ((fun z : ℝ×E=>bandTransport ν z.1 z.2) ∘
+      (fun z : ℝ×Vec5=>(z.1,coords z.2))) (b,x) := hB.comp (b,x) hd
+  change ContDiffAt ℝ ∞ (coords.symm ∘ ((fun z : ℝ×E=>bandTransport ν z.1 z.2) ∘
+      (fun z : ℝ×Vec5=>(z.1,coords z.2)))) (b,x)
+  exact coords.symm.contDiff.contDiffAt.comp (b,x) hBc
 
 theorem project_cd {ν b : ℝ} (hν : 0<ν) (hb : validLevel ν b)
     {x : Vec5} (hx : x∈domain ν) : ContDiffAt ℝ ∞ (project ν b) x := by
-  exact (joint_cd hν hb hx).comp x
+  have hc : ContDiffAt ℝ ∞ (fun y : Vec5=>(b,y)) x :=
     (contDiff_const.prodMk contDiff_id).contDiffAt
+  change ContDiffAt ℝ ∞ ((fun z : ℝ×Vec5=>project ν z.1 z.2) ∘ (fun y : Vec5=>(b,y))) x
+  exact (joint_cd hν hb hx).comp x hc
 
 theorem project_tangent {ν : ℝ} (hν : 0<ν) {x X : Vec5} (hx : x∈domain ν)
     (ht : fderiv ℝ (level ν) x X=0) :
@@ -98,14 +104,19 @@ theorem project_tangent {ν : ℝ} (hν : 0<ν) {x X : Vec5} (hx : x∈domain ν
   have hv : validLevel ν (level ν x) := (levelDomain_iff hν _).mp hx
   have hP := (joint_cd hν hv hx).differentiableAt (by simp)
   have hR := ((level_cd hν).contDiffAt ((domain_open ν).mem_nhds hx)).differentiableAt (by simp)
-  have hl := hR.hasFDerivAt.prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
-  have hc := (hasFDerivAt_const (𝕜:=ℝ) (level ν x) x).prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
+  have hl : HasFDerivAt (fun y : Vec5=>(level ν y,y))
+      ((fderiv ℝ (level ν) x).prod (ContinuousLinearMap.id ℝ Vec5)) x :=
+    hR.hasFDerivAt.prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
+  have hc : HasFDerivAt (fun y : Vec5=>(level ν x,y))
+      ((0 : Vec5 →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ Vec5)) x :=
+    (hasFDerivAt_const (𝕜:=ℝ) (level ν x) x).prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
   have he : (fun y=>P (level ν y,y))=ᶠ[𝓝 x] id := by
     filter_upwards [(domain_open ν).mem_nhds hx] with y hy
     exact project_identity hν hy
-  have hi := ((hP.hasFDerivAt.comp x hl).congr_of_eventuallyEq he.symm).fderiv
+  have hi := ((HasFDerivAt.comp (f:=fun y : Vec5=>(level ν y,y)) x hP.hasFDerivAt hl).congr_of_eventuallyEq
+    he.symm).fderiv
   rw [fderiv_id] at hi
-  have hd := (hP.hasFDerivAt.comp x hc).fderiv
+  have hd := (HasFDerivAt.comp (f:=fun y : Vec5=>(level ν x,y)) x hP.hasFDerivAt hc).fderiv
   change fderiv ℝ (project ν (level ν x)) x =
     (fderiv ℝ P (level ν x,x)).comp _ at hd
   rw [hd,ContinuousLinearMap.comp_apply]
