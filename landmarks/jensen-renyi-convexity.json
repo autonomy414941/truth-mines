@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "jensen-renyi-convexity",
+  "title": "Joint convexity classification and convexity-defect bounds for the classical Jensen–Rényi divergence",
+  "problem_id": "Ben Hamza-Krim (EMMCVPR 2003, Propositions 1-2); He-Ben Hamza-Krim (IEEE TSP 2003, Propositions 1-2); Liu (STACS 2026, §1.2)",
+  "questions": [
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Statement",
+      "claim": "TruthMines.InformationTheory.JensenRenyiConvexity.Claim.jensenRenyiJointConvexityClassification_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Statement",
+      "claim": "TruthMines.InformationTheory.JensenRenyiConvexity.Claim.benHamzaKrimConvexityRefuted_proved",
+      "role": "boundary"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Statement",
+      "claim": "TruthMines.InformationTheory.JensenRenyiConvexity.Claim.jensenRenyiConvexityDefectBounds_proved",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Statement",
+      "claim": "TruthMines.InformationTheory.JensenRenyiConvexity.Claim.jensenRenyiConvexityDefectAsymptotics_proved",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Proof.Basic"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Proof.JointConvexity"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Proof.DefectBounds"
+    },
+    {
+      "module": "TruthMines.InformationTheory.JensenRenyiConvexity.Proof.FailureSize"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/978-3-540-45063-4_10",
+      "locator": "EMMCVPR 2003, Definition 1, pp. 149–150, and Propositions 1–2, p. 151"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1109/TSP.2003.810305",
+      "locator": "IEEE Trans. Signal Process. 51 (2003), 1211–1220, §III, Propositions 1–2, p. 1213"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.4230/LIPIcs.STACS.2026.66",
+      "locator": "STACS 2026, §1.2, p. 66:5"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/d656843faa03829177cf8895a691ab9791148d0a",
+      "locator": "Original Lean formalization (TruthMines/JensenRenyiConvexity/)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/commit/c113546bb7705c692e0893fb0ca2417ee485af63",
+      "locator": "Original analytic proof and verification scripts (experiments/jensen-renyi-convexity)"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/6526ceaf661591867c4b4c5b22e480a77910e1cb/TruthMines/Results/JensenRenyiConvexity",
+      "locator": "Statement.lean, Basic.lean, JointConvexity.lean, DefectBounds.lean, FailureSize.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "A. Ben Hamza",
+    "Hamid Krim",
+    "Yun He"
+  ],
+  "formalized_by": [
+    "tomato414941 (commit d656843faa; analytic proof in c113546bb7; consolidated into Results in PR #1533)"
+  ]
+}

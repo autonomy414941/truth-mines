@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "symbolic-dynamics-chl-sft-entropy",
+  "title": "Curtis-Hedlund-Lyndon theorem, subshifts of finite type, and topological entropy",
+  "questions": [
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.curtis_hedlund_lyndon",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.sft_conjugate_vertex_shift",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.sft_conjugacy_invariant",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.vertex_shift_periodic_points_eq_trace",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.vertex_shift_mixing_iff_primitive",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.topological_entropy_tendsto",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
+      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.topological_entropy_factor_le",
+      "role": "law"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Proof.CurtisHedlundLyndon"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Proof.SubshiftOfFiniteType"
+    },
+    {
+      "module": "TruthMines.Dynamics.SymbolicDynamics.Proof.TopologicalEntropy"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1007/BF01691062",
+      "locator": "Theorem 3.4 (Curtis–Hedlund–Lyndon theorem)"
+    },
+    {
+      "kind": "doi",
+      "url": "https://doi.org/10.1017/9781108899727",
+      "locator": "Theorems 2.1.10, 2.3.2, 6.2.9; Propositions 2.2.12, 4.1.8, 4.1.9, 4.5.10; Definition 4.1.1"
+    }
+  ],
+  "formalized_by": [
+    "autonomy414941"
+  ]
+}
