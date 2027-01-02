@@ -9,7 +9,7 @@ import TruthMines.Dynamics.SymbolicDynamics.Proof.TopologicalEntropy
 /-!
 # Symbolic Dynamics: Public Theorem Gateway
 
-Exports the ten verified theorems matching `TruthMines.Dynamics.SymbolicDynamics.Claim.*`.
+Exports the seven verified theorems matching `TruthMines.Dynamics.SymbolicDynamics.Claim.*`.
 -/
 
 set_option autoImplicit false
@@ -38,15 +38,5 @@ public theorem topological_entropy_tendsto.{u} : Claim.topological_entropy_tends
 
 public theorem topological_entropy_factor_le.{u, v} : Claim.topological_entropy_factor_le.{u, v} :=
   topological_entropy_factor_le_proof.{u, v}
-
-public theorem topological_entropy_full_shift.{u} : Claim.topological_entropy_full_shift.{u} :=
-  topological_entropy_full_shift_proof.{u}
-
-public theorem topological_entropy_prod.{u, v} : Claim.topological_entropy_prod.{u, v} :=
-  topological_entropy_prod_proof.{u, v}
-
-public theorem vertex_shift_word_count_and_entropy.{u} :
-    Claim.vertex_shift_word_count_and_entropy.{u} :=
-  vertex_shift_word_count_and_entropy_proof.{u}
 
 end TruthMines.Dynamics.SymbolicDynamics

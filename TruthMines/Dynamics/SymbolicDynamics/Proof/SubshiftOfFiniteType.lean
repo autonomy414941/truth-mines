@@ -221,52 +221,6 @@ theorem exists_mem_vertexShift_of_validPath {V : Type*} (A : Matrix V V ℕ)
     simp only [x, h0, hle, ↓reduceDIte]
     exact congrArg p (by ext; simp)
 
-theorem nonempty_vertexShift_of_essential {V : Type*} [Nonempty V] [TopologicalSpace V]
-    (A : Matrix V V ℕ) (X : Subshift V ℤ) (h01 : IsZeroOneMatrix A) (hess : IsEssential A)
-    (hX : IsVertexShift X A) : X.carrier.Nonempty := by
-  obtain ⟨v₀⟩ := ‹Nonempty V›
-  obtain ⟨x, hx, _⟩ := exists_mem_vertexShift_of_validPath A h01 hess
-    (m := 0) (p := fun _ => v₀) (fun k => Fin.elim0 k)
-  exact ⟨x, by rw [hX]; exact hx⟩
-
-theorem wordCount_vertexShift_eq_sum_pow {V : Type*} [Fintype V] [DecidableEq V]
-    [TopologicalSpace V] (A : Matrix V V ℕ) (X : Subshift V ℤ)
-    (h01 : IsZeroOneMatrix A) (hess : IsEssential A) (hX : IsVertexShift X A) (n : ℕ) :
-    wordCount X (n + 1) = ∑ i : V, ∑ j : V, (A ^ n) i j := by
-  have hiff : ∀ w : Fin (n + 1) → V, IsWord X (n + 1) w ↔ ValidPath A n w := by
-    intro w
-    constructor
-    · rintro ⟨x, hx, hxw⟩ k
-      have hx' : x ∈ vertexShiftCarrier A := by rw [← hX]; exact hx
-      have h1 := hx' (k : ℤ)
-      rw [← hxw k.castSucc, ← hxw k.succ]
-      simpa [Fin.val_succ, Nat.cast_add] using h1
-    · intro hw
-      obtain ⟨x, hx, hxw⟩ := exists_mem_vertexShift_of_validPath A h01 hess hw
-      exact ⟨x, by rw [hX]; exact hx, hxw⟩
-  let e1 : {w : Fin (n + 1) → V // IsWord X (n + 1) w} ≃
-      {w : Fin (n + 1) → V // ValidPath A n w} :=
-    Equiv.subtypeEquivRight hiff
-  let e2 : {w : Fin (n + 1) → V // ValidPath A n w} ≃
-      Σ i : V, Σ j : V, {p : Fin (n + 1) → V // p 0 = i ∧ p (Fin.last n) = j ∧ ValidPath A n p} :=
-    { toFun := fun w => ⟨w.1 0, w.1 (Fin.last n), ⟨w.1, rfl, rfl, w.2⟩⟩
-      invFun := fun s => ⟨s.2.2.1, s.2.2.2.2.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun ⟨_, _, ⟨_, rfl, rfl, _⟩⟩ => rfl }
-  unfold wordCount
-  rw [Nat.card_congr (e1.trans e2)]
-  have hfin1 : ∀ i : V, Finite (Σ j : V,
-      {p : Fin (n + 1) → V // p 0 = i ∧ p (Fin.last n) = j ∧ ValidPath A n p}) :=
-    fun _ => Finite.instSigma
-  rw [Nat.card_sigma]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hfin2 : ∀ j : V,
-      Finite {p : Fin (n + 1) → V // p 0 = i ∧ p (Fin.last n) = j ∧ ValidPath A n p} :=
-    fun _ => Subtype.finite
-  rw [Nat.card_sigma]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  exact (matrix_pow_eq_card_paths A h01 n i j).symm
-
 /-- Explicit 1-step vertex shift subshift attached to any matrix `A` on a discrete alphabet `V`. -/
 def vertexShiftSubshift {V : Type*} [TopologicalSpace V] [DiscreteTopology V]
     (A : Matrix V V ℕ) : Subshift V ℤ where
@@ -637,22 +591,7 @@ theorem sft_conjugate_vertex_shift_proof.{u} : Claim.sft_conjugate_vertex_shift.
     let M : Matrix V V ℕ := fun u v => if EdgeOK u v then 1 else 0
     have hM01 : IsZeroOneMatrix M := fun u v => by
       dsimp only [M]; split_ifs <;> simp
-    have hclosed : IsClosed (vertexShiftCarrier M) := by
-      have heq : vertexShiftCarrier M = ⋂ n : ℤ, {y : ℤ → V | M (y n) (y (n + 1)) = 1} := by
-        ext y; simp [vertexShiftCarrier]
-      rw [heq]
-      refine isClosed_iInter fun n => ?_
-      let g : (ℤ → V) → V × V := fun y => (y n, y (n + 1))
-      have hg : Continuous g := (continuous_apply n).prodMk (continuous_apply (n + 1))
-      have hset : {y : ℤ → V | M (y n) (y (n + 1)) = 1} = g ⁻¹' {q : V × V | M q.1 q.2 = 1} := rfl
-      rw [hset]
-      exact (isClosed_discrete _).preimage hg
-    let Y : Subshift V ℤ :=
-      { carrier := vertexShiftCarrier M
-        isClosed := hclosed
-        mapsTo := fun g y hy n => by
-          have hstep := hy (g + n)
-          simpa [shift, add_assoc] using hstep }
+    let Y : Subshift V ℤ := vertexShiftSubshift M
     have hspan_le : ∀ p ∈ F_fin, ∀ (hp : p.support.Nonempty), ∀ h ∈ p.support,
         (h - p.support.min' hp).toNat ≤ N := by
       intro p hpF hp h hh
@@ -689,39 +628,40 @@ theorem sft_conjugate_vertex_shift_proof.{u} : Claim.sft_conjugate_vertex_shift.
             rw [harg]
             exact h1
       simp only [hok, ↓reduceIte]
+    have hy_edge : ∀ (y : Y.carrier) (i : ℤ), EdgeOK (y.1 i) (y.1 (i + 1)) := fun y i => by
+      have h1 : M (y.1 i) (y.1 (i + 1)) = 1 := y.2 i
+      dsimp only [M] at h1
+      by_contra hnot
+      simp only [hnot, ↓reduceIte] at h1
+      exact Nat.zero_ne_one h1
+    have hcoord : ∀ (y : Y.carrier) (i : ℤ) (k : Fin N),
+        y.1 i k = y.1 (i + (k : ℤ)) ⟨0, by omega⟩ := by
+      intro y i ⟨k, hk⟩
+      induction k generalizing i with
+      | zero => simp
+      | succ k ih =>
+        have hov := (hy_edge y i).1 ⟨k, by omega⟩
+        have hstep := ih (i + 1) (by omega)
+        have harg : i + 1 + (k : ℤ) = i + ((k + 1 : ℕ) : ℤ) := by push_cast; ring
+        rw [harg] at hstep
+        exact hov.trans hstep
     have htoX : ∀ y : Y.carrier, (fun i : ℤ => y.1 i ⟨0, by omega⟩) ∈ X.carrier := by
       intro y
-      have hy_edge : ∀ i : ℤ, EdgeOK (y.1 i) (y.1 (i + 1)) := fun i => by
-        have h1 : M (y.1 i) (y.1 (i + 1)) = 1 := y.2 i
-        dsimp only [M] at h1
-        by_contra hnot
-        simp only [hnot, ↓reduceIte] at h1
-        exact Nat.zero_ne_one h1
-      have hcoord : ∀ (i : ℤ) (k : Fin N), y.1 i k = y.1 (i + (k : ℤ)) ⟨0, by omega⟩ := by
-        intro i ⟨k, hk⟩
-        induction k generalizing i with
-        | zero => simp
-        | succ k ih =>
-          have hov := (hy_edge i).1 ⟨k, by omega⟩
-          have hstep := ih (i + 1) (by omega)
-          have harg : i + 1 + (k : ℤ) = i + ((k + 1 : ℕ) : ℤ) := by push_cast; ring
-          rw [harg] at hstep
-          exact hov.trans hstep
       rw [hXeq]
       intro p hpF g hocc
       have hp : p.support.Nonempty := hsupp_ne p hpF
       have hpFin : p ∈ F_fin := hFfin.mem_toFinset.mpr hpF
       let i : ℤ := g + p.support.min' hp
-      apply (hy_edge i).2 p hpFin hp
+      apply (hy_edge y i).2 p hpFin hp
       intro h hh
       have hmin_le : p.support.min' hp ≤ h := Finset.min'_le _ h hh
       have hd_le : (h - p.support.min' hp).toNat ≤ N := hspan_le p hpFin hp h hh
       split_ifs with hd
-      · rw [hcoord i ⟨(h - p.support.min' hp).toNat, hd⟩]
+      · rw [hcoord y i ⟨(h - p.support.min' hp).toNat, hd⟩]
         have harg : i + ((h - p.support.min' hp).toNat : ℤ) = g + h := by omega
         rw [harg]
         exact hocc h hh
-      · rw [hcoord (i + 1) ⟨N - 1, by omega⟩]
+      · rw [hcoord y (i + 1) ⟨N - 1, by omega⟩]
         have hd_eq : (h - p.support.min' hp).toNat = N := by omega
         have harg : i + 1 + ((N - 1 : ℕ) : ℤ) = g + h := by omega
         rw [harg]
@@ -737,25 +677,9 @@ theorem sft_conjugate_vertex_shift_proof.{u} : Claim.sft_conjugate_vertex_shift.
       simp [invF, toF]
     have hright : Function.RightInverse invF toF := by
       intro y
-      have hy_edge : ∀ i : ℤ, EdgeOK (y.1 i) (y.1 (i + 1)) := fun i => by
-        have h1 : M (y.1 i) (y.1 (i + 1)) = 1 := y.2 i
-        dsimp only [M] at h1
-        by_contra hnot
-        simp only [hnot, ↓reduceIte] at h1
-        exact Nat.zero_ne_one h1
-      have hcoord : ∀ (i : ℤ) (k : Fin N), y.1 i k = y.1 (i + (k : ℤ)) ⟨0, by omega⟩ := by
-        intro i ⟨k, hk⟩
-        induction k generalizing i with
-        | zero => simp
-        | succ k ih =>
-          have hov := (hy_edge i).1 ⟨k, by omega⟩
-          have hstep := ih (i + 1) (by omega)
-          have harg : i + 1 + (k : ℤ) = i + ((k + 1 : ℕ) : ℤ) := by push_cast; ring
-          rw [harg] at hstep
-          exact hov.trans hstep
       apply Subtype.ext
       funext i k
-      exact (hcoord i k).symm
+      exact (hcoord y i k).symm
     have hcont_to : Continuous toF := by
       rw [continuous_induced_rng, continuous_pi_iff]
       intro i

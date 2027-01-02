@@ -37,21 +37,6 @@
       "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
       "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.topological_entropy_factor_le",
       "role": "law"
-    },
-    {
-      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
-      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.topological_entropy_full_shift",
-      "role": "example"
-    },
-    {
-      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
-      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.topological_entropy_prod",
-      "role": "law"
-    },
-    {
-      "module": "TruthMines.Dynamics.SymbolicDynamics.Statement",
-      "claim": "TruthMines.Dynamics.SymbolicDynamics.Claim.vertex_shift_word_count_and_entropy",
-      "role": "law"
     }
   ],
   "methods": [
@@ -74,7 +59,7 @@
     {
       "kind": "doi",
       "url": "https://doi.org/10.1017/9781108899727",
-      "locator": "Chapters 1–4 and 6 (Theorems 2.1.10, 2.3.2, 6.2.9; Propositions 2.2.12, 4.1.8, 4.1.9, 4.5.10; Definition 4.1.1; Example 4.1.4; §4.1)"
+      "locator": "Theorems 2.1.10, 2.3.2, 6.2.9; Propositions 2.2.12, 4.1.8, 4.1.9, 4.5.10; Definition 4.1.1"
     }
   ],
   "formalized_by": [

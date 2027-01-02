@@ -20,9 +20,8 @@ transparent definitions and closed propositions for:
 2. Subshifts of finite type, conjugacy to 1-step vertex shifts, conjugacy invariance, periodic
    point counts via matrix traces, and topological mixing iff primitivity (Lind & Marcus 2021,
    Theorems 2.1.10, 2.3.2, Propositions 2.2.12, 4.5.10).
-3. Topological entropy via Fekete's subadditive limit, factor monotonicity and conjugacy
-   invariance, full-shift entropy, product additivity, and vertex-shift word counts and entropy
-   (Lind & Marcus 2021, Definition 4.1.1, Example 4.1.4, Propositions 4.1.8, 4.1.9, §4.1;
+3. Topological entropy via Fekete's subadditive limit, factor monotonicity, and conjugacy
+   invariance (Lind & Marcus 2021, Definition 4.1.1, Propositions 4.1.8, 4.1.9;
    using the natural logarithm `Real.log`, which differs from Lind & Marcus's base-2 convention
    by the positive constant factor `Real.log 2`).
 -/
@@ -98,7 +97,8 @@ def IsEssential {V : Type*} (A : Matrix V V ℕ) : Prop :=
   (∀ i : V, ∃ j : V, A i j ≠ 0) ∧ (∀ j : V, ∃ i : V, A i j ≠ 0)
 
 /-- A matrix `A : Matrix V V ℕ` is primitive if some positive power `A ^ N` has all entries
-strictly positive. -/
+strictly positive. Defined locally because Mathlib does not provide matrix primitivity (and
+concept specifications do not import legacy `Core` modules). -/
 def IsPrimitive {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℕ) : Prop :=
   ∃ N : ℕ, 0 < N ∧ ∀ i j : V, 0 < (A ^ N) i j
 
@@ -109,19 +109,11 @@ def IsTopologicallyMixing {A : Type*} [TopologicalSpace A] (X : Subshift A ℤ) 
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
       ∃ x : X.carrier, x ∈ U ∧ shift (n : ℤ) x.1 ∈ Subtype.val '' V
 
-/-- The carrier set of the Cartesian product of two subshifts `X` and `Y`. -/
-def prodSubshiftCarrier {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
-    (X : Subshift A ℤ) (Y : Subshift B ℤ) : Set (ℤ → A × B) :=
-  {z : ℤ → A × B | (fun n => (z n).1) ∈ X.carrier ∧ (fun n => (z n).2) ∈ Y.carrier}
-
-/-- `Z` is the product subshift of `X` and `Y` if its carrier equals `prodSubshiftCarrier X Y`. -/
-def IsProdSubshift {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
-    (X : Subshift A ℤ) (Y : Subshift B ℤ) (Z : Subshift (A × B) ℤ) : Prop :=
-  Z.carrier = prodSubshiftCarrier X Y
-
 /-- The topological entropy of a subshift `X`, defined via the Fekete infimum of
 `(Real.log |ℬ_n(X)|) / n` over `n ≥ 1` (natural-logarithm convention, differing from
-Lind & Marcus's base-2 convention by the constant factor `Real.log 2`). -/
+Lind & Marcus's base-2 convention by the constant factor `Real.log 2`). Note that on the empty
+subshift, `wordCount X n = 0` and `Real.log 0 = 0` yield `topologicalEntropy X = 0` rather than
+`-∞`; all entropy claims explicitly assume `X.carrier.Nonempty`. -/
 noncomputable def topologicalEntropy {A : Type*} [TopologicalSpace A] (X : Subshift A ℤ) : ℝ :=
   sInf ((fun n : ℕ => Real.log (wordCount X n : ℝ) / (n : ℝ)) '' Set.Ici 1)
 
@@ -193,35 +185,5 @@ def Claim.topological_entropy_factor_le.{u, v} : Prop :=
     X.carrier.Nonempty →
     (IsFactor X Y → topologicalEntropy Y ≤ topologicalEntropy X) ∧
     (AreConjugate X Y → topologicalEntropy X = topologicalEntropy Y)
-
-/-- The topological entropy of the full shift on a nonempty finite discrete alphabet `A` equals
-`Real.log (Fintype.card A)` (Lind & Marcus 2021, Example 4.1.4). -/
-def Claim.topological_entropy_full_shift.{u} : Prop :=
-  ∀ {A : Type u} [TopologicalSpace A] [DiscreteTopology A] [Fintype A] [Nonempty A],
-    topologicalEntropy (fullShift A ℤ) = Real.log (Fintype.card A : ℝ)
-
-/-- For nonempty subshifts `X` and `Y` over finite discrete alphabets, the product subshift exists
-and its topological entropy equals `topologicalEntropy X + topologicalEntropy Y`
-(Lind & Marcus 2021, §4.1). -/
-def Claim.topological_entropy_prod.{u, v} : Prop :=
-  ∀ {A : Type u} {B : Type v} [TopologicalSpace A] [DiscreteTopology A] [Finite A]
-    [TopologicalSpace B] [DiscreteTopology B] [Finite B]
-    (X : Subshift A ℤ) (Y : Subshift B ℤ),
-    X.carrier.Nonempty → Y.carrier.Nonempty →
-    (∃ Z : Subshift (A × B) ℤ, IsProdSubshift X Y Z) ∧
-    ∀ Z : Subshift (A × B) ℤ, IsProdSubshift X Y Z →
-      topologicalEntropy Z = topologicalEntropy X + topologicalEntropy Y
-
-/-- For an essential `0`-`1` adjacency matrix `A` on a nonempty finite vertex set, the vertex shift
-`X` has `wordCount X (n + 1) = ∑ i, ∑ j, (A ^ n) i j` for all `n : ℕ`, and
-`(log (∑ i, ∑ j, (A ^ n) i j)) / n` converges to `topologicalEntropy X` as `n → ∞`
-(Lind & Marcus 2021, §§2.2, 4.1–4.4). -/
-def Claim.vertex_shift_word_count_and_entropy.{u} : Prop :=
-  ∀ {V : Type u} [Fintype V] [DecidableEq V] [Nonempty V] [TopologicalSpace V] [DiscreteTopology V]
-    (A : Matrix V V ℕ) (X : Subshift V ℤ),
-    IsZeroOneMatrix A → IsEssential A → IsVertexShift X A →
-    (∀ n : ℕ, wordCount X (n + 1) = ∑ i : V, ∑ j : V, (A ^ n) i j) ∧
-    Filter.Tendsto (fun n : ℕ => Real.log ((∑ i : V, ∑ j : V, (A ^ n) i j : ℕ) : ℝ) / (n : ℝ))
-      Filter.atTop (nhds (topologicalEntropy X))
 
 end TruthMines.Dynamics.SymbolicDynamics

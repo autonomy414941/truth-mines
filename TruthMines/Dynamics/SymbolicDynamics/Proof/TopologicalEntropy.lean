@@ -3,13 +3,11 @@ module
 
 public import TruthMines.Dynamics.SymbolicDynamics.Statement
 import TruthMines.Dynamics.SymbolicDynamics.Proof.CurtisHedlundLyndon
-import TruthMines.Dynamics.SymbolicDynamics.Proof.SubshiftOfFiniteType
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Subadditive
 import Mathlib.Data.Fintype.Pi
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import Mathlib.Topology.Constructions
 
 /-!
 # Topological Entropy of Subshifts
@@ -17,9 +15,6 @@ import Mathlib.Topology.Constructions
 Proves:
 - `Claim.topological_entropy_tendsto` (Lind & Marcus 2021, Definition 4.1.1, Proposition 4.1.8)
 - `Claim.topological_entropy_factor_le` (Lind & Marcus 2021, Proposition 4.1.9)
-- `Claim.topological_entropy_full_shift` (Lind & Marcus 2021, Example 4.1.4)
-- `Claim.topological_entropy_prod` (Lind & Marcus 2021, §4.1)
-- `Claim.vertex_shift_word_count_and_entropy` (Lind & Marcus 2021, §§2.2, 4.1–4.4)
 -/
 
 set_option autoImplicit false
@@ -205,119 +200,5 @@ theorem topological_entropy_factor_le_proof.{u, v} : Claim.topological_entropy_f
   exact le_antisymm
     (topological_entropy_factor_le_aux Y X hYne (areConjugate_isFactor (areConjugate_symm hconj)))
     (topological_entropy_factor_le_aux X Y hXne (areConjugate_isFactor hconj))
-
-theorem topological_entropy_full_shift_proof.{u} : Claim.topological_entropy_full_shift.{u} := by
-  intro A _ _ _ hneA
-  obtain ⟨a₀⟩ := hneA
-  have hXne : (fullShift A ℤ).carrier.Nonempty := ⟨fun _ => a₀, trivial⟩
-  have hwc : ∀ n : ℕ, wordCount (fullShift A ℤ) n = (Fintype.card A) ^ n := by
-    intro n
-    have hall : ∀ w : Fin n → A, IsWord (fullShift A ℤ) n w := fun w => by
-      let x : ℤ → A := fun k =>
-        if hk : 0 ≤ k ∧ k < (n : ℤ) then w ⟨k.toNat, by omega⟩ else a₀
-      refine ⟨x, trivial, fun k => ?_⟩
-      have hk : 0 ≤ (k : ℤ) ∧ (k : ℤ) < (n : ℤ) := ⟨by omega, by omega⟩
-      simp only [x, hk]
-      exact congrArg w (by ext; simp)
-    let e : {w : Fin n → A // IsWord (fullShift A ℤ) n w} ≃ (Fin n → A) :=
-      { toFun := Subtype.val
-        invFun := fun w => ⟨w, hall w⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    unfold wordCount
-    rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
-  have ht1 := topological_entropy_tendsto_proof (fullShift A ℤ) hXne
-  have ht2 : Tendsto (fun n : ℕ => Real.log (wordCount (fullShift A ℤ) n : ℝ) / (n : ℝ))
-      atTop (nhds (Real.log (Fintype.card A : ℝ))) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-    rw [hwc n, Nat.cast_pow, Real.log_pow, mul_div_cancel_left₀ _ hn']
-  exact tendsto_nhds_unique ht1 ht2
-
-theorem topological_entropy_prod_proof.{u, v} : Claim.topological_entropy_prod.{u, v} := by
-  intro A B _ _ _ _ _ _ X Y hXne hYne
-  constructor
-  · have hclosed : IsClosed (prodSubshiftCarrier X Y) := by
-      have heq : prodSubshiftCarrier X Y =
-          ((fun z : ℤ → A × B => fun n => (z n).1) ⁻¹' X.carrier) ∩
-          ((fun z : ℤ → A × B => fun n => (z n).2) ⁻¹' Y.carrier) := rfl
-      rw [heq]
-      have hc1 : Continuous (fun z : ℤ → A × B => fun n => (z n).1) :=
-        continuous_pi fun n => continuous_fst.comp (continuous_apply n)
-      have hc2 : Continuous (fun z : ℤ → A × B => fun n => (z n).2) :=
-        continuous_pi fun n => continuous_snd.comp (continuous_apply n)
-      exact (X.isClosed.preimage hc1).inter (Y.isClosed.preimage hc2)
-    refine ⟨{
-      carrier := prodSubshiftCarrier X Y
-      isClosed := hclosed
-      mapsTo := fun g z hz => ⟨X.mapsTo g hz.1, Y.mapsTo g hz.2⟩
-    }, rfl⟩
-  · intro Z hZ
-    have hZne : Z.carrier.Nonempty := by
-      rcases hXne with ⟨x, hx⟩
-      rcases hYne with ⟨y, hy⟩
-      exact ⟨fun n => (x n, y n), by rw [hZ]; exact ⟨hx, hy⟩⟩
-    have hwc : ∀ n : ℕ, wordCount Z n = wordCount X n * wordCount Y n := by
-      intro n
-      let e : {w : Fin n → A × B // IsWord Z n w} ≃
-          {u : Fin n → A // IsWord X n u} × {v : Fin n → B // IsWord Y n v} :=
-        { toFun := fun w =>
-            (⟨fun k => (w.1 k).1, by
-              rcases w.2 with ⟨z, hz, hzw⟩
-              have hz' : z ∈ prodSubshiftCarrier X Y := by rw [← hZ]; exact hz
-              exact ⟨fun m => (z m).1, hz'.1, fun k => congrArg Prod.fst (hzw k)⟩⟩,
-             ⟨fun k => (w.1 k).2, by
-              rcases w.2 with ⟨z, hz, hzw⟩
-              have hz' : z ∈ prodSubshiftCarrier X Y := by rw [← hZ]; exact hz
-              exact ⟨fun m => (z m).2, hz'.2, fun k => congrArg Prod.snd (hzw k)⟩⟩)
-          invFun := fun p =>
-            ⟨fun k => (p.1.1 k, p.2.1 k), by
-              rcases p.1.2 with ⟨x, hx, hxu⟩
-              rcases p.2.2 with ⟨y, hy, hyv⟩
-              exact ⟨fun m => (x m, y m), by rw [hZ]; exact ⟨hx, hy⟩,
-                fun k => Prod.ext (hxu k) (hyv k)⟩⟩
-          left_inv := fun w => by apply Subtype.ext; funext k; exact Prod.eta (w.1 k)
-          right_inv := fun ⟨_, _⟩ => rfl }
-      unfold wordCount
-      rw [Nat.card_congr e, Nat.card_prod]
-    have htZ := topological_entropy_tendsto_proof Z hZne
-    have htXY := (topological_entropy_tendsto_proof X hXne).add
-      (topological_entropy_tendsto_proof Y hYne)
-    have htZ' :
-        Tendsto (fun n : ℕ => Real.log (wordCount Z n : ℝ) / (n : ℝ))
-          atTop (nhds (topologicalEntropy X + topologicalEntropy Y)) := by
-      refine htXY.congr' ?_
-      filter_upwards [eventually_gt_atTop 0] with n _
-      have hXpos : (0 : ℝ) < (wordCount X n : ℝ) := by
-        exact_mod_cast wordCount_pos_of_nonempty X hXne n
-      have hYpos : (0 : ℝ) < (wordCount Y n : ℝ) := by
-        exact_mod_cast wordCount_pos_of_nonempty Y hYne n
-      rw [hwc n, Nat.cast_mul, Real.log_mul hXpos.ne' hYpos.ne', add_div]
-    exact tendsto_nhds_unique htZ htZ'
-
-theorem vertex_shift_word_count_and_entropy_proof.{u} :
-    Claim.vertex_shift_word_count_and_entropy.{u} := by
-  intro V _ _ _ _ _ A X h01 hess hX
-  have hwc : ∀ n : ℕ, wordCount X (n + 1) = ∑ i : V, ∑ j : V, (A ^ n) i j :=
-    wordCount_vertexShift_eq_sum_pow A X h01 hess hX
-  refine ⟨hwc, ?_⟩
-  have hXne : X.carrier.Nonempty := nonempty_vertexShift_of_essential A X h01 hess hX
-  have ht_shift :
-      Tendsto (fun n : ℕ => Real.log (wordCount X (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ))
-        atTop (nhds (topologicalEntropy X)) :=
-    (topological_entropy_tendsto_proof X hXne).comp (tendsto_add_atTop_nat 1)
-  have ht_prod :
-      Tendsto (fun n : ℕ =>
-        (Real.log (wordCount X (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ)) *
-          (((n + 1 : ℕ) : ℝ) / (n : ℝ)))
-        atTop (nhds (topologicalEntropy X)) := by
-    simpa [mul_one] using ht_shift.mul (tendsto_add_div_self 1)
-  refine ht_prod.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hn1' : ((n + 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  rw [← hwc n]
-  field_simp [hn', hn1']
 
 end TruthMines.Dynamics.SymbolicDynamics
