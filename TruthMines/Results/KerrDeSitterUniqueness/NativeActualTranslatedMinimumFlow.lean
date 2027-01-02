@@ -47,33 +47,26 @@ structure ActualTranslatedCylinderLocalMinimumFlow {η Λ J a0 A:ℝ}
     infiniteLapseFlowTwistNormal (G.v 0) (translatedCylinderAxial G.v) (translatedCylinderTwist J G.v) φ z=0∧
     infiniteLapseFlowAngular (G.v 0) (translatedCylinderAxial G.v) φ z=0
 
-theorem ActualTranslatedCylinderMinimumMeridian.exists_local_minimum_flow
+/-- The same true initial minimum comparison for a prescribed actual
+optical normal family. In particular, a native exponential witness
+can be retained without identifying it with an earlier existential map. -/
+theorem ActualTranslatedCylinderMinimumMeridian.local_minimum_flow_of_family
     {η Λ J a0 A δ₀:ℝ}
     (G:ActualTranslatedCylinderMinimumMeridian η Λ J a0 A)
-    (hΛ:0<Λ)(hJ:J≠0)(hδ₀:0<δ₀)(hδπ:δ₀<Real.pi/2)(hη:0<η)(hηπ:η≤Real.pi)(ha0:0≤a0):
-    Nonempty (ActualTranslatedCylinderLocalMinimumFlow G):=by
+    (hΛ:0<Λ)(hJ:J≠0)(hδ₀:0<δ₀)(hδπ:δ₀<Real.pi/2)(hη:0<η)(hηπ:η≤Real.pi)(ha0:0≤a0)
+    {δ:ℝ}{φ:OrbitPlane→OrbitPlane}
+    (family:InfiniteStripOpticalFamily (translatedCylinderOpticalLog G.v) G.β φ δ)
+    (image:MapsTo φ (Icc 0 1×ˢIoo (-δ) δ) (translatedCylinderOrbitStrip η))
+    (initial:∀s∈Icc 0 1,planeD 1 φ (s,0)=opticalNormalVelocity 1 1 (translatedCylinderOpticalLog G.v) G.β s):
+    ∃L:ActualTranslatedCylinderLocalMinimumFlow G,L.φ=φ∧L.δ=δ:=by
   let v:=G.v
   let O:=nativeCornerStrip (-η) (Real.pi+η)
-  let O₀:=translatedCylinderOrbitStrip η
-  let b:=translatedCylinderOpticalLog v
   let F:=translatedCylinderComparisonFields J v
   have hv:=G.member.1
   have hf:=G.member.2.1
   obtain ⟨_,hr,_⟩:=actualTranslatedCylinderLimitFamily_boundary hΛ hJ hδ₀ hδπ hη hηπ ha0 G.member
-  obtain ⟨_,_,_,bs,be,hk⟩:=translatedCylinder_geometry_regular (J:=J) hη hηπ hv hf hr
+  obtain ⟨_,_,_,_,_,hk⟩:=translatedCylinder_geometry_regular (J:=J) hη hηπ hv hf hr
   have Oo:IsOpen O:=nativeCornerStrip_open _ _
-  have O₀o:IsOpen O₀:=isOpen_univ.prod isOpen_Ioo
-  have hβO:MapsTo G.β (Icc 0 1) O₀:=by
-    intro t ht
-    have hp:=(G.β_image ht).2
-    exact ⟨mem_univ _,⟨by linarith [hp.1],by linarith [hp.2]⟩⟩
-  have hβI:MapsTo G.β (Ioo 0 1) ((univ:Set ℝ)×ˢIoo 0 Real.pi):=
-    fun _ ht=>⟨mem_univ _,(G.β_principal ht).2⟩
-  have hβ0:(G.β 0).2=0:=by rw [G.β_zero]
-  have hβ1:(G.β 1).2=Real.pi:=by rw [G.β_one]
-  obtain ⟨δ,φ,family,image,initial⟩:=
-    exists_infiniteStrip_optical_family (b:=b) (sign:=1) O₀o bs be (by norm_num)
-      G.β_smooth G.β_regular hβO hβI hβ0 hβ1 G.β_dx0 G.β_dy0 G.β_dx1 G.β_dy1
   have coordSmooth:ContDiff ℝ ∞ (fun z:E₂=>z 1):=(EuclideanSpace.proj (𝕜:=ℝ) (1:Fin 2)).contDiff
   have sineSmooth:ContDiff ℝ ∞ (fun z:E₂=>Real.sin (z 1)):=coordSmooth.sin
   have Vs:ContDiffOn ℝ ∞ (translatedCylinderAxial v) O:=
@@ -113,7 +106,32 @@ theorem ActualTranslatedCylinderMinimumMeridian.exists_local_minimum_flow
     rates G.γ G.γ_principal G.γ_isometric G.β_reparam G.β_length G.D_distance.ge
   exact ⟨{
     δ:=δ,φ:=φ,family:=family,signed_image:=image,initial_velocity:=initial,
-    rates:=rates,leaf_length:=length,rigidity:=rigid}⟩
+    rates:=rates,leaf_length:=length,rigidity:=rigid},rfl,rfl⟩
+
+
+theorem ActualTranslatedCylinderMinimumMeridian.exists_local_minimum_flow
+    {η Λ J a0 A δ₀:ℝ}
+    (G:ActualTranslatedCylinderMinimumMeridian η Λ J a0 A)
+    (hΛ:0<Λ)(hJ:J≠0)(hδ₀:0<δ₀)(hδπ:δ₀<Real.pi/2)(hη:0<η)(hηπ:η≤Real.pi)(ha0:0≤a0):
+    Nonempty (ActualTranslatedCylinderLocalMinimumFlow G):=by
+  let b:=translatedCylinderOpticalLog G.v
+  let O₀:=translatedCylinderOrbitStrip η
+  obtain ⟨_,hr,_⟩:=actualTranslatedCylinderLimitFamily_boundary hΛ hJ hδ₀ hδπ hη hηπ ha0 G.member
+  obtain ⟨_,_,_,bs,be,_⟩:=translatedCylinder_geometry_regular (J:=J) hη hηπ G.member.1 G.member.2.1 hr
+  have O₀o:IsOpen O₀:=isOpen_univ.prod isOpen_Ioo
+  have hβO:MapsTo G.β (Icc 0 1) O₀:=by
+    intro t ht
+    have hp:=(G.β_image ht).2
+    exact ⟨mem_univ _,⟨by linarith [hp.1],by linarith [hp.2]⟩⟩
+  have hβI:MapsTo G.β (Ioo 0 1) ((univ:Set ℝ)×ˢIoo 0 Real.pi):=
+    fun _ ht=>⟨mem_univ _,(G.β_principal ht).2⟩
+  have hβ0:(G.β 0).2=0:=by rw [G.β_zero]
+  have hβ1:(G.β 1).2=Real.pi:=by rw [G.β_one]
+  obtain ⟨δ,φ,family,image,initial⟩:=
+    exists_infiniteStrip_optical_family (b:=b) (sign:=1) O₀o bs be (by norm_num)
+      G.β_smooth G.β_regular hβO hβI hβ0 hβ1 G.β_dx0 G.β_dy0 G.β_dx1 G.β_dy1
+  obtain ⟨L,_,_⟩:=G.local_minimum_flow_of_family hΛ hJ hδ₀ hδπ hη hηπ ha0 family image initial
+  exact ⟨L⟩
 
 end TruthMines.Results.KerrDeSitterUniqueness.BulkVariation
 end
