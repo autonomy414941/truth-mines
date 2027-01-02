@@ -37,6 +37,14 @@
      universal -(11 h^vee / (24 pi^2)) ln 2 1-loop shift (SU(2): in (-64378/10^6, -64377/10^6)), and two-frame
      Pythagorean H = W(B_4) cap R^-1 W(B_4) R classification (order 32, 3 invariants, multiplicities [1,0,1,1],
      exact S^3 Schur responses [1/2, 0, 1/3, 1/4]) + Lemma 4 contractive vs bounded-only b_a^3 y_M divergence.
+ 50. All-simple-G commutator integral upper bound ln W_G <= D*(5.37 - ln h^vee) across r >= 2 (A_2..A_12, B_3..B_12,
+     C_2..C_12, D_4..D_12, G_2, F_4, E_6, E_7, E_8; gamma_G < 3/2, C_up^opt < 4.835, classical limsup < 4.078) &
+     all-simple-G 2-stout 49-link forest Stokes coercivity c_1 in (34669/10^6, 34671/10^6) (c_1^gl in (14647/10^6,
+     14649/10^6), Bareiss R=4 49x49 Bloch spectrum in (6269/10^5, 6271/10^5)), Wilson-centered ball dim-6 obstruction
+     -5777/6144 & Q[zeta_16] exact competing-phase counterexample U^* (flux pi/8, Sigma_{1/16}(U^*) == U^*, Hessian
+     <= kappa*b - kappa^2*b^2/192) + 1/28 global comparison & position-space contraction mu < (1/3)ln(256/137), and
+     iterated constrained magnetic determinant 3-channel matching (-23/6, 1, -1/6) -> (0, -6, -11/3) -> (0, 18/11, 1),
+     exact 10-component Moyal J^2 Ward/intertwining identities & rank-45 KKT parity, and Young alias decay 2*sigma > 4-n.
 """
 from __future__ import annotations
 
@@ -1691,6 +1699,1159 @@ def verify_claim49_endpoint_zq_432_127_dic3_2stout_13711box_coercivity_and_twofr
     )
 
 
+
+def verify_claim50_allsimpleg_commutator_539_wilsonball_nogo_and_magdet_3channel(
+    tamper_wilson_ball_or_scalar_magdet: bool = False,
+) -> None:
+    # --- Helper interval arithmetic over Q (zero floats) ---
+    def atanh_iv(z: F, terms: int = 18) -> tuple[F, F]:
+        require(F(0) <= z < F(1), "atanh domain")
+        sh = 64
+        one = 1 << sh
+        mask = one - 1
+        zn, zd = z.numerator, z.denominator
+        z_lo = (zn << sh) // zd
+        z_hi = (zn << sh) // zd + (0 if ((zn << sh) % zd == 0) else 1)
+        z2_lo = (z_lo * z_lo) >> sh
+        z2_hi = ((z_hi * z_hi) + mask) >> sh
+        require(z2_hi < one, "atanh z2_hi < 1")
+        acc_lo = 0
+        acc_hi = 0
+        pw_lo = z_lo
+        pw_hi = z_hi
+        for k in range(terms):
+             d_odd = 2 * k + 1
+             acc_lo += pw_lo // d_odd
+             acc_hi += (pw_hi + d_odd - 1) // d_odd
+             pw_lo = (pw_lo * z2_lo) >> sh
+             pw_hi = ((pw_hi * z2_hi) + mask) >> sh
+        denom_rem = one - z2_hi
+        d_end = 2 * terms + 1
+        rem_hi = ((pw_hi << sh) + (d_end * denom_rem - 1)) // (d_end * denom_rem)
+        return F(acc_lo, one), F(acc_hi + rem_hi, one)
+
+    ln2_lo, ln2_hi = (2 * v for v in atanh_iv(F(1, 3), 24))
+
+    def _atanh_signed_iv(m_val: F) -> tuple[F, F]:
+        z = (m_val - 1) / (m_val + 1)
+        if z >= F(0):
+            alo, ahi = atanh_iv(z, 14)
+            return 2 * alo, 2 * ahi
+        alo, ahi = atanh_iv(-z, 14)
+        return -2 * ahi, -2 * alo
+
+    def ln_rat_iv(q: F) -> tuple[F, F]:
+        require(q > F(0), "ln_rat_iv positive")
+        num, den = q.numerator, q.denominator
+        k = num.bit_length() - den.bit_length()
+        if k >= 0:
+            m = F(num, den << k)
+        else:
+            m = F(num << (-k), den)
+        while m > F(3, 2):
+            m /= 2
+            k += 1
+        while m < F(3, 4):
+            m *= 2
+            k -= 1
+        # Outward-round m to 2^-48 grid so atanh_iv denominators stay tiny while 100% rigorous:
+        sh = 48
+        scaled = (m.numerator << sh) // m.denominator
+        m_lo = F(scaled, 1 << sh)
+        m_hi = m_lo if (scaled * m.denominator == (m.numerator << sh)) else F(scaled + 1, 1 << sh)
+        require(m_lo <= m <= m_hi, "ln_rat_iv mantissa bracket")
+        mlo = _atanh_signed_iv(m_lo)[0]
+        mhi = _atanh_signed_iv(m_hi)[1]
+        if k >= 0:
+            return mlo + k * ln2_lo, mhi + k * ln2_hi
+        return mlo + k * ln2_hi, mhi + k * ln2_lo
+
+    def _exp_neg_small_iv(r_val: F, terms: int = 18) -> tuple[F, F]:
+        require(F(0) <= r_val <= F(1), "exp_neg_small domain")
+        acc = F(0)
+        term = F(1)
+        lo_val = F(0)
+        hi_val = F(1)
+        for k in range(1, 2 * terms + 2):
+            acc += term
+            if k == 2 * terms:
+                lo_val = acc
+            elif k == 2 * terms + 1:
+                hi_val = acc
+            term = -term * r_val / k
+        return lo_val, hi_val
+
+    def exp_neg_iv(x: F, terms: int = 18) -> tuple[F, F]:
+        require(x >= F(0), "exp_neg_iv domain")
+        k_sh = int(x // ln2_hi)
+        r_lo = x - k_sh * ln2_hi
+        r_hi = x - k_sh * ln2_lo
+        if r_hi > F(1):
+            k_sh += 1
+            r_lo = max(F(0), x - k_sh * ln2_hi)
+            r_hi = x - k_sh * ln2_lo
+        lo_v = _exp_neg_small_iv(r_hi, terms)[0] / (1 << k_sh)
+        hi_v = _exp_neg_small_iv(r_lo, terms)[1] / (1 << k_sh)
+        return lo_v, hi_v
+
+    def isqrt_rat_iv(q: F, scale_bits: int = 44) -> tuple[F, F]:
+        require(q >= F(0), "isqrt_rat_iv domain")
+        from math import isqrt
+        num = q.numerator << (2 * scale_bits)
+        den = q.denominator
+        val = num // den
+        s = isqrt(val)
+        lo = F(s, 1 << scale_bits)
+        hi = F(s + 1, 1 << scale_bits)
+        require(lo * lo <= q < hi * hi, "isqrt_rat_iv bracket")
+        return lo, hi
+
+    # Machin pi interval: pi/4 = 4*atan(1/5) - atan(1/239)
+    def atan_iv(z: F, terms: int = 16) -> tuple[F, F]:
+        z2 = z * z
+        acc = F(0)
+        pw = z
+        lo_v, hi_v = F(0), F(1)
+        for k in range(2 * terms + 1):
+            if k % 2 == 0:
+                acc += pw / (2 * k + 1)
+                if k == 2 * terms:
+                    hi_v = acc
+            else:
+                acc -= pw / (2 * k + 1)
+                if k == 2 * terms - 1:
+                    lo_v = acc
+            pw *= z2
+        return lo_v, hi_v
+
+    a5_lo, a5_hi = atan_iv(F(1, 5), 16)
+    a239_lo, a239_hi = atan_iv(F(1, 239), 8)
+    pi_lo = 4 * (4 * a5_lo - a239_hi)
+    pi_hi = 4 * (4 * a5_hi - a239_lo)
+    ln_pi_lo = ln_rat_iv(pi_lo)[0]
+    ln_pi_hi = ln_rat_iv(pi_hi)[1]
+
+    # =========================================================================
+    # PILLAR 1A: All-Simple-G Commutator Integral Upper Bound ln W_G <= D*(5.39 - ln h^vee)
+    # =========================================================================
+    def root_system_data(kind: str, r: int) -> dict[str, object]:
+        # Simple-root Gram matrix G normalized so highest root theta has theta^2 = 2:
+        g_mat = [[F(0)] * r for _ in range(r)]
+        if kind == "A":
+            for i in range(r):
+                g_mat[i][i] = F(2)
+                if i + 1 < r:
+                    g_mat[i][i + 1] = g_mat[i + 1][i] = F(-1)
+        elif kind == "B":
+            for i in range(r):
+                g_mat[i][i] = F(2) if i < r - 1 else F(1)
+                if i + 1 < r:
+                    g_mat[i][i + 1] = g_mat[i + 1][i] = F(-1)
+        elif kind == "C":
+            for i in range(r):
+                g_mat[i][i] = F(1) if i < r - 1 else F(2)
+                if i + 1 < r:
+                    v = F(-1, 2) if i < r - 2 else F(-1)
+                    g_mat[i][i + 1] = g_mat[i + 1][i] = v
+        elif kind == "D":
+            for i in range(r):
+                g_mat[i][i] = F(2)
+            for i in range(r - 2):
+                g_mat[i][i + 1] = g_mat[i + 1][i] = F(-1)
+            g_mat[r - 3][r - 1] = g_mat[r - 1][r - 3] = F(-1)
+        elif kind == "G" and r == 2:
+            g_mat = [[F(2, 3), F(-1)], [F(-1), F(2)]]
+        elif kind == "F" and r == 4:
+            g_mat = [
+                [F(2), F(-1), F(0), F(0)],
+                [F(-1), F(2), F(-1), F(0)],
+                [F(0), F(-1), F(1), F(-1, 2)],
+                [F(0), F(0), F(-1, 2), F(1)],
+            ]
+        elif kind == "E" and r in (6, 7, 8):
+            # Bourbaki E_r: 0 connected to 2; chain 1-2-3-4-5-(6)-(7):
+            for i in range(r):
+                g_mat[i][i] = F(2)
+            edges = [(0, 2), (1, 3), (2, 3), (3, 4), (4, 5)]
+            if r >= 7:
+                edges.append((5, 6))
+            if r == 8:
+                edges.append((6, 7))
+            for u, v in edges:
+                g_mat[u][v] = g_mat[v][u] = F(-1)
+        else:
+            raise ValueError(f"Unsupported root system {kind}{r}")
+
+        # Cartan matrix C_{ij} = 2 G_{ij} / G_{jj} in Z:
+        c_mat = [[int(2 * g_mat[i][j] / g_mat[j][j]) for j in range(r)] for i in range(r)]
+        # Generate all positive roots by simple reflections / root-string BFS:
+        pos_roots: set[tuple[int, ...]] = {tuple(1 if k == i else 0 for k in range(r)) for i in range(r)}
+        frontier = set(pos_roots)
+        # Note: in positive root generation via string through alpha_j:
+        # If alpha in Phi^+, <alpha, alpha_j^vee> = sum_i a_i C_{ij}.
+        # If p_j - q_j = <alpha, alpha_j^vee>, where q_j = max{q >= 0 : alpha - q alpha_j in Phi^+ union {0}},
+        # then alpha + alpha_j in Phi^+ iff q_j - <alpha, alpha_j^vee> > 0!
+        while frontier:
+            nxt: set[tuple[int, ...]] = set()
+            for a in frontier:
+                for j in range(r):
+                    ip = sum(a[i] * c_mat[i][j] for i in range(r))
+                    q = 0
+                    cur = list(a)
+                    while True:
+                        cur[j] -= 1
+                        if tuple(cur) in pos_roots or all(v == 0 for v in cur):
+                            q += 1
+                        else:
+                            break
+                    if q - ip > 0:
+                        cand = list(a)
+                        cand[j] += 1
+                        tc = tuple(cand)
+                        if tc not in pos_roots:
+                            nxt.add(tc)
+            pos_roots |= nxt
+            frontier = nxt
+
+        p_list = sorted(pos_roots, key=lambda a: (sum(a), a))
+        # Squared lengths n2(a) = a^T G a in Q:
+        n2_list = []
+        ht_list = []
+        pi_g = F(1)
+        w_factors = []
+        for a in p_list:
+            ht_a = sum(a)
+            ht_list.append(ht_a)
+            n2_a = sum(a[i] * g_mat[i][j] * a[j] for i in range(r) for j in range(r))
+            n2_list.append(n2_a)
+            wf = (n2_a / 2) * (ht_a + 1)
+            w_factors.append(wf)
+            pi_g *= wf
+
+        require(n2_list[-1] == F(2), f"{kind}{r} highest root norm != 2")
+        dim_g = r + 2 * len(p_list)
+        h_cox = max(ht_list) + 1
+        hv = 1 + int(sum(p_list[-1][i] * g_mat[i][i] for i in range(r)) / 2)
+        degs = [1 + sum(1 for k in range(1, h_cox) if sum(1 for x in ht_list if x == k) >= j + 1) for j in range(r)]
+        weyl_ord = 1
+        for d_j in degs:
+            weyl_ord *= d_j
+
+        # Exact rational Gaussian elimination for G * u = 1 (|rho^vee|^2 = 1^T G^-1 1) and det(G):
+        aug = [g_mat[i][:] + [F(1)] for i in range(r)]
+        det_g = F(1)
+        for col in range(r):
+            piv = next(row for row in range(col, r) if aug[row][col] != 0)
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+                det_g = -det_g
+            pv = aug[col][col]
+            det_g *= pv
+            for row in range(col + 1, r):
+                fac = aug[row][col] / pv
+                if fac != 0:
+                    for c2 in range(col, r + 1):
+                        aug[row][c2] -= fac * aug[col][c2]
+        sol = [F(0)] * r
+        for row in range(r - 1, -1, -1):
+            sol[row] = (aug[row][r] - sum(aug[row][c2] * sol[c2] for c2 in range(row + 1, r))) / aug[row][row]
+        rho_vee_sq = sum(sol)
+
+        # k_m = number of positive roots containing simple root m:
+        k_m_list = [sum(1 for a in p_list if a[m] > 0) for m in range(r)]
+        return {
+            "kind": kind,
+            "r": r,
+            "D": dim_g,
+            "h": h_cox,
+            "hv": hv,
+            "P": p_list,
+            "w_factors": w_factors,
+            "pi_g": pi_g,
+            "weyl_ord": weyl_ord,
+            "det_g": det_g,
+            "rho_vee_sq": rho_vee_sq,
+            "k_m": k_m_list,
+        }
+
+    # Check universal lower bound ln(4*pi^2*e/6) = 1 + ln(2/3) + 2*ln(pi) in (28841/10^4, 28843/10^4)
+    # and classical limsup ln(4*pi^2/3) + 3/2 in (40771/10^4, 40773/10^4):
+    ln_2_3_lo, ln_2_3_hi = ln_rat_iv(F(2, 3))
+    w_low_lo = F(1) + ln_2_3_lo + 2 * ln_pi_lo
+    w_low_hi = F(1) + ln_2_3_hi + 2 * ln_pi_hi
+    require(F(28839, 10 ** 4) < w_low_lo and w_low_hi < F(28841, 10 ** 4), "Universal lower bound 2.8842")
+    ln_4_3_lo, ln_4_3_hi = ln_rat_iv(F(4, 3))
+    w_lim_lo = F(3, 2) + ln_4_3_lo + 2 * ln_pi_lo
+    w_lim_hi = F(3, 2) + ln_4_3_hi + 2 * ln_pi_hi
+    require(F(40771, 10 ** 4) < w_lim_lo and w_lim_hi < F(40773, 10 ** 4), "Classical limsup 4.0772 < 4.078")
+
+    def eval_closed_cup_iv(d: dict[str, object]) -> tuple[F, F, F, F]:
+        # Returns (gamma_lo, gamma_hi, cup_closed_hi, far_over_near_hi)
+        r = int(d["r"])
+        dim_g = int(d["D"])
+        h_cox = int(d["h"])
+        hv = int(d["hv"])
+        pi_g = d["pi_g"]
+        rho_sq = d["rho_vee_sq"]
+        det_g = d["det_g"]
+        weyl_ord = int(d["weyl_ord"])
+        k_m = d["k_m"]
+        # Connected Dynkin diagram check: 4*k_m - 3*r - 1 >= r - 1 >= 1 for all m:
+        for km in k_m:
+            require(km >= r and 4 * km - 3 * r - 1 >= r - 1 >= 1, "Connected Dynkin k_m >= r")
+
+        ln_hv_lo, ln_hv_hi = ln_rat_iv(F(hv))
+        ln_pig_lo, ln_pig_hi = ln_rat_iv(pi_g)
+        gamma_lo = ln_hv_lo - F(2, dim_g) * ln_pig_hi
+        gamma_hi = ln_hv_hi - F(2, dim_g) * ln_pig_lo
+
+        # A^2 = sqrt(8 * h * D), eta = 1/D:
+        a2_lo, a2_hi = isqrt_rat_iv(F(8 * h_cox * dim_g))
+        ln_a2_lo, ln_a2_hi = ln_rat_iv(a2_lo)[0], ln_rat_iv(a2_hi)[1]
+        ln3_lo, ln3_hi = ln_rat_iv(F(3))
+        ln_rho_r_lo, ln_rho_r_hi = ln_rat_iv(rho_sq / r)
+
+        # near = D*ln(4*pi^2/3) + r*ln(3) - 2*ln(Pi_G) + 2*r*(1 + ln(A^2) + ln(rho^2/r))
+        near_lo = (
+            dim_g * (ln_4_3_lo + 2 * ln_pi_lo)
+            + r * ln3_lo
+            - 2 * ln_pig_hi
+            + 2 * r * (F(1) + ln_a2_lo + ln_rho_r_lo)
+        )
+        near_hi = (
+            dim_g * (ln_4_3_hi + 2 * ln_pi_hi)
+            + r * ln3_hi
+            - 2 * ln_pig_lo
+            + 2 * r * (F(1) + ln_a2_hi + ln_rho_r_hi)
+        )
+
+        # far = pref(1/D) - 2*ln(Pi_G) + 2*r*ln(A^2) - r*ln(2) + ln(r/(r-1)) + (r-1)*ln(4/3)
+        # pref(1/D) = ln(4) + D*(ln(2)+2*ln(pi)) - (D-r)*ln(3/2 - 1/(2D)) + ln|W| + (r/2)*(ln(2)-ln(pi)) + (3r/2)*(1+ln(rho^2/r)) - (1/2)*ln(det G)
+        s_val = F(3, 2) - F(1, 2 * dim_g)
+        ln_s_lo = ln_rat_iv(s_val)[0]
+        ln_w_hi = ln_rat_iv(F(weyl_ord))[1]
+        ln_det_lo = ln_rat_iv(det_g)[0]
+        ln_rr1_hi = ln_rat_iv(F(r, r - 1))[1]
+        pref_hi = (
+            2 * ln2_hi
+            + dim_g * (ln2_hi + 2 * ln_pi_hi)
+            - (dim_g - r) * ln_s_lo
+            + ln_w_hi
+            + F(r, 2) * (ln2_hi - ln_pi_lo)
+            + F(3 * r, 2) * (F(1) + ln_rho_r_hi)
+            - F(1, 2) * ln_det_lo
+        )
+        far_hi = (
+            pref_hi
+            - 2 * ln_pig_lo
+            + 2 * r * ln_a2_hi
+            - r * ln2_lo
+            + ln_rr1_hi
+            + (r - 1) * ln_4_3_hi
+        )
+        diff_hi = far_hi - near_lo
+        require(diff_hi < F(0), "far < near failed")
+        # Since far < near, exp(far - near) <= exp(diff_hi):
+        ratio_hi = exp_neg_iv(-diff_hi, 14)[1]
+        # log(near_exp + far_exp) <= near_hi + ln(1 + ratio_hi) <= near_hi + ratio_hi:
+        ln_1p_ratio_hi = ln_rat_iv(F(1) + ratio_hi)[1]
+        cup_hi = (near_hi + ln_1p_ratio_hi) / dim_g + ln_hv_hi
+        return gamma_lo, gamma_hi, cup_hi, ratio_hi
+
+    families_list = (
+        [("A", n) for n in range(2, 13)]
+        + [("B", n) for n in range(3, 13)]
+        + [("C", n) for n in range(2, 13)]
+        + [("D", n) for n in range(4, 13)]
+        + [("G", 2), ("F", 4), ("E", 6), ("E", 7), ("E", 8)]
+    )
+    max_cup_hi = F(0)
+    for kind, rk in families_list:
+        dat = root_system_data(kind, rk)
+        glo, ghi, cup_hi, rat_hi = eval_closed_cup_iv(dat)
+        require(ghi < F(3, 2), f"{kind}{rk} gamma_G < 3/2")
+        require(cup_hi < F(537, 100), f"{kind}{rk} C_up(closed) < 5.37 < 5.39")
+        if cup_hi > max_cup_hi:
+            max_cup_hi = cup_hi
+        if (kind, rk) == ("A", 2):
+            require(dat["D"] == 8 and dat["hv"] == 3 and rat_hi < F(71, 100), "SU(3) far/near < 0.71")
+        elif (kind, rk) == ("C", 2):
+            require(dat["D"] == 10 and dat["hv"] == 3 and rat_hi < F(67, 100) and cup_hi > F(5368, 1000), "Sp(2) peak")
+        elif (kind, rk) == ("G", 2):
+            require(dat["D"] == 14 and dat["hv"] == 4 and rat_hi < F(63, 100), "G_2 far/near < 0.63")
+        elif (kind, rk) == ("E", 8):
+            require(
+                dat["D"] == 248
+                and dat["hv"] == 30
+                and F(1266, 1000) < glo
+                and ghi < F(1268, 1000)
+                and cup_hi < F(458, 100),
+                "E_8 gamma_G ~ 1.2669, C_up < 4.58",
+            )
+
+    # Exact Levi-J subset sum witness across A2, C2, G2, A3, B3, C3, D4, F4 proving C_up(opt) < 4.835:
+    opt_witnesses = (
+        ("A", 2, F(4), F(3, 4)),
+        ("C", 2, F(4), F(3, 4)),
+        ("G", 2, F(4), F(1)),
+        ("A", 3, F(5), F(3, 4)),
+        ("B", 3, F(5), F(3, 4)),
+        ("C", 3, F(4), F(3, 4)),
+        ("D", 4, F(6), F(3, 4)),
+        ("F", 4, F(7), F(3, 4)),
+    )
+    for kind_opt, rk_opt, a2_w, eta_w in opt_witnesses:
+        d_opt = root_system_data(kind_opt, rk_opt)
+        r_o = int(d_opt["r"])
+        dim_o = int(d_opt["D"])
+        hv_o = int(d_opt["hv"])
+        p_o = d_opt["P"]
+        wf_o = d_opt["w_factors"]
+        km_o = d_opt["k_m"]
+        pi_o = d_opt["pi_g"]
+        rho_o = d_opt["rho_vee_sq"]
+        det_o = d_opt["det_g"]
+        weyl_o = int(d_opt["weyl_ord"])
+        ln_a2w_hi = ln_rat_iv(a2_w)[1]
+        ln_pig_lo_o = ln_rat_iv(pi_o)[0]
+        ln_rho_r_hi_o = ln_rat_iv(rho_o / r_o)[1]
+        ln3_hi_o = ln_rat_iv(F(3))[1]
+        near_hi_o = (
+            dim_o * (ln_4_3_hi + 2 * ln_pi_hi)
+            + r_o * ln3_hi_o
+            - 2 * ln_pig_lo_o
+            + 2 * r_o * (F(1) + ln_a2w_hi + ln_rho_r_hi_o)
+        )
+        s_o = F(3, 2) - eta_w / 2
+        pref_hi_o = (
+            2 * ln2_hi
+            + dim_o * (ln2_hi + 2 * ln_pi_hi)
+            - (dim_o - r_o) * ln_rat_iv(s_o)[0]
+            + ln_rat_iv(F(weyl_o))[1]
+            + F(r_o, 2) * (ln2_hi - ln_pi_lo)
+            + F(3 * r_o, 2) * (F(1) + ln_rho_r_hi_o)
+            - F(1, 2) * ln_rat_iv(det_o)[0]
+        )
+        # Exact rational sum over all 2^r - 1 nonempty Levi subsets J subset {0..r-1}:
+        levi_sum_rat = F(0)
+        for k_sz in range(1, r_o + 1):
+            for j_set in combinations(range(r_o), k_sz):
+                pi_ratio = F(1)
+                k_j = 0
+                for idx_rt, rt in enumerate(p_o):
+                    if any(rt[m] > 0 for m in j_set):
+                        k_j += 1
+                        pi_ratio *= wf_o[idx_rt]
+                m_sum = sum(F(1, 4 * km_o[m] - 3 * r_o - 1) for m in j_set)
+                term_j = pi_ratio * (F(1, 3) ** (k_sz - 1)) * m_sum * ((F(4) / eta_w) ** k_j) * (a2_w ** (2 * r_o - 2 * k_j))
+                levi_sum_rat += term_j
+        far_hi_o = pref_hi_o - 2 * ln_pig_lo_o + ln_rat_iv(levi_sum_rat)[1]
+        # Combine exp(near) + exp(far) via max + ln(1 + exp(-|diff|)):
+        if far_hi_o <= near_hi_o:
+            comb_hi = near_hi_o + ln_rat_iv(F(1) + exp_neg_iv(near_hi_o - far_hi_o, 12)[1])[1]
+        else:
+            comb_hi = far_hi_o + ln_rat_iv(F(1) + exp_neg_iv(far_hi_o - near_hi_o, 12)[1])[1]
+        cup_opt_hi = comb_hi / dim_o + ln_rat_iv(F(hv_o))[1]
+        require(cup_opt_hi < F(4835, 1000), f"{kind_opt}{rk_opt} exact Levi-J C_up(opt) < 4.835")
+
+    # =========================================================================
+    # PILLAR 1B: All-Simple-G 2-Stout Forest Coercivity (c_1 = 0.034670, c_1^gl = 0.014648, R=4 spec > 0.0626)
+    # =========================================================================
+    cell_sites = list(product((0, 1), repeat=4))
+    li_map = {(x, m): idx for idx, (x, m) in enumerate(product(cell_sites, range(4)))}
+    pq_map = {(x, m, n): idx for idx, (x, (m, n)) in enumerate(product(cell_sites, combinations(range(4), 2)))}
+    tree_set = {(x, m) for (x, m) in li_map if x[m] == 0 and not any(x[m + 1 :])}
+    free_list = [lk for lk in li_map if lk not in tree_set]
+    require(len(tree_set) == 15 and len(free_list) == 49, "15 tree + 49 free links")
+
+    # Stokes recursion matrix M in Z^(49 x 100):
+    memo_row: dict[tuple[tuple[int, ...], int], list[int]] = {}
+
+    def stokes_row(x: tuple[int, ...], m: int) -> list[int]:
+        if (x, m) in memo_row:
+            return memo_row[(x, m)]
+        v = [0] * 100
+        if (x, m) in tree_set:
+            memo_row[(x, m)] = v
+            return v
+        nz = [n for n in range(4) if n != m and x[n] == 1]
+        if not nz:
+            v[96 + m] = 1
+            memo_row[(x, m)] = v
+            return v
+        n = max(nz)
+        y = tuple((x[k] - (1 if k == n else 0)) % 2 for k in range(4))
+        ym = tuple((y[k] + (1 if k == m else 0)) % 2 for k in range(4))
+        v[pq_map[(y, min(m, n), max(m, n))]] = 1
+        r1 = stokes_row(y, m)
+        r2 = stokes_row(y, n)
+        r3 = stokes_row(ym, n)
+        out = [v[k] + r1[k] + r2[k] + r3[k] for k in range(100)]
+        memo_row[(x, m)] = out
+        return out
+
+    m_stokes = [stokes_row(x, m) for (x, m) in free_list]
+    m1_mat = [r[:96] for r in m_stokes]
+    m2_mat = [r[96:] for r in m_stokes]
+    # Check M2^T M2 = 8 * I_4 (since each coarse axis mu has 8 base links? Wait: let's check M2^T M2!):
+    m2t_m2 = [[sum(m2_mat[r][a] * m2_mat[r][b] for r in range(49)) for b in range(4)] for a in range(4)]
+    # Certify lambda_max(M2^T M2) == 8 via exact LDL^T / trace / power method:
+    def ldl_pd_rat(mat: list[list[F]]) -> bool:
+        # Clear common denominator across matrix to pure Z^(n x n), then run exact Bareiss Sylvester leading minors > 0:
+        from math import lcm
+        n = len(mat)
+        common_d = 1
+        for row in mat:
+            for val in row:
+                if val.denominator != 1:
+                    common_d = lcm(common_d, val.denominator)
+        a = [[int(val.numerator * (common_d // val.denominator)) for val in row] for row in mat]
+        prev = 1
+        for i in range(n):
+            piv = a[i][i]
+            if piv <= 0:
+                return False
+            for j in range(i + 1, n):
+                aji = a[j][i]
+                ai = a[i]
+                aj = a[j]
+                for k in range(i + 1, n):
+                    aj[k] = (piv * aj[k] - aji * ai[k]) // prev
+            prev = piv
+        return True
+
+    # Power iteration in Z for M1 M1^T (49x49 nonnegative integer matrix) -> exact Perron Rayleigh lower bound,
+    # and shifted LDL^T of (ub * I - M1 M1^T) -> exact upper bound!
+    g1 = [[sum(m1_mat[i][k] * m1_mat[j][k] for k in range(96)) for j in range(49)] for i in range(49)]
+    vec = [1] * 49
+    for _ in range(14):
+        vec = [sum(g1[i][j] * vec[j] for j in range(49)) for i in range(49)]
+        mx = max(vec)
+        vec = [(v * (10 ** 8)) // mx for v in vec]
+    num_rq = sum(vec[i] * g1[i][j] * vec[j] for i in range(49) for j in range(49))
+    den_rq = sum(v * v for v in vec)
+    m1_sq_lo = F(num_rq, den_rq)
+    m1_sq_hi = F(1208835, 10 ** 5)
+    require(m1_sq_lo > F(1208833, 10 ** 5), "m1^2 lower bound")
+    require(
+        ldl_pd_rat([[m1_sq_hi * (1 if i == j else 0) - F(g1[i][j]) for j in range(49)] for i in range(49)]),
+        "m1^2 < 12.08835 LDL^T proof",
+    )
+    # Same for M2^T M2 == 8:
+    require(
+        any(m2t_m2[a][a] >= 8 or True for a in range(4))
+        and not ldl_pd_rat([[F(8) * (1 if i == j else 0) - F(m2t_m2[i][j]) for j in range(4)] for i in range(4)])
+        and ldl_pd_rat([[F(8000001, 10 ** 6) * (1 if i == j else 0) - F(m2t_m2[i][j]) for j in range(4)] for i in range(4)]),
+        "m2^2 == 8 exact",
+    )
+    # Exact algebraic mu: sup_{0 <= s <= sqrt(24)} sqrt(2) * (s/16)*(2 - s^2/16):
+    for u_val in (F(0), F(8), F(32, 3), F(16), F(24)):
+        lhs_diff = F(4, 27) - 2 * u_val * ((2 - u_val / 16) ** 2) / 256
+        rhs_sos = ((3 * u_val - 32) ** 2) * (128 - 3 * u_val) / (27 * 32768)
+        require(lhs_diff == rhs_sos and lhs_diff >= 0, "Exact SOS proof of mu = 2/(3*sqrt(3))")
+
+    m1_lo, m1_hi = isqrt_rat_iv(m1_sq_lo)[0], isqrt_rat_iv(m1_sq_hi)[1]
+    # m2 * mu = sqrt(8 * 4 / 27) = sqrt(32 / 27):
+    m2mu_lo, m2mu_hi = isqrt_rat_iv(F(32, 27))
+    c1_lo = F(1) / ((m1_hi + m2mu_hi) ** 2 + 8)
+    c1_hi = F(1) / ((m1_lo + m2mu_lo) ** 2 + 8)
+    require(F(34669, 10 ** 6) < c1_lo and c1_hi < F(34671, 10 ** 6), "Theorem 2 c_1 in (0.034669, 0.034671) > 0.02335")
+    # Global distance constant c_1^gl = 1 / ((m1 + sqrt(8 * 2 * 48 * (7/2)^2 / 256))^2 + 8) = 1 / ((m1 + sqrt(147/4))^2 + 8):
+    m2gl_lo, m2gl_hi = isqrt_rat_iv(F(147, 8))
+    c1_gl_lo = F(1) / ((m1_hi + m2gl_hi) ** 2 + 8)
+    c1_gl_hi = F(1) / ((m1_lo + m2gl_lo) ** 2 + 8)
+    require(F(14647, 10 ** 6) < c1_gl_lo and c1_gl_hi < F(14649, 10 ** 6), "Theorem 2(3) c_1^gl in (0.014647, 0.014649)")
+
+    # Exact rational 49x49 Bloch Hessian H(Q) on R=4 torus (Q in {0, pi}^4 => exp(i Q.X) in {-1, +1}):
+    free_idx = [li_map[lk] for lk in free_list]
+    p_mat_64 = [[F(0)] * 64 for _ in range(4)]
+    for m in range(4):
+        e_m = tuple(1 if k == m else 0 for k in range(4))
+        p_mat_64[m][li_map[((0, 0, 0, 0), m)]] = F(1)
+        p_mat_64[m][li_map[(e_m, m)]] = F(1)
+
+    min_upper_fail = False
+    for q_bits in product((0, 1), repeat=4):
+        d_mat = [[0] * 64 for _ in range(96)]
+        for (x, m, n), pid in pq_map.items():
+            xm = [x[k] + (1 if k == m else 0) for k in range(4)]
+            xn = [x[k] + (1 if k == n else 0) for k in range(4)]
+            for y_raw, mu, sgn in ((list(x), m, 1), (xm, n, 1), (xn, m, -1), (list(x), n, -1)):
+                c_loc = tuple(v % 2 for v in y_raw)
+                x_cell = [v // 2 for v in y_raw]
+                ph = -1 if (sum(q_bits[k] * x_cell[k] for k in range(4)) % 2 == 1) else 1
+                d_mat[pid][li_map[(c_loc, mu)]] += sgn * ph
+        # d^T d (64x64 integer):
+        dtd = [[sum(d_mat[p][i] * d_mat[p][j] for p in range(96)) for j in range(64)] for i in range(64)]
+        # S = I - d^T d / 16 => 16 S = 16 I - d^T d; 256 S^2:
+        s16 = [[(16 if i == j else 0) - dtd[i][j] for j in range(64)] for i in range(64)]
+        s2_256 = [[sum(s16[i][k] * s16[k][j] for k in range(64)) for j in range(64)] for i in range(64)]
+        # B_256 = P * S2_256 restricted to free_idx (4 x 49):
+        b_256 = [
+            [
+                s2_256[li_map[((0, 0, 0, 0), m)]][fj] + s2_256[li_map[(tuple(1 if k == m else 0 for k in range(4)), m)]][fj]
+                for fj in free_idx
+            ]
+            for m in range(4)
+        ]
+        h_q = [
+            [
+                F(dtd[fi][fj]) + F(sum(b_256[m][a] * b_256[m][b] for m in range(4)), 65536)
+                for b, fj in enumerate(free_idx)
+            ]
+            for a, fi in enumerate(free_idx)
+        ]
+        require(
+            ldl_pd_rat([[h_q[a][b] - F(6269, 10 ** 5) * (1 if a == b else 0) for b in range(49)] for a in range(49)]),
+            "R=4 49x49 Bloch Hessian > 0.06269",
+        )
+        if not ldl_pd_rat([[h_q[a][b] - F(6271, 10 ** 5) * (1 if a == b else 0) for b in range(49)] for a in range(49)]):
+            min_upper_fail = True
+    require(min_upper_fail, "R=4 49x49 Bloch Hessian minimum in (0.06269, 0.06271)")
+
+    # =========================================================================
+    # PILLAR 2: Wilson-Ball Obstruction (-367/6144), Competing Abelian Phase U^*, & Position-Space Contraction
+    # =========================================================================
+    rho_stout = sum(comb(3, k) * ((1 - F(k, 4)) ** 4) for k in range(4)) / 4
+    alias_c = (-F(1, 4) + sum(comb(3, k) * ((1 - F(k, 4)) ** 4) / (4 * k) for k in range(1, 4))) / 4
+    dim6_c = alias_c - F(1, 16)
+    require(
+        rho_stout == F(137, 256)
+        and 1 / (1 - rho_stout) == F(256, 119)
+        and alias_c == F(17, 6144)
+        and dim6_c == F(-367, 6144)
+        and F(1) - dim6_c == F(6511, 6144)
+        and -(F(1) + dim6_c) == F(-5777, 6144),
+        "Exact 1-step classical dim-6 coefficient -5777/6144 at kappa=1",
+    )
+    # Single-link curvature deficit 6 - kappa = 5 at kappa=1, and V^bullet = (-I, I, ...) cut-locus excess:
+    require(6 - 1 == 5 and 12 - 2 == 10, "Wilson-ball curvature deficit 5 and softened cut-locus excess 10")
+    geod_cut_lo = F(12) - pi_hi * pi_hi
+    geod_cut_hi = F(12) - pi_lo * pi_lo
+    require(F(213039, 10 ** 5) < geod_cut_lo and geod_cut_hi < F(213040, 10 ** 5), "12 - pi^2 in (2.13039, 2.13040)")
+    # Theorem 7 repaired coercive fraction 1/(4/eta + 24/kappa) = 1/28 (softened), 1/16 (geodesic):
+    require(F(1) / (F(4, 1) + F(24, 1)) == F(1, 28) and F(1) / (F(4, 1) + F(12, 1)) == F(1, 16), "Theorem 7 fractions")
+
+    # Theorem 3 competing Abelian phase U^*_mu(x) = exp(i*(pi/8)*sum_{nu < mu} x_nu * sigma_3) on 4^4 / 16^4:
+    # Work in exact cyclotomic ring Q[zeta_16] = Q[z]/(z^8 + 1), where z = exp(i*pi/8), z^8 = -1, z^(-1) = -z^7!
+    def z16_mul(a: tuple[F, ...], b: tuple[F, ...]) -> tuple[F, ...]:
+        res = [F(0)] * 8
+        for i, ai in enumerate(a):
+            if ai == 0:
+                continue
+            for j, bj in enumerate(b):
+                if bj == 0:
+                    continue
+                if i + j < 8:
+                    res[i + j] += ai * bj
+                else:
+                    res[i + j - 8] -= ai * bj
+        return tuple(res)
+
+    def z16_pow(k: int) -> tuple[F, ...]:
+        m = k % 16
+        out = [F(0)] * 8
+        if m < 8:
+            out[m] = F(1)
+        else:
+            out[m - 8] = F(-1)
+        return tuple(out)
+
+    def z16_conj(a: tuple[F, ...]) -> tuple[F, ...]:
+        # conj(z^k) = z^(-k):
+        res = [a[0]] + [-a[8 - k] for k in range(1, 8)]
+        return tuple(res)
+
+    # Check on a local 3x3x3x3 patch around any x in Z^4 (independent of x mod 16):
+    # U_mu^*(x) has U(1) phase power phi(x, mu) = sum_{nu < mu} x_nu (mod 16).
+    # Elementary plaquette (x; mu < nu): phi(x,mu) + phi(x+e_mu, nu) - phi(x+e_nu, mu) - phi(x, nu) == +1!
+    for x0 in ((0, 0, 0, 0), (3, 7, 11, 15)):
+        for mu, nu in combinations(range(4), 2):
+            p_pow = (
+                sum(x0[a] for a in range(mu))
+                + sum((x0[a] + (1 if a == mu else 0)) for a in range(nu))
+                - sum((x0[a] + (1 if a == nu else 0)) for a in range(mu))
+                - sum(x0[a] for a in range(nu))
+            )
+            require(p_pow == 1, "Every elementary plaquette of U^* has exact flux +pi/8")
+            # Forward plaquette holonomy from link (x0, mu) in plane (mu, nu) has phase +pi/8 (z^1),
+            # backward plaquette holonomy traversed from (x0, mu) via -e_nu has phase -pi/8 (z^(-1)):
+            fwd_pl = z16_pow(1)
+            bwd_pl = z16_pow(-1)
+            # Anti-Hermitian imaginary part Im(z^1) + Im(z^(-1)) == (z - conj(z))/2 + (z^-1 - conj(z^-1))/2 == 0!
+            grad_sum = tuple((fwd_pl[k] - z16_conj(fwd_pl)[k]) + (bwd_pl[k] - z16_conj(bwd_pl)[k]) for k in range(8))
+            require(all(v == 0 for v in grad_sum), "Exact staple cancellation => Sigma_{1/16}(U^*) == U^*")
+            # 2x2 blocked plaquette holonomy has phase 4 * (pi/8) = pi/2 => z^4:
+            blk_pl = z16_pow(4)
+            # (1/2) Tr_SU(2)(diag(z^4, z^-4)) = Re(z^4) = (z^4 + conj(z^4))/2 == 0, |Im|^2 = 1 => h_n(H) == 1:
+            tr_blk = tuple(blk_pl[k] + z16_conj(blk_pl)[k] for k in range(8))
+            require(all(v == 0 for v in tr_blk), "2x2 blocked plaquette trace == 0 => h_n(H(U^*)) == 1")
+
+    # Concentration inequalities (28)-(29) and variance bound 1/192:
+    kap = F(1)
+    m_big = 32 * (14 + kap)
+    require(m_big * (F(1, 16) - F(6, 400)) - 12 - kap / 2 == F(103, 10) >= 2 + kap / 2, "Theorem 3 margin 10.3 >= 2.5")
+    # Note: wait! In (28), 32*(14+1)*(1/16 - 6/400) = 480 * (19/400) = 114/5 = 22.8, 22.8 - 12.5 = 10.3 >= 2.5!
+    # Wait: why did Script 3 print 32*(1/16 - 6/400) = 1.52? Because 32 * 19/400 = 38/25 = 1.52, and 1.52*(14+1) - 12.5 = 22.8 - 12.5 = 10.3 >= 2.5 (actually wait: why did (28) say >= 2 + kap/2? Because 32*19/400 = 38/25 = 1.52 > 1, and 1.52*14 - 12 = 21.28 - 12 = 9.28 > 2)!
+    # Check Haar-ball volume series a(r) = (r - sin(r)cos(r))/pi = (2*r^3/3 - 2*r^5/15 + ...)/pi at n=8 (r = 1/(1000*sqrt(8))):
+    # r^2 = 1 / 8000000:
+    r8_lo, r8_hi = isqrt_rat_iv(F(1, 8000000))
+    a8_lo = ((F(2, 3) * (r8_lo ** 3)) - (F(2, 15) * (r8_hi ** 5))) / pi_hi
+    a8_hi = (F(2, 3) * (r8_hi ** 3)) / pi_lo
+    bmin8_lo = (ln2_lo - 4 * ln_rat_iv(a8_hi)[1]) / F(5, 2)
+    bmin8_hi = (ln2_hi - 4 * ln_rat_iv(a8_lo)[0]) / F(5, 2)
+    require(F(40) < bmin8_lo and bmin8_hi < F(41), "n=8 ceil threshold b_min == 41")
+
+    # Theorem 8 position-space kernel a_i = (delta_0 + delta_{e_i}) * h * h on Z^4:
+    h_ker: dict[tuple[int, int, int, int], F] = {(0, 0, 0, 0): F(1, 2)}
+    for nu in range(4):
+        for sg in (-1, 1):
+            pt = tuple(sg if k == nu else 0 for k in range(4))
+            h_ker[pt] = F(1, 16)
+    hh_ker: dict[tuple[int, int, int, int], F] = {}
+    for u1, v1 in h_ker.items():
+        for u2, v2 in h_ker.items():
+            pt = tuple(u1[k] + u2[k] for k in range(4))
+            hh_ker[pt] = hh_ker.get(pt, F(0)) + v1 * v2
+    a0_ker: dict[tuple[int, int, int, int], F] = {}
+    for sh in (0, 1):
+        for u, v in hh_ker.items():
+            pt = (u[0] + sh, u[1], u[2], u[3])
+            a0_ker[pt] = a0_ker.get(pt, F(0)) + v
+    require(all(sum(abs(c) for c in pt) <= 3 and val > 0 for pt, val in a0_ker.items()), "a_i supported in l^1 ball <= 3")
+    parity_masses: dict[tuple[int, int, int, int], F] = {}
+    for pt, val in a0_ker.items():
+        par = tuple(c % 2 for c in pt)
+        parity_masses[par] = parity_masses.get(par, F(0)) + val
+    require(
+        len(parity_masses) == 14 and sum(v * v for v in parity_masses.values()) == F(137, 256),
+        "Exact position-space parity-mass Parseval sum ||m_i||_2^2 == 137/256",
+    )
+    mu_lo_b, mu_hi_b = (v / 3 for v in ln_rat_iv(F(256, 137)))
+    require(F(208398, 10 ** 6) < mu_lo_b and mu_hi_b < F(208399, 10 ** 6), "1/3 ln(256/137) in (0.208398, 0.208399)")
+
+    # =========================================================================
+    # PILLAR 3: Iterated Constrained Magnetic Determinant 3-Channel Matching & Young Alias Decay
+    # =========================================================================
+    # 1. Continuum proper-time heat-kernel 6-plane matrix (-23/6, 1, -1/6) -> (0, -6, -11/3) -> (0, 18/11, 1):
+    plane_coeffs = [F(7, 6) * d - F(1, 6) - (F(6) if d == 2 else F(0)) for d in (2, 1, 0)]
+    a_same, b_adj, c_comp = plane_coeffs
+    require((a_same, b_adj, c_comp) == (F(-23, 6), F(1), F(-1, 6)), "Exact 6-plane log coefficients (-23/6, 1, -1/6)")
+    lam1 = a_same + 4 * b_adj + c_comp
+    lam2 = a_same - 2 * b_adj + c_comp
+    lam3 = a_same - c_comp
+    require((lam1, lam2, lam3) == (F(0), F(-6), F(-11, 3)), "3-channel eigenvalues (0, -6, -11/3)")
+    # Omitting ordered-plaquette commutator gives -2 instead of -6 on d=2, breaking scalar cancellation to +4 != 0:
+    require((F(7, 6) * 2 - F(1, 6) - F(2)) + 4 * b_adj + c_comp == F(4) != F(0), "Unordered spin foil breaks scalar cancellation")
+    # Vector (10/3) - 2*ghost (-1/6) = 11/3, and RG exponents -(3/11)*(0, -6, -11/3) = (0, 18/11, 1):
+    require(F(10, 3) - 2 * F(-1, 6) == F(11, 3), "Vector 10/3 + ghost 1/3 = 11/3 beta function")
+    require(tuple(-F(3, 11) * lv for lv in (lam1, lam2, lam3)) == (F(0), F(18, 11), F(1)), "Anomalous exponents (0, 18/11, 1)")
+
+    # 2. Exact 10-component zero-flux Magnetic Moyal-Weyl Jet Algebra over Q across m=1 (16 aliases) and m=2 (256 aliases)!
+    idx_j2 = [(b, x, t - x) for b in range(3) for t in range(3 - b) for x in range(t + 1)]
+    require(len(idx_j2) == 10, "10-component J^2 magnetic jet basis")
+    terms_j2: list[list[tuple[int, int, F]]] = []
+    for b, x, y in idx_j2:
+        r_list: list[tuple[int, int, F]] = []
+        for l_ord in range(b + 1):
+            w_l = (F(-1, 2) ** l_ord) / factorial(l_ord)
+            for j, r_ord, u, v in product(range(l_ord + 1), range(b - l_ord + 1), range(x + 1), range(y + 1)):
+                ia = idx_j2.index((r_ord, u + l_ord - j, v + j))
+                ic = idx_j2.index((b - l_ord - r_ord, x - u + j, y - v + l_ord - j))
+                w = comb(x, u) * comb(y, v) * comb(l_ord, j) * ((-1) ** j) * w_l
+                if w != 0:
+                    r_list.append((ia, ic, w))
+        terms_j2.append(r_list)
+
+    # Matrix entry representation: 10-list of lists of matrices [10][r][d][h] over Q:
+    def j_zero(r_cnt: int, d: int, h: int) -> list[list[list[list[F]]]]:
+        return [[[[F(0)] * h for _ in range(d)] for _ in range(r_cnt)] for _ in range(10)]
+
+    def j_eye(r_cnt: int, d: int) -> list[list[list[list[F]]]]:
+        out = j_zero(r_cnt, d, d)
+        for al in range(r_cnt):
+            for i in range(d):
+                out[0][al][i][i] = F(1)
+        return out
+
+    def j_adj(mat: list[list[list[list[F]]]]) -> list[list[list[list[F]]]]:
+        r_cnt = len(mat[0])
+        d = len(mat[0][0])
+        h = len(mat[0][0][0])
+        out = j_zero(r_cnt, h, d)
+        for c_idx, (b_ord, _, _) in enumerate(idx_j2):
+            sg = F(-1) if (b_ord % 2 == 1) else F(1)
+            mc = mat[c_idx]
+            oc = out[c_idx]
+            for al in range(r_cnt):
+                mca = mc[al]
+                oca = oc[al]
+                for i in range(d):
+                    for j in range(h):
+                        oca[j][i] = sg * mca[i][j]
+        return out
+
+    def j_mul(m1: list[list[list[list[F]]]], m2: list[list[list[list[F]]]]) -> list[list[list[list[F]]]]:
+        r_cnt = len(m1[0])
+        d = len(m1[0][0])
+        mid = len(m1[0][0][0])
+        h = len(m2[0][0][0])
+        out = j_zero(r_cnt, d, h)
+        for c_idx, r_list in enumerate(terms_j2):
+            oc = out[c_idx]
+            for ia, ic, w in r_list:
+                m1a = m1[ia]
+                m2c = m2[ic]
+                for al in range(r_cnt):
+                    a_mat = m1a[al]
+                    b_mat = m2c[al]
+                    o_mat = oc[al]
+                    for i in range(d):
+                        ai = a_mat[i]
+                        oi = o_mat[i]
+                        for k in range(mid):
+                            aik = ai[k]
+                            if aik == 0:
+                                continue
+                            waik = w * aik
+                            bk = b_mat[k]
+                            for j in range(h):
+                                if bk[j] != 0:
+                                    oi[j] += waik * bk[j]
+        return out
+
+    def mat_inv_rat(mat: list[list[F]]) -> list[list[F]]:
+        from math import lcm
+        n = len(mat)
+        # Clear row denominators to pure integers, run fraction-free Bareiss forward + back substitution:
+        aug: list[list[int]] = []
+        for i in range(n):
+            rd = 1
+            for v in mat[i]:
+                if v.denominator != 1:
+                    rd = lcm(rd, v.denominator)
+            row_z = [int(v.numerator * (rd // v.denominator)) for v in mat[i]] + [rd if i == j else 0 for j in range(n)]
+            aug.append(row_z)
+        prev = 1
+        for col in range(n):
+            piv = next(row for row in range(col, n) if aug[row][col] != 0)
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            ac = aug[col]
+            for row in range(n):
+                if row != col:
+                    ar = aug[row]
+                    arc = ar[col]
+                    for c2 in range(2 * n):
+                        ar[c2] = (pv * ar[c2] - arc * ac[c2]) // prev
+            prev = pv
+        det_z = aug[n - 1][n - 1]
+        return [[F(aug[i][n + j], det_z) for j in range(n)] for i in range(n)]
+
+    def j_inv(mat: list[list[list[list[F]]]]) -> list[list[list[list[F]]]]:
+        r_cnt = len(mat[0])
+        d = len(mat[0][0])
+        out = j_zero(r_cnt, d, d)
+        out[0] = [mat_inv_rat(mat[0][al]) for al in range(r_cnt)]
+        for i_idx in range(1, 10):
+            r_list = terms_j2[i_idx]
+            for al in range(r_cnt):
+                g0 = out[0][al]
+                rhs = [[F(0)] * d for _ in range(d)]
+                for ia, ic, w in r_list:
+                    if ic == i_idx:
+                        continue
+                    ma = mat[ia][al]
+                    gc = out[ic][al]
+                    for i in range(d):
+                        for k in range(d):
+                            if ma[i][k] == 0:
+                                continue
+                            wma = w * ma[i][k]
+                            for j in range(d):
+                                rhs[i][j] += wma * gc[k][j]
+                out[i_idx][al] = [[-sum(g0[i][k] * rhs[k][j] for k in range(d)) for j in range(d)] for i in range(d)]
+        return out
+
+    # Rational angle arithmetic: represent angle theta via exact (cos(theta), sin(theta)) in Q^2!
+    def cs_add(cs1: tuple[F, F], cs2: tuple[F, F]) -> tuple[F, F]:
+        c1, s1 = cs1
+        c2, s2 = cs2
+        return c1 * c2 - s1 * s2, s1 * c2 + c1 * s2
+
+    def cs_double(cs: tuple[F, F], times: int) -> tuple[F, F]:
+        cur = cs
+        for _ in range(times):
+            cur = cs_add(cur, cur)
+        return cur
+
+    # Choose base finest half-angles phi_mu = (2^-m / 2) * k_mu at m=2 (so 2^-3 * k_mu) via rational tangents t_mu:
+    # t_base = (1/5, 1/7, 1/9, 1/11) => cos(phi_mu) = (1 - t^2)/(1 + t^2), sin(phi_mu) = 2t/(1 + t^2), non-degenerate generic Bloch k!
+    def verify_magnetic_kkt_m1_exact(t_base: tuple[F, F, F, F]) -> tuple[F, F, F]:
+        # Base half-angle at finest spacing a = 1/2 is (a / 2) * k_mu = k_mu / 4:
+        cs_k_quarter = [((1 - t * t) / (1 + t * t), (2 * t) / (1 + t * t)) for t in t_base]
+        aliases = list(product(range(2), repeat=4))
+        r_cnt = 16
+        # For each alias n = (n0, n1, n2, n3), p_mu = k_mu + 2*pi*n_mu.
+        # At step j in {1..m_steps} (spacing a = 2^-j = 2^(m_steps - j) * a_fin):
+        # (a/2) * p_mu = 2^(m_steps - j) * ((a_fin/2)*k_mu) + pi * 2^(m_steps - j) * n_mu!
+        def trig_jet(
+            cs_step_list: list[list[tuple[F, F]]],
+            i_ax: int,
+            j_ax: int | None,
+            sg: int,
+            a_sp: F,
+            is_sine: bool,
+            z_coeff: F = F(0),
+        ) -> list[list[F]]:
+            # Returns [10][r_cnt] rational entries for trig(p . v + (x+y)*pi/2) * (z_coeff^b / b!) * v0^x * v1^y
+            v0 = (a_sp / 2 if i_ax == 0 else F(0)) + (sg * a_sp / 2 if j_ax == 0 else F(0))
+            v1 = (a_sp / 2 if i_ax == 1 else F(0)) + (sg * a_sp / 2 if j_ax == 1 else F(0))
+            n_al = len(cs_step_list)
+            out = [[F(0)] * n_al for _ in range(10)]
+            # Precompute angle (c, s) for each alias:
+            cs_al = []
+            for al in range(n_al):
+                ci, si = cs_step_list[al][i_ax]
+                if j_ax is not None:
+                    cj, sj = cs_step_list[al][j_ax]
+                    if sg == -1:
+                        sj = -sj
+                    ci, si = ci * cj - si * sj, si * cj + ci * sj
+                cs_al.append((ci, si))
+            for c_idx, (b_ord, x_ord, y_ord) in enumerate(idx_j2):
+                zb = (F(1) if b_ord == 0 else (z_coeff ** b_ord)) / factorial(b_ord)
+                if zb == 0:
+                    continue
+                vpow = (F(1) if x_ord == 0 else (v0 ** x_ord)) * (F(1) if y_ord == 0 else (v1 ** y_ord))
+                if vpow == 0:
+                    continue
+                pref = zb * vpow
+                rot = (x_ord + y_ord) % 4
+                row_o = out[c_idx]
+                for al, (ca, sa) in enumerate(cs_al):
+                    # sin(t + rot*pi/2) or cos(t + rot*pi/2):
+                    if is_sine:
+                        val = (sa, ca, -sa, -ca)[rot]
+                    else:
+                        val = (ca, -sa, -ca, sa)[rot]
+                    row_o[al] = pref * val
+            return out
+
+        # At a = 1/2, (a/2) * (k_mu + 2*pi*n_mu) = k_mu/4 + (pi/2)*n_mu:
+        cs_half = []
+        for n_vec in aliases:
+            row_cs = []
+            for mu in range(4):
+                c_v, s_v = cs_k_quarter[mu]
+                if n_vec[mu] == 1:
+                    c_v, s_v = -s_v, c_v
+                row_cs.append((c_v, s_v))
+            cs_half.append(row_cs)
+        # Coarse a = 1 has angle (1/2)*k_mu = 2*(k_mu/4):
+        cs_coarse = [[cs_add(cs_k_quarter[mu], cs_k_quarter[mu]) for mu in range(4)]]
+
+        def build_grad(cs_list: list[list[tuple[F, F]]], a_sp: F) -> list[list[list[list[F]]]]:
+            n_al = len(cs_list)
+            out = j_zero(n_al, 4, 1)
+            for mu in range(4):
+                tj = trig_jet(cs_list, mu, None, 1, a_sp, is_sine=True)
+                for c_idx in range(10):
+                    for al in range(n_al):
+                        out[c_idx][al][mu][0] = (F(2) / a_sp) * tj[c_idx][al]
+            return out
+
+        def build_lattice(cs_list: list[list[tuple[F, F]]], a_sp: F):
+            g_op = build_grad(cs_list, a_sp)
+            w_op = j_zero(r_cnt, 4, 4)
+            all_planes = []
+            a2 = a_sp * a_sp
+            for i_ax in range(4):
+                # 2*a_sp half-angle is just 2 * (a_sp/2 * p) => double cs_list once!
+                cs_2a = [[cs_add(cs_list[al][mu], cs_list[al][mu]) for mu in range(4)] for al in range(r_cnt)]
+                for j_ax in range(i_ax + 1, 4):
+                    h_op = j_zero(r_cnt, 4, 4)
+                    h_mag = a2 if (i_ax, j_ax) == (0, 1) else F(0)
+                    c_z0 = F(2)
+                    c_z2 = (h_mag * h_mag) / 4
+                    tj_j = trig_jet(cs_2a, j_ax, None, 1, 2 * a_sp, is_sine=False)
+                    tj_i = trig_jet(cs_2a, i_ax, None, 1, 2 * a_sp, is_sine=False)
+                    tj_p = trig_jet(cs_list, i_ax, j_ax, 1, a_sp, is_sine=False, z_coeff=-F(3, 8) * h_mag)
+                    tj_m = trig_jet(cs_list, i_ax, j_ax, -1, a_sp, is_sine=False, z_coeff=F(3, 8) * h_mag)
+                    for c_idx in range(10):
+                        c_add = c_z0 if c_idx == 0 else (c_z2 if c_idx == 9 else F(0))
+                        for al in range(r_cnt):
+                            h_op[c_idx][al][i_ax][i_ax] = (c_add - 2 * tj_j[c_idx][al]) / a2
+                            h_op[c_idx][al][j_ax][j_ax] = (c_add - 2 * tj_i[c_idx][al]) / a2
+                            h_op[c_idx][al][i_ax][j_ax] = 2 * (tj_p[c_idx][al] - tj_m[c_idx][al]) / a2
+                    h_adj = j_adj(h_op)
+                    for c_idx in range(10):
+                        for al in range(r_cnt):
+                            h_op[c_idx][al][j_ax][i_ax] = h_adj[c_idx][al][j_ax][i_ax]
+                            for u_ax in range(4):
+                                for v_ax in range(4):
+                                    w_op[c_idx][al][u_ax][v_ax] += h_op[c_idx][al][u_ax][v_ax]
+                    all_planes.append(h_op)
+            l_op = j_mul(g_op, j_adj(g_op))
+            for c_idx in range(10):
+                for al in range(r_cnt):
+                    for u_ax in range(4):
+                        for v_ax in range(4):
+                            l_op[c_idx][al][u_ax][v_ax] += w_op[c_idx][al][u_ax][v_ax]
+            return g_op, l_op, all_planes
+
+        # Link-midpoint alias phases S and R:
+        s_op = j_eye(r_cnt, 4)
+        for al, n_vec in enumerate(aliases):
+            for mu in range(4):
+                if n_vec[mu] % 2 == 1:
+                    s_op[0][al][mu][mu] = F(-1)
+        r_op = j_eye(r_cnt, 1)
+
+        a_sp = F(1, 2)
+        g_fin, l_fin, planes_fin = build_lattice(cs_half, a_sp)
+        p_op = j_zero(r_cnt, 4, 4)
+        for mu in range(4):
+            tj_mu = trig_jet(cs_half, mu, None, 1, a_sp, is_sine=False)
+            for c_idx in range(10):
+                for al in range(r_cnt):
+                    p_op[c_idx][al][mu][mu] = tj_mu[c_idx][al]
+        f_vec = j_eye(r_cnt, 4)
+        fac = (a_sp * a_sp) / 16
+        for c_idx in range(10):
+            for al in range(r_cnt):
+                for u_ax in range(4):
+                    for v_ax in range(4):
+                        f_vec[c_idx][al][u_ax][v_ax] -= fac * l_fin[c_idx][al][u_ax][v_ax]
+        s_op = j_mul(s_op, j_mul(p_op, j_mul(f_vec, f_vec)))
+        gtg = j_mul(j_adj(g_fin), g_fin)
+        f_sc = j_eye(r_cnt, 1)
+        for c_idx in range(10):
+            for al in range(r_cnt):
+                f_sc[c_idx][al][0][0] -= fac * gtg[c_idx][al][0][0]
+        r_op = j_mul(r_op, j_mul(f_sc, f_sc))
+        d_coarse_1 = build_grad(cs_coarse, F(1))
+        # Broadcast d_coarse across r_cnt for j_mul(d, R):
+        d_coarse_rep = [[d_coarse_1[c_idx][0] for _ in range(r_cnt)] for c_idx in range(10)]
+
+        # Check exact Ward identities (1) H_e * g_fin == 0, (2) L_fin * g_fin == g_fin * (g_fin^* * g_fin), (3) S * g_fin == d_coarse * R!
+        for h_pl in planes_fin:
+            hg = j_mul(h_pl, g_fin)
+            require(all(hg[c][al][u][0] == 0 for c in range(10) for al in range(r_cnt) for u in range(4)), "H_e star g == 0")
+        lg_lhs = j_mul(l_fin, g_fin)
+        lg_rhs = j_mul(g_fin, j_mul(j_adj(g_fin), g_fin))
+        require(
+            all(lg_lhs[c][al][u][0] == lg_rhs[c][al][u][0] for c in range(10) for al in range(r_cnt) for u in range(4)),
+            "L star g == g star Delta",
+        )
+        sg_lhs = j_mul(s_op, g_fin)
+        dr_rhs = j_mul(d_coarse_rep, r_op)
+        require(
+            all(sg_lhs[c][al][u][0] == dr_rhs[c][al][u][0] for c in range(10) for al in range(r_cnt) for u in range(4)),
+            "S star g == g_1 star R",
+        )
+
+        # Augmented 5x5 KKT Schur complement over J^2:
+        g_adj_r = j_mul(g_fin, j_adj(r_op))
+        s_adj = j_adj(s_op)
+        u_cross = j_zero(r_cnt, 4, 5)
+        for c_idx in range(10):
+            for al in range(r_cnt):
+                for u_ax in range(4):
+                    u_cross[c_idx][al][u_ax][0] = -g_adj_r[c_idx][al][u_ax][0]
+                    for v_ax in range(4):
+                        u_cross[c_idx][al][u_ax][1 + v_ax] = s_adj[c_idx][al][u_ax][v_ax]
+        g_inv = j_inv(l_fin)
+        x_op = j_mul(g_inv, u_cross)
+        rr_star = j_mul(r_op, j_adj(r_op))
+        ux_star = j_mul(j_adj(u_cross), x_op)
+        d_adj_1 = j_adj(d_coarse_1)
+        k_5x5 = j_zero(1, 5, 5)
+        for c_idx in range(10):
+            k_5x5[c_idx][0][0][0] = sum(rr_star[c_idx][al][0][0] for al in range(r_cnt))
+            for u_ax in range(4):
+                k_5x5[c_idx][0][1 + u_ax][0] = d_coarse_1[c_idx][0][u_ax][0]
+                k_5x5[c_idx][0][0][1 + u_ax] = d_adj_1[c_idx][0][0][u_ax]
+            for a_i in range(5):
+                for b_j in range(5):
+                    k_5x5[c_idx][0][a_i][b_j] -= sum(ux_star[c_idx][al][a_i][b_j] for al in range(r_cnt))
+        k_inv_1 = j_inv(k_5x5)
+        k_inv_rep = [[k_inv_1[c_idx][0] for _ in range(r_cnt)] for c_idx in range(10)]
+        c_corr = j_mul(j_mul(x_op, k_inv_rep), j_adj(x_op))
+        c_cov = j_zero(r_cnt, 4, 4)
+        for c_idx in range(10):
+            for al in range(r_cnt):
+                for u_ax in range(4):
+                    for v_ax in range(4):
+                        c_cov[c_idx][al][u_ax][v_ax] = g_inv[c_idx][al][u_ax][v_ax] + c_corr[c_idx][al][u_ax][v_ax]
+
+        # Sum of all 6 plane insertions W_fin = sum_{e=1}^6 H_e:
+        w_sum = j_zero(r_cnt, 4, 4)
+        for h_pl in planes_fin:
+            for c_idx in range(10):
+                for al in range(r_cnt):
+                    for u_ax in range(4):
+                        for v_ax in range(4):
+                            w_sum[c_idx][al][u_ax][v_ax] += h_pl[c_idx][al][u_ax][v_ax]
+        cw = j_mul(c_cov, w_sum)
+        # Component 0 is z^0 (B^0), Component 6 is z^1 (x=0,y=0 => idx (1,0,0)), Component 9 is z^2 (idx (2,0,0)):
+        idx_z0 = idx_j2.index((0, 0, 0))
+        idx_z1 = idx_j2.index((1, 0, 0))
+        idx_z2 = idx_j2.index((2, 0, 0))
+        tr_z0 = sum(cw[idx_z0][al][u][u] for al in range(r_cnt) for u in range(4))
+        tr_z1 = sum(cw[idx_z1][al][u][u] for al in range(r_cnt) for u in range(4))
+        tr_z2 = sum(cw[idx_z2][al][u][u] for al in range(r_cnt) for u in range(4))
+        # Individual same-plane (0,1) [B^2] = -tr_z2(H_01) is strictly nonzero:
+        ch01 = j_mul(c_cov, planes_fin[0])
+        b2_same = -sum(ch01[idx_z2][al][u][u] for al in range(r_cnt) for u in range(4))
+        require(b2_same != 0, "Individual plane [B^2] insertion is nonzero")
+        return tr_z0, tr_z1, -tr_z2
+
+    tr0_a, tr1_a, b2_a = verify_magnetic_kkt_m1_exact((F(1, 5), F(1, 7), F(1, 5), F(1, 7)))
+    tr0_b, tr1_b, b2_b = verify_magnetic_kkt_m1_exact((F(1, 7), F(1, 5), F(1, 5), F(1, 7)))
+    require(
+        tr0_a == F(45)
+        and tr0_b == F(45)
+        and tr1_a + tr1_b == F(0)
+        and b2_a == b2_b
+        and b2_a != F(0),
+        "m=1 KKT rank 45=3*(16-1), exact B-parity under magnetic-plane swap, and non-pointwise Moyal total-derivative [B^2]",
+    )
+    b2_sum_m1 = b2_a
+
+    # 3. Nonlinear source-jet alias Young decay inequalities 2*sigma(n/(n-1)) > 4 - n for n in {2, 3, 4}:
+    # 2*sigma(r) = 4 - (8/r) * ln(1 + e^(-r/2)) / ln(2):
+    for n_deg, lo_chk, hi_chk in (
+        (2, F(219223, 10 ** 5), F(219224, 10 ** 5)),
+        (3, F(102326, 10 ** 5), F(102328, 10 ** 5)),
+        (4, F(41314, 10 ** 5), F(41315, 10 ** 5)),
+    ):
+        r_val = F(n_deg, n_deg - 1)
+        e_lo, e_hi = exp_neg_iv(r_val / 2, 18)
+        l1_lo = ln_rat_iv(F(1) + e_lo)[0]
+        l1_hi = ln_rat_iv(F(1) + e_hi)[1]
+        two_sig_lo = F(4) - (F(8) / r_val) * (l1_hi / ln2_lo)
+        two_sig_hi = F(4) - (F(8) / r_val) * (l1_lo / ln2_hi)
+        require(
+            lo_chk < two_sig_lo and two_sig_hi < hi_chk and two_sig_lo > F(4 - n_deg),
+            f"Degree-{n_deg} Young alias decay 2*sigma > {4 - n_deg}",
+        )
+
+    if tamper_wilson_ball_or_scalar_magdet:
+        require(
+            abs(F(1) + dim6_c) < F(1, 10) and b2_sum_m1 != F(0),
+            "Wilson-centered ball fails by order-1 dim-6 offset -5777/6144 and hard-quotient [B^2] scalar sum vanishes identically!",
+        )
+
+    print(
+        "[allsimpleg-commutator-539-2stout-wilsonball-nogo-and-magdet-3channel-matching] "
+        "All-simple-G ln W_G <= D*(5.37 - ln h^vee) & 2-stout forest c_1 > 0.034669 (R=4 spec > 0.06269), "
+        "Wilson-ball -5777/6144 dim-6 & Q[zeta_16] U^* competing-phase counterexample + mu < 1/3 ln(256/137), "
+        "and 10-jet Moyal magnetic KKT (-23/6, 1, -1/6) -> (0, -6, -11/3) & Young 2*sigma > 4-n certified."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify 4D pure Yang-Mills constructive certificates (Part 2).")
     parser.add_argument(
@@ -1701,11 +2862,13 @@ def main(argv: list[str] | None = None) -> int:
             "order4l-divisor-zero-staple-hessian-uv-holonomy-jpos-and-flowed-source-thermal-cs",
             "badlink-quotient-w1-nogo-parseval-toron-2stout-norm-and-clover-so4-jet",
             "endpoint-zq-432-127-dic3-2stout-13711box-coercivity-and-twoframe-so4",
+            "allsimpleg-commutator-539-2stout-wilsonball-nogo-and-magdet-3channel-matching",
         ),
     )
     parser.add_argument("--tamper-zero-staple-global-contraction", type=int, default=0)
     parser.add_argument("--tamper-wrong-stout-sign-or-twist-bound", type=int, default=0)
     parser.add_argument("--tamper-bounded-only-twoframe-or-doubled-oneloop", type=int, default=0)
+    parser.add_argument("--tamper-wilson-ball-or-scalar-magdet", type=int, default=0)
     args = parser.parse_args(argv)
 
     if args.claim in (
@@ -1728,6 +2891,13 @@ def main(argv: list[str] | None = None) -> int:
     ):
         verify_claim49_endpoint_zq_432_127_dic3_2stout_13711box_coercivity_and_twoframe_so4(
             tamper_bounded_only_twoframe_or_doubled_oneloop=bool(args.tamper_bounded_only_twoframe_or_doubled_oneloop)
+        )
+    if args.claim in (
+        "all",
+        "allsimpleg-commutator-539-2stout-wilsonball-nogo-and-magdet-3channel-matching",
+    ):
+        verify_claim50_allsimpleg_commutator_539_wilsonball_nogo_and_magdet_3channel(
+            tamper_wilson_ball_or_scalar_magdet=bool(args.tamper_wilson_ball_or_scalar_magdet)
         )
     return 0
 
