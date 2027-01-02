@@ -76,19 +76,22 @@ theorem unitCircle_second_derivative (B : E →L[ℝ] E →L[ℝ] ℝ)
     have h := hrate₁.unique (hasDerivAt_const t (1:ℝ))
     rw [sym w z] at h
     linarith
-  obtain ⟨e,he0,he1⟩ := unitPair_basis B sym hd (h₀ t) (h₁ t) (ho t)
+  have hvv : B v v=1 := h₀ t
+  have hww : B w w=1 := h₁ t
+  have hwv : B w v=0 := ho t
+  have hvw : B v w=0 := (sym v w).trans hwv
+  obtain ⟨e,he0,he1⟩ := unitPair_basis B sym hd hvv hww hwv
   let x := z+v
   have hxv : B x v=0 := by
-    dsimp [x]; simp only [map_add,add_apply,hzv,h₀ t]; norm_num
+    dsimp [x]; simp [hzv,hvv]
   have hxw : B x w=0 := by
-    dsimp [x]; simp only [map_add,add_apply,hzw,sym v w,ho t,add_zero]
-  have hvw : B v w=0 := (sym v w).trans (ho t)
+    dsimp [x]; simp [hzw,hvw]
   have hre := e.sum_repr x
   rw [Fin.sum_univ_two,he0,he1] at hre
   have hco0 := congrArg (fun u:E=>B u v) hre
   have hco1 := congrArg (fun u:E=>B u w) hre
-  simp only [map_add,map_smul,add_apply,smul_apply,smul_eq_mul,h₀ t,ho t,mul_one,mul_zero,add_zero,hxv] at hco0
-  simp only [map_add,map_smul,add_apply,smul_apply,smul_eq_mul,hvw,h₁ t,mul_one,mul_zero,zero_add,hxw] at hco1
+  simp [hvv,hwv,hxv] at hco0
+  simp [hvw,hww,hxw] at hco1
   rw [hco0,hco1,zero_smul,zero_smul,add_zero] at hre
   exact eq_neg_of_add_eq_zero_left hre.symm
 
@@ -111,7 +114,8 @@ theorem unitCircle_formula (B : E →L[ℝ] E →L[ℝ] ℝ)
       ((Real.cos s • deriv b s + (-Real.sin s) • b s) -
         (Real.sin s • deriv (deriv b) s+Real.cos s • deriv b s)) s at h
     rw [hODE s] at h
-    convert h using 1 <;> module
+    convert h using 1
+    module
   have hC (s : ℝ) : HasDerivAt C 0 s := by
     have hd0 := (hb.differentiable (by simp) s).hasDerivAt
     have hd1 := (hb'.differentiable (by simp) s).hasDerivAt
@@ -120,7 +124,8 @@ theorem unitCircle_formula (B : E →L[ℝ] E →L[ℝ] ℝ)
       ((Real.sin s • deriv b s+Real.cos s • b s) +
         (Real.cos s • deriv (deriv b) s+(-Real.sin s) • deriv b s)) s at h
     rw [hODE s] at h
-    convert h using 1 <;> module
+    convert h using 1
+    module
   have hAc : A t=A 0 :=
     is_const_of_deriv_eq_zero (fun s=>(hA s).differentiableAt) (fun s=>(hA s).deriv) t 0
   have hCc : C t=C 0 :=
