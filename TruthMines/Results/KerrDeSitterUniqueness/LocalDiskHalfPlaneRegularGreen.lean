@@ -118,7 +118,7 @@ theorem regularHalfPlaneGreen_laplacian {e:ℝ}(he:0<e)(z y:Plane):
     (regularGreenLog_smooth he (z 0) (z 1)).contDiffAt.of_le (by simp)
   change Laplacian.laplacian (regularGreenLog e (z 0) (-z 1)-regularGreenLog e (z 0) (z 1)) y=_
   rw [h1.laplacian_sub h2]
-  simp only [Pi.sub_apply,regularGreenLog_laplacian he]
+  simp only [regularGreenLog_laplacian he]
 
 theorem regularHalfPlaneGreen_boundary {e:ℝ}(he:0<e)(z y:Plane)(hy:y 1=0):
     regularHalfPlaneGreen e z y=0 ∧
@@ -184,7 +184,7 @@ theorem regularGreenMass_disk {e s:ℝ}(he:0<e)(hs:0<s)(c:Plane):
     rw [show sphereIntegral u=(fun r:ℝ=>(1/(2:ℝ))*Real.log (r^2+e^2)) from funext H]
     have h:0<s^2+e^2:=by positivity
     have D:=(((hasDerivAt_pow 2 s).add_const (e^2)).log h.ne').const_mul (1/2:ℝ)
-    convert D using 1 <;> ring
+    convert D using 1;ring
   have Hb:=sphereIntegral_hasDerivAt_of_pos hu hs
   have Hmass:=Hb.unique Hd
   have hM:(∫ y in ball (0:Plane) s,Laplacian.laplacian u y)=s^2/(s^2+e^2):=by
