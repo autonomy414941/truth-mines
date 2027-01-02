@@ -32,7 +32,7 @@ private theorem windowCoord_le {r:ℝ}{x:E₂}(hx:x∈closedBall 0 r)(i:Fin 2):|
 
 private theorem origin_mem {r:ℝ}(hr:0<r):(0:E₂)∈closedBall 0 r:=by simpa using hr.le
 
-private theorem window_angle_range {δ d r:ℝ}(hδ:0<δ)(hd:δ≤d)(hd':d≤Real.pi-δ)
+private theorem window_angle_range {δ d r:ℝ}(_hδ:0<δ)(hd:δ≤d)(hd':d≤Real.pi-δ)
     (hr:r≤δ/2){x:E₂}(hx:x∈closedBall 0 r)(i:Fin 2):
     d+x i∈Icc (δ/2) (Real.pi-δ/2):=by
   have h:=abs_le.mp (windowCoord_le hx i)
@@ -48,7 +48,7 @@ private theorem sineRatio_small_pos {s:ℝ}(hs:|s|≤1/4):0<sineRatio s:=by
   exact cornerPositiveSineRatio_pos s
 
 private theorem exists_axisReciprocal_uniform (hm:0<m)(hα:α≤1)(i:Fin 2):
-    ∃C≥0,∀r:ℝ,r≤1/8→LocalWindowHolderRep m α (fun x=>(sineRatio (x i))⁻¹) r C:=by
+    ∃C≥0,∀r:ℝ,r≤1/8 → LocalWindowHolderRep m α (fun x=>(sineRatio (x i))⁻¹) r C:=by
   obtain ⟨C,hC,HC⟩:=exists_localWindow_sineRatioReciprocal_uniform hm hα i
     (D:=1) (by norm_num)
   refine ⟨C,hC,?_⟩
@@ -59,7 +59,7 @@ private theorem exists_axisReciprocal_uniform (hm:0<m)(hα:α≤1)(i:Fin 2):
 
 private theorem exists_angleReciprocal_uniform (hm:0<m)(hα:α≤1)(i:Fin 2)
     {δ:ℝ}(hδ:0<δ):
-    ∃C≥0,∀d r:ℝ,δ≤d→d≤Real.pi-δ→r≤δ/2→r≤1→
+    ∃C≥0,∀d r:ℝ,δ≤d → d≤Real.pi-δ → r≤δ/2 → r≤1 →
       LocalWindowHolderRep m α (fun x=>(Real.sin (d+x i))⁻¹) r C:=by
   obtain ⟨C,hC,HC⟩:=exists_localWindow_sinReciprocal_uniform hm hα i
     (B:=Real.pi) (D:=1) Real.pi_pos.le (by norm_num) (δ:=δ/2) (by positivity)
@@ -78,7 +78,7 @@ private theorem normal_scaled_small {μ μmin r:ℝ}(hμmin:0<μmin)(hμ:μmin�
   linarith [windowCoord_le hx 0]
 
 private theorem exists_scaledRatioReciprocal_uniform (hm:0<m)(hα:α≤1){μmin:ℝ}(hμmin:0<μmin):
-    ∃C≥0,∀μ r:ℝ,μmin≤μ→r≤μmin/8→r≤1→
+    ∃C≥0,∀μ r:ℝ,μmin≤μ → r≤μmin/8 → r≤1 →
       LocalWindowHolderRep m α (fun x=>(sineRatio (x 0/μ))⁻¹) r C:=by
   obtain ⟨C,hC,HC⟩:=exists_localWindow_sineRatioReciprocal_uniform hm hα 0
     (D:=μmin⁻¹) (by positivity)
@@ -91,13 +91,13 @@ private theorem exists_scaledRatioReciprocal_uniform (hm:0<m)(hα:α≤1){μmin:
   exact H.congr (fun x _=>by rw [mul_comm,←div_eq_mul_inv])
 
 -- The normalization constants cancel exactly, not by a comparison.
-private theorem normalized_exp_product_eq (p v u:E₂→ℝ)(x:E₂)
+private theorem normalized_exp_product_eq (p v u:E₂ → ℝ)(x:E₂)
     (hp:p x=u x*Real.exp (v x))(hp0:p 0=u 0*Real.exp (v 0))(hu:u 0≠0):
     densityNormalizedAt p 0 x*Real.exp (v 0-v x)=u x/u 0:=by
   rw [densityNormalizedAt,hp,hp0,Real.exp_sub]
   field_simp [Real.exp_ne_zero,hu]
 
-private theorem normalized_weighted_exp_product_eq (p v u:E₂→ℝ)(k a:ℝ)(x:E₂)
+private theorem normalized_weighted_exp_product_eq (p v u:E₂ → ℝ)(k a:ℝ)(x:E₂)
     (hp:p x=k*a*u x*Real.exp (v x))(hp0:p 0=k*u 0*Real.exp (v 0))
     (hk:k≠0)(ha:a≠0)(hu:u 0≠0):
     densityNormalizedAt p 0 x*Real.exp (v 0-v x)*a⁻¹=u x/u 0:=by
@@ -108,11 +108,11 @@ private theorem normalized_weighted_exp_product_eq (p v u:E₂→ℝ)(k a:ℝ)(x
 normal-first physical chart. The center is in the genuine open
 longitudinal interval; the angular axis itself is included. -/
 theorem axisPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1){N:ℝ}(hN:0≤N):
-    ∃C≥0,∀(S:Space)(north:Bool)(c r:ℝ),0<r→r≤1/8→r<c→c+r<S.μ*Real.pi→
+    ∃C≥0,∀(S:Space)(north:Bool)(c r:ℝ),0<r → r≤1/8 → r<c → c+r<S.μ*Real.pi →
       let A:=axisPhysicalOrbit S north c∘euclideanPlane
       let q:=densityNormalizedAt (axisPhysicalDensityProfile S north c∘euclideanPlane) 0
       let v:=axisPhysicalVLog S north c∘euclideanPlane
-      LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+      LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
       LocalWindowHolderRep m α (S.v₀∘A) r C∧
       LocalWindowHolderRep m α (fun x=>S.U (A x)/S.U (A 0)) r C:=by
   obtain ⟨B,hB,HB⟩:=exists_localWindow_density_exp_reconstruction_uniform hm hα hN
@@ -125,7 +125,7 @@ theorem axisPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1){N
   let p:=axisPhysicalDensityProfile S north c∘euclideanPlane
   let q:=densityNormalizedAt p 0
   let v:=axisPhysicalVLog S north c∘euclideanPlane
-  change LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+  change LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
     LocalWindowHolderRep m α (S.v₀∘A) r C∧
     LocalWindowHolderRep m α (fun x=>S.U (A x)/S.U (A 0)) r C
   intro hq hv
@@ -156,12 +156,12 @@ theorem axisPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1){N
 angular cutoff as the admitted regular axial logarithm. -/
 theorem interiorPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1)
     {N δ:ℝ}(hN:0≤N)(hδ:0<δ):
-    ∃C≥0,∀(S:Space)(c:E₂)(r r0:ℝ),0<r→r≤1/8→2*r≤r0→r≤δ/2→
-      δ≤c 0→c 0≤Real.pi-δ→r<c 1→c 1+r<S.μ*Real.pi→
+    ∃C≥0,∀(S:Space)(c:E₂)(r r0:ℝ),0<r → r≤1/8 → 2*r≤r0 → r≤δ/2 →
+      δ≤c 0 → c 0≤Real.pi-δ → r<c 1 → c 1+r<S.μ*Real.pi →
       let A:=interiorAxialChart S c
       let q:=densityNormalizedAt (interiorAxialDensity S c) 0
       let v:=interiorAxialVLog S c r0
-      LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+      LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
       LocalWindowHolderRep m α (S.v₀∘A) r C∧
       LocalWindowHolderRep m α (fun x=>S.U (A x)/S.U (A 0)) r C:=by
   obtain ⟨B,hB,HB⟩:=exists_localWindow_density_exp_reconstruction_uniform hm hα hN
@@ -174,7 +174,7 @@ theorem interiorPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤
   let p:=interiorAxialDensity S c
   let q:=densityNormalizedAt p 0
   let v:=interiorAxialVLog S c r0
-  change LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+  change LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
     LocalWindowHolderRep m α (S.v₀∘A) r C∧
     LocalWindowHolderRep m α (fun x=>S.U (A x)/S.U (A 0)) r C
   intro hq hv
@@ -214,11 +214,11 @@ The modulus floor makes the true regular horizon sine-ratio
 coefficient uniformly bounded at every admitted scale. -/
 theorem cornerPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1)
     {N μmin:ℝ}(hN:0≤N)(hμmin:0<μmin):
-    ∃C≥0,∀(S:Space)(right north:Bool)(r:ℝ),0<r→r≤1/8→μmin≤S.μ→r≤μmin/8→
+    ∃C≥0,∀(S:Space)(right north:Bool)(r:ℝ),0<r → r≤1/8 → μmin≤S.μ → r≤μmin/8 →
       let A:=cornerPhysicalOrbit S right north∘euclideanPlane
       let q:=densityNormalizedAt (cornerPhysicalDensityProfile S right north∘euclideanPlane) 0
       let v:=cornerPhysicalVLog S right north∘euclideanPlane
-      LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+      LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
       LocalWindowHolderRep m α (S.v₀∘A) r C∧
       LocalWindowHolderRep m α (fun x=>S.u₀ (A x)/S.u₀ (A 0)) r C:=by
   obtain ⟨B,hB,HB⟩:=exists_localWindow_density_exp_reconstruction_uniform hm hα hN
@@ -232,7 +232,7 @@ theorem cornerPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1)
   let p:=cornerPhysicalDensityProfile S right north∘euclideanPlane
   let q:=densityNormalizedAt p 0
   let v:=cornerPhysicalVLog S right north∘euclideanPlane
-  change LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+  change LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
     LocalWindowHolderRep m α (S.v₀∘A) r C∧
     LocalWindowHolderRep m α (fun x=>S.u₀ (A x)/S.u₀ (A 0)) r C
   intro hq hv
@@ -265,12 +265,12 @@ inward horizon normal, translated angular coordinate and existing
 local logarithm cutoff. -/
 theorem horizonPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1)
     {N μmin δ:ℝ}(hN:0≤N)(hμmin:0<μmin)(hδ:0<δ):
-    ∃C≥0,∀(S:Space)(right:Bool)(d r r0:ℝ),0<r→r≤1/8→2*r≤r0→r≤δ/2→
-      δ≤d→d≤Real.pi-δ→μmin≤S.μ→r≤μmin/8→
+    ∃C≥0,∀(S:Space)(right:Bool)(d r r0:ℝ),0<r → r≤1/8 → 2*r≤r0 → r≤δ/2 →
+      δ≤d → d≤Real.pi-δ → μmin≤S.μ → r≤μmin/8 →
       let A:=horizonTranslatedOrbit S right d∘euclideanPlane
       let q:=densityNormalizedAt (horizonTranslatedDensity S right d∘euclideanPlane) 0
       let v:=horizonTranslatedVLog S right d r0∘euclideanPlane
-      LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+      LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
       LocalWindowHolderRep m α (S.v₀∘A) r C∧
       LocalWindowHolderRep m α (fun x=>S.u₀ (A x)/S.u₀ (A 0)) r C:=by
   obtain ⟨B,hB,HB⟩:=exists_localWindow_density_exp_reconstruction_uniform hm hα hN
@@ -284,7 +284,7 @@ theorem horizonPhysicalWindow_profile_reconstruction_uniform (hm:0<m)(hα:α≤1
   let p:=horizonTranslatedDensity S right d∘euclideanPlane
   let q:=densityNormalizedAt p 0
   let v:=horizonTranslatedVLog S right d r0∘euclideanPlane
-  change LocalWindowHolderRep m α q r N→LocalWindowHolderRep m α v r N→
+  change LocalWindowHolderRep m α q r N → LocalWindowHolderRep m α v r N →
     LocalWindowHolderRep m α (S.v₀∘A) r C∧
     LocalWindowHolderRep m α (fun x=>S.u₀ (A x)/S.u₀ (A 0)) r C
   intro hq hv
