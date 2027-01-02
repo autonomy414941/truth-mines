@@ -122,7 +122,6 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### GameTheory
 
 * [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
-* [CooperativeGames/](GameTheory/CooperativeGames/README.md) — finite cooperative transferable-utility (TU) games: unanimity basis & Möbius inversion, Shapley (1953) and Young (1985) value axiomatizations, Bondareva–Shapley core nonemptiness theorem, Shapley–Ichiishi convex-game characterization, and Edmonds–Shapley core vertex theorem
 * [NashEquilibrium/](GameTheory/NashEquilibrium/README.md) — closed graph theorems and finite products for correspondences, Berge's Maximum Theorem, Kakutani–Fan–Glicksberg fixed-point theorem, Debreu–Glicksberg–Fan theorem, and Nash's equilibrium existence theorem
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 

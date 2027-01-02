@@ -1,8 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Analysis.Convex.Hull
-public import TruthMines.Core.GameTheory.CooperativeGames.ShapleyValue
+public import TruthMines.GameTheory.CooperativeGames.Statement
+import TruthMines.GameTheory.CooperativeGames.Proof.Basic
+import TruthMines.GameTheory.CooperativeGames.Proof.ShapleyValue
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
@@ -20,63 +21,18 @@ set_option autoImplicit false
 /-!
 # Balanced Games, the Bondareva–Shapley Theorem, and Convex Cooperative Games
 
-This module proves three cornerstone theorems on the core of finite cooperative TU games:
-
-1. **Bondareva–Shapley Theorem** (`bondareva_shapley`; Bondareva 1963; Shapley 1967; Peleg &
-   Sudhölter 2007, Theorem 3.1.4; Maschler, Solan & Zamir 2013, Section 17.3):
-   A TU game `v` has a nonempty core if and only if it is balanced (`IsBalancedGame v`).
-   The sufficiency direction is proved directly via Mathlib's Hahn–Banach separation theorem
-   `geometric_hahn_banach_point_closed` applied to the closed convex positive cone
-   `{(∑_{S ∋ ·} δ S, ∑_S δ S * v S - r) | δ ≥ 0, δ ∅ = 0, r ≥ 0}` in `(N → ℝ) × ℝ`, followed
-   by compactness in the core bounding box.
-2. **Shapley's Convex-Game Theorem (1971) & Ichiishi's Converse (1981)**
-   (`isConvexGame_iff_forall_marginalVector_mem_core`; Shapley 1971; Ichiishi 1981; Peleg &
-   Sudhölter 2007, Section 3.5):
-   A TU game `v` is convex (supermodular) if and only if every marginal contribution vector
-   `marginalVector v σ` lies in `core v`. Immediate corollaries include nonemptiness of the core
-   (`core_nonempty_of_isConvex`), balancedness (`isBalancedGame_of_isConvex`), and membership of
-   the Shapley value in the core (`shapleyValue_mem_core_of_isConvex`).
-3. **Edmonds–Shapley Core Vertex Theorem** (`core_eq_convexHull_marginalVector`; Edmonds 1970;
-   Shapley 1971; Peleg & Sudhölter 2007, Chapter 3):
-   For any convex TU game `v`, the core is exactly the convex hull of its marginal contribution
-   vectors: `core v = convexHull ℝ (Set.range (marginalVector v))`. The nontrivial inclusion is
-   proved via `Set.Finite.isClosed_convexHull`, `geometric_hahn_banach_closed_point`, and Abel
-   summation along `Tuple.sort` of the separating functional.
-
-## References
-
-* O. N. Bondareva, *Some applications of linear programming methods to the theory of cooperative
-  games*, Problemy Kibernetiki 10 (1963), 119–139.
-* L. S. Shapley, *On balanced sets and cores*, Naval Res. Logist. Quart. 14 (1967), 453–460.
-* J. Edmonds, *Submodular functions, matroids, and certain polyhedra*, in Combinatorial
-  Structures and Their Applications (1970), 69–87.
-* L. S. Shapley, *Cores of convex games*, Internat. J. Game Theory 1 (1971), 11–26.
-* T. Ichiishi, *Super-modularity: applications to convex games and to the greedy algorithm for LP*,
-  J. Econom. Theory 25 (1981), 283–286.
-* B. Peleg and P. Sudhölter, *Introduction to the Theory of Cooperative Games*, 2nd ed.,
-  Springer (2007), Chapter 3 (Theorem 3.1.4 and Section 3.5).
-* M. Maschler, E. Solan, and S. Zamir, *Game Theory*, Cambridge University Press (2013),
-  Chapter 17 (Section 17.3).
+Proof module establishing the Bondareva–Shapley theorem, the Shapley–Ichiishi characterization of
+convex games, and the Edmonds–Shapley core vertex theorem for
+`TruthMines.GameTheory.CooperativeGames.Statement`.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Core.GameTheory.CooperativeGames
+namespace TruthMines.GameTheory.CooperativeGames
 
 section BondarevaShapley
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
-
-/-- A coalition weight function `δ : Finset N → ℝ` is balanced if its weights are nonnegative,
-`δ ∅ = 0`, and the weights of coalitions containing each player `i` sum to `1`. -/
-def IsBalanced (δ : Finset N → ℝ) : Prop :=
-  (∀ S : Finset N, 0 ≤ δ S) ∧ δ ∅ = 0 ∧
-    ∀ i : N, ∑ S ∈ Finset.univ.filter (i ∈ ·), δ S = 1
-
-/-- A TU game `v` is balanced if every balanced weight function `δ` satisfies
-`∑ S, δ S * v S ≤ v Finset.univ`. -/
-def IsBalancedGame (v : TUGame N) : Prop :=
-  ∀ δ : Finset N → ℝ, IsBalanced δ → ∑ S : Finset N, δ S * v S ≤ v Finset.univ
 
 private def balancedCone (v : TUGame N) : Set ((N → ℝ) × ℝ) :=
   {p | ∃ (δ : Finset N → ℝ) (r : ℝ),
@@ -372,11 +328,6 @@ end BondarevaShapley
 section ConvexGames
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
-
-/-- A TU game `v` is convex (supermodular) if `v S + v T ≤ v (S ∪ T) + v (S ∩ T)` for all
-coalitions `S` and `T`. -/
-def IsConvexGame (v : TUGame N) : Prop :=
-  ∀ S T : Finset N, v S + v T ≤ v (S ∪ T) + v (S ∩ T)
 
 /-- Characterization of convex games via increasing marginal contributions (snowballing):
 `v` is convex iff adding `i` to a larger coalition yields a weakly larger marginal gain. -/
@@ -706,4 +657,4 @@ theorem core_eq_convexHull_marginalVector {v : TUGame N} (hv : IsConvexGame v) :
 
 end ConvexGames
 
-end TruthMines.Core.GameTheory.CooperativeGames
+end TruthMines.GameTheory.CooperativeGames

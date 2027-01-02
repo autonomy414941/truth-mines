@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Data.Fintype.Perm
-public import TruthMines.Core.GameTheory.CooperativeGames.Basic
+public import TruthMines.GameTheory.CooperativeGames.Statement
+import TruthMines.GameTheory.CooperativeGames.Proof.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Nat.Factorial.Basic
@@ -16,58 +16,18 @@ set_option autoImplicit false
 /-!
 # The Shapley Value: Canonical Formulas and Axiomatic Characterizations
 
-This module develops the Shapley value for finite cooperative TU games on an arbitrary finite
-player set `N` and proves its three equivalent canonical formulas together with two classical
-axiomatic characterizations:
-
-1. **Marginal vectors and initial segments**:
-   - `initialSegment σ k`, `predecessors σ i`, `marginalVector v σ`.
-   - `sum_marginalVector_initialSegment`, `sum_marginalVector`: telescoping efficiency of every
-     marginal vector.
-2. **Three canonical characterizations of `shapleyValue`**:
-   - Primary definition: coalition-size weighted average of marginal contributions.
-   - `shapleyValue_eq_avg_marginalVector`: uniform average of `marginalVector v σ` over all
-     orderings `σ : Fin (Fintype.card N) ≃ N`.
-   - `shapleyValue_eq_sum_harsanyiDividend`: equal division of each Harsanyi dividend among the
-     members of its coalition (Harsanyi 1959).
-3. **Shapley's Axiomatization Theorem** (`shapley_axiomatization`; Shapley 1953; Peleg &
-   Sudhölter 2007, Theorem 8.1.3; Maschler, Solan & Zamir 2013, Chapter 18):
-   A value `ψ : TUGame N → (N → ℝ)` satisfies Efficiency, Symmetry, Null-Player, and Additivity
-   if and only if `ψ = shapleyValue`.
-4. **Young's Axiomatization Theorems** (`young_axiomatization_marginality`,
-   `young_axiomatization_strongMonotonicity`; Young 1985; Peleg & Sudhölter 2007, Chapter 8):
-   A value `ψ` satisfies Efficiency, Symmetry, and Marginality (equivalently, Strong Monotonicity)
-   if and only if `ψ = shapleyValue` — without assuming Additivity.
-
-## References
-
-* L. S. Shapley, *A value for n-person games*, in Contributions to the Theory of Games II,
-  Ann. of Math. Stud. 28 (1953), 307–317.
-* J. C. Harsanyi, *A bargaining model for the cooperative n-person game*, in Contributions to the
-  Theory of Games IV, Ann. of Math. Stud. 40 (1959), 325–355.
-* H. P. Young, *Monotonic solutions of cooperative games*, Internat. J. Game Theory 14 (1985),
-  65–72.
-* B. Peleg and P. Sudhölter, *Introduction to the Theory of Cooperative Games*, 2nd ed.,
-  Springer (2007), Chapter 8 (Theorem 8.1.3).
-* M. Maschler, E. Solan, and S. Zamir, *Game Theory*, Cambridge University Press (2013),
-  Chapter 18.
+Proof module establishing telescoping laws of marginal vectors, equivalence of the three canonical
+Shapley value formulas, Shapley's (1953) axiomatization, and Young's (1985) monotonicity
+axiomatizations for `TruthMines.GameTheory.CooperativeGames.Statement`.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Core.GameTheory.CooperativeGames
+namespace TruthMines.GameTheory.CooperativeGames
 
 section MarginalVectors
 
 variable {N : Type*} [Fintype N]
-
-/-- The initial segment of the first `k` players under an ordering `σ : Fin (Fintype.card N) ≃ N`. -/
-def initialSegment (σ : Fin (Fintype.card N) ≃ N) (k : ℕ) : Finset N :=
-  Finset.univ.filter fun j => (σ.symm j : ℕ) < k
-
-/-- The set of players preceding `i` under an ordering `σ : Fin (Fintype.card N) ≃ N`. -/
-def predecessors (σ : Fin (Fintype.card N) ≃ N) (i : N) : Finset N :=
-  Finset.univ.filter fun j => σ.symm j < σ.symm i
 
 @[simp]
 theorem mem_initialSegment {σ : Fin (Fintype.card N) ≃ N} {k : ℕ} {j : N} :
@@ -108,10 +68,6 @@ theorem notMem_initialSegment_apply (σ : Fin (Fintype.card N) ≃ N) (k : Fin (
 
 variable [DecidableEq N]
 
-/-- The marginal contribution vector of a TU game `v` associated with an ordering
-`σ : Fin (Fintype.card N) ≃ N`. -/
-def marginalVector (v : TUGame N) (σ : Fin (Fintype.card N) ≃ N) (i : N) : ℝ :=
-  v (insert i (predecessors σ i)) - v (predecessors σ i)
 
 theorem insert_initialSegment (σ : Fin (Fintype.card N) ≃ N) (k : Fin (Fintype.card N)) :
     insert (σ k) (initialSegment σ k.1) = initialSegment σ (k.1 + 1) := by
@@ -164,13 +120,6 @@ end MarginalVectors
 section ShapleyValueDef
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
-
-/-- The Shapley value of player `i` in a finite cooperative TU game `v`, defined via its
-coalition-size weighted marginal contribution formula. -/
-noncomputable def shapleyValue (v : TUGame N) (i : N) : ℝ :=
-  ∑ S ∈ (Finset.univ.erase i).powerset,
-    ((S.card.factorial * (Fintype.card N - S.card - 1).factorial : ℕ) : ℝ) /
-      ((Fintype.card N).factorial : ℝ) * (v (insert i S) - v S)
 
 @[simp]
 theorem shapleyValue_zero (i : N) : shapleyValue (0 : TUGame N) i = 0 := by
@@ -442,45 +391,6 @@ section AxiomsAndCharacterizations
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
 
-/-- Efficiency axiom: a value `ψ` distributes the full worth `v Finset.univ` among all players. -/
-def IsEfficient (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v : TUGame N, ∑ i : N, ψ v i = v Finset.univ
-
-/-- Two players `i` and `j` are symmetric in `v` if they make identical marginal contributions to
-every coalition containing neither of them. -/
-def AreSymmetricPlayers (v : TUGame N) (i j : N) : Prop :=
-  ∀ S : Finset N, i ∉ S → j ∉ S → v (insert i S) = v (insert j S)
-
-/-- Symmetry (equal treatment of equals) axiom: symmetric players receive equal payoffs. -/
-def IsSymmetric (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v : TUGame N, ∀ i j : N, AreSymmetricPlayers v i j → ψ v i = ψ v j
-
-/-- A player `i` is a null player in `v` if `i` adds zero marginal worth to every coalition. -/
-def IsNullPlayer (v : TUGame N) (i : N) : Prop :=
-  ∀ S : Finset N, i ∉ S → v (insert i S) = v S
-
-/-- Null-player axiom: every null player receives payoff `0`. -/
-def SatisfiesNullPlayer (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v : TUGame N, ∀ i : N, IsNullPlayer v i → ψ v i = 0
-
-/-- Additivity axiom: `ψ (v + w) = ψ v + ψ w` for all TU games `v` and `w`. -/
-def IsAdditive (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v w : TUGame N, ψ (v + w) = ψ v + ψ w
-
-/-- Marginality axiom (Young 1985): if player `i` has the same marginal contributions in `v` and
-`w`, then `ψ v i = ψ w i`. -/
-def SatisfiesMarginality (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v w : TUGame N, ∀ i : N,
-    (∀ S : Finset N, i ∉ S → v (insert i S) - v S = w (insert i S) - w S) →
-    ψ v i = ψ w i
-
-/-- Strong monotonicity axiom (Young 1985): if player `i`'s marginal contributions in `w` dominate
-those in `v` for every coalition, then `ψ v i ≤ ψ w i`. -/
-def IsStronglyMonotone (ψ : TUGame N → (N → ℝ)) : Prop :=
-  ∀ v w : TUGame N, ∀ i : N,
-    (∀ S : Finset N, i ∉ S → v (insert i S) - v S ≤ w (insert i S) - w S) →
-    ψ v i ≤ ψ w i
-
 theorem satisfiesMarginality_of_isStronglyMonotone {ψ : TUGame N → (N → ℝ)}
     (h : IsStronglyMonotone ψ) : SatisfiesMarginality ψ := by
   intro v w i hEq
@@ -724,7 +634,7 @@ private theorem value_sum_of_isAdditive {ψ : TUGame N → (N → ℝ)} (hadd : 
 /-- **Shapley's Axiomatization Theorem** (Shapley 1953; Peleg & Sudhölter 2007, Theorem 8.1.3):
 a value `ψ : TUGame N → (N → ℝ)` satisfies Efficiency, Symmetry, Null-Player, and Additivity if
 and only if `ψ = shapleyValue`. -/
-theorem shapley_axiomatization (ψ : TUGame N → (N → ℝ)) :
+theorem shapley_axiomatization_proof (ψ : TUGame N → (N → ℝ)) :
     (IsEfficient ψ ∧ IsSymmetric ψ ∧ SatisfiesNullPlayer ψ ∧ IsAdditive ψ) ↔
       ψ = shapleyValue := by
   constructor
@@ -852,4 +762,4 @@ theorem young_axiomatization_strongMonotonicity (ψ : TUGame N → (N → ℝ)) 
 
 end AxiomsAndCharacterizations
 
-end TruthMines.Core.GameTheory.CooperativeGames
+end TruthMines.GameTheory.CooperativeGames

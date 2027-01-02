@@ -1,11 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Powerset
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
-public import Mathlib.Topology.Instances.Real.Lemmas
+public import TruthMines.GameTheory.CooperativeGames.Statement
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Powerset
@@ -18,60 +14,20 @@ import Mathlib.Tactic.Ring
 set_option autoImplicit false
 
 /-!
-# Cooperative Games with Transferable Utility: Basic Definitions, Core, and Unanimity Basis
+# Cooperative Games with Transferable Utility: Basic Lemmas, Core Compactness, and Unanimity Basis
 
-This module defines finite cooperative games with transferable utility (TU games) and establishes
-the foundational vector-space, topological, and combinatorial structures used throughout cooperative
-game theory:
-
-1. **TU games (`TUGame N`)**: Real-valued characteristic functions `v : Finset N → ℝ` satisfying
-   `v ∅ = 0`, equipped with `FunLike`, `AddCommGroup`, and `Module ℝ` instances.
-2. **The Core (`core v`)**: Efficient, coalitionally rational payoff vectors `x : N → ℝ`, proved
-   to be convex (`convex_core`), closed (`isClosed_core`), bounded in an explicit coordinate box
-   (`le_of_mem_core`, `mem_core_le_sub_sum_singletons`), and compact (`isCompact_core`).
-3. **Unanimity games, Harsanyi dividends, and Möbius inversion**:
-   - `unanimityGame T`: the unanimity game of a coalition `T`.
-   - `harsanyiDividend v T`: the Harsanyi dividend (Möbius inverse) of `v` at `T` (Harsanyi 1959).
-   - `sum_harsanyiDividend_eq`, `harsanyiDividend_unanimityGame`: Möbius inversion on `Finset N`.
-   - **Unanimity Basis Theorem** (`eq_sum_harsanyiDividend_smul_unanimityGame`,
-     `eq_harsanyiDividend_of_eq_sum`, `linearIndependent_unanimityGame`): the nonempty unanimity
-     games form a basis of the real vector space `TUGame N`, with unique coordinates given by the
-     Harsanyi dividends (Shapley 1953; Harsanyi 1959; Peleg & Sudhölter 2007, Ch. 8).
-
-## References
-
-* L. S. Shapley, *A value for n-person games*, in Contributions to the Theory of Games II,
-  Ann. of Math. Stud. 28 (1953), 307–317.
-* J. C. Harsanyi, *A bargaining model for the cooperative n-person game*, in Contributions to the
-  Theory of Games IV, Ann. of Math. Stud. 40 (1959), 325–355.
-* B. Peleg and P. Sudhölter, *Introduction to the Theory of Cooperative Games*, 2nd ed.,
-  Springer (2007), Chapters 3 and 8.
-* M. Maschler, E. Solan, and S. Zamir, *Game Theory*, Cambridge University Press (2013),
-  Chapters 17 and 18.
+Proof module establishing the vector-space evaluation laws on `TUGame N`, convexity and compactness
+of `core v`, Möbius inversion on `Finset N`, and the Unanimity Basis Theorem for
+`TruthMines.GameTheory.CooperativeGames.Statement`.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Core.GameTheory.CooperativeGames
+namespace TruthMines.GameTheory.CooperativeGames
 
 section TUGame
 
-/-- A finite cooperative game with transferable utility (TU game) on player set `N`:
-a characteristic function `val : Finset N → ℝ` assigning worth `0` to the empty coalition. -/
-structure TUGame (N : Type*) [Fintype N] [DecidableEq N] where
-  /-- Worth assigned to each coalition. -/
-  val : Finset N → ℝ
-  /-- The empty coalition has worth zero. -/
-  val_empty : val ∅ = 0
-
 variable {N : Type*} [Fintype N] [DecidableEq N]
-
-instance : FunLike (TUGame N) (Finset N) ℝ where
-  coe v := v.val
-  coe_injective := by
-    rintro ⟨f, hf⟩ ⟨g, hg⟩ h
-    cases h
-    rfl
 
 @[ext]
 theorem TUGame.ext {v w : TUGame N} (h : ∀ S : Finset N, v S = w S) : v = w :=
@@ -83,27 +39,6 @@ theorem TUGame.coe_mk (f : Finset N → ℝ) (hf : f ∅ = 0) :
 
 @[simp]
 theorem TUGame.apply_empty (v : TUGame N) : v ∅ = 0 := v.val_empty
-
-instance : Zero (TUGame N) :=
-  ⟨⟨0, rfl⟩⟩
-
-instance : Add (TUGame N) :=
-  ⟨fun v w => ⟨fun S => v S + w S, by simp⟩⟩
-
-instance : Neg (TUGame N) :=
-  ⟨fun v => ⟨fun S => -v S, by simp⟩⟩
-
-instance : Sub (TUGame N) :=
-  ⟨fun v w => ⟨fun S => v S - w S, by simp⟩⟩
-
-instance : SMul ℕ (TUGame N) :=
-  ⟨fun n v => ⟨fun S => (n : ℝ) * v S, by simp⟩⟩
-
-instance : SMul ℤ (TUGame N) :=
-  ⟨fun n v => ⟨fun S => (n : ℝ) * v S, by simp⟩⟩
-
-instance : SMul ℝ (TUGame N) :=
-  ⟨fun c v => ⟨fun S => c * v S, by simp⟩⟩
 
 @[simp]
 theorem TUGame.zero_apply (S : Finset N) : (0 : TUGame N) S = 0 := rfl
@@ -120,35 +55,6 @@ theorem TUGame.sub_apply (v w : TUGame N) (S : Finset N) : (v - w) S = v S - w S
 @[simp]
 theorem TUGame.smul_apply (c : ℝ) (v : TUGame N) (S : Finset N) : (c • v) S = c * v S := rfl
 
-instance : AddCommGroup (TUGame N) where
-  add_assoc _ _ _ := TUGame.ext fun _ => add_assoc _ _ _
-  zero_add _ := TUGame.ext fun _ => zero_add _
-  add_zero _ := TUGame.ext fun _ => add_zero _
-  nsmul := (· • ·)
-  nsmul_zero _ := TUGame.ext fun _ => by change ((0 : ℕ) : ℝ) * _ = 0; simp
-  nsmul_succ n _ := TUGame.ext fun _ => by
-    change (((n + 1 : ℕ) : ℝ) * _) = ((n : ℝ) * _) + _
-    push_cast; ring
-  zsmul := (· • ·)
-  zsmul_zero' _ := TUGame.ext fun _ => by change ((0 : ℤ) : ℝ) * _ = 0; simp
-  zsmul_succ' n _ := TUGame.ext fun _ => by
-    change (((Nat.succ n : ℤ) : ℝ) * _) = ((n : ℤ) : ℝ) * _ + _
-    push_cast; ring
-  zsmul_neg' n _ := TUGame.ext fun _ => by
-    change (((Int.negSucc n : ℤ) : ℝ) * _) = -(((Nat.succ n : ℤ) : ℝ) * _)
-    push_cast; ring
-  neg_add_cancel _ := TUGame.ext fun _ => neg_add_cancel _
-  sub_eq_add_neg _ _ := TUGame.ext fun _ => sub_eq_add_neg _ _
-  add_comm _ _ := TUGame.ext fun _ => add_comm _ _
-
-instance : Module ℝ (TUGame N) where
-  one_smul _ := TUGame.ext fun _ => one_mul _
-  mul_smul _ _ _ := TUGame.ext fun _ => mul_assoc _ _ _
-  smul_zero _ := TUGame.ext fun _ => mul_zero _
-  smul_add _ _ _ := TUGame.ext fun _ => mul_add _ _ _
-  add_smul _ _ _ := TUGame.ext fun _ => add_mul _ _ _
-  zero_smul _ := TUGame.ext fun _ => zero_mul _
-
 @[simp]
 theorem TUGame.sum_apply {ι : Type*} (s : Finset ι) (f : ι → TUGame N) (S : Finset N) :
     (∑ k ∈ s, f k) S = ∑ k ∈ s, f k S := by
@@ -162,11 +68,6 @@ end TUGame
 section Core
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
-
-/-- The core of a TU game `v`: the set of payoff vectors `x : N → ℝ` that efficiently allocate
-`v Finset.univ` and give every coalition `S` at least its worth `v S`. -/
-def core (v : TUGame N) : Set (N → ℝ) :=
-  {x | (∑ i, x i = v Finset.univ) ∧ ∀ S : Finset N, v S ≤ ∑ i ∈ S, x i}
 
 theorem mem_core_iff {v : TUGame N} {x : N → ℝ} :
     x ∈ core v ↔ (∑ i, x i = v Finset.univ) ∧ ∀ S : Finset N, v S ≤ ∑ i ∈ S, x i :=
@@ -239,16 +140,6 @@ section UnanimityAndHarsanyi
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
 
-/-- The unanimity game `u_T` of a coalition `T`: for nonempty `T`, it assigns `1` to every
-coalition containing `T` and `0` otherwise; for `T = ∅`, it is the zero game. -/
-def unanimityGame (T : Finset N) : TUGame N where
-  val S := if T.Nonempty ∧ T ⊆ S then 1 else 0
-  val_empty := by
-    simp only [Finset.subset_empty]
-    split_ifs with h
-    · exact absurd h.2 h.1.ne_empty
-    · rfl
-
 @[simp]
 theorem unanimityGame_empty : unanimityGame (∅ : Finset N) = 0 := by
   ext S
@@ -257,11 +148,6 @@ theorem unanimityGame_empty : unanimityGame (∅ : Finset N) = 0 := by
 theorem unanimityGame_apply_of_nonempty {T : Finset N} (hT : T.Nonempty) (S : Finset N) :
     unanimityGame T S = if T ⊆ S then 1 else 0 := by
   simp [unanimityGame, hT]
-
-/-- The Harsanyi dividend (Möbius inverse) of a TU game `v` at coalition `T`:
-`d_v(T) = ∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`. -/
-def harsanyiDividend (v : TUGame N) (T : Finset N) : ℝ :=
-  ∑ R ∈ T.powerset, (-1 : ℝ) ^ (T.card - R.card) * v R
 
 @[simp]
 theorem harsanyiDividend_empty (v : TUGame N) : harsanyiDividend v ∅ = 0 := by
@@ -501,4 +387,4 @@ theorem linearIndependent_unanimityGame :
 
 end UnanimityAndHarsanyi
 
-end TruthMines.Core.GameTheory.CooperativeGames
+end TruthMines.GameTheory.CooperativeGames

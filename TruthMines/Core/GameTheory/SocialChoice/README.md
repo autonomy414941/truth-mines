@@ -35,7 +35,7 @@ Consistent with `LinearOrder` and `TruthMines.Core.GameTheory.StableMatching`, h
 ## Mathlib and `TruthMines/Core` reuse and gap
 
 - **Mathlib reuse:** Directly reuses `Ultrafilter`, `Ultrafilter.ofComplNotMemIff`, `Ultrafilter.eq_pure_of_finite`, `Ultrafilter.pure_injective`, `Relation.TransGen`, `IsStrictTotalOrder`, `linearOrderOfSTO`, `exists_wellFoundedLT`, `Equiv.Perm`, `Fintype.two_lt_card_iff`, `Fintype.ofFinite`, and `Finset` cardinality APIs without duplicating ultrafilter or order-theoretic infrastructure.
-- **Gap filled:** Neither Mathlib nor existing `TruthMines/Core/` modules formalize social choice theory (May's theorem, Arrow's impossibility theorem, Kirman–Sondermann ultrafilter characterization, Sen's Paretian liberal theorem, Muller–Satterthwaite, or Gibbard–Satterthwaite). Existing `TruthMines/Core/GameTheory/` packages cover unrelated topics (`AdditiveEFX/`, `CooperativeGames/`, `NashEquilibrium/`, `StableMatching/`, and `ShapleyNetworkDesign.lean`).
+- **Gap filled:** Neither Mathlib nor existing `TruthMines/Core/` modules formalize social choice theory (May's theorem, Arrow's impossibility theorem, Kirman–Sondermann ultrafilter characterization, Sen's Paretian liberal theorem, Muller–Satterthwaite, or Gibbard–Satterthwaite). Existing `TruthMines/Core/GameTheory/` packages (`AdditiveEFX/`, `NashEquilibrium/`, `StableMatching/`, and `ShapleyNetworkDesign.lean`) and `TruthMines/GameTheory/CooperativeGames/` cover unrelated topics.
 
 ## License
 
