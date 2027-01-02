@@ -18,7 +18,7 @@ metric or model atlas is substituted.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set Filter Function Manifold Metric
+open Set Filter Function Manifold Metric Bundle
 open scoped Manifold ContDiff ENNReal Topology Bundle
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.KerrDeSitterUniqueness.ClassicalRiemannian
@@ -39,18 +39,17 @@ theorem filledCylinder_time_riemannianEDist_lower {R m:ℝ}(F:FilledStaticProfil
     (hmatch:∀z:FilledCylinder,∀u:TangentSpace IX z,‖u‖^2=G.form z u u)
     (x y:FilledCylinder):
     ENNReal.ofReal (Real.exp m*|y.1-x.1|)≤riemannianEDist IX x y:=by
-  have H:=riemannianEDist_lower_of_scalar_differential IX cylinderTimeProjection
-    (cylinderTimeProjection_smooth.of_le (by simp)) (Real.exp_pos m)
-    (fun z u=>?_ ) x y
-  · exact H
-  · have h:=filledCylinder_time_lower F G hG hσ z u
-    rw [←hmatch z u] at h
-    have he:(Real.exp m)^2=Real.exp (2*m):=by rw [two_mul,Real.exp_add,pow_two]
-    have hsq:(Real.exp m*|mvfderiv IX cylinderTimeProjection z u|)^2≤‖u‖^2:=by
-      rw [mul_pow,sq_abs,he]
-      exact h
-    have hnon:0≤Real.exp m*|mvfderiv IX cylinderTimeProjection z u|:=by positivity
-    nlinarith [sq_nonneg ‖u‖,norm_nonneg u]
+  refine riemannianEDist_lower_of_scalar_differential IX cylinderTimeProjection
+    (cylinderTimeProjection_smooth.of_le (by simp)) (Real.exp_pos m) ?_ x y
+  intro z u
+  have h:=filledCylinder_time_lower F G hG hσ z u
+  rw [←hmatch z u] at h
+  have he:(Real.exp m)^2=Real.exp (2*m):=by rw [two_mul,Real.exp_add,pow_two]
+  have hsq:(Real.exp m*|mvfderiv IX cylinderTimeProjection z u|)^2≤‖u‖^2:=by
+    rw [mul_pow,sq_abs,he]
+    exact h
+  have hnon:0≤Real.exp m*|mvfderiv IX cylinderTimeProjection z u|:=by positivity
+  nlinarith [sq_nonneg ‖u‖,norm_nonneg u]
 
 private theorem compact_filled_time_slab (a b:ℝ):
     IsCompact (Icc a b×ˢ(univ:Set FilledS3)):=by

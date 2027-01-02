@@ -15,7 +15,7 @@ lower bound for the actual infimum of path lengths.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set Filter Function MeasureTheory Manifold
+open Set Filter Function MeasureTheory Manifold Bundle
 open scoped Manifold ContDiff ENNReal Topology Bundle
 
 namespace TruthMines.Results.KerrDeSitterUniqueness.ClassicalRiemannian
