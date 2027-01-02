@@ -7,6 +7,7 @@ public import TruthMines.Results.KerrDeSitterUniqueness.NativeOrdinaryAxisLambda
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeSmoothTwistEnergyLifts
 public import TruthMines.Results.KerrDeSitterUniqueness.NativeAngularCoupledSourceAlgebra
 import all TruthMines.Results.KerrDeSitterUniqueness.NativeActualAxisAxialValueBound
+import all TruthMines.Results.KerrDeSitterUniqueness.NativeRelativeTwistCollar
 import Mathlib.Tactic
 
 /-! # The actual ordinary-axis fourth gradient moments
@@ -179,17 +180,20 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
       rw [show Vp (P x)=V (P x) from indicator_of_mem (hPDp x hx) _,hVeq _ (hPDp x hx),hPx]
     have hQ:0≤Q (radialPoint x):=hVx ▸ hVp0 _
     have hTk0:0≤Tk (radialPoint x):=by
-      unfold Tk twistEnergy conformalDot
-      simp only [←sq];positivity
+      change 0≤twistEnergy S T (axisPhysicalOrbit S north c (radialPoint x))
+      rw [compactness_twist_energy];positivity
     have hCol:=axisPhysicalOrbit_mem_collar S north c (δ:=1/4) (by norm_num)
       (by linarith [Real.pi_gt_three]) hp.1.1 hp.1.2 (by linarith [hp.2.1]) (by linarith [hp.2.2])
     have hT:=Ht S T hS hT hAl hAr _ (relativeAxisCollar_closed north (by norm_num)
       (by linarith [Real.pi_gt_three]) hCol)
     change |-(Q (radialPoint x))/2+2*Tk (radialPoint x)|≤_
     rw [hVx]
-    exact (abs_add _ _).trans (by rw [abs_div,abs_neg,abs_of_nonneg hQ,
-      abs_of_nonneg (by norm_num : (0:ℝ)≤2),abs_of_nonneg (by positivity : 0≤2*Tk (radialPoint x))]
-      linarith only [hQ,hT])
+    change Tk (radialPoint x)≤Tcap at hT
+    have hTw:0≤2*Tk (radialPoint x):=by positivity
+    refine (abs_add _ _).trans ?_
+    rw [abs_div,abs_neg,abs_of_nonneg hQ,abs_of_nonneg (by norm_num : (0:ℝ)≤2),
+      abs_of_nonneg hTw]
+    linarith only [hQ,hT]
   have hosc:∀x∈ball (0:E₃) (4*R),∀y∈ball (0:E₃) (4*R),|u x-u y|≤O:=by
     intro x hx y hy
     have hxE:u x=ellflat (P x):=by
@@ -272,7 +276,7 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
   have hIlog:IntegrableOn (fun z=>‖fderiv ℝ (fun y=>Real.log (qflat y)) z‖^5) D:=hGI.mono_set hDsub
   have hMlog:(∫ z in D,‖fderiv ℝ (fun y=>Real.log (qflat y)) z‖^5)≤Ng:=
     (setIntegral_mono_set hGI (Eventually.of_forall (fun _=>pow_nonneg (norm_nonneg _) _))
-      hDsub.eventuallyLE).trans hGM
+      hDsub.eventuallySubset).trans hGM
   have hIv:IntegrableOn (fun z=>‖fderiv ℝ vflat z‖^4) D:=
     ((vfs.continuous_fderiv (by simp)).norm.pow 4).continuousOn.integrableOn_compact
       (isCompact_closedBall (0:E₂) R) |>.mono_set (inter_subset_left.trans ball_subset_closedBall)
@@ -288,7 +292,7 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
         (vfs.differentiable (by simp) z)
     have hDnorm:‖fderiv ℝ vflat z‖≤a+b:=by
       dsimp[a,b]
-      rw [E]
+      rw [E,add_comm,norm_sub_rev]
       exact norm_le_norm_sub_add _ _
     have H0:=pow_le_pow_left₀ (norm_nonneg _) hDnorm 4
     have H1:(a+b)^4≤16*(a^4+b^4):=by
@@ -312,7 +316,7 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
     have H:R^2≤1:=by nlinarith [hR.1,hR16]
     simpa only [mul_one] using mul_le_mul_of_nonneg_left H Real.pi_pos.le
   have hIconst:IntegrableOn (fun _:E₂=>(1:ℝ)) D:=
-    integrableOn_const.2 (Or.inr (lt_of_le_of_lt (measure_mono inter_subset_left) measure_ball_lt_top).ne)
+    integrableOn_const (lt_of_le_of_lt (measure_mono inter_subset_left) measure_ball_lt_top).ne
   have hIR:IntegrableOn (fun z=>16*(1+‖fderiv ℝ (fun y=>Real.log (qflat y)) z‖^5+
     ‖fderiv ℝ ellflat z‖^4)) D:=((hIconst.add hIlog).add hIell).const_mul _
   have hMv:(∫ z in D,‖fderiv ℝ vflat z‖^4)≤16*(Real.pi+Ng+K):=by
@@ -321,7 +325,7 @@ theorem fixedSpin_axis_physical_regular_log_gradient_fourth_bound {Λ J A δ Rca
       exact hpoint z hz))
     refine H.trans ?_
     rw [integral_const_mul,integral_add (hIconst.add hIlog) hIell,
-      integral_add hIconst hIlog,integral_const,smul_eq_mul,Measure.restrict_real_apply_univ,mul_one]
+      integral_add hIconst hIlog,setIntegral_const,smul_eq_mul,mul_one]
     linarith only [hVol,hMlog,hMell]
   exact ⟨hIell,hMell.trans (le_max_left _ _),hIv,hMv.trans (le_max_right _ _)⟩
 
