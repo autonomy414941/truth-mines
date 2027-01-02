@@ -1,6 +1,12 @@
 module
 
-public import TruthMines.Results.JensenRenyiConvexity.JointConvexity
+public import TruthMines.InformationTheory.JensenRenyiConvexity.Statement
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.Basic
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.JointConvexity
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
@@ -22,7 +28,7 @@ of point masses and uniform distributions, evaluated with equation (1).
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 open Real Finset
 
@@ -237,4 +243,4 @@ lemma jensenRenyi_le_of_one_lt {p q : ι → ℝ} (hp : p ∈ ProbVec ι) (hq : 
 
 end AboveOne
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity

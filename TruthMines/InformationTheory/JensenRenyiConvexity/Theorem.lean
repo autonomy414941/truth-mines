@@ -1,11 +1,12 @@
 module
 
-public import TruthMines.Results.JensenRenyiConvexity.Statement
-import TruthMines.Results.JensenRenyiConvexity.FailureSize
+public import TruthMines.InformationTheory.JensenRenyiConvexity.Statement
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.JointConvexity
+import TruthMines.InformationTheory.JensenRenyiConvexity.Proof.FailureSize
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 public theorem jensenRenyiJointConvexityClassification_proved :
     Claim.jensenRenyiJointConvexityClassification_proved :=
@@ -30,4 +31,4 @@ public theorem jensenRenyiConvexityDefectAsymptotics_proved :
     obtain ⟨C, hC⟩ := exists_abs_maxConvexityDefect_sub_le hα0 hα1
     exact ⟨C, fun ι _ hd => hC ι hd⟩
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity

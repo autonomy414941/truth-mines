@@ -20,7 +20,7 @@ and the four headline claims:
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.JensenRenyiConvexity
+namespace TruthMines.InformationTheory.JensenRenyiConvexity
 
 open Real
 
@@ -99,4 +99,4 @@ def Claim.jensenRenyiConvexityDefectAsymptotics_proved : Prop :=
   ∀ α : ℝ, 0 < α → α ≠ 1 → ∃ C : ℝ, ∀ (ι : Type) [Fintype ι], 2 ≤ Fintype.card ι →
     |maxConvexityDefect α ι - log (Fintype.card ι) / 2| ≤ C
 
-end TruthMines.Results.JensenRenyiConvexity
+end TruthMines.InformationTheory.JensenRenyiConvexity
