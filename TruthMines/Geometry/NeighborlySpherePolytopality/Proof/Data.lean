@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FirschingPolytopality.Statement
+public import TruthMines.Geometry.NeighborlySpherePolytopality.Statement
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Fin
@@ -12,17 +12,17 @@ public import Mathlib.Tactic.Ring
 
 This module defines:
 * the 12 explicit integer vertices `f374225IntPoint : Fin 12 → Fin 4 → ℤ` (all coordinates bounded
-  in absolute value by `70794`) from `experiments/firsching-polytope-realizability/certificates/f374225-realization.json`,
+  in absolute value by `70794`),
   and their real embedding `f374225Point : Fin 12 → (Fin 4 → ℝ)`;
 * the 54 tetrahedral facets `f374225Facets : Finset (Finset (Fin 12))` (via the lexicographically
-  sorted list `f374225FacetTuples`) from `experiments/firsching-polytope-realizability/sources/f374225-facets.txt`;
+  sorted list `f374225FacetTuples`);
 * exact 4D algebraic primitives `dot4`, `det4`, `cross4`, `orient5`, `facetNormalInt`, and
   `sideValInt`, together with their universal polynomial identities and `Finset` extraction lemmas.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.FirschingPolytopality
+namespace TruthMines.Geometry.NeighborlySpherePolytopality
 
 /-! ### Explicit 12-vertex integer realization in `ℤ^4 ⊂ ℝ^4` -/
 
@@ -282,4 +282,4 @@ lemma quadFinset_mem_f374225Facets_iff {a b c d : Fin 12}
   · intro h
     exact ⟨(a, b, c, d), h, rfl⟩
 
-end TruthMines.Results.FirschingPolytopality
+end TruthMines.Geometry.NeighborlySpherePolytopality
