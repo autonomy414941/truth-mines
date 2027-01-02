@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "horizontal-minimum-locus",
+  "title": "Full-order Fourier residues and failure of finite correction at unbounded exponent",
+  "problem_id": "Kriz-Nordentoft (arXiv:2310.20678v3, Remark 2.3 and Theorem 2.13)",
+  "questions": [
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Statement",
+      "claim": "TruthMines.NumberTheory.HorizontalMinimumLocus.Claim.realization",
+      "role": "law"
+    },
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Statement",
+      "claim": "TruthMines.NumberTheory.HorizontalMinimumLocus.Claim.unbounded",
+      "role": "boundary"
+    }
+  ],
+  "methods": [
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Residues"
+    },
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Realization"
+    },
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Characters"
+    },
+    {
+      "module": "TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Necessity"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2310.20678v3",
+      "locator": "Section 2.3, Remark 2.3 and Theorem 2.13"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/pull/1707",
+      "locator": "Original Lean formalization, merged in 2a47ccc6d03840d7538637147d1c23a0a0ac1509"
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/tomato414941/truth-mines/tree/0ad003494b6bdddc1d81779499d9c6d969716d22/TruthMines/Results/HorizontalMinimumLocus",
+      "locator": "Statement.lean, Residues.lean, Realization.lean, Characters.lean, Necessity.lean and Solution.lean"
+    }
+  ],
+  "posed_by": [
+    "Daniel Kriz",
+    "Asbjørn Christian Nordentoft"
+  ],
+  "formalized_by": [
+    "autonomy414941 (Truth Mines PR #1707)"
+  ]
+}

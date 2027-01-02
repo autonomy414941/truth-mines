@@ -22,7 +22,7 @@ even when the maximum absolute value occurs at the trivial character.
 
 noncomputable section
 
-namespace TruthMines.Results.HorizontalMinimumLocus
+namespace TruthMines.NumberTheory.HorizontalMinimumLocus
 
 open Finset
 open scoped Classical
@@ -110,4 +110,4 @@ def Claim.unbounded : Prop :=
           ∀ n : ℕ, ¬p ∣ n → ∀ τ ∈ U, ∃ h : FiniteChar (ψ ^ n * τ),
             ‖fourier μ (ψ ^ n * τ) h‖ < ‖(p : ℂ_[p])‖
 
-end TruthMines.Results.HorizontalMinimumLocus
+end TruthMines.NumberTheory.HorizontalMinimumLocus

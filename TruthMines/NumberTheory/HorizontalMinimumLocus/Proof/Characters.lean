@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.HorizontalMinimumLocus.Realization
+public import TruthMines.NumberTheory.HorizontalMinimumLocus.Statement
+import TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Residues
+import TruthMines.NumberTheory.HorizontalMinimumLocus.Proof.Realization
 import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
@@ -12,7 +14,7 @@ public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 noncomputable section
 
-namespace TruthMines.Results.HorizontalMinimumLocus
+namespace TruthMines.NumberTheory.HorizontalMinimumLocus
 
 open Finset
 open scoped Classical
@@ -91,4 +93,4 @@ theorem axis_generator {i : ℕ} (hψ : IsPrimitiveRoot (ψ (axis p m i)) (p^(m 
     exact hn
   exact ite_eq_right he
 
-end TruthMines.Results.HorizontalMinimumLocus
+end TruthMines.NumberTheory.HorizontalMinimumLocus
