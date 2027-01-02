@@ -44,7 +44,7 @@ private theorem matched_jetDot {k l:ℕ}{r:ℝ}{u v:E₂→ℝ}
 No derivatives occur in these two expressions, so equality can
 even be used on the original closed matching ball. -/
 theorem unitWindow_local_potential_sources_uniform (hα:α≤1)(Λ:ℝ){N:ℝ}(hN:0≤N):
-    ∃C≥0,∀(q σ:E₂→ℝ)(r r':ℝ),r'≤r→
+    ∃C≥0,∀(q σ:E₂→ℝ)(r r':ℝ),r' ≤ r →
       LocalWindowHolderRep (m+1) α q r N→LocalWindowHolderRep (m+1) α σ r N→
       LocalWindowHolderRep m α (fun x=>2*Λ*Real.exp (2*σ x)) r' C∧
       LocalWindowHolderRep m α (fun x=> -(2*Λ*Real.exp (2*σ x))*q x) r' C:=by
@@ -57,15 +57,15 @@ theorem unitWindow_local_potential_sources_uniform (hα:α≤1)(Λ:ℝ){N:ℝ}(h
   obtain ⟨⟨Q,hQ,hnQ⟩,⟨F,hF,hnF⟩⟩:=HC U V hnU hnV (closedBall 0 r')
   refine ⟨⟨Q,?_,hnQ⟩,⟨F,?_,hnF⟩⟩
   · intro x hx
-    rw [hQ hx,hV (hsub hx)]
+    simpa only [hV (hsub hx)] using hQ hx
   · intro x hx
-    rw [hF hx,hV (hsub hx),hU (hsub hx)]
+    simpa only [hV (hsub hx),hU (hsub hx)] using hF hx
 
 /-- Actual kinetic source in the original signed planar fields. The
 coordinate weight is the true local coordinate, and the first-jet
 polynomial is evaluated at the original field. -/
 theorem unitWindow_local_kinetic_source_uniform (hα:α≤1)(axial:Bool)(i:Fin 2){N:ℝ}(hN:0≤N):
-    ∃C≥0,∀(v z:E₂→ℝ)(r r':ℝ),r'<r→r'≤1→
+    ∃C≥0,∀(v z:E₂→ℝ)(r r':ℝ),r' < r → r' ≤ 1 →
       LocalWindowHolderRep (m+1) α v r N→LocalWindowHolderRep (m+1) α z r N→
       LocalWindowHolderRep m α (unitWindowKineticSource axial i v z) r' C:=by
   obtain ⟨C,hC,HC⟩:=unitWindow_kinetic_source_uniform (m:=m) hα axial i hN
@@ -87,7 +87,7 @@ lower-order potential, kinetic term and active normal quotient
 need match only the smaller closed ball. The positive lower bound
 is on the original density there. -/
 theorem unitWindow_local_regular_log_source_uniform (hα:α≤1)(lapse:Bool){a N:ℝ}(ha:0<a)(hN:0≤N):
-    ∃C≥0,∀(q f Q T hq:E₂→ℝ)(r r':ℝ),r'<r→
+    ∃C≥0,∀(q f Q T hq:E₂→ℝ)(r r':ℝ),r' < r →
       LocalWindowHolderRep (m+1) α q r N→LocalWindowHolderRep (m+1) α f r N→
       LocalWindowHolderRep m α Q r' N→LocalWindowHolderRep m α T r' N→
       LocalWindowHolderRep m α hq r' N→(∀x∈closedBall 0 r',a≤q x)→
@@ -114,7 +114,7 @@ theorem unitWindow_local_regular_log_source_uniform (hα:α≤1)(lapse:Bool){a N
 normal derivative quotients are explicit actual lower-order
 representatives on the smaller ball. -/
 theorem unitWindow_local_fourth_twist_source_uniform (hα:α≤1){a N:ℝ}(ha:0<a)(hN:0≤N):
-    ∃C≥0,∀(q v z hq hv:E₂→ℝ)(r r':ℝ),r'<r→
+    ∃C≥0,∀(q v z hq hv:E₂→ℝ)(r r':ℝ),r' < r →
       LocalWindowHolderRep (m+1) α q r N→LocalWindowHolderRep (m+1) α v r N→
       LocalWindowHolderRep (m+1) α z r N→
       LocalWindowHolderRep m α hq r' N→LocalWindowHolderRep m α hv r' N→
@@ -143,7 +143,7 @@ and the two true active normal quotient fields match the smaller
 ball, while the actual derivative products are identified there
 from the higher representative matches. -/
 theorem unitWindow_local_conformal_source_uniform (hα:α≤1){N:ℝ}(hN:0≤N):
-    ∃C≥0,∀(v l T hv hl:E₂→ℝ)(r r':ℝ),r'<r→
+    ∃C≥0,∀(v l T hv hl:E₂→ℝ)(r r':ℝ),r' < r →
       LocalWindowHolderRep (m+1) α v r N→LocalWindowHolderRep (m+1) α l r N→
       LocalWindowHolderRep m α T r' N→LocalWindowHolderRep m α hv r' N→
       LocalWindowHolderRep m α hl r' N→
