@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.BlackRingRigidity.RingOpticalMinimum
 public import TruthMines.Results.BlackRingRigidity.RingFixedToroidalLevel
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -14,7 +15,7 @@ open Set Filter Topology Matrix
 open scoped ContDiff
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.MyersPerryRigidity (scalarBox coords translate coords_translate)
+open TruthMines.Results.MyersPerryRigidity (scalarBox coords translate)
 open TruthMines.Results.MyersPerryRigidity.Multiplier
 open TruthMines.Results.MyersPerryRigidity.Optics (cov)
 namespace TruthMines.Results.BlackRingRigidity.RingOptics
@@ -46,10 +47,11 @@ theorem horizontal_tangent (hν : 0<ν) {m : Sym2Field5} (hx : x∈domain ν) :
 
 theorem cd_horizontal (hν : 0<ν) (h : StationaryVacuum ν g U) (i : I) :
     ContDiffOn ℝ ∞ (fun y=>horizontal ν (g ∘ coords) y i) (region ν U) := by
-  have hr := ((coords.contDiff.comp_contDiffOn (ray_cd hν)).mono inter_subset_right)
+  have hr : ContDiffOn ℝ ∞ (fun y => coords (ray ν y)) (region ν U) :=
+    (coords.contDiff.comp_contDiffOn (ray_cd hν)).mono (inter_subset_right (s := coords ⁻¹' U))
   exact (cd_current hν h i).sub
     (((nativeMetricDensity_smooth5 (region_patch h).hg (region_patch h).hd).mul
-      (cd_norm hν h)).mul ((contDiff_apply i).comp_contDiffOn hr))
+      (cd_norm hν h)).mul ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I => ℝ) i).contDiff.comp_contDiffOn hr))
 
 theorem horizontal_div (hν : 0<ν) (hν1 : ν<1) (h : StationaryVacuum ν g U)
     (hx : level ν x=1) :
@@ -65,18 +67,27 @@ theorem horizontal_div (hν : 0<ν) (hν1 : ν<1) (h : StationaryVacuum ν g U)
   have hN := diff hp hu (cd_norm hν h)
   have hNx : N x=0 := null h hx
   have hR (i : I) : DifferentiableAt ℝ (fun y=>R y i) x :=
-    diff hp hu ((contDiff_apply i).comp_contDiffOn
-      ((coords.contDiff.comp_contDiffOn (ray_cd hν)).mono inter_subset_right))
+    diff hp hu ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I => ℝ) i).contDiff.comp_contDiffOn
+      ((coords.contDiff.comp_contDiffOn (ray_cd hν)).mono (inter_subset_right (s := coords ⁻¹' U))))
   have he (i : I) : pderiv5 i (fun y=>horizontal ν m y i) x=
       pderiv5 i (fun y=>flux ν m y i) x-den x*(pderiv5 i N x)*R x i := by
+    have hsub : pderiv5 i (fun y=>flux ν m y i-(den y*N y)*R y i) x =
+        pderiv5 i (fun y=>flux ν m y i) x - pderiv5 i (fun y=>(den y*N y)*R y i) x :=
+      TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong_sub basisVec5
+        (diff hp hu (cd_current hν h i)) ((hden.fun_mul hN).fun_mul (hR i)) i
     change pderiv5 i (fun y=>flux ν m y i-(den y*N y)*R y i) x=_
-    rw [TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong_sub basisVec5
-        (diff hp hu (cd_current hν h i)) ((hden.mul hN).mul (hR i)),
-      pd_prod (hden.mul hN) (hR i),pd_prod hden hN,hNx]
+    rw [hsub,pd_prod (hden.fun_mul hN) (hR i),pd_prod hden hN]
+    change pderiv5 i (fun y => flux ν m y i) x -
+        ((pderiv5 i den x * N x + den x * pderiv5 i N x) * R x i +
+          (den x * N x) * pderiv5 i (fun y => R y i) x) = _
+    rw [hNx]
     ring
+  dsimp only [m] at he
   unfold div
   simp only [he,Finset.sum_sub_distrib]
-  rw [wave_div hp hu (region_level hν U),expansion]
+  rw [show (∑ i, pderiv5 i (fun y => flux ν (g ∘ coords) y i) x) =
+      div (nativeScalarFlux5 (g ∘ coords) (level ν)) x from rfl,
+    wave_div hp hu (region_level hν U),expansion]
   change nativeMetricDensity5 m x*scalarBox m (level ν) x-
       (∑ i,den x*pderiv5 i N x*R x i)=den x*(scalarBox m (level ν) x-rate ν N x)
   rw [mul_sub,rate,evaluate,Finset.mul_sum]

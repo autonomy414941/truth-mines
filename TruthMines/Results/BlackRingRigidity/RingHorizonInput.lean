@@ -125,7 +125,9 @@ theorem exists_horizonInput {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
   obtain ⟨δ,hδ,hM⟩ := horizon_margin hν hν1
   obtain ⟨a,ha,hA⟩ := uniform_value hν hb hbl hb₁ h₀ (cd_jetTime hν) hδ
   obtain ⟨b,hb',hB⟩ := uniform_rate hν hb hbl hb₁ hb₂ h₀ (cd_jetNorm hν) hδ
-  have hcMat : ContDiffOn ℝ ∞ (fun p : Data=>mat p 0 0) (good ν) := by unfold mat; fun_prop
+  have hcMat : ContDiffOn ℝ ∞ (fun p : Data=>mat p 0 0) (good ν) := by
+    simp only [mat,Matrix.of_apply]
+    fun_prop
   obtain ⟨c,hc',hC⟩ := uniform_value hν hb hbl hb₁ h₀ hcMat hδ
   refine ⟨min a (min b c),lt_min ha (lt_min hb' hc'),fun g U hg hc=>?_⟩
   have ht0 (x : E) (hx₀ : x 0=0) (hx : rho ν x=1) :
@@ -137,10 +139,10 @@ theorem exists_horizonInput {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     have hB' := hB g U hg (close_mono ((min_le_right _ _).trans (min_le_left _ _)) hc) _ _ hmem
     have hC' := hC g U hg (close_mono ((min_le_right _ _).trans (min_le_right _ _)) hc) _ _ hmem
     obtain ⟨hm₁,hm₂,hm₃⟩ := hM x hx₀ hx
-    rw [jetTime_state,reference_normalTime hν hν1 ((rho_pos_iff hν x).mp (by rw [hx]; norm_num))] at hA'
+    rw [jetTime_state,jetTime_state,reference_normalTime hν hν1 ((rho_pos_iff hν x).mp (by rw [hx]; norm_num))] at hA'
     rw [ref_speed_eq hν hν1 hx] at hB'
     change |g x 0 0-reference ν x 0 0|<δ at hC'
-    exact ⟨by linarith [(abs_lt.mp hA').1],by linarith [(abs_lt.mp hB').1],by linarith [(abs_lt.mp hC').1]⟩
+    exact ⟨by rw [jetTime_state]; linarith [(abs_lt.mp hA').1],by linarith [(abs_lt.mp hB').1],by linarith [(abs_lt.mp hC').1]⟩
   have ht (x : E) (hx : rho ν x=1) :
       0<jetTime ν (state g x 0) ∧
       0<rate ν (jetNorm ν) x 0 (TruthMines.Results.MyersPerryRigidity.Comparison.full g x) ∧
@@ -151,7 +153,6 @@ theorem exists_horizonInput {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     have he : shift (x 0) y=x := by
       ext i
       simp [y,shift,e,add_assoc]
-      ring
     have hax : y∉ringAxis :=
       (rho_below_axis_iff hν y).mp (by rw [hy]; exact (one_lt_inv₀ hν).mpr hν1)
     obtain ⟨h1,h2,h3⟩ := ht0 y hy₀ hy

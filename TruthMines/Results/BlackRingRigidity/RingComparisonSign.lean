@@ -17,6 +17,8 @@ open TruthMines.Results.BlackRingRigidity.RingModel
 open TruthMines.Results.BlackRingRigidity.Toroidal
 open TruthMines.Results.MyersPerryRigidity.Comparison (Data Jet state jet mat uniform)
 
+variable {ν : ℝ}
+
 def dividedReference (ν : ℝ) (x X : E) :=
   turningCoefficient ν x*(polynomialStationary ν (state (reference ν) x X) 0)^2+
     shapeCoefficient ν x*projectedForm ν (state (reference ν) x X)
@@ -24,9 +26,11 @@ def dividedReference (ν : ℝ) (x X : E) :=
 theorem dividedReference_eq (hν : 0<ν) (hν1 : ν<1) {x X : E}
     (hx : x∈levelDomain ν) :
     projectedHess ν (state (reference ν) x X)=(rho ν x-1)*dividedReference ν x X := by
+  have hm : mat (state (reference ν) x X) = reference ν x := by ext a b; rfl
   rw [projectedHess_state]
   exact turning_all hν hν1 hx
-    (polynomialStationary_tangent hν hx.1) (polynomialStationary_stationary ν _)
+    (polynomialStationary_tangent hν (p := state (reference ν) x X) hx.1)
+    (by simpa [hm] using polynomialStationary_stationary ν (state (reference ν) x X))
 
 theorem dividedReference_negative (hν : 0<ν) (hν1 : ν<1) {x X : E}
     (hx : x∈levelDomain ν) (hr : 1≤rho ν x) (hX : X≠0)
@@ -37,16 +41,15 @@ theorem dividedReference_negative (hν : 0<ν) (hν1 : ν<1) {x X : E}
     intro hz
     exact ((reference_stationaryVacuum hν hν1).spatial x hx.1 X hz hX).ne' hQ
   have hs := referenceProjection_ne hν hν1 (X:=X) hx
-  have hp := polynomialStationary_scale ν (state (reference ν) x X) hN hT
+  have hm : mat (state (reference ν) x X) = reference ν x := by ext a b; rfl
+  have hp := polynomialStationary_scale ν (state (reference ν) x X) hN (by rw [hm]; exact hT)
   have hP : polynomialStationary ν (state (reference ν) x X) 0≠0 := by
     rw [hp]
     exact mul_ne_zero hs hx0
   have hF : projectedForm ν (state (reference ν) x X)=0 := by
     unfold projectedForm
-    rw [hp]
-    change form (reference ν x) (_ • X) (_ • X)=0
-    unfold form
-    simp only [Pi.smul_apply,smul_eq_mul,Finset.mul_sum] at hQ ⊢
+    rw [hm, hp]
+    unfold form at hQ ⊢
     have he : (∑ i,∑ j,reference ν x i j*
         (projectionScale ν (state (reference ν) x X)*X i)*
         (projectionScale ν (state (reference ν) x X)*X j))=
@@ -56,7 +59,10 @@ theorem dividedReference_negative (hν : 0<ν) (hν1 : ν<1) {x X : E}
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _=>?_
       ring
-    rwa [he,hQ,mul_zero]
+    change (∑ i,∑ j,reference ν x i j*
+        (projectionScale ν (state (reference ν) x X)*X i)*
+        (projectionScale ν (state (reference ν) x X)*X j))=0
+    rw [he, hQ, mul_zero]
   unfold dividedReference
   rw [hF,mul_zero,add_zero]
   exact mul_neg_of_neg_of_pos (turningCoefficient_negative hν hν1 hx hr hT₀)
@@ -104,7 +110,7 @@ private def admissible (ν : ℝ) (p : Box) : Prop :=
 private theorem margin_at (hν : 0<ν) (hν1 : ν<1) (z : E×E) (hz : z∈shell ν (outerCut ν)) :
     ∀ᶠ p : Box in 𝓝 (z,0), admissible ν p := by
   let p : Box := (z,0)
-  have hL := shell_levelDomain hν (cut_bounds hν hν1).2.2 hz
+  have hL : z.1∈levelDomain ν := shell_levelDomain hν (cut_bounds hν hν1).2.2 (z := z) hz
   have ho : signRegion ν∈𝓝 p := (open_signRegion ν).mem_nhds hL
   have hn : ContDiffOn ℝ ∞ (fun q : Box=>levelPair ν q.1.1 q.1.2) (signRegion ν) :=
     ContDiffOn.sum fun i _=>(smooth_x ((rhoCov_smooth hν i).mono diff_subset)).mul (by fun_prop)
@@ -170,23 +176,24 @@ def HorizonFlat (ν : ℝ) (g : MetricField) : Prop :=
   ∀ x X,rho ν x=1→levelPair ν x X=0→form (scalarHessian g (rho ν) x) X X=0
 
 theorem compact_sign (hν : 0<ν) (hν1 : ν<1) :
-    ∃ ε : ℝ,0<ε ∧ ∀ g U,StationaryVacuum ν g U→Close ν g (reference ν) ε→
-      HorizonFlat ν g→∀ x X,(x,X)∈shell ν (outerCut ν)→1<rho ν x→‖X‖=1→
-      levelPair ν x X=0→form (g x) X X=0→form (g x) (e 0) X=0→0≤g x 0 0→
-      form (scalarHessian g (rho ν) x) X X<0 := by
+    ∃ ε : ℝ, 0 < ε ∧ ∀ g U, StationaryVacuum ν g U → Close ν g (reference ν) ε →
+      HorizonFlat ν g → ∀ x X, (x,X)∈shell ν (outerCut ν) → 1 < rho ν x → ‖X‖=1 →
+      levelPair ν x X=0 → form (g x) X X=0 → form (g x) (e 0) X=0 → 0 ≤ g x 0 0 →
+      form (scalarHessian g (rho ν) x) X X < 0 := by
   obtain ⟨h₁,h₂,h₃⟩ := cut_bounds hν hν1
   obtain ⟨δ,hδ,hD⟩ := common_margin hν hν1
   have h₀ := reference_stationaryVacuum hν hν1
   obtain ⟨a,ha,hA⟩ := factored_error hν h₁ h₂ h₃ le_rfl le_rfl h₀
     (cd_projectedHess hν) (half_pos hδ)
   refine ⟨min δ a,lt_min hδ ha,fun g U h hc hf x X hx hr hX ht hq he htime=>?_⟩
-  have hL := shell_levelDomain hν h₃ hx
+  have hL : x∈levelDomain ν := shell_levelDomain hν h₃ (z := (x, X)) hx
   let y := bandTransport ν 1 x
   have hy : rho ν y=1 := bandTransport_level hν ⟨zero_lt_one,by simpa using hν1⟩ x
     ((levelDomain_iff hν x).mp hL)
   have hyL : y∈levelDomain ν := (levelDomain_iff hν y).mpr (by rw [hy]; exact ⟨zero_lt_one,by simpa using hν1⟩)
   have hs : projectedHess ν (state g y X)=projectedHess ν (state (reference ν) y X) := by
-    rw [projectedHess_state (g:=g),hf _ _ hy (polynomialStationary_tangent hν hyL.1),
+    rw [projectedHess_state (g:=g),
+      hf _ _ hy (polynomialStationary_tangent hν (p := state g y X) hyL.1),
       dividedReference_eq hν hν1 hyL,hy,sub_self,zero_mul]
   have hsmall := hA g U h (close_mono (min_le_right _ _) hc) x X hx hr hs
   have hsign := hD g U h (close_mono (min_le_left _ _) hc) x X hx hX ht hq he htime
@@ -194,6 +201,6 @@ theorem compact_sign (hν : 0<ν) (hν1 : ν<1) :
   have hneg := mul_lt_mul_of_pos_left hsign (sub_pos.mpr hr)
   have hp : (projectionScale ν (state g x X))^2*form (scalarHessian g (rho ν) x) X X<0 := by
     linarith [(abs_lt.mp hsmall).2,hneg,mul_pos (sub_pos.mpr hr) (half_pos hδ)]
-  exact neg_of_mul_neg_left hp (sq_nonneg _)
+  exact neg_of_mul_neg_right hp (sq_nonneg _)
 
 end TruthMines.Results.BlackRingRigidity.RingComparison

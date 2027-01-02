@@ -34,9 +34,7 @@ theorem psi_tangent {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) :
 theorem time_psi_pair {ν : ℝ} (x : E) :
     form (reference ν x) (e 0) (psiVector x)=refTimeOm ν x*u2 x := by
   unfold form
-  simp only [Fin.sum_univ_five,e,Pi.single_apply,psiVector]
-  simp only [Fin.reduceFinMk,if_true,if_false,ofNat_eq_natCast,one_mul,zero_mul,mul_zero,
-    zero_add,add_zero]
+  simp [Fin.sum_univ_five,e,Pi.single_apply,psiVector]
   rw [reference_folded,reference_folded]
   simp [plane12,plane34,scaledDXi,scaledDEta,ringDu1,ringDu2,ringOm1,ringOm2,e,
     Pi.single_apply,u2]

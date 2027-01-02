@@ -25,7 +25,8 @@ private theorem coordinate_frame (u : E) :
   simp [pcoord,e,Finset.sum_apply,Pi.single_apply]
 
 theorem metric_smooth (ν : ℝ) (i j : I) : ContDiffOn ℝ ∞ (fun x => metric ν x i j) (belt ν) :=
-  ((table ν i j).smooth_on (fun _ hx => table_defined hx i j)).congr (fun x _ => table_value ν x i j)
+  ((table ν i j).smooth_on (fun _ hx => table_defined hx i j)).congr
+    (fun x _ => (table_value ν x i j).symm)
 
 theorem metric_symmetric (ν : ℝ) (x : E) : (metric ν x).IsSymm := by
   ext i j
@@ -52,10 +53,12 @@ theorem reference_ricci_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (fun a b => (contDiffOn_reference hν hν1 a b).mono hsub)
     hpb (fun y hy => (reference_det_neg hν hν1 hy.1).ne)
     (fun y hy => metric_det_ne hν hν1 hy) hx i j
-  change Coordinate.ricci (Coordinate.riemann D (Coordinate.christoffel D (reference ν))) x i j =
-    _ at hRic
-  rw [hRic]
-  simp only [canonical_ricci_zero hν hν1 (chart_mapsTo hν hν1 hx),zero_mul,mul_zero,Finset.sum_const_zero]
+  refine hRic.trans ?_
+  refine Finset.sum_eq_zero fun q _ => Finset.sum_eq_zero fun l _ => ?_
+  have hz : Coordinate.ricci (Coordinate.riemann (Coordinate.partialAlong e)
+      (Coordinate.christoffel (Coordinate.partialAlong e) (metric ν))) (chart ν x) q l = 0 :=
+    canonical_ricci_zero hν hν1 (chart_mapsTo hν hν1 hx) q l
+  rw [hz, zero_mul, zero_mul]
 
 theorem reference_ricci {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈ringRegular) (i j : I) :
@@ -71,9 +74,10 @@ theorem reference_stationaryVacuum {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     StationaryVacuum ν (reference ν) ringRegular where
   domain := ringRegular_open
   covers x hx := (rho_pos_iff hν x).mp (zero_lt_one.trans_le hx)
-  invariant t x hx := by
-    change 0<sigma0 (shift t x)
-    simpa using hx
+  invariant t y hy := by
+    change 0<sigma0 y at hy
+    change 0<sigma0 (shift t y)
+    simpa using hy
   stationary t x _ := reference_stationary ν t x
   smooth := contDiffOn_reference hν hν1
   symmetric x _ := reference_symmetric ν x
@@ -83,11 +87,16 @@ theorem reference_stationaryVacuum {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
   null _ hx := reference_null hν hν1 hx
 
 theorem reference_close {ν ε : ℝ} (hε : 0<ε) : Close ν (reference ν) (reference ν) ε := by
-  intro x hx i j
-  simp only [sub_self,abs_zero,true_and]
-  have he : (fun y : E => reference ν y i j-reference ν y i j)=(fun _ => 0) :=
-    funext fun y => sub_self _
+  intro _x _ i j
+  change |reference ν _x i j - reference ν _x i j| < ε ∧
+    (_ → ∀ k, |D k (fun y => reference ν y i j - reference ν y i j) _x| < ε) ∧
+    (_ → ∀ k l, |D k (D l (fun y => reference ν y i j - reference ν y i j)) _x| < ε)
+  have he : (fun y : E => reference ν y i j - reference ν y i j) = (fun _ => 0) :=
+    funext fun _ => sub_self _
+  have hd (l : I) : D l (fun _ : E => (0 : ℝ)) = (fun _ => 0) :=
+    funext fun z => Coordinate.partialAlong_const e l 0 z
   rw [he]
-  simp [D,Coordinate.partialAlong_const,hε]
+  refine ⟨by simpa using hε, fun _ k => by rw [hd k]; simpa using hε,
+    fun _ k l => by rw [hd l, hd k]; simpa using hε⟩
 
 end TruthMines.Results.BlackRingRigidity.RingModel

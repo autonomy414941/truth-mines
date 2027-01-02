@@ -39,8 +39,9 @@ theorem speed_coord (hν : 0<ν) (h : StationaryVacuum ν g U)
     speed ν (g ∘ coords) x=RingComparison.rate ν (jetNorm ν) (coords x) 0 (full g (coords x)) := by
   have he : normSq ν (g ∘ coords)=(fun y=>jetNorm ν (state g y 0)) ∘ coords :=
     funext (normSq_coord ν g)
-  rw [speed,rate,he,coords.comp_right_fderiv,ContinuousLinearMap.comp_apply,ray,
-    coords.apply_symm_apply,RingComparison.rate_eq hν h (RingComparison.cd_jetNorm hν) hx]
+  rw [speed,rate,he,coords.comp_right_fderiv,ContinuousLinearMap.comp_apply,ray]
+  simp only [ContinuousLinearEquiv.coe_coe,coords.apply_symm_apply]
+  exact (RingComparison.rate_eq hν h (RingComparison.cd_jetNorm hν) hx 0).symm
 
 theorem speed_pos (hν : 0<ν) (h : StationaryVacuum ν g U) (hi : HorizonInput ν g)
     (hx : level ν x=1) : 0<speed ν (g ∘ coords) x := by

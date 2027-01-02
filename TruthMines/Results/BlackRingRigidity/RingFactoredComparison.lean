@@ -32,7 +32,8 @@ theorem transport_rate (hν : 0<ν) {g : MetricField} {U : Set E}
   have hd := transport_hasDerivAt hν hv hx
   have hs : ContDiffOn ℝ ∞ (fun z=>state g z X) U :=
     (contDiffOn_id.prodMk contDiffOn_const).prodMk (cd_jet h)
-  have hc := (((hf.contDiffAt ((good_open ν).mem_nhds (valid hν h hy1 X))).comp _
+  have hc := ((ContDiffAt.comp (g := f) (f := fun z => state g z X) y
+    (hf.contDiffAt ((good_open ν).mem_nhds (valid hν h hy1 X)))
     (hs.contDiffAt (h.domain.mem_nhds (h.covers _ hy1)))).differentiableAt (by simp)).hasFDerivAt
   rw [rate_eq hν h hf hy1 X]
   exact hc.comp_hasDerivAt t hd
@@ -42,9 +43,10 @@ theorem transport_shell {b : ℝ} (hν : 0<ν) (hbl : ν*b<1) {x X : E}
     (bandTransport ν t x,X)∈shell ν b := by
   have hv : validLevel ν t := ⟨zero_lt_one.trans_le ht,
     (mul_le_mul_of_nonneg_left htb hν.le).trans_lt hbl⟩
-  have hy := bandTransport_level hν hv x
-    ((levelDomain_iff hν x).mp (shell_levelDomain hν hbl hx))
-  exact ⟨⟨(bandTransport_time ν t x).trans hx.1.1,hy.symm ▸ ht,hy.symm ▸ htb⟩,hx.2⟩
+  have hL : x∈levelDomain ν := shell_levelDomain hν hbl (z := (x, X)) hx
+  have hy := bandTransport_level hν hv x ((levelDomain_iff hν x).mp hL)
+  rcases hx with ⟨⟨hx₀, _, _⟩, hX⟩
+  exact ⟨⟨(bandTransport_time ν t x).trans hx₀, by rwa [hy], by rwa [hy]⟩, hX⟩
 
 theorem factored_inner_error {b : ℝ} (hν : 0<ν) (hb : 0≤b) (hbl : ν*b<1)
     (hbc : b≤4/(1+ν)^2) (hb₂ : b≤2/(1+ν))

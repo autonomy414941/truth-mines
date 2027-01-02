@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.RingReferenceTurning
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 
@@ -72,8 +73,8 @@ theorem rhoCov_time_zero {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) 
 theorem polynomialStationary_time {ν : ℝ} (hν : 0<ν) {p : Data}
     (hp : p.1.1∈ringRegular) :
     polynomialStationary ν p 0=projectionScale ν p*p.1.2 0 := by
-  simp [polynomialStationary,polynomialTangent,projectionScale,rhoCov_time_zero hν hp,
-    psiVector,Pi.smul_apply,smul_eq_mul,mul_assoc]
+  unfold polynomialStationary polynomialTangent projectionScale psiVector
+  simp [rhoCov_time_zero hν hp,mul_assoc]
 
 theorem normalSquare_pos {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈levelDomain ν) :
     0<normalSquare ν x := by
@@ -102,10 +103,10 @@ theorem cd_projection {ν : ℝ} (hν : 0<ν) :
   have hn : ContDiffOn ℝ ∞ (fun p : Data=>rhoCov ν p.1.1) (good ν) :=
     contDiffOn_pi.mpr fun i=>(rhoCov_smooth hν i).comp hx (fun _ hp=>hp.1)
   have hψ : ContDiffOn ℝ ∞ (fun p : Data=>psiVector p.1.1) (good ν) := by
-    unfold psiVector
-    fun_prop
+    refine contDiffOn_pi.mpr fun i=>?_
+    fin_cases i <;> simp [psiVector] <;> fun_prop
   have hm (i j : I) : ContDiffOn ℝ ∞ (fun p : Data=>mat p i j) (good ν) := by
-    unfold mat
+    simp only [mat,of_apply]
     fun_prop
   have hT : ContDiffOn ℝ ∞ (fun _ : Data=>e 0) (good ν) := contDiffOn_const
   have hd (u v : Data→E) (hu : ContDiffOn ℝ ∞ u (good ν))
@@ -125,7 +126,7 @@ theorem cd_projectedHess {ν : ℝ} (hν : 0<ν) :
 
 theorem cd_projectedForm {ν : ℝ} (hν : 0<ν) :
     ContDiffOn ℝ ∞ (projectedForm ν) (good ν) :=
-  form_cd (fun i j=>by unfold mat; fun_prop) (cd_projection hν) (cd_projection hν)
+  form_cd (fun i j=>by simp only [mat,of_apply]; fun_prop) (cd_projection hν) (cd_projection hν)
 
 theorem projectedData_state (ν : ℝ) (g : MetricField) (x X : E) :
     projectedData ν (state g x X)=state g x (polynomialStationary ν (state g x X)) := rfl
@@ -140,9 +141,12 @@ theorem projectedHess_scale (ν : ℝ) (g : MetricField) (x X : E)
     (hN : levelPair ν x X=0) (hT : form (g x) (e 0) X=0) :
     projectedHess ν (state g x X)=(projectionScale ν (state g x X))^2*
       form (scalarHessian g (rho ν) x) X X := by
-  rw [projectedHess_state,polynomialStationary_scale ν _ hN hT]
+  have hTm : form (mat (state g x X)) (e 0) X=0 := by
+    simpa [show mat (state g x X) = g x by ext a b; rfl] using hT
+  rw [projectedHess_state,polynomialStationary_scale ν _ hN hTm]
   unfold form
   simp only [Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
+  dsimp only [state]
   refine Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>?_
   ring
 

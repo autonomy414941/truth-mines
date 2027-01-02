@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.BlackRingRigidity.RingHessianPullback
 public import TruthMines.Results.BlackRingRigidity.RingLevelVector
 public import TruthMines.Results.MyersPerryRigidity.ComparisonCompact
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -37,15 +38,17 @@ def jetTime (ν : ℝ) (p : Data) :=
 
 def jetHess (ν : ℝ) (p : Data) :=
   ∑ i,∑ j, p.1.2 i*p.1.2 j*
-    (D i (D j (rho ν)) p.1.1-∑ k, gamma p k i j*D k (rho ν) p.1.1)
+    (D i (D j (rho ν)) p.1.1-∑ k,
+      TruthMines.Results.MyersPerryRigidity.Comparison.gamma p k i j*D k (rho ν) p.1.1)
 
 theorem cd_inv (ν : ℝ) (i j : I) : ContDiffOn ℝ ∞ (fun p=> (mat p)⁻¹ i j) (good ν) := by
   refine Coordinate.smooth_inv (fun a b=>?_) (fun _ hp=>hp.2) _ _
   simp only [mat,of_apply]
   fun_prop
 
-theorem cd_gamma (ν : ℝ) (a i j : I) : ContDiffOn ℝ ∞ (fun p=>gamma p a i j) (good ν) := by
-  unfold gamma
+theorem cd_gamma (ν : ℝ) (a i j : I) :
+    ContDiffOn ℝ ∞ (fun p=>TruthMines.Results.MyersPerryRigidity.Comparison.gamma p a i j) (good ν) := by
+  unfold TruthMines.Results.MyersPerryRigidity.Comparison.gamma
   refine contDiffOn_const.mul (ContDiffOn.sum fun k _=>(cd_inv ν a k).mul ?_)
   fun_prop
 
@@ -77,10 +80,16 @@ theorem jetTime_state (ν : ℝ) (g : MetricField) (x X : E) :
 
 theorem jetHess_state (ν : ℝ) (g : MetricField) (x X : E) :
     jetHess ν (state g x X)=form (scalarHessian g (rho ν) x) X X := by
-  simp [jetHess,state,jet,mat,gamma,form,scalarHessian,Coordinate.christoffel]
-  apply Finset.sum_congr rfl
-  intro i _
-  exact Finset.sum_congr rfl fun j _=>by ring
+  have hDeq : TruthMines.Results.MyersPerryRigidity.D = D := rfl
+  have hm : mat (state g x X) = g x := by ext a b; rfl
+  have hΓ (k i j : I) :
+      TruthMines.Results.MyersPerryRigidity.Comparison.gamma (state g x X) k i j =
+        Coordinate.christoffel D g x k i j := by
+    rw [TruthMines.Results.MyersPerryRigidity.Comparison.gamma, hm]
+    simp only [state,jet,hDeq,Coordinate.christoffel,Finset.mul_sum]
+  simp only [jetHess,form,scalarHessian,hΓ]
+  dsimp only [state]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 theorem valid {ν : ℝ} {g : MetricField} {U : Set E}
     (hν : 0<ν) (h : StationaryVacuum ν g U) {x : E} (hx : 1≤rho ν x) (X : E) :
@@ -173,7 +182,9 @@ theorem compact_shell {ν b : ℝ} (hν : 0<ν) (hb : 0≤b) (hbl : ν*b<1) :
 theorem shell_levelDomain {ν b : ℝ} (hν : 0<ν) (hbl : ν*b<1) {z : E×E}
     (hz : z∈shell ν b) : z.1∈levelDomain ν := by
   have hx := hz.1.2.1
-  have hr : rho ν z.1<ν⁻¹ := hz.1.2.2.trans_lt ((lt_div_iff₀ hν).mpr (by simpa [mul_comm] using hbl))
+  have hr : rho ν z.1<ν⁻¹ := by
+    rw [inv_eq_one_div]
+    exact hz.1.2.2.trans_lt ((lt_div_iff₀ hν).mpr (by simpa [mul_comm] using hbl))
   exact ⟨(rho_pos_iff hν z.1).mp (zero_lt_one.trans_le hx),(rho_below_axis_iff hν z.1).mp hr⟩
 
 theorem derivative_jet {ν : ℝ} {g : MetricField} {U : Set E}
@@ -287,6 +298,13 @@ theorem uniform_rate {ν b : ℝ} (hν : 0<ν) (hb : 0≤b) (hbl : ν*b<1)
   simpa only [add_sub_cancel] using h
 
 
+private theorem shift_fderiv {f : E→ℝ} {s : ℝ} {x : E}
+    (hf : DifferentiableAt ℝ f (shift s x)) (he : (f ∘ shift s)=ᶠ[𝓝 x] f) :
+    fderiv ℝ f (shift s x)=fderiv ℝ f x := by
+  have hs : HasFDerivAt (shift s) (ContinuousLinearMap.id ℝ E) x := by
+    simpa [shift] using (hasFDerivAt_id (𝕜:=ℝ) x).add_const (s • e 0)
+  simpa using ((hf.hasFDerivAt.comp x hs).congr_of_eventuallyEq he.symm).fderiv.symm
+
 theorem shift_D {U : Set E} {f : E→ℝ} {s : ℝ} {x : E} (ho : IsOpen U)
     (hf : ContDiffOn ℝ ∞ f U) (hi : MapsTo (shift s) U U)
     (he : ∀ y∈U, f (shift s y)=f y) (hx : x∈U) (i : I) :
@@ -295,18 +313,18 @@ theorem shift_D {U : Set E} {f : E→ℝ} {s : ℝ} {x : E} (ho : IsOpen U)
     filter_upwards [ho.mem_nhds hx] with y hy
     exact he y hy
   unfold D Coordinate.partialAlong
-  rw [TruthMines.Results.MyersPerryRigidity.Comparison.shift_derivative
-    ((hf.contDiffAt (ho.mem_nhds (hi hx))).differentiableAt (by simp)) ht]
+  rw [shift_fderiv ((hf.contDiffAt (ho.mem_nhds (hi hx))).differentiableAt (by simp)) ht]
 
-theorem level_shift_mem {ν : ℝ} (s : ℝ) : MapsTo (shift s) ringRegular ringRegular := by
+theorem level_shift_mem (s : ℝ) : MapsTo (shift s) ringRegular ringRegular := by
   intro x hx
+  change 0<sigma0 x at hx
   change 0<sigma0 (shift s x)
   simpa using hx
 
 theorem rhoCov_shift {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈ringRegular) (s : ℝ) :
     rhoCov ν (shift s x)=rhoCov ν x := by
   funext i
-  exact shift_D ringRegular_open (contDiffOn_rho hν) (level_shift_mem (ν:=ν) s)
+  exact shift_D ringRegular_open (contDiffOn_rho hν) (level_shift_mem s)
     (fun y _=>rho_shift ν s y) hx i
 
 theorem shift_jet {ν : ℝ} {g : MetricField} {U : Set E} (h : StationaryVacuum ν g U)
@@ -356,12 +374,13 @@ theorem shift_speed {ν : ℝ} (hν : 0<ν) {g : MetricField} {U : Set E}
     have hz : 1≤rho ν (shift s x) := by rwa [rho_shift]
     have hc : ContDiffOn ℝ ∞ (fun y=>state g y 0) U :=
       (contDiffOn_id.prodMk contDiffOn_const).prodMk (cd_jet h)
-    exact (((cd_jetNorm hν).contDiffAt ((good_open ν).mem_nhds (valid hν h hz 0))).comp _
+    exact (ContDiffAt.comp (g := jetNorm ν) (f := fun y => state g y 0) (shift s x)
+      ((cd_jetNorm hν).contDiffAt ((good_open ν).mem_nhds (valid hν h hz 0)))
       (hc.contDiffAt (h.domain.mem_nhds (h.covers _ hz)))).differentiableAt (by simp)
   have he : ((fun y=>jetNorm ν (state g y 0)) ∘ shift s)=ᶠ[𝓝 x]
       (fun y=>jetNorm ν (state g y 0)) := by
     filter_upwards [h.domain.mem_nhds (h.covers x hx),ringRegular_open.mem_nhds hr] with y hy hr'
     exact shift_jetNorm hν h hy hr' s
-  rw [TruthMines.Results.MyersPerryRigidity.Comparison.shift_derivative hf he]
+  rw [shift_fderiv hf he]
 
 end TruthMines.Results.BlackRingRigidity.RingComparison

@@ -11,7 +11,7 @@ open Set Filter Topology Matrix
 open scoped ContDiff
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.MyersPerryRigidity (scalarBox coords translate coords_translate)
+open TruthMines.Results.MyersPerryRigidity (scalarBox coords translate)
 open TruthMines.Results.MyersPerryRigidity.Multiplier
 open TruthMines.Results.MyersPerryRigidity.Optics (cov)
 namespace TruthMines.Results.BlackRingRigidity.RingOptics
@@ -19,6 +19,9 @@ open TruthMines.Results.BlackRingRigidity.RingModel
 open TruthMines.Results.BlackRingRigidity.RingComparison (radial_shift levelDomain_iff)
 
 variable {ν : ℝ} {g : MetricField} {U : Set E} {x : Vec5}
+
+theorem coords_translate (s : ℝ) (x : Vec5) : coords (translate s x)=shift s (coords x) :=
+  TruthMines.Results.MyersPerryRigidity.coords_translate s x
 
 theorem level_translate (ν s : ℝ) (x : Vec5) : level ν (translate s x)=level ν x := by
   unfold level
@@ -98,7 +101,7 @@ theorem level_min (hν : 0<ν) (hν1 : ν<1) (h : StationaryVacuum ν g U)
         rho ν (shift (-(coords z) 0) (coords z))≤1
       rw [rho_shift]
       refine ⟨?_,(show rho ν (coords z)=1 from hz).ge,(show rho ν (coords z)=1 from hz).le⟩
-      simp [shift,e,Pi.single_apply]
+      simp [shift,e]
     · rw [← coords_translate,coords.symm_apply_apply]
   obtain ⟨y,hy,he⟩ := hc.exists_isMinOn ⟨_,hm x hx⟩
     ((cd_expansion hν h).continuousOn.mono (fun z hz=>covers hν hν1 h (hk z hz)))

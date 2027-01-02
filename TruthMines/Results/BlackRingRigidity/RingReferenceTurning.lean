@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.RingTurningProjection
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
@@ -12,10 +13,10 @@ import Mathlib.Tactic.Ring
 ring.  Both coefficients are regular at the horizon. -/
 
 @[expose] public noncomputable section
-open Set Matrix Filter Topology
+open Set Matrix Filter Topology TruthMines.Core.Geometry.Lorentzian
 open scoped ContDiff
 namespace TruthMines.Results.BlackRingRigidity.RingModel
-open TruthMines.Results.BlackRingRigidity.RingComparison (levelDomain)
+open TruthMines.Results.BlackRingRigidity.RingComparison (levelDomain levelDomain_open)
 
 def turningCoefficient (ν : ℝ) (x : E) :=
   (1/(ν*(ringEta x)^2))*((ringEta x)^2-1)*ergoregionCubic ν (ringEta x)/
@@ -74,10 +75,13 @@ theorem chartJac_tangent {ν : ℝ} (hν : 0<ν) {x u : E} (hx : x∈slit ν)
     have h2 (i : I) := (chartJac_entry hν hx i).2.2.1
     simp only [Matrix.mulVec,dotProduct,h0,add_mul,Finset.sum_add_distrib]
     have he : ∑ i,efBt ν (ringEta x)*(2/sigma0 x)*scaledDEta x i*u i=0 := by
-      simp_rw [mul_assoc,← h2,chartJac_eta,← mul_assoc]
-      rw [← Finset.mul_sum,hη,mul_zero]
+      have hterm (i : I) : efBt ν (ringEta x)*(2/sigma0 x)*scaledDEta x i*u i =
+          efBt ν (ringEta x)*(D i ringEta x*u i) := by
+        rw [← chartJac_eta,h2 i]
+        ring
+      simp_rw [hterm,← Finset.mul_sum,hη,mul_zero]
     rw [he,add_zero]
-    simp [e,Pi.single_apply]
+    simp [Fin.sum_univ_five,e,Pi.single_apply]
 
 theorem turning_slit {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x u : E} (hx : x∈slit ν)
     (hu : levelPair ν x u=0) (ht : form (reference ν x) (e 0) u=0) :
@@ -128,7 +132,8 @@ theorem turningCoefficient_negative {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E
   have hfx : 0<1+2*ν*ringXi x+ν^2 := (sq_pos_of_pos (sub_pos.mpr hν1)).trans_le hξ.1
   rw [reference_time_component] at ht
   have hfy : 1+2*ν*ringEta x+ν^2≤0 := by
-    have h := (div_nonneg_iff_of_pos_right hfx).mp ht
+    have h := mul_nonneg ht hfx.le
+    rw [div_mul_cancel₀ _ hfx.ne'] at h
     linarith
   have hη₁ : -1/ν≤ringEta x := by
     have hprod := rho_eta_product hν hx.1
@@ -202,7 +207,8 @@ theorem scalarHessian_cd {ν : ℝ} {g : MetricField} {U : Set E}
     (Coordinate.smooth_christoffel e h.domain h.smooth
       (fun x hx=>(h.determinant x hx).ne) k i j).mono inter_subset_left |>.mul (hD k))
 
-theorem form_cd {A : Set E} {m : MetricField} {u v : E→E}
+theorem form_cd {α : Type*} [NormedAddCommGroup α] [NormedSpace ℝ α]
+    {A : Set α} {m : α→Matrix I I ℝ} {u v : α→E}
     (hm : ∀ i j, ContDiffOn ℝ ∞ (fun x=>m x i j) A)
     (hu : ContDiffOn ℝ ∞ u A) (hv : ContDiffOn ℝ ∞ v A) :
     ContDiffOn ℝ ∞ (fun x=>form (m x) (u x) (v x)) A := by
@@ -253,7 +259,7 @@ theorem turning_all {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x u : E} (hx : x∈le
         ((shapeCoefficient_cd hν hν1).mul (form_cd
           (fun i j=>(contDiffOn_reference hν hν1 i j).mono diff_subset) hp hp)))
   have hd : x∈closure (slit ν) := ringRegular_closure_slit hν hx.1
-  letI : NeBot (𝓝[slit ν] x) := mem_closure_iff_nhdsWithin_neBot.mp hd
+  have : NeBot (𝓝[slit ν] x) := mem_closure_iff_nhdsWithin_neBot.mp hd
   have he : f x=h x := by
     refine tendsto_nhds_unique_of_eventuallyEq
       ((hf.continuousOn.continuousAt ((levelDomain_open ν).mem_nhds hx)).continuousWithinAt (s:=slit ν))

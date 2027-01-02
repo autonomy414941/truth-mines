@@ -33,7 +33,7 @@ theorem chartJac_eta (ν : ℝ) (x : E) (i : I) :
 theorem etaHessian_pullback_matrix {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
     (hx : x∈slit ν) :
     scalarHessian (reference ν) ringEta x =
-      (chartJac ν x).transpose*(fun i j=> -Coordinate.christoffel D (metric ν) (chart ν x) 2 i j)*
+      (chartJac ν x).transpose*(Matrix.of fun i j=> -Coordinate.christoffel D (metric ν) (chart ν x) 2 i j)*
         chartJac ν x := by
   have hf := chart_smooth ν
   have hpb (z : E) (hz : z∈slit ν) :
@@ -51,12 +51,12 @@ theorem etaHessian_pullback_matrix {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
       chartJac ν x a i*chartJac ν x b j at h
   simp only [chartJac_eta] at h
   rw [scalarHessian,Coordinate.pullback_entry]
-  simp only
-  linear_combination (norm := ring_nf) h
+  simp only [Matrix.of_apply,Fin.sum_univ_five] at h ⊢
+  linear_combination h
 
 theorem form_pullback (J G : Matrix I I ℝ) (u v : E) :
     form (Jᵀ*G*J) u v=form G (J*ᵥu) (J*ᵥv) := by
-  rw [form_dot,form_dot,← mulVec_mulVec,← mulVec_mulVec,dotProduct_mulVec u,mulVec_transpose J u]
+  rw [form_dot,form_dot,← mulVec_mulVec,← mulVec_mulVec,dotProduct_mulVec u,vecMul_transpose]
 
 theorem etaHessian_pullback {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x u : E}
     (hx : x∈slit ν) :
@@ -85,17 +85,17 @@ theorem rhoHessian_tangent {ν : ℝ} (hν : 0<ν) {g : MetricField} {x u : E}
     ring
   have hsec (i j : I) :
       D i (D j (rho ν)) x = D i c x*D j ringEta x+c x*D i (D j ringEta) x := by
-    unfold D
-    rw [Coordinate.partialAlong_congr_nhds e (hfirst j),
+    change Coordinate.partialAlong e i (D j (rho ν)) x = _
+    rw [Coordinate.partialAlong_congr_nhds e (hfirst j) i,
       Coordinate.partialAlong_mul e
         ((hc.contDiffAt (ringRegular_open.mem_nhds hx)).differentiableAt (by simp))
-        (((hD j).contDiffAt (ringRegular_open.mem_nhds hx)).differentiableAt (by simp))]
+        (((hD j).contDiffAt (ringRegular_open.mem_nhds hx)).differentiableAt (by simp)) i]
+    rfl
   have hh (i j : I) :
       scalarHessian g (rho ν) x i j =
         c x*scalarHessian g ringEta x i j+D i c x*D j ringEta x := by
     have hDρ (k : I) : D k (rho ν) x=c x*D k ringEta x := (hfirst k).eq_of_nhds
-    simp only [scalarHessian,hsec,hDρ,Finset.mul_sum]
-    simp_rw [mul_left_comm _ (c x)]
+    simp only [scalarHessian,hsec,hDρ,mul_sub,Finset.mul_sum,Fin.sum_univ_five]
     ring
   simp only [form,hh,add_mul,Finset.sum_add_distrib]
   have hz : (∑ i,D i c x*u i)*(∑ j,D j ringEta x*u j)=0 := by rw [hu,mul_zero]
