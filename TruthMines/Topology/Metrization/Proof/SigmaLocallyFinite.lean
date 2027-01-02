@@ -18,8 +18,8 @@ namespace TruthMines.Topology.Metrization
 /-!
 # $\sigma$-Locally Finite and $\sigma$-Discrete Bases
 
-This module defines discrete families of sets, $\sigma$-locally finite bases, and
-$\sigma$-discrete bases, and proves the two structural ingredients underlying the
+Using the vocabulary (`IsDiscreteFamily`, `HasSigmaLocallyFiniteBasis`, `HasSigmaDiscreteBasis`)
+defined in `Statement.lean`, this module proves the two structural ingredients underlying the
 Nagata–Smirnov and Bing metrization theorems:
 
 1. Every regular space with a $\sigma$-locally finite basis is normal and has every open set

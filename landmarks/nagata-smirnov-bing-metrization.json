@@ -45,13 +45,23 @@
     },
     {
       "kind": "paper",
-      "url": "https://www.mathnet.ru/eng/dan14946",
-      "locator": "Yu. M. Smirnov, Dokl. Akad. Nauk SSSR 77 (1951), 197-200; Uspekhi Mat. Nauk 6:6(46) (1951), 100-111"
+      "url": "https://zbmath.org/3061898",
+      "locator": "J. Nagata, J. Inst. Polytech. Osaka City Univ. Ser. A 1 (1950), 93-100 (Zbl 0041.09801)"
     },
     {
       "kind": "paper",
-      "url": "https://zbmath.org/0041.51604",
-      "locator": "J. Nagata, J. Inst. Polytech. Osaka City Univ. Ser. A 1 (1950), 93-100; R. Engelking, General Topology (1989), Section 4.4, Theorems 4.4.1, 4.4.7, 4.4.8, 4.4.19"
+      "url": "https://zbmath.org/3064632",
+      "locator": "Yu. M. Smirnov, Dokl. Akad. Nauk SSSR 77 (1951), 197-200 (Zbl 0042.16801)"
+    },
+    {
+      "kind": "paper",
+      "url": "https://www.mathnet.ru/eng/rm6904",
+      "locator": "Yu. M. Smirnov, Uspekhi Mat. Nauk 6:6(46) (1951), 100-111, Theorems 1 and 3"
+    },
+    {
+      "kind": "paper",
+      "url": "https://zbmath.org/0684.54001",
+      "locator": "R. Engelking, General Topology (rev. ed., Heldermann, 1989), Section 4.4, Theorems 4.4.1, 4.4.7, 4.4.8, 4.4.19 (Zbl 0684.54001)"
     },
     {
       "kind": "repository",
