@@ -20,6 +20,16 @@ universe:
 `Multiplicative ℚ` when $X$ does not occur in $w$, and otherwise a semidirect product
 $\mathbb{C}\rtimes_\chi\mathbb{Q}^2$.
 
+## Modules
+
+- `TruthMines/GroupTheory/DivisibleGroupWordEquations/Statement.lean`: Declares the definitions and
+  both claims (`Claim.hillarLevineRheaConjecture` and `Claim.nonDecomposableMetabelianObstruction`).
+- `TruthMines/GroupTheory/DivisibleGroupWordEquations/Proof/WordEquations.lean`: Complete kernel
+  proof of the six-way equivalence and the explicit metabelian counterexample construction.
+- `TruthMines/GroupTheory/DivisibleGroupWordEquations/Theorem.lean`: Concept gateway proving both
+  public claims (`hillarLevineRheaConjecture` and `nonDecomposableMetabelianObstruction`).
+- Landmark record: [landmarks/divisible-group-word-equations.json](../../../landmarks/divisible-group-word-equations.json).
+
 ## Proof
 
 `lemma1_metabelian_zero_obstruction` turns a complex zero $(s,t)$ of the word polynomial
@@ -30,15 +40,22 @@ nonnegative slopes and $\{0,1\}$ coefficients whose supports tile $[0,n)$ as a d
 `exists_mixedRadixSystem` decomposes such a tiling into a mixed-radix system, and
 `isTotallyDecomposable_wordOfHeights_of_slope_tiling` rebuilds the word from it by the
 Hillar–Levine–Rhea operations.
-Experiment and analytic proof (previously in the removed `experiments/divisible-group-word-equations` directory)
 
 ## Verification
 
-`Statement.lean` / `Solution.lean` registers Conjecture 1.4 and the metabelian obstruction for `#frontier`.
-From the repository root, build and audit the package with
+From the repository root, build and audit the concept with
 
 ```sh
-lake build TruthMines.Results.DivisibleGroupWordEquations.Solution
-python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
-  TruthMines/Results/DivisibleGroupWordEquations/*.lean
+lake build TruthMines.GroupTheory.DivisibleGroupWordEquations.Theorem
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/GroupTheory/DivisibleGroupWordEquations/Statement.lean \
+  TruthMines/GroupTheory/DivisibleGroupWordEquations/Theorem.lean \
+  TruthMines/GroupTheory/DivisibleGroupWordEquations/Proof/WordEquations.lean
+python3 tools/check_concepts.py
 ```
+
+## Consolidation Note
+
+Original formalization by `tomato414941` (`TruthMines/DivisibleGroupWordEquations/`), consolidated
+into `TruthMines/Results/DivisibleGroupWordEquations/` in PR #1468, and migrated to the concept
+layout at `TruthMines/GroupTheory/DivisibleGroupWordEquations/`.

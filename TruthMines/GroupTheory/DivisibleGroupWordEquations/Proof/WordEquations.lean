@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Algebraic.Integral
 public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-public import TruthMines.Results.DivisibleGroupWordEquations.Statement
+public import TruthMines.GroupTheory.DivisibleGroupWordEquations.Statement
 
 /-!
 # Universal Word Equations in Uniquely Divisible Groups (Hillar–Levine–Rhea Conjecture 1.4)
@@ -29,7 +29,7 @@ open scoped BigOperators
 
 @[expose] public section
 
-namespace TruthMines.Results.DivisibleGroupWordEquations
+namespace TruthMines.GroupTheory.DivisibleGroupWordEquations
 
 /-! ## Section 1: Words, Uniquely Divisible Groups, Radical Expressions, and Constructive Solvability -/
 
@@ -3578,4 +3578,4 @@ theorem example1_XXAX_metabelian_obstruction :
   rcases (htd.existsUnique_solution hDiv A B).exists with ⟨X, hX⟩
   exact hfail X hX
 
-end TruthMines.Results.DivisibleGroupWordEquations
+end TruthMines.GroupTheory.DivisibleGroupWordEquations
